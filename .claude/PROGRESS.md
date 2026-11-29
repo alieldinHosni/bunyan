@@ -5609,3 +5609,21 @@ I profiled the start (Chromium, CPU profile) before cutting anything. The bytes 
     - Done still puts the keypad away.
   - The 10 Nov keypad test still passes. It caught a first version where Done straight after a digit was taken back.
   - **The iPhone check (tests/stress-webkit.mjs) now taps the assessment's Age and the keys 2 and 6 in WebKit,** and fails unless it reads 26. Load failures of the outside photo host during that step are not counted as the app's; only as many as there were outside requests that failed.
+
+## Arabic, part 1: the layout (3.24, owner 29 Nov: "the +30 and other buttons in the rest timer is screwed … the font … placed in the right position in each and every button")
+- **Cause:** `[dir="rtl"] .num{display:inline-block}`, meant for figures in running text, outranked every element's own layout in Arabic. Hit by it:
+  - the rest timer's −30 and +30 (grid → block, the figure at the top of the circle);
+  - the week card's day numbers (`.wkr-n`);
+  - the coach's counters (`.cfor-n`).
+  - The "buttons" are `label.hap`, so `:not(button)` was not enough.
+- **Fixes:**
+  - The display part now has no weight (`:where([dir="rtl"]) :where(.num,.metric,.stat)`): an element with a layout of its own keeps it. Checked: across Training, Food, Progress, Coach, a workout and its rest, every `.num` element now has the same display in both languages, except plain figures in text (inline → inline-block, as meant).
+  - The workout's weight and reps steps are left to right, so they read "+2.5" and "−2.5", not "2.5 +".
+  - The play icon is no longer mirrored in Arabic: media controls are not mirrored, only arrows that mean forward and back.
+- **Test:** "Arabic layout":
+  - −30 and +30 grid, the figure centred;
+  - the steps left to right;
+  - the week's day number a grid;
+  - play not mirrored.
+- 99 right-to-left, Arabic and rest browser tests pass.
+- **Part 2 (next):** every Arabic string rewritten in Modern Standard Arabic (the owner: "no need to be Egyptian Arabic, just Arabic and use the right terms … remove the unnecessary words"), from the English, in batches.
