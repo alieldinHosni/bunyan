@@ -5590,3 +5590,22 @@ I profiled the start (Chromium, CPU profile) before cutting anything. The bytes 
 - **Tests:** engine 964 / 964 (collide, motion, the four exercises' dossiers, approved); 37 figure browser tests.
 - **The audit over all 209 records:** 13 pass (18 before). The five that no longer pass are drafts, never reviewed or shown, whose faults the thin capsules hid: Standing Dumbbell Calf Raise (dumbbells into the thighs), Standing One-Arm Cable Curl, and the three Triceps Pushdowns (the handle through the thighs at the bottom). Each is fixed at its own review.
 - **For the owner:** the Romanian Deadlift and the Seated Leg Curl are ready for review again. The review sheet (bottom/top and start/curl, from the figure's view and from the side) was sent in the session.
+
+## The keypad kept one digit on the iPhone (3.23, owner 29 Nov, screenshot of the assessment: Age 2, Height 8, Weight 6)
+- **What happened:**
+  - Each field showed only the last digit typed.
+  - The app's keypad (js/ui/keypad.js) types over a field when it is opened (`fresh`, the value shown selected) and opens a field on focusin.
+  - On the iPhone a tap on a key can take the focus from the field and give it back, so every key opened the field afresh and typed over it.
+  - Not reproducible in Chromium. WebKit is not installed here; the iPhone check in CI now tries it.
+- **Fix:**
+  - The keypad cancels touchstart and mousedown as well as pointerdown, so a key never takes the focus.
+  - The same field focused again while the keypad is up goes on as it was (no type-over, no select).
+  - A focus lost within 0.5 s of a typing key is given back rather than closing the keypad. Next and Done clear that, as they move the focus on purpose.
+- **Tests:**
+  - **New regression, "The keypad types whole numbers":**
+    - 2 then 6 is 26;
+    - 26 again after a blur and refocus between the keys (fails on the old code with exactly the owner's symptom);
+    - a focus lost to a key is given back;
+    - Done still puts the keypad away.
+  - The 10 Nov keypad test still passes. It caught a first version where Done straight after a digit was taken back.
+  - **The iPhone check (tests/stress-webkit.mjs) now taps the assessment's Age and the keys 2 and 6 in WebKit,** and fails unless it reads 26. Load failures of the outside photo host during that step are not counted as the app's; only as many as there were outside requests that failed.
