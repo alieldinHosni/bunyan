@@ -131,6 +131,25 @@ if(!crashed){try{
   else if(!fig.live&&!fig.why)ev.push("FIGURE photos with no reason: "+JSON.stringify(fig));
 }catch(e){ev.push("FIGURE "+String(e.message).split("\n")[0].slice(0,200));}}
 
+/* The app's number keypad in Safari's engine (owner, 29 Nov, iPhone: the assessment's
+   Age, Height and Weight kept one digit, the last typed). Real taps on the field and the
+   keys: 2 then 6 must read 26. */
+if(!crashed){try{
+  /* the Pullups sheet's library photos (an outside host this run may not reach) can fail
+     while this runs: those failures, and only those, are not the app's */
+  const ev1=ev.length;let outside=0;const onR=r=>{if(r.status()>=400&&!r.url().startsWith(new URL(URL_).origin))outside++;};page.on("response",onR);
+  await page.evaluate(async()=>{const a=await import("/js/ui/actions.js");a.closeSheet&&a.closeSheet();const v=(await import("/js/ui/view.js")).V;v.assess=true;(await import("/js/ui/render.js")).render();});
+  await page.waitForTimeout(800);
+  for(let i=0;i<8&&!(await page.$("#as_age"));i++){const nx=await page.$("#app .as-nav .btn:not(.g), #app [data-asnext]");if(!nx)break;await nx.tap();await page.waitForTimeout(600);}
+  await page.tap("#as_age");await page.waitForTimeout(500);
+  for(const k of ["2","6"]){await page.tap('.kpad [data-kp="'+k+'"]');await page.waitForTimeout(250);}
+  const v=await page.$eval("#as_age",e=>e.value),act=await page.evaluate(()=>document.activeElement&&document.activeElement.id);
+  console.log("  KEYPAD age after 2, 6:",JSON.stringify(v),"focus",act);
+  page.off("response",onR);
+  for(let i=ev.length-1;i>=ev1&&outside>0;i--)if(/^CONSOLE Failed to load resource/.test(ev[i])){ev.splice(i,1);outside--;}
+  if(v!=="26")ev.push("KEYPAD 2 then 6 gave "+JSON.stringify(v)+", not 26");
+}catch(e){ev.push("KEYPAD "+String(e.message).split("\n")[0].slice(0,200));}}
+
 for(const k in seen)console.log("  weight",k.padEnd(14),"blur",seen[k].blur,"pictures built ahead",seen[k].offImgs,"elements",seen[k].nodes);
 console.log("==",LABEL,"rounds done; crashes",crashed,"reloads",navs-1,"events",ev.length,"slow taps",slow.length,"time",Math.round((Date.now()-t0)/1000)+"s");
 [...new Set(ev)].slice(0,25).forEach(e=>console.log("  ",e));

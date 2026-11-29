@@ -18,7 +18,7 @@ import {t} from "../i18n/dict.js";
 import {tap} from "./view.js";
 
 var TOUCH=("ontouchstart" in window)||navigator.maxTouchPoints>0;
-var pad=null,field=null,H=0,fresh=false;
+var pad=null,field=null,H=0,fresh=false,lastKey=0;
 
 function isNum(el){
   if(!el||!el.matches||el.disabled||el.readOnly)return false;
@@ -54,7 +54,12 @@ function build(){
      the field keeps the focus. */
   pad.addEventListener("pointerdown",function(ev){
     var b=ev.target.closest&&ev.target.closest("[data-kp]");ev.preventDefault();if(!b)return;
-    press(b.getAttribute("data-kp"));});}
+    press(b.getAttribute("data-kp"));});
+  /* Owner, 29 Nov (iPhone): the assessment's fields kept one digit, the last typed.
+     Safari can move the focus on a tap even when its pointerdown is cancelled; cancelled
+     at the touch and the mouse press too, a key never takes the focus from the field. */
+  pad.addEventListener("touchstart",function(ev){ev.preventDefault();},{passive:false});
+  pad.addEventListener("mousedown",function(ev){ev.preventDefault();});}
 
 function setVal(v){
   if(!field)return;
@@ -62,6 +67,8 @@ function setVal(v){
   field.dispatchEvent(new Event("input",{bubbles:true}));}
 function press(k){
   if(!field||!field.isConnected){hide();return;}
+  /* a key that types (not Next or Done, which move the focus on purpose) */
+  lastKey=k!=="next"&&k!=="done"?Date.now():0;
   tap("light");
   var v=String(field.value||"");
   /* The first digit or point on a field just opened replaces what it held (shown selected),
@@ -118,8 +125,12 @@ function reveal(){
     if(r.bottom>limit)box.scrollBy({top:r.bottom-limit,behavior:"smooth"});
     else if(r.top<top)box.scrollBy({top:r.top-top,behavior:"smooth"});},460);}
 function open(el){
+  /* The same field focused again while the keypad is up (a focus that left and came
+     back): it goes on as it was. Only a field newly opened is typed over. */
+  var again=el===field&&!!pad&&pad.classList.contains("on");
   field=el;mark(el);
   if(document.activeElement!==el){try{el.focus({preventScroll:true});}catch(e){el.focus();}}
+  if(again)return;
   /* What it holds selected: the first key types over it. */
   fresh=true;try{el.select();}catch(e){}
   show();reveal();}
@@ -133,7 +144,12 @@ function initKeypad(){
   document.addEventListener("focusin",function(ev){if(isNum(ev.target))open(ev.target);});
   document.addEventListener("focusout",function(ev){
     if(ev.target!==field)return;
-    setTimeout(function(){if(!isNum(document.activeElement))hide();},0);});
+    var el=field;
+    setTimeout(function(){
+      if(isNum(document.activeElement))return;
+      /* lost to a key just pressed (the phone moved the focus anyway): given back */
+      if(el&&el.isConnected&&Date.now()-lastKey<500){try{el.focus({preventScroll:true});}catch(e){el.focus();}return;}
+      hide();},0);});
   /* The sheet gone (closed, or redrawn without the field): the keypad goes with it. */
   /* A sheet redrawn while one is typed into puts the field back as it was written: marked
      again at once, so the phone's keyboard never takes over from the keypad. */

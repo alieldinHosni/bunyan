@@ -7957,6 +7957,25 @@ await test("An Arabic question sent at once in the English app (coach evaluation
     return [m.lang,(m.b||[]).map(x=>x&&(x.p||x.n||(x.l||[]).join(" "))||"").join(" ")];});
   eq([said[0],/طوارئ/.test(said[1])],["ar",true],"answered in Arabic, the emergency said: "+said[1].slice(0,80));
 });
+await test("The keypad types whole numbers (owner, 29 Nov, iPhone: the assessment's Age, Height and Weight kept one digit): 2 then 6 is 26, even when the phone takes the focus away and gives it back between the keys; Done still puts it away",async page=>{
+  await page.evaluate(async()=>{const v=(await import("/js/ui/view.js")).V;v.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,600);
+  for(let i=0;i<8&&!(await page.$("#as_age"));i++){const nx=await page.$("#app .as-nav .btn:not(.g), #app [data-asnext]");if(!nx)break;await nx.tap();await pause(page,500);}
+  const key=k=>page.evaluate(k=>document.querySelector('.kpad [data-kp="'+k+'"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true})),k);
+  const age=()=>page.$eval("#as_age",e=>e.value);
+  await page.tap("#as_age");await pause(page,400);
+  await key("2");await key("6");
+  eq(await age(),"26","two digits, as typed");
+  /* the phone moves the focus off the field and back between two keys (Safari on a tap) */
+  await key("bs");await key("bs");await key("2");
+  await page.evaluate(()=>{const f=document.getElementById("as_age");f.blur();f.focus();});await pause(page,100);
+  await key("6");
+  eq(await age(),"26","the focus back on the same field: it goes on, it does not start over");
+  /* the focus taken by a key press is given back, the keypad staying */
+  await page.evaluate(()=>{document.querySelector('.kpad [data-kp="7"]').dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,cancelable:true}));document.getElementById("as_age").blur();});await pause(page,100);
+  eq([await page.evaluate(()=>document.activeElement&&document.activeElement.id),await page.evaluate(()=>document.querySelector(".kpad").classList.contains("on")),await age()],["as_age",true,"267"],"lost to a key: focus given back, keypad up");
+  await pause(page,600);await key("done");await pause(page,300);
+  eq(await page.evaluate(()=>document.querySelector(".kpad").classList.contains("on")),false,"Done puts it away");
+});
 await test("The intro (owner, 25 Nov: \"the intro sometimes glitch\"): decided before its first frame from the early key, and only opacity and transform move in it",async page=>{
   /* this profile has the intro off: the key says so, and the next launch's page knows it before any code runs */
   eq(await page.evaluate(()=>localStorage.getItem("bunyan:look").split("|")[3]),"0","off, in the early key");
