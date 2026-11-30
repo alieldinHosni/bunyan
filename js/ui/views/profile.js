@@ -2,7 +2,7 @@
    Profile, opened from the person at the top right of Training: who this is, then the settings, the people on this phone, and the data.
    Every row opens a sheet (js/ui/settings.js) and says what is set there now, so the
    page reads as a summary before anything is opened. */
-import {t} from "../../i18n/dict.js";
+import {t, tl, tu} from "../../i18n/dict.js";
 import {goalOf} from "../../data/goals.js";
 import {lastWeight} from "../../engine/formulas.js";
 import {curProfile, isOwner, PROFILES, S, split} from "../../state.js";
@@ -87,7 +87,7 @@ function vProfile(){
     +prow('data-sheet="set_training"',"dumbbell",t("Training"),
        t(p.prog.charAt(0).toUpperCase()+p.prog.slice(1))+" · "+t("RPE")+" "+rpeLabel.toLowerCase())
     /* Its own settings (owner, 9 Nov: not a shortcut to another page): what shapes the food. */
-    +prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+" kcal · "+g.p+"g "+t("Protein").toLowerCase()+" · "
+    +prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
       +t((S.prefs.meals||4)===1?"1 meal":"{n} meals").replace("{n}",S.prefs.meals||4))
     /* The on-device model (js/ui/smartcoach.js): off until asked for. */
     +(!featOn("coach")?'':prow('data-sheet="set_smart"',"spark",t("Smart coach"),t(smartLabel())))

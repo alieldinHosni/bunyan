@@ -8,7 +8,7 @@
                  at once. This is the flow the app has always had.
    One sheet, three modes (V.food.mode): "search", "detail" and "quick". */
 import {hb} from "../haptic.js";
-import {t} from "../../i18n/dict.js";
+import {t, tl, tu} from "../../i18n/dict.js";
 import {empty} from "../../data/exercises.js";
 import {foodPic} from "../../data/foodicons.js";
 import {frequentFoods} from "../../engine/formulas.js";
@@ -37,8 +37,8 @@ function fmtCount(n){return n%1?n.toFixed(1):String(n);}
 function curMeal(){return (V.sd&&V.sd.meal)||mealNow();}
 /* "165 kcal • P: 31g • C: 0g • F: 3.6g" — the frames' result line. */
 function macroLine(n,noKcal){
-  return (noKcal?"":fmtN(n.kcal)+" kcal  •  ")
-   +t("P:")+" "+r1(n.p)+"g  •  "+t("C:")+" "+r1(n.c)+"g  •  "+t("F:")+" "+r1(n.f)+"g";}
+  return (noKcal?"":fmtN(n.kcal)+tu(" kcal")+"  •  ")
+   +t("P:")+" "+r1(n.p)+tu("g")+"  •  "+t("C:")+" "+r1(n.c)+tu("g")+"  •  "+t("F:")+" "+r1(n.f)+tu("g")+"";}
 
 /* The frames' header: an optional back chevron, then a title over a subtitle. The
    subtitle is the meal, and it is also where the meal is changed — a native select
@@ -86,7 +86,7 @@ function card(f,pick,add){
   var s=servs(f)[0],n=nutritionFor(f,s[1]);
   return '<div class="afres">'
    +'<button class="afres-b" '+pick+'>'+foodPic(f)
-   +'<span class="afres-t"><span class="afres-n">'+esc(foodName(f))+' <span>('+esc(s[0])+')</span></span>'
+   +'<span class="afres-t"><span class="afres-n">'+esc(foodName(f))+' <span>('+esc(tl(s[0]))+')</span></span>'
    +'<span class="afres-m">'+macroLine(n)+'</span></span></button>'
    +(add?hb('<button class="afadd" '+add+' aria-label="'+esc(t("Add")+" "+foodName(f))+'">'
      +'<span class="ico ico-plus" aria-hidden="true"></span></button>'):'')
@@ -201,7 +201,7 @@ function mealsTab(){
   return '<div class="list">'+sm.map(function(m){
     var st=sumNutrition(m.items);
     return '<button class="item" data-addsaved="'+esc(m.id)+'"><div><div style="font-weight:600">'+esc(m.name)+'</div>'
-     +'<div class="tiny">'+m.items.length+' '+t("items")+' · '+fmtN(st.kcal)+' kcal</div></div>'
+     +'<div class="tiny">'+m.items.length+' '+t("items")+' · '+fmtN(st.kcal)+tu(" kcal")+'</div></div>'
      +'<span class="pill a">'+t("Add")+'</span></button>';}).join("")+'</div>';}
 
 /* ---- Add Food: one food, its servings (13:266) ------------------------------ */
@@ -226,11 +226,11 @@ function vDetail(){
   var ed=p.edit,h=ed?afHead(f.n,{sub:'<span class="afsub">'+esc(t("Change the amount"))+'</span>'})
     :afHead(f.n,{back:'data-fback="1"',pre:t("Add to")});
   h+='<div class="afmono">'+foodPic(f,"lg")+'<div class="afmono-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="afmono-v">'+fmtN(n.kcal)+'</div><div class="afmono-u">kcal</div>'
+   +'<div class="afmono-v">'+fmtN(n.kcal)+'</div><div class="afmono-u">'+esc(t("kcal"))+'</div>'
    +'<div class="afmono-m">'
-   +'<div><b>'+r1(n.p)+'g</b><span>'+esc(t("PRO"))+'</span></div>'
-   +'<div><b>'+r1(n.c)+'g</b><span>'+esc(t("CARB"))+'</span></div>'
-   +'<div><b>'+r1(n.f)+'g</b><span>'+esc(t("FAT"))+'</span></div></div></div>';
+   +'<div><b>'+r1(n.p)+tu("g")+'</b><span>'+esc(t("PRO"))+'</span></div>'
+   +'<div><b>'+r1(n.c)+tu("g")+'</b><span>'+esc(t("CARB"))+'</span></div>'
+   +'<div><b>'+r1(n.f)+tu("g")+'</b><span>'+esc(t("FAT"))+'</span></div></div></div>';
   /* One chooser for everything the amount can be measured in: the food's own
      servings, then weights, then volumes where the food has a density. A coffee can
      be logged as a mug, as 330 ml or as 0.33 L, and each converts through the same
@@ -239,13 +239,13 @@ function vDetail(){
   h+='<div class="aflbl">'+esc(t("Serving size"))+'</div>'
    +'<label class="afsel"><b class="afsel-v">'
    +(p.u?esc(t(UNAME[p.u]))
-     :esc(s[0])+(isHundred(s[0])?'':' <i>· '+Math.round(s[1])+' g</i>'))+'</b>'
+     :esc(tl(s[0]))+(isHundred(s[0])?'':' <i>· '+Math.round(s[1])+tu(" g")+'</i>'))+'</b>'
    +'<span class="ico ico-cdown" aria-hidden="true"></span>'
    +'<select id="afsrv" aria-label="'+esc(t("Serving size"))+'">'
    +'<optgroup label="'+esc(t("Servings"))+'">'
    +sv.map(function(x,i){
       return '<option value="s'+i+'"'+(!p.u&&i===p.si?' selected':'')+'>'+esc(x[0])
-       +(isHundred(x[0])?'':' ('+Math.round(x[1])+' g)')+'</option>';}).join("")
+       +(isHundred(x[0])?'':' ('+Math.round(x[1])+tu(" g")+')')+'</option>';}).join("")
    +'</optgroup><optgroup label="'+esc(t("Weight"))+'">'
    +us.mass.map(function(k){
       return '<option value="u'+k+'"'+(p.u===k?' selected':'')+'>'+esc(t(UNAME[k]))+'</option>';}).join("")
@@ -269,7 +269,7 @@ function vDetail(){
      +'<button class="afstep-p" data-fcount="1" aria-label="'+esc(t("More"))+'">+</button></div>';
     /* Say what a volume was taken as, so a litre of oil does not quietly log as a
        kilogram. */
-    if(VOLUME[p.u])h+='<p class="afnote afconv">≈ '+fmtN(g)+' g · '
+    if(VOLUME[p.u])h+='<p class="afnote afconv">≈ '+fmtN(g)+tu(" g")+' · '
       +(Math.abs(dens-1)>0.02?(Math.round(dens*100)/100)+' '+esc(t("g per ml"))
         :esc(t("taken as water, 1 g per ml")))+'</p>';
   }else{
@@ -287,9 +287,9 @@ function vDetail(){
   if(p.more){
     var per=nutritionFor(f,f.per||100);
     h+='<div class="afmore-b">'
-     +'<div><span>'+esc(t("Fibre"))+'</span><b>'+r1(n.fib)+' g</b></div>'
-     +'<div><span>'+esc(t("Weight"))+'</span><b>'+(p.u&&VOLUME[p.u]?esc(am.label)+' ≈ ':'')+Math.round(g)+' g</b></div>'
-     +'<div><span>'+esc(t("Per 100 g"))+'</span><b>'+fmtN(per.kcal)+' kcal · '+macroLine(per,true)+'</b></div>'
+     +'<div><span>'+esc(t("Fibre"))+'</span><b>'+r1(n.fib)+tu(" g")+'</b></div>'
+     +'<div><span>'+esc(t("Weight"))+'</span><b>'+(p.u&&VOLUME[p.u]?esc(tl(am.label))+' ≈ ':'')+Math.round(g)+tu(" g")+'</b></div>'
+     +'<div><span>'+esc(t("Per 100 g"))+'</span><b>'+fmtN(per.kcal)+tu(" kcal")+' · '+macroLine(per,true)+'</b></div>'
      +(f.src==="off"?'<div><span>'+esc(t("Source"))+'</span><b>Open Food Facts</b></div>'
       :f.src==="you"?'<div><span>'+esc(t("Source"))+'</span><b>'+esc(t("Your food"))+'</b></div>':'')
      +'</div>';}
@@ -306,7 +306,7 @@ function itemCard(it,idx){
   var ed=V.food.edit===idx,est=it.src==="est",amb=it.status==="ambiguous";
   var h='<div class="afitem'+(est||amb?' warn':'')+'" data-k="fi:'+idx+'">'
    +'<div class="afitem-r"><div class="afitem-t">'
-   +'<div class="afitem-n">'+esc(it.name)+' <span>('+esc(it.label)+')</span></div>'
+   +'<div class="afitem-n">'+esc(it.name)+' <span>('+esc(tl(it.label))+')</span></div>'
    +'<div class="afitem-m">'+macroLine(it.n)+'</div>'
    +(est?'<div class="afwarn tag"><span class="ico ico-warn" aria-hidden="true"></span>'
      +esc(t("Estimated values only"))+'</div>':'')
@@ -325,7 +325,7 @@ function itemCard(it,idx){
     h+='<div class="fqty afitem-q">'
      +'<button class="btn g sm" data-qty="'+idx+'|-1" aria-label="'+esc(t("Less"))+'">−</button>'
      +'<button class="fqty-v" data-gram="'+idx+'" aria-label="'+esc(t(meas&&uk!=="g"?"Set amount":"Set grams"))+'">'
-     +(meas&&uk!=="g"?fmtCount(qn)+' '+esc(t(unitLabel(uk,qn))):Math.round(it.grams)+' g')+'</button>'
+     +(meas&&uk!=="g"?fmtCount(qn)+' '+esc(t(unitLabel(uk,qn))):Math.round(it.grams)+tu(" g")+'')+'</button>'
      +'<button class="btn g sm" data-qty="'+idx+'|1" aria-label="'+esc(t("More"))+'">+</button></div>'
      +'<label class="afsel afunit"><span class="afunit-k">'+esc(t("Measured in"))+'</span>'
      +'<b class="afsel-v">'+esc(meas?t(UNAME[uk]):t("Servings"))+'</b>'
@@ -392,7 +392,7 @@ function vQuick(){
      +(it.alts||[]).map(function(f,k){
         return '<div class="afres"><button class="afres-b" data-choose="'+idx+'|'+k+'">'
          +'<span class="afres-n">'+esc(foodName(f))+'</span>'
-         +'<span class="afres-m">'+fmtN(f.kcal)+' kcal / 100 g</span></button></div>';}).join("")
+         +'<span class="afres-m">'+fmtN(f.kcal)+tu(" kcal")+' / 100 g</span></button></div>';}).join("")
      +'</div><button class="btn g sm afnone" data-dropitem="'+idx+'">'+esc(t("None of these"))+'</button>';});
   if(known.length){
     h+='<div class="aflbl">'+esc(t("Recognized foods"))+'</div>';
@@ -400,7 +400,7 @@ function vQuick(){
   lost.forEach(function(it){h+=unknownCard(it);});
   if(known.length){
     var tot=sumNutrition(known.map(function(i){return i.n;}));
-    h+='<div class="aftotal"><b>'+esc(t("Total"))+' ('+fmtN(tot.kcal)+' kcal)</b>'
+    h+='<div class="aftotal"><b>'+esc(t("Total"))+' ('+fmtN(tot.kcal)+tu(" kcal")+')</b>'
      +'<span>'+macroLine(tot,true)+'</span></div>'
      +'<button class="btn afcta" data-commit="1">'
      +esc(lost.length?t("Add recognized items"):t("Add all to")+" "+t(meal))+'</button>'
@@ -437,10 +437,10 @@ function vManual(){
    +'<input id="mf_s" class="affield" placeholder="'+esc(t("1 serving"))+'" value="'+esc(mf.s||"")+'">'
    +'<div class="aflbl">'+esc(t("Macronutrients"))+'</div>'
    +'<div class="aftiles">'
-   +tile("mf_k",t("Calories"),"kcal",mf.k,t("Auto"),"numeric")
-   +tile("mf_p",t("Protein"),"g",mf.p,"0","decimal")
-   +tile("mf_c",t("Carbs"),"g",mf.c,"0","decimal")
-   +tile("mf_f",t("Fat"),"g",mf.f,"0","decimal")
+   +tile("mf_k",t("Calories"),t("kcal"),mf.k,t("Auto"),"numeric")
+   +tile("mf_p",t("Protein"),t("g"),mf.p,"0","decimal")
+   +tile("mf_c",t("Carbs"),t("g"),mf.c,"0","decimal")
+   +tile("mf_f",t("Fat"),t("g"),mf.f,"0","decimal")
    +'</div><p class="afnote">'+esc(t("Leave calories blank and Bunyan works them out from the macros."))+'</p>'
    /* One button and a switch, as the frame has it, in place of two buttons that did
       the same thing except for one side effect. The label follows the switch. */

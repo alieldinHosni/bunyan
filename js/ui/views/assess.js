@@ -9,7 +9,7 @@
    The result is worked out from the draft without touching what is saved, so what
    is shown is exactly what "Use this plan" would do. Every number on it says where
    it came from. */
-import {t, tm} from "../../i18n/dict.js";
+import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodyView} from "../../data/bodymap.js";
@@ -469,7 +469,7 @@ function result(a){
   h+='<section class="ascard2">'+cardHead("target",t("Daily targets"))
    +'<div class="as-kcal"><b class="num">'+fmtN(tg.kcal)+'</b><span>'+t("kcal")+'</span></div>'
    +'<p class="as-why">'+esc(kcalWhy(a,r))+'</p>'
-   +'<div class="as-tiles">'+tile("shaker",tg.p+" g",t("Protein"))+tile("grain",tg.c+" g",t("Carbs"))+tile("avocado",tg.f+" g",t("Fat"))
+   +'<div class="as-tiles">'+tile("shaker",tg.p+tu(" g")+"",t("Protein"))+tile("grain",tg.c+tu(" g")+"",t("Carbs"))+tile("avocado",tg.f+tu(" g")+"",t("Fat"))
    +(tg.water?tile("drop",(tg.water/1000).toFixed(1)+" L",t("Water")):'')
    +(tg.steps?tile("route",fmtN(tg.steps),t("Steps")):'')+'</div>'
    +'<p class="as-note">'+esc(t("Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs fuel the training.").replace("{g}",G.protein))+'</p></section>';
@@ -518,7 +518,7 @@ function result(a){
         return '<div class="as-meal"><details><summary><span class="as-mi">'+glyph(mealGlyph(nm))+'</span>'
          +'<span class="as-mt"><b>'+esc(nm)+'</b><small>'+esc(m.items.slice(0,3).map(foodLabel).join(S.prefs.lang==="ar"?"، ":", "))+'</small>'
          +'<small><span class="num">'+fmtN(tot.kcal)+'</span> '+t("kcal")+' · <span class="num">'+tot.p+'</span> g '+esc(t("protein"))+'</small></span>'+glyph("chev","as-chev")+'</summary>'
-         +'<ul class="as-dex">'+m.items.map(function(x){return '<li><span>'+esc(foodLabel(x))+'</span><span class="num">'+esc(x.label||"")+'</span></li>';}).join("")+'</ul></details></div>';}).join("")+'</div>'
+         +'<ul class="as-dex">'+m.items.map(function(x){return '<li><span>'+esc(foodLabel(x))+'</span><span class="num">'+esc(tl(x.label||""))+'</span></li>';}).join("")+'</ul></details></div>';}).join("")+'</div>'
      +'<p class="as-note">'+esc(t("The day comes to {k} kcal and {p} g of protein. Every food and amount can be changed in Food → Plan.").replace("{k}",fmtN(mt.kcal)).replace("{p}",mt.p))+'</p>';}
   h+='</section>';
   h+='<p class="as-note as-disc">'+glyph("info")+'<span>'+t("Bunyan is a training log, not medical advice. If you have an injury or a health condition, check with a professional first, and stop any exercise that causes sharp pain.")+'</span></p>';

@@ -976,7 +976,7 @@ await test("Arabic: template program and day names are shown in Arabic, fraction
     return {rows:[...document.querySelectorAll(".drow-n")].map(e=>e.textContent),
       head:(document.querySelector(".bhero .dhead-t, .dname .dhead-t")||{}).textContent||"",
       frac:x.exName("3/4 Sit-Up"),own:x.planName("My Monday")};});
-  if(!r.rows.some(n=>/^جسم كامل [أبج]$/.test(n)))throw new Error("day names not Arabic: "+JSON.stringify(r.rows));
+  if(!r.rows.some(n=>/^الجسم كاملًا [أبج]$/.test(n)))throw new Error("day names not Arabic: "+JSON.stringify(r.rows));
   if(!r.rows.includes("راحة"))throw new Error("rest day not Arabic: "+JSON.stringify(r.rows));
   if(/[A-Za-z]/.test(r.head))throw new Error("program name not Arabic: "+r.head);
   if(r.frac.indexOf("3/4")<0)throw new Error("fraction lost its slash: "+r.frac);

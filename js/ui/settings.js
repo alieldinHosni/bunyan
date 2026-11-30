@@ -16,7 +16,7 @@
 import {crashNotes} from "./crashnote.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
-import {t} from "../i18n/dict.js";
+import {t, tl, tu} from "../i18n/dict.js";
 import {exName, planName} from "../i18n/exnames.js";
 import {EXTRA_OK, GOAL_ORDER, GOALS, goalsOf} from "../data/goals.js";
 import {backupAgeDays, lastWeight} from "../engine/formulas.js";
@@ -414,7 +414,7 @@ function foodSheet(){
   var pr=S.prefs||{},g=S.goals||{},av=pr.avoid||[],diet=pr.diet||"any";
   return '<h2>'+t("Nutrition")+'</h2>'
    +group(t("Daily targets"),
-      nav('data-fsec="targets"',t("Calories and macros"),t("Water and steps too"),fmtN(num(g.kcal))+" kcal · "+num(g.p)+" g","target"),
+      nav('data-fsec="targets"',t("Calories and macros"),t("Water and steps too"),fmtN(num(g.kcal))+tu(" kcal")+" · "+num(g.p)+tu(" g")+"","target"),
       esc(t("Worked out from your body, activity and goal. The weekly check-in adjusts them from your log.")))
    +group(t("Your meals"),
       pick(t("Meals a day"),"",{items:[3,4,5,6].map(function(n){return ["meals|"+n,String(n)];}),value:"meals|"+(num(pr.meals)||4),attr:"nset",label:t("Meals a day")})
