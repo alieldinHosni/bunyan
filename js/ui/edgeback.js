@@ -5,7 +5,7 @@
    until the swipe ended and the app drew the page. There the app makes no history
    entries (js/ui/nav.js OWN), so Safari's swipe never starts, and this draws it instead:
 
-   - a finger that starts on the left edge's strip (.ebedge, the gutter's width) (the strip js/ui/exswipe.js leaves
+   - a finger that starts on the left edge's strip (the right edge's in Arabic) (.ebedge, the gutter's width) (the strip js/ui/exswipe.js leaves
      alone, so the two never both start) and moves right, on a page with a
      back arrow (nav.js canBack), takes the page;
    - the page you are on is frozen as a copy (motion.js stillCopy) and follows the finger;
@@ -14,6 +14,11 @@
    - let go past COMMIT of the width, or flicked faster than FLICK, it lands on the page
      before; otherwise it springs back and the page you were on is drawn again
      (cancelPeek). A live workout has no back arrow, so it is never taken.
+
+   In Arabic all of it is mirrored (owner, 30 Nov: "it still gets back from the left
+   side, while it should work from the right side"): pages open in from the left there
+   (js/ui/render.js pageMove) and the back arrow is on the right, so the strip is on the
+   right edge and the finger moves left. side() is the one sign that turns it.
 
    Only in that mode: in a browser tab the browser's own swipe and back button stay.
 
@@ -31,11 +36,13 @@ var START=10,COMMIT=0.35,FLICK=0.5,PARALLAX=0.3,SHADE=0.28;
 var EASE=PAGE.ease;
 var g=null;   /* the gesture under way */
 
+/* 1 left-to-right, -1 in Arabic: the way the page before lies, and the finger moves. */
+function side(){return document.documentElement.getAttribute("dir")==="rtl"?-1:1;}
 function width(){return document.documentElement.clientWidth||window.innerWidth||390;}
 function place(p){
-  var w=width();
-  g.copy.style.transform="translateX("+Math.round(p*w)+"px)";
-  g.app.style.transform="translateX("+Math.round(-(1-p)*PARALLAX*w)+"px)";
+  var w=width(),s=g.s;
+  g.copy.style.transform="translateX("+Math.round(s*p*w)+"px)";
+  g.app.style.transform="translateX("+Math.round(-s*(1-p)*PARALLAX*w)+"px)";
   g.shade.style.opacity=String((1-p)*SHADE);
   /* The page before's picture comes in with it (js/ui/bgart.js). */
   if(g.bg)bgFollow(g.bg,p);}
@@ -79,12 +86,12 @@ function begin(){
   return true;}
 function finish(keep){
   var x=g;g=null;
-  var w=width(),p=x.p||0,to=keep?1:0,ms=gestureMs((1-Math.abs(to-p))*w,w);
+  var w=width(),s=x.s,p=x.p||0,to=keep?1:0,ms=gestureMs((1-Math.abs(to-p))*w,w);
   if(x.bg){if(keep)bgLand(x.bg,ms);else bgBack(ms);}
   [x.copy,x.app,x.shade].forEach(function(e){e.style.transition="transform "+ms+"ms "+EASE+",opacity "+ms+"ms "+EASE;});
   requestAnimationFrame(function(){
-    x.copy.style.transform="translateX("+(keep?w:0)+"px)";
-    x.app.style.transform="translateX("+(keep?0:Math.round(-PARALLAX*w))+"px)";
+    x.copy.style.transform="translateX("+(keep?s*w:0)+"px)";
+    x.app.style.transform="translateX("+(keep?0:Math.round(-s*PARALLAX*w))+"px)";
     x.shade.style.opacity=String(keep?0:SHADE);});
   var done=false,end=function(){if(done)return;done=true;
     if(keep){commitPeek();entranceGo(x.app);}else cancelPeek(x.cur);
@@ -96,10 +103,10 @@ function finish(keep){
 function onStart(ev){
   if(g||ev.touches.length!==1)return;
   var tch=ev.touches[0];
-  g={x0:tch.clientX,y0:tch.clientY,on:false,p:0,t:[[tch.clientX,Date.now()]]};}
+  g={x0:tch.clientX,y0:tch.clientY,s:side(),on:false,p:0,t:[[tch.clientX,Date.now()]]};}
 function onMove(ev){
   if(!g)return;
-  var tch=ev.touches[0],dx=tch.clientX-g.x0,dy=tch.clientY-g.y0;
+  var tch=ev.touches[0],dx=g.s*(tch.clientX-g.x0),dy=tch.clientY-g.y0;
   if(!g.on){
     if(Math.abs(dx)>3||Math.abs(dy)>3)g.moved=true;
     if(Math.abs(dy)>START&&Math.abs(dy)>Math.abs(dx)){g=null;return;}
@@ -113,7 +120,7 @@ function onEnd(){
   if(!g.on){var x=g;g=null;
     if(!x.moved)passTap(x.x0,x.y0);
     return;}
-  var a=g.t[0],b=g.t[g.t.length-1],v=(b[0]-a[0])/Math.max(1,b[1]-a[1]);
+  var a=g.t[0],b=g.t[g.t.length-1],v=g.s*(b[0]-a[0])/Math.max(1,b[1]-a[1]);
   finish(g.p>=COMMIT||(v>=FLICK&&g.p>0.08));}
 function onCancel(){if(g&&g.on)finish(false);else g=null;}
 

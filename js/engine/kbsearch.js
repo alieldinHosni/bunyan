@@ -174,31 +174,43 @@ function pairs(facts){
    not make a passage about what a question says. */
 var TITLEFILL=/^(take|home|note|notes|rule|rules|summary|key|point|points|general|overview|basic|basics|evidence|finding|findings|other|misc|\d+)$/;
 var INDEX=null;
-function build(){
-  if(INDEX)return INDEX;
-  var docs=[];
+/* Built in slices (owner, 30 Nov: "the app needs to be faster in respond"): in one go
+   this was about half a second on a phone, and the coach warms it as it opens
+   (route-ask.js warmCoach), so a tap made then waited for all of it. buildSome(ms) does
+   at most about ms of it and says whether it is done; build() finishes whatever is
+   left, at once, so a question asked mid-way gets the same index. */
+var B=null;   /* the build under way: the passages still to read (parts), the docs so far */
+function partsOf(){
+  var parts=[];
   FILES.forEach(function(F){
     var mod=F[1];
     Object.keys(mod).forEach(function(top){
       if(top==="meta")return;
-      var val=mod[top],parts=[];
-      if(Array.isArray(val))val.forEach(function(x,i){parts.push([top,(x&&(x.name||x.id||x.term||x.goal||x.adaptation))||String(i),x]);});
-      else if(val&&typeof val==="object")Object.keys(val).forEach(function(k){if(!SKIPKEY.test(k))parts.push([top,k,val[k]]);});
-      else parts.push([top,"",val]);
-      parts.forEach(function(p){
-        var facts=factsOf(p[2],"",[],0).filter(function(f){return f.length>3&&!/\.js\b|\b[A-Z_]{4,}\.[a-z]/.test(f);});
-        if(!facts.length)return;
-        var title=human(p[0])+(p[1]?" · "+human(String(p[1]).replace(/_/g," ")):"");
-        var tokens=[];
-        words(title+" "+title).concat(words(facts.join(" "))).forEach(function(w){tokens.push(stem(w));});
-        facts=pairs(facts);
-        var seen={};facts=facts.filter(function(f){var k=f.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});
-        docs.push({file:F[0],area:F[2],top:p[0],key:p[1],title:title,titleW:words(title).map(stem).filter(function(w){return !TITLEFILL.test(w);}),facts:facts,tokens:tokens,len:tokens.length});});});});
-  var df={},avg=0;
+      var val=mod[top];
+      if(Array.isArray(val))val.forEach(function(x,i){parts.push([F,top,(x&&(x.name||x.id||x.term||x.goal||x.adaptation))||String(i),x]);});
+      else if(val&&typeof val==="object")Object.keys(val).forEach(function(k){if(!SKIPKEY.test(k))parts.push([F,top,k,val[k]]);});
+      else parts.push([F,top,"",val]);});});
+  return parts;}
+function readPart(p,docs){
+  var F=p[0],facts=factsOf(p[3],"",[],0).filter(function(f){return f.length>3&&!/\.js\b|\b[A-Z_]{4,}\.[a-z]/.test(f);});
+  if(!facts.length)return;
+  var title=human(p[1])+(p[2]?" · "+human(String(p[2]).replace(/_/g," ")):"");
+  var tokens=[];
+  words(title+" "+title).concat(words(facts.join(" "))).forEach(function(w){tokens.push(stem(w));});
+  facts=pairs(facts);
+  var seen={};facts=facts.filter(function(f){var k=f.toLowerCase();if(seen[k])return false;seen[k]=1;return true;});
+  docs.push({file:F[0],area:F[2],top:p[1],key:p[2],title:title,titleW:words(title).map(stem).filter(function(w){return !TITLEFILL.test(w);}),facts:facts,tokens:tokens,len:tokens.length});}
+function buildSome(ms){
+  if(INDEX)return true;
+  if(!B)B={parts:partsOf(),i:0,docs:[]};
+  var end=ms==null?Infinity:Date.now()+ms;
+  while(B.i<B.parts.length){readPart(B.parts[B.i++],B.docs);if(Date.now()>=end&&B.i<B.parts.length)return false;}
+  var docs=B.docs,df={},avg=0;B=null;
   docs.forEach(function(d){avg+=d.len;var seen={};d.tokens.forEach(function(w){if(!seen[w]){seen[w]=1;df[w]=(df[w]||0)+1;}});
     d.tf={};d.tokens.forEach(function(w){d.tf[w]=(d.tf[w]||0)+1;});});
   INDEX={docs:docs,df:df,n:docs.length,avg:avg/Math.max(1,docs.length)};
-  return INDEX;}
+  return true;}
+function build(){buildSome();return INDEX;}
 
 /* ---- search --------------------------------------------------------------------- */
 /* The passages that best answer q: [{doc, score, hits}], best first. hits is how many
@@ -281,4 +293,4 @@ function lookup(q,prevQ){
 function wantsNumber(q){return QUANT.test(fold(q));}
 function hasNumber(s){return /\d/.test(s);}
 
-export {bestFacts, build, hasNumber, lookup, ownTerms, prose, queryTerms, search, wantsNumber, weighted};
+export {bestFacts, build, buildSome, hasNumber, lookup, ownTerms, prose, queryTerms, search, wantsNumber, weighted};

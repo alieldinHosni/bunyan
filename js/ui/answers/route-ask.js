@@ -8,10 +8,10 @@ import {ACTION_IDS, factOf, fold, fromMSA, intentOf, situationOf} from "../../co
 import {classify as safetyOf} from "../../coach/safety.js";
 import {muscleOf} from "../../data/exercises.js";
 import {changeOf, retell, understand} from "../../coach/understand.js";
-import {faqById, faqMatch} from "../../engine/faq.js";
+import {faqBuildSome, faqById, faqMatch} from "../../engine/faq.js";
 import {guard} from "../../coach/guard.js";
 import * as KB from "../../engine/kb.js";
-import {lookup} from "../../engine/kbsearch.js";
+import {buildSome, lookup} from "../../engine/kbsearch.js";
 import {answerPick, createAsk, namesExercise, namesFood, plan as planAction, planCommand, proceed, suggestExercises} from "../agent.js";
 import {commandOf} from "../../coach/commands.js";
 import {mealName, nextMeal} from "../../engine/meals.js";
@@ -126,10 +126,14 @@ function isSafety(q){try{return !!safetyOf(q).cls;}catch(e){return false;}}
 var WARM=false;
 function warmCoach(){
   if(WARM)return;WARM=true;
-  var steps=[function(){lookup("protein");},function(){faqMatch("how much protein");},function(){intentOf("how much protein");},
+  /* The two indexes are built a slice at a time (about SLICE ms each): a step that
+     says false is not done and runs again at the next idle moment, so a tap made while
+     the coach warms is answered between slices, not after all of it. */
+  var SLICE=8;
+  var steps=[function(){return buildSome(SLICE);},function(){lookup("protein");},function(){return faqBuildSome(SLICE);},function(){faqMatch("how much protein");},function(){intentOf("how much protein");},
     function(){situationOf("i had a bad day");},function(){namesExercise("bench press");},function(){namesFood("rice");}];
   var idle=typeof requestIdleCallback==="function"?function(f){requestIdleCallback(f,{timeout:300});}:function(f){setTimeout(f,30);};
-  (function next(){var f=steps.shift();if(!f)return;idle(function(){try{f();}catch(e){}next();});})();}
+  (function next(){var f=steps[0];if(!f)return;idle(function(){var done=true;try{done=f()!==false;}catch(e){}if(done)steps.shift();next();});})();}
 /* C-10 (docs/COACH-AGENT.md 2.8): what the coach could not read is kept on this phone,
    per profile, with the "Not what I asked" ones (S.missed, newest last, 200 at most):
    an answer of "not sure", "did you mean" or a correction keeps its question without a

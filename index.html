@@ -3669,6 +3669,8 @@ body.noanim .pid-orbit .e{opacity:.8}
 /* The back swipe drawn by the app (js/ui/edgeback.js): the shade over the page before,
    under the page you are leaving, which casts a soft edge as it goes. */
 .ebedge{position:fixed;left:0;top:0;bottom:0;width:var(--s4);z-index:60;touch-action:none}
+/* Arabic: the back swipe starts at the right edge (js/ui/edgeback.js side). */
+[dir="rtl"] .ebedge{left:auto;right:0}
 .ebshade{position:fixed;inset:0;z-index:5;background:var(--zero-black);pointer-events:none;opacity:0}
 .ebcopy{box-shadow:var(--shadow-float)}
 /* A note folded under a group, opened when wanted. */

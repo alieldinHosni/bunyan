@@ -86,15 +86,23 @@ function stem(w){
   return w;}
 
 var INDEX=null;
-function build(){
-  if(INDEX)return INDEX;
-  var ex=[],df={};
-  FAQ.forEach(function(f){(f.ex||[]).forEach(function(q){
-    var tt=terms(q);ex.push({f:f,t:tt});Object.keys(tt).forEach(function(w){df[w]=(df[w]||0)+1;});});});
+/* In slices, as js/engine/kbsearch.js buildSome: the coach warms it as it opens, and a
+   tap then should not wait for all of it. build() finishes it at once. */
+var B=null;
+function buildSome(ms){
+  if(INDEX)return true;
+  if(!B)B={i:0,ex:[],df:{}};
+  var end=ms==null?Infinity:Date.now()+ms;
+  while(B.i<FAQ.length){
+    var f=FAQ[B.i++];(f.ex||[]).forEach(function(q){
+      var tt=terms(q);B.ex.push({f:f,t:tt});Object.keys(tt).forEach(function(w){B.df[w]=(B.df[w]||0)+1;});});
+    if(Date.now()>=end&&B.i<FAQ.length)return false;}
+  var ex=B.ex,df=B.df;B=null;
   var n=ex.length,idf=function(w){return Math.log(1+(n+1)/((df[w]||0)+0.5));};
   ex.forEach(function(e){e.w=0;Object.keys(e.t).forEach(function(w){e.w+=e.t[w]*idf(w);});});
   INDEX={ex:ex,idf:idf,byId:FAQ.reduce(function(o,f){o[f.id]=f;return o;},{})};
-  return INDEX;}
+  return true;}
+function build(){buildSome();return INDEX;}
 
 /* How close a question is to each answer: [{f, score}], best first, one per answer. */
 var THRESH=0.42,CLEAR=0.04,NEEDLESS=0.55;
@@ -123,4 +131,4 @@ function faqMatch(q){
 function fold(s){return String(s||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");}
 function faqById(id){return build().byId[id]||null;}
 
-export {faqById, faqMatch, rank as faqRank, terms as faqTerms, THRESH as FAQ_THRESH};
+export {buildSome as faqBuildSome, faqById, faqMatch, rank as faqRank, terms as faqTerms, THRESH as FAQ_THRESH};
