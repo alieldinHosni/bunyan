@@ -5,7 +5,7 @@
    measured against, with the evidence for whether it is working beside it). */
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
-import {t} from "../../i18n/dict.js";
+import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {learnedDiffers, learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {headNow, headOn} from "../../engine/head.js";
@@ -147,17 +147,19 @@ function vFoodToday(dsel){
   /* ---- the day at a glance: the ring beside the three macros, as the frame has it */
   var pct=g.kcal?e.kcal/g.kcal:0, over=e.kcal>g.kcal, diff=Math.abs(g.kcal-e.kcal);
   h+='<div class="fsum"><div class="fring2" role="img" aria-label="'
-   +esc(fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+" kcal — "+Math.round(pct*100)+"%, "+fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'">'
+   +esc(fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+" — "+Math.round(pct*100)+"%, "+fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'">'
    +heroRing(pct)
    +'<span class="fring2-n" data-k="kcal" data-count-to="'+e.kcal+'">'+fmtN(e.kcal)+'</span>'
-   +'<span class="fring2-u">kcal</span>'
+   +'<span class="fring2-u">'+esc(t("kcal"))+'</span>'
    +'<span class="fring2-g">'+esc(t("of")+" "+fmtN(g.kcal))+'</span></div>'
    +'<div class="fmac2">'
    +[["p",t("Protein"),e.p,g.p],["c",t("Carbs"),e.c,g.c],["f",t("Fat"),e.f,g.f]].map(function(m){
       var mp=m[3]?Math.round(m[2]/m[3]*100):0;
       return '<div class="fmac2-r '+m[0]+'"><div class="fmac2-h"><span class="fmac2-k"><i aria-hidden="true"></i>'+esc(m[1])+'</span>'
        +'<span class="fmac2-p">'+mp+'%</span></div>'
-       +'<div class="fmac2-v">'+m[2]+' g <span>/ '+m[3]+' g</span></div>'
+       /* In Arabic the unit once, after the target: "0 / 150 جم". Two Arabic words in the
+          left-to-right figure would pull "/ 150" between them and reverse it. */
+       +'<div class="fmac2-v">'+m[2]+(tu("g")==="g"?"g":"")+' <span>/ '+m[3]+tu(" g")+'</span></div>'
        +'<div class="fmac2-b" aria-hidden="true"><i style="width:'+Math.min(100,mp)+'%"></i></div></div>';}).join("")
    +'<div class="fleft'+(over?' over':'')+'">'+esc(fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'</div>'
    +'</div>'+ringSig()+'</div>';
@@ -179,10 +181,10 @@ function vFoodToday(dsel){
     var items=((r.meals[id]||{}).items)||[],tot=sumNutrition(items),done=items.length>0,plan=planOf(id).length>0;
     h+='<button class="fmt-c'+(done?' done':'')+'" '
      +(done||plan?'data-meal="'+esc(id)+'"':'data-addfood="'+esc(id)+'"')
-     +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+" kcal"+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
+     +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+""+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
      +mealIcon(id)
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
-     +'<span class="fmt-k">'+fmtN(tot.kcal)+' kcal</span>'
+     +'<span class="fmt-k">'+fmtN(tot.kcal)+tu(" kcal")+'</span>'
      +(!done&&plan?'<span class="fmt-plan" aria-hidden="true"></span>':'')
      +(done?'<span class="fmt-ok" aria-hidden="true">'+TICK+'</span>':'')+'</button>';});
   h+='</div>';
@@ -236,10 +238,10 @@ function vMeal(dsel,name){
    +'<p class="dsub">'+esc(when)+'</p>';
 
   h+='<div class="mealbanner"><div><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+' kcal</div></div>'
-   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+'g</span>'
-   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+'g</span>'
-   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+'g</span></div></div>';
+   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+tu(" kcal")+'</div></div>'
+   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
+   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
+   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div>';
 
   if(!items.length)
     h+='<div class="empty"><p>'+esc(t("No items logged yet"))+'</p></div>';
@@ -248,13 +250,13 @@ function vMeal(dsel,name){
      +'<button class="fitemrow-b" data-editfood="'+esc("day|"+name+"|"+i)+'" aria-label="'
      +esc(t("Change the amount of")+" "+foodName(it))+'">'+foodPic(foodOfItem(it))
      +'<div style="flex:1;min-width:0"><div class="fitemrow-n">'+esc(foodName(it))
-     +(it.label?' <span style="font-weight:400;color:var(--dim)">('+esc(it.label)+')</span>':'')
+     +(it.label?' <span style="font-weight:400;color:var(--dim)">('+esc(tl(it.label))+')</span>':'')
      +'</div>'
-     +'<div class="fitemrow-m">'+esc(t("P:"))+' '+r1(it.p)+'g · '
-     +esc(t("C:"))+' '+r1(it.c)+'g · '+esc(t("F:"))+' '+r1(it.f)+'g'
+     +'<div class="fitemrow-m">'+esc(t("P:"))+' '+r1(it.p)+tu("g")+' · '
+     +esc(t("C:"))+' '+r1(it.c)+tu("g")+' · '+esc(t("F:"))+' '+r1(it.f)+tu("g")+''
      +(it.src&&it.src!=="db"?' · '+esc(t(it.src==="est"?"Estimated":it.src==="you"?"Yours":"Branded")):'')
      +'</div></div>'
-     +'<span class="fitemrow-k">'+fmtN(it.kcal)+' kcal</span></button>'
+     +'<span class="fitemrow-k">'+fmtN(it.kcal)+tu(" kcal")+'</span></button>'
      +'<button class="fitemrow-x" data-dropfood="'+name+'|'+i+'" aria-label="'
      +esc(t("Remove")+" "+foodName(it))+'"><i class="ico ico-trash"></i></button></div>';});
 
@@ -262,9 +264,9 @@ function vMeal(dsel,name){
   var plan=planOf(name);
   if(plan.length){
     var pt=sumNutrition(plan);
-    h+='<div class="tsec"><h2 class="tsec-h">'+t("Your plan")+'</h2><span class="dhint">'+fmtN(pt.kcal)+' kcal</span></div>'
+    h+='<div class="tsec"><h2 class="tsec-h">'+t("Your plan")+'</h2><span class="dhint">'+fmtN(pt.kcal)+tu(" kcal")+'</span></div>'
      +'<div class="plist">'+plan.map(function(it){
-        return '<div class="plist-r"><span>'+esc(foodName(it))+(it.label?' <i>'+esc(it.label)+'</i>':'')
+        return '<div class="plist-r"><span>'+esc(foodName(it))+(it.label?' <i>'+esc(tl(it.label))+'</i>':'')
           +(it.note?'<small class="plist-note">'+esc(it.note)+'</small>':'')+'</span><b>'+fmtN(it.kcal)+'</b></div>';}).join("")+'</div>'
      +'<button class="btn'+(items.length?' g':'')+' plog" data-logplan="'+esc(name)+'">'+esc(t(items.length?"Add the plan again":"Log as planned"))+'</button>';}
   h+='<button class="btn'+(plan.length&&!items.length?' g':'')+'" data-addfood="'+esc(name)+'">+ '
@@ -295,8 +297,8 @@ function vMyFoods(){
       var tot=sumNutrition(m.items||[]),n=(m.items||[]).length;
       h+='<div class="drow" data-k="sm:'+m.id+'">'+drm("data-rmsaved",m.id,m.name)
        +'<button class="dmain" data-smeal="'+m.id+'"><span class="dtext"><span class="drow-n">'+esc(m.name)+'</span>'
-       +'<span class="drow-s">'+n+' '+t(n===1?"item":"items")+'<i class="ddot"></i>'+fmtN(tot.kcal)+' kcal<i class="ddot"></i>'
-       +esc(t("P:"))+' '+r1(tot.p)+'g</span></span></button>'
+       +'<span class="drow-s">'+n+' '+t(n===1?"item":"items")+'<i class="ddot"></i>'+fmtN(tot.kcal)+tu(" kcal")+'<i class="ddot"></i>'
+       +esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span></span></button>'
        +(n&&!ed?'<button class="dquick" data-addsaved="'+m.id+'" aria-label="'+esc(t("Add")+" "+m.name+" "+t("to")+" "+mealName(now))+'">'+PLUS+'</button>':'')
        +'</div>';});
     h+='</div>';}
@@ -306,8 +308,8 @@ function vMyFoods(){
       var sv=(f.s&&f.s[0]&&f.s[0][0])||"100 g";
       h+='<div class="drow" data-k="mf:'+esc(f.id)+'">'+drm("data-rmmyfood",f.id,f.n)
        +'<button class="dmain" data-myfood="'+esc(f.id)+'"><span class="dtext"><span class="drow-n">'+esc(f.n)+'</span>'
-       +'<span class="drow-s">'+esc(sv)+'<i class="ddot"></i>'+fmtN(f.kcal)+' kcal<i class="ddot"></i>'
-       +esc(t("P:"))+' '+r1(f.p)+'g</span></span><span class="ico ico-chev" aria-hidden="true"></span></button></div>';});
+       +'<span class="drow-s">'+esc(sv)+'<i class="ddot"></i>'+fmtN(f.kcal)+tu(" kcal")+'<i class="ddot"></i>'
+       +esc(t("P:"))+' '+r1(f.p)+tu("g")+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button></div>';});
     h+='</div>';}
   return h;}
 
@@ -316,8 +318,8 @@ function vMyFoods(){
 function amountRow(where,it){
   return '<button class="dmain dedit" data-editfood="'+esc(where)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it))+'">'
    +'<span class="dtext"><span class="drow-n">'+esc(foodName(it))+'</span>'
-   +'<span class="drow-s">'+(it.label?esc(it.label)+'<i class="ddot"></i>':'')+fmtN(it.kcal)+' kcal<i class="ddot"></i>'
-   +esc(t("P:"))+' '+r1(it.p)+'g</span></span>'
+   +'<span class="drow-s">'+(it.label?esc(tl(it.label))+'<i class="ddot"></i>':'')+fmtN(it.kcal)+tu(" kcal")+'<i class="ddot"></i>'
+   +esc(t("P:"))+' '+r1(it.p)+tu("g")+'</span></span>'
    +'<span class="ico ico-edit" aria-hidden="true"></span></button>';}
 /* One saved meal, built in place: the title renames it, ✕ takes an item out, a tap
    on an item changes its amount, the dashed + adds from the same search as logging.
@@ -331,10 +333,10 @@ function vSavedMeal(id){
    +'<h1 class="dhead-t">'+esc(m.name)+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button></div>'
    +'<p class="dsub">'+esc(t("Your own meal"))+'</p>';
   h+='<div class="mealbanner"><div><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+' kcal</div></div>'
-   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+'g</span>'
-   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+'g</span>'
-   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+'g</span></div></div>';
+   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+tu(" kcal")+'</div></div>'
+   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
+   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
+   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div>';
   h+='<div class="drows">';
   items.forEach(function(it,i){
     h+='<div class="drow" data-k="si:'+i+':'+esc(foodName(it))+'">'
@@ -358,7 +360,7 @@ function vPutMeal(){
    +'<p class="pf-n">'+esc(t("{x} takes the place of what that meal holds now. Undo puts it back.").replace("{x}",m.name))+'</p>'
    +'<div class="sg-list">'+mealSlots().map(function(x){var pl=x.plan||[],tt=sumNutrition(pl);
       return '<button class="srow" data-putin="'+esc(m.id)+'|'+esc(x.id)+'"><span class="srow-t"><span class="srow-n">'+esc(mealName(x.id))+'</span>'
-       +'<span class="srow-s">'+esc(pl.length?pl.length+" "+t(pl.length===1?"food":"foods")+" · "+fmtN(tt.kcal)+" kcal":t("Nothing planned"))+'</span></span>'
+       +'<span class="srow-s">'+esc(pl.length?pl.length+" "+t(pl.length===1?"food":"foods")+" · "+fmtN(tt.kcal)+tu(" kcal")+"":t("Nothing planned"))+'</span></span>'
        +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")+'</div>';}
 
 /* ---- Targets: what the day is measured against, and whether it is working ------
@@ -433,17 +435,17 @@ function goalCard(plan){
   /* Simple mode: no offers from the coach on the target, no "fix it for me". */
   var plain=simple();
   if(sg&&!same&&!ed&&!plain&&foodSig("tg-suggest"))h+='<div class="tgoffer" data-k="tg-suggest"><div><span class="klabel">'+esc(t("The coach suggests"))+'</span>'
-    +'<b>'+fig(fmtN(sg.kcal)+' kcal')+' · '+fig(sg.p+' g')+' '+esc(t("protein"))+'</b>'
+    +'<b>'+fig(fmtN(sg.kcal)+tu(" kcal")+'')+' · '+fig(sg.p+tu(" g")+'')+' '+esc(t("protein"))+'</b>'
     +'<span class="tgoffer-s">'+esc(t("Maintenance {m} kcal, adjusted for your goal.")).replace("{m}",fig(fmtN(sg.tdee)))+'</span></div>'
     +hb('<button class="btn sm" data-usesug="1">'+esc(t("Use"))+'</button>')+'</div>';
   if(!ed){
     h+='<section class="tgcard glass"><div class="tgcard-h"><span class="klabel">'+esc(t("Your daily goal"))+'</span>'
      +'<button class="tlink dreorder" data-tgedit="1">'+esc(t("Edit"))+'</button></div>'
-     +'<div class="tgcard-k">'+fig(fmtN(g.kcal)+' <small>kcal</small>')+'</div>'
+     +'<div class="tgcard-k">'+fig(fmtN(g.kcal)+' <small>'+esc(t("kcal"))+'</small>')+'</div>'
      +'<div class="ngsplit" role="img" aria-label="'+esc(t("Protein")+" "+pc[0]+"%, "+t("Carbs")+" "+pc[1]+"%, "+t("Fat")+" "+pc[2]+"%")+'">'
      +(pc[0]?'<i class="p" style="flex-grow:'+pc[0]+'"></i>':'')+(pc[1]?'<i class="c" style="flex-grow:'+pc[1]+'"></i>':'')+(pc[2]?'<i class="f" style="flex-grow:'+pc[2]+'"></i>':'')+'</div>'
      +'<div class="tgmac">'+[["p","Protein",g.p,pc[0]],["c","Carbs",g.c,pc[1]],["f","Fat",g.f,pc[2]]].map(function(x){
-        return '<div class="'+x[0]+'"><span>'+esc(t(x[1]))+'</span><b>'+fig(x[2]+' g')+'</b><em>'+fig(x[3]+'%')+'</em></div>';}).join("")+'</div>'
+        return '<div class="'+x[0]+'"><span>'+esc(t(x[1]))+'</span><b>'+fig(x[2]+tu(" g")+'')+'</b><em>'+fig(x[3]+'%')+'</em></div>';}).join("")+'</div>'
      +'<div class="tgmore"><span>'+esc(t("Water"))+' <b>'+fig(fmtN(g.water))+'</b> ml</span><span>'+esc(t("Steps"))+' <b>'+fig(fmtN(g.steps))+'</b></span></div>'
      +(plan||'')
      +(Math.abs(gap)>40&&!plain&&foodSig("macro-gap")?'<div class="tgwarn" data-k="macro-gap"><p>'+esc(t(gap>0?"Your macros add up to {m} kcal, {d} under your target.":"Your macros add up to {m} kcal, {d} over your target."))
@@ -452,8 +454,8 @@ function goalCard(plan){
      +'</section>';}
   else{
     h+='<section class="tgcard tgedit glass"><div class="tgcard-h"><span class="klabel">'+esc(t("Your daily goal"))+'</span></div>'
-     +'<label class="ngenergy" for="g_kcal"><span class="ngbig"><input id="g_kcal" type="number" inputmode="numeric" style="width:'+fitCh(g.kcal,"")+'ch" value="'+g.kcal+'"><i>kcal</i></span></label>'
-     +'<div class="aftiles ng3">'+afTile("g_p",t("Protein"),"g",g.p,"0","numeric")+afTile("g_c",t("Carbs"),"g",g.c,"0","numeric")+afTile("g_f",t("Fat"),"g",g.f,"0","numeric")+'</div>'
+     +'<label class="ngenergy" for="g_kcal"><span class="ngbig"><input id="g_kcal" type="number" inputmode="numeric" style="width:'+fitCh(g.kcal,"")+'ch" value="'+g.kcal+'"><i>'+esc(t("kcal"))+'</i></span></label>'
+     +'<div class="aftiles ng3">'+afTile("g_p",t("Protein"),t("g"),g.p,"0","numeric")+afTile("g_c",t("Carbs"),t("g"),g.c,"0","numeric")+afTile("g_f",t("Fat"),t("g"),g.f,"0","numeric")+'</div>'
      +'<p class="afnote">'+esc(t("Your macros add up to {m} kcal.")).replace("{m}",fig(fmtN(mk)))+'</p>'
      +(Math.abs(gap)>40?'<button class="btn g sm afit" data-fitmacros="1">'+esc(t("Fix it for me"))+'</button>':'')
      +'<div class="aftiles">'+afTile("g_water",t("Water"),"ml",g.water,"0","numeric")+afTile("g_steps",t("Steps"),"",g.steps,"0","numeric")+'</div>'
@@ -467,7 +469,7 @@ function goalCard(plan){
    + to add one, and the day's plan logged in one tap. Import reads a plan from text. */
 function slotLine(id){
   var s=slotOf(id)||{},pl=s.plan||[],td=(s.todo||[]).length,tot=sumNutrition(pl),bits=[];
-  if(pl.length)bits.push(pl.length+' '+t(pl.length===1?"food":"foods"),fmtN(tot.kcal)+' kcal',t("P:")+' '+tot.p+'g');
+  if(pl.length)bits.push(pl.length+' '+t(pl.length===1?"food":"foods"),fmtN(tot.kcal)+tu(" kcal")+'',t("P:")+' '+tot.p+tu("g")+'');
   if(td)bits.push(td+' '+t("to find"));
   return bits.length?bits.map(esc).join('<i class="ddot"></i>'):'<em>'+esc(t("No plan yet — tap to add foods"))+'</em>';}
 /* The meal plan (owner, 3 Nov: inconsistent, unorganised, "looks like a PDF"). What the
@@ -501,7 +503,7 @@ function vPlan(){
   var planBit=all.length?'<div class="tgplan"><div class="plsum-h"><span class="klabel">'+esc(t("This plan"))+'</span>'
    +'<span class="plsum-v'+(near?' ok':'')+'">'+esc(verdict)+'</span></div>'
    +'<div class="plsum-r"><span>'+esc(t("Calories"))+'</span>'+bar("k",tot.kcal,g.kcal)+'<b>'+fig(fmtN(tot.kcal)+' / '+fmtN(g.kcal))+'</b></div>'
-   +'<div class="plsum-r"><span>'+esc(t("Protein"))+'</span>'+bar("p",tot.p,g.p)+'<b>'+fig(Math.round(tot.p)+' / '+g.p+' g')+'</b></div>'
+   +'<div class="plsum-r"><span>'+esc(t("Protein"))+'</span>'+bar("p",tot.p,g.p)+'<b>'+fig(Math.round(tot.p)+' / '+g.p+tu(" g")+'')+'</b></div>'
    /* A new plan from the goals, on the plan it would replace; it opens to check before
       anything changes, and draws on My foods. */
    +'<div class="prfoot"><button class="prmore" data-pgen="1">'+glyph("spark")+'<span>'+esc(t("Rebuild from my goals"))+'</span></button></div></div>':null;
@@ -536,10 +538,10 @@ function vPlanSlot(id){
    +'<h1 class="dhead-t">'+esc(mealName(id))+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button></div>'
    +'<p class="dsub">'+esc(t("Meal {n} of {m}").replace("{n}",pos).replace("{m}",sl.length))+' · '+esc(t("Your plan"))+'</p>';
   h+='<div class="mealbanner"><div><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+' kcal</div></div>'
-   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+'g</span>'
-   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+'g</span>'
-   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+'g</span></div></div>';
+   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+tu(" kcal")+'</div></div>'
+   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
+   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
+   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div>';
   h+='<div class="drows">';
   pl.forEach(function(it,i){
     h+='<div class="drow" data-k="pi:'+i+':'+esc(foodName(it))+'">'
@@ -620,7 +622,7 @@ function planReview(pp){
   var h='<section class="plsum prsum glass"><div class="plsum-h"><span class="klabel">'+esc(t(pp.length===1?"1 meal":"{n} meals").replace("{n}",pp.length)+" · "+t(all.length===1?"1 food":"{n} foods").replace("{n}",all.length))+'</span>'
    +'<span class="plsum-v'+(near?' ok':'')+'">'+esc(verdict)+'</span></div>'
    +'<div class="plsum-r"><span>'+esc(t("Calories"))+'</span>'+bar("k",tot.kcal,g.kcal)+'<b>'+fig(fmtN(tot.kcal)+' / '+fmtN(g.kcal))+'</b></div>'
-   +'<div class="plsum-r"><span>'+esc(t("Protein"))+'</span>'+bar("p",tot.p,g.p)+'<b>'+fig(Math.round(tot.p)+' / '+g.p+' g')+'</b></div>'
+   +'<div class="plsum-r"><span>'+esc(t("Protein"))+'</span>'+bar("p",tot.p,g.p)+'<b>'+fig(Math.round(tot.p)+' / '+g.p+tu(" g")+'')+'</b></div>'
    +(V.pgen?'<div class="prfoot"><button class="prmore" data-pgenmore="1">'+glyph("swap")+'<span>'+esc(t("Another version"))+'</span></button>'+ownChip(pp,all)+'</div>':'')
    +(nTodo?'<p class="prtodo">'+esc(t(nTodo===1?"1 line matched no food: find it in its meal.":"{n} lines matched no food: find them in their meals.").replace("{n}",nTodo))+'</p>':'')
    +'</section>';
@@ -628,14 +630,14 @@ function planReview(pp){
     var mt=sumNutrition(m.items);
     h+='<section class="pmeal glass"><div class="pmeal-h">'
      +'<input id="pm_n_'+i+'" class="pmeal-n" type="text" value="'+esc(importName(m,i))+'" aria-label="'+esc(t("Meal name"))+'" autocomplete="off" spellcheck="false">'
-     +'<span class="pmeal-k">'+fig(fmtN(mt.kcal)+' kcal')+' · '+fig(Math.round(mt.p)+' g')+' '+esc(t("protein"))+'</span>'
+     +'<span class="pmeal-k">'+fig(fmtN(mt.kcal)+tu(" kcal")+'')+' · '+fig(Math.round(mt.p)+tu(" g")+'')+' '+esc(t("protein"))+'</span>'
      +'<button class="pmeal-x" data-pmrm="'+i+'" aria-label="'+esc(t("Remove")+" "+importName(m,i))+'">'+XSVG+'</button></div>'
      +(m.usual?'<span class="pmeal-own">'+esc(t("Your usual: {n} days in the last 4 weeks").replace("{n}",m.usual))+'</span>':'')
      +(m.saved?'<span class="pmeal-own">'+esc(t("Your meal: {x}").replace("{x}",m.saved))+'</span>':'')
      +m.items.map(function(it,j){return '<button class="pmrow" data-pfood="'+i+'|'+j+'">'
-       +'<span class="pmrow-t"><b>'+esc(foodName(it))+'</b><span>'+esc(it.label||"")+(it.label?' · ':'')+fig(r1(it.p)+' g')+' '+esc(t("protein"))+'</span>'
+       +'<span class="pmrow-t"><b>'+esc(foodName(it))+'</b><span>'+esc(tl(it.label||""))+(it.label?' · ':'')+fig(r1(it.p)+tu(" g")+'')+' '+esc(t("protein"))+'</span>'
        +(it.note?'<small class="plist-note">'+esc(it.note)+'</small>':'')+'</span>'
-       +'<span class="pmrow-k">'+fig(fmtN(it.kcal))+'<small>kcal</small></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")
+       +'<span class="pmrow-k">'+fig(fmtN(it.kcal))+'<small>'+esc(t("kcal"))+'</small></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")
      +m.todo.map(function(raw,j){return '<div class="pmrow miss"><span class="pmrow-t"><b>'+esc(raw)+'</b><span>'+esc(t("Not matched yet"))+'</span></span>'
        +'<button class="btn sm g" data-pifind="'+i+'|'+j+'">'+esc(t("Find"))+'</button>'
        +'<button class="pmeal-x" data-pidrop="'+i+'|'+j+'" aria-label="'+esc(t("Remove")+" "+raw)+'">'+XSVG+'</button></div>';}).join("")
@@ -660,7 +662,7 @@ function vPlanFood(){
   var pref=Object.assign({},V.pgen||{diet:(S.prefs||{}).diet,avoid:(S.prefs||{}).avoid,powder:(S.prefs||{}).powder},{mine:S.myFoods||[]});
   var alts=similarFoods(it,pref,6);
   var h='<h2>'+esc(foodName(it))+'</h2>'
-   +'<p class="pf-n">'+esc(it.label||"")+' · '+fig(fmtN(it.kcal)+' kcal')+' · '+esc(t("P"))+' '+fig(r1(it.p)+'g')+' · '+esc(t("C"))+' '+fig(r1(it.c)+'g')+' · '+esc(t("F"))+' '+fig(r1(it.f)+'g')+'</p>'
+   +'<p class="pf-n">'+esc(tl(it.label||""))+' · '+fig(fmtN(it.kcal)+tu(" kcal")+'')+' · '+esc(t("P"))+' '+fig(r1(it.p)+tu("g")+'')+' · '+esc(t("C"))+' '+fig(r1(it.c)+tu("g")+'')+' · '+esc(t("F"))+' '+fig(r1(it.f)+tu("g")+'')+'</p>'
    +'<div class="pf-acts"><button class="btn g" data-editfood="imp|'+a.i+'|'+a.j+'"'+(it.grams?'':' disabled')+'>'+esc(t("Change amount"))+'</button>'
    +'<button class="btn g" data-pfoodrm="1">'+esc(t("Remove"))+'</button></div>'
    +'<div class="tsec"><h3 class="tsec-h">'+esc(t("Swap for something similar"))+'</h3></div>'
@@ -668,8 +670,8 @@ function vPlanFood(){
   if(!alts.length)return h+'<p class="tiny">'+esc(t("Nothing in the food list is close enough."))+'</p>';
   return h+'<div class="pf-alts">'+alts.map(function(x){var n=x.item,dp=Math.round(n.p-it.p);
     return '<button class="pf-alt" data-pswapto="'+a.i+'|'+a.j+'|'+esc(x.food.id)+'|'+x.grams+'">'
-     +'<span class="pmrow-t"><b>'+esc(foodName(n))+'</b><span>'+esc(n.label)+' · '+fig(fmtN(n.kcal)+' kcal')+'</span></span>'
-     +'<span class="pf-p">'+fig(r1(n.p)+' g')+'<small>'+esc(t("protein"))+(dp?' '+fig((dp>0?"+":"−")+Math.abs(dp)):'')+'</small></span></button>';}).join("")+'</div>';}
+     +'<span class="pmrow-t"><b>'+esc(foodName(n))+'</b><span>'+esc(tl(n.label))+' · '+fig(fmtN(n.kcal)+tu(" kcal")+'')+'</span></span>'
+     +'<span class="pf-p">'+fig(r1(n.p)+tu(" g")+'')+'<small>'+esc(t("protein"))+(dp?' '+fig((dp>0?"+":"−")+Math.abs(dp)):'')+'</small></span></button>';}).join("")+'</div>';}
 /* What an imported meal will be called in the app: one of the four named meals in
    the language of the app, a numbered meal by its place, otherwise its own heading. */
 /* A meal the plan numbered keeps its number: a plan's Meal 3 after its snack is still

@@ -3,7 +3,7 @@
 import {chat, wanted} from "./chatload.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
-import {t, tm} from "../i18n/dict.js";
+import {t, tm, tl, tu} from "../i18n/dict.js";
 import {isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap} from "../data/bodymap.js";
@@ -578,7 +578,7 @@ function vSheet(){
       var on=f.id===cur.food.id;
       b+='<div class="afres"><button class="afres-b" data-choose="'+pi+'|'+i+'">'
        +'<span class="afres-n">'+esc(foodName(f))+'</span>'
-       +'<span class="afres-m">'+fmtN(f.kcal)+' kcal / 100 g'+(f.cat?' · '+esc(t(f.cat)):'')+'</span></button>'
+       +'<span class="afres-m">'+fmtN(f.kcal)+tu(" kcal")+' / '+tl("100 g")+(f.cat?' · '+esc(t(f.cat)):'')+'</span></button>'
        +(on?'<span class="afcur">'+esc(t("Current"))+'</span>':'')+'</div>';});
     b+='</div><button class="btn g" data-online="'+esc(cur.parsed.query)+'">'+esc(t("Search online instead"))+'</button>';
   }
@@ -589,17 +589,17 @@ function vSheet(){
     /* One day at a glance, in the same order as the tabs: food, then training. */
     b='<div class="se-top"><span class="se-k">'+t("Day details")+'</span><h2>'+pretty(dv)+'</h2></div>';
     b+='<div class="wc2-stats dv-stats">'
-     +'<div><b>'+fmtN(et.kcal||0)+'</b><span>kcal</span></div>'
-     +'<div><b>'+(et.p||0)+'<small>g</small></b><span>'+t("Protein")+'</span></div>'
-     +'<div><b>'+(et.c||0)+'<small>g</small></b><span>'+t("Carbs")+'</span></div>'
-     +'<div><b>'+(et.f||0)+'<small>g</small></b><span>'+t("Fat")+'</span></div></div>';
+     +'<div><b>'+fmtN(et.kcal||0)+'</b><span>'+esc(t("kcal"))+'</span></div>'
+     +'<div><b>'+(et.p||0)+'<small>'+esc(tu("g"))+'</small></b><span>'+t("Protein")+'</span></div>'
+     +'<div><b>'+(et.c||0)+'<small>'+esc(tu("g"))+'</small></b><span>'+t("Carbs")+'</span></div>'
+     +'<div><b>'+(et.f||0)+'<small>'+esc(tu("g"))+'</small></b><span>'+t("Fat")+'</span></div></div>';
     b+='<h3 class="dv-h">'+t("Meals")+'</h3>';
     var anyMeal=false;
     dayMeals(dv).forEach(function(mn){
       var mm=rv2.meals[mn];
       if(!mm||!(mm.items||[]).length)return;anyMeal=true;
       b+='<div class="dv-card"><div class="dv-row"><b>'+esc(mealName(mn))+'</b>'
-       +'<span class="dv-k">'+fmtN(sumNutrition(mm.items).kcal)+' kcal</span></div>';
+       +'<span class="dv-k">'+fmtN(sumNutrition(mm.items).kcal)+tu(" kcal")+'</span></div>';
       mm.items.forEach(function(it){
         b+='<div class="dv-row dv-it"><span>'+esc(foodName(it))+'</span><span>'+fmtN(it.kcal)+'</span></div>';});
       b+='</div>';});
@@ -904,7 +904,7 @@ function vSheet(){
             return num(x.min)+' '+t("min")+(num(x.km)?' · '+x.km+' km':'')
              +(actRate(nm3,num(x.min),num(x.km))?' · '+actRate(nm3,num(x.min),num(x.km)):'')
              +' · '+t(intensityOf(x.rpe||6)[1])+(x.iv?' · '+ivText(x.iv):'')+(num(x.hr)?' · '+num(x.hr)+' bpm':'')
-             +(x.kcal?' · '+fmtN(x.kcal)+' kcal':'');}).join('<br>')+'</div></div>';
+             +(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal")+'':'');}).join('<br>')+'</div></div>';
         return;}
       b+='<div class="card"><div class="row"><span class="tiny">'+pretty(r.d)+'</span>'
        +'<span class="tiny">'+fmtW(volume(r.s,nm3,r.d))+' \u00b7 '+t("estimated max")+' '

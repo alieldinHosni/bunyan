@@ -2,7 +2,7 @@
    The live session surface and rest screen. Execution, not editing. */
 import {rulesFor} from "../../engine/conditions.js";
 import {featOn} from "../../engine/feat.js";
-import {t} from "../../i18n/dict.js";
+import {t, tl, tu} from "../../i18n/dict.js";
 import {exMedia, exThumb, isBarbell, isUnilateral} from "../../data/exercises.js";
 import {fig3dHtml, hasMannequin} from "../fig3d.js";
 import {holdState} from "../hold.js";
@@ -601,7 +601,7 @@ function actBody(a,e,rows,active){
      +INTENSITY.map(function(x){
         return hb('<button class="'+(cur===x[0]?'on':'')+'" data-actint="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+t(x[1])+'</button>');}).join("")
      +'</div>'
-     +(kg?'<div class="act-kcal"><span>'+t("Estimated burn")+'</span><b id="actKcal">'+fmtN(actKcal(e.name,mins,rpe,kg))+' kcal</b></div>'
+     +(kg?'<div class="act-kcal"><span>'+t("Estimated burn")+'</span><b id="actKcal">'+fmtN(actKcal(e.name,mins,rpe,kg))+tu(" kcal")+'</b></div>'
         :'<p class="act-note">'+t("Log a weigh-in and Bunyan estimates the calories burned.")+'</p>')
      +'<button class="btn act-log" data-logact="1">'+TICK+t("Log activity")+'</button>';
   }
@@ -611,7 +611,7 @@ function actBody(a,e,rows,active){
       h+='<div class="act-row'+(V.fresh===i?' fresh':'')+'" data-k="act:'+i+'"><span class="act-ok" aria-hidden="true">'+TICK+'</span>'
        +'<span class="act-t"><b>'+num(st.min)+' '+t("min")+(num(st.km)?' · '+st.km+' km':'')
          +(actRate(e.name,num(st.min),num(st.km))?' · '+actRate(e.name,num(st.min),num(st.km)):'')+'</b>'
-       +'<span>'+t(intensityOf(st.rpe||6)[1])+(st.iv?' · '+ivText(st.iv):'')+(num(st.hr)?' · '+num(st.hr)+' bpm':'')+(st.kcal?' · '+fmtN(st.kcal)+' kcal':'')+'</span></span>'
+       +'<span>'+t(intensityOf(st.rpe||6)[1])+(st.iv?' · '+ivText(st.iv):'')+(num(st.hr)?' · '+num(st.hr)+' bpm':'')+(st.kcal?' · '+fmtN(st.kcal)+tu(" kcal")+'':'')+'</span></span>'
        +'<button class="delset" data-delset="'+i+'" aria-label="'+t("Delete")+' '+(i+1)+'">✕</button></div>';});
     h+='</div>';
     if(active<0)h+='<div class="addrow"><button class="addset2" data-addrow="1"><span aria-hidden="true">+</span>'+t("Add another bout")+'</button></div>';

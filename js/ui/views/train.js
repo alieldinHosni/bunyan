@@ -8,7 +8,7 @@ import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
 import {alsoKnown, empty, EQUIP, LIB, muscleOf, muscleOfEntry, MUSCLES, thumb} from "../../data/exercises.js";
 import {GOALS} from "../../data/goals.js";
-import {exName, planName} from "../../i18n/exnames.js";
+import {exName, exSaid, planName} from "../../i18n/exnames.js";
 import {groupLabel, vLogger} from "./session.js";
 import {vFinish} from "./finish.js";
 import {allSplits, dayOf, dayRec, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
@@ -804,7 +804,7 @@ var KINDWORD={Isometric:1,Mobility:1,Plyometric:1},PLYO=/\b(jumps?|hops?|bounds?
 function kindWords(l){
   var k=KINDWORD[l[5]]?l[5]:PLYO.test(l[0])?"Plyometric":"";
   return k?" "+k+" "+t(k):"";}
-function exHay(l){return l[0]+" "+exName(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" "+t(l[2])+kindWords(l)+" "+alsoKnown(l[0]);}
+function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" "+t(l[2])+kindWords(l)+" "+alsoKnown(l[0]);}
 function vLibrary(){
   var q=V.exq.trim().toLowerCase();
   /* Token matching, as the picker sheet and the food search do: "incline db" finds

@@ -1,4 +1,4 @@
-import {factOf, IDS, intentOf, situationOf} from "../intent.js";
+import {factOf, fromMSA, IDS, intentOf, situationOf} from "../intent.js";
 
 /* Questions people type, and what each is asking. English and Egyptian Arabic, typed
    the way phones type them: no capitals, no hamza, ة as ه, Arabic or Western digits. */
@@ -88,6 +88,11 @@ function run(t){
   /* A fact about their life, said by them; a report is not one. */
   t.eq(["I work 13-hour days","I can't do squats","I don't eat pork","بشتغل ١٣ ساعة في اليوم","I missed yesterday's workout","I'm tired","what do I train today"].map(factOf),
     [true,true,true,true,false,false,false],"facts said, and only those");
-  t.clean(intentOf("what should I train today"),"no NaN or undefined");}
+  t.clean(intentOf("what should I train today"),"no NaN or undefined");
+  /* Standard Arabic, said in the words the readers know (owner, 29 Nov). */
+  t.eq(["أضف القرفصاء إلى يوم الساقين","كيف أؤدي القرفصاء","هذا الجهاز مشغول","ارفع سعراتي 200","ماذا أخبرتك؟","أعمل 13 ساعة يوميًا"].map(fromMSA),
+    ["ضيف القرفصاء ل يوم الساقين","ازاي اعمل القرفصاء","الجهاز ده مشغول","زود السعرات 200","قلتلك ايه؟","بشتغل 13 ساعة في اليوم"],"standard Arabic read as the readers know it");
+  t.eq([fromMSA("وزني 82.5 كجم"),fromMSA("جريت 5 كم في 28 دقيقة"),fromMSA("ضيف سكوات ليوم الرجل")],
+    ["وزني 82.5 كجم","جريت 5 كم في 28 دقيقة","ضيف سكوات ليوم الرجل"],"numbers, units and colloquial words pass as typed");}
 
 export {run};

@@ -2,7 +2,7 @@
    road map step 4, 25 Nov: split by topic as it was, no answer's words or figures changed). */
 import {t} from "../../i18n/dict.js";
 import {A, fill, l, list, n, p, src} from "./kit.js";
-import {exName, planName} from "../../i18n/exnames.js";
+import {exName, exSaid, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {fold, skel, spell} from "../../coach/intent.js";
 import {guard} from "../../coach/guard.js";
@@ -36,7 +36,7 @@ var KEEP=500;
 /* The exercises the question names, or today's (or the next) workout's main ones. */
 /* Words that name how, not what: a match on them alone is not a match. "Split" is also
    the program ("each session in my split" is not Split Squats, owner 28 Oct). */
-var GENERIC=/^(barbell|dumbbell|dumbbells|machine|cable|medium|grip|press|with|standing|seated|bar|split|session|exercise|بالبار|بالدمبل|بالدمبلز|بالجهاز|بالكابل|بريس|واقف|قاعد|قبضه)$/;
+var GENERIC=/^(barbell|dumbbell|dumbbells|machine|cable|medium|grip|press|with|standing|seated|bar|split|session|exercise|بالبار|بالدمبل|بالدمبلز|بالجهاز|بالكابل|بريس|واقف|قاعد|قبضه|ضغط|رفع|ثني|مد|سحب|تجديف|جانبي|امامي|خلفي|مايل|منحدر|جالسا|واقفا|مستلقيا|منحنيا|بالكيتلبل|بحزام|المقاومه|بجهاز|سميث|بذراع|بساق|واحده)$/;
 function namedExercises(q){
   /* The question's words, and each again without the Arabic article it may carry
      ("البنش" is "بنش"). */
@@ -46,7 +46,7 @@ function namedExercises(q){
   split().days.forEach(function(d){d.ex.forEach(function(e){pool.push(e);});});
   pool.forEach(function(e){
     if(seen[e.name]||isActivity(e.name))return;
-    var names=[e.name,exName(e.name)].map(fold);
+    var names=[e.name,exSaid(e.name)].map(fold);
     var hit=names.some(function(nm){return nm.split(" ").some(function(w){
       if(w.length<(/[\u0600-\u06FF]/.test(w)?3:4)||GENERIC.test(w))return false;
       /* Arabic gym words are spelt with and without their long vowels ("بينش"). */

@@ -25,8 +25,8 @@ import {mealName} from "../engine/meals.js";
 import {matchExercise} from "../engine/splitparse.js";
 import {editDist, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch} from "../engine/text.js";
 import {fold, spell} from "../coach/intent.js";
-import {t} from "../i18n/dict.js";
-import {exName, planName} from "../i18n/exnames.js";
+import {t, tl, tu} from "../i18n/dict.js";
+import {exName, exSaid, exSpoken, planName} from "../i18n/exnames.js";
 import {barKg, deloadDue, incrementFor, inDeload, lastWeight} from "../engine/formulas.js";
 import {macroTargetsOf} from "../engine/body.js";
 import {addDays, isoWeekday, weekStartOf} from "../engine/schedule.js";
@@ -97,12 +97,12 @@ function dayOpt(d){
   return {v:d.id,l:planName(d.name),sub:when||fill(t("{n} exercises"),{n:d.ex.length})};}
 
 /* ---- exercises ---------------------------------------------------------------------- */
-function hay(name){var l=LIB.filter(function(x){return x[0]===name;})[0];return l?exHay(l):name+" "+exName(name);}
-function scoreOf(q,name){return Math.max(matchScore(q,name),matchScore(q,exName(name)));}
+function hay(name){var l=LIB.filter(function(x){return x[0]===name;})[0];return l?exHay(l):name+" "+exSaid(name);}
+function scoreOf(q,name){var g=exSpoken(name);return Math.max(matchScore(q,name),matchScore(q,exName(name)),g?matchScore(q,g):0);}
 /* Words of the query, each landing near a word of the name: how many land. */
 function nearWords(q,name){
   var bare=function(w){return w.replace(/^(وال|بال|فال|لل|ال)(?=[\u0600-\u06FF]{3})/,"");};
-  var qt=norm(q).split(" ").filter(function(w){return w.length>=3;}).map(bare),nw=norm(name+" "+exName(name)).split(" ").map(bare),n=0;
+  var qt=norm(q).split(" ").filter(function(w){return w.length>=3;}).map(bare),nw=norm(name+" "+exSaid(name)).split(" ").map(bare),n=0;
   qt.forEach(function(w){
     var w1=w==="tricep"?"triceps":w==="bicep"?"biceps":w,tol=fuzzTol(w1.length);
     /* A word cut short ("تراي" for "ترايسبس") is the word. */
@@ -120,7 +120,7 @@ function findExercise(q,pool){
   /* The name run together or split ("push ups", "pushups", "push-ups"), singular or
      plural: the same exercise. */
   var sq=function(x){return norm(x).replace(/[\s-]+/g,"").replace(/s$/,"");},qs=sq(q);
-  var same=qs.length>=4?pool.filter(function(n){return sq(n)===qs||sq(exName(n))===qs;}):[];
+  var same=qs.length>=4?pool.filter(function(n){return sq(n)===qs||sq(exName(n))===qs||sq(exSpoken(n)||n)===qs;}):[];
   if(same.length===1)return {kind:"one",name:same[0]};
   /* Among equal matches, the ones already in the program come first. */
   var mine={};inProgram().forEach(function(x){mine[x.e.name]=1;});
@@ -131,7 +131,7 @@ function findExercise(q,pool){
   if(hits.length)return {kind:"some",names:hits.slice(0,4).map(function(h){return h.n;})};
   /* Near misses: the picker's own ranking first, then the names sharing the most
      words with it, a typo apart at most. */
-  var near=fuzzyRank(q,pool,function(n){return [n,exName(n)];},4).map(function(r){return r.item;});
+  var near=fuzzyRank(q,pool,function(n){var g=exSpoken(n);return g?[n,exName(n),g]:[n,exName(n)];},4).map(function(r){return r.item;});
   if(near.length<3){
     var scored=pool.map(function(n){return {n:n,k:nearWords(q,n)};}).filter(function(x){return x.k>0&&near.indexOf(x.n)<0;})
       .sort(function(a,b){return b.k-a.k||a.n.length-b.n.length;});
@@ -924,11 +924,11 @@ function planCommand(c){
    aSwap): a pick, then a confirmation, then the plan changes, with Undo. */
 function swapPick(meal,idx,it,name,opts){
   return pick("food",fill(t("Instead of {f} in {m}, the same calories with protein, carbs and fat close to it. Tap one to put it in your plan:"),
-    {f:name+(it.grams?" "+Math.round(it.grams)+" g":""),m:mealName(meal)}),opts,"meal.swap",{meal:meal,idx:idx,from:it.fid||"",name:name},"pick",false);}
+    {f:name+(it.grams?" "+Math.round(it.grams)+tu(" g")+"":""),m:mealName(meal)}),opts,"meal.swap",{meal:meal,idx:idx,from:it.fid||"",name:name},"pick",false);}
 function swapNext(p){
   var pr=String(p.pick||"").split("|"),f=foodById(pr[0]),g=+pr[1];
   if(!f||!g)return say(t("That food isn't in the database any more."));
-  var lbl=foodShown(f)+" "+g+" g";
+  var lbl=foodShown(f)+" "+g+tu(" g")+"";
   return confirm("meal.swap",{meal:p.meal,idx:p.idx,from:p.from,fid:f.id,g:g},{
     lead:fill(t("Swap {a} for {b} in {m}?"),{a:p.name,b:lbl,m:mealName(p.meal)}),item:lbl,
     detail:t("Only the plan changes; anything you've logged stays as it is."),cta:t("Swap it"),

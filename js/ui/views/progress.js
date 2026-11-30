@@ -22,7 +22,7 @@
      chart is scoped by a control that is off screen.
    - The date navigator and its "that day" card, which the app already had, open
      Overview, above the range, as Food has them; they scope only that card. */
-import {t, tm} from "../../i18n/dict.js";
+import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {empty, thumb} from "../../data/exercises.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {rateOf, weightTrend, weeklyVolume, bodyFat, daysBetween, e1rmSeries, liftHalf, liftProgress, measurements, nutrition, overview, streaks, strengthIndex, TOL, topLifts, weighIns, weightChange,
@@ -292,7 +292,9 @@ function weekCard(){
   var cells=weekDates(now).map(function(iso){
     var on=!!days[iso],cls=on?' on':iso===now?' now':iso>now?' ahead':'';
     return '<span class="pgwk-d'+cls+'"><i>'+(on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i>'
-     +'<small>'+esc(wdName(isoWeekday(iso)).slice(0,S.prefs&&S.prefs.lang==="ar"?3:2))+'</small></span>';}).join("");
+     /* Arabic day names start with the article ("الجمعة"), so a cut of them reads "الج";
+        the narrow form is the day's own letter, as Training's week shows it. */
+     +'<small>'+esc(S.prefs&&S.prefs.lang==="ar"?dfmt(new Date(iso+"T00:00:00"),{weekday:"narrow"}):wdName(isoWeekday(iso)).slice(0,2))+'</small></span>';}).join("");
   return '<div class="pgcard pgwk"><div class="pgcard-h"><h3 class="pgcard-i">'+kicon("cons")+esc(t("This week"))+'</h3>'
    +'<span class="pgcard-r"><b class="num">'+wr.now+'/'+wr.need+'</b><small>'+esc(t("workouts"))+'</small></span></div>'
    +'<div class="pgwk-r" aria-label="'+esc(t("{n} of {m} workouts this week").replace("{n}",wr.now).replace("{m}",wr.need))+'">'+cells+'</div>'
@@ -645,8 +647,8 @@ function vPhotoCompare(sd){
 function macroTile(name,avg,goal,cls){
   var p=goal?Math.min(100,avg/goal*100):0;
   return '<div class="pgmac"><div class="pgmac-k">'+esc(name)+'</div>'
-   +'<div class="pgmac-v">'+fmtN(avg)+'g</div>'
-   +'<div class="pgmac-s">'+esc(t("of"))+' '+fmtN(goal)+'g</div>'
+   +'<div class="pgmac-v">'+fmtN(avg)+tu("g")+'</div>'
+   +'<div class="pgmac-s">'+esc(t("of"))+' '+fmtN(goal)+tu("g")+'</div>'
    +'<div class="pgtrack sm '+cls+'" aria-hidden="true"><i style="width:'+p+'%"></i></div></div>';}
 function ringSvg(pct){
   var R=20,C=2*Math.PI*R,f=Math.max(0,Math.min(1,pct/100));
@@ -665,10 +667,10 @@ function vNutrition(r,head){
   }else{
     var pts=n.days.map(function(x){return {d:x.d,v:x.kcal};});
     h+='<div class="pgcard"><div class="pgcard-h"><h3>'+esc(t("Daily calories"))+'</h3>'
-     +'<span>'+esc(t("Target"))+': '+fmtN(g.kcal)+' kcal</span></div>'
+     +'<span>'+esc(t("Target"))+': '+fmtN(g.kcal)+tu(" kcal")+'</span></div>'
      +(pts.length>=2?lineChart(pts,{ref:g.kcal,aria:t("Daily calories")+", "+t("Target")+" "+g.kcal})
-       :tooFew(t("One day logged so far")+": "+fmtN(pts[0].v)+" kcal."))
-     +'<p class="pgnote">'+esc(t("Average"))+' '+fmtN(n.avg.kcal)+' kcal · '+n.count+' '
+       :tooFew(t("One day logged so far")+": "+fmtN(pts[0].v)+tu(" kcal")+"."))
+     +'<p class="pgnote">'+esc(t("Average"))+' '+fmtN(n.avg.kcal)+tu(" kcal")+' · '+n.count+' '
        +esc(t(n.count===1?"day logged":"days logged"))+'</p></div>';
 
     h+=lbl(t("Macro averages"));
@@ -684,10 +686,10 @@ function vNutrition(r,head){
   var sk=streaks();
   h+=lbl(t("Consistency streaks"));
   h+='<div class="pgcard pgrows"><div class="pgm tall"><span>'+esc(t("Protein target met"))
-   +'<small>'+esc(t("at least")+" "+(100-tol)+"% "+t("of")+" "+fmtN(g.p)+"g")+'</small></span>'
+   +'<small>'+esc(t("at least")+" "+(100-tol)+"% "+t("of")+" "+fmtN(g.p)+tu("g")+"")+'</small></span>'
    +'<b class="acc">'+sk.protein+' '+esc(t(sk.protein===1?"day":"days"))+'</b></div>'
    +'<div class="pgm tall"><span>'+esc(t("Calorie goal adhered"))
-   +'<small>'+esc(t("within")+" "+tol+"% "+t("of")+" "+fmtN(g.kcal)+" kcal")+'</small></span>'
+   +'<small>'+esc(t("within")+" "+tol+"% "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+"")+'</small></span>'
    +'<b class="acc">'+sk.kcal+' '+esc(t(sk.kcal===1?"day":"days"))+'</b></div></div>';
   return h;}
 

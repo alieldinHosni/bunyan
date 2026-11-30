@@ -5627,3 +5627,37 @@ I profiled the start (Chromium, CPU profile) before cutting anything. The bytes 
   - play not mirrored.
 - 99 right-to-left, Arabic and rest browser tests pass.
 - **Part 2 (next):** every Arabic string rewritten in Modern Standard Arabic (the owner: "no need to be Egyptian Arabic, just Arabic and use the right terms … remove the unnecessary words"), from the English, in batches.
+
+## Arabic, part 2: Modern Standard Arabic (3.25, owner 29 Nov: "no need to be Egyptian Arabic, just arabic and use the right terms … remove the unnecessary words")
+- **Rewritten from the English, not edited from the Egyptian:**
+  - every value in js/i18n/ar.js (4,325);
+  - the coach's answer bank (js/data/faq.js, faq-fuel.js: 315 answers);
+  - the coaching cues (js/knowledge/cues.js: 83, still ten words at most);
+  - the extra exercises' names (js/data/extra.js: 75);
+  - the activities (js/data/activities.js);
+  - template program and day names (js/i18n/exnames.js PLAN_AR).
+  - Each was checked for the same placeholders and figures as its English.
+- **Terms, one each:**
+  - Set مجموعة, Reps تكرارات, Rest راحة, Warm-up إحماء, Cool-down تهدئة;
+  - Lighter week أسبوع تخفيف, Coach المدرب, Food التغذية, Profile الملف الشخصي;
+  - kcal سعرة, g جم, kg كجم.
+  - Exercise names use the standard terms: قرفصاء، رفعة ميتة، ضغط بنش، ضغط ساقين، ثني، مد، طعن، تفتيح، دفع الورك.
+- **Food names** are shown in standard words (دجاج not فراخ, خبز not عيش, حليب not لبن, أرز not رز). This is display only (nutrition.js msaFood): the database's aliases stay, and searching دجاج finds فراخ (FOOD_SYN).
+- **Units** in the food screens, the targets and the chat go through `t("kcal")`, `tu()` and `tl()` (dict.js). A stored serving label stays English; it is shown in Arabic ("2 × بيضة كبيرة").
+- **Still understood as people type:**
+  - the colloquial and transliterated words (سكوات، بنش بريس، ليج بريس) still find the exercise. exnames.js keeps them as GYM_TERMS for matching only: exSpoken/exSaid in route-core, route-read, agent.js, the library search and the report.
+  - standard Arabic is now read too: intent.js `fromMSA()` says a message in the words the readers know (أضف → ضيف, كيف أؤدي → ازاي اعمل, هذا الجهاز → الجهاز ده, ارفع سعراتي → زود السعرات), and route-ask reads that first. Where it reads as nothing, the words as typed are read instead.
+  - every «example» the Arabic shows was tried in the chat; the ones that did not work were reworded.
+- **Tests:**
+  - the coach eval: 434/434. Its Arabic mustSay/mustNotSay now name the standard words (اجلس، طبيب، شخص تثق به، قرفصاء);
+  - new intent tests for fromMSA;
+  - the regression's Arabic day-name check reads الجسم كاملًا.
+
+## Light mode, enhanced (3.25, owner 30 Nov: "need u to enhance the light mode in the app")
+- **The dock is frosted white in Blue and Red light** (was the dark chrome bar in every mode). The open tab is the theme's action colour with white on it, still white on Signal Red in Red. Dark mode and Sage are unchanged. The dark bar was the heaviest thing on every light page.
+- **Cards are crisper:**
+  - fill .80 → .90 and edge .88 → .95;
+  - a hairline ring in the card shadow, so a white card holds its edge on the pale ground.
+- **Borders are one step darker** (Blue #C3CDDD → #B3BFD3, Red #BCDCE8 → #A9CCDA): chips, dashed "add" rows and outlined buttons read.
+- **The page photographs are fainter in light mode** (.22 → .16): no grey murk under the cards.
+- **Arabic, Progress's week:** the day letters were "الج، الخ" (a cut of names that begin with the article). They are now the narrow form, as Training's week shows them.

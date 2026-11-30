@@ -8,7 +8,7 @@ import {lastWeight} from "../../engine/formulas.js";
 import {mealName, mealSlots} from "../../engine/meals.js";
 import {loadFoods, recalcItem, roundUnit, UNIT_STEP, unitGrams} from "../../engine/nutrition.js";
 import {parsePlan} from "../../engine/planparse.js";
-import {t} from "../../i18n/dict.js";
+import {t, tl, tu} from "../../i18n/dict.js";
 import {dayOf, editSplit, S, saveDB} from "../../state.js";
 import {toKg} from "../../units.js";
 import {fmtN, num} from "../../util.js";
@@ -114,7 +114,7 @@ function onInput(ev){
       if(hn&&isFinite(v)){hn.textContent=String(v);var hl=hg.querySelector(".hapt-in")||hg;hl.setAttribute("aria-label",t("Start {n} s").replace("{n}",v));}}
     if(k==="w"){var pe=document.getElementById("scPl");if(pe){var ph=plateLine(isFinite(v)?V.draft.w:0);pe.innerHTML=ph;pe.hidden=!ph;}}
     if(k==="min"){var ak=document.getElementById("actKcal"),ae2=S.active&&S.active.entries[V.logIdx];
-      if(ak&&ae2)ak.textContent=fmtN(actKcal(ae2.name,num(V.draft.min),V.draft.rpe||6,lastWeight()))+" kcal";}
+      if(ak&&ae2)ak.textContent=fmtN(actKcal(ae2.name,num(V.draft.min),V.draft.rpe||6,lastWeight()))+tu(" kcal")+"";}
     return;}}
 /* Keyboard: Escape closes any sheet, Enter submits the ask sheet. Sheets were
    previously unreachable by keyboard entirely. */
