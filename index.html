@@ -33,7 +33,13 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
      "0" no intro, "b" the short one, else the full one; and none on a reload in the same
      session (app.js coldStart). */
   var seen=false;try{seen=!!sessionStorage.getItem("bunyan:seen");}catch(e){}
-  if(seen||l[3]==="0")d.classList.add("nosplash");else if(l[3]==="b")d.classList.add("spbrief");}catch(e){}
+  if(seen||l[3]==="0")d.classList.add("nosplash");else{if(l[3]==="b")d.classList.add("spbrief");
+    /* The intro is dark in every mode (owner, 30 Nov: in light mode the status bar and
+       the foot of the screen showed the light ground around it). Until it starts to fade,
+       the page ground and the status bar take the artwork's black; js/app.js liftSplash
+       gives them back. */
+    d.classList.add("splashing");
+    var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content","#040406");}}catch(e){}
 </script>
 <style>
 /* ---- type: the two faces the Bunyan design is set in ---------------------------
@@ -98,6 +104,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --m-press:110ms; --m-micro:190ms; --m-pop:260ms; --m-comp:320ms;
   --m-sheet:380ms; --m-screen:380ms; --m-data:480ms; --m-reveal:600ms; --m-fade:260ms;
   
+  --sp-ink:#040406; /* the intro artwork's own black (#splash) */
   --m-tab:460ms; --m-panel:420ms; --m-kb:440ms; --m-close:340ms; --m-cal:380ms; --e-cal:cubic-bezier(.22,.8,.3,1);
   --e-standard:cubic-bezier(0.2, 0, 0, 1); --e-decel:cubic-bezier(0.05, 0.7, 0.1, 1);
   --e-accel:cubic-bezier(0.3, 0, 0.8, 0.15); --e-spring:cubic-bezier(.2,.9,.3,1.06);
@@ -1158,7 +1165,7 @@ html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height v
 /* The lockup sits low on purpose: the rider and horse own the upper two thirds, the
    mark sits over the rock and the ember glow at their feet. Centred, the mark landed
    on the horse and the two read as one confused shape. */
-#splash{position:fixed;inset:0;z-index:400;background:#040406;overflow:hidden;
+#splash{position:fixed;inset:0;z-index:400;background:var(--sp-ink);overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   animation:spOut .6s cubic-bezier(.4,0,.7,1) 3.05s forwards}
 /* The artwork is square and the screen is tall, so it is sized to the width and set
@@ -1246,6 +1253,10 @@ html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height v
        transform:translateY(-80dvh) translateX(var(--dx,0)) scale(1.1)}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 body.nosplash #splash,html.nosplash #splash{display:none}
+/* While the intro shows, what lies around it (the ground past the screen's ends, behind
+   the browser's bars) is its black too; once it fades, the ground eases back. */
+html.splashing,html.splashing body{background:var(--sp-ink)}
+html{transition:background-color var(--m-move) ease}
 /* Reduced motion keeps the composition, drops the movement. */
 @media (prefers-reduced-motion:reduce){
   #splash{animation:spOut .45s ease 1.6s forwards}

@@ -183,7 +183,13 @@ document.addEventListener("visibilitychange",function(){
 
 /* The intro is skippable — a tap ends it immediately. It also runs short when the
    user has asked for less motion, either in the OS or in App settings. */
-function endSplash(){var sp=document.getElementById("splash");if(sp)sp.remove();}
+function endSplash(){liftSplash();var sp=document.getElementById("splash");if(sp)sp.remove();}
+/* The ground and the status bar go back to the theme's as the intro starts to fade, so
+   the fade lands on the app's own colours with nothing flashing at the edges. */
+function liftSplash(){var de=document.documentElement;if(!de.classList.contains("splashing"))return;
+  de.classList.remove("splashing");
+  var tc=document.querySelector('meta[name="theme-color"]'),bg=getComputedStyle(de).getPropertyValue("--bg").trim();
+  if(tc&&bg)tc.setAttribute("content",bg);}
 
 /* Ids and names agree once both the library and the history have arrived; run on
    each of the two callbacks, whichever lands last does the work. A rename in the
@@ -352,7 +358,7 @@ loadStored(function(){ smartBoot(); applyExReconcile(); fixLogsNow();
 var coldStart=true;
 try{ coldStart=!sessionStorage.getItem("bunyan:seen"); sessionStorage.setItem("bunyan:seen","1"); }
 catch(e){ coldStart=true; }
-if(!coldStart||(S.prefs&&S.prefs.splash===false))document.body.classList.add("nosplash");
+if(!coldStart||(S.prefs&&S.prefs.splash===false)){document.body.classList.add("nosplash");liftSplash();}
 else{
   var reduced=false;
   try{reduced=window.matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){}
@@ -361,7 +367,8 @@ else{
   if(brief)document.documentElement.classList.add("spbrief");
   setTimeout(endSplash,brief?2150:3750);
   var spEl=document.getElementById("splash");
-  if(spEl)spEl.addEventListener("click",endSplash);
+  if(spEl){spEl.addEventListener("click",endSplash);
+    spEl.addEventListener("animationstart",function(ev){if(ev.animationName==="spOut")liftSplash();});}
 }
 loadExDB(function(){applyExReconcile();render();});
 if(startupNote()==="corrupt")setTimeout(function(){

@@ -5693,3 +5693,13 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - the strips it moves along (the dock, a plan page's tabs, a workout's segments) keep one left-to-right order in Arabic, so the page and its strip agree;
   - the first-time hint shows the left swipe in Arabic too.
 - **Contrast:** light mode's small grey (`--dim`) is #5E5E63, AA on the wells. The protein chip's figure is in the text colour, readable in dark mode too.
+
+## The intro stays dark in light mode (3.27, owner 30 Nov)
+
+- **The light band at the top and the flash at the foot:** in light mode the status bar took the light ground (#F2F2F7) over the dark intro, and the page ground showed around it.
+- **The fix:**
+  - The pre-paint script in index.html marks html `splashing` and sets theme-color to the artwork's black (`--sp-ink`, #040406) whenever the intro will show.
+  - `html.splashing` paints the ground the same black.
+  - js/app.js `liftSplash` gives both back to the theme's `--bg` the moment the intro starts to fade (the `spOut` animationstart), or on a tap, or when no intro runs. The ground eases back over `--m-move`.
+  - theme.js applyLook leaves the status bar alone while `splashing`.
+- **Test fix:** tests/sweep.mjs no longer mirrors drags in Arabic, because swipes run the same way in both languages.
