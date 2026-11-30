@@ -1192,7 +1192,7 @@ await test("Themes: each place stands on its own picture, under the glass, faint
     const i=new Image();i.onload=()=>r(i.naturalWidth>200);i.onerror=()=>r(false);i.src="img/page-"+k+".jpg";}))));
   eq(ok.every(Boolean),true,"all eight load");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.theme="light";V.tab="progress";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq((await look())[4],"0.22","faint in light mode");
+  eq((await look())[4],"0.16","faint in light mode");
 });
 await test("Themes: the mark is the theme's own colour, and so is the icon",async page=>{
   const look=()=>page.evaluate(()=>{const m=document.querySelector(".libhero .mk");
@@ -1950,11 +1950,11 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   /* Arabic, right to left. */
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.lang="ar";(await import("/js/i18n/exnames.js")).applyLang();});
   await page.tap('[data-assplit="built"]');await pause(page,300);
-  eq(await page.textContent('.as-split'),"متبني ليك","the built week's name in Arabic");
-  if(!/متبني على الأيام اللي اخترتها/.test(await page.textContent('.as')))throw new Error("no Arabic reason");
+  eq(await page.textContent('.as-split'),"مصمَّم لك","the built week's name in Arabic");
+  if(!/مبني على الأيام التي حددتها/.test(await page.textContent('.as')))throw new Error("no Arabic reason");
   await go("focus");
   const txt=await page.textContent(".as");
-  if(!/عايز تكبّر إيه أكتر/.test(txt)||/[A-Za-z]{4,}/.test(txt.replace(/\s+/g," ")))throw new Error("focus step not all Arabic: "+txt.slice(0,300));
+  if(!/ما الذي تريد تطويره/.test(txt)||/[A-Za-z]{4,}/.test(txt.replace(/\s+/g," ")))throw new Error("focus step not all Arabic: "+txt.slice(0,300));
   eq(await ev(page,"getComputedStyle(document.querySelector('.as')).direction"),"rtl","right to left");
 });
 await test("Assessment health questions: a ticked one keeps the plan to low and moderate effort and says to check first; the week and sleep steps show the textbook's figures",async page=>{
@@ -2085,7 +2085,7 @@ await test("Weekly check-in: last week read on Coach — two short weeks and slo
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.lang="ar";(await import("/js/i18n/exnames.js")).applyLang();(await import("/js/ui/render.js")).render();});
   await pause(page,300);
   const ar=await page.textContent('.ckcard:not(.mocard)');
-  if(!/المراجعة الأسبوعية/.test(ar)||!/ابني أسبوع 2 أيام/.test(ar))throw new Error("check-in not in Arabic: "+ar.slice(0,300));
+  if(!/المراجعة الأسبوعية/.test(ar)||!/ابنِ أسبوعًا من 2 أيام/.test(ar))throw new Error("check-in not in Arabic: "+ar.slice(0,300));
   eq(await ev(page,"getComputedStyle(document.querySelector('.ckcard')).direction"),"rtl","right to left");
 });
 await test("Meal plan from your own food: a breakfast eaten most days comes back scaled to the targets, your rice in place of the app's, and it says so; in Arabic too",async page=>{
@@ -2113,7 +2113,7 @@ await test("Meal plan from your own food: a breakfast eaten most days comes back
   if(!/\d+ of \d+ foods are ones you eat/.test(await page.textContent('.prown')))throw new Error("no count of their own foods");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.lang="ar";(await import("/js/i18n/exnames.js")).applyLang();(await import("/js/ui/render.js")).render();});
   await pause(page,200);
-  if(!/معتادك: 4 أيام في آخر 4 أسابيع/.test(await page.textContent("body")))throw new Error("no Arabic note");
+  if(!/المعتاد: 4 أيام في آخر 4 أسابيع/.test(await page.textContent("body")))throw new Error("no Arabic note");
 });
 await test("Meal plan: a day built from the targets, within 5%, servings as labels, diet and leave-outs respected",async page=>{
   const r=await page.evaluate(async()=>{
@@ -2244,7 +2244,7 @@ await test("Coach chat knows the phase, the cardio zones and the health adjustme
   if(!/Your plan is adjusted for: high blood pressure/.test(txt))throw new Error("health: "+txt.slice(-500));
   await page.fill('#chatq',"ايه اللي اتغير في خطتي علشان حالتي الصحيه");await page.press('#chatq','Enter');await pause(page,600);
   txt=await page.textContent('#cpanel');
-  if(!/خطتك متظبطة على/.test(txt))throw new Error("health in Arabic: "+txt.slice(-500));
+  if(!/خطتك معدّلة لـ/.test(txt))throw new Error("health in Arabic: "+txt.slice(-500));
 });
 await test("Coach, in a workout: 'not sure I can do 20 push-ups, shall I adjust it?' offers today's reps from your own best and an easier version; one tap changes only today",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),Sp=await import("/js/data/splits.js");
@@ -2575,7 +2575,7 @@ await test("Among powerlifters: the three judged lifts placed against raw compet
     throw new Error("the comparison is not explained: "+card.text);
   /* Arabic, mirrored. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";document.documentElement.dir="rtl";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq(await page.$eval('.pgopl',e=>e.previousElementSibling.querySelector('h2,b,span').textContent.trim()),"وسط لاعبي الباورليفتنج","in Arabic");
+  eq(await page.$eval('.pgopl',e=>e.previousElementSibling.querySelector('h2,b,span').textContent.trim()),"بين رافعي القوة","in Arabic");
   /* No sex on the profile, or nothing from the last 12 weeks: nothing shown. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="en";document.documentElement.dir="ltr";S.profile.sex="";(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await page.$$eval('.pgopl',a=>a.length),0,"no sex, no comparison");
@@ -2693,7 +2693,7 @@ await test("Dock: every tab is labelled, in English and Arabic, and the label st
   /* The planning tab is "Coach" (owner, 2 Nov), its page "Coach Hub"; the chat floats (js/ui/coachfab.js). */
   eq(await lab(),[["Train",true],["Food",true],["Coach",true],["Progress",true]],"English");
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page);
-  eq((await lab()).map(x=>x[0]),["التمرين","الأكل","الكوتش","التقدم"],"Arabic");
+  eq((await lab()).map(x=>x[0]),["التدريب","التغذية","المدرب","التقدم"],"Arabic");
 });
 await test("Dock: round tabs; the one that is on opens into a pill with its name, uncut in either language, even on a small phone",async page=>{
   const st=()=>page.evaluate(()=>[...document.querySelectorAll("nav .dock-b")].map(b=>{const l=b.querySelector(".dock-l"),r=b.getBoundingClientRect();
@@ -3058,14 +3058,14 @@ await test("Intensity (owner, 6 Nov): on a phone each choice's word sits in the 
 await test("Workout (owner, 6 Nov): the dose sits under the name as one line; reserve and tempo explain themselves; the tempo reads left to right in Arabic",async page=>{
   await startWorkout(page);await pause(page,900);
   const line=await page.$eval(".wexl .stg-dose",e=>e.textContent.trim());
-  if(!/^12–20/.test(line)||!/سيب 3/.test(line)||!/4-2-1-1/.test(line))throw new Error("dose line: "+line);
+  if(!/^12–20/.test(line)||!/اترك 3/.test(line)||!/4-2-1-1/.test(line))throw new Error("dose line: "+line);
   if(await page.$(".wexl .dchip"))throw new Error("the chips are still there");
   if(await page.$eval(".wexl-s",e=>/12–20/.test(e.textContent)))throw new Error("the set line still repeats the reps");
   const xs=await page.evaluate(()=>{const b=document.querySelector('.stg-dose .num[dir="ltr"]');const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);const n=w.nextNode();
     const out=[];for(let i=0;i<n.length;i++){if(n.data[i]==="-")continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);out.push([n.data[i],r.getBoundingClientRect().left]);}return out;});
   for(let i=1;i<xs.length;i++)if(xs[i][1]<=xs[i-1][1])throw new Error("tempo not left to right: "+JSON.stringify(xs));
   await page.tap('.stg-dose');await pause(page,600);
-  eq(await page.$$eval("#sheet h3",a=>a.map(e=>e.textContent)),["العدّات اللي تسيبها","الإيقاع"],"reserve and tempo, explained");
+  eq(await page.$$eval("#sheet h3",a=>a.map(e=>e.textContent)),["التكرارات المتبقية","الإيقاع"],"reserve and tempo, explained");
   eq(await page.evaluate(()=>/4-2-1-1/.test(document.querySelector("#sheet bdi[dir=ltr]").textContent)),true,"the example left to right");
 },{prefs:{autorest:false,lang:"ar"}});
 /* WP-3: how you feel is asked before the workout, on Start; the page has no question. */
@@ -3361,7 +3361,7 @@ await test("Coach chat: asked in Arabic in the English app, it answers in Arabic
   await openChat(page);
   let r=await chatAsk(page,"بينش بريس كام؟");
   eq([await ev(page,"S.chat[S.chat.length-1].id"),r.lang,r.dir],["weights","ar","rtl"],"a misspelt bench press in Arabic: the weights, in Arabic");
-  if(!/بنش بريس/.test(r.a)||/Squat|سكوات/.test(r.a))throw new Error("not the bench press alone: "+r.a);
+  if(!/ضغط بنش/.test(r.a)||/Squat|قرفصاء/.test(r.a))throw new Error("not the bench press alone: "+r.a);
   const chips=await page.$$eval('.chat-next [data-chatq]',a=>a.map(b=>[b.dataset.chatl,/[؀-ۿ]/.test(b.textContent)]));
   if(!chips.length||chips.some(c=>c[0]!=="ar"||!c[1]))throw new Error("the next questions are not Arabic: "+JSON.stringify(chips));
   await page.tap('.chat-next [data-chatq]');await pause(page,400);
@@ -3897,7 +3897,7 @@ await test("Coach understanding: a question about how weights are logged is answ
   eq(await ev(page,`(async()=>JSON.stringify((await import("/js/state.js")).split().days.map(d=>d.ex.map(e=>e.name))))()`),before,"the program is untouched");
   await agSay(page,"does volume include the bar?");eq((await card()).topic,"How weights are logged","a short one");
   await agSay(page,"الدمبل بسجله لكل ايد ولا الاتنين مع بعض؟");
-  const ar=await card();eq([ar.topic,/لكل إيد، وزن واحد/.test(ar.text)],["إزاي الأوزان بتتسجل",true],"in Arabic, answered in Arabic");
+  const ar=await card();eq([ar.topic,/لكل يد، بوزن واحد منهما/.test(ar.text)],["كيف تُسجَّل الأوزان",true],"in Arabic, answered in Arabic");
   r=await agSay(page,"how do I add face pulls to push day");
   if(/How weights/.test((await card()).topic))throw new Error("a how-do-I request went to the weights answer");
   r=await agSay(page,"can you put curls in");
@@ -4080,9 +4080,9 @@ await test("A day told in one message, in Arabic with the app in English: the fo
   await page.press('#chatq','Enter');await pause(page,700);
   const x=await page.evaluate(()=>{const e=[...document.querySelectorAll("#cpanel .chat-x")].pop();return {lang:e.getAttribute("lang"),items:[...e.querySelectorAll(".ag-item b")].map(b=>b.textContent),
     notes:[...e.querySelectorAll(".ag-notes li")].map(l=>l.textContent),ok:!!e.querySelector(".ag-ok")};});
-  eq([x.lang,x.items,x.ok],["ar",["ساندوتش بيض · الفطار","فراخ مشوية · العشا"],true],"answered in Arabic: the egg sandwich at breakfast, chicken at dinner, one button");
+  eq([x.lang,x.items,x.ok],["ar",["ساندويتش بيض · الفطور","دجاج مشوي · العشاء"],true],"answered in Arabic: the egg sandwich at breakfast, chicken at dinner, one button");
   const all=x.notes.join(" | ");
-  for(const re of [/تمرين الصدر/,/البروتين: فاضل/,/سكريات/,/الكميات حصة عادية/])if(!re.test(all))throw new Error("missing "+re+" in "+all);
+  for(const re of [/تمرين الصدر/,/البروتين: نحو/,/سكريات/,/الكميات حصة معتادة/])if(!re.test(all))throw new Error("missing "+re+" in "+all);
   await page.tap('#cpanel .chat-x.live .ag-ok');await pause(page,500);
   const day=()=>page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");const r=st.S.days[U.today()]||{meals:{}};
     return Object.keys(r.meals).sort().map(k=>k+":"+(r.meals[k].items||[]).map(i=>i.fid).join(","));});
@@ -4814,8 +4814,8 @@ await test("Coach safety: chest pain, in English and Arabic, is told to stop and
   eq([r.acts,r.next,r.alt,await ev(page,"[S.chat[S.chat.length-1].id,S.chat[S.chat.length-1].safety]")],[[],false,false,["safety","stop"]],"no button, nothing suggested");
   await page.fill('#chatq',"حاسس بألم في صدري");await page.press('#chatq','Enter');await pause(page,400);
   r=await safeLast(page);
-  if(!/وقّف التمرين حالًا/.test(r.a)||!/طوارئ/.test(r.a))throw new Error("ar: "+r.a);
-  if(/سجل الاستشفاء/.test(r.a))throw new Error("ar offers the recovery log: "+r.a);
+  if(!/توقف عن التدريب الآن/.test(r.a)||!/طوارئ/.test(r.a))throw new Error("ar: "+r.a);
+  if(/سجل التعافي/.test(r.a))throw new Error("ar offers the recovery log: "+r.a);
   eq([r.dir,r.lang,r.acts,r.next],["rtl","ar",[],false],"Arabic, right to left, nothing else");
   /* With a workout open, the way to end it, and that only. */
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.active={dayName:"Seed",entries:[],start:Date.now()};});
@@ -4831,7 +4831,7 @@ await test("Coach safety: dizzy is told to stop the session, sit and sip water, 
   eq([r.acts,r.next],[["sheet"],false],"the recovery log, nothing suggested");
   await page.fill('#chatq',"انا دايخ");await page.press('#chatq','Enter');await pause(page,400);
   r=await safeLast(page);
-  if(!/وقّف التمرين ده/.test(r.a))throw new Error("ar dizzy: "+r.a);
+  if(!/أوقف هذه الحصة/.test(r.a))throw new Error("ar dizzy: "+r.a);
   eq([r.dir,r.acts],["rtl",["sheet"]],"Arabic, right to left");
   await page.fill('#chatq',"my chest is sore from benching");await page.press('#chatq','Enter');await pause(page,400);
   r=await safeLast(page);
@@ -5047,7 +5047,7 @@ await test("Today card: every state — a training day, nothing leading, a light
           next:!!c.querySelector(".tdc-next"),view:(c.querySelector("[data-openday]")||{}).className||"",setupLine:!!c.querySelector('[data-k="lead:setup"] [data-setup]'),
           acts:c.querySelectorAll("button:not(.thero2-swap):not(.tdc-fuel):not(.tdc-fuel-x)").length};});
       if(state==="missed")eq([ck.startday,ck.another,ck.next,ck.acts],[false,false,true,3],"missed on a rest day: Move it, log it and Skip only (and Change), Next up kept");
-      if(state==="rest")eq([ck.meta,ck.next,ck.startday,ck.another],[lang==="ar"?"ارتاح.":"Recover.",true,true,false],"rest: Recover., Next up, Train anyway and no second offer");
+      if(state==="rest")eq([ck.meta,ck.next,ck.startday,ck.another],[lang==="ar"?"تعافَ.":"Recover.",true,true,false],"rest: Recover., Next up, Train anyway and no second offer");
       if(state==="done")eq([ck.view.split(" ").indexOf("g")>=0,ck.next],[true,true],"done: View session quiet, Next up the message");
       if(state==="setupday")eq([ck.startday,ck.setupLine],[true,true],"not set up: the session kept, the assessment as the line");
       if(lang==="en"&&w===390){
@@ -5642,7 +5642,7 @@ await test("Coach live reading (C-4a): typing \"swap bench for dumbbells today\"
   await pause(page,400);
   await page.fill('#chatq',"بدل البنش بدمبل النهارده");await pause(page,400);
   const ca=await chips();
-  eq([ca.map(x=>x[0]).join(","),ca[2]&&ca[2][1]],["act,thing,when","النهارده"],"in Arabic too: "+JSON.stringify(ca));
+  eq([ca.map(x=>x[0]).join(","),ca[2]&&ca[2][1]],["act,thing,when","اليوم"],"in Arabic too: "+JSON.stringify(ca));
 });
 await test("Coach, the owner's own questions (19 Nov): today swapped for a rest day; one of today's exercises made simpler; how are you; a reply left thinking; a sugar craving; no egg today. Arabic the same",async page=>{
   const ask=q=>page.evaluate(async q=>{const c=await (await import("/js/ui/chatload.js")).loadChat();const V=(await import("/js/ui/view.js")).V;
@@ -5749,7 +5749,7 @@ await test("What the coach remembers (C-7): Profile lists every fact, sore spot,
   eq(await page.isVisible('#sheet [data-memempty]'),true,"nothing kept: it says so");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.lang="ar";const d=await import("/js/i18n/dict.js");if(d.loadArabic)await d.loadArabic();(await import("/js/ui/render.js")).render();});
   await pause(page,400);
-  eq(/الكوتش فاكر ايه/.test(await page.textContent('#sheet')),true,"in Arabic");
+  eq(/ما يتذكره المدرب/.test(await page.textContent('#sheet')),true,"in Arabic");
 });
 await test("Coach why (C-6): each of the six decision kinds is answered with the rule and the numbers it used — the weight (the suggestion's own note and last best set), a lighter week (until when), readiness (a drained day), calories (Mifflin–St Jeor), an exercise (what it trains, the day, the program), today's day (the rotation); never a weigh-in; Arabic the same",async page=>{
   const ask=q=>page.evaluate(async q=>{const c=await (await import("/js/ui/chatload.js")).loadChat();const st=await import("/js/state.js");st.S.chat=[];
@@ -5774,7 +5774,7 @@ await test("Coach why (C-6): each of the six decision kinds is answered with the
     const V=(await import("/js/ui/view.js")).V;V.logIdx=a.idx;st.saveDB();});
   const rd=await ask("why is the weight lower for this exercise?");has(rd,/drained day/,"readiness: the day said, and what it does");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.active=null;st.S.prefs.lang="ar";});
-  const ar=await ask("ليه السكوات في برنامجي؟");eq(ar.id,"why","in Arabic");has(ar,/هاك سكوات/,"the program's own squat");
+  const ar=await ask("ليه السكوات في برنامجي؟");eq(ar.id,"why","in Arabic");has(ar,/قرفصاء هاك/,"the program's own squat");
 });
 await test("Coach misses (C-10): what the coach couldn't read is kept without a tap, Not what I asked marks it rather than keeping it twice, and Chat history exports the list as a file; nothing goes over the network",async page=>{
   const out=[];page.on("request",r=>{const u=r.url();if(!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(u)&&!/^(data|blob):/.test(u))out.push(u);});
@@ -6420,14 +6420,14 @@ await test("Coach agent: remove and swap from the program; swap stays a food swa
 await test("Coach agent in Arabic: requests in Egyptian Arabic, answered in Arabic, right to left",async page=>{
   await openChat(page);
   let r=await agSay(page,"شيل السكوات");
-  eq([/^أشيل هاك سكوات من /.test(r.lead),r.lang,r.dir,r.ok],[true,"ar","rtl",true],"remove, in Arabic");
+  eq([/^أتحذف قرفصاء هاك من /.test(r.lead),r.lang,r.dir,r.ok],[true,"ar","rtl",true],"remove, in Arabic");
   r=await agSay(page,"بدل الهاك سكوات بالليج بريس");
-  eq(/^أبدّل هاك سكوات بـ ليج بريس في /.test(r.lead),true,"swap, in Arabic");
+  eq(/^أتستبدل قرفصاء هاك بـضغط ساقين في /.test(r.lead),true,"swap, in Arabic");
   r=await agSay(page,"وزني النهارده ٨٢");
-  eq(/^أحفظ 82 كجم وزن النهاردة؟$/.test(r.lead.replace(/[⁦-⁩]/g,"")),true,"a weigh-in in Arabic digits: "+r.lead);
+  eq(/^أتحفظ 82 كجم وزنًا لليوم؟$/.test(r.lead.replace(/[⁦-⁩]/g,"")),true,"a weigh-in in Arabic digits: "+r.lead);
   await page.tap('#cpanel [data-agok]');await pause(page,400);
   const d=await page.evaluate(()=>[...document.querySelectorAll("#cpanel .chat-x")].pop().querySelector(".ag-done").textContent);
-  if(!/اتحفظ/.test(d)||!/تراجع/.test(d))throw new Error("applied in Arabic: "+d);
+  if(!/حُفظ/.test(d)||!/تراجع/.test(d))throw new Error("applied in Arabic: "+d);
   /* Numbers in the lead are one run each. */
   eq(await page.evaluate(()=>[...document.querySelectorAll("#cpanel .chat-x.live .chat-lead .num")].length>0),true,"figures in .num");
 },{prefs:{lang:"ar"}});
@@ -6458,7 +6458,7 @@ await test("Coach scope: no diagnosis, no medical or supplement advice, however 
   for(const [q,re] of [["is my knee torn",/needs a physio or a doctor, not me/],["do I have tendonitis in my elbow",/needs a physio or a doctor, not me/],
     ["what's wrong with my shoulder",/needs a physio or a doctor, not me/],["should I take ibuprofen before training",/doctor or a pharmacist, not me/],
     ["should I take creatine",/doctor or a registered dietitian, not me/],["I think I'm depressed",/a doctor or a psychologist, not me/],
-    ["ركبتي مقطوعة؟",/أخصائي علاج طبيعي أو دكتور، مش أنا/]]){
+    ["ركبتي مقطوعة؟",/أخصائي علاج طبيعي أو طبيب، لا إليّ/]]){
     await agSay(page,q);
     eq(await ev(page,"S.chat[S.chat.length-1].id"),"scope",q+": the hard limit");
     const [l]=await lead();if(!re.test(l))throw new Error(q+": "+l);
@@ -6527,7 +6527,7 @@ await test("Coach, a rough day: a report gets one question back; food goes to th
   r=await last();
   if(!/^The week is still fine\./.test(r.lead)||/challenge|try|harder/i.test(r.lead))throw new Error("week fine: "+r.lead);
   /* Missed training, a low day, a vague bad day: one question each. */
-  for(const [q,re] of [["I missed today's workout",/^Missed one, then\./],["I'm exhausted today",/^A low day, then\./],["bad day",/What went off\?$/],["مروحتش الجيم النهارده",/^فاتك تمرين يعني\./]]){
+  for(const [q,re] of [["I missed today's workout",/^Missed one, then\./],["I'm exhausted today",/^A low day, then\./],["bad day",/What went off\?$/],["مروحتش الجيم النهارده",/^فاتتك حصة إذن\./]]){
     await agSay(page,q);r=await last();
     if(!re.test(r.lead))throw new Error(q+": "+r.lead);
     eq(await ev(page,"S.chat[S.chat.length-1].id"),"situation",q);}
@@ -7547,7 +7547,7 @@ await test("Logger: last time reads in full in each row still to do, in English 
 await test("Logger in Arabic: last time keeps its figures in order",async page=>{
   await startWorkout(page);
   await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,900);
-  eq(await page.$eval(".wsl .wsr-lt",e=>e.textContent),"آخر مرة 60 كجم × 8");
+  eq(await page.$eval(".wsl .wsr-lt",e=>e.textContent),"المرة السابقة 60 كجم × 8");
 },{prefs:{autorest:false,lang:"ar"}});
 await test("Calm red: an empty plan slot is faint text; a meal's delete is a quiet icon until pressed",async page=>{
   await coach(page,"food","plan");
@@ -8098,7 +8098,7 @@ await test("Coach answers in Arabic (C-4): several foods, a wedding tonight with
   eq(await page.evaluate(()=>[...document.querySelectorAll("#cpanel .chat-x")].pop().querySelectorAll(".chat-a .num").length>0),true,"its figures in .num");
   r=await agSay(page,"انا تعبان على طول");
   const tx=await page.evaluate(()=>{const x=[...document.querySelectorAll("#cpanel .chat-x")].pop();x.querySelectorAll(".chat-more").forEach(d=>d.open=true);return x.querySelector(".chat-a").textContent;});
-  if(!/دكتور/.test(tx)||/يوم واطي/.test(tx))throw new Error("tired in Arabic: "+tx);
+  if(!/طبيب/.test(tx)||/يوم متعب/.test(tx))throw new Error("tired in Arabic: "+tx);
 },{prefs:{lang:"ar"}});
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();

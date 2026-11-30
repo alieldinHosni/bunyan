@@ -1420,7 +1420,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "How fast Bunyan adds weight": "سرعة زيادة بنيان للوزن",
 "in use now": "مستخدم الآن",
 "Kilograms (kg)": "كيلوجرام (كجم)",
-"Last set only": "آخر مجموعة فقط",
+"Last set only": "آخر مجموعة",
 "Light": "فاتح",
 "Light, 1-3 days": "خفيف، 1-3 أيام",
 "Maintenance estimate": "تقدير سعرات الثبات",
