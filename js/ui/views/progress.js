@@ -292,7 +292,9 @@ function weekCard(){
   var cells=weekDates(now).map(function(iso){
     var on=!!days[iso],cls=on?' on':iso===now?' now':iso>now?' ahead':'';
     return '<span class="pgwk-d'+cls+'"><i>'+(on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i>'
-     +'<small>'+esc(wdName(isoWeekday(iso)).slice(0,S.prefs&&S.prefs.lang==="ar"?3:2))+'</small></span>';}).join("");
+     /* Arabic day names start with the article ("الجمعة"), so a cut of them reads "الج";
+        the narrow form is the day's own letter, as Training's week shows it. */
+     +'<small>'+esc(S.prefs&&S.prefs.lang==="ar"?dfmt(new Date(iso+"T00:00:00"),{weekday:"narrow"}):wdName(isoWeekday(iso)).slice(0,2))+'</small></span>';}).join("");
   return '<div class="pgcard pgwk"><div class="pgcard-h"><h3 class="pgcard-i">'+kicon("cons")+esc(t("This week"))+'</h3>'
    +'<span class="pgcard-r"><b class="num">'+wr.now+'/'+wr.need+'</b><small>'+esc(t("workouts"))+'</small></span></div>'
    +'<div class="pgwk-r" aria-label="'+esc(t("{n} of {m} workouts this week").replace("{n}",wr.now).replace("{m}",wr.need))+'">'+cells+'</div>'

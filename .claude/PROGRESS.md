@@ -5652,3 +5652,12 @@ I profiled the start (Chromium, CPU profile) before cutting anything. The bytes 
   - the coach eval: 434/434. Its Arabic mustSay/mustNotSay now name the standard words (اجلس، طبيب، شخص تثق به، قرفصاء);
   - new intent tests for fromMSA;
   - the regression's Arabic day-name check reads الجسم كاملًا.
+
+## Light mode, enhanced (3.25, owner 30 Nov: "need u to enhance the light mode in the app")
+- **The dock is frosted white in Blue and Red light** (was the dark chrome bar in every mode). The open tab is the theme's action colour with white on it, still white on Signal Red in Red. Dark mode and Sage are unchanged. The dark bar was the heaviest thing on every light page.
+- **Cards are crisper:**
+  - fill .80 → .90 and edge .88 → .95;
+  - a hairline ring in the card shadow, so a white card holds its edge on the pale ground.
+- **Borders are one step darker** (Blue #C3CDDD → #B3BFD3, Red #BCDCE8 → #A9CCDA): chips, dashed "add" rows and outlined buttons read.
+- **The page photographs are fainter in light mode** (.22 → .16): no grey murk under the cards.
+- **Arabic, Progress's week:** the day letters were "الج، الخ" (a cut of names that begin with the article). They are now the narrow form, as Training's week shows them.

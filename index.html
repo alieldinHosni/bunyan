@@ -178,7 +178,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    step of Steel Blue is the fill, with white labels on it (5.5:1) and as accent text.
    The dock is night-navy glass. */
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
-  --bg:#E9EEF6; --raised:#FFFFFF; --surface:#DDE4EF; --border:#C3CDDD; --text:#0B1226;
+  --bg:#E9EEF6; --raised:#FFFFFF; --surface:#DDE4EF; --border:#B3BFD3; --text:#0B1226;
   --sub:#3A4560; --dim:#525E78; --faint:#525E78; --accent:#3D6AA8; --accentHi:#244779;
   --onAccent:#FFFFFF; --accent-deep:#2C5390; --accentSoft:#DCE7F8;
   --secondary:#0B1226; --figure:#0B1226; --ok:#177530; --okSoft:#DDF2E5;
@@ -191,7 +191,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --accent-tint:rgba(61,106,168,.14); --accent-edge:rgba(61,106,168,.32);
   --accent-glow:rgba(61,106,168,.22); --accent-dark:#1F3358; --scrim:rgba(11,18,38,.42);
   --img-tone:hue-rotate(-150deg) saturate(.8) brightness(1.05);
-  --shadow-card:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px rgba(11,18,38,.10);
+  --shadow-card:0 1px 0 rgba(255,255,255,.7) inset,0 0 0 1px rgba(11,18,38,.06),0 10px 30px rgba(11,18,38,.10);
   --well:rgba(11,18,38,.06);
   --bg-rgb:233,238,246; --accent-rgb:61,106,168; --accentHi-rgb:47,90,150; --danger-rgb:229,50,62;
   --warning-rgb:138,86,0; --gold-rgb:122,98,19;
@@ -224,7 +224,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    accent text (accentHi) and danger use a deeper red; icons and fills keep Machine Red.
    The dock stays dark glass, as chrome. */
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --bg:var(--glacier-blue); --raised:#F5FCFF; --surface:#E4F5FC; --border:#BCDCE8; --text:#0A0B0E;
+  --bg:var(--glacier-blue); --raised:#F5FCFF; --surface:#E4F5FC; --border:#A9CCDA; --text:#0A0B0E;
   --sub:#334750; --dim:#465B65; --faint:#465B65; --accent:var(--signal-red); --accentHi:#960A14;
   --onAccent:#FFFFFF; --accent-deep:#A80E19; --accentSoft:#FFE3E5; --secondary:#0A0B0E;
   --figure:#0A0B0E; --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF; --gold:#7A6213;
@@ -236,7 +236,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --accent-tint:rgba(231,23,46,.12); --accent-edge:rgba(231,23,46,.32);
   --accent-glow:rgba(231,23,46,.20); --accent-dark:#5A0B12; --scrim:rgba(6,22,32,.42);
   --img-tone:saturate(1);
-  --shadow-card:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px rgba(10,40,60,.10);
+  --shadow-card:0 1px 0 rgba(255,255,255,.6) inset,0 0 0 1px rgba(10,40,60,.07),0 10px 30px rgba(10,40,60,.10);
   --well:rgba(10,40,60,.07); --bg-rgb:219,246,255; --accent-rgb:231,23,46;
   --accentHi-rgb:195,15,28; --danger-rgb:231,23,46; --warning-rgb:138,86,0; --gold-rgb:122,98,19;
   --glass-hi:rgba(255,255,255,.85); --glass-btn:rgba(255,255,255,.56); --glass-btn-edge:rgba(255,255,255,.88);
@@ -314,13 +314,16 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --map-water:rgba(138,176,236,.20); --map-park:rgba(130,252,79,.07);
 }
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:rgba(18,26,48,.80); --dock-hair:rgba(212,217,226,.16);
-  --dock-dot:rgba(212,217,226,.08); --dock-dot-solid:#1F2840; --dock-dot-edge:rgba(212,217,226,.10);
-  --dock-dot-ink:#B3BED2; --dock-pill:var(--sky-blue); --dock-pill-ink:var(--night-navy); --dock-flag:var(--signal-green);
+  /* Light mode's dock is frosted white, as the cards are (owner, 30 Nov: "enhance the
+     light mode"): the dark bar was the heaviest thing on every light page. The open tab
+     is the theme's action colour with white on it. */
+  --dock-bar:rgba(255,255,255,.84); --dock-bar-solid:var(--raised); --dock-hair:rgba(11,18,38,.10);
+  --dock-dot:rgba(11,18,38,.045); --dock-dot-solid:var(--raised); --dock-dot-edge:rgba(11,18,38,.07);
+  --dock-dot-ink:var(--sub); --dock-pill:var(--accent); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
   --ground:radial-gradient(115% 55% at 85% -8%,rgba(138,176,236,.55) 0%,transparent 60%),
     radial-gradient(90% 55% at 0% 100%,rgba(92,127,181,.22) 0%,transparent 62%),
     linear-gradient(180deg,#EEF2F8 0%,#D9E1EE 100%);
-  --card:rgba(255,255,255,.80); --card-edge:rgba(255,255,255,.88);
+  --card:rgba(255,255,255,.90); --card-edge:rgba(255,255,255,.95);
   --map-water:rgba(138,176,236,.40); --map-park:rgba(90,190,60,.16);
 }
 [data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
@@ -334,13 +337,13 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --map-water:rgba(219,246,255,.10); --map-park:rgba(219,246,255,.05);
 }
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:rgba(30,12,17,.80); --dock-hair:rgba(255,226,230,.16);
-  --dock-dot:rgba(219,246,255,.10); --dock-dot-solid:#2A141A; --dock-dot-edge:rgba(219,246,255,.12);
-  --dock-dot-ink:#E3CBD0; --dock-pill:var(--signal-red); --dock-pill-ink:#FFFFFF; --dock-flag:#FF5C66;
+  --dock-bar:rgba(255,255,255,.84); --dock-bar-solid:var(--raised); --dock-hair:rgba(10,40,60,.10);
+  --dock-dot:rgba(10,40,60,.05); --dock-dot-solid:var(--raised); --dock-dot-edge:rgba(10,40,60,.08);
+  --dock-dot-ink:var(--sub); --dock-pill:var(--signal-red); --dock-pill-ink:#FFFFFF; --dock-flag:var(--danger);
   --ground:radial-gradient(115% 55% at 85% -8%,rgba(231,23,46,.26) 0%,transparent 60%),
     radial-gradient(95% 60% at 0% 105%,rgba(110,190,220,.55) 0%,transparent 62%),
     linear-gradient(180deg,#EEFAFF 0%,#CDE9F4 100%);
-  --card:rgba(255,255,255,.80); --card-edge:rgba(255,255,255,.88);
+  --card:rgba(255,255,255,.90); --card-edge:rgba(255,255,255,.95);
   --map-water:rgba(120,190,215,.30); --map-park:rgba(120,190,215,.14);
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
@@ -610,7 +613,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #bgart .photo[data-p="progress"]{background-position:0 0}
 #bgart .photo[data-p="food"]{background-position:center 100%;
   -webkit-mask-image:linear-gradient(to bottom,var(--bg) 62%,transparent);mask-image:linear-gradient(to bottom,var(--bg) 62%,transparent)}
-[data-theme="light"] #bgart .art.photo{opacity:.22}
+[data-theme="light"] #bgart .art.photo{opacity:.16}
 /* The pictures are not mirrored in Arabic: they are places, not drawings. */
 [dir="rtl"] #bgart .art.photo{transform:translateX(-50%)}
 /* Glass: the cards in the page take the theme's card fill, a tint of the ground rather
@@ -807,7 +810,7 @@ body.focus nav{opacity:0;visibility:hidden;pointer-events:none;
 
    Colours are the theme's dock tokens: --dock-bar the pill, --dock-dot and
    --dock-dot-ink a circle and its icon, --dock-pill and --dock-pill-ink the one that is
-   on. The bar is dark chrome in every theme and mode, so a circle always reads on it. */
+   on. The bar is dark chrome in dark mode and in Sage, frosted white in Blue and Red light. */
 .dock{position:relative;display:flex;align-items:center;justify-content:space-between;gap:4px;
   max-width:420px;height:var(--dock-h);margin:0 auto;padding:0 7px;
   border-radius:var(--rpill);background:var(--dock-bar-solid);
