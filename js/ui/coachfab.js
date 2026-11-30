@@ -43,7 +43,7 @@ function suggestFor(w){
   if(ld&&/^(deload|stress)$/.test(ld.source))out=out.filter(function(x){return x!=="balance";});
   return out.slice(0,3);}
 /* In a workout, about the exercise on screen (C-8, 2.9), each said as typed. */
-var LIVEASK=[["This machine is taken","الجهاز ده مشغول"],["This is too heavy","ده تقيل"],["Show me the form","وريني الطريقة"],["Swap this exercise","بدل التمرين ده"]];
+var LIVEASK=[["This machine is taken","هذا الجهاز مشغول"],["This is too heavy","هذا ثقيل جدًا"],["Show me the form","أرني طريقة الأداء"],["Swap this exercise","استبدل هذا التمرين"]];
 /* The lead (js/engine/head.js), as the chat's first line, with its one action: the same
    words and the same button as Training's lead line (views/train.js leadLine), so the
    chat never says something else than the page. */

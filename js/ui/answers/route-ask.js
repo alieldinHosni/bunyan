@@ -4,7 +4,7 @@ import {t, tm} from "../../i18n/dict.js";
 import {A, act, fill, l, list, n, p, src, uiLang, withLang} from "./kit.js";
 import {planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
-import {ACTION_IDS, factOf, fold, intentOf, situationOf} from "../../coach/intent.js";
+import {ACTION_IDS, factOf, fold, fromMSA, intentOf, situationOf} from "../../coach/intent.js";
 import {classify as safetyOf} from "../../coach/safety.js";
 import {muscleOf} from "../../data/exercises.js";
 import {changeOf, retell, understand} from "../../coach/understand.js";
@@ -142,7 +142,29 @@ function ask(q,id,lang){
     S.missed=(Array.isArray(S.missed)?S.missed:[]).concat([{q:String(m.q).slice(0,300),id:String(m.id),at:Date.now(),lang:m.lang==="ar"?"ar":"en",how:"auto"}]).slice(-200);
     m.missKept=1;}}catch(e){}
   return m;}
+/* Standard Arabic is read in the words the readers know (intent.js fromMSA); the chat
+   keeps what was typed (q) and what was read (qq), as a rewrite does. */
 function askIn(q,id,lang){
+  if(id||!/[\u0600-\u06FF]/.test(String(q||""))||isSafety(q))return askRead(q,id,lang);
+  var said=String(q).trim().slice(0,300),mq=fromMSA(said);
+  if(!mq||mq===said.replace(/\s+/g," "))return askRead(q,id,lang);
+  /* Where the words it knows read as nothing, the words as typed are read instead: the
+     readers already know some standard Arabic ("ماذا"), and none of it is lost. */
+  var keep={chat:(S.chat||[]).slice(),context:S.context?JSON.parse(JSON.stringify(S.context)):S.context,missed:(S.missed||[]).slice()};
+  var m=readAr(mq,id,lang);
+  if(m&&!m.tap&&MISSIDS.test(m.id||"")){
+    S.chat=keep.chat;S.context=keep.context;S.missed=keep.missed;
+    var m2=askRead(q,id,lang);if(m2&&(m2.tap||!MISSIDS.test(m2.id||"")))return m2;
+    S.chat=keep.chat.slice();S.context=keep.context?JSON.parse(JSON.stringify(keep.context)):keep.context;S.missed=keep.missed.slice();
+    m=readAr(mq,id,lang);}
+  if(m&&!m.tap){if(!m.qq)m.qq=mq;m.q=said;}
+  return m;}
+/* The words read can come out all Latin ("الوضع الداكن" is "dark mode"): the answer is
+   still in the language it was asked in. */
+function readAr(mq,id,lang){
+  if(/[\u0600-\u06FF]/.test(mq))return askRead(mq,id,lang);
+  var fl=FORCEL;FORCEL="ar";try{return askRead(mq,id,lang);}finally{FORCEL=fl;}}
+function askRead(q,id,lang){
   /* A red flag is read before anything else, as said: never rewritten or split. */
   if(!id&&isSafety(q))return askOne(q,null,lang);
   /* A day told in one message is read whole, not cut in two. */

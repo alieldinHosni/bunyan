@@ -184,13 +184,21 @@ function scoreMatchRaw(q,names){
   return 0;
 }
 
+/* The standard word searched as the everyday one the aliases hold: "دجاج" finds
+   "فراخ", "خبز" finds "عيش". Folded like the query. */
+var FOOD_SYN=null;
+function synQuery(q){
+  if(!FOOD_SYN)FOOD_SYN=FOOD_MSA.map(function(r){return [new RegExp("(^| )(و|ب|بال|ال)?"+normFood(r[1])+"(?= |$)","g"),normFood(r[0])];});
+  var o=FOOD_SYN.reduce(function(s,r){return s.replace(r[0],function(m,pre,art){return pre+(art||"")+r[1];});},q);
+  return o!==q?o:null;}
 function searchFoods(q,limit){
   q=normFood(q);
   if(!q)return [];
-  var pool=(S.myFoods||[]).concat(FOODDB||[]);
+  var pool=(S.myFoods||[]).concat(FOODDB||[]),alt=synQuery(q);
   var out=[];
   for(var i=0;i<pool.length;i++){
     var sc=scoreMatch(q,pool[i]);
+    if(alt)sc=Math.max(sc,scoreMatch(alt,pool[i]));
     if(sc>=45)out.push({f:pool[i],score:sc});
   }
   out.sort(function(a,b){return b.score-a.score;});
@@ -363,8 +371,30 @@ function lookupBarcode(code,cb){
    list, keeps its own name. Shown, never stored: the log keeps the food id and its
    name as logged, so changing a name here changes it everywhere at once. */
 var AR_NAME={tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",seabass:"سمك قاروص",mullet:"سمك بوري",salmon:"سمك سلمون",
-  salmon_ck:"سمك سلمون مشوي",cod:"سمك قد",cod_ck:"سمك قد مشوي",shrimp:"جمبري",shrimp_ck:"جمبري مطبوخ",chicken_breast:"صدور فراخ",
-  beef_lean:"لحمة حمرا",rice_egyptian:"رز مصري",shawarma_ch:"شاورما فراخ",chicken_wing:"جوانح فراخ"};
+  salmon_ck:"سمك سلمون مشوي",cod:"سمك قد",cod_ck:"سمك قد مشوي",shrimp:"جمبري",shrimp_ck:"جمبري مطبوخ",chicken_breast:"صدر دجاج",
+  beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج",
+  chicken_thigh:"فخذ دجاج",chicken_thigh_ck:"فخذ دجاج مطبوخ",chicken_drumstick:"دبوس دجاج",chicken_whole_roast:"دجاجة مشوية",
+  milk:"حليب",cottage:"جبن قريش",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
+  pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور البطيخ",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
+  cabbage_red:"ملفوف أحمر",chili:"فلفل حار",water:"ماء",ginger:"زنجبيل",breakfast_plate:"فطور تقليدي",
+  baladi:"خبز بلدي",brown_toast:"خبز أسمر",baladi_bran:"خبز أسمر",fino:"خبز فينو",baguette:"خبز فرنسي",shami_bread:"خبز شامي",
+  rice_raw:"أرز غير مطبوخ",fava_dry:"فول مجفف",molokhia_dry:"ملوخية مجففة",crisps:"رقائق بطاطس",noodles_instant:"نودلز سريعة التحضير"};
+/* Display only: the everyday Egyptian words in the database's Arabic aliases, said in
+   standard Arabic ("فراخ" is دجاج, "عيش" is خبز). Owner, 29 Nov: "no need to be Egyptian
+   Arabic, just arabic and use the right terms". The aliases stay as they are for search,
+   and searchFoods reads the standard word as the alias (FOOD_SYN). Whole words only. */
+var FOOD_MSA=[["فراخ","دجاج"],["فرخة","دجاجة"],["ورك","فخذ"],["عيش","خبز"],["لبن","حليب"],["رز","أرز"],["لحمة","لحم"],
+  ["مكرونة","معكرونة"],["بتنجان","باذنجان"],["كرنب","ملفوف"],["بسلة","بازلاء"],["حمرا","حمراء"],["سودا","سوداء"],
+  ["خضرا","خضراء"],["بيضا","بيضاء"],["نص","نصف"],["ناشف","مجفف"],["ناشفة","مجففة"],["تقيلة","ثقيلة"],["فطار","فطور"],
+  ["سندوتش","ساندويتش"],["ساندوتش","ساندويتش"],["جنزبيل","زنجبيل"],["مياه","ماء"],["تركي","تركية"],["يوناني","يونانية"]];
+/* "لبن رايب" and "لبن زبادي" are fermented milk, which the standard word would misname. */
+var FOOD_MSA_KEEP=/لبن (رايب|زبادي)/;
+function msaFood(a){
+  if(FOOD_MSA_KEEP.test(a))return a;
+  var o=FOOD_MSA.reduce(function(s,r){
+    return s.replace(new RegExp("(^|[\\s(])(و|ب|بال|ال)?"+r[0]+"(?=$|[\\s)])","g"),function(m,pre,art){return pre+(art||"")+r[1];});},a);
+  /* "فراخ مشوية" is feminine; "دجاج" takes the masculine: "دجاج مشوي". */
+  return o.replace(/(دجاج|لحم|أرز|خبز) (مشوي|مقلي|مفروم|مسلوق|مطبوخ|محمر|بلدي)ة(?=$|\s)/g,"$1 $2");}
 var EN_LOCAL={tilapia:"Bolti",tilapia_ck:"Bolti",mullet:"Bouri",seabass:"Karous",shrimp:"Gambari",shrimp_ck:"Gambari",crab:"Kaboria",
   lupini:"Termes"};
 var BYID={n:-1,m:{}};
@@ -380,7 +410,8 @@ function foodName(x){
   if(S.prefs&&S.prefs.lang==="ar"){
     var a=AR_NAME[f.id]||(f.a||[]).filter(function(z){return /[؀-ۿ]/.test(z);})[0];
     if(!a)return own;
-    if(/, Raw$/.test(f.n)&&!/(ني|ناشف)/.test(a))a+=" (ني)";
+    if(!AR_NAME[f.id])a=msaFood(a);
+    if(/, Raw$/.test(f.n)&&!/(ني|ناشف|مجفف|غير مطبوخ)/.test(a))a+=" (نيء)";
     return a;}
   var loc=EN_LOCAL[f.id];
   return loc&&f.n.toLowerCase().indexOf(loc.toLowerCase())<0?f.n.replace(/^([^,]+)/,"$1 ("+loc+")"):f.n;}

@@ -2,7 +2,7 @@
    road map step 4, 25 Nov: split by topic as it was, no answer's words or figures changed). */
 import {t, tm} from "../../i18n/dict.js";
 import {A, fill, l, list, n, p, uiLang} from "./kit.js";
-import {exName} from "../../i18n/exnames.js";
+import {exName, exSpoken} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, fold} from "../../coach/intent.js";
 import {addDays as addDaysW} from "../../engine/schedule.js";
@@ -38,7 +38,8 @@ function fullName(f){
   if(!list){list=FULL[L]=[];
     LIB.forEach(function(l){var n=l[0];if(isActivity(n))return;var en=fold(n),sh=fold(exName(n));
       if(en.split(" ").length>=3)list.push([n,en]);
-      if(sh!==en&&sh.split(" ").length>=2)list.push([n,sh]);});
+      if(sh!==en&&sh.split(" ").length>=2)list.push([n,sh]);
+      var gy=fold(exSpoken(n));if(gy&&gy!==sh&&gy.split(" ").length>=2)list.push([n,gy]);});
     list.sort(function(a,b){return b[1].length-a[1].length;});}
   var s=" "+f+" ";for(var i=0;i<list.length;i++)if(s.indexOf(" "+list[i][1]+" ")>=0)return {name:list[i][0],said:list[i][1]};
   return null;}

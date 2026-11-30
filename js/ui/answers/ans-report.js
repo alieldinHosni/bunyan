@@ -2,7 +2,7 @@
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, uiLang} from "./kit.js";
-import {exName, planName} from "../../i18n/exnames.js";
+import {exName, exSaid, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {fold, spell} from "../../coach/intent.js";
 import {KINDS, listFacts} from "../../coach/context.js";
@@ -159,7 +159,7 @@ function clashes(exs){
     var one=function(w){return w.length>4?w.replace(/([^s])s$/,"$1"):w;};
     var fw=" "+spell(fold(x.text)).split(" ").map(one).join(" ")+" ";
     exs.forEach(function(e){
-      var hit=[e.name,exName(e.name)].some(function(nm){return fold(nm).split(" ").some(function(w){
+      var hit=[e.name,exSaid(e.name)].some(function(nm){return fold(nm).split(" ").some(function(w){
         w=one(w);return w.length>=4&&!GENERIC.test(w)&&fw.indexOf(" "+w+" ")>=0;});});
       if(hit&&!out.some(function(o){return o.name===e.name;}))out.push({name:e.name,said:x.text});});});
   return out;}

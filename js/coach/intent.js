@@ -280,6 +280,41 @@ var SPELL=[[/(^| )(ال)?(بينش|بنتش|بانش)(?= |$)/g,"$1$2بنش"],[/(
   [/(^| )(كالوريز|كالوريس)(?= |$)/g,"$1سعرات"]];
 function spell(text){SPELL.forEach(function(r){text=text.replace(r[0],r[1]);});return text;}
 
+
+/* ---- standard Arabic, said as the readers know it ----------------------------------
+   Owner, 29 Nov: the app now speaks Modern Standard Arabic, and people write it too.
+   The readers (commands.js, understand.js, the routes) were taught Egyptian; rather than
+   teach each one again, a message is said once in the words they know before it is
+   read: "أضف" is "ضيف", "كيف" is "ازاي", "هذا الجهاز" is "الجهاز ده". The person's own
+   words are what the chat shows; this is only what is read. Whole words, raw text, so
+   numbers ("82.5") and punctuation are kept as typed. */
+var MSA_B="(^|[\\s،,.؛;:!?؟«»\"()])",MSA_E="(?=$|[\\s،,.؛;:!?؟«»\"()])";
+function msaW(words,to,pre){return [new RegExp(MSA_B+"("+(pre||"و|ف")+")?(?:"+words+")"+MSA_E,"g"),function(m,b,p){return b+(p||"")+to;}];}
+var MSA=[
+  msaW("ماذا [أا]خبرتك|ماذا قلت لك","قلتلك ايه",""),msaW("تخطَّ اليوم|تخط اليوم|تخطى اليوم","فوت النهارده",""),
+  [new RegExp(MSA_B+"(?:هذا|هذه) (ال\\S+)"+MSA_E,"g"),function(m,b,w){return b+w+" ده";}],
+  msaW("[أا]ضف|[أا]ضيفي|[أا]ضيف","ضيف"),msaW("[أا]حذف|احذفي","امسح"),msaW("[أا]زل","شيل"),
+  msaW("اجعل|اجعلي","خلي"),msaW("[أا]ريد|[أا]رغب في","عايز"),msaW("[أا]رني|[أا]رِني","وريني"),
+  msaW("كيف [أا]ؤدي|كيف [أا]ودي|كيف [أا]فعل|كيف [أا]قوم ب","ازاي اعمل",""),msaW("كيف","ازاي"),
+  msaW("ماذا","ايه",""),msaW("لماذا","ليه",""),msaW("متى","امتى",""),msaW("[أا]ين","فين",""),msaW("هل","",""),
+  [new RegExp("^(\\s*)كم"+MSA_E),"$1كام"],
+  msaW("غد[اًا]?|غدًا","بكره"),msaW("[أا]مس","امبارح"),msaW("[إا]لى","ل",""),
+  msaW("ثقيل جد[اًا]?|ثقيل جدًا","تقيل اوي",""),msaW("ثقيل","تقيل",""),msaW("طريقة الأداء|طريقة الاداء","الطريقه",""),
+  [new RegExp(MSA_B+"[أا]رفع (?=(ال)?سعرات|هدف)","g"),"$1زود "],[new RegExp(MSA_B+"(?:[أا]خفض|خفّض|خفض|[أا]نقص) (?=(ال)?سعرات|هدف)","g"),"$1قلل "],
+  msaW("ابد[أا] تمريني|ابد[أا] التمرين","ابدأ التمرين",""),msaW("خطة وجباتي|خطة الوجبات","خطة الأكل",""),
+  msaW("الوضع الداكن","switch to dark mode",""),msaW("الوضع الفاتح","switch to light mode",""),msaW("فعّل|فعل","خلي",""),
+  msaW("لا [أا]حب","مش بحب",""),msaW("صدر دجاج|صدور دجاج","صدور فراخ","و|ب|بال|"),
+  [new RegExp(MSA_B+"[أا]عمل (\\d+) ساع","g"),"$1بشتغل $2 ساع"],msaW("يوميًا|يوميا","في اليوم",""),
+  msaW("غدائي","الغدا",""),msaW("فطوري","الفطار",""),msaW("عشائي","العشا",""),msaW("استبدل","بدل",""),
+  msaW("[أا]تدرب|[أا]تمرن","اتمرن",""),msaW("تخط|تخطى|تخطّ|تجاوز","اسكيب",""),
+  msaW("هذا","ده",""),msaW("هذه","دي",""),msaW("ماء|الماء","مياه",""),msaW("حوّل|حول","غير",""),
+  msaW("كوب|كوبًا|كوبا","كوبايه"),msaW("كوبين|كوبان","2 كوبايه"),
+  [new RegExp(MSA_B+"زود سعراتي","g"),"$1زود السعرات"],
+  msaW("دجاج","فراخ","و|ب|بال|ال|"),msaW("خبز","عيش","و|ب|بال|ال|"),msaW("حليب","لبن","و|ب|بال|ال|"),msaW("[أا]رز","رز","و|ب|بال|ال|")];
+function fromMSA(s){
+  var o=String(s==null?"":s).replace(/[ً-ْ]/g,"");
+  MSA.forEach(function(r){o=o.replace(r[0],r[1]);});
+  return o.replace(/\s+/g," ").trim();}
 /* One edit apart: a letter wrong, missing or extra, or two neighbours swapped. */
 function near(a,b){
   if(a===b)return true;
@@ -397,4 +432,4 @@ var IDS=INTENTS.map(function(x){return x[0];});
 var ACTION_IDS=["exadd","exremove","exswap","foodlog","weighlog","reassess"];
 var KNOW_IDS=["kreps","ksets","krest","kfreq","kvolume","ktempo","kwarm","kdur","k1rm"];
 
-export {ACTION_IDS, factOf, fold, IDS, intentOf, KNOW_IDS, situationOf, skel, spell};
+export {ACTION_IDS, factOf, fold, fromMSA, IDS, intentOf, KNOW_IDS, situationOf, skel, spell};

@@ -120,7 +120,7 @@ function aEat(a){
 /* "Make it lighter" after today's workout: the two ways the app has, each a tap. */
 function aLighter(a){
   p(a,t("Two ways to make it lighter:"));
-  act(a,t("Easier exercises today"),{"data-chatsay":uiLang()==="ar"?"خلي تمرين من تمارين النهارده اسهل":"make one of today's exercises easier"});
+  act(a,t("Easier exercises today"),{"data-chatsay":uiLang()==="ar"?"اجعل أحد تمارين اليوم أسهل":"make one of today's exercises easier"});
   return act(a,inDeload()?t("Open Training"):t("Start a lighter week"),inDeload()?{"data-tab":"train"}:{"data-chatsay":uiLang()==="ar"?"ابدا اسبوع خفيف":"start a lighter week"});}
 /* A sweet craving (owner, 19 Nov): sweet foods from the food database, a usual portion
    each with its figures, those that fit what is left of the day's calories. */
