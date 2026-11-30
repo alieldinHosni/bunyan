@@ -1139,7 +1139,7 @@ await test("Themes: every theme and mode uses its reference colours exactly",asy
     return out;});
   /* Red is red on night navy since 26 Oct (the owner's reference): Signal Red, white labels. */
   eq(r["red-dark"],["#E7172E","#03060F","#FFFFFF","#081224"],"Signal Red on night navy, white on red");
-  eq(r["red-light"].slice(0,3),["#E7172E","#DBF6FF","#FFFFFF"],"Glacier Blue ground, Signal Red");
+  eq(r["red-light"].slice(0,3),["#E7172E","#F2F2F7","#FFFFFF"],"Apple's light grey ground (owner, 30 Nov), Signal Red");
   eq(r["blue-dark"].slice(0,3),["#8AB0EC","#070B1A","#070B1A"],"Sky Blue on Night Navy");
   eq(r["mono-dark"].slice(0,3),["#DCE7E4","#0D1A1B","#142E33"],"Sage: sage-white on the deep sage ground");
   eq(r["mono-light"].slice(0,3),["#142E33","#D2DBDA","#F2F6F5"],"Sage: the reference's deep slate on sage");
@@ -1192,7 +1192,7 @@ await test("Themes: each place stands on its own picture, under the glass, faint
     const i=new Image();i.onload=()=>r(i.naturalWidth>200);i.onerror=()=>r(false);i.src="img/page-"+k+".jpg";}))));
   eq(ok.every(Boolean),true,"all eight load");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.theme="light";V.tab="progress";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq((await look())[4],"0.16","faint in light mode");
+  eq((await look())[4],"0.06","faint in light mode");
 });
 await test("Themes: the mark is the theme's own colour, and so is the icon",async page=>{
   const look=()=>page.evaluate(()=>{const m=document.querySelector(".libhero .mk");
@@ -5047,7 +5047,7 @@ await test("Today card: every state — a training day, nothing leading, a light
           next:!!c.querySelector(".tdc-next"),view:(c.querySelector("[data-openday]")||{}).className||"",setupLine:!!c.querySelector('[data-k="lead:setup"] [data-setup]'),
           acts:c.querySelectorAll("button:not(.thero2-swap):not(.tdc-fuel):not(.tdc-fuel-x)").length};});
       if(state==="missed")eq([ck.startday,ck.another,ck.next,ck.acts],[false,false,true,3],"missed on a rest day: Move it, log it and Skip only (and Change), Next up kept");
-      if(state==="rest")eq([ck.meta,ck.next,ck.startday,ck.another],[lang==="ar"?"تعافَ.":"Recover.",true,true,false],"rest: Recover., Next up, Train anyway and no second offer");
+      if(state==="rest")eq([ck.meta,ck.next,ck.startday,ck.another],[lang==="ar"?"وقت التعافي.":"Recover.",true,true,false],"rest: Recover., Next up, Train anyway and no second offer");
       if(state==="done")eq([ck.view.split(" ").indexOf("g")>=0,ck.next],[true,true],"done: View session quiet, Next up the message");
       if(state==="setupday")eq([ck.startday,ck.setupLine],[true,true],"not set up: the session kept, the assessment as the line");
       if(lang==="en"&&w===390){

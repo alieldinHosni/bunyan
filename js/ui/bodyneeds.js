@@ -66,7 +66,7 @@ function bodyNeeds(eaten){
   var h='<section class="fbody fneed ffuel glass" data-k="fuel" aria-labelledby="fbody-h">'+fuelLead(lead)
    +'<div class="fneed-h"><span class="fneed-i f-'+focus+'" aria-hidden="true">'+glyph(GL[focus])+'</span>'
    +'<div class="fneed-t"><h2 class="fbody-h" id="fbody-h">'+esc(t(HEAD[focus]))+'</h2><p class="fbody-s">'+esc(sub)+'</p></div>'
-   +'<span class="fbody-pill num">'+esc(t("+{n} "+unit+" to go").replace("{n}",fmtN(left)))+'</span></div>';
+   +'<span class="fbody-pill">'+nums(t("+{n} "+unit+" to go").replace("{n}",fmtN(left)))+'</span></div>';
   if(focus==="w")
     h+=hb('<button class="btn g fbody-glass" data-water="250">'+glyph("drop")+esc(t("Add a glass (250 ml)"))+'</button>');
   else{
