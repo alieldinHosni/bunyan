@@ -5703,3 +5703,20 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - js/app.js `liftSplash` gives both back to the theme's `--bg` the moment the intro starts to fade (the `spOut` animationstart), or on a tap, or when no intro runs. The ground eases back over `--m-move`.
   - theme.js applyLook leaves the status bar alone while `splashing`.
 - **Test fix:** tests/sweep.mjs no longer mirrors drags in Arabic, because swipes run the same way in both languages.
+
+## Back swipe from the right in Arabic; the coach's warm-up and the tab peeks in slices (3.28, owner 30 Nov)
+
+- **Back swipe (owner: "it still gets back from the left side, while it should work from the right side"):**
+  - In Arabic, js/ui/edgeback.js mirrors through `side()`: the strip is on the right edge (`[dir="rtl"] .ebedge`), the finger moves left, and the page leaves to the left.
+  - This matches the page slides, which already come in from the left in Arabic (render.js pageMove).
+  - The content swipes (exercises, tabs) stay unmirrored, as asked earlier the same day.
+  - Test: "Back swipe in Arabic".
+- **Responsiveness (owner: "the app needs to be faster in respond … has nothing to do with the animation"):**
+  - Measured with Chromium at 4× CPU, on a profile with 200 sessions. No animation was changed.
+  - **Coach warm-up:** opening Coach built the textbook index (kbsearch build) in one go 600 ms later. That was a 550 ms long task at 4×, about 0.2–0.5 s frozen on a phone. kbsearch.js and faq.js now have `buildSome(ms)`, which builds in slices. warmCoach runs them about 8 ms at a time, at idle moments. `build()` still finishes at once when a question comes first, so answers are unchanged (coach eval 434/434).
+  - **Tab peeks:** the neighbouring tabs' peeks (exswipe.js prepPeeks) are built one per task. Safari has no requestIdleCallback, so both were built in one block a moment after every screen, and a tap made then waited for both.
+  - **Checked and left as they are:**
+    - One render per tap.
+    - Pages of 100–290 elements.
+    - The rest of a tap is style, layout and paint from the glass look. Arabic layout costs more because of text shaping.
+    - The head's memo (headFresh per render) is kept: the head reads the language and some state that changes without a save.

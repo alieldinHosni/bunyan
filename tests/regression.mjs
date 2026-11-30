@@ -4537,6 +4537,33 @@ await test("Back swipe on the Home Screen (owner, 9 Nov: a black page for a mome
   eq(await ev(page,"[V.train,history.length]"),["days",h0],"the arrow goes back too, with no history spent");
   await page.evaluate(()=>sessionStorage.removeItem("bunyan:ownback"));
 });
+await test("Back swipe in Arabic (owner, 30 Nov: it went back from the left side): the strip is on the right edge, the finger moves left, the page leaves to the left; from the left edge nothing happens",async(page,env)=>{
+  await page.evaluate(async()=>{sessionStorage.setItem("bunyan:ownback","1");const st=await import("/js/state.js");st.S.prefs.anim=true;st.saveDB();});
+  await page.reload();await pause(page,1500);
+  const cdp=await env.ctx.newCDPSession(page);
+  const T=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
+  const W=await ev(page,"innerWidth");
+  eq(await page.evaluate(()=>{const r=document.querySelector(".ebedge").getBoundingClientRect();return [document.documentElement.dir,Math.round(innerWidth-r.right),r.left>innerWidth/2];}),["rtl",0,true],"the strip is on the right edge");
+  await tapTab(page,"train");await pause(page,500);
+  const open=async()=>{await page.evaluate(()=>{const b=document.createElement("button");b.setAttribute("data-tplan","program");document.querySelector("#app").appendChild(b);b.click();});await pause(page,900);};
+  await open();
+  eq(await ev(page,"V.train"),"plan","on the plan page");
+  /* From the left edge, moving right: not a back swipe in Arabic. */
+  await T("touchStart",6,400);for(let i=1;i<=10;i++){await T("touchMove",6+i*20,402);await page.waitForTimeout(16);}
+  await T("touchEnd",0,0);await page.waitForTimeout(500);
+  eq(await ev(page,"V.train"),"plan","from the left edge nothing goes back");
+  /* From the right edge, moving left: the page follows the finger out to the left. */
+  const x0=W-6;
+  await T("touchStart",x0,400);for(let i=1;i<=6;i++){await T("touchMove",x0-i*12,402);await page.waitForTimeout(16);}
+  const mid=await page.evaluate(()=>{const c=document.querySelector(".ebcopy");return [!!c,c?c.style.transform:"",document.getElementById("app").style.transform];});
+  if(!mid[0]||!/translateX\(-/.test(mid[1])||!/translateX\(\d/.test(mid[2]))throw new Error("the page does not follow the finger left: "+JSON.stringify(mid));
+  await T("touchEnd",0,0);await page.waitForTimeout(500);
+  eq(await ev(page,"[V.train,!!document.querySelector('.ebcopy')]"),["plan",false],"a short drag springs back");
+  await T("touchStart",x0,400);for(let i=1;i<=10;i++){await T("touchMove",x0-i*20,402);await page.waitForTimeout(16);}
+  await T("touchEnd",0,0);await page.waitForTimeout(500);
+  eq(await ev(page,"[V.train,!!document.querySelector('.ebcopy,.ebshade'),document.getElementById('app').style.transform]"),["days",false,""],"past a third: back on Training");
+  await page.evaluate(()=>sessionStorage.removeItem("bunyan:ownback"));
+},{prefs:{lang:"ar"}});
 await test("Dock with the swipe (owner, 10 Nov: the highlight lagged behind the page): it moves with the finger, the next tab turns on as the page is let go, and it goes home with a page that springs back",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   const T=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});

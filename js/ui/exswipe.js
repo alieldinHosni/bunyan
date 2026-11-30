@@ -200,9 +200,14 @@ function prepPeeks(){
   var p=pane();if(!p||!H||!H.peek)return;
   var k=kindOf(p);if(k==="ex")return;
   var idle=window.requestIdleCallback||function(f){return setTimeout(f,120);};
-  preT=setTimeout(function(){idle(function(){
+  /* One neighbour at a time, each its own task (owner, 30 Nov: "needs to be faster in
+     respond"): Safari has no requestIdleCallback, so both were drawn in one block a
+     moment after every screen, and a tap made then waited for the two. */
+  var one=function(step,then){idle(function(){
     if(st||pane()!==p)return;
-    [-1,1].forEach(function(step){if(H.can(step,k)){var w=buildPeek(step,k);if(w)pre[step]={k:k,w:w};}});});},250);}
+    if(H.can(step,k)){var w=buildPeek(step,k);if(w)pre[step]={k:k,w:w};}
+    if(then)then();});};
+  preT=setTimeout(function(){one(-1,function(){preT=setTimeout(function(){one(1);},0);});},250);}
 /* The pictures of a page within the screen, asked for now rather than lazily. */
 function seenImgs(root){
   var h=window.innerHeight||800,w=window.innerWidth||400,out=[];
