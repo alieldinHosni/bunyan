@@ -5661,3 +5661,45 @@ I profiled the start (Chromium, CPU profile) before cutting anything. The bytes 
 - **Borders are one step darker** (Blue #C3CDDD → #B3BFD3, Red #BCDCE8 → #A9CCDA): chips, dashed "add" rows and outlined buttons read.
 - **The page photographs are fainter in light mode** (.22 → .16): no grey murk under the cards.
 - **Arabic, Progress's week:** the day letters were "الج، الخ" (a cut of names that begin with the article). They are now the narrow form, as Training's week shows them.
+
+## Apple light mode, one Arabic typeface, buttons that look like buttons (3.26, owner 30 Nov)
+Owner, with two screenshots: "there is no such thing as متبني ليك … the font, the sizes, who is which colour and how it sits … feels disjointed, not premium … text with no button, is this a PDF? … fix the contrast, make the white really white, with Apple light mode and the bubble theme."
+- **"متبني ليك":** the current code says "مصمَّم لك" (3.25). The screenshot was the phone's old cached version: its other line read "جسم كامل أ", also the old wording. 3.26 replaces the cache.
+- **One Arabic typeface:**
+  - titles and text are both the phone's own Arabic (SF Arabic on an iPhone, as Apple's apps are set), with Readex Pro where there is none;
+  - Alexandria, a second Arabic face for titles, is no longer used;
+  - no faked bold.
+- **Apple light mode (Blue and Red):**
+  - the ground is #F2F2F7, cards pure #FFFFFF, type #000000;
+  - Apple's secondary greys (#3C3C43, #6C6C70), separator #C6C6C8 and fills (rgba(118,118,128,.12));
+  - a soft shadow, no tinted gradients;
+  - photographs at .06;
+  - the dock is white glass;
+  - the Today card is a white card with the theme's colour on its button, not washed over it.
+  - Sage keeps its own reference.
+- **Buttons:**
+  - every quiet choice (`.btn.d`: Keep it, Not now, Show more) and the Today card's second choices (I trained it: log it, Skip; Not now) are pills, grey or tinted, never bare text;
+  - the protein row on Training, already a link to Food, has a tinted chip and a chevron.
+- **Arabic:**
+  - "+{n} g to go" is "تبقّى {n} جم" (it was garbled in a left-to-right run);
+  - Skip is "تخطي" (not "تخطَّ") on every button;
+  - "Recover." is "وقت التعافي.";
+  - "You missed {a}" sets the day off in «»;
+  - Profile's weight reads "84 كجم", the figure first;
+  - a set's two lines have room between them.
+- **Tests:** the reference-colour and light-photo checks now read Apple's ground and .06.
+- **Swipes run the same way in Arabic (owner, 30 Nov: "swipe right to go left … doesn't make sense"):**
+  - a swipe to the left is the next exercise, tab or page in both languages (exswipe.js);
+  - the strips it moves along (the dock, a plan page's tabs, a workout's segments) keep one left-to-right order in Arabic, so the page and its strip agree;
+  - the first-time hint shows the left swipe in Arabic too.
+- **Contrast:** light mode's small grey (`--dim`) is #5E5E63, AA on the wells. The protein chip's figure is in the text colour, readable in dark mode too.
+
+## The intro stays dark in light mode (3.27, owner 30 Nov)
+
+- **The light band at the top and the flash at the foot:** in light mode the status bar took the light ground (#F2F2F7) over the dark intro, and the page ground showed around it.
+- **The fix:**
+  - The pre-paint script in index.html marks html `splashing` and sets theme-color to the artwork's black (`--sp-ink`, #040406) whenever the intro will show.
+  - `html.splashing` paints the ground the same black.
+  - js/app.js `liftSplash` gives both back to the theme's `--bg` the moment the intro starts to fade (the `spOut` animationstart), or on a tap, or when no intro runs. The ground eases back over `--m-move`.
+  - theme.js applyLook leaves the status bar alone while `splashing`.
+- **Test fix:** tests/sweep.mjs no longer mirrors drags in Arabic, because swipes run the same way in both languages.

@@ -33,7 +33,13 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
      "0" no intro, "b" the short one, else the full one; and none on a reload in the same
      session (app.js coldStart). */
   var seen=false;try{seen=!!sessionStorage.getItem("bunyan:seen");}catch(e){}
-  if(seen||l[3]==="0")d.classList.add("nosplash");else if(l[3]==="b")d.classList.add("spbrief");}catch(e){}
+  if(seen||l[3]==="0")d.classList.add("nosplash");else{if(l[3]==="b")d.classList.add("spbrief");
+    /* The intro is dark in every mode (owner, 30 Nov: in light mode the status bar and
+       the foot of the screen showed the light ground around it). Until it starts to fade,
+       the page ground and the status bar take the artwork's black; js/app.js liftSplash
+       gives them back. */
+    d.classList.add("splashing");
+    var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content","#040406");}}catch(e){}
 </script>
 <style>
 /* ---- type: the two faces the Bunyan design is set in ---------------------------
@@ -60,6 +66,13 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   font-weight:700 800;font-style:normal;font-display:swap}
 @font-face{font-family:"Outfit";src:url(fonts/alexandria-arabic.woff2) format("woff2");
   font-weight:700 800;font-style:normal;font-display:swap;
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+/* One Arabic typeface for every line, titles and text alike (owner, 30 Nov: the type
+   "feels disjointed, not premium"): the phone's own, SF Arabic on an iPhone, as Apple's
+   apps are set; Readex Pro, carried here, where there is none. Alexandria, the titles'
+   second face, is no longer used for Arabic. */
+@font-face{font-family:"BunyanAr";src:url(fonts/readex-pro-arabic.woff2) format("woff2");
+  font-weight:400 700;font-style:normal;font-display:swap;
   unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:"Manrope";src:url(fonts/readex-pro-arabic.woff2) format("woff2");
   font-weight:400 700;font-style:normal;font-display:swap;
@@ -91,6 +104,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --m-press:110ms; --m-micro:190ms; --m-pop:260ms; --m-comp:320ms;
   --m-sheet:380ms; --m-screen:380ms; --m-data:480ms; --m-reveal:600ms; --m-fade:260ms;
   
+  --sp-ink:#040406; /* the intro artwork's own black (#splash) */
   --m-tab:460ms; --m-panel:420ms; --m-kb:440ms; --m-close:340ms; --m-cal:380ms; --e-cal:cubic-bezier(.22,.8,.3,1);
   --e-standard:cubic-bezier(0.2, 0, 0, 1); --e-decel:cubic-bezier(0.05, 0.7, 0.1, 1);
   --e-accel:cubic-bezier(0.3, 0, 0.8, 0.15); --e-spring:cubic-bezier(.2,.9,.3,1.06);
@@ -178,24 +192,26 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    step of Steel Blue is the fill, with white labels on it (5.5:1) and as accent text.
    The dock is night-navy glass. */
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
-  --bg:#E9EEF6; --raised:#FFFFFF; --surface:#DDE4EF; --border:#B3BFD3; --text:#0B1226;
-  --sub:#3A4560; --dim:#525E78; --faint:#525E78; --accent:#3D6AA8; --accentHi:#244779;
+  /* Apple's light mode (owner, 30 Nov: "make the white really white … with Apple light mode"):
+     white cards on the system grey, black type, Apple's greys and separators. */
+  --bg:#F2F2F7; --raised:#FFFFFF; --surface:#E5E5EA; --border:#C6C6C8; --text:#000000;
+  --sub:#3C3C43; --dim:#5E5E63; --faint:#5E5E63; --accent:#3D6AA8; --accentHi:#244779;
   --onAccent:#FFFFFF; --accent-deep:#2C5390; --accentSoft:#DCE7F8;
-  --secondary:#0B1226; --figure:#0B1226; --ok:#177530; --okSoft:#DDF2E5;
+  --secondary:#000000; --figure:#000000; --ok:#177530; --okSoft:#DDF2E5;
   --onOk:#FFFFFF; --gold:#7A6213; --warning:#8A5600; --danger:#C41E2A; --danger-fill:#E5323E;
   --danger-deep:#B3131B; --onDanger:#FFFFFF;
   --glow:rgba(92,127,181,.22); --glow-rgb:92,127,181;
   --mac-p:#2F5A96; --mac-c:#14936B; --mac-f:#B8641E; --glass:rgba(18,26,48,.88);
-  --glass-solid:rgba(18,26,48,.97); --hair:rgba(11,18,38,.10); --hair-hi:rgba(255,255,255,.16);
-  --seg-track:rgba(11,18,38,.05); --bar-track:rgba(11,18,38,.12);
+  --glass-solid:rgba(18,26,48,.97); --hair:rgba(60,60,67,.14); --hair-hi:rgba(255,255,255,.16);
+  --seg-track:rgba(118,118,128,.12); --bar-track:rgba(118,118,128,.18);
   --accent-tint:rgba(61,106,168,.14); --accent-edge:rgba(61,106,168,.32);
   --accent-glow:rgba(61,106,168,.22); --accent-dark:#1F3358; --scrim:rgba(11,18,38,.42);
-  --img-tone:hue-rotate(-150deg) saturate(.8) brightness(1.05);
-  --shadow-card:0 1px 0 rgba(255,255,255,.7) inset,0 0 0 1px rgba(11,18,38,.06),0 10px 30px rgba(11,18,38,.10);
-  --well:rgba(11,18,38,.06);
-  --bg-rgb:233,238,246; --accent-rgb:61,106,168; --accentHi-rgb:47,90,150; --danger-rgb:229,50,62;
+  --img-tone:saturate(.9);
+  --shadow-card:0 0 0 .5px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --well:rgba(118,118,128,.08);
+  --bg-rgb:242,242,247; --accent-rgb:61,106,168; --accentHi-rgb:47,90,150; --danger-rgb:229,50,62;
   --warning-rgb:138,86,0; --gold-rgb:122,98,19;
-  --glass-hi:rgba(255,255,255,.85); --glass-btn:rgba(255,255,255,.56); --glass-btn-edge:rgba(255,255,255,.88);
+  --glass-hi:rgba(255,255,255,.95); --glass-btn:rgba(118,118,128,.12); --glass-btn-edge:rgba(0,0,0,.04);
 }
 /* BUNYAN Red, dark — red on night navy (owner's reference, 26 Oct). The ground is near-black
    navy lit red from above; cards are navy glass; Signal Red (#E7172E) is the one action
@@ -224,22 +240,24 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    accent text (accentHi) and danger use a deeper red; icons and fills keep Machine Red.
    The dock stays dark glass, as chrome. */
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --bg:var(--glacier-blue); --raised:#F5FCFF; --surface:#E4F5FC; --border:#A9CCDA; --text:#0A0B0E;
-  --sub:#334750; --dim:#465B65; --faint:#465B65; --accent:var(--signal-red); --accentHi:#960A14;
-  --onAccent:#FFFFFF; --accent-deep:#A80E19; --accentSoft:#FFE3E5; --secondary:#0A0B0E;
-  --figure:#0A0B0E; --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF; --gold:#7A6213;
+  /* Apple's light mode (owner, 30 Nov: "make the white really white … with Apple light mode"):
+     white cards on the system grey, black type, Apple's greys and separators. */
+  --bg:#F2F2F7; --raised:#FFFFFF; --surface:#E5E5EA; --border:#C6C6C8; --text:#000000;
+  --sub:#3C3C43; --dim:#5E5E63; --faint:#5E5E63; --accent:var(--signal-red); --accentHi:#960A14;
+  --onAccent:#FFFFFF; --accent-deep:#A80E19; --accentSoft:#FFE3E5; --secondary:#000000;
+  --figure:#000000; --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF; --gold:#7A6213;
   --warning:#8A5600; --danger:#C30F1C; --danger-fill:var(--signal-red); --danger-deep:#A80E19; --onDanger:#FFFFFF;
   --glow:transparent;
   --glow-rgb:231,23,46; --mac-p:#D41E2A; --mac-c:#009AA6; --mac-f:#6D5FE6;
-  --glass:rgba(10,11,14,.86); --glass-solid:rgba(10,11,14,.97); --hair:rgba(10,40,60,.10);
-  --hair-hi:rgba(255,255,255,.14); --seg-track:rgba(10,40,60,.06); --bar-track:rgba(10,40,60,.12);
+  --glass:rgba(10,11,14,.86); --glass-solid:rgba(10,11,14,.97); --hair:rgba(60,60,67,.14);
+  --hair-hi:rgba(255,255,255,.14); --seg-track:rgba(118,118,128,.12); --bar-track:rgba(118,118,128,.18);
   --accent-tint:rgba(231,23,46,.12); --accent-edge:rgba(231,23,46,.32);
   --accent-glow:rgba(231,23,46,.20); --accent-dark:#5A0B12; --scrim:rgba(6,22,32,.42);
-  --img-tone:saturate(1);
-  --shadow-card:0 1px 0 rgba(255,255,255,.6) inset,0 0 0 1px rgba(10,40,60,.07),0 10px 30px rgba(10,40,60,.10);
-  --well:rgba(10,40,60,.07); --bg-rgb:219,246,255; --accent-rgb:231,23,46;
+  --img-tone:saturate(.9);
+  --shadow-card:0 0 0 .5px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
+  --well:rgba(118,118,128,.08); --bg-rgb:242,242,247; --accent-rgb:231,23,46;
   --accentHi-rgb:195,15,28; --danger-rgb:231,23,46; --warning-rgb:138,86,0; --gold-rgb:122,98,19;
-  --glass-hi:rgba(255,255,255,.85); --glass-btn:rgba(255,255,255,.56); --glass-btn-edge:rgba(255,255,255,.88);
+  --glass-hi:rgba(255,255,255,.95); --glass-btn:rgba(118,118,128,.12); --glass-btn-edge:rgba(0,0,0,.04);
 }
 /* Sage, dark — the owner's sage reference, at night: a deep sage-teal ground lit by a
    paler sage from above, sage glass cards, a sage-white for the action and the active
@@ -317,13 +335,11 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   /* Light mode's dock is frosted white, as the cards are (owner, 30 Nov: "enhance the
      light mode"): the dark bar was the heaviest thing on every light page. The open tab
      is the theme's action colour with white on it. */
-  --dock-bar:rgba(255,255,255,.84); --dock-bar-solid:var(--raised); --dock-hair:rgba(11,18,38,.10);
+  --dock-bar:rgba(255,255,255,.72); --dock-bar-solid:var(--raised); --dock-hair:rgba(0,0,0,.08);
   --dock-dot:rgba(11,18,38,.045); --dock-dot-solid:var(--raised); --dock-dot-edge:rgba(11,18,38,.07);
   --dock-dot-ink:var(--sub); --dock-pill:var(--accent); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
-  --ground:radial-gradient(115% 55% at 85% -8%,rgba(138,176,236,.55) 0%,transparent 60%),
-    radial-gradient(90% 55% at 0% 100%,rgba(92,127,181,.22) 0%,transparent 62%),
-    linear-gradient(180deg,#EEF2F8 0%,#D9E1EE 100%);
-  --card:rgba(255,255,255,.90); --card-edge:rgba(255,255,255,.95);
+  --ground:linear-gradient(180deg,#F2F2F7 0%,#F2F2F7 100%);
+  --card:#FFFFFF; --card-edge:rgba(0,0,0,.05);
   --map-water:rgba(138,176,236,.40); --map-park:rgba(90,190,60,.16);
 }
 [data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
@@ -337,13 +353,11 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --map-water:rgba(219,246,255,.10); --map-park:rgba(219,246,255,.05);
 }
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:rgba(255,255,255,.84); --dock-bar-solid:var(--raised); --dock-hair:rgba(10,40,60,.10);
+  --dock-bar:rgba(255,255,255,.72); --dock-bar-solid:var(--raised); --dock-hair:rgba(0,0,0,.08);
   --dock-dot:rgba(10,40,60,.05); --dock-dot-solid:var(--raised); --dock-dot-edge:rgba(10,40,60,.08);
   --dock-dot-ink:var(--sub); --dock-pill:var(--signal-red); --dock-pill-ink:#FFFFFF; --dock-flag:var(--danger);
-  --ground:radial-gradient(115% 55% at 85% -8%,rgba(231,23,46,.26) 0%,transparent 60%),
-    radial-gradient(95% 60% at 0% 105%,rgba(110,190,220,.55) 0%,transparent 62%),
-    linear-gradient(180deg,#EEFAFF 0%,#CDE9F4 100%);
-  --card:rgba(255,255,255,.90); --card-edge:rgba(255,255,255,.95);
+  --ground:linear-gradient(180deg,#F2F2F7 0%,#F2F2F7 100%);
+  --card:#FFFFFF; --card-edge:rgba(0,0,0,.05);
   --map-water:rgba(120,190,215,.30); --map-park:rgba(120,190,215,.14);
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
@@ -613,7 +627,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #bgart .photo[data-p="progress"]{background-position:0 0}
 #bgart .photo[data-p="food"]{background-position:center 100%;
   -webkit-mask-image:linear-gradient(to bottom,var(--bg) 62%,transparent);mask-image:linear-gradient(to bottom,var(--bg) 62%,transparent)}
-[data-theme="light"] #bgart .art.photo{opacity:.16}
+[data-theme="light"] #bgart .art.photo{opacity:.06}
 /* The pictures are not mirrored in Arabic: they are places, not drawings. */
 [dir="rtl"] #bgart .art.photo{transform:translateX(-50%)}
 /* Glass: the cards in the page take the theme's card fill, a tint of the ground rather
@@ -726,7 +740,9 @@ h3{font-family:var(--display);font-size:16px;font-weight:700;margin:0}
    Outlined in --accentHi, which measures 5.57 on the dark ground and 5.89 on the light
    one — both pass AA for text, which a filled accent would not at this size. */
 .btn.danger{background:transparent;border:1px solid var(--danger);color:var(--danger)}
-.btn.d{background:transparent;border:none;color:var(--faint);font-size:14px;padding:12px 0}
+/* The quiet choice (Keep it, Not now, Show more) is still a button: a grey pill, as
+   Apple's secondary buttons are (owner, 30 Nov: "text with no button … is this a PDF?"). */
+.btn.d{background:var(--seg-track);border:none;border-radius:var(--rpill);color:var(--text);font-size:15px;font-weight:600;padding:0 var(--s4);min-height:var(--hit)}
 .btn.sm{width:auto;padding:9px 16px;font-size:14px;border-radius:var(--rpill);margin:0}
 .pill{padding:6px 13px;border-radius:var(--rpill);background:var(--surface);
   border:1px solid var(--border);font-size:12.5px;font-weight:600;letter-spacing:0;
@@ -1149,7 +1165,7 @@ html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height v
 /* The lockup sits low on purpose: the rider and horse own the upper two thirds, the
    mark sits over the rock and the ember glow at their feet. Centred, the mark landed
    on the horse and the two read as one confused shape. */
-#splash{position:fixed;inset:0;z-index:400;background:#040406;overflow:hidden;
+#splash{position:fixed;inset:0;z-index:400;background:var(--sp-ink);overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
   animation:spOut .6s cubic-bezier(.4,0,.7,1) 3.05s forwards}
 /* The artwork is square and the screen is tall, so it is sized to the width and set
@@ -1237,6 +1253,10 @@ html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height v
        transform:translateY(-80dvh) translateX(var(--dx,0)) scale(1.1)}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
 body.nosplash #splash,html.nosplash #splash{display:none}
+/* While the intro shows, what lies around it (the ground past the screen's ends, behind
+   the browser's bars) is its black too; once it fades, the ground eases back. */
+html.splashing,html.splashing body{background:var(--sp-ink)}
+html{transition:background-color var(--m-move) ease}
 /* Reduced motion keeps the composition, drops the movement. */
 @media (prefers-reduced-motion:reduce){
   #splash{animation:spOut .45s ease 1.6s forwards}
@@ -1259,8 +1279,9 @@ html.spbrief #splash .sp-rule{transform:none;animation:none}
 html.spbrief #splash .sp-tag{opacity:1;animation:none}
 html.spbrief #splash .sp-her{opacity:.3;animation:none}
 html.spbrief #splash .sp-embers{display:none}
-[dir="rtl"] body{font-family:"Manrope","SF Arabic","Geeza Pro",-apple-system,BlinkMacSystemFont,
-  "Segoe UI",Tahoma,sans-serif}
+[dir="rtl"] body{font-family:-apple-system,"SF Arabic",BlinkMacSystemFont,"BunyanAr","Manrope","Segoe UI",Tahoma,sans-serif}
+[dir="rtl"] body{font-synthesis-weight:none}
+[dir="rtl"]{--display:-apple-system,"SF Arabic",BlinkMacSystemFont,"BunyanAr","Outfit","Segoe UI",Tahoma,sans-serif}
 [dir="rtl"] .chev{transform:scaleX(-1);display:inline-block}
 [dir="rtl"] th:first-child,[dir="rtl"] td:first-child{text-align:right}
 [dir="rtl"] .settbl th,[dir="rtl"] .settbl td{text-align:center}
@@ -2182,6 +2203,11 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
    turned to its negative and multiplied: the black ground goes, the smoke tints the
    card and the rider stays as a pale silhouette in it. */
 [data-theme="light"] .thero2-art{mix-blend-mode:multiply;opacity:.5;filter:invert(1) hue-rotate(180deg) var(--img-tone)}
+/* Apple's light mode (owner, 30 Nov): the Today card is a white card like the rest, the
+   theme's colour on its button and badge, not washed over the whole card. */
+[data-theme="light"]:not([data-palette="mono"]) .thero2,[data-theme="light"]:not([data-palette="mono"]) .thero2.live{
+  border-color:var(--card-edge);background:linear-gradient(135deg,rgba(var(--accent-rgb),.05),rgba(0,0,0,0) 45%),var(--raised)}
+[data-theme="light"]:not([data-palette="mono"]) .thero2-art{opacity:.16}
 .thero2-top{display:flex;align-items:center;gap:14px}
 .thero2-t{min-width:0}
 .thero2-n{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
@@ -3573,6 +3599,11 @@ body.noanim .pid-orbit .e{opacity:.8}
 .pid-stats>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px}
 .pid-stats>div+div{border-inline-start:1px solid var(--border)}
 .pid-stats b{font-family:var(--display);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+/* "84 كجم": in Arabic the figure leads and the unit follows it, right to left; a
+   left-to-right run put the unit first. The digits keep their own order regardless. */
+[dir="rtl"] .pid-stats b{direction:rtl}
+/* A set's name and last time wrap to two lines in Arabic: room between them and the rows. */
+[dir="rtl"] .wsr-t{row-gap:2px;padding-block:6px}
 .pid-stats span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 [dir="rtl"] .pid-stats span{letter-spacing:0;font-size:12px}
 
@@ -5062,13 +5093,16 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .tdc-fuel-i{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(var(--accent-rgb),.16);color:var(--accentHi)}
 .tdc-fuel-i .gl{width:18px;height:18px}
 .tdc-fuel-t{flex:1;min-width:0;color:var(--text);font-weight:600}
-.tdc-fuel-p{flex:none;white-space:nowrap;font-size:12.5px;font-weight:700;color:var(--sub)}
-.tdc-later{min-height:var(--hit);padding:0 var(--s4);background:none;border:none;color:var(--sub);font-size:14px;font-weight:600}
+.tdc-fuel-p{flex:none;white-space:nowrap;padding:4px 10px;border-radius:var(--rpill);background:var(--accent-tint);font-size:13px;font-weight:700;color:var(--text)}
+.tdc-fuel>.ico-chev{flex:none;width:14px;height:14px;color:var(--dim)}
+.tdc-later{min-height:var(--hit);padding:0 var(--s4);background:var(--seg-track);border:none;border-radius:var(--rpill);color:var(--text);font-size:15px;font-weight:600}
 .tdc-lead.in .reco{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .tdc-lead.in .reco p{color:var(--sub)}
-.tdc-lead.in .reco-a{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:0 var(--s2)}
+.tdc-lead.in .reco-a{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:var(--s2)}
 .tdc-lead.in .reco-a .btn:not(.g){flex:1 0 100%}
-.tdc-lead.in .reco-a .btn.g{flex:0 1 auto;width:auto;min-height:var(--hit);padding:0 var(--s3);background:none;border:none;box-shadow:none;color:var(--sub);font-size:14px;font-weight:600}
+/* The second choices are buttons, not words (owner, 30 Nov: "text with no button … is
+   this a PDF?"): a tinted pill, the colour of the action, beside its sibling. */
+.tdc-lead.in .reco-a .btn.g{flex:1 1 0;width:auto;min-height:var(--hit);padding:0 var(--s3);background:var(--accent-tint);border:none;border-radius:var(--rpill);box-shadow:none;color:var(--accent-deep);font-size:15px;font-weight:600}
 .tbadge.done{color:var(--onAccent)}
 .trow.on{background:rgba(var(--accent-rgb),.08)}
 .trow.on .trow-n{color:var(--accentHi)}
@@ -6224,6 +6258,10 @@ button.pgc{padding:var(--s3) var(--s4)}
 .dhead .dhead-c{margin-inline-start:auto}
 /* The plan pages' one row of tabs, and the part under it. */
 .psecs{margin:0 0 var(--s4)}
+/* One order in both languages, as the dock (exswipe.js): the first tab at the left, the
+   next one to its right, where a swipe to the left brings it from. */
+[dir="rtl"] .psecs,[dir="rtl"] .sess .ss-segs{direction:ltr}
+[dir="rtl"] .psecs .seg-ind{transform:translateX(calc(var(--i) * 100%))}
 .psec{min-height:40vh}
 /* The weekly check-in (js/ui/views/checkin.js): last week in lines, each change with its button. */
 .ckcard{margin:0 0 var(--s4);padding:var(--s4);border-radius:var(--r5);border:1px solid var(--card-edge);background:var(--card);box-shadow:var(--shadow-card)}

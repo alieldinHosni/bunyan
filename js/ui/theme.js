@@ -51,7 +51,8 @@ function applyLook(){
   last=look;
   try{localStorage.setItem("bunyan:look",look);}catch(e){}
   var meta=document.querySelector('meta[name="theme-color"]');
-  if(meta){
+  /* Not while the intro shows: it keeps the status bar dark (js/app.js liftSplash). */
+  if(meta&&!de.classList.contains("splashing")){
     var bg=getComputedStyle(de).getPropertyValue("--bg").trim();
     if(bg)meta.setAttribute("content",bg);}
   var ic=iconOf(icon),links=document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]');

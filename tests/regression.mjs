@@ -1103,7 +1103,7 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   await pause(page,1000);
   await tapTab(page,"profile");await pause(page);
   if(!(await page.$eval('[data-sheet="set_app"]',e=>e.textContent)).includes("BUNYAN Red"))throw new Error("the Profile row does not name the theme");
-  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#DBF6FF","the status bar takes the theme's ground");
+  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#F2F2F7","the status bar takes the theme's ground");
 });
 /* The icon follows the theme unless one is chosen; a chosen one stays through a change
    of theme and a reload (it is applied before the app runs, with the theme). */
@@ -1139,7 +1139,7 @@ await test("Themes: every theme and mode uses its reference colours exactly",asy
     return out;});
   /* Red is red on night navy since 26 Oct (the owner's reference): Signal Red, white labels. */
   eq(r["red-dark"],["#E7172E","#03060F","#FFFFFF","#081224"],"Signal Red on night navy, white on red");
-  eq(r["red-light"].slice(0,3),["#E7172E","#DBF6FF","#FFFFFF"],"Glacier Blue ground, Signal Red");
+  eq(r["red-light"].slice(0,3),["#E7172E","#F2F2F7","#FFFFFF"],"Apple's light grey ground (owner, 30 Nov), Signal Red");
   eq(r["blue-dark"].slice(0,3),["#8AB0EC","#070B1A","#070B1A"],"Sky Blue on Night Navy");
   eq(r["mono-dark"].slice(0,3),["#DCE7E4","#0D1A1B","#142E33"],"Sage: sage-white on the deep sage ground");
   eq(r["mono-light"].slice(0,3),["#142E33","#D2DBDA","#F2F6F5"],"Sage: the reference's deep slate on sage");
@@ -1192,7 +1192,7 @@ await test("Themes: each place stands on its own picture, under the glass, faint
     const i=new Image();i.onload=()=>r(i.naturalWidth>200);i.onerror=()=>r(false);i.src="img/page-"+k+".jpg";}))));
   eq(ok.every(Boolean),true,"all eight load");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.theme="light";V.tab="progress";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq((await look())[4],"0.16","faint in light mode");
+  eq((await look())[4],"0.06","faint in light mode");
 });
 await test("Themes: the mark is the theme's own colour, and so is the icon",async page=>{
   const look=()=>page.evaluate(()=>{const m=document.querySelector(".libhero .mk");
@@ -5047,7 +5047,7 @@ await test("Today card: every state — a training day, nothing leading, a light
           next:!!c.querySelector(".tdc-next"),view:(c.querySelector("[data-openday]")||{}).className||"",setupLine:!!c.querySelector('[data-k="lead:setup"] [data-setup]'),
           acts:c.querySelectorAll("button:not(.thero2-swap):not(.tdc-fuel):not(.tdc-fuel-x)").length};});
       if(state==="missed")eq([ck.startday,ck.another,ck.next,ck.acts],[false,false,true,3],"missed on a rest day: Move it, log it and Skip only (and Change), Next up kept");
-      if(state==="rest")eq([ck.meta,ck.next,ck.startday,ck.another],[lang==="ar"?"تعافَ.":"Recover.",true,true,false],"rest: Recover., Next up, Train anyway and no second offer");
+      if(state==="rest")eq([ck.meta,ck.next,ck.startday,ck.another],[lang==="ar"?"وقت التعافي.":"Recover.",true,true,false],"rest: Recover., Next up, Train anyway and no second offer");
       if(state==="done")eq([ck.view.split(" ").indexOf("g")>=0,ck.next],[true,true],"done: View session quiet, Next up the message");
       if(state==="setupday")eq([ck.startday,ck.setupLine],[true,true],"not set up: the session kept, the assessment as the line");
       if(lang==="en"&&w===390){
@@ -6703,7 +6703,7 @@ await test("Steps: tap the number and type any count (456); Done saves it; the b
   eq(await page.$eval('#in_st',e=>e.value),"956","+ still steps by 500");
 });
 /* ---- plan pages, round 2 (owner, 3 Nov) ------------------------------------------------ */
-await test("Plan pages: a sideways swipe moves between the tabs on Training and Food; a nudge, a vertical drag or a drag on the templates row does not; Arabic goes the other way",async(page,env)=>{
+await test("Plan pages: a sideways swipe moves between the tabs on Training and Food; a nudge, a vertical drag or a drag on the templates row does not; Arabic goes the same way (owner, 30 Nov)",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   const drag=async(x0,y0,x1,y1,steps=12)=>{
     await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x0,y:y0}]});
@@ -6728,10 +6728,10 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
   await coach(page,"food","plan");
   y=await paneY();
   await drag(320,y,60,y+4);eq(await ev(page,"[V.fplan,!!document.querySelector('#app [data-pswipe]')]"),["plan",false],"Food: the meal plan stays, no tabs");
-  /* Arabic: what comes next is on the left, so dragging right brings it. */
+  /* Arabic the same as English (owner, 30 Nov): the tabs keep one order, and a drag to the left brings the next. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});
   await coach(page,"train","program");y=await paneY();
-  await drag(60,y,330,y+4);eq(await ev(page,"V.tplan"),"programs","Arabic: swipe right for the next tab");
+  await drag(330,y,60,y+4);eq(await ev(page,"V.tplan"),"programs","Arabic: swipe left for the next tab");
 });
 await test("Plan pages: opening one, Training and the plan page travel together edge to edge (no fading: frosted cards lose their blur under a fade); back the other way; a tab tap slides its tabs the same way; a tab change is its own; reduced motion has none",async page=>{
   await tapTab(page,"train");await pause(page,600);
@@ -7156,11 +7156,15 @@ await test("Coach page in Arabic: the week's bar fills from the right, no Englis
   if(!/270deg/.test(r.bg))throw new Error("not mirrored: "+r.bg);
   if(/[A-Za-z]{3,}/.test(r.txt))throw new Error("English on the Coach page: "+r.txt);
 },{prefs:{lang:"ar"}});
-await test("Arabic type: titles in Alexandria and text in Readex Pro, bundled, and loaded for an Arabic screen",async page=>{
+/* One Arabic typeface since 30 Nov (owner: "disjointed, not premium"): the phone's own (SF
+   Arabic on an iPhone), and Readex Pro, bundled, where there is none, as here. */
+await test("Arabic type: one face for titles and text, the phone's own Arabic first and Readex Pro bundled for where there is none",async page=>{
   await page.evaluate(()=>document.fonts.ready);await pause(page,300);
   const r=await page.evaluate(()=>[...document.fonts].filter(f=>f.status==="loaded").map(f=>f.family.replace(/"/g,"")+"|"+(f.unicodeRange.indexOf("U+600-6FF")>=0||f.unicodeRange.indexOf("U+0600-06FF")>=0?"ar":"latin")));
-  for(const f of ["Outfit|ar","Manrope|ar"])if(r.indexOf(f)<0)throw new Error(f+" not loaded: "+JSON.stringify(r));
-  eq(await page.evaluate(()=>getComputedStyle(document.body).fontFamily.split(",")[0].replace(/"/g,"").trim()),"Manrope","Arabic text starts from the bundled face");
+  if(r.indexOf("BunyanAr|ar")<0)throw new Error("Readex Pro not loaded: "+JSON.stringify(r));
+  if(r.indexOf("Outfit|ar")>=0)throw new Error("Alexandria still loaded: "+JSON.stringify(r));
+  const fam=await page.evaluate(()=>[getComputedStyle(document.body).fontFamily,getComputedStyle(document.querySelector("h1,h2")||document.body).fontFamily].map(x=>x.split(",").map(y=>y.replace(/"/g,"").trim()).slice(0,4).join("|")));
+  eq(fam,["-apple-system|SF Arabic|BlinkMacSystemFont|BunyanAr","-apple-system|SF Arabic|BlinkMacSystemFont|BunyanAr"],"titles and text, one stack: the phone's Arabic, then Readex Pro");
 },{prefs:{lang:"ar"}});
 /* ---- Food: what the body needs (js/engine/needs.js, js/ui/bodyneeds.js) ---- */
 function lowProtein(){
@@ -7467,7 +7471,7 @@ await test("Layout: scrolled to the end, every screen's content ends above the d
         if(y?r.hit.length:r.hit.some(h=>h[0]==="("))throw new Error(w+" "+lang+" "+tab+" @"+y+": the launcher covers "+r.hit.join(", "));
         if(y&&!r.end)throw new Error(w+" "+lang+" "+tab+": the content ends under the dock");}}}
 });
-await test("Workout: the first time, a hint shows to swipe for the next exercise (from the right in English, the left in Arabic); a tap or a swipe puts it away for good",async page=>{
+await test("Workout: the first time, a hint shows to swipe for the next exercise (from the right, in English and Arabic); a tap or a swipe puts it away for good",async page=>{
   await startWorkout(page);await pause(page,1200);
   const h=await page.evaluate(()=>{const e=document.querySelector(".swhint .swhint-edge");if(!e)return null;const r=e.getBoundingClientRect();
     return {right:Math.round(innerWidth-r.right),text:document.querySelector(".swhint h2").textContent};});
@@ -7477,8 +7481,8 @@ await test("Workout: the first time, a hint shows to swipe for the next exercise
   /* A swipe (here, moving to the next exercise) puts it away too. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;delete S.prefs.toured.swipe;S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});
   await pause(page,1200);
-  const a=await page.evaluate(()=>{const e=document.querySelector(".swhint .swhint-edge");return e?Math.round(e.getBoundingClientRect().left):null;});
-  eq(a,0,"Arabic: at the left edge");
+  const a=await page.evaluate(()=>{const e=document.querySelector(".swhint .swhint-edge");return e?Math.round(innerWidth-e.getBoundingClientRect().right):null;});
+  eq(a,0,"Arabic: at the right edge too");
   await page.evaluate(async()=>{(await import("/js/ui/workout.js")).jumpTo(1);});await pause(page,500);
   eq(await ev(page,"[!!document.querySelector('.swhint'),S.prefs.toured.swipe]"),[false,1],"moving on puts it away");
 },{tour:true,prefs:{toured:{train:9,food:9,coach:9,progress:9,profile:9}}});

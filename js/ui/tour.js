@@ -118,14 +118,15 @@ function swipeDue(){
     &&a.entries&&a.entries.length>1&&!!document.querySelector("#app [data-exswipe]");}
 function swipeHint(){
   if(SH||T||!swipeDue())return;
-  var ar=document.documentElement.getAttribute("dir")==="rtl",idx=V.logIdx;
+  /* The hint shows the swipe as it is in both languages: to the left (exswipe.js). */
+  var ar=false,idx=V.logIdx;
   var el=document.createElement("div");
   el.className="swhint"+(ar?" rtl":"");el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");
   el.setAttribute("aria-label",t("Swipe for the next exercise"));
   el.innerHTML='<div class="swhint-edge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></div>'
    +'<div class="swhint-track" aria-hidden="true"><span class="swhint-dot"></span></div>'
-   +'<div class="swhint-card"><h2>'+esc(t(ar?"Swipe right for the next exercise":"Swipe left for the next exercise"))+'</h2>'
-   +'<p>'+esc(t(ar?"And left to go back. The list at the top reaches any of them.":"And right to go back. The list at the top reaches any of them."))+'</p>'
+   +'<div class="swhint-card"><h2>'+esc(t("Swipe left for the next exercise"))+'</h2>'
+   +'<p>'+esc(t("And right to go back. The list at the top reaches any of them."))+'</p>'
    +'<span class="tour-tap">'+esc(t("Tap anywhere to continue"))+'</span></div>';
   document.body.appendChild(el);
   SH={el:el,idx:idx};
