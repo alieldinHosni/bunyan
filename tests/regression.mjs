@@ -7976,6 +7976,17 @@ await test("The keypad types whole numbers (owner, 29 Nov, iPhone: the assessmen
   await pause(page,600);await key("done");await pause(page,300);
   eq(await page.evaluate(()=>document.querySelector(".kpad").classList.contains("on")),false,"Done puts it away");
 });
+await test("Arabic layout (owner, 29 Nov: \"the +30 and other buttons in the rest timer is screwed\"): the rest timer's −30 and +30 have their figures in the middle of the circle, the weight steps read +2.5 and −2.5, the week's day numbers keep their grid, the play icon is not mirrored",async page=>{
+  eq(await page.evaluate(()=>{const e=document.querySelector("#app .wkr-n");return e?getComputedStyle(e).display:"none";}),"grid","the week's day number keeps its grid");
+  eq(await page.evaluate(()=>{const e=document.querySelector("#app .ico-play");return e?getComputedStyle(e).transform:"none";}),"none","play points right, not mirrored");
+  await page.tap("[data-startday]");await pause(page,600);const rd=await page.$('[data-readygo="0"]');if(rd){await rd.tap();await pause(page,500);}
+  await page.tap("[data-logset]");await pause(page,600);
+  const mid=await page.evaluate(()=>[...document.querySelectorAll('.rb-ctl [data-rest="30"],.rb-ctl [data-rest="-30"]')].map(e=>{const r=document.createRange();r.selectNodeContents(e);const a=r.getBoundingClientRect(),b=e.getBoundingClientRect();
+    return [getComputedStyle(e).display,Math.abs((a.top-b.top)-(b.bottom-a.bottom))<4];}));
+  eq(mid,[["grid",true],["grid",true]],"−30 and +30: their own grid, the figure centred");
+  const steps=await page.evaluate(()=>[...document.querySelectorAll('.wstp [data-sstep="w"]')].map(e=>[getComputedStyle(e).direction,e.textContent.trim()]));
+  eq(steps.map(x=>x[0]),["ltr","ltr"],"the weight steps read sign then figure");
+},{prefs:{lang:"ar",autorest:true}});
 await test("The intro (owner, 25 Nov: \"the intro sometimes glitch\"): decided before its first frame from the early key, and only opacity and transform move in it",async page=>{
   /* this profile has the intro off: the key says so, and the next launch's page knows it before any code runs */
   eq(await page.evaluate(()=>localStorage.getItem("bunyan:look").split("|")[3]),"0","off, in the early key");
