@@ -37,7 +37,11 @@ var EDGE=20,SLOP=10,RATIO=1.3;
    every page (owner, 25 Nov). */
 var PSLOP=16,PRATIO=2;
 
-function rtl(){return document.documentElement.getAttribute("dir")==="rtl";}
+/* Swipes run the same way in both languages (owner, 30 Nov: in Arabic "swipe right to
+   go left … doesn't make sense"): a swipe to the left is the next one. What a swipe moves
+   along — the dock, the plan pages' tabs, a workout's segments — keeps one left-to-right
+   order in Arabic too (index.html), so the page and its strip always agree. */
+function rtl(){return false;}
 /* The exercise a drag of dx moves to: +1 next, -1 previous. */
 function stepOf(dx){var s=dx<0?1:-1;return rtl()?-s:s;}
 var SEL="[data-exswipe],[data-pswipe],#app[data-tswipe]";

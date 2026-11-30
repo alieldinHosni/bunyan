@@ -188,7 +188,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   /* Apple's light mode (owner, 30 Nov: "make the white really white … with Apple light mode"):
      white cards on the system grey, black type, Apple's greys and separators. */
   --bg:#F2F2F7; --raised:#FFFFFF; --surface:#E5E5EA; --border:#C6C6C8; --text:#000000;
-  --sub:#3C3C43; --dim:#6C6C70; --faint:#6C6C70; --accent:#3D6AA8; --accentHi:#244779;
+  --sub:#3C3C43; --dim:#5E5E63; --faint:#5E5E63; --accent:#3D6AA8; --accentHi:#244779;
   --onAccent:#FFFFFF; --accent-deep:#2C5390; --accentSoft:#DCE7F8;
   --secondary:#000000; --figure:#000000; --ok:#177530; --okSoft:#DDF2E5;
   --onOk:#FFFFFF; --gold:#7A6213; --warning:#8A5600; --danger:#C41E2A; --danger-fill:#E5323E;
@@ -236,7 +236,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   /* Apple's light mode (owner, 30 Nov: "make the white really white … with Apple light mode"):
      white cards on the system grey, black type, Apple's greys and separators. */
   --bg:#F2F2F7; --raised:#FFFFFF; --surface:#E5E5EA; --border:#C6C6C8; --text:#000000;
-  --sub:#3C3C43; --dim:#6C6C70; --faint:#6C6C70; --accent:var(--signal-red); --accentHi:#960A14;
+  --sub:#3C3C43; --dim:#5E5E63; --faint:#5E5E63; --accent:var(--signal-red); --accentHi:#960A14;
   --onAccent:#FFFFFF; --accent-deep:#A80E19; --accentSoft:#FFE3E5; --secondary:#000000;
   --figure:#000000; --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF; --gold:#7A6213;
   --warning:#8A5600; --danger:#C30F1C; --danger-fill:var(--signal-red); --danger-deep:#A80E19; --onDanger:#FFFFFF;
@@ -5082,7 +5082,7 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .tdc-fuel-i{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(var(--accent-rgb),.16);color:var(--accentHi)}
 .tdc-fuel-i .gl{width:18px;height:18px}
 .tdc-fuel-t{flex:1;min-width:0;color:var(--text);font-weight:600}
-.tdc-fuel-p{flex:none;white-space:nowrap;padding:4px 10px;border-radius:var(--rpill);background:var(--accent-tint);font-size:13px;font-weight:700;color:var(--accent-deep)}
+.tdc-fuel-p{flex:none;white-space:nowrap;padding:4px 10px;border-radius:var(--rpill);background:var(--accent-tint);font-size:13px;font-weight:700;color:var(--text)}
 .tdc-fuel>.ico-chev{flex:none;width:14px;height:14px;color:var(--dim)}
 .tdc-later{min-height:var(--hit);padding:0 var(--s4);background:var(--seg-track);border:none;border-radius:var(--rpill);color:var(--text);font-size:15px;font-weight:600}
 .tdc-lead.in .reco{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
@@ -6247,6 +6247,10 @@ button.pgc{padding:var(--s3) var(--s4)}
 .dhead .dhead-c{margin-inline-start:auto}
 /* The plan pages' one row of tabs, and the part under it. */
 .psecs{margin:0 0 var(--s4)}
+/* One order in both languages, as the dock (exswipe.js): the first tab at the left, the
+   next one to its right, where a swipe to the left brings it from. */
+[dir="rtl"] .psecs,[dir="rtl"] .sess .ss-segs{direction:ltr}
+[dir="rtl"] .psecs .seg-ind{transform:translateX(calc(var(--i) * 100%))}
 .psec{min-height:40vh}
 /* The weekly check-in (js/ui/views/checkin.js): last week in lines, each change with its button. */
 .ckcard{margin:0 0 var(--s4);padding:var(--s4);border-radius:var(--r5);border:1px solid var(--card-edge);background:var(--card);box-shadow:var(--shadow-card)}

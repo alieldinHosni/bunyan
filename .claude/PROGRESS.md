@@ -5688,3 +5688,8 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - Profile's weight reads "84 كجم", the figure first;
   - a set's two lines have room between them.
 - **Tests:** the reference-colour and light-photo checks now read Apple's ground and .06.
+- **Swipes run the same way in Arabic (owner, 30 Nov: "swipe right to go left … doesn't make sense"):**
+  - a swipe to the left is the next exercise, tab or page in both languages (exswipe.js);
+  - the strips it moves along (the dock, a plan page's tabs, a workout's segments) keep one left-to-right order in Arabic, so the page and its strip agree;
+  - the first-time hint shows the left swipe in Arabic too.
+- **Contrast:** light mode's small grey (`--dim`) is #5E5E63, AA on the wells. The protein chip's figure is in the text colour, readable in dark mode too.
