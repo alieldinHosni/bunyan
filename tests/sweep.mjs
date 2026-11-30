@@ -61,9 +61,10 @@ const ev=e=>page.evaluate(async e=>{const S=(await import("/js/state.js")).S,V=(
 const tapEl=async sel=>{await page.waitForSelector(sel,{timeout:4000});await page.tap(sel);};
 /* A finger's drag: the browser's own touch input where it has one (Chromium), else touch
    events made in the page (WebKit), on the element under the finger, the way
-   tests/regression.mjs drives the swipes. Arabic mirrors the direction. */
+   tests/regression.mjs drives the swipes. Swipes go the same way in both languages
+   (owner, 30 Nov: a mirrored swipe in Arabic read as reversed), so no mirroring here. */
 const RTL=(process.env.LANG_APP||"en")==="ar";
-const drag=async(x0,y0,x1,y1)=>{if(RTL){x0=390-x0;x1=390-x1;}
+const drag=async(x0,y0,x1,y1)=>{
   if(!cdp){
     /* WebKit will not let a page construct a Touch ("Illegal constructor"): the events
        are plain ones carrying the same fields the app reads (touches, changedTouches). */
