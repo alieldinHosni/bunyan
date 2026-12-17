@@ -1,0 +1,16 @@
+# Bunyan server — Cloudflare Worker settings. See server/README.md for the steps.
+name = "bunyan-api"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+[vars]
+# The app's host name and origin. Fill these in before the first deploy: a passkey is
+# made for RP_ID and works only there.
+RP_ID = "REPLACE-with-the-app-host-name"
+ORIGINS = "https://REPLACE-with-the-app-host-name"
+RP_NAME = "Bunyan"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bunyan"
+database_id = "REPLACE-with-the-id-wrangler-prints"

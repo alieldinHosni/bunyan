@@ -13,6 +13,7 @@
      - a row that opens somewhere else has a chevron.
    Nothing here is a native drop-down, and no raw backup text is on screen unless
    asked for. */
+import {signedIn} from "../engine/cloud.js";
 import {crashNotes} from "./crashnote.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
@@ -374,7 +375,10 @@ function recvPlanSheet(){
 function aboutSheet(){
   return '<h2>'+t("About and privacy")+'</h2>'
    +'<section class="sg"><h3 class="sg-h">'+t("Privacy")+'</h3><div class="sg-card"><span class="gtile">'+glyph("lock")+'</span><p>'
-   +t("Everything lives on this phone only. Nothing is uploaded anywhere. Export a backup every few weeks so a cleared browser cannot cost you your history.")+'</p></div></section>'
+   +t("Everything lives on this phone only. Nothing is uploaded anywhere. Export a backup every few weeks so a cleared browser cannot cost you your history.")
+   /* Signed in for the commitment board (js/engine/cloud.js), the line above is no longer
+      the whole truth: what does leave, said plainly. */
+   +(signedIn()?' '+t("Except, since you signed in: your name and your commitment figures are on the commitment board's server. Nothing else of your log is."):"")+'</p></div></section>'
    +'<section class="sg"><h3 class="sg-h">'+t("How the numbers work")+'</h3><div class="sg-card"><span class="gtile">'+glyph("info")+'</span><p>'
    +t("Estimated 1RM uses the Epley formula and is only meaningful up to about 12 reps. Volume is the sum of weight × reps for every set, not an average.")+'</p></div></section>'
    +'<section class="sg"><h3 class="sg-h">'+t("Version")+'</h3><div class="sg-card"><span class="gtile">'+glyph("spark")+'</span><p>'

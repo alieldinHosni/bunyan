@@ -1,0 +1,147 @@
+/* Bunyan — the server (server/worker.js), tested without Cloudflare.
+   D1 is stood in for by SQLite (node:sqlite) with the real schema; a passkey by a key
+   pair made here, signing exactly as a phone does (WebAuthn's byte layout, CBOR, DER).
+   So what is tested is the Worker's own code: the ceremonies, every refusal, the board.
+     node tests/server.mjs */
+import {d1} from "./fixtures/d1.mjs";
+import worker, {asToday} from "../server/worker.js";
+import {b64u, unb64u} from "../server/webauthn.js";
+
+let pass=0,fail=0;
+function eq(a,b,msg){const x=JSON.stringify(a),y=JSON.stringify(b);if(x===y){pass++;}else{fail++;console.log("FAIL "+msg+"\n  got      "+x+"\n  expected "+y);}}
+
+const ORIGIN="https://app.example",RP="app.example";
+const env={DB:d1(),RP_ID:RP,ORIGINS:ORIGIN};
+async function call(method,path,body,token,origin=ORIGIN){
+  const h={"Content-Type":"application/json"};if(origin)h.Origin=origin;if(token)h.Authorization="Bearer "+token;
+  const res=await worker.fetch(new Request("https://api.example"+path,{method,headers:h,body:body?JSON.stringify(body):undefined}),env);
+  return {status:res.status,body:await res.json().catch(()=>null),headers:res.headers};}
+
+/* ---- a phone's passkey ------------------------------------------------------------ */
+function enc(v){
+  const head=(mt,n)=>n<24?[mt<<5|n]:n<256?[mt<<5|24,n]:[mt<<5|25,n>>8,n&255];
+  if(typeof v==="number")return v>=0?head(0,v):head(1,-1-v);
+  if(typeof v==="string"){const b=[...new TextEncoder().encode(v)];return [...head(3,b.length),...b];}
+  if(v instanceof Uint8Array)return [...head(2,v.length),...v];
+  if(v instanceof Map){let o=head(5,v.size);for(const [k,x] of v)o=o.concat(enc(k),enc(x));return o;}
+  throw new Error("enc");}
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length;}return o;};
+const sha=async b=>new Uint8Array(await crypto.subtle.digest("SHA-256",b));
+const u32=n=>new Uint8Array([n>>>24&255,n>>>16&255,n>>>8&255,n&255]);
+function der(raw){const i=b=>{let v=[...b];while(v.length>1&&v[0]===0&&!(v[1]&128))v.shift();if(v[0]&128)v.unshift(0);return [2,v.length,...v];};
+  const r=i(raw.slice(0,32)),s=i(raw.slice(32));return new Uint8Array([0x30,r.length+s.length,...r,...s]);}
+async function phone(rp=RP){
+  const kp=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+  const jwk=await crypto.subtle.exportKey("jwk",kp.publicKey),id=crypto.getRandomValues(new Uint8Array(16));
+  let count=0;
+  return {id:b64u(id),
+    async create(pk,origin=ORIGIN,flags=0x45){
+      const cd=new TextEncoder().encode(JSON.stringify({type:"webauthn.create",challenge:pk.challenge,origin}));
+      const cose=new Uint8Array(enc(new Map([[1,2],[3,-7],[-1,1],[-2,unb64u(jwk.x)],[-3,unb64u(jwk.y)]])));
+      const ad=cat(await sha(new TextEncoder().encode(rp)),new Uint8Array([flags]),u32(count),new Uint8Array(16),new Uint8Array([0,16]),id,cose);
+      const att=new Uint8Array(enc(new Map([["fmt","none"],["attStmt",new Map()],["authData",ad]])));
+      return {id:b64u(id),rawId:b64u(id),type:"public-key",response:{clientDataJSON:b64u(cd),attestationObject:b64u(att)}};},
+    async get(pk,origin=ORIGIN,opt={}){
+      count+=opt.step==null?1:opt.step;
+      const cd=new TextEncoder().encode(JSON.stringify({type:"webauthn.get",challenge:pk.challenge,origin}));
+      const ad=cat(await sha(new TextEncoder().encode(rp)),new Uint8Array([0x05]),u32(count));
+      let sig=new Uint8Array(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},kp.privateKey,cat(ad,await sha(cd))));
+      if(opt.tamper)sig[5]^=1;
+      return {id:b64u(id),rawId:b64u(id),type:"public-key",response:{clientDataJSON:b64u(cd),authenticatorData:b64u(ad),signature:b64u(der(sig))}};}};}
+async function signUp(name,ph){
+  const s=await call("POST","/auth/register/start",{name});
+  const f=await call("POST","/auth/register/finish",{challengeId:s.body.challengeId,credential:await ph.create(s.body.publicKey)});
+  return f.body;}
+
+/* ---- sign-up ---------------------------------------------------------------------- */
+const pa=await phone();
+let s=await call("POST","/auth/register/start",{name:"  Ali   H\u202e "});
+eq([s.status,s.body.publicKey.rp.id,s.body.publicKey.user.name,s.body.publicKey.attestation,s.body.publicKey.authenticatorSelection.residentKey],
+  [200,RP,"Ali H","none","required"],"sign-up starts: for the app's host, the name cleaned of direction overrides, a passkey kept on the phone");
+eq(s.headers.get("Access-Control-Allow-Origin"),ORIGIN,"the app may read the answer");
+let f=await call("POST","/auth/register/finish",{challengeId:s.body.challengeId,credential:await pa.create(s.body.publicKey)});
+eq([f.status,typeof f.body.token,f.body.user.name,f.body.user.public],[200,"string","Ali H",false],"a passkey made: signed in, not on the public board");
+const tokA=f.body.token;
+eq((await call("POST","/auth/register/finish",{challengeId:s.body.challengeId,credential:await pa.create(s.body.publicKey)})).body,{error:"challenge_unknown"},"a challenge is good once");
+eq(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM sessions WHERE hash=?").get(tokA).n,0,"the token itself is never stored");
+
+/* What a sign-up must not accept. */
+const bad=async(fn,code,msg)=>{const st=await call("POST","/auth/register/start",{name:"X"});const r=await call("POST","/auth/register/finish",{challengeId:st.body.challengeId,credential:await fn(st.body.publicKey)});eq(r.body.error,code,msg);};
+await bad(pk=>pa.create(pk,"https://evil.example"),"passkey_bad","made on another page: refused");
+await bad(async pk=>(await phone("evil.example")).create(pk),"passkey_bad","a passkey for another site: refused");
+await bad(pk=>pa.create(Object.assign({},pk,{challenge:"x"+pk.challenge})),"passkey_bad","the wrong challenge: refused");
+await bad(async pk=>(await phone()).create(pk,ORIGIN,0x44),"passkey_bad","nobody present: refused");
+eq((await call("POST","/auth/register/start",{name:"   "})).body.error,"name_empty","an empty name");
+eq((await call("POST","/auth/register/start",{name:"x".repeat(25)})).body.error,"name_long","a name past 24 characters");
+eq((await call("POST","/auth/register/start",{name:"بنيان"})).status,200,"an Arabic name");
+eq((await call("POST","/auth/register/start",{name:"X"},null,"https://evil.example")).status,403,"another site's page cannot call it");
+
+/* ---- sign-in ---------------------------------------------------------------------- */
+let ls=await call("POST","/auth/login/start");
+eq([ls.body.publicKey.rpId,ls.body.publicKey.allowCredentials],[RP,undefined],"sign-in asks for any passkey the phone holds: no name to type");
+let lf=await call("POST","/auth/login/finish",{challengeId:ls.body.challengeId,credential:await pa.get(ls.body.publicKey)});
+eq([lf.status,lf.body.user.name],[200,"Ali H"],"signed in with the passkey");
+ls=await call("POST","/auth/login/start");
+eq((await call("POST","/auth/login/finish",{challengeId:ls.body.challengeId,credential:await pa.get(ls.body.publicKey,ORIGIN,{tamper:true})})).body.error,"passkey_bad","a signature that does not match: refused");
+ls=await call("POST","/auth/login/start");
+eq((await call("POST","/auth/login/finish",{challengeId:ls.body.challengeId,credential:await pa.get(ls.body.publicKey,ORIGIN,{step:-1})})).body.error,"passkey_bad","a counter that goes back (a cloned key): refused");
+ls=await call("POST","/auth/login/start");
+eq((await call("POST","/auth/login/finish",{challengeId:ls.body.challengeId,credential:await (await phone()).get(ls.body.publicKey)})).body.error,"passkey_unknown","a passkey this server never saw");
+eq((await call("GET","/me",null,"nonsense")).status,401,"a made-up token is signed out");
+env.DB.raw.prepare("INSERT INTO challenges(id,challenge,kind,expires) VALUES('old','c','login',1)").run();
+eq((await call("POST","/auth/login/finish",{challengeId:"old",credential:{}})).body.error,"challenge_expired","an expired challenge");
+
+/* ---- commitment, groups and the boards -------------------------------------------- */
+const tokB=(await signUp("Sara",await phone())).token,tokC=(await signUp("Omar",await phone())).token;
+const monday=d=>{const x=new Date(Date.now()-d*864e5);x.setUTCDate(x.getUTCDate()-((x.getUTCDay()+6)%7));return x.toISOString().slice(0,10);};
+eq((await call("PUT","/me/commit",{week:monday(0),done:2,need:3,streak:5,rate4:92},tokA)).status,200,"figures sent");
+await call("PUT","/me/commit",{week:monday(0),done:4,need:4,streak:8,rate4:100},tokB);
+eq((await call("PUT","/me/commit",{week:"soon",done:1,need:3,streak:0,rate4:0},tokA)).body.error,"commit_bad","a week that is not a date");
+await call("PUT","/me/commit",{week:monday(0),done:99,need:0,streak:-4,rate4:400},tokC);
+eq(env.DB.raw.prepare("SELECT done,need,streak,rate4 FROM commits c JOIN users u ON u.id=c.user_id WHERE u.name='Omar'").get(),{done:7,need:1,streak:0,rate4:100},"figures out of range are held to it");
+await call("PUT","/me/commit",{week:monday(0),done:1,need:3,streak:2,rate4:70},tokC);
+
+const g=(await call("POST","/groups",{name:"Gym crew"},tokA)).body.group;
+eq([g.name,/^[A-HJ-NP-Z2-9]{8}$/.test(g.code),g.n],["Gym crew",true,1],"a group, with an eight-character code none of whose letters read alike");
+eq((await call("POST","/groups/join",{code:g.code.toLowerCase().slice(0,4)+"-"+g.code.slice(4)},tokB)).body.group.id,g.id,"joined by its code, typed in any case, with a dash");
+eq((await call("POST","/groups/join",{code:"ZZZZZZZZ"},tokC)).body.error,"code_unknown","a code that is no group");
+let bd=(await call("GET","/board?group="+g.id,null,tokA)).body.rows;
+eq(bd.map(r=>[r.name,r.streak,r.rate4,r.done,r.need,r.me]),[["Sara",8,100,4,4,false],["Ali H",5,92,2,3,true]],"the group's board: weeks kept first, then the share of the plan kept");
+eq((await call("GET","/board?group="+g.id,null,tokC)).status,403,"only members see a group's board");
+await call("POST","/groups/join",{code:g.code},tokC);
+env.DB.raw.prepare("DELETE FROM commits WHERE user_id=(SELECT id FROM users WHERE name='Omar')").run();
+bd=(await call("GET","/board?group="+g.id,null,tokC)).body.rows;
+eq(bd[2],{name:"Omar",me:true,none:true},"a member with no figures yet shows last, as no figures yet");
+await call("PUT","/me/commit",{week:monday(0),done:1,need:3,streak:2,rate4:70},tokC);
+eq((await call("GET","/me",null,tokA)).body.groups,[{id:g.id,name:"Gym crew",code:g.code,n:3}],"my groups, with how many are in each");
+
+let pb=(await call("GET","/board",null,tokA)).body;
+eq([pb.rows.length,pb.place],[0,null],"the public board is empty until people choose to be on it");
+await call("PATCH","/me",{public:true},tokA);await call("PATCH","/me",{public:true},tokC);
+pb=(await call("GET","/board",null,tokA)).body;
+eq([pb.rows.map(r=>r.name),pb.place,pb.of],[["Ali H","Omar"],1,2],"on the public board by choice only (Sara is not)");
+
+/* A summary sent weeks ago does not stand as today's. */
+const r0={name:"x",week:monday(0),done:3,need:3,streak:6,rate4:90,updated:0};
+eq([asToday(r0,Date.now()).done,asToday(Object.assign({},r0,{week:monday(7)}),Date.now()).done,asToday(Object.assign({},r0,{week:monday(7)}),Date.now()).streak],[3,0,6],"last week's figures: this week starts at 0, the run stands");
+eq([asToday(Object.assign({},r0,{week:monday(14)}),Date.now()).streak,asToday(Object.assign({},r0,{week:monday(14)}),Date.now()).stale],[0,true],"a whole week unreported: the run is over, and the public board leaves it out");
+
+/* ---- leaving, signing out, deleting ------------------------------------------------ */
+await call("DELETE","/groups/"+g.id+"/me",null,tokB);
+eq((await call("GET","/board?group="+g.id,null,tokB)).status,403,"left the group");
+eq((await call("PATCH","/me",{name:"Ali"},tokA)).body.user.name,"Ali","renamed");
+eq((await call("POST","/auth/logout",null,tokA)).status,200,"signed out");
+eq((await call("GET","/me",null,tokA)).status,401,"the old token no longer works");
+ls=await call("POST","/auth/login/start");
+const tokA2=(await call("POST","/auth/login/finish",{challengeId:ls.body.challengeId,credential:await pa.get(ls.body.publicKey)})).body.token;
+const g2=(await call("POST","/groups",{name:"Just me"},tokA2)).body.group;
+eq((await call("DELETE","/me",null,tokA2)).status,200,"account deleted");
+const left=t=>env.DB.raw.prepare("SELECT COUNT(*) AS n FROM "+t+" WHERE user_id=(SELECT id FROM users WHERE name='Ali')").get().n;
+eq([env.DB.raw.prepare("SELECT COUNT(*) AS n FROM users WHERE name='Ali'").get().n,env.DB.raw.prepare("SELECT COUNT(*) AS n FROM groups_ WHERE id=?").get(g2.id).n,
+  env.DB.raw.prepare("SELECT COUNT(*) AS n FROM members WHERE group_id=?").get(g.id).n],[0,0,1],"nothing of the account is left; the group only they were in went with it; the other stays");
+ls=await call("POST","/auth/login/start");
+eq((await call("POST","/auth/login/finish",{challengeId:ls.body.challengeId,credential:await pa.get(ls.body.publicKey)})).body.error,"passkey_unknown","the deleted account's passkey signs nobody in");
+eq((await call("GET","/nowhere",null,tokB)).status,404,"an unknown route");
+
+console.log(pass+" passed, "+fail+" failed");
+process.exit(fail?1:0);

@@ -2,8 +2,11 @@
 
 **بنيان** — structure, edifice, something built course by course.
 
-A single-page app. No backend, no accounts, no cost. Everything is stored in your
-phone's browser and never leaves the device.
+A single-page app. Everything is stored in your phone's browser and never leaves the
+device. There is one optional exception: signing in for the **commitment board**
+(Profile → Account), which sends your display name and your commitment figures, and
+nothing else, to a small Cloudflare Worker. See `server/README.md`; until that server is
+deployed and its address set in `js/data/cloud.js`, the app shows no account at all.
 
 ## Put it online (about 10 minutes, free)
 

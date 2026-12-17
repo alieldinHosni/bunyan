@@ -265,6 +265,19 @@ function weekRunIn(log,ws,need){
   if(now>=need)run++;
   return {now:now,need:need,weeks:run};}
 
+/* The commitment board (owner, 17 Dec): how well a person keeps their OWN plan, so a
+   three-day beginner and a six-day lifter compare fairly. Counted as weekRunIn counts,
+   so the board and Profile's "weeks kept" never disagree.
+   week: this week's first day. done/need: training days this week, and planned.
+   streak: weeks kept in a row. rate4: of the last four full weeks, the share of planned
+   days trained (a week's extra days do not make up for another's missing ones), as a
+   whole percent. */
+function commitIn(log,ws,need){
+  var r=weekRunIn(log,ws,need),days={},kept=0;
+  sessionsOf(log).forEach(function(s){days[s.date]=1;});
+  for(var k=1;k<=4;k++){var from=isoBack(ws,7*k),c=0;for(var i=0;i<7;i++)if(days[isoBack(from,-i)])c++;kept+=Math.min(c,r.need);}
+  return {week:ws,need:r.need,done:Math.min(7,r.now),streak:r.weeks,rate4:Math.round(100*kept/(4*r.need))};}
+
 /* The trend of the scale, not its noise: each weigh-in moves the trend a tenth of the
    way to it per day since the last (an exponentially weighted average, as the Hacker's
    Diet draws it). For the chart only: the rate against the goal stays the regression in
@@ -390,6 +403,6 @@ function stepsIn(days,n,now){
   Object.keys(days||{}).sort().forEach(function(d){var v=num((days[d]||{}).steps);if(v>0&&inWin(d,w.from,w.to)&&d<now)out.push({d:d,v:v});});
   return {days:out,avg:out.length?Math.round(out.reduce(function(a,p){return a+p.v;},0)/out.length):0};}
 
-export {bodyFatSeriesIn, byUse, cardioIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
+export {bodyFatSeriesIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
         monthRecapIn, muscleShareIn, newest, overviewIn, pct100, recentRecordsIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn,
         strengthIndexIn, topLiftsIn, volumeSeriesIn, weekRunIn, weeklyCardioIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn, win, working};

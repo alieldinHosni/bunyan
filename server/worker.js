@@ -1,0 +1,245 @@
+/* Bunyan server — a Cloudflare Worker, with a D1 database (server/schema.sql).
+   The app stays offline-first: everything still lives on the phone. This server is
+   only for two things the owner asked for on 17 Dec:
+     1. signing in, with a passkey (Face ID, a fingerprint or the phone's code), so a
+        person is the same person on the board from any of their devices;
+     2. the commitment board: groups joined by an invite code, and a public board people
+        choose to appear on, comparing how well each person keeps their OWN plan.
+   It never receives a workout, a weight, a meal or a photo. What it keeps is listed at
+   the top of schema.sql.
+
+   Settings (wrangler.toml [vars], or the dashboard):
+     RP_ID     the app's host name, e.g. yourname.github.io. A passkey is made for this
+               name and works only there: moving the app to another address means
+               making new passkeys.
+     ORIGINS   the app's full origin(s), comma-separated, e.g. https://yourname.github.io
+     DB        the D1 binding
+
+   Every answer is JSON. A failure is {error: "<code>"} with a 4xx status; the app turns
+   the code into words in the person's language (js/engine/cloud.js). */
+import {b64u, randomB64u, sha256, verifyAssertion, verifyRegistration} from "./webauthn.js";
+
+var DAY=864e5, SESSION_DAYS=180, CHALLENGE_MS=5*60e3;
+var MAX_GROUPS=20, MAX_MEMBERS=100, PUBLIC_TOP=100;
+
+/* ---- small helpers ---------------------------------------------------------------- */
+function origins(env){return String(env.ORIGINS||"").split(",").map(function(s){return s.trim();}).filter(Boolean);}
+function cors(req,env){
+  var o=req.headers.get("Origin")||"",h={"Vary":"Origin"};
+  if(origins(env).indexOf(o)>=0){
+    h["Access-Control-Allow-Origin"]=o;
+    h["Access-Control-Allow-Headers"]="Authorization, Content-Type";
+    h["Access-Control-Allow-Methods"]="GET, POST, PATCH, PUT, DELETE, OPTIONS";
+    h["Access-Control-Max-Age"]="86400";}
+  return h;}
+function json(req,env,body,status){
+  return new Response(JSON.stringify(body),{status:status||200,
+    headers:Object.assign({"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"},cors(req,env))});}
+function Fail(code,status){this.code=code;this.status=status||400;}
+function fail(code,status){throw new Fail(code,status);}
+async function body(req){try{var o=await req.json();return o&&typeof o==="object"?o:{};}catch(e){return {};}}
+async function hashToken(t){return b64u(await sha256(new TextEncoder().encode(t)));}
+
+/* A display name: trimmed, spaces collapsed, no control or direction-override characters
+   (they could flip how the board reads), 1 to 24 characters. */
+function cleanName(s){
+  var n=String(s==null?"":s).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/\s+/g," ").trim();
+  if(!n)fail("name_empty");
+  if(Array.from(n).length>24)fail("name_long");
+  return n;}
+/* An invite code: eight letters and digits, none that read alike (0/O, 1/I/L). */
+var ALPH="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function inviteCode(){var b=new Uint8Array(8);crypto.getRandomValues(b);var s="";for(var i=0;i<8;i++)s+=ALPH[b[i]%ALPH.length];return s;}
+function codeOf(s){return String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");}
+
+/* ---- sessions --------------------------------------------------------------------- */
+async function newSession(env,uid){
+  var token=randomB64u(32);
+  await env.DB.prepare("INSERT INTO sessions(hash,user_id,expires) VALUES(?,?,?)")
+    .bind(await hashToken(token),uid,Date.now()+SESSION_DAYS*DAY).run();
+  return token;}
+async function who(req,env){
+  var m=/^Bearer\s+(\S+)$/.exec(req.headers.get("Authorization")||"");
+  if(!m)fail("signed_out",401);
+  var h=await hashToken(m[1]);
+  var r=await env.DB.prepare("SELECT s.user_id AS id, s.expires AS expires, u.name AS name, u.public AS public FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.hash=?").bind(h).first();
+  if(!r||r.expires<Date.now())fail("signed_out",401);
+  return {id:r.id,name:r.name,public:!!r.public,hash:h};}
+
+/* ---- passkey ceremonies ---------------------------------------------------------- */
+async function challenge(env,kind,extra){
+  var now=Date.now();
+  await env.DB.prepare("DELETE FROM challenges WHERE expires<?").bind(now).run();
+  var id=randomB64u(16),ch=randomB64u(32);
+  await env.DB.prepare("INSERT INTO challenges(id,challenge,kind,user_id,name,expires) VALUES(?,?,?,?,?,?)")
+    .bind(id,ch,kind,extra&&extra.uid||null,extra&&extra.name||null,now+CHALLENGE_MS).run();
+  return {id:id,challenge:ch};}
+/* A challenge is good once: taken out as it is checked. */
+async function takeChallenge(env,id,kind){
+  var r=await env.DB.prepare("SELECT * FROM challenges WHERE id=? AND kind=?").bind(String(id||""),kind).first();
+  if(!r)fail("challenge_unknown");
+  await env.DB.prepare("DELETE FROM challenges WHERE id=?").bind(r.id).run();
+  if(r.expires<Date.now())fail("challenge_expired");
+  return r;}
+
+async function registerStart(req,env){
+  var b=await body(req),name=cleanName(b.name),uid=randomB64u(16);
+  var c=await challenge(env,"reg",{uid:uid,name:name});
+  return {challengeId:c.id,publicKey:{
+    challenge:c.challenge,
+    rp:{id:env.RP_ID,name:env.RP_NAME||"Bunyan"},
+    user:{id:uid,name:name,displayName:name},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+    authenticatorSelection:{residentKey:"required",requireResidentKey:true,userVerification:"preferred"},
+    attestation:"none",timeout:CHALLENGE_MS}};}
+async function registerFinish(req,env){
+  var b=await body(req),c=await takeChallenge(env,b.challengeId,"reg"),r=(b.credential||{}).response||{};
+  var v;try{v=await verifyRegistration({clientDataJSON:r.clientDataJSON,attestationObject:r.attestationObject,
+    challenge:c.challenge,origins:origins(env),rpId:env.RP_ID});}catch(e){fail("passkey_bad");}
+  var now=Date.now();
+  if(await env.DB.prepare("SELECT id FROM creds WHERE id=?").bind(v.credId).first())fail("passkey_taken");
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO users(id,name,public,created) VALUES(?,?,0,?)").bind(c.user_id,c.name,now),
+    env.DB.prepare("INSERT INTO creds(id,user_id,alg,jwk,count,created) VALUES(?,?,?,?,?,?)")
+      .bind(v.credId,c.user_id,v.alg,JSON.stringify(v.jwk),v.count,now)]);
+  return {token:await newSession(env,c.user_id),user:{id:c.user_id,name:c.name,public:false}};}
+/* Sign-in asks for any passkey this phone holds for the app: no name to type. */
+async function loginStart(req,env){
+  var c=await challenge(env,"login");
+  return {challengeId:c.id,publicKey:{challenge:c.challenge,rpId:env.RP_ID,userVerification:"preferred",timeout:CHALLENGE_MS}};}
+async function loginFinish(req,env){
+  var b=await body(req),c=await takeChallenge(env,b.challengeId,"login"),cr=b.credential||{},r=cr.response||{};
+  var k=await env.DB.prepare("SELECT c.*, u.name AS name, u.public AS public FROM creds c JOIN users u ON u.id=c.user_id WHERE c.id=?").bind(String(cr.id||"")).first();
+  if(!k)fail("passkey_unknown",401);
+  var v;try{v=await verifyAssertion({clientDataJSON:r.clientDataJSON,authenticatorData:r.authenticatorData,signature:r.signature,
+    challenge:c.challenge,origins:origins(env),rpId:env.RP_ID,alg:k.alg,jwk:JSON.parse(k.jwk),count:k.count});}
+  catch(e){fail("passkey_bad",401);}
+  await env.DB.prepare("UPDATE creds SET count=? WHERE id=?").bind(v.count,k.id).run();
+  return {token:await newSession(env,k.user_id),user:{id:k.user_id,name:k.name,public:!!k.public}};}
+
+/* ---- the account ------------------------------------------------------------------ */
+async function me(req,env){
+  var u=await who(req,env);
+  var g=await env.DB.prepare("SELECT g.id, g.name, g.code, (SELECT COUNT(*) FROM members m2 WHERE m2.group_id=g.id) AS n FROM groups_ g JOIN members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY m.joined").bind(u.id).all();
+  return {user:{id:u.id,name:u.name,public:u.public},groups:(g.results||[]).map(function(x){return {id:x.id,name:x.name,code:x.code,n:x.n};})};}
+async function patchMe(req,env){
+  var u=await who(req,env),b=await body(req);
+  if(b.name!==undefined)await env.DB.prepare("UPDATE users SET name=? WHERE id=?").bind(cleanName(b.name),u.id).run();
+  if(b.public!==undefined)await env.DB.prepare("UPDATE users SET public=? WHERE id=?").bind(b.public?1:0,u.id).run();
+  return me(req,env);}
+async function logout(req,env){
+  var u=await who(req,env);
+  await env.DB.prepare("DELETE FROM sessions WHERE hash=?").bind(u.hash).run();
+  return {ok:true};}
+/* Everything about the person, gone: nothing is kept "just in case". A group they leave
+   empty goes with them. */
+async function deleteMe(req,env){
+  var u=await who(req,env),D=env.DB;
+  var gs=(await D.prepare("SELECT group_id FROM members WHERE user_id=?").bind(u.id).all()).results||[];
+  await D.batch([
+    D.prepare("DELETE FROM members WHERE user_id=?").bind(u.id),
+    D.prepare("DELETE FROM commits WHERE user_id=?").bind(u.id),
+    D.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id),
+    D.prepare("DELETE FROM creds WHERE user_id=?").bind(u.id),
+    D.prepare("DELETE FROM users WHERE id=?").bind(u.id)]);
+  for(var i=0;i<gs.length;i++)await dropIfEmpty(env,gs[i].group_id);
+  return {ok:true};}
+
+/* ---- commitment -------------------------------------------------------------------
+   The app works the figures out (js/engine/figures.js commitIn, the same count as
+   Profile's "weeks kept") and sends the summary; the server keeps the latest. */
+function int(v,lo,hi){var n=Math.round(Number(v));if(!isFinite(n))fail("commit_bad");return Math.max(lo,Math.min(hi,n));}
+async function putCommit(req,env){
+  var u=await who(req,env),b=await body(req);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(b.week||"")))fail("commit_bad");
+  var need=int(b.need,1,7),done=int(b.done,0,7),streak=int(b.streak,0,520),rate4=int(b.rate4,0,100);
+  await env.DB.prepare("INSERT INTO commits(user_id,week,done,need,streak,rate4,updated) VALUES(?,?,?,?,?,?,?) "
+    +"ON CONFLICT(user_id) DO UPDATE SET week=excluded.week,done=excluded.done,need=excluded.need,streak=excluded.streak,rate4=excluded.rate4,updated=excluded.updated")
+    .bind(u.id,b.week,done,need,streak,rate4,Date.now()).run();
+  return {ok:true};}
+/* What a row shows today. A summary is as of the week it was sent for: a week later its
+   "this week" is a new week not yet reported (0 so far), and once a whole week has gone
+   by unreported that week was not kept (no workout reached the app), so the run is over. */
+function asToday(r,now){
+  var behind=Math.floor((now-Date.parse(r.week+"T00:00:00Z"))/DAY);
+  var row={name:r.name,need:r.need,done:r.done,streak:r.streak,rate4:r.rate4,updated:r.updated,me:!!r.me};
+  if(behind>=14){row.streak=0;row.done=0;row.stale=true;}
+  else if(behind>=7){row.done=0;}
+  return row;}
+function rank(rows){
+  return rows.sort(function(a,b){
+    return (b.streak-a.streak)||(b.rate4-a.rate4)||(Math.min(1,b.done/b.need)-Math.min(1,a.done/a.need))||a.name.localeCompare(b.name);});}
+async function board(req,env,url){
+  var u=await who(req,env),now=Date.now(),gid=url.searchParams.get("group"),rows;
+  if(gid){
+    if(!await env.DB.prepare("SELECT 1 AS x FROM members WHERE group_id=? AND user_id=?").bind(gid,u.id).first())fail("not_member",403);
+    rows=(await env.DB.prepare("SELECT u.name, u.id=? AS me, c.* FROM members m JOIN users u ON u.id=m.user_id LEFT JOIN commits c ON c.user_id=u.id WHERE m.group_id=?").bind(u.id,gid).all()).results||[];
+    /* A member who has not sent figures yet still shows, as "no figures yet". */
+    var out=rows.map(function(r){return r.week?asToday(r,now):{name:r.name,me:!!r.me,none:true};});
+    var have=rank(out.filter(function(r){return !r.none;}));
+    return {rows:have.concat(out.filter(function(r){return r.none;}))};}
+  rows=(await env.DB.prepare("SELECT u.name, u.id=? AS me, c.* FROM users u JOIN commits c ON c.user_id=u.id WHERE u.public=1").bind(u.id).all()).results||[];
+  var all=rank(rows.map(function(r){return asToday(r,now);}).filter(function(r){return !r.stale;}));
+  var top=all.slice(0,PUBLIC_TOP),mine=all.findIndex(function(r){return r.me;});
+  return {rows:top,place:mine>=0?mine+1:null,of:all.length,meRow:mine>=PUBLIC_TOP?all[mine]:null};}
+
+/* ---- groups ----------------------------------------------------------------------- */
+async function countGroups(env,uid){return (await env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE user_id=?").bind(uid).first()).n;}
+async function createGroup(req,env){
+  var u=await who(req,env),b=await body(req),name=cleanName(b.name);
+  if(await countGroups(env,u.id)>=MAX_GROUPS)fail("too_many_groups");
+  var id=randomB64u(12),code=inviteCode(),now=Date.now();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO groups_(id,name,code,owner,created) VALUES(?,?,?,?,?)").bind(id,name,code,u.id,now),
+    env.DB.prepare("INSERT INTO members(group_id,user_id,joined) VALUES(?,?,?)").bind(id,u.id,now)]);
+  return {group:{id:id,name:name,code:code,n:1}};}
+async function joinGroup(req,env){
+  var u=await who(req,env),b=await body(req),code=codeOf(b.code);
+  var g=await env.DB.prepare("SELECT * FROM groups_ WHERE code=?").bind(code).first();
+  if(!g)fail("code_unknown",404);
+  if(await env.DB.prepare("SELECT 1 AS x FROM members WHERE group_id=? AND user_id=?").bind(g.id,u.id).first())
+    return {group:{id:g.id,name:g.name,code:g.code},already:true};
+  if(await countGroups(env,u.id)>=MAX_GROUPS)fail("too_many_groups");
+  if((await env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE group_id=?").bind(g.id).first()).n>=MAX_MEMBERS)fail("group_full");
+  await env.DB.prepare("INSERT INTO members(group_id,user_id,joined) VALUES(?,?,?)").bind(g.id,u.id,Date.now()).run();
+  return {group:{id:g.id,name:g.name,code:g.code}};}
+async function dropIfEmpty(env,gid){
+  var n=(await env.DB.prepare("SELECT COUNT(*) AS n FROM members WHERE group_id=?").bind(gid).first()).n;
+  if(!n)await env.DB.prepare("DELETE FROM groups_ WHERE id=?").bind(gid).run();}
+async function leaveGroup(req,env,gid){
+  var u=await who(req,env);
+  await env.DB.prepare("DELETE FROM members WHERE group_id=? AND user_id=?").bind(gid,u.id).run();
+  await dropIfEmpty(env,gid);
+  return {ok:true};}
+
+/* ---- the routes ------------------------------------------------------------------- */
+async function route(req,env){
+  var url=new URL(req.url),p=url.pathname.replace(/\/+$/,""),m=req.method;
+  if(!env.RP_ID||!origins(env).length)fail("not_configured",500);
+  if(m==="POST"&&p==="/auth/register/start")return registerStart(req,env);
+  if(m==="POST"&&p==="/auth/register/finish")return registerFinish(req,env);
+  if(m==="POST"&&p==="/auth/login/start")return loginStart(req,env);
+  if(m==="POST"&&p==="/auth/login/finish")return loginFinish(req,env);
+  if(m==="POST"&&p==="/auth/logout")return logout(req,env);
+  if(m==="GET"&&p==="/me")return me(req,env);
+  if(m==="PATCH"&&p==="/me")return patchMe(req,env);
+  if(m==="DELETE"&&p==="/me")return deleteMe(req,env);
+  if(m==="PUT"&&p==="/me/commit")return putCommit(req,env);
+  if(m==="GET"&&p==="/board")return board(req,env,url);
+  if(m==="POST"&&p==="/groups")return createGroup(req,env);
+  if(m==="POST"&&p==="/groups/join")return joinGroup(req,env);
+  var lg=/^\/groups\/([A-Za-z0-9_-]+)\/me$/.exec(p);
+  if(m==="DELETE"&&lg)return leaveGroup(req,env,lg[1]);
+  fail("not_found",404);}
+
+export default {
+  async fetch(req,env){
+    if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors(req,env)});
+    /* Only the app may call it from a browser. */
+    var o=req.headers.get("Origin");
+    if(o&&origins(env).indexOf(o)<0)return json(req,env,{error:"origin"},403);
+    try{return json(req,env,await route(req,env));}
+    catch(e){
+      if(e instanceof Fail)return json(req,env,{error:e.code},e.status);
+      return json(req,env,{error:"server"},500);}}};
+export {asToday, cleanName, rank};
