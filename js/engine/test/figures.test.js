@@ -1,6 +1,6 @@
 import {bodyFatSeriesIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftProgressIn, liftsIn, muscleShareIn, overviewIn,
         pct100, recentRecordsIn, strengthIndexIn, topLiftsIn, volumeSeriesIn, weeklyCardioIn, weeklyVolumeIn, weighInsIn, win,
-        working, weekRunIn, smoothWeightsIn, weeklySetsAvgIn, repsOnlyIn, repsSeriesIn, liftHistoryIn, milestonesIn, monthRecapIn,
+        working, weekRunIn, commitIn, smoothWeightsIn, weeklySetsAvgIn, repsOnlyIn, repsSeriesIn, liftHistoryIn, milestonesIn, monthRecapIn,
         cardioIn, stepsIn} from "../figures.js";
 
 /* The runner loads the exercise library first: muscles and body weight come from it. */
@@ -108,6 +108,12 @@ function run(t){
   wl.sessions.unshift(W(0),W(1));
   t.eq(weekRunIn(wl,ws,3).weeks,3,"this week counts once it has its three");
   t.eq(weekRunIn({sessions:[]},ws,3),{now:0,need:3,weeks:0},"nothing logged: no weeks");
+  /* The commitment board: the same run, this week's days, and the last four full weeks.
+     The four weeks before this one held 3, 3, 2 and 0 days of 3: 8 of 12. */
+  t.eq(commitIn(wl,ws,3),{week:ws,need:3,done:3,streak:3,rate4:67},"the board's figures: the run as Profile counts it, 8 of 12 planned days kept");
+  t.eq(commitIn({sessions:[]},ws,3),{week:ws,need:3,done:0,streak:0,rate4:0},"nothing logged: nothing kept");
+  var extra={sessions:[0,1,2,3,4,5,6].map(function(i){return W(3+i);})};
+  t.eq(commitIn(extra,ws,3).rate4,25,"seven days in one week count as its three, not as other weeks' missing ones");
   /* The scale's trend: a tenth of the way per day, so one high weigh-in moves it a little. */
   var sw=smoothWeightsIn([{date:back(2),weight:80},{date:back(1),weight:82},{date:back(0),weight:80}],0,NOW);
   t.eq(sw.map(function(p){return p.v;}),[80,80.2,80.18],"the trend moves a tenth of the way each day");

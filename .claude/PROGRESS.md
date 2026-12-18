@@ -5720,3 +5720,39 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
     - Pages of 100–290 elements.
     - The rest of a tap is style, layout and paint from the glass look. Arabic layout costs more because of text shaping.
     - The head's memo (headFresh per render) is kept: the head reads the language and some state that changes without a save.
+
+## Sign-in with a passkey and the commitment board (3.29, owner 17 Dec)
+
+- **Asked:** "make the sign-in page using Cloudflare", and a board where users compare their commitment.
+- **Owner's choices:**
+  - Own sign-in with passkeys (not Cloudflare Access).
+  - Groups by invite code plus an opt-in public board.
+  - Commitment measured against each person's own plan.
+- **Directory note:** `server/` belongs to the Backend session in SESSION-RULES.md. The owner asked for it directly in this session, so it was built here.
+- **Superseded by the owner's request:** NEXT-PHASE Part 5's "no accounts" line. The app still works fully offline and without an account; the account is opt-in.
+- **Server** (`server/`: worker.js, webauthn.js, schema.sql, wrangler.toml, README.md):
+  - A Cloudflare Worker and a D1 database, with no packages.
+  - WebAuthn is verified with WebCrypto and a small CBOR reader. Attestation "none", ES256 and RS256, discoverable credentials, UP flag, rpIdHash, origin, single-use challenges with a 5-minute expiry, and a signature counter that may only go up.
+  - Sessions are random bearer tokens, stored hashed, valid for 180 days.
+  - It keeps only a name, the public flag, passkey public keys, sessions, groups and one commitment summary. Delete removes everything.
+  - Board rows are judged "as of today": figures a week old show 0 for this week, and a whole week unreported ends the run and leaves the public board.
+  - Groups use 8-character invite codes (no 0/O/1/I/L), 20 groups per account and 100 members per group.
+- **Deploy:** steps in server/README.md. `RP_ID` must be the app's final address: passkeys do not move with the app.
+- **Client:**
+  - `js/data/cloud.js` holds the Worker's address. It is empty, so nothing shows yet.
+  - `js/engine/cloud.js` handles the passkey ceremonies, the API, the per-profile token (`bunyan:cloud:<profile>`), and the last board kept for offline.
+  - `figures.js` `commitIn` uses the same count as weekRunIn, so the board and Profile's "weeks kept" agree. `rate4` is the share of planned days over the last 4 full weeks, with each week capped at its plan.
+  - Screens are in `js/ui/cloudsheets.js`:
+    - the Habits card;
+    - the board sheet: group tabs and Everyone, a header naming the columns, the invite code (Send the invite) and Leave;
+    - the account sheet.
+  - Handlers are in `js/ui/handlers/cloud.js`. The figures are sent 5 s after start and whenever the app becomes visible.
+- **Privacy wording kept honest:** About, Profile's subtitle and the FAQ say what leaves the phone once signed in.
+- **Tests:**
+  - `tests/server.mjs`: 42 checks, the Worker on node:sqlite, a passkey made in the test, every refusal.
+  - `tests/cloud-e2e.mjs`: 26 checks, the real app with Chromium's virtual authenticator and two people (English and Arabic), covering the group, the public board, offline, sign-out and sign-in, and delete.
+  - Both are in CI.
+- **Not done:**
+  - Deploying, which needs the owner's Cloudflare account.
+  - Rate limiting, which is a dashboard rule (README).
+  - Name moderation, beyond stripping control and direction characters.

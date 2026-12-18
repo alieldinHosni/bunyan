@@ -7,6 +7,8 @@ import {register as foodTaps} from "./ui/handlers/food.js";
 import {register as coachTaps} from "./ui/handlers/coach.js";
 import {register as progressTaps} from "./ui/handlers/progress.js";
 import {register as profileTaps} from "./ui/handlers/profile.js";
+import {register as cloudTaps} from "./ui/handlers/cloud.js";
+import {pushCommit} from "./engine/cloud.js";
 import * as W from "./ui/workout.js";
 import {initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, saveSession, startupNote, storageKey} from "./state.js";
 import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkoutState, setBeeped, setLastTick, syncViewport, syncWorkoutState, tap, toast, V} from "./ui/view.js";
@@ -206,7 +208,7 @@ function applyExReconcile(){
    in (js/ui/handlers/registry.js). No two domains answer the same element, so the
    order only matters inside a module, but it is written here rather than left to
    the import graph. */
-shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();
+shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();cloudTaps();
 /* The installed app gets the full-screen page height (see "The Home Screen app" in
    index.html). The display-mode query covers current iOS; this covers older ones. */
 try{if(navigator.standalone)document.documentElement.classList.add("standalone");}catch(e){}
@@ -419,3 +421,10 @@ if("serviceWorker" in navigator){
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();}).catch(function(){});});
 }
+
+/* The commitment board's figures (js/engine/cloud.js), for someone signed in: sent once
+   the start has settled and whenever the app is come back to. pushCommit sends only
+   when they changed (or every few hours), and does nothing offline or signed out. */
+setTimeout(function(){pushCommit().catch(function(){});},5000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")pushCommit().catch(function(){});});
+

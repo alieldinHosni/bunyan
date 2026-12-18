@@ -32,6 +32,8 @@ jobs:
       - run: node tests/engine.mjs
       - run: node tests/coach.mjs
       - run: node tests/design.mjs
+      # The sign-in and commitment-board server (server/worker.js), on SQLite in place of D1.
+      - run: node --no-warnings tests/server.mjs
 
   browser:
     name: App in Chromium (${{ matrix.shard }}/6)
@@ -69,6 +71,13 @@ jobs:
           node tests/sweep.mjs
           LANG_APP=ar node tests/sweep.mjs
           MODE=simple node tests/sweep.mjs
+      # Sign-in with a passkey and the commitment board, end to end: the real Worker on a
+      # local port, the app, and Chromium's virtual authenticator. Once, on the first machine.
+      - name: Account and commitment board, end to end
+        if: matrix.shard == 1
+        env:
+          BUNYAN_URL: http://localhost:8765/index.html
+        run: node --no-warnings tests/cloud-e2e.mjs
 
   coach-eval:
     name: Coach evaluation

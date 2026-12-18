@@ -2,6 +2,7 @@
    Profile, opened from the person at the top right of Training: who this is, then the settings, the people on this phone, and the data.
    Every row opens a sheet (js/ui/settings.js) and says what is set there now, so the
    page reads as a summary before anything is opened. */
+import {cloudOn, me, signedIn} from "../../engine/cloud.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {goalOf} from "../../data/goals.js";
 import {lastWeight} from "../../engine/formulas.js";
@@ -98,6 +99,8 @@ function vProfile(){
   h+=group(t("People"),
      prow('data-sheet="set_profiles"',"people",t("Profiles on this phone"),
        PROFILES.length+" "+(PROFILES.length===1?t("profile"):t("profiles")))
+    /* The account, once there is a server for it (js/ui/cloudsheets.js). */
+    +(cloudOn()?prow('data-sheet="account"',"lock",t("Account"),signedIn()?(me()||{}).name||"":t("Sign in to compare commitment")):"")
     +prow('data-share="1"',"share",t("Share my progress"),t("Makes a code you can send on WhatsApp"))
     +prow('data-sheet="recvplan"',"clipboard",t("Add a shared plan"),t("A program or meal plan another Bunyan user sent you"))
     +(isOwner()&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),
@@ -114,7 +117,7 @@ function vProfile(){
     +(!featOn("coach")?'':prow('data-sheet="coachmem"',"spark",t("What the coach remembers"),(function(n){return n?t(n===1?"1 thing":"{n} things").replace("{n}",n):t("Nothing yet");})(memCount()))));
   h+=group(t("Help"),
      prow('data-tourreset="1"',"question",t("Show the guide again"),t("The tips that point out what each button does"))
-    +prow('data-sheet="about"',"info",t("About and privacy"),t("Everything stays on this phone")));
+    +prow('data-sheet="about"',"info",t("About and privacy"),t(signedIn()?"Your log stays on this phone":"Everything stays on this phone")));
   /* Which release this phone runs: what to read out when something looks wrong. */
   h+='<p class="pver">'+esc(t("Bunyan · version {n}")).replace("{n}",'<span class="num">'+versionName()+'</span>')+'</p>';
   return h;}

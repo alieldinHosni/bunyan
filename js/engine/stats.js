@@ -7,7 +7,7 @@
    profile's log and today's date, under the names the views already use, and keeps
    each answer until the data changes. */
 import {bodyFatOf, daysBetween, measurementsOf, rateOf, weightChangeOf, weightTrendOf} from "./body.js";
-import {bodyFatSeriesIn, byUse, cardioIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
+import {bodyFatSeriesIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
         monthRecapIn, muscleShareIn, newest, overviewIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn, strengthIndexIn, volumeSeriesIn,
         weekRunIn, weeklyCardioIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn} from "./figures.js";
 import {nutritionOf, streaksOf, TOL} from "./intake.js";
@@ -74,6 +74,8 @@ function plannedDays(){var sp=null;try{sp=split();}catch(e){sp=null;}
   var n=sp&&sp.days?sp.days.filter(function(d){return (d.ex||[]).length;}).length:0;
   return Math.min(7,n||num((S.profile||{}).days)||3);}
 function weekRun(){return weekRunIn(LOG(),weekStartOf(today()),plannedDays());}
+/* What the commitment board is sent (js/engine/cloud.js): figures.js commitIn. */
+function commitNow(){return commitIn(LOG(),weekStartOf(today()),plannedDays());}
 var smoothWeights=memo("smoothWeights",function(n){return smoothWeightsIn(S.body,n,today());});
 var weeklySetsAvg=memo("weeklySetsAvg",function(n){return weeklySetsAvgIn(LOG(),n,today());});
 var repsOnly=memo("repsOnly",function(name,n){return repsOnlyIn(LOG(),name,n,today());});
@@ -85,7 +87,7 @@ var monthRecap=memo("monthRecap",function(mo){return monthRecapIn(LOG(),mo);});
 var cardio=memo("cardio",function(n){return cardioIn(LOG(),n,today());});
 function steps(n){return stepsIn(S.days,n,today());}
 
-export {cardio, liftHistory, milestones, monthRecap, plannedDays, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg};
+export {cardio, commitNow, liftHistory, milestones, monthRecap, plannedDays, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg};
 export {rateOf, weeklyCardio, weightTrend, weeklyVolume, bodyFat, bodyFatSeries, consistencyMonth, daysBetween, e1rmSeries, isoAgo, liftHalf, liftProgress,
         measurements, muscleShare, nutrition, overview, recentRecords, streaks, strengthIndex, TOL,
         topLifts, volumeSeries, weighIns, weightChange};

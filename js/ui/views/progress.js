@@ -22,6 +22,7 @@
      chart is scoped by a control that is off screen.
    - The date navigator and its "that day" card, which the app already had, open
      Overview, above the range, as Food has them; they scope only that card. */
+import {habitsCommit} from "../cloudsheets.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {empty, thumb} from "../../data/exercises.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -562,7 +563,8 @@ function vBody(r){
 /* ---- Habits: eating, steps and cardio, which feed the rest ------------------------ */
 function pace(minPerKm){var m=Math.floor(minPerKm),s=Math.round((minPerKm-m)*60);if(s===60){m++;s=0;}return m+":"+String(s).padStart(2,"0");}
 function vHabits(r){
-  var h=vNutrition(r,t("How you have been eating"));
+  /* Commitment, and the way to the board, first (owner, 17 Dec): js/ui/cloudsheets.js. */
+  var h=habitsCommit()+vNutrition(r,t("How you have been eating"));
   /* Steps, on the days they were logged, against the goal. */
   var g=S.goals||{},st=steps(r);
   h+=lbl(t("Steps"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');

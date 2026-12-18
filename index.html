@@ -5759,6 +5759,39 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .pgshare-r.wv{grid-template-columns:minmax(0,7.5em) 1fr 3em 3.5em}
 .pgshare-r em{font-style:normal;text-align:end;font-size:12.5px;color:var(--dim)}
 .pgstats3{display:flex;gap:var(--s5);flex-wrap:wrap}
+/* ---- the commitment board (js/ui/cloudsheets.js, owner 17 Dec) ---------------------
+   Habits' card, the board sheet's tabs and rows, the invite code. Each row: place,
+   name (this week under it), weeks kept, the four weeks' share. The person's own row
+   is tinted, as a selected chip is. */
+.cbcard .pgstats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);margin-bottom:var(--s3)}
+.cbcard .pgstats3 small{color:var(--sub);font-size:12px}
+.cbcard .btn{margin-top:var(--s3)}
+.cbsub{margin:var(--s1) 0 var(--s4);color:var(--sub)}
+.cbtabs{margin-bottom:var(--s4)}
+.cbopt .btn{margin-top:var(--s3)}
+.cberr{color:var(--danger)}
+.cblist{list-style:none;margin:0 0 var(--s3);padding:0;border-radius:var(--r4);border:1px solid var(--border);background:var(--raised);overflow:hidden}
+.cbrow{display:grid;grid-template-columns:var(--s5) minmax(0,1fr) auto auto;align-items:center;gap:var(--s3);
+  min-height:56px;padding:var(--s2) var(--s4);border-top:1px solid var(--hair)}
+.cbrow:first-child{border-top:0}
+/* The columns' names, over the figures they name. */
+.cbhead{min-height:0;padding-top:var(--s3);padding-bottom:var(--s2);font-size:11px;font-weight:700;color:var(--sub);background:none}
+.cbhead .cbfig{font-size:11px;color:var(--sub);justify-content:center}
+.cbrow.me{background:rgba(var(--accent-rgb),.12)}
+.cbrank{font-family:var(--display);font-weight:800;font-size:15px;color:var(--sub);text-align:center}
+.cbname{display:flex;flex-direction:column;min-width:0}
+.cbn{font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cbname small{font-size:12px;color:var(--sub)}
+.cbyou{font-size:11px;font-weight:700;color:var(--accentHi)}
+.cbfig{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s1);min-width:52px;font-size:15px;color:var(--text)}
+.cbfig svg{width:16px;height:16px;color:var(--accentHi)}
+.cbme{margin-top:calc(-1 * var(--s1))}
+.cbat{color:var(--sub)}
+.cbinv-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3);color:var(--sub)}
+.cbcode{font-family:var(--display);font-size:20px;letter-spacing:.08em;color:var(--text)}
+.cbinv .btn{margin-top:var(--s2)}
+.cbacts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s4)}
+
 .pgstats3>div{display:flex;flex-direction:column}
 .pgstats3 b{font-family:var(--display);font-size:28px;font-weight:700}
 .pgstats3 small{font-size:12px;color:var(--dim)}

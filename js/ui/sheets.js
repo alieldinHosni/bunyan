@@ -35,6 +35,7 @@ import {vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
 import {warmOf} from "./views/warmup.js";
 import {settingsSheet} from "./settings.js";
+import {cloudSheet} from "./cloudsheets.js";
 import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
 /* One figure in the exercise sheet: a label, the number (typeable), and − / + either
@@ -147,6 +148,8 @@ function vSheet(){
   /* Profile's settings sheets are written in settings.js. */
   var sset=settingsSheet(V.sheet);
   if(sset!==null)b=sset;
+  /* The account and the commitment board are written in cloudsheets.js. */
+  else if(cloudSheet(V.sheet)!==null)b=cloudSheet(V.sheet);
   else if(V.sheet==="ask"){
     var o=V.sd||{};
     return '<div class="sheet dlg" data-close="1">'
