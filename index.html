@@ -6951,6 +6951,14 @@ nav{padding:0}
 .dock-b svg{width:24px;height:24px}
 .dock-l,.dock-b.on .dock-l,[dir="rtl"] .dock-b.on .dock-l{max-width:100%;opacity:1;margin:0;font-size:11px;font-weight:600;letter-spacing:0}
 .dock-hl{visibility:hidden}
+
+/* ---- The workout and Food (the redesign, step 3) ---------------------------------------
+   Both already have the prototype's shape (one exercise at a time, weight and reps with
+   − and +, one ✓; the day's ring with the three macros beside it), so they keep their
+   layout and take its look: the workout's cards lose the ring their shadow drew, and the
+   log button its two tones and glow. */
+.sess .wglass{box-shadow:none}
+.sess :is(:is(button,label:where(.hap)),label).log{background:var(--wk-act-top);box-shadow:inset 0 0 0 1.5px var(--color-action-edge)}
 </style>
 </head>
 <body>
