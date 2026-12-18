@@ -2686,7 +2686,8 @@ await test("Dock: the red travels from the tab left to the tab tapped, and lands
   const half=seen.filter(x=>x>a+10&&x<progMid-10);
   if(!half.length)throw new Error("not on its way: "+a+" → (no frame in between; "+seen.filter((x,i)=>!i||x!==seen[i-1]).join(",")+") → "+end+" (Progress at "+progMid+")");
   if(Math.abs(end-progMid)>3)throw new Error("did not land on Progress: "+end+" vs "+progMid);
-  eq(await page.$eval('nav .dock-b[data-tab="train"]',b=>getComputedStyle(b).backgroundColor!=="rgba(0, 0, 0, 0)"),true,"Training is a plain circle again");
+  /* Since 18 Dec a tab that is off is its icon and name, with nothing round it. */
+  eq(await page.$eval('nav .dock-b[data-tab="train"]',b=>[b.classList.contains("on"),getComputedStyle(b).backgroundColor]),[false,"rgba(0, 0, 0, 0)"],"Training is plain again: its icon and name");
 },{prefs:{anim:true}});
 await test("Dock: every tab is labelled, in English and Arabic, and the label starts its accessible name",async page=>{
   const lab=()=>page.$$eval("nav .dock-b",a=>a.map(b=>[b.querySelector(".dock-l").textContent,b.getAttribute("aria-label").indexOf(b.querySelector(".dock-l").textContent)===0]));
@@ -2695,7 +2696,7 @@ await test("Dock: every tab is labelled, in English and Arabic, and the label st
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page);
   eq((await lab()).map(x=>x[0]),["التدريب","التغذية","المدرب","التقدم"],"Arabic");
 });
-await test("Dock: round tabs; the one that is on opens into a pill with its name, uncut in either language, even on a small phone",async page=>{
+await test("Dock (owner, 18 Dec: understood at first sight): every tab shows its name under its icon, uncut in either language, even on a small phone; the open one has the pill behind it",async page=>{
   const st=()=>page.evaluate(()=>[...document.querySelectorAll("nav .dock-b")].map(b=>{const l=b.querySelector(".dock-l"),r=b.getBoundingClientRect();
     return {tab:b.dataset.tab,on:b.classList.contains("on"),w:Math.round(r.width),h:Math.round(r.height),shown:getComputedStyle(l).opacity==="1",cut:l.scrollWidth>l.clientWidth+1};}));
   for(const [lang,w] of [["en",390],["ar",390],["en",360],["ar",360]]){
@@ -2705,9 +2706,9 @@ await test("Dock: round tabs; the one that is on opens into a pill with its name
       await tapTab(page,tab);await pause(page,500);
       const s=await st(),on=s.find(x=>x.on),off=s.filter(x=>!x.on);
       eq(on.tab,tab,lang+" "+w+": the tapped tab is on");
-      if(!on.shown||on.cut)throw new Error(lang+" "+w+" "+tab+": its name is hidden or cut: "+JSON.stringify(on));
-      if(off.some(x=>x.shown||Math.abs(x.w-x.h)>2))throw new Error(lang+" "+w+": a tab that is off is not a plain circle: "+JSON.stringify(off));
-      if(on.w<off[0].w+30)throw new Error(lang+" "+w+": the open pill is no wider than a circle");}}
+      if(s.some(x=>!x.shown||x.cut))throw new Error(lang+" "+w+": a tab's name is hidden or cut: "+JSON.stringify(s));
+      const hl=await page.evaluate(()=>{const h=document.querySelector("nav .dock-hl").getBoundingClientRect(),b=document.querySelector("nav .dock-b.on").getBoundingClientRect();return Math.abs(h.left-b.left)<2&&Math.abs(h.width-b.width)<2;});
+      if(!hl)throw new Error(lang+" "+w+" "+tab+": the pill is not behind the open tab");}}
 });
 await test("Focus: the live workout has no dock; Save and exit brings it back with the session kept",async page=>{
   await startWorkout(page);
@@ -4674,7 +4675,7 @@ await test("One way a page moves (owner, 10 Nov: the motion and the background d
     return [(await import("/js/ui/view.js")).V.train,[...document.querySelectorAll("#bgart .photo")].map(p=>p.dataset.p),a?parseFloat(getComputedStyle(a).strokeDashoffset)<0.05:true];});
   eq(after,["days",["home"],true],"landed on Training: its picture alone, its drawing drawn in");
   /* One curve for every route (js/ui/transit.js). */
-  eq(await page.evaluate(async()=>{const T=await import("/js/ui/transit.js");return [T.PAGE.ease,T.gestureMs(0,400),T.gestureMs(390,400)];}),["cubic-bezier(0.22, 1, 0.36, 1)",520,260],"one curve; the whole time from a tap, what is left from a finger");
+  eq(await page.evaluate(async()=>{const T=await import("/js/ui/transit.js");return [T.PAGE.ease,T.gestureMs(0,400),T.gestureMs(390,400)];}),["cubic-bezier(0.22, 1, 0.36, 1)",300,180],"one curve (300 ms since 18 Dec); the whole time from a tap, what is left from a finger");
   await page.evaluate(()=>sessionStorage.removeItem("bunyan:ownback"));
 });
 await test("The app's own number keypad (owner, 10 Nov: sheets with a field bounce as the keyboard comes and goes)",async page=>{
@@ -8025,13 +8026,18 @@ await test("The intro (owner, 25 Nov: \"the intro sometimes glitch\"): decided b
   await page.reload();await page.waitForTimeout(50);
   eq(await page.evaluate(()=>document.documentElement.classList.contains("nosplash")),true,"no intro, decided by the page before the app's code");
   /* the full intro: its animations are all opacity and transform (nothing laid out or painted on the main thread each frame) */
-  await page.evaluate(()=>{const l=localStorage.getItem("bunyan:look").split("|");l[3]="f";localStorage.setItem("bunyan:look",l.join("|"));sessionStorage.removeItem("bunyan:seen");});
+  /* (once a day since 18 Dec: the day's first open, so the day's mark is cleared) */
+  await page.evaluate(()=>{const l=localStorage.getItem("bunyan:look").split("|");l[3]="f";localStorage.setItem("bunyan:look",l.join("|"));sessionStorage.removeItem("bunyan:seen");localStorage.removeItem("bunyan:introday");});
   await page.reload();await page.waitForTimeout(50);
   const bad=await page.evaluate(()=>{const out=[];for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}
     for(const r of rules)if(r.type===CSSRule.KEYFRAMES_RULE&&/^sp/.test(r.name))for(const k of r.cssRules)for(let i=0;i<k.style.length;i++){const p=k.style[i];if(!/^(opacity|transform|visibility)$/.test(p))out.push(r.name+":"+p);}}
     return [...new Set(out)];});
   eq(bad,[],"the intro's keyframes move only opacity and transform");
   eq(await page.evaluate(()=>[document.documentElement.classList.contains("nosplash"),document.documentElement.classList.contains("spbrief")]),[false,false],"the key says full: the page starts the full intro");
+  /* Once a day (owner, 18 Dec): the next open the same day goes straight in. */
+  await page.evaluate(()=>sessionStorage.removeItem("bunyan:seen"));
+  await page.reload();await page.waitForTimeout(50);
+  eq(await page.evaluate(()=>[document.documentElement.classList.contains("nosplash"),!!localStorage.getItem("bunyan:introday")]),[true,true],"a second open the same day: no intro");
 });
 await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting's sun, Log cardio's line) draw in once, begun on the swipe's copy and carried on by the page",async(page,env)=>{
   await tapTab(page,"food");await pause(page,2200);
