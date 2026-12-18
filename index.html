@@ -471,23 +471,8 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --mq-rim:#EEF4F3; --mq-bounce:#AFC0BD; --mq-deep:#17524B; --mq-hot:#2F8C80; --mq-shade:.9;
   --mq-arrow:#142E33; --mq-arrow-glow:#6F9C96;
 }
-/* Sage, light: type straight on the ground is white, as in the reference (the page's
-   title and greeting, the section headings and their links, a note under a list), and
-   everything on glass keeps the theme's deep slate type. Done with the type tokens, so
-   every rule that reads them follows. Only what is known to sit on the ground turns
-   white, and never inside glass: anything missed stays slate, which still reads on the
-   sage, where white on the frosted glass would not. */
-[data-palette="mono"][data-theme="light"] #app :is(.hgreet-t,.thead h1,.thead-s,.tsec-h,.tlink,.tsec>.libn,.pglbl h2,.bname-t,.bname-s,.bphead-s,.dhint,.tgoffer-s,
-  .pglbl .pglink,.pgaside,.pgnone,.pgnote,.dhead-t,.dsub,.sg-h,.as-note,.chat-head-t,.chat-hi,.chat-grp-h,.chat-dis,.empty):not(:is(
-  .card,.twk,.thero2,.ttile,.htile,.drow,.list,.tprog-card,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,.chat-a,
-  .chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero,.dnav-card,.wkr,.glass,.pghero,.fsug-t,.cweek2,.cfor) *){
-  --text:#FFFFFF; --sub:#FFFFFF; --dim:#FFFFFF; --faint:#F0F5F4; --accentHi:#FFFFFF;
-  --ground-halo:0 0 1px rgba(20,46,51,.9),0 0 3px rgba(20,46,51,.8),0 0 8px rgba(20,46,51,.6),0 0 16px rgba(20,46,51,.45);
-  text-shadow:var(--ground-halo)}
-/* the ones that take their parent's colour rather than a token of their own */
-[data-palette="mono"][data-theme="light"] #app :is(.hgreet-t,.thead h1,.tsec-h,.pglbl h2,.dhead-t,.sg-h,.chat-head-t,.empty,.bname-t):not(:is(
-  .card,.twk,.thero2,.ttile,.htile,.drow,.list,.tprog-card,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,.chat-a,
-  .chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero,.dnav-card,.wkr,.glass,.pghero,.fsug-t,.cweek2,.cfor) *){color:var(--text)}
+/* Sage light's headings were white, with a halo, on its dark green ground. The simple
+   look (3.30) has a flat ground, so they keep the theme's slate like everything else. */
 /* A section's count beside its header ("For you  2"), small type at the page's edge where
    the Sage photograph is lightest: white on it fell under AA (3.8:1, seen 18 Nov). It sits
    in a pill of the accent instead, like the badges on the cards. */
@@ -6708,8 +6693,9 @@ html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",
 [dir="rtl"] body{font-family:-apple-system,"SF Arabic",BlinkMacSystemFont,"BunyanAr","Segoe UI",Tahoma,sans-serif}
 /* html:root[…] outranks the theme blocks ([data-palette][data-theme]) that set these. */
 html:root,html:root[data-palette],html:root[data-theme],html:root[data-palette][data-theme]{--ground:var(--bg);--card:var(--raised);--card-edge:transparent;--shadow-card:none;--ground-halo:none;
-  /* Fills are flat and nothing glows: the two-tone gradients and the halos all read these. */
-  --accent-deep:var(--accent);--accent-glow:transparent}
+  /* Nothing glows: the halos all read --accent-glow. (--accent-deep stays: a selected
+   segment's label holds 4.5:1 on red only over its deeper half.) */
+  --accent-glow:transparent}
 .tdc-lead.in .reco-a .btn.g{color:var(--accentHi)}
 #bgart{visibility:hidden}
 :is(.thead,.fthead,.hgreet,.thero2,.coachhero,.pid,.ttile,.tquick,.pgrecap,.pgbody,.pgrc,.wfin-hd) .art,.btn-art,.thero2-art{visibility:hidden}
@@ -6836,12 +6822,23 @@ html:root,html:root[data-palette],html:root[data-theme],html:root[data-palette][
 .wu2 .wu-card,
 .zcard,
 details.adv){border-color:transparent}
+/* Segmented controls: semibold, as a phone's own; the four Progress views whole. */
+.seg-b{font-weight:600}
+.dock-b.on .dock-l{max-width:120px}
+.pgtabs2 .seg-b{padding:0 2px}
+/* The workout: the system face sets the header a little shorter than Manrope did, which
+   lifted the steppers above the screen's middle; the weight card keeps them in the
+   thumb's half (tests/regression.mjs, WP-3). */
+.sess .wsc{margin-top:var(--s2)}
 :is(.thero2,.thero2.live,.pid,.pgcard){border-color:transparent!important;background:var(--raised)!important;box-shadow:none!important}
 .pid-orbit,.pid-bg{visibility:hidden}
 .chead-mark{display:none}
 .thead h1,.hgreet-t{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 [dir="rtl"] :is(.thead h1,.hgreet-t){letter-spacing:0}
-.btn{background:var(--color-action-fill);box-shadow:none;font-weight:600;font-size:17px}
+.btn{box-shadow:none;font-weight:600;font-size:17px}
+/* The main action is one flat fill, wherever it is (the Today card and Food's Add had
+   their own two-tone fills): white on Signal Red holds 4.6:1. */
+.btn:not(.g):not(.d):not(.o):not(.ok):not(.danger):not(.sm){background:var(--color-action-fill)}
 .btn:not(.sm):not(.d){border-radius:var(--r4)}
 .btn.g{border:0;background:var(--surface)}
 :is(.act-lbl,

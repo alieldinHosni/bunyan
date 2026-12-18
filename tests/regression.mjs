@@ -1165,7 +1165,8 @@ await test("Themes: the rest band takes the theme in light mode, with readable f
   await startWorkout(page);await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,900);
   const r=await page.evaluate(()=>{const v=document.getElementById("restDig"),b=v&&v.closest(".rb");
     return v?[getComputedStyle(v).color,getComputedStyle(b).backgroundColor,!document.getElementById("rest").firstChild]:null;});
-  eq(r,["rgb(19, 38, 39)","rgba(236, 242, 241, 0.78)",true],"Sage light's text on its card glass; no full-screen rest");
+  /* The simple look (3.30): the card is solid, the theme's raised colour, not glass. */
+  eq(r,["rgb(19, 38, 39)","rgb(230, 236, 235)",true],"Sage light's text on its card; no full-screen rest");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
 await test("Themes: each place stands on its own picture, under the glass, faint in light mode",async page=>{
   const look=()=>page.evaluate(()=>{const g=document.getElementById("bgart"),a=g&&g.querySelector(".art.photo");
@@ -1182,11 +1183,11 @@ await test("Themes: each place stands on its own picture, under the glass, faint
   eq((await look())[0],"training","Training's plan page");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="food";V.train="days";V.fplan="plan";(await import("/js/ui/render.js")).render();});await pause(page);
   eq((await look())[0],"food","Food's plan page");
-  /* The cards are glass without a live blur (owner, 17 Nov: the blur behind every card
-     was the memory the iPhone ended the page for): a tinted fill the picture still shows
-     a little through, with its rim. */
+  /* No live blur behind a card (owner, 17 Nov: the blur behind every card was the memory
+     the iPhone ended the page for). Since the simple look (3.30, owner 18 Dec) a card is
+     one solid fill, no longer tinted glass. */
   const gl=await page.$eval("#app .card,#app .sg-list,#app .ascard2,#app section",e=>{const s=getComputedStyle(e),m=s.backgroundColor.match(/[\d.]+/g)||[];return {bf:s.backdropFilter||s.webkitBackdropFilter||"none",a:m.length>3?+m[3]:1};});
-  if(gl.bf!=="none"||!(gl.a<1))throw new Error("the cards are not tinted glass with no live blur: "+JSON.stringify(gl));
+  if(gl.bf!=="none"||gl.a!==1)throw new Error("the cards are not solid with no live blur: "+JSON.stringify(gl));
   /* Every picture is there to load, and light mode keeps them faint. */
   const ok=await page.evaluate(()=>Promise.all(["home","training","workout","warmup","food","coach","progress","profile"].map(k=>new Promise(r=>{
     const i=new Image();i.onload=()=>r(i.naturalWidth>200);i.onerror=()=>r(false);i.src="img/page-"+k+".jpg";}))));
@@ -7627,9 +7628,10 @@ await test("A weight change says its period the same way on Training, Overview a
 },{db:Object.assign(seed(),{body:[{date:iso(30),weight:85},{date:iso(9),weight:84.6},{date:iso(0),weight:84.8}]})});
 await test("Surfaces: the page is glass, glass inside glass only tints, and a sheet focused from code draws no ring",async page=>{
   await tapTab(page,"profile");await pause(page,300);
-  /* Tinted glass with no live blur on the page (owner, 17 Nov: restarts on the iPhone). */
+  /* No live blur on the page (owner, 17 Nov: restarts on the iPhone); solid since the
+     simple look (3.30). */
   const b=await page.$eval("#app .sg-list",e=>{const s=getComputedStyle(e),m=s.backgroundColor.match(/[\d.]+/g)||[];return {bf:s.backdropFilter||s.webkitBackdropFilter||"none",a:m.length>3?+m[3]:1};});
-  if(b.bf!=="none"||!(b.a<1))throw new Error("the settings rows are not tinted glass with no live blur: "+JSON.stringify(b));
+  if(b.bf!=="none"||b.a!==1)throw new Error("the settings rows are not solid with no live blur: "+JSON.stringify(b));
   /* A second blur inside a frosted card would cost the phone and show nothing new. */
   const inner=await page.$$eval("#app :is(.card,.sg-list,.pid,.list) :is(.card,.list,.drow,.pill,.btn.g,.hbtn,.iconbtn,input,select,textarea)",
     a=>a.map(e=>{const s=getComputedStyle(e);return s.backdropFilter||s.webkitBackdropFilter||"none";}).filter(v=>v!=="none"));
