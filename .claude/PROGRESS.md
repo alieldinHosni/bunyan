@@ -5756,3 +5756,11 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - Deploying, which needs the owner's Cloudflare account.
   - Rate limiting, which is a dashboard rule (README).
   - Name moderation, beyond stripping control and direction characters.
+
+## The board's server points at GitHub Pages (owner, 18 Dec)
+
+- The app stays on GitHub Pages: `server/wrangler.toml` now has `RP_ID` alieldinhosni.github.io and `ORIGINS` https://alieldinhosni.github.io.
+- A passkey works only for that host, so these must not change once people make accounts.
+- Every Pages site of this GitHub account shares that origin: only Bunyan should be published there while the board is in use.
+- GitHub Pages on the free plan needs the repository public.
+- Left for the owner: steps 1–3 and 5 of server/README.md, then the Worker's address in `js/data/cloud.js` (with the version bump).
