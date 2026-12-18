@@ -33,7 +33,12 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
      "0" no intro, "b" the short one, else the full one; and none on a reload in the same
      session (app.js coldStart). */
   var seen=false;try{seen=!!sessionStorage.getItem("bunyan:seen");}catch(e){}
-  if(seen||l[3]==="0")d.classList.add("nosplash");else{if(l[3]==="b")d.classList.add("spbrief");
+  /* Once a day (owner, 18 Dec: the app should be as quick to open as the version made
+     in Claude): the full intro on the day's first open, straight in after that. The day
+     is the phone's own, kept under bunyan:introday. */
+  var nw=new Date(),day=nw.getFullYear()+"-"+(nw.getMonth()+1)+"-"+nw.getDate(),today=false;
+  try{today=localStorage.getItem("bunyan:introday")===day;}catch(e){}
+  if(seen||today||l[3]==="0")d.classList.add("nosplash");else{try{localStorage.setItem("bunyan:introday",day);}catch(e){}if(l[3]==="b")d.classList.add("spbrief");
     /* The intro is dark in every mode (owner, 30 Nov: in light mode the status bar and
        the foot of the screen showed the light ground around it). Until it starts to fade,
        the page ground and the status bar take the artwork's black; js/app.js liftSplash
@@ -100,12 +105,12 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
      feedback, quick for a small change in place, move for sheets and cards arriving or
      opening, page for travel between pages (transit.js PAGE.ms). The --m-* names below
      are moved onto these one page at a time, then removed. */
-  --m-quick:200ms; --m-move:380ms; --m-page:520ms;
+  --m-quick:200ms; --m-move:380ms; --m-page:300ms;
   --m-press:110ms; --m-micro:190ms; --m-pop:260ms; --m-comp:320ms;
   --m-sheet:380ms; --m-screen:380ms; --m-data:480ms; --m-reveal:600ms; --m-fade:260ms;
   
   --sp-ink:#040406; /* the intro artwork's own black (#splash) */
-  --m-tab:460ms; --m-panel:420ms; --m-kb:440ms; --m-close:340ms; --m-cal:380ms; --e-cal:cubic-bezier(.22,.8,.3,1);
+  --m-tab:300ms; --m-panel:420ms; --m-kb:440ms; --m-close:340ms; --m-cal:380ms; --e-cal:cubic-bezier(.22,.8,.3,1);
   --e-standard:cubic-bezier(0.2, 0, 0, 1); --e-decel:cubic-bezier(0.05, 0.7, 0.1, 1);
   --e-accel:cubic-bezier(0.3, 0, 0.8, 0.15); --e-spring:cubic-bezier(.2,.9,.3,1.06);
   --e-ios:cubic-bezier(0.22, 1, 0.36, 1);
@@ -871,6 +876,17 @@ body.focus nav{opacity:0;visibility:hidden;pointer-events:none;
   border-radius:var(--rpill);background:var(--dock-pill);pointer-events:none;will-change:transform,width}
 .dock-b.on svg{stroke-width:2}
 .dock-b.on .dock-l{max-width:96px;opacity:1;margin-left:7px;transition-delay:0s,60ms,0s}
+/* Every tab named (owner, 18 Dec: "easy to understand, navigate, from the first sight"):
+   each tab is its icon over its name, the open one with the red pill behind both. The
+   dock itself is the same glass pill; the circles round the tabs that are off are gone,
+   so the names read as one row. */
+nav .dock{--dot:52px}
+nav .dock.n2{max-width:260px}nav .dock.n3{max-width:340px}
+nav .dock :is(.dock-b,.dock-b.on){flex:1 1 0;flex-direction:column;gap:2px;min-width:0;
+  height:var(--dot);padding:0 var(--s1);border-color:transparent;background:transparent}
+nav .dock .dock-b svg{width:20px;height:20px}
+nav .dock :is(.dock-l,.dock-b.on .dock-l){max-width:100%;opacity:1;margin:0;font-size:10.5px;font-weight:700;transition:none}
+[dir="rtl"] nav .dock .dock-l{font-size:11px}
 /* In Arabic the open pill reads from the right: the icon first, at the right, then its
    name. The buttons themselves keep their places (the dock is left to right). */
 [dir="rtl"] .dock-b{flex-direction:row-reverse}
@@ -6688,6 +6704,101 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
   border:1px solid var(--border);background:var(--raised);color:var(--text);font:inherit;text-align:start}
 .pf-p{display:grid;justify-items:end;flex:none;font-weight:700}
 .pf-p small{font-size:11px;font-weight:500;color:var(--dim)}
+
+/* Small labels in normal case (owner, 18 Dec: easy to read at first sight): every label
+   that was set in tracked capitals ("WEIGHT", "WEEKLY CHECK-IN") reads as written. The
+   intro's wordmark and the screen watermark keep their capitals: they are the brand. */
+:is(.act-lbl,
+.afcur,
+.aflbl,
+.afmono-k,
+.afmono-m span,
+.aftile-k,
+.afunk-s,
+.afwarn.tag,
+.as-ch,
+.as-l,
+.ascard2 h3,
+.asreg>h3,
+.bcount-l,
+.cd-h,
+.chat-ak,
+.chat-grp-h,
+.chat-next-h,
+.coachplan-k,
+.cplan-k,
+.demo figcaption,
+.dlg-l,
+.dnav-back,
+.dnav-k,
+.dnav-t,
+.dv-h,
+.exd-facts span,
+.exd-form2 figcaption,
+.exd-musc-t span,
+.exhero-k,
+.exl-cur,
+.exs-l,
+.exswapfrom-k,
+.eyebrow,
+.fbn-k,
+.fig3d-still figcaption,
+.fig3d-tag,
+.formvis figcaption,
+.hdate,
+.htile-k,
+.hurt-where>span,
+.ibgrp h4,
+.klabel,
+.mealbanner-k,
+.nx small,
+.overline,
+.pcf-k,
+.pghero-k,
+.pgrow-k,
+.pgstat-k,
+.pid-stats span,
+.psimple-k,
+.rb-k,
+.rbtn.main,
+.rcv-t,
+.ready-h,
+.restbanner,
+.restdone-big,
+.restlabel,
+.resttot,
+.rt-go,
+.rt-k,
+.rt-next-k,
+.rt2-k,
+.run-sh,
+.sbadge,
+.se-hd,
+.se-k,
+.sec,
+.sess .ss-name,
+.setrow.hd span,
+.sheetbox .exd-h,
+.shk,
+.ss-paused,
+.stu,
+.target .tl,
+.tday-k,
+.tnext,
+.toast-undo,
+.tour-k,
+.trun-k,
+.twk-dow span,
+.twk-w,
+.upnext .ul,
+.wbar-k,
+.wc2-effort-h,
+.wexl-nk,
+.wfin-sh b,
+.wkr-w,
+.wsc .val-k,
+.wu-then span,
+th){text-transform:none;letter-spacing:normal}
 </style>
 </head>
 <body>

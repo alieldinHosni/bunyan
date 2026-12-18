@@ -18,8 +18,10 @@
      (js/ui/bgart.js reads PAGE; under a finger it follows the finger: bgFollow). */
 import {countTo, isReduced} from "./motion.js";
 
-var PAGE={ms:520,ease:"cubic-bezier(0.22, 1, 0.36, 1)"};
-var MIN_MS=260;
+/* 300 ms (owner, 18 Dec: "as fast as the one in Claude"): the same curve, sooner done;
+   it was 520. */
+var PAGE={ms:300,ease:"cubic-bezier(0.22, 1, 0.36, 1)"};
+var MIN_MS=180;
 /* What is left of the travel when a finger let go at dx of a width w. */
 function gestureMs(dx,w){
   w=w||1;return Math.max(MIN_MS,Math.min(PAGE.ms,Math.round((w-Math.abs(dx||0))/w*PAGE.ms)));}

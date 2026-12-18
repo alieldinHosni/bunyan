@@ -69,7 +69,8 @@ function build(el){
    into its pill as it arrives (its width is a CSS transition), so each frame the shape
    is eased from where it started towards where the new button is at that frame, and it
    lands exactly on it. Reduced motion: it is simply there. */
-var HL_MS=460,hlOn=null,hlAnim=0;
+/* With the page (js/ui/transit.js PAGE, 300 ms since 18 Dec; it was 460). */
+var HL_MS=300,hlOn=null,hlAnim=0;
 function ease(x){var c=1.25;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);}   /* out, with a small overshoot */
 /* The page's own landing curve, for the highlight that lands with a swiped page. */
 function easeOut(x){return 1-Math.pow(1-x,3);}

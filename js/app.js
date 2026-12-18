@@ -360,7 +360,8 @@ loadStored(function(){ smartBoot(); applyExReconcile(); fixLogsNow();
 var coldStart=true;
 try{ coldStart=!sessionStorage.getItem("bunyan:seen"); sessionStorage.setItem("bunyan:seen","1"); }
 catch(e){ coldStart=true; }
-if(!coldStart||(S.prefs&&S.prefs.splash===false)){document.body.classList.add("nosplash");liftSplash();}
+/* index.html decided before the first frame, once a day included (html.nosplash). */
+if(!coldStart||(S.prefs&&S.prefs.splash===false)||document.documentElement.classList.contains("nosplash")){document.body.classList.add("nosplash");liftSplash();}
 else{
   var reduced=false;
   try{reduced=window.matchMedia("(prefers-reduced-motion:reduce)").matches;}catch(e){}

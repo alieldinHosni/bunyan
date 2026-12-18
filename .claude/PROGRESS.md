@@ -5764,3 +5764,21 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - Every Pages site of this GitHub account shares that origin: only Bunyan should be published there while the board is in use.
 - GitHub Pages on the free plan needs the repository public.
 - Left for the owner: steps 1–3 and 5 of server/README.md, then the Worker's address in `js/data/cloud.js` (with the version bump).
+
+## Faster and clearer, in the original design (3.30, owner 18 Dec)
+
+- **The redesign was tried and dropped.** The redesign made in Claude was ported (PR #227) and then closed by the owner: "my original design looked way more premium, I need it back". What the owner wanted from it was its speed, plus simplicity that keeps the design's DNA.
+- **Measured** in Chromium at 4× CPU, against the Claude prototype:
+  - Per-tap processing is within about 2× of the prototype. Most of it is the new page's first layout, which happens either way.
+  - The intro: 3.9 s to usable on every cold start.
+  - Transitions: 0.46–0.52 s, against the prototype's 0.28 s.
+- **Owner's choices, all done:**
+  - **Intro once a day.** index.html stores the day under `bunyan:introday`. The day's first open plays the full intro; later opens go straight in, and app.js follows `html.nosplash`. Repeat opens are usable in 0.6 s.
+  - **Snappier transitions.** `PAGE.ms` 520 → 300, `--m-page` 300, the dock highlight `HL_MS` 460 → 300, `--m-tab` 300, and a finger's landing `MIN_MS` 260 → 180. Same curves.
+  - **Names under the dock icons.** Each tab is its icon over its name. The open tab has the pill behind it (the highlight now spans icon and name), tabs that are off have no circle, and the order is unchanged in Arabic. Simple mode's two- and three-tab docks are wider.
+  - **Small labels in normal case.** The 91 tracked-capital label rules are listed in one `:is()` set to `text-transform:none`; the wordmark and the watermark keep their capitals.
+- **Not changed:** the look (glass, glows, pictures, drawings, fonts, colours), and per-tap work beyond the shorter animations. A peek cache was considered and left out: it could briefly show stale content.
+- **Tests updated:**
+  - the intro, now checked once a day;
+  - the one curve, now 300 ms;
+  - the dock: every tab named and uncut, with the pill behind the open one, and the tab left goes back to plain.
