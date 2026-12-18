@@ -6935,6 +6935,22 @@ details.adv){border-color:transparent}
 .wsc .val-k,
 .wu-then span,
 th){text-transform:none;letter-spacing:normal}
+
+/* ---- The tab bar (the redesign, step 2) ------------------------------------------------
+   The dock becomes a phone's own tab bar: full width at the foot, down to the edge, five
+   tabs (Training, Food, Progress, Coach, Profile), each its icon over its name, the open
+   one in the accent. The dock's parts stay (js/ui/dock.js): the highlight that travelled
+   between pills is hidden, not removed, so a swipe still moves it. */
+html:root{--dock-h:50px;--dock-mx:0px;--dock-lift:env(safe-area-inset-bottom,0px)}
+nav{padding:0}
+.dock,.dock.n2,.dock.n3{max-width:none;height:calc(var(--dock-h) + var(--dock-lift));margin:0;padding:0 0 var(--dock-lift);
+  border-radius:0;border:0;border-top:1px solid var(--hair);box-shadow:none;justify-content:space-around;gap:0}
+.dock-b,.dock-b.on,[dir="rtl"] .dock-b,[dir="rtl"] .dock-b.on{flex:1 1 0;flex-direction:column;gap:2px;min-width:0;height:var(--dock-h);
+  padding:var(--s1) 0 0;border:0;border-radius:0;background:transparent;color:var(--dim)}
+.dock-b.on{color:var(--accentHi)}
+.dock-b svg{width:24px;height:24px}
+.dock-l,.dock-b.on .dock-l,[dir="rtl"] .dock-b.on .dock-l{max-width:100%;opacity:1;margin:0;font-size:11px;font-weight:600;letter-spacing:0}
+.dock-hl{visibility:hidden}
 </style>
 </head>
 <body>

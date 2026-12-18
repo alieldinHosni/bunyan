@@ -54,7 +54,9 @@ function register(){
      at the top right, and back returns there. */
   /* Settings → Test haptics: the press has already ticked (app.js); nothing else to do. */
   key("hapttest",function(){return;});
-  key("prof",function(){if(V.tab==="profile")return;pushNav();V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
+  /* Profile is a tab now (the redesign, 18 Dec): the person at the top of Training goes
+     there as the tab bar does, a fresh start rather than a step in. */
+  key("prof",function(){if(V.tab==="profile")return;resetNav();V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
   /* Food's old sections: today is the Food page; the plan, targets and foods of your
      own are planned in Coach → Nutrition. */
   key("fsec",function(D){if(D.fsec==="today"){if(V.sheet)closeSheet();resetNav();V.tab="food";V.fdate=null;V.train="days";

@@ -39,6 +39,7 @@ import {render, syncKeyboard} from "./ui/render.js";
 import {vTrain} from "./ui/views/train.js";
 import {vFood} from "./ui/views/food.js";
 import {vCoach} from "./ui/views/coach.js";
+import {vProfile} from "./ui/views/profile.js";
 import {vProgress} from "./ui/views/progress.js";
 import {initScrub} from "./ui/scrub.js";
 import {isolateNums} from "./i18n/bidi.js";
@@ -280,10 +281,10 @@ function ptabSet(k,v){if(k==="tplan")V.tplan=v;else if(k==="fplan")V.fplan=v;els
 /* The dock's tabs, swiped between on their own pages (owner, 4 Nov): four, or in Simple
    mode the two it shows (owner, 25 Nov: swiped from Food the page went to Coach, which
    Simple mode sends back to Training, and the pages jumped). */
-var ALLTABS=["train","food","coach","progress"];
+var ALLTABS=["train","food","progress","coach","profile"];
 function mtabs(){return ALLTABS.filter(function(k){return k!=="coach"&&k!=="progress"||featOn(k);});}
 /* Each main tab's own page's picture (js/ui/render.js groundOf, at a tab's root). */
-var GROUND={train:"home",food:"food",coach:"coach",progress:"progress"};
+var GROUND={train:"home",food:"food",coach:"coach",progress:"progress",profile:"profile"};
 /* A main tab's own page: what a tap on its dock button opens. */
 function atRoot(){
   if(V.sheet||V.coach||V.assess||V.pcheck)return false;
@@ -310,7 +311,7 @@ initExSwipe({
       var nt=mtabs()[mtabs().indexOf(V.tab)+step];if(!nt)return null;
       var keep={},hm="";ROOTV.forEach(function(f){keep[f]=V[f];});
       asRoot(nt);
-      try{hm=nt==="train"?vTrain():nt==="food"?vFood():nt==="coach"?vCoach():vProgress();}catch(e){hm="";}
+      try{hm=nt==="train"?vTrain():nt==="food"?vFood():nt==="coach"?vCoach():nt==="profile"?vProfile():vProgress();}catch(e){hm="";}
       ROOTV.forEach(function(f){V[f]=keep[f];});
       if(S.prefs&&S.prefs.lang==="ar")hm=isolateNums(hm);
       return hm||null;}

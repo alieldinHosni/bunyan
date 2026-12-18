@@ -3283,6 +3283,8 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "IU": "وحدة دولية",
 "l": "لتر"
 };
+/* The tab bar's short word for Profile (js/ui/dock.js, 18 Dec). */
+if(!("Profile " in AR))AR["Profile "]="الملف";
 /* The account and the commitment board (js/ui/cloudsheets.js, 17 Dec). */
 if(!("just now" in AR))AR["just now"]="الآن";
 if(!("{n} min ago" in AR))AR["{n} min ago"]="قبل {n} دقيقة";

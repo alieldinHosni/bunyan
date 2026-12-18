@@ -63,20 +63,10 @@ function where(){return S.active&&V.tab==="train"&&V.train!=="hub"?"workout":(SU
 
 /* ---- where the launcher may sit ------------------------------------------------------ */
 function fabShown(){
-  if(!featOn("coach"))return false;
-  if(V.coach||V.sheet||V.chat)return false;
-  /* The keyboard up hides it, as it hides the dock — but not the panel's own field's:
-     closing while typing (a tap in the panel keeps the field's focus, bindPanel), the
-     field goes with the panel. */
-  if(typeof document!=="undefined"&&document.body.classList.contains("kb")){
-    var ae=document.activeElement;if(!(ae&&ae.id==="chatq"))return false;}
-  /* Wherever the dock is, the coach is (owner, 28 Oct: "available anywhere the dock is
-     available"): only a live workout or run puts the dock away (render.js body.focus),
-     and there the workout's ⋯ menu opens the coach. */
-  /* Nor during the first run's assessment, where the dock is away too (render.js). */
-  if(V.assess&&!S.onboarded)return false;
-  return !(V.tab==="train"&&!V.assess&&((!!S.active&&V.train!=="hub")||(!!S.run&&!S.active)));}
-
+  /* The redesign (owner, 18 Dec): Coach is a tab in the tab bar, with its ask box at the
+     top, and the floating button is gone. The panel it opened is the conversation still,
+     opened from the Coach tab and the workout's menu. */
+  return false;}
 /* The coach's mark: a speech outline with the coach's whistle line, on the dock's grid. */
 var MARK='<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4z"/><path d="M8.5 10.75h7"/></svg>';
 

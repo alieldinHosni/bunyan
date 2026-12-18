@@ -18,7 +18,6 @@ import {glyph} from "../glyphs.js";
 import {state as smartState} from "../smartcoach.js";
 import {avatar, backupState, memCount} from "../settings.js";
 import {art} from "../art.js";
-import {backArrow} from "../nav.js";
 import {simple} from "../simple.js";
 import {featOn} from "../../engine/feat.js";
 
@@ -44,7 +43,8 @@ function vProfile(){
      screen, and the card offers to set a real one. */
   var unnamed=!pf.name||pf.name==="Me",name=unnamed?t("Me"):pf.name,kg=lastWeight()||p.weight;
 
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Profile"))+'</h1></div>';
+  /* A tab of its own (the redesign, 18 Dec): a large title, as every tab has. */
+  var h='<div class="thead"><div><h1>'+esc(t("Profile"))+'</h1></div></div>';
 
   /* Who: the picture in its orbit (tap it for the photo or the initial), the name, the
      goal and the program, and what of the body has been entered: one door to You, where

@@ -33,7 +33,11 @@ var ICON={
      scaled to the dock's 22, round-capped where the others are cut square (a brain has
      no corners; index.html, the dock). The coach itself is the floating button now
      (js/ui/coachfab.js). */
-  coach:'<g transform="scale(.9167)"><path d="M6.2 15.2C4 14.4 2.8 12.2 3.2 9.8C3.6 6.6 6.4 4.1 10 3.6C13.8 3.1 17.6 4.4 19.6 7.2C21.2 9.4 21.2 12.4 19.8 14.2"/><path d="M6.2 15.2C8 15.9 10.6 16 12.6 15.4C13.6 15.1 14.4 15 15.2 15.1"/><path d="M15.2 15.1C15.2 17.3 16.9 18.9 18.8 18.5C20.5 18.1 21.2 16.2 20.2 14.6C19.6 13.8 18.6 13.6 17.6 13.9"/><path d="M13.1 15.6C13.4 17.4 13.8 19 14.4 20.6"/><path d="M6.4 12.6C8.6 11.4 11.4 11.2 13.8 12.4"/><path d="M12.6 3.5C11.8 5.2 13 6.6 12 8.6"/><path d="M6.2 6.6C7.6 7 8.2 8.2 7.6 9.6"/><path d="M16.4 5.2C15.8 6.6 16.8 7.8 18.4 8"/><path d="M15.2 10.2C16.6 10 17.8 10.8 18.4 12"/></g>'
+  /* The redesign's tab bar (18 Dec): Coach is where the conversation is now, so a speech
+     outline with the coach's line; Profile is a person. */
+  coach:'<path d="M3.67 5h14.66v9.6H10.1l-4.1 3.2v-3.2H3.67z"/><path d="M7.8 9.8h6.4"/>',
+  profile:'<circle cx="11" cy="7.3" r="3.6"/><path d="M3.7 19.3c.9-3.7 3.7-5.6 7.3-5.6s6.4 1.9 7.3 5.6"/>',
+  brain:'<g transform="scale(.9167)"><path d="M6.2 15.2C4 14.4 2.8 12.2 3.2 9.8C3.6 6.6 6.4 4.1 10 3.6C13.8 3.1 17.6 4.4 19.6 7.2C21.2 9.4 21.2 12.4 19.8 14.2"/><path d="M6.2 15.2C8 15.9 10.6 16 12.6 15.4C13.6 15.1 14.4 15 15.2 15.1"/><path d="M15.2 15.1C15.2 17.3 16.9 18.9 18.8 18.5C20.5 18.1 21.2 16.2 20.2 14.6C19.6 13.8 18.6 13.6 17.6 13.9"/><path d="M13.1 15.6C13.4 17.4 13.8 19 14.4 20.6"/><path d="M6.4 12.6C8.6 11.4 11.4 11.2 13.8 12.4"/><path d="M12.6 3.5C11.8 5.2 13 6.6 12 8.6"/><path d="M6.2 6.6C7.6 7 8.2 8.2 7.6 9.6"/><path d="M16.4 5.2C15.8 6.6 16.8 7.8 18.4 8"/><path d="M15.2 10.2C16.6 10 17.8 10.8 18.4 12"/></g>'
 };
 /* id, what a screen reader announces, and the word beside the icon when its tab is on.
    The names are the sections', not the icons'; each label is the start of its
@@ -42,8 +46,11 @@ var ICON={
 function items(){
   /* Simple mode drops Coach and Progress unless turned back on for it (js/engine/feat.js). */
   return [
-  ["train",t("Training"),t("Train")],["food",t("Food"),t("Food")],["coach",t("Coach"),t("Coach")],
-  ["progress",t("Progress"),t("Progress")]].filter(function(it){return it[0]!=="coach"&&it[0]!=="progress"||featOn(it[0]);});}
+  /* The tab bar (owner, 18 Dec, the redesign): Training, Food, Progress, Coach, Profile,
+     each with its name under it. "Profile " (the space) is the tab's short word in
+     Arabic, الملف: the title's الملف الشخصي does not fit a fifth of the screen. */
+  ["train",t("Training"),t("Training")],["food",t("Food"),t("Food")],["progress",t("Progress"),t("Progress")],
+  ["coach",t("Coach"),t("Coach")],["profile",t("Profile"),t("Profile ").trim()]].filter(function(it){return it[0]!=="coach"&&it[0]!=="progress"||featOn(it[0]);});}
 
 var built=null;   /* the label set the markup was written with */
 
