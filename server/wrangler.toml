@@ -4,10 +4,12 @@ main = "worker.js"
 compatibility_date = "2025-11-01"
 
 [vars]
-# The app's host name and origin. Fill these in before the first deploy: a passkey is
-# made for RP_ID and works only there.
-RP_ID = "REPLACE-with-the-app-host-name"
-ORIGINS = "https://REPLACE-with-the-app-host-name"
+# The app's host name and origin: GitHub Pages (owner, 18 Dec: the app stays there).
+# A passkey is made for RP_ID and works only there, so these do not change once people
+# have accounts. Every Pages site of this GitHub account shares this origin: only Bunyan
+# should be published under it while the board is in use.
+RP_ID = "alieldinhosni.github.io"
+ORIGINS = "https://alieldinhosni.github.io"
 RP_NAME = "Bunyan"
 
 [[d1_databases]]

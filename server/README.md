@@ -22,6 +22,11 @@ at once.
 
 ## Passkeys and the app's address
 
+The app stays on GitHub Pages (owner, 18 Dec). On the free plan, GitHub Pages
+publishes only a **public** repository. Keep it public, and keep `source/` out of it,
+as `CLAUDE.md` says.
+
+
 A passkey is made for one web address (`RP_ID`) and works only there. Decide where the
 app will live **before** people make accounts. If the app moves later, for example from
 `name.github.io` to Cloudflare Pages, everyone has to make a new passkey.
@@ -49,9 +54,8 @@ Nothing is installed into the project; there is no `package.json`.
    npx wrangler d1 execute bunyan --remote --file=server/schema.sql
    ```
 
-4. In `server/wrangler.toml`, set `RP_ID` to the app's host name (for example
-   `yourname.github.io`, or `bunyan.pages.dev`). Set `ORIGINS` to its full origin
-   (`https://…`).
+4. `server/wrangler.toml` already has `RP_ID` and `ORIGINS` set to the app's GitHub
+   Pages address. Change them only if the app moves, and before anyone makes an account.
 
 5. Deploy:
 
