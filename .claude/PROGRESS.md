@@ -5764,3 +5764,20 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - Every Pages site of this GitHub account shares that origin: only Bunyan should be published there while the board is in use.
 - GitHub Pages on the free plan needs the repository public.
 - Left for the owner: steps 1–3 and 5 of server/README.md, then the Worker's address in `js/data/cloud.js` (with the version bump).
+
+## The simple look, step 1 of 3 (3.30, owner 18 Dec)
+
+- **Asked:** "enhance its experience, graphics, design, buttons, everything to look like a perfect, simple app".
+- **Prototype first:** built in Claude as an artifact (https://claude.ai/artifact/S4zJ6TkvnzecqMBZR1HK5n). The owner approved it: "Bring it into Bunyan".
+- **Step 1 is the look:** one layer at the end of the stylesheet, "The simple look". No markup or layout changes.
+  - One typeface, the phone's own: `-apple-system` / SF Pro and SF Arabic, also for `--display`.
+  - A flat ground, and every card a solid `--raised` with no outline, glass, shadow or glow. `--ground`, `--card`, `--card-edge` and `--shadow-card` are set on `html:root[…]`, which outranks the theme blocks.
+  - `--accent-deep` is set to `--accent` and `--accent-glow` to transparent, so every two-tone fill is flat and nothing glows.
+  - Pictures (`#bgart`) and decorative drawings are hidden with visibility, not display, so whatever measures or animates them still works.
+  - Labels are in sentence case: the 91 uppercase rules are listed in one `:is()`.
+  - Large titles: 34 px, weight 800.
+  - Full-width buttons are rounded (`--r4`) and solid.
+  - Each theme keeps its colours.
+- **Next:**
+  - Step 2: a standard tab bar with Coach and Profile as tabs, and no floating chat button.
+  - Step 3: the workout and Food screens as in the prototype.
