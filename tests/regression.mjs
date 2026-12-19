@@ -2308,7 +2308,8 @@ await test("Coming back: an experienced lifter mostly off for months gets a phas
     V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:34,height:180,weight:92,days:4,wd:[],goal:"recomp",level:"experienced"});V.asd.step=A.STEPS.indexOf("level");V.assess=true;(await import("/js/ui/render.js")).render();});
   await pause(page,300);
   await page.tap('[data-as="lapse|off"]');await pause(page,200);
-  if(!/rebuild/.test(await page.textContent('#app')))throw new Error("no word on what coming back changes");
+  /* 3.35: no sentence under the choice (owner, 19 Dec); what coming back changes is the block and the card below. */
+  eq(await page.$eval('[data-as="lapse|off"]',e=>e.getAttribute("aria-pressed")),"true","Mostly off picked");
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});
   for(let i=0;i<20&&!(await page.$('[data-k="backcard"]'));i++)await pause(page,250);
   if(!(await page.$('[data-k="backcard"]')))throw new Error("no Coming back card");
