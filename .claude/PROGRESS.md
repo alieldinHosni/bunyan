@@ -5888,3 +5888,16 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - Opening another exercise starts on About.
 - **The workout's head:** the stage keeps 8 px more room, so the steppers stay in the bottom half with the phone's shorter type (WP-3). The timer stays in ⋯: a tappable clock would be a fifth control in the header.
 - **A glitch found and fixed (also in 3.33):** in Black, turning the frosting off everywhere left sheets see-through, showing the page behind. Pages stay flat (#app has none in any theme); overlays keep it, and Black's sheets are solid graphite.
+
+## The assessment, restyled (3.35, owner 19 Dec)
+
+- **Asked:** "there are other parts in the screenshots … like the body figures, and the style of the assessment … taken and enhanced".
+- **Every question:** the question large and bold; each choice a full-width tile with a ring at its end that fills when picked (no side bar); chips taller, a picked one in the theme's action colour; Next held at the bottom of the screen with the page fading under it (`.as-nav` sticky).
+- **About you:** sex as two tiles; age, height and weight each a large number with a ruler under it to slide (js/ui/ruler.js). The field stays the control: the ruler writes it and sends an input event, typing (the app's keypad) moves the ruler, and nothing re-renders. kg / lb beside the weight (the existing `setunit`); the draft stays in kilograms. An empty field leaves the ruler at a usual figure and writes nothing until it moves, so no value is assumed. The ruler is drawn left to right in Arabic too, like the numbers on it.
+- **What to bring up:** the whole body, front and back, above the rows, the picks lit; a muscle on the figure is a tap (js/data/bodymap.js `bodySvg` takes a tap function per side, `shapeOwner` names the muscle a shape belongs to; app.js answers `path[data-asm]`). The rows stay the way to every part and for a screen reader. In Arabic the labels keep front under the front view.
+- **No sentences under the choices** (owner, 19 Dec: "no unnecessary message beside or beneath each button … this makes it look like an AI app, not professional"):
+  - a choice is its name, with a picture: an icon for each goal and place to train (a new `home` glyph), bars of 1–4 for experience and for how active the day is; its old description is kept as `aria-description` only;
+  - the questions keep their title; a sub-line stays only where it is an instruction (goals and focus: "Up to three", the squat check's how-to);
+  - the textbook's figures that were sentences are now a word on the chip they cover: sessions a week for the level (KB.frequency) and hours of sleep (KB.sleep) say "Recommended";
+  - kept, because they are safety: the doctor line once a health question is ticked, the over-45 line, the conditions line once one is picked, and the result page's disclaimer.
+- **Tests:** a new regression test (ruler ↔ field, pounds, the sticky Next, figure taps, Arabic labels); the focus helper now taps the rows (`.asreg`), since the figure carries the same keys; the three checks that read removed sentences now check the same facts on screen (the fixed days shown picked, the Recommended chips).

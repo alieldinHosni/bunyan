@@ -63,9 +63,10 @@ async function open(o={}){
   return {ctx,page,errs};
 }
 /* A muscle to bring up, as a person picks it: its row opened first when it is folded. */
+/* The rows under the body figure (3.35): the figure carries data-asm too, on its muscles. */
 const focusTap=async(page,id)=>{const m=id.split(".")[0];
-  await page.evaluate(m=>{const c=document.querySelector('[data-asm="focus|'+m+'"]'),d=c&&c.closest("details");if(d)d.open=true;},m);
-  await page.tap('[data-asm="focus|'+id+'"]');};
+  await page.evaluate(m=>{const c=document.querySelector('.asreg [data-asm="focus|'+m+'"]'),d=c&&c.closest("details");if(d)d.open=true;},m);
+  await page.tap('.asreg [data-asm="focus|'+id+'"]');};
 const ev=(page,expr)=>page.evaluate(async e=>{const S=(await import("/js/state.js")).S;const V=(await import("/js/ui/view.js")).V;return eval(e);},expr);
 const pause=(page,ms=300)=>page.waitForTimeout(ms);
 /* The dock as a thumb taps it. page.tap first scrolls its target into view, and for a
@@ -1936,13 +1937,14 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   await go("week");
   for(const n of [1,3,5])await page.tap('[data-asm="wd|'+n+'"]'),await pause(page,150);
   eq(await ev(page,"[V.asd.days,V.asd.wd.slice().sort()]"),[3,[1,3,5]],"three fixed days are three days a week");
-  if(!/built on these days/i.test(await page.textContent(".as")))throw new Error("no word that the week is built on the days");
+  /* 3.35: no sentence under the days (owner, 19 Dec); the days picked are the days shown on. */
+  eq(await page.$$eval('.as [data-asm^="wd|"][aria-pressed="true"]',a=>a.map(e=>e.dataset.asm).sort()),["wd|1","wd|3","wd|5"],"the fixed days shown picked");
   await go("focus");
   for(const m of ["Chest","Back","Glutes","Calves"])await focusTap(page,m),await pause(page,150);
   eq(await ev(page,"V.asd.focus"),["Chest","Back","Glutes"],"up to three to bring up");
   await go("sleep");
   await page.tap('[data-as="stress|high"]');await pause(page,150);
-  if(!/bottom of its range/.test(await page.textContent(".as")))throw new Error("no word on slower recovery");
+  /* 3.35: no sentence under the choice; what high stress does is in the plan it builds (below). */
   await go("result");
   for(let i=0;i<20&&!(await page.$('.as-split'));i++)await pause(page,250);
   eq(await page.textContent('.as-split'),"Built for you","the week built for them is the plan shown");
@@ -1977,9 +1979,10 @@ await test("Assessment health questions: a ticked one keeps the plan to low and 
   eq(r,[true,false],"intervals only without a health flag");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
     V.asd=A.draftFrom();V.asd.level="new";V.asd.step=A.STEPS.indexOf("week");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page);
-  if(!/2–3 sessions a week/.test(await page.textContent(".as")))throw new Error("no sessions-a-week guidance");
+  /* The book's sessions a week, now a word on the days it covers (3.35). */
+  eq(await page.$$eval('.as .asdays .aschip.rec',a=>a.map(e=>e.dataset.as)),["days|2","days|3"],"the textbook's 2–3 sessions a week marked Recommended");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("sleep");(await import("/js/ui/render.js")).render();});await pause(page);
-  if(!/7 to 9 hours a night/.test(await page.textContent(".as")))throw new Error("no sleep guidance");
+  eq(await page.$$eval('.as .aschip.rec',a=>a.map(e=>e.dataset.as)),["sleep|8"],"the book's 7 to 9 hours marked Recommended");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("health");(await import("/js/ui/render.js")).render();});await pause(page);
   await page.tap('[data-asm="health|chest"]');await pause(page);
   if(!/low and moderate effort/.test(await page.textContent(".as")))throw new Error("no word on a ticked health question");
@@ -4686,6 +4689,38 @@ await test("One way a page moves (owner, 10 Nov: the motion and the background d
   /* One curve for every route (js/ui/transit.js). */
   eq(await page.evaluate(async()=>{const T=await import("/js/ui/transit.js");return [T.PAGE.ease,T.gestureMs(0,400),T.gestureMs(390,400)];}),["cubic-bezier(0.22, 1, 0.36, 1)",300,180],"one curve (300 ms since 18 Dec); the whole time from a tap, what is left from a finger");
   await page.evaluate(()=>sessionStorage.removeItem("bunyan:ownback"));
+});
+await test("Assessment look (3.35): height and weight on a ruler that writes the field and follows typing, kg or lb beside it; the body figure lights the picks and a muscle on it is a tap; Next held at the bottom; in Arabic the figure keeps front on the left",async page=>{
+  const go=async(step)=>{await page.evaluate(async st=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd.step=A.STEPS.indexOf(st);(await import("/js/ui/render.js")).render();},step);await pause(page,300);};
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,days:3,wd:[],goal:"gain",gear:"gym",focus:[]});V.assess=true;});
+  await go("you");
+  eq(await page.$$eval('#app .asrul',a=>a.map(r=>[r.dataset.rul,r.dataset.at])),[["as_age","30"],["as_height","180"],["as_weight","82"]],"each ruler starts at its field's value");
+  /* Slid by ten ticks: the weight's field and the draft follow, in half kilograms. */
+  await page.$eval('.asrul[data-rul="as_weight"]',r=>{r.scrollLeft+=10*8;});await pause(page,200);
+  eq(await page.evaluate(()=>document.getElementById("as_weight").value),"87","the field shows the ruler's value");
+  eq(await ev(page,"V.asd.weight"),87,"and the draft has it, in kilograms");
+  await page.fill('#as_height','172');await pause(page,150);
+  eq(await page.$eval('.asrul[data-rul="as_height"]',r=>[r.dataset.at,Math.round(r.scrollLeft)]),["172",520],"typing moves the ruler");
+  await page.tap('#app [data-setunit="lb"]');await pause(page,300);
+  eq(await page.evaluate(()=>[document.getElementById("as_weight").value,document.querySelector('.asrul[data-rul="as_weight"]').dataset.min]),["191.8","66"],"pounds: the field and its ruler in pounds");
+  eq(await ev(page,"[V.asd.weight,S.prefs.unit]"),[87,"lb"],"the draft stays in kilograms");
+  await page.tap('#app [data-setunit="kg"]');await pause(page,300);
+  /* Next at the bottom of the screen, over the page. */
+  const nav=await page.$eval('#app .as-nav',e=>[getComputedStyle(e).position,Math.round(e.getBoundingClientRect().bottom)<=innerHeight]);
+  eq(nav,["sticky",true],"Next is held in reach");
+  await go("focus");
+  eq(await page.$$eval('#app .asfig path.p',a=>a.length),0,"nothing lit before a pick");
+  await page.$eval('#app .asfig .bm-f path[data-asm="focus|Chest"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
+  await page.$eval('#app .asfig .bm-b path[data-asm="focus|Glutes"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
+  eq(await ev(page,"V.asd.focus"),["Chest","Glutes"],"a muscle on the figure is a pick");
+  eq(await page.$$eval('#app .asfig path.p',a=>[...new Set(a.map(p=>p.dataset.asm))].sort()),["focus|Chest","focus|Glutes"],"the picks lit on the figure");
+  eq(await page.$eval('.asreg [data-asm="focus|Chest"]',e=>e.classList.contains("on")||!!e.closest(".asfm.on")||e.closest("details").querySelector(".asfm.on")!==null),true,"and on its row");
+  await page.$eval('#app .asfig .bm-f path[data-asm="focus|Chest"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
+  eq(await ev(page,"V.asd.focus"),["Glutes"],"tapped again: taken off");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  eq(await page.$eval('#app .asfbody-k',k=>{const s=[...k.children];return s[0].getBoundingClientRect().left<s[1].getBoundingClientRect().left&&s[0].textContent==="الأمام";}),true,"Arabic: front stays under the front view, on the left");
 });
 await test("The app's own number keypad (owner, 10 Nov: sheets with a field bounce as the keyboard comes and goes)",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("weigh");});await pause(page,400);

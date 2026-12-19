@@ -115,15 +115,22 @@ function classes(lit){
     (to.f||[]).forEach(function(s){if(rank(c)>rank(f[s]))f[s]=c;});
     (to.b||[]).forEach(function(s){if(rank(c)>rank(b[s]))b[s]=c;});});
   return {f:f,b:b};}
-function paths(list,on){
+/* tap(shape): attributes for a shape that answers a tap (the assessment's focus figure),
+   or "" for one that does not. */
+function paths(list,on,tap){
   return list.map(function(x){
-    return '<path class="'+(BODY[x[0]]?"b":"m"+(on[x[0]]?" "+on[x[0]]:""))+'" d="'+x[1]+'"/>';}).join("");}
+    var a=!BODY[x[0]]&&tap?tap(x[0]):"";
+    return '<path class="'+(BODY[x[0]]?"b":"m"+(on[x[0]]?" "+on[x[0]]:""))+'"'+(a?" "+a:"")+' d="'+x[1]+'"/>';}).join("");}
+/* The first of these muscles that a shape belongs to, or null. */
+function shapeOwner(shape,side,muscles){
+  for(var i=0;i<muscles.length;i++){var to=MAP[muscles[i]];if(to&&(to[side]||[]).indexOf(shape)>=0)return muscles[i];}
+  return null;}
 /* The two views as one drawing. label is what a screen reader hears. */
-function bodySvg(lit,label,cls){
+function bodySvg(lit,label,cls,tapF,tapB){
   var c=classes(lit);
   return '<svg class="bmap'+(cls?" "+cls:"")+'" viewBox="0 0 1448 1448" '
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
-   +' focusable="false"><g class="bm-f">'+paths(FRONT,c.f)+'</g><g class="bm-b">'+paths(BACK,c.b)+'</g></svg>';}
+   +' focusable="false"><g class="bm-f">'+paths(FRONT,c.f,tapF)+'</g><g class="bm-b">'+paths(BACK,c.b,tapB)+'</g></svg>';}
 function onMap(m){return !!MAP[m];}
 /* One side, framed on part of the body: side "f" or "b", region "upper" (shoulders to
    hips) or "legs" (hips to ankles). For a muscle's picture where the whole body would
@@ -135,4 +142,4 @@ function bodyView(lit,side,region,label,cls){
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
    +' focusable="false"><g>'+(side==="b"?paths(BACK,c.b):paths(FRONT,c.f))+'</g></svg>';}
 
-export {bodySvg, bodyView, onMap, classes};
+export {bodySvg, bodyView, onMap, classes, shapeOwner};

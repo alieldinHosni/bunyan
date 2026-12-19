@@ -3407,6 +3407,9 @@ if(!("Something went wrong on the server. Try again later." in AR))AR["Something
 if(!("Not loaded yet." in AR))AR["Not loaded yet."]="لم يُحمَّل بعد.";
 if(!("Nobody is on the public board yet." in AR))AR["Nobody is on the public board yet."]="لا أحد على اللوحة العامة بعد.";
 if(!("Nobody in this group has figures yet." in AR))AR["Nobody in this group has figures yet."]="لا أرقام لأحد في هذه المجموعة بعد.";
+/* 3.35: the assessment's body figure, front and back. */
+AR["Front side"]="الأمام";AR["Back side"]="الخلف";
+if(!("Recommended" in AR))AR["Recommended"]="موصى به";AR["Up to three. The first is your main goal."]="حتى ثلاثة. الأول هو هدفك الرئيسي.";AR["Up to three muscles."]="حتى ثلاث عضلات.";
 /* Coaching cues (js/knowledge/cues.js AR) join the dictionary; the app's own strings win on a clash. */
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */

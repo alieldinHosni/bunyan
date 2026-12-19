@@ -28,6 +28,7 @@ import {applyLook} from "./theme.js";
 import {bindExSwipe} from "./exswipe.js";
 import {bindMore} from "./more.js";
 import {syncFigs} from "./fig3d.js";
+import {syncRulers} from "./ruler.js";
 import {syncBgArt} from "./bgart.js";
 import {startArts} from "./art.js";
 import {PAGE, settle} from "./transit.js";
@@ -361,6 +362,7 @@ function render(){
   /* The live 3D figures: new ones start, kept ones carry on, gone ones let go of the
      graphics card (js/ui/mannequin.js). */
   syncFigs();
+  syncRulers();
   /* The drawings: each draws in once a screen, carried on through re-renders (js/ui/art.js). */
   startArts(view,swipedIn);
   /* A page that came in by a swipe was already on the screen, in the copy the finger
