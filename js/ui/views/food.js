@@ -3,6 +3,7 @@
    dashboard, node 13:12, and one meal's detail, node 13:118), My Foods (the meals you
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
+import {phead} from "../phead.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tl, tu} from "../../i18n/dict.js";
@@ -80,9 +81,7 @@ function vFood(){
   if(V.fplan)return vFoodPlan();
   if(V.meal)return vMeal(dsel,V.meal);
   /* The drawing is the page's: a baladi loaf and a palm frond at the header's edge. */
-  var h='<div class="thead fthead"><div><h1>'+t("Food")+'</h1>'
-   +'<p class="thead-s">'+t("Fuel your progress")+'</p></div>'
-   +art("loaf",{cls:"fthead-art"})+'</div>';
+  var h=phead(t("Food"),[],{k:"phead-food",cls:"fthead",art:art("loaf",{cls:"fthead-art"})});
   return h+vFoodToday(dsel);}
 /* ---- Food's plan page ---------------------------------------------------------------
    Where eating is planned: the day's meal plan and the daily targets, two tabs swiped

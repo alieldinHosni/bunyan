@@ -1103,7 +1103,7 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   await pause(page,1000);
   await tapTab(page,"profile");await pause(page);
   if(!(await page.$eval('[data-sheet="set_app"]',e=>e.textContent)).includes("BUNYAN Red"))throw new Error("the Profile row does not name the theme");
-  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#F2F2F7","the status bar takes the theme's ground");
+  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#FFFFFF","the status bar takes the theme's ground: light mode is a white page (owner, 19 Dec)");
 });
 /* The icon follows the theme unless one is chosen; a chosen one stays through a change
    of theme and a reload (it is applied before the app runs, with the theme). */
@@ -1139,10 +1139,10 @@ await test("Themes: every theme and mode uses its reference colours exactly",asy
     return out;});
   /* Red is red on night navy since 26 Oct (the owner's reference): Signal Red, white labels. */
   eq(r["red-dark"],["#E7172E","#03060F","#FFFFFF","#081224"],"Signal Red on night navy, white on red");
-  eq(r["red-light"].slice(0,3),["#E7172E","#F2F2F7","#FFFFFF"],"Apple's light grey ground (owner, 30 Nov), Signal Red");
+  eq(r["red-light"].slice(0,3),["#E7172E","#FFFFFF","#FFFFFF"],"a white page in light mode (owner, 19 Dec), Signal Red");
   eq(r["blue-dark"].slice(0,3),["#8AB0EC","#070B1A","#070B1A"],"Sky Blue on Night Navy");
-  eq(r["mono-dark"].slice(0,3),["#DCE7E4","#0D1A1B","#142E33"],"Sage: sage-white on the deep sage ground");
-  eq(r["mono-light"].slice(0,3),["#142E33","#D2DBDA","#F2F6F5"],"Sage: the reference's deep slate on sage");
+  eq(r["mono-dark"],["#FFFFFF","#000000","#000000","#1C1C1E"],"Black: white on black, graphite cards (owner, 19 Dec)");
+  eq(r["mono-light"],["#000000","#FFFFFF","#FFFFFF","RGB(242,242,247)"],"Black, light: black on white, the system's pale grey cards");
 });
 await test("Themes: Pink became Blue; a profile that chose Pink opens in Blue, from the first paint",async page=>{
   eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"blue","the app shows Blue");
@@ -1165,7 +1165,7 @@ await test("Themes: the rest band takes the theme in light mode, with readable f
   await startWorkout(page);await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,900);
   const r=await page.evaluate(()=>{const v=document.getElementById("restDig"),b=v&&v.closest(".rb");
     return v?[getComputedStyle(v).color,getComputedStyle(b).backgroundColor,!document.getElementById("rest").firstChild]:null;});
-  eq(r,["rgb(19, 38, 39)","rgba(236, 242, 241, 0.78)",true],"Sage light's text on its card glass; no full-screen rest");
+  eq(r,["rgb(0, 0, 0)","rgb(242, 242, 247)",true],"Black light's black type on its pale grey card; no full-screen rest");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
 await test("Themes: each place stands on its own picture, under the glass, faint in light mode",async page=>{
   const look=()=>page.evaluate(()=>{const g=document.getElementById("bgart"),a=g&&g.querySelector(".art.photo");
@@ -1205,25 +1205,34 @@ await test("Themes: the mark is the theme's own colour, and so is the icon",asyn
   eq(r[1],"icon-180.png","Blue's icon");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.palette="mono";(await import("/js/ui/render.js")).render();});await pause(page,300);
   r=await look();
-  if(!/220, 231, 228/.test(r[0]))throw new Error("the mark is not Sage's: "+r[0]);
-  eq(r[1],"icon-mono-180.png","Sage's icon");
+  if(!/255, 255, 255/.test(r[0]))throw new Error("the mark is not Black's white: "+r[0]);
+  eq(r[1],"icon-mono-180.png","Black's icon");
   /* The icons are real files, the size the phone asks for. */
   for(const f of ["icon-180.png","icon-red-180.png","icon-mono-180.png"]){
     const png=fs.readFileSync(new URL("../"+f,import.meta.url));
     eq([png.readUInt32BE(16),png.readUInt32BE(20)],[180,180],f);}
 });
-await test("Themes: Sage light, as the reference: white type on the ground, deep slate on the glass",async page=>{
+await test("Themes: Black (owner, 19 Dec): the phone's own type, a plain ground with no photograph or frosted glass, pill buttons, black type on white in light mode",async page=>{
   await tapTab(page,"progress");await pause(page);
   const c=await page.evaluate(()=>{const col=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).color:null;};
-    return [col(".thead h1"),col(".pglbl h2"),col(".pgcard,.pgstat,.card")];});
-  eq(c.slice(0,2),["rgb(255, 255, 255)","rgb(255, 255, 255)"],"the title and the section heading");
-  eq(c[2],"rgb(19, 38, 39)","a card's type");
-  /* The dock is the reference's: a slate bar, white buttons, the open tab a white pill
-     (once its change of tab, --m-tab, has played). */
+    const any=[...document.querySelectorAll("#app *")].some(e=>{const cs=getComputedStyle(e);return (cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none");});
+    const bg=document.getElementById("bgart");
+    return [col(".phead-t"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
+      getComputedStyle(document.body).fontFamily.split(",")[0].trim()];});
+  eq(c.slice(0,2),["rgb(0, 0, 0)","rgb(0, 0, 0)"],"the title and a card's type");
+  eq(c[3],"none","no photograph");
+  eq(c[4],false,"no frosted glass");
+  eq(c[5],"-apple-system","the phone's own type");
   await pause(page,500);
-  /* The pill is the shape that travels between tabs (js/ui/dock.js), under the open one. */
-  eq(await page.$eval("nav .dock-hl",e=>getComputedStyle(e).backgroundColor),"rgb(255, 255, 255)","the open tab");
+  eq(await page.$eval("nav .dock-hl",e=>getComputedStyle(e).backgroundColor),"rgb(0, 0, 0)","the open tab a black pill");
+  const btn=await page.evaluate(()=>{const b=document.querySelector("#app .btn:not(.g):not(.d):not(.sm)");return b?[getComputedStyle(b).backgroundImage,getComputedStyle(b).backgroundColor,getComputedStyle(b).color]:null;});
+  if(btn)eq(btn,["none","rgb(0, 0, 0)","rgb(255, 255, 255)"],"the action: a flat black pill, white label");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
+await test("Themes: Black, dark: white action with a black label on a black page",async page=>{
+  await tapTab(page,"train");await pause(page,600);
+  const r=await page.evaluate(()=>{const b=document.querySelector("#app [data-startday].btn");return [getComputedStyle(b).backgroundColor,getComputedStyle(b).color,getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()];});
+  eq(r,["rgb(255, 255, 255)","rgb(0, 0, 0)","#000000"],"white pill, black label, black ground");
+},{prefs:{palette:"mono"}});
 await test("Themes: the stylesheet names no colour outside the theme blocks",async page=>{
   const bad=await page.evaluate(async()=>{
     const html=await (await fetch("/index.html")).text();
@@ -4368,7 +4377,7 @@ await test("Coach (owner, 9 Nov review): the month reviewed in its first days, i
   const before=await ev(page,"S.activeProgram");
   await page.tap('.mocard [data-modo="emphasis"]');await pause(page,700);
   eq(await ev(page,"[S.profile.goals2,S.programs.filter(p=>p.id===S.activeProgram)[0].days.filter(d=>d.ex.length).map(d=>d.goal).filter(Boolean).length>0]"),[["strength"],true],"strength added and the week rebuilt with days of each goal");
-  if(!/Build muscle \+ Get stronger/.test(await page.textContent('.chead')))throw new Error("the header does not name both goals");
+  if(!/Build muscle \+ Get stronger/.test(await page.textContent('.phead-sub')))throw new Error("the header does not name both goals");
   await page.tap('.toast-undo');await pause(page,500);
   eq(await ev(page,"[S.profile.goals2===undefined||S.profile.goals2.length===0,S.activeProgram]"),[true,before],"Undo: as it was");
   if(!/weeks? kept/.test(await page.textContent('.cweek2')))throw new Error("the strip still counts days");
@@ -7116,7 +7125,9 @@ await test("Progress: the controls carry icons, the halves are a figure with the
   await tapTab(page,"progress");await pause(page);
   /* Four views do not fit with their icons (5 Nov): the words alone, each whole. */
   eq(await page.$$eval('.pgtabs2 .seg-b',a=>a.map(b=>[b.textContent,b.scrollWidth<=b.clientWidth+1])),[["Overview",true],["Strength",true],["Body",true],["Habits",true]],"each view's name, whole");
-  eq(await page.$eval('.thead-ic svg',e=>getComputedStyle(e).fill!=="none"),true,"the page's mark beside its name");
+  /* Since 19 Dec the page's header is the person, the name and its icons (js/ui/phead.js). */
+  eq(await page.$eval('.phead .phead-t',e=>e.textContent),"Progress","the page's name in its header");
+  eq(await page.$$eval('.phead [data-prof], .phead [data-recap]',a=>a.length),2,"the profile, and the month in review a tap away");
   await page.tap('[data-ptab="strength"]');await pause(page);
   eq(await page.$$eval('.pghalf .seg-b',a=>a.map(b=>[b.getAttribute("aria-label"),b.querySelectorAll(".seg-dim").length])),
     [["Whole body",0],["Upper body",1],["Lower body",1]],"one figure, the other half faint");
@@ -7765,7 +7776,7 @@ await test("Live figure: it takes the theme — light mode lights the stage, Sag
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.theme="dark";S.prefs.palette="mono";(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq((await mq(page))[0].look,"mono|dark");
   const mono=await probe(page);
-  eq(mono.red,0,"no red in Sage");
+  eq(mono.red,0,"no red in Black");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.palette="blue";(await import("/js/ui/render.js")).render();});await pause(page,400);
   const blue=await probe(page);
   eq(blue.red,0,"Blue lights the muscles in its own colour");
@@ -8189,7 +8200,7 @@ await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer
   const want=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,f=await import("/js/engine/formulas.js");
     let n=0;S.active.entries.forEach(e=>e.sets.forEach(x=>{if(!x.wu)n++;}));return [Math.round(f.sessionVolume(S.active)),n];});
   eq([+sum[1].replace(/[^\d]/g,""),+sum[2]],want,"volume and sets are the workout's");
-  await page.tap('[data-sheet="tmr"]');await pause(page,500);
+  await page.tap('#sheet [data-sheet="tmr"]');await pause(page,500);
   eq(await page.$eval("#tmrT",e=>e.textContent),"02:00","two minutes to start");
   await page.tap('[data-tmradj="10"]');await pause(page,200);
   eq(await page.$eval("#tmrT",e=>e.textContent),"02:10","+10 s");
@@ -8211,8 +8222,12 @@ await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer
   await page.tap('[data-tmrgo="sw"]');await pause(page,200);await page.tap('[data-tmrreset="sw"]');await pause(page,200);
   eq(await page.$$eval(".tmr-lap",a=>a.length),0,"reset clears the laps");
 });
+await test("Workout: the clock in the header opens the timer (owner, 19 Dec)",async page=>{
+  await startWorkout(page);await page.tap('.ss-clock');await pause(page,500);
+  eq(await ev(page,"V.sheet"),"tmr","the timer");
+});
 await test("Timer: a countdown that runs out with the sheet closed says so, and the sheet shows Time is up",async page=>{
-  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('[data-sheet="tmr"]');await pause(page,400);
+  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,400);
   for(let i=0;i<11;i++){await page.tap('[data-tmradj="-10"]');}
   eq(await page.$eval("#tmrT",e=>e.textContent),"00:10","not below ten seconds");
   await page.tap('[data-tmrgo="cd"]');await pause(page,300);
@@ -8220,7 +8235,7 @@ await test("Timer: a countdown that runs out with the sheet closed says so, and 
   await pause(page,10800);
   const tst=await page.evaluate(()=>document.body.textContent.indexOf("Time is up")>=0);
   if(!tst)throw new Error("no word that the time is up");
-  await page.tap('[data-sessmore]');await pause(page,400);await page.tap('[data-sheet="tmr"]');await pause(page,400);
+  await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,400);
   eq(await page.$eval(".tmr-face",e=>e.classList.contains("done")),true,"done");
   eq(await page.$eval("#tmrT",e=>e.textContent),"00:00","at zero");
 });

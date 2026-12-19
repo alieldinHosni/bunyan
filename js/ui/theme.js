@@ -13,9 +13,9 @@ import {isReduced} from "./motion.js";
 var THEMES=[
   {id:"blue",name:"BUNYAN Blue",sw:["#070B1A","#8AB0EC","#82FC4F"]},
   {id:"red",name:"BUNYAN Red",sw:["#03060F","#E7172E","#466299"]},
-  /* Once Monochrome (its id stays "mono", so a stored choice still finds it); now the
-     owner's reference: sage glass on a deep teal and slate ground. */
-  {id:"mono",name:"Sage",sw:["#142E33","#9AABA9","#E9EFEE"]}];
+  /* Once Monochrome, then Sage; since 19 Dec black and white (owner: "the colour palette
+     … that looks like Uber"). Its id stays "mono", so a stored choice still finds it. */
+  {id:"mono",name:"Black",sw:["#000000","#3A3A3C","#FFFFFF"]}];
 
 /* Pink was replaced by Blue at the owner's request; a profile that chose Pink is
    shown Blue (schema's tidy() also rewrites the stored choice on the next load). */

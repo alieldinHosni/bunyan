@@ -1920,6 +1920,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "half": "نصف",
 "2 tbsp": "2 ملعقة كبيرة",
 "Sage": "المريمية",
+"Black": "أسود",
 "Remove this exercise": "احذف هذا التمرين",
 "Skip this exercise": "تخطي هذا التمرين",
 "Replace {ex}?": "أتستبدل {ex}؟",
@@ -3326,7 +3327,8 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "Lap {n}": "اللفة {n}",
 "{m} min {s} s": "{m} د {s} ث",
 "{m} min": "{m} د",
-"{s} s": "{s} ث"
+"{s} s": "{s} ث",
+"About": "نبذة"
 };
 /* The account and the commitment board (js/ui/cloudsheets.js, 17 Dec). */
 if(!("just now" in AR))AR["just now"]="الآن";
