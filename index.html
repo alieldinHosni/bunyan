@@ -6880,10 +6880,11 @@ html[data-palette] .hgreet .havatar{width:40px;height:40px}
    (SF on an iPhone, SF Arabic in Arabic), flat pill actions in the theme's colour with no
    gradient or glow, calmer colour in the grounds and photographs, and the app's own icons
    in a finer line. Blue and Red keep their colours, pictures and glass; Black has none. */
-html[data-palette]{--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif}
+html[data-palette]{--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Outfit","Helvetica Neue",system-ui,sans-serif}
 html[data-palette="mono"]{--ground-halo:none}
 html[data-palette][dir="rtl"]{--display:-apple-system,"SF Arabic",BlinkMacSystemFont,"BunyanAr","Segoe UI",Tahoma,sans-serif}
-html[data-palette] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
+/* Where there is no SF (Android, Linux), the app's own bundled faces, not whatever the system has. */
+html[data-palette] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Manrope","Helvetica Neue",system-ui,sans-serif}
 html[data-palette][dir="rtl"] body{font-family:-apple-system,"SF Arabic",BlinkMacSystemFont,"BunyanAr","Segoe UI",Tahoma,sans-serif}
 html[data-palette][data-theme]{--accent-glow:transparent;--wk-act-glow:transparent;--wk-act-bot:var(--wk-act-top)}
 html[data-palette] :is(.btn,.dbegin):not(.g,.d,.o,.ok,.danger){background:var(--color-action-fill);box-shadow:none;font-family:inherit;font-weight:600;letter-spacing:-.01em}
