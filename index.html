@@ -6901,7 +6901,7 @@ html[data-palette] nav .dock svg{stroke-width:1.6}
 html[data-palette] nav .dock :is(.dock-l,.dock-b.on .dock-l){font-weight:600;letter-spacing:-.01em}
 /* Blue and Red keep their photographs, so a list or the person's card that reads on the
    page keeps a card under it there; Black, on plain black, is a plain list. */
-html[data-palette]:not([data-palette="mono"]) #app .sg-list,html[data-palette]:not([data-palette="mono"]) .pid{background:var(--raised);border-radius:var(--r4);padding-inline:var(--s4)}
+html[data-palette]:not([data-palette="mono"]) #app .sg-list,html[data-palette]:not([data-palette="mono"]) .pid{background:color-mix(in srgb,var(--raised) 94%,transparent);border-radius:var(--r4);padding-inline:var(--s4)}
 html[data-palette]:not([data-palette="mono"]) :is(.srow-s,.pid-s,.pid-stats span){color:var(--sub)}
 html[data-palette]:not([data-palette="mono"]) .seg.uline .seg-b{color:var(--sub)}
 /* Profile and Settings as one list (the other app's settings): bold section titles, rows
