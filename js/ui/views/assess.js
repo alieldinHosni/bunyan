@@ -10,7 +10,7 @@
    is shown is exactly what "Use this plan" would do. Every number on it says where
    it came from. */
 import {t, tm, tl, tu} from "../../i18n/dict.js";
-import {EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
+import {EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, LEVELS, splitCandidates} from "../../engine/plan.js";
@@ -88,7 +88,6 @@ var MUS={Chest:["f","upper","Pecs, the front of the chest"],Back:["b","upper","L
   Adductors:["f","legs","Inside of the thigh"],Calves:["b","legs","Lower leg and shin"],Core:["f","upper","Abs and obliques"]};
 function focusName(m){var x=FOCUS.filter(function(f){return f[0]===m;})[0];return x?(x[0]===x[1]?tm(m).trim():t(x[1])):m;}
 var FOCUS_MAX=3;
-var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
 var NOLIFT=["Barbell Squat","Barbell Deadlift","Barbell Bench Press - Medium Grip","Standing Military Press",
   "Bent Over Barbell Row","Pullups","Leg Press","Barbell Walking Lunge"];
 

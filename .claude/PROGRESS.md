@@ -5923,3 +5923,8 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - a view is at least a screen tall, so switching never shortens the page under the finger;
   - switching while scrolled past the views brings them back to the top (`settleTabs`).
 - **Fixed:** in Arabic, the Back muscle group read «رجوع» (the Back button) on Progress's sets per muscle; it now uses the muscle dictionary (`tm`).
+- **Profile → You sheet** (owner, 19 Dec: "the design of these buttons looks poor … no space at the left edge … the sentences in the bottom look like bad design"):
+  - the 3.34 plain-list rule had taken the padding off rows in sheets too, so it now applies to the Profile page only, and a sheet's rows keep their room from the edge;
+  - each choice has its picture (bars for activity, an icon for each goal, shared as `GOAL_ICO` in js/data/goals.js) and a ring at the end, as in the assessment;
+  - the goal descriptions are for the screen reader only;
+  - the three footnotes are gone, and "Also training for" shows a 0 / 2 count instead.

@@ -6909,7 +6909,9 @@ html[data-palette]:not([data-palette="mono"]) .seg.uline .seg-b{color:var(--sub)
    at the top plain, the three figures under a hairline. */
 html[data-palette] .sg-h{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em;margin:var(--s5) 0 var(--s1)}
 html[data-palette] #app .sg-list{background:none;border:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-palette] .sg-list .srow{background:none;padding-inline:0;min-height:60px}
+html[data-palette] #app .sg-list .srow{background:none;padding-inline:0;min-height:60px}
+/* In a sheet the list is a card: its rows keep their room from the edge (owner, 19 Dec: "no space at the left edge"). */
+html[data-palette] .sheetbox .sg-list .srow{background:none;padding-inline:var(--s4);min-height:60px}
 html[data-palette] #app .sg-list .srow{border-bottom:1px solid var(--hair)}
 html[data-palette] #app .sg-list .srow:last-child{border-bottom:0}
 html[data-palette] #app .srow .gtile{background:none;border:none;box-shadow:none;width:32px;height:32px;color:var(--text)}
@@ -7062,6 +7064,15 @@ details.zcard[open]>summary{margin-bottom:var(--s2)}
 .psec .pgfilt{justify-content:flex-end;margin:0 0 var(--s3)}
 .psec .pgfilt>.pghalf{flex:0 0 132px;max-width:132px}
 #app .psec[data-pswipe="ptab"]{min-height:calc(100dvh - 200px)}
+/* A choice in a sheet (settings.js choose, 3.36): its picture at the start, its name, a
+   ring at the end that fills when it is the one, as in the assessment. */
+.srow-opt .as-ico{width:36px;height:36px}
+.srow-opt .as-ico svg{width:20px;height:20px}
+.srow-opt.on .as-ico:not(:has(>.as-bars)){background:var(--accent);color:var(--onAccent)}
+.srow-opt .srow-tick{width:22px;height:22px;border-radius:var(--rpill);box-sizing:border-box;border:2px solid var(--dim)}
+.srow-opt.on .srow-tick{border:7px solid var(--accent)}
+.srow-opt .srow-tick .gl{display:none}
+.sg-h .sg-n{float:inline-end;font-size:14px;font-weight:600;color:var(--dim);margin-top:var(--s2)}
 </style>
 </head>
 <body>
