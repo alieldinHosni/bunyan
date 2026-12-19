@@ -6848,6 +6848,25 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 .wu-then span,
 th){text-transform:none;letter-spacing:normal}
 
+/* ---- A page's header (js/ui/phead.js): the person, the name large, line icons ---------- */
+.phead{display:flex;align-items:center;gap:var(--s3);margin:var(--s1) 0 var(--s4);min-height:48px}
+.phead-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--rpill);border:none;padding:0;overflow:hidden;background:var(--surface);color:var(--sub)}
+.phead-av img,.phead-av .avimg{width:100%;height:100%;object-fit:cover}
+.phead-av svg{width:22px;height:22px}
+.phead-t{flex:1;min-width:0;margin:0;font-family:var(--display);font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phead-acts{flex:none;display:flex;gap:var(--s1)}
+.phead-ic{display:grid;place-items:center;width:44px;height:44px;border:none;border-radius:var(--rpill);background:none;color:var(--text)}
+.phead-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.phead-sub{margin:calc(-1 * var(--s3)) 0 var(--s4);font-size:14px;color:var(--sub)}
+/* Tabs that read as words with a line under the one that is open (the other app's
+   pages), in place of a pill: the page's sections, not a choice among values. */
+.seg.uline{padding:0;border:none;border-bottom:1px solid var(--border);border-radius:0;background:none}
+.seg.uline .seg-ind{top:auto;bottom:-1px;inset-inline-start:0;height:3px;width:calc(100% / var(--n));border-radius:var(--rpill);
+  background:var(--text);box-shadow:none;transform:translateX(calc(var(--i) * 100%)) scaleX(.6)}
+[dir="rtl"] .seg.uline .seg-ind{transform:translateX(calc(var(--i) * -100%)) scaleX(.6)}
+.seg.uline .seg-b{min-height:46px;padding:0 2px;border-radius:0;color:var(--dim);font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.seg.uline .seg-b.on{color:var(--text)}
 /* ---- The premium finish, every theme (owner, 19 Dec, with another app's screens: "the
    icons, fonts and the button … like the screenshots"; then "blue and red could be
    enhanced … button, fonts, colour saturation and premium look"). The phone's own type
@@ -6869,6 +6888,22 @@ html[data-palette] .btn.g{border:none;font-family:inherit;font-weight:600}
 html[data-palette] :root:not(.tch) .btn:active,html[data-palette] .btn.tapd{filter:none;opacity:.82}
 html[data-palette] :is(h1,h2,h3){letter-spacing:-.02em}
 html[data-palette] nav .dock svg{stroke-width:1.6}
+/* Profile and Settings as one list (the other app's settings): bold section titles, rows
+   straight on the page with a line icon and no tile, a hairline between them; the person
+   at the top plain, the three figures under a hairline. */
+html[data-palette] .sg-h{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em;margin:var(--s5) 0 var(--s1)}
+html[data-palette] #app .sg-list{background:none;border:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-palette] .sg-list .srow{background:none;padding-inline:0;min-height:60px}
+html[data-palette] #app .sg-list .srow{border-bottom:1px solid var(--hair)}
+html[data-palette] #app .sg-list .srow:last-child{border-bottom:0}
+html[data-palette] #app .srow .gtile{background:none;border:none;box-shadow:none;width:32px;height:32px;color:var(--text)}
+html[data-palette] .srow .gtile svg{width:25px;height:25px;stroke-width:1.6}
+html[data-palette] #app .srow .gtile.warn{color:var(--warning)}
+html[data-palette] .srow-n{font-size:17px;font-weight:500}
+html[data-palette] .srow-s{font-size:14px;color:var(--dim)}
+html[data-palette] .pid{background:none;border:none;box-shadow:none}
+html[data-palette] .pid-bg,html[data-palette] .pid-orbit{display:none}
+html[data-palette] .pid-stats{border-top:1px solid var(--hair)}
 /* Light mode, every theme (owner, 19 Dec, with the other app's light screens): a white
    page, flat pale grey cards and controls with no edge or shadow, the theme's colour on
    its actions. */

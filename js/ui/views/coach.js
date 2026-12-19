@@ -14,6 +14,7 @@
        the count above it the number shown
      · the assessment, to take again, and the small print
    Before the assessment, only the way to start it. */
+import {phead} from "../phead.js";
 import {t} from "../../i18n/dict.js";
 import {planName} from "../../i18n/exnames.js";
 import {goalOf, goalsOf} from "../../data/goals.js";
@@ -39,7 +40,7 @@ function vCoach(){
   if(V.chat){var c=chat();if(!c){wanted();return '';}return c.vChat();}
   var p=S.profile||{},sp=split(),h='';
   if(!S.onboarded){
-    h+='<div class="thead"><div><h1>'+t("Coach")+'</h1></div></div>';
+    h+=phead(t("Coach"),[],{k:"phead-coach"});
     h+='<div class="coachhero">'+art("wall",{cls:"coachhero-art"})
      +'<span class="shk">'+t("Coach")+'</span>'
      +'<h2>'+t("Your plan, built for you")+'</h2>'
@@ -48,8 +49,8 @@ function vCoach(){
     return h;}
   /* Every goal trained for, the main one first (js/data/goals.js goalsOf). */
   var sub=[goalsOf(p).map(function(k){return t(goalOf(k).label);}).join(" + "),sp?planName(sp.name):""].filter(Boolean).join(" · ");
-  h+='<div class="thead chead"><span class="chead-mark" aria-hidden="true">'+glyph("whistle")+'</span><div><h1>'+t("Coach")+'</h1>'
-   +'<p class="thead-s">'+esc(sub)+'</p></div></div>';
+  /* What the plan is for, under the page's header: the goals and the program. */
+  h+=phead(t("Coach"),[],{k:"phead-coach"})+(sub?'<p class="phead-sub">'+esc(sub)+'</p>':'');
   h+=askBox();
   h+=weekStrip();
   h+=forYou();

@@ -1217,7 +1217,7 @@ await test("Themes: Black (owner, 19 Dec): the phone's own type, a plain ground 
   const c=await page.evaluate(()=>{const col=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).color:null;};
     const any=[...document.querySelectorAll("#app *, nav *")].some(e=>{const cs=getComputedStyle(e);return (cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none");});
     const bg=document.getElementById("bgart");
-    return [col(".thead h1"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
+    return [col(".phead-t"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
       getComputedStyle(document.body).fontFamily.split(",")[0].trim()];});
   eq(c.slice(0,2),["rgb(0, 0, 0)","rgb(0, 0, 0)"],"the title and a card's type");
   eq(c[3],"none","no photograph");
@@ -4377,7 +4377,7 @@ await test("Coach (owner, 9 Nov review): the month reviewed in its first days, i
   const before=await ev(page,"S.activeProgram");
   await page.tap('.mocard [data-modo="emphasis"]');await pause(page,700);
   eq(await ev(page,"[S.profile.goals2,S.programs.filter(p=>p.id===S.activeProgram)[0].days.filter(d=>d.ex.length).map(d=>d.goal).filter(Boolean).length>0]"),[["strength"],true],"strength added and the week rebuilt with days of each goal");
-  if(!/Build muscle \+ Get stronger/.test(await page.textContent('.chead')))throw new Error("the header does not name both goals");
+  if(!/Build muscle \+ Get stronger/.test(await page.textContent('.phead-sub')))throw new Error("the header does not name both goals");
   await page.tap('.toast-undo');await pause(page,500);
   eq(await ev(page,"[S.profile.goals2===undefined||S.profile.goals2.length===0,S.activeProgram]"),[true,before],"Undo: as it was");
   if(!/weeks? kept/.test(await page.textContent('.cweek2')))throw new Error("the strip still counts days");
@@ -7125,7 +7125,9 @@ await test("Progress: the controls carry icons, the halves are a figure with the
   await tapTab(page,"progress");await pause(page);
   /* Four views do not fit with their icons (5 Nov): the words alone, each whole. */
   eq(await page.$$eval('.pgtabs2 .seg-b',a=>a.map(b=>[b.textContent,b.scrollWidth<=b.clientWidth+1])),[["Overview",true],["Strength",true],["Body",true],["Habits",true]],"each view's name, whole");
-  eq(await page.$eval('.thead-ic svg',e=>getComputedStyle(e).fill!=="none"),true,"the page's mark beside its name");
+  /* Since 19 Dec the page's header is the person, the name and its icons (js/ui/phead.js). */
+  eq(await page.$eval('.phead .phead-t',e=>e.textContent),"Progress","the page's name in its header");
+  eq(await page.$$eval('.phead [data-prof], .phead [data-recap]',a=>a.length),2,"the profile, and the month in review a tap away");
   await page.tap('[data-ptab="strength"]');await pause(page);
   eq(await page.$$eval('.pghalf .seg-b',a=>a.map(b=>[b.getAttribute("aria-label"),b.querySelectorAll(".seg-dim").length])),
     [["Whole body",0],["Upper body",1],["Lower body",1]],"one figure, the other half faint");
