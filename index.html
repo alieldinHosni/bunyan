@@ -6860,6 +6860,10 @@ th){text-transform:none;letter-spacing:normal}
 .phead-ic{display:grid;place-items:center;width:44px;height:44px;border:none;border-radius:var(--rpill);background:none;color:var(--text)}
 .phead-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .phead-sub{margin:calc(-1 * var(--s3)) 0 var(--s4);font-size:14px;color:var(--sub)}
+/* Training's greeting reads like the other pages' headers: the person first. */
+html[data-palette] .hgreet{justify-content:flex-start}
+html[data-palette] .hgreet .hacts{order:-1}
+html[data-palette] .hgreet .havatar{width:40px;height:40px}
 /* Tabs that read as words with a line under the one that is open (the other app's
    pages), in place of a pill: the page's sections, not a choice among values. */
 .seg.uline{padding:0;border:none;border-bottom:1px solid var(--border);border-radius:0;background:none}

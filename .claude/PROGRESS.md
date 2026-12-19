@@ -5866,3 +5866,25 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - **Light mode, every theme (with the other app's light screens):**
   - a white page, flat pale grey cards and controls (#F2F2F7), with no shadow and the faintest edge;
   - the workout bar, while a workout runs, is a soft green pill with a live green dot.
+
+## Pages laid out like the other app's, in Bunyan's own design (3.34, owner 19 Dec)
+
+- **Asked:** "I literally sent every page in the app so we can redesign Bunyan … combine the good things that we have with the good things in the screenshots"; build it directly.
+- **One header on every page** (js/ui/phead.js) on Progress, Food and Coach:
+  - the person at the start, which opens Profile;
+  - the page's name large and bold;
+  - line icons at the end for what the page does most (Progress: the month in review);
+  - no subtitle, except that Coach keeps its goals and program on a line under the header.
+  - Food keeps its loaf drawing, small, behind the name.
+  - Training's greeting puts the person first too.
+- **Progress's views are underlined words** (`.seg.uline`): Overview, Strength, Body, Habits, with a line under the open one, in place of a pill row.
+- **Profile as one plain list**, like the other app's settings:
+  - bold section titles;
+  - rows straight on the page with a line icon (no tile) and a hairline between;
+  - the person at the top plain (the orbit and the contour drawing are hidden), the three figures under a hairline.
+- **The exercise page has About, History and Progress as underlined tabs**, the last two once it has been logged:
+  - History lists every session (the same rows as the History sheet: sheets.js histRows);
+  - Progress holds the records and the estimated-max chart.
+  - Opening another exercise starts on About.
+- **The workout's clock opens the timer.** The header keeps its four controls (WP-3).
+- **A glitch found and fixed (also in 3.33):** in Black, turning the frosting off everywhere left sheets see-through, showing the page behind. Pages stay flat (#app has none in any theme); overlays keep it, and Black's sheets are solid graphite.
