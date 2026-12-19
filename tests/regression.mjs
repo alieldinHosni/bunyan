@@ -1757,7 +1757,7 @@ await test("The workout, simpler: ⋯ holds only what is nowhere else; finishing
   await page.tap('[data-sessmore]');await pause(page);
   const items=await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0]));
   /* WP-3: the coach moved from the header into ⋯. */
-  eq(items,["coachopen","note","wuopen","hurt","rmlive"],"the coach, note, the warm-up again, something hurts, remove: nothing that has its own button");
+  eq(items,["sheet","coachopen","note","wuopen","hurt","rmlive"],"the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove: nothing that has its own button");
   if(await page.$('#sheet [data-finish],#sheet [data-discard],#sheet [data-exdetail],#sheet [data-plates],.sess [data-coachopen]'))throw new Error("a duplicate in ⋯");
   if(await page.$('.sess .quiet'))throw new Error("the quiet links are still under the workout");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page);
