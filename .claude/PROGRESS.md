@@ -5928,3 +5928,9 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - each choice has its picture (bars for activity, an icon for each goal, shared as `GOAL_ICO` in js/data/goals.js) and a ring at the end, as in the assessment;
   - the goal descriptions are for the screen reader only;
   - the three footnotes are gone, and "Also training for" shows a 0 / 2 count instead.
+- **Opening a page and going back no longer swings** (owner, 19 Dec: "when I click on this plan button, and get back the pages bounce left and right … I need no glitches"):
+  - render.js `pageMove` used to slide the new page and a still copy of the whole old one edge to edge, a screen's width each way, which the iPhone's engine let fall out of step;
+  - now only the new page moves: 24 px from the side it lies on, faded in from clear over 220 ms. It is held clear by its own style until the animation has it, and nothing is copied.
+  - The fade was ruled out on 3 Nov because it switched off frosted cards' blur; since 3.33 #app has no frosting.
+  - Unchanged: the plan tabs' slide, the dock tabs' swipe, and the Home Screen back swipe that follows the finger. The two tests that described the old slide now describe this.
+- **The drawing around the profile picture is back** (owner, 19 Dec: "it was cool, get it back"): 3.34 had hidden the orbit and the contour drawing; they show again in every theme.

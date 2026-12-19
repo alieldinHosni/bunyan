@@ -2956,12 +2956,13 @@ await test("Back (owner, 4 Nov): the phone's own back swipe has already slid the
   eq(os,[false,0,false,""],"no copy, no slide, no entrance");
   eq(await ev(page,"V.fplan"),"plan","back on the meal plan");
   await page.tap('#app [data-myfoods]');await pause(page,900);
-  /* The arrow: the old page's copy goes, the new one slides in and starts off the screen. */
-  const ar=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app");
-    res([!!document.querySelector(".stillcopy"),a.style.transform.startsWith("translateX(-")]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
-  eq(ar,[true,true],"the arrow slides, held at its start");
+  /* The arrow (3.36, owner 19 Dec: "the pages bounce left and right"): no copy of the old page;
+     the new one comes in from a little to the side and from clear, held clear until it does. */
+  const ar=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
+    res([!!document.querySelector(".stillcopy"),a.style.opacity,!!k&&+k[0].opacity===0&&/translateX\(-24px\)/.test(k[0].transform)]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
+  eq(ar,[false,"0",true],"the arrow: the page alone, in from the left side, held clear at its start");
   await pause(page,900);
-  eq(await ev(page,"[V.fplan,document.getElementById('app').style.transform||'',document.getElementById('app').getAnimations().length,!!document.querySelector('.stillcopy')]"),["plan","",0,false],"landed, nothing left held");
+  eq(await ev(page,"[V.fplan,document.getElementById('app').style.transform||'',document.getElementById('app').style.opacity||'',document.getElementById('app').getAnimations().length,!!document.querySelector('.stillcopy')]"),["plan","","",0,false],"landed, nothing left held");
 });
 await test("Pictures on a swipe (owner, 4 Nov): the templates' pictures are not lazy, and as a swipe lands on Programs no frame shows the real tab with a picture on screen not yet there",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
@@ -6811,21 +6812,19 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
   await coach(page,"train","program");y=await paneY();
   await drag(330,y,60,y+4);eq(await ev(page,"V.tplan"),"programs","Arabic: swipe left for the next tab");
 });
-await test("Plan pages: opening one, Training and the plan page travel together edge to edge (no fading: frosted cards lose their blur under a fade); back the other way; a tab tap slides its tabs the same way; a tab change is its own; reduced motion has none",async page=>{
+await test("Plan pages (3.36, owner 19 Dec: the pages bounced left and right): opening one, only the new page moves, in from a little to the right and from clear, with no copy of the old; back from the left; a tab tap slides its tabs; a tab change is its own; reduced motion has none",async page=>{
   await tapTab(page,"train");await pause(page,600);
-  const copy=()=>page.evaluate(()=>{const g=document.querySelector(".stillcopy");if(!g)return null;
-    const a=g.getAnimations(),k=a[0]&&a[0].effect.getKeyframes();
-    return [g.getAttribute("aria-hidden"),getComputedStyle(g).pointerEvents,!!k&&k.every(f=>f.opacity==null),document.getElementById("app")!==g];});
-  await page.tap('.pgc [data-tplan="program"]');await pause(page,100);
-  eq(await copy(),["true","none",true,true],"Training as a still copy, out of reach, moving without a fade");
-  eq(await page.evaluate(()=>{const a=document.getElementById("app").getAnimations();return a.length>0&&a[0].effect.getKeyframes().every(f=>f.opacity==null);}),true,"the plan page moving in, no fade");
-  await pause(page,900);
-  eq(await page.evaluate(()=>[!!document.querySelector(".stillcopy"),document.documentElement.classList.contains("pgmoving"),document.getElementById("app").classList.contains("pgfront")]),[false,false,false],"and gone when it lands");
+  const move=()=>page.evaluate(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
+    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0&&+k[1].opacity===1,k?k[0].transform:null];});
+  await page.tap('.pgc [data-tplan="program"]');await pause(page,60);
+  eq(await move(),[false,true,"translateX(24px)"],"the plan page alone, from a little to the right, from clear");
+  await pause(page,700);
+  eq(await page.evaluate(()=>[!!document.querySelector(".stillcopy"),document.documentElement.classList.contains("pgmoving"),document.getElementById("app").style.opacity,document.getElementById("app").getAnimations().length]),[false,false,"",0],"and nothing left when it lands");
   await page.tap('.psecs [data-tplan="programs"]');await pause(page,80);
   eq(await page.evaluate(()=>{const g=document.querySelector(".stillcopy");return !!g&&!!g.querySelector(".bsched,.drows");}),true,"a tab tap: My program slides out as Programs comes in");
   await pause(page,700);
-  await page.tap('#app .dhead [data-back]');await pause(page,100);
-  eq(await page.evaluate(()=>{const g=document.querySelector(".stillcopy");return !!g&&!!g.querySelector(".psecs");}),true,"back: the plan page goes the other way");
+  await page.tap('#app .dhead [data-back]');await pause(page,60);
+  eq(await move(),[false,true,"translateX(-24px)"],"back: Training from a little to the left");
   await pause(page,900);
   eq(await ev(page,"[V.tab,V.train]"),["train","days"],"on Training");
   await tapTab(page,"food");await pause(page,100);
@@ -6991,22 +6990,16 @@ await test("How do you feel today?: on a phone each choice's word sits in the mi
   if(off.some(x=>x[0]!=="LABEL"))throw new Error("expected the phone's labels: "+JSON.stringify(off));
   if(off.some(x=>Math.abs(x[1])>2))throw new Error("words off centre: "+JSON.stringify(off));
 });
-await test("Opening the Exercise Library (owner, 4 Nov): the old page travels past the screen's edge, so none of it shows in the slide's slow end, and the pictures on the first screen are there before the page moves",async page=>{
+await test("Opening the Exercise Library (3.36, owner 19 Dec: no swing): no copy of the old page; the library comes in from a little to the side and from clear, its first screen's pictures fetched at once, not lazily",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
   await coach(page,"train","programs");await pause(page,900);
   await page.waitForSelector('.ttile[data-train="library"]',{timeout:10000});
   await page.evaluate(()=>document.querySelector('.ttile[data-train="library"]').scrollIntoView({block:"center"}));await pause(page,400);
-  await page.evaluate(()=>{window.__seen=null;const mo=new MutationObserver(()=>{const c=document.querySelector(".stillcopy");const a=c&&c.getAnimations()[0];
-    if(a&&!window.__seen){const app=document.getElementById("app");
-      const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
-      window.__seen={to:a.effect.getKeyframes().slice(-1)[0].transform,w:document.documentElement.clientWidth,n:imgs.length,ready:imgs.filter(i=>i.complete&&i.naturalWidth>0).length};mo.disconnect();}});
-    mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});});
-  await page.tap('.ttile[data-train="library"]');
-  for(let i=0;i<20&&!(await page.evaluate(()=>window.__seen));i++)await page.waitForTimeout(30);
-  const s=await page.evaluate(()=>window.__seen);
-  if(!s)throw new Error("no slide seen");
-  eq(s.to,"translateX(-"+(s.w+40)+"px)","the old page goes the screen's width and a gap");
-  if(!(s.n>0&&s.ready===s.n))throw new Error("pictures not ready as the page moved: "+s.ready+" of "+s.n);
+  await page.tap('.ttile[data-train="library"]');await pause(page,40);
+  const s=await page.evaluate(()=>{const app=document.getElementById("app"),an=app.getAnimations()[0],k=an&&an.effect.getKeyframes();
+    const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
+    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0,k?k[0].transform:null,imgs.length>0&&imgs.every(i=>i.loading!=="lazy")];});
+  eq(s,[false,true,"translateX(24px)",true],"the page alone, from clear and a little to the right, its pictures eager");
   await pause(page,900);
   eq(await ev(page,"V.train"),"library","the library is open");
 });
