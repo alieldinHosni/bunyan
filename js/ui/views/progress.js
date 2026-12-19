@@ -756,4 +756,4 @@ function vNutrition(r,head){
    +'<b class="acc">'+sk.kcal+' '+esc(t(sk.kcal===1?"day":"days"))+'</b></div></div>';
   return h;}
 
-export {adjustBy, ptabBody, ptabNow, trendCard, vLiftSheet, vNutrition, vPhotoCompare, vProgress, vRecapSheet};
+export {adjustBy, est, lineChart, ptabBody, ptabNow, trendCard, vLiftSheet, vNutrition, vPhotoCompare, vProgress, vRecapSheet};

@@ -5812,3 +5812,26 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
     - volume is the app's one formula: working sets only, with the body-weight share for body-weight exercises;
     - the targets are goals, not figures about anyone.
 - **Tests:** engine (calendar rows and weeks, the ladder in kg and lb, the spans); regression (the calendar patched not rebuilt, weight changes with one and two weigh-ins, the challenges' figures equal to the engine's, Arabic right to left).
+
+## The workout's timer and figures so far, an exercise's estimated max, the library's Done before (3.32, owner 19 Dec)
+
+- **The same request as 3.31: the workout side.**
+- **Timer** (js/ui/timer.js, from the workout's ⋯):
+  - Countdown: two minutes to start, ±10 s (never below 10 s stopped), Begin, Pause, Start again, and Reset to what it was set to.
+  - Stopwatch to the hundredth, with Begin, Stop and Reset.
+  - Both are worked out from timestamps, like the session clock. A 100 ms interval repaints only the digits and the ring, in place.
+  - It keeps running with the sheet closed. A countdown that runs out sounds the rest alarm (where the phone allows), buzzes where it can, says "Time is up", and leaves the sheet marked done.
+- **The workout so far:** the ⋯ sheet opens with Duration (kept running by tickSession), Volume (formulas.js sessionVolume: working sets, body-weight share) and Sets logged.
+- **Exercise detail:** the lift's estimated max over every session as a chart (Epley capped at 12, to the half unit, "≈"), and See progress opens the lift's Progress page.
+- **Library:** a Show row with All, Done before (exercises with a logged set) and Favourites, beside the muscle and equipment filters.
+- **Tests (regression):**
+  - the figures equal the workout's;
+  - the countdown counts, takes ±10 s, pauses and resets, and its digits are repainted in place;
+  - a countdown running out with the sheet closed;
+  - the stopwatch;
+  - the chart and its link;
+  - Done before and Favourites.
+- **The timer, as in the other app's light screens:**
+  - Begin is green and Pause or Stop is red, with the side buttons plain grey;
+  - while a countdown runs, its length shows above the digits and the clock time it will ring (a bell) below;
+  - the stopwatch has Lap, listing each lap newest first, and Reset clears them.
