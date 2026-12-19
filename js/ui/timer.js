@@ -14,11 +14,16 @@ import {render} from "./render.js";
 import {alarmStart, alarmStop, buzz, seg, toast, V} from "./view.js";
 
 var STEP=10,MAX=99*60;
-var TM={mode:"cd",dur:120,left:120,end:0,run:false,done:false,swRun:false,swFrom:0,swAcc:0};
+var TM={mode:"cd",dur:120,left:120,end:0,run:false,done:false,swRun:false,swFrom:0,swAcc:0,laps:[]};
 
 function cdLeft(){return TM.run?Math.max(0,(TM.end-Date.now())/1000):TM.left;}
 function swMs(){return TM.swAcc+(TM.swRun?Date.now()-TM.swFrom:0);}
 function mmss(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+/* The set length, as said above the digits while it runs (16 s, 2 min, 1 min 30 s). */
+function lenText(sec){var m=Math.floor(sec/60),x=Math.round(sec%60);
+  return m?(x?t("{m} min {s} s").replace("{m}",m).replace("{s}",x):t("{m} min").replace("{m}",m)):t("{s} s").replace("{s}",x);}
+/* When it will ring, on the phone's clock. */
+function endClock(){var d=new Date(Date.now()+cdLeft()*1000);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
 function swText(ms){var cs=Math.floor(ms/10),s=Math.floor(cs/100);
   return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")+","+String(cs%100).padStart(2,"0");}
 
@@ -31,7 +36,9 @@ function timerSheet(){
   if(cd){
     b+='<div class="tmr-face'+(TM.done?' done':'')+'" data-k="tmrface"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tmr-t" cx="100" cy="100" r="'+R+'"/>'
      +'<circle class="tmr-v" id="tmrRing" cx="100" cy="100" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+ringOff()+'" transform="rotate(-90 100 100)"/></svg>'
+     +(TM.run?'<span class="tmr-len num" dir="ltr">'+esc(lenText(TM.dur))+'</span>':'')
      +'<b class="num" id="tmrT" dir="ltr" role="timer" aria-live="off">'+mmss(cdLeft())+'</b>'
+     +(TM.run?'<span class="tmr-end"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5h4"/></svg><span class="num" dir="ltr" id="tmrE">'+endClock()+'</span></span>':'')
      +(TM.done?'<span class="tmr-up">'+esc(t("Time is up"))+'</span>':'')+'</div>'
      +'<div class="tmr-acts">'
      +'<button class="tmr-b" data-tmradj="-'+STEP+'" aria-label="'+esc(t("{n} seconds less").replace("{n}",STEP))+'"><span class="num">−'+STEP+'</span></button>'
@@ -40,15 +47,18 @@ function timerSheet(){
      +(TM.run||TM.done||TM.left!==TM.dur?'<div class="tmr-rw"><button class="btn d sm tmr-reset" data-tmrreset="cd">'+esc(t("Reset"))+'</button></div>':'');}
   else{
     b+='<div class="tmr-face sw" data-k="tmrface"><b class="num" id="tmrT" dir="ltr" role="timer" aria-live="off">'+swText(swMs())+'</b></div>'
-     +'<div class="tmr-acts sw"><button class="tmr-b" data-tmrreset="sw"'+(TM.swRun||!TM.swAcc?' disabled':'')+'>'+esc(t("Reset"))+'</button>'
-     +'<button class="tmr-go'+(TM.swRun?' on':'')+'" data-tmrgo="sw">'+esc(t(TM.swRun?"Stop":"Begin"))+'</button></div>';}
+     +'<div class="tmr-acts sw">'+(TM.swRun?'<button class="tmr-b" data-tmrlap="1">'+esc(t("Lap"))+'</button>'
+       :'<button class="tmr-b" data-tmrreset="sw"'+(!TM.swAcc?' disabled':'')+'>'+esc(t("Reset"))+'</button>')
+     +'<button class="tmr-go'+(TM.swRun?' on':'')+'" data-tmrgo="sw">'+esc(t(TM.swRun?"Stop":"Begin"))+'</button></div>'
+     +(TM.laps.length?'<div class="tmr-laps" data-k="tmrlaps">'+TM.laps.map(function(ms,i){return {i:i,ms:ms};}).reverse().map(function(x){
+       return '<div class="tmr-lap"><span>'+esc(t("Lap {n}").replace("{n}",x.i+1))+'</span><b class="num" dir="ltr">'+swText(x.ms)+'</b></div>';}).join("")+'</div>':'');}
   b+='<p class="tiny tmr-n">'+esc(t("Keeps running when you close this. Where the phone allows sound, the end of a countdown sounds the alarm."))+'</p>';
   return b;}
 
 /* The digits and the ring, in place. */
 function paintTimer(){
   var el=document.getElementById("tmrT");if(!el)return;
-  if(TM.mode==="cd"){el.textContent=mmss(cdLeft());var rg=document.getElementById("tmrRing");if(rg)rg.setAttribute("stroke-dashoffset",ringOff());}
+  if(TM.mode==="cd"){el.textContent=mmss(cdLeft());var ee=document.getElementById("tmrE");if(ee)ee.textContent=endClock();var rg=document.getElementById("tmrRing");if(rg)rg.setAttribute("stroke-dashoffset",ringOff());}
   else el.textContent=swText(swMs());}
 
 function endCountdown(){
@@ -75,9 +85,11 @@ function timerAdj(d){
   else{TM.done=false;alarmStop();var base=TM.left===TM.dur?TM.dur:TM.left,v=Math.min(MAX,Math.max(STEP,Math.round(base+d)));
     if(TM.left===TM.dur)TM.dur=v;TM.left=v;if(TM.left>TM.dur)TM.dur=TM.left;}
   render();}
+/* A lap: the time since the last one (or the start), newest first in the list. */
+function timerLap(){if(!TM.swRun)return;var tot=swMs(),before=TM.laps.reduce(function(a,b){return a+b;},0);TM.laps.push(tot-before);render();}
 function timerReset(m){
-  if(m==="sw"){TM.swRun=false;TM.swAcc=0;}
+  if(m==="sw"){TM.swRun=false;TM.swAcc=0;TM.laps=[];}
   else{alarmStop();TM.run=false;TM.done=false;TM.left=TM.dur;}
   render();}
 
-export {paintTimer, timerAdj, timerGo, timerMode, timerReset, timerSheet};
+export {paintTimer, timerAdj, timerGo, timerLap, timerMode, timerReset, timerSheet};

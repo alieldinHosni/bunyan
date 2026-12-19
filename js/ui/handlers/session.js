@@ -23,7 +23,7 @@ import {discardRun, finishRun, pauseIt, resumeIt, startRun} from "../run.js";
 import {isActivity, outdoorOf} from "../../data/activities.js";
 import {outdoorName} from "../../i18n/exnames.js";
 import {has, key, NEXT, on} from "./registry.js";
-import {timerAdj, timerGo, timerMode, timerReset} from "../timer.js";
+import {timerAdj, timerGo, timerLap, timerMode, timerReset} from "../timer.js";
 
 /* ---- leaving an active workout ------------------------------------------- */
 /* One prompt, reached by every exit. nav.js routes the back arrow, Safari's edge
@@ -141,6 +141,7 @@ function register(){
   key("tmrgo",function(D){timerGo(D.tmrgo);return;});
   key("tmradj",function(D){timerAdj(D.tmradj);return;});
   key("tmrreset",function(D){timerReset(D.tmrreset);return;});
+  key("tmrlap",function(){timerLap();return;});
   /* Where it hurts (sheets.js hurt): the note for that area. */
   key("hurtarea",function(D){V.sd=Object.assign({},V.sd||{},{area:(V.sd||{}).area===D.hurtarea?null:D.hurtarea});render();return;});
   /* The plan steered away from it: the area joins the profile's limits, and each exercise

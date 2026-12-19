@@ -8206,6 +8206,10 @@ await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer
   await page.tap('[data-tmrmode="sw"]');await pause(page,300);await page.tap('[data-tmrgo="sw"]');await pause(page,1300);
   const sw=await page.$eval("#tmrT",e=>e.textContent);
   if(!/^00:01,\d\d$/.test(sw))throw new Error("stopwatch: "+sw);
+  await page.tap('[data-tmrlap]');await pause(page,300);await page.tap('[data-tmrlap]');await pause(page,300);
+  eq(await page.$$eval(".tmr-lap span",a=>a.map(e=>e.textContent)),["Lap 2","Lap 1"],"laps, newest first");
+  await page.tap('[data-tmrgo="sw"]');await pause(page,200);await page.tap('[data-tmrreset="sw"]');await pause(page,200);
+  eq(await page.$$eval(".tmr-lap",a=>a.length),0,"reset clears the laps");
 });
 await test("Timer: a countdown that runs out with the sheet closed says so, and the sheet shows Time is up",async page=>{
   await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('[data-sheet="tmr"]');await pause(page,400);

@@ -3321,7 +3321,12 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "Estimated max": "الحد الأقصى المقدّر",
 "Begin": "ابدأ",
 "See progress": "اعرض التقدّم",
-"Done before": "تمارين أدّيتها"
+"Done before": "تمارين أدّيتها",
+"Lap": "لفة",
+"Lap {n}": "اللفة {n}",
+"{m} min {s} s": "{m} د {s} ث",
+"{m} min": "{m} د",
+"{s} s": "{s} ث"
 };
 /* The account and the commitment board (js/ui/cloudsheets.js, 17 Dec). */
 if(!("just now" in AR))AR["just now"]="الآن";

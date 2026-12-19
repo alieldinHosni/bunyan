@@ -5831,3 +5831,7 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - the stopwatch;
   - the chart and its link;
   - Done before and Favourites.
+- **The timer, as in the other app's light screens:**
+  - Begin is green and Pause or Stop is red, with the side buttons plain grey;
+  - while a countdown runs, its length shows above the digits and the clock time it will ring (a bell) below;
+  - the stopwatch has Lap, listing each lap newest first, and Reset clears them.

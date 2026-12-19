@@ -5731,8 +5731,8 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 /* The workout's timer (js/ui/timer.js): one ring and its digits, three round controls. */
 .tmr-seg{margin:var(--s2) 0 var(--s4)}
 .tmr-face{position:relative;display:grid;place-items:center;width:min(72vw,280px);aspect-ratio:1;margin:0 auto}
-.tmr-face svg{position:absolute;inset:0;width:100%;height:100%}
-.tmr-face .tmr-t{fill:none;stroke:var(--surface);stroke-width:8}
+.tmr-face>svg{position:absolute;inset:0;width:100%;height:100%}
+.tmr-face .tmr-t{fill:none;stroke:var(--bar-track);stroke-width:8}
 .tmr-face .tmr-v{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round}
 .tmr-face.done .tmr-v{stroke:var(--warning)}
 .tmr-face b{font-family:var(--display);font-size:56px;font-weight:600;letter-spacing:.01em;color:var(--text)}
@@ -5743,8 +5743,15 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .tmr-acts.sw{justify-content:space-between;padding:0 var(--s4)}
 .tmr-b,.tmr-go{display:grid;place-items:center;width:72px;height:72px;border-radius:var(--rpill);border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:15px}
 .tmr-b:disabled{opacity:.4}
-.tmr-go{width:88px;height:88px;background:var(--accent);border-color:var(--accent);color:var(--onAccent);font-size:17px}
-.tmr-go.on{background:var(--surface);border-color:var(--border);color:var(--text)}
+.tmr-go{width:88px;height:88px;background:var(--ok);border-color:var(--ok);color:var(--onOk);font-size:17px}
+.tmr-go.on{background:var(--danger-deep);border-color:var(--danger-deep);color:var(--onDanger)}
+.tmr-b{border:none}
+.tmr-len{position:absolute;top:24%;font-size:16px;color:var(--dim)}
+.tmr-end{position:absolute;bottom:22%;display:flex;align-items:center;gap:var(--s1);font-size:16px;color:var(--dim)}
+.tmr-end svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tmr-laps{margin-top:var(--s5);border-top:1px solid var(--border)}
+.tmr-lap{display:flex;justify-content:space-between;padding:var(--s3) var(--s2);border-bottom:1px solid var(--hair);font-size:15px}
+.tmr-lap b{font-weight:500}
 .tmr-rw{display:flex;justify-content:center;margin-top:var(--s4)}
 .tmr-rw .tmr-reset{width:auto;margin:0}
 .tmr-n{text-align:center;margin-top:var(--s5)}
