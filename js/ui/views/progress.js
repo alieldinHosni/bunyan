@@ -226,7 +226,10 @@ function vProgress(){
      a card about this week or all time says so in its own heading. */
   var rg=seg({items:RANGES.map(function(x){return [x[0],t(x[1]),t(PAST[x[0]])];}),value:r,attr:"range",
     cls:"pgrange",label:t("Time range"),key:"pgrange"});
-  h+=tab==="strength"&&topLifts().length?'<div class="pgfilt">'+rg+halfSeg()+'</div>':rg;
+  /* The same row under the views on every tab (owner, 19 Dec: the bar "jumps up and down
+     between the swipe of these four buttons and their sub buttons"): the range alone;
+     Strength's halves are its own first row, inside the view. */
+  h+=rg;
   h+='<div class="psec" data-pswipe="ptab" data-k="psec-'+tab+'">'+ptabBody(tab,r)+'</div>';
   return h;}
 function ptabNow(){return ["strength","body","habits"].indexOf(V.ptab)>=0?V.ptab:"overview";}
@@ -475,6 +478,9 @@ function liftFig(name,r){
   return {reps:false,now:full.length?full[full.length-1].v:0,pct:lp.pct,series:lp.series};}
 function vStrength(r){
   var all=topLifts();
+  if(all.length)return '<div class="pgfilt">'+halfSeg()+'</div>'+vStrength2(r,all);
+  return vStrength2(r,all);}
+function vStrength2(r,all){
   if(!all.length)return artEmpty("barbell",t("No strength history"),
     t("Log the same lift twice and Bunyan starts plotting your estimated one-rep max."),
     '<button class="btn" data-go="train">'+t("Start a workout")+'</button>');
@@ -515,8 +521,8 @@ function vStrength(r){
    +'<div class="pgshare-h" aria-hidden="true"><span></span><span>'+esc(t("Now"))+'</span><span>'+esc(t("Avg"))+'</span></div>'
    +wv.rows.map(function(x){
     var pct=Math.min(100,x.sets/wv.target*100),cls=x.sets>=wv.target?' ok':x.sets>=wv.target/2?'':' low',a=avg[x.g]||0;
-    return '<div class="pgshare-r wv'+cls+'" aria-label="'+esc(t(x.g)+": "+x.sets+" "+t("of")+" "+wv.target+" "+t("sets")+", "+a+" "+t("a week, avg"))+'">'
-     +'<span>'+esc(t(x.g))+'</span>'
+    return '<div class="pgshare-r wv'+cls+'" aria-label="'+esc(tm(x.g).trim()+": "+x.sets+" "+t("of")+" "+wv.target+" "+t("sets")+", "+a+" "+t("a week, avg"))+'">'
+     +'<span>'+esc(tm(x.g).trim())+'</span>'
      +'<div class="bar" aria-hidden="true"><i style="width:'+Math.max(2,pct)+'%"></i></div>'
      +'<b>'+x.sets+'</b><em class="num">'+a+'</em></div>';}).join("")
    +'<p class="pgnote">'+esc(t("Around 10–20 hard sets per muscle each week is what most people grow on."))+' '

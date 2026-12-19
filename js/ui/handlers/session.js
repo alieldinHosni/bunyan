@@ -277,6 +277,11 @@ function register(){
   has("unlog",function(D){W.unlogSet(+D.unlog);return;});
   key("addrow",function(){W.addRow();return;});
   key("rest",function(D){W.restControl(D.rest);return;});
+  /* The rest wheel's Done (js/ui/lstats.js): this exercise rests what is in the middle of
+     the wheel, from its next set, for this workout. */
+  key("restset",function(){var a=S.active,e=a&&a.entries[V.logIdx],w=document.querySelector('#sheet .whl[data-whl="rest"]');
+    if(e&&w){var it=w.children[num(w.getAttribute("data-at"))];if(it){e.restSet=num(it.getAttribute("data-v"));saveDB();syncDraft();}}
+    closeSheet();render();return;});
   key("swap",function(){
     var eS=S.active.entries[V.logIdx];
     V.exm=W.pickMuscle(eS&&eS.name);V.exe="All";V.exq="";

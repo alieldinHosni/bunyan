@@ -3410,6 +3410,8 @@ if(!("Nobody in this group has figures yet." in AR))AR["Nobody in this group has
 /* 3.35: the assessment's body figure, front and back. */
 AR["Front side"]="الأمام";AR["Back side"]="الخلف";
 if(!("Recommended" in AR))AR["Recommended"]="موصى به";AR["Up to three. The first is your main goal."]="حتى ثلاثة. الأول هو هدفك الرئيسي.";AR["Up to three muscles."]="حتى ثلاث عضلات.";
+/* 3.36: the workout's live stats. */
+AR["Live stats"]="إحصاءات مباشرة";AR["In this workout"]="في هذا التمرين";
 /* Coaching cues (js/knowledge/cues.js AR) join the dictionary; the app's own strings win on a clash. */
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */

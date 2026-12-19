@@ -5901,3 +5901,25 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - the textbook's figures that were sentences are now a word on the chip they cover: sessions a week for the level (KB.frequency) and hours of sleep (KB.sleep) say "Recommended";
   - kept, because they are safety: the doctor line once a health question is ticked, the over-45 line, the conditions line once one is picked, and the result page's disclaimer.
 - **Tests:** a new regression test (ruler ↔ field, pounds, the sticky Next, figure taps, Arabic labels); the focus helper now taps the rows (`.asreg`), since the figure carries the same keys; the three checks that read removed sentences now check the same facts on screen (the fixed days shown picked, the Recommended chips).
+
+## The workout's live stats, a rest wheel, the ⋯ rows, and two fixes (3.36, owner 19 Dec)
+
+- **Asked:** screens of the other app's workout (the figures opening live stats with the body and a muscle chart; "Rest Timer" on each exercise opening a wheel; the ⋯ menu of rows with round icons); then "this part … taking too much space … collapsed or placed inside a ? icon" (Cardio & Sports' card) and "the upper bar in Progress … jumps up and down between the swipe of these four buttons and their sub buttons".
+- **Live stats** (js/ui/lstats.js, sheet `lstats`, opened by the figures in ⋯):
+  - rings for the sets logged of the workout's and the exercises begun;
+  - the volume so far (Σ weight × reps);
+  - the body with each lift's primary muscle full and its secondary ones lighter;
+  - a radar of sets per muscle group, done over what the workout holds, with the same figures in words under it (js/engine/figures.js `sessionMusclesIn`, unit-tested).
+  - Nothing is estimated.
+- **Rest on a wheel:**
+  - a chip beside ⓘ and swap shows the exercise's rest;
+  - it opens a wheel from Off to 5:00 in 15-second steps (js/ui/ruler.js wheel);
+  - Done keeps it as `entry.restSet` for this workout only; the program is not changed;
+  - `startRest` uses it, and Off means no rest.
+- **⋯ rows** have a round icon at the start; Remove is in red. The items are unchanged (27 Oct: nothing that has its own button).
+- **Cardio & Sports' card** is a `<details>`: one line (title, stage, ?), with the rest behind "?". Open or shut is kept across a redraw (`V.zopen`).
+- **Progress header:**
+  - the range row is the same on all four views; Strength's body-half picker moved into the view as its first row;
+  - a view is at least a screen tall, so switching never shortens the page under the finger;
+  - switching while scrolled past the views brings them back to the top (`settleTabs`).
+- **Fixed:** in Arabic, the Back muscle group read «رجوع» (the Back button) on Progress's sets per muscle; it now uses the muscle dictionary (`tm`).

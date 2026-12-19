@@ -25,8 +25,17 @@ function place(r,v){
   setting=r;r.scrollLeft=(v-g.min)/g.step*g.tick;
   r.setAttribute("data-at",String(round(v,g.step)));
   requestAnimationFrame(function(){if(setting===r)setting=null;});}
+/* A wheel (lstats.js restSheet): a column of choices that snaps, the one in the middle
+   picked. data-at is its index; the item in it marked, a light tick on each step. */
+function wheelScroll(w){
+  var it=w.querySelector(".whl-i");if(!it)return;
+  var ih=it.offsetHeight||44,n=w.children.length,i=Math.max(0,Math.min(n-1,Math.round(w.scrollTop/ih)));
+  if(String(i)===w.getAttribute("data-at"))return;
+  var was=w.children[+w.getAttribute("data-at")];if(was){was.classList.remove("on");was.setAttribute("aria-selected","false");}
+  w.setAttribute("data-at",String(i));w.children[i].classList.add("on");w.children[i].setAttribute("aria-selected","true");tap("light");}
 function onScroll(ev){
-  var r=ev.target;if(!r||!r.classList||!r.classList.contains("asrul"))return;
+  var r=ev.target;if(r&&r.classList&&r.classList.contains("whl")){if(setting!==r)wheelScroll(r);return;}
+  if(!r||!r.classList||!r.classList.contains("asrul"))return;
   if(setting===r)return;
   var g=geo(r),v=round(g.min+Math.round(r.scrollLeft/g.tick)*g.step,g.step);
   v=Math.max(g.min,Math.min(g.max,v));
@@ -43,6 +52,10 @@ function onInput(ev){
 /* After a render: a ruler is put at its field's value when it is new, or when its scale
    or the field changed under it (kilograms to pounds). */
 function syncRulers(){
+  var ws=document.querySelectorAll(".whl");
+  for(var j=0;j<ws.length;j++){var w=ws[j];if(w.__placed)continue;w.__placed=true;
+    var it=w.querySelector(".whl-i");setting=w;w.scrollTop=num(w.getAttribute("data-at"))*((it&&it.offsetHeight)||44);
+    (function(w){requestAnimationFrame(function(){if(setting===w)setting=null;});})(w);}
   var rs=document.querySelectorAll(".asrul");
   for(var i=0;i<rs.length;i++){var r=rs[i],f=document.getElementById(r.getAttribute("data-rul"));
     var k=[r.getAttribute("data-min"),r.getAttribute("data-max"),r.getAttribute("data-step"),f?f.value:""].join("|");

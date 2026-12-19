@@ -2843,6 +2843,9 @@ await test("Cardio zones: Cardio & Sports opens with the stage and zones by feel
   await page.tap('[data-actsheet]');await pause(page,400);
   const c=await page.textContent('#sheet .zcard');
   if(!/Stage 1/.test(c)||!/Zone 1/.test(c)||!/talk comfortably/.test(c)||!/starting point only/.test(c))throw new Error("card: "+c);
+  /* Shut to one line (3.36): ? opens it. */
+  eq(await page.$eval('#sheet details.zcard',d=>d.open),false,"the card starts shut");
+  await page.tap('#sheet .zcard summary');await pause(page,300);
   await page.tap('#sheet [data-zones]');await pause(page,400);
   await page.fill('#z_vt1','170');await page.fill('#z_vt2','150');await page.tap('[data-zsave="1"]');await pause(page,300);
   eq(await ev(page,"[V.sheet,S.profile.vt1]"),["zones",undefined],"VT2 below VT1 refused");
@@ -7169,11 +7172,15 @@ await test("Progress: the controls carry icons, the halves are a figure with the
   await page.tap('[data-ptab="strength"]');await pause(page);
   eq(await page.$$eval('.pghalf .seg-b',a=>a.map(b=>[b.getAttribute("aria-label"),b.querySelectorAll(".seg-dim").length])),
     [["Whole body",0],["Upper body",1],["Lower body",1]],"one figure, the other half faint");
-  /* Low (owner, 27 Oct): the views and one row of spans and halves, under a fifth of the screen. */
-  const low=await page.evaluate(()=>{const a=document.querySelector(".pgtabs2").getBoundingClientRect(),f=document.querySelector(".pgfilt").getBoundingClientRect(),
-    r=document.querySelector(".pgrange").getBoundingClientRect(),h=document.querySelector(".pghalf").getBoundingClientRect();
-    return [f.bottom-a.top<innerHeight/5,r.top===h.top,document.querySelectorAll(".pghalf .seg-l").length];});
-  eq(low,[true,true,0],"two low rows; the halves are the figure alone");
+  /* 3.36 (owner, 19 Dec: the bar jumped between the tabs): the views and the range sit in the
+     same place on every tab; Strength's halves are its own row, inside the view, at the end. */
+  const at=async()=>page.evaluate(()=>["pgtabs2","pgrange"].map(c=>{const r=document.querySelector("."+c).getBoundingClientRect();return [Math.round(r.top),Math.round(r.width)];}));
+  const sAt=await at();
+  for(const tb of ["overview","body","habits"]){await page.tap('[data-ptab="'+tb+'"]');await pause(page,300);eq(await at(),sAt,tb+": the views and the range where they were");}
+  await page.tap('[data-ptab="strength"]');await pause(page,300);
+  const low=await page.evaluate(()=>{const a=document.querySelector(".pgtabs2").getBoundingClientRect(),h=document.querySelector(".psec .pghalf").getBoundingClientRect();
+    return [h.bottom-a.top<innerHeight/4,document.querySelectorAll(".pghalf .seg-l").length];});
+  eq(low,[true,0],"the halves just under the range, the figure alone");
   const keep=await page.$('.pghalf');await page.tap('[data-phalf="lower"]');await pause(page);
   eq(await page.$eval('[data-phalf="lower"]',e=>e.getAttribute("aria-pressed")),"true","Lower chosen");
   eq(await keep.evaluate(e=>e.isConnected),true,"the control is kept, not rebuilt");
@@ -8228,6 +8235,43 @@ await test("Habits in Arabic: the challenges read right to left",async page=>{
   eq(await page.$eval(".pgch",e=>getComputedStyle(e).direction),"rtl","right to left");
 },{prefs:{lang:"ar"}});
 
+/* ---- 3.36: an exercise's rest on a wheel, and the workout's live stats (owner, 19 Dec) ---- */
+await test("Rest on a wheel (3.36): the chip shows the exercise's rest; the wheel's pick is the next rest, Off is none, for this workout only",async page=>{
+  await startWorkout(page);
+  const plan=await ev(page,"S.active.entries[V.logIdx].rest||75");
+  const m=Math.floor(plan/60),x=plan%60,lbl=(m?m+":"+String(x).padStart(2,"0"):x+"s");
+  eq(await page.$eval('#app .rchip',e=>e.textContent.trim()),lbl,"the chip shows the plan's rest");
+  await page.tap('#app .rchip');await pause(page,500);
+  eq(await page.$eval('#sheet .whl .whl-i.on',e=>e.dataset.v),String(plan),"the wheel opens on it");
+  /* Two minutes: the item at index 8 (Off, 15 s … 2:00). */
+  await page.$eval('#sheet .whl',w=>{w.scrollTop=8*w.querySelector(".whl-i").offsetHeight;});await pause(page,250);
+  eq(await page.$eval('#sheet .whl',w=>[w.dataset.at,w.querySelector(".on").dataset.v]),["8","120"],"the middle one picked");
+  await page.tap('#sheet [data-restset]');await pause(page,400);
+  eq(await ev(page,"[S.active.entries[V.logIdx].restSet,!V.sheet]"),[120,true],"kept for this exercise; the sheet closed");
+  eq(await page.$eval('#app .rchip',e=>e.textContent.trim()),"2:00","the chip says so");
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,500);
+  eq(await ev(page,"V.restTotal"),120,"the rest after the set is two minutes");
+  /* Off: the rest that would start after a set does not. */
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,VW=await import("/js/ui/view.js"),V=VW.V;
+    const e={...S.active.entries[0],restSet:0};VW.startRest(e);const off=V.restEnd;VW.startRest({...e,restSet:undefined,rest:90});const on=V.restTotal;VW.endRest();return [off,on];}),[0,90],"Off: no rest; without a pick, the plan's");
+  eq(await ev(page,"S.programs.some(p=>JSON.stringify(p).indexOf('restSet')>=0)"),false,"the program is not changed");
+});
+await test("Live stats (3.36): the ⋯ sheet's figures open the sets and exercises done of the workout's, its volume, the body with today's muscles, and sets per muscle; in Arabic the back is the muscle",async page=>{
+  await startWorkout(page);
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,600);
+  await page.tap('[data-sessmore]');await pause(page,500);
+  await page.tap('#sheet .smsum');await pause(page,500);
+  eq(await ev(page,"V.sheet"),"lstats","the figures open the live stats");
+  const want=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,F=await import("/js/engine/figures.js");
+    const r=F.sessionMusclesIn(S.active);let d=0,p=0;r.forEach(x=>{d+=x.done;p+=x.planned;});return [d+" / "+p,r.filter(x=>x.planned).length];});
+  eq(await page.$eval('#sheet .ls-ring b',e=>e.textContent),want[0],"sets done of the workout's");
+  eq(await page.$$eval('#sheet .ls-list li',a=>a.length),want[1],"a line for each muscle the workout trains");
+  if(!(await page.$$eval('#sheet .ls-body path.m.p',a=>a.length)))throw new Error("no muscle lit on the body");
+  eq(await page.$$eval('#sheet .ls-radar polygon.ls-done,#sheet .ls-radar polygon.ls-plan',a=>a.length),2,"done over what the workout holds");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,600);
+  const txt=await page.$eval('#sheet .ls-radar',e=>e.textContent);
+  if(/رجوع/.test(txt)||!/الظهر/.test(txt))throw new Error("Arabic radar: "+txt);
+});
 /* ---- 3.32: the workout's timer and its figures so far, an exercise's estimated max, the library's Done before (owner, 19 Dec) ---- */
 await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer that counts down from timestamps, ±10 s, pause and reset",async page=>{
   await startWorkout(page);

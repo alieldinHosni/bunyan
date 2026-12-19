@@ -5735,7 +5735,7 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .tmr-n{text-align:center;margin-top:var(--s5)}
 /* The workout so far, at the top of its ⋯ sheet. */
 .smsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s4);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
-.smsum div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.smsum>span:not(.smsum-c){display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .smsum small{font-size:12px;color:var(--dim)}
 .smsum b{font-family:var(--display);font-size:19px;color:var(--text)}
 .smsum b i{font-style:normal;font-size:12px;color:var(--dim)}
@@ -7003,6 +7003,65 @@ html[data-palette] .as .aschip.rec{display:inline-flex;align-items:center;flex-d
 html[data-palette] .as .asdays .aschip{padding:0 2px;white-space:nowrap;min-height:56px;display:flex;flex-direction:column;justify-content:center}
 .as .asdays .aschip b{font-size:18px}
 .as-warnl{color:var(--warning)}
+/* ---- The workout's live stats and an exercise's rest (3.36, js/ui/lstats.js) ---- */
+button.smsum{width:100%;font:inherit;color:inherit;text-align:inherit;cursor:pointer;position:relative}
+.smsum-c{position:absolute;inset-inline-end:var(--s3);top:50%;transform:translateY(-50%);opacity:.6}
+.ls-rings{display:flex;justify-content:space-around;gap:var(--s4);margin:var(--s3) 0 var(--s2)}
+.ls-ring{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s1);width:120px}
+.ls-ring svg{width:96px;height:96px}
+.ls-ring circle{fill:none;stroke-width:6}
+.ls-rt{stroke:var(--bar-track)}
+.ls-rv{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray var(--m-move) var(--e-standard)}
+.ls-ring b{position:absolute;top:34px;left:0;right:0;text-align:center;font-family:var(--display);font-size:19px;font-weight:700}
+.ls-ring small,.ls-vol small{font-size:13px;color:var(--dim);font-weight:600}
+.ls-vol{display:flex;justify-content:center;align-items:baseline;gap:var(--s2);margin:0 0 var(--s3)}
+.ls-vol b{font-family:var(--display);font-size:22px;font-weight:700}
+.ls-vol i{font-style:normal;font-size:14px;color:var(--dim)}
+.ls-body{padding:var(--s4);border-radius:var(--r4);background:var(--card);margin-bottom:var(--s4)}
+.ls-body .bmap{max-width:300px;margin:0 auto}
+.ls-key{display:flex;justify-content:center;gap:var(--s5);margin-top:var(--s3);font-size:13px;font-weight:600;color:var(--sub)}
+.ls-key span{display:inline-flex;align-items:center;gap:var(--s2)}
+.ls-k{display:inline-block;width:10px;height:10px;border-radius:var(--rpill)}
+.ls-k.done{background:var(--accent)}.ls-k.held{background:var(--dim)}
+.ls-h{font-size:17px;margin:var(--s4) 0 var(--s2)}
+.ls-chart{padding:var(--s3) var(--s2) var(--s4);border-radius:var(--r4);background:var(--card)}
+.ls-radar{display:block;width:100%;max-width:320px;margin:0 auto;overflow:visible}
+.ls-radar .ls-grid{fill:none;stroke:var(--hair);stroke-width:1}
+.ls-radar .ls-plan{fill:rgba(var(--accent-rgb),.08);stroke:var(--dim);stroke-width:1.5;stroke-linejoin:round}
+.ls-radar .ls-done{fill:rgba(var(--accent-rgb),.32);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.ls-radar text{direction:ltr;fill:var(--sub);font-size:11px;font-weight:600;font-family:inherit}
+.ls-list{list-style:none;margin:var(--s3) var(--s2) 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s1) var(--s4);font-size:13.5px}
+.ls-list li{display:flex;justify-content:space-between;gap:var(--s2);color:var(--sub)}
+.ls-list b{color:var(--text)}
+/* The rest chip beside ⓘ and swap, and its wheel. */
+.sess .rchip{display:inline-flex;align-items:center;gap:var(--s1);height:var(--hit);padding:0 var(--s3);border-radius:var(--rpill);background:var(--wk-well);border:1px solid var(--wk-well-rim);color:var(--text);font:inherit;font-size:14px;font-weight:600}
+.sess .rchip svg{width:18px;height:18px}
+.whl-w{position:relative;height:220px;margin:var(--s2) 0 var(--s4)}
+.whl-w::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:var(--r2);background:var(--card);pointer-events:none}
+.whl{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;box-sizing:border-box;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,black 30%,black 70%,transparent);mask-image:linear-gradient(to bottom,transparent,black 30%,black 70%,transparent)}
+.whl::-webkit-scrollbar{display:none}
+.whl-i{height:44px;display:grid;place-items:center;scroll-snap-align:center;font-size:20px;color:var(--dim);transition:color var(--m-quick),font-size var(--m-quick)}
+.whl-i.on{color:var(--text);font-size:24px;font-weight:600}
+/* The ⋯ sheet's rows with a round icon at the start (3.36, the other app's menu). */
+.list.icl .item{justify-content:flex-start;gap:var(--s3);min-height:60px}
+.list.icl .item>span:nth-child(2){flex:1;min-width:0;text-align:start;font-size:16.5px;font-weight:500}
+.ici{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--rpill);background:var(--card);color:var(--text)}
+.ici svg{width:21px;height:21px;stroke-width:1.6}
+.list.icl .item.d,.list.icl .item.d .ici{color:var(--danger)}
+/* Cardio & Sports' card shut to one line, ? to open it (3.36). */
+details.zcard>summary{list-style:none;cursor:pointer;min-height:36px}
+details.zcard>summary::-webkit-details-marker{display:none}
+.zc-h .zc-st{margin-inline-start:auto}
+.zc-q{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--rpill);border:1.5px solid var(--dim);color:var(--sub);font-size:14px;font-weight:700}
+details.zcard[open] .zc-q{background:var(--text);color:var(--bg);border-color:var(--text)}
+details.zcard[open]>summary{margin-bottom:var(--s2)}
+/* Progress (3.36): one row under the views on every tab; Strength's halves its own row,
+   at the end; a view at least a screen tall, so changing tab never shortens the page
+   under the finger. */
+.psec .pgfilt{justify-content:flex-end;margin:0 0 var(--s3)}
+.psec .pgfilt>.pghalf{flex:0 0 132px;max-width:132px}
+#app .psec[data-pswipe="ptab"]{min-height:calc(100dvh - 200px)}
 </style>
 </head>
 <body>
