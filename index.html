@@ -6880,7 +6880,8 @@ html[data-palette] .wbar.work .wbar-dot{background:var(--ok);box-shadow:0 0 0 4p
 html[data-palette] .wbar.work .wbar-k{color:var(--ok)}
 /* Black only: no photograph and no frosted glass; the quiet buttons graphite. */
 html[data-palette="mono"] #bgart{display:none}
-html[data-palette="mono"] *,html[data-palette="mono"] *::before,html[data-palette="mono"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Sheets, dialogs and notes over a page keep their frosting: their ground is translucent and needs it. */
+html[data-palette="mono"] .sheetbox,html[data-palette="mono"] .sheetbox.dlgbox{background:var(--raised)}
 html[data-palette="mono"] .btn.g,html[data-palette="mono"] .btn.d{background:var(--raised);color:var(--text)}
 html[data-palette="mono"] .btn.danger{background:var(--raised);border:none;color:var(--danger)}
 </style>
