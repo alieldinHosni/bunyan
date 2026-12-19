@@ -467,10 +467,8 @@ function vLogger(){
       says so rather than just freezing. */
    /* Logged afterwards: the day it is for, in place of a clock that would time nothing. */
    +(a.past?'<div class="ss-clock ss-past"><span>'+esc(shortd(a.date))+'</span></div>'
-   /* The clock opens the timer (owner, 19 Dec, from the other app's stopwatch beside its
-      clock): still four controls in the header. */
-   :'<button class="ss-clock" data-sheet="tmr" aria-label="'+esc(t("Timer"))+'"><span class="num" id="sessClock">'+mmss(clock.ms/1000)+'</span>'
-   +'<span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'>'+t("Paused")+'</span></button>')
+   :'<div class="ss-clock"><span class="num" id="sessClock">'+mmss(clock.ms/1000)+'</span>'
+   +'<span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'>'+t("Paused")+'</span></div>')
    /* The coach is in ⋯ (WP-3: four controls in the header, not five): a machine taken,
       a set that felt off, how to do this one, two taps away. */
    +'<button class="ss-more" data-sessmore="1" aria-label="'+t("More")+'">'+IC.more+'</button>'

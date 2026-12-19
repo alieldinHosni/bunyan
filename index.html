@@ -4381,7 +4381,9 @@ body.wkflat #app{--gutter:20px}
 .sess .ss-caret{width:16px;height:16px}
 .sess .ss-clock{margin:0;padding:0 var(--s1);border:0;border-radius:0;background:none;box-shadow:none;align-items:flex-end}
 .sess .ss-clock .num{color:var(--sub);font-size:16px}
-button.ss-clock{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+/* The phone's type sets the workout's head a few points shorter: the stage keeps the room,
+   so what is used every set stays in the bottom half for the thumb (WP-3). */
+html[data-palette] .sess .wexl.stg{margin-bottom:var(--s2)}
 .sess .ss-bar{height:3px;margin:var(--s2) calc(-1 * var(--gutter)) 0;border-radius:0;background:var(--bar-track)}
 .sess .ss-bar i{height:3px;border-radius:0;background:var(--accent)}
 

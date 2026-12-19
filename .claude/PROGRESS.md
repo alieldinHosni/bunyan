@@ -5886,5 +5886,5 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - History lists every session (the same rows as the History sheet: sheets.js histRows);
   - Progress holds the records and the estimated-max chart.
   - Opening another exercise starts on About.
-- **The workout's clock opens the timer.** The header keeps its four controls (WP-3).
+- **The workout's head:** the stage keeps 8 px more room, so the steppers stay in the bottom half with the phone's shorter type (WP-3). The timer stays in ⋯: a tappable clock would be a fifth control in the header.
 - **A glitch found and fixed (also in 3.33):** in Black, turning the frosting off everywhere left sheets see-through, showing the page behind. Pages stay flat (#app has none in any theme); overlays keep it, and Black's sheets are solid graphite.

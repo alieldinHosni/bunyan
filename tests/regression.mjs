@@ -5224,6 +5224,8 @@ await test("WP-3 workout page: estimated maxes are said to the half kilo and as 
   eq(r,"New best estimated max: 78.5 kg (57.5 kg × 11)");
   await startWorkout(page);await pause(page,400);
   await page.tap('.stg [data-exdetail]');await pause(page,800);
+  /* The records are on the exercise page's Progress tab (19 Dec). */
+  await page.tap('#sheet [data-exdtab="prog"]');await pause(page,400);
   const txt=await page.$eval("#sheet",e=>e.textContent);
   if(/1RM/.test(txt))throw new Error("a max not called an estimate");
   const nums=await page.$$eval("#sheet .wc2-stats div",a=>a.filter(d=>/estimated max/.test(d.textContent)).map(d=>parseFloat(d.querySelector("b").textContent)));
@@ -8222,10 +8224,6 @@ await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer
   await page.tap('[data-tmrgo="sw"]');await pause(page,200);await page.tap('[data-tmrreset="sw"]');await pause(page,200);
   eq(await page.$$eval(".tmr-lap",a=>a.length),0,"reset clears the laps");
 });
-await test("Workout: the clock in the header opens the timer (owner, 19 Dec)",async page=>{
-  await startWorkout(page);await page.tap('.ss-clock');await pause(page,500);
-  eq(await ev(page,"V.sheet"),"tmr","the timer");
-});
 await test("Timer: a countdown that runs out with the sheet closed says so, and the sheet shows Time is up",async page=>{
   await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,400);
   for(let i=0;i<11;i++){await page.tap('[data-tmradj="-10"]');}
@@ -8241,7 +8239,8 @@ await test("Timer: a countdown that runs out with the sheet closed says so, and 
 });
 await test("Exercise detail: the lift's estimated max over its sessions, drawn, and the way to its Progress page",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Squat"});});await pause(page,800);
-  eq(await page.$$eval(".exd-prog svg",a=>a.length>0),true,"a chart");
+  await page.tap('#sheet [data-exdtab="prog"]');await pause(page,400);
+  eq(await page.$$eval(".exd-prog svg",a=>a.length>0),true,"a chart, on the Progress tab");
   await page.tap('.exd-prog [data-lift]');await pause(page,600);
   eq(await ev(page,"V.sheet"),"lift","the lift's page");
 });
