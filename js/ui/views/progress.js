@@ -426,7 +426,7 @@ function changesCard(){
           :'<span class="pgd'+((lean>0&&v>0)||(lean<0&&v<0)?' ok':'')+'">'+(v>0?"↑ "+esc(t("Up")):"↓ "+esc(t("Down")))+'</span>')+'</span>')+'</div>';}).join("")+'</div>';}
 
 function vOverview(r){
-  var h=heroCard(r)+weekCard()+calCard()+highlights(r)+milestoneCard()+recapCard();
+  var h=heroCard(r)+weekCard()+highlights(r)+calCard()+milestoneCard()+recapCard();
   ensureSessionIds();
   var recent=S.sessions.slice(0,3);
   if(recent.length){

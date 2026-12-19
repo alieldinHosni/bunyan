@@ -5741,11 +5741,12 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .pgcal-wd{text-align:center;font-size:11px;color:var(--dim)}
 .pgcal-d{display:grid;place-items:center;height:36px}
 .pgcal-d b{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--rpill);font-size:13.5px;font-weight:600;color:var(--text)}
-.pgcal-d.out b{color:var(--dim);opacity:.5;font-weight:500}
+.pgcal-d.out b{color:var(--dim);font-weight:400}
 .pgcal-d.ahead b{color:var(--dim)}
 .pgcal-d.on b{background:var(--accent);color:var(--onAccent)}
 .pgcal-d.now b{box-shadow:inset 0 0 0 1.5px var(--accentHi)}
 .pgcal-d.on.now b{box-shadow:inset 0 0 0 2px var(--onAccent)}
+.pgcal-d.out.on b{background:none;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--accent)}
 .pgcal-k{justify-self:center;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--rpill);border:1.5px solid var(--border)}
 .pgcal-k svg{width:13px;height:13px;fill:none;stroke:var(--onAccent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .pgcal-k.kept{background:var(--warning);border-color:var(--warning)}
