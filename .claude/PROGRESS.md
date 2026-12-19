@@ -5812,3 +5812,27 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
     - volume is the app's one formula: working sets only, with the body-weight share for body-weight exercises;
     - the targets are goals, not figures about anyone.
 - **Tests:** engine (calendar rows and weeks, the ladder in kg and lb, the spans); regression (the calendar patched not rebuilt, weight changes with one and two weigh-ins, the challenges' figures equal to the engine's, Arabic right to left).
+
+## Black and white in place of Sage, and haptics on every choice (3.33, owner 19 Dec)
+
+- **Asked**, with the other app's screens: "I need the icons, fonts and the button to be looking like the screenshots … with the haptic touch on the button used very well. Also instead of the green theme … their colour palette, the one that looks like Uber."
+- **Owner's choices:**
+  - only Sage is replaced; Blue and Red keep their look;
+  - a plain black ground.
+- **Black** (`data-palette="mono"` as before, so a stored choice carries over; named "Black", Arabic «أسود"):
+  - **Dark:** #000 ground; graphite cards (#1C1C1E, #2C2C2E); white type; the action a flat white pill with a black label; Apple's greys and system green, yellow and red for done, caution and danger.
+  - **Light:** a white ground, the system's pale grey cards (#F2F2F7), black type, and the action a black pill with white labels.
+  - **No photograph and no frosted glass:** #bgart is hidden and backdrop-filter is off throughout, which is also lighter work for the phone.
+  - **The phone's own type:** SF on an iPhone, SF Arabic in Arabic, with the app's fonts as fallback.
+  - **Icons:** the app's own icons, in a finer line.
+  - **The dock:** a graphite bar, and the open tab a black pill (white in dark mode's inverse: black on light).
+  - **The rest:** the 3D figure's stage in greys, and a black app icon made from the app's own mark.
+  - **Today card:** the light-mode Today card rule now covers Black too.
+- **Haptics:** every segmented choice (ranges, tabs within pages, the timer's mode and the like) now ticks under the finger through haptic.js hb(), as the commit buttons already did. A tablist (role="tab") stays a plain button. Off in Settings → plain buttons.
+- **Tests:**
+  - reference colours for Black;
+  - Black light: type, no photograph, no glass, the system font, the dock pill, the flat black action;
+  - Black dark: the white action;
+  - the rest band in Black light;
+  - the mark;
+  - the design ratchet's hex ceiling lowered to 375.

@@ -3,6 +3,7 @@
 import {t} from "../i18n/dict.js";
 import {S} from "../state.js";
 import {esc, fmtN, num, r1, today} from "../util.js";
+import {hb} from "./haptic.js";
 import {nextMeal} from "../engine/meals.js";
 
 /* ============================================================ view state */
@@ -425,12 +426,14 @@ function seg(o){
    +'<span class="seg-ind" aria-hidden="true"></span>'
    +items.map(function(it,i){
      var on=i===idx;
-     return '<button type="button" class="seg-b'+(on?' on':'')+'" data-'+o.attr+'="'+esc(it[0])+'"'
+     /* A choice ticks under the finger (owner, 19 Dec: "the haptic touch on the button used
+        very well"); a tablist stays a plain button, hb() leaves any role but a switch. */
+     return hb('<button type="button" class="seg-b'+(on?' on':'')+'" data-'+o.attr+'="'+esc(it[0])+'"'
       +(o.tabs?' role="tab" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'"':' aria-pressed="'+on+'"')
       +(it[2]?' aria-label="'+esc(it[2])+'"':'')+'>'
       /* it[3], an icon's inner markup on the 24 grid: the module's own constant, never text. */
       +(ic?'<svg class="seg-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(it[3]||'')+'</svg>'+(o.bare?'':'<span class="seg-l">'+esc(it[1])+'</span>'):esc(it[1]))
-      +'</button>';}).join("")
+      +'</button>');}).join("")
    +'</div>';}
 
 function progressBar(cur,goal,color){

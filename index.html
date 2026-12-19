@@ -269,24 +269,28 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    tab with deep slate labels on it. Colour only where it means something: done, a
    caution, danger. Photos are shown in the sage's teal. (Its id stays "mono".) */
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
-  --bg:#0D1A1B; --raised:#152527; --surface:#1D2F31; --border:#2A3F41;
-  --text:#EAF1EF; --sub:#BFD0CD; --dim:#8FA5A2; --faint:#8FA5A2;
-  --accent:#DCE7E4; --accentHi:#DCE7E4; --onAccent:#142E33;
-  --accent-deep:#B3C8C3; --accentSoft:rgba(220,231,228,.10); --secondary:#FFFFFF;
-  --figure:#FFFFFF; --ok:#5DBB8A; --okSoft:#10261B; --onOk:#0D1A1B;
-  --gold:#E3C26B; --warning:#E3B04B; --danger:#FF5C61; --danger-fill:#E5323E;
-  --danger-deep:#B3131B; --onDanger:#FFFFFF;
-  --glow:rgba(120,155,150,.22); --glow-rgb:120,155,150; --mac-p:#DCE7E4;
-  --mac-c:#5FAFA5; --mac-f:#D6A35A; --glass:rgba(16,30,32,.74); --glass-solid:rgba(16,30,32,.96);
-  --hair:rgba(220,235,232,.09); --hair-hi:rgba(220,235,232,.16); --seg-track:rgba(220,235,232,.05);
-  --bar-track:rgba(220,235,232,.14); --accent-tint:rgba(220,231,228,.12);
-  --accent-edge:rgba(220,231,228,.30); --accent-glow:rgba(120,155,150,.26); --accent-dark:#1E3436;
-  --scrim:rgba(4,10,11,.66); --img-tone:grayscale(1) sepia(.3) hue-rotate(128deg) saturate(.75) contrast(1.06); --fig-tone:grayscale(1) contrast(1.05);
-  --shadow-card:0 1px 0 rgba(220,235,232,.05) inset,0 10px 30px rgba(2,8,9,.45);
-  --well:rgba(2,8,9,.45); --bg-rgb:13,26,27;
-  --accent-rgb:220,231,228; --accentHi-rgb:220,231,228; --danger-rgb:229,50,62;
-  --warning-rgb:227,176,75; --gold-rgb:227,194,107;
-  --glass-hi:rgba(220,235,232,.16); --glass-btn:rgba(160,190,186,.10); --glass-btn-edge:rgba(220,235,232,.16);
+  /* Black and white (owner, 19 Dec: "the colour palette … the one that looks like Uber",
+     in place of Sage). Pure black ground, flat graphite cards, white type and a white
+     action with black labels; colour only where it means something: done, a caution,
+     danger. Apple's dark greys and separators. (Its id stays "mono".) */
+  --bg:#000000; --raised:#1C1C1E; --surface:#2C2C2E; --border:#38383A;
+  --text:#FFFFFF; --sub:#D1D1D6; --dim:#98989F; --faint:var(--dim);
+  --accent:#FFFFFF; --accentHi:var(--accent); --onAccent:#000000;
+  --accent-deep:var(--accent); --accentSoft:rgba(255,255,255,.10); --secondary:var(--text);
+  --figure:var(--text); --ok:#30D158; --okSoft:#0F2A17; --onOk:#000000;
+  --gold:#FFD60A; --warning:#FFD60A; --danger:#FF453A; --danger-fill:#FF453A;
+  --danger-deep:#C9221A; --onDanger:#FFFFFF;
+  --glow:transparent; --glow-rgb:255,255,255; --mac-p:#FFFFFF;
+  --mac-c:#64D2FF; --mac-f:#FF9F0A; --glass:rgba(28,28,30,.92); --glass-solid:#1C1C1E;
+  --hair:rgba(255,255,255,.10); --hair-hi:rgba(255,255,255,.16); --seg-track:#1C1C1E;
+  --bar-track:#3A3A3C; --accent-tint:rgba(255,255,255,.10);
+  --accent-edge:rgba(255,255,255,.30); --accent-glow:transparent; --accent-dark:#1C1C1E;
+  --scrim:rgba(0,0,0,.72); --img-tone:grayscale(1) contrast(1.05); --fig-tone:grayscale(1) contrast(1.05);
+  --shadow-card:none;
+  --well:#000000; --bg-rgb:0,0,0;
+  --accent-rgb:255,255,255; --accentHi-rgb:255,255,255; --danger-rgb:255,69,58;
+  --warning-rgb:255,214,10; --gold-rgb:255,214,10;
+  --glass-hi:rgba(255,255,255,.14); --glass-btn:#2C2C2E; --glass-btn-edge:rgba(255,255,255,.08);
 }
 /* Sage, light — the owner's reference exactly: a sage ground blended from deep teal
    (#324C4D) through grey sage to a pale grey (#E0E4E5), frosted light glass cards with
@@ -294,26 +298,27 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    action with white labels, and the dock a slate pill of white buttons. Type straight
    on the ground is white, as in the reference (see the sage ground's type below). */
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
-  --bg:#D2DBDA; --raised:#E6ECEB; --surface:#D3DCDB; --border:#AEBDBC;
-  /* The cards' fill with no blur behind it (17 Nov): light enough for the gold and green type. */
-  --card-fill:rgba(241,246,245,.93);
-  --text:#132627; --sub:#2C4041; --dim:#435857; --faint:#435857;
-  --accent:#142E33; --accentHi:#142E33; --onAccent:#F2F6F5;
-  --accent-deep:#0A1F23; --accentSoft:rgba(20,46,51,.10); --secondary:#142E33;
-  --figure:#142E33; --ok:#1D7448; --okSoft:#D7ECDF; --onOk:#FFFFFF;
-  --gold:#7A6213; --warning:#8A5600; --danger:#B8222D; --danger-fill:#E5323E;
+  /* Black and white, light: a white page, the system's palest grey for cards, black
+     type and a black action with white labels. */
+  --bg:#FFFFFF; --raised:#F2F2F7; --surface:#E5E5EA; --border:#D1D1D6;
+  --card-fill:#F2F2F7;
+  --text:#000000; --sub:#3C3C43; --dim:#5E5E63; --faint:var(--dim);
+  --accent:#000000; --accentHi:var(--accent); --onAccent:#FFFFFF;
+  --accent-deep:var(--accent); --accentSoft:rgba(0,0,0,.06); --secondary:var(--text);
+  --figure:var(--text); --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF;
+  --gold:#7A6213; --warning:#8A5600; --danger:#C41E2A; --danger-fill:#E5323E;
   --danger-deep:#B3131B; --onDanger:#FFFFFF;
-  --glow:transparent; --glow-rgb:20,46,51;
-  --mac-p:#142E33; --mac-c:#3F8E86; --mac-f:#B8732A; --glass:rgba(20,40,43,.84);
-  --glass-solid:rgba(20,40,43,.97); --hair:rgba(19,38,39,.12); --hair-hi:rgba(255,255,255,.50);
-  --seg-track:rgba(19,38,39,.06); --bar-track:rgba(19,38,39,.14); --accent-tint:rgba(20,46,51,.10);
-  --accent-edge:rgba(20,46,51,.30); --accent-glow:rgba(20,46,51,.18); --accent-dark:#0A1F23;
-  --scrim:rgba(14,28,30,.40); --img-tone:grayscale(1) sepia(.3) hue-rotate(128deg) saturate(.75) contrast(1.04); --fig-tone:grayscale(1) contrast(1.05);
-  --shadow-card:0 1px 0 rgba(255,255,255,.5) inset,0 12px 30px rgba(14,30,31,.16);
-  --well:rgba(19,38,39,.06); --bg-rgb:210,219,218;
-  --accent-rgb:20,46,51; --accentHi-rgb:20,46,51; --danger-rgb:229,50,62; --warning-rgb:138,86,0;
+  --glow:transparent; --glow-rgb:0,0,0;
+  --mac-p:#000000; --mac-c:#0A7EA4; --mac-f:#B8641E; --glass:rgba(242,242,247,.94);
+  --glass-solid:#F2F2F7; --hair:rgba(60,60,67,.14); --hair-hi:rgba(255,255,255,.6);
+  --seg-track:#F2F2F7; --bar-track:#E5E5EA; --accent-tint:rgba(0,0,0,.06);
+  --accent-edge:rgba(0,0,0,.24); --accent-glow:transparent; --accent-dark:#000000;
+  --scrim:rgba(0,0,0,.40); --img-tone:grayscale(1) contrast(1.04); --fig-tone:grayscale(1) contrast(1.05);
+  --shadow-card:none;
+  --well:#FFFFFF; --bg-rgb:255,255,255;
+  --accent-rgb:0,0,0; --accentHi-rgb:0,0,0; --danger-rgb:229,50,62; --warning-rgb:138,86,0;
   --gold-rgb:122,98,19;
-  --glass-hi:rgba(255,255,255,.62); --glass-btn:rgba(236,242,241,.58); --glass-btn-edge:rgba(255,255,255,.72);
+  --glass-hi:rgba(255,255,255,.9); --glass-btn:#E5E5EA; --glass-btn-edge:rgba(0,0,0,.04);
 }
 /* ---- the dock, the ground and the cards, per theme ---------------------------------
    The same six selectors as the theme blocks above, in the same order, so each mode
@@ -366,26 +371,20 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --map-water:rgba(120,190,215,.30); --map-park:rgba(120,190,215,.14);
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:var(--glass); --dock-bar-solid:var(--glass-solid); --dock-hair:rgba(220,235,232,.14);
-  --dock-dot:rgba(220,235,232,.08); --dock-dot-solid:#1D2F31; --dock-dot-edge:rgba(220,235,232,.12);
-  --dock-dot-ink:#B9CAC7; --dock-pill:#E6EEEC; --dock-pill-ink:#142E33; --dock-flag:#9BE3B9;
-  --ground:radial-gradient(115% 55% at 85% -8%,rgba(122,152,150,.42) 0%,transparent 60%),
-    radial-gradient(95% 60% at 0% 105%,rgba(58,96,95,.38) 0%,transparent 62%),
-    linear-gradient(180deg,#152729 0%,#0D1A1B 55%);
-  --card:rgba(20,40,42,.70); --card-edge:rgba(220,235,232,.14);
-  --map-water:rgba(220,235,232,.10); --map-park:rgba(220,235,232,.06);
+  --dock-bar:rgba(28,28,30,.94); --dock-bar-solid:#1C1C1E; --dock-hair:rgba(255,255,255,.10);
+  --dock-dot:transparent; --dock-dot-solid:#1C1C1E; --dock-dot-edge:transparent;
+  --dock-dot-ink:#98989F; --dock-pill:#000000; --dock-pill-ink:#FFFFFF; --dock-flag:#30D158;
+  --ground:#000000;
+  --card:#1C1C1E; --card-edge:rgba(255,255,255,.06);
+  --map-water:rgba(255,255,255,.10); --map-park:rgba(255,255,255,.05);
 }
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:rgba(20,40,43,.82); --dock-hair:rgba(255,255,255,.18);
-  --dock-dot:rgba(244,248,247,.94); --dock-dot-solid:#F2F6F5; --dock-dot-edge:rgba(255,255,255,.70);
-  --dock-dot-ink:#142E33; --dock-pill:#FFFFFF; --dock-pill-ink:#142E33; --dock-flag:#2E8B5E;
-  --ground:radial-gradient(85% 42% at 0% 24%,rgba(44,72,73,.96) 0%,rgba(44,72,73,.6) 38%,transparent 74%),
-    radial-gradient(75% 38% at 0% 70%,rgba(50,78,79,.82) 0%,transparent 72%),
-    radial-gradient(80% 36% at 100% 2%,rgba(190,201,202,.78) 0%,transparent 64%),
-    radial-gradient(120% 34% at 60% 108%,rgba(224,228,229,.95) 0%,transparent 62%),
-    linear-gradient(165deg,#53696A 0%,#62797A 46%,#7C8F90 100%);
-  --card:rgba(236,242,241,.78); --card-edge:rgba(255,255,255,.62);
-  --map-water:rgba(120,160,160,.30); --map-park:rgba(120,160,160,.16);
+  --dock-bar:rgba(242,242,247,.94); --dock-bar-solid:#F2F2F7; --dock-hair:rgba(0,0,0,.08);
+  --dock-dot:transparent; --dock-dot-solid:#F2F2F7; --dock-dot-edge:transparent;
+  --dock-dot-ink:#5E5E63; --dock-pill:#000000; --dock-pill-ink:#FFFFFF; --dock-flag:#177530;
+  --ground:#FFFFFF;
+  --card:#F2F2F7; --card-edge:rgba(0,0,0,.04);
+  --map-water:rgba(0,0,0,.10); --map-park:rgba(0,0,0,.05);
 }
 /* ---- labels never sit on Machine Red (docs/design/token-requests.md §4, owner 20 Oct) --
    Aliases of existing tokens, no new colours. The fill under a label is accent-deep in
@@ -465,41 +464,17 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --mq-arrow:#1F6FE0; --mq-arrow-glow:#7FB0F5;
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
-  --mq-top:#0E1B1D; --mq-mid:#18292B; --mq-edge:#071012; --mq-pool:#3E6B67; --mq-pool-k:.9;
-  --mq-skin:#5B6765; --mq-metal:#34403F; --mq-pad:#2E3939; --mq-steel:#A3B3B1; --mq-mark:#DCE7E4;
-  --mq-rim:#DDEBE8; --mq-bounce:#7FA39F; --mq-deep:#3F8E86; --mq-hot:#A9E2D8; --mq-shade:1;
-  --mq-arrow:#DCE7E4; --mq-arrow-glow:#5FAFA5;
+  --mq-top:#0A0A0A; --mq-mid:#161618; --mq-edge:#000000; --mq-pool:#5A5A5E; --mq-pool-k:.8;
+  --mq-skin:#6A6A6E; --mq-metal:#3A3A3C; --mq-pad:#2C2C2E; --mq-steel:#AEAEB2; --mq-mark:#FFFFFF;
+  --mq-rim:#F2F2F7; --mq-bounce:#8E8E93; --mq-deep:#C9C9CE; --mq-hot:#FFFFFF; --mq-shade:1;
+  --mq-arrow:#FFFFFF; --mq-arrow-glow:#8E8E93;
 }
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
-  --mq-top:#E8EEED; --mq-mid:#F6F9F8; --mq-edge:#B7C6C4; --mq-pool:#6F8784; --mq-pool-k:-.3;
-  --mq-skin:#9AA6A4; --mq-metal:#46514F; --mq-pad:#364140; --mq-steel:#CBD5D3; --mq-mark:#142E33;
-  --mq-rim:#EEF4F3; --mq-bounce:#AFC0BD; --mq-deep:#17524B; --mq-hot:#2F8C80; --mq-shade:.9;
-  --mq-arrow:#142E33; --mq-arrow-glow:#6F9C96;
+  --mq-top:#F2F2F7; --mq-mid:#FFFFFF; --mq-edge:#D1D1D6; --mq-pool:#8E8E93; --mq-pool-k:-.3;
+  --mq-skin:#A1A1A6; --mq-metal:#48484A; --mq-pad:#3A3A3C; --mq-steel:#D1D1D6; --mq-mark:#000000;
+  --mq-rim:#F2F2F7; --mq-bounce:#C7C7CC; --mq-deep:#1C1C1E; --mq-hot:#48484A; --mq-shade:.9;
+  --mq-arrow:#000000; --mq-arrow-glow:#8E8E93;
 }
-/* Sage, light: type straight on the ground is white, as in the reference (the page's
-   title and greeting, the section headings and their links, a note under a list), and
-   everything on glass keeps the theme's deep slate type. Done with the type tokens, so
-   every rule that reads them follows. Only what is known to sit on the ground turns
-   white, and never inside glass: anything missed stays slate, which still reads on the
-   sage, where white on the frosted glass would not. */
-[data-palette="mono"][data-theme="light"] #app :is(.hgreet-t,.thead h1,.thead-s,.tsec-h,.tlink,.tsec>.libn,.pglbl h2,.bname-t,.bname-s,.bphead-s,.dhint,.tgoffer-s,
-  .pglbl .pglink,.pgaside,.pgnone,.pgnote,.dhead-t,.dsub,.sg-h,.as-note,.chat-head-t,.chat-hi,.chat-grp-h,.chat-dis,.empty):not(:is(
-  .card,.twk,.thero2,.ttile,.htile,.drow,.list,.tprog-card,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,.chat-a,
-  .chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero,.dnav-card,.wkr,.glass,.pghero,.fsug-t,.cweek2,.cfor) *){
-  --text:#FFFFFF; --sub:#FFFFFF; --dim:#FFFFFF; --faint:#F0F5F4; --accentHi:#FFFFFF;
-  --ground-halo:0 0 1px rgba(20,46,51,.9),0 0 3px rgba(20,46,51,.8),0 0 8px rgba(20,46,51,.6),0 0 16px rgba(20,46,51,.45);
-  text-shadow:var(--ground-halo)}
-/* the ones that take their parent's colour rather than a token of their own */
-[data-palette="mono"][data-theme="light"] #app :is(.hgreet-t,.thead h1,.tsec-h,.pglbl h2,.dhead-t,.sg-h,.chat-head-t,.empty,.bname-t):not(:is(
-  .card,.twk,.thero2,.ttile,.htile,.drow,.list,.tprog-card,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,.chat-a,
-  .chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero,.dnav-card,.wkr,.glass,.pghero,.fsug-t,.cweek2,.cfor) *){color:var(--text)}
-/* A section's count beside its header ("For you  2"), small type at the page's edge where
-   the Sage photograph is lightest: white on it fell under AA (3.8:1, seen 18 Nov). It sits
-   in a pill of the accent instead, like the badges on the cards. */
-[data-palette="mono"][data-theme="light"] #app .tsec>.libn{padding:0 var(--s2);border-radius:var(--rpill);
-  background:var(--accent);color:var(--onAccent);text-shadow:none}
-/* and the ground's drawing is drawn in the same white, like the reference's headings */
-[data-palette="mono"][data-theme="light"] #bgart{--bga:#F3F7F6; --bgb:#D6E1DF}
 /* An element that carries its own theme or mode (the rest screen, the splash, a theme
    preview) restates its text colour: color is resolved once on body and then inherited
    as a finished colour, so without this the rest screen's figures stayed light-mode
@@ -2221,9 +2196,9 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 [data-theme="light"] .thero2-art{mix-blend-mode:multiply;opacity:.5;filter:invert(1) hue-rotate(180deg) var(--img-tone)}
 /* Apple's light mode (owner, 30 Nov): the Today card is a white card like the rest, the
    theme's colour on its button and badge, not washed over the whole card. */
-[data-theme="light"]:not([data-palette="mono"]) .thero2,[data-theme="light"]:not([data-palette="mono"]) .thero2.live{
+[data-theme="light"] .thero2,[data-theme="light"] .thero2.live{
   border-color:var(--card-edge);background:linear-gradient(135deg,rgba(var(--accent-rgb),.05),rgba(0,0,0,0) 45%),var(--raised)}
-[data-theme="light"]:not([data-palette="mono"]) .thero2-art{opacity:.16}
+[data-theme="light"] .thero2-art{opacity:.16}
 .thero2-top{display:flex;align-items:center;gap:14px}
 .thero2-t{min-width:0}
 .thero2-n{font-family:var(--display);font-weight:800;font-size:22px;line-height:1.15;margin-top:3px;overflow-wrap:anywhere}
@@ -6839,6 +6814,27 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 .wsc .val-k,
 .wu-then span,
 th){text-transform:none;letter-spacing:normal}
+
+/* ---- Black and white (owner, 19 Dec; data-palette "mono", in place of Sage) --------------
+   The look of a premium phone app: the phone's own type (SF on an iPhone), a plain black
+   (or, in light mode, white) ground with no photographs and no frosted glass, flat
+   graphite cards, and pill buttons: the action white with a black label (black with a
+   white one in light mode), the quiet ones graphite. Icons are the app's own, drawn in a
+   finer line. Only this theme: Blue and Red keep their look. */
+html[data-palette="mono"]{--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;--ground-halo:none}
+html[data-palette="mono"][dir="rtl"]{--display:-apple-system,"SF Arabic",BlinkMacSystemFont,"BunyanAr","Segoe UI",Tahoma,sans-serif}
+html[data-palette="mono"] body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
+html[data-palette="mono"][dir="rtl"] body{font-family:-apple-system,"SF Arabic",BlinkMacSystemFont,"BunyanAr","Segoe UI",Tahoma,sans-serif}
+html[data-palette="mono"] #bgart{display:none}
+html[data-palette="mono"] *,html[data-palette="mono"] *::before,html[data-palette="mono"] *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-palette="mono"] .btn{background:var(--accent);font-family:inherit;font-weight:600;letter-spacing:-.01em}
+html[data-palette="mono"] .thero2 .btn:not(.g){background:var(--accent);box-shadow:none}
+html[data-palette="mono"] .btn.g{background:var(--raised);border:none;color:var(--text)}
+html[data-palette="mono"] .btn.d{background:var(--raised)}
+html[data-palette="mono"] .btn.danger{background:var(--raised);border:none;color:var(--danger)}
+html[data-palette="mono"] :root:not(.tch) .btn:active,html[data-palette="mono"] .btn.tapd{filter:none;opacity:.82}
+html[data-palette="mono"] h1,html[data-palette="mono"] h2,html[data-palette="mono"] h3{letter-spacing:-.02em}
+html[data-palette="mono"] svg [stroke-width="2"],html[data-palette="mono"] nav .dock svg{stroke-width:1.6}
 </style>
 </head>
 <body>

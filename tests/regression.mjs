@@ -1141,8 +1141,8 @@ await test("Themes: every theme and mode uses its reference colours exactly",asy
   eq(r["red-dark"],["#E7172E","#03060F","#FFFFFF","#081224"],"Signal Red on night navy, white on red");
   eq(r["red-light"].slice(0,3),["#E7172E","#F2F2F7","#FFFFFF"],"Apple's light grey ground (owner, 30 Nov), Signal Red");
   eq(r["blue-dark"].slice(0,3),["#8AB0EC","#070B1A","#070B1A"],"Sky Blue on Night Navy");
-  eq(r["mono-dark"].slice(0,3),["#DCE7E4","#0D1A1B","#142E33"],"Sage: sage-white on the deep sage ground");
-  eq(r["mono-light"].slice(0,3),["#142E33","#D2DBDA","#F2F6F5"],"Sage: the reference's deep slate on sage");
+  eq(r["mono-dark"],["#FFFFFF","#000000","#000000","#1C1C1E"],"Black: white on black, graphite cards (owner, 19 Dec)");
+  eq(r["mono-light"],["#000000","#FFFFFF","#FFFFFF","#F2F2F7"],"Black, light: black on white, the system's pale grey cards");
 });
 await test("Themes: Pink became Blue; a profile that chose Pink opens in Blue, from the first paint",async page=>{
   eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"blue","the app shows Blue");
@@ -1165,7 +1165,7 @@ await test("Themes: the rest band takes the theme in light mode, with readable f
   await startWorkout(page);await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,900);
   const r=await page.evaluate(()=>{const v=document.getElementById("restDig"),b=v&&v.closest(".rb");
     return v?[getComputedStyle(v).color,getComputedStyle(b).backgroundColor,!document.getElementById("rest").firstChild]:null;});
-  eq(r,["rgb(19, 38, 39)","rgba(236, 242, 241, 0.78)",true],"Sage light's text on its card glass; no full-screen rest");
+  eq(r,["rgb(0, 0, 0)","rgb(242, 242, 247)",true],"Black light's black type on its pale grey card; no full-screen rest");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
 await test("Themes: each place stands on its own picture, under the glass, faint in light mode",async page=>{
   const look=()=>page.evaluate(()=>{const g=document.getElementById("bgart"),a=g&&g.querySelector(".art.photo");
@@ -1205,25 +1205,34 @@ await test("Themes: the mark is the theme's own colour, and so is the icon",asyn
   eq(r[1],"icon-180.png","Blue's icon");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.palette="mono";(await import("/js/ui/render.js")).render();});await pause(page,300);
   r=await look();
-  if(!/220, 231, 228/.test(r[0]))throw new Error("the mark is not Sage's: "+r[0]);
-  eq(r[1],"icon-mono-180.png","Sage's icon");
+  if(!/255, 255, 255/.test(r[0]))throw new Error("the mark is not Black's white: "+r[0]);
+  eq(r[1],"icon-mono-180.png","Black's icon");
   /* The icons are real files, the size the phone asks for. */
   for(const f of ["icon-180.png","icon-red-180.png","icon-mono-180.png"]){
     const png=fs.readFileSync(new URL("../"+f,import.meta.url));
     eq([png.readUInt32BE(16),png.readUInt32BE(20)],[180,180],f);}
 });
-await test("Themes: Sage light, as the reference: white type on the ground, deep slate on the glass",async page=>{
+await test("Themes: Black (owner, 19 Dec): the phone's own type, a plain ground with no photograph or frosted glass, pill buttons, black type on white in light mode",async page=>{
   await tapTab(page,"progress");await pause(page);
   const c=await page.evaluate(()=>{const col=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).color:null;};
-    return [col(".thead h1"),col(".pglbl h2"),col(".pgcard,.pgstat,.card")];});
-  eq(c.slice(0,2),["rgb(255, 255, 255)","rgb(255, 255, 255)"],"the title and the section heading");
-  eq(c[2],"rgb(19, 38, 39)","a card's type");
-  /* The dock is the reference's: a slate bar, white buttons, the open tab a white pill
-     (once its change of tab, --m-tab, has played). */
+    const any=[...document.querySelectorAll("#app *, nav *")].some(e=>{const cs=getComputedStyle(e);return (cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none");});
+    const bg=document.getElementById("bgart");
+    return [col(".thead h1"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
+      getComputedStyle(document.body).fontFamily.split(",")[0].trim()];});
+  eq(c.slice(0,2),["rgb(0, 0, 0)","rgb(0, 0, 0)"],"the title and a card's type");
+  eq(c[3],"none","no photograph");
+  eq(c[4],false,"no frosted glass");
+  eq(c[5],"-apple-system","the phone's own type");
   await pause(page,500);
-  /* The pill is the shape that travels between tabs (js/ui/dock.js), under the open one. */
-  eq(await page.$eval("nav .dock-hl",e=>getComputedStyle(e).backgroundColor),"rgb(255, 255, 255)","the open tab");
+  eq(await page.$eval("nav .dock-hl",e=>getComputedStyle(e).backgroundColor),"rgb(0, 0, 0)","the open tab a black pill");
+  const btn=await page.evaluate(()=>{const b=document.querySelector("#app .btn:not(.g):not(.d):not(.sm)");return b?[getComputedStyle(b).backgroundImage,getComputedStyle(b).backgroundColor,getComputedStyle(b).color]:null;});
+  if(btn)eq(btn,["none","rgb(0, 0, 0)","rgb(255, 255, 255)"],"the action: a flat black pill, white label");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
+await test("Themes: Black, dark: white action with a black label on a black page",async page=>{
+  await tapTab(page,"train");await pause(page,600);
+  const r=await page.evaluate(()=>{const b=document.querySelector("#app [data-startday].btn");return [getComputedStyle(b).backgroundColor,getComputedStyle(b).color,getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()];});
+  eq(r,["rgb(255, 255, 255)","rgb(0, 0, 0)","#000000"],"white pill, black label, black ground");
+},{prefs:{palette:"mono"}});
 await test("Themes: the stylesheet names no colour outside the theme blocks",async page=>{
   const bad=await page.evaluate(async()=>{
     const html=await (await fetch("/index.html")).text();
@@ -7765,7 +7774,7 @@ await test("Live figure: it takes the theme — light mode lights the stage, Sag
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.theme="dark";S.prefs.palette="mono";(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq((await mq(page))[0].look,"mono|dark");
   const mono=await probe(page);
-  eq(mono.red,0,"no red in Sage");
+  eq(mono.red,0,"no red in Black");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.palette="blue";(await import("/js/ui/render.js")).render();});await pause(page,400);
   const blue=await probe(page);
   eq(blue.red,0,"Blue lights the muscles in its own colour");

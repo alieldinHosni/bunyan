@@ -1920,6 +1920,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "half": "نصف",
 "2 tbsp": "2 ملعقة كبيرة",
 "Sage": "المريمية",
+"Black": "أسود",
 "Remove this exercise": "احذف هذا التمرين",
 "Skip this exercise": "تخطي هذا التمرين",
 "Replace {ex}?": "أتستبدل {ex}؟",
