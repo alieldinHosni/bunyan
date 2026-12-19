@@ -1,7 +1,7 @@
 import {bodyFatSeriesIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftProgressIn, liftsIn, muscleShareIn, overviewIn,
         pct100, recentRecordsIn, strengthIndexIn, topLiftsIn, volumeSeriesIn, weeklyCardioIn, weeklyVolumeIn, weighInsIn, win,
         working, weekRunIn, commitIn, smoothWeightsIn, weeklySetsAvgIn, repsOnlyIn, repsSeriesIn, liftHistoryIn, milestonesIn, monthRecapIn,
-        cardioIn, stepsIn, monthCalIn, challengesIn} from "../figures.js";
+        cardioIn, stepsIn, monthCalIn, challengesIn, sessionMusclesIn} from "../figures.js";
 
 /* The runner loads the exercise library first: muscles and body weight come from it. */
 var NOW="2026-10-07";
@@ -162,6 +162,12 @@ function run(t){
   var lb=challengesIn({sessions:[sess(1,[[SQ,[set(100,30)]]])]},"2026-10",0.4536);
   t.eq([lb.session.done,lb.session.next],[[2500,5000],10000],"in pounds, 3,000 kg passes 2,500 and 5,000 lb and aims at 10,000 lb");
   t.clean([monthCalIn({sessions:[]},"2026-10",1,0,NOW),challengesIn({sessions:[]},"2026-10",1)],"empty: no NaN");
+  /* One workout by muscle: sets done and held, by the primary muscle; a warm-up and cardio not counted. */
+  var sm=sessionMusclesIn({entries:[{name:BP,planned:{sets:3},sets:[set(20,10,0,true),set(60,8),set(60,8)]},
+    {name:SQ,planned:{sets:3},extra:1,sets:[]},{name:PU,planned:{sets:2},sets:[set(0,8),set(0,8),set(0,6)]},{name:"Running",planned:{sets:1},sets:[{min:20}]}]});
+  var by={};sm.forEach(function(x){by[x.g]=[x.done,x.planned];});
+  t.eq([by.Chest,by.Quads,by.Back,by.Shoulders],[[2,3],[0,4],[3,3],[0,0]],"bench 2 of 3 (the warm-up not counted); squat 0 of 4 with a set added; pull-ups 3, one past the plan; nothing for shoulders");
+  t.clean(sessionMusclesIn(null),"no workout: zeros, no NaN");
 }
 
 export {run};

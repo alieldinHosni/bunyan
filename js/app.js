@@ -11,7 +11,7 @@ import {register as cloudTaps} from "./ui/handlers/cloud.js";
 import {pushCommit} from "./engine/cloud.js";
 import * as W from "./ui/workout.js";
 import {initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, saveSession, startupNote, storageKey} from "./state.js";
-import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkoutState, setBeeped, setLastTick, syncViewport, syncWorkoutState, tap, toast, V} from "./ui/view.js";
+import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkoutState, setBeeped, setLastTick, syncViewport, syncWorkoutState, settleTabs, tap, toast, V} from "./ui/view.js";
 import {closeSheet, openSheet, syncDraft} from "./ui/actions.js";
 import {decodePlan} from "./engine/planshare.js";
 import {featOn} from "./engine/feat.js";
@@ -41,6 +41,7 @@ import {vFood} from "./ui/views/food.js";
 import {vCoach} from "./ui/views/coach.js";
 import {vProgress} from "./ui/views/progress.js";
 import {initScrub} from "./ui/scrub.js";
+import {bindRulers} from "./ui/ruler.js";
 import {isolateNums} from "./i18n/bidi.js";
 import {setStorageErrorHandler} from "./util.js";
 import {syncWbar} from "./ui/wbar.js";
@@ -63,7 +64,8 @@ document.addEventListener("pointerdown",function(){
    the element tapped, the haptic, and whether the name prompt was being typed in. */
 document.addEventListener("click",function(ev){
   /* Named el, not t: t() is the translator. */
-  var el=ev.target.closest("button,label.hap,[data-close],[data-stop]");
+  /* path[data-asm]: a muscle on the assessment's body figure (views/assess.js). */
+  var el=ev.target.closest("button,label.hap,[data-close],[data-stop],path[data-asm]");
   if(!el)return;
   /* A control with a tick in it (js/ui/haptic.js): its label's own click is passed on by
      the browser to the switch inside, and it is that click, from a tap, Space or
@@ -72,6 +74,7 @@ document.addEventListener("click",function(ev){
   var sw=null;
   if(el.matches("label")){if(!(ev.target.matches&&ev.target.matches("input.hapt-in")))return;sw=ev.target;tap(el.classList.contains("btn")?"heavy":"light");}
   if(el.matches("button"))tap(el.classList.contains("btn")?"heavy":"light");
+  else if(el.matches("path"))tap("light");
   /* In the ask dialog a tap that misses the field lowers the keyboard first (see the
      stop and close branches in handlers/shell.js). */
   var typingAsk=V.sheet==="ask"&&askTyping;askTyping=false;
@@ -272,6 +275,10 @@ document.addEventListener("visibilitychange",function(){if(document.visibilitySt
 initReorder(moveRow,function(){tap("light");});
 initDockScroll();
 initPress();
+/* Cardio & Sports' card, open or shut, kept across a redraw (sheets.js cardioCard). */
+document.addEventListener("toggle",function(ev){var d=ev.target;if(d&&d.classList&&d.classList.contains("zcard"))V.zopen=d.open;},true);
+/* The assessment's rulers for height and weight (js/ui/ruler.js). */
+bindRulers();
 /* Progress's charts, read with a finger (js/ui/scrub.js). */
 initScrub();
 /* A swipe on the exercise moves through the workout (js/ui/exswipe.js). */
@@ -336,7 +343,7 @@ initExSwipe({
       resetNav();asRoot(gt);V.tswiped=true;render();return;}
     if(k&&k!=="ex"){var v=PTABS[k][ptabNow(k)+step];ptabSet(k,v);
       /* The swipe brings the tab in itself; the section's own slide stays out of it. */
-      V.pswiped=true;render();return;}
+      V.pswiped=true;render();settleTabs();return;}
     W.jumpTo(V.logIdx+step);tap("light");}});
 /* History comes from IndexedDB, so it arrives a tick later than everything else.
    Painting first and repainting when it lands keeps a slow or wedged IndexedDB from

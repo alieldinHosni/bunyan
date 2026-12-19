@@ -170,6 +170,19 @@ function weeklyVolumeIn(log,from,planned){
   var target=Math.max(8,Math.min(20,num(planned,12)));
   return {from:from,target:target,rows:WORDER.map(function(g){return {g:g,sets:c[g]};})};}
 
+/* One workout, muscle by muscle (3.36, the live stats): the working sets logged and the
+   sets the workout holds for each group of the weekly counts, by each exercise's primary
+   muscle, as the weekly counts are. Cardio and sport are not counted. planned is never
+   fewer than done (a set added past the plan). */
+function sessionMusclesIn(s){
+  var c={};WORDER.forEach(function(g){c[g]={g:g,done:0,planned:0};});
+  ((s&&s.entries)||[]).forEach(function(e){
+    if(isActivity(e.name))return;
+    var g=WGROUP[muscleOfEntry(e)];if(!g)return;
+    var d=working(e).length,pl=Math.max(d,num((e.planned||{}).sets,3)+num(e.extra,0));
+    c[g].done+=d;c[g].planned+=pl;});
+  return WORDER.map(function(g){return c[g];});}
+
 /* Cardio and sport this week, in minutes, against the widely used guideline of 150
    minutes of moderate activity a week. Counted from the first day of the week, as the
    sets above are; recent says whether any was done in the last four weeks. */
@@ -439,6 +452,6 @@ function challengesIn(log,mo,kg){
   var m=ladder(tot,MONTH_TIERS),s=ladder(best,SESSION_TIERS);
   return {month:{v:Math.round(tot),done:m.done,next:m.next},session:{v:Math.round(best),date:bestD,done:s.done,next:s.next}};}
 
-export {bodyFatSeriesIn, challengesIn, MONTH_TIERS, SESSION_TIERS, monthCalIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
+export {sessionMusclesIn, bodyFatSeriesIn, challengesIn, MONTH_TIERS, SESSION_TIERS, monthCalIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
         monthRecapIn, muscleShareIn, newest, overviewIn, pct100, recentRecordsIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn,
         strengthIndexIn, topLiftsIn, volumeSeriesIn, weekRunIn, weeklyCardioIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn, win, working};

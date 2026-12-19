@@ -28,6 +28,7 @@ import {applyLook} from "./theme.js";
 import {bindExSwipe} from "./exswipe.js";
 import {bindMore} from "./more.js";
 import {syncFigs} from "./fig3d.js";
+import {syncRulers} from "./ruler.js";
 import {syncBgArt} from "./bgart.js";
 import {startArts} from "./art.js";
 import {PAGE, settle} from "./transit.js";
@@ -115,24 +116,26 @@ function pageMoveOf(moved,view){
   var d=navDepth(),dd=d-lastDepth,same=V.tab===lastTab;lastDepth=d;lastTab=V.tab;
   if(!moved||!same||!dd||isReduced()||V.assess||V.osBack||/\/(session|run)$/.test(view))return 0;
   return dd>0?1:-1;}
-/* A page opened from a page, or back: the new one and a still copy of the old travel
-   together. Each goes the screen's width and a little more, so in the slide's slow end
-   what shows between them is ground, not the old page's edge (owner, 4 Nov: the Exercise
-   Library "has the same old swiping issue"). And it waits, a quarter of a second at most,
-   for the pictures it opens on: they are lazy, and a lazy picture on a page still off
-   the screen is not fetched until it comes in, so each one appeared after the page had
-   (the flash). */
-var PG_GAP=40;
-function pageMove(appEl,g,dir){
-  var side=document.documentElement.getAttribute("dir")==="rtl"?-1:1,
-      d=dir*side*((document.documentElement.clientWidth||window.innerWidth)+PG_GAP);
-  var imgs=firstScreenImgs(appEl);
-  appEl.classList.add("pgfront");
-  var go=function(){if(go.done)return;go.done=true;appEl.style.transform="";
-    slidePair(appEl,g,d+"px",(-d)+"px",PG_MS,PG_EASE,function(){appEl.classList.remove("pgfront");});};
-  if(!imgs.length){go();return;}
-  appEl.style.transform="translateX("+d+"px)";
-  readyImgs(imgs,250).then(go);}
+/* A page opened from a page, or back (owner, 19 Dec: "when I click on this plan button,
+   and get back the pages bounce left and right … I need no glitches"). It used to be the
+   new page and a still copy of the whole old one sliding edge to edge, a screen's width
+   each way: two big layers in step, which the iPhone's engine let fall out of step for a
+   frame (4 Nov, 16 Nov, 25 Nov, and now). Now only the new page moves: in from a little to
+   the side it lies on, and from clear, over a short time. Nothing is copied, nothing
+   crosses the screen, and nothing can be left behind. (A fade used to switch off frosted
+   cards' blur, the flash of 3 Nov; since 3.33 #app has no frosting in any theme.) The
+   page is held clear by its own style until the animation has it, so the one frame
+   WebKit draws before an animation starts shows nothing rather than the page in place. */
+var PG_NUDGE=24,PG_IN=220;
+function pageMove(appEl,dir){
+  var side=document.documentElement.getAttribute("dir")==="rtl"?-1:1,dx=dir*side*PG_NUDGE;
+  if(!appEl.animate)return;
+  /* Its first screen's pictures fetched now, not when lazily scrolled to: they come in with it. */
+  firstScreenImgs(appEl);
+  appEl.style.opacity="0";
+  var a=appEl.animate([{opacity:0,transform:"translateX("+dx+"px)"},{opacity:1,transform:"none"}],{duration:PG_IN,easing:PG_EASE});
+  var end=function(){appEl.style.opacity="";};
+  a.onfinish=end;a.oncancel=end;setTimeout(end,PG_IN+200);}
 /* The pictures within the first screen of a page, asked for now rather than lazily. */
 function firstScreenImgs(root){
   var h=window.innerHeight||800,out=[];
@@ -140,10 +143,6 @@ function firstScreenImgs(root){
     var r=im.getBoundingClientRect();
     if(r.bottom>-50&&r.top<h+50&&r.width>0){if(im.loading==="lazy")im.loading="eager";out.push(im);}});
   return out;}
-function readyImgs(imgs,cap){
-  return Promise.race([
-    Promise.all(imgs.map(function(im){return im.decode?im.decode().catch(function(){}):Promise.resolve();})),
-    new Promise(function(r){setTimeout(r,cap);})]);}
 /* Which picture a place stands on: Training's first page is home; a day about to be
    started is the workout's; planning a program is training's; Coach's sections are
    their own; the assessment is Coach's. */
@@ -260,14 +259,14 @@ function render(){
      the cards it brings are new ones, not the old ones moved. */
   var exNow=S.active?V.logIdx:-1,sameEx=exNow===lastEx;lastEx=exNow;
   var before=moved||!sameEx?null:snapCards(appEl);
-  var pm=pageMoveOf(moved,view),ghost=pm?stillCopy(appEl):null,sc=sectionCopy(appEl,moved);
+  var pm=pageMoveOf(moved,view),sc=sectionCopy(appEl,moved);
   var keep=!moved&&sameEx&&!!S.active,y0=keep?window.scrollY:null;
   if(moved)replace(appEl,h); else patch(appEl,h);
   /* The workout's page holds its place when a card near its end goes (motion.js). */
   if(keep)holdScroll(appEl,y0);else clearHold();
   glideCards(appEl,before);
   slideSection(appEl,moved,sc);
-  if(ghost)pageMove(appEl,ghost,pm);
+  if(pm)pageMove(appEl,pm);
   /* A swipe between the dock's tabs brought the page in itself (exswipe.js). */
   else if(moved&&!V.tswiped&&!V.osBack){ void appEl.offsetWidth; appEl.classList.add("pagein"); }
   V.tswiped=false;V.osBack=false;
@@ -361,6 +360,7 @@ function render(){
   /* The live 3D figures: new ones start, kept ones carry on, gone ones let go of the
      graphics card (js/ui/mannequin.js). */
   syncFigs();
+  syncRulers();
   /* The drawings: each draws in once a screen, carried on through re-renders (js/ui/art.js). */
   startArts(view,swipedIn);
   /* A page that came in by a swipe was already on the screen, in the copy the finger

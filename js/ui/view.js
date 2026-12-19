@@ -46,12 +46,22 @@ function endRest(){
   V.restEnd=0;V.restPaused=false;V.restDone=false;V.restOver=0;
   alarmStop();
 }
+/* A tab of a page's views changed (Progress, the plan pages): scrolled past the views, the
+   page is brought back to them, so the new view starts at its top under them; above them,
+   nothing moves (owner, 19 Dec: the bar jumped between the tabs). */
+function settleTabs(){
+  var tb=document.querySelector("#app .psecs");if(!tb)return;
+  var y=Math.max(0,tb.getBoundingClientRect().top+window.scrollY-8);
+  if(window.scrollY>y)window.scrollTo(0,y);}
 function startRest(e){
   V.restDone=false;V.restOver=0;alarmStop();   /* a new rest replaces the last one's alert */
   audioOn();
   /* A workout logged afterwards has no rests to time. */
   if(!S.prefs.autorest||(S.active&&S.active.past)){V.restEnd=0;return;}
-  V.restTotal=e.rest||75;
+  /* The rest picked for this exercise in this workout (js/ui/lstats.js restSheet), Off
+     included; else the plan's. */
+  if(e.restSet===0){V.restEnd=0;return;}
+  V.restTotal=e.restSet>0?e.restSet:(e.rest||75);
   V.restEnd=Date.now()+V.restTotal*1000;
   beeped=false;lastTick=99;}
 /* Safari has no vibration API. The one real tick an iPhone gives a web page is a native
@@ -535,4 +545,4 @@ function curDate(){return V.fdate||today();}
 /* The meal a quick add goes into: the next one not yet logged on that date. */
 function mealNow(d){return nextMeal(d||curDate());}
 
-export {buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};
+export {settleTabs, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};

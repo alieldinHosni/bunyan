@@ -16,6 +16,7 @@ import {esc, fmtN, num, shortd} from "../../util.js";
 import {ex_isTimed, stepperInput, V} from "../view.js";
 import {vWarm, warmShown} from "./warmup.js";
 import {glyph} from "../glyphs.js";
+import {restLabel, restOf} from "../lstats.js";
 import {hapOn, hb} from "../haptic.js";
 
 /* ============================================================ SESSION
@@ -509,6 +510,8 @@ function vLogger(){
    +'<div class="stg-b">'
    +(act?'':'<button class="ib" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+' aria-label="'+t("How to do it")+'">'+IC.info+'</button>')
    +'<button class="ib" data-swap="1" aria-label="'+t("Replace this exercise")+'">'+IC.swap+'</button>'
+   /* Its rest, a tap to change it on a wheel (3.36, js/ui/lstats.js). */
+   +(act||!S.prefs.autorest||(S.active&&S.active.past)?'':'<button class="rchip" data-sheet="rest" aria-label="'+esc(t("Rest timer")+": "+restLabel(restOf(e)))+'">'+glyph("clock")+'<span class="num" dir="ltr">'+esc(restLabel(restOf(e)))+'</span></button>')
    +'</div></div></section>';
   /* How you feel is asked before the workout starts, on Start (sheets.js "ready"; WP-3),
      not above the first set. */

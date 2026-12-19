@@ -5888,3 +5888,49 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - Opening another exercise starts on About.
 - **The workout's head:** the stage keeps 8 px more room, so the steppers stay in the bottom half with the phone's shorter type (WP-3). The timer stays in ⋯: a tappable clock would be a fifth control in the header.
 - **A glitch found and fixed (also in 3.33):** in Black, turning the frosting off everywhere left sheets see-through, showing the page behind. Pages stay flat (#app has none in any theme); overlays keep it, and Black's sheets are solid graphite.
+
+## The assessment, restyled (3.35, owner 19 Dec)
+
+- **Asked:** "there are other parts in the screenshots … like the body figures, and the style of the assessment … taken and enhanced".
+- **Every question:** the question large and bold; each choice a full-width tile with a ring at its end that fills when picked (no side bar); chips taller, a picked one in the theme's action colour; Next held at the bottom of the screen with the page fading under it (`.as-nav` sticky).
+- **About you:** sex as two tiles; age, height and weight each a large number with a ruler under it to slide (js/ui/ruler.js). The field stays the control: the ruler writes it and sends an input event, typing (the app's keypad) moves the ruler, and nothing re-renders. kg / lb beside the weight (the existing `setunit`); the draft stays in kilograms. An empty field leaves the ruler at a usual figure and writes nothing until it moves, so no value is assumed. The ruler is drawn left to right in Arabic too, like the numbers on it.
+- **What to bring up:** the whole body, front and back, above the rows, the picks lit; a muscle on the figure is a tap (js/data/bodymap.js `bodySvg` takes a tap function per side, `shapeOwner` names the muscle a shape belongs to; app.js answers `path[data-asm]`). The rows stay the way to every part and for a screen reader. In Arabic the labels keep front under the front view.
+- **No sentences under the choices** (owner, 19 Dec: "no unnecessary message beside or beneath each button … this makes it look like an AI app, not professional"):
+  - a choice is its name, with a picture: an icon for each goal and place to train (a new `home` glyph), bars of 1–4 for experience and for how active the day is; its old description is kept as `aria-description` only;
+  - the questions keep their title; a sub-line stays only where it is an instruction (goals and focus: "Up to three", the squat check's how-to);
+  - the textbook's figures that were sentences are now a word on the chip they cover: sessions a week for the level (KB.frequency) and hours of sleep (KB.sleep) say "Recommended";
+  - kept, because they are safety: the doctor line once a health question is ticked, the over-45 line, the conditions line once one is picked, and the result page's disclaimer.
+- **Tests:** a new regression test (ruler ↔ field, pounds, the sticky Next, figure taps, Arabic labels); the focus helper now taps the rows (`.asreg`), since the figure carries the same keys; the three checks that read removed sentences now check the same facts on screen (the fixed days shown picked, the Recommended chips).
+
+## The workout's live stats, a rest wheel, the ⋯ rows, and two fixes (3.36, owner 19 Dec)
+
+- **Asked:** screens of the other app's workout (the figures opening live stats with the body and a muscle chart; "Rest Timer" on each exercise opening a wheel; the ⋯ menu of rows with round icons); then "this part … taking too much space … collapsed or placed inside a ? icon" (Cardio & Sports' card) and "the upper bar in Progress … jumps up and down between the swipe of these four buttons and their sub buttons".
+- **Live stats** (js/ui/lstats.js, sheet `lstats`, opened by the figures in ⋯):
+  - rings for the sets logged of the workout's and the exercises begun;
+  - the volume so far (Σ weight × reps);
+  - the body with each lift's primary muscle full and its secondary ones lighter;
+  - a radar of sets per muscle group, done over what the workout holds, with the same figures in words under it (js/engine/figures.js `sessionMusclesIn`, unit-tested).
+  - Nothing is estimated.
+- **Rest on a wheel:**
+  - a chip beside ⓘ and swap shows the exercise's rest;
+  - it opens a wheel from Off to 5:00 in 15-second steps (js/ui/ruler.js wheel);
+  - Done keeps it as `entry.restSet` for this workout only; the program is not changed;
+  - `startRest` uses it, and Off means no rest.
+- **⋯ rows** have a round icon at the start; Remove is in red. The items are unchanged (27 Oct: nothing that has its own button).
+- **Cardio & Sports' card** is a `<details>`: one line (title, stage, ?), with the rest behind "?". Open or shut is kept across a redraw (`V.zopen`).
+- **Progress header:**
+  - the range row is the same on all four views; Strength's body-half picker moved into the view as its first row;
+  - a view is at least a screen tall, so switching never shortens the page under the finger;
+  - switching while scrolled past the views brings them back to the top (`settleTabs`).
+- **Fixed:** in Arabic, the Back muscle group read «رجوع» (the Back button) on Progress's sets per muscle; it now uses the muscle dictionary (`tm`).
+- **Profile → You sheet** (owner, 19 Dec: "the design of these buttons looks poor … no space at the left edge … the sentences in the bottom look like bad design"):
+  - the 3.34 plain-list rule had taken the padding off rows in sheets too, so it now applies to the Profile page only, and a sheet's rows keep their room from the edge;
+  - each choice has its picture (bars for activity, an icon for each goal, shared as `GOAL_ICO` in js/data/goals.js) and a ring at the end, as in the assessment;
+  - the goal descriptions are for the screen reader only;
+  - the three footnotes are gone, and "Also training for" shows a 0 / 2 count instead.
+- **Opening a page and going back no longer swings** (owner, 19 Dec: "when I click on this plan button, and get back the pages bounce left and right … I need no glitches"):
+  - render.js `pageMove` used to slide the new page and a still copy of the whole old one edge to edge, a screen's width each way, which the iPhone's engine let fall out of step;
+  - now only the new page moves: 24 px from the side it lies on, faded in from clear over 220 ms. It is held clear by its own style until the animation has it, and nothing is copied.
+  - The fade was ruled out on 3 Nov because it switched off frosted cards' blur; since 3.33 #app has no frosting.
+  - Unchanged: the plan tabs' slide, the dock tabs' swipe, and the Home Screen back swipe that follows the finger. The two tests that described the old slide now describe this.
+- **The drawing around the profile picture is back** (owner, 19 Dec: "it was cool, get it back"): 3.34 had hidden the orbit and the contour drawing; they show again in every theme.

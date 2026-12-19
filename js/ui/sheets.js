@@ -38,6 +38,7 @@ import {warmOf} from "./views/warmup.js";
 import {settingsSheet} from "./settings.js";
 import {cloudSheet} from "./cloudsheets.js";
 import {timerSheet} from "./timer.js";
+import {liveStats, restSheet} from "./lstats.js";
 import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
 /* One figure in the exercise sheet: a label, the number (typeable), and − / + either
@@ -120,7 +121,11 @@ var STAGE_DO={1:"Steady, in zone 1. Start around 15 minutes three times a week a
   4:"Mostly zone 1, with brief intervals up through zone 4: about 10 seconds in zone 4, then a minute in zone 1 as the gauge. If your heart rate has not come down in that minute, stay in zone 1 for the rest of the session."};
 function cardioCard(){
   var p=S.profile||{},z=zonesFor(p),st=stageFor(p,S.sessions,today(),{cardio:function(n){var a=actInfo(n);return !!(a&&a.grp==="Cardio");}});
-  var h='<section class="zcard" data-k="zcard"><div class="zc-h"><b>'+esc(t("Your cardio"))+'</b><span class="zc-st">'+esc(t("Stage {n}").replace("{n}",st.stage))+'</span></div>'
+  /* One line until asked (owner, 19 Dec: "taking too much space … could be collapsed or
+     placed inside a ? icon"): the title and the stage, and ? to open the rest. Open or
+     shut is kept across a redraw (V.zopen, app.js toggle). */
+  var h='<details class="zcard" data-k="zcard"'+(V.zopen?' open':'')+'><summary class="zc-h"><b>'+esc(t("Your cardio"))+'</b><span class="zc-st">'+esc(t("Stage {n}").replace("{n}",st.stage))+'</span>'
+   +'<span class="zc-q" aria-hidden="true">?</span></summary>'
    +'<p class="zc-do">'+esc(t(STAGE_DO[st.stage]))+'</p>';
   if(st.needVT1)h+='<p class="zc-next">'+esc(t("Three easy 30-minute sessions this week: you are ready for intervals. Do the talk test first to find your zones."))+'</p>';
   else if(st.needVT2)h+='<p class="zc-next">'+esc(t("Ready for harder intervals: add your VT2 heart rate to unlock stage 3."))+'</p>';
@@ -141,7 +146,7 @@ function cardioCard(){
       :"Stage 4 is open to you: very short zone 4 intervals for anaerobic power. A choice for advanced athletes, not a requirement."))
     +' <button class="blk-optb" data-cardio4="'+(p.cardio4?"0":"1")+'">'+esc(t(p.cardio4?"Back to stage 3":"Use stage 4"))+'</button></p>';
   if(!z.feelOnly)h+='<button class="btn g zc-set" data-zones="1">'+esc(t(z.measured?"Change your zones":"Find your zones"))+'</button>';
-  return h+'</section>';}
+  return h+'</details>';}
 /* The pain sheet's areas: the plan's work-around keys (engine/plan.js AVOID) and the
    neck, which the book covers but no lift is steered away from. */
 var HURT_AREAS=[["knee","Knee"],["back","Lower back or hip"],["shoulder","Shoulder"],["wrist","Wrist or elbow"],["ankle","Ankle or foot"],["neck","Neck"]];
@@ -161,6 +166,8 @@ function hurtNote(area){
    +(n?'<p class="hurt-rep">'+esc(t(n===1?"It hurt there once already in the last four weeks: worth getting it looked at.":"It has hurt there in {n} sessions in the last four weeks: get it looked at before training through it.").replace("{n}",n))+'</p>':'')
    +(canAvoid&&!lim?'<button class="btn g sm" data-hurtavoid="'+area+'">'+esc(t("Steer my plan away from it"))+'</button>'
      :canAvoid?'<p class="hurt-ok">'+esc(t("Your plan already works around it."))+'</p>':'')+'</div>';}
+/* A row's round icon (the ⋯ sheet, 3.36: the other app's menu of rows). */
+function ici(g){return '<span class="ici" aria-hidden="true">'+glyph(g)+'</span>';}
 function vSheet(){
   if(!V.sheet)return "";
   var b="";
@@ -384,27 +391,30 @@ function vSheet(){
     var smSets=0;sm.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu)smSets++;});});
     b='<h2>'+t("Workout ").trim()+'</h2>'
      +'<p class="sub" style="margin:2px 0 12px">'+esc(exName(smE.name))+'</p>'
-     +'<div class="smsum" data-k="smsum"><div><small>'+esc(t("Duration"))+'</small><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b></div>'
-     +'<div><small>'+esc(t("Volume"))+'</small><b class="num">'+fmtN(toDisp(Math.round(sessionVolume(sm))))+' <i>'+esc(wUnit())+'</i></b></div>'
-     +'<div><small>'+esc(t("Sets"))+'</small><b class="num">'+smSets+'</b></div></div>'
-     +'<div class="list">'
-     +'<button class="item" data-sheet="tmr"><span>'+t("Timer")+'</span><span class="pill">'+t("Countdown")+' · '+t("Stopwatch")+'</span></button>'
+     /* A tap on the figures opens the live stats (3.36, js/ui/lstats.js). */
+     +'<button class="smsum" data-k="smsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'"><span><small>'+esc(t("Duration"))+'</small><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b></span>'
+     +'<span><small>'+esc(t("Volume"))+'</small><b class="num">'+fmtN(toDisp(Math.round(sessionVolume(sm))))+' <i>'+esc(wUnit())+'</i></b></span>'
+     +'<span><small>'+esc(t("Sets"))+'</small><b class="num">'+smSets+'</b></span><span class="ico ico-chev smsum-c" aria-hidden="true"></span></button>'
+     +'<div class="list icl">'
+     +'<button class="item" data-sheet="tmr">'+ici("clock")+'<span>'+t("Timer")+'</span><span class="pill">'+t("Countdown")+' · '+t("Stopwatch")+'</span></button>'
      /* The coach off (Simple mode, unless turned back on): shown dimmed and not tappable (owner, 25 Nov). */
-     +(!featOn("coach")?'<button class="item" disabled aria-disabled="true"><span>'+t("Ask Coach")+'</span><span class="pill">'+t("Off in Simple mode")+'</span></button>'
-       :'<button class="item" data-coachopen="1"><span>'+t("Ask Coach")+'</span><span class="chev">›</span></button>')
-     +'<button class="item" data-note="1"><span>'+t("Session note")+'</span>'
+     +(!featOn("coach")?'<button class="item" disabled aria-disabled="true">'+ici("spark")+'<span>'+t("Ask Coach")+'</span><span class="pill">'+t("Off in Simple mode")+'</span></button>'
+       :'<button class="item" data-coachopen="1">'+ici("spark")+'<span>'+t("Ask Coach")+'</span><span class="chev">›</span></button>')
+     +'<button class="item" data-note="1">'+ici("clipboard")+'<span>'+t("Session note")+'</span>'
      +(sm.notes?'<span class="pill a">'+t("Saved")+'</span>':'<span class="chev">›</span>')+'</button>'
      /* The warm-up again, whenever it is wanted: after skipping it, or before a
         second heavy lift. */
-     +(warmOf(sm)?'<button class="item" data-wuopen="1"><span>'+t("Warm-up again")+'</span><span class="chev">›</span></button>':'')
+     +(warmOf(sm)?'<button class="item" data-wuopen="1">'+ici("flame")+'<span>'+t("Warm-up again")+'</span><span class="chev">›</span></button>':'')
      /* Today only, for this exercise: the program keeps its plan. */
-     +'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1"><span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
+     +'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("drop")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
      +(smE.pain?'<span class="pill a">'+t("Noted")+'</span>':'<span class="chev">›</span>')+'</button>'
-     +(sm.entries.length>1?'<button class="item d" data-rmlive="1"><span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
+     +(sm.entries.length>1?'<button class="item d" data-rmlive="1">'+ici("trash")+'<span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
      +'</div>';
   }
   else if(V.sheet==="tiex"){b=tiexSheet();}
   else if(V.sheet==="tmr"){b=timerSheet();}
+  else if(V.sheet==="lstats"){b=liveStats(S.active);}
+  else if(V.sheet==="rest"){b=restSheet(S.active);}
   else if(V.sheet==="editex"){
     var d=dayOf(V.dayId),e=null;
     if(d)e=d.ex.filter(function(x){return x.id===V.sd.id;})[0];

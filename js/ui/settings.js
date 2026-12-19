@@ -19,7 +19,7 @@ import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tl, tu} from "../i18n/dict.js";
 import {exName, planName} from "../i18n/exnames.js";
-import {EXTRA_OK, GOAL_ORDER, GOALS, goalsOf} from "../data/goals.js";
+import {EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalsOf} from "../data/goals.js";
 import {backupAgeDays, lastWeight} from "../engine/formulas.js";
 import {wdName, weekStart} from "../engine/schedule.js";
 import {buildSnapshot, snapStats} from "../engine/share.js";
@@ -64,11 +64,15 @@ function nav(attr,name,sub,val,gl){
    +(val!=null&&val!==''?'<span class="srow-v">'+esc(val)+'</span>':'')
    +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 /* A longer choice: one row per option, the chosen one ticked. */
+/* o: [value, name, meaning, picture]. The meaning is for a screen reader only (owner, 19
+   Dec: sentences under each choice read as an AI app's); the picture leads the row. */
 function choose(field,cur,opts){
   return '<div class="sg-list" role="radiogroup">'+opts.map(function(o){
     var on=String(o[0])===String(cur);
-    return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-ypick="'+esc(field+"|"+o[0])+'">'
-     +words(o[1],o[2])+'<span class="srow-tick">'+(on?glyph("check"):'')+'</span></button>';}).join("")+'</div>';}
+    return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-ypick="'+esc(field+"|"+o[0])+'"'+(o[2]?' aria-description="'+esc(o[2])+'"':'')+'>'
+     +(o[3]?'<span class="as-ico" aria-hidden="true">'+o[3]+'</span>':'')+words(o[1])+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div>';}
+/* How much, as 1 to 4 bars (as the assessment draws it). */
+function bars(n){var h='<span class="as-bars">';for(var i=1;i<=4;i++)h+='<i'+(i<=n?' class="on"':'')+'></i>';return h+'</span>';}
 
 /* ---- You -------------------------------------------------------------------------- */
 /* Sex, activity and goal are picked here and kept with the sheet (V.sd) until Save, as
@@ -79,7 +83,7 @@ function youSheet(){
   var yp=S.profile,d=V.sd||{};
   var sex=d.p_sex||yp.sex||"m",act=d.p_act!=null?+d.p_act:+yp.activity,goal=d.p_goal||yp.goal;
   var g2=goalsOf({goal:goal,goals2:d.p_g2||yp.goals2}).slice(1);
-  return '<h2>'+t("You")+'</h2><p class="tiny">'+t("These drive your calorie and macro estimates.")+'</p>'
+  return '<h2>'+t("You")+'</h2>'
    +'<div class="aftiles ng3 yt">'
    +afTile("p_age",t("Age"),t("yrs"),yp.age,"30","numeric")
    +afTile("p_height",t("Height"),t("cm"),yp.height,"175","numeric")
@@ -90,16 +94,15 @@ function youSheet(){
    +seg({items:[["p_sex|m",t("Male")],["p_sex|f",t("Female")]],value:"p_sex|"+sex,attr:"ypick",key:"ysex",label:t("Sex"),soft:true})
    +'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("Activity")+'</h3>'
-   +choose("p_act",act,ACTIVITY.map(function(a){return [a[0],t(a[1])];}))+'</section>'
+   +choose("p_act",act,ACTIVITY.map(function(a,i){return [a[0],t(a[1]),"",bars([1,2,2,3,4][i])];}))+'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("Goal")+'</h3>'
    /* The one list of goals (js/data/goals.js), the same the assessment offers. */
-   +choose("p_goal",goal,GOAL_ORDER.map(function(k){return [k,t(GOALS[k].label),t(GOALS[k].desc||"")];}))+'</section>'
+   +choose("p_goal",goal,GOAL_ORDER.map(function(k){return [k,t(GOALS[k].label),t(GOALS[k].desc||""),glyph(GOAL_ICO[k]||"target")];}))+'</section>'
    /* Up to two more, the days taking turns between them (js/data/goals.js). */
-   +'<section class="sg"><h3 class="sg-h">'+t("Also training for")+'</h3><div class="aschips">'
+   +'<section class="sg"><h3 class="sg-h">'+t("Also training for")+'<span class="sg-n num">'+g2.length+' / 2</span></h3><div class="aschips">'
    +EXTRA_OK.filter(function(k){return k!==goal;}).map(function(k){var on=g2.indexOf(k)>=0;
       return hb('<button class="aschip'+(on?' on':'')+'" data-ypick2="'+k+'" aria-pressed="'+on+'">'+esc(t(GOALS[k].label))+'</button>');}).join("")
-   +'</div><p class="sg-f">'+esc(t("Up to two. Your training days take turns between your goals; your food follows the main one. Rebuild your plan from the assessment to change the week."))+'</p></section>'
-   +'<p class="sg-f">'+t("Your calorie and protein targets are worked out from these, in Food → Plan → Targets.")+'</p>'
+   +'</div></section>'
    /* Pinned at the foot of the sheet (owner, 9 Nov review): an edit at the top is never
       left unsaved below a long list of goals. */
    +'<div class="sfoot"><button class="btn" data-saveyou="1">'+t("Save")+'</button>'

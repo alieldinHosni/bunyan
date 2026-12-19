@@ -105,4 +105,6 @@ function proteinOf(p){return Math.max.apply(null,goalsOf(p).map(function(k){retu
 function goalOf(k){return GOALS[k]||GOALS.maintain;}
 function trainOf(k){return TRAIN[goalOf(k).train]||TRAIN.hyp;}
 
-export {dayGoals, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
+/* Each goal's icon (js/ui/glyphs.js), where a goal is a choice: the assessment, Profile. */
+var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
+export {GOAL_ICO, dayGoals, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};

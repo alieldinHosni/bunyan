@@ -14,7 +14,7 @@ import {ACT, askConfirm, closeSheet, openSheet, val} from "../actions.js";
 import {pushNav} from "../nav.js";
 import {removePhoto} from "../photos.js";
 import {render} from "../render.js";
-import {toast, V} from "../view.js";
+import {settleTabs, toast, V} from "../view.js";
 import {has, key} from "./registry.js";
 import {ibRead} from "./common.js";
 
@@ -87,7 +87,7 @@ function register(){
   key("calmo",function(D){if(!D.calmo)return;V.calMo=D.calmo;render();return;});
   /* ---- Progress. The view rendered these controls with nothing listening, so its
      tabs never switched and Strength, Body and Nutrition could not be reached. */
-  key("ptab",function(D){V.ptab=D.ptab;render();
+  key("ptab",function(D){V.ptab=D.ptab;render();settleTabs();
     var pt=document.querySelector('[data-ptab="'+D.ptab+'"]');if(pt)pt.focus();
     return;});
   key("seeall",function(){V.ptab="strength";render();window.scrollTo(0,0);return;});

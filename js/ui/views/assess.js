@@ -10,9 +10,9 @@
    is shown is exactly what "Use this plan" would do. Every number on it says where
    it came from. */
 import {t, tm, tl, tu} from "../../i18n/dict.js";
-import {EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
+import {EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
-import {bodyView} from "../../data/bodymap.js";
+import {bodySvg, bodyView, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, LEVELS, splitCandidates} from "../../engine/plan.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
@@ -162,11 +162,26 @@ function chips(field,list,cur){
 function mchips(field,list,cur){
   return '<div class="aschips">'+list.map(function(x){return chip(field,x[0],t(x[1]),cur.indexOf(x[0])>=0,true);}).join("")+'</div>';}
 /* A choice that needs a line of explanation: a goal, a level, where you train. */
-function card(field,val,title,desc,on){
-  return '<button class="ascard'+(on?' on':'')+'" data-as="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'">'
-   +'<b>'+esc(title)+'</b>'+(desc?'<span>'+esc(desc)+'</span>':'')+'</button>';}
-function q(title,sub){return '<h2 class="as-q">'+esc(title)+'</h2>'+(sub?'<p class="as-sub">'+esc(sub)+'</p>':'');}
+/* The owner, 19 Dec: "no unnecessary message beside or beneath each button … this makes it
+   look like an AI app, not professional". A choice is its name, with a picture where one says
+   it (lead: an icon, or bars for how much); what it means is in the plan it builds. desc is
+   kept by callers as the choice's meaning, for the screen reader only. */
+function card(field,val,title,desc,on,lead){
+  return '<button class="ascard'+(on?' on':'')+(lead?' lead':'')+'" data-as="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'"'+(desc?' aria-description="'+esc(desc)+'"':'')+'>'
+   +(lead?'<span class="as-ico" aria-hidden="true">'+lead+'</span>':'')+'<b>'+esc(title)+'</b></button>';}
+/* How much, as bars: n of 4 filled (experience, how active a day is). */
+function bars(n){var h='<span class="as-bars">';for(var i=1;i<=4;i++)h+='<i'+(i<=n?' class="on"':'')+'></i>';return h+'</span>';}
+/* A question is its title; sub is kept only where it is an instruction to follow. */
+function q(title,sub,keep){return '<h2 class="as-q">'+esc(title)+'</h2>'+(sub&&keep?'<p class="as-sub">'+esc(sub)+'</p>':'');}
 function lbl(text){return '<div class="as-l">'+esc(text)+'</div>';}
+/* A ruler for a number field (js/ui/ruler.js): min to max in steps, a tick every tick
+   px, a number every ten steps. Hidden from screen readers: the field is the control. */
+function ruler(id,min,max,step,tick,def){
+  var n=Math.round((max-min)/step),off=Math.round((Math.ceil(min/(10*step))*10*step-min)/step),lab='';
+  /* A number and a long tick on each round ten of steps (20, 30 … or 35, 40 kg), not counted from the end. */
+  for(var i=off;i<=n;i+=10)lab+='<span style="--i:'+i+'">'+(+(min+i*step).toFixed(1))+'</span>';
+  return '<div class="asrul" dir="ltr" aria-hidden="true" data-rul="'+id+'" data-min="'+min+'" data-max="'+max+'" data-step="'+step+'" data-tick="'+tick+'" data-def="'+def+'" style="--tick:'+tick+'px;--n:'+n+';--off:'+off+'">'
+   +'<div class="asrul-t"><div class="asrul-l">'+lab+'</div></div></div>';}
 
 function youOk(a){return !youWhy(a);}
 /* Why the step cannot go on, said about the figure that stops it (the audit, 28 Oct: a
@@ -235,11 +250,19 @@ function body(a){
      +'<p class="as-sub">'+t("Everything stays on this phone. You see the whole plan before anything changes, and every part of it can be edited afterwards.")+'</p></div>';}
   else if(s==="you"){
     h+=q(t("About you"),t("For your calorie needs. Nothing leaves this phone."));
-    h+=lbl(t("Sex"))+chips("sex",[["m",t("Male")],["f",t("Female")]],a.sex);
-    h+='<div class="grid3 as-in">'
-     +field(a,"age",t("Age"),"numeric",esc(String(a.age)))
-     +field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height)))
-     +field(a,"weight",t("Weight")+' ('+wUnit()+')',"decimal",num(a.weight)?toDisp(num(a.weight)):"","0.1")+'</div>'
+    /* Sex as two tiles; age on the keypad; height and weight each a big field with a
+       ruler under it to slide (js/ui/ruler.js), and the weight's unit beside it. */
+    h+=lbl(t("Sex"))+'<div class="ascards as2">'+card("sex","m",t("Male"),"",a.sex==="m")+card("sex","f",t("Female"),"",a.sex==="f")+'</div>';
+    var lb=wUnit()!==t("kg");
+    h+='<div class="as-in">'
+     +'<div class="asnum">'+field(a,"age",t("Age"),"numeric",esc(String(a.age)))+ruler("as_age",13,95,1,10,30)+'</div>'
+     +'<div class="asnum">'+field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height)))+ruler("as_height",120,230,1,10,a.sex==="f"?163:176)+'</div>'
+     +'<div class="asnum"><div class="asnum-u" role="group" aria-label="'+esc(t("Units"))+'">'
+       +'<button class="aschip'+(lb?'':' on')+'" data-setunit="kg" aria-pressed="'+!lb+'">'+esc(t("kg"))+'</button>'
+       +'<button class="aschip'+(lb?' on':'')+'" data-setunit="lb" aria-pressed="'+lb+'">'+esc(t("lb"))+'</button></div>'
+       +field(a,"weight",t("Weight")+' ('+wUnit()+')',"decimal",num(a.weight)?toDisp(num(a.weight)):"","0.1")
+       +(lb?ruler("as_weight",66,660,1,8,a.sex==="f"?143:165):ruler("as_weight",30,300,0.5,8,a.sex==="f"?65:75))+'</div>'
+     +'</div>'
      /* What stops Next, said under the fields it is about (not a toast). */
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="goal"){
@@ -250,51 +273,54 @@ function body(a){
        can only be the main one: a second of those takes the first one's place. Tapping
        the main goal off hands "main" to the next. (js/data/goals.js; handlers/coach.js asgoal) */
     var gl=goalsOf({goal:a.goal,goals2:a.goals2});
-    h+=q(t("What are you after?"),t("Tap one goal, or up to three. The first one you pick is your main goal: it sets your food and most of your training days."));
+    h+=q(t("What are you after?"),t("Up to three. The first is your main goal."),1);
     h+='<div class="ascards asgoals">'+GOAL_ORDER.map(function(k){
       var at=gl.indexOf(k),on=at>=0;
-      return '<button class="ascard'+(on?' on':'')+'" data-asgoal="'+k+'" aria-pressed="'+(on?"true":"false")+'">'
+      return '<button class="ascard lead'+(on?' on':'')+'" data-asgoal="'+k+'" aria-pressed="'+(on?"true":"false")+'" aria-description="'+esc(t(GOALS[k].desc))+'">'
+       +'<span class="as-ico" aria-hidden="true">'+glyph(GOAL_ICO[k]||"target")+'</span>'
        +'<span class="asg-h"><b>'+esc(t(GOALS[k].label))+'</b>'
-       +(on?'<i class="asg-tag'+(at?'':' main')+'">'+esc(at?t("Also"):t("Main goal"))+'</i>':'')+'</span>'
-       +'<span>'+esc(t(GOALS[k].desc))+'</span></button>';}).join("")+'</div>';
-    h+='<p class="as-note">'+esc(t(gl.length>1?"Your training days take turns: the main goal on most of them, each other goal on days of its own, with its own reps, rest and extras. Your food follows the main goal."
-      :"Want more than one thing from your training? Tap another goal too, up to three."))+'</p>';}
+       +(on?'<i class="asg-tag'+(at?'':' main')+'">'+esc(at?t("Also"):t("Main goal"))+'</i>':'')+'</span></button>';}).join("")+'</div>';
+  }
   else if(s==="level"){
     h+=q(t("How long have you been lifting?"),t("Consistently, not counting long breaks."));
     var LD={new:"New to lifting.",some:"Training regularly for six months or more.",
       experienced:"A couple of years, and you know the main lifts.",advanced:"Many years, and progress has slowed right down."};
-    h+='<div class="ascards">'+Object.keys(LEVELS).map(function(k){return card("level",k,t(LEVELS[k].label),t(LD[k]),a.level===k);}).join("")+'</div>';
+    h+='<div class="ascards">'+Object.keys(LEVELS).map(function(k,i){return card("level",k,t(LEVELS[k].label),t(LD[k]),a.level===k,bars(i+1));}).join("")+'</div>';
     /* Experience and recent training are two things (owner, 3 Nov: "a long-time lifter, but
        an inconsistent year and six months almost off"): the skill stays, the fitness and the
        habit need rebuilding. The plan starts at phase 1 again, weights are found afresh after
        a long gap, and food starts from habits before numbers. */
     h+=lbl(t("Training lately"))+chips("lapse",[["steady",t("Steady")],["patchy",t("On and off this past year")],["off",t("Mostly off for months")]],a.lapse||"steady");
-    if(a.lapse==="off"||a.lapse==="patchy")h+='<p class="as-note">'+esc(t("Your plan starts with a lighter block to rebuild, finds your working weights again instead of using old ones, and starts food with habits you can keep."))+'</p>';}
+  }
   else if(s==="week"){
     h+=q(t("Your week"),t("What you can keep up on a normal week, not your best one."));
     var fixed=(a.wd||[]).length>=2;
-    h+=lbl(t("Days a week you can train"))+chips("days",[[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]],fixed?a.wd.length:a.days);
+    /* The textbook's sessions a week for this much experience (acute-variables), marked on
+       the days it covers, a word on the chip in place of a sentence under them. */
+    var fr=KB.frequency(a.level),pw=fr&&fr.per;
+    var lo=pw?(pw.min!=null?pw.min:Math.min(pw.totalBody||3,pw.split||4)):0,hi=pw?(pw.max!=null?pw.max:Math.max(pw.totalBody||3,pw.split||4)):0;
+    var dcur=fixed?a.wd.length:a.days;
+    h+=lbl(t("Days a week you can train"))+'<div class="aschips asdays">'+[2,3,4,5,6].map(function(d){
+      var rec=lo&&d>=lo&&d<=hi,on=String(dcur)===String(d);
+      return '<button class="aschip'+(on?' on':'')+(rec?' rec':'')+'" data-as="days|'+d+'" aria-pressed="'+on+'"'+(rec?' aria-description="'+esc(t("Recommended"))+'"':'')+'><b class="num">'+d+'</b>'+(rec?'<small>'+esc(t("Recommended"))+'</small>':'')+'</button>';}).join("")+'</div>';
     /* The days they train on, if they are fixed: the week is built on those, the rest
        days between a muscle's sessions where the week puts them. */
     h+=lbl(t("Days that are fixed (optional)"))+'<div class="aschips">'+weekOrder().map(function(n){
         return chip("wd",n,wdName(n),(a.wd||[]).indexOf(n)>=0,true);}).join("")+'</div>'
-     +'<p class="as-note">'+t(fixed?"The week is built on these days.":"None picked: the days are spread through the week, with rest between.")+'</p>';
-    /* The textbook's sessions a week for this much experience (acute-variables). */
-    var fr=KB.frequency(a.level),pw=fr&&fr.per;
-    var lo=pw?(pw.min!=null?pw.min:Math.min(pw.totalBody||3,pw.split||4)):0,hi=pw?(pw.max!=null?pw.max:Math.max(pw.totalBody||3,pw.split||4)):0;
-    if(lo)h+='<p class="as-note">'+fill(t("For your experience, {lo}–{hi} sessions a week is the usual range."),{lo:lo,hi:hi})+'</p>';
+;
+
     h+=lbl(t("Time for each session, warm-up included"))+chips("mins",[[30,"30 "+t("min")],[45,"45 "+t("min")],[60,"60 "+t("min")],[75,"75 "+t("min")],[90,"90 "+t("min")]],a.mins);}
   else if(s==="gear"){
     h+=q(t("Where do you train?"),t("Exercises you cannot do are swapped for ones that work the same muscles."));
-    h+='<div class="ascards">'+card("gear","gym",t("A gym"),t("Machines, cables, barbells and dumbbells."),a.gear==="gym")
-     +card("gear","home",t("At home, with dumbbells"),t("Dumbbells, bands or a kettlebell, and a bench or a chair."),a.gear==="home")
-     +card("gear","bw",t("Bodyweight only"),t("The floor, and a bar or a door frame to pull on if you have one."),a.gear==="bw")+'</div>';
+    h+='<div class="ascards">'+card("gear","gym",t("A gym"),t("Machines, cables, barbells and dumbbells."),a.gear==="gym",glyph("dumbbell"))
+     +card("gear","home",t("At home, with dumbbells"),t("Dumbbells, bands or a kettlebell, and a bench or a chair."),a.gear==="home",glyph("home"))
+     +card("gear","bw",t("Bodyweight only"),t("The floor, and a bar or a door frame to pull on if you have one."),a.gear==="bw",glyph("person"))+'</div>';
     var have=a.gear==="custom"?(a.gearx||[]):a.gear==="gym"?KIT:(GEARS[a.gear]||[]);
     h+=lbl(t("Or pick exactly what you have"))
      +'<div class="aschips">'+KIT.map(function(k){return chip("gearx",k,t(k),have.indexOf(k)>=0,true);}).join("")+'</div>'
-     +'<p class="as-note">'+esc(t(a.gear==="custom"?"Your plan uses only these, and your own body weight.":"Tap any to change the list: barbell, dumbbells, kettlebell, bands, cables, machines. Your body weight is always in."))+'</p>';}
+;}
   else if(s==="focus"){
-    h+=q(t("What do you want to bring up?"),t("Up to three muscles. Pick the whole muscle, or the parts of it you want most. They get more weekly sets and go first in their session, while you are fresh."));
+    h+=q(t("What do you want to bring up?"),t("Up to three muscles."),1);
     /* Each muscle, then its parts (owner, 9 Nov: "the three shoulder muscles, and the
        same for the other muscles"): a part gets an exercise that works it, first in its
        day (js/data/parts.js, js/engine/build.js). The whole and its parts replace one
@@ -304,10 +330,17 @@ function body(a){
        one row each. A row opens to its parts (one open at a time: the one last touched
        stays open across a re-render); a muscle with no parts is picked by its row. */
     var label=function(id){return id.indexOf(".")>0?t(partLabel(id)):focusName(id);};
+    /* The whole body, front and back, the picks lit; a muscle on it is a tap to pick it
+       too (the rows below stay the way to reach every part, and the way a screen reader
+       picks). */
+    var flit={};fo.forEach(function(id){flit[id]="p";});
+    var fm=FOCUS.map(function(x){return x[0];}),tp=function(side){return function(sh){var m=shapeOwner(sh,side,fm);return m?'data-asm="focus|'+m+'"':"";};};
+    h+='<div class="asfbody'+(picked.length>=FOCUS_MAX?' full':'')+'">'+bodySvg(flit,"","asfig",tp("f"),tp("b"))
+     +'<div class="asfbody-k" aria-hidden="true"><span>'+esc(t("Front side"))+'</span><span>'+esc(t("Back side"))+'</span></div></div>';
     h+='<div class="asfpick" aria-live="polite"><div class="asfpick-h"><b>'+esc(t("Your picks"))+'</b><span class="num">'+picked.length+' / '+FOCUS_MAX+'</span></div>'
      +(fo.length?'<div class="aschips">'+fo.map(function(id){
         return '<button class="aschip on asfx" data-asm="focus|'+esc(id)+'" aria-label="'+esc(t("Take off")+": "+label(id))+'">'+esc(label(id))+'<span aria-hidden="true">×</span></button>';}).join("")+'</div>'
-       :'<p class="as-note">'+esc(t("Nothing picked: every muscle gets its share. Pick up to three to bring up."))+'</p>')+'</div>';
+:'')+'</div>';
     /* Each muscle a row with its own picture (js/data/bodymap.js, framed on its side and
        half of the body, the muscle lit) and what it is in plain words; a row opens to the
        muscle drawn larger and its parts as cards, each with its anatomical name, where
@@ -335,36 +368,35 @@ function body(a){
           +ps.map(function(pp){return card(pp.id,t(pp.label),t(pp.sub),fo.indexOf(pp.id)>=0);}).join("")+'</div></div></details>';}).join("")+'</section>';}).join("");
     h+=lbl(t("Lifts you won't do (optional)"))+'<div class="aschips">'+NOLIFT.map(function(n){
         return chip("nolift",n,exName(n),(a.nolift||[]).indexOf(n)>=0,true);}).join("")+'</div>'
-     +'<p class="as-note">'+t("Left out of your plan, and never suggested. Exercises you have starred are used first. Both can be changed any time from an exercise's menu.")+'</p>';}
+;}
   else if(s==="life"){
     h+=q(t("The rest of your day"),t("Outside training. It sets your daily calories, not your training; the weekly check-in corrects it from your weigh-ins."));
-    h+='<div class="ascards">'+card("job","desk",t("Mostly sitting"),t("A desk, a car, a sofa."),a.job==="desk")
-     +card("job","some",t("Some walking"),t("On your feet now and then, errands, stairs."),a.job==="some")
-     +card("job","feet",t("On my feet most of the day"),t("Shop floor, teaching, nursing, a lot of walking."),a.job==="feet")
-     +card("job","physical",t("Physical work"),t("Lifting, carrying, building, farming."),a.job==="physical")+'</div>';}
+    h+='<div class="ascards">'+card("job","desk",t("Mostly sitting"),t("A desk, a car, a sofa."),a.job==="desk",bars(1))
+     +card("job","some",t("Some walking"),t("On your feet now and then, errands, stairs."),a.job==="some",bars(2))
+     +card("job","feet",t("On my feet most of the day"),t("Shop floor, teaching, nursing, a lot of walking."),a.job==="feet",bars(3))
+     +card("job","physical",t("Physical work"),t("Lifting, carrying, building, farming."),a.job==="physical",bars(4))+'</div>';}
   else if(s==="limits"){
     h+=q(t("Anything to work around?"),t("A sore spot steers the plan away from what loads it. This is not a diagnosis: pain that lasts or is sharp deserves a physio."));
     h+=mchips("limits",LIMITS,a.limits);
-    h+='<p class="as-note">'+t(a.limits.length?"Leave these on only while they are a problem.":"Nothing selected: nothing is worked around.")+'</p>';
+
     /* The overhead squat self-check (js/knowledge/assessments.js, 12.3): what they notice
        maps to the muscles to calm and to wake (engine/corrective.js), in every warm-up. */
     h+=lbl(t("A quick squat check (optional)"))
      +'<p class="as-sub">'+esc(t("Barefoot, feet shoulder-width and pointing ahead, arms straight overhead. Squat to about chair height five times, in front of a mirror or filmed from the front and the side. Tick what you see."))+'</p>'
      +mchips("faults",FAULTS_ASK,a.faults||[]);
-    if((a.faults||[]).length)h+='<p class="as-note">'+t("Your warm-up will open with a few minutes of work for these: release and stretch what is tight, then wake up what is weak.")+'</p>';}
+  }
   else if(s==="health"){
     h+=q(t("Your health"),t("The standard questions before starting a new programme. Tick any that apply to you."));
     h+=mchips("health",HEALTH,a.health||[]);
-    h+='<p class="as-note">'+t((a.health||[]).length
-      ?"Then check with your doctor or a qualified exercise professional before hard training. Until then your plan keeps to low and moderate effort: no jumps and no intervals."
-      :"None ticked: you're clear to start. Build up gradually.")+'</p>';
+    /* Safety, so it stays: said only once something is ticked. */
+    if((a.health||[]).length)h+='<p class="as-note as-warnl">'+t("Then check with your doctor or a qualified exercise professional before hard training. Until then your plan keeps to low and moderate effort: no jumps and no intervals.")+'</p>';
     if(num(a.age)>45)h+='<p class="as-note">'+t("Over 45 and not used to hard efforts? Check with a qualified exercise professional before training at a vigorous intensity.")+'</p>';
     /* Which condition, so the plan can follow the book's guidelines for it (engine/
        conditions.js), not only stay easy. */
     h+=lbl(t("Do any of these apply? (optional)"))
      +mchips("conds",CONDS_ASK.filter(function(x){return a.sex==="f"||!/^pregnancy/.test(x[0]);}),a.conds||[]);
     var cl=condLines(rulesFor(profileOf(a)),profileOf(a));
-    h+='<p class="as-note">'+esc(cl.length?t("Your plan follows the training guidelines for these. Your doctor's advice comes first."):t("Pick any that a doctor has told you about. Each one changes how the plan is built."))+'</p>';}
+    if(cl.length)h+='<p class="as-note">'+esc(t("Your plan follows the training guidelines for these. Your doctor's advice comes first."))+'</p>';}
   else if(s==="food"){
     h+=q(t("How you eat"),t("For the meal plan. It uses foods from the app's database, from the kitchen you pick first."));
     h+=lbl(t("Meals a day"))+chips("meals",[[3,"3"],[4,"4"],[5,"5"],[6,"6"]],a.meals);
@@ -378,7 +410,7 @@ function body(a){
     if(FOODDB){
       var pf=plateFoods(),pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[];
       pf.sort(function(x,y){return (y.cu===a.style?1:0)-(x.cu===a.style?1:0);});
-      h+=lbl(t("Foods you like (optional)"))+'<p class="as-note">'+t("The plan uses them first where they fit, with the foods you log.")+'</p>'
+      h+=lbl(t("Foods you like (optional)"))
        +[["P","Protein"],["C","Carbs and dishes"],["V","Vegetables and fruit"],["F","Fats"]].map(function(g){
           var fs=pf.filter(function(x){return x.role===g[0];}).map(function(x){return foodById(x.id);})
             .filter(function(f){return f&&allowed(f,pr);});
@@ -389,11 +421,13 @@ function body(a){
            +(more.length?'<details class="aslk-more"'+(picked?' open':'')+'><summary><span>'+esc(t("{n} more")).replace("{n}",'<bdi class="num">'+more.length+'</bdi>')+'</span></summary><div class="aschips">'+more.map(ch).join("")+'</div></details>':'')+'</div>';}).join("");}}
   else if(s==="sleep"){
     h+=q(t("How do you sleep?"),t("Most nights. Short sleep slows recovery, so the plan asks a little less of you."));
-    h+=chips("sleep",[[5,t("Under 6 hours")],[6.5,t("6 to 7 hours")],[8,t("7 to 9 hours")],[9.5,t("More than 9")]],a.sleep);
+    /* The book's hours a night (KB.sleep) marked on the chip they fall in. */
     var sl=KB.sleep();
-    if(sl)h+='<p class="as-note">'+fill(t("Adults do best on {lo} to {hi} hours a night."),{lo:sl.min,hi:sl.max})+'</p>';
+    h+='<div class="aschips">'+[[5,t("Under 6 hours")],[6.5,t("6 to 7 hours")],[8,t("7 to 9 hours")],[9.5,t("More than 9")]].map(function(x){
+      var on=String(a.sleep)===String(x[0]),rec=sl&&x[0]>=sl.min&&x[0]<=sl.max;
+      return '<button class="aschip'+(on?' on':'')+(rec?' rec':'')+'" data-as="sleep|'+x[0]+'" aria-pressed="'+on+'">'+esc(x[1])+(rec?'<small>'+esc(t("Recommended"))+'</small>':'')+'</button>';}).join("")+'</div>';
     h+=lbl(t("Stress from work and life, lately"))+chips("stress",[["low",t("Low")],["normal",t("Normal")],["high",t("High")]],a.stress||"normal");
-    if(a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6))h+='<p class="as-note">'+t("Recovery is slower like this, so each muscle is built to the bottom of its range for now.")+'</p>';}
+  }
   else if(s==="result")h+=result(a);
   return h;}
 

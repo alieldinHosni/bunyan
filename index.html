@@ -5735,7 +5735,7 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .tmr-n{text-align:center;margin-top:var(--s5)}
 /* The workout so far, at the top of its ⋯ sheet. */
 .smsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s4);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
-.smsum div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.smsum>span:not(.smsum-c){display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .smsum small{font-size:12px;color:var(--dim)}
 .smsum b{font-family:var(--display);font-size:19px;color:var(--text)}
 .smsum b i{font-style:normal;font-size:12px;color:var(--dim)}
@@ -6909,7 +6909,9 @@ html[data-palette]:not([data-palette="mono"]) .seg.uline .seg-b{color:var(--sub)
    at the top plain, the three figures under a hairline. */
 html[data-palette] .sg-h{font-family:var(--display);font-size:24px;font-weight:800;letter-spacing:-.02em;margin:var(--s5) 0 var(--s1)}
 html[data-palette] #app .sg-list{background:none;border:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-palette] .sg-list .srow{background:none;padding-inline:0;min-height:60px}
+html[data-palette] #app .sg-list .srow{background:none;padding-inline:0;min-height:60px}
+/* In a sheet the list is a card: its rows keep their room from the edge (owner, 19 Dec: "no space at the left edge"). */
+html[data-palette] .sheetbox .sg-list .srow{background:none;padding-inline:var(--s4);min-height:60px}
 html[data-palette] #app .sg-list .srow{border-bottom:1px solid var(--hair)}
 html[data-palette] #app .sg-list .srow:last-child{border-bottom:0}
 html[data-palette] #app .srow .gtile{background:none;border:none;box-shadow:none;width:32px;height:32px;color:var(--text)}
@@ -6918,7 +6920,7 @@ html[data-palette] #app .srow .gtile.warn{color:var(--warning)}
 html[data-palette] .srow-n{font-size:17px;font-weight:500}
 html[data-palette] .srow-s{font-size:14px;color:var(--dim)}
 html[data-palette] .pid{background:none;border:none;box-shadow:none}
-html[data-palette] .pid-bg,html[data-palette] .pid-orbit{display:none}
+/* The orbit and the contour drawing around the picture stay (owner, 19 Dec: "it was cool, get it back"). */
 html[data-palette] .pid-stats{border-top:1px solid var(--hair)}
 /* Light mode, every theme (owner, 19 Dec, with the other app's light screens): a white
    page, flat pale grey cards and controls with no edge or shadow, the theme's colour on
@@ -6936,6 +6938,141 @@ html[data-palette="mono"] #bgart{display:none}
 html[data-palette="mono"] .sheetbox,html[data-palette="mono"] .sheetbox.dlgbox{background:var(--raised)}
 html[data-palette="mono"] .btn.g,html[data-palette="mono"] .btn.d{background:var(--raised);color:var(--text)}
 html[data-palette="mono"] .btn.danger{background:var(--raised);border:none;color:var(--danger)}
+/* ---- The assessment, every theme (owner, 19 Dec: "the style of the assessment" in the other
+   app): the question large, each choice a full-width tile with a ring that fills when it is
+   picked, chips taller, and Next held at the bottom of the screen with the page fading under
+   it. About you: sex as two tiles, height and weight as big numbers with a ruler to slide
+   (js/ui/ruler.js). What to bring up: the whole body, front and back, to tap. */
+html[data-palette] .as-q{font-size:28px;font-weight:800;line-height:1.15;letter-spacing:-.025em;margin:var(--s3) 0 var(--s2)}
+html[data-palette] .as-sub{font-size:15px;color:var(--sub)}
+html[data-palette] .as-l{font-size:13px;letter-spacing:0;text-transform:none;font-weight:700;color:var(--text);margin:var(--s5) 0 var(--s2)}
+html[data-palette] .ascards{gap:var(--s2)}
+html[data-palette] .ascard{position:relative;min-height:64px;justify-content:center;padding:var(--s4) 52px var(--s4) var(--s4);border-radius:var(--r4);background:var(--raised);border:1px solid transparent;box-shadow:none}
+html[data-palette][dir="rtl"] .ascard{padding:var(--s4) var(--s4) var(--s4) 52px}
+html[data-palette] .ascard b{font-size:17px;font-weight:600;letter-spacing:-.01em}
+html[data-palette] .ascard span{font-size:14px;color:var(--dim)}
+html[data-palette] .ascard::after{content:"";position:absolute;inset-inline-end:var(--s4);top:50%;width:22px;height:22px;margin-top:-11px;border-radius:var(--rpill);box-sizing:border-box;border:2px solid var(--dim)}
+html[data-palette] .ascard.on{background:var(--raised);border-color:var(--accent);box-shadow:none}
+html[data-palette] .ascard.on::after{border:7px solid var(--accent)}
+html[data-palette] .ascard .asg-h{padding-inline-end:0}
+html[data-palette] .ascards.as2{display:grid;grid-template-columns:1fr 1fr}
+html[data-palette] .as .aschip{min-height:46px;padding:0 var(--s4);font-size:15px;font-weight:600;background:var(--raised);border-color:transparent}
+html[data-palette] .as .aschip.on{background:var(--color-action-fill);color:var(--onAccent);border-color:transparent}
+/* Next at the bottom, always in reach; the page fades out under it. */
+html[data-palette] .as-nav{position:sticky;bottom:var(--kbh,0px);z-index:3;margin:var(--s5) calc(-1*var(--s4)) 0;padding:var(--s5) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(to bottom,rgba(var(--bg-rgb),0),rgba(var(--bg-rgb),.92) 38%,rgb(var(--bg-rgb)))}
+html[data-palette] .as-nav .btn{min-height:54px;font-size:17px}
+html[data-palette] .as-nav .btn.g{min-width:54px}
+/* About you: each number large, its label above, the ruler under it. */
+html[data-palette] .as-in{display:flex;flex-direction:column;gap:var(--s4);margin-top:var(--s4)}
+.asnum{position:relative;background:var(--raised);border-radius:var(--r4);padding:var(--s3) var(--s4) var(--s4)}
+.asnum label{gap:var(--s1)}
+html[data-palette] .asnum label>span{font-size:13px;font-weight:600;color:var(--dim)}
+html[data-palette] .asnum input{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-.02em;min-height:52px;background:none;border:none;box-shadow:none;padding:0}
+.asnum-u{position:absolute;top:var(--s2);inset-inline-end:var(--s2);display:flex;gap:var(--s1);z-index:1}
+html[data-palette] .asnum-u .aschip{min-height:32px;padding:0 var(--s3);font-size:13px}
+.asrul{position:relative;margin:var(--s2) calc(-1*var(--s4)) 0;height:52px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,black 22%,black 78%,transparent);mask-image:linear-gradient(to right,transparent,black 22%,black 78%,transparent);touch-action:pan-x}
+.asrul::-webkit-scrollbar{display:none}
+.asrul::after{content:"";position:sticky;display:block;left:50%;top:0;width:3px;height:34px;margin-top:-52px;margin-left:-1.5px;border-radius:var(--rpill);background:var(--accent)}
+.asrul-t{position:relative;height:52px;box-sizing:content-box;width:calc(var(--n) * var(--tick));padding:0 50%;
+  background:repeating-linear-gradient(to right,var(--dim) 0 1px,transparent 1px var(--tick)) 50% 0/calc(var(--n) * var(--tick) + 1px) 14px no-repeat content-box,
+    repeating-linear-gradient(to right,var(--text) 0 2px,transparent 2px calc(10 * var(--tick))) calc(var(--off) * var(--tick)) 0/calc((var(--n) - var(--off)) * var(--tick) + 2px) 26px no-repeat content-box}
+.asrul-l{position:relative;height:52px}
+.asrul-l span{position:absolute;top:30px;left:calc(var(--i) * var(--tick));transform:translateX(-50%);font-size:12px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+/* What to bring up: the body, the picks lit, a muscle a tap. */
+.asfbody{margin:var(--s2) 0 var(--s4);padding:var(--s4) var(--s4) var(--s3);border-radius:var(--r4);background:var(--raised)}
+.asfbody .bmap{max-width:300px;margin:0 auto}
+.asfig .m[data-asm]{cursor:pointer;transition:fill var(--m-quick)}
+.asfig .m.p{fill:var(--accent)}
+.asfbody.full .asfig .m[data-asm]:not(.p){opacity:.55}
+.asfbody-k{direction:ltr;display:flex;justify-content:space-around;max-width:300px;margin:var(--s2) auto 0;font-size:13px;font-weight:600;color:var(--dim)}
+/* A choice with a picture: the icon or the bars at its start, the name beside it. */
+html[data-palette] .ascard.lead{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--s3)}
+.as-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--rpill);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+.as-ico svg{width:22px;height:22px}
+.ascard.on .as-ico{background:var(--accent);color:var(--onAccent)}
+.as-bars{direction:ltr;display:flex;align-items:flex-end;gap:3px;height:20px}
+.as-bars i{display:block;width:5px;border-radius:var(--rpill);background:var(--bar-track)}
+.as-bars i:nth-child(1){height:6px}.as-bars i:nth-child(2){height:10px}.as-bars i:nth-child(3){height:15px}.as-bars i:nth-child(4){height:20px}
+.as-bars i.on{background:var(--accent)}
+.as-ico:has(>.as-bars),.ascard.on .as-ico:has(>.as-bars){background:none}
+/* The book's figure as one word on its chip. */
+html[data-palette] .as .aschip.rec{display:inline-flex;align-items:center;flex-direction:column;justify-content:center;line-height:1.1}
+.as .aschip small{display:block;font-size:10px;letter-spacing:-.01em;font-weight:600;color:var(--ok);margin-top:2px}
+.as .aschip.on small{color:inherit;opacity:.8}
+.as .asdays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+html[data-palette] .as .asdays .aschip{padding:0 2px;white-space:nowrap;min-height:56px;display:flex;flex-direction:column;justify-content:center}
+.as .asdays .aschip b{font-size:18px}
+.as-warnl{color:var(--warning)}
+/* ---- The workout's live stats and an exercise's rest (3.36, js/ui/lstats.js) ---- */
+button.smsum{width:100%;font:inherit;color:inherit;text-align:inherit;cursor:pointer;position:relative}
+.smsum-c{position:absolute;inset-inline-end:var(--s3);top:50%;transform:translateY(-50%);opacity:.6}
+.ls-rings{display:flex;justify-content:space-around;gap:var(--s4);margin:var(--s3) 0 var(--s2)}
+.ls-ring{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s1);width:120px}
+.ls-ring svg{width:96px;height:96px}
+.ls-ring circle{fill:none;stroke-width:6}
+.ls-rt{stroke:var(--bar-track)}
+.ls-rv{stroke:var(--accent);stroke-linecap:round;transition:stroke-dasharray var(--m-move) var(--e-standard)}
+.ls-ring b{position:absolute;top:34px;left:0;right:0;text-align:center;font-family:var(--display);font-size:19px;font-weight:700}
+.ls-ring small,.ls-vol small{font-size:13px;color:var(--dim);font-weight:600}
+.ls-vol{display:flex;justify-content:center;align-items:baseline;gap:var(--s2);margin:0 0 var(--s3)}
+.ls-vol b{font-family:var(--display);font-size:22px;font-weight:700}
+.ls-vol i{font-style:normal;font-size:14px;color:var(--dim)}
+.ls-body{padding:var(--s4);border-radius:var(--r4);background:var(--card);margin-bottom:var(--s4)}
+.ls-body .bmap{max-width:300px;margin:0 auto}
+.ls-key{display:flex;justify-content:center;gap:var(--s5);margin-top:var(--s3);font-size:13px;font-weight:600;color:var(--sub)}
+.ls-key span{display:inline-flex;align-items:center;gap:var(--s2)}
+.ls-k{display:inline-block;width:10px;height:10px;border-radius:var(--rpill)}
+.ls-k.done{background:var(--accent)}.ls-k.held{background:var(--dim)}
+.ls-h{font-size:17px;margin:var(--s4) 0 var(--s2)}
+.ls-chart{padding:var(--s3) var(--s2) var(--s4);border-radius:var(--r4);background:var(--card)}
+.ls-radar{display:block;width:100%;max-width:320px;margin:0 auto;overflow:visible}
+.ls-radar .ls-grid{fill:none;stroke:var(--hair);stroke-width:1}
+.ls-radar .ls-plan{fill:rgba(var(--accent-rgb),.08);stroke:var(--dim);stroke-width:1.5;stroke-linejoin:round}
+.ls-radar .ls-done{fill:rgba(var(--accent-rgb),.32);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.ls-radar text{direction:ltr;fill:var(--sub);font-size:11px;font-weight:600;font-family:inherit}
+.ls-list{list-style:none;margin:var(--s3) var(--s2) 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:var(--s1) var(--s4);font-size:13.5px}
+.ls-list li{display:flex;justify-content:space-between;gap:var(--s2);color:var(--sub)}
+.ls-list b{color:var(--text)}
+/* The rest chip beside ⓘ and swap, and its wheel. */
+.sess .rchip{display:inline-flex;align-items:center;gap:var(--s1);height:var(--hit);padding:0 var(--s3);border-radius:var(--rpill);background:var(--wk-well);border:1px solid var(--wk-well-rim);color:var(--text);font:inherit;font-size:14px;font-weight:600}
+.sess .rchip svg{width:18px;height:18px}
+.whl-w{position:relative;height:220px;margin:var(--s2) 0 var(--s4)}
+.whl-w::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:var(--r2);background:var(--card);pointer-events:none}
+.whl{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;box-sizing:border-box;
+  -webkit-mask-image:linear-gradient(to bottom,transparent,black 30%,black 70%,transparent);mask-image:linear-gradient(to bottom,transparent,black 30%,black 70%,transparent)}
+.whl::-webkit-scrollbar{display:none}
+.whl-i{height:44px;display:grid;place-items:center;scroll-snap-align:center;font-size:20px;color:var(--dim);transition:color var(--m-quick),font-size var(--m-quick)}
+.whl-i.on{color:var(--text);font-size:24px;font-weight:600}
+/* The ⋯ sheet's rows with a round icon at the start (3.36, the other app's menu). */
+.list.icl .item{justify-content:flex-start;gap:var(--s3);min-height:60px}
+.list.icl .item>span:nth-child(2){flex:1;min-width:0;text-align:start;font-size:16.5px;font-weight:500}
+.ici{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--rpill);background:var(--card);color:var(--text)}
+.ici svg{width:21px;height:21px;stroke-width:1.6}
+.list.icl .item.d,.list.icl .item.d .ici{color:var(--danger)}
+/* Cardio & Sports' card shut to one line, ? to open it (3.36). */
+details.zcard>summary{list-style:none;cursor:pointer;min-height:36px}
+details.zcard>summary::-webkit-details-marker{display:none}
+.zc-h .zc-st{margin-inline-start:auto}
+.zc-q{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--rpill);border:1.5px solid var(--dim);color:var(--sub);font-size:14px;font-weight:700}
+details.zcard[open] .zc-q{background:var(--text);color:var(--bg);border-color:var(--text)}
+details.zcard[open]>summary{margin-bottom:var(--s2)}
+/* Progress (3.36): one row under the views on every tab; Strength's halves its own row,
+   at the end; a view at least a screen tall, so changing tab never shortens the page
+   under the finger. */
+.psec .pgfilt{justify-content:flex-end;margin:0 0 var(--s3)}
+.psec .pgfilt>.pghalf{flex:0 0 132px;max-width:132px}
+#app .psec[data-pswipe="ptab"]{min-height:calc(100dvh - 200px)}
+/* A choice in a sheet (settings.js choose, 3.36): its picture at the start, its name, a
+   ring at the end that fills when it is the one, as in the assessment. */
+.srow-opt .as-ico{width:36px;height:36px}
+.srow-opt .as-ico svg{width:20px;height:20px}
+.srow-opt.on .as-ico:not(:has(>.as-bars)){background:var(--accent);color:var(--onAccent)}
+.srow-opt .srow-tick{width:22px;height:22px;border-radius:var(--rpill);box-sizing:border-box;border:2px solid var(--dim)}
+.srow-opt.on .srow-tick{border:7px solid var(--accent)}
+.srow-opt .srow-tick .gl{display:none}
+.sg-h .sg-n{float:inline-end;font-size:14px;font-weight:600;color:var(--dim);margin-top:var(--s2)}
 </style>
 </head>
 <body>

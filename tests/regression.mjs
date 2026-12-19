@@ -63,9 +63,10 @@ async function open(o={}){
   return {ctx,page,errs};
 }
 /* A muscle to bring up, as a person picks it: its row opened first when it is folded. */
+/* The rows under the body figure (3.35): the figure carries data-asm too, on its muscles. */
 const focusTap=async(page,id)=>{const m=id.split(".")[0];
-  await page.evaluate(m=>{const c=document.querySelector('[data-asm="focus|'+m+'"]'),d=c&&c.closest("details");if(d)d.open=true;},m);
-  await page.tap('[data-asm="focus|'+id+'"]');};
+  await page.evaluate(m=>{const c=document.querySelector('.asreg [data-asm="focus|'+m+'"]'),d=c&&c.closest("details");if(d)d.open=true;},m);
+  await page.tap('.asreg [data-asm="focus|'+id+'"]');};
 const ev=(page,expr)=>page.evaluate(async e=>{const S=(await import("/js/state.js")).S;const V=(await import("/js/ui/view.js")).V;return eval(e);},expr);
 const pause=(page,ms=300)=>page.waitForTimeout(ms);
 /* The dock as a thumb taps it. page.tap first scrolls its target into view, and for a
@@ -1936,13 +1937,14 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   await go("week");
   for(const n of [1,3,5])await page.tap('[data-asm="wd|'+n+'"]'),await pause(page,150);
   eq(await ev(page,"[V.asd.days,V.asd.wd.slice().sort()]"),[3,[1,3,5]],"three fixed days are three days a week");
-  if(!/built on these days/i.test(await page.textContent(".as")))throw new Error("no word that the week is built on the days");
+  /* 3.35: no sentence under the days (owner, 19 Dec); the days picked are the days shown on. */
+  eq(await page.$$eval('.as [data-asm^="wd|"][aria-pressed="true"]',a=>a.map(e=>e.dataset.asm).sort()),["wd|1","wd|3","wd|5"],"the fixed days shown picked");
   await go("focus");
   for(const m of ["Chest","Back","Glutes","Calves"])await focusTap(page,m),await pause(page,150);
   eq(await ev(page,"V.asd.focus"),["Chest","Back","Glutes"],"up to three to bring up");
   await go("sleep");
   await page.tap('[data-as="stress|high"]');await pause(page,150);
-  if(!/bottom of its range/.test(await page.textContent(".as")))throw new Error("no word on slower recovery");
+  /* 3.35: no sentence under the choice; what high stress does is in the plan it builds (below). */
   await go("result");
   for(let i=0;i<20&&!(await page.$('.as-split'));i++)await pause(page,250);
   eq(await page.textContent('.as-split'),"Built for you","the week built for them is the plan shown");
@@ -1977,9 +1979,10 @@ await test("Assessment health questions: a ticked one keeps the plan to low and 
   eq(r,[true,false],"intervals only without a health flag");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
     V.asd=A.draftFrom();V.asd.level="new";V.asd.step=A.STEPS.indexOf("week");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page);
-  if(!/2–3 sessions a week/.test(await page.textContent(".as")))throw new Error("no sessions-a-week guidance");
+  /* The book's sessions a week, now a word on the days it covers (3.35). */
+  eq(await page.$$eval('.as .asdays .aschip.rec',a=>a.map(e=>e.dataset.as)),["days|2","days|3"],"the textbook's 2–3 sessions a week marked Recommended");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("sleep");(await import("/js/ui/render.js")).render();});await pause(page);
-  if(!/7 to 9 hours a night/.test(await page.textContent(".as")))throw new Error("no sleep guidance");
+  eq(await page.$$eval('.as .aschip.rec',a=>a.map(e=>e.dataset.as)),["sleep|8"],"the book's 7 to 9 hours marked Recommended");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("health");(await import("/js/ui/render.js")).render();});await pause(page);
   await page.tap('[data-asm="health|chest"]');await pause(page);
   if(!/low and moderate effort/.test(await page.textContent(".as")))throw new Error("no word on a ticked health question");
@@ -2305,7 +2308,8 @@ await test("Coming back: an experienced lifter mostly off for months gets a phas
     V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:34,height:180,weight:92,days:4,wd:[],goal:"recomp",level:"experienced"});V.asd.step=A.STEPS.indexOf("level");V.assess=true;(await import("/js/ui/render.js")).render();});
   await pause(page,300);
   await page.tap('[data-as="lapse|off"]');await pause(page,200);
-  if(!/rebuild/.test(await page.textContent('#app')))throw new Error("no word on what coming back changes");
+  /* 3.35: no sentence under the choice (owner, 19 Dec); what coming back changes is the block and the card below. */
+  eq(await page.$eval('[data-as="lapse|off"]',e=>e.getAttribute("aria-pressed")),"true","Mostly off picked");
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});
   for(let i=0;i<20&&!(await page.$('[data-k="backcard"]'));i++)await pause(page,250);
   if(!(await page.$('[data-k="backcard"]')))throw new Error("no Coming back card");
@@ -2839,6 +2843,9 @@ await test("Cardio zones: Cardio & Sports opens with the stage and zones by feel
   await page.tap('[data-actsheet]');await pause(page,400);
   const c=await page.textContent('#sheet .zcard');
   if(!/Stage 1/.test(c)||!/Zone 1/.test(c)||!/talk comfortably/.test(c)||!/starting point only/.test(c))throw new Error("card: "+c);
+  /* Shut to one line (3.36): ? opens it. */
+  eq(await page.$eval('#sheet details.zcard',d=>d.open),false,"the card starts shut");
+  await page.tap('#sheet .zcard summary');await pause(page,300);
   await page.tap('#sheet [data-zones]');await pause(page,400);
   await page.fill('#z_vt1','170');await page.fill('#z_vt2','150');await page.tap('[data-zsave="1"]');await pause(page,300);
   eq(await ev(page,"[V.sheet,S.profile.vt1]"),["zones",undefined],"VT2 below VT1 refused");
@@ -2949,12 +2956,13 @@ await test("Back (owner, 4 Nov): the phone's own back swipe has already slid the
   eq(os,[false,0,false,""],"no copy, no slide, no entrance");
   eq(await ev(page,"V.fplan"),"plan","back on the meal plan");
   await page.tap('#app [data-myfoods]');await pause(page,900);
-  /* The arrow: the old page's copy goes, the new one slides in and starts off the screen. */
-  const ar=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app");
-    res([!!document.querySelector(".stillcopy"),a.style.transform.startsWith("translateX(-")]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
-  eq(ar,[true,true],"the arrow slides, held at its start");
+  /* The arrow (3.36, owner 19 Dec: "the pages bounce left and right"): no copy of the old page;
+     the new one comes in from a little to the side and from clear, held clear until it does. */
+  const ar=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
+    res([!!document.querySelector(".stillcopy"),a.style.opacity,!!k&&+k[0].opacity===0&&/translateX\(-24px\)/.test(k[0].transform)]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
+  eq(ar,[false,"0",true],"the arrow: the page alone, in from the left side, held clear at its start");
   await pause(page,900);
-  eq(await ev(page,"[V.fplan,document.getElementById('app').style.transform||'',document.getElementById('app').getAnimations().length,!!document.querySelector('.stillcopy')]"),["plan","",0,false],"landed, nothing left held");
+  eq(await ev(page,"[V.fplan,document.getElementById('app').style.transform||'',document.getElementById('app').style.opacity||'',document.getElementById('app').getAnimations().length,!!document.querySelector('.stillcopy')]"),["plan","","",0,false],"landed, nothing left held");
 });
 await test("Pictures on a swipe (owner, 4 Nov): the templates' pictures are not lazy, and as a swipe lands on Programs no frame shows the real tab with a picture on screen not yet there",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
@@ -4431,12 +4439,12 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   await page.click('#app .asfm-d summary:has-text("Forearms")');await pause(page,200);
   await page.click('#app [data-asm="focus|Forearms.grip"]');await pause(page,400);
   eq(await ev(page,"document.querySelector('#app .asfm-d[open] summary').textContent.indexOf('Grip')>=0"),true,"the row stays open with its part named");
-  await page.click('#app [data-asm="focus|Adductors"]');await pause(page,400);
+  await page.click('#app .asreg [data-asm="focus|Adductors"]');await pause(page,400);
   eq(await ev(page,"[V.asd.focus,document.querySelectorAll('#app .asfpick .asfx').length]"),[["Forearms.grip","Adductors"],2],"a part and a muscle picked, both in the summary");
   await page.click('#app .asfpick [data-asm="focus|Adductors"]');await pause(page,400);
   eq(await ev(page,"V.asd.focus"),["Forearms.grip"],"taken off from the summary");
   /* Each muscle drawn, each part a card with what it is. */
-  await page.evaluate(()=>{const c=document.querySelector('#app [data-asm="focus|Forearms"]');c.closest("details").open=true;});
+  await page.evaluate(()=>{const c=document.querySelector('#app .asreg [data-asm="focus|Forearms"]');c.closest("details").open=true;});
   eq(await ev(page,"[document.querySelectorAll('#app .asfm-fig .bmap').length,document.querySelectorAll('#app .asfm-d[open] .aspart').length,document.querySelector('#app .asfm-d[open] .aspart.on b').textContent]"),[12,4,"Grip"],"a figure on every muscle; the opened one's parts as cards");
   /* Equipment: the three, or exactly what is there. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.asd.step=5;V.asd.gear="bw";V.asd.gearx=null;(await import("/js/ui/render.js")).render();});await pause(page,400);
@@ -4686,6 +4694,38 @@ await test("One way a page moves (owner, 10 Nov: the motion and the background d
   /* One curve for every route (js/ui/transit.js). */
   eq(await page.evaluate(async()=>{const T=await import("/js/ui/transit.js");return [T.PAGE.ease,T.gestureMs(0,400),T.gestureMs(390,400)];}),["cubic-bezier(0.22, 1, 0.36, 1)",300,180],"one curve (300 ms since 18 Dec); the whole time from a tap, what is left from a finger");
   await page.evaluate(()=>sessionStorage.removeItem("bunyan:ownback"));
+});
+await test("Assessment look (3.35): height and weight on a ruler that writes the field and follows typing, kg or lb beside it; the body figure lights the picks and a muscle on it is a tap; Next held at the bottom; in Arabic the figure keeps front on the left",async page=>{
+  const go=async(step)=>{await page.evaluate(async st=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd.step=A.STEPS.indexOf(st);(await import("/js/ui/render.js")).render();},step);await pause(page,300);};
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,days:3,wd:[],goal:"gain",gear:"gym",focus:[]});V.assess=true;});
+  await go("you");
+  eq(await page.$$eval('#app .asrul',a=>a.map(r=>[r.dataset.rul,r.dataset.at])),[["as_age","30"],["as_height","180"],["as_weight","82"]],"each ruler starts at its field's value");
+  /* Slid by ten ticks: the weight's field and the draft follow, in half kilograms. */
+  await page.$eval('.asrul[data-rul="as_weight"]',r=>{r.scrollLeft+=10*8;});await pause(page,200);
+  eq(await page.evaluate(()=>document.getElementById("as_weight").value),"87","the field shows the ruler's value");
+  eq(await ev(page,"V.asd.weight"),87,"and the draft has it, in kilograms");
+  await page.fill('#as_height','172');await pause(page,150);
+  eq(await page.$eval('.asrul[data-rul="as_height"]',r=>[r.dataset.at,Math.round(r.scrollLeft)]),["172",520],"typing moves the ruler");
+  await page.tap('#app [data-setunit="lb"]');await pause(page,300);
+  eq(await page.evaluate(()=>[document.getElementById("as_weight").value,document.querySelector('.asrul[data-rul="as_weight"]').dataset.min]),["191.8","66"],"pounds: the field and its ruler in pounds");
+  eq(await ev(page,"[V.asd.weight,S.prefs.unit]"),[87,"lb"],"the draft stays in kilograms");
+  await page.tap('#app [data-setunit="kg"]');await pause(page,300);
+  /* Next at the bottom of the screen, over the page. */
+  const nav=await page.$eval('#app .as-nav',e=>[getComputedStyle(e).position,Math.round(e.getBoundingClientRect().bottom)<=innerHeight]);
+  eq(nav,["sticky",true],"Next is held in reach");
+  await go("focus");
+  eq(await page.$$eval('#app .asfig path.p',a=>a.length),0,"nothing lit before a pick");
+  await page.$eval('#app .asfig .bm-f path[data-asm="focus|Chest"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
+  await page.$eval('#app .asfig .bm-b path[data-asm="focus|Glutes"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
+  eq(await ev(page,"V.asd.focus"),["Chest","Glutes"],"a muscle on the figure is a pick");
+  eq(await page.$$eval('#app .asfig path.p',a=>[...new Set(a.map(p=>p.dataset.asm))].sort()),["focus|Chest","focus|Glutes"],"the picks lit on the figure");
+  eq(await page.$eval('.asreg [data-asm="focus|Chest"]',e=>e.classList.contains("on")||!!e.closest(".asfm.on")||e.closest("details").querySelector(".asfm.on")!==null),true,"and on its row");
+  await page.$eval('#app .asfig .bm-f path[data-asm="focus|Chest"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
+  eq(await ev(page,"V.asd.focus"),["Glutes"],"tapped again: taken off");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  eq(await page.$eval('#app .asfbody-k',k=>{const s=[...k.children];return s[0].getBoundingClientRect().left<s[1].getBoundingClientRect().left&&s[0].textContent==="الأمام";}),true,"Arabic: front stays under the front view, on the left");
 });
 await test("The app's own number keypad (owner, 10 Nov: sheets with a field bounce as the keyboard comes and goes)",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("weigh");});await pause(page,400);
@@ -6772,21 +6812,19 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
   await coach(page,"train","program");y=await paneY();
   await drag(330,y,60,y+4);eq(await ev(page,"V.tplan"),"programs","Arabic: swipe left for the next tab");
 });
-await test("Plan pages: opening one, Training and the plan page travel together edge to edge (no fading: frosted cards lose their blur under a fade); back the other way; a tab tap slides its tabs the same way; a tab change is its own; reduced motion has none",async page=>{
+await test("Plan pages (3.36, owner 19 Dec: the pages bounced left and right): opening one, only the new page moves, in from a little to the right and from clear, with no copy of the old; back from the left; a tab tap slides its tabs; a tab change is its own; reduced motion has none",async page=>{
   await tapTab(page,"train");await pause(page,600);
-  const copy=()=>page.evaluate(()=>{const g=document.querySelector(".stillcopy");if(!g)return null;
-    const a=g.getAnimations(),k=a[0]&&a[0].effect.getKeyframes();
-    return [g.getAttribute("aria-hidden"),getComputedStyle(g).pointerEvents,!!k&&k.every(f=>f.opacity==null),document.getElementById("app")!==g];});
-  await page.tap('.pgc [data-tplan="program"]');await pause(page,100);
-  eq(await copy(),["true","none",true,true],"Training as a still copy, out of reach, moving without a fade");
-  eq(await page.evaluate(()=>{const a=document.getElementById("app").getAnimations();return a.length>0&&a[0].effect.getKeyframes().every(f=>f.opacity==null);}),true,"the plan page moving in, no fade");
-  await pause(page,900);
-  eq(await page.evaluate(()=>[!!document.querySelector(".stillcopy"),document.documentElement.classList.contains("pgmoving"),document.getElementById("app").classList.contains("pgfront")]),[false,false,false],"and gone when it lands");
+  const move=()=>page.evaluate(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
+    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0&&+k[1].opacity===1,k?k[0].transform:null];});
+  await page.tap('.pgc [data-tplan="program"]');await pause(page,60);
+  eq(await move(),[false,true,"translateX(24px)"],"the plan page alone, from a little to the right, from clear");
+  await pause(page,700);
+  eq(await page.evaluate(()=>[!!document.querySelector(".stillcopy"),document.documentElement.classList.contains("pgmoving"),document.getElementById("app").style.opacity,document.getElementById("app").getAnimations().length]),[false,false,"",0],"and nothing left when it lands");
   await page.tap('.psecs [data-tplan="programs"]');await pause(page,80);
   eq(await page.evaluate(()=>{const g=document.querySelector(".stillcopy");return !!g&&!!g.querySelector(".bsched,.drows");}),true,"a tab tap: My program slides out as Programs comes in");
   await pause(page,700);
-  await page.tap('#app .dhead [data-back]');await pause(page,100);
-  eq(await page.evaluate(()=>{const g=document.querySelector(".stillcopy");return !!g&&!!g.querySelector(".psecs");}),true,"back: the plan page goes the other way");
+  await page.tap('#app .dhead [data-back]');await pause(page,60);
+  eq(await move(),[false,true,"translateX(-24px)"],"back: Training from a little to the left");
   await pause(page,900);
   eq(await ev(page,"[V.tab,V.train]"),["train","days"],"on Training");
   await tapTab(page,"food");await pause(page,100);
@@ -6952,22 +6990,16 @@ await test("How do you feel today?: on a phone each choice's word sits in the mi
   if(off.some(x=>x[0]!=="LABEL"))throw new Error("expected the phone's labels: "+JSON.stringify(off));
   if(off.some(x=>Math.abs(x[1])>2))throw new Error("words off centre: "+JSON.stringify(off));
 });
-await test("Opening the Exercise Library (owner, 4 Nov): the old page travels past the screen's edge, so none of it shows in the slide's slow end, and the pictures on the first screen are there before the page moves",async page=>{
+await test("Opening the Exercise Library (3.36, owner 19 Dec: no swing): no copy of the old page; the library comes in from a little to the side and from clear, its first screen's pictures fetched at once, not lazily",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
   await coach(page,"train","programs");await pause(page,900);
   await page.waitForSelector('.ttile[data-train="library"]',{timeout:10000});
   await page.evaluate(()=>document.querySelector('.ttile[data-train="library"]').scrollIntoView({block:"center"}));await pause(page,400);
-  await page.evaluate(()=>{window.__seen=null;const mo=new MutationObserver(()=>{const c=document.querySelector(".stillcopy");const a=c&&c.getAnimations()[0];
-    if(a&&!window.__seen){const app=document.getElementById("app");
-      const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
-      window.__seen={to:a.effect.getKeyframes().slice(-1)[0].transform,w:document.documentElement.clientWidth,n:imgs.length,ready:imgs.filter(i=>i.complete&&i.naturalWidth>0).length};mo.disconnect();}});
-    mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["style","class"]});});
-  await page.tap('.ttile[data-train="library"]');
-  for(let i=0;i<20&&!(await page.evaluate(()=>window.__seen));i++)await page.waitForTimeout(30);
-  const s=await page.evaluate(()=>window.__seen);
-  if(!s)throw new Error("no slide seen");
-  eq(s.to,"translateX(-"+(s.w+40)+"px)","the old page goes the screen's width and a gap");
-  if(!(s.n>0&&s.ready===s.n))throw new Error("pictures not ready as the page moved: "+s.ready+" of "+s.n);
+  await page.tap('.ttile[data-train="library"]');await pause(page,40);
+  const s=await page.evaluate(()=>{const app=document.getElementById("app"),an=app.getAnimations()[0],k=an&&an.effect.getKeyframes();
+    const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
+    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0,k?k[0].transform:null,imgs.length>0&&imgs.every(i=>i.loading!=="lazy")];});
+  eq(s,[false,true,"translateX(24px)",true],"the page alone, from clear and a little to the right, its pictures eager");
   await pause(page,900);
   eq(await ev(page,"V.train"),"library","the library is open");
 });
@@ -7133,11 +7165,15 @@ await test("Progress: the controls carry icons, the halves are a figure with the
   await page.tap('[data-ptab="strength"]');await pause(page);
   eq(await page.$$eval('.pghalf .seg-b',a=>a.map(b=>[b.getAttribute("aria-label"),b.querySelectorAll(".seg-dim").length])),
     [["Whole body",0],["Upper body",1],["Lower body",1]],"one figure, the other half faint");
-  /* Low (owner, 27 Oct): the views and one row of spans and halves, under a fifth of the screen. */
-  const low=await page.evaluate(()=>{const a=document.querySelector(".pgtabs2").getBoundingClientRect(),f=document.querySelector(".pgfilt").getBoundingClientRect(),
-    r=document.querySelector(".pgrange").getBoundingClientRect(),h=document.querySelector(".pghalf").getBoundingClientRect();
-    return [f.bottom-a.top<innerHeight/5,r.top===h.top,document.querySelectorAll(".pghalf .seg-l").length];});
-  eq(low,[true,true,0],"two low rows; the halves are the figure alone");
+  /* 3.36 (owner, 19 Dec: the bar jumped between the tabs): the views and the range sit in the
+     same place on every tab; Strength's halves are its own row, inside the view, at the end. */
+  const at=async()=>page.evaluate(()=>["pgtabs2","pgrange"].map(c=>{const r=document.querySelector("."+c).getBoundingClientRect();return [Math.round(r.top),Math.round(r.width)];}));
+  const sAt=await at();
+  for(const tb of ["overview","body","habits"]){await page.tap('[data-ptab="'+tb+'"]');await pause(page,300);eq(await at(),sAt,tb+": the views and the range where they were");}
+  await page.tap('[data-ptab="strength"]');await pause(page,300);
+  const low=await page.evaluate(()=>{const a=document.querySelector(".pgtabs2").getBoundingClientRect(),h=document.querySelector(".psec .pghalf").getBoundingClientRect();
+    return [h.bottom-a.top<innerHeight/4,document.querySelectorAll(".pghalf .seg-l").length];});
+  eq(low,[true,0],"the halves just under the range, the figure alone");
   const keep=await page.$('.pghalf');await page.tap('[data-phalf="lower"]');await pause(page);
   eq(await page.$eval('[data-phalf="lower"]',e=>e.getAttribute("aria-pressed")),"true","Lower chosen");
   eq(await keep.evaluate(e=>e.isConnected),true,"the control is kept, not rebuilt");
@@ -8192,6 +8228,43 @@ await test("Habits in Arabic: the challenges read right to left",async page=>{
   eq(await page.$eval(".pgch",e=>getComputedStyle(e).direction),"rtl","right to left");
 },{prefs:{lang:"ar"}});
 
+/* ---- 3.36: an exercise's rest on a wheel, and the workout's live stats (owner, 19 Dec) ---- */
+await test("Rest on a wheel (3.36): the chip shows the exercise's rest; the wheel's pick is the next rest, Off is none, for this workout only",async page=>{
+  await startWorkout(page);
+  const plan=await ev(page,"S.active.entries[V.logIdx].rest||75");
+  const m=Math.floor(plan/60),x=plan%60,lbl=(m?m+":"+String(x).padStart(2,"0"):x+"s");
+  eq(await page.$eval('#app .rchip',e=>e.textContent.trim()),lbl,"the chip shows the plan's rest");
+  await page.tap('#app .rchip');await pause(page,500);
+  eq(await page.$eval('#sheet .whl .whl-i.on',e=>e.dataset.v),String(plan),"the wheel opens on it");
+  /* Two minutes: the item at index 8 (Off, 15 s … 2:00). */
+  await page.$eval('#sheet .whl',w=>{w.scrollTop=8*w.querySelector(".whl-i").offsetHeight;});await pause(page,250);
+  eq(await page.$eval('#sheet .whl',w=>[w.dataset.at,w.querySelector(".on").dataset.v]),["8","120"],"the middle one picked");
+  await page.tap('#sheet [data-restset]');await pause(page,400);
+  eq(await ev(page,"[S.active.entries[V.logIdx].restSet,!V.sheet]"),[120,true],"kept for this exercise; the sheet closed");
+  eq(await page.$eval('#app .rchip',e=>e.textContent.trim()),"2:00","the chip says so");
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,500);
+  eq(await ev(page,"V.restTotal"),120,"the rest after the set is two minutes");
+  /* Off: the rest that would start after a set does not. */
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,VW=await import("/js/ui/view.js"),V=VW.V;
+    const e={...S.active.entries[0],restSet:0};VW.startRest(e);const off=V.restEnd;VW.startRest({...e,restSet:undefined,rest:90});const on=V.restTotal;VW.endRest();return [off,on];}),[0,90],"Off: no rest; without a pick, the plan's");
+  eq(await ev(page,"S.programs.some(p=>JSON.stringify(p).indexOf('restSet')>=0)"),false,"the program is not changed");
+});
+await test("Live stats (3.36): the ⋯ sheet's figures open the sets and exercises done of the workout's, its volume, the body with today's muscles, and sets per muscle; in Arabic the back is the muscle",async page=>{
+  await startWorkout(page);
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,600);
+  await page.tap('[data-sessmore]');await pause(page,500);
+  await page.tap('#sheet .smsum');await pause(page,500);
+  eq(await ev(page,"V.sheet"),"lstats","the figures open the live stats");
+  const want=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,F=await import("/js/engine/figures.js");
+    const r=F.sessionMusclesIn(S.active);let d=0,p=0;r.forEach(x=>{d+=x.done;p+=x.planned;});return [d+" / "+p,r.filter(x=>x.planned).length];});
+  eq(await page.$eval('#sheet .ls-ring b',e=>e.textContent),want[0],"sets done of the workout's");
+  eq(await page.$$eval('#sheet .ls-list li',a=>a.length),want[1],"a line for each muscle the workout trains");
+  if(!(await page.$$eval('#sheet .ls-body path.m.p',a=>a.length)))throw new Error("no muscle lit on the body");
+  eq(await page.$$eval('#sheet .ls-radar polygon.ls-done,#sheet .ls-radar polygon.ls-plan',a=>a.length),2,"done over what the workout holds");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,600);
+  const txt=await page.$eval('#sheet .ls-radar',e=>e.textContent);
+  if(/رجوع/.test(txt)||!/الظهر/.test(txt))throw new Error("Arabic radar: "+txt);
+});
 /* ---- 3.32: the workout's timer and its figures so far, an exercise's estimated max, the library's Done before (owner, 19 Dec) ---- */
 await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer that counts down from timestamps, ±10 s, pause and reset",async page=>{
   await startWorkout(page);
