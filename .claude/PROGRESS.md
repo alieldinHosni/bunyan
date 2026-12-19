@@ -5835,3 +5835,56 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - Begin is green and Pause or Stop is red, with the side buttons plain grey;
   - while a countdown runs, its length shows above the digits and the clock time it will ring (a bell) below;
   - the stopwatch has Lap, listing each lap newest first, and Reset clears them.
+## Black and white in place of Sage, and haptics on every choice (3.33, owner 19 Dec)
+
+- **Asked**, with the other app's screens: "I need the icons, fonts and the button to be looking like the screenshots … with the haptic touch on the button used very well. Also instead of the green theme … their colour palette, the one that looks like Uber."
+- **Owner's choices:**
+  - only Sage is replaced; Blue and Red keep their look;
+  - a plain black ground.
+- **Black** (`data-palette="mono"` as before, so a stored choice carries over; named "Black", Arabic «أسود»):
+  - **Dark:** #000 ground; graphite cards (#1C1C1E, #2C2C2E); white type; the action a flat white pill with a black label; Apple's greys and system green, yellow and red for done, caution and danger.
+  - **Light:** a white ground, the system's pale grey cards (#F2F2F7), black type, and the action a black pill with white labels.
+  - **No photograph and no frosted glass:** #bgart is hidden and backdrop-filter is off throughout, which is also lighter work for the phone.
+  - **The phone's own type:** SF on an iPhone, SF Arabic in Arabic, with the app's fonts as fallback.
+  - **Icons:** the app's own icons, in a finer line.
+  - **The dock:** a graphite bar, and the open tab a black pill; in light mode a pale grey bar with the open tab a black pill.
+  - **The rest:** the 3D figure's stage in greys, and a black app icon made from the app's own mark.
+  - **Today card:** the light-mode Today card rule now covers Black too.
+- **Haptics:** every segmented choice (ranges, tabs within pages, the timer's mode and the like) now ticks under the finger through haptic.js hb(), as the commit buttons already did. A tablist (role="tab") stays a plain button. Off in Settings → plain buttons.
+- **Tests:**
+  - reference colours for Black;
+  - Black light: type, no photograph, no glass, the system font, the dock pill, the flat black action;
+  - Black dark: the white action;
+  - the rest band in Black light;
+  - the mark;
+  - the design ratchet's hex ceiling lowered to 375.
+- **Blue and Red enhanced too (owner: "blue and red could be enhanced … button, fonts, colour saturation and premium look"):**
+  - every theme uses the phone's own type;
+  - every theme's actions are flat pills in the theme's colour, with no gradient or glow;
+  - the Today card carries the colour on its button only;
+  - the grounds' coloured light is halved, and the photographs are less saturated (Blue .55, Red .6).
+- **Light mode, every theme (with the other app's light screens):**
+  - a white page, flat pale grey cards and controls (#F2F2F7), with no shadow and the faintest edge;
+  - the workout bar, while a workout runs, is a soft green pill with a live green dot.
+
+## Pages laid out like the other app's, in Bunyan's own design (3.34, owner 19 Dec)
+
+- **Asked:** "I literally sent every page in the app so we can redesign Bunyan … combine the good things that we have with the good things in the screenshots"; build it directly.
+- **One header on every page** (js/ui/phead.js) on Progress, Food and Coach:
+  - the person at the start, which opens Profile;
+  - the page's name large and bold;
+  - line icons at the end for what the page does most (Progress: the month in review);
+  - no subtitle, except that Coach keeps its goals and program on a line under the header.
+  - Food keeps its loaf drawing, small, behind the name.
+  - Training's greeting puts the person first too.
+- **Progress's views are underlined words** (`.seg.uline`): Overview, Strength, Body, Habits, with a line under the open one, in place of a pill row.
+- **Profile as one plain list**, like the other app's settings:
+  - bold section titles;
+  - rows straight on the page with a line icon (no tile) and a hairline between;
+  - the person at the top plain (the orbit and the contour drawing are hidden), the three figures under a hairline.
+- **The exercise page has About, History and Progress as underlined tabs**, the last two once it has been logged:
+  - History lists every session (the same rows as the History sheet: sheets.js histRows);
+  - Progress holds the records and the estimated-max chart.
+  - Opening another exercise starts on About.
+- **The workout's head:** the stage keeps 8 px more room, so the steppers stay in the bottom half with the phone's shorter type (WP-3). The timer stays in ⋯: a tappable clock would be a fifth control in the header.
+- **A glitch found and fixed (also in 3.33):** in Black, turning the frosting off everywhere left sheets see-through, showing the page behind. Pages stay flat (#app has none in any theme); overlays keep it, and Black's sheets are solid graphite.

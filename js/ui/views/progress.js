@@ -36,6 +36,7 @@ import {inDays, seg, streak, V} from "../view.js";
 import {art} from "../art.js";
 import {bodySvg} from "../../data/bodymap.js";
 import {backArrow} from "../nav.js";
+import {phead} from "../phead.js";
 import {isoWeekday, wdName, weekDates, weekOrder, weekStart} from "../../engine/schedule.js";
 import {OPL_NAME, trendSays} from "../facts.js";
 import {photoList} from "../photos.js";
@@ -206,9 +207,8 @@ function vHistory(){
 
 function vProgress(){
   if(V.phist)return vHistory();
-  var h='<div class="thead"><div><h1 class="thead-ic"><svg viewBox="0 0 22 22" aria-hidden="true" focusable="false">'
-   +'<path d="M3.5 19V13.5h4V19zM9 19V8.5h4V19zM14.5 19V3h4v16z"/></svg>'+t("Progress")+'</h1>'
-   +'<p class="thead-s">'+t("Track. Improve. Get stronger.")+'</p></div></div>';
+  /* The page's header (js/ui/phead.js): the month in review a tap away, and the profile. */
+  var h=phead(t("Progress"),[['data-recap="'+recapMonth()+'"',t("Month in review"),"calendar"]],{k:"phead-progress"});
   /* A wall of zeroes tells a new user nothing. Show the two things that start
      filling this screen instead. */
   if(!anything())
@@ -220,7 +220,7 @@ function vProgress(){
   /* psecs: the tabs a swipe moves between (js/ui/exswipe.js), as on the plan pages. */
   /* Words alone: four with their icons did not fit a phone's width (each was cut short). */
   h+=seg({items:TABS.map(function(x){return [x[0],t(x[1])];}),value:tab,attr:"ptab",row:true,
-    tabs:true,cls:"pgtabs2 psecs",label:t("Progress views"),key:"pgtabs"});
+    tabs:true,cls:"pgtabs2 psecs uline",label:t("Progress views"),key:"pgtabs"});
   var r=range();
   /* The range drives every chart and every figure that says "past …" on every view;
      a card about this week or all time says so in its own heading. */
