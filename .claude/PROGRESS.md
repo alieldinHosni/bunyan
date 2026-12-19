@@ -5836,3 +5836,11 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - the rest band in Black light;
   - the mark;
   - the design ratchet's hex ceiling lowered to 375.
+- **Blue and Red enhanced too (owner: "blue and red could be enhanced … button, fonts, colour saturation and premium look"):**
+  - every theme uses the phone's own type;
+  - every theme's actions are flat pills in the theme's colour, with no gradient or glow;
+  - the Today card carries the colour on its button only;
+  - the grounds' coloured light is halved, and the photographs are less saturated (Blue .55, Red .6).
+- **Light mode, every theme (with the other app's light screens):**
+  - a white page, flat pale grey cards and controls (#F2F2F7), with no shadow and the faintest edge;
+  - the workout bar, while a workout runs, is a soft green pill with a live green dot.
