@@ -150,6 +150,22 @@ function weightChangeOf(body){
   return {cur:cur,ref:ref,d:ref?r1(cur.weight-ref.weight):null,
     days:ref?daysBetween(ref.date,cur.date):null};}
 
+/* The scale's change over the last 3, 7, 14, 30 and 90 days and since the first
+   weigh-in: the latest weigh-in against the latest one on or before that many days
+   back (the weight as last recorded then). A span with no weigh-in inside it, or none
+   before it, has no figure (d null), never a 0: no weigh-in is no history, not no
+   change. → [{n (0 for all), d, from}] */
+function weightChangesOf(body,now){
+  var list=weighInsOf(body).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  if(!list.length)return [];
+  var cur=list[list.length-1];
+  return [3,7,14,30,90,0].map(function(n){
+    var ref=null;
+    if(!n)ref=list.length>1?list[0]:null;
+    else{var cut=new Date(Date.parse(now+"T00:00:00Z")-n*864e5).toISOString().slice(0,10);
+      if(cur.date>cut)for(var i=list.length-1;i>=0;i--)if(list[i].date<=cut){ref=list[i];break;}}
+    return {n:n,d:ref?r1(num(cur.weight)-num(ref.weight)):null,from:ref?ref.date:null};});}
+
 /* ---- measurements and body fat ---------------------------------------------- */
 /* good: which way is progress for this measure. +1 up, -1 down, 0 neither. Only
    progress is coloured; the other way is plain text, not red. */
@@ -202,4 +218,4 @@ function bodyFatOf(profile,body){
 
 export {avg7Of, bmrOf, bodyFatOf, changeOf, daysBetween, kcalFloorOf, lastWeightOf, macroTargetsOf, maintenanceInUseOf,
         measurementsOf, missingOf, proteinFor, rateOf, sessionKcalOf, targetKcalOf, tdeeFormulaOf, tdeeOf, weighInsOf,
-        weightChangeOf, weightOf, weightTrendOf};
+        weightChangeOf, weightChangesOf, weightOf, weightTrendOf};

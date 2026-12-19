@@ -8137,6 +8137,48 @@ await test("Coach answers in Arabic (C-4): several foods, a wedding tonight with
   const tx=await page.evaluate(()=>{const x=[...document.querySelectorAll("#cpanel .chat-x")].pop();x.querySelectorAll(".chat-more").forEach(d=>d.open=true);return x.querySelector(".chat-a").textContent;});
   if(!/طبيب/.test(tx)||/يوم متعب/.test(tx))throw new Error("tired in Arabic: "+tx);
 },{prefs:{lang:"ar"}});
+/* ---- 3.31: the month as a calendar, the scale over set spans, the month's challenges (owner, 19 Dec) ---- */
+await test("Progress calendar: this month's days trained filled, the week marks beside them, ‹ steps back a month by patching the card",async page=>{
+  await page.tap('nav [data-tab="progress"]');await pause(page,700);
+  const mo=await ev(page,"(()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');})()");
+  const want=await ev(page,"new Set(S.sessions.filter(s=>s.date.slice(0,7)==='"+mo+"'&&s.entries.length).map(s=>s.date)).size");
+  eq(await page.$$eval(".pgcal-d.on:not(.out)",a=>a.length),want,"days trained this month");
+  eq(await page.$eval(".pgcal-d.now",e=>+e.textContent),new Date().getDate(),"today ringed");
+  eq(await page.$eval(".pgcal-nav:last-child",e=>e.disabled),true,"no month after this one");
+  const rows=await page.$$eval(".pgcal-r:not(.pgcal-hr)",a=>a.map(r=>r.querySelectorAll(".pgcal-d").length+(r.querySelector(".pgcal-k")?1:0)));
+  if(!rows.length||rows.some(n=>n!==8))throw new Error("every week is seven days and its mark: "+rows);
+  await page.$eval(".pgcal",e=>{e.__keep=1;});
+  const t0=await page.$eval(".pgcal-h h3",e=>e.textContent);
+  await page.tap(".pgcal-nav:first-child");await pause(page,500);
+  const t1=await page.$eval(".pgcal-h h3",e=>e.textContent);
+  if(t1===t0)throw new Error("the month did not change: "+t1);
+  eq(await page.$eval(".pgcal",e=>e.__keep),1,"the card is patched, not rebuilt");
+  eq(await page.$eval(".pgcal-nav:last-child",e=>e.disabled),false,"back to this month from there");
+});
+await test("Body: weight changes need two weigh-ins: with one there is no card, never a change of 0",async page=>{
+  await page.tap('nav [data-tab="progress"]');await pause(page,500);await page.tap('[data-ptab="body"]');await pause(page,600);
+  eq(await page.$$eval(".pgwc",a=>a.length),0,"no card");
+});
+await test("Body: weight changes counted against the latest weigh-in on or before each span",async page=>{
+  await page.tap('nav [data-tab="progress"]');await pause(page,500);await page.tap('[data-ptab="body"]');await pause(page,600);
+  const rows=await page.$$eval(".pgwc .pgm",a=>a.map(r=>[r.children[0].textContent,r.children[1].textContent.trim()]));
+  eq(rows,[["3 days","−2.0 kg"],["7 days","−2.0 kg"],["14 days","−2.0 kg"],["30 days","−2.0 kg"],["90 days","—"],["All time","−2.0 kg"]],
+    "3 to 30 days: from 86, the weight as last recorded then; 90 days: no weigh-in that far back; all time −2");
+},{db:(()=>{const d=seed();d.body=[{date:iso(40),weight:86},{date:iso(1),weight:84}];return d;})()});
+await test("Habits: this month's challenges, the month's volume and its best workout against round targets,",async page=>{
+  await page.tap('nav [data-tab="progress"]');await pause(page,500);await page.tap('[data-ptab="habits"]');await pause(page,600);
+  const want=await page.evaluate(async()=>{const st=await import("/js/engine/stats.js");const t=new Date();const mo=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0");return st.challenges(mo,1);});
+  const v=await page.$$eval(".pgch-v b",a=>a.map(b=>+b.textContent.replace(/[^\d]/g,"")));
+  eq(v,[want.month.v,want.session.v],"the figures are the engine's");
+  eq(await page.$$eval(".pgch-r",a=>a.length),2,"two challenges");
+});
+await test("Habits in Arabic: the challenges read right to left",async page=>{
+  await page.tap('nav [data-tab="progress"]');await pause(page,500);await page.tap('[data-ptab="habits"]');await pause(page,600);
+  const ar=await page.$eval(".pgch",e=>e.textContent);
+  if(!/تمرين واحد/.test(ar)||!/ارفع/.test(ar))throw new Error("Arabic: "+ar.slice(0,80));
+  eq(await page.$eval(".pgch",e=>getComputedStyle(e).direction),"rtl","right to left");
+},{prefs:{lang:"ar"}});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);

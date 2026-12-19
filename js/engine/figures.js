@@ -403,6 +403,42 @@ function stepsIn(days,n,now){
   Object.keys(days||{}).sort().forEach(function(d){var v=num((days[d]||{}).steps);if(v>0&&inWin(d,w.from,w.to)&&d<now)out.push({d:d,v:v});});
   return {days:out,avg:out.length?Math.round(out.reduce(function(a,p){return a+p.v;},0)/out.length):0};}
 
-export {bodyFatSeriesIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
+/* ---- the month as a calendar, and the month's lifting challenges (owner, 19 Dec) ---- */
+/* A month as weeks, each starting on the person's first day of the week (ws: 1 Monday …
+   7 Sunday, as schedule.js counts). Every row is seven days, the days of the months
+   either side included and marked out. A week is kept when it holds need training days,
+   as weekRunIn counts; one still running is kept once it has, and is "open" until then. */
+function monthCalIn(log,mo,ws,need,now){
+  need=Math.max(1,Math.round(num(need,3)));ws=Math.max(1,Math.min(7,Math.round(num(ws,1))));
+  var days={};sessionsOf(log).forEach(function(s){if(s.date&&(s.entries||[]).length)days[s.date]=1;});
+  var first=mo+"-01",wd=new Date(first+"T00:00:00Z").getUTCDay()||7;
+  var start=isoBack(first,(wd-ws+7)%7),weeks=[];
+  for(var w=0;w<6;w++){
+    var from=isoBack(start,-7*w);if(w&&from.slice(0,7)!==mo)break;
+    var row=[],c=0;
+    for(var i=0;i<7;i++){var d=isoBack(from,-i);if(days[d])c++;
+      row.push({d:d,in:d.slice(0,7)===mo,on:!!days[d],now:d===now,ahead:d>now});}
+    var end=isoBack(from,-6);
+    weeks.push({days:row,n:c,kept:c>=need,open:c<need&&end>=now&&from<=now,ahead:from>now});}
+  return {mo:mo,need:need,weeks:weeks,days:Object.keys(days).filter(function(d){return d.slice(0,7)===mo;}).length};}
+
+/* The month's lifting challenges: the volume of the whole month, and of the best single
+   workout in it, each against the next of a ladder of round targets. Volume is
+   Σ(weight × reps), as everywhere. The targets are goals to aim at, not figures about
+   anyone: the ladder is in the unit the person reads (tiers in kg or in lb), and kg
+   converts each to kilograms to compare (1 where the ladder is in kg).
+   → {month:{v, done:[tier…], next}, session:{v, date, done, next}} */
+var MONTH_TIERS=[25000,50000,100000,150000,200000,300000,500000],SESSION_TIERS=[2500,5000,10000,15000,20000,30000,50000];
+function challengesIn(log,mo,kg){
+  kg=num(kg,1)||1;
+  var tot=0,best=0,bestD=null;
+  sessionsOf(log).forEach(function(s){if(!s.date||s.date.slice(0,7)!==mo)return;
+    var v=sessionVolumeIn(log,s);tot+=v;if(v>best){best=v;bestD=s.date;}});
+  var ladder=function(v,tiers){var done=[],next=null;
+    tiers.forEach(function(x){if(v>=x*kg)done.push(x);else if(next==null)next=x;});return {done:done,next:next};};
+  var m=ladder(tot,MONTH_TIERS),s=ladder(best,SESSION_TIERS);
+  return {month:{v:Math.round(tot),done:m.done,next:m.next},session:{v:Math.round(best),date:bestD,done:s.done,next:s.next}};}
+
+export {bodyFatSeriesIn, challengesIn, MONTH_TIERS, SESSION_TIERS, monthCalIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
         monthRecapIn, muscleShareIn, newest, overviewIn, pct100, recentRecordsIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn,
         strengthIndexIn, topLiftsIn, volumeSeriesIn, weekRunIn, weeklyCardioIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn, win, working};

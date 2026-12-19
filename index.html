@@ -5728,6 +5728,45 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .pgwk-s .pgki{flex-basis:30px;width:30px;height:30px}
 .pgwk-s.ok{color:var(--text)}
 .pgwk-s.ok .pgki{color:var(--warning)}
+/* The month as a calendar (Overview): seven day columns and the week's mark beside
+   them, the days trained filled in the accent, today ringed. */
+.pgcal-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.pgcal-navs{display:flex;gap:var(--s1)}
+.pgcal-nav{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--rpill);background:var(--surface);border:1px solid var(--border);color:var(--text)}
+.pgcal-nav:disabled{opacity:.35}
+.pgcal-l{transform:scaleX(-1)}
+[dir="rtl"] .pgcal-nav .pgcal-l{transform:none}
+.pgcal-g{display:flex;flex-direction:column;gap:var(--s1);margin-top:var(--s3)}
+.pgcal-r{display:grid;grid-template-columns:repeat(7,1fr) 30px;align-items:center;gap:var(--s1)}
+.pgcal-wd{text-align:center;font-size:11px;color:var(--dim)}
+.pgcal-d{display:grid;place-items:center;height:36px}
+.pgcal-d b{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--rpill);font-size:13.5px;font-weight:600;color:var(--text)}
+.pgcal-d.out b{color:var(--dim);opacity:.5;font-weight:500}
+.pgcal-d.ahead b{color:var(--dim)}
+.pgcal-d.on b{background:var(--accent);color:var(--onAccent)}
+.pgcal-d.now b{box-shadow:inset 0 0 0 1.5px var(--accentHi)}
+.pgcal-d.on.now b{box-shadow:inset 0 0 0 2px var(--onAccent)}
+.pgcal-k{justify-self:center;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--rpill);border:1.5px solid var(--border)}
+.pgcal-k svg{width:13px;height:13px;fill:none;stroke:var(--onAccent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.pgcal-k.kept{background:var(--warning);border-color:var(--warning)}
+.pgcal-k.open{border-style:dashed;border-color:var(--accentHi)}
+.pgcal-k.ahead{opacity:.4}
+.pgcal-f{display:flex;gap:var(--s5);margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--border)}
+.pgcal-f span{display:flex;flex-direction:column;gap:2px}
+.pgcal-f small{font-size:12px;color:var(--dim)}
+.pgcal-f b{font-size:16px;font-family:var(--display)}
+/* The month's challenges (Habits): what is lifted against the next round target. */
+.pgch{display:flex;flex-direction:column;gap:var(--s4)}
+.pgch-r{display:flex;gap:var(--s3);align-items:flex-start}
+.pgch-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.pgch-t>b{font-size:15px;line-height:1.3}
+.pgch-t>small{font-size:12.5px;color:var(--dim);margin-top:2px}
+.pgch-v{margin-top:var(--s2);font-size:13px;color:var(--dim)}
+.pgch-v b{color:var(--text);font-size:15px}
+.pgch-got{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+.pgch-got i{font-style:normal;font-size:11.5px;font-weight:700;padding:2px var(--s2);border-radius:var(--rpill);background:var(--warning);color:var(--onAccent)}
+.pgch .pgnote{margin:0}
+.pgwc .dim{color:var(--dim)}
 /* Highlights: one line each, what moved and by how much. */
 .pghl{padding:var(--s2) var(--s4)}
 .pghl-r{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i k v" "i d v";align-items:center;column-gap:var(--s3);

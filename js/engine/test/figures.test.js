@@ -1,7 +1,7 @@
 import {bodyFatSeriesIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftProgressIn, liftsIn, muscleShareIn, overviewIn,
         pct100, recentRecordsIn, strengthIndexIn, topLiftsIn, volumeSeriesIn, weeklyCardioIn, weeklyVolumeIn, weighInsIn, win,
         working, weekRunIn, commitIn, smoothWeightsIn, weeklySetsAvgIn, repsOnlyIn, repsSeriesIn, liftHistoryIn, milestonesIn, monthRecapIn,
-        cardioIn, stepsIn} from "../figures.js";
+        cardioIn, stepsIn, monthCalIn, challengesIn} from "../figures.js";
 
 /* The runner loads the exercise library first: muscles and body weight come from it. */
 var NOW="2026-10-07";
@@ -145,6 +145,23 @@ function run(t){
   t.eq([cd.weeks.map(function(x){return x.v;}),cd.min,cd.km,cd.best&&cd.best.pace],[[52,30],82,20.8,6],"52 then 30 minutes; 20.8 km; best pace 6 min/km (the 0.8 km bout too short to count)");
   t.eq(stepsIn({[back(2)]:{steps:8000},[back(1)]:{steps:6000},[NOW]:{steps:100}},7,NOW),{days:[{d:back(2),v:8000},{d:back(1),v:6000}],avg:7000},"steps: finished days only");
   t.clean([weekRunIn({sessions:[]},ws,0),milestonesIn({sessions:[],body:[]},1),monthRecapIn({sessions:[],body:[]},mo),cardioIn({sessions:[]},30,NOW)],"empty logs: no NaN");
+
+  /* The month as a calendar: NOW is Wednesday 7 Oct 2026; weeks from Monday (1). */
+  var cl2={sessions:[sess(1,[[SQ,[set(100,5)]]]),sess(2,[[SQ,[set(100,5)]]]),sess(3,[[SQ,[set(100,5)]]]),sess(9,[[BP,[set(80,5)]]]),sess(40,[[BP,[set(80,5)]]])]};
+  var mc=monthCalIn(cl2,"2026-10",1,3,NOW);
+  t.eq([mc.weeks.length,mc.weeks[0].days[0].d,mc.weeks[0].days[0].in,mc.weeks[0].days[3].d,mc.days],[5,"2026-09-28",false,"2026-10-01",3],
+    "October 2026 from Monday: five rows, the first from 28 Sep (outside the month), the 1st a Thursday, three October days trained");
+  t.eq(mc.weeks.map(function(w){return [w.n,w.kept,w.open,w.ahead];}),[[2,false,false,false],[2,false,true,false],[0,false,false,true],[0,false,false,true],[0,false,false,true]],
+    "the week of the 28th two of three, missed; this week two so far, still open; the rest ahead");
+  t.eq(monthCalIn(cl2,"2026-10",7,3,NOW).weeks[0].days[0].d,"2026-09-27","weeks from Sunday start on the 27th");
+  t.eq([monthCalIn({sessions:[]},"2027-02",1,3,"2027-02-10").weeks.length,monthCalIn({sessions:[]},"2026-02",1,3,"2026-02-10").weeks.length],[4,5],"February 2027 from Monday fills exactly four rows; February 2026 needs five");
+  /* Challenges: the month's volume and its best workout against round targets. */
+  var ch=challengesIn({sessions:[sess(1,[[SQ,[set(100,10),set(100,10)]]]),sess(2,[[BP,[set(50,10)]]]),sess(40,[[BP,[set(500,100)]]])]},"2026-10",1);
+  t.eq([ch.month.v,ch.month.done,ch.month.next,ch.session.v,ch.session.date,ch.session.done,ch.session.next],[2500,[],25000,2000,back(1),[],2500],
+    "2,500 kg this month (last month's not counted); best workout 2,000; next targets 25,000 and 2,500");
+  var lb=challengesIn({sessions:[sess(1,[[SQ,[set(100,30)]]])]},"2026-10",0.4536);
+  t.eq([lb.session.done,lb.session.next],[[2500,5000],10000],"in pounds, 3,000 kg passes 2,500 and 5,000 lb and aims at 10,000 lb");
+  t.clean([monthCalIn({sessions:[]},"2026-10",1,0,NOW),challengesIn({sessions:[]},"2026-10",1)],"empty: no NaN");
 }
 
 export {run};

@@ -83,6 +83,8 @@ function register(){
   key("phist",function(){pushNav();V.phist=true;V.hmonth=0;render();window.scrollTo(0,0);return;});
   key("hmonth",function(D){V.hmonth=Math.min(0,(+V.hmonth||0)+ +D.hmonth);render();return;});
   key("range",function(D){V.range=+D.range;render();return;});
+  /* The calendar's month (‹ ›): only the card changes, by the patcher. */
+  key("calmo",function(D){if(!D.calmo)return;V.calMo=D.calmo;render();return;});
   /* ---- Progress. The view rendered these controls with nothing listening, so its
      tabs never switched and Strength, Body and Nutrition could not be reached. */
   key("ptab",function(D){V.ptab=D.ptab;render();
