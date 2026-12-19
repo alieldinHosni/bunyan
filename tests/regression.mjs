@@ -4438,12 +4438,12 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   await page.click('#app .asfm-d summary:has-text("Forearms")');await pause(page,200);
   await page.click('#app [data-asm="focus|Forearms.grip"]');await pause(page,400);
   eq(await ev(page,"document.querySelector('#app .asfm-d[open] summary').textContent.indexOf('Grip')>=0"),true,"the row stays open with its part named");
-  await page.click('#app [data-asm="focus|Adductors"]');await pause(page,400);
+  await page.click('#app .asreg [data-asm="focus|Adductors"]');await pause(page,400);
   eq(await ev(page,"[V.asd.focus,document.querySelectorAll('#app .asfpick .asfx').length]"),[["Forearms.grip","Adductors"],2],"a part and a muscle picked, both in the summary");
   await page.click('#app .asfpick [data-asm="focus|Adductors"]');await pause(page,400);
   eq(await ev(page,"V.asd.focus"),["Forearms.grip"],"taken off from the summary");
   /* Each muscle drawn, each part a card with what it is. */
-  await page.evaluate(()=>{const c=document.querySelector('#app [data-asm="focus|Forearms"]');c.closest("details").open=true;});
+  await page.evaluate(()=>{const c=document.querySelector('#app .asreg [data-asm="focus|Forearms"]');c.closest("details").open=true;});
   eq(await ev(page,"[document.querySelectorAll('#app .asfm-fig .bmap').length,document.querySelectorAll('#app .asfm-d[open] .aspart').length,document.querySelector('#app .asfm-d[open] .aspart.on b').textContent]"),[12,4,"Grip"],"a figure on every muscle; the opened one's parts as cards");
   /* Equipment: the three, or exactly what is there. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.asd.step=5;V.asd.gear="bw";V.asd.gearx=null;(await import("/js/ui/render.js")).render();});await pause(page,400);
