@@ -20,7 +20,7 @@ import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, i
 import {barKg, bwShare, incrementFor, bestE1RM, eatenToday, lastWeight, macroKcal, prevPerf, prFor, sessionVolume, targetKcal, tdee, volume} from "../engine/formulas.js";
 import {sumNutrition, foodName} from "../engine/nutrition.js";
 import {fuzzyRank, tokenMatch} from "../engine/text.js";
-import {groupLabel, groupRun, ivText, platePlan, rowsFor} from "./views/session.js";
+import {groupLabel, groupRun, ivText, mmss, platePlan, rowsFor, sessionClock} from "./views/session.js";
 import {ensureSessionIds, dayOf, dayRec, S, split} from "../state.js";
 import {missedNow} from "../engine/missed.js";
 import {friends, snapStats} from "../engine/share.js";
@@ -31,11 +31,13 @@ import {glyph} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
 import {vImportSheet, vPlanFood, vPutMeal} from "./views/food.js";
-import {vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
+import {est, lineChart, vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
+import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
 import {warmOf} from "./views/warmup.js";
 import {settingsSheet} from "./settings.js";
 import {cloudSheet} from "./cloudsheets.js";
+import {timerSheet} from "./timer.js";
 import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
 /* One figure in the exercise sheet: a label, the number (typeable), and − / + either
@@ -51,7 +53,7 @@ function exStep(k,label,v,unit){
 var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
   backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",set_meals:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",
-  set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",about:"Settings",plates:"Workout",note:"Workout",text:"Nutrition",exdetail:"Exercise"};
+  set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
 var CFICON={
   leave:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/>',
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
@@ -351,9 +353,16 @@ function vSheet(){
        controls). */
     /* "Workout", as Today calls it (the key with the space: the Arabic is the definite
        «التمرين», where the bare word is «تمرين»). */
+    /* The workout so far, in three figures (owner, 19 Dec): the clock (tickSession keeps
+       it running), the volume (Σ weight × reps, working sets) and the sets logged. */
+    var smSets=0;sm.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu)smSets++;});});
     b='<h2>'+t("Workout ").trim()+'</h2>'
-     +'<p class="sub" style="margin:2px 0 16px">'+esc(exName(smE.name))+'</p>'
+     +'<p class="sub" style="margin:2px 0 12px">'+esc(exName(smE.name))+'</p>'
+     +'<div class="smsum" data-k="smsum"><div><small>'+esc(t("Duration"))+'</small><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b></div>'
+     +'<div><small>'+esc(t("Volume"))+'</small><b class="num">'+fmtN(toDisp(Math.round(sessionVolume(sm))))+' <i>'+esc(wUnit())+'</i></b></div>'
+     +'<div><small>'+esc(t("Sets"))+'</small><b class="num">'+smSets+'</b></div></div>'
      +'<div class="list">'
+     +'<button class="item" data-sheet="tmr"><span>'+t("Timer")+'</span><span class="pill">'+t("Countdown")+' · '+t("Stopwatch")+'</span></button>'
      /* The coach off (Simple mode, unless turned back on): shown dimmed and not tappable (owner, 25 Nov). */
      +(!featOn("coach")?'<button class="item" disabled aria-disabled="true"><span>'+t("Ask Coach")+'</span><span class="pill">'+t("Off in Simple mode")+'</span></button>'
        :'<button class="item" data-coachopen="1"><span>'+t("Ask Coach")+'</span><span class="chev">›</span></button>')
@@ -369,6 +378,7 @@ function vSheet(){
      +'</div>';
   }
   else if(V.sheet==="tiex"){b=tiexSheet();}
+  else if(V.sheet==="tmr"){b=timerSheet();}
   else if(V.sheet==="editex"){
     var d=dayOf(V.dayId),e=null;
     if(d)e=d.ex.filter(function(x){return x.id===V.sd.id;})[0];
@@ -864,6 +874,13 @@ function vSheet(){
     /* The star lives in the sheet header now, beside the \u2715, where a long exercise
        name wrapping to two lines cannot push it around. "Never suggest" is gone
        entirely: it hid results with nothing on screen to say why. */
+    /* Its estimated max over every session (owner, 19 Dec): Epley capped at 12 reps,
+       as everywhere, to the half unit and called an estimate. The lift's own page
+       (Progress) has the range and the records. */
+    var serD=prD.w?e1rmSeries(nD,0):[];
+    if(serD.length>=2)b+='<div class="exd-h">'+t("Estimated max")+'</div><div class="pgcard exd-prog">'
+     +lineChart(serD.map(function(p){return {d:p.d,v:est(p.v)};}),{fill:true,key:"exd"+nD,fmt:function(v){return "≈"+v+" "+wUnit();},aria:exName(nD)+", "+t("Estimated max")})
+     +'<button class="pglink" data-lift="'+esc(nD)+'">'+esc(t("See progress"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
     if(pvD)b+='<button class="btn g" data-exhist="'+esc(nD)+'">'+t("See every session")+'</button>';
     var simD=LIB.filter(function(l){return l[1]===mD&&l[0]!==nD&&patternOf(l[0])===pD;}).slice(0,6);
     if(simD.length){

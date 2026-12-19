@@ -286,6 +286,7 @@ function register(){
   key("editex",function(D){openSheet("editex",{id:D.editex});return;});
   /* The marker at the end of a long list, if it is ever tapped before it is seen. */
   key("more",function(D){grow(D.more,+D.step||40);render();return;});
+  key("exw",function(D){V.exw=D.exw;render();topOfResults();return;});
   key("exm",function(D){V.exm=D.exm;render();topOfResults();return;});
   key("exe",function(D){V.exe=D.exe;render();topOfResults();return;});
   key("cleardiff",function(){V.exd=null;render();return;});

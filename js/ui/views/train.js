@@ -807,10 +807,14 @@ function kindWords(l){
 function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" "+t(l[2])+kindWords(l)+" "+alsoKnown(l[0]);}
 function vLibrary(){
   var q=V.exq.trim().toLowerCase();
+  /* Which exercises (owner, 19 Dec): all of them, the ones done before, or the favourites. */
+  var exw=V.exw==="done"||V.exw==="favs"?V.exw:"all",done={};
+  if(exw==="done")(S.sessions||[]).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)done[e.name]=1;});});
   /* Token matching, as the picker sheet and the food search do: "incline db" finds
      "Dumbbell Incline Bench Press" in any word order. */
   var list=LIB.filter(function(l){
-    return (V.exm==="All"||l[1]===V.exm)
+    return (exw==="all"||(exw==="done"?done[l[0]]:S.favs.indexOf(l[0])>=0))
+        && (V.exm==="All"||l[1]===V.exm)
         && (V.exe==="All"||l[2]===V.exe)
         && (!V.exd||l[4]===V.exd)
         && (!q||tokenMatch(q,exHay(l)));});
@@ -828,6 +832,8 @@ function vLibrary(){
    +(V.exq?'<button class="libq-x" data-clearexq="1" aria-label="'+t("Clear")+'">✕</button>':'')+'</div></div>';
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
+  h+='<div class="libfilters" role="group" aria-label="'+t("Show")+'">'+[["all","All"],["done","Done before"],["favs","Favourites"]].map(function(x){
+    return '<button class="pill'+(exw===x[0]?" a":"")+'" data-exw="'+x[0]+'" aria-pressed="'+(exw===x[0])+'">'+t(x[1])+'</button>';}).join("")+'</div>';
   h+='<div class="libfilters" role="group" aria-label="'+t("Muscle")+'">';
   ["All"].concat(MUSCLES).forEach(function(m){
     h+='<button class="pill'+(V.exm===m?" a":"")+'" data-exm="'+m+'" aria-pressed="'+(V.exm===m)+'">'+tm(m)+'</button>';});
@@ -843,7 +849,7 @@ function vLibrary(){
        Keyed, so a filter change swaps whole rows rather than rewriting each one in
        place — which showed the last exercise's photo under the new name until the
        new one arrived. */
-    var n=shown("lib",[V.exm,V.exe,V.exd||"",q].join("|"),40);
+    var n=shown("lib",[exw,V.exm,V.exe,V.exd||"",q].join("|"),40);
     list.slice(0,n).forEach(function(l){
       h+='<button class="trow libtrow" data-k="lib:'+esc(l[0])+'" data-exdetail="'+esc(l[0])+'">'+thumb(l[0],52)
        +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span>'
