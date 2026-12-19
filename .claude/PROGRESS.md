@@ -5819,13 +5819,13 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - **Owner's choices:**
   - only Sage is replaced; Blue and Red keep their look;
   - a plain black ground.
-- **Black** (`data-palette="mono"` as before, so a stored choice carries over; named "Black", Arabic «أسود"):
+- **Black** (`data-palette="mono"` as before, so a stored choice carries over; named "Black", Arabic «أسود»):
   - **Dark:** #000 ground; graphite cards (#1C1C1E, #2C2C2E); white type; the action a flat white pill with a black label; Apple's greys and system green, yellow and red for done, caution and danger.
   - **Light:** a white ground, the system's pale grey cards (#F2F2F7), black type, and the action a black pill with white labels.
   - **No photograph and no frosted glass:** #bgart is hidden and backdrop-filter is off throughout, which is also lighter work for the phone.
   - **The phone's own type:** SF on an iPhone, SF Arabic in Arabic, with the app's fonts as fallback.
   - **Icons:** the app's own icons, in a finer line.
-  - **The dock:** a graphite bar, and the open tab a black pill (white in dark mode's inverse: black on light).
+  - **The dock:** a graphite bar, and the open tab a black pill; in light mode a pale grey bar with the open tab a black pill.
   - **The rest:** the 3D figure's stage in greys, and a black app icon made from the app's own mark.
   - **Today card:** the light-mode Today card rule now covers Black too.
 - **Haptics:** every segmented choice (ranges, tabs within pages, the timer's mode and the like) now ticks under the finger through haptic.js hb(), as the commit buttons already did. A tablist (role="tab") stays a plain button. Off in Settings → plain buttons.
