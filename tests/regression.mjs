@@ -8200,7 +8200,7 @@ await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer
   const want=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,f=await import("/js/engine/formulas.js");
     let n=0;S.active.entries.forEach(e=>e.sets.forEach(x=>{if(!x.wu)n++;}));return [Math.round(f.sessionVolume(S.active)),n];});
   eq([+sum[1].replace(/[^\d]/g,""),+sum[2]],want,"volume and sets are the workout's");
-  await page.tap('[data-sheet="tmr"]');await pause(page,500);
+  await page.tap('#sheet [data-sheet="tmr"]');await pause(page,500);
   eq(await page.$eval("#tmrT",e=>e.textContent),"02:00","two minutes to start");
   await page.tap('[data-tmradj="10"]');await pause(page,200);
   eq(await page.$eval("#tmrT",e=>e.textContent),"02:10","+10 s");
@@ -8222,8 +8222,12 @@ await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer
   await page.tap('[data-tmrgo="sw"]');await pause(page,200);await page.tap('[data-tmrreset="sw"]');await pause(page,200);
   eq(await page.$$eval(".tmr-lap",a=>a.length),0,"reset clears the laps");
 });
+await test("Workout: the clock in the header opens the timer (owner, 19 Dec)",async page=>{
+  await startWorkout(page);await page.tap('.ss-clock');await pause(page,500);
+  eq(await ev(page,"V.sheet"),"tmr","the timer");
+});
 await test("Timer: a countdown that runs out with the sheet closed says so, and the sheet shows Time is up",async page=>{
-  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('[data-sheet="tmr"]');await pause(page,400);
+  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,400);
   for(let i=0;i<11;i++){await page.tap('[data-tmradj="-10"]');}
   eq(await page.$eval("#tmrT",e=>e.textContent),"00:10","not below ten seconds");
   await page.tap('[data-tmrgo="cd"]');await pause(page,300);
@@ -8231,7 +8235,7 @@ await test("Timer: a countdown that runs out with the sheet closed says so, and 
   await pause(page,10800);
   const tst=await page.evaluate(()=>document.body.textContent.indexOf("Time is up")>=0);
   if(!tst)throw new Error("no word that the time is up");
-  await page.tap('[data-sessmore]');await pause(page,400);await page.tap('[data-sheet="tmr"]');await pause(page,400);
+  await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,400);
   eq(await page.$eval(".tmr-face",e=>e.classList.contains("done")),true,"done");
   eq(await page.$eval("#tmrT",e=>e.textContent),"00:00","at zero");
 });
