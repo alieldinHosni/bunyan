@@ -26,7 +26,7 @@ import {missedNow} from "../engine/missed.js";
 import {friends, snapStats} from "../engine/share.js";
 import {fmtEst, fmtW, inLb, toDisp, wUnit} from "../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../util.js";
-import {CUES, GRIPSVG, mistakesFor, progressBar, sparkline, stepperInput, V} from "./view.js";
+import {CUES, GRIPSVG, mistakesFor, progressBar, seg, sparkline, stepperInput, V} from "./view.js";
 import {glyph} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
@@ -48,6 +48,32 @@ function exStep(k,label,v,unit){
    +'<span class="exs-v"><input id="e_'+k+'" type="number" inputmode="numeric" value="'+v+'" aria-label="'+esc(label)+'">'
    +(unit?'<i>'+esc(unit)+'</i>':'')+'</span>'
    +'<button class="exs-b" data-exstp="'+k+'" data-d="1" aria-label="'+esc(t("More")+" "+label)+'">+</button></div></div>';}
+
+/* Every session an exercise was logged in, newest first: its date, volume and estimated
+   max, and its sets (the History sheet, and the exercise page's History tab). */
+function histRows(nm3){
+  var rows=[],b="";
+  S.sessions.forEach(function(ss){ss.entries.forEach(function(en){
+    if(en.name===nm3&&en.sets.length)rows.push({d:ss.date,s:en.sets});});});
+  if(!rows.length)return '<p class="tiny">'+t("Nothing recorded yet.")+'</p>';
+    var hA=isActivity(nm3);
+    rows.forEach(function(r){
+      if(hA){
+        b+='<div class="card"><div class="row"><span class="tiny">'+pretty(r.d)+'</span></div>'
+         +'<div class="num mt" style="font-size:15px">'+r.s.map(function(x){
+            return num(x.min)+' '+t("min")+(num(x.km)?' · '+x.km+' km':'')
+             +(actRate(nm3,num(x.min),num(x.km))?' · '+actRate(nm3,num(x.min),num(x.km)):'')
+             +' · '+t(intensityOf(x.rpe||6)[1])+(x.iv?' · '+ivText(x.iv):'')+(num(x.hr)?' · '+num(x.hr)+' bpm':'')
+             +(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal")+'':'');}).join('<br>')+'</div></div>';
+        return;}
+      b+='<div class="card"><div class="row"><span class="tiny">'+pretty(r.d)+'</span>'
+       +'<span class="tiny">'+fmtW(volume(r.s,nm3,r.d))+' \u00b7 '+t("estimated max")+' '
+       +(bestE1RM(r.s,nm3,r.d)?fmtEst(bestE1RM(r.s,nm3,r.d)):"\u2014")+'</span></div>'
+       +'<div class="num mt" style="font-size:15px">'+r.s.map(function(x){
+          /* A bodyweight lift shows what was added: "+10 × 6". */
+          return x.w?(bwShare(nm3)?'+':'')+toDisp(x.w)+' \u00d7 '+x.r+(x.rpe?' <span class="tiny">@'+x.rpe+'</span>':''):x.r;
+         }).join(' &nbsp; ')+'</div></div>';});
+  return b;}
 
 /* ============================================================ sheets */
 var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
@@ -801,6 +827,10 @@ function vSheet(){
      +'<h2>'+esc(exName(nD))+'</h2>';
     var subD=[t(pD),exVariant(nD)?esc(exVariant(nD)):""].filter(Boolean).join(" \u00b7 ");
     b+='<p class="tiny">'+subD+'</p>';
+    /* About, History, Progress (owner, 19 Dec, from the other app's exercise page): the
+       last two only once it has been logged. */
+    if(V.exdName!==nD){V.exdName=nD;V.exdTab="about";}
+    var headD=b,tabD=pvD&&(V.exdTab==="hist"||V.exdTab==="prog")?V.exdTab:"about";b="";
     /* The two positions first — what the movement looks like is what someone opening
        this between sets wants — then the four facts as one even grid. */
     var med=exMedia(nD),figD=exFigs(nD);
@@ -867,6 +897,7 @@ function vSheet(){
       b+='<button class="btn exd-add" data-pkadd="'+esc(nD)+'">'+esc(t(rdD.replace||rdD.swaplive?"Swap for this":"Add to workout"))+'</button>';}
     else if(!S.active&&dayOf(V.dayId))
       b+='<button class="btn exd-add" data-pickex="'+esc(nD)+'">'+t("Add to workout")+'</button>';
+    var aboutD=b;b="";
     if(prD.w)b+='<div class="exd-h">'+t("Your record")+'</div><div class="wc2-stats">'
      +'<div><b>'+fmtW(prD.w)+'</b><span>'+t("Heaviest")+'</span></div>'
      +'<div><b>'+(prD.e?fmtEst(prD.e):"\u2014")+'</b><span>'+t("Best estimated max")+'</span></div>'
@@ -881,7 +912,7 @@ function vSheet(){
     if(serD.length>=2)b+='<div class="exd-h">'+t("Estimated max")+'</div><div class="pgcard exd-prog">'
      +lineChart(serD.map(function(p){return {d:p.d,v:est(p.v)};}),{fill:true,key:"exd"+nD,fmt:function(v){return "≈"+v+" "+wUnit();},aria:exName(nD)+", "+t("Estimated max")})
      +'<button class="pglink" data-lift="'+esc(nD)+'">'+esc(t("See progress"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
-    if(pvD)b+='<button class="btn g" data-exhist="'+esc(nD)+'">'+t("See every session")+'</button>';
+    var progD=b;b="";
     var simD=LIB.filter(function(l){return l[1]===mD&&l[0]!==nD&&patternOf(l[0])===pD;}).slice(0,6);
     if(simD.length){
       b+='<div class="exd-h">'+t("Similar exercises")+'</div><div class="card tdays">';
@@ -891,6 +922,9 @@ function vSheet(){
          +'<span class="trow-s">'+t(l[2])+' \u00b7 '+t(difficultyOf(l[0]))+'</span></span>'
          +'<span class="ico ico-chev" aria-hidden="true"></span></button>';});
       b+='</div>';}
+    var simHtml=b;
+    b=headD+(pvD?seg({items:[["about",t("About")],["hist",t("History")],["prog",t("Progress")]],value:tabD,attr:"exdtab",tabs:true,cls:"uline exd-tabs",label:t("Exercise"),key:"exdtabs"}):'')
+     +(tabD==="hist"?'<div class="exd-hist">'+histRows(nD)+'</div>':tabD==="prog"?progD:aboutD+simHtml);
   }
   /* The finish screen is a page now (js/ui/views/finish.js, WP-4), not a sheet. */
   else if(V.sheet==="gear"){
@@ -915,24 +949,7 @@ function vSheet(){
     S.sessions.forEach(function(ss){ss.entries.forEach(function(en){
       if(en.name===nm3&&en.sets.length)rows.push({d:ss.date,s:en.sets});});});
     b='<h2>'+esc(exName(nm3))+'</h2><p class="tiny" style="margin:2px 0 14px">'+rows.length+' '+t("sessions logged")+'</p>';
-    if(!rows.length)b+='<p class="tiny">'+t("Nothing recorded yet.")+'</p>';
-    var hA=isActivity(nm3);
-    rows.forEach(function(r){
-      if(hA){
-        b+='<div class="card"><div class="row"><span class="tiny">'+pretty(r.d)+'</span></div>'
-         +'<div class="num mt" style="font-size:15px">'+r.s.map(function(x){
-            return num(x.min)+' '+t("min")+(num(x.km)?' · '+x.km+' km':'')
-             +(actRate(nm3,num(x.min),num(x.km))?' · '+actRate(nm3,num(x.min),num(x.km)):'')
-             +' · '+t(intensityOf(x.rpe||6)[1])+(x.iv?' · '+ivText(x.iv):'')+(num(x.hr)?' · '+num(x.hr)+' bpm':'')
-             +(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal")+'':'');}).join('<br>')+'</div></div>';
-        return;}
-      b+='<div class="card"><div class="row"><span class="tiny">'+pretty(r.d)+'</span>'
-       +'<span class="tiny">'+fmtW(volume(r.s,nm3,r.d))+' \u00b7 '+t("estimated max")+' '
-       +(bestE1RM(r.s,nm3,r.d)?fmtEst(bestE1RM(r.s,nm3,r.d)):"\u2014")+'</span></div>'
-       +'<div class="num mt" style="font-size:15px">'+r.s.map(function(x){
-          /* A bodyweight lift shows what was added: "+10 × 6". */
-          return x.w?(bwShare(nm3)?'+':'')+toDisp(x.w)+' \u00d7 '+x.r+(x.rpe?' <span class="tiny">@'+x.rpe+'</span>':''):x.r;
-         }).join(' &nbsp; ')+'</div></div>';});
+    b+=histRows(nm3);
   }
   else if(V.sheet==="coach"){
     var F=friends(),names=Object.keys(F);

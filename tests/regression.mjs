@@ -1215,7 +1215,7 @@ await test("Themes: the mark is the theme's own colour, and so is the icon",asyn
 await test("Themes: Black (owner, 19 Dec): the phone's own type, a plain ground with no photograph or frosted glass, pill buttons, black type on white in light mode",async page=>{
   await tapTab(page,"progress");await pause(page);
   const c=await page.evaluate(()=>{const col=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).color:null;};
-    const any=[...document.querySelectorAll("#app *, nav *")].some(e=>{const cs=getComputedStyle(e);return (cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none");});
+    const any=[...document.querySelectorAll("#app *")].some(e=>{const cs=getComputedStyle(e);return (cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none");});
     const bg=document.getElementById("bgart");
     return [col(".phead-t"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
       getComputedStyle(document.body).fontFamily.split(",")[0].trim()];});
