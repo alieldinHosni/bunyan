@@ -8179,6 +8179,63 @@ await test("Habits in Arabic: the challenges read right to left",async page=>{
   eq(await page.$eval(".pgch",e=>getComputedStyle(e).direction),"rtl","right to left");
 },{prefs:{lang:"ar"}});
 
+/* ---- 3.32: the workout's timer and its figures so far, an exercise's estimated max, the library's Done before (owner, 19 Dec) ---- */
+await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer that counts down from timestamps, ±10 s, pause and reset",async page=>{
+  await startWorkout(page);
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,600);
+  await page.tap('[data-sessmore]');await pause(page,500);
+  const sum=await page.$$eval(".smsum b",a=>a.map(b=>b.textContent.trim()));
+  eq(sum.length,3,"three figures");
+  const want=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,f=await import("/js/engine/formulas.js");
+    let n=0;S.active.entries.forEach(e=>e.sets.forEach(x=>{if(!x.wu)n++;}));return [Math.round(f.sessionVolume(S.active)),n];});
+  eq([+sum[1].replace(/[^\d]/g,""),+sum[2]],want,"volume and sets are the workout's");
+  await page.tap('[data-sheet="tmr"]');await pause(page,500);
+  eq(await page.$eval("#tmrT",e=>e.textContent),"02:00","two minutes to start");
+  await page.tap('[data-tmradj="10"]');await pause(page,200);
+  eq(await page.$eval("#tmrT",e=>e.textContent),"02:10","+10 s");
+  await page.tap('[data-tmrgo="cd"]');await pause(page,1600);
+  const run=await page.$eval("#tmrT",e=>e.textContent);
+  if(!/^02:0[89]$/.test(run))throw new Error("counting down: "+run);
+  await page.$eval("#tmrT",e=>{e.__keep=1;});await pause(page,600);
+  eq(await page.$eval("#tmrT",e=>e.__keep),1,"the digits are repainted in place");
+  await page.tap('[data-tmrgo="cd"]');await pause(page,300);
+  const p1=await page.$eval("#tmrT",e=>e.textContent);await pause(page,1200);
+  eq(await page.$eval("#tmrT",e=>e.textContent),p1,"paused");
+  await page.tap('[data-tmrreset="cd"]');await pause(page,300);
+  eq(await page.$eval("#tmrT",e=>e.textContent),"02:10","reset to what it was set to");
+  await page.tap('[data-tmrmode="sw"]');await pause(page,300);await page.tap('[data-tmrgo="sw"]');await pause(page,1300);
+  const sw=await page.$eval("#tmrT",e=>e.textContent);
+  if(!/^00:01,\d\d$/.test(sw))throw new Error("stopwatch: "+sw);
+});
+await test("Timer: a countdown that runs out with the sheet closed says so, and the sheet shows Time is up",async page=>{
+  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('[data-sheet="tmr"]');await pause(page,400);
+  for(let i=0;i<11;i++){await page.tap('[data-tmradj="-10"]');}
+  eq(await page.$eval("#tmrT",e=>e.textContent),"00:10","not below ten seconds");
+  await page.tap('[data-tmrgo="cd"]');await pause(page,300);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});
+  await pause(page,10800);
+  const tst=await page.evaluate(()=>document.body.textContent.indexOf("Time is up")>=0);
+  if(!tst)throw new Error("no word that the time is up");
+  await page.tap('[data-sessmore]');await pause(page,400);await page.tap('[data-sheet="tmr"]');await pause(page,400);
+  eq(await page.$eval(".tmr-face",e=>e.classList.contains("done")),true,"done");
+  eq(await page.$eval("#tmrT",e=>e.textContent),"00:00","at zero");
+});
+await test("Exercise detail: the lift's estimated max over its sessions, drawn, and the way to its Progress page",async page=>{
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Squat"});});await pause(page,800);
+  eq(await page.$$eval(".exd-prog svg",a=>a.length>0),true,"a chart");
+  await page.tap('.exd-prog [data-lift]');await pause(page,600);
+  eq(await ev(page,"V.sheet"),"lift","the lift's page");
+});
+await test("Library: Done before shows only the exercises logged, Favourites only the starred",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="library";(await import("/js/ui/render.js")).render();});await pause(page,800);
+  await page.tap('[data-exw="done"]');await pause(page,500);
+  const names=await page.$$eval(".libtrow[data-exdetail]",a=>a.map(b=>b.dataset.exdetail));
+  const logged=await ev(page,"[...new Set(S.sessions.flatMap(s=>s.entries.filter(e=>e.sets.length).map(e=>e.name)))]");
+  if(!names.length||names.some(n=>logged.indexOf(n)<0))throw new Error("done before: "+names);
+  await page.tap('[data-exw="favs"]');await pause(page,500);
+  eq(await page.$$eval(".libtrow[data-exdetail]",a=>a.map(b=>b.dataset.exdetail)),["Pullups"],"the one favourite");
+},{db:(()=>{const d=seed();d.favs=["Pullups"];return d;})()});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);

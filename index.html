@@ -5728,6 +5728,32 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .pgwk-s .pgki{flex-basis:30px;width:30px;height:30px}
 .pgwk-s.ok{color:var(--text)}
 .pgwk-s.ok .pgki{color:var(--warning)}
+/* The workout's timer (js/ui/timer.js): one ring and its digits, three round controls. */
+.tmr-seg{margin:var(--s2) 0 var(--s4)}
+.tmr-face{position:relative;display:grid;place-items:center;width:min(72vw,280px);aspect-ratio:1;margin:0 auto}
+.tmr-face svg{position:absolute;inset:0;width:100%;height:100%}
+.tmr-face .tmr-t{fill:none;stroke:var(--surface);stroke-width:8}
+.tmr-face .tmr-v{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round}
+.tmr-face.done .tmr-v{stroke:var(--warning)}
+.tmr-face b{font-family:var(--display);font-size:56px;font-weight:600;letter-spacing:.01em;color:var(--text)}
+.tmr-face.sw{aspect-ratio:auto;height:160px}
+.tmr-face.sw b{font-size:52px}
+.tmr-up{position:absolute;bottom:22%;font-size:13px;font-weight:700;color:var(--warning)}
+.tmr-acts{display:flex;align-items:center;justify-content:center;gap:var(--s5);margin-top:var(--s5)}
+.tmr-acts.sw{justify-content:space-between;padding:0 var(--s4)}
+.tmr-b,.tmr-go{display:grid;place-items:center;width:72px;height:72px;border-radius:var(--rpill);border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:15px}
+.tmr-b:disabled{opacity:.4}
+.tmr-go{width:88px;height:88px;background:var(--accent);border-color:var(--accent);color:var(--onAccent);font-size:17px}
+.tmr-go.on{background:var(--surface);border-color:var(--border);color:var(--text)}
+.tmr-rw{display:flex;justify-content:center;margin-top:var(--s4)}
+.tmr-rw .tmr-reset{width:auto;margin:0}
+.tmr-n{text-align:center;margin-top:var(--s5)}
+/* The workout so far, at the top of its ⋯ sheet. */
+.smsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s4);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
+.smsum div{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.smsum small{font-size:12px;color:var(--dim)}
+.smsum b{font-family:var(--display);font-size:19px;color:var(--text)}
+.smsum b i{font-style:normal;font-size:12px;color:var(--dim)}
 /* The month as a calendar (Overview): seven day columns and the week's mark beside
    them, the days trained filled in the accent, today ringed. */
 .pgcal-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}

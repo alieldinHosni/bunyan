@@ -3308,7 +3308,20 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "Not enough weigh-ins": "لا أوزان كافية",
 "No change": "بلا تغيير",
 "Up": "ارتفاع",
-"Down": "انخفاض"
+"Down": "انخفاض",
+"Timer": "المؤقّت",
+"Countdown": "عدّ تنازلي",
+"Stopwatch": "ساعة إيقاف",
+"Time is up": "انتهى الوقت",
+"{n} seconds less": "أقل بـ {n} ثوانٍ",
+"{n} seconds more": "أكثر بـ {n} ثوانٍ",
+"Reset": "إعادة الضبط",
+"Stop": "إيقاف",
+"Keeps running when you close this. Where the phone allows sound, the end of a countdown sounds the alarm.": "يستمر في العمل عند إغلاق هذه النافذة. وحيث يسمح الهاتف بالصوت، ينبّهك عند انتهاء العدّ التنازلي.",
+"Estimated max": "الحد الأقصى المقدّر",
+"Begin": "ابدأ",
+"See progress": "اعرض التقدّم",
+"Done before": "تمارين أدّيتها"
 };
 /* The account and the commitment board (js/ui/cloudsheets.js, 17 Dec). */
 if(!("just now" in AR))AR["just now"]="الآن";
