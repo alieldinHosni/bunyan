@@ -5782,3 +5782,33 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - the intro, now checked once a day;
   - the one curve, now 300 ms;
   - the dock: every tab named and uncut, with the pill behind the open one, and the tab left goes back to plain.
+
+## The month as a calendar, weight changes, and the month's challenges (3.31, owner 19 Dec)
+
+- **Asked:** the owner sent screens of another training app and asked for "whatever could be implemented in Bunyan … but still keep the colour palette for Bunyan, and its DNA so we can only be unique".
+- **Checked first, already in Bunyan, so not rebuilt:**
+  - recovery from the books;
+  - the body map with primary and secondary muscles;
+  - records, the lifts' pages and the powerlifting comparison;
+  - progress photos, measurements and InBody;
+  - milestones and the month in review;
+  - the workout bar, the guide, and the library's muscle and equipment filters;
+  - settings for units, language, theme and first day of the week;
+  - favourites and custom exercises.
+- **New on Progress, in Bunyan's own cards and colours:**
+  - **Overview, the month as a calendar** (`calCard`, figures.js `monthCalIn`):
+    - weeks from the person's first day, and days trained filled in the accent; today is ringed;
+    - beside each week, a gold mark when it was kept (as many workouts as the plan's days, as weekRunIn counts), dashed while it runs;
+    - your streak in weeks and the days trained in the month;
+    - ‹ › step back to the first month trained and forward to this one. Only the card changes: render's patcher keeps the element.
+  - **Body, weight changes** (body.js `weightChangesOf`):
+    - the latest weigh-in against the weight last recorded 3, 7, 14, 30 and 90 days back, and since the first;
+    - a span with no weigh-in inside it, or none before it, shows "Not enough weigh-ins", never a 0;
+    - a change is coloured only when it goes the goal's way;
+    - the card shows only with two weigh-ins.
+  - **Habits, this month's challenges** (figures.js `challengesIn`):
+    - the month's volume and its best single workout, against the next of a ladder of round targets (25k … 500k for the month, 2.5k … 50k for a workout);
+    - the targets are in the unit read, so lb has its own round numbers;
+    - volume is the app's one formula: working sets only, with the body-weight share for body-weight exercises;
+    - the targets are goals, not figures about anyone.
+- **Tests:** engine (calendar rows and weeks, the ladder in kg and lb, the spans); regression (the calendar patched not rebuilt, weight changes with one and two weigh-ins, the challenges' figures equal to the engine's, Arabic right to left).

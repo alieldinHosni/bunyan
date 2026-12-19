@@ -6,14 +6,14 @@
    intake.js work them out from what they are handed. This file hands them this
    profile's log and today's date, under the names the views already use, and keeps
    each answer until the data changes. */
-import {bodyFatOf, daysBetween, measurementsOf, rateOf, weightChangeOf, weightTrendOf} from "./body.js";
-import {bodyFatSeriesIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
-        monthRecapIn, muscleShareIn, newest, overviewIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn, strengthIndexIn, volumeSeriesIn,
+import {bodyFatOf, daysBetween, measurementsOf, rateOf, weightChangeOf, weightChangesOf, weightTrendOf} from "./body.js";
+import {bodyFatSeriesIn, byUse, cardioIn, challengesIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
+        monthCalIn, monthRecapIn, muscleShareIn, newest, overviewIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn, strengthIndexIn, volumeSeriesIn,
         weekRunIn, weeklyCardioIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn} from "./figures.js";
 import {nutritionOf, streaksOf, TOL} from "./intake.js";
 import {dataRev, S, split} from "../state.js";
 import {num, today} from "../util.js";
-import {weekStartOf} from "./schedule.js";
+import {weekStart, weekStartOf} from "./schedule.js";
 
 /* What the figures are handed: the workouts, the weigh-ins and the profile's weight
    (body weight counts in a pull-up's load), as lifts.js takes them. */
@@ -86,8 +86,14 @@ var milestones=memo("milestones",function(lean){return milestonesIn(LOG(),lean);
 var monthRecap=memo("monthRecap",function(mo){return monthRecapIn(LOG(),mo);});
 var cardio=memo("cardio",function(n){return cardioIn(LOG(),n,today());});
 function steps(n){return stepsIn(S.days,n,today());}
+/* A month as a calendar, weeks from the person's first day; the month's lifting
+   challenges, the ladder in the unit read (kg: kilograms per unit of the ladder). */
+var monthCalM=memo("monthCal",function(mo,ws,need){return monthCalIn(LOG(),mo,ws,need,today());});
+function monthCal(mo){return monthCalM(mo,weekStart(),plannedDays());}
+var challenges=memo("challenges",function(mo,kg){return challengesIn(LOG(),mo,kg);});
+function weightChanges(){return weightChangesOf(S.body,today());}
 
-export {cardio, commitNow, liftHistory, milestones, monthRecap, plannedDays, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg};
+export {cardio, challenges, commitNow, monthCal, weightChanges, liftHistory, milestones, monthRecap, plannedDays, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg};
 export {rateOf, weeklyCardio, weightTrend, weeklyVolume, bodyFat, bodyFatSeries, consistencyMonth, daysBetween, e1rmSeries, isoAgo, liftHalf, liftProgress,
         measurements, muscleShare, nutrition, overview, recentRecords, streaks, strengthIndex, TOL,
         topLifts, volumeSeries, weighIns, weightChange};

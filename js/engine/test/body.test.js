@@ -1,5 +1,5 @@
 import {avg7Of, bmrOf, bodyFatOf, kcalFloorOf, lastWeightOf, macroTargetsOf, maintenanceInUseOf, measurementsOf, missingOf,
-        proteinFor, sessionKcalOf, targetKcalOf, tdeeFormulaOf, tdeeOf, weightChangeOf, weightOf, weightTrendOf} from "../body.js";
+        proteinFor, sessionKcalOf, targetKcalOf, tdeeFormulaOf, tdeeOf, weightChangeOf, weightChangesOf, weightOf, weightTrendOf} from "../body.js";
 
 var MAN={age:30,height:180,weight:80,sex:"m",activity:1.4,goal:"lose"};
 var WOMAN={age:25,height:165,weight:60,sex:"f",activity:1.55,goal:"gain"};
@@ -100,6 +100,13 @@ function run(t){
 
   /* ---- the change since last week ---- */
   t.eq(weightChangeOf([]),null,"no weigh-ins: no change");
+  /* Changes over set spans: against the latest weigh-in on or before each, none where there is none. */
+  var wcs=weightChangesOf([{date:day(0),weight:80},{date:day(10),weight:81},{date:day(27),weight:82.5},{date:day(30),weight:82}],day(30));
+  t.eq(wcs.map(function(x){return [x.n,x.d,x.from];}),[[3,-0.5,day(27)],[7,1,day(10)],[14,1,day(10)],[30,2,day(0)],[90,null,null],[0,2,day(0)]],
+    "3 days −0.5, 7 and 14 days +1, 30 days +2; 90 days no figure (no weigh-in then); all time +2");
+  t.eq(weightChangesOf([{date:day(0),weight:80},{date:day(10),weight:81}],day(15)).map(function(x){return x.d;}),[null,1,1,null,null,1],
+    "the last weigh-in 5 days ago: nothing to say about the last 3 days; 7 and 14 days +1; nothing 30 days back; all time +1");
+  t.eq([weightChangesOf([],day(0)),weightChangesOf([{date:day(0),weight:80}],day(0))[5].d],[[],null],"nothing logged: no rows; one weigh-in: no change since the first");
   var one=weightChangeOf([{date:day(0),weight:80}]);
   t.eq([one.ref,one.d,one.days],[null,null,null],"one weigh-in: nothing to compare");
   var wc=weightChangeOf([{date:day(0),weight:80},{date:day(4),weight:79.6},{date:day(8),weight:79.2},{date:day(11),waist:88},{date:day(11),weight:79}]);
