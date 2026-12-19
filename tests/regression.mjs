@@ -1103,7 +1103,7 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   await pause(page,1000);
   await tapTab(page,"profile");await pause(page);
   if(!(await page.$eval('[data-sheet="set_app"]',e=>e.textContent)).includes("BUNYAN Red"))throw new Error("the Profile row does not name the theme");
-  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#F2F2F7","the status bar takes the theme's ground");
+  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#FFFFFF","the status bar takes the theme's ground: light mode is a white page (owner, 19 Dec)");
 });
 /* The icon follows the theme unless one is chosen; a chosen one stays through a change
    of theme and a reload (it is applied before the app runs, with the theme). */
@@ -1139,10 +1139,10 @@ await test("Themes: every theme and mode uses its reference colours exactly",asy
     return out;});
   /* Red is red on night navy since 26 Oct (the owner's reference): Signal Red, white labels. */
   eq(r["red-dark"],["#E7172E","#03060F","#FFFFFF","#081224"],"Signal Red on night navy, white on red");
-  eq(r["red-light"].slice(0,3),["#E7172E","#F2F2F7","#FFFFFF"],"Apple's light grey ground (owner, 30 Nov), Signal Red");
+  eq(r["red-light"].slice(0,3),["#E7172E","#FFFFFF","#FFFFFF"],"a white page in light mode (owner, 19 Dec), Signal Red");
   eq(r["blue-dark"].slice(0,3),["#8AB0EC","#070B1A","#070B1A"],"Sky Blue on Night Navy");
   eq(r["mono-dark"],["#FFFFFF","#000000","#000000","#1C1C1E"],"Black: white on black, graphite cards (owner, 19 Dec)");
-  eq(r["mono-light"],["#000000","#FFFFFF","#FFFFFF","#F2F2F7"],"Black, light: black on white, the system's pale grey cards");
+  eq(r["mono-light"],["#000000","#FFFFFF","#FFFFFF","RGB(242,242,247)"],"Black, light: black on white, the system's pale grey cards");
 });
 await test("Themes: Pink became Blue; a profile that chose Pink opens in Blue, from the first paint",async page=>{
   eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"blue","the app shows Blue");

@@ -315,7 +315,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --accent-edge:rgba(0,0,0,.24); --accent-glow:transparent; --accent-dark:#000000;
   --scrim:rgba(0,0,0,.40); --img-tone:grayscale(1) contrast(1.04); --fig-tone:grayscale(1) contrast(1.05);
   --shadow-card:none;
-  --well:#FFFFFF; --bg-rgb:255,255,255;
+  --well:var(--bg); --bg-rgb:255,255,255;
   --accent-rgb:0,0,0; --accentHi-rgb:0,0,0; --danger-rgb:229,50,62; --warning-rgb:138,86,0;
   --gold-rgb:122,98,19;
   --glass-hi:rgba(255,255,255,.9); --glass-btn:#E5E5EA; --glass-btn-edge:rgba(0,0,0,.04);
@@ -6872,7 +6872,7 @@ html[data-palette] nav .dock svg{stroke-width:1.6}
 /* Light mode, every theme (owner, 19 Dec, with the other app's light screens): a white
    page, flat pale grey cards and controls with no edge or shadow, the theme's colour on
    its actions. */
-html[data-palette][data-theme="light"]{--bg:rgb(255,255,255);--bg-rgb:255,255,255;--raised:rgb(242,242,247);--card:rgb(242,242,247);--card-fill:rgb(242,242,247);
+html[data-palette][data-theme="light"]{--bg:#FFFFFF;--bg-rgb:255,255,255;--raised:rgb(242,242,247);--card:rgb(242,242,247);--card-fill:rgb(242,242,247);
   --ground:rgb(255,255,255);--card-edge:transparent;--shadow-card:none;--well:rgb(255,255,255);--border:rgb(229,229,234)}
 /* A workout running, on the other tabs: a soft green pill with a live green dot. */
 html[data-palette] .wbar.work{background:color-mix(in srgb,var(--ok) 14%,var(--raised));border-color:color-mix(in srgb,var(--ok) 32%,transparent);box-shadow:var(--shadow-float)}
