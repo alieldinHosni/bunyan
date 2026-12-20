@@ -210,7 +210,7 @@ function register(){
     if(!k.length&&typeof document!=="undefined"){var sec=document.getElementById("leftout"),nx=sec&&sec.nextElementSibling,ls=nx&&nx.nextElementSibling;
       if(ls&&ls.matches("[data-leftout]"))ls.remove();if(nx&&nx.matches("p.sub"))nx.remove();if(sec)sec.remove();}
     toast(t("{ex} put back. New plans can choose it again.").replace("{ex}",exName(D.unskip)));return;});
-  key("train",function(D){pushNav();V.tab="train";V.train=D.train;render();window.scrollTo(0,0);return;});
+  key("train",function(D){if(V.sheet)closeSheet();pushNav();V.tab="train";V.train=D.train;render();window.scrollTo(0,0);return;});
   key("day",function(D){pushNav();V.dayId=D.day;V.train="day";render();return;});
   /* A template asks whether to start on it now (the default) or only add your copy
      to My programs; one of yours asks only whether to switch. */

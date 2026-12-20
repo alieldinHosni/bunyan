@@ -2248,6 +2248,13 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .tprog-card{flex:0 0 180px;width:180px;height:200px;display:flex;flex-direction:column;
   background:var(--raised);border:1px solid var(--border);border-radius:var(--r1);overflow:hidden;
   padding:0;text-align:start;color:var(--text)}
+/* Templates as a grid of square tiles (3.38), two to a row. */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tgrid .tprog-card{width:auto;height:auto;aspect-ratio:1}
+.tgrid .tprog-card .tcover{flex:1 1 auto;height:auto;min-height:0}
+.tgrid .tpc-body{flex:none;gap:6px}
+.tgrid .tpc-s{display:none}
+.tgrid .tpc-m{flex-direction:column;align-items:flex-start;gap:6px;white-space:nowrap}
 .tcover{position:relative;display:block;height:100px;flex:0 0 100px}
 .tcover img{width:100%;height:100%;object-fit:cover;display:block}
 .tcover::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.4)}

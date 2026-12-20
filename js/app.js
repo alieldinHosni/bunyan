@@ -286,7 +286,7 @@ bindPanes();
 initScrub();
 /* A swipe on the exercise moves through the workout (js/ui/exswipe.js). */
 /* The plan pages' tabs, in the order they sit (views/train.js TPLAN, views/food.js FPLAN). */
-var PTABS={tplan:["program","programs"],fplan:["plan"],ptab:["overview","strength","body","habits"]};
+var PTABS={tplan:["program","programs","exercises"],fplan:["plan"],ptab:["overview","strength","body","habits"]};
 /* Each kind's tab, as V holds it; Progress's starts on Overview. */
 function ptabOf(k){return k==="tplan"?V.tplan:k==="fplan"?V.fplan:(V.ptab||"overview");}
 function ptabSet(k,v){if(k==="tplan")V.tplan=v;else if(k==="fplan")V.fplan=v;else V.ptab=v;}

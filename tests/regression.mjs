@@ -109,8 +109,7 @@ async function coach(page,sec,sub){
     if(card){await card.evaluate(e=>{e.scrollIntoView({block:"center"});e.click();});}
     else await page.evaluate(async([a,f])=>{const v=await import("/js/ui/view.js");if(a==="tplan"){v.V.train="plan";v.V.tplan=f;}else v.V.fplan=f;(await import("/js/ui/render.js")).render();},[attr,first]);
     await page.waitForTimeout(250);
-    /* Exercises live under Programs since 3 Nov: that tab, at the library. */
-    const ex=sec==="train"&&sub==="exercises";if(ex)sub="programs";
+    /* Exercises is its own tab again (3.38): the library. */
     /* Daily goals is on the meal plan since 4 Nov: the goal's card is its first thing. */
     if(sec==="food"&&sub==="targets")sub="plan";
     /* My foods is a page behind the meal plan's star now (4 Nov), not a tab. */
@@ -121,7 +120,6 @@ async function coach(page,sec,sub){
     if(sub&&sub!==first){await page.tap('.psecs [data-'+attr+'="'+sub+'"]');
       for(let i=0;i<40&&!(await page.evaluate(async([a,v])=>{const m=await import("/js/ui/view.js");return m.V[a]===v&&!document.querySelector(".stillcopy");},[attr,sub]));i++)await page.waitForTimeout(50);
       await page.waitForTimeout(100);}
-    if(ex){await page.evaluate(()=>document.getElementById("pex").scrollIntoView({block:"start"}));await page.waitForTimeout(150);}
     return;}
   await tapTab(page,"coach");await page.waitForTimeout(200);}
 /* The conversation opens from the floating Coach only. With q, that question is asked. */
@@ -6805,7 +6803,7 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
   const paneY=()=>page.evaluate(()=>{window.scrollTo(0,0);const r=document.querySelector("#app .psec").getBoundingClientRect();return Math.round(Math.min(r.top+90,innerHeight-160));});
   await coach(page,"train","program");
   let y=await paneY();
-  await drag(320,y,60,y+4);eq(await ev(page,"V.tplan"),"programs","swipe left: Programs & exercises");
+  await drag(320,y,60,y+4);eq(await ev(page,"V.tplan"),"programs","swipe left: Programs");
   y=await paneY();
   await drag(320,y,280,y+2);eq(await ev(page,"V.tplan"),"programs","a nudge springs back");
   await drag(200,y,205,y-200);eq(await ev(page,"V.tplan"),"programs","a vertical drag is a scroll");
@@ -6864,23 +6862,31 @@ await test("Schedule: one card — the choice with icons, then the week it makes
   eq(wk.line.split(", ").sort(),wk.names.split(", ").sort(),"the page line names every weekday the same way, in full (it said “Mon, Wednesday, Saturday”)");
   if(!/two days the same weekday|another day already has/.test(await page.textContent('.bsched .bsch-n')))throw new Error("no line on two sessions a day");
 });
-await test("Programs & exercises: the library, favourites and bodyweight work sit under the programs; two tabs; an old route to Exercises lands there",async page=>{
+await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; the Training menu reaches each",async page=>{
   await coach(page,"train","programs");
-  eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs & exercises"],"two tabs");
-  eq(await page.evaluate(()=>[!!document.querySelector('#app .psec [data-newsplit]'),!!document.querySelector('#app .psec #pex'),!!document.querySelector('#app .psec [data-train="library"]'),!!document.querySelector('#app .psec [data-train="favs"]')]),[true,true,true,true],"programs, then the exercises");
+  eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");
+  eq(await page.evaluate(()=>[!!document.querySelector('#app .psec [data-newsplit]'),!!document.querySelector('#app .psec .tgrid .tprog-card'),getComputedStyle(document.querySelector('#app .psec .tgrid')).display,!!document.querySelector('#app .psec #exq')]),[true,true,"grid",false],"programs and templates, no library");
+  const sq=await page.$eval('#app .tgrid .tprog-card',e=>{const r=e.getBoundingClientRect();return Math.abs(r.width-r.height)<2;});
+  eq(sq,true,"a template tile is square");
+  await coach(page,"train","exercises");
+  eq(await ev(page,"[V.tplan,!!document.querySelector('#app .psec #exq'),document.querySelectorAll('#app .psec .libfilters').length>0]"),["exercises",true,true],"Exercises: search and the library");
+  /* The menu by the greeting. */
   await tapTab(page,"train");await pause(page,300);
-  await page.evaluate(async()=>{const v=await import("/js/ui/view.js");v.V.train="plan";v.V.tplan="exercises";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq(await ev(page,"V.tplan"),"programs","Exercises is Programs & exercises now");
-  eq(await page.evaluate(()=>{const r=document.getElementById("pex").getBoundingClientRect();return window.scrollY>0&&r.top>=0&&r.top<innerHeight-120;}),true,"scrolled to the library");
-  /* The block card is on My program, not Training's card. */
-  await tapTab(page,"train");await pause(page,300);
-  eq(await page.$$eval('#app .pgc .blk',a=>a.length),0,"Training's program card is just the way in");
+  await page.tap('.hgreet [data-sheet="trainmenu"]');await pause(page,400);
+  eq(await page.$$eval('.sheet .item',a=>a.map(b=>b.getAttribute("data-tplan")||b.getAttribute("data-train")||(b.hasAttribute("data-actsheet")?"acts":""))),["program","programs","exercises","favs","acts"],"the menu's rows");
+  await page.tap('.sheet [data-tplan="exercises"]');await pause(page,500);
+  eq(await ev(page,"[V.sheet,V.train,V.tplan]"),[null,"plan","exercises"],"a row closes the menu and opens its page");
+  await page.evaluate(()=>history.back());await pause(page,500);
+  eq(await ev(page,"[V.tab,V.train]"),["train","days"],"back lands on Training");
+  await page.tap('.hgreet [data-sheet="trainmenu"]');await pause(page,400);
+  await page.tap('.sheet [data-train="favs"]');await pause(page,500);
+  eq(await ev(page,"[V.sheet,V.train]"),[null,"favs"],"Favourites from the menu");
 });
 await test("Guide: Training's plan page has its own, which says what the tabs, Edit and the schedule do",async page=>{
   await pause(page,1200);
   await coach(page,"train","program");await pause(page,1600);
   const k=await page.evaluate(()=>{const c=document.querySelector(".tour-card");return c?[c.querySelector(".tour-k").textContent,c.querySelector(".tour-h").textContent]:null;});
-  if(!k||!/^Training plan · 1 of /.test(k[0])||k[1]!=="Two tabs")throw new Error("guide: "+JSON.stringify(k));
+  if(!k||!/^Training plan · 1 of /.test(k[0])||k[1]!=="Three tabs")throw new Error("guide: "+JSON.stringify(k));
   if(!/Swipe left or right/.test(await page.textContent('.tour-p')))throw new Error("does not say a swipe switches");
 },{tour:true,prefs:{toured:{train:9,food:9,coach:9,progress:9,profile:9}}});
 /* ---- Food's plan pages, round 3 (owner, 3 Nov) ------------------------------------------ */
@@ -7007,9 +7013,10 @@ await test("How do you feel today?: on a phone each choice's word sits in the mi
 await test("Opening the Exercise Library (3.36, owner 19 Dec: no swing): no copy of the old page; the library comes in from a little to the side and from clear, its first screen's pictures fetched at once, not lazily",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
   await coach(page,"train","programs");await pause(page,900);
-  await page.waitForSelector('.ttile[data-train="library"]',{timeout:10000});
-  await page.evaluate(()=>document.querySelector('.ttile[data-train="library"]').scrollIntoView({block:"center"}));await pause(page,400);
-  await page.tap('.ttile[data-train="library"]');await pause(page,40);
+  /* A bodyweight pill opens the library page (3.38: the Exercises tab is the library itself). */
+  await page.waitForSelector('#app .tpill[data-bwcat]',{timeout:10000});
+  await page.evaluate(()=>document.querySelector('#app .tpill[data-bwcat]').scrollIntoView({block:"center"}));await pause(page,400);
+  await page.tap('#app .tpill[data-bwcat]');await pause(page,40);
   const s=await page.evaluate(()=>{const app=document.getElementById("app"),an=app.getAnimations()[0],k=an&&an.effect.getKeyframes();
     const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
     return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0,k?k[0].transform:null,imgs.length>0&&imgs.every(i=>i.loading!=="lazy")];});

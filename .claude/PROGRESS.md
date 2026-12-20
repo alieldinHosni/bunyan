@@ -5958,3 +5958,17 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - **Tabs inside a sheet swipe** (js/ui/paneswipe.js): the exercise's About · History · Progress and the timer's Countdown · Stopwatch. The pane follows the finger and changes past a fifth of its width or on a flick. Either way, the new one slides in from its side. A vertical drag stays a scroll.
 - **No sentences:** under Steps and Morning weight; under the cool-down; under the timer; under pull-ups' sets (the box says Added weight); and on Progress, the weigh-in hint, the challenges footnote and the sets-per-muscle line.
 - **Tests:** the workout helpers use Finish and ⌄. The tests that described the figure on the stage, the ✕ question, the five header controls and the removed sentences now describe this. New tests cover the swipes.
+
+## One library and the Training menu (3.38, owner 20 Dec)
+
+- The plan page has three tabs: My program · Programs · Exercises (`TPLAN` in
+  js/ui/views/train.js, `PTABS.tplan` in js/app.js). Exercises is the library itself
+  (`libSearch()` + `libBody()`, shared with the standalone library page `vLibrary`).
+  Programs keeps your programs, the templates and the bodyweight pills (`bwPage()`).
+- Templates are a two-column grid of square tiles (`.tgrid` in index.html), not a
+  sideways row. The template hint line and the "all in one place" line are gone.
+- Training menu: a clipboard button beside the avatar on Training opens sheet
+  `trainmenu` (js/ui/sheets.js) with My program, Programs, Exercises, Favourites and Log
+  cardio. `key("train")` now closes an open sheet first.
+- The plan-page guide says "Three tabs" (tour v4).
+- Test: "Library (3.38)" replaces "Programs & exercises".
