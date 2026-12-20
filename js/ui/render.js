@@ -18,7 +18,7 @@ import {tourCheck} from "./tour.js";
 import {syncRest} from "./views/session.js";
 import {warmShown} from "./views/warmup.js";
 import {PERSIST} from "../util.js";
-import {lockScroll, syncWorkoutState, V} from "./view.js";
+import {lockScroll, syncStuck, syncWorkoutState, V} from "./view.js";
 import {patch, replace} from "./patch.js";
 import {checkDock, syncDock} from "./dock.js";
 import {syncWbar} from "./wbar.js";
@@ -279,7 +279,9 @@ function render(){
   var focus=!V.assess&&V.tab==="train"&&((!!S.active&&V.train!=="hub")||(!!S.run&&!S.active));
   /* The first run's assessment has no dock either (docs/NEXT-PHASE.md WP-6): it comes with
      the plan, once "Use this plan" is tapped. */
-  if(V.assess&&!S.onboarded)focus=true;
+  /* From Coach too (owner, 19 Dec: Next went under the dock): the assessment is a flow of
+     its own, full screen, its way out the back arrow. */
+  if(V.assess&&!(V.asd&&V.asd.done&&S.onboarded))focus=true;
   document.body.classList.toggle("focus",focus);
   /* The workout itself is flat: no ground, no drawing behind it (workout-spec.md). */
   document.body.classList.toggle("wkflat",focus&&!!S.active&&!V.assess);
@@ -361,6 +363,7 @@ function render(){
      graphics card (js/ui/mannequin.js). */
   syncFigs();
   syncRulers();
+  syncStuck();
   /* The drawings: each draws in once a screen, carried on through re-renders (js/ui/art.js). */
   startArts(view,swipedIn);
   /* A page that came in by a swipe was already on the screen, in the copy the finger

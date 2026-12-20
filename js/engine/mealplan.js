@@ -124,10 +124,24 @@ var PLATES={
 var KITCHENS=["egy","lev","gulf","med","intl"];
 function kitchen(p){return p.cu||(p.egy?"egy":"intl");}
 function turn(a,n){return a.length?a.slice(n%a.length).concat(a.slice(0,n%a.length)):a;}
+/* style: one kitchen, or several joined by commas (owner, 19 Dec: "food style should allow
+   to choose multiple options"): theirs first, together, the rest after. "mixed", or
+   nothing known, as before. */
+function stylesOf(style){
+  var l=String(style||"").split(",").filter(function(x){return KITCHENS.indexOf(x)>=0;});
+  return String(style||"").split(",").indexOf("mixed")>=0?[]:l.length?l:["egy"];}
+/* A kitchen tapped: "mixed" is all of them on its own; another is added or taken off,
+   and the last one stays. */
+function styleToggle(cur,k){
+  if(k==="mixed")return "mixed";
+  if(KITCHENS.indexOf(k)<0)return cur;
+  var l=String(cur||"").split(",").filter(function(x){return KITCHENS.indexOf(x)>=0;}),i=l.indexOf(k);
+  if(i>=0){if(l.length>1)l.splice(i,1);}else l.push(k);
+  return l.length?l.join(","):k;}
 function ordered(list,style,n){
-  var st=KITCHENS.indexOf(style)>=0?style:style==="mixed"?null:"egy";
-  if(!st)return turn(list,n);
-  var mine=list.filter(function(p){return kitchen(p)===st;}),rest=list.filter(function(p){return kitchen(p)!==st;});
+  var st=stylesOf(style);
+  if(!st.length)return turn(list,n);
+  var mine=list.filter(function(p){return st.indexOf(kitchen(p))>=0;}),rest=list.filter(function(p){return st.indexOf(kitchen(p))<0;});
   return turn(mine,n).concat(turn(rest,n));}
 /* Every food a plate can serve, for the assessment's "foods you like": a pick always
    has a place. [{id, role}] in first-seen order, role P, C, F or V. */
@@ -335,4 +349,4 @@ function similarFoods(it,pref,n){
     res.push({food:out[i].food,grams:out[i].grams,item:itemOf({f:out[i].food,g:out[i].grams})});}
   return res;}
 
-export {allowed, buildMealPlan, itemOf, plateFoods, similarFoods};
+export {allowed, buildMealPlan, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};

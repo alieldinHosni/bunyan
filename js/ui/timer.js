@@ -33,6 +33,8 @@ function ringOff(){var f=TM.dur>0?cdLeft()/TM.dur:0;return (C*(1-Math.max(0,Math
 function timerSheet(){
   var cd=TM.mode==="cd",b='<h2>'+esc(t("Timer"))+'</h2>';
   b+=seg({items:[["cd",t("Countdown")],["sw",t("Stopwatch")]],value:TM.mode,attr:"tmrmode",cls:"tmr-seg",label:t("Timer"),key:"tmrseg"});
+  /* The two as panes a swipe moves between (js/ui/paneswipe.js). */
+  b+='<div class="swpane" data-swpane="tmrmode" data-swtabs="cd,sw" data-swcur="'+TM.mode+'" data-k="tmrpane-'+TM.mode+'">';
   if(cd){
     b+='<div class="tmr-face'+(TM.done?' done':'')+'" data-k="tmrface"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="tmr-t" cx="100" cy="100" r="'+R+'"/>'
      +'<circle class="tmr-v" id="tmrRing" cx="100" cy="100" r="'+R+'" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+ringOff()+'" transform="rotate(-90 100 100)"/></svg>'
@@ -52,8 +54,8 @@ function timerSheet(){
      +'<button class="tmr-go'+(TM.swRun?' on':'')+'" data-tmrgo="sw">'+esc(t(TM.swRun?"Stop":"Begin"))+'</button></div>'
      +(TM.laps.length?'<div class="tmr-laps" data-k="tmrlaps">'+TM.laps.map(function(ms,i){return {i:i,ms:ms};}).reverse().map(function(x){
        return '<div class="tmr-lap"><span>'+esc(t("Lap {n}").replace("{n}",x.i+1))+'</span><b class="num" dir="ltr">'+swText(x.ms)+'</b></div>';}).join("")+'</div>':'');}
-  b+='<p class="tiny tmr-n">'+esc(t("Keeps running when you close this. Where the phone allows sound, the end of a countdown sounds the alarm."))+'</p>';
-  return b;}
+  /* No note under it (owner, 19 Dec): that it keeps running is seen on the workout's clock. */
+  return b+'</div>';}
 
 /* The digits and the ring, in place. */
 function paintTimer(){

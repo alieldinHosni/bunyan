@@ -430,7 +430,7 @@ function foodSheet(){
      /* The six kitchens the meal plan is written from (js/engine/mealplan.js), as chips:
         six segments would not fit a phone's width. */
      +'<div class="srow srow-pick">'+words(t("Food style"),t("The kitchen your meal plan comes from first"))
-     +'<div class="aschips">'+NSTYLE.map(function(d){return nchip("nset","style|"+d[0],t(d[1]),(pr.fstyle||"egy")===d[0]);}).join("")+'</div></div>')
+     +'<div class="aschips">'+NSTYLE.map(function(d){return nchip("nset","style|"+d[0],t(d[1]),String(pr.fstyle||"egy").split(",").indexOf(d[0])>=0);}).join("")+'</div></div>')
    +'<section class="sg"><h3 class="sg-h">'+t("What you eat")+'</h3><div class="sg-list"><div class="srow srow-pick">'+words(t("Diet"),"")
    +'<div class="aschips">'+NDIET.map(function(d){return nchip("nset","diet|"+d[0],t(d[1]),diet===d[0]);}).join("")+'</div></div>'
    +'<div class="srow srow-pick">'+words(t("Leave out"),t("Never put in your meal plan"))

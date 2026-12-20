@@ -64,8 +64,10 @@ async function open(o={}){
 }
 /* A muscle to bring up, as a person picks it: its row opened first when it is folded. */
 /* The rows under the body figure (3.35): the figure carries data-asm too, on its muscles. */
+/* 3.37: a whole muscle is its chip; a part is under "Parts of a muscle", its muscle's row opened. */
 const focusTap=async(page,id)=>{const m=id.split(".")[0];
-  await page.evaluate(m=>{const c=document.querySelector('.asreg [data-asm="focus|'+m+'"]'),d=c&&c.closest("details");if(d)d.open=true;},m);
+  if(id===m){await page.tap('.asfchips [data-asfm="'+m+'"]');return;}
+  await page.evaluate(m=>{const o=document.querySelector('.asparts-d');if(o)o.open=true;const c=document.querySelector('.asreg [data-asm="focus|'+m+'"]'),d=c&&c.closest("details");if(d)d.open=true;},m);
   await page.tap('.asreg [data-asm="focus|'+id+'"]');};
 const ev=(page,expr)=>page.evaluate(async e=>{const S=(await import("/js/state.js")).S;const V=(await import("/js/ui/view.js")).V;return eval(e);},expr);
 const pause=(page,ms=300)=>page.waitForTimeout(ms);
@@ -134,8 +136,9 @@ async function startWorkout(page){await tapTab(page,"train");await pause(page);a
 /* The live workout has no dock: its ✕ and Save and exit are the way to the other tabs,
    and the session carries on (Resume card on Train, the workout bar elsewhere). */
 /* Finishing before the last exercise: the close button's Finish workout (owner, 27 Oct). */
-async function finishEarly(page){await page.tap('[data-back]');await pause(page);await page.tap('#sheet [data-confirmmid]');await pause(page);}
-async function leaveWorkout(page){await page.tap('[data-back]');await pause(page);await page.tap('[data-confirmok]');await pause(page,400);}
+/* 3.37: the workout's header has Finish, and ⌄ puts it away (no question). */
+async function finishEarly(page){await page.tap('[data-sessfinish]');await pause(page);}
+async function leaveWorkout(page){await page.tap('[data-sessmin]');await pause(page,400);}
 /* ONLY=<text> runs just the tests whose names contain it; ONLY=<a>|<b> runs either.
    SHARD=<i>/<n> runs every n-th test from the i-th (1-based): the suite split over n
    machines, as GitHub runs it (.github/workflows/tests.yml). */
@@ -1405,7 +1408,8 @@ await test("Bodyweight lifts: the box is added weight, and body weight counts in
   const last=await ev(page,"S.active.entries.length-1");
   await page.tap('[data-exlist]');await pause(page,400);await page.tap('#sheet [data-jumpl="'+last+'"]');await pause(page,400);
   eq(await page.$eval('label[for="in_w"]',e=>e.firstChild.textContent),"Added weight","the weight box says it is added weight");
-  if(!(await page.$(".bwnote")))throw new Error("no note on what +KG means");
+  /* 3.37: no sentence under the sets; the box's own label says it. */
+  eq(await page.$$eval(".bwnote",a=>a.length),0,"no note under the sets");
   await page.fill('#in_w','0');await page.fill('#in_r','9');await page.tap('[data-logset]');await pause(page,900);
   eq(await ev(page,"S.active.entries[S.active.entries.length-1].sets[0].w"),0,"logged as body weight alone");
 },{prefs:{autorest:false}});
@@ -1758,7 +1762,7 @@ await test("The workout, simpler: ⋯ holds only what is nowhere else; finishing
   await page.tap('[data-sessmore]');await pause(page);
   const items=await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0]));
   /* WP-3: the coach moved from the header into ⋯. */
-  eq(items,["sheet","coachopen","note","wuopen","hurt","rmlive"],"the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove: nothing that has its own button");
+  eq(items,["sheet","coachopen","note","wuopen","hurt","rmlive","sessdiscard"],"the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove, and discarding the workout (3.37): nothing that has its own button");
   if(await page.$('#sheet [data-finish],#sheet [data-discard],#sheet [data-exdetail],#sheet [data-plates],.sess [data-coachopen]'))throw new Error("a duplicate in ⋯");
   if(await page.$('.sess .quiet'))throw new Error("the quiet links are still under the workout");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page);
@@ -1941,7 +1945,7 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   eq(await page.$$eval('.as [data-asm^="wd|"][aria-pressed="true"]',a=>a.map(e=>e.dataset.asm).sort()),["wd|1","wd|3","wd|5"],"the fixed days shown picked");
   await go("focus");
   for(const m of ["Chest","Back","Glutes","Calves"])await focusTap(page,m),await pause(page,150);
-  eq(await ev(page,"V.asd.focus"),["Chest","Back","Glutes"],"up to three to bring up");
+  eq(await ev(page,"V.asd.focus"),["Chest","Back","Glutes","Calves"],"as many to bring up as wanted (3.37)");
   await go("sleep");
   await page.tap('[data-as="stress|high"]');await pause(page,150);
   /* 3.35: no sentence under the choice; what high stress does is in the plan it builds (below). */
@@ -1950,7 +1954,7 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   eq(await page.textContent('.as-split'),"Built for you","the week built for them is the plan shown");
   eq(await page.$eval('[data-assplit]',b=>b.textContent+"|"+b.getAttribute("aria-pressed")),"Built for you|true","first among the choices, and chosen");
   const why=await page.$$eval('.as-why',a=>a.map(x=>x.textContent).join(" "));
-  if(!/Built on the days you gave/.test(why)||!/More for Chest, Back and Glutes/.test(why)||!/bottom of the range/.test(why))throw new Error("why: "+why);
+  if(!/Built on the days you gave/.test(why)||!/More for Chest, Back, Glutes and Calves/.test(why)||!/bottom of the range/.test(why))throw new Error("why: "+why);
   eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
     const pl=A.preview(V.asd).plan;return [pl.schedule,pl.days.map(d=>d.wd[0]).sort()];}),["week",[1,3,5]],"on the days they gave");
   /* A template is still there to pick. */
@@ -1980,7 +1984,7 @@ await test("Assessment health questions: a ticked one keeps the plan to low and 
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
     V.asd=A.draftFrom();V.asd.level="new";V.asd.step=A.STEPS.indexOf("week");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page);
   /* The book's sessions a week, now a word on the days it covers (3.35). */
-  eq(await page.$$eval('.as .asdays .aschip.rec',a=>a.map(e=>e.dataset.as)),["days|2","days|3"],"the textbook's 2–3 sessions a week marked Recommended");
+  eq(await page.$$eval('.as .asdays .asrow.rec',a=>a.map(e=>e.dataset.as)),["days|2","days|3"],"the textbook's 2–3 sessions a week marked Recommended");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("sleep");(await import("/js/ui/render.js")).render();});await pause(page);
   eq(await page.$$eval('.as .aschip.rec',a=>a.map(e=>e.dataset.as)),["sleep|8"],"the book's 7 to 9 hours marked Recommended");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("health");(await import("/js/ui/render.js")).render();});await pause(page);
@@ -4348,7 +4352,7 @@ await test("Assessment (owner, 9 Nov): a main goal and up to two more, the days 
   eq(await ev(page,"V.asd.focus"),["Shoulders.side","Shoulders.rear","Chest.upper"],"a part replaces its whole muscle");
   await focusTap(page,"Back");await pause(page,120);
   await focusTap(page,"Glutes.max");await pause(page,200);
-  eq(await ev(page,"V.asd.focus.length"),4,"three muscles at most, any of their parts");
+  eq(await ev(page,"V.asd.focus.length"),5,"as many as wanted (3.37), any of their parts");
   
   await go("result");for(let i=0;i<20&&!(await page.$('[data-asuse]'));i++)await pause(page,250);
   await page.tap('[data-asuse]');await pause(page,700);
@@ -4435,14 +4439,16 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   /* The muscle picker: regions, rows that open to their parts, the picks at the top. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();V.asd.step=6;V.asd.focus=[];(await import("/js/ui/render.js")).render();});
   await pause(page,600);
-  eq(await ev(page,"[document.querySelectorAll('#app .asreg').length,document.querySelectorAll('#app .asfm-d').length,!!document.querySelector('#app .asfpick')]"),[4,11,true],"four regions, a row that opens for each muscle with parts, the picks on top");
+  /* 3.37: the muscles as chips over the body; their parts under "Parts of a muscle". */
+  eq(await ev(page,"[document.querySelectorAll('#app .asreg').length,document.querySelectorAll('#app .asfm-d').length,document.querySelectorAll('#app .asfchips .aschip').length]"),[4,11,13],"four regions with a row for each muscle with parts; Full body and the twelve as chips");
+  await page.evaluate(()=>{document.querySelector('#app .asparts-d').open=true;});
   await page.click('#app .asfm-d summary:has-text("Forearms")');await pause(page,200);
   await page.click('#app [data-asm="focus|Forearms.grip"]');await pause(page,400);
   eq(await ev(page,"document.querySelector('#app .asfm-d[open] summary').textContent.indexOf('Grip')>=0"),true,"the row stays open with its part named");
-  await page.click('#app .asreg [data-asm="focus|Adductors"]');await pause(page,400);
-  eq(await ev(page,"[V.asd.focus,document.querySelectorAll('#app .asfpick .asfx').length]"),[["Forearms.grip","Adductors"],2],"a part and a muscle picked, both in the summary");
-  await page.click('#app .asfpick [data-asm="focus|Adductors"]');await pause(page,400);
-  eq(await ev(page,"V.asd.focus"),["Forearms.grip"],"taken off from the summary");
+  await page.click('#app .asfchips [data-asfm="Adductors"]');await pause(page,400);
+  eq(await ev(page,"[V.asd.focus,document.querySelectorAll('#app .asfchips .aschip.on').length]"),[["Forearms.grip","Adductors"],2],"a part and a muscle picked, both chips on");
+  await page.click('#app .asfchips [data-asfm="Adductors"]');await pause(page,400);
+  eq(await ev(page,"V.asd.focus"),["Forearms.grip"],"taken off by its chip");
   /* Each muscle drawn, each part a card with what it is. */
   await page.evaluate(()=>{const c=document.querySelector('#app .asreg [data-asm="focus|Forearms"]');c.closest("details").open=true;});
   eq(await ev(page,"[document.querySelectorAll('#app .asfm-fig .bmap').length,document.querySelectorAll('#app .asfm-d[open] .aspart').length,document.querySelector('#app .asfm-d[open] .aspart.on b').textContent]"),[12,4,"Grip"],"a figure on every muscle; the opened one's parts as cards");
@@ -4508,12 +4514,12 @@ await test("Profile › Nutrition (owner, 9 Nov: not a shortcut to another page)
   await page.tap('#sheet [data-nset="diet|pesc"]');await pause(page,200);
   await page.tap('#sheet [data-navoid="nuts"]');await pause(page,200);
   await page.tap('#sheet [data-toggle="powder"]');await pause(page,200);
-  eq(await ev(page,"[S.prefs.meals,S.prefs.fstyle,S.prefs.diet,S.prefs.avoid,!!S.prefs.powder]"),[5,"intl","pesc",["nuts"],true],"each choice kept");
+  eq(await ev(page,"[S.prefs.meals,S.prefs.fstyle,S.prefs.diet,S.prefs.avoid,!!S.prefs.powder]"),[5,"egy,intl","pesc",["nuts"],true],"each choice kept; International added to Egyptian (3.37: several kitchens)");
   await page.tap('#sheet [data-navoid="nuts"]');await pause(page,200);
   eq(await ev(page,"S.prefs.avoid"),[],"taken off again");
   await page.tap('#sheet [data-pgen]');await pause(page,900);
   eq(await ev(page,"[V.tab,V.fplan,!!V.pimport,V.sheet]"),["food","plan",true,null],"rebuild: the new plan to see, built from these");
-  eq(await ev(page,"V.pgen&&[V.pgen.meals,V.pgen.style,V.pgen.diet]"),[5,"intl","pesc"],"built from the settings just made");
+  eq(await ev(page,"V.pgen&&[V.pgen.meals,V.pgen.style,V.pgen.diet]"),[5,"egy,intl","pesc"],"built from the settings just made");
   await tapTab(page,"profile");await pause(page,400);
   await page.tap('#app [data-sheet="set_food"]');await pause(page,600);
   await page.tap('#sheet [data-fsec="targets"]');await pause(page,800);
@@ -4781,8 +4787,13 @@ async function contrastAudit(page,looks,lang){
           let L=b.left,T=b.top,R=b.right,B=b.bottom;
           for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const s=getComputedStyle(a);
             if(/(hidden|auto|scroll|clip)/.test(s.overflowX+s.overflowY)){const r=a.getBoundingClientRect();L=Math.max(L,r.left);T=Math.max(T,r.top);R=Math.min(R,r.right);B=Math.min(B,r.bottom);}}
+          /* Below Progress's views where they are held at the top (3.37): what is under them is not seen. */
+          const ph=document.querySelector("#app .pghead.stuck");if(ph&&!ph.contains(e))T=Math.max(T,ph.getBoundingClientRect().bottom);
           L=Math.max(L,0);R=Math.min(R,innerWidth);T=Math.max(T,0);B=Math.min(B,innerHeight-240);
           if(R-L<Math.min(12,b.width*0.6)||B-T<b.height*0.6||R-L<b.width*0.5)return;
+          /* Behind something held over the page (3.37: Progress's views stay at the top as it
+             scrolls): not seen, so not read. */
+          const hit=document.elementFromPoint((L+R)/2,(T+B)/2);if(hit&&hit!==e&&!e.contains(hit)&&!hit.contains(e)&&hit.closest(".pghead"))return;
           b={left:L,top:T,width:R-L,height:B-T};
           const cs=getComputedStyle(e);e.setAttribute("data-cx",++i);
           r.push({i,t:t.slice(0,40),c:cs.color,fs:parseFloat(cs.fontSize),fw:+cs.fontWeight,op:+cs.opacity,x:b.left,y:b.top,w:b.width,h:b.height,cls:(e.className&&e.className.baseVal===undefined?e.className:"")+"<"+(e.parentElement.className||"")});});
@@ -4854,10 +4865,10 @@ for(const [lang,h] of [["en",844],["en",667],["ar",667]])await test("Toast: a re
   if(h<844)eq(await page.evaluate(()=>document.querySelector(".toast").classList.contains("top")),true,"said at the top");
   if(lang==="ar")eq(await page.evaluate(()=>document.documentElement.dir),"rtl","in RTL");
 },{prefs:Object.assign({autorest:false},lang==="ar"?{lang:"ar"}:{})});
-await test("Toast: with the close-workout sheet open, a toast covers none of its buttons",async page=>{
+await test("Toast: with the discard-workout question open, a toast covers none of its buttons",async page=>{
   await startWorkout(page);
-  await page.tap('[data-back]');await pause(page,500);
-  if(!(await page.$("#sheet .btn")))throw new Error("the close sheet has no buttons");
+  await page.tap('[data-sessmore]');await pause(page,500);await page.tap('#sheet [data-sessdiscard]');await pause(page,500);
+  if(!(await page.$("#sheet .btn")))throw new Error("the discard question has no buttons");
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).toast("Saved",()=>{});});await pause(page,300);
   eq(await toastClear(page,"#sheet .btn"),"clear","the toast and the sheet's buttons");
   eq(await page.evaluate(()=>!!document.querySelector(".toast.top .toast-undo")),true,"at the top, Undo kept");
@@ -5174,12 +5185,12 @@ const wp3Layout=page=>page.evaluate(()=>{const l=document.querySelector(".sess .
   const ctl=[...document.querySelectorAll("#app button,#app label.hap,#app a[href],#app input:not(.hapt-in)")].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.bottom<=n.top;});
   return {log:[Math.round(l.top),Math.round(l.bottom)],H:innerHeight,y:Math.round(scrollY),
     ctl:ctl.filter(e=>!e.classList.contains("stg-dose")).map(e=>e.className.split(" ")[0]||e.tagName),dose:ctl.some(e=>e.classList.contains("stg-dose"))};});
-await test("WP-3 workout page: the first set of a barbell lift leaves Log set 96 px above the bottom at 390 × 844, whole at 375 × 667, with five controls before the first number",async page=>{
+await test("WP-3 workout page: the first set of a barbell lift leaves Log set 96 px above the bottom at 390 × 844, whole at 375 × 667, with six controls before the first number (3.37: Finish in the header)",async page=>{
   await startWorkout(page);await pause(page,600);
   eq(await ev(page,"S.active.entries[0].name"),"Barbell Bench Press - Medium Grip","a barbell lift first");
   const a=await wp3Layout(page);
   if(a.H-a.log[1]<96)throw new Error("Log set's bottom is "+(a.H-a.log[1])+" px above the bottom");
-  eq(a.ctl,["ss-back","ss-title","ss-more","ib","ib"],"close, the list, ⋯, how to do it, swap");
+  eq(a.ctl,["ss-back","ss-title","ss-fin","ss-more","ib","ib"],"put away, the list, Finish, ⋯, how to do it (beside the name), swap");
   eq(a.dose,true,"and the dose line");
   /* The stage (owner, 16 Nov): no photograph or stand-in; without a reviewed figure it is
      the name and the dose alone, at full width. */
@@ -5190,14 +5201,17 @@ await test("WP-3 workout page: the first set of a barbell lift leaves Log set 96
   const b=await wp3Layout(page);
   eq([b.y,b.log[0]>=0&&b.log[1]<=b.H],[0,true],"at 375 × 667 Log set is whole without scrolling");
 },{prefs:{autorest:false}});
-await test("WP-3 workout page: in Arabic the stage mirrors (the picture on the right) and the picture does not; a reviewed exercise's figure plays there",async page=>{
-  await startWorkout(page);await pause(page,500);
-  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.active.entries[1].name="Pullups";(await import("/js/ui/workout.js")).jumpTo(1);});await pause(page,1500);
-  const r=await page.evaluate(()=>{const m=document.querySelector(".stg .stg-m"),tx=document.querySelector(".stg .stg-t"),f=m.querySelector(".fig3d");
-    const tf=x=>getComputedStyle(x).transform;return {right:m.getBoundingClientRect().left>tx.getBoundingClientRect().left,fig:!!f,mq:f&&f.getAttribute("data-mq"),
-      flips:[m,f,f&&f.querySelector("canvas")].filter(Boolean).map(tf).filter(x=>x!=="none"&&!/^matrix\(1, 0, 0, 1,/.test(x)),ctl:!!m.querySelector(".fig3d-play:not([hidden])")&&getComputedStyle(m.querySelector(".fig3d-play")).display!=="none"};});
-  eq([r.right,r.fig,r.mq,r.flips,r.ctl],[true,true,"Pullups",[],false],"on the right, the figure, nothing mirrored, no extra control");
-},{prefs:{autorest:false,lang:"ar"}});
+await test("Workout stage (3.37, owner 19 Dec: the video inside ⓘ, ⓘ beside the name): no figure or photograph on the stage, even for a reviewed exercise; ⓘ sits after the name, on its right in English and its left in Arabic",async page=>{
+  for(const lang of ["en","ar"]){
+    await page.evaluate(async l=>{const st=await import("/js/state.js");st.S.prefs.lang=l;(await import("/js/ui/render.js")).render();},lang);
+    if(lang==="en")await startWorkout(page);
+    await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.active.entries[1].name="Pullups";(await import("/js/ui/workout.js")).jumpTo(1);});await pause(page,900);
+    const r=await page.evaluate(()=>{const st=document.querySelector(".stg"),n=st.querySelector(".ex-name"),i=n.querySelector("[data-exdetail]"),tx=n.firstChild;
+      const rg=document.createRange();rg.selectNodeContents(n);rg.setEndBefore(i);const w=rg.getBoundingClientRect();
+      return [!!st.querySelector(".stg-m,.fig3d,img"),i.getAttribute("data-exdetail"),document.documentElement.dir==="rtl"?i.getBoundingClientRect().right<=w.left+1:i.getBoundingClientRect().left>=w.right-1];});
+    eq(r,[false,"Pullups",true],lang+": nothing pictured on the stage; ⓘ after the name");
+  }
+},{prefs:{autorest:false}});
 await test("WP-3 workout page: what is used every set is in the bottom half and one thumb reaches it, at 390 × 844 and 320 × 640, English and Arabic",async page=>{
   for(const [w,h,lang] of [[390,844,"en"],[320,640,"en"],[390,844,"ar"],[320,640,"ar"]]){
     await page.evaluate(async l=>{const st=await import("/js/state.js");st.S.prefs.lang=l;st.S.prefs.rpe="every";st.S.active=null;st.saveDB();},lang);
@@ -7821,14 +7835,13 @@ await test("Live figure: it takes the theme — light mode lights the stage, Sag
 },{prefs:{palette:"red"}});
 /* The figure is off the workout screen (workout-spec.md): it lives behind ⓘ, in the
    exercise sheet, where it turns under a finger. */
-/* WP-3 (F-B2) puts the figure on the workout's stage: it plays there, without turning or a
-   pause button; the sheet keeps the one that turns. */
-await test("Live figure: the workout shows it on the stage; ⓘ opens the exercise sheet, where it moves and turns",async page=>{
+/* 3.37 (owner, 19 Dec): the figure is in ⓘ only, beside the exercise's name. */
+await test("Live figure: not on the workout's stage; ⓘ beside the name opens the exercise sheet, where it moves and turns",async page=>{
   await checkFig(page,"Machine Chest Press");
   await startWorkout(page);
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.active.entries[V.logIdx].name="Machine Chest Press";(await import("/js/ui/render.js")).render();});await pause(page,600);
-  eq(await page.$$eval("#app .fig3d,#app .formvis",a=>a.map(e=>[!!e.closest(".stg"),e.hasAttribute("data-mq-turn"),e.getAttribute("data-mq")])),[[true,false,"Machine Chest Press"]],"the figure on the stage only, not turning");
-  await page.tap('.wexl [data-exdetail]');await pause(page,600);
+  eq(await page.$$eval("#app .fig3d,#app .formvis",a=>a.length),0,"no figure on the workout screen");
+  await page.tap('.wexl .ex-name [data-exdetail]');await pause(page,600);
   await waitLive(page);
   eq(await page.$eval("#sheet .fig3d",e=>[e.hasAttribute("data-live"),e.hasAttribute("data-mq-turn"),e.getAttribute("data-mq")]),[true,true,"Machine Chest Press"]);
 });
@@ -8228,6 +8241,32 @@ await test("Habits in Arabic: the challenges read right to left",async page=>{
   eq(await page.$eval(".pgch",e=>getComputedStyle(e).direction),"rtl","right to left");
 },{prefs:{lang:"ar"}});
 
+/* ---- 3.37: tabs inside a sheet, swiped (owner, 19 Dec) ---- */
+await test("Swiped tabs (3.37): About → History → Progress by a sideways swipe in the exercise sheet, back the other way, a vertical drag left alone; Countdown ↔ Stopwatch the same; the new pane slides in",async(page,env)=>{
+  const cdp=await env.ctx.newCDPSession(page);
+  /* From inside the pane wherever the sheet has scrolled it to. */
+  const swipe=async(x0,x1,y0,dy=0)=>{const y=await page.$eval("#sheet .swpane",p=>{const r=p.getBoundingClientRect();return Math.round(Math.max(r.top,0)+Math.min(120,r.height/2));});await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x0,y}]});
+    for(let i=1;i<=10;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x0+(x1-x0)*i/10,y:y+dy*i/10}]});await page.waitForTimeout(16);}
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await page.waitForTimeout(500);};
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Bench Press - Medium Grip"});});await pause(page,700);
+  const cur=()=>page.$eval("#sheet .swpane",p=>p.dataset.swcur);
+  const y=await page.$eval("#sheet .swpane",p=>Math.round(p.getBoundingClientRect().top+40));
+  eq(await cur(),"about","on About");
+  await swipe(300,80,y);eq(await cur(),"hist","swiped left: History");
+  await swipe(300,80,y);eq(await cur(),"prog","and Progress");
+  await swipe(300,80,y);eq(await cur(),"prog","the last stays");
+  await swipe(110,330,y);eq(await cur(),"hist","swiped right: back to History");
+  await swipe(200,215,y,-200);eq(await cur(),"hist","a vertical drag is a scroll");
+  /* A tap on a tab slides its pane in too. */
+  await page.tap('#sheet [data-exdtab="about"]');await page.waitForTimeout(40);
+  eq(await page.$eval("#sheet .swpane",p=>p.getAnimations().length>0),true,"the new pane slides in");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
+  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,500);
+  const y2=await page.$eval("#sheet .swpane",p=>Math.round(p.getBoundingClientRect().top+60));
+  eq(await cur(),"cd","Countdown");
+  await swipe(300,80,y2);eq(await cur(),"sw","swiped: Stopwatch");
+  await swipe(110,330,y2);eq(await cur(),"cd","and back");
+});
 /* ---- 3.36: an exercise's rest on a wheel, and the workout's live stats (owner, 19 Dec) ---- */
 await test("Rest on a wheel (3.36): the chip shows the exercise's rest; the wheel's pick is the next rest, Off is none, for this workout only",async page=>{
   await startWorkout(page);

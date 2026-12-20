@@ -42,6 +42,7 @@ import {vCoach} from "./ui/views/coach.js";
 import {vProgress} from "./ui/views/progress.js";
 import {initScrub} from "./ui/scrub.js";
 import {bindRulers} from "./ui/ruler.js";
+import {bindPanes} from "./ui/paneswipe.js";
 import {isolateNums} from "./i18n/bidi.js";
 import {setStorageErrorHandler} from "./util.js";
 import {syncWbar} from "./ui/wbar.js";
@@ -279,6 +280,8 @@ initPress();
 document.addEventListener("toggle",function(ev){var d=ev.target;if(d&&d.classList&&d.classList.contains("zcard"))V.zopen=d.open;},true);
 /* The assessment's rulers for height and weight (js/ui/ruler.js). */
 bindRulers();
+/* Tabs inside a sheet, swiped (js/ui/paneswipe.js). */
+bindPanes();
 /* Progress's charts, read with a finger (js/ui/scrub.js). */
 initScrub();
 /* A swipe on the exercise moves through the workout (js/ui/exswipe.js). */

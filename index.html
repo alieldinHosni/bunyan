@@ -1028,6 +1028,14 @@ body.noanim .restwrap,body.noanim .logbtn.done.fresh,body.noanim .wsr.fresh .wti
 .kp[hidden]{visibility:hidden;display:block}
 /* The keypad's row of four: the 0 wide under the 8 and 9. */
 .kp-zero{grid-column:span 2}
+/* Every key in its own place (owner, 19 Dec, iPhone: with one field, Next hidden, the keys
+   after it moved up a place: 7 where Next was, Done in the middle). Done is the tall key
+   at the end, taking Next's place too when there is no Next. */
+.kpad-g [data-kp="1"]{grid-area:1/1}.kpad-g [data-kp="2"]{grid-area:1/2}.kpad-g [data-kp="3"]{grid-area:1/3}.kpad-g [data-kp="bs"]{grid-area:1/4}
+.kpad-g [data-kp="4"]{grid-area:2/1}.kpad-g [data-kp="5"]{grid-area:2/2}.kpad-g [data-kp="6"]{grid-area:2/3}.kpad-g [data-kp="next"]{grid-area:2/4}
+.kpad-g [data-kp="7"]{grid-area:3/1}.kpad-g [data-kp="8"]{grid-area:3/2}.kpad-g [data-kp="9"]{grid-area:3/3}.kpad-g [data-kp="done"]{grid-area:3/4/5/5}
+.kpad-g [data-kp="."]{grid-area:4/1}.kpad-g [data-kp="0"]{grid-area:4/2/5/4}
+.kpad-g [data-kp="next"][hidden]~[data-kp="done"]{grid-area:2/4/5/5}
 html.kpad-move .sheet{transition:height var(--m-kb) var(--e-ios),top var(--m-kb) var(--e-ios)}
 html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height var(--m-kb) var(--e-ios)}
 /* A sheet that rises with the keyboard carries its own ground down behind it: where the
@@ -7001,9 +7009,6 @@ html[data-palette] .ascard.lead{flex-direction:row;align-items:center;justify-co
 html[data-palette] .as .aschip.rec{display:inline-flex;align-items:center;flex-direction:column;justify-content:center;line-height:1.1}
 .as .aschip small{display:block;font-size:10px;letter-spacing:-.01em;font-weight:600;color:var(--ok);margin-top:2px}
 .as .aschip.on small{color:inherit;opacity:.8}
-.as .asdays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-html[data-palette] .as .asdays .aschip{padding:0 2px;white-space:nowrap;min-height:56px;display:flex;flex-direction:column;justify-content:center}
-.as .asdays .aschip b{font-size:18px}
 .as-warnl{color:var(--warning)}
 /* ---- The workout's live stats and an exercise's rest (3.36, js/ui/lstats.js) ---- */
 button.smsum{width:100%;font:inherit;color:inherit;text-align:inherit;cursor:pointer;position:relative}
@@ -7073,6 +7078,54 @@ details.zcard[open]>summary{margin-bottom:var(--s2)}
 .srow-opt.on .srow-tick{border:7px solid var(--accent)}
 .srow-opt .srow-tick .gl{display:none}
 .sg-h .sg-n{float:inline-end;font-size:14px;font-weight:600;color:var(--dim);margin-top:var(--s2)}
+/* Progress's views and range, held at the top as the page scrolls (3.37). The strip above
+   them, under the phone's status bar, takes the same ground while they are held. */
+.pgstick{display:block;height:0}
+#app .pghead{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;margin:0 calc(-1*var(--gutter));padding:0 var(--gutter) var(--s2)}
+#app .pghead.stuck{background:rgb(var(--bg-rgb));box-shadow:0 1px 0 var(--hair)}
+#app .pghead.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:rgb(var(--bg-rgb))}
+#app .pghead .pgrange{margin-top:var(--s2)}
+/* A list to tick in the assessment (3.37: the health questions, conditions, the squat check):
+   one card, rows with a hairline between, the name at the start, a check at the end. */
+.aslist{border-radius:var(--r4);background:var(--raised);overflow:hidden}
+.asrow{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s3) var(--s4);background:none;border:0;
+  border-bottom:1px solid var(--hair);color:var(--text);font:inherit;font-size:16px;font-weight:500;text-align:start;cursor:pointer}
+.asrow:last-child{border-bottom:0}
+.asrow>span{flex:1;min-width:0;line-height:1.3}
+.asrow-k{flex:none;width:24px;height:24px;border-radius:var(--r1);border:2px solid var(--dim);box-sizing:border-box;display:grid;place-items:center}
+.asrow.on .asrow-k{background:var(--accent);border-color:var(--accent)}
+.asrow.on .asrow-k::after{content:"";width:11px;height:6px;border:solid var(--onAccent);border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+.asrow.on>span{font-weight:600}
+.asrow.radio .asrow-k{border-radius:var(--rpill)}
+.asrow.radio.on .asrow-k{background:none;border:7px solid var(--accent)}
+.asrow.radio.on .asrow-k::after{display:none}
+.asrec{flex:none;font-style:normal;font-size:12.5px;font-weight:700;color:var(--ok);padding:3px var(--s2);border-radius:var(--rpill);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+details.ashow>summary{list-style:none;display:flex;align-items:center;gap:var(--s2);cursor:pointer}
+details.ashow>summary::-webkit-details-marker{display:none}
+details.ashow .zc-q{width:24px;height:24px;font-size:13px}
+/* What to bring up (3.37, the other app's way): the muscles as chips, centred, then the body. */
+.asfchips{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);margin:var(--s3) 0 var(--s4)}
+details.asparts-d{margin-top:var(--s2)}
+details.asparts-d>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+details.asparts-d>summary::-webkit-details-marker{display:none}
+details.asparts-d[open]>summary .asfm-c{transform:rotate(90deg)}
+/* The workout's header (3.37): ⌄ to put it away, the day and its clock over the exercise
+   count, Finish, ⋯. */
+.sess .ss-down{transform:rotate(90deg)}
+.sess .ss-name .num{font-variant-numeric:tabular-nums}
+.sess .ss-fin{flex:none;height:40px;padding:0 var(--s4);border-radius:var(--rpill);border:0;background:var(--color-action-fill);color:var(--onAccent);font:inherit;font-size:15px;font-weight:700}
+/* ⓘ beside the exercise's name (3.37). */
+.sess .ex-name .ib-in{display:inline-grid;vertical-align:middle;width:34px;height:34px;margin-inline-start:var(--s2);position:relative;top:-2px}
+.sess .ex-name .ib-in svg{width:19px;height:19px}
+/* Two wheels side by side (the finish page's duration). */
+.whl-2{display:flex;gap:var(--s3)}
+.whl-c{position:relative;flex:1}
+.whl-u{position:absolute;inset-inline-end:var(--s4);top:99px;font-size:15px;color:var(--dim);pointer-events:none}
+.wfin-det{margin:var(--s4) 0;width:100%;align-self:stretch}
+.wfin-det .list{margin-top:var(--s2)}
+.wfin-det .srow-v{color:var(--sub);font-weight:600}
+/* A sheet's tabbed pane, swiped (js/ui/paneswipe.js): it moves sideways only. */
+.swpane{touch-action:pan-y;will-change:transform;min-height:55vh}
 </style>
 </head>
 <body>

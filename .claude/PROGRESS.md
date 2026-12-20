@@ -5934,3 +5934,27 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - The fade was ruled out on 3 Nov because it switched off frosted cards' blur; since 3.33 #app has no frosting.
   - Unchanged: the plan tabs' slide, the dock tabs' swipe, and the Home Screen back swipe that follows the finger. The two tests that described the old slide now describe this.
 - **The drawing around the profile picture is back** (owner, 19 Dec: "it was cool, get it back"): 3.34 had hidden the orbit and the contour drawing; they show again in every theme.
+
+## Glitches, the workout like the other app's, and no sentences (3.37, owner 19–20 Dec)
+
+- **Glitches fixed:**
+  - **The keypad's keys moved** with one number field (Steps, Weight): with Next hidden, every key after it went up a place. Now each key has its own grid place, and Done is a tall key that takes Next's place when there is none.
+  - **Progress's top moved** between the four views: the views and the range are held at the top as the page scrolls (`.pghead`, sticky, with the status bar's strip filled while held). Switching while held goes to where they are first held, so they stay put and the new view starts under them (view.js `settleTabs`, `syncStuck`).
+  - **"Recommended" did not fit under the days:** days a week are rows now (`.aslist`), with the textbook's range tagged.
+  - **Next went under the dock** in the assessment from Coach: the assessment is full screen from anywhere now.
+  - **A sheet's tabs jumped** when the next one was shorter: the pane is at least 55 % of the screen, and the sheet goes back to the tabs on a change.
+- **Assessment:**
+  - the health questions, the conditions and the squat check are lists to tick in one card, short names with the full PAR-Q wording kept for a screen reader, and "None of these" first;
+  - the squat check's how-to is behind ?;
+  - what to bring up is chips (Full body first) over the body, as many as wanted: each is built to the top of the book's range and every day stays inside its time (js/engine/build.js targets), so more picks cannot overload a week. The parts of a muscle are one tap away under "Parts of a muscle";
+  - food style takes several kitchens (js/engine/mealplan.js `stylesOf`, `styleToggle`, unit-tested), in Profile → Nutrition too.
+- **"Fit the week to my time"** (and every coach card that opened the assessment) opens that one question on its own, then the plan it gives: `V.asd.only`.
+- **Workout, as the other app's:**
+  - ⌄ puts the workout away, saved and running, with no question;
+  - the day's name and its clock sit over the exercise count, and Finish has its own button;
+  - Discard workout is in ⋯, in red, asked once;
+  - the figure and photographs are in ⓘ only, and ⓘ sits beside the exercise's name;
+  - the finish page has a Details card: the duration, set on two wheels, and Discard workout, which deletes the saved session after asking.
+- **Tabs inside a sheet swipe** (js/ui/paneswipe.js): the exercise's About · History · Progress and the timer's Countdown · Stopwatch. The pane follows the finger and changes past a fifth of its width or on a flick. Either way, the new one slides in from its side. A vertical drag stays a scroll.
+- **No sentences:** under Steps and Morning weight; under the cool-down; under the timer; under pull-ups' sets (the box says Added weight); and on Progress, the weigh-in hint, the challenges footnote and the sets-per-muscle line.
+- **Tests:** the workout helpers use Finish and ⌄. The tests that described the figure on the stage, the ✕ question, the five header controls and the removed sentences now describe this. New tests cover the swipes.

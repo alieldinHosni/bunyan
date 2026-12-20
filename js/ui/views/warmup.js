@@ -165,7 +165,7 @@ function coolCard(c){
   var done=V.cdDone||{};
   var h='<section class="cd"><div class="cd-h"><span>'+t("Cool down")+'</span><span class="cd-m">'
    +t("About {n} min").replace("{n}",c.min)+'</span></div>'
-   +'<p class="cd-sub">'+t("Hold each stretch and breathe slowly. Ease into it: a pull, never pain.")+'</p>';
+   /* No instruction under the title (owner, 19 Dec): each stretch's ⓘ says how. */;
   c.stretches.forEach(function(s,i){
     h+=row("cd"+i,s.name,s.sec+" "+t("s")+(s.side?" "+t("/ side"):""),s.sec,s.side,done[s.name],"data-cdtick");});
   return h+'</section>';}

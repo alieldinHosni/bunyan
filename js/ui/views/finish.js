@@ -23,6 +23,7 @@ import {esc, fmtN, pretty, today} from "../../util.js";
 import {STAR8, V} from "../view.js";
 import {art} from "../art.js";
 import {coolCard} from "./warmup.js";
+import {glyph} from "../glyphs.js";
 
 /* A figure in its own .num span, so bidi keeps it whole; the rest escaped. */
 function nums(x){return esc(x).replace(/&#?\w+;|[0-9٠-٩][0-9٠-٩.,:]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
@@ -85,9 +86,21 @@ function effort(w,s){
     h+='<div class="wc2-effort wc2-feel" data-k="feel"><div class="wc2-effort-h">'+esc(t("How was the amount of work?"))+'</div><div class="ready-c feel-c">'
      +[["easy","Too easy"],["right","About right"],["much","Too much"]].map(function(x){
         return hb('<button class="'+(fl===x[0]?'on':'')+'" data-sfeel="'+x[0]+'" aria-pressed="'+(fl===x[0])+'">'+esc(t(x[1]))+'</button>');}).join("")
-     +'</div><p class="wc2-feel-n">'+esc(t("Your answer adjusts the sets for these muscles for the rest of this block."))+'</p></div>';}
+     +'</div></div>';}
   return h;}
 
+/* The details, as the other app's finish page lists them (owner, 19 Dec): a row each with
+   its icon, the duration a tap to set on wheels (lstats.js durSheet), and the workout
+   thrown away at the foot, in red, asked first. A workout logged afterwards has no
+   duration to set. */
+function details(w,s){
+  if(!w.id)return "";
+  var m=w.mins||0,dur=m>=60?Math.floor(m/60)+" "+t("h")+" "+(m%60)+" "+t("min"):m+" "+t("min");
+  return '<section class="wfin-det" data-k="det"><div class="wfin-sh"><b>'+esc(t("Details"))+'</b></div><div class="list icl">'
+   +(w.past?'':'<button class="item" data-sheet="findur">'+ici("clock")+'<span>'+esc(t("Duration"))+'</span><span class="srow-v num">'+esc(dur)+'</span><span class="chev">›</span></button>')
+   +'<button class="item d" data-findiscard="1">'+ici("trash")+'<span>'+esc(t("Discard workout"))+'</span><span class="chev">›</span></button>'
+   +'</div></section>';}
+function ici(g){return '<span class="ici" aria-hidden="true">'+glyph(g)+'</span>';}
 /* Food today: what is left of today's food target, from the head (todayPlan().food.line), with the
    way to Food. Only with a target, and only for a workout done today. */
 function nowLine(w){
@@ -109,7 +122,7 @@ function vFinish(){
    +'<div class="wfin-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>'
    +'<h1 class="wfin-h">'+esc(t("{d} —\u00a0done").replace("{d}",planName(w.dayName)||t("Workout")))+'</h1>'
    +'<p class="wfin-sub">'+nums(pretty(w.date))+'</p>'
-   +stats(w,s)+records(w)+nextTime(w)+effort(w,s)+coolCard(w.cool)+nowLine(w)
+   +stats(w,s)+records(w)+nextTime(w)+effort(w,s)+details(w,s)+coolCard(w.cool)+nowLine(w)
    +'<button class="wfin-done" data-findone="1">'+esc(t("Done"))+'</button>'
    +'<div class="wfin-more">'
    +(w.id?'<button class="btn g" data-sessedit="'+esc(w.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'+esc(t("Edit"))+'</button>':'')

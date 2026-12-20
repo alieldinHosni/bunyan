@@ -90,4 +90,16 @@ function restSheet(a){
    +'</div></div>'
    +'<button class="btn" data-restset="1">'+esc(t("Done"))+'</button>';}
 
-export {liveStats, restLabel, restOf, restSheet, STEPS as REST_STEPS};
+/* ---- a finished workout's length, on two wheels (3.37, the other app's Duration) ---- */
+function wheel(name,n,at,label){
+  var h='<div class="whl" data-whl="'+name+'" data-at="'+at+'" role="listbox" aria-label="'+esc(label)+'" tabindex="0">';
+  for(var i=0;i<n;i++)h+='<div class="whl-i'+(i===at?' on':'')+'" role="option" aria-selected="'+(i===at)+'" data-v="'+i+'"><span class="num">'+i+'</span></div>';
+  return h+'</div>';}
+function durSheet(mins){
+  mins=Math.max(0,Math.round(num(mins)));var hh=Math.min(5,Math.floor(mins/60)),mm=mins%60;
+  return '<h2>'+esc(t("Duration"))+'</h2>'
+   +'<div class="whl-w whl-2"><div class="whl-c">'+wheel("h",6,hh,t("Hours"))+'<span class="whl-u">'+esc(t("h"))+'</span></div>'
+   +'<div class="whl-c">'+wheel("m",60,mm,t("Minutes"))+'<span class="whl-u">'+esc(t("min"))+'</span></div></div>'
+   +'<button class="btn" data-findurok="1">'+esc(t("Done"))+'</button>';}
+
+export {durSheet, liveStats, restLabel, restOf, restSheet, STEPS as REST_STEPS};
