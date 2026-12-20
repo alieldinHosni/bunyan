@@ -38,7 +38,7 @@ import {warmOf} from "./views/warmup.js";
 import {settingsSheet} from "./settings.js";
 import {cloudSheet} from "./cloudsheets.js";
 import {timerSheet} from "./timer.js";
-import {liveStats, restSheet} from "./lstats.js";
+import {durSheet, liveStats, restSheet} from "./lstats.js";
 import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
 /* One figure in the exercise sheet: a label, the number (typeable), and − / + either
@@ -409,12 +409,15 @@ function vSheet(){
      +'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("drop")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
      +(smE.pain?'<span class="pill a">'+t("Noted")+'</span>':'<span class="chev">›</span>')+'</button>'
      +(sm.entries.length>1?'<button class="item d" data-rmlive="1">'+ici("trash")+'<span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
+     /* The whole workout thrown away (3.37: the header has no ✕ now), asked first. */
+     +'<button class="item d" data-sessdiscard="1">'+ici("close")+'<span>'+t("Discard workout")+'</span><span class="chev">›</span></button>'
      +'</div>';
   }
   else if(V.sheet==="tiex"){b=tiexSheet();}
   else if(V.sheet==="tmr"){b=timerSheet();}
   else if(V.sheet==="lstats"){b=liveStats(S.active);}
   else if(V.sheet==="rest"){b=restSheet(S.active);}
+  else if(V.sheet==="findur"){b=durSheet(V.fin?V.fin.mins:0);}
   else if(V.sheet==="editex"){
     var d=dayOf(V.dayId),e=null;
     if(d)e=d.ex.filter(function(x){return x.id===V.sd.id;})[0];
@@ -490,8 +493,9 @@ function vSheet(){
        it into: a stepper has to start somewhere, and any number put there would be a
        guess that one tap on Save would keep as a weigh-in. */
     var lw=lastWeight()||num(S.profile.weight),bst=inLb()?0.2:0.1;
-    b='<h2>'+t("Morning weight")+'</h2><p class="tiny" style="margin:2px 0 14px">'
-     +esc(t("After the bathroom, before eating. Judge the seven-day average, not the daily number."))+'</p>'
+    /* No sentence under the title (owner, 19 Dec): the how is in the guide; the seven-day
+       average is what Progress shows. */
+    b='<h2 style="margin-bottom:var(--s4)">'+t("Morning weight")+'</h2>'
      /* V.draft.bw is held in the user's display unit while this sheet is open and
         converted back to kilograms on save. */
      /* Typed or stepped (the audit, 28 Oct: only − and + in tenths, so 84 to 79.6 was
@@ -537,7 +541,7 @@ function vSheet(){
   }
   else if(V.sheet==="steps"){
     b='<h2>'+t("Steps today")+'</h2><p class="tiny" style="margin:2px 0 14px">'
-     +esc(t("Target {n}. Tap the number to type it, or step by 500.").replace("{n}",fmtN(S.goals.steps)))+'</p>'
+     +esc(t("Target")+" ")+'<bdi class="num">'+fmtN(S.goals.steps)+'</bdi></p>'
      +'<div class="stfield">'+stepperInput("st",V.draft.st!=null?V.draft.st:(dayRec().steps||0),500,t("steps"),true)+'</div>'
      +hb('<button class="btn" data-savesteps="1">'+esc(t("Save"))+'</button>');
   }
@@ -934,7 +938,9 @@ function vSheet(){
       b+='</div>';}
     var simHtml=b;
     b=headD+(pvD?seg({items:[["about",t("About")],["hist",t("History")],["prog",t("Progress")]],value:tabD,attr:"exdtab",tabs:true,cls:"uline exd-tabs",label:t("Exercise"),key:"exdtabs"}):'')
-     +(tabD==="hist"?'<div class="exd-hist">'+histRows(nD)+'</div>':tabD==="prog"?progD:aboutD+simHtml);
+     /* The three as panes a swipe moves between (js/ui/paneswipe.js). */
+     +(pvD?'<div class="swpane" data-swpane="exdtab" data-swtabs="about,hist,prog" data-swcur="'+tabD+'" data-k="exdpane-'+tabD+'">':'')
+     +(tabD==="hist"?'<div class="exd-hist">'+histRows(nD)+'</div>':tabD==="prog"?progD:aboutD+simHtml)+(pvD?'</div>':'');
   }
   /* The finish screen is a page now (js/ui/views/finish.js, WP-4), not a sheet. */
   else if(V.sheet==="gear"){

@@ -50,9 +50,21 @@ function endRest(){
    page is brought back to them, so the new view starts at its top under them; above them,
    nothing moves (owner, 19 Dec: the bar jumped between the tabs). */
 function settleTabs(){
+  /* Progress: the views are held at the top (.pghead, sticky). Scrolled to where they are
+     held or further, the page goes to the point they are first held at: they stay put, and
+     the new view starts at its top under them. */
+  var st=document.querySelector("#app .pgstick"),hd=document.querySelector("#app .pghead");
+  if(st&&hd){var top=parseFloat(getComputedStyle(hd).top)||0,y0=Math.max(0,st.getBoundingClientRect().top+window.scrollY-top);
+    if(window.scrollY>y0)window.scrollTo(0,y0);syncStuck();return;}
   var tb=document.querySelector("#app .psecs");if(!tb)return;
   var y=Math.max(0,tb.getBoundingClientRect().top+window.scrollY-8);
   if(window.scrollY>y)window.scrollTo(0,y);}
+/* The held header gets its ground only while it is held, so above that the page's picture shows. */
+function syncStuck(){
+  var st=document.querySelector("#app .pgstick"),hd=document.querySelector("#app .pghead");if(!st||!hd)return;
+  var top=parseFloat(getComputedStyle(hd).top)||0;
+  hd.classList.toggle("stuck",st.getBoundingClientRect().top<top-0.5);}
+if(typeof window!=="undefined")window.addEventListener("scroll",syncStuck,{passive:true});
 function startRest(e){
   V.restDone=false;V.restOver=0;alarmStop();   /* a new rest replaces the last one's alert */
   audioOn();
@@ -545,4 +557,4 @@ function curDate(){return V.fdate||today();}
 /* The meal a quick add goes into: the next one not yet logged on that date. */
 function mealNow(d){return nextMeal(d||curDate());}
 
-export {settleTabs, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};
+export {settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};

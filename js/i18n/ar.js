@@ -3410,6 +3410,11 @@ if(!("Nobody in this group has figures yet." in AR))AR["Nobody in this group has
 /* 3.35: the assessment's body figure, front and back. */
 AR["Front side"]="الأمام";AR["Back side"]="الخلف";
 if(!("Recommended" in AR))AR["Recommended"]="موصى به";AR["Up to three. The first is your main goal."]="حتى ثلاثة. الأول هو هدفك الرئيسي.";AR["Up to three muscles."]="حتى ثلاث عضلات.";
+if(!("{n} days" in AR))AR["{n} days"]="{n} أيام";if(!("How" in AR))AR["How"]="كيف";AR["Full body"]=AR["Full body"]||"الجسم كله";AR["Pick as many as you like."]="اختر ما تشاء.";AR["Parts of a muscle"]="أجزاء العضلة";AR["Details"]="التفاصيل";AR["Hours"]="الساعات";AR["h"]="س";AR["Discard this workout?"]="أتتجاهل هذا التمرين؟";AR["It won't be saved. This can't be undone."]="لن يُحفظ، ولا يمكن التراجع عن ذلك.";AR["Minimise workout"]="صغّر التمرين";
+AR["None of these"]="لا شيء من هذه";AR["Any of these apply to you?"]="هل ينطبق عليك أي من هذه؟";AR["Conditions a doctor told you about"]="حالات أخبرك بها طبيب";
+AR["Heart condition or high blood pressure"]="مرض في القلب أو ارتفاع ضغط الدم";AR["Chest pain"]="ألم في الصدر";AR["Dizziness or fainting this year"]="دوار أو إغماء هذا العام";
+AR["Another long-term condition"]="حالة مزمنة أخرى";AR["Long-term medication"]="دواء لحالة مزمنة";AR["Bone, joint or muscle problem"]="مشكلة في العظام أو المفاصل أو العضلات";
+AR["Told to exercise only supervised"]="نُصحت بالتمرين تحت إشراف فقط";AR["Poor leg circulation (PAD)"]="ضعف الدورة الدموية في الساقين (PAD)";AR["Higher body weight"]="وزن أعلى";AR["Asthma or a lung condition"]="الربو أو مرض رئوي";
 /* 3.36: the workout's live stats. */
 AR["Live stats"]="إحصاءات مباشرة";AR["In this workout"]="في هذا التمرين";
 /* Coaching cues (js/knowledge/cues.js AR) join the dictionary; the app's own strings win on a clash. */

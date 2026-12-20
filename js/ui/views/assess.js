@@ -87,7 +87,10 @@ var MUS={Chest:["f","upper","Pecs, the front of the chest"],Back:["b","upper","L
   Quads:["f","legs","Front of the thigh"],Hamstrings:["b","legs","Back of the thigh"],Glutes:["b","legs","Hips and seat"],
   Adductors:["f","legs","Inside of the thigh"],Calves:["b","legs","Lower leg and shin"],Core:["f","upper","Abs and obliques"]};
 function focusName(m){var x=FOCUS.filter(function(f){return f[0]===m;})[0];return x?(x[0]===x[1]?tm(m).trim():t(x[1])):m;}
-var FOCUS_MAX=3;
+/* As many as wanted (owner, 19 Dec: "it allows me to add more than three muscles"): each is
+   built to the top of the book's range for it (js/engine/build.js targets), and each day
+   stays inside its time, so more picks cannot overload the week. */
+var FOCUS_MAX=12;
 var NOLIFT=["Barbell Squat","Barbell Deadlift","Barbell Bench Press - Medium Grip","Standing Military Press",
   "Bent Over Barbell Row","Pullups","Leg Press","Barbell Walking Lunge"];
 
@@ -159,6 +162,21 @@ function chip(field,val,label,on,multi){
   return '<button class="aschip'+(on?' on':'')+'" data-'+(multi?'asm':'as')+'="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'">'+esc(label)+'</button>';}
 function chips(field,list,cur){
   return '<div class="aschips">'+list.map(function(x){return chip(field,x[0],x[1],String(cur)===String(x[0]));}).join("")+'</div>';}
+/* A longer list to tick (owner, 19 Dec: the health page "looks like AI, or PDF, not like an
+   app"): rows in one card, each its short name and a check at the end; the full wording
+   for a screen reader (aria-description). none: a first row that clears the list. */
+function mlist(field,list,cur,short,none){
+  var nn=none&&!cur.length;
+  return '<div class="aslist" role="group">'
+   +(none?'<button class="asrow'+(nn?' on':'')+'" data-asnone="'+field+'" aria-pressed="'+nn+'"><span>'+esc(t(none))+'</span><i class="asrow-k" aria-hidden="true"></i></button>':'')
+   +list.map(function(x){var on=cur.indexOf(x[0])>=0,sh=short&&short[x[0]];
+    return '<button class="asrow'+(on?' on':'')+'" data-asm="'+field+'|'+esc(x[0])+'" aria-pressed="'+on+'"'+(sh?' aria-description="'+esc(t(x[1]))+'"':'')+'>'
+     +'<span>'+esc(t(sh||x[1]))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
+/* The health questions and conditions, short: what each row says. The PAR-Q topic in full
+   stays as the row's description. */
+var HEALTH_SHORT={heart:"Heart condition or high blood pressure",chest:"Chest pain",dizzy:"Dizziness or fainting this year",
+  chronic:"Another long-term condition",meds:"Long-term medication",joint:"Bone, joint or muscle problem",supervised:"Told to exercise only supervised"};
+var COND_SHORT={peripheral_arterial_disease:"Poor leg circulation (PAD)",cancer:"Cancer, during or after treatment",obesity:"Higher body weight",chronic_lung_disease:"Asthma or a lung condition"};
 function mchips(field,list,cur){
   return '<div class="aschips">'+list.map(function(x){return chip(field,x[0],t(x[1]),cur.indexOf(x[0])>=0,true);}).join("")+'</div>';}
 /* A choice that needs a line of explanation: a goal, a level, where you train. */
@@ -300,9 +318,12 @@ function body(a){
     var fr=KB.frequency(a.level),pw=fr&&fr.per;
     var lo=pw?(pw.min!=null?pw.min:Math.min(pw.totalBody||3,pw.split||4)):0,hi=pw?(pw.max!=null?pw.max:Math.max(pw.totalBody||3,pw.split||4)):0;
     var dcur=fixed?a.wd.length:a.days;
-    h+=lbl(t("Days a week you can train"))+'<div class="aschips asdays">'+[2,3,4,5,6].map(function(d){
+    /* One row a choice, as the other app asks it (owner, 19 Dec: the word did not fit under
+       the number), the book's range marked on its rows. */
+    h+=lbl(t("Days a week you can train"))+'<div class="aslist asdays" role="radiogroup">'+[2,3,4,5,6].map(function(d){
       var rec=lo&&d>=lo&&d<=hi,on=String(dcur)===String(d);
-      return '<button class="aschip'+(on?' on':'')+(rec?' rec':'')+'" data-as="days|'+d+'" aria-pressed="'+on+'"'+(rec?' aria-description="'+esc(t("Recommended"))+'"':'')+'><b class="num">'+d+'</b>'+(rec?'<small>'+esc(t("Recommended"))+'</small>':'')+'</button>';}).join("")+'</div>';
+      return '<button class="asrow radio'+(on?' on':'')+(rec?' rec':'')+'" role="radio" data-as="days|'+d+'" aria-checked="'+on+'" aria-pressed="'+on+'">'
+       +'<span>'+esc(t("{n} days").replace("{n}",d))+'</span>'+(rec?'<em class="asrec">'+esc(t("Recommended"))+'</em>':'')+'<i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';
     /* The days they train on, if they are fixed: the week is built on those, the rest
        days between a muscle's sessions where the week puts them. */
     h+=lbl(t("Days that are fixed (optional)"))+'<div class="aschips">'+weekOrder().map(function(n){
@@ -320,7 +341,7 @@ function body(a){
      +'<div class="aschips">'+KIT.map(function(k){return chip("gearx",k,t(k),have.indexOf(k)>=0,true);}).join("")+'</div>'
 ;}
   else if(s==="focus"){
-    h+=q(t("What do you want to bring up?"),t("Up to three muscles."),1);
+    h+=q(t("What do you want to bring up?"),t("Pick as many as you like."),1);
     /* Each muscle, then its parts (owner, 9 Nov: "the three shoulder muscles, and the
        same for the other muscles"): a part gets an exercise that works it, first in its
        day (js/data/parts.js, js/engine/build.js). The whole and its parts replace one
@@ -330,17 +351,20 @@ function body(a){
        one row each. A row opens to its parts (one open at a time: the one last touched
        stays open across a re-render); a muscle with no parts is picked by its row. */
     var label=function(id){return id.indexOf(".")>0?t(partLabel(id)):focusName(id);};
-    /* The whole body, front and back, the picks lit; a muscle on it is a tap to pick it
-       too (the rows below stay the way to reach every part, and the way a screen reader
-       picks). */
+    /* As the other app asks it (owner, 19 Dec): the muscles as chips, Full body first (no
+       muscle brought up, every one its share), and the body under them with the picks lit;
+       a muscle on the body is a tap too. A chip is on when the muscle or any part of it is
+       picked; tapped then, the muscle and its parts come off. */
     var flit={};fo.forEach(function(id){flit[id]="p";});
     var fm=FOCUS.map(function(x){return x[0];}),tp=function(side){return function(sh){var m=shapeOwner(sh,side,fm);return m?'data-asm="focus|'+m+'"':"";};};
-    h+='<div class="asfbody'+(picked.length>=FOCUS_MAX?' full':'')+'">'+bodySvg(flit,"","asfig",tp("f"),tp("b"))
+    h+='<div class="asfchips" aria-live="polite">'
+     +'<button class="aschip'+(fo.length?'':' on')+'" data-asnone="focus" aria-pressed="'+!fo.length+'">'+esc(t("Full body"))+'</button>'
+     +FOCUS.map(function(x){var on=picked.indexOf(x[0])>=0;
+        return '<button class="aschip'+(on?' on':'')+'" data-asfm="'+x[0]+'" aria-pressed="'+on+'">'+esc(focusName(x[0]))+'</button>';}).join("")+'</div>';
+    h+='<div class="asfbody">'+bodySvg(flit,"","asfig",tp("f"),tp("b"))
      +'<div class="asfbody-k" aria-hidden="true"><span>'+esc(t("Front side"))+'</span><span>'+esc(t("Back side"))+'</span></div></div>';
-    h+='<div class="asfpick" aria-live="polite"><div class="asfpick-h"><b>'+esc(t("Your picks"))+'</b><span class="num">'+picked.length+' / '+FOCUS_MAX+'</span></div>'
-     +(fo.length?'<div class="aschips">'+fo.map(function(id){
-        return '<button class="aschip on asfx" data-asm="focus|'+esc(id)+'" aria-label="'+esc(t("Take off")+": "+label(id))+'">'+esc(label(id))+'<span aria-hidden="true">×</span></button>';}).join("")+'</div>'
-:'')+'</div>';
+    var parted=fo.some(function(id){return id.indexOf(".")>0;});
+    h+='<details class="asparts-d"'+(parted||a.fparts?' open':'')+'><summary class="as-l">'+esc(t("Parts of a muscle"))+'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></summary>';
     /* Each muscle a row with its own picture (js/data/bodymap.js, framed on its side and
        half of the body, the muscle lit) and what it is in plain words; a row opens to the
        muscle drawn larger and its parts as cards, each with its anatomical name, where
@@ -365,7 +389,7 @@ function body(a){
           +'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></span></summary>'
           +'<div class="asfm-body"><div class="asfm-big">'+fig(m,lit,"big")+'</div><div class="asparts">'
           +card(m,t("All of it"),t("Every part of it, evenly"),whole)
-          +ps.map(function(pp){return card(pp.id,t(pp.label),t(pp.sub),fo.indexOf(pp.id)>=0);}).join("")+'</div></div></details>';}).join("")+'</section>';}).join("");
+          +ps.map(function(pp){return card(pp.id,t(pp.label),t(pp.sub),fo.indexOf(pp.id)>=0);}).join("")+'</div></div></details>';}).join("")+'</section>';}).join("")+'</details>';
     h+=lbl(t("Lifts you won't do (optional)"))+'<div class="aschips">'+NOLIFT.map(function(n){
         return chip("nolift",n,exName(n),(a.nolift||[]).indexOf(n)>=0,true);}).join("")+'</div>'
 ;}
@@ -381,20 +405,21 @@ function body(a){
 
     /* The overhead squat self-check (js/knowledge/assessments.js, 12.3): what they notice
        maps to the muscles to calm and to wake (engine/corrective.js), in every warm-up. */
-    h+=lbl(t("A quick squat check (optional)"))
-     +'<p class="as-sub">'+esc(t("Barefoot, feet shoulder-width and pointing ahead, arms straight overhead. Squat to about chair height five times, in front of a mirror or filmed from the front and the side. Tick what you see."))+'</p>'
-     +mchips("faults",FAULTS_ASK,a.faults||[]);
+    /* How to do it is behind the ?, not a paragraph on the page (owner, 19 Dec). */
+    h+='<details class="ashow"><summary class="as-l">'+esc(t("A quick squat check (optional)"))+'<span class="zc-q" aria-label="'+esc(t("How"))+'">?</span></summary>'
+     +'<p class="as-sub">'+esc(t("Barefoot, feet shoulder-width and pointing ahead, arms straight overhead. Squat to about chair height five times, in front of a mirror or filmed from the front and the side. Tick what you see."))+'</p></details>'
+     +mlist("faults",FAULTS_ASK,a.faults||[]);
   }
   else if(s==="health"){
-    h+=q(t("Your health"),t("The standard questions before starting a new programme. Tick any that apply to you."));
-    h+=mchips("health",HEALTH,a.health||[]);
+    h+=q(t("Any of these apply to you?"),t("The standard questions before starting a new programme. Tick any that apply to you."));
+    h+=mlist("health",HEALTH,a.health||[],HEALTH_SHORT,"None of these");
     /* Safety, so it stays: said only once something is ticked. */
     if((a.health||[]).length)h+='<p class="as-note as-warnl">'+t("Then check with your doctor or a qualified exercise professional before hard training. Until then your plan keeps to low and moderate effort: no jumps and no intervals.")+'</p>';
     if(num(a.age)>45)h+='<p class="as-note">'+t("Over 45 and not used to hard efforts? Check with a qualified exercise professional before training at a vigorous intensity.")+'</p>';
     /* Which condition, so the plan can follow the book's guidelines for it (engine/
        conditions.js), not only stay easy. */
-    h+=lbl(t("Do any of these apply? (optional)"))
-     +mchips("conds",CONDS_ASK.filter(function(x){return a.sex==="f"||!/^pregnancy/.test(x[0]);}),a.conds||[]);
+    h+=lbl(t("Conditions a doctor told you about"))
+     +mlist("conds",CONDS_ASK.filter(function(x){return a.sex==="f"||!/^pregnancy/.test(x[0]);}),a.conds||[],COND_SHORT);
     var cl=condLines(rulesFor(profileOf(a)),profileOf(a));
     if(cl.length)h+='<p class="as-note">'+esc(t("Your plan follows the training guidelines for these. Your doctor's advice comes first."))+'</p>';}
   else if(s==="food"){
@@ -403,13 +428,16 @@ function body(a){
     h+=lbl(t("Diet"))+chips("diet",[["any",t("Everything")],["veg",t("Vegetarian")],["pesc",t("Pescatarian")],["vegan",t("Vegan")]],a.diet);
     h+=lbl(t("Leave out"))+mchips("avoid",AVOIDS,a.avoid);
     h+=lbl(t("Protein powder"))+chips("powder",[["1",t("I use it")],["0",t("No powder")]],a.powder?"1":"0");
-    h+=lbl(t("Food style"))+chips("style",STYLES.map(function(x){return [x[0],t(x[1])];}),a.style);
+    /* Several kitchens at once (owner, 19 Dec), or a mix of all of them. */
+    var stl=String(a.style||"egy").split(",");
+    h+=lbl(t("Food style"))+'<div class="aschips">'+STYLES.map(function(x){var on=stl.indexOf(x[0])>=0;
+      return '<button class="aschip'+(on?' on':'')+'" data-as="style|'+x[0]+'" aria-pressed="'+on+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div>';
     /* Foods to say you like: every food the meal plan can serve, by what it is in a
        meal, only those this diet and these exclusions allow; the first few of each kind
        in sight, the rest a tap away. Their own kitchen's first. */
     if(FOODDB){
       var pf=plateFoods(),pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[];
-      pf.sort(function(x,y){return (y.cu===a.style?1:0)-(x.cu===a.style?1:0);});
+      pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});
       h+=lbl(t("Foods you like (optional)"))
        +[["P","Protein"],["C","Carbs and dishes"],["V","Vegetables and fruit"],["F","Fats"]].map(function(g){
           var fs=pf.filter(function(x){return x.role===g[0];}).map(function(x){return foodById(x.id);})
@@ -436,7 +464,7 @@ function body(a){
 function mealsWhy(a,meals){
   var P=foodPrefs(a),eat=(P.habits&&P.habits.eaten)||{},likes=a.likes||[],mine=[],usual=0,ar=S.prefs.lang==="ar";
   meals.forEach(function(m){if(m.usual)usual++;m.items.forEach(function(it){if((likes.indexOf(it.fid)>=0||eat[it.fid])&&mine.indexOf(it.fid)<0)mine.push(it.fid);});});
-  var x=fill(t("Built for {n} meals a day, {s}"),{n:num(a.meals)||4,s:t({intl:"international food first",mixed:"a mix of every kitchen",lev:"Levantine food first",gulf:"Gulf food first",med:"Mediterranean food first"}[a.style]||"Egyptian home food first")});
+  var x=fill(t("Built for {n} meals a day, {s}"),{n:num(a.meals)||4,s:String(a.style||"egy").split(",").map(function(k){return t({intl:"international food first",mixed:"a mix of every kitchen",lev:"Levantine food first",gulf:"Gulf food first",med:"Mediterranean food first"}[k]||"Egyptian home food first");}).join(ar?" و":", ")});
   if(a.diet&&a.diet!=="any")x+=", "+t({veg:"vegetarian",pesc:"pescatarian",vegan:"vegan"}[a.diet]||a.diet);
   if((a.avoid||[]).length)x+=", "+t("without")+" "+a.avoid.map(function(v){return t((AVOIDS.filter(function(z){return z[0]===v;})[0]||[v,v])[1]).toLowerCase();}).join(ar?" و":", ");
   x+=".";
@@ -570,8 +598,8 @@ function vAssess(){
   /* The first run has nothing behind it to go back to; the welcome is step 0, Back on the
      first question returns to it. Someone who came in from Training (after choosing to copy
      in a plan of their own) has the way back. */
-  if(!wel)h+='<div class="dhead">'+(first&&(S.prefs||{}).welcomed!=="import"?'':backArrow())+'<h1 class="dhead-t">'+t("Assessment")+'</h1></div>';
-  if(s!=="intro"&&s!=="result")
+  if(!wel)h+='<div class="dhead">'+(first&&(S.prefs||{}).welcomed!=="import"?'':backArrow())+'<h1 class="dhead-t">'+t(a.only?"Your plan":"Assessment")+'</h1></div>';
+  if(s!=="intro"&&s!=="result"&&!a.only)
     h+='<div class="as-prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="'+a.step+'" aria-valuetext="'+esc(t("Question {i} of {n}").replace("{i}",a.step).replace("{n}",n))+'"><i style="width:'+(a.step/n*100)+'%"></i></div>'
      +stepsHead(s);
   h+='<div class="as">'+body(a)+'</div>';
@@ -581,7 +609,7 @@ function vAssess(){
     /* Checked on Next rather than by disabling it: typing must not redraw the screen. */
     h+='<div class="as-nav">'
      +(a.step>0?'<button class="btn g" data-asback="1">'+t("Back")+'</button>':'')
-     +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="sleep"?"See my plan":"Next")+'</button></div>';}
+     +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="sleep"||a.only?"See my plan":"Next")+'</button></div>';}
   return h;}
 
 export {activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

@@ -455,23 +455,21 @@ function vLogger(){
   /* --- the header: the only glass on this screen. The bar says how much is done, so
      the count of sets logged and the hidden-rest bar are gone. --- */
   var h='<div class="sess"><div class="ss-top"><div class="ss-row">'
-   /* A close, not a back: the edge-swipe is held off while a session is live, so this
-      is the way out and it should say so. */
-   +'<button class="ss-back" data-back="1" aria-label="'+t("Close workout")+'">'+IC.close+'</button>'
+   /* Down, not close (owner, 19 Dec, with the other app's workout): the workout is put
+      away, saved and still running, and the bar over the other tabs brings it back. Finish
+      is its own button; Discard is in ⋯. The phone's back gesture still asks (navGuard). */
+   +'<button class="ss-back ss-min" data-sessmin="1" aria-label="'+t("Minimise workout")+'">'+glyph("chev","ss-down")+'</button>'
    /* The title opens today's exercises as a list: the overview, and a way to go
-      straight to any of them. */
+      straight to any of them; the clock beside the day's name. */
    +'<button class="ss-title" data-exlist="1" aria-haspopup="dialog" aria-label="'+t("Today's exercises")+'">'
-   +'<span class="ss-name">'+esc(planName(a.dayName))+'</span>'
+   +'<span class="ss-name">'+esc(planName(a.dayName))
+   /* A stopped clock with nothing to explain it reads as a bug, so the paused state
+      says so rather than just freezing. Logged afterwards: the day it is for. */
+   +(a.past?' · <span class="ss-past">'+esc(shortd(a.date))+'</span>'
+     :' · <span class="num" id="sessClock" dir="ltr">'+mmss(clock.ms/1000)+'</span><span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'> '+t("Paused")+'</span>')+'</span>'
    +'<span class="ss-meta"><span class="ss-mw">'+t("Exercise")+' </span><span class="num">'+(V.logIdx+1)+'</span> '+t("of")
    +' <span class="num">'+a.entries.length+'</span>'+IC.down+'</span></button>'
-   /* A stopped clock with nothing to explain it reads as a bug, so the paused state
-      says so rather than just freezing. */
-   /* Logged afterwards: the day it is for, in place of a clock that would time nothing. */
-   +(a.past?'<div class="ss-clock ss-past"><span>'+esc(shortd(a.date))+'</span></div>'
-   :'<div class="ss-clock"><span class="num" id="sessClock">'+mmss(clock.ms/1000)+'</span>'
-   +'<span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'>'+t("Paused")+'</span></div>')
-   /* The coach is in ⋯ (WP-3: four controls in the header, not five): a machine taken,
-      a set that felt off, how to do this one, two taps away. */
+   +'<button class="ss-fin" data-sessfinish="1">'+t("Finish")+'</button>'
    +'<button class="ss-more" data-sessmore="1" aria-label="'+t("More")+'">'+IC.more+'</button>'
    /* One segment an exercise, filling as its sets are done, the one on show marked: where
       you are in the day at a glance (owner, 6 Nov). */
@@ -502,13 +500,15 @@ function vLogger(){
   /* The stage (WP-3): the exercise's figure or photograph on one side; on the other its
      name, which set, and the dose in one line; how to do it and swap as two round
      buttons. The class names of the line before it (wexl, ex-name, wexl-s) are kept. */
-  var stm=stageMedia(e,act);
-  h+='<section class="wexl stg'+(stm?'':' stg-solo')+'" data-k="stage">'+stm
-   +'<div class="stg-t"><h1 class="ex-name">'+esc(exName(e.name))+'</h1>'
+  /* The figure and the photographs are in ⓘ, the exercise's own page (owner, 19 Dec: "the
+     video should be inside the i icon, also the icon should be beside the exercise name"):
+     the stage is the name with ⓘ beside it, the set, the dose, swap and rest. */
+  h+='<section class="wexl stg stg-solo" data-k="stage">'
+   +'<div class="stg-t"><h1 class="ex-name">'+esc(exName(e.name))
+   +(act?'':'<button class="ib ib-in" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+' aria-label="'+t("How to do it")+'">'+IC.info+'</button>')+'</h1>'
    +'<p class="wexl-s"><span>'+line+'</span></p>'
    +(act?'':doseLine(e,timed))
    +'<div class="stg-b">'
-   +(act?'':'<button class="ib" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+' aria-label="'+t("How to do it")+'">'+IC.info+'</button>')
    +'<button class="ib" data-swap="1" aria-label="'+t("Replace this exercise")+'">'+IC.swap+'</button>'
    /* Its rest, a tap to change it on a wheel (3.36, js/ui/lstats.js). */
    +(act||!S.prefs.autorest||(S.active&&S.active.past)?'':'<button class="rchip" data-sheet="rest" aria-label="'+esc(t("Rest timer")+": "+restLabel(restOf(e)))+'">'+glyph("clock")+'<span class="num" dir="ltr">'+esc(restLabel(restOf(e)))+'</span></button>')
@@ -551,12 +551,7 @@ function vLogger(){
   if(!act){
     h+=vHistory(e,plan,active,timed,p);
     h+=exNotes(e,row,p,timed||loaded);
-    /* Said once, under the sets, so +KG is never a guess. */
-    if(bwShare(e.name)>0&&!timed){
-      var bwNow=bodyAt(null);
-      h+='<p class="bwnote" data-k="bwnote">'+(bwNow
-        ?t("+KG is weight added to you, like a belt or vest; leave it at 0 for bodyweight. Your {w} is counted in volume and records.").replace("{w}",fmtW(bwNow))
-        :t("+KG is weight added to you, like a belt or vest; leave it at 0 for bodyweight. Log your weight and it is counted in volume and records."))+'</p>';}
+    /* No note under the sets (owner, 19 Dec): the weight box says Added weight. */
   }
 
   /* --- what can happen to this exercise: Skip, a tile. Adding one is in today's list

@@ -4,7 +4,7 @@
 import {coachNow} from "../../engine/coachinfo.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
-import {buildMealPlan} from "../../engine/mealplan.js";
+import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
 import {FOODDB, loadFoods, ownFood} from "../../engine/nutrition.js";
 import {addPartExercise, buildPlan, rebalance} from "../../engine/plan.js";
 import {exName} from "../../i18n/exnames.js";
@@ -18,7 +18,7 @@ import {restartAfter} from "../../engine/blocks.js";
 import {fmtN, num, pretty, today} from "../../util.js";
 import {ACT, askConfirm, closeSheet, openSheet} from "../actions.js";
 import {isReady, run as runSmart, start as smartStart, state as smartState, stop as smartStop} from "../smartcoach.js";
-import {pushNav, resetNav} from "../nav.js";
+import {goBack, pushNav, resetNav} from "../nav.js";
 import {fromEl, land} from "../chatmotion.js";
 import {render} from "../render.js";
 import {toast, V} from "../view.js";
@@ -270,7 +270,7 @@ function register(){
     if(i===V.welAt)return;V.welAt=i;
     [].forEach.call(document.querySelectorAll("#app .wel-dots i"),function(d,k){d.classList.toggle("on",k===i);});},true);
   on(function(D){return D.as!==undefined&&V.asd;},function(D){var ap=D.as.split("|"),af=ap[0],av=ap[1];
-    V.asd[af]=/^(days|mins|meals|sleep)$/.test(af)?num(av):af==="powder"?av==="1":av;
+    V.asd[af]=/^(days|mins|meals|sleep)$/.test(af)?num(av):af==="powder"?av==="1":af==="style"?styleToggle(V.asd.style,av):av;
     /* A number of days other than the fixed days picked lets the fixed days go. */
     if(af==="days"&&(V.asd.wd||[]).length>=2&&V.asd.wd.length!==num(av))V.asd.wd=[];
     /* A different goal, level, week or kit can change which splits are on offer. */
@@ -292,6 +292,14 @@ function register(){
     var main=list.filter(function(g){return EXTRA_OK.indexOf(g)<0;})[0]||list[0];
     a.goal=main;a.goals2=list.filter(function(g){return g!==main;});
     a.split=null;render();return;});
+  /* "None of these" on a list to tick (views/assess.js mlist): the list emptied. */
+  on(function(D){return D.asnone!==undefined&&V.asd;},function(D){if(/^(health|conds|faults|focus)$/.test(D.asnone)){V.asd[D.asnone]=[];if(D.asnone==="focus")V.asd.split=null;render();}return;});
+  /* A muscle's chip (views/assess.js focus): on when it or any part of it is picked; a tap
+     picks the whole of it, or takes it and its parts off. */
+  on(function(D){return D.asfm!==undefined&&V.asd;},function(D){var m=D.asfm,ml=V.asd.focus||(V.asd.focus=[]);
+    var had=ml.filter(function(x){return x===m||x.indexOf(m+".")===0;});
+    if(had.length)V.asd.focus=ml.filter(function(x){return had.indexOf(x)<0;});else ml.push(m);
+    V.asd.fopen=m;V.asd.split=null;render();return;});
   on(function(D){return D.asm!==undefined&&V.asd;},function(D){var mp=D.asm.split("|"),f=mp[0],v=f==="wd"?num(mp[1]):mp[1];
     var ml=V.asd[f]||(V.asd[f]=[]),mi=ml.indexOf(v);
     /* Focus: up to three muscles, any of their parts; a whole muscle and its parts
@@ -322,7 +330,8 @@ function register(){
        item 3). Nothing is focused for them: the keypad would cover what was said. */
     if(STEPS[a.step]==="you"&&!youOk(a)){a.err=youWhy(a);a.bad=youBad(a);render();return;}
     a.err="";a.bad=[];
-    a.step=Math.min(STEPS.length-1,a.step+1);
+    /* One question on its own (a coach card's button, setupstep): it goes straight to the plan. */
+    a.step=a.only?STEPS.indexOf("result"):Math.min(STEPS.length-1,a.step+1);
     if(STEPS[a.step]==="result"&&!S.onboarded&&!a.done){firstBuild(a);return;}
     render();window.scrollTo(0,0);
     if(STEPS[a.step]==="result"&&!FOODDB)loadFoods(function(){render();});
@@ -333,7 +342,10 @@ function register(){
   /* Not set up, on the Today card: set aside for a week (todayPlan); Coach keeps it. */
   key("setuplater",function(){var b=S.setupLater;S.setupLater=addDaysISO(today(),7);saveDB();render();
     toast(t("Set aside for a week. The assessment is in Coach any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
-  on(function(D){return D.asback&&V.asd;},function(){V.asd.step=Math.max(0,V.asd.step-1);render();window.scrollTo(0,0);return;});
+  on(function(D){return D.asback&&V.asd;},function(){var a=V.asd;
+    /* One question on its own: back from the plan is the question; back from the question is out. */
+    if(a.only){if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(a.only);render();window.scrollTo(0,0);}else goBack();return;}
+    a.step=Math.max(0,a.step-1);render();window.scrollTo(0,0);return;});
   on(function(D){return D.assplit&&V.asd;},function(D){V.asd.split=D.assplit;render();return;});
   key("asuse",function(){useAssessment();return;});
   key("ckdo",function(D){ckApply(D.ckdo);return;});
@@ -368,8 +380,11 @@ function register(){
     Object.keys(S.ckWhy).forEach(function(k){if(k<addDays(ws,-56))delete S.ckWhy[k];});
     saveDB();render();return;});
   /* The assessment, opened at one step (a check-in's strategy, the squat check again). */
+  /* A coach card's button (owner, 19 Dec: "Fit the week to my time" made him go through the
+     whole assessment): that one question on its own, then the plan it gives, to use or not. */
   key("setupstep",function(D){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftFrom();
-    var i=STEPS.indexOf(D.setupstep);if(i>=0)V.asd.step=i;render();window.scrollTo(0,0);return;});
+    var i=STEPS.indexOf(D.setupstep);if(i>=0){V.asd.step=i;V.asd.only=D.setupstep;}render();window.scrollTo(0,0);
+    if(!FOODDB)loadFoods(function(){});return;});
   key("ckok",function(){S.ckDone=weekStartOf(today());saveDB();render();return;});
   key("astrain",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="train";V.train="days";V.tdate=null;render();window.scrollTo(0,0);return;});
   key("asfood",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="food";V.train="days";V.fdate=null;render();window.scrollTo(0,0);return;});

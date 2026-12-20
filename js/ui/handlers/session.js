@@ -7,7 +7,7 @@ import {featOn} from "../../engine/feat.js";
 import * as W from "../workout.js";
 import {lastWeight} from "../../engine/formulas.js";
 import {t} from "../../i18n/dict.js";
-import {dayRec, S, saveDB, saveSession, sessionById, split} from "../../state.js";
+import {dayRec, removeSession, S, saveDB, saveSession, sessionById, split} from "../../state.js";
 import {avoids, limitsOf, standIn} from "../../engine/plan.js";
 import {muscleOf} from "../../data/exercises.js";
 import {toDisp} from "../../units.js";
@@ -17,7 +17,7 @@ import {enter as enterEx, fromOf} from "../exswipe.js";
 import {holding, startHold, stopHold} from "../hold.js";
 import {pushNav, resetNav} from "../nav.js";
 import {render} from "../render.js";
-import {endRest, keepAwake, toast, V} from "../view.js";
+import {endRest, keepAwake, tap, toast, V} from "../view.js";
 import {warmShown} from "../views/warmup.js";
 import {discardRun, finishRun, pauseIt, resumeIt, startRun} from "../run.js";
 import {isActivity, outdoorOf} from "../../data/activities.js";
@@ -112,6 +112,13 @@ if(typeof document!=="undefined"){
   ["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,longOff,true);});}
 function register(){
   ACT.leavekeep=function(){leaveTo("train");};
+  /* The header's ⌄ (views/session.js): put away, saved, without a question. */
+  key("sessmin",function(){if(!S.active)return;tap("light");leaveTo("train");return;});
+  key("sessfinish",function(){if(!S.active)return;W.confirmFinish();return;});
+  /* ⋯ → Discard workout, asked once, in red. */
+  key("sessdiscard",function(){if(!S.active)return;if(V.sheet)closeSheet();
+    askConfirm({title:t("Discard this workout?"),icon:"trash",danger:true,body:t("It won't be saved. This can't be undone."),
+      cta:t("Discard workout"),act:"leavediscard",cancel:t("Cancel")});return;});
   /* Finishing early is the close button's choice too (owner, 27 Oct): its own question
      follows when sets are left (workout.js confirmFinish). */
   ACT.leavefinish=function(){leaveResume=null;setTimeout(function(){W.confirmFinish();},0);};
@@ -133,6 +140,16 @@ function register(){
   key("srpe",function(D){
     var sw9=V.fin&&sessionById(V.fin.id);if(!sw9)return;
     sw9.srpe=+D.srpe;saveSession(sw9);render();return;});
+  /* The finish page's duration, from its two wheels (lstats.js durSheet). */
+  key("findurok",function(){var sf=V.fin&&sessionById(V.fin.id),h=document.querySelector('#sheet .whl[data-whl="h"]'),m=document.querySelector('#sheet .whl[data-whl="m"]');
+    if(sf&&h&&m){var mins=num(h.getAttribute("data-at"))*60+num(m.getAttribute("data-at"));
+      if(mins>0){sf.activeMs=mins*60000;saveSession(sf);V.fin.mins=mins;V.fin.secs=mins*60;}}
+    closeSheet();render();return;});
+  /* Thrown away after it was saved: taken out of the history, back to Training. */
+  key("findiscard",function(){var id=V.fin&&V.fin.id;if(!id)return;
+    askConfirm({title:t("Discard this workout?"),icon:"trash",danger:true,body:t("It won't be saved. This can't be undone."),
+      cta:t("Discard workout"),act:"findiscard",cancel:t("Cancel")});return;});
+  ACT.findiscard=function(){var id=V.fin&&V.fin.id;if(id)removeSession(id);V.fin=null;resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);};
   /* The finish page's Done: Training, whose Today card now reads Done with the next session. */
   key("findone",function(){V.fin=null;V.cdDone={};resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);return;});
   key("hurt",function(){openSheet("hurt");return;});

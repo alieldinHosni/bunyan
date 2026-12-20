@@ -219,6 +219,10 @@ function vProgress(){
   var tab=ptabNow();
   /* psecs: the tabs a swipe moves between (js/ui/exswipe.js), as on the plan pages. */
   /* Words alone: four with their icons did not fit a phone's width (each was cut short). */
+  /* The views and the range held at the top of the screen as the page scrolls (owner, 19
+     Dec: "the upper part of the page keeps going up or down when I swipe between the four
+     tabs"): the views change under them, and they never move (view.js settleTabs). */
+  h+='<i class="pgstick" aria-hidden="true"></i><div class="pghead" data-k="pghead">';
   h+=seg({items:TABS.map(function(x){return [x[0],t(x[1])];}),value:tab,attr:"ptab",row:true,
     tabs:true,cls:"pgtabs2 psecs uline",label:t("Progress views"),key:"pgtabs"});
   var r=range();
@@ -229,7 +233,7 @@ function vProgress(){
   /* The same row under the views on every tab (owner, 19 Dec: the bar "jumps up and down
      between the swipe of these four buttons and their sub buttons"): the range alone;
      Strength's halves are its own first row, inside the view. */
-  h+=rg;
+  h+=rg+'</div>';
   h+='<div class="psec" data-pswipe="ptab" data-k="psec-'+tab+'">'+ptabBody(tab,r)+'</div>';
   return h;}
 function ptabNow(){return ["strength","body","habits"].indexOf(V.ptab)>=0?V.ptab:"overview";}
@@ -276,7 +280,6 @@ function heroCard(r){
     /* Until there is a trend, the change since a weigh-in a week or more before, said as Body says it. */
     h+=(wc?'<div class="pgbig w">'+cnt(toDisp(wc.cur.weight),1)+'<span>'+esc(wUnit())+'</span></div>'
       +(wc.ref?'<div class="pgsub"><span class="pgd">'+esc(sgn(wc.cur.weight-wc.ref.weight)+" "+wUnit()+" "+inDays(wc.days))+'</span></div>':''):'')
-     +'<p class="pgnote">'+esc(t("Weigh in a few times over two weeks and this says whether you are on track for your goal."))+'</p>'
      +'<button class="btn g" data-sheet="weigh">'+esc(t("Log weight"))+'</button></div>';
     return h;}
   var key=tr.kind;
@@ -411,7 +414,7 @@ function challengeCard(){
    +'<div class="pgcard pgch" data-k="pgch">'
    +row("strength",ch.month,t("Lift {n} in {m}").replace("{m}",mname),t("Weight × reps, every working set this month"))
    +row("flame",ch.session,t("Lift {n} in one workout"),ch.session.date?t("Your best this month: {d}").replace("{d}",dateStr(ch.session.date)):t("Your best single workout this month"))
-   +'<p class="pgnote">'+esc(t("Targets to aim at, counted from what you log: working sets only, and for body-weight exercises the share of your weight they move."))+'</p></div>';}
+   +'</div>';}
 
 /* The scale over set spans: 3, 7, 14, 30 and 90 days, and since the first weigh-in. A
    span with no weigh-in that far back says so instead of showing a 0. */
@@ -525,8 +528,7 @@ function vStrength2(r,all){
      +'<span>'+esc(tm(x.g).trim())+'</span>'
      +'<div class="bar" aria-hidden="true"><i style="width:'+Math.max(2,pct)+'%"></i></div>'
      +'<b>'+x.sets+'</b><em class="num">'+a+'</em></div>';}).join("")
-   +'<p class="pgnote">'+esc(t("Around 10–20 hard sets per muscle each week is what most people grow on."))+' '
-   +esc(t("From {d} to today.").replace("{d}",wdName(weekStart(),true)))+'</p></div>';
+   +'</div>';
   if(half==="all")h+=oplCard();
   return h;}
 
