@@ -136,6 +136,9 @@ function pageMove(appEl,dir){
   if(!appEl.animate||!dir)return;
   /* Its first screen's pictures fetched now, not when lazily scrolled to: they come in with it. */
   firstScreenImgs(appEl);
+  /* And any drawn into it a moment later (a list's pictures put in once checked): asked
+     for while it comes in, not left lazy. */
+  requestAnimationFrame(function(){firstScreenImgs(appEl);});setTimeout(function(){firstScreenImgs(appEl);},PG_IN/2);
   appEl.style.opacity=String(PG_FROM);
   var a=appEl.animate([{opacity:PG_FROM},{opacity:1}],{duration:PG_IN,easing:PG_EASE});
   var end=function(){appEl.style.opacity="";};
