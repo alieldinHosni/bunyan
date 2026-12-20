@@ -79,7 +79,9 @@ var MAP={
      shape of their own; a part without one shows its whole muscle. */
   "Back.lats":{b:["upper-back"]},"Back.upper":{b:["trapezius"]},"Back.lower":{b:["lower-back"]},
   "Core.abs":{f:["abs"]},"Core.obl":{f:["obliques"]},
-  "Calves.tib":{f:["tibialis"]},"Calves.seated":{b:["calves"]},"Calves.standing":{b:["calves"]},
+  "Calves.tib":{f:["tibialis"]},
+  "Shoulders.front":{f:["deltoids"]},"Shoulders.rear":{b:["deltoids"]},
+  "Forearms.flex":{f:["forearm"]},"Forearms.ext":{b:["forearm"]},"Calves.seated":{b:["calves"]},"Calves.standing":{b:["calves"]},
   Chest:{f:["chest"]},
   "Upper chest":{f:["chest"]},
   Back:{b:["upper-back","lower-back","trapezius"]},
@@ -111,7 +113,9 @@ function heat(v){return v<=0?"":v<.25?"h1":v<.5?"h2":v<.8?"h3":"h4";}
 function classes(lit){
   var f={},b={};
   Object.keys(lit||{}).forEach(function(m){
-    var v=lit[m],c=v==="p"||v==="s"?v:heat(+v||0),to=MAP[m];if(!c||!to)return;
+    /* A part with no shape of its own lights its muscle (owner, 20 Dec: upper and lower
+       chest picked, and neither drawing showed it). */
+    var v=lit[m],c=v==="p"||v==="s"?v:heat(+v||0),to=MAP[m]||MAP[String(m).split(".")[0]];if(!c||!to)return;
     (to.f||[]).forEach(function(s){if(rank(c)>rank(f[s]))f[s]=c;});
     (to.b||[]).forEach(function(s){if(rank(c)>rank(b[s]))b[s]=c;});});
   return {f:f,b:b};}

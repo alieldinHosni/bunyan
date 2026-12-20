@@ -2,7 +2,7 @@
    A workout under way: starting and resuming, the warm-up and cool-down, how you feel,
    moving between exercises, logging sets and activities, rest, swapping and adding,
    pain, plates, notes, finishing and leaving. */
-import {ms} from "../motion.js";
+import {isReduced, ms, stillCopy} from "../motion.js";
 import {featOn} from "../../engine/feat.js";
 import * as W from "../workout.js";
 import {lastWeight} from "../../engine/formulas.js";
@@ -97,6 +97,29 @@ function leaveTo(tab){
   resetNav();V.tab=tab||"train";V.train=V.tab==="train"&&S.active?"hub":"days";render();window.scrollTo(0,0);
 }
 
+/* The ⌄ (owner, 20 Dec, from the other app): the workout drops down off the screen like
+   a sheet put away, Training's page is under it, and the workout bar rises in above the
+   dock (js/ui/wbar.js). One layer moves, straight down, with a solid ground so the page
+   under it does not show through; reduced motion has none of it. */
+var DROP_MS=320,RISE_MS=280;
+function minimise(){
+  var app=document.getElementById("app"),g=null;
+  if(app&&app.animate&&!isReduced()){
+    g=stillCopy(app,60);
+    g.style.background="rgb(var(--bg-rgb))";g.style.minHeight=window.innerHeight+"px";
+    g.style.boxShadow="var(--shadow-float)";g.style.willChange="transform";}
+  V.wbRise=!!g;
+  leaveTo("train");
+  if(!g)return;
+  var dy=Math.max(window.innerHeight,600),end=function(){if(g.parentNode)g.remove();};
+  var a=g.animate([{transform:"translate3d(0,0,0)",opacity:1},{transform:"translate3d(0,"+dy+"px,0)",opacity:.6}],
+    {duration:DROP_MS,easing:"cubic-bezier(.32,0,.67,0)"});
+  a.onfinish=end;a.oncancel=end;setTimeout(end,DROP_MS+300);}
+/* And back: the workout comes up from below, the way it went. */
+function riseIn(){
+  var app=document.getElementById("app");if(!app||!app.animate||isReduced())return;
+  app.animate([{transform:"translate3d(0,48px,0)",opacity:0},{transform:"none",opacity:1}],{duration:RISE_MS,easing:"cubic-bezier(.2,.8,.2,1)"});}
+
 /* What this module answers. app.js calls register() once, at boot, in the order
    the branches are tried in (see registry.js). */
 /* The long press on a held set's Start: LONG_MS with the finger still, then the set is
@@ -113,12 +136,15 @@ if(typeof document!=="undefined"){
 function register(){
   ACT.leavekeep=function(){leaveTo("train");};
   /* The header's ⌄ (views/session.js): put away, saved, without a question. */
-  key("sessmin",function(){if(!S.active)return;tap("light");leaveTo("train");return;});
+  key("sessmin",function(){if(!S.active)return;tap("light");minimise();return;});
   key("sessfinish",function(){if(!S.active)return;W.confirmFinish();return;});
-  /* ⋯ → Discard workout, asked once, in red. */
-  key("sessdiscard",function(){if(!S.active)return;if(V.sheet)closeSheet();
+  /* Finish → Discard workout, asked once, in red (owner, 20 Dec: off the ⋯ sheet). */
+  var askDiscardW=function(){if(!S.active)return;if(V.sheet)closeSheet();
     askConfirm({title:t("Discard this workout?"),icon:"trash",danger:true,body:t("It won't be saved. This can't be undone."),
-      cta:t("Discard workout"),act:"leavediscard",cancel:t("Cancel")});return;});
+      cta:t("Discard workout"),act:"leavediscard",cancel:t("Cancel")});};
+  key("sessdiscard",function(){askDiscardW();return;});
+  /* From the Finish question's red line: that sheet closes first (runAct), then this one opens. */
+  ACT.askdiscard=function(){setTimeout(askDiscardW,0);};
   /* Finishing early is the close button's choice too (owner, 27 Oct): its own question
      follows when sets are left (workout.js confirmFinish). */
   ACT.leavefinish=function(){leaveResume=null;setTimeout(function(){W.confirmFinish();},0);};
@@ -194,7 +220,7 @@ function register(){
     pushNav();startDay(id);
     if(S.active&&!S.active.past){S.active.ready=v;syncDraft();saveDB();render();}
     return;});
-  has("continue",function(){W.resume();return;});
+  has("continue",function(){var min=V.tab==="train"&&V.train==="hub"||!!document.querySelector("#wbar .wbar");W.resume();if(min)riseIn();return;});
   /* Moving between exercises: the segments, the arrows either side of them, and the
      list from the title all slide the new one in from the side it lies on. */
   /* The warm-up: done, skipped, brought back from the ⋯ menu; its ticks and timers,
@@ -235,6 +261,10 @@ function register(){
     var min=id==="w"?0:id==="rpe"?1:id==="st"?0:1;
     var max=id==="rpe"?10:1e6;
     V.draft[id]=Math.min(max,Math.max(min,r1(num(cur)+d1)));
+    /* A sheet's one number (weigh-in, steps): only the field changes, no redraw (owner,
+       20 Dec: with the keypad up, + redrew the sheet and the keypad dropped). */
+    var sf=(id==="bw"||id==="st")&&document.getElementById("in_"+id);
+    if(sf){sf.value=String(V.draft[id]);return;}
     render();return;});
   /* The set card's RPE chips: tapping the chosen one again takes it back, since how a
      set felt is the lifter's to say or leave out. */

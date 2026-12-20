@@ -295,8 +295,8 @@ function register(){
   key("showall",function(){V.showAll=!V.showAll;render();return;});
   key("bwsplit",function(){pushNav();V.tab="train";V.train="bodyweight";render();return;});
   key("bwcat",function(D){pushNav();V.tab="train";V.exm=D.bwcat==="All"?"All":D.bwcat;V.exe="Bodyweight";V.exq="";
-    V.train="library";render();return;});
-  key("bwdiff",function(D){pushNav();V.tab="train";V.exd=D.bwdiff;V.exe="Bodyweight";V.exm="All";V.exq="";V.train="library";render();return;});
+    V.train="library";window.scrollTo(0,0);render();return;});
+  key("bwdiff",function(D){pushNav();V.tab="train";V.exd=D.bwdiff;V.exe="Bodyweight";V.exm="All";V.exq="";V.train="library";window.scrollTo(0,0);render();return;});
   /* The exercise page's tabs: About, History, Progress. */
   key("exdtab",function(D){V.exdTab=D.exdtab;render();return;});
   key("exdetail",function(D){var nm5=D.exdetail;V.exsteps=false;V.exmiss=false;V.exdTab="about";

@@ -7,7 +7,7 @@ import {hb} from "./haptic.js";
 import {nextMeal} from "../engine/meals.js";
 
 /* ============================================================ view state */
-var V={tab:"train",fdate:null,food:null,range:30,exd:null,showAll:false,restPaused:false,restLeft:0,train:"days",dayId:null,sheet:null,sd:null,exq:"",exm:"All",exe:"All",previewId:null,
+var V={tab:"train",wbRise:false,fdate:null,food:null,range:30,exd:null,showAll:false,restPaused:false,restLeft:0,train:"days",dayId:null,sheet:null,sd:null,exq:"",exm:"All",exe:"All",previewId:null,
        logIdx:0,draft:{w:0,r:0,rpe:8},restEnd:0,restTotal:0,chartEx:null,cal:0,fresh:-1,
        /* Date bar state. Progress and Food keep separate selected days on purpose —
           Food scopes its whole screen to one day, Progress scopes only the day-specific
@@ -415,10 +415,14 @@ function ex_isTimed(e){
 /* The period a change is measured over, said the same way on every screen: the
    amount, then "in 9 days". */
 function inDays(n){return n==null?"":n===1?t("in 1 day"):t("in {n} days").replace("{n}",n);}
+var TOUCHED=typeof window!=="undefined"&&(("ontouchstart" in window)||navigator.maxTouchPoints>0);
 function stepperInput(id,val,step,unit,whole){
   return '<div class="steps"><button class="stp" data-stp="'+id+'" data-d="-'+step+'"'
    +' aria-label="'+t("Less")+' '+esc(unit)+'">&minus;</button>'
-   +'<div class="stv"><input class="stn" id="in_'+id+'" type="number" inputmode="'+(whole?'numeric':'decimal')+'" enterkeyhint="done" '
+   /* The weigh-in's and the steps' sheets (bw, st), on a touch screen: the app's keypad types
+      them (js/ui/keypad.js), marked for it from the start, so the phone's keyboard can never
+      come up first, even for a focus from code. The workout's fields keep the phone's. */
+   +'<div class="stv"><input class="stn" id="in_'+id+'" '+(TOUCHED&&(id==="bw"||id==="st")?'type="text" data-type="number" data-im="'+(whole?'numeric':'decimal')+'" inputmode="none"':'type="number" inputmode="'+(whole?'numeric':'decimal')+'"')+' enterkeyhint="done" '
    +(whole?'step="1" min="0" ':'')
    +'value="'+val+'" aria-label="'+esc(unit)+'"><div class="stu">'+unit+'</div></div>'
    +'<button class="stp" data-stp="'+id+'" data-d="'+step+'"'

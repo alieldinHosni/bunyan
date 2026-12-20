@@ -900,6 +900,9 @@ body.kb #wbar{opacity:0;visibility:hidden;transition:opacity var(--m-micro) var(
   transform:translate3d(0,0,0);
   transition:transform var(--dt,var(--m-data)) var(--e-dock-in),scale var(--m-press) var(--e-standard)}
 .wbar.in{animation:wbIn var(--m-comp) var(--e-decel)}
+/* After the ⌄: up from under the dock, once the workout has dropped past it. */
+.wbar.rise{animation:wbRise var(--m-comp) var(--e-decel) var(--m-micro) backwards}
+@keyframes wbRise{from{opacity:0;transform:translateY(calc(100% + var(--dock-h)))}to{opacity:1;transform:none}}
 /* While the dock is away the pill drops into its place, on the dock's own timing. The
    press is scale, a property of its own, so it never interrupts the slide. With
    reduced motion it moves without sliding. */
@@ -918,9 +921,10 @@ body.kb #wbar{opacity:0;visibility:hidden;transition:opacity var(--m-micro) var(
 .wbar-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600}
 .wbar-t{flex:none;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
 .wbar-go{flex:none;font-size:13px;font-weight:700}
-.wbar .ico-chev{flex:none;color:var(--dim)}
+.wbar-play{flex:none;display:grid;place-items:center;width:32px;height:32px;margin-inline-end:-4px;border-radius:50%;background:var(--accent);color:var(--onAccent)}
+.wbar.done .wbar-play{background:var(--onAccent);color:var(--accent)}
 .wbar.done{background:var(--accent);border-color:transparent;color:var(--onAccent);box-shadow:var(--shadow-float),0 0 28px var(--accent-glow)}
-.wbar.done .wbar-k,.wbar.done .ico-chev{color:var(--onAccent)}
+.wbar.done .wbar-k{color:var(--onAccent)}
 .wbar.done .wbar-dot{background:var(--onAccent);box-shadow:0 0 0 4px rgba(255,255,255,.22)}
 @keyframes wbIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes wbPulse{0%,100%{opacity:1}50%{opacity:.35}}
@@ -4901,6 +4905,14 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .wc2-medal svg{width:38px;height:38px;fill:none;stroke:var(--onAccent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wc2-h{margin:0;font-size:28px}
 .wc2-sub{margin:6px 0 20px;color:var(--dim);font-size:15px}
+/* The exercise's Progress tab (owner, 20 Dec): four figures, two to a row; one it has no
+   data for says so, quieter. */
+.exd-pcs{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin:var(--s3) 0 var(--s4)}
+.exd-pc{display:flex;flex-direction:column;gap:4px;padding:var(--s3);border-radius:var(--r4);background:var(--raised);border:1px solid var(--border)}
+.exd-pc b{font-family:var(--display);font-size:20px;font-weight:800}
+.exd-pc span{font-size:12.5px;color:var(--dim)}
+.exd-pc.none b{font-family:inherit;font-size:14px;font-weight:600;color:var(--dim)}
+.exd-none{margin:var(--s4) 0;padding:var(--s4);border-radius:var(--r4);background:var(--raised);color:var(--dim);text-align:center}
 .wc2-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--border);border-radius:var(--r4);
   background:var(--raised);overflow:hidden}
 .wc2-stats>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 6px}
@@ -6998,8 +7010,18 @@ html[data-palette] .asnum-u .aschip{min-height:32px;padding:0 var(--s3);font-siz
 /* What to bring up: the body, the picks lit, a muscle a tap. */
 .asfbody{margin:var(--s2) 0 var(--s4);padding:var(--s4) var(--s4) var(--s3);border-radius:var(--r4);background:var(--raised)}
 .asfbody .bmap{max-width:300px;margin:0 auto}
+/* The chips and the whole figure on one screen (owner, 20 Dec: "I need to either see the
+   buttons or the body"): smaller chips, the figure held to what is left of the height. */
+html[data-palette] .as .asfchips .aschip{min-height:38px;padding:0 var(--s3);font-size:14px}
+.asfbody{padding:var(--s3) var(--s3) var(--s2)}
+.asfbody .bmap.asfig{width:auto;max-width:100%;height:min(300px,calc(100svh - 610px));min-height:180px;display:block}
 .asfig .m[data-asm]{cursor:pointer;transition:fill var(--m-quick)}
 .asfig .m.p{fill:var(--accent)}
+/* A muscle's picture turning over to the side its pick is on: a half turn on its upright axis. */
+.bmap.bmflip{animation:bmFlip var(--m-comp) var(--e-decel);transform-origin:50% 50%}
+@keyframes bmFlip{from{transform:perspective(600px) rotateY(-90deg);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.bmap.bmflip{animation:none}}
+body.noanim .bmap.bmflip{animation:none}
 .asfbody.full .asfig .m[data-asm]:not(.p){opacity:.55}
 .asfbody-k{direction:ltr;display:flex;justify-content:space-around;max-width:300px;margin:var(--s2) auto 0;font-size:13px;font-weight:600;color:var(--dim)}
 /* A choice with a picture: the icon or the bars at its start, the name beside it. */
@@ -7092,6 +7114,11 @@ details.zcard[open]>summary{margin-bottom:var(--s2)}
 #app .pghead.stuck{background:rgb(var(--bg-rgb));box-shadow:0 1px 0 var(--hair)}
 #app .pghead.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:rgb(var(--bg-rgb))}
 #app .pghead .pgrange{margin-top:var(--s2)}
+/* Every view starts the same distance under the held header (owner, 20 Dec: Overview's
+   and Habits' first cards had their own top margins, 8 and 24 px, so a swipe in or out
+   of them moved the page under the bar and the browser's scroll anchoring moved the bar). */
+#app .psec[data-pswipe="ptab"]{overflow-anchor:none}
+#app .psec[data-pswipe="ptab"]>:first-child{margin-top:0}
 /* A list to tick in the assessment (3.37: the health questions, conditions, the squat check):
    one card, rows with a hairline between, the name at the start, a check at the end. */
 .aslist{border-radius:var(--r4);background:var(--raised);overflow:hidden}
@@ -7111,7 +7138,7 @@ details.ashow>summary{list-style:none;display:flex;align-items:center;gap:var(--
 details.ashow>summary::-webkit-details-marker{display:none}
 details.ashow .zc-q{width:24px;height:24px;font-size:13px}
 /* What to bring up (3.37, the other app's way): the muscles as chips, centred, then the body. */
-.asfchips{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);margin:var(--s3) 0 var(--s4)}
+.asfchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:var(--s2) 0 var(--s3)}
 details.asparts-d{margin-top:var(--s2)}
 details.asparts-d>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 details.asparts-d>summary::-webkit-details-marker{display:none}

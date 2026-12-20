@@ -12,7 +12,7 @@
 import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
-import {bodySvg, bodyView, shapeOwner} from "../../data/bodymap.js";
+import {bodySvg, bodyView, classes, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, LEVELS, splitCandidates} from "../../engine/plan.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
@@ -71,7 +71,11 @@ var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told
   ["dizzy","Dizziness that cost you your balance, or fainting, in the last 12 months"],["chronic","Another long-term condition a doctor diagnosed"],
   ["meds","Medication prescribed for a long-term condition"],["joint","A bone, joint or muscle problem in the last year that activity could worsen"],
   ["supervised","A doctor said to exercise only under medical supervision"]];
-var STEPS=["intro","you","goal","level","week","gear","focus","life","limits","health","food","sleep","result"];
+/* One question a page (owner, 20 Dec, from the other app): "level" and "lapse", "sleep" and
+   "stress" were two to a page. A single choice moves on by itself once tapped (AUTO,
+   handlers/coach.js); Back goes to the one before. */
+var STEPS=["intro","you","goal","level","lapse","week","gear","focus","life","limits","health","food","sleep","stress","result"];
+var AUTO={level:1,lapse:1,gear:1,job:1,sleep:1,stress:1};
 /* The muscles someone can ask to bring up (up to FOCUS_MAX), and the big lifts someone
    can say they will not do: those are hidden from the plan, as the ⋯ menu's "Never
    suggest" would, and the week is built without them. */
@@ -245,7 +249,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["you","goal","level"]],["Your week",["week","gear","focus","life"]],["Your body",["limits","health","food","sleep"]]];
+var GROUPS=[["You",["you","goal","level","lapse"]],["Your week",["week","gear","focus","life"]],["Your body",["limits","health","food","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 function stepsHead(s){
   var g=groupOf(s);
@@ -308,14 +312,28 @@ function body(a){
        an inconsistent year and six months almost off"): the skill stays, the fitness and the
        habit need rebuilding. The plan starts at phase 1 again, weights are found afresh after
        a long gap, and food starts from habits before numbers. */
-    h+=lbl(t("Training lately"))+chips("lapse",[["steady",t("Steady")],["patchy",t("On and off this past year")],["off",t("Mostly off for months")]],a.lapse||"steady");
+  }
+  else if(s==="lapse"){
+    h+=q(t("Training lately"));
+    var lp=a.lapse||"steady";
+    h+='<div class="ascards">'+card("lapse","steady",t("Steady"),"",lp==="steady",bars(3))
+     +card("lapse","patchy",t("On and off this past year"),"",lp==="patchy",bars(2))
+     +card("lapse","off",t("Mostly off for months"),"",lp==="off",bars(1))+'</div>';
   }
   else if(s==="week"){
     h+=q(t("Your week"),t("What you can keep up on a normal week, not your best one."));
     var fixed=(a.wd||[]).length>=2;
     /* The textbook's sessions a week for this much experience (acute-variables), marked on
        the days it covers, a word on the chip in place of a sentence under them. */
-    var fr=KB.frequency(a.level),pw=fr&&fr.per;
+    /* Read from the answers so far (owner, 20 Dec: "should be smart … based on my goal and the
+       assessment"): the book's sessions a week go by training status, and a status is what you
+       can do now, not what you once did. Mostly off for months, you train a status down until
+       you are back (advanced → intermediate → beginner); on and off, an advanced lifter trains
+       as an intermediate. The book gives no frequency by goal, so the goal does not move it. */
+    var lvNow=a.level;
+    if(a.lapse==="off")lvNow={advanced:"experienced",experienced:"new",some:"new"}[a.level]||a.level;
+    else if(a.lapse==="patchy"&&a.level==="advanced")lvNow="experienced";
+    var fr=KB.frequency(lvNow),pw=fr&&fr.per;
     var lo=pw?(pw.min!=null?pw.min:Math.min(pw.totalBody||3,pw.split||4)):0,hi=pw?(pw.max!=null?pw.max:Math.max(pw.totalBody||3,pw.split||4)):0;
     var dcur=fixed?a.wd.length:a.days;
     /* One row a choice, as the other app asks it (owner, 19 Dec: the word did not fit under
@@ -355,7 +373,8 @@ function body(a){
        muscle brought up, every one its share), and the body under them with the picks lit;
        a muscle on the body is a tap too. A chip is on when the muscle or any part of it is
        picked; tapped then, the muscle and its parts come off. */
-    var flit={};fo.forEach(function(id){flit[id]="p";});
+    /* Full body lights the whole figure (owner, 20 Dec); otherwise the picks, parts as their muscle. */
+    var flit={};if(fo.length)fo.forEach(function(id){flit[id]="p";});else FOCUS.forEach(function(x){flit[x[0]]="p";});
     var fm=FOCUS.map(function(x){return x[0];}),tp=function(side){return function(sh){var m=shapeOwner(sh,side,fm);return m?'data-asm="focus|'+m+'"':"";};};
     h+='<div class="asfchips" aria-live="polite">'
      +'<button class="aschip'+(fo.length?'':' on')+'" data-asnone="focus" aria-pressed="'+!fo.length+'">'+esc(t("Full body"))+'</button>'
@@ -369,13 +388,18 @@ function body(a){
        half of the body, the muscle lit) and what it is in plain words; a row opens to the
        muscle drawn larger and its parts as cards, each with its anatomical name, where
        it is and what trains it, the parts picked lit on the drawing. */
-    var fig=function(m,lit,cls){var mm=MUS[m]||["f","upper"];
-      var side=lit&&Object.keys(lit).some(function(k){return k==="Calves.tib";})&&!lit["Calves.seated"]&&!lit["Calves.standing"]&&!lit.Calves?"f":mm[0];
-      return bodyView(lit,side,mm[1],"",cls);};
+    /* A muscle's picture faces the side its picks are drawn on (owner, 20 Dec: "the figure
+       is showing the back side when I click quads"): the shin and the front delts face
+       forward, the soleus and the rear delts away. When a pick turns it over, it flips on
+       its upright axis to the new side (.bmflip, index.html). */
+    var fig=function(m,lit,cls){var mm=MUS[m]||["f","upper"],c=classes(lit),hf=Object.keys(c.f).length,hb=Object.keys(c.b).length;
+      var side=hf&&!hb?"f":hb&&!hf?"b":mm[0],k=m+(cls||""),was=(V.fside=V.fside||{})[k];V.fside[k]=side;
+      return bodyView(lit,side,mm[1],"",(cls||"")+(was&&was!==side?" bmflip":""));};
     h+=REGIONS.map(function(rg){
       return '<section class="asreg"><h3>'+esc(t(rg[0]))+'</h3>'+rg[1].map(function(m){
         var ps=partsOf(m),whole=fo.indexOf(m)>=0,mine=fo.filter(function(f){return f.indexOf(m+".")===0;}),on=whole||mine.length;
-        var lit={};if(mine.length)mine.forEach(function(f){lit[f]="p";});else lit[m]="p";
+        /* The row's picture agrees with the big figure: lit when picked, a shade when not. */
+        var lit={};if(mine.length)mine.forEach(function(f){lit[f]="p";});else lit[m]=whole?"p":"s";
         var full=!on&&picked.length>=FOCUS_MAX,sub=MUS[m]?t(MUS[m][2]):"";
         var state=whole?t("All of it"):mine.map(function(f){return t(partLabel(f));}).join(t(", "));
         var head='<span class="asfm-fig">'+fig(m,lit)+'</span><span class="asfm-t"><span class="asfm-n">'+esc(focusName(m))+'</span>'
@@ -454,7 +478,13 @@ function body(a){
     h+='<div class="aschips">'+[[5,t("Under 6 hours")],[6.5,t("6 to 7 hours")],[8,t("7 to 9 hours")],[9.5,t("More than 9")]].map(function(x){
       var on=String(a.sleep)===String(x[0]),rec=sl&&x[0]>=sl.min&&x[0]<=sl.max;
       return '<button class="aschip'+(on?' on':'')+(rec?' rec':'')+'" data-as="sleep|'+x[0]+'" aria-pressed="'+on+'">'+esc(x[1])+(rec?'<small>'+esc(t("Recommended"))+'</small>':'')+'</button>';}).join("")+'</div>';
-    h+=lbl(t("Stress from work and life, lately"))+chips("stress",[["low",t("Low")],["normal",t("Normal")],["high",t("High")]],a.stress||"normal");
+  }
+  else if(s==="stress"){
+    h+=q(t("Stress from work and life, lately"));
+    var st=a.stress||"normal";
+    h+='<div class="ascards">'+card("stress","low",t("Low stress"),"",st==="low",bars(1))
+     +card("stress","normal",t("Normal stress"),"",st==="normal",bars(2))
+     +card("stress","high",t("High stress"),"",st==="high",bars(4))+'</div>';
   }
   else if(s==="result")h+=result(a);
   return h;}
@@ -609,7 +639,7 @@ function vAssess(){
     /* Checked on Next rather than by disabling it: typing must not redraw the screen. */
     h+='<div class="as-nav">'
      +(a.step>0?'<button class="btn g" data-asback="1">'+t("Back")+'</button>':'')
-     +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="sleep"||a.only?"See my plan":"Next")+'</button></div>';}
+     +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="stress"||a.only?"See my plan":"Next")+'</button></div>';}
   return h;}
 
-export {activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+export {AUTO, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

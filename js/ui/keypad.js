@@ -142,6 +142,11 @@ function initKeypad(){
     var el=ev.target&&ev.target.closest&&ev.target.closest("input");
     if(isNum(el))mark(el);},{passive:true,capture:true});
   document.addEventListener("focusin",function(ev){if(isNum(ev.target))open(ev.target);});
+  /* The field's own − and + (view.js stepperInput) with the keypad up: the focus the tap
+     takes is given back to the field, so the keypad stays and the sheet does not move. */
+  document.addEventListener("pointerdown",function(ev){
+    var b=field&&ev.target&&ev.target.closest&&ev.target.closest(".stp");
+    if(b&&box(b)===box(field))lastKey=Date.now();},true);
   document.addEventListener("focusout",function(ev){
     if(ev.target!==field)return;
     var el=field;

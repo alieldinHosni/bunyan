@@ -2,7 +2,8 @@
    While a workout is running and you are on another tab, a slim bar above the dock
    says so and takes you back to it: the day and its clock, the rest counting down,
    or that the rest is over. On the Train tab the logger is the screen itself, so the
-   bar is not shown there.
+   bar is not shown there, unless the workout was put away with its ⌄ (V.train "hub",
+   owner 20 Dec: the workout drops down and waits at the foot of the next page).
 
    Like the dock it is its own element beside #app, so the page transition cannot
    carry it. It is rebuilt only when what it says changes (working, resting, rest
@@ -16,7 +17,7 @@ import {mmss, overText, sessionClock} from "./views/session.js";
 
 function mode(){
   var a=S.active;
-  if(!a||V.tab==="train")return "";
+  if(!a||(V.tab==="train"&&V.train!=="hub"))return "";
   if(V.restDone)return "done";
   if(V.restEnd>Date.now()||V.restPaused)return "rest";
   return "work";}
@@ -44,15 +45,17 @@ function syncWbar(){
   if(host.getAttribute("data-k")!==key){
     /* It slides in when it appears, not every time what it says changes. */
     var fresh=!host.firstChild;
+    /* Put away with the ⌄: it rises in after the workout has dropped (handlers/session.js). */
     host.setAttribute("data-k",key);
-    host.innerHTML='<button type="button" class="wbar '+m+(fresh?' in':'')+'" data-go="train" aria-label="'
+    host.innerHTML='<button type="button" class="wbar '+m+(fresh?(V.wbRise?' rise':' in'):'')+'" data-continue="1" aria-label="'
       +esc(kick+", "+name+". "+t("Back to your workout"))+'">'
       +'<span class="wbar-dot" aria-hidden="true"></span>'
       +'<span class="wbar-k" aria-hidden="true">'+esc(kick)+'</span>'
       +'<span class="wbar-n" aria-hidden="true">'+esc(name)+'</span>'
       +(m==="done"&&!V.restOver?'<span class="wbar-go" aria-hidden="true">'+esc(t("Next set"))+'</span>'
         :'<span class="wbar-t num" id="wbarT" dir="ltr" aria-hidden="true"></span>')
-      +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
+      +'<span class="wbar-play" aria-hidden="true"><span class="ico ico-play"></span></span></button>';}
+  V.wbRise=false;
   paintWbar();}
 
 export {syncWbar};

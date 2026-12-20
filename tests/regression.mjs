@@ -340,7 +340,7 @@ await test("a rest day follows a full-body session",async page=>{
 
 await test("tab taps do not grow the browser history",async page=>{
   const h0=await page.evaluate(()=>history.length);
-  for(let i=0;i<10;i++){await coach(page,"train","exercises");await page.tap('[data-train="library"]');await tapTab(page,"train");}
+  for(let i=0;i<10;i++){await coach(page,"train","programs");await page.evaluate(()=>document.querySelector('#app .tpill[data-bwcat]').click());await pause(page,200);await tapTab(page,"train");}
   await pause(page,500);
   const h1=await page.evaluate(()=>history.length);
   if(h1-h0>2)throw new Error("grew by "+(h1-h0));
@@ -701,6 +701,19 @@ await test("Training's week rail: tomorrow shows its plan, Today returns to now"
   eq(await ev(page,"[V.tdate,V.twkBase]"),[null,null]);
   eq(await page.$$eval('.wkr [data-wktoday]',a=>a.length),0,"Today is hidden on today");
 });
+await test("Minimise (owner, 20 Dec, from the other app): the ⌄ drops the workout down off the screen, Training is under it, and the workout bar rises in above the dock; the bar's tap brings the workout back up; nothing left behind",async page=>{
+  await startWorkout(page);
+  await page.tap('[data-sessmin]');await pause(page,60);
+  const mid=await page.evaluate(()=>{const g=document.querySelector("body>.stillcopy"),a=g&&g.getAnimations()[0];
+    return [!!g,a?a.effect.getKeyframes().slice(-1)[0].transform:null];});
+  eq(mid[0],true,"the workout's copy is moving");
+  if(!/translate3d\(0(px)?, ?\d+px/.test(mid[1]||""))throw new Error("not straight down: "+mid[1]);
+  await pause(page,700);
+  eq(await ev(page,"[V.tab,V.train,document.querySelectorAll('.stillcopy').length,!!document.querySelector('#wbar .wbar[data-continue]'),document.body.classList.contains('wb')]"),["train","hub",0,true,true],"Training, the bar above the dock, no copy left");
+  eq(await page.evaluate(()=>{const b=document.querySelector("#wbar .wbar").getBoundingClientRect(),d=document.querySelector("nav .dock").getBoundingClientRect();return b.bottom<=d.top+1&&b.height>0;}),true,"the bar sits above the dock");
+  await page.tap('#wbar .wbar');await pause(page,600);
+  eq(await ev(page,"[V.tab,V.train,!document.getElementById('wbar').firstChild,!!document.querySelector('#app [data-sessmin]')]"),["train","days",true,true],"back in the workout, the bar gone");
+},{prefs:{anim:true}});
 await test("My program edits the active program in place",async page=>{
   await coach(page,"train","program");
   const n=await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.length");
@@ -709,8 +722,9 @@ await test("My program edits the active program in place",async page=>{
 });
 await test("workout bar: the clock on other tabs, rest counts down there, rest over, and back to the workout",async page=>{
   await startWorkout(page);
-  eq(await page.$eval('#wbar',e=>!e.firstChild),true,"not on Train");
+  eq(await page.$eval('#wbar',e=>!e.firstChild),true,"not on the workout");
   await leaveWorkout(page);
+  eq(await page.$eval('#wbar',e=>!!e.firstChild),true,"on Training once put away");
   await tapTab(page,"progress");await pause(page,1200);
   if(!/Workout/i.test(await page.$eval('#wbar',e=>e.innerText)))throw new Error("no bar on Progress");
   eq(await ev(page,"document.body.classList.contains('wb')"),true);
@@ -1506,7 +1520,8 @@ async function dockTest(page,slide){
   }
 }
 await test("Press: a finger starting a scroll never flashes what it lands on; a held press and a quick tap still show",async(page,env)=>{
-  await coach(page,"train","exercises");await pause(page,500);
+  /* Training's Log cardio tile (3.38: the library's tiles are gone). The quick tap opens its sheet. */
+  await tapTab(page,"train");await pause(page,500);
   const cdp=await env.ctx.newCDPSession(page);
   const touch=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
   /* The tile sits on a page that scrolls: aim at it afresh before each gesture. */
@@ -1760,7 +1775,7 @@ await test("The workout, simpler: ⋯ holds only what is nowhere else; finishing
   await page.tap('[data-sessmore]');await pause(page);
   const items=await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0]));
   /* WP-3: the coach moved from the header into ⋯. */
-  eq(items,["sheet","coachopen","note","wuopen","hurt","rmlive","sessdiscard"],"the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove, and discarding the workout (3.37): nothing that has its own button");
+  eq(items,["sheet","coachopen","note","wuopen","hurt","rmlive"],"the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove: nothing that has its own button (discarding is Finish's, 20 Dec)");
   if(await page.$('#sheet [data-finish],#sheet [data-discard],#sheet [data-exdetail],#sheet [data-plates],.sess [data-coachopen]'))throw new Error("a duplicate in ⋯");
   if(await page.$('.sess .quiet'))throw new Error("the quiet links are still under the workout");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page);
@@ -1944,7 +1959,7 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   await go("focus");
   for(const m of ["Chest","Back","Glutes","Calves"])await focusTap(page,m),await pause(page,150);
   eq(await ev(page,"V.asd.focus"),["Chest","Back","Glutes","Calves"],"as many to bring up as wanted (3.37)");
-  await go("sleep");
+  await go("stress");
   await page.tap('[data-as="stress|high"]');await pause(page,150);
   /* 3.35: no sentence under the choice; what high stress does is in the plan it builds (below). */
   await go("result");
@@ -2156,7 +2171,7 @@ await test("Assessment: first run opens it; answers become targets and training 
   await page.fill('#as_age','31');await page.fill('#as_height','178');await page.fill('#as_weight','84');
   await page.tap('[data-asnext]');await pause(page,200);
   await page.tap('[data-asgoal="recomp"]');await pause(page,150);
-  for(let i=0;i<4;i++){await page.tap('[data-asnext]');await pause(page,150);}
+  for(let i=0;i<5;i++){await page.tap('[data-asnext]');await pause(page,150);}
   /* What to bring up, and a lift they will not do: the week is built with both. */
   if(!(await page.$('[data-asm="focus|Back"]')))throw new Error("no focus step after where you train");
   await focusTap(page,"Back");await pause(page,150);
@@ -2169,7 +2184,8 @@ await test("Assessment: first run opens it; answers become targets and training 
   await page.tap('[data-asnext]');await pause(page,150);
   await page.tap('[data-asm="avoid|nuts"]');await pause(page,150);
   /* The first run builds the plan in front of them (WP-6), a line per engine call, then the result. */
-  await page.tap('[data-asnext]');await pause(page,150);await page.tap('[data-asnext]');await pause(page,800);
+  /* Food, sleep, then stress (its own page since 20 Dec). */
+  await page.tap('[data-asnext]');await pause(page,150);await page.tap('[data-asnext]');await pause(page,150);await page.tap('[data-asnext]');await pause(page,800);
   for(let i=0;i<30&&!(await page.$('[data-asuse]'));i++)await pause(page,200);
   if(!(await page.$('[data-asuse]')))throw new Error("no result screen");
   for(let i=0;i<20&&!(await page.$('.as-meals'));i++)await pause(page,250);
@@ -2304,10 +2320,24 @@ await test("Coach in a live workout: the session comes first — 'what now?', 'h
   a=await askIt("how much protein should I eat today?");
   if(/This workout/.test(a))throw new Error("food went to the workout: "+a.slice(0,200));
 });
+await test("Assessment, one question a page (owner, 20 Dec): a single choice moves on by itself once tapped, its pick shown first; Back returns to it with the pick kept; a list to tick waits for Next",async page=>{
+  await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:34,height:180,weight:82,days:3,wd:[],goal:"gain"});V.asd.step=A.STEPS.indexOf("level");V.assess=true;(await import("/js/ui/render.js")).render();});
+  await pause(page,300);
+  const at=()=>page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;return A.STEPS[V.asd.step];});
+  await page.tap('#app [data-as="level|some"]');await pause(page,80);
+  eq([await at(),await page.$eval('#app [data-as="level|some"]',e=>e.getAttribute("aria-pressed"))],["level","true"],"the pick shows first");
+  await pause(page,500);eq(await at(),"lapse","then the next question");
+  await page.tap('#app [data-as="lapse|patchy"]');await pause(page,600);eq(await at(),"week","and on");
+  await page.tap('#app [data-asback]');await pause(page,300);
+  eq([await at(),await page.$eval('#app [data-as="lapse|patchy"]',e=>e.getAttribute("aria-pressed"))],["lapse","true"],"Back: the question again, its pick kept");
+  await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;V.asd.step=A.STEPS.indexOf("health");(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap('#app [data-asnone="health"]');await pause(page,600);eq(await at(),"health","a list to tick waits for Next");
+});
 await test("Coming back: an experienced lifter mostly off for months gets a phase-1 block now, a 'Coming back' card, and old weights not suggested after six weeks",async page=>{
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V,st=await import("/js/state.js");
     st.S.block={start:"2025-01-04"};
-    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:34,height:180,weight:92,days:4,wd:[],goal:"recomp",level:"experienced"});V.asd.step=A.STEPS.indexOf("level");V.assess=true;(await import("/js/ui/render.js")).render();});
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:34,height:180,weight:92,days:4,wd:[],goal:"recomp",level:"experienced"});V.asd.step=A.STEPS.indexOf("lapse");V.assess=true;(await import("/js/ui/render.js")).render();});
   await pause(page,300);
   await page.tap('[data-as="lapse|off"]');await pause(page,200);
   /* 3.35: no sentence under the choice (owner, 19 Dec); what coming back changes is the block and the card below. */
@@ -2961,8 +2991,8 @@ await test("Back (owner, 4 Nov): the phone's own back swipe has already slid the
   /* The arrow (3.36, owner 19 Dec: "the pages bounce left and right"): no copy of the old page;
      the new one comes in from a little to the side and from clear, held clear until it does. */
   const ar=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
-    res([!!document.querySelector(".stillcopy"),a.style.opacity,!!k&&+k[0].opacity===0&&/translateX\(-24px\)/.test(k[0].transform)]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
-  eq(ar,[false,"0",true],"the arrow: the page alone, in from the left side, held clear at its start");
+    res([!!document.querySelector(".stillcopy"),a.style.opacity,!!k&&+k[0].opacity===0.55&&!k[0].transform]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
+  eq(ar,[false,"0.55",true],"the arrow: the page alone, up from part seen, in place (20 Dec: from clear it flashed)");
   await pause(page,900);
   eq(await ev(page,"[V.fplan,document.getElementById('app').style.transform||'',document.getElementById('app').style.opacity||'',document.getElementById('app').getAnimations().length,!!document.querySelector('.stillcopy')]"),["plan","","",0,false],"landed, nothing left held");
 });
@@ -4435,7 +4465,7 @@ await test("Plan check (owner, 9 Nov review): a part asked for that the week no 
 });
 await test("Body and food round (owner, 10 Nov): muscles by region with their parts and a picks summary; forearms and inner thighs built into the week; six kitchens and liked foods by kind; InBody in two steps; Progress with no loose words",async page=>{
   /* The muscle picker: regions, rows that open to their parts, the picks at the top. */
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();V.asd.step=6;V.asd.focus=[];(await import("/js/ui/render.js")).render();});
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();V.asd.step=7;V.asd.focus=[];(await import("/js/ui/render.js")).render();});
   await pause(page,600);
   /* 3.37: the muscles as chips over the body; their parts under "Parts of a muscle". */
   eq(await ev(page,"[document.querySelectorAll('#app .asreg').length,document.querySelectorAll('#app .asfm-d').length,document.querySelectorAll('#app .asfchips .aschip').length]"),[4,11,13],"four regions with a row for each muscle with parts; Full body and the twelve as chips");
@@ -4451,20 +4481,20 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   await page.evaluate(()=>{const c=document.querySelector('#app .asreg [data-asm="focus|Forearms"]');c.closest("details").open=true;});
   eq(await ev(page,"[document.querySelectorAll('#app .asfm-fig .bmap').length,document.querySelectorAll('#app .asfm-d[open] .aspart').length,document.querySelector('#app .asfm-d[open] .aspart.on b').textContent]"),[12,4,"Grip"],"a figure on every muscle; the opened one's parts as cards");
   /* Equipment: the three, or exactly what is there. */
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.asd.step=5;V.asd.gear="bw";V.asd.gearx=null;(await import("/js/ui/render.js")).render();});await pause(page,400);
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.asd.step=6;V.asd.gear="bw";V.asd.gearx=null;(await import("/js/ui/render.js")).render();});await pause(page,400);
   await page.tap('#app [data-asm="gearx|Barbell"]');await pause(page,250);
   await page.tap('#app [data-asm="gearx|Dumbbell"]');await pause(page,250);
   eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");return [V.asd.gear,A.gearOf(V.asd)];}),["custom",["Barbell","Dumbbell","Bodyweight"]],"a barbell and dumbbells, and the body");
   await page.tap('#app [data-as="gear|gym"]');await pause(page,250);
   eq(await ev(page,"[V.asd.gear,V.asd.gearx,document.querySelectorAll('#app [data-asm^=\"gearx|\"].on').length]"),["gym",null,6],"a gym: every kind on");
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.asd.step=6;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.asd.step=7;(await import("/js/ui/render.js")).render();});await pause(page,300);
   /* The week built for forearms and inner thighs holds work for both. */
   const wk=await page.evaluate(async()=>{const st=await import("/js/state.js"),Pl=await import("/js/engine/plan.js"),X=await import("/js/data/exercises.js");
     const S=st.S;S.profile.goal="gain";S.profile.goals2=[];S.profile.days=4;S.profile.wd=[];S.profile.focus=["Forearms","Adductors","Hamstrings.curl"];S.gear=null;Pl.buildPlan();
     const ex=[].concat(...st.split().days.map(d=>d.ex.map(e=>e.name)));return [ex.some(n=>X.muscleOf(n)==="Forearms"),ex.some(n=>X.muscleOf(n)==="Adductors"||/adduct/i.test(n)),ex.some(n=>/leg curl|nordic|glute.?ham/i.test(n))];});
   eq(wk,[true,true,true],"forearms, inner thighs and a hamstring curl in the week");
   /* Six kitchens; liked foods by kind, folded past eight. */
-  await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));const V=(await import("/js/ui/view.js")).V;V.asd.step=10;(await import("/js/ui/render.js")).render();});
+  await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));const V=(await import("/js/ui/view.js")).V;V.asd.step=11;(await import("/js/ui/render.js")).render();});
   await pause(page,600);
   eq(await ev(page,"[...document.querySelectorAll('#app [data-as^=\"style|\"]')].map(b=>b.dataset.as.split('|')[1])"),["egy","lev","gulf","med","intl","mixed"],"six kitchens");
   eq(await ev(page,"[document.querySelectorAll('#app .aslk').length>=4,document.querySelectorAll('#app .aslk-more').length>=3]"),[true,true],"liked foods by kind, the rest folded");
@@ -4720,7 +4750,10 @@ await test("Assessment look (3.35): height and weight on a ruler that writes the
   const nav=await page.$eval('#app .as-nav',e=>[getComputedStyle(e).position,Math.round(e.getBoundingClientRect().bottom)<=innerHeight]);
   eq(nav,["sticky",true],"Next is held in reach");
   await go("focus");
-  eq(await page.$$eval('#app .asfig path.p',a=>a.length),0,"nothing lit before a pick");
+  /* No pick is Full body (owner, 20 Dec): the whole figure lit, Full body on. */
+  eq(await page.evaluate(()=>[document.querySelectorAll('#app .asfig path.p').length===document.querySelectorAll('#app .asfig path[data-asm]').length,document.querySelector('#app [data-asnone="focus"]').getAttribute("aria-pressed")]),[true,"true"],"Full body before a pick: the whole figure lit");
+  /* The chips and the whole figure fit on one screen. */
+  eq(await page.evaluate(()=>{const f=document.querySelector('#app .asfig').getBoundingClientRect(),c=document.querySelector('#app .asfchips').getBoundingClientRect();return [c.top>=0,f.bottom<=innerHeight];}),[true,true],"chips and figure in view together");
   await page.$eval('#app .asfig .bm-f path[data-asm="focus|Chest"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
   await page.$eval('#app .asfig .bm-b path[data-asm="focus|Glutes"]',e=>e.dispatchEvent(new MouseEvent("click",{bubbles:true})));await pause(page,250);
   eq(await ev(page,"V.asd.focus"),["Chest","Glutes"],"a muscle on the figure is a pick");
@@ -4863,9 +4896,23 @@ for(const [lang,h] of [["en",844],["en",667],["ar",667]])await test("Toast: a re
   if(h<844)eq(await page.evaluate(()=>document.querySelector(".toast").classList.contains("top")),true,"said at the top");
   if(lang==="ar")eq(await page.evaluate(()=>document.documentElement.dir),"rtl","in RTL");
 },{prefs:Object.assign({autorest:false},lang==="ar"?{lang:"ar"}:{})});
+await test("Discard (owner, 20 Dec): not on the workout's ⋯ sheet; Finish asks it, a red line under Finish now, asked once more in red, and the workout is gone",async page=>{
+  await startWorkout(page);
+  await page.tap('[data-sessmore]');await pause(page,500);
+  eq(await page.$$eval('#sheet [data-sessdiscard]',a=>a.length),0,"not on the ⋯ sheet");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,700);
+  await page.tap('[data-sessfinish]');await pause(page,500);
+  eq(await page.$eval('#sheet .cf-alt',e=>[e.textContent,e.classList.contains("bad")]),["Discard workout",true],"Finish's question has Discard, in red");
+  await page.tap('#sheet .cf-alt');await pause(page,600);
+  eq(await page.$eval('#sheet h2',e=>e.textContent),"Discard this workout?","asked once more");
+  await page.tap('#sheet [data-confirmok]');await pause(page,600);
+  eq(await ev(page,"[!!S.active,V.tab,V.sheet]"),[false,"train",null],"thrown away, back on Training");
+},{prefs:{autorest:false}});
 await test("Toast: with the discard-workout question open, a toast covers none of its buttons",async page=>{
   await startWorkout(page);
-  await page.tap('[data-sessmore]');await pause(page,500);await page.tap('#sheet [data-sessdiscard]');await pause(page,500);
+  /* Finish with nothing logged is the discard question (20 Dec: Discard is Finish's). */
+  await page.tap('[data-sessfinish]');await pause(page,500);
   if(!(await page.$("#sheet .btn")))throw new Error("the discard question has no buttons");
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).toast("Saved",()=>{});});await pause(page,300);
   eq(await toastClear(page,"#sheet .btn"),"clear","the toast and the sheet's buttons");
@@ -5280,7 +5327,7 @@ await test("WP-3 workout page: estimated maxes are said to the half kilo and as 
   await page.tap('#sheet [data-exdtab="prog"]');await pause(page,400);
   const txt=await page.$eval("#sheet",e=>e.textContent);
   if(/1RM/.test(txt))throw new Error("a max not called an estimate");
-  const nums=await page.$$eval("#sheet .wc2-stats div",a=>a.filter(d=>/estimated max/.test(d.textContent)).map(d=>parseFloat(d.querySelector("b").textContent)));
+  const nums=await page.$$eval("#sheet .exd-pc:not(.none)",a=>a.filter(d=>/Estimated max/.test(d.textContent)).map(d=>parseFloat(d.querySelector("b").textContent.replace(/[^\d.]/g,""))));
   if(!nums.length||nums.some(x=>x*2!==Math.round(x*2)))throw new Error("estimated maxes: "+JSON.stringify(nums));
 });
 await test("WP-3 workout page: the hold's long press is said once in a guide on the page",async page=>{
@@ -5569,7 +5616,7 @@ await test("First run (WP-6): three welcome cards that swipe, then Build my plan
   await page.tap('.kpad [data-kp="done"]').catch(()=>{});await pause(page,300);
   await page.tap('#app [data-asnext]');await pause(page,250);
   eq(await page.$eval('#app .as-steps li.on',e=>e.textContent),"You","the goal is still You");
-  for(let i=0;i<9;i++){await page.tap('#app [data-asnext]');await pause(page,150);}
+  for(let i=0;i<11;i++){await page.tap('#app [data-asnext]');await pause(page,150);}
   eq(await page.$eval('#app .as-steps li.on',e=>e.textContent),"Your body","the last question: Your body");
   /* The reveal: each line goes in as its call returns; the plan after the last. */
   await page.evaluate(()=>{window.__b=[];new MutationObserver(()=>{const l=document.querySelectorAll("#app .asb-l li");
@@ -6783,7 +6830,8 @@ await test("Warm-up pictures: drills the library shot under another name use its
 await test("Steps: tap the number and type any count (456); Done saves it; the buttons still step by 500",async page=>{
   await tapTab(page,"train");await pause(page);await page.evaluate(()=>window.scrollTo(0,0));
   await page.$eval('.htile.steps',e=>e.click());await pause(page,400);
-  eq(await page.$eval('#in_st',e=>[e.type,e.inputMode]),["number","numeric"],"a number field with the plain pad");
+  /* The app's keypad types it on a touch screen (20 Dec): marked for it from the start, whole numbers. */
+  eq(await page.$eval('#in_st',e=>[e.getAttribute("data-type"),e.getAttribute("data-im"),e.inputMode]),["number","numeric","none"],"a number field for the app's keypad, whole numbers");
   await page.tap('#in_st');await pause(page,150);
   await page.keyboard.type("456");await pause(page,100);
   await page.keyboard.press("Enter");await pause(page,400);
@@ -6827,16 +6875,16 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
 await test("Plan pages (3.36, owner 19 Dec: the pages bounced left and right): opening one, only the new page moves, in from a little to the right and from clear, with no copy of the old; back from the left; a tab tap slides its tabs; a tab change is its own; reduced motion has none",async page=>{
   await tapTab(page,"train");await pause(page,600);
   const move=()=>page.evaluate(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
-    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0&&+k[1].opacity===1,k?k[0].transform:null];});
+    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0.55&&+k[1].opacity===1,k?k[0].transform||null:null];});
   await page.tap('.pgc [data-tplan="program"]');await pause(page,60);
-  eq(await move(),[false,true,"translateX(24px)"],"the plan page alone, from a little to the right, from clear");
+  eq(await move(),[false,true,null],"the plan page alone, up from part seen, in place (20 Dec: from clear it flashed)");
   await pause(page,700);
   eq(await page.evaluate(()=>[!!document.querySelector(".stillcopy"),document.documentElement.classList.contains("pgmoving"),document.getElementById("app").style.opacity,document.getElementById("app").getAnimations().length]),[false,false,"",0],"and nothing left when it lands");
   await page.tap('.psecs [data-tplan="programs"]');await pause(page,80);
   eq(await page.evaluate(()=>{const g=document.querySelector(".stillcopy");return !!g&&!!g.querySelector(".bsched,.drows");}),true,"a tab tap: My program slides out as Programs comes in");
   await pause(page,700);
   await page.tap('#app .dhead [data-back]');await pause(page,60);
-  eq(await move(),[false,true,"translateX(-24px)"],"back: Training from a little to the left");
+  eq(await move(),[false,true,null],"back: Training the same");
   await pause(page,900);
   eq(await ev(page,"[V.tab,V.train]"),["train","days"],"on Training");
   await tapTab(page,"food");await pause(page,100);
@@ -6861,6 +6909,49 @@ await test("Schedule: one card — the choice with icons, then the week it makes
   eq(wk.got,wk.want,"each weekday shows the numbers of the days on it");
   eq(wk.line.split(", ").sort(),wk.names.split(", ").sort(),"the page line names every weekday the same way, in full (it said “Mon, Wednesday, Saturday”)");
   if(!/two days the same weekday|another day already has/.test(await page.textContent('.bsched .bsch-n')))throw new Error("no line on two sessions a day");
+});
+await test("Progress views (owner, 20 Dec: Overview ↔ Strength and Strength ↔ Habits bounced the bar): every view's first card starts at the same height under the held header",async page=>{
+  await tapTab(page,"progress");await pause(page,500);
+  const tops=[];
+  for(const t of ["overview","strength","body","habits"]){
+    await page.evaluate(async t=>{const V=(await import("/js/ui/view.js")).V;V.ptab=t;(await import("/js/ui/render.js")).render();},t);await pause(page,250);
+    tops.push(await page.evaluate(()=>{const s=document.querySelector("#app .psec"),f=s.firstElementChild;return [Math.round(s.getBoundingClientRect().top),Math.round(f.getBoundingClientRect().top),Math.round(scrollY)];}));}
+  eq(new Set(tops.map(x=>x.join(","))).size,1,"the same on all four: "+JSON.stringify(tops));
+});
+await test("Exercise Progress tab (owner, 20 Dec: empty for pull-ups at body weight): four figures, one with no data saying so; never an empty tab",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),D=await import("/js/engine/dayplan.js"),U=await import("/js/util.js");
+    const d=D.addDaysISO(U.today(),-3);st.S.sessions.forEach(x=>{x.entries=x.entries.filter(e=>e.name!=="Pullups");});st.S.sessions.push({id:"pu1",date:d,dayName:"T",entries:[{name:"Pullups",muscle:"Back",sets:[{w:0,r:9},{w:0,r:7}]}]});st.saveDB();
+    const a=await import("/js/ui/actions.js");a.openSheet("exdetail",{name:"Pullups"});const V=(await import("/js/ui/view.js")).V;V.exdName="Pullups";V.exdTab="prog";(await import("/js/ui/render.js")).render();});
+  await pause(page,500);
+  const c=await page.$$eval('#sheet .exd-pc',a=>a.map(e=>[e.querySelector("span").textContent,e.classList.contains("none")]));
+  eq(c.map(x=>x[0]),["Estimated max","Heaviest","Best set","Most reps"],"four figures");
+  eq(c[1][1],true,"no weight added: Heaviest says No data yet");
+  eq(await page.$eval('#sheet .exd-pc:nth-child(4) b',e=>e.textContent),"9","most reps in a set");
+});
+await test("Weigh-in with the keypad up (owner, 20 Dec: + with the keyboard open glitched): typed, then − and +, the keypad stays, the field keeps its focus and place, the number steps from what was typed; Save saves it",async page=>{
+  await page.tap('[data-tab="train"]');await pause(page,400);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("weigh");});await pause(page,600);
+  eq(await page.$eval('#in_bw',e=>e.getAttribute("inputmode")),"none","the phone's keyboard never comes up for it");
+  await page.tap('#in_bw');await pause(page,700);
+  const where=()=>page.evaluate(()=>{const f=document.getElementById("in_bw"),k=document.querySelector(".kpad");return [document.activeElement===f,!!(k&&k.classList.contains("on")),Math.round(f.getBoundingClientRect().top)];});
+  const w0=await where();eq(w0.slice(0,2),[true,true],"typing: the keypad up");
+  await page.tap('.kpad [data-kp="7"]');await page.tap('.kpad [data-kp="9"]');await pause(page,200);
+  for(const d of ["0.1","0.1","-0.1","0.1"]){await page.tap('#sheet .stp[data-d="'+d+'"]');await pause(page,250);
+    const w=await where();eq(w,w0,"after "+d+": still typing, nothing moved");}
+  eq(await page.$eval('#in_bw',e=>e.value),"79.2","stepped from what was typed");
+  await page.tap('.kpad [data-kp="done"]');await pause(page,500);
+  await page.tap('#sheet [data-saveweight]');await pause(page,500);
+  eq(await ev(page,"S.body.filter(b=>b.date===(new Date(Date.now()-new Date().getTimezoneOffset()*6e4)).toISOString().slice(0,10))[0].weight"),79.2,"saved as shown");
+});
+await test("Days a week, Recommended (owner, 20 Dec: should follow the answers): the book's sessions for the training status you are at now — an advanced lifter 4–6, the same lifter mostly off for months 3–4, a beginner 2–3",async page=>{
+  const rec=async(level,lapse)=>page.evaluate(async([level,lapse])=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
+    V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:80,days:3,wd:[],level,lapse});V.asd.step=A.STEPS.indexOf("week");V.assess=true;(await import("/js/ui/render.js")).render();
+    return [...document.querySelectorAll('#app .asdays .asrow.rec')].map(b=>+b.dataset.as.split("|")[1]);},[level,lapse]);
+  eq(await rec("advanced","steady"),[4,5,6],"advanced, steady");
+  eq(await rec("advanced","off"),[3,4],"advanced, mostly off: trains as an intermediate");
+  eq(await rec("advanced","patchy"),[3,4],"advanced, on and off: the same");
+  eq(await rec("some","off"),[2,3],"intermediate, mostly off: as a beginner");
+  eq(await rec("new","steady"),[2,3],"new");
 });
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; the Training menu reaches each",async page=>{
   await coach(page,"train","programs");
@@ -6962,7 +7053,7 @@ await test("Plan swipe (owner, 4 Nov): the tab going out leaves the screen entir
   const kf=await page.evaluate(()=>{const p=document.querySelector("#app .psec"),an=p.getAnimations()[0];
     return an?[an.effect.getKeyframes().slice(-1)[0].transform,"translateX(-"+document.documentElement.clientWidth+"px)"]:null;});
   if(!kf||kf[0]!==kf[1])throw new Error("the tab going out should travel the whole screen: "+kf);
-  eq(await page.evaluate(()=>[...document.querySelectorAll('#app .psecs .seg-b')].map(b=>b.classList.contains("on"))),[false,true],"the word turns with the highlight, mid-slide");
+  eq(await page.evaluate(()=>[...document.querySelectorAll('#app .psecs .seg-b')].map(b=>b.classList.contains("on"))),[false,true,false],"the word turns with the highlight, mid-slide");
   await page.waitForTimeout(700);
   const after=await ev(page,"[V.tplan,Math.round(document.querySelector('#app .psec').firstElementChild.getBoundingClientRect().top),!!document.querySelector('.stillcopy'),document.querySelector('#app .psec').style.transform]");
   eq([after[0],after[2],after[3]],["programs",false,""],"landed on Programs, nothing left over");
@@ -7019,8 +7110,8 @@ await test("Opening the Exercise Library (3.36, owner 19 Dec: no swing): no copy
   await page.tap('#app .tpill[data-bwcat]');await pause(page,40);
   const s=await page.evaluate(()=>{const app=document.getElementById("app"),an=app.getAnimations()[0],k=an&&an.effect.getKeyframes();
     const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
-    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0,k?k[0].transform:null,imgs.length>0&&imgs.every(i=>i.loading!=="lazy")];});
-  eq(s,[false,true,"translateX(24px)",true],"the page alone, from clear and a little to the right, its pictures eager");
+    return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0.55,k?k[0].transform||null:null,imgs.length>0&&imgs.every(i=>i.loading!=="lazy")];});
+  eq(s,[false,true,null,true],"the page alone, up from part seen, in place, its pictures eager");
   await pause(page,900);
   eq(await ev(page,"V.train"),"library","the library is open");
 });
@@ -7958,11 +8049,12 @@ await test("Plan tabs, swiped (owner, 25 Nov): what was on the screen does not g
     for(let y=Math.max(r.top+10,80);y<Math.min(r.bottom,780);y+=20){const e=document.elementFromPoint(200,y);
       if(e&&p.contains(e)){let x=e,ok=true;while(x&&x!==p){if(x.scrollWidth>x.clientWidth+2&&/auto|scroll/.test(getComputedStyle(x).overflowX))ok=false;x=x.parentElement;}if(ok)return Math.round(y);}}
     return 400;});
-  /* to Programs & exercises, never shown yet: its drawings (the library's, the favourites') */
+  /* to Programs, never shown yet */
   let y=await Y();await drag(330,y,60,y+5);await page.waitForTimeout(80);
-  eq(await ev(page,"V.tplan"),"programs","swiped to Programs & exercises");
+  eq(await ev(page,"V.tplan"),"programs","swiped to Programs");
+  /* Programs has no drawings since 3.38 (the library's and favourites' tiles left it): any
+     there are carry on from the copy; the weekdays below are the check that still applies. */
   const arts=await page.$$eval("#app .art.go",a=>a.map(e=>e.style.getPropertyValue("--art-t")));
-  if(!arts.length)throw new Error("no drawings on the page");
   /* one draw-in, begun on the copy the finger brought in and carried on by the page:
      each is part-way through (a negative delay of the swipe's length), neither started
      again from nothing (0) nor shown finished (owner, 25 Nov: both were wrong) */
@@ -8249,7 +8341,7 @@ await test("Habits in Arabic: the challenges read right to left",async page=>{
 },{prefs:{lang:"ar"}});
 
 /* ---- 3.37: tabs inside a sheet, swiped (owner, 19 Dec) ---- */
-await test("Swiped tabs (3.37): About → History → Progress by a sideways swipe in the exercise sheet, back the other way, a vertical drag left alone; Countdown ↔ Stopwatch the same; the new pane slides in",async(page,env)=>{
+await test("Swiped tabs: the exercise sheet's About, History and Progress go by tap only (owner, 20 Dec: turning the 3D figure swiped to the next tab); Countdown ↔ Stopwatch swipe",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   /* From inside the pane wherever the sheet has scrolled it to. */
   const swipe=async(x0,x1,y0,dy=0)=>{const y=await page.$eval("#sheet .swpane",p=>{const r=p.getBoundingClientRect();return Math.round(Math.max(r.top,0)+Math.min(120,r.height/2));});await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x0,y}]});
@@ -8257,16 +8349,9 @@ await test("Swiped tabs (3.37): About → History → Progress by a sideways swi
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await page.waitForTimeout(500);};
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Bench Press - Medium Grip"});});await pause(page,700);
   const cur=()=>page.$eval("#sheet .swpane",p=>p.dataset.swcur);
-  const y=await page.$eval("#sheet .swpane",p=>Math.round(p.getBoundingClientRect().top+40));
-  eq(await cur(),"about","on About");
-  await swipe(300,80,y);eq(await cur(),"hist","swiped left: History");
-  await swipe(300,80,y);eq(await cur(),"prog","and Progress");
-  await swipe(300,80,y);eq(await cur(),"prog","the last stays");
-  await swipe(110,330,y);eq(await cur(),"hist","swiped right: back to History");
-  await swipe(200,215,y,-200);eq(await cur(),"hist","a vertical drag is a scroll");
-  /* A tap on a tab slides its pane in too. */
-  await page.tap('#sheet [data-exdtab="about"]');await page.waitForTimeout(40);
-  eq(await page.$eval("#sheet .swpane",p=>p.getAnimations().length>0),true,"the new pane slides in");
+  eq(await page.$$eval("#sheet .swpane",a=>a.length),0,"no swipeable pane in the exercise sheet");
+  await page.tap('#sheet [data-exdtab="hist"]');await pause(page,300);
+  eq(await ev(page,"V.exdTab"),"hist","a tap on a tab");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
   await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,500);
   const y2=await page.$eval("#sheet .swpane",p=>Math.round(p.getBoundingClientRect().top+60));

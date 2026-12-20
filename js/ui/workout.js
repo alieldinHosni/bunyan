@@ -373,7 +373,9 @@ function confirmFinish(){
   if(left>0){
     askConfirm({title:t("Finish workout?"),icon:"leave",
       body:left+" "+t(left===1?"planned set is not logged. It is left out of this workout.":"planned sets are not logged. They are left out of this workout."),
-      cta:t("Finish now"),act:"finishnow",cancel:t("Keep training")});return;}
+      cta:t("Finish now"),act:"finishnow",cancel:t("Keep training"),
+      /* Throwing it away is here, under Finish (owner, 20 Dec), asked once more in red. */
+      alt:t("Discard workout"),altbad:true,altact:"askdiscard"});return;}
   finishSession();
 }
 ACT.finishnow=function(){finishSession();};

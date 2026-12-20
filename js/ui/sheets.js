@@ -417,8 +417,8 @@ function vSheet(){
      +'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("drop")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
      +(smE.pain?'<span class="pill a">'+t("Noted")+'</span>':'<span class="chev">›</span>')+'</button>'
      +(sm.entries.length>1?'<button class="item d" data-rmlive="1">'+ici("trash")+'<span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
-     /* The whole workout thrown away (3.37: the header has no ✕ now), asked first. */
-     +'<button class="item d" data-sessdiscard="1">'+ici("close")+'<span>'+t("Discard workout")+'</span><span class="chev">›</span></button>'
+     /* Discarding the workout is Finish's question now (owner, 20 Dec: workout.js confirmFinish,
+        and the finish page's Discard). */
      +'</div>';
   }
   else if(V.sheet==="tiex"){b=tiexSheet();}
@@ -920,17 +920,20 @@ function vSheet(){
     else if(!S.active&&dayOf(V.dayId))
       b+='<button class="btn exd-add" data-pickex="'+esc(nD)+'">'+t("Add to workout")+'</button>';
     var aboutD=b;b="";
-    if(prD.w)b+='<div class="exd-h">'+t("Your record")+'</div><div class="wc2-stats">'
-     +'<div><b>'+fmtW(prD.w)+'</b><span>'+t("Heaviest")+'</span></div>'
-     +'<div><b>'+(prD.e?fmtEst(prD.e):"\u2014")+'</b><span>'+t("Best estimated max")+'</span></div>'
-     +'<div><b>'+fmtN(prD.vol)+'</b><span>'+t("Best set")+'</span></div></div>';
-    /* The star lives in the sheet header now, beside the \u2715, where a long exercise
-       name wrapping to two lines cannot push it around. "Never suggest" is gone
-       entirely: it hid results with nothing on screen to say why. */
+    /* Progress (owner, 20 Dec: an empty tab for pull-ups, done at body weight): four figures
+       from every session of it — the estimated max (Epley, capped at 12 reps, counting body
+       weight where it is part of the load), the heaviest load added, the best set (load ×
+       reps) and the most reps in a set. A figure it has no data for says so; a lift with no
+       figure at all says that, in a line. */
+    var cardD=function(v,lbl){return '<div class="exd-pc'+(v?'':' none')+'"><b class="num">'+(v||esc(t("No data yet")))+'</b><span>'+esc(t(lbl))+'</span></div>';};
+    if(prD.e||prD.w||prD.vol||prD.mr)
+      b+='<div class="exd-pcs">'+cardD(prD.e?fmtEst(prD.e):"","Estimated max")+cardD(prD.w?fmtW(prD.w):"","Heaviest")
+       +cardD(prD.vol?fmtN(toDisp(Math.round(prD.vol)))+' '+esc(wUnit()):"","Best set")+cardD(prD.mr?String(prD.mr):"","Most reps")+'</div>';
+    else b+='<p class="exd-none">'+esc(t("Nothing to show yet: log this exercise and its progress shows here."))+'</p>';
     /* Its estimated max over every session (owner, 19 Dec): Epley capped at 12 reps,
        as everywhere, to the half unit and called an estimate. The lift's own page
        (Progress) has the range and the records. */
-    var serD=prD.w?e1rmSeries(nD,0):[];
+    var serD=prD.e?e1rmSeries(nD,0):[];
     if(serD.length>=2)b+='<div class="exd-h">'+t("Estimated max")+'</div><div class="pgcard exd-prog">'
      +lineChart(serD.map(function(p){return {d:p.d,v:est(p.v)};}),{fill:true,key:"exd"+nD,fmt:function(v){return "≈"+v+" "+wUnit();},aria:exName(nD)+", "+t("Estimated max")})
      +'<button class="pglink" data-lift="'+esc(nD)+'">'+esc(t("See progress"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
@@ -946,9 +949,8 @@ function vSheet(){
       b+='</div>';}
     var simHtml=b;
     b=headD+(pvD?seg({items:[["about",t("About")],["hist",t("History")],["prog",t("Progress")]],value:tabD,attr:"exdtab",tabs:true,cls:"uline exd-tabs",label:t("Exercise"),key:"exdtabs"}):'')
-     /* The three as panes a swipe moves between (js/ui/paneswipe.js). */
-     +(pvD?'<div class="swpane" data-swpane="exdtab" data-swtabs="about,hist,prog" data-swcur="'+tabD+'" data-k="exdpane-'+tabD+'">':'')
-     +(tabD==="hist"?'<div class="exd-hist">'+histRows(nD)+'</div>':tabD==="prog"?progD:aboutD+simHtml)+(pvD?'</div>':'');
+     /* Tabs by tap only (owner, 20 Dec: turning the 3D figure swiped to the next tab). */
+     +(tabD==="hist"?'<div class="exd-hist">'+histRows(nD)+'</div>':tabD==="prog"?progD:aboutD+simHtml);
   }
   /* The finish screen is a page now (js/ui/views/finish.js, WP-4), not a sheet. */
   else if(V.sheet==="gear"){

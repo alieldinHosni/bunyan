@@ -41,7 +41,7 @@ function run(t){
     sess(12,[[SQ,[set(110,2)]]]),sess(17,[[SQ,[set(90,10)]]])]};
   t.eq(prevPerfIn(log,SQ),{date:back(7),sets:[set(100,5,8)]},"last time: the newest session with working sets, without its warm-ups");
   t.eq(prevPerfIn(log,"Leg Press"),null,"never done: nothing");
-  t.eq(prIn(log,SQ),{w:110,e:123.3,vol:900,reps:2,date:back(12)},"best weight (and its reps and date), best estimated max, best set volume");
+  t.eq(prIn(log,SQ),{w:110,e:123.3,vol:900,reps:2,mr:10,date:back(12)},"best weight (and its reps and date), best estimated max, best set volume, most reps in a set");
   t.eq(repsAtIn(log,SQ,100),5,"most reps at 100 kg or heavier");
 
   /* ---- records ---- */
