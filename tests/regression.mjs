@@ -2650,6 +2650,8 @@ await test("Training import: a program pasted as text is read the same way",asyn
   eq(tp.days[1].ex[1].note,"light");
 });
 await test("Dock: a page with little to scroll keeps its dock",async page=>{
+  /* A taller phone, so Food (its water glass, 3.53) has little to scroll. */
+  await page.setViewportSize({width:390,height:920});
   await tapTab(page,"food");await pause(page);
   const max=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
   if(max<=0||max>=290)throw new Error("Food is not a short page here ("+max+"px)");
