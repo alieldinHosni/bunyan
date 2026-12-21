@@ -20,10 +20,13 @@ import {ACT, askConfirm, closeSheet, openSheet} from "../actions.js";
 import {isReady, run as runSmart, start as smartStart, state as smartState, stop as smartStop} from "../smartcoach.js";
 import {goBack, pushNav, resetNav} from "../nav.js";
 import {fromEl, land} from "../chatmotion.js";
+import {PAGE} from "../transit.js";
+import {isReduced} from "../motion.js";
+import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast, V} from "../view.js";
 import {VERSION} from "../../version.js";
-import {AUTO, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, stageRun, STAGES, STEPS, youBad, youOk, youWhy} from "../views/assess.js";
+import {AUTO, GROUP_OF, hInches, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, stageRun, STAGES, STEPS} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, GOALS, goalsOf} from "../../data/goals.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
 import {focusMuscles} from "../../data/parts.js";
@@ -257,6 +260,18 @@ function openMealPlan(prefs){
 /* What this module answers. app.js calls register() once, at boot, in the order
    the branches are tried in (see registry.js). */
 ACT.smartoff=function(){smartStop().then(function(){toast(t("Smart coach off. The download is removed."));});};
+/* A number screen (age, height, weight): what stops Next, said under the field. */
+function numWhy(a,s){
+  if(s==="age"){var age=num(a.age);return age>=13&&age<=95?"":t("Age: 13 to 95.");}
+  if(s==="height"){var cm=num(a.height);return cm>=120&&cm<=230?"":t(hInches()?"Height: 48 to 90 inches.":"Height: 120 to 230 cm.");}
+  if(s==="weight"){var kg=num(a.weight);return kg>=30&&kg<=300?"":t("Weight: {a} to {b}.").replace("{a}",fmtW(30)).replace("{b}",fmtW(300));}
+  return "";}
+/* The next question comes in from the side it lies on, a short way and from faint, over
+   the page's own curve; back, from the other side. The header and Next stay where they are. */
+function slideAs(dir){
+  var el=document.querySelector("#app .as");if(!el||!el.animate||isReduced())return;
+  var x=(document.documentElement.getAttribute("dir")==="rtl"?-dir:dir)*32;
+  el.animate([{transform:"translateX("+x+"px)",opacity:0},{transform:"none",opacity:1}],{duration:PAGE.ms,easing:PAGE.ease});}
 /* The pause between a single choice's tap and the next question: long enough to see it picked. */
 var autoT=0,AUTO_MS=280;
 function register(){
@@ -284,7 +299,8 @@ function register(){
     if(af==="days"&&(V.asd.wd||[]).length>=2&&V.asd.wd.length!==num(av))V.asd.wd=[];
     /* A different goal, level, week or kit can change which splits are on offer. */
     if(/^(goal|level|days|gear)$/.test(af))V.asd.split=null;
-    if(af==="gear")V.asd.gearx=null;
+    /* "Something else": what you have is picked on the next screen, from nothing. */
+    if(af==="gear"){V.asd.gx=av==="custom";V.asd.gearx=av==="custom"?(V.asd.gearx||[]):null;}
     /* The main goal is not also one of the others. */
     if(af==="goal"&&V.asd.goals2)V.asd.goals2=V.asd.goals2.filter(function(k){return k!==av;});
     render();
@@ -343,12 +359,15 @@ function register(){
     if(STEPS[a.step]==="intro"){V.welAt=0;if(!S.onboarded&&!S.prefs.welcomed){S.prefs.welcomed="plan";saveDB();}}
     /* What stops Next is said under the fields it is about, and they are marked (WP-6
        item 3). Nothing is focused for them: the keypad would cover what was said. */
-    if(STEPS[a.step]==="you"&&!youOk(a)){a.err=youWhy(a);a.bad=youBad(a);render();return;}
+    var cur=STEPS[a.step],bad=numWhy(a,cur);
+    if(bad){a.err=bad;a.bad=[cur];render();return;}
     a.err="";a.bad=[];
-    /* One question on its own (a coach card's button, setupstep): it goes straight to the plan. */
-    a.step=a.only?STEPS.indexOf("result"):Math.min(STEPS.length-1,a.step+1);
+    /* "Something else" with nothing picked is bodyweight only. */
+    if(cur==="gearx"&&a.gear==="custom"&&!(a.gearx||[]).length){a.gear="bw";a.gearx=null;a.gx=false;}
+    /* One question on its own (a coach card's button, setupstep): its screens, then the plan. */
+    a.step=a.only&&onlyLast(a)?STEPS.indexOf("result"):nextStep(a,1);
     if(STEPS[a.step]==="result"&&!S.onboarded&&!a.done){firstBuild(a);return;}
-    render();window.scrollTo(0,0);
+    render();window.scrollTo(0,0);slideAs(1);
     if(STEPS[a.step]==="result"&&!FOODDB)loadFoods(function(){render();});}
   /* The welcome's other way on: a plan of their own, copied in (views/timport.js). */
   key("welimport",function(){S.prefs.welcomed="import";saveDB();V.assess=false;V.asd=null;resetNav();V.tab="train";V.train="days";V.tdate=null;
@@ -358,8 +377,11 @@ function register(){
     toast(t("Set aside for a week. The assessment is in Coach any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
   on(function(D){return D.asback&&V.asd;},function(){clearTimeout(autoT);var a=V.asd;
     /* One question on its own: back from the plan is the question; back from the question is out. */
-    if(a.only){if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(a.only);render();window.scrollTo(0,0);}else goBack();return;}
-    a.step=Math.max(0,a.step-1);render();window.scrollTo(0,0);return;});
+    if(a.only){var g=(GROUP_OF[a.only]||[a.only]).filter(function(x){return shown(x,a);}),gi=g.indexOf(STEPS[a.step]);
+      if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(g[g.length-1]);render();window.scrollTo(0,0);slideAs(-1);}
+      else if(gi>0){a.step=STEPS.indexOf(g[gi-1]);render();window.scrollTo(0,0);slideAs(-1);}
+      else goBack();return;}
+    a.step=nextStep(a,-1);render();window.scrollTo(0,0);slideAs(-1);return;});
   on(function(D){return D.assplit&&V.asd;},function(D){V.asd.split=D.assplit;render();return;});
   key("asuse",function(){useAssessment();return;});
   key("ckdo",function(D){ckApply(D.ckdo);return;});
