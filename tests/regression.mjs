@@ -4452,7 +4452,7 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();V.asd.step=7;V.asd.focus=[];(await import("/js/ui/render.js")).render();});
   await pause(page,600);
   /* 3.37: the muscles as chips over the body; their parts under "Parts of a muscle". */
-  eq(await ev(page,"[document.querySelectorAll('#app .asreg').length,document.querySelectorAll('#app .asfm-d').length,document.querySelectorAll('#app .asfchips .aschip').length]"),[4,11,13],"four regions with a row for each muscle with parts; Full body and the twelve as chips");
+  eq(await ev(page,"[document.querySelectorAll('#app .asreg').length,document.querySelectorAll('#app .asfm-d').length,document.querySelectorAll('#app .asfchips .aschip').length]"),[4,12,13],"four regions with an opening row for every muscle (3.42: Inner thighs too); Full body and the twelve as chips");
   await page.evaluate(()=>{document.querySelector('#app .asparts-d').open=true;});
   await page.click('#app .asfm-d summary:has-text("Forearms")');await pause(page,200);
   await page.click('#app [data-asm="focus|Forearms.grip"]');await pause(page,400);
