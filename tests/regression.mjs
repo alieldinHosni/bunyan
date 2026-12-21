@@ -7488,13 +7488,12 @@ await test("Live tracking: a session outlives closing the app, and the back gest
   eq(await ev(page,"[!!S.run,S.sessions.filter(s=>s.entries[0].name==='Cycling').length]"),[false,0],"discarded: nothing saved");
 });
 /* ---- glass pop-ups and the ringed tiles (index.html, js/ui/views/home.js) ---- */
-await test("Glass: a sheet, a dialog and a toast are frosted and see-through, and the veil over the page is lighter",async page=>{
+await test("Sheets (owner, 20 Dec, the colour system): a sheet is the theme's raised surface, solid, and the veil over the page is light; a toast stays glass",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_app");});await pause(page,500);
   const r=await page.evaluate(()=>{const b=getComputedStyle(document.querySelector("#sheet .sheetbox")),sh=getComputedStyle(document.querySelector("#sheet"));
     const alpha=c=>{const m=c.match(/rgba?\(([^)]+)\)/);if(!m)return 1;const p=m[1].split(",");return p.length>3?+p[3]:1;};
     return {blur:(b.backdropFilter||b.webkitBackdropFilter||""),bg:b.backgroundColor,bga:alpha(b.backgroundImage.match(/rgba\([^)]*\)\s*$/)?b.backgroundImage.match(/rgba\([^)]*\)\s*$/)[0]:b.backgroundColor),veil:alpha(sh.backgroundColor)};});
-  if(!/blur\(30px\)/.test(r.blur))throw new Error("the sheet is not frosted: "+r.blur);
-  if(!(r.bga<1&&r.bga>0.5))throw new Error("the sheet is not see-through: "+JSON.stringify(r));
+  eq([r.bg,r.bga],[await page.evaluate(()=>{const d=document.createElement("i");d.style.color="var(--raised)";document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c;}),1],"solid, the raised surface");
   if(!(r.veil<0.5))throw new Error("the veil is as heavy as before: "+r.veil);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();(await import("/js/ui/view.js")).toast("Saved.");});await pause(page,200);
   if(!/blur/.test(await page.$eval('.toast',e=>getComputedStyle(e).backdropFilter||getComputedStyle(e).webkitBackdropFilter)))throw new Error("the toast is not glass");
