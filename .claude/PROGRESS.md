@@ -6087,3 +6087,24 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   exercise's own: its tempo as four rows (lowering, pause at the bottom, lifting, pause at
   the top, each its seconds; 0 None, X Explosive) and "Today: stop with {n} left"
   (sheets.js tempoRows, numsS).
+
+## Swipe after ⌄ on a workout opened cold (3.41, owner 21 Dec)
+
+- Owner: still no tab swipe with an active workout. Cause: ⌄ drops a still copy of
+  the page (motion.js stillCopy) that keeps `id="app"` and the logger's
+  `[data-exswipe]` for 320 ms. render() → bindExSwipe ran while it was there, so
+  `pane()` bound the touchmove listener to the copy. When the app had opened straight
+  into the workout, the live `#app` had never been bound, so its page never swiped
+  until a dock tap re-rendered. 3.40's test passed only because #app had been bound
+  before the workout began.
+- Fix: js/ui/exswipe.js looks only at `#app:not(.stillcopy)` (pane, tabsOf).
+- Test: "A workout opened into from a cold start, put away and the page swiped at
+  once…" (reload into the workout, ⌄, swipe → Food; motion on). Fails without the fix.
+- Tempo question: tempo is the book's per phase, not per exercise (phases.js:
+  phase 3 resistance 2-0-2-0 for every lift; phase 1 4-2-1-1; phase 2 2-0-2-0 strength
+  / 4-2-1-1 stability). The same tempo on every lift in a block is correct.
+- Keypad (same release): on an 844-tall phone the Measurements sheet and the keypad fit
+  together, so 3.40's "over" rule (sheet height + keypad > screen) did not hold and the
+  sheet was lifted ~240 px — the jump the owner still saw. js/ui/keypad.js over(): any
+  sheet whose top leaves ROOM (160 px) above the keys stays put and scrolls inside;
+  only a sheet whose top is down by the keys is lifted. Test runs at 760 and 844.

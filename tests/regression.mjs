@@ -6948,8 +6948,9 @@ await test("Days a week, Recommended (owner, 20 Dec: should follow the answers):
   eq(await rec("some","off"),[2,3],"intermediate, mostly off: as a beginner");
   eq(await rec("new","steady"),[2,3],"new");
 });
-await test("Keypad on a tall sheet (owner, 21 Dec: Measurements jumped up): the sheet keeps its place and height, the field scrolls above the keys at once, Next moves on, Done gives the sheet back as it was",async page=>{
-  await page.setViewportSize({width:390,height:760});
+await test("Keypad on a tall sheet (owner, 21 Dec: Measurements jumped up): the sheet keeps its place and height, the field scrolls above the keys at once, Next moves on, Done gives the sheet back as it was; also on a taller phone, where the sheet and the keys fit together and 3.40 still lifted it (3.41)",async page=>{
+ for(const vh of [760,844]){
+  await page.setViewportSize({width:390,height:vh});
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";(await import("/js/ui/render.js")).render();(await import("/js/ui/actions.js")).openSheet("measure");});await pause(page,700);
   const st=()=>page.evaluate(()=>{const bx=document.querySelector("#sheet .sheetbox"),k=document.querySelector(".kpad"),a=document.activeElement;
     return {top:Math.round(bx.getBoundingClientRect().top),h:bx.offsetHeight,kp:k&&k.classList.contains("on")?Math.round(k.getBoundingClientRect().top):null,id:a&&a.id,bot:a&&a.id?Math.round(a.getBoundingClientRect().bottom):null};});
@@ -6963,6 +6964,8 @@ await test("Keypad on a tall sheet (owner, 21 Dec: Measurements jumped up): the 
   await page.tap('.kpad [data-kp="done"]');await pause(page,600);const s4=await st();
   eq([s4.top,s4.h,s4.kp],[s0.top,s0.h,null],"Done: the sheet as it was");
   eq(await page.evaluate(()=>[document.documentElement.classList.contains("kpad-over"),document.querySelector("#sheet .sheetbox").style.height]),[false,""],"nothing left held");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,600);
+ }
 });
 await test("Swipe copy of a Progress view (owner, 21 Dec: Habits' heading jumped up as it landed): its first card has no top margin, as on the page",async page=>{
   await tapTab(page,"progress");await pause(page,500);
@@ -7004,6 +7007,18 @@ await test("A workout put away (owner, 21 Dec): Training's dock button and a swi
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,900);
   eq(await ev(page,"[V.tab,!!S.active]"),["food",true],"a swipe goes on to Food, the workout still running");
 });
+await test("A workout opened into from a cold start, put away and the page swiped at once, no dock tap between (owner, 21 Dec): the drop's still copy does not take the swipe from Training's page",async(page,env)=>{
+  await startWorkout(page);
+  await page.reload();await pause(page,1500);
+  eq(await ev(page,"[!!S.active,V.train,!!document.querySelector('#app [data-exswipe]')]"),[true,"days",true],"opened again into the workout");
+  await page.tap('[data-sessmin]');await pause(page,900);
+  eq(await ev(page,"[V.tab,V.train,document.querySelectorAll('#app').length,!!document.getElementById('app')._exswipe]"),["train","hub",1,true],"the page itself listens once the copy has gone");
+  const cdp=await env.ctx.newCDPSession(page);const y=500;
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:330,y}]});
+  for(let i=1;i<=12;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:330-i*22,y:y+2}]});await page.waitForTimeout(16);}
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,900);
+  eq(await ev(page,"[V.tab,!!S.active]"),["food",true],"a swipe goes on to Food, the workout still running");
+},{prefs:{anim:true}});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");

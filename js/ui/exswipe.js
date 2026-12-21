@@ -47,7 +47,11 @@ function stepOf(dx){var s=dx<0?1:-1;return rtl()?-s:s;}
 var SEL="[data-exswipe],[data-pswipe],#app[data-tswipe]";
 /* The thing a swipe moves: an exercise, a plan page's tab, or, on a main tab's own page
    (render.js marks #app data-tswipe), the page itself, between the four tabs of the dock. */
-function pane(){return document.querySelector("#app [data-exswipe],#app [data-pswipe]")||document.querySelector("#app[data-tswipe]");}
+/* The live page only: a still copy of it (js/ui/motion.js stillCopy, the workout dropping
+   away on ⌄) keeps the id and the workout's own pane for its 320 ms. Bound then, the copy
+   took the listener and the page under it never swiped (owner, 21 Dec). */
+var LIVE="#app:not(.stillcopy)";
+function pane(){return document.querySelector(LIVE+" [data-exswipe],"+LIVE+" [data-pswipe]")||document.querySelector(LIVE+"[data-tswipe]");}
 function kindOf(p){return p.getAttribute("data-pswipe")||(p.hasAttribute("data-tswipe")?"tab":"ex");}
 /* Something between the touch and the pane that scrolls sideways keeps the touch. */
 function sideScroller(el,p){
@@ -112,7 +116,7 @@ function onMove(ev){
   if(st.k==="ex")st.p.style.opacity=String(1-Math.min(.35,Math.abs(x)/st.w*.5));}
 
 /* The tabs' highlight: where it was when the drag began, and where the drag has it now. */
-function tabsOf(){return document.querySelector("#app .psecs");}
+function tabsOf(){return document.querySelector(LIVE+" .psecs");}
 function segFollow(s,x){
   var g=tabsOf();if(!g)return;
   if(s.i0==null){s.g=g;s.i0=parseFloat(g.style.getPropertyValue("--i"))||0;s.n=parseFloat(g.style.getPropertyValue("--n"))||2;}
