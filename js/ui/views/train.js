@@ -843,8 +843,9 @@ function libBody(){
        place — which showed the last exercise's photo under the new name until the
        new one arrived. */
     var n=shown("lib",[exw,V.exm,V.exe,V.exd||"",q].join("|"),40);
-    list.slice(0,n).forEach(function(l){
-      h+='<button class="trow libtrow" data-k="lib:'+esc(l[0])+'" data-exdetail="'+esc(l[0])+'">'+thumb(l[0],52)
+    list.slice(0,n).forEach(function(l,li){
+      /* The first rows' pictures come with the page (a phone shows about ten). */
+      h+='<button class="trow libtrow" data-k="lib:'+esc(l[0])+'" data-exdetail="'+esc(l[0])+'">'+thumb(l[0],52,li<12)
        +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span>'
        +'<span class="trow-s">'+tm(l[1])+(l[2]==="Other"&&(l[1]==="Cardio"||l[1]==="Sports")?'':' \u00b7 <b>'+t(l[2])+'</b>')+'</span></span>'
        +'<span class="ico ico-chev" aria-hidden="true"></span></button>';});

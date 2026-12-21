@@ -286,7 +286,8 @@ if(typeof document!=="undefined"){
   document.addEventListener("error",onImg,true);
   window.addEventListener("online",function(){
     for(var k in IMG)if(IMG[k]==="x")delete IMG[k];});}
-function thumb(n,size){
+/* eager: a picture on the first screen of a list, asked for at once (the library's first rows). */
+function thumb(n,size,eager){
   size=size||44;
   var box='width:'+size+'px;height:'+size+'px';
   /* An activity reads better as its own glyph than as a treadmill photograph. */
@@ -302,7 +303,7 @@ function thumb(n,size){
   var fig=exFigs(n)?' fig':'';
   if(st==="x")return '<span class="thumbwrap failed" style="'+box+'">'+fall+'</span>';
   return '<span class="thumbwrap'+fig+(st==="ok"?'':' skel')+'" style="'+box+'">'+fall
-    +'<img class="thumb'+fig+'" loading="lazy" src="'+u+'" alt="" style="'+box+'"></span>';}
+    +'<img class="thumb'+fig+'" loading="'+(eager?"eager":"lazy")+'" src="'+u+'" alt="" style="'+box+'"></span>';}
 function libFind(n){var v=EXDB&&EXDB[n];return v?[n,v.m,v.e,v.c]:null;}
 function hasGear(n){
   var gear=user().gear;
