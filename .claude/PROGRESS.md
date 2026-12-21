@@ -6467,3 +6467,11 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   Undo. Plan check id "drift-workout"; head.js ranks it 50 when it costs the goal, else 22.
 - Test "Coach spots a workout change that repeats: …".
 - Rest band (owner, 21 Dec: the stopwatch pushed the band and Log set off the right edge on the phone): the stopwatch is 40 px, the band never grows past its column, the word Rest gives way under 430 px wide and the stopwatch under 340. Test "Rest band (owner, 21 Dec …)" at 390/375/360/320.
+
+## Progress → Habits, drawn (3.57, owner 21 Dec: the redesign, after the workout changes)
+
+- A habit with nothing logged yet is one drawn card (progress.js `habitEmpty`): what it
+  is (Tabler: a knife and fork, footprints, a runner), one line, and the way to start
+  (Log food, Log steps, Log cardio or a sport), in place of the dashed box, the empty
+  chart card with a dash, and the lone button. The test that looked for `.empty` also
+  accepts `.pgnone2`.
