@@ -741,6 +741,36 @@ return out;
   const broken=hard.filter(k=>r.fails[k]);
   if(r.n<70||broken.length)throw new Error("profiles "+r.n+"; broken: "+broken.map(k=>k+" "+r.fails[k]+" e.g. "+(r.samples[k]||[])[0]).join(" | "));
 });
+/* One source of truth (owner, 21 Dec: "no contradiction between what the coach sees and
+   the assessment … it should be the coach who built the plan"): the plan check finds
+   nothing to change in a week the assessment has just built, for forty people; and it
+   still finds a real imbalance once the week is changed by hand. */
+await test("One source of truth: the coach finds nothing to change in a plan it has just built, and still spots a real imbalance made by hand",async page=>{
+  await page.waitForTimeout(1500);
+  const r=await page.evaluate(async()=>{
+    const NU=await import("/js/engine/nutrition.js");await new Promise(r=>NU.loadFoods(r));
+    const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V,PC=await import("/js/engine/plancheck.js"),G=await import("/js/data/goals.js"),st=await import("/js/state.js");
+    let seed=23;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};const pick=a=>a[Math.floor(rnd()*a.length)];
+    const btn=document.createElement("button");btn.setAttribute("data-asuse","1");btn.id="asuse_t";document.body.appendChild(btn);
+    const use=a=>{V.asd=a;btn.click();};
+    const found=[];
+    for(let i=0;i<40;i++){
+      const a=A.draftFrom();
+      Object.assign(a,{sex:pick(["m","f"]),age:pick([22,34,45,58]),height:pick([160,170,178,186]),weight:pick([55,68,80,95,115]),
+        goal:pick(G.GOAL_ORDER),level:pick(["new","some","experienced","advanced"]),days:pick([2,3,4,5,6]),mins:pick([30,45,60,90]),gear:pick(["gym","gym","home","bw"]),job:pick(["desk","some","feet","physical"]),
+        limits:rnd()<0.25?[pick(["knee","back","shoulder"])]:[],focus:rnd()<0.3?[pick(["Chest","Back","Glutes","Shoulders"])]:[],health:[],conds:[],faults:[],wd:[],goals2:[],split:null,lapse:"steady",done:false});
+      use(a);
+      PC.checkPlansAll().forEach(f=>found.push([a.goal,a.level,a.days,a.mins,a.gear,f.id].join(" ")));}
+    /* By hand: every leg exercise taken out of a muscle-building week. */
+    const b=A.draftFrom();Object.assign(b,{sex:"m",age:30,height:178,weight:80,goal:"gain",level:"some",days:4,mins:60,gear:"gym",job:"desk",sleep:8,stress:"normal",limits:[],focus:[],health:[],conds:[],faults:[],wd:[],goals2:[],split:null,lapse:"steady",done:false});
+    use(b);
+    st.split().days.forEach(d=>{d.ex=d.ex.filter(e=>["Quads","Hamstrings","Glutes"].indexOf(X.muscleOf(e.name))<0);});
+    const after=PC.checkPlansAll().map(f=>f.id);
+    return {found,after};});
+  eq(r.found,[],"nothing to change in a plan the coach built");
+  if(r.after.indexOf("vol-low")<0)throw new Error("a week with the legs taken out is not flagged: "+r.after);
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);

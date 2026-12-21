@@ -6407,3 +6407,24 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - **A permanent test** ("Assessment audit: …", 80 profiles): kit, sore spots, days,
   time, Mifflin-St Jeor, the floor, macros adding up, meals within 15% and protein over
   85% must hold on every one.
+
+## One source of truth: the coach agrees with the plan it built (3.55, owner 21 Dec)
+
+- Asked: "no contradiction between what the coach sees and the assessment … it should be
+  the coach who built the plan … one source of truth across the whole platform".
+- Checked: 150 people through "Use this plan", then the plan check on what it built.
+  Three kinds of finding came back, each the two sides reading differently:
+  - "A lot of volume" on beginners' six-day weeks: the weekly ceiling gave up when a day
+    was down to two lifts at two sets. It now takes a set from any lift that has more
+    than two, else a lift from any day that keeps one, before stopping; a goal that
+    builds to a range is held at the line the check calls too much (1.3 × the ceiling).
+  - "Heavy enough for strength?" on a bodyweight strength week: the plan leaves body-
+    weight reps open (no load to set); the check now judges only loaded main lifts.
+  - "Some muscles get little training" with Balance the volume offered: the button
+    balanced up to the longest day already in the plan, past the time the person gave,
+    and the builder trimmed for time after balancing. Balance now keeps to their time
+    (mins − 8 for the warm-up, as the builder), and the builder balances once more after
+    its trims, ending where the button would.
+  After: 0 findings on 150 fresh plans.
+- Test "One source of truth: …": 40 people, nothing found on the plan just built; and a
+  muscle-building week with the legs taken out by hand is flagged ("vol-low").

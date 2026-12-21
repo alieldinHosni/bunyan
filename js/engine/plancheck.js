@@ -14,7 +14,7 @@
 
    Pure: it reads the state and returns findings; acting on them is the app's. */
 import {isActivity} from "../data/activities.js";
-import {isCompound, muscleOf} from "../data/exercises.js";
+import {EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {goalOf, goalsOf, proteinOf} from "../data/goals.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
@@ -144,7 +144,10 @@ function checkPlansAll(){
       (d.ex||[]).forEach(function(e){if(first&&!isActivity(e.name)&&isCompound(e.name)){out.push(e);first=false;}});});return out;};
     var restOn=function(k){var rs=[];prog.days.forEach(function(d){if(multi&&d.goal!==k)return;
       (d.ex||[]).forEach(function(e){if(!isActivity(e.name)&&num(e.rest))rs.push(num(e.rest));});});return rs.length?rs.reduce(function(a,b){return a+b;},0)/rs.length:0;};
-    var sm=mainsOn("strength"),lo=sm.length?sm.reduce(function(a,e){return a+num(e.lo);},0)/sm.length:0;
+    /* A lift at body weight keeps its reps open in the plan (the load cannot be set), so
+       only loaded mains are judged: the coach does not ask for 3–6 reps the plan it built
+       could not give (owner, 21 Dec: one source of truth). */
+    var sm=mainsOn("strength").filter(function(e){return (EXDB&&EXDB[e.name]||{}).e!=="Bodyweight";}),lo=sm.length?sm.reduce(function(a,e){return a+num(e.lo);},0)/sm.length:0;
     if(GS.indexOf("strength")>=0&&lo>6)
       out.push({id:"int-str",area:"train",sev:2,title:t("Heavy enough for strength?"),
         why:fill(t("Your main lifts start at about {lo} reps. Strength comes fastest from heavier sets of 3 to 6, with longer rests."),{lo:Math.round(lo)}),
