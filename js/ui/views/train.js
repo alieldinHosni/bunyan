@@ -683,7 +683,7 @@ function schedCard(sp,week,inline){
      picked, and in rotation, how to get there. */
   var twoOn=week&&sp.days.some(function(d){return (d.wd||[]).some(function(n){return sp.days.some(function(o){return o!==d&&(o.wd||[]).indexOf(n)>=0;});});});
   var note=week?(twoOn?t("A weekday on two days is two sessions that day, the upper one first."):t("Two sessions on one day every week: tap a weekday another day already has. Both are trained that day, the upper one first."))
-    :sp.days.length>1?t("Two sessions on the same day every week? Set the schedule By weekday, then give two days the same weekday."):"";
+    :"";
   if(note)h+='<p class="bsch-n"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></svg><span>'+esc(note)+'</span></p>';
   h+='</section>';
   /* In rotation, offered once: the weekdays it would fall on, from when you train. */
@@ -700,7 +700,6 @@ function weekOffer(sp){
   var line=train.map(function(d){return esc(planName(d.name))+' · '+(sug[d.id]||[]).map(function(n){return wdName(n);}).join(", ");}).join('<br>');
   return '<div class="dlcard wkoffer"><div class="dlcard-h"><span class="dlcard-i" aria-hidden="true">'+CAL+'</span>'
    +'<b>'+t("Train on fixed weekdays?")+'</b></div>'
-   +'<p>'+t("Your program runs in rotation. Pinned to weekdays, from when you usually train:")+'</p>'
    +'<p class="wkoffer-l">'+line+'</p>'
    +'<div class="dlcard-a"><button class="btn" data-wdoffer="yes">'+t("Switch to weekdays")+'</button>'
    +'<button class="dlcard-later" data-wdoffer="no">'+t("Keep rotation")+'</button></div></div>';}

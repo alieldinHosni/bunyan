@@ -562,7 +562,7 @@ function vBody(r){
   var tc=trendCard(true);
   h+='<div class="pgcard">';
   if(!wc)h+='<div class="pgstat-k">'+esc(t("Body weight"))+'</div>'+art("body",{cls:"pgbody-art"})
-    +tooFew(t("Weigh in and the trend starts here. Mornings, before eating, are the most comparable."));
+    +tooFew(t("No weigh-ins yet."));
   else{
     /* One rate everywhere (owner, 5 Nov: three different changes on one screen): the
        trend's, per week; until there is one, the change since the weigh-in a week or more before. */
@@ -577,14 +577,14 @@ function vBody(r){
         aria:t("Body weight trend")+", "+toDisp(sw[0].v)+" → "+toDisp(sw[sw.length-1].v)+" "+wUnit()})
        +'<p class="pgnote pglegend"><span class="pglg-l" aria-hidden="true"></span>'+esc(t("Trend"))
        +' <span class="pglg-d" aria-hidden="true"></span>'+esc(t("Weigh-ins"))+'</p>';}
-    else h+=tooFew(t("Fewer than two weigh-ins in this range. Pick a longer one, or weigh in again."));}
+    else h+=tooFew(t("Not enough weigh-ins yet."));}
   h+='<button class="btn g" data-sheet="weigh">'+esc(t("Log weight"))+'</button></div>';
   h+=changesCard();
-  h+=lbl(t("Is it working?"))+(tc||noneCard(t("Weigh in a few times over two weeks and this says whether the target is working.")));
+  h+=lbl(t("Is it working?"))+(tc||noneCard(t("Needs two weeks of weigh-ins.")));
 
   var ms=measurements();
   h+=lbl(t("Measurements"),'<button class="pglink" data-sheet="measure">'+esc(t(ms.length?"Update":"Add"))+'</button>');
-  if(!ms.length)h+=noneCard(t("Chest, waist, arms and the rest, in centimetres. The change since last time shows beside each."));
+  if(!ms.length)h+=noneCard(t("No measurements yet."));
   else h+='<div class="pgcard pgrows">'+ms.map(function(m){
     return '<div class="pgm"><span>'+esc(t(m.name))+'</span>'
      +'<b>'+r1(m.v).toFixed(1)+' '+esc(t("cm"))+'</b>'
@@ -641,13 +641,13 @@ function vHabits(r){
    +'<span class="pgcard-r"><b class="num">'+(st.days.length?fmtN(st.avg):"—")+'</b>'+(g.steps?'<small>'+esc(t("of"))+' '+fmtN(g.steps)+'</small>':'')+'</span></div>'
    +(st.days.length>=2?lineChart(st.days,{key:"steps"+r,ref:g.steps||null,fmt:function(v){return fmtN(v)+" "+t("steps");},
        aria:t("Steps")+", "+t("Daily average")+" "+fmtN(st.avg)})
-     :tooFew(t("Log your steps on Food's day and the trend draws here.")))+'</div>';
+     :tooFew(t("No steps logged yet.")))+'</div>';
   /* Cardio and sport: minutes a week against the 150 most guidance names, the distance,
      and the best running pace. */
   var cd=cardio(r);
   h+=lbl(t("Cardio & Sports"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');
   h+='<div class="pgcard">';
-  if(!cd.min)h+=tooFew(t("Log a run, a ride, a class or a match and it shows here."))+'<button class="btn g" data-actsheet="1">'+esc(t("Log cardio or a sport"))+'</button>';
+  if(!cd.min)h+='<button class="btn g" data-actsheet="1">'+esc(t("Log cardio or a sport"))+'</button>';
   else{
     h+='<div class="pgstats3"><div><b class="num">'+fmtN(cd.min)+'</b><small>'+esc(t("min"))+'</small></div>'
      +(cd.km?'<div><b class="num">'+cd.km+'</b><small>km</small></div>':'')
@@ -734,7 +734,7 @@ function vNutrition(r,head){
   h+=lbl(head||t("Calorie trend"),'<span class="pgaside">'+esc(t("today not counted"))+'</span>');
   if(!n.count){
     h+=empty("chart",t("No finished days logged in this range"),
-      t("A day counts once it is over. Log what you eat and yesterday shows here tomorrow."),"");
+      "","");
   }else{
     var pts=n.days.map(function(x){return {d:x.d,v:x.kcal};});
     h+='<div class="pgcard"><div class="pgcard-h"><h3>'+esc(t("Daily calories"))+'</h3>'

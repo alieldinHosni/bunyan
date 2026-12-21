@@ -968,7 +968,7 @@ function vSheet(){
   }
   else if(V.sheet==="likes"){
     b='<h2>'+t("Favourites")+'</h2>';
-    if(!S.favs.length)b+='<p class="tiny">'+esc(t("None yet. Star an exercise from its detail page and it will be suggested first."))+'</p>';
+    if(!S.favs.length)b+='<p class="tiny">'+esc(t("Star an exercise to keep it here."))+'</p>';
     else{b+='<div class="list">';
       S.favs.forEach(function(n){b+='<button class="item" data-fav="'+esc(n)+'">'+thumb(n,36)
         +'<span style="flex:1">'+esc(exName(n))+'</span><span class="pill a">'+t("Remove")+'</span></button>';});
@@ -1106,8 +1106,11 @@ function vSheet(){
   /* A search sheet is laid out differently from the rest: a fixed top (title, field,
      filters) over a list that scrolls on its own, sized to what the keyboard leaves. */
   var srch=b.indexOf('<div class="srch-top">')===0;
+  /* A sheet of tabs (the exercise's About · History · Progress, the timer's modes) keeps one
+     height whichever tab is open (owner, 21 Dec: History "bounces down", Progress back up). */
+  var tabbed=V.sheet==="exdetail"||b.indexOf('class="swpane')>=0;
   return '<div class="sheet"'+(hard?'':' data-close="1"')+'>'
-        +'<div class="sheetbox'+(cf?' cfbox':'')+(srch?' srch':'')+'" data-stop="1" role="dialog" aria-modal="true">'
+        +'<div class="sheetbox'+(cf?' cfbox':'')+(srch?' srch':'')+(tabbed?' tabbed':'')+'" data-stop="1" role="dialog" aria-modal="true">'
         +'<div class="sheethead">'
         +(hard?'':'<span class="grab" aria-hidden="true"></span>')
         +star

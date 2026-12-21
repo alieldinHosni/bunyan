@@ -6203,3 +6203,27 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   AUTO); the header arrow is data-asback on every question (leaves only at step 0); the
   foot has Next alone. Main goal: eight tiles two across (.asgrid) so it fits. The new
   test checks every short screen fits at 390×844 without scrolling.
+
+## Drawings, fewer words, steady tabbed sheets (3.46, owner 21 Dec)
+
+- Assessment part 2: drawn choices (assess.js pic(), .ascards.aspics): sex (male,
+  female) and where you train (gym, homegym, pushup, kit) as tiles, the drawing over the
+  name, dim until picked, then in the accent.
+- Owner: "enhance your drawing skills". The new drawings are built, not doodled:
+  figures as one closed silhouette (≈7.5 heads; tapered limbs; Catmull-Rom through key
+  points down one side, mirrored, so both sides agree; generator kept in the scratchpad
+  draw/fig.py), objects as outlined forms with plates edge-on, two line weights (a, b).
+  Upgraded with them: body (Progress › Body, a tape at chest and waist), barbell.
+  GitHub topic pages the owner linked (ai-drawing etc.) are not reachable from this
+  session and are raster AI generators anyway; not used. A CC0 illustration set added to
+  the repo by the owner could be restyled into the app's line.
+- App-wide words (owner: "not like AI forms"): explanatory sentences cut to a label or
+  nothing — Food's target source ("Estimated from your profile.", the estimate still
+  said as one), meal-plan start tiles, Progress empty states (weigh-ins, measurements,
+  steps, cardio, calorie trend), the rotation schedule note and weekday offer, the
+  weigh-in and backup cards, Nutrition settings' target note, favourites and My foods
+  empties. Safety and plan-reasoning text kept. Coach and plan-check cards: title and
+  action shown, the reasoning folded under Why? (pcheck.js why()).
+- Exercise sheet (owner: History bounced down, Progress back up): a sheet of tabs
+  (.sheetbox.tabbed: exdetail or a swpane) stands at full height.
+- Tests updated for Why? and the short estimate line; new: tabbed sheet keeps its top.

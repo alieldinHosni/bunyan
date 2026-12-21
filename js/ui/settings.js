@@ -425,7 +425,7 @@ function foodSheet(){
   return '<h2>'+t("Nutrition")+'</h2>'
    +group(t("Daily targets"),
       nav('data-fsec="targets"',t("Calories and macros"),t("Water and steps too"),fmtN(num(g.kcal))+tu(" kcal")+" · "+num(g.p)+tu(" g")+"","target"),
-      esc(t("Worked out from your body, activity and goal. The weekly check-in adjusts them from your log.")))
+      esc(t("Adjusted weekly from your log.")))
    +group(t("Your meals"),
       pick(t("Meals a day"),"",{items:[3,4,5,6].map(function(n){return ["meals|"+n,String(n)];}),value:"meals|"+(num(pr.meals)||4),attr:"nset",label:t("Meals a day")})
      +pick(t("Meal names"),t(mealStyle()==="named"?"Breakfast, lunch, dinner, snacks":"Meal 1, Meal 2, Meal 3…"),

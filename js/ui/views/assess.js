@@ -212,6 +212,10 @@ function mchips(field,list,cur){
 function card(field,val,title,desc,on,lead){
   return '<button class="ascard'+(on?' on':'')+(lead?' lead':'')+'" data-as="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'"'+(desc?' aria-description="'+esc(desc)+'"':'')+'>'
    +(lead?'<span class="as-ico" aria-hidden="true">'+lead+'</span>':'')+'<b>'+esc(title)+'</b></button>';}
+/* A choice drawn (3.46): a tile with its drawing over its name (js/ui/art.js). */
+function pic(field,val,title,desc,on,name){
+  return '<button class="ascard pic'+(on?' on':'')+'" data-as="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'"'+(desc?' aria-description="'+esc(desc)+'"':'')+'>'
+   +'<span class="as-pic" aria-hidden="true">'+art(name)+'</span><b>'+esc(title)+'</b></button>';}
 /* How much, as bars: n of 4 filled (experience, how active a day is). */
 function bars(n){var h='<span class="as-bars">';for(var i=1;i<=4;i++)h+='<i'+(i<=n?' class="on"':'')+'></i>';return h+'</span>';}
 /* A question is its title; sub is kept only where it is an instruction to follow. */
@@ -299,7 +303,7 @@ function body(a){
      it to slide (js/ui/ruler.js); what stops Next said under it, not in a toast. */
   else if(s==="sex"){
     h+=q(t("About you"));
-    h+=lbl(t("Sex"))+'<div class="ascards as2">'+card("sex","m",t("Male"),"",a.sex==="m")+card("sex","f",t("Female"),"",a.sex==="f")+'</div>';
+    h+=lbl(t("Sex"))+'<div class="ascards as2 aspics">'+pic("sex","m",t("Male"),"",a.sex==="m","male")+pic("sex","f",t("Female"),"",a.sex==="f","female")+'</div>';
     h+='<div class="as-in"><div class="asnum">'+field(a,"age",t("Age"),"numeric",esc(String(a.age)))+ruler("as_age",13,95,1,10,30)+'</div></div>'
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="height"){
@@ -387,10 +391,10 @@ function body(a){
         return chip("wd",n,wdName(n),(a.wd||[]).indexOf(n)>=0,true);}).join("")+'</div>';}
   else if(s==="gear"){
     h+=q(t("Where do you train?"),t("Exercises you cannot do are swapped for ones that work the same muscles."));
-    h+='<div class="ascards">'+card("gear","gym",t("A gym"),t("Machines, cables, barbells and dumbbells."),a.gear==="gym",glyph("dumbbell"))
-     +card("gear","home",t("At home, with dumbbells"),t("Dumbbells, bands or a kettlebell, and a bench or a chair."),a.gear==="home",glyph("home"))
-     +card("gear","bw",t("Bodyweight only"),t("The floor, and a bar or a door frame to pull on if you have one."),a.gear==="bw",glyph("person"))
-     +card("gear","custom",t("Something else"),t("Pick exactly what you have"),a.gear==="custom",glyph("sliders"))+'</div>';}
+    h+='<div class="ascards as2 aspics">'+pic("gear","gym",t("A gym"),t("Machines, cables, barbells and dumbbells."),a.gear==="gym","gym")
+     +pic("gear","home",t("At home, with dumbbells"),t("Dumbbells, bands or a kettlebell, and a bench or a chair."),a.gear==="home","homegym")
+     +pic("gear","bw",t("Bodyweight only"),t("The floor, and a bar or a door frame to pull on if you have one."),a.gear==="bw","pushup")
+     +pic("gear","custom",t("Something else"),t("Pick exactly what you have"),a.gear==="custom","kit")+'</div>';}
   else if(s==="gearx"){
     h+=q(t("What do you have?"));
     var have=a.gear==="custom"?(a.gearx||[]):a.gear==="gym"?KIT:(GEARS[a.gear]||[]);
