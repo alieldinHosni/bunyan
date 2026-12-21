@@ -106,19 +106,73 @@ var MAP={
 /* Not muscles: drawn as the body, never lit. */
 var BODY={head:1,hair:1,hands:1,feet:1,knees:1,ankles:1};
 
+/* A part drawn as its own piece of its muscle (owner, 21 Dec: "upper, middle, lower all
+   highlight the whole chest"). The drawing's muscles are made of separate pieces (the glute
+   is the medius on top and the maximus under it; the back of the calf the gastrocnemius
+   and, lower, the soleus; the quads the rectus femoris between the vasti), so a part is
+   its pieces; where one piece holds two parts (the chest, a delt, the biceps, the
+   hamstrings) a band of it. Each: [side, shape, piece (-1 all), band [x0,y0,x1,y1] or
+   null], bands in the drawing's own units. Measured from the shapes above. */
+var GEO={
+  "Chest.upper":[["f","chest",-1,[240,310,490,357]]],
+  "Chest.mid":[["f","chest",-1,[240,355,490,399]]],
+  "Chest.lower":[["f","chest",-1,[240,397,490,440]]],
+  "Shoulders.front":[["f","deltoids",0,[237,298,285,400]],["f","deltoids",1,[444,298,492,400]]],
+  "Shoulders.side":[["f","deltoids",0,[190,298,239,400]],["f","deltoids",1,[490,298,540,400]],
+    ["b","deltoids",0,[908,305,945,402]],["b","deltoids",1,[1222,305,1258,402]]],
+  "Shoulders.rear":[["b","deltoids",0,[943,305,986,402]],["b","deltoids",1,[1181,305,1224,402]]],
+  "Biceps.brach":[["f","biceps",0,[178,440,199,497]],["f","biceps",1,[529,440,550,497]]],
+  "Biceps.biceps":[["f","biceps",0,[178,400,227,441]],["f","biceps",0,[197,439,227,497]],
+    ["f","biceps",1,[501,400,550,441]],["f","biceps",1,[501,439,531,497]]],
+  "Triceps.long":[["b","triceps",1,null],["b","triceps",4,null],["f","triceps",-1,null]],
+  "Triceps.outer":[["b","triceps",0,null],["b","triceps",2,null],["b","triceps",3,null],["b","triceps",5,null]],
+  "Glutes.med":[["b","gluteal",0,null],["b","gluteal",2,null]],
+  "Glutes.max":[["b","gluteal",1,null],["b","gluteal",3,null]],
+  "Quads.rf":[["f","quadriceps",0,null],["f","quadriceps",3,null]],
+  "Quads.vasti":[["f","quadriceps",1,null],["f","quadriceps",2,null],["f","quadriceps",4,null],["f","quadriceps",5,null]],
+  "Hamstrings.hinge":[["b","hamstring",-1,[950,735,1222,869]]],
+  "Hamstrings.curl":[["b","hamstring",-1,[950,867,1222,1000]]],
+  "Calves.standing":[["b","calves",0,null],["b","calves",2,null],["b","calves",4,null],["b","calves",5,null],["f","calves",1,null],["f","calves",3,null]],
+  "Calves.seated":[["b","calves",1,null],["b","calves",3,null],["b","calves",6,null],["b","calves",7,null],["f","calves",0,null],["f","calves",2,null]],
+  "Calves.tib":[["f","tibialis",-1,null]],
+  "Forearms.flex":[["f","forearm",-1,null]],
+  "Forearms.ext":[["b","forearm",-1,null]],
+  "Forearms.grip":[["f","hands",-1,null],["b","hands",-1,null]],
+  "Back.lats":[["b","upper-back",1,null],["b","upper-back",5,null]],
+  "Back.upper":[["b","trapezius",-1,null],["f","trapezius",-1,null],["b","upper-back",0,null],["b","upper-back",2,null],["b","upper-back",3,null],["b","upper-back",4,null]],
+  "Back.lower":[["b","lower-back",-1,null]],
+  "Core.abs":[["f","abs",-1,null]],
+  "Core.obl":[["f","obliques",-1,null]]};
+/* Each shape's pieces, as drawn. */
+var PIECES={f:{},b:{}};
+FRONT.forEach(function(x){PIECES.f[x[0]]=x[1].split(/(?=M)/);});
+BACK.forEach(function(x){PIECES.b[x[0]]=x[1].split(/(?=M)/);});
+function hasPart(id){return !!GEO[id];}
+
 function rank(c){return c==="p"?9:c==="s"?5:c?+c.slice(1):0;}
 function heat(v){return v<=0?"":v<.25?"h1":v<.5?"h2":v<.8?"h3":"h4";}
 /* lit: {muscle: "p" | "s" | a level from 0 to 1}. A shape lit twice keeps the
    stronger: primary over secondary over shade. */
 function classes(lit){
-  var f={},b={};
+  var f={},b={},pf=[],pb=[];
   Object.keys(lit||{}).forEach(function(m){
+    var g=GEO[m],gc=lit[m]==="p"||lit[m]==="s"?lit[m]:heat(+lit[m]||0);
+    if(g){if(gc)g.forEach(function(x){(x[0]==="f"?pf:pb).push({sh:x[1],i:x[2],r:x[3],c:gc});});return;}
     /* A part with no shape of its own lights its muscle (owner, 20 Dec: upper and lower
        chest picked, and neither drawing showed it). */
     var v=lit[m],c=v==="p"||v==="s"?v:heat(+v||0),to=MAP[m]||MAP[String(m).split(".")[0]];if(!c||!to)return;
     (to.f||[]).forEach(function(s){if(rank(c)>rank(f[s]))f[s]=c;});
     (to.b||[]).forEach(function(s){if(rank(c)>rank(b[s]))b[s]=c;});});
-  return {f:f,b:b};}
+  return {f:f,b:b,pf:pf,pb:pb};}
+/* The parts lit, over their muscle: a piece, or a band of one cut by its own small frame
+   (a nested svg clips to its box, and needs no id, which a still copy of the page drops). */
+function overlay(list,side,on){
+  return (list||[]).filter(function(o){return rank(o.c)>rank(on[o.sh]);}).map(function(o){
+    var ps=PIECES[side][o.sh]||[],ds=o.i<0?ps:[ps[o.i]||""];
+    return ds.map(function(d){
+      if(!o.r)return '<path class="m pt '+o.c+'" d="'+d+'"/>';
+      var r=o.r,w=r[2]-r[0],h=r[3]-r[1];
+      return '<svg class="pt" x="'+r[0]+'" y="'+r[1]+'" width="'+w+'" height="'+h+'" viewBox="'+r[0]+' '+r[1]+' '+w+' '+h+'"><path class="m '+o.c+'" d="'+d+'"/></svg>';}).join("");}).join("");}
 /* tap(shape): attributes for a shape that answers a tap (the assessment's focus figure),
    or "" for one that does not. */
 function paths(list,on,tap){
@@ -134,7 +188,7 @@ function bodySvg(lit,label,cls,tapF,tapB){
   var c=classes(lit);
   return '<svg class="bmap'+(cls?" "+cls:"")+'" viewBox="0 0 1448 1448" '
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
-   +' focusable="false"><g class="bm-f">'+paths(FRONT,c.f,tapF)+'</g><g class="bm-b">'+paths(BACK,c.b,tapB)+'</g></svg>';}
+   +' focusable="false"><g class="bm-f">'+paths(FRONT,c.f,tapF)+overlay(c.pf,"f",c.f)+'</g><g class="bm-b">'+paths(BACK,c.b,tapB)+overlay(c.pb,"b",c.b)+'</g></svg>';}
 function onMap(m){return !!MAP[m];}
 /* One side, framed on part of the body: side "f" or "b", region "upper" (shoulders to
    hips) or "legs" (hips to ankles). For a muscle's picture where the whole body would
@@ -144,6 +198,6 @@ function bodyView(lit,side,region,label,cls){
   var c=classes(lit),r=FRAME[region]||[0,0,724,1448],x=r[0]+(side==="b"?724:0);
   return '<svg class="bmap'+(cls?" "+cls:"")+'" viewBox="'+x+' '+r[1]+' '+r[2]+' '+r[3]+'" '
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
-   +' focusable="false"><g>'+(side==="b"?paths(BACK,c.b):paths(FRONT,c.f))+'</g></svg>';}
+   +' focusable="false"><g>'+(side==="b"?paths(BACK,c.b)+overlay(c.pb,"b",c.b):paths(FRONT,c.f)+overlay(c.pf,"f",c.f))+'</g></svg>';}
 
-export {bodySvg, bodyView, onMap, classes, shapeOwner};
+export {bodySvg, bodyView, onMap, classes, shapeOwner, hasPart};

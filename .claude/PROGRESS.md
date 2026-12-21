@@ -6108,3 +6108,24 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   sheet was lifted ~240 px — the jump the owner still saw. js/ui/keypad.js over(): any
   sheet whose top leaves ROOM (160 px) above the keys stays put and scrolls inside;
   only a sheet whose top is down by the keys is lifted. Test runs at 760 and 844.
+
+## Bring up: each part lights its own piece (3.42, owner 21 Dec)
+
+- Owner: upper, middle and lower chest all lit the whole chest; the same for biceps,
+  triceps, glutes; Inner thighs alone looked out of place.
+- js/data/bodymap.js GEO: every part in js/data/parts.js is drawn as its own piece of
+  its muscle's shape. The drawing's muscles are already separate pieces (glute: medius
+  on top, maximus under; back calf: gastrocnemius, soleus lower; quads: rectus femoris
+  between the vasti; triceps: long head medial, outer heads lateral; back: lats vs
+  traps/upper back). Where one piece holds two parts (chest upper/mid/lower, delts
+  front/side/rear, biceps peak/brachialis, hamstrings at the hip/at the knee), a band of
+  it, cut by a nested <svg> viewport (no clipPath id, which stillCopy would drop).
+  Bands are in the drawing's units, measured from the shapes' pieces (getBBox of each
+  M-subpath). classes() returns pf/pb overlay lists; overlay() draws them after the
+  base shapes, pointer-events none, fading in (ptIn, --m-micro).
+- Grip lights the hands (normally never lit).
+- assess.js: parts listed as they stack (PORDER: chest upper→middle→lower; calves
+  gastrocnemius→soleus→tibialis). A muscle with no parts (Inner thighs) is the same
+  opening row as the rest, with its one card "All of it"; .asfm-k CSS removed.
+- Tests: engine (every part has its own geometry, each part of a muscle differs, the
+  medius lights only its two pieces); regression "Bring up, parts (3.42…)".

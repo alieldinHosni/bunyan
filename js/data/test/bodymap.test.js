@@ -1,4 +1,5 @@
-import {bodySvg, classes, onMap} from "../bodymap.js";
+import {bodySvg, classes, onMap, hasPart} from "../bodymap.js";
+import {partsOf} from "../parts.js";
 
 /* lib: the whole library, {name: {m, x}}, as the runner reads it. */
 function run(t,lib){
@@ -13,9 +14,21 @@ function run(t,lib){
   const c=classes({Quads:"p",Glutes:"s",Hamstrings:"s"});
   t.eq([c.f.quadriceps,c.b.gluteal,c.b.hamstring,c.f.chest],["p","s","s",undefined],"a squat: quads primary, glutes and hamstrings secondary, chest unlit");
   t.eq(classes({Back:"s",Traps:"p"}).b.trapezius,"p","a shape lit twice keeps the stronger");
-  t.eq(classes({Shoulders:"p"}),{f:{deltoids:"p"},b:{deltoids:"p"}},"the shoulders show front and back");
+  t.eq(classes({Shoulders:"p"}),{f:{deltoids:"p"},b:{deltoids:"p"},pf:[],pb:[]},"the shoulders show front and back");
   t.eq([0,.1,.3,.6,.9,1].map(v=>classes({Chest:v}).f.chest),[undefined,"h1","h2","h3","h4","h4"],"a week's share shades in four steps; nothing done stays unlit");
-  t.eq(classes({Nowhere:"p",Chest:"x"}),{f:{},b:{}},"an unknown muscle or mark lights nothing");
+  t.eq(classes({Nowhere:"p",Chest:"x"}),{f:{},b:{},pf:[],pb:[]},"an unknown muscle or mark lights nothing");
+
+  /* ---- a part lights its own piece, not its whole muscle (owner, 21 Dec) ---- */
+  const MUS=["Shoulders","Chest","Back","Biceps","Triceps","Glutes","Calves","Quads","Hamstrings","Forearms","Core"];
+  const ids=MUS.flatMap(m=>partsOf(m).map(p=>p.id));
+  t.eq(ids.filter(id=>!hasPart(id)),[],"every part someone can pick has its own piece of the drawing");
+  const up=classes({"Chest.upper":"p"});
+  t.eq([up.f.chest,up.pf.length,up.pf[0].r[3]<400],[undefined,1,true],"upper chest: a band at the top of the pecs, the rest of the chest unlit");
+  const sig=id=>{const c=classes({[id]:"p"});return JSON.stringify([c.pf,c.pb].map(l=>l.map(o=>[o.sh,o.i,o.r])));};
+  MUS.forEach(m=>{const ps=partsOf(m).map(p=>sig(p.id));t.eq(new Set(ps).size,ps.length,m+": each part is drawn differently");});
+  t.eq(classes({Chest:"p","Chest.upper":"p"}).pf.length>0&&/class="pt"/.test(bodySvg({Chest:"p","Chest.upper":"p"}))===false,true,"the whole muscle lit: no band drawn over it");
+  const gm=bodySvg({"Glutes.med":"p"});
+  t.eq([(gm.match(/class="m pt p"/g)||[]).length,/class="m s"|class="m p"/.test(gm)],[2,false],"gluteus medius: its two pieces, nothing else lit");
 
   /* ---- the drawing ---- */
   const svg=bodySvg({Core:"p"},'Primary: "Core" & more');
