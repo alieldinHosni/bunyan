@@ -265,6 +265,13 @@ function register(){
     /* Not set up, and the welcome already seen: straight to the first question. */
     if(!S.onboarded&&S.prefs.welcomed)V.asd.step=1;
     render();window.scrollTo(0,0);return;});
+  /* Bring up's folds stay as they were left (owner, 21 Dec: upper chest ticked and then
+     unticked closed the whole list): "Parts of a muscle" and the muscle row open are
+     remembered when opened or closed by hand, not read from what is picked. toggle does
+     not bubble: heard on the way down. */
+  document.addEventListener("toggle",function(ev){var d=ev.target;if(!V.asd||!d||!d.classList)return;
+    if(d.classList.contains("asparts-d"))V.asd.fparts=d.open;
+    else if(d.classList.contains("asfm-d")&&d.dataset.m){if(d.open)V.asd.fopen=d.dataset.m;else if(V.asd.fopen===d.dataset.m)V.asd.fopen=null;}},true);
   /* The welcome's cards: the dot of the one in view (only the dots change). */
   document.addEventListener("scroll",function(ev){var el=ev.target;
     if(!el||!el.classList||!el.classList.contains("wel-track"))return;

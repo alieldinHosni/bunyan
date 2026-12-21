@@ -7033,6 +7033,48 @@ await test("Bring up, parts (3.42, owner 21 Dec: upper, middle and lower all lit
   eq([ys.length,new Set(ys).size],[4,2],"upper and lower: two bands over both pecs, one above the other");
   eq(await page.evaluate(()=>{const b=document.querySelector('.asreg [data-asm="focus|Adductors"]');return !!(b&&b.closest("details.asfm-d"));}),true,"Inner thighs: a row that opens, its one choice inside");
 });
+await test("Bring up, folds (owner, 21 Dec: upper chest ticked then unticked closed the whole list): Parts of a muscle and the muscle's row stay open as they were",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();V.assess=true;V.asd.step=A.STEPS.indexOf("focus");(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap('.asparts-d > summary');await pause(page,300);
+  await page.tap('.asreg details.asfm-d[data-m="Chest"] > summary');await pause(page,300);
+  const st=()=>page.evaluate(()=>[document.querySelector('.asparts-d').open,!!document.querySelector('details.asfm-d[data-m="Chest"][open]')]);
+  eq(await st(),[true,true],"opened by hand");
+  await page.tap('.asreg [data-asm="focus|Chest.upper"]');await pause(page,400);
+  eq([await ev(page,"V.asd.focus"),await st()],[["Chest.upper"],[true,true]],"ticked: still open");
+  await page.tap('.asreg [data-asm="focus|Chest.upper"]');await pause(page,400);
+  eq([await ev(page,"V.asd.focus"),await st()],[[],[true,true]],"unticked: still open");
+  await page.tap('.asparts-d > summary');await pause(page,300);
+  await page.tap('.asfchips [data-asfm="Back"]');await pause(page,400);
+  eq(await page.evaluate(()=>document.querySelector('.asparts-d').open),false,"closed by hand: stays closed when a chip is tapped");
+});
+await test("A workout put away, swiped below its short page (owner, 21 Dec, 3.42: the page ends at its cards, well above the workout bar, and a finger there landed on the ground, not the page): the swipe still goes to Food",async(page,env)=>{
+  await page.setViewportSize({width:390,height:1040});
+  await startWorkout(page);await page.tap('[data-sessmin]');await pause(page,1000);
+  const y=await page.evaluate(()=>{const a=document.getElementById("app").getBoundingClientRect().bottom,w=document.querySelector("#wbar .wbar").getBoundingClientRect().top;return Math.round((a+w)/2);});
+  eq(await page.evaluate(y=>{const e=document.elementFromPoint(200,y);return e===document.body;},y),true,"the finger is on the ground under the page");
+  const cdp=await env.ctx.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:330,y}]});
+  for(let i=1;i<=12;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:330-i*22,y:y+2}]});await page.waitForTimeout(16);}
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,900);
+  eq(await ev(page,"[V.tab,!!S.active]"),["food",true],"on to Food, the workout still running");
+},{prefs:{anim:true}});
+await test("Keypad: a tap on a number field is the app's, not the phone's (owner, 21 Dec, iPhone: Measurements bounced up and back before the keypad, the phone scrolling for a keyboard that never comes): the touch's end is cancelled, the field focused without a scroll; a drag across a field stays a scroll",async(page,env)=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";(await import("/js/ui/render.js")).render();(await import("/js/ui/actions.js")).openSheet("measure");});await pause(page,700);
+  await page.evaluate(()=>{window.__te=[];window.addEventListener("touchend",e=>setTimeout(()=>window.__te.push(e.defaultPrevented),0),true);});
+  const cdp=await env.ctx.newCDPSession(page);
+  const c=await page.$eval("#m_chest",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:c.x,y:c.y}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,500);
+  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],document.activeElement&&document.activeElement.id,document.querySelector(".kpad.on")!=null]),[true,"m_chest",true],"cancelled, focused by the app, keypad up");
+  await page.tap('.kpad [data-kp="done"]');await pause(page,500);
+  const r=await page.$eval("#m_waist",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:r.x,y:r.y}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:r.x,y:r.y-60}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,400);
+  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],document.querySelector(".kpad.on")!=null]),[false,false],"a drag: not cancelled, no keypad");
+});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");

@@ -6129,3 +6129,33 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   opening row as the rest, with its one card "All of it"; .asfm-k CSS removed.
 - Tests: engine (every part has its own geometry, each part of a muscle differs, the
   medius lights only its two pieces); regression "Bring up, parts (3.42…)".
+
+## Bring up folds; workout swipe in WebKit (3.43, owner 21 Dec)
+
+- Owner: ticking then unticking Upper chest closed "Parts of a muscle". It was drawn
+  open only while a part was picked (fparts was never set). handlers/coach.js now hears
+  `toggle` (capture) on `.asparts-d` (V.asd.fparts) and on each `.asfm-d` row (data-m →
+  V.asd.fopen), so what was opened or closed by hand stays so across renders. Test:
+  "Bring up, folds…".
+- Owner, 3.42 on the phone: the Training page still does not swipe to Food with the
+  workout bar showing. Chromium passes every route (⌄ then swipe; a dock tap then swipe;
+  a cold start). tests/stress-webkit.mjs gains a WORKOUT SWIPE step that runs the
+  owner's route in WebKit and logs what exswipe.js sees (target, pane, data-tswipe,
+  bound, V state) so the iPhone engine's answer is known.
+- Root cause found: Training with a workout put away is short (it ends at Log cardio),
+  and #app is only as tall as its content. A swipe in the empty space between the cards
+  and the workout bar landed on <body>, outside every swipe pane, so nothing heard it.
+  Without a workout the page fills the screen, which is why it swiped there. exswipe.js
+  onStart: a touch on body/html is the live #app[data-tswipe]; a passive document
+  touchmove feeds onMove for a tab drag whose target is outside #app. Test: "A workout
+  put away, swiped below its short page…" (1040-tall screen; fails without the fix).
+- Keypad bounce, third report (owner, 21 Dec, 3.42 on the phone): the sheet ends where
+  it began, so the bounce was the phone's, not the app's. Two causes, both fixed in
+  js/ui/keypad.js: (1) the field was made a text field (mark) in the touchstart itself,
+  under the finger; the browser lost the touch (its touchend never reached the page) and
+  focused the field its own way, with iOS scrolling for a keyboard that never comes.
+  Fields are now marked as soon as they are drawn (premark, in the MutationObserver).
+  (2) A tap on a number field cancels its touchend and opens the keypad itself
+  (focus with preventScroll), so the phone never focuses it; a touch that moved over
+  10 px is a scroll and is left alone. Test: "Keypad: a tap on a number field is the
+  app's…" (fails without the change).

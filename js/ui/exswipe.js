@@ -63,7 +63,12 @@ function onStart(ev){
   st=null;
   if(!H||ev.touches.length!==1||Date.now()<lockUntil)return;
   var t0=ev.target,p=t0&&t0.closest&&t0.closest(SEL);
-  if(!p||t0.closest("input,textarea,select,[contenteditable],[data-grip]")||sideScroller(t0,p))return;
+  /* Below a short page (owner, 21 Dec: Training with a workout put away ends at its
+     cards, well above the workout bar), the finger lands on the page's ground, not on
+     the page: that is the page too. */
+  var bare=!p&&(t0===document.body||t0===document.documentElement);
+  if(bare)p=document.querySelector(LIVE+"[data-tswipe]");
+  if(!p||(!bare&&(t0.closest("input,textarea,select,[contenteditable],[data-grip]")||sideScroller(t0,p))))return;
   /* On a main tab's page, the day's card and Training's week keep their own swipes. */
   if(p.hasAttribute("data-tswipe")&&t0.closest("[data-swipe]"))return;
   var tt=ev.touches[0];
@@ -376,6 +381,10 @@ function initExSwipe(hooks){
   H=hooks;
   document.addEventListener("touchstart",onStart,{passive:true});
   document.addEventListener("touchend",onEnd,{passive:true});
+  /* A drag begun on the ground under a short page is heard here: the page's own listener
+     hears only what starts inside it. Passive, as the page's own is. */
+  document.addEventListener("touchmove",function(ev){
+    if(st&&st.k==="tab"&&!(ev.target&&ev.target.closest&&ev.target.closest("#app")))onMove(ev);},{passive:true});
   document.addEventListener("touchcancel",cancel,{passive:true});
   document.addEventListener("click",function(ev){
     if(swallowUntil&&Date.now()<swallowUntil){swallowUntil=0;ev.preventDefault();ev.stopPropagation();}},true);}

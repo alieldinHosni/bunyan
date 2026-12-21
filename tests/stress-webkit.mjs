@@ -150,6 +150,43 @@ if(!crashed){try{
   if(v!=="26")ev.push("KEYPAD 2 then 6 gave "+JSON.stringify(v)+", not 26");
 }catch(e){ev.push("KEYPAD "+String(e.message).split("\n")[0].slice(0,200));}}
 
+/* The tab swipe with a workout put away (owner, 21 Dec, iPhone: "still the swipe from the
+   training page to food is disabled when the green workout bar is on"). As the owner does
+   it: a workout started from Training, put away with ⌄, then the page swiped at once,
+   and again after a dock tap. WebKit here has no finger to drag, so the touches are sent
+   as the page's own events, to the element under the finger; what decides the swipe
+   (exswipe.js) is logged at each step either way. */
+if(!crashed){try{
+  const swipe=async()=>page.evaluate(async()=>{
+    const pt=(x,y)=>({clientX:x,clientY:y,pageX:x,pageY:y,screenX:x,screenY:y,identifier:1});
+    const send=(el,type,list)=>{const e=new Event(type,{bubbles:true,cancelable:true});
+      Object.defineProperty(e,"touches",{value:list});Object.defineProperty(e,"targetTouches",{value:list});
+      Object.defineProperty(e,"changedTouches",{value:list.length?list:[pt(0,0)]});el.dispatchEvent(e);};
+    const y=470,x0=330,el=document.elementFromPoint(x0,y);
+    const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S,app=document.getElementById("app");
+    const why={target:el?(el.className&&String(el.className.baseVal!=null?el.className.baseVal:el.className)).slice(0,60)||el.tagName:null,
+      inApp:!!(el&&el.closest("#app")),pane:!!(el&&el.closest("[data-exswipe],[data-pswipe],#app[data-tswipe]")),noSwipe:!!(el&&el.closest("[data-swipe]")),
+      tswipe:app.hasAttribute("data-tswipe"),bound:!!app._exswipe,apps:document.querySelectorAll("#app").length,
+      tab:V.tab,train:V.train,run:!!S.run,sheet:V.sheet||null,coach:!!V.coach,assess:!!V.assess,pcheck:!!V.pcheck};
+    send(el,"touchstart",[pt(x0,y)]);
+    for(let i=1;i<=12;i++){await new Promise(r=>setTimeout(r,16));send(el,"touchmove",[pt(x0-i*22,y+2)]);}
+    send(el,"touchend",[]);
+    await new Promise(r=>setTimeout(r,900));
+    why.after=V.tab;return why;});
+  const back=async()=>{await tab("train");await page.waitForTimeout(600);};
+  await page.evaluate(async()=>{const a=await import("/js/ui/actions.js");a.closeSheet&&a.closeSheet();const V=(await import("/js/ui/view.js")).V;V.assess=false;(await import("/js/ui/render.js")).render();});
+  await page.waitForTimeout(500);await back();
+  await page.tap('[data-startday]',{timeout:5000});await page.waitForTimeout(500);
+  for(let i=0;i<10&&!(await page.$('#sheet [data-readygo]'));i++)await page.waitForTimeout(60);
+  if(await page.$('#sheet [data-readygo]')){await page.tap('#sheet [data-readygo="0"]');await page.waitForTimeout(500);}
+  await page.tap('[data-sessmin]',{timeout:5000});await page.waitForTimeout(900);
+  const a=await swipe();console.log("  WORKOUT SWIPE after ⌄",JSON.stringify(a));
+  if(a.after!=="food")ev.push("WORKOUT SWIPE after ⌄ stayed on "+a.after+": "+JSON.stringify(a));
+  await back();
+  const b=await swipe();console.log("  WORKOUT SWIPE after a dock tap",JSON.stringify(b));
+  if(b.after!=="food")ev.push("WORKOUT SWIPE after a dock tap stayed on "+b.after+": "+JSON.stringify(b));
+}catch(e){ev.push("WORKOUT SWIPE "+String(e.message).split("\n")[0].slice(0,200));}}
+
 for(const k in seen)console.log("  weight",k.padEnd(14),"blur",seen[k].blur,"pictures built ahead",seen[k].offImgs,"elements",seen[k].nodes);
 console.log("==",LABEL,"rounds done; crashes",crashed,"reloads",navs-1,"events",ev.length,"slow taps",slow.length,"time",Math.round((Date.now()-t0)/1000)+"s");
 [...new Set(ev)].slice(0,25).forEach(e=>console.log("  ",e));

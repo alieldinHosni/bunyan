@@ -18,7 +18,7 @@ import {t} from "../i18n/dict.js";
 import {tap} from "./view.js";
 
 var TOUCH=("ontouchstart" in window)||navigator.maxTouchPoints>0;
-var pad=null,field=null,H=0,fresh=false,lastKey=0;
+var pad=null,field=null,H=0,fresh=false,lastKey=0,down=null;
 
 function isNum(el){
   if(!el||!el.matches||el.disabled||el.readOnly)return false;
@@ -157,7 +157,18 @@ function initKeypad(){
   /* Before the browser can bring its own keyboard up: the field is marked first. */
   document.addEventListener("touchstart",function(ev){
     var el=ev.target&&ev.target.closest&&ev.target.closest("input");
-    if(isNum(el))mark(el);},{passive:true,capture:true});
+    if(isNum(el)){mark(el);var t0=ev.touches[0];down={el:el,x:t0.clientX,y:t0.clientY};}else down=null;},{passive:true,capture:true});
+  /* The tap on a number field is the app's, not the phone's (owner, 21 Dec, the third time:
+     Measurements "bounces up and gets back" before the keypad comes). A field the phone
+     focuses itself is scrolled into view for the keyboard it expects, with no keyboard
+     coming, and then let go: the bounce. The end of the touch is cancelled, so the phone
+     never focuses it, and the keypad's own open() focuses it without a scroll. A touch
+     that moved is a scroll and is left alone. */
+  document.addEventListener("touchend",function(ev){
+    var d=down;down=null;if(!d||!ev.cancelable)return;
+    var t1=ev.changedTouches&&ev.changedTouches[0];if(!t1||Math.abs(t1.clientX-d.x)>10||Math.abs(t1.clientY-d.y)>10)return;
+    var el=ev.target&&ev.target.closest&&ev.target.closest("input");if(el!==d.el||!isNum(el))return;
+    ev.preventDefault();open(el);},{passive:false,capture:true});
   document.addEventListener("focusin",function(ev){if(isNum(ev.target))open(ev.target);});
   /* The field's own − and + (view.js stepperInput) with the keypad up: the focus the tap
      takes is given back to the field, so the keypad stays and the sheet does not move. */
@@ -175,7 +186,12 @@ function initKeypad(){
   /* The sheet gone (closed, or redrawn without the field): the keypad goes with it. */
   /* A sheet redrawn while one is typed into puts the field back as it was written: marked
      again at once, so the phone's keyboard never takes over from the keypad. */
+  /* A number field is marked as soon as it is drawn, not at the touch: made a text field
+     under the finger, the browser lost the touch (its end went nowhere) and focused the
+     field its own way, scrolling for a keyboard (owner, 21 Dec). */
+  var premark=function(){[].forEach.call(document.querySelectorAll("#sheet input,#app .as input"),function(i){if(!i.hasAttribute("data-im")&&isNum(i))mark(i);});};
   var mo=new MutationObserver(function(){
+    premark();
     if(!field)return;
     if(!field.isConnected){var id=field.id,f=id?document.getElementById(id):null;
       if(f&&isNum(f)){field=f;mark(f);}else hide();return;}
