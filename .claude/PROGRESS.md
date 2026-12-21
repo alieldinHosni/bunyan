@@ -6196,3 +6196,10 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - CSS: .as-one spacing; asPick press on a picked card/row.
 - Tests: helpers asAt/asTo; nine assessment tests rewritten to the new flow; new
   "Assessment, one question a screen (3.45…)".
+- Owner, same day, while it was in review: short questions may share a screen if
+  nothing scrolls; a single-tap question moves on by itself; the top arrow goes back a
+  question. So: sex + age ("About you"), session length + fixed days (mins), meals +
+  protein powder (meals) share screens (STEPS age, wd, powder gone; sex, mins, meals not
+  AUTO); the header arrow is data-asback on every question (leaves only at step 0); the
+  foot has Next alone. Main goal: eight tiles two across (.asgrid) so it fits. The new
+  test checks every short screen fits at 390×844 without scrolling.

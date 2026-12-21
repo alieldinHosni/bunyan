@@ -1936,7 +1936,7 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
     V.asd.step=A.STEPS.indexOf(st);(await import("/js/ui/render.js")).render();},step);await pause(page,200);};
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
     V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,days:3,wd:[]});V.assess=true;});
-  await go("wd");
+  await go("mins");
   for(const n of [1,3,5])await page.tap('[data-asm="wd|'+n+'"]'),await pause(page,150);
   eq(await ev(page,"[V.asd.days,V.asd.wd.slice().sort()]"),[3,[1,3,5]],"three fixed days are three days a week");
   /* 3.35: no sentence under the days (owner, 19 Dec); the days picked are the days shown on. */
@@ -2150,9 +2150,9 @@ await test("Assessment: first run opens it; answers become targets and training 
   if(!(await page.$('.as')))throw new Error("first run did not open the assessment");
   await page.tap('[data-asnext]');await pause(page,200);
   /* The saved profile fills the numbers in; emptied, Next will not go on (3.45: each its own screen). */
-  await asTo(page,"age");
+  await asTo(page,"sex");
   await page.fill('#as_age','');await page.tap('[data-asnext]');await pause(page,200);
-  eq(await asAt(page),"age","no age, no next");
+  eq(await asAt(page),"sex","no age, no next");
   await page.fill('#as_age','31');await page.tap('[data-asnext]');await pause(page,200);
   await page.fill('#as_height','178');await page.tap('[data-asnext]');await pause(page,200);
   await page.fill('#as_weight','84');await page.tap('[data-asnext]');await pause(page,200);
@@ -3310,7 +3310,7 @@ await test("Audit: the equipment and favourites sheets in Arabic; the water glas
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.onboarded=false;V.assess=true;V.asd=null;(await import("/js/ui/render.js")).render();});await pause(page,400);
   await page.tap('#app [data-asnext]');await pause(page,300);
   /* 3.45: each figure its own screen. */
-  await asTo(page,"age");await page.fill('#as_age','30');await page.tap('#app [data-asnext]');await pause(page,300);
+  await asTo(page,"sex");await page.fill('#as_age','30');await page.tap('#app [data-asnext]');await pause(page,300);
   await page.fill('#as_height','30');
   await page.evaluate(()=>document.getElementById("as_height").dispatchEvent(new Event("change",{bubbles:true})));
   await page.tap('#app [data-asnext]');await pause(page,300);
@@ -4747,7 +4747,7 @@ await test("Assessment look (3.35): height and weight on a ruler that writes the
     V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,days:3,wd:[],goal:"gain",gear:"gym",focus:[]});V.assess=true;});
   /* 3.45: age, height and weight each their own screen. */
   const rul=async()=>page.$$eval('#app .asrul',a=>a.map(r=>[r.dataset.rul,r.dataset.at]));
-  await go("age");const r1=await rul();await go("height");const r2=await rul();await go("weight");const r3=await rul();
+  await go("sex");const r1=await rul();await go("height");const r2=await rul();await go("weight");const r3=await rul();
   eq([...r1,...r2,...r3],[["as_age","30"],["as_height","180"],["as_weight","82"]],"each ruler starts at its field's value, one a screen");
   /* Slid by ten ticks: the weight's field and the draft follow, in half kilograms. */
   await page.$eval('.asrul[data-rul="as_weight"]',r=>{r.scrollLeft+=10*8;});await pause(page,200);
@@ -5627,14 +5627,13 @@ await test("First run (WP-6): three welcome cards that swipe, then Build my plan
   if(!(await page.$('#app .wel')))throw new Error("no welcome after Back");
   await page.tap('#app [data-asnext]');await pause(page,300);
   /* 3.45: sex, then age on its own screen. */
-  eq(await asAt(page),"sex","the first question: sex");
-  await page.tap('#app [data-asnext]');await pause(page,300);
+  eq(await asAt(page),"sex","the first question: sex, with age");
   /* The keypad, for Age. */
   await page.tap('#as_age');await pause(page,500);
   eq(await page.evaluate(()=>[!!document.querySelector(".kpad.on"),document.getElementById("as_age").getAttribute("inputmode")]),[true,"none"],"the app's keypad opens for Age, not the phone's keyboard");
   await page.tap('.kpad [data-kp="done"]');await pause(page,400);
   await page.tap('#app [data-asnext]');await pause(page,300);
-  eq(await asAt(page),"age","age empty: no next");
+  eq(await asAt(page),"sex","age empty: no next");
   const msg=await page.evaluate(()=>{const m=document.getElementById("as_err"),g=document.querySelector("#app .as-in").getBoundingClientRect(),r=m.getBoundingClientRect();
     return [m.textContent,m.getAttribute("aria-live"),document.getElementById("as_age").getAttribute("aria-invalid"),Math.round(r.top-g.bottom)<=24,!!document.querySelector(".toast")];});
   eq(msg,["Age: 13 to 95.","polite","true",true,false],"the message under the field, polite; Age marked; no toast");
@@ -5674,7 +5673,6 @@ await test("First run in Arabic: the welcome switches language in place, the car
   await page.tap('#app [data-asnext]');await pause(page,300);
   eq(await page.$$eval('#app .as-steps li',a=>a.map(e=>e.textContent)),["أنت","أسبوعك","جسمك"],"the three steps");
   await page.tap('#app [data-asnext]');await pause(page,300);
-  await page.tap('#app [data-asnext]');await pause(page,300);
   eq(await page.$eval('#as_err',e=>e.textContent.length>0&&!/[A-Za-z]/.test(e.textContent)),true,"the message in Arabic");
   eq(await latin(),[],"no English on the first question");
 },{db:newbie()});
@@ -5693,7 +5691,7 @@ await test("First run: I have a plan already opens the copy-in and lands on Trai
   eq(await ev(page,"[!!V.assess,V.tab]"),[false,"train"],"reopened: Training, not the welcome");
   await tapTab(page,"coach");await pause(page,400);
   await page.tap('#app [data-setup]');await pause(page,400);
-  eq([await ev(page,"V.asd.step"),!!(await page.$('#app .dhead [data-back]')),!!(await page.$('#app .wel'))],[1,true,false],"from Coach: the first question, with the way back, no welcome again");
+  eq([await ev(page,"V.asd.step"),!!(await page.$('#app .dhead [data-asback]')),!!(await page.$('#app .wel'))],[1,true,false],"from Coach: the first question, with the way back, no welcome again");
 },{db:newbie(),init:clockAt(2026,11,5)});
 await test("Coach chat on demand (WP-9): the first screen does not load the chat; opening the coach or tapping a question chip before it is in waits for it once, then works",async page=>{
   eq(await page.evaluate(()=>performance.getEntriesByType("resource").some(x=>/views\/chat\.js/.test(x.name))),false,"the first screen did not fetch the chat");
@@ -7112,26 +7110,36 @@ await test("Keypad: a tap on a number field is the app's, not the phone's (owner
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,400);
   eq(await page.evaluate(()=>[window.__te.slice(-1)[0],document.querySelector(".kpad.on")!=null]),[false,false],"a drag: not cancelled, no keypad");
 });
-await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like a PDF form): one tap moves on by itself; the next question slides in; an optional one says Skip until something is picked; a coach card's week question walks its own screens, then the plan",async page=>{
+await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like a PDF form; short ones may share a screen if nothing scrolls): one tap moves on by itself; the next question slides in; the arrow goes back a question; an optional one says Skip until something is picked; no screen scrolls; a coach card's week question walks its own screens, then the plan",async page=>{
+  await page.setViewportSize({width:390,height:844});
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
-    V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,sex:"m"});V.asd.step=A.STEPS.indexOf("sex");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
+    V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,sex:"m",goal:"lose"});V.asd.step=A.STEPS.indexOf("goal");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await page.$$eval('#app .as .as-q',a=>a.length),1,"one question on the screen");
-  await page.tap('#app [data-as="sex|f"]');
-  await pause(page,120);eq(await asAt(page),"sex","the pick shows first");
-  await pause(page,500);eq([await asAt(page),await ev(page,"V.asd.sex")],["age","f"],"then the next question, by itself");
+  await page.tap('#app [data-as="goal|gain"]');
+  await pause(page,120);eq(await asAt(page),"goal","the pick shows first");
+  await pause(page,500);eq([await asAt(page),await ev(page,"V.asd.goal")],["goal2","gain"],"then the next question, by itself");
+  eq(await page.textContent('#app [data-asnext]'),"Skip","an optional question: Skip");
+  await page.tap('#app [data-asm="goals2|strength"]');await pause(page,200);
+  eq(await page.textContent('#app [data-asnext]'),"Next","something picked: Next");
   await page.tap('#app [data-asnext]');
   eq(await page.evaluate(()=>document.querySelector("#app .as").getAnimations().length>0),true,"it slides in");
-  await pause(page,500);
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("wd");V.asd.wd=[];(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq(await page.textContent('#app [data-asnext]'),"Skip","an optional question: Skip");
-  await page.tap('#app [data-asm="wd|1"]');await pause(page,200);
-  eq(await page.textContent('#app [data-asnext]'),"Next","something picked: Next");
-  /* A coach card's "Fit the week to my time": the week's three screens, then the plan. */
+  await pause(page,500);eq(await asAt(page),"level","on");
+  eq(await page.$$eval('#app .as-nav [data-asback]',a=>a.length),0,"no Back at the foot");
+  await page.tap('#app .dhead [data-asback]');await pause(page,500);
+  eq(await asAt(page),"goal2","the arrow: the question before");
+  /* Nothing to scroll on any screen at this phone's size. */
+  const tall=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),R=await import("/js/ui/render.js");const out=[];
+    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="health"||st==="limits")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
+      const nav=document.querySelector("#app .as-nav");const last=document.querySelector("#app .as").lastElementChild;
+      if(last&&last.getBoundingClientRect().bottom+window.scrollY>innerHeight-(nav?nav.offsetHeight:0)+4)out.push(st);}
+    return out;});
+  eq(tall,[],"every short screen fits without scrolling");
+  /* A coach card's "Fit the week to my time": the week's screens, then the plan. */
   await page.evaluate(()=>{const b=document.createElement("button");b.setAttribute("data-setupstep","week");b.id="tsu";document.body.appendChild(b);});
   await page.click('#tsu');await pause(page,400);
   const seen=[await asAt(page)];
-  for(let i=0;i<3;i++){await page.tap('#app [data-asnext]');await pause(page,400);seen.push(await asAt(page));}
-  eq(seen,["week","mins","wd","result"],"days, length, fixed days, then the plan");
+  for(let i=0;i<2;i++){await page.tap('#app [data-asnext]');await pause(page,400);seen.push(await asAt(page));}
+  eq(seen,["week","mins","result"],"days, then length and fixed days, then the plan");
 },{prefs:{anim:true}});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");

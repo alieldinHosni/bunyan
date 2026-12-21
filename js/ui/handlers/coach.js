@@ -262,7 +262,7 @@ function openMealPlan(prefs){
 ACT.smartoff=function(){smartStop().then(function(){toast(t("Smart coach off. The download is removed."));});};
 /* A number screen (age, height, weight): what stops Next, said under the field. */
 function numWhy(a,s){
-  if(s==="age"){var age=num(a.age);return age>=13&&age<=95?"":t("Age: 13 to 95.");}
+  if(s==="sex"){var age=num(a.age);return age>=13&&age<=95?"":t("Age: 13 to 95.");}
   if(s==="height"){var cm=num(a.height);return cm>=120&&cm<=230?"":t(hInches()?"Height: 48 to 90 inches.":"Height: 120 to 230 cm.");}
   if(s==="weight"){var kg=num(a.weight);return kg>=30&&kg<=300?"":t("Weight: {a} to {b}.").replace("{a}",fmtW(30)).replace("{b}",fmtW(300));}
   return "";}
@@ -360,7 +360,7 @@ function register(){
     /* What stops Next is said under the fields it is about, and they are marked (WP-6
        item 3). Nothing is focused for them: the keypad would cover what was said. */
     var cur=STEPS[a.step],bad=numWhy(a,cur);
-    if(bad){a.err=bad;a.bad=[cur];render();return;}
+    if(bad){a.err=bad;a.bad=[cur==="sex"?"age":cur];render();return;}
     a.err="";a.bad=[];
     /* "Something else" with nothing picked is bodyweight only. */
     if(cur==="gearx"&&a.gear==="custom"&&!(a.gearx||[]).length){a.gear="bw";a.gearx=null;a.gx=false;}

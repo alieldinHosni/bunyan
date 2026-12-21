@@ -78,15 +78,19 @@ var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told
    like a great app"; the other app asks one thing at a time). The optional ones (goal2, wd,
    nolift, avoid, likes) say Skip until something is picked; gearx is asked only when
    "Something else" is the answer to where you train. */
-var STEPS=["intro","sex","age","height","weight","goal","goal2","level","lapse","week","mins","wd","gear","gearx","focus","nolift","life","limits","health",
-  "meals","diet","avoid","powder","style","likes","sleep","stress","result"];
-var AUTO={sex:1,goal:1,level:1,lapse:1,days:1,mins:1,gear:1,job:1,meals:1,diet:1,powder:1,sleep:1,stress:1};
+/* Owner, 21 Dec, after: short questions may share a screen, as long as nothing has to be
+   scrolled to: sex with age, session length with fixed days, meals with protein powder.
+   A screen whose one question is a single tap moves on by itself (AUTO); a screen with two
+   questions, a number or a list to tick has Next. */
+var STEPS=["intro","sex","height","weight","goal","goal2","level","lapse","week","mins","gear","gearx","focus","nolift","life","limits","health",
+  "meals","diet","avoid","style","likes","sleep","stress","result"];
+var AUTO={goal:1,level:1,lapse:1,days:1,gear:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
-var OPT={goal2:"goals2",wd:"wd",nolift:"nolift",avoid:"avoid",likes:"likes"};
+var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
 /* Asked at all: gearx only after "Something else". */
 function shown(s,a){return s!=="gearx"||!!a.gx;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
-var GROUP_OF={week:["week","mins","wd"],gear:["gear","gearx"],goal:["goal","goal2"]};
+var GROUP_OF={week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
 function nextStep(a,dir){
   var i=a.step+dir;
   while(i>0&&i<STEPS.length-1&&!shown(STEPS[i],a))i+=dir;
@@ -270,7 +274,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["sex","age","height","weight","goal","goal2","level","lapse"]],["Your week",["week","mins","wd","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","powder","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["sex","height","weight","goal","goal2","level","lapse"]],["Your week",["week","mins","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 function stepsHead(s){
   var g=groupOf(s);
@@ -291,14 +295,12 @@ function body(a){
     h+='<div class="as-hero"><span class="shk">'+t("A few minutes")+'</span><h1>'+t("Let's build your plan")+'</h1>'
      +'<p class="as-sub">'+t("Short questions about you, your goal, your week, what you want to bring up and your food. From them: your daily targets, a training week built for you with the right volume and effort, and a meal plan from foods you eat.")+'</p>'
      +'<p class="as-sub">'+t("Everything stays on this phone. You see the whole plan before anything changes, and every part of it can be edited afterwards.")+'</p></div>';}
+  /* Sex and age together; height and weight each a screen: a big field with a ruler under
+     it to slide (js/ui/ruler.js); what stops Next said under it, not in a toast. */
   else if(s==="sex"){
-    h+=q(t("What's your sex?"));
-    h+='<div class="ascards as2">'+card("sex","m",t("Male"),"",a.sex==="m")+card("sex","f",t("Female"),"",a.sex==="f")+'</div>';}
-  /* Age, height and weight each its own screen: a big field with a ruler under it to slide
-     (js/ui/ruler.js); what stops Next said under it, not in a toast. */
-  else if(s==="age"){
-    h+=q(t("How old are you?"));
-    h+='<div class="as-in as-one"><div class="asnum">'+field(a,"age",t("Age"),"numeric",esc(String(a.age)))+ruler("as_age",13,95,1,10,30)+'</div></div>'
+    h+=q(t("About you"));
+    h+=lbl(t("Sex"))+'<div class="ascards as2">'+card("sex","m",t("Male"),"",a.sex==="m")+card("sex","f",t("Female"),"",a.sex==="f")+'</div>';
+    h+='<div class="as-in"><div class="asnum">'+field(a,"age",t("Age"),"numeric",esc(String(a.age)))+ruler("as_age",13,95,1,10,30)+'</div></div>'
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="height"){
     h+=q(t("How tall are you?"));
@@ -324,7 +326,7 @@ function body(a){
   else if(s==="goal"){
     /* The main goal, one tap; others, if any, on the next screen (js/data/goals.js). */
     h+=q(t("What's your main goal?"));
-    h+='<div class="ascards asgoals">'+GOAL_ORDER.map(function(k){
+    h+='<div class="ascards asgoals asgrid">'+GOAL_ORDER.map(function(k){
       return card("goal",k,t(GOALS[k].label),t(GOALS[k].desc),a.goal===k,glyph(GOAL_ICO[k]||"target"));}).join("")+'</div>';}
   else if(s==="goal2"){
     /* Up to two more, each with training days of its own in turn with the main one, the
@@ -378,12 +380,10 @@ function body(a){
   else if(s==="mins"){
     h+=q(t("How long is each session?"),t("Warm-up included."),1);
     h+='<div class="aslist" role="radiogroup">'+[30,45,60,75,90].map(function(m){var on=String(a.mins)===String(m);
-      return '<button class="asrow radio'+(on?' on':'')+'" role="radio" data-as="mins|'+m+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span>'+esc(m+" "+t("min"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
-  else if(s==="wd"){
+      return '<button class="asrow radio'+(on?' on':'')+'" role="radio" data-as="mins|'+m+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span>'+esc(m+" "+t("min"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';
     /* The days they train on, if they are fixed: the week is built on those, the rest
        days between a muscle's sessions where the week puts them. */
-    h+=q(t("Any days that are fixed?"),t("Pick them and the week is built on them."),1);
-    h+='<div class="aschips as-wd">'+weekOrder().map(function(n){
+    h+=lbl(t("Days that are fixed (optional)"))+'<div class="aschips as-wd">'+weekOrder().map(function(n){
         return chip("wd",n,wdName(n),(a.wd||[]).indexOf(n)>=0,true);}).join("")+'</div>';}
   else if(s==="gear"){
     h+=q(t("Where do you train?"),t("Exercises you cannot do are swapped for ones that work the same muscles."));
@@ -488,7 +488,8 @@ function body(a){
   else if(s==="meals"){
     h+=q(t("How many meals a day?"));
     h+='<div class="aslist" role="radiogroup">'+[3,4,5,6].map(function(m){var on=String(a.meals)===String(m);
-      return '<button class="asrow radio'+(on?' on':'')+'" role="radio" data-as="meals|'+m+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span class="num">'+m+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
+      return '<button class="asrow radio'+(on?' on':'')+'" role="radio" data-as="meals|'+m+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span class="num">'+m+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';
+    h+=lbl(t("Protein powder"))+'<div class="ascards as2">'+card("powder","1",t("I use it"),"",!!a.powder)+card("powder","0",t("No powder"),"",!a.powder)+'</div>';}
   else if(s==="diet"){
     h+=q(t("How do you eat?"));
     h+='<div class="ascards">'+[["any","Everything"],["veg","Vegetarian"],["pesc","Pescatarian"],["vegan","Vegan"]].map(function(x){
@@ -496,9 +497,6 @@ function body(a){
   else if(s==="avoid"){
     h+=q(t("Anything to leave out?"));
     h+=mchips("avoid",AVOIDS,a.avoid);}
-  else if(s==="powder"){
-    h+=q(t("Do you use protein powder?"));
-    h+='<div class="ascards as2">'+card("powder","1",t("I use it"),"",!!a.powder)+card("powder","0",t("No powder"),"",!a.powder)+'</div>';}
   else if(s==="style"){
     /* Several kitchens at once (owner, 19 Dec), or a mix of all of them. */
     h+=q(t("Which food do you like?"),t("Pick one or more. The meal plan uses it first."),1);
@@ -681,7 +679,11 @@ function vAssess(){
   /* The first run has nothing behind it to go back to; the welcome is step 0, Back on the
      first question returns to it. Someone who came in from Training (after choosing to copy
      in a plan of their own) has the way back. */
-  if(!wel)h+='<div class="dhead">'+(first&&(S.prefs||{}).welcomed!=="import"?'':backArrow())+'<h1 class="dhead-t">'+t(a.only?"Your plan":"Assessment")+'</h1></div>';
+  /* The arrow is the way to the question before (owner, 21 Dec); on the first screen it
+     leaves, where there is somewhere to go back to. */
+  var arrow=a.step>0&&!(s==="result"&&a.done)?'<button class="icobtn back" data-asback="1" aria-label="'+esc(t("Back"))+'"><span class="ico ico-cleft" aria-hidden="true"></span></button>'
+    :(first&&(S.prefs||{}).welcomed!=="import"?'':backArrow());
+  if(!wel)h+='<div class="dhead">'+arrow+'<h1 class="dhead-t">'+t(a.only?"Your plan":"Assessment")+'</h1></div>';
   /* Counted over the questions asked (gearx only after "Something else"). */
   var qs=STEPS.filter(function(x){return x!=="intro"&&x!=="result"&&shown(x,a);}),qi=qs.indexOf(s)+1;n=qs.length;
   if(s!=="intro"&&s!=="result"&&!a.only)
@@ -693,7 +695,6 @@ function vAssess(){
   else if(s!=="result"){
     /* Checked on Next rather than by disabling it: typing must not redraw the screen. */
     h+='<div class="as-nav">'
-     +(a.step>0?'<button class="btn g" data-asback="1">'+t("Back")+'</button>':'')
      +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="stress"||(a.only&&onlyLast(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
   return h;}
 
