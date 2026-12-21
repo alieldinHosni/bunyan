@@ -301,16 +301,47 @@ function buildMealPlan(targets,pref){
      a meal of their own (usual or saved) only when nothing else can move, so it stays
      as they eat it. */
   var byOwn=out.slice().sort(function(a,b){return ((a.usual||a.saved)?1:0)-((b.usual||b.saved)?1:0);});
-  for(var round=0;round<12;round++){
-    var kc=0;out.forEach(function(m){m.solved.forEach(function(x){kc+=x.f.kcal*x.g/(x.f.per||100);});});
-    var diff=targets.kcal-kc;
-    if(Math.abs(diff)<targets.kcal*0.04)break;
-    var moved=false;
-    byOwn.forEach(function(m){m.solved.forEach(function(x){
-      if(moved||x.sl.r!=="C"||x.sl.g!=null)return;
-      var g=x.g+(diff>0?x.sl.step:-x.sl.step);
-      if(g>=x.sl.min&&g<=x.sl.max&&x.f.kcal>0){x.g=g;moved=true;}});});
+  /* Until the day is within 4% of the energy target (owner, 21 Dec: the plan must reach
+     the targets; a big target was left a quarter short when this stopped after twelve
+     steps of carbs). Protein first while the day is short of it, then carbs, then fat,
+     one serving step a round, round-robin across the meals so no one meal swells. */
+  var tot=function(k){var v=0;out.forEach(function(m){m.solved.forEach(function(x){v+=(k==="kcal"?x.f.kcal:x.f[k])*x.g/(x.f.per||100);});});return v;};
+  for(var round=0;round<400;round++){
+    var diff=targets.kcal-tot("kcal"),pLow=tot("p")<targets.p*0.95;
+    if(Math.abs(diff)<targets.kcal*0.04&&!pLow)break;
+    /* Energy met but protein short: a step more protein, and the next rounds take the
+       energy back out of carbs and fat, so protein is traded for them. */
+    if(pLow&&diff>-targets.kcal*0.04)diff=Math.max(diff,1);
+    var pShort=diff>0&&pLow,pOver=diff<0&&tot("p")>targets.p*1.1;
+    var order=diff>0?(pShort?["P","C","F"]:["C","F"]):(pOver?["P","F","C"]:["F","C"]),moved=false;
+    for(var oi=0;oi<order.length&&!moved;oi++){
+      var role=order[oi],cand=[];
+      /* The app's plates first; a meal of their own (usual or saved) only when nothing
+         else can move, so it stays as they eat it. */
+      [false,true].forEach(function(own){if(cand.length)return;
+        byOwn.forEach(function(m){if(!!(m.usual||m.saved)!==own)return;m.solved.forEach(function(x){
+          if(x.sl.r!==role||x.sl.g!=null||!(x.f.kcal>0))return;
+          var g=x.g+(diff>0?x.sl.step:-x.sl.step);
+          if(g>=x.sl.min&&g<=x.sl.max)cand.push(x);});});});
+      if(cand.length){var x=cand[round%cand.length];x.g+=diff>0?x.sl.step:-x.sl.step;moved=true;}}
     if(!moved)break;}
+  /* Still short with every portion at its largest (a big body on few meals): a top-up the
+     meals do not have yet, added to the plan's own meals in turn, protein first while the
+     day lacks it, sized a serving step at a time. The person's diet and exclusions hold;
+     a meal of their own is left as they eat it. */
+  var TOPUP={P:[["greek_yog_0",100,400,50],["skyr",100,400,50],["laban_rayeb",200,500,100],["lupini",50,150,25],["whey",25,50,25]],
+    C:[["dates",24,96,8],["banana",100,240,20],["oats",40,100,10]],F:[["peanut_butter",16,48,8],["almonds",15,45,5],["walnuts",15,45,5]]};
+  var hosts=byOwn.filter(function(m){return !m.usual&&!m.saved;});
+  for(var t2=0;t2<6&&hosts.length;t2++){
+    var gap=targets.kcal-tot("kcal");
+    if(gap<targets.kcal*0.04)break;
+    var role2=tot("p")<targets.p*0.97?"P":t2%2?"F":"C",fd=null,row=null;
+    for(var q3=0;q3<TOPUP[role2].length&&!fd;q3++){var f3=food(TOPUP[role2][q3][0]);
+      if(f3&&allowed(f3,pref)&&f3.kcal>0&&!(TOPUP[role2][q3][0]==="whey"&&!pref.powder)&&!out.some(function(m){return m.solved.some(function(x){return x.f===f3;});})){fd=f3;row=TOPUP[role2][q3];}}
+    if(!fd)continue;
+    var host=hosts[t2%hosts.length],x4={sl:S(role2,[fd.id],0,row[2],row[3]),f:fd,g:row[1]};
+    host.solved.push(x4);
+    while(targets.kcal-tot("kcal")>targets.kcal*0.04&&x4.g+row[3]<=row[2])x4.g+=row[3];}
   out.forEach(function(m){m.items=m.solved.filter(function(x){return x.g>0;}).map(itemOf);delete m.solved;});
   return out;}
 

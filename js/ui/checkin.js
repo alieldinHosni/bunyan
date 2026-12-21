@@ -8,6 +8,7 @@ import {fmtW} from "../units.js";
 import {dfmt, esc, fmtN, pretty} from "../util.js";
 import {exName} from "../i18n/exnames.js";
 import {glyph} from "./glyphs.js";
+import {tabler} from "../data/tabler.js";
 
 function fill(x,o){Object.keys(o).forEach(function(k){x=x.split("{"+k+"}").join(o[k]);});return x;}
 function list(ms){return ms.map(function(m){return tm(m).trim();}).join(", ");}
@@ -64,14 +65,17 @@ function ckChange(x){
 /* Fewer workouts than planned: what got in the way (engine/barriers.js), and once said,
    that barrier's strategy with what the app can do about it. Last week's answer is
    recalled when this week went better or no better. */
+var WHY_ICO={time:"hourglass",convenience:"road",unrealistic_goals:"mountain",social_physique_anxiety:"eye",
+  ambivalence:"mood-puzzled",no_social_support:"users-minus",ill:"thermometer"};
 function ckWhy(c){
   if(!c.missed)return "";
   var h='<div class="ckwhy" data-k="ckwhy">';
   if(c.prevBarrier&&c.donePrev!=null){var lab=(BARRIERS_ASK.filter(function(x){return x[0]===c.prevBarrier;})[0]||[])[1];
     if(lab)h+='<p class="ckwhy-p">'+esc(fill(t(c.done>c.donePrev?"Better than the week before, when it was: {b}.":"The week before, it was: {b}. Is it still?"),{b:t(lab).toLowerCase()}))+'</p>';}
   if(!c.barrier){
-    h+='<p class="ckwhy-q">'+esc(t("Fewer workouts than planned. What got in the way?"))+'</p><div class="aschips">'
-     +BARRIERS_ASK.map(function(x){return '<button class="aschip" data-ckwhy="'+x[0]+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div>';}
+    h+='<p class="ckwhy-q">'+esc(t("Fewer workouts than planned. What got in the way?"))+'</p><div class="ckwhy-g">'
+     /* Each answer a tile with its picture (owner, 21 Dec: the wall of chips read as a form). */
+     +BARRIERS_ASK.map(function(x){return '<button class="ckwhy-t" data-ckwhy="'+x[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+tabler(WHY_ICO[x[0]]||"mood-puzzled")+'</svg><span>'+esc(t(x[1]))+'</span></button>';}).join("")+'</div>';}
   else{var H=BARRIER_HELP[c.barrier]||{},lb=(BARRIERS_ASK.filter(function(x){return x[0]===c.barrier;})[0]||[])[1]||"";
     h+='<p class="ckwhy-q"><b>'+esc(t(lb))+'</b> <button class="ckwhy-x" data-ckwhy="">'+esc(t("Change"))+'</button></p>'
      +'<p>'+esc(t(H.text||""))+'</p>'

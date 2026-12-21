@@ -233,7 +233,12 @@ function buildWeek(p,gear,h){
     if(worked>=1.5&&!first){var iso=list.filter(function(c){return !c.c&&!used[c.n];});list=iso.concat(list.filter(function(c){return iso.indexOf(c)<0;}));}
     var pick=list.filter(function(c){return !used[c.n]&&(!first||c.c)&&!usedMv[m][c.mv];})[0]
       ||list.filter(function(c){return !used[c.n]&&(!first||c.c);})[0]
-      ||list.filter(function(c){return !used[c.n];})[0];
+      ||list.filter(function(c){return !used[c.n];})[0]
+      /* Every option already in the week (a small kit: bodyweight, a pair of dumbbells):
+         the same exercise again on another day, never twice in one, so a day they asked
+         to train is not left empty (owner, 21 Dec, the assessment's audit). */
+      ||list.filter(function(c){return (!first||c.c)&&ex[d].every(function(e){return e.name!==c.n;});})[0]
+      ||list.filter(function(c){return ex[d].every(function(e){return e.name!==c.n;});})[0];
     if(!pick)return false;
     var dose=h.dose(pick.n),t=dose.sets*((dose.rest||75)+35)/60;
     if(!first&&mins[d]+t>budget)return false;

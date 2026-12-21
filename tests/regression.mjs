@@ -680,6 +680,67 @@ await test("Training opens on today with no sections; its program card opens the
   await tapTab(page,"train");await pause(page,300);
   eq(await ev(page,"[V.train,!!document.querySelector('.wkr')]"),["days",true],"the tab lands on Training's own page");
 });
+/* The assessment's audit (owner, 21 Dec: "it needs to be super accurate … they will pay
+   for it"): eighty profiles across sex, age, size, goal, experience, days, time, kit, sore
+   spots and focus, each plan held to rules it must never break. Volume under the goal's
+   range is allowed only where time or kit cause it, and the plan then says so. */
+await test("Assessment audit: every plan keeps to the kit, the sore spots, the days and the time given; energy by Mifflin-St Jeor, never under the floor; macros add up; the meals reach the targets",async page=>{
+  await page.waitForTimeout(1500);
+  const r=await page.evaluate(async()=>{const NU=await import("/js/engine/nutrition.js");await new Promise(r=>NU.loadFoods(r));const A=await import("/js/ui/views/assess.js"),PL=await import("/js/engine/plan.js"),G=await import("/js/data/goals.js"),V=await import("/js/engine/volume.js"),LM=await import("/js/coach/landmarks.js");
+let seed=11;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};const pick=a=>a[Math.floor(rnd()*a.length)];
+const goals=G.GOAL_ORDER,levels=["new","some","experienced","advanced"];
+const out={n:0,fails:{},samples:{},stats:{}};
+const bad=(k,msg)=>{out.fails[k]=(out.fails[k]||0)+1;if(!out.samples[k])out.samples[k]=[];if(out.samples[k].length<3)out.samples[k].push(msg);};
+for(let i=0;i<80;i++){
+  const a=A.draftFrom();
+  Object.assign(a,{sex:pick(["m","f"]),age:pick([19,26,34,45,58,67]),height:pick([155,163,170,178,186,194]),weight:pick([48,58,68,80,95,115,135]),
+    goal:pick(goals),level:pick(levels),days:pick([2,3,4,5,6]),mins:pick([30,45,60,75,90]),gear:pick(["gym","gym","home","bw"]),job:pick(["desk","some","feet","physical"]),
+    limits:rnd()<0.25?[pick(["knee","back","shoulder","wrist","ankle"])]:[],focus:rnd()<0.3?[pick(["Chest","Back","Glutes","Shoulders","Biceps","Quads"])]:[],
+    health:[],conds:[],faults:[],sleep:pick([5.5,7,8]),stress:pick(["low","normal","high"]),wd:[],goals2:[],split:null,lapse:"steady"});
+  let r;try{r=A.preview(a);}catch(e){bad("crash",a.goal+" "+e.message);continue;}
+  if(!r||!r.tg){bad("no-targets",JSON.stringify([a.sex,a.age,a.height,a.weight]));continue;}
+  out.n++;
+  const desc=[a.sex,a.age+"y",a.height+"cm",a.weight+"kg",a.goal,a.level,a.days+"d",a.mins+"min",a.gear,a.job,(a.limits||[]).join("/"),(a.focus||[]).join("/")].join(" ");
+  // energy
+  const bmr=10*a.weight+6.25*a.height-5*a.age+(a.sex==="m"?5:-161),act=A.activityOf(a),td=bmr*act;
+  if(Math.abs(r.td-td)>15)bad("tdee",desc+" td="+r.td+" expected≈"+Math.round(td));
+  const fl=Math.max(a.sex==="f"?1200:1500,bmr);
+  if(r.tg.kcal<fl-10)bad("below-floor",desc+" kcal="+r.tg.kcal+" floor="+Math.round(fl));
+  const pace=(r.tg.kcal-r.td)*7/7700/a.weight*100; // % bw per week
+  if(a.goal==="lose"&&(pace<-1.0))bad("deficit-too-fast",desc+" "+pace.toFixed(2)+"%/wk kcal="+r.tg.kcal+" td="+r.td);
+  if(a.goal==="lose"&&(pace>-0.2))bad("deficit-too-slow",desc+" "+pace.toFixed(2)+"%/wk kcal="+r.tg.kcal+" td="+r.td);
+  const mk=r.tg.p*4+r.tg.c*4+r.tg.f*9;
+  if(Math.abs(mk-r.tg.kcal)/r.tg.kcal>0.04)bad("macro-sum",desc+" macros="+mk+" kcal="+r.tg.kcal+" p="+r.tg.p+" c="+r.tg.c+" f="+r.tg.f);
+  const bmi=a.weight/((a.height/100)**2),gkg=r.tg.p/a.weight;
+  if(gkg>3.0)bad("protein-high",desc+" "+gkg.toFixed(2)+" g/kg bmi="+bmi.toFixed(1));
+  if(r.tg.c<100&&["gain","strength","athletic","endurance"].includes(a.goal))bad("carbs-low-for-training",desc+" c="+r.tg.c);
+  // training
+  const p=r.plan,days=p.days.filter(d=>d.ex.length);
+  if(days.length===0){bad("no-training-days",desc);continue;}
+  const perWeek=p.schedule==="week"?days.reduce((s,d)=>s+((d.wd||[]).length||0),0):days.length*7/p.days.length;
+  if(Math.abs(perWeek-a.days)>0.6)bad("days-mismatch",desc+" sessions/wk="+perWeek.toFixed(2)+" plan="+p.days.length+" entries");
+  days.forEach(d=>{const m=PL.dayMinutes(d);if(m>a.mins*1.15+5)bad("session-too-long",desc+" "+d.name+" "+Math.round(m)+"min");});
+  const gear=A.gearOf(a);
+  days.forEach(d=>d.ex.forEach(e=>{if(gear&&!PL.usable(e.name,gear))bad("gear",desc+" "+e.name);if((a.limits||[]).length&&PL.avoids(e.name,a.limits))bad("limit",desc+" "+e.name);}));
+  const train=G.goalOf(a.goal).train;
+  (r.vol||[]).forEach(v=>{
+    if(v.status==="low")bad("vol-low:"+train,desc+" "+v.m+" "+v.sets+" (lo "+v.lo+")");
+    if(v.status==="high")bad("vol-high",desc+" "+v.m+" "+v.sets+" (top "+LM.ceilingFor(a.level)+")");
+    if(train==="hyp"&&v.sets===0)bad("vol-zero",desc+" "+v.m);});
+  if((a.focus||[]).length&&train==="hyp"){const f=a.focus[0],fv=(r.vol||[]).find(v=>v.m===f),avg=(r.vol||[]).reduce((s,v)=>s+v.sets,0)/(r.vol||[]).length;
+    if(fv&&fv.sets<avg)bad("focus-not-more",desc+" "+f+" "+fv.sets+" avg "+avg.toFixed(1));}
+  // meals
+  if(r.meals){const all=[];r.meals.forEach(m=>all.push(...m.items));const k=all.reduce((s,x)=>s+(+x.kcal||0),0),pp=all.reduce((s,x)=>s+(+x.p||0),0);
+    if(Math.abs(k-r.tg.kcal)/r.tg.kcal>0.15)bad("meals-kcal",desc+" meals="+Math.round(k)+" target="+r.tg.kcal);
+    if(pp<r.tg.p*0.85)bad("meals-protein",desc+" meals="+Math.round(pp)+" target="+r.tg.p);}
+  else bad("no-meals",desc);
+}
+return out;
+});
+  const hard=["crash","no-targets","tdee","below-floor","macro-sum","gear","limit","days-mismatch","session-too-long","no-meals","meals-kcal","meals-protein","no-training-days"];
+  const broken=hard.filter(k=>r.fails[k]);
+  if(r.n<70||broken.length)throw new Error("profiles "+r.n+"; broken: "+broken.map(k=>k+" "+r.fails[k]+" e.g. "+(r.samples[k]||[])[0]).join(" | "));
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);
