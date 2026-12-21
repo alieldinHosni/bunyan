@@ -143,6 +143,14 @@ function pcFix(id){
       if(mR){S.goals.f=Math.round(B.kcal*(goalOf(S.profile.goal).fat||0.28)/9);S.goals.c=Math.max(50,Math.round((B.kcal-B.p*4-S.goals.f*9)/4));}}
     saveDB();render();
     toast(t(act==="restore-train"?"Your training is back to the plan.":"Your targets are back to the plan."),function(){if(pr&&undo.days)pr.days=undo.days;S.goals=undo.goals;saveDB();render();});return;}
+  /* A change inside workouts that repeats, made the plan (engine/drift.js workoutDrift). */
+  if(act==="wo-drop"||act==="wo-swap"){var pw=split();if(!pw)return;var dw=pw.days.filter(function(d){return d.name===f.fix.day;})[0];if(!dw)return;
+    var undoW=JSON.parse(JSON.stringify(pw.days));
+    if(act==="wo-drop")dw.ex=dw.ex.filter(function(e){return e.name!==f.fix.name;});
+    else dw.ex.forEach(function(e){if(e.name===f.fix.name){e.name=f.fix.with;e.exId=undefined;}});
+    rebase("train");saveDB();render();
+    toast(act==="wo-drop"?t("{x} taken out of {d}.").replace("{x}",exName(f.fix.name)).replace("{d}",f.fix.day):t("{y} is in the plan now.").replace("{y}",exName(f.fix.with)),
+      function(){pw.days=undoW;rebase("train");saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
   if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
   var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,

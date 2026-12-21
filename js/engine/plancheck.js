@@ -27,7 +27,8 @@ import {S, split} from "../state.js";
 import {fmtN, num} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
 import {lightOnPurpose} from "./stress.js";
-import {foodDrift, trainDrift} from "./drift.js";
+import {foodDrift, trainDrift, workoutDrift} from "./drift.js";
+import {exName} from "../i18n/exnames.js";
 
 function r50(v){return Math.round(v/50)*50;}
 /* Shown with thousands separators: 2,800 kcal. */
@@ -130,6 +131,17 @@ function checkPlansAll(){
     out.push({id:"drift-food",area:"food",sev:hurtF?2:1,title:t(hurtF?"A change to your targets works against your goal":"You changed your targets"),
       why:fd0.lines.join(". ")+". "+(hurtF?fd0.hurt.join(" "):t("Still in line with your goal.")),
       fix:{label:t("Put it back"),act:"restore-food"},sig:fd0.sig});}
+
+  /* ---- a change inside workouts that repeats (engine/drift.js workoutDrift) ---- */
+  var wd0=workoutDrift();
+  if(wd0&&wd0.kind==="skip")
+    out.push({id:"drift-workout",area:"train",sev:wd0.cost?2:1,title:fill(t("{x} keeps being skipped"),{x:exName(wd0.name)}),
+      why:fill(t("Left out of {n} of your last {of} {d} workouts."),{n:wd0.n,of:wd0.of,d:wd0.day})+" "+(wd0.cost||t("Taking it out costs your goal nothing.")),
+      fix:{label:t("Take it out of the plan"),act:"wo-drop",day:wd0.day,name:wd0.name},sig:["skip",wd0.name,wd0.n]});
+  if(wd0&&wd0.kind==="swap")
+    out.push({id:"drift-workout",area:"train",sev:1,title:fill(t("You keep doing {y} instead of {x}"),{x:exName(wd0.name),y:exName(wd0.with)}),
+      why:fill(t("In {n} of your last {of} {d} workouts. Make it the plan, with the same sets, reps and rest."),{n:wd0.n,of:wd0.of,d:wd0.day}),
+      fix:{label:fill(t("Make {y} the plan"),{y:exName(wd0.with)}),act:"wo-swap",day:wd0.day,name:wd0.name,with:wd0.with},sig:["swap",wd0.name,wd0.with]});
 
   /* ---- the training against the goal and the level ---- */
   var prog=split(),f=prog&&prog.days&&prog.days.length?programFacts(prog):null;

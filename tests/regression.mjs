@@ -809,6 +809,40 @@ await test("Coach spots a change made by hand: names it, says what it causes for
   eq(r.back,true,"Put it back returns the week the coach built");
   eq(r.food,[2,true],"calories raised on fat loss: the weight will hold");
 });
+/* Inside a workout a change is for that day; one that repeats is said (owner, 21 Dec):
+   an exercise left untouched in two of a day's last three workouts is named with what
+   dropping it costs, and Take it out does it; one replaced by the same exercise twice is
+   offered as the plan, and Make … the plan does it. Once is nothing. */
+await test("Coach spots a workout change that repeats: a skip twice is named with its cost; a swap twice becomes the plan in one tap",async page=>{
+  await page.waitForTimeout(1200);
+  const r=await page.evaluate(async()=>{
+    const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    const st=await import("/js/state.js"),PC=await import("/js/engine/plancheck.js"),S=st.S,sp=st.split(),d=sp.days.find(x=>x.ex.length>=3);
+    const a=d.ex[1].name,b=d.ex[2].name,mk=(i,o)=>Object.assign({id:"wd"+i,date:"2026-12-0"+i,dayId:d.id,dayName:d.name,entries:[{name:d.ex[0].name,sets:[{w:20,r:8}]}]},o);
+    const out={};const find=()=>PC.checkPlansAll().find(f=>f.id==="drift-workout");
+    S.sessions.push(mk(1,{skipped:[a]}));out.once=!!find();
+    S.sessions.push(mk(2,{skipped:[a]}));const f=find();out.skip=f?[f.fix.act,f.fix.name===a]:null;
+    const btn=document.createElement("button");btn.setAttribute("data-pcfix","drift-workout");document.body.appendChild(btn);btn.click();
+    out.dropped=!st.split().days.find(x=>x.id===d.id).ex.some(e=>e.name===a);
+    S.sessions.push(mk(3,{entries:[{name:"Dumbbell Bench Press",swapFor:b,sets:[{w:20,r:8}]}]}));
+    S.sessions.push(mk(4,{entries:[{name:"Dumbbell Bench Press",swapFor:b,sets:[{w:20,r:8}]}]}));
+    const g=find();out.swap=g?[g.fix.act,g.fix.with]:null;btn.click();
+    out.swapped=st.split().days.find(x=>x.id===d.id).ex.some(e=>e.name==="Dumbbell Bench Press")&&!st.split().days.find(x=>x.id===d.id).ex.some(e=>e.name===b);
+    return out;});
+  eq(r.once,false,"one skip is a one-off");
+  eq(r.skip,["wo-drop",true],"skipped twice: named, Take it out offered");
+  eq(r.dropped,true,"taken out");
+  eq(r.swap,["wo-swap","Dumbbell Bench Press"],"swapped twice: offered as the plan");
+  eq(r.swapped,true,"made the plan");
+});
+await test("Rest band (owner, 21 Dec: the stopwatch pushed it and Log set off the right edge): nothing in the workout runs past the screen at 390, 375, 360 or 320",async page=>{
+  await startWorkout(page);await page.tap('[data-logset]');
+  const bad={};
+  for(const w of [390,375,360,320]){await page.setViewportSize({width:w,height:800});await pause(page,400);
+    const o=await page.evaluate(()=>{const W=document.documentElement.clientWidth;return [...document.querySelectorAll('.sess *')].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.right>W+1;}).slice(0,3).map(e=>e.className||e.tagName);});
+    if(o.length)bad[w]=o;}
+  eq(bad,{},"nothing past the right edge");
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);

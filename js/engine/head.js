@@ -123,7 +123,8 @@ var PLAN={
   /* A change made by hand since the coach built the plan (engine/drift.js): ahead of the
      generic findings it stands in for when it works against the goal. */
   "drift-train":{domain:"training",pri:function(f){return f.sev>=2?58:24;},effect:{}},
-  "drift-food":{domain:"nutrition",pri:function(f){return f.sev>=2?74:24;},effect:{}}};
+  "drift-food":{domain:"nutrition",pri:function(f){return f.sev>=2?74:24;},effect:{}},
+  "drift-workout":{domain:"training",pri:function(f){return f.sev>=2?50:22;},effect:{}}};
 function planMapping(id){return PLAN[id]||(/^part:/.test(id)?PLAN["part:"]:null);}
 
 /* ---- the coach's insights (js/coach/insights.js), by kind ------------------------ */

@@ -6452,3 +6452,18 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
     expects the legs taken out by hand to be told as that change.
   - Next: a one-off change inside a workout (an exercise skipped or swapped) noticed when
     it repeats.
+
+## The coach notices a workout change that repeats (3.56, owner 21 Dec: "do both in the right sequence")
+
+- A finished workout keeps what the plan asked for and was left untouched (session
+  `skipped`, names; an exercise added during the workout, `live`, is never a skip), and a
+  replacement keeps what it stood in for (entry `swapFor`).
+- engine/drift.js `workoutDrift`: for each day of the plan, its last three workouts. An
+  exercise skipped in two: "{x} keeps being skipped", with what dropping it costs (its
+  muscle's weekly sets without it against the goal's range, or "costs your goal
+  nothing"); "Take it out of the plan". Replaced by the same exercise in two: "You keep
+  doing {y} instead of {x}"; "Make {y} the plan" (same sets, reps, rest). Once is a
+  one-off and says nothing. Both fixes are the coach's, so its copy moves (rebase), with
+  Undo. Plan check id "drift-workout"; head.js ranks it 50 when it costs the goal, else 22.
+- Test "Coach spots a workout change that repeats: …".
+- Rest band (owner, 21 Dec: the stopwatch pushed the band and Log set off the right edge on the phone): the stopwatch is 40 px, the band never grows past its column, the word Rest gives way under 430 px wide and the stopwatch under 340. Test "Rest band (owner, 21 Dec …)" at 390/375/360/320.
