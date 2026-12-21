@@ -38,17 +38,25 @@ function plannedLight(date){var b=blockNow(date);return !!(b&&b.light);}
 /* Called as a workout starts: begins block 1 if none has been — after an unplanned
    lighter week if one is running, so the block does not start inside it. */
 var GAP_DAYS=28;
-function ensureBlock(){
-  if(!blocksOn())return;
+/* Where the block stands once a workout starts: the start ensureBlock would leave, or
+   null with blocks off. */
+function startNext(){
+  if(!blocksOn())return null;
   /* Back after four weeks or more with no lifting (our threshold, not the book's): the
      blocks start again at phase 1, which the book puts first and between harder phases. */
   if(S.block&&S.block.start){
     var last=(S.sessions||[]).filter(function(s){return (s.entries||[]).some(function(e){return !isActivity(e.name)&&(e.sets||[]).length;});})
       .map(function(s){return s.date;}).sort().pop();
-    if(last&&(Date.parse(today())-Date.parse(last))/864e5>=GAP_DAYS)S.block={start:weekStartOf(today())};
-    return;}
+    if(last&&(Date.parse(today())-Date.parse(last))/864e5>=GAP_DAYS)return weekStartOf(today());
+    return S.block.start;}
   var dl=S.deload;
-  S.block={start:dl&&dl.until&&today()<=dl.until?addDays(dl.until,1):weekStartOf(today())};}
+  return dl&&dl.until&&today()<=dl.until?addDays(dl.until,1):weekStartOf(today());}
+function ensureBlock(){var st=startNext();if(st&&!(S.block&&S.block.start===st))S.block={start:st};}
+/* fn run as the next workout would see the block, nothing kept (a page showing what the
+   workout will ask, before the first workout has begun the block). */
+function asStarted(fn){var keep=S.block,st=startNext();
+  if(st&&!(keep&&keep.start===st))S.block={start:st};
+  try{return fn();}finally{S.block=keep;}}
 /* An unplanned lighter week is running (started from the card or the coach). */
 function offPlanLight(){var dl=S.deload;return !!(dl&&dl.until&&today()<=dl.until);}
 /* The next block starts on a given day: after a lighter week ended early or taken
@@ -80,4 +88,4 @@ function blockDay(exs,date){
 /* The phase the current block runs, or null when blocks are off. */
 function phaseNow(date){var b=blockNow(date);return b?phaseOf(b.block,S.profile):null;}
 
-export {blockDay, blockNow, phaseNow, blocksOn, ensureBlock, offPlanLight, ownWeeks, plannedLight, restartAfter, restartBlock, shiftNow, INFO as BLOCK_INFO};
+export {asStarted, blockDay, blockNow, phaseNow, blocksOn, ensureBlock, offPlanLight, ownWeeks, plannedLight, restartAfter, restartBlock, shiftNow, INFO as BLOCK_INFO};

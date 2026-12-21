@@ -418,7 +418,7 @@ function vSheet(){
         second heavy lift. */
      +(warmOf(sm)?'<button class="item" data-wuopen="1">'+ici("flame")+'<span>'+t("Warm-up again")+'</span><span class="chev">›</span></button>':'')
      /* Today only, for this exercise: the program keeps its plan. */
-     +'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("drop")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
+     +'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("plaster")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
      +(smE.pain?'<span class="pill a">'+t("Noted")+'</span>':'<span class="chev">›</span>')+'</button>'
      +(sm.entries.length>1?'<button class="item d" data-rmlive="1">'+ici("trash")+'<span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
      /* Discarding the workout is Finish's question now (owner, 20 Dec: workout.js confirmFinish,

@@ -31,7 +31,7 @@ import {ceilingFor} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {EXDB, exThumb} from "../../data/exercises.js";
 import {doseText} from "../dose.js";
-import {glyph} from "../glyphs.js";
+import {cal, glyph, grow, job, mind} from "../glyphs.js";
 import {condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
 import {FAULTS_ASK} from "../../engine/corrective.js";
 import {condCard} from "../dose.js";
@@ -229,8 +229,7 @@ function partOk(pid,a){
 function pic(field,val,title,desc,on,name){
   return '<button class="ascard pic'+(on?' on':'')+'" data-as="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'"'+(desc?' aria-description="'+esc(desc)+'"':'')+'>'
    +'<span class="as-pic" aria-hidden="true">'+art(name)+'</span><b>'+esc(title)+'</b></button>';}
-/* How much, as bars: n of 4 filled (experience, how active a day is). */
-function bars(n){var h='<span class="as-bars">';for(var i=1;i<=4;i++)h+='<i'+(i<=n?' class="on"':'')+'></i>';return h+'</span>';}
+/* How much, drawn as what it is (js/ui/glyphs.js grow, cal, job, mind; owner 21 Dec). */
 /* A question is its title; sub is kept only where it is an instruction to follow. */
 function q(title,sub,keep){return '<h2 class="as-q">'+esc(title)+'</h2>'+(sub&&keep?'<p class="as-sub">'+esc(sub)+'</p>':'');}
 function lbl(text){return '<div class="as-l">'+esc(text)+'</div>';}
@@ -360,7 +359,7 @@ function body(a){
     h+=q(t("How long have you been lifting?"),t("Consistently, not counting long breaks."));
     var LD={new:"New to lifting.",some:"Training regularly for six months or more.",
       experienced:"A couple of years, and you know the main lifts.",advanced:"Many years, and progress has slowed right down."};
-    h+='<div class="ascards">'+Object.keys(LEVELS).map(function(k,i){return card("level",k,t(LEVELS[k].label),t(LD[k]),a.level===k,bars(i+1));}).join("")+'</div>';
+    h+='<div class="ascards">'+Object.keys(LEVELS).map(function(k,i){return card("level",k,t(LEVELS[k].label),t(LD[k]),a.level===k,grow(i));}).join("")+'</div>';
     /* Experience and recent training are two things (owner, 3 Nov: "a long-time lifter, but
        an inconsistent year and six months almost off"): the skill stays, the fitness and the
        habit need rebuilding. The plan starts at phase 1 again, weights are found afresh after
@@ -369,9 +368,9 @@ function body(a){
   else if(s==="lapse"){
     h+=q(t("Training lately"));
     var lp=a.lapse||"steady";
-    h+='<div class="ascards">'+card("lapse","steady",t("Steady"),"",lp==="steady",bars(3))
-     +card("lapse","patchy",t("On and off this past year"),"",lp==="patchy",bars(2))
-     +card("lapse","off",t("Mostly off for months"),"",lp==="off",bars(1))+'</div>';
+    h+='<div class="ascards">'+card("lapse","steady",t("Steady"),"",lp==="steady",cal(0))
+     +card("lapse","patchy",t("On and off this past year"),"",lp==="patchy",cal(1))
+     +card("lapse","off",t("Mostly off for months"),"",lp==="off",cal(2))+'</div>';
   }
   else if(s==="week"){
     h+=q(t("How many days a week can you train?"),t("What you can keep up on a normal week, not your best one."));
@@ -479,10 +478,10 @@ function body(a){
         return chip("nolift",n,exName(n),(a.nolift||[]).indexOf(n)>=0,true);}).join("")+'</div>';}
   else if(s==="life"){
     h+=q(t("The rest of your day"),t("Outside training. It sets your daily calories, not your training; the weekly check-in corrects it from your weigh-ins."));
-    h+='<div class="ascards">'+card("job","desk",t("Mostly sitting"),t("A desk, a car, a sofa."),a.job==="desk",bars(1))
-     +card("job","some",t("Some walking"),t("On your feet now and then, errands, stairs."),a.job==="some",bars(2))
-     +card("job","feet",t("On my feet most of the day"),t("Shop floor, teaching, nursing, a lot of walking."),a.job==="feet",bars(3))
-     +card("job","physical",t("Physical work"),t("Lifting, carrying, building, farming."),a.job==="physical",bars(4))+'</div>';}
+    h+='<div class="ascards">'+card("job","desk",t("Mostly sitting"),t("A desk, a car, a sofa."),a.job==="desk",job(0))
+     +card("job","some",t("Some walking"),t("On your feet now and then, errands, stairs."),a.job==="some",job(1))
+     +card("job","feet",t("On my feet most of the day"),t("Shop floor, teaching, nursing, a lot of walking."),a.job==="feet",job(2))
+     +card("job","physical",t("Physical work"),t("Lifting, carrying, building, farming."),a.job==="physical",job(3))+'</div>';}
   else if(s==="limits"){
     h+=q(t("Anything to work around?"),t("A sore spot steers the plan away from what loads it. This is not a diagnosis: pain that lasts or is sharp deserves a physio."));
     h+=mchips("limits",LIMITS,a.limits);
@@ -552,9 +551,9 @@ function body(a){
   else if(s==="stress"){
     h+=q(t("Stress from work and life, lately"));
     var st=a.stress||"normal";
-    h+='<div class="ascards">'+card("stress","low",t("Low stress"),"",st==="low",bars(1))
-     +card("stress","normal",t("Normal stress"),"",st==="normal",bars(2))
-     +card("stress","high",t("High stress"),"",st==="high",bars(4))+'</div>';
+    h+='<div class="ascards">'+card("stress","low",t("Low stress"),"",st==="low",mind(0))
+     +card("stress","normal",t("Normal stress"),"",st==="normal",mind(1))
+     +card("stress","high",t("High stress"),"",st==="high",mind(2))+'</div>';
   }
   else if(s==="result")h+=result(a);
   return h;}

@@ -6297,3 +6297,26 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   level drawn as the week it means (glyphs.js active(i)): at a desk; walking; a screen and
   a dumbbell with three dots; running; a barbell pressed overhead. Plain line drawings
   without the pill behind them, accent when picked.
+
+## Training redesign, batch 1, and drawings that mean their answer (3.50, owner 21 Dec)
+
+- Asked: go page by page in the assessment's spirit, starting with Training and the
+  workout; and "same drawings for all of them?" on the assessment's bar icons.
+- **The day page says what the workout will ask** (owner's question, 3 Nov and again
+  now: the day said 3 × 6–10, the workout 12–20 at tempo 4-2-1-1). Each row shows the
+  dose from engine/blocks.js `blockDay`, the call that starts the workout, run through
+  `asStarted` (the block as the next workout would begin it, S.block left as it was).
+  A line over the list names the block, week, phase and tempo. Edit still changes the
+  program's own numbers, used with blocks off.
+- **Pictures:** every row on a day has the exercise's picture with its number on the
+  corner; each training day on My program shows its first three lifts as overlapping
+  round pictures. Rest days are a thin row with no "Tap to add exercises" line (kept for
+  the screen reader).
+- **Today's card:** on a day to train, the body figure lights what the workout trains
+  (primary full, secondary lighter) where the dumbbell badge was.
+- **Assessment drawings** (glyphs.js), replacing the 1–4 bars:
+  - how long lifting: a sprout, a young plant, a tree, an old broad tree (grow);
+  - training lately: a month's calendar, ticked through, patchy, nearly empty (cal);
+  - the rest of the day: at a desk, walking, standing at a counter, carrying a box (job);
+  - stress: a head with a still line, a swell, a jagged line (mind).
+- Workout ⋯: "Something hurts?" has a plaster, not a water drop.

@@ -58,6 +58,8 @@ var P={
   more:"M5 12h.01M12 12h.01M19 12h.01",
   pause:"M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z",
   play:"M7.5 5v14l11-7z",
+  /* a sticking plaster, for "Something hurts?" (it was a water drop) */
+  plaster:"M4.6 14.8l10.2-10.2a3 3 0 0 1 4.2 0l.4.4a3 3 0 0 1 0 4.2L9.2 19.4a3 3 0 0 1-4.2 0l-.4-.4a3 3 0 0 1 0-4.2zM9.6 9.8l4.6 4.6M11 11.8h.01M12.4 10.4h.01M11.6 13.2h.01M13 11.8h.01",
   caret:"M7 10l5 5 5-5",
   whistle:"M9 7h12.5v4.75h-6.9A6.25 6.25 0 1 1 9 7zM10.9 13.25a1.9 1.9 0 1 1-3.8 0 1.9 1.9 0 0 1 3.8 0z"};
 
@@ -102,4 +104,26 @@ var ACT=[
   '<circle cx="20" cy="5.5" r="2.6"/><path d="M19 8.8l-3.6 8M18.4 10.2l3.6 2.4 2.4-2.8M18.4 10.2l-4.2 2-2 3.2M15.4 16.8l5 3.4-1 6.3M15.4 16.8l-3.2 4.6-4.6 1.4M2.5 9.5h4.5M2 14h3.5"/>',
   '<circle cx="16" cy="10" r="2.4"/><path d="M2.5 4.5h27M12.5 14l-3-4.2.2-5.3M19.5 14l3-4.2-.2-5.3M12.5 14h7M16 14v7.5M16 21.5l-4.2 6.5M16 21.5l4.2 6.5M9 29h14"/><rect class="f" x="3" y="1" width="2.6" height="7" rx="1"/><rect class="f" x="26.4" y="1" width="2.6" height="7" rx="1"/>'];
 function active(i){return SVG+'"0 0 32 32">'+ACT[i]+'</svg>';}
-export {mood, gauge, load, active, glyph};
+/* How long someone has lifted, as something growing (owner, 21 Dec: the same bars for
+   every question said nothing): a sprout, a young plant, a tree, an old broad tree. */
+var GROW=[
+  '<path d="M7 28h18M16 28v-7"/><path d="M16 22.5c-3.4 0-5.6-2-5.6-4.6 3.4 0 5.6 2 5.6 4.6zM16 21.5c3.4 0 5.6-2 5.6-4.6-3.4 0-5.6 2-5.6 4.6z"/>',
+  '<path d="M7 28h18M16 28V10"/><path d="M16 23c-3.8 0-6.2-2.2-6.2-5 3.8 0 6.2 2.2 6.2 5zM16 19c3.8 0 6.2-2.2 6.2-5-3.8 0-6.2 2.2-6.2 5zM16 14c-3 0-5-1.8-5-4.2 3 0 5 1.8 5 4.2zM16 10.5c1.6-1.2 2.4-3 2.2-5-1.6 1.2-2.4 3-2.2 5z"/>',
+  '<path d="M7 28h18M16 28v-9.5M16 23.5l-2.8-2.4M16 22l2.8-2.2"/><path d="M12 19a4.6 4.6 0 0 1-2-8.6 6.2 6.2 0 0 1 12 0 4.6 4.6 0 0 1-2 8.6z"/>',
+  '<path d="M5 28h22M14.5 28l.8-8.5M17.5 28l-.8-8.5M15.3 21.5l-4-2.5M16.7 21l4.5-3"/><path d="M9.5 19.5a5.5 5.5 0 0 1-1-10.4 7.5 7.5 0 0 1 14.6-1.6 5.6 5.6 0 0 1 .4 11.4c-1 .8-2.4 1-3.6.6M12.5 19.8c-1 .3-2.1.2-3-.3"/>'];
+function grow(i){return SVG+'"0 0 32 32">'+GROW[i]+'</svg>';}
+/* Training lately, as a month's calendar: every week ticked, some, hardly any. */
+function cal(i){var on=[[1,1,1,1,1,1,1,1,1],[1,0,1,1,0,0,0,1,0],[1,0,0,0,0,0,0,0,0]][i],h='';
+  on.forEach(function(v,k){var x=10+(k%3)*6,y=15.6+Math.floor(k/3)*4.8;
+    h+=v?'<circle class="f" cx="'+x+'" cy="'+y+'" r="2"/>':'<circle cx="'+x+'" cy="'+y+'" r="1.4" stroke-width="1"/>';});
+  return SVG+'"0 0 32 32"><rect x="4" y="5.5" width="24" height="23" rx="3.5"/><path d="M4 11.2h24M10 3.5v4M22 3.5v4"/>'+h+'</svg>';}
+/* Stress, as a head and what runs through it: still, a swell, a jagged line. */
+var MIND=['M9 15.5h11','M8.5 15.5c1.6-2.4 3.2-2.4 4.4 0s2.8 2.4 4.2 0 2.6-2.4 3.6-.6','M8.5 16.5l2-4 2.2 7 2.2-8.6 2.2 8.2 2-5 1.4 2'];
+function mind(i){return SVG+'"0 0 32 32"><path d="M19.5 29v-3.6h3a2.2 2.2 0 0 0 2.2-2.2v-3.4l2.6-1.2-2.6-4.6C24.7 8 20.4 3.5 15 3.5 9.2 3.5 5 7.9 5 13.6c0 3.8 1.6 6.3 4 8.4V29"/><path d="'+MIND[i]+'"/></svg>';}
+/* The rest of the day: sitting, walking (as in activity), standing at a counter all day,
+   carrying a load. */
+var JOB=[null,null,
+  '<circle cx="10" cy="5.5" r="2.6"/><path d="M10 8.8v9.4M10 18.2l-1.8 9.8M10 18.2l1.8 9.8M10 11l4.4 3.6 2.6-.6M10 11l-2.6 4.4M17 14h12v14M17 14v14M17 18.5h12"/>',
+  '<circle cx="12" cy="5.5" r="2.6"/><path d="M12.2 8.8l1.2 9.6M13.4 18.4l-3.6 4.2.6 5.4M13.4 18.4l3.4 4-1.2 5.6M12.5 11.2l5 1.8M12.5 12.4l4.6 3.8"/><rect x="17" y="8.5" width="11" height="9" rx="1"/><path d="M17 12h11M22.5 8.5V12"/>'];
+function job(i){return JOB[i]?SVG+'"0 0 32 32">'+JOB[i]+'</svg>':active(i);}
+export {mood, gauge, load, active, grow, cal, mind, job, glyph};
