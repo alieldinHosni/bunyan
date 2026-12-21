@@ -5909,10 +5909,11 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 .ready-c.lvlc{gap:var(--s2)}
 .ready-c.lvlc :is(button,label:where(.hap)){flex-direction:column;justify-content:center;gap:var(--s2);min-height:86px;padding:var(--s2) 2px;border-radius:var(--r3);font-size:12.5px;font-weight:600;line-height:1.15;text-align:center}
 .ready-c.lvlc.feel-c :is(button,label:where(.hap)){font-size:13px}
-.lvl{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:26px}
-.lvl i{display:block;width:5px;height:calc(26px * var(--i) / var(--of));border-radius:var(--rpill);background:var(--bar-track);transition:background var(--m-micro) var(--e-standard)}
-.lvl i.on{background:var(--sub)}
-.ready-c.lvlc .on .lvl i.on,.ready-c.lvlc :is(button,label):active .lvl i.on{background:var(--accent)}
+.lv{width:38px;height:28px;color:var(--sub);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transition:color var(--m-micro) var(--e-standard),transform var(--m-micro) var(--e-standard)}
+.lv .f{fill:currentColor;stroke:none}
+.lv .tr{stroke:var(--bar-track);stroke-width:3.2}
+.lv .ar{stroke-width:3.2}
+.ready-c.lvlc .on .lv,.ready-c.lvlc :is(button,label):active .lv{color:var(--accent);transform:scale(1.08)}
 /* On a phone each choice is a label round its button (haptic.js hb), and a label is an
    inline block: the word sat at the top of the pill (owner, 4 Nov). Centred, as a button
    centres its own content. */

@@ -6270,3 +6270,9 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   page): each choice a tall tile with its level as a meter of rising bars (glyphs.js
   meter(n,of)), the meter and word centred, the bars lighting in the accent when picked.
   The ready sheet's explanatory line is gone.
+- Same day, owner: one drawing reused for three questions reads poor. Each question now has
+  its own drawing of what it asks (glyphs.js mood/gauge/load, the meter is removed):
+  - How you feel: a face, from drained (eyes half shut, a sweat drop) to great.
+  - How hard: a dial whose needle and arc go further round.
+  - How much work: a bar with light plates, a fair load, then overloaded and bending.
+  The picked tile draws in the accent and grows slightly.

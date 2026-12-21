@@ -23,7 +23,7 @@ import {esc, fmtN, pretty, today} from "../../util.js";
 import {STAR8, V} from "../view.js";
 import {art} from "../art.js";
 import {coolCard} from "./warmup.js";
-import {glyph, meter} from "../glyphs.js";
+import {glyph, gauge, load} from "../glyphs.js";
 
 /* A figure in its own .num span, so bidi keeps it whole; the rest escaped. */
 function nums(x){return esc(x).replace(/&#?\w+;|[0-9٠-٩][0-9٠-٩.,:]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
@@ -77,7 +77,7 @@ function effort(w,s){
   var sr=(s||{}).srpe||0;
   var h='<div class="wc2-effort" data-k="srpe"><div class="wc2-effort-h">'+esc(t("How hard was the session?"))+'</div><div class="ready-c lvlc">'
    +[[3,"Easy"],[5,"Moderate"],[7,"Hard"],[9,"Very hard"],[10,"Max"]].map(function(x,i){
-      return hb('<button class="'+(sr===x[0]?'on':'')+'" data-srpe="'+x[0]+'" aria-pressed="'+(sr===x[0])+'">'+meter(i+1,5)+'<span>'+esc(t(x[1]))+'</span></button>');}).join("")
+      return hb('<button class="'+(sr===x[0]?'on':'')+'" data-srpe="'+x[0]+'" aria-pressed="'+(sr===x[0])+'">'+gauge(i+1)+'<span>'+esc(t(x[1]))+'</span></button>');}).join("")
    +'</div></div>';
   /* Inside a training block, how the amount of work felt: it moves the sets for the
      muscles this workout trained (js/coach/block.js). Not asked of a run or a match. */
@@ -85,7 +85,7 @@ function effort(w,s){
     var fl=(s||{}).feel||"";
     h+='<div class="wc2-effort wc2-feel" data-k="feel"><div class="wc2-effort-h">'+esc(t("How was the amount of work?"))+'</div><div class="ready-c feel-c lvlc">'
      +[["easy","Too easy"],["right","About right"],["much","Too much"]].map(function(x,i){
-        return hb('<button class="'+(fl===x[0]?'on':'')+'" data-sfeel="'+x[0]+'" aria-pressed="'+(fl===x[0])+'">'+meter(i+1,3)+'<span>'+esc(t(x[1]))+'</span></button>');}).join("")
+        return hb('<button class="'+(fl===x[0]?'on':'')+'" data-sfeel="'+x[0]+'" aria-pressed="'+(fl===x[0])+'">'+load(i+1)+'<span>'+esc(t(x[1]))+'</span></button>');}).join("")
      +'</div></div>';}
   return h;}
 
