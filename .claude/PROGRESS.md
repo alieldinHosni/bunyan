@@ -6320,3 +6320,10 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   - the rest of the day: at a desk, walking, standing at a counter, carrying a box (job);
   - stress: a head with a still line, a swell, a jagged line (mind).
 - Workout ⋯: "Something hurts?" has a plaster, not a water drop.
+
+## Workout: the rest as a stopwatch (3.51, owner 21 Dec: workout pages in the redesign)
+
+- The rest band's flat bar under the clock is now a stopwatch at the band's start: its
+  arc is the rest left (`#restBar`, stroke-dasharray of pathLength 100, still painted
+  each tick by paintRest), dimmer while paused. A dial with twelve marks was tried and
+  read as a sun.

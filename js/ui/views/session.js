@@ -221,12 +221,16 @@ function vRestBand(){
      +hb('<button class="rb-close" data-rest="skip" aria-label="'+t("Close")+'">'+IC.close+'</button>')+'</div></section>';
   var paused=V.restPaused;
   return '<section class="rb wglass'+(paused?' paused':'')+'" data-k="rest" id="restBand" aria-label="'+t("Rest")+'"><div class="rb-top">'
+   /* The rest as a stopwatch running down (owner, 21 Dec: the redesign): the arc is what
+      is left. It replaced a flat bar under the band. */
+   +'<svg class="rb-ring" viewBox="0 0 44 44" aria-hidden="true"><path class="rb-crown" d="M18.5 3.5h7M22 3.5v3.6M33.6 9.6l2.2-2.2"/>'
+   +'<circle class="rb-tr" cx="22" cy="25" r="15"/><circle id="restBar" class="rb-arc" cx="22" cy="25" r="15" pathLength="100" stroke-dasharray="'+restPct().toFixed(1)+' 100" transform="rotate(-90 22 25)"/></svg>'
    +'<div class="rb-l"><div class="rb-k">'+t("Rest")+'</div><div class="rb-t num" id="restDig">'+mmss(restLeft())+'</div></div>'
    +'<div class="rb-ctl">'
    +hb('<button class="num" data-rest="-30" aria-label="'+t("30 seconds less")+'">−30</button>')
    +hb('<button id="restMain" data-rest="'+(paused?"resume":"pause")+'" aria-label="'+t(paused?"Resume":"Pause")+'">'+IC.pause+IC.play+'</button>')
    +hb('<button class="num" data-rest="30" aria-label="'+t("30 seconds more")+'">+30</button>')+'</div></div>'
-   +'<div class="rb-bar" aria-hidden="true"><i id="restBar" style="width:'+restPct()+'%"></i></div></section>';}
+   +'</section>';}
 
 /* ---- the set being done -----------------------------------------------------------
    Its two numbers are the largest thing on the screen; the steppers move them by the
@@ -643,7 +647,7 @@ function paintRest(){
   var d=document.getElementById("restDig");
   if(d){var s=mmss(restLeft());if(d.textContent!==s)d.textContent=s;}
   var bar=document.getElementById("restBar");
-  if(bar)bar.style.width=restPct()+"%";
+  if(bar)bar.setAttribute("stroke-dasharray",restPct().toFixed(1)+" 100");
   var band=document.getElementById("restBand");
   if(band)band.classList.toggle("paused",!!paused);
   var main=document.getElementById("restMain");

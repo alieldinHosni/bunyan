@@ -4478,8 +4478,12 @@ p.stg-dose{text-decoration:none;min-height:0}
 .rb-ctl :is(.i-pause,.i-play){fill:currentColor;stroke:none}
 .rb .i-play,.rb.paused .i-pause{display:none}
 .rb.paused .i-play{display:block}
-.rb-bar{height:4px;border-radius:var(--rpill);background:var(--bar-track);overflow:hidden}
-.rb-bar i{display:block;height:100%;border-radius:2px;background:var(--accent);transition:width 1s linear}
+.rb-ring{flex:none;width:52px;height:52px;fill:none;stroke-linecap:round;margin-inline-end:var(--s1)}
+.rb-crown{stroke:var(--sub);stroke-width:2.4}
+.rb-tr{stroke:var(--bar-track);stroke-width:4}
+.rb-arc{stroke:var(--accent);stroke-width:4;transition:stroke-dasharray 1s linear}
+.rb.paused .rb-arc{opacity:.55}
+.rb-ring+.rb-l{flex:1}
 .rb.over{background:var(--color-action-fill);border:1.5px solid var(--color-action-edge);color:var(--onAccent);
   display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:var(--s3)}
 .rb.over .rb-l{min-width:0;display:block}
@@ -4707,7 +4711,8 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .sess .wtick.off{background:transparent;border:1.5px solid var(--wk-well-rim)}
 /* The figures stay white, as in the mockup: the "Suggested" tag above says what they are. */
 .sess .wsc .val-n.sg{color:var(--text)}
-.sess .rb-bar i,.sess .ss-bar i{background:var(--wk-act-bot)}
+.sess .ss-bar i{background:var(--wk-act-bot)}
+.sess .rb-arc{stroke:var(--wk-act-bot)}
 /* ---- the workout, streamlined (owner, 6 Nov) ---------------------------------------- */
 /* The day as segments, one an exercise, each filling with its sets. */
 .sess .ss-segs{display:flex;gap:3px;height:4px;background:none;overflow:visible;margin-inline:0}
