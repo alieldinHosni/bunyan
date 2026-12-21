@@ -18,7 +18,7 @@ import {curDate, GRIPSVG, mealNow, progressBar, reorderBtn, seg, V} from "../vie
 import {dayMeals, importName, mealName, mealSlots, mealStyle, nextMeal, planOf, slotOf} from "../../engine/meals.js";
 import {dateBar} from "../datebar.js";
 import {backArrow} from "../nav.js";
-import {art, waterArt} from "../art.js";
+import {art} from "../art.js";
 import {bodyNeeds} from "../bodyneeds.js";
 import {similarFoods} from "../../engine/mealplan.js";
 import {glyph} from "../glyphs.js";
@@ -41,6 +41,17 @@ function badgeOf(x,i){
   if(/^(supplements?|vitamins?|مكملات|فيتامينات)$/i.test(nm.trim()))return {icon:PILL};
   var m=/(?:^|\s)(\d{1,2})$/.exec(nm.trim());
   return {n:m?+m[1]:i+1};}
+/* A meal as a plate seen from above (owner, 21 Dec: "be more creative"): empty, the meal's
+   own sign sits on it; eaten, the food on it is the meal's protein, carbs and fat by
+   their share of its calories (4, 4 and 9 a gram), in the app's macro colours. */
+function mealPlate(id,tot){
+  var kp=tot.p*4,kc=tot.c*4,kf=tot.f*9,all=kp+kc+kf,h='';
+  if(all>0){var at=0;[[kp,"p"],[kc,"c"],[kf,"f"]].forEach(function(m){var v=m[0]/all*100;if(v<=0)return;
+    h+='<circle class="fpl-'+m[1]+'" cx="32" cy="24" r="6.5" pathLength="100" stroke-dasharray="'+v.toFixed(2)+' 100" stroke-dashoffset="'+(-at).toFixed(2)+'" transform="rotate(-90 32 24)"/>';at+=v;});}
+  return '<span class="fmt-p" aria-hidden="true"><svg viewBox="0 0 64 48"><circle class="fpl-rim" cx="32" cy="24" r="20"/><circle class="fpl-in" cx="32" cy="24" r="14.5"/>'+h
+   /* the fork at its left, the knife at its right */
+   +'<path class="fpl-cut" d="M4 8v8a2.5 2.5 0 0 0 5 0V8M6.5 8v32M60 8c-3 2.4-3.6 9-3.6 15H60M60 8v32"/></svg>'
+   +(all>0?'':mealIcon(id))+'</span>';}
 function mealIcon(id){
   var sl=mealSlots(),i=sl.map(function(s){return s.id;}).indexOf(id);
   var bd=i>=0?badgeOf(sl[i],i):(MICON[id]?{icon:MICON[id]}:{n:"·"});
@@ -65,6 +76,14 @@ function heroRing(pct){
    is derived rather than fixed at the frame's eight. A glass is 250 ml until that
    would need more than sixteen of them, at which point the glass grows instead — the
    litres beside the row stay exact either way. */
+/* A glass, the water in it at frac of the goal (0–1), a wave on top that drifts. */
+function waterGlass(frac){
+  var f=Math.max(0,Math.min(1,frac||0)),y=(86-f*78).toFixed(1),w="";
+  for(var x=-60;x<120;x+=15)w+="q3.75 -3 7.5 0t7.5 0";
+  return '<svg class="fwg" viewBox="0 0 60 92" aria-hidden="true"><defs><clipPath id="fwgClip"><path d="M8.5 6h43l-5.2 78.4a4 4 0 0 1-4 3.6H17.7a4 4 0 0 1-4-3.6z"/></clipPath></defs>'
+   +'<g clip-path="url(#fwgClip)"><g class="fwg-lvl" style="transform:translateY('+y+'px)">'
+   +'<path class="fwg-w2" d="M-60 2'+w+'V120H-60z"/><path class="fwg-w" d="M-60 0'+w+'V120H-60z"/></g></g>'
+   +'<path class="fwg-rim" d="M8.5 6h43l-5.2 78.4a4 4 0 0 1-4 3.6H17.7a4 4 0 0 1-4-3.6z"/><path class="fwg-shine" d="M15 14l3.2 58"/></svg>';}
 function glassUnit(goal){
   var u=250;
   if(goal/u>16)u=Math.ceil(goal/16/50)*50;
@@ -126,7 +145,7 @@ function foodSub(){
 /* The ring never looks fine while the plan is wrong for the goal (WP-5, F-C3): when the
    head keeps a calorie signal worth leading with (pri >= 60), the ring's caption says it
    in five words, with the finding's own one-tap fix. */
-var RINGSIG={"kcal-up":"Over what fat loss needs","kcal-down":"Under what building needs","kcal-steep":"Too steep a deficit",
+var RINGSIG={"kcal-up":"Too much to lose fat","kcal-down":"Too little to build muscle","kcal-steep":"Too steep a deficit",
   "kcal-off":"Far from your maintenance","deficit-volume":"Big deficit, heavy training week","phase":"Goal and program disagree",
   "surplus-low":"Surplus, but too little training"};
 function ringSig(){
@@ -181,7 +200,7 @@ function vFoodToday(dsel){
     h+='<button class="fmt-c'+(done?' done':'')+'" '
      +(done||plan?'data-meal="'+esc(id)+'"':'data-addfood="'+esc(id)+'"')
      +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+""+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
-     +mealIcon(id)
+     +mealPlate(id,tot)
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
      +'<span class="fmt-k">'+fmtN(tot.kcal)+tu(" kcal")+'</span>'
      +(!done&&plan?'<span class="fmt-plan" aria-hidden="true"></span>':'')
@@ -199,10 +218,13 @@ function vFoodToday(dsel){
   /* ---- water */
   var unit=glassUnit(g.water),ng=Math.max(1,Math.round(g.water/unit)),
       done=Math.min(ng,Math.floor(r.water/unit));
-  h+='<div class="fwater"><div class="fwater-h">'
+  /* The day's water in a glass (owner, 21 Dec: "be more creative"): it fills as far as the
+     goal is met, its surface moving gently; the glasses under it set the day. */
+  h+='<div class="fwater"><div class="fwater-top"><div class="fwater-art">'+waterGlass(g.water?r.water/g.water:0)+'</div>'
+   +'<div class="fwater-h">'
    +'<div class="fwater-t"><i class="ico ico-drop"></i>'+esc(t("Water"))+'</div>'
-   +'<div class="fwater-c">'+done+' / '+ng+' '+esc(t("glasses"))
-   +' ('+r1(r.water/1000)+' '+esc(t("L"))+')</div></div>'
+   +'<div class="fwater-big"><b class="num">'+r1(r.water/1000)+'</b> <span class="num">/ '+r1(g.water/1000)+' '+esc(t("L"))+'</span></div>'
+   +'<div class="fwater-c"><span class="num">'+done+' / '+ng+'</span> '+esc(t("glasses"))+'</div></div></div>'
    +'<div class="fwater-r"><div class="fglasses">';
   for(var i=1;i<=ng;i++){
     /* Tapping a glass sets the day to that many, so the glass just filled is also the
@@ -213,8 +235,7 @@ function vFoodToday(dsel){
   h+='</div>'+hb('<button class="fwater-add" data-water="'+unit+'"'
    +' aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'
    +'<i class="ico ico-plus"></i></button>')+'</div>'
-   /* The strands are the day's water: the bright one runs as far as the goal is met. */
-   +'<div class="fwater-art">'+waterArt(g.water?r.water/g.water:0)+'</div></div>';
+   +'</div>';
   /* The way into planning, last: the day itself first (owner, 4 Nov). */
   h+=foodPlanCard();
   return h;}
