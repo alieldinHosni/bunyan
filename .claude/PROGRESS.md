@@ -6337,3 +6337,14 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   replaces "No measurements yet." and the rows of figures. Mirrored in Arabic.
 - **Body composition, missing data:** the paragraph is gone; "To estimate body fat, add"
   then a button for each missing figure (height opens You, the others Measurements).
+- **Drawings from a real icon set** (owner, 21 Dec: "are those drawings accurate and
+  related to their buttons?", then "very poor drawing" of the hand-drawn set). The
+  choices now use Tabler Icons 3.61.0 (MIT, licence kept in js/data/tabler.js, only the
+  icons used, in the offline cache):
+  - goals: flame, scale, flexed biceps, barbell, sprinter, heartbeat, stretching, apple
+    (assessment, Anything else?, Profile → You);
+  - training lately: calendar ticked, repeating, crossed out;
+  - how you feel: five faces.
+  The owner kept the hand-drawn ones for activity, the rest of the day, lifting
+  experience and stress ("the old ones were better"), so those stay as in 3.50.
+  The effort dial and the loaded bar on the finish page stay drawn here.

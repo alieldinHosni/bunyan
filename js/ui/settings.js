@@ -31,7 +31,7 @@ import {esc, fmtN, num, shortd, today} from "../util.js";
 import {versionName} from "../version.js";
 import {canBuzz, seg, V} from "./view.js";
 import {iconOf, modeOf, themeOf, THEMES} from "./theme.js";
-import {glyph, active} from "./glyphs.js";
+import {glyph, active, goalArt} from "./glyphs.js";
 import {mealStyle} from "../engine/meals.js";
 import {afTile} from "./views/addfood.js";
 import {chat, wanted} from "./chatload.js";
@@ -101,7 +101,7 @@ function youSheet(){
    +choose("p_act",act,ACTIVITY.map(function(a,i){return [a[0],t(a[1]),"",active(i)];}))+'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("Goal")+'</h3>'
    /* The one list of goals (js/data/goals.js), the same the assessment offers. */
-   +choose("p_goal",goal,GOAL_ORDER.map(function(k){return [k,t(GOALS[k].label),t(GOALS[k].desc||""),glyph(GOAL_ICO[k]||"target")];}))+'</section>'
+   +choose("p_goal",goal,GOAL_ORDER.map(function(k){return [k,t(GOALS[k].label),t(GOALS[k].desc||""),goalArt(k)];}))+'</section>'
    /* Up to two more, the days taking turns between them (js/data/goals.js). */
    +'<section class="sg"><h3 class="sg-h">'+t("Also training for")+'<span class="sg-n num">'+g2.length+' / 2</span></h3><div class="aschips">'
    +EXTRA_OK.filter(function(k){return k!==goal;}).map(function(k){var on=g2.indexOf(k)>=0;
