@@ -7092,6 +7092,9 @@ html[data-palette] .ascard.lead{flex-direction:row;align-items:center;justify-co
 .as-bars i:nth-child(1){height:6px}.as-bars i:nth-child(2){height:10px}.as-bars i:nth-child(3){height:15px}.as-bars i:nth-child(4){height:20px}
 .as-bars i.on{background:var(--accent)}
 .as-ico:has(>.as-bars),.ascard.on .as-ico:has(>.as-bars){background:none}
+.srow-opt .as-ico:has(>.lv){background:none;width:40px;height:40px}
+.srow-opt .as-ico .lv{width:36px;height:36px;color:var(--sub)}
+.srow-opt.on .as-ico .lv{color:var(--accent)}
 /* The book's figure as one word on its chip. */
 html[data-palette] .as .aschip.rec{display:inline-flex;align-items:center;flex-direction:column;justify-content:center;line-height:1.1}
 .as .aschip small{display:block;font-size:10px;letter-spacing:-.01em;font-weight:600;color:var(--ok);margin-top:2px}
@@ -7160,7 +7163,7 @@ details.zcard[open]>summary{margin-bottom:var(--s2)}
    ring at the end that fills when it is the one, as in the assessment. */
 .srow-opt .as-ico{width:36px;height:36px}
 .srow-opt .as-ico svg{width:20px;height:20px}
-.srow-opt.on .as-ico:not(:has(>.as-bars)){background:var(--accent);color:var(--onAccent)}
+.srow-opt.on .as-ico:not(:has(>.as-bars,>.lv)){background:var(--accent);color:var(--onAccent)}
 .srow-opt .srow-tick{width:22px;height:22px;border-radius:var(--rpill);box-sizing:border-box;border:2px solid var(--dim)}
 .srow-opt.on .srow-tick{border:7px solid var(--accent)}
 .srow-opt .srow-tick .gl{display:none}

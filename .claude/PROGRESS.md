@@ -6293,3 +6293,7 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   pane (`.exd-pane`), 16 px under the line (`.exd-tabs` margin), first child's margin 0.
 - History at body weight with nothing counted as load (a calf raise) said
   "0 kg · estimated max —"; it now says the reps the session came to ("24 reps").
+- Activity in You (owner: the bars said nothing, and two levels had the same bars): each
+  level drawn as the week it means (glyphs.js active(i)): at a desk; walking; a screen and
+  a dumbbell with three dots; running; a barbell pressed overhead. Plain line drawings
+  without the pill behind them, accent when picked.

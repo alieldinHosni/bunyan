@@ -31,7 +31,7 @@ import {esc, fmtN, num, shortd, today} from "../util.js";
 import {versionName} from "../version.js";
 import {canBuzz, seg, V} from "./view.js";
 import {iconOf, modeOf, themeOf, THEMES} from "./theme.js";
-import {glyph} from "./glyphs.js";
+import {glyph, active} from "./glyphs.js";
 import {mealStyle} from "../engine/meals.js";
 import {afTile} from "./views/addfood.js";
 import {chat, wanted} from "./chatload.js";
@@ -77,8 +77,6 @@ function choose(field,cur,opts){
     var on=String(o[0])===String(cur);
     return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-ypick="'+esc(field+"|"+o[0])+'"'+(o[2]?' aria-description="'+esc(o[2])+'"':'')+'>'
      +(o[3]?'<span class="as-ico" aria-hidden="true">'+o[3]+'</span>':'')+words(o[1])+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div>';}
-/* How much, as 1 to 4 bars (as the assessment draws it). */
-function bars(n){var h='<span class="as-bars">';for(var i=1;i<=4;i++)h+='<i'+(i<=n?' class="on"':'')+'></i>';return h+'</span>';}
 
 /* ---- You -------------------------------------------------------------------------- */
 /* Sex, activity and goal are picked here and kept with the sheet (V.sd) until Save, as
@@ -100,7 +98,7 @@ function youSheet(){
    +seg({items:[["p_sex|m",t("Male")],["p_sex|f",t("Female")]],value:"p_sex|"+sex,attr:"ypick",key:"ysex",label:t("Sex"),soft:true})
    +'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("Activity")+'</h3>'
-   +choose("p_act",act,ACTIVITY.map(function(a,i){return [a[0],t(a[1]),"",bars([1,2,2,3,4][i])];}))+'</section>'
+   +choose("p_act",act,ACTIVITY.map(function(a,i){return [a[0],t(a[1]),"",active(i)];}))+'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("Goal")+'</h3>'
    /* The one list of goals (js/data/goals.js), the same the assessment offers. */
    +choose("p_goal",goal,GOAL_ORDER.map(function(k){return [k,t(GOALS[k].label),t(GOALS[k].desc||""),glyph(GOAL_ICO[k]||"target")];}))+'</section>'
