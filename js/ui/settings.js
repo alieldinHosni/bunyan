@@ -40,11 +40,17 @@ import {sheet as smartSheet, state as smartState} from "./smartcoach.js";
 import {listFacts} from "../coach/context.js";
 
 /* ---- the grammar ------------------------------------------------------------------ */
+/* Owner, 21 Dec: settings should read like an app, not a form. A long footnote folds under
+   "About this", a tap away; a short one stays. A row's long explanation is kept for a
+   screen reader only; a short one (a few words) stays under its name. */
+var LONG=48;
+function plainLen(h){return String(h).replace(/<[^>]*>/g,"").replace(/&[#\w]+;/g,"x").length;}
 function group(title,rows,foot){
+  var f=foot?(plainLen(foot)>90?'<details class="sg-more"><summary>'+esc(t("About this"))+'</summary><p class="sg-f">'+foot+'</p></details>':'<p class="sg-f">'+foot+'</p>'):'';
   return '<section class="sg">'+(title?'<h3 class="sg-h">'+esc(title)+'</h3>':'')
-   +'<div class="sg-list">'+rows+'</div>'+(foot?'<p class="sg-f">'+foot+'</p>':'')+'</section>';}
+   +'<div class="sg-list">'+rows+'</div>'+f+'</section>';}
 function words(name,sub){
-  return '<span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'+(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>';}
+  return '<span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'+(sub?'<span class="srow-s'+(String(sub).length>LONG?' sr':'')+'">'+esc(sub)+'</span>':'')+'</span>';}
 /* A switch: the row is the control, so the whole width answers a thumb. */
 function sw(attr,name,sub,on){
   /* A real switch underneath when haptics are on (js/ui/haptic.js): it ticks as it flips. */

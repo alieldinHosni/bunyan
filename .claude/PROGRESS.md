@@ -6227,3 +6227,10 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - Exercise sheet (owner: History bounced down, Progress back up): a sheet of tabs
   (.sheetbox.tabbed: exdetail or a swpane) stands at full height.
 - Tests updated for Why? and the short estimate line; new: tabbed sheet keeps its top.
+
+## Settings read like an app (3.47, owner 21 Dec)
+
+- settings.js grammar: group()'s footnote longer than 90 characters folds under
+  "About this" (details.sg-more); a row's sub longer than 48 characters is kept for a
+  screen reader only (.sr). One rule for every settings sheet, so no sheet reads as a
+  form. 18 settings regression tests pass unchanged.
