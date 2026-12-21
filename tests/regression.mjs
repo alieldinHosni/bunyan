@@ -4828,6 +4828,8 @@ async function contrastAudit(page,looks,lang){
         const ok=e=>{const cs=getComputedStyle(e);return cs.visibility!=="hidden"&&cs.display!=="none"&&+cs.opacity>0.05;};
         document.querySelectorAll("body *:not(script):not(style):not(svg *)").forEach(e=>{
           if(e.closest("#bgart,.dock,nav,.kpad,[aria-hidden=true],.vh"))return;
+          /* Inside a closed fold the text is not drawn (3.46 Why?): nothing to read. */
+          if(e.closest("details:not([open])")&&!e.closest("summary"))return;
           const t=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim()).join(" ");if(!t)return;
           let a=e,vis=true;while(a&&a!==document.body){if(!ok(a)){vis=false;break;}a=a.parentElement;}if(!vis)return;
           const rg=document.createRange();const n=[...e.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());rg.selectNodeContents(n);let b=rg.getBoundingClientRect();
