@@ -15,6 +15,7 @@
    asked for. */
 import {signedIn} from "../engine/cloud.js";
 import {crashNotes} from "./crashnote.js";
+import {cropHtml, cropping} from "./avcrop.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tl, tu} from "../i18n/dict.js";
@@ -245,6 +246,8 @@ function ownName(){var me=PROFILES.filter(function(p){return p.id===CUR;})[0];re
 /* The two ways to show who this is, both in sight: a photo from the phone, or the
    initial. The one in use is marked; choosing the photo opens the camera or gallery. */
 function avatarSheet(){
+  /* A photo just chosen: placed in its circle first, then saved (js/ui/avcrop.js). */
+  if(cropping())return '<h2>'+t("Place your photo")+'</h2>'+cropHtml();
   var has=!!(S.profile&&S.profile.photo),nm=ownName(),tick='<span class="avopt-c" aria-hidden="true">'+glyph("check")+'</span>';
   return '<h2>'+t("Profile picture")+'</h2><p class="tiny">'+t("Shown at the top of Training and on Profile. It stays on this phone.")+'</p>'
    +'<div class="avprev">'+avatar(nm,"xl")+'</div>'

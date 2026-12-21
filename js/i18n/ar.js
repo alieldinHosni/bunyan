@@ -2922,6 +2922,8 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "The first letter of your name": "الحرف الأول من اسمك",
 "That photo could not be used. Try another.": "تعذّر استخدام هذه الصورة. جرّب غيرها.",
 "Profile picture saved.": "حُفظت صورة الملف الشخصي.",
+"Place your photo": "اضبط صورتك",
+"Zoom": "تكبير",
 "Your initial is back.": "عاد حرفك الأول.",
 "Running, outdoor": "الجري، في الخارج",
 "Walking, outdoor": "المشي، في الخارج",

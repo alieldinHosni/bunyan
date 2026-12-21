@@ -1,6 +1,7 @@
 /* Bunyan — actions
    Sheet plumbing and the ACT registry: things that change state. */
 import {t} from "../i18n/dict.js";
+import {clearCrop} from "./avcrop.js";
 import {featOn} from "../engine/feat.js";
 import {exIdOf, isBarbell, kindOf, LIB, muscleOf, muscleOfEntry, pickable} from "../data/exercises.js";
 import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
@@ -25,7 +26,8 @@ import {audioOn, endRest, keepAwake, play, tap, toast, V} from "./view.js";
 
 /* ============================================================ actions */
 function openSheet(name,data){V.sheet=name;V.sd=data||null;render();}
-function closeSheet(){V.sheet=null;V.sd=null;V.exq="";render();}
+/* A photo being placed (js/ui/avcrop.js) is let go with its sheet. */
+function closeSheet(){if(V.sheet==="set_avatar")clearCrop();V.sheet=null;V.sd=null;V.exq="";render();}
 function val(id){var el=document.getElementById(id);return el?el.value:"";}
 
 /* Named actions for the ask/confirm sheets. Nothing is eval'd: the sheet carries

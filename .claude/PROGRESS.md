@@ -6159,3 +6159,18 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   (focus with preventScroll), so the phone never focuses it; a touch that moved over
   10 px is a scroll and is left alone. Test: "Keypad: a tap on a number field is the
   app's…" (fails without the change).
+
+## Profile picture: placed before it is kept (3.44, owner 21 Dec)
+
+- Owner: "before I select the picture I should have the option to move it and place it
+  in the right fit". js/ui/avcrop.js: the photo chosen opens in the circle it will fill
+  (Profile picture sheet, "Place your photo"); one finger moves it, two pinch it, a
+  slider zooms (1–4×); it always covers the circle. Save keeps the square the circle
+  shows (256 px JPEG, as before); Cancel, or closing the sheet, lets it go.
+  Position is kept in circle units (x, y from the middle as a share of its width; s
+  over the smallest cover), so the preview and the saved crop agree at any size.
+  `#sheet .avcrop-img` needs the id's specificity: the sheet's img max-width:100% capped
+  the preview otherwise (preview and save disagreed). photos.js avatarFrom is no longer
+  called (kept; the centre-crop fallback).
+- i18n: "Place your photo", "Zoom". Test: "Profile picture…" extended (Cancel, zoom,
+  drag, clamp, drawn size, Save).

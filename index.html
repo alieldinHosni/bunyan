@@ -2005,6 +2005,14 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
   background:linear-gradient(150deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.62));
   box-shadow:0 0 0 4px rgba(var(--bg-rgb),.8),0 0 0 5px var(--card-edge),0 14px 32px -10px rgba(var(--accent-rgb),.6)}
 .avopts{display:flex;flex-direction:column;gap:10px}
+/* A photo being placed (js/ui/avcrop.js): the circle it will fill, the photo under the
+   finger, a zoom slider and Save. Beyond the circle it shows faintly, so what is cut is seen. */
+.avcrop{display:flex;flex-direction:column;align-items:center;gap:var(--s4);margin-top:var(--s3)}
+.avcrop-f{position:relative;width:min(280px,72vw);aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;
+  background:var(--tertiary);box-shadow:0 0 0 2px var(--border);-webkit-user-select:none;user-select:none}
+#sheet .avcrop-img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;height:auto;pointer-events:none;will-change:transform}
+.avcrop-z{width:min(280px,72vw);accent-color:var(--accent)}
+.avcrop .sacts{width:100%}
 .avopt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:0;padding:12px 14px;
   border-radius:var(--r4);border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;text-align:start;cursor:pointer;
   transition:border-color var(--m-micro) var(--e-standard),background var(--m-micro) var(--e-standard)}

@@ -16,7 +16,8 @@ import {ftIn, hInches} from "../views/assess.js";
 import {fold} from "../../coach/intent.js";
 import {plateLine} from "../views/session.js";
 import {openSheet, runAct, val} from "../actions.js";
-import {addPhoto, avatarFrom} from "../photos.js";
+import {addPhoto} from "../photos.js";
+import {startCrop} from "../avcrop.js";
 import {closeCoach} from "../coachfab.js";
 import {onType} from "../liveread.js";
 import {render} from "../render.js";
@@ -212,9 +213,10 @@ function onChange(ev){
     var avf=ev.target.files&&ev.target.files[0];
     ev.target.value="";
     if(!avf)return;
-    avatarFrom(avf,function(url){
-      if(!url){toast(t("That photo could not be used. Try another."));return;}
-      S.profile.photo=url;saveDB();render();toast(t("Profile picture saved."));});
+    /* Placed in its circle before it is kept (owner, 21 Dec): js/ui/avcrop.js. */
+    startCrop(avf,function(ok){
+      if(!ok){toast(t("That photo could not be used. Try another."));return;}
+      render();});
     return;}
   if(ev.target.id==="pg_photo"){
     var file=ev.target.files&&ev.target.files[0];
