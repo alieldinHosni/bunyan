@@ -7059,6 +7059,22 @@ await test("A workout put away, swiped below its short page (owner, 21 Dec, 3.42
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,900);
   eq(await ev(page,"[V.tab,!!S.active]"),["food",true],"on to Food, the workout still running");
 },{prefs:{anim:true}});
+await test("Keypad: a tap on a number field is the app's, not the phone's (owner, 21 Dec, iPhone: Measurements bounced up and back before the keypad, the phone scrolling for a keyboard that never comes): the touch's end is cancelled, the field focused without a scroll; a drag across a field stays a scroll",async(page,env)=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";(await import("/js/ui/render.js")).render();(await import("/js/ui/actions.js")).openSheet("measure");});await pause(page,700);
+  await page.evaluate(()=>{window.__te=[];window.addEventListener("touchend",e=>setTimeout(()=>window.__te.push(e.defaultPrevented),0),true);});
+  const cdp=await env.ctx.newCDPSession(page);
+  const c=await page.$eval("#m_chest",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:c.x,y:c.y}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,500);
+  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],document.activeElement&&document.activeElement.id,document.querySelector(".kpad.on")!=null]),[true,"m_chest",true],"cancelled, focused by the app, keypad up");
+  await page.tap('.kpad [data-kp="done"]');await pause(page,500);
+  const r=await page.$eval("#m_waist",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:r.x,y:r.y}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:r.x,y:r.y-60}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,400);
+  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],document.querySelector(".kpad.on")!=null]),[false,false],"a drag: not cancelled, no keypad");
+});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");

@@ -6149,3 +6149,13 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   onStart: a touch on body/html is the live #app[data-tswipe]; a passive document
   touchmove feeds onMove for a tab drag whose target is outside #app. Test: "A workout
   put away, swiped below its short page…" (1040-tall screen; fails without the fix).
+- Keypad bounce, third report (owner, 21 Dec, 3.42 on the phone): the sheet ends where
+  it began, so the bounce was the phone's, not the app's. Two causes, both fixed in
+  js/ui/keypad.js: (1) the field was made a text field (mark) in the touchstart itself,
+  under the finger; the browser lost the touch (its touchend never reached the page) and
+  focused the field its own way, with iOS scrolling for a keyboard that never comes.
+  Fields are now marked as soon as they are drawn (premark, in the MutationObserver).
+  (2) A tap on a number field cancels its touchend and opens the keypad itself
+  (focus with preventScroll), so the phone never focuses it; a touch that moved over
+  10 px is a scroll and is left alone. Test: "Keypad: a tap on a number field is the
+  app's…" (fails without the change).
