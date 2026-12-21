@@ -95,6 +95,8 @@ function focusName(m){var x=FOCUS.filter(function(f){return f[0]===m;})[0];retur
    built to the top of the book's range for it (js/engine/build.js targets), and each day
    stays inside its time, so more picks cannot overload the week. */
 var FOCUS_MAX=12;
+/* A muscle whose parts stack, listed as they sit on the body. */
+var PORDER={Chest:["upper","mid","lower"],Calves:["standing","seated","tib"]};
 var NOLIFT=["Barbell Squat","Barbell Deadlift","Barbell Bench Press - Medium Grip","Standing Military Press",
   "Bent Over Barbell Row","Pullups","Leg Press","Barbell Walking Lunge"];
 
@@ -403,24 +405,24 @@ function body(a){
        is showing the back side when I click quads"): the shin and the front delts face
        forward, the soleus and the rear delts away. When a pick turns it over, it flips on
        its upright axis to the new side (.bmflip, index.html). */
-    var fig=function(m,lit,cls){var mm=MUS[m]||["f","upper"],c=classes(lit),hf=Object.keys(c.f).length,hb=Object.keys(c.b).length;
+    var fig=function(m,lit,cls){var mm=MUS[m]||["f","upper"],c=classes(lit),hf=Object.keys(c.f).length+c.pf.length,hb=Object.keys(c.b).length+c.pb.length;
       var side=hf&&!hb?"f":hb&&!hf?"b":mm[0],k=m+(cls||""),was=(V.fside=V.fside||{})[k];V.fside[k]=side;
       return bodyView(lit,side,mm[1],"",(cls||"")+(was&&was!==side?" bmflip":""));};
     h+=REGIONS.map(function(rg){
       return '<section class="asreg"><h3>'+esc(t(rg[0]))+'</h3>'+rg[1].map(function(m){
-        var ps=partsOf(m),whole=fo.indexOf(m)>=0,mine=fo.filter(function(f){return f.indexOf(m+".")===0;}),on=whole||mine.length;
+        /* Parts top to bottom where they stack (owner, 21 Dec: upper, lower, middle read out of order). */
+        var ord=PORDER[m],pi=function(id){return ord?ord.indexOf(id.split(".")[1]):0;};
+        var ps=partsOf(m).sort(function(x,y){return pi(x.id)-pi(y.id);}),whole=fo.indexOf(m)>=0,mine=fo.filter(function(f){return f.indexOf(m+".")===0;}).sort(function(x,y){return pi(x)-pi(y);}),on=whole||mine.length;
         /* The row's picture agrees with the big figure: lit when picked, a shade when not. */
         var lit={};if(mine.length)mine.forEach(function(f){lit[f]="p";});else lit[m]=whole?"p":"s";
         var full=!on&&picked.length>=FOCUS_MAX,sub=MUS[m]?t(MUS[m][2]):"";
         var state=whole?t("All of it"):mine.map(function(f){return t(partLabel(f));}).join(t(", "));
         var head='<span class="asfm-fig">'+fig(m,lit)+'</span><span class="asfm-t"><span class="asfm-n">'+esc(focusName(m))+'</span>'
           +'<span class="asfm-s">'+esc(on?state:sub)+'</span></span>';
-        if(!ps.length)return '<button class="asfm'+(on?' on':'')+(full?' full':'')+'" data-asm="focus|'+esc(m)+'" aria-pressed="'+(on?"true":"false")+'">'
-          +head+'<span class="asfm-k" aria-hidden="true"></span></button>';
         var card=function(id,title,desc,sel){return '<button class="aspart'+(sel?' on':'')+'" data-asm="focus|'+esc(id)+'" aria-pressed="'+(sel?"true":"false")+'">'
           +'<span class="aspart-k" aria-hidden="true"></span><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></button>';};
         return '<details class="asfm-d" name="asfm"'+((a.fopen===m)?' open':'')+'><summary class="asfm'+(on?' on':'')+(full?' full':'')+'">'+head
-          +'<span class="asfm-c-w">'+(on?'':'<span class="asfm-np">'+esc(t("{n} parts")).replace("{n}",'<bdi class="num">'+ps.length+'</bdi>')+'</span>')
+          +'<span class="asfm-c-w">'+(on||!ps.length?'':'<span class="asfm-np">'+esc(t("{n} parts")).replace("{n}",'<bdi class="num">'+ps.length+'</bdi>')+'</span>')
           +'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></span></summary>'
           +'<div class="asfm-body"><div class="asfm-big">'+fig(m,lit,"big")+'</div><div class="asparts">'
           +card(m,t("All of it"),t("Every part of it, evenly"),whole)

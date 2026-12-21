@@ -2314,8 +2314,6 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .asfm-c{transition:transform var(--m-quick)}
 [dir="rtl"] .asfm-c{transform:scaleX(-1)}
 .asfm-d[open] .asfm-c{transform:rotate(90deg)}
-.asfm-k{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--dim)}
-.asfm.on .asfm-k{border-color:var(--accentHi);background:var(--accentHi)}
 /* A muscle opened: drawn larger beside its parts, the parts picked lit on it. */
 .asfm-body{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s3);padding:0 var(--s4) var(--s4);align-items:start}
 .asfm-big{border-radius:var(--r3);background:rgba(var(--bg-rgb),.55);border:1px solid var(--border);padding:var(--s2);position:sticky;top:var(--s2)}
@@ -5566,6 +5564,12 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .bmap .h1{fill:rgba(var(--accent-rgb),.2)}
 .bmap .h2{fill:rgba(var(--accent-rgb),.38)}
 .bmap .h3{fill:rgba(var(--accent-rgb),.62)}
+/* A part lit over its muscle (js/data/bodymap.js overlay): it fades in where it is, and a tap goes through it to the muscle. */
+.bmap .pt{pointer-events:none}
+.bmap path.pt,.bmap svg.pt>path{animation:ptIn var(--m-micro) var(--e-standard)}
+@keyframes ptIn{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.bmap path.pt,.bmap svg.pt>path{animation:none}}
+body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 /* This week on the body, above the bars (Progress, Strength). */
 .pgbody{display:grid;justify-items:center;gap:8px;margin:2px 0 14px}
 .pgbody .bmap{max-width:240px}

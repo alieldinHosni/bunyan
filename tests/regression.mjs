@@ -7019,6 +7019,20 @@ await test("A workout opened into from a cold start, put away and the page swipe
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,900);
   eq(await ev(page,"[V.tab,!!S.active]"),["food",true],"a swipe goes on to Food, the workout still running");
 },{prefs:{anim:true}});
+await test("Bring up, parts (3.42, owner 21 Dec: upper, middle and lower all lit the whole chest): a part lights its own piece of the muscle on the row's figure and on the body; the chest's parts read top to bottom; Inner thighs opens like the others",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();V.assess=true;V.asd.step=A.STEPS.indexOf("focus");(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await focusTap(page,"Chest.upper");await pause(page,400);
+  eq(await ev(page,"V.asd.focus"),["Chest.upper"],"upper chest picked");
+  const fig=sel=>page.evaluate(sel=>{const s=document.querySelector(sel);return {base:[...s.querySelectorAll('path.m.p')].some(p=>!p.closest('.pt')),band:s.querySelectorAll('svg.pt path.m.p').length};},sel);
+  eq(await fig('details.asfm-d[open] .asfm-big .bmap'),{base:false,band:2},"the row's figure: a band over each pec, the rest unlit");
+  eq(await fig('.asfbody .asfig'),{base:false,band:2},"the body: the same band");
+  eq(await page.$$eval('details.asfm-d[open] .aspart b',a=>a.map(e=>e.textContent)),["All of it","Upper chest","Middle chest","Lower chest"],"top to bottom");
+  await focusTap(page,"Chest.lower");await pause(page,400);
+  const ys=await page.$$eval('details.asfm-d[open] .asfm-big svg.pt',a=>a.map(e=>+e.getAttribute("y")));
+  eq([ys.length,new Set(ys).size],[4,2],"upper and lower: two bands over both pecs, one above the other");
+  eq(await page.evaluate(()=>{const b=document.querySelector('.asreg [data-asm="focus|Adductors"]');return !!(b&&b.closest("details.asfm-d"));}),true,"Inner thighs: a row that opens, its one choice inside");
+});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");
