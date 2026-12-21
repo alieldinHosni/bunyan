@@ -93,4 +93,13 @@ var LOAD=[
   '<path d="M2 12h36"/><rect class="f" x="6" y="4" width="3.2" height="16" rx="1"/><rect class="f" x="10.2" y="6.5" width="2.8" height="11" rx="1"/><rect class="f" x="30.8" y="4" width="3.2" height="16" rx="1"/><rect class="f" x="27" y="6.5" width="2.8" height="11" rx="1"/>',
   '<path d="M2 16Q20 6 38 16"/><g transform="rotate(-24 9 13)"><rect class="f" x="4" y="4" width="3" height="18" rx="1"/><rect class="f" x="8" y="4" width="3" height="18" rx="1"/><rect class="f" x="12" y="6.5" width="2.6" height="13" rx="1"/></g><g transform="rotate(24 31 13)"><rect class="f" x="33" y="4" width="3" height="18" rx="1"/><rect class="f" x="29" y="4" width="3" height="18" rx="1"/><rect class="f" x="25.4" y="6.5" width="2.6" height="13" rx="1"/></g><path d="M18 3.5l.8 2M22 3.5l-.8 2"/>'];
 function load(n){return SVG+'"0 0 40 24">'+LOAD[n-1]+'</svg>';}
-export {mood, gauge, load, glyph};
+/* How active a week is, drawn as the week itself (owner, 21 Dec: bars said nothing of
+   a desk or a run). Sitting, walking, a desk and three lifts, a run, a heavy press. */
+var ACT=[
+  '<circle cx="11" cy="7.5" r="2.6"/><path d="M11 10.8l-1 8.2h6v7.5M11 13l4 3 4.5-1M7 13.5V20h4M8 20v7M17 15h12M27.5 15v12M20.5 15l2.2-6"/>',
+  '<circle cx="17.4" cy="5" r="2.6"/><path d="M16.9 8.3l-1.4 8.5M16.5 10.4l3 3 1 2.8M16.5 10.4l-2.8 2.8-1 2.6M15.5 16.8l3.6 4.6 2.4 5.2M15.5 16.8l-1.8 5.2-3.8 4.6M5 29h22"/>',
+  '<rect x="3.5" y="6" width="14" height="10" rx="1.6"/><path d="M10.5 16v4.5M7 20.5h7M20.5 21.5h9"/><rect class="f" x="19.8" y="18.6" width="2.4" height="5.8" rx="1"/><rect class="f" x="27.8" y="18.6" width="2.4" height="5.8" rx="1"/><circle class="f" cx="21.5" cy="28" r="1"/><circle class="f" cx="25" cy="28" r="1"/><circle class="f" cx="28.5" cy="28" r="1"/>',
+  '<circle cx="20" cy="5.5" r="2.6"/><path d="M19 8.8l-3.6 8M18.4 10.2l3.6 2.4 2.4-2.8M18.4 10.2l-4.2 2-2 3.2M15.4 16.8l5 3.4-1 6.3M15.4 16.8l-3.2 4.6-4.6 1.4M2.5 9.5h4.5M2 14h3.5"/>',
+  '<circle cx="16" cy="10" r="2.4"/><path d="M2.5 4.5h27M12.5 14l-3-4.2.2-5.3M19.5 14l3-4.2-.2-5.3M12.5 14h7M16 14v7.5M16 21.5l-4.2 6.5M16 21.5l4.2 6.5M9 29h14"/><rect class="f" x="3" y="1" width="2.6" height="7" rx="1"/><rect class="f" x="26.4" y="1" width="2.6" height="7" rx="1"/>'];
+function active(i){return SVG+'"0 0 32 32">'+ACT[i]+'</svg>';}
+export {mood, gauge, load, active, glyph};
