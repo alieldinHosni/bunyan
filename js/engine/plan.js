@@ -1,6 +1,6 @@
 /* Bunyan — plan
    Split recommendation and plan generation. */
-import {EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf} from "../data/exercises.js";
+import {EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
 import {buildWeek, partCandidates} from "./build.js";
@@ -10,6 +10,7 @@ import {num, uid} from "../util.js";
 import {t} from "../i18n/dict.js";
 import {dayGoals, goalOf, GOALS, goalsOf, trainOf} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, weeklySets} from "./volume.js";
+import {ceilingFor} from "../coach/landmarks.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
 import {fitDose, rulesFor} from "./conditions.js";
 
@@ -220,16 +221,22 @@ function liftEx(n,sets,lo,hi,rest,extra){
   if(extra)Object.keys(extra).forEach(function(k){e[k]=extra[k];});
   return e;}
 /* Jumps go first in a session, while fresh: few, quick and fully rested. */
-function plyoFor(d,limits){
+function plyoFor(d,limits,gear){
   if(lowerDay(d)){
     if(avoids("Jump",limits))return [];
     return [liftEx("Freehand Jump Squat",3,5,5,90),liftEx("Standing Long Jump",3,3,3,90)];}
-  if(avoids("Plyo Push-up",limits))return [liftEx("Medicine Ball Chest Pass",3,6,6,60)];
+  /* The ball only for someone who has one (the assessment's audit, 21 Dec). */
+  if(avoids("Plyo Push-up",limits))return usable("Medicine Ball Chest Pass",gear)&&!avoids("Medicine Ball Chest Pass",limits)?[liftEx("Medicine Ball Chest Pass",3,6,6,60)]:[];
   return [liftEx("Plyo Push-up",3,5,5,90)];}
-/* Conditioning to finish: intervals on whatever there is. */
-function condFor(gear){
-  var gym=!gear||!gear.length||gear.indexOf("Machine")>=0;
-  return [{name:gym?"Rowing, Stationary":"Rope Jumping",muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:12,rpe:7}];}
+/* Conditioning to finish: intervals on whatever there is, kind to a sore spot. A rope
+   is not something the app knows they own (the assessment's audit, 21 Dec: rope jumping
+   went to people with no rope, and to sore ankles): at home it is bodyweight intervals,
+   or brisk walking where jumping would load a sore knee or ankle. In a gym, the rower,
+   or for a sore back the recumbent bike, for a sore knee or ankle the elliptical. */
+function condFor(gear,limits){
+  var gym=!gear||!gear.length||gear.indexOf("Machine")>=0,l=limits||[],impact=l.indexOf("knee")>=0||l.indexOf("ankle")>=0;
+  var name=gym?(l.indexOf("back")>=0?"Recumbent Bike":impact?"Elliptical Trainer":"Rowing, Stationary"):(impact?"Walking":"HIIT");
+  return [{name:name,muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:12,rpe:7}];}
 /* Mobility to finish: one moving drill and one hold, for the half of the body the
    day worked. Timed holds are seconds, per side where one-sided. */
 function mobFor(d){
@@ -314,7 +321,7 @@ function shapePlan(plan,p,gear){
     /* A health question ticked in the assessment (the PAR-Q+ topics): low and moderate
        effort only until a professional clears it, so no jumps and no intervals. */
     var screened=(p.health||[]).length>0||!!(R&&R.noPlyo);
-    var extra=T.add==="plyo"&&!screened?plyoFor(d,limits):T.add==="cond"&&!screened?condFor(gear):T.add==="mob"?mobFor(d):[];
+    var extra=T.add==="plyo"&&!screened?plyoFor(d,limits,gear):T.add==="cond"&&!screened?condFor(gear,limits):T.add==="mob"?mobFor(d):[];
     keep=keep.concat(extra);
     d.ex=T.add==="plyo"?extra.concat(d.ex):d.ex.concat(extra);
     KEEP=KEEP.concat(keep);});
@@ -329,7 +336,29 @@ function shapePlan(plan,p,gear){
       var cut=false;
       for(var k=d.ex.length-1;k>=0&&!cut;k--){var e=d.ex[k];
         if(KEEP.indexOf(e)<0&&!isActivity(e.name)&&e.sets>2){e.sets--;cut=true;}}
-      if(!cut)break;}});
+      if(!cut)break;}
+    /* Still over (owner, 21 Dec: a 30-minute session planned at 40–55): accessories down
+       to one, then every set down to two, the main lift included, then the goal's
+       additions (jumps, intervals, mobility) last. The time they gave is the time. */
+    guard=0;
+    while(d.ex.length>1&&dayMinutes(d)>budget+5&&guard++<40){
+      var lifts=d.ex.filter(function(e){return !isActivity(e.name)&&!e.timed&&!TIMED.test(e.name);}),
+          acc2=lifts.filter(function(e){return MAINS.indexOf(e)<0&&KEEP.indexOf(e)<0;});
+      if(acc2.length>1){d.ex.splice(d.ex.lastIndexOf(acc2[acc2.length-1]),1);continue;}
+      var big=lifts.filter(function(e){return e.sets>2;}).sort(function(a,b){return (MAINS.indexOf(a)>=0)-(MAINS.indexOf(b)>=0);})[0];
+      if(big){big.sets--;continue;}
+      var ext=d.ex.filter(function(e){return lifts.indexOf(e)<0;});
+      if(ext.length){d.ex.splice(d.ex.lastIndexOf(ext[ext.length-1]),1);continue;}
+      if(acc2.length&&lifts.length>2){d.ex.splice(d.ex.lastIndexOf(acc2[0]),1);continue;}
+      break;}});
+  /* No muscle over what most people at this experience recover from in a week (owner,
+     21 Dec: the audit found a beginner on six days of mobility given 26 sets for the
+     back, against 12): the goals that build to a range already stay in it; for the
+     others, sets come off the lifts that train it most, never under two, then a lift
+     goes. The ceiling is the landmarks' (js/coach/landmarks.js). */
+  /* A goal that builds to a range is held under the line the plan check calls too much
+     (volume.js: over 1.3 × the ceiling), so the coach never flags the week it built. */
+  capWeek(plan,p.level,rangeFor(p.level,goalOf(p.goal).train)?1.3:1);
   /* Last, over everything the week holds now: a health condition's range from the book
      wins over the goal's (engine/conditions.js). */
   if(R)plan.days.forEach(function(d){d.ex.forEach(function(e){
@@ -338,6 +367,22 @@ function shapePlan(plan,p,gear){
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
   return swaps;}
 
+function capWeek(plan,level,k){
+  var top=Math.floor(ceilingFor(level)*(k||1));
+  for(var g=0;g<200;g++){
+    var w=weeklySets(plan),over=JUDGED.filter(function(m){return (w[m]||0)>top;})[0];
+    if(!over)return;
+    var cand=[];plan.days.forEach(function(d){d.ex.forEach(function(e){
+      if(!isActivity(e.name)&&muscleOf(e.name)===over)cand.push({d:d,e:e});});});
+    /* Over only from the lifts that work it on the side (glutes from squats and hinges). */
+    if(!cand.length)plan.days.forEach(function(d){d.ex.forEach(function(e){
+      if(!isActivity(e.name)&&(secondaryOf(e.name)||[]).indexOf(over)>=0)cand.push({d:d,e:e});});});
+    if(!cand.length)return;
+    cand.sort(function(a,b){return b.e.sets-a.e.sets;});
+    var c=cand[0];
+    if(c.e.sets>2)c.e.sets--;
+    else if(c.d.ex.filter(function(e){return !isActivity(e.name);}).length>2)c.d.ex.splice(c.d.ex.indexOf(c.e),1);
+    else return;}}
 /* A program the builder did not make (a template, an import, one built by hand) brought
    into line with a health condition: what it rules out swapped for the closest that fits,
    and every loaded lift into the book's range. dry: count only. → [{from, to}|{name, dose}] */

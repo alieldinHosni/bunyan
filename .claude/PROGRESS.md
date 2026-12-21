@@ -6364,3 +6364,46 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   now "Too little to build muscle" (and "Too much to lose fat"), with Arabic.
 - Coach's check-in buttons: "Build a  2  -day week" had gaps round the figure (the
   button lays its children out with a gap); the label is one span now.
+
+## Coach, the plan page, and the assessment audited (3.54, owner 21 Dec)
+
+- Asked: "go ahead with Coach"; the plan page "looks like too much"; then "this
+  assessment needs to be super helpful and accurate … they will pay for it … make sure
+  the algorithm works right … if anything needs to be added or adjusted, do it".
+- **Coach check-in:** "What got in the way?" is a grid of tiles, each with its picture
+  (Tabler: hourglass, road, mountain, eye, puzzled face, a person missing, thermometer),
+  not a wall of chips.
+- **Plan page:** each card keeps its figures; every explanation folds under one "Why?"
+  per card (daily targets, training, meals). Steps has footprints, not a squiggle.
+- **The audit** (300 seeded profiles: sex, age 19–67, 155–194 cm, 48–135 kg, every goal
+  and level, 2–6 days, 30–90 min, gym/home/bodyweight, sore spots, focus; each plan held
+  to rules). Energy was already right on every one (Mifflin-St Jeor × activity, the
+  floor, the goal's change, protein lean-adjusted above BMI 30, macros adding up).
+  Found and fixed:
+  - **Meals fell short of big targets** (45 of 300 over 10% under; one 28% under):
+    the day's balancing stopped after twelve carb steps. Now it runs until the day is
+    within 4%, protein first while short, carbs then fat, round-robin; with every
+    portion at its largest, a top-up (yogurt, laban, lupini, dates, banana, oats, nut
+    butter, nuts) is added within the diet and exclusions; protein short with energy met
+    is traded in for carbs and fat. Now 1 of 300 outside 10% (a small target whose
+    smallest portions add up over), 2 under 90% protein.
+  - **Conditioning ignored kit and sore spots:** rope jumping went to people with no rope
+    and to sore ankles. Now bodyweight intervals at home, brisk walking for a sore knee
+    or ankle, and in a gym the rower, the recumbent bike for a sore back, the elliptical
+    for a sore knee or ankle. The medicine-ball pass (a stand-in for plyo push-ups) only
+    for someone who has a ball.
+  - **Sessions ran past the time given** (30-minute sessions planned at 40–55): the
+    trim now takes accessories down to one, every set down to two (the main lift too),
+    then the goal's additions last.
+  - **Beginners over what they recover from** (a beginner on six days of mobility: 26
+    back sets against 12): a weekly ceiling per muscle (landmarks.js ceilingFor) for
+    every goal, sets off the lift that trains it most, never under two, then a lift goes.
+  - **A day they asked for left empty** (six days at body weight gave five): the builder
+    never repeated an exercise in a week, so a small kit ran out. Now the same exercise
+    may come again on another day, never twice in one.
+  - **Volume under the range from time or kit** (about two in five plans with 2 days or
+    30 minutes or bodyweight): said on the plan, with the muscles named and what closes
+    the gap (a day more or longer sessions; or more equipment).
+- **A permanent test** ("Assessment audit: …", 80 profiles): kit, sore spots, days,
+  time, Mifflin-St Jeor, the floor, macros adding up, meals within 15% and protein over
+  85% must hold on every one.

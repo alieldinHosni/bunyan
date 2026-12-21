@@ -2847,6 +2847,9 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .pcf-why summary::-webkit-details-marker{display:none}
 .pcf-why[open] summary{color:var(--sub)}
 .pcf-why p{margin:var(--s1) 0 0}
+.as-whyf{margin-top:var(--s3)}
+.as-short{display:flex;gap:var(--s2);align-items:flex-start;margin:var(--s3) 0 0;padding:var(--s2) var(--s3);border-radius:var(--r3);background:rgba(var(--accent-rgb),.08);font-size:13px;color:var(--sub);line-height:1.4}
+.as-short .gl{flex:none;width:18px;height:18px;margin-top:1px;color:var(--accent)}
 /* A settings section's longer note, folded (3.47). */
 .sg-more summary{display:inline-flex;align-items:center;list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--accentHi);min-height:32px;margin:var(--s1) var(--s1) 0}
 .sg-more summary::-webkit-details-marker{display:none}
@@ -6473,6 +6476,13 @@ button.pgc{padding:var(--s3) var(--s4)}
 .hurt-note .hurt-ok{color:var(--ok);margin:0}
 /* What got in the way (ui/checkin.js ckWhy). */
 .ckwhy{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--hair)}
+.ckwhy-g{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s2)}
+.ckwhy-t{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);min-height:var(--hit);padding:var(--s3);text-align:start;
+  border-radius:var(--r3);border:1px solid var(--border);background:var(--raised);color:var(--text);font-size:13px;font-weight:600;line-height:1.25;
+  transition:transform var(--m-press) var(--e-standard),border-color var(--m-micro) var(--e-standard)}
+.ckwhy-t svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+:root:not(.tch) .ckwhy-t:active,.ckwhy-t.tapd{transform:scale(.97);border-color:var(--accent)}
+.ckwhy-t:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;align-items:center}
 .ckwhy p{margin:0 0 var(--s2);font-size:13.5px;line-height:1.45;color:var(--text)}
 .ckwhy .ckwhy-p{color:var(--sub);font-size:12.5px}
 .ckwhy-q{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}

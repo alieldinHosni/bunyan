@@ -3229,7 +3229,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "Your targets already count your training, so they stay the same on a rest day.": "أهدافك تشمل تدريبك بالفعل، فتبقى كما هي في يوم الراحة.",
 "From the textbook": "من المرجع",
 "Too much to lose fat": "أكثر مما يسمح بخسارة الدهون",
-"Too little to build muscle": "أقل مما يلزم لبناء العضل",
+"Too little to build muscle": "أقل مما يلزم لبناء العضل", "{m}: fewer sets a week than your goal's range, with the kit you have. More equipment closes the gap.": "{m}: مجموعات أسبوعية أقل من نطاق هدفك بالأدوات المتاحة لديك. أدوات أكثر تسدّ هذا النقص.", "{m}: fewer sets a week than your goal's range, with {d} days of {n} minutes. A day more, or longer sessions, closes the gap.": "{m}: مجموعات أسبوعية أقل من نطاق هدفك مع {d} أيام تدريب مدة كلٍّ منها {n} دقيقة. يومٌ إضافي أو حصص أطول تسدّ هذا النقص.",
 "Too steep a deficit": "عجز كبير جدًا",
 "Far from your maintenance": "بعيد عن سعرات الثبات",
 "Big deficit, heavy training week": "عجز كبير مع أسبوع تدريب شاق",

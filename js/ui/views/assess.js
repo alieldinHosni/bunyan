@@ -32,6 +32,7 @@ import * as KB from "../../engine/kb.js";
 import {EXDB, exThumb} from "../../data/exercises.js";
 import {doseText} from "../dose.js";
 import {cal, glyph, goalArt, grow, job, mind} from "../glyphs.js";
+import {tabler} from "../../data/tabler.js";
 import {condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
 import {FAULTS_ASK} from "../../engine/corrective.js";
 import {condCard} from "../dose.js";
@@ -605,7 +606,11 @@ var MEAL_GLYPH=[[/breakfast|فطار|فطور/i,"grain"],[/lunch|غدا/i,"bowl"
 function mealGlyph(name){for(var i=0;i<MEAL_GLYPH.length;i++)if(MEAL_GLYPH[i][0].test(name))return MEAL_GLYPH[i][1];return "bowl";}
 /* A food by its Arabic name where the database has one, as the Food page shows it. */
 function foodLabel(x){return foodName(x);}
-function tile(ico,v,label){return '<div class="as-tile">'+glyph(ico)+'<b class="num">'+v+'</b><span>'+esc(label)+'</span></div>';}
+function tile(ico,v,label){return '<div class="as-tile">'+(ico.indexOf("tb:")===0?'<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">'+tabler(ico.slice(3))+'</svg>':glyph(ico))+'<b class="num">'+v+'</b><span>'+esc(label)+'</span></div>';}
+/* The reasoning behind a card, folded (owner, 21 Dec: the plan page "looks like too much"):
+   the card shows its figures; Why? opens the sentences. */
+function whyFold(ps){ps=ps.filter(Boolean);if(!ps.length)return "";
+  return '<details class="pcf-why as-whyf"><summary>'+esc(t("Why?"))+'</summary>'+ps.map(function(p){return '<p class="'+p[0]+'">'+p[1]+'</p>';}).join("")+'</details>';}
 function cardHead(ico,label){return '<div class="as-ch">'+glyph(ico)+'<span>'+esc(label)+'</span></div>';}
 /* Coming back after a lapse: what the plan does about it, training and food. */
 function backCard(a){
@@ -629,16 +634,15 @@ function result(a){
   /* Daily targets. */
   h+='<section class="ascard2">'+cardHead("target",t("Daily targets"))
    +'<div class="as-kcal"><b class="num">'+fmtN(tg.kcal)+'</b><span>'+t("kcal")+'</span></div>'
-   +'<p class="as-why">'+esc(kcalWhy(a,r))+'</p>'
    +'<div class="as-tiles">'+tile("shaker",tg.p+tu(" g")+"",t("Protein"))+tile("grain",tg.c+tu(" g")+"",t("Carbs"))+tile("avocado",tg.f+tu(" g")+"",t("Fat"))
    +(tg.water?tile("drop",(tg.water/1000).toFixed(1)+" L",t("Water")):'')
-   +(tg.steps?tile("route",fmtN(tg.steps),t("Steps")):'')+'</div>'
-   +'<p class="as-note">'+esc(t("Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs fuel the training.").replace("{g}",G.protein))+'</p></section>';
+   +(tg.steps?tile("tb:footsteps",fmtN(tg.steps),t("Steps")):'')+'</div>'
+   +whyFold([["as-why",esc(kcalWhy(a,r))],["as-note",esc(t("Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs fuel the training.").replace("{g}",G.protein))]])+'</section>';
   /* Training. */
   var c0=r.cands.filter(function(c){return c.id===(a.split||BUILT);})[0];
   h+='<section class="ascard2">'+cardHead("dumbbell",t("Training"))
-   +'<h2 class="as-split">'+esc(planName(plan.name))+'</h2>'
-   +(plan.built?'<p class="as-why">'+esc(builtWhy(a,plan))+'</p>':c0&&c0.why?'<p class="as-why">'+esc(c0.why)+'</p>':'');
+   +'<h2 class="as-split">'+esc(planName(plan.name))+'</h2>';
+  var trWhy=[plan.built?["as-why",esc(builtWhy(a,plan))]:c0&&c0.why?["as-why",esc(c0.why)]:null];
   if(r.cands.length>1)h+='<div class="aschips as-alt">'+r.cands.map(function(c){
       var on=c.id===(a.split||BUILT);
       return '<button class="aschip'+(on?' on':'')+'" data-assplit="'+esc(c.id)+'" aria-pressed="'+on+'">'+esc(planName(c.name))+'</button>';}).join("")+'</div>';
@@ -649,8 +653,8 @@ function result(a){
        +'<span class="as-dm"><span class="num">'+d.ex.length+'</span> '+esc(t("exercises"))+'<br>~<span class="num">'+Math.round(dayMinutes(d)/5)*5+'</span> '+esc(t("min"))+'</span>'
        +glyph("chev","as-chev")+'</summary>'
        +'<ul class="as-dex">'+d.ex.map(function(e){return '<li><span>'+esc(exName(e.name))+'</span><span class="num">'+esc(doseText(e))+'</span></li>';}).join("")+'</ul></details>';}).join("")+'</div>';
-  h+='<p class="as-note">'+esc(t("Effort: stop each set with {a} reps left in reserve on the main lift and {b} on the rest. That is close enough to failure to grow, far enough to recover.").replace("{a}",T.rir[0]).replace("{b}",T.rir[1]))
-   +(T.add&&(T.add==="mob"||!(a.health||[]).length)?" "+esc(t(T.add==="plyo"?"Jumps open each session, while you are fresh.":T.add==="cond"?"Each session ends with twelve minutes of intervals.":"Each session ends with mobility work for what it trained.")):"")+'</p>';
+  trWhy.push(["as-note",esc(t("Effort: stop each set with {a} reps left in reserve on the main lift and {b} on the rest. That is close enough to failure to grow, far enough to recover.").replace("{a}",T.rir[0]).replace("{b}",T.rir[1]))
+   +(T.add&&(T.add==="mob"||!(a.health||[]).length)?" "+esc(t(T.add==="plyo"?"Jumps open each session, while you are fresh.":T.add==="cond"?"Each session ends with twelve minutes of intervals.":"Each session ends with mobility work for what it trained.")):"")]);
   /* Weekly sets per muscle: against the range where the goal is muscle, against the
      ceiling of what most people recover from otherwise. */
   var top=ceilingFor(a.level),ranged=r.vol[0]&&r.vol[0].lo!=null;
@@ -659,19 +663,24 @@ function result(a){
       return '<div class="as-vr '+v.status+'" style="--ink:var('+(MUSCLE_INK[v.m]||"--accent")+')"><span>'+esc(tm(v.m))+'</span>'
        +'<i>'+(ranged?'<em style="inset-inline-start:'+(v.lo/top*100)+'%;width:'+(Math.min(v.hi,top)-v.lo)/top*100+'%"></em>':'')
        +'<b style="width:'+(Math.min(v.sets,top)/top*100)+'%"></b></i>'
-       +'<span class="num">'+v.sets+' / '+top+'</span></div>';}).join("")+'</div>'
-   +'<p class="as-note">'+esc(ranged
+       +'<span class="num">'+v.sets+' / '+top+'</span></div>';}).join("")+'</div>';
+  trWhy.push(["as-note",esc(ranged
       ?t("Hard sets a week. The shaded band is a typical range for your experience: {lo}–{hi} sets. It is a starting point, not a rule; how you recover decides.").replace("{lo}",r.vol[0].lo).replace("{hi}",r.vol[0].hi)
-      :t("Hard sets a week, out of {n}, about the most people recover from. Your goal isn't muscle size, so there is no weekly target per muscle: each exercise's sets and rest follow your goal.").replace("{n}",top))+'</p>';
+      :t("Hard sets a week, out of {n}, about the most people recover from. Your goal isn't muscle size, so there is no weekly target per muscle: each exercise's sets and rest follow your goal.").replace("{n}",top))]);
+  /* Said where it can be fixed (owner, 21 Dec: the plan has to reach the goal): muscles
+     the time or kit given leave under the goal's weekly range, and what would close it. */
+  var lowV=ranged?r.vol.filter(function(v){return v.status==="low";}):[];
+  if(lowV.length){var lm=lowV.map(function(v){return tm(v.m).trim();}).join(S.prefs.lang==="ar"?"، ":", "),
+      kit=a.gear!=="gym"&&num(a.days)*num(a.mins)>=180;
+    h+='<p class="as-short">'+glyph("info")+'<span>'+esc(fill(t(kit?"{m}: fewer sets a week than your goal's range, with the kit you have. More equipment closes the gap.":"{m}: fewer sets a week than your goal's range, with {d} days of {n} minutes. A day more, or longer sessions, closes the gap."),{m:lm,d:num(a.days),n:num(a.mins)})).replace(/&#?\w+;|\d+/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';})+'</span></p>';}
   var sw=plan.meta&&plan.meta.swaps||[];
   if(sw.length)h+='<div class="as-l">'+t("Swapped for your equipment and sore spots")+'</div><ul class="as-swaps">'
     +sw.map(function(x){return '<li>'+esc(exName(x[0]))+' → <b>'+esc(exName(x[1]))+'</b></li>';}).join("")+'</ul>';
-  h+='</section>';
+  h+=whyFold(trWhy)+'</section>';
   /* Meals: the day's targets as food, in the meals and style asked for. */
   h+='<section class="ascard2">'+cardHead("bowl",t("Meal plan"));
   if(!r.meals)h+='<p class="as-why">'+esc(t("Putting your meals together…"))+'</p>';
   else{
-    h+='<p class="as-why">'+esc(mealsWhy(a,r.meals))+'</p>';
     var all=[];r.meals.forEach(function(m){all=all.concat(m.items);});
     var mt=sumNutrition(all);
     h+='<div class="as-meals">'+r.meals.map(function(m,i){
@@ -680,7 +689,7 @@ function result(a){
          +'<span class="as-mt"><b>'+esc(nm)+'</b><small>'+esc(m.items.slice(0,3).map(foodLabel).join(S.prefs.lang==="ar"?"، ":", "))+'</small>'
          +'<small><span class="num">'+fmtN(tot.kcal)+'</span> '+t("kcal")+' · <span class="num">'+tot.p+'</span> g '+esc(t("protein"))+'</small></span>'+glyph("chev","as-chev")+'</summary>'
          +'<ul class="as-dex">'+m.items.map(function(x){return '<li><span>'+esc(foodLabel(x))+'</span><span class="num">'+esc(tl(x.label||""))+'</span></li>';}).join("")+'</ul></details></div>';}).join("")+'</div>'
-     +'<p class="as-note">'+esc(t("The day comes to {k} kcal and {p} g of protein. Every food and amount can be changed in Food → Plan.").replace("{k}",fmtN(mt.kcal)).replace("{p}",mt.p))+'</p>';}
+     +whyFold([["as-why",esc(mealsWhy(a,r.meals))],["as-note",esc(t("The day comes to {k} kcal and {p} g of protein. Every food and amount can be changed in Food → Plan.").replace("{k}",fmtN(mt.kcal)).replace("{p}",mt.p))]]);}
   h+='</section>';
   h+='<p class="as-note as-disc">'+glyph("info")+'<span>'+t("Bunyan is a training log, not medical advice. If you have an injury or a health condition, check with a professional first, and stop any exercise that causes sharp pain.")+'</span></p>';
   if(!a.done)h+='<div class="as-cta"><button class="btn g" data-asback="1">'+glyph("arrow","as-back")+t("Back")+'</button>'
