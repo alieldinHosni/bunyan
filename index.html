@@ -173,152 +173,130 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    accent colour with navy labels on it (8.9:1), and Signal Green is the small live
    mark: done, on, something new. Destructive actions stay red: danger is a meaning,
    not a theme colour. Photos turn from red to blue through --img-tone. */
+/* The owner's colour system (20 Dec, "the HEX codes are the source of truth"): three brand
+   themes, each dark and light, the same roles in all six. 60 % --bg, 30 % --raised (cards,
+   sheets, the dock), 10 % --accent (the primary action, the active tab, selection). Depth
+   is tonal: --tertiary inside a card, --selected and --hover for states, borders not
+   shadows, no gradients. Semantic colours are one set in every theme (success #16A34A,
+   warning #D97706, error #DC2626, information #2563EB; Blue's success is its brand green
+   #83E85C in dark, Red's information its brand blue #496A9F). Contrast adjustments, kept
+   to derived mixes of the given colours, no new shades:
+   - Success and warning as type on a light ground are mixed 20 % toward black (the spec
+     colours give 3.3:1 and 3.2:1 on white; mixed, 4.6:1 and more). Error and information
+     as type on a dark ground are mixed 25 % toward white (3.9:1 and 3.6:1 on #121212).
+   - Red dark's accent is Red light's accent #D9102D: white on #ED1735 is 4.4:1 (labels sit
+     on the accent everywhere: buttons, the active tab, chips), on #D9102D 5.2:1. Its strong
+     accent #FF6579 is the red as type.
+   - Secondary type in light mode is the given colour mixed 12 % toward the primary text
+     (#68758A on #F5F8FD is 4.38:1 and #737373 on #F7F7F7 4.43:1; mixed, about 4.9:1).
+   - Hints ("tap to add …") are secondary type, not disabled type (3:1 is for disabled only).
+   - Blue dark's action label is its background #080F20 (6.2:1 on #6595D7; white is 3.1:1).
+   - Where the spec gives no tertiary surface, disabled type or input (Blue, Red), they are
+     mixes of its own: tertiary = raised 55 % with border, disabled = secondary text 55 %
+     with the background, input = the raised surface. */
 :root,[data-palette="blue"],[data-theme="dark"]:not([data-palette]),[data-palette="blue"] [data-theme="dark"]:not([data-palette]){
-  --bg:var(--night-navy); --raised:#121A30; --surface:#1B2440; --border:#2A3452; --text:#EEF2F8;
-  --sub:#C3CBDA; --dim:#8D98B0; --faint:#8D98B0; --accent:var(--sky-blue);
-  --accentHi:var(--sky-blue); --onAccent:var(--night-navy); --accent-deep:var(--steel-blue);
-  --accentSoft:rgba(138,176,236,.13); --secondary:#D4D9E2; --figure:#E6ECF7; --ok:var(--signal-green);
-  --okSoft:#14301A; --onOk:var(--night-navy); --gold:#F0C658; --warning:#FFB561;
-  --danger:#FF6B70; --danger-fill:#E5323E; --danger-deep:#B3131B; --onDanger:#FFFFFF;
-  --glow:rgba(92,127,181,.28);
-  --glow-rgb:92,127,181; --mac-p:#5E8FE8; --mac-c:#21A68A; --mac-f:#D27C2C;
-  --glass:rgba(18,26,48,.78); --glass-solid:rgba(18,26,48,.96); --hair:rgba(212,217,226,.09);
-  --hair-hi:rgba(212,217,226,.16); --seg-track:rgba(212,217,226,.05);
-  --bar-track:rgba(212,217,226,.16); --accent-tint:rgba(138,176,236,.16);
-  --accent-edge:rgba(138,176,236,.34); --accent-glow:rgba(92,127,181,.30); --accent-dark:#1F3358;
-  --scrim:rgba(3,5,14,.66); --img-tone:hue-rotate(-150deg) saturate(.55) brightness(1.02);
-  --shadow-card:0 1px 0 rgba(212,217,226,.05) inset,0 10px 30px rgba(2,4,12,.45);
-  --well:rgba(3,5,14,.45);
-  --bg-rgb:7,11,26; --accent-rgb:138,176,236; --accentHi-rgb:138,176,236; --danger-rgb:229,50,62;
-  --warning-rgb:255,181,97; --gold-rgb:240,198,88;
-  --glass-hi:rgba(212,217,226,.16); --glass-btn:rgba(37,48,80,.42); --glass-btn-edge:rgba(212,217,226,.16);
+  --bg:#080F20; --raised:#111D35; --tertiary:color-mix(in srgb,var(--raised) 55%,var(--border)); --surface:var(--tertiary); --border:#263653;
+  --text:#F2F6FF; --sub:#A5B5CF; --dim:#A5B5CF; --disabled:color-mix(in srgb,var(--sub) 55%,var(--bg)); --faint:var(--sub);
+  --input:var(--raised); --selected:#1C3457; --hover:#203C63;
+  --accent:#6595D7; --strong:#8FB8F2; --accentHi:#8FB8F2; --onAccent:#080F20; --accent-deep:var(--accent);
+  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(101,149,215,.34); --accent-dark:var(--selected);
+  --secondary:var(--text); --figure:var(--text);
+  --ok:#83E85C; --okSoft:color-mix(in srgb,#83E85C 16%,var(--raised)); --onOk:var(--bg);
+  --warning:#D97706; --gold:var(--warning); --danger:color-mix(in srgb,#DC2626 75%,#FFFFFF);
+  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:#8FB8F2;
+  --glow:transparent; --glow-rgb:101,149,215; --accent-glow:transparent;
+  --mac-p:var(--accent); --mac-c:var(--strong); --mac-f:var(--sub);
+  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
+  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
+  --scrim:rgba(0,0,0,.6); --img-tone:hue-rotate(-150deg) saturate(.55) brightness(1.02); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --bg-rgb:8,15,32; --accent-rgb:101,149,215; --accentHi-rgb:143,184,242; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
 }
-/* BUNYAN Blue, light — navy type on a pale blue-grey page with white cards; a deeper
-   step of Steel Blue is the fill, with white labels on it (5.5:1) and as accent text.
-   The dock is night-navy glass. */
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
-  /* Apple's light mode (owner, 30 Nov: "make the white really white … with Apple light mode"):
-     white cards on the system grey, black type, Apple's greys and separators. */
-  --bg:#F2F2F7; --raised:#FFFFFF; --surface:#E5E5EA; --border:#C6C6C8; --text:#000000;
-  --sub:#3C3C43; --dim:#5E5E63; --faint:#5E5E63; --accent:#3D6AA8; --accentHi:#244779;
-  --onAccent:#FFFFFF; --accent-deep:#2C5390; --accentSoft:#DCE7F8;
-  --secondary:#000000; --figure:#000000; --ok:#177530; --okSoft:#DDF2E5;
-  --onOk:#FFFFFF; --gold:#7A6213; --warning:#8A5600; --danger:#C41E2A; --danger-fill:#E5323E;
-  --danger-deep:#B3131B; --onDanger:#FFFFFF;
-  --glow:rgba(92,127,181,.22); --glow-rgb:92,127,181;
-  --mac-p:#2F5A96; --mac-c:#14936B; --mac-f:#B8641E; --glass:rgba(18,26,48,.88);
-  --glass-solid:rgba(18,26,48,.97); --hair:rgba(60,60,67,.14); --hair-hi:rgba(255,255,255,.16);
-  --seg-track:rgba(118,118,128,.12); --bar-track:rgba(118,118,128,.18);
-  --accent-tint:rgba(61,106,168,.14); --accent-edge:rgba(61,106,168,.32);
-  --accent-glow:rgba(61,106,168,.22); --accent-dark:#1F3358; --scrim:rgba(11,18,38,.42);
-  --img-tone:saturate(.9);
-  --shadow-card:0 0 0 .5px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
-  --well:rgba(118,118,128,.08);
-  --bg-rgb:242,242,247; --accent-rgb:61,106,168; --accentHi-rgb:47,90,150; --danger-rgb:229,50,62;
-  --warning-rgb:138,86,0; --gold-rgb:122,98,19;
-  --glass-hi:rgba(255,255,255,.95); --glass-btn:rgba(118,118,128,.12); --glass-btn-edge:rgba(0,0,0,.04);
+  --bg:#F5F8FD; --raised:#FFFFFF; --tertiary:color-mix(in srgb,var(--raised) 55%,var(--border)); --surface:var(--tertiary); --border:#E0E6EF;
+  --text:#17263F; --sub:color-mix(in srgb,#68758A 88%,var(--text)); --dim:var(--sub); --disabled:color-mix(in srgb,var(--sub) 55%,var(--bg)); --faint:var(--sub);
+  --input:var(--raised); --selected:#E3EDFA; --hover:#EDF3FB;
+  --accent:#3E6FAF; --strong:#294F82; --accentHi:#294F82; --onAccent:#FFFFFF; --accent-deep:var(--accent);
+  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(62,111,175,.34); --accent-dark:var(--selected);
+  --secondary:var(--text); --figure:var(--text);
+  --ok:color-mix(in srgb,#16A34A 80%,#000000); --okSoft:color-mix(in srgb,#16A34A 16%,var(--raised)); --onOk:#FFFFFF;
+  --warning:color-mix(in srgb,#D97706 80%,#000000); --gold:var(--warning); --danger:#DC2626;
+  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:#2563EB;
+  --glow:transparent; --glow-rgb:62,111,175; --accent-glow:transparent;
+  --mac-p:var(--accent); --mac-c:var(--strong); --mac-f:var(--sub);
+  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
+  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
+  --scrim:rgba(0,0,0,.32); --img-tone:saturate(.9); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --bg-rgb:245,248,253; --accent-rgb:62,111,175; --accentHi-rgb:41,79,130; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
 }
-/* BUNYAN Red, dark — red on night navy (owner's reference, 26 Oct). The ground is near-black
-   navy lit red from above; cards are navy glass; Signal Red (#E7172E) is the one action
-   colour, and white labels sit on it at 4.6:1, so a label may sit on the red itself.
-   Glacier Blue stays the cool highlight for the big figures. */
 [data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --bg:var(--red-navy); --raised:#081224; --surface:#0E1B30; --border:#1C2A44; --text:#F2F5FA;
-  --sub:#A9B7CE; --dim:#8496B3; --faint:#8496B3; --accent:var(--signal-red);
-  --accentHi:#FF7682; --onAccent:#FFFFFF; --accent-deep:#B30F24;
-  --accentSoft:rgba(231,23,46,.14); --secondary:var(--glacier-blue); --figure:var(--glacier-blue);
-  --ok:#22A34B; --okSoft:#0E2415; --onOk:var(--red-navy); --gold:#D9B13A; --warning:#E8A33A;
-  --danger:#FF4D5E; --danger-fill:var(--signal-red); --danger-deep:#A80E19; --onDanger:#FFFFFF;
-  --glow:rgba(231,23,46,.22); --glow-rgb:231,23,46; --mac-p:var(--signal-red); --mac-c:#22A6B3;
-  --mac-f:#7F78F2; --glass:rgba(8,14,30,.74); --glass-solid:rgba(8,14,30,.96);
-  --hair:rgba(180,200,235,.08); --hair-hi:rgba(180,200,235,.15); --seg-track:rgba(180,200,235,.05);
-  --bar-track:rgba(180,200,235,.15); --accent-tint:rgba(231,23,46,.16);
-  --accent-edge:rgba(231,23,46,.40); --accent-glow:rgba(231,23,46,.30); --accent-dark:#4A0910;
-  --scrim:rgba(1,4,12,.66); --img-tone:saturate(.6);
-  --shadow-card:0 1px 0 rgba(180,200,235,.05) inset,0 10px 30px rgba(0,3,10,.5);
-  --well:rgba(0,3,10,.45); --bg-rgb:3,6,15; --accent-rgb:231,23,46;
-  --accentHi-rgb:255,90,106; --danger-rgb:231,23,46; --warning-rgb:232,163,58; --gold-rgb:217,177,58;
-  --glass-hi:rgba(180,200,235,.14); --glass-btn:rgba(20,32,58,.46); --glass-btn-edge:rgba(180,200,235,.16);
+  --bg:#080A15; --raised:#171421; --tertiary:color-mix(in srgb,var(--raised) 55%,var(--border)); --surface:var(--tertiary); --border:#302330;
+  --text:#F8F5F7; --sub:#B6AAB0; --dim:#B6AAB0; --disabled:color-mix(in srgb,var(--sub) 55%,var(--bg)); --faint:var(--sub);
+  --input:var(--raised); --selected:#351722; --hover:#461A28;
+  --accent:#D9102D; --strong:#FF6579; --accentHi:#FF6579; --onAccent:#FFFFFF; --accent-deep:var(--accent);
+  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(217,16,45,.34); --accent-dark:var(--selected);
+  --secondary:var(--text); --figure:var(--text);
+  --ok:#16A34A; --okSoft:color-mix(in srgb,#16A34A 16%,var(--raised)); --onOk:var(--bg);
+  --warning:#D97706; --gold:var(--warning); --danger:color-mix(in srgb,#DC2626 75%,#FFFFFF);
+  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:color-mix(in srgb,#496A9F 75%,#FFFFFF);
+  --glow:transparent; --glow-rgb:217,16,45; --accent-glow:transparent;
+  --mac-p:var(--accent); --mac-c:var(--strong); --mac-f:var(--sub);
+  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
+  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
+  --scrim:rgba(0,0,0,.6); --img-tone:saturate(.6); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --bg-rgb:8,10,21; --accent-rgb:217,16,45; --accentHi-rgb:255,101,121; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
 }
-/* BUNYAN Red, light — the Glacier Blue swatch: Glacier Blue is the page, cards are a
-   whiter glacier, Machine Red stays the fill. Red text on glacier would be 3.27:1, so
-   accent text (accentHi) and danger use a deeper red; icons and fills keep Machine Red.
-   The dock stays dark glass, as chrome. */
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  /* Apple's light mode (owner, 30 Nov: "make the white really white … with Apple light mode"):
-     white cards on the system grey, black type, Apple's greys and separators. */
-  --bg:#F2F2F7; --raised:#FFFFFF; --surface:#E5E5EA; --border:#C6C6C8; --text:#000000;
-  --sub:#3C3C43; --dim:#5E5E63; --faint:#5E5E63; --accent:var(--signal-red); --accentHi:#960A14;
-  --onAccent:#FFFFFF; --accent-deep:#A80E19; --accentSoft:#FFE3E5; --secondary:#000000;
-  --figure:#000000; --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF; --gold:#7A6213;
-  --warning:#8A5600; --danger:#C30F1C; --danger-fill:var(--signal-red); --danger-deep:#A80E19; --onDanger:#FFFFFF;
-  --glow:transparent;
-  --glow-rgb:231,23,46; --mac-p:#D41E2A; --mac-c:#009AA6; --mac-f:#6D5FE6;
-  --glass:rgba(10,11,14,.86); --glass-solid:rgba(10,11,14,.97); --hair:rgba(60,60,67,.14);
-  --hair-hi:rgba(255,255,255,.14); --seg-track:rgba(118,118,128,.12); --bar-track:rgba(118,118,128,.18);
-  --accent-tint:rgba(231,23,46,.12); --accent-edge:rgba(231,23,46,.32);
-  --accent-glow:rgba(231,23,46,.20); --accent-dark:#5A0B12; --scrim:rgba(6,22,32,.42);
-  --img-tone:saturate(.9);
-  --shadow-card:0 0 0 .5px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
-  --well:rgba(118,118,128,.08); --bg-rgb:242,242,247; --accent-rgb:231,23,46;
-  --accentHi-rgb:195,15,28; --danger-rgb:231,23,46; --warning-rgb:138,86,0; --gold-rgb:122,98,19;
-  --glass-hi:rgba(255,255,255,.95); --glass-btn:rgba(118,118,128,.12); --glass-btn-edge:rgba(0,0,0,.04);
+  --bg:#FAF7F8; --raised:#FFFFFF; --tertiary:color-mix(in srgb,var(--raised) 55%,var(--border)); --surface:var(--tertiary); --border:#E9E1E4;
+  --text:#21151A; --sub:color-mix(in srgb,#796D73 88%,var(--text)); --dim:var(--sub); --disabled:color-mix(in srgb,var(--sub) 55%,var(--bg)); --faint:var(--sub);
+  --input:var(--raised); --selected:#FCE8EC; --hover:#F8E0E5;
+  --accent:#D9102D; --strong:#A20D24; --accentHi:#A20D24; --onAccent:#FFFFFF; --accent-deep:var(--accent);
+  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(217,16,45,.34); --accent-dark:var(--selected);
+  --secondary:var(--text); --figure:var(--text);
+  --ok:color-mix(in srgb,#16A34A 80%,#000000); --okSoft:color-mix(in srgb,#16A34A 16%,var(--raised)); --onOk:#FFFFFF;
+  --warning:color-mix(in srgb,#D97706 80%,#000000); --gold:var(--warning); --danger:#DC2626;
+  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:#496A9F;
+  --glow:transparent; --glow-rgb:217,16,45; --accent-glow:transparent;
+  --mac-p:var(--accent); --mac-c:var(--strong); --mac-f:var(--sub);
+  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
+  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
+  --scrim:rgba(0,0,0,.32); --img-tone:saturate(.9); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --bg-rgb:250,247,248; --accent-rgb:217,16,45; --accentHi-rgb:162,13,36; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
 }
-/* Sage, dark — the owner's sage reference, at night: a deep sage-teal ground lit by a
-   paler sage from above, sage glass cards, a sage-white for the action and the active
-   tab with deep slate labels on it. Colour only where it means something: done, a
-   caution, danger. Photos are shown in the sage's teal. (Its id stays "mono".) */
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
-  /* Black and white (owner, 19 Dec: "the colour palette … the one that looks like Uber",
-     in place of Sage). Pure black ground, flat graphite cards, white type and a white
-     action with black labels; colour only where it means something: done, a caution,
-     danger. Apple's dark greys and separators. (Its id stays "mono".) */
-  --bg:#000000; --raised:#1C1C1E; --surface:#2C2C2E; --border:#38383A;
-  --text:#FFFFFF; --sub:#D1D1D6; --dim:#98989F; --faint:var(--dim);
-  --accent:#FFFFFF; --accentHi:var(--accent); --onAccent:#000000;
-  --accent-deep:var(--accent); --accentSoft:rgba(255,255,255,.10); --secondary:var(--text);
-  --figure:var(--text); --ok:#30D158; --okSoft:#0F2A17; --onOk:#000000;
-  --gold:#FFD60A; --warning:#FFD60A; --danger:#FF453A; --danger-fill:#FF453A;
-  --danger-deep:#C9221A; --onDanger:#FFFFFF;
-  --glow:transparent; --glow-rgb:255,255,255; --mac-p:#FFFFFF;
-  --mac-c:#64D2FF; --mac-f:#FF9F0A; --glass:rgba(28,28,30,.92); --glass-solid:#1C1C1E;
-  --hair:rgba(255,255,255,.10); --hair-hi:rgba(255,255,255,.16); --seg-track:#1C1C1E;
-  --bar-track:#3A3A3C; --accent-tint:rgba(255,255,255,.10);
-  --accent-edge:rgba(255,255,255,.30); --accent-glow:transparent; --accent-dark:#1C1C1E;
-  --scrim:rgba(0,0,0,.72); --img-tone:grayscale(1) contrast(1.05); --fig-tone:grayscale(1) contrast(1.05);
-  --shadow-card:none;
-  --well:#000000; --bg-rgb:0,0,0;
-  --accent-rgb:255,255,255; --accentHi-rgb:255,255,255; --danger-rgb:255,69,58;
-  --warning-rgb:255,214,10; --gold-rgb:255,214,10;
-  --glass-hi:rgba(255,255,255,.14); --glass-btn:#2C2C2E; --glass-btn-edge:rgba(255,255,255,.08);
+  --bg:#121212; --raised:#1E1E1E; --tertiary:#292929; --surface:var(--tertiary); --border:#333333;
+  --text:#FFFFFF; --sub:#A3A3A3; --dim:#A3A3A3; --disabled:#666666; --faint:var(--sub);
+  --input:#1A1A1A; --selected:#353535; --hover:#2A2A2A;
+  --accent:#F2F2F2; --strong:#F2F2F2; --accentHi:#F2F2F2; --onAccent:#121212; --accent-deep:var(--accent);
+  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(242,242,242,.34); --accent-dark:var(--selected);
+  --secondary:var(--text); --figure:var(--text);
+  --ok:#16A34A; --okSoft:color-mix(in srgb,#16A34A 16%,var(--raised)); --onOk:var(--bg);
+  --warning:#D97706; --gold:var(--warning); --danger:color-mix(in srgb,#DC2626 75%,#FFFFFF);
+  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:color-mix(in srgb,#2563EB 75%,#FFFFFF);
+  --glow:transparent; --glow-rgb:242,242,242; --accent-glow:transparent;
+  --mac-p:#F2F2F2; --mac-c:#A3A3A3; --mac-f:#666666;
+  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
+  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
+  --scrim:rgba(0,0,0,.6); --img-tone:grayscale(1) contrast(1.05); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --bg-rgb:18,18,18; --accent-rgb:242,242,242; --accentHi-rgb:242,242,242; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
+  --fig-tone:grayscale(1) contrast(1.05);
 }
-/* Sage, light — the owner's reference exactly: a sage ground blended from deep teal
-   (#324C4D) through grey sage to a pale grey (#E0E4E5), frosted light glass cards with
-   deep slate type, deep slate-teal (#142E33, the reference's bars and switch) for the
-   action with white labels, and the dock a slate pill of white buttons. Type straight
-   on the ground is white, as in the reference (see the sage ground's type below). */
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
-  /* Black and white, light: a white page, the system's palest grey for cards, black
-     type and a black action with white labels. */
-  --bg:#FFFFFF; --raised:#F2F2F7; --surface:#E5E5EA; --border:#D1D1D6;
-  --card-fill:#F2F2F7;
-  --text:#000000; --sub:#3C3C43; --dim:#5E5E63; --faint:var(--dim);
-  --accent:#000000; --accentHi:var(--accent); --onAccent:#FFFFFF;
-  --accent-deep:var(--accent); --accentSoft:rgba(0,0,0,.06); --secondary:var(--text);
-  --figure:var(--text); --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF;
-  --gold:#7A6213; --warning:#8A5600; --danger:#C41E2A; --danger-fill:#E5323E;
-  --danger-deep:#B3131B; --onDanger:#FFFFFF;
-  --glow:transparent; --glow-rgb:0,0,0;
-  --mac-p:#000000; --mac-c:#0A7EA4; --mac-f:#B8641E; --glass:rgba(242,242,247,.94);
-  --glass-solid:#F2F2F7; --hair:rgba(60,60,67,.14); --hair-hi:rgba(255,255,255,.6);
-  --seg-track:#F2F2F7; --bar-track:#E5E5EA; --accent-tint:rgba(0,0,0,.06);
-  --accent-edge:rgba(0,0,0,.24); --accent-glow:transparent; --accent-dark:#000000;
-  --scrim:rgba(0,0,0,.40); --img-tone:grayscale(1) contrast(1.04); --fig-tone:grayscale(1) contrast(1.05);
-  --shadow-card:none;
-  --well:var(--bg); --bg-rgb:255,255,255;
-  --accent-rgb:0,0,0; --accentHi-rgb:0,0,0; --danger-rgb:229,50,62; --warning-rgb:138,86,0;
-  --gold-rgb:122,98,19;
-  --glass-hi:rgba(255,255,255,.9); --glass-btn:#E5E5EA; --glass-btn-edge:rgba(0,0,0,.04);
+  --bg:#F7F7F7; --raised:#FFFFFF; --tertiary:#F0F0F0; --surface:var(--tertiary); --border:#E5E5E5;
+  --text:#171717; --sub:color-mix(in srgb,#737373 88%,var(--text)); --dim:var(--sub); --disabled:#A3A3A3; --faint:var(--sub);
+  --input:#FFFFFF; --selected:#EAEAEA; --hover:#EFEFEF;
+  --accent:#292929; --strong:#292929; --accentHi:#292929; --onAccent:#FFFFFF; --accent-deep:var(--accent);
+  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(41,41,41,.34); --accent-dark:var(--selected);
+  --secondary:var(--text); --figure:var(--text);
+  --ok:color-mix(in srgb,#16A34A 80%,#000000); --okSoft:color-mix(in srgb,#16A34A 16%,var(--raised)); --onOk:#FFFFFF;
+  --warning:color-mix(in srgb,#D97706 80%,#000000); --gold:var(--warning); --danger:#DC2626;
+  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:#2563EB;
+  --glow:transparent; --glow-rgb:41,41,41; --accent-glow:transparent;
+  --mac-p:#292929; --mac-c:#737373; --mac-f:#A3A3A3;
+  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
+  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
+  --scrim:rgba(0,0,0,.32); --img-tone:grayscale(1) contrast(1.04); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --bg-rgb:247,247,247; --accent-rgb:41,41,41; --accentHi-rgb:41,41,41; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
+  --fig-tone:grayscale(1) contrast(1.04);
 }
 /* ---- the dock, the ground and the cards, per theme ---------------------------------
    The same six selectors as the theme blocks above, in the same order, so each mode
@@ -332,59 +310,46 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    - card, card-edge: the in-page cards are frosted glass over that ground, so the blend
      and the drawings show through them, softened. */
 :root,[data-palette="blue"],[data-theme="dark"]:not([data-palette]),[data-palette="blue"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:var(--glass); --dock-bar-solid:var(--glass-solid); --dock-hair:rgba(212,217,226,.14);
-  --dock-dot:rgba(212,217,226,.08); --dock-dot-solid:#1F2840; --dock-dot-edge:rgba(212,217,226,.10);
-  --dock-dot-ink:#B3BED2; --dock-pill:var(--sky-blue); --dock-pill-ink:var(--night-navy); --dock-flag:var(--signal-green);
-  --ground:radial-gradient(115% 55% at 85% -8%,rgba(92,127,181,.26) 0%,transparent 60%),
-    radial-gradient(95% 60% at 0% 105%,rgba(82,125,174,.12) 0%,transparent 62%),
-    linear-gradient(180deg,#0B1229 0%,var(--night-navy) 55%);
-  --card:rgba(30,40,70,.74); --card-edge:rgba(212,217,226,.14);
-  --map-water:rgba(138,176,236,.20); --map-park:rgba(130,252,79,.07);
+  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
+  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
+  --map-water:rgba(101,149,215,.20); --map-park:rgba(101,149,215,.08);
 }
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
-  /* Light mode's dock is frosted white, as the cards are (owner, 30 Nov: "enhance the
-     light mode"): the dark bar was the heaviest thing on every light page. The open tab
-     is the theme's action colour with white on it. */
-  --dock-bar:rgba(255,255,255,.72); --dock-bar-solid:var(--raised); --dock-hair:rgba(0,0,0,.08);
-  --dock-dot:rgba(11,18,38,.045); --dock-dot-solid:var(--raised); --dock-dot-edge:rgba(11,18,38,.07);
-  --dock-dot-ink:var(--sub); --dock-pill:var(--accent); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
-  --ground:linear-gradient(180deg,#F2F2F7 0%,#F2F2F7 100%);
-  --card:#FFFFFF; --card-edge:rgba(0,0,0,.05);
-  --map-water:rgba(138,176,236,.40); --map-park:rgba(90,190,60,.16);
+  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
+  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
+  --map-water:rgba(62,111,175,.20); --map-park:rgba(62,111,175,.08);
 }
 [data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:var(--glass); --dock-bar-solid:var(--glass-solid); --dock-hair:rgba(180,200,235,.14);
-  --dock-dot:rgba(180,200,235,.07); --dock-dot-solid:#0E1B30; --dock-dot-edge:rgba(180,200,235,.10);
-  --dock-dot-ink:#A9B7CE; --dock-pill:var(--signal-red); --dock-pill-ink:#FFFFFF; --dock-flag:var(--signal-red);
-  --ground:radial-gradient(115% 55% at 85% -8%,rgba(231,23,46,.16) 0%,transparent 60%),
-    radial-gradient(95% 60% at 0% 105%,rgba(40,70,140,.12) 0%,transparent 62%),
-    linear-gradient(180deg,#070C1C 0%,var(--red-navy) 55%);
-  --card:rgba(12,26,52,.80); --card-edge:rgba(150,175,220,.12);
-  --map-water:rgba(219,246,255,.10); --map-park:rgba(219,246,255,.05);
+  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
+  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
+  --map-water:rgba(217,16,45,.20); --map-park:rgba(217,16,45,.08);
 }
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:rgba(255,255,255,.72); --dock-bar-solid:var(--raised); --dock-hair:rgba(0,0,0,.08);
-  --dock-dot:rgba(10,40,60,.05); --dock-dot-solid:var(--raised); --dock-dot-edge:rgba(10,40,60,.08);
-  --dock-dot-ink:var(--sub); --dock-pill:var(--signal-red); --dock-pill-ink:#FFFFFF; --dock-flag:var(--danger);
-  --ground:linear-gradient(180deg,#F2F2F7 0%,#F2F2F7 100%);
-  --card:#FFFFFF; --card-edge:rgba(0,0,0,.05);
-  --map-water:rgba(120,190,215,.30); --map-park:rgba(120,190,215,.14);
+  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
+  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
+  --map-water:rgba(217,16,45,.20); --map-park:rgba(217,16,45,.08);
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:rgba(28,28,30,.94); --dock-bar-solid:#1C1C1E; --dock-hair:rgba(255,255,255,.10);
-  --dock-dot:transparent; --dock-dot-solid:#1C1C1E; --dock-dot-edge:transparent;
-  --dock-dot-ink:#98989F; --dock-pill:#000000; --dock-pill-ink:#FFFFFF; --dock-flag:#30D158;
-  --ground:#000000;
-  --card:#1C1C1E; --card-edge:rgba(255,255,255,.06);
-  --map-water:rgba(255,255,255,.10); --map-park:rgba(255,255,255,.05);
+  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
+  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
+  --map-water:rgba(242,242,242,.20); --map-park:rgba(242,242,242,.08);
 }
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:rgba(242,242,247,.94); --dock-bar-solid:#F2F2F7; --dock-hair:rgba(0,0,0,.08);
-  --dock-dot:transparent; --dock-dot-solid:#F2F2F7; --dock-dot-edge:transparent;
-  --dock-dot-ink:#5E5E63; --dock-pill:#000000; --dock-pill-ink:#FFFFFF; --dock-flag:#177530;
-  --ground:#FFFFFF;
-  --card:#F2F2F7; --card-edge:rgba(0,0,0,.04);
-  --map-water:rgba(0,0,0,.10); --map-park:rgba(0,0,0,.05);
+  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
+  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
+  --map-water:rgba(41,41,41,.20); --map-park:rgba(41,41,41,.08);
 }
 /* ---- labels never sit on Machine Red (docs/design/token-requests.md §4, owner 20 Oct) --
    Aliases of existing tokens, no new colours. The fill under a label is accent-deep in
@@ -394,6 +359,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    active marks. A destructive label sits on danger-deep in every theme, in onDanger. */
 :root,[data-palette],[data-theme]{--color-action-fill:var(--accent);--color-action-edge:transparent;
   --color-danger-action-fill:var(--danger-deep)}
+
 /* Since 26 Oct Red's accent is Signal Red (#E7172E), which carries a white label at 4.6:1,
    so Red's action fill is its accent like the other themes. */
 /* ---- the workout's surfaces (owner's mockup, 26 Oct; values sampled from it) ----------
@@ -402,25 +368,6 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    dark; Red dark keeps the same navy with Signal Red for the action (red on navy); Sage and
    the light modes keep their own card glass. */
 :root,[data-palette],[data-theme]{
-  --wk-page:var(--bg); --wk-card:var(--card); --wk-rim:var(--card-edge); --wk-rim-hi:var(--glass-hi); --wk-glow:transparent;
-  --wk-well:var(--surface); --wk-well-rim:var(--border); --wk-chip:var(--surface); --wk-chip-rim:var(--border);
-  --wk-act-top:var(--color-action-fill); --wk-act-bot:var(--color-action-fill); --wk-act-glow:transparent;
-  --wk-tick:var(--ok); --wk-onTick:var(--onOk); --wk-now:var(--accent-tint); --wk-sub:var(--sub); --wk-dim:var(--dim);
-  --wk-hair:var(--hair); --wk-head:rgba(var(--bg-rgb),.72)}
-[data-palette="blue"],[data-theme="dark"]:not([data-palette]),[data-palette="blue"] [data-theme="dark"]:not([data-palette]),:root:not([data-palette]):not([data-theme="light"]){
-  --wk-page:#030B19; --wk-card:#0E1A2E; --wk-rim:#2A446E; --wk-rim-hi:#405881; --wk-glow:rgba(64,110,190,.30);
-  --wk-well:#13223A; --wk-well-rim:#2C4874; --wk-chip:#061226; --wk-chip-rim:#5F7BA6;
-  --wk-act-top:#A8D3FD; --wk-act-bot:#92C5FD; --wk-act-glow:rgba(146,197,253,.40);
-  --wk-tick:#4C85CB; --wk-onTick:#FFFFFF; --wk-now:#13243F; --wk-sub:#B4CAEB; --wk-dim:#9EB5D2;
-  --wk-hair:#1C2C46; --wk-head:rgba(6,16,32,.82)}
-[data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --wk-page:var(--red-navy); --wk-card:#0A1426; --wk-rim:#22385C; --wk-rim-hi:#34507A; --wk-glow:rgba(60,100,170,.24);
-  --wk-well:#0E1B30; --wk-well-rim:#24406A; --wk-chip:#061020; --wk-chip-rim:#4A6490;
-  --wk-act-top:var(--signal-red); --wk-act-bot:#C8102A; --wk-act-glow:rgba(231,23,46,.42);
-  --wk-tick:var(--signal-red); --wk-onTick:#FFFFFF; --wk-now:#12203A; --wk-sub:#A9B7CE; --wk-dim:#94A5C5;
-  --wk-hair:#18263E; --wk-head:rgba(4,9,20,.82)}
-[data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]),
-[data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
   --wk-page:var(--bg); --wk-card:var(--card); --wk-rim:var(--card-edge); --wk-rim-hi:var(--glass-hi); --wk-glow:transparent;
   --wk-well:var(--surface); --wk-well-rim:var(--border); --wk-chip:var(--surface); --wk-chip-rim:var(--border);
   --wk-act-top:var(--color-action-fill); --wk-act-bot:var(--color-action-fill); --wk-act-glow:transparent;
@@ -440,37 +387,37 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    - shade: how dark the shadow on the floor is
    - arrow, arrow-glow: the way the movement goes */
 :root,[data-palette="blue"],[data-theme="dark"]:not([data-palette]),[data-palette="blue"] [data-theme="dark"]:not([data-palette]){
-  --mq-top:#0A1226; --mq-mid:#121D38; --mq-edge:#04070F; --mq-pool:#2B5FB5; --mq-pool-k:1;
+  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#04070F; --mq-pool:#2B5FB5; --mq-pool-k:1;
   --mq-skin:#656A73; --mq-metal:#353D4D; --mq-pad:#313848; --mq-steel:#949CAC; --mq-mark:#8AB0EC;
   --mq-rim:#B1D6FF; --mq-bounce:#5E8FE8; --mq-deep:#2F6BFF; --mq-hot:#A8CCFF; --mq-shade:1;
   --mq-arrow:#82FC4F; --mq-arrow-glow:#3FA52A;
 }
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
-  --mq-top:#F3F6FB; --mq-mid:#FFFFFF; --mq-edge:#CDD7E6; --mq-pool:#A68B5B; --mq-pool-k:-.3;
+  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#CDD7E6; --mq-pool:#A68B5B; --mq-pool-k:-.3;
   --mq-skin:#949DA9; --mq-metal:#4B5568; --mq-pad:#3A4254; --mq-steel:#C9D0DA; --mq-mark:#3D6AA8;
   --mq-rim:#E9F0F7; --mq-bounce:#9DB7D8; --mq-deep:#1F4FA8; --mq-hot:#3D7CF0; --mq-shade:.9;
   --mq-arrow:#177530; --mq-arrow-glow:#7CC79A;
 }
 [data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --mq-top:#09111E; --mq-mid:#0F1B2E; --mq-edge:#050A13; --mq-pool:#2068C4; --mq-pool-k:1;
+  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#050A13; --mq-pool:#2068C4; --mq-pool-k:1;
   --mq-skin:#656A73; --mq-metal:#373E49; --mq-pad:#343942; --mq-steel:#949CAC; --mq-mark:#C2474C;
   --mq-rim:#B1D6FF; --mq-bounce:#6198E4; --mq-deep:#E44C3B; --mq-hot:#FFAC7B; --mq-shade:1;
   --mq-arrow:#84BAFF; --mq-arrow-glow:#468CFF;
 }
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --mq-top:#F4FAFD; --mq-mid:#FFFFFF; --mq-edge:#C9DCE6; --mq-pool:#A6875B; --mq-pool-k:-.3;
+  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#C9DCE6; --mq-pool:#A6875B; --mq-pool-k:-.3;
   --mq-skin:#949DA9; --mq-metal:#4E5866; --mq-pad:#3B434F; --mq-steel:#C9D0DA; --mq-mark:#D9303B;
   --mq-rim:#E9F0F7; --mq-bounce:#9DB7D8; --mq-deep:#E0202E; --mq-hot:#FF6A4D; --mq-shade:.9;
   --mq-arrow:#1F6FE0; --mq-arrow-glow:#7FB0F5;
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
-  --mq-top:#0A0A0A; --mq-mid:#161618; --mq-edge:#000000; --mq-pool:#5A5A5E; --mq-pool-k:.8;
+  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#000000; --mq-pool:#5A5A5E; --mq-pool-k:.8;
   --mq-skin:#6A6A6E; --mq-metal:#3A3A3C; --mq-pad:#2C2C2E; --mq-steel:#AEAEB2; --mq-mark:#FFFFFF;
   --mq-rim:#F2F2F7; --mq-bounce:#8E8E93; --mq-deep:#C9C9CE; --mq-hot:#FFFFFF; --mq-shade:1;
   --mq-arrow:#FFFFFF; --mq-arrow-glow:#8E8E93;
 }
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
-  --mq-top:#F2F2F7; --mq-mid:#FFFFFF; --mq-edge:#D1D1D6; --mq-pool:#8E8E93; --mq-pool-k:-.3;
+  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#D1D1D6; --mq-pool:#8E8E93; --mq-pool-k:-.3;
   --mq-skin:#A1A1A6; --mq-metal:#48484A; --mq-pad:#3A3A3C; --mq-steel:#D1D1D6; --mq-mark:#000000;
   --mq-rim:#F2F2F7; --mq-bounce:#C7C7CC; --mq-deep:#1C1C1E; --mq-hot:#48484A; --mq-shade:.9;
   --mq-arrow:#000000; --mq-arrow-glow:#8E8E93;
@@ -940,8 +887,7 @@ body.noanim .wbar,body.noanim .wbar-dot{animation:none}
   padding:4px;border-radius:var(--r4);background:var(--seg-track);border:1px solid var(--hair);isolation:isolate}
 .seg-ind{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px) / var(--n));
   transform:translateX(calc(var(--i) * 100%));z-index:0;pointer-events:none;
-  border-radius:var(--r3);background:linear-gradient(180deg,var(--accent),var(--accent-deep));
-  box-shadow:0 6px 18px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.16);
+  border-radius:var(--r3);background:var(--accent);box-shadow:none;
   transition:transform var(--segdur,var(--m-screen)) var(--segease,var(--e-ios))}
 [dir="rtl"] .seg-ind{transform:translateX(calc(var(--i) * -100%))}
 /* A plan page's tabs while the finger drags the page (js/ui/exswipe.js): the highlight is
@@ -6655,16 +6601,10 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 /* In the light looks a secondary button on a card is white on white, its white rim lost:
    it read as plain text (seen 17 Nov, Progress's Apply). The accent's own edge shows it. */
 [data-theme="light"] :where(#app,.stillcopy) .btn.g{border-color:var(--accent-edge)}
-/* The primary action, lit from above. At a plain .btn's weight (:where adds none), so a
-   button that is given its own fill (a delete's red, a sheet's own) keeps it. */
-.pill.a,.seg-ind,.btn.fadd,.btn.ss-next{
-  background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 56%),linear-gradient(180deg,var(--accent),var(--accent-deep))}
-.btn:where(:not(.g):not(.o):not(.ok):not(.danger):not(.d)){
-  background-image:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 56%),linear-gradient(180deg,var(--color-action-fill),var(--accent-deep));
-  box-shadow:inset 0 0 0 1.5px var(--color-action-edge),inset 0 1px 0 rgba(255,255,255,.36),inset 0 0 0 1px rgba(255,255,255,.10),0 12px 28px -14px rgba(var(--accent-rgb),.8)}
-/* In Red the label sits on flat accent-deep (token-requests.md §4): the light from above
-   would lift the top of the fill back towards Machine Red, under the label. */
-[data-palette="red"] .btn:where(:not(.g):not(.o):not(.ok):not(.danger):not(.d)){background-image:none;background-color:var(--color-action-fill)}
+/* The primary action and a selected segment: flat, the theme's action colour (owner, 20 Dec:
+   no gradients; the colour system). A button given its own fill (a delete's red) keeps it. */
+.pill.a,.seg-ind,.btn.fadd,.btn.ss-next{background-image:none;background-color:var(--accent)}
+.btn:where(:not(.g):not(.o):not(.ok):not(.danger):not(.d)){background-image:none;background-color:var(--color-action-fill);box-shadow:none}
 /* ---- Food's plan pages, round 3 (views/food.js) -------------------------------------- */
 /* What the day's plan comes to: two bars and a verdict. */
 .plsum{text-align:start;padding:var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
@@ -6917,7 +6857,7 @@ html[data-palette][data-theme]{--accent-glow:transparent;--wk-act-glow:transpare
 html[data-palette] :is(.btn,.dbegin):not(.g,.d,.o,.ok,.danger){background:var(--color-action-fill);box-shadow:none;font-family:inherit;font-weight:600;letter-spacing:-.01em}
 html[data-palette] .thero2 .btn:not(.g){background:var(--color-action-fill);box-shadow:none}
 /* The Today card: the theme's colour on its button and badge, not washed over the card. */
-html[data-palette] .thero2,html[data-palette] .thero2.live{background:linear-gradient(135deg,rgba(var(--accent-rgb),.06),rgba(0,0,0,0) 50%),var(--raised);border-color:var(--card-edge)}
+html[data-palette] .thero2,html[data-palette] .thero2.live{background:var(--raised);border-color:var(--card-edge)}
 html[data-palette] .thero2-art{opacity:.12}
 html[data-palette] .btn.g{border:none;font-family:inherit;font-weight:600}
 html[data-palette] :root:not(.tch) .btn:active,html[data-palette] .btn.tapd{filter:none;opacity:.82}
@@ -6952,19 +6892,21 @@ html[data-palette] .pid-stats{border-top:1px solid var(--hair)}
 /* Light mode, every theme (owner, 19 Dec, with the other app's light screens): a white
    page, flat pale grey cards and controls with no edge or shadow, the theme's colour on
    its actions. */
-html[data-palette][data-theme="light"]{--bg:#FFFFFF;--bg-rgb:255,255,255;--raised:rgb(242,242,247);--card:rgb(242,242,247);--card-fill:rgb(242,242,247);
-  --ground:rgb(255,255,255);--card-edge:transparent;--shadow-card:none;--well:rgb(255,255,255);--border:rgb(229,229,234)}
+
 /* A workout running, on the other tabs: a soft green pill with a live green dot. */
 html[data-palette] .wbar.work{background:color-mix(in srgb,var(--ok) 14%,var(--raised));border-color:color-mix(in srgb,var(--ok) 32%,transparent);box-shadow:var(--shadow-float)}
 html[data-palette] .wbar.work .wbar-dot{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 24%,transparent)}
 html[data-palette] .wbar.work .wbar-k{color:var(--ok)}
 /* Black only: no photograph, the pages flat (#app has no frosting in any theme), sheets solid
    graphite; the quiet buttons graphite. */
-html[data-palette="mono"] #bgart{display:none}
+/* The background photographs are off in every theme (owner, 20 Dec: the HEX codes are the
+   source of truth; the page is its background colour). */
+html[data-palette] #bgart{display:none}
 /* Sheets, dialogs and notes over a page keep their frosting: their ground is translucent and needs it. */
-html[data-palette="mono"] .sheetbox,html[data-palette="mono"] .sheetbox.dlgbox{background:var(--raised)}
-html[data-palette="mono"] .btn.g,html[data-palette="mono"] .btn.d{background:var(--raised);color:var(--text)}
-html[data-palette="mono"] .btn.danger{background:var(--raised);border:none;color:var(--danger)}
+html[data-palette] .sheetbox,html[data-palette] .sheetbox.dlgbox{background:var(--raised);background-image:none}
+/* Secondary buttons, every theme: the tertiary surface, a step off the card they sit on. */
+html[data-palette] .btn.g,html[data-palette] .btn.d{background:var(--tertiary);color:var(--text)}
+html[data-palette] .btn.danger{background:var(--tertiary);border:none;color:var(--danger)}
 /* ---- The assessment, every theme (owner, 19 Dec: "the style of the assessment" in the other
    app): the question large, each choice a full-width tile with a ring that fills when it is
    picked, chips taller, and Next held at the bottom of the screen with the page fading under

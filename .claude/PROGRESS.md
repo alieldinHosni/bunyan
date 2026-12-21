@@ -6017,3 +6017,24 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   render.js pageMove came in from opacity 0, so the screen was empty for a few frames; on
   a light ground that read as a flash. It now comes up from 0.55, in place, over 200 ms
   (no sideways nudge, which WebKit would draw in place for a frame and then jump).
+
+## The owner's colour system (3.39, owner 20 Dec: "the HEX codes are the source of truth")
+
+- The six theme blocks in index.html (Blue, Red, Black × dark, light) are generated from
+  the owner's spec, with the same roles in all six: --bg (60 %), --raised (30 %: cards,
+  sheets, the dock), --accent (10 %: primary action, active tab), plus new --tertiary,
+  --disabled, --input, --selected, --hover, --strong, --info. Old names (surface, sub, dim,
+  faint, accentSoft, accent-tint, glass…) now point at these.
+- Semantic colours: success #16A34A, warning #D97706, error #DC2626, information #2563EB
+  in every theme; Blue dark's success is its brand green #83E85C, Red's information #496A9F.
+- Contrast adjustments (documented in the CSS head of the theme blocks): success and
+  warning as type on light grounds mixed 20 % to black; error and information as type on
+  dark grounds mixed 25 % to white; Red dark's action fill #D9102D (white label 5.2:1, on
+  #ED1735 it is 4.4:1); Blue dark's action label is its background #080F20 (6.2:1).
+  Blue/Red have no given tertiary, disabled or input: derived as mixes of their own colours.
+- No gradients, glows or photographs: the grounds are flat --bg, sheets solid --raised,
+  cards bordered with no shadow, the background photographs off in every theme,
+  accent-deep = accent (gradients collapse to one colour). The old light-mode override
+  (white page, Apple greys) is gone. The workout and the figure stage take the theme's own
+  --bg and --raised. Secondary buttons are --tertiary in every theme.
+- tests/design.mjs: hex ceiling lowered to 302.
