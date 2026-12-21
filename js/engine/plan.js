@@ -11,6 +11,7 @@ import {t} from "../i18n/dict.js";
 import {dayGoals, goalOf, GOALS, goalsOf, trainOf} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, weeklySets} from "./volume.js";
 import {ceilingFor} from "../coach/landmarks.js";
+import {rebase} from "./drift.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
 import {fitDose, rulesFor} from "./conditions.js";
 
@@ -502,9 +503,9 @@ function rebalance(prog,p,gear){
       if(first&&!isActivity(e.name)&&isCompound(e.name)){MAINS.push(e);KEEP.push(e);first=false;}});});
   var longest=Math.max.apply(null,prog.days.map(dayMinutes).concat([0]));
   /* Within the time they said they have, as the builder works (owner, 21 Dec: one source
-     of truth): a session is never balanced past it. A plan with no time given keeps its
-     longest day as the limit. */
-  balance(prog,p,gear,num(p.mins)?Math.max(25,num(p.mins)-8):Math.max(25,longest-5),T);
+     of truth): a session is never balanced past it. With no time given, an hour less the
+     warm-up, or its longest day if longer, as before. */
+  balance(prog,p,gear,num(p.mins)?Math.max(25,num(p.mins)-8):Math.max(longest-5,52),T);
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
   var sets=0,added=0;
   prog.days.forEach(function(d){d.ex.forEach(function(e){
@@ -571,6 +572,9 @@ function generatePlan(id){
 function buildPlan(id){
   var plan=generatePlan(id);
   addProgram(plan,true);
+  /* The coach's copy of what it built: a change made by hand later is told apart from its
+     own (engine/drift.js). */
+  rebase(null,true);
   S.plannedWeekly=(LEVELS[S.profile.level]||LEVELS.some).weekly;
   saveDB();
   return plan;

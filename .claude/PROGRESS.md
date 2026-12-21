@@ -6428,3 +6428,27 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   After: 0 findings on 150 fresh plans.
 - Test "One source of truth: …": 40 people, nothing found on the plan just built; and a
   muscle-building week with the legs taken out by hand is flagged ("vol-low").
+- **The coach notices a change made by hand** (owner, 21 Dec: "any later change … in the
+  food or the training, done manually, the coach should spot it and act upon it … let him
+  know what it should cause based on his goals, and the next steps"):
+  - js/engine/drift.js keeps the coach's copy of what it built (S.coachBase: the days and
+    their sets, the calorie and protein targets), made by buildPlan; the coach's own later
+    changes (plan check fixes, Balance the volume, check-in and monthly changes, a part
+    added) move the copy (rebase), and a plan it never built has none, so only a change
+    made by hand is ever a difference.
+  - The plan check reports it ("drift-train", "drift-food"): each change named (taken out
+    of, added to, sets, days; calories, protein), then what it causes for this goal: a
+    muscle under the goal's range or past what is recovered from (volume.js count, the
+    landmarks' range, as the builder); calories at maintenance on fat loss ("your weight
+    will hold"), no surplus to build on, under the floor; protein under the goal's g/kg.
+    "Put it back" returns the coach's version (Undo); "Keep it as it is" makes the change
+    the plan the coach measures from. Severity 2 when it works against the goal.
+  - One card a change: while it shows, the findings it stands in for (calorie and protein
+    findings, the meal plan off its targets, volume low/high when it is the cause) are
+    left out. head.js ranks them (drift-food 74 / drift-train 58 when against the goal).
+  - Balance the volume with no session time given balances to an hour less the warm-up
+    (or the longest day), as before; with a time given, within it.
+  - Test "Coach spots a change made by hand: …"; the "One source of truth" test now
+    expects the legs taken out by hand to be told as that change.
+  - Next: a one-off change inside a workout (an exercise skipped or swapped) noticed when
+    it repeats.

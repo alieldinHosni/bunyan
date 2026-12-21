@@ -27,7 +27,8 @@ import {render} from "../render.js";
 import {toast, V} from "../view.js";
 import {VERSION} from "../../version.js";
 import {AUTO, GROUP_OF, hInches, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, stageRun, STAGES, STEPS} from "../views/assess.js";
-import {EXTRA_MAX, EXTRA_OK, GOALS, goalsOf} from "../../data/goals.js";
+import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
+import {rebase} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
 import {focusMuscles} from "../../data/parts.js";
 import {chat, langReady, loadChat} from "../chatload.js";
@@ -124,7 +125,7 @@ function pcFix(id){
   /* Fixed in the program itself, with Undo (engine/plancheck.js). */
   if(act==="heavy"||act==="shortrest"){
     var pg=split();if(!pg)return;
-    var dB=JSON.parse(JSON.stringify(pg.days)),nC=act==="heavy"?heavyMains(pg):shortRests(pg);saveDB();render();
+    var dB=JSON.parse(JSON.stringify(pg.days)),nC=act==="heavy"?heavyMains(pg):shortRests(pg);rebase("train");saveDB();render();
     toast(t(act==="heavy"?"Main lifts set to 3–6 reps with longer rests: {n} changed.":"Rests shortened to 60 s: {n} exercises changed.").replace("{n}",nC),
       function(){pg.days=dB;saveDB();render();});return;}
   /* A part they asked to bring up, back in the week (engine/plan.js addPartExercise). */
@@ -132,8 +133,16 @@ function pcFix(id){
     var pp=split();if(!pp)return;
     var dP=JSON.parse(JSON.stringify(pp.days)),nm=addPartExercise(pp,f.fix.part);
     if(!nm){toast(t("Nothing you can do with your equipment works it. Change your equipment, or the part you asked for."));return;}
-    saveDB();render();
+    rebase("train");saveDB();render();
     toast(t("{x} added, first in its day.").replace("{x}",exName(nm)),function(){pp.days=dP;saveDB();render();});return;}
+  /* Back to the plan the coach built (engine/drift.js), with Undo. */
+  if(act==="restore-train"||act==="restore-food"){var B=S.coachBase,pr=split();if(!B)return;
+    var undo=JSON.parse(JSON.stringify({days:pr?pr.days:null,goals:S.goals}));
+    if(act==="restore-train"&&pr&&B.days)pr.days=JSON.parse(JSON.stringify(B.days));
+    if(act==="restore-food"){S.goals.kcal=B.kcal;S.goals.p=B.p;var mR=macroTargets();
+      if(mR){S.goals.f=Math.round(B.kcal*(goalOf(S.profile.goal).fat||0.28)/9);S.goals.c=Math.max(50,Math.round((B.kcal-B.p*4-S.goals.f*9)/4));}}
+    saveDB();render();
+    toast(t(act==="restore-train"?"Your training is back to the plan.":"Your targets are back to the plan."),function(){if(pr&&undo.days)pr.days=undo.days;S.goals=undo.goals;saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
   if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
   var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,
@@ -157,6 +166,7 @@ function pcFix(id){
     msg=r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added)
       :t("Nothing could be moved without making sessions longer.");}
   else return;
+  rebase();
   var still=checkPlans().filter(function(x){return x.id===id;})[0];
   if(still){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[id]=JSON.stringify(still.sig);msg+=" "+t("The rest is kept as it is.");}
   saveDB();render();
@@ -192,7 +202,7 @@ function ckApply(kind){
   /* The eating, not the target: to the meal plan, where it is built to the target. */
   else if(kind==="eat"||kind==="protein"){ckDid(kind);saveDB();
     if(V.tab!=="food"){resetNav();V.tab="food";}pushNav();V.fplan="plan";V.smeal=null;V.pslot=null;V.pimport=false;render();window.scrollTo(0,0);return;}
-  ckDid(kind);saveDB();render();
+  ckDid(kind);rebase();saveDB();render();
   toast(msg,function(){
     ["profile","goals","programs","activeProgram"].forEach(function(k){S[k]=snap[k];});
     if(snap.deload)S.deload=snap.deload;else delete S.deload;
@@ -218,7 +228,7 @@ function moApply(kind){
   else if(kind==="emphasis"){
     S.profile.goals2=goalsOf(S.profile).slice(1).concat([x.add]);
     buildPlan();msg=t("Your week is rebuilt: your days now take turns between your goals.");}
-  moDid(kind);saveDB();render();
+  moDid(kind);rebase();saveDB();render();
   toast(msg,function(){["profile","programs","activeProgram"].forEach(function(k){S[k]=snap[k];});
     if(snap.moDid)S.moDid=snap.moDid;else delete S.moDid;saveDB();render();});}
 
@@ -240,7 +250,7 @@ function coachFix(id){
   if(act==="balance"){
     var prog=split();if(!prog)return;
     var daysBefore=JSON.parse(JSON.stringify(prog.days)),disB=JSON.parse(JSON.stringify(S.coachDismiss||{}));
-    var r=rebalance(prog,S.profile,S.gear);coachSetAside(id,14);saveDB();render();
+    var r=rebalance(prog,S.profile,S.gear);rebase("train");coachSetAside(id,14);saveDB();render();
     toast(r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added)
       :t("Nothing could be moved without making sessions longer."),function(){prog.days=daysBefore;S.coachDismiss=disB;saveDB();render();});
     return;}
@@ -430,6 +440,9 @@ function register(){
   key("advall",function(D){V.advall=D.advall==="1";render();return;});
   key("pcfix",function(D){pcFix(D.pcfix);return;});
   key("pckeep",function(D){var fk=checkPlans().filter(function(x){return x.id===D.pckeep;})[0];
+    /* A change made by hand, kept: it becomes the plan the coach measures from. */
+    if(fk&&/^drift-/.test(fk.id)){var bk=JSON.parse(JSON.stringify(S.coachBase||null));rebase(fk.id==="drift-train"?"train":"food");saveDB();render();
+      toast(t("Kept: the coach plans from it now."),function(){S.coachBase=bk;saveDB();render();});return;}
     if(fk){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
       toast(t("Kept as it is."),function(){delete S.pcDismiss[fk.id];saveDB();render();});}return;});
   key("pcreset",function(){S.pcDismiss={};S.coachDismiss={};saveDB();render();return;});
