@@ -34,6 +34,7 @@ import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../../util.js";
 import {inDays, seg, streak, V} from "../view.js";
 import {art} from "../art.js";
+import {tabler} from "../../data/tabler.js";
 import {bodySvg} from "../../data/bodymap.js";
 import {backArrow} from "../nav.js";
 import {phead} from "../phead.js";
@@ -647,13 +648,19 @@ function vBody(r){
 
 /* ---- Habits: eating, steps and cardio, which feed the rest ------------------------ */
 function pace(minPerKm){var m=Math.floor(minPerKm),s=Math.round((minPerKm-m)*60);if(s===60){m++;s=0;}return m+":"+String(s).padStart(2,"0");}
+/* A habit with nothing logged yet (owner, 21 Dec: the redesign): what it is, drawn, one
+   line, and the way to start, in place of a dashed box or a lone button. */
+function habitEmpty(ico,title,cta){
+  return '<div class="pgcard pgnone2"><svg class="pgnone2-i" viewBox="0 0 24 24" aria-hidden="true">'+tabler(ico)+'</svg>'
+   +'<p>'+esc(title)+'</p>'+(cta||'')+'</div>';}
 function vHabits(r){
   /* Commitment, and the way to the board, first (owner, 17 Dec): js/ui/cloudsheets.js. */
   var h=habitsCommit()+challengeCard()+vNutrition(r,t("How you have been eating"));
   /* Steps, on the days they were logged, against the goal. */
   var g=S.goals||{},st=steps(r);
   h+=lbl(t("Steps"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');
-  h+='<div class="pgcard"><div class="pgcard-h"><h3>'+esc(t("Daily average"))+'</h3>'
+  if(!st.days.length)h+=habitEmpty("footsteps",t("No steps logged yet."),'<button class="btn g sm" data-sheet="steps">'+esc(t("Log steps"))+'</button>');
+  else h+='<div class="pgcard"><div class="pgcard-h"><h3>'+esc(t("Daily average"))+'</h3>'
    +'<span class="pgcard-r"><b class="num">'+(st.days.length?fmtN(st.avg):"—")+'</b>'+(g.steps?'<small>'+esc(t("of"))+' '+fmtN(g.steps)+'</small>':'')+'</span></div>'
    +(st.days.length>=2?lineChart(st.days,{key:"steps"+r,ref:g.steps||null,fmt:function(v){return fmtN(v)+" "+t("steps");},
        aria:t("Steps")+", "+t("Daily average")+" "+fmtN(st.avg)})
@@ -662,15 +669,13 @@ function vHabits(r){
      and the best running pace. */
   var cd=cardio(r);
   h+=lbl(t("Cardio & Sports"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');
-  h+='<div class="pgcard">';
-  if(!cd.min)h+='<button class="btn g" data-actsheet="1">'+esc(t("Log cardio or a sport"))+'</button>';
-  else{
+  if(!cd.min)h+=habitEmpty("run",t("No cardio or sport in this range."),'<button class="btn g sm" data-actsheet="1">'+esc(t("Log cardio or a sport"))+'</button>');
+  else{h+='<div class="pgcard">';
     h+='<div class="pgstats3"><div><b class="num">'+fmtN(cd.min)+'</b><small>'+esc(t("min"))+'</small></div>'
      +(cd.km?'<div><b class="num">'+cd.km+'</b><small>km</small></div>':'')
      +(cd.best?'<div><b class="num">'+pace(cd.best.pace)+'</b><small>'+esc(t("best pace /km"))+'</small></div>':'')+'</div>';
     if(cd.weeks.length>=2)h+=capsChart(cd.weeks,{fmt:function(v){return fmtN(v)+" "+t("min");},aria:t("Cardio minutes a week")});
-    h+='<p class="pgnote">'+esc(t("Minutes a week. 150 minutes of moderate activity a week is the common health guideline."))+'</p>';}
-  h+='</div>';
+    h+='<p class="pgnote">'+esc(t("Minutes a week. 150 minutes of moderate activity a week is the common health guideline."))+'</p></div>';}
   return h;}
 
 /* ---- sheets opened from Progress ------------------------------------------------- */
@@ -749,8 +754,7 @@ function vNutrition(r,head){
   var tol=Math.round(TOL*100);
   h+=lbl(head||t("Calorie trend"),'<span class="pgaside">'+esc(t("today not counted"))+'</span>');
   if(!n.count){
-    h+=empty("chart",t("No finished days logged in this range"),
-      "","");
+    h+=habitEmpty("tools-kitchen-2",t("No finished days logged in this range"),'<button class="btn g sm" data-tab="food">'+esc(t("Log food"))+'</button>');
   }else{
     var pts=n.days.map(function(x){return {d:x.d,v:x.kcal};});
     h+='<div class="pgcard"><div class="pgcard-h"><h3>'+esc(t("Daily calories"))+'</h3>'

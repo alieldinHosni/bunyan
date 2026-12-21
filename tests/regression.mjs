@@ -1006,7 +1006,7 @@ await test("Targets: goals save in place, the suggestion applies, and how the ea
   await tapTab(page,"progress");await pause(page);
   /* Eating is under Habits (5 Nov), with steps and cardio. */
   await page.tap('[data-ptab="habits"]');await pause(page,600);
-  if(!(await page.$('.pgadh'))&&!(await page.$('#app .empty')))throw new Error("no eating trends in Progress");
+  if(!(await page.$('.pgadh'))&&!(await page.$('#app .empty, #app .pgnone2')))throw new Error("no eating trends in Progress");
   eq(await page.$$eval('.pgtabs2 [data-ptab]',a=>a.map(b=>b.getAttribute("data-ptab")).filter((v,i,x)=>x.indexOf(v)===i).sort()),["body","habits","overview","strength"]);
 });
 
