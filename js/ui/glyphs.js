@@ -116,7 +116,7 @@ function mind(i){return SVG+'"0 0 32 32"><path d="M19.5 29v-3.6h3a2.2 2.2 0 0 0 
    carrying a load. */
 var JOB=[null,null,
   '<circle cx="10" cy="5.5" r="2.6"/><path d="M10 8.8v9.4M10 18.2l-1.8 9.8M10 18.2l1.8 9.8M10 11l4.4 3.6 2.6-.6M10 11l-2.6 4.4M17 14h12v14M17 14v14M17 18.5h12"/>',
-  '<circle cx="12" cy="5.5" r="2.6"/><path d="M12.2 8.8l1.2 9.6M13.4 18.4l-3.6 4.2.6 5.4M13.4 18.4l3.4 4-1.2 5.6M12.5 11.2l5 1.8M12.5 12.4l4.6 3.8"/><rect x="17" y="8.5" width="11" height="9" rx="1"/><path d="M17 12h11M22.5 8.5V12"/>'];
+  '<circle cx="11.6" cy="8.6" r="2.6"/><rect x="16.2" y="2.4" width="11" height="8.4" rx="1.2"/><path d="M16.2 6.6h11M21.7 2.4v4.2M12 11.8l-.8 8.4M12.2 13l4.6-2.2M12.2 13.6l-3 3.4M11.2 20.2l3.2 4.2 1.2 4.6M11.2 20.2l-2.2 4.6-3.2 4.2M4 29.4h24"/>'];
 function job(i){return JOB[i]?SVG+'"0 0 32 32">'+JOB[i]+'</svg>':active(i);}
 /* Each goal as what it is. */
 var GOALTB={lose:"flame",recomp:"scale",gain:"muscle-bicep",strength:"barbell",athletic:"run-sprint",endurance:"heartbeat",mobility:"stretching",maintain:"apple"};

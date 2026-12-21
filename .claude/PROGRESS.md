@@ -6348,3 +6348,4 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   The owner kept the hand-drawn ones for activity, the rest of the day, lifting
   experience and stress ("the old ones were better"), so those stay as in 3.50.
   The effort dial and the loaded bar on the finish page stay drawn here.
+  Physical work redrawn (owner, 21 Dec: "just change the circled one"): someone carrying a box on the shoulder, mid-stride, on the ground line.
