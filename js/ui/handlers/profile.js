@@ -21,6 +21,7 @@ import {render} from "../render.js";
 import {changeLook, themeOf} from "../theme.js";
 import {tourReset} from "../tour.js";
 import {clearCrashNotes} from "../crashnote.js";
+import {clearCrop, cropTo} from "../avcrop.js";
 import {alarmStart, keepAwake, toast, V} from "../view.js";
 import {fixLogsNow, readPlan, retargetNow, setDbLoad} from "./common.js";
 import {has, key} from "./registry.js";
@@ -66,6 +67,12 @@ function register(){
   /* Back to the initial: the photo is let go. */
   /* The page guides from the start: Training first, where the app opens. */
   key("tourreset",function(){tourReset();resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);return;});
+  /* The photo placed in its circle: kept as the square the circle shows (256 px, as
+     photos.js avatarFrom made it), or let go. */
+  key("avsave",function(){var url=cropTo(256);clearCrop();
+    if(!url){render();toast(t("That photo could not be used. Try another."));return;}
+    S.profile.photo=url;saveDB();render();toast(t("Profile picture saved."));return;});
+  key("avcancel",function(){clearCrop();render();return;});
   key("avinit",function(){if(!S.profile.photo)return;delete S.profile.photo;saveDB();render();toast(t("Your initial is back."));return;});
   ACT.restore=function(_,o){
     setS(normalize(JSON.parse(JSON.stringify(o))));

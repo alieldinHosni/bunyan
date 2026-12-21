@@ -3464,7 +3464,23 @@ await test("Profile picture: both choices in sight; a photo from the phone shows
   eq(await ev(page,"V.sheet"),"set_avatar","the picture opens its sheet");
   eq(await page.$$eval('#sheet .avopt',a=>a.map(x=>[x.classList.contains("on"),!!x.querySelector('input[type=file][accept="image/*"]'),!!x.dataset.avinit])),
     [[false,true,false],[true,false,true]],"upload a photo, and the initial (in use)");
+  /* 3.44 (owner, 21 Dec): a photo chosen is placed in its circle first; Cancel keeps what was. */
   await page.setInputFiles('#av_file',new URL("../icon-180.png",import.meta.url).pathname);
+  for(let i=0;i<20&&!(await page.$('#sheet .avcrop-f'));i++)await pause(page,150);
+  eq(await page.evaluate(()=>[!!document.querySelector('#sheet .avcrop-f .avcrop-img'),!!document.getElementById('av_zoom'),!!document.querySelector('#sheet [data-avsave]')]),[true,true,true],"placed first: the photo in its circle, a zoom, Save");
+  await page.tap('#sheet [data-avcancel]');await pause(page,400);
+  eq(await ev(page,"[!!S.profile.photo,!!document.querySelector('#sheet .avopts')]"),[false,true],"Cancel: nothing kept, the two choices back");
+  await page.setInputFiles('#av_file',new URL("../icon-180.png",import.meta.url).pathname);
+  for(let i=0;i<20&&!(await page.$('#sheet .avcrop-f'));i++)await pause(page,150);
+  await page.$eval('#av_zoom',e=>{e.value="2";e.dispatchEvent(new Event("input",{bubbles:true}));});
+  const f=await page.$eval('#sheet .avcrop-f',e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,w:r.width};});
+  await page.mouse.move(f.x,f.y);await page.mouse.down();await page.mouse.move(f.x+f.w*0.2,f.y-f.w*0.1,{steps:5});await page.mouse.up();
+  const cs=await page.evaluate(async()=>(await import("/js/ui/avcrop.js")).cropState());
+  eq([cs.s,Math.round(cs.x*100),Math.round(cs.y*100)],[2,20,-10],"zoomed to twice, moved with the finger");
+  eq(await page.$eval('#sheet .avcrop-img',e=>Math.round(e.getBoundingClientRect().width/e.parentElement.getBoundingClientRect().width*100)),200,"drawn at the size it is saved at (a sheet's max-width does not cap it)");
+  await page.mouse.move(f.x,f.y);await page.mouse.down();await page.mouse.move(f.x+f.w*2,f.y,{steps:5});await page.mouse.up();
+  eq(await page.evaluate(async()=>Math.round((await import("/js/ui/avcrop.js")).cropState().x*100)),50,"never moved so far an edge shows");
+  await page.tap('#sheet [data-avsave]');
   for(let i=0;i<20&&!(await ev(page,"!!S.profile.photo"));i++)await pause(page,150);
   eq(await ev(page,"/^data:image\\/jpeg;base64,/.test(S.profile.photo)&&S.profile.photo.length<60000"),true,"kept small, as a JPEG");
   eq(await page.$$eval('.pid .pmono img.avimg',a=>a.length),1,"Profile shows it");
