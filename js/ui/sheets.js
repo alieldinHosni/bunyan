@@ -27,7 +27,7 @@ import {friends, snapStats} from "../engine/share.js";
 import {fmtEst, fmtW, inLb, toDisp, wUnit} from "../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../util.js";
 import {CUES, GRIPSVG, mistakesFor, progressBar, seg, sparkline, stepperInput, V} from "./view.js";
-import {glyph} from "./glyphs.js";
+import {glyph, meter} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
 import {vImportSheet, vPlanFood, vPutMeal} from "./views/food.js";
@@ -600,10 +600,10 @@ function vSheet(){
      suggestions (engine readiness rules, unchanged); Skip starts it all the same. */
   else if(V.sheet==="ready"){
     b='<h2>'+t("How do you feel today?")+'</h2>'
-     +'<p class="shsub">'+esc(t("A low day makes today's suggestions lighter."))+'</p>'
-     +'<div class="ready-c rdy-c" role="group" aria-label="'+esc(t("How do you feel today?"))+'">'
+     /* Five tiles, each its level as a meter (3.48); what a low day does is in the plan it gives. */
+     +'<div class="ready-c rdy-c lvlc" role="group" aria-label="'+esc(t("How do you feel today?"))+'">'
      /* "Low " with the space: how you feel, «تعبان»; the bare "Low" is also a low stress level. */
-     +[[1,"Drained"],[2,"Low "],[3,"OK"],[4,"Good"],[5,"Great"]].map(function(x){return hb('<button data-readygo="'+x[0]+'">'+t(x[1]).trim()+'</button>');}).join("")
+     +[[1,"Drained"],[2,"Low "],[3,"OK"],[4,"Good"],[5,"Great"]].map(function(x){return hb('<button data-readygo="'+x[0]+'">'+meter(x[0],5)+'<span>'+t(x[1]).trim()+'</span></button>');}).join("")
      +'</div><button class="btn g rdy-skip" data-readygo="0">'+t("Skip")+'</button>';}
   else if(V.sheet==="explain"){var xk=V.sd&&V.sd.k;
     b='<div class="se-top"><span class="se-k">'+t("What it means")+'</span><h2>'+esc(t(xk==="tempo"?"Tempo":"Reps in reserve"))+'</h2></div>'

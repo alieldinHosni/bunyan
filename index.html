@@ -5904,6 +5904,15 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 .ready .ready-c :is(button,label:where(.hap)){min-height:36px}
 .ready-h,.wc2-effort-h{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
 .ready-c{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+/* A choice of how much (3.48): a tall tile, its level as rising bars over its word; picked,
+   the bars light in the accent. */
+.ready-c.lvlc{gap:var(--s2)}
+.ready-c.lvlc :is(button,label:where(.hap)){flex-direction:column;justify-content:center;gap:var(--s2);min-height:86px;padding:var(--s2) 2px;border-radius:var(--r3);font-size:12.5px;font-weight:600;line-height:1.15;text-align:center}
+.ready-c.lvlc.feel-c :is(button,label:where(.hap)){font-size:13px}
+.lvl{display:flex;align-items:flex-end;justify-content:center;gap:3px;height:26px}
+.lvl i{display:block;width:5px;height:calc(26px * var(--i) / var(--of));border-radius:var(--rpill);background:var(--bar-track);transition:background var(--m-micro) var(--e-standard)}
+.lvl i.on{background:var(--sub)}
+.ready-c.lvlc .on .lvl i.on,.ready-c.lvlc :is(button,label):active .lvl i.on{background:var(--accent)}
 /* On a phone each choice is a label round its button (haptic.js hb), and a label is an
    inline block: the word sat at the top of the pill (owner, 4 Nov). Centred, as a button
    centres its own content. */

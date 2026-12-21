@@ -66,4 +66,7 @@ function glyph(name,cls){
   return '<svg class="gl'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
    +'<path d="'+d+'"/></svg>';}
 
-export {glyph};
+/* A level, as a meter of rising bars, n of `of` filled (3.48: the workout's choices read as
+   how much at a glance — how you feel, how hard, how much work). */
+function meter(n,of){var h='<span class="lvl" aria-hidden="true">';for(var i=1;i<=of;i++)h+='<i style="--i:'+i+';--of:'+of+'"'+(i<=n?' class="on"':'')+'></i>';return h+'</span>';}
+export {meter, glyph};

@@ -6263,3 +6263,10 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   the palettes hide #bgart, so the switch did nothing. skyGroup/hm gone from settings.js.
 - Keypad: a hardware keyboard on a touch screen types into the field the keypad holds
   (digits, point, Backspace, Return as the field's own keydown).
+
+## Workout polish (3.48, owner 21 Dec: "go ahead with the workout polish")
+
+- How you feel (ready sheet), how hard the session was and how much work it was (finish
+  page): each choice a tall tile with its level as a meter of rising bars (glyphs.js
+  meter(n,of)), the meter and word centred, the bars lighting in the accent when picked.
+  The ready sheet's explanatory line is gone.
