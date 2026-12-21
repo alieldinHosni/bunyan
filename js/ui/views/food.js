@@ -397,7 +397,7 @@ function maintSource(){
   else if(L.kind==="ok")h+=esc(t("Maintenance by formula. Your own log measures about {k} ({lo}–{hi}).")
     .replace("{k}",fmtN(L.kcal)).replace("{lo}",fmtN(L.low)).replace("{hi}",fmtN(L.high)));
   /* An estimate, said as one, in four words (3.46, owner 21 Dec: no form-like sentences). */
-  else h+=esc(t("Estimated from your profile."));
+  else h+=esc(t(plain?"Estimated from your profile.":"Estimated from your profile. Checked against your log after two weeks."));
   h+='</p>';
   if(ld)h+='<button class="btn g sm tgsrc-b" data-pcfix="maint-learned">'+esc(t("Build my targets on {k} kcal").replace("{k}",fmtN(ld.learned.kcal)))+'</button>';
   return h;}

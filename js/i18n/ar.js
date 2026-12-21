@@ -2925,6 +2925,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "Change your name": "غيّر اسمك",
 "Needs equipment": "يحتاج إلى معدات",
 "About this": "عن هذا",
+"Estimated from your profile. Checked against your log after two weeks.": "مقدَّرة من بياناتك، وتُراجَع مع سجلك بعد أسبوعين.",
 "Why?": "لماذا؟",
 "Log your weight to get your target.": "سجّل وزنك لتحصل على هدفك.",
 "Add your age, height and weight to get your target.": "أضف عمرك وطولك ووزنك لتحصل على هدفك.",
