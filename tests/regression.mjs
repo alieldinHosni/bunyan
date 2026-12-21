@@ -5154,15 +5154,16 @@ await test("Today card: every state — a training day, nothing leading, a light
       if(lang==="ar"&&/[A-Za-z]{4,}/.test(c.txt))throw new Error(state+": English left in the Arabic card: "+c.txt);
       if(state==="missed"&&!(await page.$('#app [data-k="today"] [data-k^="lead:missed"]')))throw new Error("the missed day is not the card's line");
       /* Review of #154: one day, one offer. A rest day whose line moves a missed day to today
-         offers no other workout; a rest day with the next session said is just "Recover.";
+         offers no other workout; a rest day says what is next under its name;
          done points at the next session, View session quiet; not set up with a program to
          train keeps the session and asks for the assessment in the line. */
       const ck=await page.evaluate(()=>{const c=document.querySelector('#app [data-k="today"]');
         return {startday:!!c.querySelector("[data-startday]"),another:!!c.querySelector("[data-another]"),meta:c.querySelector(".thero2-m").textContent,
           next:!!c.querySelector(".tdc-next"),view:(c.querySelector("[data-openday]")||{}).className||"",setupLine:!!c.querySelector('[data-k="lead:setup"] [data-setup]'),
           acts:c.querySelectorAll("button:not(.thero2-swap):not(.tdc-fuel):not(.tdc-fuel-x)").length};});
-      if(state==="missed")eq([ck.startday,ck.another,ck.next,ck.acts],[false,false,true,3],"missed on a rest day: Move it, log it and Skip only (and Change), Next up kept");
-      if(state==="rest")eq([ck.meta,ck.next,ck.startday,ck.another],[lang==="ar"?"وقت التعافي.":"Recover.",true,true,false],"rest: Recover., Next up, Train anyway and no second offer");
+      if(state==="missed")eq([ck.startday,ck.another,/^(Next|التالي) /.test(ck.meta),ck.acts],[false,false,true,3],"missed on a rest day: Move it, log it and Skip only (and Change), what is next under the name");
+      /* 21 Dec (owner: the card "scattered … AI text"): what is next is the line under the name, no "Recover.", no separate Next up line. */
+      if(state==="rest")eq([/^(Next|التالي) /.test(ck.meta),ck.next,ck.startday,ck.another],[true,false,true,false],"rest: Next and its day under the name, Train today, no second offer");
       if(state==="done")eq([ck.view.split(" ").indexOf("g")>=0,ck.next],[true,true],"done: View session quiet, Next up the message");
       if(state==="setupday")eq([ck.startday,ck.setupLine],[true,true],"not set up: the session kept, the assessment as the line");
       if(lang==="en"&&w===390){
@@ -5475,6 +5476,16 @@ await test("Training's foot (owner, 24 Nov): the day's weigh-in reminder keeps t
   const g=await page.evaluate(()=>{const hn=document.querySelector("#app .hnote");if(!hn)return null;const a=hn.previousElementSibling.getBoundingClientRect(),b=hn.getBoundingClientRect();return Math.round(b.top-a.bottom);});
   if(g===null)throw new Error("no weigh-in reminder on Training");
   eq(g>=12,true,"a gap of "+g+" px above the reminder");
+});
+await test("Food on Training is one line that opens Food (owner, 21 Dec), and once opened it is gone from Training for the day",async page=>{
+  await tapTab(page,"train");await pause(page,400);
+  const k=await page.$eval('#app [data-k="today"] .tdc-fuel',e=>e.getAttribute("data-foodnote"));
+  if(!k)throw new Error("no food line");
+  eq(await page.$$eval('#app [data-k="today"] .tdc-lead[data-k^="lead:kcal"],#app [data-k="today"] [data-pcfix^="kcal"]',a=>a.length),0,"no calorie card on Training");
+  await page.tap('#app [data-k="today"] .tdc-fuel');await pause(page,500);
+  eq(await ev(page,"[V.tab,S.prefs.foodSeen.k.includes("+JSON.stringify(k)+")]"),["food",true],"it opens Food, and is kept as seen today");
+  await tapTab(page,"train");await pause(page,400);
+  eq(await page.$$eval('#app [data-k="today"] [data-foodnote="'+k+'"]',a=>a.length),0,"gone from Training");
 });
 await test("The timed food note can be hidden for today (owner, 24 Nov): its × on Training or Food takes it off both, with Undo; what is behind for the hour stays; tomorrow it is back",async page=>{
   let f=await fuelOf(page);

@@ -6074,3 +6074,11 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - The logo in the colour system (tools/images.py icons): each theme's background flat and
   the mark in one colour, its accent, the drawing's engraving kept; no gradient, no glow.
   In the app the mark (.mk) is filled flat with --accent.
+- The rest-day Today card (owner: "scattered … AI text"): no label over it, no "Recover.",
+  no separate Next up line; under "Rest day" one line, "Next Full Body A · tomorrow";
+  the button "Train today".
+- Food on Training is one line that opens Food (owner: "a simple notification that
+  directs me to food, then disappears from the training page"): a timed note or what is
+  behind first ("Protein · 175 g to go", no sentence), else the head's food finding (its
+  fix is on Food's ring), never the calorie card itself. Opened once, it is gone from
+  Training for the day (S.prefs.foodSeen, handlers/train.js foodnote).
