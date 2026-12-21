@@ -4507,7 +4507,14 @@ p.stg-dose{text-decoration:none;min-height:0}
 .rb-ctl :is(.i-pause,.i-play){fill:currentColor;stroke:none}
 .rb .i-play,.rb.paused .i-pause{display:none}
 .rb.paused .i-play{display:block}
-.rb-ring{flex:none;width:52px;height:52px;fill:none;stroke-linecap:round;margin-inline-end:var(--s1)}
+.rb-ring{flex:none;width:40px;height:40px;fill:none;stroke-linecap:round}
+/* The band keeps to the screen (owner, 21 Dec: with the stopwatch it ran off the right
+   edge and took the Log set button with it): it never grows past its column, and on a
+   narrow phone the word Rest gives way, the stopwatch saying it. */
+.rb{min-width:0;max-width:100%;box-sizing:border-box}
+.rb-top{min-width:0}
+@media (max-width:430px){.rb-ring~.rb-l .rb-k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:340px){.rb-ring{display:none}.rb-ring~.rb-l .rb-k{position:static;width:auto;height:auto;overflow:visible;clip:auto}}
 .rb-crown{stroke:var(--sub);stroke-width:2.4}
 .rb-tr{stroke:var(--bar-track);stroke-width:4}
 .rb-arc{stroke:var(--accent);stroke-width:4;transition:stroke-dasharray 1s linear}

@@ -82,4 +82,30 @@ function foodDrift(){
   if(pt&&p1<pt*0.85)hurt.push(fill(t("{p} g of protein is under the {n} g your goal needs to keep and build muscle."),{p:p1,n:pt}));
   return {lines:lines,hurt:hurt,sig:[k1,p1]};}
 
-export {foodDrift, rebase, trainDrift};
+/* Inside a workout a change is for that day only; a change that repeats is worth a word
+   (owner, 21 Dec). For each day of the plan in use, its last three workouts: an exercise
+   of the plan left untouched in two of them, or replaced by the same one in two of them.
+   For a skip, what dropping it would cost: its muscle's weekly sets without it, against
+   the goal's range. The newest is returned; null when nothing repeats. */
+function workoutDrift(){
+  var prog=split();if(!prog||!prog.days)return null;
+  var p=S.profile||{},G=goalOf(p.goal),r=rangeFor(p.level||"some",G.train),found=null;
+  prog.days.forEach(function(d){
+    if(found||!(d.ex||[]).length)return;
+    var ss=(S.sessions||[]).filter(function(x){return x.dayId===d.id;}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-3);
+    if(ss.length<2)return;
+    d.ex.forEach(function(e){
+      if(found||isActivity(e.name))return;
+      var sk=ss.filter(function(x){return (x.skipped||[]).indexOf(e.name)>=0;}).length;
+      var by={};ss.forEach(function(x){(x.entries||[]).forEach(function(y){if(y.swapFor===e.name)by[y.name]=(by[y.name]||0)+1;});});
+      var w=Object.keys(by).sort(function(a,b){return by[b]-by[a];})[0];
+      if(w&&by[w]>=2){found={kind:"swap",day:d.name,name:e.name,with:w,n:by[w],of:ss.length};return;}
+      if(sk>=2){
+        var m=e.muscle||"",cost="";
+        var copy={days:prog.days.map(function(x){return {wd:x.wd,ex:x===d?x.ex.filter(function(y){return y!==e;}):x.ex};}),schedule:prog.schedule};
+        var mm=Object.keys(weeklySets(prog)).filter(function(k){return JUDGED.indexOf(k)>=0;}),w0=weeklySets(prog),w1=weeklySets(copy);
+        mm.forEach(function(k){if(!cost&&w1[k]<w0[k]&&r&&w1[k]<r[0])cost=fill(t("Without it, {m} get {b} sets a week, under the {lo}–{hi} your goal needs."),{m:tm(k).trim(),b:w1[k],lo:r[0],hi:r[1]});});
+        found={kind:"skip",day:d.name,name:e.name,n:sk,of:ss.length,cost:cost};}});});
+  return found;}
+
+export {foodDrift, rebase, trainDrift, workoutDrift};

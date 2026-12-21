@@ -311,7 +311,12 @@ function finishSession(){
     return n+((e.planned&&e.planned.sets)||0);},0);
   /* Untouched exercises are dropped — except one flagged as painful: that flag is
      history worth keeping, so a pattern can be noticed next time. */
+  /* What the plan asked for and was left untouched, kept with the session so a skip that
+     repeats is noticed (engine/drift.js workoutDrift). An exercise added during the
+     workout was never asked for. */
+  var skipped=a.entries.filter(function(e){return !e.sets.length&&!e.live&&!isActivity(e.name);}).map(function(e){return e.name;});
   a.entries=a.entries.filter(function(e){return e.sets.length||e.pain;});
+  if(skipped.length)a.skipped=skipped;
   if(!a.entries.some(function(e){return e.sets.length;})){S.active=null;endRest();keepAwake(false);saveDB();render();return;}
 
   /* A record by weight, by estimated max, or by reps at a weight — the best one per
@@ -407,6 +412,8 @@ function swapAlt(alt,i,was){
 function swapLive(name,i,keep){
   var a=S.active,cur=a&&a.entries[i];if(!cur){closeSheet();return;}
   var fresh=liveEntry(name,cur);
+  /* What it stands in for, so a swap that repeats is noticed (engine/drift.js). */
+  if(!keep)fresh.swapFor=cur.swapFor||cur.name;
   if(keep){
     a.entries.splice(i+1,0,fresh);
     V.logIdx=i+1;
@@ -462,7 +469,7 @@ function addExercise(name){
   /* Added during a workout: it joins this session only, at the end, and the plan is
      left as it was. */
   if(V.sd&&V.sd.addlive&&S.active){
-    var a=S.active,stamp=a.started,fresh=liveEntry(name,null);
+    var a=S.active,stamp=a.started,fresh=liveEntry(name,null);fresh.live=true;
     a.entries.push(fresh);
     saveDB();closeSheet();syncDraft();render();
     toast(t("{ex} added as exercise {n}.").replace("{ex}",exName(name)).replace("{n}",a.entries.length),function(){
