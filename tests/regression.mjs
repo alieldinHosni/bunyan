@@ -1005,7 +1005,7 @@ await test("Light: the open tab reads on the dark dock: white on Signal Red",asy
   await pause(page,600);
   const c=await page.evaluate(()=>{const b=document.querySelector('nav .dock-b.on'),h=document.querySelector('nav .dock-hl'),rb=b.getBoundingClientRect(),rh=h.getBoundingClientRect();
     return [getComputedStyle(b).color,Math.abs(rb.left-rh.left)<1.5&&Math.abs(rb.width-rh.width)<1.5?getComputedStyle(h).backgroundColor:"not under the tab"];});
-  eq(c,["rgb(255, 255, 255)","rgb(231, 23, 46)"]);
+  eq(c,["rgb(255, 255, 255)","rgb(217, 16, 45)"]);
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"red"}});
 await test("One place for each thing: the assessment in Coach AI only, how you feel asked when a workout starts, nothing of it on Profile",async page=>{
   await tapTab(page,"train");await pause(page);
@@ -1109,7 +1109,7 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   await page.tap('[data-settheme="red"]');await pause(page,500);
   eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"red","html is red");
   eq(await ev(page,"S.prefs.palette"),"red","saved to the profile");
-  eq(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--accent").trim().toUpperCase()),"#E7172E","Signal Red is the accent (red on navy since 26 Oct)");
+  eq(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--accent").trim().toUpperCase()),"#D9102D","Red's accent (the owner's colour system, 20 Dec: #D9102D in dark too, for a white label at 5.2:1)");
   eq(await page.$$eval('link[rel="icon"],link[rel="apple-touch-icon"]',a=>a.map(l=>l.getAttribute("href"))),["icon-red-180.png","icon-red-180.png"],"the icon takes the theme");
   await page.tap('[data-lookmode="light"]');await pause(page,500);
   eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-theme"),localStorage.getItem("bunyan:look")]),["light","red|light|red|0"],"mode and the early copy (the fourth part: this profile has the intro off)");
@@ -1119,7 +1119,7 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   await pause(page,1000);
   await tapTab(page,"profile");await pause(page);
   if(!(await page.$eval('[data-sheet="set_app"]',e=>e.textContent)).includes("BUNYAN Red"))throw new Error("the Profile row does not name the theme");
-  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#FFFFFF","the status bar takes the theme's ground: light mode is a white page (owner, 19 Dec)");
+  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#FAF7F8","the status bar takes the theme's ground: Red light #FAF7F8 (the colour system, 20 Dec)");
 });
 /* The icon follows the theme unless one is chosen; a chosen one stays through a change
    of theme and a reload (it is applied before the app runs, with the theme). */
@@ -1154,11 +1154,13 @@ await test("Themes: every theme and mode uses its reference colours exactly",asy
       const cs=getComputedStyle(de);out[p+"-"+m]=["--accent","--bg","--onAccent","--raised"].map(k=>cs.getPropertyValue(k).trim().toUpperCase());}
     return out;});
   /* Red is red on night navy since 26 Oct (the owner's reference): Signal Red, white labels. */
-  eq(r["red-dark"],["#E7172E","#03060F","#FFFFFF","#081224"],"Signal Red on night navy, white on red");
-  eq(r["red-light"].slice(0,3),["#E7172E","#FFFFFF","#FFFFFF"],"a white page in light mode (owner, 19 Dec), Signal Red");
-  eq(r["blue-dark"].slice(0,3),["#8AB0EC","#070B1A","#070B1A"],"Sky Blue on Night Navy");
-  eq(r["mono-dark"],["#FFFFFF","#000000","#000000","#1C1C1E"],"Black: white on black, graphite cards (owner, 19 Dec)");
-  eq(r["mono-light"],["#000000","#FFFFFF","#FFFFFF","RGB(242,242,247)"],"Black, light: black on white, the system's pale grey cards");
+  /* The owner's colour system (20 Dec): accent, background, label on the accent, raised surface. */
+  eq(r["red-dark"],["#D9102D","#080A15","#FFFFFF","#171421"],"Red dark");
+  eq(r["red-light"],["#D9102D","#FAF7F8","#FFFFFF","#FFFFFF"],"Red light");
+  eq(r["blue-dark"],["#6595D7","#080F20","#080F20","#111D35"],"Blue dark: its background as the label on the accent");
+  eq(r["blue-light"],["#3E6FAF","#F5F8FD","#FFFFFF","#FFFFFF"],"Blue light");
+  eq(r["mono-dark"],["#F2F2F2","#121212","#121212","#1E1E1E"],"Black dark: no pure black");
+  eq(r["mono-light"],["#292929","#F7F7F7","#FFFFFF","#FFFFFF"],"Black light");
 });
 await test("Themes: Pink became Blue; a profile that chose Pink opens in Blue, from the first paint",async page=>{
   eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"blue","the app shows Blue");
@@ -1173,7 +1175,7 @@ await test("Themes: a delete asks in red whatever the theme",async page=>{
   await page.$eval('[data-delday]',e=>e.click());await pause(page,500);
   /* On danger-deep, with onDanger: the label never sits on danger-fill (token-requests.md §4). */
   const bg=await page.$eval('.cf.bad .cf-ok',e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).color]);
-  eq(bg,["rgb(179, 19, 27)","rgb(255, 255, 255)"],"delete is danger-deep, white label");
+  eq(bg,["rgb(220, 38, 38)","rgb(255, 255, 255)"],"delete is the error colour #DC2626, white label");
 },{prefs:{palette:"blue"}});
 /* The rest is a band on the workout (workout-spec.md, RestBand): the theme's own raised
    surface and text, in light mode as in dark. */
@@ -1181,34 +1183,14 @@ await test("Themes: the rest band takes the theme in light mode, with readable f
   await startWorkout(page);await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,900);
   const r=await page.evaluate(()=>{const v=document.getElementById("restDig"),b=v&&v.closest(".rb");
     return v?[getComputedStyle(v).color,getComputedStyle(b).backgroundColor,!document.getElementById("rest").firstChild]:null;});
-  eq(r,["rgb(0, 0, 0)","rgb(242, 242, 247)",true],"Black light's black type on its pale grey card; no full-screen rest");
+  eq(r,["rgb(23, 23, 23)","rgb(255, 255, 255)",true],"Black light's #171717 type on its white card; no full-screen rest");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
-await test("Themes: each place stands on its own picture, under the glass, faint in light mode",async page=>{
-  const look=()=>page.evaluate(()=>{const g=document.getElementById("bgart"),a=g&&g.querySelector(".art.photo");
-    const cs=g&&getComputedStyle(g),ca=a&&getComputedStyle(a);
-    return a?[a.getAttribute("data-p"),ca.backgroundImage.replace(/.*\/(img\/[^")]+).*/,"$1"),cs.position,cs.zIndex,ca.opacity]:null;});
-  eq(await look(),["home","img/page-home.jpg","fixed","-1","0.78"],"Training's first page: home, fixed behind the page");
-  /* The owner's full photographs fill the screen's height, so each is seen whole. */
-  eq(await page.evaluate(()=>Math.abs(document.querySelector("#bgart .art.photo").getBoundingClientRect().height-innerHeight)<2),true,"the full photograph fills the height");
-  for(const [tab,p] of [["food","food"],["coach","coach"],["progress","progress"],["profile","profile"]]){
-    await tapTab(page,tab);await pause(page);
-    eq((await look()).slice(0,2),[p,"img/page-"+p+".jpg"],tab+" has its own");}
-  /* The plan pages stand on their tab's ground: planning a program is training's. */
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="plan";V.tplan="program";(await import("/js/ui/render.js")).render();});await pause(page);
-  eq((await look())[0],"training","Training's plan page");
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="food";V.train="days";V.fplan="plan";(await import("/js/ui/render.js")).render();});await pause(page);
-  eq((await look())[0],"food","Food's plan page");
-  /* The cards are glass without a live blur (owner, 17 Nov: the blur behind every card
-     was the memory the iPhone ended the page for): a tinted fill the picture still shows
-     a little through, with its rim. */
-  const gl=await page.$eval("#app .card,#app .sg-list,#app .ascard2,#app section",e=>{const s=getComputedStyle(e),m=s.backgroundColor.match(/[\d.]+/g)||[];return {bf:s.backdropFilter||s.webkitBackdropFilter||"none",a:m.length>3?+m[3]:1};});
-  if(gl.bf!=="none"||!(gl.a<1))throw new Error("the cards are not tinted glass with no live blur: "+JSON.stringify(gl));
-  /* Every picture is there to load, and light mode keeps them faint. */
-  const ok=await page.evaluate(()=>Promise.all(["home","training","workout","warmup","food","coach","progress","profile"].map(k=>new Promise(r=>{
-    const i=new Image();i.onload=()=>r(i.naturalWidth>200);i.onerror=()=>r(false);i.src="img/page-"+k+".jpg";}))));
-  eq(ok.every(Boolean),true,"all eight load");
-  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.theme="light";V.tab="progress";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq((await look())[4],"0.06","faint in light mode");
+await test("Themes: every page is its background colour (owner, 20 Dec: the HEX codes are the source of truth) — no photograph, no gradient, in all six",async page=>{
+  for(const p of ["blue","red","mono"])for(const m of ["dark","light"]){
+    const r=await page.evaluate(async([p,m])=>{const S=(await import("/js/state.js")).S;S.prefs.palette=p;S.theme=m;(await import("/js/ui/render.js")).render();
+      await new Promise(x=>setTimeout(x,150));const g=document.getElementById("bgart"),cs=getComputedStyle(document.documentElement);
+      return [g?getComputedStyle(g).display:"none",getComputedStyle(document.body,"::before").backgroundImage,cs.getPropertyValue("--ground").trim()===cs.getPropertyValue("--bg").trim()||cs.getPropertyValue("--ground").trim()==="var(--bg)"];},[p,m]);
+    eq([r[0],/gradient/.test(r[1]),r[2]],["none",false,true],p+" "+m+": the page is --bg");}
 });
 await test("Themes: the mark is the theme's own colour, and so is the icon",async page=>{
   const look=()=>page.evaluate(()=>{const m=document.querySelector(".libhero .mk");
@@ -1217,11 +1199,11 @@ await test("Themes: the mark is the theme's own colour, and so is the icon",asyn
   await pause(page,300);
   eq(await page.$$eval(".libhero .mk",a=>a.length),1,"the library's mark");
   let r=await look();
-  if(!/138, 176, 236/.test(r[0]))throw new Error("the mark is not Sky Blue: "+r[0]);
+  if(!/101, 149, 215/.test(r[0]))throw new Error("the mark is not Blue's accent: "+r[0]);
   eq(r[1],"icon-180.png","Blue's icon");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.palette="mono";(await import("/js/ui/render.js")).render();});await pause(page,300);
   r=await look();
-  if(!/255, 255, 255/.test(r[0]))throw new Error("the mark is not Black's white: "+r[0]);
+  if(!/242, 242, 242/.test(r[0]))throw new Error("the mark is not Black's accent #F2F2F2: "+r[0]);
   eq(r[1],"icon-mono-180.png","Black's icon");
   /* The icons are real files, the size the phone asks for. */
   for(const f of ["icon-180.png","icon-red-180.png","icon-mono-180.png"]){
@@ -1235,19 +1217,19 @@ await test("Themes: Black (owner, 19 Dec): the phone's own type, a plain ground 
     const bg=document.getElementById("bgart");
     return [col(".phead-t"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
       getComputedStyle(document.body).fontFamily.split(",")[0].trim()];});
-  eq(c.slice(0,2),["rgb(0, 0, 0)","rgb(0, 0, 0)"],"the title and a card's type");
+  eq(c.slice(0,2),["rgb(23, 23, 23)","rgb(23, 23, 23)"],"the title and a card's type, #171717");
   eq(c[3],"none","no photograph");
   eq(c[4],false,"no frosted glass");
   eq(c[5],"-apple-system","the phone's own type");
   await pause(page,500);
-  eq(await page.$eval("nav .dock-hl",e=>getComputedStyle(e).backgroundColor),"rgb(0, 0, 0)","the open tab a black pill");
+  eq(await page.$eval("nav .dock-hl",e=>getComputedStyle(e).backgroundColor),"rgb(41, 41, 41)","the open tab a #292929 pill");
   const btn=await page.evaluate(()=>{const b=document.querySelector("#app .btn:not(.g):not(.d):not(.sm)");return b?[getComputedStyle(b).backgroundImage,getComputedStyle(b).backgroundColor,getComputedStyle(b).color]:null;});
-  if(btn)eq(btn,["none","rgb(0, 0, 0)","rgb(255, 255, 255)"],"the action: a flat black pill, white label");
+  if(btn)eq(btn,["none","rgb(41, 41, 41)","rgb(255, 255, 255)"],"the action: a flat #292929 pill, white label");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
 await test("Themes: Black, dark: white action with a black label on a black page",async page=>{
   await tapTab(page,"train");await pause(page,600);
   const r=await page.evaluate(()=>{const b=document.querySelector("#app [data-startday].btn");return [getComputedStyle(b).backgroundColor,getComputedStyle(b).color,getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()];});
-  eq(r,["rgb(255, 255, 255)","rgb(0, 0, 0)","#000000"],"white pill, black label, black ground");
+  eq(r,["rgb(242, 242, 242)","rgb(18, 18, 18)","#121212"],"#F2F2F2 pill, #121212 label, #121212 ground (no pure black)");
 },{prefs:{palette:"mono"}});
 await test("Themes: the stylesheet names no colour outside the theme blocks",async page=>{
   const bad=await page.evaluate(async()=>{
@@ -2788,7 +2770,7 @@ await test("Covers: a program of your own gets a cover drawn from its week",asyn
   const r=await page.$$eval(".drow-cov svg",a=>a.map(s=>[s.querySelectorAll(".pc-t").length,s.querySelectorAll(".pc-b").length,s.querySelectorAll(".pc-r").length]));
   eq(r[r.length-1],[1,1,1],"one day of two exercises (a top course and one below), one rest day");
   const c=await page.$eval(".drow-cov .pc-t",e=>getComputedStyle(e).fill);
-  eq(c,"rgb(231, 23, 46)","its top course is Signal Red");
+  eq(c,"rgb(217, 16, 45)","its top course is Red's accent");
 },{prefs:{palette:"red"}});
 /* ---- training blocks (js/coach/block.js, js/engine/blocks.js) ---- */
 const blockAt=(page,start)=>page.evaluate(async st=>{const s=await import("/js/state.js");s.S.block={start:st};s.saveDB();
@@ -7506,13 +7488,12 @@ await test("Live tracking: a session outlives closing the app, and the back gest
   eq(await ev(page,"[!!S.run,S.sessions.filter(s=>s.entries[0].name==='Cycling').length]"),[false,0],"discarded: nothing saved");
 });
 /* ---- glass pop-ups and the ringed tiles (index.html, js/ui/views/home.js) ---- */
-await test("Glass: a sheet, a dialog and a toast are frosted and see-through, and the veil over the page is lighter",async page=>{
+await test("Sheets (owner, 20 Dec, the colour system): a sheet is the theme's raised surface, solid, and the veil over the page is light; a toast stays glass",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_app");});await pause(page,500);
   const r=await page.evaluate(()=>{const b=getComputedStyle(document.querySelector("#sheet .sheetbox")),sh=getComputedStyle(document.querySelector("#sheet"));
     const alpha=c=>{const m=c.match(/rgba?\(([^)]+)\)/);if(!m)return 1;const p=m[1].split(",");return p.length>3?+p[3]:1;};
     return {blur:(b.backdropFilter||b.webkitBackdropFilter||""),bg:b.backgroundColor,bga:alpha(b.backgroundImage.match(/rgba\([^)]*\)\s*$/)?b.backgroundImage.match(/rgba\([^)]*\)\s*$/)[0]:b.backgroundColor),veil:alpha(sh.backgroundColor)};});
-  if(!/blur\(30px\)/.test(r.blur))throw new Error("the sheet is not frosted: "+r.blur);
-  if(!(r.bga<1&&r.bga>0.5))throw new Error("the sheet is not see-through: "+JSON.stringify(r));
+  eq([r.bg,r.bga],[await page.evaluate(()=>{const d=document.createElement("i");d.style.color="var(--raised)";document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c;}),1],"solid, the raised surface");
   if(!(r.veil<0.5))throw new Error("the veil is as heavy as before: "+r.veil);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();(await import("/js/ui/view.js")).toast("Saved.");});await pause(page,200);
   if(!/blur/.test(await page.$eval('.toast',e=>getComputedStyle(e).backdropFilter||getComputedStyle(e).webkitBackdropFilter)))throw new Error("the toast is not glass");
