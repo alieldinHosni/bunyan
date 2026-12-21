@@ -4,6 +4,7 @@
    date bar Food, Training and Progress share. */
 import {t} from "../../i18n/dict.js";
 import {today} from "../../util.js";
+import {S} from "../../state.js";
 import {ACT, closeSheet, openSheet, runAct, val} from "../actions.js";
 import {shiftDay} from "../datebar.js";
 import {slideTab} from "../exswipe.js";
@@ -38,7 +39,9 @@ function register(){
      date left selected from earlier was where a meal logged later could land. */
   key("tab",function(D){resetNav();var tb=D.tab==="home"?"train":D.tab,same=V.tab===tb,top=same&&V.train==="days"&&!V.fplan&&!V.meal&&!V.smeal&&!V.phist&&!V.pslot&&!V.pimport&&!V.chat;
     /* The plan pages included: a tab lands on its own page (owner, 3 Nov). */
-    V.tab=tb;V.train="days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;V.assess=false;V.pcheck=false;
+    /* With a workout running, Training is its page with the workout bar, as the ⌄ leaves it
+       (owner, 21 Dec); the bar or Resume goes back in. */
+    V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;V.assess=false;V.pcheck=false;
     /* Tapping a tab while already at its top goes back to its first view. */
     if(tb==="train"&&top)V.tdate=null;
     if(tb==="food"&&top)V.fdate=null;

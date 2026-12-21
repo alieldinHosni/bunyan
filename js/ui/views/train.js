@@ -227,13 +227,14 @@ function todayCard(sp,tp){
     else if(sp.days.some(function(d){return d.ex.length;}))cta='<button class="btn g" data-logpast="'+iso+'"><span aria-hidden="true">+</span> '+esc(t("Log a workout for this day"))+'</button>';}
   else if(tp.state==="rest"){
     rest=true;badge=MOON;
-    label=now?t("Today"):t("Planned");name=t("Rest day");
-    /* With the next session said below it, the rest of the sentence would say it twice. */
-    meta=esc(t(tp.next?"Recover.":"Recover. The plan picks up the day after."));
+    /* One line under the name, what is next, and no sentence (owner, 21 Dec: the card was
+       "scattered … AI text"): "Next Full Body A · tomorrow". No label over a rest day. */
+    label=now?"":t("Planned");name=t("Rest day");
+    meta=tp.next?esc(t("Next"))+' <b>'+esc(planName(tp.next.name))+'</b> · '+esc(whenNext(tp.next.date,iso)):"";
     /* A rest day is advice, not a lock: someone who feels good can train anyway. Not while
        the line offers a missed day for today: two different workouts offered at once. */
     var missing=now&&tp.line&&tp.line.kind==="sig"&&tp.line.sig.source==="missed";
-    if(now&&p.next&&!missing)cta=hb('<button class="btn g" data-startday="'+p.next.id+'">'+esc(t("Train anyway"))+' · '+esc(planName(p.next.name))+'</button>');
+    if(now&&p.next&&!missing)cta=hb('<button class="btn g" data-startday="'+p.next.id+'" aria-label="'+esc(t("Train anyway")+" · "+planName(p.next.name))+'">'+esc(t("Train today"))+'</button>');
     /* Another session is offered only where Train anyway is not (it would be the same thing). */
     else if(now&&!missing)more=ANOTHER();}
   else{
@@ -255,26 +256,44 @@ function todayCard(sp,tp){
    +'<div class="thero2-top"><span class="tbadge'+(rest?' rest':'')+(tp.state==="done"?' done':'')+'" aria-hidden="true">'+badge+'</span>'
    /* Change sits beside the day's label, in the text, not over the rider (owner, 3 Nov:
       "the change button is hiding the cool figure"). */
-   +'<div class="thero2-t"><div class="thero2-k"><span class="klabel">'+esc(label)+'</span>'+swap+'</div>'
+   +'<div class="thero2-t"><div class="thero2-k">'+(label?'<span class="klabel">'+esc(label)+'</span>':'')+swap+'</div>'
    +'<div class="thero2-n">'+esc(name)+'</div>'
    +'<div class="thero2-m">'+meta+'</div>'+ex+'</div></div>'
    +(now&&!simple()?statusLines(tp):'')
-   +(tp.state==="done"||tp.state==="rest"?nextLine(tp.next,iso):'')
-   +cta+more+(now&&!simple()?leadLine(tp.line,iso)+fuelRow(tp):'')+'</div>';}
+   +(tp.state==="done"?nextLine(tp.next,iso):'')
+   +cta+more+(now&&!simple()?(foodSig(tp.line)?'':leadLine(tp.line,iso))+foodNote(tp):'')+'</div>';}
+/* Food on Training is one line that opens Food (owner, 21 Dec: "a simple notification that
+   directs me to food, then disappears from the training page"): the head's food finding
+   (the calories, with its fix, are on Food's ring), else what is behind or a timed note.
+   Opened once, it is not shown again that day (S.prefs.foodSeen, handlers/train.js). */
+function foodSig(c){return c&&c.kind!=="setup"&&c.sig&&c.sig.source==="plancheck"&&c.sig.src&&c.sig.src.area==="food"?c.sig:null;}
+function foodNote(tp){
+  var seen=S.prefs.foodSeen&&S.prefs.foodSeen.d===today()?S.prefs.foodSeen.k||[]:[];
+  /* What is for now (a timed note, what is behind) first; the calorie finding, which Food's
+     ring says too, when there is nothing for now. */
+  var fr=fuelRow(tp,seen);if(fr)return fr;
+  var sig=foodSig(tp.line);
+  if(sig&&seen.indexOf("pc:"+sig.id)<0)
+    return '<div class="tdc-fuelw" data-k="fuel:pc"><button class="tdc-fuel" data-foodnote="pc:'+esc(sig.id)+'"><span class="tdc-fuel-i" aria-hidden="true">'+glyph("bowl")+'</span>'
+     +'<span class="tdc-fuel-t">'+nums(sig.title||sig.src.title)+'</span><span class="ico ico-chev" aria-hidden="true"></span></button></div>';
+  return "";}
 /* The day's food, in one line at the foot of the card (WP-5): the head's sentence for it
    (todayPlan().food.line), the one Food leads with; a tap opens Food. Not while a workout
    is open, nor on a day with nothing planned. */
 var FUELGL={before:"clock",after:"clock",rest:"moon",behind:"bowl"};
-function fuelRow(tp){
+function fuelRow(tp,seen){
   /* The rest note stays on Food: the card already says "Rest day" (review of #158). */
   var f=tp.food,n=f&&(f.notes||[]).filter(function(x){return x.kind!=="rest";})[0];
   if(!n||!/^(train|light|done|rest)$/.test(tp.state))return "";
-  var pill=n.kind==="behind"?'<span class="tdc-fuel-p">'+nums(t("+{n} "+n.unit+" to go").replace("{n}",fmtN(n.left)))+'</span>':'';
+  if((seen||[]).indexOf("fuel:"+n.kind)>=0)return "";
+  var pill=n.kind==="behind"?'<span class="tdc-fuel-p">'+nums(t("+{n} "+n.unit+" to go").replace("{n}",fmtN(n.left)).replace(/^\+/,""))+'</span>':'';
+  /* What is behind is named in a word, the figure beside it (owner, 21 Dec: no sentence). */
+  var FUELW={p:"Protein",c:"Carbs",f:"Fat",w:"Water"};
   /* The line opens Food; its × (a button of its own, beside it) hides the timed note for
      today (owner, 24 Nov). Not for what is behind: that is today's food, not a note. */
   var x=n.kind==="behind"?'':'<button class="tdc-fuel-x" data-fuelhide="1" aria-label="'+esc(t("Hide for today"))+'"><span aria-hidden="true">\u00d7</span></button>';
-  return '<div class="tdc-fuelw" data-k="fuel:'+n.kind+'"><button class="tdc-fuel" data-tab="food"><span class="tdc-fuel-i" aria-hidden="true">'+glyph(FUELGL[n.kind]||"bowl")+'</span>'
-   +'<span class="tdc-fuel-t">'+nums(fuelLine(n))+'</span>'+pill+'<span class="ico ico-chev" aria-hidden="true"></span></button>'+x+'</div>';}
+  return '<div class="tdc-fuelw" data-k="fuel:'+n.kind+'"><button class="tdc-fuel" data-foodnote="fuel:'+n.kind+'"><span class="tdc-fuel-i" aria-hidden="true">'+glyph(FUELGL[n.kind]||"bowl")+'</span>'
+   +'<span class="tdc-fuel-t">'+(n.kind==="behind"&&FUELW[n.focus]?esc(t(FUELW[n.focus])):nums(fuelLine(n)))+'</span>'+pill+'<span class="ico ico-chev" aria-hidden="true"></span></button>'+x+'</div>';}
 function vTrain(){
   /* "hub": a workout left for later, seen from its Resume card. */
   if(S.active&&V.train!=="hub")return vLogger();
@@ -805,7 +824,9 @@ function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" 
    on its own page (vLibrary, from a link) and as Training plan's Exercises tab. */
 function libSearch(){
   return '<div class="libq"><span class="ico ico-search" aria-hidden="true"></span>'
-   +'<input id="exq" type="search" placeholder="'+t("Search exercises, muscles, gear")+'\u2026" '
+   /* Short enough to show whole on a phone (owner, 21 Dec: it was cut at "gea…"); the full
+      wording stays the field's name for a screen reader. */
+   +'<input id="exq" type="search" placeholder="'+t("Search exercises")+'" '
    +'value="'+esc(V.exq)+'" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"'
    +' aria-label="'+t("Search exercises, muscles, gear")+'">'
    +(V.exq?'<button class="libq-x" data-clearexq="1" aria-label="'+t("Clear")+'">✕</button>':'')+'</div>';}

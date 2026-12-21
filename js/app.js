@@ -300,14 +300,15 @@ var GROUND={train:"home",food:"food",coach:"coach",progress:"progress"};
 /* A main tab's own page: what a tap on its dock button opens. */
 function atRoot(){
   if(V.sheet||V.coach||V.assess||V.pcheck)return false;
-  if(V.tab==="train")return !S.active&&!S.run&&(V.train==="days"||V.train==="hub");
+  /* A workout put away (V.train "hub") leaves Training's page swipeable (owner, 21 Dec). */
+  if(V.tab==="train")return !S.run&&(S.active?V.train==="hub":(V.train==="days"||V.train==="hub"));
   if(V.tab==="food")return !V.fplan&&!V.meal&&!V.smeal&&!V.pslot&&!V.pimport;
   if(V.tab==="coach")return !V.chat;
   if(V.tab==="progress")return !V.phist;
   return false;}
 /* Where a tab's own page starts, as the dock's tap leaves it (handlers/shell.js "tab"). */
 var ROOTV=["tab","train","fplan","tgedit","meal","smeal","pslot","pimport","chat","advall","phist","dnavDir","fdate"];
-function asRoot(tb){V.tab=tb;V.train="days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
+function asRoot(tb){V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
   V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;if(tb==="food")V.fdate=null;}
 function ptabNow(k){var l=PTABS[k],v=ptabOf(k);return Math.max(0,l.indexOf(v));}
 initExSwipe({
@@ -371,7 +372,7 @@ loadStored(function(){ smartBoot(); applyExReconcile(); fixLogsNow();
    reason — a service worker taking over, a crash recovery, the OS reclaiming the
    tab — used to replay it, which reads as the app restarting. */
 var coldStart=true;
-try{ coldStart=!sessionStorage.getItem("bunyan:seen"); sessionStorage.setItem("bunyan:seen","1"); }
+try{ var nav0=performance.getEntriesByType("navigation")[0]; coldStart=!nav0||nav0.type==="navigate"; }
 catch(e){ coldStart=true; }
 /* index.html decided before the first frame, once a day included (html.nosplash). */
 if(!coldStart||(S.prefs&&S.prefs.splash===false)||document.documentElement.classList.contains("nosplash")){document.body.classList.add("nosplash");liftSplash();}
@@ -407,30 +408,32 @@ if(!S.onboarded&&(S.prefs||{}).welcomed!=="import"){V.tab="coach";V.assess=true;
 render();
 
 if("serviceWorker" in navigator){
-  /* A new version is installed in the background and takes over at once (skipWaiting),
-     but the page in front still runs the old code until it loads again. On a Home Screen
-     app that happens almost never: it is rarely closed, only sent to the background
-     (owner, 10 Nov: the phone was still on a version from days before). So the reload
-     happens at the one moment nobody sees it: coming back to the app after a while
-     away, with no workout running, no sheet open and no assessment half answered. */
-  var updReady=false,hiddenAt=0;
+  /* A new version is installed in the background and waits (sw.js): the app open on the
+     old release keeps the old release's files, so nothing on screen ever mixes the two
+     (owner, 21 Dec: pages flashing until the app was reopened). It takes over at the next
+     launch, or here at the one moment nobody sees it: coming back to the app after a while
+     away, with no workout running, no sheet open and no assessment half answered; the page
+     reloads once the new worker is in charge. */
+  var updReady=false,hiddenAt=0,swReg=null,swapping=false;
   var markReady=function(){if(!updReady){updReady=true;toast(t("Updated. The new version opens next time you come back to the app."));}};
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js").then(function(reg){
-      reg.update();
-      if(reg.waiting&&navigator.serviceWorker.controller){reg.waiting.postMessage("skipWaiting");markReady();}
+      swReg=reg;reg.update();
+      if(reg.waiting&&navigator.serviceWorker.controller)markReady();
       reg.addEventListener("updatefound",function(){
         var nw=reg.installing;
         if(!nw)return;
         nw.addEventListener("statechange",function(){
-          if(nw.state==="installed"&&navigator.serviceWorker.controller){nw.postMessage("skipWaiting");markReady();}});});
+          if(nw.state==="installed"&&navigator.serviceWorker.controller)markReady();});});
     }).catch(function(){});
   });
+  navigator.serviceWorker.addEventListener("controllerchange",function(){if(swapping)location.reload();});
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="hidden"){hiddenAt=Date.now();return;}
     if(!updReady||!hiddenAt||Date.now()-hiddenAt<30000)return;
     if(S.active||V.sheet||V.assess||V.coach)return;
-    location.reload();});
+    var w=swReg&&swReg.waiting;if(!w)return;
+    swapping=true;w.postMessage("skipWaiting");});
   /* Checked again whenever the app comes back, not only at a cold start. */
   document.addEventListener("visibilitychange",function(){
     if(document.visibilityState==="visible")navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update();}).catch(function(){});});

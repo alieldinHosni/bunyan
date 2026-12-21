@@ -114,6 +114,8 @@ function register(){
   key("setwarn",function(D){var w=+D.setwarn;if([5,10,15].indexOf(w)>=0){S.prefs.warn=w;saveDB();render();}return;});
   key("setdb",function(D){if(/^(hand|total)$/.test(D.setdb))setDbLoad(D.setdb);return;});
   key("setunit",function(D){if(/^(kg|lb)$/.test(D.setunit)){S.prefs.unit=D.setunit;saveDB();render();}return;});
+  /* Height in cm or in inches (the assessment's About you). */
+  key("sethunit",function(D){if(/^(cm|in)$/.test(D.sethunit)){S.prefs.hunit=D.sethunit;saveDB();render();}return;});
   key("setcompact",function(D){S.prefs.compact=D.setcompact==="1";saveDB();render();return;});
   /* Settings › About: the restart notes, read and cleared so a new one stands out. */
   key("crashclear",function(){clearCrashNotes();render();return;});

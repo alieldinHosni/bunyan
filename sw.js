@@ -5,7 +5,7 @@
    previous release's JS for one launch: markup the stylesheet no longer styles.
    Cache-first for images only.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v339";
+const CACHE = "bunyan-v340";
 /* instructions.json (595 KB) is deliberately absent: it is cached on first use by the
    catch-all handler below, so it no longer blocks first install. */
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
@@ -54,7 +54,11 @@ self.addEventListener("install", e => {
          intro). An update with a hole fails, and the release in use stays until the next
          try. A first install keeps what it got: something is better than nothing. */
       .then(miss => { if (self.registration.active && miss.some(Boolean)) throw new Error("incomplete release"); })
-      .then(() => self.skipWaiting())
+      /* An update waits (owner, 21 Dec: "some pages flash when I open them, then when I
+         close and reopen the app it works properly"): taking over at once, it served its
+         files to the app still open on the old release, and the two did not fit until the
+         app was opened again. It takes over when no page is open (the next launch) or when
+         the app asks (app.js, coming back to it after a while away), never under a page. */
   );
 });
 

@@ -1315,7 +1315,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "Cardio & Sports": "الكارديو والرياضات",
 "Log time, distance and effort instead of sets.": "سجّل الوقت والمسافة والمجهود بدل المجموعات.",
 "Cardio": "كارديو",
-"Training menu": "قائمة التدريب", "Low stress": "ضغط منخفض", "Normal stress": "ضغط عادي", "High stress": "ضغط مرتفع", "No data yet": "لا بيانات بعد", "Nothing to show yet: log this exercise and its progress shows here.": "لا شيء لعرضه بعد: سجّل هذا التمرين ويظهر تقدّمه هنا.", "Log cardio": "سجّل كارديو",
+"Training menu": "قائمة التدريب", "Pause at the bottom": "التوقف في الأسفل", "Pause at the top": "التوقف في الأعلى", "None": "لا شيء", "Explosive": "انفجاري", "How many more good reps you could still have done when you stop the set.": "كم تكرارًا جيدًا كان بإمكانك أداؤه بعد عند إنهاء المجموعة.", "Today: to the last good rep.": "اليوم: حتى آخر تكرار جيد.", "Today: stop with 1 left.": "اليوم: توقّف وفي جعبتك تكرار واحد.", "Today: stop with {n} left.": "اليوم: توقّف وفي جعبتك {n} تكرارات.", "Train today": "تمرّن اليوم", "ft · in": "قدم · إنش", "Height (in)": "الطول (إنش)", "Height: 48 to 90 inches.": "الطول: من 48 إلى 90 إنشًا.", "Search exercises": "ابحث في التمارين", "Low stress": "ضغط منخفض", "Normal stress": "ضغط عادي", "High stress": "ضغط مرتفع", "No data yet": "لا بيانات بعد", "Nothing to show yet: log this exercise and its progress shows here.": "لا شيء لعرضه بعد: سجّل هذا التمرين ويظهر تقدّمه هنا.", "Log cardio": "سجّل كارديو",
 "Sports": "رياضات",
 "Classes": "حصص جماعية",
 "Time and distance": "الوقت والمسافة",

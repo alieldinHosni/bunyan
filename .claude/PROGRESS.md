@@ -6038,3 +6038,52 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   (white page, Apple greys) is gone. The workout and the figure stage take the theme's own
   --bg and --raised. Secondary buttons are --tertiary in every theme.
 - tests/design.mjs: hex ceiling lowered to 302.
+
+## Keypad, swipe, spacing, height units (3.40, owner 21 Dec)
+
+- Tall sheet + keypad (Measurements "jumps up when I click on it"): js/ui/keypad.js `over`.
+  A sheet that would not fit above the keypad keeps its place and height (frozen while
+  typing, `html.kpad-over .sheetbox[data-kpfix]` gains bottom room) and scrolls the field
+  above the keys at once; a short one is still lifted. Done gives it back as it was.
+- Habits' heading jumped up on landing a swipe: the swipe's copy (#app.peek > .psec) now
+  gets the same no-top-margin rule as the real pane.
+- Exercises tab: room between the search and the filters; the hint is "Search exercises"
+  (the full wording stays the field's aria-label).
+- Black's photographs (program covers, the rest screen) are a warm bronze, not grey
+  (owner: "the human figure … the normal human colour to break the dominant black"); the
+  art itself is a one-colour red, so there is no natural colour to restore. The covers'
+  dark veil is lighter (.40 → .18).
+- The Training menu button by the greeting and its sheet are gone (owner: "is this button
+  necessary"): everything in it was already one tap away.
+- Height in cm or in inches (S.prefs.hunit), with feet and inches beside the label, kept
+  in centimetres (views/assess.js hInches/ftIn, handlers/fields.js, profile.js sethunit).
+- Updates wait (owner: "some pages flash when I open them, then when I close and reopen
+  the app it works properly"): sw.js no longer calls skipWaiting on install. A new
+  release used to take over at once and serve its files to the app still running the
+  old one. It now takes over at the next launch, or when the app is come back to after
+  30 s away with nothing open (app.js posts skipWaiting, reloads on controllerchange).
+- The intro plays on every fresh launch (navigation type "navigate") and never on a reload
+  or on coming back from the app switcher; the once-a-day rule and the sessionStorage mark
+  are gone (an iPhone can keep sessionStorage across closing the app).
+- The ⓘ on the workout stage was not tappable on an iPhone: it sat inside a line-clamped
+  -webkit-box h1. The name is clamped in its own span (.ex-nm); the h1 is a flex row.
+- A workout put away: Training's page (V.train "hub") is swipeable; the dock's Train and a
+  swipe to Training land on that page with the workout bar, not on the workout (atRoot,
+  asRoot, handlers/shell.js tab). Resuming from another tab skips the page entrance, so the
+  rise is the one movement (it bounced).
+- The logo in the colour system (tools/images.py icons): each theme's background flat and
+  the mark in one colour, its accent, the drawing's engraving kept; no gradient, no glow.
+  In the app the mark (.mk) is filled flat with --accent.
+- The rest-day Today card (owner: "scattered … AI text"): no label over it, no "Recover.",
+  no separate Next up line; under "Rest day" one line, "Next Full Body A · tomorrow";
+  the button "Train today".
+- Food on Training is one line that opens Food (owner: "a simple notification that
+  directs me to food, then disappears from the training page"): a timed note or what is
+  behind first ("Protein · 175 g to go", no sentence), else the head's food finding (its
+  fix is on Food's ring), never the calorie card itself. Opened once, it is gone from
+  Training for the day (S.prefs.foodSeen, handlers/train.js foodnote).
+- Today's target (owner: "why the tempo doesn't match, which is right?"): the sheet
+  explained tempo with a fixed 4-2-1-1 and reserve with a fixed 3. It now says the
+  exercise's own: its tempo as four rows (lowering, pause at the bottom, lifting, pause at
+  the top, each its seconds; 0 None, X Explosive) and "Today: stop with {n} left"
+  (sheets.js tempoRows, numsS).

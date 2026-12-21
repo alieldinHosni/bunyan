@@ -175,52 +175,32 @@ def rendered(args):
 
 # ---- the icons: the mark in each theme's colours, on its ground ----
 
-# ground top, ground bottom, the glow behind the mark, and the mark's light, middle and
-# deep (top to bottom), from the theme blocks in index.html
+# The owner's colour system (21 Dec: "redesign the Bunyan logo to match the new theme and
+# colour palette"): each theme's background, flat, and the mark in one colour, its accent
+# (Black's: its light accent), keeping only the drawing's own engraving (its darker
+# strokes) for detail. No gradient, no glow. From the theme blocks in index.html.
 ICONS = {
-    "blue": dict(top=(13, 22, 50), bottom=(7, 11, 26), glow=(92, 127, 181),
-                 mark=((222, 233, 252), (138, 176, 236), (92, 127, 181))),
-    "red": dict(top=(34, 11, 18), bottom=(13, 7, 9), glow=(255, 46, 58),
-                mark=((255, 132, 138), (255, 46, 58), (168, 14, 25))),
-    # Sage: the reference's ground, deep teal on the left into the lighter slate, and
-    # the mark in its white
-    "mono": dict(top=(66, 88, 89), bottom=(124, 143, 144), glow=(30, 56, 58), left=(36, 62, 63),
-                 mark=((250, 252, 251), (226, 235, 232), (190, 207, 203))),
+    "blue": dict(ground=(8, 15, 32), mark=(101, 149, 215)),     # #080F20, #6595D7
+    "red": dict(ground=(8, 10, 21), mark=(237, 23, 53)),        # #080A15, #ED1735
+    "mono": dict(ground=(18, 18, 18), mark=(242, 242, 242)),    # #121212, #F2F2F2
 }
 
 
 def icon(theme, size, fill=0.654, rounded=False):
-    """One icon: the theme's ground, a glow, and the mark filled top to bottom with the
-    theme's colours, keeping the drawing's own engraving (its darker strokes)."""
+    """One icon: the theme's background, flat, and the mark in the theme's accent, its
+    engraving kept as a slightly deeper shade of the same colour."""
     import numpy as np
-    from PIL import ImageFilter
     t, S = ICONS[theme], 1024
-    y, x = np.mgrid[0:S, 0:S].astype(np.float32) / S
-    top, bot = (np.array(c, np.float32) for c in (t["top"], t["bottom"]))
-    rgb = top + (bot - top) * y[..., None]
-    if "left" in t:
-        d = np.exp(-(((x - 0.0) / 0.62) ** 2 + ((y - 0.32) / 0.5) ** 2) * 1.6)[..., None]
-        rgb += (np.array(t["left"], np.float32) - rgb) * d * 0.85
-    g = np.exp(-(((x - 0.72) / 0.55) ** 2 + ((y - 0.18) / 0.5) ** 2) * 1.4)[..., None]
-    rgb += (np.array(t["glow"], np.float32) - rgb) * g * 0.42
-    im = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    im = Image.new("RGBA", (S, S), t["ground"] + (255,))
     m = Image.open(os.path.join(ROOT, "mark.png")).convert("RGBA")
     m = m.crop(m.getchannel("A").getbbox())
     k = fill * S / m.height
     m = m.resize((round(m.width * k), round(m.height * k)), Image.LANCZOS)
     ox, oy = (S - m.width) // 2, (S - m.height) // 2
     a = np.asarray(m.getchannel("A"), np.float32) / 255
-    shade = np.clip(np.asarray(m.getchannel("R"), np.float32) / 208, 0.72, 1.08)[..., None]
-    v = np.linspace(0, 1, m.height, dtype=np.float32)[:, None, None]
-    lo, mid, hi = (np.array(c, np.float32) for c in t["mark"])
-    col = np.where(v < 0.5, lo + (mid - lo) * (v / 0.5), mid + (hi - mid) * ((v - 0.5) / 0.5))
-    col = np.broadcast_to(col, (m.height, m.width, 3)) * shade
+    shade = np.clip(np.asarray(m.getchannel("R"), np.float32) / 208, 0.82, 1.0)[..., None]
+    col = np.broadcast_to(np.array(t["mark"], np.float32), (m.height, m.width, 3)) * shade
     mk = Image.fromarray(np.dstack([np.clip(col, 0, 255), a * 255]).astype(np.uint8), "RGBA")
-    glow = Image.new("RGBA", (S, S), t["glow"] + (0,))
-    ga = Image.new("L", (S, S), 0)
-    ga.paste(m.getchannel("A").point(lambda q: q * 0.55), (ox, oy))
-    glow.putalpha(ga.filter(ImageFilter.GaussianBlur(S * 0.03)))
-    im = Image.alpha_composite(im, glow)
     im.alpha_composite(mk, (ox, oy))
     if rounded:
         r = Image.new("L", (S, S), 0)

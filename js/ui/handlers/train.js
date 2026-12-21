@@ -18,7 +18,7 @@ import {toKg} from "../../units.js";
 import {dfmt, num, r1, today, uid} from "../../util.js";
 import {ACT, addExercise, askConfirm, askText, closeSheet, openSheet, val} from "../actions.js";
 import {grow} from "../more.js";
-import {goBack, pushNav} from "../nav.js";
+import {goBack, pushNav, resetNav} from "../nav.js";
 import {setPeek} from "../datebar.js";
 import {render} from "../render.js";
 import {tap, toast, V} from "../view.js";
@@ -210,6 +210,10 @@ function register(){
     if(!k.length&&typeof document!=="undefined"){var sec=document.getElementById("leftout"),nx=sec&&sec.nextElementSibling,ls=nx&&nx.nextElementSibling;
       if(ls&&ls.matches("[data-leftout]"))ls.remove();if(nx&&nx.matches("p.sub"))nx.remove();if(sec)sec.remove();}
     toast(t("{ex} put back. New plans can choose it again.").replace("{ex}",exName(D.unskip)));return;});
+  /* The Today card's food line: Food, and that line not shown on Training again today. */
+  key("foodnote",function(D){var td=today(),fs=S.prefs.foodSeen&&S.prefs.foodSeen.d===td?S.prefs.foodSeen:{d:td,k:[]};
+    if(fs.k.indexOf(D.foodnote)<0)fs.k.push(D.foodnote);S.prefs.foodSeen=fs;saveDB();
+    resetNav();V.tab="food";V.fdate=null;V.train="days";render();window.scrollTo(0,0);return;});
   key("train",function(D){if(V.sheet)closeSheet();pushNav();V.tab="train";V.train=D.train;render();window.scrollTo(0,0);return;});
   key("day",function(D){pushNav();V.dayId=D.day;V.train="day";render();return;});
   /* A template asks whether to start on it now (the default) or only add your copy

@@ -32,13 +32,14 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
      the intro short or off switched its animations mid-way. The fourth part of the key:
      "0" no intro, "b" the short one, else the full one; and none on a reload in the same
      session (app.js coldStart). */
-  var seen=false;try{seen=!!sessionStorage.getItem("bunyan:seen");}catch(e){}
-  /* Once a day (owner, 18 Dec: the app should be as quick to open as the version made
-     in Claude): the full intro on the day's first open, straight in after that. The day
-     is the phone's own, kept under bunyan:introday. */
-  var nw=new Date(),day=nw.getFullYear()+"-"+(nw.getMonth()+1)+"-"+nw.getDate(),today=false;
-  try{today=localStorage.getItem("bunyan:introday")===day;}catch(e){}
-  if(seen||today||l[3]==="0")d.classList.add("nosplash");else{try{localStorage.setItem("bunyan:introday",day);}catch(e){}if(l[3]==="b")d.classList.add("spbrief");
+  /* A fresh launch only (owner, 21 Dec: "the Bunyan start could appear normally if the app
+     was completely closed and reopened, but if it was in the recent apps it should get back
+     to the opened app"): a document loaded by navigation plays it; a reload (an update
+     taking over, a crash recovery) does not. Coming back from the app switcher loads
+     nothing, so the app is simply where it was. sessionStorage is not used: an iPhone can
+     keep it across closing the app, which skipped the intro on a real cold start. */
+  var seen=false;try{var nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];seen=!!nv&&nv.type!=="navigate";}catch(e){}
+  if(seen||l[3]==="0")d.classList.add("nosplash");else{if(l[3]==="b")d.classList.add("spbrief");
     /* The intro is dark in every mode (owner, 30 Nov: in light mode the status bar and
        the foot of the screen showed the light ground around it). Until it starts to fade,
        the page ground and the status bar take the artwork's black; js/app.js liftSplash
@@ -276,7 +277,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --mac-p:#F2F2F2; --mac-c:#A3A3A3; --mac-f:#666666;
   --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
   --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
-  --scrim:rgba(0,0,0,.6); --img-tone:grayscale(1) contrast(1.05); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --scrim:rgba(0,0,0,.6); --img-tone:grayscale(1) sepia(.55) saturate(1.25) brightness(1.12) contrast(1.05); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
   --bg-rgb:18,18,18; --accent-rgb:242,242,242; --accentHi-rgb:242,242,242; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
   --fig-tone:grayscale(1) contrast(1.05);
 }
@@ -294,7 +295,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --mac-p:#292929; --mac-c:#737373; --mac-f:#A3A3A3;
   --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
   --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
-  --scrim:rgba(0,0,0,.32); --img-tone:grayscale(1) contrast(1.04); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
+  --scrim:rgba(0,0,0,.32); --img-tone:grayscale(1) sepia(.55) saturate(1.25) brightness(1.08) contrast(1.04); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
   --bg-rgb:247,247,247; --accent-rgb:41,41,41; --accentHi-rgb:41,41,41; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
   --fig-tone:grayscale(1) contrast(1.04);
 }
@@ -459,11 +460,12 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    filter with var(--img-tone) too. */
 :where(img[src$="intro.jpg"],img[src$="rest-swirl.jpg"],.tcover img,#splash .sp-art){filter:var(--img-tone)}
 /* The mark (js/ui/art.js markArt, and the splash's): mark.png is only its shape, a mask,
-   filled with the theme's own colours from its highlight down into its deep accent, so
+   filled flat with the theme's accent, so
    it is exactly the theme's in every theme and mode, not a tint of the red. A glow or a
    fade goes on the span around it: on the shape itself the mask would cut it off. */
 .mk{display:block;width:100%;aspect-ratio:1;
-  background:linear-gradient(172deg,var(--accentHi) 8%,var(--accent) 52%,var(--accent-deep));
+  /* one colour, the theme's accent (owner, 21 Dec: the logo to match the colour system) */
+  background:var(--accent);
   -webkit-mask:url(mark.png) center/contain no-repeat;mask:url(mark.png) center/contain no-repeat}
 /* The big figures — a day's calories, a tile's number, a record — take the theme's
    highlight: Glacier Blue in Red, white in Blue and Sage; plain text in light. */
@@ -997,6 +999,9 @@ html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height v
    its height and place, the keyboard covers its foot, and its list makes room at its end
    (--kbh, view.js) so the last row can still be scrolled above the keys. */
 .sheet:has(>.sheetbox.srch){top:0;height:100%}
+/* A tall sheet under the keypad (js/ui/keypad.js over): it keeps its place and height and
+   scrolls inside, with room at its end for its last field and its button above the keys. */
+html.kpad-over .sheetbox[data-kpfix]{padding-bottom:calc(var(--kbh,0px) + 28px)}
 /* Sheets clip, never slide sideways. Even with the food row fixed, one long food or
    exercise name would reproduce the "corrupted sheet" report. */
 .sheetbox{overflow-x:hidden;background:var(--bg);width:100%;max-width:560px;margin:0 auto;
@@ -2207,7 +2212,7 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .tgrid .tpc-m{flex-direction:column;align-items:flex-start;gap:6px;white-space:nowrap}
 .tcover{position:relative;display:block;height:100px;flex:0 0 100px}
 .tcover img{width:100%;height:100%;object-fit:cover;display:block}
-.tcover::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.tcover::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.18)}
 /* ---- Program covers (js/ui/cover.js) -------------------------------------------
    A program without a photograph is drawn from its own week: one column per day, one
    block per exercise, the top course in the accent, rest days a single low course.
@@ -4383,7 +4388,8 @@ html[data-palette] .sess .wexl.stg{margin-bottom:var(--s2)}
 .stg-m .fig3d-still{grid-template-columns:1fr}
 .stg-m .fig3d-still figcaption,.stg-m .fig3d-play{display:none}
 .stg-t{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
-.wexl.stg .ex-name{font-size:21px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.wexl.stg .ex-name{font-size:21px;line-height:1.15;display:flex;align-items:center;gap:var(--s2);min-width:0}
+.wexl.stg .ex-name .ex-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-width:0}
 .wexl.stg .wexl-s{font-size:14px}
 .stg-dose{display:block;margin:0;padding:var(--s1) 0;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;line-height:1.35;text-align:start;min-height:var(--hit);
   text-decoration:underline dotted var(--dim);text-underline-offset:4px}
@@ -4874,6 +4880,11 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 
 /* ---- Edit a logged workout (sheets.js "sessedit") ---------------------------------- */
 .se-top{margin-bottom:14px}
+/* A tempo's four parts, each with its seconds (sheets.js tempoRows). */
+.se-tempo{margin:var(--s2) 0 var(--s4)}
+.se-tempo .item{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.se-tempo .item b{font-weight:700}
+#sheet .shsub+.se-h,#sheet .se-tempo+.se-h{margin-top:var(--s5)}
 .se-k{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accentHi)}
 .se-top h2{margin:4px 0 12px;font-size:24px}
 .se-date{display:inline-flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:var(--rpill);
@@ -5245,6 +5256,11 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .libhero .shk{margin-bottom:4px}
 .libhero h1{font-size:30px}
 .libq{margin-bottom:0}
+/* On the plan page's Exercises tab there is no card round it: room under it before the filters (owner, 21 Dec). */
+.libtab{margin-bottom:var(--s4)}
+/* Height in inches: its feet and inches beside the label (views/assess.js). */
+.ashft{margin-inline-start:var(--s2);font-weight:700;color:var(--text)}
+.libtab .libq{margin-bottom:0}
 .libq input{height:52px;border-radius:var(--rpill);padding-inline:46px 46px;font-size:16px;background:var(--bg);
   -webkit-appearance:none;appearance:none}
 .libq input::-webkit-search-cancel-button,.libq input::-webkit-search-decoration{-webkit-appearance:none;display:none}
@@ -7060,7 +7076,10 @@ details.zcard[open]>summary{margin-bottom:var(--s2)}
    and Habits' first cards had their own top margins, 8 and 24 px, so a swipe in or out
    of them moved the page under the bar and the browser's scroll anchoring moved the bar). */
 #app .psec[data-pswipe="ptab"]{overflow-anchor:none}
-#app .psec[data-pswipe="ptab"]>:first-child{margin-top:0}
+#app .psec[data-pswipe="ptab"]>:first-child,
+/* the swipe's copy of the next view too (owner, 21 Dec: Habits' heading came in 24 px low
+   on the copy and jumped up as it landed) */
+#app.peek>.psec>:first-child{margin-top:0}
 /* A list to tick in the assessment (3.37: the health questions, conditions, the squat check):
    one card, rows with a hairline between, the name at the start, a check at the end. */
 .aslist{border-radius:var(--r4);background:var(--raised);overflow:hidden}
@@ -7091,7 +7110,7 @@ details.asparts-d[open]>summary .asfm-c{transform:rotate(90deg)}
 .sess .ss-name .num{font-variant-numeric:tabular-nums}
 .sess .ss-fin{flex:none;height:40px;padding:0 var(--s4);border-radius:var(--rpill);border:0;background:var(--color-action-fill);color:var(--onAccent);font:inherit;font-size:15px;font-weight:700}
 /* ⓘ beside the exercise's name (3.37). */
-.sess .ex-name .ib-in{display:inline-grid;vertical-align:middle;width:34px;height:34px;margin-inline-start:var(--s2);position:relative;top:-2px}
+.sess .ex-name .ib-in{display:inline-grid;flex:none;vertical-align:middle;width:34px;height:34px;margin-inline-start:0;position:relative}
 .sess .ex-name .ib-in svg{width:19px;height:19px}
 /* Two wheels side by side (the finish page's duration). */
 .whl-2{display:flex;gap:var(--s3)}
