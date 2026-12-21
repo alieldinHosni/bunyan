@@ -7019,7 +7019,7 @@ await test("Exercises tab (owner, 21 Dec): room between the search and the filte
 });
 await test("Height in cm or in inches (owner, 21 Dec): ft · in turns the field and its ruler to inches with feet and inches beside it, kept in centimetres; back to cm the same height",async page=>{
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
-    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:30,height:175,weight:80});V.asd.step=A.STEPS.indexOf("you");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:30,height:175,weight:80});V.asd.step=A.STEPS.indexOf("height");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
   await page.tap('#app [data-sethunit="in"]');await pause(page,300);
   eq(await page.evaluate(()=>[document.getElementById("as_height").value,document.getElementById("as_hft").textContent,document.querySelector('.asrul[data-rul="as_height"]').getAttribute("data-max")]),["69","5\u2032 9\u2033","90"],"69 in, 5′ 9″, an inch ruler");
   await page.fill('#as_height','72');await pause(page,200);
