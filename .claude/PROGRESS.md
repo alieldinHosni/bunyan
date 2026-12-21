@@ -5958,3 +5958,62 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - **Tabs inside a sheet swipe** (js/ui/paneswipe.js): the exercise's About · History · Progress and the timer's Countdown · Stopwatch. The pane follows the finger and changes past a fifth of its width or on a flick. Either way, the new one slides in from its side. A vertical drag stays a scroll.
 - **No sentences:** under Steps and Morning weight; under the cool-down; under the timer; under pull-ups' sets (the box says Added weight); and on Progress, the weigh-in hint, the challenges footnote and the sets-per-muscle line.
 - **Tests:** the workout helpers use Finish and ⌄. The tests that described the figure on the stage, the ✕ question, the five header controls and the removed sentences now describe this. New tests cover the swipes.
+
+## One library and the Training menu (3.38, owner 20 Dec)
+
+- The plan page has three tabs: My program · Programs · Exercises (`TPLAN` in
+  js/ui/views/train.js, `PTABS.tplan` in js/app.js). Exercises is the library itself
+  (`libSearch()` + `libBody()`, shared with the standalone library page `vLibrary`).
+  Programs keeps your programs, the templates and the bodyweight pills (`bwPage()`).
+- Templates are a two-column grid of square tiles (`.tgrid` in index.html), not a
+  sideways row. The template hint line and the "all in one place" line are gone.
+- Training menu: a clipboard button beside the avatar on Training opens sheet
+  `trainmenu` (js/ui/sheets.js) with My program, Programs, Exercises, Favourites and Log
+  cardio. `key("train")` now closes an open sheet first.
+- The plan-page guide says "Three tabs" (tour v4).
+- Test: "Library (3.38)" replaces "Programs & exercises".
+- Progress views (owner, 20 Dec: Overview ↔ Strength and Strength ↔ Habits bounced the
+  bar): Overview's first card had an 8 px top margin and Habits' 24 px, Strength and Body
+  none, so the page moved under the held header and scroll anchoring moved the header.
+  The first child of `.psec[data-pswipe="ptab"]` has no top margin and the pane has
+  `overflow-anchor:none`. Test: "Progress views (owner, 20 Dec …)".
+- Minimise (owner, 20 Dec, from the other app's screenshots): the workout's ⌄ drops a
+  solid still copy of the workout straight down off the screen (handlers/session.js
+  `minimise`, 320 ms) over Training, and the workout bar (js/ui/wbar.js) now shows on
+  Training too when the workout is put away (V.train "hub"), rising in from under the
+  dock (`.wbar.rise`). The bar ends in a round play button and resumes (data-continue)
+  rather than going to the tab; the workout comes back up from below (`riseIn`).
+  Reduced motion: no movement. Test: "Minimise (owner, 20 Dec …)".
+- Discard (owner, 20 Dec): off the workout's ⋯ sheet. The Finish question (sets left)
+  carries a red "Discard workout" line (askConfirm alt → ACT.askdiscard → the red
+  "Discard this workout?"); nothing logged, Finish already is the discard question; the
+  finish page keeps its Discard. Test: "Discard (owner, 20 Dec) …".
+- Assessment focus (owner, 20 Dec): Full body (no pick) lights the whole figure; chips
+  smaller and the figure held to the height left, so chips, figure and "Parts of a muscle"
+  fit one phone screen. A part with no shape of its own lights its muscle (bodymap.js
+  classes; new shapes for front/rear delts and forearm flexors/extensors). A muscle's row
+  picture is lit when picked, shaded when not, and faces the side its pick is on, flipping
+  over (`.bmflip`) when a pick moves it. Test updated in "Assessment look (3.35)".
+- Assessment, one question a page (owner, 20 Dec, from the other app): STEPS gains
+  "lapse" (Training lately, after level) and "stress" (after sleep), each as cards. A
+  single choice (AUTO in views/assess.js: level, lapse, gear, job, sleep, stress) shows
+  its pick, then moves on after 280 ms; Back returns with the pick kept; lists and
+  multi-choice wait for Next. Test: "Assessment, one question a page …".
+- Days a week, Recommended (owner, 20 Dec): read from the training status you are at now:
+  mostly off for months trains a status down (advanced → intermediate → beginner), on
+  and off makes an advanced lifter intermediate (KB.frequency, acute-variables). The book
+  gives no frequency by goal, so the goal does not move it. Test: "Days a week, Recommended …".
+- Exercise sheet (owner, 20 Dec): About/History/Progress by tap only (the 3D figure's drag
+  swiped tabs). Progress is four cards — estimated max, heaviest, best set, most reps
+  (prIn gains `mr`) — each saying "No data yet" where it has none, a line when it has
+  nothing; the chart shows for any lift with an estimated max (it was weighted lifts only,
+  so pull-ups at body weight showed an empty tab). Test: "Exercise Progress tab …".
+- Weigh-in and steps with the keypad (owner, 20 Dec: glitches with the keyboard open):
+  − and + change only the field (no redraw), the keypad keeps the field's focus through
+  their tap, and on a touch screen the two fields are marked for the app's keypad in their
+  markup, so the phone's keyboard can never come up first. Test: "Weigh-in with the keypad up …".
+- Opening the library from a bodyweight pill scrolls to the top first (it opened mid-page).
+- Page entrance (owner, 20 Dec: "Preview the day … flashes", and the dock's Train back):
+  render.js pageMove came in from opacity 0, so the screen was empty for a few frames; on
+  a light ground that read as a flash. It now comes up from 0.55, in place, over 200 ms
+  (no sideways nudge, which WebKit would draw in place for a frame and then jump).

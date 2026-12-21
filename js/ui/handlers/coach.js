@@ -23,7 +23,7 @@ import {fromEl, land} from "../chatmotion.js";
 import {render} from "../render.js";
 import {toast, V} from "../view.js";
 import {VERSION} from "../../version.js";
-import {buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, stageRun, STAGES, STEPS, youBad, youOk, youWhy} from "../views/assess.js";
+import {AUTO, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, stageRun, STAGES, STEPS, youBad, youOk, youWhy} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, GOALS, goalsOf} from "../../data/goals.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
 import {focusMuscles} from "../../data/parts.js";
@@ -257,6 +257,8 @@ function openMealPlan(prefs){
 /* What this module answers. app.js calls register() once, at boot, in the order
    the branches are tried in (see registry.js). */
 ACT.smartoff=function(){smartStop().then(function(){toast(t("Smart coach off. The download is removed."));});};
+/* The pause between a single choice's tap and the next question: long enough to see it picked. */
+var autoT=0,AUTO_MS=280;
 function register(){
   /* The assessment, from Explore, Home or Profile: a fresh draft from what is saved. */
   key("setup",function(){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftFrom();
@@ -278,7 +280,12 @@ function register(){
     if(af==="gear")V.asd.gearx=null;
     /* The main goal is not also one of the others. */
     if(af==="goal"&&V.asd.goals2)V.asd.goals2=V.asd.goals2.filter(function(k){return k!==av;});
-    render();return;});
+    render();
+    /* A page's one choice, tapped: the pick shows, then the next question (owner, 20 Dec, as
+       the other app does it). Not if the page changed in the meantime. */
+    if(AUTO[af]){var at=V.asd.step,ad=V.asd;clearTimeout(autoT);
+      autoT=setTimeout(function(){if(V.assess&&V.asd===ad&&ad.step===at&&!V.sheet)asNext();},AUTO_MS);}
+    return;});
   /* The goal list: the first picked is the main goal, up to two more (views/assess.js). */
   on(function(D){return D.asgoal!==undefined&&V.asd;},function(D){
     var k=D.asgoal,a=V.asd,list=goalsOf({goal:a.goal,goals2:a.goals2}),at=list.indexOf(k);
@@ -322,7 +329,8 @@ function register(){
     if(f==="wd"&&ml.length>6){ml.splice(ml.indexOf(v),1);toast(t("Six days at most: keep one for rest."));return;}
     if(f==="wd"||f==="nolift"||f==="focus"||f==="goals2")V.asd.split=null;
     render();return;});
-  on(function(D){return D.asnext&&V.asd;},function(){
+  on(function(D){return D.asnext&&V.asd;},function(){clearTimeout(autoT);asNext();return;});
+  function asNext(){
     var a=V.asd;
     /* Leaving the first run's welcome for the questions: a reopened app starts on them. */
     if(STEPS[a.step]==="intro"){V.welAt=0;if(!S.onboarded&&!S.prefs.welcomed){S.prefs.welcomed="plan";saveDB();}}
@@ -334,15 +342,14 @@ function register(){
     a.step=a.only?STEPS.indexOf("result"):Math.min(STEPS.length-1,a.step+1);
     if(STEPS[a.step]==="result"&&!S.onboarded&&!a.done){firstBuild(a);return;}
     render();window.scrollTo(0,0);
-    if(STEPS[a.step]==="result"&&!FOODDB)loadFoods(function(){render();});
-    return;});
+    if(STEPS[a.step]==="result"&&!FOODDB)loadFoods(function(){render();});}
   /* The welcome's other way on: a plan of their own, copied in (views/timport.js). */
   key("welimport",function(){S.prefs.welcomed="import";saveDB();V.assess=false;V.asd=null;resetNav();V.tab="train";V.train="days";V.tdate=null;
     render();window.scrollTo(0,0);V.tp=null;V.tierr="";V.tibusy=false;openSheet("timport");return;});
   /* Not set up, on the Today card: set aside for a week (todayPlan); Coach keeps it. */
   key("setuplater",function(){var b=S.setupLater;S.setupLater=addDaysISO(today(),7);saveDB();render();
     toast(t("Set aside for a week. The assessment is in Coach any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
-  on(function(D){return D.asback&&V.asd;},function(){var a=V.asd;
+  on(function(D){return D.asback&&V.asd;},function(){clearTimeout(autoT);var a=V.asd;
     /* One question on its own: back from the plan is the question; back from the question is out. */
     if(a.only){if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(a.only);render();window.scrollTo(0,0);}else goBack();return;}
     a.step=Math.max(0,a.step-1);render();window.scrollTo(0,0);return;});

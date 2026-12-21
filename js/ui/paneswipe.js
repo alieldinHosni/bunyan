@@ -4,7 +4,7 @@
 
    A sheet's tabbed content sits in a pane: <div class="swpane" data-swpane="ATTR"
    data-swtabs="a,b,c" data-swcur="b">, where ATTR is the data attribute of the tab buttons
-   above it (exdtab, tmrmode). A finger that moves sideways more than down takes the pane:
+   above it (tmrmode; the exercise sheet is tap only since 20 Dec). A finger that moves sideways more than down takes the pane:
    it follows the finger (held back at either end), and let go past a fifth of its width,
    or flicked, the tab beside it is tapped, as a tap on its button would. Otherwise it goes
    back. However the tab changes, by a swipe or by a tap, the new pane comes in from the

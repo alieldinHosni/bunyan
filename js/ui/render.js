@@ -126,14 +126,21 @@ function pageMoveOf(moved,view){
    cards' blur, the flash of 3 Nov; since 3.33 #app has no frosting in any theme.) The
    page is held clear by its own style until the animation has it, so the one frame
    WebKit draws before an animation starts shows nothing rather than the page in place. */
-var PG_NUDGE=24,PG_IN=220;
+/* Owner, 20 Dec: "Preview the day … flashes", and the dock's Train back the same: from
+   clear, the screen was empty for a few frames between the old page and the new, which on
+   a light ground reads as a flash. Now the new page is never gone: it comes up from part
+   seen, in place (a nudge from the side would be drawn in place for WebKit's first frame
+   and then jump). Nothing copied, nothing moves sideways. */
+var PG_FROM=0.55,PG_IN=200;
 function pageMove(appEl,dir){
-  var side=document.documentElement.getAttribute("dir")==="rtl"?-1:1,dx=dir*side*PG_NUDGE;
-  if(!appEl.animate)return;
+  if(!appEl.animate||!dir)return;
   /* Its first screen's pictures fetched now, not when lazily scrolled to: they come in with it. */
   firstScreenImgs(appEl);
-  appEl.style.opacity="0";
-  var a=appEl.animate([{opacity:0,transform:"translateX("+dx+"px)"},{opacity:1,transform:"none"}],{duration:PG_IN,easing:PG_EASE});
+  /* And any drawn into it a moment later (a list's pictures put in once checked): asked
+     for while it comes in, not left lazy. */
+  requestAnimationFrame(function(){firstScreenImgs(appEl);});setTimeout(function(){firstScreenImgs(appEl);},PG_IN/2);
+  appEl.style.opacity=String(PG_FROM);
+  var a=appEl.animate([{opacity:PG_FROM},{opacity:1}],{duration:PG_IN,easing:PG_EASE});
   var end=function(){appEl.style.opacity="";};
   a.onfinish=end;a.oncancel=end;setTimeout(end,PG_IN+200);}
 /* The pictures within the first screen of a page, asked for now rather than lazily. */

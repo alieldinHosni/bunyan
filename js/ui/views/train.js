@@ -294,10 +294,10 @@ function vTrain(){
    programs, templates and the exercise library on one page (owner, 3 Nov: "the exercise
    page could be inside Programs"). Two tabs, swiped between (js/ui/exswipe.js); back
    returns to Training. An old route to "exercises" lands on Programs at the library. */
-var TPLAN=[["program","My program"],["programs","Programs & exercises"]];
+/* Three tabs (owner, 19 Dec, the other app's Library): your program, the programs to pick
+   from, and every exercise, swiped between. */
+var TPLAN=[["program","My program"],["programs","Programs"],["exercises","Exercises"]];
 function vTrainPlan(){
-  if(V.tplan==="exercises"){V.tplan="programs";
-    setTimeout(function(){var x=document.getElementById("pex");if(x)x.scrollIntoView({block:"start"});},0);}
   var ts=TPLAN.some(function(x){return x[0]===V.tplan;})?V.tplan:"program",sp=split();
   /* Workout settings is the gear at the top right, as in a phone's own apps. */
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
@@ -305,7 +305,7 @@ function vTrainPlan(){
    +'<p class="dsub">'+esc(sp?schedLine(sp):t("No program yet"))+'</p>';
   h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs",label:t("Training plan"),key:"tplan"});
   h+='<div class="psec" data-pswipe="tplan" data-k="psec-'+ts+'">'
-   +(ts==="programs"?programsPage()+exercisesPage():builderBody(sp,S.activeProgram,true))+'</div>';
+   +(ts==="programs"?programsPage()+bwPage():ts==="exercises"?'<div class="libtab">'+libSearch()+'</div>'+libBody():builderBody(sp,S.activeProgram,true))+'</div>';
   return h;}
 /* How the program falls in a week, in words: its weekdays, or "in rotation". */
 function schedLine(sp){
@@ -520,8 +520,8 @@ function programsPage(){
   var h="";
   h+=programsList();
   var tpls=allSplits().filter(function(o){return !editSplit(o.id);});
-  h+='<div class="tsec"><h2 class="tsec-h">'+t("Templates")+'</h2><span class="dhint">'+t("Use one to get your own copy")+'</span></div>'
-   +'<div class="tscroll">';
+  h+='<div class="tsec"><h2 class="tsec-h">'+t("Templates")+'</h2></div>'
+   +'<div class="tgrid">';
   tpls.forEach(function(o){
     var days=o.days.filter(function(d){return d.ex.length;}).length,lvl=levelOf(o.id);
     h+='<button class="tprog-card" data-preview="'+o.id+'">'+splitCover(o)
@@ -531,12 +531,8 @@ function programsPage(){
      +(lvl?'<span class="tchip">'+t(lvl)+'</span>':'')+'</span></span></button>';});
   return h+'</div>';}
 /* Under the programs: the library, favourites, and bodyweight work by area. */
-function exercisesPage(){
-  var h='<div class="tsec" id="pex"><h2 class="tsec-h">'+t("Exercises")+'</h2></div><div class="ttiles">'
-   +'<button class="ttile" data-train="library">'+art("barbell",{cls:"btn-art"})+'<span class="ttile-i" aria-hidden="true"><span class="ico ico-search"></span></span>'
-   +'<span class="ttile-n">'+t("Exercise Library")+'</span><span class="ttile-s">'+fmtN(LIB.length)+' '+t("exercises")+'</span></button>'
-   +'<button class="ttile" data-train="favs">'+art("star",{cls:"btn-art"})+'<span class="ttile-i" aria-hidden="true"><span class="ico ico-star"></span></span>'
-   +'<span class="ttile-n">'+t("Favourites")+'</span><span class="ttile-s">'+S.favs.length+' '+t(S.favs.length===1?"exercise":"exercises")+'</span></button></div>';
+function bwPage(){
+  var h='';
   /* Each pill opens the library on that muscle, bodyweight only; the last is the
      bodyweight program. */
   var bw={};
@@ -550,7 +546,7 @@ function exercisesPage(){
 /* Every program you own. The active one opens My Program; the others their builder. */
 function programsList(){
   var mine=S.activeProgram,us=S.programs||[];
-  var h='<div class="tsec bphead"><div><h2 class="tsec-h">'+t("My programs")+'</h2><p class="bphead-s">'+esc(t("Your training routines, all in one place."))+'</p></div>'
+  var h='<div class="tsec bphead"><div><h2 class="tsec-h">'+t("My programs")+'</h2></div>'
    +'<button class="btn sm bcreate" data-newsplit="1">'+PLUS+'<span>'+esc(t("Create"))+'</span></button></div><div class="drows">';
   us.forEach(function(sp){
     var tr=sp.days.filter(function(d){return d.ex.length;}).length,on=mine===sp.id;
@@ -805,7 +801,15 @@ function kindWords(l){
   var k=KINDWORD[l[5]]?l[5]:PLYO.test(l[0])?"Plyometric":"";
   return k?" "+k+" "+t(k):"";}
 function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" "+t(l[2])+kindWords(l)+" "+alsoKnown(l[0]);}
-function vLibrary(){
+/* The library's search, filters and list (owner, 19 Dec: one Library, as the other app's):
+   on its own page (vLibrary, from a link) and as Training plan's Exercises tab. */
+function libSearch(){
+  return '<div class="libq"><span class="ico ico-search" aria-hidden="true"></span>'
+   +'<input id="exq" type="search" placeholder="'+t("Search exercises, muscles, gear")+'\u2026" '
+   +'value="'+esc(V.exq)+'" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"'
+   +' aria-label="'+t("Search exercises, muscles, gear")+'">'
+   +(V.exq?'<button class="libq-x" data-clearexq="1" aria-label="'+t("Clear")+'">✕</button>':'')+'</div>';}
+function libBody(){
   var q=V.exq.trim().toLowerCase();
   /* Which exercises (owner, 19 Dec): all of them, the ones done before, or the favourites. */
   var exw=V.exw==="done"||V.exw==="favs"?V.exw:"all",done={};
@@ -818,18 +822,7 @@ function vLibrary(){
         && (V.exe==="All"||l[2]===V.exe)
         && (!V.exd||l[4]===V.exd)
         && (!q||tokenMatch(q,exHay(l)));});
-  var h=backBar();
-  h+='<div class="libhero">'+markArt("libhero-art")
-   +'<div class="libhead"><div><span class="shk">'+t("Training")+'</span><h1>'+t("Exercise Library")+'</h1>'
-   +'<p class="sub">'+fmtN(LIB.length)+' '+t("exercises")+'</p></div>'
-   +'<button class="icobtn" data-train="favs" aria-label="'+t("Favourites")
-   +(S.favs.length?' ('+S.favs.length+')':'')+'">'
-   +'<span class="ico ico-star" aria-hidden="true"></span></button></div>'
-   +'<div class="libq"><span class="ico ico-search" aria-hidden="true"></span>'
-   +'<input id="exq" type="search" placeholder="'+t("Search exercises, muscles, gear")+'\u2026" '
-   +'value="'+esc(V.exq)+'" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"'
-   +' aria-label="'+t("Search exercises, muscles, gear")+'">'
-   +(V.exq?'<button class="libq-x" data-clearexq="1" aria-label="'+t("Clear")+'">✕</button>':'')+'</div></div>';
+  var h='';
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
   h+='<div class="libfilters" role="group" aria-label="'+t("Show")+'">'+[["all","All"],["done","Done before"],["favs","Favourites"]].map(function(x){
@@ -864,6 +857,17 @@ function vLibrary(){
     '<button class="btn" data-customex="1">'+t("Add it yourself")+'</button>');
   return h;}
 
+function vLibrary(){
+  var h=backBar();
+  h+='<div class="libhero">'+markArt("libhero-art")
+   +'<div class="libhead"><div><span class="shk">'+t("Training")+'</span><h1>'+t("Exercise Library")+'</h1>'
+   +'<p class="sub">'+fmtN(LIB.length)+' '+t("exercises")+'</p></div>'
+   +'<button class="icobtn" data-train="favs" aria-label="'+t("Favourites")
+   +(S.favs.length?' ('+S.favs.length+')':'')+'">'
+   +'<span class="ico ico-star" aria-hidden="true"></span></button></div>'
+   +libSearch()+'</div>';
+  return h+libBody();}
+
 /* ---- programs: the ready-made splits (fixed) and yours (editable) -------------
    Ready-made splits cannot be changed or deleted, only previewed and adopted. Yours
    open in the builder, and each has an ✕ that deletes it after one question. */
@@ -887,7 +891,7 @@ function builderBody(sp,id,inline){
   /* On the plan page the page's own title and line say what the program is: here only its
      name, to rename, and what it holds. */
   /* The name, to rename, with what it holds under it; beside it, as icons (owner, 3 Nov),
-     switching to another program (the Programs & exercises tab) and sharing this one. */
+     switching to another program (the Programs tab) and sharing this one. */
   if(inline){var shareable=sp.days.some(function(d){return d.ex.length;});
     h+='<div class="bname"><div class="bname-l"><button class="dname" data-renamesplit="'+id+'" aria-label="'+esc(t("Rename program"))+': '+esc(planName(sp.name))+'">'
     +'<h2 class="bname-t">'+esc(planName(sp.name))+'</h2><span class="ico ico-edit" aria-hidden="true"></span></button>'
@@ -978,7 +982,7 @@ function builderBody(sp,id,inline){
      +'</details>';
   /* On the plan page nothing trails the program but where it is in its training block,
      folded, at the foot (owner, 3 Nov). Switch and share are icons by the name, Workout
-     settings the gear at the top, Copy in a program on the Programs & exercises tab. */
+     settings the gear at the top, Copy in a program on the Programs tab. */
   if(active&&inline)return h+phNote+blockCard();
   h+='<div class="dcta">'
    /* To another Bunyan user, as it is (owner, 27 Oct): js/engine/planshare.js. */
@@ -1055,4 +1059,4 @@ function vDay(){
   h+='</div>';
   return h;}
 
-export {builderBody, exercisesPage, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};

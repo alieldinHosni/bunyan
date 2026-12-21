@@ -83,7 +83,9 @@ function prevPerfIn(log,name){
       if(work.length)return {date:ss[i].date,sets:work};}
   } return null;}
 function prIn(log,name){
-  var best={w:0,e:0,vol:0,reps:0,date:null};
+  /* mr: the most reps in one working set, at any load (an exercise done at body weight has
+     no heaviest, but it has this). */
+  var best={w:0,e:0,vol:0,reps:0,mr:0,date:null};
   (log.sessions||[]).forEach(function(s){s.entries.forEach(function(e){
     if(e.name!==name)return;
     e.sets.forEach(function(x){
@@ -95,6 +97,7 @@ function prIn(log,name){
       if(!best.date)best.date=s.date;
       var ld=loadIn(log,name,w,s.date),er=e1RM(ld,r,x.rpe);if(er>best.e)best.e=er;
       if(ld*r>best.vol)best.vol=ld*r;
+      if(r>best.mr)best.mr=r;
     });});});
   return best;}
 

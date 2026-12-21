@@ -210,7 +210,7 @@ function register(){
     if(!k.length&&typeof document!=="undefined"){var sec=document.getElementById("leftout"),nx=sec&&sec.nextElementSibling,ls=nx&&nx.nextElementSibling;
       if(ls&&ls.matches("[data-leftout]"))ls.remove();if(nx&&nx.matches("p.sub"))nx.remove();if(sec)sec.remove();}
     toast(t("{ex} put back. New plans can choose it again.").replace("{ex}",exName(D.unskip)));return;});
-  key("train",function(D){pushNav();V.tab="train";V.train=D.train;render();window.scrollTo(0,0);return;});
+  key("train",function(D){if(V.sheet)closeSheet();pushNav();V.tab="train";V.train=D.train;render();window.scrollTo(0,0);return;});
   key("day",function(D){pushNav();V.dayId=D.day;V.train="day";render();return;});
   /* A template asks whether to start on it now (the default) or only add your copy
      to My programs; one of yours asks only whether to switch. */
@@ -295,8 +295,8 @@ function register(){
   key("showall",function(){V.showAll=!V.showAll;render();return;});
   key("bwsplit",function(){pushNav();V.tab="train";V.train="bodyweight";render();return;});
   key("bwcat",function(D){pushNav();V.tab="train";V.exm=D.bwcat==="All"?"All":D.bwcat;V.exe="Bodyweight";V.exq="";
-    V.train="library";render();return;});
-  key("bwdiff",function(D){pushNav();V.tab="train";V.exd=D.bwdiff;V.exe="Bodyweight";V.exm="All";V.exq="";V.train="library";render();return;});
+    V.train="library";window.scrollTo(0,0);render();return;});
+  key("bwdiff",function(D){pushNav();V.tab="train";V.exd=D.bwdiff;V.exe="Bodyweight";V.exm="All";V.exq="";V.train="library";window.scrollTo(0,0);render();return;});
   /* The exercise page's tabs: About, History, Progress. */
   key("exdtab",function(D){V.exdTab=D.exdtab;render();return;});
   key("exdetail",function(D){var nm5=D.exdetail;V.exsteps=false;V.exmiss=false;V.exdTab="about";

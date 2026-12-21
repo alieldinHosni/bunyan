@@ -80,6 +80,8 @@ function trainTop(){
       the comma to the wrong side ("Khalid ,صباح الخير"). Arabic takes its own comma. */
    +'<h1>'+esc(greeting())+(name?esc(S.prefs.lang==="ar"?"، ":", ")+'<bdi>'+esc(name)+'</bdi>':'')+'</h1></div>'
    +'<div class="hacts">'
+   /* The Training menu (3.38): every planning place one tap from Today. */
+   +'<button class="hbtn" data-sheet="trainmenu" aria-label="'+esc(t("Training menu"))+'">'+glyph("clipboard")+'</button>'
    /* No bell here (owner, 3 Nov: no two buttons for one job): the dock's Coach tab opens
       the same page and carries the same dot. */
    +'<button class="hbtn havatar" data-prof="1" aria-label="'+esc(t("Profile"))+'">'

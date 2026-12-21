@@ -34,7 +34,7 @@ var GUIDES={
     {sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training, Food, Coach and Progress."}]},
   /* Training's plan page (views/train.js vTrainPlan). */
   tplan:{name:"Training plan",steps:[
-    {sel:".psecs",v:3,h:"Two tabs",p:"My program is what you follow now. Programs & exercises has other programs, templates and the exercise library. Swipe left or right to switch."},
+    {sel:".psecs",v:4,h:"Three tabs",p:"My program is what you follow now. Programs has your other programs and the templates. Exercises is the library. Swipe left or right to switch."},
     {sel:".bname .dname",v:3,h:"The name",p:"Tap it to rename your program."},
     {sel:".bname-a",v:6,h:"Switch, copy in, share",p:"The arrows switch to another of your programs or a template. The arrow down copies a program in from a PDF, text or another Bunyan user; the arrow up shares this one."},
     {sel:".drows",v:3,h:"Your days",p:"Tap a day to add, remove or change its exercises."},
