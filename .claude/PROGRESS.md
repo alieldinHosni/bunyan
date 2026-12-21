@@ -6142,3 +6142,10 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   a cold start). tests/stress-webkit.mjs gains a WORKOUT SWIPE step that runs the
   owner's route in WebKit and logs what exswipe.js sees (target, pane, data-tswipe,
   bound, V state) so the iPhone engine's answer is known.
+- Root cause found: Training with a workout put away is short (it ends at Log cardio),
+  and #app is only as tall as its content. A swipe in the empty space between the cards
+  and the workout bar landed on <body>, outside every swipe pane, so nothing heard it.
+  Without a workout the page fills the screen, which is why it swiped there. exswipe.js
+  onStart: a touch on body/html is the live #app[data-tswipe]; a passive document
+  touchmove feeds onMove for a tab drag whose target is outside #app. Test: "A workout
+  put away, swiped below its short page…" (1040-tall screen; fails without the fix).

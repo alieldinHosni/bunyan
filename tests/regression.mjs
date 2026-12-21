@@ -7048,6 +7048,17 @@ await test("Bring up, folds (owner, 21 Dec: upper chest ticked then unticked clo
   await page.tap('.asfchips [data-asfm="Back"]');await pause(page,400);
   eq(await page.evaluate(()=>document.querySelector('.asparts-d').open),false,"closed by hand: stays closed when a chip is tapped");
 });
+await test("A workout put away, swiped below its short page (owner, 21 Dec, 3.42: the page ends at its cards, well above the workout bar, and a finger there landed on the ground, not the page): the swipe still goes to Food",async(page,env)=>{
+  await page.setViewportSize({width:390,height:1040});
+  await startWorkout(page);await page.tap('[data-sessmin]');await pause(page,1000);
+  const y=await page.evaluate(()=>{const a=document.getElementById("app").getBoundingClientRect().bottom,w=document.querySelector("#wbar .wbar").getBoundingClientRect().top;return Math.round((a+w)/2);});
+  eq(await page.evaluate(y=>{const e=document.elementFromPoint(200,y);return e===document.body;},y),true,"the finger is on the ground under the page");
+  const cdp=await env.ctx.newCDPSession(page);
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:330,y}]});
+  for(let i=1;i<=12;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:330-i*22,y:y+2}]});await page.waitForTimeout(16);}
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,900);
+  eq(await ev(page,"[V.tab,!!S.active]"),["food",true],"on to Food, the workout still running");
+},{prefs:{anim:true}});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");
