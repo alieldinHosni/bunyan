@@ -116,7 +116,7 @@ function mind(i){return SVG+'"0 0 32 32"><path d="M19.5 29v-3.6h3a2.2 2.2 0 0 0 
    carrying a load. */
 var JOB=[null,null,
   '<circle cx="10" cy="5.5" r="2.6"/><path d="M10 8.8v9.4M10 18.2l-1.8 9.8M10 18.2l1.8 9.8M10 11l4.4 3.6 2.6-.6M10 11l-2.6 4.4M17 14h12v14M17 14v14M17 18.5h12"/>',
-  '<circle cx="11.6" cy="8.6" r="2.6"/><rect x="16.2" y="2.4" width="11" height="8.4" rx="1.2"/><path d="M16.2 6.6h11M21.7 2.4v4.2M12 11.8l-.8 8.4M12.2 13l4.6-2.2M12.2 13.6l-3 3.4M11.2 20.2l3.2 4.2 1.2 4.6M11.2 20.2l-2.2 4.6-3.2 4.2M4 29.4h24"/>'];
+  '<path d="M8.4 6.6a3.6 3.6 0 0 1 7.2 0M7.2 6.6h9.6"/><path d="M9.4 7.4a2.6 2.6 0 0 0 5.2 0"/><rect x="16.4" y="11.4" width="11" height="8.8" rx="1.2"/><path d="M16.4 15.2h11M12.4 10.4l1.4 7.4M12.8 11.6l3.6 2.6M12.8 12.4l3.6 4.8M13.8 17.8l-4 3.6 1.4 7M13.8 17.8l4.2 3.8-.8 7.2M4 29.4h24"/>'];
 function job(i){return JOB[i]?SVG+'"0 0 32 32">'+JOB[i]+'</svg>':active(i);}
 /* Each goal as what it is. */
 var GOALTB={lose:"flame",recomp:"scale",gain:"muscle-bicep",strength:"barbell",athletic:"run-sprint",endurance:"heartbeat",mobility:"stretching",maintain:"apple"};
