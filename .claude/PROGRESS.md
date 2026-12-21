@@ -6348,4 +6348,4 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   The owner kept the hand-drawn ones for activity, the rest of the day, lifting
   experience and stress ("the old ones were better"), so those stay as in 3.50.
   The effort dial and the loaded bar on the finish page stay drawn here.
-  Physical work redrawn (owner, 21 Dec: "just change the circled one", then "still doesn't make sense"): a worker in a hard hat, knees bent, carrying a box in front with both arms, on the ground line.
+  Physical work redrawn (owner, 21 Dec: "just change the circled one", "still doesn't make sense", then "could be simple hammer and wall brick"): a hammer over a brick wall.
