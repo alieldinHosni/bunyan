@@ -396,7 +396,7 @@ function body(a){
     h+='<div class="asfbody">'+bodySvg(flit,"","asfig",tp("f"),tp("b"))
      +'<div class="asfbody-k" aria-hidden="true"><span>'+esc(t("Front side"))+'</span><span>'+esc(t("Back side"))+'</span></div></div>';
     var parted=fo.some(function(id){return id.indexOf(".")>0;});
-    h+='<details class="asparts-d"'+(parted||a.fparts?' open':'')+'><summary class="as-l">'+esc(t("Parts of a muscle"))+'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></summary>';
+    h+='<details class="asparts-d"'+(a.fparts!=null?(a.fparts?' open':''):(parted?' open':''))+'><summary class="as-l">'+esc(t("Parts of a muscle"))+'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></summary>';
     /* Each muscle a row with its own picture (js/data/bodymap.js, framed on its side and
        half of the body, the muscle lit) and what it is in plain words; a row opens to the
        muscle drawn larger and its parts as cards, each with its anatomical name, where
@@ -421,7 +421,7 @@ function body(a){
           +'<span class="asfm-s">'+esc(on?state:sub)+'</span></span>';
         var card=function(id,title,desc,sel){return '<button class="aspart'+(sel?' on':'')+'" data-asm="focus|'+esc(id)+'" aria-pressed="'+(sel?"true":"false")+'">'
           +'<span class="aspart-k" aria-hidden="true"></span><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></button>';};
-        return '<details class="asfm-d" name="asfm"'+((a.fopen===m)?' open':'')+'><summary class="asfm'+(on?' on':'')+(full?' full':'')+'">'+head
+        return '<details class="asfm-d" name="asfm" data-m="'+esc(m)+'"'+((a.fopen===m)?' open':'')+'><summary class="asfm'+(on?' on':'')+(full?' full':'')+'">'+head
           +'<span class="asfm-c-w">'+(on||!ps.length?'':'<span class="asfm-np">'+esc(t("{n} parts")).replace("{n}",'<bdi class="num">'+ps.length+'</bdi>')+'</span>')
           +'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></span></summary>'
           +'<div class="asfm-body"><div class="asfm-big">'+fig(m,lit,"big")+'</div><div class="asparts">'

@@ -6129,3 +6129,16 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   opening row as the rest, with its one card "All of it"; .asfm-k CSS removed.
 - Tests: engine (every part has its own geometry, each part of a muscle differs, the
   medius lights only its two pieces); regression "Bring up, parts (3.42…)".
+
+## Bring up folds; workout swipe in WebKit (3.43, owner 21 Dec)
+
+- Owner: ticking then unticking Upper chest closed "Parts of a muscle". It was drawn
+  open only while a part was picked (fparts was never set). handlers/coach.js now hears
+  `toggle` (capture) on `.asparts-d` (V.asd.fparts) and on each `.asfm-d` row (data-m →
+  V.asd.fopen), so what was opened or closed by hand stays so across renders. Test:
+  "Bring up, folds…".
+- Owner, 3.42 on the phone: the Training page still does not swipe to Food with the
+  workout bar showing. Chromium passes every route (⌄ then swipe; a dock tap then swipe;
+  a cold start). tests/stress-webkit.mjs gains a WORKOUT SWIPE step that runs the
+  owner's route in WebKit and logs what exswipe.js sees (target, pane, data-tswipe,
+  bound, V state) so the iPhone engine's answer is known.

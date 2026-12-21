@@ -7033,6 +7033,21 @@ await test("Bring up, parts (3.42, owner 21 Dec: upper, middle and lower all lit
   eq([ys.length,new Set(ys).size],[4,2],"upper and lower: two bands over both pecs, one above the other");
   eq(await page.evaluate(()=>{const b=document.querySelector('.asreg [data-asm="focus|Adductors"]');return !!(b&&b.closest("details.asfm-d"));}),true,"Inner thighs: a row that opens, its one choice inside");
 });
+await test("Bring up, folds (owner, 21 Dec: upper chest ticked then unticked closed the whole list): Parts of a muscle and the muscle's row stay open as they were",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();V.assess=true;V.asd.step=A.STEPS.indexOf("focus");(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap('.asparts-d > summary');await pause(page,300);
+  await page.tap('.asreg details.asfm-d[data-m="Chest"] > summary');await pause(page,300);
+  const st=()=>page.evaluate(()=>[document.querySelector('.asparts-d').open,!!document.querySelector('details.asfm-d[data-m="Chest"][open]')]);
+  eq(await st(),[true,true],"opened by hand");
+  await page.tap('.asreg [data-asm="focus|Chest.upper"]');await pause(page,400);
+  eq([await ev(page,"V.asd.focus"),await st()],[["Chest.upper"],[true,true]],"ticked: still open");
+  await page.tap('.asreg [data-asm="focus|Chest.upper"]');await pause(page,400);
+  eq([await ev(page,"V.asd.focus"),await st()],[[],[true,true]],"unticked: still open");
+  await page.tap('.asparts-d > summary');await pause(page,300);
+  await page.tap('.asfchips [data-asfm="Back"]');await pause(page,400);
+  eq(await page.evaluate(()=>document.querySelector('.asparts-d').open),false,"closed by hand: stays closed when a chip is tapped");
+});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");
