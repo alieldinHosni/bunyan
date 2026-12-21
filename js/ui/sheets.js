@@ -67,9 +67,12 @@ function histRows(nm3){
              +' · '+t(intensityOf(x.rpe||6)[1])+(x.iv?' · '+ivText(x.iv):'')+(num(x.hr)?' · '+num(x.hr)+' bpm':'')
              +(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal")+'':'');}).join('<br>')+'</div></div>';
         return;}
+      /* Nothing lifted counted as a load (a calf raise at body weight): the reps it came
+         to, not "0 kg · estimated max —" (owner, 21 Dec). */
+      var vR=volume(r.s,nm3,r.d),eR=bestE1RM(r.s,nm3,r.d);
       b+='<div class="card"><div class="row"><span class="tiny">'+pretty(r.d)+'</span>'
-       +'<span class="tiny">'+fmtW(volume(r.s,nm3,r.d))+' \u00b7 '+t("estimated max")+' '
-       +(bestE1RM(r.s,nm3,r.d)?fmtEst(bestE1RM(r.s,nm3,r.d)):"\u2014")+'</span></div>'
+       +'<span class="tiny">'+(vR||eR?fmtW(vR)+' \u00b7 '+t("estimated max")+' '+(eR?fmtEst(eR):"\u2014")
+         :'<span class="num">'+r.s.reduce(function(a,x){return a+(num(x.r)||0);},0)+'</span> '+t("reps"))+'</span></div>'
        +'<div class="num mt" style="font-size:15px">'+r.s.map(function(x){
           /* A bodyweight lift shows what was added: "+10 × 6". */
           return x.w?(bwShare(nm3)?'+':'')+toDisp(x.w)+' \u00d7 '+x.r+(x.rpe?' <span class="tiny">@'+x.rpe+'</span>':''):x.r;
@@ -954,7 +957,9 @@ function vSheet(){
     var simHtml=b;
     b=headD+(pvD?seg({items:[["about",t("About")],["hist",t("History")],["prog",t("Progress")]],value:tabD,attr:"exdtab",tabs:true,cls:"uline exd-tabs",label:t("Exercise"),key:"exdtabs"}):'')
      /* Tabs by tap only (owner, 20 Dec: turning the 3D figure swiped to the next tab). */
-     +(tabD==="hist"?'<div class="exd-hist">'+histRows(nD)+'</div>':tabD==="prog"?progD:aboutD+simHtml);
+     /* Each tab in the same pane, so all three start the same distance under the line
+        (owner, 21 Dec: About and History touched it, Progress stood 12 px below). */
+     +'<div class="exd-pane">'+(tabD==="hist"?'<div class="exd-hist">'+histRows(nD)+'</div>':tabD==="prog"?progD:aboutD+simHtml)+'</div>';
   }
   /* The finish screen is a page now (js/ui/views/finish.js, WP-4), not a sheet. */
   else if(V.sheet==="gear"){

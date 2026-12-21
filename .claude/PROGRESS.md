@@ -6285,3 +6285,11 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   The difference itself was real: the copy read its first card's top margin while
   `#app.peek>.psec>:first-child` forced it to 0, so Programs (24 px margin) came in 8 px
   high. It is now read with the peek class off (ownTop), so the copy stands where the tab lands.
+
+## Exercise sheet tabs line up (3.49, owner 21 Dec: "why the inconsistency")
+
+- About, History and Progress each began with their own first block's margin: About and
+  History touched the tab line, Progress stood 12 px under it. All three now sit in one
+  pane (`.exd-pane`), 16 px under the line (`.exd-tabs` margin), first child's margin 0.
+- History at body weight with nothing counted as load (a calf raise) said
+  "0 kg · estimated max —"; it now says the reps the session came to ("24 reps").
