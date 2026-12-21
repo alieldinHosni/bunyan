@@ -66,4 +66,31 @@ function glyph(name,cls){
   return '<svg class="gl'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
    +'<path d="'+d+'"/></svg>';}
 
-export {glyph};
+/* The workout's choices, each drawn as what it asks (3.48, owner: one drawing reused for
+   everything reads poor). How you feel is a face, how hard is a gauge, how much work is a
+   loaded bar. Stroke in currentColor; class "f" is filled. */
+var SVG='<svg class="lv" aria-hidden="true" focusable="false" viewBox=';
+var FACE=[
+  /* Drained: eyes half shut, a wavering mouth, a drop of sweat */
+  '<path d="M9.8 13.6h4.4M17.8 13.6h4.4M10.5 15.8c1 .7 2.6.7 3.6 0M17.9 15.8c1 .7 2.6.7 3.6 0M12 22.6c1-1.2 2-1.2 3 0s2 1.2 3 0 1.5-1 2 0"/><path class="f" d="M25.6 6.2c1.3 1.8 2 2.8 2 3.7a2 2 0 0 1-4 0c0-.9.7-1.9 2-3.7z"/>',
+  /* Low */
+  '<circle class="f" cx="12" cy="14" r="1.5"/><circle class="f" cx="20" cy="14" r="1.5"/><path d="M12 22.2c1.6-1.3 6.4-1.3 8 0"/>',
+  /* OK */
+  '<circle class="f" cx="12" cy="14" r="1.5"/><circle class="f" cx="20" cy="14" r="1.5"/><path d="M12 21h8"/>',
+  /* Good */
+  '<circle class="f" cx="12" cy="14" r="1.5"/><circle class="f" cx="20" cy="14" r="1.5"/><path d="M11.5 19.5c1.8 2.6 7.2 2.6 9 0"/>',
+  /* Great: eyes closed with joy, an open smile, a spark */
+  '<path d="M9.8 14.6c1-1.7 3.2-1.7 4.2 0M18 14.6c1-1.7 3.2-1.7 4.2 0"/><path class="f" d="M10.5 18.5h11c0 3.5-2.5 5.6-5.5 5.6s-5.5-2.1-5.5-5.6z"/><path d="M28 2.5v4M26 4.5h4"/>'];
+function mood(n){return SVG+'"0 0 32 32"><circle cx="16" cy="16" r="13"/>'+FACE[n-1]+'</svg>';}
+var GAUGE=[["M4 20A14 14 0 0 1 6.7 11.8","M18 20L9.9 14.1"],["M4 20A14 14 0 0 1 13.7 6.7","M18 20L14.9 10.5"],["M4 20A14 14 0 0 1 22.3 6.7","M18 20L21.1 10.5"],["M4 20A14 14 0 0 1 29.3 11.8","M18 20L26.1 14.1"],["M4 20A14 14 0 0 1 32.0 20.0","M18 20L28.0 20.0"]];
+/* How hard: a dial, its needle and its filled arc further round at each step. */
+function gauge(n){var g=GAUGE[n-1];
+  return SVG+'"0 0 36 24"><path class="tr" d="M4 20A14 14 0 0 1 32 20"/><path class="ar" d="'+g[0]+'"/>'
+   +'<path d="'+g[1]+'"/><circle class="f" cx="18" cy="20" r="2.2"/></svg>';}
+/* How much work: a bar with one plate a side, a fair load, and too much, bending it. */
+var LOAD=[
+  '<path d="M2 12h36"/><rect class="f" x="9" y="7.5" width="3" height="9" rx="1"/><rect class="f" x="28" y="7.5" width="3" height="9" rx="1"/>',
+  '<path d="M2 12h36"/><rect class="f" x="6" y="4" width="3.2" height="16" rx="1"/><rect class="f" x="10.2" y="6.5" width="2.8" height="11" rx="1"/><rect class="f" x="30.8" y="4" width="3.2" height="16" rx="1"/><rect class="f" x="27" y="6.5" width="2.8" height="11" rx="1"/>',
+  '<path d="M2 16Q20 6 38 16"/><g transform="rotate(-24 9 13)"><rect class="f" x="4" y="4" width="3" height="18" rx="1"/><rect class="f" x="8" y="4" width="3" height="18" rx="1"/><rect class="f" x="12" y="6.5" width="2.6" height="13" rx="1"/></g><g transform="rotate(24 31 13)"><rect class="f" x="33" y="4" width="3" height="18" rx="1"/><rect class="f" x="29" y="4" width="3" height="18" rx="1"/><rect class="f" x="25.4" y="6.5" width="2.6" height="13" rx="1"/></g><path d="M18 3.5l.8 2M22 3.5l-.8 2"/>'];
+function load(n){return SVG+'"0 0 40 24">'+LOAD[n-1]+'</svg>';}
+export {mood, gauge, load, glyph};

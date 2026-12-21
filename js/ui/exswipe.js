@@ -163,7 +163,7 @@ function peekFollow(s,x,toStep){
        place it. */
     var fc=tabk?null:w.querySelector(".psec").firstElementChild,cur=s.p.firstElementChild,tabs=tabsOf(),
         mb=tabs?parseFloat(getComputedStyle(tabs).marginBottom)||0:0,
-        mn=fc?parseFloat(getComputedStyle(fc).marginTop)||0:0,mc=cur?parseFloat(getComputedStyle(cur).marginTop)||0:0;
+        mn=fc?ownTop(w,fc):0,mc=cur?parseFloat(getComputedStyle(cur).marginTop)||0:0;
     if(fc)fc.style.marginTop="0px";
     /* Scrolled down this tab, the next comes in from its top, unless it is too short for
        the page to scroll that far: then it stands where the page will come to rest with
@@ -229,6 +229,11 @@ function safeTop(){
   if(_sat==null){var d=document.createElement("div");d.style.cssText="position:fixed;top:0;height:0;padding-top:env(safe-area-inset-top);visibility:hidden";
     document.body.appendChild(d);_sat=d.offsetHeight||0;d.remove();}
   return _sat;}
+/* The top margin a tab's first card has in the page. The copy's style takes it away
+   (#app.peek>.psec>:first-child), so read as the copy it was always 0, and Programs came
+   in 8 px above where it lands; the page was then scrolled to match, the title and tabs
+   moving up at every tab change (owner, 21 Dec). */
+function ownTop(w,fc){w.classList.remove("peek");var m=parseFloat(getComputedStyle(fc).marginTop)||0;w.classList.add("peek");return m;}
 function peekDrop(s){if(s&&s.nb){s.nb.remove();s.nb=null;s.nbStep=0;}}
 function springBack(p,s){
   if(s)segSettle(s,s.i0,320);
@@ -313,7 +318,12 @@ function slidePlan(s,step){
     /* Lined up by the first thing on the tab, where the eye is: the pane's own top can sit
        a margin away from it, differently in the page and in the copy. */
     var ft=function(e){var c=e&&e.firstElementChild;return (c||e).getBoundingClientRect().top;};
-    if(np&&nb&&s.top!=null){var d=ft(np)-ft(nb.querySelector(".psec,.tpeek")||nb);if(Math.abs(d)>=1)window.scrollBy({top:d,behavior:"instant"});}
+    /* Only when the tab came in somewhere other than where its pane stands (the page had
+       been scrolled past the tabs, or the new tab is too short to stay that far down).
+       Otherwise the real tab is already where it belongs, and any difference from the copy
+       is the copy's own measuring: scrolling the page to match it moved the title and the
+       tabs up on an iPhone at every tab change (owner, 21 Dec). */
+    if(np&&nb&&s.top!=null&&s.base&&Math.abs(s.top-s.base.top)>=1){var d=ft(np)-ft(nb.querySelector(".psec,.tpeek")||nb);if(Math.abs(d)>=1)window.scrollBy({top:d,behavior:"instant"});}
     /* The tab that came in stays over the real one until the real one's pictures on the
        screen are ready to draw (a fifth of a second at most): drawn fresh, a picture is
        blank until it is decoded, and that blank was the flash as a swipe landed (owner,

@@ -6263,3 +6263,25 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   the palettes hide #bgart, so the switch did nothing. skyGroup/hm gone from settings.js.
 - Keypad: a hardware keyboard on a touch screen types into the field the keypad holds
   (digits, point, Backspace, Return as the field's own keydown).
+
+## Workout polish (3.48, owner 21 Dec: "go ahead with the workout polish")
+
+- How you feel (ready sheet), how hard the session was and how much work it was (finish
+  page): each choice a tall tile with its level as a meter of rising bars (glyphs.js
+  meter(n,of)), the meter and word centred, the bars lighting in the accent when picked.
+  The ready sheet's explanatory line is gone.
+- Same day, owner: one drawing reused for three questions reads poor. Each question now has
+  its own drawing of what it asks (glyphs.js mood/gauge/load, the meter is removed):
+  - How you feel: a face, from drained (eyes half shut, a sweat drop) to great.
+  - How hard: a dial whose needle and arc go further round.
+  - How much work: a bar with light plates, a fair load, then overloaded and bending.
+  The picked tile draws in the accent and grows slightly.
+- Plan tabs (owner, 21 Dec: "the whole bar jumps and shifts upwards" on My program /
+  Programs / Exercises): when a tab landed, the page was scrolled by the difference
+  between the real tab and the copy that slid in. On an iPhone that difference is a few
+  pixels even at the top of the page, so the title and tabs moved up on every change.
+  exswipe.js slidePlan now lines up only when the copy came in somewhere other than its
+  pane's own place (the page was scrolled past the tabs, or the new tab is too short).
+  The difference itself was real: the copy read its first card's top margin while
+  `#app.peek>.psec>:first-child` forced it to 0, so Programs (24 px margin) came in 8 px
+  high. It is now read with the peek class off (ownTop), so the copy stands where the tab lands.
