@@ -13,7 +13,8 @@ import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, shapeOwner} from "../../data/bodymap.js";
-import {BUILT, dayMinutes, generatePlan, LEVELS, splitCandidates} from "../../engine/plan.js";
+import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
+import {partCandidates} from "../../engine/build.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
 import {volumeCheck} from "../../engine/volume.js";
@@ -28,13 +29,14 @@ import {backArrow} from "../nav.js";
 import {importName} from "../../engine/meals.js";
 import {ceilingFor} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
-import {exThumb} from "../../data/exercises.js";
+import {EXDB, exThumb} from "../../data/exercises.js";
 import {doseText} from "../dose.js";
 import {glyph} from "../glyphs.js";
 import {condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
 import {FAULTS_ASK} from "../../engine/corrective.js";
 import {condCard} from "../dose.js";
 import {art, markArt} from "../art.js";
+import {wallHtml} from "../hwall.js";
 
 /* Equipment as a choice of three, and what each means in the equipment list. */
 var GEARS={gym:null,home:["Dumbbell","Band","Kettlebell"],bw:["Bodyweight"]};
@@ -212,6 +214,17 @@ function mchips(field,list,cur){
 function card(field,val,title,desc,on,lead){
   return '<button class="ascard'+(on?' on':'')+(lead?' lead':'')+'" data-as="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'"'+(desc?' aria-description="'+esc(desc)+'"':'')+'>'
    +(lead?'<span class="as-ico" aria-hidden="true">'+lead+'</span>':'')+'<b>'+esc(title)+'</b></button>';}
+/* A part the plan can train for them (owner, 21 Dec: a pick must change the plan, never be
+   a choice with no output): asked of the builder itself (js/engine/build.js
+   partCandidates), with their equipment, level and sore spots. With the library not
+   loaded yet, offered. */
+var PARTOK={};
+function partOk(pid,a){
+  if(!EXDB||!Object.keys(EXDB).length)return true;
+  var gear=gearOf(a),k=[pid,(gear||[]).join(","),a.level,(a.limits||[]).join(",")].join("|");
+  if(PARTOK[k]!=null)return PARTOK[k];
+  var p=profileOf(a);
+  return (PARTOK[k]=partCandidates(pid,gear,p,helpersFor(p)).length>0);}
 /* A choice drawn (3.46): a tile with its drawing over its name (js/ui/art.js). */
 function pic(field,val,title,desc,on,name){
   return '<button class="ascard pic'+(on?' on':'')+'" data-as="'+field+'|'+esc(String(val))+'" aria-pressed="'+(on?"true":"false")+'"'+(desc?' aria-description="'+esc(desc)+'"':'')+'>'
@@ -315,8 +328,10 @@ function body(a){
        +'<button class="aschip'+(hin?'':' on')+'" data-sethunit="cm" aria-pressed="'+!hin+'">'+esc(t("cm"))+'</button>'
        +'<button class="aschip'+(hin?' on':'')+'" data-sethunit="in" aria-pressed="'+hin+'">'+esc(t("ft · in"))+'</button></div>'
        +(hin?field(a,"height",t("Height (in)")+' <b class="num ashft" id="as_hft" dir="ltr">'+esc(ftIn(num(a.height)))+'</b>',"numeric",num(a.height)?String(Math.round(num(a.height)/2.54)):"")
-          +ruler("as_height",48,90,1,10,a.sex==="f"?64:69)
-        :field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height)))+ruler("as_height",120,230,1,10,a.sex==="f"?163:176))+'</div></div>'
+        :field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height))))+'</div></div>'
+     /* Against a wall (owner, 21 Dec): the figure picked, a tape beside it, the head where
+        the height is (js/ui/hwall.js). */
+     +wallHtml({fig:art(a.sex==="f"?"female":"male",{still:true}),inches:hin,def:a.sex==="f"?163:176,less:esc(t("Shorter")),more:esc(t("Taller"))})
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="weight"){
     h+=q(t("How much do you weigh?"),t("For your calorie needs. Nothing leaves this phone."));
@@ -447,14 +462,16 @@ function body(a){
         var state=whole?t("All of it"):mine.map(function(f){return t(partLabel(f));}).join(t(", "));
         var head='<span class="asfm-fig">'+fig(m,lit)+'</span><span class="asfm-t"><span class="asfm-n">'+esc(focusName(m))+'</span>'
           +'<span class="asfm-s">'+esc(on?state:sub)+'</span></span>';
-        var card=function(id,title,desc,sel){return '<button class="aspart'+(sel?' on':'')+'" data-asm="focus|'+esc(id)+'" aria-pressed="'+(sel?"true":"false")+'">'
+        var card=function(id,title,desc,sel,off){return off&&!sel
+          ?'<button class="aspart off" disabled aria-disabled="true"><span class="aspart-k" aria-hidden="true"></span><b>'+esc(title)+'</b><span>'+esc(t("Needs equipment"))+'</span></button>'
+          :'<button class="aspart'+(sel?' on':'')+'" data-asm="focus|'+esc(id)+'" aria-pressed="'+(sel?"true":"false")+'">'
           +'<span class="aspart-k" aria-hidden="true"></span><b>'+esc(title)+'</b><span>'+esc(desc)+'</span></button>';};
         return '<details class="asfm-d" name="asfm" data-m="'+esc(m)+'"'+((a.fopen===m)?' open':'')+'><summary class="asfm'+(on?' on':'')+(full?' full':'')+'">'+head
           +'<span class="asfm-c-w">'+(on||!ps.length?'':'<span class="asfm-np">'+esc(t("{n} parts")).replace("{n}",'<bdi class="num">'+ps.length+'</bdi>')+'</span>')
           +'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></span></summary>'
           +'<div class="asfm-body"><div class="asfm-big">'+fig(m,lit,"big")+'</div><div class="asparts">'
           +card(m,t("All of it"),t("Every part of it, evenly"),whole)
-          +ps.map(function(pp){return card(pp.id,t(pp.label),t(pp.sub),fo.indexOf(pp.id)>=0);}).join("")+'</div></div></details>';}).join("")+'</section>';}).join("")+'</details>';
+          +ps.map(function(pp){return card(pp.id,t(pp.label),t(pp.sub),fo.indexOf(pp.id)>=0,!partOk(pp.id,a));}).join("")+'</div></div></details>';}).join("")+'</section>';}).join("")+'</details>';
   ;}
   else if(s==="nolift"){
     h+=q(t("Any lifts you won't do?"),t("They are left out of your plan."),1);

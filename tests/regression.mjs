@@ -4537,14 +4537,9 @@ await test("Sky (owner, 10 Nov: dark at night, bright and sunny by day, by the s
   eq([night[0],night[1],night[2]>0.5,/brightness\(0\.3/.test(night[3])],["night","night",true,true],"Cairo at 21:00: night, dim and blue");
   eq([noon[0],noon[2],/brightness\(1/.test(noon[3])],["day",0,true],"at noon: full day, no night blue");
   eq([dusk[0],/sepia\(0\.[23]/.test(dusk[3])],["golden",true],"just before sunset: the golden hour, warm");
+  /* 3.48 (owner, 21 Dec: "we no longer have sun"): the themes draw no sky, so Settings › App has no Background switch. */
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_app");});await pause(page,800);
-  const row=await ev(page,"[...document.querySelectorAll('.sheetbox .srow-sky')].map(r=>r.innerText).join()");
-  if(!/Your location/.test(row)||!/Sunrise/.test(row)||!/Sunset/.test(row))throw new Error("where the sun is taken from: "+row);
-  await page.click('.sheetbox [data-toggle="nosky"]');await pause(page,500);
-  eq(await ev(page,"[S.prefs.nosky,document.getElementById('bgart').hasAttribute('data-sky'),!!document.querySelector('.sheetbox .srow-sky')]"),[true,false,false],"off: the pictures as they are");
-  await page.click('.sheetbox [data-toggle="nosky"]');await pause(page,400);
-  await page.click('.sheetbox [data-skyloc="0"]');await pause(page,400);
-  eq(await ev(page,"[!!S.prefs.skyLoc,document.getElementById('bgart').hasAttribute('data-sky'),!!document.querySelector('.sheetbox [data-skyloc=\"1\"]')]"),[false,true,true],"back to the time zone, with Use my location offered");
+  eq(await page.evaluate(()=>[!!document.querySelector('.sheetbox [data-toggle="nosky"]'),!!document.querySelector('.sheetbox .srow-sky')]),[false,false],"no Background switch in Settings");
   await page.evaluate(async()=>{(await import("/js/ui/sky.js")).setSkyClock(null);(await import("/js/ui/actions.js")).closeSheet();});
 });
 await test("Profile › Nutrition (owner, 9 Nov: not a shortcut to another page): its own settings, the targets one row away; meals, names, style, diet, what is left out and powder set here and used by the meal plan",async page=>{
@@ -4750,15 +4745,15 @@ await test("Assessment look (3.35): height and weight on a ruler that writes the
     V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,days:3,wd:[],goal:"gain",gear:"gym",focus:[]});V.assess=true;});
   /* 3.45: age, height and weight each their own screen. */
   const rul=async()=>page.$$eval('#app .asrul',a=>a.map(r=>[r.dataset.rul,r.dataset.at]));
-  await go("sex");const r1=await rul();await go("height");const r2=await rul();await go("weight");const r3=await rul();
-  eq([...r1,...r2,...r3],[["as_age","30"],["as_height","180"],["as_weight","82"]],"each ruler starts at its field's value, one a screen");
+  await go("sex");const r1=await rul();await go("weight");const r3=await rul();
+  eq([...r1,...r3],[["as_age","30"],["as_weight","82"]],"each ruler starts at its field's value, one a screen (height has its wall, 3.48)");
   /* Slid by ten ticks: the weight's field and the draft follow, in half kilograms. */
   await page.$eval('.asrul[data-rul="as_weight"]',r=>{r.scrollLeft+=10*8;});await pause(page,200);
   eq(await page.evaluate(()=>document.getElementById("as_weight").value),"87","the field shows the ruler's value");
   eq(await ev(page,"V.asd.weight"),87,"and the draft has it, in kilograms");
   await go("height");
   await page.fill('#as_height','172');await pause(page,150);
-  eq(await page.$eval('.asrul[data-rul="as_height"]',r=>[r.dataset.at,Math.round(r.scrollLeft)]),["172",520],"typing moves the ruler");
+  eq(await page.$eval('.ashw',w=>Math.round(parseFloat(w.style.getPropertyValue("--hpx"))/w.querySelector(".ashw-wall").clientHeight*230)),172,"typing moves the head line");
   await go("weight");
   await page.tap('#app [data-setunit="lb"]');await pause(page,300);
   eq(await page.evaluate(()=>[document.getElementById("as_weight").value,document.querySelector('.asrul[data-rul="as_weight"]').dataset.min]),["191.8","66"],"pounds: the field and its ruler in pounds");
@@ -4786,7 +4781,7 @@ await test("The app's own number keypad (owner, 10 Nov: sheets with a field boun
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("weigh");});await pause(page,400);
   await page.tap('#in_bw');await pause(page,600);
   eq(await page.evaluate(()=>{const p=document.querySelector(".kpad");return !!(p&&p.classList.contains("on"));}),true,"a touch on a number field brings the app's keypad");
-  eq(await page.$eval('#in_bw',e=>[e.getAttribute("inputmode"),e.type,document.activeElement===e]),["none","text",true],"the phone's keyboard is not asked for; the field keeps the focus");
+  eq(await page.$eval('#in_bw',e=>[e.getAttribute("inputmode"),e.type,document.activeElement===e||e.classList.contains("kpf")]),["none","text",true],"the phone's keyboard is not asked for; the field is the one typed into (3.48: on a touch, without the browser's focus)");
   const room=await page.evaluate(()=>{const r=document.documentElement,p=document.querySelector(".kpad");return [parseInt(getComputedStyle(r).getPropertyValue("--kbh")),p.offsetHeight,r.classList.contains("kpad-on")];});
   eq(room[0]>0&&room[0]===room[1]&&room[2],true,"the sheet makes room the keypad's height: "+room);
   await page.evaluate(()=>{window.__in=0;document.getElementById("in_bw").addEventListener("input",()=>window.__in++);});
@@ -4807,7 +4802,7 @@ await test("The app's own number keypad (owner, 10 Nov: sheets with a field boun
   await page.tap('#ib_weight');await pause(page,600);
   eq(await page.$eval('.kp-next',e=>e.hidden),false,"a sheet of several number fields offers Next");
   await page.tap('.kpad [data-kp="next"]');await pause(page,1200);
-  eq(await page.evaluate(()=>{const a=document.activeElement,r=a.getBoundingClientRect(),f=document.querySelector("#sheet .sfoot").getBoundingClientRect();return [a.id,r.bottom<=f.top,document.querySelector(".kpad").classList.contains("on")];}),["ib_pbf",true,true],"Next goes to the following field, in sight above the sheet's Save, the keypad staying");
+  eq(await page.evaluate(()=>{const a=document.querySelector("input.kpf")||document.activeElement,r=a.getBoundingClientRect(),f=document.querySelector("#sheet .sfoot").getBoundingClientRect();return [a.id,r.bottom<=f.top,document.querySelector(".kpad").classList.contains("on")];}),["ib_pbf",true,true],"Next goes to the following field, in sight above the sheet's Save, the keypad staying");
 });
 /* Contrast (owner, 10 Nov: "text … flying in air … can't be seen due to the contrast").
    Every line of text on the main pages, in the looks given, against what is really
@@ -6968,7 +6963,7 @@ await test("Weigh-in with the keypad up (owner, 20 Dec: + with the keyboard open
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("weigh");});await pause(page,600);
   eq(await page.$eval('#in_bw',e=>e.getAttribute("inputmode")),"none","the phone's keyboard never comes up for it");
   await page.tap('#in_bw');await pause(page,700);
-  const where=()=>page.evaluate(()=>{const f=document.getElementById("in_bw"),k=document.querySelector(".kpad");return [document.activeElement===f,!!(k&&k.classList.contains("on")),Math.round(f.getBoundingClientRect().top)];});
+  const where=()=>page.evaluate(()=>{const f=document.getElementById("in_bw"),k=document.querySelector(".kpad");return [document.activeElement===f||f.classList.contains("kpf"),!!(k&&k.classList.contains("on")),Math.round(f.getBoundingClientRect().top)];});
   const w0=await where();eq(w0.slice(0,2),[true,true],"typing: the keypad up");
   await page.tap('.kpad [data-kp="7"]');await page.tap('.kpad [data-kp="9"]');await pause(page,200);
   for(const d of ["0.1","0.1","-0.1","0.1"]){await page.tap('#sheet .stp[data-d="'+d+'"]');await pause(page,250);
@@ -6993,7 +6988,8 @@ await test("Keypad on a tall sheet (owner, 21 Dec: Measurements jumped up): the 
   await page.setViewportSize({width:390,height:vh});
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";(await import("/js/ui/render.js")).render();(await import("/js/ui/actions.js")).openSheet("measure");});await pause(page,700);
   const st=()=>page.evaluate(()=>{const bx=document.querySelector("#sheet .sheetbox"),k=document.querySelector(".kpad"),a=document.activeElement;
-    return {top:Math.round(bx.getBoundingClientRect().top),h:bx.offsetHeight,kp:k&&k.classList.contains("on")?Math.round(k.getBoundingClientRect().top):null,id:a&&a.id,bot:a&&a.id?Math.round(a.getBoundingClientRect().bottom):null};});
+    const f=document.querySelector("input.kpf")||a;
+    return {top:Math.round(bx.getBoundingClientRect().top),h:bx.offsetHeight,kp:k&&k.classList.contains("on")?Math.round(k.getBoundingClientRect().top):null,id:f&&f.id,bot:f&&f.id?Math.round(f.getBoundingClientRect().bottom):null};});
   const s0=await st();
   await page.tap("#m_thighs");await pause(page,120);
   const s1=await st();eq([s1.top,s1.h],[s0.top,s0.h],"the sheet did not move or grow");
@@ -7026,7 +7022,7 @@ await test("Height in cm or in inches (owner, 21 Dec): ft · in turns the field 
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
     V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:30,height:175,weight:80});V.asd.step=A.STEPS.indexOf("height");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
   await page.tap('#app [data-sethunit="in"]');await pause(page,300);
-  eq(await page.evaluate(()=>[document.getElementById("as_height").value,document.getElementById("as_hft").textContent,document.querySelector('.asrul[data-rul="as_height"]').getAttribute("data-max")]),["69","5\u2032 9\u2033","90"],"69 in, 5′ 9″, an inch ruler");
+  eq(await page.evaluate(()=>[document.getElementById("as_height").value,document.getElementById("as_hft").textContent,document.querySelector('.ashw').getAttribute("data-unit")]),["69","5\u2032 9\u2033","in"],"69 in, 5′ 9″, an inch ruler");
   await page.fill('#as_height','72');await pause(page,200);
   eq(await page.evaluate(async()=>[(await import("/js/ui/view.js")).V.asd.height,document.getElementById("as_hft").textContent]),[183,"6\u2032 0\u2033"],"72 in kept as 183 cm, 6′ 0″");
   await page.tap('#app [data-sethunit="cm"]');await pause(page,300);
@@ -7107,7 +7103,7 @@ await test("Keypad: a tap on a number field is the app's, not the phone's (owner
   const c=await page.$eval("#m_chest",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:c.x,y:c.y}]});
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,500);
-  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],document.activeElement&&document.activeElement.id,document.querySelector(".kpad.on")!=null]),[true,"m_chest",true],"cancelled, focused by the app, keypad up");
+  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],(document.querySelector("input.kpf")||{}).id,document.activeElement===document.getElementById("m_chest"),document.querySelector(".kpad.on")!=null]),[true,"m_chest",false,true],"cancelled; the field typed into without the browser's focus (3.48: any focus scrolled the page on iPhone); keypad up");
   await page.tap('.kpad [data-kp="done"]');await pause(page,500);
   const r=await page.$eval("#m_waist",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:r.x,y:r.y}]});
@@ -7153,6 +7149,49 @@ await test("The exercise sheet keeps one height across About, History and Progre
     if(b){await b.tap();await pause(page,500);}
     tops.push(await page.$eval('#sheet .sheetbox',e=>[Math.round(e.getBoundingClientRect().top),e.classList.contains("tabbed")]));}
   eq(tops.every(x=>x[1])&&new Set(tops.map(x=>x[0])).size===1,true,"the same top on every tab: "+JSON.stringify(tops));
+});
+await test("Bring up does something (owner, 21 Dec: \"not just an assessment with no actual output\"): every muscle picked gets more weekly sets than unpicked, and every part picked gets an exercise that trains that part, with a full gym and with bodyweight only",async page=>{
+  const r=await page.evaluate(async()=>{
+    const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    const st=await import("/js/state.js"),Pl=await import("/js/engine/plan.js"),P=await import("/js/data/parts.js"),A=await import("/js/ui/views/assess.js");
+    const S=st.S,out={weak:[],noex:{}};
+    const MUS=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Quads","Hamstrings","Glutes","Adductors","Calves","Core"];
+    const build=(focus,gear)=>{Object.assign(S.profile,{goal:"gain",goals2:[],days:4,mins:60,wd:[],level:"some",focus:focus,limits:[]});S.gear=gear;Pl.buildPlan();
+      return st.split().days.flatMap(d=>d.ex);};
+    const setsOf=(ex,m)=>ex.filter(e=>X.muscleOf(e.name)===m).reduce((n,e)=>n+(+e.sets||0),0);
+    const base=build([],null);
+    for(const m of MUS){const ex=build([m],null);if(!(setsOf(ex,m)>setsOf(base,m)))out.weak.push(m+" "+setsOf(base,m)+"→"+setsOf(ex,m));}
+    for(const [g,gear] of [["gym",null],["bw",["Bodyweight"]]]){out.noex[g]=[];
+      for(const m of MUS)for(const pp of P.partsOf(m)){const ex=build([pp.id],gear);if(!ex.some(e=>P.works(e.name,pp.id)))out.noex[g].push(pp.id);}}
+    return out;});
+  eq(r.weak,[],"a muscle picked gets more weekly sets");
+  eq(r.noex.gym,[],"a part picked gets an exercise for it, in a gym");
+  /* Bodyweight only: a part the library cannot train without equipment is not offered,
+     and every part that is offered gets its exercise. */
+  const off=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();V.asd.gear="bw";V.asd.gearx=null;V.asd.step=A.STEPS.indexOf("focus");V.assess=true;(await import("/js/ui/render.js")).render();
+    await new Promise(r=>setTimeout(r,200));
+    return {off:[...document.querySelectorAll('#app .aspart.off')].length,offered:[...document.querySelectorAll('#app .aspart[data-asm^="focus|"]')].map(b=>b.dataset.asm.split("|")[1]).filter(x=>x.indexOf(".")>0)};});
+  eq(off.offered.filter(pid=>r.noex.bw.indexOf(pid)>=0),[],"bodyweight: every part offered gets an exercise ("+off.off+" said to need equipment)");
+});
+await test("A name once set is still a tap away (owner, 21 Dec: tapping my name did nothing to change it)",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js");const me=st.PROFILES.find(p=>p.id===st.CUR);if(me)me.name="Ali";});
+  await tapTab(page,"profile");await pause(page,400);
+  await page.tap('#app .pid-name.named');await pause(page,500);
+  eq(await ev(page,"[V.sheet,!!document.querySelector('#sheet input')]"),["ask",true],"the name opens the box to change it");
+});
+await test("Height against a wall (owner, 21 Dec: the figure picked, a tape on the wall, the head where the height is): a finger on the wall sets it, − and + step it, the figure is the one picked",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"f",age:30,height:165,weight:60});V.asd.step=A.STEPS.indexOf("height");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq(await page.evaluate(()=>!!document.querySelector('.ashw .ashw-fig .art-female')),true,"the figure picked");
+  const w=await page.$eval('.ashw-wall',e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/3,top:r.top,h:r.height};});
+  const yAt=cm=>w.top+w.h*(1-cm/230);
+  await page.mouse.move(w.x,yAt(150));await page.mouse.down();await page.mouse.move(w.x,yAt(181),{steps:6});await page.mouse.up();await pause(page,200);
+  const v=await ev(page,"V.asd.height");if(!(v>=180&&v<=182))throw new Error("dragged to 181, got "+v);
+  await page.tap('.ashw [data-hstep="1"]');await page.tap('.ashw [data-hstep="1"]');await page.tap('.ashw [data-hstep="-1"]');await pause(page,200);
+  eq(await ev(page,"V.asd.height"),v+1,"− and + a centimetre each");
+  const head=await page.$eval('.ashw-head',e=>e.getBoundingClientRect().top);
+  if(Math.abs(head-yAt(v+1))>2)throw new Error("the head line is not at the height: "+head+" vs "+yAt(v+1));
 });
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");

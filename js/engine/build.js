@@ -259,7 +259,10 @@ function buildWeek(p,gear,h){
     var m=x.muscle;
     x.days.forEach(function(d){
       if(T[m]-credit[m]<1.5)return;
-      if((onDay[d][m]||0)<x.sets-1.5&&ex[d].filter(function(e){return e.muscle===m;}).length<3)add(m,d,false);});});
+      /* A muscle asked for is filled to its share more closely (owner, 21 Dec: bring-up must
+         change the plan; a core asked for stayed at the 6 sets it had unasked). */
+      var gap=focus.indexOf(m)>=0?0.5:1.5;
+      if((onDay[d][m]||0)<x.sets-gap&&ex[d].filter(function(e){return e.muscle===m;}).length<3)add(m,d,false);});});
   /* Each part they asked for (the side of the shoulder, the upper chest) has an exercise
      that works it, first in its day: on the day that trains its muscle with the most time
      left, else the lightest day. One that the week already holds is marked first instead. */

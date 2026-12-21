@@ -6227,3 +6227,39 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - Exercise sheet (owner: History bounced down, Progress back up): a sheet of tabs
   (.sheetbox.tabbed: exdetail or a swpane) stands at full height.
 - Tests updated for Why? and the short estimate line; new: tabbed sheet keeps its top.
+
+## Settings read like an app (3.47, owner 21 Dec)
+
+- settings.js grammar: group()'s footnote longer than 90 characters folds under
+  "About this" (details.sg-more); a row's sub longer than 48 characters is kept for a
+  screen reader only (.sr). One rule for every settings sheet, so no sheet reads as a
+  form. 18 settings regression tests pass unchanged.
+- Keypad, fourth report (owner, 21 Dec, iPhone, the You sheet): the page still scrolled
+  up behind the sheet when a number field was tapped. Any focus() of a field scrolls the
+  page on iOS, preventScroll or not. Now a touch never focuses the field: keypad.js
+  open(el,true) types into it without the browser's focus ("virt"), the field wearing
+  .kpf (its focus ring) and .kpsel (typed over); a tap elsewhere (not the keypad, not
+  a .stp stepper) leaves it with change; Done and Next work without blur/focus. A
+  mouse or hardware keyboard keeps real focus. Tests read .kpf where they read focus.
+- Bring up does something (owner: "not just an assessment with no actual output"): new
+  test builds a week for every muscle and every part. Found: Core picked stayed 6 sets
+  (build.js filled a focus muscle only when a day was 1.5 sets short; now 0.5). With
+  bodyweight only 10 parts had no exercise: the focus step now asks the builder
+  (partCandidates via plan.js helpersFor, the draft's gear, level, limits) and shows such
+  a part as "Needs equipment", not offered. Every part offered gets its exercise.
+- Profile: a set name is its own button with a pen (glyphs.js pen), opening the rename
+  box (owner: tapping the name did nothing).
+- Contrast audit skips text inside a closed fold (it is not drawn).
+- Height against a wall (owner, 21 Dec): js/ui/hwall.js. The height screen shows the
+  figure picked (art male/female) standing on the floor beside a tape up the wall, one
+  scale for both (0–230 cm over the wall's height; marks from 100, every 5 cm, figures
+  every 10; in ft·in a mark every 2 in and the feet named). A finger on the wall sets
+  the height where it is and drags it; − and + step 1 cm (1 in); the field above still
+  takes the keypad and the wall follows. The figure is scaled for its own margin so the
+  head meets the line (head 7.5, feet 157.5 of 164). Badge on the head line; the tape
+  a raised strip; a floor shadow; lit while dragging; no re-render (style only).
+  The horizontal height ruler is gone (age and weight keep theirs).
+- Settings › App: Background follows the sun removed (owner: "we no longer have sun");
+  the palettes hide #bgart, so the switch did nothing. skyGroup/hm gone from settings.js.
+- Keypad: a hardware keyboard on a touch screen types into the field the keypad holds
+  (digits, point, Backspace, Return as the field's own keydown).

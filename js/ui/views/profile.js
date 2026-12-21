@@ -61,9 +61,12 @@ function vProfile(){
    +art("orbit",{cls:"pid-orbit"})
    +'<span class="pmono xl">'+avatar(name)+'</span>'
    +'<span class="pid-cam" aria-hidden="true">'+glyph("camera")+'</span></button>'
-   +(unnamed?'<button class="pid-name" data-renameprofile="1">'+esc(t("Add your name"))+'</button>':'')
+   /* The name is its own tap, set or not (owner, 21 Dec: "I thought if I clicked on my name
+      again I'll be able to change it"). */
+   +(unnamed?'<button class="pid-name" data-renameprofile="1">'+esc(t("Add your name"))+'</button>'
+     :'<button class="pid-name named" data-renameprofile="1" aria-label="'+esc(t("Change your name")+": "+name)+'"><span class="pid-n">'+esc(name)+'</span><span class="pid-pen" aria-hidden="true">'+glyph("pen")+'</span></button>')
    +'<button class="pid-top" data-sheet="set_you">'
-   +'<span class="pid-t">'+(unnamed?'':'<span class="pid-n">'+esc(name)+'</span>')
+   +'<span class="pid-t">'
    +'<span class="pid-s">'+esc([t(goalOf(p.goal).label),planName(split().name)].filter(Boolean).join(" · "))+'</span>'
    +'<span class="pid-s">'+esc(you.length?you.join(" · "):t("Add your age, height and weight"))+'</span></span>'
    +'<span class="pid-edit">'+esc(t("Your details"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button></div>'

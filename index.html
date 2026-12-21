@@ -2825,6 +2825,10 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .pcf-why summary::-webkit-details-marker{display:none}
 .pcf-why[open] summary{color:var(--sub)}
 .pcf-why p{margin:var(--s1) 0 0}
+/* A settings section's longer note, folded (3.47). */
+.sg-more summary{display:inline-flex;align-items:center;list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--accentHi);min-height:32px;margin:var(--s1) var(--s1) 0}
+.sg-more summary::-webkit-details-marker{display:none}
+.sg-more[open] summary{color:var(--sub)}
 .pcf-acts .btn{width:auto;margin:0}
 .pchome .pcf{margin-bottom:4px}
 .linkbtn.pcmore{display:block;margin:2px 4px 12px;font-size:13.5px}
@@ -3563,6 +3567,9 @@ body.noanim .pid-orbit .e{opacity:.8}
 /* The name still the default: a plain offer to set one, where the name stands. */
 .pid-name{margin:0;padding:var(--s1) var(--s3);border:0;background:none;font:inherit;font-family:var(--display);font-weight:800;font-size:20px;
   color:var(--accentHi);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
+.pid-name.named{display:inline-flex;align-items:center;gap:var(--s2);max-width:100%;color:var(--text)}
+.pid-pen{display:inline-flex;width:18px;height:18px;color:var(--sub)}
+.pid-pen svg{width:100%;height:100%}
 /* Which release this is, quiet, at the foot of Profile. */
 .pver{margin:var(--s5) 0 var(--s2);text-align:center;font-size:12px;color:var(--dim)}
 .pid-edit{display:inline-flex;align-items:center;gap:2px;margin-top:8px;padding:6px 8px 6px 14px;border-radius:var(--rpill);
@@ -3892,6 +3899,12 @@ textarea.afnl.warn{border-color:var(--warning)}
 .aftile{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--surface);
   border:1px solid transparent;border-radius:var(--r2);padding:14px 16px}
 .aftile:focus-within{border-color:var(--accent)}
+/* A number field typed into with the app's keypad on a phone has no browser focus (3.48:
+   focus made iOS scroll the page): .kpf is its focus ring, .kpsel its "typed over" look. */
+input.kpf{outline:none;box-shadow:0 0 0 2px var(--accent)}
+.aftile:has(input.kpf),.stfield .stv:has(input.kpf),.afq:has(input.kpf),.asnum:has(input.kpf){border-color:var(--accent)}
+.aftile input.kpf,.asnum input.kpf,.stv input.kpf{box-shadow:none}
+input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .aftile-k{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .aftile-v{display:flex;align-items:baseline;gap:6px;min-width:0}
 .aftile-v input{flex:0 1 auto;min-width:1ch;max-width:100%;background:none;border:none;border-radius:0;padding:0;
@@ -6969,6 +6982,8 @@ html[data-palette] .ascard.on,html[data-palette] .asrow.on{animation:asPick var(
 body.noanim .ascard.on,body.noanim .asrow.on{animation:none}
 html[data-palette] .ascard .asg-h{padding-inline-end:0}
 html[data-palette] .ascards.as2{display:grid;grid-template-columns:1fr 1fr}
+/* A part this equipment cannot train (3.48): shown, said, not offered. */
+.aspart.off{opacity:.5;cursor:default}
 /* The main goal (3.45): eight as tiles, two across, so all are seen without scrolling:
    the icon at the top, the name under it, the ring at the top corner. */
 html[data-palette] .ascards.asgrid{display:grid;grid-template-columns:1fr 1fr}
@@ -7002,6 +7017,36 @@ html[data-palette] .asnum-u .aschip{min-height:32px;padding:0 var(--s3);font-siz
 .asrul{position:relative;margin:var(--s2) calc(-1*var(--s4)) 0;height:52px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to right,transparent,black 22%,black 78%,transparent);mask-image:linear-gradient(to right,transparent,black 22%,black 78%,transparent);touch-action:pan-x}
 .asrul::-webkit-scrollbar{display:none}
+/* Height against a wall (3.48, js/ui/hwall.js): a tape up the right edge, the figure picked
+   standing on the floor at the same scale, a line at the head; a finger on the wall sets it. */
+.ashw{margin-top:var(--s3)}
+.ashw-wall{position:relative;height:min(300px,calc(100svh - 470px));min-height:210px;border-radius:var(--r4);background:var(--raised);overflow:hidden;touch-action:none;cursor:ns-resize}
+.ashw-tape{position:absolute;top:0;bottom:0;inset-inline-end:0;width:64px;border-inline-start:1px solid var(--border)}
+.ashw-m{position:absolute;inset-inline-end:0;width:10px;height:1px;background:var(--dim)}
+.ashw-m.b{width:20px;background:var(--sub)}
+.ashw-n{position:absolute;inset-inline-end:26px;transform:translateY(-50%);font-size:11px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+/* The drawing's own margin (head top at 7.5, feet at 157.5 of its 164): scaled so the head meets the line and the feet the floor. */
+.ashw-fig{position:absolute;bottom:calc(var(--hpx) * -0.0433);left:calc(50% - 64px);height:calc(var(--hpx) * 1.0933);transform:translateX(-50%);transition:height var(--m-micro) var(--e-standard),bottom var(--m-micro) var(--e-standard)}
+.ashw-fig .art{height:100%;width:auto}
+.ashw-head{position:absolute;left:var(--s3);inset-inline-end:0;bottom:var(--hpx);height:0;border-top:2px solid var(--accent);transition:bottom var(--m-micro) var(--e-standard)}
+.ashw-head span{position:absolute;inset-inline-end:4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.ashw-floor{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--border)}
+/* A tape you would hang on a wall: a raised strip, its marks and figures on it; the wall a
+   soft light from above; the figure's shadow on the floor; dragging lights the line. */
+.ashw-wall{background:radial-gradient(120% 70% at 40% 0%,rgba(var(--accent-rgb),.10),transparent 60%),var(--raised)}
+.ashw-tape{inset-inline-end:var(--s2);top:0;bottom:0;width:58px;border:0;border-radius:0;
+  background:linear-gradient(90deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),.18));box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.22)}
+.ashw-shadow{position:absolute;bottom:-6px;left:calc(50% - 64px);width:calc(var(--hpx) * .42);height:14px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);transition:width var(--m-micro) var(--e-standard)}
+.ashw-b{position:absolute;left:var(--s1);top:-30px;padding:3px var(--s2);border-radius:var(--rpill);background:var(--accent);color:var(--onAccent);font-size:13px;font-weight:700;
+  white-space:nowrap;transition:transform var(--m-micro) var(--e-standard)}
+.ashw.drag .ashw-b{transform:scale(1.12)}
+.ashw.drag .ashw-head{border-top-width:3px}
+.ashw.drag .ashw-fig,.ashw.drag .ashw-head,.ashw.drag .ashw-shadow{transition:none}
+.ashw-steps{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.ashw-steps .btn{flex:1;font-size:22px;min-height:44px}
+@media (prefers-reduced-motion:reduce){.ashw-fig,.ashw-head{transition:none}}
+body.noanim .ashw-fig,body.noanim .ashw-head{transition:none}
 .asrul::after{content:"";position:sticky;display:block;left:50%;top:0;width:3px;height:34px;margin-top:-52px;margin-left:-1.5px;border-radius:var(--rpill);background:var(--accent)}
 .asrul-t{position:relative;height:52px;box-sizing:content-box;width:calc(var(--n) * var(--tick));padding:0 50%;
   background:repeating-linear-gradient(to right,var(--dim) 0 1px,transparent 1px var(--tick)) 50% 0/calc(var(--n) * var(--tick) + 1px) 14px no-repeat content-box,

@@ -29,6 +29,7 @@ import {bindExSwipe} from "./exswipe.js";
 import {bindMore} from "./more.js";
 import {syncFigs} from "./fig3d.js";
 import {syncRulers} from "./ruler.js";
+import {syncWall} from "./hwall.js";
 import {syncBgArt} from "./bgart.js";
 import {startArts} from "./art.js";
 import {PAGE, settle} from "./transit.js";
@@ -369,7 +370,7 @@ function render(){
   /* The live 3D figures: new ones start, kept ones carry on, gone ones let go of the
      graphics card (js/ui/mannequin.js). */
   syncFigs();
-  syncRulers();
+  syncRulers();syncWall();
   syncStuck();
   /* The drawings: each draws in once a screen, carried on through re-renders (js/ui/art.js). */
   startArts(view,swipedIn);

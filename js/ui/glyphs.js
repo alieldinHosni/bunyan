@@ -8,6 +8,7 @@
    it means. An unknown name draws nothing. */
 var P={
   dumbbell:"M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11",
+  pen:"M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4",
   bowl:"M3 11h18a9 9 0 0 1-18 0zM9.5 3.5c-1 1.2-1 2.3 0 3.5M14.5 3.5c-1 1.2-1 2.3 0 3.5",
   bars:"M3 20h18M5 20v-6h3.5v6M10.25 20V9h3.5v11M15.5 20V4H19v16",
   scale:"M5 4h14l1.5 16h-17zM8.5 10a3.5 3.5 0 0 1 7 0M12 10l1.8-1.8",

@@ -18,7 +18,11 @@ import {t} from "../i18n/dict.js";
 import {tap} from "./view.js";
 
 var TOUCH=("ontouchstart" in window)||navigator.maxTouchPoints>0;
-var pad=null,field=null,H=0,fresh=false,lastKey=0,down=null;
+/* virt: the field is being typed into without the browser's focus (a touch: owner, 21 Dec,
+   the fourth time — on iPhone any focus of a field scrolls the page for a keyboard, even one
+   asked not to scroll). It wears .kpf as its focus ring instead. */
+var pad=null,field=null,H=0,fresh=false,lastKey=0,down=null,virt=false;
+function ring(el,on){if(el&&el.classList){el.classList.toggle("kpf",on);if(!on)el.classList.remove("kpsel");}}
 
 function isNum(el){
   if(!el||!el.matches||el.disabled||el.readOnly)return false;
@@ -74,11 +78,11 @@ function press(k){
   /* The first digit or point on a field just opened replaces what it held (shown selected),
      as typing over a selection does; Delete edits it instead. */
   if(fresh&&(k==="."||/^[0-9]$/.test(k)))v="";
-  if(k!=="next"&&k!=="done")fresh=false;
+  if(k!=="next"&&k!=="done"){fresh=false;field.classList.remove("kpsel");}
   if(k==="bs")setVal(v.slice(0,-1));
-  else if(k==="done"){field.dispatchEvent(new Event("change",{bubbles:true}));field.blur();}
+  else if(k==="done"){field.dispatchEvent(new Event("change",{bubbles:true}));if(virt)hide();else field.blur();}
   else if(k==="next"){var f=fields(),i=f.indexOf(field);field.dispatchEvent(new Event("change",{bubbles:true}));
-    if(i>=0&&i<f.length-1)open(f[i+1]);else field.blur();}
+    if(i>=0&&i<f.length-1)open(f[i+1],virt);else if(virt)hide();else field.blur();}
   else if(k==="."){if(whole(field)||v.indexOf(".")>=0)return;setVal((v||"0")+".");}
   else{if(v==="0")v="";if(v.replace(".","").length>=7)return;setVal(v+k);}}
 
@@ -116,6 +120,7 @@ function show(){
   H=pad.offsetHeight;room(true);}
 function hide(){
   if(!pad||!pad.classList.contains("on"))return;
+  ring(field,false);virt=false;
   pad.classList.remove("on");field=null;room(false);}
 /* A field put in sight above the keypad, by scrolling only the sheet: clear of the
    sheet's own floating footer (its Save) and of its sticky head, once the sheet has made
@@ -141,15 +146,18 @@ function reveal(){
     else if(r.top<top)box.scrollBy({top:r.top-top,behavior:"smooth"});},
     /* A sheet that stays put scrolls with the keypad as it rises; one that is lifted, once it has its room. */
     document.documentElement.classList.contains("kpad-over")?30:460);}
-function open(el){
+function open(el,noFocus){
   /* The same field focused again while the keypad is up (a focus that left and came
      back): it goes on as it was. Only a field newly opened is typed over. */
   var again=el===field&&!!pad&&pad.classList.contains("on");
-  field=el;mark(el);
-  if(document.activeElement!==el){try{el.focus({preventScroll:true});}catch(e){el.focus();}}
+  if(field&&field!==el)ring(field,false);
+  field=el;mark(el);virt=!!noFocus;
+  if(virt){var ae=document.activeElement;if(ae&&ae!==document.body&&ae!==el&&ae.blur)ae.blur();ring(el,true);}
+  else if(document.activeElement!==el){try{el.focus({preventScroll:true});}catch(e){el.focus();}}
   if(again)return;
-  /* What it holds selected: the first key types over it. */
-  fresh=true;try{el.select();}catch(e){}
+  /* What it holds selected: the first key types over it (a focused field shows it as a
+     selection; one typed into without focus, as .kpsel). */
+  fresh=true;if(virt)el.classList.add("kpsel");else{try{el.select();}catch(e){}}
   show();reveal();}
 
 function initKeypad(){
@@ -157,7 +165,8 @@ function initKeypad(){
   /* Before the browser can bring its own keyboard up: the field is marked first. */
   document.addEventListener("touchstart",function(ev){
     var el=ev.target&&ev.target.closest&&ev.target.closest("input");
-    if(isNum(el)){mark(el);var t0=ev.touches[0];down={el:el,x:t0.clientX,y:t0.clientY};}else down=null;},{passive:true,capture:true});
+    var t0=ev.touches[0];
+    if(isNum(el)){mark(el);down={el:el,x:t0.clientX,y:t0.clientY};}else down={el:null,x:t0.clientX,y:t0.clientY,t:ev.target};},{passive:true,capture:true});
   /* The tap on a number field is the app's, not the phone's (owner, 21 Dec, the third time:
      Measurements "bounces up and gets back" before the keypad comes). A field the phone
      focuses itself is scrolled into view for the keyboard it expects, with no keyboard
@@ -167,9 +176,23 @@ function initKeypad(){
   document.addEventListener("touchend",function(ev){
     var d=down;down=null;if(!d||!ev.cancelable)return;
     var t1=ev.changedTouches&&ev.changedTouches[0];if(!t1||Math.abs(t1.clientX-d.x)>10||Math.abs(t1.clientY-d.y)>10)return;
+    /* A tap anywhere else while a field is typed into without focus: it is left, as a
+       focused field is left by a tap elsewhere (not by the keypad's own keys). */
+    if(!d.el){if(virt&&field&&!(d.t&&d.t.closest&&d.t.closest(".kpad,.stp"))){field.dispatchEvent(new Event("change",{bubbles:true}));hide();}return;}
     var el=ev.target&&ev.target.closest&&ev.target.closest("input");if(el!==d.el||!isNum(el))return;
-    ev.preventDefault();open(el);},{passive:false,capture:true});
+    ev.preventDefault();open(el,true);},{passive:false,capture:true});
   document.addEventListener("focusin",function(ev){if(isNum(ev.target))open(ev.target);});
+  /* A hardware keyboard on a touch screen (an iPad's): with the field typed into without
+     focus, its digits, point, Delete and Return go to the field as the keypad's would;
+     Return reaches the field as its own, so whatever it does there (save, next) still does. */
+  document.addEventListener("keydown",function(ev){
+    if(!virt||!field||!field.isConnected||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+    var tg=ev.target;if(tg&&tg!==field&&tg.matches&&tg.matches("input,textarea,select,[contenteditable]"))return;
+    var k=ev.key;
+    if(/^[0-9]$/.test(k)||k==="."||k===","){ev.preventDefault();press(k===","?".":k);}
+    else if(k==="Backspace"){ev.preventDefault();press("bs");}
+    else if(k==="Enter"&&tg!==field){ev.preventDefault();var f=field;f.dispatchEvent(new Event("change",{bubbles:true}));
+      f.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true,cancelable:true}));if(field===f)hide();}},true);
   /* The field's own − and + (view.js stepperInput) with the keypad up: the focus the tap
      takes is given back to the field, so the keypad stays and the sheet does not move. */
   document.addEventListener("pointerdown",function(ev){
@@ -194,7 +217,7 @@ function initKeypad(){
     premark();
     if(!field)return;
     if(!field.isConnected){var id=field.id,f=id?document.getElementById(id):null;
-      if(f&&isNum(f)){field=f;mark(f);}else hide();return;}
+      if(f&&isNum(f)){field=f;mark(f);if(virt)ring(f,true);}else hide();return;}
     if(field.getAttribute("inputmode")!=="none"||field.type==="number")mark(field);});
   [document.getElementById("sheet"),document.getElementById("app")].forEach(function(n){if(n)mo.observe(n,{childList:true,subtree:true,attributes:true,attributeFilter:["inputmode","type"]});});}
 
