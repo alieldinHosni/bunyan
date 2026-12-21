@@ -14,7 +14,7 @@
 
    Pure: it reads the state and returns findings; acting on them is the app's. */
 import {isActivity} from "../data/activities.js";
-import {isCompound, muscleOf} from "../data/exercises.js";
+import {EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {goalOf, goalsOf, proteinOf} from "../data/goals.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
@@ -27,6 +27,7 @@ import {S, split} from "../state.js";
 import {fmtN, num} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
 import {lightOnPurpose} from "./stress.js";
+import {foodDrift, trainDrift} from "./drift.js";
 
 function r50(v){return Math.round(v/50)*50;}
 /* Shown with thousands separators: 2,800 kcal. */
@@ -116,6 +117,20 @@ function checkPlansAll(){
           {k:k50(pt.kcal),p:Math.round(pt.p),ck:k50(cur),cp:g.p,dir:t(off>cur*0.1?"eat more than your target":off<-cur*0.1?"eat less than your target":"come up short on protein")}),
         fix:{label:t("Rebuild the plan from my targets"),act:"meals"},sig:[r50(pt.kcal),Math.round(pt.p),r50(cur),g.p]});}
 
+  /* ---- what was changed by hand since the coach built the plan (engine/drift.js) ----
+     Each change named, then what it causes for this goal; "Put it back" returns the
+     coach's version, "Keep it as it is" takes the change as the plan. */
+  var td0=trainDrift();
+  if(td0){var hurtT=td0.hurt.length;
+    out.push({id:"drift-train",area:"train",sev:hurtT?2:1,title:t(hurtT?"A change to your training works against your goal":"You changed your training"),
+      why:td0.lines.slice(0,4).join(". ")+(td0.lines.length>4?" …":"")+". "+(hurtT?td0.hurt.join(". ")+".":(td0.note.length?td0.note.slice(0,3).join(". ")+". ":"")+t("Nothing your goal needs is lost.")),
+      fix:{label:t("Put it back"),act:"restore-train"},sig:td0.sig});}
+  var fd0=foodDrift();
+  if(fd0){var hurtF=fd0.hurt.length;
+    out.push({id:"drift-food",area:"food",sev:hurtF?2:1,title:t(hurtF?"A change to your targets works against your goal":"You changed your targets"),
+      why:fd0.lines.join(". ")+". "+(hurtF?fd0.hurt.join(" "):t("Still in line with your goal.")),
+      fix:{label:t("Put it back"),act:"restore-food"},sig:fd0.sig});}
+
   /* ---- the training against the goal and the level ---- */
   var prog=split(),f=prog&&prog.days&&prog.days.length?programFacts(prog):null;
   if(f&&f.lifts){
@@ -144,7 +159,10 @@ function checkPlansAll(){
       (d.ex||[]).forEach(function(e){if(first&&!isActivity(e.name)&&isCompound(e.name)){out.push(e);first=false;}});});return out;};
     var restOn=function(k){var rs=[];prog.days.forEach(function(d){if(multi&&d.goal!==k)return;
       (d.ex||[]).forEach(function(e){if(!isActivity(e.name)&&num(e.rest))rs.push(num(e.rest));});});return rs.length?rs.reduce(function(a,b){return a+b;},0)/rs.length:0;};
-    var sm=mainsOn("strength"),lo=sm.length?sm.reduce(function(a,e){return a+num(e.lo);},0)/sm.length:0;
+    /* A lift at body weight keeps its reps open in the plan (the load cannot be set), so
+       only loaded mains are judged: the coach does not ask for 3–6 reps the plan it built
+       could not give (owner, 21 Dec: one source of truth). */
+    var sm=mainsOn("strength").filter(function(e){return (EXDB&&EXDB[e.name]||{}).e!=="Bodyweight";}),lo=sm.length?sm.reduce(function(a,e){return a+num(e.lo);},0)/sm.length:0;
     if(GS.indexOf("strength")>=0&&lo>6)
       out.push({id:"int-str",area:"train",sev:2,title:t("Heavy enough for strength?"),
         why:fill(t("Your main lifts start at about {lo} reps. Strength comes fastest from heavier sets of 3 to 6, with longer rests."),{lo:Math.round(lo)}),
@@ -194,6 +212,13 @@ function checkPlansAll(){
           why:fill(t("{m} minutes of cardio and sport a week on {c} g of carbs ({k} g per kg) can leave you flat. Around 3 to 5 g per kg fuels that much."),{m:f.sport,c:g.c,k:ck.toFixed(1)}),
           fix:{label:fill(t("Use {c} g of carbs"),{c:Math.round(w*3/5)*5}),act:"carbs"},sig:[g.c,f.sport]});}}
 
+  /* One card a change: a change made by hand is told as that, with what it causes and
+     "Put it back"; the plain findings it stands in for are left out. */
+  var hasDF=out.some(function(x){return x.id==="drift-food";}),hasDT=out.some(function(x){return x.id==="drift-train"&&x.sev>=2;});
+  if(hasDF||hasDT)out=out.filter(function(x){
+    if(hasDF&&/^(kcal-up|kcal-down|kcal-steep|kcal-off|protein|meals-off)$/.test(x.id))return false;
+    if(hasDT&&/^(vol-low|vol-high)$/.test(x.id))return false;
+    return true;});
   return out;}
 /* Kept as it is ("Keep it as it is"), until its numbers change. */
 function pcKept(f){var dis=S.pcDismiss||{};return dis[f.id]===JSON.stringify(f.sig);}

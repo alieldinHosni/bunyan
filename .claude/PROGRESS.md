@@ -6407,3 +6407,48 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - **A permanent test** ("Assessment audit: …", 80 profiles): kit, sore spots, days,
   time, Mifflin-St Jeor, the floor, macros adding up, meals within 15% and protein over
   85% must hold on every one.
+
+## One source of truth: the coach agrees with the plan it built (3.55, owner 21 Dec)
+
+- Asked: "no contradiction between what the coach sees and the assessment … it should be
+  the coach who built the plan … one source of truth across the whole platform".
+- Checked: 150 people through "Use this plan", then the plan check on what it built.
+  Three kinds of finding came back, each the two sides reading differently:
+  - "A lot of volume" on beginners' six-day weeks: the weekly ceiling gave up when a day
+    was down to two lifts at two sets. It now takes a set from any lift that has more
+    than two, else a lift from any day that keeps one, before stopping; a goal that
+    builds to a range is held at the line the check calls too much (1.3 × the ceiling).
+  - "Heavy enough for strength?" on a bodyweight strength week: the plan leaves body-
+    weight reps open (no load to set); the check now judges only loaded main lifts.
+  - "Some muscles get little training" with Balance the volume offered: the button
+    balanced up to the longest day already in the plan, past the time the person gave,
+    and the builder trimmed for time after balancing. Balance now keeps to their time
+    (mins − 8 for the warm-up, as the builder), and the builder balances once more after
+    its trims, ending where the button would.
+  After: 0 findings on 150 fresh plans.
+- Test "One source of truth: …": 40 people, nothing found on the plan just built; and a
+  muscle-building week with the legs taken out by hand is flagged ("vol-low").
+- **The coach notices a change made by hand** (owner, 21 Dec: "any later change … in the
+  food or the training, done manually, the coach should spot it and act upon it … let him
+  know what it should cause based on his goals, and the next steps"):
+  - js/engine/drift.js keeps the coach's copy of what it built (S.coachBase: the days and
+    their sets, the calorie and protein targets), made by buildPlan; the coach's own later
+    changes (plan check fixes, Balance the volume, check-in and monthly changes, a part
+    added) move the copy (rebase), and a plan it never built has none, so only a change
+    made by hand is ever a difference.
+  - The plan check reports it ("drift-train", "drift-food"): each change named (taken out
+    of, added to, sets, days; calories, protein), then what it causes for this goal: a
+    muscle under the goal's range or past what is recovered from (volume.js count, the
+    landmarks' range, as the builder); calories at maintenance on fat loss ("your weight
+    will hold"), no surplus to build on, under the floor; protein under the goal's g/kg.
+    "Put it back" returns the coach's version (Undo); "Keep it as it is" makes the change
+    the plan the coach measures from. Severity 2 when it works against the goal.
+  - One card a change: while it shows, the findings it stands in for (calorie and protein
+    findings, the meal plan off its targets, volume low/high when it is the cause) are
+    left out. head.js ranks them (drift-food 74 / drift-train 58 when against the goal).
+  - Balance the volume with no session time given balances to an hour less the warm-up
+    (or the longest day), as before; with a time given, within it.
+  - Test "Coach spots a change made by hand: …"; the "One source of truth" test now
+    expects the legs taken out by hand to be told as that change.
+  - Next: a one-off change inside a workout (an exercise skipped or swapped) noticed when
+    it repeats.

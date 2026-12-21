@@ -34,6 +34,7 @@
    @property {Deload}   deload         the lighter week, started or put off
    @property {Block=}   block          where the current training block began (js/engine/blocks.js)
    @property {Energy=}  energy         maintenance measured from the log, once chosen
+   @property {Object=}  coachBase      the plan the coach built, to tell a change made by hand (js/engine/drift.js)
    @property {number=}  formulaV       the formula version the stored targets are on
                                        (js/engine/retarget.js); missing means 1. Not in
                                        DEF, or normalize would mark old blobs as current
@@ -180,6 +181,9 @@ function normalize(o){
   /* Maintenance measured from the log and chosen as the base for the targets
      (js/engine/energy.js): a plausible number of kcal, or nothing. */
   if(o.energy!=null&&!(o.energy&&typeof o.energy==="object"&&+o.energy.kcal>=1000&&+o.energy.kcal<=6000))delete o.energy;
+  /* The coach's copy of the plan it built (js/engine/drift.js): an object naming its
+     program, with days as a list when it has them; anything else is no copy. */
+  if(o.coachBase!=null&&!(o.coachBase&&typeof o.coachBase==="object"&&typeof o.coachBase.prog==="string"&&(o.coachBase.days==null||Array.isArray(o.coachBase.days))))delete o.coachBase;
   /* The formula version the targets were built on (js/engine/retarget.js): a whole
      number, or nothing, which reads as version 1. */
   if(o.formulaV!=null&&!(typeof o.formulaV==="number"&&o.formulaV>=1&&o.formulaV%1===0))delete o.formulaV;

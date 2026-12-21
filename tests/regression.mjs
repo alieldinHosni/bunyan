@@ -741,6 +741,74 @@ return out;
   const broken=hard.filter(k=>r.fails[k]);
   if(r.n<70||broken.length)throw new Error("profiles "+r.n+"; broken: "+broken.map(k=>k+" "+r.fails[k]+" e.g. "+(r.samples[k]||[])[0]).join(" | "));
 });
+/* One source of truth (owner, 21 Dec: "no contradiction between what the coach sees and
+   the assessment … it should be the coach who built the plan"): the plan check finds
+   nothing to change in a week the assessment has just built, for forty people; and it
+   still finds a real imbalance once the week is changed by hand. */
+await test("One source of truth: the coach finds nothing to change in a plan it has just built, and still spots a real imbalance made by hand",async page=>{
+  await page.waitForTimeout(1500);
+  const r=await page.evaluate(async()=>{
+    const NU=await import("/js/engine/nutrition.js");await new Promise(r=>NU.loadFoods(r));
+    const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V,PC=await import("/js/engine/plancheck.js"),G=await import("/js/data/goals.js"),st=await import("/js/state.js");
+    let seed=23;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};const pick=a=>a[Math.floor(rnd()*a.length)];
+    const btn=document.createElement("button");btn.setAttribute("data-asuse","1");btn.id="asuse_t";document.body.appendChild(btn);
+    const use=a=>{V.asd=a;btn.click();};
+    const found=[];
+    for(let i=0;i<40;i++){
+      const a=A.draftFrom();
+      Object.assign(a,{sex:pick(["m","f"]),age:pick([22,34,45,58]),height:pick([160,170,178,186]),weight:pick([55,68,80,95,115]),
+        goal:pick(G.GOAL_ORDER),level:pick(["new","some","experienced","advanced"]),days:pick([2,3,4,5,6]),mins:pick([30,45,60,90]),gear:pick(["gym","gym","home","bw"]),job:pick(["desk","some","feet","physical"]),
+        limits:rnd()<0.25?[pick(["knee","back","shoulder"])]:[],focus:rnd()<0.3?[pick(["Chest","Back","Glutes","Shoulders"])]:[],health:[],conds:[],faults:[],wd:[],goals2:[],split:null,lapse:"steady",done:false});
+      use(a);
+      PC.checkPlansAll().forEach(f=>found.push([a.goal,a.level,a.days,a.mins,a.gear,f.id].join(" ")));}
+    /* By hand: every leg exercise taken out of a muscle-building week. */
+    const b=A.draftFrom();Object.assign(b,{sex:"m",age:30,height:178,weight:80,goal:"gain",level:"some",days:4,mins:60,gear:"gym",job:"desk",sleep:8,stress:"normal",limits:[],focus:[],health:[],conds:[],faults:[],wd:[],goals2:[],split:null,lapse:"steady",done:false});
+    use(b);
+    st.split().days.forEach(d=>{d.ex=d.ex.filter(e=>["Quads","Hamstrings","Glutes"].indexOf(X.muscleOf(e.name))<0);});
+    const after=PC.checkPlansAll().map(f=>f.id);
+    return {found,after};});
+  eq(r.found,[],"nothing to change in a plan the coach built");
+  /* Told as the change it is (engine/drift.js), with what it costs the legs. */
+  if(r.after.indexOf("drift-train")<0)throw new Error("a week with the legs taken out is not flagged: "+r.after);
+});
+/* A change made by hand (owner, 21 Dec: "any later change by the user, in the food or
+   the training … the coach should spot it, let him know what it should cause based on
+   his goals, and the next steps"): nothing on the plan the coach built; a lift taken out
+   is named with what it costs the muscle against the goal's range, and Put it back
+   returns it; calories raised on a fat-loss plan say the weight will hold; the coach's
+   own changes (Balance the volume) are not taken for the person's. */
+await test("Coach spots a change made by hand: names it, says what it causes for the goal, and puts it back",async page=>{
+  await page.waitForTimeout(1200);
+  const r=await page.evaluate(async()=>{
+    const NU=await import("/js/engine/nutrition.js");await new Promise(r=>NU.loadFoods(r));
+    const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V,PC=await import("/js/engine/plancheck.js"),st=await import("/js/state.js");
+    const btn=document.createElement("button");btn.setAttribute("data-asuse","1");document.body.appendChild(btn);
+    const a=A.draftFrom();Object.assign(a,{sex:"m",age:30,height:178,weight:80,goal:"lose",level:"some",days:4,mins:60,gear:"gym",job:"desk",sleep:8,stress:"normal",limits:[],focus:[],health:[],conds:[],faults:[],wd:[],goals2:[],split:null,lapse:"steady",done:false});
+    V.asd=a;btn.click();
+    const out={};const ids=()=>PC.checkPlansAll().map(f=>f.id);
+    out.fresh=ids();
+    /* Every quads lift out of the week. */
+    const sp=st.split(),keep=JSON.stringify(sp.days);
+    sp.days.forEach(d=>{d.ex=d.ex.filter(e=>X.muscleOf(e.name)!=="Quads");});
+    const f=PC.checkPlansAll().find(x=>x.id==="drift-train");
+    out.train=f?[f.sev,/taken out of/.test(f.why),/Quads: .* under the/.test(f.why),f.fix.act]:null;
+    out.noVolLow=!PC.checkPlansAll().some(x=>x.id==="vol-low");
+    /* Put it back. */
+    const b=document.createElement("button");b.setAttribute("data-pcfix","drift-train");document.body.appendChild(b);b.click();
+    out.back=JSON.stringify(st.split().days)===keep&&!ids().includes("drift-train");
+    /* Calories up to maintenance on a fat-loss plan. */
+    st.S.goals.kcal=st.S.goals.kcal+600;
+    const ff=PC.checkPlansAll().find(x=>x.id==="drift-food");
+    out.food=ff?[ff.sev,/weight will hold/.test(ff.why)]:null;
+    return out;});
+  eq(r.fresh,[],"nothing on the plan just built");
+  eq(r.train,[2,true,true,"restore-train"],"the quads lifts taken out: named, what it costs, Put it back");
+  eq(r.noVolLow,true,"one card for the change, not a second about volume");
+  eq(r.back,true,"Put it back returns the week the coach built");
+  eq(r.food,[2,true],"calories raised on fat loss: the weight will hold");
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);

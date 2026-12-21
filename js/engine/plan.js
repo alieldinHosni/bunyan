@@ -11,6 +11,7 @@ import {t} from "../i18n/dict.js";
 import {dayGoals, goalOf, GOALS, goalsOf, trainOf} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, weeklySets} from "./volume.js";
 import {ceilingFor} from "../coach/landmarks.js";
+import {rebase} from "./drift.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
 import {fitDose, rulesFor} from "./conditions.js";
 
@@ -356,6 +357,10 @@ function shapePlan(plan,p,gear){
      back, against 12): the goals that build to a range already stay in it; for the
      others, sets come off the lifts that train it most, never under two, then a lift
      goes. The ceiling is the landmarks' (js/coach/landmarks.js). */
+  /* What the trims freed, balanced again within the same time: the week ends where the
+     coach's Balance the volume would leave it, so the coach never offers to improve the
+     week it just built (owner, 21 Dec: one source of truth). */
+  balance(plan,p,gear,budget,T0);
   /* A goal that builds to a range is held under the line the plan check calls too much
      (volume.js: over 1.3 × the ceiling), so the coach never flags the week it built. */
   capWeek(plan,p.level,rangeFor(p.level,goalOf(p.goal).train)?1.3:1);
@@ -379,10 +384,12 @@ function capWeek(plan,level,k){
       if(!isActivity(e.name)&&(secondaryOf(e.name)||[]).indexOf(over)>=0)cand.push({d:d,e:e});});});
     if(!cand.length)return;
     cand.sort(function(a,b){return b.e.sets-a.e.sets;});
-    var c=cand[0];
-    if(c.e.sets>2)c.e.sets--;
-    else if(c.d.ex.filter(function(e){return !isActivity(e.name);}).length>2)c.d.ex.splice(c.d.ex.indexOf(c.e),1);
-    else return;}}
+    /* A set off the biggest; else a lift off a day that keeps at least one; else stop. */
+    var c=cand.filter(function(x){return x.e.sets>2;})[0];
+    if(c){c.e.sets--;continue;}
+    c=cand.filter(function(x){return x.d.ex.filter(function(e){return !isActivity(e.name);}).length>1;})[0];
+    if(c){c.d.ex.splice(c.d.ex.indexOf(c.e),1);continue;}
+    return;}}
 /* A program the builder did not make (a template, an import, one built by hand) brought
    into line with a health condition: what it rules out swapped for the closest that fits,
    and every loaded lift into the book's range. dry: count only. → [{from, to}|{name, dose}] */
@@ -495,7 +502,10 @@ function rebalance(prog,p,gear){
     d.ex.forEach(function(e){before[e.id||e.name]=e.sets;
       if(first&&!isActivity(e.name)&&isCompound(e.name)){MAINS.push(e);KEEP.push(e);first=false;}});});
   var longest=Math.max.apply(null,prog.days.map(dayMinutes).concat([0]));
-  balance(prog,p,gear,Math.max(longest-5,(num(p.mins)||60)-8),T);
+  /* Within the time they said they have, as the builder works (owner, 21 Dec: one source
+     of truth): a session is never balanced past it. With no time given, an hour less the
+     warm-up, or its longest day if longer, as before. */
+  balance(prog,p,gear,num(p.mins)?Math.max(25,num(p.mins)-8):Math.max(longest-5,52),T);
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
   var sets=0,added=0;
   prog.days.forEach(function(d){d.ex.forEach(function(e){
@@ -562,6 +572,9 @@ function generatePlan(id){
 function buildPlan(id){
   var plan=generatePlan(id);
   addProgram(plan,true);
+  /* The coach's copy of what it built: a change made by hand later is told apart from its
+     own (engine/drift.js). */
+  rebase(null,true);
   S.plannedWeekly=(LEVELS[S.profile.level]||LEVELS.some).weekly;
   saveDB();
   return plan;

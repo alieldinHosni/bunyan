@@ -119,7 +119,11 @@ var PLAN={
   "phase":{domain:"nutrition",pri:65,effect:function(f){return {kcal:f.fix&&f.fix.goal==="lose"?-1:1};}},
   "deficit-volume":{domain:"nutrition",pri:68,effect:{kcal:1}},
   "surplus-low":{domain:"training",pri:63,effect:{volume:1}},
-  "carbs-sport":{domain:"nutrition",pri:30,effect:{}}};
+  "carbs-sport":{domain:"nutrition",pri:30,effect:{}},
+  /* A change made by hand since the coach built the plan (engine/drift.js): ahead of the
+     generic findings it stands in for when it works against the goal. */
+  "drift-train":{domain:"training",pri:function(f){return f.sev>=2?58:24;},effect:{}},
+  "drift-food":{domain:"nutrition",pri:function(f){return f.sev>=2?74:24;},effect:{}}};
 function planMapping(id){return PLAN[id]||(/^part:/.test(id)?PLAN["part:"]:null);}
 
 /* ---- the coach's insights (js/coach/insights.js), by kind ------------------------ */
