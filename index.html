@@ -6951,8 +6951,22 @@ html[data-palette] .ascard span{font-size:14px;color:var(--dim)}
 html[data-palette] .ascard::after{content:"";position:absolute;inset-inline-end:var(--s4);top:50%;width:22px;height:22px;margin-top:-11px;border-radius:var(--rpill);box-sizing:border-box;border:2px solid var(--dim)}
 html[data-palette] .ascard.on{background:var(--raised);border-color:var(--accent);box-shadow:none}
 html[data-palette] .ascard.on::after{border:7px solid var(--accent)}
+/* One question a screen (3.45): a number field sits alone, with room round it; a card
+   picked gives a small press before the next question slides in. */
+html[data-palette] .as-in.as-one{margin-top:var(--s5)}
+html[data-palette] .as-wd{gap:var(--s2)}
+html[data-palette] .ascard.on,html[data-palette] .asrow.on{animation:asPick var(--m-micro) var(--e-standard)}
+@keyframes asPick{50%{transform:scale(.975)}}
+@media (prefers-reduced-motion:reduce){html[data-palette] .ascard.on,html[data-palette] .asrow.on{animation:none}}
+body.noanim .ascard.on,body.noanim .asrow.on{animation:none}
 html[data-palette] .ascard .asg-h{padding-inline-end:0}
 html[data-palette] .ascards.as2{display:grid;grid-template-columns:1fr 1fr}
+/* The main goal (3.45): eight as tiles, two across, so all are seen without scrolling:
+   the icon at the top, the name under it, the ring at the top corner. */
+html[data-palette] .ascards.asgrid{display:grid;grid-template-columns:1fr 1fr}
+html[data-palette] .ascards.asgrid .ascard.lead{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:var(--s2);min-height:96px;padding:var(--s3) var(--s4) var(--s4)}
+html[data-palette] .ascards.asgrid .ascard b{font-size:15px;line-height:1.25}
+html[data-palette] .ascards.asgrid .ascard::after{top:var(--s4);margin-top:0}
 html[data-palette] .as .aschip{min-height:46px;padding:0 var(--s4);font-size:15px;font-weight:600;background:var(--raised);border-color:transparent}
 html[data-palette] .as .aschip.on{background:var(--color-action-fill);color:var(--onAccent);border-color:transparent}
 /* Next at the bottom, always in reach; the page fades out under it. */

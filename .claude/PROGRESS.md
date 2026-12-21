@@ -6174,3 +6174,32 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   called (kept; the centre-crop fallback).
 - i18n: "Place your photo", "Zoom". Test: "Profile picture…" extended (Cancel, zoom,
   drag, clamp, drawn size, Save).
+
+## Assessment: one question a screen (3.45, owner 21 Dec; part 1 of 2)
+
+- Owner: the assessment "looks like a PDF and AI form, not like a great app"; circled
+  the optional extras crammed under each question. Agreed plan: one question a screen,
+  motion between them (part 1, this); line drawings on the main choices (part 2, next).
+- js/ui/views/assess.js STEPS is now 26 screens: sex, age, height, weight, goal, goal2,
+  level, lapse, week (days), mins, wd, gear, gearx, focus, nolift, life, limits, health,
+  meals, diet, avoid, powder, style, likes, sleep, stress. Old names kept where code
+  points at them (week, gear, goal, focus, health, limits). gearx is shown only after
+  "Something else" (a.gx; nothing picked there = bodyweight). OPT screens (goal2, wd,
+  nolift, avoid, likes) say Skip until something is picked. AUTO adds sex, goal, days,
+  mins, meals, diet, powder: one tap moves on after 280 ms.
+- Goal: the main goal is one tap (data-as goal|k); up to two extras on goal2 (asm
+  goals2, EXTRA_OK only). The old asgoal list handler is unused by the view now.
+- setupstep: GROUP_OF {week:[week,mins,wd], gear:[gear,gearx], goal:[goal,goal2]}: a coach
+  card's question walks its screens, then the plan (onlyLast).
+- handlers/coach.js: numWhy per number screen; nextStep skips unshown screens; slideAs
+  (PAGE curve, 32 px, from the side it lies on, RTL mirrored, none under reduced motion).
+- CSS: .as-one spacing; asPick press on a picked card/row.
+- Tests: helpers asAt/asTo; nine assessment tests rewritten to the new flow; new
+  "Assessment, one question a screen (3.45…)".
+- Owner, same day, while it was in review: short questions may share a screen if
+  nothing scrolls; a single-tap question moves on by itself; the top arrow goes back a
+  question. So: sex + age ("About you"), session length + fixed days (mins), meals +
+  protein powder (meals) share screens (STEPS age, wd, powder gone; sex, mins, meals not
+  AUTO); the header arrow is data-asback on every question (leaves only at step 0); the
+  foot has Next alone. Main goal: eight tiles two across (.asgrid) so it fits. The new
+  test checks every short screen fits at 390×844 without scrolling.
