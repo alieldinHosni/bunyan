@@ -12,6 +12,7 @@ import {t, tl, tu} from "../../i18n/dict.js";
 import {dayOf, editSplit, S, saveDB} from "../../state.js";
 import {toKg} from "../../units.js";
 import {fmtN, num} from "../../util.js";
+import {ftIn, hInches} from "../views/assess.js";
 import {fold} from "../../coach/intent.js";
 import {plateLine} from "../views/session.js";
 import {openSheet, runAct, val} from "../actions.js";
@@ -56,6 +57,9 @@ function onInput(ev){
   if(pmn&&V.pparse&&V.pparse[+pmn[1]]){var nmv=ev.target.value.trim();V.pparse[+pmn[1]].custom=nmv||null;return;}
   if(id==="ti_name"&&V.tp){V.tp.name=ev.target.value;return;}
   /* The assessment's numbers, kept as typed; weight in kilograms whatever is shown. */
+  /* Height in inches is kept in centimetres, to the centimetre; its feet-and-inches readout follows. */
+  if(V.asd&&id==="as_height"&&hInches()){var hi=num(ev.target.value,0);V.asd.height=hi?Math.round(hi*2.54):"";
+    var ft=document.getElementById("as_hft");if(ft)ft.textContent=ftIn(V.asd.height);asFixed(ev.target);return;}
   if(V.asd&&(id==="as_age"||id==="as_height")){V.asd[id.slice(3)]=num(ev.target.value,0)||"";asFixed(ev.target);return;}
   if(V.asd&&id==="as_weight"){V.asd.weight=toKg(num(ev.target.value,0))||"";asFixed(ev.target);return;}
   var dnm=/^ti_dn_(\d+)$/.exec(id);if(dnm&&V.tp&&V.tp.days[+dnm[1]]){V.tp.days[+dnm[1]].name=ev.target.value;return;}

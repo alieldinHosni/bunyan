@@ -6935,7 +6935,48 @@ await test("Days a week, Recommended (owner, 20 Dec: should follow the answers):
   eq(await rec("some","off"),[2,3],"intermediate, mostly off: as a beginner");
   eq(await rec("new","steady"),[2,3],"new");
 });
-await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; the Training menu reaches each",async page=>{
+await test("Keypad on a tall sheet (owner, 21 Dec: Measurements jumped up): the sheet keeps its place and height, the field scrolls above the keys at once, Next moves on, Done gives the sheet back as it was",async page=>{
+  await page.setViewportSize({width:390,height:760});
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";(await import("/js/ui/render.js")).render();(await import("/js/ui/actions.js")).openSheet("measure");});await pause(page,700);
+  const st=()=>page.evaluate(()=>{const bx=document.querySelector("#sheet .sheetbox"),k=document.querySelector(".kpad"),a=document.activeElement;
+    return {top:Math.round(bx.getBoundingClientRect().top),h:bx.offsetHeight,kp:k&&k.classList.contains("on")?Math.round(k.getBoundingClientRect().top):null,id:a&&a.id,bot:a&&a.id?Math.round(a.getBoundingClientRect().bottom):null};});
+  const s0=await st();
+  await page.tap("#m_thighs");await pause(page,120);
+  const s1=await st();eq([s1.top,s1.h],[s0.top,s0.h],"the sheet did not move or grow");
+  await pause(page,400);const s2=await st();
+  eq([s2.top,s2.id,s2.bot<=s2.kp],[s0.top,"m_thighs",true],"the field above the keys, the sheet still in place");
+  await page.tap('.kpad [data-kp="next"]');await pause(page,500);const s3=await st();
+  eq([s3.top,s3.id,s3.bot<=s3.kp],[s0.top,"m_calves",true],"Next: the next field, in view");
+  await page.tap('.kpad [data-kp="done"]');await pause(page,600);const s4=await st();
+  eq([s4.top,s4.h,s4.kp],[s0.top,s0.h,null],"Done: the sheet as it was");
+  eq(await page.evaluate(()=>[document.documentElement.classList.contains("kpad-over"),document.querySelector("#sheet .sheetbox").style.height]),[false,""],"nothing left held");
+});
+await test("Swipe copy of a Progress view (owner, 21 Dec: Habits' heading jumped up as it landed): its first card has no top margin, as on the page",async page=>{
+  await tapTab(page,"progress");await pause(page,500);
+  const m=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,v=await import("/js/ui/views/progress.js");V.ptab="habits";
+    const h=v.vProgress?v.vProgress():"";V.ptab="overview";const box=document.createElement("div");box.innerHTML=h;const ps=box.querySelector(".psec");
+    const w=document.createElement("div");w.id="app";w.className="stillcopy peek";const p=document.createElement("div");p.className="psec";p.innerHTML=ps?ps.innerHTML:"";w.appendChild(p);document.body.appendChild(w);
+    const f=p.firstElementChild,r=[f&&f.className,f?getComputedStyle(f).marginTop:null];w.remove();return r;});
+  eq(m[1],"0px","no top margin on the copy's first card ("+m[0]+")");
+});
+await test("Exercises tab (owner, 21 Dec): room between the search and the filters; the search's hint shows whole",async page=>{
+  await coach(page,"train","exercises");
+  const g=await page.evaluate(()=>{const q=document.querySelector("#app .libtab").getBoundingClientRect(),f=document.querySelector("#app .libfilters").getBoundingClientRect(),i=document.getElementById("exq");
+    return [Math.round(f.top-q.bottom),i.placeholder,i.getAttribute("aria-label")];});
+  if(g[0]<12)throw new Error("search and filters too close: "+g[0]);
+  eq(g.slice(1),["Search exercises","Search exercises, muscles, gear"],"a short hint, the full name for a screen reader");
+});
+await test("Height in cm or in inches (owner, 21 Dec): ft · in turns the field and its ruler to inches with feet and inches beside it, kept in centimetres; back to cm the same height",async page=>{
+  await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:30,height:175,weight:80});V.asd.step=A.STEPS.indexOf("you");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap('#app [data-sethunit="in"]');await pause(page,300);
+  eq(await page.evaluate(()=>[document.getElementById("as_height").value,document.getElementById("as_hft").textContent,document.querySelector('.asrul[data-rul="as_height"]').getAttribute("data-max")]),["69","5\u2032 9\u2033","90"],"69 in, 5′ 9″, an inch ruler");
+  await page.fill('#as_height','72');await pause(page,200);
+  eq(await page.evaluate(async()=>[(await import("/js/ui/view.js")).V.asd.height,document.getElementById("as_hft").textContent]),[183,"6\u2032 0\u2033"],"72 in kept as 183 cm, 6′ 0″");
+  await page.tap('#app [data-sethunit="cm"]');await pause(page,300);
+  eq(await page.$eval('#as_height',e=>e.value),"183","back in centimetres");
+});
+await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");
   eq(await page.evaluate(()=>[!!document.querySelector('#app .psec [data-newsplit]'),!!document.querySelector('#app .psec .tgrid .tprog-card'),getComputedStyle(document.querySelector('#app .psec .tgrid')).display,!!document.querySelector('#app .psec #exq')]),[true,true,"grid",false],"programs and templates, no library");
@@ -6943,17 +6984,9 @@ await test("Library (3.38): three tabs, My program · Programs · Exercises; tem
   eq(sq,true,"a template tile is square");
   await coach(page,"train","exercises");
   eq(await ev(page,"[V.tplan,!!document.querySelector('#app .psec #exq'),document.querySelectorAll('#app .psec .libfilters').length>0]"),["exercises",true,true],"Exercises: search and the library");
-  /* The menu by the greeting. */
+  /* No Training menu by the greeting (owner, 21 Dec). */
   await tapTab(page,"train");await pause(page,300);
-  await page.tap('.hgreet [data-sheet="trainmenu"]');await pause(page,400);
-  eq(await page.$$eval('.sheet .item',a=>a.map(b=>b.getAttribute("data-tplan")||b.getAttribute("data-train")||(b.hasAttribute("data-actsheet")?"acts":""))),["program","programs","exercises","favs","acts"],"the menu's rows");
-  await page.tap('.sheet [data-tplan="exercises"]');await pause(page,500);
-  eq(await ev(page,"[V.sheet,V.train,V.tplan]"),[null,"plan","exercises"],"a row closes the menu and opens its page");
-  await page.evaluate(()=>history.back());await pause(page,500);
-  eq(await ev(page,"[V.tab,V.train]"),["train","days"],"back lands on Training");
-  await page.tap('.hgreet [data-sheet="trainmenu"]');await pause(page,400);
-  await page.tap('.sheet [data-train="favs"]');await pause(page,500);
-  eq(await ev(page,"[V.sheet,V.train]"),[null,"favs"],"Favourites from the menu");
+  eq(await page.$$eval('.hgreet [data-sheet="trainmenu"]',a=>a.length),0,"no menu button");
 });
 await test("Guide: Training's plan page has its own, which says what the tabs, Edit and the schedule do",async page=>{
   await pause(page,1200);
@@ -8161,25 +8194,28 @@ await test("Arabic layout (owner, 29 Nov: \"the +30 and other buttons in the res
   const steps=await page.evaluate(()=>[...document.querySelectorAll('.wstp [data-sstep="w"]')].map(e=>[getComputedStyle(e).direction,e.textContent.trim()]));
   eq(steps.map(x=>x[0]),["ltr","ltr"],"the weight steps read sign then figure");
 },{prefs:{lang:"ar",autorest:true}});
-await test("The intro (owner, 25 Nov: \"the intro sometimes glitch\"): decided before its first frame from the early key, and only opacity and transform move in it",async page=>{
+await test("The intro (owner, 25 Nov: \"the intro sometimes glitch\"; 21 Dec: on a fresh launch, not on coming back): decided before its first frame from the early key, and only opacity and transform move in it",async page=>{
   /* this profile has the intro off: the key says so, and the next launch's page knows it before any code runs */
   eq(await page.evaluate(()=>localStorage.getItem("bunyan:look").split("|")[3]),"0","off, in the early key");
-  await page.evaluate(()=>{try{sessionStorage.removeItem("bunyan:seen");}catch(e){}});
-  await page.reload();await page.waitForTimeout(50);
+  const url=page.url();
+  await page.goto(url);await page.waitForTimeout(50);
   eq(await page.evaluate(()=>document.documentElement.classList.contains("nosplash")),true,"no intro, decided by the page before the app's code");
   /* the full intro: its animations are all opacity and transform (nothing laid out or painted on the main thread each frame) */
-  /* (once a day since 18 Dec: the day's first open, so the day's mark is cleared) */
-  await page.evaluate(()=>{const l=localStorage.getItem("bunyan:look").split("|");l[3]="f";localStorage.setItem("bunyan:look",l.join("|"));sessionStorage.removeItem("bunyan:seen");localStorage.removeItem("bunyan:introday");});
-  await page.reload();await page.waitForTimeout(50);
+  await page.evaluate(()=>{const l=localStorage.getItem("bunyan:look").split("|");l[3]="f";localStorage.setItem("bunyan:look",l.join("|"));});
+  await page.goto(url.split("?")[0]+"?launch="+Date.now());await page.waitForTimeout(50);
   const bad=await page.evaluate(()=>{const out=[];for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}
     for(const r of rules)if(r.type===CSSRule.KEYFRAMES_RULE&&/^sp/.test(r.name))for(const k of r.cssRules)for(let i=0;i<k.style.length;i++){const p=k.style[i];if(!/^(opacity|transform|visibility)$/.test(p))out.push(r.name+":"+p);}}
     return [...new Set(out)];});
   eq(bad,[],"the intro's keyframes move only opacity and transform");
-  eq(await page.evaluate(()=>[document.documentElement.classList.contains("nosplash"),document.documentElement.classList.contains("spbrief")]),[false,false],"the key says full: the page starts the full intro");
-  /* Once a day (owner, 18 Dec): the next open the same day goes straight in. */
-  await page.evaluate(()=>sessionStorage.removeItem("bunyan:seen"));
+  eq(await page.evaluate(()=>[document.documentElement.classList.contains("nosplash"),document.documentElement.classList.contains("spbrief")]),[false,false],"a fresh launch, the key says full: the full intro");
+  /* A reload (an update taking over, a crash recovery) goes straight in. */
   await page.reload();await page.waitForTimeout(50);
-  eq(await page.evaluate(()=>[document.documentElement.classList.contains("nosplash"),!!localStorage.getItem("bunyan:introday")]),[true,true],"a second open the same day: no intro");
+  eq(await page.evaluate(()=>document.documentElement.classList.contains("nosplash")),true,"a reload: no intro");
+  /* Every fresh launch plays it, the same day too (21 Dec, in place of once a day). */
+  /* (the app writes the profile's own choice, off here, back into the key as it runs: set to full again) */
+  await page.evaluate(()=>{const l=localStorage.getItem("bunyan:look").split("|");l[3]="f";localStorage.setItem("bunyan:look",l.join("|"));});
+  await page.goto(url.split("?")[0]+"?launch="+Date.now());await page.waitForTimeout(50);
+  eq(await page.evaluate(()=>document.documentElement.classList.contains("nosplash")),false,"launched again: the intro again");
 });
 await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting's sun, Log cardio's line) draw in once, begun on the swipe's copy and carried on by the page",async(page,env)=>{
   await tapTab(page,"food");await pause(page,2200);

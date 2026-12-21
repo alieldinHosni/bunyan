@@ -205,6 +205,10 @@ function ruler(id,min,max,step,tick,def){
   return '<div class="asrul" dir="ltr" aria-hidden="true" data-rul="'+id+'" data-min="'+min+'" data-max="'+max+'" data-step="'+step+'" data-tick="'+tick+'" data-def="'+def+'" style="--tick:'+tick+'px;--n:'+n+';--off:'+off+'">'
    +'<div class="asrul-t"><div class="asrul-l">'+lab+'</div></div></div>';}
 
+/* Height typed in inches (S.prefs.hunit "in") or centimetres (the default); kept in cm. */
+function hInches(){return !!(S.prefs&&S.prefs.hunit==="in");}
+/* 175 cm → 5′ 9″; empty for no height. */
+function ftIn(cm){if(!(cm>0))return "";var i=Math.round(cm/2.54);return Math.floor(i/12)+"\u2032 "+(i%12)+"\u2033";}
 function youOk(a){return !youWhy(a);}
 /* Why the step cannot go on, said about the figure that stops it (the audit, 28 Oct: a
    height typed as 30 was answered "Enter your age, height and weight", all three of
@@ -213,7 +217,7 @@ function youWhy(a){
   var kg=num(a.weight),age=num(a.age),cm=num(a.height);
   if(!a.age||!a.height||!a.weight)return t("Enter your age, height and weight to go on.");
   if(!(age>=13&&age<=95))return t("Age: 13 to 95.");
-  if(!(cm>=120&&cm<=230))return t("Height: 120 to 230 cm.");
+  if(!(cm>=120&&cm<=230))return t(hInches()?"Height: 48 to 90 inches.":"Height: 120 to 230 cm.");
   if(!(kg>=30&&kg<=300))return t("Weight: {a} to {b}.").replace("{a}",fmtW(30)).replace("{b}",fmtW(300));
   return "";}
 /* The fields youWhy is about: the empty ones, else the one out of range. */
@@ -275,10 +279,17 @@ function body(a){
     /* Sex as two tiles; age on the keypad; height and weight each a big field with a
        ruler under it to slide (js/ui/ruler.js), and the weight's unit beside it. */
     h+=lbl(t("Sex"))+'<div class="ascards as2">'+card("sex","m",t("Male"),"",a.sex==="m")+card("sex","f",t("Female"),"",a.sex==="f")+'</div>';
-    var lb=wUnit()!==t("kg");
+    var lb=wUnit()!==t("kg"),hin=hInches();
     h+='<div class="as-in">'
      +'<div class="asnum">'+field(a,"age",t("Age"),"numeric",esc(String(a.age)))+ruler("as_age",13,95,1,10,30)+'</div>'
-     +'<div class="asnum">'+field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height)))+ruler("as_height",120,230,1,10,a.sex==="f"?163:176)+'</div>'
+     /* Height in centimetres or in inches (owner, 21 Dec: "some people don't use height in cm"),
+        the inches also shown as feet and inches; kept in centimetres either way. */
+     +'<div class="asnum"><div class="asnum-u" role="group" aria-label="'+esc(t("Units"))+'">'
+       +'<button class="aschip'+(hin?'':' on')+'" data-sethunit="cm" aria-pressed="'+!hin+'">'+esc(t("cm"))+'</button>'
+       +'<button class="aschip'+(hin?' on':'')+'" data-sethunit="in" aria-pressed="'+hin+'">'+esc(t("ft · in"))+'</button></div>'
+       +(hin?field(a,"height",t("Height (in)")+' <b class="num ashft" id="as_hft" dir="ltr">'+esc(ftIn(num(a.height)))+'</b>',"numeric",num(a.height)?String(Math.round(num(a.height)/2.54)):"")
+          +ruler("as_height",48,90,1,10,a.sex==="f"?64:69)
+        :field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height)))+ruler("as_height",120,230,1,10,a.sex==="f"?163:176))+'</div>'
      +'<div class="asnum"><div class="asnum-u" role="group" aria-label="'+esc(t("Units"))+'">'
        +'<button class="aschip'+(lb?'':' on')+'" data-setunit="kg" aria-pressed="'+!lb+'">'+esc(t("kg"))+'</button>'
        +'<button class="aschip'+(lb?' on':'')+'" data-setunit="lb" aria-pressed="'+lb+'">'+esc(t("lb"))+'</button></div>'
@@ -642,4 +653,4 @@ function vAssess(){
      +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="stress"||a.only?"See my plan":"Next")+'</button></div>';}
   return h;}
 
-export {AUTO, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+export {AUTO, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

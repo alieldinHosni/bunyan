@@ -377,14 +377,6 @@ function vSheet(){
        +'</div>';});
     b+='</div><button class="btn g" data-addlive="1">'+t("Add an exercise")+'</button>';
   }
-  else if(V.sheet==="trainmenu"){
-    /* Training's places in one list (3.38): the plan's three tabs, favourites, cardio. */
-    b='<h2>'+t("Training")+'</h2><div class="list icl">'
-     +[["program","clipboard","My program"],["programs","dumbbell","Programs"],["exercises","bars","Exercises"]].map(function(x){
-        return '<button class="item" data-tplan="'+x[0]+'">'+ici(x[1])+'<span>'+esc(t(x[2]))+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")
-     +'<button class="item" data-train="favs">'+ici("star")+'<span>'+esc(t("Favourites"))+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>'
-     +'<button class="item" data-actsheet="1">'+ici("flame")+'<span>'+esc(t("Log cardio"))+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>'
-     +'</div>';}
   else if(V.sheet==="sessmore"){
     var sm=S.active,smE=sm&&sm.entries[V.logIdx];
     if(!smE)return "";

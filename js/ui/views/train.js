@@ -805,7 +805,9 @@ function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" 
    on its own page (vLibrary, from a link) and as Training plan's Exercises tab. */
 function libSearch(){
   return '<div class="libq"><span class="ico ico-search" aria-hidden="true"></span>'
-   +'<input id="exq" type="search" placeholder="'+t("Search exercises, muscles, gear")+'\u2026" '
+   /* Short enough to show whole on a phone (owner, 21 Dec: it was cut at "gea…"); the full
+      wording stays the field's name for a screen reader. */
+   +'<input id="exq" type="search" placeholder="'+t("Search exercises")+'" '
    +'value="'+esc(V.exq)+'" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"'
    +' aria-label="'+t("Search exercises, muscles, gear")+'">'
    +(V.exq?'<button class="libq-x" data-clearexq="1" aria-label="'+t("Clear")+'">✕</button>':'')+'</div>';}

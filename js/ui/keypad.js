@@ -84,8 +84,21 @@ function press(k){
 
 /* The room the keypad takes, given to the sheet in the same motion it rises in. */
 var moveT=0;
+/* A tall sheet stays where it is (owner, 21 Dec: Measurements "jumps up when I click on
+   it"): lifted by the keypad's whole height it moved the whole sheet up the screen. It keeps
+   its height and place, the keypad covers its foot, and it makes room inside itself, so the
+   field scrolls into view above the keys. A sheet short enough to sit above the keypad is
+   lifted, as before: kept in place, its field would be under the keys with nowhere to go. */
+function over(on){
+  var r=document.documentElement,bx=document.querySelector("#sheet .sheetbox"),ih=window.innerHeight;
+  if(!on){r.classList.remove("kpad-over");if(bx&&bx.getAttribute("data-kpfix")){bx.style.height="";bx.removeAttribute("data-kpfix");}return false;}
+  if(!bx||!field||!bx.contains(field)||bx.classList.contains("srch")||bx.offsetHeight+H<=ih-24)return false;
+  if(!r.classList.contains("kpad-over")){bx.style.height=bx.offsetHeight+"px";bx.setAttribute("data-kpfix","1");r.classList.add("kpad-over");}
+  return true;}
 function room(on){
   var r=document.documentElement,ih=window.innerHeight;
+  if(on&&over(true)){r.classList.add("kpad-on");r.style.setProperty("--kbh",H+"px");return;}
+  over(false);
   /* The sheet eases to its new room only while the keypad moves, with the keypad. */
   r.classList.add("kpad-move");clearTimeout(moveT);moveT=setTimeout(function(){r.classList.remove("kpad-move");},700);
   r.classList.toggle("kpad-on",on);
@@ -123,7 +136,9 @@ function reveal(){
     var hd=box.querySelector(".sheethead");if(hd)top=Math.max(top,hd.getBoundingClientRect().bottom);
     limit-=12;top+=12;
     if(r.bottom>limit)box.scrollBy({top:r.bottom-limit,behavior:"smooth"});
-    else if(r.top<top)box.scrollBy({top:r.top-top,behavior:"smooth"});},460);}
+    else if(r.top<top)box.scrollBy({top:r.top-top,behavior:"smooth"});},
+    /* A sheet that stays put scrolls with the keypad as it rises; one that is lifted, once it has its room. */
+    document.documentElement.classList.contains("kpad-over")?30:460);}
 function open(el){
   /* The same field focused again while the keypad is up (a focus that left and came
      back): it goes on as it was. Only a field newly opened is typed over. */
