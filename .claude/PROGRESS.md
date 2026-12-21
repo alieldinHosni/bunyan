@@ -6250,3 +6250,16 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - Profile: a set name is its own button with a pen (glyphs.js pen), opening the rename
   box (owner: tapping the name did nothing).
 - Contrast audit skips text inside a closed fold (it is not drawn).
+- Height against a wall (owner, 21 Dec): js/ui/hwall.js. The height screen shows the
+  figure picked (art male/female) standing on the floor beside a tape up the wall, one
+  scale for both (0–230 cm over the wall's height; marks from 100, every 5 cm, figures
+  every 10; in ft·in a mark every 2 in and the feet named). A finger on the wall sets
+  the height where it is and drags it; − and + step 1 cm (1 in); the field above still
+  takes the keypad and the wall follows. The figure is scaled for its own margin so the
+  head meets the line (head 7.5, feet 157.5 of 164). Badge on the head line; the tape
+  a raised strip; a floor shadow; lit while dragging; no re-render (style only).
+  The horizontal height ruler is gone (age and weight keep theirs).
+- Settings › App: Background follows the sun removed (owner: "we no longer have sun");
+  the palettes hide #bgart, so the switch did nothing. skyGroup/hm gone from settings.js.
+- Keypad: a hardware keyboard on a touch screen types into the field the keypad holds
+  (digits, point, Backspace, Return as the field's own keydown).

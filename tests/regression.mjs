@@ -4537,14 +4537,9 @@ await test("Sky (owner, 10 Nov: dark at night, bright and sunny by day, by the s
   eq([night[0],night[1],night[2]>0.5,/brightness\(0\.3/.test(night[3])],["night","night",true,true],"Cairo at 21:00: night, dim and blue");
   eq([noon[0],noon[2],/brightness\(1/.test(noon[3])],["day",0,true],"at noon: full day, no night blue");
   eq([dusk[0],/sepia\(0\.[23]/.test(dusk[3])],["golden",true],"just before sunset: the golden hour, warm");
+  /* 3.48 (owner, 21 Dec: "we no longer have sun"): the themes draw no sky, so Settings › App has no Background switch. */
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_app");});await pause(page,800);
-  const row=await ev(page,"[...document.querySelectorAll('.sheetbox .srow-sky')].map(r=>r.innerText).join()");
-  if(!/Your location/.test(row)||!/Sunrise/.test(row)||!/Sunset/.test(row))throw new Error("where the sun is taken from: "+row);
-  await page.click('.sheetbox [data-toggle="nosky"]');await pause(page,500);
-  eq(await ev(page,"[S.prefs.nosky,document.getElementById('bgart').hasAttribute('data-sky'),!!document.querySelector('.sheetbox .srow-sky')]"),[true,false,false],"off: the pictures as they are");
-  await page.click('.sheetbox [data-toggle="nosky"]');await pause(page,400);
-  await page.click('.sheetbox [data-skyloc="0"]');await pause(page,400);
-  eq(await ev(page,"[!!S.prefs.skyLoc,document.getElementById('bgart').hasAttribute('data-sky'),!!document.querySelector('.sheetbox [data-skyloc=\"1\"]')]"),[false,true,true],"back to the time zone, with Use my location offered");
+  eq(await page.evaluate(()=>[!!document.querySelector('.sheetbox [data-toggle="nosky"]'),!!document.querySelector('.sheetbox .srow-sky')]),[false,false],"no Background switch in Settings");
   await page.evaluate(async()=>{(await import("/js/ui/sky.js")).setSkyClock(null);(await import("/js/ui/actions.js")).closeSheet();});
 });
 await test("Profile › Nutrition (owner, 9 Nov: not a shortcut to another page): its own settings, the targets one row away; meals, names, style, diet, what is left out and powder set here and used by the meal plan",async page=>{
@@ -4750,15 +4745,15 @@ await test("Assessment look (3.35): height and weight on a ruler that writes the
     V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,days:3,wd:[],goal:"gain",gear:"gym",focus:[]});V.assess=true;});
   /* 3.45: age, height and weight each their own screen. */
   const rul=async()=>page.$$eval('#app .asrul',a=>a.map(r=>[r.dataset.rul,r.dataset.at]));
-  await go("sex");const r1=await rul();await go("height");const r2=await rul();await go("weight");const r3=await rul();
-  eq([...r1,...r2,...r3],[["as_age","30"],["as_height","180"],["as_weight","82"]],"each ruler starts at its field's value, one a screen");
+  await go("sex");const r1=await rul();await go("weight");const r3=await rul();
+  eq([...r1,...r3],[["as_age","30"],["as_weight","82"]],"each ruler starts at its field's value, one a screen (height has its wall, 3.48)");
   /* Slid by ten ticks: the weight's field and the draft follow, in half kilograms. */
   await page.$eval('.asrul[data-rul="as_weight"]',r=>{r.scrollLeft+=10*8;});await pause(page,200);
   eq(await page.evaluate(()=>document.getElementById("as_weight").value),"87","the field shows the ruler's value");
   eq(await ev(page,"V.asd.weight"),87,"and the draft has it, in kilograms");
   await go("height");
   await page.fill('#as_height','172');await pause(page,150);
-  eq(await page.$eval('.asrul[data-rul="as_height"]',r=>[r.dataset.at,Math.round(r.scrollLeft)]),["172",520],"typing moves the ruler");
+  eq(await page.$eval('.ashw',w=>Math.round(parseFloat(w.style.getPropertyValue("--hpx"))/w.querySelector(".ashw-wall").clientHeight*230)),172,"typing moves the head line");
   await go("weight");
   await page.tap('#app [data-setunit="lb"]');await pause(page,300);
   eq(await page.evaluate(()=>[document.getElementById("as_weight").value,document.querySelector('.asrul[data-rul="as_weight"]').dataset.min]),["191.8","66"],"pounds: the field and its ruler in pounds");
@@ -7027,7 +7022,7 @@ await test("Height in cm or in inches (owner, 21 Dec): ft · in turns the field 
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
     V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:30,height:175,weight:80});V.asd.step=A.STEPS.indexOf("height");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
   await page.tap('#app [data-sethunit="in"]');await pause(page,300);
-  eq(await page.evaluate(()=>[document.getElementById("as_height").value,document.getElementById("as_hft").textContent,document.querySelector('.asrul[data-rul="as_height"]').getAttribute("data-max")]),["69","5\u2032 9\u2033","90"],"69 in, 5′ 9″, an inch ruler");
+  eq(await page.evaluate(()=>[document.getElementById("as_height").value,document.getElementById("as_hft").textContent,document.querySelector('.ashw').getAttribute("data-unit")]),["69","5\u2032 9\u2033","in"],"69 in, 5′ 9″, an inch ruler");
   await page.fill('#as_height','72');await pause(page,200);
   eq(await page.evaluate(async()=>[(await import("/js/ui/view.js")).V.asd.height,document.getElementById("as_hft").textContent]),[183,"6\u2032 0\u2033"],"72 in kept as 183 cm, 6′ 0″");
   await page.tap('#app [data-sethunit="cm"]');await pause(page,300);
@@ -7184,6 +7179,19 @@ await test("A name once set is still a tap away (owner, 21 Dec: tapping my name 
   await tapTab(page,"profile");await pause(page,400);
   await page.tap('#app .pid-name.named');await pause(page,500);
   eq(await ev(page,"[V.sheet,!!document.querySelector('#sheet input')]"),["ask",true],"the name opens the box to change it");
+});
+await test("Height against a wall (owner, 21 Dec: the figure picked, a tape on the wall, the head where the height is): a finger on the wall sets it, − and + step it, the figure is the one picked",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"f",age:30,height:165,weight:60});V.asd.step=A.STEPS.indexOf("height");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq(await page.evaluate(()=>!!document.querySelector('.ashw .ashw-fig .art-female')),true,"the figure picked");
+  const w=await page.$eval('.ashw-wall',e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/3,top:r.top,h:r.height};});
+  const yAt=cm=>w.top+w.h*(1-cm/230);
+  await page.mouse.move(w.x,yAt(150));await page.mouse.down();await page.mouse.move(w.x,yAt(181),{steps:6});await page.mouse.up();await pause(page,200);
+  const v=await ev(page,"V.asd.height");if(!(v>=180&&v<=182))throw new Error("dragged to 181, got "+v);
+  await page.tap('.ashw [data-hstep="1"]');await page.tap('.ashw [data-hstep="1"]');await page.tap('.ashw [data-hstep="-1"]');await pause(page,200);
+  eq(await ev(page,"V.asd.height"),v+1,"− and + a centimetre each");
+  const head=await page.$eval('.ashw-head',e=>e.getBoundingClientRect().top);
+  if(Math.abs(head-yAt(v+1))>2)throw new Error("the head line is not at the height: "+head+" vs "+yAt(v+1));
 });
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");

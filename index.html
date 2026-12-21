@@ -7017,6 +7017,36 @@ html[data-palette] .asnum-u .aschip{min-height:32px;padding:0 var(--s3);font-siz
 .asrul{position:relative;margin:var(--s2) calc(-1*var(--s4)) 0;height:52px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(to right,transparent,black 22%,black 78%,transparent);mask-image:linear-gradient(to right,transparent,black 22%,black 78%,transparent);touch-action:pan-x}
 .asrul::-webkit-scrollbar{display:none}
+/* Height against a wall (3.48, js/ui/hwall.js): a tape up the right edge, the figure picked
+   standing on the floor at the same scale, a line at the head; a finger on the wall sets it. */
+.ashw{margin-top:var(--s3)}
+.ashw-wall{position:relative;height:min(300px,calc(100svh - 470px));min-height:210px;border-radius:var(--r4);background:var(--raised);overflow:hidden;touch-action:none;cursor:ns-resize}
+.ashw-tape{position:absolute;top:0;bottom:0;inset-inline-end:0;width:64px;border-inline-start:1px solid var(--border)}
+.ashw-m{position:absolute;inset-inline-end:0;width:10px;height:1px;background:var(--dim)}
+.ashw-m.b{width:20px;background:var(--sub)}
+.ashw-n{position:absolute;inset-inline-end:26px;transform:translateY(-50%);font-size:11px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+/* The drawing's own margin (head top at 7.5, feet at 157.5 of its 164): scaled so the head meets the line and the feet the floor. */
+.ashw-fig{position:absolute;bottom:calc(var(--hpx) * -0.0433);left:calc(50% - 64px);height:calc(var(--hpx) * 1.0933);transform:translateX(-50%);transition:height var(--m-micro) var(--e-standard),bottom var(--m-micro) var(--e-standard)}
+.ashw-fig .art{height:100%;width:auto}
+.ashw-head{position:absolute;left:var(--s3);inset-inline-end:0;bottom:var(--hpx);height:0;border-top:2px solid var(--accent);transition:bottom var(--m-micro) var(--e-standard)}
+.ashw-head span{position:absolute;inset-inline-end:4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.ashw-floor{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--border)}
+/* A tape you would hang on a wall: a raised strip, its marks and figures on it; the wall a
+   soft light from above; the figure's shadow on the floor; dragging lights the line. */
+.ashw-wall{background:radial-gradient(120% 70% at 40% 0%,rgba(var(--accent-rgb),.10),transparent 60%),var(--raised)}
+.ashw-tape{inset-inline-end:var(--s2);top:0;bottom:0;width:58px;border:0;border-radius:0;
+  background:linear-gradient(90deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),.18));box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.22)}
+.ashw-shadow{position:absolute;bottom:-6px;left:calc(50% - 64px);width:calc(var(--hpx) * .42);height:14px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);transition:width var(--m-micro) var(--e-standard)}
+.ashw-b{position:absolute;left:var(--s1);top:-30px;padding:3px var(--s2);border-radius:var(--rpill);background:var(--accent);color:var(--onAccent);font-size:13px;font-weight:700;
+  white-space:nowrap;transition:transform var(--m-micro) var(--e-standard)}
+.ashw.drag .ashw-b{transform:scale(1.12)}
+.ashw.drag .ashw-head{border-top-width:3px}
+.ashw.drag .ashw-fig,.ashw.drag .ashw-head,.ashw.drag .ashw-shadow{transition:none}
+.ashw-steps{display:flex;gap:var(--s2);margin-top:var(--s2)}
+.ashw-steps .btn{flex:1;font-size:22px;min-height:44px}
+@media (prefers-reduced-motion:reduce){.ashw-fig,.ashw-head{transition:none}}
+body.noanim .ashw-fig,body.noanim .ashw-head{transition:none}
 .asrul::after{content:"";position:sticky;display:block;left:50%;top:0;width:3px;height:34px;margin-top:-52px;margin-left:-1.5px;border-radius:var(--rpill);background:var(--accent)}
 .asrul-t{position:relative;height:52px;box-sizing:content-box;width:calc(var(--n) * var(--tick));padding:0 50%;
   background:repeating-linear-gradient(to right,var(--dim) 0 1px,transparent 1px var(--tick)) 50% 0/calc(var(--n) * var(--tick) + 1px) 14px no-repeat content-box,

@@ -36,6 +36,7 @@ import {condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
 import {FAULTS_ASK} from "../../engine/corrective.js";
 import {condCard} from "../dose.js";
 import {art, markArt} from "../art.js";
+import {wallHtml} from "../hwall.js";
 
 /* Equipment as a choice of three, and what each means in the equipment list. */
 var GEARS={gym:null,home:["Dumbbell","Band","Kettlebell"],bw:["Bodyweight"]};
@@ -327,8 +328,10 @@ function body(a){
        +'<button class="aschip'+(hin?'':' on')+'" data-sethunit="cm" aria-pressed="'+!hin+'">'+esc(t("cm"))+'</button>'
        +'<button class="aschip'+(hin?' on':'')+'" data-sethunit="in" aria-pressed="'+hin+'">'+esc(t("ft · in"))+'</button></div>'
        +(hin?field(a,"height",t("Height (in)")+' <b class="num ashft" id="as_hft" dir="ltr">'+esc(ftIn(num(a.height)))+'</b>',"numeric",num(a.height)?String(Math.round(num(a.height)/2.54)):"")
-          +ruler("as_height",48,90,1,10,a.sex==="f"?64:69)
-        :field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height)))+ruler("as_height",120,230,1,10,a.sex==="f"?163:176))+'</div></div>'
+        :field(a,"height",t("Height (cm)"),"numeric",esc(String(a.height))))+'</div></div>'
+     /* Against a wall (owner, 21 Dec): the figure picked, a tape beside it, the head where
+        the height is (js/ui/hwall.js). */
+     +wallHtml({fig:art(a.sex==="f"?"female":"male",{still:true}),inches:hin,def:a.sex==="f"?163:176,less:esc(t("Shorter")),more:esc(t("Taller"))})
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="weight"){
     h+=q(t("How much do you weigh?"),t("For your calorie needs. Nothing leaves this phone."));

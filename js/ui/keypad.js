@@ -182,6 +182,17 @@ function initKeypad(){
     var el=ev.target&&ev.target.closest&&ev.target.closest("input");if(el!==d.el||!isNum(el))return;
     ev.preventDefault();open(el,true);},{passive:false,capture:true});
   document.addEventListener("focusin",function(ev){if(isNum(ev.target))open(ev.target);});
+  /* A hardware keyboard on a touch screen (an iPad's): with the field typed into without
+     focus, its digits, point, Delete and Return go to the field as the keypad's would;
+     Return reaches the field as its own, so whatever it does there (save, next) still does. */
+  document.addEventListener("keydown",function(ev){
+    if(!virt||!field||!field.isConnected||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+    var tg=ev.target;if(tg&&tg!==field&&tg.matches&&tg.matches("input,textarea,select,[contenteditable]"))return;
+    var k=ev.key;
+    if(/^[0-9]$/.test(k)||k==="."||k===","){ev.preventDefault();press(k===","?".":k);}
+    else if(k==="Backspace"){ev.preventDefault();press("bs");}
+    else if(k==="Enter"&&tg!==field){ev.preventDefault();var f=field;f.dispatchEvent(new Event("change",{bubbles:true}));
+      f.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",code:"Enter",bubbles:true,cancelable:true}));if(field===f)hide();}},true);
   /* The field's own − and + (view.js stepperInput) with the keypad up: the focus the tap
      takes is given back to the field, so the keypad stays and the sheet does not move. */
   document.addEventListener("pointerdown",function(ev){
