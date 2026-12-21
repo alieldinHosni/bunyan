@@ -300,14 +300,15 @@ var GROUND={train:"home",food:"food",coach:"coach",progress:"progress"};
 /* A main tab's own page: what a tap on its dock button opens. */
 function atRoot(){
   if(V.sheet||V.coach||V.assess||V.pcheck)return false;
-  if(V.tab==="train")return !S.active&&!S.run&&(V.train==="days"||V.train==="hub");
+  /* A workout put away (V.train "hub") leaves Training's page swipeable (owner, 21 Dec). */
+  if(V.tab==="train")return !S.run&&(S.active?V.train==="hub":(V.train==="days"||V.train==="hub"));
   if(V.tab==="food")return !V.fplan&&!V.meal&&!V.smeal&&!V.pslot&&!V.pimport;
   if(V.tab==="coach")return !V.chat;
   if(V.tab==="progress")return !V.phist;
   return false;}
 /* Where a tab's own page starts, as the dock's tap leaves it (handlers/shell.js "tab"). */
 var ROOTV=["tab","train","fplan","tgedit","meal","smeal","pslot","pimport","chat","advall","phist","dnavDir","fdate"];
-function asRoot(tb){V.tab=tb;V.train="days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
+function asRoot(tb){V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
   V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;if(tb==="food")V.fdate=null;}
 function ptabNow(k){var l=PTABS[k],v=ptabOf(k);return Math.max(0,l.indexOf(v));}
 initExSwipe({

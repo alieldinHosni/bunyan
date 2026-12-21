@@ -1194,7 +1194,7 @@ await test("Themes: every page is its background colour (owner, 20 Dec: the HEX 
 });
 await test("Themes: the mark is the theme's own colour, and so is the icon",async page=>{
   const look=()=>page.evaluate(()=>{const m=document.querySelector(".libhero .mk");
-    return [m?getComputedStyle(m).backgroundImage:"",document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href")];});
+    return [m?getComputedStyle(m).backgroundColor:"",document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href")];});
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="library";(await import("/js/ui/render.js")).render();});
   await pause(page,300);
   eq(await page.$$eval(".libhero .mk",a=>a.length),1,"the library's mark");
@@ -6975,6 +6975,21 @@ await test("Height in cm or in inches (owner, 21 Dec): ft · in turns the field 
   eq(await page.evaluate(async()=>[(await import("/js/ui/view.js")).V.asd.height,document.getElementById("as_hft").textContent]),[183,"6\u2032 0\u2033"],"72 in kept as 183 cm, 6′ 0″");
   await page.tap('#app [data-sethunit="cm"]');await pause(page,300);
   eq(await page.$eval('#as_height',e=>e.value),"183","back in centimetres");
+});
+await test("A workout put away (owner, 21 Dec): Training's dock button and a swipe land on its page with the workout bar, and the page swipes to Food; the ⓘ beside the name is its own tappable button",async(page,env)=>{
+  await startWorkout(page);
+  eq(await page.evaluate(()=>{const n=document.querySelector(".stg .ex-name"),i=n.querySelector(".ib-in");return [getComputedStyle(n).display,i.parentElement===n,!!n.querySelector(".ex-nm")];}),["flex",true,true],"the name clamped in its own span, ⓘ beside it in a row");
+  await page.tap('.stg .ib-in');await pause(page,500);
+  eq(await ev(page,"V.sheet"),"exdetail","ⓘ opens the exercise");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
+  await page.tap('[data-sessmin]');await pause(page,700);
+  await tapTab(page,"food");await pause(page,400);await tapTab(page,"train");await pause(page,500);
+  eq(await ev(page,"[V.tab,V.train,!!document.querySelector('#wbar .wbar')]"),["train","hub",true],"Train: its page with the bar, not the workout");
+  const cdp=await env.ctx.newCDPSession(page);const y=500;
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:330,y}]});
+  for(let i=1;i<=12;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:330-i*22,y:y+2}]});await page.waitForTimeout(16);}
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,900);
+  eq(await ev(page,"[V.tab,!!S.active]"),["food",true],"a swipe goes on to Food, the workout still running");
 });
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");

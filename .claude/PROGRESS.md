@@ -6065,3 +6065,12 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - The intro plays on every fresh launch (navigation type "navigate") and never on a reload
   or on coming back from the app switcher; the once-a-day rule and the sessionStorage mark
   are gone (an iPhone can keep sessionStorage across closing the app).
+- The ⓘ on the workout stage was not tappable on an iPhone: it sat inside a line-clamped
+  -webkit-box h1. The name is clamped in its own span (.ex-nm); the h1 is a flex row.
+- A workout put away: Training's page (V.train "hub") is swipeable; the dock's Train and a
+  swipe to Training land on that page with the workout bar, not on the workout (atRoot,
+  asRoot, handlers/shell.js tab). Resuming from another tab skips the page entrance, so the
+  rise is the one movement (it bounced).
+- The logo in the colour system (tools/images.py icons): each theme's background flat and
+  the mark in one colour, its accent, the drawing's engraving kept; no gradient, no glow.
+  In the app the mark (.mk) is filled flat with --accent.

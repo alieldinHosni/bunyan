@@ -504,7 +504,9 @@ function vLogger(){
      video should be inside the i icon, also the icon should be beside the exercise name"):
      the stage is the name with ⓘ beside it, the set, the dose, swap and rest. */
   h+='<section class="wexl stg stg-solo" data-k="stage">'
-   +'<div class="stg-t"><h1 class="ex-name">'+esc(exName(e.name))
+   /* The name in its own span, clamped there (owner, 21 Dec: the ⓘ "is not clickable"): a
+      button inside a line-clamped -webkit-box is not reliably tappable on an iPhone. */
+   +'<div class="stg-t"><h1 class="ex-name"><span class="ex-nm">'+esc(exName(e.name))+'</span>'
    +(act?'':'<button class="ib ib-in" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+' aria-label="'+t("How to do it")+'">'+IC.info+'</button>')+'</h1>'
    +'<p class="wexl-s"><span>'+line+'</span></p>'
    +(act?'':doseLine(e,timed))

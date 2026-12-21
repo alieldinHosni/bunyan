@@ -460,11 +460,12 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    filter with var(--img-tone) too. */
 :where(img[src$="intro.jpg"],img[src$="rest-swirl.jpg"],.tcover img,#splash .sp-art){filter:var(--img-tone)}
 /* The mark (js/ui/art.js markArt, and the splash's): mark.png is only its shape, a mask,
-   filled with the theme's own colours from its highlight down into its deep accent, so
+   filled flat with the theme's accent, so
    it is exactly the theme's in every theme and mode, not a tint of the red. A glow or a
    fade goes on the span around it: on the shape itself the mask would cut it off. */
 .mk{display:block;width:100%;aspect-ratio:1;
-  background:linear-gradient(172deg,var(--accentHi) 8%,var(--accent) 52%,var(--accent-deep));
+  /* one colour, the theme's accent (owner, 21 Dec: the logo to match the colour system) */
+  background:var(--accent);
   -webkit-mask:url(mark.png) center/contain no-repeat;mask:url(mark.png) center/contain no-repeat}
 /* The big figures — a day's calories, a tile's number, a record — take the theme's
    highlight: Glacier Blue in Red, white in Blue and Sage; plain text in light. */
@@ -4387,7 +4388,8 @@ html[data-palette] .sess .wexl.stg{margin-bottom:var(--s2)}
 .stg-m .fig3d-still{grid-template-columns:1fr}
 .stg-m .fig3d-still figcaption,.stg-m .fig3d-play{display:none}
 .stg-t{display:flex;flex-direction:column;gap:var(--s1);min-width:0}
-.wexl.stg .ex-name{font-size:21px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.wexl.stg .ex-name{font-size:21px;line-height:1.15;display:flex;align-items:center;gap:var(--s2);min-width:0}
+.wexl.stg .ex-name .ex-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;min-width:0}
 .wexl.stg .wexl-s{font-size:14px}
 .stg-dose{display:block;margin:0;padding:var(--s1) 0;border:0;background:none;color:var(--sub);font:inherit;font-size:14px;line-height:1.35;text-align:start;min-height:var(--hit);
   text-decoration:underline dotted var(--dim);text-underline-offset:4px}
@@ -7103,7 +7105,7 @@ details.asparts-d[open]>summary .asfm-c{transform:rotate(90deg)}
 .sess .ss-name .num{font-variant-numeric:tabular-nums}
 .sess .ss-fin{flex:none;height:40px;padding:0 var(--s4);border-radius:var(--rpill);border:0;background:var(--color-action-fill);color:var(--onAccent);font:inherit;font-size:15px;font-weight:700}
 /* ⓘ beside the exercise's name (3.37). */
-.sess .ex-name .ib-in{display:inline-grid;vertical-align:middle;width:34px;height:34px;margin-inline-start:var(--s2);position:relative;top:-2px}
+.sess .ex-name .ib-in{display:inline-grid;flex:none;vertical-align:middle;width:34px;height:34px;margin-inline-start:0;position:relative}
 .sess .ex-name .ib-in svg{width:19px;height:19px}
 /* Two wheels side by side (the finish page's duration). */
 .whl-2{display:flex;gap:var(--s3)}

@@ -220,7 +220,9 @@ function register(){
     pushNav();startDay(id);
     if(S.active&&!S.active.past){S.active.ready=v;syncDraft();saveDB();render();}
     return;});
-  has("continue",function(){var min=V.tab==="train"&&V.train==="hub"||!!document.querySelector("#wbar .wbar");W.resume();if(min)riseIn();return;});
+  /* From another tab the page's own entrance is left out: the rise is the one movement
+     (owner, 21 Dec: from Coach it "bounces and jumps a little"). */
+  has("continue",function(){var min=V.tab==="train"&&V.train==="hub"||!!document.querySelector("#wbar .wbar");if(min)V.tswiped=true;W.resume();if(min)riseIn();return;});
   /* Moving between exercises: the segments, the arrows either side of them, and the
      list from the title all slide the new one in from the side it lies on. */
   /* The warm-up: done, skipped, brought back from the ⋯ menu; its ticks and timers,
