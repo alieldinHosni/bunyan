@@ -4786,7 +4786,7 @@ await test("The app's own number keypad (owner, 10 Nov: sheets with a field boun
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("weigh");});await pause(page,400);
   await page.tap('#in_bw');await pause(page,600);
   eq(await page.evaluate(()=>{const p=document.querySelector(".kpad");return !!(p&&p.classList.contains("on"));}),true,"a touch on a number field brings the app's keypad");
-  eq(await page.$eval('#in_bw',e=>[e.getAttribute("inputmode"),e.type,document.activeElement===e]),["none","text",true],"the phone's keyboard is not asked for; the field keeps the focus");
+  eq(await page.$eval('#in_bw',e=>[e.getAttribute("inputmode"),e.type,document.activeElement===e||e.classList.contains("kpf")]),["none","text",true],"the phone's keyboard is not asked for; the field is the one typed into (3.48: on a touch, without the browser's focus)");
   const room=await page.evaluate(()=>{const r=document.documentElement,p=document.querySelector(".kpad");return [parseInt(getComputedStyle(r).getPropertyValue("--kbh")),p.offsetHeight,r.classList.contains("kpad-on")];});
   eq(room[0]>0&&room[0]===room[1]&&room[2],true,"the sheet makes room the keypad's height: "+room);
   await page.evaluate(()=>{window.__in=0;document.getElementById("in_bw").addEventListener("input",()=>window.__in++);});
@@ -4807,7 +4807,7 @@ await test("The app's own number keypad (owner, 10 Nov: sheets with a field boun
   await page.tap('#ib_weight');await pause(page,600);
   eq(await page.$eval('.kp-next',e=>e.hidden),false,"a sheet of several number fields offers Next");
   await page.tap('.kpad [data-kp="next"]');await pause(page,1200);
-  eq(await page.evaluate(()=>{const a=document.activeElement,r=a.getBoundingClientRect(),f=document.querySelector("#sheet .sfoot").getBoundingClientRect();return [a.id,r.bottom<=f.top,document.querySelector(".kpad").classList.contains("on")];}),["ib_pbf",true,true],"Next goes to the following field, in sight above the sheet's Save, the keypad staying");
+  eq(await page.evaluate(()=>{const a=document.querySelector("input.kpf")||document.activeElement,r=a.getBoundingClientRect(),f=document.querySelector("#sheet .sfoot").getBoundingClientRect();return [a.id,r.bottom<=f.top,document.querySelector(".kpad").classList.contains("on")];}),["ib_pbf",true,true],"Next goes to the following field, in sight above the sheet's Save, the keypad staying");
 });
 /* Contrast (owner, 10 Nov: "text … flying in air … can't be seen due to the contrast").
    Every line of text on the main pages, in the looks given, against what is really
@@ -6968,7 +6968,7 @@ await test("Weigh-in with the keypad up (owner, 20 Dec: + with the keyboard open
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("weigh");});await pause(page,600);
   eq(await page.$eval('#in_bw',e=>e.getAttribute("inputmode")),"none","the phone's keyboard never comes up for it");
   await page.tap('#in_bw');await pause(page,700);
-  const where=()=>page.evaluate(()=>{const f=document.getElementById("in_bw"),k=document.querySelector(".kpad");return [document.activeElement===f,!!(k&&k.classList.contains("on")),Math.round(f.getBoundingClientRect().top)];});
+  const where=()=>page.evaluate(()=>{const f=document.getElementById("in_bw"),k=document.querySelector(".kpad");return [document.activeElement===f||f.classList.contains("kpf"),!!(k&&k.classList.contains("on")),Math.round(f.getBoundingClientRect().top)];});
   const w0=await where();eq(w0.slice(0,2),[true,true],"typing: the keypad up");
   await page.tap('.kpad [data-kp="7"]');await page.tap('.kpad [data-kp="9"]');await pause(page,200);
   for(const d of ["0.1","0.1","-0.1","0.1"]){await page.tap('#sheet .stp[data-d="'+d+'"]');await pause(page,250);
@@ -6993,7 +6993,8 @@ await test("Keypad on a tall sheet (owner, 21 Dec: Measurements jumped up): the 
   await page.setViewportSize({width:390,height:vh});
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";(await import("/js/ui/render.js")).render();(await import("/js/ui/actions.js")).openSheet("measure");});await pause(page,700);
   const st=()=>page.evaluate(()=>{const bx=document.querySelector("#sheet .sheetbox"),k=document.querySelector(".kpad"),a=document.activeElement;
-    return {top:Math.round(bx.getBoundingClientRect().top),h:bx.offsetHeight,kp:k&&k.classList.contains("on")?Math.round(k.getBoundingClientRect().top):null,id:a&&a.id,bot:a&&a.id?Math.round(a.getBoundingClientRect().bottom):null};});
+    const f=document.querySelector("input.kpf")||a;
+    return {top:Math.round(bx.getBoundingClientRect().top),h:bx.offsetHeight,kp:k&&k.classList.contains("on")?Math.round(k.getBoundingClientRect().top):null,id:f&&f.id,bot:f&&f.id?Math.round(f.getBoundingClientRect().bottom):null};});
   const s0=await st();
   await page.tap("#m_thighs");await pause(page,120);
   const s1=await st();eq([s1.top,s1.h],[s0.top,s0.h],"the sheet did not move or grow");
@@ -7107,7 +7108,7 @@ await test("Keypad: a tap on a number field is the app's, not the phone's (owner
   const c=await page.$eval("#m_chest",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:c.x,y:c.y}]});
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,500);
-  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],document.activeElement&&document.activeElement.id,document.querySelector(".kpad.on")!=null]),[true,"m_chest",true],"cancelled, focused by the app, keypad up");
+  eq(await page.evaluate(()=>[window.__te.slice(-1)[0],(document.querySelector("input.kpf")||{}).id,document.activeElement===document.getElementById("m_chest"),document.querySelector(".kpad.on")!=null]),[true,"m_chest",false,true],"cancelled; the field typed into without the browser's focus (3.48: any focus scrolled the page on iPhone); keypad up");
   await page.tap('.kpad [data-kp="done"]');await pause(page,500);
   const r=await page.$eval("#m_waist",e=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2};});
   await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:r.x,y:r.y}]});
@@ -7153,6 +7154,36 @@ await test("The exercise sheet keeps one height across About, History and Progre
     if(b){await b.tap();await pause(page,500);}
     tops.push(await page.$eval('#sheet .sheetbox',e=>[Math.round(e.getBoundingClientRect().top),e.classList.contains("tabbed")]));}
   eq(tops.every(x=>x[1])&&new Set(tops.map(x=>x[0])).size===1,true,"the same top on every tab: "+JSON.stringify(tops));
+});
+await test("Bring up does something (owner, 21 Dec: \"not just an assessment with no actual output\"): every muscle picked gets more weekly sets than unpicked, and every part picked gets an exercise that trains that part, with a full gym and with bodyweight only",async page=>{
+  const r=await page.evaluate(async()=>{
+    const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    const st=await import("/js/state.js"),Pl=await import("/js/engine/plan.js"),P=await import("/js/data/parts.js"),A=await import("/js/ui/views/assess.js");
+    const S=st.S,out={weak:[],noex:{}};
+    const MUS=["Chest","Back","Shoulders","Biceps","Triceps","Forearms","Quads","Hamstrings","Glutes","Adductors","Calves","Core"];
+    const build=(focus,gear)=>{Object.assign(S.profile,{goal:"gain",goals2:[],days:4,mins:60,wd:[],level:"some",focus:focus,limits:[]});S.gear=gear;Pl.buildPlan();
+      return st.split().days.flatMap(d=>d.ex);};
+    const setsOf=(ex,m)=>ex.filter(e=>X.muscleOf(e.name)===m).reduce((n,e)=>n+(+e.sets||0),0);
+    const base=build([],null);
+    for(const m of MUS){const ex=build([m],null);if(!(setsOf(ex,m)>setsOf(base,m)))out.weak.push(m+" "+setsOf(base,m)+"→"+setsOf(ex,m));}
+    for(const [g,gear] of [["gym",null],["bw",["Bodyweight"]]]){out.noex[g]=[];
+      for(const m of MUS)for(const pp of P.partsOf(m)){const ex=build([pp.id],gear);if(!ex.some(e=>P.works(e.name,pp.id)))out.noex[g].push(pp.id);}}
+    return out;});
+  eq(r.weak,[],"a muscle picked gets more weekly sets");
+  eq(r.noex.gym,[],"a part picked gets an exercise for it, in a gym");
+  /* Bodyweight only: a part the library cannot train without equipment is not offered,
+     and every part that is offered gets its exercise. */
+  const off=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
+    V.asd=A.draftFrom();V.asd.gear="bw";V.asd.gearx=null;V.asd.step=A.STEPS.indexOf("focus");V.assess=true;(await import("/js/ui/render.js")).render();
+    await new Promise(r=>setTimeout(r,200));
+    return {off:[...document.querySelectorAll('#app .aspart.off')].length,offered:[...document.querySelectorAll('#app .aspart[data-asm^="focus|"]')].map(b=>b.dataset.asm.split("|")[1]).filter(x=>x.indexOf(".")>0)};});
+  eq(off.offered.filter(pid=>r.noex.bw.indexOf(pid)>=0),[],"bodyweight: every part offered gets an exercise ("+off.off+" said to need equipment)");
+});
+await test("A name once set is still a tap away (owner, 21 Dec: tapping my name did nothing to change it)",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js");const me=st.PROFILES.find(p=>p.id===st.CUR);if(me)me.name="Ali";});
+  await tapTab(page,"profile");await pause(page,400);
+  await page.tap('#app .pid-name.named');await pause(page,500);
+  eq(await ev(page,"[V.sheet,!!document.querySelector('#sheet input')]"),["ask",true],"the name opens the box to change it");
 });
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");

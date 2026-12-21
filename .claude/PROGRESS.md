@@ -6234,3 +6234,19 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   "About this" (details.sg-more); a row's sub longer than 48 characters is kept for a
   screen reader only (.sr). One rule for every settings sheet, so no sheet reads as a
   form. 18 settings regression tests pass unchanged.
+- Keypad, fourth report (owner, 21 Dec, iPhone, the You sheet): the page still scrolled
+  up behind the sheet when a number field was tapped. Any focus() of a field scrolls the
+  page on iOS, preventScroll or not. Now a touch never focuses the field: keypad.js
+  open(el,true) types into it without the browser's focus ("virt"), the field wearing
+  .kpf (its focus ring) and .kpsel (typed over); a tap elsewhere (not the keypad, not
+  a .stp stepper) leaves it with change; Done and Next work without blur/focus. A
+  mouse or hardware keyboard keeps real focus. Tests read .kpf where they read focus.
+- Bring up does something (owner: "not just an assessment with no actual output"): new
+  test builds a week for every muscle and every part. Found: Core picked stayed 6 sets
+  (build.js filled a focus muscle only when a day was 1.5 sets short; now 0.5). With
+  bodyweight only 10 parts had no exercise: the focus step now asks the builder
+  (partCandidates via plan.js helpersFor, the draft's gear, level, limits) and shows such
+  a part as "Needs equipment", not offered. Every part offered gets its exercise.
+- Profile: a set name is its own button with a pen (glyphs.js pen), opening the rename
+  box (owner: tapping the name did nothing).
+- Contrast audit skips text inside a closed fold (it is not drawn).

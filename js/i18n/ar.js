@@ -2922,6 +2922,8 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "The first letter of your name": "الحرف الأول من اسمك",
 "That photo could not be used. Try another.": "تعذّر استخدام هذه الصورة. جرّب غيرها.",
 "Profile picture saved.": "حُفظت صورة الملف الشخصي.",
+"Change your name": "غيّر اسمك",
+"Needs equipment": "يحتاج إلى معدات",
 "About this": "عن هذا",
 "Why?": "لماذا؟",
 "Log your weight to get your target.": "سجّل وزنك لتحصل على هدفك.",
