@@ -168,6 +168,15 @@ function hurtNote(area){
      :canAvoid?'<p class="hurt-ok">'+esc(t("Your plan already works around it."))+'</p>':'')+'</div>';}
 /* A row's round icon (the ⋯ sheet, 3.36: the other app's menu of rows). */
 function ici(g){return '<span class="ici" aria-hidden="true">'+glyph(g)+'</span>';}
+/* Figures in a sentence kept in .num, so bidi does not reorder them. */
+function numsS(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
+/* A tempo ("2-0-2-0", the book's order: lower, pause, lift, pause) as four rows, each part
+   and its seconds; 0 is no pause, X as fast as you can. */
+function tempoRows(tp){
+  var p=String(tp).split("-"),L=["Lowering","Pause at the bottom","Lifting","Pause at the top"];
+  return '<div class="list se-tempo">'+L.map(function(l,i){var v=p[i];
+    var val=v==="X"?t("Explosive"):v==="0"?t("None"):numsS(t("{n} s").replace("{n}",v));
+    return '<div class="item"><span>'+esc(t(l))+'</span><b>'+val+'</b></div>';}).join("")+'</div>';}
 function vSheet(){
   if(!V.sheet)return "";
   var b="";
@@ -577,12 +586,15 @@ function vSheet(){
   /* Progress: a lift's own page, the month in review, two photos compared. */
   /* The dose's words, said plainly (the workout's chips). */
   else if(V.sheet==="explain"&&V.sd&&V.sd.k==="dose"){
-    /* The stage's one line (views/session.js doseLine): reserve and tempo together. */
+    /* The stage's one line (views/session.js doseLine): reserve and tempo together, each said
+       with this exercise's own numbers (owner, 21 Dec: the tempo showed 2-0-2-0 and its
+       explanation a fixed 4-2-1-1). */
     var ap=S.active&&S.active.entries[V.logIdx],pp=(ap&&ap.planned)||{};
+    var tmD=pp.tempo&&String(pp.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);
     b='<div class="se-top"><span class="se-k">'+t("What it means")+'</span><h2>'+esc(t("Today's target"))+'</h2></div>'
-     +(pp.rir!=null?'<h3 class="se-h">'+esc(t("Reps in reserve"))+'</h3><p class="shsub">'+esc(t("How many more good reps you could still have done when you stop the set. 3 in reserve means you stop with about three left in you: hard, but not to failure."))+'</p>':'')
-     +(pp.tempo&&/[\dX]-[\dX]-[\dX]-[\dX]/.test(pp.tempo)?'<h3 class="se-h">'+esc(t("Tempo"))+'</h3><p class="shsub">'+esc(t("Seconds for each part of a rep: lowering, the pause at the bottom, lifting, the pause at the top. 4-2-1-1 is four seconds down, two held, one up, one at the top. Slow lowering builds control."))
-       .replace("4-2-1-1",'<bdi class="num" dir="ltr">4-2-1-1</bdi>')+'</p>':'')
+     +(pp.rir!=null?'<h3 class="se-h">'+esc(t("Reps in reserve"))+'</h3><p class="shsub">'+esc(t("How many more good reps you could still have done when you stop the set."))
+       +' '+numsS(t(+pp.rir===0?"Today: to the last good rep.":+pp.rir===1?"Today: stop with 1 left.":"Today: stop with {n} left.").replace("{n}",pp.rir))+'</p>':'')
+     +(tmD?'<h3 class="se-h">'+esc(t("Tempo"))+' <bdi class="num" dir="ltr">'+tmD[0]+'</bdi></h3>'+tempoRows(tmD[0]):'')
      +'<button class="btn" data-close="1">'+t("Got it")+'</button>';}
   /* How you feel, asked on Start, before the workout (WP-3): the answer sets today's
      suggestions (engine readiness rules, unchanged); Skip starts it all the same. */

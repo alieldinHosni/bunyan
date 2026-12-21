@@ -4880,6 +4880,11 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 
 /* ---- Edit a logged workout (sheets.js "sessedit") ---------------------------------- */
 .se-top{margin-bottom:14px}
+/* A tempo's four parts, each with its seconds (sheets.js tempoRows). */
+.se-tempo{margin:var(--s2) 0 var(--s4)}
+.se-tempo .item{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.se-tempo .item b{font-weight:700}
+#sheet .shsub+.se-h,#sheet .se-tempo+.se-h{margin-top:var(--s5)}
 .se-k{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accentHi)}
 .se-top h2{margin:4px 0 12px;font-size:24px}
 .se-date{display:inline-flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:var(--rpill);

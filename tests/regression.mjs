@@ -3097,8 +3097,10 @@ await test("Workout (owner, 6 Nov): the dose sits under the name as one line; re
     const out=[];for(let i=0;i<n.length;i++){if(n.data[i]==="-")continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);out.push([n.data[i],r.getBoundingClientRect().left]);}return out;});
   for(let i=1;i<xs.length;i++)if(xs[i][1]<=xs[i-1][1])throw new Error("tempo not left to right: "+JSON.stringify(xs));
   await page.tap('.stg-dose');await pause(page,600);
-  eq(await page.$$eval("#sheet h3",a=>a.map(e=>e.textContent)),["التكرارات المتبقية","الإيقاع"],"reserve and tempo, explained");
-  eq(await page.evaluate(()=>/4-2-1-1/.test(document.querySelector("#sheet bdi[dir=ltr]").textContent)),true,"the example left to right");
+  /* 21 Dec (owner: the tempo showed one figure and its explanation another): explained with this exercise's own numbers. */
+  eq(await page.$$eval("#sheet h3",a=>a.map(e=>e.textContent.replace(/\s+/g," ").trim())),["التكرارات المتبقية","الإيقاع 4-2-1-1"],"reserve and tempo, explained, the tempo the exercise's own");
+  eq(await page.$$eval("#sheet .se-tempo .item b",a=>a.map(e=>e.textContent.replace(/\s+/g," ").trim())),["4 ث","2 ث","1 ث","1 ث"],"its four parts, each its seconds");
+  if(!/3/.test(await page.$eval("#sheet .shsub",e=>e.textContent)))throw new Error("the reserve not said with its own number");
 },{prefs:{autorest:false,lang:"ar"}});
 /* WP-3: how you feel is asked before the workout, on Start; the page has no question. */
 await test("Workout (owner, 6 Nov): how you feel is asked first, before the workout (WP-3), and the log button sits with the rest band at the thumb",async page=>{

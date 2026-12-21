@@ -6082,3 +6082,8 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   behind first ("Protein · 175 g to go", no sentence), else the head's food finding (its
   fix is on Food's ring), never the calorie card itself. Opened once, it is gone from
   Training for the day (S.prefs.foodSeen, handlers/train.js foodnote).
+- Today's target (owner: "why the tempo doesn't match, which is right?"): the sheet
+  explained tempo with a fixed 4-2-1-1 and reserve with a fixed 3. It now says the
+  exercise's own: its tempo as four rows (lowering, pause at the bottom, lifting, pause at
+  the top, each its seconds; 0 None, X Explosive) and "Today: stop with {n} left"
+  (sheets.js tempoRows, numsS).
