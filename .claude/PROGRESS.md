@@ -6327,3 +6327,25 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   arc is the rest left (`#restBar`, stroke-dasharray of pathLength 100, still painted
   each tick by paintRest), dimmer while paused. A dial with twelve marks was tried and
   read as a sun.
+
+## Progress → Body, drawn (3.52, owner 21 Dec: the redesign, Progress after Training)
+
+- **Measurements as a tailor's chart** (progress.js `measFig`): a figure with the tape
+  round neck, chest, arms, waist, hips, thighs and calves, each place's latest figure
+  beside it and the change since the one before (left to right in Arabic too); a place
+  with nothing yet is a dashed tape and a dash. The card opens the measuring sheet. It
+  replaces "No measurements yet." and the rows of figures. Mirrored in Arabic.
+- **Body composition, missing data:** the paragraph is gone; "To estimate body fat, add"
+  then a button for each missing figure (height opens You, the others Measurements).
+- **Drawings from a real icon set** (owner, 21 Dec: "are those drawings accurate and
+  related to their buttons?", then "very poor drawing" of the hand-drawn set). The
+  choices now use Tabler Icons 3.61.0 (MIT, licence kept in js/data/tabler.js, only the
+  icons used, in the offline cache):
+  - goals: flame, scale, flexed biceps, barbell, sprinter, heartbeat, stretching, apple
+    (assessment, Anything else?, Profile → You);
+  - training lately: calendar ticked, repeating, crossed out;
+  - how you feel: five faces.
+  The owner kept the hand-drawn ones for activity, the rest of the day, lifting
+  experience and stress ("the old ones were better"), so those stay as in 3.50.
+  The effort dial and the loaded bar on the finish page stay drawn here.
+  Physical work redrawn (owner, 21 Dec: "just change the circled one", "still doesn't make sense", then "could be simple hammer and wall brick"): a hammer over a brick wall.

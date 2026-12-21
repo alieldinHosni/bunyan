@@ -120,6 +120,26 @@ function lineChart(pts,o){
    +(last>1?'<span>'+esc(shortd(pts[mid].d))+'</span>':'')
    +'<span>'+esc(shortd(pts[last].d))+'</span></figcaption></figure>';
   return h;}
+/* Measurements as a tailor draws them (owner, 21 Dec: the redesign): a figure with the
+   tape round each place, its latest figure beside it and the change since the one
+   before; an empty place shows a dash. The whole card opens the measuring sheet. */
+/* [tape's height, side of its label, tape from x to x, label's height] (of 200) */
+var MEAS_AT={neck:[30,"e",44,56,18],chest:[50,"e",25,75,58],arms:[60,"s",14,26,60],waist:[86,"e",31,69,98],
+  hips:[108,"e",28,72,138],thighs:[132,"s",30,49,128],calves:[166,"s",33,47,170]};
+function measFig(ms){
+  var by={};ms.forEach(function(m){by[m.k]=m;});
+  var lines="",labs="";
+  Object.keys(MEAS_AT).forEach(function(k){var a=MEAS_AT[k],m=by[k],y=a[0];
+    lines+='<path class="'+(m?'on':'')+'" d="M'+a[2]+' '+y+'Q'+((a[2]+a[3])/2)+' '+(y+3.5)+' '+a[3]+' '+y+'"/>';
+    var nm=({neck:"Neck",chest:"Chest",arms:"Arms",waist:"Waist",hips:"Hips",thighs:"Thighs",calves:"Calves"})[k];
+    labs+='<span class="pgmf-l '+a[1]+(m?' on':'')+'" style="top:'+(a[4]/200*100).toFixed(1)+'%"><i>'+esc(t(nm))+'</i>'
+     +'<b class="num">'+(m?r1(m.v).toFixed(1):'\u2014')+'</b>'
+     +(m&&m.delta?'<small dir="ltr">'+delta(m.delta,true,m.good,"")+'</small>':'')+'</span>';});
+  return '<button class="pgcard pgmf" data-sheet="measure" aria-label="'+esc(t(ms.length?"Update":"Add")+" · "+t("Measurements"))+'">'
+   +'<svg viewBox="0 0 100 200" aria-hidden="true"><circle class="pgmf-b" cx="50" cy="15" r="10"/>'
+   +'<path class="pgmf-b" d="M45 25v6l-16 6c-5 2-7 5-8 10l-5 62c0 4 5 5 6 1l6-48 3 30c-2 10-3 16-2 25l4 79h11l4-70h2l4 70h11l4-79c1-9 0-15-2-25l3-30 6 48c1 4 6 3 6-1l-5-62c-1-5-3-8-8-10l-16-6v-6"/>'
+   +'<g class="pgmf-t">'+lines+'</g></svg>'+labs
+   +'<span class="pgmf-u">'+esc(t("cm"))+'</span></button>';}
 function tooFew(text){return '<p class="pgnone">'+esc(text)+'</p>';}
 /* The same, standing on its own: in a card, never as loose words over the picture
    (owner, 10 Nov: "text just flying in air with no structure"). */
@@ -584,21 +604,17 @@ function vBody(r){
 
   var ms=measurements();
   h+=lbl(t("Measurements"),'<button class="pglink" data-sheet="measure">'+esc(t(ms.length?"Update":"Add"))+'</button>');
-  if(!ms.length)h+=noneCard(t("No measurements yet."));
-  else h+='<div class="pgcard pgrows">'+ms.map(function(m){
-    return '<div class="pgm"><span>'+esc(t(m.name))+'</span>'
-     +'<b>'+r1(m.v).toFixed(1)+' '+esc(t("cm"))+'</b>'
-     +'<span class="pgm-d">'+(m.delta?delta(m.delta,true,m.good," "+t("cm")):'')+'</span></div>';}).join("")+'</div>';
+  h+=measFig(ms);
 
   var bf=bodyFat(),ibE=bf.src==="entered"?(S.body||[]).filter(function(b){return b.date===bf.date&&b.src==="inbody";})[0]:null;
   h+=lbl(t("Body composition"));
   h+='<div class="pgcard">';
   if(bf.bf==null){
     var need=bf.need.map(function(k){return t({height:"height",waist:"waist",neck:"neck",hips:"hips"}[k]);});
-    h+=tooFew(t("To estimate body fat, add")+" "+need.join(t(", "))+"."
-      +" "+t("Or enter a figure from a scale or scan with your measurements."))
-     +(bf.need.indexOf("height")>=0?'<button class="btn g" data-sheet="set_you">'+esc(t("Add your height"))+'</button>':'')
-     +'<button class="btn g" data-sheet="measure">'+esc(t("Add measurements"))+'</button>';}
+    /* What is missing, each a tap to where it is entered (owner, 21 Dec: no paragraphs). */
+    h+='<p class="pgbf-k">'+esc(t("To estimate body fat, add"))+'</p><div class="pgbf-need">'
+     +bf.need.map(function(k,i){return '<button class="btn d sm" data-sheet="'+(k==="height"?"set_you":"measure")+'"><span aria-hidden="true">+</span> '+esc(need[i])+'</button>';}).join("")+'</div>';
+    void need;}
   else{
     var lean=bf.lean!=null?100-bf.bf:null;
     h+='<div class="pgcomp"><div><div class="pgstat-k">'+esc(t("Body fat"))+'</div>'

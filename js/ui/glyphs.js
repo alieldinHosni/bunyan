@@ -1,3 +1,4 @@
+import {tabler} from "../data/tabler.js";
 /* Bunyan — glyphs
    The line icons the Coach chat, Profile and the top of Training use, drawn for them on the 24px grid the
    rest of the icon set uses: a 1.75 stroke in the current text colour, square caps and
@@ -68,22 +69,16 @@ function glyph(name,cls){
   return '<svg class="gl'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
    +'<path d="'+d+'"/></svg>';}
 
-/* The workout's choices, each drawn as what it asks (3.48, owner: one drawing reused for
-   everything reads poor). How you feel is a face, how hard is a gauge, how much work is a
-   loaded bar. Stroke in currentColor; class "f" is filled. */
+/* The workout's choices and the assessment's, each drawn as what it asks (owner, 21 Dec:
+   one drawing reused for everything reads poor, and the hand-drawn figures were poor).
+   Faces, goals and calendars are Tabler Icons (js/data/tabler.js, MIT); activity,
+   the day, experience, stress, the effort dial and the loaded bar are drawn here (the
+   owner kept those, 21 Dec). Stroke in currentColor;
+   class "f" is filled. */
 var SVG='<svg class="lv" aria-hidden="true" focusable="false" viewBox=';
-var FACE=[
-  /* Drained: eyes half shut, a wavering mouth, a drop of sweat */
-  '<path d="M9.8 13.6h4.4M17.8 13.6h4.4M10.5 15.8c1 .7 2.6.7 3.6 0M17.9 15.8c1 .7 2.6.7 3.6 0M12 22.6c1-1.2 2-1.2 3 0s2 1.2 3 0 1.5-1 2 0"/><path class="f" d="M25.6 6.2c1.3 1.8 2 2.8 2 3.7a2 2 0 0 1-4 0c0-.9.7-1.9 2-3.7z"/>',
-  /* Low */
-  '<circle class="f" cx="12" cy="14" r="1.5"/><circle class="f" cx="20" cy="14" r="1.5"/><path d="M12 22.2c1.6-1.3 6.4-1.3 8 0"/>',
-  /* OK */
-  '<circle class="f" cx="12" cy="14" r="1.5"/><circle class="f" cx="20" cy="14" r="1.5"/><path d="M12 21h8"/>',
-  /* Good */
-  '<circle class="f" cx="12" cy="14" r="1.5"/><circle class="f" cx="20" cy="14" r="1.5"/><path d="M11.5 19.5c1.8 2.6 7.2 2.6 9 0"/>',
-  /* Great: eyes closed with joy, an open smile, a spark */
-  '<path d="M9.8 14.6c1-1.7 3.2-1.7 4.2 0M18 14.6c1-1.7 3.2-1.7 4.2 0"/><path class="f" d="M10.5 18.5h11c0 3.5-2.5 5.6-5.5 5.6s-5.5-2.1-5.5-5.6z"/><path d="M28 2.5v4M26 4.5h4"/>'];
-function mood(n){return SVG+'"0 0 32 32"><circle cx="16" cy="16" r="13"/>'+FACE[n-1]+'</svg>';}
+function tb(n){return SVG+'"0 0 24 24">'+tabler(n)+'</svg>';}
+/* How you feel today: drained to great. */
+function mood(n){return tb(["mood-sad-dizzy","mood-sad","mood-neutral","mood-smile","mood-happy"][n-1]);}
 var GAUGE=[["M4 20A14 14 0 0 1 6.7 11.8","M18 20L9.9 14.1"],["M4 20A14 14 0 0 1 13.7 6.7","M18 20L14.9 10.5"],["M4 20A14 14 0 0 1 22.3 6.7","M18 20L21.1 10.5"],["M4 20A14 14 0 0 1 29.3 11.8","M18 20L26.1 14.1"],["M4 20A14 14 0 0 1 32.0 20.0","M18 20L28.0 20.0"]];
 /* How hard: a dial, its needle and its filled arc further round at each step. */
 function gauge(n){var g=GAUGE[n-1];
@@ -112,11 +107,8 @@ var GROW=[
   '<path d="M7 28h18M16 28v-9.5M16 23.5l-2.8-2.4M16 22l2.8-2.2"/><path d="M12 19a4.6 4.6 0 0 1-2-8.6 6.2 6.2 0 0 1 12 0 4.6 4.6 0 0 1-2 8.6z"/>',
   '<path d="M5 28h22M14.5 28l.8-8.5M17.5 28l-.8-8.5M15.3 21.5l-4-2.5M16.7 21l4.5-3"/><path d="M9.5 19.5a5.5 5.5 0 0 1-1-10.4 7.5 7.5 0 0 1 14.6-1.6 5.6 5.6 0 0 1 .4 11.4c-1 .8-2.4 1-3.6.6M12.5 19.8c-1 .3-2.1.2-3-.3"/>'];
 function grow(i){return SVG+'"0 0 32 32">'+GROW[i]+'</svg>';}
-/* Training lately, as a month's calendar: every week ticked, some, hardly any. */
-function cal(i){var on=[[1,1,1,1,1,1,1,1,1],[1,0,1,1,0,0,0,1,0],[1,0,0,0,0,0,0,0,0]][i],h='';
-  on.forEach(function(v,k){var x=10+(k%3)*6,y=15.6+Math.floor(k/3)*4.8;
-    h+=v?'<circle class="f" cx="'+x+'" cy="'+y+'" r="2"/>':'<circle cx="'+x+'" cy="'+y+'" r="1.4" stroke-width="1"/>';});
-  return SVG+'"0 0 32 32"><rect x="4" y="5.5" width="24" height="23" rx="3.5"/><path d="M4 11.2h24M10 3.5v4M22 3.5v4"/>'+h+'</svg>';}
+/* Training lately: every week, on and off, stopped. */
+function cal(i){return tb(["calendar-check","calendar-repeat","calendar-off"][i]);}
 /* Stress, as a head and what runs through it: still, a swell, a jagged line. */
 var MIND=['M9 15.5h11','M8.5 15.5c1.6-2.4 3.2-2.4 4.4 0s2.8 2.4 4.2 0 2.6-2.4 3.6-.6','M8.5 16.5l2-4 2.2 7 2.2-8.6 2.2 8.2 2-5 1.4 2'];
 function mind(i){return SVG+'"0 0 32 32"><path d="M19.5 29v-3.6h3a2.2 2.2 0 0 0 2.2-2.2v-3.4l2.6-1.2-2.6-4.6C24.7 8 20.4 3.5 15 3.5 9.2 3.5 5 7.9 5 13.6c0 3.8 1.6 6.3 4 8.4V29"/><path d="'+MIND[i]+'"/></svg>';}
@@ -124,6 +116,9 @@ function mind(i){return SVG+'"0 0 32 32"><path d="M19.5 29v-3.6h3a2.2 2.2 0 0 0 
    carrying a load. */
 var JOB=[null,null,
   '<circle cx="10" cy="5.5" r="2.6"/><path d="M10 8.8v9.4M10 18.2l-1.8 9.8M10 18.2l1.8 9.8M10 11l4.4 3.6 2.6-.6M10 11l-2.6 4.4M17 14h12v14M17 14v14M17 18.5h12"/>',
-  '<circle cx="12" cy="5.5" r="2.6"/><path d="M12.2 8.8l1.2 9.6M13.4 18.4l-3.6 4.2.6 5.4M13.4 18.4l3.4 4-1.2 5.6M12.5 11.2l5 1.8M12.5 12.4l4.6 3.8"/><rect x="17" y="8.5" width="11" height="9" rx="1"/><path d="M17 12h11M22.5 8.5V12"/>'];
+  '<rect x="3" y="15" width="18" height="13" rx="1"/><path d="M3 19.3h18M3 23.6h18M9 15v4.3M15 15v4.3M6 19.3v4.3M12 19.3v4.3M18 19.3v4.3M9 23.6V28M15 23.6V28M16 14l8.5-8.5"/><path class="f" d="M22.5 1.1l6.4 6.4-2.4 2.4-6.4-6.4z"/>'];
 function job(i){return JOB[i]?SVG+'"0 0 32 32">'+JOB[i]+'</svg>':active(i);}
-export {mood, gauge, load, active, grow, cal, mind, job, glyph};
+/* Each goal as what it is. */
+var GOALTB={lose:"flame",recomp:"scale",gain:"muscle-bicep",strength:"barbell",athletic:"run-sprint",endurance:"heartbeat",mobility:"stretching",maintain:"apple"};
+function goalArt(k){return tb(GOALTB[k]||"apple");}
+export {mood, gauge, load, active, grow, cal, mind, job, goalArt, glyph};

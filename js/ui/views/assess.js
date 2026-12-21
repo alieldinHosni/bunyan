@@ -31,7 +31,7 @@ import {ceilingFor} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {EXDB, exThumb} from "../../data/exercises.js";
 import {doseText} from "../dose.js";
-import {cal, glyph, grow, job, mind} from "../glyphs.js";
+import {cal, glyph, goalArt, grow, job, mind} from "../glyphs.js";
 import {condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
 import {FAULTS_ASK} from "../../engine/corrective.js";
 import {condCard} from "../dose.js";
@@ -345,7 +345,7 @@ function body(a){
     /* The main goal, one tap; others, if any, on the next screen (js/data/goals.js). */
     h+=q(t("What's your main goal?"));
     h+='<div class="ascards asgoals asgrid">'+GOAL_ORDER.map(function(k){
-      return card("goal",k,t(GOALS[k].label),t(GOALS[k].desc),a.goal===k,glyph(GOAL_ICO[k]||"target"));}).join("")+'</div>';}
+      return card("goal",k,t(GOALS[k].label),t(GOALS[k].desc),a.goal===k,goalArt(k));}).join("")+'</div>';}
   else if(s==="goal2"){
     /* Up to two more, each with training days of its own in turn with the main one, the
        textbook's undulating plan. Only goals that are not about calories can be extra. */
@@ -354,7 +354,7 @@ function body(a){
     h+='<div class="ascards asgoals">'+EXTRA_OK.filter(function(k){return k!==a.goal;}).map(function(k){
       var on=g2.indexOf(k)>=0;
       return '<button class="ascard lead'+(on?' on':'')+'" data-asm="goals2|'+k+'" aria-pressed="'+on+'" aria-description="'+esc(t(GOALS[k].desc))+'">'
-       +'<span class="as-ico" aria-hidden="true">'+glyph(GOAL_ICO[k]||"target")+'</span><b>'+esc(t(GOALS[k].label))+'</b></button>';}).join("")+'</div>';}
+       +'<span class="as-ico" aria-hidden="true">'+goalArt(k)+'</span><b>'+esc(t(GOALS[k].label))+'</b></button>';}).join("")+'</div>';}
   else if(s==="level"){
     h+=q(t("How long have you been lifting?"),t("Consistently, not counting long breaks."));
     var LD={new:"New to lifting.",some:"Training regularly for six months or more.",
