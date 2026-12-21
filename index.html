@@ -1008,7 +1008,10 @@ html.kpad-over .sheetbox[data-kpfix]{padding-bottom:calc(var(--kbh,0px) + 28px)}
   border-radius:22px 22px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom));
   max-height:88vh;max-height:min(88dvh,calc(var(--vvh,100dvh) - 10px));overflow-y:auto;border:1px solid var(--border);
   
-  overscroll-behavior:contain}/* Without this, reaching the top or bottom of a sheet hands the scroll to the
+  overscroll-behavior:contain}
+/* A sheet of tabs stands at its full height, so switching tabs never moves it (3.46). */
+.sheetbox.tabbed{height:88vh;height:min(88dvh,calc(var(--vvh,100dvh) - 10px))}
+/* Without this, reaching the top or bottom of a sheet hands the scroll to the
      page behind it, which then moves under the sheet. */
 /* The ask dialog: a card rounded on every corner, never a sheet with an edge to show.
    It hangs in the upper part of what the keyboard leaves (--vvh), centred only when
@@ -2817,6 +2820,11 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .pcf h3{margin:0 0 6px;font-size:16px;line-height:1.3}
 .pcf p{margin:0;font-size:13.5px;line-height:1.5;color:var(--sub)}
 .pcf-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+/* Why? folded (3.46): a quiet link under the title; open, the reason in the card's grey. */
+.pcf-why summary{display:inline-flex;align-items:center;gap:var(--s1);list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--accentHi);min-height:28px}
+.pcf-why summary::-webkit-details-marker{display:none}
+.pcf-why[open] summary{color:var(--sub)}
+.pcf-why p{margin:var(--s1) 0 0}
 .pcf-acts .btn{width:auto;margin:0}
 .pchome .pcf{margin-bottom:4px}
 .linkbtn.pcmore{display:block;margin:2px 4px 12px;font-size:13.5px}
@@ -6967,6 +6975,15 @@ html[data-palette] .ascards.asgrid{display:grid;grid-template-columns:1fr 1fr}
 html[data-palette] .ascards.asgrid .ascard.lead{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:var(--s2);min-height:96px;padding:var(--s3) var(--s4) var(--s4)}
 html[data-palette] .ascards.asgrid .ascard b{font-size:15px;line-height:1.25}
 html[data-palette] .ascards.asgrid .ascard::after{top:var(--s4);margin-top:0}
+/* A drawn choice (3.46): the drawing over the name, the ring at the top corner; the
+   drawing lights with the accent when picked. */
+html[data-palette] .ascards.aspics .ascard.pic{flex-direction:column;align-items:center;justify-content:flex-end;gap:var(--s2);min-height:150px;padding:var(--s4) var(--s3);text-align:center}
+html[data-palette] .ascards.aspics .ascard.pic::after{top:var(--s3);margin-top:0;inset-inline-end:var(--s3)}
+html[data-palette] .ascard.pic .as-pic{display:block;width:100%;height:84px}
+html[data-palette] .ascard.pic .as-pic .art{width:100%;height:100%;stroke:var(--dim)}
+html[data-palette] .ascard.pic .as-pic .art .a{stroke:var(--sub)}
+html[data-palette] .ascard.pic.on .as-pic .art .a{stroke:url(#artStroke) var(--accentHi)}
+html[data-palette] .ascard.pic b{font-size:15px;line-height:1.25}
 html[data-palette] .as .aschip{min-height:46px;padding:0 var(--s4);font-size:15px;font-weight:600;background:var(--raised);border-color:transparent}
 html[data-palette] .as .aschip.on{background:var(--color-action-fill);color:var(--onAccent);border-color:transparent}
 /* Next at the bottom, always in reach; the page fades out under it. */

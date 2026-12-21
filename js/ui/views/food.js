@@ -107,7 +107,7 @@ function vFoodPlan(){
 function vMyFoodsPage(){
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("My foods"))+'</h1>'
    +'<button class="btn sm bcreate dhead-c" data-myfood="new">'+PLUS+'<span>'+esc(t("Create a food"))+'</span></button></div>'
-   +'<p class="dsub">'+esc(t("The foods you created and the meals you saved, one tap away when you log."))+'</p>';
+   +'<p class="dsub">'+esc(t("Nothing saved yet."))+'</p>';
   return h+'<div class="psec" data-k="psec-foods">'+vMyFoods()+'</div>';}
 /* Your plan, on Food: what is planned and the targets, the way into the plan page. */
 function foodPlanCard(){
@@ -396,7 +396,8 @@ function maintSource(){
   if(use.source==="learned")h+=esc(t("Maintenance measured from your own log (the formula says {f}).").replace("{f}",fmtN(tdeeFormula())));
   else if(L.kind==="ok")h+=esc(t("Maintenance by formula. Your own log measures about {k} ({lo}–{hi}).")
     .replace("{k}",fmtN(L.kcal)).replace("{lo}",fmtN(L.low)).replace("{hi}",fmtN(L.high)));
-  else h+=esc(t(plain?"Worked out from your age, height, weight and activity.":"Worked out from your age, height, weight and activity. After two weeks of logging food and weight, Bunyan checks it against your own results."));
+  /* An estimate, said as one, in four words (3.46, owner 21 Dec: no form-like sentences). */
+  else h+=esc(t(plain?"Estimated from your profile.":"Estimated from your profile. Checked against your log after two weeks."));
   h+='</p>';
   if(ld)h+='<button class="btn g sm tgsrc-b" data-pcfix="maint-learned">'+esc(t("Build my targets on {k} kcal").replace("{k}",fmtN(ld.learned.kcal)))+'</button>';
   return h;}
@@ -426,9 +427,9 @@ function goalCard(plan){
   var g=S.goals,h='',pc=macroPct(g.p,g.c,g.f),sg=suggested(),ed=!!V.tgedit;
   var mk=macroKcal(g.p,g.c,g.f),gap=Math.round(num(g.kcal)-mk),fig=function(x){return '<span class="num">'+x+'</span>';};
   if(!sg)h+=energyMissing()==="no_weight"
-    ?'<div class="pgcard tgneed"><p class="pgnote" style="margin:0 0 12px">'+esc(t("Log your weight, and Bunyan works out your maintenance and a target for your goal. Nothing is worked out without it."))+'</p>'
+    ?'<div class="pgcard tgneed"><p class="pgnote" style="margin:0 0 12px">'+esc(t("Log your weight to get your target."))+'</p>'
       +'<button class="btn g" data-sheet="weigh">'+esc(t("Log weight"))+'</button></div>'
-    :'<div class="pgcard tgneed"><p class="pgnote" style="margin:0 0 12px">'+esc(t("Add your age, height and weight, and Bunyan works out a target for your goal."))+'</p>'
+    :'<div class="pgcard tgneed"><p class="pgnote" style="margin:0 0 12px">'+esc(t("Add your age, height and weight to get your target."))+'</p>'
       +'<button class="btn g" data-sheet="set_you">'+esc(t("Add your details"))+'</button></div>';
   var same=!!sg&&sg.kcal===g.kcal&&sg.p===g.p&&sg.c===g.c&&sg.f===g.f;
   /* Simple mode: no offers from the coach on the target, no "fix it for me". */
@@ -487,8 +488,8 @@ function vPlan(){
   var verdict=!all.length?t("Nothing planned yet."):near?t("The plan matches your goal."):d<0?t("The plan is {n} kcal under your goal.").replace("{n}",fmtN(-d)):t("The plan is {n} kcal over your goal.").replace("{n}",fmtN(d));
   /* Nothing planned yet: the first thing is how to start, not a summary of nothing. */
   var tiles='<div class="ptiles">'
-   +'<button class="ptile" data-pgen="1"><span class="ptile-i">'+SPARK+'</span><b>'+t("Make it from my goals")+'</b><span>'+t("A full day that adds up. You check it first.")+'</span></button>'
-   +'<button class="ptile" data-pimport="1"><span class="ptile-i">'+DOC+'</span><b>'+t("Copy in a plan")+'</b><span>'+t("Paste it, open a file, or one shared with you")+'</span></button></div>';
+   +'<button class="ptile" data-pgen="1"><span class="ptile-i">'+SPARK+'</span><b>'+t("Make it from my goals")+'</b></button>'
+   +'<button class="ptile" data-pimport="1"><span class="ptile-i">'+DOC+'</span><b>'+t("Copy in a plan")+'</b></button></div>';
   /* Copying a plan in and sharing it are icons by its name, as a program's are; making a
      new one from the goals and your own foods are in the gear (owner, 4 Nov). With
      nothing planned yet the card below is the way in, so no row. */
@@ -508,7 +509,7 @@ function vPlan(){
    +'<div class="prfoot"><button class="prmore" data-pgen="1">'+glyph("spark")+'<span>'+esc(t("Rebuild from my goals"))+'</span></button></div></div>':null;
   h+=goalCard(planBit);
   if(!all.length)h+='<section class="plstart glass"><span class="klabel">'+esc(t("Make your meal plan"))+'</span>'
-   +'<p>'+esc(t("Let the coach make a full day from your goals, or copy in a plan you already have."))+'</p>'+tiles+'</section>';
+   +tiles+'</section>';
   /* Edit shows each meal's ✕ and grip; out of it, the list is the plan. */
   h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Meals")+'</h2>'
    +(sl.length?reorderBtn("ms",ro,true):'')+'</div>';

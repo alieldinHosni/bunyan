@@ -2436,6 +2436,8 @@ function coachLog(rpes,step){
              {name:"Leg Press",muscle:"Quads",sets:[1,2,3].map(()=>({w:150+(step||0)*2*i,r:10,rpe:8}))}]}));}
 await test("Coach: a lift getting harder at the same weight is raised with its reason; a lighter week from it, or set aside",async page=>{
   await coach(page,"ai");
+  /* 3.46: the reason is folded under Why?, a tap away. */
+  await page.tap('#app .coach .pcf-why summary');await pause(page,200);
   const card=await page.$eval('#app .coach',e=>e.innerText);
   if(!/feeling harder/.test(card)||!/RPE 7 to 9/.test(card))throw new Error("card: "+card);
   await page.tap('#app .coach [data-cofix]');await pause(page,300);
@@ -2469,6 +2471,7 @@ await test("Maintenance learned: four weeks at 2,000 kcal and a steady weight me
   eq([L.kind,Math.abs(L.kcal-2000)<=30,L.formula,L.days],["ok",true,2548,27],"measured from the log, against the formula");
   await coach(page,"ai");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.advall=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap('[data-k="pc:maint-learned"] .pcf-why summary');await pause(page,200);
   const card=await page.$eval('[data-k="pc:maint-learned"]',e=>e.innerText);
   if(!/Your body uses about 2,0[0-3]0 kcal a day/.test(card)||!/the 2,548 the formula estimated/.test(card)||!/27 full days/.test(card))
     throw new Error("the card does not show its numbers: "+card);
@@ -2497,7 +2500,7 @@ await test("Maintenance learned: too little logged says how much more is needed,
   eq([L.kind,L.why],["insufficient","food"],"a few days are not enough");
   eq(await page.evaluate(async()=>(await import("/js/engine/plancheck.js")).checkPlans().some(f=>f.id==="maint-learned")),false,"no card");
   await coach(page,"food","targets");
-  if(!/After two weeks of logging food/.test(await page.$eval('.tgsrc',e=>e.textContent)))throw new Error("Targets does not say what it needs");
+  if(!/after two weeks/.test(await page.$eval('.tgsrc',e=>e.textContent)))throw new Error("Targets does not say what it needs");
 },{db:Object.assign(seed(),{days:Object.fromEntries([1,2,3].map(d=>[iso(d),{meals:{Lunch:{done:true,items:[{n:"x",kcal:2000,p:150,c:200,f:67}]}}}]))})});
 /* ---- readiness that acts (roadmap B3) ------------------------------------------------ */
 await test("Readiness: drained takes about 5% off today's suggestion, low holds last time's weight, great allows the bigger step; one set fewer on each exercise, with Undo",async page=>{
@@ -4825,6 +4828,8 @@ async function contrastAudit(page,looks,lang){
         const ok=e=>{const cs=getComputedStyle(e);return cs.visibility!=="hidden"&&cs.display!=="none"&&+cs.opacity>0.05;};
         document.querySelectorAll("body *:not(script):not(style):not(svg *)").forEach(e=>{
           if(e.closest("#bgart,.dock,nav,.kpad,[aria-hidden=true],.vh"))return;
+          /* Inside a closed fold the text is not drawn (3.46 Why?): nothing to read. */
+          if(e.closest("details:not([open])")&&!e.closest("summary"))return;
           const t=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim()).join(" ");if(!t)return;
           let a=e,vis=true;while(a&&a!==document.body){if(!ok(a)){vis=false;break;}a=a.parentElement;}if(!vis)return;
           const rg=document.createRange();const n=[...e.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());rg.selectNodeContents(n);let b=rg.getBoundingClientRect();
@@ -7141,6 +7146,14 @@ await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like 
   for(let i=0;i<2;i++){await page.tap('#app [data-asnext]');await pause(page,400);seen.push(await asAt(page));}
   eq(seen,["week","mins","result"],"days, then length and fixed days, then the plan");
 },{prefs:{anim:true}});
+await test("The exercise sheet keeps one height across About, History and Progress (owner, 21 Dec: History bounced down, Progress back up)",async page=>{
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});await pause(page,800);
+  const tops=[];
+  for(const tab of ["hist","prog","about"]){const b=await page.$('#sheet [data-exdtab="'+tab+'"]');
+    if(b){await b.tap();await pause(page,500);}
+    tops.push(await page.$eval('#sheet .sheetbox',e=>[Math.round(e.getBoundingClientRect().top),e.classList.contains("tabbed")]));}
+  eq(tops.every(x=>x[1])&&new Set(tops.map(x=>x[0])).size===1,true,"the same top on every tab: "+JSON.stringify(tops));
+});
 await test("Library (3.38): three tabs, My program · Programs · Exercises; templates a grid of tiles; the library its own tab; no Training menu (21 Dec)",async page=>{
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psecs .seg-b',a=>a.map(b=>b.textContent)),["My program","Programs","Exercises"],"three tabs");
@@ -8304,9 +8317,10 @@ await test("Simple mode, plainer pages (road map, 25 Nov): nothing offered on th
     v.tab="food";v.train="hub";v.fplan="plan";R();await w(800);
     return [wk,document.querySelectorAll("#app .tgoffer,#app .tgwarn,#app .tgsrc-b,#app .tgsame").length,(document.querySelector("#app .tgsrc")||{}).textContent||""];});
   const out=await look();
-  eq([out[0],out[1]>0,/checks it against/.test(out[2])],[1,true,true],"outside Simple mode: the offers and the check, as they were");
+  /* 3.46: the source is said in four words in both modes; the promise of a check went with the other long lines. */
+  eq([out[0],out[1]>0,out[2]],[1,true,"Estimated from your profile. Checked against your log after two weeks."],"outside Simple mode: the offers, and the estimate said as one, with when it is checked");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.simple=true;st.saveDB();});
-  eq(await look(),[0,0,"Worked out from your age, height, weight and activity."],"Simple mode: how the target was worked out, and nothing offered");
+  eq(await look(),[0,0,"Estimated from your profile."],"Simple mode: how the target was worked out, and nothing offered");
 },{db:(()=>{const d=seed();d.goals.kcal=3200;d.goals.p=100;return d;})()});
 await test("A lighter start (road map step 3, 25 Nov): Simple mode loads nothing of the coach — its chat, its answer bank, the smart coach's notes — even after the start has settled; the full app loads the chat after the start, never the smart coach's notes unasked",async page=>{
   const loaded=()=>page.evaluate(()=>performance.getEntriesByType("resource").map(e=>e.name.replace(location.origin,"")).filter(n=>/\/js\/(ui\/views\/chat|engine\/smart|engine\/kbsearch|data\/faq)\.js$/.test(n)).sort());

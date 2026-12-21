@@ -46,14 +46,14 @@ function houseCard(hk){
     var age=hk.src.age;
     return '<div class="card hnote gold" data-k="hk:backup" data-prompt="1"><h3>'+t("Back up your history")+'</h3>'
      +'<p class="tiny" style="margin:6px 0 0">'
-     +(age===null?t("You have never exported a backup. Everything lives in this browser — clearing its data would take your whole log with it.")
+     +(age===null?t("Never backed up. Your log lives only on this phone.")
         :t("Your last backup was")+' <span class="num">'+age+'</span> '+t("days ago."))+'</p>'
      +'<div class="rowc mt"><button class="btn sm" data-export="1">'+t("Export a backup")+'</button>'
      +'<button class="btn d sm" data-snoozebackup="1">'+t("Not now")+'</button></div></div>';}
   var wd=hk&&hk.id==="weigh-in"?hk.src:null;
   if(wd)
     return '<button class="card tap hnote" data-k="hk:weigh" data-sheet="weigh" data-prompt="1"><h3>'+t("Time to weigh in")+'</h3>'
-     +'<p class="tiny" style="margin:6px 0 0">'+t(wd.last?"A week since the last one. Mornings, before eating, compare best.":"One weigh-in starts your trend. Mornings, before eating, compare best.")+'</p></button>';
+     +'</button>';
   return "";}
 /* A tile: its icon in a round glass button at the top corner, the label, the figure and a
    line under it. ring (0..1) draws the share of a goal as an arc round the icon, the way

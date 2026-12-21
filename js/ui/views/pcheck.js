@@ -15,10 +15,13 @@ import {ckCard, moCard} from "../checkin.js";
 
 var AREA={food:"Nutrition",train:"Training",both:"Nutrition and training"};
 
+/* The reasoning folded under its title (3.46, owner 21 Dec: no paragraphs that read like a
+   form): the title, the one thing to do, and Why? a tap away. */
+function why(text){return text?'<details class="pcf-why"><summary>'+esc(t("Why?"))+'</summary><p>'+esc(text)+'</p></details>':'';}
 function findingCard(f,cls){
   return '<div class="pcf sev'+f.sev+(cls?' '+cls:'')+'" data-k="pc:'+f.id+'">'
    +'<div class="pcf-k">'+esc(t(AREA[f.area]||"Plan check"))+'</div>'
-   +'<h3>'+esc(f.title)+'</h3><p>'+esc(f.why)+'</p>'
+   +'<h3>'+esc(f.title)+'</h3>'+why(f.why)
    +'<div class="pcf-acts"><button class="btn sm" data-pcfix="'+f.id+'">'+esc(f.fix.label)+'</button>'
    +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t("Keep it as it is"))+'</button></div></div>';}
 
@@ -26,7 +29,7 @@ function coachCard(c,cls){
   var w=words(c);if(!w)return "";
   return '<div class="pcf sev'+c.pri+' coach'+(cls?' '+cls:'')+'" data-k="co:'+esc(c.id)+'">'
    +'<div class="pcf-k">'+esc(t("From your training"))+'</div>'
-   +'<h3>'+esc(w[0])+'</h3><p>'+esc(w[1])+'</p>'
+   +'<h3>'+esc(w[0])+'</h3>'+why(w[1])
    +'<div class="pcf-acts"><button class="btn sm" data-cofix="'+esc(c.id)+'">'+esc(w[2])+'</button>'
    +(w[3]!=="ok"?'<button class="btn d sm" data-cokeep="'+esc(c.id)+'">'+esc(t("Not now"))+'</button>':'')+'</div></div>';}
 function coachAct(c){var w=words(c);return w?w[3]:"ok";}
