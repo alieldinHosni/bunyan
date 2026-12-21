@@ -6327,3 +6327,13 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   arc is the rest left (`#restBar`, stroke-dasharray of pathLength 100, still painted
   each tick by paintRest), dimmer while paused. A dial with twelve marks was tried and
   read as a sun.
+
+## Progress → Body, drawn (3.52, owner 21 Dec: the redesign, Progress after Training)
+
+- **Measurements as a tailor's chart** (progress.js `measFig`): a figure with the tape
+  round neck, chest, arms, waist, hips, thighs and calves, each place's latest figure
+  beside it and the change since the one before (left to right in Arabic too); a place
+  with nothing yet is a dashed tape and a dash. The card opens the measuring sheet. It
+  replaces "No measurements yet." and the rows of figures. Mirrored in Arabic.
+- **Body composition, missing data:** the paragraph is gone; "To estimate body fat, add"
+  then a button for each missing figure (height opens You, the others Measurements).
