@@ -2650,6 +2650,8 @@ await test("Training import: a program pasted as text is read the same way",asyn
   eq(tp.days[1].ex[1].note,"light");
 });
 await test("Dock: a page with little to scroll keeps its dock",async page=>{
+  /* A taller phone, so Food (its water glass, 3.53) has little to scroll. */
+  await page.setViewportSize({width:390,height:920});
   await tapTab(page,"food");await pause(page);
   const max=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
   if(max<=0||max>=290)throw new Error("Food is not a short page here ("+max+"px)");
@@ -5582,7 +5584,7 @@ await test("Food and training as one plan (WP-5): the ring's caption says the ca
   await tapTab(page,"food");await pause(page,400);
   const r=await page.evaluate(()=>{const c=document.querySelector('.fsum .fring-sig');return c&&[c.dataset.k,c.querySelector('.fring-sig-t').textContent,c.querySelector('[data-pcfix]').dataset.pcfix,c.querySelector('[data-pcfix]').textContent];});
   if(!r)throw new Error("no caption under the ring");
-  eq(r.slice(0,3),["ring:kcal-down","Under what building needs","kcal-down"],"the finding, in five words, with its own fix");
+  eq(r.slice(0,3),["ring:kcal-down","Too little to build muscle","kcal-down"],"the finding, in five words, with its own fix");
   if(!/^Use [\d,]+ kcal$/.test(r[3]))throw new Error("the button is not the finding's: "+r[3]);
   const want=+r[3].replace(/[^\d]/g,"");
   await page.tap('.fring-sig [data-pcfix]');await pause(page,600);

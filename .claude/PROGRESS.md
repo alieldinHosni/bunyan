@@ -6349,3 +6349,18 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   experience and stress ("the old ones were better"), so those stay as in 3.50.
   The effort dial and the loaded bar on the finish page stay drawn here.
   Physical work redrawn (owner, 21 Dec: "just change the circled one", "still doesn't make sense", then "could be simple hammer and wall brick"): a hammer over a brick wall.
+
+## Food, drawn (3.53, owner 21 Dec: "be more creative", "go ahead with Food")
+
+- **Water in a glass** (food.js `waterGlass`): a glass beside the day's litres, filled
+  to the share of the goal met, its surface two waves drifting (one each way, slowly;
+  still with reduced motion), the level rising with each glass. The glasses row and +
+  stay under it; the strand drawing is gone.
+- **Meals as place settings** (food.js `mealPlate`): each meal's tile is a plate between
+  a fork and a knife. Empty, the meal's own sign sits on it; eaten, the food on it is
+  the meal's protein, carbs and fat by their share of its calories (4/4/9), in the macro
+  colours.
+- Words: the calorie ring's caption "Under what building needs" read as half a sentence:
+  now "Too little to build muscle" (and "Too much to lose fat"), with Arabic.
+- Coach's check-in buttons: "Build a  2  -day week" had gaps round the figure (the
+  button lays its children out with a gap); the label is one span now.

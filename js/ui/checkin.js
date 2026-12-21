@@ -89,7 +89,7 @@ function ckCard(c){
    +ckWhy(c)
    +(c.recheck?'<div class="ckcard-c"><p>'+esc(t("Four weeks since your squat check: do it again to see what has changed."))+'</p><button class="btn sm" data-setupstep="limits">'+esc(t("Redo the squat check"))+'</button></div>':'')
    +(c.changes.length?c.changes.map(function(x){var w=ckChange(x);
-      return '<div class="ckcard-c"><p>'+nums(w.text)+'</p><button class="btn sm" data-ckdo="'+esc(x.kind)+'">'+nums(w.btn)+'</button></div>';}).join("")
+      return '<div class="ckcard-c"><p>'+nums(w.text)+'</p><button class="btn sm" data-ckdo="'+esc(x.kind)+'"><span>'+nums(w.btn)+'</span></button></div>';}).join("")
      :'<p class="ckcard-ok">'+esc(t("Nothing to change: keep going as you are."))+'</p>')
    +'<button class="btn g sm ckcard-done" data-ckok="1">'+esc(t(c.changes.length?"Not this week":"Got it"))+'</button></section>';}
 
@@ -128,7 +128,7 @@ function moCard(r){
    +'<div><span class="shk">'+esc(t("Monthly review"))+'</span><h2 id="mo_h">'+esc(moName(r.month))+'</h2></div></div>'
    +'<ul class="ckcard-f">'+moFacts(r).map(function(f){return '<li>'+nums(f)+'</li>';}).join("")+'</ul>'
    +(r.changes.length?r.changes.map(function(x){var w=moChange(x);
-      return '<div class="ckcard-c"><p>'+nums(w.text)+'</p><button class="btn sm" data-modo="'+esc(x.kind)+'">'+nums(w.btn)+'</button></div>';}).join("")
+      return '<div class="ckcard-c"><p>'+nums(w.text)+'</p><button class="btn sm" data-modo="'+esc(x.kind)+'"><span>'+nums(w.btn)+'</span></button></div>';}).join("")
      :'<p class="ckcard-ok">'+esc(t("A good month: nothing to change. Keep going as you are."))+'</p>')
    +'<button class="btn g sm ckcard-done" data-mook="1">'+esc(t(r.changes.length?"Not this month":"Got it"))+'</button></section>';}
 

@@ -2694,6 +2694,15 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .fmt-c:focus-visible{outline:2px solid var(--accentHi);outline-offset:2px}
 .fmt-i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .fmt-i{color:var(--sub)}
+.fmt-p{position:relative;display:grid;place-items:center;width:62px;height:46px}
+.fmt-p svg{position:absolute;inset:0;width:100%;height:100%}
+.fmt-p .fmt-i{position:relative}
+.fmt-p .fmt-i svg{position:static;width:18px;height:18px}
+.fpl-rim{fill:rgba(255,255,255,.04);stroke:var(--border);stroke-width:1.5}
+.fpl-in{fill:none;stroke:var(--border);stroke-width:1}
+.fpl-p,.fpl-c,.fpl-f{fill:none;stroke-width:13}
+.fpl-cut{fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fpl-p{stroke:var(--color-data-protein)}.fpl-c{stroke:var(--color-data-carbs)}.fpl-f{stroke:var(--color-data-fat)}
 .fmt-n{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fmt-k{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
 .fadd-m{font-weight:600}
@@ -5210,10 +5219,21 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .fthead-art{position:absolute;z-index:-1;inset-inline-end:-6px;top:-10px;width:118px;height:auto;opacity:.75}
 [dir="rtl"] .fthead-art{transform:scaleX(-1)}
 /* The water's strands, the day's share bright. */
-.fwater-art{margin:10px -4px -2px}
-.fwater-art .art{width:100%;height:30px}
 .art-wave .lvl{animation:none!important;stroke-dashoffset:0!important;transition:stroke-dasharray var(--m-screen) var(--e-ios)}
-[dir="rtl"] .fwater-art .art{transform:scaleX(-1)}
+/* The day's water in a glass: the level rises with the day, the surface drifts. */
+.fwater-top{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s3)}
+.fwater-top .fwater-h{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;margin:0}
+.fwater-art{flex:none;width:64px;height:98px}
+.fwg{width:100%;height:100%;overflow:visible}
+.fwg-rim{fill:rgba(255,255,255,.03);stroke:var(--sub);stroke-width:2;stroke-linejoin:round}
+.fwg-shine{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2.4;stroke-linecap:round}
+.fwg-lvl{transition:transform var(--m-data) var(--e-ios)}
+.fwg-w{fill:rgba(var(--accent-rgb),.75);animation:fwgDrift calc(var(--m-reveal) * 7) linear infinite}
+.fwg-w2{fill:rgba(var(--accent-rgb),.35);animation:fwgDrift calc(var(--m-reveal) * 11) linear infinite reverse}
+@keyframes fwgDrift{from{transform:translateX(0)}to{transform:translateX(15px)}}
+:root.reduced .fwg-w,:root.reduced .fwg-w2{animation:none}
+.fwater-big b{font-family:var(--display);font-size:28px;font-weight:800;color:var(--text)}
+.fwater-big span{font-size:14px;color:var(--dim)}
 /* A saved meal's + : one tap logs it whole. */
 .dquick{flex:0 0 52px;display:grid;place-items:center;padding:0;background:none;border:none;color:var(--accentHi)}
 .dquick svg{width:30px;height:30px;padding:7px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2.4;
