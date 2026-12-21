@@ -87,12 +87,14 @@ var moveT=0;
 /* A tall sheet stays where it is (owner, 21 Dec: Measurements "jumps up when I click on
    it"): lifted by the keypad's whole height it moved the whole sheet up the screen. It keeps
    its height and place, the keypad covers its foot, and it makes room inside itself, so the
-   field scrolls into view above the keys. A sheet short enough to sit above the keypad is
-   lifted, as before: kept in place, its field would be under the keys with nowhere to go. */
+   field scrolls into view above the keys. Owner, 21 Dec (3.41): it still jumped, as a sheet
+   that fit above the keypad was lifted all the same. Any sheet that leaves room above the
+   keys for a field stays put; only one whose top is down by the keys is lifted. */
+var ROOM=160;
 function over(on){
   var r=document.documentElement,bx=document.querySelector("#sheet .sheetbox"),ih=window.innerHeight;
   if(!on){r.classList.remove("kpad-over");if(bx&&bx.getAttribute("data-kpfix")){bx.style.height="";bx.removeAttribute("data-kpfix");}return false;}
-  if(!bx||!field||!bx.contains(field)||bx.classList.contains("srch")||bx.offsetHeight+H<=ih-24)return false;
+  if(!bx||!field||!bx.contains(field)||bx.classList.contains("srch")||bx.getBoundingClientRect().top>ih-H-ROOM)return false;
   if(!r.classList.contains("kpad-over")){bx.style.height=bx.offsetHeight+"px";bx.setAttribute("data-kpfix","1");r.classList.add("kpad-over");}
   return true;}
 function room(on){
