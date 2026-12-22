@@ -8,7 +8,7 @@ import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
 import {actInfo, actMuscle, isActivity} from "../data/activities.js";
 import {exName} from "../i18n/exnames.js";
 import {barKg, deloadSets, inDeload, recordsIn, avgRPE, nextTime, prevPerf, recommend, sessionVolume} from "../engine/formulas.js";
-import {blockDay, blockNow, ensureBlock, phaseNow} from "../engine/blocks.js";
+import {asStarted, blockDay, blockNow, ensureBlock, phaseNow} from "../engine/blocks.js";
 import {supersetsFor} from "../engine/phase.js";
 import {noteSet, sessionClock, sessionWall} from "./views/session.js";
 import {coolFor} from "./views/warmup.js";
@@ -22,7 +22,7 @@ import {addsOn} from "../engine/missed.js";
 import {day, ex} from "../data/splits.js";
 import {addProgram, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile, travelGear} from "../state.js";
 import {MEM, num, PERSIST, r1, today, uid, wr} from "../util.js";
-import {audioOn, endRest, keepAwake, play, tap, toast, V} from "./view.js";
+import {audioOn, endRest, ex_isTimed, keepAwake, play, tap, toast, V} from "./view.js";
 
 /* ============================================================ actions */
 function openSheet(name,data){V.sheet=name;V.sd=data||null;render();}
@@ -120,6 +120,8 @@ ACT.customex=function(o,d){
   /* Put the picker's context back so a custom exercise can still land in the day or
      replace the live one, exactly like a library pick. */
   V.sd=(d&&d.from)||null;
+  /* Adding to a workout: it joins the ones ticked (3.72). */
+  if(V.sd&&V.sd.addlive&&S.active){var sdA=V.sd;sdA.pick=(sdA.pick||[]).concat(name);V.exq="";openSheet("exercise",sdA);return;}
   var landed=!!dayOf(V.dayId)||(V.sd&&(V.sd.swaplive||V.sd.addlive)&&S.active)||!!(V.sd&&V.sd.timp&&V.tp);
   addExercise(name);
   if(!landed){V.sd=null;render();toast(name+" "+t("is in your library."));}};
@@ -254,17 +256,57 @@ function startActivity(name){
 /* A quick workout (3.68, js/engine/generate.js): its exercises as made, already shaped
    to this week of the block. Like an activity it carries no day id, so the plan's
    rotation carries on from the last planned day. */
+function madeEntry(e){
+  var pl={sets:inDeload()?deloadSets(e.sets):e.sets,lo:e.lo,hi:e.hi,min:0,rpe:0,km:0};
+  if(e.rir!=null)pl.rir=e.rir;if(e.tempo)pl.tempo=e.tempo;if(e.phase)pl.phase=e.phase;
+  return {name:e.name,exId:exIdOf(e.name),kind:kindOf(e.name),muscle:muscleOf(e.name),planned:pl,rest:e.rest,grp:null,alt:null,sets:[]};}
 function startGenerated(list,name){
-  if(S.active||!list||!list.length)return;
+  if(!list||!list.length)return;
+  /* Made inside a workout started empty: it fills that one. */
+  if(S.active){if(S.active.entries.length)return;
+    S.active.entries=list.map(madeEntry);V.logIdx=0;V.lvShut=false;S.active.idx=0;V.fresh=-1;syncDraft();saveDB();render();return;}
   audioOn();
   S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
     splitId:split().id,dayId:null,dayName:name,gen:true,
-    entries:list.map(function(e){
-      var pl={sets:inDeload()?deloadSets(e.sets):e.sets,lo:e.lo,hi:e.hi,min:0,rpe:0,km:0};
-      if(e.rir!=null)pl.rir=e.rir;if(e.tempo)pl.tempo=e.tempo;if(e.phase)pl.phase=e.phase;
-      return {name:e.name,exId:exIdOf(e.name),kind:kindOf(e.name),muscle:muscleOf(e.name),planned:pl,rest:e.rest,grp:null,alt:null,sets:[]};})};
+    entries:list.map(madeEntry)};
   V.logIdx=0;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
   keepAwake(true);syncDraft();saveDB();render();}
+
+/* A workout started with nothing in it (3.72): a list to fill as you go. Outside the plan,
+   like the one above, so the rotation is where it was. */
+function startEmpty(){
+  if(S.active||S.run)return;
+  audioOn();
+  S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
+    splitId:split().id,dayId:null,dayName:t("My workout"),free:true,view:"list",warm:"done",entries:[]};
+  V.logIdx=0;V.lvShut=false;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
+  keepAwake(true);saveDB();render();}
+/* Exercises added to the workout under way: this workout only, at the end, the plan left
+   as it was. Each comes with the goal's own dose shaped to this week of the block, as the
+   plan's own exercises do (it was 3 × 8–12 whatever the goal). One toast, with Undo. */
+function addLive(names){
+  var a=S.active;if(!a||!names.length)return;
+  var stamp=a.started,was=a.entries.length,lifts=names.filter(function(n){return !isActivity(n);});
+  var dosed={};asStarted(function(){return blockDay(lifts.map(function(n){var d=doseFor(n),e=ex(n,d.sets,d.lo,d.hi);e.rest=d.rest;e.rir=d.rir;return e;}));})
+    .forEach(function(e){dosed[e.name]=e;});
+  var fresh=names.map(function(n){
+    var held=!isActivity(n)&&ex_isTimed({name:n,planned:{}});
+    var e=dosed[n]&&!held?madeEntry(dosed[n]):liveEntry(n,null);e.live=true;
+    /* Held or carried: seconds, as the built-in programs plan a plank (js/data/splits.js),
+       not 8 to 12 of them; done before, the fields start from last time's. */
+    if(held){e.planned={sets:3,lo:40,hi:40,timed:true};e.rest=45;}
+    return e;});
+  a.entries=a.entries.concat(fresh);
+  if(!was){V.logIdx=0;a.idx=0;V.lvShut=false;}
+  saveDB();closeSheet();syncDraft();render();
+  toast(fresh.length===1?t("{ex} added as exercise {n}.").replace("{ex}",exName(names[0])).replace("{n}",a.entries.length)
+    :t("{n} exercises added to this workout.").replace("{n}",fresh.length),function(){
+    var b=S.active;if(!b||b.started!==stamp)return;
+    var cur=b.entries[V.logIdx];
+    b.entries=b.entries.filter(function(e){return fresh.indexOf(e)<0||e.sets.length;});
+    if(!b.entries.length&&!b.free)return;
+    var at=b.entries.indexOf(cur);V.logIdx=at>=0?at:Math.max(0,Math.min(V.logIdx,b.entries.length-1));b.idx=V.logIdx;
+    saveDB();syncDraft();render();});}
 
 /* What the next set reads before the user touches anything. Once a set is logged in
    this session the next one inherits it, so straight sets cost one tap. The
@@ -277,7 +319,16 @@ function lastWarmup(e){
     var pe=S.sessions[i].entries.filter(function(x){return x.name===e.name&&(x.sets||[]).some(function(y){return y.wu;});})[0];
     if(pe){w=pe.sets.filter(function(y){return y.wu;});return w[w.length-1];}}
   return null;}
+/* Numbers typed ahead in the list view (entry.pre, by working set): the lifter's own, so they are
+   what the row starts from when its turn comes, and are not marked as a suggestion. */
 function syncDraft(){
+  draftFor();
+  var e=S.active&&S.active.entries[V.logIdx],p=e&&e.pre&&e.pre[e.sets.filter(function(x){return !x.wu;}).length+1];
+  if(!p||num(e.wuq)>0)return;
+  if(p.w!=null)V.draft.w=p.w;
+  if(p.r!=null)V.draft.r=p.r;
+  V.draftSg=false;}
+function draftFor(){
   if(!S.active)return;
   var e=S.active.entries[V.logIdx];if(!e)return;
   var last=e.sets.length?e.sets[e.sets.length-1]:null;
@@ -334,6 +385,7 @@ function finishSession(){
   var skipped=a.entries.filter(function(e){return !e.sets.length&&!e.live&&!isActivity(e.name);}).map(function(e){return e.name;});
   a.entries=a.entries.filter(function(e){return e.sets.length||e.pain;});
   if(skipped.length)a.skipped=skipped;
+  a.entries.forEach(function(e){delete e.pre;});
   if(!a.entries.some(function(e){return e.sets.length;})){S.active=null;endRest();keepAwake(false);saveDB();render();return;}
 
   /* A record by weight, by estimated max, or by reps at a weight — the best one per
@@ -486,15 +538,7 @@ function addExercise(name){
   /* Added during a workout: it joins this session only, at the end, and the plan is
      left as it was. */
   if(V.sd&&V.sd.addlive&&S.active){
-    var a=S.active,stamp=a.started,fresh=liveEntry(name,null);fresh.live=true;
-    a.entries.push(fresh);
-    saveDB();closeSheet();syncDraft();render();
-    toast(t("{ex} added as exercise {n}.").replace("{ex}",exName(name)).replace("{n}",a.entries.length),function(){
-      var b=S.active;if(!b||b.started!==stamp)return;
-      var k=b.entries.indexOf(fresh);if(k<0||fresh.sets.length)return;
-      b.entries.splice(k,1);if(V.logIdx>=b.entries.length)V.logIdx=b.entries.length-1;b.idx=V.logIdx;
-      saveDB();syncDraft();render();});
-    return;}
+    addLive([name]);return;}
   var d=dayOf(V.dayId);if(!d){closeSheet();return;}
   if(V.sd&&V.sd.replace){
     var i=d.ex.findIndex(function(x){return x.id===V.sd.replace;});
@@ -506,4 +550,4 @@ function addExercise(name){
     saveDB();closeSheet();toast(exName(name)+" "+t("added to")+" "+d.name+".");return;
   }
   saveDB();closeSheet();}
-export {liveEntry, startActivity, startGenerated, swapAlt, scaleItem, ACT, addExercise, askConfirm, askText, closeSheet, finishSession, openSheet, runAct, startDay, syncDraft, val};
+export {addLive, startEmpty, liveEntry, startActivity, startGenerated, swapAlt, scaleItem, ACT, addExercise, askConfirm, askText, closeSheet, finishSession, openSheet, runAct, startDay, syncDraft, val};

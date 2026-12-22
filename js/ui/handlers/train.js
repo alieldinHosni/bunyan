@@ -362,7 +362,7 @@ function register(){
   key("genrm",gen(function(d,D){var l=genNow().targets.map(function(x){return x.m;}).filter(function(m){return m!==D.genrm;});if(l.length){d.ms=l;d.list=null;}}));
   key("genreset",gen(function(d){var f=genStart(d.day);f.mins=d.mins;f.seed=d.seed;Object.keys(d).forEach(function(k){delete d[k];});Object.assign(d,f);}));
   key("gendo",function(D){if(!V.sd)return;var g=genNow();if(!g.ex.length)return;
-    if(D.gendo==="start"){if(S.active)return;V.sheet=null;V.sd=null;startGenerated(g.ex,t("Quick workout"));return;}
+    if(D.gendo==="start"){if(S.active&&S.active.entries.length)return;V.sheet=null;V.sd=null;startGenerated(g.ex,t("Quick workout"));return;}
     /* Into the day as the program keeps it: its own sets and reps, which each week's phase
        then shapes, as for every other day. */
     var dy=dayOf(V.sd.day);if(!dy)return;var ids=[];
@@ -394,13 +394,18 @@ function register(){
   /* One the person's limits or a condition rule out asks first (sheets.js marks it). */
   /* A pick from the picker (its row, or the Add in the sheet its ⓘ opened). */
   function pickEx(name){
+    if(V.sd&&V.sd.pick&&V.sd.pick.indexOf(name)>=0){put(name);return;}
     if(avoids(name,limitsOf(S.profile))&&!(V.sd&&V.sd.pkok)){var keep=V.sd;
       askConfirm({title:t("Add {x} anyway?").replace("{x}",exName(name)),
         body:t("It goes against what your plan works around: a health condition or a sore spot you named. The plan's other exercises keep away from it."),
         cta:t("Add it anyway"),act:"pickforce",data:{name:name,sd:keep},mid:t("Pick another"),midact:"pickback"});return;}
-    addExercise(name);}
+    put(name);}
+  /* Into a workout under way, a pick is a tick: several go in together (3.72). */
+  function put(name){var d=V.sd;
+    if(!(d&&d.addlive&&d.pick&&S.active)){addExercise(name);return;}
+    var i=d.pick.indexOf(name);if(i>=0)d.pick.splice(i,1);else d.pick.push(name);render();}
   key("pickex",function(D){pickEx(D.pickex);return;});
-  ACT.pickforce=function(v,d){if(!d)return;openSheet("exercise",Object.assign({},d.sd||{},{pkok:true}));addExercise(d.name);};
+  ACT.pickforce=function(v,d){if(!d)return;openSheet("exercise",Object.assign({},d.sd||{},d.sd&&d.sd.pick?{}:{pkok:true}));put(d.name);};
   ACT.pickback=function(v,d){if(d)openSheet("exercise",d.sd||{});};
   /* Backlog item 5: the picker's ⓘ opens the exercise and adds nothing; the picker as it
      was is kept for Back and for the sheet's own Add or Swap. */

@@ -20,6 +20,7 @@ import {ACT, askConfirm, closeSheet, finishSession, openSheet, syncDraft, val} f
 import {render} from "./render.js";
 import {resetNav} from "./nav.js";
 import {groupNext, groupRun, LOGGED_MS, noteSet, paintRest, rowsFor, weightStep} from "./views/session.js";
+import {showRow} from "./worklist.js";
 import {warmOf} from "./views/warmup.js";
 import {startHold, stopHold} from "./hold.js";
 import {endRest, ex_isTimed, play, setBeeped, startRest, syncWorkoutState, tap, toast, V} from "./view.js";
@@ -51,27 +52,27 @@ function setProblem(w,r,timed){
    so the position rides on the session itself and survives a reload. */
 function resume(){
   resetNav();V.tab="train";V.train="days";
-  V.logIdx=Math.min(num(S.active&&S.active.idx,0),(S.active?S.active.entries.length-1:0));
+  V.logIdx=Math.max(0,Math.min(num(S.active&&S.active.idx,0),(S.active?S.active.entries.length-1:0)));
   V.fresh=-1;syncDraft();render();}
 /* Looking at another exercise — by swipe, the arrows, the segments or the list. The
    rest timer keeps running: checking what is next is not the end of a rest. */
 function jumpTo(n){
   if(!S.active||n<0||n>=S.active.entries.length||n===V.logIdx)return;
-  dropHold();
+  dropHold();V.lvShut=false;
   V.logIdx=n;S.active.idx=n;V.fresh=-1;syncDraft();saveDB();render();}
 function nextExercise(){
   if(!S.active)return;
   if(V.logIdx>=S.active.entries.length-1){confirmFinish();return;}
   dropHold();play("set");endRest();V.fresh=-1;
-  V.logIdx=V.logIdx+1;
-  saveDB();syncDraft();render();}
+  V.logIdx=V.logIdx+1;V.lvShut=false;
+  saveDB();syncDraft();render();showRow(V.logIdx);}
 
 /* ---- dropping an exercise from today ------------------------------------------
    Today only: the program keeps it. With nothing logged it goes at once, and the
    toast can bring it back; with sets logged it asks first, since they go with it. */
 function removeExercise(){
   var a=S.active,i=V.logIdx,e=current();
-  if(!e||a.entries.length<2)return;
+  if(!e||(a.entries.length<2&&!a.free))return;
   if(e.sets.length){
     var n=e.sets.length;
     askConfirm({title:t("Remove {ex}?").replace("{ex}",exName(e.name)),icon:"trash",
@@ -80,11 +81,11 @@ function removeExercise(){
     return;}
   dropExercise(i);}
 function dropExercise(i){
-  var a=S.active;if(!a||!a.entries[i]||a.entries.length<2)return;
+  var a=S.active;if(!a||!a.entries[i]||(a.entries.length<2&&!a.free))return;
   var e=a.entries.splice(i,1)[0],stamp=a.started;
   /* The next exercise moves up into its place; the last one hands over to the one
      before it. */
-  if(V.logIdx>=a.entries.length)V.logIdx=a.entries.length-1;
+  if(V.logIdx>=a.entries.length)V.logIdx=Math.max(0,a.entries.length-1);
   a.idx=V.logIdx;V.fresh=-1;
   saveDB();syncDraft();render();
   toast(t("{ex} removed from this workout.").replace("{ex}",exName(e.name)),function(){
@@ -214,7 +215,7 @@ function logSet(){
       if(wrapped)startRest(e3); else endRest();
       V.logIdx=nxt;S.active.idx=nxt;V.fresh=-1;
     }
-    saveDB();syncDraft();render();return;
+    saveDB();syncDraft();render();showRow(V.logIdx);return;
   }
   startRest(e3);saveDB();syncDraft();render();}
 /* One bout of cardio or sport: time, and distance, intervals and heart rate where
@@ -280,6 +281,17 @@ function undoLogged(){
   V.justLogged=null;V.fresh=-1;endRest();
   syncDraft();V.draft.w=num(gone.w);V.draft.r=num(gone.r);V.draft.rpe=gone.rpe||null;V.draftSg=!!gone.sg;
   saveDB();render();}
+/* A row still to do, given its numbers ahead of time (js/ui/worklist.js): kept on the
+   entry by working set and read when the row is the one being done. Cleared, it follows the set
+   before it again. Nothing on screen changes but the field typed in. */
+function planRow(i,k,raw,el){
+  var e=current();if(!e||(k!=="w"&&k!=="r")||i<=e.sets.filter(function(x){return !x.wu;}).length)return;
+  var p=e.pre=e.pre||{},row=p[i]=p[i]||{},v=raw===""?null:k==="w"?toKg(num(raw)):Math.round(num(raw));
+  var bad=v==null?null:setProblem(k==="w"?v:0,k==="r"?v:1,ex_isTimed(e));
+  if(bad){toast(bad);v=null;if(el)el.value="";}
+  if(v==null)delete row[k];else row[k]=v;
+  if(row.w==null&&row.r==null)delete p[i];
+  saveDB();}
 function addRow(){
   var e5=current();if(!e5)return;
   e5.extra=(e5.extra||0)+1;V.fresh=-1;saveDB();render();}
@@ -386,5 +398,5 @@ function askDiscard(){
     body:t("Every set you logged in this workout is thrown away. This cannot be undone."),
     cta:t("Discard it"),act:"discard",hard:true});}
 
-export {holdStart, holdEnd, resumeHold, dropHold, addRow, addWarmup, queueRamp, askDiscard, cancelDelete, confirmFinish, deleteSet, removeExercise, editLoggedSet, flagPain, jumpTo, logBout, logSet, nextExercise,
+export {planRow, holdStart, holdEnd, resumeHold, dropHold, addRow, addWarmup, queueRamp, askDiscard, cancelDelete, confirmFinish, deleteSet, removeExercise, editLoggedSet, flagPain, jumpTo, logBout, logSet, nextExercise,
         lighterDay, persistRest, pickMuscle, removeRow, restControl, resume, setProblem, setReady, stepDraft, undoLogged, unlogSet};
