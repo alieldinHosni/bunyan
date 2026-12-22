@@ -3,6 +3,7 @@
 import {exBar, muscleRail} from "./exfilters.js";
 import {vNewEx} from "./newex.js";
 import {vGen} from "./gen.js";
+import {vSess, vSessMenu} from "./daylog.js";
 import {vNewProg} from "./newprog.js";
 import {dayFig} from "./planfig.js";
 import {bestDayFor} from "../engine/coverage.js";
@@ -28,7 +29,7 @@ import {barKg, bwShare, incrementFor, bestE1RM, eatenToday, lastWeight, macroKca
 import {sumNutrition, foodName} from "../engine/nutrition.js";
 import {fuzzyRank, tokenMatch} from "../engine/text.js";
 import {groupLabel, groupRun, ivText, mmss, platePlan, rowsFor, sessionClock} from "./views/session.js";
-import {ensureSessionIds, dayOf, dayRec, S, split} from "../state.js";
+import {ensureSessionIds, sessionById, dayOf, dayRec, S, split} from "../state.js";
 import {missedNow} from "../engine/missed.js";
 import {friends, snapStats} from "../engine/share.js";
 import {fmtEst, fmtW, inLb, toDisp, wUnit} from "../units.js";
@@ -390,6 +391,10 @@ function vSheet(){
        +'<span class="exl-t"><b>'+esc(planName(d.name))+'</b><small><bdi class="num">'+d.ex.length+'</bdi> '+t("exercises")+(doneT[d.id]?' · '+t("done today"):'')+'</small></span></button>';});
     /* A workout made now lives here, for someone asking for an extra session (owner, 23 Dec:
        its own card on Training was unnecessary: it competed with today's workout). */
+    /* Workouts kept from the history (js/ui/daylog.js), to do again. */
+    if((S.savedW||[]).length)b+='</div><h3 class="dv-h">'+esc(t("Saved workouts"))+'</h3><div class="exl">'+S.savedW.map(function(k){
+      return '<div class="exl-r" data-k="sw:'+esc(k.id)+'"><button class="exl-row" data-savedgo="'+esc(k.id)+'"><span class="exl-n" aria-hidden="true">'+glyph("star")+'</span><span class="exl-t"><b>'+esc(planName(k.name)||t("Workout"))+'</b><small><bdi class="num">'+k.entries.length+'</bdi> '+esc(t(k.entries.length===1?"exercise":"exercises"))+'</small></span></button>'
+       +'<button class="exl-grip" data-savedrm="'+esc(k.id)+'" aria-label="'+esc(t("Take {x} off").replace("{x}",planName(k.name)))+'">'+glyph("close")+'</button></div>';}).join("");
     b+='</div><button class="btn g" data-startempty="1">'+t("Start an empty workout")+'</button>'
      +'<button class="btn g" data-gen="1">'+t("Make one from what's recovered")+'</button>'
      +'<button class="btn g" data-actsheet="1">'+t("A run, a class or a sport")+'</button>';
@@ -695,6 +700,10 @@ function vSheet(){
        +(on?'<span class="afcur">'+esc(t("Current"))+'</span>':'')+'</div>';});
     b+='</div><button class="btn g" data-online="'+esc(cur.parsed.query)+'">'+esc(t("Search online instead"))+'</button>';
   }
+  else if(V.sheet==="sessview"||V.sheet==="sessmenu"){
+    var ss0=sessionById(V.sd.id);if(!ss0)return "";
+    b=V.sheet==="sessview"?vSess(ss0):vSessMenu(ss0);
+  }
   else if(V.sheet==="dayview"){
     ensureSessionIds();
     var dv=V.sd.date, rv2=S.days[dv]||{meals:{}}, sess=S.sessions.filter(function(x){return x.date===dv;});
@@ -725,10 +734,10 @@ function vSheet(){
       if(x.srpe)extra.push(t("Effort")+" "+x.srpe+"/10");
       if(x.ready)extra.push(t("Felt")+" "+t(["","Drained","Low ","OK","Good","Great"][x.ready]||"").trim());
       if(x.entries.some(function(e){return e.pain;}))extra.push(t("pain noted"));
-      b+='<button class="dv-card dv-sess" data-sessedit="'+esc(x.id)+'" aria-label="'+esc(t("Edit workout")+": "+planName(x.dayName))+'">'
+      b+='<button class="dv-card dv-sess" data-sessview="'+esc(x.id)+'" aria-label="'+esc(t("View workout")+": "+planName(x.dayName))+'">'
        +'<span class="dv-row"><b>'+esc(planName(x.dayName))+'</b><span class="dv-k">'+fmtW(Math.round(sessionVolume(x)))+'</span></span>'
        +'<span class="dv-row dv-it"><span>'+n+' '+t(n===1?"exercise":"exercises")+(extra.length?' · '+esc(extra.join(" · ")):'')+'</span>'
-       +'<span class="dv-edit">'+t("Edit")+' ›</span></span></button>';});
+       +'<span class="dv-edit">'+t("View")+' ›</span></span></button>';});
     if(rv2.steps)b+='<div class="dv-card dv-row"><b>'+t("Steps")+'</b><span class="dv-k">'+fmtN(rv2.steps)+'</span></div>';
     b+='<div class="cf-acts se-acts"><button class="btn g cf-no" data-jumpfood="'+dv+'">'+t("Open this day in Food")+'</button></div>';
   }

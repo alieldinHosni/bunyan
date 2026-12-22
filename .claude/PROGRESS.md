@@ -6764,3 +6764,18 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
   useful ones first. An added exercise now takes the goal's dose shaped to the block's week
   (`doseFor` + `blockDay`), as the plan's own do; it was 3 × 8–12 for everyone.
 - Left out on purpose: ticking a set with no numbers, and photos during a workout.
+
+## The calendar as a history, and a past workout looked back at (3.73, owner 22 Dec)
+
+- `js/ui/daylog.js`: one reading of a logged workout (figures, pictures, records, every set),
+  used by the day's card, the calendar, History and a day's details. Sheets `sessview` (to
+  read; it edits nothing) and `sessmenu`: do it again, save it (`S.savedW`, started from Add
+  another session), edit, rename, share, delete. Apple Health is not offered: a web app
+  cannot write to it.
+- Do it again (`againOf` / `startAgain`): the same exercises and sets, today's weights, no day
+  id, so the plan's own day stays where it is.
+- Done, planned and missed read the same in the week, the month and the card (`missedOn`):
+  before, the week showed a red ✕, the month nothing, and the card "Rest or unlogged".
+- `S.progSince` {id, date}: when the active program began to be trained on. Nothing before it
+  is missed. Absent (older profiles), it counts from the first workout logged, else today.
+- Under the month: what the marks mean and Past workouts (Progress → History).

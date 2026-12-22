@@ -235,7 +235,7 @@ function vHistory(){
   list.forEach(function(s){
     var n=s.entries.filter(function(e){return (e.sets||[]).length;}).length;
     var mins=s.activeMs>0?Math.round(s.activeMs/60000):null;
-    h+='<button class="pgrow" data-sessedit="'+esc(s.id)+'" aria-label="'+esc(t("Edit workout")+": "+(planName(s.dayName)||t("Workout")))+'"><span class="pgrow-t">'
+    h+='<button class="pgrow" data-sessview="'+esc(s.id)+'" aria-label="'+esc(t("View workout")+": "+(planName(s.dayName)||t("Workout")))+'"><span class="pgrow-t">'
      +'<span class="pgrow-n"><span>'+esc(planName(s.dayName)||t("Workout"))+'</span></span>'
      +'<span class="pgrow-s">'+(mins!=null?mins+' '+esc(t("min"))+' · ':'')+n+' '+esc(t(n===1?"exercise":"exercises"))+'</span></span>'
      +'<span class="pgrow-e">'+esc(shortd(s.date))+'</span>'
@@ -642,7 +642,7 @@ function vOverview(r){
       var lit={},mx=0;s.entries.forEach(function(e){var k=(e.sets||[]).filter(function(x){return !x.wu;}).length;if(k&&e.muscle){lit[e.muscle]=(lit[e.muscle]||0)+k;mx=Math.max(mx,lit[e.muscle]);}});
       Object.keys(lit).forEach(function(m){lit[m]=lit[m]>=mx*.6?"p":"s";});
       var fig=mx?'<span class="pgrow-f" aria-hidden="true">'+bodyView(lit,"f","","","pgrow-b")+bodyView(lit,"b","","","pgrow-b")+'</span>':'';
-      h+='<button class="pgrow pgrow2" data-sessedit="'+esc(s.id)+'" aria-label="'+esc(t("Edit workout")+": "+(planName(s.dayName)||t("Workout")))+'">'+fig+'<span class="pgrow-t">'
+      h+='<button class="pgrow pgrow2" data-sessview="'+esc(s.id)+'" aria-label="'+esc(t("View workout")+": "+(planName(s.dayName)||t("Workout")))+'">'+fig+'<span class="pgrow-t">'
        +'<span class="pgrow-n"><span>'+esc(planName(s.dayName)||t("Workout"))+'</span></span>'
        +'<span class="pgrow-s">'+(mins!=null?mins+' '+esc(t("min"))+' · ':'')
        +n+' '+esc(t(n===1?"exercise":"exercises"))+'</span></span>'

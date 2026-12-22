@@ -6,17 +6,18 @@ import {lastWeight, nextTime, recordsOfSession} from "../../engine/formulas.js";
 import {t} from "../../i18n/dict.js";
 import {dayRec, ensureSessionIds, removeSession, S, saveDB, saveSession, sessionById} from "../../state.js";
 
-import {dfmt, fmtN, num, r1, today} from "../../util.js";
+import {dfmt, fmtN, num, r1, today, uid} from "../../util.js";
 import {monthRecap} from "../../engine/stats.js";
-import {exName} from "../../i18n/exnames.js";
+import {exName, planName} from "../../i18n/exnames.js";
 import {toDisp, toKg, wUnit} from "../../units.js";
-import {ACT, askConfirm, closeSheet, openSheet, val} from "../actions.js";
+import {ACT, againOf, askConfirm, askText, closeSheet, openSheet, startAgain, val} from "../actions.js";
+import {sessWords} from "../daylog.js";
 import {pushNav} from "../nav.js";
 import {removePhoto} from "../photos.js";
 import {render} from "../render.js";
 import {settleTabs, toast, V} from "../view.js";
 import {has, key} from "./registry.js";
-import {ibRead} from "./common.js";
+import {ibRead, shareText} from "./common.js";
 
 /* The edit sheet's inputs into its working copy, before anything re-renders it. */
 function readSE(){
@@ -80,7 +81,7 @@ function register(){
   ACT.delsess=function(_,id){if(removeSession(id))toast(t("Workout deleted"));render();};
   /* Progress: the Simple slide or the Detailed one. */
   /* Progress → History, level two; its month steps back from this one. */
-  key("phist",function(){pushNav();V.phist=true;V.hmonth=0;render();window.scrollTo(0,0);return;});
+  key("phist",function(){V.sheet=null;V.sd=null;pushNav();V.tab="progress";V.train="days";V.phist=true;V.hmonth=0;render();window.scrollTo(0,0);return;});
   key("hmonth",function(D){V.hmonth=Math.min(0,(+V.hmonth||0)+ +D.hmonth);render();return;});
   key("range",function(D){V.range=+D.range;render();return;});
   /* The activity chart's measure (3.64). */
@@ -202,6 +203,28 @@ function register(){
     if(V.fin&&V.fin.id===wk2.id){V.fin.prs=recordsOfSession(wk2);V.fin.next=nextTime(wk2);}
     saveSession(wk2);closeSheet();toast(t("Workout updated"));return;});
   key("sessdel",function(){askDelSession(V.sd&&V.sd.id);return;});
+  /* A logged workout, looked back at (js/ui/daylog.js): read, and what can be done with it. */
+  function past(id){ensureSessionIds();return sessionById(id);}
+  key("sessview",function(D){if(past(D.sessview))openSheet("sessview",{id:D.sessview});return;});
+  key("sessmenu",function(D){if(past(D.sessmenu))openSheet("sessmenu",{id:D.sessmenu});return;});
+  function again(o){if(!o)return;
+    if(S.active||S.run){toast(t("Finish or save the workout in progress first."));return;}
+    V.sheet=null;V.sd=null;pushNav();startAgain(o);}
+  key("sessagain",function(D){var s=past(D.sessagain);if(s)again(againOf(s));return;});
+  key("savedgo",function(D){again((S.savedW||[]).filter(function(x){return x.id===D.savedgo;})[0]);return;});
+  /* Kept as it was done, to start any day; a second tap takes it off, with Undo. */
+  function unkeep(k){var was=S.savedW.slice();S.savedW=S.savedW.filter(function(x){return x!==k;});saveDB();render();
+    toast(t("Taken off your saved workouts."),function(){S.savedW=was;saveDB();render();});}
+  key("sesskeep",function(D){var s=past(D.sesskeep);if(!s)return;S.savedW=S.savedW||[];
+    var k=S.savedW.filter(function(x){return x.from===s.id;})[0];if(k){unkeep(k);return;}
+    var o=againOf(s);S.savedW.unshift({id:uid(),from:s.id,name:o.name,entries:o.entries});saveDB();render();
+    toast(t("Saved. Start it any day from Add another session."));return;});
+  key("savedrm",function(D){var k=(S.savedW||[]).filter(function(x){return x.id===D.savedrm;})[0];if(k)unkeep(k);return;});
+  key("sessname",function(D){var s=past(D.sessname);if(!s)return;
+    askText({title:t("Rename workout"),ph:t("Name"),value:planName(s.dayName)||"",cta:t("Save"),act:"sessname",data:s.id});return;});
+  ACT.sessname=function(name,id){var s=past(id),v=String(name||"").trim();if(!s||!v)return;s.dayName=v;saveSession(s);render();};
+  key("sessshare",function(D){var s=past(D.sessshare);if(s)shareText(sessWords(s));return;});
+  key("sessdrop",function(D){askDelSession(D.sessdrop);return;});
   key("openday",function(D){openSheet("dayview",{date:D.openday});return;});}
 
 export {register};

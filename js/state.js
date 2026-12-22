@@ -269,8 +269,19 @@ function addProgram(p,activate){
     if(!p.from||q.from!==p.from||q.id===S.activeProgram&&!activate)return true;
     return q.days.some(function(d){return trained[d.id];});});
   S.programs.push(p);
-  if(activate||!S.activeProgram||!programById(S.activeProgram))S.activeProgram=p.id;
+  if(activate||!S.activeProgram||!programById(S.activeProgram))trainOn(p.id);
   return p;}
+/* The program trained on, and since when (S.progSince): a day before that was never asked
+   for, so it is not a day missed. */
+function trainOn(id){
+  if(S.activeProgram!==id||!S.progSince||S.progSince.id!==id)S.progSince={id:id,date:today()};
+  S.activeProgram=id;}
+/* The first day this program could have been missed on. One begun before this was kept
+   counts from the first workout logged; with none, from today: absent data is no history. */
+function programSince(){
+  if(S.progSince&&S.progSince.id===S.activeProgram)return S.progSince.date;
+  var f=(S.sessions||[]).reduce(function(m,s){return !m||s.date<m?s.date:m;},"");
+  return f||today();}
 /* Older saves are carried forward one numbered version at a time (js/schema.js
    migrateDB: v1 splits and v2's active copy become programs you own), and every load
    leaves at least one program and an active one that exists. Saved when anything was
@@ -310,4 +321,4 @@ function setProfiles(v){PROFILES=v;}
 
 /* Travel mode's kit while a trip runs (from and until inclusive), else null. */
 function travelGear(){var tv=S.travel,n=today();return tv&&tv.until&&n<=tv.until&&(!tv.from||n>=tv.from)&&Array.isArray(tv.gear)?tv.gear:null;}
-export {travelGear, makeProgram, addProgram, programById, editSplit, ownerOf, dataRev, storeWarning, refreshFromStorage, storageKey, normalize, startupNote, ensureSessionIds, removeSession, saveSession, sessionById, adoptRestored, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, initState, isOwner, loadStored, migrate, PROFILES, onProfileSwitch, recordSession, S, saveDB, setProfiles, setS, split, switchProfile};
+export {programSince, trainOn, travelGear, makeProgram, addProgram, programById, editSplit, ownerOf, dataRev, storeWarning, refreshFromStorage, storageKey, normalize, startupNote, ensureSessionIds, removeSession, saveSession, sessionById, adoptRestored, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, initState, isOwner, loadStored, migrate, PROFILES, onProfileSwitch, recordSession, S, saveDB, setProfiles, setS, split, switchProfile};

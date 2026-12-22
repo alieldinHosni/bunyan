@@ -138,7 +138,7 @@ var DEF={
            level:"some",days:3},
   onboarded:false,plannedWeekly:14,
   gear:null,favs:[],skip:[],
-  myFoods:[],savedMeals:[],freq:{},
+  myFoods:[],savedMeals:[],savedW:[],freq:{},
   prefs:{palette:"blue",icon:"auto",rpe:"last",autorest:true,sound:true,awake:true,compact:false,splash:true,
          warn:10,unit:"kg",view:"set",haptic:true,anim:true,lang:"en"},
   goals:{kcal:1950,p:175,c:170,f:62,water:3000,steps:9000},
@@ -158,7 +158,7 @@ function normalize(o){
   ["profile","prefs","goals"].forEach(function(k){
     var v=o[k];
     o[k]=Object.assign({},d[k],(v&&typeof v==="object"&&!Array.isArray(v))?v:{});});
-  ["favs","skip","myFoods","savedMeals","programs","myEx","body","sessions"].forEach(function(k){
+  ["favs","skip","myFoods","savedMeals","savedW","programs","myEx","body","sessions"].forEach(function(k){
     if(!Array.isArray(o[k]))o[k]=[];});
   ["freq","days","daySwap","incr","deload"].forEach(function(k){
     if(!o[k]||typeof o[k]!=="object"||Array.isArray(o[k]))o[k]={};});
