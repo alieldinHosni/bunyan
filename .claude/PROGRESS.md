@@ -6563,3 +6563,18 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   kcal.
 - Food likes step: each kind has its Tabler drawing (egg, bread, salad, avocado; added to
   js/data/tabler.js) and how many of it are picked.
+
+## Food and Coach redesign; no "From the textbook" (3.62, owner 22 Dec: "go for both")
+
+- Food's fuel card no longer says "From the textbook" / "From your log and plan" (owner:
+  "no need"); the source stays on the card as data-src for checking.
+- Food's calorie ring: the eaten arc is cut into protein, carbs and fat by their calories
+  (4/4/9) in the macro colours (food.js heroRing(pct, e)); plain accent arc when nothing
+  logged has macros.
+- Food's "Your plan" card shows the planned meals as their plates with their calories
+  (js/ui/plate.js).
+- Coach's "This week": the bar became the week day by day (coach.js weekStrip): each
+  day's workout (done filled, to come ringed, missed in the warning colour where the plan
+  pins days to weekdays, rest a dash) over its protein (reached a dot, short a ring);
+  today highlighted; from the right in Arabic. The header's goal line has the goal's
+  drawing, as on Profile.
