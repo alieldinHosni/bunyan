@@ -207,9 +207,9 @@ function register(){
   function past(id){ensureSessionIds();return sessionById(id);}
   key("sessview",function(D){if(past(D.sessview))openSheet("sessview",{id:D.sessview});return;});
   key("sessmenu",function(D){if(past(D.sessmenu))openSheet("sessmenu",{id:D.sessmenu});return;});
-  function again(o){if(!o)return;
+  function again(o){if(!o)return;var dy=V.sheet==="pastlog"&&V.sd&&V.sd.date||null;
     if(S.active||S.run){toast(t("Finish or save the workout in progress first."));return;}
-    V.sheet=null;V.sd=null;pushNav();startAgain(o);}
+    V.sheet=null;V.sd=null;pushNav();startAgain(o,dy);}
   key("sessagain",function(D){var s=past(D.sessagain);if(s)again(againOf(s));return;});
   key("savedgo",function(D){again((S.savedW||[]).filter(function(x){return x.id===D.savedgo;})[0]);return;});
   /* Kept as it was done, to start any day; a second tap takes it off, with Undo. */

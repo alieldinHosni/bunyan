@@ -29,6 +29,7 @@ import {art} from "../art.js";
 import {glyph, goalArt} from "../glyphs.js";
 import {signalCard} from "./pcheck.js";
 import {ASK} from "../ask.js";
+import {owed} from "../../engine/missed.js";
 import {chat, wanted} from "../chatload.js";
 import {suggestFor} from "../coachfab.js";
 import {headOn} from "../../engine/head.js";
@@ -93,7 +94,9 @@ function weekStrip(){
   weekDates(now).forEach(function(iso){
     var dd={iso:iso,train:"",prot:"",now:iso===now,future:iso>now};
     if(sp){var d=planOn(sp,iso);
-      if(d.kind==="done"){done++;dd.train="done";}
+      var ow=d.kind==="done"&&owed(sp,iso);
+      if(d.kind==="done"&&!ow){done++;dd.train="done";}
+      if(ow)dd.train="missed";
       if(d.kind==="done"||(d.kind!=="past"&&!d.rest&&d.kind!=="none")){plan++;if(!dd.train)dd.train="plan";}
       /* A past day not done: missed only where the plan pins days to weekdays (a rotation
          has no day it was due on). */

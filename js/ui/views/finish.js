@@ -104,7 +104,9 @@ function ici(g){return '<span class="ici" aria-hidden="true">'+glyph(g)+'</span>
 /* Food today: what is left of today's food target, from the head (todayPlan().food.line), with the
    way to Food. Only with a target, and only for a workout done today. */
 function nowLine(w){
-  if(w.past||w.date!==today())return "";
+  /* Logged for a day gone by: the next one of that day, a tap away (3.78). */
+  if(w.past)return '<button class="btn g wfin-more" data-k="more" data-logpast="'+esc(w.date)+'">'+esc(t("Add another to this day"))+'</button>';
+  if(w.date!==today())return "";
   var f=todayPlan(today()).food;if(!f)return "";
   /* The day's fuel sentence (WP-5), the one Food and the Today card say: just finished, it
      is the after note. Without a protein target there is none, and the calories left are said. */

@@ -6845,3 +6845,16 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
   for more days or time, with the figures on its card. The program page shows one amber line
   that opens it. Kept as it is, both go. The weekly check-in no longer offers Balance the
   volume when it would move nothing.
+
+## A day gone by is a whole day (3.78, owner 22 Dec: "can I log past cardio that day? … can I log 2?")
+
+- **Log a past workout** offers what Start another session does: the program's days (the planned
+  one first), saved workouts, an empty one, a run, a class or a sport; as many as were done, with
+  what the day already holds above. Also from a day already logged and from its finish page.
+  Everything is saved under its date with no time, calories at that day's weight.
+- Everything that reads the log reads it by date, so what is added late counts the same:
+  recovery, the week's cardio minutes, records, volume, the check-in, the missed day.
+- **owed** (`js/engine/missed.js`): a sport on a day a workout was planned no longer hides that the
+  workout was missed: it is asked about, and not counted as one of the week's workouts.
+- A missed workout is no longer moved next to a hard match or run as if that day were a rest:
+  the sport's load on each muscle counts (`withSport`, the recovery model's own).

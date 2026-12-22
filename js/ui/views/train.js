@@ -38,7 +38,7 @@ import {vTImport} from "./timport.js";
 import {condCard, doseText, weeksText} from "../dose.js";
 import {addDaysISO, planOn} from "../../engine/dayplan.js";
 import {tooSoon} from "../../engine/recovery.js";
-import {addsOn} from "../../engine/missed.js";
+import {owed, addsOn} from "../../engine/missed.js";
 import {monthGrid} from "../datebar.js";
 import {paceOf, routePath, speedOf} from "../../engine/run.js";
 import {groundFor, mapSeed} from "../runmap.js";
@@ -207,6 +207,11 @@ function otherCard(c,iso){
   if(c.sig.id==="deload-due")return prompt(deloadCard(c.sig.src));
   if(c.sig.source==="missed")return prompt(missedCard(iso,c.sig));
   return "";}
+/* The workout the plan had on a day only a sport was logged for (engine/missed.js owed):
+   said, with the way to log it, or the sport would hide that it was missed (3.78). */
+function unlogged(sp,iso){
+  var d=owed(sp,iso);if(!d)return "";
+  return '<div class="dl-left"><span>'+esc(t("Planned too, not logged: {d}").replace("{d}",planName(d.name)))+'</span><button class="btn g sm" data-pastday="'+iso+'|'+esc(d.id)+'">'+esc(t("I trained it: log it"))+'</button></div>';}
 function todayCard(sp,tp){
   if(tp.state==="setup")return setupCard();
   var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false,body="",menu="";
@@ -225,10 +230,12 @@ function todayCard(sp,tp){
     body=figs(sv,sf)+sessStrip(sv);
     menu='<button class="dl-more" data-sessmenu="'+esc(sv.id)+'" aria-label="'+esc(t("Workout options"))+'">'+glyph("more")+'</button>';
     /* Quiet: the next session is the message (WP-2 review). */
-    cta='<button class="btn g" data-sessview="'+esc(sv.id)+'">'+esc(t("View workout"))+'</button>'+(also.length?'<div class="dl-also">'+also.map(sessRow).join("")+'</div>':'');
+    cta='<button class="btn g" data-sessview="'+esc(sv.id)+'">'+esc(t("View workout"))+'</button>'+(also.length?'<div class="dl-also">'+also.map(sessRow).join("")+'</div>':'')+unlogged(sp,iso);
     /* Another session the same day, on the go (owner, 27 Oct): any day of the program,
        or a run, a class, a sport. */
-    if(now)more='<button class="thero2-add" data-another="1"><span aria-hidden="true">+</span> '+esc(t("Start another session"))+'</button>';}
+    if(now)more='<button class="thero2-add" data-another="1"><span aria-hidden="true">+</span> '+esc(t("Start another session"))+'</button>';
+    /* A day gone by can hold more too: the run that was forgotten (3.78). */
+    else more='<button class="thero2-add" data-logpast="'+iso+'"><span aria-hidden="true">+</span> '+esc(t("Add another to this day"))+'</button>';}
   /* A workout the plan had there and nothing was logged for: said as the ✕ above it says. */
   else if(tp.state==="past"&&missedOn(sp,iso)){
     var md=missedOn(sp,iso);badge=CROSS;label=t("Missed");name=planName(md.name);
@@ -242,7 +249,7 @@ function todayCard(sp,tp){
     meta=esc(rest?t("Nothing was logged on this day."):t("Your program has no training days yet. Plan them in Coach."));
     if(!rest)cta='<button class="btn" data-csec="train">'+esc(t("Plan your training"))+'</button>';
     /* Trained without the app: log it now, under this day (owner, 4 Nov). */
-    else if(sp.days.some(function(d){return d.ex.length;}))cta='<button class="btn g" data-logpast="'+iso+'"><span aria-hidden="true">+</span> '+esc(t("Log a workout for this day"))+'</button>';}
+    else cta='<button class="btn g" data-logpast="'+iso+'"><span aria-hidden="true">+</span> '+esc(t("Log what you did"))+'</button>';}
   else if(tp.state==="rest"){
     rest=true;badge=MOON;
     /* One line under the name, what is next, and no sentence (owner, 21 Dec: the card was
@@ -519,7 +526,7 @@ function weekRail(sp,sel){
   var peek=!!V.wkPeek&&!open&&days.indexOf(sel)>=0;
   days.forEach(function(iso,i){
     var x=railDay(sp,iso,now);
-    if(x.mark==="done")done++;if(x.mark==="done"||x.mark==="plan"||x.mark==="proj"||x.mark==="miss")plan++;
+    if(x.mark==="done"&&!owed(sp,iso))done++;if(x.mark==="done"||x.mark==="plan"||x.mark==="proj"||x.mark==="miss")plan++;
     if(iso===sel)idx=i;
     var dt=new Date(iso+"T00:00:00");
     cells+=hb('<button class="wkr-d '+x.mark+(x.soon?' soon':'')+(iso===now?' today':'')+(iso===sel?' sel':'')+(x.word==="—"?' rest':'')+'" data-wkday="'+iso+'"'

@@ -106,4 +106,4 @@ function place(sp,c,o){
   out.n=Math.round(out.n);out.raw=Math.round(out.raw);
   return out;}
 
-export {cardioWeek, eqMin, goalMin, lately, place, planned, stepMin, strip as stripCardio};
+export {cardioWeek, logged, eqMin, goalMin, lately, place, planned, stepMin, strip as stripCardio};
