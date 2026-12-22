@@ -81,10 +81,11 @@ function covBody(sp){
 function covLine(sp){return covSays(coverage(sp),sp)[1];}
 /* On the program's own page a shortfall is one line that asks for a look, amber because a
    decision is wanted, and opens the coach's card (owner, 22 Dec: "shouldn't this be at the
-   coach page … an indicator that this is an alert"). id: the coach's finding. */
-function covAlert(sp,id){var c=coverage(sp),who=c.low.length>4?t("Most muscles"):names(c.low);
+   coach page … an indicator that this is an alert"). s: the coach's signal; a week built for other
+   answers (engine/solve.js setupChange) is said the same way. */
+function covAlert(sp,s){var c=coverage(sp),id=s.id,who=c.low.length>4?t("Most muscles"):names(c.low);
   return '<button class="covalert" data-k="bcov" data-pcopen="'+esc(id)+'"><span class="covalert-i" aria-hidden="true">!</span>'
-   +'<span class="covalert-t"><b>'+esc(t("{m}: light for your goal.").replace("{m}",who))+'</b><small>'+esc(t("Your coach needs a decision"))+'</small></span>'
+   +'<span class="covalert-t"><b>'+esc(id==="setup"?s.title:t("{m}: light for your goal.").replace("{m}",who))+'</b><small>'+esc(t("Your coach needs a decision"))+'</small></span>'
    +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 
 export {covAlert, covBody, covCard, covLine, dayFig, dayMuscles, dayWords, progFig};

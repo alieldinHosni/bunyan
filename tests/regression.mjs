@@ -1254,7 +1254,8 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("gear");});await pause(page,400);
   for(const g of ["Barbell","Machine","Cable"]){await page.tap('#sheet [data-gear="'+g+'"]');await pause(page,150);}
   eq((await ev(page,"S.gear")).slice().sort(),["Band","Bodyweight","Dumbbell","Kettlebell","Other"],"the others stay");
-  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await coach(page,"coach");await pause(page,400);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});
+  await coach(page,"train","program");await page.tap('.covalert[data-pcopen="setup"]');await pause(page,600);
   await page.tap('[data-pcfix="setup"]');await pause(page,500);
   eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [X.misfits(s.split(),s.S.profile,s.S.gear),!!document.querySelector('[data-pcfix="setup"]')];}),[[],false],"nothing in the week needs what is not there");
   /* The assessment's plan: the same tried fixes, taken into the answers. */
@@ -1291,7 +1292,7 @@ await test("One brain (3.69): My program's verdict is the Coach's; a day's minut
     return {same:(c.state==="fix")===f,nums:c.list.every((x,i)=>shown[i]===Math.round((w[x.m]||0)*10)/10),over,rows:shown.length};});
   eq([v.same,v.nums,v.over,v.rows],[true,true,[],8],"the same verdict, the same sets, no phase past 45 minutes");
   await coach(page,"train","program");
-  await page.evaluate(async()=>{const st=await import("/js/state.js"),X=await import("/js/data/exercises.js");const sp=st.split();sp.days.forEach(d=>{d.ex=d.ex.filter(e=>X.muscleOf(e.name)!=="Quads");});st.S.profile.mins=90;st.S.coachBase=null;const T=(await import("/js/engine/formulas.js")).macroTargets();if(T)Object.assign(st.S.goals,{kcal:T.kcal,p:T.p,c:T.c,f:T.f});st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),X=await import("/js/data/exercises.js");const sp=st.split();sp.days.forEach(d=>{d.ex=d.ex.filter(e=>X.muscleOf(e.name)!=="Quads");});st.S.profile.mins=90;st.S.coachBase=null;delete sp.meta.setup;const T=(await import("/js/engine/formulas.js")).macroTargets();if(T)Object.assign(st.S.goals,{kcal:T.kcal,p:T.p,c:T.c,f:T.f});st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq([!!(await page.$(".bcov.st-fix")),/quads/i.test(await page.evaluate(()=>(document.querySelector(".covalert")||{}).textContent||""))],[false,true],"without quads and with time to spare: an alert, not a card");
   await page.tap(".covalert");await pause(page,500);
   eq([await ev(page,"V.tab"),/Quads/.test(await page.textContent('[data-k="pc:vol-low"] .bcov-l li.low'))],["coach",true],"it opens the coach's card, with the sets");
