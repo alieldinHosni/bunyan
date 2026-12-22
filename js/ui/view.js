@@ -422,7 +422,7 @@ function stepperInput(id,val,step,unit,whole){
    /* The weigh-in's and the steps' sheets (bw, st), on a touch screen: the app's keypad types
       them (js/ui/keypad.js), marked for it from the start, so the phone's keyboard can never
       come up first, even for a focus from code. The workout's fields keep the phone's. */
-   +'<div class="stv"><input class="stn" id="in_'+id+'" '+(TOUCHED&&(id==="bw"||id==="st")?'type="text" data-type="number" data-im="'+(whole?'numeric':'decimal')+'" inputmode="none"':'type="number" inputmode="'+(whole?'numeric':'decimal')+'"')+' enterkeyhint="done" '
+   +'<div class="stv"><input class="stn" id="in_'+id+'" '+(TOUCHED&&(id==="bw"||id==="st"||id==="gw")?'type="text" data-type="number" data-im="'+(whole?'numeric':'decimal')+'" inputmode="none"':'type="number" inputmode="'+(whole?'numeric':'decimal')+'"')+' enterkeyhint="done" '
    +(whole?'step="1" min="0" ':'')
    +'value="'+val+'" aria-label="'+esc(unit)+'"><div class="stu">'+unit+'</div></div>'
    +'<button class="stp" data-stp="'+id+'" data-d="'+step+'"'

@@ -120,6 +120,16 @@ function register(){
     if(ex0)ex0.weight=w2;else S.body.push({date:today(),weight:w2});
     S.body.sort(function(a,b){return a.date<b.date?-1:1;});
     V.draft.bw=null;saveDB();closeSheet();toast(t("Weight saved."));return;});
+  /* The goal weight (3.65), in kilograms, with the weight it was set at: the bar on
+     Body runs from there. */
+  key("savegoalw",function(){
+    var cur=lastWeight()||num(S.profile.weight);
+    var g=V.draft.gw!=null?toKg(V.draft.gw):(num(S.profile.goalW)||cur);
+    if(!(g>=30&&g<=300)){toast(t("That does not look like a body weight. Check it and save again."));return;}
+    if(Math.abs(g-num(S.profile.goalW))>0.01||!S.profile.goalW0){S.profile.goalW0=cur||g;S.profile.goalWd=today();}
+    S.profile.goalW=Math.round(g*10)/10;V.draft.gw=null;saveDB();closeSheet();toast(t("Goal saved."));return;});
+  key("cleargoalw",function(){
+    delete S.profile.goalW;delete S.profile.goalW0;delete S.profile.goalWd;V.draft.gw=null;saveDB();closeSheet();return;});
   key("savesteps",function(){
     var sv=V.draft.st!=null?V.draft.st:(dayRec().steps||0);
     dayRec().steps=Math.max(0,Math.round(num(sv)));V.draft.st=null;saveDB();closeSheet();return;});

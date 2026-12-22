@@ -6629,3 +6629,25 @@ keeps its name: "You" is Profile in Bunyan.
   list of sets per muscle under it.
 - Muscle split (splitCard): working sets per muscle over the range as a web, each corner
   the muscle drawn and lit by its share, with its count.
+
+## Progress → Body: goal weight and the month's weigh-ins (3.65, owner 22 Dec)
+
+The reference's Measurements, Bunyan's way. Left/right sites were considered and
+declined (owner agreed): single sites keep the existing history and the figure chart.
+
+- **Goal weight** (`S.profile.goalW`, kg, user-set in the `wgoal` sheet; stepper id `gw`).
+  Saved with `goalW0` (the weight when set) and `goalWd`, so the bar runs from there.
+  "At this pace, around {month}" only while the 28-day trend heads to the goal and
+  arrives within two years; a trend moving away says so. The goal is the chart's
+  dashed level line only when near the line's range (`goalRef`). Removing is a button.
+- **Weigh-ins calendar** (`weighCal`): five weeks, weighed days filled, today ringed,
+  a week ticked at two weigh-ins (the coach's ask). Under it, what the trend still needs
+  (four weigh-ins over two weeks of the last 28 days, `weightTrendOf`).
+- Tabler `check` and `target` added. Test: "Body (3.65)". The dock test now scrolls to
+  the real bottom (3.64 made Progress longer; fixed on the 3.64 branch too).
+- Known, not from this change: in Arabic the range segment's indicator sits off-screen
+  left (`.seg-ind`), widening a full-page screenshot.
+
+Next (proposed to owner, awaiting choice): 3.66 Exercises (muscle-figure rail with
+readiness, grid view, drawn equipment sheet), 3.67 Create exercise (type + muscles on
+the figure), 3.68 Generate workout from recovery, gear and phase.

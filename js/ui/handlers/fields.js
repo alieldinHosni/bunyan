@@ -114,7 +114,7 @@ function onInput(ev){
        field is nought, so Save never keeps a figure no longer on screen. */
     if(isFinite(v))V.draft[k]=(k==="w")?toKg(v):v;
     else if(k==="st")V.draft.st=0;
-    else if(k==="bw")V.draft.bw=null;
+    else if(k==="bw"||k==="gw")V.draft[k]=null;
     /* A barbell's plates follow the figure as it is typed, that line alone. */
     /* A held set's button says the seconds it will count: that figure alone. */
     if(k==="r"){var hg=document.getElementById("holdGo"),hn=hg&&hg.querySelector(".num");

@@ -734,6 +734,59 @@ function trendCard(bare){
    +'<p class="pgnote">'+esc(t(msg))+'</p>'+adjustBtn(tr)+'</div>';}
 
 /* ---- Body ---------------------------------------------------------------------- */
+/* The goal weight (3.65; the reference's "Set goal"): the user's own figure, never one
+   the app picks. Kept with the weight it was set at (goalW0), so the bar shows the way
+   from there; the date is the trend's pace carried forward, at a month's precision,
+   and only while the trend is heading to it. */
+function goalRow(wc,tr){
+  var p=S.profile||{},g=num(p.goalW);
+  if(!(g>0))return wc?'<button class="pggoal-set" data-sheet="wgoal"><svg viewBox="0 0 24 24" aria-hidden="true">'+tabler("target")+'</svg>'
+    +'<span>'+esc(t("Set a goal weight"))+'</span></button>':'';
+  var cur=wc?wc.cur.weight:num(p.weight),left=r1(cur-g),g0=num(p.goalW0)||cur;
+  var span=g0-g,done=span?Math.max(0,Math.min(1,(g0-cur)/span)):(Math.abs(left)<0.05?1:0);
+  var reached=Math.abs(left)<0.25||(span>0&&cur<=g)||(span<0&&cur>=g);
+  var eta="";
+  if(!reached&&tr&&Math.abs(tr.perWk)>=0.05){
+    var toward=(left>0&&tr.perWk<0)||(left<0&&tr.perWk>0);
+    if(!toward)eta=t("The trend is moving away from it.");
+    else{var wk=Math.abs(left)/Math.abs(tr.perWk);
+      if(wk<=104)eta=t("At this pace, around {m}.").replace("{m}",dfmt(new Date(addDays(today(),Math.round(wk*7))+"T00:00:00"),{month:"long",year:"numeric"}));}}
+  return '<button class="pggoal" data-sheet="wgoal" aria-label="'+esc(t("Goal weight")+" "+toDisp(g)+" "+wUnit())+'">'
+   +'<span class="pggoal-h"><span>'+esc(t("Goal"))+' <b class="num">'+toDisp(g)+'</b> '+esc(wUnit())+'</span>'
+   +'<span class="pggoal-l">'+(reached?esc(t("Reached")):'<b class="num">'+toDisp(Math.abs(left)).toFixed(1)+'</b> '+esc(wUnit()+" "+t("to go")))+'</span></span>'
+   +'<span class="pgtrack pggoal-t" aria-hidden="true"><i style="width:'+Math.round((reached?1:done)*100)+'%"></i></span>'
+   +(eta?'<span class="pggoal-e">'+esc(eta)+'</span>':'')+'</button>';}
+/* The goal as the chart's level line, only when it sits near the line's own range: one
+   far off would flatten the weeks into a stroke. */
+function goalRef(sw){
+  var g=num((S.profile||{}).goalW);if(!(g>0)||!sw.length)return null;
+  var vs=sw.map(function(p){return p.v;}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs),pad=Math.max(2,(mx-mn));
+  return g>=mn-pad&&g<=mx+pad?toDisp(g):null;}
+/* The month's weigh-ins (3.65; the reference's 30-day grid, Bunyan's way): five weeks as
+   a calendar, each day weighed filled, each week ticked once it holds the two weigh-ins
+   the coach asks for (js/ui/checkin.js). Under it, what the trend still needs: one is
+   read from four weigh-ins spanning two weeks of the last 28 days (js/engine/body.js). */
+function weighCal(tr){
+  var now=today(),on={},list=weighIns();
+  if(!list.length)return "";
+  list.forEach(function(b){on[b.date]=b.weight;});
+  var from=addDays(now,-29),n30=0,n28=0,first28=null;
+  list.forEach(function(b){if(b.date>=from&&b.date<=now)n30++;if(b.date>addDays(now,-28)&&b.date<=now){n28++;if(!first28)first28=b.date;}});
+  var ws=weekStartOf(addDays(now,-28)),rows="";
+  for(var w=0;w<5;w++){var cnt0=0,cells="",wend=addDays(ws,w*7+6);
+    for(var d=0;d<7;d++){var iso=addDays(ws,w*7+d),x=on[iso];if(x)cnt0++;
+      cells+='<span class="pgwg-c'+(x?' on':'')+(iso===now?' now':'')+(iso>now?' fut':'')+'"><span class="num">'+(+iso.slice(8,10))+'</span></span>';}
+    var ok=cnt0>=2;
+    rows+=cells+'<span class="pgwg-k'+(ok?' on':'')+(wend>now&&!ok?' fut':'')+'">'+(ok?'<svg viewBox="0 0 24 24">'+tabler("check")+'</svg>':'')+'</span>';}
+  var need=tr?"":n28<4?fill2(t(4-n28===1?"One more weigh-in to read your trend.":"{n} more weigh-ins to read your trend."),4-n28)
+    :t("Your trend reads once your weigh-ins span two weeks.");
+  var hd=weekOrder().map(function(k){return '<span class="pgwg-d">'+esc(wdName(k))+'</span>';}).join("")+'<span class="pgwg-d"></span>';
+  return lbl(t("Weigh-ins"),'<span class="pgwg-n"><b class="num">'+n30+'</b> '+esc(t("of the last 30 days"))+'</span>')
+   +'<button class="pgcard pgwg" data-sheet="weigh" aria-label="'+esc(n30+" "+t("weigh-ins in the last 30 days")+(need?". "+need:""))+'">'
+   +'<span class="pgwg-g" aria-hidden="true">'+hd+rows+'</span>'
+   +'<span class="pgwg-s">'+(tr?'<svg viewBox="0 0 24 24" aria-hidden="true">'+tabler("check")+'</svg>'+esc(t("Enough weigh-ins to read your trend.")):esc(need))+'</span></button>';}
+function fill2(s,n){return s.replace("{n}",n);}
+
 function vBody(r){
   var h="",wc=weightChange(),tr=weightTrend();
   var tc=trendCard(true);
@@ -750,12 +803,15 @@ function vBody(r){
     var sw=smoothWeights(r);
     if(sw.length>=2){
       h+=lineChart(sw.map(function(p){return {d:p.d,v:toDisp(p.v)};}),{key:"body"+r,raw:sw.map(function(p){return toDisp(p.raw);}),
+        ref:goalRef(sw),
         fmt:function(v){return t("Trend")+" "+v+" "+wUnit();},rawFmt:function(v){return t("Weighed")+" "+v;},
         aria:t("Body weight trend")+", "+toDisp(sw[0].v)+" → "+toDisp(sw[sw.length-1].v)+" "+wUnit()})
        +'<p class="pgnote pglegend"><span class="pglg-l" aria-hidden="true"></span>'+esc(t("Trend"))
        +' <span class="pglg-d" aria-hidden="true"></span>'+esc(t("Weigh-ins"))+'</p>';}
     else h+=tooFew(t("Not enough weigh-ins yet."));}
+  h+=goalRow(wc,tr);
   h+='<button class="btn g" data-sheet="weigh">'+esc(t("Log weight"))+'</button></div>';
+  h+=weighCal(tr);
   h+=changesCard();
   h+=lbl(t("Is it working?"))+(tc||noneCard(t("Needs two weeks of weigh-ins.")));
 
