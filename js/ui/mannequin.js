@@ -491,7 +491,7 @@ function Mannequin(el){
     if(ema>30)slow++;else slow=Math.max(0,slow-1);
     if(slow>40){slow=0;
       if(dpr>1.01){dpr=Math.max(1,dpr-.5);resize();}
-      else if(ema>55&&playing){playing=false;syncBtn();}}}
+      else if(ema>55&&playing&&!chosen){playing=false;syncBtn();}}}
   function start(){if(!raf&&!dead&&visible&&!document.hidden){last=0;raf=requestAnimationFrame(tick);}}
   function stop(){if(raf){cancelAnimationFrame(raf);raf=0;}last=0;}
   function once(){if(!dead&&!raf)requestAnimationFrame(function(){if(!raf)draw(clock/1000);});}
@@ -502,8 +502,12 @@ function Mannequin(el){
     btn.setAttribute("aria-label",t(playing?"Pause":"Play"));
     btn.setAttribute("aria-pressed",playing?"false":"true");
     el.toggleAttribute("data-paused",!playing);}
+  /* Played or paused by hand: that choice stands. A slow phone still gets fewer pixels,
+     but is not paused again behind the person's back (which also turned their next tap
+     on the button into the opposite of what they saw). */
+  var chosen=false;
   function toggle(){
-    playing=!playing;
+    chosen=true;playing=!playing;
     if(!playing){var ph=phaseAt(rec,clock/1000,tempo);stillU=ph.u;}
     syncBtn();if(playing)start();else{stop();once();}}
   self.toggle=toggle;
