@@ -206,6 +206,8 @@ function register(){
   key("hurtdo",function(D){W.flagPain(D.hurtdo);return;});
   /* A past day trained without the app: which day of the program, then the workout. */
   key("explain",function(D){openSheet("explain",{k:D.explain});return;});
+  /* The past day the open sheet is about ("pastlog", then "acts" from it), or null. */
+  function sheetDay(){return (V.sheet==="pastlog"||V.sheet==="acts")&&V.sd&&V.sd.date||null;}
   key("logpast",function(D){
     if(S.active){toast(t("Finish or save the workout in progress first."));return;}
     openSheet("pastlog",{date:D.logpast});return;});
@@ -264,7 +266,7 @@ function register(){
   /* Its ⋯: the workout's own menu, about that exercise. */
   has("lvmore",function(D){var i=+D.lvmore;if(!S.active)return;
     if(i!==V.logIdx)holdRow(i,function(){W.jumpTo(i);});openSheet("sessmore");return;});
-  key("startempty",function(){if(S.active||S.run)return;V.sheet=null;V.sd=null;pushNav();startEmpty();window.scrollTo(0,0);return;});
+  key("startempty",function(){if(S.active||S.run)return;var dy=sheetDay();V.sheet=null;V.sd=null;pushNav();startEmpty(dy);window.scrollTo(0,0);return;});
   key("stp",function(D){
     var id=D.stp,d1=parseFloat(D.d);
     /* With no weight known the weigh-in is typed (js/ui/sheets.js): +/- has nothing to
@@ -319,7 +321,7 @@ function register(){
   ACT.runlive=function(){if(S.active||S.run)return;resetNav();V.tab="train";V.train="days";startRun(V.runAct);render();window.scrollTo(0,0);};
   ACT.runlog=function(){startActivity(V.runAct||"Running");};
   key("quickact",function(D){
-    var o=outdoorOf(D.quickact);
+    var dy=sheetDay(),o=dy?null:outdoorOf(D.quickact);
     if(o&&!S.active&&!S.run){
       V.runAct=D.quickact;
       askConfirm({title:outdoorName(D.quickact),icon:"route",
@@ -327,8 +329,8 @@ function register(){
           :"Track it live with your phone's GPS: the route on a map, the distance, your pace and the time. Or log one you have already done."),
         cta:t("Track it live"),act:"runlive",alt:t("Log one I've done"),altact:"runlog"});
       return;}
-    V.sheet=null;V.sd=null;startActivity(D.quickact);return;});
-  key("actsheet",function(){openSheet("acts");return;});
+    V.sheet=null;V.sd=null;if(dy)pushNav();startActivity(D.quickact,dy);return;});
+  key("actsheet",function(){var dy=sheetDay();if(dy)openSheet("acts",{date:dy});else openSheet("acts");return;});
   key("another",function(){if(S.active)return;openSheet("another");return;});
   key("logset",function(){W.logSet();return;});
   /* A held set (views/session.js vLogControl): Start counts in the button, a tap while it

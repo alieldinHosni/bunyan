@@ -245,13 +245,17 @@ function startDay(dayId,past){
 
 /* A run, a match, a class — logged on its own, outside the plan. It carries no day
    id, so the rotation carries on from the last planned day as if it had not happened. */
-function startActivity(name){
+/* A day gone by, or null: what is started for it is logged afterwards, under its date and
+   with no time (a run, a match, a workout made up or done again, 3.78). */
+function gone(d){return /^\d{4}-\d{2}-\d{2}$/.test(d||"")&&d<today()?d:null;}
+function asPast(d){if(!gone(d))return;Object.assign(S.active,{date:d,past:true,ready:0,warm:"done"});keepAwake(false);}
+function startActivity(name,day){
   if(S.active)return;
   S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
     splitId:split().id,dayId:null,dayName:exName(name),
     entries:[{name:name,exId:exIdOf(name),kind:"activity",muscle:actMuscle(name)||"Cardio",planned:{sets:1,lo:0,hi:0},rest:0,grp:null,sets:[]}]};
   V.logIdx=0;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
-  keepAwake(true);syncDraft();saveDB();render();}
+  keepAwake(true);asPast(day);syncDraft();saveDB();render();}
 
 /* A quick workout (3.68, js/engine/generate.js): its exercises as made, already shaped
    to this week of the block. Like an activity it carries no day id, so the plan's
@@ -282,23 +286,23 @@ function againOf(s){
     if(act)p={sets:1,lo:0,hi:0,min:num(e.sets[0].min)||30,km:num(e.sets[0].km)||0,rpe:num(e.sets[0].rpe)||6};
     else{p.sets=n;if(!p.amrap&&!(num(p.lo)&&num(p.hi))){var held=ex_isTimed(e),d=doseFor(e.name);p.lo=held?40:d.lo;p.hi=held?40:d.hi;if(held)p.timed=true;}}
     return {name:e.name,planned:p,rest:act?0:num(e.rest)||doseFor(e.name).rest,grp:e.grp||null};})};}
-function startAgain(o){
+function startAgain(o,day){
   if(S.active||S.run||!o||!(o.entries||[]).length)return false;
   audioOn();
   S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,splitId:split().id,dayId:null,dayName:o.name,gen:true,
     entries:o.entries.map(function(e){var act=isActivity(e.name);
       return {name:e.name,exId:exIdOf(e.name),kind:kindOf(e.name),muscle:act?actMuscle(e.name)||"Cardio":muscleOf(e.name),planned:JSON.parse(JSON.stringify(e.planned)),rest:e.rest,grp:e.grp||null,alt:null,sets:[]};})};
   V.logIdx=0;V.lvShut=false;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
-  keepAwake(true);syncDraft();saveDB();render();window.scrollTo(0,0);return true;}
+  keepAwake(true);asPast(day);syncDraft();saveDB();render();window.scrollTo(0,0);return true;}
 /* A workout started with nothing in it (3.72): a list to fill as you go. Outside the plan,
    like the one above, so the rotation is where it was. */
-function startEmpty(){
+function startEmpty(day){
   if(S.active||S.run)return;
   audioOn();
   S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
     splitId:split().id,dayId:null,dayName:t("My workout"),free:true,view:"list",warm:"done",entries:[]};
   V.logIdx=0;V.lvShut=false;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
-  keepAwake(true);saveDB();render();}
+  keepAwake(true);asPast(day);saveDB();render();}
 /* Exercises added to the workout under way: this workout only, at the end, the plan left
    as it was. Each comes with the goal's own dose shaped to this week of the block, as the
    plan's own exercises do (it was 3 × 8–12 whatever the goal). One toast, with Undo. */

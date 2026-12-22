@@ -4,7 +4,7 @@ import {exBar, muscleRail} from "./exfilters.js";
 import {camBtn, vNewEx} from "./newex.js";
 import {vGen} from "./gen.js";
 import {vCardio} from "./cardioplan.js";
-import {vSess, vSessMenu} from "./daylog.js";
+import {sessRow, vSess, vSessMenu} from "./daylog.js";
 import {vNewProg} from "./newprog.js";
 import {dayFig} from "./planfig.js";
 import {bestDayFor} from "../engine/coverage.js";
@@ -381,23 +381,34 @@ function vSheet(){
      a tap to go to it. The order is the workout's; supersets keep their letters. */
   /* Another session today (owner, 27 Oct): any training day of the program, the ones
      done today ticked, or a run, a class, a sport. */
-  else if(V.sheet==="another"){
-    var asp=split(),doneT={};(S.sessions||[]).forEach(function(s){if(s.date===today()&&s.dayId)doneT[s.dayId]=1;});
-    var anyT=Object.keys(doneT).length||(S.sessions||[]).some(function(s){return s.date===today();});
-    b='<h2>'+t(anyT?"Start another session":"Add another session today")+'</h2><p class="sub" style="margin:2px 0 14px">'
-     +esc(t(anyT?"Pick what to train now. Today's first session stays as it is.":"For today only: pick what to train now. Today's planned session stays on today too. For every week, give a day a second session in your program."))+'</p><div class="exl">';
-    (asp?asp.days:[]).filter(function(d){return d.ex.length;}).forEach(function(d){
-      b+='<button class="exl-row'+(doneT[d.id]?' did':'')+'" data-startday="'+esc(d.id)+'">'
+  else if(V.sheet==="another"||V.sheet==="pastlog"){
+    /* One more session, today or on a day gone by (3.78, owner 22 Dec: the past day's sheet
+       held the program's days only, "can I log past cardio that day? … can I log 2?"). The
+       same choices either way; a past one is saved under its date, with no time. */
+    var pd=V.sheet==="pastlog"?V.sd.date:"",on=pd||today(),asp=split(),doneT={};
+    var had=(S.sessions||[]).filter(function(s){return s.date===on;});had.forEach(function(s){if(s.dayId)doneT[s.dayId]=1;});
+    var anyT=had.length,adays=(asp?asp.days:[]).filter(function(d){return d.ex.length;}),pin=pd&&asp&&asp.schedule==="week"?pinnedOn(asp,pd):null;
+    /* The day the plan had there comes first, marked. */
+    if(pin)adays=adays.slice().sort(function(a,b){return (b.id===pin.id)-(a.id===pin.id);});
+    b=pd?'<div class="se-top"><span class="se-k">'+esc(pretty(pd))+'</span><h2>'+t("Log a past workout")+'</h2><p class="shsub">'
+       +esc(t(anyT?"Add another: what is logged on this day stays.":"What did you do? Add as many as you did, one at a time."))+'</p></div>'
+     :'<h2>'+t(anyT?"Start another session":"Add another session today")+'</h2><p class="sub" style="margin:2px 0 14px">'
+       +esc(t(anyT?"Pick what to train now. Today's first session stays as it is.":"For today only: pick what to train now. Today's planned session stays on today too. For every week, give a day a second session in your program."))+'</p>';
+    if(pd&&anyT)b+='<div class="dl-also past-had">'+had.map(sessRow).join("")+'</div>';
+    b+='<div class="exl">';
+    adays.forEach(function(d){
+      b+='<button class="exl-row'+(doneT[d.id]?' did':'')+'" '+(pd?'data-pastday="'+esc(pd)+'|'+esc(d.id)+'"':'data-startday="'+esc(d.id)+'"')+'>'
        +'<span class="exl-n" aria-hidden="true">'+(doneT[d.id]?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':'+')+'</span>'
-       +'<span class="exl-t"><b>'+esc(planName(d.name))+'</b><small><bdi class="num">'+d.ex.length+'</bdi> '+t("exercises")+(doneT[d.id]?' · '+t("done today"):'')+'</small></span></button>';});
+       +'<span class="exl-t"><b>'+esc(planName(d.name))+'</b><small><bdi class="num">'+d.ex.length+'</bdi> '+t(d.ex.length===1?"exercise":"exercises")+(doneT[d.id]?' · '+t(pd?"logged":"done today"):'')+'</small></span>'
+       +(pin&&pin.id===d.id&&!doneT[d.id]?'<span class="tnext best">'+t("Planned")+'</span>':'')+'</button>';});
     /* A workout made now lives here, for someone asking for an extra session (owner, 23 Dec:
        its own card on Training was unnecessary: it competed with today's workout). */
     /* Workouts kept from the history (js/ui/daylog.js), to do again. */
     if((S.savedW||[]).length)b+='</div><h3 class="dv-h">'+esc(t("Saved workouts"))+'</h3><div class="exl">'+S.savedW.map(function(k){
       return '<div class="exl-r" data-k="sw:'+esc(k.id)+'"><button class="exl-row" data-savedgo="'+esc(k.id)+'"><span class="exl-n" aria-hidden="true">'+glyph("star")+'</span><span class="exl-t"><b>'+esc(planName(k.name)||t("Workout"))+'</b><small><bdi class="num">'+k.entries.length+'</bdi> '+esc(t(k.entries.length===1?"exercise":"exercises"))+'</small></span></button>'
        +'<button class="exl-grip" data-savedrm="'+esc(k.id)+'" aria-label="'+esc(t("Take {x} off").replace("{x}",planName(k.name)))+'">'+glyph("close")+'</button></div>';}).join("");
-    b+='</div><button class="btn g" data-startempty="1">'+t("Start an empty workout")+'</button>'
-     +'<button class="btn g" data-gen="1">'+t("Make one from what's recovered")+'</button>'
+    b+='</div><button class="btn g" data-startempty="1">'+t(pd?"Another workout, exercise by exercise":"Start an empty workout")+'</button>'
+     +(pd?'':'<button class="btn g" data-gen="1">'+t("Make one from what's recovered")+'</button>')
      +'<button class="btn g" data-actsheet="1">'+t("A run, a class or a sport")+'</button>';
   }
   else if(V.sheet==="exlist"){
@@ -760,34 +771,18 @@ function vSheet(){
   }
   else if(V.sheet==="acts"){
     /* A run, a match, a class: pick one and it opens straight into logging it. */
-    b='<div class="se-top"><span class="se-k">'+t("Training")+'</span><h2>'+t("Cardio & Sports")+'</h2>'
+    b='<div class="se-top"><span class="se-k">'+esc(V.sd&&V.sd.date?pretty(V.sd.date):t("Training"))+'</span><h2>'+t("Cardio & Sports")+'</h2>'
      +'<p class="shsub">'+t("Log time, distance and effort instead of sets.")+'</p></div>'
-     +cardioCard();
+     +(V.sd&&V.sd.date?'':cardioCard());
     ACT_GROUPS.forEach(function(g){
       b+='<div class="exd-h">'+t(g)+'</div><div class="actgrid">';
       actsIn(g).forEach(function(n){
         /* What is done outdoors (a run, a walk, a ride, a hike) can be tracked live: it
            says so, by name where an indoor one is beside it (Running, outdoor). */
-        var o=outdoorOf(n);
+        var o=V.sd&&V.sd.date?null:outdoorOf(n);
         b+='<button class="actbtn'+(o?' live':'')+'" data-quickact="'+esc(n)+'">'+actIcon(n,24)+'<span>'+esc(o?outdoorName(n):exName(n))+'</span>'
          +(o?'<i class="actbtn-gps">'+esc(t("GPS"))+'</i>':'')+'</button>';});
       b+='</div>';});
-  }
-  else if(V.sheet==="pastlog"){
-    /* A day trained without the app (owner, 4 Nov): which day of the program it was, then
-       the workout screen, saved under that date. */
-    var pd=V.sd.date,spp=split();
-    /* The day the plan had there comes first, marked. */
-    var pin=spp.schedule==="week"?pinnedOn(spp,pd):null,order=spp.days.slice();
-    if(pin)order.sort(function(a,b){return (b.id===pin.id)-(a.id===pin.id);});
-    b='<div class="se-top"><span class="se-k">'+esc(pretty(pd))+'</span><h2>'+t("Log a past workout")+'</h2>'
-     +'<p class="shsub">'+t("Pick the day you trained, then log the sets you did. It is saved under this date, with no time, since none was kept.")+'</p></div>'
-     +'<div class="card tdays">';
-    order.forEach(function(d){if(!d.ex.length)return;var was=pin&&pin.id===d.id;
-      b+=hb('<button class="trow" data-pastday="'+esc(pd)+'|'+esc(d.id)+'"><span><span class="trow-n">'+esc(planName(d.name))+'</span>'
-       +'<span class="trow-s"><span class="num">'+d.ex.length+'</span> '+esc(t("exercises"))+'</span></span>'
-       +(was?'<span class="tnext best">'+t("Planned")+'</span>':'<span class="ico ico-chev" aria-hidden="true"></span>')+'</button>');});
-    b+='</div>';
   }
   else if(V.sheet==="missadj"){
     /* Making a missed day up when nothing fits by the rules (owner, 9 Nov): train it on a

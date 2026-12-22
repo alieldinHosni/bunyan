@@ -3674,7 +3674,7 @@ await test("Pictures on a swipe (owner, 4 Nov): the templates' pictures are not 
   eq(await page.evaluate(()=>window.__blank),0,"no frame with a picture missing");
   eq(await page.evaluate(()=>window.__both),0,"never the incoming tab over the real one");
 });
-await test("A past workout (owner, 4 Nov): a past day with nothing logged offers Log a workout for this day; pick the day of the program, log it on the workout screen with no clock and no rest timer, and it is saved under that date with no time",async page=>{
+await test("A past workout (owner, 4 Nov): a past day with nothing logged offers Log what you did; pick the day of the program, log it on the workout screen with no clock and no rest timer, and it is saved under that date with no time",async page=>{
   await tapTab(page,"train");await pause(page,600);
   const y=await page.evaluate(async()=>{const U=await import("/js/util.js");const d=new Date(U.today()+"T12:00:00");d.setDate(d.getDate()-1);
     const iso=d.toISOString().slice(0,10);const st=await import("/js/state.js");st.S.sessions=st.S.sessions.filter(s=>s.date!==iso);
@@ -3692,6 +3692,33 @@ await test("A past workout (owner, 4 Nov): a past day with nothing logged offers
   eq(s,[0,true,true],"saved under that date, untimed");
   eq(await ev(page,"[V.fin&&V.fin.past,V.fin&&V.fin.mins]"),[true,null],"the summary shows no duration");
   eq(await page.$$eval('.wfin-stats .stat small',a=>a.map(x=>x.textContent).join("|")),"Exercises|Volume · kg|Sets","the figures, exercises not duration");
+});
+await test("A day gone by (3.78, owner 22 Dec): a run, then a match, then the workout, all on the same past day; each counts in recovery, in the week's cardio and in the coach's record of the day; the planned workout stays missed until it is logged",async page=>{
+  const y=await page.evaluate(async()=>{const U=await import("/js/util.js"),Sc=await import("/js/engine/schedule.js"),st=await import("/js/state.js"),S=st.S;const y=Sc.addDays(U.today(),-1),wd=Sc.isoWeekday(y);
+    S.sessions=[];S.programs=[];S.activeProgram=null;Object.assign(S.profile,{goal:"gain",days:3,mins:60,weight:80,wd:[wd,(wd+1)%7+1,(wd+3)%7+1]});(await import("/js/engine/plan.js")).buildPlan();S.progSince=Sc.addDays(y,-20);
+    S.body=[{date:Sc.addDays(y,-9),weight:80},{date:U.today(),weight:100}];st.saveDB();const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="days";V.tdate=y;(await import("/js/ui/render.js")).render();return y;});await pause(page,500);
+  const facts=()=>page.evaluate(async y=>{const S=(await import("/js/state.js")).S,st=await import("/js/state.js"),T=await import("/js/ui/views/train.js"),R=await import("/js/engine/recovery.js"),U=await import("/js/util.js"),Sc=await import("/js/engine/schedule.js");
+    const m={};R.muscleStatus(st.split(),U.today()).list.forEach(x=>m[x.m]=x.pct);const p=(await import("/js/engine/dayplan.js")).planOn(st.split(),y);
+    return {n:S.sessions.filter(s=>s.date===y).length,quads:m.Quads,calves:m.Calves,untimed:S.sessions.every(s=>!s.activeMs),kind:p.kind,past:S.sessions.every(s=>s.past===undefined)};},y);
+  const act=async(name,min,rpe)=>{await page.tap("#sheet [data-actsheet]");await pause(page,500);eq(await page.$$eval("#sheet .actbtn-gps",a=>a.length),0,"no GPS for a day gone by");
+    await page.tap('#sheet [data-quickact="'+name+'"]');await pause(page,700);eq(await ev(page,"[S.active.date,!!S.active.past,S.active.entries[0].name]"),[y,true,name]);
+    await page.fill("#in_min",String(min));await page.evaluate(async r=>{(await import("/js/ui/view.js")).V.draft.rpe=r;},rpe);await page.tap("[data-logact]");await pause(page,400);await finishEarly(page);if(await page.$("[data-confirmok]")){await page.tap("[data-confirmok]");}await pause(page,800);};
+  const f0=await facts();
+  await page.tap('#app [data-logpast="'+y+'"]');await pause(page,500);
+  eq([await page.$$eval("#sheet [data-pastday]",a=>a.length)>=3,!!(await page.$("#sheet [data-startempty]")),!!(await page.$("#sheet [data-gen]"))],[true,true,false],"the program's days, an empty one, a run or a sport");
+  await act("Running",40,8);
+  const f1=await facts();eq([f1.n,f1.untimed,f1.past],[1,true,true]);if(!(f1.calves<(f0.calves==null?101:f0.calves)))throw new Error("the run is not in recovery: "+JSON.stringify([f0,f1]));
+  eq(await page.evaluate(async y=>{const V=(await import("/js/ui/view.js")).V,F=V.fin;V.fin=null;V.train="days";V.tdate=y;(await import("/js/ui/render.js")).render();const r=!!document.querySelector('#app .dl-left [data-pastday^="'+y+'|"]');V.fin=F;V.train="finish";(await import("/js/ui/render.js")).render();return r;},y),true,"the workout planned that day is still asked about");
+  eq(await page.evaluate(()=>window&&1)&&await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");const x=S.sessions[0].entries[0].sets[0];return x.kcal===A.actKcal("Running",40,8,80);}),true,"burned at the weight of that day");
+  await page.tap('.wfin [data-logpast="'+y+'"]');await pause(page,500);eq(await page.$$eval("#sheet .past-had .dl-row",a=>a.length),1,"what the day holds already");
+  await act("Football",60,7);
+  const f2=await facts();eq(f2.n,2,"two on one day");if(!(f2.quads<f1.quads))throw new Error("the match is not in recovery: "+JSON.stringify([f1,f2]));
+  eq(await page.evaluate(async y=>{const C=await import("/js/engine/cardio.js");return C.logged(y,y);},y),{eq:200,raw:100,n:2},"100 minutes, all hard, counted for two");
+  await page.tap('.wfin [data-logpast="'+y+'"]');await pause(page,500);await page.tap("#sheet [data-pastday]");await pause(page,800);
+  await page.fill("#in_w","60");await page.fill("#in_r","8");await page.tap("[data-logset]");await pause(page,700);await finishEarly(page);await page.tap("[data-confirmok]");await pause(page,800);
+  const f3=await facts();eq([f3.n,f3.kind],[3,"done"],"and the workout");
+  await page.evaluate(async y=>{const V=(await import("/js/ui/view.js")).V;V.train="days";V.fin=null;V.tdate=y;(await import("/js/ui/render.js")).render();},y);await pause(page,400);
+  eq([await page.$$eval("#app .dl-also .dl-row",a=>a.length),await page.$$eval('#app [data-logpast="'+y+'"]',a=>a.length)],[2,1],"the day shows all three, and room for more");
 });
 await test("A launch that fails (owner, 5 Nov: only the background showed until the app was closed and opened): the app's code failing before it draws loads it again once, by itself, and keeps the error",async(page,env)=>{
   let broken=1;

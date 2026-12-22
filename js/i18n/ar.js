@@ -5,7 +5,14 @@
 import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
-var AR={"Add a photo of the machine, so you find it again.": "صوّر الجهاز لتعرفه المرة القادمة.",
+var AR={"Planned too, not logged: {d}": "كان مخططًا أيضًا ولم تسجّله: {d}",
+"logged": "مسجّل",
+"Log what you did": "سجّل ما عملته",
+"Add another to this day": "أضف غيره لهذا اليوم",
+"Another workout, exercise by exercise": "تمرين آخر، أضف تمارينه بنفسك",
+"What did you do? Add as many as you did, one at a time.": "ماذا تمرّنت؟ أضف كل ما عملته، واحدًا بعد الآخر.",
+"Add another: what is logged on this day stays.": "أضف غيره: ما سجّلته في هذا اليوم يبقى كما هو.",
+"Add a photo of the machine, so you find it again.": "صوّر الجهاز لتعرفه المرة القادمة.",
 "Add a photo": "أضف صورة",
 "Remove the photo": "احذف الصورة",
 "Change the photo": "غيّر الصورة",
@@ -569,7 +576,6 @@ var AR={"Add a photo of the machine, so you find it again.": "صوّر الجه�
 "I trained it: log it": "تدربته: سجّله",
 "Log a past workout": "سجّل تمرينًا سابقًا",
 "Pick the day you trained, then log the sets you did. It is saved under this date, with no time, since none was kept.": "اختر اليوم الذي تدربت فيه ثم سجّل مجموعاتك. يُحفظ بهذا التاريخ بدون وقت، إذ لم يُسجَّل وقت.",
-"Log a workout for this day": "سجّل تمرينًا لهذا اليوم",
 "Finish or save the workout in progress first.": "أنهِ التمرين الجاري أو احفظه أولًا.",
 "The star holds the foods you created and the meals you saved, to change or log in one tap.": "تحفظ النجمة الأطعمة التي أنشأتها والوجبات التي حفظتها، لتعديلها أو تسجيلها بضغطة.",
 "Create a meal": "أنشئ وجبة",

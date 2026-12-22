@@ -11,7 +11,8 @@
    let go), so it is offered once. */
 import {rebalanceWeek} from "../coach/missed.js";
 import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
-import {isActivity} from "../data/activities.js";
+import {loadOf as sportLoad} from "../coach/recovery.js";
+import {actWorks, isActivity} from "../data/activities.js";
 import {programSince, S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {addDaysISO, planOn} from "./dayplan.js";
@@ -32,6 +33,23 @@ function loadOf(ex){
     (secondaryOf(e.name)||[]).forEach(function(x){if(x!==mu)m[x]=(m[x]||0)+s/2;});});
   return m;}
 
+/* What a match or a hard run left in the legs that day, in hard sets, as recovery counts it
+   (coach/recovery.js): a workout is not moved next to it as if the day had been a rest. */
+function withSport(l,iso){
+  var ex=[];(S.sessions||[]).forEach(function(s){if(s.date===iso)(s.entries||[]).forEach(function(e){if(isActivity(e.name))ex.push(e);});});
+  if(!ex.length)return l;
+  var a=sportLoad({entries:ex},{activity:isActivity,works:actWorks,muscle:muscleOf,secondary:secondaryOf});
+  Object.keys(a).forEach(function(m){l[m]=(l[m]||0)+a[m];});return l;}
+
+/* A day gone by with a run or a match on it and the workout the plan had there not logged
+   (3.78): that workout. The sport counts for all it is (recovery, the week's cardio), but
+   it is not the planned workout done. */
+function owed(sp,iso){
+  if(!sp||sp.schedule!=="week"||iso>=today()||iso<programSince())return null;
+  var d=pinnedOn(sp,iso),ss=(S.sessions||[]).filter(function(x){return x.date===iso;});
+  if(!d||d.cardio||!d.ex.length||!d.ex.some(function(e){return !isActivity(e.name);})||!ss.length)return null;
+  return ss.some(function(x){return (x.entries||[]).some(function(e){return !isActivity(e.name);});})?null:d;}
+
 /* The lifts carried onto a date for a day of the program. */
 function addsOn(iso,dayId){return ((S.dayAdd||{})[iso]||[]).filter(function(a){return !dayId||!a.dayId||a.dayId===dayId;});}
 
@@ -43,16 +61,16 @@ function missedNow(){
   var days=dates.map(function(iso){
     var ss=(S.sessions||[]).filter(function(s){return s.date===iso&&(s.entries||[]).some(function(e){return !isActivity(e.name);});});
     if(ss.length){var ex=[];ss.forEach(function(s){ex=ex.concat(s.entries||[]);});
-      return {date:iso,dayId:ss[0].dayId||"done",name:ss[0].dayName||"",ex:ex,done:true,load:loadOf(ex),mins:0};}
+      return {date:iso,dayId:ss[0].dayId||"done",name:ss[0].dayName||"",ex:ex,done:true,load:withSport(loadOf(ex),iso),mins:0};}
     var d=null;
     if(iso<now)d=iso>=programSince()?pinnedOn(sp,iso):null;
     else{var pl=planOn(sp,iso);d=pl.rest?null:pl.day;}
     /* An easy walk not taken is let go: it leaves nothing to make up (3.74). */
     if(d&&d.cardio&&iso<now)d=null;
-    if(!d||!d.ex.length)return {date:iso,dayId:null,name:"",ex:[],done:false,load:{},mins:0};
+    if(!d||!d.ex.length)return {date:iso,dayId:null,name:"",ex:[],done:false,load:withSport({},iso),mins:0};
     var all=d.ex.concat(iso>=now?addsOn(iso,d.id):[]);
-    return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:loadOf(all),mins:dayMins({ex:all})};});
+    return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:withSport(loadOf(all),iso),mins:dayMins({ex:all})};});
   return rebalanceWeek({today:now,days:days,handled:S.missedDone||{},budget:Math.max(25,(num(p.mins)||60)-8),
     addMin:function(n,sets){var e=doseFor(n,p);return sets*((e.rest||90)+35)/60;},info:INFO});}
 
-export {addsOn, missedNow};
+export {owed, addsOn, missedNow};
