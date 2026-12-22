@@ -29,7 +29,8 @@ import {backArrow} from "../nav.js";
 import {importName} from "../../engine/meals.js";
 import {ceilingFor} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
-import {EXDB, exThumb} from "../../data/exercises.js";
+import {alsoKnown, exAlias, EXDB, exThumb, LIB, muscleOf, thumb} from "../../data/exercises.js";
+import {isActivity} from "../../data/activities.js";
 import {doseText} from "../dose.js";
 import {cal, glyph, goalArt, grow, job, mind} from "../glyphs.js";
 import {tabler} from "../../data/tabler.js";
@@ -133,7 +134,7 @@ function draftFrom(){
     days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
-    nolift:NOLIFT.filter(function(n){return (S.skip||[]).indexOf(n)>=0;}),split:null,done:false};}
+    nolift:(S.skip||[]).slice(),split:null,done:false};}
 
 /* Cardio in the plan (js/engine/cardio.js): where it goes; the kind they chose on Training
    is kept, walking until then, and the minutes follow the week's aim. */
@@ -150,9 +151,32 @@ function profileOf(a){
     goals2:goalsOf({goal:a.goal,goals2:a.goals2}).slice(1)};}
 /* What "Never suggest" holds once the answers are used: the lifts they ticked, and none
    of the ones they unticked. */
-function skipOf(a){
-  var keep=(S.skip||[]).filter(function(n){return NOLIFT.indexOf(n)<0;});
-  return keep.concat((a.nolift||[]).filter(function(n){return keep.indexOf(n)<0;}));}
+function skipOf(a){return (a.nolift||[]).slice();}
+/* Any lift in the library left out, not only the eight offered (3.87, owner 22 Dec: "maybe
+   I have another exercise that is not listed"): found by every word typed, in English or
+   Arabic, the names that begin with it first. */
+var NL_MAX=20,NL_ALL=100,NLK={ar:null,db:null,l:[]};
+function liftFind(qs){
+  var qn=lqNorm(qs);if(!qn||!EXDB)return [];
+  if(NLK.db!==EXDB||NLK.ar!==S.prefs.lang||NLK.mine!==(S.myEx||[]).length)NLK={db:EXDB,ar:S.prefs.lang,mine:(S.myEx||[]).length,
+    l:LIB.filter(function(x){return !isActivity(x[0]);}).map(function(x){return {n:x[0],k:lqNorm([x[0],exName(x[0]),exAlias(x[0]),alsoKnown(x[0])].join(" "))};})};
+  var ws=qn.split(" ");
+  return NLK.l.filter(function(x){return ws.every(function(w){return x.k.indexOf(w)>=0||(w.length>3&&/s$/.test(w)&&x.k.indexOf(w.slice(0,-1))>=0);});})
+    .sort(function(x,y){return (x.k.indexOf(qn)===0?0:1)-(y.k.indexOf(qn)===0?0:1)||x.n.length-y.n.length||(x.n<y.n?-1:1);}).map(function(x){return x.n;});}
+function liftHits(a){
+  var f=liftFind(a.nq),no=a.nolift||[];
+  if(!lqNorm(a.nq))return "";
+  if(!f.length)return '<p class="aslk-none">'+esc(t("No exercise by that name here."))+'</p>';
+  var all=f.every(function(n){return no.indexOf(n)>=0;});
+  return (f.length>1&&f.length<=NL_ALL?'<button class="btn g sm asnl-all" data-asnlall="1" aria-pressed="'+all+'"><span>'+esc(t(all?"Put all {n} back":"Leave out all {n}")).replace("{n}",'<bdi class="num">'+f.length+'</bdi>')+'</span></button>':'')
+   +'<div class="aslist">'+f.slice(0,NL_MAX).map(function(n){var on=no.indexOf(n)>=0;
+      return '<button class="asrow aslk-r'+(on?' on':'')+'" data-asm="nolift|'+esc(n)+'" aria-pressed="'+on+'">'+thumb(n)
+       +'<span>'+esc(exName(n))+'<small>'+esc(tm(muscleOf(n)).trim())+'</small></span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>'
+   +(f.length>NL_MAX?'<p class="aslk-none">'+esc(t("The first {a} of {n}. Type more to narrow it.")).replace("{a}",'<bdi class="num">'+NL_MAX+'</bdi>').replace("{n}",'<bdi class="num">'+f.length+'</bdi>')+'</p>':'');}
+/* Typed: only the results change, and the chips step aside for them. */
+function liftsFilter(a){
+  var r=document.querySelector("#app .asnl-r"),c=document.querySelector("#app .asnl-c");if(!r||!c)return;
+  r.innerHTML=liftHits(a);c.hidden=!!lqNorm(a.nq);}
 function foodPrefs(a,variant){
   return Object.assign({meals:num(a.meals)||4,diet:a.diet,avoid:a.avoid.slice(),powder:!!a.powder,style:a.style,likes:(a.likes||[]).slice(),variant:variant||0},FOODDB?ownFood():{});}
 /* The kitchens a meal plan can be written from (js/engine/mealplan.js). */
@@ -521,8 +545,16 @@ function body(a){
   ;}
   else if(s==="nolift"){
     h+=q(t("Any lifts you won't do?"),t("They are left out of your plan."),1);
-    h+='<div class="aschips">'+NOLIFT.map(function(n){
-        return chip("nolift",n,exName(n),(a.nolift||[]).indexOf(n)>=0,true);}).join("")+'</div>';}
+    var no=a.nolift||[],own=no.filter(function(n){return NOLIFT.indexOf(n)<0;}),nch=function(n){return chip("nolift",n,exName(n),no.indexOf(n)>=0,true);};
+    h+='<label class="as-sq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+     +'<input id="as_nq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="'+esc(t("Search exercises"))+'" value="'+esc(a.nq||"")+'" aria-label="'+esc(t("Search exercises"))+'"></label>'
+     +'<div class="asnl-r" aria-live="polite">'+liftHits(a)+'</div>'
+     /* What they found themselves first, each a tap to put back; then the usual ones. */
+     +'<div class="asnl-c"'+(lqNorm(a.nq)?' hidden':'')+'>'
+     +(own.length?lbl(t("Left out"))+'<div class="aschips">'+own.slice(0,8).map(nch).join("")+'</div>'
+       +(own.length>8?'<details class="aslk-more"><summary><span>'+esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+own.length+'</bdi>')+'</span></summary><div class="aschips">'+own.slice(8).map(nch).join("")+'</div></details>':'')
+       +lbl(t("Often left out")):'')
+     +'<div class="aschips">'+NOLIFT.map(nch).join("")+'</div></div>';}
   else if(s==="life"){
     h+=q(t("The rest of your day"),t("Outside training. It sets your daily calories, not your training; the weekly check-in corrects it from your weigh-ins."));
     h+='<div class="ascards">'+card("job","desk",t("Mostly sitting"),t("A desk, a car, a sofa."),a.job==="desk",job(0))
@@ -826,4 +858,4 @@ function vAssess(){
      +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="stress"||(a.only&&onlyLast(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
   return h;}
 
-export {takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+export {liftFind, liftsFilter, takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

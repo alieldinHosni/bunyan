@@ -6968,3 +6968,9 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - `#splash .sp-art` is now a box the size of the picture (same place as before), so its mask fades the
   picture itself; the old mask was the screen's and left the file's bottom edge at full strength. It was
   there before 3.82, in every theme. `.sp-mist` drifts where the rock goes, in `--glow-rgb`.
+
+## Lifts you won't do: any exercise (3.87, owner 22 Dec)
+
+- The assessment's question has a search over the whole library (assess.js liftFind, liftHits), English and
+  Arabic; one lift, or all a search finds (up to 100). What is left out (`S.skip`, the coach's "never suggest"
+  too) is shown first, so the draft holds the whole list now, not only the eight offered.

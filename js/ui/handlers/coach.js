@@ -27,7 +27,7 @@ import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast, V} from "../view.js";
 import {VERSION} from "../../version.js";
-import {AUTO, GROUP_OF, hInches, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, takeOption, stageRun, STAGES, STEPS} from "../views/assess.js";
+import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, takeOption, stageRun, STAGES, STEPS} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
 import {rebase} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
@@ -398,6 +398,9 @@ function register(){
     if(f==="wd"&&ml.length>6){ml.splice(ml.indexOf(v),1);toast(t("Six days at most: keep one for rest."));return;}
     if(f==="wd"||f==="nolift"||f==="focus"||f==="goals2")V.asd.split=null;
     render();return;});
+  /* Every lift the search found, left out at once, or put back. */
+  on(function(D){return D.asnlall&&V.asd;},function(){var a=V.asd,f=liftFind(a.nq),no=a.nolift||[],all=f.every(function(n){return no.indexOf(n)>=0;});
+    a.nolift=no.filter(function(n){return f.indexOf(n)<0;}).concat(all?[]:f);a.split=null;render();return;});
   on(function(D){return D.asnext&&V.asd;},function(){clearTimeout(autoT);asNext();return;});
   function asNext(){
     var a=V.asd;

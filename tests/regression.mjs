@@ -1363,6 +1363,25 @@ await test("The intro's picture has no edge (3.86, owner 22 Dec: the foot of the
     return {box,fade:/transparent 99%|rgba\(0, 0, 0, 0\) 99%/.test(m),still};});
   eq(r,{box:[true,true],fade:true,still:["none","none"]});
 });
+await test("Lifts you won't do, searched (3.87, owner 22 Dec: maybe another exercise not in the list): any in the library by English or Arabic name, one or all it finds; what is left out is shown first, is never in the plan, and goes back with a tap",async page=>{
+  const open=(l,skip)=>page.evaluate(async([l,skip])=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");S.prefs.lang=l;S.gear=null;if(skip)S.skip=skip;Object.assign(S.profile,{age:30,height:178,weight:80,goal:"gain",level:"some",days:4});
+    V.asd=A.draftFrom();V.asd.step=A.STEPS.indexOf("nolift");V.assess=true;(await import("/js/ui/render.js")).render();},[l,skip]);
+  await open("en",["Hammer Curls"]);await pause(page,400);
+  eq(await page.$$eval("#app .asnl-c .aschip.on",a=>a.map(e=>e.textContent)),["Hammer Curls"],"one left out before, not among the eight, is shown");
+  await page.evaluate(()=>{window.__q=document.querySelector("#as_nq");});await page.fill("#as_nq","lunges");await pause(page,250);
+  const f=await page.evaluate(()=>[document.querySelectorAll(".asnl-r .asrow").length>5,[...document.querySelectorAll(".asnl-r .asrow")].every(e=>/lunge/i.test(e.dataset.asm)),document.querySelector(".asnl-c").hidden,window.__q===document.querySelector("#as_nq")]);
+  eq(f,[true,true,true,true],"typed: lunges only, the field never redrawn");
+  await page.tap("[data-asnlall]");await pause(page,250);
+  eq(await page.evaluate(()=>[...document.querySelectorAll(".asnl-r .asrow")].every(e=>e.classList.contains("on"))),true,"all of them at once");
+  await page.fill("#as_nq","leg extensions");await pause(page,250);await page.tap('.asnl-r [data-asm="nolift|Leg Extensions"]');await pause(page,250);
+  await page.fill("#as_nq","zzqq");await pause(page,200);eq(await page.textContent(".asnl-r"),"No exercise by that name here.","nothing found: said");
+  await page.fill("#as_nq","");await pause(page,250);await page.tap('.asnl-c [data-asm="nolift|Hammer Curls"]');await pause(page,250);
+  const r=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),L=(await import("/js/data/exercises.js")).LIB,no=A.skipOf(V.asd);
+    const p=A.preview(V.asd),txt=JSON.stringify(p.plan||p.prog||p);return {ham:no.includes("Hammer Curls"),ext:no.includes("Leg Extensions"),lunges:no.filter(n=>/lunge/i.test(n)).length>5,inPlan:no.filter(n=>txt.includes('"name":'+JSON.stringify(n))),built:/"name":"/.test(txt)};});
+  eq(r,{ham:false,ext:true,lunges:true,inPlan:[],built:true},"put back, left out, and none of them in the week built");
+  await open("ar",[]);await pause(page,900);await page.fill("#as_nq","لانج");await pause(page,250);
+  eq(await page.evaluate(()=>document.querySelectorAll(".asnl-r .asrow").length>5&&!/[A-Za-z]{3,}/.test(document.querySelector(".asnl-all").textContent)),true,"by its Arabic name");
+});
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
   await page.fill("#nx_n","Gym A pulldown");
