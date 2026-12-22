@@ -61,6 +61,7 @@
 <link rel="modulepreload" href="./js/ui/crashnote.js">
 <link rel="modulepreload" href="./js/ui/datebar.js">
 <link rel="modulepreload" href="./js/ui/sky.js">
+<link rel="modulepreload" href="./js/ui/motion.js">
 <link rel="modulepreload" href="./js/engine/solve.js">
 <link rel="modulepreload" href="./js/data/splits.js">
 <link rel="modulepreload" href="./js/engine/dayplan.js">
@@ -77,7 +78,6 @@
 <link rel="modulepreload" href="./js/engine/drift.js">
 <link rel="modulepreload" href="./js/ui/more.js">
 <link rel="modulepreload" href="./js/ui/views/timport.js">
-<link rel="modulepreload" href="./js/ui/motion.js">
 <link rel="modulepreload" href="./js/engine/formulas.js">
 <link rel="modulepreload" href="./js/ui/worklist.js">
 <link rel="modulepreload" href="./js/ui/hold.js">
@@ -319,8 +319,8 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --m-sheet:380ms; --m-screen:380ms; --m-data:480ms; --m-reveal:600ms; --m-fade:260ms;
   
   --sp-ink:#040406; /* the intro artwork's own black (#splash) */
-  --m-tab:300ms; --m-panel:420ms; --m-kb:440ms; --m-close:340ms; --m-cal:380ms; --e-cal:cubic-bezier(.22,.8,.3,1);
-  --e-standard:cubic-bezier(0.2, 0, 0, 1); --e-decel:cubic-bezier(0.05, 0.7, 0.1, 1);
+  --m-tab:300ms; --m-panel:420ms; --m-kb:440ms; --m-close:340ms; --m-cal:420ms; --e-cal:cubic-bezier(.33,.1,.25,1);
+  --e-standard:cubic-bezier(0.2, 0, 0, 1); --e-decel:cubic-bezier(0.2, 0.7, 0.2, 1);
   --e-accel:cubic-bezier(0.3, 0, 0.8, 0.15); --e-spring:cubic-bezier(.2,.9,.3,1.06);
   --e-ios:cubic-bezier(0.22, 1, 0.36, 1);
 }/* Colours are not here: every colour token is set by the theme blocks that follow this
@@ -2394,7 +2394,7 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .asfm-np{font-size:12px;color:var(--dim)}
 .asfm-c{transition:transform var(--m-quick)}
 [dir="rtl"] .asfm-c{transform:scaleX(-1)}
-.asfm-d[open] .asfm-c{transform:rotate(90deg)}
+.asfm-d[open]:not([data-shut]) .asfm-c{transform:rotate(90deg)}
 /* A muscle opened: drawn larger beside its parts, the parts picked lit on it. */
 .asfm-body{display:grid;grid-template-columns:96px minmax(0,1fr);gap:var(--s3);padding:0 var(--s4) var(--s4);align-items:start}
 .asfm-big{border-radius:var(--r3);background:rgba(var(--bg-rgb),.55);border:1px solid var(--border);padding:var(--s2);position:sticky;top:var(--s2)}
@@ -3031,7 +3031,7 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .as-dm{flex:none;font-size:12px;line-height:1.5;color:var(--sub);text-align:end}
 .as-chev{flex:none;width:16px;height:16px;color:var(--dim);transition:transform var(--m-press) var(--e-standard)}
 [dir="rtl"] .as-chev{transform:scaleX(-1)}
-details[open]>summary .as-chev{transform:rotate(90deg)}
+details[open]:not([data-shut])>summary .as-chev{transform:rotate(90deg)}
 .as-dex{margin:0;padding:0 var(--s3) var(--s2);list-style:none}
 .as-dex li{display:flex;justify-content:space-between;gap:var(--s3);padding:6px 0;border-top:1px solid var(--hair);font-size:13px}
 .as-dex .num{color:var(--sub);white-space:nowrap}
@@ -3086,7 +3086,7 @@ details[open]>summary .as-chev{transform:rotate(90deg)}
 .backcard2 summary .as-ch{grid-column:1}
 .backcard2 summary .as-note{grid-column:1;margin:0}
 .backcard2 summary .as-chev{grid-column:2;grid-row:1/span 2;transition:transform var(--m-micro) var(--e-standard)}
-.backcard2 details[open] .as-chev{transform:rotate(90deg)}
+.backcard2 details[open]:not([data-shut]) .as-chev{transform:rotate(90deg)}
 .as-short2{margin-top:var(--s2)}
 .as-kit .asrow{gap:var(--s3)}
 .as-kpic{flex:none;width:40px;height:40px}
@@ -3687,7 +3687,7 @@ details.adv>summary{display:flex;align-items:center;justify-content:space-betwee
   font-size:14.5px;font-weight:600;cursor:pointer;list-style:none}
 details.adv>summary::-webkit-details-marker{display:none}
 details.adv>summary::after{content:"";width:8px;height:8px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-4px}
-details.adv[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+details.adv[open]:not([data-shut])>summary::after{transform:rotate(-135deg);margin-top:4px}
 details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
 .adv-t{display:block;width:calc(100% - 28px);height:160px;margin:0 14px 12px;padding:12px;resize:none;border-radius:var(--r2);
   border:1px solid var(--border);background:var(--surface);color:var(--text);font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
@@ -6887,7 +6887,7 @@ body.kb:not(.kbdown) #cpanel{padding-bottom:10px}
 .chat-more>summary::-webkit-details-marker{display:none}
 .chat-more>summary::after{content:"";width:7px;height:7px;margin-inline-start:var(--s2);border:solid currentColor;border-width:0 2px 2px 0;
   transform:translateY(-2px) rotate(45deg);transition:transform var(--m-micro) var(--e-standard)}
-.chat-more[open]>summary::after{transform:translateY(1px) rotate(-135deg)}
+.chat-more[open]:not([data-shut])>summary::after{transform:translateY(1px) rotate(-135deg)}
 .chat-more[open]>summary{margin-bottom:var(--s1)}
 .chat-src{font-size:12.5px;color:var(--dim)}
 /* A request: what will change, the tap that does it, then done with Undo. */
@@ -7550,7 +7550,7 @@ details.ashow .zc-q{width:24px;height:24px;font-size:13px}
 details.asparts-d{margin-top:var(--s2)}
 details.asparts-d>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
 details.asparts-d>summary::-webkit-details-marker{display:none}
-details.asparts-d[open]>summary .asfm-c{transform:rotate(90deg)}
+details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)}
 /* The workout's header (3.37): ⌄ to put it away, the day and its clock over the exercise
    count, Finish, ⋯. */
 .sess .ss-down{transform:rotate(90deg)}

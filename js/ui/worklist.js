@@ -25,7 +25,7 @@ import {esc, fmtN, num} from "../util.js";
 import {V} from "./view.js";
 import {glyph} from "./glyphs.js";
 import {hb} from "./haptic.js";
-import {isReduced} from "./motion.js";
+import {aimAt, isReduced} from "./motion.js";
 import {restLabel, restOf} from "./lstats.js";
 
 function listOn(a){
@@ -145,6 +145,12 @@ function vList(a,H){
    superset, a pick from the list) is brought under the header when it is off screen. */
 function rowAt(i){return document.querySelectorAll("#app .wkl-x")[i]||null;}
 function holdRow(i,f){
+  /* With motion: where the row ends is settled first, and all of it glides there as one
+     (motion.js aimAt). */
+  var r0=rowAt(i),y0=r0?r0.getBoundingClientRect().top:0;
+  if(r0&&aimAt(function(){var n=rowAt(i),hd=document.querySelector("#app .ss-top");if(!n)return;
+    var top=(hd?hd.getBoundingClientRect().bottom:0)+8,y=y0<top||y0>window.innerHeight*0.6?top:y0;
+    window.scrollBy(0,n.getBoundingClientRect().top-y);})){f();aimAt(null);return;}
   var r=rowAt(i),y=r?r.getBoundingClientRect().top:0;f();
   var n=rowAt(i);if(r&&n){var d=n.getBoundingClientRect().top-y;if(Math.abs(d)>1)window.scrollBy(0,d);}
   showRow(i);}

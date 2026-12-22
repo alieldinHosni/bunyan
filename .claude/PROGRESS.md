@@ -6990,3 +6990,16 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - Foods liked: the plates that serve them first. Meals: shrink under a plate's least when over, leaner protein, honest
   note when what is left out leaves protein short (strict vegan with no soy or beans).
 - To audit again: random answers through `A.preview`, every split; see the test for the checks.
+
+## Whatever opens or closes, in one smooth movement (3.89, owner 22 Dec: "like there are frames missing")
+
+- What looked cut: a closing card dropped its contents in the first frame and shrank empty; the curves did most
+  of the way in three or four frames; `.fold` and every `<details>` did not move at all; a card opened while
+  another closed was scrolled and glided at once.
+- **motion.js**: `FOLD_EASE`, `foldMs` (time grows with distance), `growBox`, `ghostIn` (what leaves stays, fading),
+  `foldBox` (a `.fold`), `foldDetails` (every `<details>`, from one listener), `aimAt` (where a row ends is settled
+  before the glide). A new thing that opens uses these; never a height or a curve of its own.
+- Heights and places move by layout together, never half by transform: two engines fall out of step on an iPhone.
+- `--e-decel` covers a sixth of its way in the first frame, not half. A swipe's own curve (PAGE) is as it was: it
+  carries on from the finger.
+- To measure a motion: read its place every frame; look for a first-frame jump, a step over 1/8 of the way, a way back.

@@ -2,6 +2,7 @@
    Planning training: the week and its days on Train, lighter weeks, programs and
    templates, the builder and its days, the exercise library and its sheets, a coach's
    program brought in, supersets, favourites and equipment. */
+import {foldBox} from "../motion.js";
 import {noteSetup} from "../../engine/solve.js";
 import * as W from "../workout.js";
 import {EQUIP, exIdOf, LIB, loadInstructions} from "../../data/exercises.js";
@@ -154,7 +155,8 @@ function register(){
   /* A folding card's arrow (views/train.js blockCard, sheets.js recoveryList): only that
      card opens or closes, and the choice is kept while the app is open (V.fold). */
   key("fold",function(D,el){var box=el.closest(".fold");if(!box)return;
-    var open=!box.classList.contains("open");box.classList.toggle("open",open);el.setAttribute("aria-expanded",String(open));
+    var open=!box.classList.contains("open");
+    foldBox(box,function(){return box.querySelector(":scope>.fold-body");},function(){box.classList.toggle("open",open);});el.setAttribute("aria-expanded",String(open));
     V.fold=V.fold||{};V.fold[D.fold]=open;tap("light");return;});
   /* My program's phase note put away until the next phase (views/train.js). */
   key("phaseseen",function(D,el){S.phaseSeen=+D.phaseseen;saveDB();var n=el.closest(".bphase");if(n)n.remove();return;});

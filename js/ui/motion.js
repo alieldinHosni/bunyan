@@ -26,7 +26,7 @@ var DUR={
   micro: 150,    /* baseweb timing150  — toggles, indicators */
   pop:   200,    /* baseweb timing200  — a set logged, a meal completed */
   comp:  250,    /* baseweb timing250  — cards, rows, list in and out */
-  sheet: 300,    /* baseweb timing300  — sheet rise and backdrop */
+  sheet: 360,    /* a sheet's rise and its backdrop (3.89: 300 left too few frames for the way) */
   screen:300,    /* baseweb timing300  — tab and page changes */
   data:  400,    /* baseweb timing400  — rings, counters, bars */
   flow:  400,    /* baseweb timing400  — a card arriving on, or leaving, a screen in use:
@@ -39,8 +39,10 @@ var DUR={
 var EASE={
   /* md-sys-motion easing-standard */
   standard:"cubic-bezier(0.2, 0, 0, 1)",
-  /* md-sys-motion easing-emphasized-decelerate — things arriving */
-  decel:   "cubic-bezier(0.05, 0.7, 0.1, 1)",
+  /* Things arriving. Material's emphasized decelerate (.05,.7,.1,1) covers half the way in
+     the first of a phone's 60 frames a second, which reads as frames missing (owner, 22 Dec);
+     this one a sixth. */
+  decel:   "cubic-bezier(0.2, 0.7, 0.2, 1)",
   /* md-sys-motion easing-emphasized-accelerate — things leaving */
   accel:   "cubic-bezier(0.3, 0, 0.8, 0.15)",
   /* The one exception to both systems. Neither Material nor Base Web overshoots, and
@@ -178,8 +180,78 @@ function once(el,key,fn){
    Cards are the workout's top-level keyed blocks: [data-k] inside .sess that are not
    inside another keyed block. Inputs are never moved. Positions are read with the
    transform in place, so a card caught mid-glide carries on from where it is seen. */
-var GLIDE=440, GHOST=320;
-var GLIDE_EASE="cubic-bezier(0.2, 0, 0, 1)";
+var GHOST=320;
+/* ---- anything that opens, closes or makes room (3.89) ----------------------------------
+   Owner, 22 Dec: "a little bit cutting, like there are frames missing … all the animation
+   should be very accurate in frames". Three things made it look cut, wherever a card opens:
+   what was inside went in the first frame, leaving an empty box to close; the curve did most
+   of its way in three or four frames; and some folds did not move at all. So one motion for
+   all of them: the same soft curve (no frame moves more than a twelfth of the way), a time
+   that grows with the distance, and what leaves stays, fading, until its box has closed
+   over it. Heights and places are moved together by layout, in one engine, so no two layers
+   can fall out of step. */
+var FOLD_EASE="cubic-bezier(0.33, 0.1, 0.25, 1)",GLIDE_EASE=FOLD_EASE;
+var _aim=null;
+function aimAt(f){_aim=_reduced?null:f;return !!_aim;}
+function foldMs(d){return _reduced?1:Math.round(Math.min(620,300+Math.abs(d)*0.42));}
+/* What has left a box, put back over its old place until the box has closed over it. */
+function ghostIn(box,node,at,t){
+  if(!node.animate)return;
+  if(getComputedStyle(box).position==="static")box.style.position="relative";
+  [node].concat([].slice.call(node.querySelectorAll("[id],[data-k]"))).forEach(function(x){x.removeAttribute("id");x.removeAttribute("data-k");x.removeAttribute("data-anim");});
+  node.classList.add("ghost","foldghost");node.setAttribute("aria-hidden","true");node.inert=true;
+  var c=getComputedStyle(box),bl=parseFloat(c.borderLeftWidth)||0,bt=parseFloat(c.borderTopWidth)||0;
+  node.style.cssText="position:absolute;margin:0;box-sizing:border-box;pointer-events:none;top:"+(at.top-bt)+"px;left:"+(at.left-bl)+"px;width:"+at.w+"px;height:"+at.h+"px";
+  box.appendChild(node);
+  var a=node.animate([{opacity:1},{opacity:0,offset:.75},{opacity:0}],{duration:t,easing:"linear",fill:"forwards"});a.id="ghost";
+  var gone=function(){if(node.parentNode)node.parentNode.removeChild(node);};a.onfinish=gone;a.oncancel=gone;setTimeout(gone,t+120);}
+/* Where a child stands in its box, for ghostIn. */
+function placeIn(box,c){var b=box.getBoundingClientRect(),r=c.getBoundingClientRect();return {top:r.top-b.top,left:r.left-b.left,w:r.width,h:r.height};}
+/* What has just come in shows as one piece, not each part of it fading on its own. */
+function showIn(c,t){
+  if(!c.animate)return;
+  (c.getAnimations?c.getAnimations({subtree:true}):[]).forEach(function(a){if(a.animationName==="cardIn"||a.animationName==="wkIn")try{a.finish();}catch(e){}});
+  c.animate([{opacity:0},{opacity:1}],{duration:Math.round(t*.6),easing:"linear"});}
+/* A box from the height it had to the one it has now, pushing what is below it. */
+function growBox(box,h0,t){
+  var h1=box.getBoundingClientRect().height;if(!box.animate||Math.abs(h1-h0)<1)return null;
+  var of=box.style.overflow;box.style.overflow="clip";
+  var a=box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:t,easing:FOLD_EASE});a.id="fold";
+  var off=function(){if(box._fold===a){box.style.overflow=of==="clip"?"":of;box._fold=null;}};
+  box._fold=a;a.onfinish=off;a.oncancel=off;return a;}
+/* A row that opens in place: change() opens or closes it. body(): what it opens to. */
+function foldBox(box,body,change){
+  if(_reduced||!box.animate){change();return;}
+  var h0=box.getBoundingClientRect().height,b0=body(),vis=b0&&b0.getClientRects().length>0,at=vis?placeIn(box,b0):null,copy=vis?b0.cloneNode(true):null;
+  if(box._fold)box._fold.cancel();
+  [].slice.call(box.querySelectorAll(":scope>.foldghost")).forEach(function(g){g.remove();});
+  change();
+  var h1=box.getBoundingClientRect().height,t=foldMs(h1-h0),b1=body(),now=b1&&b1.getClientRects().length>0;
+  holdBusy(t);growBox(box,h0,t);
+  if(vis&&!now)ghostIn(box,copy,at,t);else if(now&&!vis)showIn(b1,t);}
+/* <details>, wherever they are: they opened and closed in one frame. A closed one shows
+   nothing but its summary, so it closes at the end (data-shut turns its arrow at once). */
+function foldDetails(d){
+  if(_reduced||!d.animate)return false;
+  var sum=d.querySelector(":scope>summary");if(!sum)return false;
+  var h0=d.getBoundingClientRect().height,shut=d.open&&!d.hasAttribute("data-shut");
+  if(d._fold)d._fold.cancel();
+  if(!shut){d.removeAttribute("data-shut");d.open=true;
+    var h1=d.getBoundingClientRect().height,t=foldMs(h1-h0);growBox(d,h0,t);
+    if(h0<h1*.9)[].slice.call(d.children).forEach(function(c){if(c!==sum)showIn(c,t);});return true;}
+  d.open=false;var hc=d.getBoundingClientRect().height;d.open=true;d.setAttribute("data-shut","");
+  var t2=foldMs(hc-h0);d.style.overflow="clip";
+  var a=d.animate([{height:h0+"px"},{height:hc+"px"}],{duration:t2,easing:FOLD_EASE,fill:"forwards"});a.id="fold";d._fold=a;
+  [].slice.call(d.children).forEach(function(c){if(c!==sum&&c.animate)c.animate([{opacity:1},{opacity:0}],{duration:Math.round(t2*.8),easing:"linear",fill:"forwards"}).id="shut";});
+  var done=function(end){if(d._fold!==a)return;d._fold=null;d.style.overflow="";d.removeAttribute("data-shut");
+    if(end)d.open=false;a.onfinish=a.oncancel=null;a.cancel();
+    (d.getAnimations?d.getAnimations({subtree:true}):[]).forEach(function(x){if(x.id==="shut")x.cancel();});};
+  a.onfinish=function(){done(true);};a.oncancel=function(){done(false);};
+  return true;}
+document.addEventListener("click",function(ev){
+  var s=ev.target&&ev.target.closest&&ev.target.closest("summary"),d=s&&s.parentNode;
+  if(!d||d.nodeName!=="DETAILS"||ev.defaultPrevented||(ev.target.closest("button,a,input")&&s.contains(ev.target.closest("button,a,input"))))return;
+  if(foldDetails(d))ev.preventDefault();});
 function cardsOf(root){
   var out=[];if(!root)return out;
   root.querySelectorAll(".sess [data-k]:not(input)").forEach(function(el){
@@ -190,7 +262,7 @@ function cardsOf(root){
   return out;}
 function snapCards(root){
   if(_reduced)return null;
-  var m={};cardsOf(root).forEach(function(el){var k=el.getAttribute("data-k");m[k]={el:el,r:el.getBoundingClientRect()};
+  var m={};cardsOf(root).forEach(function(el){var k=el.getAttribute("data-k");m[k]={el:el,r:el.getBoundingClientRect(),kids:[].slice.call(el.children).map(function(c){return {el:c,at:placeIn(el,c)};})};
     if(FOLDK[k]){m[k].up=el.parentElement;m[k].next=el.nextElementSibling;}});
   /* A card that may leave as a ghost is noted wherever it sits (the RPE question is
      inside the set card). */
@@ -213,17 +285,37 @@ function glideCards(root,before){
   var now=cardsOf(root);
   /* Stop any glide still running so the new layout is measured without it. */
   now.forEach(function(el){(el.getAnimations?el.getAnimations():[]).forEach(function(a){if(a.id==="glide")a.cancel();});});
+  /* The card asked to be in view (worklist.js holdRow) is where it will be before anything
+     is measured, so the page's way there and the cards' are one movement (3.89: a smooth
+     scroll ran against the glide, up to a hundred pixels in a frame). */
+  if(_aim){var aim=_aim;_aim=null;aim();}
+  /* All measured first, then all moved for the same time: a height being moved pushes what
+     is below it, which must not be read as its new place. */
+  var mv=[],far=0,tall=false;
   now.forEach(function(el){
-    var k=el.getAttribute("data-k"),b=before[k];if(!b)return;
-    var r=el.getBoundingClientRect(),dy=b.r.top-r.top,dh=b.r.height-r.height;
-    if(!el.animate)return;
-    if(Math.abs(dy)>=1){var a=el.animate([{transform:"translateY("+dy+"px)"},{transform:"translateY(0)"}],{duration:GLIDE,easing:GLIDE_EASE});a.id="glide";}
-    /* A card that grew or shrank (a question added inside it, or answered) changes its
-       height over the same time, its contents clipped to it, so its edge never jumps. */
-    if(Math.abs(dh)>=1&&b.el===el){
+    var b=before[el.getAttribute("data-k")];if(!b||!el.animate)return;
+    var r=el.getBoundingClientRect(),dy=b.r.top-r.top,dh=b.el===el?b.r.height-r.height:0;
+    if(Math.abs(dy)<1)dy=0;if(Math.abs(dh)<1)dh=0;if(!dy&&!dh)return;
+    far=Math.max(far,Math.abs(dy),Math.abs(dh));tall=tall||!!dh;mv.push({el:el,b:b,r:r,dy:dy,dh:dh});});
+  var T=foldMs(far);if(mv.length)holdBusy(T);
+  mv.forEach(function(x){var el=x.el;
+    /* With a card changing height, places are moved by layout too, in step with it; when
+       cards only move, by transform, which costs nothing. */
+    if(x.dy){var flow=tall&&getComputedStyle(el).position==="static";if(flow)el.style.position="relative";
+      var a=flow?el.animate([{top:x.dy+"px"},{top:"0px"}],{duration:T,easing:GLIDE_EASE})
+        :el.animate([{transform:"translateY("+x.dy+"px)"},{transform:"translateY(0)"}],{duration:T,easing:GLIDE_EASE});a.id="glide";
+      if(flow){var back=function(){el.style.position="";};a.onfinish=back;a.oncancel=back;}}
+    /* A card that grew or shrank changes its height over the same time, clipped to it, and
+       the room it takes stays what it will be: what is below has its own way to go. What
+       left it fades inside it as it closes; what came shows as it opens. */
+    if(x.dh){
       el.style.overflow="clip";
-      var h=el.animate([{height:b.r.height+"px"},{height:r.height+"px"}],{duration:GLIDE,easing:GLIDE_EASE});h.id="glide";
-      var done=function(){el.style.overflow="";};h.onfinish=done;h.oncancel=done;}});
+      var mb=parseFloat(getComputedStyle(el).marginBottom)||0;
+      var h=el.animate([{height:x.b.r.height+"px",marginBottom:(mb-x.dh)+"px"},{height:x.r.height+"px",marginBottom:mb+"px"}],{duration:T,easing:GLIDE_EASE});h.id="glide";
+      var done=function(){el.style.overflow="";};h.onfinish=done;h.oncancel=done;
+      var was=x.b.kids.map(function(c){return c.el;});
+      if(x.dh>0)x.b.kids.forEach(function(c){if(!c.el.isConnected&&c.at.h>=24&&!c.el.classList.contains("ghost"))ghostIn(el,c.el,c.at,T);});
+      else [].slice.call(el.children).forEach(function(c){if(was.indexOf(c)<0&&!c.classList.contains("ghost"))showIn(c,T);});}});
   Object.keys(before).forEach(function(k){
     if(!GHOSTK[k]||root.querySelector('.sess [data-k="'+k+'"]'))return;
     var g=before[k].el,host=root.querySelector(".sess");
@@ -250,10 +342,10 @@ function foldAway(g,up,next,h){
      glided, then snapped the last 12 px). */
   var grid=/grid/.test(ucs.display)&&next,nx=null;
   var a=g.animate([{height:h+"px",opacity:1,marginBottom:"0px"},{opacity:0,offset:.45},{height:"0px",opacity:0,marginBottom:(grid?0:-gap)+"px"}],
-    {duration:GLIDE,easing:GLIDE_EASE,fill:"forwards"});
-  if(grid&&next.animate)nx=next.animate([{marginTop:"0px"},{marginTop:(-gap)+"px"}],{duration:GLIDE,easing:GLIDE_EASE,fill:"forwards"});
+    {duration:foldMs(h),easing:GLIDE_EASE,fill:"forwards"});
+  if(grid&&next.animate)nx=next.animate([{marginTop:"0px"},{marginTop:(-gap)+"px"}],{duration:foldMs(h),easing:GLIDE_EASE,fill:"forwards"});
   var gone=function(){if(g.parentNode)g.parentNode.removeChild(g);if(nx){nx.cancel();nx=null;}};
-  a.onfinish=gone;a.oncancel=gone;setTimeout(gone,GLIDE+160);}
+  a.onfinish=gone;a.oncancel=gone;setTimeout(gone,foldMs(h)+160);}
 
 /* ---- the page keeps its place when a card leaves near its end ----------------------
    A card that goes shortens the page. Scrolled to the bottom, the browser then pulls the
@@ -393,4 +485,4 @@ function stepIn(el,x){
       var len=0;try{len=q.getTotalLength();}catch(e){}
       if(len)q.animate([{strokeDasharray:len+" "+len,strokeDashoffset:len},{strokeDasharray:len+" "+len,strokeDashoffset:0}],{duration:DUR.scene,delay:STEP_AFTER+k*STEP_LAG+60,easing:EASE.standard,fill:"backwards"});});});
   _stepT=setTimeout(function(){stepClear(el);},STEP_AFTER+STEP_MOST*STEP_LAG+DUR.scene+100);}
-export {stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
+export {aimAt, FOLD_EASE, foldBox, foldMs, ghostIn, stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
