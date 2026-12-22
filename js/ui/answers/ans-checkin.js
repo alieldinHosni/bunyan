@@ -84,7 +84,8 @@ function aHealth(a){
   var R=rulesFor(S.profile);
   if(!R){p(a,t("You haven't told me about a health condition. If a doctor has, add it in the assessment's health step: the plan then follows the guidelines for it."));
     act(a,t("Open the health step"),{"data-setupstep":"health"});return a;}
-  p(a,fill(t("Your plan is adjusted for: {c}."),{c:R.ids.map(function(i){return t(COND_LABEL[i]).toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ")}));
+  if(!R.ids.length)p(a,t("You ticked a health question. Your doctor's advice comes first; stop and get checked if anything feels wrong."));
+  else p(a,fill(t("Your plan is adjusted for: {c}."),{c:R.ids.map(function(i){return t(COND_LABEL[i]).toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ")}));
   l(a,condLines(R,S.profile).map(function(x){var s0=t(x[0]);Object.keys(x[1]).forEach(function(k){s0=s0.replace("{"+k+"}",x[1][k]);});return s0;}));
   n(a,t("From the guidelines for training with each one. Your doctor's advice comes first; stop and get checked if anything feels wrong."));
   return a;}

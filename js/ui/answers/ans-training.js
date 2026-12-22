@@ -13,7 +13,7 @@ import {muscleOf} from "../../data/exercises.js";
 import {cooldownFor, warmupFor} from "../../engine/warmup.js";
 import {faqRank} from "../../engine/faq.js";
 import {guardNums} from "../../coach/guard.js";
-import {LANDMARKS} from "../../coach/landmarks.js";
+import {LANDMARKS, statusOf} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {lookup} from "../../engine/kbsearch.js";
 import {weeklySets} from "../../engine/volume.js";
@@ -117,8 +117,9 @@ function aWarmPlan(a){
   else if(sp)d=nextDayOf(sp);
   var lifts=d&&(d.ex||[]).filter(function(e){return !isActivity(e.name);});
   /* The squat check's corrective work comes first, as the workout's warm-up has it. */
-  var fx=((S.profile||{}).faults||[]).length?correctiveFor(S.profile.faults,{avoid:function(nm){return avoids(nm,limitsOf(S.profile));}}):null;
-  var w=lifts&&lifts.length?warmupFor(lifts,{gear:S.gear||null,fix:fx}):null,c=w?cooldownFor(lifts,{}):null;
+  var outOf=function(nm){return avoids(nm,limitsOf(S.profile));};
+  var fx=((S.profile||{}).faults||[]).length?correctiveFor(S.profile.faults,{avoid:outOf}):null;
+  var w=lifts&&lifts.length?warmupFor(lifts,{gear:S.gear||null,fix:fx,limits:limitsOf(S.profile),avoid:outOf}):null,c=w?cooldownFor(lifts,{avoid:outOf}):null;
   if(w&&(w.fix||[]).length){p(a,t("For your squat check first:"));l(a,w.fix.map(function(x){return exName(x.name);}));}
   if(w&&w.drills.length){
     p(a,fill(t("For {d}:"),{d:planName(d.name||"")}));
@@ -230,7 +231,7 @@ function aPlateau(a,q){
     if(ar>=9.3){why.push(fill(t("Your sets average RPE {r}: close to failure every time, more than recovery keeps up with."),{r:ar}));fix=fix||"deload";}
     else if(ar<=7){why.push(fill(t("Your sets average RPE {r}: there's room left in them."),{r:ar}));fix=fix||"push";}}
   var mus=muscleOf(name),ws=weeklySets(split()),Lm=LANDMARKS[mus];
-  if(rangeFor(S.profile.level,goalOf(S.profile.goal).train)&&Lm&&num(ws[mus])<Lm.mav[0]){
+  if(rangeFor(statusOf(S.profile),goalOf(S.profile.goal).train)&&Lm&&num(ws[mus])<Lm.mav[0]){
     why.push(fill(t("Your program gives {m} {n} sets a week, under the range for growth ({lo}–{hi})."),{m:tm(mus).toLowerCase(),n:Math.round(num(ws[mus])),lo:Lm.mav[0],hi:Lm.mav[1]}));fix=fix||"volume";}
   var sl=[];for(var i=0;i<14;i++){var r=S.days&&S.days[addDaysW(today(),-i)];if(r&&num(r.sleep)>0)sl.push(num(r.sleep));}
   if(sl.length>=4){var as=Math.round(sl.reduce(function(x,y){return x+y;},0)/sl.length*10)/10;

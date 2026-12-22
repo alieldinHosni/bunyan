@@ -5,7 +5,7 @@
    something logged last week to read). Nothing changes by itself: each change waits
    for a tap (Coach, the chat), with Undo. */
 import {checkin} from "../coach/checkin.js";
-import {rangeFor} from "../coach/landmarks.js";
+import {rangeFor, statusOf} from "../coach/landmarks.js";
 import {goalOf, trainOf} from "../data/goals.js";
 import {muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
@@ -42,7 +42,7 @@ function checkinNow(){
   var maint=tdee(),kcal=num(g.kcal);
   return checkin({today:today(),weekStart:ws,sessions:S.sessions||[],days:S.days||{},body:S.body||[],
     planned:plannedWeek(sp),kcal:kcal,protein:num(g.p),steps:num(g.steps),gap:maint>0&&kcal>0?kcal-maint:null,floor:kcalFloor(),
-    rpeTarget:plannedRpe(sp,p),range:rangeFor(p.level,goalOf(p.goal).train),mains:programFacts().mains,
+    rpeTarget:plannedRpe(sp,p),range:rangeFor(statusOf(p),goalOf(p.goal).train),mains:programFacts().mains,
     plannedSets:sp?weeklySets(sp):null,judged:JUDGED,deloadOn:inDeload(),info:INFO});}
 
 /* Open: a new week, not marked done, and last week has something to read. The changes

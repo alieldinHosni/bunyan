@@ -72,9 +72,9 @@ function cardioWeek(){
 function lifts(d){return (d.ex||[]).some(function(e){return !isActivity(e.name);});}
 /* The rest weekdays cardio goes on: spread out, up to three, or as many as keep a session
    from being longer than an hour. */
-function restDays(sp,want){
+function restDays(sp,want,top){
   var used={};sp.days.forEach(function(d){if(d.cardio||!(d.ex||[]).length)return;(d.wd||[]).forEach(function(w){used[w]=1;});});
-  var free=weekOrder().filter(function(w){return !used[w];}),n=Math.min(free.length,Math.max(want<30?1:want<40?2:3,Math.ceil(want/MAX_BOUT)));
+  var free=weekOrder().filter(function(w){return !used[w];}),n=Math.min(free.length,Math.max(want<30?1:want<40?2:3,Math.ceil(want/(top||MAX_BOUT))));
   var out=[];for(var i=0;i<n;i++)out.push(free[Math.floor((i+.5)*free.length/n)]);
   return out;}
 /* Taken out: what this file put in, and nothing the goal or the person did. */
@@ -89,11 +89,14 @@ function place(sp,c,o){
   if(!c||c.mode==="none"||!sp.days.some(lifts))return out;
   /* What the goal's own finishers hold already counts towards it. */
   var want=Math.max(0,r5(num(c.min)-planned(sp).eq)),name=actInfo(c.name)?c.name:"Walking";
-  if(want<MIN_BOUT)return out;
+  /* Asked for days of its own: one goes in even when the goal's finishers cover the week's
+     aim, or the answer would do nothing (3.88). */
+  if(want<MIN_BOUT){if(c.mode!=="days")return out;want=MIN_BOUT;}
   var make=function(m){return {id:uid(),name:name,muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:m,rpe:EASY,cardio:1};};
   if(c.mode==="days"&&sp.schedule==="week"){
-    var wd=restDays(sp,want);if(!wd.length){out.short=true;return out;}
-    var m=Math.max(MIN_BOUT,Math.min(MAX_BOUT,r5(want/wd.length)));
+    /* No longer than the session they gave (3.88). */
+    var top=Math.max(MIN_BOUT,Math.min(MAX_BOUT,num(o&&o.top)||MAX_BOUT)),wd=restDays(sp,want,top);if(!wd.length){out.short=true;return out;}
+    var m=Math.max(MIN_BOUT,Math.min(top,r5(want/wd.length)));
     sp.days.push({id:uid(),name:"Cardio",wd:wd,ex:[make(m)],cardio:1});
     out.n=wd.length;out.per=[m];out.raw=m*wd.length;out.wd=wd;return out;}
   var ds=sp.days.filter(lifts),times=0;

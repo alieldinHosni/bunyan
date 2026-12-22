@@ -273,7 +273,7 @@ function vSheet(){
        to hand shows the dumbbell ways to do the same push. For pain, the same movement
        loaded another way ranks first: other equipment, then the steadier machines and
        cables. */
-    var same=[],tmv=target?movementOfEx(target):"",pain=!!(V.sd&&V.sd.pain);
+    var LIMS=limitsOf(S.profile),same=[],tmv=target?movementOfEx(target):"",pain=!!(V.sd&&V.sd.pain);
     if(target){
       var tmus=muscleOf(target),te=(exRec(target)||{}).e;
       list.sort(function(a,b){
@@ -283,7 +283,7 @@ function vSheet(){
           else if(l[2]===te)s2+=2;
           if(isFav(l[0]))s2+=2; return -s2;}
         return sc(a)-sc(b);});
-      if(swapping0&&tmv&&!V.exq)same=list.filter(function(l){return l[1]===tmus&&movementOfEx(l[0])===tmv;}).slice(0,8);}
+      if(swapping0&&tmv&&!V.exq)same=list.filter(function(l){return l[1]===tmus&&movementOfEx(l[0])===tmv&&!avoids(l[0],LIMS);}).slice(0,8);}
     /* Into a workout: the favourites, what was done before, the program's own, then the
        lifts the built-in programs use, as the library orders them (not from "3/4 Sit-Up"). */
     else if(V.sd&&V.sd.addlive){var fam=familiar(),did={},inP={},pr=split();
@@ -292,6 +292,8 @@ function vSheet(){
       var rk=function(n){return (isFav(n)?8:0)+(did[n]?4:0)+(inP[n]?3:0)+(fam[n]?2:0);};
       list.sort(function(a,b){return rk(b[0])-rk(a[0]);});}
     else list.sort(function(a,b){return (isFav(b[0])?1:0)-(isFav(a[0])?1:0);});
+    /* What the plan keeps away from comes last in what is offered, never hidden (3.88). */
+    if(!q&&LIMS.length)list=list.filter(function(l){return !avoids(l[0],LIMS);}).concat(list.filter(function(l){return avoids(l[0],LIMS);}));
     if(same.length)list=list.filter(function(l){return same.indexOf(l)<0;});
     list=list.slice(0,80);
     /* Swapping the live exercise is a replacement too — it titled itself "Add
@@ -321,7 +323,7 @@ function vSheet(){
     /* The frame's result row: picture, name, then variant · muscle · equipment ·
        difficulty, then the action. The muscle only earns a slot when the muscle
        filter is not already showing it. Picking one adds it and returns to the day. */
-    var LIMS=limitsOf(S.profile);
+    var NOT={floor:"Lies down: not for your health",skip:"You left it out of your plans"};
     function whyNot(n){for(var i=0;i<LIMS.length;i++)if(avoids(n,[LIMS[i]]))return LIMS[i];return "";}
     function exRow(l,k){
       var meta=[exVariant(l[0])?esc(exVariant(l[0])):"",
@@ -333,14 +335,14 @@ function vSheet(){
       if(picks&&inW[l[0]])meta=t("In this workout")+" \u00b7 "+meta;
       if(cards)return '<div class="excard pkcard'+(tk?' on':'')+(no?' pkwarn':'')+'" data-k="'+k+':'+esc(l[0])+'"><button class="excard-m" data-pickex="'+esc(l[0])+'" aria-pressed="'+tk+'">'
        +'<span class="excard-p">'+thumb(l[0],150)+'</span><span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+(inW[l[0]]?esc(t("In this workout")):tm(l[1]))+'</span>'
-       +(no?'<span class="pk-no">'+esc(t(/^floor$/.test(whyNot(l[0]))?"Lies down: not for your health":"Loads an area you're working around"))+'</span>':'')
+       +(no?'<span class="pk-no">'+esc(t(NOT[whyNot(l[0])]||"Loads an area you're working around"))+'</span>':'')
        +'<span class="pkc-t" aria-hidden="true">'+(tk?glyph("check"):'')+'</span></button>'
        +'<button class="pkinfo" data-pkinfo="'+esc(l[0])+'" aria-label="'+esc(t("About {ex}").replace("{ex}",exName(l[0])))+'">'+glyph("info")+'</button></div>';
       /* Backlog item 5: the row adds (or swaps) as before; the ⓘ beside it, a button of its
          own with its own 44-px target, opens the exercise first and adds nothing. */
       return '<div class="pkline" data-k="'+k+':'+esc(l[0])+'"><button class="trow libtrow pkrow'+(no?' pkwarn':'')+(tk?' on':'')+'" data-pickex="'+esc(l[0])+'"'+(picks?' aria-pressed="'+tk+'"':'')+'>'+thumb(l[0],48)
        +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span><span class="trow-s">'+meta+'</span>'
-       +(no?'<span class="pk-no">'+esc(t(/^floor$/.test(whyNot(l[0]))?"Lies down: not for your health":"Loads an area you're working around"))+'</span>':'')+'</span>'
+       +(no?'<span class="pk-no">'+esc(t(NOT[whyNot(l[0])]||"Loads an area you're working around"))+'</span>':'')+'</span>'
        +(swapping?'<span class="pkswap">'+t("Swap")+'</span>'
           :'<span class="pkadd" aria-hidden="true">'+(tk?glyph("check"):'+')+'</span>')+'</button>'
        +'<button class="pkinfo" data-pkinfo="'+esc(l[0])+'" aria-label="'+esc(t("About {ex}").replace("{ex}",exName(l[0])))+'">'+glyph("info")+'</button></div>';}
@@ -1005,7 +1007,7 @@ function vSheet(){
      +lineChart(serD.map(function(p){return {d:p.d,v:est(p.v)};}),{fill:true,key:"exd"+nD,fmt:function(v){return "≈"+v+" "+wUnit();},aria:exName(nD)+", "+t("Estimated max")})
      +'<button class="pglink" data-lift="'+esc(nD)+'">'+esc(t("See progress"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
     var progD=b;b="";
-    var simD=LIB.filter(function(l){return l[1]===mD&&l[0]!==nD&&patternOf(l[0])===pD;}).slice(0,6);
+    var simD=LIB.filter(function(l){return l[1]===mD&&l[0]!==nD&&(S.skip||[]).indexOf(l[0])<0&&patternOf(l[0])===pD;}).slice(0,6);
     if(simD.length){
       b+='<div class="exd-h">'+t("Similar exercises")+'</div><div class="card tdays">';
       simD.forEach(function(l){

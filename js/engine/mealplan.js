@@ -46,24 +46,62 @@ var SOY=/soy|tofu|edamame/;
 var ORGAN=/liver|kebda|kidney(?!_bean)|mombar|giblet|tripe|kawar|brain|kamouneya/;
 var LEGUME=/ful|lentil|adas|chickpea|hummus|beans_white|kidney_beans|black_beans|baked_beans|broad_beans|termes|lupini|fasolia|lubia|bessara|falafel|ta3meya|taameya|mujadara|koshari|soybean|edamame|peas_|split_pea/;
 var FRIED=/fried|_fry|fries|falafel|ta3meya|taameya|chips|crisps|nugget|samosa|sambousek|kunafa|zalabya|luqaimat/;
-var MORE_NO={redmeat:REDMEAT,poultry:POULTRY,shellfish:SHELL,peanuts:PEANUT,sesame:SESAME,soy:SOY,organ:ORGAN,legumes:LEGUME,fried:FRIED};
 /* What can be left out, by kind, for the assessment and Food's settings (one list). */
 var AVOID_OPTS=[["Allergies and intolerances",[["dairy","Dairy"],["eggs","Eggs"],["gluten","Gluten"],["nuts","Tree nuts"],["peanuts","Peanuts"],["sesame","Sesame"],["soy","Soy"],["shellfish","Shellfish"]]],
   ["Foods you don't eat",[["redmeat","Red meat"],["poultry","Chicken and poultry"],["fish","Fish and seafood"],["organ","Organ meats"],["legumes","Beans and lentils"],["fried","Fried food"]]]];
-function isA(f,re){return re.test(f.id);}
+/* ---- what each food holds (3.88) ---------------------------------------------------------
+   A food was judged by its id alone, so a dish whose id does not name what is in it passed:
+   a shakshuka for someone with an egg allergy, ayran and harees for a vegan, hummus for
+   sesame. Every food in the database was gone through by name, as the dish is usually made
+   (recipes differ, and the assessment says so); in doubt it counts as holding it. ALSO adds
+   what the patterns above miss, NOTIN takes off what they catch by accident (a soy milk is
+   not dairy). "meat": not for a vegetarian, whichever meat or its gelatine or broth. A food
+   added to foods.json is added here when its id does not say what it holds. */
+var ALSO={dairy:"butter butter_ghee_mix ghee margarine fteer feteer_sweet feteer_honey pizza pizza_pepperoni croissant croissant_choc croissant_pack istanbouli mansaf ayran basbousa konafa konafa_mango baklava om_ali rice_pudding qatayef ghorayeba kahk petit_four chocolate_dark biscuits_plain cake_plain donut nutella sahlab sahlab_nuts sobia shish_barak roz_moammar pancake waffle french_toast protein_bar mass_gainer protein_pudding biscuit_choc wafer hot_chocolate cappuccino latte coffee_3in1 caesar_salad greek_salad puff_pastry brownie muffin mille_feuille belila couscous_sweet mushroom_soup fatteh_hummus cereal_bar granola_bar maamoul potato_mash goulash_meat rokak_meat meat_pie smoothie balah_el_sham breakfast_plate",
+  eggs:"shakshuka mayonnaise coleslaw french_toast pancake waffle cake_plain donut muffin brownie petit_four mille_feuille balah_el_sham macarona_bechamel caesar_salad breakfast_plate salad_tuna salad_chicken tuna_sandwich ferakh_pane pane_sandwich chicken_nuggets fried_chicken cheesecake ice_cream croissant croissant_choc croissant_pack chicken_burger noodles_instant cheese_pie",
+  gluten:"basbousa basbousa_cream konafa konafa_mango baklava om_ali qatayef ghorayeba kahk petit_four maamoul biscuits_plain biscuit_choc wafer cake_plain donut brownie muffin mille_feuille cheesecake balah_el_sham meshabek zalabya luqaimat burger chicken_burger cheeseburger hot_dog sausage_beef luncheon_meat shawarma_sand spaghetti_sauce kibbeh harees thareed tabbouleh fattoush manakish shish_barak samosa sambousek_cheese spring_roll cheese_pie meat_pie goulash_cheese goulash_meat rokak_meat phyllo puff_pastry pancake waffle cereal_bar corn_flakes cornflakes lesan_asfour fried_chicken chicken_nuggets calamari fish_fried belila breakfast_plate soy_sauce caesar_salad porridge_milk oat_milk fatteh_hummus hawawshi arayes cream_soup mushroom_soup muhammara sobia protein_bar falafel_plate shawarma_plate",
+  nuts:"granola muesli cereal_bar granola_bar nutella baklava om_ali qatayef maamoul konafa konafa_mango basbousa basbousa_cream kahk ghorayeba dates_stuffed dukkah dukkah_bread muhammara sahlab_nuts belila wafer kabsa mandi machboos protein_bar halawa luqaimat",
+  peanuts:"dukkah dukkah_bread cereal_bar granola_bar protein_bar nutella",
+  sesame:"hummus_dip baba_ganoush fatteh_hummus tameya falafel_sandwich falafel_plate zaatar_oil manakish dukkah dukkah_bread burger chicken_burger cheeseburger burger_bun shawarma_sand shawarma_sandwich_ck shawarma_beef shawarma_plate breakfast_plate bagel_plain kahk",
+  soy:"tempeh noodles_instant protein_bar spring_roll soy_sauce",
+  legumes:"tameya besara besarah_dip fava_dry bazella green_peas breakfast_plate tempeh",
+  fried:"tameya calamari spring_roll ferakh_pane pane_sandwich balah_el_sham meshabek donut kibbeh potato_fried",
+  organ:"chicken_gizzard",
+  fish:"calamari omega3 caesar_salad",
+  poultry:"shawarma_ch shawarma_sandwich_ck shawarma_sand shawarma_plate ferakh_pane pane_sandwich mandi kabsa machboos maqluba saloona harees thareed grilled_platter lesan_asfour shorbet_hamam rice_giblets",
+  redmeat:"mince_cooked luncheon_meat hot_dog burger cheeseburger sausage_sandwich pizza_pepperoni bamia_meat fatta mansaf kibbeh sheikh_mahshi shawarma_sand shawarma_plate shish_barak shish_sandwich moussaka_eg macarona_bechamel macarona_sauce batates_forn meat_pie goulash_meat rokak_meat tarb thareed maqluba saloona harees grilled_platter bacon ham_slice",
+  meat:"jelly_dessert marshmallow collagen samosa spring_roll mahshi_mix mahshi_kousa mahshi_wara2 mahshi_felfel mahshi_kromb stuffed_aubergine molokhia qolqas_stew"};
+var NOTIN={dairy:"soy_milk almond_milk oat_milk meshabek",
+  gluten:"salata_baladi",
+  redmeat:"mandi",
+  poultry:"duck_egg",
+  meat:"duck_egg fatteh_hummus"};
+var BASE={dairy:DAIRYID,eggs:EGG,fish:FISH,nuts:NUT,gluten:GLUTEN,redmeat:REDMEAT,poultry:POULTRY,shellfish:SHELL,peanuts:PEANUT,sesame:SESAME,soy:SOY,organ:ORGAN,legumes:LEGUME,fried:FRIED,meat:MEAT};
+function setOf(m){var o={};Object.keys(m).forEach(function(k){o[k]={};m[k].split(/\s+/).forEach(function(id){o[k][id]=1;});});return o;}
+var ALSOS=setOf(ALSO),NOTINS=setOf(NOTIN),HOLDS={},DBOF=null,DBID={};
+/* → {dairy:1, eggs:1, …} for one food. A food of the person's own (or scanned) is read by
+   its name, the only thing known of it. */
+function holds(f){
+  if(DBOF!==FOODDB){DBOF=FOODDB;DBID={};(FOODDB||[]).forEach(function(x){DBID[x.id]=1;});}
+  var own=!DBID[f.id],key=f.id+(own?"|"+f.n:"");
+  if(HOLDS[key])return HOLDS[key];
+  var o={},s=own?String(f.n||"").toLowerCase().replace(/[^a-z]+/g,"_"):f.id;
+  Object.keys(BASE).forEach(function(k){
+    if((BASE[k].test(s)||(ALSOS[k]&&ALSOS[k][f.id]))&&!(NOTINS[k]&&NOTINS[k][f.id]))o[k]=1;});
+  if(f.cat==="Dairy")o.dairy=1;
+  if(o.redmeat||o.poultry||o.organ)o.meat=1;
+  if(o.shellfish)o.fish=1;
+  if(f.id==="honey"||f.id==="feteer_honey")o.honey=1;
+  return HOLDS[key]=o;}
 /* Whether a food fits the person's diet and what they leave out. */
 function allowed(f,pref){
   var diet=pref.diet||"any",no=pref.avoid||[];
   if(!f)return false;
-  if((diet==="veg"||diet==="vegan"||diet==="pesc")&&isA(f,MEAT))return false;
-  if((diet==="veg"||diet==="vegan")&&isA(f,FISH))return false;
-  if(diet==="vegan"&&(isA(f,EGG)||isA(f,DAIRYID)||f.cat==="Dairy"||f.id==="honey"))return false;
-  if(no.indexOf("dairy")>=0&&(isA(f,DAIRYID)||f.cat==="Dairy"))return false;
-  if(no.indexOf("eggs")>=0&&isA(f,EGG))return false;
-  if(no.indexOf("fish")>=0&&isA(f,FISH))return false;
-  if(no.indexOf("nuts")>=0&&isA(f,NUT))return false;
-  if(no.indexOf("gluten")>=0&&isA(f,GLUTEN))return false;
-  for(var k in MORE_NO)if(no.indexOf(k)>=0&&isA(f,MORE_NO[k]))return false;
+  var h=holds(f);
+  if((diet==="veg"||diet==="vegan"||diet==="pesc")&&h.meat)return false;
+  if((diet==="veg"||diet==="vegan")&&h.fish)return false;
+  if(diet==="vegan"&&(h.eggs||h.dairy||h.honey))return false;
+  for(var i=0;i<no.length;i++)if(h[no[i]])return false;
   if(pref.powder===false&&f.cat==="Supplements")return false;
   return true;}
 
@@ -199,6 +237,9 @@ function pick(slot,pref,seed){
      moving on to the next of theirs. */
   var eaten=pref.mine_eaten||(pref.habits&&pref.habits.eaten)||{};
   var theirs=ok.filter(function(f){return eaten[f.id]>0;}).sort(function(a,b){return eaten[b.id]-eaten[a.id];});
+  /* One not on the day's plates yet before one that is (3.88). */
+  var fresh=theirs.filter(function(f){return !(pref.done&&pref.done[f.id]);});
+  if(fresh.length)return fresh[seed%fresh.length];
   if(theirs.length)return theirs[seed%theirs.length];
   return ok.length?ok[seed%ok.length]:null;}
 
@@ -279,12 +320,20 @@ function buildMealPlan(targets,pref){
   var me=Object.assign({},(H&&H.eaten)||{});(pref.likes||[]).forEach(function(id){me[id]=(me[id]||0)+2;});
   pref=Object.assign({},pref,{mine_eaten:me});
   MINE={};(pref.mine||[]).forEach(function(f){if(f&&f.id)MINE[f.id]=f;});
-  var usedUsual={};
+  /* What is on the day already, and the foods they said they like that are not: a plate
+     that serves one is tried before the rest (3.88: a food liked was served only when the
+     plate that came up happened to have it, one in five). */
+  var likes={},usedUsual={};(pref.likes||[]).forEach(function(id){likes[id]=1;});pref.done={};
+  /* Protein powder in the house is used: a shake for one of the day's snacks (3.88: the
+     answer only ever took it out). */
+  if(pref.powder&&shape.some(function(x){return x[0]==="Snack";}))likes.whey=1;
+  var brings=function(pl){var c=0;pl.s.forEach(function(sl){if(sl.ids.some(function(id){return likes[id]&&!(id==="whey"&&pl.k!=="shake")&&!pref.done[id]&&allowed(food(id),pref);}))c++;});return c;};
   shape.forEach(function(sh,i){
     var kind=sh[0],share=sh[1];
     /* Protein is spread more evenly than energy: half by the meal's share, half equally. */
     var tg={kcal:targets.kcal*share,p:targets.p*(share+1/n)/2,c:targets.c*share,f:targets.f*share};
     var plates=ordered(PLATES[kind],pref.style,v+i);
+    if(Object.keys(likes).length)plates=plates.map(function(pl,ix){return {pl:pl,ix:ix,b:used[pl.k]?-1:brings(pl)};}).sort(function(a,b){return b.b-a.b||a.ix-b.ix;}).map(function(x){return x.pl;});
     var meal=null,usual=null;
     /* Their own meal for this kind first, the one usually eaten at this meal before
        another; each once a day. */
@@ -313,6 +362,10 @@ function buildMealPlan(targets,pref){
       var items=solve(pl,tg,pref,v);
       if(items&&items.length){used[pl.k]=1;meal=items;}}
     if(!meal)meal=solve(FALLBACK,tg,pref,v+i);
+    /* Every protein on the list ruled out (a vegan without soy or beans): the plate without
+       one, never an empty meal; the result says what the day is short of. */
+    if(!meal||!meal.length)meal=solve({k:"plain",s:FALLBACK.s.slice(1)},tg,pref,v+i);
+    (meal||[]).forEach(function(x){if(x.g>0)pref.done[x.f.id]=1;});
     out.push({named:names?names[i]:null,n:names?null:i+1,name:"",solved:meal||[],items:[],todo:[],usual:usual?usual.days:0,saved:saved?saved.name:""});});
   /* The day as a whole: rounding to servings drifts. Carbs in the meals take up the
      difference, a serving step at a time, within their bounds: the app's plates first,
@@ -324,6 +377,7 @@ function buildMealPlan(targets,pref){
      steps of carbs). Protein first while the day is short of it, then carbs, then fat,
      one serving step a round, round-robin across the meals so no one meal swells. */
   var tot=function(k){var v=0;out.forEach(function(m){m.solved.forEach(function(x){v+=(k==="kcal"?x.f.kcal:x.f[k])*x.g/(x.f.per||100);});});return v;};
+  function even(){
   for(var round=0;round<400;round++){
     var diff=targets.kcal-tot("kcal"),pLow=tot("p")<targets.p*0.95;
     if(Math.abs(diff)<targets.kcal*0.04&&!pLow)break;
@@ -342,21 +396,71 @@ function buildMealPlan(targets,pref){
           var g=x.g+(diff>0?x.sl.step:-x.sl.step);
           if(g>=x.sl.min&&g<=x.sl.max)cand.push(x);});});});
       if(cand.length){var x=cand[round%cand.length];x.g+=diff>0?x.sl.step:-x.sl.step;moved=true;}}
-    if(!moved)break;}
+    if(!moved)break;}}
+  even();
+  /* Too much energy and too little protein at once (a day of omelette, halloumi and full-fat
+     drinks for a small target): the protein food that carries the most energy for its
+     protein gives its place to a leaner one of the same plate, theirs last (3.88). */
+  var lean=function(f){return f.kcal>0?f.p*4/f.kcal:0;};
+  for(var lz=0;lz<6;lz++){
+    var over=tot("kcal")>targets.kcal*1.04,less=tot("p")<targets.p*0.95;
+    if(!less&&!(over&&tot("p")<targets.p*1.05))break;
+    var worst=null;
+    out.forEach(function(m){if(m.usual||m.saved)return;m.solved.forEach(function(x){
+      if(x.sl.r!=="P"||x.sl.g!=null||!(x.g>0))return;
+      var alt=x.sl.ids.map(food).filter(function(f){return f&&allowed(f,pref)&&lean(f)>lean(x.f)*1.25;}).sort(function(a,b){return lean(b)-lean(a);})[0];
+      if(!alt)return;
+      var k=lean(x.f)+(likes[x.f.id]?0.15:0);
+      if(!worst||k<worst.k)worst={x:x,alt:alt,k:k};});});
+    if(!worst)break;
+    var wx=worst.x,pg=wx.f.p*wx.g/(wx.f.per||100);wx.f=worst.alt;
+    wx.g=Math.max(wx.sl.min||wx.sl.step,Math.min(wx.sl.max,roundTo(pg/(wx.f.p/(wx.f.per||100)),wx.sl.step)));
+    even();}
+  var TOPUP={P:[["greek_yog_0",100,400,50],["skyr",100,400,50],["laban_rayeb",200,500,100],["lupini",50,150,25],["whey",25,50,25],["tofu_firm",50,200,25],["egg_boiled",50,100,50],["tuna_water",50,150,25],["lentils",100,250,50]],
+    C:[["dates",24,96,8],["banana",100,240,20],["oats",40,100,10],["rice_basmati",50,250,25],["potato_baked",100,300,50]],F:[["peanut_butter",16,48,8],["almonds",15,45,5],["walnuts",15,45,5],["avocado",50,150,25],["pumpkin_seeds",15,45,5],["olive_oil",5,20,5]]};
+  var hosts=byOwn.filter(function(m){return !m.usual&&!m.saved;});
+  /* Protein for a day short of it: the leanest first, so it does not bring energy to spare. */
+  var adds=function(role,dry){var list=TOPUP[role].slice();
+    if(dry)list.sort(function(a,b){return (food(b[0])?lean(food(b[0])):0)-(food(a[0])?lean(food(a[0])):0);});
+    for(var q=0;q<list.length;q++){var r=list[q],f=food(r[0]);
+    if(f&&allowed(f,pref)&&f.kcal>0&&!(r[0]==="whey"&&!pref.powder)&&!out.some(function(m){return m.solved.some(function(x){return x.f===f&&x.g>0;});}))return {f:f,r:r};}
+    return null;};
+  /* Protein still short with the energy met (a vegetarian on a high target): a protein food
+     the day does not have, sized to the gap; the carbs and fats give the energy back below. */
+  for(var tp=0;tp<5&&hosts.length&&tot("p")<targets.p*0.95&&tot("kcal")<targets.kcal*1.12;tp++){
+    var pa=adds("P",true);if(!pa)break;
+    var need=(targets.p-tot("p"))/(pa.f.p/(pa.f.per||100)),gp=Math.max(pa.r[1],Math.min(pa.r[2],roundTo(need,pa.r[3])));
+    hosts[tp%hosts.length].solved.push({sl:S("P",[pa.f.id],pa.r[1],pa.r[2],pa.r[3]),f:pa.f,g:gp});}
+  /* Over with every portion at its smallest (a small target on several meals; 3.88: 1,467
+     for a target of 1,200): the carbs and fats go under a plate's usual least, then the
+     protein while the day has more than it needs. */
+  for(var lr=0;lr<200;lr++){
+    if(tot("kcal")-targets.kcal<targets.kcal*0.04)break;
+    var least=null,spare=tot("p")-targets.p;
+    ["C","F","P"].some(function(role){
+      if(role==="P"&&spare<4)return false;
+      byOwn.forEach(function(m){if(m.usual||m.saved)return;m.solved.forEach(function(x){
+        if(x.sl.r!==role||x.sl.g!=null||!(x.f.kcal>0))return;
+        var g=x.g-x.sl.step,low=role==="P"?x.sl.min*0.5:0;
+        /* A meal keeps a food that fills it: its last carb stays at half its least. */
+        if(role==="C"&&m.solved.filter(function(y){return y.sl.r==="C"&&y.g>0;}).length<2)low=x.sl.min*0.5;
+        if(g<low||g<=0&&role!=="C"&&role!=="F")return;
+        if(role==="P"&&x.f.p*x.sl.step/(x.f.per||100)>spare+2)return;
+        if(!least||x.g*x.f.kcal/(x.f.per||100)>least.g*least.f.kcal/(least.f.per||100))least=x;});});
+      return !!least;});
+    if(!least)break;least.g=Math.max(0,least.g-least.sl.step);}
   /* Still short with every portion at its largest (a big body on few meals): a top-up the
      meals do not have yet, added to the plan's own meals in turn, protein first while the
      day lacks it, sized a serving step at a time. The person's diet and exclusions hold;
      a meal of their own is left as they eat it. */
-  var TOPUP={P:[["greek_yog_0",100,400,50],["skyr",100,400,50],["laban_rayeb",200,500,100],["lupini",50,150,25],["whey",25,50,25]],
-    C:[["dates",24,96,8],["banana",100,240,20],["oats",40,100,10]],F:[["peanut_butter",16,48,8],["almonds",15,45,5],["walnuts",15,45,5]]};
-  var hosts=byOwn.filter(function(m){return !m.usual&&!m.saved;});
-  for(var t2=0;t2<6&&hosts.length;t2++){
+  for(var t2=0;t2<12&&hosts.length;t2++){
     var gap=targets.kcal-tot("kcal");
     if(gap<targets.kcal*0.04)break;
-    var role2=tot("p")<targets.p*0.97?"P":t2%2?"F":"C",fd=null,row=null;
-    for(var q3=0;q3<TOPUP[role2].length&&!fd;q3++){var f3=food(TOPUP[role2][q3][0]);
-      if(f3&&allowed(f3,pref)&&f3.kcal>0&&!(TOPUP[role2][q3][0]==="whey"&&!pref.powder)&&!out.some(function(m){return m.solved.some(function(x){return x.f===f3;});})){fd=f3;row=TOPUP[role2][q3];}}
-    if(!fd)continue;
+    /* The kind the day lacks, else another that is allowed: with every protein ruled out,
+       the energy still comes from carbs and fats. */
+    var ad=null,role2="";(tot("p")<targets.p*0.97?["P","C","F"]:t2%2?["F","C"]:["C","F"]).some(function(r){role2=r;return !!(ad=adds(r));});
+    if(!ad)break;
+    var fd=ad.f,row=ad.r;
     var host=hosts[t2%hosts.length],x4={sl:S(role2,[fd.id],0,row[2],row[3]),f:fd,g:row[1]};
     host.solved.push(x4);
     while(targets.kcal-tot("kcal")>targets.kcal*0.04&&x4.g+row[3]<=row[2])x4.g+=row[3];}

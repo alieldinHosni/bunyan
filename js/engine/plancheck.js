@@ -13,12 +13,15 @@
    screen. Severity: 3 works against the goal, 2 holds it back, 1 worth knowing.
 
    Pure: it reads the state and returns findings; acting on them is the app's. */
+import {statusOf} from "../coach/landmarks.js";
 import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {goalOf, goalsOf, proteinOf} from "../data/goals.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
+import {allowed} from "./mealplan.js";
+import {foodById, foodName} from "./nutrition.js";
 import {lastWeight, macroTargets, tdee} from "./formulas.js";
 import {learnedDiffers} from "./energy.js";
 import {fmtW} from "../units.js";
@@ -131,6 +134,14 @@ function checkPlansAll(){
       options:ro,head:t(fr.why==="target"?"What brings it closer":"Start here"),
       fix:{label:ro[0].say,act:"road",opt:ro[0].id},sig:[p.goalW,Math.round((fr.slip||0)/21),fr.why]});}
 
+  /* ---- the meal plan against what they don't eat (3.88): a plan made before an answer
+     changed, or before the food list knew what a dish holds. ---- */
+  var pfx=S.prefs||{},rule={diet:pfx.diet,avoid:pfx.avoid||[]},wrong=[];
+  if(hasPlan()&&(rule.avoid.length||(rule.diet&&rule.diet!=="any")))mealSlots().forEach(function(s){(s.plan||[]).forEach(function(i){
+    var fd=i.fid&&foodById(i.fid);if(fd&&!allowed(fd,rule)&&wrong.indexOf(foodName(fd))<0)wrong.push(foodName(fd));});});
+  if(wrong.length)out.push({id:"meals-not",area:"food",sev:3,title:t("Your meal plan has food you leave out"),
+    why:fill(t("{x}: outside your diet or the foods you said to leave out. Rebuild the plan and it is gone."),{x:wrong.slice(0,4).join(S.prefs.lang==="ar"?"، ":", ")+(wrong.length>4?" …":"")}),
+    fix:{label:t("Rebuild my meals"),act:"meals"},sig:[wrong.slice().sort(),rule.diet,rule.avoid.slice().sort()]});
   /* ---- the meal plan against the targets ---- */
   if(hasPlan()&&cur){
     var pt=planTotals(),off=pt.kcal-cur,poff=num(g.p)?pt.p-num(g.p):0;
@@ -168,7 +179,7 @@ function checkPlansAll(){
   /* ---- the training against the goal and the level ---- */
   var prog=split(),f=prog&&prog.days&&prog.days.length?programFacts(prog):null;
   if(f&&f.lifts){
-    var level=LEVELS[p.level]?p.level:"some",vc=volumeCheck(prog,level,G.train),r=RANGE[level];
+    var level=statusOf(p),vc=volumeCheck(prog,level,G.train),r=RANGE[level];
     var low=vc.filter(function(v){return v.status==="low";}).map(function(v){return v.m;});
     /* What the plan builder already did all it could for is not a finding: if
        Balance the volume would move nothing (the sessions are full), offering it is a
@@ -263,8 +274,8 @@ function checkPlansAll(){
   if(sc){
     var w0=sc.what[0],names=sc.out.slice(0,3).map(exName).join(S.prefs.lang==="ar"?"، ":", ")+(sc.out.length>3?" …":"");
     out=out.filter(function(x){return !/^vol-|^surplus-low$/.test(x.id);});
-    out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",goal:"Your goal changed, your week hasn't",
-        level:"Your experience changed, your week hasn't"}[w0]||"Your time changed, your week hasn't"),
+    out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",skip:"Your week has a lift you left out",goal:"Your goal changed, your week hasn't",
+        level:"Your experience changed, your week hasn't",back:"You're back: your week can grow again",focus:"What you want to bring up changed, your week hasn't",wd:"Your training days changed, your week hasn't",health:"Your health answers changed, your week hasn't",conds:"Your health answers changed, your week hasn't"}[w0]||"Your time changed, your week hasn't"),
       why:sc.out.length?fill(t("{x}: no longer for you. Each is swapped for its closest match you can do, and the sets are evened out."),{x:names})
         :t("It was built for your answers as they were. Adapting it builds the sets, reps and rest for how things are now."),
       fix:{label:t("Adapt my week"),act:"adapt"},sig:[sc.what,sc.out,p.goal,p.level,p.days,p.mins]});}

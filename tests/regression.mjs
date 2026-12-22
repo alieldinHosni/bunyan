@@ -1382,6 +1382,22 @@ await test("Lifts you won't do, searched (3.87, owner 22 Dec: maybe another exer
   await open("ar",[]);await pause(page,900);await page.fill("#as_nq","لانج");await pause(page,250);
   eq(await page.evaluate(()=>document.querySelectorAll(".asnl-r .asrow").length>5&&!/[A-Za-z]{3,}/.test(document.querySelector(".asnl-all").textContent)),true,"by its Arabic name");
 });
+await test("The answers are followed (3.88, owner 22 Dec): a cardio day has its heart, not an empty square; every kind to leave out can be ticked in Settings; a saved meal plan with something left out is flagged and rebuilt without it; a lift left out asks before it goes back into the program",async page=>{
+  const r=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js"),R=await import("/js/ui/render.js"),F=await import("/js/engine/formulas.js"),PC=await import("/js/engine/plancheck.js");await new Promise(r=>N.loadFoods(r));
+    Object.assign(S.profile,{age:30,height:178,weight:82,sex:"m",goal:"gain",level:"some",days:3,mins:60});V.asd=A.draftFrom();V.asd.cardio="days";V.asd.step=A.STEPS.indexOf("result");V.assess=true;R.render();
+    const days=[...document.querySelectorAll(".as-day")],c=days[days.length-1],out={heart:!!c.querySelector(".as-ti svg path"),one:!/1 exercises/.test(document.querySelector(".as-days").textContent),imgs:days.slice(0,-1).every(d=>d.querySelector("img.as-th"))};
+    V.assess=false;V.asd=null;S.onboarded=true;S.prefs.avoid=[];
+    const all=M.AVOID_OPTS.flatMap(g=>g[1].map(x=>x[0]));for(const k of all){const b=document.createElement("button");b.dataset.navoid=k;document.body.appendChild(b);b.click();b.remove();}
+    out.kinds=S.prefs.avoid.length===all.length;
+    S.prefs.avoid=["eggs"];S.goals=Object.assign(S.goals,F.macroTargets());const f=N.foodById("shakshuka");
+    S.mealSlots=[{id:"Breakfast",plan:[{fid:"shakshuka",n:f.n,grams:300,kcal:300,p:18,c:20,f:15}]}];
+    out.flag=PC.checkPlansAll().some(x=>x.id==="meals-not");S.prefs.avoid=[];out.quiet=!PC.checkPlansAll().some(x=>x.id==="meals-not");S.mealSlots=null;S.skip=["Leg Press"];return out;});
+  eq(r,{heart:true,one:true,imgs:true,kinds:true,flag:true,quiet:true});
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;(await import("/js/engine/plan.js")).buildPlan();const V=(await import("/js/ui/view.js")).V;V.tab="train";V.dayId=st.split().days[0].id;V.exm="All";V.exe="All";V.exq="leg press";(await import("/js/ui/actions.js")).openSheet("exercise",{});});await pause(page,500);
+  eq(await page.$eval('.pkrow[data-pickex="Leg Press"] .pk-no',e=>e.textContent),"You left it out of your plans","marked in the picker");
+  await page.tap('.pkrow[data-pickex="Leg Press"]');await pause(page,400);
+  eq(await page.evaluate(()=>/puts it back/.test(document.getElementById("sheet").textContent)),true,"asked first");
+});
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
   await page.fill("#nx_n","Gym A pulldown");
@@ -2903,7 +2919,7 @@ await test("Meal plan: a day built from the targets, within 5%, servings as labe
     const ids=ms=>ms.flatMap(m=>m.items.map(i=>i.fid));
     return [plain.length,Math.abs(kc(plain)-tg.kcal)/tg.kcal<0.05,plain.every(m=>m.items.length>=2),
       ids(veg).some(id=>/chicken|beef|fish|tilapia|tuna|lamb|turkey/.test(id)),
-      ids(free).some(id=>/bread|baladi|oats|pasta|yog|cheese|milk|areesh|cottage|skyr/.test(id)),
+      ids(free).some(id=>!/^(soy_milk|salata_baladi)$/.test(id)&&/bread|baladi|oats|pasta|yog|cheese|milk|areesh|cottage|skyr|ayran|fattoush|tabbouleh/.test(id)),
       free.every(m=>m.items.length>=2),
       plain.some(m=>m.items.some(i=>/×/.test(i.label))),
       JSON.stringify(ids(plain))!==JSON.stringify(ids(again))];});

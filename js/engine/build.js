@@ -43,7 +43,7 @@
         favs[], skip[], skilled, weekdays(n) → ISO weekdays. */
 import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
-import {RANGE} from "../coach/landmarks.js";
+import {RANGE, recoverOf, statusOf} from "../coach/landmarks.js";
 import {focusMuscles, focusParts, works} from "../data/parts.js";
 
 var BIG=["Chest","Back","Quads","Shoulders","Hamstrings","Glutes"];
@@ -54,10 +54,10 @@ var TIMED=/plank|hold|hang|wall sit|bridge hold|isometric|stretch/i;
 
 /* Weekly hard sets each muscle is built to. */
 function targets(p,train){
-  var r=RANGE[p.level]||RANGE.some,lo=r[0],hi=r[1],mid=Math.round((lo+hi)/2);
-  var slow=(+p.sleep>0&&+p.sleep<6)||p.stress==="high",focus=focusMuscles(p.focus),out={};
+  var r=RANGE[statusOf(p)],lo=r[0],hi=r[1],mid=Math.round((lo+hi)/2);
+  var rec=recoverOf(p),slow=rec===-1,focus=focusMuscles(p.focus),out={};
   BIG.concat(["Biceps","Triceps"]).forEach(function(m){
-    var t=train==="hyp"?mid:lo;
+    var t=train==="hyp"?(rec===-0.5?Math.round((lo+mid)/2):rec===1?mid+Math.max(1,Math.round((hi-mid)/3)):mid):lo;
     if(slow)t=lo;
     if(focus.indexOf(m)>=0)t=train==="hyp"?hi:mid;
     out[m]=t;});
@@ -100,19 +100,22 @@ var UNITS={push:["Chest","Shoulders","Triceps"],pull:["Back","Biceps","Forearms"
 function place(T,pos,p){
   var n=pos.length,focus=focusMuscles(p.focus),names=Object.keys(UNITS);
   var opts=names.map(function(u){
-    var f=2;UNITS[u].forEach(function(m){if(T[m])f=Math.max(f,Math.ceil(T[m]/SESSION));});
+    var f=2,top;UNITS[u].forEach(function(m){if(T[m])f=Math.max(f,Math.ceil(T[m]/SESSION));});
     /* Three days or fewer, each a rest day apart: every muscle every session, the whole
        body each time, as the rest rule allows. */
     if(n<=3)f=n;
     f=Math.min(f,3,n);
     var c=[];while(f>=1&&!(c=spaced(pos,f)).length)f--;
+    /* Fixed days next to each other (3.88: Wed, Thu, Fri left Thursday empty): fewer
+       sessions for a muscle are tried too, so every day asked for has its work. */
+    top=f;if(n<=3&&c.length&&top<n)for(var g=top-1;g>=1;g--)c=c.concat(spaced(pos,g));
     var w=0;UNITS[u].forEach(function(m){w+=T[m]||0;});
-    return {u:u,c:c.length?c:[[0]],w:w};});
+    return {u:u,c:c.length?c:[[0]],w:w,top:top};});
   var best=null;
   (function rec(i,pick){
     if(i===names.length){
       var load=pos.map(function(){return 0;}),has=pos.map(function(){return {};}),sc=0;
-      pick.forEach(function(c,k){c.forEach(function(d){load[d]+=opts[k].w/c.length;has[d][opts[k].u]=1;});});
+      pick.forEach(function(c,k){sc-=Math.max(0,opts[k].top-c.length)*2;c.forEach(function(d){load[d]+=opts[k].w/c.length;has[d][opts[k].u]=1;});});
       for(var d=0;d<n;d++){
         if(!load[d])sc-=10;
         if(n>=4&&has[d].legs&&(has[d].push||has[d].pull))sc-=2;
@@ -295,4 +298,4 @@ function buildWeek(p,gear,h){
   var freq={};pl.plan.forEach(function(x){freq[x.muscle]=x.days.length;});
   return {name:"Built for you",days:days,targets:T,freq:freq};}
 
-export {buildWeek, partCandidates, targets as buildTargets};
+export {buildWeek, candidates, partCandidates, targets as buildTargets};

@@ -43,4 +43,19 @@ var RANGE={new:[8,12],some:[10,16],experienced:[12,20],advanced:[14,22]};
 function rangeFor(level,train){return train==="hyp"?RANGE[level]||RANGE.some:null;}
 function ceilingFor(level){return (RANGE[level]||RANGE.some)[1];}
 
-export {BASIS, ceilingFor, LANDMARKS, RANGE, rangeFor};
+/* The status they train at now, which is not always the experience they have (3.88; owner,
+   3 Nov: "a long-time lifter, but … six months almost off"). Skill stays; what the body
+   recovers from has gone down, and the book prescribes by training status. Mostly off for
+   months, or on and off: a step or two down until they are back (p.back 1, set with the
+   assessment's answer; 0 after BACK_AFTER workouts, state.js, the app's modelling choice).
+   Everything that sets or judges volume asks this, so the plan and the coach agree. */
+var DOWN={off:{advanced:"experienced",experienced:"new",some:"new",new:"new"},patchy:{advanced:"experienced",experienced:"some",some:"some",new:"new"}},BACK_AFTER=12;
+function statusOf(p){p=p||{};var lv=RANGE[p.level]?p.level:"some";return p.back&&DOWN[p.lapse]?DOWN[p.lapse][lv]:lv;}
+/* How well they recover, from sleep and stress: -1 slow (under six hours, or high stress),
+   -0.5 (six to seven hours), 0, and 1 for low stress on a full night. Where in the book's
+   range a week is built, never outside it: the steps are the app's modelling choice. */
+function recoverOf(p){p=p||{};var s=+p.sleep||0;
+  /* On and off this past year counts as the half step too, until they are back. */
+  return (s>0&&s<6)||p.stress==="high"?-1:(s>0&&s<7)||(p.back&&p.lapse==="patchy")?-0.5:p.stress==="low"&&s>=7?1:0;}
+
+export {BACK_AFTER, recoverOf, statusOf, BASIS, ceilingFor, LANDMARKS, RANGE, rangeFor};
