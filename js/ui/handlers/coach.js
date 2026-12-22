@@ -11,6 +11,7 @@ import {exName} from "../../i18n/exnames.js";
 import {checkinOpen} from "../../engine/checkin.js";
 import {followOn, lightOnPurpose} from "../../engine/stress.js";
 import {addDays, weekStartOf} from "../../engine/schedule.js";
+import {forecast, roadStart, when} from "../../engine/forecast.js";
 import {adaptWeek, applySolution, optionSays, setDays, targetsFollow} from "../../engine/solve.js";
 import {checkPlans, heavyMains, shortRests} from "../../engine/plancheck.js";
 import {t} from "../../i18n/dict.js";
@@ -85,6 +86,8 @@ function useAssessment(){
   /* The assessment asks for a weight (youOk), so there are targets; if not, none are set. */
   var m=macroTargets();
   if(m)["kcal","p","c","f","water","steps"].forEach(function(k){if(m[k])S.goals[k]=m[k];});
+  /* A new plan gives the goal weight a new date (engine/forecast.js). */
+  delete S.profile.paceAt;roadStart();
   buildPlan(A.split||undefined);
   /* Coming back after a lapse: the blocks start again at phase 1 this week (the book:
      everyone starts there; it returns between harder phases for recovery). */
@@ -123,6 +126,11 @@ function firstBuild(a){
 function askStep(step){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftFrom();
   var i=STEPS.indexOf(step);if(i>=0){V.asd.step=i;V.asd.only=step;}render();window.scrollTo(0,0);
   if(!FOODDB)loadFoods(function(){});}
+/* The date at the pace now becomes the plan's. False when the pace has no date. */
+function keepLater(){
+  var e0=S.profile.goalEta,fw=forecast(),nd=fw.now&&fw.now.days!=null?fw.date(fw.now.days):null;if(!nd)return false;
+  S.profile.goalEta=nd;saveDB();render();
+  toast(t("Kept: the plan is now {w}.").replace("{w}",when(nd)),function(){if(e0)S.profile.goalEta=e0;else delete S.profile.goalEta;saveDB();render();});return true;}
 function pcFix(id,opt){
   var f=checkPlans().filter(function(x){return x.id===id;})[0];if(!f)return;
   var act=f.fix.act;
@@ -156,6 +164,15 @@ function pcFix(id,opt){
     rebase("train");saveDB();render();
     toast(act==="wo-drop"?t("{x} taken out of {d}.").replace("{x}",exName(f.fix.name)).replace("{d}",f.fix.day):t("{y} is in the plan now.").replace("{y}",exName(f.fix.with)),
       function(){pw.days=undoW;rebase("train");saveDB();render();});return;}
+  /* The road to the goal weight (engine/forecast.js): a step on the target, carbs with it, or
+     the page where the eating is. Two weeks before the road says more about it. */
+  if(act==="road"&&(opt||f.fix.opt)==="date"){keepLater();return;}
+  if(act==="road"){var lid=opt||f.fix.opt,L=(f.options||[]).filter(function(x){return x.id===lid;})[0];if(!L)return;
+    var pw0=S.profile.paceAt,gR=JSON.parse(JSON.stringify(S.goals)),bR=JSON.parse(JSON.stringify(S.coachBase||null));
+    S.profile.paceAt=today();
+    if(!L.by){saveDB();if(V.tab!=="food"){resetNav();V.tab="food";}V.fplan=null;V.fdate=null;V.smeal=null;V.pslot=null;V.pimport=false;render();window.scrollTo(0,0);toast(L.say+".");return;}
+    S.goals.kcal=L.to;S.goals.c=Math.max(0,Math.round(num(S.goals.c)+L.by/4));rebase("food");saveDB();render();
+    toast(t("Daily target now {k} kcal.").replace("{k}",fmtN(L.to))+" "+L.give+".",function(){S.goals=gR;if(bR)S.coachBase=bR;if(pw0)S.profile.paceAt=pw0;else delete S.profile.paceAt;saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
   /* A fix the coach tried (engine/solve.js), or the week adapted to answers that moved on:
      the answers and the week change together, and so does Undo. */
@@ -168,7 +185,7 @@ function pcFix(id,opt){
     saveDB();render();
     toast(say,function(){K.forEach(function(k){if(was[k]===null&&k!=="gear")delete S[k];else S[k]=was[k];});saveDB();render();});return;}
   if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
-  var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,
+  var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,eta:S.profile.goalEta,pace:S.profile.paceAt,
     days:prog?JSON.parse(JSON.stringify(prog.days)):null,dis:JSON.parse(JSON.stringify(S.pcDismiss||{})),
     energy:S.energy?JSON.parse(JSON.stringify(S.energy)):null};
   var g=S.goals,w=lastWeight()||num(S.profile.weight),msg="";
@@ -184,7 +201,7 @@ function pcFix(id,opt){
   else if(act==="learned"){S.energy={kcal:f.fix.kcal,at:today()};var m4=macroTargets();g.kcal=m4.kcal;g.p=m4.p;g.c=m4.c;g.f=m4.f;
     msg=t("Targets rebuilt on what your log measured.");}
   else if(act==="phasegoal"){S.profile.goal=f.fix.goal;var m2=macroTargets();g.kcal=m2.kcal;g.p=m2.p;g.c=m2.c;g.f=m2.f;
-    msg=t("Goal and targets now match your program.");}
+    msg=t(id==="goal-reached"?"Holding here: your targets are set to maintenance.":id==="goal-way"?"Your goal and your targets point the same way now.":"Goal and targets now match your program.");if(id!=="phase"){delete S.profile.paceAt;roadStart();}}
   else if(act==="balance"){var r=prog?rebalance(prog,S.profile,S.gear):{sets:0,added:0};
     msg=r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added)
       :t("Nothing could be moved without making sessions longer.");}
@@ -193,7 +210,8 @@ function pcFix(id,opt){
   var still=checkPlans().filter(function(x){return x.id===id;})[0];
   if(still){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[id]=JSON.stringify(still.sig);msg+=" "+t("The rest is kept as it is.");}
   saveDB();render();
-  toast(msg,function(){S.goals=before.goals;S.profile.goal=before.goal;if(prog&&before.days)prog.days=before.days;
+  toast(msg,function(){S.goals=before.goals;S.profile.goal=before.goal;
+    [["goalEta",before.eta],["paceAt",before.pace]].forEach(function(x){if(x[1])S.profile[x[0]]=x[1];else delete S.profile[x[0]];});if(prog&&before.days)prog.days=before.days;
     S.pcDismiss=before.dis;if(before.energy)S.energy=before.energy;else delete S.energy;saveDB();render();});}
 /* The weekly check-in's changes (js/engine/checkin.js), each with Undo. A change made
    is left off the check-in for the rest of the week; "Not this week" closes it. */
@@ -468,6 +486,8 @@ function register(){
     /* A change made by hand, kept: it becomes the plan the coach measures from. */
     if(fk&&/^drift-/.test(fk.id)){var bk=JSON.parse(JSON.stringify(S.coachBase||null));rebase(fk.id==="drift-train"?"train":"food");saveDB();render();
       toast(t("Kept: the coach plans from it now."),function(){S.coachBase=bk;saveDB();render();});return;}
+    /* Behind the road and kept: the later date is the plan from here. */
+    if(fk&&fk.id==="road"&&keepLater())return;
     if(fk){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
       toast(t("Kept as it is."),function(){delete S.pcDismiss[fk.id];saveDB();render();});}return;});
   key("pcreset",function(){S.pcDismiss={};S.coachDismiss={};saveDB();render();return;});
@@ -634,8 +654,9 @@ function register(){
       function(){S.goals=gB;saveDB();render();});return;});
   key("chatgoal",function(D){var cgB={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal};
     S.profile.goal=D.chatgoal;var cgM=macroTargets();if(cgM){S.goals.kcal=cgM.kcal;S.goals.p=cgM.p;S.goals.c=cgM.c;S.goals.f=cgM.f;}
+    var cgE=S.profile.goalEta;roadStart();
     saveDB();render();
-    toast(t(cgM?"Goal and targets updated.":"Goal updated. Log your weight and its targets are worked out."),function(){S.goals=cgB.goals;S.profile.goal=cgB.goal;saveDB();render();});return;});
+    toast(t(cgM?"Goal and targets updated.":"Goal updated. Log your weight and its targets are worked out."),function(){S.goals=cgB.goals;S.profile.goal=cgB.goal;if(cgE)S.profile.goalEta=cgE;else delete S.profile.goalEta;saveDB();render();});return;});
   key("cokeep",function(D){var ck=D.cokeep,cb=JSON.parse(JSON.stringify(S.coachDismiss||{}));coachSetAside(ck,14);saveDB();render();
     toast(t("Set aside for two weeks."),function(){S.coachDismiss=cb;saveDB();render();});return;});
   /* A meal plan from the targets, from Food's plan section, and another version of it. */

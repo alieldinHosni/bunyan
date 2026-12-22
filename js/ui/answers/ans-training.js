@@ -34,6 +34,7 @@ import {correctiveFor} from "../../engine/corrective.js";
 import {addDaysISO, nextDayOf, planOn} from "../../engine/dayplan.js";
 import {avoids, limitsOf} from "../../engine/plan.js";
 import {rangeFor} from "../../coach/landmarks.js";
+import {roadLine} from "../road.js";
 import {OPL_NAME, trendSays} from "../facts.js";
 import {words} from "../coachwords.js";
 import {ASK} from "../ask.js";
@@ -260,6 +261,7 @@ function aWeight(a){
   p(a,fill(t("Over the last {n} weeks: {r} a week. For {g}, the plan is {lo} to {hi}."),
     {n:tr.weeks,r:sgn(tr.perWk),g:t(G.label),lo:sgn(tr.kind==="lose"?tr.hi:tr.lo),hi:sgn(tr.kind==="lose"?tr.lo:tr.hi)}));
   p(a,t(trendSays(tr)));
+  var rl=roadLine();if(rl)p(a,rl);
   if(tr.status==="ok")return a;
   /* Before changing a target: is the log the food? */
   var nu=nutrition(14),gk=num(S.goals.kcal);

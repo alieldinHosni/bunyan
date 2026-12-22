@@ -116,9 +116,9 @@ var INTENTS=[
   ["weight",[
     "wazny|wazni msh|mesh|mish beynzel|byenzel|nazel|beyenzel",
     "gaining too|so fast","wazny|wazni",
-    "my weight","scale","weight stuck|same|plateau|stall|not","not losing|dropping","not gaining","weigh|weighed|weigh-in","body weight","plateau","stalled",
+    "goal|target weight","when reach goal|target","my weight","scale","weight stuck|same|plateau|stall|not","not losing|dropping","not gaining","weigh|weighed|weigh-in","body weight","plateau","stalled",
     "lost|gained how much","losing weight","gaining weight",
-    "وزني","الميزان","wazny|wazni","مش بخس|بنزل|بزيد|بتخن","ثابت|واقف","نزلت|زدت كام","وزن ثابت"]],
+    "وزني","الميزان","الوزن المستهدف","هوصل|اوصل هدفي|لهدفي|وزني","wazny|wazni","مش بخس|بنزل|بزيد|بتخن","ثابت|واقف","نزلت|زدت كام","وزن ثابت"]],
   ["protein",[
     "protein","enough protein","how much protein",
     "بروتين","البروتين"]],

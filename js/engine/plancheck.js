@@ -24,6 +24,7 @@ import {learnedDiffers} from "./energy.js";
 import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
 import {LEVELS, rebalance} from "./plan.js";
+import {aboutWeight, forecast, roadDue, roadOptions, when} from "./forecast.js";
 import {causeSays, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
 import {fmtN, num} from "../util.js";
@@ -110,6 +111,25 @@ function checkPlansAll(){
       out.push({id:"protein",area:"food",sev:2,title:t("Protein is low for your goal"),
         why:fill(t("{p} g a day is {k} g per kg. For your goal about {s} g ({gk} g per kg) keeps and builds muscle."),{p:g.p,k:(g.p/w).toFixed(1),s:sug.p,gk:proteinOf(p)}),
         fix:{label:fill(t("Use {s} g"),{s:sug.p}),act:"protein"},sig:[g.p,sug.p]});}
+
+  /* ---- the road to the goal weight (engine/forecast.js, 3.81) ---- */
+  var fr=known&&cur&&num(p.goalW)?forecast():null;
+  if(fr&&fr.kind==="reached"&&aboutWeight()&&Math.abs(cur-td)>=150)
+    out.push({id:"goal-reached",area:"food",sev:2,up:cur>td,title:fill(t("You reached {w}"),{w:fmtW(num(p.goalW))}),
+      why:t("Your weight's trend is there. Eating at maintenance holds it; the training that built it keeps it. Set a new goal weight any time."),
+      fix:{label:t("Hold it here"),act:"phasegoal",goal:"maintain"},sig:[p.goalW]});
+  if(fr&&fr.kind==="against"){
+    var wayG=fr.down?"lose":"gain";
+    out.push({id:"goal-way",area:"food",sev:2,title:t("Your goal weight and your food point different ways"),
+      why:fill(t("{w} is {way} where you are now, but {k} kcal a day does not take you there. Either the goal or the goal weight has to give."),{w:fmtW(num(p.goalW)),way:t(fr.down?"below":"above"),k:fmtN(cur)}),
+      fix:{label:fill(t("Set my goal to {g}"),{g:t(goalOf(wayG).label).toLowerCase()}),act:"phasegoal",goal:wayG},sig:[p.goalW,p.goal]});}
+  if(fr&&fr.kind==="road"&&fr.behind&&roadDue()&&fr.levers.length){
+    var ro=roadOptions(fr),nw=fr.now,late=nw.days!=null?Math.round(fr.slip/7):0;
+    out.push({id:"road",area:"food",sev:2,title:nw.away?t("Your weight is moving away from your goal"):nw.days==null?t("At this pace you stop short of your goal"):fill(t("About {n} weeks behind your goal's road"),{n:late}),
+      why:(nw.level!=null?fill(t("On what you eat now your weight levels off near {w}: a lighter body uses less."),{w:fmtW(nw.level)})+" ":"")
+        +t(fr.why==="floor"?"Your target is already as low as is safe and sensible, so the date moves, not the food.":fr.why==="target"?"You eat close to your target, so the target is what has to move.":fr.why==="eat"?"You eat well off your target, so the target can stay: the eating is what is off.":"Too few days are logged to tell whether the target or the eating is off."),
+      options:ro,head:t(fr.why==="target"?"What brings it closer":"Start here"),
+      fix:{label:ro[0].say,act:"road",opt:ro[0].id},sig:[p.goalW,Math.round((fr.slip||0)/21),fr.why]});}
 
   /* ---- the meal plan against the targets ---- */
   if(hasPlan()&&cur){

@@ -7,10 +7,11 @@ import {optionGives, optionSays} from "../engine/solve.js";
 import {esc} from "../util.js";
 
 function nums(s){return esc(s).replace(/&#?\w+;|[\d.]*\d( → [\d.]*\d)?/g,function(m){return m.charAt(0)==="&"?m:'<span class="num" dir="ltr">'+m+'</span>';});}
-function solutions(list,attr){
-  return '<div class="solv" data-k="solv"><p class="solv-h">'+esc(t(list.length>1?"What I tried, and what works":"What I tried, and what works best"))+'</p>'
+/* head: another heading; an option may bring its own words (say, give). */
+function solutions(list,attr,head){
+  return '<div class="solv" data-k="solv"><p class="solv-h">'+esc(head||t(list.length>1?"What I tried, and what works":"What I tried, and what works best"))+'</p>'
    +list.map(function(o,i){
-      return '<button class="solv-r'+(i?'':' on')+'" data-k="so:'+esc(o.id)+'" '+attr(o)+'><span class="solv-t"><b>'+nums(optionSays(o))+'</b><small>'+nums(optionGives(o))+'</small></span>'
+      return '<button class="solv-r'+(i?'':' on')+'" data-k="so:'+esc(o.id)+'" '+attr(o)+'><span class="solv-t"><b>'+nums(o.say||optionSays(o))+'</b><small>'+nums(o.give||optionGives(o))+'</small></span>'
        +(i?'':'<em class="asrec">'+esc(t("Recommended"))+'</em>')+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")+'</div>';}
 
 export {solutions};

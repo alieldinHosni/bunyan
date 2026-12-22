@@ -7,7 +7,6 @@ import {loadExDB} from "../../data/exercises.js";
 import {importName, ownSlots} from "../../engine/meals.js";
 import {headNow} from "../../engine/head.js";
 import {readInBody} from "../../engine/inbody.js";
-import {readPhoto} from "../../engine/ocr.js";
 import {retarget} from "../../engine/retarget.js";
 import {adoptLibrary, convertDbLoads, fixBodyweightLogs} from "../../engine/logfix.js";
 import {readSplit} from "../../engine/splitparse.js";
@@ -324,7 +323,8 @@ function ibStatus(txt,pct){var el=document.getElementById("ibOcr");if(!el)return
 function ibPhoto(file){
   var my=++OCR,img=V.sd&&V.sd.img;
   ibStatus(t("Reading the photo…"),0);
-  readPhoto(file,function(p){if(my===OCR)ibStatus(t("Reading the photo…"),Math.round(p*100));}).then(function(txt){
+  /* Loaded with the first photo, not at launch (3.81). */
+  import("../../engine/ocr.js").then(function(m){return m.readPhoto(file,function(p){if(my===OCR)ibStatus(t("Reading the photo…"),Math.round(p*100));});}).then(function(txt){
     if(my!==OCR||V.sheet!=="inbody"||(V.sd&&V.sd.img)!==img)return;
     /* What the person pasted or typed meanwhile is theirs: the photo's text goes in
        only where the box is still empty, and is read only when it holds figures. */
