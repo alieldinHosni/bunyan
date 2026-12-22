@@ -14,6 +14,7 @@
    lighter week (started from the card) starts the next block the day after it ends. */
 import {blockAt, LIGHT_RIR, planVolume, setShift, shiftDay} from "../coach/block.js";
 import {featOn} from "./feat.js";
+import {estMinutes} from "./dayplan.js";
 import {isActivity} from "../data/activities.js";
 import {isCompound, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {doseKind, phaseDose, phaseOf} from "./phase.js";
@@ -70,6 +71,22 @@ function shiftNow(date){
   var pv=planVolume(split().days,INFO);
   return setShift(S.sessions,INFO,{start:S.block.start,today:date||today(),days:S.days,planned:pv.planned,freq:pv.freq});}
 
+/* The phase asks for its sets and rests, but the session still has to fit the time the
+   person said they have (3.69: a 45-minute day came to 65 in the heavy phase). The same
+   budget the plan was built to (engine/plan.js: their minutes less the warm-up), or the
+   day's own length if it was made longer on purpose. Over it, a set comes off the
+   exercise with the most, the last of them first, so the day's main lift is the last to
+   give one up, and never below two. */
+function inTime(exs,raw){
+  var m=+((S.profile||{}).mins)||0;if(!m)return exs;
+  var secs=function(l){return l.reduce(function(a,e){return a+(isActivity(e.name)?0:(+e.sets||0)*((+e.rest||75)+35));},0);};
+  var cap=Math.max(Math.max(25,m-8)*60,secs(raw)),over=secs(exs)-cap;
+  while(over>0){var at=-1;
+    exs.forEach(function(e,i){if(isActivity(e.name)||e.timed||(+e.sets||0)<=2)return;if(at<0||e.sets>=exs[at].sets)at=i;});
+    if(at<0)break;
+    exs[at].sets--;over-=(+exs[at].rest||75)+35;}
+  return exs;}
+
 /* A day's exercises as today's block has them: sets moved by the answers, effort set
    by the week. Lighter-week sets are left to the caller, which already thins them
    (deloadSets). Activities and timed holds keep the plan's own prescription. */
@@ -79,14 +96,22 @@ function blockDay(exs,date){
      the workout each exercise is (core, a less stable one, a lift; a jump or a timed hold
      keeps its own); a health condition's range still wins, as it
      keeps to phases 1 and 2, whose ranges it overlaps. Then the answers move sets on top. */
-  var ph=phaseOf(b.block,S.profile),R=rulesFor(S.profile);
+  var ph=phaseOf(b.block,S.profile),R=rulesFor(S.profile),raw=exs;
   exs=exs.map(function(e){var c={};Object.keys(e).forEach(function(k){c[k]=e[k];});
     if(isActivity(c.name)||c.timed||/\b(jumps?|hops?|bounds?|plyo)\b|Hold|Plank|Stretch|SMR/i.test(c.name))return c;
     phaseDose(c,ph,isCompound(c.name),doseKind(c.name,movementOfEx(c.name)));if(R)fitDose(c,R);return c;});
+  exs=inTime(exs,raw);
   var out=b.light?exs:shiftDay(exs,shiftNow(date).shift,INFO);
   out.forEach(function(e){if(!isActivity(e.name)&&!e.timed)e.rir=b.light?LIGHT_RIR:b.rir;});
   return out;}
+/* How long a day of the program takes this week: the sets and rest its workout will ask
+   for (blockDay), not the program's own numbers under them. Every page that says a
+   day's minutes says these (3.69: the day read 30 minutes and its workout took 50). */
+function dayMins(d){
+  /* The block shapes the program being trained; another program, or a template, is its own numbers. */
+  if(d.id&&!(split()&&split().days||[]).some(function(x){return x.id===d.id;}))return estMinutes(d);
+  return asStarted(function(){return estMinutes({ex:blockDay(d.ex||[])});});}
 /* The phase the current block runs, or null when blocks are off. */
 function phaseNow(date){var b=blockNow(date);return b?phaseOf(b.block,S.profile):null;}
 
-export {asStarted, blockDay, blockNow, phaseNow, blocksOn, ensureBlock, offPlanLight, ownWeeks, plannedLight, restartAfter, restartBlock, shiftNow, INFO as BLOCK_INFO};
+export {dayMins, asStarted, blockDay, blockNow, phaseNow, blocksOn, ensureBlock, offPlanLight, ownWeeks, plannedLight, restartAfter, restartBlock, shiftNow, INFO as BLOCK_INFO};

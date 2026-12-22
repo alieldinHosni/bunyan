@@ -14,9 +14,9 @@
    asked for. */
 import {EXDB, exThumb, isCompound, LIB, muscleOf, patternOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
-import {PRESETS} from "../data/splits.js";
-import {avoids, dayMinutes, doseFor, limitsOf, usable} from "./plan.js";
-import {blockDay} from "./blocks.js";
+import {avoids, dayMinutes, doseFor, familiar, limitsOf, usable} from "./plan.js";
+import {asStarted, blockDay} from "./blocks.js";
+import {gaps} from "./coverage.js";
 import {muscleStatus} from "./recovery.js";
 import {S, split, travelGear} from "../state.js";
 import {today} from "../util.js";
@@ -40,50 +40,95 @@ function bestGroup(rd){
   ["legs","push","pull"].forEach(function(g){var v=0;GROUPS[g].forEach(function(m){v+=rd(m);if(rd(m)<100)all=false;});v/=GROUPS[g].length;
     if(v>bv){bv=v;best=g;}});
   return all?"full":best;}
-function rng(seed){var s=(seed>>>0)||1;return function(){s=(s*1103515245+12345)>>>0;return s/4294967296;};}
+/* A pick that depends on the seed, the muscle and which of its exercises it is, and on
+   nothing else: swapping one exercise leaves the others as they were. */
+function roll(seed,m,slot){var h=(seed*2654435761+slot*40503)>>>0;for(var i=0;i<m.length;i++)h=Math.imul(h^m.charCodeAt(i),16777619)>>>0;
+  h^=h>>>15;return (h>>>0)/4294967296;}
 
-var FAM=null;
-function familiar(){if(!FAM){FAM={};PRESETS().forEach(function(p){p.days.forEach(function(d){d.ex.forEach(function(e){FAM[e.name]=1;});});});}return FAM;}
+/* The kinds of kit to use: what was chosen for this workout, else what is at hand. */
+function kitNow(o){return o&&o.gear||travelGear()||S.gear;}
+/* What a day of a program should train (3.69): the muscles the rest of the program
+   leaves shortest (engine/coverage.js gaps, the Coach's own count), at most six. With
+   four days or more there is no need to put the whole body in one: the half that needs
+   it most, a half trained the day before or after waiting its turn, so days filled one
+   after another come out as an upper and lower week. */
+var HALVES=[["Chest","Back","Shoulders","Biceps","Triceps"],["Quads","Hamstrings","Glutes","Calves"]];
+function missing(sp,dayId,some){
+  var g=gaps(sp,dayId,some);
+  if(!some&&sp.days.length>=4){
+    var sc=HALVES.map(function(h){var x=g.filter(function(y){return h.indexOf(y.m)>=0;});
+      return x.reduce(function(a,y){return a+(y.near?0:y.need);},0)/x.length;});
+    return HALVES[sc[1]>sc[0]?1:0].slice();}
+  var need=g.filter(function(x){return x.need>0;});
+  return (need.length>=3?need:g).slice(0,6).map(function(x){return x.m;});}
 
-/* o: {mins 30–90, focus "ready"|"push"|"pull"|"legs"|"full", seed} */
+/* o: {mins, focus "ready"|"missing"|"push"|"pull"|"legs"|"full", ms muscles chosen by
+   hand, gear chosen for this one, seed, skip {name:1} swapped away, list the names
+   as they stand and swap the one to change, sp and day: the
+   program and day it fills, so a day is dosed by the program and nothing repeats}. */
 function generateWorkout(o){
   o=o||{};
-  var mins=Math.max(20,Math.min(120,+o.mins||45)),rd=readiness();
-  var focus=o.focus&&GROUPS[o.focus]?o.focus:bestGroup(rd);
-  var gear=travelGear()||S.gear,lim=limitsOf(S.profile),skilled=/experienced|advanced/.test((S.profile||{}).level||"");
-  var favs=S.favs||[],done={},fam=familiar(),rand=rng(o.seed||1);
+  var mins=Math.max(20,Math.min(120,+o.mins||45)),rd=readiness(),fill=!!(o.sp&&o.day);
+  var focus=o.focus&&(GROUPS[o.focus]||o.focus==="missing"&&fill)?o.focus:bestGroup(rd);
+  var gear=kitNow(o),lim=limitsOf(S.profile),skilled=/experienced|advanced/.test((S.profile||{}).level||"");
+  var favs=S.favs||[],no=S.skip||[],done={},fam=familiar(),seed=o.seed||1,skip=o.skip||{};
   (S.sessions||[]).slice(0,40).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)done[e.name]=1;});});
-  /* The muscles: those of the group that are ready enough (three quarters or more),
-     most recovered first in the group's own order; never none. */
-  var ms=GROUPS[focus].filter(function(m){return rd(m)>=75;});
-  if(!ms.length)ms=GROUPS[focus].slice().sort(function(a,b){return rd(b)-rd(a);}).slice(0,2);
+  /* What the day already holds: its time counts, and it is not chosen again. */
+  var have=fill?(o.sp.days.filter(function(d){return d.id===o.day;})[0]||{ex:[]}).ex:[];
+  /* The muscles: chosen by hand, or the focus's. For now (not a day of the plan), those
+     ready enough, three quarters or more; never none. A program's day is trained on
+     another date, so today's recovery says nothing about it. */
+  var base=o.ms&&o.ms.length?o.ms.slice():focus==="missing"?missing(o.sp,o.day,have.length>0):GROUPS[focus].slice(),ms=base;
+  if(!fill&&!(o.ms&&o.ms.length)){
+    ms=base.filter(function(m){return rd(m)>=75;});
+    if(!ms.length)ms=base.sort(function(a,b){return rd(b)-rd(a);}).slice(0,2);}
   var taken={};
-  function pick(m,compound){
+  have.forEach(function(e){taken[e.name]=1;});
+  function pick(m,compound,slot){
     var c=[];
     LIB.forEach(function(l){var n=l[0],v=EXDB&&EXDB[n];
-      if(!v||taken[n]||l[1]!==m||isActivity(n)||TIMED.test(n)||JUMPY.test(n)||patternOf(n)==="Conditioning"||!usable(n,gear)||avoids(n,lim))return;
+      if(!v||taken[n]||skip[n]||no.indexOf(n)>=0||l[1]!==m||isActivity(n)||TIMED.test(n)||JUMPY.test(n)||patternOf(n)==="Conditioning"||!usable(n,gear)||avoids(n,lim))return;
       /* Only one with its picture (CLAUDE.md: no exercise without an image). */
       if(!exThumb(n))return;
       if(v.d==="Advanced"&&!skilled)return;
       var sc=(fam[n]?4:0)+(favs.indexOf(n)>=0?4:0)+(done[n]?2:0)+(isCompound(n)===compound?3:0)
+        /* With loads at hand, a loaded lift before a body-weight one, as the plan builder
+           picks (engine/plan.js standIn): it can keep getting heavier. */
+        +(v.e!=="Bodyweight"&&(!gear||gear.some(function(k){return k!=="Bodyweight";}))?2:0)
         +(v.d==="Beginner"||v.d==="Intermediate"?1:0)-(/ - |\(/.test(n)?1:0);
       c.push([n,sc]);});
     c.sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1);});
     /* Among the best few, not always the first: another seed, another workout. */
-    var top=c.filter(function(x){return x[1]>=(c[0]?c[0][1]-2:0);}).slice(0,4);
-    var x=top.length?top[Math.floor(rand()*top.length)][0]:null;
-    if(x)taken[x]=1;return x;}
+    var top=c.filter(function(x){return x[1]>=c[0][1]-2;}).slice(0,4);
+    return top.length?top[Math.floor(roll(seed,m,slot)*top.length)][0]:null;}
   function entry(n){var d=doseFor(n);return {name:n,muscle:muscleOf(n),sets:d.sets,lo:d.lo,hi:d.hi,rest:d.rest,rir:d.rir};}
+  /* The time is the workout's own, after this week's phase has set its sets and rests
+     (3.69: 45 minutes asked for came to 50): nothing goes in that takes it over. */
+  function shape(l){l=have.concat(l);if(fill&&o.sp.id!==S.activeProgram)return l;return asStarted(function(){return blockDay(l.map(function(e){return Object.assign({},e);}));});}
   var list=[];
-  /* A round: one exercise for each muscle, compound for the first ones, then a second
-     for the big muscles, until the time is used. */
-  function fits(e){var t2=dayMinutes({ex:list.concat([e])});return t2<=mins+5;}
-  ms.forEach(function(m,i){var n=pick(m,i<2||BIG[m]);if(!n)return;var e=entry(n);if(!list.length||fits(e))list.push(e);else taken[n]=0;});
-  ms.filter(function(m){return BIG[m];}).forEach(function(m){if(dayMinutes({ex:list})>=mins-5)return;
-    var n=pick(m,false);if(!n)return;var e=entry(n);if(fits(e))list.push(e);});
-  if(dayMinutes({ex:list})<mins-8&&rd("Core")>=75){var nc=pick("Core",false);if(nc){var ec=entry(nc);if(fits(ec))list.push(ec);}}
-  /* This week of the block, as a planned day has it. */
-  var shaped=blockDay(list);
-  return {focus:focus,tired:ms.every(function(m){return rd(m)<75;}),mins:dayMinutes({ex:shaped}),targets:ms.map(function(m){return {m:m,pct:rd(m)};}),ex:shaped};}
+  function add(m,compound,slot){var n=pick(m,compound,slot);if(!n)return false;
+    var e=entry(n);if((list.length||have.length)&&dayMinutes({ex:shape(list.concat([e]))})>mins)return false;
+    list.push(e);taken[n]=1;return true;}
+  /* The list as it stands (o.list), one of it changed for another (o.swap): the same
+     muscle and kind of lift, in its place, and nothing else moves. */
+  if(o.list){
+    list=o.list.map(entry);o.list.forEach(function(n){taken[n]=1;});
+    var at=o.swap?o.list.indexOf(o.swap):-1;
+    if(at>=0){skip[o.swap]=1;
+      for(var k=0,nw;k<12&&(nw=pick(muscleOf(o.swap),isCompound(o.swap),0));k++){taken[nw]=1;
+        var tr=list.slice();tr[at]=entry(nw);if(dayMinutes({ex:shape(tr)})<=mins){list=tr;break;}}}
+    ms=list.map(function(e){return e.muscle;}).filter(function(m,i,a){return a.indexOf(m)===i;});}
+  else{
+  /* One exercise for each muscle, compound first for the big ones, then a second for the
+     big muscles, then the core, while there is time. */
+  ms.forEach(function(m,i){add(m,i<2||!!BIG[m],0);});
+  ms.filter(function(m){return BIG[m];}).forEach(function(m){add(m,false,1);});
+  if(!(o.ms&&o.ms.length)&&ms.indexOf("Core")<0&&(fill||rd("Core")>=75))add("Core",false,0);}
+  /* A muscle there was no time or kit for is not claimed as a target. */
+  var hit={};list.forEach(function(e){hit[e.muscle]=1;});
+  var shaped=shape(list),on=ms.filter(function(m){return hit[m];});
+  return {focus:focus,tired:!fill&&on.length>0&&on.every(function(m){return rd(m)<75;}),mins:Math.round(dayMinutes({ex:shaped})),
+    targets:on.map(function(m){return {m:m,pct:rd(m)};}),left:ms.filter(function(m){return !hit[m];}),
+    ex:shaped.slice(have.length),had:have.length,plan:list,gear:gear};}
 
-export {generateWorkout, GROUPS as GEN_GROUPS};
+export {generateWorkout, kitNow, readiness, GROUPS as GEN_GROUPS};

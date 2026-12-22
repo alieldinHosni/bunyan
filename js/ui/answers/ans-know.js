@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: how training works: the knowledge files beside the person's own program (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {dayMins} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, n, p, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -15,7 +16,7 @@ import {topLifts} from "../../engine/stats.js";
 import {S, split} from "../../state.js";
 import {fmtW} from "../../units.js";
 import {num, r1, today} from "../../util.js";
-import {addDaysISO, estMinutes, nextDayOf, planOn} from "../../engine/dayplan.js";
+import {addDaysISO, nextDayOf, planOn} from "../../engine/dayplan.js";
 import {adaptOf} from "../../engine/plan.js";
 import {rangeFor} from "../../coach/landmarks.js";
 import {ELSEWHERE, MUSCLEWORD, lifts, scopeAnswer} from "./route.js";
@@ -90,7 +91,7 @@ function aKWarm(a){var w=KB.warmup();
 function aKDur(a){
   var d=KB.duration(),sp=split(),pl=planOn(sp,today()),day=pl.day&&!pl.rest?pl.day:nextDayOf(sp);
   p(a,fill(t("A session usually runs {lo}–{hi} min; the harder it is, the shorter."),{lo:d.min,hi:d.max})
-    +(day?" "+fill(t("{d} takes about {m} min."),{d:planName(day.name),m:estMinutes(day)}):""));
+    +(day?" "+fill(t("{d} takes about {m} min."),{d:planName(day.name),m:dayMins(day)}):""));
   return src(a,d.src);}
 function aK1RM(a){
   var o=KB.oneRM(),top=topLifts().filter(function(L){return !isActivity(L.name)&&L.w&&bwShare(L.name)<=0;})[0];

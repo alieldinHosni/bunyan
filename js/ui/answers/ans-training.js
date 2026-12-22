@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: why a lift is stuck, the program, tomorrow and the last workout (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {dayMins, blockDay} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, rd, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -29,7 +30,7 @@ import {fmtN, num, pretty, r1, shortd, today} from "../../util.js";
 import {FAT_RANGE, fatBand} from "../../engine/inbody.js";
 import {doseText} from "../dose.js";
 import {correctiveFor} from "../../engine/corrective.js";
-import {addDaysISO, estMinutes, nextDayOf, planOn} from "../../engine/dayplan.js";
+import {addDaysISO, nextDayOf, planOn} from "../../engine/dayplan.js";
 import {avoids, limitsOf} from "../../engine/plan.js";
 import {rangeFor} from "../../coach/landmarks.js";
 import {OPL_NAME, trendSays} from "../facts.js";
@@ -355,10 +356,10 @@ function aMissed(a,q){
       :t("Nothing is lost. Your program is a rotation, so the next workout is simply the one you missed."))+" "+t("Don't try to fit two into one day."));
     if(!d)return act(a,t("Change the day"),{"data-tab":"train"});}
   if(d){
-    var full=estMinutes(d),have=mins||(missed?0:Math.round(full/2/5)*5);
+    var full=dayMins(d),have=mins||(missed?0:Math.round(full/2/5)*5);
     if(have&&have<full){
       var keep=[],used=0;
-      d.ex.forEach(function(e){var m=isActivity(e.name)?(e.min||30):e.sets*((e.rest||75)+35)/60;
+      blockDay(d.ex).forEach(function(e){var m=isActivity(e.name)?(e.min||30):e.sets*((e.rest||75)+35)/60;
         if(used+m<=have||!keep.length){keep.push(e);used+=m;}});
       p(a,fill(t("Today's workout takes about {f} min. In {h}, do these, in order, and skip the rest:"),{f:full,h:have+" "+t("min")}));
       l(a,keep.map(function(e){return exName(e.name)+(isActivity(e.name)?"":" · "+doseText(e));}));
@@ -478,7 +479,7 @@ function aTomorrow(a){
     p(a,t("Tomorrow is a rest day.")+(pl.next?" "+fill(t("Next up after it: {d}."),{d:planName(pl.next.name)}):""));
     return act(a,t("Open Training"),{"data-tab":"train"});}
   var d=pl.day;
-  p(a,fill(t("Tomorrow is {d}: {n} exercises, about {m} min."),{d:planName(d.name),n:d.ex.length,m:estMinutes(d)}));
+  p(a,fill(t("Tomorrow is {d}: {n} exercises, about {m} min."),{d:planName(d.name),n:d.ex.length,m:dayMins(d)}));
   l(a,d.ex.slice(0,6).map(function(e){return exName(e.name)+(isActivity(e.name)?"":" · "+doseText(e));})
     .concat(d.ex.length>6?[fill(t("and {n} more"),{n:d.ex.length-6})]:[]));
   /* A rotation moves on with what is trained; fixed weekdays do not. */

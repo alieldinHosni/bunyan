@@ -26,7 +26,7 @@ function seed(){
   const sessions=[];
   for(let d=2;d<40;d+=3)sessions.push({id:"s"+d,date:iso(d),dayName:"Seed",activeMs:45*6e4,
     entries:lifts.map(([n,m],i)=>({name:n,muscle:m,sets:[1,2,3].map(()=>({w:60+i*20,r:8,rpe:8}))}))});
-  return {v:2,onboarded:true,prefs:{rpe:"last",autorest:true,sound:false,awake:false,splash:false,unit:"kg",lang:"en",anim:false,haptic:false,view:"set",warn:10,
+  return {v:2,onboarded:true,prefs:{rpe:"last",autorest:true,sound:false,awake:false,splash:false,unit:"kg",lang:"en",anim:false,haptic:false,view:"set",warn:10,exgrid:false,
       /* The warm-up is its own screen before the first exercise; the tests about it
          turn it back on. */
       nowarm:true},
@@ -488,12 +488,12 @@ await test("picker (backlog item 5): every row has an ⓘ of its own (44 px, nev
 });
 await test("split builder: build from scratch, set days, fill one, adopt, and it stays saved",async page=>{
   await coach(page,"train","programs");
-  await page.tap('[data-newsplit]');await pause(page);await page.fill('#askv','Test split');await page.tap('[data-askok]');await pause(page,400);
+  await page.tap('[data-newsplit]');await pause(page);await page.fill('#np_n','Test split');await page.tap('[data-npgo="empty"]');await pause(page,400);
   eq(await ev(page,"V.train"),"builder","opens the builder");
   await page.tap('[data-bdays="4"]');await pause(page);
   eq(await page.$$eval(".drow",a=>a.length),4,"four days");
   await page.tap('.drow:nth-child(1) .dmain');await pause(page);
-  await page.tap('.dadd');await pause(page,400);await page.tap('.pkrow >> nth=0');await pause(page,400);
+  await page.tap('.dfill [data-addex]');await pause(page,400);await page.tap('.pkrow >> nth=0');await pause(page,400);
   await page.evaluate(()=>history.back());await pause(page,500);
   eq(await ev(page,"V.train"),"builder","back to the builder");
   await page.tap('[data-reorder]');await pause(page);
@@ -503,6 +503,8 @@ await test("split builder: build from scratch, set days, fill one, adopt, and it
   eq(await ev(page,"(function(){var u=S.programs.find(x=>x.name==='Test split');return [S.activeProgram===u.id,u.days.length,u.days[0].ex.length]})()"),[true,3,1],"active, one copy");
   await coach(page,"train","programs");
   if(await page.$('.card.tdays [data-delsplit]'))throw new Error("a template can be deleted");
+  eq(await page.$$eval("[data-delsplit]",a=>a.length),0,"no ✕ until Edit");
+  await page.tap('[data-reorder="mine"]');await pause(page);
   eq(await page.$$eval("[data-delsplit]",a=>a.length),1,"the active program has no ✕");
   await page.evaluate(async()=>{const s=await import("/js/state.js");const {render}=await import("/js/ui/render.js");s.S.activeProgram=s.S.programs.find(x=>x.name!=="Test split").id;s.saveDB();render();});await pause(page);
   await page.tap('.drow:has-text("Test split") [data-delsplit]');await pause(page);await page.tap('[data-confirmok]');await pause(page);
@@ -626,13 +628,15 @@ await test("builder: switching to weekdays pins the days, and a weekday chip add
   await page.tap('[data-sched="week"]');await pause(page);
   const pinned=await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.ex.length).every(d=>d.wd.length===1)");
   eq(pinned,true,"each training day pinned");
-  const first=await page.$eval('.bkday .bwd button.taken',b=>b.getAttribute("data-wd"));
+  /* On the week board: a weekday with a day on it, opened, and another day put on it too. */
+  await page.tap('.bsched li.on .bsch-t');await pause(page);
+  const first=await page.$eval('.bsch-ds [data-wd][aria-pressed="false"]',b=>b.getAttribute("data-wd"));
   const [id,n]=first.split("|");
   const owners=await ev(page,"(function(){var p=S.programs.find(p=>p.id===S.activeProgram);return p.days.filter(d=>d.wd.indexOf("+n+")>=0).map(d=>d.id)})()");
   await page.tap('[data-wd="'+first+'"]');await pause(page);
   const now=await ev(page,"(function(){var p=S.programs.find(p=>p.id===S.activeProgram);return p.days.filter(d=>d.wd.indexOf("+n+")>=0).map(d=>d.id)})()");
   eq([now.includes(id),owners.every(o=>now.includes(o)),now.length],[true,true,owners.length+1],"the day it was on keeps it; this day has it too");
-  if(!(await page.$('.bwd button.on.two')))throw new Error("a shared weekday is not marked");
+  if(!(await page.$('.bsch-wk li.two')))throw new Error("a shared weekday is not marked");
   await page.tap('[data-wd="'+first+'"]');await pause(page);
   eq(await ev(page,"(function(){var p=S.programs.find(p=>p.id===S.activeProgram);return p.days.filter(d=>d.wd.indexOf("+n+")>=0).map(d=>d.id)})()"),owners,"tapped again: taken off this day only");
 });
@@ -956,24 +960,78 @@ await test("Your own exercise (3.67): name, how it's logged, kit, main and other
     return [m.n,m.k,m.m,m.x,X.kindOf(m.n),X.muscleOf(m.n),X.secondaryOf(m.n),X.LIB.some(l=>l[0]===m.n)];});
   eq(r,["Wall Angel Hold","timed","Shoulders",["Back"],"timed","Shoulders",["Back"],true],"kept, and read as a timed shoulder hold that also works the back");
 });
-await test("Quick workout (3.68): made from recovered muscles, the kit at hand and the limits, pictured lifts only; another one; started outside the plan",async page=>{
+const GL="#sheet .gen-list [data-exdetail]",gnames=page=>page.$$eval(GL,a=>a.map(b=>b.dataset.exdetail));
+await test("Quick workout (3.68, 3.69): recovered muscles, kit and limits kept, pictured lifts only, never over the minutes asked; every muscle shown gets an exercise; add and take off a muscle, choose the kit, swap one and only one, reset; started outside the plan",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.gear=["Dumbbell"];st.S.profile.limits=["knee"];st.saveDB();});
   await tapTab(page,"train");await pause(page,400);
   await page.tap("#app [data-gen]");await pause(page,500);
   const a=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),P=await import("/js/engine/plan.js");
     const names=[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail);
-    return {n:names.length,kit:names.every(n=>P.usable(n,["Dumbbell"])),lim:names.every(n=>!P.avoids(n,["knee"])),pics:names.every(n=>!!X.exThumb(n)),
-      tg:document.querySelectorAll("#sheet .gen-m .bmap").length,names};});
-  eq([a.n>0,a.kit,a.lim,a.pics,a.tg>0],[true,true,true,true,true],"dumbbells or nothing, nothing for the knee, every one pictured: "+a.names.join(", "));
-  await page.tap('#sheet [data-genfocus="push"]');await pause(page,300);
-  eq(await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");return [...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].every(b=>["Chest","Shoulders","Triceps","Core"].indexOf(X.muscleOf(b.dataset.exdetail))>=0);}),true,"push: chest, shoulders, triceps");
-  const before=await page.evaluate(()=>[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail).join());
-  let changed=false;for(let i=0;i<4&&!changed;i++){await page.tap("#sheet [data-genagain]");await pause(page,250);
-    changed=(await page.evaluate(()=>[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail).join()))!==before;}
-  eq(changed,true,"another one is another workout");
-  const want=await page.evaluate(()=>[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail));
-  await page.tap("#sheet [data-genstart]");await pause(page,600);
-  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [!!S.active,S.active&&S.active.dayId,S.active&&S.active.entries.map(e=>e.name)];}),[true,null,want],"started as made, outside the plan's rotation");
+    return {n:names.length,kit:names.every(n=>P.usable(n,["Dumbbell"])),lim:names.every(n=>!P.avoids(n,["knee"])),pics:names.every(n=>!!X.exThumb(n)),names};});
+  eq([a.n>0,a.kit,a.lim,a.pics],[true,true,true,true],"dumbbells or nothing, nothing for the knee, every one pictured: "+a.names.join(", "));
+  for(const m of [20,30,45,60,75]){await page.tap('#sheet [data-genmins="'+m+'"]');await pause(page,150);
+    const x=await page.evaluate(async()=>{const G=(await import("/js/ui/gen.js")).genNow();return [G.mins,G.targets.every(t=>G.ex.some(e=>e.muscle===t.m)),document.querySelectorAll("#sheet .gen-m").length===G.targets.length];});
+    if(x[0]>m)throw new Error(m+" min asked, "+x[0]+" given");eq(x.slice(1),[true,true],m+" min: every target muscle has an exercise");}
+  await page.tap('#sheet [data-genfocus="push"]');await pause(page,250);
+  eq(await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");return [...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].every(b=>["Chest","Shoulders","Triceps","Core"].indexOf(X.muscleOf(b.dataset.exdetail))>=0);}),true,"push");
+  await page.tap("#sheet [data-genaddm]");await pause(page,200);await page.tap('#sheet [data-genput="Biceps"]');await pause(page,250);
+  eq(!!(await page.$('#sheet [data-genrm="Biceps"]')),true,"biceps added");
+  await page.tap('#sheet [data-genrm="Chest"]');await pause(page,250);
+  eq([!!(await page.$('#sheet [data-genrm="Chest"]')),!!(await page.$('#sheet [data-genrm="Biceps"]'))],[false,true],"chest taken off, biceps kept");
+  const b4=await gnames(page);await page.tap("#sheet [data-genswap] >> nth=0");await pause(page,250);const af=await gnames(page);
+  eq([af[0]!==b4[0],JSON.stringify(af.slice(1))===JSON.stringify(b4.slice(1))],[true,true],"one swapped, the others as they were: "+b4[0]+" → "+af[0]);
+  await page.tap("#sheet [data-genkit]");await pause(page,200);await page.tap('#sheet [data-gengear="Dumbbell"]');await pause(page,250);
+  eq([await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");return [...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].every(b=>X.EXDB[b.dataset.exdetail].e==="Bodyweight");}),await ev(page,"S.gear")],[true,["Dumbbell"]],"body weight only for this one; the profile's kit untouched");
+  await page.tap("#sheet [data-genreset]");await pause(page,250);
+  eq([await ev(page,"[V.sd.focus,V.sd.ms,V.sd.gear]"),await page.$("#sheet [data-genreset]")],[["ready",null,null],null],"reset");
+  const want=await gnames(page);
+  await page.tap("#sheet [data-gendo]");await pause(page,600);
+  eq(await ev(page,"[!!S.active,S.active&&S.active.dayId,S.active&&S.active.entries.map(e=>e.name)]"),[true,null,want],"started as made, outside the plan's rotation");
+});
+await test("Filling a day (3.69): an empty day takes what the program is missing, dosed as the program, nothing it has twice; Undo; a new program filled for the days asked",async page=>{
+  await coach(page,"train","programs");
+  await page.tap("[data-newsplit]");await pause(page,300);await page.fill("#np_n","Home four");await page.tap('[data-npdays="4"]');await pause(page,200);
+  eq(await page.inputValue("#np_n"),"Home four","the name stays as the days are picked");
+  await page.tap('[data-npgo="empty"]');await pause(page,400);
+  const id=await ev(page,"V.previewId");
+  const kinds=[];
+  for(let i=0;i<4;i++){await page.tap(".bkday.blank .dmain");await pause(page,300);await page.tap(".dfill [data-genday]");await pause(page,400);
+    await page.tap('#sheet [data-gendo="day"]');await pause(page,400);
+    kinds.push(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,st=await import("/js/state.js"),X=await import("/js/data/exercises.js");const d=st.dayOf(V.dayId);
+      const lo=d.ex.filter(e=>["Quads","Hamstrings","Glutes","Calves"].indexOf(X.muscleOf(e.name))>=0).length;return [d.ex.length>0&&d.ex.every(e=>e.id&&e.sets>0&&e.rest>0),lo>d.ex.length/2?"lower":"upper"];}));
+    await page.tap("[data-back]");await pause(page,400);}
+  eq(kinds.map(k=>k[0]),[true,true,true,true],"each day filled");
+  /* A day with exercises already: the time counts them, and what is added keeps it inside. */
+  await page.tap(".bkday .dmain");await pause(page,300);await page.tap("[data-genday]");await pause(page,300);
+  const more=await page.evaluate(async()=>{const G=await import("/js/ui/gen.js"),V=(await import("/js/ui/view.js")).V,st=await import("/js/state.js"),d=st.dayOf(V.sd.day),g=G.genNow();
+    return [g.had===d.ex.length,g.mins<=V.sd.mins||!g.ex.length,g.ex.every(e=>!d.ex.some(x=>x.name===e.name))];});
+  eq(more,[true,true,true],"the day's own time counted, nothing repeated");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await page.tap("[data-back]");await pause(page,300);
+  eq(kinds.map(k=>k[1]).sort(),["lower","lower","upper","upper"],"filled one after another, an upper and lower week: "+kinds.map(k=>k[1]));
+  eq(await page.evaluate(async(id)=>{const C=await import("/js/engine/coverage.js"),st=await import("/js/state.js");const c=C.coverage(st.S.programs.find(p=>p.id===id));return c.state==="part"||c.list.every(x=>x.sets>0);},id),true,"every main muscle trained");
+  await coach(page,"train","programs");await page.tap("[data-newsplit]");await pause(page,300);await page.fill("#np_n","Two for me");await page.tap('[data-npdays="2"]');await page.tap('[data-npgo="fill"]');await pause(page,500);
+  eq(await ev(page,"(function(){var p=S.programs.find(x=>x.name==='Two for me');return [p.days.length,p.days.every(d=>d.ex.length>0),S.activeProgram===p.id,V.train]})()"),[2,true,false,"builder"],"two days built, in the builder, not active yet");
+});
+await test("One brain (3.69): My program's verdict is the Coach's; a day's minutes are its workout's and inside the time given in every phase; an exercise goes on the day asked, the best fit named",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:45,wd:[]});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
+  await coach(page,"train","program");
+  const v=await page.evaluate(async()=>{const st=await import("/js/state.js"),C=await import("/js/engine/coverage.js"),P=await import("/js/engine/plancheck.js"),W=await import("/js/engine/volume.js"),B=await import("/js/engine/blocks.js");
+    const sp=st.split(),c=C.coverage(sp),w=W.weeklySets(sp),f=P.checkPlansAll().some(x=>x.id==="vol-low");
+    const shown=[...document.querySelectorAll(".bcov-l li em")].map(e=>+e.textContent),over=[];
+    for(let k=0;k<4;k++){st.S.block={start:new Date(Date.now()-k*28*864e5).toISOString().slice(0,10)};sp.days.forEach(d=>{const m=B.dayMins(d);if(m>45)over.push(k+":"+m);});}delete st.S.block;
+    return {same:(c.state==="fix")===f,nums:c.list.every((x,i)=>shown[i]===Math.round((w[x.m]||0)*10)/10),over,rows:shown.length};});
+  eq([v.same,v.nums,v.over,v.rows],[true,true,[],8],"the same verdict, the same sets, no phase past 45 minutes");
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),X=await import("/js/data/exercises.js");const sp=st.split();sp.days.forEach(d=>{d.ex=d.ex.filter(e=>X.muscleOf(e.name)!=="Quads");});st.S.profile.mins=90;st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
+  eq([!!(await page.$(".bcov.st-fix")),/Quads/.test(await page.textContent(".bcov-l li.low"))],[true,true],"without quads and with time to spare: said, with a fix");
+  await page.tap("[data-covfix]");await pause(page,500);
+  eq(await page.evaluate(async()=>{const st=await import("/js/state.js");return ((await import("/js/engine/volume.js")).weeklySets(st.split()).Quads||0)>0;}),true,"Balance it brought quads back");
+  await coach(page,"train","exercises");
+  eq(await page.$$eval(".exmine-c",a=>a.length)>0,true,"your program's exercises first");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Concentration Curls"});});await pause(page,500);
+  await page.tap("#sheet [data-addto]");await pause(page,400);
+  const day=await page.$eval("#sheet .drow:has(.bpill) [data-addtoday]",b=>b.dataset.addtoday);
+  await page.tap('#sheet [data-addtoday="'+day+'"]');await pause(page,400);
+  eq(await page.evaluate(async(d)=>(await import("/js/state.js")).dayOf(d).ex.some(e=>e.name==="Concentration Curls"),day),true,"on the day named best");
 });
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
@@ -1015,8 +1073,10 @@ await test("Minimise (owner, 20 Dec, from the other app): the ⌄ drops the work
 await test("My program edits the active program in place",async page=>{
   await coach(page,"train","program");
   const n=await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.length");
-  await page.tap('.dadd[data-bday]');await pause(page);
-  eq(await ev(page,"[S.programs.find(p=>p.id===S.activeProgram).days.length,V.tab,V.train,V.tplan]"),[n+1,"train","plan","program"]);
+  await page.tap('.dadd[data-bday]');await pause(page,400);
+  eq(await ev(page,"[S.programs.find(p=>p.id===S.activeProgram).days.length,V.tab,V.train,!!document.querySelector('.dfill [data-genday]')&&!!document.querySelector('.dfill [data-addex]')]"),[n+1,"train","day",true],"the new day opens, with its two ways to fill it");
+  await page.tap('[data-back]');await pause(page,400);
+  eq(await ev(page,"[V.train,V.tplan]"),["plan","program"],"and back to the program");
 });
 await test("workout bar: the clock on other tabs, rest counts down there, rest over, and back to the workout",async page=>{
   await startWorkout(page);
@@ -1318,8 +1378,8 @@ await test("One place for each thing: the assessment in Coach AI only, how you f
 });
 /* ---- the name dialog, meals of your own, and a plan ------------------------------------- */
 await test("Name prompt: a rounded dialog with no Name label; a tap outside lowers the keyboard before it closes",async page=>{
-  await coach(page,"train","programs");
-  await page.$eval('[data-newsplit]',e=>e.click());await pause(page,400);
+  await coach(page,"train","program");
+  await page.$eval('[data-renamesplit]',e=>e.click());await pause(page,400);
   if(!(await page.$('.sheet.dlg .dlgbox')))throw new Error("no dialog");
   eq(await page.$$eval('.dlgbox label',a=>a.length),0,"no Name label");
   eq(await page.evaluate(()=>document.activeElement.id),"askv","field focused");
@@ -1327,9 +1387,14 @@ await test("Name prompt: a rounded dialog with no Name label; a tap outside lowe
   eq([!!(await page.$('.sheet.dlg')),await page.evaluate(()=>document.activeElement.id)],[true,""],"first tap only lowers the keyboard");
   await page.mouse.click(6,420);await pause(page,400);
   eq(!!(await page.$('.sheet.dlg')),false,"second tap closes");
-  await page.$eval('[data-newsplit]',e=>e.click());await pause(page,400);
+  await page.$eval('[data-renamesplit]',e=>e.click());await pause(page,400);
   await page.fill('#askv','My Split');await page.keyboard.press("Enter");await pause(page,400);
-  eq(await ev(page,"S.programs[S.programs.length-1].name"),"My Split","Enter creates");
+  eq(await ev(page,"S.programs.find(p=>p.id===S.activeProgram).name"),"My Split","Enter saves");
+  /* A new program's sheet the same: the first tap outside keeps the sheet and the name. */
+  await coach(page,"train","programs");await page.$eval('[data-newsplit]',e=>e.click());await pause(page,400);
+  await page.tap("#np_n");await page.fill("#np_n","Winter");
+  await page.mouse.click(6,120);await pause(page);
+  eq([await page.inputValue("#np_n"),await page.evaluate(()=>document.activeElement.id)],["Winter",""],"the first tap outside only lowers the keyboard");
 });
 await test("Food: no Now label; Add Food goes to the meal after the last one logged",async page=>{
   await page.evaluate(async()=>{const s=await import("/js/state.js"),u=await import("/js/util.js");
@@ -3081,10 +3146,8 @@ await test("Covers: a program of your own gets a cover drawn from its week",asyn
   await page.evaluate(async()=>{const st=await import("/js/state.js");
     st.S.programs.push({id:"mine1",name:"Mine",schedule:"cycle",days:[{id:"a",name:"A",wd:[],ex:[{id:"1",name:"Push-Up",sets:3,lo:8,hi:12},{id:"2",name:"Pullups",sets:3,lo:5,hi:8}]},{id:"b",name:"Rest",wd:[],ex:[]}]});st.saveDB();});
   await coach(page,"train","programs");
-  const r=await page.$$eval(".drow-cov svg",a=>a.map(s=>[s.querySelectorAll(".pc-t").length,s.querySelectorAll(".pc-b").length,s.querySelectorAll(".pc-r").length]));
-  eq(r[r.length-1],[1,1,1],"one day of two exercises (a top course and one below), one rest day");
-  const c=await page.$eval(".drow-cov .pc-t",e=>getComputedStyle(e).fill);
-  eq(c,"rgb(217, 16, 45)","its top course is Red's accent");
+  const r=await page.evaluate(()=>[...document.querySelectorAll(".bsp")].map(b=>[b.querySelectorAll(".drow-cov .bmap").length,b.querySelectorAll(".drow-cov .bmap .h1,.drow-cov .bmap .h2,.drow-cov .bmap .h3,.drow-cov .bmap .h4").length>0,b.classList.contains("on")]));
+  eq([r.length>=2,r[0][2],r.every(x=>x[0]===2&&x[1])],[true,true,true],"the active one first; each drawn front and back, lit by the muscles its week trains");
 },{prefs:{palette:"red"}});
 /* ---- training blocks (js/coach/block.js, js/engine/blocks.js) ---- */
 const blockAt=(page,start)=>page.evaluate(async st=>{const s=await import("/js/state.js");s.S.block={start:st};s.saveDB();
@@ -7302,7 +7365,8 @@ await test("Schedule: one card — the choice with icons, then the week it makes
     return {want,got,line:document.querySelector("#app .dsub").textContent,names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
   eq(wk.got,wk.want,"each weekday shows the numbers of the days on it");
   eq(wk.line.split(", ").sort(),wk.names.split(", ").sort(),"the page line names every weekday the same way, in full (it said “Mon, Wednesday, Saturday”)");
-  if(!/two days the same weekday|another day already has/.test(await page.textContent('.bsched .bsch-n')))throw new Error("no line on two sessions a day");
+  await page.tap('.bsched li .bsch-t');await pause(page,300);
+  if(!/Two on one day are two sessions/.test(await page.textContent('.bsched .bsch-pk')))throw new Error("no line on two sessions a day");
 });
 await test("Progress views (owner, 20 Dec: Overview ↔ Strength and Strength ↔ Habits bounced the bar): every view's first card starts at the same height under the held header",async page=>{
   await tapTab(page,"progress");await pause(page,500);

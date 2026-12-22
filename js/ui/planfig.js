@@ -1,0 +1,72 @@
+/* Bunyan — a program and its days, drawn (3.69; owner, 23 Dec: drawings with "an actual
+   use"). The app's own figure, lit from the numbers, so a glance says what words would:
+   - a day: the muscles it trains, the most worked fullest;
+   - a program: each muscle by how near the week brings it to its range (engine/coverage.js,
+     the Coach's own count), so a dark place on the body is a gap in the plan;
+   - the coverage card: the same body beside its sets a week, the verdict, and the one tap
+     that fixes it when there is room to. */
+import {t, tm} from "../i18n/dict.js";
+import {isActivity} from "../data/activities.js";
+import {muscleOfEntry} from "../data/exercises.js";
+import {bodyView} from "../data/bodymap.js";
+import {coverage} from "../engine/coverage.js";
+import {weeklySets} from "../engine/volume.js";
+import {S} from "../state.js";
+import {esc, r1} from "../util.js";
+
+/* A day's sets by main muscle, most first. */
+function dayMuscles(d){
+  var c={};(d.ex||[]).forEach(function(e){if(isActivity(e.name))return;var m=muscleOfEntry(e);if(m&&m!=="Other")c[m]=(c[m]||0)+(+e.sets||1);});
+  return Object.keys(c).sort(function(a,b){return c[b]-c[a];}).map(function(m){return {m:m,n:c[m]};});}
+function dayWords(d,n){
+  return dayMuscles(d).slice(0,n||3).map(function(x){return tm(x.m).trim();}).join(S.prefs&&S.prefs.lang==="ar"?"، ":", ");}
+function dayLit(d){var l=dayMuscles(d),mx=l.length?l[0].n:1,lit={};l.forEach(function(x){lit[x.m]=x.n>=mx*.6?"p":"s";});return lit;}
+var BACKS={Back:1,Triceps:1,Hamstrings:1,Glutes:1,Calves:1};
+/* A day of one half of the body is drawn as that half, close up, so the muscles read at
+   the size of a list row; a whole-body day is the whole figure. one: only the side that
+   shows more of it (the week's columns). */
+var LOWER={Quads:1,Hamstrings:1,Glutes:1,Calves:1,Adductors:1};
+function dayFig(d,one){
+  var lit=dayLit(d),b=0,f=0,lo=0,up=0;dayMuscles(d).forEach(function(x){if(BACKS[x.m])b+=x.n;else f+=x.n;
+    if(LOWER[x.m])lo+=x.n;else if(x.m!=="Core")up+=x.n;});
+  var half=lo+up>0?(lo>=(lo+up)*.8?"legs":up>=(lo+up)*.8?"upper":""):"",c=half?"pfig-h":"pfig-b";
+  return '<span class="pfig'+(one?' one':'')+'" aria-hidden="true">'+(one?bodyView(lit,b>f?"b":"f",half,"",c)
+    :bodyView(lit,"f",half,"",c)+bodyView(lit,"b",half,"",c))+'</span>';}
+/* sp's muscles by sets a week against the bottom of the range (or, for a goal with no
+   range, against its own most trained muscle). */
+function progLit(sp,lo){
+  var w=weeklySets(sp),mx=0,lit={};Object.keys(w).forEach(function(m){mx=Math.max(mx,w[m]);});
+  Object.keys(w).forEach(function(m){if(w[m]>0)lit[m]=Math.max(.12,Math.min(1,w[m]/(lo||mx)));});return lit;}
+function progFig(sp,cls){var lit=progLit(sp,(coverage(sp).range||[0])[0]);
+  return '<span class="pfig'+(cls?" "+cls:"")+'" aria-hidden="true">'+bodyView(lit,"f","","","pfig-b")+bodyView(lit,"b","","","pfig-b")+'</span>';}
+
+function names(l){var s=l.map(function(m){return tm(m).trim().toLowerCase();}),ar=S.prefs&&S.prefs.lang==="ar";
+  var x=s.length<2?s.join(""):s.slice(0,-1).join(ar?"، ":", ")+(ar?" و":" "+t("and")+" ")+s[s.length-1];
+  return x.charAt(0).toUpperCase()+x.slice(1);}
+/* The verdict in one line and the reason in another. */
+function covSays(c,sp){
+  /* More than four names is a wall: the list beside the figure has them. */
+  var who=c.low.length>4?t("Most muscles"):names(c.low),nd=(sp.days||[]).filter(function(d){return d.ex.length;}).length,mn=+((S.profile||{}).mins)||0;
+  if(c.state==="ok")return [t("Every main muscle is covered"),""];
+  if(c.state==="part")return [t("Taking shape"),t(c.open===1?"One day is still empty. {m}: still light.":"{k} days are still empty. {m}: still light.").replace("{k}",c.open).replace("{m}",who)];
+  if(c.state==="fix")return [t("There's room for more"),t("{m}: light for your goal.").replace("{m}",who)];
+  if(c.state==="full")return [t("Not everything fits"),t(mn?"{m}: light for your goal. {d} sessions of {n} min can't cover it all; longer ones or another day would.":"{m}: light for your goal. A longer session or another day would cover them.").replace("{m}",who).replace("{d}",nd).replace("{n}",mn)];
+  if(c.state==="light")return [t("Kept light on purpose"),t("Stress or short sleep: the plan asks for less until that eases.")];
+  return [t("What your week trains"),""];}
+function covCard(sp,o){
+  o=o||{};var c=coverage(sp);if(c.state==="none")return "";
+  var s=covSays(c,sp),top=c.range?c.range[1]:Math.max.apply(null,c.list.map(function(x){return x.sets;}).concat([1]));
+  var lit=progLit(sp,(c.range||[0])[0]);
+  return '<section class="bcov st-'+c.state+'" data-k="bcov" aria-label="'+esc(s[0])+'"><div class="bcov-h"><h2 class="tsec-h">'+esc(s[0])+'</h2>'
+   +(s[1]?'<p>'+esc(s[1])+'</p>':'')+'</div>'
+   +'<div class="bcov-b"><span class="bcov-f" aria-hidden="true">'+bodyView(lit,"f","","","pfig-b")+bodyView(lit,"b","","","pfig-b")+'</span>'
+   +'<ul class="bcov-l">'+c.list.map(function(x){var low=c.low.indexOf(x.m)>=0;
+      return '<li class="'+(low?'low':'')+'"><span>'+esc(tm(x.m))+'</span><i class="bcov-t"'+(c.range?' style="--lo:'+Math.round(c.range[0]/top*100)+'%"':'')+' aria-hidden="true"><b style="width:'+Math.min(100,Math.round(x.sets/top*100))+'%"></b></i>'
+       +'<em class="num">'+r1(x.sets)+'</em></li>';}).join("")+'</ul></div>'
+   +'<p class="bcov-n">'+esc(c.range?t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule.").replace("{a}",c.range[0]).replace("{b}",c.range[1])
+      :t("Hard sets a week, for each muscle."))+'</p>'
+   +(c.state==="fix"&&o.fix?'<button class="btn" data-covfix="'+esc(sp.id)+'">'+esc(t("Balance it"))+'</button>':'')
+   +(c.state==="full"&&o.fix&&sp.id===S.activeProgram?'<button class="btn g" data-setupstep="week">'+esc(t("Change my days or time"))+'</button>':'')
+   +'</section>';}
+
+export {covCard, dayFig, dayMuscles, dayWords, progFig};

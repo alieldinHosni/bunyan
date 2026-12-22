@@ -3,6 +3,10 @@
 import {exBar, muscleRail} from "./exfilters.js";
 import {vNewEx} from "./newex.js";
 import {vGen} from "./gen.js";
+import {vNewProg} from "./newprog.js";
+import {dayFig} from "./planfig.js";
+import {bestDayFor} from "../engine/coverage.js";
+import {dayMins} from "../engine/blocks.js";
 import {chat, wanted} from "./chatload.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
@@ -83,7 +87,7 @@ function histRows(nm3){
   return b;}
 
 /* ============================================================ sheets */
-var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
+var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",newprog:"Training",addto:"Exercise",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
   backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",set_meals:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",
   set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
@@ -516,6 +520,16 @@ function vSheet(){
      the last weigh-in. Removing it is a button here, never a zero. */
   else if(V.sheet==="newex")b=vNewEx();
   else if(V.sheet==="gen")b=vGen();
+  else if(V.sheet==="newprog")b=vNewProg();
+  /* Which day an exercise goes on: the one that trains its muscle with the most room is
+     named (engine/coverage.js bestDayFor); any other is a tap too. */
+  else if(V.sheet==="addto"){
+    var nA=V.sd.name,spA=split(),bd=spA&&bestDayFor(spA,nA,dayMins);
+    b='<h2>'+esc(t("Add to which day?"))+'</h2><p class="tiny addto-n">'+esc(exName(nA))+'</p><div class="drows">'
+     +(spA?spA.days:[]).map(function(d){var has=d.ex.some(function(e){return e.name===nA;});
+       return '<div class="drow" data-k="at:'+d.id+'"><button class="dmain" data-addtoday="'+d.id+'"'+(has?' disabled':'')+'>'+dayFig(d)
+        +'<span class="dtext"><span class="drow-n">'+esc(planName(d.name))+'</span><span class="drow-s">'+(has?esc(t("Already in it")):d.ex.length?'<span>~<span class="num">'+dayMins(d)+'</span> '+esc(t("min"))+'</span>':esc(t("Empty")))+'</span></span>'
+        +(bd&&bd.id===d.id?'<span class="bpill">'+esc(t("Best fit"))+'</span>':'')+'</button></div>';}).join("")+'</div>';}
   else if(V.sheet==="wgoal"){
     var gw0=num(S.profile.goalW),gfrom=gw0||lastWeight()||num(S.profile.weight);
     b='<h2 style="margin-bottom:var(--s4)">'+esc(t("Goal weight"))+'</h2>'
@@ -932,8 +946,14 @@ function vSheet(){
        was and picks there, so every way the picker adds or swaps is the one used. */
     if(V.sd.ret&&V.sd.ret.s==="exercise"){var rdD=V.sd.ret.d||{};
       b+='<button class="btn exd-add" data-pkadd="'+esc(nD)+'">'+esc(t(rdD.replace||rdD.swaplive?"Swap for this":"Add to workout"))+'</button>';}
-    else if(!S.active&&dayOf(V.dayId))
+    else if(!S.active&&V.tab==="train"&&V.train==="day"&&dayOf(V.dayId)&&!V.sd.ret)
       b+='<button class="btn exd-add" data-pickex="'+esc(nD)+'">'+t("Add to workout")+'</button>';
+    /* From anywhere else, it asks which day (3.69: it used to add to whichever day was
+       opened last, unseen), and says when the program already has it. */
+    else if(!S.active&&!V.sd.ret&&split()&&V.tab==="train"&&!isActivity(nD)){
+      var onD=split().days.filter(function(x){return x.ex.some(function(e){return e.name===nD;});}).map(function(x){return planName(x.name);});
+      b+=(onD.length?'<p class="exd-on">'+esc(t("In your program: {d}").replace("{d}",onD.join(S.prefs.lang==="ar"?"، ":", ")))+'</p>':'')
+       +'<button class="btn exd-add" data-addto="'+esc(nD)+'">'+esc(t("Add to my program"))+'</button>';}
     var aboutD=b;b="";
     /* Progress (owner, 20 Dec: an empty tab for pull-ups, done at body weight): four figures
        from every session of it — the estimated max (Epley, capped at 12 reps, counting body

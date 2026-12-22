@@ -14,8 +14,8 @@ import {S, split} from "../../state.js";
 import {fmtW} from "../../units.js";
 import {fmtN, num, today} from "../../util.js";
 import {doseText} from "../dose.js";
-import {blockDay, blockNow} from "../../engine/blocks.js";
-import {estMinutes, nextDayOf, planOn} from "../../engine/dayplan.js";
+import {blockDay, blockNow, dayMins} from "../../engine/blocks.js";
+import {nextDayOf, planOn} from "../../engine/dayplan.js";
 import {swapAdvice} from "../../engine/recovery.js";
 import {simpleFacts} from "../facts.js";
 import {words} from "../coachwords.js";
@@ -49,7 +49,7 @@ function aToday(a,q){
     if(pl.next&&pl.next.ex.length)act(a,t("Train anyway")+" · "+planName(pl.next.name),{"data-startday":pl.next.id});
     return a;}
   var d=pl.day,ex=d.ex.filter(function(e){return !isActivity(e.name);});
-  p(a,fill(t("Today is {d}: {n} exercises, about {m} min."),{d:planName(d.name),n:d.ex.length,m:estMinutes(d)}));
+  p(a,fill(t("Today is {d}: {n} exercises, about {m} min."),{d:planName(d.name),n:d.ex.length,m:dayMins(d)}));
   /* Most of it on muscles trained yesterday, with a fresh day in the program: said, and
      offered (js/engine/recovery.js), as Training's card does. */
   var rs=null;try{rs=swapAdvice(sp,now,pl);}catch(e){rs=null;}

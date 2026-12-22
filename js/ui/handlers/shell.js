@@ -19,7 +19,7 @@ import {has, key, on} from "./registry.js";
 function register(){
   ACT.dropsheet=function(){closeSheet();};
   on(function(D,el){return D.stop!==undefined&&!el.matches("button");},function(D,el,ev,cx){
-    if(cx.typingAsk&&ev.target.id!=="askv")document.activeElement.blur();
+    if(cx.typingAsk&&!/^(askv|np_n|nx_n)$/.test(ev.target.id))document.activeElement.blur();
     return;});
   has("close",function(D,el,ev,cx){
     if(cx.typingAsk&&!el.matches("button")){document.activeElement.blur();return;}

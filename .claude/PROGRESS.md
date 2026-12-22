@@ -6681,3 +6681,40 @@ your program (one source of truth).
   `startGenerated` with `dayId:null`, so the rotation is untouched.
 - Tests: "Exercises (3.66)", "Your own exercise (3.67)", "Quick workout (3.68)"; two
   older tests now look for `.mrail` instead of `.libfilters`.
+
+## The plan pages rebuilt around one verdict (3.69, owner 23 Dec)
+
+Owner, on 3.66–3.68: "I sent 41 screenshots … and all I get is this?" and: every page
+where it should be, no contradictions, "like one brain control everything". The flow in
+the screenshots was walked against Bunyan's My program / Programs / Exercises.
+
+**One brain**
+- `js/engine/coverage.js`: what a program covers (`coverage`: none/free/ok/part/fix/full/
+  light), the gaps a day should fill (`gaps`), the day an exercise belongs on
+  (`bestDayFor`). Same counts and ranges as the Coach's `vol-low` finding.
+- **Prescription change:** the block's phase now respects the session length given
+  (`blocks.js inTime`). It rewrote sets and rest after the plan was fitted: 45-minute
+  strength days came to 65 in phase 3, 30-minute ones to 45. Over the budget (minutes
+  less the 8-minute warm-up, or the day's own length if longer) a set comes off the
+  exercise with the most, last first, never below two. Checked over 96 profiles × phases.
+- `blocks.js dayMins(d)`: a day's minutes as its workout will take this week; used by
+  every page and the chat instead of `estMinutes`. A program not being trained, or a
+  template, uses its own numbers.
+
+**Pages** (`js/ui/planfig.js` draws a day, a program and the coverage card)
+- My program: the week once, at the top (weekday → tray of days; the seven chips under
+  each day are gone), coverage card with Balance it / Change my days or time, days drawn.
+- A new day opens at once with "Fill it for me" and "Pick exercises".
+- Programs: active first, drawn by muscles, ✕ only under Edit, best template with its
+  reason (`splitCandidates`), templates filtered by days, preview with coverage.
+- Create (`js/ui/newprog.js`): name, days, filled by the plan builder or empty.
+- Exercises: your program's first; ordered by favourite, done, programmed, familiar; grid by
+  default; + creates one; an exercise's page adds it to a chosen day (it used to add to the
+  last opened day, unseen).
+- Generator: fills a program day with what is missing (halves from four days up), muscles
+  added/taken off, kit for this one, swap one, reset; never over the minutes asked, and a
+  muscle with no exercise is not shown as a target.
+
+Not taken from the screenshots, and why: video on a custom exercise, assisted (−kg) and
+distance types (the set card has no such record), and ~40 single muscles (the volume and
+recovery models work on groups).

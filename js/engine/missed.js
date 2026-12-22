@@ -14,7 +14,8 @@ import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {S, split} from "../state.js";
 import {num, today} from "../util.js";
-import {addDaysISO, estMinutes, planOn} from "./dayplan.js";
+import {addDaysISO, planOn} from "./dayplan.js";
+import {dayMins} from "./blocks.js";
 import {doseFor} from "./plan.js";
 import {pinnedOn, weekDates} from "./schedule.js";
 
@@ -48,7 +49,7 @@ function missedNow(){
     else{var pl=planOn(sp,iso);d=pl.rest?null:pl.day;}
     if(!d||!d.ex.length)return {date:iso,dayId:null,name:"",ex:[],done:false,load:{},mins:0};
     var all=d.ex.concat(iso>=now?addsOn(iso,d.id):[]);
-    return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:loadOf(all),mins:estMinutes({ex:all})};});
+    return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:loadOf(all),mins:dayMins({ex:all})};});
   return rebalanceWeek({today:now,days:days,handled:S.missedDone||{},budget:Math.max(25,(num(p.mins)||60)-8),
     addMin:function(n,sets){var e=doseFor(n,p);return sets*((e.rest||90)+35)/60;},info:INFO});}
 

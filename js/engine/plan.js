@@ -560,8 +560,9 @@ function builtProgram(p,gear){
   plan.schedule="week";plan.days.forEach(function(d,i){d.wd=[w.days[i].wd];});
   plan.built={targets:w.targets,freq:w.freq};
   return plan;}
-function generatePlan(id){
-  var p=S.profile, L=LEVELS[p.level]||LEVELS.some, G=goalOf(p.goal);
+/* p0: a profile to build for other than the saved one (a new program of so many days). */
+function generatePlan(id,p0){
+  var p=p0||S.profile, L=LEVELS[p.level]||LEVELS.some, G=goalOf(p.goal);
   id=id||BUILT;
   var base=id===BUILT?null:PRESETS().filter(function(x){return x.id===id;})[0];
   var plan=base?makeProgram(base):builtProgram(p,S.gear);
@@ -581,4 +582,4 @@ function buildPlan(id){
 }
 
 
-export {adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
