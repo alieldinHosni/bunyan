@@ -30,6 +30,8 @@ var TIMED=/Hold|Plank|Wall Sit|Balance|Isometric|Stretch|Dead Hang|L-Sit|Carry|F
    the goals that call for them, first and fully rested. */
 var JUMPY=/\b(jumps?|hops?|bounds?|plyo|burpees?|sprints?)\b/i;
 
+/* As the recovery card has it (coach/recovery.js LOW, shown in tens): past its day of rest. */
+var OK=70;
 function readiness(){
   var r={};try{muscleStatus(split(),today()).list.forEach(function(x){r[x.m]=x.pct;});}catch(e){}
   return function(m){return r[m]==null?100:r[m];};}
@@ -76,11 +78,11 @@ function generateWorkout(o){
   /* What the day already holds: its time counts, and it is not chosen again. */
   var have=fill?(o.sp.days.filter(function(d){return d.id===o.day;})[0]||{ex:[]}).ex:[];
   /* The muscles: chosen by hand, or the focus's. For now (not a day of the plan), those
-     ready enough, three quarters or more; never none. A program's day is trained on
+     ready enough: past the rest rule and most of the way back; never none. A program's day is trained on
      another date, so today's recovery says nothing about it. */
   var base=o.ms&&o.ms.length?o.ms.slice():focus==="missing"?missing(o.sp,o.day,have.length>0):GROUPS[focus].slice(),ms=base;
   if(!fill&&!(o.ms&&o.ms.length)){
-    ms=base.filter(function(m){return rd(m)>=75;});
+    ms=base.filter(function(m){return rd(m)>=OK;});
     if(!ms.length)ms=base.sort(function(a,b){return rd(b)-rd(a);}).slice(0,2);}
   var taken={};
   have.forEach(function(e){taken[e.name]=1;});
@@ -123,11 +125,11 @@ function generateWorkout(o){
      big muscles, then the core, while there is time. */
   ms.forEach(function(m,i){add(m,i<2||!!BIG[m],0);});
   ms.filter(function(m){return BIG[m];}).forEach(function(m){add(m,false,1);});
-  if(!(o.ms&&o.ms.length)&&ms.indexOf("Core")<0&&(fill||rd("Core")>=75))add("Core",false,0);}
+  if(!(o.ms&&o.ms.length)&&ms.indexOf("Core")<0&&(fill||rd("Core")>=OK))add("Core",false,0);}
   /* A muscle there was no time or kit for is not claimed as a target. */
   var hit={};list.forEach(function(e){hit[e.muscle]=1;});
   var shaped=shape(list),on=ms.filter(function(m){return hit[m];});
-  return {focus:focus,tired:!fill&&on.length>0&&on.every(function(m){return rd(m)<75;}),mins:Math.round(dayMinutes({ex:shaped})),
+  return {focus:focus,tired:!fill&&on.length>0&&on.every(function(m){return rd(m)<OK;}),mins:Math.round(dayMinutes({ex:shaped})),
     targets:on.map(function(m){return {m:m,pct:rd(m)};}),left:ms.filter(function(m){return !hit[m];}),
     ex:shaped.slice(have.length),had:have.length,plan:list,gear:gear};}
 

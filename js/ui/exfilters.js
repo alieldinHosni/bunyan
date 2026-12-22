@@ -32,7 +32,7 @@ function muscleFig(m,cls){
 function readyMap(){
   var r={};try{muscleStatus(split(),today()).list.forEach(function(x){r[x.m]=x.pct;});}catch(e){}
   return r;}
-function tone(p){return p>=75?"mid":"low";}
+function tone(p){return p>=70?"mid":"low";}
 
 function muscleRail(withFav){
   var rd=readyMap(),h='<div class="mrail" role="group" aria-label="'+esc(t("Muscle"))+'" data-k="mrail">';

@@ -9,11 +9,22 @@
    one day of rest between sessions that stress the same muscles. So a muscle trained
    hard on a day is ready two days later, and not the day after: that day is the rest
    the rule asks for (owner, 2 Nov: Full A the day after Full A was let through when the
-   day after counted as half-way there). How tired it is depends on how much it did: a muscle that only helped (half a set
-   for each set it assisted, as the app counts everywhere) or did a couple of sets is
-   less tired than one that did a full session's work. FULL is the dose taken as a full
-   session for one muscle; it is the app's modelling choice, not a figure from a source,
-   so nothing shows it as one: readiness is said in words ("fresh", "one day of rest").
+   day after counted as half-way there). How tired it is depends on how much it did, and it comes back over the days (3.70;
+   owner, 23 Dec: "dynamic and actually change based on the load"). Before, four sets
+   counted the same as fourteen, and a muscle sat at one number for two days and then
+   jumped to ready.
+
+   What each part rests on:
+   - the dose: a hard set counts one for its main muscle and half for those it helps, as
+     everywhere in the app; an easy set (RPE 6 or less) half, a set to failure (RPE 10)
+     one and a half: training to failure slowed recovery by 24–48 h against the same work
+     short of it (Morán-Navarro et al. 2017, Eur J Appl Physiol, 10 trained men);
+   - the length: the book's day of rest (ready on the second day) up to about five sets,
+     rising to a third day at eight: eight sets of ten still held strength down at 72 h
+     (Bartolomei et al. 2017, Eur J Appl Physiol, 12 trained men);
+   - the shape between those points (how deep a dose goes, and that most of the coming
+     back is late, so the day after is still a rest day) is the app's modelling choice.
+   So the figure is an estimate and is shown as one, in tens. Sessions add up.
    Soreness the person logged on the recovery sheet (7 or more out of 10, in the last
    two days) holds back every muscle they trained in that time.
 
@@ -25,18 +36,30 @@
    as arguments. */
 import {dayNo, infoOf, num, workSets} from "./util.js";
 
-var REST_DAYS=2,FULL=4,SORE=7,SORE_HOLD=0.5;
+var REST_DAYS=2,SORE=7,SORE_HOLD=0.5;
+/* How tired a dose leaves a muscle the day it is done (0..1): two sets half, four three
+   quarters, eight nearly all. */
+function depth(sets){return 1-Math.pow(2,-sets/2);}
+/* Days until it is ready again: two by the rule, three from eight hard sets. */
+function daysFor(sets){return REST_DAYS+Math.max(0,Math.min(1,(sets-5)/3));}
+/* What is left of it after so many days. Past the book's day of rest a muscle may be
+   trained again however heavy the session was: what remains is shown, but never tips
+   a muscle into too soon (LOW; readiness), or the coach would argue with the rule its own
+   plans are built on. Jumps are the exception the book makes (min: LONG_DAYS). */
+function left(sets,ago,min){var D=Math.max(daysFor(sets),min||0);if(ago>=D)return 0;
+  return depth(sets)*(1-Math.pow(ago/D,2));}
 /* A day is worth swapping when most of its planned work lands on muscles still tired,
    and another day of the program would be clearly fresher. */
 var LOW=0.65,BETTER=0.25;
 
 /* Hard sets per muscle in one session: a working set counts in full for its main muscle
-   and half for those it also works; a set logged at RPE 6 or easier counts half. */
+   and half for those it also works; a set logged at RPE 6 or easier counts half,
+   one at RPE 10 one and a half. */
 function loadOf(s,I){
   var m={};
   (s.entries||[]).forEach(function(e){
     if(I.activity(e.name))return;
-    var n=0;workSets(e).forEach(function(x){n+=num(x.rpe)&&num(x.rpe)<=6?0.5:1;});
+    var n=0;workSets(e).forEach(function(x){var r=num(x.rpe);n+=!r?1:r<=6?0.5:r>=10?1.5:1;});
     if(!n)return;
     var main=e.muscle||I.muscle(e.name);
     m[main]=(m[main]||0)+n;
@@ -58,19 +81,18 @@ function longOf(s,I,novice){
   var out={};Object.keys(jumped).forEach(function(m){if(novice||heavy[m])out[m]=1;});
   return out;}
 function readiness(sessions,today,info,sore,o){
-  var I=infoOf(info),t=dayNo(today),tired={},novice=!!(o&&o.novice);
+  var I=infoOf(info),t=dayNo(today),tired={},older={},novice=!!(o&&o.novice);
   (sessions||[]).forEach(function(s){
     var ago=t-dayNo(s.date);
     if(ago<0||ago>=LONG_DAYS)return;
-    var long=ago>=REST_DAYS?longOf(s,I,novice):null;
-    if(long&&!Object.keys(long).length)return;
-    /* The day of the session and the day after are both inside the rest the rule asks
-       for; from the second day on, the muscle is ready. */
-    var load=loadOf(s,I),left=1;
+    var long=longOf(s,I,novice),load=loadOf(s,I);
     Object.keys(load).forEach(function(mu){
-      if(long&&!long[mu])return;
-      var f=Math.min(1,load[mu]/FULL)*left;
-      if(f>(tired[mu]||0))tired[mu]=f;});});
+      var f=left(load[mu],ago,long[mu]?LONG_DAYS:0);
+      var to=ago>=REST_DAYS&&!long[mu]?older:tired;
+      if(f>0)to[mu]=1-(1-(to[mu]||0))*(1-f);});});
+  /* o.rule: only what the rest rule holds back, for deciding whether a day is too soon. */
+  if(!(o&&o.rule))Object.keys(older).forEach(function(mu){var now=tired[mu]||0,all=1-(1-now)*(1-older[mu]);
+    tired[mu]=Math.max(now,Math.min(all,1-LOW));});
   var out={};
   Object.keys(tired).forEach(function(mu){out[mu]=1-tired[mu];});
   /* Sore, and said so: what was trained in the last two days is not ready yet. */
@@ -120,4 +142,4 @@ function suggest(days,plannedIdx,ready,info){
   if(!best)return null;
   return {from:d.id,to:days[best.i].id,ready:r0,toReady:best.r,tired:tiredOn(d.ex,ready,info)};}
 
-export {dayReady, LONG_DAYS, readiness, suggest, tiredOn, LOW, REST_DAYS};
+export {loadOf, dayReady, LONG_DAYS, readiness, suggest, tiredOn, LOW, REST_DAYS};

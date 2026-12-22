@@ -896,11 +896,26 @@ await test("Overview (3.64): activity by week with Duration, Volume and Workouts
   eq(v[0],v[1],"this week's volume");
   const rc=await page.evaluate(async()=>{const R=await import("/js/engine/recovery.js"),st=await import("/js/state.js"),U=await import("/js/util.js");
     const low=R.muscleStatus(st.split(),U.today()).list;
-    return {ring:!!document.querySelector(".pgrc-ring"),row:document.querySelectorAll(".pgrc-row .pgrc-m").length,
-      all:document.querySelectorAll(".pgrc-all li").length,figs:document.querySelectorAll(".pgrc-row .bmap").length,
+    return {ring:!!document.querySelector(".pgrc-ring"),row:document.querySelectorAll(".pgrc-row .pgrc-m").length===Math.min(5,low.length),
+      all:document.querySelectorAll(".pgrc-all li").length,figs:document.querySelectorAll(".pgrc-map .bmap").length,
       match:low.every(x=>[...document.querySelectorAll(".pgrc-all li")].some(li=>li.textContent.indexOf(x.pct+"%")>=0))};});
-  eq([rc.ring,rc.row,rc.all,rc.figs,rc.match],[true,5,11,5,true],"the ring, five muscles drawn, eleven in the list, the coach's numbers");
+  eq([rc.ring,rc.row,rc.all,rc.figs,rc.match],[true,true,11,2,true],"the ring, the body front and back, those still recovering, eleven in the list, the coach's numbers");
   eq(await page.evaluate(()=>[document.querySelectorAll(".pgwb .bmap").length,!!document.querySelector(".pgsp polygon.v")]),[2,true],"this week's muscles, front and back; the split");
+});
+/* 3.70 (owner, 23 Dec: recovery "dynamic … actually change based on the load"). */
+await test("Recovery (3.70): moves with the load and the days; a helper muscle is counted; the next workout's verdict is the week's; after weeks off it says so; one set of numbers on Progress, Change workout and Quick workout",async page=>{
+  const at=(ago,n)=>page.evaluate(async([ago,n])=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),D=await import("/js/engine/dayplan.js");
+    S.sessions=[{id:"r1",date:D.addDaysISO(U.today(),-ago),dayName:"Push",activeMs:3e6,entries:[{name:"Barbell Bench Press - Medium Grip",muscle:"Chest",sets:Array.from({length:n},()=>({w:60,r:8,rpe:8}))}]}];st.saveDB();
+    const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="overview";(await import("/js/ui/render.js")).render();
+    const R=await import("/js/engine/recovery.js"),g={};R.muscleStatus(st.split(),U.today()).list.forEach(x=>{g[x.m]=x.pct;});const li=[...document.querySelectorAll(".pgrc-all li")];const of=n=>li.find(l=>l.querySelector("b").textContent===n);
+    const nx=R.nextWorkout(st.split());
+    return {chest:g.Chest==null?100:g.Chest,shown:of("Chest").querySelector(".pgrc-p").textContent,sh:of("Shoulders").textContent,cls:of("Biceps").className,soon:nx?nx.soon===!!R.tooSoon(st.split(),nx.date):true,h:document.querySelector(".pgrc-t1").textContent};},[ago,n]);
+  const a=await at(0,2),b=await at(0,8),c=await at(1,8),d=await at(2,8),e=await at(3,8),f=await at(2,3),z=await at(50,4);
+  eq([a.chest>b.chest,c.chest>b.chest,d.chest>c.chest&&d.chest<100,e.chest,f.chest],[true,true,true,100,100],"load and days: "+[a,b,c,d,e,f].map(x=>x.chest));
+  eq(c.shown,"≈"+c.chest+"%","the card shows the model's figure");
+  eq([/Helped with other lifts/.test(c.sh),c.cls],[true,"idle"],"the bench press worked the shoulders; biceps have not been trained");
+  eq([a,b,c,d,e,f,z].every(x=>x.soon),true,"too soon on Progress is too soon on the week");
+  eq([/Rested/.test(z.h),!!(await page.$(".pgrc-row"))],[true,false],"fifty days off: rested, and no row of 100%s");
 });
 /* 3.65 (owner, 22 Dec: the reference's Measurements, Bunyan's way). */
 await test("Body (3.65): the month's weigh-ins as a calendar, weeks with two ticked, what the trend still needs; a goal weight of the user's own with its date only from the trend",async page=>{
@@ -6634,7 +6649,7 @@ await test("Change workout judges each day against the muscles: after Full A tod
   eq(rows.filter(r=>/Best fit/.test(r[2])).map(r=>r[0]),["rest"],"rest is the best fit");
   if(!(await page.$('#sheet .swnote [data-actsheet]')))throw new Error("no word on why, nor easy cardio offered for recovery");
   const rcv=await page.$$eval('#sheet .rcv li',a=>a.map(l=>[l.querySelector('.rcv-m').textContent,l.querySelector('.rcv-p').textContent,l.querySelector('.rcv-d').textContent]));
-  eq(rcv.length>0&&rcv.length<=6&&rcv.every(r=>/^≈(0|25|50|75)%$/.test(r[1])&&/^ready /.test(r[2])),true,"each muscle's recovery in quarters, with the day it is ready: "+JSON.stringify(rcv));
+  eq(rcv.length>0&&rcv.length<=6&&rcv.every(r=>/^≈(0|[1-9]0)%$/.test(r[1])&&/^ready /.test(r[2])),true,"each muscle's recovery in tens, with the day it is ready: "+JSON.stringify(rcv));
   await page.tap('#sheet .trow.warn');await pause(page,400);
   const cf=await page.textContent('#sheet');
   if(!/anyway\?/.test(cf)||!/at least a day between sessions/.test(cf))throw new Error("no question before a day too soon: "+cf.slice(0,300));
