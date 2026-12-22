@@ -6949,3 +6949,16 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - Worked out from the log each time, so a match already logged counts at once; nothing is migrated.
 - Left out for want of a source found: rowing and the grip, volleyball and the shoulder, padel and
   the chest or trunk. The log does not say which arm holds the racket, so both arms read the same.
+
+## The assessment comes alive (3.85, owner 22 Dec)
+
+- **motion.js stepTo / stepIn**: Next and Back. The question answered drifts off (a still copy, held
+  between the header and Next); the next one arrives piece after piece from the side it lies on, later
+  pieces from further away. Held at the start by CSS (`data-anim="asi"`), so WebKit never shows a frame
+  of it in place. The pick's press (`asPick`) uses `transform`, the arrival `translate`: they do not clash.
+- The goal, experience and stress icons draw themselves; drawings draw again on each visit; the height
+  figure rises to its line, the rulers run to their figure.
+- Progress is a course of stones, one a question, in three courses over their names (`stones`).
+- Next is in the same place on every question. The result comes in the same way after the building page.
+- Tokens `--m-step` (460) and `--m-scene` (800). Any new block in a question joins by being a child of
+  `.as`; a new kind of list of choices is added to `stepPieces`.

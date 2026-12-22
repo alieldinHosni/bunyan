@@ -53,7 +53,7 @@ if(typeof document!=="undefined"){
     var w=document.querySelector(".ashw");if(w)draw(w,cmOf(w));},true);}
 
 /* After a render: the wall drawn at the field's height. */
-function syncWall(){var w=document.querySelector(".ashw");if(w)draw(w,cmOf(w));}
+function syncWall(){var w=document.querySelector(".ashw[data-def]");if(w)draw(w,cmOf(w));}
 
 /* The markup: the figure, the tape and the head line; the tape's marks every 5 cm, a
    figure every 10, from 100 up (below it is the floor's business, not the person's). */

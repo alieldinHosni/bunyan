@@ -329,6 +329,12 @@ function welcome(){
    three short parts; the bar still fills per question. */
 var GROUPS=[["You",["sex","height","weight","goal","goal2","level","lapse"]],["Your week",["week","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
+/* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
+   question, over the name of its part; Next sets the next one down, Back lifts it off. */
+function stones(qs,qi){
+  return '<div class="as-prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+qs.length+'" aria-valuenow="'+qi+'" aria-valuetext="'+esc(t("Question {i} of {n}").replace("{i}",qi).replace("{n}",qs.length))+'">'
+   +GROUPS.map(function(g,k){return '<span class="as-course" data-k="g'+k+'">'+g[1].filter(function(x){return qs.indexOf(x)>=0;}).map(function(x){
+      var i=qs.indexOf(x)+1;return '<i data-k="st:'+x+'"'+(i<qi?' class="on"':i===qi?' class="on now"':'')+'></i>';}).join("")+'</span>';}).join("")+'</div>';}
 function stepsHead(s){
   var g=groupOf(s);
   return '<ol class="as-steps">'+GROUPS.map(function(x,i){
@@ -795,7 +801,7 @@ function result(a){
 /* The last screen of a coach card's one question (setupstep): Next there is the plan. */
 function onlyLast(a){var g=GROUP_OF[a.only]||[a.only],sh=g.filter(function(x){return shown(x,a);});return STEPS[a.step]===sh[sh.length-1];}
 function vAssess(){
-  var a=V.asd||(V.asd=draftFrom()),s=STEPS[a.step],n=STEPS.length-2,first=!S.onboarded;
+  var a=V.asd||(V.asd=draftFrom()),s=STEPS[a.step],first=!S.onboarded;
   if(s==="result"&&a.building)return building(a);
   var wel=s==="intro"&&first,h='';
   /* The first run has nothing behind it to go back to; the welcome is step 0, Back on the
@@ -807,10 +813,9 @@ function vAssess(){
     :(first&&(S.prefs||{}).welcomed!=="import"?'':backArrow());
   if(!wel)h+='<div class="dhead">'+arrow+'<h1 class="dhead-t">'+t(a.only?"Your plan":"Assessment")+'</h1></div>';
   /* Counted over the questions asked (gearx only after "Something else"). */
-  var qs=STEPS.filter(function(x){return x!=="intro"&&x!=="result"&&shown(x,a);}),qi=qs.indexOf(s)+1;n=qs.length;
+  var qs=STEPS.filter(function(x){return x!=="intro"&&x!=="result"&&shown(x,a);}),qi=qs.indexOf(s)+1;
   if(s!=="intro"&&s!=="result"&&!a.only)
-    h+='<div class="as-prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="'+qi+'" aria-valuetext="'+esc(t("Question {i} of {n}").replace("{i}",qi).replace("{n}",n))+'"><i style="width:'+(qi/n*100)+'%"></i></div>'
-     +stepsHead(s);
+    h+=stones(qs,qi)+stepsHead(s);
   /* Each question is its own (3.82): the one before never turns into it, piece by piece. */
   h+='<div class="as" data-k="as:'+s+'">'+body(a)+'</div>';
   if(wel)h+='<div class="as-nav wel-nav"><button class="btn" data-asnext="1">'+t("Build my plan")+'</button></div>'

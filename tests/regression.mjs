@@ -1332,6 +1332,30 @@ await test("A card dealt with leaves in one movement (3.83, owner 22 Dec): it fa
     return {first:Math.abs(f[1]-f[0])<=2,tot:tot>150,back,ghost:ghost>0,left:document.querySelectorAll("#app .ghost").length,seen:q.some(b=>b.bottom>60&&b.top<innerHeight-60),wide:m.width>innerWidth*.6};});
   eq(r,{first:true,tot:true,back:false,ghost:true,left:0,seen:true,wide:true});
 });
+await test("The assessment from question to question (3.85, owner 22 Dec): the pieces arrive one after another from the side they lie on, Back the other way; the answers' pictures draw; a stone is laid by Next and lifted by Back; Next stays put; fast taps leave nothing behind; Animations off moves nothing",async page=>{
+  await page.setViewportSize({width:390,height:844});
+  const open=(step,o)=>page.evaluate(async([step,o])=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");S.prefs.anim=o.anim!==false;S.prefs.lang=o.lang||"en";
+    V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:82,sex:"m",goal:"lose"});V.asd.step=A.STEPS.indexOf(step);V.assess=true;(await import("/js/ui/render.js")).render();},[step,o||{}]);
+  const move=sel=>page.evaluate(async sel=>{const nav=()=>Math.round(document.querySelector("#app:not(.stillcopy) .as-nav").getBoundingClientRect().bottom),n0=nav();
+    document.querySelector(sel).click();const ps=[...document.querySelectorAll('#app .as [data-anim="asi"]')],x=e=>parseFloat(getComputedStyle(e).translate)||0,d=ps.map(e=>parseFloat(e.style.getPropertyValue("--asi-d")));
+    const r={n:ps.length>4,side:Math.sign(x(ps[0])),far:Math.abs(x(ps[4]||ps[0]))>Math.abs(x(ps[0])),later:d.every((v,i)=>!i||v>=d[i-1])&&d[4]>d[0],hid:ps.every(e=>getComputedStyle(e).opacity==="0"),copy:document.querySelectorAll(".stillcopy").length,
+      draws:document.getAnimations().some(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest(".as-ico")),laid:document.querySelectorAll("#app .as-course i.on").length,nav:nav()-n0,wide:document.documentElement.scrollWidth-innerWidth,tall:document.documentElement.scrollHeight-innerHeight};
+    await new Promise(r=>setTimeout(r,1600));
+    return Object.assign(r,{left:document.querySelectorAll('.stillcopy,[data-anim="asi"]').length,seen:[...document.querySelectorAll("#app .as>*")].every(e=>getComputedStyle(e).opacity==="1")});},sel);
+  await open("weight");await pause(page,300);
+  eq(await move("#app [data-asnext]"),{n:true,side:1,far:true,later:true,hid:true,copy:1,draws:true,laid:4,nav:0,wide:0,tall:0,left:0,seen:true},"on: from the right, the goals' pictures drawn, the fourth stone laid");
+  await open("level");await pause(page,300);
+  const bk=await move("#app [data-asback]");eq([bk.side,bk.later,bk.left,bk.nav,bk.laid],[-1,true,0,0,5],"back: from the left, a stone lifted");
+  const fast=await page.evaluate(async()=>{const c=s=>{const e=document.querySelector(s);if(e)e.click();};for(let i=0;i<5;i++){c("#app [data-asnext]");await new Promise(r=>setTimeout(r,60));}
+    const during=document.querySelectorAll(".stillcopy").length;await new Promise(r=>setTimeout(r,1600));return [during<=1,document.querySelectorAll('.stillcopy,[data-anim="asi"]').length];});
+  eq(fast,[true,0],"tapped fast: one copy at most, and nothing left");
+  await open("sex");await pause(page,300);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,a=V.asd.age;document.querySelector("#app [data-asnext]").click();const c=document.querySelectorAll(".stillcopy [data-rul],.stillcopy .ashw[data-def]").length;await new Promise(r=>setTimeout(r,700));return [c,String(V.asd.age)===String(a)];}),[0,true],"the ruler on its way out changes no answer");
+  await open("weight",{lang:"ar"});await pause(page,900);
+  eq((await move("#app [data-asnext]")).side,-1,"Arabic: on is from the left");
+  await open("weight",{anim:false});await pause(page,600);
+  eq(await page.evaluate(()=>{document.querySelector("#app [data-asnext]").click();return document.querySelectorAll('.stillcopy,[data-anim="asi"]').length;}),0,"Animations off: the next question is simply there");
+});
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
   await page.fill("#nx_n","Gym A pulldown");
@@ -7959,7 +7983,7 @@ await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like 
   await page.tap('#app [data-asm="goals2|strength"]');await pause(page,200);
   eq(await page.textContent('#app [data-asnext]'),"Next","something picked: Next");
   await page.tap('#app [data-asnext]');
-  eq(await page.evaluate(()=>document.querySelector("#app .as").getAnimations().length>0),true,"it slides in");
+  eq(await page.evaluate(()=>document.querySelector("#app .as").getAnimations({subtree:true}).some(a=>a.animationName==="asIn")),true,"it comes in, piece by piece");
   await pause(page,500);eq(await asAt(page),"level","on");
   eq(await page.$$eval('#app .as-nav [data-asback]',a=>a.length),0,"no Back at the foot");
   await page.tap('#app .dhead [data-asback]');await pause(page,500);

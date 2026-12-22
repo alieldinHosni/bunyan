@@ -22,8 +22,7 @@ import {ACT, askConfirm, closeSheet, openSheet} from "../actions.js";
 import {isReady, run as runSmart, start as smartStart, state as smartState, stop as smartStop} from "../smartcoach.js";
 import {goBack, pushNav, resetNav} from "../nav.js";
 import {fromEl, land} from "../chatmotion.js";
-import {PAGE} from "../transit.js";
-import {isReduced} from "../motion.js";
+import {stepIn, stepTo} from "../motion.js";
 import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast, V} from "../view.js";
@@ -107,7 +106,7 @@ var BEAT=450;
 function firstBuild(a){
   a.building=[];render();window.scrollTo(0,0);
   var o={},i=0,live=function(){return V.assess&&V.asd===a&&!!a.building;};
-  var finish=function(){if(!live())return;a.building=null;render();window.scrollTo(0,0);
+  var finish=function(){if(!live())return;a.building=null;render();window.scrollTo(0,0);stepIn(document.querySelector("#app .as"),document.documentElement.getAttribute("dir")==="rtl"?-1:1);
     if(!FOODDB)loadFoods(function(){render();});};
   var go=function(){
     if(!live())return;
@@ -317,12 +316,8 @@ function numWhy(a,s){
   if(s==="height"){var cm=num(a.height);return cm>=120&&cm<=230?"":t(hInches()?"Height: 48 to 90 inches.":"Height: 120 to 230 cm.");}
   if(s==="weight"){var kg=num(a.weight);return kg>=30&&kg<=300?"":t("Weight: {a} to {b}.").replace("{a}",fmtW(30)).replace("{b}",fmtW(300));}
   return "";}
-/* The next question comes in from the side it lies on, a short way and from faint, over
-   the page's own curve; back, from the other side. The header and Next stay where they are. */
-function slideAs(dir){
-  var el=document.querySelector("#app .as");if(!el||!el.animate||isReduced())return;
-  var x=(document.documentElement.getAttribute("dir")==="rtl"?-dir:dir)*32;
-  el.animate([{transform:"translateX("+x+"px)",opacity:0},{transform:"none",opacity:1}],{duration:PAGE.ms,easing:PAGE.ease});}
+/* The next question, or the one before (motion.js stepTo). */
+function slideAs(dir){stepTo(dir,"#app .as",function(){render();window.scrollTo(0,0);});}
 /* The pause between a single choice's tap and the next question: long enough to see it picked. */
 var autoT=0,AUTO_MS=280;
 function register(){
@@ -418,7 +413,7 @@ function register(){
     /* One question on its own (a coach card's button, setupstep): its screens, then the plan. */
     a.step=a.only&&onlyLast(a)?STEPS.indexOf("result"):nextStep(a,1);
     if(STEPS[a.step]==="result"&&!S.onboarded&&!a.done){firstBuild(a);return;}
-    render();window.scrollTo(0,0);slideAs(1);
+    slideAs(1);
     if(STEPS[a.step]==="result"&&!FOODDB)loadFoods(function(){render();});}
   /* The welcome's other way on: a plan of their own, copied in (views/timport.js). */
   key("welimport",function(){S.prefs.welcomed="import";saveDB();V.assess=false;V.asd=null;resetNav();V.tab="train";V.train="days";V.tdate=null;
@@ -429,10 +424,10 @@ function register(){
   on(function(D){return D.asback&&V.asd;},function(){clearTimeout(autoT);var a=V.asd;
     /* One question on its own: back from the plan is the question; back from the question is out. */
     if(a.only){var g=(GROUP_OF[a.only]||[a.only]).filter(function(x){return shown(x,a);}),gi=g.indexOf(STEPS[a.step]);
-      if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(g[g.length-1]);render();window.scrollTo(0,0);slideAs(-1);}
-      else if(gi>0){a.step=STEPS.indexOf(g[gi-1]);render();window.scrollTo(0,0);slideAs(-1);}
+      if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(g[g.length-1]);slideAs(-1);}
+      else if(gi>0){a.step=STEPS.indexOf(g[gi-1]);slideAs(-1);}
       else goBack();return;}
-    a.step=nextStep(a,-1);render();window.scrollTo(0,0);slideAs(-1);return;});
+    a.step=nextStep(a,-1);slideAs(-1);return;});
   on(function(D){return D.assplit&&V.asd;},function(D){V.asd.split=D.assplit;render();return;});
   key("asuse",function(){useAssessment();return;});
   key("ckdo",function(D){ckApply(D.ckdo);return;});
