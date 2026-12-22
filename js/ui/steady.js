@@ -46,23 +46,24 @@ function before(root){
    beforePage/afterPage go round the page's patch. The workout glides its own cards
    (motion.js glideCards): there only what is inside a card is settled here. */
 function card(c){return !!(c.closest(".sess")&&(!c.parentElement.closest("[data-k]")));}
-var EASE="cubic-bezier(0.2,0,0,1)",DEEP=7,MANY=16,FAR=900;
+var EASE="cubic-bezier(0.2,0,0,1)",DEEP=7,MANY=16,FAR=900,TALL=96,ROOM=132;
 function beforePage(root){
   var tapped=T&&Date.now()-T.at<WINDOW&&root.contains(T.el);
-  var s={y0:window.scrollY,b:before(root),el:tapped?T.el:null,m:null};
+  var s={y0:window.scrollY,b:before(root),el:tapped?T.el:null,m:null,big:new Map()};
   if(!tapped||isReduced())return s;
   s.m=new Map();var vh=window.innerHeight;
   (function walk(p,d){
     if(d>DEEP||p.children.length>200)return;
     var pt=p.getBoundingClientRect(),kids=[].slice.call(p.children),at=new Map();
     if(pt.bottom<-FAR||pt.top>vh+FAR)return;
-    kids.forEach(function(c){at.set(c,c.getBoundingClientRect().top-pt.top);});
+    kids.forEach(function(c){var r=c.getBoundingClientRect();at.set(c,r.top-pt.top);if(r.height>=TALL)s.big.set(c,r);});
     s.m.set(p,{h:pt.height,top:pt.top,at:at});
     kids.forEach(function(c){if(c.nodeType===1&&!(c instanceof SVGElement)&&c.children.length)walk(c,d+1);});})(root,0);
   return s;}
 function afterPage(root,s){
   if(s.m)root.getAnimations&&root.getAnimations({subtree:true}).forEach(function(a){if(a.id==="settle")a.cancel();});
-  var d=shifted(s.b,root,s),y=s.y0+d;
+  var d=shifted(s.b,root,s),y=s.y0+d,go=s.m&&leaver(root,s);
+  if(go){leave(root,s,go);return;}
   holdScroll(root,Math.max(0,y));
   if(!s.m)return;
   holdBusy(ms("comp"));
@@ -90,7 +91,44 @@ function afterPage(root,s){
       if(a){a.onfinish=off;a.oncancel=off;}else off();}});
   /* A page opening to a longer one starts as short as it was: room below until it is done. */
   holdScroll(root,Math.max(0,y),true);}
-function play(el,frames){if(!el.animate)return null;var a=el.animate(frames,{duration:ms("comp"),easing:EASE});a.id="settle";return a;}
+/* ---- a card dealt with and gone ----
+   Owner, 22 Dec: "the animation when the whole card disappears and the reframe of the page
+   could be smoother": it went in one frame, and what was under it jumped up its height in a
+   quarter of a second, past what had taken its place. Now it is one movement: the card fades
+   where it stood, everything else travels from where it was seen to where it now belongs, and
+   what took the card's place is in sight at the end. The taller the card, the longer it takes. */
+function leaver(root,s){
+  if(root.querySelector(".sess")||!s.el||s.el.isConnected)return null;
+  var out=null;
+  s.m.forEach(function(o,p){if(out||!p.isConnected)return;
+    o.at.forEach(function(_,c){var r=s.big.get(c);if(!out&&r&&!c.isConnected&&c.contains(s.el)&&r.bottom>0&&r.top<window.innerHeight)out={el:c,p:p,r:r};});});
+  return out;}
+function leave(root,s,go){
+  var hub=go.p,o=s.m.get(hub),kids=[].slice.call(hub.children),fresh=kids.filter(function(c){return !o.at.has(c);})[0];
+  /* Where the card stood, as the page is now: what took its place, else the end of what was
+     before it. Brought under the header when that is above the screen. */
+  var b=0;kids.forEach(function(c){if(o.at.has(c)&&o.at.get(c)<o.at.get(go.el))b=c.getBoundingClientRect().bottom;});
+  var spot=(fresh?fresh.getBoundingClientRect().top:b||hub.getBoundingClientRect().top)+window.scrollY-s.y0,
+    y=spot<ROOM?Math.max(0,s.y0-(ROOM-spot)):s.y0;
+  holdScroll(root,y);
+  var t=Math.round(Math.min(ms("reveal")*1.04,ms("comp")*(1.3+go.r.height/900)));
+  holdBusy(t);
+  s.m.forEach(function(was,p){
+    if(!p.isConnected||!p.contains(hub)&&p!==hub)return;
+    [].slice.call(p.children).forEach(function(c){
+      if(c!==hub&&c.contains(hub)||c===hub)return;
+      if(!was.at.has(c)){play(c,[{opacity:0},{opacity:0,offset:.35},{opacity:1}],t,"linear");return;}
+      var dy=was.top+was.at.get(c)-c.getBoundingClientRect().top;
+      /* A moment after the card has begun to fade, so nothing slides over its words. */
+      if(Math.abs(dy)>=1)play(c,[{transform:"translateY("+dy+"px)"},{transform:"translateY("+dy+"px)",offset:.2,easing:EASE},{transform:"none"}],t,"linear");});});
+  var g=go.el,op;g.classList.add("ghost");g.setAttribute("aria-hidden","true");g.inert=true;
+  g.removeAttribute("data-k");[g].concat([].slice.call(g.querySelectorAll("[id]"))).forEach(function(x){x.removeAttribute("id");});
+  g.style.cssText="position:absolute;margin:0;z-index:0;pointer-events:none;width:"+go.r.width+"px;height:"+go.r.height+"px;top:0;left:0";
+  hub.appendChild(g);
+  op=g.getBoundingClientRect();g.style.top=(go.r.top-op.top)+"px";g.style.left=(go.r.left-op.left)+"px";
+  var a=g.animate?g.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.98)"}],{duration:Math.round(t*.42),easing:"ease-out",fill:"forwards"}):null,off=function(){if(g.parentNode)g.parentNode.removeChild(g);};
+  if(a){a.onfinish=off;a.oncancel=off;setTimeout(off,t+120);}else off();}
+function play(el,frames,t,ease){if(!el.animate)return null;var a=el.animate(frames,{duration:t||ms("comp"),easing:ease||EASE});a.id="settle";return a;}
 
 /* How far it has moved since; 0 when it is gone. */
 function shifted(b,root,page){

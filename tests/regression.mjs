@@ -1321,6 +1321,17 @@ await test("Assessment (owner, 22 Dec): the foods page fills in when the food li
   const moving=await page.evaluate(async()=>{let m=0;for(let i=0;i<12;i++){await new Promise(requestAnimationFrame);m+=[...document.querySelectorAll("#app .as *")].reduce((a,e)=>a+e.getAnimations().filter(x=>x.id==="settle").length,0);}return [m,document.querySelectorAll("#app .aschip").length>=5];});
   eq(moving,[0,true],"the question slides in as one");
 });
+await test("A card dealt with leaves in one movement (3.83, owner 22 Dec): it fades where it stood, what is under it glides up without a jump, what took its place ends in sight, and nothing of it is left; the message has its width",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");S.prefs.anim=true;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=["Bodyweight","Band"];S.ckDone=Sc.weekStartOf(U.today());Object.assign(S.profile,{goal:"lose",level:"some",days:4,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
+  await coach(page,"coach");await pause(page,900);
+  await page.evaluate(()=>document.querySelector('[data-pcfix="vol-fit"]').scrollIntoView({block:"center"}));await pause(page,300);
+  const r=await page.evaluate(async()=>{const under=[...document.querySelectorAll("#app .tsec")].pop(),y=()=>under.isConnected?under.getBoundingClientRect().top:null;
+    const f=[y()];let ghost=0;document.querySelector('[data-pcfix="vol-fit"]').click();const t0=performance.now();
+    while(performance.now()-t0<900){await new Promise(requestAnimationFrame);f.push(y());if(document.querySelector("#app .ghost"))ghost++;}
+    const tot=Math.abs(f[f.length-1]-f[0]),back=f.some((v,i)=>i&&v>f[i-1]+1.5),q=[...document.querySelectorAll("#app .pcquiet,#app .cfor li")].map(b=>b.getBoundingClientRect()),m=document.querySelector(".toast").getBoundingClientRect();
+    return {first:Math.abs(f[1]-f[0])<=2,tot:tot>150,back,ghost:ghost>0,left:document.querySelectorAll("#app .ghost").length,seen:q.some(b=>b.bottom>60&&b.top<innerHeight-60),wide:m.width>innerWidth*.6};});
+  eq(r,{first:true,tot:true,back:false,ghost:true,left:0,seen:true,wide:true});
+});
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
   await page.fill("#nx_n","Gym A pulldown");
