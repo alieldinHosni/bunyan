@@ -1698,7 +1698,9 @@ async function dockTest(page,slide){
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await settle();
   s=await st();eq([s.away,s.y],["1",y],"a sheet opening and closing leaves it as it was");
   /* The bottom of the page is not a request for the dock; scrolling up is. */
-  await scroll(40,40);await settle();
+  /* To the real bottom, however long the page has grown (3.64 made Progress longer). */
+  for(let k=0;k<8&&await page.evaluate(()=>scrollY<document.documentElement.scrollHeight-innerHeight-1);k++)await scroll(40,40);
+  await settle();
   s=await st();eq([s.away,s.y>=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight-1)],["1",true],"at the bottom it stays away");
   /* The page getting shorter under the reader carries the position up with it. */
   await page.evaluate(()=>{const d=document.createElement("div");d.id="tallpad";d.style.height="700px";document.getElementById("app").appendChild(d);});
