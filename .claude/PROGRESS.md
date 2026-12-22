@@ -6475,3 +6475,13 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   (Log food, Log steps, Log cardio or a sport), in place of the dashed box, the empty
   chart card with a dash, and the lone button. The test that looked for `.empty` also
   accepts `.pgnone2`.
+
+## Progress → Overview: weigh-in road, measurements on the body (3.58, owner 21–22 Dec)
+
+- No trend yet: the hero card draws the last 14 days as a road of dots, the days weighed
+  filled, and says how many of the four weigh-ins over two weeks are still needed
+  (progress.js `weighRoad`). Before, it was a sentence.
+- Body measurements: the hand-drawn outline the owner called "the poorest drawing" is
+  gone. The chart now draws the app's own anatomical figure (bodymap.js `bodyView`,
+  cropped by `MEAS_VB`) with a tape at each site (`MEAS_AT`: neck, chest, arms, waist,
+  hips, thighs, calves), dashed until measured, accent once logged, labels to the side.
