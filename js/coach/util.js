@@ -5,6 +5,7 @@
      muscle(name)        the exercise's main muscle
      secondary(name)     the muscles it also works
      activity(name)      true for cardio, sport and classes (not lifting)
+     works(name)         an activity's muscles and the share of its load each takes, or null
      load(name,w,date)   the load a set moved, body weight included where it counts
    Missing pieces fall back to safe defaults, so the tests can pass a few fakes. */
 
@@ -16,6 +17,7 @@ function infoOf(info){
     activity:info.activity||function(){return false;},
     plyo:info.plyo||function(){return false;},
     compound:info.compound||function(){return false;},
+    works:info.works||function(){return null;},
     load:info.load||function(n,w){return +w||0;}};}
 
 function num(v){v=+v;return isFinite(v)?v:0;}

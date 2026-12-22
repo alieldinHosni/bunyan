@@ -9,7 +9,8 @@ import {addDaysISO} from "../../engine/dayplan.js";
 import {spreadWd, suggestWd, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
 import {missedNow} from "../../engine/missed.js";
 import {dayOptions} from "../../engine/recovery.js";
-import {avoids, conformProgram, doseFor, generatePlan, limitsOf, rebalance} from "../../engine/plan.js";
+import {placeCardio, avoids, conformProgram, doseFor, generatePlan, limitsOf, rebalance} from "../../engine/plan.js";
+import {cardioDraft} from "../cardioplan.js";
 import {restartAfter, restartBlock} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -370,6 +371,18 @@ function register(){
     saveDB();closeSheet();
     toast(t("{n} exercises added to {d}.").replace("{n}",ids.length).replace("{d}",planName(dy.name)),function(){
       dy.ex=dy.ex.filter(function(e){return ids.indexOf(e.id)<0;});saveDB();render();});return;});
+  /* Cardio in the program (js/ui/cardioplan.js, js/engine/cardio.js). */
+  key("cardioset",function(){openSheet("cardio",cardioDraft(split()));return;});
+  key("cpmode",function(D){if(!V.sd)return;V.sd.mode=D.cpmode;render();return;});
+  key("cpname",function(D){if(!V.sd)return;V.sd.name=D.cpname;render();return;});
+  key("cpmin",function(D){if(!V.sd)return;V.sd.min=Math.max(15,Math.min(300,num(V.sd.min)+ +D.cpmin));render();return;});
+  function setCardio(c,msg){var sp=split(),was=JSON.stringify(sp.days),wc=S.profile.cardio;
+    placeCardio(sp,c);S.profile.cardio=c;rebase("train");saveDB();if(V.sheet)closeSheet();else render();
+    toast(msg,function(){sp.days=JSON.parse(was);if(wc)S.profile.cardio=wc;else delete S.profile.cardio;rebase("train");saveDB();render();});}
+  key("cpsave",function(D){var d=V.sd;if(!d)return;
+    if(D.cpsave==="none")setCardio({mode:"none",name:d.name},t("Cardio taken out of your plan."));
+    else setCardio({mode:d.mode,name:d.name,min:d.min},t("Cardio is in your plan, and on your calendar."));return;});
+  key("cardioup",function(D){var c=S.profile.cardio;if(!c)return;setCardio(Object.assign({},c,{min:+D.cardioup}),t("Stepped up to {n} minutes a week.").replace("{n}",D.cardioup));return;});
   /* The week board: a weekday opened, to change what trains on it. */
   key("wdpick",function(D){V.wdPick=+V.wdPick===+D.wdpick?0:+D.wdpick;render();return;});
   key("tpd",function(D){V.tpd=+D.tpd;render();return;});

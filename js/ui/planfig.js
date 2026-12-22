@@ -6,7 +6,7 @@
    - the coverage card: the same body beside its sets a week, the verdict, and the one tap
      that fixes it when there is room to. */
 import {t, tm} from "../i18n/dict.js";
-import {isActivity} from "../data/activities.js";
+import {actIcon, isActivity} from "../data/activities.js";
 import {muscleOfEntry} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {coverage} from "../engine/coverage.js";
@@ -27,6 +27,9 @@ var BACKS={Back:1,Triceps:1,Hamstrings:1,Glutes:1,Calves:1};
    shows more of it (the week's columns). */
 var LOWER={Quads:1,Hamstrings:1,Glutes:1,Calves:1,Adductors:1};
 function dayFig(d,one){
+  /* A day of cardio is what is done on it, not an unlit body (3.74). */
+  var ac=(d.ex||[]).length&&(d.ex||[]).every(function(e){return isActivity(e.name);})?d.ex[0].name:"";
+  if(ac)return '<span class="pfig pfig-a'+(one?' one':'')+'" aria-hidden="true">'+actIcon(ac,one?22:28)+'</span>';
   var lit=dayLit(d),b=0,f=0,lo=0,up=0;dayMuscles(d).forEach(function(x){if(BACKS[x.m])b+=x.n;else f+=x.n;
     if(LOWER[x.m])lo+=x.n;else if(x.m!=="Core")up+=x.n;});
   var half=lo+up>0?(lo>=(lo+up)*.8?"legs":up>=(lo+up)*.8?"upper":""):"",c=half?"pfig-h":"pfig-b";

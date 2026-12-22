@@ -87,9 +87,9 @@ var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told
    questions, a number or a list to tick has Next. */
 import {plateSvg} from "../plate.js";
 import {foodPic} from "../../data/foodicons.js";
-var STEPS=["intro","sex","height","weight","goal","goal2","level","lapse","week","mins","gear","gearx","focus","nolift","life","limits","health",
+var STEPS=["intro","sex","height","weight","goal","goal2","level","lapse","week","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
-var AUTO={goal:1,level:1,lapse:1,days:1,gear:1,job:1,diet:1,sleep:1,stress:1};
+var AUTO={goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
 var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
 /* Asked at all: gearx only after "Something else". */
@@ -128,15 +128,19 @@ function draftFrom(){
   var p=S.profile||{},pr=S.prefs||{};
   return {step:0,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
     weight:lastWeight()||num(p.weight)||"",goal:GOALS[p.goal]?p.goal:"lose",level:LEVELS[p.level]?p.level:"some",
-    days:num(p.days)||3,mins:num(p.mins)||60,gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
+    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
     nolift:NOLIFT.filter(function(n){return (S.skip||[]).indexOf(n)>=0;}),split:null,done:false};}
 
+/* Cardio in the plan (js/engine/cardio.js): where it goes; the kind they chose on Training
+   is kept, walking until then, and the minutes follow the week's aim. */
+function cardioOf(a){var was=(S.profile||{}).cardio||{};
+  return {mode:a.cardio||"none",name:was.name||"Walking"};}
 /* The profile the draft describes. */
 function profileOf(a){
   return {sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,
-    days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
+    days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),cardio:cardioOf(a),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
     health:(a.health||[]).slice(),lapse:a.lapse||"steady",lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||!/^pregnancy/.test(c);}),sleep:num(a.sleep),stress:a.stress||"normal",
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
@@ -308,7 +312,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["sex","height","weight","goal","goal2","level","lapse"]],["Your week",["week","mins","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["sex","height","weight","goal","goal2","level","lapse"]],["Your week",["week","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 function stepsHead(s){
   var g=groupOf(s);
@@ -421,6 +425,10 @@ function body(a){
        days between a muscle's sessions where the week puts them. */
     h+=lbl(t("Days that are fixed (optional)"))+'<div class="aschips as-wd">'+weekOrder().map(function(n){
         return chip("wd",n,wdName(n),(a.wd||[]).indexOf(n)>=0,true);}).join("")+'</div>';}
+  else if(s==="cardio"){
+    h+=q(t("Cardio in your plan?"),t("Easy, at a pace you can talk at, and building up week by week."),1);
+    h+='<div class="aslist" role="radiogroup">'+[["days","On its own days","rec"],["after","After lifting"],["none","Not in the plan"]].map(function(x){var on=a.cardio===x[0];
+      return '<button class="asrow radio'+(on?' on':'')+(x[2]?' rec':'')+'" role="radio" data-as="cardio|'+x[0]+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+'</span>'+(x[2]?'<em class="asrec">'+esc(t("Recommended"))+'</em>':'')+'<i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
   else if(s==="gear"){
     h+=q(t("Where do you train?"),t("Exercises you cannot do are swapped for ones that work the same muscles."));
     h+='<div class="ascards as2 aspics">'+pic("gear","gym",t("A gym"),t("Machines, cables, barbells and dumbbells."),a.gear==="gym","gym")

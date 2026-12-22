@@ -372,7 +372,7 @@ function mList(ms){var a=ms.map(function(m){return tm(m).trim().toLowerCase();})
 function recWhy(x){
   if(!x.w)return t("Not trained yet");
   var n=agoDays(x.w.d),k=r1(x.w.sets),d=n===0?t("today"):n===1?t("yesterday"):ago(x.w.d);
-  var did=x.w.helped?t("Helped with other lifts {d}").replace("{d}",d):t(k===1?"1 hard set {d}":"{n} hard sets {d}").replace("{n}",k).replace("{d}",d);
+  var did=x.w.act?t("{x}, {n} min, {d}").replace("{x}",exName(x.w.act)).replace("{n}",x.w.min).replace("{d}",d):x.w.helped?t("Helped with other lifts {d}").replace("{d}",d):t(k===1?"1 hard set {d}":"{n} hard sets {d}").replace("{n}",k).replace("{d}",d);
   return x.st==="rec"&&x.ready?did+" · "+t("fully back {d}").replace("{d}",dayWord(x.ready)):n>=IDLE?t("Last trained {d}").replace("{d}",d):did;}
 function recoveryCard(){
   var R=recov(),open=!!(V.fold&&V.fold.pgrc),C=2*Math.PI*26,nx=R.next;
@@ -397,7 +397,7 @@ function recoveryCard(){
    +'<div class="pgrc-all fold'+(open?' open':'')+'"><button class="pgrc-s" data-fold="pgrc" aria-expanded="'+open+'"><span>'+esc(t("Every muscle"))+'</span>'+glyph("chev","fold-chev")+'</button><div class="fold-body">'
    +RGROUP.map(function(g){return '<h4>'+esc(t(g[0]))+'</h4><ul>'+g[1].map(function(m){var x=R.all.filter(function(y){return y.m===m;})[0];
       return '<li class="'+rtone(x)+'">'+mfig(m,"pgrc-f2")+'<span class="pgrc-t"><b>'+esc(tm(m).trim())+'</b><small>'+esc(recWhy(x))+'</small></span>'+pill(x)+'</li>';}).join("")+'</ul>';}).join("")
-   +'<p class="pgnote">'+esc(t("An estimate, rounded to tens: more hard sets, and sets to failure, take longer to come back from. Easy sets count half, and soreness you log holds a muscle back. It doesn't know your sleep, or how hard a run or a match was on your legs."))+'</p></div></div></div>';
+   +'<p class="pgnote">'+esc(t("An estimate, rounded to tens: more hard sets, and sets to failure, take longer to come back from. Easy sets count half, and soreness you log holds a muscle back. Hard runs, rides and matches count for the muscles they use, by minutes and effort; easy ones don't. It doesn't know your sleep."))+'</p></div></div></div>';
   return h;}
 
 /* The week's muscles on the body, lit by this week's working sets. */

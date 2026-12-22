@@ -8,13 +8,13 @@
    already moved or kept by hand (S.daySwap) is the person's decision and is left alone. */
 import {dayReady, loadOf, LOW, readiness, suggest, tiredOn} from "../coach/recovery.js";
 import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
-import {isActivity} from "../data/activities.js";
+import {actWorks, isActivity} from "../data/activities.js";
 import {S} from "../state.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {today} from "../util.js";
 
 var JUMPY=/\b(jumps?|hops?|bounds?|plyo|depth jump|box jump)\b/i;
-var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity,plyo:function(n){return JUMPY.test(n);},compound:isCompound};
+var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity,works:actWorks,plyo:function(n){return JUMPY.test(n);},compound:isCompound};
 /* A beginner gets the top of the book's 48–72 h after jumps. */
 /* rule: judged by the rest rule alone (may this be trained?), rather than how far back
    the muscle is (the percentage shown): js/coach/recovery.js readiness. */
@@ -24,12 +24,16 @@ function opts(rule){return {novice:((S.profile||{}).level)==="new",rule:!!rule};
    date ahead, the workouts planned between now and then count as done, as they will be:
    tomorrow is judged against today's workout, trained or not yet (owner, 2 Nov: change the
    next day from the day before, in a rotation as on weekdays). */
+/* A planned exercise as if done: its sets, or an activity's minutes and effort. */
+function asDone(e){
+  if(isActivity(e.name))return [{w:0,r:0,min:+e.min||30,rpe:+e.rpe||6}];
+  var n=Math.max(1,+e.sets||3),sets=[];for(var i=0;i<n;i++)sets.push({w:0,r:8});return sets;}
 function plannedBetween(sp,from,to){
   var out=[];
   for(var d=from;d<to;d=addDaysISO(d,1)){
     if((S.sessions||[]).some(function(s){return s.date===d&&(s.entries||[]).length;}))continue;
     var p=planOn(sp,d);if(!p||p.rest||!p.day||!(p.day.ex||[]).length)continue;
-    out.push({date:d,entries:p.day.ex.map(function(e){var n=Math.max(1,+e.sets||3),sets=[];for(var i=0;i<n;i++)sets.push({w:0,r:8});
+    out.push({date:d,entries:p.day.ex.map(function(e){var sets=asDone(e);
       return {name:e.name,muscle:e.muscle,sets:sets};})});}
   return out;}
 function readyOn(iso,sp,rule){
@@ -63,7 +67,7 @@ function swapAdvice(sp,iso,p){
    best: the plan's own day when it is ok, else the readiest ok day nearest after it in
    the program's order, else "rest" — nothing fits, and resting is the right call.
    → {date, days:[{id, name, rest, ready, tired[], next, ok}], best} */
-function virt(d,iso){return {date:iso,entries:(d.ex||[]).map(function(e){var n=Math.max(1,+e.sets||3),sets=[];for(var i=0;i<n;i++)sets.push({w:0,r:8});
+function virt(d,iso){return {date:iso,entries:(d.ex||[]).map(function(e){var sets=asDone(e);
   return {name:e.name,muscle:e.muscle,sets:sets};})};}
 function dayOptions(sp,iso){
   if(!sp||!(sp.days||[]).length)return null;
@@ -129,7 +133,11 @@ function muscleStatus(sp,iso){
 function lastWork(){
   var out={};(S.sessions||[]).forEach(function(s){var l=loadOf(s,INFO);
     Object.keys(l).forEach(function(m){if(out[m]&&out[m].d>=s.date)return;
-      out[m]={d:s.date,sets:l[m],helped:!(s.entries||[]).some(function(e){return !isActivity(e.name)&&muscleOf(e.name)===m&&(e.sets||[]).some(function(x){return !x.wu;});})};});});
+      var lift=(s.entries||[]).some(function(e){return !isActivity(e.name)&&(muscleOf(e.name)===m||secondaryOf(e.name).indexOf(m)>=0)&&(e.sets||[]).some(function(x){return !x.wu;});});
+      /* Worked by a run, a match, a ride and by no lift: said as that. */
+      var act=lift?null:(s.entries||[]).filter(function(e){return isActivity(e.name)&&(actWorks(e.name)||{})[m];})[0];
+      out[m]={d:s.date,sets:l[m],act:act?act.name:"",min:act?act.sets.reduce(function(a,x){return a+(+x.min||0);},0):0,
+        helped:!(s.entries||[]).some(function(e){return !isActivity(e.name)&&muscleOf(e.name)===m&&(e.sets||[]).some(function(x){return !x.wu;});})};});});
   return out;}
 /* The next workout of the plan and how ready the body is for it on its date: today's if
    it is not done yet, else the next. {date, day, ready 0..100, tired[], soon} or null */

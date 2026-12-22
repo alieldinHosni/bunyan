@@ -70,7 +70,7 @@ function lastAsked(){var c=S.chat||[];return c[c.length-1]||null;}
    plan, all at once and all with one Undo. */
 function useAssessment(){
   var A=V.asd;if(!A)return;
-  var keys=["profile","prefs","gear","skip","goals","programs","activeProgram","onboarded","plannedWeekly","body","mealSlots","block"];
+  var keys=["profile","prefs","gear","skip","goals","programs","activeProgram","progSince","onboarded","plannedWeekly","body","mealSlots","block"];
   var before=JSON.parse(JSON.stringify(keys.reduce(function(o,k){o[k]=S[k];return o;},{})));
   Object.assign(S.profile,profileOf(A));
   /* When the plan was last built from answers: the monthly review asks again after a

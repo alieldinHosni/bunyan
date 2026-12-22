@@ -71,7 +71,7 @@ function streaks(){return streaksOf(S.days,S.goals,today());}
 /* ---- the second redesign (owner, 5 Nov) -------------------------------------- */
 /* The plan's training days a week: the program's days with exercises, else the profile's. */
 function plannedDays(){var sp=null;try{sp=split();}catch(e){sp=null;}
-  var n=sp&&sp.days?sp.days.filter(function(d){return (d.ex||[]).length;}).length:0;
+  var n=sp&&sp.days?sp.days.filter(function(d){return (d.ex||[]).length&&!d.cardio;}).length:0;
   return Math.min(7,n||num((S.profile||{}).days)||3);}
 function weekRun(){return weekRunIn(LOG(),weekStartOf(today()),plannedDays());}
 /* What the commitment board is sent (js/engine/cloud.js): figures.js commitIn. */
