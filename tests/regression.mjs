@@ -411,6 +411,44 @@ await test("Calendar: done, planned and missed say the same in the week, the mon
   await page.evaluate(()=>document.querySelector(".cal-hist").click());await pause(page,500);
   eq([await ev(page,"V.tab+V.phist"),await page.$$eval("[data-sessview]",a=>a.length>0||document.querySelector("h1").textContent==="History")],["progresstrue",true]);
 },{db:pastDb()});
+/* 3.74: cardio as part of the plan (js/engine/cardio.js). */
+await test("Cardio in the plan: on its own rest days, on the calendar, building a tenth a week; after lifting only in the time there is; undone whole",async page=>{
+  const r=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js"),C=await import("/js/engine/cardio.js"),Sc=await import("/js/engine/schedule.js"),St=await import("/js/engine/stats.js");
+    const out={};Object.assign(S.profile,{goal:"lose",days:3,wd:[1,3,5],mins:60,level:"some"});S.sessions=[];
+    out.none=P.generatePlan().days.some(d=>d.cardio);
+    S.profile.cardio={mode:"days",name:"Walking"};P.buildPlan();const sp=st.split(),cd=sp.days.find(d=>d.cardio);
+    out.days=[cd.ex[0].min*cd.wd.length,cd.wd.every(w=>[1,3,5].indexOf(w)<0),cd.ex[0].rpe,St.plannedDays()];
+    P.placeCardio(sp,{mode:"days",name:"Cycling"});out.again=[sp.days.filter(d=>d.cardio).length,sp.days.find(d=>d.cardio).ex[0].name];
+    P.placeCardio(sp,{mode:"after",name:"Walking",min:60});out.after=sp.days.filter(d=>d.ex.length).every(d=>P.dayMinutes(d)<=60-8+5)&&!sp.days.some(d=>d.cardio);
+    P.placeCardio(sp,{mode:"none"});out.gone=!sp.days.some(d=>d.cardio||d.ex.some(e=>e.cardio));
+    const ws=Sc.weekStartOf((await import("/js/util.js")).today());
+    S.sessions=[1,2,3,4].map(i=>({id:"c"+i,date:Sc.addDays(ws,-7*i+1),dayName:"Running",entries:[{name:"Running",muscle:"Cardio",sets:[{w:0,r:0,min:50,rpe:8}]}]}));
+    out.step=[C.eqMin("Running",50,8),C.eqMin("Walking",50,6),C.eqMin("Yoga",50,6),C.stepMin()];
+    S.profile.goal="gain";S.sessions.forEach(x=>x.entries[0].sets[0].min=200);out.top=C.stepMin();return out;});
+  eq(r,{none:false,days:[45,true,4,3],again:[1,"Cycling"],after:true,gone:true,step:[100,50,0,110],top:150});
+});
+await test("Cardio sheet: added from My program, shown on the week, taken back with Undo; fits a phone in Arabic; asked in the assessment",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;Object.assign(S.profile,{goal:"lose",days:3,wd:[1,3,5],mins:60});(await import("/js/engine/plan.js")).buildPlan();
+    const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="plan";V.tplan="program";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  await page.tap("[data-cardioset]");await pause(page,500);await page.tap('#sheet [data-cpmin="5"]');await pause(page,200);
+  if(!(await page.$("#sheet .cpl-warn")))throw new Error("over the safe step, and not said");
+  await page.tap('#sheet [data-cpname="Cycling"]');await pause(page,200);await page.tap("#sheet [data-cpsave]");await pause(page,500);
+  eq(await ev(page,"[S.profile.cardio.mode,S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.cardio).length]"),["days",1]);
+  await page.tap(".toast-undo");await pause(page,400);
+  eq(await ev(page,"[S.profile.cardio||null,S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.cardio).length]"),[null,0],"Undo");
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,500);await page.tap("[data-cardioset]");await pause(page,500);
+  eq(await page.evaluate(()=>[...document.querySelectorAll("#sheet *")].every(e=>e.getBoundingClientRect().width<=innerWidth)),true);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.asd=A.draftFrom();V.asd.step=A.STEPS.indexOf("cardio");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap('[data-as="cardio|days"]');await pause(page,900);
+  eq([await ev(page,"V.asd.cardio"),await asAt(page)],["days","gear"],"one tap, and on to the next question");
+});
+await test("A hard match counts on the legs: the reason is said on Progress, and an easy walk is not counted",async page=>{
+  const r=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),R=await import("/js/engine/recovery.js");
+    S.sessions=[{id:"m",date:U.today(),dayName:"Football",activeMs:9e5,entries:[{name:"Football",muscle:"Sports",sets:[{w:0,r:0,min:90,rpe:8}]}]}];
+    const a=R.muscleStatus(null,U.today()).list.map(x=>x.m),w=R.lastWork().Quads;S.sessions[0].entries[0]={name:"Walking",muscle:"Cardio",sets:[{w:0,r:0,min:90,rpe:6}]};
+    return [a.slice().sort(),w.act,w.min,R.muscleStatus(null,U.today()).list.length];});
+  eq(r,[["Calves","Glutes","Hamstrings","Quads"],"Football",90,0]);
+});
 await test("invalid set values are rejected",async page=>{
   await startWorkout(page);
   for(const [w,r] of [["-20","5"],["99999","8"],["60","1000"],["60","0"]]){

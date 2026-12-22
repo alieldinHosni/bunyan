@@ -3,6 +3,7 @@
 import {exBar, muscleRail} from "./exfilters.js";
 import {vNewEx} from "./newex.js";
 import {vGen} from "./gen.js";
+import {vCardio} from "./cardioplan.js";
 import {vSess, vSessMenu} from "./daylog.js";
 import {vNewProg} from "./newprog.js";
 import {dayFig} from "./planfig.js";
@@ -700,6 +701,7 @@ function vSheet(){
        +(on?'<span class="afcur">'+esc(t("Current"))+'</span>':'')+'</div>';});
     b+='</div><button class="btn g" data-online="'+esc(cur.parsed.query)+'">'+esc(t("Search online instead"))+'</button>';
   }
+  else if(V.sheet==="cardio"){b=vCardio(V.sd,split());}
   else if(V.sheet==="sessview"||V.sheet==="sessmenu"){
     var ss0=sessionById(V.sd.id);if(!ss0)return "";
     b=V.sheet==="sessview"?vSess(ss0):vSessMenu(ss0);

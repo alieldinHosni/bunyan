@@ -47,6 +47,16 @@ function run(t){
   t.eq(readiness(jo,"2026-11-04",pinfo,0,{novice:true}).Quads<0.65,true,"a beginner's jumps: 72 h");
   /* No day is fresher: nothing is suggested (rest is always open). */
   var all=[{date:today,entries:[{name:"Bench",sets:sets(4)},{name:"Row",sets:sets(4)},{name:"Squat",sets:sets(4)},{name:"RDL",sets:sets(3)}]}];
+  /* Cardio and sport (3.74): minutes × effort, on the muscles they use; an easy one costs nothing. */
+  var ai=Object.assign({},info,{works:function(n){return n==="Running"||n==="Football"?{Quads:1,Hamstrings:1,Calves:1,Glutes:0.5}:null;},activity:function(n){return /Running|Football|Walking/.test(n);}});
+  var act=function(n,min,rpe){return [{date:today,entries:[{name:n,sets:[{r:0,min:min,rpe:rpe}]}]}];};
+  var eight=readiness([{date:today,entries:[{name:"Squat",sets:sets(8)}]}],tomorrow,Object.assign({},ai,{muscle:function(){return "Quads";}}),0).Quads;
+  t.eq(Math.abs(readiness(act("Football",90,8),tomorrow,ai,0).Quads-eight)<1e-9,true,"a full match is as eight hard sets on the legs");
+  t.eq(readiness(act("Football",90,8),"2026-11-04",ai,0).Quads<1,true,"and is still felt on the second day");
+  t.eq([readiness(act("Running",60,4),tomorrow,ai,0),readiness(act("Walking",90,6),tomorrow,ai,0)],[{},{}],"an easy run, and a walk, hold nothing back");
+  t.eq(readiness(act("Running",30,6),tomorrow,ai,0).Quads>readiness(act("Running",60,6),tomorrow,ai,0).Quads,true,"longer, more tired");
+  t.eq(dayReady([{name:"Running",min:45,rpe:8}],readiness(act("Football",90,8),tomorrow,ai,0),ai)<0.65,true,"a hard run the day after a match is too soon");
+  t.eq(dayReady([{name:"Running",min:30,rpe:4}],readiness(act("Football",90,8),tomorrow,ai,0),ai),1,"an easy one is not");
   t.eq(suggest([push,pull,legs],1,readiness(all,tomorrow,info,0),info),null,"everything trained: no better day to offer");}
 
 export {run};

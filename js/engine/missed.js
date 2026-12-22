@@ -47,6 +47,8 @@ function missedNow(){
     var d=null;
     if(iso<now)d=iso>=programSince()?pinnedOn(sp,iso):null;
     else{var pl=planOn(sp,iso);d=pl.rest?null:pl.day;}
+    /* An easy walk not taken is let go: it leaves nothing to make up (3.74). */
+    if(d&&d.cardio&&iso<now)d=null;
     if(!d||!d.ex.length)return {date:iso,dayId:null,name:"",ex:[],done:false,load:{},mins:0};
     var all=d.ex.concat(iso>=now?addsOn(iso,d.id):[]);
     return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:loadOf(all),mins:dayMins({ex:all})};});

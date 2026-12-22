@@ -3,6 +3,7 @@
    run or a match, weigh in. Everything that is planning (the program's days, other
    programs, templates, imports, the library) is drawn here too but shown in Coach →
    Training (js/ui/views/coach.js), which calls the pieces exported at the foot. */
+import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, muscleRail} from "../exfilters.js";
 import {covCard, dayFig, dayWords, progFig} from "../planfig.js";
@@ -354,7 +355,7 @@ function schedLine(sp){
   var n=sp.days.filter(function(d){return d.ex.length;}).length;
   var days=t(n===1?"{n} training day":"{n} training days").replace("{n}",n);
   if(sp.schedule!=="week")return days+" · "+t("in rotation");
-  var wd={};sp.days.forEach(function(d){if(d.ex.length)(d.wd||[]).forEach(function(w){wd[w]=1;});});
+  var wd={};sp.days.forEach(function(d){if(d.ex.length&&!d.cardio)(d.wd||[]).forEach(function(w){wd[w]=1;});});
   var ws=Object.keys(wd).map(Number).sort();
   return ws.length?ws.map(function(n){return wdName(n,true);}).join(", "):days;}
 
@@ -1026,7 +1027,7 @@ function builderBody(sp,id,inline){
   /* The week first, then what it covers, then the days that make it (3.69). A program
      with nothing in it yet starts from its days. */
   var board=sp.days.length?schedCard(sp,week,inline):"";
-  if(tr)h+=board+covCard(sp,{fix:true});
+  if(tr)h+=board+covCard(sp,{fix:true})+(active?cardioPlanCard(sp):'');
   /* Edit (owner, 3 Nov: a ✕ on every row was always one slip away): the same place the
      Reorder link was, now showing both the ✕ that removes a day (with Undo) and the
      grips that move it. Out of it, the list is the plan and nothing else. */

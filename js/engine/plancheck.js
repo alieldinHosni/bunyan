@@ -14,6 +14,7 @@
 
    Pure: it reads the state and returns findings; acting on them is the app's. */
 import {isActivity} from "../data/activities.js";
+import {lately} from "./cardio.js";
 import {EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {goalOf, goalsOf, proteinOf} from "../data/goals.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
@@ -218,7 +219,8 @@ function checkPlansAll(){
         out.push({id:"surplus-low",area:"both",sev:2,title:t("Eating to grow, training too little to use it"),
           why:t("A surplus builds muscle only where training asks for it. With this little volume, more of it is stored as fat."),
           fix:{label:t("Balance the volume"),act:"balance"},sig:low});
-      var ck=num(g.c)/w;
+      /* The minutes planned, or done a week lately where that is more (engine/cardio.js). */
+      var ck=num(g.c)/w;f.sport=Math.max(f.sport,lately().raw);
       if(f.sport>=150&&ck<3)
         out.push({id:"carbs-sport",area:"both",sev:1,title:t("Carbs for your running and sport"),
           why:fill(t("{m} minutes of cardio and sport a week on {c} g of carbs ({k} g per kg) can leave you flat. Around 3 to 5 g per kg fuels that much."),{m:f.sport,c:g.c,k:ck.toFixed(1)}),

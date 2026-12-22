@@ -24,6 +24,14 @@
      (Bartolomei et al. 2017, Eur J Appl Physiol, 12 trained men);
    - the shape between those points (how deep a dose goes, and that most of the coming
      back is late, so the day after is still a rest day) is the app's modelling choice.
+   Cardio and sport (3.74): a hard one tires the muscles that did it, and it used to count
+   for nothing. Its load is minutes × effort out of 10, the session-RPE method (Foster et
+   al. 2001; validated across sports, Haddad et al. 2017, Front Neurosci), set against
+   lifting by one known point: a football match, 90 minutes at 8, leaves the legs about
+   three days short (Silva et al. 2018, Sports Med, a meta-analysis), which is what eight
+   hard sets do here. So 90 units count as one hard set; that rate is the app's modelling
+   choice. An effort of 4 or less counts nothing: easy cardio is what the book puts between
+   hard sessions.
    So the figure is an estimate and is shown as one, in tens. Sessions add up.
    Soreness the person logged on the recovery sheet (7 or more out of 10, in the last
    two days) holds back every muscle they trained in that time.
@@ -52,13 +60,20 @@ function left(sets,ago,min){var D=Math.max(daysFor(sets),min||0);if(ago>=D)retur
    and another day of the program would be clearly fresher. */
 var LOW=0.65,BETTER=0.25;
 
+/* A bout's load: minutes × effort, for efforts over an easy one. */
+var PER_SET=90,EASY=4;
+function actUnits(e){
+  return ((e&&e.sets)||[]).reduce(function(a,x){var r=num(x&&x.rpe);return a+(r>EASY?num(x.min)*r:0);},0);}
+
 /* Hard sets per muscle in one session: a working set counts in full for its main muscle
    and half for those it also works; a set logged at RPE 6 or easier counts half,
    one at RPE 10 one and a half. */
 function loadOf(s,I){
   var m={};
   (s.entries||[]).forEach(function(e){
-    if(I.activity(e.name))return;
+    if(I.activity(e.name)){var w=I.works(e.name),u=w?actUnits(e):0;
+      if(u)Object.keys(w).forEach(function(x){m[x]=(m[x]||0)+u/PER_SET*w[x];});
+      return;}
     var n=0;workSets(e).forEach(function(x){var r=num(x.rpe);n+=!r?1:r<=6?0.5:r>=10?1.5:1;});
     if(!n)return;
     var main=e.muscle||I.muscle(e.name);
@@ -104,7 +119,9 @@ function readiness(sessions,today,info,sore,o){
 function plannedLoad(dayEx,I){
   var m={},tot=0;
   (dayEx||[]).forEach(function(e){
-    if(I.activity(e.name))return;
+    if(I.activity(e.name)){var w=I.works(e.name),u=w&&num(e.rpe)>EASY?num(e.min)*num(e.rpe)/PER_SET:0;
+      if(u)Object.keys(w).forEach(function(x){m[x]=(m[x]||0)+u*w[x];tot+=u*w[x];});
+      return;}
     var n=Math.max(1,num(e.sets)||num(e.planned&&e.planned.sets)||3),main=e.muscle||I.muscle(e.name);
     m[main]=(m[main]||0)+n;tot+=n;
     (I.secondary(e.name)||[]).forEach(function(x){if(x!==main){m[x]=(m[x]||0)+n/2;tot+=n/2;}});});

@@ -128,7 +128,7 @@ function recordsOfSession(s){
 function progressionHint(e){return progressionHintOf(e,function(n,w){return incrementFor(n,w);});}
 function weeklySets(){return weeklySetsIn(LOG(),Date.now());}
 function daysSince(muscle){return daysSinceIn(LOG(),muscle,Date.now());}
-function consistency(){return consistencyIn(LOG(),split().days.filter(function(d){return d.ex.length;}).length,Date.now());}
+function consistency(){return consistencyIn(LOG(),split().days.filter(function(d){return d.ex.length&&!d.cardio;}).length,Date.now());}
 function mealTotal(name,d){
   var r=dayRec(d),m=r.meals[name];
   return sumNutrition(m&&m.items||[]);}

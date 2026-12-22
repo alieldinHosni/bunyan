@@ -5016,6 +5016,39 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .dchip.i .gl{width:15px;height:15px;color:var(--dim)}
 /* The rest and the log button together, held at the thumb while the sets scroll. */
 .sess .wkdock{position:sticky;bottom:max(var(--s3),env(safe-area-inset-bottom));z-index:3;display:grid;gap:var(--s2)}
+/* ---- cardio in the plan (3.74, js/ui/cardioplan.js) ---------------------------------- */
+.pfig-a{display:grid;place-items:center;color:var(--sub)}
+.cpl [data-cpsave]:disabled,.btn[data-cpsave]:disabled{opacity:.4}
+.cpl{margin-top:var(--s4);display:flex;flex-direction:column;gap:var(--s3);margin-bottom:var(--s4);padding:var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
+.cpl-h{display:flex;align-items:center;gap:var(--s3)}
+.cpl-h>div{flex:1;min-width:0}
+.cpl-h .tsec-h{margin:0}
+.cpl-h p{margin:2px 0 0;font-size:13px;line-height:1.4;color:var(--sub)}
+.cpl-i{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--surface)}
+.cpl-n{font-family:var(--display);font-size:22px;font-weight:800;white-space:nowrap}
+.cpl-n small{font-size:14px;font-weight:600;color:var(--sub)}
+.cpl-bar{position:relative;height:8px;border-radius:var(--rpill);background:var(--bar-track)}
+.cpl-bar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:inherit}
+.cpl-bar .pl{background:color-mix(in srgb,var(--text) 22%,transparent)}
+.cpl-bar .dn{background:var(--ok)}
+.cpl-bar b{position:absolute;inset-block:-3px;width:2px;margin-inline-start:-2px;background:var(--text)}
+.cpl .btn{margin:0}
+.cpl-sub{margin:2px 0 var(--s4)}
+.cpl-seg{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);padding:var(--s1);border-radius:var(--rpill);background:var(--surface);margin-bottom:var(--s3)}
+.cpl-seg button{min-height:var(--hit);border:0;border-radius:var(--rpill);background:none;color:var(--text);font:inherit;font-size:14px;font-weight:700}
+.cpl-seg .on{background:var(--accent);color:var(--onAccent)}
+.cpl-seg :disabled{opacity:.4}
+.cpl-ks{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2);margin-bottom:var(--s3)}
+.cpl-ks button{display:flex;flex-direction:column;align-items:center;gap:var(--s1);min-width:0;padding:var(--s3) var(--s1);border:2px solid transparent;border-radius:var(--r3);background:var(--surface);color:var(--text);font:inherit;font-size:12px;font-weight:600;line-height:1.25}
+.cpl-ks span{max-width:100%;overflow-wrap:anywhere}
+.cpl-ks .on{border-color:var(--accent)}
+.cpl-min{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s3);font-weight:600}
+.cpl-min>span:first-child{flex:1}
+.cpl-min b{min-width:3ch;text-align:center;font-family:var(--display);font-size:24px;font-weight:800}
+.cpl-min :is(button,label:where(.hap)){width:var(--hit);height:var(--hit);display:grid;place-items:center;border:0;border-radius:50%;background:var(--surface);color:var(--text);font-size:22px}
+.cpl-warn{margin:0 0 var(--s3);font-size:13px;line-height:1.45;color:var(--warning)}
+.cpl-out{margin-bottom:var(--s3);padding:var(--s3);border-radius:var(--r3);background:var(--surface)}
+.cpl-out p{margin:var(--s1) 0 0;font-size:13px;line-height:1.45;color:var(--sub)}
 /* ---- a logged workout, looked back at (3.73, js/ui/daylog.js) ----------------------- */
 .dl-more{margin-inline-start:auto;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--surface);color:var(--text)}
 .dl-more .gl{width:20px;height:20px}

@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: why a lift is stuck, the program, tomorrow and the last workout (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {cardioWeek} from "../../engine/cardio.js";
 import {dayMins, blockDay} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, rd, src, uiLang} from "./kit.js";
@@ -23,7 +24,7 @@ import {coachNow, standingNow} from "../../engine/coachinfo.js";
 import {learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {bestE1RM, bmr, bwShare, dbTotal, deloadDue, plateauOf, e1RM, eatenToday, energyMissing, inDeload, kcalFloor, lastWeight, loadText, macroTargets, prFor, sessionVolume, targetKcal, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {mealSlots} from "../../engine/meals.js";
-import {nutrition, topLifts, weeklyCardio, weighIns, weightChange, weightTrend} from "../../engine/stats.js";
+import {nutrition, topLifts, weighIns, weightChange, weightTrend} from "../../engine/stats.js";
 import {S, split} from "../../state.js";
 import {fmtW, toDisp, wUnit} from "../../units.js";
 import {fmtN, num, pretty, r1, shortd, today} from "../../util.js";
@@ -431,9 +432,9 @@ function aWater(a){
   return act(a,t("Add a glass"),{"data-water":"250","data-wdate":today()});}
 
 function aSteps(a){
-  var g=S.goals||{},r=S.days[today()]||{},c=weeklyCardio();
+  var g=S.goals||{},r=S.days[today()]||{},c=cardioWeek();
   p(a,fill(t("Steps today: {s} of {g}."),{s:fmtN(r.steps||0),g:fmtN(g.steps||0)}));
-  p(a,fill(t("Cardio this week: {m} of the {t} minutes of moderate activity health guidelines suggest."),{m:c.min,t:c.target}));
+  p(a,fill(t("Cardio this week: {m} of {t} minutes, on the way to {g} a week. A hard minute counts for two."),{m:c.done,t:c.step,g:c.goal}));
   p(a,t("Walking is the easiest way to move more without cutting into recovery. A 10-minute walk after meals adds up."));
   return act(a,t("Log steps"),{"data-sheet":"steps"});}
 

@@ -2,6 +2,7 @@
    Split recommendation and plan generation. */
 import {EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
+import {place, stepMin} from "./cardio.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
 import {buildWeek, partCandidates} from "./build.js";
 import {spreadWd} from "./schedule.js";
@@ -567,9 +568,17 @@ function generatePlan(id,p0){
   var base=id===BUILT?null:PRESETS().filter(function(x){return x.id===id;})[0];
   var plan=base?makeProgram(base):builtProgram(p,S.gear);
   plan.tag=L.label.toLowerCase()+" · "+goalsOf(p).map(function(k){return GOALS[k].label.toLowerCase();}).join(" + ")+" · "+p.days+" days";
-  plan.meta={goal:p.goal,goals2:goalsOf(p).slice(1),phase:G.label,swaps:shapePlan(plan,p,S.gear)};
+  /* Cardio asked for after lifting gets its time from the session, not on top of it (3.74,
+     js/engine/cardio.js): the lifting is shaped to what is left. */
+  var c=p.cardio,room=c&&c.mode==="after"?(num(p.mins)>=60?15:num(p.mins)>=45?10:0):0;
+  plan.meta={goal:p.goal,goals2:goalsOf(p).slice(1),phase:G.label,swaps:shapePlan(plan,room?Object.assign({},p,{mins:num(p.mins)-room}):p,S.gear)};
+  if(c&&c.mode&&c.mode!=="none")plan.meta.cardio=place(plan,Object.assign({},c,{min:num(c.min)||stepMin(p)}),cardioRoom(p));
   plan.days.forEach(function(d){d.ex.forEach(function(e){if(!e.id)e.id=uid();});});
   return plan;}
+/* The room a session has for cardio after its lifting, as the plan is trimmed to it. */
+function cardioRoom(p){return {mins:dayMinutes,budget:Math.max(25,(num(p.mins)||60)-8)+5};}
+/* Cardio put into a program already in use, or taken out, by the choice in the profile. */
+function placeCardio(sp,c){return place(sp,Object.assign({},c,{min:num(c&&c.min)||stepMin()}),cardioRoom(S.profile));}
 function buildPlan(id){
   var plan=generatePlan(id);
   addProgram(plan,true);
@@ -582,4 +591,4 @@ function buildPlan(id){
 }
 
 
-export {familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};

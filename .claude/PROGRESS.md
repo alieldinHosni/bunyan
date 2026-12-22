@@ -6779,3 +6779,25 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
 - `S.progSince` {id, date}: when the active program began to be trained on. Nothing before it
   is missed. Absent (older profiles), it counts from the first workout logged, else today.
 - Under the month: what the marks mean and Past workouts (Progress → History).
+
+## Cardio as part of the plan (3.74, owner 22 Dec: "all on the same page")
+
+- `js/engine/cardio.js` is the one answer to how much cardio there is and should be. Volume and
+  intensity as the book counts them: 150 moderate minutes a week (250 to lose weight), a
+  vigorous minute (effort 7+) for two, under 3 METs not cardio. The week's aim starts at 45 and
+  rises a tenth over the last four weeks at most.
+- In the program: a "Cardio" day on rest weekdays (`day.cardio`), or after lifting only in the
+  time the session has (`entry.cardio`). Always easy (effort 4). Chosen in the assessment (new
+  step `cardio`, default as saved, else not in the plan) or on My program (`js/ui/cardioplan.js`).
+  Cardio days are not lifting days: `plannedDays` and `consistency` leave them out, and one not
+  done is not a day to make up.
+- **Formula change, recovery** (`js/coach/recovery.js`): a run, ride or match now loads the
+  muscles it uses (`actWorks`), by minutes × effort (session-RPE, Foster 2001; Haddad 2017).
+  90 units are one hard set, fixed by one known point: a 90-minute match at 8 leaves the legs
+  about 72 h short (Silva 2018), as eight hard sets do here. Reason: hard sport counted for
+  nothing. Efforts of 4 or less count nothing. The rate is a modelling choice, shown as an
+  estimate. Everything derived (Progress, too soon, swaps, the generator) reads it, so history
+  follows.
+- **Food**: the calorie target is still not moved by cardio (project rule: the activity factor
+  already counts training). The carbs check now reads the minutes done lately, not only planned.
+- Schumann 2022 (43 studies): cardio with lifting costs no size or maximal strength.

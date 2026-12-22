@@ -89,6 +89,19 @@ function outdoorOf(n){return Object.prototype.hasOwnProperty.call(OUTDOOR,n)?OUT
 
 function actInfo(n){return BY[n]||null;}
 function isActivity(n){return !!BY[n];}
+/* The muscles an activity works, and how much of its load each takes (3.74): what recovery
+   counts a hard one against (js/coach/recovery.js). By what the movement is; nothing for
+   what is gentle by nature (under 4 METs: walking, yoga, stretching). */
+var RUN={Quads:1,Hamstrings:1,Calves:1,Glutes:.5},RIDE={Quads:1,Glutes:.5,Hamstrings:.5,Calves:.5};
+var MOVES={run:RUN,ball:RUN,hike:RUN,racket:{Quads:1,Calves:1,Hamstrings:.5,Glutes:.5,Shoulders:.5},bike:RIDE,
+  swim:{Back:1,Shoulders:1,Triceps:.5},row:{Back:1,Quads:.5,Hamstrings:.5,Biceps:.5},fight:{Shoulders:1,Quads:.5,Calves:.5,Core:.5},
+  climb:{Back:1,Forearms:1,Biceps:1},stairs:{Quads:1,Glutes:1,Calves:.5},rope:{Calves:1,Quads:.5},pulse:{Quads:1,Glutes:.5,Shoulders:.5,Core:.5}};
+var MOVE_OF={Climbing:"climb",Skiing:"stairs","Rowing, Stationary":"row",Stairmaster:"stairs","Step Mill":"stairs","Rope Jumping":"rope",Golf:"",Cricket:"racket",Baseball:"racket",
+  "Air Bike":"bike",Bicycling:"bike","Bicycling, Stationary":"bike","Recumbent Bike":"bike","Elliptical Trainer":"bike","Jogging, Treadmill":"run","Running, Treadmill":"run",
+  Skating:"stairs","Trail Running/Walking":"run"};
+function actWorks(n){
+  var a=BY[n];if(!a||a.met<4)return null;
+  return MOVES[MOVE_OF[n]!=null?MOVE_OF[n]:a.ico]||null;}
 /* The library's muscle filter: sports under Sports, everything else under Cardio. */
 function actMuscle(n){var a=BY[n];return a?(a.grp==="Sports"?"Sports":"Cardio"):null;}
 var ACT_GROUPS=["Cardio","Sports","Classes"];
@@ -125,4 +138,4 @@ function actIcon(n,size){
   var k=ACT_ICONS[ICON[n]]?ICON[n]:"heartbeat";
   return '<svg viewBox="0 0 24 24" width="'+(size||22)+'" height="'+(size||22)+'" aria-hidden="true" class="acticon">'+ACT_ICONS[k]+'</svg>';}
 
-export {actPace, actRate, ACT_GROUPS, ACTS, actIcon, actInfo, actKcal, actMuscle, actsIn, INTENSITY, intensityOf, isActivity, OUTDOOR, outdoorOf};
+export {actPace, actRate, ACT_GROUPS, ACTS, actIcon, actInfo, actKcal, actMuscle, actWorks, actsIn, INTENSITY, intensityOf, isActivity, OUTDOOR, outdoorOf};
