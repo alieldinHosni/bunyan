@@ -3695,6 +3695,14 @@ await test("A past workout (owner, 4 Nov): a past day with nothing logged offers
   eq(await ev(page,"[V.fin&&V.fin.past,V.fin&&V.fin.mins]"),[true,null],"the summary shows no duration");
   eq(await page.$$eval('.wfin-stats .stat small',a=>a.map(x=>x.textContent).join("|")),"Exercises|Volume · kg|Sets","the figures, exercises not duration");
 });
+await test("Profile keeps the dock on the page it was opened from (3.79, owner 22 Dec), and back returns there",async page=>{
+  for(const tab of ["progress","food","coach","train"]){
+    await tapTab(page,tab);await pause(page,700);
+    await page.evaluate(()=>document.querySelector("#app [data-prof]").click());await pause(page,700);
+    eq(await ev(page,"[V.tab,[...document.querySelectorAll('nav .dock-b.on')].map(b=>b.dataset.tab).join()]"),["profile",tab],"profile opened from "+tab);
+    await page.evaluate(()=>history.back());await pause(page,700);
+    eq(await ev(page,"V.tab"),tab,"back");}
+});
 await test("What is tapped stays put (3.79, owner 22 Dec: nothing jumps, bounces or flashes): Programs' day pills, a set's steppers, the list view's rows",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
   /* Taps it and follows it for half a second: how far it ever was from where it was, and

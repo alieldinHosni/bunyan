@@ -6872,3 +6872,4 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
   jump); the bodyweight section is gone (the exercise search has the same filter).
 - The set card: "Suggested" keeps its room when it goes; a long weight (62.5) is as tall as a short.
 - Found by tapping every button of every page and sheet (about 590) and measuring each frame.
+- **Dock** (owner, 22 Dec): Profile opened from any page leaves that page lit, not Training.
