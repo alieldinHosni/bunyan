@@ -6932,3 +6932,11 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - `loadFoods` tells everyone who asked while it was on its way, and tries again after a failure.
 - 534 style rules and 13 functions nothing used are gone.
 - Kept on purpose: the knowledge modules (the chat answers from them, loaded when idle), comments.
+
+## A card dealt with leaves in one movement (3.83, owner 22 Dec)
+
+- **steady.js leave**: when a tap removes the block (96 px or taller) it was in, the block fades where
+  it stood, and everything else travels from where it was seen to where it belongs, up to about half
+  a second for a tall card. What took its place is brought under the header if it would be above the
+  screen. The workout keeps its own motion (motion.js).
+- The message at the foot is as wide as its words need; it was held to half the screen.
