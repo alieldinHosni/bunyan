@@ -32,6 +32,8 @@ var DUR={
   flow:  400,    /* baseweb timing400  — a card arriving on, or leaving, a screen in use:
                     the workout's rest, RPE and Next exercise, the chat's panel and rows.
                     Owner, 28 Oct: at 250 the RPE card "disappears", the eye cannot follow. */
+  step:  460,    /* a piece of the assessment's next question arriving (stepIn) */
+  scene: 800,    /* and what it is about coming alive: the figure rising, the ruler running */
   reveal:500     /* baseweb timing500  — chart draw-on, once per view */
 };
 var EASE={
@@ -326,4 +328,68 @@ function slidePair(live,copy,from,to,ms,ease,done){
   copy.animate([{transform:"none"},{transform:"translateX("+to+")"}],{duration:ms,easing:ease,fill:"forwards"});
   a.onfinish=end;a.oncancel=end;setTimeout(end,ms+250);
   return a;}
-export {applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
+/* ---- from one question to the next, and back (3.85) -------------------------------------
+   Owner, 22 Dec: "it needs to give the impression that this app is cool, and premium … the
+   animations works good when we move forward thru the pages, or backwards". It was one block
+   sliding 32 px in from an empty screen. Now the question answered drifts off the way it is
+   going as the next one comes in behind it, piece after piece: the title, then each choice,
+   the later ones from a little further away, and the pictures draw themselves. Back is the
+   same, the other way round.
+   change() redraws. sel: the block both questions are drawn in. The pieces are held at their
+   start by a CSS animation (index.html, data-anim="asi"), never by one asked for after the
+   page is up: WebKit shows a frame of the page in place first. */
+var STEP_LAG=34,STEP_MOST=9,STEP_OUT=180,STEP_AFTER=110,_stepT=0,_stepG=null;
+function stepClear(root){
+  clearTimeout(_stepT);
+  root.querySelectorAll('[data-anim="asi"]').forEach(function(e){e.removeAttribute("data-anim");e.style.removeProperty("--asi-d");e.style.removeProperty("--asi-x");});}
+function stepPieces(el){
+  var out=[];
+  [].forEach.call(el.children,function(c){
+    if(/\b(ascards|aschips|aslist|asfchips)\b/.test(c.className||"")&&c.children.length>1){
+      if(c.classList.contains("aslist"))out.push(c);
+      [].push.apply(out,c.children);}
+    else if(c.classList.contains("wel"))[].push.apply(out,c.children);
+    else out.push(c);});
+  return out;}
+function stepTo(dir,sel,change){
+  var old=document.querySelector(sel);
+  if(_reduced||!old||!old.animate){change();return;}
+  if(_stepG){_stepG.remove();_stepG=null;}
+  /* Tapped again while its pieces were still arriving: the copy keeps them as they are seen. */
+  var live=[].map.call(old.querySelectorAll('[data-anim="asi"]'),function(e){var c=getComputedStyle(e);return [c.opacity,c.translate];});
+  var r=old.getBoundingClientRect(),g=stillCopy(old,1),x=(document.documentElement.getAttribute("dir")==="rtl"?-dir:dir);
+  [].forEach.call(g.querySelectorAll('[data-anim="asi"]'),function(e,i){if(live[i]){e.style.opacity=live[i][0];e.style.translate=live[i][1];}});
+  /* As it was seen: a ruler at its figure, and level with the page (margins meet differently in a copy). */
+  var rl=old.querySelectorAll(".asrul");[].forEach.call(g.querySelectorAll(".asrul"),function(e,i){
+    /* Not a ruler any more: it is never read, nor set (ruler.js). */
+    e.removeAttribute("data-rul");e.scrollLeft=rl[i].scrollLeft;});
+  [].forEach.call(g.querySelectorAll(".ashw"),function(e){e.removeAttribute("data-def");});
+  var o1=old.firstElementChild,g1=g.querySelector(".as");g1=g1&&g1.firstElementChild;
+  if(o1&&g1)g.style.top=(r.top+o1.getBoundingClientRect().top-g1.getBoundingClientRect().top)+"px";
+  _stepG=g;change();
+  var el=document.querySelector(sel);
+  /* The copy never covers the header or the buttons, which stay where they are. */
+  var nav=document.querySelector("#app:not(.stillcopy) .as-nav"),top=el?el.getBoundingClientRect().top-r.top:0,
+    foot=nav?r.bottom-nav.getBoundingClientRect().top:0;
+  g.style.clipPath="inset("+Math.max(0,top)+"px -40px "+Math.max(0,foot)+"px -40px)";
+  var a=g.animate([{transform:"none",opacity:1},{transform:"translateX("+(-x*36)+"px)",opacity:0}],{duration:STEP_OUT,easing:"cubic-bezier(0.3, 0, 0.6, 1)",fill:"forwards"});
+  var gone=function(){g.remove();if(_stepG===g)_stepG=null;};a.onfinish=gone;a.oncancel=gone;setTimeout(gone,STEP_OUT+200);
+  if(el)stepIn(el,x);}
+/* x: 1 in from the right, -1 from the left. */
+function stepIn(el,x){
+  if(_reduced||!el)return;
+  stepClear(el);
+  var vh=window.innerHeight||800,ps=stepPieces(el).filter(function(p){return !p.hasAttribute("data-anim");});
+  /* Only what is on the screen moves: the rest is there when scrolled to. */
+  var tops=ps.map(function(p){return p.getBoundingClientRect().top;}),n=0;
+  ps.forEach(function(p,i){
+    if(tops[i]>vh)return;
+    var k=Math.min(n++,STEP_MOST);
+    p.style.setProperty("--asi-d",(STEP_AFTER+k*STEP_LAG)+"ms");p.style.setProperty("--asi-x",(x*(28+k*5))+"px");
+    p.setAttribute("data-anim","asi");
+    /* A choice's icon is drawn as its tile arrives. */
+    p.querySelectorAll(".as-ico path").forEach(function(q){
+      var len=0;try{len=q.getTotalLength();}catch(e){}
+      if(len)q.animate([{strokeDasharray:len+" "+len,strokeDashoffset:len},{strokeDasharray:len+" "+len,strokeDashoffset:0}],{duration:DUR.scene,delay:STEP_AFTER+k*STEP_LAG+60,easing:EASE.standard,fill:"backwards"});});});
+  _stepT=setTimeout(function(){stepClear(el);},STEP_AFTER+STEP_MOST*STEP_LAG+DUR.scene+100);}
+export {stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};

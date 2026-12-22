@@ -56,7 +56,7 @@ function syncRulers(){
   for(var j=0;j<ws.length;j++){var w=ws[j];if(w.__placed)continue;w.__placed=true;
     var it=w.querySelector(".whl-i");setting=w;w.scrollTop=num(w.getAttribute("data-at"))*((it&&it.offsetHeight)||44);
     (function(w){requestAnimationFrame(function(){if(setting===w)setting=null;});})(w);}
-  var rs=document.querySelectorAll(".asrul");
+  var rs=document.querySelectorAll(".asrul[data-rul]");
   for(var i=0;i<rs.length;i++){var r=rs[i],f=document.getElementById(r.getAttribute("data-rul"));
     var k=[r.getAttribute("data-min"),r.getAttribute("data-max"),r.getAttribute("data-step"),f?f.value:""].join("|");
     /* Drawn again with nothing changed, the markup has no data-at: put back (3.82). */

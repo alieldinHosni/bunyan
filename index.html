@@ -96,7 +96,6 @@
 <link rel="modulepreload" href="./js/engine/forecast.js">
 <link rel="modulepreload" href="./js/engine/plancheck.js">
 <link rel="modulepreload" href="./js/ui/chatmotion.js">
-<link rel="modulepreload" href="./js/ui/transit.js">
 <link rel="modulepreload" href="./js/version.js">
 <link rel="modulepreload" href="./js/data/goals.js">
 <link rel="modulepreload" href="./js/engine/monthly.js">
@@ -139,6 +138,7 @@
 <link rel="modulepreload" href="./js/ui/solutions.js">
 <link rel="modulepreload" href="./js/ui/plate.js">
 <link rel="modulepreload" href="./js/data/foodicons.js">
+<link rel="modulepreload" href="./js/ui/transit.js">
 <link rel="modulepreload" href="./js/engine/head.js">
 <link rel="modulepreload" href="./js/ui/coachwords.js">
 <link rel="modulepreload" href="./js/ui/patch.js">
@@ -2865,8 +2865,14 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 /* The rest of the advice, one tap away. */
 .btn.pcmore{margin:2px 0 14px}
 /* The assessment (js/ui/views/assess.js): one question a screen, then the plan. */
-.as-prog{height:4px;border-radius:var(--rpill);background:var(--bar-track);overflow:hidden;margin:6px 0 6px}
-.as-prog i{display:block;height:100%;background:var(--accent);border-radius:2px;transition:width var(--m-base,240ms) var(--e-standard)}
+/* One stone a question, in three courses over their names: laid by Next, lifted by Back. */
+.as-prog{display:flex;gap:var(--s3);margin:var(--s2) 0}
+.as-course{flex:1;display:flex;gap:3px}
+.as-course i{position:relative;flex:1;height:7px;border-radius:2px;background:var(--bar-track)}
+.as-course i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--accent);opacity:0;transform:translateY(-14px) rotate(-14deg);
+  transition:transform var(--m-data) var(--e-spring),opacity var(--m-micro) var(--e-standard)}
+.as-course i.on::before{opacity:.55;transform:none}
+.as-course i.now::before{opacity:1}
 
 .as-hero{padding:6px 2px 4px}
 .as-hero h1{font-family:var(--display);font-size:clamp(24px,7vw,30px);line-height:1.12;margin:4px 0 8px}
@@ -2926,7 +2932,7 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .wel-have{display:block;width:100%;min-height:var(--hit);margin:var(--s2) 0 var(--s5);color:var(--sub);font-size:14px}
 /* The three named steps over the questions (views/assess.js stepsHead). */
 .as-steps{display:flex;gap:var(--s2);margin:var(--s1) 0 var(--s4);padding:0;list-style:none;font-size:12.5px;color:var(--dim)}
-.as-steps li{flex:1;min-width:0;text-align:center;padding-top:var(--s1)}
+.as-steps li{flex:1;min-width:0;text-align:center;padding-top:var(--s1);transition:color var(--m-data) var(--e-standard)}
 .as-steps li.on{color:var(--text);font-weight:700}
 .as-steps li.done{color:var(--sub)}
 /* What stops Next, under the fields it is about. */
@@ -7287,6 +7293,22 @@ html[data-palette] .as-in.as-one{margin-top:var(--s5)}
 html[data-palette] .as-wd{gap:var(--s2)}
 html[data-palette] .ascard.on,html[data-palette] .asrow.on{animation:asPick var(--m-micro) var(--e-standard)}
 @keyframes asPick{50%{transform:scale(.975)}}
+/* A question's pieces arriving one after another (motion.js stepIn). The choice picked
+   keeps its press in the list, or it would play again when this is taken off. */
+html[data-palette] #app .as [data-anim="asi"]{animation:asIn var(--m-step) var(--e-ios) var(--asi-d) backwards}
+html[data-palette] #app .as :is(.ascard,.asrow).on[data-anim="asi"]{animation:asIn var(--m-step) var(--e-ios) var(--asi-d) backwards,asPick var(--m-micro) var(--e-standard)}
+@keyframes asIn{from{opacity:0;translate:var(--asi-x,0px) 0}}
+/* What the question is about comes alive with it: the figure rises from the floor to its
+   height and the line comes down to its head; the ruler runs to its mark; the body opens. */
+#app .as [data-anim="asi"] .ashw-fig{transform-origin:bottom;animation:asRise var(--m-scene) var(--e-decel) var(--asi-d) backwards}
+#app .as [data-anim="asi"] .ashw-head{animation:asDrop var(--m-scene) var(--e-decel) var(--asi-d) backwards}
+#app .as [data-anim="asi"] .asrul-t{animation:asRun var(--m-scene) var(--e-decel) var(--asi-d) backwards}
+#app .as [data-anim="asi"] .asfig{animation:asOpen var(--m-scene) var(--e-decel) var(--asi-d) backwards}
+@keyframes asRise{from{opacity:0;scale:1 .55}}
+@keyframes asDrop{from{opacity:0;translate:0 -90px}}
+@keyframes asRun{from{translate:160px 0}}
+@keyframes asOpen{from{opacity:0;scale:.92}}
+.stillcopy .as [data-anim],.stillcopy .as [data-anim] *,html[data-palette] .stillcopy .as :is(.ascard,.asrow).on{animation:none}
 @media (prefers-reduced-motion:reduce){html[data-palette] .ascard.on,html[data-palette] .asrow.on{animation:none}}
 body.noanim .ascard.on,body.noanim .asrow.on{animation:none}
 
@@ -7313,6 +7335,10 @@ html[data-palette] .as .aschip.on{background:var(--color-action-fill);color:var(
 /* Next at the bottom, always in reach; the page fades out under it. */
 html[data-palette] .as-nav{position:sticky;bottom:var(--kbh,0px);z-index:3;margin:var(--s5) calc(-1*var(--s4)) 0;padding:var(--s5) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom,0px));
   background:linear-gradient(to bottom,rgba(var(--bg-rgb),0),rgba(var(--bg-rgb),.92) 38%,rgb(var(--bg-rgb)))}
+/* The page fills the screen, so Next is in the same place on every question. */
+#app:has(>.as-nav:not(.wel-nav)){display:flex;flex-direction:column;min-height:100svh;box-sizing:border-box}
+body.focus:has(#app>.as-nav:not(.wel-nav)){padding-bottom:0}
+#app:has(>.as-nav:not(.wel-nav))>.as{flex:1 0 auto;min-width:0}
 html[data-palette] .as-nav .btn{min-height:54px;font-size:17px}
 html[data-palette] .as-nav .btn.g{min-width:54px}
 /* About you: each number large, its label above, the ruler under it. */

@@ -386,7 +386,7 @@ function render(){
   syncRulers();syncWall();
   syncStuck();
   /* The drawings: each draws in once a screen, carried on through re-renders (js/ui/art.js). */
-  startArts(view,swipedIn);
+  startArts(asNow<0?view:view+asNow,swipedIn);
   /* A page that came in by a swipe was already on the screen, in the copy the finger
      brought: its entrances are taken to their end now, once (transit.js settle). */
   if(swipedIn)settle(appEl);
