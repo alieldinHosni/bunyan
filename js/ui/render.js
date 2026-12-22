@@ -22,7 +22,8 @@ import {lockScroll, syncStuck, syncWorkoutState, V} from "./view.js";
 import {patch, replace} from "./patch.js";
 import {checkDock, syncDock} from "./dock.js";
 import {syncWbar} from "./wbar.js";
-import {applyMotion, clearHold, countTo, glideCards, holdScroll, isReduced, once, slidePair, snapCards, stillCopy} from "./motion.js";
+import {afterPage, afterSheet, beforePage, beforeSheet} from "./steady.js";
+import {applyMotion, clearHold, countTo, glideCards, isReduced, once, slidePair, snapCards, stillCopy} from "./motion.js";
 import {navDepth} from "./nav.js";
 import {applyLook} from "./theme.js";
 import {bindExSwipe} from "./exswipe.js";
@@ -262,15 +263,18 @@ function render(){
   appEl.classList.remove("pagein");
   /* The workout's cards glide to their new places, and one put away fades where it was
      (motion.js glideCards); a new screen is a page change and has its own entrance. */
-  /* Not when the exercise itself changes: that is the pane's slide (exswipe.js), and
+  /* The list view shows them all, so there a change of exercise is a row opening.
+     Not when the exercise itself changes: that is the pane's slide (exswipe.js), and
      the cards it brings are new ones, not the old ones moved. */
-  var exNow=S.active?V.logIdx:-1,sameEx=exNow===lastEx;lastEx=exNow;
+  var exNow=S.active?V.logIdx:-1,sameEx=exNow===lastEx||(!!S.active&&S.active.view==="list");lastEx=exNow;
   var before=moved||!sameEx?null:snapCards(appEl);
   var pm=pageMoveOf(moved,view),sc=sectionCopy(appEl,moved);
-  var keep=!moved&&sameEx&&!!S.active,y0=keep?window.scrollY:null;
+  /* What was tapped stays where it is (js/ui/steady.js), and the page never snaps up
+     because it got shorter. */
+  var keep=!moved&&sameEx,st0=keep?beforePage(appEl):null;
   if(moved)replace(appEl,h); else patch(appEl,h);
   /* The workout's page holds its place when a card near its end goes (motion.js). */
-  if(keep)holdScroll(appEl,y0);else clearHold();
+  if(keep)afterPage(appEl,st0);else clearHold();
   glideCards(appEl,before);
   slideSection(appEl,moved,sc);
   if(pm)pageMove(appEl,pm);
@@ -319,7 +323,7 @@ function render(){
   if(!V.sheet&&lastSheet)sheetLeave(sheetEl);
   else if(appearing)dropSheetGhosts();
   if(appearing||!V.sheet)replace(sheetEl,sheetHtml);
-  else patch(sheetEl,sheetHtml);
+  else{var sh0=beforeSheet(sheetEl);patch(sheetEl,sheetHtml);afterSheet(sheetEl,sh0);}
   var boxEl=sheetEl.firstChild;
   if(boxEl&&boxEl.classList)boxEl.classList.toggle("entering",!!appearing);
   /* Owns its own container and rebuilds only when it is genuinely a different rest

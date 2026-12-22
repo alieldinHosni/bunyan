@@ -6858,3 +6858,18 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
   workout was missed: it is asked about, and not counted as one of the week's workouts.
 - A missed workout is no longer moved next to a hard match or run as if that day were a rest:
   the sport's load on each muscle counts (`withSport`, the recovery model's own).
+
+## What is tapped stays under the finger (3.79, owner 22 Dec: "I don't expect suddenly something jumps up or down, bounce, flash, glitch")
+
+- **js/ui/steady.js**, once for every page and sheet: the control tapped is measured before and
+  after the redraw and kept where it was; what a tap adds, removes or folds opens and closes over
+  a moment, and its neighbours glide. A sheet grows smoothly and never shrinks while open. Not
+  while typing, not for long lists, off with reduced motion. A control that belongs after the
+  rows it adds or removes (GROWS) moves with them.
+- **patch.js** moves a keyed element when a list changes order, pictures and all, instead of
+  building it again. New lists of rows: give each row and the list itself a data-k.
+- The Programs page: "Best template for you" stays when a day pill is chosen (its going was the
+  jump); the bodyweight section is gone (the exercise search has the same filter).
+- The set card: "Suggested" keeps its room when it goes; a long weight (62.5) is as tall as a short.
+- Found by tapping every button of every page and sheet (about 590) and measuring each frame.
+- **Dock** (owner, 22 Dec): Profile opened from any page leaves that page lit, not Training.

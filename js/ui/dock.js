@@ -20,7 +20,7 @@ import {featOn} from "../engine/feat.js";
    lifting where the old heartbeat line said cardio; Coach is a whistle, the coach's
    own tool, where a speech bubble said only "chat". Food is the pie chart with a leaf
    set into the open quarter; Progress three rising bars. Profile is not here: it
-   opens from the person at the top right of Training. Inline rather than masks, so the stroke takes the colour of the circle
+   opens from the person at the top of each page. Inline rather than masks, so the stroke takes the colour of the circle
    or the pill it sits in. */
 var ICON={
   home:'<path d="M13.75 19.25v-7.33a.92.92 0 0 0-.92-.92H9.17a.92.92 0 0 0-.92.92v7.33M2.75 9.17a1.83 1.83 0 0 1 .65-1.4l6.42-5.5a1.83 1.83 0 0 1 2.36 0l6.42 5.5a1.83 1.83 0 0 1 .65 1.4v8.25a1.83 1.83 0 0 1-1.83 1.83H4.58a1.83 1.83 0 0 1-1.83-1.83z"/>',
@@ -230,13 +230,15 @@ function checkDock(screen){
   if(!travel)measure();
   if(moved||tooShort())showDock();}
 
+var under="train";   /* the last page of the dock's own */
 /* The whole of what changes when the tab does. */
 /* advice: how many things Coach AI has to say. A dot on Coach says there is
    something; the number is in its accessible name. */
 function syncDock(el,tab,advice){
   if(!el)return;
-  /* Profile opens from Training's header, so Training stays lit under it. */
-  if(tab==="profile")tab="train";
+  /* Profile opens from the person on every page, so the page it was opened from stays lit
+     under it (owner, 22 Dec: from Progress, the highlight went to Training). */
+  if(tab==="profile")tab=items().some(function(it){return it[0]===under;})?under:"train";else under=tab;
   if(built!==key(items())||!el.firstChild)build(el);
   var btns=el.querySelectorAll(".dock-b");
   for(var i=0;i<btns.length;i++){

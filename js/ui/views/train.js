@@ -353,9 +353,10 @@ function vTrainPlan(){
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
    +'<button class="icobtn dhead-a" data-sheet="set_training" aria-label="'+esc(t("Workout settings"))+'">'+glyph("gear")+'</button></div>'
    +'<p class="dsub">'+esc(sp?schedLine(sp):t("No program yet"))+'</p>';
+  if(ts!=="exercises")V.libFav=null;
   h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs",label:t("Training plan"),key:"tplan"});
   h+='<div class="psec" data-pswipe="tplan" data-k="psec-'+ts+'">'
-   +(ts==="programs"?programsPage()+bwPage():ts==="exercises"?'<div class="libtab">'+libSearch()+'</div>'+libBody():builderBody(sp,S.activeProgram,true))+'</div>';
+   +(ts==="programs"?programsPage():ts==="exercises"?'<div class="libtab">'+libSearch()+'</div>'+libBody():builderBody(sp,S.activeProgram,true))+'</div>';
   return h;}
 /* How the program falls in a week, in words: its weekdays, or "in rotation". */
 function schedLine(sp){
@@ -586,7 +587,7 @@ function programsPage(){
      own ranking (engine/plan.js splitCandidates) by days, experience, goal and equipment. */
   var best=null;try{best=splitCandidates(pdays,p.level,p.goal,S.gear)[0];}catch(e){}
   var bo=best&&tpls.filter(function(o){return o.id===best.id;})[0];
-  if(bo&&!V.tpd&&!(S.programs||[]).some(function(q){return q.from===bo.id;}))h+='<div class="tsec"><h2 class="tsec-h">'+t("Best template for you")+'</h2></div>'
+  if(bo&&!(S.programs||[]).some(function(q){return q.from===bo.id;}))h+='<div class="tsec"><h2 class="tsec-h">'+t("Best template for you")+'</h2></div>'
     +'<button class="tbest" data-preview="'+bo.id+'">'+splitCover(bo)+'<span class="tbest-b"><b>'+esc(planName(bo.name))+'</b><span>'+esc(best.why)+'</span></span></button>';
   var ds={};tpls.forEach(function(o){ds[nd(o)]=1;});
   h+='<div class="tsec"><h2 class="tsec-h">'+t("Templates")+'</h2></div>'
@@ -601,19 +602,6 @@ function programsPage(){
      +'<span class="tpc-m"><span>'+days+' '+t("days / week")+'</span>'
      +(lvl?'<span class="tchip">'+t(lvl)+'</span>':'')+'</span></span></button>';});
   return h+'</div>';}
-/* Under the programs: the library, favourites, and bodyweight work by area. */
-function bwPage(){
-  var h='';
-  /* Each pill opens the library on that muscle, bodyweight only; the last is the
-     bodyweight program. */
-  var bw={};
-  LIB.forEach(function(l){if(l[2]==="Bodyweight")bw[l[1]]=(bw[l[1]]||0)+1;});
-  var cats=Object.keys(bw).sort(function(a,b){return bw[b]-bw[a];}).slice(0,6);
-  h+='<div class="tsec"><h2 class="tsec-h">'+t("Bodyweight, no equipment")+'</h2></div>'
-   +'<div class="tscroll tpills">'
-   +cats.map(function(c){return '<button class="tpill" data-bwcat="'+esc(c)+'">'+esc(t(c))+'</button>';}).join("")
-   +'<button class="tpill" data-preview="bw">'+t("Bodyweight program")+'</button></div>';
-  return h;}
 /* Every program you own, the active one first. Each is drawn by the muscles its week
    trains, so two can be told apart at a glance. Edit shows the ✕s (3.69: one beside every
    program was a slip away from deleting it). */
@@ -906,19 +894,22 @@ function libBody(){
   var plain=exw==="all"&&V.exm==="All"&&V.exe==="All"&&!V.exd&&!q,fam=familiar(),did={},inP=[],SP=split();
   (S.sessions||[]).slice(0,60).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)did[e.name]=1;});});
   (SP&&SP.days||[]).forEach(function(d){d.ex.forEach(function(e){if(!isActivity(e.name)&&inP.indexOf(e.name)<0)inP.push(e.name);});});
-  var rk=function(n){return (S.favs.indexOf(n)>=0?8:0)+(did[n]?4:0)+(inP.indexOf(n)>=0?3:0)+(fam[n]?2:0);};
+  /* The starred come first as they were when this list was opened: starring one leaves it
+     where it is, under the finger (3.79). */
+  var lk=[exw,V.exm,V.exe,V.exd||"",V.exq||""].join("|");if(!V.libFav||V.libFav.k!==lk)V.libFav={k:lk,f:S.favs.slice()};var fav0=V.libFav.f;
+  var rk=function(n){return (fav0.indexOf(n)>=0?8:0)+(did[n]?4:0)+(inP.indexOf(n)>=0?3:0)+(fam[n]?2:0);};
   list=list.map(function(l,i){return [l,rk(l[0]),i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).map(function(x){return x[0];});
   var h='';
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
   /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
   h+=muscleRail(true)+exBar(true);
-  if(plain&&inP.length)h+='<div class="tsec"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
-    +'<div class="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
+  if(plain&&inP.length)h+='<div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
+    +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
   if(list.length){
-    h+='<div class="tsec"><h2 class="tsec-h">'
+    h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h">'
      +(V.exw==="favs"?t("Favourites"):V.exm==="All"?t("All Exercises"):t(V.exm)+' '+t("Exercises"))+'</h2>'
-     +'<span class="libn">'+fmtN(list.length)+'</span></div><div class="card tdays">';
+     +'<span class="libn">'+fmtN(list.length)+'</span></div><div class="card tdays" data-k="exrows">';
     /* Forty rows, and forty more each time the end comes into view (js/ui/more.js).
        Keyed, so a filter change swaps whole rows rather than rewriting each one in
        place — which showed the last exercise's photo under the new name until the
@@ -927,7 +918,7 @@ function libBody(){
     /* As a grid (3.66, the reference's cards): the picture large, the name and muscle
        under it, a bookmark of its own. The choice is kept with the profile's settings. */
     if(!(S.prefs&&S.prefs.exgrid===false)){
-      h=h.replace(/<div class="card tdays">$/,'<div class="exgrid">');
+      h=h.replace(/<div class="card tdays" data-k="exrows">$/,'<div class="exgrid" data-k="exgrid">');
       list.slice(0,n).forEach(function(l,li){var fv=S.favs.indexOf(l[0])>=0;
         h+='<div class="excard" data-k="lg:'+esc(l[0])+'"><button class="excard-m" data-exdetail="'+esc(l[0])+'">'
          +'<span class="excard-p">'+thumb(l[0],150,li<8)+'</span>'
@@ -1141,8 +1132,8 @@ function vDay(){
   d.ex.forEach(function(e,i){
     var gl=groupLabel(d.ex,i),nm=exName(e.name),w=bd[i]&&bd[i].name===e.name?bd[i]:e;
     h+='<div class="drow" data-k="dx:'+e.id+'" data-rowid="'+e.id+'">'
-     +(roX?'<button class="drm" data-rmex="'+e.id+'" aria-label="'+esc(t("Remove")+" "+nm)+'"><i>'+XSVG+'</i></button>':'')
-     +'<button class="dmain" data-editex="'+e.id+'">'
+     +(roX?'<button class="drm" data-k="rm" data-rmex="'+e.id+'" aria-label="'+esc(t("Remove")+" "+nm)+'"><i>'+XSVG+'</i></button>':'')
+     +'<button class="dmain" data-k="dm" data-editex="'+e.id+'">'
      /* Its picture, as a library row has it, its place in the day on the corner. */
      +'<span class="dpic">'+thumb(e.name,48)+'<span class="dnum">'+(i+1)+'</span></span>'
      +'<span class="dtext"><span class="drow-n">'
@@ -1155,7 +1146,7 @@ function vDay(){
      +(e.note?'<small class="drow-note">'+esc(e.note)+'</small>':'')
      +(e.wk?'<small class="drow-wk">'+esc(weeksText(e.wk))+'</small>':'')
      +'</span></button>'
-     +(roX?'<button class="dgrip" data-grip="'+e.id+'" aria-label="'+esc(t("Move")+" "+nm)
+     +(roX?'<button class="dgrip" data-k="gr" data-grip="'+e.id+'" aria-label="'+esc(t("Move")+" "+nm)
        +'" aria-describedby="dgriphelp">'+GRIPSVG+'</button>':'')
      +'</div>';});
   h+='</div>';

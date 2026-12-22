@@ -481,7 +481,9 @@ html,body{margin:0;color:var(--text);
    and what the status bar takes), and over it, fixed to the screen, the theme's blend
    of tones. A fixed layer rather than background-attachment:fixed, which iOS ignores;
    body stays clear so the layer shows between the cards. */
-html{background:var(--bg)}
+/* The app keeps what is tapped in place itself (js/ui/steady.js); Safari has no anchoring
+   of its own and the others' would add a second correction to ours. */
+html{background:var(--bg);overflow-anchor:none}
 body{background:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--ground)}
 /* In Arabic the page runs from the right, so the ground turns round with it: the title
@@ -4789,7 +4791,7 @@ p.stg-dose{text-decoration:none;min-height:0}
 .sc-cond{flex-basis:100%;margin:0;font-size:12px;line-height:1.4;color:var(--sub)}
 .sg-tag{margin-inline-start:auto;padding:2px 10px;border-radius:var(--rpill);border:1px solid var(--border);
   color:var(--sub);font-size:12px;font-weight:700}
-.sg-tag[hidden]{display:none}
+.sg-tag[hidden]{display:block;visibility:hidden}
 .sc-g{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
 .sc-g.one{grid-template-columns:1fr}
 .sc-g:not(.one) .val+.val{border-inline-start:1px solid var(--hair);padding-inline-start:var(--s4)}
@@ -4811,11 +4813,13 @@ p.stg-dose{text-decoration:none;min-height:0}
   border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--display);font-size:17px;font-weight:700}
 .wsc .wstp .gl{width:18px;height:18px;stroke-width:2.4}
 :root:not(.tch) .wsc .wstp :is(button,label:where(.hap)):active,.wsc .wstp :is(button,label:where(.hap)).tapd{background:var(--accent-tint);border-color:var(--accent-edge)}
-.sess .wsc.small .val-n{font-size:min(48px,45cqi)}
+.sess .wsc.small .val-n{font-size:min(48px,45cqi);line-height:min(50px,47cqi)}
 /* The figure fits its half of the card at any width: 62.5 and 102.5 step down, and on
    the narrowest phones the unit moves up into the label. */
 .wsc .val{container-type:inline-size}
-.sess .wsc .val-n{font-size:min(64px,45cqi)}
+/* The line is as tall for a long figure (62.5) as for a short one, so the steppers under
+   it never move as it changes. */
+.sess .wsc .val-n{font-size:min(64px,45cqi);line-height:min(67px,47cqi)}
 .sess .wsc .val-n.long{font-size:min(50px,30cqi)}
 .sess .wsc.small .val-n.long{font-size:min(40px,30cqi)}
 .val-ku{display:none}

@@ -967,7 +967,7 @@ function vSheet(){
      +'<span class="exd-tips-l"><i aria-hidden="true">\u24d8</i>'+t("Tips & Common Mistakes")+'</span>'
      +'<span class="ico ico-cdown" aria-hidden="true"></span></button>';
     if(V.exmiss){
-      b+='<div class="exd-miss">';
+      b+='<div class="exd-miss" data-k="exmiss">';
       mistakesFor(nD,pD).forEach(function(c){
         b+='<div><b>\u00d7</b><span>'+esc(t(c))+'</span></div>';});
       b+='</div>';}

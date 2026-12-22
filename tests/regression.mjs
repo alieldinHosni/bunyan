@@ -537,7 +537,7 @@ await test("a rest day follows a full-body session",async page=>{
 
 await test("tab taps do not grow the browser history",async page=>{
   const h0=await page.evaluate(()=>history.length);
-  for(let i=0;i<10;i++){await coach(page,"train","programs");await page.evaluate(()=>document.querySelector('#app .tpill[data-bwcat]').click());await pause(page,200);await tapTab(page,"train");}
+  for(let i=0;i<10;i++){await coach(page,"train","programs");await page.evaluate(()=>document.querySelector('#app [data-preview]').click());await pause(page,200);await tapTab(page,"train");}
   await pause(page,500);
   const h1=await page.evaluate(()=>history.length);
   if(h1-h0>2)throw new Error("grew by "+(h1-h0));
@@ -3694,6 +3694,35 @@ await test("A past workout (owner, 4 Nov): a past day with nothing logged offers
   eq(s,[0,true,true],"saved under that date, untimed");
   eq(await ev(page,"[V.fin&&V.fin.past,V.fin&&V.fin.mins]"),[true,null],"the summary shows no duration");
   eq(await page.$$eval('.wfin-stats .stat small',a=>a.map(x=>x.textContent).join("|")),"Exercises|Volume · kg|Sets","the figures, exercises not duration");
+});
+await test("Profile keeps the dock on the page it was opened from (3.79, owner 22 Dec), and back returns there",async page=>{
+  for(const tab of ["progress","food","coach","train"]){
+    await tapTab(page,tab);await pause(page,700);
+    await page.evaluate(()=>document.querySelector("#app [data-prof]").click());await pause(page,700);
+    eq(await ev(page,"[V.tab,[...document.querySelectorAll('nav .dock-b.on')].map(b=>b.dataset.tab).join()]"),["profile",tab],"profile opened from "+tab);
+    await page.evaluate(()=>history.back());await pause(page,700);
+    eq(await ev(page,"V.tab"),tab,"back");}
+});
+await test("What is tapped stays put (3.79, owner 22 Dec: nothing jumps, bounces or flashes): Programs' day pills, a set's steppers, the list view's rows",async page=>{
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
+  /* Taps it and follows it for half a second: how far it ever was from where it was, and
+     the most it moved between two moments. */
+  const follow=(sel)=>page.evaluate(async sel=>{const e=document.querySelector(sel);if(!e)return {none:sel};
+    e.scrollIntoView({block:"center",behavior:"instant"});await new Promise(r=>setTimeout(r,120));
+    const y=()=>e.getBoundingClientRect().top,y0=y();let far=0;e.click();const t0=performance.now();
+    while(performance.now()-t0<550){await new Promise(requestAnimationFrame);if(!e.isConnected)return {gone:sel};far=Math.max(far,Math.abs(y()-y0));}
+    return {far:Math.round(far),end:Math.round(y()-y0)};},sel);
+  await coach(page,"train","programs");await pause(page,900);
+  eq(await page.$$eval('#app [data-bwcat]',a=>a.length),0,"no bodyweight section: the exercise search has it");
+  for(const n of [3,6,4,0]){const r=await follow('#app [data-tpd="'+n+'"]');if(!(r.far<=2))throw new Error("day pill "+n+": "+JSON.stringify(r));}
+  await page.evaluate(async()=>{const s=await import("/js/state.js"),A=await import("/js/ui/actions.js");const d=s.split().days.find(x=>x.ex.length>1);A.startDay(d.id);s.S.active.warm="done";s.S.active.ready=0;(await import("/js/ui/render.js")).render();});
+  await pause(page,900);
+  for(let i=0;i<3;i++){const r=await follow('#app .wsc [data-sstep="w"][data-d="1"]');if(!(r.far<=2))throw new Error("stepper "+i+": "+JSON.stringify(r));}
+  /* The list: an exercise opened folds the one above it; the row stays, or glides when the
+     page has nothing above to scroll away, and never goes one way and then back. */
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.active.view="list";(await import("/js/ui/render.js")).render();window.scrollTo(0,0);});await pause(page,700);
+  const n=await page.$$eval('#app [data-lvopen]',a=>a.length),l=await follow('#app [data-lvopen="'+(n-1)+'"]');
+  if(l.none||l.gone||l.far>Math.abs(l.end)+2)throw new Error("list row: "+JSON.stringify(l));
 });
 await test("A day gone by (3.78, owner 22 Dec): a run, then a match, then the workout, all on the same past day; each counts in recovery, in the week's cardio and in the coach's record of the day; the planned workout stays missed until it is logged",async page=>{
   const y=await page.evaluate(async()=>{const U=await import("/js/util.js"),Sc=await import("/js/engine/schedule.js"),st=await import("/js/state.js"),S=st.S;const y=Sc.addDays(U.today(),-1),wd=Sc.isoWeekday(y);
@@ -7597,10 +7626,10 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
   y=await paneY();
   await drag(320,y,280,y+2);eq(await ev(page,"V.tplan"),"programs","a nudge springs back");
   await drag(200,y,205,y-200);eq(await ev(page,"V.tplan"),"programs","a vertical drag is a scroll");
-  /* The templates row scrolls sideways: a drag that starts on it is the row's. */
-  const row=await page.evaluate(()=>{const e=document.querySelector("#app .psec .tscroll");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [Math.round(r.top+r.height/2),e.scrollLeft];});
+  /* The templates' day pills scroll sideways: a drag that starts on it is the row's. */
+  const row=await page.evaluate(()=>{const e=document.querySelector("#app .psec .libfilters");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [Math.round(r.top+r.height/2),e.scrollLeft];});
   await drag(320,row[0],60,row[0]+2);
-  eq(await ev(page,"[V.tplan,document.querySelector('#app .psec .tscroll').scrollLeft>"+row[1]+"]"),["programs",true],"the templates row scrolled, the tab stayed");
+  eq(await ev(page,"[V.tplan,document.querySelector('#app .psec .libfilters').scrollLeft>"+row[1]+"]"),["programs",true],"the row scrolled, the tab stayed");
   y=await paneY();
   await drag(60,y,330,y+4);eq(await ev(page,"V.tplan"),"program","swipe right: back to My program");
   await drag(60,y,330,y+4);eq(await ev(page,"V.tplan"),"program","the first tab resists");
@@ -8048,11 +8077,10 @@ await test("How do you feel today?: on a phone each choice's word sits in the mi
 });
 await test("Opening the Exercise Library (3.36, owner 19 Dec: no swing): no copy of the old page; the library comes in from a little to the side and from clear, its first screen's pictures fetched at once, not lazily",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
-  await coach(page,"train","programs");await pause(page,900);
-  /* A bodyweight pill opens the library page (3.38: the Exercises tab is the library itself). */
-  await page.waitForSelector('#app .tpill[data-bwcat]',{timeout:10000});
-  await page.evaluate(()=>document.querySelector('#app .tpill[data-bwcat]').scrollIntoView({block:"center"}));await pause(page,400);
-  await page.tap('#app .tpill[data-bwcat]');await pause(page,40);
+  /* From an empty Favourites page (the bodyweight pills went in 3.79). */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.favs=[];V.tab="train";V.train="favs";(await import("/js/ui/render.js")).render();});
+  await page.waitForSelector('#app [data-train="library"]',{timeout:10000});await pause(page,900);
+  await page.tap('#app [data-train="library"]');await pause(page,40);
   const s=await page.evaluate(()=>{const app=document.getElementById("app"),an=app.getAnimations()[0],k=an&&an.effect.getKeyframes();
     const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
     return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0.55,k?k[0].transform||null:null,imgs.length>0&&imgs.every(i=>i.loading!=="lazy")];});

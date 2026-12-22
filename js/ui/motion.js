@@ -256,18 +256,23 @@ function foldAway(g,up,next,h){
    "bounces up in an odd way"). So the page keeps the room it had below the view, as an
    empty block after it, and gives it back only as the person scrolls up, where it is
    never seen to go. A new screen drops it (clearHold). */
-var _hold=null,_holdOn=false;
+var _hold=null,_holdOn=false,_busy=0,_busyT=0;
+/* While blocks are closing (steady.js) the page is still taller than it will be: the room
+   is not given back until they are done, or the page would be pulled down as they close. */
+function holdBusy(n){_busy=Date.now()+n;clearTimeout(_busyT);_busyT=setTimeout(function(){if(_hold)holdFit();},n+30);}
 function holdFit(){
+  if(Date.now()<_busy)return;
   var sp=_hold;if(!sp||!sp.isConnected){clearHold();return;}
   var se=document.scrollingElement||document.documentElement;
   var content=se.scrollHeight-sp.offsetHeight,need=Math.max(0,Math.ceil(window.scrollY+window.innerHeight-content));
   if(need<1){clearHold();return;}
   sp.style.height=need+"px";}
-function holdScroll(after,y0){
+/* more: keep at least the room there is (it is measured again while blocks are moving). */
+function holdScroll(after,y0,more){
   if(!after||y0==null)return;
   var se=document.scrollingElement||document.documentElement;
   var cur=_hold&&_hold.isConnected?_hold.offsetHeight:0;
-  var content=se.scrollHeight-cur,need=Math.max(0,Math.ceil(y0+window.innerHeight-content));
+  var content=se.scrollHeight-cur,need=Math.max(more?cur:0,Math.ceil(y0+window.innerHeight-content));
   if(need<1){clearHold();if(Math.abs(window.scrollY-y0)>=1&&y0<=se.scrollHeight-window.innerHeight)window.scrollTo(0,y0);return;}
   if(!_hold||!_hold.isConnected){_hold=document.createElement("div");_hold.className="phold";_hold.setAttribute("aria-hidden","true");}
   if(_hold.previousElementSibling!==after)after.after(_hold);
@@ -317,4 +322,4 @@ function slidePair(live,copy,from,to,ms,ease,done){
   copy.animate([{transform:"none"},{transform:"translateX("+to+")"}],{duration:ms,easing:ease,fill:"forwards"});
   a.onfinish=end;a.oncancel=end;setTimeout(end,ms+250);
   return a;}
-export {applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
+export {applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};

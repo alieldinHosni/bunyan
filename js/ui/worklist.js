@@ -25,6 +25,7 @@ import {esc, fmtN, num} from "../util.js";
 import {V} from "./view.js";
 import {glyph} from "./glyphs.js";
 import {hb} from "./haptic.js";
+import {isReduced} from "./motion.js";
 import {restLabel, restOf} from "./lstats.js";
 
 function listOn(a){
@@ -150,6 +151,6 @@ function holdRow(i,f){
 function showRow(i){
   var r=rowAt(i),hd=document.querySelector("#app .ss-top");if(!r)return;
   var top=(hd?hd.getBoundingClientRect().bottom:0)+8,y=r.getBoundingClientRect().top;
-  if(y<top-1||y>window.innerHeight*0.6)window.scrollBy(0,y-top);}
+  if(y<top-1||y>window.innerHeight*0.6)window.scrollBy({top:y-top,behavior:isReduced()?"auto":"smooth"});}
 
 export {holdRow, listOn, showRow, strip, vList, viewChip};
