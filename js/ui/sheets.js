@@ -2,10 +2,9 @@
    Every bottom sheet, dispatched by vSheet(). */
 import {exBar, muscleRail} from "./exfilters.js";
 import {camBtn, vNewEx} from "./newex.js";
-import {vGen} from "./gen.js";
+import {vGen, vNewProg} from "./gen.js";
 import {vCardio} from "./cardioplan.js";
 import {sessRow, vSess, vSessMenu} from "./daylog.js";
-import {vNewProg} from "./newprog.js";
 import {dayFig} from "./planfig.js";
 import {bestDayFor} from "../engine/coverage.js";
 import {dayMins} from "../engine/blocks.js";
