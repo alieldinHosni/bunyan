@@ -84,7 +84,7 @@ function keyAhead(from,key){
    that, one new item at the front of a keyed list — a progress photo, newest first —
    misaligned every item after it, and each was replaced: every thumbnail destroyed and
    repainted for the one that was added. Now the new one is inserted and the rest are
-   matched where they are. Moves are not tracked; a moved item is still replaced. */
+   matched where they are. */
 function isGhost(el){ return el.nodeType===1&&el.classList.contains("ghost"); }
 function patchChildren(oldP,newP){
   var o=oldP.firstChild,n=newP.firstChild;
@@ -97,6 +97,10 @@ function patchChildren(oldP,newP){
     var kn=n.nodeType===1?keyOf(n):null, ko=o.nodeType===1?keyOf(o):null;
     if(kn&&!keyAhead(o,kn)){ oldP.insertBefore(n,o); n=nextN; continue; }
     if(ko&&!keyAhead(n,ko)){ var drop=o; o=o.nextSibling; oldP.removeChild(drop); continue; }
+    /* Both are still wanted: the list was put in another order. The one that belongs here is
+       brought here whole, its picture with it (3.79), rather than built again. */
+    if(kn){var mv=o;while(mv&&!(mv.nodeType===1&&!isGhost(mv)&&keyOf(mv)===kn))mv=mv.nextSibling;
+      if(mv&&mv!==o&&sameNode(mv,n)){oldP.insertBefore(mv,o);patchNode(mv,n);n=nextN;continue;}}
     var nextO=o.nextSibling;
     oldP.replaceChild(n,o);
     o=nextO; n=nextN;

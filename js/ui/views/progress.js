@@ -329,7 +329,7 @@ function activityCard(r){
     return '<rect x="'+r1(i*bw+bw*.18)+'" y="'+(H-hh)+'" width="'+r1(bw*.64)+'" height="'+hh+'" rx="'+Math.min(4,r1(bw*.3))+'"'+(i===n-1?' class="now"':v>0?'':' class="z"')+'/>';}).join("");
   var top=metFmt(mx,m);
   return lbl(t("Activity"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>')
-   +'<div class="pgcard pgact" data-k="act:'+m+r+'"><div class="pgact-h"><span class="pgstat-k">'+esc(t("This week"))+'</span>'
+   +'<div class="pgcard pgact" data-k="act:'+r+'"><div class="pgact-h"><span class="pgstat-k">'+esc(t("This week"))+'</span>'
    +'<div class="pgbig"><b class="num">'+esc(cur.v)+'</b><span>'+esc(cur.u)+'</span></div></div>'
    +'<figure class="pgact-c" dir="ltr" role="img" aria-label="'+esc(t("Activity")+": "+t(PMET.filter(function(x){return x[0]===m;})[0][1]))+'">'
    +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+bars+'</svg>'

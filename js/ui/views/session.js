@@ -278,7 +278,11 @@ function vSetCard(e,row,rows,o){
     +' <span>· '+t("Not counted in volume or records")+'</span></p></div>':'';
   /* "Suggested" only when the app worked something out: with the next weight off (Simple
      mode) the fields hold last time's numbers, which each set's row already says. */
-  if(V.draftSg&&featOn("suggest"))top+='<span class="sg-tag" id="sgTag">'+t("Suggested")+'</span>';
+  /* Once the lifter changes them the tag goes and its room stays, for this set: the
+     buttons being tapped must not move up under the finger (owner, 22 Dec). */
+  var sgAt=V.logIdx+":"+(S.active.entries[V.logIdx]||e).sets.length;
+  if(V.draftSg)V.sgAt=sgAt;
+  if(featOn("suggest")&&(V.draftSg||V.sgAt===sgAt))top+='<span class="sg-tag" id="sgTag"'+(V.draftSg?'':' hidden')+'>'+t("Suggested")+'</span>';
   top+=condCue(row);
   /* Keyed, as the numbers below are: the Suggested tag going (a stepper tap) took the
      row away, and the patcher then matched the numbers' box to the tag's by position and

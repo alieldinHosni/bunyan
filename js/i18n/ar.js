@@ -1667,7 +1667,6 @@ var AR={"Planned too, not logged: {d}": "كان مخططًا أيضًا ولم �
 "Training Days": "أيام التدريب",
 "Other Programs": "برامج أخرى",
 "days / week": "أيام / أسبوع",
-"Bodyweight, no equipment": "وزن الجسم، بدون أدوات",
 "Full Body Program": "برنامج الجسم كله",
 "Exercise Library": "مكتبة التمارين",
 "Movements": "الحركات",
