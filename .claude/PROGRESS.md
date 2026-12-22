@@ -6651,3 +6651,33 @@ declined (owner agreed): single sites keep the existing history and the figure c
 Next (proposed to owner, awaiting choice): 3.66 Exercises (muscle-figure rail with
 readiness, grid view, drawn equipment sheet), 3.67 Create exercise (type + muscles on
 the figure), 3.68 Generate workout from recovery, gear and phase.
+
+## Library: Exercises, your own exercise, a quick workout (3.66–3.68, one release v368, owner 22 Dec)
+
+The reference's Library, Bunyan's way. Owner: "finish them all now … then merge".
+Routines as a separate idea were left out on purpose: in Bunyan a routine is a day of
+your program (one source of truth).
+
+- **3.66 Exercises** (`js/ui/exfilters.js`, shared by the library and the add/swap
+  picker): a rail of muscles drawn with Bunyan's figure (`muscleFig`), each with the
+  coach's recovery % where `muscleStatus` has the muscle recovering; a tap filters, a
+  second clears (`data-exm="All"` on the active tile). Favourites is the library rail's
+  first tile (`data-exw`). One Equipment button opens a tray of drawn kit in place
+  (`js/data/gearart.js`, `V.exeOpen`), not a sheet over the picker. Done before as a
+  pill. Grid/list toggle kept in `S.prefs.exgrid`; grid cards have their own bookmark.
+- **3.67 Your own exercise** (`js/ui/newex.js`, sheet `newex`): name, how it's logged
+  (weight & reps, body weight & reps, one side at a time, timed hold), kit, main muscle
+  (tiles) and others (chips), with a front/back figure lit as chosen. Stored in
+  `S.myEx` as `{n,m,k,e,x}`; `js/data/exercises.js` `MINE`/`customOf` make `kindOf`,
+  `muscleOf`, `secondaryOf`, `isUnilateral` read it. Not offered, on purpose: distance
+  & time (that is an activity), assisted (−kg, the set card has no negative load), a
+  body-weight share for an invented exercise (the share is researched per exercise).
+- **3.68 Quick workout** (`js/engine/generate.js`, `js/ui/gen.js`, sheet `gen`, tile on
+  Training): focus (most recovered / push / pull / legs / full), 30–75 min; muscles ≥75%
+  recovered (else the most recovered, with a note), kit at hand (travel first), limits
+  respected, pictured library lifts only, no jumps/conditioning/holds; familiar,
+  favourite and done-before first; seeded variety ("Another one"); dose from `doseFor`
+  then `blockDay` (this week's phase); time from `dayMinutes`. Starts via
+  `startGenerated` with `dayId:null`, so the rotation is untouched.
+- Tests: "Exercises (3.66)", "Your own exercise (3.67)", "Quick workout (3.68)"; two
+  older tests now look for `.mrail` instead of `.libfilters`.

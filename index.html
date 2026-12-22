@@ -4221,7 +4221,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pggoal-l b{color:var(--accent)}
 .pggoal-t{display:block;margin-top:var(--s2)}
 .pggoal-e{display:block;margin-top:var(--s2);font-size:12.5px;color:var(--dim)}
-.pggoal-set{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s3);padding:var(--s2) var(--s3);border-radius:var(--rpill);border:1px dashed var(--line);background:none;color:var(--sub);font:inherit;font-size:13px}
+.pggoal-set{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s3);padding:var(--s2) var(--s3);border-radius:var(--rpill);border:1px dashed var(--border);background:none;color:var(--sub);font:inherit;font-size:13px}
 .pggoal-set svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
 .pgwg{display:block;width:100%;text-align:start;font:inherit;color:var(--text)}
 .pgwg-n{font-size:12.5px;color:var(--sub)}
@@ -5587,6 +5587,83 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .libhero h1{font-size:30px}
 .libq{margin-bottom:0}
 /* On the plan page's Exercises tab there is no card round it: room under it before the filters (owner, 21 Dec). */
+/* 3.66 the exercise filters (js/ui/exfilters.js): a rail of drawn muscles, the equipment
+   tray, the grid of cards */
+.mrail{display:flex;gap:var(--s2);overflow-x:auto;padding:var(--s1) 0 var(--s2);margin-bottom:var(--s1);scrollbar-width:none}
+.mrail::-webkit-scrollbar{display:none}
+.mtile{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:0;background:none;border:0;color:var(--sub);font:inherit}
+.mtile-f{position:relative;width:72px;height:72px;border-radius:var(--r3);background:var(--surface);border:2px solid transparent;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mtile.a .mtile-f{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.mtile .bmap.mtile-b{width:64px;height:64px}
+/* A neutral body under the lit muscle, so the one muscle reads at a glance at this size. */
+.mtile .bmap .m{fill:color-mix(in srgb,var(--text) 20%,transparent)}
+.mtile .bmap .b{fill:color-mix(in srgb,var(--text) 9%,transparent)}
+.mtile .bmap .p,.mtile .bmap .m.p{fill:var(--accent)}
+.mtile .mfig-i{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mtile-fav .mtile-f{color:var(--text)}
+.mtile-fav.a .mtile-f svg{fill:currentColor}
+.mtile-n{font-size:11.5px;font-weight:600;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis}
+.mtile.a .mtile-n{color:var(--text)}
+.mtile-r{position:absolute;inset-inline-end:var(--s1);bottom:var(--s1);padding:0 var(--s1);border-radius:var(--rpill);font-size:10px;font-weight:800;color:var(--text);background:color-mix(in srgb,var(--warning) 30%,var(--raised))}
+.mtile-r.mid{background:color-mix(in srgb,var(--accent) 30%,var(--raised))}
+.exbar{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2)}
+.exbar-g{display:inline-flex;align-items:center;gap:var(--s1)}
+.exbar .gart.exbar-i{width:22px;height:22px}
+.exbar-c{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.exbar-v{margin-inline-start:auto}
+.exbar-v svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.gart{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.extray{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin-bottom:var(--s3)}
+.extray-t{display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s3) var(--s1);border-radius:var(--r3);background:var(--surface);border:2px solid transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:600}
+.extray-t.a{border-color:var(--accent);color:var(--accent)}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s3)}
+.excard{position:relative;border-radius:var(--r4);background:var(--raised);border:1px solid var(--border);overflow:hidden}
+.excard-m{display:flex;flex-direction:column;width:100%;padding:0 0 var(--s3);background:none;border:0;text-align:start;color:var(--text);font:inherit}
+.excard-p{display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:var(--surface);margin-bottom:var(--s2);overflow:hidden}
+.excard-p img,.excard-p svg,.excard-p .thumb{width:100%;height:100%;object-fit:cover}
+.excard-n{padding:0 var(--s3);font-size:14px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.excard-s{padding:0 var(--s3);margin-top:2px;font-size:12px;color:var(--sub)}
+.excard-f{position:absolute;top:var(--s1);inset-inline-start:var(--s1);width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--text)}
+.excard-f svg{width:22px;height:22px;fill:color-mix(in srgb,var(--raised) 70%,transparent);stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.excard-f.a svg{fill:var(--accent);stroke:var(--accent)}
+/* 3.67 your own exercise (js/ui/newex.js) */
+.nwx-name{width:100%;font:inherit;font-size:22px;font-weight:800;padding:var(--s3) 0;border:0;border-bottom:2px solid var(--border);background:none;color:var(--text);margin-bottom:var(--s2)}
+.nwx-name:focus{outline:none;border-bottom-color:var(--accent)}
+.nwx-h{font-size:14px;font-weight:800;margin:var(--s4) 0 var(--s2)}
+.nwx-h small{font-weight:500;color:var(--dim)}
+.nwx-kinds{display:flex;flex-direction:column;gap:var(--s2)}
+.nwx-kind{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);border-radius:var(--r3);background:var(--surface);border:2px solid transparent;text-align:start;color:var(--text);font:inherit}
+.nwx-kind.a{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.nwx-kind-t{flex:1;display:flex;flex-direction:column;gap:2px}
+.nwx-kind-t small{color:var(--sub);font-size:12.5px}
+.nwx-chips{display:flex;gap:var(--s1);margin-top:var(--s1)}
+.nwx-chip{padding:1px var(--s2);border-radius:var(--rpill);font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--text)}
+.nwx-dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--border)}
+.nwx-kind.a .nwx-dot{border:7px solid var(--accent)}
+.nwx-body{display:flex;justify-content:center;gap:var(--s4);margin-bottom:var(--s3)}
+.nwx .bmap.nwx-fig{width:96px}
+.nwx-ms{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2) var(--s1);justify-items:center}
+.nwx-xs{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.nwx-body .bmap .m{fill:color-mix(in srgb,var(--text) 20%,transparent)}
+.nwx-body .bmap .b{fill:color-mix(in srgb,var(--text) 9%,transparent)}
+.nwx-body .bmap .p{fill:var(--accent)}
+.nwx-body .bmap .s{fill:rgba(var(--accent-rgb),.5)}
+/* 3.68 a quick workout (js/ui/gen.js) */
+.gen-sub{margin:var(--s1) 0 var(--s3);font-size:13px;color:var(--sub)}
+.gen-row{display:flex;gap:var(--s2);overflow-x:auto;padding-bottom:var(--s1);margin-bottom:var(--s2);scrollbar-width:none}
+.gen-row .pill{flex:none}
+.gen-h{font-size:14px;font-weight:800;margin:var(--s4) 0 var(--s2)}
+.gen-h small{font-weight:500;color:var(--dim)}
+.gen-ms{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.gen-m{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s1);width:72px}
+.gen-p{padding:1px var(--s2);border-radius:var(--rpill);font-size:11px;font-weight:800;color:var(--text);background:color-mix(in srgb,var(--accent) 26%,var(--raised))}
+.gen-p.ok{background:color-mix(in srgb,var(--ok) 26%,var(--raised))}
+.gen-m .mtile-n{color:var(--sub)}
+.gen-note{margin-top:var(--s3);font-size:12.5px;color:var(--sub)}
+.gen-none{margin-top:var(--s4);color:var(--sub);font-size:13.5px}
+.gen-act{display:flex;gap:var(--s2)}
+.gen-act .btn{flex:1}
+.tgen .ttile-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .libtab{margin-bottom:var(--s4)}
 /* Height in inches: its feet and inches beside the label (views/assess.js). */
 .ashft{margin-inline-start:var(--s2);font-weight:700;color:var(--text)}
