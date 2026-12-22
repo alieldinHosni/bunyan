@@ -4174,6 +4174,67 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgchart-g{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
 .pgchart-a{fill:var(--accent);opacity:.1}
 .pgchart-band{fill:rgba(var(--accent-rgb),.14);stroke:none}
+/* 3.64 Overview: activity by week, muscle recovery, this week's muscles, the split. */
+.pgact-h{display:flex;flex-direction:column;gap:2px}
+.pgact-c{position:relative;margin:var(--s3) 0 0}
+.pgact-c svg{display:block;width:100%;height:110px}
+.pgact-c rect{fill:rgba(var(--accent-rgb),.45)}
+.pgact-c rect.z{fill:var(--bar-track)}
+.pgact-c rect.now{fill:var(--accent)}
+.pgact-y{position:absolute;top:-4px;inset-inline-end:0;font-size:11px;color:var(--dim)}
+.pgact-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3)}
+.pgact-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:36px;padding:0 var(--s2);white-space:nowrap;border-radius:var(--rpill);border:1px solid var(--border);background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600}
+.pgact-b .gl{width:16px;height:16px}
+.pgact-b.on{border-color:var(--accent-edge);background:var(--accent-tint);color:var(--accentHi)}
+.pgrc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
+.pgrc-h .pgnote{margin:0}
+.pgrc-ring{position:relative;flex:none;width:60px;height:60px;display:grid;place-items:center}
+.pgrc-ring svg{position:absolute;inset:0}
+.pgrc-ring circle{fill:none;stroke-width:5}
+.pgrc-ring .t{stroke:var(--bar-track)}
+.pgrc-ring .a{stroke-linecap:round}
+.pgrc-ring .ok,.pgrc-p.ok{stroke:var(--ok)}.pgrc-ring .mid{stroke:var(--accent)}.pgrc-ring .low{stroke:var(--warning)}
+.pgrc-ring b{position:relative;font-size:14px}
+.pgrc-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3)}
+.pgrc-m{display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
+.pgrc-m .bmap.pgrc-f{width:52px;height:52px}
+/* Tinted, with the page's own text colour: a solid green or amber under light text
+   fell below AA in some themes (red/dark: 3.3). */
+.pgrc-p{display:inline-block;padding:2px var(--s2);border-radius:var(--rpill);font-size:11.5px;font-weight:800;color:var(--text);background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.pgrc-p.ok{background:color-mix(in srgb,var(--ok) 24%,transparent)}.pgrc-p.low{background:color-mix(in srgb,var(--warning) 24%,transparent)}
+.pgrc-all{margin-top:var(--s3);border-top:1px solid var(--hair)}
+.pgrc-s{display:flex;align-items:center;justify-content:space-between;width:100%;padding:var(--s3) 0 var(--s1);border:0;background:none;color:var(--accentHi);font:inherit;font-weight:700;font-size:14px}
+.pgrc-all h4{margin:var(--s3) 0 var(--s1);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.pgrc-all ul{list-style:none;margin:0;padding:0}
+.pgrc-all li{display:flex;align-items:center;gap:var(--s3);padding:var(--s2) 0;border-bottom:1px solid var(--hair)}
+.pgrc-all .bmap.pgrc-f2{width:40px;height:40px;flex:none}
+.pgrc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pgrc-t small{font-size:12px;color:var(--dim)}
+.pgwb-f{display:flex;justify-content:center;gap:var(--s5)}
+.pgwb-f .bmap.pgwb-b{width:110px;height:220px}
+.pgsp-w{position:relative;width:100%;max-width:340px;margin:var(--s2) auto}
+.pgsp-w svg{display:block;width:100%}
+.pgsp-v{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none}
+.pgsp-v .bmap.pgsp-f{width:34px;height:34px}
+.pgsp-v b{font-size:10.5px;color:var(--sub);line-height:1}
+.pgrc-map{display:flex;justify-content:center;gap:var(--s4);margin-top:var(--s3)}
+.pgrc-map .bmap.pgrc-mb{width:72px;height:144px}
+/* Fatigue in the warning colour: the further from recovered, the stronger. */
+.pgrc-map .bmap .h1{fill:color-mix(in srgb,var(--warning) 30%,transparent)}
+.pgrc-map .bmap .h2{fill:color-mix(in srgb,var(--warning) 50%,transparent)}
+.pgrc-map .bmap .h3{fill:color-mix(in srgb,var(--warning) 72%,transparent)}
+.pgrc-map .bmap .h4{fill:var(--warning)}
+.pgrc-m.ok .bmap .p,.pgrc-all li.ok .bmap .p{fill:var(--ok)}
+.pgrc-m.low .bmap .p,.pgrc-all li.low .bmap .p{fill:var(--warning)}
+.pgrc-m small{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pgwb-l{list-style:none;margin:var(--s3) 0 0;padding:0;display:grid;gap:var(--s2)}
+.pgwb-l li{display:grid;grid-template-columns:88px minmax(0,1fr) 28px;align-items:center;gap:var(--s2);font-size:13px}
+.pgwb-l i{height:6px;border-radius:var(--rpill);background:var(--bar-track);overflow:hidden}
+.pgwb-l i b{display:block;height:100%;background:var(--accent)}
+.pgwb-l>li>b{text-align:end;font-size:13px}
+.pgsp .g{fill:none;stroke:var(--hair);stroke-width:1}
+.pgsp .v{fill:rgba(var(--accent-rgb),.28);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
+.pgsp text{font-size:9.5px;fill:var(--sub);font-weight:600}
 .pglane{display:flex;align-items:center;gap:var(--s2);margin:var(--s1) 0 0;font-size:12px;color:var(--sub)}
 .pglane i{width:18px;height:10px;border-radius:var(--r1);background:rgba(var(--accent-rgb),.22);flex:none}
 .pgchart-r{stroke:var(--dim);stroke-width:1.2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}

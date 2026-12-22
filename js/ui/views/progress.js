@@ -34,11 +34,14 @@ import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../../util.js";
 import {inDays, seg, streak, V} from "../view.js";
 import {art} from "../art.js";
+import {glyph} from "../glyphs.js";
 import {tabler} from "../../data/tabler.js";
 import {bodySvg, bodyView} from "../../data/bodymap.js";
 import {backArrow} from "../nav.js";
 import {phead} from "../phead.js";
-import {isoWeekday, wdName, weekDates, weekOrder, weekStart} from "../../engine/schedule.js";
+import {isoWeekday, wdName, weekDates, weekOrder, weekStart, weekStartOf, addDays} from "../../engine/schedule.js";
+import {muscleStatus, readyOn} from "../../engine/recovery.js";
+import {split} from "../../state.js";
 import {OPL_NAME, trendSays} from "../facts.js";
 import {photoList} from "../photos.js";
 import {render} from "../render.js";
@@ -304,6 +307,104 @@ function est(kg){return Math.round(toDisp(kg)*2)/2;}
 function sgn(kg){return (kg>0.004?"+":kg<-0.004?"−":"±")+toDisp(Math.abs(kg));}
 function perWk(){return wUnit()+" / "+t("week");}
 
+
+/* ---- 3.64 Overview (owner, 22 Dec: the reference app's "You", in Bunyan's own way) ---- */
+/* Activity by week, over the range: minutes trained, volume (Σ weight × reps of each
+   working set, CLAUDE.md) or workouts, one bar a week, this week's figure on top. */
+var PMET=[["dur","Duration","clock"],["vol","Volume","bars"],["n","Workouts","dumbbell"]];
+function weekVal(ss,m){
+  if(m==="n")return ss.length;
+  if(m==="dur")return ss.reduce(function(a,s){return a+(num(s.activeMs)>0?num(s.activeMs)/60000:0);},0);
+  return ss.reduce(function(a,s){return a+s.entries.reduce(function(b,e){return b+(e.sets||[]).reduce(function(c,x){return c+(x.wu?0:num(x.w)*num(x.r));},0);},0);},0);}
+function metFmt(v,m){
+  if(m==="n")return {v:fmtN(Math.round(v)),u:t(Math.round(v)===1?"workout":"workouts")};
+  if(m==="dur"){var mn=Math.round(v);return mn>=60?{v:Math.floor(mn/60)+":"+String(mn%60).padStart(2,"0"),u:t("h")}:{v:String(mn),u:t("min")};}
+  return {v:fmtN(Math.round(toDisp(v))),u:wUnit()};}
+function activityCard(r){
+  var m=V.pmet||"dur",n=Math.max(4,Math.min(52,Math.round(r/7))),ws=weekStartOf(today()),weeks=[];
+  for(var i=n-1;i>=0;i--)weeks.push(addDays(ws,-7*i));
+  var vals=weeks.map(function(w0){var w1=addDays(w0,7);return weekVal(S.sessions.filter(function(s){return s.date>=w0&&s.date<w1;}),m);});
+  var mx=Math.max.apply(null,vals.concat([m==="n"?3:1])),W=320,H=110,bw=W/n,cur=metFmt(vals[n-1],m);
+  var bars=vals.map(function(v,i){var hh=v>0?Math.max(3,Math.round(v/mx*(H-8))):2;
+    return '<rect x="'+r1(i*bw+bw*.18)+'" y="'+(H-hh)+'" width="'+r1(bw*.64)+'" height="'+hh+'" rx="'+Math.min(4,r1(bw*.3))+'"'+(i===n-1?' class="now"':v>0?'':' class="z"')+'/>';}).join("");
+  var top=metFmt(mx,m);
+  return lbl(t("Activity"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>')
+   +'<div class="pgcard pgact" data-k="act:'+m+r+'"><div class="pgact-h"><span class="pgstat-k">'+esc(t("This week"))+'</span>'
+   +'<div class="pgbig"><b class="num">'+esc(cur.v)+'</b><span>'+esc(cur.u)+'</span></div></div>'
+   +'<figure class="pgact-c" dir="ltr" role="img" aria-label="'+esc(t("Activity")+": "+t(PMET.filter(function(x){return x[0]===m;})[0][1]))+'">'
+   +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+bars+'</svg>'
+   +'<span class="pgact-y num">'+esc(top.v+" "+top.u)+'</span>'
+   +'<figcaption class="pgaxis"><span>'+esc(shortd(weeks[0]))+'</span><span>'+esc(t("This week"))+'</span></figcaption></figure>'
+   +'<div class="pgact-m" role="group" aria-label="'+esc(t("Show"))+'">'+PMET.map(function(x){var on=x[0]===m;
+      return '<button class="pgact-b'+(on?' on':'')+'" data-pmet="'+x[0]+'" aria-pressed="'+on+'">'+glyph(x[2])+'<span>'+esc(t(x[1]))+'</span></button>';}).join("")+'</div></div>';}
+
+/* Muscle recovery, from the coach's own model (engine/recovery.js, coach/recovery.js):
+   the sets logged and a day of rest between sessions on the same muscles, in steps of
+   25%; the same numbers Training's "too soon" and the coach's day swaps use. */
+var RGROUP=[["Push",["Chest","Shoulders","Triceps"]],["Pull",["Back","Biceps","Forearms"]],["Legs",["Quads","Hamstrings","Glutes","Calves"]],["Core",["Core"]]];
+var RFRAME={Chest:["f","upper"],Back:["b","upper"],Shoulders:["f","upper"],Biceps:["f","upper"],Triceps:["b","upper"],Forearms:["f","upper"],
+  Core:["f","upper"],Quads:["f","legs"],Hamstrings:["b","legs"],Glutes:["b","legs"],Calves:["b","legs"],Adductors:["f","legs"]};
+function mfig(m,cls){var f=RFRAME[m]||["f","upper"],lit={};lit[m]="p";return bodyView(lit,f[0],f[1],"",cls||"pgrc-f");}
+/* The body as a fatigue map: a muscle shaded by how far it is from recovered (none: ready),
+   in the warning colour (.pgrc-map), front and back. */
+function fatigueMap(all){var lit={};all.forEach(function(x){if(x.pct<100)lit[x.m]=Math.max(.2,(100-x.pct)/100);});
+  return '<div class="pgrc-map" aria-hidden="true">'+bodyView(lit,"f","","","pgrc-mb")+bodyView(lit,"b","","","pgrc-mb")+'</div>';}
+function rtone(p){return p>=100?"ok":p>=75?"mid":"low";}
+function recov(){
+  var now=today(),sp=split(),st={list:[]},map={};try{st=muscleStatus(sp,now);}catch(e){}
+  st.list.forEach(function(x){map[x.m]=x;});
+  var all=[];RGROUP.forEach(function(g){g[1].forEach(function(m){all.push({m:m,pct:map[m]?map[m].pct:100,ready:map[m]?map[m].ready:null});});});
+  var avg=Math.round(all.reduce(function(a,x){return a+x.pct;},0)/all.length/5)*5;
+  return {all:all,avg:avg};}
+function lastOn(m){for(var i=0;i<S.sessions.length;i++){var s=S.sessions[i];
+  if(s.entries.some(function(e){return e.muscle===m&&(e.sets||[]).some(function(x){return !x.wu;});}))return s.date;}return null;}
+function pill(p){return '<span class="pgrc-p num '+(p>=100?'ok':p>=75?'mid':'low')+'">'+p+'%</span>';}
+function recoveryCard(){
+  var R=recov(),open=!!(V.fold&&V.fold.pgrc),C=2*Math.PI*26;
+  var show=R.all.slice().sort(function(a,b){return a.pct-b.pct;}).slice(0,5);
+  var h=lbl(t("Muscle recovery"))
+   +'<div class="pgcard pgrc"><div class="pgrc-h"><p class="pgnote">'+esc(t("Which muscles are ready to train."))+'</p>'
+   +'<span class="pgrc-ring" role="img" aria-label="'+esc(t("Overall")+" "+R.avg+"%")+'"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="t" cx="30" cy="30" r="26"/>'
+   +'<circle class="a'+(R.avg>=100?' ok':R.avg>=75?' mid':' low')+'" cx="30" cy="30" r="26" stroke-dasharray="'+(C*R.avg/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 30 30)"/></svg><b class="num">'+R.avg+'%</b></span></div>'
+   +fatigueMap(R.all)
+   +'<div class="pgrc-row">'+show.map(function(x){return '<span class="pgrc-m '+rtone(x.pct)+'" aria-label="'+esc(tm(x.m).trim()+" "+x.pct+"%")+'">'+mfig(x.m)+'<small>'+esc(tm(x.m).trim())+'</small>'+pill(x.pct)+'</span>';}).join("")+'</div>'
+   +'<div class="pgrc-all fold'+(open?' open':'')+'"><button class="pgrc-s" data-fold="pgrc" aria-expanded="'+open+'"><span>'+esc(t("See all"))+'</span>'+glyph("chev","fold-chev")+'</button><div class="fold-body">'
+   +RGROUP.map(function(g){return '<h4>'+esc(t(g[0]))+'</h4><ul>'+g[1].map(function(m){var x=R.all.filter(function(y){return y.m===m;})[0],ld=lastOn(m);
+      return '<li class="'+rtone(x.pct)+'">'+mfig(m,"pgrc-f2")+'<span class="pgrc-t"><b>'+esc(tm(m).trim())+'</b><small>'+esc(x.pct<100&&x.ready?t("Ready {d}").replace("{d}",dfmt(new Date(x.ready+"T00:00:00"),{weekday:"long"})):ld?t("Last trained {d}").replace("{d}",ago(ld)):t("Not trained lately"))+'</small></span>'+pill(x.pct)+'</li>';}).join("")+'</ul>';}).join("")
+   +'<p class="pgnote">'+esc(t("An estimate from the sets you logged and a day of rest between sessions on the same muscles, in steps of 25%."))+' '
+   +esc(t("It does not know your sleep or how a set felt: how you feel decides."))+'</p></div></div></div>';
+  return h;}
+
+/* The week's muscles on the body, lit by this week's working sets. */
+function weekBodyCard(){
+  var ws=weekStartOf(today()),c={},mx=0;
+  S.sessions.forEach(function(s){if(s.date<ws)return;s.entries.forEach(function(e){var k=(e.sets||[]).filter(function(x){return !x.wu;}).length;if(k&&e.muscle){c[e.muscle]=(c[e.muscle]||0)+k;}});});
+  Object.keys(c).forEach(function(m){mx=Math.max(mx,c[m]);});
+  var lit={};Object.keys(c).forEach(function(m){lit[m]=Math.max(.2,c[m]/mx);});
+  /* What it says in figures: the muscles worked, most sets first, each bar its share. */
+  var rank=Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,6);
+  return lbl(t("This week's muscles"))+'<div class="pgcard pgwb"><div class="pgwb-f" aria-hidden="true">'+bodyView(lit,"f","","","pgwb-b")+bodyView(lit,"b","","","pgwb-b")+'</div>'
+   +(rank.length?'<ul class="pgwb-l">'+rank.map(function(m){return '<li><span>'+esc(tm(m).trim())+'</span><i aria-hidden="true"><b style="width:'+Math.round(c[m]/mx*100)+'%"></b></i><b class="num">'+c[m]+'</b></li>';}).join("")+'</ul>':'')
+   +'<p class="pgnote">'+esc(mx?t("Working sets this week. Lit fuller: more sets."):t("Nothing trained yet this week."))+'</p></div>';}
+
+/* Where the sets went over the range, muscle by muscle, as a web: a balanced program is round. */
+function splitCard(r){
+  var w=win(r),c={},ms=["Chest","Shoulders","Triceps","Back","Biceps","Forearms","Core","Quads","Hamstrings","Glutes","Calves"],mx=0;
+  S.sessions.forEach(function(s){if(s.date<w.from)return;s.entries.forEach(function(e){var k=(e.sets||[]).filter(function(x){return !x.wu;}).length;if(k&&e.muscle)c[e.muscle]=(c[e.muscle]||0)+k;});});
+  ms.forEach(function(m){mx=Math.max(mx,c[m]||0);});
+  if(!mx)return "";
+  var n=ms.length,R=78,cx=130,cy=120,pt=function(i,f){var a=-Math.PI/2+i*2*Math.PI/n;return [r1(cx+Math.cos(a)*R*f),r1(cy+Math.sin(a)*R*f)];};
+  var grid=[.25,.5,.75,1].map(function(f){return '<polygon class="g" points="'+ms.map(function(m,i){return pt(i,f).join(",");}).join(" ")+'"/>';}).join("")
+   +ms.map(function(m,i){var p=pt(i,1);return '<line class="g" x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'"/>';}).join("");
+  var poly='<polygon class="v" points="'+ms.map(function(m,i){return pt(i,Math.max(.04,(c[m]||0)/mx)).join(",");}).join(" ")+'"/>';
+  /* At each corner the muscle itself, lit by its share of the sets, and its count. */
+  var figs=ms.map(function(m,i){var p=pt(i,1.28),lit={};lit[m]=Math.max(.15,(c[m]||0)/mx);var f=RFRAME[m]||["f","upper"];
+    return '<span class="pgsp-v" style="left:'+r1(p[0]/260*100)+'%;top:'+r1(p[1]/240*100)+'%" aria-label="'+esc(tm(m).trim()+": "+(c[m]||0))+'">'
+     +bodyView(lit,f[0],f[1],"","pgsp-f")+'<b class="num">'+(c[m]||0)+'</b></span>';}).join("");
+  return lbl(t("Muscle split"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>')
+   +'<div class="pgcard pgsp"><div class="pgsp-w"><svg viewBox="0 0 260 240" role="img" aria-label="'+esc(t("Working sets by muscle"))+'">'+grid+poly+'</svg>'+figs+'</div>'
+   +'<p class="pgnote">'+esc(t("Working sets by muscle. A balanced program is round."))+'</p></div>';}
+
 /* ---- Overview: is the goal moving, this week, the range's highlights ------------- */
 var STATUS={ok:"On track",slow:"Slower than planned",fast:"Faster than planned",wrong:"Going the other way",down:"Drifting down",up:"Drifting up"};
 function heroCard(r){
@@ -503,7 +604,7 @@ function changesCard(){
           :'<span class="pgd'+((lean>0&&v>0)||(lean<0&&v<0)?' ok':'')+'">'+(v>0?"↑ "+esc(t("Up")):"↓ "+esc(t("Down")))+'</span>')+'</span>')+'</div>';}).join("")+'</div>';}
 
 function vOverview(r){
-  var h=heroCard(r)+weekCard()+highlights(r)+calCard()+milestoneCard()+recapCard();
+  var h=heroCard(r)+activityCard(r)+recoveryCard()+weekBodyCard()+splitCard(r)+highlights(r)+calCard()+milestoneCard()+recapCard();
   ensureSessionIds();
   var recent=S.sessions.slice(0,3);
   if(recent.length){

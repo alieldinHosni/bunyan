@@ -878,6 +878,26 @@ await test("Training's top (3.63): one row with the person, the date and what is
       words:[...w.querySelectorAll(".wkr-t")].every(e=>!e.offsetHeight)};});
   eq([r.greet,r.av,/\d/.test(r.date),r.done,r.sky,r.cal,r.gap<=230,r.words],[false,true,true,true,true,true,true,true],"compact top: "+r.gap+" px, "+r.date);
 });
+/* 3.64 (owner, 22 Dec: the reference app's "You" in place of Progress, Bunyan's way). */
+await test("Overview (3.64): activity by week with Duration, Volume and Workouts; muscle recovery from the coach's model, all muscles a tap away; this week's muscles; the split",async page=>{
+  await tapTab(page,"progress");await pause(page,600);
+  const a=await page.evaluate(()=>({bars:document.querySelectorAll(".pgact-c rect").length,now:document.querySelectorAll(".pgact-c rect.now").length,
+    chips:[...document.querySelectorAll("[data-pmet]")].map(b=>b.dataset.pmet),week:!!document.querySelector(".pgcard .pgwk-d")}));
+  eq([a.bars>=4,a.now,a.chips,a.week],[true,1,["dur","vol","n"],false],"weekly bars, this week lit, three measures, the old week dots gone");
+  /* Volume is Σ weight × reps of this week's working sets (CLAUDE.md). */
+  await page.tap('[data-pmet="vol"]');await pause(page,300);
+  const v=await page.evaluate(async()=>{const st=await import("/js/state.js"),sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js"),un=await import("/js/units.js");
+    const ws=sc.weekStartOf(U.today());let kg=0;st.S.sessions.filter(s=>s.date>=ws).forEach(s=>s.entries.forEach(e=>(e.sets||[]).forEach(x=>{if(!x.wu)kg+=(+x.w||0)*(+x.r||0);})));
+    return [document.querySelector(".pgact .pgbig b").textContent.replace(/\D/g,""),String(Math.round(un.toDisp(kg)))];});
+  eq(v[0],v[1],"this week's volume");
+  const rc=await page.evaluate(async()=>{const R=await import("/js/engine/recovery.js"),st=await import("/js/state.js"),U=await import("/js/util.js");
+    const low=R.muscleStatus(st.split(),U.today()).list;
+    return {ring:!!document.querySelector(".pgrc-ring"),row:document.querySelectorAll(".pgrc-row .pgrc-m").length,
+      all:document.querySelectorAll(".pgrc-all li").length,figs:document.querySelectorAll(".pgrc-row .bmap").length,
+      match:low.every(x=>[...document.querySelectorAll(".pgrc-all li")].some(li=>li.textContent.indexOf(x.pct+"%")>=0))};});
+  eq([rc.ring,rc.row,rc.all,rc.figs,rc.match],[true,5,11,5,true],"the ring, five muscles drawn, eleven in the list, the coach's numbers");
+  eq(await page.evaluate(()=>[document.querySelectorAll(".pgwb .bmap").length,!!document.querySelector(".pgsp polygon.v")]),[2,true],"this week's muscles, front and back; the split");
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);
@@ -1678,7 +1698,9 @@ async function dockTest(page,slide){
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await settle();
   s=await st();eq([s.away,s.y],["1",y],"a sheet opening and closing leaves it as it was");
   /* The bottom of the page is not a request for the dock; scrolling up is. */
-  await scroll(40,40);await settle();
+  /* To the real bottom, however long the page has grown (3.64 made Progress longer). */
+  for(let k=0;k<8&&await page.evaluate(()=>scrollY<document.documentElement.scrollHeight-innerHeight-1);k++)await scroll(40,40);
+  await settle();
   s=await st();eq([s.away,s.y>=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight-1)],["1",true],"at the bottom it stays away");
   /* The page getting shorter under the reader carries the position up with it. */
   await page.evaluate(()=>{const d=document.createElement("div");d.id="tallpad";d.style.height="700px";document.getElementById("app").appendChild(d);});
@@ -3302,9 +3324,10 @@ await test("Progress, second redesign (owner, 5 Nov): is it working with Apply a
   eq(await ev(page,"[S.goals.kcal,S.goals.c]"),[2350,263],"applied: 2,350 kcal, off carbohydrate");
   await page.tap('.toast-undo');await pause(page,400);
   eq(await ev(page,"[S.goals.kcal,S.goals.c]"),[2500,300],"and undone");
-  /* This week: a dot a day, the plan's count. */
-  eq(await page.$$eval('.pgwk-d',a=>a.length),7,"a dot a day");
-  if(!/\d+\/\d+/.test(await page.textContent('.pgwk .pgcard-r')))throw new Error("no count against the plan");
+  /* This week (3.64): the activity card's figure and its weeks; the week against the plan
+     is Training's top row and Coach's week strip. */
+  eq(await page.$$eval('.pgact .pgact-c rect.now',a=>a.length),1,"this week's bar");
+  if(!/\d/.test(await page.textContent('.pgact .pgbig')))throw new Error("no figure for this week");
   /* Milestones and the month. */
   if(!(await page.$('.pgms .pgms-s.on')))throw new Error("no milestone drawn");
   await page.tap('[data-recap]');await pause(page,700);

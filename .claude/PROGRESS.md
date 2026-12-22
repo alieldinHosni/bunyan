@@ -6610,3 +6610,22 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - The Today card now starts within 230 px of the top (about 600 before). Regression
   "Training's top (3.63) …". The avatar keeps its .hacts wrapper (the guide's tip and
   tests point at it).
+
+## Progress → Overview, the reference app's "You" in Bunyan's way (3.64, owner 22 Dec)
+
+Phase 1 of 3 (2: Body as Measurements; 3: Strength as Exercises, and History). The tab
+keeps its name: "You" is Profile in Bunyan.
+- Activity (progress.js activityCard): a bar a week over the range, Duration (activeMs),
+  Volume (Σ weight × reps of working sets, CLAUDE.md) or Workouts (V.pmet, data-pmet),
+  this week's figure on top. Replaces the week dots card (the week against the plan is
+  Training's top row and Coach's strip).
+- Muscle recovery (recoveryCard): from the coach's own model (engine/recovery.js
+  muscleStatus, 25% steps, the same numbers as Training's "too soon"): an overall ring;
+  the body as a fatigue map (each muscle shaded in the warning colour by how far it is from
+  recovered); the five least recovered, each drawn and tinted (green ready, warning low)
+  with its %; all eleven a tap away in Push / Pull / Legs / Core with "Ready Thursday" or
+  "Last trained …", and how it is worked out (and what it does not know).
+- This week's muscles (weekBodyCard): front and back lit by working sets, and the ranked
+  list of sets per muscle under it.
+- Muscle split (splitCard): working sets per muscle over the range as a web, each corner
+  the muscle drawn and lit by its share, with its count.
