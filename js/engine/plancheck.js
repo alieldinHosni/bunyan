@@ -260,4 +260,4 @@ function shortRests(prog){
   (prog.days||[]).forEach(function(d){if(multi&&d.goal!=="endurance")return;(d.ex||[]).forEach(function(e){
     if(isActivity(e.name)||num(e.rest)<=90)return;e.rest=60;n++;});});
   return n;}
-export {checkPlans, checkPlansAll, heavyMains, pcKept, planTotals, shortRests};
+export {canBalance, checkPlans, checkPlansAll, heavyMains, pcKept, planTotals, shortRests};

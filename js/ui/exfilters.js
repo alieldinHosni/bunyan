@@ -56,7 +56,8 @@ function exBar(lib){
   var any=V.exe==="All";
   h+='<button class="pill exbar-g'+(any?"":" a")+'" data-exeopen="1" aria-expanded="'+!!V.exeOpen+'">'
    +gearArt(any?"Barbell":V.exe,"exbar-i")+'<span>'+esc(any?t("Equipment"):t(V.exe))+'</span><svg class="exbar-c" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(V.exeOpen?"M6 15l6 -6l6 6":"M6 9l6 6l6 -6")+'"/></svg></button>';
-  if(lib){var grid=!!(S.prefs&&S.prefs.exgrid);
+  if(lib){var grid=!(S.prefs&&S.prefs.exgrid===false);
+    h+='<button class="icobtn exbar-n" data-customex="1" aria-label="'+esc(t("Create an exercise"))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
     h+='<button class="icobtn exbar-v" data-exgrid="1" aria-pressed="'+grid+'" aria-label="'+esc(t(grid?"Show as a list":"Show as a grid"))+'">'
      +'<svg viewBox="0 0 24 24" aria-hidden="true">'+(grid
        ?'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'

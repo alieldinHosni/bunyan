@@ -3,13 +3,13 @@
    templates, the builder and its days, the exercise library and its sheets, a coach's
    program brought in, supersets, favourites and equipment. */
 import * as W from "../workout.js";
-import {LIB, loadInstructions} from "../../data/exercises.js";
-import {day} from "../../data/splits.js";
+import {EQUIP, exIdOf, LIB, loadInstructions} from "../../data/exercises.js";
+import {day, ex} from "../../data/splits.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {spreadWd, suggestWd, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
 import {missedNow} from "../../engine/missed.js";
 import {dayOptions} from "../../engine/recovery.js";
-import {avoids, conformProgram, doseFor, limitsOf} from "../../engine/plan.js";
+import {avoids, conformProgram, doseFor, generatePlan, limitsOf, rebalance} from "../../engine/plan.js";
 import {restartAfter, restartBlock} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -17,7 +17,9 @@ import {addProgram, allSplits, dayOf, editSplit, makeProgram, S, saveDB, split} 
 import {toKg} from "../../units.js";
 import {dfmt, num, r1, today, uid} from "../../util.js";
 import {ACT, addExercise, askConfirm, askText, closeSheet, openSheet, startGenerated, val} from "../actions.js";
-import {genNow} from "../gen.js";
+import {genNow, genStart} from "../gen.js";
+import {kitNow} from "../../engine/generate.js";
+import {rebase} from "../../engine/drift.js";
 import {grow} from "../more.js";
 import {goBack, pushNav, resetNav} from "../nav.js";
 import {setPeek} from "../datebar.js";
@@ -238,7 +240,9 @@ function register(){
     /* By weekday, a new day takes the first weekday no other day has. */
     if(bs.schedule==="week"){var used={};bs.days.forEach(function(d){(d.wd||[]).forEach(function(w){used[w]=1;});});
       var fw=spreadWd(bs.days.length+1).concat(weekOrder()).filter(function(w){return !used[w];})[0];if(fw)nd0.wd=[fw];}
-    bs.days.push(nd0);saveDB();render();return;});
+    bs.days.push(nd0);saveDB();
+    /* Straight into the new day, to fill it: a blank row at the foot of the list said nothing. */
+    pushNav();V.dayId=nd0.id;V.train="day";render();window.scrollTo(0,0);return;});
   key("bdays",function(D){var bn=editSplit(builderId());if(!bn)return;var want=+D.bdays;
     while(bn.days.length<want){var nd1=day(t("Day")+" "+(bn.days.length+1),[]);nd1.wd=[];bn.days.push(nd1);}
     while(bn.days.length>want&&!bn.days[bn.days.length-1].ex.length)bn.days.pop();
@@ -269,9 +273,17 @@ function register(){
     var rgone=rd.days.splice(ri,1)[0];saveDB();render();
     toast(rgone.name+" "+t("removed."),function(){var r2=editSplit(builderId())||rd;r2.days.splice(Math.min(ri,r2.days.length),0,rgone);saveDB();render();});
     return;});
-  key("newsplit",function(){
-    askText({title:t("New program"),ph:t("For example, Push / Pull / Legs"),
-      cta:t("Create"),act:"newsplit"});return;});
+  key("newsplit",function(){openSheet("newprog",{n:"",days:Math.max(2,Math.min(6,+((S.profile||{}).days)||3))});return;});
+  key("npdays",function(D){if(!V.sd)return;var f=document.getElementById("np_n");if(f)V.sd.n=f.value;V.sd.days=+D.npdays;render();return;});
+  key("npgo",function(D){var d=V.sd;if(!d)return;var f=document.getElementById("np_n"),n=String(f?f.value:d.n||"").trim();
+    if(!n)n=t(D.npgo==="fill"?"{n}-day program":"My program").replace("{n}",d.days);
+    if(D.npgo==="empty"){closeSheet();ACT.newsplit(n,d.days);return;}
+    /* Built by the plan builder for that many days. Their usual weekdays are kept when they
+       are as many; otherwise the days are spread through the week. */
+    var p=Object.assign({},S.profile,{days:d.days}),w=(S.profile||{}).wd||[];if(w.length!==d.days)p.wd=[];
+    var sp=generatePlan(null,p);sp.name=n;sp.from=null;
+    (S.programs=S.programs||[]).push(sp);saveDB();closeSheet();
+    pushNav();V.tab="train";V.previewId=sp.id;V.train="builder";render();window.scrollTo(0,0);return;});
   key("addday",function(){
     askText({title:t("Add a day"),ph:t("For example, Chest & Triceps"),
       cta:t("Add"),act:"addday"});return;});
@@ -297,7 +309,7 @@ function register(){
   /* The equipment tray opens in place under its button; the grid or list view is kept
      with the profile's settings (3.66). */
   key("exeopen",function(){V.exeOpen=!V.exeOpen;render();return;});
-  key("exgrid",function(){S.prefs.exgrid=!S.prefs.exgrid;saveDB();render();return;});
+  key("exgrid",function(){S.prefs.exgrid=S.prefs.exgrid===false;saveDB();render();return;});
   key("cleardiff",function(){V.exd=null;render();return;});
   key("exsteps",function(){V.exsteps=!V.exsteps;render();return;});
   key("exmiss",function(){V.exmiss=!V.exmiss;render();return;});
@@ -333,12 +345,43 @@ function register(){
   key("customex",function(){
     openSheet("newex",{n:V.exq||"",k:"strength",e:"",m:OWNM.test(V.exm)?V.exm:"",x:[],from:V.sd});return;});
   /* A quick workout (3.68, js/ui/gen.js): its choices redraw the sheet in place. */
-  key("gen",function(){openSheet("gen",{mins:45,focus:"ready",seed:1});return;});
-  key("genmins",function(D){if(!V.sd)return;V.sd.mins=+D.genmins;render();return;});
-  key("genfocus",function(D){if(!V.sd)return;V.sd.focus=D.genfocus;render();return;});
-  key("genagain",function(){if(!V.sd)return;V.sd.seed=(V.sd.seed||1)+1;render();return;});
-  key("genstart",function(){if(!V.sd||S.active)return;var g=genNow();if(!g.ex.length)return;
-    V.sheet=null;V.sd=null;startGenerated(g.ex,t("Quick workout"));return;});
+  key("gen",function(){openSheet("gen",genStart());return;});
+  key("genday",function(D){V.dayId=D.genday;openSheet("gen",genStart(D.genday));return;});
+  function gen(f){return function(D){if(!V.sd||V.sheet!=="gen")return;f(V.sd,D);render();};}
+  key("genmins",gen(function(d,D){d.mins=+D.genmins;d.list=null;}));
+  key("genfocus",gen(function(d,D){d.focus=D.genfocus;d.ms=null;d.addm=false;d.list=null;}));
+  key("genagain",gen(function(d){d.seed=(d.seed||1)+1;d.skip={};d.list=null;}));
+  key("genswap",gen(function(d,D){d.skip=d.skip||{};if(!d.list)d.list=genNow().plan.map(function(x){return x.name;});
+    d.list=genNow(D.genswap).plan.map(function(x){return x.name;});}));
+  key("genkit",gen(function(d){d.kit=!d.kit;}));
+  /* A kind of kit on or off for this workout only; the profile's equipment is left alone. */
+  key("gengear",gen(function(d,D){var g=(kitNow(d)||[]).slice();if(!g.length)g=EQUIP.slice();
+    var i=g.indexOf(D.gengear);if(i>=0)g.splice(i,1);else g.push(D.gengear);if(g.indexOf("Bodyweight")<0)g.unshift("Bodyweight");d.gear=g;d.list=null;}));
+  key("genaddm",gen(function(d){d.addm=!d.addm;}));
+  key("genput",gen(function(d,D){d.ms=genNow().targets.map(function(x){return x.m;}).concat(D.genput);d.list=null;}));
+  key("genrm",gen(function(d,D){var l=genNow().targets.map(function(x){return x.m;}).filter(function(m){return m!==D.genrm;});if(l.length){d.ms=l;d.list=null;}}));
+  key("genreset",gen(function(d){var f=genStart(d.day);f.mins=d.mins;f.seed=d.seed;Object.keys(d).forEach(function(k){delete d[k];});Object.assign(d,f);}));
+  key("gendo",function(D){if(!V.sd)return;var g=genNow();if(!g.ex.length)return;
+    if(D.gendo==="start"){if(S.active)return;V.sheet=null;V.sd=null;startGenerated(g.ex,t("Quick workout"));return;}
+    /* Into the day as the program keeps it: its own sets and reps, which each week's phase
+       then shapes, as for every other day. */
+    var dy=dayOf(V.sd.day);if(!dy)return;var ids=[];
+    g.plan.forEach(function(x){var e=ex(x.name,x.sets,x.lo,x.hi,x.rest);e.rir=x.rir;e.exId=exIdOf(x.name);dy.ex.push(e);ids.push(e.id);});
+    saveDB();closeSheet();
+    toast(t("{n} exercises added to {d}.").replace("{n}",ids.length).replace("{d}",planName(dy.name)),function(){
+      dy.ex=dy.ex.filter(function(e){return ids.indexOf(e.id)<0;});saveDB();render();});return;});
+  /* The week board: a weekday opened, to change what trains on it. */
+  key("wdpick",function(D){V.wdPick=+V.wdPick===+D.wdpick?0:+D.wdpick;render();return;});
+  key("tpd",function(D){V.tpd=+D.tpd;render();return;});
+  /* Balance it, from the coverage card: the plan check's own balancing (engine/plan.js
+     rebalance) on whichever program is open, with Undo. */
+  key("covfix",function(D){var sp=editSplit(D.covfix);if(!sp)return;var was=JSON.stringify(sp.days),r=rebalance(sp,S.profile,S.gear);
+    if(sp.id===S.activeProgram)rebase("train");saveDB();render();
+    toast(r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added):t("Nothing could be moved without making sessions longer."),
+      function(){sp.days=JSON.parse(was);if(sp.id===S.activeProgram)rebase("train");saveDB();render();});return;});
+  /* An exercise into the program from its own page: the days, the one it belongs on first. */
+  key("addto",function(D){openSheet("addto",{name:D.addto});return;});
+  key("addtoday",function(D){var n=V.sd&&V.sd.name;if(!n||!dayOf(D.addtoday))return;V.dayId=D.addtoday;V.sd={};addExercise(n);return;});
   key("nxk",function(D){if(!V.sd)return;V.sd.k=D.nxk;render();return;});
   key("nxe",function(D){if(!V.sd)return;V.sd.e=V.sd.e===D.nxe?"":D.nxe;render();return;});
   key("nxm",function(D){if(!V.sd)return;V.sd.m=D.nxm;V.sd.x=(V.sd.x||[]).filter(function(m){return m!==D.nxm;});render();return;});

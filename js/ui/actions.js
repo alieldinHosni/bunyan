@@ -42,10 +42,10 @@ function runAct(name,value){
 
 /* A new program opens straight in its builder: three days, by weekday, spread over
    the week. It is not made active until you say so — the builder's button does that. */
-ACT.newsplit=function(name){
-  var wd=spreadWd(3);
+ACT.newsplit=function(name,n){
+  n=n||3;var wd=spreadWd(n),ns=[];for(var i=1;i<=n;i++)ns.push(i);
   var sp={id:uid(),name:String(name).trim(),from:null,schedule:"week",
-    days:[1,2,3].map(function(n,i){var d=day(t("Day")+" "+n,[]);d.wd=[wd[i]];return d;})};
+    days:ns.map(function(n,i){var d=day(t("Day")+" "+n,[]);d.wd=[wd[i]];return d;})};
   (S.programs=S.programs||[]).push(sp);
   saveDB();pushNav();V.tab="train";V.previewId=sp.id;V.train="builder";render();window.scrollTo(0,0);};
 ACT.renamesplit=function(name,id){

@@ -37,9 +37,10 @@ var GUIDES={
     {sel:".psecs",v:4,h:"Three tabs",p:"My program is what you follow now. Programs has your other programs and the templates. Exercises is the library. Swipe left or right to switch."},
     {sel:".bname .dname",v:3,h:"The name",p:"Tap it to rename your program."},
     {sel:".bname-a",v:6,h:"Switch, copy in, share",p:"The arrows switch to another of your programs or a template. The arrow down copies a program in from a PDF, text or another Bunyan user; the arrow up shares this one."},
+    {sel:".bcov",v:369,h:"What it covers",p:"Each muscle lit by the sets your week gives it. A dark place on the body is a gap; Balance it fills it when there is room."},
     {sel:".drows",v:3,h:"Your days",p:"Tap a day to add, remove or change its exercises."},
     {sel:".droutine [data-reorder]",v:3,h:"Edit",p:"Shows a ✕ to remove a day and a handle to drag days into a new order. Tap Done when you have finished."},
-    {sel:".bsched",v:3,h:"Schedule",p:"By weekday: each day falls on the same weekdays, picked under each day. In rotation: the next day comes whenever you train."},
+    {sel:".bsched",v:369,h:"Your week",p:"Fixed days: tap a weekday to change what trains on it. In rotation: the next day comes whenever you train."},
     {sel:".blk",v:3,h:"Training block",p:"Where you are in this block, and the reps and effort it asks for. Tap it to see why, and what comes next."},
     {sel:".dhead-a",fixed:true,v:5,h:"Workout settings",p:"The gear holds how weight goes up, the warm-up, the rest timer and your equipment."}]},
   food:{name:"Food",steps:[
