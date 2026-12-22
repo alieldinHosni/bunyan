@@ -1,7 +1,7 @@
 /* The head (js/engine/head.js): its conflict rules over plain signals, and the whole of
    it over a seeded profile. head.js reads the state, so the profile is put in S
    (state.js setS) the way the app's own boot leaves it: DEF, filled in by normalize. */
-import {decide, fuelLine, headFor, headNow, headOn, headWhy, todayPlan, isLighter, pickLead, ruleLighter, planMapping, COACH, CHECKIN, MONTHLY, rank, ruleCalories, ruleDeficit,
+import {decide, fuelLine, headFor, headFresh, headNow, headOn, headWhy, todayPlan, isLighter, pickLead, ruleLighter, planMapping, COACH, CHECKIN, MONTHLY, rank, ruleCalories, ruleDeficit,
   ruleHousekeeping, ruleMissed, ruleRecovery, ruleSaidOnce} from "../head.js";
 import {checkPlansAll} from "../plancheck.js";
 import {insights} from "../../coach/insights.js";
@@ -212,6 +212,22 @@ function run(t){
   delete S.setupLater;saveDB();
   split().days.forEach(function(d){d.ex=[];});saveDB();
   t.eq([todayPlan().state,todayPlan().line],["setup",null],"not set up and nothing to train: the assessment is the card");
+  /* Remembered, never stale (3.82): each thing the head reads changed in place, with no
+     save, is noticed; the answer kept is always the one worked out afresh. */
+  var db=fresh();Object.assign(S.profile,{age:30,height:178,weight:86,goal:"lose",level:"some",days:4,mins:60,sleep:8,activity:1.4});S.goals.kcal=2000;S.goals.p=180;
+  for(var q=1;q<20;q+=2)S.sessions.push({id:"m"+q,date:iso(q),entries:[{name:"Barbell Squat",muscle:"Quads",sets:[{w:80,r:8,rpe:9},{w:80,r:8,rpe:9}]}]});
+  for(q=0;q<28;q+=3)S.body.unshift({date:iso(q),weight:86+q*0.01});
+  var show=function(h){return JSON.stringify([h.queue.map(function(s){return [s.id,s.title,s.body];}),h.suppressed]);},stale=[],moved=0;
+  [["goal",function(){S.profile.goal="gain";}],["kcal",function(){S.goals.kcal=3400;}],["a set",function(){S.sessions[0].entries[0].sets[0].w=140;S.sessions[0].entries[0].sets[0].rpe=10;}],
+   ["a workout gone",function(){S.sessions.splice(0,3);}],["a weigh-in",function(){S.body[S.body.length-1].weight=92;}],["today's food",function(){S.days[iso(0)]={meals:{Lunch:{items:[{n:"x",kcal:2900,p:20,c:300,f:90}]}}};}],
+   ["soreness",function(){S.days[iso(1)]={sore:9};}],["stress",function(){S.profile.stress="high";S.profile.stressAt=iso(0);}],["a lighter week",function(){S.deload={until:iso(-3)};}],["protein",function(){S.goals.p=60;}],
+   ["set aside",function(){S.pcDismiss={protein:"x"};}],["language",function(){S.prefs.lang="ar";}],["kit",function(){S.gear=["Bodyweight"];}]].forEach(function(c){
+    headFresh();var was=show(headNow());c[1]();headFresh();var kept=show(headNow());headFresh(true);var anew=show(headNow());
+    if(kept!==anew)stale.push(c[0]);if(kept!==was)moved++;});
+  S.prefs.lang="en";
+  t.ok(!stale.length,"the head's kept answer is never an old one"+(stale.length?": "+stale.join(", "):""));
+  t.ok(moved>=5,"and it moves with what it reads ("+moved+" of 13)");
+  headFresh();var h1=headNow();headFresh();t.ok(headNow()===h1,"nothing changed: not worked out again");
   fresh();}
 function addDays(n){var d=new Date(today()+"T00:00:00");d.setDate(d.getDate()+n);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);}
 

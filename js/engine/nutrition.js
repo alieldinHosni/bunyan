@@ -13,12 +13,16 @@ import {sumNutrition} from "./intake.js";
    ========================================================================== */
 var FOODDB=null, FOODDB_TRIED=false;
 
+var FOOD_WAIT=[],FOOD_FAILED=0;
 function loadFoods(cb){
-  if(FOODDB||FOODDB_TRIED){cb&&cb();return;}
+  /* Asked for while it is on its way: told when it is in, not before (owner, 22 Dec: the
+     assessment's foods page was empty). A load that failed is tried again, not kept. */
+  if(FOODDB&&(FOODDB.length||Date.now()-FOOD_FAILED<3000)){cb&&cb();return;}
+  if(cb)FOOD_WAIT.push(cb);
+  if(FOODDB_TRIED)return;
   FOODDB_TRIED=true;
-  fetch("foods.json").then(function(r){return r.json();})
-    .then(function(j){FOODDB=j.foods||[];cb&&cb();})
-    .catch(function(){FOODDB=[];cb&&cb();});
+  var done=function(l){FOODDB=l;FOODDB_TRIED=false;if(!l.length)FOOD_FAILED=Date.now();FOOD_WAIT.splice(0).forEach(function(f){f();});};
+  fetch("foods.json").then(function(r){return r.json();}).then(function(j){return j.foods||[];},function(){return [];}).then(done);
 }
 
 /* ---- unit handling -------------------------------------------------- */

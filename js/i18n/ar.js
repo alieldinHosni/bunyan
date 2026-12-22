@@ -930,6 +930,8 @@ var AR={"Planned too, not logged: {d}": "كان مخططًا أيضًا ولم �
 "Is it working?": "هل الخطة تنفع معك؟",
 "The lane: your goal's pace": "المساحة الرمادية: سرعة النزول المناسبة لهدفك",
 "hard sets a week": "مجموعات فعّالة أسبوعيًا",
+  "Loading the foods…": "نحمّل الأطعمة…",
+  "The foods did not load. Try again, or go on without.": "لم تُحمَّل الأطعمة. حاول مرة ثانية، أو أكمل بدونها.",
   "{d}, or later": "{d} أو بعدها",
   "moving away from it": "يبتعد عن الهدف",
   "not moving yet": "لا يتحرّك بعد",

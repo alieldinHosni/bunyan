@@ -74,14 +74,6 @@ function delta(v,dp,good,unit,suffix){
   var s=(up?"↑ +":down?"↓ −":"±")+(dp?r1(abs):Math.round(abs))+(unit||"");
   var cls=(good>0&&up)||(good<0&&down)?" ok":"";
   return '<span class="pgd'+cls+'">'+s+(suffix?' '+esc(suffix):'')+'</span>';}
-/* Grouped, and past six figures shortened, so it fits a half-width tile. */
-function bigW(kg){
-  var v=toDisp(kg);
-  return v>=100000?fmtN(v/1000)+"k":fmtN(v);}
-/* A muscle group's name. "Back" is also the navigation word, and the dictionary
-   keeps the muscle under "Back " for that reason. */
-function gname(g){return tm(g);}
-
 /* The frames' line chart. Drawn left to right in both languages — time runs that way
    on a chart whatever the script — with three dates under it. `ref` is a dashed
    level line: the target, or the average. o.raw: values beside each point drawn as
@@ -474,21 +466,6 @@ function weighRoad(){
   var k=Math.min(4,n);
   return '<div class="pgroad"><div class="pgroad-d" role="img" aria-label="'+esc(t("Weigh-ins in the last two weeks")+": "+n)+'">'+dots+'</div>'
    +'<p class="pgroad-t"><b class="num">'+k+'</b> '+esc(t("of 4 weigh-ins: the answer comes once there are four, over two weeks."))+'</p></div>';}
-/* This week against the plan's training days, and how many weeks in a row were kept. */
-function weekCard(){
-  var wr=weekRun(),now=today(),days={};S.sessions.forEach(function(s){days[s.date]=1;});
-  var cells=weekDates(now).map(function(iso){
-    var on=!!days[iso],cls=on?' on':iso===now?' now':iso>now?' ahead':'';
-    return '<span class="pgwk-d'+cls+'"><i>'+(on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+'</i>'
-     /* Arabic day names start with the article ("الجمعة"), so a cut of them reads "الج";
-        the narrow form is the day's own letter, as Training's week shows it. */
-     +'<small>'+esc(S.prefs&&S.prefs.lang==="ar"?dfmt(new Date(iso+"T00:00:00"),{weekday:"narrow"}):wdName(isoWeekday(iso)).slice(0,2))+'</small></span>';}).join("");
-  return '<div class="pgcard pgwk"><div class="pgcard-h"><h3 class="pgcard-i">'+kicon("cons")+esc(t("This week"))+'</h3>'
-   +'<span class="pgcard-r"><b class="num">'+wr.now+'/'+wr.need+'</b><small>'+esc(t("workouts"))+'</small></span></div>'
-   +'<div class="pgwk-r" aria-label="'+esc(t("{n} of {m} workouts this week").replace("{n}",wr.now).replace("{m}",wr.need))+'">'+cells+'</div>'
-   +'<div class="pgwk-s'+(wr.weeks?' ok':'')+'">'+kicon("flame")+'<span>'
-   +esc(wr.weeks?t(wr.weeks===1?"1 week kept":"{n} weeks in a row kept").replace("{n}",wr.weeks)
-     :t("Keep {n} workouts this week to start a streak.").replace("{n}",wr.need))+'</span></div></div>';}
 /* What moved in the range, said in words, one line each, only where there is a figure. */
 /* Each highlight drawn as what it counts, over the range (3.60): the week-by-week bars
    behind a count, the line behind a lift's change. Weeks end today, oldest first. */

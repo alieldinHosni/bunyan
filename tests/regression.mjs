@@ -1295,6 +1295,32 @@ await test("The road to the goal weight (3.81, owner 22 Dec): one date on Coach 
   await setup(-0.5,48);await coach(page,"coach");
   eq([await page.$$eval(".road-g",a=>a.length),/49/.test(await page.$eval(".road",e=>e.textContent))],[0,true],"no road under the healthy range, and why");
 });
+await test("A repaint with nothing changed asks nothing of the page (3.82): no attribute of the whole page written again, a drawing left alone, the coach's reading kept; no timer awake while none runs",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="overview";(await import("/js/ui/render.js")).render();});await pause(page,900);
+  const r=await page.evaluate(async()=>{const R=await import("/js/ui/render.js"),H=await import("/js/engine/head.js");const seen=[];
+    const mo=new MutationObserver(l=>l.forEach(m=>{if(m.target===document.documentElement||(m.target.closest&&m.target.closest("svg.bmap")))seen.push(m.target.nodeName+" "+(m.attributeName||m.type));}));
+    /* The first paint of a page may put today's record in place; from then on nothing moves. */
+    R.render();const h=H.headNow();await 0;mo.observe(document.documentElement,{subtree:true,attributes:true,childList:true});R.render();R.render();await 0;mo.disconnect();return [seen,H.headNow()===h];});
+  eq(r,[[],true]);
+});
+await test("Assessment (owner, 22 Dec): the foods page fills in when the food list lands late, and can be asked for again when it fails; a new question comes in whole, its buttons not travelling from the last one's; the coach's button is not on Next",async(page,env)=>{
+  let mode="slow",n=0;
+  await env.ctx.route("**/foods.json",async r=>{n++;if(mode==="fail")return r.abort();await new Promise(x=>setTimeout(x,1500));return r.continue();});
+  const open=st=>page.evaluate(async st=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),S=(await import("/js/state.js")).S;S.prefs.anim=true;V.sheet=null;V.tab="coach";V.assess=true;V.asd=A.draftFrom();V.asd.step=A.STEPS.indexOf(st);(await import("/js/ui/render.js")).render();},st);
+  await page.reload();await pause(page,1500);
+  await open("likes");await pause(page,200);
+  eq(await page.$$eval("#app .aslk-r",a=>a.length),0,"on its way");
+  await page.waitForSelector("#app .aslk-r",{timeout:6000});
+  mode="fail";await page.reload();await pause(page,1500);await open("likes");
+  await page.waitForSelector("[data-asfoods]",{timeout:6000});mode="slow";await pause(page,3100);
+  await page.tap("[data-asfoods]");await page.waitForSelector("#app .aslk-r",{timeout:6000});
+  /* Back from the health question to the sore spots. */
+  await open("health");await pause(page,500);
+  eq(await page.$eval("#cfab",e=>getComputedStyle(e).display!=="none"&&!!e.querySelector(".cfab")&&e.getBoundingClientRect().height>0).catch(()=>false),false,"nothing on Next");
+  await page.tap("[data-asback]");
+  const moving=await page.evaluate(async()=>{let m=0;for(let i=0;i<12;i++){await new Promise(requestAnimationFrame);m+=[...document.querySelectorAll("#app .as *")].reduce((a,e)=>a+e.getAnimations().filter(x=>x.id==="settle").length,0);}return [m,document.querySelectorAll("#app .aschip").length>=5];});
+  eq(moving,[0,true],"the question slides in as one");
+});
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
   await page.fill("#nx_n","Gym A pulldown");

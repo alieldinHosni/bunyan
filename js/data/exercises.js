@@ -141,6 +141,7 @@ var SECONDARY={
   Core:{Core:["Hip flexors"],Isometric:["Shoulders","Glutes"]},
   Calves:{Isolation:[]}
 };
+var MV=Object.create(null);
 function secondaryOf(n){
   if(MINE[n])return (MINE[n].x||[]).slice();
   var v=EXDB&&EXDB[n];
@@ -148,7 +149,8 @@ function secondaryOf(n){
   var m=muscleOf(n),p=patternOf(n);
   /* A raise is filed as a push, but it is not a press: the arm swings up on its own,
      with the traps, not the triceps and chest. */
-  var mv=movementOf(n,m);
+  /* What a name and muscle move like never changes: the rules are read once each (3.82). */
+  var mk=n+"|"+m,mv=MV[mk];if(mv===undefined)mv=MV[mk]=movementOf(n,m);
   if(m==="Shoulders"&&mv==="raise")p="Isolation";
   /* a shrug only lifts the shoulders: the grip holds, nothing else pulls */
   if(mv==="shrug")return ["Forearms"];

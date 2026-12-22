@@ -7,9 +7,9 @@
    Nothing is changed by itself: the person decides (Training's card, the coach). A day
    already moved or kept by hand (S.daySwap) is the person's decision and is left alone. */
 import {dayReady, loadOf, LOW, readiness, suggest, tiredOn} from "../coach/recovery.js";
-import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
+import {EXDB, isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
 import {actWorks, isActivity} from "../data/activities.js";
-import {S} from "../state.js";
+import {dataRev, S} from "../state.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {today} from "../util.js";
 
@@ -130,7 +130,13 @@ function muscleStatus(sp,iso){
 /* When each muscle last worked and how much (3.70): its hard sets in that session, half
    for each it only helped with, as everywhere. A bench press works the shoulders: they
    were said to be "not trained lately" the day after one. {m: {d, sets, helped}} */
+var LW={k:null,ss:null,v:null};
 function lastWork(){
+  /* Read again only when the log has changed (3.82): a year of it, for every muscle. */
+  var ss=S.sessions||[],k=[dataRev(),ss.length,!!EXDB].join("|");
+  if(LW.k===k&&LW.ss===ss)return LW.v;
+  var v=workRead();LW={k:k,ss:ss,v:v};return v;}
+function workRead(){
   var out={};(S.sessions||[]).forEach(function(s){var l=loadOf(s,INFO);
     Object.keys(l).forEach(function(m){if(out[m]&&out[m].d>=s.date)return;
       var lift=(s.entries||[]).some(function(e){return !isActivity(e.name)&&(muscleOf(e.name)===m||secondaryOf(e.name).indexOf(m)>=0)&&(e.sets||[]).some(function(x){return !x.wu;});});

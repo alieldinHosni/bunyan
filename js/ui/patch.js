@@ -71,7 +71,11 @@ function patchNode(o,n){
     return;
   }
   if(o.nodeType!==1)return;
+  /* A body figure (data/bodymap.js) says what it draws: the same drawing is left as it is,
+     its dozens of shapes not compared one by one (3.82). */
+  var same=o.nodeName==="svg"&&n.hasAttribute("data-b")&&o.getAttribute("data-b")===n.getAttribute("data-b");
   patchAttrs(o,n);
+  if(same)return;
   patchChildren(o,n);
   patchField(o,n);
 }

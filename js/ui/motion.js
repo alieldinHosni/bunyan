@@ -66,8 +66,12 @@ function isReduced(){ return _reduced; }
 /* Called at boot and again whenever the in-app toggle changes. Under reduced motion
    the movement tokens collapse to 1ms — not 0, because a zero-length transition never
    fires transitionend and the sheet dismiss listens for it. */
+var _applied=null;
 function applyMotion(appToggleOff){
   _reduced=motionOff(appToggleOff);
+  /* The same as it is: nothing written (3.82), or every paint restyles the whole page. */
+  if(_applied===_reduced)return;
+  _applied=_reduced;
   var r=document.documentElement.style,k;
   for(k in DUR){
     if(!Object.prototype.hasOwnProperty.call(DUR,k))continue;

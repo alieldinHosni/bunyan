@@ -71,7 +71,7 @@
    Worked out once per change to the data (dataRev), per day and per hour (the Food
    page's "behind for the time of day" moves with the clock). */
 import {checkPlansAll, pcKept, planTotals} from "./plancheck.js";
-import {coachAll, coachKept} from "./coachinfo.js";
+import {coachAll, coachKept, logSig} from "./coachinfo.js";
 import {checkinOpen, plannedWeek} from "./checkin.js";
 import {monthlyOpen} from "./monthly.js";
 import {backupAgeDays, backupDue, deloadDue, inDeload, macroKcal, macroTargets, weighInDue} from "./formulas.js";
@@ -352,7 +352,18 @@ function collect(){
   return {signals:all,errors:errors};}
 
 var NONE={lead:null,queue:[],byPage:{train:[],food:[],coach:[],progress:[]},count:0,suppressed:[],errors:[]};
-var MEMO={k:null,s:null,v:null};
+var MEMO={k:null,s:null,v:null,f:null};
+/* Everything the head reads, as it stands: the log's fingerprint, the last weeks' days, and
+   the rest of the profile whole. The same fingerprint is the same answer, so a tap that
+   changes nothing the head reads does not have it worked out again (3.82; it was, at every
+   paint, about half the cost of one on a phone with a year's log). */
+var HEAVY={sessions:1,days:1,chat:1,programs:1,active:1,freq:1,run:1};
+function stateSig(){
+  var lite={},k,now=today(),d=[],sp=S.programs?split():null;
+  for(k in S)if(!HEAVY[k])lite[k]=S[k];
+  for(var i=0;i<45;i++)d.push((S.days||{})[addDaysISO(now,-i)]||0);
+  return [dataRev(),now,new Date().getHours(),!!EXDB,!!S.active,logSig(S.sessions||[])].join("|")
+    +JSON.stringify([lite,sp,d],function(key,v){return key==="photo"?(v?v.length:0):v;});}
 function headNow(){
   if(!S||!S.onboarded)return NONE;
   var now=today(),k=[dataRev(),now,new Date().getHours(),!!EXDB].join("|");
@@ -361,11 +372,14 @@ function headNow(){
   try{var w=weekCtx();ctx.planned=w.planned;ctx.done=w.done;}catch(e){c.errors.push({provider:"weekCtx",error:String(e&&e.message||e)});}
   v=decide(c.signals,ctx);
   v.errors=c.errors;v.all=c.signals;
-  MEMO={k:k,s:S,v:v};
+  MEMO={k:k,s:S,v:v,f:stateSig()};
   return v;}
 /* Worked out again at the next ask: render() calls it once a screen, so the pages read the
-   state as it is even when something changed it without a save (about a millisecond). */
-function headFresh(){MEMO={k:null,s:null,v:null};}
+   state as it is even when something changed it without a save: kept only when nothing it
+   reads has changed. */
+/* all: whatever it holds (the tests, to compare with). */
+function headFresh(all){if(!all&&MEMO.v&&MEMO.s===S&&MEMO.f===stateSig())return;MEMO={k:null,s:null,v:null,f:null};}
+export {stateSig};
 function headFor(page){return headNow().byPage[page]||[];}
 function headOn(page){
   var h=headNow(),l=h.lead&&h.lead.page===page?[h.lead]:[];

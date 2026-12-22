@@ -59,7 +59,8 @@ function syncRulers(){
   var rs=document.querySelectorAll(".asrul");
   for(var i=0;i<rs.length;i++){var r=rs[i],f=document.getElementById(r.getAttribute("data-rul"));
     var k=[r.getAttribute("data-min"),r.getAttribute("data-max"),r.getAttribute("data-step"),f?f.value:""].join("|");
-    if(r.__placed===k)continue;r.__placed=k;place(r,f?num(f.value):0);}}
+    /* Drawn again with nothing changed, the markup has no data-at: put back (3.82). */
+    if(r.__placed===k&&r.hasAttribute("data-at"))continue;r.__placed=k;place(r,f?num(f.value):0);}}
 function bindRulers(){
   document.addEventListener("scroll",onScroll,true);
   document.addEventListener("input",function(ev){if(ev.target&&!ev.target.closest(".asrul"))onInput(ev);},true);}

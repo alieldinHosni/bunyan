@@ -579,7 +579,8 @@ function body(a){
     /* Foods to say you like: every food the meal plan can serve, by what it is in a
        meal, only those this diet and these exclusions allow; the first few of each kind
        in sight, the rest a tap away. Their own kitchen's first. */
-    if(FOODDB){
+    if(FOODDB&&!FOODDB.length)h+='<p class="as-sub">'+esc(t("The foods did not load. Try again, or go on without."))+'</p><button class="btn g sm" data-asfoods="1">'+esc(t("Try again"))+'</button>';
+    else if(FOODDB){
       var pf=plateFoods(),pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[];
       pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});
       /* Search (owner, 22 Dec): typed, it hides what does not match in place, no redraw
@@ -604,7 +605,8 @@ function body(a){
            +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'</h3>'
            +'<div class="aslist">'+first.map(ch).join("")+'</div>'
            +(more.length?'<details class="aslk-more"'+(picked||qn?' open':'')+'><summary><span>'+esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+fs.length+'</bdi>')+'</span></summary><div class="aslist">'+more.map(ch).join("")+'</div></details>':'')+'</section>';}).join("")
-       +'<p class="aslk-none"'+(lqNorm(a.lq||"")&&!hits?'':' hidden')+'>'+esc(t("No food by that name here."))+'</p>';}}
+       +'<p class="aslk-none"'+(lqNorm(a.lq||"")&&!hits?'':' hidden')+'>'+esc(t("No food by that name here."))+'</p>';}
+    else h+='<p class="as-sub" role="status">'+esc(t("Loading the foods…"))+'</p>';}
   else if(s==="sleep"){
     h+=q(t("How do you sleep?"),t("Most nights. Short sleep slows recovery, so the plan asks a little less of you."));
     /* The book's hours a night (KB.sleep) marked on the chip they fall in. */
@@ -667,7 +669,6 @@ function kcalWhy(a,r){
    and Back and Use this plan side by side. */
 var MUSCLE_INK={Chest:"--accent",Back:"--mac-p",Shoulders:"--gold",Quads:"--accentHi",Hamstrings:"--ok",Glutes:"--mac-f",Biceps:"--mac-c",Triceps:"--warning"};
 var MEAL_GLYPH=[[/breakfast|فطار|فطور/i,"grain"],[/lunch|غدا/i,"bowl"],[/dinner|عشا/i,"flame"],[/snack|سناك/i,"avocado"]];
-function mealGlyph(name){for(var i=0;i<MEAL_GLYPH.length;i++)if(MEAL_GLYPH[i][0].test(name))return MEAL_GLYPH[i][1];return "bowl";}
 /* A food by its Arabic name where the database has one, as the Food page shows it. */
 function foodLabel(x){return foodName(x);}
 function tile(ico,v,label){return '<div class="as-tile">'+(ico.indexOf("tb:")===0?'<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">'+tabler(ico.slice(3))+'</svg>':glyph(ico))+'<b class="num">'+v+'</b><span>'+esc(label)+'</span></div>';}
@@ -810,7 +811,8 @@ function vAssess(){
   if(s!=="intro"&&s!=="result"&&!a.only)
     h+='<div class="as-prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="'+qi+'" aria-valuetext="'+esc(t("Question {i} of {n}").replace("{i}",qi).replace("{n}",n))+'"><i style="width:'+(qi/n*100)+'%"></i></div>'
      +stepsHead(s);
-  h+='<div class="as">'+body(a)+'</div>';
+  /* Each question is its own (3.82): the one before never turns into it, piece by piece. */
+  h+='<div class="as" data-k="as:'+s+'">'+body(a)+'</div>';
   if(wel)h+='<div class="as-nav wel-nav"><button class="btn" data-asnext="1">'+t("Build my plan")+'</button></div>'
     +'<button class="tlink wel-have" data-welimport="1">'+t("I have a plan already")+'</button>';
   else if(s!=="result"){

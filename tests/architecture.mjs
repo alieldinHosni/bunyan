@@ -171,5 +171,9 @@ for (const f of files){
 if (reach.has("js/data/mannequin/collide.js")) bad.push("js/data/mannequin/collide.js is loaded by the app: it is for the tests and tools");
 const edges = Object.values(graph).reduce((a, x) => a + x.length, 0);
 for (const b of bad) console.log("FAIL " + b);
+/* The launch list in index.html (tools/preload.mjs) names exactly the modules the first
+   screen needs: one missing is found late, one too many is fetched for nothing. */
+const {block, current} = await import("../tools/preload.mjs");
+if (block() !== current()) bad.push("index.html's launch list is stale: run node tools/preload.mjs");
 console.log(`\n${files.length} modules, ${edges} imports: ${bad.length ? bad.length + " broken rules" : "every layer rule holds"}`);
 process.exit(bad.length ? 1 : 0);

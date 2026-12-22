@@ -302,8 +302,6 @@ function rateSaid(f,kgW){
 var EVENTW=/ (wedding|weddings|party|parties|buffet|birthday|engagement|dinner out|eating out|restaurant|feast|celebration|event|banquet|فرح|الفرح|فرح صاحبي|عزومه|العزومه|حفله|الحفله|بوفيه|البوفيه|مطعم|المطعم|عيد ميلاد|خطوبه|الخطوبه|مناسبه|fara7|3azooma|اتعشي بره|اتعشى بره|اتغدي بره|اتغدى بره|اكل بره|هاكل بره|ناكل بره|خارجين نتعشي|خارجين نتعشى)( |$)/;
 var EVENTFOOD=/ (food|eat|eating|diet|calories|meal|handle|اكل|الاكل|اكل ايه|دايت|الدايت|سعرات|اعمل ايه|اتصرف)( |$)/;
 function has(re,f){return re.test(" "+f+" ")||re.test(f);}
-function exOfReading(R){return R&&R.entities&&R.entities.exercise&&R.entities.exercise[0]||null;}
-
 /* The topic, by the sentence's form and what it names. Each rule gives a topic, its
    kind, a mode and a score; the best is the reading, the next ones its alternatives. */
 function readings(f,E,ctx,neg,asked){
