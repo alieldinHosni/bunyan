@@ -6485,6 +6485,12 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   gone. The chart now draws the app's own anatomical figure (bodymap.js `bodyView`,
   cropped by `MEAS_VB`) with a tape at each site (`MEAS_AT`: neck, chest, arms, waist,
   hips, thighs, calves), dashed until measured, accent once logged, labels to the side.
+- Live figure (mannequin.js): once played or paused by hand, the figure is no longer
+  paused again for being slow (`chosen`); it still drops pixels. Before, a slow phone
+  (or CI's software graphics) could pause it between two taps, so the next tap on the
+  button played it instead of pausing. Found from the flaky "Live figure: the Seated
+  Chest Press …" test, which now passes 8/8 runs locally (failed about 40% before, on
+  main too).
 
 ## Workout dose per exercise; workout and warm-up drawn; warm-up follows the assessment (3.59, owner 22 Dec)
 
