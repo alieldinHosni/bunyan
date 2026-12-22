@@ -73,20 +73,17 @@ var HI={
 /* The greeting and the date under a drawing for the time of day. At the top right, the
    person, which opens Profile. Nothing else: the Today card comes next (WP-2). */
 function trainTop(){
-  var name=ownName(),hr=new Date().getHours(),scene=hr<12?"sunrise":hr<17?"sun":"moon";
-  return '<div class="hgreet">'+art(scene,{cls:"hgreet-art"})+'<div class="hgreet-t">'
-   +'<div class="hdate">'+esc(dfmt(new Date(),{weekday:"long",day:"numeric",month:"short"}))+'</div>'
-   /* The name is its own run: a Latin name beside an Arabic greeting otherwise drags
-      the comma to the wrong side ("Khalid ,صباح الخير"). Arabic takes its own comma. */
-   +'<h1>'+esc(greeting())+(name?esc(S.prefs.lang==="ar"?"، ":", ")+'<bdi>'+esc(name)+'</bdi>':'')+'</h1></div>'
-   +'<div class="hacts">'
-   /* No Training menu here (owner, 21 Dec: "is this button necessary"): the plan's three tabs
-      are the program card's way in, Log cardio has its card, Favourites is the library's filter. */
-   /* No bell here (owner, 3 Nov: no two buttons for one job): the dock's Coach tab opens
-      the same page and carries the same dot. */
-   +'<button class="hbtn havatar" data-prof="1" aria-label="'+esc(t("Profile"))+'">'
-   +(S.profile.photo||name?avatar(name,"",true):glyph("person"))+'</button>'
-   +'</div></div>';}
+  var name=ownName();
+  return '<div class="hgreet hgreet2">'+topSky()+'<div class="hgreet-t">'
+   +'<h1 class="hdate">'+esc(dfmt(new Date(),{weekday:"long",day:"numeric",month:"short"}))+'</h1></div>'
+   +'<div class="hacts">'+topAvatar()+'</div></div>';}
+/* Training's top (3.63, owner 22 Dec: "used the space better", "I don't really care about
+   the greeting"): the drawing for the time of day behind the row, and the person, which
+   opens Profile. The week rail carries the date and the calendar (views/train.js). */
+function topSky(){var hr=new Date().getHours();return art(hr<12?"sunrise":hr<17?"sun":"moon",{cls:"hgreet-art top-sky"});}
+function topAvatar(){var name=ownName();
+  return '<button class="hbtn havatar" data-prof="1" aria-label="'+esc(t("Profile"))+'">'
+   +(S.profile.photo||name?avatar(name,"",true):glyph("person"))+'</button>';}
 /* Weigh-in and steps, each one tap into its one-field sheet. */
 function bodyTiles(){
   var g=S.goals,r=dayRec(today()),kg=lastWeight(),wc=weightChange();
@@ -101,4 +98,4 @@ function bodyTiles(){
       g.steps?(r.steps||0)/g.steps:null,g.steps>0&&(r.steps||0)>=g.steps)
    +'</div>';}
 
-export {bodyTiles, houseCard, setupCard, trainTop};
+export {bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop};

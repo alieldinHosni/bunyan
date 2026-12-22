@@ -6597,3 +6597,16 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   (lqNorm folds Arabic marks and letter forms), no redraw (handlers/fields.js →
   likesFilter); each kind as rows with the food's picture and a tick, six in sight and
   "Show all n". Noted: two foods share the Arabic name "دجاج مشوي" in foods.json.
+
+## Training's top, compact (3.63, owner 22 Dec: "took no space, used the space better …
+## the drawings in Bunyan look really cool, I don't really care about the greeting")
+
+- The greeting block is gone from Training. The week rail is the top of the page,
+  frameless (.wkr2): one row with the person (Profile), the date as the title on this
+  week (another week keeps its name and dates), "n of m done", Today when away, and the
+  calendar; the sky for the hour (home.js topSky) behind the row; the seven days under
+  it with their marks only (the day's workout word is the Today card's to say). The
+  progress bar is gone. During a workout (no rail) the top is the date and the person.
+- The Today card now starts within 230 px of the top (about 600 before). Regression
+  "Training's top (3.63) …". The avatar keeps its .hacts wrapper (the guide's tip and
+  tests point at it).
