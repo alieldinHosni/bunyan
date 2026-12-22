@@ -91,12 +91,21 @@ function actInfo(n){return BY[n]||null;}
 function isActivity(n){return !!BY[n];}
 /* The muscles an activity works, and how much of its load each takes (3.74): what recovery
    counts a hard one against (js/coach/recovery.js). By what the movement is; nothing for
-   what is gentle by nature (under 4 METs: walking, yoga, stretching). */
+   what is gentle by nature (under 4 METs: walking, yoga, stretching).
+   Racket sports work the forearm (3.84; owner: "I played padel, how there is no effect on
+   the forearms?"): it was missing. The wrist extensors work in every tennis stroke, and
+   long play tires the wrist flexors (EMG studies of tennis); the elbow, where those
+   muscles attach, is the most injured place in padel (a systematic review, BMJ Open Sport
+   Exerc Med 2023). Half and not whole: grip strength did not fall over padel matches
+   (Sensors 2025). Handball counts the shoulder: its rotators were weaker after a simulated
+   game (BMC Sports Sci Med Rehabil 2016). The weights are the app's modelling choice. A
+   bat is held for a few minutes of a game, so cricket and baseball stay as they were. */
 var RUN={Quads:1,Hamstrings:1,Calves:1,Glutes:.5},RIDE={Quads:1,Glutes:.5,Hamstrings:.5,Calves:.5};
-var MOVES={run:RUN,ball:RUN,hike:RUN,racket:{Quads:1,Calves:1,Hamstrings:.5,Glutes:.5,Shoulders:.5},bike:RIDE,
+var MOVES={run:RUN,ball:RUN,hike:RUN,racket:{Quads:1,Calves:1,Hamstrings:.5,Glutes:.5,Shoulders:.5,Forearms:.5},
+  bat:{Quads:1,Calves:1,Hamstrings:.5,Glutes:.5,Shoulders:.5},handball:{Quads:1,Hamstrings:1,Calves:1,Glutes:.5,Shoulders:.5},bike:RIDE,
   swim:{Back:1,Shoulders:1,Triceps:.5},row:{Back:1,Quads:.5,Hamstrings:.5,Biceps:.5},fight:{Shoulders:1,Quads:.5,Calves:.5,Core:.5},
   climb:{Back:1,Forearms:1,Biceps:1},stairs:{Quads:1,Glutes:1,Calves:.5},rope:{Calves:1,Quads:.5},pulse:{Quads:1,Glutes:.5,Shoulders:.5,Core:.5}};
-var MOVE_OF={Climbing:"climb",Skiing:"stairs","Rowing, Stationary":"row",Stairmaster:"stairs","Step Mill":"stairs","Rope Jumping":"rope",Golf:"",Cricket:"racket",Baseball:"racket",
+var MOVE_OF={Climbing:"climb",Skiing:"stairs","Rowing, Stationary":"row",Stairmaster:"stairs","Step Mill":"stairs","Rope Jumping":"rope",Golf:"",Cricket:"bat",Baseball:"bat",Handball:"handball",
   "Air Bike":"bike",Bicycling:"bike","Bicycling, Stationary":"bike","Recumbent Bike":"bike","Elliptical Trainer":"bike","Jogging, Treadmill":"run","Running, Treadmill":"run",
   Skating:"stairs","Trail Running/Walking":"run"};
 function actWorks(n){

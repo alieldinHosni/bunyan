@@ -6940,3 +6940,12 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
   a second for a tall card. What took its place is brought under the header if it would be above the
   screen. The workout keeps its own motion (motion.js).
 - The message at the foot is as wide as its words need; it was held to half the screen.
+
+## Padel works the forearms (3.84, owner 22 Dec)
+
+- **activities.js**: racket sports now count the forearm at half their load (it was missing), and
+  handball the shoulder. Cricket and baseball stay as they were. Sources beside the map, read as
+  search extracts of the abstracts (the full papers could not be opened from the session).
+- Worked out from the log each time, so a match already logged counts at once; nothing is migrated.
+- Left out for want of a source found: rowing and the grip, volleyball and the shoulder, padel and
+  the chest or trunk. The log does not say which arm holds the racket, so both arms read the same.
