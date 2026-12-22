@@ -308,4 +308,6 @@ function dayRec(d){d=d||today();if(!S.days[d])S.days[d]={water:0,steps:0,sleep:0
 function setS(v){S=v;}
 function setProfiles(v){PROFILES=v;}
 
-export {makeProgram, addProgram, programById, editSplit, ownerOf, dataRev, storeWarning, refreshFromStorage, storageKey, normalize, startupNote, ensureSessionIds, removeSession, saveSession, sessionById, adoptRestored, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, initState, isOwner, loadStored, migrate, PROFILES, onProfileSwitch, recordSession, S, saveDB, setProfiles, setS, split, switchProfile};
+/* Travel mode's kit while a trip runs (from and until inclusive), else null. */
+function travelGear(){var tv=S.travel,n=today();return tv&&tv.until&&n<=tv.until&&(!tv.from||n>=tv.from)&&Array.isArray(tv.gear)?tv.gear:null;}
+export {travelGear, makeProgram, addProgram, programById, editSplit, ownerOf, dataRev, storeWarning, refreshFromStorage, storageKey, normalize, startupNote, ensureSessionIds, removeSession, saveSession, sessionById, adoptRestored, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, initState, isOwner, loadStored, migrate, PROFILES, onProfileSwitch, recordSession, S, saveDB, setProfiles, setS, split, switchProfile};

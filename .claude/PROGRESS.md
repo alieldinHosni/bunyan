@@ -6491,3 +6491,34 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   button played it instead of pausing. Found from the flaky "Live figure: the Seated
   Chest Press …" test, which now passes 8/8 runs locally (failed about 40% before, on
   main too).
+
+## Workout dose per exercise; workout and warm-up drawn; warm-up follows the assessment (3.59, owner 22 Dec)
+
+- **Formula/prescription change (recorded per CLAUDE.md).** The block's phase put the
+  resistance section's reps and tempo on every lift, so a sit-up and a single-leg calf
+  raise read the same as a bench press. The book doses the parts of the workout on their
+  own (knowledge/phases.js PHASE_VARIABLES); phase.js `phaseDose(e, ph, compound, kind)`
+  now follows it, `doseKind` choosing the kind:
+  - core (movement "core"): the phase's activation.core: phase 1 12–20 at 4-2-1-1;
+    phases 2–4 8–12 at 2-0-2-0 (3 and 4 say "as phase 2"); sets from the same section.
+  - one leg / unstable surface (`STAB_RE`): in phase 2, the book's stability-exercise
+    tempo 4-2-1-1 (the stable lift keeps 2-0-2-0).
+  - phases 4–5 single-joint lifts: already kept the growth range (our choice); now
+    also the growth tempo (2-0-2-0), not the explosive one.
+  No stored history holds a dose computed this way (it is applied when a workout
+  starts), so there is nothing to recompute. Reps in reserve stay the block's (ours; the
+  book gives none). Engine tests in phase.test.js; regression "Dose by exercise …".
+- Exercise screen: the tempo is drawn as the rep's path (down, hold, up, hold, widths in
+  seconds; session.js `tempoGlyph`), the reserve as reps kept back (`reserveGlyph`,
+  mirrored in Arabic), and the exercise's muscles lit on the anatomical figure at the
+  stage's top end (`stageMuscles`, main muscle lit, helpers shaded).
+- Warm-up: the day's muscles lit front and back in the header; a heartbeat trace on the
+  pulse step that runs with its timer; the ramp-up drawn as bars climbing to the working
+  weight (`rampSteps`), or a staircase when the weight is not known yet.
+- Warm-up follows the assessment (owner: "should understand if I am training at home,
+  gym, or whatever is there in the assessment"): `warmOf` passes travel mode's kit
+  (`travelGear`, moved to state.js) else the assessment's, the limits, and `avoid`.
+  Drills and squat-check work a limit rules out are dropped; the pulse raiser is chosen
+  the way plan.js `condFor` chooses conditioning: gym, gym with a bad back (recumbent
+  bike), gym with a knee or ankle (bike or elliptical), home, home with a knee or ankle
+  (march and step, no jumping jacks), run, or walk. Regression "Warm-up follows …".

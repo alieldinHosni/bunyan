@@ -15,8 +15,8 @@
 import {blockAt, LIGHT_RIR, planVolume, setShift, shiftDay} from "../coach/block.js";
 import {featOn} from "./feat.js";
 import {isActivity} from "../data/activities.js";
-import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
-import {phaseDose, phaseOf} from "./phase.js";
+import {isCompound, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
+import {doseKind, phaseDose, phaseOf} from "./phase.js";
 import {fitDose, rulesFor} from "./conditions.js";
 import {S, split} from "../state.js";
 import {today} from "../util.js";
@@ -75,13 +75,14 @@ function shiftNow(date){
    (deloadSets). Activities and timed holds keep the plan's own prescription. */
 function blockDay(exs,date){
   var b=blockNow(date);if(!b)return exs;
-  /* The block's phase (engine/phase.js) first: its reps, sets and tempo on every lift (a
-     jump or a timed hold keeps its own); a health condition's range still wins, as it
+  /* The block's phase (engine/phase.js) first: its reps, sets and tempo, by the part of
+     the workout each exercise is (core, a less stable one, a lift; a jump or a timed hold
+     keeps its own); a health condition's range still wins, as it
      keeps to phases 1 and 2, whose ranges it overlaps. Then the answers move sets on top. */
   var ph=phaseOf(b.block,S.profile),R=rulesFor(S.profile);
   exs=exs.map(function(e){var c={};Object.keys(e).forEach(function(k){c[k]=e[k];});
     if(isActivity(c.name)||c.timed||/\b(jumps?|hops?|bounds?|plyo)\b|Hold|Plank|Stretch|SMR/i.test(c.name))return c;
-    phaseDose(c,ph,isCompound(c.name));if(R)fitDose(c,R);return c;});
+    phaseDose(c,ph,isCompound(c.name),doseKind(c.name,movementOfEx(c.name)));if(R)fitDose(c,R);return c;});
   var out=b.light?exs:shiftDay(exs,shiftNow(date).shift,INFO);
   out.forEach(function(e){if(!isActivity(e.name)&&!e.timed)e.rir=b.light?LIGHT_RIR:b.rir;});
   return out;}

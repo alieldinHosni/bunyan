@@ -20,7 +20,7 @@ import {pushNav, resetNav} from "./nav.js";
 import {spreadWd} from "../engine/schedule.js";
 import {addsOn} from "../engine/missed.js";
 import {day, ex} from "../data/splits.js";
-import {addProgram, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile} from "../state.js";
+import {addProgram, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile, travelGear} from "../state.js";
 import {MEM, num, PERSIST, r1, today, uid, wr} from "../util.js";
 import {audioOn, endRest, keepAwake, play, tap, toast, V} from "./view.js";
 
@@ -176,7 +176,6 @@ function programWeek(sp){
 function inWeek(e,wk){return !(e.wk&&wk&&(wk<e.wk[0]||wk>e.wk[1]));}
 /* The kit at hand while travel mode is on (S.travel, from its start if it has one, until
    its date), else null. */
-function travelGear(){var tv=S.travel,n=today();return tv&&tv.until&&n<=tv.until&&(!tv.from||n>=tv.from)&&Array.isArray(tv.gear)?tv.gear:null;}
 /* past: a date before today (owner, 4 Nov: "sometimes I train but forget to use the
    app"). The same workout screen, saved under that day: no clock, no rest timer, no
    warm-up or how-do-you-feel question, and no time recorded, since none was. */

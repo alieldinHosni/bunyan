@@ -196,9 +196,20 @@ function rampFor(w,barbell,bar){
 /* entries: the session's exercises (name, planned.sets).
    ctx.work(entry): the working weight in kg for an entry, 0 when unknown.
    ctx.gear: the equipment owned, or null for a full gym.
-   ctx.hold: seconds per stretch (default 30). */
+   ctx.hold: seconds per stretch (default 30).
+   ctx.limits: the limits from the assessment (plan.js limitsOf); ctx.avoid(name): true
+   when a limit rules the exercise out. Where you train and what hurts pick the pulse
+   raiser the same way the plan picks its conditioning (plan.js condFor): a recumbent
+   bike for a back, nothing that lands hard for a knee or an ankle, the spot at home. */
+function pulseHow(gear,limits,runDay){
+  var l=limits||[],impact=l.indexOf("knee")>=0||l.indexOf("ankle")>=0;
+  if(runDay)return impact?"walk":"run";
+  var gym=!gear||!gear.length||gear.indexOf("Machine")>=0;
+  if(gym)return l.indexOf("back")>=0?"gymBack":impact?"gymLow":"gym";
+  return impact?"homeLow":"home";}
 function warmupFor(entries,ctx){
   ctx=ctx||{};
+  var avoid=typeof ctx.avoid==="function"?ctx.avoid:function(){return false;};
   var w=workload(entries||[]);
   if(!w.moving)return null;
   var gear=ctx.gear||null;
@@ -209,7 +220,7 @@ function warmupFor(entries,ctx){
   var fix=[];
   if(ctx.fix){
     [["roll",ctx.fix.inhibit],["stretch",ctx.fix.lengthen],["wake",ctx.fix.activate]].forEach(function(g){
-      (g[1]||[]).forEach(function(x){if(!have(x.name,gear)||names[x.name])return;names[x.name]=1;
+      (g[1]||[]).forEach(function(x){if(!have(x.name,gear)||avoid(x.name)||names[x.name])return;names[x.name]=1;
         fix.push({name:x.name,kind:g[0],n:x.n||0,sec:x.sec||0,side:!!x.side});});});}
   var lower=w.moves.some(function(m){return LOWER_MOVE[m];}),
       upper=w.moves.some(function(m){return UPPER_MOVE[m];});
@@ -225,7 +236,7 @@ function warmupFor(entries,ctx){
     /* The book asks for 3 to 10: one or so for each of the day's movements, 4 to 6. */
     var picked={},want=Math.max(4,Math.min(6,w.moves.length+2));
     var take=function(k){
-      var d=DRILL[k];if(!d||picked[k]||names[d[0]]||!have(d[0],gear))return false;
+      var d=DRILL[k];if(!d||picked[k]||names[d[0]]||!have(d[0],gear)||avoid(d[0]))return false;
       picked[k]=1;drills.push({key:k,name:d[0],stage:d[1],n:d[2].n||0,side:!!d[2].side,sec:d[2].sec||0});return true;};
     /* One opener first: the whole body on a day with legs in it, the upper back on
        a pulling day, the shoulders on a pressing one. Then the day's movements in
@@ -256,7 +267,7 @@ function warmupFor(entries,ctx){
   /* The ramp-up sets happen at the bar, as part of the first lift: not counted here. */
   var fixS=fix.reduce(function(n,x){return n+(x.sec||x.n*3)*(x.side?2:1)+10;},0);
   var mins=(runDay?5:4)+Math.round(drills.length*0.75)+Math.round(fixS/60);
-  return {focus:w.ranked.slice(0,4),pulse:{min:runDay?5:4,how:runDay?"run":gear&&gear.indexOf("Machine")<0?"home":"gym"},
+  return {focus:w.ranked.slice(0,4),pulse:{min:runDay?5:4,how:pulseHow(gear,ctx.limits,runDay)},
           fix:fix,drills:drills,own:own>=2,ramp:ramp,moreLifts:more,min:mins};}
 
 function cooldownFor(entries,ctx){

@@ -2958,6 +2958,48 @@ await test("Blocks: the first workout starts block 1, and week 1 leaves three in
   /* WP-3: the stage says it as "leave 3". */
   if(!/leave 3/.test(await page.textContent("#app .stg-dose")))throw new Error("the dose does not say leave 3");
 });
+/* 3.59 (owner, 22 Dec: the dose line "accurate and not standardized for all the exercises"):
+   the book doses core work, the less stable exercise and the heavy phases' single-joint
+   lifts on their own, and the stage draws the tempo and what the exercise works. */
+await test("Dose by exercise (owner, 22 Dec): core, single-leg and single-joint lifts get the book's own dose, not one for all; the stage draws it",async page=>{
+  const dose=(start,goal)=>page.evaluate(async([start,goal])=>{const s=await import("/js/state.js");const B=await import("/js/engine/blocks.js");
+    s.S.profile.goal=goal;s.S.profile.level="some";s.S.block={start};
+    const out={};B.blockDay(["Barbell Squat","Standing Calf Raises","Single-Leg Calf Raise","3/4 Sit-Up","Dumbbell Bicep Curl"].map(n=>({name:n,sets:3,lo:8,hi:12,rest:90})))
+      .forEach(e=>{out[e.name]=e.lo+"-"+e.hi+" "+((String(e.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/)||[""])[0]);});return out;},[start,goal]);
+  const p2=await dose(iso(30),"gain");
+  eq([p2["Standing Calf Raises"],p2["Single-Leg Calf Raise"]],["8-12 2-0-2-0","8-12 4-2-1-1"],"phase 2: the stable calf raise moderate, the single-leg one slow");
+  const p3=await dose(iso(58),"gain");
+  eq([p3["Barbell Squat"],p3["3/4 Sit-Up"]],["6-12 2-0-2-0","8-12 2-0-2-0"],"phase 3: lifts 6–12, core keeps its own 8–12");
+  const p4=await dose(iso(58),"strength");
+  eq([p4["Barbell Squat"],p4["Dumbbell Bicep Curl"]],["1-5 X-X-X-X","6-12 2-0-2-0"],"maximal strength: explosive 1–5 on the squat, not on a curl");
+  const p1=await dose(iso(0),"gain");
+  eq(p1["3/4 Sit-Up"],"12-20 4-2-1-1","phase 1 core: 12–20 slow");
+  await page.evaluate(async()=>{const s=await import("/js/state.js");s.S.profile.goal="gain";s.S.block=null;s.saveDB();});
+  await startWorkout(page);await pause(page,600);
+  const st=await page.evaluate(()=>({tempo:!!document.querySelector(".stg-dose .tg path"),reserve:document.querySelectorAll(".stg-dose .tg-r circle.tg-o").length,
+    fig:!!document.querySelector(".stg-mu svg.bmap")}));
+  eq([st.tempo,st.reserve,st.fig],[true,3,true],"the tempo drawn, three reps kept back, the muscle on the figure");
+});
+/* 3.59 (owner, 22 Dec: "the warm up should understand if I am training at home, gym, or
+   whatever is there in the assessment"): where you train and your limits pick the pulse
+   raiser and the drills, as they pick the plan. */
+await test("Warm-up follows the assessment (owner, 22 Dec): gym, home, bodyweight, a bad knee or back, travel kit",async page=>{
+  const r=await page.evaluate(async()=>{const W=await import("/js/engine/warmup.js");const P=await import("/js/engine/plan.js");
+    const day=[{name:"Barbell Bench Press - Medium Grip",planned:{sets:3,lo:8,hi:12},sets:[]},{name:"Barbell Squat",planned:{sets:3,lo:8,hi:12},sets:[]},{name:"Bent Over Barbell Row",planned:{sets:3,lo:8,hi:12},sets:[]}];
+    const run=(gear,lim)=>{const w=W.warmupFor(day,{gear,limits:lim,avoid:n=>P.avoids(n,lim)});return {how:w.pulse.how,drills:w.drills.map(d=>d.name)};};
+    const ex=(await import("/js/data/exercises.js")).EXDB;
+    const fits=(gear,list)=>list.every(n=>{const e=(ex[n]||{}).e;return !gear||!e||e==="Bodyweight"||e==="Other"||gear.includes(e);});
+    const gym=run(null,[]),home=run(["Dumbbell","Band","Kettlebell","Bodyweight"],[]),bw=run(["Bodyweight"],[]),knee=run(["Bodyweight"],["knee"]),back=run(null,["back"]),kneeGym=run(null,["knee"]);
+    return {hows:[gym.how,home.how,bw.how,knee.how,back.how,kneeGym.how],bwFits:fits(["Bodyweight"],bw.drills),homeFits:fits(["Dumbbell","Band","Kettlebell","Bodyweight"],home.drills),
+      kneeClean:knee.drills.every(n=>!P.avoids(n,["knee"])),backClean:back.drills.every(n=>!P.avoids(n,["back"]))};});
+  eq(r,{hows:["gym","home","home","homeLow","gymBack","gymLow"],bwFits:true,homeFits:true,kneeClean:true,backClean:true},"the pulse and drills by place and limits");
+  /* On the page: no jumping jacks for a bad knee at home. */
+  await page.evaluate(async()=>{const s=await import("/js/state.js");s.S.gear=["Bodyweight"];s.S.profile.limits=["knee"];
+    (await import("/js/engine/plan.js")).buildPlan();s.saveDB();(await import("/js/ui/render.js")).render();});
+  await startWorkout(page);await pause(page,600);
+  const txt=await page.evaluate(()=>{const e=document.querySelector(".wu-pulse");return e?e.textContent:"(no warm-up)";});
+  if(!txt||/jumping jacks/i.test(txt)||!/no jumping/i.test(txt))throw new Error("pulse for a bad knee at home: "+txt);
+},{prefs:{nowarm:false}});
 await test("Blocks: My program shows the week of the block, and week 3 asks for one in reserve",async page=>{
   await blockAt(page,iso(15));
   await coach(page,"train","program");await pause(page);
