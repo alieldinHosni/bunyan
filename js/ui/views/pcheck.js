@@ -14,6 +14,7 @@ import {words} from "../coachwords.js";
 import {ckCard, moCard} from "../checkin.js";
 import {covBody, covLine} from "../planfig.js";
 import {split} from "../../state.js";
+import {solutions} from "../solutions.js";
 
 var AREA={food:"Nutrition",train:"Training",both:"Nutrition and training"};
 
@@ -26,7 +27,9 @@ function findingCard(f,cls){
   return '<div class="pcf sev'+f.sev+(cls?' '+cls:'')+'" data-k="pc:'+f.id+'">'
    +'<div class="pcf-k">'+esc(t(AREA[f.area]||"Plan check"))+'</div>'
    +'<h3>'+esc(f.title)+'</h3>'+(cov?'<p class="pcf-l">'+esc(covLine(cov))+'</p><div class="bcov pcf-cov">'+covBody(cov)+'</div>':'')+why(f.why)
-   +'<div class="pcf-acts"><button class="btn sm" data-pcfix="'+f.id+'">'+esc(f.fix.label)+'</button>'
+   /* What the coach tried and what each gives (engine/solve.js); one tap does it. */
+   +(f.options?solutions(f.options,function(o){return 'data-pcfix="'+f.id+'" data-opt="'+esc(o.id)+'"';}):'')
+   +'<div class="pcf-acts">'+(f.options?'':'<button class="btn sm" data-pcfix="'+f.id+'">'+esc(f.fix.label)+'</button>')
    +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t("Keep it as it is"))+'</button></div></div>';}
 
 function coachCard(c,cls){

@@ -11,6 +11,7 @@ import {muscleOfEntry} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {coverage} from "../engine/coverage.js";
 import {weeklySets} from "../engine/volume.js";
+import {causeSays, solve} from "../engine/solve.js";
 import {S} from "../state.js";
 import {esc, r1} from "../util.js";
 
@@ -49,11 +50,13 @@ function names(l){var s=l.map(function(m){return tm(m).trim().toLowerCase();}),a
 /* The verdict in one line and the reason in another. */
 function covSays(c,sp){
   /* More than four names is a wall: the list beside the figure has them. */
-  var who=c.low.length>4?t("Most muscles"):names(c.low),nd=(sp.days||[]).filter(function(d){return d.ex.length;}).length,mn=+((S.profile||{}).mins)||0;
+  var who=c.low.length>4?t("Most muscles"):names(c.low);
   if(c.state==="ok")return [t("Every main muscle is covered"),""];
   if(c.state==="part")return [t("Taking shape"),t(c.open===1?"One day is still empty. {m}: still light.":"{k} days are still empty. {m}: still light.").replace("{k}",c.open).replace("{m}",who)];
   if(c.state==="fix")return [t("There's room for more"),t("{m}: light for your goal.").replace("{m}",who)];
-  if(c.state==="full")return [t("Not everything fits"),t(mn?"{m}: light for your goal. {d} sessions of {n} min can't cover it all; longer ones or another day would.":"{m}: light for your goal. A longer session or another day would cover them.").replace("{m}",who).replace("{d}",nd).replace("{n}",mn)];
+  /* Why is what was tried, not a guess (engine/solve.js, 3.80). */
+  if(c.state==="full"){var sol=solve(sp,S.profile||{},S.gear),none=!sol||!sol.options.length;
+    return [t(none?"As far as it goes":"Some muscles come up short"),t("{m}: light for your goal.").replace("{m}",who)+" "+causeSays(sol||{cause:"none"},S.profile||{})];}
   if(c.state==="light")return [t("Kept light on purpose"),t("Stress or short sleep: the plan asks for less until that eases.")];
   return [t("What your week trains"),""];}
 function covCard(sp,o){
@@ -78,10 +81,11 @@ function covBody(sp){
 function covLine(sp){return covSays(coverage(sp),sp)[1];}
 /* On the program's own page a shortfall is one line that asks for a look, amber because a
    decision is wanted, and opens the coach's card (owner, 22 Dec: "shouldn't this be at the
-   coach page … an indicator that this is an alert"). id: the coach's finding. */
-function covAlert(sp,id){var c=coverage(sp),who=c.low.length>4?t("Most muscles"):names(c.low);
+   coach page … an indicator that this is an alert"). s: the coach's signal; a week built for other
+   answers (engine/solve.js setupChange) is said the same way. */
+function covAlert(sp,s){var c=coverage(sp),id=s.id,who=c.low.length>4?t("Most muscles"):names(c.low);
   return '<button class="covalert" data-k="bcov" data-pcopen="'+esc(id)+'"><span class="covalert-i" aria-hidden="true">!</span>'
-   +'<span class="covalert-t"><b>'+esc(t("{m}: light for your goal.").replace("{m}",who))+'</b><small>'+esc(t("Your coach needs a decision"))+'</small></span>'
+   +'<span class="covalert-t"><b>'+esc(id==="setup"?s.title:t("{m}: light for your goal.").replace("{m}",who))+'</b><small>'+esc(t("Your coach needs a decision"))+'</small></span>'
    +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 
 export {covAlert, covBody, covCard, covLine, dayFig, dayMuscles, dayWords, progFig};

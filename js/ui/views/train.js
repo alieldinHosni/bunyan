@@ -1025,7 +1025,7 @@ function builderBody(sp,id,inline){
   /* The week first, then what it covers, then the days that make it (3.69). A program
      with nothing in it yet starts from its days. */
   var board=sp.days.length?schedCard(sp,week,inline):"";
-  var covOn=active&&(headOn("coach").filter(function(s){return /^vol-(fit|low)$/.test(s.id);})[0]||{}).id;
+  var covOn=active&&headOn("coach").filter(function(s){return /^(setup|vol-fit|vol-low)$/.test(s.id);})[0];
   if(tr)h+=board+(active&&covOn?covAlert(sp,covOn):covCard(sp,{fix:true}))+(active?cardioPlanCard(sp):'');
   /* Edit (owner, 3 Nov: a ✕ on every row was always one slip away): the same place the
      Reorder link was, now showing both the ✕ that removes a day (with Undo) and the

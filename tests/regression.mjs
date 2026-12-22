@@ -1227,7 +1227,7 @@ await test("Filling a day (3.69): an empty day takes what the program is missing
   await coach(page,"train","programs");await page.tap("[data-newsplit]");await pause(page,300);await page.fill("#np_n","Two for me");await page.tap('[data-npdays="2"]');await page.tap('[data-npgo="fill"]');await pause(page,500);
   eq(await ev(page,"(function(){var p=S.programs.find(x=>x.name==='Two for me');return [p.days.length,p.days.every(d=>d.ex.length>0),S.activeProgram===p.id,V.train]})()"),[2,true,false,"builder"],"two days built, in the builder, not active yet");
 });
-await test("Sessions full (3.77): an amber line on the program opens the coach's card, which asks for days or time; kept as it is, both go; the check-in does not ask for what cannot move",async page=>{
+await test("Sessions full (3.77): an amber line on the program opens the coach's card, with the fixes it tried; kept as it is, both go; the check-in does not ask for what cannot move",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];Object.assign(S.profile,{goal:"lose",level:"experienced",days:3,mins:30,wd:[1,3,5],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
   await coach(page,"train","program");
   eq([!!(await page.$(".covalert")),!!(await page.$(".bcov"))],[true,false]);
@@ -1237,6 +1237,34 @@ await test("Sessions full (3.77): an amber line on the program opens the coach's
   await page.tap('[data-k="pc:vol-fit"] [data-pckeep]');await pause(page,400);
   eq(await page.$('[data-k="pc:vol-fit"]'),null);
   await coach(page,"train","program");eq([!!(await page.$(".covalert")),!!(await page.$(".bcov"))],[false,true],"kept: the page shows its card, no alert");
+});
+await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offers only what works, marks the best, one tap does it and ends the card, Undo brings all of it back; equipment changed in Settings is noticed and the week adapted; the assessment's plan offers the same",async page=>{
+  const setup=(gear,days,mins)=>page.evaluate(async a=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=a[0];Object.assign(S.profile,{goal:"lose",level:"some",days:a[1],mins:a[2],wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();(await import("/js/ui/render.js")).render();},[gear,days,mins]);
+  await setup(["Bodyweight","Band"],4,60);
+  await coach(page,"train","program");await page.tap(".covalert");await pause(page,600);
+  const C='[data-k="pc:vol-fit"]';
+  const rows=await page.$$eval(C+" .solv-r",a=>a.map(b=>[b.dataset.opt,!!b.querySelector(".asrec")]));
+  if(!rows.length||rows.some(r=>/^[md]\d/.test(r[0]))||rows.filter(r=>r[1]).length!==1||!rows[0][1])throw new Error("rows: "+JSON.stringify(rows));
+  await page.tap(C+" .solv-r");await pause(page,500);
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.gear.includes("Dumbbell"),X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[true,[],false],"done: the kit is kept, every muscle covered, no card");
+  await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.gear,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[["Bodyweight","Band"],true],"undone: as it was");
+  /* Equipment changed in Settings: one off leaves the rest on, and the coach sees it. */
+  await setup(null,4,60);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("gear");});await pause(page,400);
+  for(const g of ["Barbell","Machine","Cable"]){await page.tap('#sheet [data-gear="'+g+'"]');await pause(page,150);}
+  eq((await ev(page,"S.gear")).slice().sort(),["Band","Bodyweight","Dumbbell","Kettlebell","Other"],"the others stay");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});
+  await coach(page,"train","program");await page.tap('.covalert[data-pcopen="setup"]');await pause(page,600);
+  await page.tap('[data-pcfix="setup"]');await pause(page,500);
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [X.misfits(s.split(),s.S.profile,s.S.gear),!!document.querySelector('[data-pcfix="setup"]')];}),[[],false],"nothing in the week needs what is not there");
+  /* The assessment's plan: the same tried fixes, taken into the answers. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{gear:"custom",gearx:["Band"],days:4,mins:60,level:"some",goal:"lose"});V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});await pause(page,700);
+  await page.tap('#app [data-asopt]');await pause(page,500);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.gearx.includes("Dumbbell"),document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[true,0],"taken in, and nothing left short");
+  /* The question's title is plain words, not the search field's pill. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("week");(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq(await page.evaluate(()=>{const q=document.querySelector("#app .as-q"),s=getComputedStyle(q),r=q.getBoundingClientRect(),n=q.nextElementSibling.getBoundingClientRect();return [s.position,s.borderTopWidth,r.bottom<=n.top];}),["static","0px",true],"its own room above the answers");
 });
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
@@ -1264,7 +1292,7 @@ await test("One brain (3.69): My program's verdict is the Coach's; a day's minut
     return {same:(c.state==="fix")===f,nums:c.list.every((x,i)=>shown[i]===Math.round((w[x.m]||0)*10)/10),over,rows:shown.length};});
   eq([v.same,v.nums,v.over,v.rows],[true,true,[],8],"the same verdict, the same sets, no phase past 45 minutes");
   await coach(page,"train","program");
-  await page.evaluate(async()=>{const st=await import("/js/state.js"),X=await import("/js/data/exercises.js");const sp=st.split();sp.days.forEach(d=>{d.ex=d.ex.filter(e=>X.muscleOf(e.name)!=="Quads");});st.S.profile.mins=90;st.S.coachBase=null;const T=(await import("/js/engine/formulas.js")).macroTargets();if(T)Object.assign(st.S.goals,{kcal:T.kcal,p:T.p,c:T.c,f:T.f});st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),X=await import("/js/data/exercises.js");const sp=st.split();sp.days.forEach(d=>{d.ex=d.ex.filter(e=>X.muscleOf(e.name)!=="Quads");});st.S.profile.mins=90;st.S.coachBase=null;delete sp.meta.setup;const T=(await import("/js/engine/formulas.js")).macroTargets();if(T)Object.assign(st.S.goals,{kcal:T.kcal,p:T.p,c:T.c,f:T.f});st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq([!!(await page.$(".bcov.st-fix")),/quads/i.test(await page.evaluate(()=>(document.querySelector(".covalert")||{}).textContent||""))],[false,true],"without quads and with time to spare: an alert, not a card");
   await page.tap(".covalert");await pause(page,500);
   eq([await ev(page,"V.tab"),/Quads/.test(await page.textContent('[data-k="pc:vol-low"] .bcov-l li.low'))],["coach",true],"it opens the coach's card, with the sets");

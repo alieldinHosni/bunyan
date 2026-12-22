@@ -11,6 +11,7 @@ import {exName} from "../../i18n/exnames.js";
 import {checkinOpen} from "../../engine/checkin.js";
 import {followOn, lightOnPurpose} from "../../engine/stress.js";
 import {addDays, weekStartOf} from "../../engine/schedule.js";
+import {adaptWeek, applySolution, optionSays, setDays, targetsFollow} from "../../engine/solve.js";
 import {checkPlans, heavyMains, shortRests} from "../../engine/plancheck.js";
 import {t} from "../../i18n/dict.js";
 import {S, saveDB, split} from "../../state.js";
@@ -26,7 +27,7 @@ import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast, V} from "../view.js";
 import {VERSION} from "../../version.js";
-import {AUTO, GROUP_OF, hInches, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, stageRun, STAGES, STEPS} from "../views/assess.js";
+import {AUTO, GROUP_OF, hInches, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, takeOption, stageRun, STAGES, STEPS} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
 import {rebase} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
@@ -122,7 +123,7 @@ function firstBuild(a){
 function askStep(step){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftFrom();
   var i=STEPS.indexOf(step);if(i>=0){V.asd.step=i;V.asd.only=step;}render();window.scrollTo(0,0);
   if(!FOODDB)loadFoods(function(){});}
-function pcFix(id){
+function pcFix(id,opt){
   var f=checkPlans().filter(function(x){return x.id===id;})[0];if(!f)return;
   var act=f.fix.act;
   if(act==="meals"){openMealPlan(mealPrefs());return;}
@@ -156,7 +157,16 @@ function pcFix(id){
     toast(act==="wo-drop"?t("{x} taken out of {d}.").replace("{x}",exName(f.fix.name)).replace("{d}",f.fix.day):t("{y} is in the plan now.").replace("{y}",exName(f.fix.with)),
       function(){pw.days=undoW;rebase("train");saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
-  if(act==="week"){askStep("week");return;}
+  /* A fix the coach tried (engine/solve.js), or the week adapted to answers that moved on:
+     the answers and the week change together, and so does Undo. */
+  if(act==="solve"||act==="adapt"){
+    var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss"],
+      was=JSON.parse(JSON.stringify(K.reduce(function(o,k){o[k]=S[k]===undefined?null:S[k];return o;},{})));
+    var did=act==="solve"?applySolution(opt||f.fix.opt):adaptWeek();if(!did)return;
+    var say=act==="adapt"?t("Your week fits your answers again."):optionSays(did)+". "+t(did.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it.");
+    if(act==="solve"&&!did.all){var rest=checkPlans().filter(function(x){return x.id===id;})[0];if(rest){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[id]=JSON.stringify(rest.sig);}}
+    saveDB();render();
+    toast(say,function(){K.forEach(function(k){if(was[k]===null&&k!=="gear")delete S[k];else S[k]=was[k];});saveDB();render();});return;}
   if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
   var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,
     days:prog?JSON.parse(JSON.stringify(prog.days)):null,dis:JSON.parse(JSON.stringify(S.pcDismiss||{})),
@@ -196,7 +206,7 @@ function ckApply(kind){
     deload:S.deload||null,block:S.block||null,ckDid:S.ckDid||null}));
   var msg="";
   if(kind==="days"){
-    S.profile.days=x.to;if((S.profile.wd||[]).length&&S.profile.wd.length!==x.to)S.profile.wd=[];
+    targetsFollow(function(){setDays(x.to);});
     buildPlan();msg=t("A {n}-day week is built for you. It is on the Training page.").replace("{n}",x.to);}
   else if(kind==="kcal"){
     /* The step comes off or goes on carbohydrate; protein and fat stay. */
@@ -234,15 +244,15 @@ function moApply(kind){
   if(kind==="weigh"){moDid(kind);saveDB();openSheet("weigh");return;}
   if(kind==="food"){moDid(kind);saveDB();resetNav();V.tab="food";render();window.scrollTo(0,0);return;}
   if(kind==="reassess"){moDid(kind);saveDB();pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
-  var snap=JSON.parse(JSON.stringify({profile:S.profile,programs:S.programs,activeProgram:S.activeProgram,moDid:S.moDid||null})),msg="";
+  var snap=JSON.parse(JSON.stringify({profile:S.profile,goals:S.goals,programs:S.programs,activeProgram:S.activeProgram,moDid:S.moDid||null})),msg="";
   if(kind==="days"){
-    S.profile.days=x.to;if((S.profile.wd||[]).length&&S.profile.wd.length!==x.to)S.profile.wd=[];
+    targetsFollow(function(){setDays(x.to);});
     buildPlan();msg=t("A {n}-day week is built for you. It is on the Training page.").replace("{n}",x.to);}
   else if(kind==="emphasis"){
     S.profile.goals2=goalsOf(S.profile).slice(1).concat([x.add]);
     buildPlan();msg=t("Your week is rebuilt: your days now take turns between your goals.");}
   moDid(kind);rebase();saveDB();render();
-  toast(msg,function(){["profile","programs","activeProgram"].forEach(function(k){S[k]=snap[k];});
+  toast(msg,function(){["profile","goals","programs","activeProgram"].forEach(function(k){S[k]=snap[k];});
     if(snap.moDid)S.moDid=snap.moDid;else delete S.moDid;saveDB();render();});}
 
 /* The coach's insights: act on one, or set it aside for two weeks. Taking a lighter
@@ -444,6 +454,8 @@ function register(){
   key("setupstep",function(D){askStep(D.setupstep);return;});
   key("ckok",function(){S.ckDone=weekStartOf(today());saveDB();render();return;});
   key("astrain",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="train";V.train="days";V.tdate=null;render();window.scrollTo(0,0);return;});
+  key("asopt",function(D){var a=V.asd,o=a&&takeOption(a,D.asopt);if(!o)return;render();
+    toast(optionSays(o)+". "+t(o.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it."));return;});
   key("asfood",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="food";V.train="days";V.fdate=null;render();window.scrollTo(0,0);return;});
   /* The plan check: open it, fix a finding, keep one as it is, look at kept ones again. */
   key("pcopen",function(D){toPlan("ai");V.advall=true;render();
@@ -451,7 +463,7 @@ function register(){
     var c=D.pcopen&&D.pcopen!=="1"&&document.querySelector('#app [data-k="pc:'+D.pcopen+'"]');if(c)c.scrollIntoView({block:"center"});return;});
   /* Coach AI's advice: the most important thing, or all of it. */
   key("advall",function(D){V.advall=D.advall==="1";render();return;});
-  key("pcfix",function(D){pcFix(D.pcfix);return;});
+  key("pcfix",function(D){pcFix(D.pcfix,D.opt);return;});
   key("pckeep",function(D){var fk=checkPlans().filter(function(x){return x.id===D.pckeep;})[0];
     /* A change made by hand, kept: it becomes the plan the coach measures from. */
     if(fk&&/^drift-/.test(fk.id)){var bk=JSON.parse(JSON.stringify(S.coachBase||null));rebase(fk.id==="drift-train"?"train":"food");saveDB();render();

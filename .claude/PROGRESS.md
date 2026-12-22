@@ -6873,3 +6873,24 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
 - The set card: "Suggested" keeps its room when it goes; a long weight (62.5) is as tall as a short.
 - Found by tapping every button of every page and sheet (about 590) and measuring each frame.
 - **Dock** (owner, 22 Dec): Profile opened from any page leaves that page lit, not Training.
+
+## The coach tries the fixes before it offers them (3.80, owner 22 Dec: "no actual recommendations … to actually solve the problem")
+
+- **js/engine/solve.js**: a week with muscles short is built again with each change a person could
+  make (rearranged, longer sessions, a day more up to the book's sessions a week, bands,
+  dumbbells, a kettlebell, a barbell, a gym, two at once when one is not enough) and counted with the
+  builder's own count. Only what helps is offered, the least asked first; applying it installs the
+  very week that was counted, with the answers, and Undo takes back both. Used by the coach's card
+  (`vol-fit`) and the assessment's plan, which contradicted each other before (days or time /
+  equipment). With body weight only, no day or minute helped: neither had been tried.
+- **setup** (plan check): the week keeps what it was built for (`meta.setup`). Equipment, goal,
+  level, days, time or a sore spot changed afterwards: one card, "Adapt my week". A template, a
+  PDF or a program made by hand has no such record and is left alone.
+- **plan.js balance**: a muscle nothing they own trains by itself (biceps with no weights) gets its
+  sets from the lifts that work it on the side, inside those muscles' range. Epley, volume and the
+  ranges are unchanged.
+- Days changed by the check-in, the review or a fix move the energy target with them when the
+  targets are the coach's own. Cardio still never does.
+- My equipment: turning one thing off from "everything" left only that one on. Fixed.
+- `js/engine/test/solve.test.js`: 1,280 people (goal, level, days, minutes, kit), every fix applied
+  and counted.

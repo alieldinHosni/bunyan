@@ -1,6 +1,7 @@
 /* Bunyan — profile and data
    Profile: settings, profiles on this phone, sharing and friends, backup, restore and
    reset. */
+import {noteSetup} from "../../engine/solve.js";
 import {BACKUP_SNOOZE} from "../../engine/formulas.js";
 import {styleToggle} from "../../engine/mealplan.js";
 import {weekStart} from "../../engine/schedule.js";
@@ -96,6 +97,7 @@ function register(){
     if(i>=0)l.splice(i,1);else if(l.length>=EXTRA_MAX){toast(t("Up to two more goals. Take one off first."));return;}else l.push(D.ypick2);
     render();return;});
   key("saveyou",function(){
+    noteSetup();
     var py=S.profile,d=V.sd||{};
     py.age=num(val("p_age"),py.age);
     py.height=num(val("p_height"),py.height);
