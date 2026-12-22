@@ -369,7 +369,10 @@ function vSheet(){
       b+='<button class="exl-row'+(doneT[d.id]?' did':'')+'" data-startday="'+esc(d.id)+'">'
        +'<span class="exl-n" aria-hidden="true">'+(doneT[d.id]?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':'+')+'</span>'
        +'<span class="exl-t"><b>'+esc(planName(d.name))+'</b><small><bdi class="num">'+d.ex.length+'</bdi> '+t("exercises")+(doneT[d.id]?' · '+t("done today"):'')+'</small></span></button>';});
-    b+='</div><button class="btn g" data-actsheet="1">'+t("A run, a class or a sport")+'</button>';
+    /* A workout made now lives here, for someone asking for an extra session (owner, 23 Dec:
+       its own card on Training was unnecessary: it competed with today's workout). */
+    b+='</div><button class="btn g" data-gen="1">'+t("Make one from what's recovered")+'</button>'
+     +'<button class="btn g" data-actsheet="1">'+t("A run, a class or a sport")+'</button>';
   }
   else if(V.sheet==="exlist"){
     var la=S.active;
