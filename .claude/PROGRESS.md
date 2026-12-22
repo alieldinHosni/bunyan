@@ -6578,3 +6578,22 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   pins days to weekdays, rest a dash) over its protein (reached a dot, short a ring);
   today highlighted; from the right in Arabic. The header's goal line has the goal's
   drawing, as on Profile.
+- Assessment result (owner, 22 Dec, circled): the line under "Use this plan" is gone; the
+  low-volume note is one line ("7 muscles under your range: a day more, or longer
+  sessions.") with the full sentence under Why?; "Coming back" is folded to its title and
+  one line, the four changes a tap away.
+- Leave out (owner: "more options … like an app"): 14 choices in two cards of rows,
+  allergies and intolerances (dairy, eggs, gluten, tree nuts, peanuts, sesame, soy,
+  shellfish) and foods you don't eat (red meat, poultry, fish and seafood, organ meats,
+  beans and lentils, fried food). Each is a rule on the food database's ids
+  (engine/mealplan.js MORE_NO, AVOID_OPTS), one list for the assessment and Food's
+  settings. Green beans are not counted as beans.
+- Cuisine: no new kitchens. The meal plan's plates exist for five (egy, lev, gulf, med,
+  intl); the database has no Indian, Turkish, Iraqi or Iranian dishes and only one or two
+  Maghrebi or Asian ones, so a new kitchen would be a label the plan cannot cook (CLAUDE.md
+  Honesty). Each kitchen's row now shows its picture and three of its dishes (KITCHEN).
+  To add a kitchen: its dishes into foods.json with their nutrition, then plates with that cu.
+- Food likes: a search (as_lq) that hides what does not match in place, in both languages
+  (lqNorm folds Arabic marks and letter forms), no redraw (handlers/fields.js →
+  likesFilter); each kind as rows with the food's picture and a tick, six in sight and
+  "Show all n". Noted: two foods share the Arabic name "دجاج مشوي" in foods.json.

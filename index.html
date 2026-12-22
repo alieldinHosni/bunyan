@@ -3098,6 +3098,33 @@ details[open]>summary .as-chev{transform:rotate(90deg)}
 .aslk-i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--rpill);background:var(--accent-tint);color:var(--accentHi);flex:none}
 .aslk-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .aslk-n{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--accentHi)}
+.backcard2 summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px var(--s2)}
+.backcard2 summary::-webkit-details-marker{display:none}
+.backcard2 summary .as-ch{grid-column:1}
+.backcard2 summary .as-note{grid-column:1;margin:0}
+.backcard2 summary .as-chev{grid-column:2;grid-row:1/span 2;transition:transform var(--m-micro) var(--e-standard)}
+.backcard2 details[open] .as-chev{transform:rotate(90deg)}
+.as-short2{margin-top:var(--s2)}
+.as-kit .asrow{gap:var(--s3)}
+.as-kpic{flex:none;width:40px;height:40px}
+.as-kt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+.as-kt small{font-size:12px;color:var(--dim);font-weight:500;line-height:1.35}
+/* The likes step (3.62): a search, then each kind as rows with the food's picture. */
+.as-q{position:sticky;top:var(--s2);z-index:2;display:flex;align-items:center;gap:var(--s2);margin:var(--s2) 0 var(--s3);padding:0 var(--s3);height:44px;
+  border-radius:var(--rpill);background:var(--surface);border:1px solid var(--border)}
+.as-q svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}
+.as-q input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:16px;outline:none}
+.aslk .aslist{margin-top:var(--s2)}
+.aslk-r{gap:var(--s3)}
+.aslk-r[hidden],.aslk[hidden],.aslk-none[hidden]{display:none}
+.asrow>.fpic.aslk-pic,.asrow>.fpic.as-kpic{flex:0 0 auto;width:36px;height:36px;min-width:0}
+.asrow>.fpic.as-kpic{width:40px;height:40px}
+.aslk.lq .aslk-more summary{display:none}
+.aslk .aslist:not(:has(.aslk-r:not([hidden]))){display:none}
+.aslk-r>span:not(.fpic){flex:1;min-width:0;text-align:start}
+.aslk-more summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s1);font-size:13px;font-weight:700;color:var(--accentHi)}
+.aslk-more summary::-webkit-details-marker{display:none}
+.aslk-none{text-align:center;color:var(--dim);font-size:13px;margin:var(--s4) 0}
 .as-lkey{margin:0 0 var(--s3);text-align:center;font-size:12px;color:var(--dim)}
 .as-vr i b{background:var(--accent)}
 .as-vr.low i b{background:var(--warning)}

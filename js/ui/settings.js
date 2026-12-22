@@ -17,6 +17,7 @@ import {signedIn} from "../engine/cloud.js";
 import {crashNotes} from "./crashnote.js";
 import {cropHtml, cropping} from "./avcrop.js";
 import {featOn} from "../engine/feat.js";
+import {AVOID_OPTS} from "../engine/mealplan.js";
 import {hb} from "./haptic.js";
 import {t, tl, tu} from "../i18n/dict.js";
 import {exName, planName} from "../i18n/exnames.js";
@@ -400,7 +401,8 @@ function restartNotes(){
    time the meal plan is built, which the button at the foot does now. */
 var NSTYLE=[["egy","Egyptian"],["lev","Levantine"],["gulf","Gulf"],["med","Mediterranean"],["intl","International"],["mixed","A mix"]];
 var NDIET=[["any","Everything"],["veg","Vegetarian"],["pesc","Pescatarian"],["vegan","Vegan"]];
-var NAVOID=[["dairy","Dairy"],["eggs","Eggs"],["fish","Fish and seafood"],["nuts","Nuts"],["gluten","Gluten"]];
+/* The same list as the assessment (engine/mealplan.js AVOID_OPTS). */
+var NAVOID=[].concat.apply([],AVOID_OPTS.map(function(g){return g[1];}));
 function nchip(attr,val,label,on){
   return hb('<button class="aschip'+(on?' on':'')+'" data-'+attr+'="'+esc(val)+'" aria-pressed="'+(on?"true":"false")+'">'+esc(label)+'</button>');}
 function foodSheet(){

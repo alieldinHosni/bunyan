@@ -4750,6 +4750,19 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   eq(await ev(page,"[...document.querySelectorAll('#app [data-as^=\"style|\"]')].map(b=>b.dataset.as.split('|')[1])"),["egy","lev","gulf","med","intl","mixed"],"six kitchens");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("likes");(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq(await ev(page,"[document.querySelectorAll('#app .aslk').length>=4,document.querySelectorAll('#app .aslk-more').length>=3]"),[true,true],"liked foods by kind, the rest folded");
+  /* 3.62 (owner, 22 Dec: "option to search … more like an app"): rows with pictures, a
+     search that hides what does not match without a redraw. */
+  const rows0=await page.$$eval('#app .aslk-r:not([hidden])',a=>a.length);
+  await page.evaluate(()=>{window.__same=document.querySelector('#app .aslk');});
+  await page.focus('#as_lq');await page.keyboard.type("chick");await pause(page,200);
+  const s1=await page.evaluate(()=>({same:document.querySelector('#app .aslk')===window.__same,shown:[...document.querySelectorAll('#app .aslk-r')].filter(r=>!r.hidden).map(r=>r.textContent.trim()),
+    pics:document.querySelectorAll('#app .aslk-r .fpic').length>0}));
+  eq([s1.same,s1.pics,s1.shown.length>0&&s1.shown.length<rows0,s1.shown.every(x=>/chick/i.test(x))],[true,true,true,true],"in place, with pictures, only what matches");
+  /* More to leave out, each a rule on the food list. */
+  const lo=await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");const f=id=>N.FOODDB.filter(x=>x.id===id)[0];
+    const ok=(id,no)=>M.allowed(f(id),{diet:"any",avoid:no});
+    return [M.AVOID_OPTS.reduce((n,g)=>n+g[1].length,0),ok("shrimp",["shellfish"]),ok("tilapia_ck",["shellfish"]),ok("beef_lean",["redmeat"]),ok("chicken_breast",["redmeat"]),ok("green_beans",["legumes"]),ok("lentils",["legumes"]),ok("tahina",["sesame"])];});
+  eq(lo,[14,false,true,false,true,true,false,false],"14 choices; shellfish apart from fish, green beans not beans");
   const plan=await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js");const d=M.buildMealPlan({kcal:2400,p:170,c:260,f:75},{meals:4,diet:"any",avoid:[],style:"gulf",powder:false});
     return d.map(m=>m.items.map(i=>i.fid).join(",")).join("|");});
   if(!/kabsa|machboos|mandi|saloona|harees|dates|laban_rayeb|ayran/.test(plan))throw new Error("a Gulf kitchen plan has no Gulf dish: "+plan);
@@ -7370,7 +7383,7 @@ await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like 
   eq(await asAt(page),"goal2","the arrow: the question before");
   /* Nothing to scroll on any screen at this phone's size. */
   const tall=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),R=await import("/js/ui/render.js");const out=[];
-    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="health"||st==="limits")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
+    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="avoid"||st==="health"||st==="limits")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
       const nav=document.querySelector("#app .as-nav");const last=document.querySelector("#app .as").lastElementChild;
       if(last&&last.getBoundingClientRect().bottom+window.scrollY>innerHeight-(nav?nav.offsetHeight:0)+4)out.push(st);}
     return out;});

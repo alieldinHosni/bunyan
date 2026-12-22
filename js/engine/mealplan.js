@@ -33,6 +33,23 @@ var EGG=/egg|omelette|eggah/;
 var DAIRYID=/gebna|cheese|labneh|yog|milk|laban|kishk|mesh|eshta|cream|halloumi|areesh|whey|casein|kefir|skyr|cottage|ricotta|mozzarella|feta|rumi|muhallab|mahalab|zabady|bechamel/;
 var NUT=/almond|peanut|walnut|cashew|pistachio|hazelnut/;
 var GLUTEN=/bread|baladi|toast|pasta|macarona|oats|baguette|croissant|bagel|bun|tortilla|cracker|couscous|bulgur|freekeh|pita|fino|shami|aish|feteer|fteer|rusk|semolina|flour|barley|vermicelli|noodle|pizza|bran|kishk|koshari|fatta|sandwich|pane|granola|muesli/;
+/* More to leave out (owner, 22 Dec: "more options"), each matched on the food database's
+   own ids, as the ones above. Shellfish is apart from fish; peanuts apart from tree nuts
+   (a peanut is a legume). Organ meats: liver, kidneys, tripe, giblets. Fried: what the
+   database names fried, falafel and chips. */
+var REDMEAT=/beef|veal|lamb|mutton|camel|kofta|kebab|kabab|basterma|sujuk|hawawshi|arayes|mandi|shawarma_meat|mince_lean|beef_mince|liver_sandwich|mombar|kebda|kamouneya|kaware3/;
+var POULTRY=/chicken|turkey|duck|quail|pigeon|hamam/;
+var SHELL=/shrimp|prawn|crab|calamari|squid|lobster|mussel|oyster/;
+var PEANUT=/peanut/;
+var SESAME=/sesame|tahini|tahina|halawa|simit|semit/;
+var SOY=/soy|tofu|edamame/;
+var ORGAN=/liver|kebda|kidney(?!_bean)|mombar|giblet|tripe|kawar|brain|kamouneya/;
+var LEGUME=/ful|lentil|adas|chickpea|hummus|beans_white|kidney_beans|black_beans|baked_beans|broad_beans|termes|lupini|fasolia|lubia|bessara|falafel|ta3meya|taameya|mujadara|koshari|soybean|edamame|peas_|split_pea/;
+var FRIED=/fried|_fry|fries|falafel|ta3meya|taameya|chips|crisps|nugget|samosa|sambousek|kunafa|zalabya|luqaimat/;
+var MORE_NO={redmeat:REDMEAT,poultry:POULTRY,shellfish:SHELL,peanuts:PEANUT,sesame:SESAME,soy:SOY,organ:ORGAN,legumes:LEGUME,fried:FRIED};
+/* What can be left out, by kind, for the assessment and Food's settings (one list). */
+var AVOID_OPTS=[["Allergies and intolerances",[["dairy","Dairy"],["eggs","Eggs"],["gluten","Gluten"],["nuts","Tree nuts"],["peanuts","Peanuts"],["sesame","Sesame"],["soy","Soy"],["shellfish","Shellfish"]]],
+  ["Foods you don't eat",[["redmeat","Red meat"],["poultry","Chicken and poultry"],["fish","Fish and seafood"],["organ","Organ meats"],["legumes","Beans and lentils"],["fried","Fried food"]]]];
 function isA(f,re){return re.test(f.id);}
 /* Whether a food fits the person's diet and what they leave out. */
 function allowed(f,pref){
@@ -46,6 +63,7 @@ function allowed(f,pref){
   if(no.indexOf("fish")>=0&&isA(f,FISH))return false;
   if(no.indexOf("nuts")>=0&&isA(f,NUT))return false;
   if(no.indexOf("gluten")>=0&&isA(f,GLUTEN))return false;
+  for(var k in MORE_NO)if(no.indexOf(k)>=0&&isA(f,MORE_NO[k]))return false;
   if(pref.powder===false&&f.cat==="Supplements")return false;
   return true;}
 
@@ -380,4 +398,4 @@ function similarFoods(it,pref,n){
     res.push({food:out[i].food,grams:out[i].grams,item:itemOf({f:out[i].food,g:out[i].grams})});}
   return res;}
 
-export {allowed, buildMealPlan, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+export {AVOID_OPTS, allowed, buildMealPlan, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
