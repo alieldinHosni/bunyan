@@ -917,6 +917,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "These are your targets.": "هذه أهدافك.",
 "Use these targets": "استخدم هذه الأهداف",
 "Is it working?": "هل ينجح؟",
+"The lane: your goal's pace": "الممرّ: الوتيرة التي يطلبها هدفك",
 "Weigh in a few times over two weeks and this says whether the target is working.": "زن نفسك بضع مرات خلال أسبوعين، وسيظهر هنا إن كان الهدف ينجح.",
 "How you have been eating": "كيف كان أكلك",
 "Into": "إلى",

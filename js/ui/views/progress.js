@@ -89,6 +89,12 @@ function lineChart(pts,o){
   var W=320,H=120,PX=4,PY=10,vals=pts.map(function(p){return p.v;});
   var all=o.ref!=null?vals.concat([o.ref]):vals;
   if(o.raw)all=all.concat(o.raw.filter(function(v){return v!=null;}));
+  /* o.band {from, lo, hi}: the goal's lane, from point from on, at lo to hi per week (in
+     the chart's units), starting at that point's value. */
+  var B=null;
+  if(o.band&&pts[o.band.from]){var b0=pts[o.band.from],t0=Date.parse(b0.d);
+    B=pts.slice(o.band.from).map(function(p){var w=(Date.parse(p.d)-t0)/(7*864e5);return [b0.v+o.band.lo*w,b0.v+o.band.hi*w];});
+    B.forEach(function(x){all.push(x[0],x[1]);});}
   var mn=Math.min.apply(null,all),mx=Math.max.apply(null,all);
   if(mx===mn){mx+=1;mn-=1;}
   var pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
@@ -106,6 +112,9 @@ function lineChart(pts,o){
   if(o.grid)[1,2,3].forEach(function(k){
     var gx=r1(W*k/4);h+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+H+'" class="pgchart-g"/>';});
   if(o.fill)h+='<path d="'+d+' L'+X(last)+' '+H+' L'+X(0)+' '+H+' Z" class="pgchart-a"/>';
+  if(B){var up=B.map(function(x,j){return (j?"L":"M")+X(o.band.from+j)+" "+Y(x[1]);}).join(" "),
+      dn=B.slice().reverse().map(function(x,j){return "L"+X(o.band.from+B.length-1-j)+" "+Y(x[0]);}).join(" ");
+    h+='<path class="pgchart-band" d="'+up+" "+dn+' Z"/>';}
   if(o.ref!=null){var ry=Y(o.ref);
     h+='<line x1="0" y1="'+ry+'" x2="'+W+'" y2="'+ry+'" class="pgchart-r"/>';}
   /* Points are zero-length round-capped strokes, not circles: the box stretches to
@@ -313,9 +322,17 @@ function heroCard(r){
    +'<div class="pgsub">'+esc(t("Trend over the last {n} weeks").replace("{n}",tr.weeks))+'</div></div>'
    +'<div class="pgtrend-g"><div class="pgstat-k">'+esc(t("Goal"))+'</div><b>'
    +esc(key==="hold"?"±"+toDisp(Math.abs(tr.hi)):sgn(key==="lose"?tr.hi:tr.lo)+" "+t("to")+" "+sgn(key==="lose"?tr.lo:tr.hi))+'</b><small>'+esc(perWk())+'</small></div></div>';
-  if(sw.length>=2)h+=lineChart(sw.map(function(p){return {d:p.d,v:toDisp(p.v)};}),{key:"hero"+r,raw:sw.map(function(p){return toDisp(p.raw);}),
+  /* The goal's lane (3.60, owner 22 Dec: the redesign): from where the trend is measured
+     (its last four weeks), the pace the goal asks for, so the line is seen inside it,
+     above it or below it, the same verdict as the chip. */
+  var bf=-1,last=sw.length?sw[sw.length-1].d:"";
+  for(var bi=0;bi<sw.length;bi++)if((Date.parse(last)-Date.parse(sw[bi].d))/864e5<=tr.weeks*7){bf=bi;break;}
+  var lane=bf>=0&&bf<sw.length-1?{from:bf,lo:toDisp(key==="hold"?-Math.abs(tr.hi):tr.lo),hi:toDisp(key==="hold"?Math.abs(tr.hi):tr.hi)}:null;
+  if(lane&&lane.lo>lane.hi){var sw2=lane.lo;lane.lo=lane.hi;lane.hi=sw2;}
+  if(sw.length>=2)h+=lineChart(sw.map(function(p){return {d:p.d,v:toDisp(p.v)};}),{key:"hero"+r,band:lane,raw:sw.map(function(p){return toDisp(p.raw);}),
     fmt:function(v){return t("Trend")+" "+v+" "+wUnit();},rawFmt:function(v){return t("Weighed")+" "+v;},
     aria:t("Body weight trend")+", "+toDisp(sw[0].v)+" → "+toDisp(sw[sw.length-1].v)+" "+wUnit()});
+  if(lane)h+='<p class="pglane"><i aria-hidden="true"></i>'+esc(t("The lane: your goal's pace"))+'</p>';
   h+='<p class="pgnote">'+esc(t(trendSays(tr)))+'</p>'+adjustBtn(tr)
    +'<button class="pglink pghero-go" data-ptab="body">'+esc(t("Body details"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
   return h;}
@@ -346,9 +363,22 @@ function weekCard(){
    +esc(wr.weeks?t(wr.weeks===1?"1 week kept":"{n} weeks in a row kept").replace("{n}",wr.weeks)
      :t("Keep {n} workouts this week to start a streak.").replace("{n}",wr.need))+'</span></div></div>';}
 /* What moved in the range, said in words, one line each, only where there is a figure. */
+/* Each highlight drawn as what it counts, over the range (3.60): the week-by-week bars
+   behind a count, the line behind a lift's change. Weeks end today, oldest first. */
+function weekly(r,fn){
+  var n=Math.max(1,Math.min(26,Math.round(r/7))),out=[],now=Date.parse(today()+"T00:00:00Z");
+  for(var i=n-1;i>=0;i--)out.push(0);
+  S.sessions.forEach(function(s){var a=Math.floor((now-Date.parse(s.date+"T00:00:00Z"))/(7*864e5));if(a>=0&&a<n)out[n-1-a]+=fn(s);});
+  return out;}
+function bars(vals){
+  if(vals.length<2)return "";
+  var mx=Math.max.apply(null,vals.concat([1])),W=vals.length*6-2;
+  return '<svg class="pghl-b" viewBox="0 0 '+W+' 24" width="'+W+'" height="24" aria-hidden="true" focusable="false">'+vals.map(function(v,i){
+    var hh=v?Math.max(2,Math.round(22*v/mx)):1;return '<rect x="'+i*6+'" y="'+(24-hh)+'" width="4" height="'+hh+'" rx="1"'+(i===vals.length-1?' class="now"':'')+'/>';}).join("")+'</svg>';}
+function hardSets(s){var n=0;s.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu&&(num(x.r)>0||num(x.w)>0))n++;});});return n;}
 function highlights(r){
   var o=overview(r),rows=[];
-  rows.push({i:"cons",k:t("Workouts"),v:'<b class="num">'+o.n+'</b>',d:o.compare?delta(o.n-o.pn,false,1,"",t(VS[r])):""});
+  rows.push({i:"cons",k:t("Workouts"),v:'<b class="num">'+o.n+'</b>',d:o.compare?delta(o.n-o.pn,false,1,"",t(VS[r])):"",f:bars(weekly(r,function(){return 1;}))});
   /* The lift that moved most, by its estimate; or the most reps gained on one scored by reps. */
   var bp=null,br=null;
   topLifts().slice(0,6).forEach(function(L){
@@ -357,17 +387,21 @@ function highlights(r){
   var best=bp||br;
   if(best)rows.push({i:"strength",k:exName(best.name),
     v:best.pct!=null?'<b class="num">'+(best.pct>0?"+":best.pct<0?"−":"±")+Math.abs(Math.round(best.pct))+'%</b>':'<b class="num">'+(best.reps>0?"+":"")+best.reps+'</b>',
-    d:'<span class="pgd">'+esc(best.pct!=null?t("estimated max"):t("reps"))+'</span>'});
+    d:'<span class="pgd">'+esc(best.pct!=null?t("estimated max"):t("reps"))+'</span>',
+    f:(function(){var se=best.pct!=null?liftProgress(best.name,r).series:repsSeries(best.name,r);
+      return se&&se.length>=2?spark(se.map(function(p){return p.v;}),true).replace('class="pgspark','class="pghl-s pgspark'):"";})()});
   var w=win(r),recs=topLifts().filter(function(L){return L.date&&L.date>=w.from;}).length;
   if(recs)rows.push({i:"medal",k:t("Records"),v:'<b class="num">'+recs+'</b>',d:'<span class="pgd">'+esc(t(recs===1?"lift at its best":"lifts at their best"))+'</span>'});
   var ws=(S.body||[]).filter(function(b){return num(b.waist)>0&&b.date>=w.from;});
   if(ws.length>=2){var dw=r1(num(ws[ws.length-1].waist)-num(ws[0].waist));
     rows.push({i:"ruler",k:t("Waist"),v:'<b class="num">'+(dw>0?"+":dw<0?"−":"±")+Math.abs(dw)+'</b><small>'+esc(t("cm"))+'</small>',d:""});}
   var sets=0;S.sessions.forEach(function(s){if(s.date>=w.from)s.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu&&(num(x.r)>0||num(x.w)>0))sets++;});});});
-  if(sets)rows.push({i:"sets",k:t("Hard sets a week"),v:'<b class="num">'+Math.round(sets/Math.max(1,r/7))+'</b>',d:'<span class="pgd">'+esc(t("on average"))+'</span>'});
+  if(sets)rows.push({i:"sets",k:t("Hard sets a week"),v:'<b class="num">'+Math.round(sets/Math.max(1,r/7))+'</b>',d:'<span class="pgd">'+esc(t("on average"))+'</span>',
+    f:bars(weekly(r,hardSets))});
   return lbl(t("Highlights"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>')
    +'<div class="pgcard pghl">'+rows.map(function(x){
-     return '<div class="pghl-r">'+kicon(x.i)+'<span class="pghl-k">'+esc(x.k)+'</span><span class="pghl-v">'+x.v+'</span>'+(x.d?'<span class="pghl-d">'+x.d+'</span>':'')+'</div>';}).join("")+'</div>';}
+     return '<div class="pghl-r">'+kicon(x.i)+'<span class="pghl-k">'+esc(x.k)+'</span>'+(x.f?'<span class="pghl-f">'+x.f+'</span>':'')
+      +'<span class="pghl-v">'+x.v+'</span>'+(x.d?'<span class="pghl-d">'+x.d+'</span>':'')+'</div>';}).join("")+'</div>';}
 function win(r){var n=today(),f=new Date(n+"T00:00:00Z");f.setUTCDate(f.getUTCDate()-(r-1));return {from:f.toISOString().slice(0,10),to:n};}
 
 /* Milestones, drawn as eight-pointed stars (the khatam of the old geometric patterns),
@@ -477,7 +511,12 @@ function vOverview(r){
     recent.forEach(function(s){
       var n=s.entries.filter(function(e){return (e.sets||[]).length;}).length;
       var mins=s.activeMs>0?Math.round(s.activeMs/60000):null;
-      h+='<button class="pgrow" data-sessedit="'+esc(s.id)+'" aria-label="'+esc(t("Edit workout")+": "+(planName(s.dayName)||t("Workout")))+'"><span class="pgrow-t">'
+      /* What it trained, front and back (3.60): each muscle by its sets in the workout,
+         the most worked lit fullest. */
+      var lit={},mx=0;s.entries.forEach(function(e){var k=(e.sets||[]).filter(function(x){return !x.wu;}).length;if(k&&e.muscle){lit[e.muscle]=(lit[e.muscle]||0)+k;mx=Math.max(mx,lit[e.muscle]);}});
+      Object.keys(lit).forEach(function(m){lit[m]=lit[m]>=mx*.6?"p":"s";});
+      var fig=mx?'<span class="pgrow-f" aria-hidden="true">'+bodyView(lit,"f","","","pgrow-b")+bodyView(lit,"b","","","pgrow-b")+'</span>':'';
+      h+='<button class="pgrow pgrow2" data-sessedit="'+esc(s.id)+'" aria-label="'+esc(t("Edit workout")+": "+(planName(s.dayName)||t("Workout")))+'">'+fig+'<span class="pgrow-t">'
        +'<span class="pgrow-n"><span>'+esc(planName(s.dayName)||t("Workout"))+'</span></span>'
        +'<span class="pgrow-s">'+(mins!=null?mins+' '+esc(t("min"))+' · ':'')
        +n+' '+esc(t(n===1?"exercise":"exercises"))+'</span></span>'

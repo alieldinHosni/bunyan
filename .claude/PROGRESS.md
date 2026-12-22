@@ -6522,3 +6522,23 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   the way plan.js `condFor` chooses conditioning: gym, gym with a bad back (recumbent
   bike), gym with a knee or ankle (bike or elliptical), home, home with a knee or ankle
   (march and step, no jumping jacks), run, or walk. Regression "Warm-up follows …".
+
+## Progress Overview and Profile drawn; the dose line calmed (3.60, owner 22 Dec)
+
+- Overview hero: the goal's lane on the weight trend (progress.js `lineChart` o.band),
+  from where the trend is measured (its last weeks) at the goal's pace, with a key. The
+  line inside, above or below the lane is the chip's verdict, seen; it also settles a
+  trend of −0.38 shown as −0.4 beside a goal of −0.4 to −0.9 and called slower.
+- Highlights: each row draws what it counts over the range: week-by-week bars for
+  workouts and hard sets (`weekly`, `bars`), the line of the lift that moved most.
+- Recent workouts: each row shows the muscles it trained, front and back, the most
+  worked lit fullest.
+- Profile: the goal's icon by the goal; Training shows the week's training days (a plan
+  pinned to weekdays only), Nutrition the macros as a ring by their calories (4/4/9),
+  App the palette's swatch.
+- Workout dose line (owner: the 3.59 drawn line "looks like too much"): the reserve
+  dots, the tempo trace and the dotted underlines are gone; the dose is three figures
+  (reps, leave, tempo) with their words under them. A tap still explains it.
+- Progress views: a view that opens with a section heading (Habits) sets it where a
+  card's first line sits (`.psec>.pglbl:first-child`), so swiping from Body to Habits no
+  longer moves the first words up 15 px. Regression "Progress views (owner, 22 Dec …".

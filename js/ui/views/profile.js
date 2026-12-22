@@ -11,10 +11,11 @@ import {friends} from "../../engine/share.js";
 import {fmtW, wUnit} from "../../units.js";
 import {esc, fmtN} from "../../util.js";
 import {weekRun} from "../../engine/stats.js";
+import {weekOrder} from "../../engine/schedule.js";
 import {versionName} from "../../version.js";
 import {themeName, themeOf} from "../theme.js";
 import {planName} from "../../i18n/exnames.js";
-import {glyph} from "../glyphs.js";
+import {glyph, goalArt} from "../glyphs.js";
 import {state as smartState} from "../smartcoach.js";
 import {avatar, backupState, memCount} from "../settings.js";
 import {art} from "../art.js";
@@ -25,11 +26,28 @@ import {featOn} from "../../engine/feat.js";
 /* One row: its glyph in a tile, its name, what is set there now, and a chevron. */
 function smartLabel(){var st=smartState().st,on=S.prefs.smart&&S.prefs.smart.on;
   return st==="ready"?"On, on this phone":st==="paused"?"Paused":st==="loading"||st==="checking"?"Loading…":on?"On":"Off: understands any question, on this phone";}
-function prow(attr,gl,name,sub,tone){
+function prow(attr,gl,name,sub,tone,fig){
   return '<button class="srow" '+attr+'><span class="gtile'+(tone?' '+tone:'')+'">'+glyph(gl)+'</span>'
    +'<span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'
    +(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>'
+   +(fig?'<span class="srow-f" aria-hidden="true">'+fig+'</span>':'')
    +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
+/* What a row has set, drawn (3.60, owner 22 Dec: the redesign). The training week: the
+   seven days from the week's first, the ones the plan trains on filled. Only for a plan
+   pinned to weekdays; a rotation has no fixed days to draw. */
+function weekStrip(){
+  var on={},any=false;(split().days||[]).forEach(function(d){if(d.ex&&d.ex.length)(d.wd||[]).forEach(function(w){on[w]=1;any=true;});});
+  if(!any)return "";
+  return '<svg class="pf-wk" viewBox="0 0 68 12" width="68" height="12">'+weekOrder().map(function(w,i){
+    return '<rect x="'+i*10+'" y="0" width="8" height="12" rx="2"'+(on[w]?' class="on"':'')+'/>';}).join("")+'</svg>';}
+/* The day's energy as the plan splits it: protein, carbs and fat, by their calories
+   (4/4/9), around a ring. */
+function macroRing(g){
+  var P=(+g.p||0)*4,C=(+g.c||0)*4,F=(+g.f||0)*9,T=P+C+F;if(!T)return "";
+  var R=9,L=2*Math.PI*R,o=0,h='<svg class="pf-ring" viewBox="0 0 24 24" width="24" height="24">';
+  [["p",P],["c",C],["f",F]].forEach(function(x){var l=L*x[1]/T;
+    h+='<circle class="'+x[0]+'" cx="12" cy="12" r="'+R+'" stroke-dasharray="'+l.toFixed(2)+' '+(L-l).toFixed(2)+'" stroke-dashoffset="'+(-o).toFixed(2)+'"/>';o+=l;});
+  return h+'</svg>';}
 /* A setting that is on or off, as a switch, on this page's rows. */
 function pswitch(attr,gl,name,sub,on){
   return '<button class="srow" '+attr+' role="switch" aria-checked="'+(on?"true":"false")+'"><span class="gtile">'+glyph(gl)+'</span>'
@@ -67,7 +85,7 @@ function vProfile(){
      :'<button class="pid-name named" data-renameprofile="1" aria-label="'+esc(t("Change your name")+": "+name)+'"><span class="pid-n">'+esc(name)+'</span><span class="pid-pen" aria-hidden="true">'+glyph("pen")+'</span></button>')
    +'<button class="pid-top" data-sheet="set_you">'
    +'<span class="pid-t">'
-   +'<span class="pid-s">'+esc([t(goalOf(p.goal).label),planName(split().name)].filter(Boolean).join(" · "))+'</span>'
+   +'<span class="pid-s pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc([t(goalOf(p.goal).label),planName(split().name)].filter(Boolean).join(" · "))+'</span>'
    +'<span class="pid-s">'+esc(you.length?you.join(" · "):t("Add your age, height and weight"))+'</span></span>'
    +'<span class="pid-edit">'+esc(t("Your details"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button></div>'
    /* Weeks kept, as Progress counts them (a day-by-day streak is nearly always 0 on a
@@ -89,15 +107,15 @@ function vProfile(){
     +(plain?pswitch('data-sfeat="coach"',"spark",t("Coach"),t("Its tab, the chat button and Ask Coach"),featOn("coach"))
       +pswitch('data-sfeat="progress"',"bars",t("Progress"),t("Its tab: your charts, records and trends"),featOn("progress")):'')
     +prow('data-sheet="set_training"',"dumbbell",t("Training"),
-       t(p.prog.charAt(0).toUpperCase()+p.prog.slice(1))+" · "+t("RPE")+" "+rpeLabel.toLowerCase())
+       t(p.prog.charAt(0).toUpperCase()+p.prog.slice(1))+" · "+t("RPE")+" "+rpeLabel.toLowerCase(),"",weekStrip())
     /* Its own settings (owner, 9 Nov: not a shortcut to another page): what shapes the food. */
     +prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
-      +t((S.prefs.meals||4)===1?"1 meal":"{n} meals").replace("{n}",S.prefs.meals||4))
+      +t((S.prefs.meals||4)===1?"1 meal":"{n} meals").replace("{n}",S.prefs.meals||4),"",macroRing(g))
     /* The on-device model (js/ui/smartcoach.js): off until asked for. */
     +(!featOn("coach")?'':prow('data-sheet="set_smart"',"spark",t("Smart coach"),t(smartLabel())))
     +prow('data-sheet="set_app"',"sliders",t("App"),
        [t(themeName(themeOf()))+" · "+(S.theme==="light"?t("Light"):t("Dark")),
-        pref.lang==="ar"?"العربية":"English",wUnit()].join(" · ")));
+        pref.lang==="ar"?"العربية":"English",wUnit()].join(" · "),"",'<span class="pf-sw"><i></i></span>'));
 
   h+=group(t("People"),
      prow('data-sheet="set_profiles"',"people",t("Profiles on this phone"),
