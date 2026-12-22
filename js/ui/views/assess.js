@@ -85,6 +85,7 @@ var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told
    scrolled to: sex with age, session length with fixed days, meals with protein powder.
    A screen whose one question is a single tap moves on by itself (AUTO); a screen with two
    questions, a number or a list to tick has Next. */
+import {plateSvg} from "../plate.js";
 var STEPS=["intro","sex","height","weight","goal","goal2","level","lapse","week","mins","gear","gearx","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
 var AUTO={goal:1,level:1,lapse:1,days:1,gear:1,job:1,diet:1,sleep:1,stress:1};
@@ -533,13 +534,16 @@ function body(a){
     if(FOODDB){
       var pf=plateFoods(),pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[];
       pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});
-      h+=[["P","Protein"],["C","Carbs and dishes"],["V","Vegetables and fruit"],["F","Fats"]].map(function(g){
+      /* Each kind with its drawing and how many of it are picked (3.61, owner 22 Dec). */
+      h+=[["P","Protein","egg"],["C","Carbs and dishes","bread"],["V","Vegetables and fruit","salad"],["F","Fats","avocado"]].map(function(g){
           var fs=pf.filter(function(x){return x.role===g[0];}).map(function(x){return foodById(x.id);})
             .filter(function(f){return f&&allowed(f,pr);});
           if(!fs.length)return "";
           var ch=function(f){return chip("likes",f.id,foodName(f),lk.indexOf(f.id)>=0,true);};
           var first=fs.slice(0,8),more=fs.slice(8),picked=more.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
-          return '<div class="aslk"><h3>'+esc(t(g[1]))+'</h3><div class="aschips">'+first.map(ch).join("")+'</div>'
+          var got=fs.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
+          return '<div class="aslk"><h3><span class="aslk-i" aria-hidden="true"><svg viewBox="0 0 24 24">'+tabler(g[2])+'</svg></span><span>'+esc(t(g[1]))+'</span>'
+           +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'</h3><div class="aschips">'+first.map(ch).join("")+'</div>'
            +(more.length?'<details class="aslk-more"'+(picked?' open':'')+'><summary><span>'+esc(t("{n} more")).replace("{n}",'<bdi class="num">'+more.length+'</bdi>')+'</span></summary><div class="aschips">'+more.map(ch).join("")+'</div></details>':'')+'</div>';}).join("");}}
   else if(s==="sleep"){
     h+=q(t("How do you sleep?"),t("Most nights. Short sleep slows recovery, so the plan asks a little less of you."));
@@ -621,6 +625,30 @@ function backCard(a){
   return '<section class="ascard2 condcard" data-k="backcard">'+cardHead("info",t("Coming back"))
    +'<ul class="cond-l">'+L.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'
    +'<p class="as-note">'+esc(t("Goals you can keep beat goals that look good: the surest way back to it."))+'</p></section>';}
+/* The day's targets drawn (3.61, owner 22 Dec: "these pages could be really enhanced"):
+   the calories as a ring cut into protein, carbs and fat by the energy each brings (4, 4
+   and 9 a gram), the figure in its middle; beside it the three in grams with their
+   share; water and steps on one quiet line under. */
+function dayRing(tg){
+  var M=[["p",tg.p,4,"Protein","shaker"],["c",tg.c,4,"Carbs","grain"],["f",tg.f,9,"Fat","avocado"]],T=0;
+  M.forEach(function(m){T+=(+m[1]||0)*m[2];});
+  var R=52,at=0,arcs=T?M.map(function(m){var v=(+m[1]||0)*m[2]/T*100,c='<circle class="fpl-'+m[0]+'" cx="60" cy="60" r="'+R+'" pathLength="100" stroke-dasharray="'+Math.max(0,v-1).toFixed(2)+' 100" stroke-dashoffset="'+(-at).toFixed(2)+'"/>';at+=v;return c;}).join(""):"";
+  var h='<div class="as-dring"><div class="as-kcal as-kcal2"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="as-rtrack" cx="60" cy="60" r="'+R+'"/><g transform="rotate(-90 60 60)">'+arcs+'</g></svg>'
+   +'<b class="num">'+fmtN(tg.kcal)+'</b><span>'+t("kcal")+'</span></div><ul class="as-mac">'
+   +M.map(function(m){var pc=T?Math.round((+m[1]||0)*m[2]/T*100):0;
+      return '<li class="'+m[0]+'"><i aria-hidden="true"></i><span>'+esc(t(m[3]))+'</span><b class="num">'+m[1]+tu(" g")+'</b><small class="num">'+pc+'%</small></li>';}).join("")+'</ul></div>';
+  var ex=[];
+  if(tg.water)ex.push('<span>'+glyph("drop")+'<b class="num">'+(tg.water/1000).toFixed(1)+' L</b> '+esc(t("Water"))+'</span>');
+  if(tg.steps)ex.push('<span><svg class="gl" viewBox="0 0 24 24" aria-hidden="true">'+tabler("footsteps")+'</svg><b class="num">'+fmtN(tg.steps)+'</b> '+esc(t("Steps"))+'</span>');
+  return h+(ex.length?'<div class="as-ex">'+ex.join("")+'</div>':'');}
+/* The week's training load on the body, front and back: each muscle lit by its weekly
+   hard sets against the bottom of its range where the goal has one (fully lit: reached),
+   else against the most most people recover from (the bars' own scale). */
+function loadBody(vol,top){
+  var ranged=vol[0]&&vol[0].lo!=null,lit={};
+  vol.forEach(function(v){lit[v.m]=Math.max(.12,Math.min(1,v.sets/(ranged?v.lo||top:top)));});
+  return '<div class="as-lbody" aria-hidden="true">'+bodyView(lit,"f","","","as-lb")+bodyView(lit,"b","","","as-lb")+'</div>'
+   +'<p class="as-lkey">'+esc(t(ranged?"Fully lit: a muscle that reaches its weekly range.":"Lit fuller: more of what most people recover from."))+'</p>';}
 function result(a){
   var r=preview(a);
   if(!r)return '<p class="as-sub">'+t("Something went wrong working this out. Go back a step and try again.")+'</p>';
@@ -632,11 +660,7 @@ function result(a){
   if((a.health||[]).length)h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a qualified exercise professional before hard training. This plan keeps to low and moderate effort.")+'</span></div>';
   if(a.done)h+='<div class="as-done" role="status">'+t("Your plan is in: today's training is on the Training page and today's meals on the Food page. Change anything in Coach.")+'</div>';
   /* Daily targets. */
-  h+='<section class="ascard2">'+cardHead("target",t("Daily targets"))
-   +'<div class="as-kcal"><b class="num">'+fmtN(tg.kcal)+'</b><span>'+t("kcal")+'</span></div>'
-   +'<div class="as-tiles">'+tile("shaker",tg.p+tu(" g")+"",t("Protein"))+tile("grain",tg.c+tu(" g")+"",t("Carbs"))+tile("avocado",tg.f+tu(" g")+"",t("Fat"))
-   +(tg.water?tile("drop",(tg.water/1000).toFixed(1)+" L",t("Water")):'')
-   +(tg.steps?tile("tb:footsteps",fmtN(tg.steps),t("Steps")):'')+'</div>'
+  h+='<section class="ascard2">'+cardHead("target",t("Daily targets"))+dayRing(tg)
    +whyFold([["as-why",esc(kcalWhy(a,r))],["as-note",esc(t("Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs fuel the training.").replace("{g}",G.protein))]])+'</section>';
   /* Training. */
   var c0=r.cands.filter(function(c){return c.id===(a.split||BUILT);})[0];
@@ -658,12 +682,13 @@ function result(a){
   /* Weekly sets per muscle: against the range where the goal is muscle, against the
      ceiling of what most people recover from otherwise. */
   var top=ceilingFor(a.level),ranged=r.vol[0]&&r.vol[0].lo!=null;
-  h+='<div class="as-ch as-ch2">'+glyph("bars")+'<span>'+esc(t("Weekly training load"))+'</span></div><div class="as-vol">'
+  h+='<div class="as-ch as-ch2">'+glyph("bars")+'<span>'+esc(t("Weekly training load"))+'</span><small>'+esc(t("hard sets a week"))+'</small></div>'
+   +loadBody(r.vol,top)+'<div class="as-vol">'
    +r.vol.map(function(v){
-      return '<div class="as-vr '+v.status+'" style="--ink:var('+(MUSCLE_INK[v.m]||"--accent")+')"><span>'+esc(tm(v.m))+'</span>'
+      return '<div class="as-vr '+v.status+'"><span>'+esc(tm(v.m))+'</span>'
        +'<i>'+(ranged?'<em style="inset-inline-start:'+(v.lo/top*100)+'%;width:'+(Math.min(v.hi,top)-v.lo)/top*100+'%"></em>':'')
        +'<b style="width:'+(Math.min(v.sets,top)/top*100)+'%"></b></i>'
-       +'<span class="num">'+v.sets+' / '+top+'</span></div>';}).join("")+'</div>';
+       +'<span class="num">'+v.sets+'</span></div>';}).join("")+'</div>';
   trWhy.push(["as-note",esc(ranged
       ?t("Hard sets a week. The shaded band is a typical range for your experience: {lo}–{hi} sets. It is a starting point, not a rule; how you recover decides.").replace("{lo}",r.vol[0].lo).replace("{hi}",r.vol[0].hi)
       :t("Hard sets a week, out of {n}, about the most people recover from. Your goal isn't muscle size, so there is no weekly target per muscle: each exercise's sets and rest follow your goal.").replace("{n}",top))]);
@@ -685,9 +710,9 @@ function result(a){
     var mt=sumNutrition(all);
     h+='<div class="as-meals">'+r.meals.map(function(m,i){
         var tot=sumNutrition(m.items),nm=importName(m,i);
-        return '<div class="as-meal"><details><summary><span class="as-mi">'+glyph(mealGlyph(nm))+'</span>'
+        return '<div class="as-meal"><details><summary><span class="fmt-p" aria-hidden="true">'+plateSvg(tot).svg+'</span>'
          +'<span class="as-mt"><b>'+esc(nm)+'</b><small>'+esc(m.items.slice(0,3).map(foodLabel).join(S.prefs.lang==="ar"?"، ":", "))+'</small>'
-         +'<small><span class="num">'+fmtN(tot.kcal)+'</span> '+t("kcal")+' · <span class="num">'+tot.p+'</span> g '+esc(t("protein"))+'</small></span>'+glyph("chev","as-chev")+'</summary>'
+         +'<small><span class="num">'+fmtN(tot.kcal)+'</span> '+t("kcal")+' · <span class="num">'+tot.p+'</span>'+tu(" g")+' '+esc(t("protein"))+'</small></span>'+glyph("chev","as-chev")+'</summary>'
          +'<ul class="as-dex">'+m.items.map(function(x){return '<li><span>'+esc(foodLabel(x))+'</span><span class="num">'+esc(tl(x.label||""))+'</span></li>';}).join("")+'</ul></details></div>';}).join("")+'</div>'
      +whyFold([["as-why",esc(mealsWhy(a,r.meals))],["as-note",esc(t("The day comes to {k} kcal and {p} g of protein. Every food and amount can be changed in Food → Plan.").replace("{k}",fmtN(mt.kcal)).replace("{p}",mt.p))]]);}
   h+='</section>';

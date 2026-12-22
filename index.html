@@ -2723,6 +2723,20 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
   border-radius:var(--r3);background:var(--raised);border:1px solid var(--border)}
 .plist-r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:14px}
 .plist-r+.plist-r{border-top:1px solid var(--border)}
+.plist-r b small{font-weight:500;font-size:11.5px;color:var(--dim)}
+/* 3.61: the meal page opens on its plate. */
+.mealb2{display:flex;align-items:center;gap:var(--s4)}
+.mealb2 .fmt-p{flex:none;width:112px;height:84px}
+.mealb2 .fmt-p .fmt-i svg{width:26px;height:26px}
+.mealb2-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.mealb2 .mealbanner-v small{font-size:15px;font-weight:600;color:var(--sub);margin-inline-start:4px}
+.mealb2-of{display:flex;align-items:center;gap:var(--s2);font-size:12px;color:var(--dim)}
+.mealb2-of i{flex:1;max-width:120px;height:5px;border-radius:var(--rpill);background:var(--bar-track);overflow:hidden}
+.mealb2-of b{display:block;height:100%;background:var(--accent)}
+.mealb2 .mealbanner-m{gap:var(--s3);flex-wrap:wrap}
+.mealb2 .mealbanner-m span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:5px;vertical-align:1px}
+.mealb2 .mealbanner-m .p::before{background:var(--color-data-protein)}.mealb2 .mealbanner-m .c::before{background:var(--color-data-carbs)}.mealb2 .mealbanner-m .f::before{background:var(--color-data-fat)}
+.meal-none{margin:var(--s4) 0 0;text-align:center;font-size:13px;color:var(--dim)}
 .plist-r i{font-style:normal;color:var(--dim);font-size:12.5px}
 .plist-r b{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:600;white-space:nowrap}
 .plist-r.miss span{color:var(--dim)}
@@ -3051,6 +3065,44 @@ details[open]>summary .as-chev{transform:rotate(90deg)}
 .as-meal .as-mi .gl{width:18px;height:18px}
 .as-meal summary .as-chev{display:none}
 .as-meal:has(details[open]){grid-column:1/-1}
+/* 3.61 (owner, 22 Dec: "these pages could be really enhanced"). The day's targets: the
+   calories as a ring cut by protein, carbs and fat; the grams beside it. */
+.as-dring{display:flex;align-items:center;gap:var(--s4);margin-top:var(--s3)}
+.as-kcal2{position:relative;flex:none;width:132px;height:132px;display:grid;place-content:center;justify-items:center;gap:0;text-align:center}
+.as-kcal2 svg{position:absolute;inset:0;width:100%;height:100%}
+.as-kcal2 b{position:relative;font-size:30px}
+.as-kcal2 span{position:relative;font-size:13px}
+.as-rtrack{fill:none;stroke:var(--bar-track);stroke-width:9}
+.as-kcal2 .fpl-p,.as-kcal2 .fpl-c,.as-kcal2 .fpl-f{stroke-width:9;stroke-linecap:butt}
+.as-mac{list-style:none;margin:0;padding:0;flex:1;min-width:0;display:grid;gap:var(--s2)}
+.as-mac li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;grid-template-areas:"d n v" "d s s";align-items:center;column-gap:var(--s2)}
+.as-mac i{grid-area:d;width:10px;height:10px;border-radius:50%;align-self:start;margin-top:5px}
+.as-mac li.p i{background:var(--color-data-protein)}.as-mac li.c i{background:var(--color-data-carbs)}.as-mac li.f i{background:var(--color-data-fat)}
+.as-mac span{grid-area:n;font-size:14px;color:var(--sub)}
+.as-mac b{grid-area:v;font-size:17px;font-weight:700}
+.as-mac small{grid-area:s;font-size:12px;color:var(--dim)}
+.as-ex{display:flex;gap:var(--s4);flex-wrap:wrap;margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--border);font-size:13px;color:var(--sub)}
+.as-ex span{display:inline-flex;align-items:center;gap:6px}
+.as-ex .gl{width:16px;height:16px;color:var(--accentHi)}
+.as-ex b{color:var(--text);font-weight:700}
+/* The week's load on the body, front and back, each muscle lit by its sets. */
+.as-ch small{margin-inline-start:auto;font-size:12px;color:var(--dim);font-weight:500}
+.as-lbody{display:flex;justify-content:center;gap:var(--s4);margin:var(--s2) 0 var(--s3)}
+.as-lbody .bmap{width:84px;height:168px}
+.aslk h3{display:flex;align-items:center;gap:var(--s2)}
+.aslk-i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--rpill);background:var(--accent-tint);color:var(--accentHi);flex:none}
+.aslk-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.aslk-n{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--accentHi)}
+.as-lkey{margin:0 0 var(--s3);text-align:center;font-size:12px;color:var(--dim)}
+.as-vr i b{background:var(--accent)}
+.as-vr.low i b{background:var(--warning)}
+/* Meals: one list, each a plate of its own protein, carbs and fat (no half-width grid
+   that rearranged itself when a meal opened). */
+.as-meals.as-meals{display:flex;flex-direction:column;gap:var(--s2)}
+.as-meal summary{grid-template-columns:62px minmax(0,1fr) auto}
+.as-meal .as-mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.as-meal .as-mt small{grid-column:auto}
+.as-meal summary .as-chev{display:block}
 .as-mi{flex:none;width:40px;height:40px;border-radius:var(--rpill);display:flex;align-items:center;justify-content:center;background:var(--accent-tint);color:var(--accentHi)}
 .as-mi .gl{width:22px;height:22px}
 .as-mt small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
