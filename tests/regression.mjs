@@ -867,6 +867,17 @@ await test("Progress views (owner, 22 Dec: Habits' heading jumped up from Body's
       return Math.round(top-hd);},tab));}
   if(Math.max(...ink)-Math.min(...ink)>4)throw new Error("first words at "+JSON.stringify(ink));
 });
+/* 3.63 (owner, 22 Dec: the other app "took no space, and used the space better, while the
+   drawings in Bunyan look really cool, I don't really care about the greeting"). */
+await test("Training's top (3.63): one row with the person, the date and what is done, the sky behind it, the week under it; no greeting; the Today card within 230 px of the top",async page=>{
+  await tapTab(page,"train");await pause(page,500);
+  const r=await page.evaluate(()=>{const w=document.querySelector(".wkr"),c=document.querySelector('#app [data-k="today"]'),h=w.querySelector(".wkr-h");
+    return {greet:/Good (Morning|Afternoon|Evening)/.test(document.querySelector("#app").textContent),av:!!h.querySelector(".havatar[data-prof]"),
+      date:h.querySelector(".wkr-ti b").textContent,done:/of/.test(h.querySelector(".wkr-p").textContent),sky:!!w.querySelector(".top-sky"),
+      cal:!!h.querySelector(".wkr-cal"),gap:Math.round(c.getBoundingClientRect().top-w.getBoundingClientRect().top),
+      words:[...w.querySelectorAll(".wkr-t")].every(e=>!e.offsetHeight)};});
+  eq([r.greet,r.av,/\d/.test(r.date),r.done,r.sky,r.cal,r.gap<=230,r.words],[false,true,true,true,true,true,true,true],"compact top: "+r.gap+" px, "+r.date);
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);
@@ -5383,7 +5394,7 @@ await test("Today card: the top of Training is the one card that leads the day â
   eq(h.lead,"deload-due","the head leads with the lighter week");
   const shape=await page.evaluate(()=>{const app=document.getElementById("app"),kids=[...app.children].filter(e=>e.offsetHeight>0),c=app.querySelector('[data-k="today"]');
     const order=[".wkr","[data-k=\"today\"]",".htiles",".tquick",".pgc-h",'[data-k="hk:backup"]'].map(s=>{const e=app.querySelector(s);return e?[...app.querySelectorAll("*")].indexOf(e):-1;});
-    return {first:kids[0].classList.contains("hgreet"),second:kids[1].classList.contains("wkr")&&kids[2]===c,state:c.dataset.state,name:c.querySelector(".thero2-n").textContent,
+    return {first:kids[0].classList.contains("wkr")&&!!kids[0].querySelector(".havatar"),second:kids[1]===c,state:c.dataset.state,name:c.querySelector(".thero2-n").textContent,
       ex:!!c.querySelector(".tdc-ex"),metaNum:c.querySelectorAll(".thero2-m .num").length,lead:!!c.querySelector('[data-k="lead:deload-due"] [data-deload="start"]'),
       leadBtns:c.querySelectorAll('[data-k="lead:deload-due"] .btn').length,
       outside:[...app.querySelectorAll('.dlcard,[data-deload="start"]')].filter(e=>!c.contains(e)).length+(app.textContent.split("Time for a lighter week").length-1)-(c.textContent.split("Time for a lighter week").length-1),

@@ -37,7 +37,7 @@ import {addsOn} from "../../engine/missed.js";
 import {monthGrid} from "../datebar.js";
 import {paceOf, routePath, speedOf} from "../../engine/run.js";
 import {groundFor, mapSeed} from "../runmap.js";
-import {bodyTiles, houseCard, setupCard, trainTop} from "./home.js";
+import {bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop} from "./home.js";
 
 /* ============================================================ TRAIN */
 
@@ -351,9 +351,9 @@ function schedLine(sp){
 function vTrainHome(){
   var sp=split(),sel=S.active?today():V.tdate||today(),tp=todayPlan(sel),h="";
   if(V.train!=="days"&&V.train!=="hub")V.train="days";
-  h+=trainTop();
-  /* Owner, 16 Nov: the week back in its place, above the Today card. */
-  if(!S.active)h+=weekRail(sp,sel);
+  /* Owner, 16 Nov: the week back in its place, above the Today card. 3.63: the week is the
+     top of the page, one row with the person and the date, no greeting (owner, 22 Dec). */
+  if(!S.active)h+=weekRail(sp,sel);else h+=trainTop();
   h+=todayCard(sp,tp);
   h+=bodyTiles();
   /* Simple mode: no prompts, no reminders, nothing the app brings up on its own. */
@@ -513,10 +513,11 @@ function weekRail(sp,sel){
     :off<0?t("{n} weeks ago").replace("{n}",-off):t("In {n} weeks").replace("{n}",off);
   var range=dfmt(new Date(days[0]+"T00:00:00"),{day:"numeric",month:"short"})+" – "+dfmt(new Date(days[6]+"T00:00:00"),{day:"numeric",month:"short"});
   var away=sel!==now||off!==0,dir=V.wkDir>0?' fwd':V.wkDir<0?' back':'';
-  var pct=plan?Math.round(done/plan*100):0;
-  return '<section class="wkr'+(open?' open':'')+(peek?' peek':'')+'" data-k="wkr">'
-   +'<div class="wkr-h"><div class="wkr-ti'+dir+'" data-k="wkt'+(open?'cal':ws)+'" aria-live="polite"><b>'+esc(open?t("Training calendar"):title)+'</b>'
-   +(open?'':'<span class="wkr-p">'+esc(range)+' · <span class="num">'+done+'</span> '+esc(t("of"))+' <span class="num">'+plan+'</span> '+esc(t("done"))+'</span>')+'</div>'
+  /* This week, today chosen: the date is the title; another week says which, with its dates. */
+  var dateT=!open&&off===0,ttl=open?t("Training calendar"):dateT?dfmt(new Date(sel+"T00:00:00"),{weekday:"long",day:"numeric",month:"short"}):title;
+  return '<section class="wkr wkr2'+(open?' open':'')+(peek?' peek':'')+'" data-k="wkr">'+topSky()
+   +'<div class="wkr-h"><span class="hacts">'+topAvatar()+'</span><div class="wkr-ti'+dir+'" data-k="wkt'+(open?'cal':ws)+'" aria-live="polite"><b'+(dateT?' class="hdate"':'')+'>'+esc(ttl)+'</b>'
+   +(open?'':'<span class="wkr-p">'+(dateT?'':esc(range)+' · ')+'<span class="num">'+done+'</span> '+esc(t("of"))+' <span class="num">'+plan+'</span> '+esc(t("done"))+'</span>')+'</div>'
    +'<div class="wkr-ha">'
    /* Each keyed (owner, 3 Nov: the calendar flashed on Today): without a key the patcher
       matches by position, so Today going made the hidden week button turn into the
@@ -526,7 +527,6 @@ function weekRail(sp,sel){
    +(open?'':'<button class="vh" data-k="wkr-prev" data-wkpage="-1">'+esc(t("Previous week"))+'</button><button class="vh" data-k="wkr-next" data-wkpage="1">'+esc(t("Next week"))+'</button>')
  +'<button class="wkr-cal" data-k="wkr-cal" data-wkopen="1" aria-expanded="'+open+'" aria-label="'+esc(t(open?"Back to the week":"See the whole month"))+'">'+CAL+'</button>'
    +'</div></div>'
-   +(open?'':'<div class="wkr-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></div>')
    +'<div class="wkr-fold"'+(open?' inert aria-hidden="true"':'')+'><div class="wkr-in">'
    +'<div class="wkr-r" data-swipe="week" role="group" aria-label="'+esc(title+", "+range)+'" style="--i:'+(idx<0?0:idx)+'">'
    +'<span class="wkr-hl'+(idx<0?' off':'')+'" aria-hidden="true"></span>'

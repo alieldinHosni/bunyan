@@ -1545,11 +1545,19 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 [dir="rtl"] .wkr-ti.back{animation-name:dnavFwd}
 .wkr-today{height:30px;padding:0 var(--s3);border-radius:var(--rpill);border:1px solid var(--accent-edge);background:var(--accent-tint);
   color:var(--accentHi);font-size:12px;font-weight:800;letter-spacing:.04em}
-.wkr-bar{height:3px;margin:var(--s2) var(--s3) 0;border-radius:var(--rpill);background:var(--hair);overflow:hidden}
-.wkr-bar i{display:block;height:100%;border-radius:var(--rpill);background:linear-gradient(90deg,var(--ok),var(--accentHi));transition:width var(--m-tab) var(--e-spring)}
-.wkr-bar i{transform-origin:left center;animation:wkrGrow var(--m-cal) var(--e-cal) both}
-[dir="rtl"] .wkr-bar i{transform-origin:right center;background:linear-gradient(270deg,var(--ok),var(--accentHi))}
-@keyframes wkrGrow{from{transform:scaleX(0)}to{transform:none}}
+/* 3.63 (owner, 22 Dec: "took no space, used the space better", keeping the drawings): the
+   week is the top of Training, frameless: the person, the date and what is done in one
+   row, the sky for the hour behind it, the seven days under it, each with its mark. */
+.wkr.wkr2{margin:0 calc(var(--s2) * -1) var(--s2);padding:var(--s1) 0 0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.wkr2 .top-sky{position:absolute;z-index:-1;top:calc(var(--s3) * -1);inset-inline-end:56px;width:140px;height:68px;opacity:.75;pointer-events:none}
+.wkr2 .wkr-h{padding:0 var(--s2);gap:var(--s3);justify-content:flex-start}
+.wkr2 .havatar{flex:none;width:40px;height:40px}
+.wkr2 .wkr-ti{flex:1}
+.wkr2 .wkr-ti b{font-size:19px}
+.wkr2 .wkr-r{margin-top:var(--s3)}
+.wkr2 .wkr-t{display:none}
+.wkr2 .wkr-d{padding:var(--s1) 0 var(--s2);gap:4px}
+.hgreet2 h1{font-size:19px}
 .wkr-fold{display:grid;grid-template-rows:1fr;opacity:1;
   transition:grid-template-rows var(--m-cal) var(--e-cal),opacity calc(var(--m-cal) * .6) var(--e-cal)}
 .wkr.open .wkr-fold{grid-template-rows:0fr;opacity:0}
