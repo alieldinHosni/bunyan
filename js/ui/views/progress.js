@@ -35,7 +35,7 @@ import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../../util.js";
 import {inDays, seg, streak, V} from "../view.js";
 import {art} from "../art.js";
 import {tabler} from "../../data/tabler.js";
-import {bodySvg} from "../../data/bodymap.js";
+import {bodySvg, bodyView} from "../../data/bodymap.js";
 import {backArrow} from "../nav.js";
 import {phead} from "../phead.js";
 import {isoWeekday, wdName, weekDates, weekOrder, weekStart} from "../../engine/schedule.js";
@@ -124,23 +124,27 @@ function lineChart(pts,o){
 /* Measurements as a tailor draws them (owner, 21 Dec: the redesign): a figure with the
    tape round each place, its latest figure beside it and the change since the one
    before; an empty place shows a dash. The whole card opens the measuring sheet. */
-/* [tape's height, side of its label, tape from x to x, label's height] (of 200) */
-var MEAS_AT={neck:[30,"e",44,56,18],chest:[50,"e",25,75,58],arms:[60,"s",14,26,60],waist:[86,"e",31,69,98],
-  hips:[108,"e",28,72,138],thighs:[132,"s",30,49,128],calves:[166,"s",33,47,170]};
+/* Measurements as a tailor marks them (owner, 21 Dec): the app's own anatomical figure
+   (js/data/bodymap.js, front), the tape round each place in its coordinates, the latest
+   figure beside it with the change since the one before; a place not measured yet has a
+   dashed tape and a dash. The whole card opens the measuring sheet.
+   [tape's height, label's side, tape from x to x, label's height], figure units. */
+var MEAS_AT={neck:[268,"e",332,394,250],chest:[382,"e",250,472,470],arms:[452,"s",180,234,420],waist:[600,"s",268,454,640],
+  hips:[702,"e",240,484,700],thighs:[862,"s",240,346,870],calves:[1082,"s",250,314,1090]};
+var MEAS_VB=[60,40,604,1380];
 function measFig(ms){
   var by={};ms.forEach(function(m){by[m.k]=m;});
   var lines="",labs="";
   Object.keys(MEAS_AT).forEach(function(k){var a=MEAS_AT[k],m=by[k],y=a[0];
-    lines+='<path class="'+(m?'on':'')+'" d="M'+a[2]+' '+y+'Q'+((a[2]+a[3])/2)+' '+(y+3.5)+' '+a[3]+' '+y+'"/>';
+    lines+='<path class="'+(m?'on':'')+'" d="M'+a[2]+' '+y+'Q'+((a[2]+a[3])/2)+' '+(y+18)+' '+a[3]+' '+y+'"/>';
     var nm=({neck:"Neck",chest:"Chest",arms:"Arms",waist:"Waist",hips:"Hips",thighs:"Thighs",calves:"Calves"})[k];
-    labs+='<span class="pgmf-l '+a[1]+(m?' on':'')+'" style="top:'+(a[4]/200*100).toFixed(1)+'%"><i>'+esc(t(nm))+'</i>'
+    labs+='<span class="pgmf-l '+a[1]+(m?' on':'')+'" style="top:'+((a[4]-MEAS_VB[1])/MEAS_VB[3]*100).toFixed(1)+'%"><i>'+esc(t(nm))+'</i>'
      +'<b class="num">'+(m?r1(m.v).toFixed(1):'\u2014')+'</b>'
      +(m&&m.delta?'<small dir="ltr">'+delta(m.delta,true,m.good,"")+'</small>':'')+'</span>';});
+  var fig=bodyView({},"f","","","pgmf-b").replace('viewBox="0 0 724 1448"','viewBox="'+MEAS_VB.join(" ")+'"')
+    .replace(/<\/svg>$/,'<g class="pgmf-t">'+lines+'</g></svg>');
   return '<button class="pgcard pgmf" data-sheet="measure" aria-label="'+esc(t(ms.length?"Update":"Add")+" · "+t("Measurements"))+'">'
-   +'<svg viewBox="0 0 100 200" aria-hidden="true"><circle class="pgmf-b" cx="50" cy="15" r="10"/>'
-   +'<path class="pgmf-b" d="M45 25v6l-16 6c-5 2-7 5-8 10l-5 62c0 4 5 5 6 1l6-48 3 30c-2 10-3 16-2 25l4 79h11l4-70h2l4 70h11l4-79c1-9 0-15-2-25l3-30 6 48c1 4 6 3 6-1l-5-62c-1-5-3-8-8-10l-16-6v-6"/>'
-   +'<g class="pgmf-t">'+lines+'</g></svg>'+labs
-   +'<span class="pgmf-u">'+esc(t("cm"))+'</span></button>';}
+   +fig+labs+'<span class="pgmf-u">'+esc(t("cm"))+'</span></button>';}
 function tooFew(text){return '<p class="pgnone">'+esc(text)+'</p>';}
 /* The same, standing on its own: in a card, never as loose words over the picture
    (owner, 10 Nov: "text just flying in air with no structure"). */
@@ -301,6 +305,7 @@ function heroCard(r){
     /* Until there is a trend, the change since a weigh-in a week or more before, said as Body says it. */
     h+=(wc?'<div class="pgbig w">'+cnt(toDisp(wc.cur.weight),1)+'<span>'+esc(wUnit())+'</span></div>'
       +(wc.ref?'<div class="pgsub"><span class="pgd">'+esc(sgn(wc.cur.weight-wc.ref.weight)+" "+wUnit()+" "+inDays(wc.days))+'</span></div>':''):'')
+     +weighRoad()
      +'<button class="btn g" data-sheet="weigh">'+esc(t("Log weight"))+'</button></div>';
     return h;}
   var key=tr.kind;
@@ -314,6 +319,17 @@ function heroCard(r){
   h+='<p class="pgnote">'+esc(t(trendSays(tr)))+'</p>'+adjustBtn(tr)
    +'<button class="pglink pghero-go" data-ptab="body">'+esc(t("Body details"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
   return h;}
+/* The road to an answer (owner, 21 Dec: the redesign): the trend needs four weigh-ins over
+   at least two weeks (engine/body.js weightTrendOf), so the last fourteen days are drawn
+   as dots, filled on a day weighed, with how many of the four there are. */
+function weighRoad(){
+  var now=today(),seen={};(S.body||[]).forEach(function(b){if(num(b.weight)>0)seen[b.date]=1;});
+  var d0=Date.parse(now+"T00:00:00Z"),dots="",n=0;
+  for(var i=13;i>=0;i--){var iso=new Date(d0-i*864e5).toISOString().slice(0,10),on=!!seen[iso];if(on)n++;
+    dots+='<i class="'+(on?'on':'')+(i===0?' now':'')+'"></i>';}
+  var k=Math.min(4,n);
+  return '<div class="pgroad"><div class="pgroad-d" role="img" aria-label="'+esc(t("Weigh-ins in the last two weeks")+": "+n)+'">'+dots+'</div>'
+   +'<p class="pgroad-t"><b class="num">'+k+'</b> '+esc(t("of 4 weigh-ins: the answer comes once there are four, over two weeks."))+'</p></div>';}
 /* This week against the plan's training days, and how many weeks in a row were kept. */
 function weekCard(){
   var wr=weekRun(),now=today(),days={};S.sessions.forEach(function(s){days[s.date]=1;});

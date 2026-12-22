@@ -5684,7 +5684,9 @@ await test("Food on Training is one line that opens Food (owner, 21 Dec), and on
   eq(await ev(page,"[V.tab,S.prefs.foodSeen.k.includes("+JSON.stringify(k)+")]"),["food",true],"it opens Food, and is kept as seen today");
   await tapTab(page,"train");await pause(page,400);
   eq(await page.$$eval('#app [data-k="today"] [data-foodnote="'+k+'"]',a=>a.length),0,"gone from Training");
-});
+/* At a set hour on a set training day, as the food tests beside it: run just after
+   midnight, nothing is behind yet and the day has no food line to test. */
+},{db:seedFuel(),init:clockAtTime(2026,11,17,16,30)});
 await test("The timed food note can be hidden for today (owner, 24 Nov): its × on Training or Food takes it off both, with Undo; what is behind for the hour stays; tomorrow it is back",async page=>{
   let f=await fuelOf(page);
   eq(f.kinds[0],"before","the before-training note, to begin with");
