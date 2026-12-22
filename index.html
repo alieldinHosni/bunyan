@@ -3128,6 +3128,31 @@ details[open]>summary .as-chev{transform:rotate(90deg)}
   color:var(--sub);font-variant-numeric:tabular-nums}
 .wu-rs b{color:var(--text);font-weight:700}
 .wu-rs.work{background:var(--accent-tint);border-color:var(--accent-edge)}
+/* 3.59: the ramp drawn as steps up to the working weight (warmup.js rampSteps). */
+.wu-ramp2{flex-wrap:nowrap;align-items:flex-end;gap:var(--s2)}
+.wu-ramp2 .wu-rs{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:0;border:0;background:none;
+  font-size:12px;text-align:center;white-space:nowrap}
+.wu-ramp2 .wu-rs i{display:block;width:100%;height:calc(56px * var(--f));border-radius:var(--r1) var(--r1) 0 0;background:var(--bar-track);
+  transform-origin:bottom;animation:barRise var(--m-data) var(--e-standard) both}
+.wu-ramp2 .wu-rs.work i{background:var(--accent)}
+@keyframes barRise{from{transform:scaleY(0)}to{transform:none}}
+.wu-stairw{display:flex;align-items:center;gap:var(--s3)}
+.wu-stairw .wu-note{margin:0}
+.wu-stairs{flex:none;width:56px;height:32px}
+.wu-stairs path{fill:none;stroke:var(--sub);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wu-stairs .wu-st-f{fill:var(--accent);stroke:var(--accent);stroke-width:1.4}
+/* The day's muscles on the figure, at the header's end. */
+.wu2{position:relative}
+.wu-fig{position:absolute;inset-inline-end:var(--s1);top:var(--s2);display:flex;gap:2px;pointer-events:none;z-index:1}
+.wu-fig .bmap{width:38px;height:76px}
+.wu2:has(.wu-fig) .wu-head .sub{padding-inline-end:84px}
+/* The pulse step's heartbeat, running while its timer does. */
+.wu-ecg{margin-inline-start:auto;width:72px;height:18px;flex:none}
+.wu-ecg path{fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.wu-pcard:has(.wu-hold.timing) .wu-ecg path{opacity:1;stroke-dasharray:40 60;animation:ecgRun calc(var(--m-reveal) * 4) linear infinite}
+@keyframes ecgRun{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+[dir="rtl"] .stg-dose .tg-r{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.wu-pcard .wu-ecg path,.wu-ramp2 .wu-rs i{animation:none}}
 .wu-note{margin:6px 2px 0;font-size:12.5px;line-height:1.45;color:var(--dim)}
 .wu-why{margin:16px 2px 14px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;line-height:1.5;color:var(--dim)}
 /* The warm-up as cards (js/ui/views/warmup.js vWarm): a header with its progress, one
@@ -4474,6 +4499,18 @@ html[data-palette] .sess .wexl.stg{margin-bottom:var(--s2)}
 .stg-dose b{color:var(--text);font-weight:700}
 p.stg-dose{text-decoration:none;min-height:0}
 .stg-b{display:flex;gap:var(--s2);margin-top:auto}
+/* The dose drawn (3.59): the tempo as the rep's path, the reserve as reps kept back. */
+.stg-dose .dz{white-space:nowrap}
+.stg-dose .tg{display:inline-block;vertical-align:-1px;margin-inline-start:6px;overflow:visible}
+.stg-dose .tg path{fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stg-dose .tg-r circle{fill:var(--sub)}
+.stg-dose .tg-r circle.tg-o{fill:none;stroke:var(--accent);stroke-width:1.2}
+/* What it works: the figure at the stage's top end, beside the name and the set, the
+   main muscle lit; the dose line keeps the full width under it. */
+.wexl.stg.stg-solo:has(.stg-mu){position:relative}
+.stg-solo:has(.stg-mu) .ex-name,.stg-solo:has(.stg-mu) .wexl-s{padding-inline-end:64px}
+.stg-mu{position:absolute;inset-inline-end:0;top:0;width:56px;height:56px;pointer-events:none}
+.stg-mu .bmap{width:56px;height:56px;display:block}
 /* Next, under the set list. */
 .wexl-nxw .wexl-nx{margin:0;width:100%}
 .sess .sl-note{margin:0;color:var(--sub);font-size:14px;line-height:1.45}

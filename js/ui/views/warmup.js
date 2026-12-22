@@ -12,11 +12,12 @@ import {t, tm} from "../../i18n/dict.js";
 import {exName} from "../../i18n/exnames.js";
 import {barKg, recommend} from "../../engine/formulas.js";
 import {cooldownFor, warmupFor} from "../../engine/warmup.js";
-import {S} from "../../state.js";
+import {S, travelGear} from "../../state.js";
 import {fmtW} from "../../units.js";
 import {esc, num} from "../../util.js";
 import {V} from "../view.js";
 import {holdLabel, holdState} from "../hold.js";
+import {bodyView} from "../../data/bodymap.js";
 
 var TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>';
@@ -34,8 +35,12 @@ function fixOf(){
   var f=(S.profile||{}).faults||[];if(!f.length)return null;
   var lim=limitsOf(S.profile);
   return correctiveFor(f,{avoid:function(n){return avoids(n,lim);}});}
+/* Where you train (the assessment's answer, or travel mode's kit while away) and your
+   limits decide what the warm-up asks for, as they decide the plan. */
 function warmOf(a){
-  return warmupFor(a.entries,{work:workKg,gear:S.gear||null,bar:barKg(),fix:fixOf()});}
+  var lim=limitsOf(S.profile);
+  return warmupFor(a.entries,{work:workKg,gear:travelGear()||S.gear||null,bar:barKg(),fix:fixOf(),
+    limits:lim,avoid:function(n){return avoids(n,lim);}});}
 
 /* The warm-up shows before the first set of a session, unless it is switched off;
    from the ⋯ menu it shows whenever asked for. */
@@ -50,7 +55,7 @@ function faultWords(ids){
   var m={};FAULTS_ASK.forEach(function(x){m[x[0]]=x[1];});
   return ids.filter(function(i){return m[i];}).map(function(i){return t(m[i]).toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ");}
 function muscles(list){
-  return list.map(function(m){return tm(m).toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ");}
+  return list.map(function(m){return tm(m).trim().toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ");}
 
 function doseOf(d){
   if(d.sec)return d.sec+" "+t("s")+(d.side?" "+t("/ side"):"");
@@ -75,10 +80,25 @@ function row(key,name,dose,secs,side,done,tickAttr){
      +PLAY+'<span class="hold-l">'+esc(holdLabel(key,secs))+'</span></button>':'')
    +'</div>';}
 
+/* The pulse step's heartbeat: a trace that runs while its timer does. */
+var ECG='<svg class="wu-ecg" viewBox="0 0 96 24" aria-hidden="true" focusable="false"><path pathLength="100" d="M0 14h22l4-6 4 6h8l3 6 5-18 5 22 3-10h10l4-5 4 5h24"/></svg>';
+/* The ramp-up as what it is: steps climbing to the working weight, each bar as tall as
+   its share of that weight. With no weights known yet, the steps alone. */
+function rampSteps(sets,work){
+  var top=num(work)||Math.max.apply(null,sets.map(function(s){return num(s.w);}).concat([1]));
+  return sets.map(function(s){var f=Math.max(.14,Math.min(1,num(s.w)/top));
+      return '<span class="wu-rs"><i aria-hidden="true" style="--f:'+f.toFixed(2)+'"></i><b>'+esc(fmtW(s.w))+'</b> × '+s.r+'</span>';}).join("")
+   +'<span class="wu-rs work"><i aria-hidden="true" style="--f:1"></i>'+esc(t("then"))+' <b>'+esc(fmtW(work))+'</b></span>';}
+var STAIRS='<svg class="wu-stairs" viewBox="0 0 72 40" aria-hidden="true" focusable="false"><path d="M2 38h16v-10h16v-10h16v-10h20"/><path class="wu-st-f" d="M62 8V1l7 3-7 3"/></svg>';
+
 var PULSE={
   gym:"Easy bike, rower or a brisk walk. Breathing harder, still able to talk.",
+  gymBack:"Easy recumbent bike, the seat with a back, or a brisk walk. Breathing harder, still able to talk.",
+  gymLow:"Easy bike or elliptical, nothing that lands hard. Breathing harder, still able to talk.",
   home:"March or jog on the spot, then a few jumping jacks. Breathing harder, still able to talk.",
-  run:"Walk briskly, then jog easily. Breathing harder, still able to talk."};
+  homeLow:"March on the spot, then step side to side, no jumping. Breathing harder, still able to talk.",
+  run:"Walk briskly, then jog easily. Breathing harder, still able to talk.",
+  walk:"Walk, easy at first, then brisk. Breathing harder, still able to talk."};
 
 /* The warm-up: a short header with how far along it is, then one card per step (the
    pulse, the moves, the ramp-up sets), and Start pinned at the bottom with what comes
@@ -93,6 +113,9 @@ function vWarm(a){
    /* The warm-up's picture: the runner on the steps, behind the header (the workout's
       ground is flat, so it lives in the card). */
    +'<div class="wu-art" aria-hidden="true"></div>'
+   /* What the day trains, lit on the figure, front and back: what the drills warm up. */
+   +(w.focus.length?'<div class="wu-fig" aria-hidden="true">'+(function(){var lit={};w.focus.forEach(function(m){lit[m]="p";});
+      return bodyView(lit,"f","","","wu-fb")+bodyView(lit,"b","","","wu-fb");})()+'</div>':'')
    +'<div class="wu-head"><span class="shk">'+t("Before you start")+' · '+t("About {n} min").replace("{n}",w.min)+'</span>'
    +'<h1>'+t("Warm-up")+'</h1>'
    +(w.focus.length?'<p class="sub">'+esc(t("for {m}").replace("{m}",muscles(w.focus)))+'</p>':'')
@@ -101,7 +124,7 @@ function vWarm(a){
   var step=0;
   /* 1. Pulse: timed as a whole, so it can run while you get on the bike. */
   var phs=holdState(pk);
-  h+='<div class="wu-step wu-card"><div class="wu-sh"><b>'+(++step)+'</b><span>'+t("Raise your pulse")+'</span></div>'
+  h+='<div class="wu-step wu-card wu-pcard"><div class="wu-sh"><b>'+(++step)+'</b><span>'+t("Raise your pulse")+'</span>'+ECG+'</div>'
    +'<div class="wu-row wu-pulse'+(done[pk]?' did':'')+'" data-k="wp">'
    +'<button class="wu-tick" data-wutick="'+pk+'" aria-pressed="'+(done[pk]?"true":"false")+'" aria-label="'+esc(t("Done")+": "+t("Raise your pulse"))+'">'+TICK+'</button>'
    +'<button class="wu-ex wu-txt" data-wutick="'+pk+'" aria-hidden="true" tabindex="-1">'+esc(t(PULSE[w.pulse.how]))+'</button>'
@@ -131,13 +154,11 @@ function vWarm(a){
     h+='<div class="wu-step wu-card"><div class="wu-sh"><b>'+(++step)+'</b><span>'
      +esc(t("Ramp up to {ex}").replace("{ex}",exName(w.ramp.name)))+'</span></div>';
     if(w.ramp.sets.length)
-      h+='<div class="wu-ramp">'+w.ramp.sets.map(function(s){
-          return '<span class="wu-rs"><b>'+esc(fmtW(s.w))+'</b> × '+s.r+'</span>';}).join("")
-       +'<span class="wu-rs work">'+esc(t("then"))+' <b>'+esc(fmtW(w.ramp.work))+'</b></span></div>'
+      h+='<div class="wu-ramp wu-ramp2">'+rampSteps(w.ramp.sets,w.ramp.work)+'</div>'
        /* Logged where they are done (owner, 27 Oct): Start puts them on the lift as
           warm-up rows (W), their weights filled in. */
        +'<p class="wu-note">'+esc(t("Start the workout and they're on {ex} as warm-up sets (W), filled in.").replace("{ex}",exName(w.ramp.name)))+'</p>';
-    else h+='<p class="wu-note">'+t("Build up over two or three lighter sets to your first working weight.")+'</p>';
+    else h+='<div class="wu-stairw">'+STAIRS+'<p class="wu-note">'+t("Build up over two or three lighter sets to your first working weight.")+'</p></div>';
     h+='<details class="wu-why"><summary>'+t("Why")+'</summary>'
      +'<p>'+t("Lighter sets, short rests, nothing near failure. They get you ready, and count for nothing in volume or records.")
      +(w.moreLifts?' '+t("Each big lift after it: one lighter set of five first."):'')+'</p>'

@@ -1,4 +1,4 @@
-import {canSkipStab, phaseDose, phaseOf, seqFor, supersetsFor} from "../phase.js";
+import {canSkipStab, doseKind, phaseDose, phaseOf, seqFor, supersetsFor} from "../phase.js";
 
 /* The book's phases (js/knowledge/phases.js): everyone starts at 1, then 2, then the goal's. */
 function run(t){
@@ -14,6 +14,13 @@ function run(t){
   t.eq(phaseDose({sets:3,lo:8,hi:12,rest:120},phaseOf(2,{goal:"gain"}),true).rest,120,"phase 2's superset rest is not put on a lift done alone");
   t.eq([phaseDose({sets:3,lo:8,hi:12,rest:120},p4,true).rest,phaseDose({sets:3,lo:8,hi:12,rest:120},p4,false).rest],[180,120],"maximal strength: 3–5 min on the multi-joint lifts (the book's), the rest as planned");
   t.eq(phaseDose({sets:3,lo:8,hi:12,rest:150},phaseOf(1,{goal:"gain"}),true).rest,90,"phase 1: rest no longer than 90 s");
+  /* Not one dose for every exercise (owner, 22 Dec): the book doses core work, the less
+     stable exercise and, in the heavy phases, single-joint lifts on their own. */
+  var p2=phaseOf(2,{goal:"gain"}),D=function(ph,c,k){var e=phaseDose({sets:3,lo:8,hi:12,rest:90},ph,c,k);return [e.lo,e.hi,(String(e.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/)||[""])[0]];};
+  t.eq([D(p2,true,""),D(p2,false,"stab"),D(p2,false,"core")],[[8,12,"2-0-2-0"],[8,12,"4-2-1-1"],[8,12,"2-0-2-0"]],"phase 2: the lift moderate, the single-leg one slow, core 8–12 moderate");
+  t.eq([D(p1,false,"core"),D(phaseOf(3,{goal:"gain"}),true,""),D(phaseOf(3,{goal:"gain"}),false,"core")],[[12,20,"4-2-1-1"],[6,12,"2-0-2-0"],[8,12,"2-0-2-0"]],"phase 1 core 12–20 slow; phase 3 lifts 6–12, its core 8–12 (as phase 2)");
+  t.eq([D(p4,true,""),D(p4,false,""),D(p4,true,"core")],[[1,5,"X-X-X-X"],[6,12,"2-0-2-0"],[8,12,"2-0-2-0"]],"maximal strength: explosive 1–5 on the big lifts only; a curl keeps the growth tempo; core its own");
+  t.eq([doseKind("Single-Leg Calf Raise",""),doseKind("3/4 Sit-Up","core"),doseKind("Barbell Squat","squat")],["stab","core",""],"which part of the workout");
   /* Experienced lifters may skip stabilisation; nobody else, and not with a condition. */
   t.eq([seqFor({goal:"gain",level:"experienced",skipStab:true}),seqFor({goal:"gain",level:"some",skipStab:true}),seqFor({goal:"gain",level:"advanced",skipStab:true,conds:["diabetes"]})],
     [[2,3],[1,2,3],[1,2]],"skipping stabilisation: the experienced lifter's choice only");

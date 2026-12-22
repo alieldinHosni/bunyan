@@ -53,6 +53,16 @@ function seqBook(p,tr,novice){
 
 function rng(r){return r&&typeof r==="object"&&r.min!=null?{min:+r.min,max:+r.max}:null;}
 function tempoOf(v){var t=v.tempo;if(!t)return "";if(typeof t==="string")return t;return t.strengthExercise||"";}
+/* A phase's own section, or the one it says it shares ("as phase 2"). */
+function sectionOf(n,key){
+  for(var i=0;i<4;i++){var V=PHASE_VARIABLES.filter(function(x){return x.phase===n;})[0]||{},v=V[key];
+    if(v&&typeof v==="object")return v;
+    var m=typeof v==="string"&&v.match(/phase (\d)/);if(!m)return null;n=+m[1];}
+  return null;}
+/* The core section's dose for a phase (activation.core): 12–20 slow in phase 1, 8–12
+   moderate in 2 to 4, explosive in 5. */
+function coreOf(n){var a=sectionOf(n,"activation"),c=a&&a.core;if(!c)return null;
+  return {reps:rng(c.reps),sets:rng(c.sets),tempo:c.tempo||""};}
 
 /* The phase a block runs: the sequence in turn, from the first block on. */
 function phaseOf(block,p){
@@ -60,17 +70,29 @@ function phaseOf(block,p){
   var P=PHASES.filter(function(x){return x.phase===n;})[0]||{},V=PHASE_VARIABLES.filter(function(x){return x.phase===n;})[0]||{},R=V.resistance||{};
   var reps=rng(R.reps)||(R.reps&&rng(R.reps.strength))||null;
   var rest=R.rest&&R.rest.s?+R.rest.s.max:(R.rest&&R.rest.betweenPairsS?+R.rest.betweenPairsS.max:0);
+  var T3=(PHASE_VARIABLES.filter(function(x){return x.phase===3;})[0]||{}).resistance||{};
   return {n:n,id:P.id||"",name:P.name||"",seq:seq,reps:reps,sets:rng(R.sets),restMax:rest||0,tempo:tempoOf(R),
+    stabTempo:R.tempo&&typeof R.tempo==="object"?R.tempo.stabilityExercise||"":"",core:coreOf(n),growTempo:tempoOf(T3),
     progressBy:P.progressBy||"",purpose:P.purpose||""};}
 
-/* A planned exercise as the phase has it: the phase's reps and its sets range. Phases 4
-   and 5 put their heavy range (1–5) on the multi-joint lifts only; a single-joint lift
-   there keeps the growth range (phase 3's), our choice: five-rep curls are not what the
-   book's heavy phases are about. Rest no longer than the phase allows. */
-function phaseDose(e,ph,compound){
+/* A planned exercise as the phase has it. The book doses each part of the workout on
+   its own (PHASE_VARIABLES), so not every exercise gets the resistance section's numbers
+   (owner, 22 Dec: "accurate and not standardized for all the exercises"):
+   - kind "core": a core exercise takes the phase's core section (activation.core):
+     its reps, sets and tempo. Phase 1: 12–20 at 4-2-1-1; phases 2–4: 8–12 at 2-0-2-0.
+   - kind "stab": an exercise on one leg or an unstable surface is, in phase 2, the book's
+     stability exercise: its tempo is the slow one (4-2-1-1), the stable lift's moderate.
+   - Phases 4 and 5 put their heavy range (1–5) and explosive tempo on the multi-joint
+     lifts only; a single-joint lift there keeps the growth range and tempo (phase 3's),
+     our choice: five-rep explosive curls are not what the book's heavy phases are about.
+   Rest no longer than the phase allows. */
+function phaseDose(e,ph,compound,kind){
   if(!ph||!ph.reps)return e;
-  var r=ph.reps,s=ph.sets;
-  if(ph.n>=4&&!compound){r={min:6,max:12};s={min:3,max:6};}
+  var r=ph.reps,s=ph.sets,tp=ph.tempo;
+  var core=kind==="core"&&ph.core&&ph.core.reps?ph.core:null;
+  if(core){r=core.reps;s=core.sets||s;tp=core.tempo||tp;}
+  else if(ph.n>=4&&!compound){r={min:6,max:12};s={min:3,max:6};tp=ph.growTempo||tp;}
+  else if(kind==="stab"&&ph.stabTempo)tp=ph.stabTempo;
   e.lo=r.min;e.hi=r.max;
   if(s){e.sets=Math.max(s.min,Math.min(s.max,+e.sets||s.min));}
   /* Phase 2's short rest is the rest after a superset, which the plan does not build: not
@@ -79,10 +101,13 @@ function phaseDose(e,ph,compound){
   /* The heavy phases' rest is the book's for the adaptation (acute-variables.js
      BY_ADAPTATION): maximal strength and power 3–5 min, "more effective and safer for
      multi-joint lifts", ATP taking about 4 min to come back. On the multi-joint lifts. */
-  var AD=compound?ADAPT_REST[ph.n]:null;
+  var AD=compound&&!core?ADAPT_REST[ph.n]:null;
   if(AD&&AD.min)e.rest=Math.max(AD.min,Math.min(AD.max||AD.min,+e.rest||AD.min));
-  e.phase=ph.n;if(ph.tempo)e.tempo=ph.tempo;
+  e.phase=ph.n;if(tp)e.tempo=tp;
   return e;}
+/* Which part of the book's workout an exercise belongs to, for phaseDose. */
+var STAB_RE=/\b(single|one)[- ]?leg(ged)?\b|pistol|bosu|stability ball|swiss ball|exercise ball|bottoms?[- ]up/i;
+function doseKind(name,move){return move==="core"?"core":STAB_RE.test(String(name||""))?"stab":"";}
 
 /* Phase 2 is supersets (PHASE_VARIABLES[2].supersets, 13.3): a stable strength exercise,
    then straight away a less stable one with the same joint actions, slow. Of the book's
@@ -105,4 +130,4 @@ function supersetsFor(exs,ok){
       used[pr[1]]=1;out.push({after:i,name:pr[1]});break;}});
   return out;}
 
-export {canSkipStab, phaseDose, phaseOf, seqFor, supersetsFor};
+export {canSkipStab, doseKind, phaseDose, phaseOf, seqFor, supersetsFor};
