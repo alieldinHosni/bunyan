@@ -6974,3 +6974,19 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - The assessment's question has a search over the whole library (assess.js liftFind, liftHits), English and
   Arabic; one lift, or all a search finds (up to 100). What is left out (`S.skip`, the coach's "never suggest"
   too) is shown first, so the draft holds the whole list now, not only the eight offered.
+
+## The answers, followed (3.88, owner 22 Dec: "accurately executed … affects the app reputation")
+
+- **Lifts left out** (`S.skip`) are a limit like a sore spot: `limitsOf` adds "skip", so every chooser that asks
+  `avoids` keeps off them. Before, only the builder and quick workouts did. Search reads "push-up" and "pushups" as one.
+- **What a food holds** (mealplan.js `holds`, ALSO, NOTIN): by dish, for all 568 foods, not by id. A food added to
+  foods.json goes there when its id does not say what is in it. The plan check's `meals-not` flags a saved plan.
+- **Ready-made splits** are laid on the days given (`onWeek`, `layOut`); a split those days cannot hold is not offered.
+  What to bring up is in them too (`bringUp`, `e.bring`). Jumps leave them for a health question.
+- **Every answer moves something** (engine/test/answers.test.js holds this): `statusOf` (time off: lower until 12
+  workouts, `profile.back`), `recoverOf` (sleep and stress: a step inside the range), health questions through
+  `rulesFor` (10–15 reps, four left), powder (a shake for a snack). Anything that sets or judges volume asks statusOf.
+- `setupChange` also watches focus, fixed days, health, conditions and being back.
+- Foods liked: the plates that serve them first. Meals: shrink under a plate's least when over, leaner protein, honest
+  note when what is left out leaves protein short (strict vegan with no soy or beans).
+- To audit again: random answers through `A.preview`, every split; see the test for the checks.

@@ -779,7 +779,7 @@ function planBusy(){
   if(e.sets.length)return say(fill(t("You've logged sets on {ex}, so it stays. Tell me when you're on the next one."),{ex:exName(e.name)}));
   var p=S.profile||{},mus=muscleOfName(e.name),mv=movementOfEx(e.name),te=(exRec(e.name)||{}).e,inToday={};
   a.entries.forEach(function(x){inToday[x.name]=1;});
-  var alts=LIB.filter(function(l){var n=l[0];return l[1]===mus&&!inToday[n]&&pickable(n)&&!isActivity(n)&&usable(n,S.gear)&&!avoids(n,p.limits||[]);})
+  var alts=LIB.filter(function(l){var n=l[0];return l[1]===mus&&!inToday[n]&&pickable(n)&&!isActivity(n)&&usable(n,S.gear)&&!avoids(n,limitsOf(p));})
     .map(function(l){var s=(movementOfEx(l[0])===mv?3:0)+(l[2]!==te?2:0)+(isCompoundName(l[0])===isCompoundName(e.name)?1:0)+(isFav(l[0])?1:0);return {n:l[0],s:s,eq:l[2]};})
     .sort(function(x,y){return y.s-x.s||x.n.length-y.n.length;}).slice(0,4);
   if(!alts.length)return say(fill(t("Nothing else in the library trains {m} with what you have. Wait it out, or skip {ex} today."),{m:t(mus).toLowerCase(),ex:exName(e.name)}));

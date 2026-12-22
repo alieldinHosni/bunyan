@@ -3,7 +3,7 @@
    reset. */
 import {noteSetup} from "../../engine/solve.js";
 import {BACKUP_SNOOZE} from "../../engine/formulas.js";
-import {styleToggle} from "../../engine/mealplan.js";
+import {AVOID_OPTS, styleToggle} from "../../engine/mealplan.js";
 import {weekStart} from "../../engine/schedule.js";
 import {friends, saveFriends} from "../../engine/share.js";
 import {decodePlan, encodePlan, packPlan} from "../../engine/planshare.js";
@@ -153,7 +153,8 @@ function register(){
     else if(k[0]==="diet"&&/^(any|veg|pesc|vegan)$/.test(k[1]))S.prefs.diet=k[1];
     else return;
     saveDB();render();return;});
-  key("navoid",function(D){if(!/^(dairy|eggs|fish|nuts|gluten)$/.test(D.navoid))return;
+  /* Every kind the list shows (3.88: only the first five were taken, the rest did nothing). */
+  key("navoid",function(D){if(!AVOID_OPTS.some(function(g){return g[1].some(function(x){return x[0]===D.navoid;});}))return;
     var l=S.prefs.avoid=(S.prefs.avoid||[]).slice(),i=l.indexOf(D.navoid);
     if(i>=0)l.splice(i,1);else l.push(D.navoid);saveDB();render();return;});
   /* A feature turned on or off for Simple mode only (js/engine/feat.js). */

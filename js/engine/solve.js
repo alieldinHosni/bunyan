@@ -17,6 +17,7 @@
    and offers the week for how things are now.
 
    Nothing here writes to S except applySolution and adaptWeek. */
+import {statusOf} from "../coach/landmarks.js";
 import {t, tm} from "../i18n/dict.js";
 import {isActivity} from "../data/activities.js";
 import {goalOf} from "../data/goals.js";
@@ -30,7 +31,7 @@ import {frequency} from "./kb.js";
 import {macroTargets} from "./formulas.js";
 
 function copy(x){return JSON.parse(JSON.stringify(x));}
-function levelOf(p){return LEVELS[p.level]?p.level:"some";}
+function levelOf(p){return statusOf(p);}
 /* Each judged muscle's sets, which are short, and by how much in all. */
 function measure(prog,p){
   var vc=volumeCheck(prog,levelOf(p),goalOf(p.goal).train),by={},low=[],high=0,gap=0;
@@ -133,7 +134,7 @@ function causeSays(sol,p){
 function install(prog,how,p,gear){
   S.profile=p;S.gear=gear;
   prog.meta=Object.assign({},prog.meta,{setup:setupOf(p,gear)});
-  if(how==="build"){addProgram(prog,true);rebase("train",true);S.plannedWeekly=(LEVELS[p.level]||LEVELS.some).weekly;}
+  if(how==="build"){addProgram(prog,true);rebase("train",true);S.plannedWeekly=(LEVELS[statusOf(p)]).weekly;}
   else{var cur=split();cur.days=prog.days;cur.meta=prog.meta;rebase("train");}}
 function applySolution(id){
   var sol=solve(split(),S.profile||{},S.gear),o=sol&&(sol.options.filter(function(x){return x.id===id;})[0]||(!id&&sol.options[0]));
@@ -157,16 +158,21 @@ function misfits(prog,p,gear){
 function setupChange(){
   var prog=split(),p=S.profile||{};if(!prog||!(prog.days||[]).some(function(d){return d.ex.length;}))return null;
   var was=prog.meta&&prog.meta.setup,now=setupOf(p,S.gear),what=[],bad=was?misfits(prog,p,S.gear):[];
-  if(bad.length)what.push(bad.some(function(n){return !usable(n,S.gear);})?"gear":"limits");
+  if(bad.length)what.push(bad.some(function(n){return !usable(n,S.gear);})?"gear":bad.every(function(n){return avoids(n,["skip"]);})?"skip":"limits");
   if(was&&ownWeek(prog)){
     if(was.train!==now.train)what.push("goal");
-    ["level","days","mins"].forEach(function(k){if(was[k]&&now[k]&&was[k]!==now[k])what.push(k);});}
+    ["level","days","mins"].forEach(function(k){if(was[k]&&now[k]&&was[k]!==now[k])what.push(k);});
+    /* The rest of the answers a week is built on (3.88: only these six were watched): back
+       from time off, what to bring up, the days fixed, health. A week that kept no record
+       of them is not judged. */
+    if(was.status&&was.status!==now.status&&what.indexOf("level")<0)what.push(was.level===now.level&&now.status===now.level?"back":"level");
+    ["focus","wd","health","conds"].forEach(function(k){if(was[k]&&String(was[k])!==String(now[k]))what.push(k);});}
   return what.length?{what:what,out:bad}:null;}
 /* The week for how things are now. Only exercises that no longer fit: each swapped for its
    closest that does (the rest of the week, and its history, stays). Else, built again. */
 function adaptWeek(){
   var ch=setupChange(),prog=split(),p=S.profile;if(!ch)return null;
-  if(ch.what.every(function(w){return w==="gear"||w==="limits";})){
+  if(ch.what.every(function(w){return w==="gear"||w==="limits"||w==="skip";})){
     var l=limitsOf(p),n=0;
     prog.days.forEach(function(d){var taken={};d.ex.forEach(function(e){taken[e.name]=1;});
       d.ex=d.ex.filter(function(e){

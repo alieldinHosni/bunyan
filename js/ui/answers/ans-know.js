@@ -7,7 +7,7 @@ import {exName, planName} from "../../i18n/exnames.js";
 import {goalOf} from "../../data/goals.js";
 import {isActivity} from "../../data/activities.js";
 import {fold} from "../../coach/intent.js";
-import {LANDMARKS} from "../../coach/landmarks.js";
+import {LANDMARKS, statusOf} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {weeklySets} from "../../engine/volume.js";
 import {weeklyVolume} from "../../engine/stats.js";
@@ -53,7 +53,7 @@ function aKRest(a){
   if(k.adaptation==="maximal_strength")n(a,t("Three to five minutes suits the big multi-joint lifts best."));
   return src(a,k.src);}
 function aKFreq(a){
-  var f=KB.frequency(S.profile.level),sp=split(),days=sp.days.filter(function(d){return d.ex.length;}).length;
+  var f=KB.frequency(statusOf(S.profile)),sp=split(),days=sp.days.filter(function(d){return d.ex.length;}).length;
   p(a,(f.per.min!=null?fill(t("At your level, {per} sessions a week."),{per:range(f.per)})
     :fill(t("At your level, {a} sessions a week full-body, or {b} on a split."),{a:f.per.totalBody,b:f.per.split}))+(days?" "+fill(t(days===1?"Your program has 1 training day.":"Your program has {n} training days."),{n:days}):""));
   n(a,t("Leave at least a day between sessions that work the same muscles."));
@@ -67,7 +67,7 @@ function aKVolume(a,q){
   /* A goal that isn't about muscle size has no weekly floor (js/coach/landmarks.js
      rangeFor): its sets are set per exercise, by the textbook's table for the goal. */
   var G0=goalOf(S.profile.goal),AD0=adaptOf(S.profile.goal);
-  if(!rangeFor(S.profile.level,G0.train)){
+  if(!rangeFor(statusOf(S.profile),G0.train)){
     p(a,fill(t("Your program gives {m} {n} sets a week. Your goal is {g}, not muscle size, so there's no weekly target per muscle: each exercise's sets and rest follow your goal."),
       {m:tm(pick).toLowerCase(),n:plan0,g:t(G0.label).toLowerCase()})
       +(AD0?" "+fill(t("That's {a}–{b} sets an exercise."),{a:AD0.sets.min,b:AD0.sets.max}):""));

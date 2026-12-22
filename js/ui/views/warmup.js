@@ -179,7 +179,7 @@ function vWarm(a){
 /* The cool-down for a finished session, worked out once, at the finish. */
 function coolFor(entries){
   if(!featOn("cool"))return null;
-  return cooldownFor(entries,{});}
+  return cooldownFor(entries,{avoid:function(n){return avoids(n,limitsOf(S.profile));}});}
 
 function coolCard(c){
   if(!c||!c.stretches||!c.stretches.length)return "";

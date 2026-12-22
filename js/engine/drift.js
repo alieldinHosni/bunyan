@@ -21,7 +21,7 @@ import {t, tm} from "../i18n/dict.js";
 import {S, split} from "../state.js";
 import {num} from "../util.js";
 import {rangeFor, JUDGED, weeklySets} from "./volume.js";
-import {ceilingFor} from "../coach/landmarks.js";
+import {ceilingFor, statusOf} from "../coach/landmarks.js";
 import {kcalFloor, lastWeight, proteinTarget, tdee} from "./formulas.js";
 
 function copyDays(prog){return JSON.parse(JSON.stringify((prog&&prog.days)||[]));}
@@ -56,7 +56,7 @@ function trainDrift(){
   if(!lines.length)return null;
   /* What it causes: each judged muscle's weekly sets, the copy against now, read against
      the range for their goal (or what most people recover from, for a goal without one). */
-  var p=S.profile||{},G=goalOf(p.goal),lv=p.level||"some",r=rangeFor(lv,G.train),top=ceilingFor(lv);
+  var p=S.profile||{},G=goalOf(p.goal),lv=statusOf(p),r=rangeFor(lv,G.train),top=ceilingFor(lv);
   var w0=weeklySets({days:b.days,schedule:b.schedule}),w1=weeklySets(prog),hurt=[],note=[];
   JUDGED.forEach(function(m){var a=w0[m]||0,c=w1[m]||0;if(a===c)return;
     if(r&&c<r[0]&&c<a)hurt.push(fill(t("{m}: {a} → {b} sets a week, under the {lo}–{hi} your goal needs"),{m:tm(m).trim(),a:a,b:c,lo:r[0],hi:r[1]}));
@@ -89,7 +89,7 @@ function foodDrift(){
    the goal's range. The newest is returned; null when nothing repeats. */
 function workoutDrift(){
   var prog=split();if(!prog||!prog.days)return null;
-  var p=S.profile||{},G=goalOf(p.goal),r=rangeFor(p.level||"some",G.train),found=null;
+  var p=S.profile||{},G=goalOf(p.goal),r=rangeFor(statusOf(p),G.train),found=null;
   prog.days.forEach(function(d){
     if(found||!(d.ex||[]).length)return;
     var ss=(S.sessions||[]).filter(function(x){return x.dayId===d.id;}).sort(function(a,b){return a.date<b.date?-1:1;}).slice(-3);

@@ -182,6 +182,9 @@ function loadStored(cb){
    so a finished workout is never left only in memory. */
 function recordSession(s){
   S.sessions.unshift(s);
+  /* Back in it (coach/landmarks.js statusOf): after enough workouts since the assessment
+     said "time off", the plan may go back to their own level; the coach offers it. */
+  var pb=S.profile||{};if(pb.back&&pb.lapseAt&&S.sessions.filter(function(x){return x.date>=pb.lapseAt&&(x.entries||[]).length;}).length>=12)pb.back=0;
   if(HIST_IDB)putSession(CUR,s,function(ok){ if(!ok){ HIST_IDB=false; saveDB(); } });
   saveDB();
 }

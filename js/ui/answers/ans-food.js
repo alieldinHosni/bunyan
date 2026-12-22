@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: foods: the rest of today, swaps, what is in one (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {allowed} from "../../engine/mealplan.js";
 import {t} from "../../i18n/dict.js";
 import {act, fill, foods, l, n, p, uiLang} from "./kit.js";
 import {fold} from "../../coach/intent.js";
@@ -66,9 +67,11 @@ var NOSWAP=/^(Beverages|Supplements|Condiments|Sweets)$/,INGREDIENT=/raw|powder|
    rice is not swapped for basmati rice, nor chicken breast for chicken breast cooked. */
 var HOW=/^(cooked|raw|boiled|grilled|fried|baked|roasted|steamed|plain|white|brown|whole|fresh|canned|dried|lean|low|fat|full|skimmed|skim|medium|large|small|with|and|without|egyptian|homemade)$/;
 function keyWords(n){return fold(n).replace(/[^a-z ]/g," ").split(" ").filter(function(w){return w.length>=4&&!HOW.test(w);});}
+/* Within their diet and what they leave out (3.88). */
+function fits(x){var pr=S.prefs||{};return allowed(x,{diet:pr.diet,avoid:pr.avoid||[],powder:true});}
 function swapsFor(f,kcal){
   var mine=keyWords(f.n),r=role(f),pool=(FOODDB||[]).filter(function(x){
-    return x.id!==f.id&&num(x.kcal)>0&&!NOSWAP.test(x.cat||"")&&!isDrink(x)&&!INGREDIENT.test(x.n)&&role(x)===r
+    return x.id!==f.id&&num(x.kcal)>0&&fits(x)&&!NOSWAP.test(x.cat||"")&&!isDrink(x)&&!INGREDIENT.test(x.n)&&role(x)===r
       &&!keyWords(x.n).some(function(w){return mine.indexOf(w)>=0;});});
   var tgt=nutritionFor(f,kcal/num(f.kcal)*(f.per||100));
   var ranked=pool.map(function(x){
@@ -141,7 +144,7 @@ function aSwap(a,q){
     /* No plan to swap within: what closes today's protein gap. */
     var g=S.goals||{},pl=Math.round(num(g.p)-eatenToday(today()).p);
     p(a,t("There's no planned meal left today to swap. These each give about 25 g of protein:"));
-    var picks=(FOODDB||[]).filter(function(f){return role(f)==="p"&&!NOSWAP.test(f.cat||"")&&!isDrink(f)&&!INGREDIENT.test(f.n)&&num(f.p)>=8;})
+    var picks=(FOODDB||[]).filter(function(f){return role(f)==="p"&&fits(f)&&!NOSWAP.test(f.cat||"")&&!isDrink(f)&&!INGREDIENT.test(f.n)&&num(f.p)>=8;})
       .sort(function(x,y){return num(y.p)/num(y.kcal)-num(x.p)/num(x.kcal);});
     var out=[],seen={};
     picks.forEach(function(f){var k=fold(f.n).split(" ")[0];if(out.length>=5||seen[k])return;seen[k]=1;

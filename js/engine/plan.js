@@ -4,14 +4,15 @@ import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, seconda
 import {isActivity} from "../data/activities.js";
 import {place, stepMin} from "./cardio.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
-import {buildWeek, partCandidates} from "./build.js";
+import {buildWeek, candidates, partCandidates} from "./build.js";
+import {focusMuscles, focusParts, works} from "../data/parts.js";
 import {spreadWd} from "./schedule.js";
 import {addProgram, makeProgram, S, saveDB} from "../state.js";
 import {num, uid} from "../util.js";
 import {t} from "../i18n/dict.js";
 import {dayGoals, goalOf, GOALS, goalsOf, trainOf} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, weeklySets} from "./volume.js";
-import {ceilingFor} from "../coach/landmarks.js";
+import {ceilingFor, recoverOf, statusOf} from "../coach/landmarks.js";
 import {rebase} from "./drift.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
 import {fitDose, rulesFor} from "./conditions.js";
@@ -93,9 +94,12 @@ function splitScores(days,level,goal,gear){
    answer. Anything missing from PRESETS() is dropped here, so a stale id can never
    reach the caller — and if nothing survives, that is a bug worth hearing about
    rather than a quiet fallback. */
-function splitCandidates(days,level,goal,gear){
+/* wd: the weekdays fixed, when they are. A split those days cannot hold (a big muscle left
+   out, or trained two days running all week) is not offered while another is. */
+function splitCandidates(days,level,goal,gear,wd){
   var real={};PRESETS().forEach(function(p){real[p.id]=p;});
   var ranked=splitScores(days,level,goal,gear).filter(function(x){return real[x.id];});
+  if(EXDB){var wds=weekdaysOf({days:days,wd:wd||[]}),fit=ranked.filter(function(x){var l=layOut(real[x.id].days,wds);return !l.miss&&l.run<=wds.length;});if(fit.length)ranked=fit;}
   if(!ranked.length)throw new Error("recommendSplit: no candidate exists in PRESETS()");
   return ranked.slice(0,3).map(function(x){
     return {id:x.id,score:x.score,name:real[x.id].name,tag:real[x.id].tag,
@@ -158,8 +162,14 @@ var AVOID={
 var FLOOR_ON=/-SMR|Child's Pose|Ball Leg Curl|Bench Press|Lying|Floor Press|Crunch|Sit-Up|Leg Raise|Bridge|Hip Thrust|Skull|Pullover|Dead Bug|Flye|Decline|Prone|Plank|Push-?Up|Superman|Hyperextension|Back Extension|Mountain Climber|Supine|Handstand/i,
     FLOOR_OFF=/Incline|Seated|Standing|Hanging|Kneeling|Cable|Machine|Captain|Vertical|Wall|Back Flyes - With Bands|Reverse Flyes|Front Leg Raises|Rear Leg Raises|Side Leg Raises|Gorilla|Sled/i;
 AVOID.floor={test:function(n){return FLOOR_ON.test(n)&&(!FLOOR_OFF.test(n)||/Decline|Handstand/i.test(n));}};
-/* What the plan works around: the sore spots they named, and what a condition rules out. */
-function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");return l;}
+/* The lifts they said they won't do (S.skip: the assessment, the coach's "never suggest").
+   A limit like the others (3.88, owner 22 Dec: "highly accurate … if the user doesn't want
+   to do one of the exercises"), so whatever keeps off a sore spot keeps off these too:
+   stand-ins, the volume's top-ups, templates, the warm-up, the picker's best matches. */
+AVOID.skip={test:function(n){return (S.skip||[]).indexOf(n)>=0;}};
+/* What the plan works around: the sore spots they named, what a condition rules out, and
+   the lifts they left out. */
+function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if((S.skip||[]).length)l.push("skip");return l;}
 function avoids(name,limits){
   return (limits||[]).some(function(k){return AVOID[k]&&AVOID[k].test(name);});}
 function usable(name,gear){
@@ -224,9 +234,10 @@ function liftEx(n,sets,lo,hi,rest,extra){
   return e;}
 /* Jumps go first in a session, while fresh: few, quick and fully rested. */
 function plyoFor(d,limits,gear){
+  var can=function(e){return !avoids(e.name,limits);};
   if(lowerDay(d)){
     if(avoids("Jump",limits))return [];
-    return [liftEx("Freehand Jump Squat",3,5,5,90),liftEx("Standing Long Jump",3,3,3,90)];}
+    return [liftEx("Freehand Jump Squat",3,5,5,90),liftEx("Standing Long Jump",3,3,3,90)].filter(can);}
   /* The ball only for someone who has one (the assessment's audit, 21 Dec). */
   if(avoids("Plyo Push-up",limits))return usable("Medicine Ball Chest Pass",gear)&&!avoids("Medicine Ball Chest Pass",limits)?[liftEx("Medicine Ball Chest Pass",3,6,6,60)]:[];
   return [liftEx("Plyo Push-up",3,5,5,90)];}
@@ -241,10 +252,11 @@ function condFor(gear,limits){
   return [{name:name,muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:12,rpe:7}];}
 /* Mobility to finish: one moving drill and one hold, for the half of the body the
    day worked. Timed holds are seconds, per side where one-sided. */
-function mobFor(d){
-  return lowerDay(d)
+function mobFor(d,limits){
+  return (lowerDay(d)
     ?[liftEx("World's Greatest Stretch",2,5,5,30,{side:true}),liftEx("Pigeon Stretch",2,45,45,30,{timed:true,side:true})]
-    :[liftEx("Thoracic Rotation",2,8,8,30,{side:true}),liftEx("Overhead Lat Stretch",2,45,45,30,{timed:true,side:true})];}
+    :[liftEx("Thoracic Rotation",2,8,8,30,{side:true}),liftEx("Overhead Lat Stretch",2,45,45,30,{timed:true,side:true})])
+    .filter(function(e){return !avoids(e.name,limits);});}
 
 /* Minutes a day takes: each set and its rest, cardio by its minutes. */
 function dayMinutes(d){
@@ -272,9 +284,12 @@ function adaptOf(goal){var id=ADAPT[goalOf(goal).train];
 function within(v,r){return r?Math.max(num(r.min),Math.min(num(r.max)||v,v)):v;}
 function shapePlan(plan,p,gear){
   var AD=adaptOf(p.goal);
-  var L=LEVELS[p.level]||LEVELS.some,T=trainOf(p.goal),limits=limitsOf(p),R=rulesFor(p);
+  var L=LEVELS[statusOf(p)],T=trainOf(p.goal),limits=limitsOf(p),R=rulesFor(p);
   var budget=Math.max(25,(num(p.mins)||60)-8);   /* the warm-up takes about eight */
-  var tired=num(p.sleep)>0&&num(p.sleep)<6;
+  var tired=recoverOf(p)===-1;
+  /* A health question ticked in the assessment, or a condition: no jumps, no intervals
+     (engine/conditions.js, which holds the effort and the reps too). */
+  var screened=!!(R&&R.noPlyo);
   var swaps=[];KEEP=[];MAINS=[];
   /* Nordic curls and pistols are not a stand-in for someone in their first years. */
   SKILLED=p.level==="experienced"||p.level==="advanced";SUBS={};
@@ -291,6 +306,11 @@ function shapePlan(plan,p,gear){
     if(multi)d.goal=gk;else delete d.goal;
     var taken={};d.ex.forEach(function(e){taken[e.name]=1;});
     d.ex=d.ex.map(function(e){
+      /* A template's own jumps go the same way: the squat without the jump. */
+      if(screened&&JUMPY.test(e.name)){
+        var calm=["Bodyweight Squat","Butt Lift (Bridge)"].filter(function(n){return LOWERM[muscleOf(e.name)]&&!taken[n]&&!avoids(n,limits);})[0];
+        if(!calm)return null;
+        swaps.push([e.name,calm]);taken[calm]=1;var q=JSON.parse(JSON.stringify(e));q.name=calm;q.muscle=muscleOf(calm);delete q.exId;q.lo=10;q.hi=15;return q;}
       if(isActivity(e.name)||(usable(e.name,gear)&&!avoids(e.name,limits)))return e;
       var n=standIn(e.name,gear,limits,taken);
       if(!n)return null;
@@ -320,20 +340,25 @@ function shapePlan(plan,p,gear){
         e.rest=main?within(e.rest,AD.restS):Math.min(e.rest,num(AD.restS&&AD.restS.max)||e.rest);
         if(AD.restS&&e.rest<num(AD.restS.min)&&ADAPT[goalOf(gk).train]==="stabilization_endurance")e.rest=num(AD.restS.min);}
       });
-    /* A health question ticked in the assessment (the PAR-Q+ topics): low and moderate
-       effort only until a professional clears it, so no jumps and no intervals. */
-    var screened=(p.health||[]).length>0||!!(R&&R.noPlyo);
-    var extra=T.add==="plyo"&&!screened?plyoFor(d,limits,gear):T.add==="cond"&&!screened?condFor(gear,limits):T.add==="mob"?mobFor(d):[];
+    var extra=T.add==="plyo"&&!screened?plyoFor(d,limits,gear):T.add==="cond"&&!screened?condFor(gear,limits):T.add==="mob"?mobFor(d,limits):[];
     keep=keep.concat(extra);
     d.ex=T.add==="plyo"?extra.concat(d.ex):d.ex.concat(extra);
     KEEP=KEEP.concat(keep);});
   balance(plan,p,gear,budget,T);
+  /* The half steps of recovery (landmarks.js recoverOf): one set less on each day's last
+     accessory for six to seven hours of sleep, one more on its first for low stress and
+     full nights, where the day has the time (3.88: neither answer moved anything). */
+  var rec=recoverOf(p);
+  if(rec===-0.5||rec===1)plan.days.forEach(function(d){
+    var ac=d.ex.filter(function(e){return MAINS.indexOf(e)<0&&KEEP.indexOf(e)<0&&!isActivity(e.name)&&!e.timed&&!TIMED.test(e.name)&&(rec===1?e.sets<4:e.sets>2);});
+    if(!ac.length)return;var x=rec===1?ac[0]:ac[ac.length-1];
+    x.sets+=rec===1?1:-1;if(rec===1&&dayMinutes(d)>budget+5)x.sets--;});
   /* Over time: drop the last accessory, then a set from each, never a main lift
      or the goal's additions. */
   plan.days.forEach(function(d){
     var guard=0;
     while(d.ex.length&&dayMinutes(d)>budget+5&&guard++<30){
-      var acc=d.ex.filter(function(e){return KEEP.indexOf(e)<0&&!isActivity(e.name)&&!isCompound(e.name)&&!e.timed&&!TIMED.test(e.name);});
+      var acc=d.ex.filter(function(e){return KEEP.indexOf(e)<0&&!e.bring&&!isActivity(e.name)&&!isCompound(e.name)&&!e.timed&&!TIMED.test(e.name);});
       if(acc.length>2){d.ex.splice(d.ex.lastIndexOf(acc[acc.length-1]),1);continue;}
       var cut=false;
       for(var k=d.ex.length-1;k>=0&&!cut;k--){var e=d.ex[k];
@@ -345,7 +370,7 @@ function shapePlan(plan,p,gear){
     guard=0;
     while(d.ex.length>1&&dayMinutes(d)>budget+5&&guard++<40){
       var lifts=d.ex.filter(function(e){return !isActivity(e.name)&&!e.timed&&!TIMED.test(e.name);}),
-          acc2=lifts.filter(function(e){return MAINS.indexOf(e)<0&&KEEP.indexOf(e)<0;});
+          acc2=lifts.filter(function(e){return MAINS.indexOf(e)<0&&KEEP.indexOf(e)<0&&!e.bring;});
       if(acc2.length>1){d.ex.splice(d.ex.lastIndexOf(acc2[acc2.length-1]),1);continue;}
       var big=lifts.filter(function(e){return e.sets>2;}).sort(function(a,b){return (MAINS.indexOf(a)>=0)-(MAINS.indexOf(b)>=0);})[0];
       if(big){big.sets--;continue;}
@@ -364,12 +389,13 @@ function shapePlan(plan,p,gear){
   balance(plan,p,gear,budget,T0);
   /* A goal that builds to a range is held under the line the plan check calls too much
      (volume.js: over 1.3 × the ceiling), so the coach never flags the week it built. */
-  capWeek(plan,p.level,rangeFor(p.level,goalOf(p.goal).train)?1.3:1);
+  capWeek(plan,statusOf(p),rangeFor(statusOf(p),goalOf(p.goal).train)?1.3:1);
   /* Last, over everything the week holds now: a health condition's range from the book
      wins over the goal's (engine/conditions.js). */
   if(R)plan.days.forEach(function(d){d.ex.forEach(function(e){
     if(isActivity(e.name))return;
     if((exRec(e.name)||{}).e!=="Bodyweight"&&!TIMED.test(e.name))fitDose(e,R);else if(R.sets&&e.sets>R.sets.max)e.sets=R.sets.max;});});
+  plan.days.forEach(function(d){d.ex.forEach(function(e){delete e.bring;});});
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
   return swaps;}
 
@@ -378,13 +404,15 @@ function capWeek(plan,level,k){
   for(var g=0;g<200;g++){
     var w=weeklySets(plan),over=JUDGED.filter(function(m){return (w[m]||0)>top;})[0];
     if(!over)return;
-    var cand=[];plan.days.forEach(function(d){d.ex.forEach(function(e){
-      if(!isActivity(e.name)&&muscleOf(e.name)===over)cand.push({d:d,e:e});});});
+    /* What they asked to bring up stays while something else can give. */
+    var cand=[],held=[];plan.days.forEach(function(d){d.ex.forEach(function(e){
+      if(!isActivity(e.name)&&muscleOf(e.name)===over)(e.bring&&e.sets<=2?held:cand).push({d:d,e:e});});});
     /* Over only from the lifts that work it on the side (glutes from squats and hinges). */
     if(!cand.length)plan.days.forEach(function(d){d.ex.forEach(function(e){
-      if(!isActivity(e.name)&&(secondaryOf(e.name)||[]).indexOf(over)>=0)cand.push({d:d,e:e});});});
+      if(!isActivity(e.name)&&!e.bring&&(secondaryOf(e.name)||[]).indexOf(over)>=0)cand.push({d:d,e:e});});});
+    if(!cand.length)cand=held;
     if(!cand.length)return;
-    cand.sort(function(a,b){return b.e.sets-a.e.sets;});
+    cand.sort(function(a,b){return (a.e.bring?1:0)-(b.e.bring?1:0)||b.e.sets-a.e.sets;});
     /* A set off the biggest; else a lift off a day that keeps at least one; else stop. */
     var c=cand.filter(function(x){return x.e.sets>2;})[0];
     if(c){c.e.sets--;continue;}
@@ -422,7 +450,7 @@ function conformProgram(sp,p,gear,dry){
    plan. {sets, lo, hi, rest, rir} */
 function doseFor(name,p){
   p=p||S.profile||{};
-  var L=LEVELS[p.level]||LEVELS.some,T=trainOf(p.goal),AD=adaptOf(p.goal),comp=isCompound(name);
+  var L=LEVELS[statusOf(p)],T=trainOf(p.goal),AD=adaptOf(p.goal),comp=isCompound(name);
   var e={sets:Math.max(2,(comp?L.sets[0]:L.sets[1])+T.sets),lo:T.acc[0],hi:T.acc[1],rir:T.rir[1],
     rest:round30((comp?Math.max(90,L.rest[0]-30):L.rest[1])*T.rest)};
   if(AD){e.sets=within(e.sets,AD.sets);e.rest=Math.min(e.rest,num(AD.restS&&AD.restS.max)||e.rest);
@@ -452,12 +480,15 @@ function lifts(e){return !isActivity(e.name)&&!TIMED.test(e.name)&&!e.timed;}
 function balance(plan,p,gear,budget,T){
   /* Only a goal trained for muscle has a floor to build up to (js/coach/landmarks.js
      rangeFor); every goal is kept under the ceiling. */
-  var r=rangeFor(p.level,goalOf(p.goal).train)||[0,(RANGE[p.level]||RANGE.some)[1]],limits=limitsOf(p);
+  var r=rangeFor(statusOf(p),goalOf(p.goal).train)||[0,(RANGE[statusOf(p)])[1]],limits=limitsOf(p);
+  /* A muscle asked for is built above the middle of its range in a template too (the
+     builder already builds to the top of it). */
+  var bring=plan.from&&plan.from!==BUILT?focusMuscles(p.focus):[];
   for(var it=0;it<30;it++){
     var w=weeklySets(plan),changed=false;
     for(var q=0;q<JUDGED.length&&!changed;q++){
-      var m=JUDGED[q],s=w[m]||0;
-      if(s<r[0]){
+      var m=JUDGED[q],s=w[m]||0,lo=bring.indexOf(m)>=0?Math.max(r[0],Math.round((r[0]+r[1])/2)+1):r[0];
+      if(s<lo){
         /* A main lift can take a fifth set, an accessory a fourth; the goal's
            additions are left as they are. */
         var cand=[];
@@ -468,12 +499,14 @@ function balance(plan,p,gear,budget,T){
             if(lifts(e)&&muscleOf(e.name)===m&&e.sets<(isMain?5:4)&&(isMain||KEEP.indexOf(e)<0))cand.push(e);});});
         cand.sort(function(a,b){return a.sets-b.sets;});
         if(cand.length){cand[0].sets++;changed=true;break;}
-        var n=(ACC[m]||[]).filter(function(x){return EXDB&&EXDB[x]&&usable(x,gear)&&!avoids(x,limits);})[0];
+        var n=(ACC[m]||[]).filter(function(x){return EXDB&&EXDB[x]&&usable(x,gear)&&!avoids(x,limits);})[0]
+          /* All of those ruled out (left out, or no kit): the next the builder would pick. */
+          ||(candidates(m,gear,p,helpersFor(p))[0]||{}).n;
         if(!n){
           /* Nothing they own trains it by itself (the biceps with no weights): more of the
              lifts that work it on the side (chin-ups), while their own muscle stays inside
              its range. Only for a muscle the plan check would call short (volume.js). */
-          if(s>=r[0]*0.7)continue;
+          if(s>=lo*0.7)continue;
           var via=[];
           plan.days.forEach(function(d){
             if(!d.ex.length||dayMinutes(d)+3>budget+5)return;
@@ -493,7 +526,7 @@ function balance(plan,p,gear,budget,T){
         var d=days[0],at=d.ex.length;
         /* In before the goal's closing additions, conditioning or mobility. */
         while(at>0&&KEEP.indexOf(d.ex[at-1])>=0&&(isActivity(d.ex[at-1].name)||TIMED.test(d.ex[at-1].name)||d.ex[at-1].side))at--;
-        d.ex.splice(at,0,liftEx(n,3,T.acc[0],T.acc[1],round30((LEVELS[p.level]||LEVELS.some).rest[1]*T.rest),{rir:T.rir[1]}));
+        d.ex.splice(at,0,liftEx(n,3,T.acc[0],T.acc[1],round30((LEVELS[statusOf(p)]).rest[1]*T.rest),{rir:T.rir[1]}));
         changed=true;}
       else if(s>r[1]*1.15){
         var cut=[];
@@ -576,18 +609,66 @@ function builtProgram(p,gear){
   plan.schedule="week";plan.days.forEach(function(d,i){d.wd=[w.days[i].wd];});
   plan.built={targets:w.targets,freq:w.freq};
   return plan;}
+/* ---- a ready-made split on the days they gave (3.88) ----------------------------------
+   A template rotates (upper, lower, rest, upper …) and took no notice of the days asked
+   for: four sessions a week for someone who said two, and never on the weekdays fixed. Its
+   training days are laid on those weekdays instead, in its order, starting again when
+   there are more weekdays than days. How many of its days are used: as many as there are
+   weekdays, or the longest run that leaves the fewest muscles trained two days running.
+   → {ds: which training day each weekday gets, miss: big muscles left out, run: muscles
+   trained on days next to each other} */
+var BIGM=["Chest","Back","Quads","Shoulders","Hamstrings","Glutes"];
+function weekdaysOf(p){return ((p.wd||[]).length>=2?p.wd.slice(0,6).map(Number):spreadWd(Math.max(1,Math.min(6,num(p.days)||3)))).slice().sort(function(a,b){return a-b;});}
+function layOut(days,wds){
+  var T=days.filter(function(d){return (d.ex||[]).length;}),n=wds.length,best=null;
+  var mus=T.map(function(d){var m={};d.ex.forEach(function(e){m[muscleOf(e.name)]=1;});return m;});
+  var side=T.map(function(d){var m={};d.ex.forEach(function(e){m[muscleOf(e.name)]=1;(secondaryOf(e.name)||[]).forEach(function(x){m[x]=1;});});return m;});
+  for(var k=Math.min(n,T.length);k>=1;k--){
+    var ds=wds.map(function(_,i){return i%k;}),miss=0,run=0;
+    BIGM.forEach(function(m){if(side.some(function(x){return x[m];})&&!ds.some(function(i){return side[i][m];}))miss++;});
+    ds.forEach(function(a,i){var j=(i+1)%n;if(j===i)return;var g=(wds[j]-wds[i]+7)%7;if(g!==1&&g!==6&&g!==0)return;
+      BIGM.forEach(function(m){if(mus[a][m]&&mus[ds[j]][m])run++;});});
+    var sc=miss*10+run;
+    if(!best||sc<best.sc)best={sc:sc,ds:ds,miss:miss,run:run};}
+  return best||{ds:[],miss:0,run:0,sc:0};}
+function onWeek(plan,p){
+  var wds=weekdaysOf(p),T=plan.days.filter(function(d){return d.ex.length;}),lay=layOut(T,wds);
+  T.forEach(function(d){d.wd=[];});
+  lay.ds.forEach(function(i,j){T[i].wd.push(wds[j]);});
+  plan.days=T.filter(function(d){return d.wd.length;});plan.schedule="week";}
+/* What they asked to bring up is in the week whichever split it is: a part with nothing
+   that works it gets an exercise, on the day that trains its muscle, and one for it is
+   the last thing a short session drops (e.bring, taken off again by shapePlan). */
+function bringUp(plan,p,gear){
+  var h=helpersFor(p),has=function(n){return plan.days.some(function(d){return d.ex.some(function(e){return e.name===n;});});};
+  var put=function(m,n,mark){
+    var tds=plan.days.filter(function(d){return d.ex.length;}),wm=tds.filter(function(d){return d.ex.some(function(e){return muscleOf(e.name)===m;});});
+    if(!tds.length)return;
+    var half=LOWERM[m]?"lower":"upper",hd=tds.filter(function(d){var x=halfOf(d);return x===half||x==="both";});
+    var d=(wm.length?wm:hd.length?hd:tds).slice().sort(function(a,b){return dayMinutes(a)-dayMinutes(b);})[0];
+    var e=exOfList(n,3,8,12);e.bring=mark;d.ex.splice(Math.min(1,d.ex.length),0,e);};
+  focusParts(p.focus).forEach(function(pid){
+    var hit=null;plan.days.forEach(function(d){d.ex.forEach(function(e){if(!hit&&works(e.name,pid)&&usable(e.name,gear)&&!avoids(e.name,h.limits))hit=e;});});
+    if(hit){hit.bring=1;return;}
+    var c=partCandidates(pid,gear,p,h).filter(function(x){return !has(x.n);})[0];if(c)put(pid.split(".")[0],c.n,1);});
+  focusMuscles(p.focus).forEach(function(m){
+    var hit=null;plan.days.forEach(function(d){d.ex.forEach(function(e){if(!hit&&muscleOf(e.name)===m&&usable(e.name,gear)&&!avoids(e.name,h.limits))hit=e;});});
+    if(hit){hit.bring=1;return;}
+    var c=candidates(m,gear,p,h).filter(function(x){return !has(x.n);})[0];if(c)put(m,c.n,1);});}
 /* p0: a profile to build for other than the saved one (a new program of so many days). */
 /* What a week was built for, kept with it (meta.setup), so the coach sees when the person's
    answers move on and the week has not (engine/solve.js setupChange). */
-function setupOf(p,gear){return {goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
+function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
   limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null};}
 /* gear: the equipment to build for, when not the saved one (engine/solve.js tries others). */
 function generatePlan(id,p0,gear){
   gear=gear===undefined?S.gear:gear;
-  var p=p0||S.profile, L=LEVELS[p.level]||LEVELS.some, G=goalOf(p.goal);
+  var p=p0||S.profile, L=LEVELS[statusOf(p)], G=goalOf(p.goal);
   id=id||BUILT;
   var base=id===BUILT?null:PRESETS().filter(function(x){return x.id===id;})[0];
   var plan=base?makeProgram(base):builtProgram(p,gear);
+  if(base)onWeek(plan,p);
+  if((p.focus||[]).length)bringUp(plan,p,gear);
   plan.tag=L.label.toLowerCase()+" · "+goalsOf(p).map(function(k){return GOALS[k].label.toLowerCase();}).join(" + ")+" · "+p.days+" days";
   /* Cardio asked for after lifting gets its time from the session, not on top of it (3.74,
      js/engine/cardio.js): the lifting is shaped to what is left. */
@@ -597,7 +678,7 @@ function generatePlan(id,p0,gear){
   plan.days.forEach(function(d){d.ex.forEach(function(e){if(!e.id)e.id=uid();});});
   return plan;}
 /* The room a session has for cardio after its lifting, as the plan is trimmed to it. */
-function cardioRoom(p){return {mins:dayMinutes,budget:Math.max(25,(num(p.mins)||60)-8)+5};}
+function cardioRoom(p){return {mins:dayMinutes,budget:Math.max(25,(num(p.mins)||60)-8)+5,top:num(p.mins)||0};}
 /* Cardio put into a program already in use, or taken out, by the choice in the profile. */
 function placeCardio(sp,c){return place(sp,Object.assign({},c,{min:num(c&&c.min)||stepMin()}),cardioRoom(S.profile));}
 function buildPlan(id){
@@ -606,7 +687,7 @@ function buildPlan(id){
   /* The coach's copy of what it built: a change made by hand later is told apart from its
      own (engine/drift.js). */
   rebase(null,true);
-  S.plannedWeekly=(LEVELS[S.profile.level]||LEVELS.some).weekly;
+  S.plannedWeekly=(LEVELS[statusOf(S.profile)]).weekly;
   saveDB();
   return plan;
 }

@@ -51,8 +51,12 @@ function idsFor(p){
   return out;}
 
 function rulesFor(p){
-  var ids=idsFor(p);if(!ids.length)return null;
-  var R={ids:ids,reps:null,sets:null,days:null,noPlyo:false,noFloor:false,steady:false,talkTest:false,slowStand:false,notes:[]};
+  /* A health question ticked and not cleared yet (the PAR-Q+ topics): low and moderate
+     effort. It said so and changed only the jumps and intervals (3.88): now the reps are
+     moderate and every set stops well short, whatever the goal, in everything that asks
+     these rules. RPE 5 to 6 out of 10 is moderate (ACSM): four reps left or more. */
+  var ids=idsFor(p),scr=((p||{}).health||[]).length>0;if(!ids.length&&!scr)return null;
+  var R={ids:ids,screen:scr,rir:scr?4:0,reps:null,sets:null,days:null,noPlyo:false,noFloor:false,steady:false,talkTest:false,slowStand:false,notes:[]};
   ids.forEach(function(id){
     var preg=/^pregnancy/.test(id),c=byId(preg?"pregnancy":id);if(!c)return;
     var g=c.guidelines||{},rs=g.resistance||{},sp=txt(g.special),all=txt(c),why=[];
@@ -79,6 +83,7 @@ function rulesFor(p){
     if(/talk test|no predicted-hrmax|prediction equations become invalid/.test(all)){R.talkTest=true;why.push("talk");}
     if(/stand up slowly/.test(sp)){R.slowStand=true;}
     R.notes.push({id:id,why:why});});
+  if(scr){R.noPlyo=true;if(!R.reps)R.reps={min:10,max:15};}
   return R;}
 
 /* Reps kept inside the range; sets no more than the most. For a loaded lift only. */
@@ -90,6 +95,7 @@ function fitDose(e,R){
     e.lo=Math.max(R.reps.min,Math.min(+e.lo||R.reps.min,R.reps.max));
     e.hi=Math.min(R.reps.max,Math.max(+e.hi||0,e.lo+2));}
   if(R.sets&&e.sets>R.sets.max)e.sets=R.sets.max;
+  if(R.rir)e.rir=Math.max(+e.rir||0,R.rir);
   return e;}
 
 /* What the plan does about it, as lines for the screens: [key, values] pairs, the key
@@ -100,6 +106,7 @@ function lines(R,p){
   var out=[];
   if(R.noFloor)out.push(["No lying on your back or front: those lifts are swapped for seated, standing or incline ones.",{}]);
   if(R.noPlyo)out.push(["No jumps.",{}]);
+  if(R.rir)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
   if(R.steady)out.push(["Breathe out on the effort and never hold your breath.",{}]);
   if(R.reps)out.push(["{a}–{b} reps a set, with a load to match.",{a:R.reps.min,b:R.reps.max}]);
   if(R.sets)out.push([R.sets.max===1?"One set an exercise.":"Up to {n} sets an exercise.",{n:R.sets.max}]);

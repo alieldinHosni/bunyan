@@ -414,7 +414,7 @@ function register(){
     if(V.sd&&V.sd.pick&&V.sd.pick.indexOf(name)>=0){put(name);return;}
     if(avoids(name,limitsOf(S.profile))&&!(V.sd&&V.sd.pkok)){var keep=V.sd;
       askConfirm({title:t("Add {x} anyway?").replace("{x}",exName(name)),
-        body:t("It goes against what your plan works around: a health condition or a sore spot you named. The plan's other exercises keep away from it."),
+        body:avoids(name,["skip"])?t("You left it out of your plans. Adding it to your program puts it back."):t("It goes against what your plan works around: a health condition or a sore spot you named. The plan's other exercises keep away from it."),
         cta:t("Add it anyway"),act:"pickforce",data:{name:name,sd:keep},mid:t("Pick another"),midact:"pickback"});return;}
     put(name);}
   /* Into a workout under way, a pick is a tick: several go in together (3.72). */
@@ -422,7 +422,11 @@ function register(){
     if(!(d&&d.addlive&&d.pick&&S.active)){addExercise(name);return;}
     var i=d.pick.indexOf(name);if(i>=0)d.pick.splice(i,1);else d.pick.push(name);render();}
   key("pickex",function(D){pickEx(D.pickex);return;});
-  ACT.pickforce=function(v,d){if(!d)return;openSheet("exercise",Object.assign({},d.sd||{},d.sd&&d.sd.pick?{}:{pkok:true}));put(d.name);};
+  ACT.pickforce=function(v,d){if(!d)return;
+    /* Into the program by their own hand: no longer a lift they won't do. Into today's
+       workout only, the list stays as it is. */
+    if((S.skip||[]).indexOf(d.name)>=0&&!(d.sd&&(d.sd.addlive||d.sd.swaplive)))S.skip=S.skip.filter(function(n){return n!==d.name;});
+    openSheet("exercise",Object.assign({},d.sd||{},d.sd&&d.sd.pick?{}:{pkok:true}));put(d.name);};
   ACT.pickback=function(v,d){if(d)openSheet("exercise",d.sd||{});};
   /* Backlog item 5: the picker's ⓘ opens the exercise and adds nothing; the picker as it
      was is kept for Back and for the sheet's own Add or Swap. */

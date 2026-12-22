@@ -274,14 +274,14 @@ function cooldownFor(entries,ctx){
   ctx=ctx||{};
   var w=workload(entries||[]);
   if(!w.moving)return null;
-  var hold=ctx.hold||30,out=[],used={};
+  var hold=ctx.hold||30,out=[],used={},avoid=typeof ctx.avoid==="function"?ctx.avoid:function(){return false;};
   /* Each muscle's stretches, the one its movement today calls for first. */
   var list=function(m){
     var l=(STRETCH[m]||[]).slice();
     for(var i=w.moves.length-1;i>=0;i--){
       var f=STRETCH_FIRST[w.moves[i]]&&STRETCH_FIRST[w.moves[i]][m];
       if(f){l=l.filter(function(x){return x!==f;});l.unshift(f);}}
-    return l;};
+    return l.filter(function(x){return !avoid(x);});};
   /* Two rounds: the first stretch of each muscle, then the second where there is
      one, until five. A short day still gets three. */
   for(var round=0;round<2&&out.length<5;round++)

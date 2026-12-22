@@ -27,7 +27,7 @@ import {esc, fmtN, num, today} from "../../util.js";
 import {V} from "../view.js";
 import {backArrow} from "../nav.js";
 import {importName} from "../../engine/meals.js";
-import {ceilingFor} from "../../coach/landmarks.js";
+import {ceilingFor, recoverOf, statusOf} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {alsoKnown, exAlias, EXDB, exThumb, LIB, muscleOf, thumb} from "../../data/exercises.js";
 import {isActivity} from "../../data/activities.js";
@@ -144,7 +144,7 @@ function cardioOf(a){var was=(S.profile||{}).cardio||{};
 function profileOf(a){
   return {sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,
     days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),cardio:cardioOf(a),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
-    health:(a.health||[]).slice(),lapse:a.lapse||"steady",lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||!/^pregnancy/.test(c);}),sleep:num(a.sleep),stress:a.stress||"normal",
+    health:(a.health||[]).slice(),lapse:a.lapse||"steady",back:a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||!/^pregnancy/.test(c);}),sleep:num(a.sleep),stress:a.stress||"normal",
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
     wd:(a.wd||[]).length>=2?a.wd.map(Number).sort(function(x,y){return x-y;}):[],focus:(a.focus||[]).slice(),
@@ -160,8 +160,10 @@ function liftFind(qs){
   var qn=lqNorm(qs);if(!qn||!EXDB)return [];
   if(NLK.db!==EXDB||NLK.ar!==S.prefs.lang||NLK.mine!==(S.myEx||[]).length)NLK={db:EXDB,ar:S.prefs.lang,mine:(S.myEx||[]).length,
     l:LIB.filter(function(x){return !isActivity(x[0]);}).map(function(x){return {n:x[0],k:lqNorm([x[0],exName(x[0]),exAlias(x[0]),alsoKnown(x[0])].join(" "))};})};
-  var ws=qn.split(" ");
-  return NLK.l.filter(function(x){return ws.every(function(w){return x.k.indexOf(w)>=0||(w.length>3&&/s$/.test(w)&&x.k.indexOf(w.slice(0,-1))>=0);});})
+  /* "push-up", "push up" and "pushups" are one word to a person: read with the gaps closed
+     too, or "leave out all" left the plain Pushups in (3.88). */
+  var ws=qn.replace(/-/g," ").split(" ").filter(Boolean),tight=function(v){return v.replace(/[-\s]+/g,"");},qt=tight(qn).replace(/s$/,"");
+  return NLK.l.filter(function(x){return (qt.length>3&&tight(x.k).indexOf(qt)>=0)||ws.every(function(w){return x.k.indexOf(w)>=0||(w.length>3&&/s$/.test(w)&&x.k.indexOf(w.slice(0,-1))>=0);});})
     .sort(function(x,y){return (x.k.indexOf(qn)===0?0:1)-(y.k.indexOf(qn)===0?0:1)||x.n.length-y.n.length||(x.n<y.n?-1:1);}).map(function(x){return x.n;});}
 function liftHits(a){
   var f=liftFind(a.nq),no=a.nolift||[];
@@ -213,11 +215,11 @@ function withDraft(a,fn){
    screen can say each as it returns (STAGES). preview() runs them all at once. */
 var STAGES=[
   ["split","Choosing your split…",function(a,o){
-    var cands=[];try{cands=splitCandidates(S.profile.days,a.level,a.goal,S.gear);}catch(e){}
+    var cands=[];try{cands=splitCandidates(S.profile.days,a.level,a.goal,S.gear,S.profile.wd);}catch(e){}
     /* The week built from these answers first; the app's programs as other choices. */
     o.cands=[{id:BUILT,name:"Built for you"}].concat(cands);
     o.plan=generatePlan(a.split||BUILT);}],
-  ["sets","Setting your weekly sets…",function(a,o){o.vol=volumeCheck(o.plan,a.level,goalOf(a.goal).train);}],
+  ["sets","Setting your weekly sets…",function(a,o){o.vol=volumeCheck(o.plan,statusOf(S.profile),goalOf(a.goal).train);}],
   ["kcal","Working out your calories…",function(a,o){o.tg=macroTargets();o.td=tdee();}],
   /* The meals need the food database, which loads on the way to this screen. */
   ["meals","Putting your meals together…",function(a,o){o.meals=null;
@@ -449,9 +451,7 @@ function body(a){
        can do now, not what you once did. Mostly off for months, you train a status down until
        you are back (advanced → intermediate → beginner); on and off, an advanced lifter trains
        as an intermediate. The book gives no frequency by goal, so the goal does not move it. */
-    var lvNow=a.level;
-    if(a.lapse==="off")lvNow={advanced:"experienced",experienced:"new",some:"new"}[a.level]||a.level;
-    else if(a.lapse==="patchy"&&a.level==="advanced")lvNow="experienced";
+    var lvNow=statusOf(profileOf(a));
     var fr=KB.frequency(lvNow),pw=fr&&fr.per;
     var lo=pw?(pw.min!=null?pw.min:Math.min(pw.totalBody||3,pw.split||4)):0,hi=pw?(pw.max!=null?pw.max:Math.max(pw.totalBody||3,pw.split||4)):0;
     var dcur=fixed?a.wd.length:a.days;
@@ -598,7 +598,9 @@ function body(a){
        reacts to, and what someone does not eat; each is a rule on the food list
        (engine/mealplan.js AVOID_OPTS). */
     h+=q(t("Anything to leave out?"),t("The meal plan never uses it."),1);
-    h+=AVOID_OPTS.map(function(g){return '<div class="as-l">'+esc(t(g[0]))+'</div>'+mlist("avoid",g[1],a.avoid||[]);}).join("");}
+    h+=AVOID_OPTS.map(function(g){return '<div class="as-l">'+esc(t(g[0]))+'</div>'+mlist("avoid",g[1],a.avoid||[]);}).join("")
+     /* What the rules rest on, said where an allergy is ticked (3.88). */
+     +'<p class="as-note">'+esc(t("Goes by how each dish is usually made. With an allergy, check the label or the recipe."))+'</p>';}
   else if(s==="style"){
     /* Several kitchens at once (owner, 19 Dec), or a mix of all of them. */
     h+=q(t("Which food do you like?"),t("Pick one or more. The meal plan uses it first."),1);
@@ -649,8 +651,8 @@ function body(a){
     h+=q(t("How do you sleep?"),t("Most nights. Short sleep slows recovery, so the plan asks a little less of you."));
     /* The book's hours a night (KB.sleep) marked on the chip they fall in. */
     var sl=KB.sleep();
-    h+='<div class="aslist" role="radiogroup">'+[[5,t("Under 6 hours")],[6.5,t("6 to 7 hours")],[8,t("7 to 9 hours")],[9.5,t("More than 9")]].map(function(x){
-      var on=String(a.sleep)===String(x[0]),rec=sl&&x[0]>=sl.min&&x[0]<=sl.max;
+    h+='<div class="aslist" role="radiogroup">'+[[5,t("Under 6 hours")],[6.5,t("6 to 7 hours")],[8,t("7 hours or more")]].map(function(x){
+      var on=String(a.sleep>=7?8:a.sleep)===String(x[0]),rec=sl&&x[0]>=sl.min&&x[0]<=sl.max;
       return '<button class="asrow radio'+(on?' on':'')+(rec?' rec':'')+'" role="radio" data-as="sleep|'+x[0]+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span>'+esc(x[1])+'</span>'+(rec?'<em class="asrec">'+esc(t("Recommended"))+'</em>':'')+'<i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';
   }
   else if(s==="stress"){
@@ -687,6 +689,10 @@ function builtWhy(a,plan){
     x+=" "+t(fm.length>1?"More for {m}, and they go first in their sessions.":"More for {m}, and it goes first in its sessions.")
       .replace("{m}",fm.length>1?fm.slice(0,-1).join(S.prefs.lang==="ar"?"، ":", ")+and+fm[fm.length-1]:fm[0]);}
   if(p.stress==="high"||(p.sleep>0&&p.sleep<6))x+=" "+t("Volume at the bottom of the range while sleep or stress slow recovery.");
+  var rc=recoverOf(p);
+  if(rc===-0.5&&p.sleep>0&&p.sleep<7)x+=" "+t("A little under the middle of the range: six to seven hours of sleep recovers less than a full night.");
+  else if(rc===1)x+=" "+t("A little over the middle of the range: you sleep well and stress is low.");
+  if(p.back)x+=" "+t("Built lighter than your experience while you get back into it; after about 12 workouts the coach offers to bring it back up.");
   if((a.nolift||[]).length)x+=" "+t("Without the lifts you left out.");
   return x;}
 
@@ -750,6 +756,12 @@ function loadBody(vol,top){
   vol.forEach(function(v){lit[v.m]=Math.max(.12,Math.min(1,v.sets/(ranged?v.lo||top:top)));});
   return '<div class="as-lbody" aria-hidden="true">'+bodyView(lit,"f","","","as-lb")+bodyView(lit,"b","","","as-lb")+'</div>'
    +'<p class="as-lkey">'+esc(t(ranged?"Fully lit: a muscle that reaches its weekly range.":"Lit fuller: more of what most people recover from."))+'</p>';}
+/* A day's picture: its first lift that has one; a cardio day, a heart with its beat (owner,
+   22 Dec: "add a cardio icon, which could be heart": it was an empty white square). */
+function dayPic(d){
+  var src=d.cardio?null:d.ex.map(function(e){return isActivity(e.name)?null:exThumb(e.name);}).filter(Boolean)[0];
+  return src?'<img class="as-th" src="'+esc(src)+'" alt="" loading="lazy" decoding="async">'
+    :'<span class="as-th as-ti" aria-hidden="true">'+(d.cardio||d.ex.every(function(e){return isActivity(e.name);})?'<svg viewBox="0 0 24 24">'+tabler("heartbeat")+'</svg>':glyph("bars"))+'</span>';}
 function result(a){
   var r=preview(a);
   if(!r)return '<p class="as-sub">'+t("Something went wrong working this out. Go back a step and try again.")+'</p>';
@@ -758,7 +770,7 @@ function result(a){
    +'<p class="as-sub">'+esc(t(LEVELS[a.level].label)+" · "+a.days+" "+t("days a week")+" · "+a.mins+" "+t("min"))+'</p></div>';
   h+=condCard(profileOf(a));
   if(a.lapse==="off"||a.lapse==="patchy")h+=backCard(a);
-  if((a.health||[]).length)h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a qualified exercise professional before hard training. This plan keeps to low and moderate effort.")+'</span></div>';
+  if((a.health||[]).length&&!rulesFor(profileOf(a)).ids.length)h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a qualified exercise professional before hard training. This plan keeps to low and moderate effort.")+'</span></div>';
   if(a.done)h+='<div class="as-done" role="status">'+t("Your plan is in: today's training is on the Training page and today's meals on the Food page. Change anything in Coach.")+'</div>';
   /* Daily targets. */
   h+='<section class="ascard2">'+cardHead("target",t("Daily targets"))+dayRing(tg)
@@ -773,16 +785,16 @@ function result(a){
       return '<button class="aschip'+(on?' on':'')+'" data-assplit="'+esc(c.id)+'" aria-pressed="'+on+'">'+esc(planName(c.name))+'</button>';}).join("")+'</div>';
   h+='<div class="as-days">'+plan.days.filter(function(d){return d.ex.length;}).map(function(d){
       var names=d.ex.slice(0,3).map(function(e){return exName(e.name);}).join(", ");
-      return '<details class="as-day"><summary><img class="as-th" src="'+esc(exThumb(d.ex[0].name))+'" alt="" loading="lazy" decoding="async">'
+      return '<details class="as-day"><summary>'+dayPic(d)
        +'<span class="as-dt"><b>'+esc(planName(d.name))+'</b><small>'+esc(names)+'</small></span>'
-       +'<span class="as-dm"><span class="num">'+d.ex.length+'</span> '+esc(t("exercises"))+'<br>~<span class="num">'+Math.round(dayMinutes(d)/5)*5+'</span> '+esc(t("min"))+'</span>'
+       +'<span class="as-dm">'+(d.cardio||d.ex.length<2?'':'<span class="num">'+d.ex.length+'</span> '+esc(t("exercises"))+'<br>')+'~<span class="num">'+Math.round(dayMinutes(d)/5)*5+'</span> '+esc(t("min"))+'</span>'
        +glyph("chev","as-chev")+'</summary>'
        +'<ul class="as-dex">'+d.ex.map(function(e){return '<li><span>'+esc(exName(e.name))+'</span><span class="num">'+esc(doseText(e))+'</span></li>';}).join("")+'</ul></details>';}).join("")+'</div>';
   trWhy.push(["as-note",esc(t("Effort: stop each set with {a} reps left in reserve on the main lift and {b} on the rest. That is close enough to failure to grow, far enough to recover.").replace("{a}",T.rir[0]).replace("{b}",T.rir[1]))
    +(T.add&&(T.add==="mob"||!(a.health||[]).length)?" "+esc(t(T.add==="plyo"?"Jumps open each session, while you are fresh.":T.add==="cond"?"Each session ends with twelve minutes of intervals.":"Each session ends with mobility work for what it trained.")):"")]);
   /* Weekly sets per muscle: against the range where the goal is muscle, against the
      ceiling of what most people recover from otherwise. */
-  var top=ceilingFor(a.level),ranged=r.vol[0]&&r.vol[0].lo!=null;
+  var top=ceilingFor(statusOf(profileOf(a))),ranged=r.vol[0]&&r.vol[0].lo!=null;
   h+='<div class="as-ch as-ch2">'+glyph("bars")+'<span>'+esc(t("Weekly training load"))+'</span><small>'+esc(t("hard sets a week"))+'</small></div>'
    +loadBody(r.vol,top)+'<div class="as-vol">'
    +r.vol.map(function(v){
@@ -820,6 +832,8 @@ function result(a){
          +'<span class="as-mt"><b>'+esc(nm)+'</b><small>'+esc(m.items.slice(0,3).map(foodLabel).join(S.prefs.lang==="ar"?"، ":", "))+'</small>'
          +'<small><span class="num">'+fmtN(tot.kcal)+'</span> '+t("kcal")+' · <span class="num">'+tot.p+'</span>'+tu(" g")+' '+esc(t("protein"))+'</small></span>'+glyph("chev","as-chev")+'</summary>'
          +'<ul class="as-dex">'+m.items.map(function(x){return '<li><span>'+esc(foodLabel(x))+'</span><span class="num">'+esc(tl(x.label||""))+'</span></li>';}).join("")+'</ul></details></div>';}).join("")+'</div>'
+     /* What the diet and the foods left out cost, said in sight, not folded (3.88). */
+     +(mt.p<r.tg.p*.9?'<p class="as-note">'+esc(t("With what you leave out, these meals reach {a} g of your {b} g of protein.").replace("{a}",mt.p).replace("{b}",r.tg.p))+'</p>':'')
      +whyFold([["as-why",esc(mealsWhy(a,r.meals))],["as-note",esc(t("The day comes to {k} kcal and {p} g of protein. Every food and amount can be changed in Food → Plan.").replace("{k}",fmtN(mt.kcal)).replace("{p}",mt.p))]]);}
   h+='</section>';
   h+='<p class="as-note as-disc">'+glyph("info")+'<span>'+t("Bunyan is a training log, not medical advice. If you have an injury or a health condition, check with a professional first, and stop any exercise that causes sharp pain.")+'</span></p>';
