@@ -17,10 +17,10 @@ var ACTS=[
   ["Running","Cardio",9.8,1,"run","الجري"],
   ["Walking","Cardio",3.5,1,"walk","المشي"],
   ["Swimming","Cardio",7,1,"swim","السباحة"],
-  ["Hiking","Cardio",6,1,"hike","التنزه سيرًا"],
+  ["Hiking","Cardio",6,1,"hike","هايكنج"],
   ["Cycling","Cardio",7.5,1,"bike","ركوب الدراجة"],
-  ["HIIT","Classes",8,0,"pulse","تمرين عالي الشدة"],
-  ["Spinning Class","Classes",8.5,0,"bike","حصة سبينينغ"],
+  ["HIIT","Classes",8,0,"pulse","هيت (HIIT)"],
+  ["Spinning Class","Classes",8.5,0,"bike","سبينينج"],
   ["CrossFit","Classes",8,0,"pulse","كروس فت"],
   ["Yoga","Classes",2.5,0,"flex","يوغا"],
   ["Pilates","Classes",3,0,"flex","بيلاتس"],
@@ -35,11 +35,11 @@ var ACTS=[
   ["Table Tennis","Sports",4,0,"racket","تنس الطاولة"],
   ["Volleyball","Sports",4,0,"ball","الكرة الطائرة"],
   ["Handball","Sports",8,0,"ball","كرة اليد"],
-  ["Rugby","Sports",8.3,0,"ball","الرغبي"],
+  ["Rugby","Sports",8.3,0,"ball","الرجبي"],
   ["Hockey","Sports",8,0,"ball","الهوكي"],
   ["Cricket","Sports",4.8,0,"ball","الكريكيت"],
   ["Baseball","Sports",5,0,"ball","البيسبول"],
-  ["Golf","Sports",4.8,0,"ball","الغولف"],
+  ["Golf","Sports",4.8,0,"ball","الجولف"],
   ["Boxing","Sports",7.8,0,"fight","الملاكمة"],
   ["Martial Arts","Sports",10,0,"fight","الفنون القتالية"],
   ["Climbing","Sports",8,0,"hike","التسلق"],
@@ -48,11 +48,11 @@ var ACTS=[
 /* Library exercises that are really cardio: logged the same way, and filed under
    Cardio instead of Quads. [MET, has distance] */
 var LIB_ACTS={
-  "Air Bike":[8,0,"دراجة الهواء"],"Bicycling":[7.5,1,"دراجة"],"Bicycling, Stationary":[7,0,"دراجة ثابتة"],
-  "Elliptical Trainer":[5,0,"جهاز الإليبتيكال"],"Jogging, Treadmill":[7,1,"هرولة على جهاز المشي"],
-  "Recumbent Bike":[5.5,0,"دراجة بمسند ظهر"],"Rope Jumping":[11,0,"القفز بالحبل"],"Rowing, Stationary":[7,1,"جهاز التجديف"],
-  "Running, Treadmill":[9.8,1,"جري على جهاز المشي"],"Skating":[7,0,"التزلج على العجلات"],"Stairmaster":[9,0,"جهاز صعود الدرج"],
-  "Step Mill":[9,0,"جهاز الدرج المتحرك"],"Trail Running/Walking":[6,1,"جري أو مشي في المسارات"],"Walking, Treadmill":[3.5,1,"مشي على جهاز المشي"]
+  "Air Bike":[8,0,"إير بايك"],"Bicycling":[7.5,1,"دراجة"],"Bicycling, Stationary":[7,0,"دراجة ثابتة"],
+  "Elliptical Trainer":[5,0,"جهاز الإليبتيكال"],"Jogging, Treadmill":[7,1,"هرولة على المشاية"],
+  "Recumbent Bike":[5.5,0,"دراجة بمسند ظهر"],"Rope Jumping":[11,0,"نط الحبل"],"Rowing, Stationary":[7,1,"جهاز التجديف"],
+  "Running, Treadmill":[9.8,1,"جري على المشاية"],"Skating":[7,0,"التزلج على العجلات"],"Stairmaster":[9,0,"جهاز الدرج"],
+  "Step Mill":[9,0,"جهاز الدرج المتحرك"],"Trail Running/Walking":[6,1,"جري أو مشي في المسارات"],"Walking, Treadmill":[3.5,1,"مشي على المشاية"]
 };
 /* Each activity's own icon, so the grid is found by shape (js/data/acticons.js). */
 var ICON={Running:"run",Walking:"walk",Swimming:"swimming",Hiking:"trekking",Cycling:"bike",HIIT:"flame",
