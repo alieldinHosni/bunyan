@@ -348,6 +348,7 @@ function stepPieces(el){
     if(/\b(ascards|aschips|aslist|asfchips)\b/.test(c.className||"")&&c.children.length>1){
       if(c.classList.contains("aslist"))out.push(c);
       [].push.apply(out,c.children);}
+    else if(c.classList.contains("asnl-c"))[].forEach.call(c.children,function(k){if(k.classList.contains("aschips"))[].push.apply(out,k.children);else out.push(k);});
     else if(c.classList.contains("wel"))[].push.apply(out,c.children);
     else out.push(c);});
   return out;}
