@@ -5,6 +5,7 @@ import {t} from "./dict.js";
 import {S} from "../state.js";
 import {EXDB, exShort} from "../data/exercises.js";
 import {setLang} from "../util.js";
+import {WHOLE} from "./exwhole.js";
 
 /* ============================================================ exercise names
    873 names built from roughly 300 terms, so the terms are translated and the name
@@ -164,51 +165,71 @@ var EX_TERMS={
 "forearm stretch":"إطالة الساعد","floor hamstring stretch":"إطالة الخلفية على الأرض",
 "soleus and achilles stretch":"إطالة السمانة السفلية ووتر أكيليس","lateral stretch":"إطالة جانبية"
 };
-/* The names as they are said in a gym, where that is not the standard term ("سكوات" for
-   القرفصاء, "بنش بريس" for ضغط البنش). Never shown: exSpoken() composes a name from them,
-   so what people type still finds the exercise the screen names in standard Arabic. */
+/* The names as an Arab gym says them, and the ones the app shows (owner, 22 Dec: "the
+   people who go to the gym should find the terms relatable"). Where the gym uses the
+   English word, it is the English word in Arabic letters (سكوات، ديدليفت، بنش برس); where
+   it has its own (رفرفة، تفتيح، سحب، عقلة، متوازي، منشار، قطنية), that. Nothing said in one
+   country only. Whatever is not here falls back to the table above, whose standard names
+   (القرفصاء، الرفعة الميتة) still find the exercise when typed (exSpoken). */
 var GYM_EQUIP={
-  "smith machine":"بالسميث","smith":"بالسميث","kettlebell":"بالكتل بيل","kettlebells":"بالكتل بيل",
-  "band":"بالأستك","bands":"بالأستك","bosu ball":"بالبوسو","landmine":"باللاند ماين","trap bar":"بالتراب بار",
-  "plate":"بالوزن","roller":"بالرولر","foam roll":"بالفوم رول"};
+  "cable":"بالكيبل","cables":"بالكيبل","kettlebell":"بالكيتل بل","kettlebells":"بالكيتل بل","ez bar":"بالبار الزجزاج",
+  "band":"بالحبل المطاط","bands":"بالحبل المطاط","exercise ball":"بكرة التمرين","stability ball":"بكرة التمرين",
+  "bosu ball":"بكرة بوسو","landmine":"باللاندماين","trap bar":"بالتراب بار","plate":"بالطارة","weighted":"بوزن",
+  "roller":"بالرولر","foam roll":"بالفوم رولر","sled":"بالزلاجة"};
 var GYM_TERMS={
-  "bench press":"بنش بريس","incline bench press":"بنش بريس مائل","press":"بريس","overhead press":"بريس علوي",
-  "military press":"بريس عسكري","shoulder press":"بريس كتف","chest press":"بريس صدر","leg press":"ليج بريس",
-  "push press":"بوش بريس","floor press":"بريس أرضي","squat":"سكوات","front squat":"سكوات أمامي",
-  "back squat":"سكوات خلفي","split squat":"سكوات مقسم","hack squat":"هاك سكوات","sissy squat":"سيسي سكوات",
-  "pistol squat":"سكوات برجل واحدة","goblet squat":"جوبلت سكوات","deadlift":"ديدليفت",
-  "romanian deadlift":"ديدليفت روماني","stiff leg deadlift":"ديدليفت برجل مفرودة","sumo deadlift":"ديدليفت سومو",
-  "rack pull":"راك بول","upright row":"تجديف عالي","curl":"كيرل","hammer curl":"هامر كيرل",
-  "preacher curl":"بريتشر كيرل","concentration curl":"كيرل تركيز","spider curl":"سبايدر كيرل",
-  "drag curl":"دراج كيرل","extension":"إكستينشن","leg extension":"ليج إكستينشن",
-  "triceps extension":"ترايسبس إكستينشن","back extension":"فرد الظهر","lateral raise":"رفرفة جانبي",
-  "front raise":"رفرفة أمامي","rear delt raise":"رفرفة خلفي","leg raise":"رفع رجل","fly":"فلاي","flyes":"فلاي",
-  "reverse fly":"فلاي عكسي","pulldown":"بول داون","lat pulldown":"سحب أمامي","pullover":"بول أوفر",
-  "chin up":"عقلة عكسية","lunge":"لانج","walking lunge":"لانج مشي","step up":"صعود درجة","crunch":"كرانش",
-  "sit up":"تمرين بطن","shrug":"شراج","hip thrust":"هيب ثراست","glute bridge":"جسر المؤخرة",
-  "good morning":"جود مورنينج","skullcrusher":"سكال كراشر","skull crusher":"سكال كراشر","kickback":"كيك باك",
-  "pushdown":"بوش داون","face pull":"فيس بول","clean and jerk":"كلين آند جيرك","snatch":"سناتش","jerk":"جيرك",
-  "swing":"سوينج","mountain climber":"ماونتن كلايمر","jumping jack":"جامبينج جاك","farmers walk":"مشية الفلاح",
-  "twist":"لف","russian twist":"لف روسي","woodchop":"وود تشوب","smr":"تدليك عضلي","pull through":"بول ثرو",
-  "halo with overhead extension":"هالو مع إكستينشن علوي","turkish get up":"توركيش جيت أب",
-  "hyperextension":"فرد الظهر","reverse crunch":"كرانش عكسي","flutter kick":"رفرفة الرجلين","scissor kick":"مقص",
-  "leg curl":"ليج كيرل","wrist curl":"كيرل معصم","bird dog":"بيرد دوج","dead bug":"ديد باج",
-  "hollow hold":"هولو هولد","sprint":"عدو","bike":"عجلة","battle rope":"حبل القتال","calf press":"بريس سمانة",
-  "shoulder shrug":"شراج كتف","toe raise":"رفع الأصابع","neck extension":"فرد الرقبة","up":"لأعلى",
-  "down":"لأسفل","straight":"مفرود","hanging":"معلق","legged":"رجل","stiff":"مفرود","butt":"مؤخرة","elbow":"كوع",
-  "band":"أستك","rack":"راك","squatting":"سكوات","curling":"كيرل","rollout":"رول أوت","ham":"خلفية الفخذ",
-  "flye":"فلاي","plyo":"بليومترك","plyometric":"بليومترك","gluteus":"مؤخرة","lunges":"لانج","situp":"تمرين بطن",
-  "chinup":"عقلة عكسية","crunches":"كرانش","curls":"كيرل","presses":"بريس","squats":"سكوات","swings":"سوينج",
-  "twists":"لف","car":"عربية","standing":"واقف","cheat":"غش","superset":"سوبرسِت","drop":"دروب","good":"جود",
-  "morning":"مورنينج","banded":"بالأستك","skip":"نط","seated":"جالس","lying":"راقد","kneeling":"راكع",
-  "bent over":"منحني","bent":"منحني","one leg":"برجل واحدة","single leg":"برجل واحدة","high":"عالي",
-  "palms up":"الكف لأعلى","palms down":"الكف لأسفل","with bands":"بالأستك","shoulders":"أكتاف",
-  "forearms":"سواعد","lat":"ظهر","lats":"ظهر","leg":"رجل","legs":"رجلين","glute":"مؤخرة","glutes":"مؤخرة",
-  "hamstring":"خلفية الفخذ","hamstrings":"خلفية الفخذ","quad":"أمامية الفخذ","quads":"أمامية الفخذ",
-  "quadriceps":"أمامية الفخذ","oblique":"جانبية البطن","obliques":"جانبية البطن","hip flexor":"إطالة ثني الورك",
-  "wrist":"معصم","adductor":"ضامة","abductor":"مبعدة","arm circles":"دوائر بالدراع",
-  "bodyweight squat":"سكوات بوزن الجسم","elbow circle":"دوائر بالكوع",
-  "overhead triceps":"إطالة ترايسبس فوق الراس","middle back stretch":"إطالة نص الظهر"};
+  "bench press":"بنش برس","incline bench press":"بنش برس مائل","decline bench press":"بنش برس مائل لأسفل",
+  "press":"برس","incline press":"برس صدر مائل","decline press":"برس صدر مائل لأسفل","overhead press":"برس أكتاف",
+  "military press":"برس أكتاف عسكري","shoulder press":"برس أكتاف","chest press":"برس صدر","leg press":"ليج برس","legpress":"ليج برس",
+  "push press":"بوش برس","floor press":"برس صدر على الأرض","arnold press":"أرنولد برس","jm press":"جي إم برس",
+  "hammer press":"برس هامر","palms in press":"برس قبضة متقابلة",
+  "squat":"سكوات","squats":"سكوات","front squat":"سكوات أمامي","back squat":"سكوات خلفي","split squat":"سكوات سبليت",
+  "bulgarian split squat":"سكوات بلغاري","hack squat":"هاك سكوات","sissy squat":"سيسي سكوات","pistol squat":"سكوات بيستول",
+  "goblet squat":"جوبلت سكوات","box squat":"بوكس سكوات","bodyweight squat":"سكوات بوزن الجسم","squatting":"سكوات",
+  "jump squat":"سكوات بالقفز","overhead squat":"سكوات والبار فوق الرأس",
+  "deadlift":"ديدليفت","deadlifts":"ديدليفت","romanian deadlift":"ديدليفت روماني","stiff leg deadlift":"ديدليفت أرجل مفرودة",
+  "stiff legged deadlift":"ديدليفت أرجل مفرودة","sumo deadlift":"ديدليفت سومو","rack pull":"راك بول","rack pulls":"راك بول",
+  "row":"تجديف","rows":"تجديف","upright row":"سحب للذقن","bent over row":"تجديف منحني","seated row":"تجديف أرضي",
+  "seated cable row":"تجديف أرضي","t bar row":"تجديف تي بار","inverted row":"تجديف بوزن الجسم","one arm row":"منشار","high row":"تجديف عالي",
+  "low row":"تجديف منخفض","rowing":"تجديف","row machine":"جهاز التجديف",
+  "curl":"بايسبس","curls":"بايسبس","curling":"ثني","biceps curl":"بايسبس","bicep curl":"بايسبس","arm curl":"بايسبس",
+  "hammer curl":"بايسبس هامر","preacher curl":"بايسبس لاري","preacher hammer curl":"بايسبس لاري هامر","concentration curl":"بايسبس تركيز",
+  "spider curl":"بايسبس سبايدر","drag curl":"بايسبس دراج","reverse curl":"بايسبس قبضة معكوسة","zottman curl":"بايسبس زوتمان","preacher":"لاري",
+  "wrist curl":"ثني المعصم","leg curl":"ليج كيرل","hamstring curl":"ليج كيرل","leg extension":"ليج إكستنشن",
+  "extension":"تمديد","triceps extension":"تمديد ترايسبس","tricep extension":"تمديد ترايسبس","back extension":"قطنية","hyperextension":"قطنية",
+  "triceps press":"برس ترايسبس","triceps pushdown":"ترايسبس سحب لأسفل","tricep pushdown":"ترايسبس سحب لأسفل","pushdown":"ترايسبس سحب لأسفل",
+  "skullcrusher":"ترايسبس فرنسي","skull crusher":"ترايسبس فرنسي","french press":"ترايسبس فرنسي",
+  "kickback":"كيك باك","triceps kickback":"ترايسبس كيك باك","tricep kickback":"ترايسبس كيك باك","glute kickback":"جلوتس كيك باك",
+  "dip":"متوازي","dips":"متوازي","triceps dip":"متوازي ترايسبس","tricep dip":"متوازي ترايسبس","chest dip":"متوازي صدر","bench dip":"متوازي على البنش",
+  "raise":"رفع","lateral raise":"رفرفة جانبي","side lateral raise":"رفرفة جانبي","side lateral":"رفرفة جانبي","side raise":"رفرفة جانبي",
+  "front raise":"رفرفة أمامي","rear delt raise":"رفرفة خلفي","rear lateral raise":"رفرفة خلفي","rear delt fly":"رفرفة خلفي","rear delt row":"تجديف كتف خلفي",
+  "calf raise":"سمانة","calf press":"برس سمانة","shoulder raise":"رفع الكتف","leg raise":"رفع الأرجل","leg lift":"رفع الأرجل","knee raise":"رفع الركب",
+  "hip raise":"رفع الحوض","toe raise":"رفع أصابع القدم",
+  "fly":"تفتيح","flye":"تفتيح","flyes":"تفتيح","reverse fly":"رفرفة خلفي","crossover":"كروس أوفر","pec deck":"فراشة","butterfly":"فراشة","reverse butterfly":"فراشة عكسي",
+  "pulldown":"سحب عالي","lat pulldown":"سحب عالي","pull down":"سحب عالي","lateral pulldown":"سحب عالي","pullover":"بول أوفر","straight arm pulldown":"سحب بذراع مفرودة",
+  "pull up":"عقلة","pullup":"عقلة","chin up":"عقلة قبضة معكوسة","chinup":"عقلة قبضة معكوسة","scapular pull up":"عقلة لوح الكتف",
+  "push up":"ضغط أرضي","pushup":"ضغط أرضي","press up":"ضغط أرضي","pike push up":"ضغط أرضي بايك",
+  "lunge":"لانجز","lunges":"لانجز","walking lunge":"لانجز مشي","step up":"ستيب أب","step ups":"ستيب أب",
+  "crunch":"كرانش","crunches":"كرانش","reverse crunch":"كرانش عكسي",
+  "plank":"بلانك","shrug":"ترابيس","shoulder shrug":"ترابيس","hip thrust":"هيب ثرست","glute bridge":"جسر الجلوتس","butt lift":"رفع الجلوتس",
+  "good morning":"جود مورنينج","face pull":"فيس بول","clean and jerk":"كلين آند جيرك","snatch":"سناتش","jerk":"جيرك","swing":"سوينج","swings":"سوينج",
+  "mountain climber":"ماونتن كلايمر","jumping jack":"جامبينج جاك","farmers walk":"مشي بالأوزان","farmer's walk":"مشي بالأوزان",
+  "twist":"لفّ","twists":"لفّ","russian twist":"راشن تويست","woodchop":"وود تشوب","smr":"فوم رولر","pull through":"بول ثرو","turkish get up":"نهوض تركي",
+  "flutter kick":"رفرفة أرجل","scissor kick":"مقص","bird dog":"بيرد دوج","dead bug":"ديد باج","hollow hold":"هولو هولد","battle rope":"باتل روب",
+  "battling":"باتل","sprint":"سبرنت","bike":"دراجة","rollout":"رول أوت","ab roller":"عجلة البطن","ab rollout":"عجلة البطن","wall sit":"جلوس على الحائط",
+  "tire flip":"قلب الإطار","good":"جود","morning":"مورنينج","superset":"سوبر سِت","drop":"دروب","cheat":"تشيت","banded":"بالحبل المطاط","band":"حبل مطاط",
+  "rack":"راك","plyo":"بليومتريك","plyometric":"بليومتريك","skip":"نط الحبل","chain":"سلاسل","warm":"تسخين","hug":"ضم",
+  "incline":"مائل","decline":"مائل لأسفل","flat":"مستوي","incline bench":"بنش مائل","decline bench":"بنش مائل لأسفل","flat bench":"بنش مستوي",
+  "standing":"واقف","seated":"جالس","lying":"نائم","kneeling":"على الركبة","bent over":"منحني","bent":"منحني","hanging":"معلّق","straight":"مفرود",
+  "stiff":"مفرود","legged":"أرجل","up":"لأعلى","down":"لأسفل","high":"عالي","overhead":"فوق الرأس","prone":"على البطن","supine":"على الظهر",
+  "reverse grip":"قبضة معكوسة","underhand":"قبضة معكوسة","supinated":"قبضة معكوسة","neutral grip":"قبضة متقابلة","reverse":"عكسي",
+  "alternating":"تبادل","alternate":"تبادل","one arm":"ذراع واحدة","single arm":"ذراع واحدة","one leg":"رجل واحدة","single leg":"رجل واحدة","two arm":"بالذراعين",
+  "single":"فردي","palms up":"الكف لأعلى","palms down":"الكف لأسفل","with bands":"بالحبل المطاط","assisted":"بمساعدة","negative":"نيجاتيف","explosive":"انفجاري",
+  "shoulders":"أكتاف","shoulder":"كتف","arms":"ذراع","forearm":"سواعد","forearms":"سواعد","lat":"مجانص","lats":"مجانص","leg":"أرجل","legs":"أرجل",
+  "butt":"جلوتس","gluteus":"جلوتس","glute":"جلوتس","glutes":"جلوتس","hamstring":"الفخذ الخلفي","hamstrings":"الفخذ الخلفي","ham":"الفخذ الخلفي","quad":"الفخذ الأمامي","quads":"الفخذ الأمامي",
+  "quadriceps":"الفخذ الأمامي","oblique":"جوانب البطن","obliques":"جوانب البطن","rear delt":"كتف خلفي","delt":"كتف","delts":"كتف","deltoid":"كتف","elbow":"كوع",
+  "wrist":"معصم","adductor":"الفخذ الداخلي","abductor":"الفخذ الخارجي","adduction":"ضم","abduction":"فتح","thigh adductor":"ضم الفخذ","thigh abductor":"فتح الفخذ","hip flexor":"مقدمة الحوض",
+  "groin":"الفخذ الداخلي","warm up":"تسخين","arm circles":"دوائر بالذراعين","elbow circle":"دوائر بالكوع","overhead triceps":"إطالة ترايسبس فوق الرأس","overhead triceps extension":"تمديد ترايسبس فوق الرأس","middle back stretch":"إطالة نصف الظهر",
+  "sit up":"سيت أب","situp":"سيت أب","hamstring stretch":"إطالة الفخذ الخلفي","floor hamstring stretch":"إطالة الفخذ الخلفي على الأرض","shoulder circle":"دوائر بالكتف","hip circle":"دوائر بالحوض","oblique crunch":"كرانش جوانب"};
 /* In Arabic the modifier follows the noun, so these are collected and appended rather
    than left where English put them: "Standing Calf Raise" is "رفع سمانة واقف", not
    "واقف رفع سمانة". Listed as whole keys — splitting them on spaces would lose the
@@ -254,6 +275,8 @@ function exAr(name,gym){
     if(!hit){core.push(tok[i2]);i2++;}
   }
   var body=(core.length?core:mods).concat(core.length?mods:[]).join(" ").replace(/\s+/g," ").trim();
+  /* "with bands": the equipment already carries its "بالـ". */
+  body=body.replace(/ بـ$/,"").replace(/ بـ (?=بال|قبضة)/g," ");
   return ((body?body:name)+(equip?" "+equip:"")).replace(/\u2215/g,"/");
 }
 /* Display only. Every lookup, favourite and session entry still keys off the English. */
@@ -261,23 +284,24 @@ function exAr(name,gym){
    The full English name remains the key everywhere it is stored. */
 /* The library's foam-rolling entries ("Iliotibial Tract-SMR") read as what they are:
    "Foam roll · IT band". Display only, like the rest. */
-var ROLL={"Iliotibial Tract":["IT band","جانب الفخذ الخارجي"],"Quadriceps":["quads","الفخذ الأمامي"],"Latissimus Dorsi":["lats","جانب الظهر"],
+var ROLL={"Iliotibial Tract":["IT band","الفخذ من الخارج"],"Quadriceps":["quads","الفخذ الأمامي"],"Latissimus Dorsi":["lats","المجانص"],
   "Calves":["calves","السمانة"],"Hamstring":["hamstrings","الفخذ الخلفي"],"Anterior Tibialis":["shins","قصبة الساق"],"Brachialis":["upper arm","العضد"],
   "Foot":["foot","باطن القدم"],"Lower Back":["lower back","أسفل الظهر"],"Neck":["neck","الرقبة"],"Peroneals":["outer shin","جنب الساق"],
-  "Piriformis":["deep glute","الألوية العميقة"],"Rhomboids":["upper back","أعلى الظهر"]};
+  "Piriformis":["deep glute","عمق الجلوتس"],"Rhomboids":["upper back","أعلى الظهر"]};
 function exName(n){
   var ar=S.prefs&&S.prefs.lang==="ar",a=actInfo(n);
   var rm=/^(.+)-SMR$/.exec(String(n||""));
-  if(rm&&ROLL[rm[1]])return ar?"أسطوانة الفوم · "+ROLL[rm[1]][1]:"Foam roll · "+ROLL[rm[1]][0];
+  if(rm&&ROLL[rm[1]])return ar?"فوم رولر · "+ROLL[rm[1]][1]:"Foam roll · "+ROLL[rm[1]][0];
   if(a)return ar&&a.ar?a.ar:(a.lib?exShort(n):n);
   if(ar&&EXDB&&EXDB[n]&&EXDB[n].ar)return EXDB[n].ar;
-  var s=exShort(n);return ar?exAr(s):s;}
-/* The name as a gym says it (GYM_TERMS), for matching what is typed: "سكوات" finds
-   "قرفصاء هاك". Arabic only; "" where it is the shown name already. Never displayed. */
+  if(ar&&WHOLE[n])return WHOLE[n];
+  var s=exShort(n);return ar?exAr(s,true):s;}
+/* The standard name (EX_TERMS alone), for matching what is typed: "قرفصاء" finds
+   "هاك سكوات". Arabic only; "" where it is the shown name already. Never displayed. */
 function exSpoken(n){
   if(!(S.prefs&&S.prefs.lang==="ar")||!n||actInfo(n))return "";
-  var s=exAr(exShort(n),true);return s===exName(n)?"":s;}
-/* What a typed name is matched against: the shown name and, in Arabic, the gym's. */
+  var s=exAr(exShort(n));return s===exName(n)?"":s;}
+/* What a typed name is matched against: the shown name and, in Arabic, the standard one. */
 function exSaid(n){var g=exSpoken(n);return exName(n)+(g?" "+g:"");}
 /* ---- program and day names -------------------------------------------------
    The template programs and their days are named in English, and a copy of the
@@ -288,16 +312,16 @@ function exSaid(n){var g=exSpoken(n);return exName(n)+(g?" "+g:"");}
    An exact template name first; then "Base A" (a lettered day: A–C become أ–ج); then
    the two halves of "Day A — Anterior". Anything else is the user's own name. */
 var PLAN_AR={
-  "Upper / Lower":"علوي / سفلي","Strength 5×5":"قوة 5×5","Push / Pull / Legs":"دفع / سحب / ساقان",
-  "Push / Pull / Legs × 3":"دفع / سحب / ساقان × 3","Home Dumbbells":"دمبل في المنزل",
-  "Glutes & Legs Focus":"تركيز على الألوية والساقين","Full Body":"الجسم كاملًا",
-  "Footballer: Strength & Conditioning":"لاعب كرة القدم: قوة ولياقة","Fat Loss: Lift + Cardio":"خسارة الدهون: أثقال + كارديو",
-  "Bro Split":"عضلة واحدة يوميًا","Bodyweight":"وزن الجسم","Arnold Split":"تقسيم أرنولد","Anterior / Posterior":"أمامي / خلفي",
-  "Rest":"راحة","Legs":"ساقان","Push":"دفع","Pull":"سحب","Upper":"علوي","Lower":"سفلي",
-  "Shoulders & Arms":"الكتفان والذراعان","Chest & Back":"الصدر والظهر","Cardio":"كارديو","Workout":"تمرين",
-  "Strength":"قوة","Shoulders":"الكتفان","Power & Upper":"القدرة الانفجارية والجزء العلوي","Glutes":"الألوية",
-  "Anterior":"أمامي","Posterior":"خلفي","Core & Conditioning":"الجذع واللياقة","Conditioning":"لياقة",
-  "Chest":"الصدر","Back":"الظهر","Arms":"الذراعان","Day":"يوم","Built for you":"مصمَّم لك"};
+  "Upper / Lower":"علوي / سفلي","Strength 5×5":"قوة 5×5","Push / Pull / Legs":"دفع / سحب / أرجل",
+  "Push / Pull / Legs × 3":"دفع / سحب / أرجل × 3","Home Dumbbells":"دمبل في البيت",
+  "Glutes & Legs Focus":"تركيز جلوتس وأرجل","Full Body":"فول بودي",
+  "Footballer: Strength & Conditioning":"لاعب كورة: قوة ولياقة","Fat Loss: Lift + Cardio":"تنشيف: حديد + كارديو",
+  "Bro Split":"كل يوم عضلة","Bodyweight":"وزن الجسم","Arnold Split":"نظام أرنولد","Anterior / Posterior":"أمامي / خلفي",
+  "Rest":"راحة","Legs":"أرجل","Push":"دفع","Pull":"سحب","Upper":"علوي","Lower":"سفلي",
+  "Shoulders & Arms":"أكتاف وذراع","Chest & Back":"صدر وظهر","Cardio":"كارديو","Workout":"تمرين",
+  "Strength":"قوة","Shoulders":"أكتاف","Power & Upper":"باور وعلوي","Glutes":"جلوتس",
+  "Anterior":"أمامي","Posterior":"خلفي","Core & Conditioning":"كور ولياقة","Conditioning":"لياقة",
+  "Chest":"صدر","Back":"ظهر","Arms":"ذراع","Day":"يوم","Built for you":"خطة مصممة لك"};
 var LETTER_AR={A:"أ",B:"ب",C:"ج",D:"د",E:"هـ",F:"و"};
 function planPart(n){
   if(PLAN_AR[n])return PLAN_AR[n];

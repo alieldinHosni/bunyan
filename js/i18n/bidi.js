@@ -37,7 +37,35 @@ function wrapText(txt){
   }).join("");
 }
 
+/* Counted things say their number the way Arabic does: تمرين واحد, تمرينين, 3 to 10
+   the plural, 11 to 99 the singular in the accusative (يومًا), a whole hundred the plain
+   singular. The dictionary writes "{n} أيام" once and this puts the figure right, wherever
+   it is drawn. Listed as [one, two, few, many]; only words that are always a count here.
+   The figure may sit in its own element ("<b>12</b> أيام"). */
+var COUNT = [
+  ["يوم", "يومين", "أيام", "يومًا"], ["أسبوع", "أسبوعين", "أسابيع", "أسبوعًا"], ["تمرين", "تمرينين", "تمارين", "تمرينًا"],
+  ["مجموعة", "مجموعتين", "مجموعات", "مجموعة"], ["عدّة", "عدّتين", "عدّات", "عدّة"], ["حصة", "حصتين", "حصص", "حصة"],
+  ["وجبة", "وجبتين", "وجبات", "وجبة"], ["عضلة", "عضلتين", "عضلات", "عضلة"], ["ساعة", "ساعتين", "ساعات", "ساعة"],
+  ["دقيقة", "دقيقتين", "دقائق", "دقيقة"], ["ثانية", "ثانيتين", "ثوانٍ", "ثانية"], ["خطوة", "خطوتين", "خطوات", "خطوة"],
+  ["سعرة", "سعرتين", "سعرات", "سعرة"], ["مرة", "مرتين", "مرات", "مرة"], ["صورة", "صورتين", "صور", "صورة"], ["قرص", "قرصين", "أقراص", "قرصًا"]
+];
+var FORM = {};
+COUNT.forEach(function(c){c.forEach(function(w){if(!FORM[w])FORM[w] = c;});});
+var AL = "\u0621-\u064a\u064b-\u0652";
+var CNT = new RegExp("(^|[^\\d.,:/×x–\\-" + AL + "])(\\d[\\d,]*)((?:</(?:b|span|bdi|strong|i|em)>)?[ \u00a0](?:<small[^>]*>|<span[^>]*>)?)("
+  + Object.keys(FORM).sort(function(a, b){return b.length - a.length;}).join("|") + ")(?![" + AL + "])", "g");
+var FEM = /ة$/;
+function countForms(html){
+  return html.replace(CNT, function(m, pre, num, gap, w, at, all){
+    var n = +num.replace(/,/g, ""), c = FORM[w], r = n % 100;
+    /* One and two on their own are said, not counted: "تمرين واحد", "يومين". A figure
+       drawn apart from its word, or in "3 × 2", stays a figure. */
+    if (gap === " " && (n === 1 || n === 2) && !/[×x/–]\s?$/.test(all.slice(Math.max(0, at - 2), at + pre.length)))
+      return pre + (n === 2 ? c[1] : c[0] + (FEM.test(c[0]) ? " واحدة" : " واحد"));
+    return pre + num + gap + (n < 2 || (n >= 100 && r < 3) ? c[0] : n < 3 || (r >= 3 && r <= 10) ? c[2] : c[3]);});}
+
 function isolateNums(html){
+  html = countForms(String(html));
   var out = "", depth = 0, parts = String(html).split(/(<[^>]*>)/);
   for (var i = 0; i < parts.length; i++){
     var p = parts[i];
@@ -51,4 +79,4 @@ function isolateNums(html){
   return out;
 }
 
-export {isolateNums};
+export {countForms, isolateNums};

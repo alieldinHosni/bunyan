@@ -6816,3 +6816,19 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
   compact layout switch) and Test haptics.
 - Not taken from the reference: followers, privacy levels, watch, Health, Strava (no server or
   native access); miles and inches for distances and measurements.
+
+## Arabic as an Arab gym speaks it (3.76, owner 22 Dec: "this should be the edge")
+
+- **Glossary**, used everywhere: سكوات، ديدليفت، بنش برس، برس أكتاف، ليج برس، لانجز، هيب ثرست; the
+  gym's own Arabic where it has it: رفرفة، تفتيح، سحب عالي، عقلة، متوازي، منشار، قطنية، ترابيس، مجانص.
+  عدّات (not تكرارات), تسخين (not إحماء), الاستشفاء (not التعافي), الكوتش, كارب, تنشيف / تضخيم,
+  كيبل, الجيم, مجموعات فعّالة, أسبوع خفيف. Nothing said in one country only.
+- **Tone**: "we did it" instead of the passive (حفظنا، أضفنا), questions without the stiff أ,
+  بدون / حوالي / مرة ثانية for دون / نحو / مجددًا. New strings keep this register.
+- **Exercise names** (`js/i18n/exnames.js`): the gym's table is now what is shown; the standard
+  names still find an exercise when typed. `js/i18n/exwhole.js` says in full the ones that
+  could not be put together word by word. No name shows English letters.
+- **Numbers agree with their noun** (`js/i18n/bidi.js` countForms): يومين، 7 أيام، 12 يومًا.
+- The Progress tab underline sat off its tab in Arabic: fixed. The tabs' left-to-right order in
+  Arabic stays (owner, 30 Nov).
+- Not proofread line by line: the coach's long answers got the glossary and tone by rule only.
