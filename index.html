@@ -4198,8 +4198,10 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgrc-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3)}
 .pgrc-m{display:flex;flex-direction:column;align-items:center;gap:var(--s1)}
 .pgrc-m .bmap.pgrc-f{width:52px;height:52px}
-.pgrc-p{display:inline-block;padding:2px var(--s2);border-radius:var(--rpill);font-size:11.5px;font-weight:800;color:var(--onAccent);background:var(--accent)}
-.pgrc-p.ok{background:var(--ok)}.pgrc-p.low{background:var(--warning)}
+/* Tinted, with the page's own text colour: a solid green or amber under light text
+   fell below AA in some themes (red/dark: 3.3). */
+.pgrc-p{display:inline-block;padding:2px var(--s2);border-radius:var(--rpill);font-size:11.5px;font-weight:800;color:var(--text);background:color-mix(in srgb,var(--accent) 24%,transparent)}
+.pgrc-p.ok{background:color-mix(in srgb,var(--ok) 24%,transparent)}.pgrc-p.low{background:color-mix(in srgb,var(--warning) 24%,transparent)}
 .pgrc-all{margin-top:var(--s3);border-top:1px solid var(--hair)}
 .pgrc-s{display:flex;align-items:center;justify-content:space-between;width:100%;padding:var(--s3) 0 var(--s1);border:0;background:none;color:var(--accentHi);font:inherit;font-weight:700;font-size:14px}
 .pgrc-all h4{margin:var(--s3) 0 var(--s1);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
