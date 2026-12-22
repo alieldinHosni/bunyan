@@ -6,7 +6,7 @@ import {t} from "../i18n/dict.js";
 import {optionGives, optionSays} from "../engine/solve.js";
 import {esc} from "../util.js";
 
-function nums(s){return esc(s).replace(/&#?\w+;|[\d.]+( → [\d.]+)?/g,function(m){return m.charAt(0)==="&"||m==="."?m:'<span class="num" dir="ltr">'+m+'</span>';});}
+function nums(s){return esc(s).replace(/&#?\w+;|[\d.]*\d( → [\d.]*\d)?/g,function(m){return m.charAt(0)==="&"?m:'<span class="num" dir="ltr">'+m+'</span>';});}
 function solutions(list,attr){
   return '<div class="solv" data-k="solv"><p class="solv-h">'+esc(t(list.length>1?"What I tried, and what works":"What I tried, and what works best"))+'</p>'
    +list.map(function(o,i){

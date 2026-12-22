@@ -120,7 +120,7 @@ function optionSays(o){
   if(c.gym)l.push(t("Train in a gym"));
   return l.length?l.join(" + "):t("Rearrange the week you have");}
 function optionGives(o){
-  return (o.all?t("Every muscle covered"):t("Closer"))+": "+o.gain.filter(function(g){return g.b>g.a;}).slice(0,3).map(function(g){return tm(g.m).trim()+" "+g.a+" → "+g.b;}).join(S.prefs&&S.prefs.lang==="ar"?"، ":", ");}
+  return (o.all?t("Every muscle covered"):t("Closer"))+": "+o.gain.filter(function(g){return g.b>g.a;}).slice(0,3).map(function(g){return tm(g.m).trim()+" "+fill(t("{a} → {b}"),{a:g.a,b:g.b});}).join(S.prefs&&S.prefs.lang==="ar"?"، ":", ");}
 /* Why, in one line, from what was tried. */
 function causeSays(sol,p){
   if(sol.cause==="kit")return t("More days or longer sessions change nothing here: your equipment is the limit.");
