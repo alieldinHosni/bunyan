@@ -7626,10 +7626,10 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
   y=await paneY();
   await drag(320,y,280,y+2);eq(await ev(page,"V.tplan"),"programs","a nudge springs back");
   await drag(200,y,205,y-200);eq(await ev(page,"V.tplan"),"programs","a vertical drag is a scroll");
-  /* The templates row scrolls sideways: a drag that starts on it is the row's. */
-  const row=await page.evaluate(()=>{const e=document.querySelector("#app .psec .tscroll");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [Math.round(r.top+r.height/2),e.scrollLeft];});
+  /* The templates' day pills scroll sideways: a drag that starts on it is the row's. */
+  const row=await page.evaluate(()=>{const e=document.querySelector("#app .psec .libfilters");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [Math.round(r.top+r.height/2),e.scrollLeft];});
   await drag(320,row[0],60,row[0]+2);
-  eq(await ev(page,"[V.tplan,document.querySelector('#app .psec .tscroll').scrollLeft>"+row[1]+"]"),["programs",true],"the templates row scrolled, the tab stayed");
+  eq(await ev(page,"[V.tplan,document.querySelector('#app .psec .libfilters').scrollLeft>"+row[1]+"]"),["programs",true],"the row scrolled, the tab stayed");
   y=await paneY();
   await drag(60,y,330,y+4);eq(await ev(page,"V.tplan"),"program","swipe right: back to My program");
   await drag(60,y,330,y+4);eq(await ev(page,"V.tplan"),"program","the first tab resists");
