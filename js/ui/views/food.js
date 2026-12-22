@@ -60,12 +60,22 @@ var TICK='<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>';
 
 /* The 180px hero ring. The frame draws it as a full 6px border, which can only ever
    read 100%; here it is an arc of eaten/goal, so it agrees with the number inside it. */
-function heroRing(pct){
-  var R=87,C=2*Math.PI*R,f=Math.max(0,Math.min(1,pct));
-  return '<svg viewBox="0 0 180 180" aria-hidden="true">'
-   +'<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="var(--border)" stroke-width="6"/>'
-   +'<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="var(--accent)" stroke-width="6"'
-   +' stroke-linecap="round" stroke-dasharray="'+(f*C).toFixed(1)+' '+C.toFixed(1)+'"'
+/* The eaten arc cut into what it came from (3.62, owner 22 Dec: the redesign, after the
+   plates): protein, carbs and fat by their share of the calories they bring (4/4/9), in
+   the macro colours, end to end along the same arc; a plain accent arc when nothing
+   logged has macros. */
+function heroRing(pct,e){
+  var R=87,C=2*Math.PI*R,f=Math.max(0,Math.min(1,pct)),L=f*C;
+  var h='<svg viewBox="0 0 180 180" aria-hidden="true">'
+   +'<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="var(--border)" stroke-width="6"/>';
+  var M=e?[["p",(+e.p||0)*4],["c",(+e.c||0)*4],["f",(+e.f||0)*9]]:[],T=M.reduce(function(a,m){return a+m[1];},0);
+  if(T>0&&L>0){var at=0;
+    M.forEach(function(m){var l=L*m[1]/T;if(l<=0)return;
+      h+='<circle class="fring2-'+m[0]+'" cx="90" cy="90" r="'+R+'" fill="none" stroke-width="6" stroke-dasharray="'+Math.max(0,l-2).toFixed(1)+' '+C.toFixed(1)+'"'
+       +' stroke-dashoffset="'+(-at).toFixed(1)+'" transform="rotate(-90 90 90)"/>';at+=l;});
+    return h+'</svg>';}
+  return h+'<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="var(--accent)" stroke-width="6"'
+   +' stroke-linecap="round" stroke-dasharray="'+L.toFixed(1)+' '+C.toFixed(1)+'"'
    +' transform="rotate(-90 90 90)"/></svg>';}
 
 /* Water is stored in millilitres and the goal is the user's, so the number of glasses
@@ -126,10 +136,14 @@ function vMyFoodsPage(){
   return h+'<div class="psec" data-k="psec-foods">'+vMyFoods()+'</div>';}
 /* Your plan, on Food: what is planned and the targets, the way into the plan page. */
 function foodPlanCard(){
-  var g=S.goals||{},planned=mealSlots().filter(function(x){return (x.plan||[]).length;}).length;
+  var g=S.goals||{},sl=mealSlots().filter(function(x){return (x.plan||[]).length;}),planned=sl.length;
+  /* The day's plan as its plates (3.62): each planned meal by its own protein, carbs and
+     fat, its calories under it. */
+  var plates=planned?'<span class="fpc-pl" aria-hidden="true">'+sl.slice(0,5).map(function(x){var tt=sumNutrition(x.plan);
+      return '<span class="fpc-p"><span class="fmt-p">'+plateSvg(tt).svg+'</span><small class="num">'+fmtN(Math.round(tt.kcal))+'</small></span>';}).join("")+'</span>':'';
   return '<button class="pgc pgc-h fpc" data-fplan="plan"><span class="pgc-t"><span class="klabel">'+esc(t("Your plan"))+'</span>'
    +'<b>'+esc(planned?t(planned===1?"1 meal planned":"{n} meals planned").replace("{n}",planned):t("No meal plan yet"))+'</b>'
-   +'<span class="pgc-s">'+esc(t("{k} kcal · {p} g protein a day").replace("{k}",fmtN(Math.round(num(g.kcal)))).replace("{p}",Math.round(num(g.p))))+'</span></span>'
+   +'<span class="pgc-s">'+esc(t("{k} kcal · {p} g protein a day").replace("{k}",fmtN(Math.round(num(g.kcal)))).replace("{p}",Math.round(num(g.p))))+'</span>'+plates+'</span>'
    +'<span class="pgc-go">'+esc(t("Plan"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button>';}
 /* The planning screens: null when none is open. */
 function foodSub(){
@@ -162,7 +176,7 @@ function vFoodToday(dsel){
   var pct=g.kcal?e.kcal/g.kcal:0, over=e.kcal>g.kcal, diff=Math.abs(g.kcal-e.kcal);
   h+='<div class="fsum"><div class="fring2" role="img" aria-label="'
    +esc(fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+" — "+Math.round(pct*100)+"%, "+fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'">'
-   +heroRing(pct)
+   +heroRing(pct,e)
    +'<span class="fring2-n" data-k="kcal" data-count-to="'+e.kcal+'">'+fmtN(e.kcal)+'</span>'
    +'<span class="fring2-u">'+esc(t("kcal"))+'</span>'
    +'<span class="fring2-g">'+esc(t("of")+" "+fmtN(g.kcal))+'</span></div>'

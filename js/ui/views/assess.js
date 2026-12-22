@@ -18,7 +18,7 @@ import {partCandidates} from "../../engine/build.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
 import {volumeCheck} from "../../engine/volume.js";
-import {allowed, buildMealPlan, plateFoods} from "../../engine/mealplan.js";
+import {AVOID_OPTS, allowed, buildMealPlan, plateFoods} from "../../engine/mealplan.js";
 import {FOODDB, foodById, foodName, ownFood, sumNutrition} from "../../engine/nutrition.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {S} from "../../state.js";
@@ -66,7 +66,7 @@ function gearKind(g){
 var JOB={desk:1.2,some:1.3,feet:1.4,physical:1.5};
 function activityOf(a){return Math.min(1.9,Math.round((JOB[a.job]||1.3)*1000+num(a.days)*50)/1000);}
 var LIMITS=[["knee","Knees"],["back","Lower back"],["shoulder","Shoulders"],["wrist","Wrists"],["ankle","Ankles"]];
-var AVOIDS=[["dairy","Dairy"],["eggs","Eggs"],["fish","Fish and seafood"],["nuts","Nuts"],["gluten","Gluten"]];
+var AVOIDS=[].concat.apply([],AVOID_OPTS.map(function(g){return g[1];}));
 /* The health questions before a new programme: the PAR-Q+ topics as the knowledge base
    paraphrases them (js/knowledge/assessments.js SCREENING.parq.logic; the instrument
    itself is not reproduced). The book's rule: screen every new exerciser first. */
@@ -86,6 +86,7 @@ var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told
    A screen whose one question is a single tap moves on by itself (AUTO); a screen with two
    questions, a number or a list to tick has Next. */
 import {plateSvg} from "../plate.js";
+import {foodPic} from "../../data/foodicons.js";
 var STEPS=["intro","sex","height","weight","goal","goal2","level","lapse","week","mins","gear","gearx","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
 var AUTO={goal:1,level:1,lapse:1,days:1,gear:1,job:1,diet:1,sleep:1,stress:1};
@@ -149,6 +150,21 @@ function skipOf(a){
 function foodPrefs(a,variant){
   return Object.assign({meals:num(a.meals)||4,diet:a.diet,avoid:a.avoid.slice(),powder:!!a.powder,style:a.style,likes:(a.likes||[]).slice(),variant:variant||0},FOODDB?ownFood():{});}
 /* The kitchens a meal plan can be written from (js/engine/mealplan.js). */
+/* A food name made searchable: lower case, Arabic without its marks and with one alef,
+   ya and ta marbuta each. */
+function lqNorm(x){return String(x||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();}
+/* The likes step's search, applied to what is on screen: rows that do not match are
+   hidden, a kind with none left too, the folds opened while searching. */
+function likesFilter(q){
+  var qn=lqNorm(q),root=document.querySelector(".as");if(!root)return;
+  var left=0;
+  root.querySelectorAll(".aslk").forEach(function(sec){var n=0;
+    sec.querySelectorAll(".aslk-r").forEach(function(r){var hit=!qn||r.getAttribute("data-n").indexOf(qn)>=0;r.hidden=!hit;if(hit)n++;});
+    sec.hidden=!n;left+=n;sec.classList.toggle("lq",!!qn);var d=sec.querySelector(".aslk-more");if(d&&qn)d.open=true;});
+  var none=root.querySelector(".aslk-none");if(none)none.hidden=!(qn&&!left);}
+/* Three dishes each kitchen's plates are built on, all in the food database. */
+var KITCHEN={egy:["ful","koshari","molokhia_plain"],lev:["shawarma_ch","mujadara","tabbouleh"],gulf:["kabsa","saloona","harees"],
+  med:["salmon_ck","couscous","feta"],intl:["oats","tortilla","tofu_firm"]};
 var STYLES=[["egy","Egyptian home food"],["lev","Levantine (Syrian, Lebanese)"],["gulf","Gulf (Khaleeji)"],["med","Mediterranean"],["intl","International"],["mixed","A mix of all of them"]];
 /* Everything "Use this plan" would set, worked out with the draft in place of what
    is saved, then put back. Cached on the answers. */
@@ -517,14 +533,23 @@ function body(a){
     h+='<div class="ascards">'+[["any","Everything"],["veg","Vegetarian"],["pesc","Pescatarian"],["vegan","Vegan"]].map(function(x){
       return card("diet",x[0],t(x[1]),"",a.diet===x[0]);}).join("")+'</div>';}
   else if(s==="avoid"){
-    h+=q(t("Anything to leave out?"));
-    h+=mchips("avoid",AVOIDS,a.avoid);}
+    /* Two cards of rows, by kind (owner, 22 Dec: "more options … like an app"): what a body
+       reacts to, and what someone does not eat; each is a rule on the food list
+       (engine/mealplan.js AVOID_OPTS). */
+    h+=q(t("Anything to leave out?"),t("The meal plan never uses it."),1);
+    h+=AVOID_OPTS.map(function(g){return '<div class="as-l">'+esc(t(g[0]))+'</div>'+mlist("avoid",g[1],a.avoid||[]);}).join("");}
   else if(s==="style"){
     /* Several kitchens at once (owner, 19 Dec), or a mix of all of them. */
     h+=q(t("Which food do you like?"),t("Pick one or more. The meal plan uses it first."),1);
     var stl=String(a.style||"egy").split(",");
-    h+='<div class="aslist">'+STYLES.map(function(x){var on=stl.indexOf(x[0])>=0;
-      return '<button class="asrow'+(on?' on':'')+'" data-as="style|'+x[0]+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
+    /* Each kitchen with its picture and three of the dishes its plates are made of
+       (engine/mealplan.js PLATES), so a choice shows what it brings (owner, 22 Dec: "like
+       an app"). */
+    h+='<div class="aslist as-kit">'+STYLES.map(function(x){var on=stl.indexOf(x[0])>=0,ds=(KITCHEN[x[0]]||[]).map(foodById).filter(Boolean);
+      return '<button class="asrow'+(on?' on':'')+'" data-as="style|'+x[0]+'" aria-pressed="'+on+'">'
+       +(ds.length?foodPic(ds[0],"as-kpic"):'<span class="fpic as-kpic" aria-hidden="true">'+glyph("bowl")+'</span>')
+       +'<span class="as-kt"><span>'+esc(t(x[1]))+'</span>'+(ds.length?'<small>'+esc(ds.map(foodName).join(S.prefs.lang==="ar"?"، ":", "))+'</small>':'')+'</span>'
+       +'<i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
   else if(s==="likes"){
     h+=q(t("Any foods you like?"),t("The meal plan is written from them."),1);
     var stl=String(a.style||"egy").split(",");
@@ -534,17 +559,29 @@ function body(a){
     if(FOODDB){
       var pf=plateFoods(),pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[];
       pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});
+      /* Search (owner, 22 Dec): typed, it hides what does not match in place, no redraw
+         (handlers/fields.js as_lq, likesFilter). */
+      h+='<label class="as-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+       +'<input id="as_lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="'+esc(t("Search foods"))+'" value="'+esc(a.lq||"")+'" aria-label="'+esc(t("Search foods"))+'"></label>';
       /* Each kind with its drawing and how many of it are picked (3.61, owner 22 Dec). */
+      var hits=0;
       h+=[["P","Protein","egg"],["C","Carbs and dishes","bread"],["V","Vegetables and fruit","salad"],["F","Fats","avocado"]].map(function(g){
           var fs=pf.filter(function(x){return x.role===g[0];}).map(function(x){return foodById(x.id);})
             .filter(function(f){return f&&allowed(f,pr);});
           if(!fs.length)return "";
-          var ch=function(f){return chip("likes",f.id,foodName(f),lk.indexOf(f.id)>=0,true);};
-          var first=fs.slice(0,8),more=fs.slice(8),picked=more.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
-          var got=fs.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
-          return '<div class="aslk"><h3><span class="aslk-i" aria-hidden="true"><svg viewBox="0 0 24 24">'+tabler(g[2])+'</svg></span><span>'+esc(t(g[1]))+'</span>'
-           +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'</h3><div class="aschips">'+first.map(ch).join("")+'</div>'
-           +(more.length?'<details class="aslk-more"'+(picked?' open':'')+'><summary><span>'+esc(t("{n} more")).replace("{n}",'<bdi class="num">'+more.length+'</bdi>')+'</span></summary><div class="aschips">'+more.map(ch).join("")+'</div></details>':'')+'</div>';}).join("");}}
+          /* A row per food (owner, 22 Dec: "more organised, more like an app"): its
+             picture, its name and a tick, the names searched in both languages. */
+          var qn=lqNorm(a.lq||"");
+          var ch=function(f){var on=lk.indexOf(f.id)>=0,key=lqNorm(f.n+" "+foodName(f)),hid=qn&&key.indexOf(qn)<0;
+            return '<button class="asrow aslk-r'+(on?' on':'')+'" data-asm="likes|'+esc(f.id)+'" data-n="'+esc(key)+'" aria-pressed="'+on+'"'+(hid?' hidden':'')+'>'
+             +foodPic(f,"aslk-pic")+'<span>'+esc(foodName(f))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';};
+          var first=fs.slice(0,6),more=fs.slice(6),picked=more.filter(function(f){return lk.indexOf(f.id)>=0;}).length,got=fs.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
+          var any=!qn||fs.some(function(f){return lqNorm(f.n+" "+foodName(f)).indexOf(qn)>=0;});if(qn&&any)hits++;
+          return '<section class="aslk'+(qn?' lq':'')+'"'+(any?'':' hidden')+'><h3><span class="aslk-i" aria-hidden="true"><svg viewBox="0 0 24 24">'+tabler(g[2])+'</svg></span><span>'+esc(t(g[1]))+'</span>'
+           +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'</h3>'
+           +'<div class="aslist">'+first.map(ch).join("")+'</div>'
+           +(more.length?'<details class="aslk-more"'+(picked||qn?' open':'')+'><summary><span>'+esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+fs.length+'</bdi>')+'</span></summary><div class="aslist">'+more.map(ch).join("")+'</div></details>':'')+'</section>';}).join("")
+       +'<p class="aslk-none"'+(lqNorm(a.lq||"")&&!hits?'':' hidden')+'>'+esc(t("No food by that name here."))+'</p>';}}
   else if(s==="sleep"){
     h+=q(t("How do you sleep?"),t("Most nights. Short sleep slows recovery, so the plan asks a little less of you."));
     /* The book's hours a night (KB.sleep) marked on the chip they fall in. */
@@ -622,9 +659,11 @@ function backCard(a){
     t("Your working weights found afresh: where your last time on a lift is six weeks old or more, the set asks you to start lighter and find today's weight."),
     t("A full rest day between sessions on the same muscles: soreness comes back hard after time off."),
     t("Food: two habits first, protein every day and logging most days. Calories are fine-tuned at the weekly check-in once the log is steady.")];
-  return '<section class="ascard2 condcard" data-k="backcard">'+cardHead("info",t("Coming back"))
+  /* Folded to its title and one line (owner, 22 Dec: "minimized"); the four changes open on a tap. */
+  return '<section class="ascard2 condcard backcard2" data-k="backcard"><details><summary>'+cardHead("info",t("Coming back"))
+   +'<p class="as-note">'+esc(t("A lighter start: four changes while you get back into it."))+'</p>'+glyph("chev","as-chev")+'</summary>'
    +'<ul class="cond-l">'+L.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>'
-   +'<p class="as-note">'+esc(t("Goals you can keep beat goals that look good: the surest way back to it."))+'</p></section>';}
+   +'<p class="as-note">'+esc(t("Goals you can keep beat goals that look good: the surest way back to it."))+'</p></details></section>';}
 /* The day's targets drawn (3.61, owner 22 Dec: "these pages could be really enhanced"):
    the calories as a ring cut into protein, carbs and fat by the energy each brings (4, 4
    and 9 a gram), the figure in its middle; beside it the three in grams with their
@@ -697,7 +736,10 @@ function result(a){
   var lowV=ranged?r.vol.filter(function(v){return v.status==="low";}):[];
   if(lowV.length){var lm=lowV.map(function(v){return tm(v.m).trim();}).join(S.prefs.lang==="ar"?"، ":", "),
       kit=a.gear!=="gym"&&num(a.days)*num(a.mins)>=180;
-    h+='<p class="as-short">'+glyph("info")+'<span>'+esc(fill(t(kit?"{m}: fewer sets a week than your goal's range, with the kit you have. More equipment closes the gap.":"{m}: fewer sets a week than your goal's range, with {d} days of {n} minutes. A day more, or longer sessions, closes the gap."),{m:lm,d:num(a.days),n:num(a.mins)})).replace(/&#?\w+;|\d+/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';})+'</span></p>';}
+    /* One line under the bars (owner, 22 Dec: "minimized"): how many are short and what
+       closes it; the bars show which, the full sentence is under Why?. */
+    h+='<p class="as-short as-short2">'+glyph("info")+'<span>'+esc(t(kit?"{n} muscles under your range: more equipment closes it.":"{n} muscles under your range: a day more, or longer sessions.")).replace("{n}",'<span class="num">'+lowV.length+'</span>')+'</span></p>';
+    trWhy.push(["as-note",esc(fill(t(kit?"{m}: fewer sets a week than your goal's range, with the kit you have. More equipment closes the gap.":"{m}: fewer sets a week than your goal's range, with {d} days of {n} minutes. A day more, or longer sessions, closes the gap."),{m:lm,d:num(a.days),n:num(a.mins)})).replace(/&#?\w+;|\d+/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';})]);}
   var sw=plan.meta&&plan.meta.swaps||[];
   if(sw.length)h+='<div class="as-l">'+t("Swapped for your equipment and sore spots")+'</div><ul class="as-swaps">'
     +sw.map(function(x){return '<li>'+esc(exName(x[0]))+' → <b>'+esc(exName(x[1]))+'</b></li>';}).join("")+'</ul>';
@@ -718,8 +760,8 @@ function result(a){
   h+='</section>';
   h+='<p class="as-note as-disc">'+glyph("info")+'<span>'+t("Bunyan is a training log, not medical advice. If you have an injury or a health condition, check with a professional first, and stop any exercise that causes sharp pain.")+'</span></p>';
   if(!a.done)h+='<div class="as-cta"><button class="btn g" data-asback="1">'+glyph("arrow","as-back")+t("Back")+'</button>'
-    +'<button class="btn dbegin" data-asuse="1">'+glyph("check")+t("Use this plan")+'</button></div>'
-    +'<p class="bnote">'+t("Sets your daily targets, makes this your training and fills your meals. Your history stays as it is.")+'</p>';
+    +'<button class="btn dbegin" data-asuse="1">'+glyph("check")+t("Use this plan")+'</button></div>';
+  /* No line under the buttons (owner, 22 Dec: "remove"). */
   else h+='<div class="as-cta"><button class="btn g" data-asfood="1">'+t("Today's food")+'</button>'
     +'<button class="btn dbegin" data-astrain="1">'+t("Today's training")+'</button></div>';
   return h;}
@@ -752,4 +794,4 @@ function vAssess(){
      +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="stress"||(a.only&&onlyLast(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
   return h;}
 
-export {AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+export {likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

@@ -6563,3 +6563,37 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
   kcal.
 - Food likes step: each kind has its Tabler drawing (egg, bread, salad, avocado; added to
   js/data/tabler.js) and how many of it are picked.
+
+## Food and Coach redesign; no "From the textbook" (3.62, owner 22 Dec: "go for both")
+
+- Food's fuel card no longer says "From the textbook" / "From your log and plan" (owner:
+  "no need"); the source stays on the card as data-src for checking.
+- Food's calorie ring: the eaten arc is cut into protein, carbs and fat by their calories
+  (4/4/9) in the macro colours (food.js heroRing(pct, e)); plain accent arc when nothing
+  logged has macros.
+- Food's "Your plan" card shows the planned meals as their plates with their calories
+  (js/ui/plate.js).
+- Coach's "This week": the bar became the week day by day (coach.js weekStrip): each
+  day's workout (done filled, to come ringed, missed in the warning colour where the plan
+  pins days to weekdays, rest a dash) over its protein (reached a dot, short a ring);
+  today highlighted; from the right in Arabic. The header's goal line has the goal's
+  drawing, as on Profile.
+- Assessment result (owner, 22 Dec, circled): the line under "Use this plan" is gone; the
+  low-volume note is one line ("7 muscles under your range: a day more, or longer
+  sessions.") with the full sentence under Why?; "Coming back" is folded to its title and
+  one line, the four changes a tap away.
+- Leave out (owner: "more options … like an app"): 14 choices in two cards of rows,
+  allergies and intolerances (dairy, eggs, gluten, tree nuts, peanuts, sesame, soy,
+  shellfish) and foods you don't eat (red meat, poultry, fish and seafood, organ meats,
+  beans and lentils, fried food). Each is a rule on the food database's ids
+  (engine/mealplan.js MORE_NO, AVOID_OPTS), one list for the assessment and Food's
+  settings. Green beans are not counted as beans.
+- Cuisine: no new kitchens. The meal plan's plates exist for five (egy, lev, gulf, med,
+  intl); the database has no Indian, Turkish, Iraqi or Iranian dishes and only one or two
+  Maghrebi or Asian ones, so a new kitchen would be a label the plan cannot cook (CLAUDE.md
+  Honesty). Each kitchen's row now shows its picture and three of its dishes (KITCHEN).
+  To add a kitchen: its dishes into foods.json with their nutrition, then plates with that cu.
+- Food likes: a search (as_lq) that hides what does not match in place, in both languages
+  (lqNorm folds Arabic marks and letter forms), no redraw (handlers/fields.js →
+  likesFilter); each kind as rows with the food's picture and a tick, six in sight and
+  "Show all n". Noted: two foods share the Arabic name "دجاج مشوي" in foods.json.

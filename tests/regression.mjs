@@ -4750,6 +4750,19 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   eq(await ev(page,"[...document.querySelectorAll('#app [data-as^=\"style|\"]')].map(b=>b.dataset.as.split('|')[1])"),["egy","lev","gulf","med","intl","mixed"],"six kitchens");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("likes");(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq(await ev(page,"[document.querySelectorAll('#app .aslk').length>=4,document.querySelectorAll('#app .aslk-more').length>=3]"),[true,true],"liked foods by kind, the rest folded");
+  /* 3.62 (owner, 22 Dec: "option to search … more like an app"): rows with pictures, a
+     search that hides what does not match without a redraw. */
+  const rows0=await page.$$eval('#app .aslk-r:not([hidden])',a=>a.length);
+  await page.evaluate(()=>{window.__same=document.querySelector('#app .aslk');});
+  await page.focus('#as_lq');await page.keyboard.type("chick");await pause(page,200);
+  const s1=await page.evaluate(()=>({same:document.querySelector('#app .aslk')===window.__same,shown:[...document.querySelectorAll('#app .aslk-r')].filter(r=>!r.hidden).map(r=>r.textContent.trim()),
+    pics:document.querySelectorAll('#app .aslk-r .fpic').length>0}));
+  eq([s1.same,s1.pics,s1.shown.length>0&&s1.shown.length<rows0,s1.shown.every(x=>/chick/i.test(x))],[true,true,true,true],"in place, with pictures, only what matches");
+  /* More to leave out, each a rule on the food list. */
+  const lo=await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");const f=id=>N.FOODDB.filter(x=>x.id===id)[0];
+    const ok=(id,no)=>M.allowed(f(id),{diet:"any",avoid:no});
+    return [M.AVOID_OPTS.reduce((n,g)=>n+g[1].length,0),ok("shrimp",["shellfish"]),ok("tilapia_ck",["shellfish"]),ok("beef_lean",["redmeat"]),ok("chicken_breast",["redmeat"]),ok("green_beans",["legumes"]),ok("lentils",["legumes"]),ok("tahina",["sesame"])];});
+  eq(lo,[14,false,true,false,true,true,false,false],"14 choices; shellfish apart from fish, green beans not beans");
   const plan=await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js");const d=M.buildMealPlan({kcal:2400,p:170,c:260,f:75},{meals:4,diet:"any",avoid:[],style:"gulf",powder:false});
     return d.map(m=>m.items.map(i=>i.fid).join(",")).join("|");});
   if(!/kabsa|machboos|mandi|saloona|harees|dates|laban_rayeb|ayran/.test(plan))throw new Error("a Gulf kitchen plan has no Gulf dish: "+plan);
@@ -5731,11 +5744,11 @@ await test("Food and training as one plan (WP-5): at 16:30 on a training day Foo
   await page.tap('#app [data-k="today"] .tdc-fuel');await pause(page,500);
   eq(await ev(page,"V.tab"),"food","its tap opens Food");
   const food=await page.evaluate(()=>{const c=document.querySelector('#app .ffuel[data-k="fuel"]');
-    return c&&{h:c.querySelector('.ffuel-h').textContent,p:[...c.querySelectorAll('.ffuel-p')].map(e=>e.textContent),src:c.querySelector('.ffuel-src').textContent,
-      id:c.querySelector('.ffuel-src').dataset.src,first:c.firstElementChild.dataset.k,nums:[...c.querySelectorAll('.ffuel-h .num')].map(e=>e.textContent)};});
+    return c&&{h:c.querySelector('.ffuel-h').textContent,p:[...c.querySelectorAll('.ffuel-p')].map(e=>e.textContent),src:!!c.querySelector('.ffuel-src'),
+      id:c.firstElementChild.dataset.src,first:c.firstElementChild.dataset.k,nums:[...c.querySelectorAll('.ffuel-h .num')].map(e=>e.textContent)};});
   if(!food)throw new Error("no fuel card on Food");
   eq(food.h,card,"the same sentence on Food and on the Today card");
-  eq([food.first,food.src,food.id],["fuel:before","From the textbook","pre-workout"],"it leads the card, from the textbook's pre-workout entry");
+  eq([food.first,food.src,food.id],["fuel:before",false,"pre-workout"],"it leads the card, from the textbook's pre-workout entry, which it no longer says (owner, 22 Dec)");
   if(!food.p.some(x=>/400 to 600 ml in the 20 to 30 minutes before/.test(x)))throw new Error("the textbook's fluid figure is not there: "+JSON.stringify(food.p));
   eq(food.nums,["18:00"],"the time in .num");
   eq(food.p.some(x=>/overnight/.test(x)),false,"an evening session: the overnight-glycogen paragraph is left out");
@@ -5797,8 +5810,8 @@ await test("Food and training as one plan (WP-5): after finishing, the finish pa
   await page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");
     st.dayRec(U.today()).meals.Lunch={done:true,items:[{n:"Chicken",fid:"xc",grams:400,label:"400 g",kcal:1300,p:130,c:150,f:30}]};st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,400);
   const f2=await fuelOf(page);
-  eq(await page.evaluate(()=>{const l=document.querySelector('#app .ffuel .ffuel-l');return l&&[l.dataset.k,l.querySelector('.ffuel-h').textContent,l.querySelector('.ffuel-src').textContent];}),
-    ["fuel:after",f2.line,"From your log and plan"],"protein on course: Food leads with the after line");
+  eq(await page.evaluate(()=>{const l=document.querySelector('#app .ffuel .ffuel-l');return l&&[l.dataset.k,l.querySelector('.ffuel-h').textContent,!!l.querySelector('.ffuel-src')];}),
+    ["fuel:after",f2.line,false],"protein on course: Food leads with the after line");
   eq(await ev(page,"JSON.stringify(S.goals)"),g0,"no change to S.goals: targets equal before and after a training day");
   eq(await ev(page,"S.goals.kcal")+"|"+(await page.$eval('.fring2-g',e=>e.textContent)),"2500|of 2,500","the ring's target is the plan's");
 },{db:seedFuel(),init:clockAtTime(2026,11,17,17,40),prefs:{autorest:false}});
@@ -7370,7 +7383,7 @@ await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like 
   eq(await asAt(page),"goal2","the arrow: the question before");
   /* Nothing to scroll on any screen at this phone's size. */
   const tall=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),R=await import("/js/ui/render.js");const out=[];
-    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="health"||st==="limits")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
+    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="avoid"||st==="health"||st==="limits")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
       const nav=document.querySelector("#app .as-nav");const last=document.querySelector("#app .as").lastElementChild;
       if(last&&last.getBoundingClientRect().bottom+window.scrollY>innerHeight-(nav?nav.offsetHeight:0)+4)out.push(st);}
     return out;});
@@ -7791,8 +7804,10 @@ await test("Coach page: this week's strip agrees with Training's week; the ask b
   await coach(page,"ai");
   const w=await page.evaluate(()=>[...document.querySelectorAll(".cweek2-w b")].map(b=>b.textContent));
   eq(w,wk[1]?[String(wk[0]),String(wk[1])]:[],"the same workouts as the plan's week");
-  const bar=await page.$eval(".cweek2-bar i",e=>parseFloat(e.style.width));
-  eq(bar,wk[1]?Math.round(wk[0]/wk[1]*100):0,"the bar is the share");
+  /* 3.62: the bar became the week day by day: as many days done and to come as the plan's. */
+  const strip=await page.evaluate(()=>[document.querySelectorAll(".cweek2-days .cwd").length,document.querySelectorAll(".cwd-t.cwd-done").length,
+    document.querySelectorAll(".cwd-t.cwd-done,.cwd-t.cwd-plan").length]);
+  eq(strip,[7,wk[0],wk[1]],"seven days, the plan's done and planned");
   eq(await page.$$eval('.cask [data-coachopen]',a=>a.length),0,"no box that opens the same chat as the Coach button");
   await page.tap('#cfab .cfab');await pause(page,400);await page.focus('#chatq');
   eq(await page.evaluate(()=>[document.activeElement&&document.activeElement.id,!!document.querySelector("#cpanel .cp-f")]),["chatq",true],"the box has the caret");
@@ -7810,11 +7825,12 @@ await test("Coach page: this week's strip agrees with Training's week; the ask b
   await page.tap('.fpc');await pause(page,400);
   eq(await ev(page,"[V.tab,V.fplan]"),["food","plan"],"Food's card: the meal plan");
 });
-await test("Coach page in Arabic: the week's bar fills from the right, no English left in it",async page=>{
+await test("Coach page in Arabic: the week's days run from the right, no English left in it",async page=>{
   await coach(page,"ai");
-  const r=await page.evaluate(()=>({bg:getComputedStyle(document.querySelector(".cweek2-bar i")).backgroundImage,
-    txt:document.querySelector(".cweek2").innerText+" "+document.querySelector(".cask").innerText}));
-  if(!/270deg/.test(r.bg))throw new Error("not mirrored: "+r.bg);
+  const r=await page.evaluate(()=>{const d=[...document.querySelectorAll(".cweek2-days .cwd")];
+    return {rtl:d.length===7&&d[0].getBoundingClientRect().left>d[6].getBoundingClientRect().left,
+    txt:document.querySelector(".cweek2").innerText+" "+document.querySelector(".cask").innerText};});
+  if(!r.rtl)throw new Error("the week does not start at the right");
   if(/[A-Za-z]{3,}/.test(r.txt))throw new Error("English on the Coach page: "+r.txt);
 },{prefs:{lang:"ar"}});
 /* One Arabic typeface since 30 Nov (owner: "disjointed, not premium"): the phone's own (SF

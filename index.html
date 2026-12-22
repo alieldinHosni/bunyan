@@ -2702,6 +2702,11 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .fpl-in{fill:none;stroke:var(--border);stroke-width:1}
 .fpl-p,.fpl-c,.fpl-f{fill:none;stroke-width:13}
 .fpl-cut{fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fring2-p{stroke:var(--color-data-protein)}.fring2-c{stroke:var(--color-data-carbs)}.fring2-f{stroke:var(--color-data-fat)}
+.fpc-pl{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
+.fpc-p{display:flex;flex-direction:column;align-items:center;gap:2px}
+.fpc-p .fmt-p{width:52px;height:39px}
+.fpc-p small{font-size:11px;color:var(--dim)}
 .fpl-p{stroke:var(--color-data-protein)}.fpl-c{stroke:var(--color-data-carbs)}.fpl-f{stroke:var(--color-data-fat)}
 .fmt-n{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fmt-k{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
@@ -3093,6 +3098,33 @@ details[open]>summary .as-chev{transform:rotate(90deg)}
 .aslk-i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:var(--rpill);background:var(--accent-tint);color:var(--accentHi);flex:none}
 .aslk-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .aslk-n{margin-inline-start:auto;font-size:12px;font-weight:600;color:var(--accentHi)}
+.backcard2 summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px var(--s2)}
+.backcard2 summary::-webkit-details-marker{display:none}
+.backcard2 summary .as-ch{grid-column:1}
+.backcard2 summary .as-note{grid-column:1;margin:0}
+.backcard2 summary .as-chev{grid-column:2;grid-row:1/span 2;transition:transform var(--m-micro) var(--e-standard)}
+.backcard2 details[open] .as-chev{transform:rotate(90deg)}
+.as-short2{margin-top:var(--s2)}
+.as-kit .asrow{gap:var(--s3)}
+.as-kpic{flex:none;width:40px;height:40px}
+.as-kt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
+.as-kt small{font-size:12px;color:var(--dim);font-weight:500;line-height:1.35}
+/* The likes step (3.62): a search, then each kind as rows with the food's picture. */
+.as-q{position:sticky;top:var(--s2);z-index:2;display:flex;align-items:center;gap:var(--s2);margin:var(--s2) 0 var(--s3);padding:0 var(--s3);height:44px;
+  border-radius:var(--rpill);background:var(--surface);border:1px solid var(--border)}
+.as-q svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}
+.as-q input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:16px;outline:none}
+.aslk .aslist{margin-top:var(--s2)}
+.aslk-r{gap:var(--s3)}
+.aslk-r[hidden],.aslk[hidden],.aslk-none[hidden]{display:none}
+.asrow>.fpic.aslk-pic,.asrow>.fpic.as-kpic{flex:0 0 auto;width:36px;height:36px;min-width:0}
+.asrow>.fpic.as-kpic{width:40px;height:40px}
+.aslk.lq .aslk-more summary{display:none}
+.aslk .aslist:not(:has(.aslk-r:not([hidden]))){display:none}
+.aslk-r>span:not(.fpic){flex:1;min-width:0;text-align:start}
+.aslk-more summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s1);font-size:13px;font-weight:700;color:var(--accentHi)}
+.aslk-more summary::-webkit-details-marker{display:none}
+.aslk-none{text-align:center;color:var(--dim);font-size:13px;margin:var(--s4) 0}
 .as-lkey{margin:0 0 var(--s3);text-align:center;font-size:12px;color:var(--dim)}
 .as-vr i b{background:var(--accent)}
 .as-vr.low i b{background:var(--warning)}
@@ -5550,7 +5582,6 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .fneed .ffuel-l{padding-bottom:var(--s3);margin-bottom:var(--s3);border-bottom:1px solid var(--hair-hi)}
 .ffuel-h{margin:0;font-family:var(--display);font-size:16px;line-height:1.3;color:var(--text)}
 .ffuel-p{margin:var(--s1) 0 0;font-size:13px;line-height:1.45;color:var(--sub)}
-.ffuel-src{display:inline-block;margin-top:var(--s2);font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--dim)}
 /* The ring's caption when the plan is wrong for the goal: five words and the fix. */
 .fring-sig{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);margin:0;
   padding-top:var(--s3);border-top:1px solid var(--hair-hi);font-size:13.5px;font-weight:700;color:var(--warning)}
@@ -6530,9 +6561,23 @@ body.noanim .tour-hole,body.noanim .tour-hole::after,body.noanim .tour-card.in{t
 .cweek2-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2)}
 .cweek2-w{font-size:14px;color:var(--sub)}
 .cweek2-w b{color:var(--text);font-weight:800}
-.cweek2-bar{height:6px;margin:var(--s2) 0;border-radius:var(--rpill);background:var(--hair);overflow:hidden}
-.cweek2-bar i{display:block;height:100%;border-radius:var(--rpill);background:linear-gradient(90deg,var(--accent),var(--accentHi));transition:width var(--m-data) var(--e-standard)}
-[dir="rtl"] .cweek2-bar i{background:linear-gradient(270deg,var(--accent),var(--accentHi))}
+/* 3.62: the week day by day: the workout (filled done, ring to come, red-edged missed,
+   a dash rest) over the protein (a dot reached, a hollow dot short). */
+.cweek2-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s1);margin:var(--s3) 0 var(--s2)}
+.cwd{display:flex;flex-direction:column;align-items:center;gap:5px;padding:var(--s1) 0;border-radius:var(--r2)}
+.cwd.cwd-now{background:var(--accent-tint)}
+.cwd small{font-size:11px;color:var(--dim)}
+.cwd.cwd-now small{color:var(--accentHi);font-weight:700}
+.cwd-t{display:block;flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box}
+.cwd-t.cwd-done{background:var(--accent)}
+.cwd-t.cwd-plan{border:2px solid var(--accent)}
+.cwd-t.cwd-missed{border:2px solid var(--warning)}
+.cwd-t.cwd-rest{width:10px;height:2px;margin:8px 0;border-radius:var(--rpill);background:var(--border)}
+.cwd-p{display:block;flex:none;width:7px;height:7px;border-radius:50%;box-sizing:border-box}
+.cwd-p.cwd-hit{background:var(--color-data-protein)}
+.cwd-p.cwd-low{border:1.5px solid var(--color-data-protein)}
+.cwd-p.cwd-none{background:transparent}
+.cwd.cwd-fut{opacity:.75}
 .cweek2-s{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-size:13px;color:var(--sub)}
 .cweek2-s span{display:inline-flex;align-items:center;gap:6px}
 .cweek2-s .gl{width:16px;height:16px;color:var(--accentHi)}
