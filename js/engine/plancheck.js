@@ -24,6 +24,7 @@ import {learnedDiffers} from "./energy.js";
 import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
 import {LEVELS, rebalance} from "./plan.js";
+import {causeSays, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
 import {fmtN, num} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
@@ -163,10 +164,14 @@ function checkPlansAll(){
         fix:{label:t("Balance the volume"),act:"balance"},sig:low});
     /* The sessions are full: no button moves sets into them, so the person decides, more
        days or longer ones, or keep it (3.77, owner 22 Dec: "action is needed here"). */
-    if(tight.length)
-      out.push({id:"vol-fit",area:"train",sev:2,title:t("Not everything fits"),
-        why:fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
-        fix:{label:t("Change my days or time"),act:"week"},sig:tight});
+    /* Since 3.80 every fix offered has been tried on the week first (engine/solve.js), and
+       says what it gives; when nothing would help there is nothing to ask. */
+    var sol=tight.length?solve(prog,p,S.gear):null;
+    if(sol&&sol.options.length)
+      out.push({id:"vol-fit",area:"train",sev:2,title:t({kit:"Your equipment is the limit",time:"Your week is too short for it all",arrange:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
+        why:causeSays(sol,p)+" "+fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
+        options:sol.options,
+        fix:{label:optionSays(sol.options[0]),act:"solve",opt:sol.options[0].id},sig:tight.concat(sol.options.map(function(o){return o.id;}))});
     if(high.length)
       out.push({id:"vol-high",area:"train",sev:1,title:t("A lot of volume for some muscles"),
         why:fill(t("{m}: well over {hi} hard sets a week. More is not always better: past what you recover from, it stops paying."),{m:list(high),hi:r[1]}),
@@ -231,6 +236,18 @@ function checkPlansAll(){
         out.push({id:"carbs-sport",area:"both",sev:1,title:t("Carbs for your running and sport"),
           why:fill(t("{m} minutes of cardio and sport a week on {c} g of carbs ({k} g per kg) can leave you flat. Around 3 to 5 g per kg fuels that much."),{m:f.sport,c:g.c,k:ck.toFixed(1)}),
           fix:{label:fill(t("Use {c} g of carbs"),{c:Math.round(w*3/5)*5}),act:"carbs"},sig:[g.c,f.sport]});}}
+
+  /* ---- the week was built for other answers (engine/solve.js): one card, and the counts
+     of a week about to be adapted wait for it. ---- */
+  var sc=f&&setupChange();
+  if(sc){
+    var w0=sc.what[0],names=sc.out.slice(0,3).map(exName).join(S.prefs.lang==="ar"?"، ":", ")+(sc.out.length>3?" …":"");
+    out=out.filter(function(x){return !/^vol-|^surplus-low$/.test(x.id);});
+    out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",goal:"Your goal changed, your week hasn't",
+        level:"Your experience changed, your week hasn't"}[w0]||"Your time changed, your week hasn't"),
+      why:sc.out.length?fill(t("{x}: no longer for you. Each is swapped for its closest match you can do, and the sets are evened out."),{x:names})
+        :t("It was built for your answers as they were. Adapting it builds the sets, reps and rest for how things are now."),
+      fix:{label:t("Adapt my week"),act:"adapt"},sig:[sc.what,sc.out,p.goal,p.level,p.days,p.mins]});}
 
   /* One card a change: a change made by hand is told as that, with what it causes and
      "Put it back"; the plain findings it stands in for are left out. */

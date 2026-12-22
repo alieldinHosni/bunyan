@@ -112,6 +112,7 @@ var PLAN={
     return {kcal:Math.abs(off)>cur*0.1?-off:0,protein:num(g.p)&&pt.p-num(g.p)<-num(g.p)*0.15?1:0};}},
   "vol-low":{domain:"training",pri:function(f){return f.sev>=2?38:30;},effect:{volume:1}},
   "vol-fit":{domain:"training",pri:28,effect:{volume:1}},
+  "setup":{domain:"training",pri:61,effect:{}},
   "vol-high":{domain:"training",pri:32,effect:{volume:-1}},
   "int-str":{domain:"training",pri:34,effect:{load:1}},
   "int-end":{domain:"training",pri:26,effect:{}},

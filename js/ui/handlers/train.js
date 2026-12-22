@@ -2,6 +2,7 @@
    Planning training: the week and its days on Train, lighter weeks, programs and
    templates, the builder and its days, the exercise library and its sheets, a coach's
    program brought in, supersets, favourites and equipment. */
+import {noteSetup} from "../../engine/solve.js";
 import * as W from "../workout.js";
 import {EQUIP, exIdOf, LIB, loadInstructions} from "../../data/exercises.js";
 import {day, ex} from "../../data/splits.js";
@@ -496,9 +497,14 @@ function register(){
   key("fav",function(D){var i5=S.favs.indexOf(D.fav);
     if(i5>=0)S.favs.splice(i5,1);else S.favs.push(D.fav);saveDB();render();return;});
   key("gear",function(D){
-    S.gear=S.gear||[];
+    noteSetup();
+    /* Nothing saved is everything (a full gym): turning one off leaves the others on. All on
+       again is a full gym; none left is body weight. */
+    S.gear=S.gear&&S.gear.length?S.gear:EQUIP.slice();
     var i7=S.gear.indexOf(D.gear);
     if(i7>=0)S.gear.splice(i7,1);else S.gear.push(D.gear);
+    if(EQUIP.every(function(x){return S.gear.indexOf(x)>=0;}))S.gear=null;
+    else if(S.gear.indexOf("Bodyweight")<0)S.gear.push("Bodyweight");
     saveDB();render();return;});
   key("exhist",function(D){openSheet("exhist",{name:D.exhist});return;});
   key("delsplit",function(D){

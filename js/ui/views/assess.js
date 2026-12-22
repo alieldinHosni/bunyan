@@ -85,6 +85,8 @@ var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told
    scrolled to: sex with age, session length with fixed days, meals with protein powder.
    A screen whose one question is a single tap moves on by itself (AUTO); a screen with two
    questions, a number or a list to tick has Next. */
+import {causeSays, solve} from "../../engine/solve.js";
+import {solutions} from "../solutions.js";
 import {plateSvg} from "../plate.js";
 import {foodPic} from "../../data/foodicons.js";
 var STEPS=["intro","sex","height","weight","goal","goal2","level","lapse","week","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
@@ -204,6 +206,19 @@ function preview(a){
   if(CACHE.k===key)return CACHE.v;
   var o={};for(var i=0;i<STAGES.length;i++)stageRun(a,i,o);
   return CACHE.v;}
+
+/* What the coach would change to cover the muscles this plan leaves short, tried with these
+   answers; and one of them taken into the answers. */
+function solveOf(a,plan){return withDraft(a,function(){return solve(plan,S.profile,S.gear);});}
+function takeOption(a,id){
+  var r=preview(a),sol=r&&solveOf(a,r.plan),o=sol&&sol.options.filter(function(x){return x.id===id;})[0];if(!o)return null;
+  var c=o.change;
+  if(c.mins)a.mins=c.mins;
+  if(c.days){a.days=c.days;a.wd=[];}
+  if(c.focus)a.focus=(o.p.focus||[]).slice();
+  if(c.gym){a.gear="gym";a.gearx=null;}
+  if(c.kit){var d=gearDraft(o.gear);a.gear=d.gear;a.gearx=d.gearx;}
+  return o;}
 
 function fill(x,o){Object.keys(o).forEach(function(k){x=x.split("{"+k+"}").join(o[k]);});return x;}
 /* ---- pieces ------------------------------------------------------------------------- */
@@ -569,7 +584,7 @@ function body(a){
       pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});
       /* Search (owner, 22 Dec): typed, it hides what does not match in place, no redraw
          (handlers/fields.js as_lq, likesFilter). */
-      h+='<label class="as-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
+      h+='<label class="as-sq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
        +'<input id="as_lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="'+esc(t("Search foods"))+'" value="'+esc(a.lq||"")+'" aria-label="'+esc(t("Search foods"))+'"></label>';
       /* Each kind with its drawing and how many of it are picked (3.61, owner 22 Dec). */
       var hits=0;
@@ -742,12 +757,14 @@ function result(a){
   /* Said where it can be fixed (owner, 21 Dec: the plan has to reach the goal): muscles
      the time or kit given leave under the goal's weekly range, and what would close it. */
   var lowV=ranged?r.vol.filter(function(v){return v.status==="low";}):[];
-  if(lowV.length){var lm=lowV.map(function(v){return tm(v.m).trim();}).join(S.prefs.lang==="ar"?"، ":", "),
-      kit=a.gear!=="gym"&&num(a.days)*num(a.mins)>=180;
+  /* Since 3.80 what would close it is tried first (engine/solve.js) and offered here, one tap
+     each; the plan on this page is built again with it. */
+  var sol=lowV.length?solveOf(a,plan):null;
+  if(sol){
     /* One line under the bars (owner, 22 Dec: "minimized"): how many are short and what
        closes it; the bars show which, the full sentence is under Why?. */
-    h+='<p class="as-short as-short2">'+glyph("info")+'<span>'+esc(t(kit?"{n} muscles under your range: more equipment closes it.":"{n} muscles under your range: a day more, or longer sessions.")).replace("{n}",'<span class="num">'+lowV.length+'</span>')+'</span></p>';
-    trWhy.push(["as-note",esc(fill(t(kit?"{m}: fewer sets a week than your goal's range, with the kit you have. More equipment closes the gap.":"{m}: fewer sets a week than your goal's range, with {d} days of {n} minutes. A day more, or longer sessions, closes the gap."),{m:lm,d:num(a.days),n:num(a.mins)})).replace(/&#?\w+;|\d+/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';})]);}
+    h+='<p class="as-short as-short2">'+glyph("info")+'<span>'+esc(t(lowV.length===1?"One muscle is under your range.":"{n} muscles under your range.")).replace("{n}",'<span class="num">'+lowV.length+'</span>')+" "+esc(causeSays(sol,profileOf(a))).replace(/\d+/g,'<span class="num">$&</span>')+'</span></p>';
+    if(!a.done&&sol.options.length)h+=solutions(sol.options,function(o){return 'data-asopt="'+esc(o.id)+'"';});}
   var sw=plan.meta&&plan.meta.swaps||[];
   if(sw.length)h+='<div class="as-l">'+t("Swapped for your equipment and sore spots")+'</div><ul class="as-swaps">'
     +sw.map(function(x){return '<li>'+esc(exName(x[0]))+' → <b>'+esc(exName(x[1]))+'</b></li>';}).join("")+'</ul>';
@@ -802,4 +819,4 @@ function vAssess(){
      +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="stress"||(a.only&&onlyLast(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
   return h;}
 
-export {likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+export {takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

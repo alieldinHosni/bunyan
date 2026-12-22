@@ -11,6 +11,7 @@ import {muscleOfEntry} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {coverage} from "../engine/coverage.js";
 import {weeklySets} from "../engine/volume.js";
+import {causeSays, solve} from "../engine/solve.js";
 import {S} from "../state.js";
 import {esc, r1} from "../util.js";
 
@@ -49,11 +50,13 @@ function names(l){var s=l.map(function(m){return tm(m).trim().toLowerCase();}),a
 /* The verdict in one line and the reason in another. */
 function covSays(c,sp){
   /* More than four names is a wall: the list beside the figure has them. */
-  var who=c.low.length>4?t("Most muscles"):names(c.low),nd=(sp.days||[]).filter(function(d){return d.ex.length;}).length,mn=+((S.profile||{}).mins)||0;
+  var who=c.low.length>4?t("Most muscles"):names(c.low);
   if(c.state==="ok")return [t("Every main muscle is covered"),""];
   if(c.state==="part")return [t("Taking shape"),t(c.open===1?"One day is still empty. {m}: still light.":"{k} days are still empty. {m}: still light.").replace("{k}",c.open).replace("{m}",who)];
   if(c.state==="fix")return [t("There's room for more"),t("{m}: light for your goal.").replace("{m}",who)];
-  if(c.state==="full")return [t("Not everything fits"),t(mn?"{m}: light for your goal. {d} sessions of {n} min can't cover it all; longer ones or another day would.":"{m}: light for your goal. A longer session or another day would cover them.").replace("{m}",who).replace("{d}",nd).replace("{n}",mn)];
+  /* Why is what was tried, not a guess (engine/solve.js, 3.80). */
+  if(c.state==="full"){var sol=solve(sp,S.profile||{},S.gear),none=!sol||!sol.options.length;
+    return [t(none?"As far as it goes":"Some muscles come up short"),t("{m}: light for your goal.").replace("{m}",who)+" "+causeSays(sol||{cause:"none"},S.profile||{})];}
   if(c.state==="light")return [t("Kept light on purpose"),t("Stress or short sleep: the plan asks for less until that eases.")];
   return [t("What your week trains"),""];}
 function covCard(sp,o){

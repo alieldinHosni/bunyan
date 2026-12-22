@@ -441,9 +441,9 @@ var KEEP=[],MAINS=[];
 var ACC={
   Chest:["Dumbbell Flyes","Cable Crossover","Dumbbell Bench Press","Pushups"],
   Back:["Seated Cable Rows","One-Arm Dumbbell Row","Inverted Row"],
-  Shoulders:["Side Lateral Raise"],
-  Biceps:["Dumbbell Bicep Curl","Hammer Curls"],
-  Triceps:["Triceps Pushdown - Rope Attachment","Dumbbell One-Arm Triceps Extension","Bench Dips"],
+  Shoulders:["Side Lateral Raise","Lateral Raise - With Bands"],
+  Biceps:["Dumbbell Bicep Curl","Hammer Curls","Barbell Curl"],
+  Triceps:["Triceps Pushdown - Rope Attachment","Dumbbell One-Arm Triceps Extension","Band Skull Crusher","Bench Dips"],
   Quads:["Leg Extensions","Goblet Squat","Dumbbell Squat","Bodyweight Squat"],
   Hamstrings:["Seated Leg Curl","Lying Leg Curls","Stiff-Legged Dumbbell Deadlift"],
   Glutes:["Barbell Hip Thrust","Butt Lift (Bridge)","Glute Kickback"]
@@ -469,7 +469,19 @@ function balance(plan,p,gear,budget,T){
         cand.sort(function(a,b){return a.sets-b.sets;});
         if(cand.length){cand[0].sets++;changed=true;break;}
         var n=(ACC[m]||[]).filter(function(x){return EXDB&&EXDB[x]&&usable(x,gear)&&!avoids(x,limits);})[0];
-        if(!n)continue;
+        if(!n){
+          /* Nothing they own trains it by itself (the biceps with no weights): more of the
+             lifts that work it on the side (chin-ups), while their own muscle stays inside
+             its range. Only for a muscle the plan check would call short (volume.js). */
+          if(s>=r[0]*0.7)continue;
+          var via=[];
+          plan.days.forEach(function(d){
+            if(!d.ex.length||dayMinutes(d)+3>budget+5)return;
+            d.ex.forEach(function(e){var mu=muscleOf(e.name);
+              if(lifts(e)&&(secondaryOf(e.name)||[]).indexOf(m)>=0&&e.sets<5&&(MAINS.indexOf(e)>=0||KEEP.indexOf(e)<0)&&(w[mu]||0)+1<=r[1])via.push(e);});});
+          via.sort(function(a,b){return a.sets-b.sets;});
+          if(via.length){via[0].sets++;changed=true;break;}
+          continue;}
         /* Only onto a day that trains that half of the body, or the whole of it:
            no chest flyes on leg day. */
         var half=LOWERM[m]?"lower":"upper";
@@ -565,16 +577,22 @@ function builtProgram(p,gear){
   plan.built={targets:w.targets,freq:w.freq};
   return plan;}
 /* p0: a profile to build for other than the saved one (a new program of so many days). */
-function generatePlan(id,p0){
+/* What a week was built for, kept with it (meta.setup), so the coach sees when the person's
+   answers move on and the week has not (engine/solve.js setupChange). */
+function setupOf(p,gear){return {goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
+  limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null};}
+/* gear: the equipment to build for, when not the saved one (engine/solve.js tries others). */
+function generatePlan(id,p0,gear){
+  gear=gear===undefined?S.gear:gear;
   var p=p0||S.profile, L=LEVELS[p.level]||LEVELS.some, G=goalOf(p.goal);
   id=id||BUILT;
   var base=id===BUILT?null:PRESETS().filter(function(x){return x.id===id;})[0];
-  var plan=base?makeProgram(base):builtProgram(p,S.gear);
+  var plan=base?makeProgram(base):builtProgram(p,gear);
   plan.tag=L.label.toLowerCase()+" · "+goalsOf(p).map(function(k){return GOALS[k].label.toLowerCase();}).join(" + ")+" · "+p.days+" days";
   /* Cardio asked for after lifting gets its time from the session, not on top of it (3.74,
      js/engine/cardio.js): the lifting is shaped to what is left. */
   var c=p.cardio,room=c&&c.mode==="after"?(num(p.mins)>=60?15:num(p.mins)>=45?10:0):0;
-  plan.meta={goal:p.goal,goals2:goalsOf(p).slice(1),phase:G.label,swaps:shapePlan(plan,room?Object.assign({},p,{mins:num(p.mins)-room}):p,S.gear)};
+  plan.meta={goal:p.goal,goals2:goalsOf(p).slice(1),phase:G.label,swaps:shapePlan(plan,room?Object.assign({},p,{mins:num(p.mins)-room}):p,gear),setup:setupOf(p,gear)};
   if(c&&c.mode&&c.mode!=="none")plan.meta.cardio=place(plan,Object.assign({},c,{min:num(c.min)||stepMin(p)}),cardioRoom(p));
   plan.days.forEach(function(d){d.ex.forEach(function(e){if(!e.id)e.id=uid();});});
   return plan;}
@@ -594,4 +612,4 @@ function buildPlan(id){
 }
 
 
-export {liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
