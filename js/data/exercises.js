@@ -39,9 +39,20 @@ function buildLIB(){
    side, timed), its kit (e), main muscle (m) and the others it works (x). Read by the
    lookups below, so one behaves like a library exercise everywhere it is counted. */
 var MINE={};
+/* What the library says of an exercise, for one of theirs too (3.77): its muscle (m),
+   kit (e), whether it is a compound lift (c: a big muscle with another helping, or two
+   helping) and the picture they took of it (ph). The engine reads exRec, so a lift they
+   made is dosed, swapped, rested and planned by the same rules as the library's. */
+var BIGM={Chest:1,Back:1,Quads:1,Hamstrings:1,Glutes:1,Shoulders:1};
+var PH_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+function mineRec(m){var x=(m.x||[]).length;
+  return {m:m.m||"Other",e:m.k==="bw"?"Bodyweight":(m.e||"Other"),c:m.k==="timed"?0:x>1||(x&&BIGM[m.m])?1:0,d:"",p:"",x:m.x||[],mine:1};}
+function exRec(n){return EXDB&&EXDB[n]||(MINE[n]?mineRec(MINE[n]):undefined);}
+function minePhoto(n){var ph=MINE[n]&&MINE[n].ph;return ph&&PH_RE.test(ph)?ph:null;}
 function addMine(m){
+  delete MOVE[m.n];
   MINE[m.n]=m;
-  LIB.push([m.n,m.m||"Other",m.k==="bw"?"Bodyweight":(m.e||"Other"),0,"","",m.x||[]]);}
+  LIB.push([m.n,m.m||"Other",m.k==="bw"?"Bodyweight":(m.e||"Other"),mineRec(m).c,"","",m.x||[]]);}
 function customOf(n){return MINE[n]||null;}
 /* ---- stable identity --------------------------------------------------------
    History and plans used to know an exercise only by its display name, so renaming
@@ -234,6 +245,7 @@ var STILLS_KEPT={"Machine Chest Press":1,"Seated Machine Row":1};
 function exFigs(n){
   var m=exMedia(n); return (m&&m.own&&!m.ph&&m.i&&(isChecked(n)||STILLS_KEPT[n]===1)&&FIGS[m.i])||0;}
 function exImg(n,idx){
+  if(MINE[n])return minePhoto(n);
   var m=exMedia(n); if(!m)return null;
   var f=exFigs(n); if(f)return "img/fig/"+m.i+"-"+Math.min(idx||0,f-1)+".webp";
   if(m.own&&!m.ph)return null;
@@ -243,6 +255,7 @@ function exImg(n,idx){
    full-size photos from the CDN, and works offline once seen. The detail screens
    still show the full photographs (exImg). */
 function exThumb(n){
+  if(MINE[n])return minePhoto(n);
   var m=exMedia(n); if(!m)return null;
   if(exFigs(n))return "img/ex/"+m.i+".webp";
   if(m.own&&!m.ph)return null;
@@ -314,11 +327,11 @@ function thumb(n,size,eager){
   if(st==="x")return '<span class="thumbwrap failed" style="'+box+'">'+fall+'</span>';
   return '<span class="thumbwrap'+fig+(st==="ok"?'':' skel')+'" style="'+box+'">'+fall
     +'<img class="thumb'+fig+'" loading="'+(eager?"eager":"lazy")+'" src="'+u+'" alt="" style="'+box+'"></span>';}
-function libFind(n){var v=EXDB&&EXDB[n];return v?[n,v.m,v.e,v.c]:null;}
+function libFind(n){var v=exRec(n);return v?[n,v.m,v.e,v.c]:null;}
 function hasGear(n){
   var gear=user().gear;
   if(!gear||!gear.length)return true;
-  var v=EXDB&&EXDB[n]; if(!v)return true;
+  var v=exRec(n); if(!v||v.e==="Other"&&v.mine)return true;
   if(v.e==="Bodyweight")return true;
   return gear.indexOf(v.e)>=0;}
 function isFav(n){return (user().favs||[]).indexOf(n)>=0;}
@@ -336,8 +349,8 @@ function isUnilateral(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="side";return 
 /* Two dumbbells at once: a dumbbell exercise that is not one side at a time. Logged
    per hand, its weight is one of the two it moves. */
 /* A barbell exercise: its weight is the total, the bar in it (the plates sheet's bar). */
-function isBarbell(n){var v=EXDB&&EXDB[n];return !!(v&&v.e==="Barbell");}
-function pairOfDumbbells(n){var v=EXDB&&EXDB[n];return !!(v&&v.e==="Dumbbell")&&!isUnilateral(n);}
+function isBarbell(n){var v=exRec(n);return !!(v&&v.e==="Barbell");}
+function pairOfDumbbells(n){var v=exRec(n);return !!(v&&v.e==="Dumbbell")&&!isUnilateral(n);}
 function kindOf(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="timed"?"timed":"strength";return isActivity(n)?"activity":TIMED_RE.test(n||"")?"timed":"strength";}
 function muscleOf(n){var a=actMuscle(n);if(a)return a;var v=EXDB&&EXDB[n];return v?v.m:MINE[n]&&MINE[n].m||"Other";}
 /* The muscle of a planned or logged exercise, resolved from the library first.
@@ -356,7 +369,7 @@ function muscleOfEntry(e){
   var m=muscleOf(e.name);
   return (m&&m!=="Other")?m:(e.muscle||"Other");
 }
-function isCompound(n){var v=EXDB&&EXDB[n];return v?!!v.c:/Press|Squat|Deadlift|Row|Pull|Lunge|Dip/i.test(n);}
+function isCompound(n){var v=exRec(n);return v?!!v.c:/Press|Squat|Deadlift|Row|Pull|Lunge|Dip/i.test(n);}
 /* What an exercise does, as a coach says it (js/data/movement.js): "hinge",
    "hpush", "vpull" … Two exercises with the same movement and main muscle train the
    same thing, which is what a swap has to keep. Read once per name, cleared when the
@@ -367,7 +380,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {addMine, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

@@ -1,7 +1,7 @@
 /* Bunyan — sheets
    Every bottom sheet, dispatched by vSheet(). */
 import {exBar, muscleRail} from "./exfilters.js";
-import {vNewEx} from "./newex.js";
+import {camBtn, vNewEx} from "./newex.js";
 import {vGen} from "./gen.js";
 import {vCardio} from "./cardioplan.js";
 import {vSess, vSessMenu} from "./daylog.js";
@@ -13,7 +13,7 @@ import {chat, wanted} from "./chatload.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
-import {isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
+import {customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
@@ -276,7 +276,7 @@ function vSheet(){
        cables. */
     var same=[],tmv=target?movementOfEx(target):"",pain=!!(V.sd&&V.sd.pain);
     if(target){
-      var tmus=muscleOf(target),te=(EXDB[target]||{}).e;
+      var tmus=muscleOf(target),te=(exRec(target)||{}).e;
       list.sort(function(a,b){
         function sc(l){var s2=0;
           if(l[1]===tmus)s2+=4; if(movementOfEx(l[0])===tmv)s2+=3;
@@ -467,7 +467,7 @@ function vSheet(){
     /* Changes apply as they are made — a stepper tap, a typed number — so Done only
        closes. Order is changed on the day screen itself, by dragging the row. */
     var eIdx=d.ex.findIndex(function(x){return x.id===e.id;});
-    var eqE=(EXDB[e.name]||{}).e;
+    var eqE=(exRec(e.name)||{}).e;
     b='<h2>'+esc(exName(e.name))+'</h2><p class="tiny">'+esc(tm(muscleOfEntry(e)))
      +(eqE&&!isActivity(e.name)?' · '+esc(t(eqE)):'')+'</p>';
     var acts=[];
@@ -925,6 +925,10 @@ function vSheet(){
        (js/data/figures.js) where there are none. */
     if(hasMannequin(nD))
       b+=fig3dHtml(nD,{turn:true,label:exName(nD),stills:[exImg(nD,0),exImg(nD,1)],tempo:V.sd.tempo});
+    /* Their own: the photo they took of it, and the camera to take one (3.77). */
+    else if(customOf(nD)){var phD=exImg(nD,0);
+      b+='<div class="exd-own'+(phD?' has':'')+'">'+(phD?'<img src="'+phD+'" alt="'+esc(exName(nD))+'">':'')
+       +camBtn("ex_ph","",nD)+(phD?'<button class="exd-own-x" data-exphx="'+esc(nD)+'" aria-label="'+esc(t("Remove the photo"))+'">✕</button>':'<span>'+esc(t("Add a photo of the machine, so you find it again."))+'</span>')+'</div>';}
     else if(med&&exImg(nD,0))
       b+='<div class="exd-form2'+(figD?' fig':'')+'">'
        +'<figure><img src="'+exImg(nD,0)+'" alt="" decoding="async"><figcaption>'+t("Start")+'</figcaption></figure>'
@@ -944,7 +948,7 @@ function vSheet(){
      +(mapD?'':'<div><span>'+t("Primary")+'</span><b>'+tm(mD)+'</b></div>'
        +'<div><span>'+t("Secondary")+'</span><b>'+secT+'</b></div>')
      +'<div><span>'+t("Equipment")+'</span><b>'+t(lD?lD[2]:"Other")+'</b></div>'
-     +'<div><span>'+t("Difficulty")+'</span><b>'+t(difficultyOf(nD))+'</b></div>'
+     +(customOf(nD)?'':'<div><span>'+t("Difficulty")+'</span><b>'+t(difficultyOf(nD))+'</b></div>')
      /* What it trains as a coach would say it: what a replacement keeps. */
      +(movementOfEx(nD)?'<div class="wide"><span>'+t("Movement")+'</span><b>'+t(movementLabel(movementOfEx(nD)))+'</b></div>':'')+'</div>';
     if(isUnilateral(nD))b+='<p class="exd-uni">'+t("One side at a time. Log the reps for one side; with dumbbells, the weight in one hand.")+'</p>';

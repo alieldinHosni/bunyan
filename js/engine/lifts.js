@@ -16,7 +16,7 @@
    The exercise library (js/data/exercises.js) is read for what an exercise is —
    its equipment, whether it is bodyweight or one-sided — not for anything the person
    logged. */
-import {EXDB, isUnilateral, muscleOfEntry, pairOfDumbbells} from "../data/exercises.js";
+import {exRec, EXDB, isUnilateral, muscleOfEntry, pairOfDumbbells} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {num, r1} from "../util.js";
 import {progressionAdvice} from "../coach/autoreg.js";
@@ -113,7 +113,7 @@ function incrementOf(name,top,opts){
   opts=opts||{};
   var own=num(opts.own);
   if(own>0)return own;
-  var v=EXDB&&EXDB[name],eq=v&&v.e||"Other",lb=!!opts.lb;
+  var v=exRec(name),eq=v&&v.e||"Other",lb=!!opts.lb;
   var heavy=/Squat|Deadlift|Leg Press|Hack|Hip Thrust/i.test(name);
   var base=eq==="Barbell"?(heavy?5:2.5):eq==="Dumbbell"?2:eq==="Kettlebell"?4:eq==="Bodyweight"?0:2.5;
   if(lb)base=eq==="Barbell"?(heavy?10:5)/2.2046:eq==="Kettlebell"?9/2.2046:eq==="Bodyweight"?0:5/2.2046;
@@ -223,7 +223,7 @@ function recommendIn(log,e,ctx){
   /* A body-weight exercise logged with the lifter's own body weight in the weight
      field (an old logger filled it in) is body weight alone, not that much added: it
      suggested 86 kg on push-ups. Within a kilo and a half of the body weight given. */
-  var bwEx=!e.planned.timed&&(bwShare(e.name)>0||!!(EXDB&&EXDB[e.name]&&EXDB[e.name].e==="Bodyweight"));
+  var bwEx=!e.planned.timed&&(bwShare(e.name)>0||!!((exRec(e.name)||{}).e==="Bodyweight"));
   var bodyKg=num(ctx.bodyKg);
   function wOf(x){var w=num(x.w);return bwEx&&bodyKg&&Math.abs(w-bodyKg)<=1.5?0:w;}
   p.sets.forEach(function(x){
@@ -238,7 +238,7 @@ function recommendIn(log,e,ctx){
   if(e.planned.amrap)return {w:top,lo:0,hi:0,amrap:true,last:(top?top+" × ":"")+topR};
   if(!top){
     /* Body weight alone: progress by reps, then by a little added load. */
-    var bwOnly=!e.planned.timed&&(bwShare(e.name)>0||(EXDB&&EXDB[e.name]&&EXDB[e.name].e==="Bodyweight"));
+    var bwOnly=!e.planned.timed&&(bwShare(e.name)>0||((exRec(e.name)||{}).e==="Bodyweight"));
     if(bwOnly)return {w:0,bw:true,lo:e.planned.lo,hi:e.planned.hi,last:topR+"",
       note:hitTop?"Top of the range on body weight alone. Add a rep or two, or a little weight if you have a belt or vest."
         :"Same as last time, and aim for one more rep on each set."};

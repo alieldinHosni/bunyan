@@ -114,7 +114,7 @@ ACT.customex=function(o,d){
   if(LIB.some(function(l){return l[0].toLowerCase()===name.toLowerCase();})){
     toast(t("That exercise is already in your library."));return;}
   var rec={id:"u_"+uid(),n:name,m:o.m||"Other"};
-  if(o.k)rec.k=o.k;if(o.e)rec.e=o.e;if(o.x&&o.x.length)rec.x=o.x.slice();
+  if(o.ph)rec.ph=o.ph;if(o.k)rec.k=o.k;if(o.e)rec.e=o.e;if(o.x&&o.x.length)rec.x=o.x.slice();
   (S.myEx=S.myEx||[]).push(rec);addMine(rec);
   saveDB();
   /* Put the picker's context back so a custom exercise can still land in the day or

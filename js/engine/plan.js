@@ -1,6 +1,6 @@
 /* Bunyan — plan
    Split recommendation and plan generation. */
-import {EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
+import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {place, stepMin} from "./cardio.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
@@ -62,7 +62,7 @@ function coverage(preset,gear){
   (preset.days||[]).forEach(function(d){
     (d.ex||[]).forEach(function(e){
       n++;
-      var v=EXDB&&EXDB[e.name], eq=v&&v.e;
+      var v=exRec(e.name), eq=v&&v.e;
       /* Something that can stand in for it counts nearly as well as the thing. */
       if(!eq||eq==="Bodyweight"||gear.indexOf(eq)>=0)ok++;
       else if(standIn(e.name,gear,[],null))ok+=0.8;
@@ -163,8 +163,8 @@ function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noF
 function avoids(name,limits){
   return (limits||[]).some(function(k){return AVOID[k]&&AVOID[k].test(name);});}
 function usable(name,gear){
-  var v=EXDB&&EXDB[name];if(!v)return true;
-  if(!gear||!gear.length||!v.e||v.e==="Bodyweight")return true;
+  var v=exRec(name);if(!v)return true;
+  if(!gear||!gear.length||!v.e||v.e==="Bodyweight"||v.mine&&v.e==="Other")return true;
   return gear.indexOf(v.e)>=0;}
 /* The closest stand-in: same muscle, same movement pattern (js/data/movement.js: a
    hinge for a hinge, a horizontal pull for a horizontal pull), compound for compound,
@@ -182,16 +182,16 @@ function familiar(){
 function standIn(name,gear,limits,taken){
   var key=name+"|"+(gear||[]).join(",")+"|"+(limits||[]).join(",");
   if(!taken&&SUBS[key]!==undefined)return SUBS[key];
-  var m=muscleOf(name),pt=patternOf(name),c=isCompound(name),e0=(EXDB&&EXDB[name]||{}).e,mv=moveOf(name),mo=movementOfEx(name),
+  var m=muscleOf(name),pt=patternOf(name),c=isCompound(name),e0=(exRec(name)||{}).e,mv=moveOf(name),mo=movementOfEx(name),
       fam=familiar(),best=null,bs=-1,tk=taken||{};
   LIB.forEach(function(l){
     var n=l[0];
     if(n===name||tk[n]||isActivity(n)||l[1]!==m||!usable(n,gear)||avoids(n,limits))return;
     if(isCompound(n)!==c||TIMED.test(n)!==TIMED.test(name))return;
     if(movementOfEx(n)!==mo)return;
-    var v=EXDB&&EXDB[n]||{},sc=0;
+    var v=exRec(n)||{},sc=0;
     if(mv&&moveOf(n)===mv)sc+=2;
-    if(fam[n])sc+=3;
+    if(fam[n]||v.mine)sc+=3;
     /* A loaded exercise is replaced by a loaded one where there is the kit for it:
        a squat with dumbbells, not with nothing. */
     if(e0&&e0!=="Bodyweight"&&v.e&&v.e!=="Bodyweight")sc+=3;
@@ -297,7 +297,7 @@ function shapePlan(plan,p,gear){
       swaps.push([e.name,n]);taken[n]=1;
       var c=JSON.parse(JSON.stringify(e));c.name=n;c.muscle=muscleOf(n);delete c.exId;
       /* Your own weight in place of a load: more reps to make it the same work. */
-      if((EXDB&&EXDB[n]||{}).e==="Bodyweight"&&(EXDB&&EXDB[e.name]||{}).e!=="Bodyweight"){c.lo=Math.max(c.lo,8);c.hi=Math.max(c.hi,15);}
+      if((exRec(n)||{}).e==="Bodyweight"&&(exRec(e.name)||{}).e!=="Bodyweight"){c.lo=Math.max(c.lo,8);c.hi=Math.max(c.hi,15);}
       return c;})
       .filter(Boolean);
     var mainDone=false,keep=[];
@@ -305,7 +305,7 @@ function shapePlan(plan,p,gear){
       var mu=muscleOf(e.name);if(!mu||mu==="Other")mu=e.muscle||"";
       if(isActivity(e.name)||/^(Ankle|Mobility|Cardio|Sports|Core|Calves|Neck)$/.test(mu)||
          TIMED.test(e.name)||patternOf(e.name)==="Conditioning"||JUMPY.test(e.name))return;
-      var comp=isCompound(e.name),main=comp&&!mainDone,bw=(EXDB&&EXDB[e.name]||{}).e==="Bodyweight";
+      var comp=isCompound(e.name),main=comp&&!mainDone,bw=(exRec(e.name)||{}).e==="Bodyweight";
       if(main){mainDone=true;keep.push(e);MAINS.push(e);}
       e.sets=Math.max(2,(comp?L.sets[0]:L.sets[1])+(main?0:T.sets)-(tired&&!main?1:0));
       /* A beginner starts the main lift a couple of reps lighter than the goal's range. */
@@ -369,7 +369,7 @@ function shapePlan(plan,p,gear){
      wins over the goal's (engine/conditions.js). */
   if(R)plan.days.forEach(function(d){d.ex.forEach(function(e){
     if(isActivity(e.name))return;
-    if((EXDB&&EXDB[e.name]||{}).e!=="Bodyweight"&&!TIMED.test(e.name))fitDose(e,R);else if(R.sets&&e.sets>R.sets.max)e.sets=R.sets.max;});});
+    if((exRec(e.name)||{}).e!=="Bodyweight"&&!TIMED.test(e.name))fitDose(e,R);else if(R.sets&&e.sets>R.sets.max)e.sets=R.sets.max;});});
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
   return swaps;}
 
@@ -408,7 +408,7 @@ function conformProgram(sp,p,gear,dry){
         if(dry)return e;
         if(!n)return null;
         taken[n]=1;x=JSON.parse(JSON.stringify(e));x.name=n;x.muscle=muscleOf(n);delete x.exId;}
-      var bw=(EXDB&&EXDB[x.name]||{}).e==="Bodyweight",was=[x.sets,x.lo,x.hi].join(),c=dry?JSON.parse(JSON.stringify(x)):x;
+      var bw=(exRec(x.name)||{}).e==="Bodyweight",was=[x.sets,x.lo,x.hi].join(),c=dry?JSON.parse(JSON.stringify(x)):x;
       if(!bw&&!TIMED.test(x.name))fitDose(c,R);else if(R.sets&&c.sets>R.sets.max)c.sets=R.sets.max;
       if([c.sets,c.lo,c.hi].join()!==was)out.push({name:x.name,dose:true});
       return x;}).filter(Boolean);});
@@ -524,12 +524,15 @@ var BUILT="built";
 function logged(){
   var o={};(S.sessions||[]).forEach(function(s){(s.entries||[]).forEach(function(e){if(e&&e.name)o[e.name]=1;});});
   return o;}
+/* What they chose for themselves: the starred ones and the ones they made (3.77), which
+   a new week, a generated workout and a swap reach for first. */
+function liked(){return (S.favs||[]).concat((S.myEx||[]).filter(function(m){return m.m&&m.m!=="Other";}).map(function(m){return m.n;}));}
 /* What the week builder needs to know about this person (js/engine/build.js h). */
 function helpersFor(p){
   return {usable:usable,avoids:avoids,limits:limitsOf(p),familiar:logged,
     train:function(g){return goalsOf(p).some(function(k){return goalOf(k).train==="hyp";})?"hyp":goalOf(g).train;},
     pool:familiar(),dose:function(n){return doseFor(n,p);},
-    favs:S.favs||[],skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd};}
+    favs:liked(),skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd};}
 /* An exercise for one part of a muscle (js/data/parts.js) into the program: on the day
    that trains its muscle with the fewest minutes, else the lightest day, first in it,
    dosed by that day's goal. The plan check's fix when the week no longer works a part
@@ -553,7 +556,7 @@ function builtProgram(p,gear){
        goalsOf): its days need the sets, the other goals' days dose the same skeleton. */
     train:function(g){return goalsOf(p).some(function(k){return goalOf(k).train==="hyp";})?"hyp":goalOf(g).train;},
     pool:familiar(),dose:function(n){return doseFor(n,p);},
-    favs:S.favs||[],skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd});
+    favs:liked(),skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd});
   var plan=makeProgram({id:BUILT,from:BUILT,name:w.name,days:w.days.map(function(d){
     return dayOfList(d.name,d.ex.map(function(e){return exOfList(e.name,e.sets,8,12);}));})});
   /* On the weekdays it was built for (the ones they gave, or spread through the week):
@@ -591,4 +594,4 @@ function buildPlan(id){
 }
 
 
-export {placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};

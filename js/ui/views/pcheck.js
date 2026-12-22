@@ -12,6 +12,8 @@ import {esc} from "../../util.js";
 import {headNow} from "../../engine/head.js";
 import {words} from "../coachwords.js";
 import {ckCard, moCard} from "../checkin.js";
+import {covBody, covLine} from "../planfig.js";
+import {split} from "../../state.js";
 
 var AREA={food:"Nutrition",train:"Training",both:"Nutrition and training"};
 
@@ -19,9 +21,11 @@ var AREA={food:"Nutrition",train:"Training",both:"Nutrition and training"};
    form): the title, the one thing to do, and Why? a tap away. */
 function why(text){return text?'<details class="pcf-why"><summary>'+esc(t("Why?"))+'</summary><p>'+esc(text)+'</p></details>':'';}
 function findingCard(f,cls){
+  /* About the week's sets: they are shown, muscle by muscle (3.77). */
+  var cov=/^vol-(fit|low)$/.test(f.id)&&split();
   return '<div class="pcf sev'+f.sev+(cls?' '+cls:'')+'" data-k="pc:'+f.id+'">'
    +'<div class="pcf-k">'+esc(t(AREA[f.area]||"Plan check"))+'</div>'
-   +'<h3>'+esc(f.title)+'</h3>'+why(f.why)
+   +'<h3>'+esc(f.title)+'</h3>'+(cov?'<p class="pcf-l">'+esc(covLine(cov))+'</p><div class="bcov pcf-cov">'+covBody(cov)+'</div>':'')+why(f.why)
    +'<div class="pcf-acts"><button class="btn sm" data-pcfix="'+f.id+'">'+esc(f.fix.label)+'</button>'
    +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t("Keep it as it is"))+'</button></div></div>';}
 

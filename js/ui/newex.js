@@ -11,13 +11,14 @@
    (Log an activity); an assisted lift would need a negative load the set card does not
    keep; a body-weight share is the library's researched figure (js/engine/lifts.js) and
    is not guessed for one the person invents, so body weight + added weight logs the
-   added weight. V.sd: {n name, k kind, e equipment, m main muscle, x other muscles}. */
+   added weight. V.sd: {ph photo, n name, k kind, e equipment, m main muscle, x other muscles}. */
 import {t, tm} from "../i18n/dict.js";
 import {EQUIP, MUSCLES} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {gearArt} from "../data/gearart.js";
 import {wUnit} from "../units.js";
 import {esc} from "../util.js";
+import {glyph} from "./glyphs.js";
 import {hb} from "./haptic.js";
 import {muscleFig} from "./exfilters.js";
 import {V} from "./view.js";
@@ -31,11 +32,17 @@ var KINDS=[
 var OWN=MUSCLES.filter(function(m){return m!=="Cardio"&&m!=="Sports";});
 function chips(a){return a.map(function(c){
   return '<span class="nwx-chip">'+esc(c==="W"?wUnit():c==="+W"?"+"+wUnit():t(c))+'</span>';}).join("");}
+/* The camera beside the name (owner, 22 Dec): a photo of the machine, so it is found again.
+   The phone offers its camera or its photos. */
+function camBtn(id,ph,name){
+  return '<label class="nwx-cam'+(ph?' has':'')+'">'+(ph?'<img src="'+esc(ph)+'" alt="">':glyph("camera"))
+   +'<input type="file" accept="image/*" id="'+id+'" class="pgfile"'+(name?' data-ex="'+esc(name)+'"':'')+' aria-label="'+esc(t(ph?"Change the photo":"Add a photo"))+'"></label>';}
 function vNewEx(){
   var d=V.sd||{},ok=!!(String(d.n||"").trim()&&d.m);
   var h='<div class="nwx"><h2>'+esc(t("New exercise"))+'</h2>'
-   +'<input id="nx_n" class="nwx-name" type="text" maxlength="60" placeholder="'+esc(t("Exercise name"))+'" value="'+esc(d.n||"")+'"'
-   +' autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="'+esc(t("Exercise name"))+'">';
+   +'<div class="nwx-top"><input id="nx_n" class="nwx-name" type="text" maxlength="60" placeholder="'+esc(t("Exercise name"))+'" value="'+esc(d.n||"")+'"'
+   +' autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="'+esc(t("Exercise name"))+'">'+camBtn("nx_ph",d.ph)+'</div>'
+   +(d.ph?'<button class="nwx-phx" data-nxph="0">'+esc(t("Remove the photo"))+'</button>':'');
   h+='<h3 class="nwx-h">'+esc(t("How it's logged"))+'</h3><div class="nwx-kinds" role="radiogroup" aria-label="'+esc(t("How it's logged"))+'">';
   KINDS.forEach(function(k){var on=d.k===k[0];
     h+='<button class="nwx-kind'+(on?" a":"")+'" role="radio" aria-checked="'+on+'" data-nxk="'+k[0]+'">'
@@ -64,4 +71,4 @@ function vNewEx(){
   h+='</div>'+hb('<button class="btn" id="nxSave" data-nxsave="1"'+(ok?'':' disabled')+'>'+esc(t("Add to my library"))+'</button>');
   return h;}
 
-export {vNewEx};
+export {camBtn, vNewEx};

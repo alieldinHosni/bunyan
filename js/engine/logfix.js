@@ -13,7 +13,7 @@
    {changed, sessions, undo}: the number of sets changed, the sessions to save, and a
    way to put them back (returning the sessions to save again). The
    version is set either way (db.logFixV), so this runs once. */
-import {EXDB, exIdOf, LIB, muscleOf, pairOfDumbbells} from "../data/exercises.js";
+import {exRec, EXDB, exIdOf, LIB, muscleOf, pairOfDumbbells} from "../data/exercises.js";
 import {matchExercise} from "./splitparse.js";
 import {bodyAtIn} from "./lifts.js";
 import {num} from "../util.js";
@@ -22,7 +22,7 @@ import {num} from "../util.js";
    ones before the history was corrected). Running again is harmless: corrected sets
    are 0 and are left alone. */
 var LOGFIX_V=2;
-function bwExercise(name){var v=EXDB&&EXDB[name];return !!(v&&v.e==="Bodyweight");}
+function bwExercise(name){var v=exRec(name);return !!(v&&v.e==="Bodyweight");}
 function fixBodyweightLogs(db){
   if(!db||num(db.logFixV)>=LOGFIX_V||!EXDB)return null;
   db.logFixV=LOGFIX_V;

@@ -3,7 +3,7 @@
 import {actInfo, outdoorOf} from "../data/activities.js";
 import {t} from "./dict.js";
 import {S} from "../state.js";
-import {EXDB, exShort} from "../data/exercises.js";
+import {customOf, EXDB, exShort} from "../data/exercises.js";
 import {setLang} from "../util.js";
 import {WHOLE} from "./exwhole.js";
 
@@ -294,12 +294,14 @@ function exName(n){
   if(rm&&ROLL[rm[1]])return ar?"فوم رولر · "+ROLL[rm[1]][1]:"Foam roll · "+ROLL[rm[1]][0];
   if(a)return ar&&a.ar?a.ar:(a.lib?exShort(n):n);
   if(ar&&EXDB&&EXDB[n]&&EXDB[n].ar)return EXDB[n].ar;
+  /* Their own exercise keeps the name they gave it (3.77). */
+  if(ar&&customOf(n))return n;
   if(ar&&WHOLE[n])return WHOLE[n];
   var s=exShort(n);return ar?exAr(s,true):s;}
 /* The standard name (EX_TERMS alone), for matching what is typed: "قرفصاء" finds
    "هاك سكوات". Arabic only; "" where it is the shown name already. Never displayed. */
 function exSpoken(n){
-  if(!(S.prefs&&S.prefs.lang==="ar")||!n||actInfo(n))return "";
+  if(!(S.prefs&&S.prefs.lang==="ar")||!n||actInfo(n)||customOf(n))return "";
   var s=exAr(exShort(n));return s===exName(n)?"":s;}
 /* What a typed name is matched against: the shown name and, in Arabic, the standard one. */
 function exSaid(n){var g=exSpoken(n);return exName(n)+(g?" "+g:"");}
