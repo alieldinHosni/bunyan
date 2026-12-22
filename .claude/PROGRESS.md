@@ -6801,3 +6801,18 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
 - **Food**: the calorie target is still not moved by cardio (project rule: the activity factor
   already counts training). The carbs check now reads the minutes done lately, not only planned.
 - Schumann 2022 (43 studies): cardio with lifting costs no size or maximal strength.
+
+## Profile and Settings as two pages (3.75, owner 22 Dec, from the other app's account and settings)
+
+- **Profile** (`js/ui/youpage.js`): the person, what is still missing (one thing at a time, only
+  things the app uses), twelve weeks by time, volume or workouts (a tap says a week), and the
+  ways into history, statistics, measurements, equipment and friends.
+- **Settings** is its own page behind the gear (`V.pset`): a row for each thing, named by what it
+  changes. Units, language, the first day of the week and theme were all inside "App".
+- **Reminders**: the training days with a time each, given to the phone's calendar as an .ics
+  file (weekly event, alert). A web app cannot wake itself; the calendar can. Needs a check on
+  the owner's iPhone: how the installed app hands the file to Calendar cannot be tested here.
+- Workout settings gained which view a workout opens in. Removed: Interface density (and the
+  compact layout switch) and Test haptics.
+- Not taken from the reference: followers, privacy levels, watch, Health, Strava (no server or
+  native access); miles and inches for distances and measurements.

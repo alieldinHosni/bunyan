@@ -15,7 +15,8 @@ import {checkBackup} from "../../schema.js";
 import {toDisp, toKg, wUnit} from "../../units.js";
 import {fmtN, num, today, uid} from "../../util.js";
 import {ACT, askConfirm, askText, openSheet, val} from "../actions.js";
-import {resetNav} from "../nav.js";
+import {pushNav, resetNav} from "../nav.js";
+import {remindDays, remindFile} from "../youpage.js";
 import {applySky, forgetLocation, locate} from "../sky.js";
 import {render} from "../render.js";
 import {changeLook, themeOf} from "../theme.js";
@@ -23,7 +24,7 @@ import {tourReset} from "../tour.js";
 import {clearCrashNotes} from "../crashnote.js";
 import {clearCrop, cropTo} from "../avcrop.js";
 import {alarmStart, keepAwake, toast, V} from "../view.js";
-import {shareText, fixLogsNow, readPlan, retargetNow, setDbLoad} from "./common.js";
+import {keepRemind, shareText, fixLogsNow, readPlan, retargetNow, setDbLoad} from "./common.js";
 import {has, key} from "./registry.js";
 
 /* The text of a backup, read and checked (js/schema.js checkBackup): {o, check}, or
@@ -123,7 +124,20 @@ function register(){
   key("setunit",function(D){if(/^(kg|lb)$/.test(D.setunit)){S.prefs.unit=D.setunit;saveDB();render();}return;});
   /* Height in cm or in inches (the assessment's About you). */
   key("sethunit",function(D){if(/^(cm|in)$/.test(D.sethunit)){S.prefs.hunit=D.sethunit;saveDB();render();}return;});
-  key("setcompact",function(D){S.prefs.compact=D.setcompact==="1";saveDB();render();return;});
+  key("setwkview",function(D){S.prefs.wkview=D.setwkview==="list"?"list":"focus";saveDB();render();return;});
+  /* Profile → its Settings page, and the figures on it (js/ui/youpage.js). */
+  key("pset",function(){pushNav();V.pset=true;render();window.scrollTo(0,0);return;});
+  key("ypk",function(D){V.ypk=D.ypk;render();return;});
+  key("ypw",function(D){V.ypw=+D.ypw;render();return;});
+  /* Reminders, kept by weekday, and handed to the phone's calendar as a file. */
+  key("remon",function(D){keepRemind(+D.remon,function(x){x.on=!x.on;});render();return;});
+  key("remgo",function(){
+    remindDays().forEach(function(x){keepRemind(x.wd,function(){});});
+    var txt=remindFile(S.profile.mins),f=null;
+    try{f=new File([txt],"bunyan-workouts.ics",{type:"text/calendar"});}catch(e){f=null;}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return;}
+    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="bunyan-workouts.ics";document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);toast(t("Open the file to add it to your calendar."));return;});
   /* Settings › About: the restart notes, read and cleared so a new one stands out. */
   key("crashclear",function(){clearCrashNotes();render();return;});
   key("setlang",function(D){if(!/^(en|ar)$/.test(D.setlang)||D.setlang===S.prefs.lang)return;

@@ -600,7 +600,7 @@ function register(){
   /* From the chat to its history: the panel closes, Profile comes in, then the history
      rises over it, each move given its own time (owner, 27 Oct: not fast). */
   key("chathist",function(){
-    var go=function(){pushNav();V.tab="profile";V.train="days";render();window.scrollTo(0,0);
+    var go=function(){pushNav();V.tab="profile";V.pset=true;V.train="days";render();window.scrollTo(0,0);
       setTimeout(function(){openSheet("set_chat");},HIST_IN);};
     if(V.coach){closeCoach(render);setTimeout(go,CLOSE);}else go();return;});
   key("chathistdel",function(){var cB=S.chat||[],fB=S.chatFrom;S.chat=[];S.chatFrom=0;saveDB();render();

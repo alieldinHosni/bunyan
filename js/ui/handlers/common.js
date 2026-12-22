@@ -29,6 +29,7 @@ import {run as runSmart} from "../smartcoach.js";
 import {withIds} from "../views/timport.js";
 import {dispatchTap} from "./registry.js";
 import {clearRead} from "../liveread.js";
+import {remindDays} from "../youpage.js";
 
 /* The exercise open in the edit sheet, and the one place its numbers are bounded:
    at least one set and one rep, the range never inverted, rest in whole seconds. */
@@ -60,6 +61,12 @@ function tidyGroups(list){
     var id=ended[g]?"g"+uid():g;ended[g]=1;
     for(var k=i;k<=e;k++)list[k].grp=e>i?id:null;
     i=e;}}
+/* A weekday's reminder changed and kept (js/ui/youpage.js). */
+function keepRemind(wd,f){
+  var x=remindDays().filter(function(d){return d.wd===wd;})[0];if(!x)return;
+  var v={on:x.on,at:x.at};f(v);S.prefs.remind=Object.assign({},S.prefs.remind||{});S.prefs.remind[wd]=v;saveDB();}
+/* A reminder's time, from its field (fields.js onChange). */
+function remindAt(wd,at){if(/^\d\d:\d\d$/.test(at))keepRemind(wd,function(x){x.at=at;});}
 /* Words to the phone's share sheet, or the clipboard where there is none. */
 function shareText(line){
   if(navigator.share){navigator.share({title:"BUNYAN",text:line}).catch(function(){});return;}
@@ -329,4 +336,4 @@ function ibPhoto(file){
   },function(){if(my===OCR&&V.sheet==="inbody"){ibStatus(t("The photo couldn't be read on this phone. Copy its text and paste it below."));ibOpenPaste();}});}
 /* The folded paste box, opened when the photo could not give the figures. */
 function ibOpenPaste(){var d=document.getElementById("ibPaste");if(d)d.open=true;}
-export {shareText, toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, tidyGroups, toPlan, topOfResults, withNotes};
+export {keepRemind, remindAt, shareText, toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, tidyGroups, toPlan, topOfResults, withNotes};

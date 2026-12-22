@@ -33,6 +33,7 @@ import {versionName} from "../version.js";
 import {canBuzz, seg, V} from "./view.js";
 import {iconOf, modeOf, themeOf, THEMES} from "./theme.js";
 import {glyph, active, goalArt} from "./glyphs.js";
+import {remindSheet} from "./youpage.js";
 import {mealStyle} from "../engine/meals.js";
 import {afTile} from "./views/addfood.js";
 import {chat, wanted} from "./chatload.js";
@@ -123,7 +124,7 @@ function fsw(k,offFlag,name,sub){
   return S.prefs.simple?sw('data-sfeat="'+k+'"',name,sub,featOn(k)):sw('data-toggle="'+offFlag+'"',name,sub,featOn(k));}
 function trainingSheet(){
   var tp=S.prefs,pr=S.profile,plain=!!tp.simple;
-  return '<h2>'+t("Training")+'</h2>'
+  return '<h2>'+t("Workout settings")+'</h2>'
    /* Said once, at the top, so a switch that is off is not taken for a fault. */
    +(plain?'<p class="sg-f">'+esc(t("Simple mode is on. What it turns off shows as off here; turn any of it back on for Simple mode. Your settings outside Simple mode are kept."))+'</p>':'')
    +group(t("Progression"),
@@ -137,7 +138,9 @@ function trainingSheet(){
      +pick(t("Ask for RPE"),t("How hard a set felt, out of 10"),{items:[["every",t("Every set")],["last",t("Last set only")],["off",t("Never")]],value:tp.rpe,attr:"setrpe",label:t("Ask for RPE")}),
      figs(t("Steps follow the equipment: 2.5 kg on a barbell (5 on the big leg lifts), 2 kg on dumbbells, never more than about a tenth of the load. Conservative halves them, aggressive doubles them. Any exercise can have its own step, set in its plan.")))
    +group(t("Workout"),
-      fsw("warm","nowarm",t("Warm-up before a workout"),t("Drills for what the day trains, and ramp-up sets"))
+      /* Which of the two views a workout opens in (js/ui/worklist.js); its own chip changes it too. */
+      pick(t("Workout view"),t("One exercise at a time, or all on one page"),{items:[["focus",t("Focus")],["list",t("List")]],value:tp.wkview==="list"?"list":"focus",attr:"setwkview",label:t("Workout view")})
+     +fsw("warm","nowarm",t("Warm-up before a workout"),t("Drills for what the day trains, and ramp-up sets"))
      +fsw("cool","nocool",t("Cool-down after a workout"),t("Stretches for what you trained"))
      +(plain?sw('data-sfeat="ready"',t("Ask how I feel before a workout"),t("A low day makes the suggestions lighter"),featOn("ready")):'')
      +sw('data-toggle="awake"',t("Keep screen awake"),t("During a workout"),!!tp.awake))
@@ -187,8 +190,8 @@ function appSheet(){
        +'<span class="icpick-i'+(o[0]==="auto"?' auto':'')+'" aria-hidden="true"><img src="'+iconOf(o[0]==="auto"?thCur:o[0])+'" alt="" width="52" height="52" decoding="async">'
        +(o[0]==="auto"?'<i style="background:conic-gradient(#8AB0EC 0 33.3%,#E7172E 0 66.6%,#FFFFFF 0)"></i>':'')+'</span>'
        +'<span class="icpick-n">'+esc(o[1])+'</span></button>';}).join("")+'</div>';
-  return '<h2>'+t("App")+'</h2>'
-   +'<section class="sg"><h3 class="sg-h">'+t("Theme")+'</h3>'+picks
+  return '<h2>'+t("Theme")+'</h2>'
+   +'<section class="sg">'+picks
    +seg({items:[["dark",t("Dark")],["light",t("Light")]],value:thMode,attr:"lookmode",cls:"thmode",label:t("Mode"),key:"lookmode",soft:true})
    +'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("App icon")+'</h3>'+icons
@@ -200,23 +203,28 @@ function appSheet(){
    +esc(t("On iPhone, the Home Screen keeps the icon BUNYAN had when it was added. To change it there, make a backup first (Profile → Backup and reset), add BUNYAN to the Home Screen again from Safari (Share → Add to Home Screen), and restore the backup in it if it opens empty."))+'</p></details>'
    +'</section>'
    /* Background follows the sun: gone with the themes, which draw no sky (owner, 21 Dec: "we no longer have sun"). */
-   +group(t("Language and units"),
-      pick(t("Language"),"",{items:[["en","English"],["ar","العربية"]],value:ap.lang==="ar"?"ar":"en",attr:"setlang",label:t("Language")})
-     +pick(t("Units"),t("Display only. Your history is never rewritten."),{items:[["kg",t("Kilograms (kg)")],["lb",t("Pounds (lb)")]],
-        value:ap.unit==="lb"?"lb":"kg",attr:"setunit",label:t("Units")})
-     /* Saturday, Sunday or Monday: the three a week is commonly started on. */
-     +pick(t("Week starts on"),t("Where \"this week\" begins, on every screen."),{items:[6,7,1].map(function(d){return [d,wdName(d,true)];}),
-        value:weekStart(),attr:"wkstart",label:t("Week starts on")}))
+   /* Interface density and Test haptics are gone (3.75; owner, 22 Dec: "remove anything … not
+      needed anymore"): one size that fits, and every press already shows what haptics do. */
    +group(t("Interface"),
       /* Only where the phone can give it: a vibration, or the iPhone's switch tick
          (js/ui/view.js buzz). */
-      (canBuzz()?sw('data-toggle="haptic"',t("Haptic feedback"),"",ap.haptic!==false)
-        /* To feel it now: the press itself ticks (app.js), and what is needed if it doesn't. */
-        +'<button class="srow" data-hapttest="1">'+words(t("Test haptics"),t("Tap to feel a tick. On iPhone it needs iOS 18 or later and System Haptics on in Settings → Sounds & Haptics."))
-        +'<span class="srow-play">'+esc(t("Try"))+'</span></button>':"")
+      (canBuzz()?sw('data-toggle="haptic"',t("Haptic feedback"),"",ap.haptic!==false):"")
      +sw('data-toggle="anim"',t("Animations"),"",ap.anim!==false)
-     +sw('data-toggle="splash"',t("Opening screen"),"",ap.splash!==false)
-     +pick(t("Interface density"),"",{items:[["0",t("Comfortable")],["1",t("Compact")]],value:ap.compact?"1":"0",attr:"setcompact",label:t("Interface density")}));}
+     +sw('data-toggle="splash"',t("Opening screen"),"",ap.splash!==false));}
+
+/* ---- one choice each: units, language, the first day of the week (3.75) ---------------- */
+function radios(attr,cur,opts){
+  return '<div class="sg-list" role="radiogroup">'+opts.map(function(o){var on=String(o[0])===String(cur);
+    return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-'+attr+'="'+o[0]+'"'+(o[2]?' lang="'+o[2]+'"':'')+'>'+words(o[1])+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div>';}
+function unitsSheet(){
+  return '<h2>'+t("Units")+'</h2><section class="sg"><h3 class="sg-h">'+t("Weight")+'</h3>'+radios("setunit",S.prefs.unit==="lb"?"lb":"kg",[["kg",t("Kilograms (kg)")],["lb",t("Pounds (lb)")]])
+   +'<p class="sg-f">'+t("Display only. Your history is never rewritten.")+'</p></section>'
+   +'<section class="sg"><h3 class="sg-h">'+t("Height")+'</h3>'+radios("sethunit",S.prefs.hunit==="in"?"in":"cm",[["cm",t("Centimetres (cm)")],["in",t("Feet and inches")]])
+   +'<p class="sg-f">'+t("Used when you enter your height in the assessment.")+'</p></section>';}
+function langSheet(){
+  return '<h2>'+t("Language")+'</h2><div class="sg">'+radios("setlang",S.prefs.lang==="ar"?"ar":"en",[["en","English","en"],["ar","العربية","ar"]])+'</div>';}
+function weekSheet(){
+  return '<h2>'+t("First day of the week")+'</h2><div class="sg">'+radios("wkstart",weekStart(),[6,7,1].map(function(d){return [d,wdName(d,true)];}))+'</div><p class="sg-f">'+t("Where \"this week\" begins, on every screen.")+'</p>';}
 
 /* ---- Profiles on this phone -------------------------------------------------------- */
 /* The person as a picture: the photo they chose, else their initials (one letter
@@ -463,7 +471,7 @@ function memSheet(){
    +'<div class="sg-list" data-memlist="1">'+rows+'</div>'
    +'<p class="tiny" data-memempty="1"'+(rows?' hidden':'')+'>'+esc(t("Nothing yet. Tell the coach things like “I train before work” or “I don't like lunges”, and they show here."))+'</p>';}
 
-var SHEETS={set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
+var SHEETS={set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
   set_data:dataSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
 /* The inside of a settings sheet, or null when the name is not one of these. */
 function settingsSheet(name){return SHEETS[name]?SHEETS[name]():null;}

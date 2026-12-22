@@ -57,7 +57,7 @@ function register(){
      at the top right, and back returns there. */
   /* Settings → Test haptics: the press has already ticked (app.js); nothing else to do. */
   key("hapttest",function(){return;});
-  key("prof",function(){if(V.tab==="profile")return;pushNav();V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
+  key("prof",function(){if(V.tab==="profile")return;pushNav();V.pset=false;V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
   /* Food's old sections: today is the Food page; the plan, targets and foods of your
      own are planned in Coach → Nutrition. */
   key("fsec",function(D){if(D.fsec==="today"){if(V.sheet)closeSheet();resetNav();V.tab="food";V.fdate=null;V.train="days";

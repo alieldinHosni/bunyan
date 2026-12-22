@@ -1795,13 +1795,6 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 
 /* Interface density. The preference was stored and read by nothing; this is what it
    was always meant to do. Padding only — touch targets stay above the 44px minimum. */
-body.compact{--s3:9px;--s4:12px;--s5:18px;--s6:24px}
-body.compact .card{padding:12px}
-body.compact .item{padding:12px var(--s4)}
-body.compact h1{font-size:27px}
-body.compact .overline{margin:16px 0 9px}
-body.compact .sec{margin:16px 0 7px}
-body.compact .setrow{padding:5px 8px;margin-bottom:5px}
 
 /* ================= empty and loading states
    Every empty state says what is missing and offers the one action that fixes it.
@@ -5016,6 +5009,34 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .dchip.i .gl{width:15px;height:15px;color:var(--dim)}
 /* The rest and the log button together, held at the thumb while the sets scroll. */
 .sess .wkdock{position:sticky;bottom:max(var(--s3),env(safe-area-inset-bottom));z-index:3;display:grid;gap:var(--s2)}
+/* ---- Profile's figures and reminders (3.75, js/ui/youpage.js) ------------------------- */
+.ypc{display:flex;gap:var(--s4);margin-top:var(--s4);padding:var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
+.ypc-r{flex:none;width:52px;height:52px;fill:none;stroke:var(--bar-track);stroke-width:5}
+.ypc-r .v{stroke:var(--accent);stroke-linecap:round}
+.ypc b{font-size:16px;font-weight:700}
+.ypc p{margin:var(--s1) 0 var(--s3);font-size:14px;line-height:1.45;color:var(--sub)}
+.ypc .btn{width:auto;margin:0}
+.ypw{margin-top:var(--s5)}
+.ypw h2{margin:0;font-size:15px;font-weight:600;color:var(--sub)}
+.ypw-v{margin:2px 0 var(--s3);font-family:var(--display)}
+.ypw-v b{font-size:34px;font-weight:800;line-height:1.1}
+.ypw-v i{margin-inline-start:2px;font-style:normal;font-size:15px;font-weight:600;color:var(--sub)}
+.ypw-b{display:grid;grid-template-columns:repeat(12,1fr);height:120px;border-bottom:1px solid var(--border)}
+.ypw-b button{display:flex;align-items:flex-end;justify-content:center;height:100%;padding:0 3px;border:0;background:none}
+.ypw-b span{width:100%;max-width:18px;border-radius:var(--r1) var(--r1) 0 0;background:color-mix(in srgb,var(--text) 22%,transparent)}
+.ypw-b .on span{background:var(--accent)}
+.ypw-b .z{background:linear-gradient(var(--dim),var(--dim)) bottom 6px center/4px 4px no-repeat}
+.ypw-b .z.on{background-image:linear-gradient(var(--accent),var(--accent));background-size:10px 4px}
+.ypw-k{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.ypw-k .pill{display:inline-flex;align-items:center;gap:var(--s2)}
+.ypw-k .gl{width:18px;height:18px}
+.rem-s{margin:2px 0 var(--s4)}
+.rem input{flex:none;width:118px;margin:0;text-align:center;direction:ltr;min-height:40px;padding:0 var(--s3);border:0;border-radius:var(--rpill);background:var(--surface);color:var(--text);font:inherit;font-size:16px;font-weight:600}
+.rem input::-webkit-calendar-picker-indicator{display:none}
+.rem input:disabled{opacity:.4}
+.rem .rem-t{flex:none;display:grid;place-items:center;min-width:var(--hit);min-height:var(--hit);padding:0;border:0;background:none}
+.btn[data-remgo]{margin-top:var(--s4)}
+.btn[data-remgo]:disabled{opacity:.4}
 /* ---- cardio in the plan (3.74, js/ui/cardioplan.js) ---------------------------------- */
 .pfig-a{display:grid;place-items:center;color:var(--sub)}
 .cpl [data-cpsave]:disabled,.btn[data-cpsave]:disabled{opacity:.4}
