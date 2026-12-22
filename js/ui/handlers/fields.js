@@ -159,6 +159,8 @@ function onKeydown(ev){
     if(nx){ev.preventDefault();nx.click();}
     return;}
   if(ev.key==="Enter"&&ev.target.id==="chatq"){ev.preventDefault();chatSend();return;}
+  /* A name typed on a sheet with choices under it: Enter puts the keyboard away. */
+  if(ev.key==="Enter"&&(ev.target.id==="np_n"||ev.target.id==="nx_n")){ev.preventDefault();ev.target.blur();return;}
   if(ev.key==="Enter"&&V.sheet==="ask"&&ev.target.id==="askv"){
     ev.preventDefault();
     var ao=V.sd||{},av2=val("askv");

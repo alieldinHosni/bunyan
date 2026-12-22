@@ -1378,8 +1378,8 @@ await test("One place for each thing: the assessment in Coach AI only, how you f
 });
 /* ---- the name dialog, meals of your own, and a plan ------------------------------------- */
 await test("Name prompt: a rounded dialog with no Name label; a tap outside lowers the keyboard before it closes",async page=>{
-  await coach(page,"train","programs");
-  await page.$eval('[data-newsplit]',e=>e.click());await pause(page,400);
+  await coach(page,"train","program");
+  await page.$eval('[data-renamesplit]',e=>e.click());await pause(page,400);
   if(!(await page.$('.sheet.dlg .dlgbox')))throw new Error("no dialog");
   eq(await page.$$eval('.dlgbox label',a=>a.length),0,"no Name label");
   eq(await page.evaluate(()=>document.activeElement.id),"askv","field focused");
@@ -1387,9 +1387,14 @@ await test("Name prompt: a rounded dialog with no Name label; a tap outside lowe
   eq([!!(await page.$('.sheet.dlg')),await page.evaluate(()=>document.activeElement.id)],[true,""],"first tap only lowers the keyboard");
   await page.mouse.click(6,420);await pause(page,400);
   eq(!!(await page.$('.sheet.dlg')),false,"second tap closes");
-  await page.$eval('[data-newsplit]',e=>e.click());await pause(page,400);
+  await page.$eval('[data-renamesplit]',e=>e.click());await pause(page,400);
   await page.fill('#askv','My Split');await page.keyboard.press("Enter");await pause(page,400);
-  eq(await ev(page,"S.programs[S.programs.length-1].name"),"My Split","Enter creates");
+  eq(await ev(page,"S.programs.find(p=>p.id===S.activeProgram).name"),"My Split","Enter saves");
+  /* A new program's sheet the same: the first tap outside keeps the sheet and the name. */
+  await coach(page,"train","programs");await page.$eval('[data-newsplit]',e=>e.click());await pause(page,400);
+  await page.tap("#np_n");await page.fill("#np_n","Winter");
+  await page.mouse.click(6,120);await pause(page);
+  eq([await page.inputValue("#np_n"),await page.evaluate(()=>document.activeElement.id)],["Winter",""],"the first tap outside only lowers the keyboard");
 });
 await test("Food: no Now label; Add Food goes to the meal after the last one logged",async page=>{
   await page.evaluate(async()=>{const s=await import("/js/state.js"),u=await import("/js/util.js");

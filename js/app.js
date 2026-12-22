@@ -58,7 +58,7 @@ bootCheck();
    focus off the field for a tap outside it, and iOS has not. */
 var askTyping=false;
 document.addEventListener("pointerdown",function(){
-  askTyping=V.sheet==="ask"&&!!document.activeElement&&document.activeElement.id==="askv";},true);
+  askTyping=!!document.activeElement&&(V.sheet==="ask"&&document.activeElement.id==="askv"||V.sheet==="newprog"&&document.activeElement.id==="np_n"||V.sheet==="newex"&&document.activeElement.id==="nx_n");},true);
 
 /* Taps. Every branch lives by domain in js/ui/handlers/ and is tried in order by
    dispatchTap (js/ui/handlers/registry.js). What is decided here, before any branch:
@@ -78,7 +78,7 @@ document.addEventListener("click",function(ev){
   else if(el.matches("path"))tap("light");
   /* In the ask dialog a tap that misses the field lowers the keyboard first (see the
      stop and close branches in handlers/shell.js). */
-  var typingAsk=V.sheet==="ask"&&askTyping;askTyping=false;
+  var typingAsk=askTyping;askTyping=false;
   dispatchTap(el.dataset,el,ev,{typingAsk:typingAsk});
   if(sw)sw.checked=sw.defaultChecked;
 });

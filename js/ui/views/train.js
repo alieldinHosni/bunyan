@@ -894,7 +894,7 @@ function libBody(){
   /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
   h+=muscleRail(true)+exBar(true);
   if(plain&&inP.length)h+='<div class="tsec"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
-    +'<div class="exmine">'+inP.map(function(n,i){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,i<4)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
+    +'<div class="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
   if(list.length){
     h+='<div class="tsec"><h2 class="tsec-h">'
      +(V.exw==="favs"?t("Favourites"):V.exm==="All"?t("All Exercises"):t(V.exm)+' '+t("Exercises"))+'</h2>'
