@@ -1323,7 +1323,7 @@ await test("the week starts on Saturday everywhere, and the setting moves it",as
   await tapTab(page,"train");await pause(page);
   eq(await page.evaluate(()=>{const g=document.querySelector('.wkr .dbgrid'),kids=[...g.children].filter(e=>!e.classList.contains("dbwk"));
     const lead=kids.findIndex(e=>e.classList.contains("dbday")),d1=new Date(new Date().getFullYear(),new Date().getMonth(),1).getDay()||7;return (d1-lead+7)%7||7;}),6,"the month opens on Saturday");
-  await tapTab(page,"settings");await pause(page);await page.tap('[data-sheet="set_app"]');await pause(page);
+  await tapTab(page,"settings");await pause(page);await page.tap('[data-sheet="set_week"]');await pause(page);
   await page.tap('[data-wkstart="7"]');await pause(page);
   eq(await ev(page,"S.prefs.wkstart"),7,"then Sunday");
   eq(await page.evaluate(async()=>{const sc=await import("/js/engine/schedule.js");const u=await import("/js/util.js");return sc.isoWeekday(sc.weekStartOf(u.today()));}),7);
