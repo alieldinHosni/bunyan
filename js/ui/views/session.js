@@ -161,36 +161,27 @@ function repsText(e,timed){
 /* The dose as one line on the stage (WP-3; it was three chips, each with its own info
    icon): "12–20 reps · leave 3 · tempo 4-2-1-1". A tap on it opens what reserve and tempo
    mean (sheets.js explain, k "dose"). */
-/* The tempo drawn as the rep it describes (owner, 22 Dec: "no enhancements"): the bar's
-   height through one rep, left to right in both languages: down over the first number's
-   seconds, held, up, held. 4-2-1-1 is a long slope down and a quick one up; 2-0-2-0 an
-   even V; X-X-X-X a sharp one. A drawing of the numbers beside it, nothing added. */
-function tempoGlyph(tm){
-  var sec=tm.split("-").map(function(x){return x==="X"?.5:+x||0;}),k=4,x=2,
-      d="M0 2H"+x;
-  x+=sec[0]*k;d+="L"+x+" 10";x+=sec[1]*k;d+="H"+x;x+=sec[2]*k;d+="L"+x+" 2";x+=sec[3]*k;d+="H"+(x+2);
-  return '<svg class="tg" viewBox="0 0 '+(x+2)+' 12" width="'+(x+2)+'" height="12" aria-hidden="true" focusable="false"><path d="'+d+'"/></svg>';}
-/* Reps in reserve as the reps kept back: a few done, then n hollow. */
-function reserveGlyph(n){
-  n=Math.max(0,Math.min(5,Math.round(+n||0)));if(!n)return "";
-  var h="",i,w=(3+n)*6;
-  for(i=0;i<3+n;i++)h+='<circle cx="'+(i*6+3)+'" cy="6" r="2.2"'+(i<3?'':' class="tg-o"')+'/>';
-  return '<svg class="tg tg-r" viewBox="0 0 '+w+' 12" width="'+w+'" height="12" aria-hidden="true" focusable="false">'+h+'</svg>';}
+/* The dose as three figures, each with its word under it (owner, 22 Dec: the line with
+   its drawn reserve and tempo "looks like too much"): the reps, how many to leave, the
+   tempo. Quiet: no glyphs, no underlines; a tap on the row explains reserve and tempo.
+   In the markup the word comes first where the phrase reads that way ("leave 3",
+   "tempo 4-2-1-1"), so a screen reader says it as a phrase; CSS puts the figure on top. */
 function doseLine(e,timed){
   var p=e.planned||{},c=[];
-  if(p.amrap)c.push(esc(t("As many as you can")));
+  if(p.amrap)c.push('<span class="dzv"><b>'+esc(t("As many as you can"))+'</b></span>');
   else if(p.lo||p.hi){var r=p.lo+(p.hi&&p.hi!==p.lo?"–"+p.hi:"");
-    c.push('<b class="num">'+r+'</b> '+esc(timed?t("s"):t("reps"))+(p.side?" "+esc(t("/ side")):""));}
+    c.push('<span class="dzv"><b class="num">'+r+'</b> <span class="dzk">'+esc(timed?t("s"):t("reps"))+(p.side?" "+esc(t("/ side")):"")+'</span></span>');}
   var rir=p.rir!=null&&!timed;
-  if(rir)c.push('<span class="dz">'+esc(t("leave {n}")).replace("{n}",'<b class="num">'+num(p.rir)+'</b>')+reserveGlyph(p.rir)+'</span>');
+  if(rir){var lv=esc(t("leave {n}")).split("{n}");
+    c.push('<span class="dzv up"><span class="dzk">'+lv[0].trim()+'</span> <b class="num">'+num(p.rir)+'</b>'+(lv[1]&&lv[1].trim()?' <span class="dzk">'+lv[1].trim()+'</span>':'')+'</span>');}
   /* The tempo is read left to right in both languages (down, hold, up, hold): kept as
      one left-to-right run, or Arabic shows 4-2-1-1 as 1-1-2-4. */
   var tm=p.tempo&&!timed&&String(p.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);
-  if(tm)c.push('<span class="dz">'+esc(t("tempo {t}")).replace("{t}",'<b class="num" dir="ltr">'+tm[0]+'</b>')+'<span dir="ltr">'+tempoGlyph(tm[0])+'</span></span>');
+  if(tm){var tw=esc(t("tempo {t}")).split("{t}");
+    c.push('<span class="dzv up"><span class="dzk">'+tw[0].trim()+'</span> <b class="num" dir="ltr">'+tm[0]+'</b></span>');}
   if(!c.length)return "";
-  var what=c.join('<span class="stg-sep" aria-hidden="true"> · </span>');
-  /* Something to explain only when reserve or tempo is in it. */
-  return rir||tm?'<button class="stg-dose" data-explain="dose">'+what+'</button>':'<p class="stg-dose">'+what+'</p>';}
+  var what=c.join("");
+  return rir||tm?'<button class="stg-dose stg-dose2" data-explain="dose">'+what+'</button>':'<p class="stg-dose stg-dose2">'+what+'</p>';}
 /* What the exercise works, on the app's anatomical figure (bodymap.js): the main muscle
    lit, the ones that help it shaded, framed on the half of the body they are on. */
 var MFRAME={Chest:["f","upper"],Back:["b","upper"],Shoulders:["f","upper"],Biceps:["f","upper"],Triceps:["b","upper"],

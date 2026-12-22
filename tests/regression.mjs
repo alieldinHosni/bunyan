@@ -843,6 +843,30 @@ await test("Rest band (owner, 21 Dec: the stopwatch pushed it and Log set off th
     if(o.length)bad[w]=o;}
   eq(bad,{},"nothing past the right edge");
 });
+/* 3.60 (owner, 22 Dec: "both in the right sequence", Progress Overview then Profile). */
+await test("Overview and Profile drawn (3.60): the goal's lane on the trend, each highlight's history, each workout's muscles; the week, the macros and the look on Profile",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js");const S=st.S;S.profile.goal="lose";
+    const iso=n=>{const x=new Date(Date.now()-n*864e5);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+    S.body=[];for(let k=27;k>=0;k-=3)S.body.push({date:iso(k),weight:+(90-(27-k)*0.05).toFixed(1)});st.saveDB();});
+  await tapTab(page,"progress");await pause(page,600);
+  const o=await page.evaluate(()=>({lane:!!document.querySelector(".pghero .pgchart-band"),key:!!document.querySelector(".pghero .pglane"),
+    figs:document.querySelectorAll(".pghl-f svg").length,rows:document.querySelectorAll(".pgrow2 .pgrow-f .bmap").length}));
+  eq([o.lane,o.key,o.figs>=2,o.rows>=2],[true,true,true,true],"lane and its key, highlight drawings, workout figures (front and back)");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="profile";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  const p=await page.evaluate(()=>({ring:document.querySelectorAll('[data-sheet="set_food"] .pf-ring circle').length,sw:!!document.querySelector('[data-sheet="set_app"] .pf-sw'),
+    goal:!!document.querySelector(".pid-gi svg")}));
+  eq([p.ring,p.sw,p.goal],[3,true,true],"the macros as a ring of three, the palette's swatch, the goal's icon");
+});
+await test("Progress views (owner, 22 Dec: Habits' heading jumped up from Body's card): each view's first words sit at the same height under the range",async page=>{
+  await tapTab(page,"progress");await pause(page,400);
+  const ink=[];
+  for(const tab of ["overview","body","habits"]){
+    ink.push(await page.evaluate(async(tab)=>{const V=(await import("/js/ui/view.js")).V;V.ptab=tab;(await import("/js/ui/render.js")).render();await new Promise(r=>setTimeout(r,300));
+      const hd=document.querySelector(".pghead").getBoundingClientRect().bottom,sec=document.querySelector(".psec"),w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);
+      let n,top=1e9;while(n=w.nextNode()){if(!n.data.trim())continue;const r=document.createRange();r.selectNodeContents(n);const b=r.getBoundingClientRect();if(b.height>0&&b.top<top)top=b.top;}
+      return Math.round(top-hd);},tab));}
+  if(Math.max(...ink)-Math.min(...ink)>4)throw new Error("first words at "+JSON.stringify(ink));
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);
@@ -2976,9 +3000,10 @@ await test("Dose by exercise (owner, 22 Dec): core, single-leg and single-joint 
   eq(p1["3/4 Sit-Up"],"12-20 4-2-1-1","phase 1 core: 12–20 slow");
   await page.evaluate(async()=>{const s=await import("/js/state.js");s.S.profile.goal="gain";s.S.block=null;s.saveDB();});
   await startWorkout(page);await pause(page,600);
-  const st=await page.evaluate(()=>({tempo:!!document.querySelector(".stg-dose .tg path"),reserve:document.querySelectorAll(".stg-dose .tg-r circle.tg-o").length,
+  /* 3.60 (owner, 22 Dec: the drawn line "looks like too much"): three figures, each with its word, nothing drawn. */
+  const st=await page.evaluate(()=>({figs:[...document.querySelectorAll(".stg-dose2 .dzv b")].map(b=>b.textContent),drawn:document.querySelectorAll(".stg-dose svg").length,
     fig:!!document.querySelector(".stg-mu svg.bmap")}));
-  eq([st.tempo,st.reserve,st.fig],[true,3,true],"the tempo drawn, three reps kept back, the muscle on the figure");
+  eq([st.figs.length,st.drawn,st.fig],[3,0,true],"reps, reserve and tempo as three figures, no glyphs, the muscle on the figure");
 });
 /* 3.59 (owner, 22 Dec: "the warm up should understand if I am training at home, gym, or
    whatever is there in the assessment"): where you train and your limits pick the pulse
