@@ -6962,3 +6962,9 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - Next is in the same place on every question. The result comes in the same way after the building page.
 - Tokens `--m-step` (460) and `--m-scene` (800). Any new block in a question joins by being a child of
   `.as`; a new kind of list of choices is added to `stepPieces`.
+
+## The intro's picture melts into the dark (3.86, owner 22 Dec)
+
+- `#splash .sp-art` is now a box the size of the picture (same place as before), so its mask fades the
+  picture itself; the old mask was the screen's and left the file's bottom edge at full strength. It was
+  there before 3.82, in every theme. `.sp-mist` drifts where the rock goes, in `--glow-rgb`.

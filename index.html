@@ -1339,17 +1339,28 @@ html.kpad-over .sheetbox[data-kpfix]{padding-bottom:calc(var(--kbh,0px) + 28px)}
    high rather than cover-cropped, which would cut the rider in half. Its own ground is
    near-black, so it blends into the splash background with no visible edge.
    If intro.jpg is missing the composition still holds on the ember glow alone. */
-#splash .sp-art{position:absolute;inset:0;
-  background-image:url("intro.jpg");
-  background-repeat:no-repeat;
-  background-position:center 18%;
-  background-size:min(130%,640px) auto;
-  
-  -webkit-mask-image:radial-gradient(74% 64% at 50% 42%,#000 54%,transparent 100%);
-  mask-image:radial-gradient(74% 64% at 50% 42%,#000 54%,transparent 100%);
+#splash .sp-art{--spw:min(130vw,640px);position:absolute;left:calc(50% - var(--spw) / 2);top:calc(18% - var(--spw) * .179);
+  width:var(--spw);height:calc(var(--spw) * .9945);
+  background:url("intro.jpg") center/100% 100% no-repeat;
+  /* The box is the picture, so the fade is the picture's own (3.86, owner 22 Dec: "the edge
+     at the bottom is clear while it should blend"): the mask was the screen's, and the rock
+     and smoke stopped at full strength where the file ends. The rock now goes into the dark
+     from under its crest, in eased steps; the sides feather too, for a wide screen. */
+  --spf:linear-gradient(to bottom,black 74%,rgba(0,0,0,.88) 79%,rgba(0,0,0,.6) 85%,rgba(0,0,0,.28) 91%,rgba(0,0,0,.08) 96%,transparent 99%);
+  --sps:linear-gradient(to right,transparent,black 14%,black 86%,transparent);
+  -webkit-mask-image:var(--spf),var(--sps);-webkit-mask-composite:source-in;
+  mask-image:var(--spf),var(--sps);mask-composite:intersect;
   opacity:0;transform:scale(1.12);
-  animation:spArt 2.7s cubic-bezier(.16,.72,.24,1) .12s forwards}/* Feathered so the square artwork dissolves into the ground instead of showing
-     its edge as a seam across the screen. */
+  animation:spArt 2.7s cubic-bezier(.16,.72,.24,1) .12s forwards}
+/* Mist lying where the rock goes, in the theme's glow, drifting: wide and faint, so it
+   reads as air and never as a shape. Only opacity and transform move. */
+#splash .sp-mist{position:absolute;left:-30%;right:-30%;top:calc(18% + var(--spw) * .52);height:calc(var(--spw) * .46);--spw:min(130vw,640px);
+  pointer-events:none;opacity:0;
+  background:radial-gradient(34% 34% at 31% 46%,rgba(var(--glow-rgb),.07),transparent),radial-gradient(38% 30% at 68% 52%,rgba(var(--glow-rgb),.06),transparent),
+    radial-gradient(50% 26% at 50% 66%,rgba(var(--glow-rgb),.05),transparent);
+  animation-name:spGlowIn,spDrift;animation-timing-function:ease,ease-in-out;animation-fill-mode:forwards,none;
+  animation-iteration-count:1,infinite;animation-direction:normal,alternate}
+@keyframes spDrift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
 #splash .sp-glow{position:absolute;left:50%;top:60%;width:132vw;height:132vw;
   transform:translate(-50%,-50%);pointer-events:none;opacity:0;
   background:radial-gradient(closest-side,rgba(var(--glow-rgb),.34),rgba(4,4,6,0) 70%);
@@ -1429,6 +1440,7 @@ html{transition:background-color var(--m-move) ease}
   #splash{animation:spOut .45s ease 1.6s forwards}
   #splash .sp-art{opacity:.92;transform:none;animation:none}
   #splash .sp-glow{opacity:1;animation:none}
+  #splash .sp-mist{opacity:1;animation:none}
   #splash .sp-mark{opacity:1;transform:none;animation:none;
     filter:drop-shadow(0 4px 24px rgba(var(--glow-rgb),.42))}
   #splash .sp-name{opacity:1;transform:none;animation:none}
@@ -1439,6 +1451,7 @@ html{transition:background-color var(--m-move) ease}
 html.spbrief #splash{animation:spOut .45s ease 1.6s forwards}
 html.spbrief #splash .sp-art{opacity:.92;transform:none;animation:none}
 html.spbrief #splash .sp-glow{opacity:1;animation:none}
+html.spbrief #splash .sp-mist{opacity:1;animation:none}
 html.spbrief #splash .sp-mark{opacity:1;transform:none;animation:none;
   filter:drop-shadow(0 4px 24px rgba(var(--glow-rgb),.42))}
 html.spbrief #splash .sp-name{opacity:1;transform:none;animation:none}
@@ -7568,6 +7581,7 @@ details.asparts-d[open]>summary .asfm-c{transform:rotate(90deg)}
 <div id="splash" aria-hidden="true" data-theme="dark">
   <div class="sp-art"></div>
   <div class="sp-glow"></div>
+  <div class="sp-mist" style="animation-duration:1.9s,7s;animation-delay:.5s,0s"></div>
   <div class="sp-veil"></div>
   <div class="sp-embers">
     <i class="sp-em" style="left:16%;--dx:14px;animation-duration:7.2s;animation-delay:.2s"></i>

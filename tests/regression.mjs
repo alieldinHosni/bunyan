@@ -1356,6 +1356,13 @@ await test("The assessment from question to question (3.85, owner 22 Dec): the p
   await open("weight",{anim:false});await pause(page,600);
   eq(await page.evaluate(()=>{document.querySelector("#app [data-asnext]").click();return document.querySelectorAll('.stillcopy,[data-anim="asi"]').length;}),0,"Animations off: the next question is simply there");
 });
+await test("The intro's picture has no edge (3.86, owner 22 Dec: the foot of the photo was a clear line): its fade is the picture's own, gone before the file ends, with mist where the rock goes; the short intro keeps it still",async page=>{
+  const r=await page.evaluate(()=>{const sp=document.getElementById("splash"),h=document.documentElement,was=h.className;h.classList.remove("nosplash");document.body.classList.remove("nosplash");sp.style.cssText="display:flex;visibility:visible";
+    const a=document.querySelector("#splash .sp-art"),c=getComputedStyle(a),m=c.maskImage||c.webkitMaskImage,w=a.offsetWidth,box=[Math.abs(a.offsetHeight/w-897/902)<.01,Math.abs(a.offsetLeft+w/2-innerWidth/2)<1];
+    h.classList.add("spbrief");const still=["sp-art","sp-mist"].map(k=>getComputedStyle(document.querySelector("#splash ."+k)).animationName);h.className=was;sp.style.cssText="";
+    return {box,fade:/transparent 99%|rgba\(0, 0, 0, 0\) 99%/.test(m),still};});
+  eq(r,{box:[true,true],fade:true,still:["none","none"]});
+});
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
   await page.fill("#nx_n","Gym A pulldown");
