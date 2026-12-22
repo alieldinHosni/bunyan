@@ -6542,3 +6542,24 @@ Owner, with two screenshots: "there is no such thing as متبني ليك … th
 - Progress views: a view that opens with a section heading (Habits) sets it where a
   card's first line sits (`.psec>.pglbl:first-child`), so swiping from Body to Habits no
   longer moves the first words up 15 px. Regression "Progress views (owner, 22 Dec …".
+
+## Assessment result, meal page and food likes drawn (3.61, owner 22 Dec: "these pages could be really enhanced, do your best")
+
+- Shared plate drawing: js/ui/plate.js `plateSvg(tot)` (moved out of views/food.js
+  mealPlate so the assessment can draw it too; a view may not import another view).
+- Daily targets (assess.js `dayRing`): the five same tiles became the calories as a ring
+  cut into protein, carbs and fat by their energy (4/4/9), the grams and shares beside
+  it, water and steps on one line under (the steps figure no longer overflows its tile).
+- Weekly training load (`loadBody`): front and back figures lit by each muscle's weekly
+  hard sets against the bottom of its range (fully lit: reached), with a one-line key;
+  bars in one colour (warning when under range) instead of a random colour per muscle,
+  and the figure is the sets alone ("6", not "6 / 16"); "hard sets a week" in the head.
+- Meal plan: one list (the half-width grid rearranged itself when a meal opened), each
+  meal drawn as a plate of its own protein, carbs and fat. Fixed: "g" was English in
+  Arabic ("77 g البروتين"); now tu(" g").
+- Meal page (food.js vMeal): opens on the meal's plate (its sign when empty), the
+  calories against the plan's ("of 732 planned", with a bar), macros with their colour
+  dots; the dashed "No items logged yet" box became one quiet line; the plan's rows say
+  kcal.
+- Food likes step: each kind has its Tabler drawing (egg, bread, salad, avocado; added to
+  js/data/tabler.js) and how many of it are picked.

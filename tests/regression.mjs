@@ -2366,6 +2366,12 @@ await test("Assessment: first run opens it; answers become targets and training 
   for(let i=0;i<20&&!(await page.$('.as-meals'));i++)await pause(page,250);
   eq(await page.$$eval('.as-meals > div',a=>a.length),4,"the meals are on the result, with the training");
   const shown=await page.$eval('.as-kcal b',e=>e.textContent.replace(/\D/g,""));
+  /* 3.61 (owner, 22 Dec: "these pages could be really enhanced"): the day drawn as a ring
+     of the three macros, the week's load on the body, each meal a plate. */
+  eq(await page.evaluate(()=>[document.querySelectorAll(".as-kcal2 svg circle.fpl-p,.as-kcal2 svg circle.fpl-c,.as-kcal2 svg circle.fpl-f").length,
+      document.querySelectorAll(".as-mac li").length,document.querySelectorAll(".as-lbody .bmap").length,
+      document.querySelectorAll(".as-meal .fmt-p svg").length,document.querySelectorAll(".as-tile").length]),[3,3,2,4,0],
+    "the ring of three, their grams, the body front and back, a plate per meal, no tiles");
   await page.tap('[data-asuse]');await pause(page,500);
   eq(await ev(page,"[S.onboarded,S.profile.goal,S.profile.limits,String(S.goals.kcal),S.prefs.avoid,!!S.activeProgram]"),
     [true,"recomp",["back"],shown,["nuts"],true],"applied as shown");

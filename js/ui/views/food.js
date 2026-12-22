@@ -3,6 +3,7 @@
    dashboard, node 13:12, and one meal's detail, node 13:118), My Foods (the meals you
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
+import {plateSvg} from "../plate.js";
 import {phead} from "../phead.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
@@ -45,13 +46,8 @@ function badgeOf(x,i){
    own sign sits on it; eaten, the food on it is the meal's protein, carbs and fat by
    their share of its calories (4, 4 and 9 a gram), in the app's macro colours. */
 function mealPlate(id,tot){
-  var kp=tot.p*4,kc=tot.c*4,kf=tot.f*9,all=kp+kc+kf,h='';
-  if(all>0){var at=0;[[kp,"p"],[kc,"c"],[kf,"f"]].forEach(function(m){var v=m[0]/all*100;if(v<=0)return;
-    h+='<circle class="fpl-'+m[1]+'" cx="32" cy="24" r="6.5" pathLength="100" stroke-dasharray="'+v.toFixed(2)+' 100" stroke-dashoffset="'+(-at).toFixed(2)+'" transform="rotate(-90 32 24)"/>';at+=v;});}
-  return '<span class="fmt-p" aria-hidden="true"><svg viewBox="0 0 64 48"><circle class="fpl-rim" cx="32" cy="24" r="20"/><circle class="fpl-in" cx="32" cy="24" r="14.5"/>'+h
-   /* the fork at its left, the knife at its right */
-   +'<path class="fpl-cut" d="M4 8v8a2.5 2.5 0 0 0 5 0V8M6.5 8v32M60 8c-3 2.4-3.6 9-3.6 15H60M60 8v32"/></svg>'
-   +(all>0?'':mealIcon(id))+'</span>';}
+  var pl=plateSvg(tot);
+  return '<span class="fmt-p" aria-hidden="true">'+pl.svg+(pl.all>0?'':mealIcon(id))+'</span>';}
 function mealIcon(id){
   var sl=mealSlots(),i=sl.map(function(s){return s.id;}).indexOf(id);
   var bd=i>=0?badgeOf(sl[i],i):(MICON[id]?{icon:MICON[id]}:{n:"·"});
@@ -257,14 +253,22 @@ function vMeal(dsel,name){
    +'<h1 class="dhead-t">'+esc(mealName(name))+'</h1></div>'
    +'<p class="dsub">'+esc(when)+'</p>';
 
-  h+='<div class="mealbanner"><div><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+tu(" kcal")+'</div></div>'
-   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
-   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
-   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div>';
+  /* The meal as its plate (3.61, owner 22 Dec: "these pages could be really enhanced"):
+     what was eaten on it by protein, carbs and fat (empty, the meal's own sign), the
+     calories beside it, against the plan's where there is one, and the three in grams. */
+  var plan=planOf(name),pt=plan.length?sumNutrition(plan):null;
+  h+='<div class="mealbanner mealb2">'+mealPlate(name,tot)
+   +'<div class="mealb2-t"><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
+   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+'<small>'+tu(" kcal")+'</small></div>'
+   +(pt&&pt.kcal?'<div class="mealb2-of"><i aria-hidden="true"><b style="width:'+Math.min(100,Math.round(tot.kcal/pt.kcal*100))+'%"></b></i><span>'
+      +esc(t("of {n} planned").replace("{n}",fmtN(pt.kcal)))+'</span></div>':'')
+   +'<div class="mealbanner-m"><span class="p">'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
+   +'<span class="c">'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
+   +'<span class="f">'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div></div>';
 
+  /* Nothing eaten yet: one quiet line, not a dashed box (the plan below is the way in). */
   if(!items.length)
-    h+='<div class="empty"><p>'+esc(t("No items logged yet"))+'</p></div>';
+    h+='<p class="meal-none">'+esc(t("No items logged yet"))+'</p>';
   items.forEach(function(it,i){
     h+='<div class="fitemrow">'
      +'<button class="fitemrow-b" data-editfood="'+esc("day|"+name+"|"+i)+'" aria-label="'
@@ -281,13 +285,11 @@ function vMeal(dsel,name){
      +esc(t("Remove")+" "+foodName(it))+'"><i class="ico ico-trash"></i></button></div>';});
 
   /* The plan for this meal, under what was eaten: one tap logs it as written. */
-  var plan=planOf(name);
   if(plan.length){
-    var pt=sumNutrition(plan);
     h+='<div class="tsec"><h2 class="tsec-h">'+t("Your plan")+'</h2><span class="dhint">'+fmtN(pt.kcal)+tu(" kcal")+'</span></div>'
      +'<div class="plist">'+plan.map(function(it){
         return '<div class="plist-r"><span>'+esc(foodName(it))+(it.label?' <i>'+esc(tl(it.label))+'</i>':'')
-          +(it.note?'<small class="plist-note">'+esc(it.note)+'</small>':'')+'</span><b>'+fmtN(it.kcal)+'</b></div>';}).join("")+'</div>'
+          +(it.note?'<small class="plist-note">'+esc(it.note)+'</small>':'')+'</span><b>'+fmtN(it.kcal)+'<small>'+tu(" kcal")+'</small></b></div>';}).join("")+'</div>'
      +'<button class="btn'+(items.length?' g':'')+' plog" data-logplan="'+esc(name)+'">'+esc(t(items.length?"Add the plan again":"Log as planned"))+'</button>';}
   h+='<button class="btn'+(plan.length&&!items.length?' g':'')+'" data-addfood="'+esc(name)+'">+ '
    +esc(t("Add food to")+" "+mealName(name))+'</button>';
