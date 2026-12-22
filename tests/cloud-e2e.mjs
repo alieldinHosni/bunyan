@@ -48,11 +48,11 @@ const sheetText=page=>page.evaluate(()=>{const s=document.querySelector(".sheetb
 const until=async(page,fn,ms=5000)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await page.evaluate(fn))return true;await page.waitForTimeout(100);}return false;};
 async function ask(page,text){await page.fill("#askv",text);await page.click("[data-askok]");}
 
-/* ---- Ali: an account, from Profile ------------------------------------------------- */
+/* ---- Ali: an account, from Settings ------------------------------------------------ */
 const A=await person("en",2);
-await A.page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="profile";(await import("/js/ui/render.js")).render();});
+await A.page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="profile";V.pset=true;(await import("/js/ui/render.js")).render();});
 await A.page.waitForTimeout(300);
-eq(await A.page.$eval('[data-sheet="account"] .srow-s',e=>e.textContent),"Sign in to compare commitment","Profile has the Account row once the server is set");
+eq(await A.page.$eval('[data-sheet="account"] .srow-s',e=>e.textContent),"Sign in to compare commitment","Settings has the Account row once the server is set");
 await A.page.click('[data-sheet="account"]');await A.page.waitForTimeout(300);
 const acc=await sheetText(A.page);
 eq([/no password/i.test(acc),/workouts, weights, food and photos stay on this phone/.test(acc)],[true,true],"before signing in, it says there is no password and what stays on the phone");
