@@ -5766,12 +5766,12 @@ const wp3Layout=page=>page.evaluate(()=>{const l=document.querySelector(".sess .
   const ctl=[...document.querySelectorAll("#app button,#app label.hap,#app a[href],#app input:not(.hapt-in)")].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.bottom<=n.top;});
   return {log:[Math.round(l.top),Math.round(l.bottom)],H:innerHeight,y:Math.round(scrollY),
     ctl:ctl.filter(e=>!e.classList.contains("stg-dose")).map(e=>e.className.split(" ")[0]||e.tagName),dose:ctl.some(e=>e.classList.contains("stg-dose"))};});
-await test("WP-3 workout page: the first set of a barbell lift leaves Log set 96 px above the bottom at 390 × 844, whole at 375 × 667, with six controls before the first number (3.37: Finish in the header)",async page=>{
+await test("WP-3 workout page: the first set of a barbell lift leaves Log set 96 px above the bottom at 390 × 844, whole at 375 × 667, with seven controls before the first number (3.37: Finish in the header; 3.72: the List view)",async page=>{
   await startWorkout(page);await pause(page,600);
   eq(await ev(page,"S.active.entries[0].name"),"Barbell Bench Press - Medium Grip","a barbell lift first");
   const a=await wp3Layout(page);
   if(a.H-a.log[1]<96)throw new Error("Log set's bottom is "+(a.H-a.log[1])+" px above the bottom");
-  eq(a.ctl,["ss-back","ss-title","ss-fin","ss-more","ib","ib"],"put away, the list, Finish, ⋯, how to do it (beside the name), swap");
+  eq(a.ctl,["ss-back","ss-title","ss-fin","ss-more","ib","ib","rchip"],"put away, the list, Finish, ⋯, how to do it (beside the name), swap");
   eq(a.dose,true,"and the dose line");
   /* The stage (owner, 16 Nov): no photograph or stand-in; without a reviewed figure it is
      the name and the dose alone, at full width. */
