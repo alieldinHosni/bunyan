@@ -259,13 +259,14 @@ function register(){
     var bw0=lastWeight()||num(S.profile.weight);
     if(id==="bw"&&V.draft.bw==null&&!bw0){var bwf=document.getElementById("in_bw");if(bwf)bwf.focus();return;}
     var cur=id==="bw"?(V.draft.bw!=null?V.draft.bw:toDisp(bw0))
-           :id==="st"?(V.draft.st!=null?V.draft.st:(dayRec().steps||0)):V.draft[id];
+           :id==="st"?(V.draft.st!=null?V.draft.st:(dayRec().steps||0))
+           :id==="gw"?(V.draft.gw!=null?V.draft.gw:toDisp(num(S.profile.goalW)||bw0)):V.draft[id];
     var min=id==="w"?0:id==="rpe"?1:id==="st"?0:1;
     var max=id==="rpe"?10:1e6;
     V.draft[id]=Math.min(max,Math.max(min,r1(num(cur)+d1)));
     /* A sheet's one number (weigh-in, steps): only the field changes, no redraw (owner,
        20 Dec: with the keypad up, + redrew the sheet and the keypad dropped). */
-    var sf=(id==="bw"||id==="st")&&document.getElementById("in_"+id);
+    var sf=(id==="bw"||id==="st"||id==="gw")&&document.getElementById("in_"+id);
     if(sf){sf.value=String(V.draft[id]);return;}
     render();return;});
   /* The set card's RPE chips: tapping the chosen one again takes it back, since how a

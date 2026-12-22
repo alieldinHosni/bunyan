@@ -80,7 +80,7 @@ function histRows(nm3){
   return b;}
 
 /* ============================================================ sheets */
-var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
+var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
   backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",set_meals:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",
   set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
@@ -514,6 +514,15 @@ function vSheet(){
         44 taps). From the last weight known, or empty to type into. */
      +'<div class="stfield">'+stepperInput("bw",V.draft.bw!=null?V.draft.bw:(lw?toDisp(lw):""),bst,wUnit())+'</div>'
      +hb('<button class="btn" data-saveweight="1">'+esc(t("Save for today"))+'</button>');
+  }
+  /* The goal weight (3.65): the user's own figure, stepped from the one set before or
+     the last weigh-in. Removing it is a button here, never a zero. */
+  else if(V.sheet==="wgoal"){
+    var gw0=num(S.profile.goalW),gfrom=gw0||lastWeight()||num(S.profile.weight);
+    b='<h2 style="margin-bottom:var(--s4)">'+esc(t("Goal weight"))+'</h2>'
+     +'<div class="stfield">'+stepperInput("gw",V.draft.gw!=null?V.draft.gw:(gfrom?toDisp(gfrom):""),inLb()?1:0.5,wUnit())+'</div>'
+     +hb('<button class="btn" data-savegoalw="1">'+esc(t("Save goal"))+'</button>'
+       +(gw0?'<button class="btn g" data-cleargoalw="1">'+esc(t("Remove goal"))+'</button>':''));
   }
   /* An InBody result (owner, 27 Oct; js/engine/inbody.js): the sheet's photo, read on
      the phone (js/engine/ocr.js) or its text copied off it and pasted, every figure

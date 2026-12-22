@@ -898,6 +898,24 @@ await test("Overview (3.64): activity by week with Duration, Volume and Workouts
   eq([rc.ring,rc.row,rc.all,rc.figs,rc.match],[true,5,11,5,true],"the ring, five muscles drawn, eleven in the list, the coach's numbers");
   eq(await page.evaluate(()=>[document.querySelectorAll(".pgwb .bmap").length,!!document.querySelector(".pgsp polygon.v")]),[2,true],"this week's muscles, front and back; the split");
 });
+/* 3.65 (owner, 22 Dec: the reference's Measurements, Bunyan's way). */
+await test("Body (3.65): the month's weigh-ins as a calendar, weeks with two ticked, what the trend still needs; a goal weight of the user's own with its date only from the trend",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js"),sc=await import("/js/engine/schedule.js"),S=st.S;
+    S.profile.goal="lose";delete S.profile.goalW;S.body=[sc.addDays(U.today(),-3),U.today()].map((d,i)=>({date:d,weight:90-i*0.3}));st.saveDB();
+    const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="body";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  const a=await page.evaluate(()=>({cells:document.querySelectorAll(".pgwg-c").length,on:document.querySelectorAll(".pgwg-c.on").length,
+    now:document.querySelectorAll(".pgwg-c.now").length,n:document.querySelector(".pgwg-n b").textContent,need:document.querySelector(".pgwg-s").textContent,
+    set:!!document.querySelector(".pggoal-set"),goal:!!document.querySelector(".pggoal")}));
+  eq([a.cells,a.on,a.now,a.n,/2 more/.test(a.need),a.set,a.goal],[35,2,1,"2",true,true,false],"five weeks, two weighed, today marked, two more to read a trend, no goal until one is set");
+  await page.tap(".pggoal-set");await pause(page,400);
+  await page.evaluate(()=>{const f=document.getElementById("in_gw");f.value="85";f.dispatchEvent(new Event("input",{bubbles:true}));});
+  await page.tap("[data-savegoalw]");await pause(page,500);
+  const g=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;
+    return {kg:S.profile.goalW,from:S.profile.goalW0,left:document.querySelector(".pggoal-l").textContent,eta:!!document.querySelector(".pggoal-e")};});
+  eq([g.kg,g.from,/4\.7/.test(g.left),g.eta],[85,89.7,true,false],"saved in kilograms with the weight it was set at; 4.7 to go; no date without a trend");
+  await page.tap(".pggoal");await pause(page,400);await page.tap("[data-cleargoalw]");await pause(page,400);
+  eq(await page.evaluate(async()=>[(await import("/js/state.js")).S.profile.goalW,!!document.querySelector(".pggoal-set")]),[undefined,true],"removed");
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);
@@ -1698,7 +1716,9 @@ async function dockTest(page,slide){
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await settle();
   s=await st();eq([s.away,s.y],["1",y],"a sheet opening and closing leaves it as it was");
   /* The bottom of the page is not a request for the dock; scrolling up is. */
-  await scroll(40,40);await settle();
+  /* To the real bottom, however long the page has grown (3.64 made Progress longer). */
+  for(let k=0;k<8&&await page.evaluate(()=>scrollY<document.documentElement.scrollHeight-innerHeight-1);k++)await scroll(40,40);
+  await settle();
   s=await st();eq([s.away,s.y>=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight-1)],["1",true],"at the bottom it stays away");
   /* The page getting shorter under the reader carries the position up with it. */
   await page.evaluate(()=>{const d=document.createElement("div");d.id="tallpad";d.style.height="700px";document.getElementById("app").appendChild(d);});
