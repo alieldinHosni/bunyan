@@ -6894,3 +6894,19 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
 - My equipment: turning one thing off from "everything" left only that one on. Fixed.
 - `js/engine/test/solve.test.js`: 1,280 people (goal, level, days, minutes, kit), every fix applied
   and counted.
+
+## The road to the goal weight (3.81, owner 22 Dec: "making sure the user can reach their goals as planned")
+
+- **js/coach/forecast.js** (pure) and **js/engine/forecast.js** (this profile): when the goal weight
+  is reached on the plan and at the scale's pace, with the span the scale's scatter leaves. 7,700 kcal
+  a kg; a lighter body uses less (Mifflin's 10 kcal a kg × activity), so a pace may level off first,
+  and the road says where. Everything that gives a date reads this (Coach's card, Body, the chat).
+- The date is kept when the goal is set (`profile.goalEta`; from goalW0 and goalWd for older goals), so
+  behind means behind that. Behind is said only when even the best of the span is, and by two weeks
+  or 15% of the way.
+- **What to change** (`road` finding): under five days logged, log first; eating over 10% off the
+  target, the eating, not the target; else 100 or 200 kcal, never under resting energy or faster than
+  1% of the body a week; none left, the later date. Each with the date it gives. Then two weeks of
+  quiet (`paceAt`). The weekly check-in's own calorie word wins when both would speak (head.js ruleRoad).
+- `goal-reached` offers to hold; `goal-way` when the food leads the other way. No road below a BMI of
+  18.5. Cardio changes no target. No forecast for goals not about the scale: nothing honest to give.

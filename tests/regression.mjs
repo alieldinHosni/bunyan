@@ -1128,8 +1128,8 @@ await test("Body (3.65): the month's weigh-ins as a calendar, weeks with two tic
   await page.evaluate(()=>{const f=document.getElementById("in_gw");f.value="85";f.dispatchEvent(new Event("input",{bubbles:true}));});
   await page.tap("[data-savegoalw]");await pause(page,500);
   const g=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;
-    return {kg:S.profile.goalW,from:S.profile.goalW0,left:document.querySelector(".pggoal-l").textContent,eta:!!document.querySelector(".pggoal-e")};});
-  eq([g.kg,g.from,/4\.7/.test(g.left),g.eta],[85,89.7,true,false],"saved in kilograms with the weight it was set at; 4.7 to go; no date without a trend");
+    return {kg:S.profile.goalW,from:S.profile.goalW0,left:document.querySelector(".pggoal-l").textContent,eta:/^On your plan: /.test((document.querySelector(".pggoal-e")||{}).textContent||"")};});
+  eq([g.kg,g.from,/4\.7/.test(g.left),g.eta],[85,89.7,true,true],"saved in kilograms with the weight it was set at; 4.7 to go; without a trend, the plan's date and said as the plan's (3.81)");
   await page.tap(".pggoal");await pause(page,400);await page.tap("[data-cleargoalw]");await pause(page,400);
   eq(await page.evaluate(async()=>[(await import("/js/state.js")).S.profile.goalW,!!document.querySelector(".pggoal-set")]),[undefined,true],"removed");
 });
@@ -1265,6 +1265,35 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   /* The question's title is plain words, not the search field's pill. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("week");(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq(await page.evaluate(()=>{const q=document.querySelector("#app .as-q"),s=getComputedStyle(q),r=q.getBoundingClientRect(),n=q.nextElementSibling.getBoundingClientRect();return [s.position,s.borderTopWidth,r.bottom<=n.top];}),["static","0px",true],"its own room above the answers");
+});
+await test("The road to the goal weight (3.81, owner 22 Dec): one date on Coach and Body; behind, the coach offers steps with the date each gives, one tap moves the target and Undo puts it back; kept, the later date is the plan; reached, it offers to hold; never a road under the healthy range",async page=>{
+  const setup=(slope,goalW,eat)=>page.evaluate(async a=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),Sc=await import("/js/engine/schedule.js"),V=(await import("/js/ui/view.js")).V;
+    S.pcDismiss={};S.sessions=[];S.gear=null;delete S.energy;Object.assign(S.profile,{age:25,height:164,weight:86,sex:"m",goal:"lose",level:"some",days:4,mins:60,job:"desk",activity:1.4,sleep:8,stress:"normal",goalW:a[1],goalW0:88,goalWd:Sc.addDays(U.today(),-42)});delete S.profile.goalEta;delete S.profile.paceAt;
+    S.body=[];for(let i=42;i>=0;i-=3)S.body.push({date:Sc.addDays(U.today(),-i),weight:+(86-a[0]*i/7+(i%2?.2:-.2)).toFixed(1)});
+    S.programs=[];S.activeProgram=null;(await import("/js/engine/plan.js")).buildPlan();Object.assign(S.goals,(await import("/js/engine/formulas.js")).macroTargets());
+    S.days={};for(let i=1;i<13;i++)S.days[Sc.addDays(U.today(),-i)]={meals:{Lunch:{items:[{n:"x",kcal:S.goals.kcal+a[2],p:S.goals.p,c:100,f:50}]}}};S.ckDone=Sc.weekStartOf(U.today());S.moDone=null;V.advall=true;st.saveDB();(await import("/js/ui/render.js")).render();},[slope,goalW,eat||0]);
+  const C='[data-k="pc:road"]';
+  await setup(-0.5,78);await coach(page,"coach");
+  eq([await page.$eval(".road .pgchip",e=>e.classList.contains("ok")),!!(await page.$(".road-g .road-now")),!!(await page.$(C))],[true,true,false],"on the road: drawn, nothing asked");
+  const line=await page.evaluate(async()=>(await import("/js/ui/road.js")).roadLine());
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="body";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  eq(await page.$eval(".pggoal-e",e=>e.textContent),line,"Body says the same");
+  await setup(-0.18,78);await coach(page,"coach");
+  const k0=await ev(page,"S.goals.kcal"),opts=await page.$$eval(C+" .solv-r",a=>a.map(b=>b.dataset.opt));
+  eq(opts,["k-100","k-200"],"behind, eating on target: two steps");
+  await page.tap(C+' [data-opt="k-100"]');await pause(page,500);
+  eq([await ev(page,"S.goals.kcal"),!!(await page.$(C))],[k0-100,false],"taken: the target moved, and two weeks to see it work");
+  await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
+  eq([await ev(page,"S.goals.kcal"),!!(await page.$(C))],[k0,true],"undone");
+  await page.tap(C+" [data-pckeep]");await pause(page,500);
+  eq([await ev(page,"S.goals.kcal"),!!(await page.$(C)),await page.$eval(".road .pgchip",e=>e.classList.contains("slow"))],[k0,false,false],"kept: the later date is the plan, so not behind it");
+  await setup(-0.18,78,500);await coach(page,"coach");
+  eq(await page.$$eval(C+" .solv-r",a=>a.map(b=>b.dataset.opt)),["eat"],"eating well over: the target is left alone");
+  await setup(-0.5,86.4);await coach(page,"coach");
+  await page.tap('[data-pcfix="goal-reached"]');await pause(page,500);
+  eq([await ev(page,"S.profile.goal"),!!(await page.$('[data-pcfix="goal-reached"]'))],["maintain",false],"there: held");
+  await setup(-0.5,48);await coach(page,"coach");
+  eq([await page.$$eval(".road-g",a=>a.length),/49/.test(await page.$eval(".road",e=>e.textContent))],[0,true],"no road under the healthy range, and why");
 });
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);

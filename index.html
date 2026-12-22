@@ -7051,6 +7051,30 @@ body.noanim .tour-hole,body.noanim .tour-hole::after,body.noanim .tour-card.in{t
 .cask-q{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s4) * -1);padding:0 var(--s4)}
 .cask-q::-webkit-scrollbar{display:none}
 .cask-q .cp-chip{flex:none}
+/* The road to the goal weight (js/ui/road.js). */
+.road{margin:0 0 var(--s4);padding:var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
+.road-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:26px}
+.road-t{margin:2px 0 0;font-size:20px;line-height:1.25}
+.road-s{margin:var(--s1) 0 0;font-size:14px;line-height:1.45;color:var(--sub)}
+.road .road-b{margin:var(--s3) 0 0;width:auto}
+.road-g{display:block;width:100%;height:auto;margin:var(--s3) 0 var(--s2);direction:ltr}
+.road-g path,.road-g line{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.road-goal{stroke:var(--border);stroke-width:1.5}
+.road-g .road-cone{fill:var(--text);opacity:.09}
+.road-plan{stroke:var(--dim);stroke-width:2;stroke-dasharray:1 6}
+.road-now,.road-past{stroke:var(--text);stroke-width:2.5}
+.road-now{opacity:.55}
+.road-here{fill:var(--text);stroke:var(--card);stroke-width:2}
+.road-there{fill:var(--card);stroke:var(--dim);stroke-width:2}
+.road-m{fill:var(--dim);font-size:11px}
+.road-l{list-style:none;margin:0 0 var(--s2);padding:0;display:grid;gap:var(--s1)}
+.road-l li{display:flex;align-items:center;gap:var(--s2);font-size:14px}
+.road-l span{flex:none;color:var(--sub)}
+.road-l b{flex:1;text-align:end;font-weight:700}
+.road-l i{flex:none;width:18px;border-top:2.5px solid var(--text)}
+.road-l .rp i{border-top-style:dotted;border-color:var(--dim)}
+.road-l .ro b{font-weight:500;color:var(--dim)}
+.pgchip.fast{background:var(--okSoft);color:var(--ok)}
 .cweek2{margin:0 0 var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
 .cweek2-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2)}
 .cweek2-w{font-size:14px;color:var(--sub)}

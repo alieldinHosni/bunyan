@@ -22,6 +22,7 @@
      chart is scoped by a control that is off screen.
    - The date navigator and its "that day" card, which the app already had, open
      Overview, above the range, as Food has them; they scope only that card. */
+import {roadLine} from "../road.js";
 import {habitsCommit} from "../cloudsheets.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {empty, thumb} from "../../data/exercises.js";
@@ -761,8 +762,7 @@ function trendCard(bare){
 /* ---- Body ---------------------------------------------------------------------- */
 /* The goal weight (3.65; the reference's "Set goal"): the user's own figure, never one
    the app picks. Kept with the weight it was set at (goalW0), so the bar shows the way
-   from there; the date is the trend's pace carried forward, at a month's precision,
-   and only while the trend is heading to it. */
+   from there; the date under it is the coach's road (js/engine/forecast.js). */
 function goalRow(wc,tr){
   var p=S.profile||{},g=num(p.goalW);
   if(!(g>0))return wc?'<button class="pggoal-set" data-sheet="wgoal"><svg viewBox="0 0 24 24" aria-hidden="true">'+tabler("target")+'</svg>'
@@ -771,11 +771,8 @@ function goalRow(wc,tr){
   var span=g0-g,done=span?Math.max(0,Math.min(1,(g0-cur)/span)):(Math.abs(left)<0.05?1:0);
   var reached=Math.abs(left)<0.25||(span>0&&cur<=g)||(span<0&&cur>=g);
   var eta="";
-  if(!reached&&tr&&Math.abs(tr.perWk)>=0.05){
-    var toward=(left>0&&tr.perWk<0)||(left<0&&tr.perWk>0);
-    if(!toward)eta=t("The trend is moving away from it.");
-    else{var wk=Math.abs(left)/Math.abs(tr.perWk);
-      if(wk<=104)eta=t("At this pace, around {m}.").replace("{m}",dfmt(new Date(addDays(today(),Math.round(wk*7))+"T00:00:00"),{month:"long",year:"numeric"}));}}
+  /* The one forecast the coach's road is drawn from (ui/road.js, 3.81). */
+  if(!reached)eta=roadLine();
   return '<button class="pggoal" data-sheet="wgoal" aria-label="'+esc(t("Goal weight")+" "+toDisp(g)+" "+wUnit())+'">'
    +'<span class="pggoal-h"><span>'+esc(t("Goal"))+' <b class="num">'+toDisp(g)+'</b> '+esc(wUnit())+'</span>'
    +'<span class="pggoal-l">'+(reached?esc(t("Reached")):'<b class="num">'+toDisp(Math.abs(left)).toFixed(1)+'</b> '+esc(wUnit()+" "+t("to go")))+'</span></span>'

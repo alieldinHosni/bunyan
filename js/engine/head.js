@@ -112,6 +112,11 @@ var PLAN={
     return {kcal:Math.abs(off)>cur*0.1?-off:0,protein:num(g.p)&&pt.p-num(g.p)<-num(g.p)*0.15?1:0};}},
   "vol-low":{domain:"training",pri:function(f){return f.sev>=2?38:30;},effect:{volume:1}},
   "vol-fit":{domain:"training",pri:28,effect:{volume:1}},
+  /* The road to the goal weight (engine/forecast.js). Under the check-in's own calorie step
+     (62), which says the same from the same scale: one voice (rule 2, and ruleRoad). */
+  "road":{domain:"nutrition",pri:61,effect:function(f){return {kcal:/^k/.test(f.fix.opt)?num(f.fix.opt.slice(1)):0};}},
+  "goal-way":{domain:"nutrition",pri:71,effect:function(f){return {kcal:f.fix.goal==="lose"?-1:1};}},
+  "goal-reached":{domain:"nutrition",pri:73,effect:function(f){return {kcal:f.up?-1:1};}},
   "setup":{domain:"training",pri:61,effect:{}},
   "vol-high":{domain:"training",pri:32,effect:{volume:-1}},
   "int-str":{domain:"training",pri:34,effect:{load:1}},
@@ -266,6 +271,11 @@ function ruleCalories(list){
   if(k.length<2)return [];
   var win=k.reduce(function(a,s){return s.pri>a.pri?s:a;},k[0]);
   return out(k.filter(function(s){return s!==win;}),"calories",win.id);}
+/* 2b. Being behind on the road and the check-in's word on the eating are one matter: the
+   check-in, which has last week, says it. */
+function ruleRoad(list){
+  var c=list.filter(function(s){return s.id==="checkin:eat"||s.id==="checkin:kcal";})[0];
+  return c?out(list.filter(function(s){return s.id==="road";}),"calories",c.id):[];}
 /* 3. Deficit and volume. */
 var DEFICIT=["kcal-down","kcal-steep","deficit-volume"];
 function ruleDeficit(list){
@@ -320,7 +330,7 @@ function decide(signals,ctx){
   var take=function(list){list.forEach(function(x){if(!gone[x.id]){gone[x.id]=x;why.push(x);}});};
   take(out(signals.filter(function(s){return s.dismissed;}),"said-once",null));
   var live=signals.filter(function(s){return !s.dismissed;});
-  take(ruleRecovery(live));take(ruleCalories(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleLighter(live));
+  take(ruleRecovery(live));take(ruleCalories(live));take(ruleRoad(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleLighter(live));
   var left=live.filter(function(s){return !gone[s.id];});
   take(ruleHousekeeping(left,ctx.day));
   take(ruleSaidOnce(left));

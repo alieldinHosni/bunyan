@@ -1,6 +1,7 @@
 /* Bunyan — progress
    Progress: its views and ranges, history, records and charts, weigh-ins, steps,
    recovery and measurements, photos, and correcting a past workout. */
+import {forecast, roadStart, when} from "../../engine/forecast.js";
 import {actKcal} from "../../data/activities.js";
 import {lastWeight, nextTime, recordsOfSession} from "../../engine/formulas.js";
 import {t} from "../../i18n/dict.js";
@@ -128,9 +129,10 @@ function register(){
     var g=V.draft.gw!=null?toKg(V.draft.gw):(num(S.profile.goalW)||cur);
     if(!(g>=30&&g<=300)){toast(t("That does not look like a body weight. Check it and save again."));return;}
     if(Math.abs(g-num(S.profile.goalW))>0.01||!S.profile.goalW0){S.profile.goalW0=cur||g;S.profile.goalWd=today();}
-    S.profile.goalW=Math.round(g*10)/10;V.draft.gw=null;saveDB();closeSheet();toast(t("Goal saved."));return;});
+    S.profile.goalW=Math.round(g*10)/10;roadStart();delete S.profile.paceAt;V.draft.gw=null;saveDB();closeSheet();
+    var fg=forecast();toast(fg.kind==="road"&&fg.plan.days!=null?t("Goal saved.")+" "+t("On your plan: {w}.").replace("{w}",when(fg.date(fg.plan.days))):t("Goal saved."));return;});
   key("cleargoalw",function(){
-    delete S.profile.goalW;delete S.profile.goalW0;delete S.profile.goalWd;V.draft.gw=null;saveDB();closeSheet();return;});
+    delete S.profile.goalW;delete S.profile.goalW0;delete S.profile.goalWd;delete S.profile.goalEta;delete S.profile.paceAt;V.draft.gw=null;saveDB();closeSheet();return;});
   key("savesteps",function(){
     var sv=V.draft.st!=null?V.draft.st:(dayRec().steps||0);
     dayRec().steps=Math.max(0,Math.round(num(sv)));V.draft.st=null;saveDB();closeSheet();return;});

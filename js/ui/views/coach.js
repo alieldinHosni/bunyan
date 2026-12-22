@@ -27,6 +27,7 @@ import {esc, num, pretty, today} from "../../util.js";
 import {V} from "../view.js";
 import {art} from "../art.js";
 import {glyph, goalArt} from "../glyphs.js";
+import {roadCard} from "../road.js";
 import {signalCard} from "./pcheck.js";
 import {ASK} from "../ask.js";
 import {owed} from "../../engine/missed.js";
@@ -55,6 +56,7 @@ function vCoach(){
   h+=phead(t("Coach"),[],{k:"phead-coach"})+(sub?'<p class="phead-sub pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc(sub)+'</p>':'');
   h+=askBox();
   h+=weekStrip();
+  h+=roadCard();
   h+=forYou();
   h+=coachList();
   return h;}
