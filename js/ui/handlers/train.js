@@ -399,11 +399,14 @@ function register(){
   key("nxe",function(D){if(!V.sd)return;V.sd.e=V.sd.e===D.nxe?"":D.nxe;render();return;});
   key("nxm",function(D){if(!V.sd)return;V.sd.m=D.nxm;V.sd.x=(V.sd.x||[]).filter(function(m){return m!==D.nxm;});render();return;});
   key("nxx",function(D){if(!V.sd)return;var x=V.sd.x=V.sd.x||[],i=x.indexOf(D.nxx);if(i>=0)x.splice(i,1);else x.push(D.nxx);render();return;});
+  key("nxph",function(){if(!V.sd)return;delete V.sd.ph;render();return;});
+  key("exphx",function(D){var m=(S.myEx||[]).filter(function(x){return x.n===D.exphx;})[0];if(!m||!m.ph)return;var was=m.ph;delete m.ph;saveDB();render();
+    toast(t("Photo deleted."),function(){m.ph=was;saveDB();render();});return;});
   key("nxsave",function(){var d=V.sd;if(!d)return;
     var nf=document.getElementById("nx_n");if(nf)d.n=nf.value;
     if(!String(d.n||"").trim()){if(nf)nf.focus();return;}
     if(!d.m){toast(t("Pick the main muscle it works."));return;}
-    ACT.customex({n:d.n,k:d.k,e:d.k==="bw"?"Bodyweight":d.e,m:d.m,x:d.x},{from:d.from});return;});
+    ACT.customex({ph:d.ph,n:d.n,k:d.k,e:d.k==="bw"?"Bodyweight":d.e,m:d.m,x:d.x},{from:d.from});return;});
   /* One the person's limits or a condition rule out asks first (sheets.js marks it). */
   /* A pick from the picker (its row, or the Add in the sheet its ⓘ opened). */
   function pickEx(name){

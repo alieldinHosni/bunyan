@@ -15,6 +15,7 @@ import {inDeload, kcalFloor, tdee} from "./formulas.js";
 import {addDays, weekStartOf} from "./schedule.js";
 import {JUDGED, weeklySets} from "./volume.js";
 import {lightOnPurpose} from "./stress.js";
+import {canBalance} from "./plancheck.js";
 import {programFacts} from "./coachinfo.js";
 
 var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity};
@@ -51,7 +52,9 @@ function checkinOpen(){
   if(S.ckDone===ws)return null;
   var c=checkinNow();
   /* Kept light on purpose (js/engine/stress.js): no "under your range". */
-  if(lightOnPurpose(S.profile))c.changes=c.changes.map(function(x){return x.kind==="balance"?Object.assign({},x,{low:[]}):x;})
+  /* Nor when the sessions are full: Balance the volume would move nothing, and the coach
+     asks for days or time instead (plancheck.js vol-fit, 3.77). */
+  if(lightOnPurpose(S.profile)||split()&&!canBalance(split(),S.profile))c.changes=c.changes.map(function(x){return x.kind==="balance"?Object.assign({},x,{low:[]}):x;})
     .filter(function(x){return x.kind!=="balance"||x.high.length;});
   /* Fewer workouts than planned: worth a check-in even with nothing else logged, to ask
      what got in the way (js/knowledge/adherence.js BARRIERS). The answer is kept by week

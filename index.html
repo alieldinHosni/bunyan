@@ -5821,6 +5821,24 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .excard-f svg{width:22px;height:22px;fill:color-mix(in srgb,var(--raised) 70%,transparent);stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .excard-f.a svg{fill:var(--accent);stroke:var(--accent)}
 /* 3.67 your own exercise (js/ui/newex.js) */
+.nwx-top{display:flex;align-items:center;gap:var(--s3)}
+.nwx-top .nwx-name{flex:1;min-width:0}
+.nwx-cam{position:relative;flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r3);background:var(--raised);color:var(--text);overflow:hidden}
+.nwx-cam .gl{width:22px;height:22px}
+.nwx-cam img{width:100%;height:100%;object-fit:cover}
+.nwx-cam input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
+.nwx-phx{display:block;margin-inline-start:auto;min-height:44px;padding:0;border:0;background:none;color:var(--sub);font-size:13px;font-weight:600}
+.exd-own{position:relative;display:flex;align-items:center;gap:var(--s3);margin:var(--s3) 0;font-size:13px;color:var(--sub)}
+.exd-own>img{width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:var(--r4)}
+.exd-own.has .nwx-cam{position:absolute;bottom:var(--s3);inset-inline-end:var(--s3);width:44px;height:44px;border-radius:50%;background:var(--card)}
+.exd-own-x{position:absolute;top:var(--s3);inset-inline-end:var(--s3);width:44px;height:44px;border:0;border-radius:50%;background:var(--card);color:var(--text)}
+.covalert{display:flex;align-items:center;gap:var(--s3);width:100%;margin:var(--s4) 0 0;padding:var(--s3) var(--s4);border:1px solid color-mix(in srgb,var(--warning) 45%,transparent);border-radius:var(--r4);background:color-mix(in srgb,var(--warning) 9%,var(--card));color:var(--text);text-align:start}
+.covalert-i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--warning);color:var(--card);font-weight:800}
+.covalert-t{flex:1;min-width:0;display:grid;gap:2px}
+.covalert-t b{font-size:14.5px;line-height:1.35}
+.covalert-t small{font-size:12.5px;color:var(--warning);font-weight:600}
+.pcf-l{margin:var(--s1) 0 0;font-size:13.5px;line-height:1.45;color:var(--sub)}
+.bcov.pcf-cov{margin:0;padding:0;border:0;background:none}
 .nwx-name{width:100%;font:inherit;font-size:22px;font-weight:800;padding:var(--s3) 0;border:0;border-bottom:2px solid var(--border);background:none;color:var(--text);margin-bottom:var(--s2)}
 .nwx-name:focus{outline:none;border-bottom-color:var(--accent)}
 .nwx-h{font-size:14px;font-weight:800;margin:var(--s4) 0 var(--s2)}

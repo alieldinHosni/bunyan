@@ -71,7 +71,11 @@ function removePhoto(id,cb){delPhoto(CUR,id,cb);}
    (about 15–30 KB). It is kept with the profile itself, so it goes into a backup and
    needs no photo store. cb(dataUrl) or cb(null). */
 var AV=256;
-function avatarFrom(file,cb){
+function avatarFrom(file,cb){squareFrom(file,AV,cb);}
+/* A picture of their own exercise (3.77): the machine as their gym has it. Kept with the
+   exercise, so in a backup too; a square big enough for the exercise's page, about 35 KB. */
+function exPhotoFrom(file,cb){squareFrom(file,400,cb);}
+function squareFrom(file,AV,cb){
   if(!file||!/^image\//.test(file.type||"image/"))return cb(null);
   var url;
   try{url=URL.createObjectURL(file);}catch(e){return cb(null);}
@@ -88,4 +92,4 @@ function avatarFrom(file,cb){
   img.onerror=function(){URL.revokeObjectURL(url);cb(null);};
   img.src=url;}
 
-export {addPhoto, avatarFrom, photoById, photoList, removePhoto};
+export {addPhoto, avatarFrom, exPhotoFrom, photoById, photoList, removePhoto};

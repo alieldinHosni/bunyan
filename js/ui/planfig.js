@@ -58,18 +58,30 @@ function covSays(c,sp){
   return [t("What your week trains"),""];}
 function covCard(sp,o){
   o=o||{};var c=coverage(sp);if(c.state==="none")return "";
-  var s=covSays(c,sp),top=c.range?c.range[1]:Math.max.apply(null,c.list.map(function(x){return x.sets;}).concat([1]));
-  var lit=progLit(sp,(c.range||[0])[0]);
+  var s=covSays(c,sp);
   return '<section class="bcov st-'+c.state+'" data-k="bcov" aria-label="'+esc(s[0])+'"><div class="bcov-h"><h2 class="tsec-h">'+esc(s[0])+'</h2>'
    +(s[1]?'<p>'+esc(s[1])+'</p>':'')+'</div>'
-   +'<div class="bcov-b"><span class="bcov-f" aria-hidden="true">'+bodyView(lit,"f","","","pfig-b")+bodyView(lit,"b","","","pfig-b")+'</span>'
-   +'<ul class="bcov-l">'+c.list.map(function(x){var low=c.low.indexOf(x.m)>=0;
-      return '<li class="'+(low?'low':'')+'"><span>'+esc(tm(x.m))+'</span><i class="bcov-t"'+(c.range?' style="--lo:'+Math.round(c.range[0]/top*100)+'%"':'')+' aria-hidden="true"><b style="width:'+Math.min(100,Math.round(x.sets/top*100))+'%"></b></i>'
-       +'<em class="num">'+r1(x.sets)+'</em></li>';}).join("")+'</ul></div>'
+   +covBody(sp)
    +'<p class="bcov-n">'+esc(c.range?t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule.").replace("{a}",c.range[0]).replace("{b}",c.range[1])
       :t("Hard sets a week, for each muscle."))+'</p>'
    +(c.state==="fix"&&o.fix?'<button class="btn" data-covfix="'+esc(sp.id)+'">'+esc(t("Balance it"))+'</button>':'')
-   +(c.state==="full"&&o.fix&&sp.id===S.activeProgram?'<button class="btn g" data-setupstep="week">'+esc(t("Change my days or time"))+'</button>':'')
    +'</section>';}
+/* The figure and the muscles' weekly sets, each against its range: on the program's page and
+   on the coach's card about it (views/pcheck.js). */
+function covBody(sp){
+  var c=coverage(sp),top=c.range?c.range[1]:Math.max.apply(null,c.list.map(function(x){return x.sets;}).concat([1]));
+  var lit=progLit(sp,(c.range||[0])[0]);
+  return '<div class="bcov-b"><span class="bcov-f" aria-hidden="true">'+bodyView(lit,"f","","","pfig-b")+bodyView(lit,"b","","","pfig-b")+'</span>'
+   +'<ul class="bcov-l">'+c.list.map(function(x){var low=c.low.indexOf(x.m)>=0;
+      return '<li class="'+(low?'low':'')+'"><span>'+esc(tm(x.m))+'</span><i class="bcov-t"'+(c.range?' style="--lo:'+Math.round(c.range[0]/top*100)+'%"':'')+' aria-hidden="true"><b style="width:'+Math.min(100,Math.round(x.sets/top*100))+'%"></b></i>'
+       +'<em class="num">'+r1(x.sets)+'</em></li>';}).join("")+'</ul></div>';}
+function covLine(sp){return covSays(coverage(sp),sp)[1];}
+/* On the program's own page a shortfall is one line that asks for a look, amber because a
+   decision is wanted, and opens the coach's card (owner, 22 Dec: "shouldn't this be at the
+   coach page … an indicator that this is an alert"). id: the coach's finding. */
+function covAlert(sp,id){var c=coverage(sp),who=c.low.length>4?t("Most muscles"):names(c.low);
+  return '<button class="covalert" data-k="bcov" data-pcopen="'+esc(id)+'"><span class="covalert-i" aria-hidden="true">!</span>'
+   +'<span class="covalert-t"><b>'+esc(t("{m}: light for your goal.").replace("{m}",who))+'</b><small>'+esc(t("Your coach needs a decision"))+'</small></span>'
+   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 
-export {covCard, dayFig, dayMuscles, dayWords, progFig};
+export {covAlert, covBody, covCard, covLine, dayFig, dayMuscles, dayWords, progFig};

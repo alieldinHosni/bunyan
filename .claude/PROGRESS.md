@@ -6832,3 +6832,16 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
 - The Progress tab underline sat off its tab in Arabic: fixed. The tabs' left-to-right order in
   Arabic stays (owner, 30 Nov).
 - Not proofread line by line: the coach's long answers got the glossary and tone by rule only.
+
+## Your own exercises count everywhere; "Not everything fits" is the coach's to ask (3.77, owner 22 Dec)
+
+- **exRec** (`js/data/exercises.js`) is what the engine reads for an exercise's kit, muscle and
+  whether it is a compound lift, for the library's and the person's own alike: weekly sets,
+  recovery, dose, warm-up ramp, weight steps, swaps, the kit filter, new weeks and generated
+  workouts. Own ones are reached for first, like starred ones (`plan.js liked`).
+- **A photo**: a camera button beside the name, and on the exercise's page. A 400 px square kept
+  with the exercise (so in a backup), never in a shared program.
+- **vol-fit** (`plancheck.js`): when a muscle is short and the sessions are full, the coach asks
+  for more days or time, with the figures on its card. The program page shows one amber line
+  that opens it. Kept as it is, both go. The weekly check-in no longer offers Balance the
+  volume when it would move nothing.

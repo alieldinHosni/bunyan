@@ -6,7 +6,7 @@
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, muscleRail} from "../exfilters.js";
-import {covCard, dayFig, dayWords, progFig} from "../planfig.js";
+import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
@@ -21,7 +21,7 @@ import {conformProgram, familiar, SPLIT_LEVEL, splitCandidates} from "../../engi
 import {rulesFor} from "../../engine/conditions.js";
 import {gaps} from "../../engine/coverage.js";
 import {canSkipStab} from "../../engine/phase.js";
-import {fuelLine, todayPlan} from "../../engine/head.js";
+import {headOn, fuelLine, todayPlan} from "../../engine/head.js";
 import {words} from "../coachwords.js";
 import {asStarted, blockDay, blockNow, dayMins, offPlanLight, phaseNow, shiftNow} from "../../engine/blocks.js";
 import {addDays, isoWeekday, nextPinned, pinnedOn, suggestWd, wdName, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
@@ -1027,7 +1027,8 @@ function builderBody(sp,id,inline){
   /* The week first, then what it covers, then the days that make it (3.69). A program
      with nothing in it yet starts from its days. */
   var board=sp.days.length?schedCard(sp,week,inline):"";
-  if(tr)h+=board+covCard(sp,{fix:true})+(active?cardioPlanCard(sp):'');
+  var covOn=active&&(headOn("coach").filter(function(s){return /^vol-(fit|low)$/.test(s.id);})[0]||{}).id;
+  if(tr)h+=board+(active&&covOn?covAlert(sp,covOn):covCard(sp,{fix:true}))+(active?cardioPlanCard(sp):'');
   /* Edit (owner, 3 Nov: a ✕ on every row was always one slip away): the same place the
      Reorder link was, now showing both the ✕ that removes a day (with Undo) and the
      grips that move it. Out of it, the list is the plan and nothing else. */

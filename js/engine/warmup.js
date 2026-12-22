@@ -22,7 +22,7 @@
    A gentle day (a walk, yoga) needs neither. A day whose plan already opens with
    its own mobility work keeps it, and is only given the pulse raiser and the
    ramp-up sets. Nothing here is logged, and all of it can be skipped. */
-import {EXDB, isCompound, loadable, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
+import {exRec, EXDB, isCompound, loadable, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
 import {actInfo, isActivity} from "../data/activities.js";
 
 /* name, stage, dose. Stages run in order: open up the joints, wake the muscles
@@ -257,10 +257,10 @@ function warmupFor(entries,ctx){
   for(var k=0;k<entries.length;k++){
     var e=entries[k],n=e.name;
     /* Body weight is not ramped: there is no lighter bar to work up from. */
-    if(isActivity(n)||!isCompound(n)||(e.planned&&e.planned.timed)||(EXDB&&EXDB[n]&&EXDB[n].e==="Bodyweight"))continue;
+    if(isActivity(n)||!isCompound(n)||(e.planned&&e.planned.timed)||((exRec(n)||{}).e==="Bodyweight"))continue;
     if(!ramp){
       var kg=ctx.work?+ctx.work(e)||0:0,bb=loadable(n);
-      if(!kg&&!bb&&!(EXDB&&EXDB[n]&&/Dumbbell|Machine|Cable|Kettlebell/.test(EXDB[n].e)))continue;
+      if(!kg&&!bb&&!(/Dumbbell|Machine|Cable|Kettlebell/.test((exRec(n)||{}).e)))continue;
       ramp={name:n,work:kg,sets:kg?rampFor(kg,bb,ctx.bar||20):[]};}
     else if(muscleOf(n)!==muscleOf(ramp.name))more++;}
 

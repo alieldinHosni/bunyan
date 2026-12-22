@@ -5,7 +5,12 @@
 import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
-var AR={"A program built for you, and rebuilt as you change": "برنامج مفصّل عليك، ويتغيّر معك",
+var AR={"Add a photo of the machine, so you find it again.": "صوّر الجهاز لتعرفه المرة القادمة.",
+"Add a photo": "أضف صورة",
+"Remove the photo": "احذف الصورة",
+"Change the photo": "غيّر الصورة",
+"Your coach needs a decision": "الكوتش ينتظر قرارك",
+"A program built for you, and rebuilt as you change": "برنامج مفصّل عليك، ويتغيّر معك",
 "Food that follows your goal — in Arabic or English, offline": "أكل على مقاس هدفك، بالعربي أو الإنجليزي، وبدون إنترنت",
 "What you get": "ماذا ستجد في بنيان",
 "I have a plan already": "عندي برنامج جاهز",

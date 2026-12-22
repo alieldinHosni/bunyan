@@ -12,9 +12,9 @@
    the picks among the best few, for "another one"; the same seed gives the same
    workout. The time is the plan's own estimate (dayMinutes), filled up to the minutes
    asked for. */
-import {EXDB, exThumb, isCompound, LIB, muscleOf, patternOf} from "../data/exercises.js";
+import {exRec, EXDB, exThumb, isCompound, LIB, muscleOf, patternOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
-import {avoids, dayMinutes, doseFor, familiar, limitsOf, usable} from "./plan.js";
+import {avoids, dayMinutes, doseFor, familiar, liked, limitsOf, usable} from "./plan.js";
 import {asStarted, blockDay} from "./blocks.js";
 import {gaps} from "./coverage.js";
 import {muscleStatus} from "./recovery.js";
@@ -73,7 +73,7 @@ function generateWorkout(o){
   var mins=Math.max(20,Math.min(120,+o.mins||45)),rd=readiness(),fill=!!(o.sp&&o.day);
   var focus=o.focus&&(GROUPS[o.focus]||o.focus==="missing"&&fill)?o.focus:bestGroup(rd);
   var gear=kitNow(o),lim=limitsOf(S.profile),skilled=/experienced|advanced/.test((S.profile||{}).level||"");
-  var favs=S.favs||[],no=S.skip||[],done={},fam=familiar(),seed=o.seed||1,skip=o.skip||{};
+  var favs=liked(),no=S.skip||[],done={},fam=familiar(),seed=o.seed||1,skip=o.skip||{};
   (S.sessions||[]).slice(0,40).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)done[e.name]=1;});});
   /* What the day already holds: its time counts, and it is not chosen again. */
   var have=fill?(o.sp.days.filter(function(d){return d.id===o.day;})[0]||{ex:[]}).ex:[];
@@ -88,12 +88,13 @@ function generateWorkout(o){
   have.forEach(function(e){taken[e.name]=1;});
   function pick(m,compound,slot){
     var c=[];
-    LIB.forEach(function(l){var n=l[0],v=EXDB&&EXDB[n];
+    LIB.forEach(function(l){var n=l[0],v=exRec(n);
       if(!v||taken[n]||skip[n]||no.indexOf(n)>=0||l[1]!==m||isActivity(n)||TIMED.test(n)||JUMPY.test(n)||patternOf(n)==="Conditioning"||!usable(n,gear)||avoids(n,lim))return;
-      /* Only one with its picture (CLAUDE.md: no exercise without an image). */
-      if(!exThumb(n))return;
+      /* Only one with its picture (CLAUDE.md: no exercise without an image), or one they
+         made themselves: they know it, and can photograph it (3.77). */
+      if(!exThumb(n)&&!v.mine)return;
       if(v.d==="Advanced"&&!skilled)return;
-      var sc=(fam[n]?4:0)+(favs.indexOf(n)>=0?4:0)+(done[n]?2:0)+(isCompound(n)===compound?3:0)
+      var sc=(fam[n]?4:0)+(favs.indexOf(n)>=0?4:0)+(done[n]?2:0)+(v.mine?5:0)+(isCompound(n)===compound?3:0)
         /* With loads at hand, a loaded lift before a body-weight one, as the plan builder
            picks (engine/plan.js standIn): it can keep getting heavier. */
         +(v.e!=="Bodyweight"&&(!gear||gear.some(function(k){return k!=="Bodyweight";}))?2:0)

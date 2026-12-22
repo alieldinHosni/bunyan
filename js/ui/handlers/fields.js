@@ -17,7 +17,7 @@ import {ftIn, hInches, likesFilter} from "../views/assess.js";
 import {fold} from "../../coach/intent.js";
 import {plateLine} from "../views/session.js";
 import {openSheet, runAct, val} from "../actions.js";
-import {addPhoto} from "../photos.js";
+import {exPhotoFrom, addPhoto} from "../photos.js";
 import {startCrop} from "../avcrop.js";
 import {closeCoach} from "../coachfab.js";
 import {onType} from "../liveread.js";
@@ -224,6 +224,17 @@ function onChange(ev){
     /* Placed in its circle before it is kept (owner, 21 Dec): js/ui/avcrop.js. */
     startCrop(avf,function(ok){
       if(!ok){toast(t("That photo could not be used. Try another."));return;}
+      render();});
+    return;}
+  /* A photo of their own exercise: one being made, or one in the library (3.77). */
+  if(ev.target.id==="nx_ph"||ev.target.id==="ex_ph"){
+    var exf=ev.target.files&&ev.target.files[0],exn=ev.target.getAttribute("data-ex"),nf=document.getElementById("nx_n");
+    ev.target.value="";if(!exf)return;
+    if(nf&&V.sd)V.sd.n=nf.value;
+    exPhotoFrom(exf,function(ph){
+      if(!ph){toast(t("That photo could not be used. Try another."));return;}
+      if(!exn){if(V.sheet==="newex"&&V.sd)V.sd.ph=ph;}
+      else{var mx=(S.myEx||[]).filter(function(x){return x.n===exn;})[0];if(!mx)return;mx.ph=ph;saveDB();toast(t("Photo saved on this phone."));}
       render();});
     return;}
   if(ev.target.id==="pg_photo"){

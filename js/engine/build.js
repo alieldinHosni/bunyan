@@ -41,7 +41,7 @@
         usable(name, gear), avoids(name, limits), familiar() → {name:1} they have logged,
         pool {name:1} the app's programs use, dose(name) → {sets, rest}, train(goal),
         favs[], skip[], skilled, weekdays(n) → ISO weekdays. */
-import {EXDB, isCompound, LIB, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
+import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {RANGE} from "../coach/landmarks.js";
 import {focusMuscles, focusParts, works} from "../data/parts.js";
@@ -155,7 +155,7 @@ function candidates(m,gear,p,h){
   LIB.forEach(function(l){
     var n=l[0];
     if(l[1]!==m||isActivity(n)||skip.indexOf(n)>=0||!h.usable(n,gear)||h.avoids(n,h.limits||p.limits||[]))return;
-    var v=EXDB&&EXDB[n]||{},mv=movementOfEx(n),fav=favs.indexOf(n)>=0;
+    var v=exRec(n)||{},mv=movementOfEx(n),fav=favs.indexOf(n)>=0;
     if(NOT_MV[mv]||v.p==="Mobility"||v.p==="Conditioning")return;
     if(TIMED.test(n)&&m!=="Core")return;
     /* A deadlift is a leg day's hinge, not a back exercise: the back gets rows and pulls. */
@@ -191,7 +191,7 @@ function partCandidates(pid,gear,p,h){
   LIB.forEach(function(l){
     var n=l[0];
     if(isActivity(n)||skip.indexOf(n)>=0||!works(n,pid)||!h.usable(n,gear)||h.avoids(n,h.limits||p.limits||[]))return;
-    var v=EXDB&&EXDB[n]||{},mv=movementOfEx(n),fav=favs.indexOf(n)>=0;
+    var v=exRec(n)||{},mv=movementOfEx(n),fav=favs.indexOf(n)>=0;
     if(NOT_MV[mv]||v.p==="Mobility"||v.p==="Conditioning")return;
     if(TIMED.test(n)&&!core)return;
     if(ODD.test(n)&&!fav&&!fam[n])return;

@@ -16,7 +16,7 @@
    answer says so and points to where it can be found. The change itself is run by
    js/ui/handlers/actions.js, the same way the screens' own buttons run it. */
 import {actKcal, actRate, isActivity} from "../data/activities.js";
-import {difficultyOf, exSteps, EXDB, isCompound as isCompoundName, isFav, LIB, movementOfEx, muscleOf as muscleOfName, MUSCLES, patternOf, pickable} from "../data/exercises.js";
+import {exRec, difficultyOf, exSteps, EXDB, isCompound as isCompoundName, isFav, LIB, movementOfEx, muscleOf as muscleOfName, MUSCLES, patternOf, pickable} from "../data/exercises.js";
 import {planOn} from "../engine/dayplan.js";
 import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
 import {goalOf} from "../data/goals.js";
@@ -247,7 +247,7 @@ function suggestExercises(muscle){
   /* For size and strength a move that takes a load comes before the same move with
      none, when there is something to load it with. */
   var loadGoal=/^(hyp|str|pow)$/.test(goalOf(p.goal).train)&&gear&&gear.some(function(g){return g!=="Bodyweight";});
-  function score(n){var e=(EXDB&&EXDB[n]||{}).e||"";
+  function score(n){var e=(exRec(n)||{}).e||"";
     return (isCompoundName(n)?4:0)+(loadGoal&&e&&e!=="Bodyweight"?2:0)+(mine[n]?1:0)
       +(p.level==="new"&&difficultyOf(n)==="Beginner"?3:0);}
   pool.sort(function(a,b){return score(b)-score(a);});
@@ -699,7 +699,7 @@ function planFit(c){
   else{lo=8;hi=Math.min(12,hi0);why=t("A range you can finish with good form, then build from.");}
   if(hi<lo)hi=lo;
   var opts=[{v:"reps:"+lo+"-"+hi,l:fill(t("Today: {a}–{b} reps"),{a:lo,b:hi}),sub:why}];
-  var bw=(EXDB&&EXDB[e.name]||{}).e==="Bodyweight";
+  var bw=(exRec(e.name)||{}).e==="Bodyweight";
   if(bw&&!e.sets.length){var mv=movementOfEx(e.name),mus=muscleOfName(e.name);
     var ez=LIB.filter(function(l){return l[0]!==e.name&&!/Feet Elevated|Decline/i.test(l[0])&&l[1]===mus&&EASIER.test(l[0])&&movementOfEx(l[0])===mv&&pickable(l[0])&&!avoids(l[0],limitsOf(S.profile));})
       .sort(function(x,y){return (/Incline/.test(y[0])?1:0)-(/Incline/.test(x[0])?1:0)||x[0].length-y[0].length;})[0];
@@ -715,11 +715,11 @@ function planFit(c){
    it: today's workout started with it in place (session.fit), the program unchanged. */
 var DIFF={Beginner:1,Intermediate:2,Advanced:3},GUIDED=/^(Machine|Cable)$/;
 function easierOf(name,taken){
-  var m=muscleOfName(name),mv=movementOfEx(name),v0=EXDB&&EXDB[name]||{},d0=DIFF[v0.d]||2,lim=limitsOf(S.profile),skip=S.skip||[];
-  var c=LIB.filter(function(l){var n=l[0],v=EXDB&&EXDB[n]||{},d=DIFF[v.d]||2;
+  var m=muscleOfName(name),mv=movementOfEx(name),v0=exRec(name)||{},d0=DIFF[v0.d]||2,lim=limitsOf(S.profile),skip=S.skip||[];
+  var c=LIB.filter(function(l){var n=l[0],v=exRec(n)||{},d=DIFF[v.d]||2;
     if(n===name||(taken&&taken[n])||isActivity(n)||l[1]!==m||movementOfEx(n)!==mv||!pickable(n)||!usable(n,S.gear)||avoids(n,lim)||skip.indexOf(n)>=0)return false;
     return d<d0||(d===d0&&GUIDED.test(v.e||"")&&!GUIDED.test(v0.e||""));});
-  c.sort(function(x,y){var dx=DIFF[(EXDB[x[0]]||{}).d]||2,dy=DIFF[(EXDB[y[0]]||{}).d]||2;
+  c.sort(function(x,y){var dx=DIFF[(exRec(x[0])||{}).d]||2,dy=DIFF[(exRec(y[0])||{}).d]||2;
     return (isCompoundName(y[0])===isCompoundName(name))-(isCompoundName(x[0])===isCompoundName(name))||dy-dx||x[0].length-y[0].length;});
   return c[0]?c[0][0]:"";}
 function noEasier(n){return say(fill(t("{ex} has no easier version for the same muscles with your kit. Go lighter on it, or stop a couple of reps short."),{ex:exName(n)}));}
@@ -777,7 +777,7 @@ function planBusy(){
   var i=a.idx||0,e=a.entries[i];
   if(!e||isActivity(e.name))return say(t("Nothing to swap on this one."));
   if(e.sets.length)return say(fill(t("You've logged sets on {ex}, so it stays. Tell me when you're on the next one."),{ex:exName(e.name)}));
-  var p=S.profile||{},mus=muscleOfName(e.name),mv=movementOfEx(e.name),te=(EXDB&&EXDB[e.name]||{}).e,inToday={};
+  var p=S.profile||{},mus=muscleOfName(e.name),mv=movementOfEx(e.name),te=(exRec(e.name)||{}).e,inToday={};
   a.entries.forEach(function(x){inToday[x.name]=1;});
   var alts=LIB.filter(function(l){var n=l[0];return l[1]===mus&&!inToday[n]&&pickable(n)&&!isActivity(n)&&usable(n,S.gear)&&!avoids(n,p.limits||[]);})
     .map(function(l){var s=(movementOfEx(l[0])===mv?3:0)+(l[2]!==te?2:0)+(isCompoundName(l[0])===isCompoundName(e.name)?1:0)+(isFav(l[0])?1:0);return {n:l[0],s:s,eq:l[2]};})

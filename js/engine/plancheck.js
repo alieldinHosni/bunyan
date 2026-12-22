@@ -15,7 +15,7 @@
    Pure: it reads the state and returns findings; acting on them is the app's. */
 import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
-import {EXDB, isCompound, muscleOf} from "../data/exercises.js";
+import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {goalOf, goalsOf, proteinOf} from "../data/goals.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
@@ -152,7 +152,7 @@ function checkPlansAll(){
     /* What the plan builder already did all it could for is not a finding: if
        Balance the volume would move nothing (the sessions are full), offering it is a
        button that does nothing, and the app arguing with its own plan. */
-    if(low.length&&!canBalance(prog,p))low=[];
+    var tight=low.length&&!canBalance(prog,p)&&!lightOnPurpose(p)?low:[];if(tight.length)low=[];
     /* Kept light on purpose while stress is high or sleep short (js/engine/stress.js):
        asking for more would argue with the plan built for it. */
     if(lightOnPurpose(p))low=[];
@@ -161,6 +161,12 @@ function checkPlansAll(){
       out.push({id:"vol-low",area:"train",sev:G.train==="hyp"?2:1,title:t("Some muscles get little training"),
         why:fill(t("{m}: fewer than {lo} hard sets a week. For your experience {lo}–{hi} is a typical range. A starting point, not a rule."),{m:list(low),lo:r[0],hi:r[1]}),
         fix:{label:t("Balance the volume"),act:"balance"},sig:low});
+    /* The sessions are full: no button moves sets into them, so the person decides, more
+       days or longer ones, or keep it (3.77, owner 22 Dec: "action is needed here"). */
+    if(tight.length)
+      out.push({id:"vol-fit",area:"train",sev:2,title:t("Not everything fits"),
+        why:fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
+        fix:{label:t("Change my days or time"),act:"week"},sig:tight});
     if(high.length)
       out.push({id:"vol-high",area:"train",sev:1,title:t("A lot of volume for some muscles"),
         why:fill(t("{m}: well over {hi} hard sets a week. More is not always better: past what you recover from, it stops paying."),{m:list(high),hi:r[1]}),
@@ -175,7 +181,7 @@ function checkPlansAll(){
     /* A lift at body weight keeps its reps open in the plan (the load cannot be set), so
        only loaded mains are judged: the coach does not ask for 3–6 reps the plan it built
        could not give (owner, 21 Dec: one source of truth). */
-    var sm=mainsOn("strength").filter(function(e){return (EXDB&&EXDB[e.name]||{}).e!=="Bodyweight";}),lo=sm.length?sm.reduce(function(a,e){return a+num(e.lo);},0)/sm.length:0;
+    var sm=mainsOn("strength").filter(function(e){return (exRec(e.name)||{}).e!=="Bodyweight";}),lo=sm.length?sm.reduce(function(a,e){return a+num(e.lo);},0)/sm.length:0;
     if(GS.indexOf("strength")>=0&&lo>6)
       out.push({id:"int-str",area:"train",sev:2,title:t("Heavy enough for strength?"),
         why:fill(t("Your main lifts start at about {lo} reps. Strength comes fastest from heavier sets of 3 to 6, with longer rests."),{lo:Math.round(lo)}),
@@ -231,7 +237,7 @@ function checkPlansAll(){
   var hasDF=out.some(function(x){return x.id==="drift-food";}),hasDT=out.some(function(x){return x.id==="drift-train"&&x.sev>=2;});
   if(hasDF||hasDT)out=out.filter(function(x){
     if(hasDF&&/^(kcal-up|kcal-down|kcal-steep|kcal-off|protein|meals-off)$/.test(x.id))return false;
-    if(hasDT&&/^(vol-low|vol-high)$/.test(x.id))return false;
+    if(hasDT&&/^(vol-low|vol-fit|vol-high)$/.test(x.id))return false;
     return true;});
   return out;}
 /* Kept as it is ("Keep it as it is"), until its numbers change. */

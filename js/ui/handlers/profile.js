@@ -6,7 +6,7 @@ import {styleToggle} from "../../engine/mealplan.js";
 import {weekStart} from "../../engine/schedule.js";
 import {friends, saveFriends} from "../../engine/share.js";
 import {decodePlan, encodePlan, packPlan} from "../../engine/planshare.js";
-import {EXDB, exIdOf, LIB} from "../../data/exercises.js";
+import {addMine, EXDB, exIdOf, LIB} from "../../data/exercises.js";
 import {EXTRA_MAX, goalsOf} from "../../data/goals.js";
 import {t} from "../../i18n/dict.js";
 import {applyLang, planName} from "../../i18n/exnames.js";
@@ -257,7 +257,7 @@ function register(){
     var use=D.rplanadd==="use",before={progs:(S.programs||[]).slice(),act:S.activeProgram,myEx:(S.myEx||[]).slice(),lib:LIB.length};
     /* The sender's own exercises the program uses join this library as own ones. */
     (g.ex||[]).forEach(function(m){if(EXDB&&EXDB[m.n])return;
-      if(!LIB.some(function(l){return l[0].toLowerCase()===m.n.toLowerCase();})){LIB.push([m.n,m.m,"Other",0]);(S.myEx=S.myEx||[]).push({id:"u_"+uid(),n:m.n,m:m.m});}});
+      if(!LIB.some(function(l){return l[0].toLowerCase()===m.n.toLowerCase();})){var r=Object.assign({id:"u_"+uid()},m);(S.myEx=S.myEx||[]).push(r);addMine(r);}});
     var src=JSON.parse(JSON.stringify(g.program));src.id="shared";src.from=null;
     src.days.forEach(function(d2){d2.id="x";d2.ex.forEach(function(e){e.id="x";});});
     var p=makeProgram(src);p.days.forEach(function(d2){d2.ex.forEach(function(e){var id=exIdOf(e.name);if(id)e.exId=id;});});

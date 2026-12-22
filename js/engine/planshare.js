@@ -13,7 +13,7 @@
    supersets; no history, no ids) and the exercises of the sender's own it uses, and/or
    the meals with their foods and grams (each food carries its own nutrition, so the
    receiver needs nothing else). Never the sender's log, weight, targets or profile. */
-import {EXDB, MUSCLES} from "../data/exercises.js";
+import {EQUIP, EXDB, MUSCLES} from "../data/exercises.js";
 
 var TAG=/BNY([01])\.([A-Za-z0-9_-]{8,})/;
 var MAXLEN=60000;
@@ -32,7 +32,7 @@ function packPlan(o){
     if(sp.notes&&sp.notes.length)out.program.notes=sp.notes;
     if(sp.meta)out.program.meta=sp.meta;
     var mine=(o.own||[]).filter(function(m){return used[m.n]&&!(EXDB&&EXDB[m.n]);});
-    if(mine.length)out.ex=mine.map(function(m){return {n:m.n,m:m.m||"Other"};});}
+    if(mine.length)out.ex=mine.map(function(m){var r={n:m.n,m:m.m||"Other"};if(m.k)r.k=m.k;if(m.e)r.e=m.e;if(m.x&&m.x.length)r.x=m.x.slice();return r;});}
   if(o.slots){
     out.meals=o.slots.filter(function(s){return s&&(s.plan||[]).length;}).map(function(s){
       return {id:s.id,name:s.name||undefined,plan:s.plan.map(function(it){
@@ -94,7 +94,10 @@ function cleanPlan(o){
     if(out.program&&o.program.meta&&typeof o.program.meta==="object")
       out.program.meta={phase:str(o.program.meta.phase,80)||undefined,weeks:int(o.program.meta.weeks,1,52)||undefined};}
   if(Array.isArray(o.ex))out.ex=o.ex.slice(0,100).filter(function(m){return m&&str(m.n);})
-    .map(function(m){return {n:str(m.n,120),m:MUSCLES.indexOf(m.m)>=0?m.m:"Other"};});
+    .map(function(m){var r={n:str(m.n,120),m:MUSCLES.indexOf(m.m)>=0?m.m:"Other"};
+      /* How it is logged, its kit and the others it works; never its photo. */
+      if(/^(strength|bw|side|timed)$/.test(m.k))r.k=m.k;if(EQUIP.indexOf(m.e)>=0)r.e=m.e;
+      if(Array.isArray(m.x))r.x=m.x.filter(function(x){return MUSCLES.indexOf(x)>=0&&x!==r.m;}).slice(0,6);return r;});
   if(Array.isArray(o.meals)){
     var meals=o.meals.slice(0,10).map(function(s){
       var plan=(Array.isArray(s&&s.plan)?s.plan:[]).slice(0,40).filter(function(it){return it&&str(it.n);}).map(function(it){

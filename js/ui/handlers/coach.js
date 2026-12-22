@@ -118,6 +118,10 @@ function firstBuild(a){
    something is still off afterwards (a muscle that would need longer sessions), what
    is left is kept as it is, so the card goes, and comes back only if those numbers
    change. Undo puts everything back, the card included. */
+/* One question of the assessment on its own (a coach card's button), then the plan. */
+function askStep(step){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftFrom();
+  var i=STEPS.indexOf(step);if(i>=0){V.asd.step=i;V.asd.only=step;}render();window.scrollTo(0,0);
+  if(!FOODDB)loadFoods(function(){});}
 function pcFix(id){
   var f=checkPlans().filter(function(x){return x.id===id;})[0];if(!f)return;
   var act=f.fix.act;
@@ -152,6 +156,7 @@ function pcFix(id){
     toast(act==="wo-drop"?t("{x} taken out of {d}.").replace("{x}",exName(f.fix.name)).replace("{d}",f.fix.day):t("{y} is in the plan now.").replace("{y}",exName(f.fix.with)),
       function(){pw.days=undoW;rebase("train");saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
+  if(act==="week"){askStep("week");return;}
   if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
   var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,
     days:prog?JSON.parse(JSON.stringify(prog.days)):null,dis:JSON.parse(JSON.stringify(S.pcDismiss||{})),
@@ -436,14 +441,14 @@ function register(){
   /* The assessment, opened at one step (a check-in's strategy, the squat check again). */
   /* A coach card's button (owner, 19 Dec: "Fit the week to my time" made him go through the
      whole assessment): that one question on its own, then the plan it gives, to use or not. */
-  key("setupstep",function(D){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftFrom();
-    var i=STEPS.indexOf(D.setupstep);if(i>=0){V.asd.step=i;V.asd.only=D.setupstep;}render();window.scrollTo(0,0);
-    if(!FOODDB)loadFoods(function(){});return;});
+  key("setupstep",function(D){askStep(D.setupstep);return;});
   key("ckok",function(){S.ckDone=weekStartOf(today());saveDB();render();return;});
   key("astrain",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="train";V.train="days";V.tdate=null;render();window.scrollTo(0,0);return;});
   key("asfood",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="food";V.train="days";V.fdate=null;render();window.scrollTo(0,0);return;});
   /* The plan check: open it, fix a finding, keep one as it is, look at kept ones again. */
-  key("pcopen",function(){toPlan("ai");V.advall=true;render();return;});
+  key("pcopen",function(D){toPlan("ai");V.advall=true;render();
+    /* From an alert elsewhere: its own card, in view (3.77). */
+    var c=D.pcopen&&D.pcopen!=="1"&&document.querySelector('#app [data-k="pc:'+D.pcopen+'"]');if(c)c.scrollIntoView({block:"center"});return;});
   /* Coach AI's advice: the most important thing, or all of it. */
   key("advall",function(D){V.advall=D.advall==="1";render();return;});
   key("pcfix",function(D){pcFix(D.pcfix);return;});
