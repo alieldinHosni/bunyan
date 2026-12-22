@@ -101,6 +101,9 @@ function onInput(ev){
       sec.hidden=!seen;if(seen)any=true;});
     var nn=document.getElementById("chhNone");if(nn)nn.hidden=any;
     return;}
+  /* The new exercise's name (3.67): kept as typed; Save waits for a name and a muscle. */
+  if(id==="nx_n"&&V.sd&&V.sheet==="newex"){V.sd.n=ev.target.value;
+    var nb=document.getElementById("nxSave");if(nb)nb.disabled=!(ev.target.value.trim()&&V.sd.m);return;}
   if(id.indexOf("in_")===0){
     var k=id.slice(3),v=parseFloat(ev.target.value);
     if((k==="w"||k==="r")&&V.draftSg){V.draftSg=false;

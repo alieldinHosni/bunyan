@@ -16,7 +16,8 @@ import {exName, planName} from "../../i18n/exnames.js";
 import {addProgram, allSplits, dayOf, editSplit, makeProgram, S, saveDB, split} from "../../state.js";
 import {toKg} from "../../units.js";
 import {dfmt, num, r1, today, uid} from "../../util.js";
-import {ACT, addExercise, askConfirm, askText, closeSheet, openSheet, val} from "../actions.js";
+import {ACT, addExercise, askConfirm, askText, closeSheet, openSheet, startGenerated, val} from "../actions.js";
+import {genNow} from "../gen.js";
 import {grow} from "../more.js";
 import {goBack, pushNav, resetNav} from "../nav.js";
 import {setPeek} from "../datebar.js";
@@ -292,7 +293,11 @@ function register(){
   key("more",function(D){grow(D.more,+D.step||40);render();return;});
   key("exw",function(D){V.exw=D.exw;render();topOfResults();return;});
   key("exm",function(D){V.exm=D.exm;render();topOfResults();return;});
-  key("exe",function(D){V.exe=D.exe;render();topOfResults();return;});
+  key("exe",function(D){V.exe=D.exe;V.exeOpen=false;render();topOfResults();return;});
+  /* The equipment tray opens in place under its button; the grid or list view is kept
+     with the profile's settings (3.66). */
+  key("exeopen",function(){V.exeOpen=!V.exeOpen;render();return;});
+  key("exgrid",function(){S.prefs.exgrid=!S.prefs.exgrid;saveDB();render();return;});
   key("cleardiff",function(){V.exd=null;render();return;});
   key("exsteps",function(){V.exsteps=!V.exsteps;render();return;});
   key("exmiss",function(){V.exmiss=!V.exmiss;render();return;});
@@ -310,7 +315,7 @@ function register(){
       ?((V.sd.prev||[]).concat(V.sd.name)).slice(-8):null;
     /* From the finish page's cool-down (a stretch's how-to, WP-4), back closes the sheet
        and the finish page is underneath again. */
-    var ret5=!V.sheet&&V.tab==="train"&&V.train==="finish"?{close:true}:V.sheet==="exdetail"&&V.sd&&V.sd.ret||null;
+    var ret5=!V.sheet&&V.tab==="train"&&V.train==="finish"?{close:true}:V.sheet==="gen"?{s:"gen",d:V.sd}:V.sheet==="exdetail"&&V.sd&&V.sd.ret||null;
     loadInstructions(function(){var o={name:nm5};if(trail)o.prev=trail;if(ret5)o.ret=ret5;if(D.tempo)o.tempo=D.tempo;openSheet("exdetail",o);});return;});
   has("exback",function(){
     var tr=(V.sd&&V.sd.prev||[]).slice(),rt=V.sd&&V.sd.ret;
@@ -321,10 +326,28 @@ function register(){
   /* Reachable again, from the picker's empty state. It was orphaned when the picker
      was rewritten to read exercises.json: the handler survived, the button did not.
      Custom entries have no illustration, which thumb() already renders gracefully. */
+  /* Your own exercise (3.67): one sheet, js/ui/newex.js. Starts from what was searched
+     for and the muscle filtered to. Each choice redraws the sheet, which is patched in
+     place; the name field is read as it is typed and never redrawn. */
+  var OWNM=/^(Chest|Back|Shoulders|Biceps|Triceps|Forearms|Quads|Hamstrings|Glutes|Adductors|Calves|Core|Neck)$/;
   key("customex",function(){
-    askText({title:t("Add your own exercise"),value:V.exq||"",
-      body:t("It joins your library under the muscle you have filtered to. No illustration, everything else works."),
-      cta:t("Add it"),act:"customex",data:{from:V.sd}});return;});
+    openSheet("newex",{n:V.exq||"",k:"strength",e:"",m:OWNM.test(V.exm)?V.exm:"",x:[],from:V.sd});return;});
+  /* A quick workout (3.68, js/ui/gen.js): its choices redraw the sheet in place. */
+  key("gen",function(){openSheet("gen",{mins:45,focus:"ready",seed:1});return;});
+  key("genmins",function(D){if(!V.sd)return;V.sd.mins=+D.genmins;render();return;});
+  key("genfocus",function(D){if(!V.sd)return;V.sd.focus=D.genfocus;render();return;});
+  key("genagain",function(){if(!V.sd)return;V.sd.seed=(V.sd.seed||1)+1;render();return;});
+  key("genstart",function(){if(!V.sd||S.active)return;var g=genNow();if(!g.ex.length)return;
+    V.sheet=null;V.sd=null;startGenerated(g.ex,t("Quick workout"));return;});
+  key("nxk",function(D){if(!V.sd)return;V.sd.k=D.nxk;render();return;});
+  key("nxe",function(D){if(!V.sd)return;V.sd.e=V.sd.e===D.nxe?"":D.nxe;render();return;});
+  key("nxm",function(D){if(!V.sd)return;V.sd.m=D.nxm;V.sd.x=(V.sd.x||[]).filter(function(m){return m!==D.nxm;});render();return;});
+  key("nxx",function(D){if(!V.sd)return;var x=V.sd.x=V.sd.x||[],i=x.indexOf(D.nxx);if(i>=0)x.splice(i,1);else x.push(D.nxx);render();return;});
+  key("nxsave",function(){var d=V.sd;if(!d)return;
+    var nf=document.getElementById("nx_n");if(nf)d.n=nf.value;
+    if(!String(d.n||"").trim()){if(nf)nf.focus();return;}
+    if(!d.m){toast(t("Pick the main muscle it works."));return;}
+    ACT.customex({n:d.n,k:d.k,e:d.k==="bw"?"Bodyweight":d.e,m:d.m,x:d.x},{from:d.from});return;});
   /* One the person's limits or a condition rule out asks first (sheets.js marks it). */
   /* A pick from the picker (its row, or the Add in the sheet its ⓘ opened). */
   function pickEx(name){

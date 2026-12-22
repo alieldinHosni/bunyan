@@ -1,5 +1,8 @@
 /* Bunyan — sheets
    Every bottom sheet, dispatched by vSheet(). */
+import {exBar, muscleRail} from "./exfilters.js";
+import {vNewEx} from "./newex.js";
+import {vGen} from "./gen.js";
 import {chat, wanted} from "./chatload.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
@@ -80,7 +83,7 @@ function histRows(nm3){
   return b;}
 
 /* ============================================================ sheets */
-var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
+var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
   backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",set_meals:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",
   set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
@@ -298,13 +301,7 @@ function vSheet(){
      +'autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"'
      +' aria-label="'+t("Search exercises, muscles, gear")+'">'
      +(V.exq?'<button class="libq-x" data-clearexq="1" aria-label="'+t("Clear")+'">\u2715</button>':'')+'</div>'
-     +'<div class="libfilters" role="group" aria-label="'+t("Muscle")+'">';
-    ["All"].concat(MUSCLES).forEach(function(m){
-      b+='<button class="pill'+(V.exm===m?" a":"")+'" data-exm="'+m+'" aria-pressed="'+(V.exm===m)+'">'+tm(m)+'</button>';});
-    b+='</div><div class="libfilters" role="group" aria-label="'+t("Equipment")+'">';
-    ["All"].concat(EQUIP).forEach(function(q2){
-      b+='<button class="pill'+(V.exe===q2?" a":"")+'" data-exe="'+q2+'" aria-pressed="'+(V.exe===q2)+'">'+t(q2)+'</button>';});
-    b+='</div></div>';
+     +muscleRail(false)+exBar(false)+'</div>';
     /* The frame's result row: picture, name, then variant · muscle · equipment ·
        difficulty, then the action. The muscle only earns a slot when the muscle
        filter is not already showing it. Picking one adds it and returns to the day. */
@@ -517,6 +514,8 @@ function vSheet(){
   }
   /* The goal weight (3.65): the user's own figure, stepped from the one set before or
      the last weigh-in. Removing it is a button here, never a zero. */
+  else if(V.sheet==="newex")b=vNewEx();
+  else if(V.sheet==="gen")b=vGen();
   else if(V.sheet==="wgoal"){
     var gw0=num(S.profile.goalW),gfrom=gw0||lastWeight()||num(S.profile.weight);
     b='<h2 style="margin-bottom:var(--s4)">'+esc(t("Goal weight"))+'</h2>'

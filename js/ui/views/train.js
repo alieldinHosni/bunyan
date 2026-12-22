@@ -3,6 +3,7 @@
    run or a match, weigh in. Everything that is planning (the program's days, other
    programs, templates, imports, the library) is drawn here too but shown in Coach →
    Training (js/ui/views/coach.js), which calls the pieces exported at the foot. */
+import {exBar, muscleRail} from "../exfilters.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
@@ -365,6 +366,11 @@ function vTrainHome(){
   /* Cardio and sports. Picking an outdoor one there (a run, a walk, a ride, a hike) is
      the way into tracking it live with the phone's GPS (js/ui/run.js): there is no
      separate button for it here. */
+  /* A workout made now (3.68): from what's recovered, the kit and this week's phase. */
+  if(!S.active)h+='<button class="ttile wide tquick tgen" data-gen="1"><span class="ttile-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"/></svg></span>'
+   +'<span class="ttile-tx"><span class="ttile-n">'+t("Quick workout")+'</span>'
+   +'<span class="ttile-s">'+t("Made now from what's recovered, your equipment and this week's phase.")+'</span></span>'
+   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   h+='<button class="ttile wide tquick" data-actsheet="1">'+art("track",{cls:"btn-art"})+'<span class="ttile-i" aria-hidden="true">'+ACTIVITY+'</span>'
    +'<span class="ttile-tx"><span class="ttile-n">'+t("Log cardio or a sport")+'</span>'
    +'<span class="ttile-s">'+t("Track a run, a walk or a ride live, or log football, padel, classes…")+'</span></span>'
@@ -852,25 +858,29 @@ function libBody(){
   var h='';
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
-  h+='<div class="libfilters" role="group" aria-label="'+t("Show")+'">'+[["all","All"],["done","Done before"],["favs","Favourites"]].map(function(x){
-    return '<button class="pill'+(exw===x[0]?" a":"")+'" data-exw="'+x[0]+'" aria-pressed="'+(exw===x[0])+'">'+t(x[1])+'</button>';}).join("")+'</div>';
-  h+='<div class="libfilters" role="group" aria-label="'+t("Muscle")+'">';
-  ["All"].concat(MUSCLES).forEach(function(m){
-    h+='<button class="pill'+(V.exm===m?" a":"")+'" data-exm="'+m+'" aria-pressed="'+(V.exm===m)+'">'+tm(m)+'</button>';});
-  h+='</div><div class="libfilters" role="group" aria-label="'+t("Equipment")+'">';
-  ["All"].concat(EQUIP).forEach(function(q2){
-    h+='<button class="pill'+(V.exe===q2?" a":"")+'" data-exe="'+q2+'" aria-pressed="'+(V.exe===q2)+'">'+t(q2)+'</button>';});
-  h+='</div>';
+  /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
+  h+=muscleRail(true)+exBar(true);
   if(list.length){
     h+='<div class="tsec"><h2 class="tsec-h">'
-     +(V.exm==="All"?t("All Exercises"):t(V.exm)+' '+t("Exercises"))+'</h2>'
+     +(V.exw==="favs"?t("Favourites"):V.exm==="All"?t("All Exercises"):t(V.exm)+' '+t("Exercises"))+'</h2>'
      +'<span class="libn">'+fmtN(list.length)+'</span></div><div class="card tdays">';
     /* Forty rows, and forty more each time the end comes into view (js/ui/more.js).
        Keyed, so a filter change swaps whole rows rather than rewriting each one in
        place — which showed the last exercise's photo under the new name until the
        new one arrived. */
     var n=shown("lib",[exw,V.exm,V.exe,V.exd||"",q].join("|"),40);
-    list.slice(0,n).forEach(function(l,li){
+    /* As a grid (3.66, the reference's cards): the picture large, the name and muscle
+       under it, a bookmark of its own. The choice is kept with the profile's settings. */
+    if(S.prefs&&S.prefs.exgrid){
+      h=h.replace(/<div class="card tdays">$/,'<div class="exgrid">');
+      list.slice(0,n).forEach(function(l,li){var fv=S.favs.indexOf(l[0])>=0;
+        h+='<div class="excard" data-k="lg:'+esc(l[0])+'"><button class="excard-m" data-exdetail="'+esc(l[0])+'">'
+         +'<span class="excard-p">'+thumb(l[0],150,li<8)+'</span>'
+         +'<span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+tm(l[1])+'</span></button>'
+         +'<button class="excard-f'+(fv?" a":"")+'" data-fav="'+esc(l[0])+'" aria-pressed="'+fv+'" aria-label="'+esc(t(fv?"Remove from favourites":"Add to favourites"))+'">'
+         +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6 -4l-6 4v-15a1 1 0 0 1 1 -1"/></svg></button></div>';});
+    }
+    else list.slice(0,n).forEach(function(l,li){
       /* The first rows' pictures come with the page (a phone shows about ten). */
       h+='<button class="trow libtrow" data-k="lib:'+esc(l[0])+'" data-exdetail="'+esc(l[0])+'">'+thumb(l[0],52,li<12)
        +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span>'

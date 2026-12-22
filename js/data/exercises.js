@@ -29,11 +29,20 @@ function buildLIB(){
   ACTS.forEach(function(a){if(!EXDB[a[0]])LIB.push([a[0],actMuscle(a[0]),"Other",0,"","Conditioning",[]]);});
   /* LIB is rebuilt from exercises.json on every load, so anything the user added
      has to be folded back in or it disappears on the next open. */
+  MINE={};
   myEx().forEach(function(m){
     if(EXDB[m.n])return;
-    LIB.push([m.n,m.m||"Other","Other",0]);});
+    addMine(m);});
   buildIds();
 }
+/* The person's own exercises, by name (3.67): how each is logged (k: strength, bw,
+   side, timed), its kit (e), main muscle (m) and the others it works (x). Read by the
+   lookups below, so one behaves like a library exercise everywhere it is counted. */
+var MINE={};
+function addMine(m){
+  MINE[m.n]=m;
+  LIB.push([m.n,m.m||"Other",m.k==="bw"?"Bodyweight":(m.e||"Other"),0,"","",m.x||[]]);}
+function customOf(n){return MINE[n]||null;}
 /* ---- stable identity --------------------------------------------------------
    History and plans used to know an exercise only by its display name, so renaming
    one in exercises.json would have orphaned every set ever logged on it. Each
@@ -122,6 +131,7 @@ var SECONDARY={
   Calves:{Isolation:[]}
 };
 function secondaryOf(n){
+  if(MINE[n])return (MINE[n].x||[]).slice();
   var v=EXDB&&EXDB[n];
   if(v&&v.x&&v.x.length)return v.x;
   var m=muscleOf(n),p=patternOf(n);
@@ -322,14 +332,14 @@ var TIMED_RE=/Hold|Plank|Wall Sit|Balance|Isometric|Stretch|Dead Hang|L-Sit|Carr
 /* One side at a time: the reps logged are per side, and a dumbbell's weight is the one
    in that hand. Read from the name, which is where the library says it. */
 var UNI_RE=/\b(single|one)[- ]?(arm|leg|hand|legged|armed)\b|\balternat|\bunilateral|split squat|bulgarian|lunge|step[- ]?up|pistol|kickback|concentration curl|side plank|suitcase/i;
-function isUnilateral(n){return !isActivity(n)&&UNI_RE.test(String(n||""));}
+function isUnilateral(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="side";return !isActivity(n)&&UNI_RE.test(String(n||""));}
 /* Two dumbbells at once: a dumbbell exercise that is not one side at a time. Logged
    per hand, its weight is one of the two it moves. */
 /* A barbell exercise: its weight is the total, the bar in it (the plates sheet's bar). */
 function isBarbell(n){var v=EXDB&&EXDB[n];return !!(v&&v.e==="Barbell");}
 function pairOfDumbbells(n){var v=EXDB&&EXDB[n];return !!(v&&v.e==="Dumbbell")&&!isUnilateral(n);}
-function kindOf(n){return isActivity(n)?"activity":TIMED_RE.test(n||"")?"timed":"strength";}
-function muscleOf(n){var a=actMuscle(n);if(a)return a;var v=EXDB&&EXDB[n];return v?v.m:"Other";}
+function kindOf(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="timed"?"timed":"strength";return isActivity(n)?"activity":TIMED_RE.test(n||"")?"timed":"strength";}
+function muscleOf(n){var a=actMuscle(n);if(a)return a;var v=EXDB&&EXDB[n];return v?v.m:MINE[n]&&MINE[n].m||"Other";}
 /* The muscle of a planned or logged exercise, resolved from the library first.
 
    The copy stored on the exercise is a cache written when it was added to a plan, and
@@ -357,7 +367,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {addMine, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

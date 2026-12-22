@@ -916,6 +916,65 @@ await test("Body (3.65): the month's weigh-ins as a calendar, weeks with two tic
   await page.tap(".pggoal");await pause(page,400);await page.tap("[data-cleargoalw]");await pause(page,400);
   eq(await page.evaluate(async()=>[(await import("/js/state.js")).S.profile.goalW,!!document.querySelector(".pggoal-set")]),[undefined,true],"removed");
 });
+/* 3.66–3.68 (owner, 22 Dec: the reference's Library, Bunyan's way). */
+await test("Exercises (3.66): a rail of drawn muscles with the coach's recovery, a tap filters and a second clears; the equipment tray; the grid with bookmarks",async page=>{
+  await coach(page,"train","exercises");
+  const r=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),R=await import("/js/engine/recovery.js"),st=await import("/js/state.js"),U=await import("/js/util.js");
+    const low={};R.muscleStatus(st.split(),U.today()).list.forEach(x=>{low[x.m]=x.pct;});
+    const tiles=[...document.querySelectorAll("#app .mrail .mtile[data-exm]")];
+    return {n:tiles.length,want:X.MUSCLES.length,fav:!!document.querySelector("#app .mrail .mtile-fav"),figs:document.querySelectorAll("#app .mrail .bmap").length,
+      badges:tiles.every(b=>{const m=b.dataset.exm,bd=b.querySelector(".mtile-r");return low[m]==null?!bd:!!bd&&bd.textContent===low[m]+"%";})};});
+  eq([r.n,r.fav,r.figs>=r.want-2,r.badges],[r.want,true,true,true],"every muscle drawn, favourites first, each badge the coach's figure");
+  await page.tap('#app .mrail [data-exm="Chest"]');await pause(page,400);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,X=await import("/js/data/exercises.js");
+    return [V.exm,[...document.querySelectorAll("#app .libtrow[data-exdetail]")].every(b=>X.muscleOf(b.dataset.exdetail)==="Chest"),document.querySelector('#app .mrail [data-exm="All"]')?.getAttribute("aria-pressed")];}),["Chest",true,"true"],"Chest only");
+  await page.tap('#app .mrail .mtile.a');await pause(page,400);
+  eq(await ev(page,"V.exm"),"All","a second tap clears it");
+  await page.tap("#app [data-exeopen]");await pause(page,300);
+  eq(await page.evaluate(()=>document.querySelectorAll("#app .extray [data-exe]").length),9,"any, and the eight kinds of kit, drawn");
+  await page.tap('#app .extray [data-exe="Dumbbell"]');await pause(page,400);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.exe,!!document.querySelector("#app .extray"),[...document.querySelectorAll("#app .libtrow .trow-s")].every(s=>/Dumbbell/.test(s.textContent))];}),["Dumbbell",false,true],"dumbbell only, the tray closed");
+  await page.tap("#app [data-exgrid]");await pause(page,400);
+  const g=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.prefs.exgrid,document.querySelectorAll("#app .exgrid .excard").length>0,!!document.querySelector("#app .excard img")];});
+  eq(g,[true,true,true],"a grid of pictured cards, kept as a setting");
+  const nm=await page.evaluate(()=>document.querySelector("#app .excard-f").dataset.fav);
+  await page.tap("#app .excard-f");await pause(page,300);
+  eq(await page.evaluate(async(n)=>{const S=(await import("/js/state.js")).S;return [S.favs.indexOf(n)>=0,document.querySelector("#app .excard-f").getAttribute("aria-pressed")];},nm),[true,"true"],"bookmarked from the card");
+});
+await test("Your own exercise (3.67): name, how it's logged, kit, main and other muscles on the figure; it counts as that from then on",async page=>{
+  await coach(page,"train","exercises");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.exq="Wall Angel Hold";(await import("/js/ui/render.js")).render();});
+  await page.evaluate(()=>{const b=document.createElement("button");b.dataset.customex="1";b.id="tcx";document.getElementById("app").appendChild(b);});
+  await page.tap("#tcx");await pause(page,400);
+  eq(await page.evaluate(()=>[document.getElementById("nx_n").value,document.getElementById("nxSave").disabled]),["Wall Angel Hold",true],"the search as its name; no saving without a muscle");
+  await page.tap('[data-nxk="timed"]');await pause(page,200);
+  await page.tap('[data-nxm="Shoulders"]');await pause(page,200);
+  await page.tap('[data-nxx="Back"]');await pause(page,200);
+  eq(await page.evaluate(()=>[document.querySelectorAll(".nwx-body .p").length>0,document.querySelectorAll(".nwx-body .s").length>0,document.getElementById("nxSave").disabled]),[true,true,false],"the figure lights the main muscle and shades the other");
+  await page.tap("[data-nxsave]");await pause(page,500);
+  const r=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,X=await import("/js/data/exercises.js");const m=S.myEx[S.myEx.length-1];
+    return [m.n,m.k,m.m,m.x,X.kindOf(m.n),X.muscleOf(m.n),X.secondaryOf(m.n),X.LIB.some(l=>l[0]===m.n)];});
+  eq(r,["Wall Angel Hold","timed","Shoulders",["Back"],"timed","Shoulders",["Back"],true],"kept, and read as a timed shoulder hold that also works the back");
+});
+await test("Quick workout (3.68): made from recovered muscles, the kit at hand and the limits, pictured lifts only; another one; started outside the plan",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.gear=["Dumbbell"];st.S.profile.limits=["knee"];st.saveDB();});
+  await tapTab(page,"train");await pause(page,400);
+  await page.tap("#app [data-gen]");await pause(page,500);
+  const a=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),P=await import("/js/engine/plan.js");
+    const names=[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail);
+    return {n:names.length,kit:names.every(n=>P.usable(n,["Dumbbell"])),lim:names.every(n=>!P.avoids(n,["knee"])),pics:names.every(n=>!!X.exThumb(n)),
+      tg:document.querySelectorAll("#sheet .gen-m .bmap").length,names};});
+  eq([a.n>0,a.kit,a.lim,a.pics,a.tg>0],[true,true,true,true,true],"dumbbells or nothing, nothing for the knee, every one pictured: "+a.names.join(", "));
+  await page.tap('#sheet [data-genfocus="push"]');await pause(page,300);
+  eq(await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");return [...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].every(b=>["Chest","Shoulders","Triceps","Core"].indexOf(X.muscleOf(b.dataset.exdetail))>=0);}),true,"push: chest, shoulders, triceps");
+  const before=await page.evaluate(()=>[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail).join());
+  let changed=false;for(let i=0;i<4&&!changed;i++){await page.tap("#sheet [data-genagain]");await pause(page,250);
+    changed=(await page.evaluate(()=>[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail).join()))!==before;}
+  eq(changed,true,"another one is another workout");
+  const want=await page.evaluate(()=>[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail));
+  await page.tap("#sheet [data-genstart]");await pause(page,600);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [!!S.active,S.active&&S.active.dayId,S.active&&S.active.entries.map(e=>e.name)];}),[true,null,want],"started as made, outside the plan's rotation");
+});
 await test("Back goes up one level: a day to My program, a template to Programs",async page=>{
   await coach(page,"train","program");
   await page.tap('.drows [data-day]');await pause(page,400);
@@ -7318,7 +7377,7 @@ await test("Swipe copy of a Progress view (owner, 21 Dec: Habits' heading jumped
 });
 await test("Exercises tab (owner, 21 Dec): room between the search and the filters; the search's hint shows whole",async page=>{
   await coach(page,"train","exercises");
-  const g=await page.evaluate(()=>{const q=document.querySelector("#app .libtab").getBoundingClientRect(),f=document.querySelector("#app .libfilters").getBoundingClientRect(),i=document.getElementById("exq");
+  const g=await page.evaluate(()=>{const q=document.querySelector("#app .libtab").getBoundingClientRect(),f=document.querySelector("#app .mrail").getBoundingClientRect(),i=document.getElementById("exq");
     return [Math.round(f.top-q.bottom),i.placeholder,i.getAttribute("aria-label")];});
   if(g[0]<12)throw new Error("search and filters too close: "+g[0]);
   eq(g.slice(1),["Search exercises","Search exercises, muscles, gear"],"a short hint, the full name for a screen reader");
@@ -7505,7 +7564,7 @@ await test("Library (3.38): three tabs, My program · Programs · Exercises; tem
   const sq=await page.$eval('#app .tgrid .tprog-card',e=>{const r=e.getBoundingClientRect();return Math.abs(r.width-r.height)<2;});
   eq(sq,true,"a template tile is square");
   await coach(page,"train","exercises");
-  eq(await ev(page,"[V.tplan,!!document.querySelector('#app .psec #exq'),document.querySelectorAll('#app .psec .libfilters').length>0]"),["exercises",true,true],"Exercises: search and the library");
+  eq(await ev(page,"[V.tplan,!!document.querySelector('#app .psec #exq'),document.querySelectorAll('#app .psec .mrail').length>0]"),["exercises",true,true],"Exercises: search and the library");
   /* No Training menu by the greeting (owner, 21 Dec). */
   await tapTab(page,"train");await pause(page,300);
   eq(await page.$$eval('.hgreet [data-sheet="trainmenu"]',a=>a.length),0,"no menu button");

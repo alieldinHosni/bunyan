@@ -3,7 +3,7 @@
 import {t} from "../i18n/dict.js";
 import {clearCrop} from "./avcrop.js";
 import {featOn} from "../engine/feat.js";
-import {exIdOf, isBarbell, kindOf, LIB, muscleOf, muscleOfEntry, pickable} from "../data/exercises.js";
+import {addMine, exIdOf, isBarbell, kindOf, LIB, muscleOf, muscleOfEntry, pickable} from "../data/exercises.js";
 import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
 import {actInfo, actMuscle, isActivity} from "../data/activities.js";
 import {exName} from "../i18n/exnames.js";
@@ -106,13 +106,16 @@ function scaleItem(it,g){
     it.kcal=Math.round(it.kcal*k);it.p=r1(it.p*k);it.c=r1(it.c*k);
     it.f=r1(it.f*k);it.fib=r1((it.fib||0)*k);}
   it.grams=g;it.label=g+" g";}
-ACT.customex=function(name,d){
-  name=String(name).trim();
+/* The person's own exercise (3.67, js/ui/newex.js): its name, how it is logged, its
+   kit and its muscles. d.from: the picker's context it was opened from. */
+ACT.customex=function(o,d){
+  if(typeof o==="string")o={n:o,m:V.exm&&V.exm!=="All"?V.exm:"Other"};
+  var name=String(o.n||"").trim();if(!name)return;
   if(LIB.some(function(l){return l[0].toLowerCase()===name.toLowerCase();})){
     toast(t("That exercise is already in your library."));return;}
-  var m=V.exm&&V.exm!=="All"?V.exm:"Other";
-  LIB.push([name,m,"Other",0]);
-  (S.myEx=S.myEx||[]).push({id:"u_"+uid(),n:name,m:m});
+  var rec={id:"u_"+uid(),n:name,m:o.m||"Other"};
+  if(o.k)rec.k=o.k;if(o.e)rec.e=o.e;if(o.x&&o.x.length)rec.x=o.x.slice();
+  (S.myEx=S.myEx||[]).push(rec);addMine(rec);
   saveDB();
   /* Put the picker's context back so a custom exercise can still land in the day or
      replace the live one, exactly like a library pick. */
@@ -245,6 +248,21 @@ function startActivity(name){
   S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
     splitId:split().id,dayId:null,dayName:exName(name),
     entries:[{name:name,exId:exIdOf(name),kind:"activity",muscle:actMuscle(name)||"Cardio",planned:{sets:1,lo:0,hi:0},rest:0,grp:null,sets:[]}]};
+  V.logIdx=0;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
+  keepAwake(true);syncDraft();saveDB();render();}
+
+/* A quick workout (3.68, js/engine/generate.js): its exercises as made, already shaped
+   to this week of the block. Like an activity it carries no day id, so the plan's
+   rotation carries on from the last planned day. */
+function startGenerated(list,name){
+  if(S.active||!list||!list.length)return;
+  audioOn();
+  S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
+    splitId:split().id,dayId:null,dayName:name,gen:true,
+    entries:list.map(function(e){
+      var pl={sets:inDeload()?deloadSets(e.sets):e.sets,lo:e.lo,hi:e.hi,min:0,rpe:0,km:0};
+      if(e.rir!=null)pl.rir=e.rir;if(e.tempo)pl.tempo=e.tempo;if(e.phase)pl.phase=e.phase;
+      return {name:e.name,exId:exIdOf(e.name),kind:kindOf(e.name),muscle:muscleOf(e.name),planned:pl,rest:e.rest,grp:null,alt:null,sets:[]};})};
   V.logIdx=0;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
   keepAwake(true);syncDraft();saveDB();render();}
 
@@ -488,4 +506,4 @@ function addExercise(name){
     saveDB();closeSheet();toast(exName(name)+" "+t("added to")+" "+d.name+".");return;
   }
   saveDB();closeSheet();}
-export {liveEntry, startActivity, swapAlt, scaleItem, ACT, addExercise, askConfirm, askText, closeSheet, finishSession, openSheet, runAct, startDay, syncDraft, val};
+export {liveEntry, startActivity, startGenerated, swapAlt, scaleItem, ACT, addExercise, askConfirm, askText, closeSheet, finishSession, openSheet, runAct, startDay, syncDraft, val};
