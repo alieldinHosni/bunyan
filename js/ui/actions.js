@@ -20,7 +20,7 @@ import {pushNav, resetNav} from "./nav.js";
 import {spreadWd} from "../engine/schedule.js";
 import {addsOn} from "../engine/missed.js";
 import {day, ex} from "../data/splits.js";
-import {addProgram, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile, travelGear} from "../state.js";
+import {addProgram, trainOn, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile, travelGear} from "../state.js";
 import {MEM, num, PERSIST, r1, today, uid, wr} from "../util.js";
 import {audioOn, endRest, ex_isTimed, keepAwake, play, tap, toast, V} from "./view.js";
 
@@ -74,7 +74,7 @@ function useTemplate(id,activate){
   return addProgram(makeProgram(tp),activate);}
 ACT.adopt=function(_,id){
   var own=editSplit(id);
-  if(own)S.activeProgram=own.id;else own=useTemplate(id,true);
+  if(own)trainOn(own.id);else own=useTemplate(id,true);
   if(!own)return;
   /* Back to the program, now the active one, where it was chosen. */
   resetNav();V.tab="train";V.train="days";V.tdate=null;pushNav();V.train="plan";V.tplan="program";
@@ -272,6 +272,24 @@ function startGenerated(list,name){
   V.logIdx=0;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
   keepAwake(true);syncDraft();saveDB();render();}
 
+/* A workout done before, or one saved, done again today (3.73): the same exercises and as
+   many sets, in the same order and pairs; the weights are today's suggestions, not that
+   day's. Outside the plan, as any extra session: the plan's own day stays where it is. */
+function againOf(s){
+  return {name:s.dayName,entries:(s.entries||[]).filter(function(e){return (e.sets||[]).length;}).map(function(e){
+    var act=isActivity(e.name),p=JSON.parse(JSON.stringify(e.planned||{})),n=e.sets.filter(function(x){return !x.wu;}).length||1;
+    delete p.plan;
+    if(act)p={sets:1,lo:0,hi:0,min:num(e.sets[0].min)||30,km:num(e.sets[0].km)||0,rpe:num(e.sets[0].rpe)||6};
+    else{p.sets=n;if(!p.amrap&&!(num(p.lo)&&num(p.hi))){var held=ex_isTimed(e),d=doseFor(e.name);p.lo=held?40:d.lo;p.hi=held?40:d.hi;if(held)p.timed=true;}}
+    return {name:e.name,planned:p,rest:act?0:num(e.rest)||doseFor(e.name).rest,grp:e.grp||null};})};}
+function startAgain(o){
+  if(S.active||S.run||!o||!(o.entries||[]).length)return false;
+  audioOn();
+  S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,splitId:split().id,dayId:null,dayName:o.name,gen:true,
+    entries:o.entries.map(function(e){var act=isActivity(e.name);
+      return {name:e.name,exId:exIdOf(e.name),kind:kindOf(e.name),muscle:act?actMuscle(e.name)||"Cardio":muscleOf(e.name),planned:JSON.parse(JSON.stringify(e.planned)),rest:e.rest,grp:e.grp||null,alt:null,sets:[]};})};
+  V.logIdx=0;V.lvShut=false;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
+  keepAwake(true);syncDraft();saveDB();render();window.scrollTo(0,0);return true;}
 /* A workout started with nothing in it (3.72): a list to fill as you go. Outside the plan,
    like the one above, so the rotation is where it was. */
 function startEmpty(){
@@ -550,4 +568,4 @@ function addExercise(name){
     saveDB();closeSheet();toast(exName(name)+" "+t("added to")+" "+d.name+".");return;
   }
   saveDB();closeSheet();}
-export {addLive, startEmpty, liveEntry, startActivity, startGenerated, swapAlt, scaleItem, ACT, addExercise, askConfirm, askText, closeSheet, finishSession, openSheet, runAct, startDay, syncDraft, val};
+export {addLive, againOf, startAgain, startEmpty, liveEntry, startActivity, startGenerated, swapAlt, scaleItem, ACT, addExercise, askConfirm, askText, closeSheet, finishSession, openSheet, runAct, startDay, syncDraft, val};

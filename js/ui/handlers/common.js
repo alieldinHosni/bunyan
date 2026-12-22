@@ -60,6 +60,17 @@ function tidyGroups(list){
     var id=ended[g]?"g"+uid():g;ended[g]=1;
     for(var k=i;k<=e;k++)list[k].grp=e>i?id:null;
     i=e;}}
+/* Words to the phone's share sheet, or the clipboard where there is none. */
+function shareText(line){
+  if(navigator.share){navigator.share({title:"BUNYAN",text:line}).catch(function(){});return;}
+  /* writeText rejects asynchronously — a plain try/catch around it catches nothing,
+     so a blocked clipboard answered the tap with silence. */
+  var wrote=null;
+  try{wrote=navigator.clipboard&&navigator.clipboard.writeText(line);}catch(e){}
+  if(wrote&&wrote.then)
+    wrote.then(function(){toast(t("Copied. Paste it wherever you like."));},
+               function(){toast(t("Sharing is not available here."));});
+  else toast(t("Sharing is not available here."));}
 /* The program a builder control acts on: the one open in the builder, or the active
    one when Coach → Training → My program shows it inline. */
 function builderId(){
@@ -318,4 +329,4 @@ function ibPhoto(file){
   },function(){if(my===OCR&&V.sheet==="inbody"){ibStatus(t("The photo couldn't be read on this phone. Copy its text and paste it below."));ibOpenPaste();}});}
 /* The folded paste box, opened when the photo could not give the figures. */
 function ibOpenPaste(){var d=document.getElementById("ibPaste");if(d)d.open=true;}
-export {toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, tidyGroups, toPlan, topOfResults, withNotes};
+export {shareText, toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, tidyGroups, toPlan, topOfResults, withNotes};

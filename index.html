@@ -1601,7 +1601,8 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 .wkr-d.sel,.wkr-d.sel .wkr-w,.wkr-d.sel .wkr-n,.wkr-d.sel .wkr-t,.wkr-d.sel .wkr-sw{color:var(--onAccent)}
 .wkr-d.sel.today .wkr-n{box-shadow:inset 0 0 0 1.5px var(--onAccent)}
 .wkr-d.sel .wkr-m{box-shadow:inset 0 0 0 1.5px var(--onAccent)}
-.wkr-d.sel.done .wkr-m{background:var(--onAccent)}
+.wkr-d.sel.done .wkr-m{background:var(--ok);box-shadow:0 0 0 1.5px var(--onAccent)}
+.wkr-d.sel.miss .wkr-m{box-shadow:none}
 /* The chosen day, tapped again, unfolds what it holds under the row (railPeek). */
 .wkr-pk{display:grid;grid-template-rows:0fr;opacity:0;
   transition:grid-template-rows var(--m-cal) var(--e-cal),opacity calc(var(--m-cal) * .6) var(--e-cal)}
@@ -1709,6 +1710,7 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 .dbdot{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--accentHi)}
 .dbdot.t{background:var(--ok)}
 .dbday.sel .dbdot{background:var(--onAccent)}
+.dbday.sel .dbdot.t{background:var(--ok);box-shadow:0 0 0 1.5px var(--onAccent)}
 /* Training's month (views/train.js monthGrid): a planned day is a ring, inside its card. */
 .dbdot.p{width:6px;height:6px;border-radius:50%;background:none;box-shadow:inset 0 0 0 1.5px var(--accentHi)}
 .dbday.sel .dbdot.p{box-shadow:inset 0 0 0 1.5px var(--onAccent)}
@@ -5014,6 +5016,61 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .dchip.i .gl{width:15px;height:15px;color:var(--dim)}
 /* The rest and the log button together, held at the thumb while the sets scroll. */
 .sess .wkdock{position:sticky;bottom:max(var(--s3),env(safe-area-inset-bottom));z-index:3;display:grid;gap:var(--s2)}
+/* ---- a logged workout, looked back at (3.73, js/ui/daylog.js) ----------------------- */
+.dl-more{margin-inline-start:auto;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--surface);color:var(--text)}
+.dl-more .gl{width:20px;height:20px}
+.thero2-t:has(.dl-more){flex:1}
+.thero2-k .dl-more{margin-block:calc(-1 * var(--s2))}
+.dl-figs{display:flex;justify-content:space-between;gap:var(--s2)}
+.dl-figs>span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.dl-figs small{font-size:12px;color:var(--dim)}
+.dl-figs small{white-space:nowrap}
+.dl-figs b{display:flex;align-items:baseline;gap:3px;font-family:var(--display);font-size:19px;font-weight:800;white-space:nowrap}
+.dl-figs i{font-style:normal;font-size:12px;font-weight:600;color:var(--sub)}
+.dl-figs .gl{width:16px;height:16px;align-self:center;color:var(--gold)}
+.dl-strip{display:flex;gap:var(--s3);overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--s4));padding-inline:var(--s4)}
+.dl-strip::-webkit-scrollbar{display:none}
+.dl-x{flex:0 0 72px;display:flex;flex-direction:column;gap:var(--s1)}
+.dl-x small{font-size:12px;line-height:1.3;color:var(--sub);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.thero2.done .tbadge.done{background:var(--ok);color:var(--onOk)}
+.dl-also{display:flex;flex-direction:column}
+.dl-row{display:flex;align-items:center;gap:var(--s2);min-height:var(--hit);padding:0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:14px;text-align:start}
+.dl-row>span{margin-inline-start:auto;color:var(--sub);font-size:13px}
+.dl-row .gl{width:14px;height:14px;color:var(--dim)}
+.dl-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.dl-top{display:flex;align-items:flex-start;gap:var(--s2);margin-bottom:var(--s4);padding-inline-end:var(--hit)}
+.dl-top h2{margin:2px 0 0}
+.dl-body{display:flex;align-items:center;gap:var(--s4);margin:var(--s4) 0 var(--s2)}
+.dl-body .bmap{width:96px;height:auto;flex:none}
+.dl-body p{margin:0;font-size:14px;line-height:1.5;color:var(--sub)}
+.dl-ex{padding:var(--s3) 0;border-top:1px solid var(--border)}
+.dl-exh{display:flex;align-items:center;gap:var(--s3);width:100%;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:start}
+.dl-exh>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dl-exh b{font-size:16px;font-weight:700}
+.dl-exh small{font-size:13px;color:var(--sub)}
+.dl-exh small.dl-rec{display:flex;align-items:center;gap:var(--s1)}
+.dl-rec .gl{width:14px;height:14px;flex:none;color:var(--gold)}
+.dl-sets{list-style:none;margin:var(--s2) 0 0;padding:0}
+.dl-sets li{display:flex;align-items:center;gap:var(--s2);min-height:32px;font-size:15px;font-weight:600}
+.dl-sets em{width:24px;font-style:normal;font-size:13px;color:var(--dim);text-align:center}
+.dl-sets i{margin-inline-start:auto;font-style:normal;font-size:13px;font-weight:500;color:var(--sub)}
+.dl-sets .wu{color:var(--sub);font-weight:500}
+.dl-said,.dl-note{margin:var(--s3) 0 0;font-size:14px;color:var(--sub)}
+.dl-note{padding:var(--s3);border-radius:var(--r3);background:var(--surface);color:var(--text);white-space:pre-wrap}
+.dl-acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s4)}
+.dl-acts .btn{margin:0}
+.dl-sub{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--sub)}
+.dl-when{margin:2px 0 var(--s3)}
+.cal-foot{display:flex;flex-direction:column;gap:var(--s2);padding-bottom:var(--s3)}
+.cal-key{display:flex;justify-content:center;gap:var(--s4);margin:0;font-size:12px;color:var(--sub)}
+.cal-key span{display:inline-flex;align-items:center;gap:var(--s1)}
+.cal-key .dbdot{position:static}
+.cal-hist{margin-inline:var(--s2);display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-align:start}
+.cal-hist small{display:block;font-size:12.5px;font-weight:500;color:var(--sub)}
+.cal-hist .gl{width:16px;height:16px;color:var(--dim)}
+.dbdot.t{width:7px;height:7px}
+.dbdot.x{width:8px;height:8px;border-radius:0;
+  background:linear-gradient(45deg,transparent 40%,var(--danger) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,var(--danger) 40% 60%,transparent 60%)}
 /* ---- the workout as a list (3.72, js/ui/worklist.js) ----------------------------------
    Every exercise a card, the one being done open as a table. */
 .sess .vchip{margin-inline-start:auto}

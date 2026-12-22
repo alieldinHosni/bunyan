@@ -23,7 +23,7 @@ import {tourReset} from "../tour.js";
 import {clearCrashNotes} from "../crashnote.js";
 import {clearCrop, cropTo} from "../avcrop.js";
 import {alarmStart, keepAwake, toast, V} from "../view.js";
-import {fixLogsNow, readPlan, retargetNow, setDbLoad} from "./common.js";
+import {shareText, fixLogsNow, readPlan, retargetNow, setDbLoad} from "./common.js";
 import {has, key} from "./registry.js";
 
 /* The text of a backup, read and checked (js/schema.js checkBackup): {o, check}, or
@@ -206,18 +206,7 @@ function register(){
       +ws.sets+" "+t("sets")
       +(ws.prs.length?" · "+ws.prs.length+" "+t(ws.prs.length>1?"new records":"new record"):"")
       +" — BUNYAN";
-    if(navigator.share){
-      navigator.share({title:"BUNYAN",text:line}).catch(function(){});
-      return;}
-    /* writeText rejects asynchronously — a plain try/catch around it catches nothing,
-       so a blocked clipboard answered the tap with silence. */
-    var wrote=null;
-    try{wrote=navigator.clipboard&&navigator.clipboard.writeText(line);}catch(e){}
-    if(wrote&&wrote.then)
-      wrote.then(function(){toast(t("Copied. Paste it wherever you like."));},
-                 function(){toast(t("Sharing is not available here."));});
-    else toast(t("Sharing is not available here."));
-    return;});
+    shareText(line);return;});
   /* The code is copied straight from the field, folded away or not. Where the
      clipboard is refused, the field is opened and selected for a copy by hand. */
   key("copysn",function(){var t2=document.getElementById("sn");if(!t2)return;

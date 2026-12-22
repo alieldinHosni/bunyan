@@ -12,7 +12,7 @@
 import {rebalanceWeek} from "../coach/missed.js";
 import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
-import {S, split} from "../state.js";
+import {programSince, S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {dayMins} from "./blocks.js";
@@ -45,7 +45,7 @@ function missedNow(){
     if(ss.length){var ex=[];ss.forEach(function(s){ex=ex.concat(s.entries||[]);});
       return {date:iso,dayId:ss[0].dayId||"done",name:ss[0].dayName||"",ex:ex,done:true,load:loadOf(ex),mins:0};}
     var d=null;
-    if(iso<now)d=pinnedOn(sp,iso);
+    if(iso<now)d=iso>=programSince()?pinnedOn(sp,iso):null;
     else{var pl=planOn(sp,iso);d=pl.rest?null:pl.day;}
     if(!d||!d.ex.length)return {date:iso,dayId:null,name:"",ex:[],done:false,load:{},mins:0};
     var all=d.ex.concat(iso>=now?addsOn(iso,d.id):[]);

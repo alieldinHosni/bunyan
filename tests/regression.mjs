@@ -366,6 +366,51 @@ await test("An empty workout can be filled from what's recovered",async page=>{
   const r=await ev(page,"[S.active.id,S.active.entries.length>0,V.sheet]");
   eq(r,[id,true,null],"the same workout, filled");
 });
+/* 3.73: a logged workout looked back at (js/ui/daylog.js), from the calendar on. */
+const pastDb=()=>{const d=seed();d.sessions=[{id:"p1",date:iso(3),dayId:null,dayName:"Upper A",activeMs:47*6e4,entries:[
+    {name:"Barbell Bench Press - Medium Grip",muscle:"Chest",planned:{sets:3,lo:8,hi:12},rest:90,sets:[{w:40,r:10,wu:true},{w:60,r:10},{w:60,r:9}]},{name:"Pullups",muscle:"Back",planned:{sets:3,lo:6,hi:10},rest:90,sets:[{w:0,r:8}]}]},
+  {id:"p2",date:iso(3),dayId:null,dayName:"Running",activeMs:31*6e4,entries:[{name:"Running",muscle:"Cardio",planned:{sets:1},sets:[{w:0,r:0,min:31,km:5.2,rpe:6,kcal:300}]}]},
+  {id:"p0",date:iso(10),dayId:null,dayName:"Upper A",activeMs:40*6e4,entries:[{name:"Barbell Bench Press - Medium Grip",muscle:"Chest",sets:[{w:55,r:10}]}]}];return d;};
+const pickDay=async(page,d)=>{await tapTab(page,"train");await pause(page,400);await page.evaluate(async x=>{const V=(await import("/js/ui/view.js")).V;V.tdate=x;(await import("/js/ui/render.js")).render();},d);await pause(page,400);};
+await test("A past day: its workout on the card, its menu, and read in full; the day's other one under it",async page=>{
+  await pickDay(page,iso(3));
+  const c=await page.$eval(".thero2",e=>[e.dataset.state,e.querySelector(".dl-figs").textContent.replace(/\s+/g," "),e.querySelectorAll(".dl-x").length,e.querySelectorAll(".dl-row").length]);
+  eq([c[0],c[2],c[3]],["done",2,1],"done, two exercises pictured, the run under it");
+  if(!/47/.test(c[1])||!/1,812/.test(c[1])||!/Sets ?3/.test(c[1])||!/Records ?1/.test(c[1]))throw new Error("figures: "+c[1]);
+  await page.tap(".thero2 [data-sessview]");await pause(page,500);
+  eq(await page.$$eval("#sheet .dl-sets li",a=>a.map(x=>x.textContent.replace(/\s+/g," ").trim())),["W40 kg × 10","160 kg × 10","260 kg × 9","1BW × 8"],"every set, the warm-up apart");
+  if(await page.$("#sheet input"))throw new Error("reading it can change it");
+  await page.tap("#sheet [data-sessmenu]");await pause(page,500);
+  eq(await page.$$eval("#sheet .item",a=>a.length),6);
+  await page.tap("#sheet [data-sesskeep]");await pause(page,400);
+  eq(await ev(page,"[S.savedW.length,S.savedW[0].entries.map(e=>e.planned.sets)]"),[1,[2,1]],"kept as it was done");
+  await page.tap("#sheet [data-sessname]");await pause(page,400);await page.fill("#sheet input","Heavy push");await page.tap("#sheet [data-asksave], #sheet .btn:not(.g)");await pause(page,500);
+  eq(await ev(page,"S.sessions.find(s=>s.id==='p1').dayName"),"Heavy push");
+},{db:pastDb()});
+await test("Do it again: the same exercises today at today's weights, outside the plan; saved ones start from Another session",async page=>{
+  await pickDay(page,iso(3));await page.tap(".thero2 [data-sessmenu]");await pause(page,400);
+  await page.tap("#sheet [data-sesskeep]");await pause(page,300);await page.tap("#sheet [data-sessagain]");await pause(page,600);
+  eq(await ev(page,"[S.active.dayId,S.active.dayName,S.active.entries.map(e=>[e.name,e.planned.sets,e.sets.length]),V.draft.w>=60,S.sessions.length]"),
+    [null,"Upper A",[["Barbell Bench Press - Medium Grip",2,0],["Pullups",1,0]],true,3]);
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.active=null;(await import("/js/ui/actions.js")).openSheet("another");});await pause(page,500);
+  await page.tap("#sheet [data-savedgo]");await pause(page,500);
+  eq(await ev(page,"[S.active.entries.length,V.sheet]"),[2,null]);
+},{db:pastDb(),prefs:{nowarm:true}});
+await test("Calendar: done, planned and missed say the same in the week, the month and the card; nothing is missed before the program began; history a tap away",async page=>{
+  const wds=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,sp=st.split();sp.schedule="week";
+    sp.days.filter(d=>d.ex.length).forEach((d,i)=>d.wd=i===0?[1,2,3,4,5,6,7]:[]);S.progSince={id:S.activeProgram,date:""};st.saveDB();return 1;});
+  await page.evaluate(async d=>{(await import("/js/state.js")).S.progSince.date=d;},iso(5));
+  await pickDay(page,iso(4));
+  eq(await page.$eval('.wkr-d[data-wkday="'+iso(4)+'"]',e=>e.classList.contains("miss")),true,"week");
+  eq(await page.$eval(".thero2 .klabel",e=>e.textContent),"Missed","card");
+  if(!(await page.$('.thero2 [data-pastday^="'+iso(4)+'|"]')))throw new Error("no way to log it");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tcal=true;V.cal=0;(await import("/js/ui/render.js")).render();});await pause(page,600);
+  const dot=async d=>page.evaluate(d=>{const e=document.querySelector('.wkr .dbday[data-dpick="'+d+'"]');return !e?"other month":(e.querySelector(".dbdot")||{className:""}).className;},d);
+  for(const [d,w] of [[iso(4),"dbdot x"],[iso(3),"dbdot t"],[iso(7),""]]){const g=await dot(d);if(g!=="other month")eq(g,w,"month, "+d);}
+  await pickDay(page,iso(7));eq(await page.$eval(".thero2 .klabel",e=>e.textContent),"No session","before the program: not missed");
+  await page.evaluate(()=>document.querySelector(".cal-hist").click());await pause(page,500);
+  eq([await ev(page,"V.tab+V.phist"),await page.$$eval("[data-sessview]",a=>a.length>0||document.querySelector("h1").textContent==="History")],["progresstrue",true]);
+},{db:pastDb()});
 await test("invalid set values are rejected",async page=>{
   await startWorkout(page);
   for(const [w,r] of [["-20","5"],["99999","8"],["60","1000"],["60","0"]]){
@@ -4732,7 +4777,7 @@ await test("A missed day: moved to a free day with rest either side, or its key 
     else{const d=Sp.day("Push",PUSH);d.wd=wd(1);days.push(d);const l=Sp.day("Legs",LEGS);l.wd=wd(3);days.push(l);}
     const p=st.makeProgram({id:"miss",name:"Mine",days:days});p.schedule="week";
     days.forEach((d,i)=>{p.days[i].wd=d.wd;});
-    S.programs=[p];S.activeProgram=p.id;S.sessions=[];S.daySwap={};delete S.dayAdd;delete S.missedDone;S.profile.mins=90;st.saveDB();
+    S.programs=[p];S.activeProgram=p.id;S.progSince={id:p.id,date:add(-30)};S.sessions=[];S.daySwap={};delete S.dayAdd;delete S.missedDone;S.profile.mins=90;st.saveDB();
     const V=(await import("/js/ui/view.js")).V;V.assess=false;V.tab="train";V.train="days";V.tdate=null;(await import("/js/ui/render.js")).render();},full);
   await setUp(false);await pause(page,300);
   const c1=await page.textContent('#app');
@@ -4777,7 +4822,7 @@ await test("A missed day that fits nowhere (owner, 9 Nov): Skip, log it, or Adju
     else{const d=Sp.day("Push",PUSH);d.wd=wd(1);days.push(d);const l=Sp.day("Legs",LEGS);l.wd=wd(3);days.push(l);}
     const p=st.makeProgram({id:"miss",name:"Mine",days:days});p.schedule="week";
     days.forEach((d,i)=>{p.days[i].wd=d.wd;});
-    S.programs=[p];S.activeProgram=p.id;S.sessions=[];S.daySwap={};delete S.dayAdd;delete S.missedDone;S.profile.mins=full==="tight"?20:90;st.saveDB();
+    S.programs=[p];S.activeProgram=p.id;S.progSince={id:p.id,date:add(-30)};S.sessions=[];S.daySwap={};delete S.dayAdd;delete S.missedDone;S.profile.mins=full==="tight"?20:90;st.saveDB();
     const V=(await import("/js/ui/view.js")).V;V.assess=false;V.tab="train";V.train="days";V.tdate=null;(await import("/js/ui/render.js")).render();},full);
   await setUp("tight");await pause(page,300);
   const txt=await page.textContent('.reco');
@@ -5625,7 +5670,7 @@ async function todayState(page,state){
       const days=[Sp.day("Pull",PULL)],wd=n=>[Sc.isoWeekday(add(n))];days[0].wd=wd(-1);
       const d=Sp.day("Push",PUSH);d.wd=wd(1);days.push(d);const l=Sp.day("Legs",LEGS);l.wd=wd(3);days.push(l);
       const p=st.makeProgram({id:"miss",name:"Mine",days});p.schedule="week";days.forEach((d,i)=>{p.days[i].wd=d.wd;});
-      s.programs=[p];s.activeProgram=p.id;s.daySwap={};delete s.dayAdd;delete s.missedDone;s.profile.mins=90;
+      s.programs=[p];s.activeProgram=p.id;s.progSince={id:p.id,date:add(-30)};s.daySwap={};delete s.dayAdd;delete s.missedDone;s.profile.mins=90;
       /* "all": the seed's log kept (its lighter week due) and no weigh-in for weeks, so every prompt wants a place. */
       if(state==="all"){s.body=[];}else{s.sessions=[];await calm();}}
     if(state==="none"){s.programs=[st.makeProgram({id:"empty",name:"PPL",days:[]})];s.activeProgram="empty";await calm();}
@@ -5641,7 +5686,7 @@ async function todayState(page,state){
     await new Promise(r=>setTimeout(r,300));
     return (await import("/js/engine/head.js")).todayPlan();},state).then(tp=>({state:tp.state,line:tp.line&&tp.line.id,other:tp.other&&tp.other.id,house:tp.house&&tp.house.id}));}
 /* The card's main action, the selector each state draws it with. */
-const TODAY_MAIN={train:"[data-startday]",plain:"[data-startday]",light:"[data-startday]",rest:"[data-startday]",done:"[data-openday]",
+const TODAY_MAIN={train:"[data-startday]",plain:"[data-startday]",light:"[data-startday]",rest:"[data-startday]",done:"[data-sessview]",
   resume:"[data-continue]",missed:'[data-missdo="move"]',none:'[data-csec="train"]',setupday:'[data-k="lead:setup"] [data-setup]',setup:"[data-setup]"};
 /* Where a box is on the screen: fully inside the viewport, above the dock. */
 const fullyIn=(page,sel)=>page.$eval(sel,e=>{const r=e.getBoundingClientRect(),nav=document.getElementById("nav"),top=nav?nav.getBoundingClientRect().top:innerHeight;
@@ -5712,7 +5757,7 @@ await test("Today card: every state — a training day, nothing leading, a light
          train keeps the session and asks for the assessment in the line. */
       const ck=await page.evaluate(()=>{const c=document.querySelector('#app [data-k="today"]');
         return {startday:!!c.querySelector("[data-startday]"),another:!!c.querySelector("[data-another]"),meta:c.querySelector(".thero2-m").textContent,
-          next:!!c.querySelector(".tdc-next"),view:(c.querySelector("[data-openday]")||{}).className||"",setupLine:!!c.querySelector('[data-k="lead:setup"] [data-setup]'),
+          next:!!c.querySelector(".tdc-next"),view:(c.querySelector("[data-sessview]")||{}).className||"",setupLine:!!c.querySelector('[data-k="lead:setup"] [data-setup]'),
           acts:c.querySelectorAll("button:not(.thero2-swap):not(.tdc-fuel):not(.tdc-fuel-x)").length};});
       if(state==="missed")eq([ck.startday,ck.another,/^(Next|التالي) /.test(ck.meta),ck.acts],[false,false,true,3],"missed on a rest day: Move it, log it and Skip only (and Change), what is next under the name");
       /* 21 Dec (owner: the card "scattered … AI text"): what is next is the line under the name, no "Recover.", no separate Next up line. */
@@ -5722,7 +5767,7 @@ await test("Today card: every state — a training day, nothing leading, a light
       if(lang==="en"&&w===390){
         await page.$eval(sel,e=>e.click());await pause(page,700);
         const got=await page.evaluate(async state=>{const st=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V,s=st.S;
-          return state==="done"?V.sheet==="dayview":state==="resume"?!!s.active&&V.train!=="hub"&&!!document.querySelector(".sess"):state==="missed"?Object.keys(s.daySwap||{}).length===1
+          return state==="done"?V.sheet==="sessview":state==="resume"?!!s.active&&V.train!=="hub"&&!!document.querySelector(".sess"):state==="missed"?Object.keys(s.daySwap||{}).length===1
             :state==="none"?V.train==="plan":state==="setup"||state==="setupday"?!!V.assess
             /* Start: since WP-3 its tap opens How do you feel today?, the workout's first step. */
             :(V.sheet==="ready"&&!s.active)||(!!s.active&&!!document.querySelector(".sess"));},state);
@@ -6758,7 +6803,7 @@ await test("Tomorrow follows today, live, in a rotation as on weekdays: today ch
     if(week){p.schedule="week";p.days[0].wd=[wd(0)];p.days[1].wd=[wd(1)];p.days[2].wd=[wd(3)];S.sessions=[];}
     else{const ss=(n,d)=>({id:"r"+n,date:add(n),dayId:d.id,dayName:d.name,entries:d.ex.map(e=>({name:e.name,sets:[{w:60,r:8},{w:60,r:8}]}))});
       S.sessions=[ss(-2,p.days[2]),ss(-3,p.days[1]),ss(-4,p.days[0])];}
-    S.programs=[p];S.activeProgram=p.id;S.daySwap={[U.today()]:p.days[1].id};delete S.missedDone;st.saveDB();
+    S.programs=[p];S.activeProgram=p.id;S.progSince={id:p.id,date:add(-30)};S.daySwap={[U.today()]:p.days[1].id};delete S.missedDone;st.saveDB();
     const V=(await import("/js/ui/view.js")).V;V.assess=false;V.tab="train";V.train="days";V.tdate=null;(await import("/js/ui/render.js")).render();},week);
   await setUp(false);await pause(page,300);
   if(!/Your rotation follows on from Pull: tomorrow is Legs\./.test(await page.textContent('#app')))throw new Error("rotation: tomorrow not said: "+(await page.textContent('.thero2')));
@@ -6794,7 +6839,7 @@ await test("Training calendar: the week rail opens to the month inside its own c
   await page.tap('.wkr [data-dpick="'+past+'"]');await pause(page,700);
   eq(await page.evaluate(async()=>[(await import("/js/ui/view.js")).V.tdate,document.querySelector(".wkr").classList.contains("open"),
     !!document.querySelector('.wkr [data-wkday="'+(await import("/js/ui/view.js")).V.tdate+'"].sel')]),[past,false,true],"the day picked, the month folded back, its week on the rail");
-  if(!(await page.$('.thero2 [data-openday="'+past+'"]')))throw new Error("its session is not offered below");
+  if(!(await page.$('.thero2 [data-sessview]')))throw new Error("its session is not offered below");
 },{prefs:{anim:true}});
 await test("Training's week rail: words for the days, the pill glides to the day tapped, weeks page and swipe, marks for done, planned and moved",async page=>{
   const iso=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),sc=await import("/js/engine/schedule.js");

@@ -81,8 +81,8 @@ function monthGrid(sel,monthOffset,future,mark){
   for(var i=0;i<first;i++)h+='<div></div>';
   for(var d=1;d<=days;d++){
     var iso=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
-    var mk=marks[iso]||0, trained=mk&TRAINED, ate=mk&ATE, own=mark?mark(iso):null, plan=false;
-    if(own){trained=!!own.t;ate=false;plan=!own.t&&!!own.p;}
+    var mk=marks[iso]||0, trained=mk&TRAINED, ate=mk&ATE, own=mark?mark(iso):null, plan=false, miss=false;
+    if(own){trained=!!own.t;ate=false;plan=!own.t&&!!own.p;miss=!own.t&&!!own.m;}
     var cls="dbday";
     if(trained)cls+=" trained";
     if(iso===now)cls+=" today";
@@ -93,7 +93,7 @@ function monthGrid(sel,monthOffset,future,mark){
      +' aria-label="'+esc(own&&own.lbl?own.lbl:dfmt(new Date(iso+"T00:00:00"),{weekday:"long",day:"numeric",month:"long"})
      +(trained?", "+t("trained"):"")+(ate?", "+t("food logged"):""))+'"'
      +(iso===sel?' aria-current="date"':'')+'>'+d
-     +(trained||ate||plan?'<span class="dbdot'+(trained?' t':plan?' p':'')+'" aria-hidden="true"></span>':'')+'</button>';}
+     +(trained||ate||plan||miss?'<span class="dbdot'+(trained?' t':plan?' p':miss?' x':'')+'" aria-hidden="true"></span>':'')+'</button>';}
   return h+'</div></div>';
 }
 

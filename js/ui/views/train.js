@@ -3,6 +3,7 @@
    run or a match, weigh in. Everything that is planning (the program's days, other
    programs, templates, imports, the library) is drawn here too but shown in Coach →
    Training (js/ui/views/coach.js), which calls the pieces exported at the foot. */
+import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, muscleRail} from "../exfilters.js";
 import {covCard, dayFig, dayWords, progFig} from "../planfig.js";
 import {hb} from "../haptic.js";
@@ -14,7 +15,7 @@ import {GOALS} from "../../data/goals.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
 import {groupLabel, vLogger} from "./session.js";
 import {vFinish} from "./finish.js";
-import {allSplits, dayOf, dayRec, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
+import {programSince, allSplits, dayOf, dayRec, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
 import {conformProgram, familiar, SPLIT_LEVEL, splitCandidates} from "../../engine/plan.js";
 import {rulesFor} from "../../engine/conditions.js";
 import {gaps} from "../../engine/coverage.js";
@@ -134,6 +135,7 @@ function missedCard(iso,m){
    wants (rest, and when the plan picks up). The one thing worth leading the day with is one line inside it, with its one
    button, not a card of its own. Another day picked on the week below is drawn in the
    same card, without the line. */
+var CROSS='<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 var CHECK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 /* Figures in a line of text, each in .num, so bidi leaves them where they are. */
 function nums(x){return esc(x).replace(/&#?\w+;|[0-9٠-٩][0-9٠-٩.,:]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
@@ -206,7 +208,7 @@ function otherCard(c,iso){
   return "";}
 function todayCard(sp,tp){
   if(tp.state==="setup")return setupCard();
-  var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false;
+  var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false,body="",menu="";
   if(tp.state==="resume"){
     var a=S.active,pos=Math.min(+a.idx||0,a.entries.length-1)+1;
     label=t("Workout in progress");name=planName(a.dayName);live=true;
@@ -215,12 +217,23 @@ function todayCard(sp,tp){
   else if(tp.state==="done"){
     var sv=p.session;badge=CHECK;
     label=now?t("Done today"):t("Completed");name=planName(p.name);
-    meta=(sv.mins?nums(sv.mins+' '+t("min"))+' · ':'')+exCount(sv.entries.filter(function(e){return (e.sets||[]).length;}).length);
+    var sf=sessFacts(sv),also=S.sessions.filter(function(x){return x.date===iso&&x!==sv;});
+    meta=exCount(sf.ex)+(sv.past?' · '+esc(t("logged afterwards")):'');
+    /* The workout itself, as it was (3.73, js/ui/daylog.js): its figures, its exercises in
+       pictures, and ⋯ for what can be done with it. */
+    body=figs(sv,sf)+sessStrip(sv);
+    menu='<button class="dl-more" data-sessmenu="'+esc(sv.id)+'" aria-label="'+esc(t("Workout options"))+'">'+glyph("more")+'</button>';
     /* Quiet: the next session is the message (WP-2 review). */
-    cta='<button class="btn g" data-openday="'+iso+'">'+esc(t("View session"))+'</button>';
+    cta='<button class="btn g" data-sessview="'+esc(sv.id)+'">'+esc(t("View workout"))+'</button>'+(also.length?'<div class="dl-also">'+also.map(sessRow).join("")+'</div>':'');
     /* Another session the same day, on the go (owner, 27 Oct): any day of the program,
        or a run, a class, a sport. */
     if(now)more='<button class="thero2-add" data-another="1"><span aria-hidden="true">+</span> '+esc(t("Start another session"))+'</button>';}
+  /* A workout the plan had there and nothing was logged for: said as the ✕ above it says. */
+  else if(tp.state==="past"&&missedOn(sp,iso)){
+    var md=missedOn(sp,iso);badge=CROSS;label=t("Missed");name=planName(md.name);
+    meta=esc(t("Planned, and nothing was logged."));ex=exLine(md.ex);
+    cta='<button class="btn g" data-pastday="'+iso+'|'+esc(md.id)+'">'+esc(t("I trained it: log it"))+'</button>';
+    more='<button class="thero2-add" data-logpast="'+iso+'"><span aria-hidden="true">+</span> '+esc(t("Log a different workout"))+'</button>';}
   else if(tp.state==="past"||tp.state==="none"){
     rest=tp.state==="past";badge=rest?MOON:DUMBBELL;
     label=rest?t("No session"):t("Nothing planned");
@@ -266,9 +279,9 @@ function todayCard(sp,tp){
    +'<div class="thero2-top">'+(fig||'<span class="tbadge'+(rest?' rest':'')+(tp.state==="done"?' done':'')+'" aria-hidden="true">'+badge+'</span>')
    /* Change sits beside the day's label, in the text, not over the rider (owner, 3 Nov:
       "the change button is hiding the cool figure"). */
-   +'<div class="thero2-t"><div class="thero2-k">'+(label?'<span class="klabel">'+esc(label)+'</span>':'')+swap+'</div>'
+   +'<div class="thero2-t"><div class="thero2-k">'+(label?'<span class="klabel">'+esc(label)+'</span>':'')+swap+menu+'</div>'
    +'<div class="thero2-n">'+esc(name)+'</div>'
-   +'<div class="thero2-m">'+meta+'</div>'+ex+'</div></div>'
+   +'<div class="thero2-m">'+meta+'</div>'+ex+'</div></div>'+body
    +(now&&!simple()?statusLines(tp):'')
    +(tp.state==="done"?nextLine(tp.next,iso):'')
    +cta+more+(now&&!simple()?(foodSig(tp.line)?'':leadLine(tp.line,iso))+foodNote(tp):'')+'</div>';}
@@ -454,11 +467,14 @@ function shortWord(name){
   /* "Full Body A" → "Full A", "Upper B" stays: the letter tells the sessions apart. */
   if(w.length>2&&/^([A-F]|[أبجدهـو])$/.test(w[w.length-1]))return w[0]+" "+w[w.length-1];
   return w.length>2?w.slice(0,2).join(" "):w.join(" ");}
+/* The weekday's workout that went by without a session, once the program was being trained
+   (state.js programSince): what the week, the month and the day's card all call missed. */
+function missedOn(sp,iso){return sp.schedule==="week"&&iso<today()&&iso>=programSince()?pinnedOn(sp,iso):null;}
 function railDay(sp,iso,now){
   var d=dayState(sp,iso),p=d.p,x={st:d.st,lbl:d.lbl,word:"",mark:""};
   if(d.st==="done"){x.mark="done";x.word=planName(p.name||(p.session&&p.session.dayName)||t("Workout"));}
   else if(d.st==="plan"){x.mark=sp.schedule!=="week"&&iso>now?"proj":"plan";x.word=planName(p.name);}
-  else if(d.st==="past"){var pd=sp.schedule==="week"?pinnedOn(sp,iso):null;
+  else if(d.st==="past"){var pd=missedOn(sp,iso);
     if(pd&&pd.ex.length){x.mark="miss";x.word=planName(pd.name);x.lbl+=", "+t("missed");}else x.word="—";}
   else x.word="—";
   x.swap=!!(S.daySwap&&S.daySwap[iso]&&iso>=now);
@@ -537,8 +553,16 @@ function weekRail(sp,sel){
    +'<div class="wkr-pk" id="wkr-pk"'+(peek?'':' inert aria-hidden="true"')+'><div class="wkr-pk-in">'+(idx<0?'':railPeek(sp,sel,now))+'</div></div>'
    +'</div></div>'
    +'<div class="dbfold'+(open?' open':'')+'"'+(open?'':' inert aria-hidden="true"')+'><div class="dbfold-in">'
-   +monthGrid(sel,V.cal,true,function(iso){var x=railDay(sp,iso,now);return {t:x.mark==="done",p:x.mark==="plan"||x.mark==="proj",lbl:x.lbl};})
-   +'</div></div></section>';}
+   +monthGrid(sel,V.cal,true,function(iso){var x=railDay(sp,iso,now);return {t:x.mark==="done",p:x.mark==="plan"||x.mark==="proj",m:x.mark==="miss",lbl:x.lbl};})
+   +calFoot()+'</div></div></section>';}
+/* Under the month: what the marks say, what this month holds, and the way to every
+   workout logged (Progress → History). */
+function calFoot(){
+  var b=new Date();b.setDate(1);b.setMonth(b.getMonth()+(+V.cal||0));
+  var mo=b.getFullYear()+"-"+String(b.getMonth()+1).padStart(2,"0"),n=(S.sessions||[]).filter(function(s){return s.date.slice(0,7)===mo;}).length,all=(S.sessions||[]).length;
+  return '<div class="cal-foot"><p class="cal-key"><span><i class="dbdot t"></i>'+esc(t("Done"))+'</span><span><i class="dbdot p"></i>'+esc(t("Planned"))+'</span><span><i class="dbdot x"></i>'+esc(t("Missed"))+'</span></p>'
+   +(all?'<button class="cal-hist" data-phist="1"><span>'+esc(t("Past workouts"))+'<small>'+esc(t("{n} this month · {m} in all")).replace("{n}",'<span class="num">'+n+'</span>').replace("{m}",'<span class="num">'+all+'</span>')+'</small></span>'+glyph("chev","flip")+'</button>':'')+'</div>';}
+
 
 /* Coach → Training → Programs: a new one from scratch, one brought in from a coach's
    PDF, every program you own, and the templates. (Letting Bunyan build it is Coach AI's
