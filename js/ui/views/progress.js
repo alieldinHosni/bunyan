@@ -40,7 +40,7 @@ import {bodySvg, bodyView} from "../../data/bodymap.js";
 import {backArrow} from "../nav.js";
 import {phead} from "../phead.js";
 import {isoWeekday, wdName, weekDates, weekOrder, weekStart, weekStartOf, addDays} from "../../engine/schedule.js";
-import {muscleStatus, readyOn} from "../../engine/recovery.js";
+import {lastWork, muscleStatus, nextWorkout} from "../../engine/recovery.js";
 import {split} from "../../state.js";
 import {OPL_NAME, trendSays} from "../facts.js";
 import {photoList} from "../photos.js";
@@ -345,34 +345,59 @@ var RGROUP=[["Push",["Chest","Shoulders","Triceps"]],["Pull",["Back","Biceps","F
 var RFRAME={Chest:["f","upper"],Back:["b","upper"],Shoulders:["f","upper"],Biceps:["f","upper"],Triceps:["b","upper"],Forearms:["f","upper"],
   Core:["f","upper"],Quads:["f","legs"],Hamstrings:["b","legs"],Glutes:["b","legs"],Calves:["b","legs"],Adductors:["f","legs"]};
 function mfig(m,cls){var f=RFRAME[m]||["f","upper"],lit={};lit[m]="p";return bodyView(lit,f[0],f[1],"",cls||"pgrc-f");}
-/* The body as a fatigue map: a muscle shaded by how far it is from recovered (none: ready),
-   in the warning colour (.pgrc-map), front and back. */
-function fatigueMap(all){var lit={};all.forEach(function(x){if(x.pct<100)lit[x.m]=Math.max(.2,(100-x.pct)/100);});
-  return '<div class="pgrc-map" aria-hidden="true">'+bodyView(lit,"f","","","pgrc-mb")+bodyView(lit,"b","","","pgrc-mb")+'</div>';}
-function rtone(p){return p>=100?"ok":p>=75?"mid":"low";}
+/* Muscle recovery (3.64; 3.70, owner, 23 Dec: "make sure it's useful, accurate … actually
+   change based on the load"). It answers what the page is opened for: is my body ready
+   for my next workout, and what is holding it back. The figure is always lit: ready
+   muscles in green, recovering ones in the warning colour by how much is left, and one
+   not trained for two weeks left grey, since "100% recovered" there means it is waiting
+   for work, not that all is well. One model throughout (js/engine/recovery.js): the same
+   percentages the week rail, Change workout and Quick workout go by. */
+var IDLE=14;
+function agoDays(iso){return Math.round((Date.parse(today()+"T00:00:00Z")-Date.parse(iso+"T00:00:00Z"))/864e5);}
 function recov(){
-  var now=today(),sp=split(),st={list:[]},map={};try{st=muscleStatus(sp,now);}catch(e){}
+  var st={list:[]},map={},lw={},nx=null;try{st=muscleStatus(split(),today());lw=lastWork();nx=nextWorkout(split());}catch(e){}
   st.list.forEach(function(x){map[x.m]=x;});
-  var all=[];RGROUP.forEach(function(g){g[1].forEach(function(m){all.push({m:m,pct:map[m]?map[m].pct:100,ready:map[m]?map[m].ready:null});});});
-  var avg=Math.round(all.reduce(function(a,x){return a+x.pct;},0)/all.length/5)*5;
-  return {all:all,avg:avg};}
-function lastOn(m){for(var i=0;i<S.sessions.length;i++){var s=S.sessions[i];
-  if(s.entries.some(function(e){return e.muscle===m&&(e.sets||[]).some(function(x){return !x.wu;});}))return s.date;}return null;}
-function pill(p){return '<span class="pgrc-p num '+(p>=100?'ok':p>=75?'mid':'low')+'">'+p+'%</span>';}
+  var all=[];RGROUP.forEach(function(g){g[1].forEach(function(m){var w=lw[m]||null,x=map[m];
+    all.push({m:m,pct:x?x.pct:100,ready:x?x.ready:null,w:w,st:x?"rec":w&&agoDays(w.d)<IDLE?"ok":"idle"});});});
+  return {all:all,next:nx};}
+function recMap(all){
+  var lit={};all.forEach(function(x){if(x.st==="rec")lit[x.m]=Math.max(.2,(100-x.pct)/100);else if(x.st==="ok")lit[x.m]="p";});
+  return '<div class="pgrc-map" aria-hidden="true">'+bodyView(lit,"f","","","pgrc-mb")+bodyView(lit,"b","","","pgrc-mb")+'</div>';}
+function rtone(x){return x.st==="ok"?"ok":x.st==="idle"?"idle":x.pct>=65?"mid":"low";}
+function pill(x){return '<span class="pgrc-p num '+rtone(x)+'">'+(x.st==="idle"?esc(t("Rested")):(x.st==="rec"?"≈":"")+x.pct+"%")+'</span>';}
+function dayWord(iso){var n=-agoDays(iso);return n===0?t("today"):n===1?t("tomorrow"):dfmt(new Date(iso+"T00:00:00"),{weekday:"long"});}
+function mList(ms){var a=ms.map(function(m){return tm(m).trim().toLowerCase();}),ar=S.prefs.lang==="ar",
+  x=a.length<2?a.join(""):a.slice(0,-1).join(ar?"، ":", ")+(ar?" و":" "+t("and")+" ")+a[a.length-1];return x.charAt(0).toUpperCase()+x.slice(1);}
+/* What each muscle did last and when it is back: the reason behind its percentage. */
+function recWhy(x){
+  if(!x.w)return t("Not trained yet");
+  var n=agoDays(x.w.d),k=r1(x.w.sets),d=n===0?t("today"):n===1?t("yesterday"):ago(x.w.d);
+  var did=x.w.helped?t("Helped with other lifts {d}").replace("{d}",d):t(k===1?"1 hard set {d}":"{n} hard sets {d}").replace("{n}",k).replace("{d}",d);
+  return x.st==="rec"&&x.ready?did+" · "+t("fully back {d}").replace("{d}",dayWord(x.ready)):n>=IDLE?t("Last trained {d}").replace("{d}",d):did;}
 function recoveryCard(){
-  var R=recov(),open=!!(V.fold&&V.fold.pgrc),C=2*Math.PI*26;
-  var show=R.all.slice().sort(function(a,b){return a.pct-b.pct;}).slice(0,5);
+  var R=recov(),open=!!(V.fold&&V.fold.pgrc),C=2*Math.PI*26,nx=R.next;
+  var rec=R.all.filter(function(x){return x.st==="rec";}).sort(function(a,b){return a.pct-b.pct;}),idle=R.all.filter(function(x){return x.st==="idle";});
+  var last=R.all.reduce(function(a,x){return x.w&&x.w.d>a?x.w.d:a;},""),off=last?agoDays(last):null,h1,sub="";
+  var nm=nx?planName(nx.day.name):"";
+  if(off==null){h1=t("Nothing logged yet");sub=t("Log a workout and each muscle's recovery shows here.");}
+  else if(nx&&nx.soon){h1=t("{d} is too soon for {w}").replace("{d}",dayWord(nx.date)).replace("{w}",nm);h1=h1.charAt(0).toUpperCase()+h1.slice(1);
+    sub=t("{m}: still recovering.").replace("{m}",mList(nx.tired.slice(0,4)));}
+  else if(off>=IDLE){h1=t("Rested, and ready to go again");sub=t("{n} days since your last workout.").replace("{n}",off)+(nx?" "+t("{w} is next, {d}.").replace("{w}",nm).replace("{d}",dayWord(nx.date)):"");}
+  else if(nx){h1=t("Ready for {w}").replace("{w}",nm);var w=dayWord(nx.date);sub=w.charAt(0).toUpperCase()+w.slice(1)+(nx.tired.length||nx.ready<100?" · "+t("not every muscle is fully back, but it has had its day of rest"):"");}
+  else h1=t(rec.length?"{n} muscles recovering":"Every muscle is ready").replace("{n}",rec.length);
   var h=lbl(t("Muscle recovery"))
-   +'<div class="pgcard pgrc"><div class="pgrc-h"><p class="pgnote">'+esc(t("Which muscles are ready to train."))+'</p>'
-   +'<span class="pgrc-ring" role="img" aria-label="'+esc(t("Overall")+" "+R.avg+"%")+'"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="t" cx="30" cy="30" r="26"/>'
-   +'<circle class="a'+(R.avg>=100?' ok':R.avg>=75?' mid':' low')+'" cx="30" cy="30" r="26" stroke-dasharray="'+(C*R.avg/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 30 30)"/></svg><b class="num">'+R.avg+'%</b></span></div>'
-   +fatigueMap(R.all)
-   +'<div class="pgrc-row">'+show.map(function(x){return '<span class="pgrc-m '+rtone(x.pct)+'" aria-label="'+esc(tm(x.m).trim()+" "+x.pct+"%")+'">'+mfig(x.m)+'<small>'+esc(tm(x.m).trim())+'</small>'+pill(x.pct)+'</span>';}).join("")+'</div>'
-   +'<div class="pgrc-all fold'+(open?' open':'')+'"><button class="pgrc-s" data-fold="pgrc" aria-expanded="'+open+'"><span>'+esc(t("See all"))+'</span>'+glyph("chev","fold-chev")+'</button><div class="fold-body">'
-   +RGROUP.map(function(g){return '<h4>'+esc(t(g[0]))+'</h4><ul>'+g[1].map(function(m){var x=R.all.filter(function(y){return y.m===m;})[0],ld=lastOn(m);
-      return '<li class="'+rtone(x.pct)+'">'+mfig(m,"pgrc-f2")+'<span class="pgrc-t"><b>'+esc(tm(m).trim())+'</b><small>'+esc(x.pct<100&&x.ready?t("Ready {d}").replace("{d}",dfmt(new Date(x.ready+"T00:00:00"),{weekday:"long"})):ld?t("Last trained {d}").replace("{d}",ago(ld)):t("Not trained lately"))+'</small></span>'+pill(x.pct)+'</li>';}).join("")+'</ul>';}).join("")
-   +'<p class="pgnote">'+esc(t("An estimate from the sets you logged and a day of rest between sessions on the same muscles, in steps of 25%."))+' '
-   +esc(t("It does not know your sleep or how a set felt: how you feel decides."))+'</p></div></div></div>';
+   +'<div class="pgcard pgrc"><div class="pgrc-h"><div><b class="pgrc-t1">'+esc(h1)+'</b>'+(sub?'<p class="pgnote">'+esc(sub)+'</p>':'')+'</div>'
+   +(nx&&off!=null?'<span class="pgrc-ring" role="img" aria-label="'+esc(nm+" "+nx.ready+"%")+'"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="t" cx="30" cy="30" r="26"/>'
+    +'<circle class="a '+(nx.soon?'low':nx.ready<100?'mid':'ok')+'" cx="30" cy="30" r="26" stroke-dasharray="'+(C*nx.ready/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 30 30)"/></svg><b class="num">'+nx.ready+'%</b></span>':'')+'</div>'
+   +(nx&&nx.soon?'<button class="btn g" data-swapday="'+nx.date+'">'+esc(t("See a better day"))+'</button>':'')
+   +recMap(R.all)
+   +'<ul class="pgrc-key">'+[["rec","Recovering"],["ok","Ready"],["idle","Not trained for 2 weeks"]].map(function(k){var n=R.all.filter(function(x){return x.st===k[0];}).length;
+      return n?'<li class="'+k[0]+'"><i aria-hidden="true"></i>'+esc(t(k[1]))+' <b class="num">'+n+'</b></li>':'';}).join("")+'</ul>'
+   +(rec.length?'<div class="pgrc-row">'+rec.slice(0,5).map(function(x){return '<span class="pgrc-m '+rtone(x)+'" aria-label="'+esc(tm(x.m).trim()+" "+x.pct+"%")+'">'+mfig(x.m)+'<small>'+esc(tm(x.m).trim())+'</small>'+pill(x)+'<small class="pgrc-by">'+esc(x.ready?dfmt(new Date(x.ready+"T00:00:00"),{weekday:"short"}):"")+'</small></span>';}).join("")+'</div>':'')
+   +'<div class="pgrc-all fold'+(open?' open':'')+'"><button class="pgrc-s" data-fold="pgrc" aria-expanded="'+open+'"><span>'+esc(t("Every muscle"))+'</span>'+glyph("chev","fold-chev")+'</button><div class="fold-body">'
+   +RGROUP.map(function(g){return '<h4>'+esc(t(g[0]))+'</h4><ul>'+g[1].map(function(m){var x=R.all.filter(function(y){return y.m===m;})[0];
+      return '<li class="'+rtone(x)+'">'+mfig(m,"pgrc-f2")+'<span class="pgrc-t"><b>'+esc(tm(m).trim())+'</b><small>'+esc(recWhy(x))+'</small></span>'+pill(x)+'</li>';}).join("")+'</ul>';}).join("")
+   +'<p class="pgnote">'+esc(t("An estimate, rounded to tens: more hard sets, and sets to failure, take longer to come back from. Easy sets count half, and soreness you log holds a muscle back. It doesn't know your sleep, or how hard a run or a match was on your legs."))+'</p></div></div></div>';
   return h;}
 
 /* The week's muscles on the body, lit by this week's working sets. */

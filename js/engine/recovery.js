@@ -6,7 +6,7 @@
 
    Nothing is changed by itself: the person decides (Training's card, the coach). A day
    already moved or kept by hand (S.daySwap) is the person's decision and is left alone. */
-import {dayReady, LOW, readiness, suggest, tiredOn} from "../coach/recovery.js";
+import {dayReady, loadOf, LOW, readiness, suggest, tiredOn} from "../coach/recovery.js";
 import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {S} from "../state.js";
@@ -16,7 +16,9 @@ import {today} from "../util.js";
 var JUMPY=/\b(jumps?|hops?|bounds?|plyo|depth jump|box jump)\b/i;
 var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity,plyo:function(n){return JUMPY.test(n);},compound:isCompound};
 /* A beginner gets the top of the book's 48–72 h after jumps. */
-function opts(){return {novice:((S.profile||{}).level)==="new"};}
+/* rule: judged by the rest rule alone (may this be trained?), rather than how far back
+   the muscle is (the percentage shown): js/coach/recovery.js readiness. */
+function opts(rule){return {novice:((S.profile||{}).level)==="new",rule:!!rule};}
 
 /* Readiness on a date, from everything logged before it (and earlier that day). For a
    date ahead, the workouts planned between now and then count as done, as they will be:
@@ -30,11 +32,11 @@ function plannedBetween(sp,from,to){
     out.push({date:d,entries:p.day.ex.map(function(e){var n=Math.max(1,+e.sets||3),sets=[];for(var i=0;i<n;i++)sets.push({w:0,r:8});
       return {name:e.name,muscle:e.muscle,sets:sets};})});}
   return out;}
-function readyOn(iso,sp){
+function readyOn(iso,sp,rule){
   var days=S.days||{},sore=Math.max(+((days[iso]||{}).sore)||0,+((days[addDaysISO(iso,-1)]||{}).sore)||0),now=today();
   var log=(S.sessions||[]).filter(function(s){return s.date<=iso;});
   if(sp&&iso>now)log=log.concat(plannedBetween(sp,now,iso));
-  return readiness(log,iso,INFO,sore,opts());}
+  return readiness(log,iso,INFO,sore,opts(rule));}
 
 /* p: dayplan.js planOn for that date. → {from, to, fromDay, toDay, tired} or null. */
 function swapAdvice(sp,iso,p){
@@ -42,7 +44,7 @@ function swapAdvice(sp,iso,p){
   if(S.daySwap&&S.daySwap[iso])return null;
   var idx=-1;sp.days.forEach(function(d,i){if(d.id===p.day.id)idx=i;});
   if(idx<0)return null;
-  var s=suggest(sp.days,idx,readyOn(iso,sp),INFO);
+  var s=suggest(sp.days,idx,readyOn(iso,sp,true),INFO);
   if(!s)return null;
   s.fromDay=sp.days[idx];s.toDay=sp.days.filter(function(d){return d.id===s.to;})[0];
   return s;}
@@ -65,7 +67,7 @@ function virt(d,iso){return {date:iso,entries:(d.ex||[]).map(function(e){var n=M
   return {name:e.name,muscle:e.muscle,sets:sets};})};}
 function dayOptions(sp,iso){
   if(!sp||!(sp.days||[]).length)return null;
-  var now=today(),ready=readyOn(iso,sp),cur=planOn(sp,iso),nx=addDaysISO(iso,1),len=sp.days.length;
+  var now=today(),ready=readyOn(iso,sp,true),back=readyOn(iso,sp),cur=planOn(sp,iso),nx=addDaysISO(iso,1),len=sp.days.length;
   var days=S.days||{},sore=Math.max(+((days[iso]||{}).sore)||0,+((days[nx]||{}).sore)||0);
   var base=(S.sessions||[]).filter(function(s){return s.date<=iso;});
   if(iso>now)base=base.concat(plannedBetween(sp,now,iso));
@@ -77,7 +79,7 @@ function dayOptions(sp,iso){
     var nd=null;
     if(sp.schedule==="week"){var np=planOn(sp,nx);nd=np&&!np.rest&&np.day&&(np.day.ex||[]).length?np.day:null;}
     else{var c=sp.days[(i+1)%len];nd=c&&(c.ex||[]).length&&len>1?c:null;}
-    if(nd){var r2=readiness(base.concat([virt(d,iso)]),nx,INFO,sore,opts()),nr=dayReady(nd.ex,r2,INFO);
+    if(nd){var r2=readiness(base.concat([virt(d,iso)]),nx,INFO,sore,opts(true)),nr=dayReady(nd.ex,r2,INFO);
       o.next={date:nx,id:nd.id,name:nd.name,ready:nr,tired:nr<LOW?tiredOn(nd.ex,r2,INFO):[]};}
     o.ok=o.ready>=LOW&&(!o.next||o.next.ready>=LOW);
     return o;});
@@ -88,6 +90,8 @@ function dayOptions(sp,iso){
     for(var k=0;k<len;k++){var j=((at<0?0:at)+k)%len,c=out[j];
       if(c.rest||!c.ok)continue;if(bi<0||c.ready>out[bi].ready+0.05)bi=j;}
     best=bi>=0?out[bi].id:"rest";}
+  /* Chosen by the rule; shown as how far back the body is, as on Progress. */
+  out.forEach(function(o,i){if(!o.rest)o.pct=pctOf(dayReady(sp.days[i].ex,back,INFO));});
   return {date:iso,days:out,best:best};}
 
 /* A planned day still ahead that comes too soon for the muscles it trains, judged with
@@ -96,26 +100,45 @@ function dayOptions(sp,iso){
 function tooSoon(sp,iso){
   if(!sp||iso<today())return null;
   var p=planOn(sp,iso);if(!p||p.rest||!p.day||!(p.day.ex||[]).length)return null;
-  var r=readyOn(iso,sp),k=dayReady(p.day.ex,r,INFO);
+  var r=readyOn(iso,sp,true),k=dayReady(p.day.ex,r,INFO);
   return k<LOW?tiredOn(p.day.ex,r,INFO):null;}
 
 /* How recovered each muscle is on a date, from what was logged (owner, 3 Nov: "can this
-   show percentages, recovered at how many percent"). The model is an estimate (hard sets
-   in the last two or three days against the book's rest-day rule, js/coach/recovery.js),
-   so it is said in quarters, never to the percent, and with the day each muscle is ready
-   by the rule, which the rule does fix. Muscles still recovering, least ready first:
-   [{m, pct (0, 25, 50, 75), ready: the first date it is fully ready}] */
-function q25(x){return Math.max(0,Math.min(75,Math.floor(x*4)*25));}
+   show percentages"; 23 Dec: "dynamic and actually change based on the load"). An
+   estimate (js/coach/recovery.js), so in tens, never to the percent, and never 100 while
+   anything is left. Muscles still recovering, least ready first:
+   [{m, pct 0..90, ready: the first date it is fully recovered}] */
+function tens(x){return Math.max(0,Math.min(90,Math.round(x*10)*10));}
+/* A readiness of 0..1 as every page says it. */
+function pctOf(x){return x>=.995?100:tens(x);}
 function muscleStatus(sp,iso){
   /* What is logged, and for a date ahead what is planned before it (counted as done, as
-     the day options count it): the same basis as the days judged below it. */
+     the day options count it): the same basis as the days judged below it, soreness of
+     the day and the one before included (3.70: the two read it differently). */
   var now=today(),log=(S.sessions||[]).filter(function(s){return s.date<=iso;});
   var planned=sp&&iso>now?plannedBetween(sp,now,iso):[];log=log.concat(planned);
-  var days=S.days||{},sore=+((days[iso]||{}).sore)||0,o=opts();
-  var r=readiness(log,iso,INFO,sore,o),out=[];
+  var o=opts(),r=readyOn(iso,sp),out=[];
   Object.keys(r).forEach(function(m){if(r[m]>=1)return;
     var d=iso;for(var k=1;k<=4;k++){d=addDaysISO(iso,k);var rr=readiness(log,d,INFO,0,o);if(rr[m]==null||rr[m]>=1)break;}
-    out.push({m:m,pct:q25(r[m]),ready:d});});
+    out.push({m:m,pct:tens(r[m]),ready:d});});
   return {list:out.sort(function(a,b){return a.pct-b.pct||(a.m<b.m?-1:1);}),planned:planned.length>0};}
 
-export {dayOptions, muscleStatus, q25, readyOn, swapAdvice, tooSoon};
+/* When each muscle last worked and how much (3.70): its hard sets in that session, half
+   for each it only helped with, as everywhere. A bench press works the shoulders: they
+   were said to be "not trained lately" the day after one. {m: {d, sets, helped}} */
+function lastWork(){
+  var out={};(S.sessions||[]).forEach(function(s){var l=loadOf(s,INFO);
+    Object.keys(l).forEach(function(m){if(out[m]&&out[m].d>=s.date)return;
+      out[m]={d:s.date,sets:l[m],helped:!(s.entries||[]).some(function(e){return !isActivity(e.name)&&muscleOf(e.name)===m&&(e.sets||[]).some(function(x){return !x.wu;});})};});});
+  return out;}
+/* The next workout of the plan and how ready the body is for it on its date: today's if
+   it is not done yet, else the next. {date, day, ready 0..100, tired[], soon} or null */
+function nextWorkout(sp){
+  if(!sp)return null;
+  for(var k=0;k<=9;k++){var iso=addDaysISO(today(),k),p=planOn(sp,iso);
+    if(!p||p.rest||!p.day||p.kind==="done"||p.kind==="past"||!(p.day.ex||[]).some(function(e){return !isActivity(e.name);}))continue;
+    var r=readyOn(iso,sp,true),x=dayReady(p.day.ex,r,INFO);
+    return {date:iso,day:p.day,ready:pctOf(dayReady(p.day.ex,readyOn(iso,sp),INFO)),tired:tiredOn(p.day.ex,r,INFO),soon:x<LOW};}
+  return null;}
+
+export {dayOptions, lastWork, muscleStatus, nextWorkout, pctOf, readyOn, swapAdvice, tooSoon};

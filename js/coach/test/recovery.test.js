@@ -14,27 +14,37 @@ function run(t){
   var today="2026-11-02",tomorrow="2026-11-03";
   var log=[{date:today,entries:[{name:"Row",sets:sets(4)},{name:"Pulldown",sets:sets(3)},{name:"Curl",sets:sets(3)}]}];
   var r=readiness(log,tomorrow,info,0);
-  t.eq([r.Back,r.Biceps,r.Chest],[0,0,undefined],"a day after a full Pull: back and biceps need that day of rest; chest untouched");
-  t.eq(readiness(log,"2026-11-04",info,0),{},"two days after: ready again (a rest day between)");
+  t.eq([r.Back<0.3,r.Biceps<0.3,r.Chest],[true,true,undefined],"a day after a full Pull: back and biceps need that day of rest; chest untouched");
+  var r2=readiness(log,"2026-11-04",info,0);
+  t.eq([dayReady(pull.ex,r2,info)>=0.65,r2.Back<1],[true,true],"two days after: Pull may be trained again (a rest day between), though seven sets of back are not all the way back");
+  t.eq(readiness(log,"2026-11-05",info,0),{},"three days after: all of it");
+  /* 3.70: it changes with the load and with the days. */
+  var at=function(k,d,rpe){return readiness([{date:today,entries:[{name:"Row",sets:sets(k,rpe)}]}],d,info,0).Back;};
+  t.eq([at(2,today)>at(4,today),at(4,today)>at(10,today)],[true,true],"more sets, more tired the same day");
+  t.eq([at(4,tomorrow)>at(4,today),at(4,"2026-11-04")],[true,undefined],"better the day after than the day itself; four sets are back on the second day");
+  t.eq([at(8,"2026-11-04")<1,at(8,"2026-11-05")],[true,undefined],"eight hard sets take the third day");
+  t.eq(at(4,tomorrow,10)<at(4,tomorrow,8),true,"sets to failure hold it back longer");
+  t.eq([2,3,4,6,10].map(function(k){return at(k,tomorrow)<0.65;}),[true,true,true,true,true],"the day after is a rest day, whatever the load");
+  t.eq([4,8,14].every(function(k){var x=at(k,"2026-11-04");return x==null||x>=0.65-1e-9;}),true,"the book's day of rest is enough to train again, however heavy it was");
   t.eq(dayReady(pull.ex,r,info)<0.65&&dayReady(legs.ex,r,info)===1,true,"tomorrow's Pull is not ready; Legs is fresh");
   var s=suggest([push,pull,legs,rest],1,r,info);
   t.eq([s&&s.to,s&&s.tired],["legs",["Back","Biceps"]],"swap Pull for Legs, the next fresh day in the split's order, naming why");
   t.eq(suggest([push,pull,legs],0,r,info),null,"Push is ready: no suggestion");
   /* A light touch is not a full session. */
   var light=readiness([{date:today,entries:[{name:"Curl",sets:sets(2)}]}],tomorrow,info,0);
-  t.eq(light.Biceps,0.5,"two sets the day before: half ready");
-  t.eq(readiness([{date:today,entries:[{name:"Row",sets:sets(4,6)}]}],tomorrow,info,0).Back,0.5,"easy sets (RPE 6) count half");
+  t.eq(light.Biceps>0.6&&light.Biceps<0.65,true,"two sets the day before: more than half back");
+  t.eq(readiness([{date:today,entries:[{name:"Row",sets:sets(4,6)}]}],tomorrow,info,0).Back,light.Biceps,"easy sets (RPE 6) count half: four are as two");
   var one=[{date:today,entries:[{name:"Curl",sets:sets(1)}]}];
-  t.eq([readiness(one,tomorrow,info,0).Biceps,readiness(one,tomorrow,info,8).Biceps],[0.75,0.5],"sore 8/10: held back to half at most");
+  t.eq([readiness(one,tomorrow,info,0).Biceps,readiness(one,tomorrow,info,8).Biceps],[readiness(one,tomorrow,info,0).Biceps>0.7?readiness(one,tomorrow,info,0).Biceps:0,0.5],"sore 8/10: held back to half at most");
   t.eq(readiness([{date:today,entries:[{name:"Running",sets:[{r:30}]}]}],tomorrow,info,0),{},"a run is not lifting");
   /* Jumps (plyometrics.js recovery; the complex system): a squat then squat jumps holds the
      legs three days; jumps alone, two; a beginner's jumps, three. */
   var pinfo=Object.assign({},info,{plyo:function(n){return /Jump/.test(n);},compound:function(n){return n==="Squat";},
     muscle:function(n){return n==="Squat Jump"?"Quads":info.muscle(n);}});
   var cx=[{date:today,entries:[{name:"Squat",sets:sets(4)},{name:"Squat Jump",sets:sets(3)}]}],jo=[{date:today,entries:[{name:"Squat Jump",sets:sets(4)}]}];
-  t.eq([readiness(cx,"2026-11-04",pinfo,0).Quads,readiness(cx,"2026-11-05",pinfo,0).Quads],[0,undefined],"a complex: 72 h, ready on the third day");
+  t.eq([readiness(cx,"2026-11-04",pinfo,0).Quads<0.65,readiness(cx,"2026-11-05",pinfo,0).Quads],[true,undefined],"a complex: 72 h, ready on the third day");
   t.eq(readiness(jo,"2026-11-04",pinfo,0).Quads,undefined,"jumps alone: the usual day of rest");
-  t.eq(readiness(jo,"2026-11-04",pinfo,0,{novice:true}).Quads,0,"a beginner's jumps: 72 h");
+  t.eq(readiness(jo,"2026-11-04",pinfo,0,{novice:true}).Quads<0.65,true,"a beginner's jumps: 72 h");
   /* No day is fresher: nothing is suggested (rest is always open). */
   var all=[{date:today,entries:[{name:"Bench",sets:sets(4)},{name:"Row",sets:sets(4)},{name:"Squat",sets:sets(4)},{name:"RDL",sets:sets(3)}]}];
   t.eq(suggest([push,pull,legs],1,readiness(all,tomorrow,info,0),info),null,"everything trained: no better day to offer");}

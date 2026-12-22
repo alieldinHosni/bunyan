@@ -6718,3 +6718,26 @@ the screenshots was walked against Bunyan's My program / Programs / Exercises.
 Not taken from the screenshots, and why: video on a custom exercise, assisted (−kg) and
 distance types (the set card has no such record), and ~40 single muscles (the volume and
 recovery models work on groups).
+
+## Muscle recovery that moves with the load (3.70, owner 23 Dec)
+
+Owner: "it should be dynamic and actually change based on the load and the accurate
+recover percentage". Formula change, `js/coach/recovery.js`:
+- **Was:** min(1, sets/4) tired on the day and the day after, then ready. Four sets and
+  fourteen read the same, and nothing moved until it jumped to 100%.
+- **Now:** depth 1 − 2^(−sets/2); back over 2 days up to 5 hard sets, rising to 3 days at 8;
+  what is left falls as 1 − (days/length)². Sets at RPE 10 count 1.5, at 6 or less 0.5;
+  sessions add up. Evidence: eight sets of ten still down at 72 h, eight of three not
+  (Bartolomei 2017); failure slows recovery 24–48 h (Morán-Navarro 2017). Depth and curve
+  are the app's modelling choices, said so in the file and shown as an estimate, in tens.
+- **Two questions kept apart** (`o.rule`): whether a day is too soon goes by the book's rest
+  rule alone; the percentage says how far back the muscle is. Over 192 built plans the
+  coach now flags none of its own (3 before). A heavy session never reads below ~65% from
+  the second day.
+- `lastWork` counts helped muscles (a bench press works the shoulders), `nextWorkout` is
+  the card's verdict and agrees with `tooSoon`. Soreness is read the same way everywhere.
+- Nothing stored changes: all of it is computed from the log, so history follows.
+- Progress card: the next workout's readiness, the body in green / amber / grey (two weeks
+  without work), only the muscles still recovering, and why for each. Quick workout and
+  the muscle rail use the same figures (70% and up is trainable).
+- Not modelled, and said on the card: sleep, and how hard a run or match was on the legs.

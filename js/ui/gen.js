@@ -57,7 +57,7 @@ function vGen(){
   h+='<div class="gen-hd"><h3 class="gen-h">'+esc(t("Target muscles"))+'</h3>'+(touched?'<button class="tlink" data-genreset="1">'+esc(t("Reset"))+'</button>':'')+'</div>'
    +'<div class="gen-ms">'+g.targets.map(function(x){
     return '<button class="mtile gen-m" data-k="gm:'+x.m+'" data-genrm="'+x.m+'"'+(g.targets.length<2?' disabled':'')+' aria-label="'+esc(t("Take off {m}").replace("{m}",tm(x.m)))+'"><span class="mtile-f">'+muscleFig(x.m,"mtile-b")
-     +'<i class="gen-x" aria-hidden="true">×</i>'+(fill?'':'<span class="mtile-r num '+(x.pct>=100?"ok":x.pct>=75?"mid":"low")+'">'+x.pct+'%</span>')+'</span><span class="mtile-n">'+esc(tm(x.m))+'</span></button>';}).join("")
+     +'<i class="gen-x" aria-hidden="true">×</i>'+(fill?'':'<span class="mtile-r num '+(x.pct>=100?"ok":x.pct>=70?"mid":"low")+'">'+x.pct+'%</span>')+'</span><span class="mtile-n">'+esc(tm(x.m))+'</span></button>';}).join("")
    +'<button class="mtile gen-add" data-k="gm:+" data-genaddm="1" aria-expanded="'+!!d.addm+'"><span class="mtile-f"><svg class="mfig-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="mtile-n">'+esc(t("Add"))+'</span></button></div>';
   if(d.addm)h+='<div class="gen-pick" data-k="genpick">'+OWN.filter(function(m){return !on[m];}).map(function(m){
     return '<button class="pill" data-genput="'+m+'">'+esc(tm(m))+(fill||rd(m)>=100?'':' <small class="num">'+rd(m)+'%</small>')+'</button>';}).join("")+'</div>';

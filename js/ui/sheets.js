@@ -19,7 +19,7 @@ import {exName, outdoorName, planName} from "../i18n/exnames.js";
 import {dayMeals, mealName} from "../engine/meals.js";
 import {exHay} from "./views/train.js";
 import {planOn} from "../engine/dayplan.js";
-import {dayOptions, muscleStatus, q25} from "../engine/recovery.js";
+import {dayOptions, muscleStatus} from "../engine/recovery.js";
 import {avoids, limitsOf} from "../engine/plan.js";
 import {addDays, pinnedOn} from "../engine/schedule.js";
 import {stageFor, zonesFor} from "../engine/zones.js";
@@ -98,7 +98,7 @@ var CFICON={
   route:'<path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 17h6a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6"/>'
 };
 /* The change-workout sheet: each muscle still recovering on the date, how far (in
-   quarters: the model is an estimate) and the day it is ready by the rest-day rule. */
+   tens: the model is an estimate) and the day it is ready by the rest-day rule. */
 function recoveryList(iso){
   var st={list:[],planned:false};try{st=muscleStatus(split(),iso);}catch(e){}
   var ms=st.list;
@@ -114,7 +114,7 @@ function recoveryList(iso){
      +'<span class="rcv-bar" aria-hidden="true"><i style="width:'+x.pct+'%"></i></span>'
      +'<span class="rcv-p num">≈'+x.pct+'%</span><span class="rcv-d">'+esc(t("ready {d}").replace("{d}",wdShort(x.ready)))+'</span></li>';}).join("")+'</ul>'
    +(ms.length>6?'<p class="rcv-n">'+esc(t("+{n} more, nearly recovered.").replace("{n}",ms.length-6))+'</p>':'')
-   +'<p class="rcv-n">'+esc(t("An estimate from the sets you logged and a day of rest between sessions on the same muscles, in steps of 25%."))
+   +'<p class="rcv-n">'+esc(t("An estimate from the sets you logged and a day of rest between sessions on the same muscles, rounded to tens."))
    +(st.planned?' '+esc(t("Workouts planned before this day count as done.")):'')+'</p></div></section>';}
 /* The change-workout sheet's words: muscles as a short list, a date as its weekday. */
 function listOf(ms){var a=ms.slice(0,3).map(function(m){return tm(m).trim().toLowerCase();}),ar=S.prefs&&S.prefs.lang==="ar";
@@ -794,8 +794,8 @@ function vSheet(){
       var on=cur.day&&cur.day.id===d.id,o=byId[d.id],best=opt&&(opt.best===d.id||(restBest&&d.id===restId));
       var why="";
       if(o&&!o.rest){
-        /* How ready the day's planned work is, in quarters (an estimate). */
-        why=t("≈{p}% ready").replace("{p}",q25(o.ready)>=75&&o.ready>=1?100:q25(o.ready))+" · ";
+        /* How ready the day's planned work is, in tens (an estimate). */
+        why=t("≈{p}% ready").replace("{p}",o.pct)+" · ";
         if(o.tired.length)why+=t("Too soon for {m}").replace("{m}",listOf(o.tired));
         else if(o.next&&o.next.tired.length)why+=t("Leaves {d}'s {x} too soon").replace("{d}",wdShort(o.next.date)).replace("{x}",planName(o.next.name));
         else why=t("Ready");}
