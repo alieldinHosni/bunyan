@@ -193,7 +193,6 @@ function render(){
   applyMotion(S.prefs&&S.prefs.anim===false);
   document.body.classList.toggle("noanim",S.prefs&&S.prefs.anim===false);
   document.documentElement.classList.toggle("simple",plain);
-  document.body.classList.toggle("compact",!!(S.prefs&&S.prefs.compact));
   /* Home is gone (Training opens the app) and the plan check lives in Coach AI; an old
      route to either lands on its new place. */
   if(V.tab==="home"||!V.tab)V.tab="train";

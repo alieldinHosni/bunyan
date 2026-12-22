@@ -1,5 +1,7 @@
 /* Bunyan — profile
-   Profile, opened from the person at the top right of Training: who this is, then the settings, the people on this phone, and the data.
+   Profile, opened from the person at the top of Training: who this is, what is left to set, twelve
+   weeks of training and the ways into what is kept; and Settings, its own page behind the gear
+   (V.pset).
    Every row opens a sheet (js/ui/settings.js) and says what is set there now, so the
    page reads as a summary before anything is opened. */
 import {cloudOn, me, signedIn} from "../../engine/cloud.js";
@@ -9,9 +11,11 @@ import {lastWeight} from "../../engine/formulas.js";
 import {curProfile, isOwner, PROFILES, S, split} from "../../state.js";
 import {friends} from "../../engine/share.js";
 import {fmtW, wUnit} from "../../units.js";
-import {esc, fmtN} from "../../util.js";
+import {esc, fmtN, today} from "../../util.js";
+import {remindDays, setupCard, weeksCard} from "../youpage.js";
+import {V} from "../view.js";
 import {weekRun} from "../../engine/stats.js";
-import {weekOrder} from "../../engine/schedule.js";
+import {wdName, weekOrder, weekStart} from "../../engine/schedule.js";
 import {versionName} from "../../version.js";
 import {themeName, themeOf} from "../theme.js";
 import {planName} from "../../i18n/exnames.js";
@@ -57,12 +61,15 @@ function group(title,rows){
   return '<section class="sg"><h2 class="sg-h">'+esc(title)+'</h2><div class="sg-list">'+rows+'</div></section>';}
 
 function vProfile(){
-  var p=S.profile,g=S.goals,pf=curProfile(),pref=S.prefs;
+  if(V.pset)return vSettings();
+  var p=S.profile,pf=curProfile();
   /* The name every profile starts with is a word, not a name: said in the language on
      screen, and the card offers to set a real one. */
   var unnamed=!pf.name||pf.name==="Me",name=unnamed?t("Me"):pf.name,kg=lastWeight()||p.weight;
 
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Profile"))+'</h1></div>';
+  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Profile"))+'</h1>'
+   +'<button class="icobtn dhead-a" data-share="1" aria-label="'+esc(t("Share my progress"))+'">'+glyph("share")+'</button>'
+   +'<button class="icobtn dhead-a" data-pset="1" aria-label="'+esc(t("Settings"))+'">'+glyph("gear")+'</button></div>';
 
   /* Who: the picture in its orbit (tap it for the photo or the initial), the name, the
      goal and the program, and what of the body has been entered: one door to You, where
@@ -96,46 +103,58 @@ function vProfile(){
    +'<div><b>'+(kg?esc(fmtW(kg)):"—")+'</b><span>'+t("Weight")+'</span></div>'
    +'</div></section>';
 
-  var rpeLabel={every:t("Every set"),last:t("Last set only"),off:t("Never")}[pref.rpe]||t("Every set");
-  /* Simple mode (js/ui/simple.js): first, so it is found. */
-  var plain=simple();
-  h+=group(t("Settings"),
+  /* What is still missing, one thing at a time; then twelve weeks of training; then the
+     ways into what is kept (3.75; owner, 22 Dec). Settings have their own page, the gear. */
+  var yr=today().slice(0,4),ym=0;S.sessions.forEach(function(s){if(s.date.slice(0,4)===yr)ym+=(+s.activeMs||0)/6e4;});ym=Math.round(ym);
+  h+=setupCard()+weeksCard();
+  h+='<section class="sg"><div class="sg-list">'
+    +prow('data-phist="1"',"clock",t("Workout history"),fmtN(S.sessions.length)+" "+t(S.sessions.length===1?"workout":"workouts"))
+    +(featOn("progress")?prow('data-go="progress"',"bars",t("Statistics"),t("This year: {h} h {m} min").replace("{h}",Math.floor(ym/60)).replace("{m}",ym%60)):'')
+    +prow('data-sheet="measure"',"person",t("Body measurements"),t("Waist, chest, arms and more"))
+    +prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?S.gear.length+" "+t("selected"):t("Everything"))
+    +(isOwner()&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
+    +'</div></section>';
+  return h;}
+
+/* ---- Settings ------------------------------------------------------------------------
+   One row for one thing, each named by what it changes, with what it is set to now under it
+   (3.75; owner, 22 Dec, from the other app: units, theme, language and the first day of the
+   week were all inside "App"). */
+function vSettings(){
+  var p=S.profile,g=S.goals,pref=S.prefs,plain=simple(),bk=backupState(),nr=remindDays().filter(function(x){return x.on;}).length,pf=curProfile();
+  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Settings"))+'</h1></div>';
+  h+=group(t("Account"),
+     prow('data-sheet="set_you"',"person",t("Your details"),t("Age, height, weight, activity and goal"))
+    +prow('data-sheet="set_avatar"',"camera",t("Profile picture"),t(p.photo?"Your photo":"Your initial"))
+    +prow('data-sheet="set_profiles"',"people",t("Profiles on this phone"),(pf.name&&pf.name!=="Me"?pf.name+" · ":"")+PROFILES.length+" "+(PROFILES.length===1?t("profile"):t("profiles")))
+    /* The account, once there is a server for it (js/ui/cloudsheets.js). */
+    +(cloudOn()?prow('data-sheet="account"',"lock",t("Account"),signedIn()?(me()||{}).name||"":t("Sign in to compare commitment")):""));
+  h+=group(t("Preferences"),
+     prow('data-sheet="set_units"',"scale",t("Units"),t(wUnit()==="lb"?"Pounds (lb)":"Kilograms (kg)"))
+    +prow('data-sheet="set_app"',"drop",t("Theme"),t(themeName(themeOf()))+" · "+(S.theme==="light"?t("Light"):t("Dark")),"",'<span class="pf-sw"><i></i></span>')
+    +prow('data-sheet="set_lang"',"letter",t("Language"),pref.lang==="ar"?"العربية":"English")
+    +prow('data-sheet="set_week"',"clipboard",t("First day of the week"),wdName(weekStart(),true),"",weekStrip())
+    +prow('data-sheet="set_remind"',"bell",t("Workout reminders"),pref.remind?t(nr===1?"1 day a week":"{n} days a week").replace("{n}",nr):t("In your phone's calendar"))
+    +prow('data-sheet="set_training"',"dumbbell",t("Workout settings"),t("Rest timer, warm-up, effort, equipment"))
+    +prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
+      +t((pref.meals||4)===1?"1 meal":"{n} meals").replace("{n}",pref.meals||4),"",macroRing(g)));
+  /* Simple mode (js/ui/simple.js), and what it can leave on; the coach's own rows. */
+  h+=group(t("Coach"),
      pswitch('data-toggle="simple"',"sliders",t("Simple mode"),
-       t(plain?"Logging only. Turn any part back on below or in Training":"Turn off Coach, Progress and every suggestion: a plain log"),plain)
-    /* Coach and Progress, each turned back on alone for Simple mode (js/engine/feat.js);
-       the rest of what it turns off is in Training. */
+       t(plain?"Logging only. Turn any part back on below or in Workout settings":"Turn off Coach, Progress and every suggestion: a plain log"),plain)
     +(plain?pswitch('data-sfeat="coach"',"spark",t("Coach"),t("Its tab, the chat button and Ask Coach"),featOn("coach"))
       +pswitch('data-sfeat="progress"',"bars",t("Progress"),t("Its tab: your charts, records and trends"),featOn("progress")):'')
-    +prow('data-sheet="set_training"',"dumbbell",t("Training"),
-       t(p.prog.charAt(0).toUpperCase()+p.prog.slice(1))+" · "+t("RPE")+" "+rpeLabel.toLowerCase(),"",weekStrip())
-    /* Its own settings (owner, 9 Nov: not a shortcut to another page): what shapes the food. */
-    +prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
-      +t((S.prefs.meals||4)===1?"1 meal":"{n} meals").replace("{n}",S.prefs.meals||4),"",macroRing(g))
     /* The on-device model (js/ui/smartcoach.js): off until asked for. */
-    +(!featOn("coach")?'':prow('data-sheet="set_smart"',"spark",t("Smart coach"),t(smartLabel())))
-    +prow('data-sheet="set_app"',"sliders",t("App"),
-       [t(themeName(themeOf()))+" · "+(S.theme==="light"?t("Light"):t("Dark")),
-        pref.lang==="ar"?"العربية":"English",wUnit()].join(" · "),"",'<span class="pf-sw"><i></i></span>'));
-
-  h+=group(t("People"),
-     prow('data-sheet="set_profiles"',"people",t("Profiles on this phone"),
-       PROFILES.length+" "+(PROFILES.length===1?t("profile"):t("profiles")))
-    /* The account, once there is a server for it (js/ui/cloudsheets.js). */
-    +(cloudOn()?prow('data-sheet="account"',"lock",t("Account"),signedIn()?(me()||{}).name||"":t("Sign in to compare commitment")):"")
-    +prow('data-share="1"',"share",t("Share my progress"),t("Makes a code you can send on WhatsApp"))
-    +prow('data-sheet="recvplan"',"clipboard",t("Add a shared plan"),t("A program or meal plan another Bunyan user sent you"))
-    +(isOwner()&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),
-       Object.keys(friends()).length+" "+t("shared with you")):""));
-
-  /* What is kept: the backup (it says how old the last one is, in the caution colour
-     when there has never been one or it is over a month old), and the conversation with
-     the coach, 30 days of it, to read (js/ui/views/chat.js histSheet). */
-  var bk=backupState();
+    +(!featOn("coach")?'':prow('data-sheet="set_smart"',"spark",t("Smart coach"),t(smartLabel()))
+      /* What the coach keeps about the person, each line removable (settings.js memSheet). */
+      +prow('data-sheet="coachmem"',"clipboard",t("What the coach remembers"),(function(n){return n?t(n===1?"1 thing":"{n} things").replace("{n}",n):t("Nothing yet");})(memCount()))
+      +prow('data-sheet="set_chat"',"clock",t("Chat history"),t("The last 30 days, to read"))));
+  /* The backup says how old the last one is, in the caution colour when there has never
+     been one or it is over a month old. */
   h+=group(t("Your data"),
      prow('data-sheet="set_data"',"archive",t("Backup and reset"),bk.s,bk.k==="warn"?"warn":"")
-    +(!featOn("coach")?'':prow('data-sheet="set_chat"',"clock",t("Chat history"),t("The last 30 days, to read")))
-    /* What the coach keeps about the person, each line removable (settings.js memSheet). */
-    +(!featOn("coach")?'':prow('data-sheet="coachmem"',"spark",t("What the coach remembers"),(function(n){return n?t(n===1?"1 thing":"{n} things").replace("{n}",n):t("Nothing yet");})(memCount()))));
+    +prow('data-share="1"',"share",t("Share my progress"),t("Makes a code you can send on WhatsApp"))
+    +prow('data-sheet="recvplan"',"download",t("Add a shared plan"),t("A program or meal plan another Bunyan user sent you")));
   h+=group(t("Help"),
      prow('data-tourreset="1"',"question",t("Show the guide again"),t("The tips that point out what each button does"))
     +prow('data-sheet="about"',"info",t("About and privacy"),t(signedIn()?"Your log stays on this phone":"Everything stays on this phone")));

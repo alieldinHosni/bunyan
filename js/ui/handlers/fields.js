@@ -2,6 +2,7 @@
    What fields do as they change: the input, change and keydown listeners, which app.js
    wires to the document. Values are captured as they are typed; redraws wait for a
    pause. */
+import {remindAt} from "./common.js";
 import * as W from "../workout.js";
 import {actKcal} from "../../data/activities.js";
 import {lastWeight} from "../../engine/formulas.js";
@@ -272,6 +273,7 @@ function onChange(ev){
     if(go)go.textContent=t(ev.target.checked?"Save and add to":"Add to")+" "
       +mealName((V.sd&&V.sd.meal)||mealNow());
     return;}
+  if(ev.target.dataset&&ev.target.dataset.remat){remindAt(+ev.target.dataset.remat,ev.target.value);return;}
   var pi=ev.target.dataset?ev.target.dataset.prei:undefined;
   if(pi!==undefined&&S.active){W.planRow(+pi,ev.target.dataset.pk,ev.target.value,ev.target);return;}
   var si=ev.target.dataset?ev.target.dataset.setidx:undefined;
