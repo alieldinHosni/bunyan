@@ -18,7 +18,7 @@
      simply is the new list.
 
    render.js asks around its two patches. */
-import {holdBusy, holdScroll, isReduced, ms} from "./motion.js";
+import {FOLD_EASE, foldMs, ghostIn, holdBusy, holdScroll, isReduced, ms} from "./motion.js";
 
 var TAPS="button,label,summary,a,[role=button],[role=switch],[role=radio]";
 /* Its tap adds or takes a row just before it: the control belongs after the rows. */
@@ -46,7 +46,7 @@ function before(root){
    beforePage/afterPage go round the page's patch. The workout glides its own cards
    (motion.js glideCards): there only what is inside a card is settled here. */
 function card(c){return !!(c.closest(".sess")&&(!c.parentElement.closest("[data-k]")));}
-var EASE="cubic-bezier(0.2,0,0,1)",DEEP=7,MANY=16,FAR=900,TALL=96,ROOM=132;
+var EASE=FOLD_EASE,SETTLE=340,DEEP=7,MANY=16,FAR=900,TALL=96,ROOM=132;
 function beforePage(root){
   var tapped=T&&Date.now()-T.at<WINDOW&&root.contains(T.el);
   var s={y0:window.scrollY,b:before(root),el:tapped?T.el:null,m:null,big:new Map()};
@@ -54,10 +54,10 @@ function beforePage(root){
   s.m=new Map();var vh=window.innerHeight;
   (function walk(p,d){
     if(d>DEEP||p.children.length>200)return;
-    var pt=p.getBoundingClientRect(),kids=[].slice.call(p.children),at=new Map();
+    var pt=p.getBoundingClientRect(),kids=[].slice.call(p.children),at=new Map(),pl=new Map();
     if(pt.bottom<-FAR||pt.top>vh+FAR)return;
-    kids.forEach(function(c){var r=c.getBoundingClientRect();at.set(c,r.top-pt.top);if(r.height>=TALL)s.big.set(c,r);});
-    s.m.set(p,{h:pt.height,top:pt.top,at:at});
+    kids.forEach(function(c){var r=c.getBoundingClientRect();at.set(c,r.top-pt.top);if(r.height>=24)pl.set(c,{top:r.top-pt.top,left:r.left-pt.left,w:r.width,h:r.height});if(r.height>=TALL)s.big.set(c,r);});
+    s.m.set(p,{h:pt.height,top:pt.top,at:at,pl:pl});
     kids.forEach(function(c){if(c.nodeType===1&&!(c instanceof SVGElement)&&c.children.length)walk(c,d+1);});})(root,0);
   return s;}
 function afterPage(root,s){
@@ -66,7 +66,7 @@ function afterPage(root,s){
   if(go){leave(root,s,go);return;}
   holdScroll(root,Math.max(0,y));
   if(!s.m)return;
-  holdBusy(ms("comp"));
+  holdBusy(SETTLE);
   /* Nothing above to scroll away: the page glides the rest of the way as one. */
   if(y<-1)play(root,[{transform:"translateY("+(-y)+"px)"},{transform:"none"}]);
   var el=s.b&&again(s.b.el,root),ey=el?topOf(el):-1e9;
@@ -88,7 +88,9 @@ function afterPage(root,s){
     if(!card(p)&&Math.abs(r.height-o.h)>=1&&(!el||p.contains(el)||r.top>=ey)&&!(el&&p.contains(el)&&d)){
       p.style.overflow="clip";
       var a=play(p,[{height:o.h+"px"},{height:r.height+"px"}]),off=function(){p.style.overflow="";};
-      if(a){a.onfinish=off;a.oncancel=off;}else off();}});
+      if(a){a.onfinish=off;a.oncancel=off;}else off();
+      /* What left it fades inside it as it closes, not in the first frame (3.89). */
+      if(r.height<o.h)o.pl.forEach(function(at,c){if(!c.isConnected&&at.top<o.h)ghostIn(p,c,at,SETTLE);});}});
   /* A page opening to a longer one starts as short as it was: room below until it is done. */
   holdScroll(root,Math.max(0,y),true);}
 /* ---- a card dealt with and gone ----
@@ -128,7 +130,7 @@ function leave(root,s,go){
   op=g.getBoundingClientRect();g.style.top=(go.r.top-op.top)+"px";g.style.left=(go.r.left-op.left)+"px";
   var a=g.animate?g.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.98)"}],{duration:Math.round(t*.42),easing:"ease-out",fill:"forwards"}):null,off=function(){if(g.parentNode)g.parentNode.removeChild(g);};
   if(a){a.onfinish=off;a.oncancel=off;setTimeout(off,t+120);}else off();}
-function play(el,frames,t,ease){if(!el.animate)return null;var a=el.animate(frames,{duration:t||ms("comp"),easing:ease||EASE});a.id="settle";return a;}
+function play(el,frames,t,ease){if(!el.animate)return null;var a=el.animate(frames,{duration:t||(isReduced()?1:SETTLE),easing:ease||EASE});a.id="settle";return a;}
 
 /* How far it has moved since; 0 when it is gone. */
 function shifted(b,root,page){
@@ -151,6 +153,6 @@ function afterSheet(sheet,s){
   else grow(box,s.h);}
 function grow(box,h0){
   var h1=box.offsetHeight;if(!box.isConnected||h1<=h0+1||isReduced()||!box.animate)return;
-  var a=box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:ms("comp"),easing:EASE});a.id="grow";}
+  var a=box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:foldMs(h1-h0),easing:EASE});a.id="grow";}
 
 export {afterPage, afterSheet, beforePage, beforeSheet};

@@ -46,20 +46,6 @@ function release(){
 document.addEventListener("touchend",release,{passive:true});
 document.addEventListener("touchcancel",function(){if(drag){drag.box.style.transform="";drag=null;}},{passive:true});
 
-/* ---- More, grown open ---------------------------------------------------------------- */
-document.addEventListener("click",function(ev){
-  var sum=ev.target&&ev.target.closest&&ev.target.closest(".chat-more>summary");
-  if(!sum||isReduced()||typeof sum.animate!=="function")return;
-  var d=sum.parentNode;ev.preventDefault();
-  if(d.dataset.moving)return;
-  var from=d.offsetHeight,opening=!d.open;
-  if(opening)d.open=true;
-  var to=opening?d.scrollHeight:sum.offsetHeight;
-  d.dataset.moving="1";d.style.overflow="hidden";
-  var a=d.animate([{height:from+"px"},{height:to+"px"}],{duration:320,easing:"cubic-bezier(.2,.8,.2,1)"});
-  a.onfinish=a.oncancel=function(){if(!opening)d.open=false;d.style.overflow="";delete d.dataset.moving;};
-},true);
-
 /* ---- a long press: Copy, Delete --------------------------------------------------------- */
 var lp=null,swallow=0;
 function closeMenu(){var m=document.getElementById("msgmenu");if(m)m.remove();}

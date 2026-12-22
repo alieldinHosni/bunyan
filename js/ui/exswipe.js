@@ -283,7 +283,7 @@ function enter(from){
   p.style.transform="translateX("+Math.round(from*w*0.35)+"px)";
   p.style.opacity="0";
   void p.offsetWidth;
-  p.style.transition="transform 380ms cubic-bezier(0.05,0.7,0.1,1),opacity 300ms ease";
+  p.style.transition="transform 380ms cubic-bezier(0.2,0.7,0.2,1),opacity 300ms ease";
   p.style.transform="";p.style.opacity="";}
 
 /* A plan tab let go: the tab you dragged and the next one travel on together, edge to

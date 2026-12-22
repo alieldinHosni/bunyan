@@ -1398,6 +1398,26 @@ await test("The answers are followed (3.88, owner 22 Dec): a cardio day has its 
   await page.tap('.pkrow[data-pickex="Leg Press"]');await pause(page,400);
   eq(await page.evaluate(()=>/puts it back/.test(document.getElementById("sheet").textContent)),true,"asked first");
 });
+await test("Whatever opens or closes does it in one smooth movement (3.89, owner 22 Dec: \"like there are frames missing\"): nothing in the first frame, what leaves stays until its box has closed, one card opened as another closes never goes back on its way, tapped twice ends as it began; a fold and a Why? move too",async page=>{
+  /* Each frame's place, by the animations' own clock: a slow machine's missed frames are not the motion's. */
+  await page.evaluate(()=>{window.run=async(tap,see)=>{const a=see();tap();const b=see();const an=document.getAnimations().filter(x=>/^(glide|fold|settle)$/.test(x.id)),T=Math.max(0,...an.map(x=>x.effect.getTiming().duration));an.concat(document.getAnimations()).forEach(x=>x.pause());
+    const v=[b];for(let t=16.7;t<T;t+=16.7){document.getAnimations().forEach(x=>{if(/^(glide|fold|settle)$/.test(x.id))x.currentTime=t;});v.push(see());}document.getAnimations().forEach(x=>{try{x.finish();}catch(e){}});await new Promise(r=>setTimeout(r,250));const z=see();
+    return a.map((from,i)=>{const w=v.map(x=>x[i]),to=z[i],tot=to-from,d=w.slice(1).map((x,k)=>x-w[k]);return {still:Math.abs(b[i]-from)<=1.5,moves:Math.abs(tot)>20,frames:w.length>=18,step:Math.max(0,...d.map(Math.abs))<=Math.abs(tot)*.13+2,back:d.some(x=>x*tot<0&&Math.abs(x)>1.5)};});};});
+  const good={still:true,moves:true,frames:true,step:true,back:false};
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,V=(await import("/js/ui/view.js")).V;S.prefs.anim=true;S.prefs.wkview="list";Object.assign(S.profile,{goal:"gain",level:"some",days:4,mins:60});S.programs=[];S.activeProgram=null;(await import("/js/engine/plan.js")).buildPlan();
+    V.assess=false;V.tab="train";(await import("/js/ui/actions.js")).startDay(st.split().days[0].id);S.active.view="list";S.active.warm="done";S.active.ready=0;V.lvShut=true;(await import("/js/ui/render.js")).render();window.scrollTo(0,0);});await pause(page,900);
+  const X='[...document.querySelectorAll("#app .wkl-x")]';
+  eq(await page.evaluate(`run(()=>${X}[0].querySelector(".wkl-go").click(),()=>[${X}[0].getBoundingClientRect().height,${X}[1].getBoundingClientRect().top])`),[good,good],"a card opens, the next makes room");
+  eq(await page.evaluate(`(async()=>{const x=()=>${X};x()[0].querySelector(".wkl-go").click();const g=!!x()[0].querySelector(".foldghost .wkl-t, .foldghost.wkl-b"),n=document.querySelectorAll("#app [data-k=lvb]").length;await new Promise(r=>setTimeout(r,1100));return [g,n,document.querySelectorAll(".foldghost").length];})()`),[true,0,0],"closing: what was inside is still there as it closes, and gone after");
+  await page.evaluate(`${X}[0].querySelector(".wkl-go").click()`);await pause(page,900);
+  eq((await page.evaluate(`run(()=>${X}[3].querySelector(".wkl-go").click(),()=>[${X}[0].getBoundingClientRect().height,${X}[3].getBoundingClientRect().top,${X}[3].getBoundingClientRect().height])`)).map(x=>[x.still,x.step,x.back]),[[true,true,false],[true,true,false],[true,true,false]],"another opened as the first closes: one movement, no way back");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.active=null;S.sessions=[{id:"x",date:U.today(),entries:[{name:"Padel",sets:[{min:50,rpe:7}]}]}];V.tab="progress";V.fold={};(await import("/js/ui/render.js")).render();document.querySelector('[data-fold="pgrc"]').scrollIntoView({block:"center"});});await pause(page,900);
+  const F='document.querySelector(\'[data-fold="pgrc"]\')';
+  eq(await page.evaluate(`run(()=>${F}.click(),()=>[${F}.closest(".fold").getBoundingClientRect().height])`),[good],"a fold opens");
+  eq(await page.evaluate(`run(()=>${F}.click(),()=>[${F}.closest(".fold").getBoundingClientRect().height])`),[good],"and closes");
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd=A.draftFrom();V.asd.step=A.STEPS.indexOf("result");V.assess=true;(await import("/js/ui/render.js")).render();await new Promise(r=>setTimeout(r,900));
+    const d=document.querySelector(".as-day"),s=d.querySelector("summary"),h=d.offsetHeight;s.click();const o=await new Promise(r=>setTimeout(()=>r(d.offsetHeight>h),150));s.click();await new Promise(r=>setTimeout(r,900));return [o,d.open,d.offsetHeight===h,d.hasAttribute("data-shut")];}),[true,false,true,false],"a day tapped twice, quickly: closed as it began");
+});
 await test("Your own exercise (3.77): a photo of the machine from the camera, kept with it; the plan, the swap, the kit and the workout maker treat it as the library's",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:60});(await import("/js/ui/actions.js")).openSheet("newex",{k:"strength"});});await pause(page,400);
   await page.fill("#nx_n","Gym A pulldown");
