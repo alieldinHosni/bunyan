@@ -979,7 +979,9 @@ const GL="#sheet .gen-list [data-exdetail]",gnames=page=>page.$$eval(GL,a=>a.map
 await test("Quick workout (3.68, 3.69): recovered muscles, kit and limits kept, pictured lifts only, never over the minutes asked; every muscle shown gets an exercise; add and take off a muscle, choose the kit, swap one and only one, reset; started outside the plan",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.gear=["Dumbbell"];st.S.profile.limits=["knee"];st.saveDB();});
   await tapTab(page,"train");await pause(page,400);
-  await page.tap("#app [data-gen]");await pause(page,500);
+  eq(await page.$("#app [data-gen]"),null,"no card of its own on Training");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("another");});await pause(page,300);
+  await page.tap("#sheet [data-gen]");await pause(page,500);
   const a=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),P=await import("/js/engine/plan.js");
     const names=[...document.querySelectorAll("#sheet .gen-list [data-exdetail]")].map(b=>b.dataset.exdetail);
     return {n:names.length,kit:names.every(n=>P.usable(n,["Dumbbell"])),lim:names.every(n=>!P.avoids(n,["knee"])),pics:names.every(n=>!!X.exThumb(n)),names};});

@@ -6741,3 +6741,9 @@ recover percentage". Formula change, `js/coach/recovery.js`:
   without work), only the muscles still recovering, and why for each. Quick workout and
   the muscle rail use the same figures (70% and up is trainable).
 - Not modelled, and said on the card: sleep, and how hard a run or match was on the legs.
+
+## Quick workout off Training (3.71, owner 23 Dec)
+
+Owner: "I think this part is unnecessary". Its card competed with today's workout. The
+generator stays where it is asked for: filling a program's day, and as a choice in "Add
+another session today" (sheet `another`).

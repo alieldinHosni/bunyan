@@ -17,7 +17,6 @@ import {vFinish} from "./finish.js";
 import {allSplits, dayOf, dayRec, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
 import {conformProgram, familiar, SPLIT_LEVEL, splitCandidates} from "../../engine/plan.js";
 import {rulesFor} from "../../engine/conditions.js";
-import {readiness} from "../../engine/generate.js";
 import {gaps} from "../../engine/coverage.js";
 import {canSkipStab} from "../../engine/phase.js";
 import {fuelLine, todayPlan} from "../../engine/head.js";
@@ -352,12 +351,6 @@ function schedLine(sp){
    Today card (js/engine/head.js todayPlan: the day, and the one line that leads it); weigh-in and steps; at most one other prompt;
    cardio and your program; and at the foot the one housekeeping card of the day (a backup,
    a weigh-in). Never more than two prompt cards. */
-/* What a quick workout would train right now, from the recovery model. */
-function quickLine(){
-  var rd=readiness(),ok=["Chest","Back","Shoulders","Quads","Hamstrings","Glutes"].filter(function(m){return rd(m)>=100;});
-  if(ok.length===6)return t("Your whole body is recovered");
-  if(!ok.length)return t("Most of you is still recovering");
-  return t("{m}: recovered").replace("{m}",ok.slice(0,2).map(function(m){return tm(m).trim();}).join(S.prefs.lang==="ar"?"، ":", "));}
 function vTrainHome(){
   var sp=split(),sel=S.active?today():V.tdate||today(),tp=todayPlan(sel),h="";
   if(V.train!=="days"&&V.train!=="hub")V.train="days";
@@ -375,11 +368,6 @@ function vTrainHome(){
   /* Cardio and sports. Picking an outdoor one there (a run, a walk, a ride, a hike) is
      the way into tracking it live with the phone's GPS (js/ui/run.js): there is no
      separate button for it here. */
-  /* A workout made now (3.68): from what's recovered, the kit and this week's phase. */
-  if(!S.active)h+='<button class="ttile wide tquick tgen" data-gen="1"><span class="ttile-i" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z"/></svg></span>'
-   +'<span class="ttile-tx"><span class="ttile-n">'+t("Quick workout")+'</span>'
-   +'<span class="ttile-s">'+esc(quickLine())+'</span></span>'
-   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   h+='<button class="ttile wide tquick" data-actsheet="1">'+art("track",{cls:"btn-art"})+'<span class="ttile-i" aria-hidden="true">'+ACTIVITY+'</span>'
    +'<span class="ttile-tx"><span class="ttile-n">'+t("Log cardio or a sport")+'</span>'
    +'<span class="ttile-s">'+t("Track a run, a walk or a ride live, or log football, padel, classes…")+'</span></span>'

@@ -919,6 +919,7 @@ var AR={"A program built for you, and rebuilt as you change": "برنامج مص
 "Is it working?": "هل ينجح؟",
 "The lane: your goal's pace": "الممرّ: الوتيرة التي يطلبها هدفك",
 "hard sets a week": "مجموعات صعبة أسبوعيًا",
+  "Make one from what's recovered": "اصنع واحدًا مما تعافى",
   "Rested": "مرتاحة",
   "An estimate from the sets you logged and a day of rest between sessions on the same muscles, rounded to tens.": "تقدير من المجموعات التي سجلتها ويوم راحة بين حصص العضلات نفسها، مقرّب إلى العشرات.",
   "Not trained yet": "لم تُدرَّب بعد",
