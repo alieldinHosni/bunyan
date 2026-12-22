@@ -67,9 +67,15 @@ function endCountdown(){
   TM.run=false;TM.left=0;TM.done=true;
   alarmStart();buzz([200,120,200,120,200]);
   if(V.sheet==="tmr")render();else toast(t("Time is up"));}
-setInterval(function(){
-  if(TM.run&&TM.end<=Date.now()){endCountdown();return;}
-  if(V.sheet==="tmr"&&(TM.run||TM.swRun))paintTimer();},100);
+/* Ten times a second only while a timer or the stopwatch runs; asleep otherwise (3.82: it
+   woke the processor all day, workout or not). */
+var tick=0;
+function wake(){
+  var on=TM.run||TM.swRun;
+  if(on&&!tick)tick=setInterval(function(){
+    if(TM.run&&TM.end<=Date.now()){endCountdown();wake();return;}
+    if(V.sheet==="tmr"&&(TM.run||TM.swRun))paintTimer();},100);
+  else if(!on&&tick){clearInterval(tick);tick=0;}}
 
 /* The taps (js/ui/handlers/session.js). */
 function timerMode(m){if(m==="cd"||m==="sw")TM.mode=m;render();}
@@ -79,7 +85,7 @@ function timerGo(m){
   else if(TM.run){TM.left=Math.max(0,(TM.end-now)/1000);TM.run=false;}
   else{alarmStop();if(TM.done||TM.left<=0){TM.left=TM.dur;TM.done=false;}
     if(TM.left>0){TM.end=now+TM.left*1000;TM.run=true;}}
-  render();}
+  wake();render();}
 /* ±10 s: while it runs, to the time left; stopped, to the time it is set to. */
 function timerAdj(d){
   d=+d||0;
@@ -92,6 +98,6 @@ function timerLap(){if(!TM.swRun)return;var tot=swMs(),before=TM.laps.reduce(fun
 function timerReset(m){
   if(m==="sw"){TM.swRun=false;TM.swAcc=0;TM.laps=[];}
   else{alarmStop();TM.run=false;TM.done=false;TM.left=TM.dur;}
-  render();}
+  wake();render();}
 
 export {paintTimer, timerAdj, timerGo, timerLap, timerMode, timerReset, timerSheet};

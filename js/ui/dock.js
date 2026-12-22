@@ -244,7 +244,7 @@ function syncDock(el,tab,advice){
   for(var i=0;i<btns.length;i++){
     var id=btns[i].getAttribute("data-tab"),on=id===tab;
     btns[i].classList.toggle("on",on);
-    if(on){btns[i].setAttribute("aria-current","page");if(hlOn!==id)moveHl(el,btns[i]);}
+    if(on){if(btns[i].getAttribute("aria-current")!=="page")btns[i].setAttribute("aria-current","page");if(hlOn!==id)moveHl(el,btns[i]);}
     else btns[i].removeAttribute("aria-current");
     if(id==="coach"){
       var dot=!!advice;

@@ -6910,3 +6910,25 @@ Owner sent the other app's live workout and asked to combine the two or offer bo
   quiet (`paceAt`). The weekly check-in's own calorie word wins when both would speak (head.js ruleRoad).
 - `goal-reached` offers to hold; `goal-way` when the food leads the other way. No road below a BMI of
   18.5. Cardio changes no target. No forecast for goals not about the scale: nothing honest to give.
+
+## Slimmer and faster (3.82, owner 22 Dec: "slimmer and faster … but not affecting how accurate")
+
+Measured on a year's log with the processor slowed four times; nothing the app says or works out
+changed (182 screens, English light and Arabic dark, pixel for pixel).
+
+- **The whole page restyled at every paint**: `lang`, `dir` and 15 motion settings were written on
+  <html> again with the same values each render. Written only when they change now (render.js setA,
+  motion.js applyMotion, exnames.js applyLang). Never write a root attribute or custom property in
+  render() without checking it first.
+- **The coach worked out again at every tap**: the head keeps its answer while everything it reads is
+  the same (head.js stateSig, a fingerprint of the state, not of the saves). Tested against a fresh one.
+- Day numbers, number formats, exercise movements and each muscle's last workout are kept, not redone.
+- A body drawing that is the same (`data-b`) is not compared shape by shape.
+- The timer's ten-a-second clock runs only while a timer does.
+- **Launch**: every module the first screen needs is asked for at once (`tools/preload.mjs`, run it
+  after adding or removing a module; tests/architecture.mjs says when it is stale). The photo reader
+  loads with the first photo.
+- A new assessment question is drawn whole (`data-k`), never patched from the last one.
+- `loadFoods` tells everyone who asked while it was on its way, and tries again after a failure.
+- 534 style rules and 13 functions nothing used are gone.
+- Kept on purpose: the knowledge modules (the chat answers from them, loaded when idle), comments.

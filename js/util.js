@@ -50,7 +50,9 @@ function r1(v){return Math.round(v*10)/10;}
 /* Grouped with a comma in every language. The browser's own locale would group with a
    full stop on a German phone (beside decimals written with a point) and switch to
    Arabic-Indic digits on an Arabic one. */
-function fmtN(v){v=Math.round(num(v,0));return v.toLocaleString("en-US");}
+/* One formatter kept, as dfmt's: toLocaleString builds a new one at every call (3.82). */
+var NF=new Intl.NumberFormat("en-US");
+function fmtN(v){return NF.format(Math.round(num(v,0)));}
 
 /* wr() used to call toast() directly, which made the lowest-level module depend on
    the UI. The handler is injected by app.js instead, so util imports nothing. */

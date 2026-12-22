@@ -5,6 +5,7 @@ import {isolateNums} from "../i18n/bidi.js";
 import {arabicReady, loadArabic, t} from "../i18n/dict.js";
 import {vFood} from "./views/food.js";
 import {vCoach} from "./views/coach.js";
+import {FOODDB, loadFoods} from "../engine/nutrition.js";
 import {vAssess} from "./views/assess.js";
 import {headFresh} from "../engine/head.js";
 import {adviceCount} from "./views/pcheck.js";
@@ -179,6 +180,9 @@ function sheetLeave(sheetEl){
   if(b&&gb)gb.scrollTop=b.scrollTop;
   sheetEl.parentNode.insertBefore(g,sheetEl.nextSibling);
   setTimeout(function(){g.remove();},420);}
+var lastAs=-1,foodsAsked=false;
+/* An attribute written only when it changes. */
+function setA(el,k,v){if(el.getAttribute(k)!==v)el.setAttribute(k,v);}
 function render(){
   /* Arabic: the dictionary loads on demand (WP-9). Nothing is drawn until it is in, so an
      Arabic user never sees an English frame; the call that waited draws once it lands. */
@@ -271,8 +275,14 @@ function render(){
   var pm=pageMoveOf(moved,view),sc=sectionCopy(appEl,moved);
   /* What was tapped stays where it is (js/ui/steady.js), and the page never snaps up
      because it got shorter. */
-  var keep=!moved&&sameEx,st0=keep?beforePage(appEl):null;
+  /* The next question of the assessment is a new page, not this one with things moved in it:
+     its buttons do not travel from the last one's (owner, 22 Dec). */
+  var asNow=V.assess&&V.asd?V.asd.step:-1,sameAs=asNow===lastAs;lastAs=asNow;
+  var keep=!moved&&sameEx&&sameAs,st0=keep?beforePage(appEl):null;
   if(moved)replace(appEl,h); else patch(appEl,h);
+  /* The assessment's foods and meals need the food list: asked for as it opens, and the
+     page drawn again when it is in. */
+  if(V.assess&&!FOODDB&&!foodsAsked){foodsAsked=true;loadFoods(function(){foodsAsked=false;if(V.assess)render();});}
   /* The workout's page holds its place when a card near its end goes (motion.js). */
   if(keep)afterPage(appEl,st0);else clearHold();
   glideCards(appEl,before);
@@ -335,9 +345,9 @@ function render(){
   syncCoach();
   /* The coach's live reading is drawn outside the markup: a render put it back as it was. */
   keepRead();
-  appEl.setAttribute("aria-hidden",V.sheet||V.coach?"true":"false");
-  document.getElementById("nav").setAttribute("aria-hidden",V.sheet||focus?"true":"false");
-  document.getElementById("wbar").setAttribute("aria-hidden",V.sheet?"true":"false");
+  setA(appEl,"aria-hidden",V.sheet||V.coach?"true":"false");
+  setA(document.getElementById("nav"),"aria-hidden",V.sheet||focus?"true":"false");
+  setA(document.getElementById("wbar"),"aria-hidden",V.sheet?"true":"false");
   /* And stop it moving, for the same reason it is hidden from assistive tech: while
      a sheet is up, the screen behind is not something the user is operating. */
   lockScroll(V.sheet||V.coach);

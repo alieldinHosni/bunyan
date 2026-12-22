@@ -472,6 +472,7 @@ function register(){
   key("setupstep",function(D){askStep(D.setupstep);return;});
   key("ckok",function(){S.ckDone=weekStartOf(today());saveDB();render();return;});
   key("astrain",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="train";V.train="days";V.tdate=null;render();window.scrollTo(0,0);return;});
+  key("asfoods",function(){loadFoods(function(){render();});return;});
   key("asopt",function(D){var a=V.asd,o=a&&takeOption(a,D.asopt);if(!o)return;render();
     toast(optionSays(o)+". "+t(o.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it."));return;});
   key("asfood",function(){V.assess=false;V.pcheck=false;resetNav();V.tab="food";V.train="days";V.fdate=null;render();window.scrollTo(0,0);return;});

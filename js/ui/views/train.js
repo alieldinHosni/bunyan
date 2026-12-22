@@ -68,11 +68,6 @@ function splitCover(sp){
 var ACTIVITY='<svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>';
 var DUMBBELL='<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
 var MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-function planNote(p){
-  if(p.kind==="past")return t("Nothing logged");
-  if(p.kind==="none")return t("Nothing planned");
-  if(p.rest)return t("Rest day");
-  return planName(p.name)||"";}
 /* Another session today, for this day only (owner, 28 Oct: "from the training home
    page, as a one-time added session"): offered on today's card whatever today holds. */
 function ANOTHER(){return '<button class="thero2-add" data-another="1"><span aria-hidden="true">+</span> '+t("Add another session today")+'</button>';}

@@ -341,8 +341,11 @@ function planName(n){
 function applyLang(){
   var ar=S.prefs&&S.prefs.lang==="ar";
   setLang(ar?"ar":"en");
-  document.documentElement.setAttribute("lang",ar?"ar":"en");
-  document.documentElement.setAttribute("dir",ar?"rtl":"ltr");
+  /* Written only when they change: set again to the same, the browser still works out the
+     style of the whole page afresh, and this runs at every paint (3.82). */
+  var de=document.documentElement;
+  if(de.getAttribute("lang")!==(ar?"ar":"en"))de.setAttribute("lang",ar?"ar":"en");
+  if(de.getAttribute("dir")!==(ar?"rtl":"ltr"))de.setAttribute("dir",ar?"rtl":"ltr");
 }
 
 

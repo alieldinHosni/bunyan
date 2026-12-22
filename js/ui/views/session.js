@@ -32,8 +32,6 @@ function painRecent(name){
     var e=S.sessions[i].entries.filter(function(x){return x.name===name;})[0];
     if(!e)continue;seen++;if(e.pain)n++;}
   return n>=2;}
-function e0name(a){var e=a.entries[V.logIdx];return e?e.name:"";}
-
 /* Rows an entry shows: the prescription plus any the user added, never fewer than
    the sets already logged. */
 function rowsFor(e){
@@ -54,7 +52,6 @@ function groupRun(list,i){
   while(e<list.length-1&&list[e+1].grp===g)e++;
   var out=[];for(var k=s;k<=e;k++)out.push(k);
   return out.length>1?out:[i];}
-function inSuperset(list,i){return groupRun(list,i).length>1;}
 /* Where to go after logging a set inside a superset: across the round first, then
    back to the top for the next round. null once the whole group is done. */
 function groupNext(list,i){
@@ -150,15 +147,6 @@ function nextLine(a,run){
 /* The prescribed tempo, carried to the exercise sheet so its figure performs it
    (js/ui/mannequin.js fig3dHtml tempo). */
 function exTempoAttr(e){var m=e.planned&&e.planned.tempo&&String(e.planned.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);return m?' data-tempo="'+m[0]+'"':"";}
-function repsText(e,timed){
-  var p=e.planned||{};
-  if(p.amrap)return t("Target")+" "+t("max");
-  if(!p.lo&&!p.hi)return "";
-  var r=p.lo+(p.hi&&p.hi!==p.lo?"–"+p.hi:"");
-  return t("Target")+" "+r+" "+(timed?t("s"):t("reps"))+(p.side?" "+t("/ side"):"")
-    +(p.rir!=null&&!timed?" · "+t("{n} in reserve").replace("{n}",p.rir):"")
-    /* The phase's tempo (engine/phase.js), as the book writes it: lower, pause, lift, pause. */
-    +(p.tempo&&!timed&&/[\dX]-[\dX]-[\dX]-[\dX]/.test(p.tempo)?" · "+t("Tempo {t}").replace("{t}",p.tempo.match(/[\dX]-[\dX]-[\dX]-[\dX]/)[0]):"");}
 /* The dose as one line on the stage (WP-3; it was three chips, each with its own info
    icon): "12–20 reps · leave 3 · tempo 4-2-1-1". A tap on it opens what reserve and tempo
    mean (sheets.js explain, k "dose"). */
@@ -192,17 +180,6 @@ function stageMuscles(e){
   var m=muscleOfEntry(e),fr=MFRAME[m];if(!fr)return "";
   var lit={};(secondaryOf(e.name)||[]).forEach(function(x){if(MFRAME[x]&&MFRAME[x][1]===fr[1])lit[x]="s";});lit[m]="p";
   return '<div class="stg-mu" data-k="stgmu:'+esc(m)+'">'+bodyView(lit,fr[0],fr[1],t("Works: {m}").replace("{m}",tm(m).trim()),"stg-mf")+'</div>';}
-/* The stage's picture: the exercise's 3D figure, playing, where it has passed its review
-   (mannequin.js hasMannequin, the safety gate), and nothing otherwise. The figure itself
-   is never mirrored in Arabic: only the stage is. */
-function stageMedia(e,act){
-  var n=e.name,lbl=exName(n);
-  if(!act&&hasMannequin(n))
-    return '<div class="stg-m" data-k="stgm:'+esc(n)+'">'+fig3dHtml(n,{label:lbl,stills:[exThumb(n)],tempo:(exTempoAttr(e).match(/"(.*)"/)||[])[1]})+'</div>';
-  /* Owner, 16 Nov: no photograph or drawn stand-in on the stage ("done in a very
-     unprofessional way, and looks odd"). Without a reviewed figure the stage is the name
-     and the dose alone, at full width; the photographs stay in the exercise sheet (ⓘ). */
-  return "";}
 /* A set as the rows and the reference line say it: "60 kg × 8", "+10 kg × 6", "BW × 12",
    "45 s". */
 function setText(name,x,timed){

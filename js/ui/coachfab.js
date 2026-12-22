@@ -75,6 +75,9 @@ function fabShown(){
      and there the workout's ⋯ menu opens the coach. */
   /* Nor during the first run's assessment, where the dock is away too (render.js). */
   if(V.assess&&!S.onboarded)return false;
+  /* Nor over a question asked again later: it sat on the end of Next (owner, 22 Dec). The
+     plan at the end has it. */
+  if(V.assess&&document.querySelector("#app .as-nav"))return false;
   return !(V.tab==="train"&&!V.assess&&((!!S.active&&V.train!=="hub")||(!!S.run&&!S.active)));}
 
 /* The coach's mark: a speech outline with the coach's whistle line, on the dock's grid. */

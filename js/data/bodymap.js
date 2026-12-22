@@ -196,7 +196,7 @@ function onMap(m){return !!MAP[m];}
 var FRAME={upper:[87,250,550,550],legs:[62,620,600,680]};
 function bodyView(lit,side,region,label,cls){
   var c=classes(lit),r=FRAME[region]||[0,0,724,1448],x=r[0]+(side==="b"?724:0);
-  return '<svg class="bmap'+(cls?" "+cls:"")+'" viewBox="'+x+' '+r[1]+' '+r[2]+' '+r[3]+'" '
+  return '<svg data-b="'+side+JSON.stringify([side==="b"?c.b:c.f,side==="b"?c.pb:c.pf]).replace(/"/g,"'")+'" class="bmap'+(cls?" "+cls:"")+'" viewBox="'+x+' '+r[1]+' '+r[2]+' '+r[3]+'" '
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
    +' focusable="false"><g>'+(side==="b"?paths(BACK,c.b)+overlay(c.pb,"b",c.b):paths(FRONT,c.f)+overlay(c.pf,"f",c.f))+'</g></svg>';}
 

@@ -90,7 +90,6 @@ function deloadDue(){
   /* Blocks bring their own lighter week every fourth, so none is suggested on top. */
   if(inDeload()||blockNow())return null;
   return deloadDueIn(LOG(),S.deload,today());}
-function repsAt(name,w){return repsAtIn(LOG(),name,w);}
 function recordOf(name,x,earlier){return recordIn(LOG(),name,x,earlier,today());}
 function recordsIn(e){return recordsOfEntry(LOG(),e,today());}
 /* How a set's weight reads: "BW + 10 kg" or "BW" on a bodyweight lift. */
@@ -129,9 +128,6 @@ function progressionHint(e){return progressionHintOf(e,function(n,w){return incr
 function weeklySets(){return weeklySetsIn(LOG(),Date.now());}
 function daysSince(muscle){return daysSinceIn(LOG(),muscle,Date.now());}
 function consistency(){return consistencyIn(LOG(),split().days.filter(function(d){return d.ex.length&&!d.cardio;}).length,Date.now());}
-function mealTotal(name,d){
-  var r=dayRec(d),m=r.meals[name];
-  return sumNutrition(m&&m.items||[]);}
 function eatenToday(d){
   var r=dayRec(d),all=[];
   Object.keys(r.meals).forEach(function(k){
