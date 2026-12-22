@@ -19,6 +19,7 @@ import {vWarm, warmShown} from "./warmup.js";
 import {glyph} from "../glyphs.js";
 import {restLabel, restOf} from "../lstats.js";
 import {hapOn, hb} from "../haptic.js";
+import {listOn, strip, vList, viewChip} from "../worklist.js";
 
 /* ============================================================ SESSION
    Execution surface, not an editor. vDay() prescribes the work; this screen only
@@ -255,6 +256,19 @@ function vRestBand(){
 /* A number box as wide as its figure, so its unit sits beside it (fields.js keeps it so
    while typing). */
 function chW(v){return 'width:'+(Math.max(1,String(v).length)+0.4)+'ch';}
+/* An exercise's rest and a barbell's plates: a tap each to change, in both views. */
+function restChip(e){
+  return !S.prefs.autorest||(S.active&&S.active.past)?'':'<button class="rchip" data-sheet="rest" aria-label="'+esc(t("Rest timer")+": "+restLabel(restOf(e)))+'">'+glyph("clock")+'<span class="num" dir="ltr">'+esc(restLabel(restOf(e)))+'</span></button>';}
+function platesBtn(e,row,timed){
+  if(timed||row.wu||!isBarbell(e.name)||!(barKg()>0))return "";
+  var pl=plateLine(V.draft.w);
+  return '<button class="sc-pl" id="scPl" data-plates="1" aria-label="'+esc(t("Plates"))+'"'+(pl?'':' hidden')+'>'+pl+'</button>';}
+/* A health condition's cue on every working set (engine/conditions.js): how to breathe,
+   and to get up slowly. Quiet, one line; both views of the workout say it. */
+function condCue(row){
+  var CR=!row||row.wu?null:rulesFor(S.profile);
+  return CR&&(CR.steady||CR.slowStand)?'<p class="sc-cond" data-k="cond">'+esc(t(CR.steady&&CR.slowStand?"Breathe out on the effort, never hold your breath, and stand up slowly."
+    :CR.steady?"Breathe out on the effort and never hold your breath.":"Stand up slowly between exercises."))+'</p>':"";}
 function vSetCard(e,row,rows,o){
   var timed=o.timed,loaded=o.loaded,bwl=bwShare(e.name)>0,small=o.small,p=o.p;
   var h='<section class="wsc wglass'+(small?' small':'')+(row.wu?' wkwu':'')+'" data-k="sc">';
@@ -265,11 +279,7 @@ function vSetCard(e,row,rows,o){
   /* "Suggested" only when the app worked something out: with the next weight off (Simple
      mode) the fields hold last time's numbers, which each set's row already says. */
   if(V.draftSg&&featOn("suggest"))top+='<span class="sg-tag" id="sgTag">'+t("Suggested")+'</span>';
-  /* A health condition's cue on every working set (engine/conditions.js): how to breathe,
-     and to get up slowly. Quiet, one line. */
-  var CR=row.wu?null:rulesFor(S.profile);
-  if(CR&&(CR.steady||CR.slowStand))top+='<p class="sc-cond">'+esc(t(CR.steady&&CR.slowStand?"Breathe out on the effort, never hold your breath, and stand up slowly."
-    :CR.steady?"Breathe out on the effort and never hold your breath.":"Stand up slowly between exercises."))+'</p>';
+  top+=condCue(row);
   /* Keyed, as the numbers below are: the Suggested tag going (a stepper tap) took the
      row away, and the patcher then matched the numbers' box to the tag's by position and
      rebuilt both fields. */
@@ -303,8 +313,7 @@ function vSetCard(e,row,rows,o){
   h+='</div>';
   /* The plates, without opening anything (owner, 27 Oct): a barbell's total read as the
      bar and what goes on each side. A tap opens the plates sheet to change the bar. */
-  if(!timed&&!row.wu&&isBarbell(e.name)&&barKg()>0){var pl=plateLine(V.draft.w);
-    h+='<button class="sc-pl" id="scPl" data-plates="1" aria-label="'+esc(t("Plates"))+'"'+(pl?'':' hidden')+'>'+pl+'</button>';}
+  h+=platesBtn(e,row,timed);
   /* How hard a set was is asked once it is done, about that set (vRpeAsk), not here
      before it (owner, 27 Oct: asked ahead, the answer went to the wrong set). Under the
      numbers, one line only (WP-3): the plates above, for a barbell; else nothing. The
@@ -445,6 +454,7 @@ function vHistory(e,plan,cur,timed,p){
        /* A row still to do shows, faint, what that set was last time (WP-3: it was a line
           on the set card); with no last time, the one being done says so and the rest
           what they are planned at. */
+       :!now&&!r.done&&!r.wu&&(e.pre||{})[r.n]?setText(e.name,Object.assign({},V.draft,e.pre[r.n]),timed)
        :ps?'<span class="wsr-lt">'+t("Last time")+' '+setText(e.name,ps,timed)+'</span>'
        :now?t("now"):setText(e.name,V.draft,timed))+'</span></span>'
      /* Done: a filled tick that takes the set back. Now: the accent ring. To do: an empty ring. */
@@ -454,24 +464,33 @@ function vHistory(e,plan,cur,timed,p){
   /* One more set, under the sets it adds to. */
   return h+'<button class="wsl-add" data-k="addrow" data-addrow="1">'+IC.plus+'<span>'+t("Add a set")+'</span></button></div>';}
 
-function vLogger(){
-  var a=S.active;
-  if(V.logIdx>=a.entries.length)V.logIdx=a.entries.length-1;
-  if(V.logIdx<0)V.logIdx=0;
-  var e=a.entries[V.logIdx];
-  if(!e){V.logIdx=0;e=a.entries[0];}
-  /* A carry is timed but loaded: it keeps the weight and counts seconds. */
-  var loaded=ex_isTimed(e)&&LOADED.test(e.name);
-  var timed=ex_isTimed(e)&&!loaded,rows=rowsFor(e);
-  var active=e.sets.length<rows?e.sets.length:-1;
-  var p=prevPerf(e.name);
-  var run=groupRun(a.entries,V.logIdx);
+/* What is said before the day's first set: a low day, the plan's notes. */
+function dayTop(a,doneAll){
+  var h='';
+  if(a.ready&&a.ready<=2&&doneAll===0){
+    /* Today's suggestions are already lighter (see recommend()); fewer sets is offered. */
+    h+='<div class="readynote" data-k="readynote">'+t("A low day. Today's suggestions are lighter; drop a set if you need to, or stop early. It still counts.")
+     +(a.lighter?'':'<button class="btn g sm readyless" data-readyless="1">'+t("One set fewer on each exercise")+'</button>')+'</div>';
+  }
+  if(doneAll===0&&a.dayNotes&&a.dayNotes.length)
+    h+='<details class="daynotes" data-k="daynotes"><summary>'+t("Notes for today")+'</summary>'
+     +a.dayNotes.map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</details>';
+  return h;}
+function exFlags(e){
+  var h='';
+  /* Pain flagged on this exercise in two of its last three sessions: say so before
+     the first set, once, and point at a substitute. */
+  if(!e.sets.length&&painRecent(e.name))
+    h+='<div class="painnote" data-k="painnote">'+t("You flagged pain on this exercise recently. Consider a substitute, and if it keeps coming back, get it looked at.")
+     +' <button class="linkbtn" data-swap="1">'+t("Replace it")+'</button></div>';
+  /* The plan's other choice for this slot ("Pull-Ups or Seated Row"), one tap away
+     until a set is logged. These optional lines are keyed, so one coming or going is
+     put in or taken out and the set list after them is kept, not rebuilt. */
+  if(e.alt&&!e.sets.length)
+    h+='<button class="linkbtn exalt" data-k="exalt" data-swapalt="1">'+esc(t(e.altWhy==="gear"?"Don't have the kit?":"Or"))+' '+esc(exName(e.alt))+'</button>';
+  return h;}
 
-  var planTotal=0,doneAll=0;
-  a.entries.forEach(function(x){planTotal+=rowsFor(x);doneAll+=x.sets.length;});
-  var pct=planTotal?Math.min(100,Math.round(doneAll/planTotal*100)):0;
-  var clock=sessionClock(a);
-
+function sessHead(a,clock,list){
   /* --- the header: the only glass on this screen. The bar says how much is done, so
      the count of sets logged and the hidden-rest bar are gone. --- */
   var h='<div class="sess"><div class="ss-top"><div class="ss-row">'
@@ -486,19 +505,52 @@ function vLogger(){
    /* A stopped clock with nothing to explain it reads as a bug, so the paused state
       says so rather than just freezing. Logged afterwards: the day it is for. */
    +(a.past?' · <span class="ss-past">'+esc(shortd(a.date))+'</span>'
-     :' · <span class="num" id="sessClock" dir="ltr">'+mmss(clock.ms/1000)+'</span><span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'> '+t("Paused")+'</span>')+'</span>'
-   +'<span class="ss-meta"><span class="ss-mw">'+t("Exercise")+' </span><span class="num">'+(V.logIdx+1)+'</span> '+t("of")
-   +' <span class="num">'+a.entries.length+'</span>'+IC.down+'</span></button>'
+     :(list?'':' · <span class="num" id="sessClock" dir="ltr">'+mmss(clock.ms/1000)+'</span>')+'<span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'> '+t("Paused")+'</span>')+'</span>'
+   +'<span class="ss-meta">'+(!a.entries.length?esc(t("No exercises yet")):'<span class="ss-mw">'+t("Exercise")+' </span><span class="num">'+(V.logIdx+1)+'</span> '+t("of")
+   +' <span class="num">'+a.entries.length+'</span>')+IC.down+'</span></button>'
    +'<button class="ss-fin" data-sessfinish="1">'+t("Finish")+'</button>'
    +'<button class="ss-more" data-sessmore="1" aria-label="'+t("More")+'">'+IC.more+'</button>'
    /* One segment an exercise, filling as its sets are done, the one on show marked: where
       you are in the day at a glance (owner, 6 Nov). */
    +'</div><div class="ss-bar ss-segs" aria-hidden="true">'+a.entries.map(function(x,i){var rr=rowsFor(x),dd=Math.min(rr,x.sets.length);
-     return '<i class="'+(i===V.logIdx?'on':dd>=rr&&rr?'done':'')+'"><b style="width:'+(rr?Math.round(dd/rr*100):0)+'%"></b></i>';}).join("")+'</div></div>';
+     return '<i class="'+(i===V.logIdx?'on':dd>=rr&&rr?'done':'')+'"><b style="width:'+(rr?Math.round(dd/rr*100):0)+'%"></b></i>';}).join("")+'</div>'+(list?strip(a,{rowPlan:rowPlan,mmss:mmss,clock:clock}):'')+'</div>';
+  return h;}
+/* What the list view (js/ui/worklist.js) draws with, so both views say the same things. */
+function listKit(a,e){
+  var run=e?groupRun(a.entries,V.logIdx):[];
+  return {rowPlan:rowPlan,rowsFor:rowsFor,groupLabel:groupLabel,doseLine:doseLine,restChip:restChip,plates:platesBtn,cue:condCue,
+    rpeAsk:vRpeAsk,logControl:vLogControl,tempo:exTempoAttr,flags:exFlags,kind:kindOfSet,
+    notes:function(x,row,o){return exNotes(x,row,prevPerf(x.name),o.timed||o.loaded);},
+    next:function(){var n=nextLine(a,run);return n?'<div class="wexl-nxw" data-k="next">'+n+'</div>':'';},
+    actBody:function(){var rows=rowsFor(e);return actBody(a,e,rows,e.sets.length<rows?e.sets.length:-1);},
+    top:function(){return dayTop(a,a.entries.reduce(function(n,x){return n+x.sets.length;},0));},
+    rest:function(){return restOn()?vRestBand():'';}};}
+/* A carry is timed but loaded: it keeps the weight and counts seconds. */
+function kindOfSet(e){var loaded=ex_isTimed(e)&&LOADED.test(e.name);return {loaded:loaded,timed:ex_isTimed(e)&&!loaded};}
 
+function vLogger(){
+  var a=S.active;
+  if(V.logIdx>=a.entries.length)V.logIdx=a.entries.length-1;
+  if(V.logIdx<0)V.logIdx=0;
+  var e=a.entries[V.logIdx];
+  if(!e){V.logIdx=0;e=a.entries[0];}
+  var list=listOn(a);
+  if(!e)return sessHead(a,sessionClock(a),true)+vList(a,listKit(a,null))+'</div>';
+  var kd=kindOfSet(e),loaded=kd.loaded,timed=kd.timed,rows=rowsFor(e);
+  var active=e.sets.length<rows?e.sets.length:-1;
+  var p=prevPerf(e.name);
+  var run=groupRun(a.entries,V.logIdx);
+
+  var planTotal=0,doneAll=0;
+  a.entries.forEach(function(x){planTotal+=rowsFor(x);doneAll+=x.sets.length;});
+  var pct=planTotal?Math.min(100,Math.round(doneAll/planTotal*100)):0;
+  var clock=sessionClock(a);
+
+  var h=sessHead(a,clock,list&&!warmShown(a));
   /* The warm-up routine comes first, in place of the first exercise, until it is done
      or skipped (js/ui/views/warmup.js). */
   if(warmShown(a))return h+vWarm(a)+'</div>';
+  if(list)return h+vList(a,listKit(a,e))+'</div>';
 
   /* Everything about this exercise, as one pane the swipe moves (js/ui/exswipe.js). */
   h+='<div class="ex-pane wb" data-exswipe="1">';
@@ -533,7 +585,7 @@ function vLogger(){
    +'<div class="stg-b">'
    +'<button class="ib" data-swap="1" aria-label="'+t("Replace this exercise")+'">'+IC.swap+'</button>'
    /* Its rest, a tap to change it on a wheel (3.36, js/ui/lstats.js). */
-   +(act||!S.prefs.autorest||(S.active&&S.active.past)?'':'<button class="rchip" data-sheet="rest" aria-label="'+esc(t("Rest timer")+": "+restLabel(restOf(e)))+'">'+glyph("clock")+'<span class="num" dir="ltr">'+esc(restLabel(restOf(e)))+'</span></button>')
+   +(act?'':restChip(e))+viewChip("list")
    +'</div></div>'+(act?'':stageMuscles(e))+'</section>';
   /* How you feel is asked before the workout starts, on Start (sheets.js "ready"; WP-3),
      not above the first set. */
@@ -551,25 +603,8 @@ function vLogger(){
 
   /* --- before the first set only, under the check so it no longer pushes the numbers
      down: how you feel, the day's notes, a pain flag, the plan's other choice. --- */
-  if(a.ready&&a.ready<=2&&doneAll===0){
-    /* Today's suggestions are already lighter (see recommend()); fewer sets is offered. */
-    h+='<div class="readynote" data-k="readynote">'+t("A low day. Today's suggestions are lighter; drop a set if you need to, or stop early. It still counts.")
-     +(a.lighter?'':'<button class="btn g sm readyless" data-readyless="1">'+t("One set fewer on each exercise")+'</button>')+'</div>';
-  }
-  if(doneAll===0&&a.dayNotes&&a.dayNotes.length)
-    h+='<details class="daynotes" data-k="daynotes"><summary>'+t("Notes for today")+'</summary>'
-     +a.dayNotes.map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</details>';
-  /* Pain flagged on this exercise in two of its last three sessions: say so before
-     the first set, once, and point at a substitute. */
-  if(!e.sets.length&&painRecent(e.name))
-    h+='<div class="painnote" data-k="painnote">'+t("You flagged pain on this exercise recently. Consider a substitute, and if it keeps coming back, get it looked at.")
-     +' <button class="linkbtn" data-swap="1">'+t("Replace it")+'</button></div>';
-  /* The plan's other choice for this slot ("Pull-Ups or Seated Row"), one tap away
-     until a set is logged. These optional lines are keyed, so one coming or going is
-     put in or taken out and the set list after them is kept, not rebuilt. */
-  if(e.alt&&!e.sets.length)
-    h+='<button class="linkbtn exalt" data-k="exalt" data-swapalt="1">'+esc(t(e.altWhy==="gear"?"Don't have the kit?":"Or"))+' '+esc(exName(e.alt))+'</button>';
-
+  h+=dayTop(a,doneAll);
+  h+=exFlags(e);
   if(!act){
     h+=vHistory(e,plan,active,timed,p);
     h+=exNotes(e,row,p,timed||loaded);

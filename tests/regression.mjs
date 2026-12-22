@@ -281,13 +281,91 @@ await test("an exercise can be added to today's workout, at the end, with Undo",
   /* From today's list, the title's ⌄. */
   await page.tap('[data-exlist]');await pause(page,400);
   await page.tap('#sheet [data-addlive]');await pause(page,500);
-  eq(await page.$eval('#sheet h2',e=>e.textContent),"Add exercise");
-  const pick=await page.$eval('#sheet [data-pickex]',e=>e.getAttribute("data-pickex"));
-  await page.tap('#sheet [data-pickex]');await pause(page);
-  eq(await ev(page,"[S.active.entries.length,S.active.entries[S.active.entries.length-1].name,S.active.entries[S.active.entries.length-1].planned.sets,V.logIdx,!!V.sheet]"),[n+1,pick,3,0,false]);
+  eq(await page.$eval('#sheet h2',e=>e.textContent),"Add exercises");
+  /* Ticked, then added together (3.72); a second tap unticks. */
+  if(await page.$('#sheet [data-addpicked]'))throw new Error("Add offered with nothing ticked");
+  const pick=await page.$$eval('#sheet [data-pickex]',a=>a.slice(0,3).map(e=>e.getAttribute("data-pickex")));
+  for(const x of [...pick,pick[1]]){await page.tap('#sheet [data-pickex="'+x+'"]');await pause(page,150);}
+  eq(await page.$eval('#sheet [data-addpicked]',e=>e.textContent.trim()),"Add 2 exercises");
+  eq(await page.$eval('#sheet [data-pickex="'+pick[1]+'"]',e=>e.getAttribute("aria-pressed")),"false","unticked");
+  await page.tap('#sheet [data-addpicked]');await pause(page);
+  const dz=await page.evaluate(async x=>(await import("/js/engine/plan.js")).doseFor(x).sets>=2,pick[0]);
+  eq([await ev(page,"[S.active.entries.length,S.active.entries.slice(-2).map(e=>e.name),V.logIdx,!!V.sheet]"),dz,await ev(page,"S.active.entries.slice(-2).every(e=>e.live&&e.planned.sets>=2&&e.planned.lo>0&&e.rest>0)")],
+    [[n+2,[pick[0],pick[2]],0,false],true,true],"both at the end, each with a dose");
   await page.tap('.toast-undo');await pause(page);
   eq(await ev(page,"S.active.entries.length"),n,"Undo takes it out");
 },{prefs:{autorest:false}});
+/* 3.72: the workout as a list (js/ui/worklist.js), the same workout as the one-exercise view. */
+await test("List view: every exercise on one page, a set logged in its row, the same workout in both views",async page=>{
+  await startWorkout(page);
+  const n=await ev(page,"S.active.entries.length");
+  await page.fill('#in_w','62.5');
+  await page.tap('[data-wkview="list"]');await pause(page,400);
+  eq(await page.$$eval('.wkl-x',a=>a.length),n,"a card for each");
+  eq([await page.inputValue('#in_w'),await page.$$eval('.wkl-x.open',a=>a.length)],["62.5",1],"what was typed is still there, one open");
+  await page.fill('#in_r','9');await page.tap('#app [data-logset]');await pause(page,900);
+  eq(await ev(page,"[S.active.entries[0].sets[0].w,S.active.entries[0].sets[0].r]"),[62.5,9]);
+  /* A later set given its numbers ahead of time keeps them when its turn comes, in both views. */
+  await page.fill('#pre_w_2','70');await page.dispatchEvent('#pre_w_2','change');await pause(page,200);
+  await page.tap('#app [data-logset]');await pause(page,900);
+  eq([await page.inputValue('#in_w'),await page.inputValue('#in_r')],["70","9"],"typed ahead, the reps follow the set before");
+  await page.tap('[data-wkview="focus"]');await pause(page,400);
+  eq([await page.inputValue('#in_w'),await page.$$eval('.wsr.did',a=>a.length),await page.$('.wkl-x')],["70",2,null],"back to one exercise");
+  eq(await ev(page,"[S.prefs.wkview,S.active.view]"),["focus","focus"],"the choice is kept");
+  await page.tap('[data-wkview="list"]');await pause(page,400);
+  /* A logged set, undone from its tick; a row taken off and put back. */
+  await page.tap('[data-unlog="1"]');await pause(page,400);
+  eq(await ev(page,"S.active.entries[0].sets.length"),1,"taken back");
+  const rows=()=>page.$$eval('.wkl-r:not(.wkl-h)',a=>a.length);const r0=await rows();
+  await page.tap('.wkl-rows [data-addrow]');await pause(page,300);eq(await rows(),r0+1);
+  await page.tap('.wkl-rows [data-delset]');await pause(page,500);eq(await rows(),r0);
+},{prefs:{autorest:false,rpe:"off"}});
+await test("List view: opening another exercise keeps it under the finger, a tap folds it, its menu is about it",async page=>{
+  await startWorkout(page);await page.tap('[data-wkview="list"]');await pause(page,400);
+  const top=()=>page.$eval('[data-lvopen="1"]',e=>Math.round(e.getBoundingClientRect().top));
+  await page.evaluate(()=>window.scrollTo(0,200));await pause(page,200);
+  const y=await top();await page.tap('[data-lvopen="1"]');await pause(page,400);
+  const y2=await top(),hd=await page.$eval('.ss-top',e=>e.getBoundingClientRect().bottom);
+  if(y2<hd-1||y2>y+4)throw new Error("the row moved away: "+y+" to "+y2);
+  eq(await ev(page,"V.logIdx"),1);
+  await page.tap('[data-lvopen="1"]');await pause(page,300);
+  eq(await page.$$eval('.wkl-x.open',a=>a.length),0,"folded");
+  await page.tap('[data-lvmore="0"]');await pause(page,400);
+  eq(await ev(page,"[V.sheet,V.logIdx]"),["sessmore",0]);
+  if(!(await page.$('#sheet [data-rmlive]')))throw new Error("no Remove");
+  /* Nothing wider than the phone, in Arabic too. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
+  eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"fits in Arabic");
+},{prefs:{autorest:false}});
+await test("An empty workout: started from Another session, filled by hand, trained and saved outside the plan",async page=>{
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("another");});await pause(page,500);
+  await page.tap('#sheet [data-startempty]');await pause(page,500);
+  eq(await ev(page,"[S.active.entries.length,S.active.dayId,V.sheet]"),[0,null,null]);
+  /* With nothing in it: put away, brought back, reloaded, its menu, all hold. */
+  await page.tap('[data-sessmore]');await pause(page,400);
+  if(await page.$('#sheet [data-rmlive], #sheet [data-hurt]'))throw new Error("an exercise's actions with no exercise");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
+  await page.tap('[data-sessmin]');await pause(page,600);
+  if(!/No exercises yet/.test(await page.$eval('#app',e=>e.textContent)))throw new Error("Training's card does not say it is empty");
+  await page.reload();await pause(page,1200);
+  eq(await page.$$eval('.wkl-0 [data-addlive]',a=>a.length),1,"still there after a reload");
+  await page.tap('.wkl-0 [data-addlive]');await pause(page,500);
+  await page.tap('#sheet [data-pickex="Barbell Squat"]');await pause(page,200);await page.tap('#sheet [data-pickex="Pullups"]');await pause(page,200);
+  await page.tap('#sheet [data-addpicked]');await pause(page,500);
+  eq(await ev(page,"[S.active.entries.map(e=>e.name),V.logIdx]"),[["Barbell Squat","Pullups"],0]);
+  await page.tap('#app [data-logset]');await pause(page,900);
+  await page.tap('[data-sessfinish]');await pause(page,400);await page.tap('#sheet [data-confirmok]');await pause(page,600);
+  eq(await ev(page,"[S.active,S.sessions[0].dayName,S.sessions[0].dayId,S.sessions[0].entries.length,S.sessions[0].skipped||null]"),[null,"My workout",null,1,null],"saved; nothing counted as skipped");
+},{prefs:{autorest:false,rpe:"off"}});
+await test("An empty workout can be filled from what's recovered",async page=>{
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).startEmpty();});await pause(page,500);
+  const id=await ev(page,"S.active.id");
+  await page.tap('.wkl-0 [data-gen]');await pause(page,600);
+  eq(await page.$eval('#sheet [data-gendo]',e=>e.textContent.trim()),"Add to this workout");
+  await page.tap('#sheet [data-gendo]');await pause(page,500);
+  const r=await ev(page,"[S.active.id,S.active.entries.length>0,V.sheet]");
+  eq(r,[id,true,null],"the same workout, filled");
+});
 await test("invalid set values are rejected",async page=>{
   await startWorkout(page);
   for(const [w,r] of [["-20","5"],["99999","8"],["60","1000"],["60","0"]]){
@@ -5688,12 +5766,12 @@ const wp3Layout=page=>page.evaluate(()=>{const l=document.querySelector(".sess .
   const ctl=[...document.querySelectorAll("#app button,#app label.hap,#app a[href],#app input:not(.hapt-in)")].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.bottom<=n.top;});
   return {log:[Math.round(l.top),Math.round(l.bottom)],H:innerHeight,y:Math.round(scrollY),
     ctl:ctl.filter(e=>!e.classList.contains("stg-dose")).map(e=>e.className.split(" ")[0]||e.tagName),dose:ctl.some(e=>e.classList.contains("stg-dose"))};});
-await test("WP-3 workout page: the first set of a barbell lift leaves Log set 96 px above the bottom at 390 × 844, whole at 375 × 667, with six controls before the first number (3.37: Finish in the header)",async page=>{
+await test("WP-3 workout page: the first set of a barbell lift leaves Log set 96 px above the bottom at 390 × 844, whole at 375 × 667, with seven controls before the first number (3.37: Finish in the header; 3.72: the List view)",async page=>{
   await startWorkout(page);await pause(page,600);
   eq(await ev(page,"S.active.entries[0].name"),"Barbell Bench Press - Medium Grip","a barbell lift first");
   const a=await wp3Layout(page);
   if(a.H-a.log[1]<96)throw new Error("Log set's bottom is "+(a.H-a.log[1])+" px above the bottom");
-  eq(a.ctl,["ss-back","ss-title","ss-fin","ss-more","ib","ib"],"put away, the list, Finish, ⋯, how to do it (beside the name), swap");
+  eq(a.ctl,["ss-back","ss-title","ss-fin","ss-more","ib","ib","rchip"],"put away, the list, Finish, ⋯, how to do it (beside the name), swap");
   eq(a.dose,true,"and the dose line");
   /* The stage (owner, 16 Nov): no photograph or stand-in; without a reviewed figure it is
      the name and the dose alone, at full width. */

@@ -6747,3 +6747,20 @@ recover percentage". Formula change, `js/coach/recovery.js`:
 Owner: "I think this part is unnecessary". Its card competed with today's workout. The
 generator stays where it is asked for: filling a program's day, and as a choice in "Add
 another session today" (sheet `another`).
+
+## The workout in two views, an empty workout, several exercises at once (3.72, owner 22 Dec)
+
+Owner sent the other app's live workout and asked to combine the two or offer both views.
+- **List view** (`js/ui/worklist.js`): every exercise a card, the one being done open as a
+  table (last time, kg, reps, tick); duration, volume and sets in the header. It is the same
+  workout as the one-exercise view: same `V.logIdx`, `V.draft`, fields and handlers, so the
+  switch (the List / Focus chip) loses nothing. The choice is kept in `S.prefs.wkview`, and
+  for the workout in `active.view`. Focus stays the default.
+- Numbers can be typed ahead for a set still to do (`entry.pre`, by working set; read by
+  `syncDraft`, removed on finish). Sets are ticked in order; exercises in any order.
+- **Empty workout** (`startEmpty`, `active.free`): in "Add another session", never a card on
+  Training. No day id, so the rotation does not move. Filled by hand or by the generator.
+- **Adding to a workout** ticks several (`V.sd.pick`), as cards or rows like the library, the
+  useful ones first. An added exercise now takes the goal's dose shaped to the block's week
+  (`doseFor` + `blockDay`), as the plan's own do; it was 3 × 8–12 for everyone.
+- Left out on purpose: ticking a set with no numbers, and photos during a workout.

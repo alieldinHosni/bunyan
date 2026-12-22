@@ -20,7 +20,7 @@ import {dayMeals, mealName} from "../engine/meals.js";
 import {exHay} from "./views/train.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
-import {avoids, limitsOf} from "../engine/plan.js";
+import {familiar, avoids, limitsOf} from "../engine/plan.js";
 import {addDays, pinnedOn} from "../engine/schedule.js";
 import {stageFor, zonesFor} from "../engine/zones.js";
 import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, isActivity, outdoorOf} from "../data/activities.js";
@@ -283,6 +283,13 @@ function vSheet(){
           if(isFav(l[0]))s2+=2; return -s2;}
         return sc(a)-sc(b);});
       if(swapping0&&tmv&&!V.exq)same=list.filter(function(l){return l[1]===tmus&&movementOfEx(l[0])===tmv;}).slice(0,8);}
+    /* Into a workout: the favourites, what was done before, the program's own, then the
+       lifts the built-in programs use, as the library orders them (not from "3/4 Sit-Up"). */
+    else if(V.sd&&V.sd.addlive){var fam=familiar(),did={},inP={},pr=split();
+      (S.sessions||[]).slice(0,60).forEach(function(x){(x.entries||[]).forEach(function(e){if((e.sets||[]).length)did[e.name]=1;});});
+      (pr&&pr.days||[]).forEach(function(d){d.ex.forEach(function(e){inP[e.name]=1;});});
+      var rk=function(n){return (isFav(n)?8:0)+(did[n]?4:0)+(inP[n]?3:0)+(fam[n]?2:0);};
+      list.sort(function(a,b){return rk(b[0])-rk(a[0]);});}
     else list.sort(function(a,b){return (isFav(b[0])?1:0)-(isFav(a[0])?1:0);});
     if(same.length)list=list.filter(function(l){return same.indexOf(l)<0;});
     list=list.slice(0,80);
@@ -292,8 +299,12 @@ function vSheet(){
     /* The same search as the library page: the pill field, the two filter rows, the
        rows with their pictures. Everything above the results is fixed in place and
        only the results scroll, so nothing can slide up behind the field. */
+    /* Into a workout under way: rows and cards are ticked, and go in together (3.72). As
+       cards or rows, as the library is shown. */
+    var picks=V.sd&&V.sd.addlive&&V.sd.pick&&S.active?V.sd.pick:null,cards=!!picks&&!(S.prefs&&S.prefs.exgrid===false);
+    var inW={};if(picks)S.active.entries.forEach(function(e){inW[e.name]=1;});
     b='<div class="srch-top"><div class="shh srch-title"><span class="shk">'+t("Training")+'</span>'
-     +'<h2>'+t(swapping?"Replace Exercise":"Add exercise")+'</h2></div>';
+     +'<h2>'+t(swapping?"Replace Exercise":picks?"Add exercises":"Add exercise")+'</h2></div>';
     /* The frame names what is being replaced before listing what could replace it. */
     if(swapping&&target)
       b+='<div class="exswapfrom srch-hide"><div style="min-width:0">'
@@ -317,14 +328,20 @@ function vSheet(){
                 t(l[2]),t(difficultyOf(l[0]))].filter(Boolean).join(" \u00b7 ");
       /* What the person's limits or a health condition rule out is still there, marked, and
          asks before it goes in (handlers/train.js pickex). */
-      var no=avoids(l[0],LIMS);
+      var no=avoids(l[0],LIMS),tk=!!picks&&picks.indexOf(l[0])>=0;
+      if(picks&&inW[l[0]])meta=t("In this workout")+" \u00b7 "+meta;
+      if(cards)return '<div class="excard pkcard'+(tk?' on':'')+(no?' pkwarn':'')+'" data-k="'+k+':'+esc(l[0])+'"><button class="excard-m" data-pickex="'+esc(l[0])+'" aria-pressed="'+tk+'">'
+       +'<span class="excard-p">'+thumb(l[0],150)+'</span><span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+(inW[l[0]]?esc(t("In this workout")):tm(l[1]))+'</span>'
+       +(no?'<span class="pk-no">'+esc(t(/^floor$/.test(whyNot(l[0]))?"Lies down: not for your health":"Loads an area you're working around"))+'</span>':'')
+       +'<span class="pkc-t" aria-hidden="true">'+(tk?glyph("check"):'')+'</span></button>'
+       +'<button class="pkinfo" data-pkinfo="'+esc(l[0])+'" aria-label="'+esc(t("About {ex}").replace("{ex}",exName(l[0])))+'">'+glyph("info")+'</button></div>';
       /* Backlog item 5: the row adds (or swaps) as before; the ⓘ beside it, a button of its
          own with its own 44-px target, opens the exercise first and adds nothing. */
-      return '<div class="pkline" data-k="'+k+':'+esc(l[0])+'"><button class="trow libtrow pkrow'+(no?' pkwarn':'')+'" data-pickex="'+esc(l[0])+'">'+thumb(l[0],48)
+      return '<div class="pkline" data-k="'+k+':'+esc(l[0])+'"><button class="trow libtrow pkrow'+(no?' pkwarn':'')+(tk?' on':'')+'" data-pickex="'+esc(l[0])+'"'+(picks?' aria-pressed="'+tk+'"':'')+'>'+thumb(l[0],48)
        +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span><span class="trow-s">'+meta+'</span>'
        +(no?'<span class="pk-no">'+esc(t(/^floor$/.test(whyNot(l[0]))?"Lies down: not for your health":"Loads an area you're working around"))+'</span>':'')+'</span>'
        +(swapping?'<span class="pkswap">'+t("Swap")+'</span>'
-          :'<span class="pkadd" aria-hidden="true">+</span>')+'</button>'
+          :'<span class="pkadd" aria-hidden="true">'+(tk?glyph("check"):'+')+'</span>')+'</button>'
        +'<button class="pkinfo" data-pkinfo="'+esc(l[0])+'" aria-label="'+esc(t("About {ex}").replace("{ex}",exName(l[0])))+'">'+glyph("info")+'</button></div>';}
     b+='<div class="srch-body"><p class="srch-n srch-hide">'
      +(target?t("Best alternatives first.")+' ':'')
@@ -336,11 +353,11 @@ function vSheet(){
       b+='</div>';
       if(list.length)b+='<div class="overline pksame-h">'+t("Everything else")+'</div>';}
     if(list.length){
-      b+='<div class="card tdays">';
+      b+='<div class="'+(cards?'exgrid':'card tdays')+'">';
       list.forEach(function(l){b+=exRow(l,"ex");});
       b+='</div>';}
     if(!list.length&&!same.length&&guess.length){
-      b+='<div class="overline" style="margin-top:var(--s2)">'+t("Did you mean")+'\u2026</div><div class="card tdays">';
+      b+='<div class="overline" style="margin-top:var(--s2)">'+t("Did you mean")+'\u2026</div><div class="'+(cards?'exgrid':'card tdays')+'">';
       guess.forEach(function(l){b+=exRow(l,"gs");});
       b+='</div>';
     }
@@ -352,6 +369,8 @@ function vSheet(){
       '<button class="btn" data-customex="1">'+t("Add it yourself")+'</button>');
     b+='<button class="btn g" data-showall="1">'
      +t(V.showAll?"Only what I can do":"Show everything, including gear I lack")+'</button></div>';
+    if(picks&&picks.length)b+='<div class="srch-foot" data-k="pkfoot">'+hb('<button class="btn" data-addpicked="1">'
+     +(picks.length===1?esc(t("Add 1 exercise")):'<span>'+esc(t("Add {n} exercises")).replace("{n}",'<bdi class="num">'+picks.length+'</bdi>')+'</span>')+'</button>')+'</div>';
   }
   /* The session's overflow. Canvas screen 4 leaves two links under the set table and
      nothing else, so the five infrequent actions live here instead of in a six-button
@@ -371,7 +390,8 @@ function vSheet(){
        +'<span class="exl-t"><b>'+esc(planName(d.name))+'</b><small><bdi class="num">'+d.ex.length+'</bdi> '+t("exercises")+(doneT[d.id]?' · '+t("done today"):'')+'</small></span></button>';});
     /* A workout made now lives here, for someone asking for an extra session (owner, 23 Dec:
        its own card on Training was unnecessary: it competed with today's workout). */
-    b+='</div><button class="btn g" data-gen="1">'+t("Make one from what's recovered")+'</button>'
+    b+='</div><button class="btn g" data-startempty="1">'+t("Start an empty workout")+'</button>'
+     +'<button class="btn g" data-gen="1">'+t("Make one from what's recovered")+'</button>'
      +'<button class="btn g" data-actsheet="1">'+t("A run, a class or a sport")+'</button>';
   }
   else if(V.sheet==="exlist"){
@@ -395,7 +415,7 @@ function vSheet(){
   }
   else if(V.sheet==="sessmore"){
     var sm=S.active,smE=sm&&sm.entries[V.logIdx];
-    if(!smE)return "";
+    if(!sm)return "";
     /* Only what is nowhere else on the screen (owner, 27 Oct): how to do it is ⓘ, the
        plates are under the weight, and finishing or throwing the workout away is the
        close button's question. The coach is here since WP-3 (the header keeps four
@@ -406,7 +426,7 @@ function vSheet(){
        it running), the volume (Σ weight × reps, working sets) and the sets logged. */
     var smSets=0;sm.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu)smSets++;});});
     b='<h2>'+t("Workout ").trim()+'</h2>'
-     +'<p class="sub" style="margin:2px 0 12px">'+esc(exName(smE.name))+'</p>'
+     +'<p class="sub" style="margin:2px 0 12px">'+esc(smE?exName(smE.name):planName(sm.dayName))+'</p>'
      /* A tap on the figures opens the live stats (3.36, js/ui/lstats.js). */
      +'<button class="smsum" data-k="smsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'"><span><small>'+esc(t("Duration"))+'</small><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b></span>'
      +'<span><small>'+esc(t("Volume"))+'</small><b class="num">'+fmtN(toDisp(Math.round(sessionVolume(sm))))+' <i>'+esc(wUnit())+'</i></b></span>'
@@ -420,11 +440,11 @@ function vSheet(){
      +(sm.notes?'<span class="pill a">'+t("Saved")+'</span>':'<span class="chev">›</span>')+'</button>'
      /* The warm-up again, whenever it is wanted: after skipping it, or before a
         second heavy lift. */
-     +(warmOf(sm)?'<button class="item" data-wuopen="1">'+ici("flame")+'<span>'+t("Warm-up again")+'</span><span class="chev">›</span></button>':'')
+     +(smE&&warmOf(sm)?'<button class="item" data-wuopen="1">'+ici("flame")+'<span>'+t("Warm-up again")+'</span><span class="chev">›</span></button>':'')
      /* Today only, for this exercise: the program keeps its plan. */
-     +'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("plaster")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
-     +(smE.pain?'<span class="pill a">'+t("Noted")+'</span>':'<span class="chev">›</span>')+'</button>'
-     +(sm.entries.length>1?'<button class="item d" data-rmlive="1">'+ici("trash")+'<span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
+     +(!smE?'':'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("plaster")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
+     +(smE.pain?'<span class="pill a">'+t("Noted")+'</span>':'<span class="chev">›</span>')+'</button>')
+     +(sm.entries.length>1||sm.free&&smE?'<button class="item d" data-rmlive="1">'+ici("trash")+'<span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
      /* Discarding the workout is Finish's question now (owner, 20 Dec: workout.js confirmFinish,
         and the finish page's Discard). */
      +'</div>';

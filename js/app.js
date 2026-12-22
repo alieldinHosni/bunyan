@@ -153,8 +153,7 @@ function tickSession(){
   var c=document.getElementById("sessClock");
   if(c)c.textContent=mmss(ck.ms/1000);
   /* The ⋯ sheet's summary runs with it (js/ui/sheets.js sessmore). */
-  var sd=document.getElementById("smDur");
-  if(sd)sd.textContent=mmss(ck.ms/1000);
+  ["smDur","lvDur"].forEach(function(id){var sd=document.getElementById(id);if(sd)sd.textContent=mmss(ck.ms/1000);});
   var pz=document.getElementById("sessPaused");
   if(pz)pz.hidden=!ck.paused;
   syncWbar();

@@ -210,7 +210,7 @@ function todayCard(sp,tp){
   if(tp.state==="resume"){
     var a=S.active,pos=Math.min(+a.idx||0,a.entries.length-1)+1;
     label=t("Workout in progress");name=planName(a.dayName);live=true;
-    meta=nums(t("Exercise")+" "+pos+" "+t("of")+" "+a.entries.length);
+    meta=a.entries.length?nums(t("Exercise")+" "+pos+" "+t("of")+" "+a.entries.length):t("No exercises yet");
     cta=hb('<button class="btn" data-continue="1"><span class="ico ico-play" aria-hidden="true"></span>'+esc(t("Resume workout"))+'</button>');}
   else if(tp.state==="done"){
     var sv=p.session;badge=CHECK;

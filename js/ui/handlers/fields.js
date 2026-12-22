@@ -272,6 +272,8 @@ function onChange(ev){
     if(go)go.textContent=t(ev.target.checked?"Save and add to":"Add to")+" "
       +mealName((V.sd&&V.sd.meal)||mealNow());
     return;}
+  var pi=ev.target.dataset?ev.target.dataset.prei:undefined;
+  if(pi!==undefined&&S.active){W.planRow(+pi,ev.target.dataset.pk,ev.target.value,ev.target);return;}
   var si=ev.target.dataset?ev.target.dataset.setidx:undefined;
   if(si!==undefined&&S.active)W.editLoggedSet(+si,ev.target.dataset.k,ev.target.value);}
 

@@ -72,7 +72,7 @@ function vGen(){
      +'<button class="gen-sw" data-genswap="'+esc(e.name)+'" aria-label="'+esc(t("Swap {x} for another").replace("{x}",exName(e.name)))+'">'+glyph("swap")+'</button></div>';});
   h+='</div></div>'+hb('<div class="gen-act"><button class="btn g" data-genagain="1">'+esc(t("Another one"))+'</button>'
    +(fill?'<button class="btn" data-gendo="day">'+esc(t("Add to {d}").replace("{d}",planName(dy?dy.name:"")))+'</button>'
-     :'<button class="btn" data-gendo="start"'+(S.active?' disabled':'')+'>'+esc(t("Start workout"))+'</button>')+'</div>');
+     :'<button class="btn" data-gendo="start"'+(S.active&&S.active.entries.length?' disabled':'')+'>'+esc(t(S.active?"Add to this workout":"Start workout"))+'</button>')+'</div>');
   return h;}
 
 export {genNow, genStart, vGen};
