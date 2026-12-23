@@ -1694,7 +1694,9 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 .favstar{flex:0 0 38px;width:38px;height:38px;border-radius:var(--rpill);border:1px solid var(--border);
   background:var(--surface);color:var(--faint);font-size:19px;line-height:1;padding:0;
   display:flex;align-items:center;justify-content:center;margin-inline-end:8px}
-.favstar.on{color:var(--gold);border-color:var(--gold)}
+.favstar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.favstar.on{color:var(--accent);border-color:var(--accent)}
+.favstar.on svg{fill:currentColor}
 :root:not(.tch) .favstar:active,.favstar.tapd{background:var(--raised)}
 /* ---- The date navigator (js/ui/datebar.js) — Food, Progress and Train ------------
    A capsule in the dock's language: glass-dark surface, hairline edge, round arrow
@@ -2199,6 +2201,7 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 /* ================= Train hub — canvas screen 1 (Figma node 2:810)
    The canvas's layout in the core frames' tokens: the canvas was drawn in a separate
    pass with Inter, #d6222e and #1c1c22 cards, and one app cannot wear two systems. */
+.ico-heart{--ico:url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572'/%3E%3C/svg%3E")}
 .ico-star{--ico:url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' overflow='visible' width='24' height='24' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cpath d='M11.7215 2.07892C11.6375 2.13103 11.5698 2.20555 11.526 2.29409L9.217 6.97309C9.0647 7.28136 8.83978 7.54801 8.56158 7.75008C8.28339 7.95215 7.96026 8.08359 7.62 8.13309L2.455 8.88809C2.3567 8.90199 2.26429 8.94322 2.18828 9.00708C2.11227 9.07094 2.05572 9.15486 2.02508 9.24928C1.99444 9.34371 1.99093 9.44485 2.01496 9.54117C2.03899 9.63749 2.08959 9.72513 2.161 9.79409L5.897 13.4311C6.14361 13.6712 6.32809 13.9678 6.43454 14.2951C6.54098 14.6225 6.5662 14.9708 6.508 15.3101L5.627 20.4491C5.60986 20.5468 5.62048 20.6473 5.65766 20.7393C5.69483 20.8313 5.75707 20.911 5.83729 20.9693C5.91752 21.0277 6.0125 21.0623 6.11145 21.0693C6.2104 21.0764 6.30933 21.0555 6.397 21.0091L11.014 18.5811C11.3183 18.4213 11.6568 18.3378 12.0005 18.3378C12.3442 18.3378 12.6827 18.4213 12.987 18.5811L17.605 21.0091C17.6927 21.0558 17.7918 21.0769 17.8909 21.07C17.99 21.0631 18.0852 21.0285 18.1655 20.9701C18.2459 20.9117 18.3083 20.8319 18.3455 20.7398C18.3827 20.6477 18.3933 20.5469 18.376 20.4491L17.494 15.3091C17.4361 14.97 17.4614 14.6219 17.5678 14.2947C17.6743 13.9676 17.8586 13.6712 18.105 13.4311L21.841 9.79309C21.9118 9.72405 21.9619 9.63656 21.9856 9.54053C22.0093 9.4445 22.0056 9.34376 21.975 9.2497C21.9444 9.15564 21.8881 9.07202 21.8125 9.00829C21.7368 8.94457 21.6449 8.90328 21.547 8.88909L16.381 8.13309C16.0411 8.08321 15.7184 7.95159 15.4406 7.74955C15.1628 7.5475 14.9382 7.28106 14.786 6.97309L12.476 2.29409C12.4322 2.20555 12.3645 2.13103 12.2805 2.07892C12.1966 2.02681 12.0998 1.9992 12.001 1.9992C11.9022 1.9992 11.8054 2.02681 11.7215 2.07892Z' stroke='%23D6222E' stroke-width='2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E")}
 
 .ico-search{--ico:url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' overflow='visible' width='18' height='18' viewBox='0 0 18 18' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cpath d='M15.7501 15.7501L12.4951 12.4951M14.25 8.25C14.25 11.5637 11.5637 14.25 8.25 14.25C4.93629 14.25 2.25 11.5637 2.25 8.25C2.25 4.93629 4.93629 2.25 8.25 2.25C11.5637 2.25 14.25 4.93629 14.25 8.25Z' stroke='%23D6222E' stroke-width='2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E")}
@@ -5472,8 +5475,8 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .excard-n{padding:0 var(--s3);font-size:14px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .excard-s{padding:0 var(--s3);margin-top:2px;font-size:12px;color:var(--sub)}
 .excard-f{position:absolute;top:var(--s1);inset-inline-start:var(--s1);width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--text)}
-.excard-f svg{width:22px;height:22px;fill:color-mix(in srgb,var(--raised) 70%,transparent);stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-.excard-f.a svg{fill:var(--accent);stroke:var(--accent)}
+.excard-f svg{width:22px;height:22px;fill:color-mix(in srgb,var(--raised) 92%,transparent);stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.excard-f.a svg{fill:var(--accent);stroke:var(--raised)}
 /* 3.67 your own exercise (js/ui/newex.js) */
 .nwx-top{display:flex;align-items:center;gap:var(--s3)}
 .nwx-top .nwx-name{flex:1;min-width:0}

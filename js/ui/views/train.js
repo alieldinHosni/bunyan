@@ -10,7 +10,7 @@ import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
-import {alsoKnown, empty, EQUIP, LIB, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
+import {HEART, alsoKnown, empty, EQUIP, LIB, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
 import {bodySvg, bodyView, onMap} from "../../data/bodymap.js";
 import {GOALS} from "../../data/goals.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
@@ -776,7 +776,7 @@ function vFavs(){
   var h=backBar();
   h+=head(t("Favourites"),t("Suggested first when you add an exercise"));
   if(!S.favs.length)
-    h+=empty("star",t("No favourites yet"),
+    h+=empty("heart",t("No favourites yet"),
       t("Open any exercise and tap the star at the top of the sheet. Starred lifts come first in the picker."),
       '<button class="btn" data-train="library">'+t("Exercise library")+'</button>');
   else{
@@ -911,7 +911,7 @@ function libBody(){
        new one arrived. */
     var n=shown("lib",[exw,V.exm,V.exe,V.exd||"",q].join("|"),40);
     /* As a grid (3.66, the reference's cards): the picture large, the name and muscle
-       under it, a bookmark of its own. The choice is kept with the profile's settings. */
+       under it, a heart of its own. The choice is kept with the profile's settings. */
     if(!(S.prefs&&S.prefs.exgrid===false)){
       h=h.replace(/<div class="card tdays" data-k="exrows">$/,'<div class="exgrid" data-k="exgrid">');
       list.slice(0,n).forEach(function(l,li){var fv=S.favs.indexOf(l[0])>=0;
@@ -919,7 +919,7 @@ function libBody(){
          +'<span class="excard-p">'+thumb(l[0],150,li<8)+'</span>'
          +'<span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+tm(l[1])+'</span></button>'
          +'<button class="excard-f'+(fv?" a":"")+'" data-fav="'+esc(l[0])+'" aria-pressed="'+fv+'" aria-label="'+esc(t(fv?"Remove from favourites":"Add to favourites"))+'">'
-         +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6 -4l-6 4v-15a1 1 0 0 1 1 -1"/></svg></button></div>';});
+         +HEART+'</button></div>';});
     }
     else list.slice(0,n).forEach(function(l,li){
       /* The first rows' pictures come with the page (a phone shows about ten). */
@@ -942,7 +942,7 @@ function vLibrary(){
    +'<p class="sub">'+fmtN(LIB.length)+' '+t("exercises")+'</p></div>'
    +'<button class="icobtn" data-train="favs" aria-label="'+t("Favourites")
    +(S.favs.length?' ('+S.favs.length+')':'')+'">'
-   +'<span class="ico ico-star" aria-hidden="true"></span></button></div>'
+   +'<span class="ico ico-heart" aria-hidden="true"></span></button></div>'
    +libSearch()+'</div>';
   return h+libBody();}
 

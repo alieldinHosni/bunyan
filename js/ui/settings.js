@@ -157,7 +157,7 @@ function trainingSheet(){
      figs(t("On iPhone the side switch silences this alarm, and it cannot play while the app is in the background or the phone is locked. The screen turns red when the rest is over, so you can see it with the sound off.")))
    +group(t("Equipment"),
       nav('data-sheet="gear"',t("My equipment"),"",S.gear&&S.gear.length?S.gear.length+" "+t("selected"):t("Everything"))
-     +nav('data-sheet="likes"',t("Favourites"),"",S.favs.length+" ★")
+     +nav('data-sheet="likes"',t("Favourites"),"",S.favs.length+" \u2665\uFE0E")
      +pick(t("Dumbbell weights"),t("How you enter them"),{items:[["hand",t("Per hand")],["total",t("Both together")]],
         value:tp.dbLoad==="total"?"total":"hand",attr:"setdb",label:t("Dumbbell weights")}));}
 

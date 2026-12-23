@@ -1134,7 +1134,7 @@ await test("Body (3.65): the month's weigh-ins as a calendar, weeks with two tic
   eq(await page.evaluate(async()=>[(await import("/js/state.js")).S.profile.goalW,!!document.querySelector(".pggoal-set")]),[undefined,true],"removed");
 });
 /* 3.66–3.68 (owner, 22 Dec: the reference's Library, Bunyan's way). */
-await test("Exercises (3.66): a rail of drawn muscles with the coach's recovery, a tap filters and a second clears; the equipment tray; the grid with bookmarks",async page=>{
+await test("Exercises (3.66): a rail of drawn muscles with the coach's recovery, a tap filters and a second clears; the equipment tray; the grid with hearts",async page=>{
   await coach(page,"train","exercises");
   const r=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),R=await import("/js/engine/recovery.js"),st=await import("/js/state.js"),U=await import("/js/util.js");
     const low={};R.muscleStatus(st.split(),U.today()).list.forEach(x=>{low[x.m]=x.pct;});
@@ -1156,7 +1156,7 @@ await test("Exercises (3.66): a rail of drawn muscles with the coach's recovery,
   eq(g,[true,true,true],"a grid of pictured cards, kept as a setting");
   const nm=await page.evaluate(()=>document.querySelector("#app .excard-f").dataset.fav);
   await page.tap("#app .excard-f");await pause(page,300);
-  eq(await page.evaluate(async(n)=>{const S=(await import("/js/state.js")).S;return [S.favs.indexOf(n)>=0,document.querySelector("#app .excard-f").getAttribute("aria-pressed")];},nm),[true,"true"],"bookmarked from the card");
+  eq(await page.evaluate(async(n)=>{const S=(await import("/js/state.js")).S;return [S.favs.indexOf(n)>=0,document.querySelector("#app .excard-f").getAttribute("aria-pressed")];},nm),[true,"true"],"kept from the card");
 });
 await test("Your own exercise (3.67): name, how it's logged, kit, main and other muscles on the figure; it counts as that from then on",async page=>{
   await coach(page,"train","exercises");
