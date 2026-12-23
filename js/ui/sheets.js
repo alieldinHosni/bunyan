@@ -12,7 +12,7 @@ import {chat, wanted} from "./chatload.js";
 import {featOn} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
-import {customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
+import {HEART, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
@@ -1151,14 +1151,14 @@ function vSheet(){
   /* A destructive confirmation is the one sheet a stray tap must not dismiss: an
      ambiguous dismiss on a prompt like that is unsafe. It keeps the ✕ and Cancel. */
   var hard=(V.sheet==="confirm"&&V.sd&&V.sd.hard);
-  /* Exercise names run long and wrap; a star sitting inline beside one gets shoved
+  /* Exercise names run long and wrap; a heart sitting inline beside one gets shoved
      around by the wrap, so it belongs in the header where its position is fixed. */
   var favName=(V.sheet==="exdetail"&&V.sd&&V.sd.name)?V.sd.name:null;
   var star=favName
     ?'<button class="favstar'+(isFav(favName)?" on":"")+'" data-fav="'+esc(favName)+'" '
       +'aria-pressed="'+(isFav(favName)?"true":"false")+'" aria-label="'
       +(isFav(favName)?t("Remove from favourites"):t("Add to favourites"))+'">'
-      +(isFav(favName)?"★":"☆")+'</button>'
+      +HEART+'</button>'
     :'';
   /* Every sheet opens the same way as My Training: a red kicker naming where it
      belongs, a large title, then its subtitle. The sheets write a plain <h2> and a

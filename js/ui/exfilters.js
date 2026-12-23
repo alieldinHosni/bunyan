@@ -10,7 +10,7 @@
      kinds of kit in place, not another sheet over the picker.
    - in the library, Done before and the grid or list view beside it. */
 import {t, tm} from "../i18n/dict.js";
-import {EQUIP, MUSCLES} from "../data/exercises.js";
+import {EQUIP, HEART, MUSCLES} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {tabler} from "../data/tabler.js";
 import {gearArt} from "../data/gearart.js";
@@ -38,7 +38,7 @@ function muscleRail(withFav){
   var rd=readyMap(),h='<div class="mrail" role="group" aria-label="'+esc(t("Muscle"))+'" data-k="mrail">';
   if(withFav){var fo=V.exw==="favs";
     h+='<button class="mtile mtile-fav'+(fo?" a":"")+'" data-exw="'+(fo?"all":"favs")+'" aria-pressed="'+fo+'">'
-     +'<span class="mtile-f"><svg class="mfig-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6 -4l-6 4v-15a1 1 0 0 1 1 -1"/></svg></span>'
+     +'<span class="mtile-f">'+HEART.replace('class="heart"','class="heart mfig-i"')+'</span>'
      +'<span class="mtile-n">'+esc(t("Favourites"))+(S.favs&&S.favs.length?' <b class="num">'+S.favs.length+'</b>':'')+'</span></button>';}
   MUSCLES.forEach(function(m){
     var on=V.exm===m,p=rd[m];

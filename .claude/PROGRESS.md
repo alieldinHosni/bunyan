@@ -7003,3 +7003,11 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - `--e-decel` covers a sixth of its way in the first frame, not half. A swipe's own curve (PAGE) is as it was: it
   carries on from the finger.
 - To measure a motion: read its place every frame; look for a first-frame jump, a step over 1/8 of the way, a way back.
+
+## 3.90: favourites are a heart (23 Dec)
+
+- **Asked:** the bookmark on the exercise cards replaced with a heart.
+- **Done:** one heart (js/data/exercises.js `HEART`) on the library's cards and the exercise sheet,
+  and the same shape on the library's Favourites button, its empty page and Settings. Filled in the
+  accent once kept. Stars for My foods, saved workouts and the month's recap are unchanged.
+- **Not in the app, on the owner's word:** the squat trial video (tools/studio, PR 284).
