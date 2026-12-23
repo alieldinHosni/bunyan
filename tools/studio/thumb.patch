@@ -1,0 +1,13 @@
+--- a/js/data/mannequin/skin.js
++++ b/js/data/mannequin/skin.js
+@@ -275,7 +275,9 @@
+     for(var f=1;f<=5;f++){
+       var par=f===1?IX["wrist."+S]:IX["metacarpal"+(f-1)+"."+S],c=f===1?cu[1]:cu[0];
+       /* the fingers bend about the hand's width; the thumb across the palm */
+-      var ax=f===1?norm(add(mul(A.hd,.55),mul(A.pn,.2))):lat;
++      var ax=lat;
++      if(f===1){var td=norm(sub(T0("finger1-3."+S),H0("finger1-1."+S))),gk=p.grip==null||p.grip==="open"||(p.grip&&p.grip[s]==="open")?0:1;
++        ax=mul(norm(cross(td,add(mul(A.pn,1),mul(A.hd,.25)))),-1);if(gk)c=[46,52,46];}
+       var Racc=rotOf(out,par);
+       for(var j=1;j<=3;j++){
+         var nm="finger"+f+"-"+j+"."+S,h0=H0(nm),h=apply(out,par,h0);

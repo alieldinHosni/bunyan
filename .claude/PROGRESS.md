@@ -7003,3 +7003,15 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - `--e-decel` covers a sixth of its way in the first frame, not half. A swipe's own curve (PAGE) is as it was: it
   carries on from the finger.
 - To measure a motion: read its place every frame; look for a first-frame jump, a step over 1/8 of the way, a way back.
+
+## Exercise videos: a trial (23 Dec, tools/studio, the app is unchanged)
+
+- **Asked:** remake every exercise picture and video at the quality of the owner's reference
+  (Lyfta's, made by Gymvisual); say so honestly if it cannot be matched; no unsafe movement.
+- **Found:** Gymvisual sells its videos with a commercial licence (their pages: $10, or $6
+  each above five; not to be redistributed, so not in this public repository). 101 exercises
+  cover the built-in programmes and 480 sample weeks. The first figure was clearly worse.
+- **Built:** a second figure and one barbell squat in `tools/studio` (README there): bar over
+  the middle of the foot, feet still, thighs parallel, bar resting on the upper back.
+- **Waiting on the owner:** buy, or go on with this figure. A qualified trainer should look at
+  the videos before people copy them.
