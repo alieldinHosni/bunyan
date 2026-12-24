@@ -4,13 +4,14 @@
    one sentence, for Body's goal row and the chat. All of it reads js/engine/forecast.js, so
    the date is one date everywhere. */
 import {t} from "../i18n/dict.js";
-import {aboutWeight, forecast, monthOf, when} from "../engine/forecast.js";
+import {aboutWeight, forecast, goalTrend, monthOf, when} from "../engine/forecast.js";
 import {smoothWeights} from "../engine/stats.js";
 import {addDays} from "../engine/schedule.js";
 import {dayNo} from "../coach/util.js";
 import {S} from "../state.js";
 import {toDisp, wUnit} from "../units.js";
 import {esc, num, r1, today} from "../util.js";
+import {trendWord} from "./facts.js";
 import {glyph} from "./glyphs.js";
 
 function kg(w){return r1(toDisp(w))+" "+wUnit();}
@@ -77,7 +78,7 @@ function roadCard(){
   if(f.kind==="low")return open+head(t("Goal {w}").replace("{w}",kg(g)))+'<p class="road-s">'+esc(roadLine()+" "+t("I won't plan a road below it."))+'</p>'+edit("Change goal weight")+'</section>';
   if(f.kind==="reached")return open+head(t("You reached {w}").replace("{w}",kg(g)))+edit("Set a new goal weight")+'</section>';
   if(f.kind==="against")return open+head(t("Goal {w}").replace("{w}",kg(g)))+'<p class="road-s">'+esc(roadLine())+'</p></section>';
-  var n=f.now,st=!n?null:f.behind?["slow","Behind"]:f.ahead?["fast","Ahead"]:["ok","On the road"],pd=f.plan.days;
+  var n=f.now,tr=n?goalTrend():null,st=!tr?null:[tr.status==="ahead"?"ok":tr.status,trendWord(tr)],pd=f.plan.days;
   var row=function(c,k,v){return '<li class="'+c+'"><i aria-hidden="true"></i><span>'+esc(t(k))+'</span><b>'+esc(v)+'</b></li>';};
   return open+head(n&&n.days!=null?t("{w}, {d}").replace("{w}",kg(g)).replace("{d}",when(f.date(n.days))):!n&&pd!=null?t("{w}, {d}").replace("{w}",kg(g)).replace("{d}",when(f.date(pd))):t("Goal {w}").replace("{w}",kg(g)),
       st?'<span class="pgchip '+st[0]+'">'+esc(t(st[1]))+'</span>':"")

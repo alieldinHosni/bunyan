@@ -412,7 +412,7 @@ if("serviceWorker" in navigator){
   var markReady=function(){if(!updReady){updReady=true;toast(t("Updated. The new version opens next time you come back to the app."));}};
   window.addEventListener("load",function(){
     navigator.serviceWorker.register("sw.js").then(function(reg){
-      swReg=reg;reg.update();
+      swReg=reg;reg.update().catch(function(){});
       if(reg.waiting&&navigator.serviceWorker.controller)markReady();
       reg.addEventListener("updatefound",function(){
         var nw=reg.installing;

@@ -5646,6 +5646,9 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .exmine-c{flex:none;width:96px;padding:0;background:none;border:0;color:var(--text);font:inherit;font-size:12.5px;font-weight:600;line-height:1.25;text-align:start}
 .exmine-c>span:last-child{display:-webkit-box;margin-top:var(--s2);-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .exbar-n{margin-inline-start:auto}
+.libreset{min-height:44px;padding:0 var(--s2);margin-inline-start:auto;border:0;background:none;color:var(--accentHi);font-weight:600;font-size:13.5px}
+.seg.exrole{margin:0 0 var(--s2)}
+.exbar+.tsec[data-k="exlisth"]{margin:var(--s1) 0 var(--s2)}
 .exbar-n+.exbar-v{margin-inline-start:0}
 .exbar-n svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .exd-on{margin:var(--s3) 0 0;font-size:13px;color:var(--sub);text-align:center}
@@ -5923,6 +5926,12 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .exd-form2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
 .exd-form2 figure{position:relative;margin:0;border-radius:var(--r4);overflow:hidden;border:1px solid var(--border);background:var(--raised);aspect-ratio:4/3}
 .exd-form2 img{width:100%;height:100%;object-fit:cover;display:block}
+/* The small picture kept with the app is the start position. When it stands in for the end
+   too, it is shown once, across the same room, and never called the end. */
+.exd-form2:has(figure:nth-child(2) img[src^="img/ex/"]) figure:nth-child(2){display:none}
+.exd-form2:has(figure:nth-child(2) img[src^="img/ex/"]) figure:first-child{grid-column:1/-1;aspect-ratio:auto;height:calc((100vw - 2*var(--s4) - 10px)*.375);max-height:220px}
+.exd-form2:has(figure:nth-child(2) img[src^="img/ex/"]) img{object-fit:contain}
+.exd-form2 .shotfall{display:grid;place-items:center;height:100%;color:var(--dim)}
 .exd-form2 figcaption{position:absolute;inset-inline-start:8px;bottom:8px;padding:4px 10px;border-radius:var(--rpill);
   background:rgba(8,8,10,.72);font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
 /* What it works: the body map beside the primary and secondary muscles in words. */

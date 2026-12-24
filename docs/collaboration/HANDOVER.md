@@ -129,12 +129,6 @@ A button carries a data attribute, for example `data-exm="Chest"`. `js/ui/handle
 ### Technical debt
 | Debt | Effect |
 |---|---|
-| Some words in 4.01's Arabic are Egyptian only ("الاتنين", "تاني") | The rule is gym Arabic that belongs to no single country |
-| The header comment in `sw.js` says "Network-first" | Wrong: app files are cache-first |
-| Exercise photos are kept in the release cache | Every update throws away photos already viewed. The comment says "permanently" |
-| Exercise photos come from an unpinned address (`free-exercise-db@main`) | A change upstream could break pictures |
-| No fallback when an exercise photo fails | **Broken-image icons on the exercise page when offline.** Reproduced in both 3.93 and 4.01 |
-| Library heading joins two translated words | Arabic reads "الصدر التمارين" instead of "تمارين الصدر" (in 3.93 too) |
 | UI modules may still import each other in cycles; the chat's route files in `js/ui/answers/` are large | Harder to change safely |
 | About 256 old remote branches | Clutter; delete only with the owner's agreement |
 | `.claude/PROGRESS.md` opens with September text saying things no longer true | Search it, never read it through |
@@ -335,7 +329,7 @@ Equipment: bodyweight 188, barbell 179, other 162, dumbbell 123, cable 81, machi
 ### Pictures
 | Picture | Where | Used |
 |---|---|---|
-| Two photos per exercise | jsDelivr, `…/free-exercise-db@main/exercises/<id>/0.jpg` and `1.jpg` | Exercise page |
+| Two photos per exercise | jsDelivr, `…/free-exercise-db@<one fixed commit>/exercises/<id>/0.jpg` and `1.jpg` | Exercise page |
 | Thumbnail | `img/ex/<id>.webp`, 875 files, in the repository | Lists |
 | Drawn stills | `img/fig/<id>-0.webp`, `-1.webp`, listed in `js/data/figures.js` | Machine Chest Press, Seated Machine Row |
 | Live 3D figure | `js/data/mannequin/`, gated by `approved.js` | Pullups, Incline Dumbbell Press |
@@ -343,7 +337,7 @@ Equipment: bodyweight 188, barbell 179, other 162, dumbbell 123, cable 81, machi
 
 `exImg()` returns the big picture, `exThumb()` the small one, `exFigs()` the number of drawn frames. Drawn art appears only when reviewed. There are no exercise videos; YouTube is a search link.
 
-**Offline:** thumbnails work once cached. Large photos work only if already seen in this release. Otherwise the exercise page shows a broken-image icon (see Technical debt).
+**Offline:** pictures already seen are kept in their own cache, `bunyan-media`, across updates. One never seen shows its small picture, or a drawn dumbbell.
 
 ### Custom exercises
 Stored in `S.myEx` as `{n, id, m, x, e, k, ph}`. `customOf` and `exRec` make the whole engine treat them like library ones: volume, recovery, weight steps, swaps. If the library later gains the same exercise, `adoptLibrary` moves the history, with Undo.
@@ -431,7 +425,7 @@ Design at 390 × 844; check 360, 375 and 430 px wide. Portrait only when install
 ### Rejected or superseded
 Pull-out figures and long sentences in the workout; per-theme background photographs; the Sage palette; dark dock in light mode; a separate "routines" idea beside programs; tilted preview cards; swinging page transitions; a whole-page repaint for a small change.
 
-### Issues seen in 4.01 (24 December)
+### Issues seen in 4.01 (24 December); 1, 3, 4 and 5 are fixed in 4.03 and 4.04
 1. Arabic library heading: "الصدر التمارين" (also in 3.93).
 2. With a muscle chosen, the first exercise starts 574 px down an 844 px screen, after four rows of filters, a role control and a Reset row. With "Secondary" it is 611 px.
 3. The role control touches the row below it, and Reset sits alone on its own row.
@@ -454,7 +448,7 @@ node tests/engine.mjs
 node tests/coach.mjs
 node tests/design.mjs
 node tests/server.mjs
-node tests/library-ui.mjs          # not in GitHub Actions yet (#291)
+node tests/library-ui.mjs          # the library page, without a browser
 
 # browser
 npm i -g playwright@1.56.1
