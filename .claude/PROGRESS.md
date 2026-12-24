@@ -7061,3 +7061,9 @@ Owner: "dimmed as the default, and turn red … good animation and smooth"; "no 
   `heartPop`, on the element itself, so a redraw cannot cut it), transforms and opacity only; none with Animations off or reduced motion.
 - **Fix:** a card starred in the library jumped to the top under the finger: drawing the page beside
   it for a swipe (app.js `peek`) reset `V.libFav`. The order now holds while the list is open.
+
+## Handover (24 Dec)
+
+Owner moving to another assistant: "need a complete handover for GPT". Written in `.claude/HANDOVER.md`, from the repository as it
+stood at 3.93; `AGENTS.md` points other agents to it and to CLAUDE.md. Documents only: no app code, no version change. The open
+project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 284) stays an unmerged draft.
