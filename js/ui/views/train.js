@@ -857,9 +857,11 @@ function vBodyweight(){
 /* The kinds of training a library has no muscle or gear filter for are found by
    their word: "plyometric", "isometric", "mobility", in either language. Jumps and
    hops from free-exercise-db are filed as conditioning, so their names place them. */
+/* Not "strength" and the rest: a word most of the library answers to finds nothing. */
+var KINDWORD={Mobility:1,Isometric:1,Plyometric:1};
 function kindWords(l){
   var k=libraryKind(l);
-  return " "+k+" "+t(k);}
+  return KINDWORD[k]?" "+k+" "+t(k):"";}
 function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" "+t(l[2])+kindWords(l)+" "+alsoKnown(l[0]);}
 /* The library's search, filters and list (owner, 19 Dec: one Library, as the other app's):
    on its own page (vLibrary, from a link) and as Training plan's Exercises tab. */
@@ -909,15 +911,15 @@ function libBody(){
   /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
   if(EXDB&&!exerciseLibraryReady())h+='<div class="card" data-k="libpartial"><p class="sub">'+esc(t("Only part of the exercise library is available."))+'</p><button class="btn g sm" data-exretry="1">'+esc(t("Try again"))+'</button></div>';
   h+=kindRail()+muscleRail(true)+muscleRoleRail();
-  if(V.exm!=="All"&&V.exrole!=="primary")h+='<p class="sub" data-k="exrole-note">'+esc(t("Secondary matches use listed muscles only."))+'</p>';
   h+=exBar(true);
-  if(!plain)h+='<div class="libfilters" data-k="exclear"><button class="pill" data-clearexfilters="1">'+esc(t("Reset"))+'</button></div>';
+  /* Beside the heading, where there is room for it: a row of its own pushed the list down. */
+  var reset=plain?'':'<button class="libreset" data-clearexfilters="1" aria-label="'+esc(t("Reset filters"))+'">'+esc(t("Reset"))+'</button>';
   if(plain&&inP.length)h+='<div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
     +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
   if(list.length){
     h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h">'
-     +(V.exw==="favs"?t("Favourites"):V.exm==="All"?(V.exkind==="All"?t("All Exercises"):t(V.exkind)):tm(V.exm)+' '+t("Exercises"))+'</h2>'
-     +'<span class="libn">'+fmtN(list.length)+'</span></div><div class="card tdays" data-k="exrows">';
+     +(V.exw==="favs"?t("Favourites"):V.exm==="All"?(V.exkind==="All"?t("All Exercises"):t(V.exkind)):esc(t("{m} Exercises").replace("{m}",tm(V.exm).trim())))+'</h2>'
+     +reset+'<span class="libn">'+fmtN(list.length)+'</span></div><div class="card tdays" data-k="exrows">';
     /* Forty rows, and forty more each time the end comes into view (js/ui/more.js).
        Keyed, so a filter change swaps whole rows rather than rewriting each one in
        place — which showed the last exercise's photo under the new name until the
@@ -942,6 +944,7 @@ function libBody(){
        +'<span class="ico ico-chev" aria-hidden="true"></span></button>';});
     h+='</div>';
     if(list.length>n)h+='<button class="btn d sm libmore" data-more="lib" data-step="40">'+t("Show more")+'</button>';}
+  if(!list.length&&reset)h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h"></h2>'+reset+'</div>';
   if(!list.length)h+=empty("search",
     q?t("Nothing matches")+" “"+esc(V.exq)+"”":t("Nothing matches those filters"),
     V.exm!=="All"&&V.exrole!=="primary"?t("Try another muscle role or clear a filter."):t("Your gym may call it something else, or it may not be in the library at all."),

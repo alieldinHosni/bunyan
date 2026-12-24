@@ -32,6 +32,7 @@ jobs:
       - run: node tests/engine.mjs
       - run: node tests/coach.mjs
       - run: node tests/design.mjs
+      - run: node tests/library-ui.mjs
       # The sign-in and commitment-board server (server/worker.js), on SQLite in place of D1.
       - run: node --no-warnings tests/server.mjs
 

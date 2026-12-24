@@ -82,6 +82,6 @@ function kindRail(){
 function muscleRoleRail(){
   if(V.exm==="All")return "";
   return seg({items:[["primary",t("Primary")],["secondary",t("Secondary")],["either",t("Either")]],
-    value:V.exrole,attr:"exrole",label:t("Muscle role"),soft:true});
+    value:V.exrole,attr:"exrole",label:t("Muscle role"),soft:true,cls:"exrole"});
 }
 export {exBar, kindRail, muscleFig, muscleRail, muscleRoleRail, readyMap, MFRAME};
