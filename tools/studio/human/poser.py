@@ -152,18 +152,19 @@ def pushup(t):
     L=.915;sh=A([.53,.405,0]);an=A([-.84,.166,0]);d_=nz(sh-an);h=an+d_*(L+.0)+A([0,.006,0]);le=np.degrees(np.arctan2(d_[0],d_[1]))
     p=dict(hip=(h[0],h[1]),lean=le+.5,curl=0,look=le-13,clav=(0,6),leg=dict(foot=(an[0],.10),y=an[1],yaw=0,knee=0,pitch=58,up=-1),arm=dict(at=(.40,.054,.345),hd=((1,-.30,.12),(-.30,-1,0)),fl=1,pole=(-.8,.55,.62),ax=(0,0,-1)))
     return build(p)[0],[]
-def situp(t):
-    h=A([0,.115,0]);le=-44;p=dict(hip=(h[0],h[1]),lean=le-14,curl=34,look=4,clav=(6,4),leg=dict(foot=(.58,.14),yaw=6,knee=6,up=1),arm=dict(at=(.0,.0,.0),hd=((-.45,.72,-.45),(-.1,0,-1)),pole=(-.45,.35,.75),ax=(0,0,-1),flat=0))
-    M,D=build(dict(p,arm=dict(p['arm'],at=(.2,.6,.15))));hd=(M[I('head')]@np.r_[A([.055,1.735,0]),1])[:3];hd=(M[I('head')]@np.r_[A([-.030,1.665,0]),1])[:3];p['arm']['at']=hd+A([0,0,.118]);return build(p)[0],[]
+SU=dict(pos=(-.074,1.685,.090),f=(-.18,.30,-.93),n=(.93,0,-.18),pole=(-.35,.40,.8),crl=1.5,low=(.004,-.045,0))
+def situp(t):   # the palms cup the back of the skull, fingers towards each other, elbows wide
+    h=A([0,.115,0]);le=-44;p=dict(hip=(h[0],h[1]),lean=le-14,curl=34,look=4,clav=(6,4),leg=dict(foot=(.58,.14),yaw=6,knee=6,up=1),arm=dict(at=(.2,.6,.15),hd=((-.45,.72,-.45),(-.1,0,-1)),pole=SU['pole'],crl=SU['crl'],th=1,ax=(0,0,-1),flat=1))
+    M,D=build(p);H=M[I('head')];w=(H@np.r_[A([SU['pos'][0],SU['pos'][1],0]),1])[:3];R=H[:3,:3];p['arm'].update(at=w+A([0,0,SU['pos'][2]]),hd=(tuple(R@A(SU['f'])),tuple(R@A(SU['n']))));o=R@A(SU.get('low',(0,0,0)));p['arm.R']=dict(p['arm'],at=p['arm']['at']+A([o[0],o[1],0]));return build(p)[0],[]
 def calf(t):
     st=.12;an=(0,.055);p=dict(hip=(.035,1.0+st+.085),lean=2,curl=0,look=0,leg=dict(foot=(-.03,.045),y=st+.150,yaw=3,knee=4,pitch=40),arm=dict(at=(.03,.96+st,.36),hd=((.10,-1,.03),(0,.03,-1)),pole=(-1,0,.4),ax=(1,0,0),flat=0))
-    p['leg.R']=dict(foot=(-.27,-.045),y=st+.375,yaw=4,knee=8,pitch=80);p['arm']=dict(at=(.52,1.40,.006),ax=(0,1,0),pole=(-.3,-1,.7),r=.024,ext=2);p['arm.R']=dict(p['arm'],at=(.52,1.285,.006));return build(p)[0],[dict(k=1,m=2,tag='post',a=[.52,0,0],b=[.52,1.62,0],ra=.024,rb=.024),box(2,'post',(.60,.014,0),(.24,.014,.24),rr=.006),box(2,'post',(.52,.045,0),(.045,.030,.045),rr=.006),box(3,'step',(.284,st/2,0),(.18,st/2,.24),rr=.016),box(2,'step',(.284,.010,0),(.195,.010,.255),rr=.006)]
-EX2={'Bodyweight_Squat':(bwsq,dict(quads=1),(58,6)),'Incline_Dumbbell_Press':(incl,dict(chest=1,frontdelt=.5,triceps=.5),(27,13)),'Pullups':(pullup,dict(lats=1,midback=.5),(157,2)),'Pushups':(pushup,dict(chest=1,frontdelt=.5,triceps=.5),(49,8)),'3_4_Sit-Up':(situp,dict(abs=1,obliques=.5),(58,24)),'Single-Leg_Calf_Raise':(calf,dict(calves=1,soleus=.5),(146,5))}
+    p['leg.R']=dict(foot=(-.40,-.050),y=st+.52,yaw=4,knee=8,pitch=100);p['arm']=dict(at=(.52,1.40,.006),ax=(0,1,0),pole=(-.3,-1,.7),r=.024,ext=2);p['arm.R']=dict(p['arm'],at=(.52,1.285,.006));return build(p)[0],[dict(k=1,m=2,tag='post',a=[.52,0,0],b=[.52,1.62,0],ra=.024,rb=.024),box(2,'post',(.60,.014,0),(.24,.014,.24),rr=.006),box(2,'post',(.52,.045,0),(.045,.030,.045),rr=.006),box(3,'step',(.284,st/2,0),(.18,st/2,.24),rr=.016),box(2,'step',(.284,.010,0),(.195,.010,.255),rr=.006)]
+EX2={'Bodyweight_Squat':(bwsq,dict(quads=1),(58,6)),'Incline_Dumbbell_Press':(incl,dict(chest=1,frontdelt=.5,triceps=.5),(27,13)),'Pullups':(pullup,dict(lats=1,midback=.5),(157,2)),'Pushups':(pushup,dict(chest=1,frontdelt=.5,triceps=.5),(49,8)),'3_4_Sit-Up':(situp,dict(abs=1,obliques=.5),(58,24)),'Single-Leg_Calf_Raise':(calf,dict(calves=1,soleus=.5),(152,5))}
 EX={'Barbell_Squat':(squat,dict(quads=1,glutes=1,adductors=.5,hams=.5,lowerback=.5),(38,8)),'Side_Lateral_Raise':(lat,dict(sidedelt=1,frontdelt=.95),(16,6)),'Wide-Grip_Lat_Pulldown':(pull,dict(lats=1,biceps=.5,reardelt=.5),(148,8)),'Barbell_Bench_Press_-_Medium_Grip':(bench,dict(chest=1,frontdelt=.5,triceps=.5),(38,20)),
  'Barbell_Curl':(curl,dict(biceps=1,forearms=.5),(28,6)),'Dumbbell_Shoulder_Press':(press,dict(frontdelt=1,sidedelt=.95,triceps=.5),(36,7)),'Barbell_Deadlift':(dead,dict(lowerback=1,glutes=1),(122,9))}
 BASE={}
 def hands(M):return[np.mean([(M[I('finger%d-2'%f+s)]@np.r_[J['finger%d-2'%f+s][0],1])[:3] for f in(2,3,4,5)],0) for s in('.L','.R')]
-EXT={'Bodyweight_Squat':dict(hem=.17,logo=.100,at=21),'Incline_Dumbbell_Press':dict(key=(-.3,3.0,1.5),at=17,logo=.088,upper=1,gaze=-.12),'Pullups':dict(at=35,logo=.095),'Pushups':dict(ease=.8,toe=dict(L=58,R=58),at=24,logo=.095),'Single-Leg_Calf_Raise':dict(side='L',toe=dict(L=40,R=0),at=32,logo=.095),'3_4_Sit-Up':dict(hem=.42,at=19,logo=.085)}
+EXT={'Bodyweight_Squat':dict(hem=.17,logo=.100,at=21),'Incline_Dumbbell_Press':dict(key=(-.3,3.0,1.5),at=17,logo=.088,upper=1,gaze=-.12),'Pullups':dict(at=35,logo=.095),'Pushups':dict(ease=.8,fill=.93,toe=dict(L=58,R=58),at=24,logo=.095),'Single-Leg_Calf_Raise':dict(side='L',toe=dict(L=40,R=0),at=32,logo=.095),'3_4_Sit-Up':dict(hem=.42,at=19,logo=.085)}
 def stills(o='js'):
     import os;os.makedirs(o,exist_ok=True)
     for n,(f,hl,cam) in EX2.items():

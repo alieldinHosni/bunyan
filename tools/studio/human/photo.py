@@ -72,8 +72,11 @@ for t,v in hl.items():
     if t=='lats':   # flesh gives way to the sheet of the lower back along one slanting line
         a=a*ss(-.004,.004,abs(V0[:,2])-np.interp(V0[:,1],[1.11,1.13,1.16,1.19,1.22,1.255],[.122,.106,.084,.058,.034,.014]))
     if t=='midback':a=np.maximum(a,ss(.004,-.004,abs(V0[:,2])-np.interp(V0[:,1],[1.255,1.31,1.37,1.40],[.004,.034,.080,.112]))*(V0[:,0]<0)*(V0[:,1]>1.255)*(V0[:,1]<1.41)*(z['armw']<.05))
+    if t=='calves':   # the seam runs down the middle of the back of the leg, the inner head the larger and the lower
+        y_=V0[:,1];gy=np.linspace(.26,.54,29);bk_=(armw<.05) if 'armw' in dir() else (z['armw']<.05);cz_=np.array([np.mean([V0[k_,2][V0[k_,0]<np.percentile(V0[k_,0],12)].mean() for k_ in [bk_&(abs(y_-q)<.006)&(V0[:,2]>.02)]]) for q in gy]);ce_=np.interp(y_,gy,np.convolve(np.r_[[cz_[0]]*3,cz_,[cz_[-1]]*3],np.ones(7)/7,'valid'))+.014
+        dz_=abs(V0[:,2])-ce_;h_=np.clip(.5-dz_/.030,0,1);sm_l=np.exp(-(dz_/.0032)**2)*(V0[:,0]<0)*ss(.50,.46,y_)*a;cut=np.maximum(cut*(1-ss(.0,.5,a)),sm_l)
     if t=='calves':   # two rounded heads that end half way down the shin; the deep muscle shows beside and below, lighter
-        yb=.300*h_+.318*(1-h_)+.034*np.exp(-((h_-.5)/.22)**2);b_=ss(-.005,.005,V0[:,1]-yb);calf_=a*0;a=a*b_
+        yb=np.where(dz_<0,.288+1.3*np.clip(abs(dz_+.026)-.008,0,1),.310+1.3*np.clip(abs(dz_-.024)-.008,0,1));b_=ss(-.005,.005,V0[:,1]-yb);calf_=a*0;a=a*b_
     if t=='obliques':   # its free back edge, and the saw-tooth line where it meets the ribs
         y_=V0[:,1];a=a*ss(-.004,.004,V0[:,0]-(-.012+.10*np.clip(y_-1.16,0,1)+.9*np.clip(y_-1.16,0,1)**2))*ss(.004,-.004,y_-(1.262+.55*np.clip(V0[:,0]-.02,0,.12)+.010*np.abs(np.sin((V0[:,0]-.02)*105))))
     if v>=.9:f1=np.maximum(f1,a)
@@ -147,7 +150,7 @@ def strands(mask,count,ln,rad,curl,down,seed,lay=None,th=.35,thin=False):
     for k in range(K):
         a=k/(K-1);w=ph+a*curl;lift=nn*(L_*a*(1-down*a*.6));bend=(t*np.cos(w)+b_*np.sin(w))*(L_*.32*a**.7 if curl else 0)+(lay*L_*a*down if lay is not None else 0);out[:,k]=p+lift+bend-nn*.0008
     hc=bpy.data.hair_curves.new('h');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(out).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(rad*np.linspace(1,.35,K),count).astype('f'));ob=bpy.data.objects.new('h',hc);s.collection.objects.link(ob);return ob
-hmat=sc.mat('hair',(.026,.018,.013),.40,0,.42);n=NT(hmat);hi_=n.t.nodes.new('ShaderNodeHairInfo');n.put('Base Color',n.mix(hi_.outputs['Random'],(.022,.0145,.0098),(.135,.086,.055)));n.put('Roughness',.36);n.b.inputs['Specular IOR Level'].default_value=.45
+hmat=sc.mat('hair',(.026,.018,.013),.40,0,.42);n=NT(hmat);hi_=n.t.nodes.new('ShaderNodeHairInfo');n.put('Base Color',n.mix(hi_.outputs['Random'],(.020,.0130,.0088),(.21,.130,.080)));n.put('Roughness',.30);n.b.inputs['Specular IOR Level'].default_value=.45
 Rh=None;hd_=V0[:,1]>1.6
 q0=V0[hd_&(z['hair']>.3)];p0=P[hd_&(z['hair']>.3)];U_,_,Vt=np.linalg.svd((q0-q0.mean(0)).T@(p0-p0.mean(0)));Rh=(Vt.T@np.diag([1,1,np.sign(np.linalg.det(Vt.T@U_.T))])@U_.T)   # how the head is turned
 def crop(mask,count,seed=7):
@@ -167,11 +170,11 @@ def crop(mask,count,seed=7):
             o.append(q+nn*(lift*np.sin(np.pi*min(1,.12+.66*a))**.75)[:,None]+lat*(am*np.sin(ph+a*L_/.023*6.28)*a)[:,None])
         return np.stack(o,1)
     def dress(p):
-        _,up=flow(p);_,j=kt.query(p);e=np.clip(sm_h[hd][j],0,1);return (.0100+.0210*up)*(.62+.38*e),(.0036+.0085*up)*(.20+.80*e)
+        _,up=flow(p);_,j=kt.query(p);e=np.clip(sm_h[hd][j],0,1);return (.0100+.0210*up)*(.62+.38*e),(.0036+.0085*up)*(.06+.94*e)
     sm_h=np.clip((sm(np.asarray(mask,float),25)-.45)/.5,0,1)
-    G=760;gr=roots(G);gl,gh=dress(gr);gp=rg.random(G)*6.28;ga=.0016+.0020*rg.random(G);gl*=.8+.45*rg.random(G);gh*=.72+.6*rg.random(G);GC=run(gr,gp,ga,gl,gh)
+    G=420;gr=roots(G);gl,gh=dress(gr);gp=rg.random(G)*6.28;ga=.0024+.0034*rg.random(G);gl*=.8+.45*rg.random(G);gh*=.45+1.05*rg.random(G);GC=run(gr,gp,ga,gl,gh)
     p=roots(count);dd,gi=cKDTree(gr).query(p,k=2);pick2=rg.random(count)<np.clip(dd[:,0]/(dd.sum(1)+1e-9),0,.5)*.7;gi=np.where(pick2,gi[:,1],gi[:,0]);L_,h_=dress(p);S=run(p,gp[gi]+.8*rg.normal(size=count),ga[gi],L_*(.62+.6*rg.random(count)),h_*(.65+.7*rg.random(count)));cl=(np.linspace(0,1,11)[None,:,None]**1.2)*(.44+.44*rg.random((count,1,1)));S=S*(1-cl)+(GC[gi]+rg.normal(size=(count,1,3))*.0012)*cl
-    S=(S.reshape(-1,3)-q0.mean(0))@Rh.T+p0.mean(0);K=11;hc=bpy.data.hair_curves.new('w');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(S).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(.000062*np.linspace(1,.35,K),count).astype('f'));ob=bpy.data.objects.new('w',hc);s.collection.objects.link(ob);return ob
+    S=(S.reshape(-1,3)-q0.mean(0))@Rh.T+p0.mean(0);K=11;hc=bpy.data.hair_curves.new('w');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(S).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(.000095*np.linspace(1,.35,K),count).astype('f'));ob=bpy.data.objects.new('w',hc);s.collection.objects.link(ob);return ob
 def curls(mask,count,seed=5):
     # a short natural crop: each strand turns into the small lock it belongs to, so the surface has form and not fuzz
     rg=np.random.default_rng(seed);ff=F[(mask[F]>.30).all(1)];A_=.5*np.linalg.norm(np.cross(P[ff[:,2]]-P[ff[:,0]],P[ff[:,3]]-P[ff[:,1]]),axis=1);ns=np.stack([sm(Nn[:,k],14) for k in range(3)],1)
@@ -199,7 +202,7 @@ def wavy(mask,count,seed=5):
         return np.stack(o,1)
     gc=run(gr,gp,ga,gl,0*gp);jt=rg.normal(size=count);S=run(p0,gp[gi]+.10*rg.normal(size=count),ga[gi],gl[gi]*(.82+.3*rg.random(count)),jt);cl=np.linspace(0,1,15)[None,:,None]**.9*.80;S=S*(1-cl)+(gc[gi]+rg.normal(size=(count,1,3))*.0017)*cl
     S=(S.reshape(-1,3)-q0.mean(0))@Rh.T+p0_m;K=15;hc=bpy.data.hair_curves.new('w');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(S).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(.000075*np.linspace(1,.45,K),count).astype('f'));ob=bpy.data.objects.new('w',hc);s.collection.objects.link(ob);return ob
-p0_m=p0.mean(0);(wavy(z['hair'],64000) if 'WAVY' in os.environ else crop(z['hair'],95000)).data.materials.append(hmat)
+p0_m=p0.mean(0);(wavy(z['hair'],64000) if 'WAVY' in os.environ else crop(z['hair'],70000)).data.materials.append(hmat)
 strands(z['beard'],21000,.0058,.000065,1.6,.75,2,Rh@np.array([.25,-1,0]),.10,True).data.materials.append(hmat)
 for sg in(1,-1):
     strands(np.where(V0[:,2]*sg>0,z['brow'],0),1000,.0078,.00006,0,1.05,3,Rh@np.array([-.35,.30,sg*1.]),.22,True).data.materials.append(hmat)
@@ -311,7 +314,7 @@ for q in sol:
     if q.get('tag') in('step','base'):pt.append(np.array(q['c0'])[None])
 pt=np.vstack(pt);D=3.
 for _ in range(12):
-    tg=np.zeros(3) if _==0 else tg;loc=tg+dr*D;v=pt-loc;dz=-(v@dr);u=(v@rt)/dz/tn;w_=(v@up_)/dz/tn;D*=max(u.max()-u.min(),w_.max()-w_.min())/2/.86 if _>0 else 1;tg=tg+rt*(u.max()+u.min())/2*D*tn*.9+up_*(w_.max()+w_.min())/2*D*tn*.9
+    tg=np.zeros(3) if _==0 else tg;loc=tg+dr*D;v=pt-loc;dz=-(v@dr);u=(v@rt)/dz/tn;w_=(v@up_)/dz/tn;D*=max(u.max()-u.min(),w_.max()-w_.min())/2/X.get('fill',.86) if _>0 else 1;tg=tg+rt*(u.max()+u.min())/2*D*tn*.9+up_*(w_.max()+w_.min())/2*D*tn*.9
 loc=tg+dr*D
 if 'ZOOM' in os.environ:
     q=[float(k) for k in os.environ['ZOOM'].split(',')];tg=np.array(q[:3]);loc=tg+dr*q[3]

@@ -18,12 +18,14 @@ owner: the master character, and how his own likeness is made (needs a face scan
 
 ## Figure studio: six finished stills for approval (draft, nothing in the app)
 Bodyweight Squat, Incline Dumbbell Press, Pullups, Pushups, 3/4 Sit-Up, Single-Leg Calf Raise. Natural skin, short hair
-without a fade, draped cloth shorts with the mark, plain court sneakers, red only on skin. Three other Claude judges, twelve
-rounds, Lyfta fixed at 85: a separate Opus 68, 74, 74, 76, 72, 73, 74, 76, 78, 76, 77; Sonnet 52, 58, 62, 63, 58, 63, 64, 61, 69, 64, 72, 67; Haiku 28, 55,
-62, 62, 62, 62, 68, 64, 66, 70, 68, 68. The 99 the owner asked for is not reached. The owner asked for no cleft to show: the waistband
+without a fade, draped cloth shorts with the mark, plain court sneakers, red only on skin. Three other Claude judges, thirteen
+rounds, Lyfta fixed at 85: a separate Opus 68, 74, 74, 76, 72, 73, 74, 76, 78, 76, 77, 74; Sonnet 52, 58, 62, 63, 58, 63, 64, 61, 69, 64, 72, 67, 64; Haiku 28, 55,
+62, 62, 62, 62, 68, 64, 66, 70, 68, 68, 66. The 99 the owner asked for is not reached. The owner asked for no cleft to show: the waistband
 sits higher and the seat is one smooth form under it (keep both for every further exercise). The little fingers were folded
 up in the base skin; handfix.py rebuilds them, and hand.py
-adds nails, joint creases, knuckles, tendons and veins. Lats, mid-back and obliques are redrawn to their borders. Fixed in these rounds: a pale ring round
+adds nails, joint creases, knuckles, tendons and veins. Lats, mid-back and obliques are redrawn to their borders.
+Sit-up hands cup the skull (lead.py leads the arm there in steps, then ik.py; touch.py measures hand to skull). The calf was
+split into two heads after round thirteen and is not scored. Fixed in these rounds: a pale ring round
 every figure (resize filter), the sit-up arm, shoe bend, step position, pull-up frame, brows, hair. Open: muscle heads drawn
 more like the reference (calf, quads, chest), hands, a trainer's check of technique, share-alike muscle outlines to replace
 before release, the dimmed heart on white pictures.
