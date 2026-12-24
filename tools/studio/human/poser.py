@@ -130,7 +130,7 @@ def squat(t):
         M,D=build(mk((-.1,1.4,.42)));c7=(M[I('spine01')]@np.r_[J['spine01'][1]+A([-.095,-.062,0]),1])[:3];lean=float(np.clip(lean+(bx-c7[0])*70,0,55))
     squat.l=lean;M,D=build(mk((c7[0],c7[1],.42)));return M,bar(c7[0],c7[1],.225,1.08,.70)
 def bwsq(t):
-    foot=(0,.165);hx=-.27;hy=hipat(113,hx,foot);p=dict(hip=(hx,hy),lean=35,curl=5,look=6,clav=(6,-10),leg=dict(foot=foot,yaw=20,knee=23),arm=dict(at=(.60,.90,.20),hd=((1,-.10,-.10),(-.1,-1,.05)),pole=(-.1,-1,.6),ax=(0,0,-1)))
+    foot=(0,.165);hx=-.27;hy=hipat(113,hx,foot);p=dict(hip=(hx,hy),lean=35,curl=5,look=6,clav=(6,-10),leg=dict(foot=foot,yaw=20,knee=23),arm=dict(at=(.68,.885,.165),hd=((1,-.12,-.10),(-.12,-1,.05)),pole=(-.1,-1,.6),ax=(0,0,-1)))
     return build(p)[0],[]
 def incl(t):
     th=52;u=A([-np.sin(np.radians(th)),np.cos(np.radians(th)),0]);v=A([u[1],-u[0],0]);h=A([0,.565,0]);sh=h+u*.485+v*.03
@@ -145,15 +145,15 @@ def pullup(t):
     return M,q
 def pushup(t):
     L=.915;sh=A([.53,.36,0]);an=A([-.84,.166,0]);d_=nz(sh-an);h=an+d_*(L+.0)+A([0,-.024,0]);le=np.degrees(np.arctan2(d_[0],d_[1]))
-    p=dict(hip=(h[0],h[1]),lean=le+.5,curl=0,look=le-20,clav=(0,6),leg=dict(foot=(an[0],.10),y=an[1],yaw=0,knee=0,pitch=58,up=-1),arm=dict(at=(.40,.054,.345),hd=((1,-.30,.12),(-.30,-1,0)),fl=1,pole=(-.8,.55,.62),ax=(0,0,-1)))
+    p=dict(hip=(h[0],h[1]),lean=le+.5,curl=0,look=le-13,clav=(0,6),leg=dict(foot=(an[0],.10),y=an[1],yaw=0,knee=0,pitch=58,up=-1),arm=dict(at=(.40,.054,.345),hd=((1,-.30,.12),(-.30,-1,0)),fl=1,pole=(-.8,.55,.62),ax=(0,0,-1)))
     return build(p)[0],[]
 def situp(t):
     h=A([0,.115,0]);le=-44;p=dict(hip=(h[0],h[1]),lean=le-14,curl=34,look=4,clav=(6,4),leg=dict(foot=(.58,.14),yaw=6,knee=6,up=1),arm=dict(at=(.0,.0,.0),hd=((-.35,.75,-.35),(-.2,0,-1)),pole=(.35,.0,1),ax=(0,0,-1),flat=0))
     M,D=build(dict(p,arm=dict(p['arm'],at=(.2,.6,.15))));hd=(M[I('head')]@np.r_[A([.055,1.735,0]),1])[:3];p['arm']['at']=hd+A([.0,-.075,.118]);return build(p)[0],[]
 def calf(t):
     st=.12;an=(0,.055);p=dict(hip=(.035,1.0+st+.085),lean=2,curl=0,look=0,leg=dict(foot=(-.03,.045),y=st+.150,yaw=3,knee=4,pitch=40),arm=dict(at=(.03,.96+st,.36),hd=((.10,-1,.03),(0,.03,-1)),pole=(-1,0,.4),ax=(1,0,0),flat=0))
-    p['leg.R']=dict(foot=(-.27,-.045),y=st+.375,yaw=4,knee=8,pitch=80);p['arm']=dict(at=(.52,1.40,.006),ax=(0,1,0),pole=(-.3,-1,.7),r=.018,ext=2);p['arm.R']=dict(p['arm'],at=(.52,1.285,.006));return build(p)[0],[dict(k=1,m=2,tag='post',a=[.52,0,0],b=[.52,1.80,0],ra=.018,rb=.018),dict(k=4,m=2,tag='post',a=[.52,.0,0],b=[.52,.022,0],r=.12),box(3,'step',(.205,st/2,0),(.18,st/2,.24),rr=.016),box(2,'step',(.205,.010,0),(.195,.010,.255),rr=.006)]
-EX2={'Bodyweight_Squat':(bwsq,dict(quads=1),(46,6)),'Incline_Dumbbell_Press':(incl,dict(chest=1,frontdelt=.5,triceps=.5),(33,13)),'Pullups':(pullup,dict(lats=1),(157,2)),'Pushups':(pushup,dict(chest=1,frontdelt=.5,triceps=.5),(33,7)),'3_4_Sit-Up':(situp,dict(abs=1),(58,24)),'Single-Leg_Calf_Raise':(calf,dict(calves=1,soleus=.5),(112,5))}
+    p['leg.R']=dict(foot=(-.27,-.045),y=st+.375,yaw=4,knee=8,pitch=80);p['arm']=dict(at=(.52,1.40,.006),ax=(0,1,0),pole=(-.3,-1,.7),r=.024,ext=2);p['arm.R']=dict(p['arm'],at=(.52,1.285,.006));return build(p)[0],[dict(k=1,m=2,tag='post',a=[.52,0,0],b=[.52,1.62,0],ra=.024,rb=.024),box(2,'post',(.60,.014,0),(.24,.014,.24),rr=.006),box(2,'post',(.52,.045,0),(.045,.030,.045),rr=.006),box(3,'step',(.205,st/2,0),(.18,st/2,.24),rr=.016),box(2,'step',(.205,.010,0),(.195,.010,.255),rr=.006)]
+EX2={'Bodyweight_Squat':(bwsq,dict(quads=1),(46,6)),'Incline_Dumbbell_Press':(incl,dict(chest=1,frontdelt=.5,triceps=.5),(33,13)),'Pullups':(pullup,dict(lats=1),(157,2)),'Pushups':(pushup,dict(chest=1,frontdelt=.5,triceps=.5),(50,6)),'3_4_Sit-Up':(situp,dict(abs=1),(58,24)),'Single-Leg_Calf_Raise':(calf,dict(calves=1,soleus=.5),(112,5))}
 EX={'Barbell_Squat':(squat,dict(quads=1,glutes=1,adductors=.5,hams=.5,lowerback=.5),(38,8)),'Side_Lateral_Raise':(lat,dict(sidedelt=1,frontdelt=.95),(16,6)),'Wide-Grip_Lat_Pulldown':(pull,dict(lats=1,biceps=.5,reardelt=.5),(148,8)),'Barbell_Bench_Press_-_Medium_Grip':(bench,dict(chest=1,frontdelt=.5,triceps=.5),(38,20)),
  'Barbell_Curl':(curl,dict(biceps=1,forearms=.5),(28,6)),'Dumbbell_Shoulder_Press':(press,dict(frontdelt=1,sidedelt=.95,triceps=.5),(36,7)),'Barbell_Deadlift':(dead,dict(lowerback=1,glutes=1),(122,9))}
 BASE={}

@@ -16,6 +16,13 @@ The owner's brief asks for human movement first. The figure now moves on a scann
 pilot movements (squat, bench press, pulldown, lateral raise, deadlift) stay inside them on every frame. Waiting on the
 owner: the master character, and how his own likeness is made (needs a face scan or an artist; not attempted).
 
+## Figure studio: six finished stills for approval (draft, nothing in the app)
+Bodyweight Squat, Incline Dumbbell Press, Pullups, Pushups, 3/4 Sit-Up, Single-Leg Calf Raise. Natural skin, short hair
+without a fade, draped cloth shorts with the mark, plain court sneakers, red only on skin. Three other Claude judges, five
+rounds, Lyfta fixed at 85: a separate Opus 68, 74, 74, 76; Sonnet 52, 58, 62, 63, 58; Haiku 28, 55, 62, 62, 62. The 99 the
+owner asked for is not reached. Open: face and eyes, split of the muscle heads, hands, shoe detail; the dimmed heart is hard
+to see on a white picture.
+
 ## Figure studio: exercise stills (draft, nothing in the app)
 Six movements posed again from start and end photographs (lateral raise, pulldown, bench press, curl, shoulder press,
 deadlift). New look: a grey figure, one red for the working muscles, no pattern behind. Animation waits for the look to be
