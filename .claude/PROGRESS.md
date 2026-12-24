@@ -11,6 +11,11 @@ old version.
 precached on purpose).
 
 
+## Figure studio: the human rig (draft, nothing in the app)
+The owner's brief asks for human movement first. The figure now moves on a scanned human rig with joint limits; the five
+pilot movements (squat, bench press, pulldown, lateral raise, deadlift) stay inside them on every frame. Waiting on the
+owner: the master character, and how his own likeness is made (needs a face scan or an artist; not attempted).
+
 ## Figure studio: exercise stills (draft, nothing in the app)
 Six movements posed again from start and end photographs (lateral raise, pulldown, bench press, curl, shoulder press,
 deadlift). New look: a grey figure, one red for the working muscles, no pattern behind. Animation waits for the look to be

@@ -365,3 +365,168 @@ r("    fig=a[...,:3]*(1-L_)","""    rgb_=a[...,:3]/255;lum_=rgb_.mean(-1);wt_=np
 r("'BOOST','1.7'","'BOOST','2.2'")
 s=s.replace("1.5,1.1,118,","1.2,.8,112,").replace("1.2,1.3,112,","1.2,.8,118,").replace("20,(.86,.92,1)","14,(.95,.97,1)")
 open('art.py','w').write(s)
+s=open('art.py').read()
+# ======== the anatomical body: real muscles, a human head and hands ========
+r("bo=sc.mesh('body',B(V),bodyF,bm)","""ECO=os.environ.get('ECO','');TIGHT=float(os.environ.get('TIGHT','0'))
+seam=np.zeros(len(V0))
+if ECO:
+    _h=W[:,KEEP.index('head')]+W[:,KEEP.index('neck03')]+W[:,KEEP.index('neck02')]+W[:,KEEP.index('neck01')];_hy=J['head'][0][1];_cut=_hy-.052-.55*np.clip(V0[:,0]-.03,-.2,.045)+.0*V0[:,0]
+    _hd=(V0[:,1]-_cut)*(_h>.5)-(_h<=.5)*1.
+    _hn=np.full(len(V0),-1.)
+    for _s in('.L','.R'):
+        _a,_b=np.array(J['lowerarm01'+_s][0]),np.array(J['wrist'+_s][0]);_d=(_b-_a)/np.linalg.norm(_b-_a);_w=W[:,[i for i,k in enumerate(KEEP) if k.endswith(_s) and k.startswith(('lowerarm','wrist','metac','finger'))]].sum(1);_t=(V0-_b)@_d;_hn=np.where(_w>.5,np.maximum(_hn,_t+.012),_hn)
+    _ft=.150-V0[:,1]
+    KP=np.maximum.reduce([_hd,_hn] if 'BARE' in os.environ else [_hd,_hn,_ft]);seam=s01(.016,.0,KP);bodyF=F[(KP[F]>0).all(1)&~hide[F].all(1)]
+bo=sc.mesh('body',B(V),bodyF,bm)
+if ECO:
+    Z=np.load('eco_rest.npz',allow_pickle=False);EK=Z['V'].astype(float);_off=Z['off'];_id=np.repeat(np.arange(len(Z['names'])),np.diff(_off));_nm=[str(k) for k in Z['names']];_ly=Z['layer'];EWt=Z['W'].astype(float);EWt/=EWt.sum(1,keepdims=True)
+    from scipy.spatial import cKDTree as _KD
+    _kd=_KD(V0);_dd,_jj=_kd.query(EK,workers=-1);_kp=(KP if ECO else 0)[_jj];_drop=_kp>.020
+    if 'BARE' in os.environ:pass
+    _hy2=J['head'][0][1];_face=np.array([k.split(' (')[0].replace('Left ','').replace('Right ','') in('depressor anguli oris','depressor labii inferioris','frontalis','levator labii superioris','mentalis','nasalis','orbicularis oris','orbital part of orbicularis oculi','palpebral part of orbicularis oculi','procerus','risorius','superficial part of masseter','temporalis','zygomaticus major','zygomaticus minor','deep part of masseter') for k in _nm])
+    _drop|=_face[_id]|((_ly[_id]=='skeleton')&(EK[:,1]>_hy2-.03))
+    _F=Z['F'];_F=_F[~_drop[_F].any(1)];_u=np.unique(_F);_r=np.full(len(EK),-1);_r[_u]=np.arange(len(_u));_F=_r[_F]
+    TAG={'chest':['pectoralis major'],'frontdelt':['Clavicular part of left deltoid','Clavicular part of right deltoid'],'sidedelt':['Acromial part of'],'reardelt':['Spinal part of'],'lats':['latissimus','teres major'],'traps':['trapezius'],'lowerback':['thoracolumbar','iliocostalis','longissimus','spinalis','multifidus'],'biceps':['biceps brachii','brachialis'],'triceps':['triceps brachii','anconeus'],
+     'forearms':['carpi','digitorum superficialis','brachioradialis','palmaris','extensor digitorum','extensor digiti minimi','pollicis longus','pronator'],'rf':['rectus femoris'],'quads':['vastus','rectus femoris'],'hams':['biceps femoris','semitendinosus','semimembranosus'],'glutes':['gluteus maximus'],'gmed':['gluteus medius','tensor fasciae'],'calves':['gastrocnemius','soleus'],'abs':['rectus abdominis'],'obliques':['external oblique'],'adductors':['adductor longus','adductor magnus','gracilis','pectineus']}
+    _leg=('longus of','digitorum longus','hallucis')
+    _v1=np.zeros(len(_nm));_v2=np.zeros(len(_nm))
+    for t_,v_ in X['hl'].items():
+        for p_ in TAG.get(t_,[]):
+            for i_,k in enumerate(_nm):
+                if p_ in k and _ly[i_]!='skeleton':(_v1 if v_>=.9 else _v2)[i_]=1
+    _c=Z['col'][_u];_sat=np.clip((_c[:,0]-_c[:,1])/np.maximum(_c[:,0],1e-4)/.88,0,1);_bone=(_ly[_id[_u]]=='skeleton')
+    em_=sc.mat('eco',(.4,.4,.41),.44,0,.42);eb=sc.mesh('eco',B(EK[_u]),_F,em_);EW2=EWt[_u];EK2=EK[_u]
+    for k_,v_ in dict(ten=np.where(_bone,1,1-_sat),e1=_v1[_id[_u]],e2=_v2[_id[_u]],bone=_bone*1.).items():attr(eb,k_,v_)
+    _a=eb.data.attributes.new('uvw','FLOAT_VECTOR','POINT');_rn=np.random.default_rng(3).random((len(_nm),3))*9;_a.data.foreach_set('vector',(Z['uvw'][_u]*[7,1,1]*1.+_rn[_id[_u]]).astype('f').ravel()) if 0 else _a.data.foreach_set('vector',(Z['uvw'][_u]*np.array([.07,1,1])+_rn[_id[_u]]).astype('f').ravel())
+    n=NT(em_);_at=n.t.nodes.new('ShaderNodeAttribute');_at.attribute_name='uvw'
+    def fibre(sc_,d_):
+        q=n.t.nodes.new('ShaderNodeTexNoise');q.inputs['Scale'].default_value=sc_;q.inputs['Detail'].default_value=d_;n.t.links.new(_at.outputs['Vector'],q.inputs['Vector']);return q.outputs[0]
+    def rg(v,a,b):
+        q=n.t.nodes.new('ShaderNodeMapRange');n.t.links.new(v,q.inputs[0]);q.inputs[1].default_value=a;q.inputs[2].default_value=b;return q.outputs[0]
+    fb=fibre(420,3);f2=fibre(140,2);st_=n.math('ADD',n.math('MULTIPLY',rg(fb,.36,.64),.6),n.math('MULTIPLY',rg(f2,.36,.64),.4))
+    _RED=tuple(((int(h_,16)/255+.055)/1.055)**2.4 for h_ in('ED','17','35'));AOn=n.t.nodes.new('ShaderNodeAmbientOcclusion');AOn.inputs['Distance'].default_value=.028;AOn.samples=4;ao=rg(AOn.outputs['AO'],.25,.95)
+    base=n.mix(st_,(.27,.27,.28),(.47,.47,.48));base=n.mix(n.math('MULTIPLY',n.at('ten'),.72),base,(.62,.62,.625))
+    hot=n.mix(st_,tuple(v*.50 for v in _RED),tuple(min(1,v*.98+.01) for v in _RED));warm=n.mix(st_,(.34,.13,.13),(.56,.27,.27))
+    lit=n.math('SUBTRACT',1,n.math('MULTIPLY',n.at('ten'),.70))
+    c=n.mix(n.math('MULTIPLY',n.at('e2'),lit),base,warm);c=n.mix(n.math('MULTIPLY',n.at('e1'),lit),c,hot);dk=n.mix(ao,(.10,.10,.105),(1,1,1));mu=n.t.nodes.new('ShaderNodeMix');mu.data_type='RGBA';mu.blend_type='MULTIPLY';mu.inputs[0].default_value=1;n.t.links.new(c,mu.inputs[6]);n.t.links.new(dk,mu.inputs[7]);n.put('Base Color',mu.outputs[2])
+    bpp=n.t.nodes.new('ShaderNodeBump');bpp.inputs['Strength'].default_value=.35;bpp.inputs['Distance'].default_value=.0012;n.t.links.new(st_,bpp.inputs['Height']);n.t.links.new(bpp.outputs[0],n.b.inputs['Normal'])
+def setskin(Q):
+    P=pose(Q)
+    if ECO:P=P-nrm(P,F)*sg*(seam*.007)[:,None];setv(eb,skin(EK2,EW2,Q))
+    setv(bo,P)
+""")
+r("setv(bo,pose(Q));setv(so,tight(skin(SV,SW,Q)))","setskin(Q);setv(so,skin(SV,SW,Q) if TIGHT else tight(skin(SV,SW,Q)))")
+# fitted training shorts, to the length asked for
+r("so=sc.mesh('shorts',B(SV),SF,cm)","""if TIGHT:
+    _in=np.minimum((hip[1]+.095-.02*front)-y,(TIGHT-al)*np.linalg.norm(kn-hip));_in[armw>.1]=-1;_ks=_in>0;SF=F[_ks[F].all(1)];uS=np.unique(SF);_r=np.full(len(V),-1);_r[uS]=np.arange(len(uS));SF=_r[SF]
+    _sb=np.stack([sm(V0[:,k],22) for k in range(3)],1);_ga=((V0-_sb)*N0).sum(1);SV=(_sb+N0*(np.maximum(_ga,0)+.0050+.0022*s01(.014,.006,_in))[:,None])[uS];SW=W[uS];Ss=Dz=np.zeros(len(uS));Sb=s01(.034,.030,(hip[1]+.095-.02*front)-y)[uS];Sh=s01(.016,.012,(TIGHT-al)*np.linalg.norm(kn-hip))[uS];S1=(sm(P1,4))[uS]*0;S2=S1
+so=sc.mesh('shorts',B(SV),SF,cm)""")
+open('art.py','w').write(s)
+s=open('art.py').read()
+# softer grade for the anatomical body, as graphite rather than ink
+r("det_=(lum_-bl_(5))*.60+(lum_-bl_(18))*.38","_g1,_g2=((.16,.22) if ECO else (.60,.38));det_=(lum_-bl_(5))*_g1+(lum_-bl_(18))*_g2");r("new_+.045*np.sin","new_+(.02 if ECO else .045)*np.sin")
+# the neck is whole under the jaw
+r("_cut=_hy-.052-.55*np.clip(V0[:,0]-.03,-.2,.045)+.0*V0[:,0]","_cut=_hy-.108-.10*np.clip(V0[:,0]-.03,-.2,.05)")
+r("rg(AOn.outputs['AO'],.25,.95)","rg(AOn.outputs['AO'],.05,.90)");r("dk=n.mix(ao,(.10,.10,.105)","dk=n.mix(ao,(.30,.30,.31)")
+# fascia: a quiet inner body, so no gap between muscles is hollow
+r("def setskin(Q):","""if ECO:
+    fa=sc.mat('fascia',(.24,.24,.245),.7,0,.2);IN=np.stack([sm(V0[:,k],12) for k in range(3)],1)-N0*(.0085+.0035*np.clip(1-(W[:,[i for i,k in enumerate(KEEP) if k.startswith(('wrist','finger','metac','foot','toe'))]].sum(1))*3,0,1)-.004)[:,None]
+    _fk=(KP<.012)&(V0[:,1]>.10);ib=sc.mesh('inner',B(IN),F[_fk[F].all(1)],fa)
+def setskin(Q):""")
+r("setv(eb,skin(EK2,EW2,Q))","setv(eb,skin(EK2,EW2,Q));setv(ib,skin(IN,W,Q))")
+i=s.index("    _in=np.minimum((hip[1]+.095");j=s.index("Ss=Dz=np.zeros(len(uS))",i)
+s=s[:i]+'''    _wl=(hip[1]+.100-.022*front)-V0[:,1];_hl=(TIGHT-al)*np.linalg.norm(kn-hip);_in=np.minimum(_wl,_hl);_in[armw>.1]=-1;_ks=_in>-.0045;SF=F[_ks[F].all(1)];uS=np.unique(SF);_r=np.full(len(V),-1);_r[uS]=np.arange(len(uS));SF=_r[SF]
+    _bs=np.stack([sm(V0[:,k],70) for k in range(3)],1);_mx=s01(.0,.05,_wl)[:,None]*(1-s01(.05,.10,abs(V0[:,2]))[:,None]);_bs=_bs*(1-_mx)+sv*_mx;_sn=np.stack([sm(N0[:,k],24) for k in range(3)],1);_sn/=np.linalg.norm(_sn,axis=1,keepdims=True)
+    _ga=((V0-_bs)*_sn).sum(1);_ga=sm(np.where(_mx[:,0]>.4,np.clip(_ga,0,.004),np.clip(_ga,0,.03)),14);SV=_bs+_sn*(_ga+.0062)[:,None]
+    _ed=abs(_in)<.0055;_w1=_wl<_hl;SV[_ed&_w1,1]+=_in[_ed&_w1];SV[_ed&~_w1]+=ax2[_ed&~_w1]*_in[_ed&~_w1][:,None];SV=SV[uS];SW=W[uS];'''+s[j:]
+s=s.replace("Sb=s01(.034,.030,(hip[1]+.095-.02*front)-y)[uS]","Sb=s01(.034,.030,_wl)[uS]").replace("Sh=s01(.016,.012,(TIGHT-al)*np.linalg.norm(kn-hip))[uS]","Sh=s01(.016,.012,_hl)[uS]")
+open('art.py','w').write(s)
+s=open('art.py').read()
+r("N0*(.0085+.0035*np.clip(","N0*(.0230-.0040*np.clip(")
+r("sm(V0[:,k],12) for k in range(3)],1)-N0","sm(V0[:,k],30) for k in range(3)],1)-N0")
+r("(.47,.455,.445),(.53,.515,.505))","*(((.30,.30,.31),(.36,.36,.37)) if os.environ.get('ECO') else ((.47,.455,.445),(.53,.515,.505))))")
+r("c=n.mix(n.at('sock'),c,(.70,.70,.70))","c=n.mix(n.at('sock'),c,(.10,.10,.105) if os.environ.get('ECO') else (.70,.70,.70))")
+r("_ft=.150-V0[:,1]","_ft=.215-V0[:,1]")
+open('art.py','w').write(s)
+s=open('art.py').read()
+r("_ed=abs(_in)<.0055;","_mm=(1-s01(.018,.045,abs(V0[:,2])))*s01(.012,.03,_wl);_mm=_mm[:,None];SV=SV*(1-_mm)+np.stack([sm(SV[:,k],60) for k in range(3)],1)*_mm;SV[:,2]=np.where(abs(V0[:,2])<.03,SV[:,2],SV[:,2]);_ed=abs(_in)<.0055;")
+r("sm(V0[:,k],30) for k in range(3)],1)-N0*(.0230","sm(V0[:,k],30) for k in range(3)],1)-N0*(.0230+.016*np.clip(sm(4*np.clip(armw,0,1)*(1-np.clip(armw,0,1)),20)*1.5,0,1)")
+open('art.py','w').write(s)
+s=open('art.py').read()
+r("def setskin(Q):","""if ECO:
+    # muscles that span the shoulder are cords under load: they pull straight, they do not bow
+    _tn=np.array([any(q in k.lower() for q in('latissimus','teres','pectoralis','trapezius','serratus','infraspinatus','coracobrachialis','subscapularis')) for k in _nm])[_id[_u]]
+    def cord(P,Wt,Q):
+        o=np.zeros_like(P)
+        for b_ in np.where(Wt.max(0)>1e-3)[0]:
+            q0,e0=Q[0][b_],Q[1][b_];w_,u_=q0[0],q0[1:];rot_=lambda x:x+2*np.cross(u_,np.cross(u_,x)+w_*x);t_=2*(w_*e0[1:]-e0[0]*u_+np.cross(u_,e0[1:]));o+=Wt[:,b_,None]*(rot_(P)+t_)
+        return o/Wt.sum(1,keepdims=True)
+    def ecop(Q):
+        P=skin(EK2,EW2,Q);P[_tn]=cord(EK2[_tn],EW2[_tn],Q);return P
+    # scraps left where a mesh was cut away
+    from scipy.sparse import coo_matrix as _cm
+    from scipy.sparse.csgraph import connected_components as _cc
+    _n=len(_u);_g=_cm((np.ones(len(_F)*2),(np.r_[_F[:,0],_F[:,1]],np.r_[_F[:,1],_F[:,2]])),shape=(_n,_n));_nc,_lb=_cc(_g,directed=False);_sz=np.bincount(_lb);_ln0=np.linalg.norm(EK2[_F[:,0]]-EK2[_F[:,1]],axis=1);print('pieces',_nc,'long edges',(_ln0>.05).sum())
+def setskin(Q):""")
+r("setv(eb,skin(EK2,EW2,Q))","setv(eb,ecop(Q))")
+open('art.py','w').write(s)
+s=open('art.py').read()
+r(";fr=X['frames']",";X['hl']=json.loads(os.environ['HL']) if 'HL' in os.environ else X['hl'];fr=X['frames']")
+# concept C: gunmetal under a blue edge light
+r("base=n.mix(st_,(.27,.27,.28),(.47,.47,.48))","NIGHT='NIGHT' in os.environ;base=n.mix(st_,(.055,.062,.078),(.13,.145,.175)) if NIGHT else n.mix(st_,(.27,.27,.28),(.47,.47,.48))")
+r("base,(.62,.62,.625))","base,(.24,.27,.32) if NIGHT else (.62,.62,.625))")
+r("from PIL import Image\nink=","""if 'NIGHT' in os.environ:
+    for o_ in bpy.context.scene.objects:
+        if o_.type=='LIGHT' and o_.data.energy in(150.,70.):o_.data.color=(.22,.50,1);o_.data.energy*=3.2
+from PIL import Image
+ink=""")
+r("*(((.30,.30,.31),(.36,.36,.37)) if","*(((.075,.083,.10),(.10,.11,.135)) if 'NIGHT' in os.environ else ((.30,.30,.31),(.36,.36,.37)) if")
+open('art.py','w').write(s)
+s=open('art.py').read()
+# ======== the human rig (MHR) moves the body, in place of the old joints ========
+r("def pose(Q):","""HUM='HUM' in os.environ
+if HUM:
+    sys.path.insert(0,'../mhr');import bind as _bd
+    own[:]=0;_skin0=skin
+    def skin(P,W_,Q):
+        key=(len(P),round(float(P.sum()),4));sm_f=(lambda x:sm(x,12)) if len(P)==len(V0) else None;rg=None
+        if len(P)==len(sh_v):rg=np.where(P[:,2]>0,_bd.b.JN.index('l_transversetarsal'),_bd.b.JN.index('r_transversetarsal'))
+        elif len(P)==len(EV):rg=np.full(len(P),_bd.b.JN.index('c_head'))
+        return _bd.at(_bd.bind(key,P,sm_f,rg),Q)
+sh_v=d['shoe_v']
+def pose(Q):""")
+r("Q=dq(__import__('grip').fix(f_['M'],f_['s'],J,KEEP))","Q=_bd.state(f_['th']) if HUM else dq(__import__('grip').fix(f_['M'],f_['s'],J,KEEP))")
+open('art.py','w').write(s)
+s=open('art.py').read()
+# the muscle's outline comes from the real muscle under the skin
+r("P1=np.zeros(len(V));P2=np.zeros(len(V))","""if 'HUM' in os.environ:
+    from scipy.spatial import cKDTree as _K3
+    _Z=np.load('eco_rest.npz');_ok=_Z['layer']!='skeleton';_of=_Z['off'];_ii=np.repeat(np.arange(len(_ok)),np.diff(_of));_sel=np.where((_Z['layer']=='superficial muscles')[_ii])[0];_dd,_jq=_K3(_Z['V'][_sel]).query(V0,k=5,workers=-1);_near=_ii[_sel][_jq];_nn=[str(k) for k in _Z['names']]
+    _TG={'chest':['pectoralis major'],'upperchest':['Clavicular part of left pec','Clavicular part of right pec'],'frontdelt':['Clavicular part of left deltoid','Clavicular part of right deltoid'],'sidedelt':['Acromial part of'],'reardelt':['Spinal part of'],'lats':['latissimus','teres major'],'traps':['trapezius'],'biceps':['biceps brachii'],'brachialis':['brachialis'],'triceps':['triceps brachii','anconeus'],
+     'forearms':['carpi','digitorum superficialis','brachioradialis','palmaris','extensor digitorum of','left extensor digitorum','right extensor digitorum','pronator'],'rf':['rectus femoris'],'quads':['vastus','rectus femoris'],'hams':['biceps femoris','semitendinosus','semimembranosus'],'glutes':['gluteus maximus'],'gmed':['gluteus medius','tensor fasciae'],'calves':['gastrocnemius'],'soleus':['soleus'],'abs':['rectus abdominis'],'obliques':['external oblique'],'serratus':['serratus anterior'],'adductors':['adductor longus','adductor magnus','gracilis','pectineus']}
+    for _t,_ps in _TG.items():
+        if _t not in names:continue
+        _hit=np.array([any(p in k for p in _ps) and not('longus of' in k) for k in _nn]);G[:,names.index(_t)]=sm(_hit[_near].mean(1),6)
+P1=np.zeros(len(V));P2=np.zeros(len(V))""")
+# skin: grey, matt, with the small irregular grain skin has; no pressed contrast
+r("_g1,_g2=((.16,.22) if ECO else (.60,.38))","_g1,_g2=((.16,.22) if ECO else (.10,.16) if HUM else (.60,.38))");r("(.02 if ECO else .045)*np.sin","(.02 if ECO else .0 if HUM else .045)*np.sin")
+r("*(((.075,.083,.10)","*(((.30,.295,.29),(.37,.365,.36)) if 'HUM' in os.environ else ((.075,.083,.10)")
+r("'BOOST','2.2'","'BOOST','1.25' if 'HUM' in os.environ else '2.2'")
+open('art.py','w').write(s)
+s=open('art.py').read()
+r("sm(_hit[_near].mean(1),6)","np.clip(sm(sm(_hit[_near].mean(1),26)*1.0,1)*1.35-.10,0,1)")
+r("return s01(.40,.54,x)","return s01(.34,.62,x) if 'HUM' in os.environ else s01(.40,.54,x)")
+r("CP=dict(red=((.62,.050,.018),(.20,.008,.006),(.50,.135,.085))","CP=dict(red=(((.60,.028,.036),(.30,.018,.022),(.46,.17,.16)) if 'HUM' in os.environ else ((.62,.050,.018),(.20,.008,.006),(.50,.135,.085)))")
+r("f=n.math('MULTIPLY',f,n.math('MULTIPLY',n.at('fib')","f=n.math('MULTIPLY',f,n.math('MULTIPLY',n.at('fib') if 'HUM' not in os.environ else 0.0")
+r("q=n.mix(n.math('MULTIPLY',_st,.20),q,edge)","q=n.mix(n.math('MULTIPLY',_st,.0 if 'HUM' in os.environ else .20),q,edge)")
+open('art.py','w').write(s)
+s=open('art.py').read()
+# with fitted shorts the skin shows down from their hem
+r("ECO=os.environ.get('ECO','');TIGHT=float(os.environ.get('TIGHT','0'))","""ECO=os.environ.get('ECO','');TIGHT=float(os.environ.get('TIGHT','0'))
+if TIGHT:
+    _q=np.minimum((hip[1]+.100-.022*front)-V0[:,1],(TIGHT-al)*np.linalg.norm(kn-hip));_q[armw>.1]=-1;hide=(_q>.016)|(V0[:,1]<.070);bodyF=F[~hide[F].all(1)]""")
+r("S1=(sm(P1,4))[uS]*0;S2=S1","S1=(sm(P1,20))[uS]*(.75 if HUM_ else 0);S2=(sm(P2,20))[uS]*(.0)")
+r("ECO=os.environ.get('ECO','')","HUM_='HUM' in os.environ;ECO=os.environ.get('ECO','')")
+r("n.math('MULTIPLY',n.at('p1'),.62),c,CP[0]","n.math('MULTIPLY',n.at('p1'),.34 if 'HUM' in os.environ else .62),c,CP[0]")
+r("setv(so,skin(SV,SW,Q) if TIGHT else tight(skin(SV,SW,Q)))","setv(so,(tight(skin(SV,SW,Q)) if not TIGHT else skin(SV,SW,Q)))")
+open('art.py','w').write(s)

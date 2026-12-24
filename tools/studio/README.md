@@ -20,3 +20,11 @@ Set up in an empty folder: these files, `m/js/data/mannequin/` (a copy of the ap
 Body: Blender Human Base Meshes v1.4.1 (CC0), fitted to the studio skeleton by newbody.py, reg.py, nr.py, eyes.py.
 poser.py sets each movement from photographs of its start and end and published technique notes; grip.py closes the hands.
 mkart.py patches base_render.py (named render.py in the working folder) into art.py, the renderer. Needs bpy, scipy, Pillow.
+
+## human/ : the human rig (draft, not in the app)
+Joints and flesh: Momentum Human Rig, github.com/facebookresearch/MHR (Apache-2.0), LOD 1 assets, evaluated in numpy (body.py).
+fit.py lays the athletic body (CC0) on it; bind.py makes skin, cloth, eyes and shoes ride it; ik.py solves each movement
+inside the rig's own joint limits; vh.py checks every frame (limits, planted feet, sudden changes); ench.py times one rep.
+Muscle outlines: Ecorche, github.com/Charleeh/ecorche (CC BY-SA 4.0, from BodyParts3D CC BY 4.0 and Z-Anatomy CC BY-SA 4.0).
+Before anything ships, take the outlines from BodyParts3D alone and draw the parts it lacks (latissimus, rectus abdominis),
+so the pictures carry credit only and no share-alike term. Rejected look: the flayed anatomical body ("a robot, not a human").
