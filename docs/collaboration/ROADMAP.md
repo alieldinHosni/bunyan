@@ -8,7 +8,7 @@ Who is doing what is on the [lead board, #297](https://github.com/alieldinhosni/
 | 1 | [#291](https://github.com/alieldinhosni/bunyan/issues/291) Library polish, 4.02 | Small faults visible in the live version | No |
 | 2 | [#292](https://github.com/alieldinhosni/bunyan/issues/292) Pictures that never break | Visible fault, and needed before new art | No |
 | 3 | [#293](https://github.com/alieldinhosni/bunyan/issues/293) Six pilot exercise pictures | The owner's biggest wish. Can run beside the others | **Yes**, each picture |
-| 4 | [#294](https://github.com/alieldinhosni/bunyan/issues/294) Simpler main pages | A friendlier app | **Yes**, each page |
+| 4 | [#294](https://github.com/alieldinhosni/bunyan/issues/294) The whole app redesigned, page by page ([brief](DESIGN-BRIEF.md)) | The owner's main aim | **Yes**, the look, then each page |
 | 5 | [#295](https://github.com/alieldinhosni/bunyan/issues/295) A coach that understands | Measured with new cases first | Only for a formula |
 | 6 | [#296](https://github.com/alieldinhosni/bunyan/issues/296) Secondary muscles checked | Volume and recovery are worked out from them | No |
 

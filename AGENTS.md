@@ -12,6 +12,7 @@ Claude and ChatGPT build this app together. The owner is the product owner. This
 | Question | File |
 |---|---|
 | What is it, how does it work? | [HANDOVER](docs/collaboration/HANDOVER.md) |
+| What are we making, and how should it feel? | [DESIGN-BRIEF](docs/collaboration/DESIGN-BRIEF.md) |
 | What is live, and who is doing what? | [STATUS](docs/collaboration/STATUS.md) |
 | What is next? | [ROADMAP](docs/collaboration/ROADMAP.md) |
 | What is already settled? | [DECISIONS](docs/collaboration/DECISIONS.md) |
@@ -22,8 +23,8 @@ Claude and ChatGPT build this app together. The owner is the product owner. This
 ## Roles
 
 - **Owner:** direction; approves pictures, large visual changes and anything that changes stored data.
-- **Claude:** sets work orders, reviews, tests, merges and publishes.
-- **ChatGPT:** builds, and makes the pictures. Does not merge.
+- **ChatGPT:** leads the design and the features people see: every page, and the exercise pictures. Does not merge.
+- **Claude:** leads the project with the owner; the coach, the data, review, tests, merging and publishing. Builds an approved design when ChatGPT's workspace is not available.
 - Either may question the other. Claude's own pull requests are open to ChatGPT's review.
 
 ## Sharing the work
