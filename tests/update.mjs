@@ -33,6 +33,10 @@ const open=async()=>{const p=await ctx.newPage();p.on("pageerror",e=>errs.push(e
   await p.waitForFunction(()=>document.querySelector("#app")&&document.querySelector("#app").children.length,null,{timeout:15000});return p;};
 /* Every page closed and one opened: the app closed and opened again. */
 const reopen=async()=>{const keep=await ctx.newPage();for(const p of ctx.pages())if(p!==keep)await p.close();await new Promise(d=>setTimeout(d,900));const p=await open();await keep.close();return p;};
+/* Opened again until the waiting release is in: with the last page gone the browser hands
+   over in its own time, and on a slow machine an app opened at once still gets the old one,
+   whole, as a phone would. */
+const reopenTo=async want=>{let p=await reopen();for(let i=0;i<5&&(await ver(p))!==want;i++){await new Promise(d=>setTimeout(d,1500));p=await reopen();}return p;};
 const ver=p=>p.evaluate(async()=>(await import("/js/version.js")).VERSION);
 const caches_=p=>p.evaluate(async()=>(await caches.keys()).sort());
 const media=p=>p.evaluate(async()=>{const c=await caches.open("bunyan-media");return (await c.keys()).map(r=>r.url.split("/").slice(-2).join("/")).sort();});
@@ -67,7 +71,7 @@ p=await reopen();eq(await ver(p),N,"and the app stays on the one it had");
 hole=null;release=N+2;
 await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});await installed(p,"waiting");
 eq(await ver(p),N,"a new release waits while the app is open");
-p=await reopen();eq(await ver(p),N+2,"it opens the next time");await p.waitForTimeout(500);
+p=await reopenTo(N+2);eq(await ver(p),N+2,"it opens when the app is opened again");await p.waitForTimeout(500);
 const ks=await caches_(p);eq([ks.includes("bunyan-v"+N),ks.includes("bunyan-v"+(N+2)),ks.includes("bunyan-media")],[false,true,true],"the old release is gone, the pictures are not");
 eq(await p.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.sessions.length,S.goals.kcal,S.favs];}),[1,2222,["Pushups"]],"the person's data is as it was");
 

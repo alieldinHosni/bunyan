@@ -49,8 +49,10 @@ async function open(o={}){
   const ctx=await browser.newContext(Object.assign({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:o.sw?"allow":"block"},
     o.ua?{userAgent:o.ua}:{}));
   /* The exercise photos' site, answered here: a test must not depend on the internet, and
-     a photo that fails is replaced by its small picture (tests/update.mjs covers that). */
-  await ctx.route(/^https:\/\/cdn\.jsdelivr\.net\//,r=>r.fulfill({status:200,contentType:"image/jpeg",body:PHOTO}));
+     a photo that fails is replaced by its small picture (tests/update.mjs covers that).
+     Not where the files fetched are counted: answering a request turns the browser's cache
+     off, and a picture used twice is then fetched twice. */
+  if(!o.counts)await ctx.route(/^https:\/\/cdn\.jsdelivr\.net\//,r=>r.fulfill({status:200,contentType:"image/jpeg",body:PHOTO}));
   const db=o.db||seed();if(o.prefs)Object.assign(db.prefs,o.prefs);
   await ctx.addInitScript(([db,raw])=>{if(!localStorage.getItem("t:seeded")){
     localStorage.setItem("bunyan:profiles",JSON.stringify([{id:"me",name:"Me",owner:true}]));
@@ -6642,7 +6644,7 @@ await test("Lighter start (WP-9): a first launch fetches at most "+BUDGET.n+" fi
       top:e.slice().sort((a,b)=>(b.encodedBodySize||0)-(a.encodedBodySize||0)).slice(0,5).map(x=>x.name.split("/").pop()+" "+Math.round((x.encodedBodySize||0)/1024)+" KB")};});
   console.log("    start: "+r.n+" files, "+r.kb+" KB; largest "+r.top.join(", "));
   if(r.n>BUDGET.n||r.kb>BUDGET.kb)throw new Error("over budget: "+r.n+" files, "+r.kb+" KB (at most "+BUDGET.n+", "+BUDGET.kb+"); largest "+r.top.join(", "));
-},{init:()=>{window.requestIdleCallback=()=>0;}});
+},{counts:true,init:()=>{window.requestIdleCallback=()=>0;}});
 await test("Coach command, fit (C-5a): \"I have 20 minutes, only dumbbells\" shows today's session cut and swapped, starts it like that with a tap, keeps the planned sets on each stand-in, leaves the program as it was, and Undo ends it; Arabic the same",async page=>{
   const ask=q=>page.evaluate(async q=>{const c=await import("/js/ui/views/chat.js");const V=(await import("/js/ui/view.js")).V;
     const m=c.ask(q);V.coach="full";(await import("/js/ui/render.js")).render();return {at:m.at,ag:m.ag&&{act:m.ag.act,p:m.ag.p}};},q);
