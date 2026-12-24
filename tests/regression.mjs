@@ -9586,6 +9586,19 @@ await test("YouTube (owner, 24 Dec): each exercise's page has it, the search wri
     out.en=open("Barbell Bench Press - Medium Grip");out.sport=open("Football");return out;});
   eq(r.en,["how to Barbell Bench Press Medium Grip instructions","_blank",true],"the search");eq(r.sport,null,"a sport has none");
 });
+await test("The heart (3.93, owner 24 Dec): a dimmed outline with no circle until tapped, then red with a spring, in place; a second tap lets go; Animations off: no movement",async page=>{
+  await coach(page,"train","exercises");await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.favs=[];S.prefs.exgrid=true;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});await pause(page,900);
+  const look=n=>page.evaluate(n=>{const all=[...document.querySelectorAll("#app .excard-f")],b=n?all.find(x=>x.dataset.fav===n):all[2],g=getComputedStyle(b.querySelector("svg")),r=b.getBoundingClientRect();
+    return {n:b.dataset.fav,at:all.indexOf(b),fill:g.fill,dim:+g.opacity<.9,ring:getComputedStyle(b,"::before").content,c:getComputedStyle(b).color,big:r.width>=44&&r.height>=44};},n);
+  const a=await look();eq([a.fill,a.dim,a.ring,a.big],["none",true,"none",true],"at rest: an outline, dimmed, no circle, a full thumb's size");
+  const tap=()=>page.evaluate(async n=>{const f=()=>[...document.querySelectorAll("#app .excard-f")].find(x=>x.dataset.fav===n);f().click();(await import("/js/ui/render.js")).render();
+    const v=f().querySelector("svg"),r=f().getAnimations({subtree:true}).filter(a=>a.id==="heart");return [f().className,r.some(a=>a.effect.target===v&&!a.effect.pseudoElement),r.some(a=>a.effect.pseudoElement==="::after")];},a.n);
+  eq(await tap(),["excard-f a",true,true],"tapped: kept, it springs with its ring, through a redraw");await pause(page,900);
+  const b=await look(a.n);eq([b.at,b.fill,b.c,b.dim],[a.at,"rgb(220, 38, 38)","rgb(220, 38, 38)",false],"red, full, and where it was");
+  eq(await tap(),["excard-f",true,false],"again: it lets go");await pause(page,700);eq((await look(a.n)).fill,"none","an outline again");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=false;(await import("/js/ui/render.js")).render();});
+  eq((await tap()).slice(1),[false,false],"Animations off: no movement");
+});
 await test("Rest on a wheel (3.36): the chip shows the exercise's rest; the wheel's pick is the next rest, Off is none, for this workout only",async page=>{
   await startWorkout(page);
   const plan=await ev(page,"S.active.entries[V.logIdx].rest||75");

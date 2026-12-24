@@ -328,10 +328,12 @@ initExSwipe({
       if(S.prefs&&S.prefs.lang==="ar")hm=isolateNums(hm);
       return hm||null;}
     var l=PTABS[k],i=ptabNow(k)+step;if(!l||i<0||i>=l.length)return null;
-    var was=ptabOf(k),h="";
+    var was=ptabOf(k),h="",lf=V.libFav;
     ptabSet(k,l[i]);
     try{h=k==="tplan"?vTrain():k==="fplan"?vFood():vProgress();}catch(e){h="";}
     ptabSet(k,was);
+    /* Drawing the page beside leaves the library's order as it is: a starred card stays put (3.93). */
+    V.libFav=lf;
     if(S.prefs&&S.prefs.lang==="ar")h=isolateNums(h);
     var box=document.createElement("div");box.innerHTML=h;
     var p=box.querySelector(".psec");return p?p.innerHTML:null;},
