@@ -10,7 +10,7 @@
      kinds of kit in place, not another sheet over the picker.
    - in the library, Done before and the grid or list view beside it. */
 import {t, tm} from "../i18n/dict.js";
-import {EQUIP, HEART, MUSCLES} from "../data/exercises.js";
+import {EQUIP, HEART, LIB_KINDS, MUSCLES} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {tabler} from "../data/tabler.js";
 import {gearArt} from "../data/gearart.js";
@@ -70,4 +70,11 @@ function exBar(lib){
        +'<span>'+esc(q==="All"?t("Any"):t(q))+'</span></button>';}).join("")+'</div>';
   return h;}
 
-export {exBar, muscleFig, muscleRail, readyMap, MFRAME};
+/* A separate browse filter, not shared with the add/swap picker. */
+function kindRail(){
+  return '<div class="libfilters" role="group" aria-label="'+esc(t("Training"))+'" data-k="exkindrail">'
+    +["All"].concat(LIB_KINDS).map(function(k){var on=V.exkind===k;
+      return '<button class="pill'+(on?" a":"")+'" data-exkind="'+k+'" aria-pressed="'+on+'">'+esc(t(k))+'</button>';
+    }).join("")+'</div>';
+}
+export {exBar, kindRail, muscleFig, muscleRail, readyMap, MFRAME};

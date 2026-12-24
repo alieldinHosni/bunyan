@@ -4,7 +4,7 @@ import {esc} from "../util.js";
 import {hasPose, poseSvg} from "./poses.js";
 import {FIGS} from "./figures.js";
 import {approved as isChecked} from "./mannequin/approved.js";
-import {ACTS, actIcon, actMuscle, isActivity} from "./activities.js";
+import {ACTS, actIcon, actInfo, actMuscle, isActivity} from "./activities.js";
 import {EXTRA} from "./extra.js";
 import {movementOf} from "./movement.js";
 
@@ -54,6 +54,22 @@ function addMine(m){
   MINE[m.n]=m;
   LIB.push([m.n,m.m||"Other",m.k==="bw"?"Bodyweight":(m.e||"Other"),mineRec(m).c,"","",m.x||[]]);}
 function customOf(n){return MINE[n]||null;}
+/* Browse categories only: never change logging, muscle data, coaching or exercise IDs.
+   Activities are authoritative; explicit library patterns beat name heuristics.
+   Conditioning's jumps and hops were formerly discoverable only via search. */
+var LIB_KINDS=["Strength","Mobility","Isometric","Plyometric","Conditioning","Cardio","Sports","Classes","Other"];
+var PLYO_NAME=/\b(jumps?|hops?|bounds?|plyo|leaps?)\b/i;
+function libraryKind(l){
+  var n=l[0],a=actInfo(n),p=l[5];
+  if(n==="Stretching")return "Mobility";
+  if(a)return a.grp;
+  if(p==="Mobility"||p==="Isometric"||p==="Plyometric")return p;
+  if(/\bisometric\b/i.test(n))return "Isometric";
+  if(PLYO_NAME.test(n)&&!/jumping jacks/i.test(n))return "Plyometric";
+  if(p==="Conditioning")return "Conditioning";
+  if(MINE[n]&&MINE[n].k==="timed")return "Other";
+  return "Strength";
+}
 /* ---- stable identity --------------------------------------------------------
    History and plans used to know an exercise only by its display name, so renaming
    one in exercises.json would have orphaned every set ever logged on it. Each
@@ -384,7 +400,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

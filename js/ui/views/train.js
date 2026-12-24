@@ -6,12 +6,12 @@
 import {usesFood} from "../../engine/feat.js";
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
-import {exBar, muscleRail} from "../exfilters.js";
+import {exBar, kindRail, muscleRail} from "../exfilters.js";
 import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
-import {HEART, alsoKnown, empty, EQUIP, LIB, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
+import {HEART, alsoKnown, empty, EQUIP, LIB, libraryKind, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
 import {bodySvg, bodyView, onMap} from "../../data/bodymap.js";
 import {GOALS} from "../../data/goals.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
@@ -857,10 +857,9 @@ function vBodyweight(){
 /* The kinds of training a library has no muscle or gear filter for are found by
    their word: "plyometric", "isometric", "mobility", in either language. Jumps and
    hops from free-exercise-db are filed as conditioning, so their names place them. */
-var KINDWORD={Isometric:1,Mobility:1,Plyometric:1},PLYO=/\b(jumps?|hops?|bounds?|plyo)\b/i;
 function kindWords(l){
-  var k=KINDWORD[l[5]]?l[5]:PLYO.test(l[0])?"Plyometric":"";
-  return k?" "+k+" "+t(k):"";}
+  var k=libraryKind(l);
+  return " "+k+" "+t(k);}
 function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" "+t(l[2])+kindWords(l)+" "+alsoKnown(l[0]);}
 /* The library's search, filters and list (owner, 19 Dec: one Library, as the other app's):
    on its own page (vLibrary, from a link) and as Training plan's Exercises tab. */
@@ -883,34 +882,37 @@ function libBody(){
     return (exw==="all"||(exw==="done"?done[l[0]]:S.favs.indexOf(l[0])>=0))
         && (V.exm==="All"||l[1]===V.exm)
         && (V.exe==="All"||l[2]===V.exe)
+        && (V.exkind==="All"||libraryKind(l)===V.exkind)
         && (!V.exd||l[4]===V.exd)
         && (!q||tokenMatch(q,exHay(l)));});
   /* Not the alphabet's order (3.69: the page opened on "3/4 Sit-Up"): the favourites, then
      what the person has done, then the lifts the built-in programs use, then the rest. */
-  var plain=exw==="all"&&V.exm==="All"&&V.exe==="All"&&!V.exd&&!q,fam=familiar(),did={},inP=[],SP=split();
+  var plain=exw==="all"&&V.exm==="All"&&V.exe==="All"&&V.exkind==="All"&&!V.exd&&!q,fam=familiar(),did={},inP=[],SP=split();
   (S.sessions||[]).slice(0,60).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)did[e.name]=1;});});
   (SP&&SP.days||[]).forEach(function(d){d.ex.forEach(function(e){if(!isActivity(e.name)&&inP.indexOf(e.name)<0)inP.push(e.name);});});
   /* The starred come first as they were when this list was opened: starring one leaves it
      where it is, under the finger (3.79). */
-  var lk=[exw,V.exm,V.exe,V.exd||"",V.exq||""].join("|");if(!V.libFav||V.libFav.k!==lk)V.libFav={k:lk,f:S.favs.slice()};var fav0=V.libFav.f;
-  var rk=function(n){return (fav0.indexOf(n)>=0?8:0)+(did[n]?4:0)+(inP.indexOf(n)>=0?3:0)+(fam[n]?2:0);};
+  var lk=[exw,V.exm,V.exe,V.exkind,V.exd||"",V.exq||""].join("|");if(!V.libFav||V.libFav.k!==lk)V.libFav={k:lk,f:S.favs.slice()};var fav0=V.libFav.f;
+  var starred=new Set(fav0),planned=new Set(inP);
+  var rk=function(n){return (starred.has(n)?8:0)+(did[n]?4:0)+(planned.has(n)?3:0)+(fam[n]?2:0);};
   list=list.map(function(l,i){return [l,rk(l[0]),i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).map(function(x){return x[0];});
   var h='';
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
   /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
-  h+=muscleRail(true)+exBar(true);
+  h+=kindRail()+muscleRail(true)+exBar(true);
+  if(!plain)h+='<div class="libfilters" data-k="exclear"><button class="pill" data-clearexfilters="1">'+esc(t("Reset"))+'</button></div>';
   if(plain&&inP.length)h+='<div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
     +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
   if(list.length){
     h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h">'
-     +(V.exw==="favs"?t("Favourites"):V.exm==="All"?t("All Exercises"):t(V.exm)+' '+t("Exercises"))+'</h2>'
+     +(V.exw==="favs"?t("Favourites"):V.exm==="All"?(V.exkind==="All"?t("All Exercises"):t(V.exkind)):tm(V.exm)+' '+t("Exercises"))+'</h2>'
      +'<span class="libn">'+fmtN(list.length)+'</span></div><div class="card tdays" data-k="exrows">';
     /* Forty rows, and forty more each time the end comes into view (js/ui/more.js).
        Keyed, so a filter change swaps whole rows rather than rewriting each one in
        place — which showed the last exercise's photo under the new name until the
        new one arrived. */
-    var n=shown("lib",[exw,V.exm,V.exe,V.exd||"",q].join("|"),40);
+    var n=shown("lib",[exw,V.exm,V.exe,V.exkind,V.exd||"",q].join("|"),40);
     /* As a grid (3.66, the reference's cards): the picture large, the name and muscle
        under it, a heart of its own. The choice is kept with the profile's settings. */
     if(!(S.prefs&&S.prefs.exgrid===false)){

@@ -1,3 +1,9 @@
+# BUNYAN 4.0 development — 24 December 2026
+
+Branch `development/bunyan-4.0` only; no merge or deployment authorized. First increment adds browse-only exercise categories, filter reset and category-aware pagination/ranking; no data or media changes. 1045 engine and 817 coach assertions passed; architecture and design passed. Browser/device testing pending. See `docs/BUNYAN-4.0.md` for baseline audit, image review gates, and next steps. Current branch version/cache 400; main remains 393 at the baseline. Preserve the owner's existing data and official mark; no new animations or videos.
+
+---
+
 # Bunyan — progress, 22 September 2026
 
 Written for a session with no memory of the one that produced it. Read
