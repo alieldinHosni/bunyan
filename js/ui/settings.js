@@ -218,8 +218,8 @@ function radios(attr,cur,opts){
   return '<div class="sg-list" role="radiogroup">'+opts.map(function(o){var on=String(o[0])===String(cur);
     return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-'+attr+'="'+o[0]+'"'+(o[2]?' lang="'+o[2]+'"':'')+'>'+words(o[1])+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div>';}
 /* What the app is used for (3.92; js/ui/handlers/coach.js setUse). */
-var USE=[["both","Training and food","Your workouts and your meals, working together"],["train","Training only","Workouts, strength and recovery. Nothing about food"],
-  ["food","Food only","Calories, protein and meals. Nothing about workouts"]];
+var USE=[["both","Training and food","Your workouts and your meals, working together"],["train","Training only","Workouts, strength, recovery. No food"],
+  ["food","Food only","Calories, protein, meals. No workouts"]];
 function useSheet(){var cur=useOf();
   return '<h2>'+t("What I use Bunyan for")+'</h2><div class="sg"><div class="sg-list" role="radiogroup">'+USE.map(function(o){var on=o[0]===cur;
     return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-setuse="'+o[0]+'">'+words(t(o[1]),t(o[2]))+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div></div>'

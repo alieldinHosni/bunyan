@@ -51,6 +51,10 @@ import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
 /* One figure in the exercise sheet: a label, the number (typeable), and − / + either
    side. The steps are the plan's own: a set, a rep, fifteen seconds of rest. */
+/* What is searched for: the library's own English name, which is what videos are titled by,
+   inside a phrase in the app's language. */
+function ytSearch(n){var q=String(n).replace(/\s+-\s+/g," ").trim();
+  return "https://www.youtube.com/results?search_query="+encodeURIComponent(S.prefs.lang==="ar"?"طريقة أداء تمرين "+q:"how to "+q+" instructions");}
 function exStep(k,label,v,unit){
   return '<div class="exs"><span class="exs-l">'+esc(label)+'</span><div class="exs-c">'
    +'<button class="exs-b" data-exstp="'+k+'" data-d="-1" aria-label="'+esc(t("Less")+" "+label)+'">&minus;</button>'
@@ -935,6 +939,10 @@ function vSheet(){
        +'<figure><img src="'+exImg(nD,1)+'" alt="" decoding="async"><figcaption>'+t("End")+'</figcaption></figure></div>';
     /* No photographs, but the drill is drawn (js/data/poses.js). */
     else if(hasPose(nD))b+='<div class="exd-pose" role="img" aria-label="'+esc(exName(nD))+'">'+poseSvg(nD)+'</div>';
+    /* A video of it (owner, 24 Dec, from the other app): YouTube with the search done, in the
+       app's language. Only the exercise's name is sent, and only on a tap. */
+    if(!isActivity(nD))b+='<div class="exd-links"><a class="exd-yt" data-yt="1" href="'+esc(ytSearch(nD))+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(t("Watch on YouTube")+": "+exName(nD))+'">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path class="p" d="M10 8.8v6.4l5.4-3.2z"/></svg><span dir="ltr">YouTube</span></a></div>';
     /* What it works, drawn: the primary muscle in the accent, the secondary ones
        lighter, front and back, beside the same two facts in words. */
     var secT=secD.length?secD.map(function(s){return tm(s);}).join(" \u00b7 "):"—";

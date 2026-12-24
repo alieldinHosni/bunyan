@@ -398,9 +398,9 @@ function building(a){
    +'<ul class="asb-l" aria-live="polite">'+a.building.map(buildLine).join("")+'</ul></div>';}
 
 /* The three ways to use the app, each with what it holds and its drawings. */
-var USES=[["both","Training and food","Your workouts and your meals, working together",["wall","plate"]],
-  ["train","Training only","Workouts, strength and recovery. Nothing about food",["wall"]],
-  ["food","Food only","Calories, protein and meals. Nothing about workouts",["plate"]]];
+var USES=[["both","Training and food","Your workouts and your meals, working together",["lifter","plate"]],
+  ["train","Training only","Workouts, strength, recovery. No food",["lifter"]],
+  ["food","Food only","Calories, protein, meals. No workouts",["plate"]]];
 /* The goals that change how someone eats: the ones offered for food only. */
 var FOODGOALS=["lose","recomp","gain","maintain"];
 function body(a){
@@ -891,7 +891,7 @@ function result(a){
    +whyFold([["as-why",esc(kcalWhy(a,r))],["as-note",esc(t(a.use==="food"?"Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs are the rest.":"Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs fuel the training.").replace("{g}",G.protein))]])+'</section>';
   if(tr)h+=trainResult(a,r);
   if(fo)h+=mealsResult(a,r);
-  h+='<p class="as-note as-disc">'+glyph("info")+'<span>'+t("Bunyan is a training log, not medical advice. If you have an injury or a health condition, check with a professional first, and stop any exercise that causes sharp pain.")+'</span></p>';
+  h+='<p class="as-note as-disc">'+glyph("info")+'<span>'+t(!tr?"Bunyan is a food log, not medical advice. If you have a health condition, or you are pregnant, check with a doctor or a dietitian first.":"Bunyan is a training log, not medical advice. If you have an injury or a health condition, check with a professional first, and stop any exercise that causes sharp pain.")+'</span></p>';
   if(!a.done)h+='<div class="as-cta"><button class="btn g" data-asback="1">'+glyph("arrow","as-back")+t("Back")+'</button>'
     +'<button class="btn dbegin" data-asuse="1">'+glyph("check")+t("Use this plan")+'</button></div>';
   /* No line under the buttons (owner, 22 Dec: "remove"). */
@@ -912,7 +912,7 @@ function vAssess(){
      leaves, where there is somewhere to go back to. */
   var arrow=a.step>0&&!(s==="result"&&a.done)?'<button class="icobtn back" data-asback="1" aria-label="'+esc(t("Back"))+'"><span class="ico ico-cleft" aria-hidden="true"></span></button>'
     :(first&&(S.prefs||{}).welcomed!=="import"?'':backArrow());
-  if(!wel)h+='<div class="dhead">'+arrow+'<h1 class="dhead-t">'+t(a.only?"Your plan":a.add==="food"?"Add food":a.add==="train"?"Add training":"Assessment")+'</h1></div>';
+  if(!wel)h+='<div class="dhead">'+arrow+'<h1 class="dhead-t">'+t(a.only?"Your plan":a.add==="food"?"Turn food on":a.add==="train"?"Turn training on":"Assessment")+'</h1></div>';
   /* Counted over the questions asked (gearx only after "Something else"). */
   var qs=STEPS.filter(function(x){return x!=="intro"&&x!=="result"&&shown(x,a);}),qi=qs.indexOf(s)+1;
   if(s!=="intro"&&s!=="result"&&!a.only)

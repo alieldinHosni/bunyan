@@ -68,7 +68,9 @@ function checkinOpen(){
   /* Fewer workouts than planned: worth a check-in even with nothing else logged, to ask
      what got in the way (js/knowledge/adherence.js BARRIERS). The answer is kept by week
      and read again next week (BARRIER_RULES.coachRole: check in often, barriers change). */
-  c.missed=!!(c.planned&&c.done<c.planned);
+  /* Nothing was missed before there was a plan to miss (3.92). */
+  var since=(S.profile||{}).assessedAt;
+  c.missed=!!(c.planned&&c.done<c.planned)&&((S.sessions||[]).length>0||!since||since<=c.from);
   var why=S.ckWhy||{},pw=addDays(ws,-7);
   c.barrier=why[ws]||null;c.prevBarrier=why[pw]||null;
   /* The squat check again after four weeks (assessments.js overhead_squat: repeat it

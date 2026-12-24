@@ -254,7 +254,7 @@ function vProgress(){
      Dec: "the upper part of the page keeps going up or down when I swipe between the four
      tabs"): the views change under them, and they never move (view.js settleTabs). */
   h+='<i class="pgstick" aria-hidden="true"></i><div class="pghead" data-k="pghead">';
-  h+=seg({items:TABS.filter(function(x){return progTabs().indexOf(x[0])>=0;}).map(function(x){return [x[0],t(x[0]==="habits"&&!usesTrain()?"Eating":x[1])];}),value:tab,attr:"ptab",row:true,
+  h+=seg({items:progTabs().map(function(k){return TABS.filter(function(x){return x[0]===k;})[0];}).map(function(x){return [x[0],t(x[0]==="habits"&&!usesTrain()?"Eating":x[1])];}),value:tab,attr:"ptab",row:true,
     tabs:true,cls:"pgtabs2 psecs uline",label:t("Progress views"),key:"pgtabs"});
   var r=range();
   /* The range drives every chart and every figure that says "past …" on every view;

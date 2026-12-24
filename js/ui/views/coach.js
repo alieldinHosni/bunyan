@@ -93,7 +93,7 @@ function askBox(){
    Workouts done against those planned (a bar, the share in words), the days protein
    reached its target so far, and the weeks kept. */
 function weekStrip(){
-  var tr=usesTrain(),fo=usesFood(),sp=tr?split():null,now=today(),done=0,plan=0,pdays=0,sofar=0,logged=0,g=S.goals||{},days=[];
+  var tr=usesTrain(),fo=usesFood(),p=S.profile||{},sp=tr?split():null,now=today(),done=0,plan=0,pdays=0,sofar=0,logged=0,g=S.goals||{},days=[];
   weekDates(now).forEach(function(iso){
     var dd={iso:iso,train:"",prot:"",now:iso===now,future:iso>now};
     if(sp){var d=planOn(sp,iso);
@@ -103,7 +103,7 @@ function weekStrip(){
       if(d.kind==="done"||(d.kind!=="past"&&!d.rest&&d.kind!=="none")){plan++;if(!dd.train)dd.train="plan";}
       /* A past day not done: missed only where the plan pins days to weekdays (a rotation
          has no day it was due on). */
-      else if(d.kind==="past"&&pinnedOn(sp,iso))dd.train="missed";}
+      else if(d.kind==="past"&&pinnedOn(sp,iso)&&((S.sessions||[]).length||!p.assessedAt||iso>=p.assessedAt))dd.train="missed";}
     days.push(dd);
     if(iso>now)return;
     sofar++;
