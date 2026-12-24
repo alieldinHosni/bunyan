@@ -7089,6 +7089,8 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 - **sw.js:** `bunyan-media` holds thumbnails and up to 400 large photos, across releases. Photos are asked for with CORS,
   so a failure is never kept. The first update copies the thumbnails over; the large photos are fetched once more,
   because the old copies were kept without knowing whether they were whole.
+- **Found on the way, there before:** a release taking over deleted the cache of every other one, a newer one still
+  downloading too, so two releases close together could leave the app with nothing to open offline. It deletes older ones only.
 - **The photo library is fixed to one commit** (a304abf). All 1,756 photos used were checked to exist there.
 - **The update check** no longer raises an error with no internet (app.js). sw.js's opening comment said network-first;
   it is cache-first.
@@ -7105,4 +7107,5 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
   the simple facts and the chat. No formula changed, nothing stored changed.
 - **Behind:** Coach alone offers the change, since it has worked out what each would do. **Losing more than 1% of the body a
   week** is said on every page, even when it is ahead of the date.
-- **Tests:** "One verdict on the goal weight". "Lighter start" now counts up to the first screen exactly.
+- **Tests:** "One verdict on the goal weight".
+- Published together with 4.02, as one release.

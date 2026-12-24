@@ -33,6 +33,10 @@ const open=async()=>{const p=await ctx.newPage();p.on("pageerror",e=>errs.push(e
   await p.waitForFunction(()=>document.querySelector("#app")&&document.querySelector("#app").children.length,null,{timeout:15000});return p;};
 /* Every page closed and one opened: the app closed and opened again. */
 const reopen=async()=>{const keep=await ctx.newPage();for(const p of ctx.pages())if(p!==keep)await p.close();await new Promise(d=>setTimeout(d,900));const p=await open();await keep.close();return p;};
+/* Opened again until the waiting release is in: with the last page gone the browser hands
+   over in its own time, and on a slow machine an app opened at once still gets the old one,
+   whole, as a phone would. */
+const reopenTo=async want=>{let p=await reopen();for(let i=0;i<5&&(await ver(p))!==want;i++){await new Promise(d=>setTimeout(d,1500));p=await reopen();}return p;};
 const ver=p=>p.evaluate(async()=>(await import("/js/version.js")).VERSION);
 const caches_=p=>p.evaluate(async()=>(await caches.keys()).sort());
 const media=p=>p.evaluate(async()=>{const c=await caches.open("bunyan-media");return (await c.keys()).map(r=>r.url.split("/").slice(-2).join("/")).sort();});
@@ -42,12 +46,21 @@ const show=async(p,name)=>{await p.evaluate(async n=>{const a=await import("/js/
   return p.$$eval(".exd-form2 figure",a=>a.map(f=>{const i=f.querySelector("img");return i?(i.naturalWidth?i.getAttribute("src").replace(/^http.*exercises\//,"photo:"):"BROKEN"):"drawn";}));};
 const installed=(p,state)=>p.waitForFunction(async s=>{const r=await navigator.serviceWorker.getRegistration();return !!(r&&r[s]&&!r.installing);},state,{timeout:40000});
 
-let p=await open();
-await p.evaluate(()=>{localStorage.setItem("bunyan:notour","1");localStorage.setItem("bunyan:db:me",JSON.stringify({v:3,onboarded:true,prefs:{lang:"en",splash:false,anim:false},
+/* The person's data is there before the app first opens, as on their phone: put in while the
+   app runs, its own save on closing could write over it. */
+const DATA={v:3,onboarded:true,prefs:{lang:"en",splash:false,anim:false},
   profile:{age:30,height:180,weight:80,sex:"m",activity:1.4,goal:"lose",level:"some",days:3},goals:{kcal:2222,p:170,c:200,f:70,water:3000,steps:9000},favs:["Pushups"],
-  sessions:[{id:"a",date:"2026-12-20",dayName:"A",entries:[{name:"Pushups",sets:[{w:0,r:8}]}]}],days:{}}));});
+  sessions:[{id:"a",date:"2026-12-20",dayName:"A",entries:[{name:"Pushups",sets:[{w:0,r:8}]}]}],days:{}};
+await ctx.addInitScript(d=>{if(!localStorage.getItem("t:seeded")){localStorage.setItem("t:seeded","1");localStorage.setItem("bunyan:notour","1");localStorage.setItem("bunyan:db:me",JSON.stringify(d));}},DATA);
+/* The start-up guard (index.html) clears the release's cache when nothing is drawn in six
+   seconds. It has its own test; here a slow machine must not set it off half way through. */
+await ctx.addInitScript(()=>{try{sessionStorage.setItem("bunyan:bootfix","1");}catch(e){}});
+const kept=p=>p.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.sessions.length,S.goals.kcal,S.favs];});
+let p=await open();
 await installed(p,"active");p=await reopen();
+await p.waitForFunction(()=>!!navigator.serviceWorker.controller,null,{timeout:20000});
 const A="Barbell Bench Press - Medium Grip",a0="Barbell_Bench_Press_-_Medium_Grip";
+eq(await kept(p),[1,2222,["Pushups"]],"the person's data is in before anything changes");
 eq(await show(p,A),["photo:"+a0+"/0.jpg","photo:"+a0+"/1.jpg"],"online, the exercise's own photos show");
 eq((await media(p)).filter(x=>x.startsWith(a0)),[a0+"/0.jpg",a0+"/1.jpg"],"both are kept, apart from the release");
 
@@ -67,9 +80,12 @@ p=await reopen();eq(await ver(p),N,"and the app stays on the one it had");
 hole=null;release=N+2;
 await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});await installed(p,"waiting");
 eq(await ver(p),N,"a new release waits while the app is open");
-p=await reopen();eq(await ver(p),N+2,"it opens the next time");await p.waitForTimeout(500);
-const ks=await caches_(p);eq([ks.includes("bunyan-v"+N),ks.includes("bunyan-v"+(N+2)),ks.includes("bunyan-media")],[false,true,true],"the old release is gone, the pictures are not");
-eq(await p.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.sessions.length,S.goals.kcal,S.favs];}),[1,2222,["Pushups"]],"the person's data is as it was");
+/* A release newer still, as if it were downloading. */
+await p.evaluate(async n=>{await (await caches.open("bunyan-v"+n)).put("/js/util.js",new Response("x"));},N+9);
+p=await reopenTo(N+2);eq(await ver(p),N+2,"it opens when the app is opened again");await p.waitForTimeout(500);
+const ks=await caches_(p);eq(ks.includes("bunyan-v"+(N+9)),true,"a newer release still downloading keeps its files");
+eq([ks.includes("bunyan-v"+N),ks.includes("bunyan-v"+(N+2)),ks.includes("bunyan-media")],[false,true,true],"the old release is gone, the pictures are not");
+eq(await kept(p),[1,2222,["Pushups"]],"the person's data is as it was");
 
 /* No signal at all. */
 await new Promise(d=>{app.close(d);app.closeAllConnections();});cdn.close();cdn.closeAllConnections();

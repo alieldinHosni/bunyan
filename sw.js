@@ -11,6 +11,8 @@ const MEDIA = "bunyan-media";
 /* The large photos kept, the oldest out first: about 60 KB each, so some 25 MB, or 200
    exercises. The thumbnails are 5 MB in all and are not counted. */
 const PHOTOS = 400;
+/* A cache of a release before this one. */
+const older = k => /^bunyan-v\d+$/.test(k) && +k.slice(8) < +CACHE.slice(8);
 const isThumb = u => u.origin === self.location.origin && /\/img\/ex\/[^/]+\.webp$/.test(u.pathname);
 /* instructions.json (595 KB) is deliberately absent: it is cached on first use by the
    catch-all handler below, so it no longer blocks first install. */
@@ -75,8 +77,9 @@ self.addEventListener("activate", e => {
       /* Only this app's old releases. The smart coach's model (WebLLM's own "webllm/…"
          caches) and its library ("bunyan-llm") are hundreds of megabytes the person chose
          to download, and the photo reader's files ("bunyan-ocr") are fetched once: an
-         update must not throw them away. */
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && /^bunyan-v\d+$/.test(k)).map(k => caches.delete(k))))
+         update must not throw them away. Older ones only: a newer release may be downloading
+         while this one takes over (two published close together), and its files are its own. */
+      .then(keys => Promise.all(keys.filter(older).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -85,7 +88,7 @@ self.addEventListener("activate", e => {
    it. The large photos in there are not: they were kept without knowing whether they had
    arrived whole (opaque), and a bad one would now stay for good. */
 function moveMedia(keys) {
-  return caches.open(MEDIA).then(m => Promise.all(keys.filter(k => k !== CACHE && /^bunyan-v\d+$/.test(k)).map(k =>
+  return caches.open(MEDIA).then(m => Promise.all(keys.filter(older).map(k =>
     caches.open(k).then(c => c.keys().then(rs => Promise.all(rs.filter(r => isThumb(new URL(r.url))).map(r =>
       Promise.all([m.match(r), c.match(r)]).then(x => !x[0] && x[1] && x[1].status === 200 ? m.put(r, x[1]) : 0))))))));
 }
