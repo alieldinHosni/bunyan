@@ -7052,3 +7052,12 @@ nutrition only"; "build it this way and merge once green". And "a button for You
 - **YouTube:** a plain link on each exercise's page to a search for its English name in the
   app's language. Only the name is sent, only on a tap; offline it says it needs the internet.
 - **Not checked:** on a real iPhone, whether the link opens the YouTube app or Safari.
+
+## 3.93: the heart (24 Dec)
+
+Owner: "dimmed as the default, and turn red … good animation and smooth"; "no white circle".
+- `.excard-f`, `.favstar` (index.html): a dimmed outline with a soft shadow; kept, red
+  (`--danger-fill`, whatever the theme). A tap springs it once with a ring (motion.js
+  `heartPop`, on the element itself, so a redraw cannot cut it), transforms and opacity only; none with Animations off or reduced motion.
+- **Fix:** a card starred in the library jumped to the top under the finger: drawing the page beside
+  it for a swipe (app.js `peek`) reset `V.libFav`. The order now holds while the list is open.

@@ -1700,7 +1700,7 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
   background:var(--surface);color:var(--faint);font-size:19px;line-height:1;padding:0;
   display:flex;align-items:center;justify-content:center;margin-inline-end:8px}
 .favstar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-.favstar.on{color:var(--accent);border-color:var(--accent)}
+.favstar.on{border-color:color-mix(in srgb,var(--danger-fill) 40%,transparent)}
 .favstar.on svg{fill:currentColor}
 :root:not(.tch) .favstar:active,.favstar.tapd{background:var(--raised)}
 /* ---- The date navigator (js/ui/datebar.js) — Food, Progress and Train ------------
@@ -5479,9 +5479,17 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .excard-p img,.excard-p svg,.excard-p .thumb{width:100%;height:100%;object-fit:cover}
 .excard-n{padding:0 var(--s3);font-size:14px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .excard-s{padding:0 var(--s3);margin-top:2px;font-size:12px;color:var(--sub)}
-.excard-f{position:absolute;top:var(--s1);inset-inline-start:var(--s1);width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--text)}
-.excard-f svg{width:22px;height:22px;fill:color-mix(in srgb,var(--raised) 92%,transparent);stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-.excard-f.a svg{fill:var(--accent);stroke:var(--raised)}
+/* The heart (3.93; owner, 24 Dec: "dimmed as the default, and turn red when the user clicks on
+   it"; "no white circle around the heart"): a dimmed outline with a soft shadow, so it reads on a
+   dark photograph and a light one;
+   kept, it is filled red. Tapped, it draws in, springs out past its size and settles while a
+   ring opens round it and fades; taken off, it only lets go (js/ui/motion.js heartPop). Only transforms and opacity. */
+.excard-f{position:absolute;top:var(--s1);inset-inline-start:var(--s1);width:44px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--onDanger)}
+.excard-f svg{position:relative;z-index:1;grid-area:1/1;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;opacity:.72;filter:drop-shadow(0 1px 2px color-mix(in srgb,black 60%,transparent))}
+.excard-f.a,.favstar.on{color:var(--danger-fill)}
+.excard-f.a svg{fill:currentColor;stroke:var(--onDanger);stroke-width:1.5;opacity:1}
+.excard-f svg,.favstar svg{transition:fill var(--m-micro) var(--e-standard),opacity var(--m-micro) var(--e-standard),color var(--m-micro) var(--e-standard)}
+.excard-f::after{content:"";grid-area:1/1;width:32px;height:32px;border-radius:var(--rpill);border:2px solid var(--danger-fill);opacity:0;pointer-events:none}
 /* 3.67 your own exercise (js/ui/newex.js) */
 .nwx-top{display:flex;align-items:center;gap:var(--s3)}
 .nwx-top .nwx-name{flex:1;min-width:0}

@@ -2,7 +2,7 @@
    Planning training: the week and its days on Train, lighter weeks, programs and
    templates, the builder and its days, the exercise library and its sheets, a coach's
    program brought in, supersets, favourites and equipment. */
-import {foldBox} from "../motion.js";
+import {foldBox, heartPop} from "../motion.js";
 import {noteSetup} from "../../engine/solve.js";
 import * as W from "../workout.js";
 import {EQUIP, exIdOf, LIB, loadInstructions} from "../../data/exercises.js";
@@ -504,7 +504,10 @@ function register(){
     toast(exName(ga.name)+" "+t("removed."),function(){V.tp.acts.splice(Math.min(rai,V.tp.acts.length),0,ga);render();});return;});
   key("tiuse",function(){useDraft();return;});
   key("fav",function(D){var i5=S.favs.indexOf(D.fav);
-    if(i5>=0)S.favs.splice(i5,1);else S.favs.push(D.fav);saveDB();render();return;});
+    if(i5>=0)S.favs.splice(i5,1);else S.favs.push(D.fav);saveDB();render();
+    /* The tapped heart springs, or lets go (3.93): once, on the tap, never on a redraw. */
+    document.querySelectorAll("[data-fav]").forEach(function(b){if(b.dataset.fav===D.fav)heartPop(b,i5<0);});
+    return;});
   key("gear",function(D){
     noteSetup();
     /* Nothing saved is everything (a full gym): turning one off leaves the others on. All on

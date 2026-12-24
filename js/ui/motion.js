@@ -485,4 +485,16 @@ function stepIn(el,x){
       var len=0;try{len=q.getTotalLength();}catch(e){}
       if(len)q.animate([{strokeDasharray:len+" "+len,strokeDashoffset:len},{strokeDasharray:len+" "+len,strokeDashoffset:0}],{duration:DUR.scene,delay:STEP_AFTER+k*STEP_LAG+60,easing:EASE.standard,fill:"backwards"});});});
   _stepT=setTimeout(function(){stepClear(el);},STEP_AFTER+STEP_MOST*STEP_LAG+DUR.scene+100);}
-export {aimAt, FOLD_EASE, foldBox, foldMs, ghostIn, stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
+/* The heart, tapped (3.93; owner, 24 Dec: "needs good animation and smooth"): it draws in,
+   springs past its size and settles while a ring opens round it; taken off, it lets go. On the
+   element itself, so a redraw in the middle does not cut it. Nothing under reduced motion. */
+function heartPop(b,on){
+  var v=b&&b.querySelector("svg");if(!v||!v.animate||isReduced())return;
+  var k=function(a){return a.map(function(x){return {offset:x[0],transform:"scale("+x[1]+")"};});};
+  v.getAnimations().forEach(function(a){if(a.id==="heart")a.cancel();});
+  if(!on){v.animate(k([[0,1],[.45,.78],[1,1]]),{id:"heart",duration:DUR.pop,easing:EASE.ios||"ease-out"});return;}
+  v.animate(k([[0,1],[.18,.66],[.48,1.32],[.72,.94],[1,1]]),{id:"heart",duration:DUR.data,easing:EASE.ios||"ease-out"});
+  if(b.classList.contains("excard-f"))try{b.animate([{opacity:0,transform:"scale(.45)"},{opacity:.75,transform:"scale(.8)",offset:.3},{opacity:0,transform:"scale(1.55)"}],
+    {id:"heart",pseudoElement:"::after",duration:DUR.data,easing:"ease-out"});}catch(e){}}
+
+export {heartPop, aimAt, FOLD_EASE, foldBox, foldMs, ghostIn, stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
