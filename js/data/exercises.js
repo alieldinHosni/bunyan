@@ -196,7 +196,9 @@ function difficultyOf(n){
   if(EASY.test(n))return "Beginner";
   return "Intermediate";}
 var EXDB=null, EXDB_READY=false, EXDB_PENDING=null;
-var IMG_BASE="https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
+/* One fixed commit of the photo library, not its latest: a change there cannot alter or
+   remove a picture here. All 1,756 photos the app uses were checked to exist at it. */
+var IMG_BASE="https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/";
 var EXINS=null;
 function exerciseLibraryReady(){return EXDB_READY;}
 function loadExDB(cb){
@@ -337,9 +339,30 @@ function dumbbellIcon(px){
    and fail again: offline, the glyphs blinked on every tap. A failed photo is tried
    again when the phone comes back online. */
 var IMG={};
+/* The small picture kept with the app, for a large photo's address; null for any other. */
+function smallOf(u){return u&&u.indexOf(IMG_BASE)===0?"img/ex/"+u.slice(IMG_BASE.length).split("/")[0]+".webp":null;}
+/* A large picture to show (the exercise's page): its photo, or, once that has failed, the
+   small one in the same place; null when neither came. */
+function exShot(n,idx){
+  var u=exImg(n,idx);
+  if(u&&IMG[u]==="x")u=smallOf(u);
+  return u&&IMG[u]!=="x"?u:null;}
+function shotHtml(n,idx){
+  var u=exShot(n,idx);
+  return u?'<img class="exshot" src="'+u+'" alt="" decoding="async">':SHOTFALL;}
+var SHOTFALL='<i class="shotfall">'+dumbbellIcon(48)+'</i>';
+/* A large photo that did not come (no internet, and never seen): the small one takes its
+   place at once, never the browser's broken-picture mark. */
+function onShot(im,ok){
+  var u=im.getAttribute("src"),s=smallOf(u);
+  if(ok||!(s||im.classList.contains("exshot")))return;
+  IMG[u]="x";
+  if(s&&IMG[s]!=="x")im.setAttribute("src",s);
+  else if(im.classList.contains("exshot"))im.outerHTML=SHOTFALL;}
 function onImg(ev){
   var im=ev.target;
-  if(!im||im.tagName!=="IMG"||!im.classList.contains("thumb"))return;
+  if(!im||im.tagName!=="IMG")return;
+  if(!im.classList.contains("thumb")){onShot(im,ev.type==="load");return;}
   var ok=ev.type==="load",w=im.parentNode;
   IMG[im.getAttribute("src")]=ok?"ok":"x";
   /* It can finish after its row has gone. */
@@ -425,7 +448,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

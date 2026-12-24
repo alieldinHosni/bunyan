@@ -26,7 +26,8 @@ import {coachNow, standingNow} from "../../engine/coachinfo.js";
 import {learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {bestE1RM, bmr, bwShare, dbTotal, deloadDue, plateauOf, e1RM, eatenToday, energyMissing, inDeload, kcalFloor, lastWeight, loadText, macroTargets, prFor, sessionVolume, targetKcal, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {mealSlots} from "../../engine/meals.js";
-import {nutrition, topLifts, weighIns, weightChange, weightTrend} from "../../engine/stats.js";
+import {nutrition, topLifts, weighIns, weightChange} from "../../engine/stats.js";
+import {goalTrend} from "../../engine/forecast.js";
 import {S, split} from "../../state.js";
 import {fmtW, toDisp, wUnit} from "../../units.js";
 import {fmtN, num, pretty, r1, shortd, today} from "../../util.js";
@@ -252,7 +253,7 @@ function aPlateau(a,q){
   return a;}
 
 function aWeight(a){
-  var list0=weighIns(),tr=weightTrend(),wc=weightChange(),g=S.profile.goal,G=goalOf(g);
+  var list0=weighIns(),tr=goalTrend(),wc=weightChange(),g=S.profile.goal,G=goalOf(g);
   if(!list0.length){
     p(a,t("No weigh-ins yet. Weigh in a few mornings a week, before eating, and in two weeks I can read your trend."));
     return act(a,t("Log weight"),{"data-sheet":"weigh"});}

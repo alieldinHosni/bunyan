@@ -7079,3 +7079,33 @@ Owner: "dimmed as the default, and turn red … good animation and smooth"; "no 
 Owner moving to another assistant: "need a complete handover for GPT". Written in `.claude/HANDOVER.md`, from the repository as it
 stood at 3.93; `AGENTS.md` points other agents to it and to CLAUDE.md. Documents only: no app code, no version change. The open
 project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 284) stays an unmerged draft.
+
+## 4.02: exercise pictures that never break (24 December 2026, #292)
+
+- **Found:** with no internet, the exercise page showed the browser's broken-picture mark, and every update threw away
+  the photos already seen, since they were kept in the release's own cache.
+- **Pictures:** a photo that does not come is replaced by the small one kept with the app (exercises.js `exShot`,
+  `shotHtml`, `onShot`), and by the drawn dumbbell if that is missing too. Tried again when the phone is back online.
+- **sw.js:** `bunyan-media` holds thumbnails and up to 400 large photos, across releases. Photos are asked for with CORS,
+  so a failure is never kept. The first update copies the thumbnails over; the large photos are fetched once more,
+  because the old copies were kept without knowing whether they were whole.
+- **Found on the way, there before:** a release taking over deleted the cache of every other one, a newer one still
+  downloading too, so two releases close together could leave the app with nothing to open offline. It deletes older ones only.
+- **The photo library is fixed to one commit** (a304abf). All 1,756 photos used were checked to exist there.
+- **The update check** no longer raises an error with no internet (app.js). sw.js's opening comment said network-first;
+  it is cache-first.
+- **Tests:** tests/update.mjs, new: two releases one after the other, an incomplete one refused, data kept, then no signal.
+  The app's tests now answer the photo site themselves.
+- **Not checked:** a real iPhone.
+
+## 4.03: one verdict on the goal weight (24 December 2026, #295)
+
+- **Found:** with one log, Coach's card said "On the road" and Progress "Slower than planned", and Progress offered less food.
+  Coach judged by the date of the person's own goal weight, Progress by the general range for the goal.
+- **Now** `goalTrend()` (js/engine/forecast.js) is the one verdict: with a goal weight and a fresh pace, the road's, and the
+  goal's pace is the plan's own; without one, the general range as before. Read by Coach's card, both of Progress's cards,
+  the simple facts and the chat. No formula changed, nothing stored changed.
+- **Behind:** Coach alone offers the change, since it has worked out what each would do. **Losing more than 1% of the body a
+  week** is said on every page, even when it is ahead of the date.
+- **Tests:** "One verdict on the goal weight".
+- Published together with 4.02, as one release.

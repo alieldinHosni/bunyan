@@ -71,6 +71,11 @@ jobs:
           node tests/sweep.mjs
           LANG_APP=ar node tests/sweep.mjs
           MODE=simple node tests/sweep.mjs
+      # An update as an installed phone lives it: it waits, keeps the person's data and the
+      # pictures already seen, and is refused when incomplete. Once, on the second machine.
+      - name: Update from one release to the next
+        if: matrix.shard == 2
+        run: node tests/update.mjs
       # Sign-in with a passkey and the commitment board, end to end: the real Worker on a
       # local port, the app, and Chromium's virtual authenticator. Once, on the first machine.
       - name: Account and commitment board, end to end

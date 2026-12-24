@@ -61,6 +61,22 @@ function forecast(){
     if(o.eta0&&p.goalWd)o.total=dayNo(o.eta0)-dayNo(p.goalWd);
     v=road(o);v.o=o;v.eta0=o.eta0;v.date=function(d){return d==null?null:addDays(o.today,Math.round(d));};}
   MEMO={k:k,s:S,v:v};return v;}
+/* Is it working? One verdict for every page (24 Dec 2026: with one log, Coach said "On the
+   road" and Progress "Slower than planned", and offered less food). With a goal weight and a
+   fresh pace, it is the road's: behind or ahead of the date the plan gave, and the goal's pace
+   is the plan's own this week, not the general range for the goal. Without one it is the
+   general range (js/engine/body.js RATE). Losing faster than 1% of the body a week is said
+   whichever it is: the road may like it, the muscle does not.
+   The same shape as weightTrend, plus road: true and plan (kg a week) when it is the road's. */
+function goalTrend(){
+  var tr=weightTrend();if(!tr)return null;
+  var f=forecast(),n=f.now;
+  if(f.kind!=="road"||!n||!f.plan.path[1])return tr;
+  var per=(f.plan.path[1].w-f.plan.path[0].w)*7/(f.plan.path[1].day||7),half=Math.max(0.1,num(f.o.se)),
+      rapid=f.down&&tr.perWk<-0.01*num(f.o.w);
+  return Object.assign({},tr,{road:true,kind:f.down?"lose":"gain",plan:Math.round(per*100)/100,
+    lo:Math.round((per-half)*100)/100,hi:Math.round((per+half)*100)/100,
+    status:rapid?"fast":f.behind?(n.away?"wrong":"slow"):f.ahead?"ahead":"ok"});}
 /* The date the plan gives a goal weight as it is set (or taken as the plan again). */
 function roadStart(){
   var p=S.profile;delete p.goalEta;
@@ -90,4 +106,4 @@ function roadOptions(f){
     if(l.id==="eat")return {id:l.id,say:t("Eat to the target you have"),give:give};
     return {id:l.id,by:l.by,to:l.to,say:t(l.by<0?"{n} kcal less a day":"{n} kcal more a day").replace("{n}",Math.abs(l.by)),give:give};});}
 
-export {monthOf, roadOptions, when, aboutWeight, forecast, roadDue, roadStart};
+export {goalTrend, monthOf, roadOptions, when, aboutWeight, forecast, roadDue, roadStart};

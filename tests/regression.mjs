@@ -44,9 +44,15 @@ function clockAt(y,m,d){return {content:"(function(){var R=Date,off=R.UTC("+y+",
   +"D.prototype=R.prototype;D.UTC=R.UTC;D.parse=R.parse;D.now=function(){return R.now()+off;};window.Date=D;})();"};}
 const browser=await chromium.launch(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{});
 let fails=0,passes=0;
+const PHOTO=(await import("node:fs")).readFileSync(new globalThis.URL("../img/page-home.jpg",import.meta.url));
 async function open(o={}){
   const ctx=await browser.newContext(Object.assign({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:o.sw?"allow":"block"},
     o.ua?{userAgent:o.ua}:{}));
+  /* The exercise photos' site, answered here: a test must not depend on the internet, and
+     a photo that fails is replaced by its small picture (tests/update.mjs covers that).
+     Not where the files fetched are counted: answering a request turns the browser's cache
+     off, and a picture used twice is then fetched twice. */
+  if(!o.counts)await ctx.route(/^https:\/\/cdn\.jsdelivr\.net\//,r=>r.fulfill({status:200,contentType:"image/jpeg",body:PHOTO}));
   const db=o.db||seed();if(o.prefs)Object.assign(db.prefs,o.prefs);
   await ctx.addInitScript(([db,raw])=>{if(!localStorage.getItem("t:seeded")){
     localStorage.setItem("bunyan:profiles",JSON.stringify([{id:"me",name:"Me",owner:true}]));
@@ -6631,6 +6637,18 @@ await test("Coach chat on demand (WP-9): the first screen does not load the chat
    what WP-9 reached (18 Nov, v287: 193 requests, 3,243 KB in English), so it fails only on
    a regression; lower it when a step makes the start lighter. */
 const BUDGET={n:212,kb:3570};
+await test("One verdict on the goal weight (4.03): Coach's road and Progress say the same, with the same pace, whatever the scale does; behind, only Coach offers the change; too fast is always said",async(page,env)=>{
+  const at=async(rate,lang)=>{await page.evaluate(async([rate,lang])=>{const st=await import("/js/state.js"),S=st.S,iso=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+      S.prefs.lang=lang;await (await import("/js/i18n/dict.js")).loadArabic();Object.assign(S.profile,{goal:"lose",weight:80,goalW:76,goalW0:82,goalWd:iso(42)});delete S.profile.goalEta;S.goals.kcal=2050;
+      S.body=[];for(let i=42;i>=0;i-=3)S.body.push({date:iso(i),weight:+(80-i/7*rate).toFixed(2)});st.saveDB();
+      const V=(await import("/js/ui/view.js")).V;V.tab="coach";(await import("/js/ui/render.js")).render();},[rate,lang]);await pause(page,250);
+    const c=await page.$eval(".road .pgchip",e=>e.textContent);
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="overview";(await import("/js/ui/render.js")).render();});await pause(page,250);
+    return [c].concat(await page.$eval(".pghero",e=>[e.querySelector(".pgchip").textContent,!!e.querySelector(".pgadj")]));};
+  const out={};for(const [k,r] of [["behind",-.08],["away",.3],["rapid",-1.1],["good",-.65]]){const x=await at(r,"en");eq(x[1],x[0],k+": one word on both pages");out[k]=[x[0],x[2]];}
+  eq(out,{behind:["Behind",false],away:["Going the other way",false],rapid:["Faster than planned",true],good:["On the road",false]},"and the right one");
+  const ar=await at(-.08,"ar");eq([ar[0],ar[1]],["متأخر","متأخر"],"in Arabic too");
+});
 await test("Lighter start (WP-9): a first launch fetches at most "+BUDGET.n+" files and "+BUDGET.kb+" KB before the first screen",async page=>{
   await page.waitForFunction(()=>document.querySelector("#app .tdc, #app .tsec-h"),null,{timeout:15000});
   const r=await page.evaluate(()=>{const e=performance.getEntriesByType("resource");
@@ -6638,7 +6656,7 @@ await test("Lighter start (WP-9): a first launch fetches at most "+BUDGET.n+" fi
       top:e.slice().sort((a,b)=>(b.encodedBodySize||0)-(a.encodedBodySize||0)).slice(0,5).map(x=>x.name.split("/").pop()+" "+Math.round((x.encodedBodySize||0)/1024)+" KB")};});
   console.log("    start: "+r.n+" files, "+r.kb+" KB; largest "+r.top.join(", "));
   if(r.n>BUDGET.n||r.kb>BUDGET.kb)throw new Error("over budget: "+r.n+" files, "+r.kb+" KB (at most "+BUDGET.n+", "+BUDGET.kb+"); largest "+r.top.join(", "));
-},{init:()=>{window.requestIdleCallback=()=>0;}});
+},{counts:true,init:()=>{window.requestIdleCallback=()=>0;}});
 await test("Coach command, fit (C-5a): \"I have 20 minutes, only dumbbells\" shows today's session cut and swapped, starts it like that with a tap, keeps the planned sets on each stand-in, leaves the program as it was, and Undo ends it; Arabic the same",async page=>{
   const ask=q=>page.evaluate(async q=>{const c=await import("/js/ui/views/chat.js");const V=(await import("/js/ui/view.js")).V;
     const m=c.ask(q);V.coach="full";(await import("/js/ui/render.js")).render();return {at:m.at,ag:m.ag&&{act:m.ag.act,p:m.ag.p}};},q);
@@ -9378,7 +9396,8 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
   eq(await ev(page,"V.tab"),"train","swiped to Training");
   if(!peek.length)throw new Error("no drawings on the copy");
   eq(peek.every(Boolean),true,"on the copy, every drawing is drawing in");
-  const ms=(await page.$$eval("#app .art.go",a=>a.map(e=>e.style.getPropertyValue("--art-t")))).map(x=>parseInt(x,10));
+  /* The page's own: on a slow machine the copy is still leaving, and its drawings begin at 0. */
+  const ms=(await page.$$eval("#app .art.go",a=>a.filter(e=>!e.closest(".stillcopy")).map(e=>e.style.getPropertyValue("--art-t")))).map(x=>parseInt(x,10));
   if(!ms.length)throw new Error("no drawings on Training");
   eq(ms.every(v=>v<=-50&&v>=-1500),true,"on the page, every drawing carries on from its copy: "+ms.join(","));
 },{prefs:{anim:true}});

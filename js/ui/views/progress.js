@@ -28,8 +28,8 @@ import {habitsCommit} from "../cloudsheets.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {empty, thumb} from "../../data/exercises.js";
 import {exName, planName} from "../../i18n/exnames.js";
-import {rateOf, weightTrend, weeklyVolume, bodyFat, daysBetween, e1rmSeries, liftHalf, liftProgress, measurements, nutrition, overview, streaks, strengthIndex, TOL, topLifts, weighIns, weightChange,
-        cardio, challenges, liftHistory, milestones, monthCal, monthRecap, weightChanges, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg} from "../../engine/stats.js";
+import {rateOf, weeklyVolume, bodyFat, daysBetween, e1rmSeries, liftHalf, liftProgress, measurements, nutrition, overview, streaks, strengthIndex, TOL, topLifts, weighIns, weightChange, cardio, challenges, liftHistory, milestones, monthCal, monthRecap, weightChanges, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg} from "../../engine/stats.js";
+import {goalTrend} from "../../engine/forecast.js";
 import {standingNow} from "../../engine/coachinfo.js";
 import {ensureSessionIds, S} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
@@ -44,7 +44,7 @@ import {phead} from "../phead.js";
 import {isoWeekday, wdName, weekDates, weekOrder, weekStart, weekStartOf, addDays} from "../../engine/schedule.js";
 import {lastWork, muscleStatus, nextWorkout} from "../../engine/recovery.js";
 import {split} from "../../state.js";
-import {OPL_NAME, trendSays} from "../facts.js";
+import {OPL_NAME, trendSays, trendWord} from "../facts.js";
 import {photoList} from "../photos.js";
 import {render} from "../render.js";
 
@@ -425,11 +425,10 @@ function splitCard(r){
    +'<p class="pgnote">'+esc(t("Working sets by muscle. A balanced program is round."))+'</p></div>';}
 
 /* ---- Overview: is the goal moving, this week, the range's highlights ------------- */
-var STATUS={ok:"On track",slow:"Slower than planned",fast:"Faster than planned",wrong:"Going the other way",down:"Drifting down",up:"Drifting up"};
 function heroCard(r){
-  var tr=weightTrend(),wc=weightChange(),sw=smoothWeights(r);
+  var tr=goalTrend(),wc=weightChange(),sw=smoothWeights(r);
   var h='<div class="pghero'+(tr?' '+tr.status:'')+'"><div class="pghero-h"><span class="pghero-k">'+esc(t("Is it working?"))+'</span>'
-   +(tr?'<span class="pgchip '+tr.status+'">'+esc(t(STATUS[tr.status]||""))+'</span>':'')+'</div>';
+   +(tr?'<span class="pgchip '+(tr.status==="ahead"?"ok":tr.status)+'">'+esc(t(trendWord(tr)))+'</span>':'')+'</div>';
   if(!tr){
     /* Until there is a trend, the change since a weigh-in a week or more before, said as Body says it. */
     h+=(wc?'<div class="pgbig w">'+cnt(toDisp(wc.cur.weight),1)+'<span>'+esc(wUnit())+'</span></div>'
@@ -441,7 +440,7 @@ function heroCard(r){
   h+='<div class="pghero-r"><div><div class="pgbig">'+esc(sgn(tr.perWk))+'<span>'+esc(perWk())+'</span></div>'
    +'<div class="pgsub">'+esc(t("Trend over the last {n} weeks").replace("{n}",tr.weeks))+'</div></div>'
    +'<div class="pgtrend-g"><div class="pgstat-k">'+esc(t("Goal"))+'</div><b>'
-   +esc(key==="hold"?"±"+toDisp(Math.abs(tr.hi)):sgn(key==="lose"?tr.hi:tr.lo)+" "+t("to")+" "+sgn(key==="lose"?tr.lo:tr.hi))+'</b><small>'+esc(perWk())+'</small></div></div>';
+   +esc(tr.road?sgn(tr.plan):key==="hold"?"±"+toDisp(Math.abs(tr.hi)):sgn(key==="lose"?tr.hi:tr.lo)+" "+t("to")+" "+sgn(key==="lose"?tr.lo:tr.hi))+'</b><small>'+esc(perWk())+'</small></div></div>';
   /* The goal's lane (3.60, owner 22 Dec: the redesign): from where the trend is measured
      (its last four weeks), the pace the goal asks for, so the line is seen inside it,
      above it or below it, the same verdict as the chip. */
@@ -717,23 +716,24 @@ function vStrength2(r,all){
 /* The step the trend's advice names, ready to apply: the middle of the book's 100–200
    kcal, on or off carbohydrate, protein and fat unchanged (as the weekly check-in does). */
 var ADJ={lose:{slow:-150,fast:150},gain:{slow:150,fast:-150,wrong:200},hold:{down:100,up:-100}};
-function adjustBy(tr){return tr&&(ADJ[tr.kind]||{})[tr.status]||0;}
+/* Behind on the road, Coach's card offers the changes it has worked out: one place, one answer. */
+function adjustBy(tr){return tr&&!(tr.road&&tr.status!=="fast")&&(ADJ[tr.kind]||{})[tr.status]||0;}
 function adjustBtn(tr){
   var by=adjustBy(tr),k=num((S.goals||{}).kcal);
   if(!by||!k||!usesFood())return "";
   return '<button class="btn g pgadj" data-tradj="'+by+'">'+esc(t("Apply: {k} kcal a day").replace("{k}",fmtN(k+by)))+'</button>';}
 /* bare: without its own heading, for a screen that heads it in its own style. */
 function trendCard(bare){
-  var tr=weightTrend();
+  var tr=goalTrend();
   if(!tr)return "";
   var key=tr.kind,msg=trendSays(tr);
-  var good=tr.status==="ok";
+  var good=tr.status==="ok"||tr.status==="ahead";
   return (bare?'':lbl(t("Trend against your goal")))
    +'<div class="pgcard pgtrend'+(good?' ok':'')+'"><div class="pgtrend-r"><div><div class="pgstat-k">'
    +esc(t("Last"))+' '+tr.weeks+' '+esc(t(tr.weeks===1?"week":"weeks"))+'</div>'
    +'<div class="pgbig">'+esc(sgn(tr.perWk))+'<span>'+esc(perWk())+'</span></div></div>'
    +'<div class="pgtrend-g"><div class="pgstat-k">'+esc(t("Goal"))+'</div><b>'
-   +esc(key==="hold"?"±"+toDisp(Math.abs(tr.hi))
+   +esc(tr.road?sgn(tr.plan):key==="hold"?"±"+toDisp(Math.abs(tr.hi))
       :sgn(key==="lose"?tr.hi:tr.lo)+" "+t("to")+" "+sgn(key==="lose"?tr.lo:tr.hi))+'</b><small>'+esc(perWk())+'</small></div></div>'
    +(usesFood()?'<p class="pgnote">'+esc(t(msg))+'</p>':'')+adjustBtn(tr)+'</div>';}
 
@@ -788,7 +788,7 @@ function weighCal(tr){
 function fill2(s,n){return s.replace("{n}",n);}
 
 function vBody(r){
-  var h="",wc=weightChange(),tr=weightTrend();
+  var h="",wc=weightChange(),tr=goalTrend();
   var tc=trendCard(true);
   h+='<div class="pgcard">';
   if(!wc)h+='<div class="pgstat-k">'+esc(t("Body weight"))+'</div>'+art("body",{cls:"pgbody-art"})

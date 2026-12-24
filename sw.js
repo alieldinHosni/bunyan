@@ -1,11 +1,19 @@
 /* Bunyan service worker.
-   Network-first for the app itself — the page AND its modules and data — so a new
-   version is picked up whole on the next load. The modules used to be cache-first
-   with a background refresh, which paired a fresh index.html (new CSS) with the
-   previous release's JS for one launch: markup the stylesheet no longer styles.
-   Cache-first for images only.
+   Cache-first for the app itself, from one whole release (appFetch below): the page and
+   its modules always fit each other. A new release is fetched in the background, whole or
+   not at all, and waits until the app is opened again.
+   Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v401";
+const CACHE = "bunyan-v403";
+/* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
+   used to throw them away with the old release, so a gym with no signal lost them. */
+const MEDIA = "bunyan-media";
+/* The large photos kept, the oldest out first: about 60 KB each, so some 25 MB, or 200
+   exercises. The thumbnails are 5 MB in all and are not counted. */
+const PHOTOS = 400;
+/* A cache of a release before this one. */
+const older = k => /^bunyan-v\d+$/.test(k) && +k.slice(8) < +CACHE.slice(8);
+const isThumb = u => u.origin === self.location.origin && /\/img\/ex\/[^/]+\.webp$/.test(u.pathname);
 /* instructions.json (595 KB) is deliberately absent: it is cached on first use by the
    catch-all handler below, so it no longer blocks first install. */
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
@@ -64,15 +72,32 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(
-    caches.keys()
+    /* The pictures move over first. Never a reason to fail: they can be fetched again. */
+    caches.keys().then(moveMedia).catch(() => 0).then(() => caches.keys())
       /* Only this app's old releases. The smart coach's model (WebLLM's own "webllm/…"
          caches) and its library ("bunyan-llm") are hundreds of megabytes the person chose
          to download, and the photo reader's files ("bunyan-ocr") are fetched once: an
-         update must not throw them away. */
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && /^bunyan-v\d+$/.test(k)).map(k => caches.delete(k))))
+         update must not throw them away. Older ones only: a newer release may be downloading
+         while this one takes over (two published close together), and its files are its own. */
+      .then(keys => Promise.all(keys.filter(older).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+
+/* The first update with MEDIA: the thumbnails the old release's cache holds are copied to
+   it. The large photos in there are not: they were kept without knowing whether they had
+   arrived whole (opaque), and a bad one would now stay for good. */
+function moveMedia(keys) {
+  return caches.open(MEDIA).then(m => Promise.all(keys.filter(older).map(k =>
+    caches.open(k).then(c => c.keys().then(rs => Promise.all(rs.filter(r => isThumb(new URL(r.url))).map(r =>
+      Promise.all([m.match(r), c.match(r)]).then(x => !x[0] && x[1] && x[1].status === 200 ? m.put(r, x[1]) : 0))))))));
+}
+function trimPhotos(c) {
+  return c.keys().then(rs => {
+    const ph = rs.filter(r => r.url.indexOf("cdn.jsdelivr.net") > -1);
+    return Promise.all(ph.slice(0, Math.max(0, ph.length - PHOTOS)).map(r => c.delete(r)));
+  });
+}
 
 self.addEventListener("message", e => {
   if (e.data === "skipWaiting") self.skipWaiting();
@@ -150,15 +175,14 @@ self.addEventListener("fetch", e => {
   // Open Food Facts: always live, never cached, never blocking.
   if (req.url.indexOf("openfoodfacts.org") > -1) return;
 
-  // Remote exercise photos: cache them permanently on first view.
-  if (req.url.indexOf("cdn.jsdelivr.net") > -1) {
-    e.respondWith(
-      caches.match(req).then(hit => hit || fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
+  /* Large exercise photos: kept once seen, across releases. Asked for with CORS, so that
+     a failure can be told from a picture and is never kept. */
+  if (url.hostname === "cdn.jsdelivr.net") {
+    e.respondWith(caches.open(MEDIA).then(c => c.match(req.url).then(hit => hit ||
+      fetch(req.url, {mode: "cors", credentials: "omit"}).then(res => {
+        if (res.ok) { const copy = res.clone(); e.waitUntil(c.put(req.url, copy).then(() => trimPhotos(c)).catch(() => 0)); }
         return res;
-      }).catch(() => new Response("", {status: 404})))
-    );
+      }).catch(() => fetch(req)).catch(() => new Response("", {status: 404})))));
     return;
   }
 
@@ -168,10 +192,10 @@ self.addEventListener("fetch", e => {
       const net = fetch(req).then(res => {
         if (res && res.status === 200 && res.type === "basic") {
           const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy));
+          caches.open(own && isThumb(url) ? MEDIA : CACHE).then(c => c.put(req, copy)).catch(() => 0);
         }
         return res;
-      }).catch(() => hit);
+      }).catch(() => hit || new Response("", {status: 404}));
       return hit || net;
     })
   );
