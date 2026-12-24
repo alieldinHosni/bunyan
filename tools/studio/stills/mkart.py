@@ -530,3 +530,6 @@ r("ECO=os.environ.get('ECO','')","HUM_='HUM' in os.environ;ECO=os.environ.get('E
 r("n.math('MULTIPLY',n.at('p1'),.62),c,CP[0]","n.math('MULTIPLY',n.at('p1'),.34 if 'HUM' in os.environ else .62),c,CP[0]")
 r("setv(so,skin(SV,SW,Q) if TIGHT else tight(skin(SV,SW,Q)))","setv(so,(tight(skin(SV,SW,Q)) if not TIGHT else skin(SV,SW,Q)))")
 open('art.py','w').write(s)
+s=open('art.py').read()
+r("*(((.30,.295,.29),(.37,.365,.36)) if 'HUM' in os.environ else","*(((.42,.235,.150),(.52,.315,.215)) if 'NATURAL' in os.environ else ((.075,.083,.10),(.115,.125,.15)) if 'NIGHT' in os.environ else ((.30,.295,.29),(.37,.365,.36)) if 'HUM' in os.environ else")
+open('art.py','w').write(s)
