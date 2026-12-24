@@ -59,7 +59,7 @@ srt=np.sort(Fd,1);marg=srt[:,-1]-srt[:,-2];mx=srt[:,-1]
 for t,v in hl.items():
     if t=='abs':
         Ab_=np.where((V0[:,0]>-.01)&(abs(V0[:,2])<.09)&(V0[:,1]>1.0)&(V0[:,1]<1.40)&(z['armw']<.05),1.,0.)
-        y,zz=V0[:,1],abs(V0[:,2]);seg=np.min([abs(y-(q-.12*zz)) for q in(1.303,1.238,1.170)],0);f=np.minimum.reduce([.5+(.064+.012*ss(1.05,1.25,y)-.010*ss(1.30,1.37,y)+.009*ss(.002,.026,seg)-zz)/.045,.5+(y-1.035)/.02,.5+(1.372-.55*np.clip(zz-.02,0,1)-y)/.02]);f=np.where(V0[:,0]>-.01,np.clip(f,0,1),0);f1=np.maximum(f1,f);seg=np.min([abs(y-(q-.12*zz)) for q in(1.303,1.238,1.170)],0);cut=np.maximum(cut,(f>.5)*np.maximum(ss(.0062,.0015,seg)*ss(.004,.012,zz),ss(.0050,.0015,zz)));continue
+        y,zz=V0[:,1],abs(V0[:,2]);seg=np.min([abs(y-(q-.12*zz)) for q in(1.280,1.210,1.128)],0);f=np.minimum.reduce([.5+(.064+.012*ss(1.05,1.25,y)-.010*ss(1.30,1.37,y)+.009*ss(.002,.026,seg)-zz)/.045,.5+(y-1.035)/.02,.5+(1.372-.55*np.clip(zz-.02,0,1)-y)/.02]);f=np.where(V0[:,0]>-.01,np.clip(f,0,1),0);f1=np.maximum(f1,f);seg=np.min([abs(y-(q-.12*zz)) for q in(1.280,1.210,1.128)],0);cut=np.maximum(cut,(f>.5)*np.maximum(ss(.0062,.0015,seg)*ss(.004,.012,zz),ss(.0050,.0015,zz)));continue
     if t not in TAG or t=='glutes':continue   # under the shorts: never drawn
     a=Fd[:,pick(t)].sum(1)
     if t=='quads':a=a+.9*Fd[:,[i for i,k in enumerate(pc) if 'iliotibial' in k]].sum(1)*ss(.60,.69,V0[:,1])*(V0[:,0]>-.075)*(V0[:,1]<.90)   # the outer head lies right under this thin sheet
@@ -78,7 +78,7 @@ for t,v in hl.items():
     if t=='calves':   # two rounded heads that end half way down the shin; the deep muscle shows beside and below, lighter
         yb=np.where(dz_<0,.288+1.3*np.clip(abs(dz_+.026)-.008,0,1),.310+1.3*np.clip(abs(dz_-.024)-.008,0,1));b_=ss(-.005,.005,V0[:,1]-yb);calf_=a*0;a=a*b_
     if t=='obliques':   # its free back edge, and the saw-tooth line where it meets the ribs
-        y_=V0[:,1];a=a*ss(-.004,.004,V0[:,0]-(-.012+.10*np.clip(y_-1.16,0,1)+.9*np.clip(y_-1.16,0,1)**2))*ss(.004,-.004,y_-(1.262+.55*np.clip(V0[:,0]-.02,0,.12)+.010*np.abs(np.sin((V0[:,0]-.02)*105))))
+        y_=V0[:,1];a=a*ss(-.004,.004,V0[:,0]-(-.012+.10*np.clip(y_-1.16,0,1)+.9*np.clip(y_-1.16,0,1)**2))*ss(.004,-.004,y_-(1.262+.55*np.clip(V0[:,0]-.02,0,.12)+.020*np.abs(np.sin((V0[:,0]-.02)*88))**.8))
     if v>=.9:f1=np.maximum(f1,a)
     else:f2=np.maximum(f2,a)
 if 'quads' in hl:   # the three heads that show, each parted from the next by one fine line
@@ -108,13 +108,14 @@ Nn=nrm(P,F);Nn*=np.sign((nrm(V0,F)*(V0-V0.mean(0))).sum());cv=np.clip(sm(((sm(P,
 J=json.loads(str(z['joints']));armw=z['armw'];foot=(V0[:,1]<.098);HC,_=hand.coords(V0,J,armw);P=P+Nn*sm(HC['rel'],2)[:,None]
 hidden=np.zeros(len(P),bool)
 if c is not None:   # skin under the cloth is not drawn
-    ytop=1.05;d,j=cKDTree(c['P']).query(P);inside=(V0[:,1]<1.080)&(V0[:,1]>.60)&(armw<.05)&(d<.05);hidden=inside&(z['al']<float(X.get('hem',.53))-.10)
+    ytop=1.05;d,j=cKDTree(c['P']).query(P);inside=(V0[:,1]<1.045)&(V0[:,1]>.60)&(armw<.05)&(d<.05);hemy=c['V'][c['legL'][-1]][:,1].mean();hidden=inside&(V0[:,1]>hemy+.045)
 sock=ss(.262,.258,V0[:,1]);cuff=ss(.2305,.2325,V0[:,1])*ss(.263,.261,V0[:,1]);P=P+Nn*(sm(sock,2)*.0016+cuff*.0016)[:,None];bf=F[~(hidden|foot)[F].any(1)];bo=sc.mesh('skin',B(P),bf,None);sk=sc.mat('skin',(.4,.4,.4),.45,0,.45);bo.data.materials.append(sk)
 sock=ss(.262,.258,V0[:,1])
 amp=np.ones(len(P))
 if X.get('upper'):amp=.86+.14*sm(np.clip(Fd[:,[i for i,k in enumerate(pc) if 'Clavicular part' in k and 'pectoralis' in k]].sum(1),0,1),10)
 _h=z['hw'];ga_=lambda c,r_:np.exp(-((V0[:,0]-c[0])**2+(V0[:,1]-c[1])**2+(abs(V0[:,2])-c[2])**2)/r_**2);_e=z['eyeR'][z['eyeR'][:,2]>0].mean(0);warm=np.clip(ga_((_e[0]+.030,_e[1]-.038,0),.018)+.75*ga_((_e[0]-.004,_e[1]-.034,_e[2]+.012),.021)+.8*ga_((_e[0]-.105,_e[1]-.012,.080),.024),0,1)*_h;orb=np.clip(np.exp(-(np.linalg.norm(np.c_[V0[:,0]-_e[0]-.008,(V0[:,1]-_e[1]+.004)*1.3,abs(V0[:,2])-_e[2]],axis=1)/.017)**2),0,1)*_h
-for k,v in dict(htip=HC['tip'],hlat=HC['lat']/HC['nw'],hdor=HC['dor'],hdip=HC['dip'],hpip=HC['pip'],hfin=HC['fin'],warm=warm,orb=orb,fade=fade,alld=alld,amp=amp,f1=f1,f2=f2,cut=cut,core=core,ten=m['ten'],cv=cv,hair=z['hair'],beard=z['beard'],brow=z['brow'],lips=z['lips'],sock=sock,sy=V0[:,1]).items():attr(bo,k,sm(np.asarray(v,float),5) if k=='sock' else v)
+_ft=(V0[:,0]>.02)&(armw<.2);for_n=np.where(_ft,np.hypot(V0[:,1]-1.349,abs(V0[:,2])-.114),9.)*1000;for_v=np.where(_ft,np.hypot((V0[:,1]-1.112)*.8,V0[:,2]*1.25),9.)*1000
+for k,v in dict(nip=np.minimum(for_n,99),nav=np.minimum(for_v,99),htip=HC['tip'],hlat=HC['lat']/HC['nw'],hdor=HC['dor'],hdip=HC['dip'],hpip=HC['pip'],hfin=HC['fin'],warm=warm,orb=orb,fade=fade,alld=alld,amp=amp,f1=f1,f2=f2,cut=cut,core=core,ten=m['ten'],cv=cv,hair=z['hair'],beard=z['beard'],brow=z['brow'],lips=z['lips'],sock=sock,sy=V0[:,1]).items():attr(bo,k,sm(np.asarray(v,float),5) if k=='sock' else v)
 attr(bo,'uvw',sm(m['uvw'].astype(float),30)*np.array([.040,1,1]),'FLOAT_VECTOR');attr(bo,'rest',B(V0),'FLOAT_VECTOR')
 NAT='GREY' not in os.environ;n=NT(sk);R=n.at('rest','Vector')
 A1,A2=((hx('B58262'),hx('CFA083')) if NAT else (hx('8E8D8D'),hx('B4B2B1')));base=n.mix(n.r(n.noise(5,5,R),.30,.72),A1,A2)
@@ -124,11 +125,12 @@ base=n.mix(n.m('MULTIPLY',n.at('cv'),.62),base,hx('74402C') if NAT else hx('4544
 # muscle: fibres along their own run, deep at the edges, lit at the belly, pale where it turns to tendon
 uv=n.at('uvw','Vector');fb=n.m('ADD',n.m('MULTIPLY',n.r(n.noise(620,2,uv),.38,.62),.6),n.m('MULTIPLY',n.r(n.noise(230,2,uv),.36,.64),.4))
 lo,md,hi=hx('8E0F20'),hx('C8152F'),hx('EE3F48');red=n.mix(n.m('MULTIPLY',fb,.46),md,hi);red=n.mix(n.m('MULTIPLY',n.m('SUBTRACT',1,fb),.30),red,lo);red=n.mix(n.m('MULTIPLY',n.at('cv'),.34),red,hx('5A0814'))
-two=n.mix(.46,red,base);on1=n.r(n.at('f1'),.41,.59);on2=n.r(n.at('f2'),.38,.62)
+fib2=n.mix(n.m('MULTIPLY',n.m('SUBTRACT',1,fb),.75),red,hx('7A1420'));two=n.mix(.42,fib2,base);on1=n.r(n.at('f1'),.41,.59);on2=n.r(n.at('f2'),.38,.62)
 base=n.mix(n.m('MULTIPLY',n.at('alld'),.34),base,hx('6E3E2A'));fd_=n.at('fade');col=n.mix(n.m('MULTIPLY',on2,fd_),base,two);col=n.mix(n.m('MULTIPLY',n.m('MULTIPLY',on1,n.at('amp')),fd_),col,red);col=n.mix(n.m('MULTIPLY',n.at('cut'),n.m('MULTIPLY',n.m('MAXIMUM',on1,n.m('MULTIPLY',on2,.6)),.60 if 'abs' in hl else .85)),col,hx('4A0510'))
 rim=n.m('MULTIPLY',n.r(n.at('f1'),.40,.485),n.r(n.at('f1'),.56,.50));col=n.mix(n.m('MULTIPLY',rim,.0),col,hx('5A2018'))
-HAIR=hx('1B1512');col=n.mix(n.m('MULTIPLY',n.at('brow'),.22),col,HAIR);col=n.mix(n.m('MULTIPLY',n.at('beard'),.62),col,HAIR);col=n.mix(n.at('hair'),col,HAIR)
-sk_=n.r(n.at('sock'),.4,.6);rib=n.m('SINE',n.m('MULTIPLY',n.at('sy'),2*math.pi/.0052));col=n.mix(sk_,col,hx('F1F1EF'));cl_=n.m('MULTIPLY',n.r(n.m('ABSOLUTE',n.m('SUBTRACT',n.at('sy'),.2312)),.0016,.0004),sk_);col=n.mix(n.m('MULTIPLY',cl_,.45),col,hx('77787C'));ce=n.m('MULTIPLY',n.r(n.m('ABSOLUTE',n.m('SUBTRACT',n.at('sock'),.42)),.16,.02),.45);col=n.mix(ce,col,hx('6E4A38'));# hands: nails in their folds, creases over the joints, colour in the knuckles and the ends of the fingers
+HAIR=hx('14100E');col=n.mix(n.m('MULTIPLY',n.at('brow'),.40),col,HAIR);col=n.mix(n.m('MULTIPLY',n.at('beard'),.80),col,HAIR);col=n.mix(n.at('hair'),col,HAIR)
+sk_=n.r(n.at('sock'),.4,.6);rib=n.m('SINE',n.m('MULTIPLY',n.at('sy'),2*math.pi/.0052));col=n.mix(sk_,col,hx('F1F1EF'));cl_=n.m('MULTIPLY',n.r(n.m('ABSOLUTE',n.m('SUBTRACT',n.at('sy'),.2312)),.0016,.0004),sk_);col=n.mix(n.m('MULTIPLY',cl_,.45),col,hx('77787C'));ce=n.m('MULTIPLY',n.r(n.m('ABSOLUTE',n.m('SUBTRACT',n.at('sock'),.42)),.16,.02),.45);col=n.mix(ce,col,hx('6E4A38'));are=n.r(n.at('nip'),12.5,8.5);col=n.mix(n.m('MULTIPLY',are,.62),col,hx('8A4E40'));col=n.mix(n.m('MULTIPLY',n.r(n.at('nip'),4.6,3.2),.35),col,hx('6E382E'));col=n.mix(n.m('MULTIPLY',n.r(n.at('nav'),6.5,1.5),.75),col,hx('4A281C'))
+# hands: nails in their folds, creases over the joints, colour in the knuckles and the ends of the fingers
 M_=n.m;ht,hl_,hd,hf=n.at('htip'),n.at('hlat'),n.at('hdor'),n.at('hfin');tt=M_('ABSOLUTE',M_('SUBTRACT',M_('DIVIDE',M_('SUBTRACT',ht,1.0),7.0),1));ee=M_('ADD',M_('POWER',M_('ABSOLUTE',hl_),3.2),M_('POWER',tt,3.6))
 back=M_('MULTIPLY',n.r(hd,.02,.22),hf);plate=M_('MULTIPLY',n.r(ee,1.02,.90),back);fold=M_('MULTIPLY',M_('MULTIPLY',M_('MULTIPLY',n.r(ee,.88,1.05),n.r(ee,1.55,1.12)),n.r(ht,1.6,3.2)),back)
 wob=M_('MULTIPLY',M_('SUBTRACT',n.noise(260,2,R),.5),3.4)
@@ -138,9 +140,9 @@ for v,c_,w_,a_ in((pi_,-3.4,.55,.7),(pi_,-.9,.65,1.),(pi_,1.5,.6,.9),(pi_,3.8,.5
 dl_=M_('MULTIPLY',dl_,n.r(hd,.25,.70));pl_=M_('MULTIPLY',M_('MAXIMUM',crease(pi_,0,.8),crease(di_,0,.7)),n.r(hd,-.05,-.45));cz=M_('MULTIPLY',M_('MAXIMUM',dl_,pl_),hf)
 glow=M_('MULTIPLY',hf,M_('MAXIMUM',M_('MULTIPLY',n.r(M_('ABSOLUTE',pi_),8,1),n.r(hd,.1,.7)),M_('MULTIPLY',n.r(ht,15,3),.9)))
 col=n.mix(M_('MULTIPLY',glow,.26),col,hx('B4604C'));col=n.mix(M_('MULTIPLY',cz,.42),col,hx('6E3B2A'));nail=n.mix(n.r(ht,2.3,1.7),n.mix(M_('MULTIPLY',n.r(ht,11.6,13.8),.7),hx('CE9686'),hx('E2BFB2')),hx('E8DACB'));col=n.mix(M_('MULTIPLY',fold,.50),col,hx('7E4334'));col=n.mix(M_('MULTIPLY',plate,.86),col,nail);n.put('Base Color',col)
-mus=n.m('MAXIMUM',on1,on2);n.put('Roughness',n.m('ADD',n.m('ADD',.47,n.m('MULTIPLY',n.noise(160,3,R),.24)),n.m('ADD',n.m('MULTIPLY',n.at('hair'),.2),n.m('ADD',n.m('MULTIPLY',sk_,.35),n.m('ADD',n.m('MULTIPLY',mus,.02),n.m('MULTIPLY',plate,-.30))))))
+mus=n.m('MAXIMUM',on1,on2);n.put('Roughness',n.m('ADD',n.m('ADD',.40,n.m('MULTIPLY',n.noise(160,3,R),.22)),n.m('ADD',n.m('MULTIPLY',n.at('hair'),.2),n.m('ADD',n.m('MULTIPLY',sk_,.35),n.m('ADD',n.m('MULTIPLY',mus,.02),n.m('MULTIPLY',plate,-.30))))))
 n.b.inputs['Subsurface Weight'].default_value=.075 if NAT else .06;n.b.inputs['Subsurface Radius'].default_value=(1,.35,.2);n.b.inputs['Subsurface Scale'].default_value=.009
-n.bump(n.noise(1350,3,R),.42,.0007);n.bump(n.noise(230,4,R),.24,.0011);n.bump(fb,n.m('MULTIPLY',mus,.16),.0009);n.bump(n.m('MULTIPLY',n.at('alld'),-1),.35,.0018);n.bump(n.m('MULTIPLY',n.at('cut'),-1),n.m('MULTIPLY',mus,.7),.0022);n.bump(n.noise(520,3,R),n.m('MAXIMUM',n.at('hair'),n.at('beard')),.0022);n.bump(rib,n.m('MULTIPLY',sk_,.8),.0012)
+n.bump(n.noise(1350,3,R),.42,.0007);n.bump(n.noise(230,4,R),.30,.0012);n.bump(n.noise(90,3,R),.22,.0016);n.bump(fb,n.m('MULTIPLY',mus,.16),.0009);n.bump(n.m('MULTIPLY',n.at('alld'),-1),.35,.0018);n.bump(n.m('MULTIPLY',n.at('cut'),-1),n.m('MULTIPLY',mus,.7),.0022);n.bump(n.noise(520,3,R),n.m('MAXIMUM',n.at('hair'),n.at('beard')),.0022);n.bump(rib,n.m('MULTIPLY',sk_,.8),.0012)
 n.bump(n.m('MULTIPLY',cz,-1),.8,.0011);n.bump(n.m('MULTIPLY',fold,-1),.9,.0010)
 er=z['eyeR']
 # ---- hair, beard and brows, strand by strand
@@ -150,7 +152,7 @@ def strands(mask,count,ln,rad,curl,down,seed,lay=None,th=.35,thin=False):
     for k in range(K):
         a=k/(K-1);w=ph+a*curl;lift=nn*(L_*a*(1-down*a*.6));bend=(t*np.cos(w)+b_*np.sin(w))*(L_*.32*a**.7 if curl else 0)+(lay*L_*a*down if lay is not None else 0);out[:,k]=p+lift+bend-nn*.0008
     hc=bpy.data.hair_curves.new('h');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(out).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(rad*np.linspace(1,.35,K),count).astype('f'));ob=bpy.data.objects.new('h',hc);s.collection.objects.link(ob);return ob
-hmat=sc.mat('hair',(.026,.018,.013),.40,0,.42);n=NT(hmat);hi_=n.t.nodes.new('ShaderNodeHairInfo');n.put('Base Color',n.mix(hi_.outputs['Random'],(.020,.0130,.0088),(.21,.130,.080)));n.put('Roughness',.30);n.b.inputs['Specular IOR Level'].default_value=.45
+hmat=sc.mat('hair',(.026,.018,.013),.40,0,.42);n=NT(hmat);hi_=n.t.nodes.new('ShaderNodeHairInfo');n.put('Base Color',n.mix(hi_.outputs['Random'],(.0085,.0062,.0052),(.105,.068,.046)));n.put('Roughness',.30);n.b.inputs['Specular IOR Level'].default_value=.45
 Rh=None;hd_=V0[:,1]>1.6
 q0=V0[hd_&(z['hair']>.3)];p0=P[hd_&(z['hair']>.3)];U_,_,Vt=np.linalg.svd((q0-q0.mean(0)).T@(p0-p0.mean(0)));Rh=(Vt.T@np.diag([1,1,np.sign(np.linalg.det(Vt.T@U_.T))])@U_.T)   # how the head is turned
 def crop(mask,count,seed=7):
@@ -167,12 +169,12 @@ def crop(mask,count,seed=7):
         K=11;_,j=kt.query(p);nn=HN[j];q=p.copy();o=[p-nn*.0012]
         for k in range(1,K):
             a=k/(K-1);d,up=flow(q);_,j=kt.query(q);nn=HN[j];d-=nn*(d*nn).sum(1,keepdims=True);d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9;q=q+d*(L_/(K-1))[:,None];_,j=kt.query(q);nn=HN[j];q=q-nn*((q-HV[j])*nn).sum(1,keepdims=True);lat=np.cross(nn,d)
-            o.append(q+nn*(lift*np.sin(np.pi*min(1,.12+.66*a))**.75)[:,None]+lat*(am*np.sin(ph+a*L_/.023*6.28)*a)[:,None])
+            o.append(q+nn*(lift*np.sin(np.pi*min(1,.12+.66*a))**.75)[:,None]+lat*(am*np.sin(ph+a*L_/.0165*6.28)*a)[:,None])
         return np.stack(o,1)
     def dress(p):
-        _,up=flow(p);_,j=kt.query(p);e=np.clip(sm_h[hd][j],0,1);return (.0100+.0210*up)*(.62+.38*e),(.0036+.0085*up)*(.06+.94*e)
+        _,up=flow(p);_,j=kt.query(p);e=np.clip(sm_h[hd][j],0,1);return (.0100+.0210*up)*(.62+.38*e),(.0042+.0150*up)*(.10+.90*e)
     sm_h=np.clip((sm(np.asarray(mask,float),25)-.45)/.5,0,1)
-    G=420;gr=roots(G);gl,gh=dress(gr);gp=rg.random(G)*6.28;ga=.0024+.0034*rg.random(G);gl*=.8+.45*rg.random(G);gh*=.45+1.05*rg.random(G);GC=run(gr,gp,ga,gl,gh)
+    G=420;gr=roots(G);gl,gh=dress(gr);gp=rg.random(G)*6.28;ga=(.0034+.0036*rg.random(G))*(.55+.9*flow(gr)[1]);gl*=.8+.45*rg.random(G);gh*=.45+1.05*rg.random(G);GC=run(gr,gp,ga,gl,gh)
     p=roots(count);dd,gi=cKDTree(gr).query(p,k=2);pick2=rg.random(count)<np.clip(dd[:,0]/(dd.sum(1)+1e-9),0,.5)*.7;gi=np.where(pick2,gi[:,1],gi[:,0]);L_,h_=dress(p);S=run(p,gp[gi]+.8*rg.normal(size=count),ga[gi],L_*(.62+.6*rg.random(count)),h_*(.65+.7*rg.random(count)));cl=(np.linspace(0,1,11)[None,:,None]**1.2)*(.44+.44*rg.random((count,1,1)));S=S*(1-cl)+(GC[gi]+rg.normal(size=(count,1,3))*.0012)*cl
     S=(S.reshape(-1,3)-q0.mean(0))@Rh.T+p0.mean(0);K=11;hc=bpy.data.hair_curves.new('w');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(S).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(.000095*np.linspace(1,.35,K),count).astype('f'));ob=bpy.data.objects.new('w',hc);s.collection.objects.link(ob);return ob
 def curls(mask,count,seed=5):
@@ -203,9 +205,9 @@ def wavy(mask,count,seed=5):
     gc=run(gr,gp,ga,gl,0*gp);jt=rg.normal(size=count);S=run(p0,gp[gi]+.10*rg.normal(size=count),ga[gi],gl[gi]*(.82+.3*rg.random(count)),jt);cl=np.linspace(0,1,15)[None,:,None]**.9*.80;S=S*(1-cl)+(gc[gi]+rg.normal(size=(count,1,3))*.0017)*cl
     S=(S.reshape(-1,3)-q0.mean(0))@Rh.T+p0_m;K=15;hc=bpy.data.hair_curves.new('w');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(S).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(.000075*np.linspace(1,.45,K),count).astype('f'));ob=bpy.data.objects.new('w',hc);s.collection.objects.link(ob);return ob
 p0_m=p0.mean(0);(wavy(z['hair'],64000) if 'WAVY' in os.environ else crop(z['hair'],70000)).data.materials.append(hmat)
-strands(z['beard'],21000,.0058,.000065,1.6,.75,2,Rh@np.array([.25,-1,0]),.10,True).data.materials.append(hmat)
+strands(z['beard'],30000,.0062,.000075,1.9,.80,2,Rh@np.array([.25,-1,0]),.10,True).data.materials.append(hmat)
 for sg in(1,-1):
-    strands(np.where(V0[:,2]*sg>0,z['brow'],0),1000,.0078,.00006,0,1.05,3,Rh@np.array([-.35,.30,sg*1.]),.22,True).data.materials.append(hmat)
+    strands(np.where(V0[:,2]*sg>0,z['brow'],0),1900,.0072,.00006,0,1.05,3,Rh@np.array([-.35,.30,sg*1.]),.22,True).data.materials.append(hmat)
     # lashes, from the rim of the upper lid
     c_=er[er[:,2]*sg>0].mean(0);q_=V0-c_;rr=np.linalg.norm(q_,axis=1);ls=np.where((q_[:,1]>.0005)&(q_[:,1]<.0062)&(q_[:,0]>.004)&(abs(q_[:,2])<.0125)&(rr<.0133+.0006))[0]
     if len(ls)>20:
@@ -236,7 +238,12 @@ if c is not None:
     d2[:]=9;e2[:]=9;yc_=yh+LG_;k_=int(np.argmin([abs(V[r][:,1].mean()-yc_) for r in LL[1:]]))+1;C_=V[LL[k_]][X.get('at',19)].copy();C_[1]=yc_;cn=V[LL[k_]].mean(0);du,dv=flat(C_,C_-cn);
     for L in(LL,LR):
         for q_ in(L[-1],L[-2]):
-            for _ in range(6):CP[q_]=.5*CP[q_]+.25*(np.roll(CP[q_],1,0)+np.roll(CP[q_],-1,0))
+            for _ in range(3):CP[q_]=.5*CP[q_]+.25*(np.roll(CP[q_],1,0)+np.roll(CP[q_],-1,0))
+    # the seat hangs as one calm surface
+    cf_=c['F'];ce_=np.vstack([cf_[:,[0,1]],cf_[:,[1,2]],cf_[:,[2,3]],cf_[:,[3,0]]]);ce_=np.vstack([ce_,ce_[:,::-1]]);cd_=np.maximum(np.bincount(ce_[:,0],minlength=nv),1)[:,None];cs_=lambda q_:np.stack([np.bincount(ce_[:,0],q_[ce_[:,1],k_],nv) for k_ in range(3)],1)/cd_
+    bw_=(ss(.0,-.045,V[:,0])*ss(.042,.075,band)*ss(.03,.07,np.where(hem>5,1,hem)))[:,None];q_=CP.copy()
+    for _ in range(60):q_=q_*(1-.6*bw_)+cs_(q_)*.6*bw_
+    CP=q_+0;CP[:,0]-=.004*bw_[:,0]*0
     # keep the cloth outside the skin
     kd=cKDTree(P);d,j=kd.query(CP);out=((CP-P[j])*Nn[j]).sum(1);CP+=Nn[j]*np.clip(.0035-out,0,.03)[:,None]*(d<.05)[:,None]
     nb_=Nn[j].copy();w_b=ss(.075,.035,band)*(d<.09);CP-=nb_*(np.clip(out-.0045,0,.08)*w_b)[:,None]   # the elastic band hugs the waist
@@ -244,7 +251,7 @@ if c is not None:
     cm=sc.mat('cloth',(.02,.02,.022),.78,0,.25);co=sc.mesh('shorts',B(CP),c['F'],cm)
     for k,v in dict(du=du,dv=dv,d2=d2,e2=e2,hem=hem,band=band,seam=seam,arc=arc).items():attr(co,k,v)
     su=co.modifiers.new('s','SUBSURF');su.levels=su.render_levels=3;so=co.modifiers.new('t','SOLIDIFY');so.thickness=.0016;so.offset=1
-    n=NT(cm);D1=hx('2A2C31');D2=hx('33363C');g=n.mix(n.r(n.noise(9,3),.35,.7),D1,D2);bd=n.r(n.at('band'),.0365,.0355);g=n.mix(bd,g,hx('0F1012'))
+    n=NT(cm);D1=hx('2B2D32');D2=hx('303237');g=n.mix(n.r(n.noise(9,3),.35,.7),D1,D2);bd=n.r(n.at('band'),.0365,.0355);g=n.mix(bd,g,hx('0F1012'))
     line=lambda a,x,w:n.m('MULTIPLY',n.r(a,x-w,x-w*.4),n.r(a,x+w,x+w*.4))
     st=n.m('MAXIMUM',line(n.at('hem'),.0150,.0011),line(n.at('hem'),.0200,.0011));dash=n.r(n.m('SINE',n.m('MULTIPLY',n.at('arc'),2*math.pi/.0045)),-.35,.1);g=n.mix(n.m('MULTIPLY',n.m('MULTIPLY',st,dash),.75),g,hx('6A6D75'));sl=n.r(n.at('seam'),.0016,.0006);g=n.mix(n.m('MULTIPLY',sl,.7),g,hx('050506'))
     # the mark, printed
@@ -296,7 +303,7 @@ for sg in(1,-1):
     for e_ in SD['eyelets']:
         bpy.ops.mesh.primitive_torus_add(major_radius=.0030,minor_radius=.0008,location=tuple(B(put(np.array([e_])))[0]));ob=bpy.context.object;ob.data.materials.append(me_);nv_=B((np.array([0,1,.55*np.sign(e_[2]-SD['eyelets'][:,2].mean())])@A_*np.array([1,1,sg]))@Rm.T);ob.rotation_euler=Vector(nv_).to_track_quat('Z','Y').to_euler()
 # ---- equipment
-MT={2:sc.mat('iron',hx('26282C'),.58,0),3:sc.mat('pad',hx('1D1F23'),.55,0,.5),4:sc.mat('steel',(.50,.51,.53),.40,1),5:sc.mat('w',(.6,.6,.62),.8),6:sc.mat('mt',(.1,.1,.11),.8),7:sc.mat('ln',hx('C8102E'),.4)}
+MT={2:sc.mat('iron',hx('32353B'),.55,0),3:sc.mat('pad',hx('2B2E34'),.55,0,.5),4:sc.mat('steel',(.50,.51,.53),.40,1),5:sc.mat('w',(.6,.6,.62),.8),6:sc.mat('mt',(.1,.1,.11),.8),7:sc.mat('ln',hx('C8102E'),.4)}
 n=NT(MT[3]);n.bump(n.noise(330,3),.35,.0010);n=NT(MT[2]);n.bump(n.noise(500,2),.18,.0006)
 import re
 src=open('art.py').read();a=src.index("def basis(a,b,c):");b=src.index("# ---- floor, light and the camera");import bmesh;exec(src[a:b])
@@ -326,6 +333,23 @@ def L(side,h,back,size,p,col=(1,1,1),body_only=False):
         for cc_ in RIM.collection_objects:cc_.light_linking.link_state='EXCLUDE'
 RIM=bpy.data.collections.new('rim');RIM.objects.link(fl);sc.world((.93,.95,1),.30)
 L(*X.get('key',(-1.7,2.7,1.6)),1.7,125,(1,.975,.95));L(2.4,1.1,1.6,1.6,17,(.90,.94,1));L(1.7,2.2,-2.0,.9,80,(1,1,1),True);L(-2.0,1.6,-1.9,.9,45,(.93,.96,1),True)
+if 'SKEL' in os.environ:   # only the bones of the rig, where they sit in this pose
+    sys.path[:0]=['../mhr'];import body as mb
+    st_,_=mb.skel(np.array(X['frames'][0]['th']));jp_=st_[:,[2,1,0]]/100;ix_={k:i for i,k in enumerate(mb.JN)}
+    for o_ in list(s.objects):
+        if o_.type in('MESH','CURVES','CURVE') and o_!=fl:o_.hide_render=True
+    bm_=sc.mat('bone',hx('F2F0EA'),.5);jm_=sc.mat('joint',hx('C8102E'),.4)
+    CH_=[['root','c_spine0','c_spine1','c_spine2','c_spine3','c_neck','c_head']]
+    for q_ in 'lr':
+        CH_+=[['c_spine3',q_+'_clavicle',q_+'_uparm',q_+'_lowarm',q_+'_wrist'],['root',q_+'_upleg',q_+'_lowleg',q_+'_foot',q_+'_transversetarsal',q_+'_ball']]+[[q_+'_wrist']+['%s_%s%d'%(q_,f_,i_) for i_ in(1,2,3)]+['%s_%s_null'%(q_,f_)] for f_ in('thumb','index','middle','ring','pinky')]
+    for ch_ in CH_:
+        ch_=[k for k in ch_ if k in ix_]
+        for a_,b_ in zip(ch_[:-1],ch_[1:]):
+            A_,C_=jp_[ix_[a_]],jp_[ix_[b_]];L_=np.linalg.norm(C_-A_)
+            if L_<.004:continue
+            r_=.0035 if any(k in b_ for k in('thumb','index','middle','ring','pinky')) else .011
+            bpy.ops.mesh.primitive_cone_add(vertices=20,radius1=r_*1.25,radius2=r_*.7,depth=L_,location=tuple(B((A_+C_)/2)));o_=bpy.context.object;o_.rotation_euler=Vector(B(C_-A_)).to_track_quat('Z','Y').to_euler();o_.data.materials.append(bm_)
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=r_*1.5,location=tuple(B(C_)));bpy.context.object.data.materials.append(jm_)
 p=os.path.abspath('%s/%s.png'%(OUT,N));os.makedirs(OUT,exist_ok=True)
 from PIL import Image as I_
 from scipy.ndimage import gaussian_filter as gf

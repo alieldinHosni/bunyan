@@ -542,7 +542,9 @@ P1=np.zeros(len(V));P2=np.zeros(len(V))""")
 # an athlete's build: the trained muscles fuller, the waist drawn in
 r("if HUM:\n    sys.path.insert(0,'../mhr')","""if HUM:
     _gr=np.zeros(len(V0))
-    for _k,_mm in dict(frontdelt=.0085,sidedelt=.0095,reardelt=.008,chest=.0075,lats=.006,biceps=.007,triceps=.0075,forearms=.003,traps=.004,quads=.0065,hams=.005,calves=.006,glutes=.004).items():_gr+=sm(np.clip(G[:,names.index(_k)],0,1),55)*_mm
+    for _k,_mm in dict(frontdelt=.0040,sidedelt=.0030,reardelt=.0040,chest=.0062,lats=.0022,biceps=.0030,triceps=.0030,forearms=.0010,traps=.0020,quads=.0065,hams=.005,calves=.006,glutes=.004).items():
+        if os.environ.get('PHYS')=='B':_mm*=dict(chest=1.7,lats=6.5,quads=2.1,sidedelt=2.4,frontdelt=1.6,reardelt=1.8,biceps=2.2,triceps=2.2,calves=1.7,hams=1.8,traps=1.6).get(_k,1)
+        _gr+=sm(np.clip(G[:,names.index(_k)],0,1),55)*_mm
     _wst=np.exp(-((V0[:,1]-1.14)/.075)**2)*np.clip(1-armw*4,0,1);_gr-=sm(_wst,20)*.006
     V0=V0+N0*_gr[:,None]
     sys.path.insert(0,'../mhr')""")
@@ -555,10 +557,10 @@ open('art.py','w').write(s)
 s=open('art.py').read()
 r("    V0=V0+N0*_gr[:,None]\n","""    _trk=np.clip(1-armw*4,0,1);_rel=sm(np.load('relief.npy').astype(float),9);_tor=sm(((V0[:,1]>1.0)&(V0[:,1]<1.42)).astype(float)*_trk,12)
     _hand=sm(np.clip(sum(W[:,i] for i,k in enumerate(KEEP) if k.startswith(('wrist','finger','metac','head','neck03','foot')))*1.5,0,1),6);_gr+=_rel*(.55+1.25*_tor)*(1-_hand)                                   # the true relief of the muscles, strongest on the trunk
-    _nz=abs(N0[:,2]);_gr-=sm(np.exp(-((V0[:,1]-1.135)/.062)**2)*_trk,16)*(.002+.009*_nz)   # a drawn-in waist, from the sides
+    _nz=abs(N0[:,2]);_gr-=sm(np.exp(-((V0[:,1]-1.135)/.062)**2)*_trk,16)*((.001+.007*_nz) if os.environ.get('PHYS')!='B' else (.003+.012*_nz))   # a drawn-in waist, from the sides
     _y,_z=V0[:,1],abs(V0[:,2]);_fr=s01(.0,.04,V0[:,0]-.02)*_trk;_c1=s01(.004,.014,_z)*s01(.076,.056,_z);_row=np.zeros(len(V0))
-    for _a,_b in((1.276,1.342),(1.206,1.270),(1.094,1.198),(1.020,1.082)):_q=_y+.12*_z;_row=np.maximum(_row,s01(_a,_a+.014,_q)*s01(_b,_b-.014,_q))
-    _gr+=sm(_c1*_row*_fr,5)*.0052-sm(s01(.012,.003,_z)*_fr*s01(1.00,1.03,_y)*s01(1.37,1.33,_y),4)*.0025-sm(np.exp(-((_z-(.083-.10*np.clip(1.16-_y,0,1)))/.008)**2)*_fr*s01(1.03,1.07,_y)*s01(1.36,1.30,_y),4)*.0035
+    for _a,_b in((1.283,1.346),(1.213,1.277),(1.134,1.207),(1.020,1.086)):_q=_y+.12*_z;_row=np.maximum(_row,s01(_a,_a+.014,_q)*s01(_b,_b-.014,_q))
+    _gr+=sm(_c1*_row*_fr,5)*.0074-sm(s01(.012,.003,_z)*_fr*s01(1.00,1.03,_y)*s01(1.37,1.33,_y),4)*.0042-sm(np.exp(-((_z-(.083-.10*np.clip(1.16-_y,0,1)))/.008)**2)*_fr*s01(1.03,1.07,_y)*s01(1.36,1.30,_y),4)*.0050
     V0=V0+N0*_gr[:,None]
 """)
 open('art.py','w').write(s)
@@ -618,4 +620,49 @@ open('art.py','w').write(s)
 s=open('art.py').read()
 # the little fingers, laid out whole (handfix.py)
 r("    sys.path.insert(0,'../mhr');import bind as _bd","    if os.path.exists('handfix.npz'):_hf=np.load('handfix.npz');V0[_hf['i']]=_hf['p']\n    sys.path.insert(0,'../mhr');import bind as _bd")
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+# the face: bone under it. A high straight bridge, a brow that stands over set-back eyes, a leaner cheek, a mouth at rest
+r("V0[:,1]-=_f*(.0029*","V0[:,1]-=_f*(.0019*")
+r("    if os.path.exists('handfix.npz')","""    _q=V0-ec*np.array([1,1,0]);_az=abs(V0[:,2]);_hd=hw*(V0[:,0]>ec[0]-.045);_ly=(V0[:,1]*lips).sum()/lips.sum();_g=lambda a,m_,s_:np.exp(-((a-m_)/s_)**2);_ez=ec[2];_sd=np.sign(V0[:,2]);_y=_q[:,1].copy()
+    _br=s01(-.034,-.020,_y)*s01(.030,.012,_y);V0[:,0]+=_hd*.0070*_br*_g(_az,0,.0062)                               # bridge of the nose
+    V0[:,0]+=_hd*(.0046*_g(_y,.0165,.0060)*s01(.003,.012,_az)*s01(.052,.036,_az)+.0018*_g(_y,.0200,.0070)*_g(_az,0,.010))   # brow
+    V0[:,0]-=_hd*.0030*np.exp(-(((_az-_ez)/.0185)**2+((_y-.001)/.0115)**2))*(1-np.exp(-(((_az-_ez)/.0125)**2+((_y)/.0058)**2)))-_hd*0          # the socket round the eye
+    V0[:,2]-=_sd*_hd*.0034*_g(_y,-.036,.012)*_g(_az,.014,.007)                                                     # nostrils drawn in
+    V0[:,2]-=_sd*_hd*.0042*_g(_y,-.052,.020)*s01(.030,.052,_az);V0[:,0]-=_hd*.0024*_g(_y,-.047,.013)*_g(_az,.043,.013)          # leaner under the cheekbone
+    V0[:,0]+=_hd*.0020*_g(_y,-.021,.010)*_g(_az,.046,.013);V0[:,0]-=_hd*.0022*np.clip(sm(lips.astype(float),8),0,1)
+    _m=_hd*_g(V0[:,1],_ly,.008)*_g(_az,.024,.009);V0[:,1]+=_m*.0022;V0[:,0]-=_m*.0010
+    if os.path.exists('handfix.npz')""")
+r("/(.0047 if 'HUM' in os.environ else .0046))","/(.0056 if 'HUM' in os.environ else .0046))")
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+# the head a little larger: a man of about seven and a half heads
+r("    sys.path.insert(0,'../mhr');import bind as _bd","""    _nb=np.array([ec[0]-.075,ec[1]-.135,0]);_hsc=lambda Q_:Q_+(Q_-_nb)*(.045*s01(-.020,.045,Q_[:,1]-_nb[1]))[:,None]*((Q_[:,1]>_nb[1]-.03)&(abs(Q_[:,2])<.14))[:,None]
+    V0=_hsc(V0)
+    sys.path.insert(0,'../mhr');import bind as _bd""")
+r("EV=np.vstack([Ey['el'],Ey['er']]);","EV=np.vstack([Ey['el'],Ey['er']]);EV=_hsc(EV) if HUM else EV;")
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+# arms brought in toward the bone: a trained man's arm, not a comic-book one
+r("    _nb=np.array([ec[0]-.075","""    for _s,_z in(('.L',1),('.R',-1)):
+        _a,_e,_w=[np.array(J[k+_s][0]) for k in('upperarm01','lowerarm01','wrist')];_side=np.clip(armw,0,1)*(V0[:,2]*_z>0);_mv=np.zeros_like(V0);_ww=np.zeros(len(V0))
+        for _p,_q,_k in((_a,_e,.105 if os.environ.get('PHYS')!='B' else .0),(_e,_w,.060 if os.environ.get('PHYS')!='B' else .0)):
+            _d=(_q-_p)/np.linalg.norm(_q-_p);_L=np.linalg.norm(_q-_p);_t=(V0-_p)@_d;_o=V0-_p-_t[:,None]*_d;_f=s01(-.075,-.01,_t)*s01(_L+.03,_L-.03,_t);_mv-=_o*(_k*_f)[:,None]
+        V0=V0+_mv*sm(_side,14)[:,None]
+    _nb=np.array([ec[0]-.075""")
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+# the marks a chest and a belly have: the fold under the chest, the nipple, the navel
+r("    for _s,_z in(('.L',1),('.R',-1)):\n        _a,_e,_w=","""    _y,_z=V0[:,1],abs(V0[:,2]);_ft=(V0[:,0]>.02)*np.clip(1-armw*4,0,1);_gg=lambda a,m_,s_:np.exp(-((a-m_)/s_)**2)
+    _fl=1.311+.22*np.clip(_z-.085,0,.1)+.10*np.clip(.05-_z,0,.05);_dd=-sm(_ft*_gg(_y,_fl,.0065)*s01(.016,.034,_z)*s01(.155,.125,_z),2)*.0042
+    _rn=np.hypot(_y-1.349,_z-.114);_dd+=_ft*(.0032*np.exp(-(_rn/.0042)**2)+.0010*np.exp(-(_rn/.0105)**2));_nv=np.hypot((_y-1.112)*.8,_z*1.25);_dd+=_ft*(-.0085*np.exp(-(_nv/.0058)**2)+.0012*np.exp(-((_nv-.0125)/.005)**2))
+    _fw=np.clip(sm(_ft*s01(.034,.018,_z)*s01(1.128,1.142,_y)*s01(1.200,1.182,_y),6),0,1)[:,None];V0=V0*(1-_fw)+np.stack([sm(V0[:,_k],70) for _k in range(3)],1)*_fw;_dd-=_ft*_fw[:,0]*.0022*np.exp(-(_z/.007)**2)
+    _cw=np.clip(sm(_ft*s01(1.372,1.392,_y)*s01(1.448,1.428,_y)*s01(.010,.024,_z)*s01(.150,.128,_z),10),0,1)[:,None];V0=V0*(1-_cw)+np.stack([sm(V0[:,_k],45) for _k in range(3)],1)*_cw
+    V0=V0+N0*_dd[:,None]
+    for _s,_z in(('.L',1),('.R',-1)):
+        _a,_e,_w=""")
 open('art.py','w').write(s)

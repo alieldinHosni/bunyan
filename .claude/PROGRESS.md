@@ -30,6 +30,15 @@ every figure (resize filter), the sit-up arm, shoe bend, step position, pull-up 
 more like the reference (calf, quads, chest), hands, a trainer's check of technique, share-alike muscle outlines to replace
 before release, the dimmed heart on white pictures.
 
+## Figure studio: the master character (step 1, draft, nothing in the app)
+Order set by the owner: one reusable master, then skeleton, bending test, muscles, squat in stages, the six poses, animation.
+Standing master measured against reference photographs: shoulders to waist 1.72 (references 1.58 to 1.72). Shoulder joints
+narrowed in the rig itself (`ID` in ik.py), so every pose keeps the same man. Shorts: straight leg, mid-thigh, crotch at the
+right height, hem no longer drawn up. Added: nipples, navel, line under the chest, bone in the face. `views.sh` draws the
+turnaround, `SKEL=1` the joints, meas.py the ratios. `PHYS=B` gives a bigger, classic-physique build for comparison; the
+owner chooses. The four Blender skill repositories are read as references only, none is installed. Reference photographs are
+private and are never kept here. The six exercise poses have not been redone with this master yet.
+
 ## Figure studio: exercise stills (draft, nothing in the app)
 Six movements posed again from start and end photographs (lateral raise, pulldown, bench press, curl, shoulder press,
 deadlift). New look: a grey figure, one red for the working muscles, no pattern behind. Animation waits for the look to be
