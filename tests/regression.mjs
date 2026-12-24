@@ -6635,14 +6635,29 @@ await test("Coach chat on demand (WP-9): the first screen does not load the chat
    what WP-9 reached (18 Nov, v287: 193 requests, 3,243 KB in English), so it fails only on
    a regression; lower it when a step makes the start lighter. */
 const BUDGET={n:212,kb:3570};
+await test("One verdict on the goal weight (4.03): Coach's road and Progress say the same, with the same pace, whatever the scale does; behind, only Coach offers the change; too fast is always said",async(page,env)=>{
+  const at=async(rate,lang)=>{await page.evaluate(async([rate,lang])=>{const st=await import("/js/state.js"),S=st.S,iso=d=>new Date(Date.now()-d*864e5).toISOString().slice(0,10);
+      S.prefs.lang=lang;await (await import("/js/i18n/dict.js")).loadArabic();Object.assign(S.profile,{goal:"lose",weight:80,goalW:76,goalW0:82,goalWd:iso(42)});delete S.profile.goalEta;S.goals.kcal=2050;
+      S.body=[];for(let i=42;i>=0;i-=3)S.body.push({date:iso(i),weight:+(80-i/7*rate).toFixed(2)});st.saveDB();
+      const V=(await import("/js/ui/view.js")).V;V.tab="coach";(await import("/js/ui/render.js")).render();},[rate,lang]);await pause(page,250);
+    const c=await page.$eval(".road .pgchip",e=>e.textContent);
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="overview";(await import("/js/ui/render.js")).render();});await pause(page,250);
+    return [c].concat(await page.$eval(".pghero",e=>[e.querySelector(".pgchip").textContent,!!e.querySelector(".pgadj")]));};
+  const out={};for(const [k,r] of [["behind",-.08],["away",.3],["rapid",-1.1],["good",-.65]]){const x=await at(r,"en");eq(x[1],x[0],k+": one word on both pages");out[k]=[x[0],x[2]];}
+  eq(out,{behind:["Behind",false],away:["Going the other way",false],rapid:["Faster than planned",true],good:["On the road",false]},"and the right one");
+  const ar=await at(-.08,"ar");eq([ar[0],ar[1]],["متأخر","متأخر"],"in Arabic too");
+});
 await test("Lighter start (WP-9): a first launch fetches at most "+BUDGET.n+" files and "+BUDGET.kb+" KB before the first screen",async page=>{
   await page.waitForFunction(()=>document.querySelector("#app .tdc, #app .tsec-h"),null,{timeout:15000});
-  const r=await page.evaluate(()=>{const e=performance.getEntriesByType("resource");
+  const r=await page.evaluate(()=>{const e=performance.getEntriesByType("resource").filter(x=>x.startTime<=window.__first);
     return {n:e.length,kb:Math.round(e.reduce((a,x)=>a+(x.encodedBodySize||0),0)/1024),
       top:e.slice().sort((a,b)=>(b.encodedBodySize||0)-(a.encodedBodySize||0)).slice(0,5).map(x=>x.name.split("/").pop()+" "+Math.round((x.encodedBodySize||0)/1024)+" KB")};});
   console.log("    start: "+r.n+" files, "+r.kb+" KB; largest "+r.top.join(", "));
   if(r.n>BUDGET.n||r.kb>BUDGET.kb)throw new Error("over budget: "+r.n+" files, "+r.kb+" KB (at most "+BUDGET.n+", "+BUDGET.kb+"); largest "+r.top.join(", "));
-},{init:()=>{window.requestIdleCallback=()=>0;}});
+/* Up to the moment the first screen is drawn, and no later: counted a second after, a slow
+   machine had begun on what comes next (24 Dec: 214 for 212, the same files as ever). */
+},{init:()=>{window.requestIdleCallback=()=>0;window.__first=Infinity;
+  new MutationObserver((m,o)=>{if(document.querySelector("#app .tdc, #app .tsec-h")){window.__first=performance.now();o.disconnect();}}).observe(document,{childList:true,subtree:true});}});
 await test("Coach command, fit (C-5a): \"I have 20 minutes, only dumbbells\" shows today's session cut and swapped, starts it like that with a tap, keeps the planned sets on each stand-in, leaves the program as it was, and Undo ends it; Arabic the same",async page=>{
   const ask=q=>page.evaluate(async q=>{const c=await import("/js/ui/views/chat.js");const V=(await import("/js/ui/view.js")).V;
     const m=c.ask(q);V.coach="full";(await import("/js/ui/render.js")).render();return {at:m.at,ag:m.ag&&{act:m.ag.act,p:m.ag.p}};},q);

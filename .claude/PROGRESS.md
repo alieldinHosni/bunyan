@@ -7095,3 +7095,14 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 - **Tests:** tests/update.mjs, new: two releases one after the other, an incomplete one refused, data kept, then no signal.
   The app's tests now answer the photo site themselves.
 - **Not checked:** a real iPhone.
+
+## 4.03: one verdict on the goal weight (24 December 2026, #295)
+
+- **Found:** with one log, Coach's card said "On the road" and Progress "Slower than planned", and Progress offered less food.
+  Coach judged by the date of the person's own goal weight, Progress by the general range for the goal.
+- **Now** `goalTrend()` (js/engine/forecast.js) is the one verdict: with a goal weight and a fresh pace, the road's, and the
+  goal's pace is the plan's own; without one, the general range as before. Read by Coach's card, both of Progress's cards,
+  the simple facts and the chat. No formula changed, nothing stored changed.
+- **Behind:** Coach alone offers the change, since it has worked out what each would do. **Losing more than 1% of the body a
+  week** is said on every page, even when it is ahead of the date.
+- **Tests:** "One verdict on the goal weight". "Lighter start" now counts up to the first screen exactly.

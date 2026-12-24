@@ -8,7 +8,8 @@ import {t} from "../i18n/dict.js";
 import {exName} from "../i18n/exnames.js";
 import {planOn} from "../engine/dayplan.js";
 import {weekDates} from "../engine/schedule.js";
-import {daysBetween, nutrition, recentRecords, strengthIndex, weightChange, weightTrend} from "../engine/stats.js";
+import {daysBetween, nutrition, recentRecords, strengthIndex, weightChange} from "../engine/stats.js";
+import {goalTrend} from "../engine/forecast.js";
 import {S, split} from "../state.js";
 import {fmtW, toDisp, wUnit} from "../units.js";
 import {esc, num, today} from "../util.js";
@@ -31,7 +32,13 @@ var TREND={
    way (losing fat while building muscle, getting stronger) is not told it is losing
    fat or building muscle. */
 
+/* Its short name. On the road to a goal weight, the road's own words, as Coach's card says it. */
+var STATUS={ok:"On track",slow:"Slower than planned",fast:"Faster than planned",wrong:"Going the other way",down:"Drifting down",up:"Drifting up"},
+    ROAD={ok:"On the road",slow:"Behind",ahead:"Ahead"};
+function trendWord(tr){return tr.road&&ROAD[tr.status]||STATUS[tr.status]||"";}
 function trendSays(tr){
+  if(tr.road&&tr.status==="slow")return "Behind the date you planned. Coach shows what would change it.";
+  if(tr.road&&tr.status==="ahead")return "Ahead of the date you planned.";
   if(tr.status==="ok"&&tr.goal!==tr.kind)return "On track for your goal.";
   return (TREND[tr.kind]||{})[tr.status]||"";}
 
@@ -59,12 +66,12 @@ function simpleFacts(){
       :t("Behind this week: {n} planned so far, {d} done.").replace("{n}",due).replace("{d}",done))
     +" "+t("{n} in the last four weeks.").replace("{n}",month));
   /* Weight: where it is and which way it is going, against the goal. */
-  var wc=weightChange(),tr=weightTrend();
+  var wc=weightChange(),tr=goalTrend();
   if(!wc)scard(t("Weight"),"none",esc(t("No weigh-ins yet")),t("Weigh in once a week, in the morning before eating, and your trend starts here."),
     '<button class="btn g sm" data-sheet="weigh">'+t("Log weight")+'</button>');
   else{
     var ch=wc.d==null?"":(wc.d<0?t("Down {w} in {n} days."):wc.d>0?t("Up {w} in {n} days."):t("The same as {n} days ago.")).replace("{w}",fmtW(Math.abs(wc.d))).replace("{n}",wc.days);
-    var tw=tr&&usesFood()?[tr.status==="ok"?"ok":tr.status==="wrong"?"bad":"warn",trendSays(tr)]:null;
+    var tw=tr&&usesFood()?[tr.status==="ok"||tr.status==="ahead"?"ok":tr.status==="wrong"?"bad":"warn",trendSays(tr)]:null;
     scard(t("Weight"),tw?tw[0]:"none",'<b>'+toDisp(wc.cur.weight)+'</b> '+esc(wUnit()),
       (ch?ch+" ":"")+(tw?t(tw[1]):t("A few more weigh-ins over two weeks show your trend.")));}
   /* Strength: the most trained lifts' estimated maxes over the month. */
@@ -88,4 +95,4 @@ function simpleFacts(){
     rec.map(function(L){return exName(L.name)+" "+(L.w?fmtW(L.w)+" × "+L.reps:L.reps+" "+t("reps"));}).join(" · "));
   return h;}
 
-export {OPL_NAME, simpleFacts, TREND, trendSays};
+export {OPL_NAME, simpleFacts, TREND, trendSays, trendWord};

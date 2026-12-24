@@ -1973,6 +1973,8 @@ var AR={"Planned too, not logged: {d}": "كان مخططًا أيضًا ولم �
 "Open this day in Food": "افتح هذا اليوم في التغذية",
 "Paste a backup. This replaces everything currently in the app.": "الصق نسخة احتياطية. يحل هذا محل كل ما في التطبيق حاليًا.",
 "Primary": "أساسية",
+"Behind the date you planned. Coach shows what would change it.": "متأخر عن الموعد المخطط. الكوتش يعرض لك ما يغيّره.",
+"Ahead of the date you planned.": "متقدم على الموعد المخطط.",
 "Either": "الاتنين",
 "Muscle role": "دور العضلة",
 "Only part of the exercise library is available.": "جزء فقط من مكتبة التمارين متاح.",
