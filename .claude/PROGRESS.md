@@ -50,6 +50,14 @@ NOT been judged yet. The face uses MakeHuman's CC0 face targets (`face_t.py`). K
 middle of the back, dashed rib lines, highlight stops short of the rear shoulder. Muscle outlines still come from the share-alike
 set and must be replaced before release. The six poses are still not redone with this man.
 
+**24 Dec, third round.** Owner: no brown lines between the muscles, better forearms, more symmetry. The skin now carries no
+paint between muscles, only form; the working muscle keeps its fibres, which run to its insertion. Left is the exact mirror of
+right, at rest and standing (`sym.py`; `girth.py` measures it). Forearm 33.5 to 37.7 cm against a 43.1 cm arm, above the knee 52.8
+to 48.4 against a 69.7 cm thigh. New brief for the judges (the look changed), so scores do not compare exactly with earlier rounds:
+75/72/72, then 77/72/66 (Opus/Sonnet/Haiku). Opus passes him as the base, on condition of a shorter red shoulder; Sonnet and Haiku
+do not. After that round the last crease colour was removed, the red shortened and the moustache closed; not scored again. Open:
+hands, back muscles less distinct than the front, hairline and nape, knees and calves, share-alike muscle outlines, six poses.
+
 ## Figure studio: exercise stills (draft, nothing in the app)
 Six movements posed again from start and end photographs (lateral raise, pulldown, bench press, curl, shoulder press,
 deadlift). New look: a grey figure, one red for the working muscles, no pattern behind. Animation waits for the look to be

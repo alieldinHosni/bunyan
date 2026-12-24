@@ -201,4 +201,4 @@ def master():   # the neutral pose: weight on both feet, arms hanging, palms to 
     for k in K:
         if 'finger' in k:continue
         for e in(0,1):c.append([*((M[I(k)]@np.r_[J[k][e],1])[:3]).tolist(),.12 if k in('head','root','spine02') else .07])
-    x.update(frames=[dict(M=np.round(M.transpose(0,2,1).reshape(-1),5).tolist(),s=[],b=c)],hl={},hem=.42,at=16,logo=.10,cam=dict(yaw=0,pitch=3));json.dump(x,open('js/Master.json','w'))
+    x.update(frames=[dict(M=np.round(M.transpose(0,2,1).reshape(-1),5).tolist(),s=[],b=c)],hl={},hem=.42,at=12,logo=.10,cam=dict(yaw=0,pitch=3));json.dump(x,open('js/Master.json','w'))

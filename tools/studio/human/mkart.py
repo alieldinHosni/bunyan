@@ -677,7 +677,7 @@ r("    for _s,_z in(('.L',1),('.R',-1)):\n        _a,_e,_w=","""    _y,_z=V0[:,1
     # the knee: its cap, the hollows beside it, the tendon below, the teardrop of the inner thigh above
     for _s,_sg in(('.L',1),('.R',-1)):
         _kn=np.array(J['lowerleg01'+_s][0]);_lg=(V0[:,2]*_sg>0)&(abs(_y-_kn[1])<.16)&(V0[:,0]>_kn[0]);_rz=(V0[:,2]-_kn[2])*_sg;_ry=_y-_kn[1];_fr=_lg*s01(.005,.035,V0[:,0]-_kn[0])
-        _dd+=1.75*_fr*(.0042*np.exp(-((_rz/.021)**2+((_ry-.012)/.025)**2)**1.6)-.0030*(np.exp(-(((_rz-.034)/.011)**2+((_ry-.006)/.030)**2))+np.exp(-(((_rz+.034)/.011)**2+((_ry-.006)/.030)**2)))+.0022*np.exp(-((_rz/.011)**2+((_ry+.052)/.022)**2))+.0055*np.exp(-(((_rz+.036)/.020)**2+((_ry-.075)/.032)**2))+.0035*np.exp(-(((_rz-.038)/.020)**2+((_ry-.105)/.040)**2))-.0022*np.exp(-((_rz/.024)**2+((_ry-.052)/.010)**2)))
+        _dd+=2.3*_fr*(.0042*np.exp(-((_rz/.021)**2+((_ry-.012)/.025)**2)**1.6)-.0030*(np.exp(-(((_rz-.034)/.011)**2+((_ry-.006)/.030)**2))+np.exp(-(((_rz+.034)/.011)**2+((_ry-.006)/.030)**2)))+.0022*np.exp(-((_rz/.011)**2+((_ry+.052)/.022)**2))+.0055*np.exp(-(((_rz+.036)/.020)**2+((_ry-.075)/.032)**2))+.0035*np.exp(-(((_rz-.038)/.020)**2+((_ry-.105)/.040)**2))-.0022*np.exp(-((_rz/.024)**2+((_ry-.052)/.010)**2)))
     V0=V0+N0*_dd[:,None]
     for _s,_z in(('.L',1),('.R',-1)):
         _a,_e,_w=""")
@@ -710,5 +710,22 @@ r("    sys.path.insert(0,'../mhr');import bind as _bd","""    # neck to shoulder
             d_=d_/np.linalg.norm(d_);q_=V0[_sl&(abs((V0-c_)@d_)<.004)];q_=q_[np.linalg.norm(q_-c_,axis=1)<r_];m_=(q_.max(0)+q_.min(0))/2-c_;return m_-(m_@d_)*d_
         _oe,_ow=_off(_E,_W-_E,.09),_off(_W,_K-_W,.06);print('arm flesh off its bones by mm: elbow',(_oe*1000).round(0),'wrist',(_ow*1000).round(0))
         _dA=(_E-_A)/np.linalg.norm(_E-_A);_dF=(_W-_E)/np.linalg.norm(_W-_E);_dH=(_K-_W)/np.linalg.norm(_K-_W);_tu=(V0-_E)@_dA;_tf=((V0-_E)@_dF)/np.linalg.norm(_W-_E);_th=((V0-_W)@_dH)/np.linalg.norm(_K-_W)
-        _we=s01(-.17,-.01,_tu)*(1-s01(.0,1.,_tf));_wk=s01(0.,1.,_tf)*(1-s01(.1,1.0,_th));_sd=np.clip(sm(np.clip(armw,0,1)*(V0[:,2]*_z>0),8),0,1);V0=V0-((_we*_sd)[:,None]*_oe+(_wk*_sd)[:,None]*_ow*.35)""")
+        _we=s01(-.17,-.01,_tu)*(1-s01(.0,1.,_tf));_wk=s01(0.,1.,_tf)*(1-s01(.1,1.0,_th));_sd=np.clip(sm(np.clip(armw,0,1)*(V0[:,2]*_z>0),8),0,1);V0=V0-((_we*_sd)[:,None]*_oe+(_wk*_sd)[:,None]*_ow*.35)
+    # hand and forearm run into each other without a step
+    for _s,_z in(('l',1),('r',-1)):
+        _jw=lambda n_:_bd.U(_bd.s0[_bd.b.JN.index(_s+'_'+n_),:3]);_W,_K,_E=_jw('wrist'),_jw('middle1'),_jw('lowarm');_dh=(_K-_W)/np.linalg.norm(_K-_W);_t=(V0-_W)@_dh
+        _wr=np.clip(sm(s01(-.050,-.012,_t)*s01(.052,.018,_t)*(armw>.5)*(V0[:,2]*_z>0),6),0,1)[:,None]*.8;V0=V0*(1-_wr)+np.stack([sm(V0[:,_k],55) for _k in range(3)],1)*_wr
+    # the parts in balance: a forearm that swells below the elbow and runs fine to the wrist, a thigh that tapers to the knee, a high calf
+    def _turn(_a,_b,_side,_f,_ang=None):
+        _u=(_b-_a)/np.linalg.norm(_b-_a);_L=np.linalg.norm(_b-_a);_t=((V0-_a)@_u)/_L;_o=V0-_a-((V0-_a)@_u)[:,None]*_u;_k=_f(_t)
+        if _ang is not None:_n=_o/(np.linalg.norm(_o,axis=1,keepdims=True)+1e-9);_k=_k*_ang(_n)
+        return _o*(_k*_side)[:,None]
+    _bp=lambda t,c,l,r:np.exp(-((t-c)/np.where(t<c,l,r))**2)
+    for _s,_sg in(('.L',1),('.R',-1)):
+        _j=lambda n_:np.array(J[n_+_s][0]);_as=np.clip(sm(((armw>.5)&(V0[:,2]*_sg>0)).astype(float),8),0,1);_ls=np.clip(sm(((armw<.05)&(V0[:,2]*_sg>0)).astype(float),6),0,1)
+        V0=V0+_turn(_j('lowerarm01'),_j('wrist'),_as,lambda t:.125*_bp(t,.22,.17,.27)-.050*_bp(t,.74,.14,.16),lambda n_:1+.35*n_[:,0])                       # forearm, fullest on the thumb side
+        V0=V0+_turn(_j('upperleg01'),_j('lowerleg01'),_ls,lambda t:.045*_bp(t,.52,.20,.14)-.115*_bp(t,.92,.15,.10),lambda n_:1+.30*n_[:,2]*_sg)   # thigh: sweep outside, taper to the knee
+        V0=V0+_turn(_j('lowerleg01'),_j('foot'),_ls,lambda t:-.085*_bp(t,.05,.10,.10)-.055*_bp(t,.60,.16,.25)*(t<1.05),None)
+    # left is the mirror of right
+    from scipy.spatial import cKDTree as _KT;_vb=np.load('body_hd.npz')['V'].astype(float);_jm=_KT(_vb).query(_vb*[1,1,-1])[1];V0=.5*(V0+V0[_jm]*[1,1,-1])""")
 open('art.py','w').write(s)
