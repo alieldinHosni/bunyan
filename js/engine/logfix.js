@@ -13,7 +13,7 @@
    {changed, sessions, undo}: the number of sets changed, the sessions to save, and a
    way to put them back (returning the sessions to save again). The
    version is set either way (db.logFixV), so this runs once. */
-import {exRec, EXDB, exIdOf, LIB, muscleOf, pairOfDumbbells} from "../data/exercises.js";
+import {exRec, EXDB, exerciseLibraryReady, exIdOf, LIB, muscleOf, pairOfDumbbells} from "../data/exercises.js";
 import {matchExercise} from "./splitparse.js";
 import {bodyAtIn} from "./lifts.js";
 import {num} from "../util.js";
@@ -24,7 +24,7 @@ import {num} from "../util.js";
 var LOGFIX_V=2;
 function bwExercise(name){var v=exRec(name);return !!(v&&v.e==="Bodyweight");}
 function fixBodyweightLogs(db){
-  if(!db||num(db.logFixV)>=LOGFIX_V||!EXDB)return null;
+  if(!db||num(db.logFixV)>=LOGFIX_V||!exerciseLibraryReady())return null;
   db.logFixV=LOGFIX_V;
   var log={body:db.body,weight:db.profile&&db.profile.weight},was=[],touched=[];
   (db.sessions||[]).forEach(function(s,si){
@@ -78,7 +78,7 @@ function convertDbLoads(db,to){
    adoptLibrary(db) → {names:[[own, library]], sessions, undo}. */
 function adoptLibrary(db){
   var out={names:[],sessions:[],undo:null};
-  if(!db||!EXDB||!Array.isArray(db.myEx)||!db.myEx.length)return out;
+  if(!db||!exerciseLibraryReady()||!Array.isArray(db.myEx)||!db.myEx.length)return out;
   var keep={};(db.keepOwn||[]).forEach(function(n){keep[String(n).toLowerCase()]=1;});
   var map={};
   db.myEx.forEach(function(m){

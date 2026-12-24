@@ -10,7 +10,7 @@ import {register as profileTaps} from "./ui/handlers/profile.js";
 import {register as cloudTaps} from "./ui/handlers/cloud.js";
 import {pushCommit} from "./engine/cloud.js";
 import * as W from "./ui/workout.js";
-import {initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, saveSession, startupNote, storageKey} from "./state.js";
+import {initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, startupNote, storageKey} from "./state.js";
 import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkoutState, setBeeped, setLastTick, syncViewport, syncWorkoutState, settleTabs, tap, toast, V} from "./ui/view.js";
 import {closeSheet, openSheet, syncDraft} from "./ui/actions.js";
 import {decodePlan} from "./engine/planshare.js";
@@ -31,9 +31,9 @@ import {initSheetDrag} from "./ui/sheetdrag.js";
 import {initChatGest} from "./ui/chatgest.js";
 import {initKeyboard} from "./ui/keyboard.js";
 import {initKeypad} from "./ui/keypad.js";
-import {loadExDB, reconcileExercises, useUserData} from "./data/exercises.js";
+import {loadExDB, useUserData} from "./data/exercises.js";
 import {mmss, paintOver, paintRest, sessionClock} from "./ui/views/session.js";
-import {fixLogsNow, moveRow, requestCloseSheet, retargetNow} from "./ui/handlers/common.js";
+import {applyExReconcile, fixLogsNow, moveRow, requestCloseSheet, retargetNow} from "./ui/handlers/common.js";
 import {onChange, onInput, onKeydown} from "./ui/handlers/fields.js";
 import {render, syncKeyboard} from "./ui/render.js";
 import {vTrain} from "./ui/views/train.js";
@@ -199,15 +199,6 @@ function liftSplash(){var de=document.documentElement;if(!de.classList.contains(
   var tc=document.querySelector('meta[name="theme-color"]'),bg=getComputedStyle(de).getPropertyValue("--bg").trim();
   if(tc&&bg)tc.setAttribute("content",bg);}
 
-/* Ids and names agree once both the library and the history have arrived; run on
-   each of the two callbacks, whichever lands last does the work. A rename in the
-   library is persisted only for the sessions it actually touched. */
-function applyExReconcile(){
-  var r=reconcileExercises(S);
-  if(r.plansChanged)saveDB();
-  r.changedSessions.forEach(function(s){saveSession(s);});
-}
-
 /* Boot. Nothing above ran on import, so this is the whole startup sequence
    in the order it actually happens. */
 /* The taps the app answers, registered first, in the order their branches are tried
@@ -225,7 +216,9 @@ useUserData(function(){return S;});
    profile being left (state.js calls this rather than reaching into the view). */
 onProfileSwitch(function(){
   applySky(true);
+  resetNav();
   V.tab=homeTab();V.train="days";V.logIdx=0;
+  V.exm="All";V.exe="All";V.exkind="All";V.exrole="primary";V.exq="";V.exd=null;V.exw="all";V.exeOpen=false;V.libFav=null;
   V.restEnd=0;V.restPaused=false;V.restDone=false;V.justLogged=null;V.askDel=null;
   restoreWorkoutState();W.resumeHold();
   retargetNow();});

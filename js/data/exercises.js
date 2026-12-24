@@ -70,6 +70,17 @@ function libraryKind(l){
   if(MINE[n]&&MINE[n].k==="timed")return "Other";
   return "Strength";
 }
+/* Browse only: the catalogue's listed roles, not secondaryOf's inferred coaching
+   helpers. An absent secondary list is unknown/not listed, never a positive match. */
+function libraryMuscleRole(l,m){
+  if(l[1]===m)return "primary";
+  return Array.isArray(l[6])&&l[6].indexOf(m)>=0?"secondary":null;
+}
+function libraryMatchesMuscle(l,m,role){
+  if(m==="All")return true;
+  var r=libraryMuscleRole(l,m);
+  return role==="either"?r!==null:r===(role==="secondary"?"secondary":"primary");
+}
 /* ---- stable identity --------------------------------------------------------
    History and plans used to know an exercise only by its display name, so renaming
    one in exercises.json would have orphaned every set ever logged on it. Each
@@ -100,7 +111,7 @@ function nameOfExId(id){
    names actually changed, so the caller can persist just those; filled-in ids ride
    along on each record's next ordinary save. */
 function reconcileExercises(state){
-  if(!EXDB||!state)return {changedSessions:[],plansChanged:false};
+  if(!exerciseLibraryReady()||!state)return {changedSessions:[],plansChanged:false};
   buildIds();
   var changed=[],plans=false;
   function fix(e,onRename){
@@ -184,16 +195,30 @@ function difficultyOf(n){
   if(isCompound(n)&&/Barbell|Deadlift|Squat|Bench|Overhead Press|Row|Clean/i.test(n))return "Intermediate";
   if(EASY.test(n))return "Beginner";
   return "Intermediate";}
-var EXDB=null, EXDB_TRIED=false;
+var EXDB=null, EXDB_READY=false, EXDB_PENDING=null;
 var IMG_BASE="https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
 var EXINS=null;
+function exerciseLibraryReady(){return EXDB_READY;}
 function loadExDB(cb){
-  if(EXDB){cb&&cb();return;}
-  if(EXDB_TRIED){cb&&cb();return;}
-  EXDB_TRIED=true;
-  fetch("exercises.json").then(function(r){return r.json();})
-    .then(function(j){EXDB=j;Object.keys(EXTRA).forEach(function(n){if(!EXDB[n])EXDB[n]=EXTRA[n];});buildLIB();cb&&cb();})
-    .catch(function(){EXDB=Object.assign({},EXTRA);buildLIB();cb&&cb();});
+  if(EXDB_READY){cb&&cb();return;}
+  /* Imports, an interrupted workout and boot-time log reconciliation all need the
+     same catalogue. Wait for one request rather than handing early callers no data.
+     A later request may retry a failed download, including after coming back online. */
+  if(!EXDB_PENDING){
+    EXDB_PENDING=Promise.resolve().then(function(){return fetch("exercises.json");})
+      .then(function(r){if(r.ok===false)throw Error("Exercise library unavailable");return r.json();})
+      .then(function(j){
+        if(!j||Array.isArray(j)||typeof j!=="object"||!Object.keys(j).length||
+          Object.keys(j).some(function(n){var v=j[n];return !v||typeof v.m!=="string"||typeof v.e!=="string";}))
+          throw Error("Invalid exercise library");
+        EXDB=j;Object.keys(EXTRA).forEach(function(n){if(!EXDB[n])EXDB[n]=EXTRA[n];});
+        buildLIB();EXDB_READY=true;
+      }).catch(function(){EXDB=Object.assign({},EXTRA);buildLIB();})
+      .finally(function(){EXDB_PENDING=null;});
+  }
+  /* Consumer failures are separate from fetch failures: never discard a successfully
+     loaded catalogue or invoke a callback twice because the callback itself threw. */
+  return EXDB_PENDING.then(function(){if(cb)cb();});
 }
 function loadInstructions(cb){
   if(EXINS){cb();return;}
@@ -400,7 +425,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

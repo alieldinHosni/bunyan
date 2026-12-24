@@ -6,12 +6,12 @@
 import {usesFood} from "../../engine/feat.js";
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
-import {exBar, kindRail, muscleRail} from "../exfilters.js";
+import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
 import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
-import {HEART, alsoKnown, empty, EQUIP, LIB, libraryKind, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
+import {HEART, alsoKnown, empty, EQUIP, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
 import {bodySvg, bodyView, onMap} from "../../data/bodymap.js";
 import {GOALS} from "../../data/goals.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
@@ -871,16 +871,23 @@ function libSearch(){
    +'value="'+esc(V.exq)+'" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"'
    +' aria-label="'+t("Search exercises, muscles, gear")+'">'
    +(V.exq?'<button class="libq-x" data-clearexq="1" aria-label="'+t("Clear")+'">✕</button>':'')+'</div>';}
+/* Secondary-only results show the actual primary target as well as why they matched. */
+function libraryRoleLabel(l){
+  if(V.exm==="All"||V.exrole==="primary")return esc(tm(l[1]));
+  var r=libraryMuscleRole(l,V.exm);
+  return r==="secondary"?esc(tm(l[1]).trim()+" · "+t("Secondary")+": "+tm(V.exm).trim()):esc(t("Primary")+": "+tm(l[1]).trim());
+}
 function libBody(){
+  if(!EXDB)return '<p class="sub" role="status">'+esc(t("Loading…"))+'</p>';
   var q=V.exq.trim().toLowerCase();
   /* Which exercises (owner, 19 Dec): all of them, the ones done before, or the favourites. */
-  var exw=V.exw==="done"||V.exw==="favs"?V.exw:"all",done={};
+  var exw=V.exw==="done"||V.exw==="favs"?V.exw:"all",done=Object.create(null),favs=new Set(S.favs);
   if(exw==="done")(S.sessions||[]).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)done[e.name]=1;});});
   /* Token matching, as the picker sheet and the food search do: "incline db" finds
      "Dumbbell Incline Bench Press" in any word order. */
   var list=LIB.filter(function(l){
-    return (exw==="all"||(exw==="done"?done[l[0]]:S.favs.indexOf(l[0])>=0))
-        && (V.exm==="All"||l[1]===V.exm)
+    return (exw==="all"||(exw==="done"?done[l[0]]:favs.has(l[0])))
+        && libraryMatchesMuscle(l,V.exm,V.exrole)
         && (V.exe==="All"||l[2]===V.exe)
         && (V.exkind==="All"||libraryKind(l)===V.exkind)
         && (!V.exd||l[4]===V.exd)
@@ -892,7 +899,7 @@ function libBody(){
   (SP&&SP.days||[]).forEach(function(d){d.ex.forEach(function(e){if(!isActivity(e.name)&&inP.indexOf(e.name)<0)inP.push(e.name);});});
   /* The starred come first as they were when this list was opened: starring one leaves it
      where it is, under the finger (3.79). */
-  var lk=[exw,V.exm,V.exe,V.exkind,V.exd||"",V.exq||""].join("|");if(!V.libFav||V.libFav.k!==lk)V.libFav={k:lk,f:S.favs.slice()};var fav0=V.libFav.f;
+  var lk=[exw,V.exm,V.exrole,V.exe,V.exkind,V.exd||"",V.exq||""].join("|");if(!V.libFav||V.libFav.k!==lk)V.libFav={k:lk,f:S.favs.slice()};var fav0=V.libFav.f;
   var starred=new Set(fav0),planned=new Set(inP);
   var rk=function(n){return (starred.has(n)?8:0)+(did[n]?4:0)+(planned.has(n)?3:0)+(fam[n]?2:0);};
   list=list.map(function(l,i){return [l,rk(l[0]),i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).map(function(x){return x[0];});
@@ -900,7 +907,10 @@ function libBody(){
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
   /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
-  h+=kindRail()+muscleRail(true)+exBar(true);
+  if(EXDB&&!exerciseLibraryReady())h+='<div class="card" data-k="libpartial"><p class="sub">'+esc(t("Only part of the exercise library is available."))+'</p><button class="btn g sm" data-exretry="1">'+esc(t("Try again"))+'</button></div>';
+  h+=kindRail()+muscleRail(true)+muscleRoleRail();
+  if(V.exm!=="All"&&V.exrole!=="primary")h+='<p class="sub" data-k="exrole-note">'+esc(t("Secondary matches use listed muscles only."))+'</p>';
+  h+=exBar(true);
   if(!plain)h+='<div class="libfilters" data-k="exclear"><button class="pill" data-clearexfilters="1">'+esc(t("Reset"))+'</button></div>';
   if(plain&&inP.length)h+='<div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
     +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
@@ -912,15 +922,15 @@ function libBody(){
        Keyed, so a filter change swaps whole rows rather than rewriting each one in
        place — which showed the last exercise's photo under the new name until the
        new one arrived. */
-    var n=shown("lib",[exw,V.exm,V.exe,V.exkind,V.exd||"",q].join("|"),40);
+    var n=shown("lib",[exw,V.exm,V.exrole,V.exe,V.exkind,V.exd||"",q].join("|"),40);
     /* As a grid (3.66, the reference's cards): the picture large, the name and muscle
        under it, a heart of its own. The choice is kept with the profile's settings. */
     if(!(S.prefs&&S.prefs.exgrid===false)){
       h=h.replace(/<div class="card tdays" data-k="exrows">$/,'<div class="exgrid" data-k="exgrid">');
-      list.slice(0,n).forEach(function(l,li){var fv=S.favs.indexOf(l[0])>=0;
+      list.slice(0,n).forEach(function(l,li){var fv=favs.has(l[0]);
         h+='<div class="excard" data-k="lg:'+esc(l[0])+'"><button class="excard-m" data-exdetail="'+esc(l[0])+'">'
          +'<span class="excard-p">'+thumb(l[0],150,li<8)+'</span>'
-         +'<span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+tm(l[1])+'</span></button>'
+         +'<span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+libraryRoleLabel(l)+'</span></button>'
          +'<button class="excard-f'+(fv?" a":"")+'" data-fav="'+esc(l[0])+'" aria-pressed="'+fv+'" aria-label="'+esc(t(fv?"Remove from favourites":"Add to favourites"))+'">'
          +HEART+'</button></div>';});
     }
@@ -928,13 +938,13 @@ function libBody(){
       /* The first rows' pictures come with the page (a phone shows about ten). */
       h+='<button class="trow libtrow" data-k="lib:'+esc(l[0])+'" data-exdetail="'+esc(l[0])+'">'+thumb(l[0],52,li<12)
        +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span>'
-       +'<span class="trow-s">'+tm(l[1])+(l[2]==="Other"&&(l[1]==="Cardio"||l[1]==="Sports")?'':' \u00b7 <b>'+t(l[2])+'</b>')+'</span></span>'
+       +'<span class="trow-s">'+libraryRoleLabel(l)+(l[2]==="Other"&&(l[1]==="Cardio"||l[1]==="Sports")?'':' \u00b7 <b>'+t(l[2])+'</b>')+'</span></span>'
        +'<span class="ico ico-chev" aria-hidden="true"></span></button>';});
     h+='</div>';
     if(list.length>n)h+='<button class="btn d sm libmore" data-more="lib" data-step="40">'+t("Show more")+'</button>';}
   if(!list.length)h+=empty("search",
     q?t("Nothing matches")+" “"+esc(V.exq)+"”":t("Nothing matches those filters"),
-    t("Your gym may call it something else, or it may not be in the library at all."),
+    V.exm!=="All"&&V.exrole!=="primary"?t("Try another muscle role or clear a filter."):t("Your gym may call it something else, or it may not be in the library at all."),
     '<button class="btn" data-customex="1">'+t("Add it yourself")+'</button>');
   return h;}
 
@@ -942,7 +952,7 @@ function vLibrary(){
   var h=backBar();
   h+='<div class="libhero">'+markArt("libhero-art")
    +'<div class="libhead"><div><span class="shk">'+t("Training")+'</span><h1>'+t("Exercise Library")+'</h1>'
-   +'<p class="sub">'+fmtN(LIB.length)+' '+t("exercises")+'</p></div>'
+   +'<p class="sub">'+(EXDB?fmtN(LIB.length)+' '+t("exercises"):t("Loading…"))+'</p></div>'
    +'<button class="icobtn" data-train="favs" aria-label="'+t("Favourites")
    +(S.favs.length?' ('+S.favs.length+')':'')+'">'
    +'<span class="ico ico-heart" aria-hidden="true"></span></button></div>'

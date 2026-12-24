@@ -1,4 +1,4 @@
-import {LIB, LIB_KINDS, libraryKind} from "../exercises.js";
+import {LIB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole} from "../exercises.js";
 import {actWorks} from "../activities.js";
 import {loadOf, readiness} from "../../coach/recovery.js";
 import {isActivity} from "../activities.js";
@@ -11,6 +11,17 @@ function run(t){
     "browse groups distinguish strength, stretching, jumping, sports and classes");
   t.eq(LIB.filter(l=>!LIB_KINDS.includes(libraryKind(l))).map(l=>l[0]),[],"every library exercise belongs to a browse category");
   t.eq(LIB.filter(l=>l[5]==="Mobility"&&libraryKind(l)!=="Mobility").map(l=>l[0]),[],"explicit mobility entries stay in mobility");
+  const pull=LIB.find(l=>l[0]==="Pullups"),press=LIB.find(l=>l[0]==="Incline Dumbbell Press");
+  t.eq([libraryMuscleRole(pull,"Back"),libraryMuscleRole(pull,"Biceps"),libraryMuscleRole(press,"Triceps")],["primary","secondary","secondary"],"primary and secondary are the listed exercise-specific roles");
+  t.eq(["primary","secondary","either"].map(r=>libraryMatchesMuscle(pull,"Biceps",r)),[false,true,true],"assisting exercise is discoverable without changing its main target");
+  t.eq(["primary","secondary","either"].map(r=>libraryMatchesMuscle(pull,"Back",r)),[true,false,true],"primary is not also counted as assisting");
+  const missing=["Unlisted","Shoulders","Dumbbell",0,"","Isolation",[]];
+  t.eq([libraryMuscleRole(missing,"Traps"),libraryMatchesMuscle(missing,"Back","either"),libraryMatchesMuscle(missing,"All","secondary")],[null,false,true],"no heuristic secondary matches and All never filters by role");
+  const custom=["Own","Core","Other",0,"","",["Glutes"]];
+  t.eq(libraryMatchesMuscle(custom,"Glutes","secondary"),true,"explicit custom exercise helpers work");
+  t.eq(LIB.filter(l=>libraryMatchesMuscle(l,"Biceps","either")).length,
+    LIB.filter(l=>libraryMatchesMuscle(l,"Biceps","primary")).length+LIB.filter(l=>libraryMatchesMuscle(l,"Biceps","secondary")).length,"either is the disjoint union of listed roles");
+
 
   t.eq(["Padel","Tennis","Squash","Badminton","Table Tennis"].map(function(n){return (actWorks(n)||{}).Forearms;}),[.5,.5,.5,.5,.5],"racket sports work the forearm");
   t.eq([(actWorks("Handball")||{}).Shoulders,(actWorks("Football")||{}).Shoulders],[.5,undefined],"handball works the shoulder, football does not");

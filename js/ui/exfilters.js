@@ -17,7 +17,7 @@ import {gearArt} from "../data/gearart.js";
 import {muscleStatus} from "../engine/recovery.js";
 import {S, split} from "../state.js";
 import {esc, today} from "../util.js";
-import {V} from "./view.js";
+import {seg, V} from "./view.js";
 
 /* Which figure, and which half of it, shows a muscle best. */
 var MFRAME={Chest:["f","upper"],Back:["b","upper"],Shoulders:["f","upper"],Biceps:["f","upper"],Triceps:["b","upper"],
@@ -77,4 +77,11 @@ function kindRail(){
       return '<button class="pill'+(on?" a":"")+'" data-exkind="'+k+'" aria-pressed="'+on+'">'+esc(t(k))+'</button>';
     }).join("")+'</div>';
 }
-export {exBar, kindRail, muscleFig, muscleRail, readyMap, MFRAME};
+/* Only a selected muscle has a role; the add/swap picker retains its primary-only
+   matching and never shows this control. */
+function muscleRoleRail(){
+  if(V.exm==="All")return "";
+  return seg({items:[["primary",t("Primary")],["secondary",t("Secondary")],["either",t("Either")]],
+    value:V.exrole,attr:"exrole",label:t("Muscle role"),soft:true});
+}
+export {exBar, kindRail, muscleFig, muscleRail, muscleRoleRail, readyMap, MFRAME};
