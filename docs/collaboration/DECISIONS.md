@@ -26,6 +26,7 @@ Settled matters. Do not reopen one without a new fact. Add a row in the pull req
 | 22 Dec 2026 | Arabic as an Arab gym speaks it, from no single country |
 | 22 Dec 2026 | What is tapped stays under the finger. Nothing jumps, flashes or bounces |
 | 22 Dec 2026 | A routine is a day of the program, not a separate idea |
+| 24 Dec 2026 | Pages are as simple as possible: one purpose, one main action. What is removed moves behind one tap |
 | 24 Dec 2026 | Training only, food only, or both |
 | Dec 2026 | Exercise pictures are stills, not videos, with one consistent athlete |
 

@@ -17,6 +17,8 @@ It should feel like:
 - **Honest.** Estimates look like estimates. No fake praise.
 - **Ours.** The horse and sword, the brick, the owner's colours. Arabic is a first language here, not a translation.
 
+**The first rule: as simple as possible** (owner, 24 December 2026). A page has one purpose and one main action. When unsure, leave it out. What is removed from a page moves behind one tap; it is not squeezed back in as a small line. This rule beats every idea listed below.
+
 **The test for every screen:** could a first-time gym-goer use it without help, and would an experienced lifter still respect it?
 
 ## What must stay
@@ -31,7 +33,8 @@ Four tabs; the logo file `mark.png`; the owner's colours in three palettes, dark
 - **My program:** up to three notices come before the actual days. Rest days take as much room as they do information.
 - **Programs:** the 13 covers are nearly the same dark blue picture; you cannot tell them apart.
 - **Exercise page:** the picture is small; the muscles and steps are what people come for.
-- *Ideas to explore:* today's exercises as a strip of pictures; a preview of the workout before starting; covers that show what each program is for.
+- **Direction the owner is working from:** one large picture, the workout's name, one button, then Preview, Change, My program and Quick log. Nothing else. Weight, steps, cardio and sport live in Quick log; food lives in Food.
+- *Ideas for My program and Programs:* covers that show what each program is for.
 
 ### 2. Workout ([screens](screens/2-workout.webp)): the most important page
 - The logging card is strong: big figures, clear button. Protect that.
