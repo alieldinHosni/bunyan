@@ -18,10 +18,13 @@ owner: the master character, and how his own likeness is made (needs a face scan
 
 ## Figure studio: six finished stills for approval (draft, nothing in the app)
 Bodyweight Squat, Incline Dumbbell Press, Pullups, Pushups, 3/4 Sit-Up, Single-Leg Calf Raise. Natural skin, short hair
-without a fade, draped cloth shorts with the mark, plain court sneakers, red only on skin. Three other Claude judges, five
-rounds, Lyfta fixed at 85: a separate Opus 68, 74, 74, 76; Sonnet 52, 58, 62, 63, 58; Haiku 28, 55, 62, 62, 62. The 99 the
-owner asked for is not reached. Open: face and eyes, split of the muscle heads, hands, shoe detail; the dimmed heart is hard
-to see on a white picture.
+without a fade, draped cloth shorts with the mark, plain court sneakers, red only on skin. Three other Claude judges, eight
+rounds, Lyfta fixed at 85: a separate Opus 68, 74, 74, 76, 72, 73, 74; Sonnet 52, 58, 62, 63, 58, 63, 64, 61; Haiku 28, 55,
+62, 62, 62, 62, 68, 64. The 99 the owner asked for is not reached and the scores have levelled off. After round eight the
+push-up body line was corrected and loose hairs removed; that last set is not scored. Fixed in these rounds: a pale ring round
+every figure (resize filter), the sit-up arm, shoe bend, step position, pull-up frame, brows, hair. Open: muscle heads drawn
+more like the reference (calf, quads, chest), hands, a trainer's check of technique, share-alike muscle outlines to replace
+before release, the dimmed heart on white pictures.
 
 ## Figure studio: exercise stills (draft, nothing in the app)
 Six movements posed again from start and end photographs (lateral raise, pulldown, bench press, curl, shoulder press,

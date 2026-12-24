@@ -554,7 +554,7 @@ for i in fi:""")
 open('art.py','w').write(s)
 s=open('art.py').read()
 r("    V0=V0+N0*_gr[:,None]\n","""    _trk=np.clip(1-armw*4,0,1);_rel=sm(np.load('relief.npy').astype(float),9);_tor=sm(((V0[:,1]>1.0)&(V0[:,1]<1.42)).astype(float)*_trk,12)
-    _hand=sm(np.clip(sum(W[:,i] for i,k in enumerate(KEEP) if k.startswith(('wrist','finger','metac','head','neck03','foot')))*1.5,0,1),6);_gr+=_rel*(.45+.95*_tor)*(1-_hand)                                   # the true relief of the muscles, strongest on the trunk
+    _hand=sm(np.clip(sum(W[:,i] for i,k in enumerate(KEEP) if k.startswith(('wrist','finger','metac','head','neck03','foot')))*1.5,0,1),6);_gr+=_rel*(.55+1.25*_tor)*(1-_hand)                                   # the true relief of the muscles, strongest on the trunk
     _nz=abs(N0[:,2]);_gr-=sm(np.exp(-((V0[:,1]-1.135)/.062)**2)*_trk,16)*(.002+.009*_nz)   # a drawn-in waist, from the sides
     _y,_z=V0[:,1],abs(V0[:,2]);_fr=s01(.0,.04,V0[:,0]-.02)*_trk;_c1=s01(.004,.014,_z)*s01(.076,.056,_z);_row=np.zeros(len(V0))
     for _a,_b in((1.276,1.342),(1.206,1.270),(1.094,1.198),(1.020,1.082)):_q=_y+.12*_z;_row=np.maximum(_row,s01(_a,_a+.014,_q)*s01(_b,_b-.014,_q))
@@ -571,7 +571,7 @@ s=s[:i]+"fd=(.012 if 'HUM' in os.environ else np.interp(hc[:,0],[-.12,.02,.055,.
 open('art.py','w').write(s)
 
 s=open('art.py').read()
-r("lim=np.interp(hc[:,0],[-.12,-.06,-.02,.02,.045,.075,.1],[-.066,-.046,.004,.012,.046,.060,.064])","lim=np.interp(hc[:,0],[-.12,-.06,-.022,.000,.017,.027,.044,.078,.1],[-.070,-.050,.002,-.026,-.026,.020,.047,.061,.064]) if 'HUM' in os.environ else np.interp(hc[:,0],[-.12,-.06,-.02,.02,.045,.075,.1],[-.066,-.046,.004,.012,.046,.060,.064])")
+r("lim=np.interp(hc[:,0],[-.12,-.06,-.02,.02,.045,.075,.1],[-.066,-.046,.004,.012,.046,.060,.064])","lim=np.interp(hc[:,0],[-.12,-.060,-.046,-.034,-.004,.002,.015,.026,.044,.078,.1],[-.070,-.056,-.048,-.004,-.004,-.028,-.028,.020,.049,.064,.067]) if 'HUM' in os.environ else np.interp(hc[:,0],[-.12,-.06,-.02,.02,.045,.075,.1],[-.066,-.046,.004,.012,.046,.060,.064])")
 r("DD=hair**1.4*(.013+.0055*_hn)","DD=hair**1.4*((.0045+.001*_hn) if 'HUM' in os.environ else (.013+.0055*_hn))")
 r("/.0050)**2)*(1-s01(.022,.030,A_[:,2]))","/.0066)**2)*(1-s01(.026,.036,A_[:,2]))")
 open('art.py','w').write(s)
@@ -586,5 +586,23 @@ open('art.py','w').write(s)
 
 s=open('art.py').read()
 r("hair=np.clip((hc[:,1]-lim","_nl=np.zeros(len(V0));_hh=np.where(hw>.5)[0];from mathutils import noise as _no3,Vector as _V3;_nl[_hh]=[_no3.noise(_V3((a_*70,b_*70,c_*70))) for a_,b_,c_ in V0[_hh]];lim=lim+_nl*(.0045 if 'HUM' in os.environ else 0);hair=np.clip((hc[:,1]-lim")
-r("(hc[:,0]>-.058)&(hc[:,0]<.004))","(hc[:,0]>-.058)&(hc[:,0]<.012)&((abs(V0[:,2])-sm(abs(V0[:,2]),160))>.0016))")
+r("(hc[:,0]>-.058)&(hc[:,0]<.004))","(hc[:,0]>-.058)&(hc[:,0]<.012)&((abs(V0[:,2])-sm(abs(V0[:,2]),160))>.0042))")
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+r("lim=lim+_nl*(.0045 if 'HUM' in os.environ else 0)","lim=lim+(_nl*.0050+.011*np.exp(-((abs(V0[:,2])-.052)/.013)**2)*(hc[:,0]>.035) if 'HUM' in os.environ else 0)")
+r("beard=sm(np.clip(np.maximum(np.maximum(_mu,_jw)","beard=sm(np.clip(np.maximum(np.maximum(_mu*1.15,_jw)")
+i=s.index("beard=sm(");j=s.index("\n",i);ln=s[i:j];assert ln.rstrip().endswith(",3)"),ln[-60:];s=s[:i]+ln.rstrip()[:-3]+",11 if 'HUM' in os.environ else 3)"+s[j:]
+r("/.0046)**2)*s01(-.024,-.014,q[:,2])","/(.0036 if 'HUM' in os.environ else .0046))**2)*s01(-.024,-.014,q[:,2])")
+r("DD=hair**1.4*((.0045+.001*_hn) if","DD=hair**1.4*((.0022) if")
+# lids: the upper one rests on the iris, the lower one lifts a little
+r("    V0=V0+N0*_gr[:,None]\n","""    V0=V0+N0*_gr[:,None]
+    for _sg in(1,-1):
+        _c=ec*np.array([1,1,_sg]);_q=V0-_c;_f=s01(.002,.007,_q[:,0])*np.exp(-(_q[:,2]/.0125)**4);V0[:,1]-=_f*(.0029*np.exp(-((_q[:,1]-.0052)/.0030)**2));V0[:,1]+=_f*(.0008*np.exp(-((_q[:,1]+.0062)/.0028)**2))
+""")
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+r("+.12*np.clip(-q[:,2],0,1)" if "+.12*np.clip(-q[:,2],0,1)" in s else "-.12*np.clip(-q[:,2],0,1)-.0015)","-.12*np.clip(-q[:,2],0,1)-.0046)")
+r("/(.0036 if 'HUM' in os.environ else .0046))","/(.0047 if 'HUM' in os.environ else .0046))")
 open('art.py','w').write(s)
