@@ -38,7 +38,8 @@ Claude and ChatGPT build this app together. The owner is the product owner. This
 ## Finishing
 
 1. Test as [RELEASE](docs/collaboration/RELEASE.md) says. Report real results only: "not tested" is a good answer.
-2. In the same pull request, update STATUS and CHANGELOG, and add the reasoning at the **end** of `.claude/PROGRESS.md`. Add to DECISIONS if something was settled.
+2. In the same pull request, write the change under **Pending** in CHANGELOG, and the reasoning at the **end** of `.claude/PROGRESS.md`. Add to DECISIONS if something was settled.
+   Never write that a change is live before it is. Claude moves it to **Published**, and updates the live version in STATUS, after checking the live site.
 3. In the pull request, say: what changed, what was not tested, the effect on saved data, how to undo it. Add screenshots in English and Arabic for anything visible.
 4. Take the version number last. If another release took it, use the next one. Documents alone need no number.
 5. Leaving work unfinished? Write on the issue what is done, what is left and what you learned, and remove "Taken".

@@ -17,7 +17,7 @@ The only copy of these steps. Every release follows them, whoever makes it.
 | What publishes it | GitHub's own `pages build and deployment` workflow, on every push to `main` |
 | Time to publish | About 50–70 seconds |
 | Last deployment seen | `41415ba` (4.01), 24 December 2026, 22:17 UTC |
-| Branch protection on `main` | **Off** |
+| Branch protection on `main` | **Off.** Requiring the nine checks is recommended, and waits for the owner |
 | Beta or staging | **None exists** |
 
 **Does merging deploy? Yes, always.** The test workflow also runs on `main` but takes about 12 minutes, so a broken merge is live before its tests finish. The pull request's checks are the only gate, and nothing technical enforces them.
@@ -134,7 +134,8 @@ Stop if any critical test fails, or a data, security or compatibility risk is op
 - [ ] The live `js/version.js` and `sw.js` show the new number
 - [ ] Every file in `FILES` on the live site matches `main`
 - [ ] "Tests" on `main` ends green. If not, fix forward or roll back at once
-- [ ] `STATUS.md` and `CHANGELOG.md` are updated, and the owner is told what to look at
+- [ ] Then, in a small documents pull request or the next one: the entry moves from Pending to Published in `CHANGELOG.md`, and `STATUS.md` shows the new live version
+- [ ] The owner is told what to look at
 
 ---
 

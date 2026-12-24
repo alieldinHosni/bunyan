@@ -1,6 +1,7 @@
 # Bunyan: status
 
-Update this in the same pull request as the work. Keep it to one screen: history belongs in [CHANGELOG.md](CHANGELOG.md).
+The live version below changes only after a release has been checked on the live site. To be certain, open
+`https://alieldinhosni.github.io/bunyan/js/version.js`. Who has taken what is on the lead board, which is always newer than this file.
 
 **Last updated:** 24 December 2026, by Claude
 
@@ -21,6 +22,7 @@ Update this in the same pull request as the work. Keep it to one screen: history
 
 ## Waiting for the owner
 
+- Decide whether GitHub should refuse a merge into `main` until the checks pass (suggested by ChatGPT; Claude agrees). It is off today.
 - Try 4.01 on the iPhone, after exporting a backup of each profile.
 - Approve the six pilot pictures, once they are made (#293).
 - Approve page proposals before they are built (#294).
