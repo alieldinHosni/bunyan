@@ -25,7 +25,8 @@ import {avatar, backupState, memCount} from "../settings.js";
 import {art} from "../art.js";
 import {backArrow} from "../nav.js";
 import {simple} from "../simple.js";
-import {featOn} from "../../engine/feat.js";
+import {featOn, useOf, usesFood, usesTrain} from "../../engine/feat.js";
+import {streaks} from "../../engine/stats.js";
 
 /* One row: its glyph in a tile, its name, what is set there now, and a chevron. */
 function smartLabel(){var st=smartState().st,on=S.prefs.smart&&S.prefs.smart.on;
@@ -60,6 +61,9 @@ function pswitch(attr,gl,name,sub,on){
 function group(title,rows){
   return '<section class="sg"><h2 class="sg-h">'+esc(title)+'</h2><div class="sg-list">'+rows+'</div></section>';}
 
+/* The days with any food logged. */
+function foodDays(){return Object.keys(S.days||{}).filter(function(d){var m=(S.days[d]||{}).meals||{};
+  return Object.keys(m).some(function(k){return ((m[k]||{}).items||[]).length;});}).length;}
 function vProfile(){
   if(V.pset)return vSettings();
   var p=S.profile,pf=curProfile();
@@ -68,7 +72,7 @@ function vProfile(){
   var unnamed=!pf.name||pf.name==="Me",name=unnamed?t("Me"):pf.name,kg=lastWeight()||p.weight;
 
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Profile"))+'</h1>'
-   +'<button class="icobtn dhead-a" data-share="1" aria-label="'+esc(t("Share my progress"))+'">'+glyph("share")+'</button>'
+   +(usesTrain()?'<button class="icobtn dhead-a" data-share="1" aria-label="'+esc(t("Share my progress"))+'">'+glyph("share")+'</button>':'')
    +'<button class="icobtn dhead-a" data-pset="1" aria-label="'+esc(t("Settings"))+'">'+glyph("gear")+'</button></div>';
 
   /* Who: the picture in its orbit (tap it for the photo or the initial), the name, the
@@ -92,27 +96,31 @@ function vProfile(){
      :'<button class="pid-name named" data-renameprofile="1" aria-label="'+esc(t("Change your name")+": "+name)+'"><span class="pid-n">'+esc(name)+'</span><span class="pid-pen" aria-hidden="true">'+glyph("pen")+'</span></button>')
    +'<button class="pid-top" data-sheet="set_you">'
    +'<span class="pid-t">'
-   +'<span class="pid-s pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc([t(goalOf(p.goal).label),planName(split().name)].filter(Boolean).join(" · "))+'</span>'
+   +'<span class="pid-s pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc([t(goalOf(p.goal).label),usesTrain()?planName(split().name):""].filter(Boolean).join(" · "))+'</span>'
    +'<span class="pid-s">'+esc(you.length?you.join(" · "):t("Add your age, height and weight"))+'</span></span>'
    +'<span class="pid-edit">'+esc(t("Your details"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button></div>'
    /* Weeks kept, as Progress counts them (a day-by-day streak is nearly always 0 on a
       plan that trains three days a week). The two counts run up as the page opens. */
    +'<div class="pid-stats">'
-   +'<div><b data-count-to="'+S.sessions.length+'">'+fmtN(S.sessions.length)+'</b><span>'+t("Workouts")+'</span></div>'
+   +(usesTrain()?'<div><b data-count-to="'+S.sessions.length+'">'+fmtN(S.sessions.length)+'</b><span>'+t("Workouts")+'</span></div>'
    +'<div><b data-count-to="'+wr.weeks+'">'+wr.weeks+'</b><span>'+t("Weeks kept")+'</span></div>'
+   /* Food only: the days logged, and the days in a row protein was reached (3.92). */
+   :'<div><b data-count-to="'+foodDays()+'">'+fmtN(foodDays())+'</b><span>'+t("Days logged")+'</span></div>'
+   +'<div><b data-count-to="'+streaks().protein+'">'+streaks().protein+'</b><span>'+t("Protein streak")+'</span></div>')
    +'<div><b>'+(kg?esc(fmtW(kg)):"—")+'</b><span>'+t("Weight")+'</span></div>'
    +'</div></section>';
 
   /* What is still missing, one thing at a time; then twelve weeks of training; then the
      ways into what is kept (3.75; owner, 22 Dec). Settings have their own page, the gear. */
   var yr=today().slice(0,4),ym=0;S.sessions.forEach(function(s){if(s.date.slice(0,4)===yr)ym+=(+s.activeMs||0)/6e4;});ym=Math.round(ym);
-  h+=setupCard()+weeksCard();
+  var tr=usesTrain();
+  h+=setupCard()+(tr?weeksCard():'');
   h+='<section class="sg"><div class="sg-list">'
-    +prow('data-phist="1"',"clock",t("Workout history"),fmtN(S.sessions.length)+" "+t(S.sessions.length===1?"workout":"workouts"))
-    +(featOn("progress")?prow('data-go="progress"',"bars",t("Statistics"),t("This year: {h} h {m} min").replace("{h}",Math.floor(ym/60)).replace("{m}",ym%60)):'')
+    +(tr?prow('data-phist="1"',"clock",t("Workout history"),fmtN(S.sessions.length)+" "+t(S.sessions.length===1?"workout":"workouts")):'')
+    +(featOn("progress")?prow('data-go="progress"',"bars",t("Statistics"),!tr?t("Calories, protein and your weight"):t("This year: {h} h {m} min").replace("{h}",Math.floor(ym/60)).replace("{m}",ym%60)):'')
     +prow('data-sheet="measure"',"person",t("Body measurements"),t("Waist, chest, arms and more"))
-    +prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?S.gear.length+" "+t("selected"):t("Everything"))
-    +(isOwner()&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
+    +(tr?prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?S.gear.length+" "+t("selected"):t("Everything")):'')
+    +(isOwner()&&tr&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
     +'</div></section>';
   return h;}
 
@@ -121,7 +129,7 @@ function vProfile(){
    (3.75; owner, 22 Dec, from the other app: units, theme, language and the first day of the
    week were all inside "App"). */
 function vSettings(){
-  var p=S.profile,g=S.goals,pref=S.prefs,plain=simple(),bk=backupState(),nr=remindDays().filter(function(x){return x.on;}).length,pf=curProfile();
+  var tr=usesTrain(),fo=usesFood(),p=S.profile,g=S.goals,pref=S.prefs,plain=simple(),bk=backupState(),nr=remindDays().filter(function(x){return x.on;}).length,pf=curProfile();
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Settings"))+'</h1></div>';
   h+=group(t("Account"),
      prow('data-sheet="set_you"',"person",t("Your details"),t("Age, height, weight, activity and goal"))
@@ -130,17 +138,19 @@ function vSettings(){
     /* The account, once there is a server for it (js/ui/cloudsheets.js). */
     +(cloudOn()?prow('data-sheet="account"',"lock",t("Account"),signedIn()?(me()||{}).name||"":t("Sign in to compare commitment")):""));
   h+=group(t("Preferences"),
-     prow('data-sheet="set_units"',"scale",t("Units"),t(wUnit()==="lb"?"Pounds (lb)":"Kilograms (kg)"))
+     /* Training, food, or both (3.92): the first of them, since it decides what the rest show. */
+     prow('data-sheet="set_use"',"sliders",t("What I use Bunyan for"),t({both:"Training and food",train:"Training only",food:"Food only"}[useOf()]))
+    +prow('data-sheet="set_units"',"scale",t("Units"),t(wUnit()==="lb"?"Pounds (lb)":"Kilograms (kg)"))
     +prow('data-sheet="set_app"',"drop",t("Theme"),t(themeName(themeOf()))+" · "+(S.theme==="light"?t("Light"):t("Dark")),"",'<span class="pf-sw"><i></i></span>')
     +prow('data-sheet="set_lang"',"letter",t("Language"),pref.lang==="ar"?"العربية":"English")
     +prow('data-sheet="set_week"',"clipboard",t("First day of the week"),wdName(weekStart(),true),"",weekStrip())
-    +prow('data-sheet="set_remind"',"bell",t("Workout reminders"),pref.remind?t(nr===1?"1 day a week":"{n} days a week").replace("{n}",nr):t("In your phone's calendar"))
-    +prow('data-sheet="set_training"',"dumbbell",t("Workout settings"),t("Rest timer, warm-up, effort, equipment"))
-    +prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
-      +t((pref.meals||4)===1?"1 meal":"{n} meals").replace("{n}",pref.meals||4),"",macroRing(g)));
+    +(tr?prow('data-sheet="set_remind"',"bell",t("Workout reminders"),pref.remind?t(nr===1?"1 day a week":"{n} days a week").replace("{n}",nr):t("In your phone's calendar"))
+    +prow('data-sheet="set_training"',"dumbbell",t("Workout settings"),t("Rest timer, warm-up, effort, equipment")):'')
+    +(!fo?'':prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
+      +t((pref.meals||4)===1?"1 meal":"{n} meals").replace("{n}",pref.meals||4),"",macroRing(g))));
   /* Simple mode (js/ui/simple.js), and what it can leave on; the coach's own rows. */
   h+=group(t("Coach"),
-     pswitch('data-toggle="simple"',"sliders",t("Simple mode"),
+     pswitch('data-toggle="simple"',"clipboard",t("Simple mode"),
        t(plain?"Logging only. Turn any part back on below or in Workout settings":"Turn off Coach, Progress and every suggestion: a plain log"),plain)
     +(plain?pswitch('data-sfeat="coach"',"spark",t("Coach"),t("Its tab, the chat button and Ask Coach"),featOn("coach"))
       +pswitch('data-sfeat="progress"',"bars",t("Progress"),t("Its tab: your charts, records and trends"),featOn("progress")):'')
@@ -153,7 +163,7 @@ function vSettings(){
      been one or it is over a month old. */
   h+=group(t("Your data"),
      prow('data-sheet="set_data"',"archive",t("Backup and reset"),bk.s,bk.k==="warn"?"warn":"")
-    +prow('data-share="1"',"share",t("Share my progress"),t("Makes a code you can send on WhatsApp"))
+    +(tr?prow('data-share="1"',"share",t("Share my progress"),t("Makes a code you can send on WhatsApp")):'')
     +prow('data-sheet="recvplan"',"download",t("Add a shared plan"),t("A program or meal plan another Bunyan user sent you")));
   h+=group(t("Help"),
      prow('data-tourreset="1"',"question",t("Show the guide again"),t("The tips that point out what each button does"))

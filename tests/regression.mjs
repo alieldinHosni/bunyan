@@ -1343,9 +1343,9 @@ await test("The assessment from question to question (3.85, owner 22 Dec): the p
     await new Promise(r=>setTimeout(r,1600));
     return Object.assign(r,{left:document.querySelectorAll('.stillcopy,[data-anim="asi"]').length,seen:[...document.querySelectorAll("#app .as>*")].every(e=>getComputedStyle(e).opacity==="1")});},sel);
   await open("weight");await pause(page,300);
-  eq(await move("#app [data-asnext]"),{n:true,side:1,far:true,later:true,hid:true,copy:1,draws:true,laid:4,nav:0,wide:0,tall:0,left:0,seen:true},"on: from the right, the goals' pictures drawn, the fourth stone laid");
+  eq(await move("#app [data-asnext]"),{n:true,side:1,far:true,later:true,hid:true,copy:1,draws:true,laid:5,nav:0,wide:0,tall:0,left:0,seen:true},"on: from the right, the goals' pictures drawn, the fifth stone laid");
   await open("level");await pause(page,300);
-  const bk=await move("#app [data-asback]");eq([bk.side,bk.later,bk.left,bk.nav,bk.laid],[-1,true,0,0,5],"back: from the left, a stone lifted");
+  const bk=await move("#app [data-asback]");eq([bk.side,bk.later,bk.left,bk.nav,bk.laid],[-1,true,0,0,6],"back: from the left, a stone lifted");
   const fast=await page.evaluate(async()=>{const c=s=>{const e=document.querySelector(s);if(e)e.click();};for(let i=0;i<5;i++){c("#app [data-asnext]");await new Promise(r=>setTimeout(r,60));}
     const during=document.querySelectorAll(".stillcopy").length;await new Promise(r=>setTimeout(r,1600));return [during<=1,document.querySelectorAll('.stillcopy,[data-anim="asi"]').length];});
   eq(fast,[true,0],"tapped fast: one copy at most, and nothing left");
@@ -5239,7 +5239,7 @@ await test("Profile (owner, 9 Nov review): one door to You, weeks kept as Progre
   if(!/yrs/.test(await page.$eval('#app .pid-top',e=>e.textContent)))throw new Error("age and height not on the card");
   await page.tap('.dhead [data-pset]');await pause(page,400);
   eq(await page.$$eval('#app .sg',a=>a.map(g=>[g.querySelector(".sg-h").textContent,g.querySelectorAll(".srow").length])),
-    [["Account",3],["Preferences",7],["Coach",4],["Your data",3],["Help",2]],"the groups");
+    [["Account",3],["Preferences",8],["Coach",4],["Your data",3],["Help",2]],"the groups");
   const v=await page.evaluate(async()=>(await import("/js/version.js")).VERSION);
   /* shown as major.minor (owner, 25 Nov: "3.14, next V3.15"): 320 reads 3.20 */
   eq(await page.$eval('#app .pver',e=>e.textContent),"Bunyan · version "+Math.floor(v/100)+"."+String(v%100).padStart(2,"0"),"the version at the foot, as major.minor");
@@ -6547,8 +6547,10 @@ await test("First run (WP-6): three welcome cards that swipe, then Build my plan
   eq(await ev(page,"V.asd.step"),0,"Back on question 1 returns to the welcome");
   if(!(await page.$('#app .wel')))throw new Error("no welcome after Back");
   await page.tap('#app [data-asnext]');await pause(page,300);
-  /* 3.45: sex, then age on its own screen. */
-  eq(await asAt(page),"sex","the first question: sex, with age");
+  /* 3.92: what Bunyan is for, then sex with age. */
+  eq(await asAt(page),"use","the first question: what Bunyan is for");
+  await page.tap('#app [data-asnext]');await pause(page,300);
+  eq(await asAt(page),"sex","then sex, with age");
   /* The keypad, for Age. */
   await page.tap('#as_age');await pause(page,500);
   eq(await page.evaluate(()=>[!!document.querySelector(".kpad.on"),document.getElementById("as_age").getAttribute("inputmode")]),[true,"none"],"the app's keypad opens for Age, not the phone's keyboard");
@@ -6593,6 +6595,8 @@ await test("First run in Arabic: the welcome switches language in place, the car
   eq(await page.$$eval('#app .wel-card h2',a=>a[1].textContent.indexOf("بالعربي")>=0),true,"the second card in Arabic");
   await page.tap('#app [data-asnext]');await pause(page,300);
   eq(await page.$$eval('#app .as-steps li',a=>a.map(e=>e.textContent)),["أنت","أسبوعك","جسمك"],"the three steps");
+  eq(await latin(),[],"no English on what Bunyan is for");
+  await page.tap('#app [data-asnext]');await pause(page,300);
   await page.tap('#app [data-asnext]');await pause(page,300);
   eq(await page.$eval('#as_err',e=>e.textContent.length>0&&!/[A-Za-z]/.test(e.textContent)),true,"the message in Arabic");
   eq(await latin(),[],"no English on the first question");
@@ -9519,6 +9523,69 @@ await test("Swiped tabs: the exercise sheet's About, History and Progress go by 
   await swipe(110,330,y2);eq(await cur(),"cd","and back");
 });
 /* ---- 3.36: an exercise's rest on a wheel, and the workout's live stats (owner, 19 Dec) ---- */
+await test("Training only, food only (3.92, owner 24 Dec): each asks only its own questions, builds only its own plan and shows only its own tabs; taken with Undo",async page=>{
+  for(const [use,no,yes,dock] of [["train",/^(life|meals|diet|avoid|style|likes|xweek)$/,["goal2","week","gear","limits","health","sleep","stress"],"train,coach,progress"],["food",/^(goal2|level|lapse|week|mins|cardio|gear|focus|nolift|limits|sleep|stress)$/,["xweek","life","health","meals","diet","avoid","style","likes"],"food,coach,progress"]]){
+    const r=await page.evaluate(async use=>{const st=await import("/js/state.js"),S=st.S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),R=await import("/js/ui/render.js");
+      delete S.prefs.use;V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{use,age:30,height:178,weight:82,goal:"lose",days:3,xdays:0,job:"desk"});
+      const asked=A.STEPS.filter(s=>A.shown(s,V.asd)),goals=[...(()=>{V.asd.step=A.STEPS.indexOf("goal");R.render();return document.querySelectorAll("#app [data-as^='goal|']");})()].length;
+      V.asd.step=A.STEPS.indexOf("result");R.render();const text=document.querySelector("#app .as").innerText;
+      const was=JSON.stringify([S.programs,S.goals.kcal,S.mealSlots]),act=A.activityOf(V.asd);
+      document.querySelector("#app [data-asuse]").click();await new Promise(r=>setTimeout(r,250));
+      const out={asked,goals,meals:/Meal plan/.test(text),days:/Weekly training load/.test(text),kcal:/Daily targets/.test(text),act,use:S.prefs.use,said:S.profile.asked,
+        prog:JSON.stringify(S.programs)!==JSON.stringify(JSON.parse(was)[0]),k:S.goals.kcal!==JSON.parse(was)[1],
+        dock:[...document.querySelectorAll("nav .dock-b")].map(b=>b.dataset.tab).join(),cta:[...document.querySelectorAll("#app .as-cta .btn")].length};
+      V.assess=false;V.tab=use==="food"?"train":"food";R.render();out.lands=V.tab;S.onboarded=true;return out;},use);
+    eq(r.asked.filter(x=>no.test(x)),[],use+": none of the other side's questions");
+    eq(yes.filter(x=>r.asked.indexOf(x)<0),[],use+": all of its own, health always");
+    eq([r.use,r.said,r.dock,r.cta,r.lands],[use,use==="train"?"train":"both",dock,1,use],use+": kept, its tabs, one way on, and the other tab's route lands on it");
+    eq(use==="train"?[r.days,r.meals,r.kcal,r.prog,r.k,r.goals]:[r.days,r.meals,r.kcal,r.prog,r.k,r.goals],use==="train"?[true,false,false,true,false,8]:[false,true,true,false,true,4],use+": its plan alone, the other side untouched");
+    if(use==="food")eq(r.act,1.2,"no exercise days: the desk's own multiplier");}
+});
+await test("Training only, food only (3.92): Settings turns a side off and on, nothing logged is lost; a side never asked about asks only its own questions; not in the middle of a workout",async page=>{
+  const r=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),A=await import("/js/ui/views/assess.js"),H=await import("/js/engine/head.js");
+    const w=ms=>new Promise(r=>setTimeout(r,ms)),tap=async u=>{const b=document.createElement("button");b.dataset.setuse=u;document.body.appendChild(b);b.click();b.remove();await w(150);};
+    delete S.prefs.use;S.onboarded=true;S.profile.assessedAt=S.profile.assessedAt||"2026-01-01";delete S.profile.asked;V.assess=false;V.tab="train";R.render();
+    const keep=JSON.stringify([S.sessions.length,Object.keys(S.days).length,S.programs,S.goals]),out={};
+    await tap("train");out.off=[S.prefs.use,H.todayPlan().food,H.headNow().all.some(s=>s.domain==="nutrition")];
+    await tap("both");out.on=[S.prefs.use===undefined,V.assess,JSON.stringify([S.sessions.length,Object.keys(S.days).length,S.programs,S.goals])===keep];
+    await tap("food");out.food=[V.tab,H.headNow().all.some(s=>s.domain==="training"||s.domain==="recovery"),!!document.querySelector("#app .htiles")];
+    S.profile.asked="food";await tap("both");out.ask=[V.assess,V.asd&&V.asd.add,S.prefs.use,A.STEPS.filter(s=>A.shown(s,V.asd)).join(" ")];
+    const g=JSON.stringify([S.goals,S.mealSlots||null]);V.asd.step=A.STEPS.indexOf("result");R.render();out.only=[!!document.querySelector("#app .as-days"),!!document.querySelector("#app .as-meals")];
+    document.querySelector("#app [data-asuse]").click();await w(200);out.after=[S.prefs.use===undefined,S.profile.asked,JSON.stringify([S.goals,S.mealSlots||null])===g];
+    V.assess=false;const a=S.active;S.active={entries:[],started:Date.now()};await tap("food");out.busy=S.prefs.use===undefined;S.active=a;return out;});
+  eq(r.off,["train",null,false],"food off: no food on the day, nothing about it from the coach");
+  eq(r.on,[true,false,true],"on again at once: it was answered before; everything as it was");
+  eq(r.food,["food",false,true],"training off: Food opens, with weight and steps");
+  eq(r.ask,[true,"train","food","intro goal2 level lapse week mins cardio gear focus nolift limits sleep stress result"],"never asked: only its questions, and nothing changes yet");
+  eq([r.only,r.after,r.busy],[[true,false],[true,"both",true],true],"its plan alone; the food as it was; not during a workout");
+});
+await test("Training only, food only (3.92): the coach says a side is off, in English and Arabic, with the button that turns it on; a red flag is answered whatever is on; suggestions and Progress follow",async page=>{
+  const r=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,C=await import("/js/ui/chatload.js"),K=await import("/js/ui/ask.js"),F=await import("/js/ui/coachfab.js"),X=await import("/js/engine/feat.js"),R=await import("/js/ui/render.js"),N=await import("/js/engine/nutrition.js");
+    await C.loadChat();await new Promise(r=>N.loadFoods(r));const c=C.chat(),out={};S.onboarded=true;S.active=null;
+    const ask=q=>{const m=c.ask(q);return m.tap?"tap":m.id;},on=m=>!!(m.acts||[]).some(b=>b.a["data-setuse"]==="both");
+    S.prefs.use="train";S.chat=[];
+    out.t=["what should I eat now?","how much protein do I need","log 200 g of chicken","open my meal plan","add a glass of water","كم بروتين أحتاج","ماذا آكل الآن"].map(ask);
+    out.tb=on(c.ask("what should I eat now?"));out.tok=["what do I train today?","how strong am I?"].map(ask);
+    S.prefs.use="food";S.chat=[];
+    out.f=["what do I train today?","add squats to leg day","start my workout","ماذا أتمرن اليوم"].map(ask);
+    out.fok=["what should I eat now?","how much protein do I need"].map(ask);
+    out.safe=["chest pain when I train","I passed out"].map(ask);
+    out.sug=["train","food","progress","coach"].flatMap(w=>F.suggestFor(w)).filter(x=>K.offSide(x));
+    out.week=c.ask("how was my week?").b.map(b=>JSON.stringify(b)).join(" ");
+    V.assess=false;V.tab="progress";R.render();out.prog=[...document.querySelectorAll("#app .pgtabs2 [data-ptab]")].map(b=>b.dataset.ptab);
+    delete S.prefs.use;S.chat=[];out.both=ask("what should I eat now?");return out;});
+  eq(r.t,Array(7).fill("off"),"food off, every way of asking");eq(r.tb,true,"with its button");
+  eq(r.tok,["today","strong"],"training as ever");eq(r.f,Array(4).fill("off"),"training off");eq(r.fok,["eat","protein"],"food as ever");
+  eq(r.safe,["safety","safety"],"safety first");eq(r.sug,[],"nothing suggested from the side that is off");
+  if(/[Ww]orkout/.test(r.week))throw new Error("the week speaks of workouts: "+r.week);
+  eq([r.prog,r.both],[["habits","body"],"eat"],"Progress: eating, then the body; both on: as before");
+});
+await test("YouTube (owner, 24 Dec): each exercise's page has it, the search written in the app's language; not on a sport",async page=>{
+  const r=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),out={};
+    const open=n=>{V.assess=false;V.sheet="exdetail";V.sd={name:n};R.render();const a=document.querySelector("#sheet .exd-yt");return a?[new URL(a.href).searchParams.get("search_query"),a.target,/noopener/.test(a.rel)]:null;};
+    out.en=open("Barbell Bench Press - Medium Grip");out.sport=open("Football");return out;});
+  eq(r.en,["how to Barbell Bench Press Medium Grip instructions","_blank",true],"the search");eq(r.sport,null,"a sport has none");
+});
 await test("Rest on a wheel (3.36): the chip shows the exercise's rest; the wheel's pick is the next rest, Off is none, for this workout only",async page=>{
   await startWorkout(page);
   const plan=await ev(page,"S.active.entries[V.logIdx].rest||75");

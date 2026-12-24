@@ -7030,3 +7030,25 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - **Plans already in use:** the coach's setup card offers the swaps (solve.js `misfits`).
 - **Tests:** engine/test/answers.test.js, 81 profiles x 4 splits: none of these in any plan, the
   chest still trained.
+
+## 3.92: training only, food only, or both; YouTube on every exercise (24 Dec)
+
+Owner: "what if someone just want to use Bunyan for either just a logging workout only, or
+nutrition only"; "build it this way and merge once green". And "a button for Youtube".
+- **One answer** in js/engine/feat.js: `useOf()` from `S.prefs.use` ("train" | "food"; absent is
+  both, so everyone already using the app keeps it as it was), `usesTrain`, `usesFood`, `tabOn`,
+  `homeTab`, `progTabs`. render.js sends a route to a tab that is off to the home tab.
+- **Assessment:** first question `use`; `shown(step, answers)` decides the rest. Health is asked
+  whatever the use. Food only asks the days of exercise (`xweek`, 0 to 7), since the activity
+  multiplier counts them, and offers the four goals that change how someone eats.
+- **Coach:** head.js `inUse` is the one place the signals of the side that is off are dropped;
+  the check-in and the monthly review read only the side in use. The chat (route-ask.js `inUse`,
+  `offMsg`) says a side is off, after safety, with the button that turns it on.
+- **Turning a side on later** (`setUse`, handlers/coach.js): at once if its questions were ever
+  answered (`S.profile.asked`), else the assessment with that side's questions alone (`asd.add`),
+  which builds that side and leaves the other as it is. Nothing logged is deleted either way.
+- **Also:** someone who took the assessment this week is no longer asked why they missed last
+  week's workouts.
+- **YouTube:** a plain link on each exercise's page to a search for its English name in the
+  app's language. Only the name is sent, only on a tap; offline it says it needs the internet.
+- **Not checked:** on a real iPhone, whether the link opens the YouTube app or Safari.

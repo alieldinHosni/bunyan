@@ -139,6 +139,7 @@
 <link rel="modulepreload" href="./js/ui/plate.js">
 <link rel="modulepreload" href="./js/data/foodicons.js">
 <link rel="modulepreload" href="./js/ui/transit.js">
+<link rel="modulepreload" href="./js/ui/ask.js">
 <link rel="modulepreload" href="./js/engine/head.js">
 <link rel="modulepreload" href="./js/ui/coachwords.js">
 <link rel="modulepreload" href="./js/ui/patch.js">
@@ -171,7 +172,6 @@
 <link rel="modulepreload" href="./js/engine/energy.js">
 <link rel="modulepreload" href="./js/ui/bodyneeds.js">
 <link rel="modulepreload" href="./js/ui/road.js">
-<link rel="modulepreload" href="./js/ui/ask.js">
 <link rel="modulepreload" href="./js/ui/facts.js">
 <link rel="modulepreload" href="./js/engine/zones.js">
 <link rel="modulepreload" href="./js/engine/sun.js">
@@ -982,6 +982,7 @@ body.focus nav{opacity:0;visibility:hidden;pointer-events:none;
 /* Simple mode's dock holds two tabs, or three with Coach or Progress turned back on
    (js/ui/dock.js): as wide as what it holds, not stretched over the width of four with
    a gap between them (owner, 25 Nov). */
+.dock.n1{max-width:calc(var(--dot) * 2.5)}
 .dock.n2{max-width:calc(var(--dot) * 4.1)}
 .dock.n3{max-width:calc(var(--dot) * 5.7)}
 .dock-b{position:relative;flex:0 1 auto;display:flex;align-items:center;justify-content:center;
@@ -1015,7 +1016,7 @@ body.focus nav{opacity:0;visibility:hidden;pointer-events:none;
    dock itself is the same glass pill; the circles round the tabs that are off are gone,
    so the names read as one row. */
 nav .dock{--dot:52px}
-nav .dock.n2{max-width:260px}nav .dock.n3{max-width:340px}
+nav .dock.n1{max-width:150px}nav .dock.n2{max-width:260px}nav .dock.n3{max-width:340px}
 nav .dock :is(.dock-b,.dock-b.on){flex:1 1 0;flex-direction:column;gap:2px;min-width:0;
   height:var(--dot);padding:0 var(--s1);border-color:transparent;background:transparent}
 nav .dock .dock-b svg{width:20px;height:20px}
@@ -1691,6 +1692,10 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
   background:var(--surface);color:var(--dim);font-size:23px;font-weight:300;line-height:1;
   padding:0;transition:transform var(--m-press) var(--e-standard),background .12s ease,color .12s ease}
 :root:not(.tch) .addset:active,.addset.tapd{background:var(--accentSoft);color:var(--accentHi);transform:scale(.9)}
+.exd-links{display:flex;gap:var(--s2);margin:var(--s3) 0}
+.exd-yt{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--hit);padding:0 var(--s4);border-radius:var(--rpill);background:rgba(var(--accent-rgb),.12);color:var(--text);font-size:15px;font-weight:600;text-decoration:none}
+.exd-yt svg{width:24px;height:24px}
+.exd-yt .r{fill:currentColor}.exd-yt .p{fill:var(--surface)}
 .favstar{flex:0 0 38px;width:38px;height:38px;border-radius:var(--rpill);border:1px solid var(--border);
   background:var(--surface);color:var(--faint);font-size:19px;line-height:1;padding:0;
   display:flex;align-items:center;justify-content:center;margin-inline-end:8px}
@@ -7431,6 +7436,13 @@ body.noanim .bmap.bmflip{animation:none}
 .asfbody-k{direction:ltr;display:flex;justify-content:space-around;max-width:300px;margin:var(--s2) auto 0;font-size:13px;font-weight:600;color:var(--dim)}
 /* A choice with a picture: the icon or the bars at its start, the name beside it. */
 html[data-palette] .ascard.lead{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--s3)}
+/* What Bunyan is for (3.92): each way of using it, its drawing beside its name and what it holds. */
+html[data-palette] .as-usec{flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--s4);min-height:112px}
+.as-useart{flex:none;display:flex;align-items:center;justify-content:center;width:100px;height:88px}
+.as-useart svg{width:96px;height:84px}
+.as-useart:has(svg+svg) svg{width:50px;height:60px;flex:none}
+html[data-palette] .as-uset b{color:var(--text)}
+.as-uset{display:flex;flex-direction:column;gap:var(--s1);min-width:0;text-align:start}
 .as-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--rpill);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
 .as-ico svg{width:22px;height:22px}
 .ascard.on .as-ico{background:var(--accent);color:var(--onAccent)}

@@ -1,5 +1,7 @@
 /* Bunyan — the coach's answers: why a lift is stuck, the program, tomorrow and the last workout (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {askable} from "../ask.js";
+import {usesFood, usesTrain} from "../../engine/feat.js";
 import {cardioWeek} from "../../engine/cardio.js";
 import {dayMins, blockDay} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
@@ -261,6 +263,7 @@ function aWeight(a){
   var sgn=function(kg){return (kg>0.004?"+":kg<-0.004?"−":"±")+toDisp(Math.abs(kg))+" "+wUnit();};
   p(a,fill(t("Over the last {n} weeks: {r} a week. For {g}, the plan is {lo} to {hi}."),
     {n:tr.weeks,r:sgn(tr.perWk),g:t(G.label),lo:sgn(tr.kind==="lose"?tr.hi:tr.lo),hi:sgn(tr.kind==="lose"?tr.lo:tr.hi)}));
+  if(!usesFood())return a;
   p(a,t(trendSays(tr)));
   var rl=roadLine();if(rl)p(a,rl);
   if(tr.status==="ok")return a;
@@ -410,17 +413,23 @@ function aGoal(a,q){
   p(a,fill(t("Your goal is {g}: {d}"),{g:t(G.label),d:t(G.desc)}));
   var want=GOALWORD.filter(function(x){return x[1].test(fq);})[0];
   if(want&&want[0]!==pr.goal){var W=goalOf(want[0]),m=macroTargetsFor(want[0]);
-    p(a,m?fill(t("Switching to {g} would set your day to about {k} kcal and {p} g of protein. Your training stays as it is; the plan check tells you if it no longer suits."),
+    if(!usesFood())p(a,fill(t("Your training stays as it is until you build it again; the plan check tells you if it no longer suits {g}."),{g:t(W.label)}));
+    else p(a,m?fill(t(!usesTrain()?"Switching to {g} would set your day to about {k} kcal and {p} g of protein.":"Switching to {g} would set your day to about {k} kcal and {p} g of protein. Your training stays as it is; the plan check tells you if it no longer suits."),
       {g:t(W.label),k:fmtN(m.kcal),p:m.p})
       :fill(t("Switching to {g} changes your targets too, and they need your weight, which I won't guess. Your training stays as it is."),{g:t(W.label)}));
     act(a,fill(t("Set my goal to {g}"),{g:t(W.label).toLowerCase()}),{"data-chatgoal":want[0]});}
   else if(want)p(a,t("That's already your goal."));
-  p(a,t("To change the whole plan with it, retake the assessment: it rebuilds your targets, training and meals together, and nothing changes until you use it."));
+  p(a,t(!usesFood()?"To change the whole plan with it, retake the assessment: it rebuilds your training, and nothing changes until you use it.":!usesTrain()?"To change the whole plan with it, retake the assessment: it rebuilds your targets and meals, and nothing changes until you use it.":"To change the whole plan with it, retake the assessment: it rebuilds your targets, training and meals together, and nothing changes until you use it."));
   return act(a,t("Retake the assessment"),{"data-setup":"1"});}
 /* The targets a goal would give, without keeping it. */
 function macroTargetsFor(goal){var was=S.profile.goal;S.profile.goal=goal;try{return macroTargets();}finally{S.profile.goal=was;}}
 
 function aPlan(a){
+  /* One side in use: that side's plan alone. */
+  if(!usesFood()||!usesTrain()){
+    p(a,t(usesTrain()?"The assessment builds your training from your goal, your week and your equipment, and puts it on the Training page. Nothing changes until you use it.":"The assessment builds your targets and your meals from your goal and how you eat, and puts them on the Food page. Nothing changes until you use it."));
+    act(a,t("Retake the assessment"),{"data-setup":"1"});
+    return usesTrain()?act(a,t("Plan my training"),{"data-csec":"train","data-ctsub":"programs"}):act(a,t("New meal plan from my targets"),{"data-pgen":"1"});}
   p(a,t("The assessment builds your training and your meals together, from your goal, your week, your equipment and how you eat, and puts them on the Training and Food pages. Nothing changes until you use it."));
   p(a,t("Or plan by hand in Coach: Training for programs and exercises, Nutrition for meals and targets."));
   act(a,t("Retake the assessment"),{"data-setup":"1"});
@@ -437,21 +446,31 @@ function aWater(a){
 function aSteps(a){
   var g=S.goals||{},r=S.days[today()]||{},c=cardioWeek();
   p(a,fill(t("Steps today: {s} of {g}."),{s:fmtN(r.steps||0),g:fmtN(g.steps||0)}));
-  p(a,fill(t("Cardio this week: {m} of {t} minutes, on the way to {g} a week. A hard minute counts for two."),{m:c.done,t:c.step,g:c.goal}));
-  p(a,t("Walking is the easiest way to move more without cutting into recovery. A 10-minute walk after meals adds up."));
+  if(usesTrain())p(a,fill(t("Cardio this week: {m} of {t} minutes, on the way to {g} a week. A hard minute counts for two."),{m:c.done,t:c.step,g:c.goal}));
+  p(a,t(usesTrain()?"Walking is the easiest way to move more without cutting into recovery. A 10-minute walk after meals adds up.":"Walking is the easiest way to move more. A 10-minute walk after meals adds up."));
   return act(a,t("Log steps"),{"data-sheet":"steps"});}
 
 function aHelp(a){
   p(a,t("I answer from your own log, plan and targets, worked out on this phone. Nothing you type leaves it."));
-  p(a,t("Ask about today's workout, what to lift, what to eat, your weight, protein and calories, soreness, missing a day or having little time, your program's balance, your strength, your goal, or a new plan."));
-  p(a,t("Ask anything about training, food, sleep, cardio, mobility or habits, too."));
-  l(a,[t("Tell me to do things: “open my meal plan”, “add a glass of water”, “log 8000 steps”, “start my workout”, “skip rest”, “80 kg for 8”."),
-    t("Change things: “raise my calories by 200”, “change my goal to build muscle”, “switch to pounds”, “dark mode”, “switch to Arabic”."),
-    t("And your program and food: “add squats to leg day”, “swap bench press for push-ups”, “I ate 200 g of chicken”, “I weigh 82 kg”.")]);
+  if(usesTrain()&&usesFood()){
+    p(a,t("Ask about today's workout, what to lift, what to eat, your weight, protein and calories, soreness, missing a day or having little time, your program's balance, your strength, your goal, or a new plan."));
+    p(a,t("Ask anything about training, food, sleep, cardio, mobility or habits, too."));
+    l(a,[t("Tell me to do things: “open my meal plan”, “add a glass of water”, “log 8000 steps”, “start my workout”, “skip rest”, “80 kg for 8”."),
+      t("Change things: “raise my calories by 200”, “change my goal to build muscle”, “switch to pounds”, “dark mode”, “switch to Arabic”."),
+      t("And your program and food: “add squats to leg day”, “swap bench press for push-ups”, “I ate 200 g of chicken”, “I weigh 82 kg”.")]);
+  }
+  else if(usesTrain()){
+    p(a,t("Ask about today's workout, what to lift, your weight, soreness, missing a day or having little time, your program's balance, your strength, your goal, or a new plan."));
+    l(a,[t("Tell me to do things: “log 8000 steps”, “start my workout”, “skip rest”, “80 kg for 8”."),
+      t("Change things: “add squats to leg day”, “swap bench press for push-ups”, “change my goal to build muscle”, “dark mode”.")]);}
+  else{
+    p(a,t("Ask about what to eat, your weight, protein and calories, water, your goal, or a new meal plan."));
+    l(a,[t("Tell me to do things: “I ate 200 g of chicken”, “add a glass of water”, “I weigh 82 kg”, “open my meal plan”."),
+      t("Change things: “raise my calories by 200”, “change my goal to build muscle”, “dark mode”.")]);}
   return a;}
 function aHello(a,q){
   var nm=(S.profile.name||"").trim(),how=/(how are you|how r u|how s it going|how is it going|what s up|whats up|عامل ايه|اخبارك|ايه الاخبار|ازيك)/.test(fold(q||""));
-  return p(a,(how?t("Good, thanks.")+" ":"")+(nm&&nm!=="Me"?fill(t("Hi {n}."),{n:nm}):t("Hi."))+" "+t("Ask me about today's training, your food, or how things are going."));}
+  return p(a,(how?t("Good, thanks.")+" ":"")+(nm&&nm!=="Me"?fill(t("Hi {n}."),{n:nm}):t("Hi."))+" "+t(!usesFood()?"Ask me about today's training, or how things are going.":!usesTrain()?"Ask me about your food, or how things are going.":"Ask me about today's training, your food, or how things are going."));}
 function aThanks(a){return p(a,t("Any time."));}
 /* Nothing reads the message (C-4): no passage of the knowledge base is shown as if it
    were an answer. It says it is not sure, and offers the two or three nearest things
@@ -466,7 +485,8 @@ function nearOf(q,it){
       if(ex&&!seen["f:"+x.f.id]){seen["f:"+x.f.id]=1;out.push({l:t(x.f.title),say:ex});}});
     var kn=it&&it.near||null;if(!kn){try{kn=lookup(q);}catch(e){kn=null;}}
     var aid=kn&&AREAASK[kn.area];if(aid&&!seen[aid]){seen[aid]=1;out.push({id:aid});}}
-  ["help","today","eat"].forEach(function(id){if(out.length<3&&!seen[id]){seen[id]=1;out.push({id:id});}});
+  out=out.filter(function(x){return !x.id||askable([x.id])[0]===x.id;});
+  askable(["help","today","eat"]).forEach(function(id){if(out.length<3&&!seen[id]){seen[id]=1;out.push({id:id});}});
   return out.slice(0,3);}
 function aUnknown(a,q,it){
   p(a,t("I'm not sure what you mean, so I won't guess.")+" "+t("The nearest things I can do:"));

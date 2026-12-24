@@ -6,6 +6,7 @@
    nearest questions, as the buttons the chat already has (data-chatq). Send is never
    held back (owner, 19 Nov). Only #chatread is redrawn, never the panel. Until the chat
    module is in (chatload.js) there is nothing to read with, and nothing is drawn. */
+import {askable} from "./ask.js";
 import {chat} from "./chatload.js";
 import {t} from "../i18n/dict.js";
 import {esc} from "../util.js";
@@ -24,7 +25,7 @@ function draw(text){
     h='<span class="rd-h">'+esc(t("I read:"))+'</span>'+r.chips.map(function(c,i){
       return '<button class="chat-chip rd-chip" data-readchip="'+i+'" data-rk="'+c.k+'"'+(c.alts.length?' aria-expanded="false"':' aria-disabled="true"')+'>'+esc(c.l)+'</button>';}).join("")
      +'<div class="rd-alts" hidden></div>';}
-  else h='<span class="rd-h">'+esc(t("Not sure what you mean. Nearest:"))+'</span>'+r.near.map(function(id){
+  else h='<span class="rd-h">'+esc(t("Not sure what you mean. Nearest:"))+'</span>'+askable(r.near).map(function(id){
       return '<button class="chat-chip rd-near" data-chatq="'+esc(id)+'">'+esc(t(C.ASK[id]))+'</button>';}).join("");
   b.innerHTML=h;b.hidden=false;}
 /* A chip: its alternatives open under the row (again: they close). */

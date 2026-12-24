@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: a report, what the person has told the coach, and requests (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {usesFood, usesTrain} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, uiLang} from "./kit.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
@@ -44,6 +45,11 @@ function aSituation(a,q,it,sit){
       var td=!S.active&&pl0&&pl0.day&&!pl0.rest&&pl0.kind!=="done"&&pl0.day.ex.some(function(x){return x.name===nx.name;});
       if(lv||td)act(a,fill(t("An easier version of {ex}"),{ex:exName(nx.name)}),{"data-chatsay":"an easier version of "+nx.name});}
     return a;}
+  /* One side in use: a report about the other is only that. */
+  if(sit.kind==="food"&&!usesFood()||sit.kind==="train"&&!usesTrain()){
+    p(a,t(sit.kind==="food"?"Noted. Food is off, so there is nothing to change here: one day does not undo your training.":"Noted. Training is off, so there is nothing to change here: your food targets stay the same."));return a;}
+  if(sit.kind==="tired"&&!usesTrain()){
+    p(a,t("A low day, then. Nothing to change: your food targets stay the same, and sleep is the biggest lever."));return a;}
   if(sit.kind==="food"){
     p(a,t("Sounds like today got away from you. Want me to work out what's left in the week, or just log it and move on?"));
     go(t("Work out the week"),"weekfood");return go(t("Just log it"),"logfood");}
@@ -53,6 +59,7 @@ function aSituation(a,q,it,sit){
   if(sit.kind==="tired"){
     p(a,t("A low day, then. Want me to adjust today's workout, or just note it?"));
     go(t("Adjust today"),"lowday");return act(a,t("Just note it"),{"data-sheet":"recovery"});}
+  if(!usesFood()||!usesTrain()){p(a,t("Sounds like today got away from you. One day changes little: pick it up again tomorrow."));return a;}
   p(a,t("Sounds like today got away from you. What went off?"));
   go(t("Food"),"weekfood");go(t("Training"),"weektrain");return go(t("Sleep or energy"),"lowday");}
 
@@ -166,7 +173,7 @@ function clashes(exs){
 
 /* ---- requests: what js/ui/agent.js made of them ------------------------------------ */
 function aReassess(a){
-  p(a,t("The assessment rebuilds your targets, training and meals from your answers. Nothing changes until you use what it builds."));
+  p(a,t(!usesFood()?"The assessment rebuilds your training from your answers. Nothing changes until you use what it builds.":!usesTrain()?"The assessment rebuilds your targets and meals from your answers. Nothing changes until you use what it builds.":"The assessment rebuilds your targets, training and meals from your answers. Nothing changes until you use what it builds."));
   return act(a,t("Retake the assessment"),{"data-setup":"1"});}
 
 /* An answer, with what the person told the coach that bears on it said back. */

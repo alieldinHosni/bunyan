@@ -17,6 +17,7 @@ import {JUDGED, weeklySets} from "./volume.js";
 import {lightOnPurpose} from "./stress.js";
 import {canBalance} from "./plancheck.js";
 import {programFacts} from "./coachinfo.js";
+import {usesFood, usesTrain} from "./feat.js";
 
 var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity};
 
@@ -40,10 +41,18 @@ function plannedWeek(sp){
 function checkinNow(){
   var p=S.profile||{},g=S.goals||{},sp=split(),ws=weekStartOf(today()),tr=trainOf(p.goal);
   var maint=tdee(),kcal=num(g.kcal);
-  return checkin({today:today(),weekStart:ws,sessions:S.sessions||[],days:S.days||{},body:S.body||[],
+  return onlyUsed(checkin({today:today(),weekStart:ws,sessions:S.sessions||[],days:S.days||{},body:S.body||[],
     planned:plannedWeek(sp),kcal:kcal,protein:num(g.p),steps:num(g.steps),gap:maint>0&&kcal>0?kcal-maint:null,floor:kcalFloor(),
     rpeTarget:plannedRpe(sp,p),range:rangeFor(statusOf(p),goalOf(p.goal).train),mains:programFacts().mains,
-    plannedSets:sp?weeklySets(sp):null,judged:JUDGED,deloadOn:inDeload(),info:INFO});}
+    plannedSets:sp?weeklySets(sp):null,judged:JUDGED,deloadOn:inDeload(),info:INFO}));}
+/* Only the side of the app in use is read (js/engine/feat.js): with food off, no eating and
+   no calorie step; with training off, no workouts, effort, soreness or lifts. */
+var FOODCH={kcal:1,eat:1,protein:1},TRAINCH={days:1,deload:1,balance:1};
+function onlyUsed(c){
+  if(!usesFood()){c.food=null;if(c.weight)c.weight.pace=null;}
+  if(!usesTrain()){c.done=0;c.donePrev=0;c.planned=0;c.rpe=null;c.sore=null;c.lifts=null;}
+  c.changes=c.changes.filter(function(x){return (usesFood()||!FOODCH[x.kind])&&(usesTrain()||!TRAINCH[x.kind]);});
+  return c;}
 
 /* Open: a new week, not marked done, and last week has something to read. The changes
    already made this week are left out. */
@@ -59,13 +68,15 @@ function checkinOpen(){
   /* Fewer workouts than planned: worth a check-in even with nothing else logged, to ask
      what got in the way (js/knowledge/adherence.js BARRIERS). The answer is kept by week
      and read again next week (BARRIER_RULES.coachRole: check in often, barriers change). */
-  c.missed=!!(c.planned&&c.done<c.planned);
+  /* Nothing was missed before there was a plan to miss (3.92). */
+  var since=(S.profile||{}).assessedAt;
+  c.missed=!!(c.planned&&c.done<c.planned)&&((S.sessions||[]).length>0||!since||since<=c.from);
   var why=S.ckWhy||{},pw=addDays(ws,-7);
   c.barrier=why[ws]||null;c.prevBarrier=why[pw]||null;
   /* The squat check again after four weeks (assessments.js overhead_squat: repeat it
      periodically to track progress). */
   var fa=(S.profile||{}).faultsAt;
-  c.recheck=!!(fa&&((S.profile||{}).faults||[]).length&&(Date.parse(today())-Date.parse(fa))/864e5>=28);
+  c.recheck=!!(usesTrain()&&fa&&((S.profile||{}).faults||[]).length&&(Date.parse(today())-Date.parse(fa))/864e5>=28);
   if(!c.done&&!c.food&&!c.weight&&!c.sore&&!c.missed)return null;
   var did=S.ckDid&&S.ckDid.w===ws?S.ckDid.k||[]:[];
   c.changes=c.changes.filter(function(x){return did.indexOf(x.kind)<0;});

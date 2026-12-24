@@ -14,6 +14,7 @@
        the count above it the number shown
      · the assessment, to take again, and the small print
    Before the assessment, only the way to start it. */
+import {usesFood, usesTrain} from "../../engine/feat.js";
 import {phead} from "../phead.js";
 import {t} from "../../i18n/dict.js";
 import {planName} from "../../i18n/exnames.js";
@@ -50,13 +51,13 @@ function vCoach(){
      +'<button class="btn" data-setup="1">'+t("Start the assessment")+'</button></div>';
     return h;}
   /* Every goal trained for, the main one first (js/data/goals.js goalsOf). */
-  var sub=[goalsOf(p).map(function(k){return t(goalOf(k).label);}).join(" + "),sp?planName(sp.name):""].filter(Boolean).join(" · ");
+  var sub=[goalsOf(p).map(function(k){return t(goalOf(k).label);}).join(" + "),sp&&usesTrain()?planName(sp.name):""].filter(Boolean).join(" · ");
   /* What the plan is for, under the page's header: the goals and the program. */
   /* With the main goal's drawing, as Profile has it (3.62). */
   h+=phead(t("Coach"),[],{k:"phead-coach"})+(sub?'<p class="phead-sub pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc(sub)+'</p>':'');
   h+=askBox();
   h+=weekStrip();
-  h+=roadCard();
+  if(usesFood())h+=roadCard();
   h+=forYou();
   h+=coachList();
   return h;}
@@ -69,12 +70,12 @@ function vCoach(){
 function coachList(){
   var p=S.profile||{},rows='',kept=Object.keys(S.pcDismiss||{}).length+Object.keys(S.coachDismiss||{}).length;
   var row=function(gl,name,sub){return '<span class="gtile">'+glyph(gl)+'</span><span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'+(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>';};
-  if(lightOnPurpose(p)&&stressKept(p)){var on=followOn(p);
+  if(usesTrain()&&lightOnPurpose(p)&&stressKept(p)){var on=followOn(p);
     rows+='<div class="srow stressline">'+row("moon",t("Your week is kept light"),t("I'll ask again on {d}").replace("{d}",on?pretty(on):""))
      +'<button class="btn g sm" data-stressask="1">'+esc(t("Better now?"))+'</button></div>';}
   if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you set aside"),t(kept===1?"1 item. It comes back if your numbers change.":"{n} items. They come back if your numbers change.").replace("{n}",kept))
      +'<button class="btn g sm" data-pcreset="1">'+esc(t("Show again"))+'</button></div>';
-  rows+='<button class="srow" data-setup="1">'+row("restore",t("Take the assessment again"),t("Rebuilds your training and meals. You see both first."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
+  rows+='<button class="srow" data-setup="1">'+row("restore",t("Take the assessment again"),t(!usesFood()?"Rebuilds your training. You see it first.":!usesTrain()?"Rebuilds your targets and meals. You see them first.":"Rebuilds your training and meals. You see both first."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
    +'<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   return '<div class="tsec"><h2 class="tsec-h">'+t("Your coach")+'</h2></div><section class="sg cmore"><div class="sg-list">'+rows+'</div></section>';}
 
@@ -92,7 +93,7 @@ function askBox(){
    Workouts done against those planned (a bar, the share in words), the days protein
    reached its target so far, and the weeks kept. */
 function weekStrip(){
-  var sp=split(),now=today(),done=0,plan=0,pdays=0,sofar=0,g=S.goals||{},days=[];
+  var tr=usesTrain(),fo=usesFood(),p=S.profile||{},sp=tr?split():null,now=today(),done=0,plan=0,pdays=0,sofar=0,logged=0,g=S.goals||{},days=[];
   weekDates(now).forEach(function(iso){
     var dd={iso:iso,train:"",prot:"",now:iso===now,future:iso>now};
     if(sp){var d=planOn(sp,iso);
@@ -102,12 +103,13 @@ function weekStrip(){
       if(d.kind==="done"||(d.kind!=="past"&&!d.rest&&d.kind!=="none")){plan++;if(!dd.train)dd.train="plan";}
       /* A past day not done: missed only where the plan pins days to weekdays (a rotation
          has no day it was due on). */
-      else if(d.kind==="past"&&pinnedOn(sp,iso))dd.train="missed";}
+      else if(d.kind==="past"&&pinnedOn(sp,iso)&&((S.sessions||[]).length||!p.assessedAt||iso>=p.assessedAt))dd.train="missed";}
     days.push(dd);
     if(iso>now)return;
     sofar++;
     var items=[],ms=((S.days||{})[iso]||{}).meals||{};
     Object.keys(ms).forEach(function(k){items=items.concat((ms[k]&&ms[k].items)||[]);});
+    if(items.length)logged++;
     if(items.length&&g.p&&sumNutrition(items).p>=g.p*0.9){pdays++;dd.prot="hit";}
     else if(items.length)dd.prot="low";});
   /* Weeks kept, as Progress and Profile count them (a day-by-day streak is nearly always
@@ -115,15 +117,15 @@ function weekStrip(){
   var st=weekRun().weeks,fig=function(x){return '<b class="num">'+x+'</b>';};
   return '<section class="cweek2" aria-label="'+esc(t("This week"))+'">'
    +'<div class="cweek2-h"><span class="shk">'+esc(t("This week"))+'</span>'
-   +'<span class="cweek2-w">'+(plan?esc(t("{a} of {b} workouts")).replace("{a}",fig(done)).replace("{b}",fig(plan)):esc(t("No workouts planned this week")))+'</span></div>'
+   +'<span class="cweek2-w">'+(!tr?esc(t("{a} of {b} days logged")).replace("{a}",fig(logged)).replace("{b}",fig(sofar)):plan?esc(t("{a} of {b} workouts")).replace("{a}",fig(done)).replace("{b}",fig(plan)):esc(t("No workouts planned this week")))+'</span></div>'
    /* The week day by day (3.62, owner 22 Dec: the redesign): each day's workout, done, to
       come or missed, and its protein, reached or short, so the week shows where it slipped. */
    +'<div class="cweek2-days" aria-hidden="true">'+days.map(function(d){
       return '<span class="cwd'+(d.now?' cwd-now':'')+(d.future?' cwd-fut':'')+'"><small>'+esc(wdName(isoWeekday(d.iso)))+'</small>'
-       +'<i class="cwd-t cwd-'+(d.train||"rest")+'"></i><i class="cwd-p cwd-'+(d.prot||"none")+'"></i></span>';}).join("")+'</div>'
+       +(tr?'<i class="cwd-t cwd-'+(d.train||"rest")+'"></i>':'')+(fo?'<i class="cwd-p cwd-'+(d.prot||"none")+'"></i>':'')+'</span>';}).join("")+'</div>'
    +'<div class="cweek2-s">'
-   +'<span>'+glyph("shaker")+fig(pdays+"/"+sofar)+' '+esc(t("protein days"))+'</span>'
-   +'<span>'+glyph("flame")+fig(st)+' '+esc(t(st===1?"week kept":"weeks kept"))+'</span></div></section>';}
+   +(fo?'<span>'+glyph("shaker")+fig(pdays+"/"+sofar)+' '+esc(t("protein days"))+'</span>':'')
+   +(tr?'<span>'+glyph("flame")+fig(st)+' '+esc(t(st===1?"week kept":"weeks kept"))+'</span>':'')+'</div></section>';}
 
 /* ---- for you ------------------------------------------------------------------------
    Everything that wants a decision, in one list, in the order the head (js/engine/
@@ -136,12 +138,12 @@ function forYou(){
   /* "Better now?" under the list asks for the stress card itself: it opens at the top. */
   /* Each row keyed by its signal (js/ui/patch.js), so one set aside takes only its row. */
   var row=function(k,h){return '<li data-k="fy:'+esc(k)+'">'+h+'</li>';};
-  if(!st&&V.stressAsk){var sc=stressCard();if(sc)items.push(row("stress",sc));}
+  if(!st&&V.stressAsk&&usesTrain()){var sc=stressCard();if(sc)items.push(row("stress",sc));}
   sigs.forEach(function(s){var h=s.source==="stress"?stressCard():signalCard(s);if(h)items.push(row(s.source==="stress"?"stress":s.id,h));});
   /* Nothing to decide: one card that says so, where the list would be. */
   if(!items.length)return '<div class="tsec"><h2 class="tsec-h">'+t("For you")+'</h2></div>'
     +'<div class="pcquiet glass"><span class="pcquiet-i" aria-hidden="true">'+glyph("check")+'</span><span><b>'+esc(t("You're on track"))+'</b>'
-    +'<span>'+esc(t((S.sessions||[]).length<3?"Nothing to change. After a few weeks of workouts the coach reads your training too.":"Nothing needs a decision this week."))+'</span></span></div>';
+    +'<span>'+esc(t(usesTrain()&&(S.sessions||[]).length<3?"Nothing to change. After a few weeks of workouts the coach reads your training too.":"Nothing needs a decision this week."))+'</span></span></div>';
   var open=V.advall||items.length<=3;
   var h='<div class="tsec"><h2 class="tsec-h">'+t("For you")+'</h2><span class="libn num">'+items.length+'</span></div>'
    +'<ol class="cfor">'+(open?items:items.slice(0,3)).map(function(x,i){return x.replace('">','"><span class="cfor-n num" aria-hidden="true">'+(i+1)+'</span>');}).join("")+'</ol>';

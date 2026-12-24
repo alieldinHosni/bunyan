@@ -6,6 +6,7 @@
    remindSheet() the training days, each with a time, put in the phone's own calendar with an
                  alert (js/ui/handlers/settings.js makes the file): a web app cannot wake
                  itself to remind, and the phone's calendar can. */
+import {usesFood, usesTrain} from "../engine/feat.js";
 import {t} from "../i18n/dict.js";
 import {lastWeight, sessionVolume} from "../engine/formulas.js";
 import {addDays, pinnedAllOn, wdName, weekOrder, weekStartOf} from "../engine/schedule.js";
@@ -20,8 +21,8 @@ import {V} from "./view.js";
 function setupLeft(){
   var p=S.profile||{},n=(curProfile()||{}).name,l=[
     [!!n&&n!=="Me","Add your name","So the app, and what you share, can say who you are.",'data-renameprofile="1"',"Add name"],
-    [num(p.age)>0&&num(p.height)>0&&(lastWeight()||num(p.weight))>0,"Add your age, height and weight","Your calories and protein are worked out from them.",'data-sheet="set_you"',"Add details"],
-    [!!p.assessedAt,"Build your plan","A short assessment sets your training and food for your goal.",'data-setup="1"',"Start"],
+    [num(p.age)>0&&num(p.height)>0&&(lastWeight()||num(p.weight))>0,"Add your age, height and weight",usesFood()?"Your calories and protein are worked out from them.":"Your plan is built from them.",'data-sheet="set_you"',"Add details"],
+    [!!p.assessedAt,"Build your plan",!usesFood()?"A short assessment sets your training for your goal.":!usesTrain()?"A short assessment sets your calories and meals for your goal.":"A short assessment sets your training and food for your goal.",'data-setup="1"',"Start"],
     [!!p.photo,"Add a picture","It stays on this phone.",'data-sheet="set_avatar"',"Add picture"],
     [num(S.lastBackup)>0,"Save your first backup","Your log is only on this phone until you do.",'data-export="1"',"Back up"]];
   var left=l.filter(function(x){return !x[0];});

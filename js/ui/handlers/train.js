@@ -318,6 +318,9 @@ function register(){
   key("exsteps",function(){V.exsteps=!V.exsteps;render();return;});
   key("exmiss",function(){V.exmiss=!V.exmiss;render();return;});
   key("showall",function(){V.showAll=!V.showAll;render();return;});
+  /* The exercise's YouTube link is a plain link; offline it says so rather than opening an error. */
+  document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[data-yt]");
+    if(a&&navigator.onLine===false){ev.preventDefault();toast(t("You're offline. YouTube needs the internet."));}},true);
   key("bwsplit",function(){pushNav();V.tab="train";V.train="bodyweight";render();return;});
   key("bwcat",function(D){pushNav();V.tab="train";V.exm=D.bwcat==="All"?"All":D.bwcat;V.exe="Bodyweight";V.exq="";
     V.train="library";window.scrollTo(0,0);render();return;});

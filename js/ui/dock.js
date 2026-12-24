@@ -13,7 +13,7 @@
    bar; the one thing that moves is the dock inside it, out of the way on scroll (see
    "out of the way while reading" below). */
 import {t} from "../i18n/dict.js";
-import {featOn} from "../engine/feat.js";
+import {homeTab, tabOn} from "../engine/feat.js";
 
 /* Icons on one grid (22), one stroke, one cut: square ends and mitred corners, the
    structural style of the brand. Training is a dumbbell, plates and bar, which says
@@ -40,10 +40,10 @@ var ICON={
    accessible name, so what is read aloud matches what is seen. Short enough for the
    open pill on a small phone, in either language. */
 function items(){
-  /* Simple mode drops Coach and Progress unless turned back on for it (js/engine/feat.js). */
+  /* Training or Food off (3.92), Coach and Progress off in Simple mode: js/engine/feat.js. */
   return [
   ["train",t("Training"),t("Train")],["food",t("Food"),t("Food")],["coach",t("Coach"),t("Coach")],
-  ["progress",t("Progress"),t("Progress")]].filter(function(it){return it[0]!=="coach"&&it[0]!=="progress"||featOn(it[0]);});}
+  ["progress",t("Progress"),t("Progress")]].filter(function(it){return tabOn(it[0]);});}
 
 var built=null;   /* the label set the markup was written with */
 
@@ -238,7 +238,7 @@ function syncDock(el,tab,advice){
   if(!el)return;
   /* Profile opens from the person on every page, so the page it was opened from stays lit
      under it (owner, 22 Dec: from Progress, the highlight went to Training). */
-  if(tab==="profile")tab=items().some(function(it){return it[0]===under;})?under:"train";else under=tab;
+  if(tab==="profile")tab=items().some(function(it){return it[0]===under;})?under:homeTab();else under=tab;
   if(built!==key(items())||!el.firstChild)build(el);
   var btns=el.querySelectorAll(".dock-b");
   for(var i=0;i<btns.length;i++){

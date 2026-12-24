@@ -1,6 +1,7 @@
 /* Bunyan — Coach AI
    Coach AI: the assessment, the plan check and the coach's cards, the chat, and a meal
    plan built from the targets. */
+import {useOf, usesFood, usesTrain} from "../../engine/feat.js";
 import {coachNow} from "../../engine/coachinfo.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
@@ -27,7 +28,7 @@ import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast, V} from "../view.js";
 import {VERSION} from "../../version.js";
-import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, takeOption, stageRun, STAGES, STEPS} from "../views/assess.js";
+import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
 import {rebase} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
@@ -73,29 +74,55 @@ function useAssessment(){
   var A=V.asd;if(!A)return;
   var keys=["profile","prefs","gear","skip","goals","programs","activeProgram","progSince","onboarded","plannedWeekly","body","mealSlots","block"];
   var before=JSON.parse(JSON.stringify(keys.reduce(function(o,k){o[k]=S[k];return o;},{})));
-  Object.assign(S.profile,profileOf(A));
+  /* Only the side the answers were for is set (3.92): training only leaves the food targets
+     and the meals as they were, food only the program; turning a side on later touches that
+     side alone. What each side was asked is kept, so adding one asks only what is missing. */
+  var tr=doesTrain(A),fo=doesFood(A),P=profileOf(A),was=S.profile.asked||(S.profile.assessedAt?"both":"");
+  if(A.add==="food")P={job:P.job,activity:P.activity};
+  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
+  else if(!fo){delete P.job;delete P.activity;}
+  if(A.add==="train")["sex","age","height","weight","goal","health","conds"].forEach(function(k){delete P[k];});
+  Object.assign(S.profile,P);
+  S.profile.asked=tr&&fo||was==="both"||was&&was!==(tr?"train":"food")?"both":tr?"train":"food";
+  if(A.use==="train"||A.use==="food")S.prefs.use=A.use;else delete S.prefs.use;
   /* When the plan was last built from answers: the monthly review asks again after a
      while (js/coach/monthly.js REASSESS_DAYS). */
   S.profile.assessedAt=today();
-  S.prefs.meals=num(A.meals);S.prefs.diet=A.diet;S.prefs.avoid=A.avoid.slice();S.prefs.powder=!!A.powder;S.prefs.fstyle=A.style;S.prefs.likes=(A.likes||[]).slice();
-  S.gear=gearOf(A);
-  S.skip=skipOf(A);
-  var bt=S.body.filter(function(b){return b.date===today();})[0];
-  if(bt)bt.weight=S.profile.weight;else S.body.push({date:today(),weight:S.profile.weight});
+  if(fo){S.prefs.meals=num(A.meals);S.prefs.diet=A.diet;S.prefs.avoid=A.avoid.slice();S.prefs.powder=!!A.powder;S.prefs.fstyle=A.style;S.prefs.likes=(A.likes||[]).slice();}
+  if(tr){S.gear=gearOf(A);S.skip=skipOf(A);}
+  if(!A.add){var bt=S.body.filter(function(b){return b.date===today();})[0];
+    if(bt)bt.weight=S.profile.weight;else S.body.push({date:today(),weight:S.profile.weight});}
   /* The assessment asks for a weight (youOk), so there are targets; if not, none are set. */
   var m=macroTargets();
-  if(m)["kcal","p","c","f","water","steps"].forEach(function(k){if(m[k])S.goals[k]=m[k];});
+  if(m)(fo?["kcal","p","c","f","water","steps"]:A.add?[]:["steps"]).forEach(function(k){if(m[k])S.goals[k]=m[k];});
   /* A new plan gives the goal weight a new date (engine/forecast.js). */
-  delete S.profile.paceAt;roadStart();
-  buildPlan(A.split||undefined);
+  if(fo){delete S.profile.paceAt;roadStart();}
+  if(tr)buildPlan(A.split||undefined);
   /* Coming back after a lapse: the blocks start again at phase 1 this week (the book:
      everyone starts there; it returns between harder phases for recovery). */
-  if(A.lapse==="off"||A.lapse==="patchy")S.block={start:weekStartOf(today())};
+  if(tr&&(A.lapse==="off"||A.lapse==="patchy"))S.block={start:weekStartOf(today())};
   /* The meals the result showed, worked out again from the targets just set. */
-  if(FOODDB){var mp=buildMealPlan(S.goals,foodPrefs(A));if(mp&&mp.length)S.mealSlots=slotsFrom(mp);}
+  if(fo&&FOODDB){var mp=buildMealPlan(S.goals,foodPrefs(A));if(mp&&mp.length)S.mealSlots=slotsFrom(mp);}
   S.onboarded=true;A.done=true;saveDB();render();window.scrollTo(0,0);
-  toast(t("Your plan is in: training and meals."),function(){
+  toast(t(tr&&fo?"Your plan is in: training and meals.":tr?"Your training plan is in.":"Your food plan is in."),function(){
     keys.forEach(function(k){S[k]=before[k];});A.done=false;saveDB();render();});}
+/* ---- training only, food only, or both (3.92; js/engine/feat.js) ------------------------
+   Changed from Settings or from the chat. Turning a side off hides it and deletes nothing,
+   with Undo. Turning one on: straight away when its questions were answered before (or the
+   person never took the assessment and brought a plan of their own), else the assessment
+   with that side's questions alone, and nothing changes until its plan is used. */
+function setUse(u){
+  if(u===useOf())return;
+  if(u==="food"&&(S.active||S.run)){toast(t("Finish your workout first, then change this."));return;}
+  var p=S.profile||{},add=u==="both"?(usesTrain()?"food":"train"):u==="train"&&!usesTrain()?"train":u==="food"&&!usesFood()?"food":null;
+  if(add&&p.assessedAt&&p.asked&&p.asked!=="both"&&p.asked!==add){
+    if(V.sheet)closeSheet();if(V.coach)closeCoach(function(){});
+    pushNav();V.assess=true;V.asd=draftFrom();V.asd.add=add;V.asd.use=u;V.asd.step=0;V.asd.step=nextStep(V.asd,1);
+    render();window.scrollTo(0,0);if(!FOODDB)loadFoods(function(){});return;}
+  var b=S.prefs.use;if(u==="both")delete S.prefs.use;else S.prefs.use=u;
+  saveDB();render();
+  toast(t(u==="both"?"Training and food are both on.":u==="train"?"Food is off. What you logged is kept.":"Training is off. What you logged is kept."),
+    function(){if(b)S.prefs.use=b;else delete S.prefs.use;saveDB();render();});}
 /* The first run's reveal (docs/NEXT-PHASE.md WP-6 item 5): after the last question, the
    work "Use this plan" stands on is done one engine call at a time (views/assess.js
    STAGES), and each call's line is put in when it returns, then the plan. A short beat
@@ -105,16 +132,16 @@ function useAssessment(){
 var BEAT=450;
 function firstBuild(a){
   a.building=[];render();window.scrollTo(0,0);
-  var o={},i=0,live=function(){return V.assess&&V.asd===a&&!!a.building;};
+  var o={},i=0,L=stagesFor(a),live=function(){return V.assess&&V.asd===a&&!!a.building;};
   var finish=function(){if(!live())return;a.building=null;render();window.scrollTo(0,0);stepIn(document.querySelector("#app .as"),document.documentElement.getAttribute("dir")==="rtl"?-1:1);
     if(!FOODDB)loadFoods(function(){render();});};
   var go=function(){
     if(!live())return;
-    if(STAGES[i][0]==="meals"&&!FOODDB&&!a.fwait){a.fwait=1;loadFoods(go);return;}
-    try{stageRun(a,i,o);}catch(e){a.building=null;render();return;}
-    a.building.push(i);
-    var ul=document.querySelector("#app .asb-l");if(ul)ul.insertAdjacentHTML("beforeend",buildLine(i));
-    i++;setTimeout(i<STAGES.length?go:finish,BEAT);};
+    if(STAGES[L[i]][0]==="meals"&&!FOODDB&&!a.fwait){a.fwait=1;loadFoods(go);return;}
+    try{stageRun(a,L[i],o);}catch(e){a.building=null;render();return;}
+    a.building.push(L[i]);
+    var ul=document.querySelector("#app .asb-l");if(ul)ul.insertAdjacentHTML("beforeend",buildLine(L[i]));
+    i++;setTimeout(i<L.length?go:finish,BEAT);};
   requestAnimationFrame(function(){setTimeout(go,60);});}
 /* The plan check's fixes. Each one is what the finding offered, with Undo. A fix done
    here (targets, protein, carbs, the goal, the volume) always settles its card: if
@@ -340,7 +367,9 @@ function register(){
     if(i===V.welAt)return;V.welAt=i;
     [].forEach.call(document.querySelectorAll("#app .wel-dots i"),function(d,k){d.classList.toggle("on",k===i);});},true);
   on(function(D){return D.as!==undefined&&V.asd;},function(D){var ap=D.as.split("|"),af=ap[0],av=ap[1];
-    V.asd[af]=/^(days|mins|meals|sleep)$/.test(af)?num(av):af==="powder"?av==="1":af==="style"?styleToggle(V.asd.style,av):av;
+    V.asd[af]=/^(days|xdays|mins|meals|sleep)$/.test(af)?num(av):af==="powder"?av==="1":af==="style"?styleToggle(V.asd.style,av):av;
+    /* Food only offers the goals that change how you eat: another one becomes its nearest, "Stay fit". */
+    if(af==="use"){V.asd.split=null;if(av==="food"&&!/^(lose|recomp|gain|maintain)$/.test(V.asd.goal))V.asd.goal="maintain";}
     /* A number of days other than the fixed days picked lets the fixed days go. */
     if(af==="days"&&(V.asd.wd||[]).length>=2&&V.asd.wd.length!==num(av))V.asd.wd=[];
     /* A different goal, level, week or kit can change which splits are on offer. */
@@ -426,12 +455,14 @@ function register(){
     toast(t("Set aside for a week. The assessment is in Coach any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
   on(function(D){return D.asback&&V.asd;},function(){clearTimeout(autoT);var a=V.asd;
     /* One question on its own: back from the plan is the question; back from the question is out. */
+    if(a.add&&nextStep(a,-1)<=0){goBack();return;}
     if(a.only){var g=(GROUP_OF[a.only]||[a.only]).filter(function(x){return shown(x,a);}),gi=g.indexOf(STEPS[a.step]);
       if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(g[g.length-1]);slideAs(-1);}
       else if(gi>0){a.step=STEPS.indexOf(g[gi-1]);slideAs(-1);}
       else goBack();return;}
     a.step=nextStep(a,-1);slideAs(-1);return;});
   on(function(D){return D.assplit&&V.asd;},function(D){V.asd.split=D.assplit;render();return;});
+  key("setuse",function(D){setUse(D.setuse);return;});
   key("asuse",function(){useAssessment();return;});
   key("ckdo",function(D){ckApply(D.ckdo);return;});
   key("modo",function(D){moApply(D.modo);return;});

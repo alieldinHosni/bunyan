@@ -3,6 +3,8 @@
    dashboard, node 13:12, and one meal's detail, node 13:118), My Foods (the meals you
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
+import {usesTrain} from "../../engine/feat.js";
+import {bodyTiles, houseCard} from "./home.js";
 import {plateSvg} from "../plate.js";
 import {phead} from "../phead.js";
 import {hb} from "../haptic.js";
@@ -10,7 +12,7 @@ import {simple} from "../simple.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {learnedDiffers, learnedNow, maintenanceInUse} from "../../engine/energy.js";
-import {headNow, headOn} from "../../engine/head.js";
+import {headNow, headOn, todayPlan} from "../../engine/head.js";
 import {FOODDB, sumNutrition, foodName} from "../../engine/nutrition.js";
 import {foodPic} from "../../data/foodicons.js";
 import {dayRec, S} from "../../state.js";
@@ -246,8 +248,11 @@ function vFoodToday(dsel){
    +' aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'
    +'<i class="ico ico-plus"></i></button>')+'</div>'
    +'</div>';
+  /* Food only: weight, steps and the day's one reminder live here, as Training has them (3.92). */
+  if(!usesTrain()&&dsel===today())h+=bodyTiles();
   /* The way into planning, last: the day itself first (owner, 4 Nov). */
   h+=foodPlanCard();
+  if(!usesTrain()&&dsel===today()&&!plain)h+=houseCard(todayPlan().house);
   return h;}
 
 /* ---- one meal (node 13:118). Reached from a logged row above; back returns here. */

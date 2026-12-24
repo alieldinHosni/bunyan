@@ -12,15 +12,20 @@ import {num, today} from "../util.js";
 import {tdee} from "./formulas.js";
 import {plannedWeek} from "./checkin.js";
 import {programFacts} from "./coachinfo.js";
+import {usesFood, usesTrain} from "./feat.js";
 
 var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity},MONTH_OPEN=10;
 
 function lastMonth(d){var y=+d.slice(0,4),m=+d.slice(5,7)-1;if(m<1){m=12;y--;}return y+"-"+(m<10?"0":"")+m;}
 function monthlyNow(month){
   var p=S.profile||{},g=S.goals||{},maint=tdee(),kcal=num(g.kcal);
-  return monthly({month:month||lastMonth(today()),sessions:S.sessions||[],days:S.days||{},body:S.body||[],
-    perWeek:plannedWeek(split()),gap:maint>0&&kcal>0?kcal-maint:null,goals:goalsOf(p),mains:programFacts().mains,
-    assessedAt:p.assessedAt||null,today:today(),info:INFO});}
+  /* The side of the app that is off is not read (js/engine/feat.js); used: which are. */
+  var tr=usesTrain(),fo=usesFood();
+  var r=monthly({month:month||lastMonth(today()),sessions:tr?S.sessions||[]:[],days:fo?S.days||{}:{},body:S.body||[],
+    perWeek:tr?plannedWeek(split()):0,gap:fo&&maint>0&&kcal>0?kcal-maint:null,goals:goalsOf(p),mains:tr?programFacts().mains:[],
+    assessedAt:p.assessedAt||null,today:today(),info:INFO});
+  if(r){r.used={train:tr,food:fo};if(!fo)r.changes=r.changes.filter(function(x){return x.kind!=="food";});}
+  return r;}
 /* Open: early in the month, for the month before, not yet marked done; the changes
    already made this month left out. */
 function monthlyOpen(){

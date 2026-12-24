@@ -14,7 +14,7 @@ import {initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, s
 import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkoutState, setBeeped, setLastTick, syncViewport, syncWorkoutState, settleTabs, tap, toast, V} from "./ui/view.js";
 import {closeSheet, openSheet, syncDraft} from "./ui/actions.js";
 import {decodePlan} from "./engine/planshare.js";
-import {featOn} from "./engine/feat.js";
+import {homeTab, progTabs, tabOn} from "./engine/feat.js";
 import {boot as smartBoot, onChange as smartChanged} from "./ui/smartcoach.js";
 import {dispatchTap} from "./ui/handlers/registry.js";
 import {draftFrom} from "./ui/views/assess.js";
@@ -225,7 +225,7 @@ useUserData(function(){return S;});
    profile being left (state.js calls this rather than reaching into the view). */
 onProfileSwitch(function(){
   applySky(true);
-  V.tab="train";V.train="days";V.logIdx=0;
+  V.tab=homeTab();V.train="days";V.logIdx=0;
   V.restEnd=0;V.restPaused=false;V.restDone=false;V.justLogged=null;V.askDel=null;
   restoreWorkoutState();W.resumeHold();
   retargetNow();});
@@ -285,15 +285,15 @@ bindPanes();
 initScrub();
 /* A swipe on the exercise moves through the workout (js/ui/exswipe.js). */
 /* The plan pages' tabs, in the order they sit (views/train.js TPLAN, views/food.js FPLAN). */
-var PTABS={tplan:["program","programs","exercises"],fplan:["plan"],ptab:["overview","strength","body","habits"]};
+var PTABS={tplan:["program","programs","exercises"],fplan:["plan"],get ptab(){return progTabs();}};
 /* Each kind's tab, as V holds it; Progress's starts on Overview. */
-function ptabOf(k){return k==="tplan"?V.tplan:k==="fplan"?V.fplan:(V.ptab||"overview");}
+function ptabOf(k){return k==="tplan"?V.tplan:k==="fplan"?V.fplan:(progTabs().indexOf(V.ptab)>=0?V.ptab:progTabs()[0]);}
 function ptabSet(k,v){if(k==="tplan")V.tplan=v;else if(k==="fplan")V.fplan=v;else V.ptab=v;}
 /* The dock's tabs, swiped between on their own pages (owner, 4 Nov): four, or in Simple
    mode the two it shows (owner, 25 Nov: swiped from Food the page went to Coach, which
    Simple mode sends back to Training, and the pages jumped). */
 var ALLTABS=["train","food","coach","progress"];
-function mtabs(){return ALLTABS.filter(function(k){return k!=="coach"&&k!=="progress"||featOn(k);});}
+function mtabs(){return ALLTABS.filter(tabOn);}
 /* Each main tab's own page's picture (js/ui/render.js groundOf, at a tab's root). */
 var GROUND={train:"home",food:"food",coach:"coach",progress:"progress"};
 /* A main tab's own page: what a tap on its dock button opens. */

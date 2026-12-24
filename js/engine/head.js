@@ -85,6 +85,7 @@ import {weeklyVolume} from "../coach/volume.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {swapAdvice} from "./recovery.js";
 import {dayNo} from "../coach/util.js";
+import {homeTab, usesFood, usesTrain} from "./feat.js";
 import {EXDB, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {t} from "../i18n/dict.js";
@@ -220,7 +221,7 @@ function fromMissed(){
 function fromNeeds(){
   var now=today(),r=(S.days||{})[now]||{},items=[];
   Object.keys(r.meals||{}).forEach(function(k){items=items.concat((r.meals[k]&&r.meals[k].items)||[]);});
-  var b=bodyNeedsOf(sumNutrition(items),S.goals||{},num(r.water),new Date().getHours(),S.sessions,S.days,now);
+  var b=bodyNeedsOf(sumNutrition(items),S.goals||{},num(r.water),new Date().getHours(),usesTrain()?S.sessions:[],S.days,now);
   if(!b)return [];
   var out=[];
   if(b.focus)out.push(sig({id:"needs-today",domain:"nutrition",kind:"info",pri:44,effect:{},page:"food",source:"needs",src:b,expires:now}));
@@ -243,9 +244,9 @@ function fromFood(){
   return out;}
 function fromHouse(){
   var out=[];
-  if(backupDue())out.push(sig({id:"backup",domain:"data",pri:10,effect:{},page:"train",source:"housekeeping",src:{age:backupAgeDays()}}));
+  if(backupDue())out.push(sig({id:"backup",domain:"data",pri:10,effect:{},page:homeTab(),source:"housekeeping",src:{age:backupAgeDays()}}));
   var w=weighInDue();
-  if(w)out.push(sig({id:"weigh-in",domain:"body",kind:"log",pri:8,effect:{},page:"train",source:"housekeeping",src:w}));
+  if(w)out.push(sig({id:"weigh-in",domain:"body",kind:"log",pri:8,effect:{},page:homeTab(),source:"housekeeping",src:w}));
   return out;}
 var PROVIDERS=[fromStress,fromDeload,fromPlans,fromCoach,fromCheckin,fromMonthly,fromMissed,fromNeeds,fromFood,fromHouse];
 
@@ -347,11 +348,19 @@ function decide(signals,ctx){
   return {lead:lead,queue:queue,byPage:byPage,count:queue.length,suppressed:why};}
 
 /* ================================================================ the state ======= */
+/* A side of the app turned off (js/engine/feat.js: training only, food only) is not spoken
+   of: the one place its signals are dropped, so no page, card or chat line brings it up.
+   Weight, steps, the backup and the reviews belong to both. */
+var CROSS={"deficit-volume":1,"surplus-low":1,"phase":1};
+function inUse(s){
+  if(usesTrain()&&usesFood())return true;
+  if(CROSS[s.id])return false;
+  return s.domain==="nutrition"?usesFood():s.domain==="training"||s.domain==="recovery"?usesTrain():true;}
 function collect(){
   var all=[],errors=[];
   PROVIDERS.forEach(function(f){
     try{all=all.concat(f());}catch(e){errors.push({provider:f.name,error:String(e&&e.message||e)});}});
-  return {signals:all,errors:errors};}
+  return {signals:all.filter(inUse),errors:errors};}
 
 var NONE={lead:null,queue:[],byPage:{train:[],food:[],coach:[],progress:[]},count:0,suppressed:[],errors:[]};
 var MEMO={k:null,s:null,v:null,f:null};
@@ -433,7 +442,7 @@ function aheadOf(sp,iso){
     return {kind:"note",id:"ahead"+iso,from:p0.day.name,to:p1.day.name,date:tm};
   return null;}
 function foodOn(iso,g){
-  if(!(num(g.kcal)>0))return null;
+  if(!(num(g.kcal)>0)||!usesFood())return null;
   var r=(S.days||{})[iso]||{},items=[];
   Object.keys(r.meals||{}).forEach(function(k){items=items.concat((r.meals[k]&&r.meals[k].items)||[]);});
   var e=sumNutrition(items),p=num(g.p)||null,l=leftOf(g,e);
@@ -444,7 +453,9 @@ var FUELPLAN={train:"train",light:"train",done:"done",rest:"rest"};
 function fuelOn(f,state){
   if(!f)return f;
   var ns=headOn("food").filter(function(s){return s.id==="needs-today";})[0];
-  var d=dayFuel(new Date(),{plan:FUELPLAN[state]||"other",sessions:S.sessions||[],goals:S.goals||{},eaten:f.eaten,water:f.water,days:S.days||{},
+  /* Food only: no word about training days, before, after or rest. */
+  var tr=usesTrain();
+  var d=dayFuel(new Date(),{plan:tr&&FUELPLAN[state]||"other",sessions:tr?S.sessions||[]:[],goals:S.goals||{},eaten:f.eaten,water:f.water,days:S.days||{},
     needs:ns?ns.src:null});
   /* Hidden for today by the person (owner, 24 Nov: a way to skip it): the timed note
      (before, after, rest) goes; what is behind for the hour stays. Back tomorrow. */
@@ -472,7 +483,7 @@ function todayPlan(iso){
      its status lines, its other cards: js/ui/views/train.js): it is not worked out, which
      is most of the first screen's work (road map step 3, 25 Nov). */
   var quiet=!!(S.prefs&&S.prefs.simple),h=quiet?NONE:headNow(),train=quiet?[]:headOn("train");
-  r.house=train.filter(function(s){return s.source==="housekeeping";})[0]||null;
+  r.house=(quiet||usesTrain()?train:headOn(homeTab())).filter(function(s){return s.source==="housekeeping";})[0]||null;
   var p=sp?planOn(sp,iso):{kind:"none"};r.plan=p;
   if(isNow&&S.active)r.state="resume";
   else if(p.kind==="none")r.state="none";

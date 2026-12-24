@@ -104,14 +104,15 @@ var GOALWORD={strength:"Get stronger",gain:"Build muscle"};
 function moName(m){return dfmt(new Date(m+"-15T12:00:00"),{month:"long",year:"numeric"});}
 function moFacts(r){
   var L=[];
-  L.push(fill(t(r.planned?"Workouts: {n} of {p} planned":"Workouts: {n}"),{n:r.done,p:r.planned}));
+  var used=r.used||{train:true,food:true};
+  if(used.train)L.push(fill(t(r.planned?"Workouts: {n} of {p} planned":"Workouts: {n}"),{n:r.done,p:r.planned}));
   if(r.weight)L.push(fill(t(r.weight.expected!=null?"Weight: {c} over the month; your goal's pace would give about {e}":"Weight: {c} over the month"),
     {c:signed(r.weight.change),e:signed(r.weight.expected||0)}));
   if(r.lifts)L.push([r.lifts.up?fill(t(r.lifts.up===1?"1 main lift rising":"{n} main lifts rising"),{n:r.lifts.up}):"",
     r.lifts.flat?fill(t(r.lifts.flat===1?"1 holding":"{n} holding"),{n:r.lifts.flat}):"",
     r.lifts.down?fill(t(r.lifts.down===1?"1 slipping":"{n} slipping"),{n:r.lifts.down}):""].filter(Boolean).join(" · "));
   if(r.best)L.push(fill(t("Best: {x}, estimated max {a} → {b}"),{x:exName(r.best.name),a:fmtW(r.best.from),b:fmtW(r.best.to)}));
-  L.push(fill(t(r.foodDays===1?"Food logged on 1 day":"Food logged on {n} days"),{n:r.foodDays}));
+  if(used.food)L.push(fill(t(r.foodDays===1?"Food logged on 1 day":"Food logged on {n} days"),{n:r.foodDays}));
   return L;}
 function moChange(x){
   if(x.kind==="days")return {text:fill(t("You trained {n} of the {p} workouts planned. A week of the days you actually train fits better than one you keep missing: {d} days."),{n:x.done,p:x.planned,d:x.to}),

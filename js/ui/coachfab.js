@@ -11,12 +11,13 @@
    sheet, or while the keyboard is up.
 
    V.coach: null (closed), "compact" or "full". */
+import {askable} from "./ask.js";
 import {t} from "../i18n/dict.js";
 import {isolateNums} from "../i18n/bidi.js";
 import {S, saveDB, split} from "../state.js";
 import {esc, num, today} from "../util.js";
 import {headNow} from "../engine/head.js";
-import {featOn} from "../engine/feat.js";
+import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {planOn} from "../engine/dayplan.js";
 import {eatenToday} from "../engine/formulas.js";
 import {words} from "./coachwords.js";
@@ -41,7 +42,7 @@ function suggestFor(w){
   try{var g=S.goals||{},e=eatenToday(n);if((w==="food"||w==="train"||w==="coach")&&new Date().getHours()>=14&&num(g.kcal)&&e.kcal<num(g.kcal)*0.5)add("eat");}catch(e){}
   base.forEach(add);
   if(ld&&/^(deload|stress)$/.test(ld.source))out=out.filter(function(x){return x!=="balance";});
-  return out.slice(0,3);}
+  return askable(out.slice(0,3));}
 /* In a workout, about the exercise on screen (C-8, 2.9), each said as typed. */
 var LIVEASK=[["This machine is taken","هذا الجهاز مشغول"],["This is too heavy","هذا ثقيل جدًا"],["Show me the form","أرني طريقة الأداء"],["Swap this exercise","استبدل هذا التمرين"]];
 /* The lead (js/engine/head.js), as the chat's first line, with its one action: the same
@@ -107,7 +108,7 @@ function panelHtml(){
   /* Not in a workout: there the suggestions are about the exercise, and a plan fix waits. */
   var ld=log.length||where()==="workout"?null:leadChat();
   if(ld)h+='<div class="cp-lead" data-lead="'+esc(ld.id)+'"><p class="cp-hi">'+esc(ld.line)+'</p>'+ld.btn+'</div>';
-  else if(!log.length)h+='<p class="cp-hi">'+esc(t("Ask about training, food or progress"))+'</p>';
+  else if(!log.length)h+='<p class="cp-hi">'+esc(t(!usesFood()?"Ask about training, recovery or progress":!usesTrain()?"Ask about food, your weight or progress":"Ask about training, food or progress"))+'</p>';
   else{
     log.forEach(function(m,i){h+=c.bubble(m,c.liveAt(log,i),i<log.length-1);});}
   /* What to ask: for where it was opened, then, after an answer, what follows from it,

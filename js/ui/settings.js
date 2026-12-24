@@ -16,7 +16,7 @@
 import {signedIn} from "../engine/cloud.js";
 import {crashNotes} from "./crashnote.js";
 import {cropHtml, cropping} from "./avcrop.js";
-import {featOn} from "../engine/feat.js";
+import {featOn, useOf, usesFood, usesTrain} from "../engine/feat.js";
 import {AVOID_OPTS} from "../engine/mealplan.js";
 import {hb} from "./haptic.js";
 import {t, tl, tu} from "../i18n/dict.js";
@@ -99,20 +99,21 @@ function youSheet(){
    +'<section class="sg"><h3 class="sg-h">'+t("Sex")+'</h3>'
    +seg({items:[["p_sex|m",t("Male")],["p_sex|f",t("Female")]],value:"p_sex|"+sex,attr:"ypick",key:"ysex",label:t("Sex"),soft:true})
    +'</section>'
-   +'<section class="sg"><h3 class="sg-h">'+t("Activity")+'</h3>'
-   +choose("p_act",act,ACTIVITY.map(function(a,i){return [a[0],t(a[1]),"",active(i)];}))+'</section>'
+   /* It only sets the calories: not asked with food off. */
+   +(!usesFood()?'':'<section class="sg"><h3 class="sg-h">'+t("Activity")+'</h3>'
+   +choose("p_act",act,ACTIVITY.map(function(a,i){return [a[0],t(a[1]),"",active(i)];}))+'</section>')
    +'<section class="sg"><h3 class="sg-h">'+t("Goal")+'</h3>'
    /* The one list of goals (js/data/goals.js), the same the assessment offers. */
-   +choose("p_goal",goal,GOAL_ORDER.map(function(k){return [k,t(GOALS[k].label),t(GOALS[k].desc||""),goalArt(k)];}))+'</section>'
+   +choose("p_goal",goal,GOAL_ORDER.filter(function(k){return usesTrain()||k===goal||/^(lose|recomp|gain|maintain)$/.test(k);}).map(function(k){return [k,t(GOALS[k].label),t(GOALS[k].desc||""),goalArt(k)];}))+'</section>'
    /* Up to two more, the days taking turns between them (js/data/goals.js). */
-   +'<section class="sg"><h3 class="sg-h">'+t("Also training for")+'<span class="sg-n num">'+g2.length+' / 2</span></h3><div class="aschips">'
+   +(!usesTrain()?'':'<section class="sg"><h3 class="sg-h">'+t("Also training for")+'<span class="sg-n num">'+g2.length+' / 2</span></h3><div class="aschips">'
    +EXTRA_OK.filter(function(k){return k!==goal;}).map(function(k){var on=g2.indexOf(k)>=0;
       return hb('<button class="aschip'+(on?' on':'')+'" data-ypick2="'+k+'" aria-pressed="'+on+'">'+esc(t(GOALS[k].label))+'</button>');}).join("")
-   +'</div></section>'
+   +'</div></section>')
    /* Pinned at the foot of the sheet (owner, 9 Nov review): an edit at the top is never
       left unsaved below a long list of goals. */
    +'<div class="sfoot"><button class="btn" data-saveyou="1">'+t("Save")+'</button>'
-   +'<button class="btn g" data-fsec="targets">'+t("See my targets")+'</button></div>';}
+   +(usesFood()?'<button class="btn g" data-fsec="targets">'+t("See my targets")+'</button>':'')+'</div>';}
 
 /* ---- Training ----------------------------------------------------------------------- */
 /* A feature's switch (js/engine/feat.js): what is on now, everywhere in the app. In
@@ -216,6 +217,13 @@ function appSheet(){
 function radios(attr,cur,opts){
   return '<div class="sg-list" role="radiogroup">'+opts.map(function(o){var on=String(o[0])===String(cur);
     return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-'+attr+'="'+o[0]+'"'+(o[2]?' lang="'+o[2]+'"':'')+'>'+words(o[1])+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div>';}
+/* What the app is used for (3.92; js/ui/handlers/coach.js setUse). */
+var USE=[["both","Training and food","Your workouts and your meals, working together"],["train","Training only","Workouts, strength, recovery. No food"],
+  ["food","Food only","Calories, protein, meals. No workouts"]];
+function useSheet(){var cur=useOf();
+  return '<h2>'+t("What I use Bunyan for")+'</h2><div class="sg"><div class="sg-list" role="radiogroup">'+USE.map(function(o){var on=o[0]===cur;
+    return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-setuse="'+o[0]+'">'+words(t(o[1]),t(o[2]))+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div></div>'
+   +'<p class="sg-f">'+t("Turning a side off hides it. Nothing you logged is deleted, and you can turn it on again here.")+'</p>';}
 function unitsSheet(){
   return '<h2>'+t("Units")+'</h2><section class="sg"><h3 class="sg-h">'+t("Weight")+'</h3>'+radios("setunit",S.prefs.unit==="lb"?"lb":"kg",[["kg",t("Kilograms (kg)")],["lb",t("Pounds (lb)")]])
    +'<p class="sg-f">'+t("Display only. Your history is never rewritten.")+'</p></section>'
@@ -471,7 +479,7 @@ function memSheet(){
    +'<div class="sg-list" data-memlist="1">'+rows+'</div>'
    +'<p class="tiny" data-memempty="1"'+(rows?' hidden':'')+'>'+esc(t("Nothing yet. Tell the coach things like “I train before work” or “I don't like lunges”, and they show here."))+'</p>';}
 
-var SHEETS={set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
+var SHEETS={set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
   set_data:dataSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
 /* The inside of a settings sheet, or null when the name is not one of these. */
 function settingsSheet(name){return SHEETS[name]?SHEETS[name]():null;}

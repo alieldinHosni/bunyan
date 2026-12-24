@@ -3,6 +3,7 @@
    the names of the judged lifts. Shared by Progress and the coach chat, so the two never
    disagree, and kept out of both views so neither takes logic from the other. Text and
    numbers only; each view draws them its own way. */
+import {usesFood, usesTrain} from "../engine/feat.js";
 import {t} from "../i18n/dict.js";
 import {exName} from "../i18n/exnames.js";
 import {planOn} from "../engine/dayplan.js";
@@ -41,7 +42,8 @@ var OPL_NAME={squat:"Squat",bench:"Bench press",deadlift:"Deadlift"};
 
 function simpleFacts(){
   var now=today(),sp=split(),h=[];
-  function scard(k,state,head,line,cta){h.push({k:k,state:state,head:head,line:line,cta:cta||""});}
+  var OFF={};if(!usesTrain())OFF[t("Training")]=OFF[t("Strength")]=OFF[t("New records")]=1;if(!usesFood())OFF[t("Food")]=1;
+  function scard(k,state,head,line,cta){if(!OFF[k])h.push({k:k,state:state,head:head,line:line,cta:cta||""});}
   /* Training: this week's planned days, and how many are done. */
   var done=0,plan=0,due=0;
   weekDates(now).forEach(function(iso){var p=planOn(sp,iso);
@@ -62,7 +64,7 @@ function simpleFacts(){
     '<button class="btn g sm" data-sheet="weigh">'+t("Log weight")+'</button>');
   else{
     var ch=wc.d==null?"":(wc.d<0?t("Down {w} in {n} days."):wc.d>0?t("Up {w} in {n} days."):t("The same as {n} days ago.")).replace("{w}",fmtW(Math.abs(wc.d))).replace("{n}",wc.days);
-    var tw=tr?[tr.status==="ok"?"ok":tr.status==="wrong"?"bad":"warn",trendSays(tr)]:null;
+    var tw=tr&&usesFood()?[tr.status==="ok"?"ok":tr.status==="wrong"?"bad":"warn",trendSays(tr)]:null;
     scard(t("Weight"),tw?tw[0]:"none",'<b>'+toDisp(wc.cur.weight)+'</b> '+esc(wUnit()),
       (ch?ch+" ":"")+(tw?t(tw[1]):t("A few more weigh-ins over two weeks show your trend.")));}
   /* Strength: the most trained lifts' estimated maxes over the month. */

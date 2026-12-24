@@ -3,6 +3,7 @@
    run or a match, weigh in. Everything that is planning (the program's days, other
    programs, templates, imports, the library) is drawn here too but shown in Coach →
    Training (js/ui/views/coach.js), which calls the pieces exported at the foot. */
+import {usesFood} from "../../engine/feat.js";
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, muscleRail} from "../exfilters.js";
@@ -172,7 +173,7 @@ function leadLine(c,iso){
   var flat=function(h){return h?'<div class="tdc-lead in" data-k="lead:'+esc(c.id)+'">'+h+'</div>':"";};
   if(c.kind==="swap")return flat(recoCard(c.swap,c.date,c.ahead));
   if(c.kind==="note")return flat(aheadNote(c,iso));
-  if(c.kind==="setup")return compact("setup",'<b>'+esc(t("Build my plan"))+'</b> '+esc(t("A short assessment, and the coach builds your daily targets, your training and a meal plan, and puts them here and on Food.")),
+  if(c.kind==="setup")return compact("setup",'<b>'+esc(t("Build my plan"))+'</b> '+esc(t(usesFood()?"A short assessment, and the coach builds your daily targets, your training and a meal plan, and puts them here and on Food.":"A short assessment, and the coach builds your training week.")),
     '<button class="btn sm" data-setup="1">'+esc(t("Start the assessment"))+'</button>',
     '<button class="tdc-later" data-setuplater="1">'+esc(t("Not now"))+'</button>');
   var s=c.sig;

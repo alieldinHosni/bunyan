@@ -9,7 +9,7 @@ import {dayFig} from "./planfig.js";
 import {bestDayFor} from "../engine/coverage.js";
 import {dayMins} from "../engine/blocks.js";
 import {chat, wanted} from "./chatload.js";
-import {featOn} from "../engine/feat.js";
+import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
 import {HEART, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
@@ -51,6 +51,10 @@ import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
 /* One figure in the exercise sheet: a label, the number (typeable), and − / + either
    side. The steps are the plan's own: a set, a rep, fifteen seconds of rest. */
+/* What is searched for: the library's own English name, which is what videos are titled by,
+   inside a phrase in the app's language. */
+function ytSearch(n){var q=String(n).replace(/\s+-\s+/g," ").trim();
+  return "https://www.youtube.com/results?search_query="+encodeURIComponent(S.prefs.lang==="ar"?"طريقة أداء تمرين "+q:"how to "+q+" instructions");}
 function exStep(k,label,v,unit){
   return '<div class="exs"><span class="exs-l">'+esc(label)+'</span><div class="exs-c">'
    +'<button class="exs-b" data-exstp="'+k+'" data-d="-1" aria-label="'+esc(t("Less")+" "+label)+'">&minus;</button>'
@@ -724,6 +728,7 @@ function vSheet(){
     var et=eatenToday(dv);
     /* One day at a glance, in the same order as the tabs: food, then training. */
     b='<div class="se-top"><span class="se-k">'+t("Day details")+'</span><h2>'+pretty(dv)+'</h2></div>';
+    if(usesFood()){
     b+='<div class="wc2-stats dv-stats">'
      +'<div><b>'+fmtN(et.kcal||0)+'</b><span>'+esc(t("kcal"))+'</span></div>'
      +'<div><b>'+(et.p||0)+'<small>'+esc(tu("g"))+'</small></b><span>'+t("Protein")+'</span></div>'
@@ -740,6 +745,8 @@ function vSheet(){
         b+='<div class="dv-row dv-it"><span>'+esc(foodName(it))+'</span><span>'+fmtN(it.kcal)+'</span></div>';});
       b+='</div>';});
     if(!anyMeal)b+='<p class="dv-none">'+t("No food logged.")+'</p>';
+    }
+    if(usesTrain()){
     b+='<h3 class="dv-h">'+t("Training")+'</h3>';
     if(!sess.length)b+='<p class="dv-none">'+t("No session logged.")+'</p>';
     sess.forEach(function(x){
@@ -752,8 +759,9 @@ function vSheet(){
        +'<span class="dv-row"><b>'+esc(planName(x.dayName))+'</b><span class="dv-k">'+fmtW(Math.round(sessionVolume(x)))+'</span></span>'
        +'<span class="dv-row dv-it"><span>'+n+' '+t(n===1?"exercise":"exercises")+(extra.length?' · '+esc(extra.join(" · ")):'')+'</span>'
        +'<span class="dv-edit">'+t("View")+' ›</span></span></button>';});
+    }
     if(rv2.steps)b+='<div class="dv-card dv-row"><b>'+t("Steps")+'</b><span class="dv-k">'+fmtN(rv2.steps)+'</span></div>';
-    b+='<div class="cf-acts se-acts"><button class="btn g cf-no" data-jumpfood="'+dv+'">'+t("Open this day in Food")+'</button></div>';
+    if(usesFood())b+='<div class="cf-acts se-acts"><button class="btn g cf-no" data-jumpfood="'+dv+'">'+t("Open this day in Food")+'</button></div>';
   }
   else if(V.sheet==="zones"){
     /* The talk test that finds VT1 (js/knowledge/assessments.js talk_test_vt1, paraphrased),
@@ -931,6 +939,10 @@ function vSheet(){
        +'<figure><img src="'+exImg(nD,1)+'" alt="" decoding="async"><figcaption>'+t("End")+'</figcaption></figure></div>';
     /* No photographs, but the drill is drawn (js/data/poses.js). */
     else if(hasPose(nD))b+='<div class="exd-pose" role="img" aria-label="'+esc(exName(nD))+'">'+poseSvg(nD)+'</div>';
+    /* A video of it (owner, 24 Dec, from the other app): YouTube with the search done, in the
+       app's language. Only the exercise's name is sent, and only on a tap. */
+    if(!isActivity(nD))b+='<div class="exd-links"><a class="exd-yt" data-yt="1" href="'+esc(ytSearch(nD))+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(t("Watch on YouTube")+": "+exName(nD))+'">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path class="p" d="M10 8.8v6.4l5.4-3.2z"/></svg><span dir="ltr">YouTube</span></a></div>';
     /* What it works, drawn: the primary muscle in the accent, the secondary ones
        lighter, front and back, beside the same two facts in words. */
     var secT=secD.length?secD.map(function(s){return tm(s);}).join(" \u00b7 "):"—";

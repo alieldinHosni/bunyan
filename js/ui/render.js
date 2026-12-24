@@ -38,7 +38,7 @@ import {PAGE, settle} from "./transit.js";
 import {syncCoach} from "./coachfab.js";
 import {keepRead} from "./liveread.js";
 import {simple} from "./simple.js";
-import {featOn} from "../engine/feat.js";
+import {featOn, homeTab, tabOn} from "../engine/feat.js";
 import {warmSoon} from "./chatload.js";
 
 /* ============================================================ render */
@@ -200,12 +200,12 @@ function render(){
   document.documentElement.classList.toggle("simple",plain);
   /* Home is gone (Training opens the app) and the plan check lives in Coach AI; an old
      route to either lands on its new place. */
-  if(V.tab==="home"||!V.tab)V.tab="train";
-  /* Coach or Progress off (Simple mode, unless turned back on: js/engine/feat.js): a
-     route to it lands on Training, and the coach's panel stays shut. */
-  if(!featOn("coach")&&(V.tab==="coach"||V.pcheck)){V.tab="train";V.pcheck=false;}
-  if(!featOn("progress")&&V.tab==="progress")V.tab="train";
-  if(!featOn("coach"))V.coach=false;
+  if(V.tab==="home"||!V.tab)V.tab=homeTab();
+  /* A tab that is off, Training or Food (3.92), Coach or Progress (Simple mode): a route to it
+     lands on the tab the app opens on (js/engine/feat.js). */
+  if(!tabOn(V.tab)&&!(V.pcheck&&featOn("coach"))){V.tab=homeTab();V.train=V.train==="hub"&&S.active?"hub":"days";V.fplan=V.meal=V.smeal=V.pslot=null;V.pimport=false;}
+  /* Coach off: its panel stays shut too. */
+  if(!featOn("coach")){V.coach=false;V.pcheck=false;}
   /* The coach open (its panel or its tab): its indexes are built now (js/ui/chatload.js). */
   if(V.coach||V.tab==="coach")warmSoon();
   /* The plan check, asked for: Coach AI with every finding open. */
