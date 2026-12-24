@@ -7079,3 +7079,19 @@ Owner: "dimmed as the default, and turn red … good animation and smooth"; "no 
 Owner moving to another assistant: "need a complete handover for GPT". Written in `.claude/HANDOVER.md`, from the repository as it
 stood at 3.93; `AGENTS.md` points other agents to it and to CLAUDE.md. Documents only: no app code, no version change. The open
 project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 284) stays an unmerged draft.
+
+## 4.02: exercise pictures that never break (24 December 2026, #292)
+
+- **Found:** with no internet, the exercise page showed the browser's broken-picture mark, and every update threw away
+  the photos already seen, since they were kept in the release's own cache.
+- **Pictures:** a photo that does not come is replaced by the small one kept with the app (exercises.js `exShot`,
+  `shotHtml`, `onShot`), and by the drawn dumbbell if that is missing too. Tried again when the phone is back online.
+- **sw.js:** `bunyan-media` holds thumbnails and up to 400 large photos, across releases. Photos are asked for with CORS,
+  so a failure is never kept. The first update copies the thumbnails over; the large photos are fetched once more,
+  because the old copies were kept without knowing whether they were whole.
+- **The photo library is fixed to one commit** (a304abf). All 1,756 photos used were checked to exist there.
+- **The update check** no longer raises an error with no internet (app.js). sw.js's opening comment said network-first;
+  it is cache-first.
+- **Tests:** tests/update.mjs, new: two releases one after the other, an incomplete one refused, data kept, then no signal.
+  The app's tests now answer the photo site themselves.
+- **Not checked:** a real iPhone.

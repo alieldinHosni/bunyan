@@ -12,7 +12,7 @@ import {chat, wanted} from "./chatload.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
-import {HEART, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
+import {HEART, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
@@ -928,15 +928,15 @@ function vSheet(){
        wherever it cannot be. The rest show their photographs, or the drawn figure
        (js/data/figures.js) where there are none. */
     if(hasMannequin(nD))
-      b+=fig3dHtml(nD,{turn:true,label:exName(nD),stills:[exImg(nD,0),exImg(nD,1)],tempo:V.sd.tempo});
+      b+=fig3dHtml(nD,{turn:true,label:exName(nD),stills:[exShot(nD,0)||exImg(nD,0),exShot(nD,1)||exImg(nD,1)],tempo:V.sd.tempo});
     /* Their own: the photo they took of it, and the camera to take one (3.77). */
     else if(customOf(nD)){var phD=exImg(nD,0);
       b+='<div class="exd-own'+(phD?' has':'')+'">'+(phD?'<img src="'+phD+'" alt="'+esc(exName(nD))+'">':'')
        +camBtn("ex_ph","",nD)+(phD?'<button class="exd-own-x" data-exphx="'+esc(nD)+'" aria-label="'+esc(t("Remove the photo"))+'">✕</button>':'<span>'+esc(t("Add a photo of the machine, so you find it again."))+'</span>')+'</div>';}
     else if(med&&exImg(nD,0))
       b+='<div class="exd-form2'+(figD?' fig':'')+'">'
-       +'<figure><img src="'+exImg(nD,0)+'" alt="" decoding="async"><figcaption>'+t("Start")+'</figcaption></figure>'
-       +'<figure><img src="'+exImg(nD,1)+'" alt="" decoding="async"><figcaption>'+t("End")+'</figcaption></figure></div>';
+       +'<figure>'+shotHtml(nD,0)+'<figcaption>'+t("Start")+'</figcaption></figure>'
+       +'<figure>'+shotHtml(nD,1)+'<figcaption>'+t("End")+'</figcaption></figure></div>';
     /* No photographs, but the drill is drawn (js/data/poses.js). */
     else if(hasPose(nD))b+='<div class="exd-pose" role="img" aria-label="'+esc(exName(nD))+'">'+poseSvg(nD)+'</div>';
     /* A video of it (owner, 24 Dec, from the other app): YouTube with the search done, in the

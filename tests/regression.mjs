@@ -44,9 +44,13 @@ function clockAt(y,m,d){return {content:"(function(){var R=Date,off=R.UTC("+y+",
   +"D.prototype=R.prototype;D.UTC=R.UTC;D.parse=R.parse;D.now=function(){return R.now()+off;};window.Date=D;})();"};}
 const browser=await chromium.launch(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{});
 let fails=0,passes=0;
+const PHOTO=(await import("node:fs")).readFileSync(new globalThis.URL("../img/page-home.jpg",import.meta.url));
 async function open(o={}){
   const ctx=await browser.newContext(Object.assign({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:o.sw?"allow":"block"},
     o.ua?{userAgent:o.ua}:{}));
+  /* The exercise photos' site, answered here: a test must not depend on the internet, and
+     a photo that fails is replaced by its small picture (tests/update.mjs covers that). */
+  await ctx.route(/^https:\/\/cdn\.jsdelivr\.net\//,r=>r.fulfill({status:200,contentType:"image/jpeg",body:PHOTO}));
   const db=o.db||seed();if(o.prefs)Object.assign(db.prefs,o.prefs);
   await ctx.addInitScript(([db,raw])=>{if(!localStorage.getItem("t:seeded")){
     localStorage.setItem("bunyan:profiles",JSON.stringify([{id:"me",name:"Me",owner:true}]));
