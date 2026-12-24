@@ -54,6 +54,7 @@ eq((await media(p)).filter(x=>x.startsWith(a0)),[a0+"/0.jpg",a0+"/1.jpg"],"both 
 /* A photo the site refuses: its small picture, and nothing bad kept. */
 photoMode="down";
 eq(await show(p,"Leg Press"),["img/ex/Leg_Press.webp","img/ex/Leg_Press.webp"],"a photo that fails shows its small picture");
+eq(await p.$$eval(".exd-form2 figure",a=>a.filter(f=>f.offsetHeight).map(f=>f.textContent)),["Start"],"shown once, as the start: it is not the end position");
 eq((await media(p)).some(x=>x.startsWith("Leg_Press/")),false,"a failure is never kept");
 
 /* A release with a file missing is refused. */
