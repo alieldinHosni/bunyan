@@ -7028,5 +7028,5 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
 - **Basis:** general coaching practice (narrower grip, elbows nearer the body, neutral grip); the
   book gives no exercise list. A cautious default, not a treatment.
 - **Plans already in use:** the coach's setup card offers the swaps (solve.js `misfits`).
-- **Tests:** engine/test/answers.test.js, 108 profiles x 4 splits: none of these in any plan, the
+- **Tests:** engine/test/answers.test.js, 81 profiles x 4 splits: none of these in any plan, the
   chest still trained.
