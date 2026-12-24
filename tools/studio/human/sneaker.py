@@ -10,14 +10,14 @@ def build(sr,st):
     ob=sc.mesh('t',P,T,None);m=ob.modifiers.new('s','SUBSURF');m.levels=2;ev=ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).data;v=np.zeros(len(ev.vertices)*3,'f');ev.vertices.foreach_get('co',v);V=v.reshape(-1,3).astype(float);f=np.zeros(len(ev.loops),'i');ev.loops.foreach_get('vertex_index',f);F=f.reshape(-1,4);bpy.data.objects.remove(ob)
     n=np.zeros_like(V);a=np.cross(V[F[:,2]]-V[F[:,0]],V[F[:,3]]-V[F[:,1]])
     for k in range(4):np.add.at(n,F[:,k],a)
-    n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-12;n*=np.sign((n*(V-V.mean(0))).sum());x=V[:,0]/LN;y=V[:,1];top=V[:,1].max()
+    n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-12;n*=np.sign((n*(V-V.mean(0))).sum());x=V[:,0]/LN;V[:,1]+=.0105*ss(.80,.93,x)*ss(.016,.032,V[:,1]);y=V[:,1];top=V[:,1].max()
     # outline of the sole
     lo=V[y<.034];xs=np.linspace(.004,LN-.004,60);hi_=np.array([lo[abs(lo[:,0]-q)<.006][:,2].max() for q in xs]);lo_=np.array([lo[abs(lo[:,0]-q)<.006][:,2].min() for q in xs]);k=np.ones(5)/5
     hi_=np.convolve(np.pad(hi_,2,'edge'),k,'valid');lo_=np.convolve(np.pad(lo_,2,'edge'),k,'valid');c=np.vstack([np.c_[xs,hi_],np.c_[xs[::-1],lo_[::-1]]]);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(np.vstack([c,c[:1]]),axis=0),axis=1))];M=220;t=np.linspace(0,d[-1],M,endpoint=False);cl=np.vstack([c,c[:1]]);O=np.c_[np.interp(t,d,cl[:,0]),np.interp(t,d,cl[:,1])]
     for _ in range(5):O=.5*O+.25*(np.roll(O,1,0)+np.roll(O,-1,0))
     tn=np.roll(O,-1,0)-np.roll(O,1,0);no=np.c_[tn[:,1],-tn[:,0]];no/=np.linalg.norm(no,axis=1,keepdims=True);no*=np.sign((no*(O-O.mean(0))).sum())
-    ht=lambda q:.0305-.0035*ss(.15,.55,q)+.0045*ss(.86,1.0,q)                      # cupsole: higher at heel and toe
-    sp=.012*ss(.78,1.04,O[:,0]/LN)                                                   # toe spring
+    ht=lambda q:.0305-.0035*ss(.15,.55,q)-.0055*ss(.80,1.0,q)                      # cupsole: higher at heel and toe
+    sp=.007*ss(.78,1.04,O[:,0]/LN)                                                   # toe spring
     rows=[(0,-.0045),(.0012,-.0012),(.004,.0016),(.0052,.0016),(.0060,.0008),(.0075,.0024),(.5,.0034),(.86,.0030),(.96,.0020),(1.,-.0004),(1.,-.0040),(.90,-.0060)];SV=[];SH=[]
     for h,off in rows:
         H=ht(O[:,0]/LN);yy=(h*H if h>.02 else np.full(M,h))+sp*(1 if h<=1 else 1)*.8;q=O+no*off;SV.append(np.c_[q[:,0],yy,q[:,1]]);SH.append(np.full(M,h if h>.02 else h/.0305))

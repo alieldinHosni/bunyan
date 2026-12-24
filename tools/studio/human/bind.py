@@ -24,7 +24,16 @@ def bind(key,Pst,smooth=None,rigid=None):
             W/=W.sum(1,keepdims=True)
         c=(j[:,:6],w[:,:6]/w[:,:6].sum(1,keepdims=True))
     M=np.einsum('vk,kij->vij',W,A0);r=np.einsum('vij,vj->vi',np.linalg.inv(M[:,:,:3]),p-M[:,:,3]);use=np.where(W.max(0)>1e-6)[0];CA[key]=(r,W[:,use],use,c);return CA[key]
+PIV=6.8;HEAD=[b.JN.index('c_head')]
+for _i,_p in enumerate(b.par):
+    if int(_p) in HEAD:HEAD.append(_i)
 def state(th):
-    s,jp=b.skel(np.array(th));return mats(b.sm(s,b.ibp)),b.correct(jp)-C0
+    s,jp=b.skel(np.array(th));A=mats(b.sm(s,b.ibp))
+    # a skull turns on the top of the spine, at ear height; the rig's own pivot is a hand's breadth lower
+    h,n=b.JN.index('c_head'),b.JN.index('c_neck');q=lambda S_,i,v:S_[i,:3]+b.rv(S_[i:i+1,3:7],v[None])[0]
+    piv=s0[h,:3]+np.array([0,PIV,0]);inv=lambda S_,i,p:b.rv(S_[i:i+1,3:7]*np.array([-1,-1,-1,1]),(p-S_[i,:3])[None])[0]
+    A[HEAD,:,3]+=q(s,n,inv(s0,n,piv))-q(s,h,inv(s0,h,piv));return A,b.correct(jp)-C0
+def headpoint(th):   # where the skull turns, carried by the neck
+    s,_=b.skel(np.array(th));h,n=b.JN.index('c_head'),b.JN.index('c_neck');v=b.rv(s0[n:n+1,3:7]*np.array([-1,-1,-1,1]),(s0[h,:3]+np.array([0,PIV,0])-s0[n,:3])[None]);return U(s[n,:3]+b.rv(s[n:n+1,3:7],v)[0])
 def at(B,st):
     r,W,use,(j,w)=B;A,C=st;q=r+(C[j]*w[...,None]).sum(1);M=np.einsum('vk,kij->vij',W,A[use]);return U(np.einsum('vij,vj->vi',M[:,:,:3],q)+M[:,:,3])

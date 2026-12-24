@@ -1,6 +1,6 @@
 # views.sh SIZE SAMPLES OUT : the master standing, front, three-quarter, side, back
 cd /tmp/claude-0/s/778878865129/scratchpad/studio
-for v in 0:front 40:three 90:side 180:back; do echo $v; done | OMP_NUM_THREADS=1 xargs -P 4 -I{} sh -c 'y=$(echo {} | cut -d: -f1); n=$(echo {} | cut -d: -f2); YAW=$y timeout 280 ../bl/v/bin/python photo.py Master '$1' '$2' '$3'/$n >/dev/null 2>'$3'.$n.err'
+for v in 0:front 40:three 90:side 180:back; do echo $v; done | OMP_NUM_THREADS=2 xargs -P 2 -I{} sh -c 'y=$(echo {} | cut -d: -f1); n=$(echo {} | cut -d: -f2); YAW=$y timeout 280 ../bl/v/bin/python photo.py Master '$1' '$2' '$3'/$n >/dev/null 2>'$3'.$n.err'
 ../bl/v/bin/python - $3 <<'P'
 from PIL import Image
 import sys,os

@@ -41,6 +41,15 @@ this build: Opus 62, Sonnet 68, Haiku 68, none passes him yet; brows, hairline, 
 that and are not scored. The four Blender skill repositories are read as references only, none is installed. Reference photographs are
 private and are never kept here. The six exercise poses have not been redone with this master yet.
 
+**24 Dec, second round on the master.** Rig: upper arm to forearm now in human proportion, arm flesh centred on its bones,
+the head turns at ear height instead of chin height. Realistic version, three fresh judges a round, none passes (85 needed):
+67/65/68, then 69/66/66, then with glasses and a new face 69/70/62 (Opus/Sonnet/Haiku). The owner rejected that face and set a new
+direction: natural skin, muscles parted and highlighted like an anatomy plate, full rounded beard, strong brows, short wavy hair,
+round clear glasses. That version is built (`photo.py`, default look; `PHOTO=1` the old skin, `PAPER=1` a grey plate) and has
+NOT been judged yet. The face uses MakeHuman's CC0 face targets (`face_t.py`). Known faults: a small heart-shaped mark in the
+middle of the back, dashed rib lines, highlight stops short of the rear shoulder. Muscle outlines still come from the share-alike
+set and must be replaced before release. The six poses are still not redone with this man.
+
 ## Figure studio: exercise stills (draft, nothing in the app)
 Six movements posed again from start and end photographs (lateral raise, pulldown, bench press, curl, shoulder press,
 deadlift). New look: a grey figure, one red for the working muscles, no pattern behind. Animation waits for the look to be

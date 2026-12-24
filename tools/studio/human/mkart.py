@@ -260,7 +260,7 @@ i=s.index("def pose(Q):");s=s[:i]+s[i:].replace("sm(P[:,k],10)","sm_(P[:,k],10)"
 open('art.py','w').write(s)
 s=open('art.py').read()
 r("+.10*np.clip(-q[:,2],0,1)))/.0040)","-.12*np.clip(-q[:,2],0,1)-.0015))/.0046)")
-r("beard*(.0035+.0022*_hn)","beard*(1-np.clip(sm(_mu.astype(float),6)*2,0,1))*(.0035+.0022*_hn)")
+r("beard*(.0035+.0022*_hn)","beard*(1-np.clip(sm(_mu.astype(float),6)*2,0,1))*(.0000+.0000*_hn)")
 r("(1-s01(.050,.080,abs(sv[:,2])))*s01(.01,-.02,sv[:,0])","(1-s01(.080,.115,abs(sv[:,2])))*s01(.01,-.02,sv[:,0])")
 r("n.math('MULTIPLY',n.at('p1'),.80),c,(.010,.10,.60)","n.math('MULTIPLY',n.at('p1'),.62),c,(.018,.085,.42)")
 r("bp.inputs['Strength'].default_value=.30","bp.inputs['Strength'].default_value=.14")
@@ -625,21 +625,30 @@ open('art.py','w').write(s)
 s=open('art.py').read()
 # the face: bone under it. A high straight bridge, a brow that stands over set-back eyes, a leaner cheek, a mouth at rest
 r("V0[:,1]-=_f*(.0029*","V0[:,1]-=_f*(.0018*")
-r("    if os.path.exists('handfix.npz')","""    _q=V0-ec*np.array([1,1,0]);_az=abs(V0[:,2]);_hd=hw*(V0[:,0]>ec[0]-.045);_ly=(V0[:,1]*lips).sum()/lips.sum();_g=lambda a,m_,s_:np.exp(-((a-m_)/s_)**2);_ez=ec[2];_sd=np.sign(V0[:,2]);_y=_q[:,1].copy()
+r("    if os.path.exists('handfix.npz')","""    _fc=np.load('face_%s.npz'%os.environ.get('FACE','H'))['d'].astype(float);V0=V0+np.stack([sm(_fc[:,_k],6) for _k in range(3)],1)*np.clip(hw,0,1)[:,None]
+    _lf=np.load('face_%s.npz'%os.environ.get('FACE','H'))['lip'].astype(float);_lr=np.clip(sm(s01(.08,.40,_lf)*s01(.98,.80,_lf),3)*1.4,0,1)[:,None]*.25;V0=V0*(1-_lr)+np.stack([sm(V0[:,_k],16) for _k in range(3)],1)*_lr   # no ridge round the lips
+    _q=V0-ec*np.array([1,1,0]);_az=abs(V0[:,2]);_hd=hw*s01(ec[0]-.075,ec[0]-.030,V0[:,0]);_ly=(V0[:,1]*lips).sum()/lips.sum();_g=lambda a,m_,s_:np.exp(-((a-m_)/s_)**2);_ez=ec[2];_sd=np.sign(V0[:,2]);_y=_q[:,1].copy()
     _br=s01(-.034,-.020,_y)*s01(.030,.012,_y);V0[:,0]+=_hd*.0070*_br*_g(_az,0,.0062)                               # bridge of the nose
     V0[:,0]+=_hd*(.0030*_g(_y,.0165,.0065)*s01(.003,.012,_az)*s01(.052,.036,_az)+.0018*_g(_y,.0200,.0070)*_g(_az,0,.010))   # brow
     V0[:,0]-=_hd*.0030*np.exp(-(((_az-_ez)/.0185)**2+((_y-.001)/.0115)**2))*(1-np.exp(-(((_az-_ez)/.0125)**2+((_y)/.0058)**2)))-_hd*0          # the socket round the eye
     V0[:,2]-=_sd*_hd*.0034*_g(_y,-.036,.012)*_g(_az,.014,.007)                                                     # nostrils drawn in
-    V0[:,2]-=_sd*_hd*.0042*_g(_y,-.052,.020)*s01(.030,.052,_az);V0[:,0]-=_hd*.0024*_g(_y,-.047,.013)*_g(_az,.043,.013)          # leaner under the cheekbone
-    V0[:,0]+=_hd*.0020*_g(_y,-.021,.010)*_g(_az,.046,.013);V0[:,0]-=_hd*.0022*np.clip(sm(lips.astype(float),8),0,1)
+    V0[:,2]-=_sd*_hd*.0016*_g(_y,-.052,.020)*s01(.030,.052,_az);V0[:,0]-=_hd*.0008*_g(_y,-.047,.013)*_g(_az,.043,.013)          # leaner under the cheekbone
+    V0[:,0]+=_hd*.0020*_g(_y,-.021,.010)*_g(_az,.046,.013)
     _m=_hd*_g(V0[:,1],_ly,.008)*_g(_az,.024,.009);V0[:,1]+=_m*.0036;V0[:,0]-=_m*.0012
+    _nw=np.clip(sm(_hd*s01(-.050,-.042,_y)*s01(-.012,-.022,_y)*s01(.019,.014,_az)*(V0[:,0]>V0[_hd>.5][:,0].max()-.030),3),0,1)[:,None]*.75;V0=V0*(1-_nw)+np.stack([sm(V0[:,_k],7) for _k in range(3)],1)*_nw   # a softer nose
     if os.path.exists('handfix.npz')""")
 r("/(.0047 if 'HUM' in os.environ else .0046))","/(.0043 if 'HUM' in os.environ else .0046))")
 open('art.py','w').write(s)
 
 s=open('art.py').read()
 # the head a little larger: a man of about seven and a half heads
-r("    sys.path.insert(0,'../mhr');import bind as _bd","""    _nb=np.array([ec[0]-.075,ec[1]-.135,0]);_hsc=lambda Q_:Q_+(Q_-_nb)*(.045*s01(-.020,.045,Q_[:,1]-_nb[1]))[:,None]*((Q_[:,1]>_nb[1]-.03)&(abs(Q_[:,2])<.14))[:,None]
+r("    sys.path.insert(0,'../mhr');import bind as _bd","""    # lips of a natural height, with a proper space under the nose
+    _md=(hw>.5)&(abs(V0[:,2])<.006)&(V0[:,0]>ec[0]);_lm=np.load('face_%s.npz'%os.environ.get('FACE','H'))['lip'].astype(float);_yy=np.linspace(-.080,-.060,41)+ec[1];_xx=np.array([V0[_md&(abs(V0[:,1]-_v)<.0009)][:,0].max() if (_md&(abs(V0[:,1]-_v)<.0009)).any() else 9 for _v in _yy]);_bx=np.convolve(np.r_[[_xx[0]]*8,_xx,[_xx[-1]]*8],np.ones(17)/17,'valid')
+    _c=(_xx-_bx)[8:-8].argmin()+8;_yc=_yy[_c];_nb2=_md&(V0[:,1]>_yc+.010)&(V0[:,1]<_yc+.032);_yn=_yc+.0225;print('mouth line',round(_yc,4),'below the eye',round(ec[1]-_yc,4))
+    _sw=np.clip(sm(hw*(V0[:,0]>ec[0]-.02)*s01(.040,.024,abs(V0[:,2])),6),0,1);_y0=V0[:,1].copy();_tu=np.clip((_y0-_yc)/(_yn-_yc),0,1);_tl=np.clip((_yc-_y0)/.016,0,1)
+    V0[:,1]+=_sw*((_tu**1.42-_tu)*(_yn-_yc)-(_tl**1.0-_tl)*.016);V0[:,0]-=_sw*(.0005*np.exp(-((_tu-.30)/.22)**2)*(_tu>0)+.0002*np.exp(-((_tl-.35)/.25)**2)*(_tl>0))
+    _bw2=np.clip(sm(_sw*np.exp(-((_tu-.62)/.22)**2)*(_tu>0),2),0,1)[:,None]*.4;V0=V0*(1-_bw2)+np.stack([sm(V0[:,_k],14) for _k in range(3)],1)*_bw2
+    _nb=np.array([ec[0]-.075,ec[1]-.135,0]);_hsc=lambda Q_:Q_+(Q_-_nb)*(.045*s01(-.020,.045,Q_[:,1]-_nb[1]))[:,None]*((Q_[:,1]>_nb[1]-.03)&(abs(Q_[:,2])<.14))[:,None]
     V0=_hsc(V0)
     sys.path.insert(0,'../mhr');import bind as _bd""")
 r("EV=np.vstack([Ey['el'],Ey['er']]);","EV=np.vstack([Ey['el'],Ey['er']]);EV=_hsc(EV) if HUM else EV;")
@@ -662,6 +671,13 @@ r("    for _s,_z in(('.L',1),('.R',-1)):\n        _a,_e,_w=","""    _y,_z=V0[:,1
     _rn=np.hypot(_y-1.349,_z-.114);_dd+=_ft*(.0032*np.exp(-(_rn/.0042)**2)+.0010*np.exp(-(_rn/.0105)**2));_nv=np.hypot((_y-1.112)*.8,_z*1.25);_dd+=_ft*(-.0085*np.exp(-(_nv/.0058)**2)+.0012*np.exp(-((_nv-.0125)/.005)**2))
     _fw=np.clip(sm(_ft*s01(.034,.018,_z)*s01(1.128,1.142,_y)*s01(1.200,1.182,_y),6),0,1)[:,None];V0=V0*(1-_fw)+np.stack([sm(V0[:,_k],70) for _k in range(3)],1)*_fw;_dd-=_ft*_fw[:,0]*.0022*np.exp(-(_z/.007)**2)
     _cw=np.clip(sm(_ft*s01(1.372,1.392,_y)*s01(1.448,1.428,_y)*s01(.010,.024,_z)*s01(.150,.128,_z),10),0,1)[:,None];V0=V0*(1-_cw)+np.stack([sm(V0[:,_k],45) for _k in range(3)],1)*_cw
+    # the straps of the belly, cleanly cut, and the edge where the rectus ends
+    for _yg,_dg in((1.283,.0020),(1.206,.0026),(1.150,.0018)):_dd-=_ft*_dg*_gg(_y,_yg+.10*np.clip(_z-.02,0,.05)-.0035*(V0[:,2]>0),.0062)*s01(.006,.018,_z)*s01(.074,.056,_z)
+    _dd-=_ft*.0022*_gg(_z,.071-.07*np.clip(1.20-_y,0,.09),.0085)*s01(1.095,1.13,_y)*s01(1.30,1.27,_y)
+    # the knee: its cap, the hollows beside it, the tendon below, the teardrop of the inner thigh above
+    for _s,_sg in(('.L',1),('.R',-1)):
+        _kn=np.array(J['lowerleg01'+_s][0]);_lg=(V0[:,2]*_sg>0)&(abs(_y-_kn[1])<.16)&(V0[:,0]>_kn[0]);_rz=(V0[:,2]-_kn[2])*_sg;_ry=_y-_kn[1];_fr=_lg*s01(.005,.035,V0[:,0]-_kn[0])
+        _dd+=1.75*_fr*(.0042*np.exp(-((_rz/.021)**2+((_ry-.012)/.025)**2)**1.6)-.0030*(np.exp(-(((_rz-.034)/.011)**2+((_ry-.006)/.030)**2))+np.exp(-(((_rz+.034)/.011)**2+((_ry-.006)/.030)**2)))+.0022*np.exp(-((_rz/.011)**2+((_ry+.052)/.022)**2))+.0055*np.exp(-(((_rz+.036)/.020)**2+((_ry-.075)/.032)**2))+.0035*np.exp(-(((_rz-.038)/.020)**2+((_ry-.105)/.040)**2))-.0022*np.exp(-((_rz/.024)**2+((_ry-.052)/.010)**2)))
     V0=V0+N0*_dd[:,None]
     for _s,_z in(('.L',1),('.R',-1)):
         _a,_e,_w=""")
@@ -680,5 +696,19 @@ open('art.py','w').write(s)
 
 s=open('art.py').read()
 i=s.index("\nbrow=")+1;j=s.index("\n",i)
-s=s[:i]+"""_bz=q[:,2];_bt=np.clip((_bz+.021)/.050,0,1);_by=.0172+.0046*np.sin(np.pi*np.clip(_bt*1.02,0,1)**1.25)-.0030*_bt**3;_bw=.0054*(1-.58*_bt**1.6)*(.72+.28*s01(0,.18,_bt));brow=np.exp(-np.abs((q[:,1]-_by)/_bw)**2.2)*s01(-.0235,-.0150,_bz)*(1-s01(.0235,.0310,_bz))*(V0[:,0]>ec[0]-.02)*hw"""+s[j:]
+s=s[:i]+"""_bz=q[:,2];_bt=np.clip((_bz+.021)/.050,0,1);_by=.0176+.0034*np.sin(np.pi*np.clip(_bt*1.02,0,1)**1.25)-.0030*_bt**3;_bw=.0070*(1-.55*_bt**1.6)*(.72+.28*s01(0,.18,_bt));brow=np.exp(-np.abs((q[:,1]-_by)/_bw)**2.2)*s01(-.0330,-.0225,_bz)*(1-s01(.0235,.0310,_bz))*(V0[:,0]>ec[0]-.02)*hw"""+s[j:]
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+r("    sys.path.insert(0,'../mhr');import bind as _bd","""    # neck to shoulder in one slope, without the double ridge
+    _tw=np.clip(sm(s01(1.455,1.480,V0[:,1])*s01(1.585,1.555,V0[:,1])*s01(.075,.105,abs(V0[:,2]))*s01(.215,.185,abs(V0[:,2]))*(1-hw),10),0,1)[:,None]*.75;V0=V0*(1-_tw)+np.stack([sm(V0[:,_k],80) for _k in range(3)],1)*_tw
+    sys.path.insert(0,'../mhr');import bind as _bd
+    # the flesh of the arm lies round its bones, not beside them
+    for _s,_z in(('l',1),('r',-1)):
+        _jw=lambda n_:_bd.U(_bd.s0[_bd.b.JN.index(_s+'_'+n_),:3]);_A,_E,_W,_K=[_jw(n_) for n_ in('uparm','lowarm','wrist','middle1')];_sl=(armw>.5)&(V0[:,2]*_z>0)
+        def _off(c_,d_,r_):
+            d_=d_/np.linalg.norm(d_);q_=V0[_sl&(abs((V0-c_)@d_)<.004)];q_=q_[np.linalg.norm(q_-c_,axis=1)<r_];m_=(q_.max(0)+q_.min(0))/2-c_;return m_-(m_@d_)*d_
+        _oe,_ow=_off(_E,_W-_E,.09),_off(_W,_K-_W,.06);print('arm flesh off its bones by mm: elbow',(_oe*1000).round(0),'wrist',(_ow*1000).round(0))
+        _dA=(_E-_A)/np.linalg.norm(_E-_A);_dF=(_W-_E)/np.linalg.norm(_W-_E);_dH=(_K-_W)/np.linalg.norm(_K-_W);_tu=(V0-_E)@_dA;_tf=((V0-_E)@_dF)/np.linalg.norm(_W-_E);_th=((V0-_W)@_dH)/np.linalg.norm(_K-_W)
+        _we=s01(-.17,-.01,_tu)*(1-s01(.0,1.,_tf));_wk=s01(0.,1.,_tf)*(1-s01(.1,1.0,_th));_sd=np.clip(sm(np.clip(armw,0,1)*(V0[:,2]*_z>0),8),0,1);V0=V0-((_we*_sd)[:,None]*_oe+(_wk*_sd)[:,None]*_ow*.35)""")
 open('art.py','w').write(s)
