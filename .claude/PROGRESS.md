@@ -35,8 +35,10 @@ Order set by the owner: one reusable master, then skeleton, bending test, muscle
 Standing master measured against reference photographs: shoulders to waist 1.72 (references 1.58 to 1.72). Shoulder joints
 narrowed in the rig itself (`ID` in ik.py), so every pose keeps the same man. Shorts: straight leg, mid-thigh, crotch at the
 right height, hem no longer drawn up. Added: nipples, navel, line under the chest, bone in the face. `views.sh` draws the
-turnaround, `SKEL=1` the joints, meas.py the ratios. `PHYS=B` gives a bigger, classic-physique build for comparison; the
-owner chooses. The four Blender skill repositories are read as references only, none is installed. Reference photographs are
+turnaround, `SKEL=1` the joints, meas.py the ratios. The owner chose a mix of
+the athletic and the classic-physique build, nearer the second (70%): shoulders to waist is now 1.87 by that choice. Judges on
+this build: Opus 62, Sonnet 68, Haiku 68, none passes him yet; brows, hairline, beard edge and shorts were corrected after
+that and are not scored. The four Blender skill repositories are read as references only, none is installed. Reference photographs are
 private and are never kept here. The six exercise poses have not been redone with this master yet.
 
 ## Figure studio: exercise stills (draft, nothing in the app)

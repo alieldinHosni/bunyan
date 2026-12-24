@@ -19,7 +19,7 @@ for a,k,g in MAP:
     j=JN.index(a);jj.append(j);off.append([0,0,0]);bk.append(K.index(k));w.append(g)
     if a in ORI:
         for e in np.eye(3)*(9. if 'wrist' in a else 14.):jj.append(j);off.append(e);bk.append(K.index(k));w.append(g*(.25 if 'upleg' in a else 1. if 'tarsal' in a else .6))
-jj=np.array(jj);off=np.array(off);bk=np.array(bk);w=np.array(w);ID=dict(scale_shoulder_width=.02 if os.environ.get('PHYS')=='B' else -.14);pt=lambda s:s[jj,:3]+b.rv(s[jj,3:7],off)
+jj=np.array(jj);off=np.array(off);bk=np.array(bk);w=np.array(w);ID=dict(scale_shoulder_width=-.03);pt=lambda s:s[jj,:3]+b.rv(s[jj,3:7],off)
 p0=U(pt(s0));th0=th0.copy()
 for _k,_v in ID.items():th0[b.PN.index(_k)]=_v   # who he is: measured from the reference photographs, the same in every pose
 PI=np.array([i for i,n in enumerate(b.PN[:204]) if not n.startswith('scale') and not n.endswith('length_flexible') and not n.endswith('width_flexible') and i!=b.PN.index('spine_length_flexible')]);PI=PI[[('_flexible' not in b.PN[i]) or 'spine' in b.PN[i] for i in PI]]

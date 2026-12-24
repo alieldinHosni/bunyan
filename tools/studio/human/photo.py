@@ -121,14 +121,14 @@ NAT='GREY' not in os.environ;n=NT(sk);R=n.at('rest','Vector')
 A1,A2=((hx('B58262'),hx('CFA083')) if NAT else (hx('8E8D8D'),hx('B4B2B1')));base=n.mix(n.r(n.noise(5,5,R),.30,.72),A1,A2)
 base=n.mix(n.m('MULTIPLY',n.r(n.noise(55,3,R),.52,.74),.30),base,hx('A86A52') if NAT else hx('7A7877'))           # blood under the skin
 base=n.mix(n.m('MULTIPLY',n.r(n.noise(420,2,R),.58,.70),.15),base,hx('8A5A42') if NAT else hx('6A6867'))            # freckle and pore
-base=n.mix(n.m('MULTIPLY',n.at('cv'),.62),base,hx('74402C') if NAT else hx('454444'));base=n.mix(n.m('MULTIPLY',n.at('warm'),.42),base,hx('B0604A'));base=n.mix(n.m('MULTIPLY',n.at('orb'),.30),base,hx('7E5240'));base=n.mix(n.m('MULTIPLY',n.at('lips'),.62),base,hx('8E4A40') if NAT else hx('5F5A5A'))
+base=n.mix(n.m('MULTIPLY',n.at('cv'),.62),base,hx('74402C') if NAT else hx('454444'));base=n.mix(n.m('MULTIPLY',n.at('warm'),.26),base,hx('B0604A'));base=n.mix(n.m('MULTIPLY',n.at('orb'),.30),base,hx('7E5240'));base=n.mix(n.m('MULTIPLY',n.at('lips'),.48),base,hx('8E4A40') if NAT else hx('5F5A5A'))
 # muscle: fibres along their own run, deep at the edges, lit at the belly, pale where it turns to tendon
 uv=n.at('uvw','Vector');fb=n.m('ADD',n.m('MULTIPLY',n.r(n.noise(620,2,uv),.38,.62),.6),n.m('MULTIPLY',n.r(n.noise(230,2,uv),.36,.64),.4))
 lo,md,hi=hx('8E0F20'),hx('C8152F'),hx('EE3F48');red=n.mix(n.m('MULTIPLY',fb,.46),md,hi);red=n.mix(n.m('MULTIPLY',n.m('SUBTRACT',1,fb),.30),red,lo);red=n.mix(n.m('MULTIPLY',n.at('cv'),.34),red,hx('5A0814'))
 fib2=n.mix(n.m('MULTIPLY',n.m('SUBTRACT',1,fb),.75),red,hx('7A1420'));two=n.mix(.42,fib2,base);on1=n.r(n.at('f1'),.41,.59);on2=n.r(n.at('f2'),.38,.62)
 base=n.mix(n.m('MULTIPLY',n.at('alld'),.34),base,hx('6E3E2A'));fd_=n.at('fade');col=n.mix(n.m('MULTIPLY',on2,fd_),base,two);col=n.mix(n.m('MULTIPLY',n.m('MULTIPLY',on1,n.at('amp')),fd_),col,red);col=n.mix(n.m('MULTIPLY',n.at('cut'),n.m('MULTIPLY',n.m('MAXIMUM',on1,n.m('MULTIPLY',on2,.6)),.60 if 'abs' in hl else .85)),col,hx('4A0510'))
 rim=n.m('MULTIPLY',n.r(n.at('f1'),.40,.485),n.r(n.at('f1'),.56,.50));col=n.mix(n.m('MULTIPLY',rim,.0),col,hx('5A2018'))
-HAIR=hx('14100E');col=n.mix(n.m('MULTIPLY',n.at('brow'),.40),col,HAIR);col=n.mix(n.m('MULTIPLY',n.at('beard'),.80),col,HAIR);col=n.mix(n.at('hair'),col,HAIR)
+HAIR=hx('14100E');col=n.mix(n.m('MULTIPLY',n.at('brow'),.16),col,HAIR);col=n.mix(n.m('MULTIPLY',n.at('beard'),.62),col,HAIR);col=n.mix(n.m('MULTIPLY',n.r(n.at('hair'),.30,.95),.96),col,HAIR)
 sk_=n.r(n.at('sock'),.4,.6);rib=n.m('SINE',n.m('MULTIPLY',n.at('sy'),2*math.pi/.0052));col=n.mix(sk_,col,hx('F1F1EF'));cl_=n.m('MULTIPLY',n.r(n.m('ABSOLUTE',n.m('SUBTRACT',n.at('sy'),.2312)),.0016,.0004),sk_);col=n.mix(n.m('MULTIPLY',cl_,.45),col,hx('77787C'));ce=n.m('MULTIPLY',n.r(n.m('ABSOLUTE',n.m('SUBTRACT',n.at('sock'),.42)),.16,.02),.45);col=n.mix(ce,col,hx('6E4A38'));are=n.r(n.at('nip'),12.5,8.5);col=n.mix(n.m('MULTIPLY',are,.62),col,hx('8A4E40'));col=n.mix(n.m('MULTIPLY',n.r(n.at('nip'),4.6,3.2),.35),col,hx('6E382E'));col=n.mix(n.m('MULTIPLY',n.r(n.at('nav'),6.5,1.5),.75),col,hx('4A281C'))
 # hands: nails in their folds, creases over the joints, colour in the knuckles and the ends of the fingers
 M_=n.m;ht,hl_,hd,hf=n.at('htip'),n.at('hlat'),n.at('hdor'),n.at('hfin');tt=M_('ABSOLUTE',M_('SUBTRACT',M_('DIVIDE',M_('SUBTRACT',ht,1.0),7.0),1));ee=M_('ADD',M_('POWER',M_('ABSOLUTE',hl_),3.2),M_('POWER',tt,3.6))
@@ -142,7 +142,7 @@ glow=M_('MULTIPLY',hf,M_('MAXIMUM',M_('MULTIPLY',n.r(M_('ABSOLUTE',pi_),8,1),n.r
 col=n.mix(M_('MULTIPLY',glow,.26),col,hx('B4604C'));col=n.mix(M_('MULTIPLY',cz,.42),col,hx('6E3B2A'));nail=n.mix(n.r(ht,2.3,1.7),n.mix(M_('MULTIPLY',n.r(ht,11.6,13.8),.7),hx('CE9686'),hx('E2BFB2')),hx('E8DACB'));col=n.mix(M_('MULTIPLY',fold,.50),col,hx('7E4334'));col=n.mix(M_('MULTIPLY',plate,.86),col,nail);n.put('Base Color',col)
 mus=n.m('MAXIMUM',on1,on2);n.put('Roughness',n.m('ADD',n.m('ADD',.40,n.m('MULTIPLY',n.noise(160,3,R),.22)),n.m('ADD',n.m('MULTIPLY',n.at('hair'),.2),n.m('ADD',n.m('MULTIPLY',sk_,.35),n.m('ADD',n.m('MULTIPLY',mus,.02),n.m('MULTIPLY',plate,-.30))))))
 n.b.inputs['Subsurface Weight'].default_value=.075 if NAT else .06;n.b.inputs['Subsurface Radius'].default_value=(1,.35,.2);n.b.inputs['Subsurface Scale'].default_value=.009
-n.bump(n.noise(1350,3,R),.42,.0007);n.bump(n.noise(230,4,R),.30,.0012);n.bump(n.noise(90,3,R),.22,.0016);n.bump(fb,n.m('MULTIPLY',mus,.16),.0009);n.bump(n.m('MULTIPLY',n.at('alld'),-1),.35,.0018);n.bump(n.m('MULTIPLY',n.at('cut'),-1),n.m('MULTIPLY',mus,.7),.0022);n.bump(n.noise(520,3,R),n.m('MAXIMUM',n.at('hair'),n.at('beard')),.0022);n.bump(rib,n.m('MULTIPLY',sk_,.8),.0012)
+n.bump(n.noise(1350,3,R),.42,.0007);n.bump(n.noise(230,4,R),.36,.0013);n.bump(n.noise(90,3,R),.22,.0016);n.bump(fb,n.m('MULTIPLY',mus,.16),.0009);n.bump(n.m('MULTIPLY',n.at('alld'),-1),.35,.0018);n.bump(n.m('MULTIPLY',n.at('cut'),-1),n.m('MULTIPLY',mus,.7),.0022);n.bump(n.noise(520,3,R),n.m('MAXIMUM',n.at('hair'),n.at('beard')),.0022);n.bump(rib,n.m('MULTIPLY',sk_,.8),.0012)
 n.bump(n.m('MULTIPLY',cz,-1),.8,.0011);n.bump(n.m('MULTIPLY',fold,-1),.9,.0010)
 er=z['eyeR']
 # ---- hair, beard and brows, strand by strand
@@ -205,9 +205,9 @@ def wavy(mask,count,seed=5):
     gc=run(gr,gp,ga,gl,0*gp);jt=rg.normal(size=count);S=run(p0,gp[gi]+.10*rg.normal(size=count),ga[gi],gl[gi]*(.82+.3*rg.random(count)),jt);cl=np.linspace(0,1,15)[None,:,None]**.9*.80;S=S*(1-cl)+(gc[gi]+rg.normal(size=(count,1,3))*.0017)*cl
     S=(S.reshape(-1,3)-q0.mean(0))@Rh.T+p0_m;K=15;hc=bpy.data.hair_curves.new('w');hc.add_curves([K]*count);hc.attributes['position'].data.foreach_set('vector',B(S).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(.000075*np.linspace(1,.45,K),count).astype('f'));ob=bpy.data.objects.new('w',hc);s.collection.objects.link(ob);return ob
 p0_m=p0.mean(0);(wavy(z['hair'],64000) if 'WAVY' in os.environ else crop(z['hair'],70000)).data.materials.append(hmat)
-strands(z['beard'],30000,.0062,.000075,1.9,.80,2,Rh@np.array([.25,-1,0]),.10,True).data.materials.append(hmat)
+strands(z['beard'],30000,.0050,.000070,1.9,.80,2,Rh@np.array([.25,-1,0]),.10,True).data.materials.append(hmat)
 for sg in(1,-1):
-    strands(np.where(V0[:,2]*sg>0,z['brow'],0),1900,.0072,.00006,0,1.05,3,Rh@np.array([-.35,.30,sg*1.]),.22,True).data.materials.append(hmat)
+    strands(np.where(V0[:,2]*sg>0,z['brow'],0),1500,.0072,.000058,0,1.05,3,Rh@np.array([-.35,.30,sg*1.]),.22,True).data.materials.append(hmat)
     # lashes, from the rim of the upper lid
     c_=er[er[:,2]*sg>0].mean(0);q_=V0-c_;rr=np.linalg.norm(q_,axis=1);ls=np.where((q_[:,1]>.0005)&(q_[:,1]<.0062)&(q_[:,0]>.004)&(abs(q_[:,2])<.0125)&(rr<.0133+.0006))[0]
     if len(ls)>20:
@@ -215,7 +215,7 @@ for sg in(1,-1):
         for k in range(K):a=k/(K-1);v_=np.stack([np.full(ct,1.),np.full(ct,-.12+.95*a),zz*38+rg.normal(size=ct)*.05],1);v_/=np.linalg.norm(v_,axis=1,keepdims=True);o[:,k]=ro+(v_*(LL_*a)[:,None])@Rh.T
         hc=bpy.data.hair_curves.new('l');hc.add_curves([K]*ct);hc.attributes['position'].data.foreach_set('vector',B(o).astype('f').ravel());ra=hc.attributes.get('radius') or hc.attributes.new('radius','FLOAT','POINT');ra.data.foreach_set('value',np.tile(.00005*np.linspace(1,.3,K),ct).astype('f'));ob=bpy.data.objects.new('l',hc);s.collection.objects.link(ob);ob.data.materials.append(hmat)
 # ---- eyes
-ey=sc.mesh('eyes',B(z['eye']),z['eyeT'],None);em=sc.mat('eye',(.7,.7,.7),.08);ey.data.materials.append(em);er=z['eyeR'];cc=np.where(er[:,2:]>0,er[er[:,2]>0].mean(0),er[er[:,2]<0].mean(0));v=er-cc;v/=np.linalg.norm(v,axis=1,keepdims=True);attr(ey,'look',np.degrees(np.arccos(np.clip(v@(np.array([1,X.get('gaze',-.10),0])/np.hypot(1,X.get('gaze',-.10))),-1,1))));n=NT(em);l=n.at('look');ir=n.mix(n.r(n.noise(900,2),.35,.65),hx('2E1A10'),hx('6B4326'));ir=n.mix(n.r(l,14,21),ir,hx('4A2C1A'));ir=n.mix(n.r(l,24,29),ir,hx('140C08'));q=n.mix(n.r(l,11,13),(.003,.003,.004),ir);sc_=n.mix(n.r(l,38,75),hx('C9C2BC'),hx('A8867C'));n.put('Base Color',n.mix(n.r(l,28.5,31),q,sc_));n.b.inputs['Roughness'].default_value=.22;n.b.inputs['Coat Weight'].default_value=1;n.b.inputs['Coat Roughness'].default_value=.02
+ey=sc.mesh('eyes',B(z['eye']),z['eyeT'],None);em=sc.mat('eye',(.7,.7,.7),.08);ey.data.materials.append(em);er=z['eyeR'];cc=np.where(er[:,2:]>0,er[er[:,2]>0].mean(0),er[er[:,2]<0].mean(0));v=er-cc;v/=np.linalg.norm(v,axis=1,keepdims=True);attr(ey,'look',np.degrees(np.arccos(np.clip(v@(np.array([1,X.get('gaze',-.10),0])/np.hypot(1,X.get('gaze',-.10))),-1,1))));n=NT(em);l=n.at('look');ir=n.mix(n.r(n.noise(900,2),.35,.65),hx('22130B'),hx('4F3019'));ir=n.mix(n.r(l,14,21),ir,hx('4A2C1A'));ir=n.mix(n.r(l,24,29),ir,hx('140C08'));q=n.mix(n.r(l,11,13),(.003,.003,.004),ir);sc_=n.mix(n.r(l,38,75),hx('C9C2BC'),hx('A8867C'));n.put('Base Color',n.mix(n.r(l,28.5,31),q,sc_));n.b.inputs['Roughness'].default_value=.22;n.b.inputs['Coat Weight'].default_value=1;n.b.inputs['Coat Roughness'].default_value=.02
 # ---- the shorts: cloth, its band, its seams, the mark
 if c is not None:
     LG_=X.get('logo',.075);V,CP=c['V'],c['P'].copy();rows,LL,LR=c['rows'],c['legL'],c['legR'];nv=len(V);du=np.full(nv,9.);dv=np.full(nv,9.);d2=np.full(nv,9.);e2=np.full(nv,9.);hem=np.full(nv,9.);band=np.full(nv,9.);seam=np.full(nv,9.);arc=np.zeros(nv)
@@ -246,6 +246,8 @@ if c is not None:
     CP=q_+0;CP[:,0]-=.004*bw_[:,0]*0
     # keep the cloth outside the skin
     kd=cKDTree(P);d,j=kd.query(CP);out=((CP-P[j])*Nn[j]).sum(1);CP+=Nn[j]*np.clip(.0035-out,0,.03)[:,None]*(d<.05)[:,None]
+    for _ in range(25):CP=CP*(1-.6*bw_)+cs_(CP)*.6*bw_
+    CP[:,0]-=.0065*bw_[:,0]
     nb_=Nn[j].copy();w_b=ss(.075,.035,band)*(d<.09);CP-=nb_*(np.clip(out-.0045,0,.08)*w_b)[:,None]   # the elastic band hugs the waist
     for q_,g_ in((rows[0],.0030),(rows[1],.0032),(rows[2],.0034),(rows[3],.0040)):d,j=kd.query(CP[q_]);o_=((CP[q_]-P[j])*Nn[j]).sum(1);CP[q_]-=Nn[j]*np.clip(o_-g_,0,.03)[:,None]
     cm=sc.mat('cloth',(.02,.02,.022),.78,0,.25);co=sc.mesh('shorts',B(CP),c['F'],cm)

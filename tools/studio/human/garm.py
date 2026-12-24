@@ -27,7 +27,7 @@ def pattern(K0,armw,al):
         for j,y in enumerate(ys):
             u=(j+1)/len(ys);q=P[lk&(abs(P[:,1]-y)<.007)][:,[0,2]];c=(q.min(0)+q.max(0))/2;m=min(1,u*1.6);R=ring(q,c,phi*(1-m)+un*m,(.014+.017*u)*(.35+.65*EASE))
             rd_=np.linalg.norm(R-c,axis=1);rd_=np.maximum(rd_,rp_*1.003) if j>0 and m>=1 and rp_ is not None else rd_;rp_=rd_ if m>=1 else None;R=c+(R-c)/np.linalg.norm(R-c,axis=1,keepdims=True)*rd_[:,None]   # the leg falls straight, it never narrows to the hem
-            R[:,1]=np.where(R[:,1]*sd<.0035,.0035*sd,R[:,1]);row=np.arange(n)+len(V);V=np.vstack([V,np.c_[R[:,0],np.full(n,y),R[:,1]]])
+            R[:,1]=np.where(R[:,1]*sd<.0085,.0085*sd,R[:,1]);row=np.arange(n)+len(V);V=np.vstack([V,np.c_[R[:,0],np.full(n,y),R[:,1]]])
             F+=[[prev[i],prev[(i+1)%n],row[(i+1)%n],row[i]][::sd] for i in range(n)];prev=row;legs[sd].append(row)
     return V,np.array(F),rows,legs
 def drape(z,log=print):

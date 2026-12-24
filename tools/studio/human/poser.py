@@ -196,9 +196,9 @@ def stand(name='Master',N=1):
     x.update(id=name,name=name,frames=[dict(M=np.round(M.transpose(0,2,1).reshape(-1),5).tolist(),s=[],b=c)],path=[hands(M)[0].tolist()]*0,hl={},cam=dict(yaw=0,pitch=3));json.dump(x,open('jp/%s.json'%name,'w'))
 
 def master():   # the neutral pose: weight on both feet, arms hanging, palms to the thighs
-    arm=dict(at=(.030,.862,.292),hd=((.12,-1,.03),(-.10,.03,-1)),pole=(-1,-.1,.45),ax=(1,0,0),crl=.95,th=1)
-    M,D=build(dict(STAND,hip=(0,1.0),leg=dict(foot=(.0,.125),yaw=11),arm=arm));x=json.load(open('js/Master.json'));c=[]
+    arm=dict(at=(.012,.870,.300),hd=((.12,-1,.03),(-.10,.03,-1)),pole=(-1,-.1,.45),ax=(1,0,0),crl=.95,th=1)
+    M,D=build(dict(STAND,hip=(-.006,1.008),lean=-1,curl=-3,look=2,leg=dict(foot=(.0,.115),yaw=10,knee=10),arm=arm));x=json.load(open('js/Master.json'));c=[]
     for k in K:
         if 'finger' in k:continue
         for e in(0,1):c.append([*((M[I(k)]@np.r_[J[k][e],1])[:3]).tolist(),.12 if k in('head','root','spine02') else .07])
-    x.update(frames=[dict(M=np.round(M.transpose(0,2,1).reshape(-1),5).tolist(),s=[],b=c)],hl={},hem=.42,at=20,logo=.10,cam=dict(yaw=0,pitch=3));json.dump(x,open('js/Master.json','w'))
+    x.update(frames=[dict(M=np.round(M.transpose(0,2,1).reshape(-1),5).tolist(),s=[],b=c)],hl={},hem=.42,at=16,logo=.10,cam=dict(yaw=0,pitch=3));json.dump(x,open('js/Master.json','w'))
