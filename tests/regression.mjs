@@ -9382,7 +9382,8 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
   eq(await ev(page,"V.tab"),"train","swiped to Training");
   if(!peek.length)throw new Error("no drawings on the copy");
   eq(peek.every(Boolean),true,"on the copy, every drawing is drawing in");
-  const ms=(await page.$$eval("#app .art.go",a=>a.map(e=>e.style.getPropertyValue("--art-t")))).map(x=>parseInt(x,10));
+  /* The page's own: on a slow machine the copy is still leaving, and its drawings begin at 0. */
+  const ms=(await page.$$eval("#app .art.go",a=>a.filter(e=>!e.closest(".stillcopy")).map(e=>e.style.getPropertyValue("--art-t")))).map(x=>parseInt(x,10));
   if(!ms.length)throw new Error("no drawings on Training");
   eq(ms.every(v=>v<=-50&&v>=-1500),true,"on the page, every drawing carries on from its copy: "+ms.join(","));
 },{prefs:{anim:true}});
