@@ -23,4 +23,18 @@ function featOn(k){
   if(!Object.prototype.hasOwnProperty.call(FEATS,k))return true;
   if(!p.simple)return FEATS[k](p);
   return !!(p.simpleOn&&p.simpleOn[k]);}
-export {FEATS, featOn};
+/* What the person uses Bunyan for (3.92; owner, 24 Dec: "for either just a logging workout
+   only, or nutrition only"): S.prefs.use is "train" (training only) or "food" (food only);
+   absent, both, as everyone had it before. One answer for the whole app: the dock's tabs,
+   what the head says, the coach, the settings, the assessment. Turning a side off deletes
+   nothing: what was logged is there when it is turned on again. Body weight, steps and the
+   health questions belong to both. */
+function useOf(){var u=(S.prefs||{}).use;return u==="train"||u==="food"?u:"both";}
+function usesTrain(){return useOf()!=="food";}
+function usesFood(){return useOf()!=="train";}
+/* The dock's tabs that are on, and the one the app opens on. */
+function tabOn(id){return id==="train"?usesTrain():id==="food"?usesFood():id==="coach"||id==="progress"?featOn(id):true;}
+function homeTab(){return usesTrain()?"train":"food";}
+/* Progress's views: with training off, eating and the body are the whole of it. */
+function progTabs(){return usesTrain()?["overview","strength","body","habits"]:["habits","body"];}
+export {FEATS, featOn, homeTab, progTabs, tabOn, useOf, usesFood, usesTrain};

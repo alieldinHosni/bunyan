@@ -9,6 +9,7 @@
    The result is worked out from the draft without touching what is saved, so what
    is shown is exactly what "Use this plan" would do. Every number on it says where
    it came from. */
+import {useOf} from "../../engine/feat.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
@@ -65,7 +66,13 @@ function gearKind(g){
    the usual sedentary-to-very-active scale, built from two answers instead of one
    that mixed them. */
 var JOB={desk:1.2,some:1.3,feet:1.4,physical:1.5};
-function activityOf(a){return Math.min(1.9,Math.round((JOB[a.job]||1.3)*1000+num(a.days)*50)/1000);}
+/* Food only: the days they exercise, asked on their own (xweek), in place of the week's. */
+function activityOf(a){return Math.min(1.9,Math.round((JOB[a.job]||1.3)*1000+num(doesTrain(a)||a.add==="food"?a.days:a.xdays)*50)/1000);}
+/* What this run of the assessment builds (3.92; js/engine/feat.js): use, "both", "train" or
+   "food"; add, the one side being turned on later, when only its own questions are asked and
+   only its own part of the plan is built. The other side is left as it is. */
+function doesTrain(a){return a.add?a.add==="train":a.use!=="food";}
+function doesFood(a){return a.add?a.add==="food":a.use!=="train";}
 var LIMITS=[["knee","Knees"],["back","Lower back"],["shoulder","Shoulders"],["wrist","Wrists"],["ankle","Ankles"]];
 var AVOIDS=[].concat.apply([],AVOID_OPTS.map(function(g){return g[1];}));
 /* The health questions before a new programme: the PAR-Q+ topics as the knowledge base
@@ -90,13 +97,25 @@ import {causeSays, solve} from "../../engine/solve.js";
 import {solutions} from "../solutions.js";
 import {plateSvg} from "../plate.js";
 import {foodPic} from "../../data/foodicons.js";
-var STEPS=["intro","sex","height","weight","goal","goal2","level","lapse","week","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
+var STEPS=["intro","use","sex","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
-var AUTO={goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,job:1,diet:1,sleep:1,stress:1};
+var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
 var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
-/* Asked at all: gearx only after "Something else". */
-function shown(s,a){return s!=="gearx"||!!a.gx;}
+/* Asked at all: only what the plan being built stands on (3.92). Training's own questions, food's
+   own, and the ones about the person, which both need: health is asked whatever the use.
+   xweek (how many days they exercise) only for food only: the calories count it. gearx only
+   after "Something else". */
+var TRAINQ=["goal2","level","lapse","week","mins","cardio","gear","gearx","focus","nolift","limits","sleep","stress"],
+  FOODQ=["life","meals","diet","avoid","style","likes"];
+function shown(s,a){
+  if(s==="gearx"&&!a.gx)return false;
+  if(s==="xweek")return !a.add&&a.use==="food";
+  if(TRAINQ.indexOf(s)>=0)return doesTrain(a);
+  if(FOODQ.indexOf(s)>=0)return doesFood(a);
+  return !a.add||s==="intro"||s==="result";}
+/* The last question before the plan. */
+function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
 var GROUP_OF={week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
 function nextStep(a,dir){
@@ -129,7 +148,7 @@ var NOLIFT=["Barbell Squat","Barbell Deadlift","Barbell Bench Press - Medium Gri
 
 function draftFrom(){
   var p=S.profile||{},pr=S.prefs||{};
-  return {step:0,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
+  return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
     weight:lastWeight()||num(p.weight)||"",goal:GOALS[p.goal]?p.goal:"lose",level:LEVELS[p.level]?p.level:"some",
     days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
@@ -201,7 +220,7 @@ var STYLES=[["egy","Egyptian home food"],["lev","Levantine (Syrian, Lebanese)"],
 /* Everything "Use this plan" would set, worked out with the draft in place of what
    is saved, then put back. Cached on the answers. */
 var CACHE={k:null,v:null};
-function previewKey(a){return JSON.stringify([profileOf(a),a.gear,a.gearx,a.split,foodPrefs(a),skipOf(a),!!FOODDB]);}
+function previewKey(a){return JSON.stringify([a.use,a.add,profileOf(a),a.gear,a.gearx,a.split,foodPrefs(a),skipOf(a),!!FOODDB]);}
 /* fn run with the draft in place of what is saved, then everything put back. */
 function withDraft(a,fn){
   var keep={profile:S.profile,gear:S.gear,body:S.body,skip:S.skip};
@@ -211,6 +230,8 @@ function withDraft(a,fn){
     S.body=[{date:today(),weight:num(a.weight)}];S.skip=skipOf(a);
     return fn();
   }finally{S.profile=keep.profile;S.gear=keep.gear;S.body=keep.body;S.skip=keep.skip;}}
+/* Which of them this plan needs: the training, the food, or both. */
+function stagesFor(a){return STAGES.map(function(x,i){return i;}).filter(function(i){return STAGES[i][3]==="food"?doesFood(a):doesTrain(a);});}
 /* The work "Use this plan" stands on, one engine call at a time, so the first run's build
    screen can say each as it returns (STAGES). preview() runs them all at once. */
 var STAGES=[
@@ -218,19 +239,20 @@ var STAGES=[
     var cands=[];try{cands=splitCandidates(S.profile.days,a.level,a.goal,S.gear,S.profile.wd);}catch(e){}
     /* The week built from these answers first; the app's programs as other choices. */
     o.cands=[{id:BUILT,name:"Built for you"}].concat(cands);
-    o.plan=generatePlan(a.split||BUILT);}],
-  ["sets","Setting your weekly sets…",function(a,o){o.vol=volumeCheck(o.plan,statusOf(S.profile),goalOf(a.goal).train);}],
-  ["kcal","Working out your calories…",function(a,o){o.tg=macroTargets();o.td=tdee();}],
+    o.plan=generatePlan(a.split||BUILT);},"train"],
+  ["sets","Setting your weekly sets…",function(a,o){o.vol=volumeCheck(o.plan,statusOf(S.profile),goalOf(a.goal).train);},"train"],
+  ["kcal","Working out your calories…",function(a,o){o.tg=macroTargets();o.td=tdee();},"food"],
   /* The meals need the food database, which loads on the way to this screen. */
   ["meals","Putting your meals together…",function(a,o){o.meals=null;
-    if(o.tg&&FOODDB)try{o.meals=buildMealPlan(o.tg,foodPrefs(a));}catch(e){o.meals=null;}}]];
+    if(o.tg&&FOODDB)try{o.meals=buildMealPlan(o.tg,foodPrefs(a));}catch(e){o.meals=null;}},"food"]];
 function stageRun(a,i,o){withDraft(a,function(){STAGES[i][2](a,o);});
   /* The assessment asks for a weight before this step (youOk); without one there are no targets. */
-  if(i===STAGES.length-1)CACHE={k:previewKey(a),v:o.tg?{tg:o.tg,td:o.td,plan:o.plan,cands:o.cands,vol:o.vol,meals:o.meals}:null};}
+  var l=stagesFor(a);
+  if(i===l[l.length-1])CACHE={k:previewKey(a),v:(doesFood(a)?o.tg:o.plan)?{tg:o.tg,td:o.td,plan:o.plan,cands:o.cands,vol:o.vol,meals:o.meals}:null};}
 function preview(a){
   var key=previewKey(a);
   if(CACHE.k===key)return CACHE.v;
-  var o={};for(var i=0;i<STAGES.length;i++)stageRun(a,i,o);
+  var o={};stagesFor(a).forEach(function(i){stageRun(a,i,o);});
   return CACHE.v;}
 
 /* What the coach would change to cover the muscles this plan leaves short, tried with these
@@ -353,17 +375,19 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["sex","height","weight","goal","goal2","level","lapse"]],["Your week",["week","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["use","sex","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 /* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
    question, over the name of its part; Next sets the next one down, Back lifts it off. */
 function stones(qs,qi){
   return '<div class="as-prog" role="progressbar" aria-valuemin="1" aria-valuemax="'+qs.length+'" aria-valuenow="'+qi+'" aria-valuetext="'+esc(t("Question {i} of {n}").replace("{i}",qi).replace("{n}",qs.length))+'">'
-   +GROUPS.map(function(g,k){return '<span class="as-course" data-k="g'+k+'">'+g[1].filter(function(x){return qs.indexOf(x)>=0;}).map(function(x){
+   +groupsOf(qs).map(function(g,k){return '<span class="as-course" data-k="g'+k+'">'+g[1].filter(function(x){return qs.indexOf(x)>=0;}).map(function(x){
       var i=qs.indexOf(x)+1;return '<i data-k="st:'+x+'"'+(i<qi?' class="on"':i===qi?' class="on now"':'')+'></i>';}).join("")+'</span>';}).join("")+'</div>';}
-function stepsHead(s){
-  var g=groupOf(s);
-  return '<ol class="as-steps">'+GROUPS.map(function(x,i){
+/* The parts that have a question to ask. */
+function groupsOf(qs){return GROUPS.filter(function(g){return g[1].some(function(x){return qs.indexOf(x)>=0;});});}
+function stepsHead(s,qs){
+  var l=groupsOf(qs),g=l.indexOf(GROUPS[groupOf(s)]);
+  return '<ol class="as-steps">'+l.map(function(x,i){
     return '<li class="'+(i<g?'done':i===g?'on':'')+'"'+(i===g?' aria-current="step"':'')+'>'+esc(t(x[0]))+'</li>';}).join("")+'</ol>';}
 /* The first run's reveal: each line is put in as its engine call returns (handlers/coach.js
    firstBuild), then the plan. */
@@ -373,6 +397,12 @@ function building(a){
    +'<h1 class="asb-h">'+esc(t("Building your plan"))+'</h1>'
    +'<ul class="asb-l" aria-live="polite">'+a.building.map(buildLine).join("")+'</ul></div>';}
 
+/* The three ways to use the app, each with what it holds and its drawings. */
+var USES=[["both","Training and food","Your workouts and your meals, working together",["wall","plate"]],
+  ["train","Training only","Workouts, strength and recovery. Nothing about food",["wall"]],
+  ["food","Food only","Calories, protein and meals. Nothing about workouts",["plate"]]];
+/* The goals that change how someone eats: the ones offered for food only. */
+var FOODGOALS=["lose","recomp","gain","maintain"];
 function body(a){
   var s=STEPS[a.step],h='';
   if(s==="intro"&&!S.onboarded)h+=welcome();
@@ -380,6 +410,20 @@ function body(a){
     h+='<div class="as-hero"><span class="shk">'+t("A few minutes")+'</span><h1>'+t("Let's build your plan")+'</h1>'
      +'<p class="as-sub">'+t("Short questions about you, your goal, your week, what you want to bring up and your food. From them: your daily targets, a training week built for you with the right volume and effort, and a meal plan from foods you eat.")+'</p>'
      +'<p class="as-sub">'+t("Everything stays on this phone. You see the whole plan before anything changes, and every part of it can be edited afterwards.")+'</p></div>';}
+  /* What Bunyan is for (3.92; owner, 24 Dec): the first question, since it decides which of
+     the others are asked and what the app shows after. */
+  else if(s==="use"){
+    h+=q(t("What do you want Bunyan for?"),t("You can change it any time in Settings."),1);
+    h+='<div class="ascards as-use" role="group">'+USES.map(function(u){var on=a.use===u[0];
+      return '<button class="ascard as-usec'+(on?' on':'')+'" data-as="use|'+u[0]+'" aria-pressed="'+on+'">'
+       +'<span class="as-useart" aria-hidden="true">'+u[3].map(function(n){return art(n,{still:true});}).join("")+'</span>'
+       +'<span class="as-uset"><b>'+esc(t(u[1]))+'</b><small>'+esc(t(u[2]))+'</small></span></button>';}).join("")+'</div>';}
+  /* Food only: the calories count the days they exercise, wherever they do it. */
+  else if(s==="xweek"){
+    h+=q(t("How many days a week do you exercise?"),t("Any exercise counts. Your calories are worked out from it."),1);
+    h+='<div class="aslist asdays" role="radiogroup">'+[0,1,2,3,4,5,6,7].map(function(d){var on=num(a.xdays)===d;
+      return '<button class="asrow radio'+(on?' on':'')+'" role="radio" data-as="xdays|'+d+'" aria-checked="'+on+'" aria-pressed="'+on+'">'
+       +'<span>'+esc(d===0?t("I don't exercise"):d===1?t("1 day"):t("{n} days").replace("{n}",d))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
   /* Sex and age together; height and weight each a screen: a big field with a ruler under
      it to slide (js/ui/ruler.js); what stops Next said under it, not in a toast. */
   else if(s==="sex"){
@@ -413,7 +457,7 @@ function body(a){
   else if(s==="goal"){
     /* The main goal, one tap; others, if any, on the next screen (js/data/goals.js). */
     h+=q(t("What's your main goal?"));
-    h+='<div class="ascards asgoals asgrid">'+GOAL_ORDER.map(function(k){
+    h+='<div class="ascards asgoals asgrid">'+(doesTrain(a)?GOAL_ORDER:FOODGOALS).map(function(k){
       return card("goal",k,t(GOALS[k].label),t(GOALS[k].desc),a.goal===k,goalArt(k));}).join("")+'</div>';}
   else if(s==="goal2"){
     /* Up to two more, each with training days of its own in turn with the main one, the
@@ -576,14 +620,15 @@ function body(a){
     h+=q(t("Any of these apply to you?"),t("The standard questions before starting a new programme. Tick any that apply to you."));
     h+=mlist("health",HEALTH,a.health||[],HEALTH_SHORT,"None of these");
     /* Safety, so it stays: said only once something is ticked. */
-    if((a.health||[]).length)h+='<p class="as-note as-warnl">'+t("Then check with your doctor or a qualified exercise professional before hard training. Until then your plan keeps to low and moderate effort: no jumps and no intervals.")+'</p>';
-    if(num(a.age)>45)h+='<p class="as-note">'+t("Over 45 and not used to hard efforts? Check with a qualified exercise professional before training at a vigorous intensity.")+'</p>';
+    if(((a.health||[]).length||(a.conds||[]).length)&&!doesTrain(a))h+='<p class="as-note as-warnl">'+t("Then check with your doctor or a dietitian before you change how you eat.")+'</p>';
+    else if((a.health||[]).length)h+='<p class="as-note as-warnl">'+t("Then check with your doctor or a qualified exercise professional before hard training. Until then your plan keeps to low and moderate effort: no jumps and no intervals.")+'</p>';
+    if(num(a.age)>45&&doesTrain(a))h+='<p class="as-note">'+t("Over 45 and not used to hard efforts? Check with a qualified exercise professional before training at a vigorous intensity.")+'</p>';
     /* Which condition, so the plan can follow the book's guidelines for it (engine/
        conditions.js), not only stay easy. */
     h+=lbl(t("Conditions a doctor told you about"))
      +mlist("conds",CONDS_ASK.filter(function(x){return a.sex==="f"||!/^pregnancy/.test(x[0]);}),a.conds||[],COND_SHORT);
     var cl=condLines(rulesFor(profileOf(a)),profileOf(a));
-    if(cl.length)h+='<p class="as-note">'+esc(t("Your plan follows the training guidelines for these. Your doctor's advice comes first."))+'</p>';}
+    if(cl.length&&doesTrain(a))h+='<p class="as-note">'+esc(t("Your plan follows the training guidelines for these. Your doctor's advice comes first."))+'</p>';}
   else if(s==="meals"){
     h+=q(t("How many meals a day?"));
     h+='<div class="aslist" role="radiogroup">'+[3,4,5,6].map(function(m){var on=String(a.meals)===String(m);
@@ -762,19 +807,9 @@ function dayPic(d){
   var src=d.cardio?null:d.ex.map(function(e){return isActivity(e.name)?null:exThumb(e.name);}).filter(Boolean)[0];
   return src?'<img class="as-th" src="'+esc(src)+'" alt="" loading="lazy" decoding="async">'
     :'<span class="as-th as-ti" aria-hidden="true">'+(d.cardio||d.ex.every(function(e){return isActivity(e.name);})?'<svg viewBox="0 0 24 24">'+tabler("heartbeat")+'</svg>':glyph("bars"))+'</span>';}
-function result(a){
-  var r=preview(a);
-  if(!r)return '<p class="as-sub">'+t("Something went wrong working this out. Go back a step and try again.")+'</p>';
-  var G=goalOf(a.goal),T=trainOf(a.goal),tg=r.tg,plan=r.plan,h='';
-  h+='<div class="as-hero"><span class="shk">'+t("Your plan")+'</span><h1>'+esc(t(G.label))+'</h1>'
-   +'<p class="as-sub">'+esc(t(LEVELS[a.level].label)+" · "+a.days+" "+t("days a week")+" · "+a.mins+" "+t("min"))+'</p></div>';
-  h+=condCard(profileOf(a));
-  if(a.lapse==="off"||a.lapse==="patchy")h+=backCard(a);
-  if((a.health||[]).length&&!rulesFor(profileOf(a)).ids.length)h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a qualified exercise professional before hard training. This plan keeps to low and moderate effort.")+'</span></div>';
-  if(a.done)h+='<div class="as-done" role="status">'+t("Your plan is in: today's training is on the Training page and today's meals on the Food page. Change anything in Coach.")+'</div>';
-  /* Daily targets. */
-  h+='<section class="ascard2">'+cardHead("target",t("Daily targets"))+dayRing(tg)
-   +whyFold([["as-why",esc(kcalWhy(a,r))],["as-note",esc(t("Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs fuel the training.").replace("{g}",G.protein))]])+'</section>';
+/* The training half of the plan, and the food half: each drawn only when it is built. */
+function trainResult(a,r){
+  var T=trainOf(a.goal),plan=r.plan,h='';
   /* Training. */
   var c0=r.cands.filter(function(c){return c.id===(a.split||BUILT);})[0];
   h+='<section class="ascard2">'+cardHead("dumbbell",t("Training"))
@@ -820,6 +855,9 @@ function result(a){
   if(sw.length)h+='<div class="as-l">'+t("Swapped for your equipment and sore spots")+'</div><ul class="as-swaps">'
     +sw.map(function(x){return '<li>'+esc(exName(x[0]))+' → <b>'+esc(exName(x[1]))+'</b></li>';}).join("")+'</ul>';
   h+=whyFold(trWhy)+'</section>';
+  return h;}
+function mealsResult(a,r){
+  var h='';
   /* Meals: the day's targets as food, in the meals and style asked for. */
   h+='<section class="ascard2">'+cardHead("bowl",t("Meal plan"));
   if(!r.meals)h+='<p class="as-why">'+esc(t("Putting your meals together…"))+'</p>';
@@ -836,12 +874,29 @@ function result(a){
      +(mt.p<r.tg.p*.9?'<p class="as-note">'+esc(t("With what you leave out, these meals reach {a} g of your {b} g of protein.").replace("{a}",mt.p).replace("{b}",r.tg.p))+'</p>':'')
      +whyFold([["as-why",esc(mealsWhy(a,r.meals))],["as-note",esc(t("The day comes to {k} kcal and {p} g of protein. Every food and amount can be changed in Food → Plan.").replace("{k}",fmtN(mt.kcal)).replace("{p}",mt.p))]]);}
   h+='</section>';
+  return h;}
+function result(a){
+  var r=preview(a);
+  if(!r)return '<p class="as-sub">'+t("Something went wrong working this out. Go back a step and try again.")+'</p>';
+  var G=goalOf(a.goal),tg=r.tg,h='',tr=doesTrain(a),fo=doesFood(a);
+  h+='<div class="as-hero"><span class="shk">'+t("Your plan")+'</span><h1>'+esc(t(G.label))+'</h1>'
+   +'<p class="as-sub">'+esc(tr?t(LEVELS[a.level].label)+" · "+a.days+" "+t("days a week")+" · "+a.mins+" "+t("min"):t("{n} meals a day").replace("{n}",num(a.meals)||4))+'</p></div>';
+  if(tr)h+=condCard(profileOf(a));
+  if(tr&&(a.lapse==="off"||a.lapse==="patchy"))h+=backCard(a);
+  if(!tr&&((a.health||[]).length||(a.conds||[]).length))h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a dietitian before you change how you eat.")+'</span></div>';
+  if(tr&&(a.health||[]).length&&!rulesFor(profileOf(a)).ids.length)h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a qualified exercise professional before hard training. This plan keeps to low and moderate effort.")+'</span></div>';
+  if(a.done)h+='<div class="as-done" role="status">'+t(tr&&fo?"Your plan is in: today's training is on the Training page and today's meals on the Food page. Change anything in Coach.":tr?"Your plan is in: today's training is on the Training page. Change anything in Coach.":"Your plan is in: today's meals are on the Food page. Change anything in Coach.")+'</div>';
+  /* Daily targets. */
+  if(fo)h+='<section class="ascard2">'+cardHead("target",t("Daily targets"))+dayRing(tg)
+   +whyFold([["as-why",esc(kcalWhy(a,r))],["as-note",esc(t(a.use==="food"?"Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs are the rest.":"Protein at {g} g per kg keeps and builds muscle; fat at about a quarter of your energy; carbs fuel the training.").replace("{g}",G.protein))]])+'</section>';
+  if(tr)h+=trainResult(a,r);
+  if(fo)h+=mealsResult(a,r);
   h+='<p class="as-note as-disc">'+glyph("info")+'<span>'+t("Bunyan is a training log, not medical advice. If you have an injury or a health condition, check with a professional first, and stop any exercise that causes sharp pain.")+'</span></p>';
   if(!a.done)h+='<div class="as-cta"><button class="btn g" data-asback="1">'+glyph("arrow","as-back")+t("Back")+'</button>'
     +'<button class="btn dbegin" data-asuse="1">'+glyph("check")+t("Use this plan")+'</button></div>';
   /* No line under the buttons (owner, 22 Dec: "remove"). */
-  else h+='<div class="as-cta"><button class="btn g" data-asfood="1">'+t("Today's food")+'</button>'
-    +'<button class="btn dbegin" data-astrain="1">'+t("Today's training")+'</button></div>';
+  else h+='<div class="as-cta">'+(a.use!=="train"?'<button class="btn'+(a.use==="food"?' dbegin':' g')+'" data-asfood="1">'+t("Today's food")+'</button>':'')
+    +(a.use!=="food"?'<button class="btn dbegin" data-astrain="1">'+t("Today's training")+'</button>':'')+'</div>';
   return h;}
 
 /* The last screen of a coach card's one question (setupstep): Next there is the plan. */
@@ -857,11 +912,11 @@ function vAssess(){
      leaves, where there is somewhere to go back to. */
   var arrow=a.step>0&&!(s==="result"&&a.done)?'<button class="icobtn back" data-asback="1" aria-label="'+esc(t("Back"))+'"><span class="ico ico-cleft" aria-hidden="true"></span></button>'
     :(first&&(S.prefs||{}).welcomed!=="import"?'':backArrow());
-  if(!wel)h+='<div class="dhead">'+arrow+'<h1 class="dhead-t">'+t(a.only?"Your plan":"Assessment")+'</h1></div>';
+  if(!wel)h+='<div class="dhead">'+arrow+'<h1 class="dhead-t">'+t(a.only?"Your plan":a.add==="food"?"Add food":a.add==="train"?"Add training":"Assessment")+'</h1></div>';
   /* Counted over the questions asked (gearx only after "Something else"). */
   var qs=STEPS.filter(function(x){return x!=="intro"&&x!=="result"&&shown(x,a);}),qi=qs.indexOf(s)+1;
   if(s!=="intro"&&s!=="result"&&!a.only)
-    h+=stones(qs,qi)+stepsHead(s);
+    h+=stones(qs,qi)+stepsHead(s,qs);
   /* Each question is its own (3.82): the one before never turns into it, piece by piece. */
   h+='<div class="as" data-k="as:'+s+'">'+body(a)+'</div>';
   if(wel)h+='<div class="as-nav wel-nav"><button class="btn" data-asnext="1">'+t("Build my plan")+'</button></div>'
@@ -869,7 +924,7 @@ function vAssess(){
   else if(s!=="result"){
     /* Checked on Next rather than by disabling it: typing must not redraw the screen. */
     h+='<div class="as-nav">'
-     +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":s==="stress"||(a.only&&onlyLast(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
+     +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":(a.only?onlyLast(a):lastStep(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
   return h;}
 
-export {liftFind, liftsFilter, takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+export {doesFood, doesTrain, stagesFor, liftFind, liftsFilter, takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

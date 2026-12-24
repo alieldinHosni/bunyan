@@ -22,6 +22,7 @@
      chart is scoped by a control that is off screen.
    - The date navigator and its "that day" card, which the app already had, open
      Overview, above the range, as Food has them; they scope only that card. */
+import {progTabs, usesFood, usesTrain} from "../../engine/feat.js";
 import {roadLine} from "../road.js";
 import {habitsCommit} from "../cloudsheets.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
@@ -238,13 +239,13 @@ function vHistory(){
 function vProgress(){
   if(V.phist)return vHistory();
   /* The page's header (js/ui/phead.js): the month in review a tap away, and the profile. */
-  var h=phead(t("Progress"),[['data-recap="'+recapMonth()+'"',t("Month in review"),"calendar"]],{k:"phead-progress"});
+  var h=phead(t("Progress"),usesTrain()?[['data-recap="'+recapMonth()+'"',t("Month in review"),"calendar"]]:[],{k:"phead-progress"});
   /* A wall of zeroes tells a new user nothing. Show the two things that start
      filling this screen instead. */
   if(!anything())
     return h+artEmpty("mane",t("Nothing to chart yet"),
-      t("Finish one workout or log your weight, and volume, records, streaks and trends all start here."),
-      '<button class="btn" data-go="train">'+t("Start a workout")+'</button>'
+      t(usesTrain()?"Finish one workout or log your weight, and volume, records, streaks and trends all start here.":"Log a day of food or your weight, and your calories, protein and trends all start here."),
+      (usesTrain()?'<button class="btn" data-go="train">'+t("Start a workout")+'</button>':'<button class="btn" data-go="food">'+t("Log food")+'</button>')
       +'<button class="btn g" data-sheet="weigh">'+t("Log weight")+'</button>');
   var tab=ptabNow();
   /* psecs: the tabs a swipe moves between (js/ui/exswipe.js), as on the plan pages. */
@@ -253,7 +254,7 @@ function vProgress(){
      Dec: "the upper part of the page keeps going up or down when I swipe between the four
      tabs"): the views change under them, and they never move (view.js settleTabs). */
   h+='<i class="pgstick" aria-hidden="true"></i><div class="pghead" data-k="pghead">';
-  h+=seg({items:TABS.map(function(x){return [x[0],t(x[1])];}),value:tab,attr:"ptab",row:true,
+  h+=seg({items:TABS.filter(function(x){return progTabs().indexOf(x[0])>=0;}).map(function(x){return [x[0],t(x[0]==="habits"&&!usesTrain()?"Eating":x[1])];}),value:tab,attr:"ptab",row:true,
     tabs:true,cls:"pgtabs2 psecs uline",label:t("Progress views"),key:"pgtabs"});
   var r=range();
   /* The range drives every chart and every figure that says "past …" on every view;
@@ -266,7 +267,7 @@ function vProgress(){
   h+=rg+'</div>';
   h+='<div class="psec" data-pswipe="ptab" data-k="psec-'+tab+'">'+ptabBody(tab,r)+'</div>';
   return h;}
-function ptabNow(){return ["strength","body","habits"].indexOf(V.ptab)>=0?V.ptab:"overview";}
+function ptabNow(){var l=progTabs();return l.indexOf(V.ptab)>=0?V.ptab:l[0];}
 function ptabBody(tab,r){
   return tab==="strength"?vStrength(r):tab==="body"?vBody(r):tab==="habits"?vHabits(r):vOverview(r);}
 
@@ -452,7 +453,7 @@ function heroCard(r){
     fmt:function(v){return t("Trend")+" "+v+" "+wUnit();},rawFmt:function(v){return t("Weighed")+" "+v;},
     aria:t("Body weight trend")+", "+toDisp(sw[0].v)+" → "+toDisp(sw[sw.length-1].v)+" "+wUnit()});
   if(lane)h+='<p class="pglane"><i aria-hidden="true"></i>'+esc(t("The lane: your goal's pace"))+'</p>';
-  h+='<p class="pgnote">'+esc(t(trendSays(tr)))+'</p>'+adjustBtn(tr)
+  h+=(usesFood()?'<p class="pgnote">'+esc(t(trendSays(tr)))+'</p>':'')+adjustBtn(tr)
    +'<button class="pglink pghero-go" data-ptab="body">'+esc(t("Body details"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
   return h;}
 /* The road to an answer (owner, 21 Dec: the redesign): the trend needs four weigh-ins over
@@ -719,7 +720,7 @@ var ADJ={lose:{slow:-150,fast:150},gain:{slow:150,fast:-150,wrong:200},hold:{dow
 function adjustBy(tr){return tr&&(ADJ[tr.kind]||{})[tr.status]||0;}
 function adjustBtn(tr){
   var by=adjustBy(tr),k=num((S.goals||{}).kcal);
-  if(!by||!k)return "";
+  if(!by||!k||!usesFood())return "";
   return '<button class="btn g pgadj" data-tradj="'+by+'">'+esc(t("Apply: {k} kcal a day").replace("{k}",fmtN(k+by)))+'</button>';}
 /* bare: without its own heading, for a screen that heads it in its own style. */
 function trendCard(bare){
@@ -734,7 +735,7 @@ function trendCard(bare){
    +'<div class="pgtrend-g"><div class="pgstat-k">'+esc(t("Goal"))+'</div><b>'
    +esc(key==="hold"?"±"+toDisp(Math.abs(tr.hi))
       :sgn(key==="lose"?tr.hi:tr.lo)+" "+t("to")+" "+sgn(key==="lose"?tr.lo:tr.hi))+'</b><small>'+esc(perWk())+'</small></div></div>'
-   +'<p class="pgnote">'+esc(t(msg))+'</p>'+adjustBtn(tr)+'</div>';}
+   +(usesFood()?'<p class="pgnote">'+esc(t(msg))+'</p>':'')+adjustBtn(tr)+'</div>';}
 
 /* ---- Body ---------------------------------------------------------------------- */
 /* The goal weight (3.65; the reference's "Set goal"): the user's own figure, never one
@@ -749,7 +750,7 @@ function goalRow(wc,tr){
   var reached=Math.abs(left)<0.25||(span>0&&cur<=g)||(span<0&&cur>=g);
   var eta="";
   /* The one forecast the coach's road is drawn from (ui/road.js, 3.81). */
-  if(!reached)eta=roadLine();
+  if(!reached&&usesFood())eta=roadLine();
   return '<button class="pggoal" data-sheet="wgoal" aria-label="'+esc(t("Goal weight")+" "+toDisp(g)+" "+wUnit())+'">'
    +'<span class="pggoal-h"><span>'+esc(t("Goal"))+' <b class="num">'+toDisp(g)+'</b> '+esc(wUnit())+'</span>'
    +'<span class="pggoal-l">'+(reached?esc(t("Reached")):'<b class="num">'+toDisp(Math.abs(left)).toFixed(1)+'</b> '+esc(wUnit()+" "+t("to go")))+'</span></span>'
@@ -866,7 +867,8 @@ function habitEmpty(ico,title,cta){
    +'<p>'+esc(title)+'</p>'+(cta||'')+'</div>';}
 function vHabits(r){
   /* Commitment, and the way to the board, first (owner, 17 Dec): js/ui/cloudsheets.js. */
-  var h=habitsCommit()+challengeCard()+vNutrition(r,t("How you have been eating"));
+  /* Training only: no eating; food only: no challenges, no cardio, no board of workouts (3.92). */
+  var tr=usesTrain(),h=(tr?habitsCommit()+challengeCard():'')+(usesFood()?vNutrition(r,t("How you have been eating")):'');
   /* Steps, on the days they were logged, against the goal. */
   var g=S.goals||{},st=steps(r);
   h+=lbl(t("Steps"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');
@@ -876,6 +878,7 @@ function vHabits(r){
    +(st.days.length>=2?lineChart(st.days,{key:"steps"+r,ref:g.steps||null,fmt:function(v){return fmtN(v)+" "+t("steps");},
        aria:t("Steps")+", "+t("Daily average")+" "+fmtN(st.avg)})
      :tooFew(t("No steps logged yet.")))+'</div>';
+  if(!tr)return h;
   /* Cardio and sport: minutes a week against the 150 most guidance names, the distance,
      and the best running pace. */
   var cd=cardio(r);

@@ -23,7 +23,8 @@ import {fmtN, num, today} from "../../util.js";
 import {isReady} from "../smartcoach.js";
 import {addDaysISO, planOn} from "../../engine/dayplan.js";
 import {words} from "../coachwords.js";
-import {ASK} from "../ask.js";
+import {ASK, offAct, offSide} from "../ask.js";
+import {usesFood, usesTrain} from "../../engine/feat.js";
 import {INGREDIENT, aLive, aUnknown} from "./answers.js";
 import {FAQ_OVER, FAQ_STRONG, KEEP, MUSCLEWORD, checked, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, SCOPE, scopeAnswer, scopeOf, told} from "./route-limits.js";
@@ -50,8 +51,38 @@ function findFood(q){
   return null;}
 /* A day told, and something in it the coach can act on: a food it knows, or a workout.
    "I had a bad day, didn't stick to the diet" reads like meals and is not one. */
+/* ---- a side of the app that is off (js/engine/feat.js, 3.92) -----------------------------
+   Training only: a question about food is answered by saying food is off, with the button
+   that turns it on; food only, the same for training. Read after safety (askOne), which
+   answers whatever the app is used for, and from what the message came to (its answer, the
+   command, the written answer's group), so every way of asking ends the same. */
+var FOODACT=/^(food|meal|water)\.|^plan\.calories$/,TRAINACT=/^(exercise|ex|sched|deload|session|live|set|past|act|cardio|workout|rest|travel|recovery)\.|^plan\.(avoid|gear|days)$|^plates$/;
+var FOODTO=/^(food|mealplan|targets|myfoods|newmeals)$/,TRAINTO=/^(train|program|programs|exercises|history|recovery|activities)$/;
+function sideOff(side){return side==="food"&&!usesFood()||side==="train"&&!usesTrain()?side:null;}
+function actOff(act,to){return sideOff(act==="go"||act==="app.go"?(FOODTO.test(to)?"food":TRAINTO.test(to)?"train":null):FOODACT.test(act||"")?"food":TRAINACT.test(act||"")?"train":null);}
+function offOf(m){
+  if(!m||/^(safety|scope|help|hello|thanks|remember|facts)$/.test(m.id))return null;
+  var x=offSide(m.id)||m.ag&&actOff(m.ag.act,m.ag.p&&m.ag.p.to);if(x)return x;
+  if(m.id==="faq"&&m.faq){var g=(faqById(m.faq)||{}).group;return sideOff(g==="food"?"food":g==="train"||g==="mobility"?"train":null);}
+  return null;}
+function offMsg(side,text,L){
+  return withLang(L,function(){var a=A(),fd=side==="food";
+    p(a,t(fd?"Food is turned off: you use Bunyan for training only.":"Training is turned off: you use Bunyan for food only."));
+    p(a,t(fd?"Turn it on and I can answer that. I'll ask only what I still need to know, and nothing you logged is lost.":"Turn it on and I can help with that. I'll ask only what I still need to know, and nothing you logged is lost."));
+    act(a,t(fd?"Turn food on":"Turn training on"),{"data-setuse":"both"});
+    return {q:text,id:"off",at:Date.now(),b:a.b,acts:a.acts,lang:L};});}
+/* The answer as it may be shown: said to be off, or without the buttons that lead there. */
+function inUse(m,L){
+  if(usesFood()&&usesTrain())return m;
+  var x=offOf(m);if(x)return offMsg(x,m.q,L);
+  if(m.acts)m.acts=m.acts.filter(function(b){return !offAct(b);});
+  if(m.alt){m.alt=m.alt.filter(function(i){return !offSide(i);});if(!m.alt.length)delete m.alt;}
+  return m;}
 function dayTold(q){
   var rc=recapOf(q);if(!rc)return null;
+  /* One side off: a day that speaks of the other alone is not a day to read here. */
+  if(!usesTrain())rc.muscles=[];
+  if(!usesFood())return null;
   var any=rc.muscles.length||rc.foods.some(function(f){return findFood(f.q)||(f.parts||[]).some(findFood);});
   return any?rc:null;}
 var MUSCLEOF={Legs:["Quads","Hamstrings","Glutes","Calves"],Arms:["Biceps","Triceps"]};
@@ -89,7 +120,7 @@ function recapMsg(text,rc,L){
     notes.push(kl>=0?fill(t("About {k} kcal left for the day."),{k:fmtN(kl)}):fill(t("About {k} kcal over today's target. No need to make it up tomorrow: eat to target and the week evens out."),{k:fmtN(-kl)}));}
   var wl=num(G.water)-num(r.water);
   if(num(G.water)&&wl>200)notes.push(fill(t("Water: {l} L still to drink."),{l:(Math.round(wl/100)/10).toFixed(1)}));
-  if(rc.muscles.length||rc.ask){var sl=KB.sleep();if(sl)notes.push(fill(t("Sleep {lo} to {hi} hours tonight: it's when the training pays off."),{lo:sl.min,hi:sl.max}));}
+  if(rc.muscles.length||rc.ask&&usesTrain()){var sl=KB.sleep();if(sl)notes.push(fill(t("Sleep {lo} to {hi} hours tonight: it's when the training pays off."),{lo:sl.min,hi:sl.max}));}
   if(miss.length)notes.push(fill(t("I couldn't tell which food “{q}” is, or how much: add it on Food so the day is complete."),{q:miss.join(uiLang()==="ar"?"، ":", ")}));
   if(items.length&&guess)notes.push(t("Amounts are one usual serving each, an estimate: change any of them on Food."));
   var lead=items.length?t("Here's your day as I read it. Add it?"):t("Here's what I'd do with the rest of today.");
@@ -224,6 +255,8 @@ function askOne(q,id,lang){
     else{if(mr&&!mr.tap){mr.qq=dz.redo;mr.q=String(q).trim().slice(0,300);}return mr;}}
   var msg=withLang(L,function(){
     var text=id?t(ASK[id]||""):String(q).trim().slice(0,300),iid=it.id,byR=false,ptext=text;
+    /* A suggestion of the side that is off (an old answer's button): said so at once. */
+    if(id&&offSide(id))return offMsg(offSide(id),text,L);
     /* The workout's own suggestion: a machine taken is a request, not a question. */
     if(id==="busy"){var cb=null;try{cb=planCommand({cmd:"ex.busy"});}catch(e){cb=null;}
       if(cb)return {q:text,id:"app",at:Date.now(),b:[],acts:cb.acts||[],ag:cb,lang:L};}
@@ -232,7 +265,7 @@ function askOne(q,id,lang){
       var sit=null,cm=null;
       var rcp=null;
       if(scopeOf(text))iid="scope";
-      else if(dz&&dz.cmd){var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
+      else if(dz&&dz.cmd){var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
         if(cr)return {q:text,id:"app",at:Date.now(),b:[],acts:cr.acts||[],ag:cr,lang:L};}
       else if(dz&&dz.say)return {q:text,id:"app",at:Date.now(),b:[],acts:dz.say.acts||[],ag:dz.say,lang:L};
       else if(dz&&dz.id){iid=dz.id;byR=true;if(dz.text)ptext=dz.text;if(dz.force)it.force=dz.force;if(dz.p)it.p=dz.p;if(dz.faq)it.faq=dz.faq;if(dz.rate)it.rate=dz.rate;}
@@ -241,6 +274,7 @@ function askOne(q,id,lang){
       else if(S.onboarded&&FOODDB&&(rcp=dayTold(text)))return recapMsg(text,rcp,L);
       /* Something to do in the app: it is done, or asked for, the way its button does. */
       else if(S.onboarded&&(cm=commandOf(text,S.prefs.unit))&&!(LOGCMD.test(cm.cmd)&&isQuestion(text))){
+        var ro=actOff(cm.cmd,cm.to);if(ro)return offMsg(ro,text,L);
         var cg=null;try{cg=cm.cmd==="undo.last"?undoLast():planCommand(cm);}catch(e){cg=null;}
         if(cg)return {q:text,id:"app",at:Date.now(),b:[],acts:cg.acts||[],ag:cg,lang:L};}
       /* A report rather than a question or a request: one question back. */
@@ -318,6 +352,7 @@ function askOne(q,id,lang){
       if(kn&&!kn.deeper&&!id&&S.onboarded&&isReady()){kn=null;iid="unknown";}
       /* A passage is never the answer (C-4): it only points the nearest offers. */
       if(kn){iid="unknown";it.near=kn.k;}}
+    if(!id&&offSide(iid))return offMsg(offSide(iid),text,L);
     if(ACTION_IDS.indexOf(iid)>=0&&iid!=="reassess"&&S.onboarded){
       /* Food said with Arabic digits or the dual ("بيضتين"): the amounts as numbers. */
       if(iid==="foodlog"&&!byR&&R&&R.lang==="ar"&&R.norm)ptext=R.norm;
@@ -342,6 +377,7 @@ function askOne(q,id,lang){
     return {q:text,id:iid,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,ag:a.ag,lang:L,kq:iid==="know"?it.kq:undefined,
       faq:iid==="faq"?it.faq.id:undefined,
       alt:alt.length?alt:undefined};});
+  msg=inUse(msg,L);
   S.chat=(S.chat||[]).concat([msg]).slice(-KEEP);
   return msg;}
 /* A choice tapped on a pick: said as the person's own line, then the request goes on

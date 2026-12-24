@@ -9,7 +9,7 @@ import {dayFig} from "./planfig.js";
 import {bestDayFor} from "../engine/coverage.js";
 import {dayMins} from "../engine/blocks.js";
 import {chat, wanted} from "./chatload.js";
-import {featOn} from "../engine/feat.js";
+import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
 import {HEART, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
@@ -724,6 +724,7 @@ function vSheet(){
     var et=eatenToday(dv);
     /* One day at a glance, in the same order as the tabs: food, then training. */
     b='<div class="se-top"><span class="se-k">'+t("Day details")+'</span><h2>'+pretty(dv)+'</h2></div>';
+    if(usesFood()){
     b+='<div class="wc2-stats dv-stats">'
      +'<div><b>'+fmtN(et.kcal||0)+'</b><span>'+esc(t("kcal"))+'</span></div>'
      +'<div><b>'+(et.p||0)+'<small>'+esc(tu("g"))+'</small></b><span>'+t("Protein")+'</span></div>'
@@ -740,6 +741,8 @@ function vSheet(){
         b+='<div class="dv-row dv-it"><span>'+esc(foodName(it))+'</span><span>'+fmtN(it.kcal)+'</span></div>';});
       b+='</div>';});
     if(!anyMeal)b+='<p class="dv-none">'+t("No food logged.")+'</p>';
+    }
+    if(usesTrain()){
     b+='<h3 class="dv-h">'+t("Training")+'</h3>';
     if(!sess.length)b+='<p class="dv-none">'+t("No session logged.")+'</p>';
     sess.forEach(function(x){
@@ -752,8 +755,9 @@ function vSheet(){
        +'<span class="dv-row"><b>'+esc(planName(x.dayName))+'</b><span class="dv-k">'+fmtW(Math.round(sessionVolume(x)))+'</span></span>'
        +'<span class="dv-row dv-it"><span>'+n+' '+t(n===1?"exercise":"exercises")+(extra.length?' · '+esc(extra.join(" · ")):'')+'</span>'
        +'<span class="dv-edit">'+t("View")+' ›</span></span></button>';});
+    }
     if(rv2.steps)b+='<div class="dv-card dv-row"><b>'+t("Steps")+'</b><span class="dv-k">'+fmtN(rv2.steps)+'</span></div>';
-    b+='<div class="cf-acts se-acts"><button class="btn g cf-no" data-jumpfood="'+dv+'">'+t("Open this day in Food")+'</button></div>';
+    if(usesFood())b+='<div class="cf-acts se-acts"><button class="btn g cf-no" data-jumpfood="'+dv+'">'+t("Open this day in Food")+'</button></div>';
   }
   else if(V.sheet==="zones"){
     /* The talk test that finds VT1 (js/knowledge/assessments.js talk_test_vt1, paraphrased),

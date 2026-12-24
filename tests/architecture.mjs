@@ -71,7 +71,7 @@ const CORE_MAY = {
 const EMBEDS = {
   "coach.js":   ["train.js", "food.js", "pcheck.js", "chat.js"],
   "train.js":   ["session.js", "finish.js", "timport.js", "home.js"],
-  "food.js":    ["addfood.js", "progress.js"],
+  "food.js":    ["addfood.js", "progress.js", "home.js"],
   "session.js": ["warmup.js"],
   "finish.js":  ["warmup.js"]};
 

@@ -22,7 +22,7 @@ import {esc, num, shortd} from "../../util.js";
 import {isReady, proseOf} from "../smartcoach.js";
 import {backArrow} from "../nav.js";
 import {glyph} from "../glyphs.js";
-import {ASK} from "../ask.js";
+import {ASK, askable, offSide} from "../ask.js";
 import {ANSWER, DAY, SCOPE, isSafety, pruneChat, scopeAnswer, withTold} from "../answers/route.js";
 /* The suggestions: what each asks, as the person would ask it. */
 /* The suggestions (js/ui/ask.js, apart so the Coach page draws its chips without the chat). */
@@ -79,7 +79,7 @@ var SAFETOPIC={stop:"Stop now",session:"Stop this session",refer:"Talk to someon
    apart, and its buttons last. Nothing is coloured by who said it; the accent is kept
    for the one button an answer leads to. */
 /* What each answer is about, and its glyph (js/ui/glyphs.js). */
-var TOPIC={live:["This workout","dumbbell"],phase:["Your phase","bars"],zones:["Cardio zones","route"],health:["Your health","target"],recap:["Your day","bowl"],plateau:["A stuck lift","medal"],inbody:["Your InBody","scale"],twice:["Two sessions in a day","dumbbell"],warmplan:["Your warm-up","flame"],loadlog:["How weights are logged","dumbbell"],week:["Your week","bars"],today:["Today's workout","dumbbell"],weights:["What to lift","dumbbell"],eat:["What to eat","bowl"],crave:["Something sweet","bowl"],lighter:["A lighter workout","dumbbell"],
+var TOPIC={off:["Turned off","sliders"],live:["This workout","dumbbell"],phase:["Your phase","bars"],zones:["Cardio zones","route"],health:["Your health","target"],recap:["Your day","bowl"],plateau:["A stuck lift","medal"],inbody:["Your InBody","scale"],twice:["Two sessions in a day","dumbbell"],warmplan:["Your warm-up","flame"],loadlog:["How weights are logged","dumbbell"],week:["Your week","bars"],today:["Today's workout","dumbbell"],weights:["What to lift","dumbbell"],eat:["What to eat","bowl"],crave:["Something sweet","bowl"],lighter:["A lighter workout","dumbbell"],
   track:["How you're doing","bars"],weight:["Weight trend","scale"],protein:["Protein","shaker"],calories:["Calories","flame"],
   sore:["Recovery","moon"],missed:["Short on time","clock"],balance:["Program balance","balance"],strong:["Strength","medal"],
   goal:["Your goal","target"],plan:["A new plan","clipboard"],water:["Water","drop"],steps:["Steps and cardio","route"],
@@ -100,7 +100,7 @@ var GROUPS=[["Training",["today","tomorrow","weights","sore"]],["Food",["eat","r
   ["Progress",["track","last","weight","strong"]]];
 
 function chips(ids,cls,lang){
-  return '<div class="chat-chips'+(cls?' '+cls:'')+'">'+ids.map(function(id){
+  return '<div class="chat-chips'+(cls?' '+cls:'')+'">'+askable(ids).map(function(id){
     return '<button class="chat-chip" data-chatq="'+id+'"'+(lang?' data-chatl="'+lang+'"':'')+'>'+esc(t(ASK[id]))+'</button>';}).join("")+'</div>';}
 function topicRow(id){
   var tp=TOPIC[id]||["","question"];
@@ -210,9 +210,9 @@ function vChat(){
   if(!log.length){
     h+='<div class="chat-orb" aria-hidden="true">'+glyph("whistle")+'</div>'
      +'<p class="chat-hi">'+esc(t("Ask me about today's training, your food, or how things are going. Tap a question, or type your own, in English or Arabic."))+'</p>'
-     +GROUPS.map(function(g){
+     +GROUPS.filter(function(g){return g[1].some(function(x){return !offSide(x);});}).map(function(g){
         return '<section class="chat-grp"><h2 class="chat-grp-h">'+esc(t(g[0]))+'</h2>'
-         +'<div class="chat-topics">'+g[1].map(topicRow).join("")+'</div></section>';}).join("")
+         +'<div class="chat-topics">'+g[1].filter(function(x){return !offSide(x);}).map(topicRow).join("")+'</div></section>';}).join("")
      +'<p class="chat-dis">'+esc(t("Answers come from your own log, plan and targets, worked out on this phone. Nothing you type leaves it."))+'</p>';}
   log.forEach(function(m,i){h+=bubble(m,liveAt(log,i));});
   h+='</div>';

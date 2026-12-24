@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: the weekly check-in and the month (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {usesFood, usesTrain} from "../../engine/feat.js";
 import {t} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, src} from "./kit.js";
 import {exName} from "../../i18n/exnames.js";
@@ -97,7 +98,8 @@ function aWeek(a){
   var plan=num(S.profile.days)||split().days.filter(function(d){return d.ex.length;}).length;
   p(a,t(w.last?"Last week, from your log:":"This week so far, from your log:"));
   var L=[];
-  L.push(fill(t(plan?"Workouts: {n} of {p} planned":"Workouts: {n}"),{n:wk.length,p:plan}));
+  if(!usesTrain()){wk=[];pv=[];plan=0;ss=[];}
+  else L.push(fill(t(plan?"Workouts: {n} of {p} planned":"Workouts: {n}"),{n:wk.length,p:plan}));
   if(wk.length){var s1=sets(wk),s0=sets(pv),v1=vol(wk),v0=vol(pv);
     L.push(fill(t("Working sets: {n}"),{n:s1})+(pv.length?" ("+fill(t("{n} the week before"),{n:s0})+")":""));
     if(v1)L.push(fill(t("Volume: {v}"),{v:fmtW(v1)})+(v0?" ("+(v1>=v0?"+":"−")+Math.round(Math.abs(v1-v0)/v0*100)+"%)":""));}
@@ -106,6 +108,7 @@ function aWeek(a){
   for(var d=w.from;d<=w.to;d=addDaysW(d,1)){var r=S.days&&S.days[d];if(!r||!r.meals)continue;
     var it=[];Object.keys(r.meals).forEach(function(k){(r.meals[k].items||[]).forEach(function(i){it.push(i);});});
     if(!it.length)continue;logged++;if(G.p&&sumNutrition(it).p>=G.p*0.9)hit++;}
+  if(!usesFood())logged=0;
   if(logged&&G.p)L.push(fill(t("Protein: on target {h} of the {n} days you logged food"),{h:hit,n:logged}));
   /* Weight: the week's average against the week before's, both from weigh-ins. */
   var avg=function(x,y){var b=(S.body||[]).filter(function(e){return e&&e.weight&&inSpan(e.date,x,y);});
@@ -123,8 +126,8 @@ function aWeek(a){
   /* One thing to change, the first that applies. */
   var tip;
   if(w.last&&plan&&wk.length<plan)tip=fill(t("This week, get all {p} workouts in: the plan only works if it's trained."),{p:plan});
-  if(!tip&&logged<4)tip=t("Log your food on more days. With four or more a week I can tell whether your targets fit.");
-  if(!tip&&G.p&&hit<logged*0.7)tip=fill(t("Protein is the gap: {g} g a day. Put some in every meal rather than catching up at night."),{g:fmtN(G.p)});
+  if(!tip&&usesFood()&&logged<4)tip=t("Log your food on more days. With four or more a week I can tell whether your targets fit.");
+  if(!tip&&usesFood()&&G.p&&hit<logged*0.7)tip=fill(t("Protein is the gap: {g} g a day. Put some in every meal rather than catching up at night."),{g:fmtN(G.p)});
   if(!tip&&!beat.length&&wk.length)tip=t("Push a little where last week's sets felt easy: one more rep, or the next weight up.");
   if(!tip)tip=t("Keep it as it is: it's working.");
   p(a,tip);

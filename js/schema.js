@@ -170,6 +170,8 @@ function normalize(o){
   if(o.prefs.bar!=null&&!(isFinite(+o.prefs.bar)&&+o.prefs.bar>=0&&+o.prefs.bar<=40))delete o.prefs.bar;
   /* The smart coach: {on, size}, or nothing. */
   if(o.prefs.smart!=null&&!(o.prefs.smart&&typeof o.prefs.smart==="object"&&typeof o.prefs.smart.on==="boolean"&&/^(small|better)$/.test(o.prefs.smart.size)))delete o.prefs.smart;
+  /* Training only or food only (js/engine/feat.js useOf); nothing: both. */
+  if(o.prefs.use!=null&&!/^(train|food)$/.test(o.prefs.use))delete o.prefs.use;
   if(o.prefs.simple!=null&&typeof o.prefs.simple!=="boolean")delete o.prefs.simple;
   /* What is turned back on in Simple mode: known features, true or false. */
   if(o.prefs.simpleOn!=null&&!(o.prefs.simpleOn&&typeof o.prefs.simpleOn==="object"&&!Array.isArray(o.prefs.simpleOn)&&
