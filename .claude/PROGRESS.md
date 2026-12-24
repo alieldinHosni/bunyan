@@ -7109,3 +7109,13 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
   week** is said on every page, even when it is ahead of the date.
 - **Tests:** "One verdict on the goal weight".
 - Published together with 4.02, as one release.
+
+## 4.04: library polish (24 December 2026, #291)
+
+- The heading is one phrase, "{m} Exercises" / "تمارين {m}": two translated words joined read backwards in Arabic.
+- Reset sits beside the heading, and the line about listed muscles is gone: each card already says why it matched. The first
+  exercise starts about 75 px higher with a muscle and a role chosen.
+- Searching finds a category by its word only for mobility, isometric and plyometric: every strength exercise answered to "strength".
+- Arabic from no single country: "Either" is "أي دور" ("الاثنين" is also Monday).
+- `tests/library-ui.mjs` runs on GitHub. "Opening the Exercise Library" keeps the animation as it is asked for, where it read
+  it 40 ms later and a slow machine had finished it.

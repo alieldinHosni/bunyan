@@ -28,14 +28,14 @@ check("partial catalogue shows a retry action rather than pretending to be compl
 globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL("../exercises.json",import.meta.url),"utf8"))});
 await E.loadExDB();
 check("successful retry removes the partial state",()=>assert.ok(!view().includes('data-exretry="1"')));
-check("secondary list discloses main and assisting muscles",()=>{const h=view();assert.deepEqual(names(h),["Pullups"]);assert.match(h,/Back · Secondary: Biceps/);assert.match(h,/Secondary matches use listed muscles only/);});
+check("secondary list discloses main and assisting muscles",()=>{const h=view();assert.deepEqual(names(h),["Pullups"]);assert.match(h,/Back · Secondary: Biceps/);});
 check("primary-only does not include exercises only assisting",()=>assert.deepEqual(names(view({exrole:"primary"})),[]));
 check("either finds the assisting exercise and preserves category and gear filters",()=>{assert.deepEqual(names(view({exrole:"either",exkind:"Strength",exe:"Bodyweight"})),["Pullups"]);assert.deepEqual(names(view({exrole:"either",exkind:"Mobility"})),[]);});
 check("grid uses the same matching and detail target",()=>{State.S.prefs.exgrid=true;try{const h=view();assert.deepEqual(names(h),["Pullups"]);assert.match(h,/class="excard-s">Back · Secondary: Biceps/);}finally{State.S.prefs.exgrid=false;}});
 check("favourites and done before combine with role",()=>{assert.deepEqual(names(view({exw:"favs"})),["Pullups"]);assert.deepEqual(names(view({exw:"done"})),[]);});
 check("role choices are not shown with all muscles selected",()=>{view({exm:"All"});assert.equal(muscleRoleRail(),"");});
 await loadArabic();
-check("Arabic role labels and muscle names are translated",()=>{State.S.prefs.lang="ar";try{const h=view();assert.match(h,/دور العضلة/);assert.ok(h.includes("الظهر · ثانوية: البايسبس"),"Arabic list label");assert.ok(!h.includes("Secondary matches use listed muscles only."));}finally{State.S.prefs.lang="en";}});
+check("Arabic role labels and muscle names are translated",()=>{State.S.prefs.lang="ar";try{const h=view();assert.match(h,/دور العضلة/);assert.ok(h.includes("الظهر · ثانوية: البايسبس"),"Arabic list label");}finally{State.S.prefs.lang="en";}});
 check("back and cancelled swipe restore the corresponding browse controls",()=>{
   N.initNav({});view({exkind:"Strength",exe:"Bodyweight"});N.pushNav();
   Object.assign(V,{train:"bodyweight",exm:"All",exrole:"primary",exe:"All",exkind:"All",exq:""});

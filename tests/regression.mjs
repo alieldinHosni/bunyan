@@ -8282,8 +8282,10 @@ await test("Opening the Exercise Library (3.36, owner 19 Dec: no swing): no copy
   /* From an empty Favourites page (the bodyweight pills went in 3.79). */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.favs=[];V.tab="train";V.train="favs";(await import("/js/ui/render.js")).render();});
   await page.waitForSelector('#app [data-train="library"]',{timeout:10000});await pause(page,900);
-  await page.tap('#app [data-train="library"]');await pause(page,40);
-  const s=await page.evaluate(()=>{const app=document.getElementById("app"),an=app.getAnimations()[0],k=an&&an.effect.getKeyframes();
+  /* The page's own coming in, kept as it is asked for: read a moment later, a slow machine had finished it. */
+  await page.evaluate(()=>{const f=Element.prototype.animate;window.__ins=[];Element.prototype.animate=function(){const an=f.apply(this,arguments);if(this.id==="app"&&!this.classList.contains("stillcopy"))window.__ins.push(an.effect.getKeyframes());return an;};});
+  await page.tap('#app [data-train="library"]');await page.waitForFunction(()=>window.__ins.length);
+  const s=await page.evaluate(()=>{const app=document.getElementById("app"),k=window.__ins[0];
     const imgs=[...app.querySelectorAll("img")].filter(i=>{const r=i.getBoundingClientRect();return r.width>0&&r.top<innerHeight;});
     return [!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0.55,k?k[0].transform||null:null,imgs.length>0&&imgs.every(i=>i.loading!=="lazy")];});
   eq(s,[false,true,null,true],"the page alone, up from part seen, in place, its pictures eager");
@@ -9716,6 +9718,16 @@ await test("Library: Done before shows only the exercises logged, Favourites onl
   eq(await page.$$eval(".libtrow[data-exdetail]",a=>a.map(b=>b.dataset.exdetail)),["Pullups"],"the one favourite");
 },{db:(()=>{const d=seed();d.favs=["Pullups"];return d;})()});
 
+await test("Library polish (4.04): the heading reads in the right order in Arabic, the first exercise is on the first screen with a muscle and a role chosen, nothing overlaps or is cut at 360, and strength is not a word the whole library answers to",async page=>{
+  const at=async(lang,w)=>{await page.setViewportSize({width:w,height:844});await page.evaluate(async lang=>{const S=(await import("/js/state.js")).S;S.prefs.lang=lang;S.prefs.exgrid=true;await (await import("/js/i18n/dict.js")).loadArabic();
+      const V=(await import("/js/ui/view.js")).V;Object.assign(V,{tab:"train",train:"library",exm:"Chest",exrole:"secondary",exq:"",exe:"All",exkind:"All"});(await import("/js/ui/render.js")).render();window.scrollTo(0,0);},lang);await pause(page,350);
+    return page.evaluate(()=>{const r=e=>e.getBoundingClientRect(),a=r(document.querySelector("#app .exrole")),b=r(document.querySelector("#app .exbar")),kids=[...document.querySelectorAll("#app .exbar>*")].map(r);
+      return {h:document.querySelector('#app [data-k="exlisth"] h2').textContent,top:Math.round(r(document.querySelector("#app .excard")).top),gap:b.top-a.bottom>=8,cut:kids.some((k,i)=>k.left<0||k.right>innerWidth||kids.some((q,j)=>j>i&&k.left<q.right-4&&q.left<k.right-4))?kids.map(k=>[Math.round(k.left),Math.round(k.right)]):false,wide:document.documentElement.scrollWidth>innerWidth};});};
+  for(const w of [390,360])for(const [l,h] of [["en","Chest Exercises"],["ar","تمارين الصدر"]]){const x=await at(l,w);eq([x.h,x.gap,x.cut,x.wide],[h,true,false,false],l+" "+w);eq(x.top<=540,true,l+" "+w+": the first exercise at "+x.top);}
+  const n=q=>page.evaluate(async q=>{const V=(await import("/js/ui/view.js")).V;Object.assign(V,{exm:"All",exrole:"primary",exq:q});(await import("/js/ui/render.js")).render();return +(document.querySelector('#app [data-k="exlisth"] .libn')||{textContent:"0"}).textContent.replace(/\D/g,"");},q);
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="en";});
+  eq([await n("strength")<100,await n("plyometric")>20],[true,true],"strength finds few, plyometric its own");
+});
 await test("BUNYAN 4.01 library: muscle role, grid/list, back and reset use the same filters",async page=>{
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="library";(await import("/js/ui/render.js")).render();});
   await pause(page,300);
