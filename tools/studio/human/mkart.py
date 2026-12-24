@@ -606,3 +606,16 @@ s=open('art.py').read()
 r("+.12*np.clip(-q[:,2],0,1)" if "+.12*np.clip(-q[:,2],0,1)" in s else "-.12*np.clip(-q[:,2],0,1)-.0015)","-.12*np.clip(-q[:,2],0,1)-.0046)")
 r("/(.0036 if 'HUM' in os.environ else .0046))","/(.0047 if 'HUM' in os.environ else .0046))")
 open('art.py','w').write(s)
+
+s=open('art.py').read()
+# the seat is one smooth closed form: nothing shows over the waistband or prints through the shorts
+r("    for _sg in(1,-1):\n        _c=ec*np.array([1,1,_sg])","""    _bk=(V0[:,0]<-.02)&(armw<.05)&(V0[:,1]>.88)&(V0[:,1]<1.21);_yb=np.linspace(.88,1.21,34);_ref=np.array([np.min(V0[_bk&(abs(V0[:,1]-_v)<.008)&(abs(V0[:,2])>.030)&(abs(V0[:,2])<.060)][:,0]) for _v in _yb]);_ref=np.convolve(np.r_[[_ref[0]]*3,_ref,[_ref[-1]]*3],np.ones(7)/7,'valid')
+    _wz=s01(.050,.026,abs(V0[:,2]))*s01(.89,.925,V0[:,1])*s01(1.195,1.125,V0[:,1])*_bk;_tx=np.interp(V0[:,1],_yb,_ref)+.004;_d=np.minimum(_tx-V0[:,0],0)*_wz;V0[:,0]+=_d;_ws=np.clip(sm(_wz.astype(float),6)*1.2,0,1)[:,None];_S=np.stack([sm(V0[:,_k],22) for _k in range(3)],1);V0=V0*(1-_ws)+_S*_ws
+    for _sg in(1,-1):
+        _c=ec*np.array([1,1,_sg])""")
+open('art.py','w').write(s)
+
+s=open('art.py').read()
+# the little fingers, laid out whole (handfix.py)
+r("    sys.path.insert(0,'../mhr');import bind as _bd","    if os.path.exists('handfix.npz'):_hf=np.load('handfix.npz');V0[_hf['i']]=_hf['p']\n    sys.path.insert(0,'../mhr');import bind as _bd")
+open('art.py','w').write(s)

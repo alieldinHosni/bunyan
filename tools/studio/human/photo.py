@@ -66,13 +66,17 @@ for t,v in hl.items():
     if t=='lats':a=sm((sm(a,6)>.38).astype(float),34)*1.08
     if t=='chest':a=a*ss(.0055,.0125,abs(V0[:,2])-.10*np.clip(V0[:,1]-1.44,0,1))
     if t=='lats':a=a*ss(.010,.022,abs(V0[:,2])-.45*np.clip(1.17-V0[:,1],0,1))
+    if t=='quads':a=a*ss(.535,.590,V0[:,1]-.25*np.clip(.02-V0[:,0],0,.1))   # ends in the tendon above the kneecap
     if t in('calves','chest'):   # the line where its two heads meet
         A_,B_=[sm(Fd[:,[i for i in pick(t) if q in pc[i]]].sum(1).astype(float),5) for q in(('Medial','Lateral') if t=='calves' else ('Clavicular','Stern'))];h_=A_/(A_+B_+1e-6);w=.16 if t=='calves' else .12;cut=np.maximum(cut,np.exp(-((h_-.5)/w)**2)*ss(.5,.9,A_+B_)*(.95 if t=='calves' else .3))
     if v>=.9:f1=np.maximum(f1,a)
     else:f2=np.maximum(f2,a)
+if 'quads' in hl:   # the three heads that show, each parted from the next by one fine line
+    g_=[sm(Fd[:,[i for i,k in enumerate(pc) if q in k]].sum(1).astype(float),9) for q in('rectus femoris','vastus lateralis','vastus medialis')]
+    for a_,b_ in((g_[0],g_[1]),(g_[0],g_[2])):cut=np.maximum(cut,.8*np.exp(-(((a_/(a_+b_+1e-6))-.5)/.10)**2)*ss(.45,.85,a_+b_))
 def close(f):   # one clean outline: small gaps filled, small islands dropped, the edge drawn as a curve
     if f.max()<.5:return f
-    g=sm((f>.45).astype(float),11);g=sm((g>.43).astype(float),6);g=sm((g>.55).astype(float),5)
+    g=sm((f>.45).astype(float),30 if 'quads' in hl else 11);g=sm((g>.43).astype(float),6);g=sm((g>.55).astype(float),5)
     from scipy.sparse.csgraph import connected_components as cc
     on=np.where(g>.5)[0];k,l=cc(AD[on][:,on],directed=False);sz=np.bincount(l);bad=on[sz[l]<max(260,sz.max()*.10)];g[bad]=np.minimum(g[bad],.2);return g
 if X.get('side'):f1=np.where(V0[:,2]*(1 if X['side']=='L' else -1)>0,f1,0);f2=np.where(V0[:,2]*(1 if X['side']=='L' else -1)>0,f2,0)
@@ -80,13 +84,13 @@ f1=close(f1);f2=close(f2)
 inn=(f1>.5)|(f2>.5);lit=np.zeros(len(pc),bool)
 for t in hl:
     if t in TAG:lit[pick(t)]=True
-o2=np.argsort(Fd,1)[:,-2:];both=lit[o2].all(1);cut=np.maximum(cut,sm(np.where(inn&both,ss(.40,.05,marg),0),1)*(.5 if 'quads' in hl else 1))   # a line only between two heads that are both at work
+o2=np.argsort(Fd,1)[:,-2:];both=lit[o2].all(1);cut=np.maximum(cut,sm(np.where(inn&both,ss(.40,.05,marg),0),1)*(.0 if 'quads' in hl else 1))   # a line only between two heads that are both at work
 core=sm((np.maximum(f1,f2)>.5).astype(float),45)
 # strong in the belly, thinning where the muscle becomes tendon
-tn_=sm(m['ten'].astype(float),26);fade=ss(1.0,.52,tn_)*(.62+.38*ss(.45,.95,core));fade=np.where(sm(Ab_,6)>.02,np.maximum(fade,.96*np.clip(sm(Ab_,6)*1.6,0,1)),fade);fade=fade*(ss(1.085,1.135,V0[:,1]) if 'lats' in hl else 1);fade=fade*(1-(f2>.3)*(1-ss(-.075,.035,V0[:,0]))) if 'obliques' in hl else fade;alld=ss(.30,.02,sm(marg,2))*(1+.7*np.exp(-((V0[:,1]-1.2)/.12)**2))*(1-np.clip(z['hw']*3,0,1))*(V0[:,1]>.27)*ss(.60,.52,abs(V0[:,2]))
+tn_=sm(m['ten'].astype(float),26);fade=ss(1.0,.52,tn_)*(.62+.38*ss(.45,.95,core));fade=np.where(sm(Ab_,6)>.02,np.maximum(fade,.96*np.clip(sm(Ab_,6)*1.6,0,1)),fade);fade=fade*(ss(1.125,1.175,V0[:,1]) if 'lats' in hl else 1);fade=fade*(1-(f2>.3)*ss(.5,.3,f1)*(1-ss(-.035,.045,V0[:,0])*ss(1.30,1.20,V0[:,1]-.6*np.clip(V0[:,0]-.03,0,.1)))) if 'obliques' in hl else fade;alld=ss(.30,.02,sm(marg,2))*(1+.7*np.exp(-((V0[:,1]-1.2)/.12)**2))*(1-np.clip(z['hw']*3,0,1))*(V0[:,1]>.27)*ss(.60,.52,abs(V0[:,2]))
 def nrm(V,T):
     a=np.cross(V[T[:,2]]-V[T[:,0]],V[T[:,3]]-V[T[:,1]]);n=np.stack([np.bincount(T.ravel('F'),np.tile(a[:,k],4),len(V)) for k in range(3)],1);return n/(np.linalg.norm(n,axis=1,keepdims=True)+1e-12)
-e0=np.linalg.norm(V0[E_[:,0]]-V0[E_[:,1]],axis=1);e1=np.linalg.norm(P[E_[:,0]]-P[E_[:,1]],axis=1);sq=np.bincount(E_[:,0],e1,len(P))/np.bincount(E_[:,0],e0,len(P));wq=np.clip(sm(np.clip((.86-sq)/.25,0,1),16)*3.0,0,1)*np.clip(1-z['hw']*3,0,1);hnd=sm((V0[:,2].__abs__()>.55).astype(float),6);wq*=1-np.clip(hnd*2,0,1);wq=np.maximum(wq,.85*sm(((V0[:,1]>1.335)&(V0[:,1]<1.405)&(V0[:,0]>.03)&(abs(V0[:,2])<.17)&(z['armw']<.05)).astype(float),10)*np.clip((.97-sq)/.06,0,1));P=P*(1-wq[:,None])+sm(P,34)*wq[:,None]
+e0=np.linalg.norm(V0[E_[:,0]]-V0[E_[:,1]],axis=1);e1=np.linalg.norm(P[E_[:,0]]-P[E_[:,1]],axis=1);sq=np.bincount(E_[:,0],e1,len(P))/np.bincount(E_[:,0],e0,len(P));wq=np.clip(sm(np.clip((.86-sq)/.25,0,1),16)*3.0,0,1)*np.clip(1-z['hw']*3,0,1);_Jh=json.loads(str(z['joints']));_w=np.array(_Jh['wrist.L'][0]);_f=_w-np.array(_Jh['lowerarm01.L'][0]);_f/=np.linalg.norm(_f);hnd=sm((((np.c_[V0[:,:2],abs(V0[:,2])]-_w)@_f>-.01)&(z['armw']>.5)).astype(float),6);wq*=1-np.clip(hnd*2,0,1);wq=np.maximum(wq,.85*sm(((V0[:,1]>1.335)&(V0[:,1]<1.405)&(V0[:,0]>.03)&(abs(V0[:,2])<.17)&(z['armw']<.05)).astype(float),10)*np.clip((.97-sq)/.06,0,1));P=P*(1-wq[:,None])+sm(P,34)*wq[:,None]
 J=json.loads(str(z['joints']));az_=np.c_[V0[:,0],V0[:,1],abs(V0[:,2])];eb_=np.exp(-(np.linalg.norm(az_-np.array(J['lowerarm01.L'][0]),axis=1)/.070)**2)*.97
 ch_=((V0[:,1]>1.315)&(V0[:,1]<1.415)&(V0[:,0]>.03)&(abs(V0[:,2])>.035)&(abs(V0[:,2])<.165)&(z['armw']<.05)).astype(float);ch_=sm(ch_,12)*.97
 for w_,k_ in((ch_,60),(eb_*np.clip((1.0-sm(sq,8))/.10,0,1),75)):w_=np.clip(sm(w_,6),0,1)[:,None];P=P*(1-w_)+sm(P,k_)*w_
@@ -94,11 +98,11 @@ Nn=nrm(P,F);Nn*=np.sign((nrm(V0,F)*(V0-V0.mean(0))).sum());cv=np.clip(sm(((sm(P,
 J=json.loads(str(z['joints']));armw=z['armw'];foot=(V0[:,1]<.098)
 hidden=np.zeros(len(P),bool)
 if c is not None:   # skin under the cloth is not drawn
-    ytop=1.05;d,j=cKDTree(c['P']).query(P);inside=(V0[:,1]<1.045)&(V0[:,1]>.60)&(armw<.05)&(d<.05);hidden=inside&(z['al']<float(X.get('hem',.53))-.10)
+    ytop=1.05;d,j=cKDTree(c['P']).query(P);inside=(V0[:,1]<1.080)&(V0[:,1]>.60)&(armw<.05)&(d<.05);hidden=inside&(z['al']<float(X.get('hem',.53))-.10)
 sock=ss(.262,.258,V0[:,1]);cuff=ss(.2305,.2325,V0[:,1])*ss(.263,.261,V0[:,1]);P=P+Nn*(sm(sock,2)*.0016+cuff*.0016)[:,None];bf=F[~(hidden|foot)[F].any(1)];bo=sc.mesh('skin',B(P),bf,None);sk=sc.mat('skin',(.4,.4,.4),.45,0,.45);bo.data.materials.append(sk)
 sock=ss(.262,.258,V0[:,1])
 amp=np.ones(len(P))
-if X.get('upper'):amp=.70+.30*sm(np.clip(Fd[:,[i for i,k in enumerate(pc) if 'Clavicular part' in k and 'pectoralis' in k]].sum(1),0,1),10)
+if X.get('upper'):amp=.80+.20*sm(np.clip(Fd[:,[i for i,k in enumerate(pc) if 'Clavicular part' in k and 'pectoralis' in k]].sum(1),0,1),10)
 _h=z['hw'];ga_=lambda c,r_:np.exp(-((V0[:,0]-c[0])**2+(V0[:,1]-c[1])**2+(abs(V0[:,2])-c[2])**2)/r_**2);_e=z['eyeR'][z['eyeR'][:,2]>0].mean(0);warm=np.clip(ga_((_e[0]+.030,_e[1]-.038,0),.018)+.75*ga_((_e[0]-.004,_e[1]-.034,_e[2]+.012),.021)+.8*ga_((_e[0]-.105,_e[1]-.012,.080),.024),0,1)*_h;orb=np.clip(np.exp(-(np.linalg.norm(np.c_[V0[:,0]-_e[0]-.008,(V0[:,1]-_e[1]+.004)*1.3,abs(V0[:,2])-_e[2]],axis=1)/.017)**2),0,1)*_h
 for k,v in dict(warm=warm,orb=orb,fade=fade,alld=alld,amp=amp,f1=f1,f2=f2,cut=cut,core=core,ten=m['ten'],cv=cv,hair=z['hair'],beard=z['beard'],brow=z['brow'],lips=z['lips'],sock=sock,sy=V0[:,1]).items():attr(bo,k,sm(np.asarray(v,float),5) if k=='sock' else v)
 attr(bo,'uvw',sm(m['uvw'].astype(float),30)*np.array([.040,1,1]),'FLOAT_VECTOR');attr(bo,'rest',B(V0),'FLOAT_VECTOR')
@@ -220,7 +224,7 @@ if c is not None:
     cm=sc.mat('cloth',(.02,.02,.022),.78,0,.25);co=sc.mesh('shorts',B(CP),c['F'],cm)
     for k,v in dict(du=du,dv=dv,d2=d2,e2=e2,hem=hem,band=band,seam=seam,arc=arc).items():attr(co,k,v)
     su=co.modifiers.new('s','SUBSURF');su.levels=su.render_levels=3;so=co.modifiers.new('t','SOLIDIFY');so.thickness=.0016;so.offset=1
-    n=NT(cm);D1=hx('272A30');D2=hx('2E3138');g=n.mix(n.r(n.noise(9,3),.35,.7),D1,D2);bd=n.r(n.at('band'),.0365,.0355);g=n.mix(bd,g,hx('0F1012'))
+    n=NT(cm);D1=hx('2A2C31');D2=hx('33363C');g=n.mix(n.r(n.noise(9,3),.35,.7),D1,D2);bd=n.r(n.at('band'),.0365,.0355);g=n.mix(bd,g,hx('0F1012'))
     line=lambda a,x,w:n.m('MULTIPLY',n.r(a,x-w,x-w*.4),n.r(a,x+w,x+w*.4))
     st=n.m('MAXIMUM',line(n.at('hem'),.0150,.0011),line(n.at('hem'),.0200,.0011));dash=n.r(n.m('SINE',n.m('MULTIPLY',n.at('arc'),2*math.pi/.0045)),-.35,.1);g=n.mix(n.m('MULTIPLY',n.m('MULTIPLY',st,dash),.75),g,hx('6A6D75'));sl=n.r(n.at('seam'),.0016,.0006);g=n.mix(n.m('MULTIPLY',sl,.7),g,hx('050506'))
     # the mark, printed
@@ -301,7 +305,7 @@ def L(side,h,back,size,p,col=(1,1,1),body_only=False):
         o.light_linking.receiver_collection=RIM
         for cc_ in RIM.collection_objects:cc_.light_linking.link_state='EXCLUDE'
 RIM=bpy.data.collections.new('rim');RIM.objects.link(fl);sc.world((.93,.95,1),.30)
-L(-1.7,2.7,1.6,1.7,125,(1,.975,.95));L(2.4,1.1,1.6,1.6,17,(.90,.94,1));L(1.7,2.2,-2.0,.9,80,(1,1,1),True);L(-2.0,1.6,-1.9,.9,45,(.93,.96,1),True)
+L(*X.get('key',(-1.7,2.7,1.6)),1.7,125,(1,.975,.95));L(2.4,1.1,1.6,1.6,17,(.90,.94,1));L(1.7,2.2,-2.0,.9,80,(1,1,1),True);L(-2.0,1.6,-1.9,.9,45,(.93,.96,1),True)
 p=os.path.abspath('%s/%s.png'%(OUT,N));os.makedirs(OUT,exist_ok=True)
 from PIL import Image as I_
 from scipy.ndimage import gaussian_filter as gf
