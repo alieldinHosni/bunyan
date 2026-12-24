@@ -1,0 +1,111 @@
+import json,pickle,sys,re,numpy as np
+"""Poses set from photographs of each movement: hips, trunk and head placed, legs and arms by their two bones."""
+d=pickle.load(open('body.pkl','rb'));K=d['KEEP'];J={k:(np.array(v[0]),np.array(v[1])) for k,v in d['J'].items()};I=K.index
+js=open('m/js/data/mannequin/body.js').read();PAR=[b['parent'] for b in json.loads(js[js.index('{'):js.rindex(';\nexport')])['bones']]
+A=np.array;nz=lambda v:v/(np.linalg.norm(v)+1e-12)
+def Rz(a):a=np.radians(a);c,s=np.cos(a),np.sin(a);return A([[c,-s,0],[s,c,0],[0,0,1.]])
+def ax_(v,a):
+    v=nz(A(v,float));a=np.radians(a);k=A([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);return np.eye(3)+np.sin(a)*k+(1-np.cos(a))*k@k
+def fr(a,b):a=nz(a);b=nz(b-a*(a@b));return np.stack([a,b,np.cross(a,b)],1)
+def lerp(a,b,t):return A(a,float)*(1-t)+A(b,float)*t
+def build(p):
+    """p: hip(x,y) lean curl look legs{foot x,z,yaw,knee} arms: grip point(L), axis(index side), pole, ext, clav(up,back)"""
+    M=np.tile(np.eye(4),(len(K),1,1));L=[np.eye(3)]*len(K);done={}
+    def setR(k,R,at):M[I(k),:3,:3]=R;M[I(k),:3,3]=at-R@J[k][0]
+    P=lambda k,q:(M[I(k)]@np.r_[q,1])[:3]
+    mid=A([0,1.005,0]);R0=Rz(-p['lean']);M[I('root'),:3,:3]=R0;M[I('root'),:3,3]=A([*p['hip'],0])-R0@mid
+    def kids(k,R=None):
+        q=PAR[I(k)];setR(k,(R if R is not None else M[q,:3,:3]),(M[q]@np.r_[J[k][0],1])[:3])
+    share={'spine05':.0,'spine04':.2,'spine03':.25,'spine02':.3,'spine01':.25};acc=0;ang=p['lean']
+    for k in('spine05','spine04','spine03','spine02','spine01'):acc+=share[k];kids(k,Rz(-(p['lean']+p.get('curl',0)*acc)))
+    top=p['lean']+p.get('curl',0);lk=p.get('look',0)
+    for k,f in(('neck01',.25),('neck02',.5),('neck03',.75),('head',1)):kids(k,Rz(-(top+(lk-top)*f)))
+    T=M[I('spine01'),:3,:3]
+    for s,sz in(('.L',1),('.R',-1)):
+        mir=A([1,1,sz]);up,bk=p.get('clav',(0,0))
+        C=T@ax_((1,0,0),-up*sz)@ax_((0,1,0),bk*-sz) if 1 else T
+        kids('clavicle'+s,C);kids('shoulder01'+s,C)
+        sh=P('shoulder01'+s,J['upperarm01'+s][0]);a=p['arm'];g=A(a['at'],float)*mir;bar=nz(A(a['ax'],float)*mir);pole=nz(A(a['pole'],float)*mir)
+        ua,la,wr=J['upperarm01'+s][0],J['lowerarm01'+s][0],J['wrist'+s][0];L1,L2=np.linalg.norm(la-ua),np.linalg.norm(wr-la)
+        kn=np.mean([J['finger%d-1'%f+s][0] for f in(2,3,4,5)],0);ha=nz(kn-wr);hb=J['finger2-1'+s][0]-J['finger5-1'+s][0];hb=nz(hb-ha*(hb@ha))
+        tip=np.mean([J['finger%d-3'%f+s][1] for f in(2,3,4,5)],0)-kn;pn=nz(np.cross(ha,hb));pn*=np.sign(pn@tip);sgn=np.sign(np.cross(ha,hb)@pn);hl=np.linalg.norm(kn-wr);r=a.get('r',.014)
+        f_=nz(g-sh)
+        for _ in range(30):
+            h=nz(f_-bar*(f_@bar));n=np.cross(h,bar)*sgn;e=np.radians(a.get('ext',8));h2=h*np.cos(e)-n*np.sin(e);n2=np.cross(h2,bar)*sgn
+            w=g-n2*(r+.0155)-h2*(hl-.002);D=w-sh;dd=np.linalg.norm(D);D2=min(dd,(L1+L2)*.997);u=nz(D);w=sh+u*D2
+            x=(L1*L1-L2*L2+D2*D2)/(2*D2);hh=np.sqrt(max(L1*L1-x*x,0));po=nz(pole-u*(pole@u));el=sh+u*x+po*hh;f_=nz(f_*.5+nz(w-el)*.5)
+        if dd-D2>.004:print('   reach short',s,round(dd-D2,3))
+        U=nz(el-sh);F=nz(w-el);H=nz(np.cross(po,u));rH=nz(np.cross(la-ua,wr-la))
+        Ru=fr(U,H)@fr(la-ua,rH).T;Rl=fr(F,H)@fr(wr-la,rH).T;Rh=fr(h2,bar)@fr(ha,hb).T
+        q=Ru@C.T;sw_=nz(C@(la-ua));v=np.cross(sw_,U);c_=sw_@U;k=A([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]);sw=(np.eye(3)+k+k@k/(1+c_))@C
+        tw=lambda Ra,Rb,ax,f:ax_(ax,f*np.degrees((lambda Q:np.arctan2(A([Q[2,1]-Q[1,2],Q[0,2]-Q[2,0],Q[1,0]-Q[0,1]])@ax,(np.trace(Q)-1)))(Rb@Ra.T)))@Ra
+        setR('upperarm01'+s,tw(sw,Ru,U,.5),sh);setR('upperarm02'+s,Ru,P('upperarm01'+s,J['upperarm02'+s][0]))
+        setR('lowerarm01'+s,tw(Rl,Rh,F,.12),el);setR('lowerarm02'+s,tw(Rl,Rh,F,.6),P('lowerarm01'+s,J['lowerarm02'+s][0]));setR('wrist'+s,Rh,w)
+        for k_ in K:
+            if k_.endswith(s) and k_.startswith(('metac','finger')):kids(k_)
+        done['g'+s]=g;done['ax'+s]=bar;done['el'+s]=el;done['sh'+s]=sh;done['w'+s]=w
+        kids('pelvis'+s);hp=P('pelvis'+s,J['upperleg01'+s][0]);l=p['leg'];an=A([l['foot'][0],l.get('y',.076),l['foot'][1]*sz]);yaw=l.get('yaw',12);out=l.get('knee',yaw)
+        ha_,ka,aa=J['upperleg01'+s][0],J['lowerleg01'+s][0],J['foot'+s][0];L1,L2=np.linalg.norm(ka-ha_),np.linalg.norm(aa-ka);D=an-hp;dd=np.linalg.norm(D);D2=min(dd,(L1+L2)*.999);u=nz(D)
+        if dd-D2>.004:print('   leg short',round(dd-D2,3))
+        o=np.radians(out);po=A([np.cos(o),l.get('up',0),np.sin(o)*sz]);po=nz(po-u*(po@u));x=(L1*L1-L2*L2+D2*D2)/(2*D2);ke=hp+u*x+po*np.sqrt(max(L1*L1-x*x,0));an=hp+u*D2;H=nz(np.cross(po,u));rf=nz(np.cross(A([1,0,.12*sz]),aa-ha_))
+        Rt=fr(ke-hp,H)@fr(ka-ha_,rf).T;Rs=fr(an-ke,H)@fr(aa-ka,rf).T
+        setR('upperleg01'+s,Rt,hp)
+        for k_ in('upperleg02',):kids(k_+s,Rt)
+        setR('lowerleg01'+s,Rs,ke);kids('lowerleg02'+s,Rs);ty=np.degrees(np.arctan2(J['foot'+s][1][2]*sz-aa[2]*sz,J['foot'+s][1][0]-aa[0]));setR('foot'+s,ax_((0,1,0),-(yaw-ty*0)*sz),an)
+        for k_ in K:
+            if k_.endswith(s) and k_.startswith('toe'):kids(k_)
+        done['kn'+s]=ke
+    return M,done
+def bar(x,y,r,half=1.05,at=.64):
+    q=[dict(k=1,m=4,tag='barbell',a=[x,y,-half],b=[x,y,half],ra=.014,rb=.014)]
+    for s in(1,-1):q+=[dict(k=4,m=2,tag='barbell',a=[x,y,s*at],b=[x,y,s*(at+.055)],rr=.008,r=r),dict(k=4,m=2,tag='barbell',a=[x,y,s*(at+.055)],b=[x,y,s*(at+.10)],rr=.008,r=r*.8),dict(k=4,m=4,tag='barbell',a=[x,y,s*(at-.03)],b=[x,y,s*(at-.005)],rr=.004,r=.043)]
+    return q
+def bells(D,r=.075):
+    q=[]
+    for s in('.L','.R'):
+        c,a=D['g'+s],D['ax'+s];q.append(dict(k=1,m=4,tag='dumbbell',a=(c-a*.07).tolist(),b=(c+a*.07).tolist(),ra=.016,rb=.016))
+        for t in(1,-1):q.append(dict(k=4,m=2,tag='dumbbell',a=(c+a*.066*t).tolist(),b=(c+a*.135*t).tolist(),rr=.012,r=r))
+    return q
+def box(m,tag,c,hs,ex=(1,0,0),ey=(0,1,0),ez=(0,0,1),rr=.009):return dict(k=3,m=m,tag=tag,c0=list(c),hs=list(hs),ex=list(ex),ey=list(ey),ez=list(ez),rr=rr)
+STAND=dict(hip=(-.01,1.0),lean=0,curl=0,look=0,leg=dict(foot=(0,.13),yaw=12))
+def lat(t):
+    e=np.radians(9+80*t);f=np.radians(24);dr=A([np.sin(e)*np.sin(f),-np.cos(e),np.sin(e)*np.cos(f)]);sh=A([.02,1.475+.02*t,.225])
+    a=dict(at=sh+dr*.60+A([.05*(1-t),0,.02*(1-t)]),ax=nz(A([1,0,-.42*t])-dr*(A([1,0,-.42*t])@dr)),pole=lerp((-1,0,.3),(-.8,-.35,-.2),t),r=.016,ext=2);p=dict(STAND,arm=a,clav=(4*t,0));M,D=build(p);return M,bells(D)
+def pull(t):
+    y,x=1.60-.475*t,.035-.015*t;p=dict(hip=(-.07,.583),lean=-8-13*t,curl=2-6*t,look=-6-3*t,clav=(16-18*t,10*t),leg=dict(foot=(.37,.17),yaw=8,knee=8),arm=dict(at=(x,y,.40),ax=(0,0,-1),pole=lerp((.1,-1,.5),(-.12,-1,.35),t),r=.017,ext=6))
+    M,D=build(p);q=[s for s in BASE['Wide-Grip_Lat_Pulldown'] if s['tag'] not in('grip','tube','disc') and not(s['tag']=='beam' and s['c0'][1]>2)]
+    q=[s for s in q if s['tag']!='beam'];q+=[dict(k=1,m=4,tag='tube',a=[x+.01,2.6,0],b=[x,y+.03,0],ra=.005,rb=.005),dict(k=1,m=3,tag='pad',a=[.33,.70,-.24],b=[.33,.70,.24],ra=.05,rb=.05),box(2,'beam',(.52,.70,0),(.18,.026,.026)),dict(k=1,m=4,tag='tube',a=[x,y,-.36],b=[x,y,.36],ra=.013,rb=.013)]
+    for s in(1,-1):q.append(dict(k=1,m=3,tag='grip',a=[x,y,s*.33],b=[x-.0,y-.0,s*.52],ra=.017,rb=.017))
+    return M,q
+def bench(t):
+    y=1.115-.365*t;x=-.30+.11*t+.03*np.sin(np.pi*t);p=dict(hip=(.17,.548),lean=-84,curl=-14,look=-88,clav=(0,16),leg=dict(foot=(.55,.29),yaw=20,knee=26,up=1),arm=dict(at=(x,y,.41),ax=(0,0,-1),pole=lerp((.5,-.5,1),(.42,-1,.75),t),ext=4))
+    M,_=build(p);return M,bar(x,y,.225,1.08,.70)+[s for s in BASE['Barbell_Bench_Press_-_Medium_Grip'] if s['tag']=='bench']
+def curl(t):
+    e=np.radians(8+124*t);sh=A([.02,1.475,.23]);el=sh+A([.0+.035*t,-.285,.015]);g=el+A([np.sin(e),-np.cos(e),.03])*.345
+    M,_=build(dict(STAND,arm=dict(at=g,ax=(0,0,1),pole=(-1,-.35,.12),ext=2)));return M,bar(g[0],g[1],.15,.78,.50)
+def press(t):
+    p=dict(hip=(-.02,.612),lean=-9,curl=3,look=-3,clav=(4+16*t,0),leg=dict(foot=(.42,.20),yaw=10,knee=12),arm=dict(at=lerp((.07,1.275,.405),(-.02,1.80,.265),t)+A([0,0,.03*np.sin(np.pi*t)]),ax=nz(lerp((.25,0,-1),(.1,0,-1),t)),pole=lerp((.35,-1,.42),(.7,-.2,1),t),r=.016,ext=4))
+    M,D=build(p);th=Rz(9);bx=lambda *a,**k:box(*a,**k);u=th@A([0,1,0]);v=th@A([1,0,0]);c=A([-.105,.60,0])+u*.36-v*.06
+    q=[box(3,'adjBench',c,(.36,.034,.14),u,v,(0,0,1),.03),box(3,'adjBench',(.06,.49,0),(.20,.036,.16),rr=.03),box(2,'adjBench',(.06,.24,0),(.035,.22,.035)),box(2,'adjBench',(-.06,.022,0),(.26,.022,.045)),box(2,'adjBench',(-.29,.022,0),(.032,.022,.2)),box(2,'adjBench',(.18,.022,0),(.032,.022,.2))]
+    a,b=A([-.05,.43,0]),c-v*.045+u*.12;w=nz(b-a);q.append(box(2,'adjBench',(a+b)/2-v*.02,(np.linalg.norm(b-a)/2,.022,.028),w,nz(np.cross((0,0,1),w))));return M,q+bells(D,.082)
+def dead(t):
+    s=t*t*(3-2*t);hx,hy=lerp((-.325,.615),(-.01,1.0),s);bx,by=lerp((.10,.225),(.115,.80),s);p=dict(hip=(hx,hy),lean=60*(1-s),curl=-2*(1-s),look=24*(1-s),clav=(-4,0),leg=dict(foot=(0,.12),yaw=14,knee=18),arm=dict(at=(bx,by,.27),ax=(0,0,-1),pole=(-1,0,.5),ext=0))
+    M,_=build(p);return M,bar(bx,by,.225,.95,.56)
+EX={'Side_Lateral_Raise':(lat,dict(sidedelt=1,frontdelt=.95),(16,6)),'Wide-Grip_Lat_Pulldown':(pull,dict(lats=1,biceps=.5,reardelt=.5),(148,8)),'Barbell_Bench_Press_-_Medium_Grip':(bench,dict(chest=1,frontdelt=.5,triceps=.5),(38,20)),
+ 'Barbell_Curl':(curl,dict(biceps=1,forearms=.5),(28,6)),'Dumbbell_Shoulder_Press':(press,dict(frontdelt=1,sidedelt=.95,triceps=.5),(36,7)),'Barbell_Deadlift':(dead,dict(lowerback=1,glutes=1),(122,9))}
+BASE={}
+def hands(M):return[np.mean([(M[I('finger%d-2'%f+s)]@np.r_[J['finger%d-2'%f+s][0],1])[:3] for f in(2,3,4,5)],0) for s in('.L','.R')]
+if __name__=='__main__':
+    N=int(sys.argv[1]);O=sys.argv[2];only=sys.argv[3:]
+    for n,(f,hl,cam) in EX.items():
+        if only and not any(o in n for o in only):continue
+        x=json.load(open('j/%s.json'%n));BASE[n]=[q for q in x['frames'][0]['s']];fs=[];pa=[]
+        for i in range(N):
+            M,q=f(i/(N-1));q=[{**{'bg':0},**{a:(np.asarray(b).tolist() if isinstance(b,(tuple,np.ndarray)) else b) for a,b in s.items()}} for s in q]
+            c=[];w=lambda k,p:(M[I(k)]@np.r_[p,1])[:3]
+            for k in K:
+                if 'finger' in k:continue
+                r_=.12 if k in('head','spine02','spine03','root') else .07
+                for e in(0,1):c.append([*w(k,J[k][e]).tolist(),r_])
+            pa.append([P0.tolist() for P0 in hands(M)]);fs.append(dict(M=np.round(M.transpose(0,2,1).reshape(-1),5).tolist(),s=q,b=c))
+        x.update(path=pa,frames=fs,hl=hl,cam=dict(yaw=cam[0],pitch=cam[1]));json.dump(x,open(O+'/%s.json'%n,'w'));print(n)

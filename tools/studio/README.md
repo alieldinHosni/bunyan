@@ -15,3 +15,8 @@ Set up in an empty folder: these files, `m/js/data/mannequin/` (a copy of the ap
 5. `python chk.py` depth, bar path and clearances
 6. `python render.py SQ 900 900 24 all out/sq` the frames (about 11 s each); `YAW`, `ZOOM` move the camera
 7. `python encode.py` the video
+
+## stills/ : exercise pictures (draft, not in the app)
+Body: Blender Human Base Meshes v1.4.1 (CC0), fitted to the studio skeleton by newbody.py, reg.py, nr.py, eyes.py.
+poser.py sets each movement from photographs of its start and end and published technique notes; grip.py closes the hands.
+mkart.py patches base_render.py (named render.py in the working folder) into art.py, the renderer. Needs bpy, scipy, Pillow.

@@ -10,6 +10,12 @@ old version.
 **29 app modules** under `js/` (plus `js/vendor/zxing.min.js`, which is not
 precached on purpose).
 
+
+## Figure studio: exercise stills (draft, nothing in the app)
+Six movements posed again from start and end photographs (lateral raise, pulldown, bench press, curl, shoulder press,
+deadlift). New look: a grey figure, one red for the working muscles, no pattern behind. Animation waits for the look to be
+approved. Every further movement still has to be posed and checked one by one.
+
 ## How to run and test it
 
 There is no test suite and no npm. Verification is done by driving the real app in
