@@ -1,3 +1,15 @@
+# BUNYAN 4.01 development — 24 December 2026
+
+Development branch only; no merge or deployment authorized. Catch-up: ebba20a fixed bodyweight shortcuts inheriting stale difficulty, favourites/history and equipment tray state. This increment adds explicit primary/secondary/either muscle discovery, labelled matches, role-aware filters and pagination, in-memory back/filter restoration and profile-switch reset. Single-flight catalogue loading, visible fallback and retry; an incomplete catalogue cannot finalize existing history reconciliation/repair. No schema, exercise ID, media or coaching formula change. Version/cache 401. Tests: 1061 engine + 817 coach + 11 markup/nav assertions passed, architecture and design passed. Browser regression added and syntax checked; Chromium executable unavailable; actual iOS/RTL/offline checks remain open. See docs/BUNYAN-4.0.md. Existing artwork and official logo unchanged; static artwork review pending, 3D videos deferred.
+
+---
+
+# BUNYAN 4.0 development — 24 December 2026
+
+Branch `development/bunyan-4.0` only; no merge or deployment authorized. First increment adds browse-only exercise categories, filter reset and category-aware pagination/ranking; no data or media changes. 1045 engine and 817 coach assertions passed; architecture and design passed. Browser/device testing pending. See `docs/BUNYAN-4.0.md` for baseline audit, image review gates, and next steps. Current branch version/cache 400; main remains 393 at the baseline. Preserve the owner's existing data and official mark; no new animations or videos.
+
+---
+
 # Bunyan — progress, 22 September 2026
 
 Written for a session with no memory of the one that produced it. Read

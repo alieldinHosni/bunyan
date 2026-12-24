@@ -10,14 +10,14 @@
      kinds of kit in place, not another sheet over the picker.
    - in the library, Done before and the grid or list view beside it. */
 import {t, tm} from "../i18n/dict.js";
-import {EQUIP, HEART, MUSCLES} from "../data/exercises.js";
+import {EQUIP, HEART, LIB_KINDS, MUSCLES} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {tabler} from "../data/tabler.js";
 import {gearArt} from "../data/gearart.js";
 import {muscleStatus} from "../engine/recovery.js";
 import {S, split} from "../state.js";
 import {esc, today} from "../util.js";
-import {V} from "./view.js";
+import {seg, V} from "./view.js";
 
 /* Which figure, and which half of it, shows a muscle best. */
 var MFRAME={Chest:["f","upper"],Back:["b","upper"],Shoulders:["f","upper"],Biceps:["f","upper"],Triceps:["b","upper"],
@@ -70,4 +70,18 @@ function exBar(lib){
        +'<span>'+esc(q==="All"?t("Any"):t(q))+'</span></button>';}).join("")+'</div>';
   return h;}
 
-export {exBar, muscleFig, muscleRail, readyMap, MFRAME};
+/* A separate browse filter, not shared with the add/swap picker. */
+function kindRail(){
+  return '<div class="libfilters" role="group" aria-label="'+esc(t("Training"))+'" data-k="exkindrail">'
+    +["All"].concat(LIB_KINDS).map(function(k){var on=V.exkind===k;
+      return '<button class="pill'+(on?" a":"")+'" data-exkind="'+k+'" aria-pressed="'+on+'">'+esc(t(k))+'</button>';
+    }).join("")+'</div>';
+}
+/* Only a selected muscle has a role; the add/swap picker retains its primary-only
+   matching and never shows this control. */
+function muscleRoleRail(){
+  if(V.exm==="All")return "";
+  return seg({items:[["primary",t("Primary")],["secondary",t("Secondary")],["either",t("Either")]],
+    value:V.exrole,attr:"exrole",label:t("Muscle role"),soft:true});
+}
+export {exBar, kindRail, muscleFig, muscleRail, muscleRoleRail, readyMap, MFRAME};

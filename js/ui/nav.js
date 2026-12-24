@@ -59,8 +59,13 @@ function initNav(hooks){
     history.pushState({bunyan:1,d:0},"");
   }catch(e){}
 }
-function loc(){return {tab:V.tab,train:V.train,tplan:V.tplan,fplan:V.fplan||null,dayId:V.dayId,previewId:V.previewId,meal:V.meal,smeal:V.smeal,pslot:V.pslot,pimport:V.pimport,phist:V.phist,pset:!!V.pset,chat:!!V.chat,assess:!!V.assess,pcheck:!!V.pcheck};}
-function apply(l){V.tab=l.tab;V.train=l.train;V.tplan=l.tplan||V.tplan;V.fplan=l.fplan||null;V.dayId=l.dayId;V.previewId=l.previewId;V.meal=l.meal||null;V.smeal=l.smeal||null;
+/* Filters belong to the screen being left, not to the next screen's deep link.
+   Save transient browse controls with history (never in the profile's stored data).
+   The swipe preview uses the same snapshot, so cancelling restores the current view. */
+var BROWSE=["exm","exe","exkind","exrole","exq","exd","exw","exeOpen"];
+function browseLoc(){var b={};BROWSE.forEach(function(k){b[k]=V[k];});return b;}
+function loc(){return {browse:browseLoc(),tab:V.tab,train:V.train,tplan:V.tplan,fplan:V.fplan||null,dayId:V.dayId,previewId:V.previewId,meal:V.meal,smeal:V.smeal,pslot:V.pslot,pimport:V.pimport,phist:V.phist,pset:!!V.pset,chat:!!V.chat,assess:!!V.assess,pcheck:!!V.pcheck};}
+function apply(l){if(l.browse)BROWSE.forEach(function(k){V[k]=l.browse[k];});V.tab=l.tab;V.train=l.train;V.tplan=l.tplan||V.tplan;V.fplan=l.fplan||null;V.dayId=l.dayId;V.previewId=l.previewId;V.meal=l.meal||null;V.smeal=l.smeal||null;
   V.pslot=l.pslot||null;V.pimport=!!l.pimport;V.phist=!!l.phist;V.pset=!!l.pset;V.chat=!!l.chat;V.assess=!!l.assess;V.pcheck=!!l.pcheck;}
 function rootOf(tab){return {tab:tab||"train",train:"days",fplan:null,dayId:null,previewId:null,meal:null,smeal:null,pslot:null,pimport:false,phist:false,pset:false,chat:false,assess:false,pcheck:false};}
 

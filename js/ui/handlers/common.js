@@ -3,7 +3,7 @@
    section, closing a sheet that may hold unsaved typing, the builder being edited, and
    the like. Each is used as it was in app.js; only its home changed. */
 import {isActivity} from "../../data/activities.js";
-import {loadExDB} from "../../data/exercises.js";
+import {exerciseLibraryReady, loadExDB, reconcileExercises} from "../../data/exercises.js";
 import {importName, ownSlots} from "../../engine/meals.js";
 import {headNow} from "../../engine/head.js";
 import {readInBody} from "../../engine/inbody.js";
@@ -264,13 +264,28 @@ function retargetNow(){
     if(S!==s0)return;
     toast(t("Your targets now follow the guidelines: 500 kcal under maintenance to lose fat, 350 over to build muscle, 2.4 g of protein per kg while losing."),
       function(){if(S!==s0)return;Object.assign(S.goals,before);saveDB();render();});},1200);}
+/* Reconcile only once both the real library and the current profile are available.
+   Shared by boot and the library's explicit retry. */
+function applyExReconcile(){
+  var r=reconcileExercises(S);
+  if(r.plansChanged)saveDB();
+  r.changedSessions.forEach(function(s){saveSession(s);});
+}
 /* Body-weight sets logged with the body weight as the weight (js/engine/logfix.js),
    read back as body weight, once per profile, when the history and the exercise
    library are both in (app.js calls it once the history has loaded; a profile switch
    and a restore after theirs). Each changed session is saved where history is kept.
    Said, with Undo, when anything changed. */
-function fixLogsNow(){
+var logsReady=new WeakSet();
+function fixLogsNow(retry){
+  var state=S;
+  /* The ordinary callers run after storage has arrived. A library retry may be
+     pressed sooner; leave the one-time repair to that storage callback in that case. */
+  if(retry&&!logsReady.has(state))return;
+  if(!retry)logsReady.add(state);
   loadExDB(function(){
+    /* A fallback catalogue must not mark a one-time history migration complete. */
+    if(S!==state||!exerciseLibraryReady())return;
     adoptLibNow();
     var f=fixBodyweightLogs(S);if(!f)return;
     f.sessions.forEach(function(s){saveSession(s);});
@@ -336,4 +351,4 @@ function ibPhoto(file){
   },function(){if(my===OCR&&V.sheet==="inbody"){ibStatus(t("The photo couldn't be read on this phone. Copy its text and paste it below."));ibOpenPaste();}});}
 /* The folded paste box, opened when the photo could not give the figures. */
 function ibOpenPaste(){var d=document.getElementById("ibPaste");if(d)d.open=true;}
-export {keepRemind, remindAt, shareText, toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, tidyGroups, toPlan, topOfResults, withNotes};
+export {applyExReconcile, keepRemind, remindAt, shareText, toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, tidyGroups, toPlan, topOfResults, withNotes};

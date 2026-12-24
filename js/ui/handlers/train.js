@@ -5,7 +5,7 @@
 import {foldBox, heartPop} from "../motion.js";
 import {noteSetup} from "../../engine/solve.js";
 import * as W from "../workout.js";
-import {EQUIP, exIdOf, LIB, loadInstructions} from "../../data/exercises.js";
+import {EQUIP, exIdOf, LIB, loadInstructions, exerciseLibraryReady, loadExDB} from "../../data/exercises.js";
 import {day, ex} from "../../data/splits.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {spreadWd, suggestWd, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
@@ -30,7 +30,7 @@ import {render} from "../render.js";
 import {tap, toast, V} from "../view.js";
 import {groupRun} from "../views/session.js";
 import {newNames, programFromDraft} from "../views/timport.js";
-import {builderId, editedEx, isShared, pcAfter, readPlan, readTraining, requestCloseSheet, setDbLoad, setExField, tidyGroups, toPlan, topOfResults} from "./common.js";
+import {applyExReconcile, builderId, editedEx, fixLogsNow, isShared, pcAfter, readPlan, readTraining, requestCloseSheet, setDbLoad, setExField, tidyGroups, toPlan, topOfResults} from "./common.js";
 import {has, key, NEXT, on} from "./registry.js";
 
 /* Moving a program to weekdays: the empty "Rest" days that spaced out a rotation
@@ -307,8 +307,12 @@ function register(){
   key("editex",function(D){openSheet("editex",{id:D.editex});return;});
   /* The marker at the end of a long list, if it is ever tapped before it is seen. */
   key("more",function(D){grow(D.more,+D.step||40);render();return;});
+  key("exkind",function(D){V.exkind=D.exkind;render();topOfResults();return;});
+  key("exrole",function(D){V.exrole=D.exrole;render();topOfResults();return;});
+  key("exretry",function(){var state=S;loadExDB(function(){if(S===state&&exerciseLibraryReady()){applyExReconcile();fixLogsNow(true);}render();});return;});
+  key("clearexfilters",function(){V.exrole="primary";V.exkind="All";V.exm="All";V.exe="All";V.exd=null;V.exw="all";V.exq="";V.exeOpen=false;render();topOfResults();return;});
   key("exw",function(D){V.exw=D.exw;render();topOfResults();return;});
-  key("exm",function(D){V.exm=D.exm;render();topOfResults();return;});
+  key("exm",function(D){V.exm=D.exm;if(!V.sheet&&V.exm==="All")V.exrole="primary";render();topOfResults();return;});
   key("exe",function(D){V.exe=D.exe;V.exeOpen=false;render();topOfResults();return;});
   /* The equipment tray opens in place under its button; the grid or list view is kept
      with the profile's settings (3.66). */
@@ -322,9 +326,10 @@ function register(){
   document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[data-yt]");
     if(a&&navigator.onLine===false){ev.preventDefault();toast(t("You're offline. YouTube needs the internet."));}},true);
   key("bwsplit",function(){pushNav();V.tab="train";V.train="bodyweight";render();return;});
-  key("bwcat",function(D){pushNav();V.tab="train";V.exm=D.bwcat==="All"?"All":D.bwcat;V.exe="Bodyweight";V.exq="";
+  /* Bodyweight shortcuts start a fresh browse, not a hidden intersection with the previous library visit. */
+  key("bwcat",function(D){pushNav();V.tab="train";V.exm=D.bwcat==="All"?"All":D.bwcat;V.exe="Bodyweight";V.exkind="All";V.exrole="primary";V.exq="";V.exd=null;V.exw="all";V.exeOpen=false;
     V.train="library";window.scrollTo(0,0);render();return;});
-  key("bwdiff",function(D){pushNav();V.tab="train";V.exd=D.bwdiff;V.exe="Bodyweight";V.exm="All";V.exq="";V.train="library";window.scrollTo(0,0);render();return;});
+  key("bwdiff",function(D){pushNav();V.tab="train";V.exd=D.bwdiff;V.exe="Bodyweight";V.exkind="All";V.exrole="primary";V.exm="All";V.exq="";V.exw="all";V.exeOpen=false;V.train="library";window.scrollTo(0,0);render();return;});
   /* The exercise page's tabs: About, History, Progress. */
   key("exdtab",function(D){V.exdTab=D.exdtab;render();return;});
   key("exdetail",function(D){var nm5=D.exdetail;V.exsteps=false;V.exmiss=false;V.exdTab="about";

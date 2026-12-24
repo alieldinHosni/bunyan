@@ -9697,6 +9697,25 @@ await test("Library: Done before shows only the exercises logged, Favourites onl
   eq(await page.$$eval(".libtrow[data-exdetail]",a=>a.map(b=>b.dataset.exdetail)),["Pullups"],"the one favourite");
 },{db:(()=>{const d=seed();d.favs=["Pullups"];return d;})()});
 
+await test("BUNYAN 4.01 library: muscle role, grid/list, back and reset use the same filters",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="library";(await import("/js/ui/render.js")).render();});
+  await pause(page,300);
+  await page.tap('#app [data-exm="Biceps"]');await pause(page,250);
+  await page.fill('#app #exq',"Pullups");await pause(page,350);
+  eq(await page.$$eval('#app .libtrow',a=>a.map(e=>e.dataset.exdetail)),[],"primary Biceps excludes Pullups");
+  await page.tap('#app [data-exrole="secondary"]');await pause(page,300);
+  eq(await page.$$eval('#app .libtrow',a=>a.map(e=>e.dataset.exdetail)),["Pullups"],"secondary Biceps finds Pullups");
+  eq((await page.$eval('#app .libtrow .trow-s',e=>e.textContent)).includes("Back · Secondary: Biceps"),true,"the card explains why");
+  await page.tap('#app [data-exgrid]');await pause(page,300);
+  eq(await page.$$eval('#app .excard-m',a=>a.map(e=>e.dataset.exdetail)),["Pullups"],"grid agrees");
+  await page.tap('#app .libhead [data-train="favs"]');await pause(page,300);
+  await page.evaluate(()=>history.back());await pause(page,500);
+  eq(await ev(page,"[V.train,V.exm,V.exrole,V.exq]"),["library","Biceps","secondary","Pullups"],"back restores filter context");
+  await page.tap('#app [data-clearexfilters]');await pause(page,300);
+  eq(await ev(page,"[V.exm,V.exrole,V.exq,V.exkind,V.exe]"),["All","primary","","All","All"],"reset restores defaults");
+  eq(await page.$$eval('#app [data-exrole]',a=>a.length),0,"role selection is hidden without a muscle");
+});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);
