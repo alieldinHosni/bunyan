@@ -7011,3 +7011,22 @@ changed (182 screens, English light and Arabic dark, pixel for pixel).
   and the same shape on the library's Favourites button, its empty page and Settings. Filled in the
   accent once kept. Stars for My foods, saved workouts and the month's recap are unchanged.
 - **Not in the app, on the owner's word:** the squat trial video (tools/studio, PR 284).
+
+## 3.91: a sore shoulder, by what the lift asks of it (24 Dec)
+
+- **Asked:** fix the shoulder rule (found while building the coach trial: the bench press stayed
+  in a plan for a sore shoulder, five sets of it in 30 minutes).
+- **Found:** the rule was a short list of names. Dumbbell, Arnold and machine overhead presses,
+  dips in the singular ("Parallel Bar Dip"), flyes and every bench press got through.
+- **Done** (js/engine/plan.js `AVOID.shoulder`, which every screen, swap and the coach read):
+  - kept off: every overhead press by its movement, dips, upright rows, flyes, pullovers, and
+    presses with the hands wide or the elbows out (straight bar, Smith, palms-forward dumbbells,
+    wide, decline, one-arm and jumping push-ups);
+  - stays: palms-facing dumbbells, floor presses, close grip, machine and cable chest presses,
+    plain and incline push-ups, rows, pulldowns, lateral raises, rear delts;
+  - `rebalance` never tops a press up past three sets on a sore shoulder.
+- **Basis:** general coaching practice (narrower grip, elbows nearer the body, neutral grip); the
+  book gives no exercise list. A cautious default, not a treatment.
+- **Plans already in use:** the coach's setup card offers the swaps (solve.js `misfits`).
+- **Tests:** engine/test/answers.test.js, 81 profiles x 4 splits: none of these in any plan, the
+  chest still trained.

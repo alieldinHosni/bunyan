@@ -150,10 +150,30 @@ function round30(v){return Math.max(30,Math.round(v/30)*30);}
 var AVOID={
   knee:/Jump|Hop|Bound|Pistol|Sissy|Plyo|Lunge Sprint|Skater|Mountain Climber/i,
   back:/Barbell Deadlift|^Deadlift|Good Morning|Bent Over|Stiff[- ]Leg|^Barbell (Full |Back )?Squat|Hyperextension/i,
-  shoulder:/Behind|Upright Row|Dips|Military Press|Barbell Shoulder Press|Overhead Press|Push Press|Snatch|Handstand/i,
   wrist:/Front Squat|Plyo Push|Handstand|Barbell Curl|Clean/i,
   ankle:/Jump|Hop|Bound|Pogo|Skater|Sprint|Rope Jumping/i
 };
+/* A sore shoulder (owner, 24 Dec: the bench press stayed in a plan made for one). Kept off:
+   every press overhead, by its movement and not by a list of names (the dumbbell, Arnold and
+   machine presses had been let through), what goes overhead or behind the head in one pull,
+   dips, upright rows; flyes and pullovers, which load the arm at its widest; and on the chest
+   the presses that hold the hands wide or the elbows out: a straight bar, a Smith machine,
+   dumbbells with the palms forward, wide, one-arm, raised-foot and jumping push-ups.
+   What stays trains the chest with the elbows nearer the sides or a shorter path: dumbbells
+   with the palms facing, floor presses (the floor stops the elbow), the close grip, machine
+   and cable chest presses, the plain and the incline push-up. Cautious defaults, like the
+   rest of the table, and no promise that these do not hurt. */
+var SH_ON=/Behind|Upright (Barbell |Cable |Dumbbell )?Row|\bDips?\b(?! Squat)|Military|Snatch|Handstand|Jerk|Overhead|(Over|Above) Head|Thruster|Turkish|Cuban|Clean and Press|Bent Press|Muscle Up|Halo|Bradford|Around The Worlds|Iron Cross|Crucifix|Pullover|Neck Press|Guillotine|Board Press|Pin Press/i,
+    SH_FLY=/Fl(y|ye|yes|ies)\b|Butterfly|Pec Deck|Cross ?-?Over/i,SH_REAR=/Reverse|Rear|Back Fly/i,
+    SH_PUSH=/Push[- ]?Ups?\b/i,SH_HARD=/Wide|Decline|Feet|Single-Arm|One-Arm|Plyo|Depth|Clock|Side Plank|Suspended|Reverse Grip/i,
+    SH_BENCH=/Bench Press|Decline (Smith |Dumbbell )?Press|Incline Dumbbell (Press|Bench)|Smith Machine .*Press|Chain Press|Drop Push/i,
+    SH_KIND=/Neutral|Palms[- ](Facing )?In|Hammer Grip|Close-Grip|^Machine Bench|Triceps Bench|Leg Press/i;
+AVOID.shoulder={test:function(n){
+  if(/Stretch|-SMR/i.test(n))return /Behind/i.test(n);
+  if(SH_ON.test(n)||movementOfEx(n)==="vpush")return true;
+  if(SH_FLY.test(n))return !SH_REAR.test(n);
+  if(SH_PUSH.test(n))return SH_HARD.test(n);
+  return SH_BENCH.test(n)&&!SH_KIND.test(n);}};
 /* Lying on the back or front, for a health condition that rules it out (engine/
    conditions.js noFloor: high blood pressure, pregnancy past 12 weeks). An incline
    bench, a seat, standing or kneeling keeps the head above the heart; a decline or a
@@ -486,6 +506,9 @@ function balance(plan,p,gear,budget,T){
   var bring=plan.from&&plan.from!==BUILT?focusMuscles(p.focus):[];
   for(var it=0;it<30;it++){
     var w=weeklySets(plan),changed=false;
+    /* A press is never topped up past three sets on a sore shoulder (owner, 24 Dec): the
+       missing sets go to other work, or stay missing. */
+    var top=function(e,n){return limits.indexOf("shoulder")>=0&&movementOfEx(e.name)==="hpush"?Math.min(n,3):n;};
     for(var q=0;q<JUDGED.length&&!changed;q++){
       var m=JUDGED[q],s=w[m]||0,lo=bring.indexOf(m)>=0?Math.max(r[0],Math.round((r[0]+r[1])/2)+1):r[0];
       if(s<lo){
@@ -496,7 +519,7 @@ function balance(plan,p,gear,budget,T){
           if(!d.ex.length||dayMinutes(d)+3>budget+5)return;
           d.ex.forEach(function(e){
             var isMain=MAINS.indexOf(e)>=0;
-            if(lifts(e)&&muscleOf(e.name)===m&&e.sets<(isMain?5:4)&&(isMain||KEEP.indexOf(e)<0))cand.push(e);});});
+            if(lifts(e)&&muscleOf(e.name)===m&&e.sets<top(e,isMain?5:4)&&(isMain||KEEP.indexOf(e)<0))cand.push(e);});});
         cand.sort(function(a,b){return a.sets-b.sets;});
         if(cand.length){cand[0].sets++;changed=true;break;}
         var n=(ACC[m]||[]).filter(function(x){return EXDB&&EXDB[x]&&usable(x,gear)&&!avoids(x,limits);})[0]
@@ -511,7 +534,7 @@ function balance(plan,p,gear,budget,T){
           plan.days.forEach(function(d){
             if(!d.ex.length||dayMinutes(d)+3>budget+5)return;
             d.ex.forEach(function(e){var mu=muscleOf(e.name);
-              if(lifts(e)&&(secondaryOf(e.name)||[]).indexOf(m)>=0&&e.sets<5&&(MAINS.indexOf(e)>=0||KEEP.indexOf(e)<0)&&(w[mu]||0)+1<=r[1])via.push(e);});});
+              if(lifts(e)&&(secondaryOf(e.name)||[]).indexOf(m)>=0&&e.sets<top(e,5)&&(MAINS.indexOf(e)>=0||KEEP.indexOf(e)<0)&&(w[mu]||0)+1<=r[1])via.push(e);});});
           via.sort(function(a,b){return a.sets-b.sets;});
           if(via.length){via[0].sets++;changed=true;break;}
           continue;}

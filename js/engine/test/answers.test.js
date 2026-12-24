@@ -1,7 +1,7 @@
 import {allowed, AVOID_OPTS} from "../mealplan.js";
 import {avoids, BUILT, generatePlan, limitsOf, standIn, usable} from "../plan.js";
 import {isActivity} from "../../data/activities.js";
-import {LIB, libFind} from "../../data/exercises.js";
+import {LIB, libFind, movementOfEx} from "../../data/exercises.js";
 import {recoverOf, statusOf} from "../../coach/landmarks.js";
 import {S} from "../../state.js";
 
@@ -41,6 +41,17 @@ function run(t){
     .filter(function(x){return week(x[1])===w0;}).map(function(x){return x[0];}),[],"every training answer changes the week");
   t.eq(JSON.parse(week({health:["heart"],goal:"strength"})).every(function(d){return d[1].every(function(e){return isActivity(e[0])||e[5]==null||e[5]>=4&&e[2]>=8;});}),true,"a health question ticked: every set stops four reps short, nothing heavy, whatever the goal");
   t.eq([statusOf({level:"advanced",lapse:"off",back:1}),statusOf({level:"advanced",lapse:"off",back:0}),recoverOf({sleep:6.5}),recoverOf({stress:"high",sleep:8})],["experienced","advanced",-0.5,-1],"the status they train at: lower while coming back, their own again after");
+  /* A sore shoulder (owner, 24 Dec): by what the lift asks of it, not by a few names. */
+  var sore=["shoulder"],off=function(n){return avoids(n,sore);};
+  t.eq(["Barbell Bench Press - Medium Grip","Wide-Grip Barbell Bench Press","Barbell Incline Bench Press - Medium Grip","Smith Machine Bench Press","Dumbbell Bench Press","Incline Dumbbell Press","Dumbbell Flyes","Butterfly","Cable Crossover","Pec Deck Fly","Straight-Arm Dumbbell Pullover",
+    "Dumbbell Shoulder Press","Arnold Dumbbell Press","Machine Shoulder (Military) Press","Seated Dumbbell Press","Standing Palms-In Dumbbell Press","Parallel Bar Dip","Machine Triceps Dip","Upright Barbell Row","Decline Push-Up","Plyo Push-up","Push Up to Side Plank","Clean and Jerk"].filter(function(n){return !libFind(n)||!off(n);}),[],"a sore shoulder: no overhead press, dip, flye or wide press");
+  t.eq(["Dumbbell Bench Press with Neutral Grip","Hammer Grip Incline DB Bench Press","Dumbbell Floor Press","Machine Chest Press","Cable Chest Press","Close-Grip Barbell Bench Press","Pushups","Incline Push-Up","Reverse Flyes","Face Pull","Side Lateral Raise","External Rotation","Seated Cable Rows","Wide-Grip Lat Pulldown","Barbell Squat","Leg Press"].filter(off),[],"and what is easier on it stays");
+  var hurt=[],empty=[];[null,["Bodyweight","Dumbbell"],["Bodyweight"]].forEach(function(g){[30,45,60].forEach(function(m){[3,4,5].forEach(function(n){["gain","strength","lose"].forEach(function(goal){
+    S.gear=g;S.skip=[];S.profile=Object.assign({},keep.profile,base,{level:"some",limits:sore,days:n,mins:m,goal:goal});
+    [BUILT,"ul","fb","ppl"].forEach(function(id){var ch=0;generatePlan(id).days.forEach(function(d){d.ex.forEach(function(e){if(off(e.name))hurt.push(id+" "+e.name);
+      if(id===BUILT&&movementOfEx(e.name)==="hpush"&&e.sets>3+(goal==="strength"?2:0))hurt.push(id+" "+goal+" "+m+" "+e.name+" "+e.sets+" sets");if((libFind(e.name)||[])[1]==="Chest")ch++;});});if(!ch)empty.push([id,m,n,goal,g&&g.length].join(" "));});});});});});
+  t.eq(hurt.slice(0,5),[],"a sore shoulder's plan, any split, kit and time: none of them, and no press topped up past its sets");
+  t.eq(empty.slice(0,5),[],"and the chest is still trained");
   S.profile=keep.profile;S.gear=keep.gear;S.skip=keep.skip;
 }
 export {run};
