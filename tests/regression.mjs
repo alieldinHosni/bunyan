@@ -175,9 +175,25 @@ if(process.env.PLAN_SHOTS)for(const lang of ["en","ar"]){
   await test("Active program visual check • workout "+lang,async page=>{
     await page.setViewportSize({width:390,height:844});
     const shot=async state=>{await pause(page,650);await page.screenshot({path:"review/"+lang+"-"+state+".png"});};
+    const looks=async state=>{
+      for(const mode of ["light","dark"])for(const pal of ["red","mono","blue"]){
+        await page.evaluate(async([theme,palette])=>{
+          const {S}=await import("/js/state.js");S.theme=theme;S.prefs.palette=palette;
+          (await import("/js/ui/render.js")).render();
+        },[mode,pal]);
+        await shot(state+"-"+mode+"-"+pal);
+      }
+    };
     await startWorkout(page);await shot("warmup");
-    await page.tap("[data-wuskip]");await shot("workout");
+    await page.setViewportSize({width:360,height:844});await shot("warmup360");
+    await page.setViewportSize({width:390,height:844});await looks("warmup");
+    await page.tap("[data-wuskip]");await shot("workout");await looks("workout");
     await page.tap("[data-logset]");await pause(page,2500);await shot("rest");
+    await page.setViewportSize({width:375,height:667});await page.tap("#in_w");await shot("adjust");
+    await page.evaluate(async()=>{const {S}=await import("/js/state.js");
+      S.active.entries[1].name="Bent Over Dumbbell Rear Delt Raise With Head On Bench";
+      (await import("/js/ui/render.js")).render();});
+    await shot("long");
   },{prefs:{lang,nowarm:false,autorest:true,rpe:"last"}});
 }
 await test("Active program visual check",async page=>{
@@ -6226,6 +6242,25 @@ const wp3Layout=page=>page.evaluate(()=>{const l=document.querySelector(".sess .
   const ctl=[...document.querySelectorAll("#app button,#app label.hap,#app a[href],#app input:not(.hapt-in)")].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.bottom<=n.top;});
   return {log:[Math.round(l.top),Math.round(l.bottom)],H:innerHeight,y:Math.round(scrollY),
     ctl:ctl.filter(e=>!e.classList.contains("stg-dose")).map(e=>e.className.split(" ")[0]||e.tagName),dose:ctl.some(e=>e.classList.contains("stg-dose"))};});
+await test("Set log: long Next stays inside the viewport, focus keeps Log still, keys clear rest",async page=>{
+  await startWorkout(page);await page.tap("[data-wuskip]");
+  await page.evaluate(async()=>{const {S}=await import("/js/state.js");
+    S.active.entries[1].name="Bent Over Dumbbell Rear Delt Raise With Head On Bench";
+    (await import("/js/ui/render.js")).render();});
+  const pos=()=>page.$eval(".lift-dock .log",e=>{const b=e.getBoundingClientRect();
+    if(b.left<0||b.right>innerWidth||document.documentElement.scrollWidth>innerWidth)throw new Error("overflow");
+    return b.top;});
+  await pause(page,600);
+  const initial=await pos();await page.tap("#in_w");await pause(page,350);
+  eq(Math.abs(initial-await pos())<=1,true,"Log anchored on focus");
+  await page.tap("[data-logset]");await pause(page,2600);
+  await page.setViewportSize({width:375,height:667});await pause(page,350);
+  await page.tap("#in_w");await pause(page,350);
+  eq(await page.evaluate(()=>{const top=document.querySelector("#restBand").getBoundingClientRect().top;
+    const keys=[...document.querySelectorAll(".lift-table [data-sstep]")];
+    return keys.length===4&&keys.every(e=>{const b=e.getBoundingClientRect();return b.height>=44&&b.bottom<=top+1;});}),true,"four keys clear rest");
+  await pos();
+},{prefs:{nowarm:false,autorest:true,rpe:"last"}});
 await test("WP-3 workout page: the first set of a barbell lift leaves Log set at least 96 px above the bottom at 390 × 844, whole at 375 × 667, with matching equipment and one editable row",async page=>{
   await startWorkout(page);await pause(page,600);
   eq(await ev(page,"S.active.entries[0].name"),"Barbell Bench Press - Medium Grip","a barbell lift first");

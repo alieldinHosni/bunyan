@@ -141,7 +141,16 @@ if(typeof document!=="undefined"){
     if(!ev.target.matches||!ev.target.matches(".lift-table .val-n"))return;
     var e=S.active&&S.active.entries[V.logIdx];if(!e)return;
     V.adjustLift={entry:e,index:e.sets.length};
-    ev.target.closest(".wsc").classList.add("adjusting");
+    var card=ev.target.closest(".wsc");card.classList.add("adjusting");
+    /* Reveal only the covered portion after the input tap. Keep the Log
+       button anchored and never scroll for an ordinary edit that fits. */
+    requestAnimationFrame(function(){
+      if(!card.isConnected||document.activeElement!==ev.target)return;
+      var dock=card.closest(".wb").querySelector(".lift-dock"),keys=card.querySelector(".wstp");
+      if(!dock||!keys)return;
+      var overlap=keys.getBoundingClientRect().bottom-dock.getBoundingClientRect().top;
+      if(overlap>0)window.scrollBy({top:Math.ceil(overlap)+4,behavior:"instant"});
+    });
   });
 }
 function register(){

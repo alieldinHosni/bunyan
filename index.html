@@ -4780,7 +4780,13 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .wu2 .wu-row .wu-n{min-width:0;overflow-wrap:anywhere}
 .wu2 .wu-t{display:flex;align-items:center;justify-content:space-between;width:100%;gap:var(--s2);flex-wrap:wrap}
 .wu2 .wu-ex,.wu2 .wu-info{min-height:var(--hit)}
-.wu2 .wu-ramp2 .wu-rs{display:block;white-space:normal;font-size:13px}
+.wu2 .wu-ramp2 .wu-rs{display:block;flex:1 0 auto;white-space:nowrap;font-size:13px}
+.wu2 .wu-ramp2{flex-wrap:wrap;gap:var(--s1);margin-inline:0}
+.wu2 .lift-intro{padding-block:0}
+.wu2 .lift-intro .lift-art{width:24%}
+.wu2 .lift-intro+.wu-step .wu-sh{margin-bottom:var(--s1)}
+.wu2 .lift-intro+.wu-step .wu-sh b{display:none}
+@media(max-width:370px){.wu2 .wu-ramp2 .wu-rs{font-size:12px}}
 .wu2 .wu-ramp2{height:auto;align-items:center}
 .sess .wu-acts{flex-direction:column;gap:var(--s1)}
 .sess .wu-acts .wu-go{flex:auto}
@@ -4790,6 +4796,9 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .lift-intro .wu-then span,.sess .lift-stage .wexl-s,.lift-swap{font-weight:700;color:var(--accentHi);font-size:14px}
 .lift-art{flex:none;width:100%;max-width:138px}
 .lift-intro .lift-art{width:30%}
+/* Blend the entire button, including its isolated child, with the actual page. */
+[data-theme=light] .sess .lift-art{mix-blend-mode:multiply}
+[data-theme=light] .sess .lift-art .day-object{mix-blend-mode:normal;mask-image:radial-gradient(ellipse,black 58%,transparent 75%)}
 .lift-art .day-object{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat}
 .sess .lift-stage{align-items:center;gap:0;min-width:0}
 .sess .lift-stage:has(.lift-art){grid-template-columns:minmax(0,1fr) 36%}
@@ -4830,14 +4839,23 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .sess .lift-table .wsr.pend,.sess .lift-table .wsr.did{min-height:48px;padding-block:0}
 .sess .lift-links{justify-content:space-between}
 .sess .lift-links .sc-pl:not([hidden])+.vchip{margin-inline-start:0}
-.sess .lift-table .wsc:not(.adjusting) .val+.val .val-k{display:none}
-.lift-table .wsc:not(.adjusting) .val:first-child .val-k{grid-row:2;grid-column:1/4;justify-self:start;padding-inline-start:var(--s2)}
-.lift-table .wsc:not(.adjusting) .sc-top:has(>.sg-tag:only-child){grid-column:4/6}
-.lift-table .wsc:not(.adjusting) .sc-top:not(:has(>.sg-tag:only-child)){grid-row:3}
+.sess .lift-table .wsc .val+.val .val-k{display:none}
+.lift-table .wsc .val:first-child .val-k{grid-row:2;grid-column:1/4;justify-self:start;padding-inline-start:var(--s2)}
+.lift-table .wsc .sc-top:has(>.sg-tag:only-child){grid-column:4/6}
+.lift-table .wsc .sc-top:not(:has(>.sg-tag:only-child)){grid-row:3}
 .sess .wb:has(.lift-table){gap:var(--s2)}
 .sess .lift-stage .lift-art{max-width:110px;justify-self:end}
 .sess .lift-stage .ex-name .ex-nm{text-align:start}
-.sess .lift-dock .wexl-nx{margin:0;width:100%}
+.sess .wb,.sess .lift-dock{grid-template-columns:minmax(0,1fr);min-width:0}
+.sess .lift-dock .wexl-nx{margin:0;width:100%;min-width:0}
+.sess .lift-dock .wexl-nx b{flex:0 1 auto;max-width:100%}
+/* Reserve the height of the inline keypad below the list while closed.
+   The sticky Log control must have the same flow position before and after focus. */
+.sess .lift-table:has(.wsc:not(.adjusting)){padding-bottom:calc(var(--hit) + var(--s1))}
+.sess .lift-table .wsr.on{row-gap:0}
+.sess .lift-table .wsc .wstp{margin-top:var(--s1)}
+.sess .lift-table .wstp :is(button,label){height:var(--hit)}
+.sess .lift-table .wsr.on .val-k{align-self:center}
 .sess .lift-dock .wexl-nx b{margin-inline-start:auto}
 .sess .lift-dock:has(.wexl-nx){bottom:max(44px,env(safe-area-inset-bottom))}
 @media(max-height:710px){.sess .lift-dock:has(.wexl-nx){bottom:max(var(--s2),env(safe-area-inset-bottom))}}
@@ -4857,7 +4875,9 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .rb button.rb-l .rb-t{font-size:clamp(20px,6vw,30px)}
 @media(max-width:390px){.sess .rb-ring{display:none}}
 @media(max-height:710px){
- .sess .lift-stage .lift-art{width:78%;justify-self:end}
+ .sess .lift-stage .lift-art{width:68%;justify-self:end}
+ .sess .warm-toggle{min-height:var(--hit);margin-bottom:0}
+ .sess .lift-rest,.sess .lift-dock .rb:not(.over){min-height:var(--hit);padding-block:0}
  .sess .lift-stage .ex-name{font-size:20px}
  .sess .lift-dock{bottom:max(var(--s2),env(safe-area-inset-bottom))}
  .sess .lift-table .wsr:not(.ask){min-height:var(--hit)}

@@ -7128,3 +7128,4 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 - Set log, warm-up and inline rest on one route. Existing station art, history by working set, live editing and separate timed and activity controls. No exercise catalogue, coach or storage changes.
 - Warm-up check marks stay in place. Names open technique. Fold preserves timer and checks without queuing lighter sets.
 - Regression run captures English and Arabic in the existing program-review artifact. Confirm iPhone reach, keyboard and resume before publishing. Coordinate release version with Food #307.
+- PR #308 review: constrain the Next label inside the dock, blend station buttons in light mode, reserve adjustment space, reveal obscured keys and keep each lighter set together. English and Arabic captures include all six looks, a long name and short-phone adjustment during rest.
