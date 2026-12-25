@@ -38,7 +38,7 @@
       "subject": "Standing Military Press",
       "id": "arnold-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/arnold-2.webp"
     },
     {
       "program": "arnold",
@@ -46,7 +46,7 @@
       "subject": "Barbell Squat",
       "id": "arnold-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/arnold-3.webp"
     },
     {
       "program": "arnold",
@@ -54,7 +54,7 @@
       "subject": "Machine Bench Press",
       "id": "arnold-4",
       "trainingDay": 4,
-      "asset": null
+      "asset": "img/photos/workout-days/arnold-4.webp"
     },
     {
       "program": "arnold",
@@ -62,7 +62,7 @@
       "subject": "Seated Dumbbell Press",
       "id": "arnold-5",
       "trainingDay": 5,
-      "asset": null
+      "asset": "img/photos/workout-days/arnold-5.webp"
     },
     {
       "program": "arnold",
@@ -70,7 +70,7 @@
       "subject": "Hack Squat",
       "id": "arnold-6",
       "trainingDay": 6,
-      "asset": null
+      "asset": "img/photos/workout-days/arnold-6.webp"
     },
     {
       "program": "ppl",
@@ -78,7 +78,7 @@
       "subject": "Barbell Bench Press - Medium Grip",
       "id": "ppl-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-1.webp"
     },
     {
       "program": "ppl",
@@ -86,7 +86,7 @@
       "subject": "Barbell Deadlift",
       "id": "ppl-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-2.webp"
     },
     {
       "program": "ppl",
@@ -94,7 +94,7 @@
       "subject": "Barbell Squat",
       "id": "ppl-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-3.webp"
     },
     {
       "program": "ppl",
@@ -166,7 +166,7 @@
       "subject": "Romanian Deadlift",
       "id": "fb-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/fb-2.webp"
     },
     {
       "program": "fb",
@@ -174,7 +174,7 @@
       "subject": "Hack Squat",
       "id": "fb-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/fb-3.webp"
     },
     {
       "program": "bw",
@@ -182,7 +182,7 @@
       "subject": "Pushups",
       "id": "bw-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/bw-1.webp"
     },
     {
       "program": "bw",
@@ -190,7 +190,7 @@
       "subject": "Pullups",
       "id": "bw-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/bw-2.webp"
     },
     {
       "program": "bw",
