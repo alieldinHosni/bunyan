@@ -1,0 +1,9 @@
+# Workout day and meal photography
+
+This assets-only draft follows #294. The program cover identifies the whole plan. The Training banner uses the photo for the selected workout day. The exercise library's technique images are a separate collection.
+
+The inventory lists every built-in training day. Repeated titles such as Push and Cardio have separate photo IDs. Rest days don't consume a training-day number. The integer in a photo ID identifies the original template slot. Copy the resulting ID onto the saved day when creating a plan so changing the day title, language or order doesn't change its photo. The gallery can offer the available workout photos for any custom day. An explicit per-day choice wins over the template default. An unmatched day can use the program cover. Keep photo labels translated and allow clearing a choice.
+
+Meal photos are generated illustrations of example dishes and belong on matching recipe or suggestion cards. A generic or logged meal keeps its macro plate unless its dish actually matches the image. Photos represent neither logged ingredients nor serving size.
+
+The generated WebP files are for visual review. The app does not yet read the inventory. No exercise instructions, logging, service worker or coach changes are included. Before integration, test image sizing and caching on a phone, offline fallback, Arabic layout and all themes.
