@@ -2286,6 +2286,19 @@ await test("Exercises: a sideways swipe moves between them; a nudge or a vertica
   await drag(300,Y,80,Y+5);
   eq(await ev(page,"[V.logIdx,V.restEnd>Date.now()]"),[4,true],"the rest keeps running");
 },{prefs:{autorest:true,anim:true}});
+await test("Rest over (owner, 26 Dec: the time ran into its ring): counting up or long, the time stays clear inside the ring and centred, tall phone, short phone and superset",async page=>{
+  await startWorkout(page);
+  const see=async()=>page.evaluate(()=>{const c=document.querySelector("#app .fw-ring"),d=c.querySelector(".fw-t"),a=c.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(d);const b=r.getBoundingClientRect();
+    /* its corners against the inside of the ring's line (5 of 100) */
+    const cx=a.left+a.width/2,cy=a.top+a.height/2,R=a.width*.45,cap=b.height*.36,w=Math.max(cx-b.left,b.right-cx);
+    return {in:Math.hypot(w,cap)<R-3,mid:Math.abs((b.left+b.right)/2-cx)<1.5};});
+  for(const size of [[393,852],[375,667],[320,568]]){await page.setViewportSize({width:size[0],height:size[1]});await pause(page,200);
+    for(const pair of [false,true])for(const o of [3,83,623,6123,-600]){
+      await page.evaluate(async([o,pair])=>{const V=(await import("/js/ui/view.js")).V;V.restPaused=0;V.restDone=o>=0;V.restOver=o>=0?Date.now()-o*1000-300:0;V.restLen=600;V.restEnd=o>=0?0:Date.now()+602e3;
+        (await import("/js/ui/render.js")).render();document.querySelector("#app .fw-hero").classList.toggle("pair",pair);},[o,pair]);
+      await pause(page,60);const g=await see();
+      eq(g,{in:true,mid:true},size[0]+"x"+size[1]+(pair?" superset":"")+", "+(o<0?"10:00 left":"+"+o+" s"));}}
+});
 await test("Workout swipe (owner, 26 Dec: not easy across the numbers): it starts anywhere on the exercise, the weight, the reps and their buttons included, changes no number and opens no keyboard; a tap on a number still types; a thumb's arc and a short flick count, a held nudge does not",async(page,env)=>{
   await startWorkout(page);
   const cdp=await env.ctx.newCDPSession(page);

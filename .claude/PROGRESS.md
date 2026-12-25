@@ -5,6 +5,8 @@ in a field was never a swipe, and since 4.11 the two numbers are a third of the 
 only the field being typed into keeps its touch. A thumb's arc is waited for rather than read
 as a scroll, a quarter of the width or a short flick is enough, and a finger held still before
 it lifts has no speed (exswipe.js). The pages' own swipes keep their thresholds.
+The rest ring's time ran into the ring once it counted up ("+0:03", his second screenshot):
+its size follows its length now (`.fw-t[data-n]`).
 
 # BUNYAN 4.16 — photos of the workout days and of food — 25 December 2026
 
