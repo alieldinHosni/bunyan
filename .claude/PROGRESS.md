@@ -1,3 +1,9 @@
+> **This is the project's history. Search it; do not read it through.** For today's state read
+> `docs/collaboration/STATUS.md`. Add new entries at the **end**. The two 4.0 entries just below
+> were written before 4.01 was approved and published. The September section after them is out of date.
+
+---
+
 # BUNYAN 4.01 development — 24 December 2026
 
 Development branch only; no merge or deployment authorized. Catch-up: ebba20a fixed bodyweight shortcuts inheriting stale difficulty, favourites/history and equipment tray state. This increment adds explicit primary/secondary/either muscle discovery, labelled matches, role-aware filters and pagination, in-memory back/filter restoration and profile-switch reset. Single-flight catalogue loading, visible fallback and retry; an incomplete catalogue cannot finalize existing history reconciliation/repair. No schema, exercise ID, media or coaching formula change. Version/cache 401. Tests: 1061 engine + 817 coach + 11 markup/nav assertions passed, architecture and design passed. Browser regression added and syntax checked; Chromium executable unavailable; actual iOS/RTL/offline checks remain open. See docs/BUNYAN-4.0.md. Existing artwork and official logo unchanged; static artwork review pending, 3D videos deferred.
@@ -7079,6 +7085,19 @@ Owner: "dimmed as the default, and turn red … good animation and smooth"; "no 
 Owner moving to another assistant: "need a complete handover for GPT". Written in `.claude/HANDOVER.md`, from the repository as it
 stood at 3.93; `AGENTS.md` points other agents to it and to CLAUDE.md. Documents only: no app code, no version change. The open
 project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 284) stays an unmerged draft.
+
+## 24 December 2026: 4.01 published; two developers, one set of documents
+
+- **Owner's decision:** GitHub is the shared source of truth for Claude and ChatGPT. Claude reviews, merges and
+  publishes ChatGPT's pull requests without asking each time. Nothing with a failing critical test or an open data,
+  security or compatibility risk is merged.
+- **4.01 (#290, built by ChatGPT)** reviewed, merged and published. The live files were compared with `main`: all
+  301 match. Tried in Chromium: 3.93 to 4.01 with 40 workouts, then back to 3.93's code under a higher number;
+  a failed library download, then a retry. Not tried on a real iPhone.
+- **Documents:** `docs/collaboration/` holds the handover, status, roadmap, decisions, changelog and release steps.
+  `AGENTS.md` holds the working rules. `.claude/HANDOVER.md` and `.claude/SESSION-RULES.md` now only point there.
+- **CLAUDE.md:** only the two lines on which files may be edited changed: the work order now says, in place of the
+  October directory table. No other rule changed.
 
 ## 4.02: exercise pictures that never break (24 December 2026, #292)
 

@@ -1,10 +1,6 @@
-# Session rules
+# Who may edit what
 
-| # | Session | Spec file | Owns these directories | Depends on |
-| --- | --- | --- | --- | --- |
-| 1 | **Stabilise** | `MASTER-BACKLOG.md` | existing `js/`, `css/`, `index.html` | — |
-| 2 | **Architecture** | `SESSION-ARCHITECTURE.md` | `docs/adr/` only (no code) | 1 |
-| 3 | **Backend** | `SESSION-BACKEND.md` | `server/`, `db/`, `api/` | 2 |
-| 4 | **Knowledge** | `KNOWLEDGE-BASE-INGESTION.md` | `js/knowledge/`, `docs/`, `tools/` | — |
-| 5 | **Agent** | `SESSION-AGENT.md` | `js/agent/` | 3, 4 |
-| 6 | **Design** | `SESSION-DESIGN.md` | `css/`, `js/components/` | 1 |
+Replaced on 24 December 2026. A work order's issue now says which files it may change, and [`AGENTS.md`](../AGENTS.md) says how the work is shared.
+"Your session's own directories" in `CLAUDE.md` means the files named when you took the order.
+
+The earlier table gave each of six sessions its own directories (October 2026). `SESSION-PLAN.md` and `SESSION-AGENT.md` belong to that arrangement and are kept as history.

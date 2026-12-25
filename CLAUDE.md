@@ -1,12 +1,12 @@
 # Bunyan — project invariants
 
-Rules that hold in every session regardless of the task. Read `.claude/SESSION-RULES.md`
-for which directories this session may edit.
+Rules that hold in every session regardless of the task, for every agent. Read `AGENTS.md`
+first: how the work is shared, and which files you may edit.
 
 ## Boundaries
 
-- Edit files in **your session's own directories only**. If a change is needed outside them,
-  write it in `.claude/PROGRESS.md` and stop.
+- Edit **only the files your work order covers** (its GitHub issue). If a change is needed
+  outside them, write it on the issue and stop.
 - `source/` holds copyrighted textbooks. It is gitignored. **Never commit anything from it,
   never copy its prose verbatim, never use its images.** Facts, systems and prescriptions
   may be extracted and restructured; expression may not be reproduced.
