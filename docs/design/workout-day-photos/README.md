@@ -27,3 +27,5 @@ Match individual food thumbnails to the exact entry and preparation. Use distinc
 ## Gym settings
 
 Use one neutral-color export for all three palettes. Keep the natural colors of concrete, painted walls, iron, rubber and daylight. Rotate between old-school strength rooms, everyday neighborhood gyms and more modern training rooms. Scuffed floors, worn plates, neatly stored equipment, a towel or a water bottle can make a space feel lived in. Keep the lifting area clear and keep objects out of the athlete's path. Match the room and equipment to the workout.
+
+For the remaining photos, prefer full-length training pants, long sleeves, and covered necklines. When using shorts, keep the established below-knee fit. Styling can vary with the workout while the athlete's appearance stays consistent. Compose like candid sports photography, with a gaze that follows the movement and no forced smile. Review the face and both eyes at full size for consistent gaze, natural anatomy and undistorted glasses before accepting a photo. Review the final crop again for the athlete's head and the full working load.
