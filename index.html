@@ -790,6 +790,8 @@ body{padding-bottom:calc(var(--navh) + 20px)}
    100dvh is the dynamic viewport: it tracks the browser chrome collapsing instead of
    freezing at its largest. The 100vh line before it is the fallback for engines that
    do not know dvh — declaration order does the feature test, no @supports needed. */
+/* The height a one-screen page (the workout, Food) is laid out in. */
+:root{--scr:100svh}
 html{min-height:100%}
 body{min-height:100vh;min-height:100dvh}
 /* The Home Screen app. iOS 26 standalone, with viewport-fit=cover and the translucent
@@ -807,8 +809,10 @@ body{min-height:100vh;min-height:100dvh}
    it from navigator.standalone before the first render. Nothing here positions the
    dock itself: it is still fixed to the bottom by CSS alone. */
 @media (display-mode:standalone),(display-mode:fullscreen){
-  html,body{min-height:100vh;min-height:100lvh}}
+  html,body{min-height:100vh;min-height:100lvh}
+  :root{--scr:100lvh}}
 html.standalone,html.standalone body{min-height:100vh;min-height:100lvh}
+html.standalone{--scr:100lvh}
 /* The hidden attribute only carries `display:none` from the UA stylesheet, so any rule
    that sets display on the same element silently outranks it. That is what happened to
    the session's Paused label: .ss-paused{display:block} beat it, the attribute was
@@ -5327,14 +5331,16 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 
 
 
-.fwg{width:100%;height:100%;overflow:visible}
+.fwg{position:relative;display:block;width:100%;height:100%}
+.fwg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* The water is kept in the glass by its shape alone. It was a clip found by its id, and the
+   copy of a page shown under a swipe has no ids: the water stood outside (owner, 25 Dec). */
+.fwg .fwg-in{overflow:hidden;clip-path:polygon(14.2% 6.5%,85.8% 6.5%,78% 91%,76.6% 94.4%,72% 95.6%,28% 95.6%,23.4% 94.4%,22% 91%)}
 .fwg-rim{fill:rgba(255,255,255,.03);stroke:var(--sub);stroke-width:2;stroke-linejoin:round}
-.fwg-shine{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2.4;stroke-linecap:round}
 .fwg-lvl{transition:transform var(--m-data) var(--e-ios)}
 .fwg-w{fill:rgba(var(--accent-rgb),.75);animation:fwgDrift calc(var(--m-reveal) * 7) linear infinite}
-.fwg-w2{fill:rgba(var(--accent-rgb),.35);animation:fwgDrift calc(var(--m-reveal) * 11) linear infinite reverse}
 @keyframes fwgDrift{from{transform:translateX(0)}to{transform:translateX(15px)}}
-:root.reduced .fwg-w,:root.reduced .fwg-w2{animation:none}
+:root.reduced .fwg-w{animation:none}
 
 
 /* A saved meal's + : one tap logs it whole. */
@@ -7628,8 +7634,8 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
    rest running moves nothing. Measures are the design's, on a 390 × 844 screen. What gives
    on a shorter one is the drawing (--fw-h), then the ground under the button (--fw-f). */
 .fw{--fw-t:max(13px,env(safe-area-inset-top));--fw-sb:env(safe-area-inset-bottom,0px);
-  --fw-h:clamp(92px,calc(100svh - var(--fw-t) - var(--fw-sb) - 581px),186px);
-  --fw-f:calc(var(--fw-sb) + clamp(var(--s2),calc(100svh - var(--fw-t) - var(--fw-sb) - 573px - var(--fw-h)),max(var(--s2),72px - var(--fw-sb))));
+  --fw-h:clamp(92px,calc(var(--scr) - var(--fw-t) - var(--fw-sb) - 581px),186px);
+  --fw-f:calc(var(--fw-sb) + clamp(var(--s2),calc(var(--scr) - var(--fw-t) - var(--fw-sb) - 573px - var(--fw-h)),max(var(--s2),72px - var(--fw-sb))));
   --fw-line:color-mix(in srgb,var(--border) 92%,var(--sub));--fw-body:color-mix(in srgb,var(--border) 88%,var(--sub));
   --fw-well:color-mix(in srgb,var(--border) 45%,var(--bg));
   --fw-name:30px;--fw-num:min(82px,21vw);--fw-step:58px;--fw-gap:var(--s4)}
@@ -7648,7 +7654,7 @@ body.focus:has(.fw){padding-bottom:0}
 .fw-segs b{display:block;height:100%;background:var(--accent);transition:width var(--m-comp) var(--e-standard)}
 .fw-segs:has(i:nth-child(12)){gap:3px}
 .sess.fw .fw-top :is(.ss-past,.ss-paused:not([hidden])){position:absolute;inset-inline:0;bottom:-2px;margin:0;text-align:center;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--sub);pointer-events:none}
-.sess .fw-pane{display:flex;flex-direction:column;align-items:center;gap:0;box-sizing:border-box;min-height:calc(100svh - var(--fw-t) - var(--hit));padding:13px 0 var(--fw-f);margin:0;border:0;background:none;box-shadow:none;overflow:visible}
+.sess .fw-pane{display:flex;flex-direction:column;align-items:center;gap:0;box-sizing:border-box;min-height:calc(var(--scr) - var(--fw-t) - var(--hit));padding:13px 0 var(--fw-f);margin:0;border:0;background:none;box-shadow:none;overflow:visible}
 .fw-pane::before,.fw-pane::after{display:none}
 /* The drawing. */
 .fw-hero{position:relative;flex:none;width:100%;height:var(--fw-h);display:flex;flex-direction:column;align-items:center}
@@ -7775,7 +7781,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fw-sum b{display:block;font-family:var(--display);font-size:62px;line-height:1;font-weight:700;letter-spacing:-.025em}
 .fw-sum span{font-size:15px;font-weight:500;color:var(--sub)}
 /* The warm-up. */
-.sess .fw-wu{min-height:calc(100svh - var(--fw-t) - var(--hit));padding-top:15px;padding-bottom:0}
+.sess .fw-wu{min-height:calc(var(--scr) - var(--fw-t) - var(--hit));padding-top:15px;padding-bottom:0}
 .sess.fw .fw-body{flex:none;height:min(176px,max(100px,calc(var(--fw-h) - var(--fw-sb))));margin:0;padding:0;border:0;background:none;display:flex;justify-content:center;gap:18px}
 .fw .bmap.fw-b{width:auto;height:100%;aspect-ratio:1/2}
 .sess .fw-wu .fw-n{margin-top:12px}
@@ -7808,7 +7814,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 @media (min-height:800px){.fw-foot{padding-bottom:max(calc(var(--s1) + var(--fw-sb)),22px)}}
 /* A small phone: the design's own measures for it. */
 @media (max-height:719px){
-  .fw{--fw-h:clamp(56px,calc(100svh - 520px),104px);--fw-f:calc(var(--fw-sb) + clamp(var(--s2),calc(100svh - 614px),36px));--fw-name:26px;--fw-num:62px;--fw-step:52px;--fw-t:max(clamp(var(--s1),calc(100svh - 637px),13px),env(safe-area-inset-top))}
+  .fw{--fw-h:clamp(56px,calc(var(--scr) - 520px),104px);--fw-f:calc(var(--fw-sb) + clamp(var(--s2),calc(var(--scr) - 614px),36px));--fw-name:26px;--fw-num:62px;--fw-step:52px;--fw-t:max(clamp(var(--s1),calc(var(--scr) - 637px),13px),env(safe-area-inset-top))}
   .sess .fw-pane:not(.fw-wu){padding-top:5px}
   .fw-pic:has(.fw-art){margin:-5px 0}
   .fw-hero.two{height:calc(var(--fw-h) - 14px)}
@@ -7903,7 +7909,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
    Food, a meal, adding food, an amount and the meal plan share these parts. What gives on a
    short screen is the plate (--fs-p). */
 :root{--fs-line:color-mix(in srgb,var(--border) 92%,var(--sub));--fs-well:color-mix(in srgb,var(--border) 45%,var(--bg));--fs-water:var(--accent);
-  --fs-p:clamp(136px,calc(100svh - env(safe-area-inset-top) - 628px),216px)}
+  --fs-p:clamp(136px,calc(var(--scr) - env(safe-area-inset-top) - 628px),216px)}
 [data-theme=light]{--fs-well:color-mix(in srgb,var(--border) 72%,var(--bg))}
 [data-palette=red]{--fs-water:color-mix(in srgb,royalblue 62%,var(--sub))}
 .fs{display:flex;flex-direction:column}
@@ -7959,12 +7965,12 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mac u{display:block;height:100%;border-radius:var(--rpill);background:var(--mc);transition:width var(--m-data) var(--e-ios)}
 .fs-mac .p{--mc:var(--accent)}.fs-mac .c{--mc:var(--fs-c)}.fs-mac .f{--mc:var(--fs-f)}
 /* What is only sometimes there starts under the first screen, clear of the dock. */
-.fs-home+*{margin-top:138px}
-.fs-pl>:is(.fs-go,.fs-done)+*{margin-top:138px}
+.fs-home+*{margin-top:calc(150px + env(safe-area-inset-bottom))}
+.fs-pl>:is(.fs-go,.fs-done)+*{margin-top:calc(150px + env(safe-area-inset-bottom))}
 /* Said on the page itself now, not on a card. */
 .fs-home .fring-sig .fring-sig-t{color:var(--text)}
 /* The day's meals */
-.fs-home{min-height:calc(100svh - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom));justify-content:space-between}
+.fs-home{min-height:calc(var(--scr) - 158px - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px));justify-content:space-between}
 #app .fs-meals.fmt{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--s3) 0;margin:var(--s3) calc(-1 * var(--s3)) 0}
 #app .fs-meals .fmt-c{display:flex;flex-direction:column;align-items:center;gap:0;min-height:0;padding:0;border:0;border-radius:var(--r3);background:none;box-shadow:none;color:var(--text)}
 .fs-mp{display:grid;place-items:center;width:84px;max-width:100%;height:56px}
@@ -7981,7 +7987,6 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-wb{display:flex;align-items:center;gap:var(--s4);min-width:0;padding:0 var(--s2);border:0;background:none;color:var(--text);text-align:start}
 .fs-wb .fwg{flex:none;width:37px;height:56px}
 .fs-wb .fwg-rim{stroke-width:3;fill:none}
-.fs-wb .fwg-shine,.fs-wb .fwg-w2{display:none}
 .fs-wb .fwg-w{fill:var(--fs-water)}
 .fs-wb b,.fs-ws b{display:block;font-family:var(--display);font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.02em}
 .fs-wb small{display:block;font-size:14px;line-height:18px;font-weight:500;color:var(--sub)}
@@ -8055,7 +8060,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-wg .fglass i{width:30px;max-width:none;height:34px;margin:auto}
 .fs-wg .fglass:not(.full) i{background:var(--fs-line)}
 /* An amount */
-.fs-amt .fs-plate{--fs-p:clamp(110px,calc(100svh - 684px),190px);margin-top:var(--s2)}
+.fs-amt .fs-plate{--fs-p:clamp(110px,calc(var(--scr) - 684px),190px);margin-top:var(--s2)}
 .sheetbox .fs-fn{margin:var(--s3) 0 0;font-size:28px;line-height:34px;letter-spacing:-.025em;text-align:center;text-transform:none;text-wrap:balance}
 .fs-fk{margin:var(--s1) 0 0;text-align:center;font-size:16px;color:var(--sub)}
 .fs-fk b{font-weight:500}

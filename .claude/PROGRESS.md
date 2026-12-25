@@ -1,3 +1,11 @@
+# BUNYAN 4.14 — Food and the workout on a real iPhone — 25 December 2026
+
+From the owner's screenshots. Under a swipe the water stood outside its glass: the copy of a
+page has its ids removed, and the glass clipped the water by one. It is kept in by shape now
+(`.fwg-in`). In the installed app `100svh` is the screen less the status bar, so Food's plate
+and the workout's drawing came out small: one-screen pages use `--scr` (`100lvh` there). The
+note under Food starts below the screen, not behind the dock. An empty glass is empty.
+
 # BUNYAN 4.13 — Food, one plate — 25 December 2026
 
 To the owner's Figma page "Food · simpler" (approved 25 Dec). Food is one plate with what is

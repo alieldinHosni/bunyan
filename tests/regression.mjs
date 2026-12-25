@@ -5685,6 +5685,22 @@ await test("Dock with the swipe (owner, 10 Nov: the highlight lagged behind the 
   await T("touchEnd",0,0);await page.waitForTimeout(1200);
   eq(await ev(page,"[V.tab,Math.round(scrollY)]"),["progress",0],"Progress lands at its top, no jump");
 });
+await test("A page keeps its drawings under a swipe (owner, 25 Dec: the water stood outside its glass): nothing on a tab's page is held in place by an id of its own, which the copy under the finger does not have",async page=>{
+  for(const tab of ["train","food","coach","progress"]){
+    await tapTab(page,tab);await pause(page,500);
+    eq(await page.evaluate(()=>[...document.querySelectorAll("#app *")].flatMap(e=>["clip-path","mask","fill","stroke","filter","href"].map(a=>/#([\w-]+)/.exec(e.getAttribute(a)||"")).filter(m=>m&&e.tagName!=="A").map(m=>m[1])).filter(id=>document.querySelector("#app [id='"+id+"']"))),[],tab);}
+  await tapTab(page,"food");await pause(page,400);
+  eq(await page.$$eval("#app .fwg [id]",a=>a.length),0,"the glass has no ids");
+});
+await test("Food on an iPhone's Home Screen: one screen with its safe areas, the button clear of the dock and nothing behind it",async(page,env)=>{
+  const cdp=await env.ctx.newCDPSession(page);await page.setViewportSize({width:393,height:852});
+  await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:59,topMax:59,bottom:34,bottomMax:34}});
+  await page.evaluate(()=>document.documentElement.classList.add("standalone"));
+  await tapTab(page,"food");await pause(page,500);
+  const r=await page.evaluate(()=>{const b=q=>document.querySelector(q).getBoundingClientRect(),n=document.querySelector(".fs-home").nextElementSibling;
+    return {plate:Math.round(b(".fs-plate").height),gap:Math.round(b("#nav .dock-b").top-b(".fs-go").bottom),next:n?Math.round(n.getBoundingClientRect().top):null};});
+  if(r.plate<160||r.gap<24||(r.next!==null&&r.next<852))throw new Error(JSON.stringify(r));
+});
 await test("Drawings (owner, 10 Nov: they flashed then started, or stopped half way and restarted): a page's drawing draws in once, carried on through renders, and by a swipe as by a tap",async(page,env)=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
   await tapTab(page,"progress");await pause(page,600);

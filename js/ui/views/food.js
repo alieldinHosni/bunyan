@@ -35,10 +35,9 @@ import {fitCh, afTile} from "./addfood.js";
 function waterGlass(frac){
   var f=Math.max(0,Math.min(1,frac||0)),y=(86-f*78).toFixed(1),w="";
   for(var x=-60;x<120;x+=15)w+="q3.75 -3 7.5 0t7.5 0";
-  return '<svg class="fwg" viewBox="0 0 60 92" aria-hidden="true"><defs><clipPath id="fwgClip"><path d="M8.5 6h43l-5.2 78.4a4 4 0 0 1-4 3.6H17.7a4 4 0 0 1-4-3.6z"/></clipPath></defs>'
-   +'<g clip-path="url(#fwgClip)"><g class="fwg-lvl" style="transform:translateY('+y+'px)">'
-   +'<path class="fwg-w2" d="M-60 2'+w+'V120H-60z"/><path class="fwg-w" d="M-60 0'+w+'V120H-60z"/></g></g>'
-   +'<path class="fwg-rim" d="M8.5 6h43l-5.2 78.4a4 4 0 0 1-4 3.6H17.7a4 4 0 0 1-4-3.6z"/><path class="fwg-shine" d="M15 14l3.2 58"/></svg>';}
+  return '<span class="fwg" aria-hidden="true">'+(f>0?'<svg class="fwg-in" viewBox="0 0 60 92"><g class="fwg-lvl" style="transform:translateY('+y+'px)">'
+   +'<path class="fwg-w" d="M-60 0'+w+'V120H-60z"/></g></svg>':'')
+   +'<svg viewBox="0 0 60 92"><path class="fwg-rim" d="M8.5 6h43l-5.2 78.4a4 4 0 0 1-4 3.6H17.7a4 4 0 0 1-4-3.6z"/></svg></span>';}
 function glassUnit(goal){
   var u=250;
   if(goal/u>16)u=Math.ceil(goal/16/50)*50;
