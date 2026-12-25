@@ -1,7 +1,7 @@
 /* node tests/dayart.mjs — no browser, network, or saved profile. */
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {dayObjects} from "../js/data/gearart.js";
+import {dayObjects,trainingCover} from "../js/data/gearart.js";
 import {PRESETS} from "../js/data/splits.js";
 import {loadExDB,exRec} from "../js/data/exercises.js";
 import {setS,DEF} from "../js/state.js";
@@ -47,3 +47,16 @@ for(const gear of [[],["Dumbbell","Bodyweight"],["Bodyweight"]]){
   }
 }
 console.log("Day art passed for "+presets.length+" presets and "+total+" generated plans.");
+
+const press={id:"push",ex:[{name:"Barbell Bench Press"}]},date="2026-12-24";
+const history=[{dayId:"legs",date:"2026-12-20"},{dayId:"push",date}];
+assert.equal(trainingCover(press,history,date),"focus");
+history.push({dayId:"push",date:"2026-12-21"});
+assert.equal(trainingCover(press,history,date),"bar");
+assert.equal(trainingCover({ex:[{name:"Running, Treadmill"}]},[],date),"focus");
+assert.equal(trainingCover({ex:[{name:"Dumbbell Bench Press"}]},[],date),"bells");
+for(const key of ["bar","bells","focus"]){
+  const path="img/visuals/"+key+".webp";
+  assert.ok(read("sw.js").toString().includes('"./'+path+'"'));
+  assert.ok(read(path).length<120000);
+}

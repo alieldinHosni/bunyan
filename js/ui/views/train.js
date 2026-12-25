@@ -8,7 +8,7 @@ import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
 import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
-import {dayObjects} from "../../data/gearart.js";
+import {dayObjects, trainingCover} from "../../data/gearart.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
@@ -266,18 +266,21 @@ function todayCard(sp,tp){
     var add=addsOn(iso,p.day.id),all={ex:p.day.ex.concat(add)};
     meta=exCount(all.ex.length)+' · '+nums('~'+dayMins(all)+' '+t("min"))
       +(add.length?' · '+esc(t("plus {x} from a missed day").replace("{x}",add.map(function(x){return exName(x.name);}).join(", "))):'');
-    ex=exLine(p.day.ex);
-    /* What today trains, on the body (owner, 21 Dec: the redesign): each lift's muscle
-       lit, the ones it helps with lighter. Nothing lit, nothing drawn. */
-    var litT={};all.ex.forEach(function(e){if(isActivity(e.name))return;secondaryOf(e.name).forEach(function(m){if(onMap(m)&&!litT[m])litT[m]="s";});});
-    all.ex.forEach(function(e){var m=muscleOfEntry(e);if(!isActivity(e.name)&&onMap(m))litT[m]="p";});
-    if(Object.keys(litT).length)fig='<span class="thero2-body" aria-hidden="true">'+bodySvg(litT)+'</span>';
-    if(now){cta=hb('<button class="btn" data-startday="'+p.day.id+'"><span class="ico ico-play" aria-hidden="true"></span>'+esc(t("Start workout"))+'</button>');more=ANOTHER();}
+    var cover=trainingCover(p.day,S.sessions,iso);
+    if(now){cta=hb('<button class="btn" data-startday="'+p.day.id+'"><span class="ico ico-play" aria-hidden="true"></span>'+esc(t("Start workout"))+'</button>');}
     else cta='<button class="btn g" data-day="'+p.day.id+'">'+esc(t("Preview the day"))+'</button>';}
   /* Any day still ahead can be switched to another day of the plan. */
   var swap=(p&&(p.kind==="today"||p.kind==="plan"))&&tp.state!=="resume"&&sp&&sp.days.length>1
     ?'<button class="thero2-swap" data-swapday="'+iso+'" aria-label="'+esc(t("Change this day's workout"))+'">'
-      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>'+esc(t("Change"))+'</span></button>':'';
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>'+esc(t(cover?"Change workout":"Change"))+'</span></button>':'';
+  if(cover){
+    var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
+    return '<div class="thero2 tdc training-cover'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
+      +'<div class="training-scene"><div class="training-photo"><img src="img/visuals/'+cover+'.webp" alt="" fetchpriority="high"></div>'
+      +'<span class="klabel">'+esc(label)+'</span><div class="thero2-n">'+esc(name)+'</div><div class="thero2-m">'+meta+'</div></div>'
+      +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
+      +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div>';
+  }
   return '<div class="thero2 tdc'+(live?' live':'')+(tp.state==="done"?' done':'')+'" data-k="today" data-state="'+tp.state+'">'
    +'<img class="thero2-art" src="intro.jpg" alt="" aria-hidden="true" width="902" height="897" decoding="async">'
    /* On a day to train, the body it trains stands where the dumbbell was. */
@@ -377,22 +380,14 @@ function vTrainHome(){
      top of the page, one row with the person and the date, no greeting (owner, 22 Dec). */
   if(!S.active)h+=weekRail(sp,sel);else h+=trainTop();
   h+=todayCard(sp,tp);
-  h+=bodyTiles();
+  if(!S.active)h+=programCard();
+  h+=homeRow("ttile tquick",'data-sheet="quicklog"',t("Quick log"),"M4 12h16M12 4v16");
   /* Simple mode: no prompts, no reminders, nothing the app brings up on its own. */
   var plain=simple();
   if(!plain)h+=otherCard(tp.other,sel);
   /* The last outdoor session of the fortnight (a run, a walk, a ride, a hike), as the
      reference's run card: its route, how far, how fast. Opens that day. */
   if(!plain)h+=lastRunCard();
-  /* Cardio and sports. Picking an outdoor one there (a run, a walk, a ride, a hike) is
-     the way into tracking it live with the phone's GPS (js/ui/run.js): there is no
-     separate button for it here. */
-  h+='<button class="ttile wide tquick" data-actsheet="1">'+art("track",{cls:"btn-art"})+'<span class="ttile-i" aria-hidden="true">'+ACTIVITY+'</span>'
-   +'<span class="ttile-tx"><span class="ttile-n">'+t("Log cardio or a sport")+'</span>'
-   +'<span class="ttile-s">'+t("Track a run, a walk or a ride live, or log football, padel, classes…")+'</span></span>'
-   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';
-  /* The way into planning, last: today's training first (owner, 4 Nov). */
-  if(!S.active)h+=programCard();
   /* Housekeeping never leads (WP-1 rule 5): the one reminder of the day, at the foot. */
   if(!plain)h+=houseCard(tp.house);
   return h;}
@@ -649,14 +644,15 @@ var PHASE_WHY={1:"Lighter loads, slow and controlled: movement quality, joint st
    Quiet: a line and a bar, not a card asking for anything. */
 /* Your program, on Training: its name and how it falls in the week, the way into the
    plan page (one tap on the top row), and under it the training block, folded. */
+function homeRow(cls,action,title,path){
+  return '<button class="training-row '+cls+'" '+action+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
+    +esc(title)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 function programCard(){
-  var sp=split();
-  var top='<button class="pgc-h" data-tplan="program"><span class="pgc-t"><span class="klabel">'+esc(t("Your program"))+'</span>'
-   +'<b>'+esc(sp?t(planName(sp.name)):t("No program yet"))+'</b>'
-   +'<span class="pgc-s">'+esc(sp?schedLine(sp):t("Pick one, or build your own"))+'</span></span>'
-   +'<span class="pgc-go">'+esc(t("Plan"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button>';
-  /* The block lives on My program now (owner, 3 Nov): the card is the way in. */
-  return '<section class="pgc">'+top+'</section>';}
+  return '<section class="pgc training-program">'+homeRow("pgc-h",'data-tplan="program"',t("My program"),"M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13")+'</section>';}
+function quickLog(){
+  return '<h2>'+esc(t("Quick log"))+'</h2>'+bodyTiles()
+    +'<button class="item quick-activity" data-actsheet="1">'+ACTIVITY+esc(t("Log cardio or a sport"))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
+    +(!S.active?ANOTHER():'')+(!simple()&&!S.active?foodNote(todayPlan(today())):'');}
 function blockCard(){
   var b=blockNow();if(!b||offPlanLight())return "";
   var segs="";
@@ -1178,4 +1174,4 @@ function vDay(){
   h+='</div>';
   return h;}
 
-export {builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {quickLog, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};

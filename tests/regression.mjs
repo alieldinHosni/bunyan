@@ -590,6 +590,7 @@ await test("readiness, pain flag and session effort are kept with the workout",a
 },{prefs:{autorest:false}});
 await test("an activity logs pace inputs and heart rate",async page=>{
   await tapTab(page,"train");await pause(page);
+  await openQuickLog(page);
   await page.tap('[data-actsheet]');await pause(page);await page.tap('#sheet [data-quickact="Running"]');await pause(page,500);
   await page.tap('#sheet [data-confirmalt]');await pause(page,500);
   await page.fill('#in_min','30');await page.fill('#in_km','6');await page.fill('#in_hr','150');
@@ -769,6 +770,7 @@ await test("a suggested set is marked, and logged untouched it says so",async pa
 },{prefs:{autorest:false}});
 await test("intervals are kept on a cardio bout",async page=>{
   await tapTab(page,"train");await pause(page);
+  await openQuickLog(page);
   await page.tap('[data-actsheet]');await pause(page);await page.tap('#sheet [data-quickact="Running"]');await pause(page,500);
   await page.tap('#sheet [data-confirmalt]');await pause(page,500);
   await page.$eval('[data-activ]',e=>e.click());await pause(page);
@@ -1638,7 +1640,9 @@ await test("Training: opens the app, one reminder at most, today's card, weigh-i
   eq(await ev(page,"V.tab"),"train","the app opens on Training");
   eq(await page.$$eval('.hnote',a=>a.length)<=1,true,"one reminder");
   if(!(await page.$('#app .thero2 [data-startday]')))throw new Error("no today card");
-  eq(await page.$$eval('#app .htile',a=>a.map(e=>["weight","steps"].filter(c=>e.classList.contains(c))[0])),["weight","steps"],"weigh-in and steps");
+  await openQuickLog(page);
+  eq(await page.$$eval('#sheet .htile',a=>a.map(e=>["weight","steps"].filter(c=>e.classList.contains(c))[0])),["weight","steps"],"weigh-in and steps");
+  await page.tap('#sheet .x[data-close]');await pause(page,400);
   eq(await page.evaluate(()=>{const g=document.querySelector('.wkr .dbgrid'),kids=[...g.children].filter(e=>!e.classList.contains("dbwk"));
     const lead=kids.findIndex(e=>e.classList.contains("dbday")),d1=new Date(new Date().getFullYear(),new Date().getMonth(),1).getDay()||7;return (d1-lead+7)%7||7;}),6,"Saturday first");
   await tapTab(page,"food");await pause(page);
@@ -3717,6 +3721,7 @@ await test("Phases: block 1 is stabilisation (12–20 reps, slow tempo), block 3
 });
 await test("Cardio zones: Cardio & Sports opens with the stage and zones by feel; the talk test's heart rates make them bands; bad numbers are refused",async page=>{
   await tapTab(page,"train");await pause(page);
+  await openQuickLog(page);
   await page.tap('[data-actsheet]');await pause(page,400);
   const c=await page.textContent('#sheet .zcard');
   if(!/Stage 1/.test(c)||!/Zone 1/.test(c)||!/talk comfortably/.test(c)||!/starting point only/.test(c))throw new Error("card: "+c);
@@ -6056,9 +6061,9 @@ await test("Today card: the top of Training is the one card that leads the day �
   const h=await headOf(page);
   eq(h.lead,"deload-due","the head leads with the lighter week");
   const shape=await page.evaluate(()=>{const app=document.getElementById("app"),kids=[...app.children].filter(e=>e.offsetHeight>0),c=app.querySelector('[data-k="today"]');
-    const order=[".wkr","[data-k=\"today\"]",".htiles",".tquick",".pgc-h",'[data-k="hk:backup"]'].map(s=>{const e=app.querySelector(s);return e?[...app.querySelectorAll("*")].indexOf(e):-1;});
+    const order=[".wkr","[data-k=\"today\"]",".pgc-h",".tquick",'[data-k="hk:backup"]'].map(s=>{const e=app.querySelector(s);return e?[...app.querySelectorAll("*")].indexOf(e):-1;});
     return {first:kids[0].classList.contains("wkr")&&!!kids[0].querySelector(".havatar"),second:kids[1]===c,state:c.dataset.state,name:c.querySelector(".thero2-n").textContent,
-      ex:!!c.querySelector(".tdc-ex"),metaNum:c.querySelectorAll(".thero2-m .num").length,lead:!!c.querySelector('[data-k="lead:deload-due"] [data-deload="start"]'),
+      ex:!!c.querySelector(".training-photo img")&&!!c.querySelector(".training-tools [data-day]"),metaNum:c.querySelectorAll(".thero2-m .num").length,lead:!!c.querySelector('[data-k="lead:deload-due"] [data-deload="start"]'),
       leadBtns:c.querySelectorAll('[data-k="lead:deload-due"] .btn').length,
       outside:[...app.querySelectorAll('.dlcard,[data-deload="start"]')].filter(e=>!c.contains(e)).length+(app.textContent.split("Time for a lighter week").length-1)-(c.textContent.split("Time for a lighter week").length-1),
       sorted:order.every((x,i)=>x>=0&&(i===0||x>order[i-1])),prompts:app.querySelectorAll("[data-prompt]").length};});
@@ -6413,9 +6418,10 @@ await test("Food and training as one plan (WP-5): at 16:30 on a training day Foo
   eq([f.state,f.kinds[0],f.usual],["train","before",18*60+5],"a session planned, 90 minutes before the usual 18:05: before leads");
   const g0=await ev(page,"JSON.stringify(S.goals)");
   await tapTab(page,"train");await pause(page,400);
-  const card=await page.$eval('#app [data-k="today"] .tdc-fuel .tdc-fuel-t',e=>e.textContent);
+  await openQuickLog(page);
+  const card=await page.$eval('#sheet .tdc-fuel .tdc-fuel-t',e=>e.textContent);
   eq(card,"Training at about 18:00\u00a0— water before it; carbs if it's long or hard.","the Today card's food line: the usual 18:05 to the quarter hour, with the textbook's qualifier");
-  await page.tap('#app [data-k="today"] .tdc-fuel');await pause(page,500);
+  await page.tap('#sheet .tdc-fuel');await pause(page,500);
   eq(await ev(page,"V.tab"),"food","its tap opens Food");
   const food=await page.evaluate(()=>{const c=document.querySelector('#app .ffuel[data-k="fuel"]');
     return c&&{h:c.querySelector('.ffuel-h').textContent,p:[...c.querySelectorAll('.ffuel-p')].map(e=>e.textContent),src:!!c.querySelector('.ffuel-src'),
@@ -6437,13 +6443,15 @@ await test("Training's foot (owner, 24 Nov): the day's weigh-in reminder keeps t
 });
 await test("Food on Training is one line that opens Food (owner, 21 Dec), and once opened it is gone from Training for the day",async page=>{
   await tapTab(page,"train");await pause(page,400);
-  const k=await page.$eval('#app [data-k="today"] .tdc-fuel',e=>e.getAttribute("data-foodnote"));
+  await openQuickLog(page);
+  const k=await page.$eval('#sheet .tdc-fuel',e=>e.getAttribute("data-foodnote"));
   if(!k)throw new Error("no food line");
   eq(await page.$$eval('#app [data-k="today"] .tdc-lead[data-k^="lead:kcal"],#app [data-k="today"] [data-pcfix^="kcal"]',a=>a.length),0,"no calorie card on Training");
-  await page.tap('#app [data-k="today"] .tdc-fuel');await pause(page,500);
+  await page.tap('#sheet .tdc-fuel');await pause(page,500);
   eq(await ev(page,"[V.tab,S.prefs.foodSeen.k.includes("+JSON.stringify(k)+")]"),["food",true],"it opens Food, and is kept as seen today");
   await tapTab(page,"train");await pause(page,400);
-  eq(await page.$$eval('#app [data-k="today"] [data-foodnote="'+k+'"]',a=>a.length),0,"gone from Training");
+  await openQuickLog(page);
+  eq(await page.$$eval('#sheet [data-foodnote="'+k+'"]',a=>a.length),0,"gone from Training");
 /* At a set hour on a set training day, as the food tests beside it: run just after
    midnight, nothing is behind yet and the day has no food line to test. */
 },{db:seedFuel(),init:clockAtTime(2026,11,17,16,30)});
@@ -6451,13 +6459,15 @@ await test("The timed food note can be hidden for today (owner, 24 Nov): its × 
   let f=await fuelOf(page);
   eq(f.kinds[0],"before","the before-training note, to begin with");
   await tapTab(page,"train");await pause(page,400);
-  const bx=await page.$eval('#app [data-k="today"] .tdc-fuel-x',b=>{const r=b.getBoundingClientRect();return [r.width,r.height,!!b.closest(".tdc-fuel")];});
+  await openQuickLog(page);
+  const bx=await page.$eval('#sheet .tdc-fuel-x',b=>{const r=b.getBoundingClientRect();return [r.width,r.height,!!b.closest(".tdc-fuel")];});
   eq([bx[0]>=44,bx[1]>=44,bx[2]],[true,true,false],"Training's × is a 44-px button of its own, not inside the line that opens Food");
-  await page.tap('#app [data-k="today"] .tdc-fuel-x');await pause(page,500);
+  await page.tap('#sheet .tdc-fuel-x');await pause(page,500);
   f=await fuelOf(page);
-  const row=await page.$eval('#app [data-k="today"] .tdc-fuelw',e=>[e.dataset.k,!!e.querySelector(".tdc-fuel-x")]);
+  const row=await page.$eval('#sheet .tdc-fuelw',e=>[e.dataset.k,!!e.querySelector(".tdc-fuel-x")]);
   eq([f.kinds,row,await ev(page,"S.fuelHide")],[["behind"],["fuel:behind",false],await page.evaluate(async()=>(await import("/js/util.js")).today())],
     "gone from Training; what is behind for the hour stays, with no × (it is today's food, not a note); kept as today's date");
+  await page.tap('#sheet .x[data-close]');await pause(page,400);
   await page.tap('.toast-undo');await pause(page,500);
   eq((await fuelOf(page)).kinds[0],"before","Undo: back");
   await tapTab(page,"food");await pause(page,400);
@@ -6518,9 +6528,11 @@ await test("Food and training as one plan (WP-5): the ring's caption says the ca
 },{});
 await test("Food and training as one plan (WP-5): in Arabic the fuel card and the Today card's line are translated, right to left, figures in .num",async page=>{
   await tapTab(page,"train");await pause(page,400);
-  const c=await page.$eval('#app [data-k="today"] .tdc-fuel',e=>({t:e.innerText,n:[...e.querySelectorAll('.num')].map(x=>x.textContent),dir:getComputedStyle(e).direction}));
+  await openQuickLog(page);
+  const c=await page.$eval('#sheet .tdc-fuel',e=>({t:e.innerText,n:[...e.querySelectorAll('.num')].map(x=>x.textContent),dir:getComputedStyle(e).direction}));
   if(/[A-Za-z]{2,}/.test(c.t))throw new Error("English on the Today card's food line: "+c.t);
   eq([c.n,c.dir],[["18:00"],"rtl"],"the time in .num, right to left");
+  await page.tap('#sheet .x[data-close]');await pause(page,400);
   await tapTab(page,"food");await pause(page,400);
   const f=await page.$eval('#app .ffuel',e=>({t:e.innerText,h:e.querySelector('.ffuel-h').textContent}));
   if(/[A-Za-z]{2,}/.test(f.t))throw new Error("English in the fuel card: "+f.t);
@@ -7802,6 +7814,7 @@ await test("Warm-up pictures: drills the library shot under another name use its
 });
 await test("Steps: tap the number and type any count (456); Done saves it; the buttons still step by 500",async page=>{
   await tapTab(page,"train");await pause(page);await page.evaluate(()=>window.scrollTo(0,0));
+  await openQuickLog(page);
   await page.$eval('.htile.steps',e=>e.click());await pause(page,400);
   /* The app's keypad types it on a touch screen (20 Dec): marked for it from the start, whole numbers. */
   eq(await page.$eval('#in_st',e=>[e.getAttribute("data-type"),e.getAttribute("data-im"),e.inputMode]),["number","numeric","none"],"a number field for the app's keypad, whole numbers");
@@ -7809,6 +7822,7 @@ await test("Steps: tap the number and type any count (456); Done saves it; the b
   await page.keyboard.type("456");await pause(page,100);
   await page.keyboard.press("Enter");await pause(page,400);
   eq(await page.evaluate(async()=>{const m=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V,u=await import("/js/util.js");return [!!V.sheet,(m.S.days[u.today()]||{}).steps];}),[false,456],"saved as typed, the sheet closed");
+  await openQuickLog(page);
   await page.$eval('.htile.steps',e=>e.click());await pause(page,400);
   eq(await page.$eval('#in_st',e=>e.value),"456","the field opens on today's count");
   await page.tap('.stfield [data-d="500"]');await pause(page,200);
@@ -8574,12 +8588,14 @@ await test("Food: in the morning nothing is behind yet; with water short in the 
    The only way in is Log cardio: pick an outdoor activity, then "Track it live". */
 async function liveStart(page,act){
   await tapTab(page,"train");await pause(page);
+  await openQuickLog(page);
   await page.tap('[data-actsheet]');await pause(page);
   await page.tap('#sheet [data-quickact="'+act+'"]');await pause(page,500);
   await page.tap('#sheet [data-confirmok]');await pause(page,700);}
 await test("Live tracking: no Running mode button on Training; Log cardio is the way in, for every outdoor activity",async page=>{
   await tapTab(page,"train");await pause(page);
   eq(await page.$$eval('#app [data-run]',a=>a.length),0,"no tile on Training");
+  await openQuickLog(page);
   await page.tap('[data-actsheet]');await pause(page);
   eq(await page.$$eval('#sheet .actbtn.live',a=>a.map(e=>[e.dataset.quickact,e.querySelector("span").textContent,!!e.querySelector(".actbtn-gps")])),
     [["Running","Running, outdoor",true],["Walking","Walking, outdoor",true],["Hiking","Hiking",true],["Cycling","Cycling, outdoor",true],
@@ -8698,6 +8714,7 @@ await test("Sheets (owner, 20 Dec, the colour system): a sheet is the theme's ra
 });
 await test("Training: steps sit in a ring that fills to the goal, and say so when it is met",async page=>{
   await tapTab(page,"train");await pause(page);
+  await openQuickLog(page);
   const ring=()=>page.$eval('.htile.steps',e=>{const a=e.querySelector('.htile-ring .a');return {arc:a?a.getAttribute("stroke-dasharray"):null,met:!!e.querySelector('.htile-met'),label:e.getAttribute("aria-label")};});
   let r=await ring();
   eq([r.arc,r.met],["44 100",false],"4,000 of 9,000: 44%");
@@ -8957,8 +8974,10 @@ await test("Cardio & Sports: every activity has its own icon, and Cycling is off
 });
 await test("A weight change says its period the same way on Training, Overview and Body",async page=>{
   await tapTab(page,"train");await pause(page);
+  await openQuickLog(page);
   const tr=await page.$eval('[data-sheet="weigh"]',e=>e.innerText);
   if(!/kg in \d+ days/.test(tr))throw new Error("Training: "+tr);
+  await page.tap('#sheet .x[data-close]');await pause(page,400);
   await tapTab(page,"progress");await pause(page,300);
   const ov=await page.$eval(".pghero .pgd",e=>e.textContent);
   if(!/kg in \d+ days$/.test(ov))throw new Error("Overview: "+ov);
@@ -9750,3 +9769,10 @@ await test("BUNYAN 4.01 library: muscle role, grid/list, back and reset use the 
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);
+
+async function openQuickLog(page){
+  await page.locator('#app [data-sheet="quicklog"]').scrollIntoViewIfNeeded();
+  await page.locator('#app [data-sheet="quicklog"]').evaluate(e=>e.scrollIntoView({block:"center"}));
+  await pause(page,350);
+  await page.tap('#app [data-sheet="quicklog"]');await pause(page,400);
+}

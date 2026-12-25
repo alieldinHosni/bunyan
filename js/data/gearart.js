@@ -53,3 +53,19 @@ function dayObjects(days){
 }
 
 export {dayObjects};
+
+/* First exposure follows the lead lift. Rotate only after completing this
+   day, never on refresh, a language change or a trip to another tab. */
+export function trainingCover(day,sessions,iso){
+  const pool=[];
+  function add(id){if(!pool.includes(id))pool.push(id);}
+  for(const lift of day.ex){
+    const key=equipment(lift.name);
+    if(key==="bench")add("focus");
+    if(key==="barbell"||key==="bench")add("bar");
+    if(key==="dumbbells")add("bells");
+  }
+  add("focus");
+  const count=sessions.filter(s=>s.dayId===day.id&&s.date<iso).length;
+  return pool[count%pool.length];
+}

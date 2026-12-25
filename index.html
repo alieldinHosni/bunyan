@@ -7603,6 +7603,29 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .wfin-det .srow-v{color:var(--sub);font-weight:600}
 /* A sheet's tabbed pane, swiped (js/ui/paneswipe.js): it moves sideways only. */
 .swpane{touch-action:pan-y;will-change:transform;min-height:55vh}
+
+/* Training. Fade the entire photograph and its scrim together into the actual theme. */
+#app .training-cover{--photo-text:rgb(255 255 255);background:none;box-shadow:none;border:0;border-radius:0;padding:0;gap:var(--s2);overflow:visible}
+.training-scene{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;
+  min-height:clamp(232px,38svh,380px);padding:var(--s6) 0 max(48px,7svh);color:var(--photo-text)}
+.training-photo{position:absolute;inset:0 calc(-1 * var(--s4));z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent,black 16%,black 83%,transparent);
+  mask-image:linear-gradient(transparent,black 16%,black 83%,transparent)}
+.training-photo img,.training-photo:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 23%}
+.training-photo:after{content:"";background:linear-gradient(0deg,rgba(3,7,16,.96),rgba(3,7,16,.68) 40%,transparent 72%),linear-gradient(90deg,rgba(3,7,16,.78),transparent 85%)}
+[dir=rtl] .training-photo{transform:scaleX(-1)}
+#app .training-scene .klabel,#app .training-scene .thero2-m,#app .training-scene .thero2-n{color:inherit}
+#app .training-scene .thero2-n{font-size:clamp(30px,9vw,42px);margin:var(--s2) 0;line-height:1.18;text-transform:uppercase}
+.training-cover [data-startday]{min-height:56px}
+.training-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+#app .training-tools button{background:none;border:0;padding:0;color:var(--strong);font:inherit;font-size:14px;font-weight:700;min-height:var(--hit);min-width:var(--hit);white-space:normal}
+.training-tools .thero2-swap:before,.training-tools .thero2-swap svg{display:none}
+#app .training-program,#app .training-row{border:0;box-shadow:none;background:none;margin:0;padding:0;border-radius:0}
+#app .training-program{border-top:1px solid var(--border);margin-top:var(--s3)}
+#app .training-row{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:var(--s4);width:100%;min-height:60px;color:var(--text);font-size:16px;font-weight:650;text-align:start}
+.training-row svg,.quick-activity svg{width:22px;height:22px;stroke:var(--strong);stroke-width:2;stroke-linecap:round;fill:none}
+.quick-activity{justify-content:flex-start;margin-top:var(--s4)}
+.quick-activity .ico,.training-row .ico{margin-inline-start:auto;color:var(--sub)}
 </style>
 </head>
 <body>
