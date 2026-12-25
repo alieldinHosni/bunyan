@@ -6237,8 +6237,10 @@ await test("WP-3 workout page: the first set of a barbell lift leaves Log set at
     return [art.dataset.exdetail===n.dataset.exdetail,art.querySelector(".day-object").style.backgroundImage.includes("bench.webp"),
       !!st.querySelector("[data-swap]"),!!document.querySelector(".wsr.on #in_w"),!!document.querySelector(".wsr.on #in_r")];}),
     [true,true,true,true,true],"matched bench, swap and both inputs on the current row");
-  /* One line under the numbers: the plates. Recommended and last time are gone from the card. */
-  eq(await page.evaluate(()=>[...document.querySelector(".wsc").children].map(c=>c.className.split(" ")[0])),["sc-top","sc-g","sc-pl"],"the card: Suggested, the numbers, the plates");
+  /* Keep plate details one tap away without pushing the third set behind the dock. */
+  eq(await page.evaluate(()=>[...document.querySelector(".wsc").children].map(c=>c.className.split(" ")[0])),["sc-top","sc-g"],"the card: Suggested and the numbers");
+  eq(await page.evaluate(()=>{const pl=document.querySelector(".lift-links #scPl"),dock=document.querySelector(".lift-dock");
+    return !!pl&&pl.getBoundingClientRect().bottom<=dock.getBoundingClientRect().top;}),true,"plates visible below all three sets");
   await page.setViewportSize({width:375,height:667});await pause(page,400);
   const b=await wp3Layout(page);
   eq([b.y,b.log[0]>=0&&b.log[1]<=b.H],[0,true],"at 375 × 667 Log set is whole without scrolling");

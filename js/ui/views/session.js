@@ -295,7 +295,7 @@ function vSetCard(e,row,rows,o){
   h+='</div>';
   /* The plates, without opening anything (owner, 27 Oct): a barbell's total read as the
      bar and what goes on each side. A tap opens the plates sheet to change the bar. */
-  h+=platesBtn(e,row,timed);
+  if(timed||loaded)h+=platesBtn(e,row,timed);
   /* How hard a set was is asked once it is done, about that set (vRpeAsk), not here
      before it (owner, 27 Oct: asked ahead, the answer went to the wrong set). Under the
      numbers, one line only (WP-3): the plates above, for a barbell; else nothing. The
@@ -456,7 +456,7 @@ function vHistory(e,plan,cur,timed,p,sheet,fields){
        :'<span class="wtick '+(now?'cur':'off')+'" aria-hidden="true"></span>')
      +'</div>';});
   /* One more set, under the sets it adds to. */
-  return h+'<div class="lift-links"><button class="wsl-add" data-k="addrow" data-addrow="1">'+IC.plus+'<span>'+t("Add a set")+'</span></button>'+viewChip("list")+'</div></div>';}
+  return h+'<div class="lift-links"><button class="wsl-add" data-k="addrow" data-addrow="1">'+IC.plus+'<span>'+t("Add a set")+'</span></button>'+(sheet&&plan[cur]?platesBtn(e,plan[cur],false):"")+viewChip("list")+'</div></div>';}
 
 /* What is said before the day's first set: a low day, the plan's notes. */
 function dayTop(a,doneAll){
