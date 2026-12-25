@@ -14,7 +14,7 @@
    the meals with their foods and grams (each food carries its own nutrition, so the
    receiver needs nothing else). Never the sender's log, weight, targets or profile. */
 import {EQUIP, EXDB, MUSCLES} from "../data/exercises.js";
-import {coverOf, coverOk} from "./cover.js";
+import {coverOf, coverOk} from "../data/gearart.js";
 
 var TAG=/BNY([01])\.([A-Za-z0-9_-]{8,})/;
 var MAXLEN=60000;

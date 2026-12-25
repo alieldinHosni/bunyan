@@ -1,4 +1,4 @@
-import {COVERS, coverOf, coverOk} from "../cover.js";
+import {COVERS, coverOf, coverOk} from "../../data/gearart.js";
 import {cleanPlan, packPlan} from "../planshare.js";
 import {copyProgram, normProg} from "../../schema.js";
 import {PRESETS} from "../../data/splits.js";

@@ -87,7 +87,7 @@ function getPhoto(pid,id,cb){
     req.onsuccess=function(){cb(req.result||null);};
     req.onerror=function(){cb(null);};});
 }
-/* Where a profile's own program covers are kept (js/engine/cover.js "own:<id>"): the same
+/* Where a profile's own program covers are kept (js/data/gearart.js "own:<id>"): the same
    store under a name of its own, so a cover never turns up among the progress photos, not
    even in an older version of the app. Use it as the pid of putPhoto, getPhoto, delPhoto. */
 function coverPid(pid){return pid+"|cover";}
