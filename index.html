@@ -5354,6 +5354,42 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1,.h2,.h3,.dsk){animation:none}
 /* Food. Today's loaf and frond sit at the header's far edge, clear of the title. */
 .fthead{position:relative;isolation:isolate}
+/* Food Today. Keep the date, meal actions and water in normal flow. */
+.fthead .dnav-card:not(.open){background:none;border:0;box-shadow:none;padding:0}
+.fthead .dnav-card.now .dnav-s,.fthead .dnav-d>svg,.fthead .dnav-c{display:none}
+.fthead .phead-t{font-size:26px}
+.fthead .fsum{display:block;padding:var(--s4);overflow:hidden;border:0;box-shadow:none}
+.food-energy{position:relative;min-height:76px;padding-inline-end:37%;color:var(--sub);font-size:13px}
+.food-energy .fring2-g{color:inherit;font-size:inherit}
+.food-energy .fring2-n{font-size:clamp(30px,10vw,40px);color:var(--text);margin-inline-end:var(--s1)}
+.food-energy .fleft{font-size:15px;margin-bottom:var(--s1)}
+.food-energy .fthead-art{z-index:auto;inset-inline-end:-10px;top:-14px;width:43%;opacity:1;color:var(--accentHi);background:radial-gradient(ellipse 40% 23% at 43% 62%,color-mix(in srgb,var(--gold) 33%,transparent),transparent)}
+.food-energy .art .c,.food-energy .art .b:nth-child(2){stroke:color-mix(in srgb,var(--gold),var(--text))}
+.food-energy .art .e{fill:var(--gold)}
+.day-energy{margin:var(--s3) auto}
+.fthead .fmac2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.fthead .fmac2-v{font-size:14px;white-space:normal}
+.fthead .fmac2-b{background:var(--border)}
+.fthead .fadd{margin:0;min-height:54px;flex-wrap:wrap;overflow-wrap:anywhere}
+.fthead .fmt{display:block;margin:0}
+.meal-line{display:flex;align-items:center;gap:var(--s1)}
+.meal-line .fmt-c{flex:1;flex-direction:row;min-height:50px;text-align:start;gap:var(--s2);background:none;box-shadow:none;border:none;padding:0}
+.meal-line .fmt-n{flex:1;white-space:normal;overflow-wrap:anywhere;font-size:15px}
+.meal-line .fmt-k,.meal-line .fmt-plan{position:static;background:none;width:auto;height:auto;border:none;color:var(--sub);font-size:13px}
+.meal-line .fmt-p{width:48px;height:36px;flex:none}
+.meal-line .fmt-i{color:var(--accentHi)}
+.meal-line:nth-child(-n+2) .fmt-i{color:color-mix(in srgb,var(--gold),var(--text))}
+.meal-line .fmt-i svg{width:21px;height:21px}
+.meal-plus,.fthead .fwater-add{display:grid;place-items:center;width:var(--hit);height:var(--hit);background:none;color:var(--accentHi);border:0;padding:0}
+.fthead .fwater{display:grid;grid-template-columns:46px 1fr var(--hit);align-items:center;column-gap:var(--s2);border:0;border-top:1px solid var(--border);border-radius:0;box-shadow:none;background:none;padding:var(--s3) 0}
+.fthead .fwater-top,.fthead .fwater-r{display:contents}
+.fthead .fwater-art{grid-row:1/3;width:40px;height:64px}
+.fthead .fwater-h{flex-direction:row;align-items:center;flex-wrap:wrap;align-self:end}
+.fthead .fwater-big b,.fthead .fwater-big span{font-size:14px;color:var(--sub)}
+.fthead .fwater-c,.fthead .ico-drop{display:none}
+.fthead .fglasses{grid-column:2/4;grid-row:2}
+.fthead .fglass i{clip-path:none;border-radius:var(--rpill);height:6px}
+.fthead .fwater-add{grid-column:3;grid-row:1}
 .fthead-art{position:absolute;z-index:-1;inset-inline-end:-6px;top:-10px;width:118px;height:auto;opacity:.75}
 [dir="rtl"] .fthead-art{transform:scaleX(-1)}
 /* The water's strands, the day's share bright. */

@@ -8586,7 +8586,7 @@ await test("Food: in the evening with protein short, the body says so, lights pr
   await tapTab(page,"food");await pause(page,400);
   eq(await page.$eval('.fbody-h',e=>e.textContent),"Your body needs more protein.","the headline");
   /* One slim card under the day's numbers, no figure repeating them (owner, 3 Nov). */
-  eq(await page.evaluate(()=>[!document.querySelector('.fbody-d,.fbn'),!!document.querySelector('.fsum + .fneed'),!!document.querySelector('.fneed .fneed-i.f-p')]),[true,true,true],"protein, in one card right under the summary; no figure");
+  eq(await page.evaluate(()=>[!document.querySelector('.fbody-d,.fbn'),!!document.querySelector('.fsum ~ .fadd ~ .fmt ~ .fwater + .fneed'),!!document.querySelector('.fneed .fneed-i.f-p')]),[true,true,true],"protein, in one card right under the summary; no figure");
   eq(await page.$eval('.fbody-pill',e=>e.textContent),"+100 g to go","what is left, to the nearest 5 g");
   eq(await page.$$eval('.fsug-t',a=>a.length),3,"three foods");
   const before=await ev(page,"Object.values(S.days[Object.keys(S.days).sort().pop()].meals).reduce((n,m)=>n+(m.items||[]).length,0)");

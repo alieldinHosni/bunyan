@@ -107,9 +107,8 @@ function vFood(){
   var sub=foodSub();if(sub!=null)return sub;
   if(V.fplan)return vFoodPlan();
   if(V.meal)return vMeal(dsel,V.meal);
-  /* The drawing is the page's: a baladi loaf and a palm frond at the header's edge. */
-  var h=phead(t("Food"),[],{k:"phead-food",cls:"fthead",art:art("loaf",{cls:"fthead-art"})});
-  return h+vFoodToday(dsel);}
+  return '<div class="fthead">'+phead(t("Food"),[],{k:"phead-food",art:
+    '<button class="tlink fpc" data-fplan="plan">'+esc(t("Meal plan"))+'</button>'})+vFoodToday(dsel)+'</div>';}
 /* ---- Food's plan page ---------------------------------------------------------------
    Where eating is planned: the day's meal plan and the daily targets, two tabs swiped
    between (owner, 3 Nov: "some of the tabs logically don't make sense" — My foods is a
@@ -143,7 +142,7 @@ function foodPlanCard(){
      fat, its calories under it. */
   var plates=planned?'<span class="fpc-pl" aria-hidden="true">'+sl.slice(0,5).map(function(x){var tt=sumNutrition(x.plan);
       return '<span class="fpc-p"><span class="fmt-p">'+plateSvg(tt).svg+'</span><small class="num">'+fmtN(Math.round(tt.kcal))+'</small></span>';}).join("")+'</span>':'';
-  return '<button class="pgc pgc-h fpc" data-fplan="plan"><span class="pgc-t"><span class="klabel">'+esc(t("Your plan"))+'</span>'
+  return '<button class="pgc pgc-h plan-preview" data-fplan="plan"><span class="pgc-t"><span class="klabel">'+esc(t("Your plan"))+'</span>'
    +'<b>'+esc(planned?t(planned===1?"1 meal planned":"{n} meals planned").replace("{n}",planned):t("No meal plan yet"))+'</b>'
    +'<span class="pgc-s">'+esc(t("{k} kcal · {p} g protein a day").replace("{k}",fmtN(Math.round(num(g.kcal)))).replace("{p}",Math.round(num(g.p))))+'</span>'+plates+'</span>'
    +'<span class="pgc-go">'+esc(t("Plan"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button>';}
@@ -174,59 +173,44 @@ function vFoodToday(dsel){
   /* The same navigator Progress and Train use — js/ui/datebar.js. */
   var h=dateBar({date:dsel,open:V.fcal,monthOffset:V.cal});
 
-  /* ---- the day at a glance: the ring beside the three macros, as the frame has it */
-  var pct=g.kcal?e.kcal/g.kcal:0, over=e.kcal>g.kcal, diff=Math.abs(g.kcal-e.kcal);
-  h+='<div class="fsum"><div class="fring2" role="img" aria-label="'
-   +esc(fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+" — "+Math.round(pct*100)+"%, "+fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'">'
-   +heroRing(pct,e)
-   +'<span class="fring2-n" data-k="kcal" data-count-to="'+e.kcal+'">'+fmtN(e.kcal)+'</span>'
-   +'<span class="fring2-u">'+esc(t("kcal"))+'</span>'
-   +'<span class="fring2-g">'+esc(t("of")+" "+fmtN(g.kcal))+'</span></div>'
-   +'<div class="fmac2">'
+  var over=e.kcal>g.kcal,diff=Math.abs(g.kcal-e.kcal);
+  var detail=art("loaf",{cls:"fthead-art",extra:
+    '<ellipse cx="88" cy="108" rx="82" ry="14" fill="none" stroke="currentColor"/>'+
+    '<path stroke="currentColor" fill="none" d="M23 104Q26 118 90 117T151 102M39 103l3-5m4 5 3-5m4 4 3-5m4 4 3-5m5 5 3-5m5 4 3-5m5 5 3-5m5 5 3-5m5 5 3-5m5 6 3-5m5 6 3-5m5 6 3-5"/>'});
+  h+='<div class="fsum"><div class="food-energy">'+detail+'<div class="fleft'+(over?' over':'')+'">'
+    +'<b class="fring2-n num" data-k="kcal" data-count-to="'+diff+'">'+fmtN(diff)+'</b> '+esc(t(over?"kcal over":"kcal left"))+'</div>'
+    +'<span class="num">'+fmtN(e.kcal)+'</span> <span class="fring2-g">'+esc(t("of")+" "+fmtN(g.kcal))+'</span> '+esc(t("kcal"))+'</div>'
+    +'<div class="fmac2">'
    +[["p",t("Protein"),e.p,g.p],["c",t("Carbs"),e.c,g.c],["f",t("Fat"),e.f,g.f]].map(function(m){
       var mp=m[3]?Math.round(m[2]/m[3]*100):0;
-      return '<div class="fmac2-r '+m[0]+'"><div class="fmac2-h"><span class="fmac2-k"><i aria-hidden="true"></i>'+esc(m[1])+'</span>'
-       +'<span class="fmac2-p">'+mp+'%</span></div>'
-       /* In Arabic the unit once, after the target: "0 / 150 جم". Two Arabic words in the
-          left-to-right figure would pull "/ 150" between them and reverse it. */
-       +'<div class="fmac2-v">'+m[2]+(tu("g")==="g"?"g":"")+' <span>/ '+m[3]+tu(" g")+'</span></div>'
+      return '<div class="fmac2-r '+m[0]+'"><div class="fmac2-h"><span class="fmac2-k">'+esc(m[1])+'</span></div>'
+       +'<div class="fmac2-v num">'+m[2]+' / '+m[3]+tu(" g")+'</div>'
        +'<div class="fmac2-b" aria-hidden="true"><i style="width:'+Math.min(100,mp)+'%"></i></div></div>';}).join("")
-   +'<div class="fleft'+(over?' over':'')+'">'+esc(fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'</div>'
    +'</div>'+ringSig()+'</div>';
+  var plain=simple(),ids=dayMeals(dsel),next=nextMeal(dsel),current=mealSlots().length;
+  h+='<button class="btn fadd" data-addfood="'+esc(next)+'">'
+   +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>'
+   +esc(t("Add Food"))+' <span class="fadd-m">· '+esc(mealName(next))+'</span></button>';
 
-  /* ---- the day's meals as tiles: a logged one is ticked and opens the meal, an empty
-     one adds to it — or, when it has a plan, opens it so the plan is one tap away.
-     Nothing is marked "Now": the day is the user's, not the clock's. */
-  /* ---- what is behind for the time of day, right under the day's numbers, today only
-     (js/ui/bodyneeds.js): one slim card, or none. */
-  /* Simple mode: no notes about the time of day. The meal plan and its card stay: they
-     are the person's own plan, not a suggestion (owner, 25 Nov). */
-  var plain=simple();
-  if(dsel===today()&&!plain)h+=bodyNeeds(e);
-  var ids=dayMeals(dsel),next=nextMeal(dsel),n=ids.length;
-  h+='<div class="tsec"><h2 class="tsec-h">'+t(dsel===today()?"Today's meals":"Meals")+'</h2>'
-   +'<button class="tlink" data-openday="'+dsel+'">'+t("Day details")+'</button></div>';
-  h+='<div class="fmt" style="--cols:'+(n<=4?n:n<=6?3:4)+'">';
-  ids.forEach(function(id){
+  h+='<div class="tsec"><h2 class="tsec-h">'+t("Meals")+'</h2>'
+   +'<button class="tlink" data-openday="'+dsel+'">'+t("Day details")+'</button></div><div class="fmt">';
+  ids.forEach(function(id,index){
+    if(index===current)h+='<h3 class="tsec-h">'+esc(t("Earlier meal list"))+'</h3>';
     var items=((r.meals[id]||{}).items)||[],tot=sumNutrition(items),done=items.length>0,plan=planOf(id).length>0;
-    h+='<button class="fmt-c'+(done?' done':'')+'" '
+    h+='<div class="meal-line"><button class="fmt-c'+(done?' done':'')+'" '
      +(done||plan?'data-meal="'+esc(id)+'"':'data-addfood="'+esc(id)+'"')
      +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+""+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
      +mealPlate(id,tot)
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
-     +'<span class="fmt-k">'+fmtN(tot.kcal)+tu(" kcal")+'</span>'
-     +(!done&&plan?'<span class="fmt-plan" aria-hidden="true"></span>':'')
-     +(done?'<span class="fmt-ok" aria-hidden="true">'+TICK+'</span>':'')+'</button>';});
+     +(done?'<span class="fmt-k">'+fmtN(tot.kcal)+tu(" kcal")+'</span>':'')
+     +(!done&&plan?'<span class="fmt-plan">'+esc(t("planned"))+'</span>':'')
+     +(done||plan?'<i class="ico ico-chev" aria-hidden="true"></i>':'')+'</button>'
+     +'<button class="meal-plus" data-addfood="'+esc(id)+'" aria-label="'+esc(t("Add Food")+" · "+mealName(id))+'"><i class="ico ico-plus"></i></button></div>';});
   h+='</div>';
 
   /* The coach's meal plan, one tap into the meals not logged yet today. */
   if(dsel===today()&&ids.some(function(id){return planOf(id).length&&!(((r.meals[id]||{}).items)||[]).length;}))
     h+='<button class="btn g flogplan" data-logday="1">'+esc(t("Log today's plan"))+'</button>';
-  /* In the page, not floating: the dock is the one floating control. */
-  h+='<button class="btn fadd" data-addfood="'+esc(next)+'">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>'
-   +esc(t("Add Food"))+' <span class="fadd-m">· '+esc(mealName(next))+'</span></button>';
-
   /* ---- water */
   var unit=glassUnit(g.water),ng=Math.max(1,Math.round(g.water/unit)),
       done=Math.min(ng,Math.floor(r.water/unit));
@@ -248,10 +232,11 @@ function vFoodToday(dsel){
    +' aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'
    +'<i class="ico ico-plus"></i></button>')+'</div>'
    +'</div>';
+  if(dsel===today()&&!plain)h+=bodyNeeds(e);
   /* Food only: weight, steps and the day's one reminder live here, as Training has them (3.92). */
   if(!usesTrain()&&dsel===today())h+=bodyTiles();
   /* The way into planning, last: the day itself first (owner, 4 Nov). */
-  h+=foodPlanCard();
+  if(mealSlots().some(function(x){return (x.plan||[]).length;}))h+=foodPlanCard();
   if(!usesTrain()&&dsel===today()&&!plain)h+=houseCard(todayPlan().house);
   return h;}
 
@@ -719,4 +704,4 @@ function vPlanFood(){
 /* A meal the plan numbered keeps its number: a plan's Meal 3 after its snack is still
    Meal 3, not the fourth meal of the day. */
 
-export {foodSub, glassUnit, MICON, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};
+export {heroRing, foodSub, glassUnit, MICON, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};

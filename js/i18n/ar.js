@@ -3962,4 +3962,5 @@ AR["Live stats"]="إحصائيات مباشرة";AR["In this workout"]="في ه�
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */
 for(var fk in FAQ_AR)if(!(fk in AR))AR[fk]=FAQ_AR[fk];
+AR["Earlier meal list"]="وجبات من القائمة السابقة";
 export {AR};

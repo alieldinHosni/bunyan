@@ -39,7 +39,7 @@ import {CUES, GRIPSVG, mistakesFor, progressBar, seg, sparkline, stepperInput, V
 import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
-import {vImportSheet, vPlanFood, vPutMeal} from "./views/food.js";
+import {heroRing, vImportSheet, vPlanFood, vPutMeal} from "./views/food.js";
 import {est, lineChart, vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
 import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
@@ -731,6 +731,8 @@ function vSheet(){
     /* One day at a glance, in the same order as the tabs: food, then training. */
     b='<div class="se-top"><span class="se-k">'+t("Day details")+'</span><h2>'+pretty(dv)+'</h2></div>';
     if(usesFood()){
+    b+='<div class="fring2 day-energy" aria-hidden="true">'+heroRing(S.goals.kcal?et.kcal/S.goals.kcal:0,et)
+      +'<b class="fring2-n">'+fmtN(et.kcal)+'</b><span class="fring2-g">'+esc(t("of")+" "+fmtN(S.goals.kcal))+'</span></div>';
     b+='<div class="wc2-stats dv-stats">'
      +'<div><b>'+fmtN(et.kcal||0)+'</b><span>'+esc(t("kcal"))+'</span></div>'
      +'<div><b>'+(et.p||0)+'<small>'+esc(tu("g"))+'</small></b><span>'+t("Protein")+'</span></div>'
