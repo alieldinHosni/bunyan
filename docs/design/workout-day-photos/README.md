@@ -15,3 +15,7 @@ The Food library uses single-item photos keyed to the 568 built-in food IDs in t
 ## Athlete continuity
 
 All selectable workout photos must depict the same male Bunyan athlete, matching the saved face, glasses, beard and hair. Compare each candidate against the original athlete reference and reject identity drift. Use a separate photo for each training day, with the exercise and equipment matched to that slot. Keep the source reference outside the repository.
+
+## Workout photo acceptance
+
+Full Body A, B and C are remade from wide landscape originals and exported at 1080 × 720. Use this 3:2 format for remaining workout days. Keep the head, both sides of the load and the equipment needed to identify the movement comfortably inside the final WebP. Check face, grip, pose and equipment at full size. Keep the same athlete identity with natural expressions, and use credible, naturally lit gym settings. Existing photos outside Full Body can have earlier dimensions.
