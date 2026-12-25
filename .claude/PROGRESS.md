@@ -1,3 +1,14 @@
+# BUNYAN 4.21 — 95 more foods — 26 December 2026
+
+The owner asked for more foods, Egyptian, Arab and from other kitchens. ChatGPT gave 93 with
+their sources (#313, docs/design/new-foods.json); each was checked here. 71 match USDA's own
+files figure for figure; three it had left out were found there (harankash, semsemeya, tomeya). 21 are from the UK, Indian, Japanese and West African tables or a USDA recipe, not
+opened from here (docs/FOOD-SOURCES.md says which). Left out: oat bran
+(its official calories are far from its own macros) and shaomai, whose table entry is a pork
+one. Servings are the tables' own weights in the app's words. What each holds was gone through
+by hand for allergies and diets (mealplan.js ALSO): by id alone, clams were not shellfish and pad
+thai had no peanuts. 663 foods. About 100 regional dishes had no reliable source and are not in.
+
 # BUNYAN 4.20 — the list opens in one movement — 26 December 2026
 
 The owner: "The animation here is great, but make it more stable, I need smooth motion, not

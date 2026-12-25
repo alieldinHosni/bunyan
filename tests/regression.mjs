@@ -3748,6 +3748,15 @@ await test("Covers: one of the app's pictures or your own photo, chosen while ma
   await coach(page,"train","program");await page.tap('[data-sheet="planmore"]');await pause(page,500);await page.tap('#sheet [data-covpick]');await pause(page,500);await page.tap('#sheet [data-cover="auto"]');await pause(page,600);
   eq([await ev(page,"S.programs.find(p=>p.id===S.activeProgram).cover||null"),await page.evaluate(async id=>{const m=await import("/js/photostore.js");return new Promise(r=>m.getPhoto(m.coverPid("me"),id,x=>r(!!x)));},own.slice(4))],[null,false],"Automatic again; the photo is not left behind");
 });
+await test("New foods (owner, 26 Dec: Egypt, Arab countries, other kitchens): found by their Arabic and English names, logged by a usual serving, their calories what their protein, carbs and fat come to, no id twice; what they hold is known, so an allergy keeps them out",async page=>{
+  const r=await page.evaluate(async want=>{const N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js");await new Promise(r=>N.loadFoods(r));const D=N.FOODDB,find=q=>(N.searchFoods(q,5)[0]||{f:{}}).f.id;
+    const al=["dairy","eggs","gluten","nuts","peanuts","sesame","soy","shellfish"],nw=D.slice(568);
+    return {n:D.length,once:new Set(D.map(f=>f.id)).size===D.length,off:nw.filter(f=>Math.abs(f.kcal-4*f.p-4*f.c-9*f.f)>Math.max(15,.2*f.kcal)).map(f=>f.id),
+      whole:nw.filter(f=>!f.s.length||f.s.some(s=>!(s[1]>0))||!f.a.some(a=>/[\u0600-\u06FF]/.test(a))||f.p+f.c+f.f>101).map(f=>f.id),
+      q:[find("حرنكش"),find("semsemeya"),find("tzatziki"),find("كرشة")],
+      holds:Object.keys(want).filter(id=>JSON.stringify(al.filter(k=>!M.allowed(N.foodById(id),{avoid:[k]})))!==JSON.stringify(al.filter(k=>want[id].includes(k))))};},{"pad_thai": ["eggs", "gluten", "peanuts", "shellfish", "soy"], "clams_gandofli": ["shellfish"], "tiramisu": ["dairy", "eggs", "gluten", "nuts"], "mixed_nuts": ["nuts", "peanuts"], "tzatziki": ["dairy"], "white_chocolate": ["dairy", "nuts", "soy"], "paneer": ["dairy"], "lentils_dry": []});
+  eq(r,{n:663,once:true,off:[],whole:[],q:["harankash","semsemeya","tzatziki","tripe_kersha"],holds:[]});
+});
 await test("Food photos (owner, 25 Dec): a food with one shows it in Add food, on the plate and in its meal, before the food list is read too; the rest keep an icon; every photo is there and saved for offline",async page=>{
   const G=await page.evaluate(async()=>{const g=await import("/js/data/foodicons.js"),sw=await (await fetch("/sw.js")).text(),ids=(await (await fetch("/foods.json")).json()).foods.map(f=>f.id);
     const own=Object.keys(g.FOOD_PHOTOS),files=[...new Set(own.map(k=>g.FOOD_PHOTOS[k]))].flatMap(k=>["./img/food/"+k+"-s.webp","./img/food/"+k+"-l.webp"]);

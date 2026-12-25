@@ -1,0 +1,255 @@
+# Food photos still to make
+
+Exact file names. Save each as `img/photos/foods/<name>.webp`, 720 x 720. Raw or dry foods must look raw or dry, cooked foods cooked.
+
+## 1. Common foods
+
+- `chicken_whole_roast`: Roast Chicken
+- `chicken_liver`: Chicken Liver
+- `chicken_mince`: Minced Chicken
+- `chicken_shish`: Chicken Shish Tawook
+- `beef_lean_ck`: Lean Beef, Cooked
+- `beef_liver`: Beef Liver
+- `lamb_ck`: Lamb, Cooked
+- `lamb_chop`: Lamb Chops
+- `sausage_beef`: Beef Sausage
+- `sujuk`: Sujuk
+- `basterma`: Basterma
+- `luncheon_meat`: Luncheon Meat
+- `hot_dog`: Hot Dog Sausage
+- `kebab`: Kebab
+- `shawarma_beef`: Beef Shawarma
+- `hawawshi`: Hawawshi
+- `kebda_eskandarani`: Alexandrian Liver
+- `fatta`: Fatta with Meat
+- `mahshi_kromb`: Stuffed Cabbage
+- `mahshi_kousa`: Stuffed Courgette
+- `mahshi_felfel`: Stuffed Peppers
+- `bamia_meat`: Okra Stew with Meat
+- `moussaka_eg`: Egyptian Moussaka
+- `mandi`: Chicken Mandi
+- `kabsa`: Kabsa
+- `sardine`: Sardines
+- `tuna_sandwich`: Tuna Sandwich
+- `calamari`: Calamari, Fried
+- `fish_fried`: Fried Fish
+- `egg_white_ck`: Egg Whites, Cooked
+- `egg_yolk`: Egg Yolk
+- `egg_sandwich`: Egg Sandwich
+- `milk_powder`: Milk Powder
+- `laban_rayeb`: Laban Rayeb, Fermented Milk
+- `yogurt_fruit`: Fruit Yogurt
+- `kiri`: Spreadable Cheese Triangle
+- `istanbouli`: Istanbouli Cheese
+- `gouda`: Gouda
+- `processed_cheese`: Processed Cheese Slice
+- `ghee`: Ghee
+- `eshta`: Eshta, Clotted Cream
+- `fino`: Fino Roll
+- `croissant`: Croissant
+- `bagel_plain`: Bagel
+- `burger_bun`: Burger Bun
+- `tortilla`: Tortilla Wrap
+- `rusk`: Rusk
+- `crackers`: Crackers
+- `rice_basmati`: Basmati Rice, Cooked
+- `rice_with_vermicelli`: Rice with Vermicelli
+- `freekeh`: Freekeh, Cooked
+- `bulgur`: Bulgur, Cooked
+- `couscous`: Couscous, Cooked
+- `spaghetti_sauce`: Pasta with Tomato Sauce
+- `noodles_instant`: Instant Noodles
+- `quinoa_ck`: Quinoa, Cooked
+- `cornflakes`: Cornflakes
+- `granola`: Granola
+- `popcorn`: Popcorn, Plain
+- `muesli`: Muesli
+- `pancake`: Pancakes
+- `besara`: Besara
+- `lentils_yellow`: Yellow Lentils, Cooked
+- `kidney_beans`: Kidney Beans, Cooked
+- `black_beans`: Black Beans, Cooked
+- `green_peas`: Green Peas, Cooked
+- `lupini`: Lupini Beans
+- `edamame`: Edamame
+- `garlic`: Garlic
+- `potato_baked`: Baked Potato
+- `aubergine`: Aubergine
+- `aubergine_fried`: Fried Aubergine
+- `courgette`: Courgette
+- `okra`: Okra
+- `cabbage`: Cabbage
+- `cauliflower`: Cauliflower
+- `green_beans`: Green Beans
+- `rocket`: Rocket
+- `parsley`: Parsley
+- `beetroot`: Beetroot
+- `sweet_potato_baked`: Sweet Potato, Baked
+- `taro`: Taro
+- `mushroom`: Mushrooms
+- `tomato_sauce`: Tomato Sauce
+- `pickles`: Pickles
+- `olives_green`: Green Olives
+- `olives_black`: Black Olives
+- `coleslaw`: Coleslaw
+- `baba_ganoush`: Baba Ganoush
+- `tabbouleh`: Tabbouleh
+- `fattoush`: Fattoush
+- `salata_baladi`: Baladi Salad
+- `figs`: Figs, Fresh
+- `pomegranate`: Pomegranate
+- `peach`: Peach
+- `apricot`: Apricots
+- `plum`: Plum
+- `cantaloupe`: Cantaloupe
+- `mandarin`: Mandarin
+- `raisins`: Raisins
+- `blueberries`: Blueberries
+- `apple_green`: Green Apple
+- `pistachios`: Pistachios
+- `hazelnuts`: Hazelnuts
+- `sunflower_seeds`: Sunflower Seeds
+- `chia`: Chia Seeds
+- `sunflower_oil`: Sunflower Oil
+- `mayonnaise`: Mayonnaise
+- `ketchup`: Ketchup
+- `basbousa`: Basbousa
+- `konafa`: Konafa
+- `baklava`: Baklava
+- `om_ali`: Om Ali
+- `rice_pudding`: Rice Pudding
+- `qatayef`: Qatayef
+- `kahk`: Kahk
+- `chocolate_milk_bar`: Milk Chocolate
+- `biscuits_plain`: Plain Biscuits
+- `cake_plain`: Sponge Cake
+- `donut`: Donut
+- `ice_cream`: Ice Cream
+- `jam`: Jam
+- `sugar`: Sugar
+- `nutella`: Chocolate Hazelnut Spread
+- `turkish_coffee`: Turkish Coffee
+- `tea_milk`: Tea with Milk
+- `green_tea`: Green Tea
+- `karkade`: Hibiscus Tea
+- `mango_juice`: Mango Juice
+- `sugarcane_juice`: Sugarcane Juice
+- `lemonade`: Lemonade
+- `energy_drink`: Energy Drink
+- `smoothie`: Fruit Smoothie
+- `falafel_sandwich`: Ta'meya Sandwich
+- `ful_sandwich`: Ful Sandwich
+- `chicken_burger`: Chicken Burger
+- `pizza_pepperoni`: Pizza, Pepperoni
+- `fried_chicken`: Fried Chicken
+- `chicken_nuggets`: Chicken Nuggets
+- `crisps`: Crisps
+- `protein_bar`: Protein Bar
+- `rice_cake`: Rice Cake
+- `creatine`: Creatine
+- `chicken_soup`: Chicken Soup
+- `veg_soup`: Vegetable Soup
+- `lesan_asfour`: Lesan Asfour Soup
+- `bazella`: Peas and Carrot Stew
+- `fasolia_stew`: White Bean Stew
+- `batates_forn`: Oven Potatoes with Meat
+- `ferakh_pane`: Chicken Escalope
+- `eggah`: Eggah
+
+## 2. The foods added in 4.21
+
+- `fried_brain_mokh`: Fried Beef Brain (Mokh)
+- `tripe_kersha`: Beef Tripe, Cooked (Kersha)
+- `grilled_mullet_bouri`: Grilled Mullet (Bouri)
+- `clams_gandofli`: Clams, Cooked (Gandofli)
+- `doner_kebab`: Doner Kebab, Cooked (Meat Only)
+- `gyros`: Gyros Sandwich
+- `tzatziki`: Tzatziki
+- `spanakopita`: Spanakopita
+- `chicken_biryani`: Chicken Biryani
+- `chicken_tikka_masala`: Chicken Tikka Masala
+- `dal`: Dal, Cooked
+- `palak_paneer`: Palak Paneer
+- `paneer`: Paneer
+- `naan`: Naan
+- `roti`: Roti, Plain
+- `paratha`: Paratha
+- `pakora`: Pakora
+- `egg_fried_rice`: Egg Fried Rice
+- `chow_mein`: Chicken Chow Mein
+- `sweet_and_sour_chicken`: Sweet and Sour Chicken
+- `kung_pao_chicken`: Kung Pao Chicken
+- `salmon_sushi`: Salmon Sushi (Nigiri)
+- `california_roll`: California Roll
+- `ramen`: Ramen
+- `miso_soup`: Miso Soup
+- `shrimp_tempura`: Shrimp Tempura
+- `pad_thai`: Pad Thai
+- `thai_green_curry`: Thai Green Curry with Chicken
+- `chicken_satay`: Chicken Satay
+- `bibimbap`: Bibimbap
+- `kimchi`: Kimchi
+- `lasagne`: Lasagne with Meat
+- `gnocchi`: Potato Gnocchi
+- `paella`: Paella
+- `ratatouille`: Ratatouille
+- `quiche`: Cheese Quiche
+- `crepe`: Crepe, Plain
+- `potato_salad`: Potato Salad with Mayonnaise
+- `tiramisu`: Tiramisu
+- `apple_pie`: Apple Pie
+- `beef_burrito`: Beef and Cheese Burrito
+- `chicken_tacos`: Chicken Tacos with Cheese
+- `quesadilla`: Cheese Quesadilla
+- `chicken_fajitas`: Chicken Fajitas
+- `chilli_con_carne`: Chilli con Carne
+- `guacamole`: Guacamole
+- `tomato_salsa`: Tomato Salsa
+- `mac_and_cheese`: Mac and Cheese
+- `club_sandwich`: Club Sandwich
+- `onion_rings`: Onion Rings
+- `jollof_rice`: Jollof Rice, Cooked (Brown Rice Version)
+- `injera`: Injera
+- `tuna_steak_raw`: Tuna Steak, Raw (Yellowfin)
+- `tuna_steak_cooked`: Tuna Steak, Cooked (Yellowfin)
+- `sea_bream_raw`: Sea Bream, Raw
+- `squid_raw`: Squid, Raw
+- `turkey_mince_raw`: Turkey Mince, Raw
+- `goat_meat_cooked`: Goat Meat, Cooked (Roasted)
+- `beef_tenderloin_raw`: Beef Tenderloin, Raw
+- `ribeye_steak_raw`: Ribeye Steak, Raw
+- `lean_beef_mince_cooked`: Lean Beef Mince, Cooked (90% Lean)
+- `lamb_raw`: Lamb, Raw (Minced)
+- `veal_raw`: Veal, Raw (Escalope)
+- `quail_eggs`: Quail Eggs, Raw
+- `greek_yogurt_2`: Greek Yogurt 2%
+- `light_mozzarella`: Light Mozzarella (Part Skim)
+- `goat_cheese`: Goat Cheese, Soft
+- `sour_cream`: Sour Cream
+- `camel_milk`: Camel Milk, Fresh
+- `goat_milk`: Goat Milk
+- `lactose_free_milk`: Lactose-free Milk, Whole
+- `brown_rice_dry`: Brown Rice, Dry
+- `basmati_rice_dry`: White Basmati Rice, Dry
+- `pasta_dry`: Pasta, Dry
+- `quinoa_dry`: Quinoa, Dry
+- `bulgur_dry`: Bulgur, Dry
+- `couscous_dry`: Couscous, Dry
+- `lentils_dry`: Lentils, Dry
+- `chickpeas_dry`: Chickpeas, Dry
+- `black_eyed_peas_cooked`: Black-eyed Peas, Cooked
+- `sourdough_bread`: Sourdough Bread
+- `potato_raw`: Potato, Raw
+- `carrots_raw`: Carrots, Raw
+- `spinach_raw`: Spinach, Raw
+- `pecans`: Pecans
+- `mixed_nuts`: Mixed Nuts, Unsalted
+- `banana_chips`: Banana Chips
+- `coconut_oil`: Coconut Oil
+- `sesame_oil`: Sesame Oil
+- `bbq_sauce`: BBQ Sauce
+- `hot_sauce`: Hot Sauce
+- `white_chocolate`: White Chocolate
+- `harankash`: Harankash
+- `semsemeya`: Semsemeya
+- `tomeya`: Garlic Dip, Tomeya
