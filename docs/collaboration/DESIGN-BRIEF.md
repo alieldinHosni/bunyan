@@ -21,6 +21,14 @@ Given to ChatGPT on 25 December 2026, to be used for **any** Bunyan design or re
 >
 > Also always make sure to create relevant drawings, figures and icons for the right places and situations. And always be creative to make things good, premium and simple.
 
+### ChatGPT is also the owner's consultant
+
+Given to ChatGPT the same day. The owner's own words, spelling tidied:
+
+> I need you to be my personal consultant, meaning if you are redesigning and found that a certain feature should be added, removed or changed, you can let me know. Also if there is a contradiction in design, which means that the feature is placed in the wrong location, or it does not make sense to be placed here, or maybe duplicate with no purpose or need, you can let me know, and immediately design the right one.
+
+In practice: tell the owner, with the right design beside it. The owner's yes comes before a feature is added, removed or changed in the app. Claude then checks what a removal or a move does to saved data and to other pages.
+
 Claude's part in it is only what can be measured: the number of taps for each everyday task, before and after.
 
 ## Who uses it, and when
