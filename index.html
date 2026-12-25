@@ -7964,9 +7964,11 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mac.key i{width:28px;background:var(--mc)}
 .fs-mac u{display:block;height:100%;border-radius:var(--rpill);background:var(--mc);transition:width var(--m-data) var(--e-ios)}
 .fs-mac .p{--mc:var(--accent)}.fs-mac .c{--mc:var(--fs-c)}.fs-mac .f{--mc:var(--fs-f)}
-/* What is only sometimes there starts under the first screen, clear of the dock. */
-.fs-home+*{margin-top:calc(150px + env(safe-area-inset-bottom))}
-.fs-pl>:is(.fs-go,.fs-done)+*{margin-top:calc(150px + env(safe-area-inset-bottom))}
+/* What is only sometimes there comes right under the button. The dock stands over that
+   place until the page is scrolled, so it fades in with the scroll (view.js syncMore). */
+.fs-home+*,.fs-pl>:is(.fs-go,.fs-done)+*{margin-top:var(--s5)}
+.fs-home~*,.fs-pl>:is(.fs-go,.fs-done)~*{transition:opacity var(--m-comp) var(--e-standard)}
+:root:not(.moved) :is(.fs-home~*,.fs-pl>:is(.fs-go,.fs-done)~*),.stillcopy.peek :is(.fs-home~*,.fs-pl>:is(.fs-go,.fs-done)~*){opacity:0;pointer-events:none}
 /* Said on the page itself now, not on a card. */
 .fs-home .fring-sig .fring-sig-t{color:var(--text)}
 /* The day's meals */
@@ -8012,11 +8014,12 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-rt small{display:block;font-size:14px;line-height:19px;font-weight:500;color:var(--sub);overflow-wrap:anywhere}
 .fs-rk{flex:none;font-size:20px;font-weight:700}
 .fs-pa{display:grid;place-items:center}
-.fs-pa .art{width:176px;height:auto}
+/* The drawing gives way, so four meals and the button are on one screen, clear of the dock. */
+.fs-pa .art{width:clamp(76px,calc((var(--scr) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 694px) * 1.43),176px);height:auto}
 .fs-pl .fs-kcal{margin-top:0}
-#app .fs-pl .drows{margin:var(--s4) 0 0}
+#app .fs-pl .drows{display:block;margin:var(--s4) 0 0}
 #app .fs-pl .drow{border:0;border-radius:0;background:var(--bg);box-shadow:none;margin:0}
-#app .fs-pl .dmain{display:flex;align-items:center;gap:var(--s3);min-height:70px;padding:var(--s2) 0;border:0;background:none}
+#app .fs-pl .dmain{display:flex;align-items:center;gap:var(--s3);min-height:62px;padding:var(--s1) 0;border:0;background:none}
 .fs-pl .fs-mp{flex:none;width:60px;height:44px}
 .fs-pl .fs-mp svg{width:59px;height:44px}.fs-pl .fs-mp i{width:44px;height:44px}.fs-pl .fs-mp i .fs-ic{width:18px;height:18px}
 .fs-pl .dtext{flex:1;min-width:0}

@@ -1,3 +1,10 @@
+# BUNYAN 4.15 — no gap under Add food — 25 December 2026
+
+The notes under Food's button (and under the meal plan's) sat 184 px down to clear the dock,
+which left a hole once scrolled (owner's screenshot). They come right under the button now and
+fade in with the scroll (`.moved`, view.js syncMore). The meal plan's button is clear of the dock on an iPhone: its
+drawing and rows give way.
+
 # BUNYAN 4.14 — Food and the workout on a real iPhone — 25 December 2026
 
 From the owner's screenshots. Under a swipe the water stood outside its glass: the copy of a
