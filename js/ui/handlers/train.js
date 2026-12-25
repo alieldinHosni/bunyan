@@ -258,7 +258,7 @@ function register(){
     V.wdPick=null;sc.schedule=D.sched==="week"?"week":"cycle";
     if(sc.schedule==="week"){toWeekdays(sc);}
     saveDB();render();
-    toast(t(sc.schedule==="week"?"Scheduled by weekday. Tap the weekdays under each day to change them.":"Scheduled in rotation: the next day comes up whenever you train."));return;});
+    toast(t(sc.schedule==="week"?"Scheduled by weekday.":"Scheduled in rotation: the next day comes up whenever you train."));return;});
   /* A weekday is one day's at a time: pinning it here takes it from any other day. */
   key("wd",function(D){var pw=D.wd.split("|"),ws=editSplit(builderId()),wday=ws&&ws.days.filter(function(d){return d.id===pw[0];})[0];
     if(!wday)return;var wn=+pw[1];

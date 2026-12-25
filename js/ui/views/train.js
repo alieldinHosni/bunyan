@@ -354,7 +354,7 @@ function vTrainPlan(){
   var mine=ts==="program";
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
    +(mine?'<button class="icobtn dhead-a" data-sheet="planmore" aria-label="'+esc(t("Program options"))+'">•••</button></div>':
-     '<button class="icobtn dhead-a" data-sheet="set_training" aria-label="'+esc(t("Workout settings"))+'">'+glyph("gear")+'</button></div><p class="dsub">'+esc(sp?schedLine(sp):t("No program yet"))+'</p>');
+     '<button class="icobtn dhead-a" data-sheet="set_training" aria-label="'+esc(t("Workout settings"))+'">'+glyph("gear")+'</button></div>');
   if(ts!=="exercises")V.libFav=null;
   h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs",label:t("Training plan"),key:"tplan"});
   h+='<div class="psec" data-pswipe="tplan" data-k="psec-'+ts+'">'

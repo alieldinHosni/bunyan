@@ -852,6 +852,7 @@ await test("templates: Use it now makes an active copy; Just add it keeps the cu
 await test("builder: switching to weekdays pins the days, and a weekday chip adds a pin, shared with a day that has it (two sessions that day)",async page=>{
   await page.evaluate(async()=>{const {V}=await import("/js/ui/view.js");const {render}=await import("/js/ui/render.js");const s=await import("/js/state.js");
     V.tab="train";V.train="builder";V.previewId=s.S.activeProgram;render();});await pause(page);
+  await page.tap(".program-schedule");await pause(page,450);
   await page.tap('[data-sched="week"]');await pause(page);
   const pinned=await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.ex.length).every(d=>d.wd.length===1)");
   eq(pinned,true,"each training day pinned");
@@ -1809,7 +1810,9 @@ await test("Arabic: template program and day names are shown in Arabic, fraction
       head:(document.querySelector(".bhero .dhead-t, .dname .dhead-t")||{}).textContent||"",
       frac:x.exName("3/4 Sit-Up"),own:x.planName("My Monday")};});
   if(!r.rows.some(n=>/^فول بودي [أبج]$/.test(n)))throw new Error("day names not Arabic: "+JSON.stringify(r.rows));
-  if(!r.rows.includes("راحة"))throw new Error("rest day not Arabic: "+JSON.stringify(r.rows));
+  await page.tap(".program-schedule");await pause(page,450);
+  const slots=await page.$eval("#sheet .program-slots .dtext",a=>a.map(e=>e.textContent));
+  if(!slots.includes("راحة"))throw new Error("rest day not Arabic: "+JSON.stringify(slots));
   if(/[A-Za-z]/.test(r.head))throw new Error("program name not Arabic: "+r.head);
   if(r.frac.indexOf("3/4")<0)throw new Error("fraction lost its slash: "+r.frac);
   eq(r.own,"My Monday","a name the user typed passes through");
