@@ -138,14 +138,24 @@ var BYCAT={"Protein":"meat","Dairy":"milk","Grains":"wheat","Vegetables":"leaf",
    cooked, dry or boiled. Then foods that look the same on a plate as one of them (a 0%
    yogurt, tuna in oil) and wear its photo. Their files are precached in sw.js. */
 var FOOD_PHOTOS={};
-("almonds apple avocado baladi banana beans_white beef_lean brown_rice brown_toast butter "
-  +"chicken_breast chicken_breast_ck chicken_thigh_ck chickpea cottage cucumber dates egg egg_white feta "
-  +"fteer ful greek_yog kofta koshari lentils mango mixed_veg molokhia oats olive_oil orange pasta_ck "
-  +"peanut_butter peanuts potato rice_ck rice_raw rumi salmon shawarma_ch shrimp tameya tilapia tomato "
-  +"tuna_water watermelon white_toast yogurt").split(" ").forEach(function(id){FOOD_PHOTOS[id]=id;});
+("almonds apple avocado baladi banana beans_white beef_lean beef_mince_lean beef_steak broccoli "
+  +"brown_rice brown_toast burger butter carrot_ck cashews cheddar chicken_breast chicken_breast_ck "
+  +"chicken_drumstick chicken_thigh chicken_thigh_ck chicken_wing chickpea chocolate_dark coffee "
+  +"coffee_milk cola corn_boiled cottage cream_cheese cucumber dates egg egg_boiled egg_fried "
+  +"egg_scrambled egg_white feta fries fteer ful gebna_2adima gebna_areesh grapes greek_yog guava "
+  +"halloumi honey hummus_dip kiwi kofta koshari labneh lemon lentil_soup lentils lettuce "
+  +"macarona_bechamel mahshi_wara2 mango milk mixed_veg molokhia mozzarella oats oats_ck olive_oil "
+  +"omelette onion orange orange_juice pasta_ck peanut_butter peanuts pear peppers pineapple pita pizza "
+  +"potato potato_mash rice_ck rice_raw rumi salad salmon salmon_ck shakshuka shawarma_ch shawarma_sand "
+  +"shrimp shrimp_ck spinach_ck strawberry sweet_potato tahina tameya tea tilapia tilapia_ck tomato "
+  +"tuna_water turkey_breast walnuts water watermelon whey white_toast yogurt").split(" ").forEach(function(id){FOOD_PHOTOS[id]=id;});
 var SAME={greek_yog_0:"greek_yog", cottage_low:"cottage", tuna_oil:"tuna_water", toast_wholemeal:"brown_toast",
   baladi_bran:"baladi", rice_egyptian:"rice_ck", butter_ghee_mix:"butter", banana_small:"banana",
-  dates_medjool:"dates", koshari_box_small:"koshari", mixed_veg_frozen:"mixed_veg", molokhia_plain:"molokhia"};
+  dates_medjool:"dates", koshari_box_small:"koshari", mixed_veg_frozen:"mixed_veg", molokhia_plain:"molokhia",
+  milk_skim:"milk", milk_semi:"milk", fish_grilled_generic:"tilapia_ck", prawn_grilled:"shrimp_ck",
+  americano:"coffee", nescafe:"coffee", tea_sugar:"tea", orange_juice_fresh:"orange_juice",
+  diet_cola:"cola", potato_fried:"fries", cheeseburger:"burger", whey_isolate:"whey",
+  casein:"whey", soup_lentil_thick:"lentil_soup", shawarma_sandwich_ck:"shawarma_sand", porridge_milk:"oats_ck"};
 Object.keys(SAME).forEach(function(id){FOOD_PHOTOS[id]=SAME[id];});
 
 /* The icon's name for a food ({id, n, cat}); custom and quick-added foods, which

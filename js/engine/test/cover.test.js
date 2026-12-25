@@ -35,9 +35,9 @@ function run(t){
   /* A photo for each workout day (owner, 25 Dec: "each one is relevant to the day title"). */
   var ids=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return m[d.id]?m[d.id].id:null;});};
   var by=function(id){return all.filter(function(p){return p.id===id;})[0];};
-  t.eq(["ap","ppl","ul","fb","bw","sl5","db","foot"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true,true,true,true],"a template's days show the photos made for them");
+  t.eq(["ap","ppl","ul","fb","bw","sl5","db","foot","bro","ppl3","glute","fl"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true,true,true,true,true,true,true,true],"a template's days show the photos made for them");
   var shows=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return !!m[d.id]&&d.ex.some(function(e){return DAYPICS.some(function(p){return p[0]===m[d.id].id&&p[1]===e.name;});});});};
-  t.eq([shows(by("arnold")),shows(by("bro"))],[[true,true,true,true,false,true],[true,true,true,true,true]],"with none made for the day yet, a photo of an exercise in it (Arnold's fifth: of the same half)");
+  t.eq([shows(by("arnold")),shows(by("bro"))],[[true,true,true,true,true,true],[true,true,true,true,true]],"with none made for the day, a photo of an exercise in it");
   /* Training's card (owner, 26 Dec): the app never puts a bare chest there; chosen, it is. */
   var bare={"ap":1,"arnold":1,"bro":1,"bw":1,"db":1,"fb":1,"ppl":1,"ppl3":1,"sl5":1};DAYPICS.forEach(function(p){if(p[4])bare[p[0]]=1;});
   var odd=prog([["Cycling"],["Neck Curl Nobody Has"],[B]],{from:"arnold"}),front=function(sp){return sp.days.filter(function(d){return d.ex.length;}).map(function(d){var c=frontPic(sp,d);return c&&bare[c.id]?sp.id+": "+c.id:"";}).filter(Boolean);};

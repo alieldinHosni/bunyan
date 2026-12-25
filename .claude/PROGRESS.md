@@ -1,3 +1,10 @@
+# BUNYAN 4.19 — the missing photos — 26 December 2026
+
+ChatGPT's last eleven workout photos (#313): every day of every built-in program has its own
+now, but for the Arnold Split's other days (their own five are bare-chested and only offered),
+which show one of an exercise in them. 61 more foods: 110 photos worn by 138 of the 568. The
+grilled tilapia was cropped closer; two workout photos too.
+
 # BUNYAN 4.18 — List view, in the workout's new look — 26 December 2026
 
 The owner, with seven screenshots: "I'd like the option to use this amazing list view in the
