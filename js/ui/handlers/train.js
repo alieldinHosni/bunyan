@@ -218,7 +218,7 @@ function register(){
       if(ls&&ls.matches("[data-leftout]"))ls.remove();if(nx&&nx.matches("p.sub"))nx.remove();if(sec)sec.remove();}
     toast(t("{ex} put back. New plans can choose it again.").replace("{ex}",exName(D.unskip)));return;});
   /* The Today card's food line: Food, and that line not shown on Training again today. */
-  key("foodnote",function(D){if(V.sheet)closeSheet();var td=today(),fs=S.prefs.foodSeen&&S.prefs.foodSeen.d===td?S.prefs.foodSeen:{d:td,k:[]};
+  key("foodnote",function(D){var td=today(),fs=S.prefs.foodSeen&&S.prefs.foodSeen.d===td?S.prefs.foodSeen:{d:td,k:[]};
     if(fs.k.indexOf(D.foodnote)<0)fs.k.push(D.foodnote);S.prefs.foodSeen=fs;saveDB();
     resetNav();V.tab="food";V.fdate=null;V.train="days";render();window.scrollTo(0,0);return;});
   key("train",function(D){if(V.sheet)closeSheet();pushNav();V.tab="train";V.train=D.train;render();window.scrollTo(0,0);return;});

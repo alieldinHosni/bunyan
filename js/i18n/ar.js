@@ -5,7 +5,7 @@
 import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
-var AR={"Tap My program to edit your days, switch programs or browse exercises.":"اضغط على برنامجي لتعديل الأيام أو تغيير البرنامج أو تصفّح التمارين.","Quick log":"تسجيل سريع","Preview workout":"عرض التمارين","Log weight, steps, cardio or another session here.":"سجّل وزنك أو خطواتك أو الكارديو أو حصة أخرى هنا.","Planned too, not logged: {d}": "كان مخططًا أيضًا ولم تسجّله: {d}",
+var AR={"Tap My program to edit your days, switch programs or browse exercises.":"اضغط على برنامجي لتعديل الأيام أو تغيير البرنامج أو تصفّح التمارين.","Add session":"أضف حصة","Preview workout":"عرض التمارين","Planned too, not logged: {d}": "كان مخططًا أيضًا ولم تسجّله: {d}",
 "logged": "مسجّل",
 "Log what you did": "سجّل ما عملته",
 "Add another to this day": "أضف غيره لهذا اليوم",

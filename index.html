@@ -165,7 +165,6 @@
 <link rel="modulepreload" href="./js/ui/views/finish.js">
 <link rel="modulepreload" href="./js/engine/coverage.js">
 <link rel="modulepreload" href="./js/engine/text.js">
-<link rel="modulepreload" href="./js/ui/cover.js">
 <link rel="modulepreload" href="./js/engine/run.js">
 <link rel="modulepreload" href="./js/ui/runmap.js">
 <link rel="modulepreload" href="./js/ui/views/home.js">
@@ -7607,7 +7606,7 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 /* Training. Fade the entire photograph and its scrim together into the actual theme. */
 #app .training-cover{--photo-text:rgb(255 255 255);background:none;box-shadow:none;border:0;border-radius:0;padding:0;gap:var(--s2);overflow:visible}
 .training-scene{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;
-  min-height:clamp(232px,38svh,380px);padding:var(--s6) 0 max(48px,7svh);color:var(--photo-text)}
+  min-height:clamp(186px,32svh,336px);padding:var(--s6) 0 max(48px,7svh);color:var(--photo-text)}
 .training-photo{position:absolute;inset:0 calc(-1 * var(--s4));z-index:-1;pointer-events:none;
   -webkit-mask-image:linear-gradient(transparent,black 16%,black 83%,transparent);
   mask-image:linear-gradient(transparent,black 16%,black 83%,transparent)}
@@ -7623,9 +7622,18 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 #app .training-program,#app .training-row{border:0;box-shadow:none;background:none;margin:0;padding:0;border-radius:0}
 #app .training-program{border-top:1px solid var(--border);margin-top:var(--s3)}
 #app .training-row{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:var(--s4);width:100%;min-height:60px;color:var(--text);font-size:16px;font-weight:650;text-align:start}
-.training-row svg,.quick-activity svg{width:22px;height:22px;stroke:var(--strong);stroke-width:2;stroke-linecap:round;fill:none}
-.quick-activity{justify-content:flex-start;margin-top:var(--s4)}
-.quick-activity .ico,.training-row .ico{margin-inline-start:auto;color:var(--sub)}
+.training-row svg{width:22px;height:22px;stroke:var(--strong);stroke-width:2;stroke-linecap:round;fill:none}
+/* The optional coach action must clear the dock on shorter screens. */
+.training-cover:has(.tdc-lead,.tdc-st) .training-scene{min-height:clamp(148px,21svh,216px);padding-block:var(--s4) var(--s6)}
+.training-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:var(--s2);border-top:1px solid var(--border);padding-top:var(--s2)}
+.training-actions.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.training-actions .htiles{grid-column:span 2;gap:0;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .training-actions button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--s2);min-height:var(--hit);min-width:0;margin:0;padding:var(--s2) 0;border:0;background:none;box-shadow:none;text-align:center;overflow-wrap:anywhere}
+#app .training-actions .htile-i,#app .training-actions .ttile span{display:grid;place-items:center;position:relative;inset:auto;margin:0;width:46px;height:46px;border-radius:var(--r3);color:var(--strong);background:var(--raised);border:none}
+#app .training-actions svg:not(.htile-ring){width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#app .training-actions .htile-k,#app .training-actions .ttile{color:var(--text);font:inherit;font-size:13px;font-weight:600;text-transform:none;letter-spacing:normal;margin:0}
+.training-actions :is(.htile-v,.htile-s,.htile-met){display:none}
+.training-row .ico{margin-inline-start:auto;color:var(--sub)}
 </style>
 </head>
 <body>

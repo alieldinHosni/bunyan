@@ -18,7 +18,8 @@ import {bodySvg, onMap} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
 import {exName, outdoorName, planName} from "../i18n/exnames.js";
 import {dayMeals, mealName} from "../engine/meals.js";
-import {exHay, quickLog} from "./views/train.js";
+import {weightTrend} from "./views/home.js";
+import {exHay} from "./views/train.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
 import {familiar, avoids, limitsOf} from "../engine/plan.js";
@@ -386,7 +387,6 @@ function vSheet(){
      a tap to go to it. The order is the workout's; supersets keep their letters. */
   /* Another session today (owner, 27 Oct): any training day of the program, the ones
      done today ticked, or a run, a class, a sport. */
-  else if(V.sheet==="quicklog")b=quickLog();
   else if(V.sheet==="another"||V.sheet==="pastlog"){
     /* One more session, today or on a day gone by (3.78, owner 22 Dec: the past day's sheet
        held the program's days only, "can I log past cardio that day? … can I log 2?"). The
@@ -552,9 +552,8 @@ function vSheet(){
        it into: a stepper has to start somewhere, and any number put there would be a
        guess that one tap on Save would keep as a weigh-in. */
     var lw=lastWeight()||num(S.profile.weight),bst=inLb()?0.2:0.1;
-    /* No sentence under the title (owner, 19 Dec): the how is in the guide; the seven-day
-       average is what Progress shows. */
-    b='<h2 style="margin-bottom:var(--s4)">'+t("Morning weight")+'</h2>'
+    var trend=weightTrend();
+    b='<h2 style="margin-bottom:var(--s4)">'+t("Morning weight")+'</h2>'+(trend?'<p class="tiny weigh-trend">'+esc(trend)+'</p>':"")
      /* V.draft.bw is held in the user's display unit while this sheet is open and
         converted back to kilograms on save. */
      /* Typed or stepped (the audit, 28 Oct: only − and + in tenths, so 84 to 79.6 was

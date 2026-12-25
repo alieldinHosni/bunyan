@@ -7,7 +7,7 @@ import {usesFood} from "../../engine/feat.js";
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
-import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
+import {covAlert, covCard, dayFig, dayWords, progFig, programCover} from "../planfig.js";
 import {dayObjects, trainingCover} from "../../data/gearart.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
@@ -34,7 +34,6 @@ import {head, reorderBtn, seg, V} from "../view.js";
 import {backArrow, backBar} from "../nav.js";
 import {art, markArt} from "../art.js";
 import {glyph} from "../glyphs.js";
-import {programCover} from "../cover.js";
 import {shown} from "../more.js";
 import {vTImport} from "./timport.js";
 import {condCard, doseText, weeksText} from "../dose.js";
@@ -56,7 +55,7 @@ var SPLIT_IMG={ap:"split-ap",arnold:"split-arnold",ppl:"split-ppl",
   ul:"split-ul",fb:"split-fb",bw:"split-bw",bro:"split-bro",
   sl5:"split-sl5",db:"split-db",glute:"split-glute",ppl3:"split-ppl3",foot:"split-foot",fl:"split-fl"};
 /* A program without a photograph of its own is drawn from its own structure (see
-   js/ui/cover.js) instead of borrowing another programme's picture. */
+   js/ui/planfig.js) instead of borrowing another programme's picture. */
 function splitCover(sp){
   var f=SPLIT_IMG[sp.id];
   /* Not lazy (owner, 4 Nov: the templates' pictures "flash" as the page opens or a swipe
@@ -381,7 +380,11 @@ function vTrainHome(){
   if(!S.active)h+=weekRail(sp,sel);else h+=trainTop();
   h+=todayCard(sp,tp);
   if(!S.active)h+=programCard();
-  h+=homeRow("ttile tquick",'data-sheet="quicklog"',t("Quick log"),"M4 12h16M12 4v16");
+  var extra=!S.active&&tp.state!=="done"&&tp.state!=="rest";
+  h+='<div class="training-actions'+(extra?'':' three')+'">'+bodyTiles()
+    +shortcut('data-actsheet="1"',ACTIVITY,t("Cardio"),t("Log cardio or a sport"))
+    +(extra?shortcut('data-another="1"','<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>',t("Add session"),t("Add another session today")):'')+'</div>';
+  if(tp.state==="train"&&sel===today()&&!simple()&&usesFood())h+=foodNote(tp);
   /* Simple mode: no prompts, no reminders, nothing the app brings up on its own. */
   var plain=simple();
   if(!plain)h+=otherCard(tp.other,sel);
@@ -649,10 +652,8 @@ function homeRow(cls,action,title,path){
     +esc(title)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 function programCard(){
   return '<section class="pgc training-program">'+homeRow("pgc-h",'data-tplan="program"',t("My program"),"M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13")+'</section>';}
-function quickLog(){
-  return '<h2>'+esc(t("Quick log"))+'</h2>'+bodyTiles()
-    +'<button class="item quick-activity" data-actsheet="1">'+ACTIVITY+esc(t("Log cardio or a sport"))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
-    +(!S.active?ANOTHER():'')+(!simple()&&!S.active?foodNote(todayPlan(today())):'');}
+function shortcut(action,icon,title,aria){
+  return '<button class="ttile tquick" '+action+' aria-label="'+esc(aria)+'"><span aria-hidden="true">'+icon+'</span>'+esc(title)+'</button>';}
 function blockCard(){
   var b=blockNow();if(!b||offPlanLight())return "";
   var segs="";
@@ -1174,4 +1175,4 @@ function vDay(){
   h+='</div>';
   return h;}
 
-export {quickLog, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
