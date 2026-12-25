@@ -7123,3 +7123,7 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 ## 4.05 candidate · My program artwork (#294)
 - Match the six equipment miniatures to exercises. Keep muscle figures and activity icons for other days, including outdoor running. No extra launch module or change to Training.
 - tests/dayart.mjs covers presets, generated plans and artwork selection. No data changes.
+
+## Food Today • #307
+- Illustrated energy summary, direct meal actions, earlier meal names, water before advice and a calorie ring in Day details. No change to meal IDs or storage.
+- Give three-digit macros more space at 320–370 px following narrow Arabic and English review. Keep wrapping available at larger text sizes.
