@@ -60,7 +60,13 @@ function settleTabs(){
   var y=Math.max(0,tb.getBoundingClientRect().top+window.scrollY-8);
   if(window.scrollY>y)window.scrollTo(0,y);}
 /* The held header gets its ground only while it is held, so above that the page's picture shows. */
+/* The page has been scrolled, or has nothing to scroll: what Food keeps under its first
+   screen shows (index.html .fs-home~*). */
+function syncMore(){
+  var r=document.documentElement;
+  r.classList.toggle("moved",window.scrollY>12||r.scrollHeight-window.innerHeight<=40);}
 function syncStuck(){
+  syncMore();
   var st=document.querySelector("#app .pgstick"),hd=document.querySelector("#app .pghead");if(!st||!hd)return;
   var top=parseFloat(getComputedStyle(hd).top)||0;
   hd.classList.toggle("stuck",st.getBoundingClientRect().top<top-0.5);}

@@ -5698,8 +5698,17 @@ await test("Food on an iPhone's Home Screen: one screen with its safe areas, the
   await page.evaluate(()=>document.documentElement.classList.add("standalone"));
   await tapTab(page,"food");await pause(page,500);
   const r=await page.evaluate(()=>{const b=q=>document.querySelector(q).getBoundingClientRect(),n=document.querySelector(".fs-home").nextElementSibling;
-    return {plate:Math.round(b(".fs-plate").height),gap:Math.round(b("#nav .dock-b").top-b(".fs-go").bottom),next:n?Math.round(n.getBoundingClientRect().top):null};});
-  if(r.plate<160||r.gap<24||(r.next!==null&&r.next<852))throw new Error(JSON.stringify(r));
+    return {plate:Math.round(b(".fs-plate").height),gap:Math.round(b("#nav .dock-b").top-b(".fs-go").bottom),under:n?Math.round(n.getBoundingClientRect().top-b(".fs-go").bottom):null,seen:n&&getComputedStyle(n).opacity};});
+  if(r.plate<160||r.gap<24||!(r.under<=32)||r.seen!=="0")throw new Error(JSON.stringify(r));
+  /* Scrolled, the note is there, close under the button (owner, 25 Dec: an awkward gap). */
+  await page.evaluate(()=>window.scrollTo(0,200));await pause(page,700);
+  eq(await page.$eval(".fs-home+*",e=>getComputedStyle(e).opacity),"1","shown once scrolled");
+  /* The meal plan too: four meals, and its button above the dock. */
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),M=await import("/js/engine/meals.js");
+    M.ownSlots().forEach(x=>{x.plan=[{n:"Eggs",kcal:300,p:24,c:2,f:20,grams:150,label:"3 eggs"}];});st.saveDB();window.scrollTo(0,0);});
+  await page.tap(".fs-planb");await pause(page,600);
+  const g=await page.evaluate(()=>[document.querySelectorAll(".fs-pl .drow").length,Math.round(document.querySelector("#nav .dock-b").getBoundingClientRect().top-document.querySelector(".fs-pl .fs-go").getBoundingClientRect().bottom)]);
+  if(g[0]!==4||g[1]<8)throw new Error("the plan's button is behind the dock: "+g);
 });
 await test("Drawings (owner, 10 Nov: they flashed then started, or stopped half way and restarted): a page's drawing draws in once, carried on through renders, and by a swipe as by a tap",async(page,env)=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
