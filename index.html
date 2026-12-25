@@ -4796,9 +4796,11 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .lift-intro .wu-then span,.sess .lift-stage .wexl-s,.lift-swap{font-weight:700;color:var(--accentHi);font-size:14px}
 .lift-art{flex:none;width:100%;max-width:138px}
 .lift-intro .lift-art{width:30%}
-/* Blend the entire button, including its isolated child, with the actual page. */
-[data-theme=light] .sess .lift-art{mix-blend-mode:multiply}
-[data-theme=light] .sess .lift-art .day-object{mix-blend-mode:normal;mask-image:radial-gradient(ellipse,black 58%,transparent 75%)}
+/* The workout is isolated for swiping. Give the illustration its own
+   page-coloured backdrop inside the button so white always multiplies away. */
+[data-theme=light] .sess .lift-art{isolation:isolate;background-color:var(--wk-page)}
+[data-theme=light] .sess .lift-art .day-object{mix-blend-mode:multiply}
+.sess .lift-dock:has(.wexl-nx)+.tools{margin-block-start:var(--s5)}
 .lift-art .day-object{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat}
 .sess .lift-stage{align-items:center;gap:0;min-width:0}
 .sess .lift-stage:has(.lift-art){grid-template-columns:minmax(0,1fr) 36%}

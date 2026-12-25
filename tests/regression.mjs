@@ -188,6 +188,10 @@ if(process.env.PLAN_SHOTS)for(const lang of ["en","ar"]){
     await page.setViewportSize({width:360,height:844});await shot("warmup360");
     await page.setViewportSize({width:390,height:844});await looks("warmup");
     await page.tap("[data-wuskip]");await shot("workout");await looks("workout");
+    const logY=()=>page.$eval(".lift-dock .log",b=>b.getBoundingClientRect().top);
+    const beforeFocus=await logY();
+    await page.tap("#in_w");await shot("edit");
+    eq(Math.abs(beforeFocus-await logY())<=1,true,"focus leaves Log in place");
     await page.tap("[data-logset]");await pause(page,2500);await shot("rest");
     await page.setViewportSize({width:375,height:667});await page.tap("#in_w");await shot("adjust");
     await page.evaluate(async()=>{const {S}=await import("/js/state.js");
