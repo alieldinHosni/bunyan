@@ -10,6 +10,7 @@ Settled matters. Do not reopen one without a new fact. Add a row in the pull req
 | 24 Dec 2026 | GitHub is the shared source of truth. Findings, questions and handovers go in issues, pull requests and these files | Owner |
 | 24 Dec 2026 | Claude leads: sets work orders, reviews and tests. ChatGPT builds. Each reviews the other where useful | Owner |
 | 24 Dec 2026 | ChatGPT leads the design and the features people see, across the whole app. Claude leads the project as the owner's partner | Owner |
+| 25 Dec 2026 | ChatGPT decides the design from the purpose and the page's functions; the owner approves it. Claude gives no design instructions and does not judge taste | Owner |
 | 24 Dec 2026 | Claude may approve, merge and publish ChatGPT's pull requests without asking each time, once the checks pass | Owner |
 | 24 Dec 2026 | Never merge with a failing critical test, or an open data-loss, security or compatibility risk | Owner |
 | 24 Dec 2026 | ChatGPT does not merge or publish | Claude, from the two decisions above |

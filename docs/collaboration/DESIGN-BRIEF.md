@@ -1,101 +1,91 @@
-# Bunyan: vision and design brief
+# Bunyan: why it is being redesigned, and what each page does
 
-For ChatGPT, who leads the design and the features people see. Written by Claude from the owner's requests so far and a look at every main screen of 4.02 on 24 December 2026.
-The screens are in [`screens/`](screens/), with made-up data.
+For ChatGPT, who designs. **This file says why, and what exists. It does not say how anything should look or be arranged: that is ChatGPT's to decide and the owner's to approve.** Claude does not direct the design.
 
-## The vision
+## Why the owner is redesigning
 
-**Bunyan is a personal coach in your pocket that builds you, brick by brick.** The name means "structure"; the line is "Built Through Discipline".
+In the owner's words, lightly shortened:
 
-Someone opens it in the gym, tired, with one hand free. In two seconds they must know what to do next. They leave feeling stronger and looked after, not lectured.
+- Each page should be **"more easy to use, easy to understand, navigate from the first sight"**.
+- **"Simple, yet very smart and premium, giving the impression it's very useful and easy to use in a day-to-day workout."**
+- "The purpose is to make the page as simple as possible."
+- "What is tapped stays under the finger. I don't expect suddenly something jumps up or down, bounce, flash, glitch."
 
-It should feel like:
-- **Premium.** As good as the best training apps, with a character of its own. Not a template, not a spreadsheet.
-- **One brain.** Training, food and coach say the same thing everywhere.
-- **Alive but calm.** Real figures, real pictures, small smooth movement. Nothing jumps or flashes.
-- **Few words.** A figure, a picture or a colour before a sentence.
-- **Honest.** Estimates look like estimates. No fake praise.
-- **Ours.** The horse and sword, the brick, the owner's colours. Arabic is a first language here, not a translation.
+What is behind it: Bunyan already does a great deal, and it grew one feature at a time. The problem to solve is not missing features. It is that a person opening a page does not see at once what it is for and what to do.
 
-**The first rule: as simple as possible** (owner, 24 December 2026). A page has one purpose and one main action. When unsure, leave it out. What is removed from a page moves behind one tap; it is not squeezed back in as a small line. This rule beats every idea listed below.
+## Who uses it, and when
 
-**The test for every screen:** could a first-time gym-goer use it without help, and would an experienced lifter still respect it?
+- The owner, every day, on an iPhone, added to the Home Screen. Others may follow, from beginners to experienced lifters.
+- In the gym: standing, one hand, between sets, often with a poor signal.
+- At a meal: a few seconds to log what was eaten.
+- In the evening or once a week: how am I doing, and what should change?
+- In English or Arabic, both first-class.
+- Some use it for training only, some for food only.
 
-## What must stay
+The name means "structure". The line is "Built Through Discipline".
 
-Four tabs; the logo file `mark.png`; the owner's colours in three palettes, dark and light; English and Arabic; working with no internet; every feature, unless the owner agrees to drop it. Tokens and parts are in `docs/DESIGN-SYSTEM.md`. A better token or part may be proposed, for the whole app at once.
+## How to approach a page
 
-## What I see, page by page
+1. **Understand it first.** Read its code and the functions listed below. Know what each thing is for and when someone needs it.
+2. **Decide what the page is for,** and what a person must grasp at first sight.
+3. **Decide what happens to every function:** kept, joined, moved or, with the owner's agreement, removed. Nothing disappears by accident.
+4. **Design it your way** and show the owner.
+5. **After the owner's yes,** build it, and show the built page beside the picture.
 
-### 1. Training ([screens](screens/1-training.webp))
-- The Today card is good, but the workout is described in small grey text cut off by "…". No exercise pictures.
-- "Add another session" has nearly the weight of the main action. The Today card's food line can read "Fat · 50 g to go": odd on a training card, more so when losing fat.
-- **My program:** up to three notices come before the actual days. Rest days take as much room as they do information.
-- **Programs:** the 13 covers are nearly the same dark blue picture; you cannot tell them apart.
-- **Exercise page:** the picture is small; the muscles and steps are what people come for.
-- **Direction the owner is working from:** one large picture, the workout's name, one button, then Preview, Change, My program and Quick log. Nothing else. Weight, steps, cardio and sport live in Quick log; food lives in Food.
-- *Ideas for My program and Programs:* covers that show what each program is for.
+With each design, tell the owner in a few plain lines: what the page is for, where each function went, and why it is easier now.
 
-### 2. Workout ([screens](screens/2-workout.webp)): the most important page
-- The logging card is strong: big figures, clear button. Protect that.
-- "12–20 / 3 leave / 4-2-1-1 tempo" is code to a beginner. No picture of the exercise until ⓘ is tapped.
-- The gap between last time and today is not shown as something to beat.
-- Seven warm-up items come before the first lift.
-- *Ideas:* the picture on the page; "beat last time" made visible; a rest screen worth looking at; a finish page people want to share.
+## What each page does today
 
-### 3. Food ([screens](screens/3-food.webp))
-- **Add Food, the main action, is far below the first screen.** So are the meals. Advice comes before both.
-- The shortage is said twice, and "Your body needs a little more fat" is not what someone losing fat expects first.
-- *Ideas:* the button always in reach; usual meals in one tap; meals with pictures; what is left shown as food, not only grams.
+Screens with made-up data are in [`screens/`](screens/). The lists are what the code does, to save time: check them against it.
 
-### 4. Coach ([screens](screens/4-coach.webp))
-- The weekly check-in is eight lines of text and figures. This is the heart of the app and it reads like a report.
-- The same fix, "Balance the volume", is offered twice on one page.
-- It has no face or presence of its own.
-- *Ideas:* one thing to do now, in large type; the week as a picture; good, watch, change; the detail behind a tap.
+### Training (home) · `js/ui/views/train.js` `vTrainHome`, `todayCard`; `js/ui/views/home.js`
+Purpose today: start the right workout.
 
-### 5. Progress ([screens](screens/5-progress.webp))
-- **Overview is 3,900 px long:** more than four screens. Body figures appear in recovery, this week's muscles and the split, nearly the same each time.
-- "Is it working?" is on two tabs.
-- *Ideas:* one clear answer first; one body figure with a switch; records worth celebrating; a month's story.
+| Function | Detail |
+|---|---|
+| The week | Seven days: trained, planned, missed, moved. Tap a day to see it, swipe to other weeks, open the month |
+| Today's workout | Name, number of exercises, minutes, muscles, first exercises. Start it |
+| Change | Swap the day for another of the program |
+| Add or start another session | Another day of the program, a saved workout, a quick one, a run, a class, a sport |
+| Food line | What is left to eat, leading to Food |
+| Weight and steps | See today's, log them |
+| Cardio or a sport | Log one, or track a run live by GPS |
+| Last run | Shown for two weeks after an outdoor session |
+| My program | Leads to the plan |
+| One message from the coach, one reminder | Such as a missed day, or a backup that is due |
+| Profile, and the coach's chat | Always in reach |
 
-### 6. Profile and settings ([screens](screens/6-profile.webp))
-- 17 rows of settings with equal weight.
-- *Ideas:* a profile to be proud of (streak, records, bricks laid); settings grouped so the five common ones come first.
+**The states it must handle:** no program yet; a workout planned; a workout in progress (resume); done today; a rest day (train anyway); a missed day (log it, or move it); a past day (log what was done); a future day (preview); a running outdoor session; Simple mode, with no coach messages; training only, with no food.
 
-### 7. First run ([screens](screens/7-first-run.webp))
-- Clear and good-looking. The age card is an empty box until touched, and three rows of small steps make it look long.
-- *Ideas:* show the plan taking shape as questions are answered; end on a moment that makes people want to start.
+### My program, Programs and Exercises · `vTrainPlan`, `builderBody`, `programsPage`, `vLibrary`, `vDay`
+See the program's days and open one; train on fixed weekdays or in rotation; rename, reorder, add and remove days; edit a day's exercises, sets, reps and rest; see which muscles get enough; cardio in the plan; switch, import, share; 13 ready programs; create one; search 979 exercises by muscle, kind and equipment; favourites; add your own.
 
-### Everywhere ([Arabic](screens/8-arabic.webp), [light](screens/9-light.webp))
-- Nearly every block is the same dark blue rounded card, so nothing stands out. This is the biggest single thing to solve.
-- Exercise photographs have red walls and mixed styles that fight the blue. The new picture set (#293) fixes that.
-- Light mode is clean but plain. Orange is used for advice, which makes good news look like a warning.
+### Workout · `js/ui/views/session.js`, `warmup.js`, `finish.js`
+How do you feel today; warm-up; for each exercise: what to do (sets, reps, reps to leave, tempo), last time, the suggested weight, log a set, change or undo it, rest timer, plates, how to do it, replace it; the list of all exercises; notes; pain; put the workout away and come back; finish with what was done and what comes next; cool-down.
 
-## How the design work goes
+### Food · `js/ui/views/food.js`, `addfood.js`
+Calories and protein, carbs, fat for the day; other days; meals; add food by search, barcode, recent, saved meal or in words; what to eat to fill a gap; water; the meal plan; targets; own foods.
 
-**Step A. The look.** Three different directions for the **Training** page, as finished pictures, 390 × 844, dark. Same content, truly different ideas. The owner picks one or mixes them.
+### Coach · `js/ui/views/coach.js`, `chat.js`, `js/ui/road.js`
+Ask the coach; this week; the road to the goal weight; the weekly check-in; advice with a reason, applied by one tap with Undo; take the assessment again; how the coach works.
 
-**Step B. The kit.** From the chosen look: type, cards, buttons, charts, pictures, icons, spacing and motion, on one sheet, dark and light. It is then written into `docs/DESIGN-SYSTEM.md`.
+### Progress · `js/ui/views/progress.js`
+Is it working; activity; muscle recovery; muscles trained; records and estimated maxes; body weight, measurements, photos; eating, steps, streaks and challenges; over a week to a year.
 
-**Step C. Page by page,** in this order: Training and My program, Workout, rest and finish, Food, Coach, Progress, exercise page and library, Profile and settings, First run. For each:
-1. Three short lines: what is wrong now.
-2. Finished pictures of the main state, plus the empty state and one busy state. Then the Arabic version, truly mirrored.
-3. Features to add, change or join, with the reason, and the number of taps before and after.
-4. The owner says yes in the chat.
-5. The agreed pictures and notes go on the page's issue. Then it is built.
+### Profile and settings · `js/ui/views/profile.js`
+The person, their numbers and history; equipment; what they use Bunyan for; units, theme, language; workout and food settings; the coach's memory; backup and restore; share; help.
 
-**Step D. The athlete and the exercise pictures** (#293) run beside all this.
+### First run · `js/ui/views/assess.js`
+Language; what they want it for; about them, their goal, week, equipment, limits, health and food; then the plan to accept.
 
-## What makes a design ready to build
+## What cannot change without the owner
 
-- Real content from the screens, never "Lorem ipsum" or invented results.
-- Text at least 12 px, touch targets at least 44 px, contrast that passes AA.
-- Every colour has a name from the kit.
-- What happens on a tap is described, including what moves.
-- Works at 360 px wide, and with the longest Arabic words.
-- Only data the app really has. If a feature needs new data, say so and stop there: the owner and Claude decide.
+Saved data, exercise IDs and the coach's calculations; working with no internet; English and Arabic; the owner's logo `mark.png`; no other brand anywhere. No invented figures: only data the app has.
 
-## Who does what
+`docs/DESIGN-SYSTEM.md` says how the app is styled today. ChatGPT may propose better.
 
-**ChatGPT** owns the look, the pages and the features people see. **Claude** owns the coach's thinking, the data, tests, review and release, and will say plainly when a design breaks a rule or could be better. Claude can also build an approved design whenever ChatGPT's workspace is not available, so an outage never stops the work.
+## Who decides
+
+- **ChatGPT** decides the design.
+- **The owner** says yes or no.
+- **Claude** checks that it works, that no function or data is lost, that Arabic reads well and that it is fast. Claude reports a problem as a fact, never as a matter of taste.
