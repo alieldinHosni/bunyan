@@ -222,7 +222,7 @@
       "subject": "Barbell Deadlift",
       "id": "bro-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/bro-2.webp"
     },
     {
       "program": "bro",
@@ -230,7 +230,7 @@
       "subject": "Standing Military Press",
       "id": "bro-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/bro-3.webp"
     },
     {
       "program": "bro",
