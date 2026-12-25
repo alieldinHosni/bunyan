@@ -8,8 +8,9 @@ page; also offered as a program's cover. A cover chosen by the person still lead
 
 - No photos yet for: Home Dumbbells A-C, Glutes A and B, Footballer, Fat Loss (cardio), Full
   Body A, 5x5 B. They use a fitting one, or the program's picture for cardio.
-- A sports brand's mark on one pair of shorts was painted out. The men differ between sheets:
-  ChatGPT is remaking them as one athlete; same file names, so they drop in.
+- A sports brand's mark on one pair of shorts was painted out. ChatGPT is
+  remaking the photos as one athlete, under the same file names: ap, ppl and ul are done.
+  Its Full Body three are 358 px wide, too small to use yet.
 - Food photos: four foods and four example meals so far (#313), not used yet.
 
 # BUNYAN 4.15 — no gap under Add food — 25 December 2026

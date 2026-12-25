@@ -9907,8 +9907,9 @@ if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page
       (await import("/js/ui/render.js")).render();window.scrollTo(0,0);
     },[theme,palette]);
     await pause(page,450);
-    const path=await page.$eval("#app .pday .pcv img",async e=>{await e.decode();return e.src;});
-    eq(path.endsWith("-"+palette+"-"+theme+".webp"),true,"correct exposure");
+    /* One photo for the day in every look, in its own colours (owner, 25 Dec: "no need to make them mono"). */
+    const pic=await page.$eval("#app .pday .pcv img",async e=>{await e.decode();return [/\/img\/days\/[a-z0-9]+-\d\.webp$/.test(e.src),/saturate|grayscale|sepia|hue/.test(getComputedStyle(e).filter)];});
+    eq(pic,[true,false],"the day's photo, uncoloured by the theme");
     const screen=await page.screenshot();
     await page.evaluate(async light=>{
       const strip=document.createElement("div");strip.id="proof";
