@@ -457,15 +457,17 @@ function vSheet(){
      +'<button class="smsum" data-k="smsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'"><span><small>'+esc(t("Duration"))+'</small><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b></span>'
      +'<span><small>'+esc(t("Volume"))+'</small><b class="num">'+fmtN(toDisp(Math.round(sessionVolume(sm))))+' <i>'+esc(wUnit())+'</i></b></span>'
      +'<span><small>'+esc(t("Sets"))+'</small><b class="num">'+smSets+'</b></span><span class="ico ico-chev smsum-c" aria-hidden="true"></span></button>'
-     /* Finishing first: one exercise at a time has no Finish of its own on the page. */
-     +(listOn(sm)&&!warmShown(sm)?'':'<button class="btn" data-sessfinish="1">'+t("Finish workout")+'</button>')
+     /* Finishing first: neither view has a Finish at its top. */
+     +'<button class="btn" data-sessfinish="1">'+t("Finish workout")+'</button>'
      +'<div class="list icl">'
-     /* What the list shows on its page, for the exercise on screen: one exercise at a time
-        keeps its page to the set being done. */
-     +(!smE||listOn(sm)||warmShown(sm)?'':'<button class="item" data-swap="1">'+ici("swap")+'<span>'+t("Replace this exercise")+'</span><span class="chev">›</span></button>'
+     /* The two views of the workout, first (owner, 26 Dec: "name this option list view, and
+        make it in the three dots"). */
+     +(!smE||warmShown(sm)?'':listOn(sm)?'<button class="item" data-wkview="focus">'+ici("target")+'<span>'+t("Focus view")+'</span><span class="pill">'+t("One exercise at a time")+'</span></button>'
+       :'<button class="item" data-wkview="list">'+ici("list")+'<span>'+t("List view")+'</span><span class="pill">'+t("All on one page")+'</span></button>')
+     /* For the exercise on screen, or open in the list. */
+     +(!smE||warmShown(sm)?'':'<button class="item" data-swap="1">'+ici("swap")+'<span>'+t("Replace this exercise")+'</span><span class="chev">›</span></button>'
        +(!S.prefs.autorest||sm.past||isActivity(smE.name)?'':'<button class="item" data-sheet="rest">'+ici("clock")+'<span>'+t("Rest timer")+'</span><span class="pill"><bdi class="num" dir="ltr">'+esc(restLabel(restOf(smE)))+'</bdi></span></button>')
        +(V.logIdx<sm.entries.length-1&&smE.sets.length<rowsFor(smE)?'<button class="item" data-nextex="1">'+ici("skip")+'<span>'+t("Skip exercise")+'</span><span class="chev">›</span></button>':''))
-     +(!smE||listOn(sm)||warmShown(sm)?'':'<button class="item" data-wkview="list">'+ici("clipboard")+'<span>'+t("Show every exercise")+'</span><span class="chev">›</span></button>')
      +'<button class="item" data-sheet="tmr">'+ici("clock")+'<span>'+t("Timer")+'</span><span class="pill">'+t("Countdown")+' · '+t("Stopwatch")+'</span></button>'
      /* The coach off (Simple mode, unless turned back on): shown dimmed and not tappable (owner, 25 Nov). */
      +(!featOn("coach")?'<button class="item" disabled aria-disabled="true">'+ici("spark")+'<span>'+t("Ask Coach")+'</span><span class="pill">'+t("Off in Simple mode")+'</span></button>'

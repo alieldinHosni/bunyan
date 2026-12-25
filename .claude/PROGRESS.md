@@ -1,3 +1,16 @@
+# BUNYAN 4.18 — List view, in the workout's new look — 26 December 2026
+
+The owner, with seven screenshots: "I'd like the option to use this amazing list view in the
+workout page … name this option list view, and make it in the three dots … from the same
+spirit". ⋯ opens with List view (Focus view in the list); the choice is kept. The list has the
+one-exercise view's header, the three figures large, no card round a folded exercise, its sets
+as dots, the open one on a quiet ground with large numbers and one filled button, the bar drawn
+with its plates, what there is to say behind ⓘ, cardio as in the other view. Finish workout is
+at its foot, the main button once every set is done. An empty workout has the figure. Gone:
+the old header, the Focus chip, the dose as three figures, the rest and swap chips (all in ⋯ or
+behind the picture). Figma's free limit was reached, so this was drawn in the app. The segments
+run left to right in Arabic too, as the swipe does.
+
 # BUNYAN 4.17 — swipe an exercise from anywhere — 26 December 2026
 
 The owner's screenshot: a swipe across the weight and the reps did nothing. A touch that began

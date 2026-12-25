@@ -7,6 +7,10 @@
    change view at any moment with nothing lost, and neither can say something the other
    does not.
 
+   The look is the one-exercise view's (owner, 26 Dec: "from the same spirit"): its header, no
+   card round each exercise, large numbers, the sets as dots until an exercise is open. The
+   switch between the two is the first line of ⋯.
+
    What is this view's own: a row still to do takes numbers ahead of time (entry.pre, by
    working set; actions.js syncDraft reads them when the row's turn comes), and an exercise can
    be folded shut (V.lvShut).
@@ -26,28 +30,26 @@ import {V} from "./view.js";
 import {glyph} from "./glyphs.js";
 import {hb} from "./haptic.js";
 import {aimAt, isReduced} from "./motion.js";
-import {restLabel, restOf} from "./lstats.js";
+import {goBtn} from "./plate.js";
 
 function listOn(a){
   if(!a)return false;
   if(!a.entries.length)return true;
   return (a.view||(S.prefs&&S.prefs.wkview)||"focus")==="list";}
 
-/* The switch, drawn as what it leads to: rows for the list, one card for one exercise. */
-function viewChip(to){
-  var list=to==="list";
-  return '<button class="rchip vchip" data-wkview="'+to+'" data-k="vchip" aria-label="'+esc(t(list?"Show every exercise":"Show one exercise at a time"))+'">'
-   +'<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">'+(list?'<path d="M4 6h3v3h-3zM4 15h3v3h-3zM11 7.5h9M11 16.5h9"/>'
-     :'<rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 15h6"/>')+'</svg><span>'+esc(t(list?"List":"Focus"))+'</span></button>';}
-
-/* The workout so far, held at the top with the header. A tap opens the live stats. */
+/* The workout so far, over the exercises. A tap opens the live stats. */
 function strip(a,H){
   var done=0,all=0;
   a.entries.forEach(function(e){if(isActivity(e.name))return;H.rowPlan(e).forEach(function(r){if(r.wu)return;all++;if(r.done)done++;});});
+  var one=function(v,l,k){return '<span class="wkl-s"><b class="num"'+(k||'')+' dir="ltr">'+v+'</b><small>'+esc(l)+'</small></span>';};
   return '<button class="wkl-sum" data-k="lvsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'">'
-   +(a.past?'':'<span><small>'+esc(t("Duration"))+'</small><b class="num" id="lvDur" dir="ltr">'+H.mmss(H.clock.ms/1000)+'</b></span>')
-   +'<span><small>'+esc(t("Volume"))+'</small><b><span class="num">'+fmtN(toDisp(Math.round(sessionVolume(a))))+'</span> <i>'+esc(wUnit())+'</i></b></span>'
-   +'<span><small>'+esc(t("Sets"))+'</small><b class="num" dir="ltr">'+done+(all?'<i>/'+all+'</i>':'')+'</b></span></button>';}
+   +(a.past?'':one(H.mmss(H.clock.ms/1000),t("Duration"),' id="lvDur"'))
+   +one(fmtN(toDisp(Math.round(sessionVolume(a)))),wUnit())
+   +one(done+(all?'<i>/'+all+'</i>':''),t("sets"))+'</button>';}
+/* A folded exercise's sets, as dots: the ones done filled. */
+function dots(dn,rows){
+  var h='';for(var i=0;i<Math.min(rows,10);i++)h+='<i'+(i<dn?' class="did"':'')+'></i>';
+  return '<span class="wkl-dots" role="img" aria-label="'+esc(dn+" "+t("of")+" "+rows+" "+t("done"))+'">'+h+'</span>';}
 
 /* ---- the open exercise's table ----------------------------------------------------- */
 function field(id,k,val,lbl,o){
@@ -93,9 +95,8 @@ function table(e,plan,active,o,H){
      +'<span class="wkl-p">'+(ps?lastText(ps,timed):'–')+'</span>'+w+rp+tick+'</div>';});
   h+='</div>';
   var last=plan.length-1;
-  h+='<div class="wkl-rows" data-k="lvrows">'
-   +(plan.length>1?'<button data-delset="'+last+'">'+glyph("minus")+'<span>'+esc(t("Remove a set"))+'</span></button>':'')
-   +'<button data-addrow="1">'+glyph("plus")+'<span>'+esc(t("Add a set"))+'</span></button></div>';
+  h+='<div class="wkl-rows" data-k="lvrows"><button data-addrow="1">'+glyph("plus")+'<span>'+esc(t("Add a set"))+'</span></button>'
+   +(plan.length>1?'<button class="off" data-delset="'+last+'">'+glyph("minus")+'<span>'+esc(t("Remove a set"))+'</span></button>':'')+'</div>';
   /* How a dumbbell's weight reads, as the one-exercise view says over its field. */
   if(!timed&&med&&med.e==="Dumbbell")h+='<p class="wkl-note" data-k="lvdb">'+esc(t("Weight")+" · "+t(dbTotal()&&!isUnilateral(e.name)?"both together":"per hand"))+'</p>';
   return h;}
@@ -105,36 +106,36 @@ function openBody(a,e,H){
   var o=H.kind(e),plan=H.rowPlan(e),active=e.sets.length<plan.length?e.sets.length:-1,row=active>=0?plan[active]:null;
   o.wuNow=!!(row&&row.wu);
   var work=plan.filter(function(r){return !r.wu;}).length;
-  return '<div class="wkl-b wb" data-k="lvb">'
-   +'<div class="wkl-d" data-k="lvd">'+H.doseLine(e,o.timed)+'<div class="wkl-da">'
-   +'<button class="ib" data-swap="1" aria-label="'+esc(t("Replace this exercise"))+'">'+glyph("swap")+'</button>'+H.restChip(e)+'</div></div>'
-   +H.flags(e)+H.cue(row)
+  /* How to do it, the reserve and the tempo are behind the picture; replacing it, its rest and
+     skipping it are in ⋯; what there is to say about it is behind ⓘ, as in the other view. */
+  return '<div class="wkl-b wb" data-k="lvb">'+H.cue(row)
    +table(e,plan,active,o,H)
-   +(row?H.plates(e,row,o.timed):'')
-   +H.notes(e,row,o)
+   +(row&&!row.wu?H.plates(e,o.timed):'')
    +(H.rpeAsk(e,work)||(row&&(o.timed||o.loaded)&&!row.wu&&!a.past?H.logControl(e,row,true):''))
-   +(row?'':H.next())
    +'</div>';}
 
 /* ---- the page ------------------------------------------------------------------------ */
 function vList(a,H){
   if(!a.entries.length)
-    return '<div class="wkl wb"><div class="wkl-0" data-k="lv0"><h2>'+esc(t("What are you training?"))+'</h2>'
+    return '<div class="wkl wb"><div class="wkl-0" data-k="lv0">'+H.figure()+'<h2>'+esc(t("What are you training?"))+'</h2>'
      +'<p>'+esc(t("Pick the exercises yourself, or let Bunyan pick from what has recovered."))+'</p>'
-     +'<button class="btn" data-addlive="1">'+esc(t("Add exercises"))+'</button>'
-     +'<button class="btn g" data-gen="1">'+esc(t("Make one from what's recovered"))+'</button></div></div>';
-  var h='<div class="wkl wb">'+H.top()
-   +'<div class="wkl-hd" data-k="lvhd"><h2><span class="num">'+a.entries.length+'</span> '+esc(t(a.entries.length===1?"exercise":"exercises"))+'</h2>'+viewChip("focus")+'</div>';
+     +goBtn('data-addlive="1"',esc(t("Add exercises")))
+     +'<button class="tlink" data-gen="1">'+esc(t("Make one from what's recovered"))+'</button></div></div>';
+  var h='<div class="wkl wb">'+strip(a,H),left=0;
   a.entries.forEach(function(e,i){
-    var rows=H.rowsFor(e),dn=Math.min(rows,e.sets.length),cur=i===V.logIdx,open=cur&&!V.lvShut,fin=dn>=rows,gl=H.groupLabel(a.entries,i),nm=exName(e.name);
-    h+='<section class="wkl-x wglass'+(open?' open':'')+(fin?' fin':'')+'" data-k="lvx:'+i+':'+esc(e.name)+'">'
+    var rows=H.rowsFor(e),dn=Math.min(rows,e.sets.length),cur=i===V.logIdx,open=cur&&!V.lvShut,fin=dn>=rows,gl=H.groupLabel(a.entries,i),nm=exName(e.name),n=open?H.notes(e):null;
+    if(!fin)left++;
+    h+='<section class="wkl-x'+(open?' open':'')+(fin?' fin':'')+'" data-k="lvx:'+i+':'+esc(e.name)+'">'
      +'<div class="wkl-xh"><button class="wkl-pic" data-exdetail="'+esc(e.name)+'"'+H.tempo(e)+' aria-label="'+esc(t("About {ex}").replace("{ex}",nm))+'">'+thumb(e.name,56,true)+'</button>'
      +'<button class="wkl-go" data-lvopen="'+i+'" aria-expanded="'+open+'"><b>'+(gl?'<span class="wkl-g">'+esc(gl)+'</span> ':'')+esc(nm)+'</b>'
-     +'<small>'+esc(tm(muscleOfEntry(e)).trim())+' · <span class="num" dir="ltr">'+dn+'/'+rows+'</span> '+esc(t("done"))+'</small></button>'
+     +'<small>'+(open?H.ask(e):esc(tm(muscleOfEntry(e)).trim())+(fin?'':dots(dn,rows)))+'</small></button>'
+     +(n&&n.html?'<button class="wkl-m'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')
      +(fin?'<span class="wkl-ok" role="img" aria-label="'+esc(t("Done"))+'">'+glyph("check")+'</span>':'')
-     +'<button class="wkl-m" data-lvmore="'+i+'" aria-label="'+esc(t("More")+": "+nm)+'">'+glyph("more")+'</button></div>'
+     +(open?'<button class="wkl-m" data-lvmore="'+i+'" aria-label="'+esc(t("More")+": "+nm)+'">'+glyph("more")+'</button>':'')+'</div>'
      +(open?openBody(a,e,H):'')+'</section>';});
-  h+='<button class="btn g wkl-add" data-k="lvadd" data-addlive="1">'+esc(t("Add exercises"))+'</button>';
+  /* Every set done: finishing is the next thing. Before that it is a quiet line. */
+  h+='<div class="wkl-end" data-k="lvend"><button class="tlink wkl-add" data-addlive="1">'+esc(t("Add exercises"))+'</button>'
+   +(left?'<button class="tlink" data-sessfinish="1">'+esc(t("Finish workout"))+'</button>':goBtn('data-sessfinish="1"',esc(t("Finish workout")),"check"))+'</div>';
   var rest=H.rest();
   if(rest)h+='<div class="wkdock" data-k="lvdock">'+rest+'</div>';
   return h+'</div>';}
@@ -159,4 +160,4 @@ function showRow(i){
   var top=(hd?hd.getBoundingClientRect().bottom:0)+8,y=r.getBoundingClientRect().top;
   if(y<top-1||y>window.innerHeight*0.6)window.scrollBy({top:y-top,behavior:isReduced()?"auto":"smooth"});}
 
-export {holdRow, listOn, showRow, strip, vList, viewChip};
+export {holdRow, listOn, showRow, vList};

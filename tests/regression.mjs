@@ -352,7 +352,7 @@ await test("List view: every exercise on one page, a set logged in its row, the 
   await page.fill('#pre_w_2','70');await page.dispatchEvent('#pre_w_2','change');await pause(page,200);
   await page.tap('#app [data-logset]');await pause(page,900);
   eq([await page.inputValue('#in_w'),await page.inputValue('#in_r')],["70","9"],"typed ahead, the reps follow the set before");
-  await page.tap('[data-wkview="focus"]');await pause(page,400);
+  await menu(page,'[data-wkview="focus"]');await pause(page,400);
   eq([await page.inputValue('#in_w'),await page.$$eval('.fw-set.did',a=>a.length),await page.$('.wkl-x')],["70",2,null],"back to one exercise");
   eq(await ev(page,"[S.prefs.wkview,S.active.view]"),["focus","focus"],"the choice is kept");
   await menu(page,'[data-wkview="list"]');await pause(page,400);
@@ -373,13 +373,26 @@ await test("List view: opening another exercise keeps it under the finger, a tap
   eq(await ev(page,"V.logIdx"),1);
   await page.tap('[data-lvopen="1"]');await pause(page,300);
   eq(await page.$$eval('.wkl-x.open',a=>a.length),0,"folded");
-  await page.tap('[data-lvmore="0"]');await pause(page,400);
+  await page.tap('[data-lvopen="0"]');await pause(page,400);await page.tap('[data-lvmore="0"]');await pause(page,400);
   eq(await ev(page,"[V.sheet,V.logIdx]"),["sessmore",0]);
   if(!(await page.$('#sheet [data-rmlive]')))throw new Error("no Remove");
   /* Nothing wider than the phone, in Arabic too. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
   eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"fits in Arabic");
 },{prefs:{autorest:false}});
+await test("List view (owner, 26 Dec): the first line of ⋯, named so, and Focus view the way back; the one-exercise view's header; a folded exercise shows its sets as dots; the last set done brings Finish; it stays the choice for the next workout",async page=>{
+  await startWorkout(page);await page.tap('#app [data-sessmore]');await pause(page,450);
+  eq(await page.$eval('#sheet .list .item',b=>[b.getAttribute("data-wkview"),b.querySelector("span:nth-child(2)").textContent]),["list","List view"],"first in the menu");
+  await page.tap('#sheet [data-wkview="list"]');await pause(page,500);
+  eq(await page.evaluate(()=>[!!document.querySelector("#app .fw-top .fw-segs"),document.querySelectorAll("#app .ss-title,#app .wkl [data-wkview]").length]),[true,0],"one header for both views");
+  await page.tap('#app [data-logset]');await pause(page,900);await page.tap('[data-lvopen="1"]');await pause(page,700);
+  eq(await page.$eval('.wkl-x .wkl-dots',e=>[e.querySelectorAll("i.did").length,e.querySelectorAll("i").length>1]),[1,true],"one of its sets done");
+  eq(await page.$$eval('#app .wkl-end .fs-go',a=>a.length),0,"finishing is a quiet line until then");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,P=(await import("/js/ui/views/session.js")).rowsFor;S.active.entries.forEach(e=>{while(e.sets.length<P(e))e.sets.push({w:20,r:8});});(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq(await page.$$eval('#app .wkl-end .fs-go[data-sessfinish]',a=>a.length),1,"all done: Finish workout");
+  await menu(page,'[data-wkview="focus"]');await pause(page,400);if(!(await page.$('#app .fw-pane')))throw new Error("no way back");
+  await menu(page,'[data-wkview="list"]');await pause(page,400);eq(await ev(page,"S.prefs.wkview"),"list","kept for the next one");
+},{prefs:{autorest:false,rpe:"off"}});
 await test("An empty workout: started from Another session, filled by hand, trained and saved outside the plan",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("another");});await pause(page,500);
   await page.tap('#sheet [data-startempty]');await pause(page,500);
@@ -2646,7 +2659,7 @@ await test("The workout, simpler: ⋯ holds only what is nowhere else; finishing
   await page.tap('[data-sessmore]');await pause(page);
   const items=await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0]));
   /* WP-3: the coach moved from the header into ⋯. */
-  eq(items,["swap","nextex","wkview","sheet","coachopen","note","wuopen","hurt","rmlive"],"what the page gave up on 25 Dec first: replace, skip, the list (Finish is the button above); then the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove: nothing that has its own button (discarding is Finish's, 20 Dec)");
+  eq(items,["wkview","swap","nextex","sheet","coachopen","note","wuopen","hurt","rmlive"],"what the page gave up on 25 Dec first: replace, skip, the list (Finish is the button above); then the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove: nothing that has its own button (discarding is Finish's, 20 Dec)");
   if(await page.$('#sheet [data-finish],#sheet [data-discard],#sheet [data-exdetail],#sheet [data-plates],.sess [data-coachopen]'))throw new Error("a duplicate in ⋯");
   if(await page.$('.sess .quiet'))throw new Error("the quiet links are still under the workout");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page);
