@@ -29,6 +29,8 @@ const objects=new Map([
   ["Running, Treadmill","treadmill"],["Walking, Treadmill","treadmill"],
   ["Jogging, Treadmill","treadmill"]
 ]);
+/* The drawing of exactly this exercise's equipment, or "" (the workout, one at a time). */
+function visualOf(name){return objects.get(name)||"";}
 function equipment(name){
   const exact=objects.get(name);
   if(exact)return exact;
@@ -52,7 +54,7 @@ function dayObjects(days){
   return result;
 }
 
-export {dayObjects};
+export {dayObjects, visualOf};
 
 /* First exposure follows the lead lift. Rotate only after completing this
    day, never on refresh, a language change or a trip to another tab. */

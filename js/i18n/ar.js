@@ -3559,6 +3559,9 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "That does not look like a body weight. Check it and save again.": "لا يبدو هذا وزن جسم. تحقق منه واحفظ مرة ثانية.",
 "Your targets now follow the guidelines: 500 kcal under maintenance to lose fat, 350 over to build muscle, 2.4 g of protein per kg while losing.": "تتبع أهدافك الآن الإرشادات: 500 سعرة تحت سعرات الثبات لخسارة الدهون، و350 فوقها لبناء العضلات، و2.4 جم بروتين لكل كجم أثناء الخسارة.",
 /* The workout screen (docs/design/workout-spec.md). */
+/* The workout, one exercise at a time (25 Dec). "Start " with a space: the button, begin; the
+   bare word is the start position of a movement. */
+"Start ": "ابدأ", "minutes": "دقيقة", "Breathe out on the effort": "ازفر مع المجهود", "Stand up slowly": "قم ببطء",
 "Log set {n}": "سجّل المجموعة {n}", "Set {n} logged": "سجّلنا المجموعة {n}",
 "Hold the weight, chase a rep": "ثبّت الوزن وزِد عدّة", "Delete set {n}?": "تحذف المجموعة {n}؟",
 "Log warm-up": "سجّل التسخين", "Not counted in volume or records": "لا يُحتسب في الحجم أو الأرقام القياسية",

@@ -193,7 +193,8 @@ function onMap(m){return !!MAP[m];}
 /* One side, framed on part of the body: side "f" or "b", region "upper" (shoulders to
    hips) or "legs" (hips to ankles). For a muscle's picture where the whole body would
    make it small. */
-var FRAME={upper:[87,250,550,550],legs:[62,620,600,680]};
+/* top and low: the same halves with the head or the feet, at one width (the workout). */
+var FRAME={upper:[87,250,550,550],legs:[62,620,600,680],top:[0,29,724,842],low:[0,606,724,842]};
 function bodyView(lit,side,region,label,cls){
   var c=classes(lit),r=FRAME[region]||[0,0,724,1448],x=r[0]+(side==="b"?724:0);
   return '<svg data-b="'+side+JSON.stringify([side==="b"?c.b:c.f,side==="b"?c.pb:c.pf]).replace(/"/g,"'")+'" class="bmap'+(cls?" "+cls:"")+'" viewBox="'+x+' '+r[1]+' '+r[2]+' '+r[3]+'" '
