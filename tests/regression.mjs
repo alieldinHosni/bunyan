@@ -7880,7 +7880,7 @@ await test("Steps: tap the number and type any count (456); Done saves it; the b
   eq(await page.$eval('#in_st',e=>e.value),"956","+ still steps by 500");
 });
 /* ---- plan pages, round 2 (owner, 3 Nov) ------------------------------------------------ */
-await test("Plan pages: a sideways swipe moves between the tabs on Training and Food; a nudge, a vertical drag or a drag on the templates row does not; Arabic goes the same way (owner, 30 Nov)",async(page,env)=>{
+await test("Plan pages: a sideways swipe moves between the tabs on Training and Food; a nudge or a vertical drag does not; Arabic goes the same way (owner, 30 Nov)",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   const drag=async(x0,y0,x1,y1,steps=12)=>{
     await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:x0,y:y0}]});
@@ -7893,10 +7893,8 @@ await test("Plan pages: a sideways swipe moves between the tabs on Training and 
   y=await paneY();
   await drag(320,y,280,y+2);eq(await ev(page,"V.tplan"),"programs","a nudge springs back");
   await drag(200,y,205,y-200);eq(await ev(page,"V.tplan"),"programs","a vertical drag is a scroll");
-  /* The templates' day pills scroll sideways: a drag that starts on it is the row's. */
-  const row=await page.evaluate(()=>{const e=document.querySelector("#app .psec .libfilters");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [Math.round(r.top+r.height/2),e.scrollLeft];});
-  await drag(320,row[0],60,row[0]+2);
-  eq(await ev(page,"[V.tplan,document.querySelector('#app .psec .libfilters').scrollLeft>"+row[1]+"]"),["programs",true],"the row scrolled, the tab stayed");
+  /* The day pills all fit: there is nothing in them to scroll sideways. */
+  eq(await page.$eval("#app .pgs-f",e=>e.scrollWidth<=e.clientWidth+1),true,"the day pills fit the page");
   y=await paneY();
   await drag(60,y,330,y+4);eq(await ev(page,"V.tplan"),"program","swipe right: back to My program");
   await drag(60,y,330,y+4);eq(await ev(page,"V.tplan"),"program","the first tab resists");
@@ -8478,7 +8476,7 @@ await test("My program: switch and share are icons by the name, Workout settings
   await page.tap('[data-sheet=planmore]');await pause(page,400);
   eq(await page.evaluate(()=>[!!document.querySelector('.plan-options [data-tplan="programs"]'),!!document.querySelector('.plan-options [data-shareplan^="p:"]'),
     !!document.querySelector('.plan-options [data-sheet="set_training"]'),!document.querySelector('#app .plset'),[...document.querySelectorAll('.plan-options .item')].map(b=>Object.keys(b.dataset)[0]).join()]),
-    [true,true,true,true,"tplan,timport,shareplan,sheet"],"icons (switch, copy in, share), the gear, and no settings list here");
+    [true,true,true,true,"tplan,timport,covpick,shareplan,sheet"],"icons (switch, copy in, picture, share), the gear, and no settings list here");
   eq(await page.evaluate(()=>{const p=document.querySelector('#app .psec'),b=p.querySelector('.blk');return !!b&&b===p.lastElementChild;}),true,"the block is last");
   await page.tap('.plan-options [data-sheet=set_training]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"set_training","the gear opens Workout settings");
