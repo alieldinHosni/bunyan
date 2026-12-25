@@ -91,6 +91,8 @@ async function railTo(page,iso){
     /* No arrows on screen (the row swipes); the screen reader's buttons page it. */
     await page.$eval('.wkr [data-wkpage="'+(iso<first?-1:1)+'"]',b=>b.click());await page.waitForTimeout(250);}
   await page.tap('.wkr [data-wkday="'+iso+'"]');await page.waitForTimeout(300);}
+/* What the meal plan's three dots hold: open them, then tap one. */
+async function planMenu(page,sel){await page.tap('#app .fs-dots');await page.waitForTimeout(450);if(sel){await page.tap('#sheet '+sel);await page.waitForTimeout(450);}}
 async function tapTab(page,tab){
   /* Settings have their own page behind Profile's gear (3.75). */
   if(tab==="settings"){await tapTab(page,"profile");await page.waitForTimeout(200);await page.tap('.dhead [data-pset]');await page.waitForTimeout(250);return;}
@@ -124,7 +126,7 @@ async function coach(page,sec,sub){
     /* Daily goals is on the meal plan since 4 Nov: the goal's card is its first thing. */
     if(sec==="food"&&sub==="targets")sub="plan";
     /* My foods is a page behind the meal plan's star now (4 Nov), not a tab. */
-    if(sec==="food"&&sub==="foods"){await page.tap('#app [data-myfoods]');
+    if(sec==="food"&&sub==="foods"){await planMenu(page,'[data-myfoods]');
       for(let i=0;i<40&&!(await page.evaluate(async()=>{const m=await import("/js/ui/view.js");return m.V.fplan==="foods"&&!document.querySelector(".stillcopy");}));i++)await page.waitForTimeout(50);
       await page.waitForTimeout(100);sub=first;}
     /* A tab tap slides, and the tab is drawn once it lands (exswipe.js slideTab). */
@@ -1585,15 +1587,16 @@ await test("the week starts on Saturday everywhere, and the setting moves it",as
 });
 await test("Food is the day only; the plan, targets and your own foods are planned one step in, on Food's plan page",async page=>{
   await tapTab(page,"food");await pause(page);
-  if(!(await page.$('.fsum'))||!(await page.$('.fwater-art')))throw new Error("Food is not the day");
+  if(!(await page.$('.fs-home .fs-plate'))||!(await page.$('.fs-water .fwg')))throw new Error("Food is not the day");
   eq(await page.$$eval('#app .tsecs,#app [data-fsec]',a=>a.length),0,"no sections on Food");
   if(await page.$('[data-quickfood].pill'))throw new Error("frequent pills still on the page");
   await coach(page,"food","targets");
-  if(!(await page.$('.tgcard [data-tgedit="1"]')))throw new Error("Targets has no target card with Edit");
-  eq(await page.$$eval('.tghero',a=>a.length),0,"no copy of Food's day summary");
+  await planMenu(page);if(!(await page.$('#sheet [data-tgedit="1"]')))throw new Error("no way to edit the daily goal");
+  await page.tap('#sheet .x[data-close]');await pause(page,500);
+  eq(await page.$$eval('.fs-home',a=>a.length),0,"no copy of Food's day summary");
   eq(await ev(page,"[V.tab,V.fplan]"),["food","plan"],"Food's plan page: the goal is on the meal plan (4 Nov)");
   await page.tap('[data-back]');await pause(page,500);
-  eq(await ev(page,"[V.tab,V.fplan,!!document.querySelector('.fsum')]"),["food",null,true],"back to Food");
+  eq(await ev(page,"[V.tab,V.fplan,!!document.querySelector('.fs-home')]"),["food",null,true],"back to Food");
 });
 await test("My Foods: a saved meal filled from search, logged whole, and ✕ removes it with Undo",async page=>{
   await coach(page,"food","foods");
@@ -1649,7 +1652,7 @@ await test("Targets: goals save in place, the suggestion applies, and how the ea
   await coach(page,"food","targets");
   /* The target is a card; Edit opens it as fields, Save closes it (3 Nov). */
   if(await page.$('#g_kcal'))throw new Error("fields shown before Edit");
-  await page.tap('[data-tgedit="1"]');await pause(page,300);
+  await planMenu(page,'[data-tgedit="1"]');
   /* A little under the suggestion: the page's own offer is then the one calorie voice. Far
      under (it was 2,222), the plan check's "will not build muscle" speaks on Coach instead
      and the offer waits (js/engine/head.js rule 2), as the next lines check. */
@@ -1657,7 +1660,7 @@ await test("Targets: goals save in place, the suggestion applies, and how the ea
   await page.fill('#g_kcal','2222');await page.tap('[data-savegoals]');await pause(page);
   eq(await ev(page,"[S.goals.kcal,V.tgedit,!!document.querySelector('#g_kcal')]"),[2222,false,false],"saved, the card closed");
   eq([!!(await page.$('[data-usesug]')),await page.evaluate(async()=>(await import("/js/engine/head.js")).headWhy("tg-suggest"))],[false,"calories"],"far under: the plan check speaks, the offer waits");
-  await page.tap('[data-tgedit="1"]');await pause(page,300);
+  await planMenu(page,'[data-tgedit="1"]');
   await page.fill('#g_kcal',near);await page.tap('[data-savegoals]');await pause(page);
   eq(await ev(page,"S.goals.kcal"),+near,"saved again");
   await page.tap('[data-usesug]');await pause(page);
@@ -1875,11 +1878,11 @@ await test("Food: no Now label; Add Food goes to the meal after the last one log
 });
 await test("Plan: numbered meals, add and rename a meal, reorder them, and every name reaches Today",async page=>{
   await coach(page,"food","plan");
-  await page.tap('.dhead-a[data-sheet="set_meals"]');await pause(page,400);
+  await planMenu(page,'[data-sheet="set_meals"]');
   await page.tap('#sheet [data-mstyle="numbered"]');await pause(page);
   await page.tap('#sheet .x[data-close]');await pause(page,500);
   eq(await page.$$eval('.drows .drow-n',a=>a.map(x=>x.textContent)),["Meal 1","Meal 2","Meal 3","Meal 4"],"numbered");
-  await page.tap('[data-paddslot]');await pause(page,400);
+  await planMenu(page,'[data-paddslot]');
   await page.fill('#askv','Pre-workout');await page.tap('[data-askok]');await pause(page);
   /* Create a meal (4 Nov): named, then straight into it to add its foods. */
   eq(await ev(page,"[!!V.pslot,document.querySelector('#app .dhead-t').textContent]"),[true,"Pre-workout"],"into the new meal");
@@ -1890,7 +1893,7 @@ await test("Plan: numbered meals, add and rename a meal, reorder them, and every
   eq(await page.$eval('.dhead-t',e=>e.textContent),"Lunch at work","renamed");
   await page.evaluate(()=>history.back());await pause(page,500);
   eq(await page.$$eval('.dgrip',a=>a.length),0,"no grips before Reorder");
-  await page.tap('[data-reorder="ms"]');await pause(page);
+  await planMenu(page,'[data-reorder="ms"]');
   await page.focus('.drow:nth-child(5) .dgrip');await page.keyboard.press("ArrowUp");await pause(page);
   eq(await page.$$eval('.drows .drow-n',a=>a.map(x=>x.textContent)),["Meal 1","Lunch at work","Meal 3","Pre-workout","Meal 5"],"moved up; a numbered meal is called by its place");
   await tapTab(page,"food");await pause(page);
@@ -1898,7 +1901,7 @@ await test("Plan: numbered meals, add and rename a meal, reorder them, and every
 });
 await test("Plan import: pasted text becomes meals with foods; an unmatched line waits with Find; the plan logs in one tap",async page=>{
   await coach(page,"food","plan");
-  await page.tap('[data-pimport]');await pause(page);
+  await planMenu(page,'[data-pimport]');
   await page.fill('#pi_text',"Meal 1 (8am):\n- 3 eggs\n- 2 slices toast\nMeal 2: 150g chicken breast, 200g rice\nSnack:\n200g greek yogurt\n1 cup zorblax");
   await page.tap('[data-pread]');await pause(page,1200);
   eq(await page.$$eval('.pmeal',a=>a.length),3,"three meals found");
@@ -1906,7 +1909,7 @@ await test("Plan import: pasted text becomes meals with foods; an unmatched line
   /* Back from the check is the meal plan, and the copy-in sheet opens again over it. */
   await page.tap('#app [data-back]');await pause(page,600);
   eq(await ev(page,"[V.pimport,V.fplan]"),[false,"plan"],"back to the meal plan");
-  await page.tap('[data-pimport]');await pause(page,500);
+  await planMenu(page,'[data-pimport]');
   eq(await ev(page,"[V.sheet,document.querySelector('#pi_text').value.indexOf('zorblax')>0]"),["pimport",true],"the text is still there");
   await page.tap('[data-pread]');await pause(page,1200);
   await page.tap('[data-puse]');await pause(page,500);
@@ -1922,7 +1925,7 @@ await test("Plan import: pasted text becomes meals with foods; an unmatched line
   await page.tap('[data-logplan]');await pause(page);
   eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),u=await import("/js/util.js");return (s.dayRec(u.today()).meals.Snack||{items:[]}).items.length;}),1,"logged as planned");
   await page.evaluate(()=>history.back());await pause(page,500);
-  await page.tap('[data-logday]');await pause(page);
+  await coach(page,"food","plan");await page.tap('#app [data-logday]');await pause(page);
   eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),u=await import("/js/util.js"),r=s.dayRec(u.today());
     return s.S.mealSlots.map(x=>((r.meals[x.id]||{}).items||[]).length);}),[2,2,1],"the rest of the day from the plan, the snack not twice");
 });
@@ -2114,7 +2117,6 @@ await test("PDF plan: meals, daily targets and supplements are read, reviewed an
   eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.c,S.goals.f,S.goals.water,S.goals.steps]"),[2200,160,230,70,2750,9000],"applied");
   eq(await page.evaluate(async()=>{const M=await import("/js/engine/meals.js");return M.mealSlots().map(x=>M.mealName(x.id));}),
     ["Meal 1","Meal 2","Snacks","Meal 3","Supplements"],"Meal 3 keeps its number after the snack");
-  eq(await page.$$eval(".bnum",a=>a.map(e=>e.textContent)),["1","2","","3",""],"badges follow the names");
   await page.tap(".toast-undo");await pause(page);
   eq(await ev(page,"JSON.stringify(S.goals)"),before,"Undo restores the targets");
 });
@@ -3048,8 +3050,9 @@ await test("Assessment: first run opens it; answers become targets and training 
   await page.tap('[data-asuse]');await pause(page,500);
   await page.tap('[data-asfood]');await pause(page,500);
   eq(await ev(page,"V.tab"),"food","today's food");
-  eq(await page.$$eval('.fmt-c .fmt-plan',a=>a.length),4,"every meal of the day shows its plan");
-  if(!(await page.$('[data-logday]')))throw new Error("no Log today's plan on Food");
+  eq(await page.$$eval('.fmt-c.planned',a=>a.length),4,"every meal of the day shows its plan");
+  await page.tap('#app [data-fplan="plan"]');await pause(page,500);
+  if(!(await page.$('#app [data-logday]')))throw new Error("no Log this plan on the meal plan");
 },{db:Object.assign(seed(),{onboarded:false})});
 await test("Health conditions: the assessment asks which; the plan follows the book for it (nothing lying down, 10–20 reps, steady breathing) and says so; My program fits one it did not build with one tap",async page=>{
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
@@ -3508,8 +3511,8 @@ await test("Training import: a program pasted as text is read the same way",asyn
   eq(tp.days[1].ex[1].note,"light");
 });
 await test("Dock: a page with little to scroll keeps its dock",async page=>{
-  /* A taller phone, so Food (its water glass, 3.53) has little to scroll. */
-  await page.setViewportSize({width:390,height:920});
+  /* Food is one screen (4.13), so on a short phone it has little to scroll. */
+  await page.setViewportSize({width:390,height:600});
   await tapTab(page,"food");await pause(page);
   const max=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
   if(max<=0||max>=290)throw new Error("Food is not a short page here ("+max+"px)");
@@ -3896,23 +3899,30 @@ await test("A change of mind (owner, 4 Nov): a page dragged halfway and brought 
   await there([330,60],y);
   eq(await ev(page,"V.tplan"),"programs","a full swipe still moves on");
 });
-await test("Add Food (owner, 4 Nov): Create a food sits under Quick Add, and opens the label form",async page=>{
+await test("Add Food (owner, 25 Dec): Scan, Describe and New food first, and New food opens the label form; the + ticks and stays, and the tick takes it back",async page=>{
   await tapTab(page,"food");await pause(page,600);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"breakfast"});});await pause(page,700);
-  eq(await page.$$eval('#sheet .afquick',a=>a.map(b=>b.querySelector('b').textContent)),["Quick Add","Create a food"],"under Quick Add");
-  await page.tap('#sheet .afmake');await pause(page,700);
+  eq(await page.$$eval('#sheet .fs-ways b',a=>a.map(b=>b.textContent)),["Scan","Describe","New food"],"three ways in");
+  await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));const S=(await import("/js/state.js")).S;S.freq={egg:3,banana:2};(await import("/js/ui/render.js")).render();});await pause(page,300);
+  const eggs=()=>page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");return Object.values(st.dayRec(U.today()).meals).reduce((n,m)=>n+(m.items||[]).filter(i=>i.fid==="egg").length,0);});
+  const n0=await eggs();
+  await page.tap('#sheet [data-quickfood="egg"]');await pause(page,400);
+  eq([await eggs()-n0,await ev(page,"V.sheet"),await page.$$eval('#sheet .afadd.on',a=>a.length)],[1,"addfood",1],"added, ticked, the list still open");
+  await page.tap('#sheet [data-unadd="egg"]');await pause(page,400);
+  eq([await eggs()-n0,await page.$$eval('#sheet .afadd.on',a=>a.length)],[0,0],"the tick takes it back");
+  await page.tap('#sheet .fs-ways [data-manual]');await pause(page,700);
   eq(await ev(page,"V.sheet"),"manual","the label form");
 });
 await test("Back (owner, 4 Nov): the phone's own back swipe has already slid the page in, so the app puts it in place without a second slide; the arrow slides it, the new page held off the screen until its slide has it",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
   await coach(page,"food","plan");await pause(page,800);
-  await page.tap('#app [data-myfoods]');await pause(page,900);
+  await planMenu(page,'[data-myfoods]');await pause(page,500);
   /* The gesture: a popstate the app's own controls did not ask for. */
   const os=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app");
     res([!!document.querySelector(".stillcopy"),a.getAnimations().length,a.classList.contains("pagein"),a.style.transform||""]);},0),{once:true});history.back();}));
   eq(os,[false,0,false,""],"no copy, no slide, no entrance");
   eq(await ev(page,"V.fplan"),"plan","back on the meal plan");
-  await page.tap('#app [data-myfoods]');await pause(page,900);
+  await planMenu(page,'[data-myfoods]');await pause(page,500);
   /* The arrow (3.36, owner 19 Dec: "the pages bounce left and right"): no copy of the old page;
      the new one comes in from a little to the side and from clear, held clear until it does. */
   const ar=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
@@ -4302,8 +4312,10 @@ await test("Audit: the equipment and favourites sheets in Arabic; the water glas
     eq(en,[],sh+": no English left");
     await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);}
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="en";const V=(await import("/js/ui/view.js")).V;V.tab="food";V.meal=null;(await import("/js/ui/render.js")).render();});await pause(page,400);
-  const g=await page.$$eval('.fglass',a=>a.map(e=>e.getBoundingClientRect().width));
+  await page.tap('.fs-wb');await pause(page,500);
+  const g=await page.$$eval('#sheet .fglass',a=>a.map(e=>e.getBoundingClientRect().width));
   if(!g.length||Math.min(...g)<18)throw new Error("a glass too narrow to tap: "+g);
+  await page.tap('#sheet .x[data-close]');await pause(page,500);
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.onboarded=false;V.assess=true;V.asd=null;(await import("/js/ui/render.js")).render();});await pause(page,400);
   await page.tap('#app [data-asnext]');await pause(page,300);
   /* 3.45: each figure its own screen. */
@@ -5036,7 +5048,7 @@ await test("A plan to another Bunyan user: the program and the meal plan arrive 
   if(!/^.+shared a Bunyan plan with you: Arnold 2\.\n.+\n\nhttp.+#plan=BNY[01]\./.test(msg))throw new Error("message: "+msg);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page);
   await coach(page,"food","plan");
-  await page.tap('[data-shareplan="meals"]');await pause(page,600);
+  await planMenu(page,'[data-shareplan="meals"]');await pause(page,200);
   const msg2=await page.$eval('#planc',e=>e.value);
   /* Phone B: another person's app. */
   const B=await open({});
@@ -5572,6 +5584,7 @@ await test("Profile › Nutrition (owner, 9 Nov: not a shortcut to another page)
   /* The targets are edited on the plan page's daily-goal card. */
   eq(await ev(page,"[V.tab,V.fplan,V.sheet]"),["food","plan",null],"the targets row opens where they are edited");
   if(!/YOUR DAILY GOAL|Your daily goal/i.test(await page.textContent("#app")))throw new Error("not the page with the daily goal");
+  eq(!!(await page.$("#app #g_kcal")),true,"the goal, ready to change");
 });
 await test("Back swipe on the Home Screen (owner, 9 Nov: a black page for a moment): no history entries for Safari's swipe; the app's own swipe shows the real page before under the finger, lands past a third or springs back",async(page,env)=>{
   await page.evaluate(async()=>{sessionStorage.setItem("bunyan:ownback","1");const st=await import("/js/state.js");st.S.prefs.anim=true;st.saveDB();});
@@ -5679,33 +5692,30 @@ await test("Drawings (owner, 10 Nov: they flashed then started, or stopped half 
   const watch=async(sel,ms,poke)=>page.evaluate(async([sel,ms,poke])=>{const out=[];const t0=performance.now();
     if(poke)setTimeout(async()=>{(await import("/js/ui/render.js")).render();},350);
     await new Promise(r=>{(function f(){const p=document.querySelector(sel);out.push(p?parseFloat(getComputedStyle(p).strokeDashoffset):-1);if(performance.now()-t0<ms)requestAnimationFrame(f);else r();})();});return out;},[sel,ms,poke]);
-  await page.evaluate(()=>document.querySelector('nav [data-tab="food"]').click());
-  const s=await watch("#app .fthead .art path.a",1900,true);
+  await page.evaluate(()=>document.querySelector('nav [data-tab="train"]').click());
+  const s=await watch("#app .top-sky path.a",1900,true);
   const seen=s.filter(v=>v>=0);
-  if(seen.length<10)throw new Error("no drawing on Food: "+s.slice(0,5));
+  if(seen.length<10)throw new Error("no drawing on Training: "+s.slice(0,5));
   let back=0;for(let i=1;i<seen.length;i++)if(seen[i]>seen[i-1]+0.02)back++;
   if(seen[0]<0.9)throw new Error("the drawing showed before it started drawing: "+seen[0]);
-  eq([back,seen[seen.length-1]<0.05],[0,true],"Food's loaf draws once, through a render in the middle, and finishes");
+  eq([back,seen[seen.length-1]<0.05],[0,true],"Training's sky draws once, through a render in the middle, and finishes");
   /* By a swipe, the copy that came in showed it drawn: the real page does not draw it again. */
   const cdp=await env.ctx.newCDPSession(page);
   const T=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
-  await tapTab(page,"train");await pause(page,2000);
-  /* y 650 on Training is the week since WP-2 put the Today card above it, and the week keeps
-     its own swipe (no tab comes in): the drag starts on the Today card's text, which has none. */
-  const ty=await page.evaluate(()=>{const r=document.querySelector('#app [data-k="today"] .thero2-m').getBoundingClientRect();return Math.round(r.top+r.height/2);});
-  await T("touchStart",330,ty);for(let i=1;i<=12;i++){await T("touchMove",330-i*22,ty);await page.waitForTimeout(16);}
+  await tapTab(page,"food");await pause(page,2000);
+  const ty=await page.evaluate(()=>{const r=document.querySelector('#app .fs-mac').getBoundingClientRect();return Math.round(r.top+r.height/2);});
+  await T("touchStart",60,ty);for(let i=1;i<=12;i++){await T("touchMove",60+i*22,ty);await page.waitForTimeout(16);}
   /* The page coming in (owner, 25 Nov): finished, as the real page will land, except the
-     drawing, which is drawing in (and the page carries it on); the figure is its own, not a count from 0. */
-  const held=await page.evaluate(()=>{const w=document.querySelector(".stillcopy.peek");const a=w&&w.querySelector(".fthead .art"),n=w&&w.querySelector(".fring2-n");
-    return [!!a&&a.classList.contains("go"),n?n.textContent.replace(/\D/g,""):null,n?String(n.getAttribute("data-count-to")||""):null];});
-  eq([held[0],held[1]===held[2]],[true,true],"the copy: its drawing drawing in, its figure final");
+     drawing, which is drawing in (and the page carries it on). */
+  const held=await page.evaluate(()=>{const w=document.querySelector(".stillcopy.peek"),a=w&&w.querySelector(".top-sky");return !!a&&a.classList.contains("go");});
+  eq(held,true,"the copy: its drawing drawing in");
   await T("touchEnd",0,0);
-  const s2=await watch("#app .fthead .art path.a",2000,false);
+  const s2=await watch("#app .top-sky path.a",2000,false);
   const v2=s2.filter(v=>v>=0);
   let back2=0;for(let i=1;i<v2.length;i++)if(v2[i]>v2[i-1]+0.02)back2++;
   /* begun on the copy as the finger brought it, carried on by the page: part-way when it
      lands, never going back to the start, and finished */
-  eq([v2.length>10,v2[0]<=1,back2,v2[v2.length-1]<0.05],[true,true,0,true],"Food by a swipe: the loaf draws in once, from the copy through to the page, never going back");
+  eq([v2.length>10,v2[0]<=1,back2,v2[v2.length-1]<0.05],[true,true,0,true],"Training by a swipe: the sky draws in once, from the copy through to the page, never going back");
 });
 await test("Keyboard over a sheet (owner, 10 Nov: the search sheet bounced as the keyboard came and went, and the page showed between the sheet and the keys): Add Food keeps its place and size, its list makes room at its end; other sheets carry their ground down under the keys",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"Breakfast"});});await pause(page,900);
@@ -6033,7 +6043,7 @@ await test("Coach and Food: one calorie suggestion across both pages (the plan c
   await coach(page,"food","plan");await pause(page,400);
   const onFood=await page.$$eval('#app [data-usesug], #app .tgwarn [data-fitmacros], #app .tgsrc-b',l=>l.length);
   eq([onCoach,onFood],[1,0],"one on Coach, none on Food");
-  if(!(await page.$('#app .tgcard')))throw new Error("the daily goal card is gone");
+  if(!/kcal/.test(await page.textContent('#app .fs-pl :is(.fs-kcal,.fs-start)')))throw new Error("the daily goal is gone");
   const h=await headOf(page);
   eq(h.gone.filter(x=>x.id==="tg-suggest"||x.id==="macro-gap").map(x=>x.why),["calories","calories"],"Food's two wait behind the one calorie voice");
 },{db:seedNov5(),init:clockAt(2026,11,5)});
@@ -6552,7 +6562,7 @@ await test("Food and training as one plan (WP-5): after finishing, the finish pa
   eq(await page.evaluate(()=>{const l=document.querySelector('#app .ffuel .ffuel-l');return l&&[l.dataset.k,l.querySelector('.ffuel-h').textContent,!!l.querySelector('.ffuel-src')];}),
     ["fuel:after",f2.line,false],"protein on course: Food leads with the after line");
   eq(await ev(page,"JSON.stringify(S.goals)"),g0,"no change to S.goals: targets equal before and after a training day");
-  eq(await ev(page,"S.goals.kcal")+"|"+(await page.$eval('.fring2-g',e=>e.textContent)),"2500|of 2,500","the ring's target is the plan's");
+  eq(await ev(page,"S.goals.kcal")+"|"+(await page.$eval('.fs-plate',e=>/of 2,500 kcal/.test(e.getAttribute("aria-label")))),"2500|true","the plate's target is the plan's");
 },{db:seedFuel(),init:clockAtTime(2026,11,17,17,40),prefs:{autorest:false}});
 await test("Food and training as one plan (WP-5): a rest day says so with the plain targets on Food (not at the Today card's foot, which already says Rest day), and no timed note",async page=>{
   const f=await fuelOf(page);
@@ -6572,7 +6582,7 @@ await test("Food and training as one plan (WP-5): the coach's answer on eating b
 await test("Food and training as one plan (WP-5): the ring's caption says the calorie finding in five words with its one-tap fix, and the fix clears it",async page=>{
   if(!(await ev(page,"(async()=>{const H=await import('/js/engine/head.js');return H.headNow().queue.some(s=>s.id==='kcal-down'&&s.pri>=60);})()")))throw new Error("the seed has no kcal-down");
   await tapTab(page,"food");await pause(page,400);
-  const r=await page.evaluate(()=>{const c=document.querySelector('.fsum .fring-sig');return c&&[c.dataset.k,c.querySelector('.fring-sig-t').textContent,c.querySelector('[data-pcfix]').dataset.pcfix,c.querySelector('[data-pcfix]').textContent];});
+  const r=await page.evaluate(()=>{const c=document.querySelector('.fs-home .fring-sig');return c&&[c.dataset.k,c.querySelector('.fring-sig-t').textContent,c.querySelector('[data-pcfix]').dataset.pcfix,c.querySelector('[data-pcfix]').textContent];});
   if(!r)throw new Error("no caption under the ring");
   eq(r.slice(0,3),["ring:kcal-down","Too little to build muscle","kcal-down"],"the finding, in five words, with its own fix");
   if(!/^Use [\d,]+ kcal$/.test(r[3]))throw new Error("the button is not the finding's: "+r[3]);
@@ -8220,20 +8230,16 @@ await test("Guide: Training's plan page has its own, which says what the tabs, E
   if(!/Swipe left or right/.test(await page.textContent('.tour-p')))throw new Error("does not say a swipe switches");
 },{tour:true,prefs:{toured:{train:9,food:9,coach:9,progress:9,profile:9}}});
 /* ---- Food's plan pages, round 3 (owner, 3 Nov) ------------------------------------------ */
-await test("Meal plan: with nothing planned, how to start comes first; once planned, two bars and a verdict; copy in and share are icons by its name; the gear is Meal names; My foods a tab; Rebuild from my goals on the plan (owner, 4 Nov)",async page=>{
+await test("Meal plan (owner, 25 Dec): with nothing planned, how to start comes first; once planned, what it comes to against the goal, its meals and one button; the rest behind three dots",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js");(st.S.mealSlots||[]).forEach(x=>{x.plan=[];});st.saveDB();});
   await coach(page,"food","plan");
-  eq(await page.evaluate(()=>[!!document.querySelector('.plstart'),!document.querySelector('.plsum'),!!document.querySelector('.plstart .ptile[data-pgen]'),!!document.querySelector('.plstart .ptile[data-pimport]'),
-    !document.querySelector('.psec .bname')]),[true,true,true,true,true],"empty: Make your meal plan first, with its two ways, and no row of icons over it");
+  eq(await page.evaluate(()=>[!!document.querySelector('.fs-start [data-pgen]'),!!document.querySelector('.fs-start [data-pimport]'),!document.querySelector('.fs-pl .fs-kcal'),!document.querySelector('[data-logday]')]),[true,true,true,true],"empty: its two ways, and nothing to log");
   await page.evaluate(async()=>{const st=await import("/js/state.js"),M=await import("/js/engine/meals.js");const x=M.ownSlots()[0];
     x.plan=[{n:"Eggs",kcal:300,p:24,c:2,f:20,grams:150,label:"3 eggs"}];st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq(await page.evaluate(()=>[document.querySelectorAll('.tgplan .plsum-r').length,!!document.querySelector('.plsum-v'),!document.querySelector('.plstart'),!document.querySelector('.plset'),
-    [...document.querySelectorAll('.psec .bname-a .icobtn')].map(b=>Object.keys(b.dataset)[0]),document.querySelector('.psec .bname-s').textContent]),
-    [2,true,true,true,["pimport","shareplan"],"1 meal · 300 kcal"],"planned: two bars and a verdict; copy in and share by the name, no list");
-  /* Not touching: each icon has room of its own. */
-  const gap=await page.evaluate(()=>{const b=[...document.querySelectorAll('.psec .bname-a .icobtn')].map(x=>x.getBoundingClientRect());return Math.min(...b.slice(1).map((r,i)=>r.left-b[i].right));});
-  if(!(gap>=6))throw new Error("icons touch: "+gap);
-  await page.tap('.dhead-a[data-sheet="set_meals"]');await pause(page,500);
+  eq(await page.evaluate(()=>[document.querySelector('.fs-pl .fs-kcal b').textContent,document.querySelectorAll('.fs-pl .fs-mac u').length,!document.querySelector('.fs-start'),!!document.querySelector('.fs-go[data-logday]')]),["300",3,true,true],"planned: its calories, the three macros and the button");
+  await planMenu(page);
+  eq(await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0])),["tgedit","pgen","pimport","shareplan","paddslot","reorder","sheet","myfoods"],"everything that changes it");
+  await page.tap('#sheet [data-sheet="set_meals"]');await pause(page,500);
   const look=await page.$eval('#sheet .seg-b',b=>{const c=getComputedStyle(b);return [c.backgroundColor,c.color];});
   if(look[0]==="rgb(255, 255, 255)"||look[0]==="rgb(239, 239, 239)")throw new Error("Meal names is unstyled: "+look);
   await page.tap('#sheet [data-mstyle="numbered"]');await pause(page,300);
@@ -8245,11 +8251,11 @@ await test("Meal plan: with nothing planned, how to start comes first; once plan
   eq(await page.evaluate(()=>[!!document.querySelector('#sheet .sheet'),!!document.querySelector('.sheetghost')]),[false,false],"the sheet slides away and is gone");
   /* Owner, 4 Nov: no tabs; My foods is the star beside the gear, a page one step in. */
   eq(await page.$$eval('#app .psecs',a=>a.length),0,"no tabs on the meal plan");
-  await page.tap('#app [data-myfoods]');await pause(page,900);
+  await planMenu(page,'[data-myfoods]');await pause(page,500);
   eq(await ev(page,"[V.fplan,document.querySelector('#app .dhead-t').textContent,!!document.querySelector('#app [data-myfood=\"new\"]'),!!document.querySelector('#app [data-newmeal]')]"),["foods","My foods",true,false],"the star opens My foods: Create a food, no Build your own meal");
   await page.tap('#app [data-back]');await pause(page,900);
   eq(await ev(page,"V.fplan"),"plan","back to the meal plan");
-  await page.tap('.tgplan [data-pgen]');await pause(page,1500);
+  await planMenu(page,'[data-pgen]');await pause(page,1100);
   eq(await ev(page,"[!!V.pgen,!!document.querySelector('#app .pmeal')]"),[true,true],"Rebuild from my goals, on the plan: the review");
 });
 await test("My foods and the meal plan together (owner, 4 Nov): a meal you built comes into a plan made from your goals, sized to its meal and named; and from its own page it goes into a meal of the plan, with Undo",async page=>{
@@ -8260,7 +8266,7 @@ await test("My foods and the meal plan together (owner, 4 Nov): a meal you built
     st.S.myFoods=st.S.myFoods||[];st.saveDB();return a.map(f=>f.id);});
   eq(ids.length,3,"three foods found");
   await coach(page,"food","plan");
-  await page.tap('.plstart [data-pgen], .tgplan [data-pgen]');await pause(page,1500);
+  await page.evaluate(()=>{const b=document.querySelector('.fs-start [data-pgen]');b?b.click():document.querySelector('#app .fs-dots').click();});await pause(page,500);if(await page.$('#sheet [data-pgen]'))await page.tap('#sheet [data-pgen]');await pause(page,1500);
   const got=await ev(page,"(V.pparse||[]).filter(m=>m.saved==='Ful breakfast').map(m=>m.items.map(i=>i.fid).sort().join())");
   eq(got,[ids.slice().sort().join()],"the built meal is one of the day's meals, with its own foods");
   eq(await page.$$eval('.pmeal-own',a=>a.some(e=>e.textContent==="Your meal: Ful breakfast")),true,"and it says so");
@@ -8405,9 +8411,9 @@ await test("The note under the goal (owner, 4 Nov): Got it puts it away, it stay
 await test("Targets: one card says the target; Edit opens it as fields and Cancel closes it unchanged; the coach's suggestion only when it differs; the Progress has how it has been going",async page=>{
   await coach(page,"food","targets");
   const g=await ev(page,"S.goals");
-  const txt=await page.textContent('.tgcard');
-  if(!txt.includes(g.kcal.toLocaleString("en-US"))||!txt.includes(g.p+" g"))throw new Error("card: "+txt);
-  await page.tap('[data-tgedit="1"]');await pause(page,300);
+  const txt=await page.textContent('#app .fs-pl');
+  if(!txt.includes(g.kcal.toLocaleString("en-US")))throw new Error("the goal: "+txt);
+  await planMenu(page,'[data-tgedit="1"]');
   await page.fill('#g_kcal','1111');await page.tap('[data-tgedit="0"]');await pause(page,300);
   eq(await ev(page,"[S.goals.kcal,!!document.querySelector('#g_kcal')]"),[g.kcal,false],"Cancel: nothing changed");
   const sug=await page.evaluate(async()=>{const f=await import("/js/engine/formulas.js");return f.macroTargets();});
@@ -8579,8 +8585,7 @@ await test("Coach page: this week's strip agrees with Training's week; the ask b
   await page.tap('.pgc [data-tplan="program"]');await pause(page,400);
   eq(await ev(page,"[V.tab,V.train,V.tplan]"),["train","plan","program"],"Training's card: the program");
   await tapTab(page,"food");await pause(page,300);
-  await page.$eval('.fpc',e=>e.scrollIntoView({block:"center"}));await pause(page,100);
-  await page.tap('.fpc');await pause(page,400);
+  await page.tap('.fs-planb');await pause(page,400);
   eq(await ev(page,"[V.tab,V.fplan]"),["food","plan"],"Food's card: the meal plan");
 });
 await test("Coach page in Arabic: the week's days run from the right, no English left in it",async page=>{
@@ -8613,7 +8618,7 @@ await test("Food: in the evening with protein short, the body says so, lights pr
   await tapTab(page,"food");await pause(page,400);
   eq(await page.$eval('.fbody-h',e=>e.textContent),"Your body needs more protein.","the headline");
   /* One slim card under the day's numbers, no figure repeating them (owner, 3 Nov). */
-  eq(await page.evaluate(()=>[!document.querySelector('.fbody-d,.fbn'),!!document.querySelector('.fsum + .fneed'),!!document.querySelector('.fneed .fneed-i.f-p')]),[true,true,true],"protein, in one card right under the summary; no figure");
+  eq(await page.evaluate(()=>[!document.querySelector('.fbody-d,.fbn'),!!document.querySelector('.fs-home + .fneed'),!!document.querySelector('.fneed .fneed-i.f-p')]),[true,true,true],"protein, in one card right under the summary; no figure");
   eq(await page.$eval('.fbody-pill',e=>e.textContent),"+100 g to go","what is left, to the nearest 5 g");
   eq(await page.$$eval('.fsug-t',a=>a.length),3,"three foods");
   const before=await ev(page,"Object.values(S.days[Object.keys(S.days).sort().pop()].meals).reduce((n,m)=>n+(m.items||[]).length,0)");
@@ -8982,11 +8987,15 @@ await test("Logger in Arabic: last time keeps its figures in order",async page=>
 },{prefs:{autorest:false,lang:"ar"}});
 await test("Calm red: an empty plan slot is faint text; a meal's delete is a quiet icon until pressed",async page=>{
   await coach(page,"food","plan");
-  const c=await page.evaluate(()=>{const em=document.querySelector(".drow-s em"),s=getComputedStyle(em);
-    const f=getComputedStyle(document.querySelector(".drow-s")).color;return [s.color,f];});
-  if(/255, 46, 58/.test(c[0]))throw new Error("still red: "+c[0]);
+  const c=await page.$eval(".fs-pl .fs-mp i",e=>getComputedStyle(e).color);
+  if(/255, 46, 58/.test(c))throw new Error("still red: "+c);
   await tapTab(page,"food");await page.tap('[data-meal="Lunch"]');await pause(page,400);
-  eq(await page.$eval(".fitemrow-x",e=>getComputedStyle(e).backgroundColor),"rgba(0, 0, 0, 0)","no red block");
+  await page.tap('[data-editfood="day|Lunch|0"]');await pause(page,700);
+  eq(await page.$eval("#sheet [data-dropfood]",e=>getComputedStyle(e).backgroundColor),"rgba(0, 0, 0, 0)","no red block");
+  await page.tap("#sheet [data-dropfood]");await pause(page,500);
+  eq([await ev(page,"V.sheet"),await page.$$eval("#app .fs-row",a=>a.length)],[null,0],"removed, back on the meal");
+  await page.tap(".toast-undo");await pause(page,400);
+  eq(await page.$$eval("#app .fs-row",a=>a.length),1,"Undo brings it back");
 },{db:Object.assign(seed(),{days:{[iso(0)]:{meals:{Lunch:{done:true,items:[{n:"Eggs",fid:"egg",grams:100,label:"100 g",kcal:143,p:12.6,c:.7,f:9.5}]}}}}})});
 await test("Muscle map: an exercise shows what it works, front and back; Strength shades this week's sets on the body",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Squat"});});await pause(page,500);
@@ -9251,7 +9260,7 @@ await test("Simple mode (owner, 25 Nov): one switch in Profile turns the app int
   await leaveWorkout(page);
   await tapTab(page,"food");await pause(page);
   eq(await page.$$eval("#app .fneed,#app .ffuel,#app .fring-sig",a=>a.length),0,"Food: what you ate and what is left, no notes, no advice");
-  eq(await page.$$eval("#app .fpc[data-fplan]",a=>a.length),1,"the meal plan's card stays: the person's own plan (owner, 25 Nov)");
+  eq(await page.$$eval("#app .fs-planb[data-fplan]",a=>a.length),1,"the way to the meal plan stays: the person's own plan (owner, 25 Nov)");
   /* off again (the workout is still open, saved for later: Profile from its own route) */
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.tab="profile";(await import("/js/ui/render.js")).render();});await pause(page,400);
   await page.tap('[data-toggle="simple"]');await pause(page,400);

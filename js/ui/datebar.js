@@ -163,4 +163,15 @@ function setPeek(on){
   if(pk){pk.inert=!on;if(on)pk.removeAttribute("aria-hidden");else pk.setAttribute("aria-hidden","true");}
   if(sel)ariaOf(sel).setAttribute("aria-expanded",String(on));}
 
-export {dateBar, setPeek, monthGrid, shiftDay, weekInitials};
+/* Food's day, in one row (Figma "Food · simpler"): o.lead at the start, the day between its
+   two arrows (tap it for the month, which unfolds under the row), o.end at the end. */
+function dayBar(o){
+  var sel=o.date||today(),now=today(),d=new Date(sel+"T00:00:00");
+  return '<div class="dnav-wrap fs-bar" data-k="dnav-wrap"><div class="fs-top" data-swipe="day">'+o.lead
+   +'<div class="fs-day"><button class="dnav-arrow" data-dday="-1" aria-label="'+t("Previous day")+'">'+CHEV_L+'</button>'
+   +'<button class="dnav-mid" data-dopen="1" aria-expanded="'+(o.open?"true":"false")+'" aria-label="'+esc(t("Choose a day")+", "+dfmt(d,{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+'">'
+   +'<span class="dnav-d'+(V.dnavDir>0?" fwd":V.dnavDir<0?" back":"")+'" data-k="dd-'+sel+'">'+esc(sel===now?t("Today"):dfmt(d,{weekday:"short",day:"numeric",month:"short"}))+'</span></button>'
+   +'<button class="dnav-arrow" data-dday="1"'+(sel>=now?' disabled':'')+' aria-label="'+t("Next day")+'">'+CHEV_R+'</button></div>'+o.end+'</div>'
+   +'<div class="dbfold'+(o.open?' open':'')+'"'+(o.open?'':' inert aria-hidden="true"')+'><div class="dbfold-in">'+monthGrid(sel,o.monthOffset)+'</div></div></div>';}
+
+export {dateBar, dayBar, setPeek, monthGrid, shiftDay, weekInitials};

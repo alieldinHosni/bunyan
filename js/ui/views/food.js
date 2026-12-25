@@ -4,9 +4,8 @@
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
 import {usesTrain} from "../../engine/feat.js";
-import {bodyTiles, houseCard} from "./home.js";
-import {plateSvg} from "../plate.js";
-import {phead} from "../phead.js";
+import {bodyTiles, houseCard, topAvatar} from "./home.js";
+import {dish, fi, goBtn, macros, plateSvg} from "../plate.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tl, tu} from "../../i18n/dict.js";
@@ -19,7 +18,7 @@ import {dayRec, S} from "../../state.js";
 import {dfmt, esc, fmtN, num, r1, today} from "../../util.js";
 import {curDate, GRIPSVG, mealNow, progressBar, reorderBtn, seg, V} from "../view.js";
 import {dayMeals, importName, mealName, mealSlots, mealStyle, nextMeal, planOf, slotOf} from "../../engine/meals.js";
-import {dateBar} from "../datebar.js";
+import {dayBar} from "../datebar.js";
 import {backArrow} from "../nav.js";
 import {art} from "../art.js";
 import {bodyNeeds} from "../bodyneeds.js";
@@ -28,58 +27,6 @@ import {glyph} from "../glyphs.js";
 import {fitCh, afTile} from "./addfood.js";
 
 /* ============================================================ FOOD */
-/* Meal glyphs, on the dock's grid and stroke: sun, sun on the horizon, moon, apple. A
-   meal of the user's own carries its place in the day instead (js/engine/meals.js). */
-var MICON={
-  Breakfast:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>',
-  Lunch:'<svg viewBox="0 0 24 24"><path d="M7 16a5 5 0 0 1 10 0M3 16h18M12 5v3M5.2 9.2l1.4 1.4M18.8 9.2l-1.4 1.4M6 20h12"/></svg>',
-  Dinner:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
-  Snack:'<svg viewBox="0 0 24 24"><path d="M12 8c-1.5-1.3-4.5-1.5-6 .5-1.8 2.4-.8 7 1.5 9.5 1.3 1.4 2.8 1.6 4.5.8 1.7.8 3.2.6 4.5-.8 2.3-2.5 3.3-7.1 1.5-9.5-1.5-2-4.5-1.8-6-.5z"/><path d="M12 8c0-2 1-3.5 3-4"/></svg>'};
-/* A meal's badge: its icon if it is one of the four or the supplements, else its
-   number — the one in its name ("Meal 3", kept from an imported plan) before its place. */
-var PILL='<svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.6 8.6l4.8 6.8"/></svg>';
-function badgeOf(x,i){
-  if(MICON[x.id])return {icon:MICON[x.id]};
-  var nm=String(x.name||"");
-  if(/^(supplements?|vitamins?|مكملات|فيتامينات)$/i.test(nm.trim()))return {icon:PILL};
-  var m=/(?:^|\s)(\d{1,2})$/.exec(nm.trim());
-  return {n:m?+m[1]:i+1};}
-/* A meal as a plate seen from above (owner, 21 Dec: "be more creative"): empty, the meal's
-   own sign sits on it; eaten, the food on it is the meal's protein, carbs and fat by
-   their share of its calories (4, 4 and 9 a gram), in the app's macro colours. */
-function mealPlate(id,tot){
-  var pl=plateSvg(tot);
-  return '<span class="fmt-p" aria-hidden="true">'+pl.svg+(pl.all>0?'':mealIcon(id))+'</span>';}
-function mealIcon(id){
-  var sl=mealSlots(),i=sl.map(function(s){return s.id;}).indexOf(id);
-  var bd=i>=0?badgeOf(sl[i],i):(MICON[id]?{icon:MICON[id]}:{n:"·"});
-  if(bd.icon)return '<span class="fmt-i" aria-hidden="true">'+bd.icon+'</span>';
-  return '<span class="fmt-i fmt-no" aria-hidden="true">'+bd.n+'</span>';}
-var TICK='<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>';
-/* The meal an add belongs to when nothing on screen says which — the Add Food button,
-   the frequent-food pills, a saved meal: the one after the last with food in it. It
-   was the clock's guess, which a late start or a numbered day made wrong. */
-
-/* The 180px hero ring. The frame draws it as a full 6px border, which can only ever
-   read 100%; here it is an arc of eaten/goal, so it agrees with the number inside it. */
-/* The eaten arc cut into what it came from (3.62, owner 22 Dec: the redesign, after the
-   plates): protein, carbs and fat by their share of the calories they bring (4/4/9), in
-   the macro colours, end to end along the same arc; a plain accent arc when nothing
-   logged has macros. */
-function heroRing(pct,e){
-  var R=87,C=2*Math.PI*R,f=Math.max(0,Math.min(1,pct)),L=f*C;
-  var h='<svg viewBox="0 0 180 180" aria-hidden="true">'
-   +'<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="var(--border)" stroke-width="6"/>';
-  var M=e?[["p",(+e.p||0)*4],["c",(+e.c||0)*4],["f",(+e.f||0)*9]]:[],T=M.reduce(function(a,m){return a+m[1];},0);
-  if(T>0&&L>0){var at=0;
-    M.forEach(function(m){var l=L*m[1]/T;if(l<=0)return;
-      h+='<circle class="fring2-'+m[0]+'" cx="90" cy="90" r="'+R+'" fill="none" stroke-width="6" stroke-dasharray="'+Math.max(0,l-2).toFixed(1)+' '+C.toFixed(1)+'"'
-       +' stroke-dashoffset="'+(-at).toFixed(1)+'" transform="rotate(-90 90 90)"/>';at+=l;});
-    return h+'</svg>';}
-  return h+'<circle cx="90" cy="90" r="'+R+'" fill="none" stroke="var(--accent)" stroke-width="6"'
-   +' stroke-linecap="round" stroke-dasharray="'+L.toFixed(1)+' '+C.toFixed(1)+'"'
-   +' transform="rotate(-90 90 90)"/></svg>';}
-
 /* Water is stored in millilitres and the goal is the user's, so the number of glasses
    is derived rather than fixed at the frame's eight. A glass is 250 ml until that
    would need more than sixteen of them, at which point the glass grows instead — the
@@ -107,28 +54,56 @@ function vFood(){
   var sub=foodSub();if(sub!=null)return sub;
   if(V.fplan)return vFoodPlan();
   if(V.meal)return vMeal(dsel,V.meal);
-  /* The drawing is the page's: a baladi loaf and a palm frond at the header's edge. */
-  var h=phead(t("Food"),[],{k:"phead-food",cls:"fthead",art:art("loaf",{cls:"fthead-art"})});
-  return h+vFoodToday(dsel);}
+  return vFoodToday(dsel);}
 /* ---- Food's plan page ---------------------------------------------------------------
    Where eating is planned: the day's meal plan and the daily targets, two tabs swiped
    between (owner, 3 Nov: "some of the tabs logically don't make sense" — My foods is a
    library you log from, not a plan, so it is a page of its own, reached from the meal
    plan's list and from adding food). Back returns to Food. */
-/* One page now (owner, 4 Nov: "remove the page My foods"): the meal plan, with the foods
-   and meals of your own behind the star at the top, beside the gear. */
+/* One page (owner, 4 Nov, 25 Dec): what the plan comes to, its meals and one button to log
+   it. Everything that changes it is behind the three dots (planMenu). */
 function vFoodPlan(){
-  /* Daily goals was a tab; an old way to it lands on the meal plan, where the goal is. */
-  if(V.fplan==="targets")V.fplan="plan";
+  /* A way to the targets from elsewhere (Profile, an answer) opens the goal to edit. */
+  if(V.fplan==="targets"){V.fplan="plan";V.tgedit=true;}
   if(V.fplan==="foods")return vMyFoodsPage();
-  var g=S.goals||{};
-  /* How meals are named is the gear at the top right, as on Training's plan page. */
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Nutrition plan"))+'</h1>'
-   +'<button class="icobtn dhead-a" data-myfoods="1" aria-label="'+esc(t("My foods"))+'">'+glyph("star")+'</button>'
-   +'<button class="icobtn dhead-a" data-sheet="set_meals" aria-label="'+esc(t("Meal plan settings"))+'">'+glyph("gear")+'</button></div>'
-   +'<p class="dsub">'+esc(t("{k} kcal · {p} g protein a day").replace("{k}",fmtN(Math.round(num(g.kcal)))).replace("{p}",Math.round(num(g.p))))+'</p>';
-  h+='<div class="psec" data-k="psec-plan">'+vPlan()+'</div>';
-  return h;}
+  return fsTop(t("Meal plan"),{menu:"fplanm"})+'<div class="psec fs-pl" data-k="psec-plan">'+vPlan()+'</div>';}
+/* The words the three macros are said with. */
+function mw(){return {p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))};}
+/* A page's top row: back, its name in the middle, and what else it can do behind the dots. */
+function fsTop(title,o){
+  o=o||{};
+  return '<div class="dhead fs-top">'+backArrow()+'<div class="fs-top-t"><h1 class="dhead-t">'+esc(title)+'</h1>'+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</div>'
+   +(o.menu?'<button class="icobtn fs-dots" data-sheet="'+o.menu+'" aria-label="'+esc(t("More"))+'">'+fi("dots")+'</button>':'<i></i>')+'</div>';}
+function mitem(a,g,l,cls){return '<button class="item'+(cls||'')+'" '+a+'>'+glyph(g)+'<span>'+esc(l)+'</span></button>';}
+/* What the plan page's dots open. */
+function planMenu(){
+  var has=mealSlots().some(function(x){return (x.plan||[]).length;});
+  return '<h2>'+esc(t("Meal plan"))+'</h2><div class="list icl">'
+   +mitem('data-tgedit="1"',"pen",t("Edit my daily goal"))
+   +mitem('data-pgen="1"',"spark",t(has?"Rebuild from my goals":"Make it from my goals"))
+   +mitem('data-pimport="1"',"download",t("Copy in a plan"))
+   +(has?mitem('data-shareplan="meals"',"share",t("Share my meal plan")):'')
+   +mitem('data-paddslot="1"',"plus",t("Create a meal"))
+   +mitem('data-reorder="ms"',"sliders",t("Move or remove meals"))
+   +mitem('data-sheet="set_meals"',"gear",t("Meal names"))
+   +mitem('data-myfoods="1"',"star",t("My foods"))+'</div>';}
+/* What a meal's dots open. */
+function mealMenu(){
+  var id=V.meal,d=curDate(),pl=id?planOf(id):[],it=((dayRec(d).meals[id]||{}).items)||[];
+  return '<h2>'+esc(id?mealName(id):"")+'</h2><div class="list icl">'
+   +(pl.length?mitem('data-logplan="'+esc(id)+'"',"check",t(it.length?"Add the plan again":"Log as planned")):'')
+   +(slotOf(id)?mitem('data-pslot="'+esc(id)+'"',"clipboard",t("Plan this meal")):'')
+   +mitem('data-openday="'+d+'"',"info",t("Day details"))+'</div>';}
+/* The day's water, glass by glass: tap one to set the day to it. */
+function waterSheet(){
+  var g=S.goals,r=dayRec(curDate()),unit=glassUnit(g.water),ng=Math.max(1,Math.round(g.water/unit)),done=Math.min(ng,Math.floor(r.water/unit)),h='';
+  for(var i=1;i<=ng;i++){
+    var full=i<=done;
+    h+=hb('<button class="fglass'+(full?' full':'')+'" data-wset="'+((full&&i===done?i-1:i)*unit)+'"'
+     +' aria-label="'+esc(i+" "+t("glasses"))+'"'+(full?' aria-pressed="true"':'')+'><i></i></button>');}
+  return '<h2>'+esc(t("Water"))+'</h2><p class="fs-ws"><b class="num">'+r1(r.water/1000)+'</b> <span>'+esc(ofL(g.water))+'</span></p><div class="fglasses fs-wg">'+h+'</div>'
+   +'<button class="btn" data-close="1">'+esc(t("Done"))+'</button>';}
+function ofL(ml){return t("of {n} L").replace("{n}",r1(ml/1000));}
 /* The foods you created and the meals you saved, one step in from the plan's star: to
    look at, change, remove, or log in one tap. A new food is made here or from Add Food. */
 function vMyFoodsPage(){
@@ -136,17 +111,6 @@ function vMyFoodsPage(){
    +'<button class="btn sm bcreate dhead-c" data-myfood="new">'+PLUS+'<span>'+esc(t("Create a food"))+'</span></button></div>'
    +'<p class="dsub">'+esc(t("Nothing saved yet."))+'</p>';
   return h+'<div class="psec" data-k="psec-foods">'+vMyFoods()+'</div>';}
-/* Your plan, on Food: what is planned and the targets, the way into the plan page. */
-function foodPlanCard(){
-  var g=S.goals||{},sl=mealSlots().filter(function(x){return (x.plan||[]).length;}),planned=sl.length;
-  /* The day's plan as its plates (3.62): each planned meal by its own protein, carbs and
-     fat, its calories under it. */
-  var plates=planned?'<span class="fpc-pl" aria-hidden="true">'+sl.slice(0,5).map(function(x){var tt=sumNutrition(x.plan);
-      return '<span class="fpc-p"><span class="fmt-p">'+plateSvg(tt).svg+'</span><small class="num">'+fmtN(Math.round(tt.kcal))+'</small></span>';}).join("")+'</span>':'';
-  return '<button class="pgc pgc-h fpc" data-fplan="plan"><span class="pgc-t"><span class="klabel">'+esc(t("Your plan"))+'</span>'
-   +'<b>'+esc(planned?t(planned===1?"1 meal planned":"{n} meals planned").replace("{n}",planned):t("No meal plan yet"))+'</b>'
-   +'<span class="pgc-s">'+esc(t("{k} kcal · {p} g protein a day").replace("{k}",fmtN(Math.round(num(g.kcal)))).replace("{p}",Math.round(num(g.p))))+'</span>'+plates+'</span>'
-   +'<span class="pgc-go">'+esc(t("Plan"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button>';}
 /* The planning screens: null when none is open. */
 function foodSub(){
   if(V.smeal){var a=vSavedMeal(V.smeal);if(a!=null)return a;}
@@ -169,90 +133,41 @@ function ringSig(){
   return '<p class="fring-sig" data-k="ring:'+esc(s.id)+'"><span class="fring-sig-t">'+esc(t(RINGSIG[s.id]))+'</span>'
    +'<button class="fring-sig-b" data-pcfix="'+esc(s.id)+'">'+numsIn(s.src.fix.label)+'</button></p>';}
 function numsIn(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
+/* The day (owner, 25 Dec; Figma "Food · simpler"): one plate with what is left of the day
+   on it, the three macros, the meals as plates, the water, and one button. The plate
+   opens the day's details, the page at the top right the meal plan. */
 function vFoodToday(dsel){
-  var g=S.goals,e=eatenToday(dsel),r=dayRec(dsel);
-  /* The same navigator Progress and Train use — js/ui/datebar.js. */
-  var h=dateBar({date:dsel,open:V.fcal,monthOffset:V.cal});
-
-  /* ---- the day at a glance: the ring beside the three macros, as the frame has it */
-  var pct=g.kcal?e.kcal/g.kcal:0, over=e.kcal>g.kcal, diff=Math.abs(g.kcal-e.kcal);
-  h+='<div class="fsum"><div class="fring2" role="img" aria-label="'
-   +esc(fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+" — "+Math.round(pct*100)+"%, "+fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'">'
-   +heroRing(pct,e)
-   +'<span class="fring2-n" data-k="kcal" data-count-to="'+e.kcal+'">'+fmtN(e.kcal)+'</span>'
-   +'<span class="fring2-u">'+esc(t("kcal"))+'</span>'
-   +'<span class="fring2-g">'+esc(t("of")+" "+fmtN(g.kcal))+'</span></div>'
-   +'<div class="fmac2">'
-   +[["p",t("Protein"),e.p,g.p],["c",t("Carbs"),e.c,g.c],["f",t("Fat"),e.f,g.f]].map(function(m){
-      var mp=m[3]?Math.round(m[2]/m[3]*100):0;
-      return '<div class="fmac2-r '+m[0]+'"><div class="fmac2-h"><span class="fmac2-k"><i aria-hidden="true"></i>'+esc(m[1])+'</span>'
-       +'<span class="fmac2-p">'+mp+'%</span></div>'
-       /* In Arabic the unit once, after the target: "0 / 150 جم". Two Arabic words in the
-          left-to-right figure would pull "/ 150" between them and reverse it. */
-       +'<div class="fmac2-v">'+m[2]+(tu("g")==="g"?"g":"")+' <span>/ '+m[3]+tu(" g")+'</span></div>'
-       +'<div class="fmac2-b" aria-hidden="true"><i style="width:'+Math.min(100,mp)+'%"></i></div></div>';}).join("")
-   +'<div class="fleft'+(over?' over':'')+'">'+esc(fmtN(diff)+" "+t(over?"kcal over":"kcal left"))+'</div>'
-   +'</div>'+ringSig()+'</div>';
-
-  /* ---- the day's meals as tiles: a logged one is ticked and opens the meal, an empty
-     one adds to it — or, when it has a plan, opens it so the plan is one tap away.
-     Nothing is marked "Now": the day is the user's, not the clock's. */
-  /* ---- what is behind for the time of day, right under the day's numbers, today only
-     (js/ui/bodyneeds.js): one slim card, or none. */
-  /* Simple mode: no notes about the time of day. The meal plan and its card stay: they
-     are the person's own plan, not a suggestion (owner, 25 Nov). */
-  var plain=simple();
-  if(dsel===today()&&!plain)h+=bodyNeeds(e);
-  var ids=dayMeals(dsel),next=nextMeal(dsel),n=ids.length;
-  h+='<div class="tsec"><h2 class="tsec-h">'+t(dsel===today()?"Today's meals":"Meals")+'</h2>'
-   +'<button class="tlink" data-openday="'+dsel+'">'+t("Day details")+'</button></div>';
-  h+='<div class="fmt" style="--cols:'+(n<=4?n:n<=6?3:4)+'">';
+  var g=S.goals,e=eatenToday(dsel),r=dayRec(dsel),plain=simple(),now=dsel===today();
+  var over=e.kcal>g.kcal,left=fmtN(Math.abs(Math.round(g.kcal-e.kcal))),word=t(over?"kcal over":"kcal left");
+  var h='<div class="fs fs-home">'+dayBar({date:dsel,open:V.fcal,monthOffset:V.cal,lead:topAvatar(),
+    end:'<button class="icobtn fs-planb" data-fplan="plan" aria-label="'+esc(t("Meal plan"))+'">'+fi("plan")+'</button>'});
+  h+='<button class="fs-plate" data-k="plate" data-openday="'+dsel+'" aria-label="'+esc(left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+". "+t("Day details"))+'">'
+   +dish(e,{ring:g.kcal?e.kcal/g.kcal:0,over:over})
+   +'<span class="fs-left'+(left.length>4?' long':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'">'+left+'</b><small>'+esc(word)+'</small></span></button>'
+   +macros(e,g,mw())+ringSig();
+  /* A meal with food opens it, one with a plan too, so the plan is one tap away; an empty
+     one adds to it. */
+  var ids=dayMeals(dsel),n=ids.length;
+  h+='<div class="fs-meals fmt" style="--cols:'+(n<=4?n:n<=6?3:4)+'">';
   ids.forEach(function(id){
     var items=((r.meals[id]||{}).items)||[],tot=sumNutrition(items),done=items.length>0,plan=planOf(id).length>0;
-    h+='<button class="fmt-c'+(done?' done':'')+'" '
+    h+='<button class="fmt-c'+(done?' done':plan?' planned':'')+'" data-k="m:'+esc(id)+'" '
      +(done||plan?'data-meal="'+esc(id)+'"':'data-addfood="'+esc(id)+'"')
-     +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+""+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
-     +mealPlate(id,tot)
+     +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
+     +'<span class="fs-mp" aria-hidden="true">'+(done?plateSvg(tot).svg:'<i>'+fi(plan?"plan":"plus")+'</i>')+'</span>'
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
-     +'<span class="fmt-k">'+fmtN(tot.kcal)+tu(" kcal")+'</span>'
-     +(!done&&plan?'<span class="fmt-plan" aria-hidden="true"></span>':'')
-     +(done?'<span class="fmt-ok" aria-hidden="true">'+TICK+'</span>':'')+'</button>';});
+     +'<span class="fmt-k">'+(done?'<span class="num">'+fmtN(tot.kcal)+'</span>':'&nbsp;')+'</span></button>';});
   h+='</div>';
-
-  /* The coach's meal plan, one tap into the meals not logged yet today. */
-  if(dsel===today()&&ids.some(function(id){return planOf(id).length&&!(((r.meals[id]||{}).items)||[]).length;}))
-    h+='<button class="btn g flogplan" data-logday="1">'+esc(t("Log today's plan"))+'</button>';
-  /* In the page, not floating: the dock is the one floating control. */
-  h+='<button class="btn fadd" data-addfood="'+esc(next)+'">'
-   +'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>'
-   +esc(t("Add Food"))+' <span class="fadd-m">· '+esc(mealName(next))+'</span></button>';
-
-  /* ---- water */
-  var unit=glassUnit(g.water),ng=Math.max(1,Math.round(g.water/unit)),
-      done=Math.min(ng,Math.floor(r.water/unit));
-  /* The day's water in a glass (owner, 21 Dec: "be more creative"): it fills as far as the
-     goal is met, its surface moving gently; the glasses under it set the day. */
-  h+='<div class="fwater"><div class="fwater-top"><div class="fwater-art">'+waterGlass(g.water?r.water/g.water:0)+'</div>'
-   +'<div class="fwater-h">'
-   +'<div class="fwater-t"><i class="ico ico-drop"></i>'+esc(t("Water"))+'</div>'
-   +'<div class="fwater-big"><b class="num">'+r1(r.water/1000)+'</b> <span class="num">/ '+r1(g.water/1000)+' '+esc(t("L"))+'</span></div>'
-   +'<div class="fwater-c"><span class="num">'+done+' / '+ng+'</span> '+esc(t("glasses"))+'</div></div></div>'
-   +'<div class="fwater-r"><div class="fglasses">';
-  for(var i=1;i<=ng;i++){
-    /* Tapping a glass sets the day to that many, so the glass just filled is also the
-       one that empties it again — the frame's plus button with an undo built in. */
-    var full=i<=done;
-    h+=hb('<button class="fglass'+(full?' full':'')+'" data-wset="'+((full&&i===done?i-1:i)*unit)+'"'
-     +' aria-label="'+esc(i+" "+t("glasses"))+'"'+(full?' aria-pressed="true"':'')+'><i></i></button>');}
-  h+='</div>'+hb('<button class="fwater-add" data-water="'+unit+'"'
-   +' aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'
-   +'<i class="ico ico-plus"></i></button>')+'</div>'
-   +'</div>';
-  /* Food only: weight, steps and the day's one reminder live here, as Training has them (3.92). */
-  if(!usesTrain()&&dsel===today())h+=bodyTiles();
-  /* The way into planning, last: the day itself first (owner, 4 Nov). */
-  h+=foodPlanCard();
-  if(!usesTrain()&&dsel===today()&&!plain)h+=houseCard(todayPlan().house);
+  var unit=glassUnit(g.water);
+  h+='<div class="fwater fs-water"><button class="fs-wb" data-sheet="fwater" aria-label="'+esc(t("Water")+" "+r1(r.water/1000)+" "+ofL(g.water))+'">'
+   +waterGlass(g.water?r.water/g.water:0)+'<span><b class="num">'+r1(r.water/1000)+'</b><small>'+esc(ofL(g.water))+'</small></span></button>'
+   +hb('<button class="fwater-add" data-water="'+unit+'" aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'+fi("plus")+'</button>')+'</div>'
+   +goBtn('data-addfood="'+esc(nextMeal(dsel))+'"',esc(t("Add food")),"plus","fadd")+'</div>';
+  /* What is only sometimes there comes after the day itself: what is behind for the hour,
+     and for a person using Food alone, weight, steps and the day's reminder. */
+  if(now&&!plain)h+=bodyNeeds(e);
+  if(!usesTrain()&&now)h+=bodyTiles();
+  if(!usesTrain()&&now&&!plain)h+=houseCard(todayPlan().house);
   return h;}
 
 /* ---- one meal (node 13:118). Reached from a logged row above; back returns here. */
@@ -263,56 +178,23 @@ function foodOfItem(it){
   for(var i=0;it.fid&&i<p.length;i++)if(p[i].id===it.fid)return p[i];
   return {n:it.n};}
 function vMeal(dsel,name){
-  var r=dayRec(dsel),m=r.meals[name]||{items:[]},items=m.items||[],tot=sumNutrition(items);
-  var when=dsel===today()?t("Logged today")
-    :t("Logged")+" "+dfmt(new Date(dsel+"T00:00"),{month:"short",day:"numeric"});
-  /* The same header the Train day screen uses, so the two "one thing inside a tab"
-     screens are the same shape. The two frames disagree on its size; the app does not. */
-  var h='<div class="dhead">'+backArrow()
-   +'<h1 class="dhead-t">'+esc(mealName(name))+'</h1></div>'
-   +'<p class="dsub">'+esc(when)+'</p>';
-
-  /* The meal as its plate (3.61, owner 22 Dec: "these pages could be really enhanced"):
-     what was eaten on it by protein, carbs and fat (empty, the meal's own sign), the
-     calories beside it, against the plan's where there is one, and the three in grams. */
-  var plan=planOf(name),pt=plan.length?sumNutrition(plan):null;
-  h+='<div class="mealbanner mealb2">'+mealPlate(name,tot)
-   +'<div class="mealb2-t"><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+'<small>'+tu(" kcal")+'</small></div>'
-   +(pt&&pt.kcal?'<div class="mealb2-of"><i aria-hidden="true"><b style="width:'+Math.min(100,Math.round(tot.kcal/pt.kcal*100))+'%"></b></i><span>'
-      +esc(t("of {n} planned").replace("{n}",fmtN(pt.kcal)))+'</span></div>':'')
-   +'<div class="mealbanner-m"><span class="p">'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
-   +'<span class="c">'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
-   +'<span class="f">'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div></div>';
-
-  /* Nothing eaten yet: one quiet line, not a dashed box (the plan below is the way in). */
-  if(!items.length)
-    h+='<p class="meal-none">'+esc(t("No items logged yet"))+'</p>';
-  items.forEach(function(it,i){
-    h+='<div class="fitemrow">'
-     +'<button class="fitemrow-b" data-editfood="'+esc("day|"+name+"|"+i)+'" aria-label="'
-     +esc(t("Change the amount of")+" "+foodName(it))+'">'+foodPic(foodOfItem(it))
-     +'<div style="flex:1;min-width:0"><div class="fitemrow-n">'+esc(foodName(it))
-     +(it.label?' <span style="font-weight:400;color:var(--dim)">('+esc(tl(it.label))+')</span>':'')
-     +'</div>'
-     +'<div class="fitemrow-m">'+esc(t("P:"))+' '+r1(it.p)+tu("g")+' · '
-     +esc(t("C:"))+' '+r1(it.c)+tu("g")+' · '+esc(t("F:"))+' '+r1(it.f)+tu("g")+''
-     +(it.src&&it.src!=="db"?' · '+esc(t(it.src==="est"?"Estimated":it.src==="you"?"Yours":"Branded")):'')
-     +'</div></div>'
-     +'<span class="fitemrow-k">'+fmtN(it.kcal)+tu(" kcal")+'</span></button>'
-     +'<button class="fitemrow-x" data-dropfood="'+name+'|'+i+'" aria-label="'
-     +esc(t("Remove")+" "+foodName(it))+'"><i class="ico ico-trash"></i></button></div>';});
-
-  /* The plan for this meal, under what was eaten: one tap logs it as written. */
-  if(plan.length){
-    h+='<div class="tsec"><h2 class="tsec-h">'+t("Your plan")+'</h2><span class="dhint">'+fmtN(pt.kcal)+tu(" kcal")+'</span></div>'
-     +'<div class="plist">'+plan.map(function(it){
-        return '<div class="plist-r"><span>'+esc(foodName(it))+(it.label?' <i>'+esc(tl(it.label))+'</i>':'')
-          +(it.note?'<small class="plist-note">'+esc(it.note)+'</small>':'')+'</span><b>'+fmtN(it.kcal)+'<small>'+tu(" kcal")+'</small></b></div>';}).join("")+'</div>'
-     +'<button class="btn'+(items.length?' g':'')+' plog" data-logplan="'+esc(name)+'">'+esc(t(items.length?"Add the plan again":"Log as planned"))+'</button>';}
-  h+='<button class="btn'+(plan.length&&!items.length?' g':'')+'" data-addfood="'+esc(name)+'">+ '
-   +esc(t("Add food to")+" "+mealName(name))+'</button>';
-  return h;}
+  var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planOf(name),pt=plan.length?sumNutrition(plan):null;
+  var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?"":dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
+  h+='<div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':'<span class="fs-none">'+art("loaf",{still:true})+'</span>')+'</div>'
+   +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div>';
+  if(items.length)h+=macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());
+  /* A food: its amount, changed or removed with a tap on it. An estimate says it is one. */
+  var row=function(it,at,i){
+    var s=(it.label?tl(it.label):"")+(it.src&&it.src!=="db"?(it.label?' · ':'')+t(it.src==="est"?"Estimated":it.src==="you"?"Yours":"Branded"):'');
+    var b=foodPic(foodOfItem(it))+'<span class="fs-rt"><b>'+esc(foodName(it))+'</b><small>'+nums(s)+(it.note?' · '+esc(it.note):'')+'</small></span><span class="fs-rk num">'+fmtN(it.kcal)+'</span>';
+    return at?'<button class="fs-row" data-k="it:'+i+'" data-editfood="'+esc(at+i)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it)+", "+fmtN(it.kcal)+tu(" kcal"))+'">'+b+'</button>':'<div class="fs-row plan">'+b+'</div>';};
+  h+='<div class="fs-rows">'+(items.length?items.map(function(it,i){return row(it,"day|"+name+"|",i);}):plan.map(function(it){return row(it);})).join("")+'</div>';
+  /* Planned and not eaten yet: the button logs it as written, and food can still be added. */
+  if(plan.length&&!items.length)
+    h+=goBtn('data-logplan="'+esc(name)+'"',esc(t("Log as planned")),"check")+'<button class="tlink fs-alt" data-addfood="'+esc(name)+'">'+esc(t("Add food"))+'</button>';
+  else h+=goBtn('data-addfood="'+esc(name)+'"',esc(t("Add food")));
+  return h+'</div>';}
+function nums(x){return numsIn(x);}
 
 /* ---- My Foods: the meals you saved and the foods you made ------------------------
    Each row is the builder's: ✕ on the leading edge removes it (with Undo), the row
@@ -409,16 +291,6 @@ function vPutMeal(){
    figure below it is its own input, as the old Nutrition Goals sheet had them; the
    suggestion from your profile, the weight trend against your goal and how you have
    actually been eating sit under them, so a target is changed where its evidence is. */
-function macroPct(p,c,f){
-  var kc=[p*4,c*4,f*9],kt=kc[0]+kc[1]+kc[2],pc=[0,0,0];
-  if(!kt)return pc;
-  var raw=kc.map(function(x){return x/kt*100;});
-  pc=raw.map(Math.floor);
-  var rest=100-pc[0]-pc[1]-pc[2];
-  raw.map(function(x,i){return [x-Math.floor(x),i];})
-    .sort(function(a,c2){return c2[0]-a[0];}).slice(0,rest)
-    .forEach(function(x){pc[x[1]]++;});
-  return pc;}
 /* null without an age, a height or a weight: nothing is worked out from a guess. */
 function suggested(){
   var m=macroTargets();
@@ -461,12 +333,10 @@ function srcNote(same){
    comes from. Edit opens the same card as fields; Save or Cancel closes it. The coach's
    suggestion shows only when it differs, with Use. Then whether it is working; the
    eating history folds away under one row. */
-/* The day's goal and the meal plan against it, as one card (owner, 4 Nov: "those two could
-   be combined, and the daily goals page could be removed"). plan: what the plan comes to,
-   or null when nothing is planned. How it has been going (the weight trend, how the
-   eating has gone) is Progress's now. */
-function goalCard(plan){
-  var g=S.goals,h='',pc=macroPct(g.p,g.c,g.f),sg=suggested(),ed=!!V.tgedit;
+/* The day's goal: what is to be said about it (a figure missing, the coach's suggestion, the
+   macros not making the calories, where it comes from), and its fields while it is edited. */
+function goalCard(){
+  var g=S.goals,h='',sg=suggested(),ed=!!V.tgedit;
   var mk=macroKcal(g.p,g.c,g.f),gap=Math.round(num(g.kcal)-mk),fig=function(x){return '<span class="num">'+x+'</span>';};
   if(!sg)h+=energyMissing()==="no_weight"
     ?'<div class="pgcard tgneed"><p class="pgnote" style="margin:0 0 12px">'+esc(t("Log your weight to get your target."))+'</p>'
@@ -480,20 +350,9 @@ function goalCard(plan){
     +'<b>'+fig(fmtN(sg.kcal)+tu(" kcal")+'')+' · '+fig(sg.p+tu(" g")+'')+' '+esc(t("protein"))+'</b>'
     +'<span class="tgoffer-s">'+esc(t("Maintenance {m} kcal, adjusted for your goal.")).replace("{m}",fig(fmtN(sg.tdee)))+'</span></div>'
     +hb('<button class="btn sm" data-usesug="1">'+esc(t("Use"))+'</button>')+'</div>';
-  if(!ed){
-    h+='<section class="tgcard glass"><div class="tgcard-h"><span class="klabel">'+esc(t("Your daily goal"))+'</span>'
-     +'<button class="tlink dreorder" data-tgedit="1">'+esc(t("Edit"))+'</button></div>'
-     +'<div class="tgcard-k">'+fig(fmtN(g.kcal)+' <small>'+esc(t("kcal"))+'</small>')+'</div>'
-     +'<div class="ngsplit" role="img" aria-label="'+esc(t("Protein")+" "+pc[0]+"%, "+t("Carbs")+" "+pc[1]+"%, "+t("Fat")+" "+pc[2]+"%")+'">'
-     +(pc[0]?'<i class="p" style="flex-grow:'+pc[0]+'"></i>':'')+(pc[1]?'<i class="c" style="flex-grow:'+pc[1]+'"></i>':'')+(pc[2]?'<i class="f" style="flex-grow:'+pc[2]+'"></i>':'')+'</div>'
-     +'<div class="tgmac">'+[["p","Protein",g.p,pc[0]],["c","Carbs",g.c,pc[1]],["f","Fat",g.f,pc[2]]].map(function(x){
-        return '<div class="'+x[0]+'"><span>'+esc(t(x[1]))+'</span><b>'+fig(x[2]+tu(" g")+'')+'</b><em>'+fig(x[3]+'%')+'</em></div>';}).join("")+'</div>'
-     +'<div class="tgmore"><span>'+esc(t("Water"))+' <b>'+fig(fmtN(g.water))+'</b> ml</span><span>'+esc(t("Steps"))+' <b>'+fig(fmtN(g.steps))+'</b></span></div>'
-     +(plan||'')
-     +(Math.abs(gap)>40&&!plain&&foodSig("macro-gap")?'<div class="tgwarn" data-k="macro-gap"><p>'+esc(t(gap>0?"Your macros add up to {m} kcal, {d} under your target.":"Your macros add up to {m} kcal, {d} over your target."))
+  if(!ed)h+=(Math.abs(gap)>40&&!plain&&foodSig("macro-gap")?'<div class="tgwarn" data-k="macro-gap"><p>'+esc(t(gap>0?"Your macros add up to {m} kcal, {d} under your target.":"Your macros add up to {m} kcal, {d} over your target."))
         .replace("{m}",fig(fmtN(mk))).replace("{d}",fig(fmtN(Math.abs(gap))))+'</p><button class="btn g sm" data-fitmacros="1">'+esc(t("Fix it for me"))+'</button></div>':'')
-     +(sg?srcNote(same):'')
-     +'</section>';}
+     +(sg?srcNote(same):'');
   else{
     h+='<section class="tgcard tgedit glass"><div class="tgcard-h"><span class="klabel">'+esc(t("Your daily goal"))+'</span></div>'
      +'<label class="ngenergy" for="g_kcal"><span class="ngbig"><input id="g_kcal" type="number" inputmode="numeric" style="width:'+fitCh(g.kcal,"")+'ch" value="'+g.kcal+'"><i>'+esc(t("kcal"))+'</i></span></label>'
@@ -505,68 +364,35 @@ function goalCard(plan){
      +'<button class="btn g" data-tgedit="0">'+esc(t("Cancel"))+'</button></div></section>';}
   return h;}
 
-/* ---- Plan: the day's meals and what is planned for each ---------------------------
-   Built the way Train's My Program is: the day at the top, how its meals are named,
-   then the meals as rows (✕ removes with Undo, Reorder moves, the row opens its plan),
-   + to add one, and the day's plan logged in one tap. Import reads a plan from text. */
-function slotLine(id){
-  var s=slotOf(id)||{},pl=s.plan||[],td=(s.todo||[]).length,tot=sumNutrition(pl),bits=[];
-  if(pl.length)bits.push(pl.length+' '+t(pl.length===1?"food":"foods"),fmtN(tot.kcal)+tu(" kcal")+'',t("P:")+' '+tot.p+tu("g")+'');
-  if(td)bits.push(td+' '+t("to find"));
-  return bits.length?bits.map(esc).join('<i class="ddot"></i>'):'<em>'+esc(t("No plan yet — tap to add foods"))+'</em>';}
-/* The meal plan (owner, 3 Nov: inconsistent, unorganised, "looks like a PDF"). What the
-   day's plan comes to against the target, in two bars and one verdict; the meals; two
-   ways to fill it at once, as two tiles; then the settings of the plan as one list — how
-   meals are named, your own foods, sharing — instead of cards and links one under
-   another. */
+/* The meal plan (owner, 25 Dec; Figma "Meal plan"): what the day's plan comes to against
+   the goal, its meals, and one button to log it. */
 function vPlan(){
-  var sl=mealSlots(),g=S.goals,all=[],h='',style=mealStyle(),ro=sl.length>0&&V.reorder==="ms";
+  var sl=mealSlots(),g=S.goals,all=[],ro=sl.length>0&&V.reorder==="ms",names=S.prefs.lang==="ar"?"، ":", ";
   sl.forEach(function(x){all=all.concat(x.plan||[]);});
-  var tot=sumNutrition(all),fig=function(x){return '<span class="num">'+x+'</span>';};
-  var bar=function(cls,cur,goal){var p=goal?Math.min(1,cur/goal):0;return '<span class="plbar '+cls+'"><i style="width:'+Math.round(p*100)+'%"></i></span>';};
-  var d=Math.round(tot.kcal-num(g.kcal)),near=Math.abs(d)<=Math.max(60,num(g.kcal)*0.04);
-  /* The plan's own total against the goal, not what was eaten (owner, 4 Nov: "On target
-     based on what? I didn't enter anything"): said as the plan's. */
-  var verdict=!all.length?t("Nothing planned yet."):near?t("The plan matches your goal."):d<0?t("The plan is {n} kcal under your goal.").replace("{n}",fmtN(-d)):t("The plan is {n} kcal over your goal.").replace("{n}",fmtN(d));
-  /* Nothing planned yet: the first thing is how to start, not a summary of nothing. */
-  var tiles='<div class="ptiles">'
-   +'<button class="ptile" data-pgen="1"><span class="ptile-i">'+SPARK+'</span><b>'+t("Make it from my goals")+'</b></button>'
-   +'<button class="ptile" data-pimport="1"><span class="ptile-i">'+DOC+'</span><b>'+t("Copy in a plan")+'</b></button></div>';
-  /* Copying a plan in and sharing it are icons by its name, as a program's are; making a
-     new one from the goals and your own foods are in the gear (owner, 4 Nov). With
-     nothing planned yet the card below is the way in, so no row. */
-  var np=sl.filter(function(x){return (x.plan||[]).length;}).length,ib=function(a,g,l){return '<button class="icobtn" '+a+' aria-label="'+esc(l)+'">'+glyph(g)+'</button>';};
-  if(all.length)h+='<div class="bname"><div class="bname-l"><h2 class="bname-t">'+esc(t("Your meal plan"))+'</h2>'
-   +'<span class="bname-s">'+esc(t(np===1?"1 meal · {k} kcal":"{n} meals · {k} kcal").replace("{n}",np).replace("{k}",fmtN(tot.kcal)))+'</span></div>'
-   +'<div class="bname-a">'+ib('data-pimport="1"',"download",t("Copy in a plan"))+ib('data-shareplan="meals"',"share",t("Share my meal plan"))
-   +'</div></div>';
-  /* What the plan comes to, inside the goal's card; nothing planned yet, the card and
-     then how to start. */
-  var planBit=all.length?'<div class="tgplan"><div class="plsum-h"><span class="klabel">'+esc(t("This plan"))+'</span>'
-   +'<span class="plsum-v'+(near?' ok':'')+'">'+esc(verdict)+'</span></div>'
-   +'<div class="plsum-r"><span>'+esc(t("Calories"))+'</span>'+bar("k",tot.kcal,g.kcal)+'<b>'+fig(fmtN(tot.kcal)+' / '+fmtN(g.kcal))+'</b></div>'
-   +'<div class="plsum-r"><span>'+esc(t("Protein"))+'</span>'+bar("p",tot.p,g.p)+'<b>'+fig(Math.round(tot.p)+' / '+g.p+tu(" g")+'')+'</b></div>'
-   /* A new plan from the goals, on the plan it would replace; it opens to check before
-      anything changes, and draws on My foods. */
-   +'<div class="prfoot"><button class="prmore" data-pgen="1">'+glyph("spark")+'<span>'+esc(t("Rebuild from my goals"))+'</span></button></div></div>':null;
-  h+=goalCard(planBit);
-  if(!all.length)h+='<section class="plstart glass"><span class="klabel">'+esc(t("Make your meal plan"))+'</span>'
-   +tiles+'</section>';
-  /* Edit shows each meal's ✕ and grip; out of it, the list is the plan. */
-  h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Meals")+'</h2>'
-   +(sl.length?reorderBtn("ms",ro,true):'')+'</div>';
+  var tot=sumNutrition(all),h=V.tgedit?goalCard():'<div class="fs-pa" aria-hidden="true">'+art("loaf",{still:true})+'</div>';
+  if(all.length)h+='<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+nums(t("of {n} kcal").replace("{n}",fmtN(num(g.kcal))))+'</small></div>'
+    +macros({p:Math.round(tot.p),c:Math.round(tot.c),f:Math.round(tot.f)},g,mw());
+  /* Nothing planned: how to start. */
+  else h+='<div class="fs-start"><h2>'+esc(t("No meal plan yet"))+'</h2><p>'+nums(t("Your goal is {n} kcal a day").replace("{n}",fmtN(num(g.kcal))))+'</p>'
+    +goBtn('data-pgen="1"',esc(t("Make it from my goals")),"right")+'<button class="tlink fs-alt" data-pimport="1">'+esc(t("Copy in a plan"))+'</button></div>';
+  if(ro)h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Meals")+'</h2>'+reorderBtn("ms",ro,true)+'</div>';
   h+='<div class="drows'+(ro?' ro ed':'')+'">';
-  sl.forEach(function(x,i){
+  sl.forEach(function(x){
+    var pl=x.plan||[],pt=sumNutrition(pl),td=(x.todo||[]).length;
+    var sub=[pl.map(foodName).join(names),td?td+' '+t("to find"):""].filter(Boolean).join(" · ");
     h+='<div class="drow" data-k="ms:'+esc(x.id)+'" data-rowid="'+esc(x.id)+'">'
      +(ro?'<button class="drm" data-rmslot="'+esc(x.id)+'" aria-label="'+esc(t("Remove")+" "+mealName(x.id))+'"><i>'+XSVG+'</i></button>':'')
-     +'<button class="dmain" data-pslot="'+esc(x.id)+'">'
-     +(function(bd){return bd.icon?'<span class="bnum pli" aria-hidden="true">'+bd.icon+'</span>':'<span class="bnum">'+bd.n+'</span>';})(badgeOf(x,i))
-     +'<span class="dtext"><span class="drow-n">'+esc(mealName(x.id))+'</span>'
-     +'<span class="drow-s">'+slotLine(x.id)+'</span></span>'
-     +'<span class="ico ico-chev" aria-hidden="true"></span></button>'
+     +'<button class="dmain" data-pslot="'+esc(x.id)+'"'+(pl.length?'':' aria-label="'+esc(mealName(x.id)+", "+t("Add food"))+'"')+'>'
+     +'<span class="fs-mp" aria-hidden="true">'+(pl.length?plateSvg(pt).svg:'<i>'+fi("plus")+'</i>')+'</span>'
+     +'<span class="dtext"><span class="drow-n">'+esc(mealName(x.id))+'</span>'+(sub?'<span class="drow-s">'+esc(sub)+'</span>':'')+'</span>'
+     +(pl.length&&!ro?'<span class="fs-rk num">'+fmtN(pt.kcal)+'</span>':'')+'</button>'
      +(ro?'<button class="dgrip" data-grip="'+esc(x.id)+'" aria-label="'+esc(t("Move")+" "+mealName(x.id))+'">'+GRIPSVG+'</button>':'')
      +'</div>';});
-  h+='</div><button class="dadd" data-paddslot="1"><span aria-hidden="true">+</span>'+t("Create a meal")+'</button>';
+  h+='</div>';
+  /* Logged into today, each planned meal that has nothing yet. */
+  var td0=dayRec(today()),left=sl.some(function(x){return (x.plan||[]).length&&!((td0.meals[x.id]||{}).items||[]).length;});
+  if(all.length&&!ro)h+=left?goBtn('data-logday="1"',esc(t("Log this plan")),"check"):'<p class="fs-done">'+fi("check")+esc(t("Logged today"))+'</p>';
+  if(!V.tgedit&&!ro)h+=goalCard();
   return h;}
 
 /* One meal's plan, built in place like a saved meal: the title renames it, ✕ takes a
@@ -719,4 +545,4 @@ function vPlanFood(){
 /* A meal the plan numbered keeps its number: a plan's Meal 3 after its snack is still
    Meal 3, not the fourth meal of the day. */
 
-export {foodSub, glassUnit, MICON, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};
+export {foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};

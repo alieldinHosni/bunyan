@@ -1,3 +1,19 @@
+# BUNYAN 4.13 — Food, one plate — 25 December 2026
+
+To the owner's Figma page "Food · simpler" (approved 25 Dec). Food is one plate with what is
+left of the day, the three macros, the meals as plates, the water and one button. A meal,
+adding food, an amount and the meal plan use the same parts (`js/ui/plate.js`, `.fs-*`).
+
+- Where things went: day details, a tap on the plate; the glasses, a tap on the water; logging
+  the whole day's plan, the button on the meal plan; editing the goal, building, copying in,
+  sharing, meal names and My foods, the three dots on the meal plan; removing a food, on its
+  amount screen.
+- Adding: the + ticks and the list stays open, so several foods are one tap each; the tick
+  takes the food back. The five tabs are one list: often eaten, your meals, your foods, recent.
+- Notes that are only sometimes there (behind for the hour, the goal's notes) start under the
+  first screen. The calorie finding (`ringSig`) stays under the plate.
+- Water is blue in the red theme. Dead Food rules removed from index.html.
+
 # BUNYAN 4.12 — a picture for every program, and Programs redrawn — 25 December 2026
 
 Branch `feature/294-program-covers`, on the workout (4.11) and the covers' data (#306). ChatGPT's design

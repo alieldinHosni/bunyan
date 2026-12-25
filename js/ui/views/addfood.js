@@ -8,6 +8,7 @@
                  at once. This is the flow the app has always had.
    One sheet, three modes (V.food.mode): "search", "detail" and "quick". */
 import {hb} from "../haptic.js";
+import {dish, fi, goBtn, macros} from "../plate.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {empty} from "../../data/exercises.js";
 import {foodPic} from "../../data/foodicons.js";
@@ -17,7 +18,7 @@ import {density, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, uni
 import {scanSupported} from "../../scan.js";
 import {S} from "../../state.js";
 import {esc, fmtN, r1} from "../../util.js";
-import {curDate, mealNow, seg, V} from "../view.js";
+import {curDate, mealNow, V} from "../view.js";
 import {dayMeals, mealName, slotOf} from "../../engine/meals.js";
 
 /* ---- shared pieces --------------------------------------------------------- */
@@ -64,10 +65,14 @@ function afHead(title,opts){
      +ids.map(function(m){
         return '<option value="'+esc(m)+'"'+(m===meal?' selected':'')+'>'+esc(mealName(m))+'</option>';}).join("")
      +'</select></label>';}
-  return '<div class="afhead">'
+  return '<div class="afhead'+(title?'':' solo')+'">'
    +(opts.back?'<button class="icobtn back" '+opts.back+' aria-label="'+esc(t("Back"))+'">'
      +'<span class="ico ico-cleft" aria-hidden="true"></span></button>':'')
-   +'<div class="afhead-t"><h2>'+esc(title)+'</h2>'+sub+'</div></div>';}
+   +'<div class="afhead-t">'+(title?'<h2>'+esc(title)+'</h2>':'')+sub+'</div></div>';}
+/* The name of where an add goes, as its button says it. */
+function intoName(){
+  var d=V.sd||{},m=d.into&&(S.savedMeals||[]).filter(function(x){return x.id===d.into;})[0];
+  return m?m.name:d.pname||mealName(d.plan||curMeal());}
 
 /* 13:599's states. The shimmer uses the app's existing .skel, so it inherits the
    reduced-motion handling that already exists for it. */
@@ -80,17 +85,16 @@ function errCard(title,body,retry){
    +(body?'<p>'+esc(body)+'</p>':'')
    +'<button class="btn sm" '+retry+'>'+esc(t("Retry"))+'</button></div>';}
 
-/* One result row: the whole row opens the servings screen, the + beside it logs one
-   default serving straight away. Two buttons side by side, not one inside another. */
+/* One food: its name, its usual amount and calories. The row opens the amount; the + logs
+   that amount at once and turns into a tick, which takes it back. */
 function card(f,pick,add){
-  var s=servs(f)[0],n=nutritionFor(f,s[1]);
-  return '<div class="afres">'
-   +'<button class="afres-b" '+pick+'>'+foodPic(f)
-   +'<span class="afres-t"><span class="afres-n">'+esc(foodName(f))+' <span>('+esc(tl(s[0]))+')</span></span>'
-   +'<span class="afres-m">'+macroLine(n)+'</span></span></button>'
-   +(add?hb('<button class="afadd" '+add+' aria-label="'+esc(t("Add")+" "+foodName(f))+'">'
-     +'<span class="ico ico-plus" aria-hidden="true"></span></button>'):'')
+  var s=servs(f)[0],n=nutritionFor(f,s[1]),on=add&&((V.food||{}).added||{})[f.id];
+  return '<div class="afres fs-add" data-k="af:'+esc(f.id||f.n)+'">'
+   +'<button class="afres-b" '+pick+'><span class="fs-rt"><b class="afres-n">'+esc(foodName(f))+'</b>'
+   +'<small>'+numsOf(tl(s[0])+" · "+fmtN(n.kcal)+tu(" kcal"))+'</small></span></button>'
+   +(add?hb('<button class="afadd'+(on?' on':'')+'" '+(on?'data-unadd="'+esc(f.id)+'"':add)+' aria-label="'+esc(t(on?"Take back":"Add")+" "+foodName(f))+'">'+fi(on?"check":"plus")+'</button>'):'')
    +'</div>';}
+function numsOf(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
 function localCards(foods){
   return '<div class="afresults">'+foods.map(function(f){
     return card(f,'data-fpick="'+esc(f.id)+'"','data-quickfood="'+esc(f.id)+'"');}).join("")+'</div>';}
@@ -109,24 +113,17 @@ function recentFoods(){
         var f=foodById(it.fid);if(f)out.push(f);});});});
   return out.slice(0,20);}
 
+/* Before anything is typed: three ways in, then what is eaten most, the meals saved, the
+   foods made, and the last ones logged. A list with nothing in it is not there. */
 function searchHome(){
-  var h="",fq=frequentFoods(5);
-  if(fq.length)h+='<div class="afpills">'+fq.map(function(f){
-    return '<button class="afpill" data-fpick="'+esc(f.id)+'">'+esc(foodName(f))+'</button>';}).join("")+'</div>';
-  /* The way into Quick Add. The frames show it as its own screen but not how it is
-     reached, so it is the first thing under an empty search. */
-  h+='<button class="afquick" data-fmode="quick">'
-   +'<span class="ico ico-edit" aria-hidden="true"></span>'
-   +'<span class="afquick-t"><b>'+esc(t("Quick Add"))+'</b>'
-   +'<span>'+esc(t("Describe a whole meal"))+' — “'+esc(t("3 eggs, 2 brown toast"))+'”</span></span>'
-   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';
-  /* Making a food of your own starts here too (owner, 4 Nov), not only under Custom:
-     typed in from its label, kept to log again. */
-  h+='<button class="afquick afmake" data-manual="">'
-   +'<span class="ico ico-plus" aria-hidden="true"></span>'
-   +'<span class="afquick-t"><b>'+esc(t("Create a food"))+'</b>'
-   +'<span>'+esc(t("Type it in from its nutrition label"))+'</span></span>'
-   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';
+  var way=function(a,g,l){return '<button '+a+'>'+fi(g)+'<b>'+esc(l)+'</b></button>';};
+  var h='<div class="fs-ways">'+way(scanSupported()?'data-scan="1"':'data-typecode="1"',"code",t("Scan"))
+   +way('data-fmode="quick"',"pen",t("Describe"))+way('data-manual=""',"label",t("New food"))+'</div>';
+  var seen={},take=function(list,n){return list.filter(function(f){if(seen[f.id])return false;seen[f.id]=1;return true;}).slice(0,n);};
+  var sec=function(l,b){return b?'<div class="aflbl">'+esc(t(l))+'</div>'+b:'';};
+  var often=take(frequentFoods(7),7),mine=take((S.myFoods||[]).slice().reverse(),50),rec=take(recentFoods(),12);
+  h+=sec("Often eaten",often.length?localCards(often):'')+sec("Your meals",mealsList())
+   +sec("Your foods",mine.length?localCards(mine):'')+sec("Recent",rec.length?localCards(rec):'');
   return h;}
 
 function results(q){
@@ -153,56 +150,29 @@ function results(q){
      +'<button class="btn g" data-manual="'+esc(q)+'">'+esc(t("Enter it manually"))+'</button></div>';
   return h;}
 
-function customTab(){
-  var mine=(S.myFoods||[]).slice().reverse();
-  var h='<button class="btn g afcreate" data-manual="">+ '+esc(t("Create custom food"))+'</button>';
-  if(!mine.length)return h+empty("search",t("No custom foods yet"),
-    t("Anything you enter by hand and save lands here, ready to log again in one tap."),"");
-  return h+localCards(mine);}
-
-/* Laid out as a search sheet (see .srch in index.html): the title, the field and the
-   four tabs stay put, and only what is under them scrolls. */
+/* Laid out as a search sheet (see .srch in index.html): the meal and the field stay put,
+   and only what is under them scrolls. */
 function vSearch(){
-  var st=V.food||{},q=(st.sq||"").trim(),tab=st.tab||"search";
-  var h='<div class="srch-top"><div class="srch-title">'+afHead(t("Add Food"))+'</div>';
+  var st=V.food||{},q=(st.sq||"").trim();
+  var h='<div class="srch-top"><div class="fs-find"><div class="srch-title">'+afHead("",{})+'</div>';
   h+='<div class="afq"><span class="ico ico-search" aria-hidden="true"></span>'
-   +'<input id="fq" type="search" placeholder="'+esc(t("Search food or scan barcode"))+'" value="'+esc(st.sq||"")+'"'
+   +'<input id="fq" type="search" placeholder="'+esc(t("Search food"))+'" value="'+esc(st.sq||"")+'"'
    +' autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="'+esc(t("Search food"))+'">'
-   +(st.sq?'<button class="libq-x" data-clearfq="1" aria-label="'+esc(t("Clear"))+'">\u2715</button>':'')
-   /* The frame's camera sits inside the field. Where the browser cannot decode a
-      barcode, the same button opens the typed-barcode prompt instead. */
-   +'<button class="afcam" '+(scanSupported()?'data-scan="1"':'data-typecode="1"')
-   +' aria-label="'+esc(t(scanSupported()?"Scan barcode":"Enter barcode"))+'">'
-   +'<span class="ico ico-camera" aria-hidden="true"></span></button></div>';
-  var TABS=[["search","Search"],["recent","Recent"],["frequent","Frequent"],["meals","Meals"],["custom","Custom"]];
-  h+=seg({items:TABS.map(function(x){return [x[0],t(x[1])];}),value:tab,attr:"ftab",
-    tabs:true,soft:true,cls:"aftabs",label:t("Find food"),key:"aftabs"});
-  h+='</div><div class="srch-body">';
+   +(st.sq?'<button class="libq-x" data-clearfq="1" aria-label="'+esc(t("Clear"))+'">\u2715</button>':'')+'</div>';
+  h+='</div></div><div class="srch-body">';
   /* A barcode lookup runs from this screen, so its states show here. */
   if(st.busy)h+=shimmer(t("Checking the online food database…"));
   else if(st.bcFail)h+=errCard(t("Unable to load nutrition data"),
     t("The barcode could not be looked up. Check the connection and try again."),
     'data-bc="'+esc(st.bcFail)+'"');
-  if(tab==="search")h+=q?results(q):searchHome();
-  else if(tab==="recent"){var rf=recentFoods();
-    h+=rf.length?localCards(rf):empty("search",t("Nothing logged recently"),
-      t("Foods you log show up here, most recent first."),"");}
-  else if(tab==="frequent"){var ff=frequentFoods(20);
-    h+=ff.length?localCards(ff):empty("search",t("Nothing frequent yet"),
-      t("The foods you log most often collect here."),"");}
-  else if(tab==="meals")h+=mealsTab();
-  else h+=customTab();
-  return h+'</div>';}
+  return h+(q?results(q):searchHome())+'</div>';}
 /* The meals saved in My Foods, each logged whole with its +. */
-function mealsTab(){
+function mealsList(){
   var sm=(S.savedMeals||[]).filter(function(m){return (m.items||[]).length&&!(V.sd&&V.sd.into===m.id);});
-  if(!sm.length)return empty("search",t("No saved meals yet"),
-    t("Build one in Food → Plan → My foods, or save what you are logging as a meal."),"");
-  return '<div class="list">'+sm.map(function(m){
+  return sm.length?'<div class="afresults">'+sm.map(function(m){
     var st=sumNutrition(m.items);
-    return '<button class="item" data-addsaved="'+esc(m.id)+'"><div><div style="font-weight:600">'+esc(m.name)+'</div>'
-     +'<div class="tiny">'+m.items.length+' '+t("items")+' · '+fmtN(st.kcal)+tu(" kcal")+'</div></div>'
-     +'<span class="pill a">'+t("Add")+'</span></button>';}).join("")+'</div>';}
+    return '<div class="afres fs-add" data-k="sm:'+esc(m.id)+'"><button class="afres-b" data-addsaved="'+esc(m.id)+'"><span class="fs-rt"><b class="afres-n">'+esc(m.name)+'</b>'
+     +'<small>'+numsOf(m.items.length+" "+t(m.items.length===1?"item":"items")+" · "+fmtN(st.kcal)+tu(" kcal"))+'</small></span><span class="afadd" aria-hidden="true">'+fi("plus")+'</span></button></div>';}).join("")+'</div>':'';}
 
 /* ---- Add Food: one food, its servings (13:266) ------------------------------ */
 /* What the servings screen will log: grams and the label the log keeps. A picked
@@ -223,28 +193,18 @@ function vDetail(){
   var us=unitsFor(f);
   /* Opened again from a list to change the amount: no way back to a search it did not
      come from, and the button updates instead of adding. */
-  var ed=p.edit,h=ed?afHead(f.n,{sub:'<span class="afsub">'+esc(t("Change the amount"))+'</span>'})
-    :afHead(f.n,{back:'data-fback="1"',pre:t("Add to")});
-  h+='<div class="afmono">'+foodPic(f,"lg")+'<div class="afmono-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="afmono-v">'+fmtN(n.kcal)+'</div><div class="afmono-u">'+esc(t("kcal"))+'</div>'
-   +'<div class="afmono-m">'
-   +'<div><b>'+r1(n.p)+tu("g")+'</b><span>'+esc(t("PRO"))+'</span></div>'
-   +'<div><b>'+r1(n.c)+tu("g")+'</b><span>'+esc(t("CARB"))+'</span></div>'
-   +'<div><b>'+r1(n.f)+tu("g")+'</b><span>'+esc(t("FAT"))+'</span></div></div></div>';
-  /* One chooser for everything the amount can be measured in: the food's own
-     servings, then weights, then volumes where the food has a density. A coffee can
-     be logged as a mug, as 330 ml or as 0.33 L, and each converts through the same
-     density rather than being assumed to be grams. */
-  var dens=density(f);
-  h+='<div class="aflbl">'+esc(t("Serving size"))+'</div>'
-   +'<label class="afsel"><b class="afsel-v">'
+  var ed=p.edit,w=ed&&ed.k==="day"?ed:null,h='<div class="fs fs-amt">'+(ed?afHead("",{sub:'<span class="afsub"><b>'+esc(w?mealName(w.id):t("Change the amount"))+'</b></span>'}):afHead("",{back:'data-fback="1"'}));
+  h+='<div class="fs-plate" data-k="plate">'+dish(n,{hole:1})+'<span class="fs-fp">'+foodPic(f)+'</span></div>'
+   +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2><p class="fs-fk"><b class="num">'+fmtN(n.kcal)+'</b> '+esc(t("kcal"))+'</p>';
+  /* The amount, large; under it what it is counted in, one chooser for the food's own
+     servings, weights, and volumes where the food has a density. */
+  var dens=density(f),unitPick='<label class="afsel fs-unit"><b class="afsel-v">'
    +(p.u?esc(t(UNAME[p.u]))
-     :esc(tl(s[0]))+(isHundred(s[0])?'':' <i>· '+Math.round(s[1])+tu(" g")+'</i>'))+'</b>'
-   +'<span class="ico ico-cdown" aria-hidden="true"></span>'
+     :numsOf(tl(s[0])+(isHundred(s[0])?'':' · '+Math.round(s[1])+tu(" g"))))+'</b>'+fi("down")
    +'<select id="afsrv" aria-label="'+esc(t("Serving size"))+'">'
    +'<optgroup label="'+esc(t("Servings"))+'">'
    +sv.map(function(x,i){
-      return '<option value="s'+i+'"'+(!p.u&&i===p.si?' selected':'')+'>'+esc(x[0])
+      return '<option value="s'+i+'"'+(!p.u&&i===p.si?' selected':'')+'>'+esc(tl(x[0]))
        +(isHundred(x[0])?'':' ('+Math.round(x[1])+tu(" g")+')')+'</option>';}).join("")
    +'</optgroup><optgroup label="'+esc(t("Weight"))+'">'
    +us.mass.map(function(k){
@@ -255,35 +215,24 @@ function vDetail(){
         return '<option value="u'+k+'"'+(p.u===k?' selected':'')+'>'+esc(t(UNAME[k]))+'</option>';}).join("")
      +'</optgroup>':'')
    +'</select></label>';
+  var step=function(d,off){return hb('<button class="afstep-'+(d<0?'m':'p')+'" data-fcount="'+d+'" aria-label="'+esc(t(d<0?"Less":"More"))+'"'+(off?' disabled':'')+'>'+fi(d<0?"minus":"plus")+'</button>');};
   if(p.u){
     /* An amount in the chosen unit, typed or stepped. The patcher leaves a focused
        field's value alone, so a redraw never overwrites what is being typed. */
-    var st=UNIT_STEP[p.u];
-    h+='<label class="aflbl" for="afamt">'+esc(t("Amount"))+'</label>'
-     +'<div class="afstep">'
-     +'<button class="afstep-m" data-fcount="-1" aria-label="'+esc(t("Less"))+'"'
-     +(p.amt<=st?' disabled':'')+'>−</button>'
-     +'<span class="afamt"><input id="afamt" type="number" inputmode="decimal" min="0" step="any"'
-     +' value="'+p.amt+'" style="width:'+fitCh(p.amt,"0")+'ch" autocomplete="off">'
-     +'<i>'+esc(t(unitLabel(p.u,p.amt)))+'</i></span>'
-     +'<button class="afstep-p" data-fcount="1" aria-label="'+esc(t("More"))+'">+</button></div>';
+    h+='<div class="fs-big"><span class="afamt"><input id="afamt" type="number" inputmode="decimal" min="0" step="any" aria-label="'+esc(t("Amount"))+'"'
+     +' value="'+p.amt+'" style="width:'+fitCh(p.amt,"0")+'ch" autocomplete="off"></span></div>'+unitPick
+     +'<div class="fs-stp">'+step(-1,p.amt<=UNIT_STEP[p.u])+step(1)+'</div>';
     /* Say what a volume was taken as, so a litre of oil does not quietly log as a
        kilogram. */
     if(VOLUME[p.u])h+='<p class="afnote afconv">≈ '+fmtN(g)+tu(" g")+' · '
       +(Math.abs(dens-1)>0.02?(Math.round(dens*100)/100)+' '+esc(t("g per ml"))
         :esc(t("taken as water, 1 g per ml")))+'</p>';
-  }else{
-    h+='<div class="aflbl">'+esc(t("Number of servings"))+'</div>'
-     +'<div class="afstep">'
-     +'<button class="afstep-m" data-fcount="-1" aria-label="'+esc(t("Less"))+'"'
-     +(p.n<=0.5?' disabled':'')+'>−</button>'
-     +'<b aria-live="polite">'+fmtCount(p.n)+'</b>'
-     +'<button class="afstep-p" data-fcount="1" aria-label="'+esc(t("More"))+'">+</button></div>';}
-  /* The frame's row says "Fiber, Sodium…". This database has fibre and not sodium, so
-     it says what it has. */
-  h+='<button class="afmore" data-fmore="1" aria-expanded="'+(p.more?"true":"false")+'">'
-   +'<span class="ico ico-info" aria-hidden="true"></span><span>'+esc(t("More nutrients"))+'</span>'
-   +'<span class="ico ico-plus" aria-hidden="true"></span></button>';
+  }else h+='<div class="fs-big"><b class="num" aria-live="polite">'+fmtCount(p.n)+'</b></div>'+unitPick
+     +'<div class="fs-stp">'+step(-1,p.n<=0.5)+step(1)+'</div>';
+  h+=macros({p:r1(n.p),c:r1(n.c),f:r1(n.f)},null,{p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});
+  h+=ed?goBtn('data-fupdate="1"',esc(t("Update")),"check","afcta"):goBtn('data-faddpick="1"',esc(t("Add to {x}").replace("{x}",intoName())),"check","afcta");
+  h+='<div class="fs-foot">'+(w?'<button class="tlink d" data-dropfood="'+esc(w.id+"|"+w.i)+'">'+esc(t("Remove"))+'</button>':'')
+   +'<button class="tlink afmore" data-fmore="1" aria-expanded="'+(p.more?"true":"false")+'">'+esc(t("More nutrients"))+'</button></div>';
   if(p.more){
     var per=nutritionFor(f,f.per||100);
     h+='<div class="afmore-b">'
@@ -293,9 +242,7 @@ function vDetail(){
      +(f.src==="off"?'<div><span>'+esc(t("Source"))+'</span><b>Open Food Facts</b></div>'
       :f.src==="you"?'<div><span>'+esc(t("Source"))+'</span><b>'+esc(t("Your food"))+'</b></div>':'')
      +'</div>';}
-  h+=hb(ed?'<button class="btn afcta" data-fupdate="1">'+esc(t("Update"))+'</button>'
-    :'<button class="btn afcta" data-faddpick="1">'+esc(t("Add to"))+' '+esc(t(curMeal()))+'</button>');
-  return h;}
+  return h+'</div>';}
 
 /* ---- Quick Add (13:337, 13:403) --------------------------------------------- */
 /* Every control carries the item's index in V.food.items. It used to carry its
