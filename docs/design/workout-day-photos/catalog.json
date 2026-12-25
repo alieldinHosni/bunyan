@@ -214,7 +214,7 @@
       "subject": "Barbell Bench Press - Medium Grip",
       "id": "bro-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/bro-1.webp"
     },
     {
       "program": "bro",
@@ -246,7 +246,7 @@
       "subject": "Barbell Squat",
       "id": "bro-5",
       "trainingDay": 5,
-      "asset": null
+      "asset": "img/photos/workout-days/bro-5.webp"
     },
     {
       "program": "sl5",
@@ -294,7 +294,7 @@
       "subject": "Barbell Hip Thrust",
       "id": "glute-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/glute-1.webp"
     },
     {
       "program": "glute",
@@ -302,7 +302,7 @@
       "subject": "Machine Chest Press",
       "id": "glute-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/glute-2.webp"
     },
     {
       "program": "glute",
@@ -310,7 +310,7 @@
       "subject": "Hack Squat",
       "id": "glute-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/glute-3.webp"
     },
     {
       "program": "glute",
@@ -318,7 +318,7 @@
       "subject": "Wide-Grip Lat Pulldown",
       "id": "glute-4",
       "trainingDay": 4,
-      "asset": null
+      "asset": "img/photos/workout-days/glute-4.webp"
     },
     {
       "program": "ppl3",
@@ -326,7 +326,7 @@
       "subject": "Barbell Bench Press - Medium Grip",
       "id": "ppl3-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl3-1.webp"
     },
     {
       "program": "ppl3",
@@ -342,7 +342,7 @@
       "subject": "Barbell Squat",
       "id": "ppl3-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl3-3.webp"
     },
     {
       "program": "foot",
@@ -374,7 +374,7 @@
       "subject": "Goblet Squat",
       "id": "fl-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/fl-1.webp"
     },
     {
       "program": "fl",
@@ -390,7 +390,7 @@
       "subject": "Leg Press",
       "id": "fl-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/fl-3.webp"
     },
     {
       "program": "fl",
