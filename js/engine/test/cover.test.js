@@ -35,7 +35,9 @@ function run(t){
   /* A photo for each workout day (owner, 25 Dec: "each one is relevant to the day title"). */
   var ids=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return m[d.id]?m[d.id].id:null;});};
   var by=function(id){return all.filter(function(p){return p.id===id;})[0];};
-  t.eq(["ap","arnold","ppl","ul","bw","bro"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true,true],"a template's days show the photos made for them");
+  t.eq(["ap","ppl","ul","fb","bw"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true],"a template's days show the photos made for them");
+  var shows=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return !!m[d.id]&&d.ex.some(function(e){return DAYPICS.some(function(p){return p[0]===m[d.id].id&&p[1]===e.name;});});});};
+  t.eq([shows(by("arnold")),shows(by("bro"))],[[true,true,true,true,true,true],[true,true,true,true,true]],"with none made for the day yet, a photo of an exercise in it");
   t.eq(all.filter(function(p){var x=ids(p).filter(Boolean);return new Set(x).size!==x.length;}).map(function(p){return p.id;}),[],"no photo twice in a program");
   var cp=copyProgram(by("ppl"),env);cp.name="Renamed";cp.days.forEach(function(d){d.name="x";});cp.days.reverse();
   t.eq(ids(cp).sort(),["ppl-1","ppl-2","ppl-3","ppl-4","ppl-5","ppl-6"],"the person's copy, renamed and turned round, too");

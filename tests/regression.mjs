@@ -3648,14 +3648,14 @@ await test("Covers: a program wears its own picture on Programs, its preview and
   eq(await src(".ppv"),["arnold-mono-light.webp"],"the preview");
   await page.tap('.ppv [data-adopt]');await pause(page,500);if(await page.$('#sheet [data-confirmok]')){await page.tap('#sheet [data-confirmok]');await pause(page,500);}
   await tapTab(page,"train");await pause(page,400);await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.train="days";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  if(await page.$(".pday"))eq([(await src(".pday")).length,/^arnold-[1-6]\.webp$/.test((await src(".pday"))[0])],[1,true],"Training shows the day's own photo");
+  if(await page.$(".pday"))eq([(await src(".pday")).length,/^[a-z0-9]+-\d\.webp$/.test((await src(".pday"))[0])],[1,true],"Training shows the day's own photo");
 },{prefs:{palette:"red"}});
 await test("Covers: one of the app's pictures or your own photo, chosen while making a program or later; the draft is kept; a photo stays through a reload and goes when it is replaced",async(page,env)=>{
   const cv=()=>ev(page,"S.programs.map(p=>p.cover||null)");
   await coach(page,"train","programs");await page.tap('[data-newsplit]');await pause(page,500);
   await page.fill('#np_n','My week');await page.tap('[data-npdays="4"]');await page.tap('[data-covpick="new"]');await pause(page,500);
   eq(await page.$$eval('#sheet [data-cover]:not([data-cover^="day:"])',a=>a.length),14,"thirteen, and Automatic");
-  eq(await page.$$eval('#sheet [data-cover^="day:"]',a=>a.length)>=32,true,"and the workout photos");
+  eq(await page.$$eval('#sheet [data-cover^="day:"]',a=>a.length)>=20,true,"and the workout photos");
   await page.tap('#sheet .x');await pause(page,500);
   eq([await ev(page,"V.sheet"),await page.inputValue('#np_n')],["newprog","My week"],"closed: back to the program, nothing lost");
   await page.tap('[data-covpick="new"]');await pause(page,500);await page.tap('#sheet [data-cover="foot"]');await pause(page,500);

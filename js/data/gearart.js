@@ -81,15 +81,13 @@ var PUSH={Chest:1,Shoulders:1,Triceps:1},PULL={Back:1,Biceps:1};
    it shows, its half of the body, and "x" when it needs a gym. A new photo is one line here
    and one in sw.js. */
 var DAYPICS=[["ap-1","Barbell Incline Bench Press - Medium Grip","push","x"],["ap-2","Romanian Deadlift","lower","x"],["ap-3","Machine Bench Press","push","x"],
-  ["arnold-1","Barbell Incline Bench Press - Medium Grip","push","x"],["arnold-2","Standing Military Press","push","x"],["arnold-3","Barbell Squat","lower","x"],
-  ["arnold-4","Machine Bench Press","push","x"],["arnold-5","Seated Dumbbell Press","push"],["arnold-6","Hack Squat","lower","x"],
+  ["arnold-2","Standing Military Press","push","x"],["arnold-3","Barbell Squat","lower","x"],["arnold-4","Machine Bench Press","push","x"],
+  ["arnold-5","Seated Dumbbell Press","push"],["arnold-6","Hack Squat","lower","x"],
   ["ppl-1","Barbell Bench Press - Medium Grip","push","x"],["ppl-2","Barbell Deadlift","pull","x"],["ppl-3","Barbell Squat","lower","x"],
   ["ppl-4","Barbell Incline Bench Press - Medium Grip","push","x"],["ppl-5","Bent Over Barbell Row","pull","x"],["ppl-6","Hack Squat","lower","x"],
   ["ul-1","Barbell Bench Press - Medium Grip","push","x"],["ul-2","Barbell Squat","lower","x"],["ul-3","Incline Dumbbell Press","push"],["ul-4","Hack Squat","lower","x"],
-  ["fb-2","Romanian Deadlift","lower","x"],["fb-3","Hack Squat","lower","x"],
-  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Butt-Ups","core"],
-  ["bro-1","Barbell Bench Press - Medium Grip","push","x"],["bro-2","Barbell Deadlift","pull","x"],["bro-3","Standing Military Press","push","x"],
-  ["bro-4","Barbell Curl","arms","x"],["bro-5","Barbell Squat","lower","x"],["sl5-1","Barbell Squat","lower","x"],["ppl3-1","Barbell Bench Press - Medium Grip","push","x"]];
+  ["fb-1","Wide-Grip Lat Pulldown","pull","x"],["fb-2","Romanian Deadlift","lower","x"],["fb-3","Hack Squat","lower","x"],
+  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Plank","core"],["bro-4","Barbell Curl","arms","x"]];
 function dayPicOk(id){return DAYPICS.some(function(p){return p[0]===id;});}
 
 /* What a chosen cover may be, or null: what arrives from a backup or another phone is checked. */
@@ -154,8 +152,9 @@ function dayPicsOf(sp,noOwn){
       .sort(function(a,b){return (b[0]===from+"-"+slot)-(a[0]===from+"-"+slot);});
     var shows=[];lifts.forEach(function(n){DAYPICS.forEach(function(p){if(p[1]===n)shows.push(p);});});
     var like=DAYPICS.filter(function(p){return p[2]===best&&(gym||!p[3]);});
-    /* A photo of an exercise in the day, but of the half the day is about when it has one. */
-    var lead=shows.filter(function(p){return p[2]===best;}),all=own.concat(lead,shows,like);
+    /* A photo of an exercise in the day, first of the half the day is about; a plank or a curl
+       at the end of a day does not stand for it. */
+    var lead=shows.filter(function(p){return p[2]===best;}),all=own.concat(lead,shows.filter(function(p){return p[2]!=="core"&&p[2]!=="arms";}),like,shows);
     var got=all.filter(function(p){return !used[p[0]];})[0]||all[0];
     if(got){used[got[0]]=1;out[d.id]={kind:"day",id:got[0]};}});
   return out;}
