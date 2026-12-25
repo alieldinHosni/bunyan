@@ -87,7 +87,11 @@ var DAYPICS=[["ap-1","Barbell Incline Bench Press - Medium Grip","push","x"],["a
   ["ppl-4","Barbell Incline Bench Press - Medium Grip","push","x"],["ppl-5","Bent Over Barbell Row","pull","x"],["ppl-6","Hack Squat","lower","x"],
   ["ul-1","Barbell Bench Press - Medium Grip","push","x"],["ul-2","Barbell Squat","lower","x"],["ul-3","Incline Dumbbell Press","push"],["ul-4","Hack Squat","lower","x"],
   ["fb-1","Wide-Grip Lat Pulldown","pull","x"],["fb-2","Romanian Deadlift","lower","x"],["fb-3","Hack Squat","lower","x"],
-  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Plank","core"],["bro-2","Barbell Deadlift","pull","x"],["bro-3","Standing Military Press","push","x"],["bro-4","Barbell Curl","arms","x"]];
+  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Plank","core"],["bro-2","Barbell Deadlift","pull","x"],["bro-3","Standing Military Press","push","x"],["bro-4","Barbell Curl","arms","x"],
+  ["sl5-1","Barbell Squat","lower","x"],["sl5-2","Standing Military Press","push","x"],["ppl3-2","Pullups","pull"],
+  ["db-1","Goblet Squat","lower"],["db-2","Bulgarian Split Squat","lower"],["db-3","Dumbbell Reverse Lunge","lower"],
+  ["foot-1","Trap Bar Deadlift","lower","x"],["foot-2","Front Box Jump","lower"],["foot-3","Running","cardio"],
+  ["fl-2","Walking, Treadmill","cardio"],["fl-4","Jogging, Treadmill","cardio"]];
 function dayPicOk(id){return DAYPICS.some(function(p){return p[0]===id;});}
 
 /* What a chosen cover may be, or null: what arrives from a backup or another phone is checked. */
@@ -132,8 +136,8 @@ function coverOf(sp,noOwn){
    Then, read from the day's exercises so that it follows a change, a rename or a new order:
    the photo made for that day of its template; a photo of one of its exercises; a photo of
    the same kind of work, with a barbell or a machine only where the day has one. The same
-   photo is used twice in a program only when nothing else fits. A day with none (cardio,
-   until there are photos of it) is not in the answer: the program's picture stands for it. */
+   photo is used twice in a program only when nothing else fits. A day with none (cycling,
+   swimming) is not in the answer: the program's picture stands for it. */
 var HALF={Chest:"push",Shoulders:"push",Triceps:"push",Back:"pull",Biceps:"arms",Quads:"lower",Hamstrings:"lower",Glutes:"lower",Calves:"lower",Adductors:"lower",Abdominals:"core",Core:"core",Abs:"core"};
 function dayPicsOf(sp,noOwn){
   var out={},used={},from=sp&&(sp.from||sp.id),slot=0;
@@ -143,7 +147,14 @@ function dayPicsOf(sp,noOwn){
   days.forEach(function(d){
     slot++;if(out[d.id])return;
     var names=d.ex.map(function(e){return e.name;}),lifts=names.filter(function(n){return !isActivity(n);});
-    if(!lifts.length)return;
+    /* A day of walking or running alone: the photo of that, else of another run or walk. */
+    if(!lifts.length){
+      var run=DAYPICS.filter(function(p){return p[2]==="cardio";}),is=run.filter(function(p){return names.indexOf(p[1])>=0;});
+      var way=names.filter(function(n){return /\b(walk|run|jog)/i.test(n);})[0],walk=/^walk/i.test(way||""),mill=/treadmill/i;
+      var c=is.concat(way?run.filter(function(p){return /^Walk/.test(p[1])===walk;})
+        .sort(function(a,b){return (mill.test(b[1])===mill.test(way))-(mill.test(a[1])===mill.test(way));}):[]),go=c.filter(function(p){return !used[p[0]];})[0]||c[0];
+      if(go){used[go[0]]=1;out[d.id]={kind:"day",id:go[0]};}
+      return;}
     var gym=lifts.some(function(n){var r=exRec(n);return r&&(r.e==="Barbell"||r.e==="Machine"||r.e==="Cable");});
     var count={},best=null;lifts.forEach(function(n){var h=HALF[muscleOf(n)];if(h){count[h]=(count[h]||0)+1;if(!best)best=h;}});
     /* The half most of the day trains leads; level, the first exercise's. */

@@ -175,7 +175,7 @@ function vFoodToday(dsel){
 function foodOfItem(it){
   var p=(S.myFoods||[]).concat(FOODDB||[]);
   for(var i=0;it.fid&&i<p.length;i++)if(p[i].id===it.fid)return p[i];
-  return {n:it.n};}
+  return {id:it.fid,n:it.n};}
 function vMeal(dsel,name){
   var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planOf(name),pt=plan.length?sumNutrition(plan):null;
   var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?"":dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});

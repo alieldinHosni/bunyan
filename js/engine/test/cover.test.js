@@ -35,13 +35,14 @@ function run(t){
   /* A photo for each workout day (owner, 25 Dec: "each one is relevant to the day title"). */
   var ids=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return m[d.id]?m[d.id].id:null;});};
   var by=function(id){return all.filter(function(p){return p.id===id;})[0];};
-  t.eq(["ap","ppl","ul","fb","bw"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true],"a template's days show the photos made for them");
+  t.eq(["ap","ppl","ul","fb","bw","sl5","db","foot"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true,true,true,true],"a template's days show the photos made for them");
   var shows=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return !!m[d.id]&&d.ex.some(function(e){return DAYPICS.some(function(p){return p[0]===m[d.id].id&&p[1]===e.name;});});});};
   t.eq([shows(by("arnold")),shows(by("bro"))],[[true,true,true,true,true,true],[true,true,true,true,true]],"with none made for the day yet, a photo of an exercise in it");
   t.eq(all.filter(function(p){var x=ids(p).filter(Boolean);return new Set(x).size!==x.length;}).map(function(p){return p.id;}),[],"no photo twice in a program");
   var cp=copyProgram(by("ppl"),env);cp.name="Renamed";cp.days.forEach(function(d){d.name="x";});cp.days.reverse();
   t.eq(ids(cp).sort(),["ppl-1","ppl-2","ppl-3","ppl-4","ppl-5","ppl-6"],"the person's copy, renamed and turned round, too");
-  t.eq(ids(prog([["Pullups"],["Running, Treadmill"],["Barbell Curl"]])),["bw-2",null,"bro-4"],"any program: a photo of an exercise in the day; cardio has none yet");
+  t.eq(ids(prog([["Pullups"],["Running, Treadmill"],["Barbell Curl"]])),["bw-2","fl-4","bro-4"],"any program: a photo of an exercise in the day");
+  t.eq(ids(prog([["Walking"],["Running"],["Cycling"]])),["fl-2","foot-3",null],"a walk, a run; no photo of a bicycle, so none");
   var home=dayPicsOf(prog([["Dumbbell Lunges","Goblet Squat"]])).d0;
   t.eq(home&&DAYPICS.filter(function(p){return p[0]===home.id;})[0].slice(2),["lower"],"at home with dumbbells: legs, and no gym machine");
   var ch=prog([[B],[Q]]);ch.days[0].pic="day:bw-1";ch.days[1].pic="day:nope";

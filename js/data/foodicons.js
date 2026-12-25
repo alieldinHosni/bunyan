@@ -5,7 +5,7 @@
 
    When a food has a photograph, its id goes in FOOD_PHOTOS and the photo is shown
    instead: img/food/<id>-s.webp (132 px square) in lists, img/food/<id>-l.webp
-   (720 px wide) on its own screen. tools/images.py photos makes both from any folder
+   (up to 720 px wide) on its own screen. tools/images.py photos makes both from any folder
    of photos named by food id.
 
    The icons are Tabler Icons (github.com/tabler/tabler-icons, icons/outline), MIT
@@ -134,8 +134,19 @@ var RULES=[
 var BYCAT={"Protein":"meat","Dairy":"milk","Grains":"wheat","Vegetables":"leaf","Fruits":"apple","Fats":"droplet","Sweets":"candy",
   "Beverages":"cup","Supplements":"pills","Fast Food":"burger","Condiments":"salt","Egyptian":"bowl-spoon","Middle Eastern":"bowl"};
 
-/* Foods that have a photograph (see above). Empty until photographs are added. */
+/* Foods that have a photograph (see above), each of that food as it is weighed: raw or
+   cooked, dry or boiled. Then foods that look the same on a plate as one of them (a 0%
+   yogurt, tuna in oil) and wear its photo. Their files are precached in sw.js. */
 var FOOD_PHOTOS={};
+("almonds apple avocado baladi banana beans_white beef_lean brown_rice brown_toast butter "
+  +"chicken_breast chicken_breast_ck chicken_thigh_ck chickpea cottage cucumber dates egg egg_white feta "
+  +"fteer ful greek_yog kofta koshari lentils mango mixed_veg molokhia oats olive_oil orange pasta_ck "
+  +"peanut_butter peanuts potato rice_ck rice_raw rumi salmon shawarma_ch shrimp tameya tilapia tomato "
+  +"tuna_water watermelon white_toast yogurt").split(" ").forEach(function(id){FOOD_PHOTOS[id]=id;});
+var SAME={greek_yog_0:"greek_yog", cottage_low:"cottage", tuna_oil:"tuna_water", toast_wholemeal:"brown_toast",
+  baladi_bran:"baladi", rice_egyptian:"rice_ck", butter_ghee_mix:"butter", banana_small:"banana",
+  dates_medjool:"dates", koshari_box_small:"koshari", mixed_veg_frozen:"mixed_veg", molokhia_plain:"molokhia"};
+Object.keys(SAME).forEach(function(id){FOOD_PHOTOS[id]=SAME[id];});
 
 /* The icon's name for a food ({id, n, cat}); custom and quick-added foods, which
    may have neither id nor category, are matched by name alone. */
@@ -146,11 +157,11 @@ function foodIconOf(f){
   return BYCAT[f.cat]||"bowl";}
 function foodPhoto(f,large){
   var id=f&&(f.id||f.fid);
-  return id&&FOOD_PHOTOS[id]?"img/food/"+id+(large?"-l":"-s")+".webp":null;}
+  return id&&FOOD_PHOTOS[id]?"img/food/"+FOOD_PHOTOS[id]+(large?"-l":"-s")+".webp":null;}
 /* The picture as markup: the photograph when there is one, else the icon. */
-function foodPic(f,cls){
-  var ph=foodPhoto(f,false);
-  if(ph)return '<span class="fpic ph'+(cls?" "+cls:"")+'"><img src="'+ph+'" alt="" loading="lazy" decoding="async"></span>';
+function foodPic(f,cls,large){
+  var ph=foodPhoto(f,large);
+  if(ph)return '<span class="fpic ph'+(cls?" "+cls:"")+'"><img src="'+ph+'" alt="" '+(large?'decoding="sync"':'loading="lazy" decoding="async"')+'></span>';
   return '<span class="fpic'+(cls?" "+cls:"")+'" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+FOOD_ICONS[foodIconOf(f)]+'</svg></span>';}
 
 export {FOOD_ICONS, FOOD_PHOTOS, foodIconOf, foodPhoto, foodPic};
