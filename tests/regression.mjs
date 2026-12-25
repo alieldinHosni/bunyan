@@ -2117,7 +2117,6 @@ await test("PDF plan: meals, daily targets and supplements are read, reviewed an
   eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.c,S.goals.f,S.goals.water,S.goals.steps]"),[2200,160,230,70,2750,9000],"applied");
   eq(await page.evaluate(async()=>{const M=await import("/js/engine/meals.js");return M.mealSlots().map(x=>M.mealName(x.id));}),
     ["Meal 1","Meal 2","Snacks","Meal 3","Supplements"],"Meal 3 keeps its number after the snack");
-  eq(await page.$$eval(".bnum",a=>a.map(e=>e.textContent)),["1","2","","3",""],"badges follow the names");
   await page.tap(".toast-undo");await pause(page);
   eq(await ev(page,"JSON.stringify(S.goals)"),before,"Undo restores the targets");
 });
@@ -3512,8 +3511,8 @@ await test("Training import: a program pasted as text is read the same way",asyn
   eq(tp.days[1].ex[1].note,"light");
 });
 await test("Dock: a page with little to scroll keeps its dock",async page=>{
-  /* A taller phone, so Food (its water glass, 3.53) has little to scroll. */
-  await page.setViewportSize({width:390,height:920});
+  /* Food is one screen (4.13), so on a short phone it has little to scroll. */
+  await page.setViewportSize({width:390,height:600});
   await tapTab(page,"food");await pause(page);
   const max=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
   if(max<=0||max>=290)throw new Error("Food is not a short page here ("+max+"px)");
@@ -5585,6 +5584,7 @@ await test("Profile › Nutrition (owner, 9 Nov: not a shortcut to another page)
   /* The targets are edited on the plan page's daily-goal card. */
   eq(await ev(page,"[V.tab,V.fplan,V.sheet]"),["food","plan",null],"the targets row opens where they are edited");
   if(!/YOUR DAILY GOAL|Your daily goal/i.test(await page.textContent("#app")))throw new Error("not the page with the daily goal");
+  eq(!!(await page.$("#app #g_kcal")),true,"the goal, ready to change");
 });
 await test("Back swipe on the Home Screen (owner, 9 Nov: a black page for a moment): no history entries for Safari's swipe; the app's own swipe shows the real page before under the finger, lands past a third or springs back",async(page,env)=>{
   await page.evaluate(async()=>{sessionStorage.setItem("bunyan:ownback","1");const st=await import("/js/state.js");st.S.prefs.anim=true;st.saveDB();});

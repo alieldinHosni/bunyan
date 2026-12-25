@@ -27,38 +27,6 @@ import {glyph} from "../glyphs.js";
 import {fitCh, afTile} from "./addfood.js";
 
 /* ============================================================ FOOD */
-/* Meal glyphs, on the dock's grid and stroke: sun, sun on the horizon, moon, apple. A
-   meal of the user's own carries its place in the day instead (js/engine/meals.js). */
-var MICON={
-  Breakfast:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>',
-  Lunch:'<svg viewBox="0 0 24 24"><path d="M7 16a5 5 0 0 1 10 0M3 16h18M12 5v3M5.2 9.2l1.4 1.4M18.8 9.2l-1.4 1.4M6 20h12"/></svg>',
-  Dinner:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
-  Snack:'<svg viewBox="0 0 24 24"><path d="M12 8c-1.5-1.3-4.5-1.5-6 .5-1.8 2.4-.8 7 1.5 9.5 1.3 1.4 2.8 1.6 4.5.8 1.7.8 3.2.6 4.5-.8 2.3-2.5 3.3-7.1 1.5-9.5-1.5-2-4.5-1.8-6-.5z"/><path d="M12 8c0-2 1-3.5 3-4"/></svg>'};
-/* A meal's badge: its icon if it is one of the four or the supplements, else its
-   number — the one in its name ("Meal 3", kept from an imported plan) before its place. */
-var PILL='<svg viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.6 8.6l4.8 6.8"/></svg>';
-function badgeOf(x,i){
-  if(MICON[x.id])return {icon:MICON[x.id]};
-  var nm=String(x.name||"");
-  if(/^(supplements?|vitamins?|مكملات|فيتامينات)$/i.test(nm.trim()))return {icon:PILL};
-  var m=/(?:^|\s)(\d{1,2})$/.exec(nm.trim());
-  return {n:m?+m[1]:i+1};}
-/* A meal as a plate seen from above (owner, 21 Dec: "be more creative"): empty, the meal's
-   own sign sits on it; eaten, the food on it is the meal's protein, carbs and fat by
-   their share of its calories (4, 4 and 9 a gram), in the app's macro colours. */
-function mealPlate(id,tot){
-  var pl=plateSvg(tot);
-  return '<span class="fmt-p" aria-hidden="true">'+pl.svg+(pl.all>0?'':mealIcon(id))+'</span>';}
-function mealIcon(id){
-  var sl=mealSlots(),i=sl.map(function(s){return s.id;}).indexOf(id);
-  var bd=i>=0?badgeOf(sl[i],i):(MICON[id]?{icon:MICON[id]}:{n:"·"});
-  if(bd.icon)return '<span class="fmt-i" aria-hidden="true">'+bd.icon+'</span>';
-  return '<span class="fmt-i fmt-no" aria-hidden="true">'+bd.n+'</span>';}
-var TICK='<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>';
-/* The meal an add belongs to when nothing on screen says which — the Add Food button,
-   the frequent-food pills, a saved meal: the one after the last with food in it. It
-   was the clock's guess, which a late start or a numbered day made wrong. */
-
 /* Water is stored in millilitres and the goal is the user's, so the number of glasses
    is derived rather than fixed at the frame's eight. A glass is 250 ml until that
    would need more than sixteen of them, at which point the glass grows instead — the
@@ -95,7 +63,8 @@ function vFood(){
 /* One page (owner, 4 Nov, 25 Dec): what the plan comes to, its meals and one button to log
    it. Everything that changes it is behind the three dots (planMenu). */
 function vFoodPlan(){
-  if(V.fplan==="targets")V.fplan="plan";
+  /* A way to the targets from elsewhere (Profile, an answer) opens the goal to edit. */
+  if(V.fplan==="targets"){V.fplan="plan";V.tgedit=true;}
   if(V.fplan==="foods")return vMyFoodsPage();
   return fsTop(t("Meal plan"),{menu:"fplanm"})+'<div class="psec fs-pl" data-k="psec-plan">'+vPlan()+'</div>';}
 /* The words the three macros are said with. */
@@ -576,4 +545,4 @@ function vPlanFood(){
 /* A meal the plan numbered keeps its number: a plan's Meal 3 after its snack is still
    Meal 3, not the fourth meal of the day. */
 
-export {foodSub, glassUnit, mealMenu, MICON, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};
+export {foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};

@@ -7961,6 +7961,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* What is only sometimes there starts under the first screen, clear of the dock. */
 .fs-home+*{margin-top:138px}
 .fs-pl>:is(.fs-go,.fs-done)+*{margin-top:138px}
+/* Said on the page itself now, not on a card. */
+.fs-home .fring-sig .fring-sig-t{color:var(--text)}
 /* The day's meals */
 .fs-home{min-height:calc(100svh - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom));justify-content:space-between}
 #app .fs-meals.fmt{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--s3) 0;margin:var(--s3) calc(-1 * var(--s3)) 0}
