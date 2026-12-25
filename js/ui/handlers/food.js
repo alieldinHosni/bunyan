@@ -27,10 +27,13 @@ import {has, key, on} from "./registry.js";
    servings screen, the + beside a result, an Open Food Facts result and the
    frequent-food pills — which all had, or would have had, their own copy. With no
    sheet open (the dashboard's pills) the meal is the time of day's. */
-function logFood(food,grams,label){
+function logFood(food,grams,label,stay){
   var meal=(V.sheet==="addfood"&&V.sd&&V.sd.meal)||mealNow(),n=nutritionFor(food,grams);
   var day=!intoPlan(),where=addTo(meal,[{fid:food.id,n:food.n,label:label,grams:grams,src:food.src||"db",
     kcal:n.kcal,p:n.p,c:n.c,f:n.f,fib:n.fib}]);
+  /* From the list's +, the list stays open with a tick on the food, so several take one
+     tap each; the tick takes it back (key "unadd"). */
+  if(stay&&day&&V.sheet==="addfood"){V.food=V.food||{mode:"search",tab:"search",sq:"",q:"",items:null,edit:-1};(V.food.added=V.food.added||{})[food.id]=meal;V.tab="food";render();play("set");return;}
   if(V.sheet)closeSheet();
   if(day)V.tab="food";render();play("set");
   toast(food.n+" "+t("added to")+" "+where+".");}
@@ -235,7 +238,7 @@ function register(){
     logFood(pk2.food,am2.g,am2.label);return;});
   has("fadd1off",function(D){
     var fo=V.food.off&&V.food.off.list[+D.fadd1off];if(!fo)return;
-    var so=servs(fo)[0];logFood(fo,so[1],"1 × "+so[0]);return;});
+    var so=servs(fo)[0];logFood(fo,so[1],"1 × "+so[0],true);return;});
   has("fedit",function(D){V.food.edit=V.food.edit===+D.fedit?-1:+D.fedit;render();return;});
   /* Puts the cursor on the phrase that was not understood, so more can be typed about
      it and the whole line parsed again. */
@@ -400,7 +403,7 @@ function register(){
     var keepS=JSON.parse(JSON.stringify(mealSlots()));
     setStyle(D.mstyle);V.reorder=null;saveDB();render();
     toast(t(D.mstyle==="named"?"Meals are named.":"Meals are numbered."),function(){S.mealSlots=keepS;saveDB();render();});return;});
-  key("pslot",function(D){pushNav();V.tab="food";V.pslot=D.pslot;render();window.scrollTo(0,0);return;});
+  key("pslot",function(D){if(V.sheet)closeSheet();pushNav();V.tab="food";V.pslot=D.pslot;render();window.scrollTo(0,0);return;});
   key("paddslot",function(){askText({title:t("Create a meal"),ph:t("For example, Pre-workout"),
     body:t("Leave it blank and it is numbered by its place in the day. Then add its foods."),required:false,cta:t("Create"),act:"addslot"});return;});
   /* The star on the meal plan: your own foods and saved meals, a page one step in. */
@@ -440,7 +443,7 @@ function register(){
   key("logplan",function(D){
     var lp=planOf(D.logplan);if(!lp.length)return;
     var dL=V.pslot?today():curDate();
-    addItems(D.logplan,JSON.parse(JSON.stringify(lp)),dL);render();play("set");
+    addItems(D.logplan,JSON.parse(JSON.stringify(lp)),dL);if(V.sheet)closeSheet();render();play("set");
     toast(mealName(D.logplan)+" "+t("logged as planned."));return;});
   key("logday",function(){
     var rL=dayRec(today()),nL=0;
@@ -561,14 +564,19 @@ function register(){
     var f10=(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===D.quickfood;})[0];
     if(!f10)return;
     var gq=gramsFor(f10,1,null);
-    logFood(f10,gq.g,gq.label);return;});
+    logFood(f10,gq.g,gq.label,true);return;});
+  key("unadd",function(D){
+    var m=V.food&&V.food.added&&V.food.added[D.unadd],r=m&&dayRec(curDate()).meals[m];if(!r)return;
+    delete V.food.added[D.unadd];
+    for(var i=r.items.length-1;i>=0;i--)if(r.items[i].fid===D.unadd){r.items.splice(i,1);break;}
+    saveDB();render();return;});
 
   key("dropfood",function(D){
     var prF=D.dropfood.split("|"),dF=curDate(),mF=dayRec(dF).meals[prF[0]];
     if(!mF)return;
     var iF=+prF[1],itF=mF.items[iF];
     if(!itF)return;
-    mF.items.splice(iF,1);saveDB();render();
+    mF.items.splice(iF,1);saveDB();if(V.sheet)closeSheet();render();
     toast(itF.n+" "+t("removed"),function(){
       var m2=dayRec(dF).meals[prF[0]];
       if(!m2)return;
@@ -587,7 +595,7 @@ function register(){
     S.goals.kcal=m3.kcal;S.goals.p=m3.p;S.goals.f=m3.f;S.goals.c=m3.c;
     saveDB();render();toast(t("Targets updated."));return;});
   /* Targets: Edit opens the card as fields, Cancel closes it unchanged (views/food.js). */
-  key("tgedit",function(D){V.tgedit=D.tgedit==="1";render();return;});
+  key("tgedit",function(D){V.tgedit=D.tgedit==="1";if(V.sheet){closeSheet();window.scrollTo(0,0);}render();return;});
   key("savegoals",function(){V.tgedit=false;
     S.goals.kcal=num(val("g_kcal"),S.goals.kcal);S.goals.p=num(val("g_p"),S.goals.p);
     S.goals.c=num(val("g_c"),S.goals.c);S.goals.f=num(val("g_f"),S.goals.f);

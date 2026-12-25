@@ -168,9 +168,9 @@
 <link rel="modulepreload" href="./js/engine/run.js">
 <link rel="modulepreload" href="./js/ui/runmap.js">
 <link rel="modulepreload" href="./js/ui/views/home.js">
-<link rel="modulepreload" href="./js/ui/phead.js">
 <link rel="modulepreload" href="./js/engine/energy.js">
 <link rel="modulepreload" href="./js/ui/bodyneeds.js">
+<link rel="modulepreload" href="./js/ui/phead.js">
 <link rel="modulepreload" href="./js/ui/road.js">
 <link rel="modulepreload" href="./js/ui/facts.js">
 <link rel="modulepreload" href="./js/engine/zones.js">
@@ -676,7 +676,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   -webkit-mask:url(mark.png) center/contain no-repeat;mask:url(mark.png) center/contain no-repeat}
 /* The big figures — a day's calories, a tile's number, a record — take the theme's
    highlight: Glacier Blue in Red, white in Blue and Sage; plain text in light. */
-.fring2-n,.htile-v b,.mealbanner-v,.wc2-stats b{color:var(--figure)}
+.htile-v b,.mealbanner-v,.wc2-stats b{color:var(--figure)}
 /* Kills double-tap-to-zoom, which has no place in an installed app, and with it
    Safari's ~300ms tap delay. Pinch-to-zoom is untouched. user-scalable=no in the
    viewport meta does not work: iOS has ignored it since iOS 10. */
@@ -1486,7 +1486,7 @@ html.spbrief #splash .sp-embers{display:none}
    centred, so turning it left-to-right moves nothing but the order inside it. A figure
    with an Arabic unit (83.9 كجم) is left alone: Arabic puts the unit after it. The
    figures inside running text are isolated by i18n/bidi.js. */
-[dir="rtl"] .htile.kcal .htile-v,[dir="rtl"] .htile.water .htile-v,[dir="rtl"] .fring2-n{direction:ltr;unicode-bidi:isolate}
+[dir="rtl"] .htile.kcal .htile-v,[dir="rtl"] .htile.water .htile-v{direction:ltr;unicode-bidi:isolate}
 [dir="rtl"] .fmac2-v{direction:ltr;unicode-bidi:isolate;text-align:right}
 .setcard-c .num{display:inline}
 /* ================= sheet chrome: sticky header so long sheets stay dismissible */
@@ -1527,7 +1527,7 @@ html.spbrief #splash .sp-embers{display:none}
 .srch-top .libq{margin-bottom:10px}
 .srch-top .libfilters{margin-bottom:2px}
 .srch-top .afhead{margin-bottom:12px}
-.srch-top .aftabs{margin:10px 0 8px}
+
 .afq input::-webkit-search-cancel-button,.afq input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .afq input{-webkit-appearance:none;appearance:none}
 .srch-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
@@ -2622,12 +2622,11 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
    count comes from it and the glasses shrink to fit however many that is. */
 .fwater{background:var(--surface);border-radius:16px;padding:12px var(--gutter);
   margin-bottom:20px}
-.fwater-h{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  margin-bottom:12px}
-.fwater-t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
-.fwater-t .ico-drop{color:var(--accent);width:20px;height:20px;flex-basis:20px}
-.fwater-c{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
-.fwater-r{display:flex;align-items:center;gap:12px}
+
+
+
+
+
 .fglasses{display:flex;gap:0;flex:1;min-width:0}
 /* The buttons share the whole row with no gaps between them, so each target is as wide
    as the row allows (twelve glasses: about 24px at 390, 20 at 320; with gaps and a 20px
@@ -2649,24 +2648,24 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .fsum{display:grid;grid-template-columns:136px minmax(0,1fr);align-items:center;gap:18px;padding:18px;
   margin-bottom:var(--s3);border-radius:var(--r5);border:1px solid var(--border);
   background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 40%),var(--raised);box-shadow:var(--shadow-card)}
-.fring2{position:relative;width:136px;height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.fring2 svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 10px rgba(var(--glow-rgb),.25))}
-.fring2-n{position:relative;font-family:var(--display);font-weight:800;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
-.fring2-u{position:relative;font-size:12px;color:var(--sub);margin-top:2px}
-.fring2-g{position:relative;font-size:11.5px;color:var(--dim);margin-top:4px}
-.fmac2{display:flex;flex-direction:column;gap:12px;min-width:0}
-.fmac2-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.fmac2-k{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub)}
-.fmac2-k i{width:8px;height:8px;border-radius:var(--rpill);background:var(--mac)}
-.fmac2-p{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+
+
+
+
+
+
+
+
+
 .fmac2-v{font-family:var(--display);font-weight:700;font-size:16px;margin:2px 0 6px;font-variant-numeric:tabular-nums}
 .fmac2-v span{font-family:inherit;font-weight:500;font-size:12px;color:var(--dim)}
-.fmac2-b{height:5px;border-radius:var(--rpill);background:var(--surface);overflow:hidden}
-.fmac2-b i{display:block;height:100%;border-radius:var(--rpill);background:var(--mac)}
-.fmac2-r.p{--mac:var(--mac-p)} .fmac2-r.c{--mac:var(--mac-c)} .fmac2-r.f{--mac:var(--mac-f)}
-.fleft{font-size:12.5px;font-weight:700;color:var(--sub)}
-.fleft.over{color:var(--warning)}
-@media (max-width:360px){.fsum{grid-template-columns:1fr;justify-items:center}.fmac2{width:100%}}
+
+
+  
+
+
+@media (max-width:360px){.fsum{grid-template-columns:1fr;justify-items:center}}
 /* The four meals as tiles. The one for now is lit like the dock's active item. */
 .fmt{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:8px;margin-bottom:var(--s3)}
 .fmt-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:92px;
@@ -2684,15 +2683,15 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .fpl-in{fill:none;stroke:var(--border);stroke-width:1}
 .fpl-p,.fpl-c,.fpl-f{fill:none;stroke-width:13}
 .fpl-cut{fill:none;stroke:var(--dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.fring2-p{stroke:var(--color-data-protein)}.fring2-c{stroke:var(--color-data-carbs)}.fring2-f{stroke:var(--color-data-fat)}
-.fpc-pl{display:flex;gap:var(--s2);margin-top:var(--s2);flex-wrap:wrap}
-.fpc-p{display:flex;flex-direction:column;align-items:center;gap:2px}
-.fpc-p .fmt-p{width:52px;height:39px}
-.fpc-p small{font-size:11px;color:var(--dim)}
+
+
+
+
+
 .fpl-p{stroke:var(--color-data-protein)}.fpl-c{stroke:var(--color-data-carbs)}.fpl-f{stroke:var(--color-data-fat)}
 .fmt-n{font-size:13px;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fmt-k{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
-.fadd-m{font-weight:600}
+
 
 .bnum.pli{color:var(--sub)}
 .bnum.pli svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -2703,23 +2702,23 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .plist-r+.plist-r{border-top:1px solid var(--border)}
 .plist-r b small{font-weight:500;font-size:11.5px;color:var(--dim)}
 /* 3.61: the meal page opens on its plate. */
-.mealb2{display:flex;align-items:center;gap:var(--s4)}
-.mealb2 .fmt-p{flex:none;width:112px;height:84px}
-.mealb2 .fmt-p .fmt-i svg{width:26px;height:26px}
-.mealb2-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.mealb2 .mealbanner-v small{font-size:15px;font-weight:600;color:var(--sub);margin-inline-start:4px}
-.mealb2-of{display:flex;align-items:center;gap:var(--s2);font-size:12px;color:var(--dim)}
-.mealb2-of i{flex:1;max-width:120px;height:5px;border-radius:var(--rpill);background:var(--bar-track);overflow:hidden}
-.mealb2-of b{display:block;height:100%;background:var(--accent)}
-.mealb2 .mealbanner-m{gap:var(--s3);flex-wrap:wrap}
-.mealb2 .mealbanner-m span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:5px;vertical-align:1px}
-.mealb2 .mealbanner-m .p::before{background:var(--color-data-protein)}.mealb2 .mealbanner-m .c::before{background:var(--color-data-carbs)}.mealb2 .mealbanner-m .f::before{background:var(--color-data-fat)}
-.meal-none{margin:var(--s4) 0 0;text-align:center;font-size:13px;color:var(--dim)}
+
+
+
+
+
+
+
+
+
+
+
+
 .plist-r i{font-style:normal;color:var(--dim);font-size:12.5px}
 .plist-r b{font-variant-numeric:tabular-nums;color:var(--sub);font-weight:600;white-space:nowrap}
 .plist-r.miss span{color:var(--dim)}
 .plist-r.miss b{color:var(--warning);font-weight:600;font-size:12px}
-.btn.plog{margin-bottom:8px}
+
 /* Import: a box to paste into, a file button beside the read button, then the meals it
    found as cards. */
 .pitext{display:block;width:100%;min-height:200px;padding:14px;border-radius:var(--r3);resize:vertical;
@@ -3275,11 +3274,9 @@ body.focus:has(.wu-foot){padding-bottom:0}
   font-family:var(--display);font-weight:800;font-size:13px;color:var(--sub);
   background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
 /* A meal with a plan and nothing logged: a small ring where the tick will go. */
-.fmt-plan{position:absolute;top:8px;inset-inline-end:8px;width:12px;height:12px;border-radius:50%;
-  border:2px solid var(--dim)}
-.fmt-ok{position:absolute;top:6px;inset-inline-end:6px;width:18px;height:18px;border-radius:var(--rpill);display:flex;align-items:center;justify-content:center;
-  background:var(--ok);color:#fff}
-.fmt-ok svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+
+
 .btn.fadd{margin:8px 0 var(--s5);border-radius:var(--rpill);background:linear-gradient(180deg,var(--accent),var(--accent-deep));
   box-shadow:0 12px 28px -12px var(--accent-glow);text-transform:none;font-size:16px;letter-spacing:0}
 .btn.fadd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
@@ -3294,21 +3291,17 @@ body.focus:has(.wu-foot){padding-bottom:0}
 .mealbanner-m{display:flex;gap:12px;font-size:13px;color:var(--dim);flex-shrink:0;
   font-variant-numeric:tabular-nums}
 
-.fitemrow{display:flex;align-items:stretch;background:var(--surface);
-  border-radius:var(--r2);overflow:hidden;margin-bottom:12px}
-.fitemrow-b{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;
-  gap:12px;background:none;border:none;color:var(--text);text-align:start;padding:16px}
-.fitemrow-n{font-weight:700;font-size:15px}
-.fitemrow-m{font-size:12px;color:var(--dim);margin-top:4px;font-variant-numeric:tabular-nums}
-.fitemrow-k{font-weight:700;font-size:15px;flex-shrink:0;font-variant-numeric:tabular-nums}
+
+
+
+
+
 /* The frame shows this revealed by a swipe. It is a permanent button instead: the app
    has no list-swipe anywhere else, and a delete that has to be discovered by dragging
    is a delete some users never find. Quiet until pressed: a column of red blocks made
    a meal read as a list of warnings. */
-.fitemrow-x{flex:0 0 48px;background:none;border:none;border-inline-start:1px solid var(--hair);color:var(--faint);
-  display:flex;align-items:center;justify-content:center}
-:root:not(.tch) .fitemrow-x:active,.fitemrow-x.tapd{background:var(--danger);color:#fff}
-.fitemrow-x .ico-trash{width:20px;height:20px;flex-basis:20px}
+
+
 
 /* ================= Rest — canvas screen 5, set completion (node 2:1149)
    The rest surface already existed; this is the frame applied to it. What the frame
@@ -3722,9 +3715,8 @@ details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
 .afq input{flex:1;min-width:0;width:auto;background:none;border:none;border-radius:0;padding:14px 0;
   font-size:16px;color:var(--text)}
 .afq input:focus{border:none}
-.afcam{flex:0 0 44px;width:44px;height:44px;border:none;background:none;color:var(--dim);
-  display:flex;align-items:center;justify-content:center}
-.afcam .ico{width:20px;height:20px;flex-basis:20px}
+
+
 :root:not(.tch) .afcam:active,.afcam.tapd{color:var(--accentHi)}
 /* One search field across the app: the library's pill, its red glass, its focus ring. */
 .afq{border-radius:var(--rpill);background:var(--bg);padding-inline:18px 4px;min-height:52px}
@@ -3733,23 +3725,20 @@ details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
 .afq .libq-x{position:static;margin:0;flex:0 0 36px}
 
 /* The four ways to find a food: the shared segmented control (.seg, soft). */
-.aftabs{margin:12px 0 4px}
 
-.afpills{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-.afpill{background:var(--surface);border:1px solid var(--border);border-radius:22px;min-height:44px;
-  padding:0 16px;color:var(--text);font-size:13px}
+
+
+
 :root:not(.tch) .afpill:active,.afpill.tapd{border-color:var(--accent)}
 
 /* The way into Quick Add, under an empty search. */
-.afquick{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:16px;
-  background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;
-  color:var(--text)}
-.afquick>.ico-edit,.afquick>.ico-plus{width:20px;height:20px;flex:0 0 20px;color:var(--accentHi)}
-.afquick+.afquick{margin-top:var(--s2)}
-.afquick-t{flex:1;min-width:0}
-.afquick-t b{display:block;font-family:var(--display);font-weight:700;font-size:15px}
-.afquick-t span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
-.afquick>.ico-chev{color:var(--dim)}
+
+
+
+
+
+
+
 
 .afresults{display:flex;flex-direction:column;gap:10px}
 .afres{display:flex;align-items:center;gap:6px;background:var(--surface);border-radius:var(--r2);
@@ -3778,20 +3767,17 @@ details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
 .afcur{flex-shrink:0;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--accentHi)}
 .afmore2{display:flex;gap:10px;margin-top:14px}
 .afmore2 .btn{flex:1;margin:0;font-size:13px;letter-spacing:.02em;padding:0 10px}
-.sheetbox .btn.afcreate{margin:12px 0}
+
 
 /* ---- one food, its servings (13:266) */
-.afmono{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
-  margin:0;padding:26px var(--s4);border-radius:var(--r4);border:1px solid var(--border);
-  background:radial-gradient(80% 70% at 50% 0%,rgba(var(--glow-rgb),.14),transparent 70%),var(--raised)}
-.afmono-k{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
-.afmono-v{font-family:var(--display);font-weight:800;font-size:64px;line-height:1;
-  font-variant-numeric:tabular-nums}
-.afmono-u{font-weight:700;font-size:16px;color:var(--accentHi)}
-.afmono-m{display:flex;gap:28px;margin-top:10px}
-.afmono-m div{display:flex;flex-direction:column;align-items:center;gap:4px}
-.afmono-m b{font-family:var(--display);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
-.afmono-m span{font-size:11px;text-transform:uppercase;color:var(--dim)}
+
+
+
+
+
+
+
+
 
 .afsel{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;
   background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:0 16px;min-height:52px}
@@ -3801,14 +3787,13 @@ details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
 .afsel .ico-cdown{color:var(--dim);flex-shrink:0}
 .afsel select{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;font-size:16px}
 
-.afstep{display:flex;align-items:center;justify-content:space-between;background:var(--surface);
-  border-radius:var(--r2);padding:10px 12px}
+
 .afstep :is(button,label:where(.hap)){width:44px;height:44px;border:none;border-radius:var(--r1);font-size:20px;font-weight:700;
   display:flex;align-items:center;justify-content:center}
 .afstep-m{background:var(--border);color:var(--text)}
 .afstep-p{background:var(--accentSoft);color:var(--accentHi)}
 .afstep :is(button,label:where(.hap)):disabled{opacity:.4}
-.afstep b{font-family:var(--display);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+
 /* An amount in a measure (tbsp, ml, cups): the figure, sized to itself so its unit
    stays beside it, in the stepper's own type. Without this the field kept the general
    input's padding and its width in ch was all padding: the number did not show. */
@@ -3948,11 +3933,11 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .ngbig input::-webkit-inner-spin-button,.ngbig input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .ngbig i{font-style:normal;font-family:var(--display);font-weight:800;font-size:30px}
 .ngenergy>.ico-edit{width:22px;height:22px;flex:0 0 22px;color:var(--accentHi)}
-.ngsplit{display:flex;gap:8px;height:16px;margin:4px 0 12px}
-.ngsplit i{display:block;min-width:8px;border-radius:var(--r1)}
-.ngsplit .p{background:var(--mac-p)}
-.ngsplit .c{background:var(--mac-c)}
-.ngsplit .f{background:var(--mac-f)}
+
+
+
+
+
 
 /* ---- Progress (js/ui/views/progress.js) ---------------------------------------
    The four "Progress —" frames and 2:484's segmented control. The view shipped
@@ -3976,7 +3961,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
    (tests/regression.mjs "Contrast": no text under WCAG AA on any main page). */
 :root{--ground-halo:0 0 1px rgba(var(--bg-rgb),.95),0 0 3px rgba(var(--bg-rgb),.9),0 0 8px rgba(var(--bg-rgb),.85),0 0 16px rgba(var(--bg-rgb),.6)}
 /* On the ground, and in a card's small print, the faint grey is the readable one. */
-.pglbl,.tsec,.dadd,.bname,.bsched,.tgsrc-w,.ptile,.tgcard{--dim:var(--sub);--faint:var(--sub)}
+.pglbl,.tsec,.dadd,.bname,.bsched,.tgsrc-w,.tgcard{--dim:var(--sub);--faint:var(--sub)}
 /* A link on the ground (a section's Edit, See all) leans toward the type's own colour,
    so it reads on the bright part of a picture and still reads as the accent. */
 .tsec .tlink,.pglbl .pglink{color:color-mix(in srgb,var(--accentHi) 72%,var(--text))}
@@ -5333,15 +5318,15 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 @media (prefers-reduced-motion:reduce){.art.go path,.art.go .e,.art.go :is(.a.c,.h1,.h2,.h3,.dsk){animation:none}}
 body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1,.h2,.h3,.dsk){animation:none}
 /* Food. Today's loaf and frond sit at the header's far edge, clear of the title. */
-.fthead{position:relative;isolation:isolate}
-.fthead-art{position:absolute;z-index:-1;inset-inline-end:-6px;top:-10px;width:118px;height:auto;opacity:.75}
-[dir="rtl"] .fthead-art{transform:scaleX(-1)}
+
+
+
 /* The water's strands, the day's share bright. */
 .art-wave .lvl{animation:none!important;stroke-dashoffset:0!important;transition:stroke-dasharray var(--m-screen) var(--e-ios)}
 /* The day's water in a glass: the level rises with the day, the surface drifts. */
-.fwater-top{display:flex;align-items:center;gap:var(--s4);margin-bottom:var(--s3)}
-.fwater-top .fwater-h{flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:4px;margin:0}
-.fwater-art{flex:none;width:64px;height:98px}
+
+
+
 .fwg{width:100%;height:100%;overflow:visible}
 .fwg-rim{fill:rgba(255,255,255,.03);stroke:var(--sub);stroke-width:2;stroke-linejoin:round}
 .fwg-shine{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2.4;stroke-linecap:round}
@@ -5350,8 +5335,8 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .fwg-w2{fill:rgba(var(--accent-rgb),.35);animation:fwgDrift calc(var(--m-reveal) * 11) linear infinite reverse}
 @keyframes fwgDrift{from{transform:translateX(0)}to{transform:translateX(15px)}}
 :root.reduced .fwg-w,:root.reduced .fwg-w2{animation:none}
-.fwater-big b{font-family:var(--display);font-size:28px;font-weight:800;color:var(--text)}
-.fwater-big span{font-size:14px;color:var(--dim)}
+
+
 /* A saved meal's + : one tap logs it whole. */
 .dquick{flex:0 0 52px;display:grid;place-items:center;padding:0;background:none;border:none;color:var(--accentHi)}
 .dquick svg{width:30px;height:30px;padding:7px;border-radius:50%;fill:none;stroke:currentColor;stroke-width:2.4;
@@ -6264,7 +6249,7 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
    Training and Food are for the day; Coach (js/ui/views/coach.js) holds the planning in
    three sections; Progress opens on a plain-words slide. */
 .htiles.two{margin:4px 0 14px}
-.btn.flogplan{margin:10px 0 0}
+
 /* Coach has something to say: a dot on its tab, its count in the accessible name. */
 .dock-b.advice::after{content:"";position:absolute;top:7px;right:8px;width:8px;height:8px;
   border-radius:50%;background:var(--dock-flag);box-shadow:0 0 0 2px var(--dock-dot-solid);pointer-events:none}
@@ -6704,7 +6689,7 @@ body.noanim .tour-hole,body.noanim .tour-hole::after,body.noanim .tour-card.in{t
    views/food.js foodPlanCard): the name, how it falls, and Plan ›. */
 .pgc{display:block;margin:var(--s4) 0 0;border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card);overflow:hidden}
 /* The plan card on Food has the water card under it: the same space below as above. */
-.pgc.fpc{margin-bottom:var(--s4)}
+
 .pgc-h{display:flex;align-items:center;gap:var(--s3);width:100%;padding:var(--s3) var(--s4);border:0;background:none;color:var(--text);font:inherit;text-align:start}
 button.pgc{padding:var(--s3) var(--s4)}
 .pgc-t{display:grid;gap:2px;flex:1;min-width:0}
@@ -7001,42 +6986,40 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 .plbar.k i{background:linear-gradient(90deg,var(--accent-deep),var(--accent))}
 .plbar.p i{background:var(--mac-p)}
 /* A meal plan with nothing in it: how to start, first (views/food.js vPlan). */
-.plstart{text-align:start;padding:var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
-.plstart p{margin:var(--s2) 0 0;font-size:14px;line-height:1.5;color:var(--sub)}
+
+
 /* Two ways in, side by side: a mark, a name, one line. */
-.ptiles{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin:var(--s3) 0 0}
-.ptiles.one{grid-template-columns:1fr}
+
+
 /* My programs: its heading with what it holds under it, and Create beside it (owner, 4 Nov). */
 .bphead{align-items:center}
 .bphead-s{margin:2px 0 0;font-size:13px;color:var(--sub)}
 .bcreate{flex:none;display:inline-flex;align-items:center;gap:var(--s2);padding-inline:var(--s4)}
 .bcreate svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .tierr{margin:var(--s2) 0 0;font-size:13px;line-height:1.45;color:var(--warning)}
-.ptile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:var(--s3) var(--s3) var(--s4);border-radius:var(--r4);
-  border:1px solid var(--card-edge);background:var(--card);color:var(--text);font:inherit;text-align:start}
-.ptile b{font-family:var(--display);font-size:14.5px;line-height:1.25}
+
+
 .ptile span:not(.ptile-i){font-size:12px;line-height:1.4;color:var(--dim)}
-.ptile-i{display:grid;place-items:center;width:32px;height:32px;margin-bottom:var(--s2);border-radius:10px;
-  background:rgba(var(--accent-rgb),.14);color:var(--accentHi)}
-.ptile-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ptile:active{transform:scale(.98)}
+
+
+
 /* The plan's settings as one list. */
 /* Targets: one card that says the target. */
 .tgcard{text-align:start;padding:var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
 .tgcard-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
 .tgcard-k{margin:var(--s2) 0 var(--s3);font-family:var(--display);font-size:40px;font-weight:800;line-height:1;color:var(--text)}
 .tgcard-k small{font-family:inherit;font-size:15px;font-weight:600;color:var(--dim)}
-.tgcard .ngsplit{margin:0}
-.tgmac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3)}
-.tgmac div{display:grid;gap:2px;padding-inline-start:var(--s2);border-inline-start:3px solid var(--m)}
-.tgmac .p{--m:var(--mac-p)} .tgmac .c{--m:var(--mac-c)} .tgmac .f{--m:var(--mac-f)}
-.tgmac span{font-size:11.5px;font-weight:700;color:var(--dim)}
-.tgmac b{font-size:18px;font-weight:800;color:var(--text)}
-.tgmac em{font-style:normal;font-size:11.5px;color:var(--dim)}
-.tgmore{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--hair);font-size:13px;color:var(--sub)}
-.tgmore b{color:var(--text)}
+
+
+
+  
+
+
+
+
+
 /* The meal plan against the goal, inside the goal's card (views/food.js vPlan). */
-.tgplan{margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--hair)}
+
 .tgwarn{margin-top:var(--s3);padding:var(--s3);border-radius:var(--r3);background:rgba(var(--warning-rgb),.10);border:1px solid rgba(var(--warning-rgb),.28)}
 .tgwarn p{margin:0 0 var(--s2);font-size:13px;color:var(--text)}
 .tgsrc-w{margin-top:var(--s3)}
@@ -7109,8 +7092,6 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 :is(.act-lbl,
 .afcur,
 .aflbl,
-.afmono-k,
-.afmono-m span,
 .aftile-k,
 .afunk-s,
 .afwarn.tag,
@@ -7918,6 +7899,181 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .cv i{position:absolute;top:var(--s1);inset-inline-end:var(--s1);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--color-action-fill);color:var(--onAccent)}
 .cv i .gl{width:16px;height:16px;stroke-width:3}
 .avcrop-f.wide{width:100%;aspect-ratio:360/184;border-radius:var(--r3)}
+/* ---- Food, one plate (owner, 25 Dec; Figma "Food · simpler") ------------------------------
+   Food, a meal, adding food, an amount and the meal plan share these parts. What gives on a
+   short screen is the plate (--fs-p). */
+:root{--fs-line:color-mix(in srgb,var(--border) 92%,var(--sub));--fs-well:color-mix(in srgb,var(--border) 45%,var(--bg));--fs-water:var(--accent);
+  --fs-p:clamp(136px,calc(100svh - env(safe-area-inset-top) - 628px),216px)}
+[data-theme=light]{--fs-well:color-mix(in srgb,var(--border) 72%,var(--bg))}
+[data-palette=red]{--fs-water:color-mix(in srgb,royalblue 62%,var(--sub))}
+.fs{display:flex;flex-direction:column}
+.fs-ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .fs-go-c .fs-ic:has(path[d^="M9 5l7"]){transform:scaleX(-1)}
+/* The top row */
+.fs-top.fs-top{display:grid;grid-template-columns:var(--hit) minmax(0,1fr) var(--hit);align-items:center;min-height:var(--hit);margin:0;padding:0}
+.fs-top>:last-child{justify-self:end}
+.fs-top>.fs-top-t:first-child{grid-column:2}
+.fs-top .dhead-t{margin:0;font-size:19px;line-height:24px;font-weight:700;text-align:center;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-top-t small{display:block;text-align:center;font-size:13px;color:var(--sub)}
+#app .fs-top .icobtn{width:var(--hit);height:var(--hit);border:0;background:none;box-shadow:none;color:var(--text)}
+#app .fs-top .icobtn.back{margin-inline-start:-10px}
+#app .fs-top .icobtn:is(.fs-dots,.fs-planb){margin-inline-end:-9px}
+.fs-dots .fs-ic{stroke-width:3.4}
+.fs-planb .fs-ic{width:26px;height:26px;stroke-width:1.8}
+.fs-bar.dnav-wrap{margin:0}
+.fs-day{display:flex;align-items:center;justify-content:center;min-width:0}
+.fs-day .dnav-arrow{flex:none;width:var(--hit);height:var(--hit);border:0;background:none;box-shadow:none;color:var(--text)}
+.fs-day .dnav-arrow:disabled{color:var(--fs-line);opacity:1}
+.fs-day .dnav-mid{flex:0 1 auto;min-width:88px;min-height:var(--hit);padding:0;border:0;background:none;color:var(--text)}
+.fs-day .dnav-d{font-size:19px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;text-transform:none}
+/* The plate */
+.fs-plate{position:relative;display:block;flex:none;width:calc(var(--fs-p) * 348 / 216);max-width:100%;height:var(--fs-p);margin:var(--s4) auto 0;padding:0;border:0;background:none;color:var(--text)}
+.fd{display:block;width:100%;height:100%;overflow:visible}
+.fd circle{fill:none}
+.fd .fd-rim{fill:var(--fs-well)}.fd .fd-in{fill:var(--bg)}
+.fd-track,.fd-arc{stroke-width:10.8}
+.fd-track{stroke:var(--fs-line)}
+.fd-arc{transition:stroke-dasharray var(--m-data) var(--e-ios),stroke-dashoffset var(--m-data) var(--e-ios)}
+.fd :is(.fd-arc,.fd-pie).p{stroke:var(--accent)}.fd :is(.fd-arc,.fd-pie).c{stroke:var(--fs-c)}.fd :is(.fd-arc,.fd-pie).f{stroke:var(--fs-f)}
+.fd-cut{fill:none;stroke:var(--sub);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+:root{--fs-c:color-mix(in srgb,var(--accent) 55%,white);--fs-f:color-mix(in srgb,var(--sub) 72%,var(--bg))}
+[data-theme=light]{--fs-c:color-mix(in srgb,var(--accent) 60%,white);--fs-f:color-mix(in srgb,var(--sub) 48%,var(--bg))}
+[data-palette=mono][data-theme=dark]{--fs-c:color-mix(in srgb,var(--accent) 68%,black)}
+[data-palette=mono]{--fs-f:color-mix(in srgb,var(--sub) 66%,var(--bg))}
+.fs-left{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.fs-left b{font-family:var(--display);font-size:calc(var(--fs-p) * .268);font-weight:700;line-height:1.1;letter-spacing:-.025em}
+.fs-left.long b{font-size:calc(var(--fs-p) * .213)}
+.fs-left small{font-size:clamp(12px,calc(var(--fs-p) * .07),15px);font-weight:500;color:var(--sub)}
+.fs-none{position:absolute;inset:0;display:grid;place-items:center}
+.fs-none .art{width:calc(var(--fs-p) * .52);height:auto}
+.fs-fp{position:absolute;inset:0;display:grid;place-items:center;color:var(--text)}
+.fs-fp .fpic{width:calc(var(--fs-p) * .2);height:calc(var(--fs-p) * .2);margin:0;border:0;background:none;color:inherit}
+.fs-fp .fpic svg{width:100%;height:100%;stroke-width:1.5}
+/* The macros */
+.fs-mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--s3);text-align:center}
+.fs-mac>div{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0 var(--s1)}
+.fs-mac b{font-family:var(--display);font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+.fs-mac span:not(.num){font-size:13px;line-height:18px;font-weight:500;color:var(--sub)}
+.fs-mac i{display:block;width:min(84px,80%);height:4px;margin-top:var(--s2);border-radius:var(--rpill);background:var(--fs-line);overflow:hidden}
+.fs-mac.key i{width:28px;background:var(--mc)}
+.fs-mac u{display:block;height:100%;border-radius:var(--rpill);background:var(--mc);transition:width var(--m-data) var(--e-ios)}
+.fs-mac .p{--mc:var(--accent)}.fs-mac .c{--mc:var(--fs-c)}.fs-mac .f{--mc:var(--fs-f)}
+/* What is only sometimes there starts under the first screen, clear of the dock. */
+.fs-home+*{margin-top:138px}
+.fs-pl>:is(.fs-go,.fs-done)+*{margin-top:138px}
+/* The day's meals */
+.fs-home{min-height:calc(100svh - 158px - env(safe-area-inset-top) - env(safe-area-inset-bottom));justify-content:space-between}
+#app .fs-meals.fmt{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--s3) 0;margin:var(--s3) calc(-1 * var(--s3)) 0}
+#app .fs-meals .fmt-c{display:flex;flex-direction:column;align-items:center;gap:0;min-height:0;padding:0;border:0;border-radius:var(--r3);background:none;box-shadow:none;color:var(--text)}
+.fs-mp{display:grid;place-items:center;width:84px;max-width:100%;height:56px}
+.fs-mp svg{width:75px;height:56px;overflow:visible}
+.fs-mp i{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border:2px solid var(--fs-line);border-radius:50%;color:var(--sub)}
+.fs-mp i .fs-ic{width:20px;height:20px}
+.fs-mp .fpl-rim{fill:var(--fs-well);stroke:none;r:24px}.fs-mp .fpl-in{fill:var(--bg);stroke:none;r:18.2px}.fs-mp .fpl-cut{display:none}
+.fs-mp :is(.fpl-p,.fpl-c,.fpl-f){r:7.2px;stroke-width:14.4}
+.fs-mp .fpl-p{stroke:var(--accent)}.fs-mp .fpl-c{stroke:var(--fs-c)}.fs-mp .fpl-f{stroke:var(--fs-f)}
+#app .fs-meals .fmt-n{margin-top:var(--s1);max-width:100%;font-size:13px;line-height:18px;font-weight:600}
+#app .fs-meals .fmt-k{font-size:13px;line-height:18px;font-weight:500;color:var(--sub)}
+/* The water */
+#app .fs-water{display:flex;align-items:center;justify-content:space-between;margin:var(--s3) 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.fs-wb{display:flex;align-items:center;gap:var(--s4);min-width:0;padding:0 var(--s2);border:0;background:none;color:var(--text);text-align:start}
+.fs-wb .fwg{flex:none;width:37px;height:56px}
+.fs-wb .fwg-rim{stroke-width:3;fill:none}
+.fs-wb .fwg-shine,.fs-wb .fwg-w2{display:none}
+.fs-wb .fwg-w{fill:var(--fs-water)}
+.fs-wb b,.fs-ws b{display:block;font-family:var(--display);font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.02em}
+.fs-wb small{display:block;font-size:14px;line-height:18px;font-weight:500;color:var(--sub)}
+#app .fs-water :is(.fwater-add,label.hap){flex:none;width:66px;height:56px;display:grid;place-items:center;margin:0;padding:0;border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--text);box-shadow:none}
+.fwater-add .fs-ic{width:26px;height:26px;stroke-width:2.5}
+.fs-ws{margin:0 0 var(--s4)}.fs-ws b{display:inline}
+/* The one main button */
+#app .fs-go,#sheet .fs-go{display:flex;align-items:center;justify-content:space-between;flex:none;width:100%;height:68px;margin:var(--s4) 0 0;padding:0;padding-inline:var(--s5) 10px;border-radius:var(--rpill);font-size:21px;font-weight:700;letter-spacing:-.01em;text-align:start;text-transform:none}
+.fs-go>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-go-c{flex:none;display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;border:2.25px solid currentColor;border-radius:50%}
+#app .fs-go-c .fs-ic,#sheet .fs-go-c .fs-ic{width:26px;height:26px;stroke-width:2.6}
+.fs-alt{display:block;min-height:var(--hit);margin:var(--s1) auto 0;font-size:16px}
+/* One meal, and the meal plan */
+.fs-kcal{margin-top:var(--s4);text-align:center}
+.fs-kcal b{display:block;font-family:var(--display);font-size:58px;line-height:62px;font-weight:700;letter-spacing:-.025em}
+.fs-kcal small{font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
+.fs-rows{margin-top:var(--s4)}
+.fs-row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:var(--s2) 0;border:0;background:none;color:var(--text);text-align:start}
+.fs-row .fpic{flex:none;width:44px;height:44px;margin:0;border:0;border-radius:50%;background:var(--fs-well);color:var(--strong)}
+.fs-row .fpic svg{width:24px;height:24px}
+.fs-rt{flex:1;min-width:0}
+.fs-rt b{display:block;font-size:17px;line-height:22px;font-weight:600;overflow-wrap:anywhere}
+.fs-rt small{display:block;font-size:14px;line-height:19px;font-weight:500;color:var(--sub);overflow-wrap:anywhere}
+.fs-rk{flex:none;font-size:20px;font-weight:700}
+.fs-pa{display:grid;place-items:center}
+.fs-pa .art{width:176px;height:auto}
+.fs-pl .fs-kcal{margin-top:0}
+#app .fs-pl .drows{margin:var(--s4) 0 0}
+#app .fs-pl .drow{border:0;border-radius:0;background:var(--bg);box-shadow:none;margin:0}
+#app .fs-pl .dmain{display:flex;align-items:center;gap:var(--s3);min-height:70px;padding:var(--s2) 0;border:0;background:none}
+.fs-pl .fs-mp{flex:none;width:60px;height:44px}
+.fs-pl .fs-mp svg{width:59px;height:44px}.fs-pl .fs-mp i{width:44px;height:44px}.fs-pl .fs-mp i .fs-ic{width:18px;height:18px}
+.fs-pl .dtext{flex:1;min-width:0}
+#app .fs-pl .drow-n{font-size:17px;font-weight:600}
+#app .fs-pl .drow-s{display:block;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-done{display:flex;align-items:center;justify-content:center;gap:var(--s2);min-height:68px;margin:var(--s4) 0 0;font-size:17px;font-weight:600;color:var(--sub)}
+.fs-pl .droutine{margin-top:var(--s5)}
+.fs-start{text-align:center}
+.fs-start h2{margin:var(--s3) 0 var(--s1);font-size:26px;letter-spacing:-.02em;text-transform:none}
+.fs-start p{margin:0;color:var(--sub)}
+/* Adding food */
+#sheet .sheetbox:has(.fs-find,.fs-amt){background:var(--bg)}
+.sheetbox:has(.fs-find,.fs-amt) .sheethead{position:absolute;inset-inline:16px;top:20px;margin:0;padding:0;border:0;background:none;min-height:0;z-index:6}
+.sheetbox:has(.fs-find,.fs-amt) .sheethead .grab{top:-13px}
+.sheetbox:has(.fs-find,.fs-amt) .sheethead .x{border:0;background:none}
+.afhead.solo{display:grid;grid-template-columns:var(--hit) minmax(0,1fr) var(--hit);align-items:center;min-height:var(--hit)}
+.afhead.solo .afhead-t{grid-column:2;align-items:center}
+.fs-find .srch-title{margin:0}
+/* The title shares its row with the ✕, so it stays while typing and nothing moves. */
+body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
+.afhead.solo .back{margin-inline-start:-10px}
+.afhead.solo .back{grid-column:1;grid-row:1}
+.afhead.solo :is(.afmeal,.afsub){justify-content:center;margin:0;font-size:19px;line-height:24px;color:var(--text)}
+.afhead.solo b{font-size:19px;font-weight:700;color:var(--text)}
+.fs-find .afq{height:60px;border:0;border-radius:var(--rpill);background:var(--fs-well)}
+.fs-find .afq input{font-size:18px}
+.srch:has(.fs-find) .srch-body{border-top:0}
+.fs-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:var(--s2) 0 var(--s4)}
+.fs-ways button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);min-height:96px;padding:var(--s2);border:1.5px solid var(--fs-line);border-radius:var(--r5);background:none;color:var(--text)}
+.fs-ways .fs-ic{width:32px;height:32px;stroke-width:1.6;color:var(--strong)}
+.fs-ways b{font-size:15px;font-weight:600}
+.sheetbox .fs-add{display:flex;align-items:center;gap:var(--s3);min-height:64px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.sheetbox .fs-add .afres-b{flex:1;min-width:0;padding:var(--s2) 0;border:0;background:none;text-align:start}
+.sheetbox .fs-add .afres-n{font-size:17px;font-weight:600;color:var(--text)}
+.sheetbox .fs-add :is(.afadd,label.hap){flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--fs-well);color:var(--text)}
+.fs-add .afadd .fs-ic{width:22px;height:22px;stroke-width:2.4}
+.sheetbox .fs-add .afadd.on{background:var(--ok);color:var(--onOk)}
+/* The glasses in the water's sheet */
+.fs-wg.fglasses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s2);margin:0 0 var(--s4)}
+.fs-wg :is(.fglass,label.hap){height:52px}
+.fs-wg .fglass i{width:30px;max-width:none;height:34px;margin:auto}
+.fs-wg .fglass:not(.full) i{background:var(--fs-line)}
+/* An amount */
+.fs-amt .fs-plate{--fs-p:clamp(110px,calc(100svh - 684px),190px);margin-top:var(--s2)}
+.sheetbox .fs-fn{margin:var(--s3) 0 0;font-size:28px;line-height:34px;letter-spacing:-.025em;text-align:center;text-transform:none;text-wrap:balance}
+.fs-fk{margin:var(--s1) 0 0;text-align:center;font-size:16px;color:var(--sub)}
+.fs-fk b{font-weight:500}
+.fs-big{display:flex;justify-content:center;height:88px;margin-top:var(--s2)}
+.fs-big :is(b,input){font-family:var(--display);font-size:80px;line-height:88px;font-weight:700;letter-spacing:-.03em;color:var(--text)}
+.fs-big .afamt{display:flex;justify-content:center;width:100%}
+.sheetbox .fs-big input{height:88px;max-width:100%;padding:0;border:0;background:none;box-shadow:none;text-align:center}
+.sheetbox .fs-unit{display:flex;align-items:center;justify-content:center;gap:var(--s1);width:auto;min-height:var(--hit);margin:0 auto;padding:0 var(--s3);border:0;background:none;color:var(--sub)}
+.fs-unit .afsel-v{font-size:16px;font-weight:500;color:var(--sub)}
+.fs-unit .fs-ic{width:16px;height:16px}
+.fs-stp{display:flex;justify-content:center;gap:14px}
+.sheetbox .fs-stp :is(button,label.hap){display:grid;place-items:center;width:66px;height:58px;padding:0;border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--text)}
+.sheetbox .fs-stp label.hap button{background:none}
+.fs-stp button:disabled{opacity:.4}
+.fs-stp .fs-ic{width:26px;height:26px;stroke-width:2.5}
+.fs-foot{display:flex;align-items:center;justify-content:center;gap:var(--s5);margin-top:var(--s1)}
+@media (max-height:720px){.fs-amt .fs-plate{--fs-p:92px;margin-top:0}.fs-big{height:64px;margin-top:0}.fs-big :is(b,input),.sheetbox .fs-big input{height:64px;font-size:58px;line-height:64px}.sheetbox .fs-stp :is(button,label.hap){height:50px}.sheetbox .fs-fn{margin-top:var(--s1);font-size:24px;line-height:30px}}
+@media (max-width:350px){.fs-mac span:not(.num){font-size:11.5px;white-space:nowrap}}
+.sheetbox .fs-foot .tlink{margin:0;padding:0 var(--s2);min-height:var(--hit);width:auto;border:0;background:none;font-size:15px}
+.fs-foot .d{color:var(--danger)}
 </style>
 </head>
 <body>

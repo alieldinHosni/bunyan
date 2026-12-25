@@ -10,3 +10,38 @@ function plateSvg(tot){
   return {all:all,svg:'<svg viewBox="0 0 64 48"><circle class="fpl-rim" cx="32" cy="24" r="20"/><circle class="fpl-in" cx="32" cy="24" r="14.5"/>'+h
    +'<path class="fpl-cut" d="M4 8v8a2.5 2.5 0 0 0 5 0V8M6.5 8v32M60 8c-3 2.4-3.6 9-3.6 15H60M60 8v32"/></svg>'};}
 export {plateSvg};
+
+/* ---- the Food pages' own parts (owner, 25 Dec; Figma "Food · simpler") ------------------
+   One set of parts for Food, a meal, adding food, an amount and the meal plan: the top
+   row, the large plate, the three macros and the one main button. */
+var FI={left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9.5l6 6 6-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plan:'<path d="M5 4h14v17H5zM9 2.5v3M15 2.5v3M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+  dots:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',code:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 8v8M11 8v8M14 8v8M16.5 8v8"/>',
+  pen:'<path d="M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3"/>',label:'<path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/>'};
+function fi(k,cls){return '<svg class="fs-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+FI[k]+'</svg>';}
+/* The large plate, a fork and a knife beside it. ring: the day so far as an arc of the
+   rim (frac of the goal), cut by what it came from; pie: the food on it, by its macros. */
+function dish(tot,o){
+  tot=tot||{};o=o||{};
+  var m=[["p",(+tot.p||0)*4],["c",(+tot.c||0)*4],["f",(+tot.f||0)*9]],all=m.reduce(function(a,x){return a+x[1];},0),h='',at=0;
+  h+='<circle class="fd-rim" cx="174" cy="108" r="108"/><circle class="fd-in" cx="174" cy="108" r="82"/>';
+  if(o.ring!=null){
+    var f=Math.max(0,Math.min(1,o.ring)),arc=function(k,from,len){var gap=len>=99.9?0:Math.min(.6,len/3);
+      return '<circle class="fd-arc '+k+'" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+Math.max(0,len-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-from-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';};
+    h+='<circle class="fd-track" cx="174" cy="108" r="102.6"/>';
+    if(f>0&&all>0&&!o.over)m.forEach(function(x){var l=f*100*x[1]/all;if(l>0)h+=arc(x[0],at,l);at+=l;});
+    else if(f>0)h+=arc("p",0,f*100);}
+  else if(all>0)m.forEach(function(x){var l=x[1]/all*100;if(l<=0)return;
+    var gap=l>=99.9?0:Math.min(1.6,l/3);
+    h+='<circle class="fd-pie '+x[0]+'" cx="174" cy="108" r="'+(o.hole?47:32.4)+'" stroke-width="'+(o.hole?36:64.8)+'" pathLength="100" stroke-dasharray="'+(l-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-at-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';at+=l;});
+  return '<svg class="fd" viewBox="0 0 348 216" aria-hidden="true">'+h
+   +'<path class="fd-cut" d="M8.4 48.5v33.5a18.6 18.6 0 0 0 37.2 0V48.5M27 48.5v119M332.200 48.500C313.600 63.300 309.900 89.300 309.900 115.400h22.300M332.200 48.500v119"/></svg>';}
+/* The three macros. goals: each against its target, with a bar; without, a short key. */
+function macros(v,goals,w){
+  return '<div class="fs-mac'+(goals?'':' key')+'">'+[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
+    var q=m[2]?Math.min(100,Math.round(m[1]/m[2]*100)):0;
+    return '<div class="'+m[0]+'"><b class="num">'+m[1]+'</b><span>'+w[m[0]]+(m[2]?' · <bdi>'+m[2]+' '+w.g+'</bdi>':'')+'</span><i aria-hidden="true">'+(goals?'<u style="width:'+q+'%"></u>':'')+'</i></div>';}).join("")+'</div>';}
+/* The page's one main button: its words, and what it does in a ring at the end. */
+function goBtn(attrs,label,icon,cls){
+  return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}
+export {dish, fi, goBtn, macros};

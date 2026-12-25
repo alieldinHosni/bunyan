@@ -53,15 +53,13 @@ var GUIDES={
     {sel:".fmt",v:3,h:"Meals",p:"Tap a meal to log it as planned, change an amount or remove a food."},
     {sel:"[data-addfood]",v:3,h:"Add food",p:"Search the food list, scan a barcode, or type what you ate in words."},
     {sel:".fbody",v:3,h:"What you are short of",p:"What is behind for this time of day, and foods that cover it. Tap one to log it."},
-    {sel:".fwater",v:3,h:"Water",p:"Tap a glass for each one you drink."},
+    {sel:".fwater",v:3,h:"Water",p:"Tap + for each glass you drink. Tap the glass to change the count."},
     {use:"food",sel:".htiles",v:3,h:"Weight and steps",p:"Tap Weight to log today's weight, and Steps to type today's count. Your coach reads both."},
-    {sel:".fpc",v:3,h:"Your plan",p:"Tap Plan for your meal plan, your daily targets and the foods you saved."}]},
+    {sel:".fs-planb",v:3,h:"Meal plan",p:"What you plan to eat in a day, your daily goal and the foods you saved."}]},
   /* Food's plan page (views/food.js vFoodPlan). */
-  fplan:{name:"Nutrition plan",steps:[
-    {sel:".tgcard",v:8,h:"Your daily goal",p:"Calories, protein, carbs and fat for a day, with Edit to change them. Under it, what your meal plan comes to against it. How it has been going is in Progress."},
-    {sel:".psec .bname-a",v:8,h:"Copy in and share",p:"The arrow down copies a plan in; the arrow up shares yours with another Bunyan user."},
-    {sel:"[data-myfoods]",fixed:true,v:9,h:"My foods",p:"The star holds the foods you created and the meals you saved, to change or log in one tap."},
-    {sel:'[data-sheet="set_meals"]',fixed:true,v:8,h:"Meal plan settings",p:"The gear holds how meals are named."}]},
+  fplan:{name:"Meal plan",steps:[
+    {sel:".fs-pl .drows",v:8,h:"Your meals",p:"Tap a meal to choose its foods. One button logs the whole day."},
+    {sel:".fs-dots",fixed:true,v:9,h:"Change the plan",p:"Your daily goal, a new plan from it, copying a plan in, sharing yours, and the foods you saved."}]},
   coach:{name:"Coach",steps:[
     {sel:".cask",v:4,h:"Ask your coach",p:"Tap a question and the coach answers it from your own log, plan and targets. To ask anything else, use the chat button beside the tabs."},
     {use:"train",sel:".cweek2",v:3,h:"This week",p:"Workouts done out of those planned, and the weeks you have kept."},

@@ -77,7 +77,7 @@ function register(){
     if(V.tab!=="food"||!V.fplan||V.smeal||V.pslot||V.pimport){if(V.tab!=="food"){resetNav();V.tab="food";}pushNav();V.smeal=null;V.pslot=null;V.pimport=false;V.fplan=D.fplan||"plan";render();window.scrollTo(0,0);return;}
     /* The meal plan and My foods are two pages now, one in from the other. */
     if((D.fplan||"plan")!==V.fplan){pushNav();V.fplan=D.fplan||"plan";render();window.scrollTo(0,0);}return;});
-  key("reorder",function(D){V.reorder=V.reorder===D.reorder?null:D.reorder;render();return;});
+  key("reorder",function(D){V.reorder=V.reorder===D.reorder?null:D.reorder;if(V.sheet)closeSheet();render();return;});
   /* Train's old sections: today is the Training page; the program and the others are
      planned in Coach → Training. */
   key("tsec",function(D){if(D.tsec==="today"){if(V.sheet)closeSheet();resetNav();V.tab="train";V.train="days";V.tdate=null;
