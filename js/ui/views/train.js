@@ -381,10 +381,10 @@ function vTrainHome(){
   h+=todayCard(sp,tp);
   if(!S.active)h+=programCard();
   var extra=!S.active&&tp.state!=="done"&&tp.state!=="rest";
-  h+='<div class="training-actions'+(extra?'':' three')+'">'+bodyTiles()
+  h+='<div data-k="training-actions" class="training-actions'+(extra?'':' three')+'">'+bodyTiles()
     +shortcut('data-actsheet="1"',ACTIVITY,t("Cardio"),t("Log cardio or a sport"))
     +(extra?shortcut('data-another="1"','<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>',t("Add session"),t("Add another session today")):'')+'</div>';
-  if(tp.state==="train"&&sel===today()&&!simple()&&usesFood())h+=foodNote(tp);
+  if((tp.state==="train"||tp.state==="light")&&sel===today()&&!simple()&&usesFood())h+=foodNote(tp);
   /* Simple mode: no prompts, no reminders, nothing the app brings up on its own. */
   var plain=simple();
   if(!plain)h+=otherCard(tp.other,sel);
@@ -651,7 +651,7 @@ function homeRow(cls,action,title,path){
   return '<button class="training-row '+cls+'" '+action+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
     +esc(title)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 function programCard(){
-  return '<section class="pgc training-program">'+homeRow("pgc-h",'data-tplan="program"',t("My program"),"M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13")+'</section>';}
+  return '<section data-k="training-program" class="pgc training-program">'+homeRow("pgc-h",'data-tplan="program"',t("My program"),"M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13")+'</section>';}
 function shortcut(action,icon,title,aria){
   return '<button class="ttile tquick" '+action+' aria-label="'+esc(aria)+'"><span aria-hidden="true">'+icon+'</span>'+esc(title)+'</button>';}
 function blockCard(){
