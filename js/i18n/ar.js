@@ -1463,7 +1463,7 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "Now by weekday. Change the days any time in the program.": "الآن حسب أيام الأسبوع. غيّر الأيام في أي وقت من البرنامج.",
 "Same days every week": "الأيام نفسها كل أسبوع",
 "Schedule": "الجدول",
-"Scheduled by weekday. Tap the weekdays under each day to change them.": "مجدول حسب أيام الأسبوع. اضغط على أيام الأسبوع تحت كل يوم لتغييرها.",
+"Scheduled by weekday.": "تم تحديد أيام التمرين.",
 "Scheduled in rotation: the next day comes up whenever you train.": "مجدول بالتناوب: يأتي اليوم التالي متى تدربت.",
 "Switch to another program first.": "انتقل إلى برنامج آخر أولًا.",
 "Switch to weekdays": "انتقل إلى أيام الأسبوع",
