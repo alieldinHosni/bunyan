@@ -6,7 +6,7 @@
       "subject": "Barbell Incline Bench Press - Medium Grip",
       "id": "ap-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/ap-1.webp"
     },
     {
       "program": "ap",
@@ -14,7 +14,7 @@
       "subject": "Romanian Deadlift",
       "id": "ap-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/ap-2.webp"
     },
     {
       "program": "ap",
@@ -22,7 +22,7 @@
       "subject": "Machine Bench Press",
       "id": "ap-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/ap-3.webp"
     },
     {
       "program": "arnold",
@@ -78,7 +78,7 @@
       "subject": "Barbell Bench Press - Medium Grip",
       "id": "ppl-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-1.webp"
     },
     {
       "program": "ppl",
@@ -86,7 +86,7 @@
       "subject": "Barbell Deadlift",
       "id": "ppl-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-2.webp"
     },
     {
       "program": "ppl",
@@ -94,7 +94,7 @@
       "subject": "Barbell Squat",
       "id": "ppl-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-3.webp"
     },
     {
       "program": "ppl",
@@ -102,7 +102,7 @@
       "subject": "Barbell Incline Bench Press - Medium Grip",
       "id": "ppl-4",
       "trainingDay": 4,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-4.webp"
     },
     {
       "program": "ppl",
@@ -110,7 +110,7 @@
       "subject": "Bent Over Barbell Row",
       "id": "ppl-5",
       "trainingDay": 5,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-5.webp"
     },
     {
       "program": "ppl",
@@ -118,7 +118,7 @@
       "subject": "Hack Squat",
       "id": "ppl-6",
       "trainingDay": 6,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl-6.webp"
     },
     {
       "program": "ul",
