@@ -16,7 +16,7 @@ import {exName} from "../i18n/exnames.js";
 import {S, saveDB} from "../state.js";
 import {fmtW, toDisp, toKg} from "../units.js";
 import {num, r1} from "../util.js";
-import {ACT, askConfirm, closeSheet, finishSession, openSheet, syncDraft, val} from "./actions.js";
+import {ACT, askConfirm, closeSheet, finishSession, openSheet, syncDraft} from "./actions.js";
 import {render} from "./render.js";
 import {resetNav} from "./nav.js";
 import {groupNext, groupRun, LOGGED_MS, noteSet, paintRest, rowsFor, weightStep} from "./views/session.js";
@@ -224,12 +224,14 @@ function logBout(){
   var ea=current();if(!ea)return;
   var mEl=document.getElementById("in_min"),kEl=document.getElementById("in_km"),hEl=document.getElementById("in_hr");
   var amin=Math.max(1,Math.min(1440,Math.round(num(mEl&&mEl.value!==""?mEl.value:V.draft.min,30))));
-  var akm=kEl&&kEl.value!==""?Math.min(500,Math.max(0,r1(num(kEl.value)))):0;
-  var ahr=hEl&&hEl.value!==""?Math.min(240,Math.max(30,Math.round(num(hEl.value)))):0;
+  /* The one-exercise view asks for these in a sheet: closed, what was typed is in the draft. */
+  var fld=function(el,k){return num(el?el.value:V.draft[k]);};
+  var akm=Math.min(500,Math.max(0,r1(fld(kEl,"km"))));
+  var ahr=fld(hEl,"hr");ahr=ahr>0?Math.min(240,Math.max(30,Math.round(ahr))):0;
   var arpe=V.draft.rpe||6;
   var bout={w:0,r:0,min:amin,km:akm,rpe:arpe,kcal:actKcal(ea.name,amin,arpe,S.active.past&&bodyAt(S.active.date)||lastWeight())};
   if(ahr)bout.hr=ahr;
-  var ivN=Math.round(num(val("in_ivn"),0)),ivOn=Math.round(num(val("in_ivon"),0)),ivOff=Math.round(num(val("in_ivoff"),0));
+  var iv=function(k){return Math.round(fld(document.getElementById("in_"+k),k));},ivN=iv("ivn"),ivOn=iv("ivon"),ivOff=iv("ivoff");
   if(ivN>0&&ivN<100&&ivOn>0&&ivOn<=3600)bout.iv={n:ivN,on:ivOn,off:Math.max(0,Math.min(3600,ivOff))};
   ea.sets.push(bout);
   V.draft.min=amin;V.draft.km=akm;V.draft.hr=ahr;

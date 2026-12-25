@@ -148,9 +148,9 @@
 <link rel="modulepreload" href="./js/data/mannequin/approved.js">
 <link rel="modulepreload" href="./js/data/extra.js">
 <link rel="modulepreload" href="./js/data/movement.js">
-<link rel="modulepreload" href="./js/ui/fig3d.js">
 <link rel="modulepreload" href="./js/engine/lifts.js">
 <link rel="modulepreload" href="./js/ui/lstats.js">
+<link rel="modulepreload" href="./js/data/gearart.js">
 <link rel="modulepreload" href="./js/engine/inbody.js">
 <link rel="modulepreload" href="./js/engine/retarget.js">
 <link rel="modulepreload" href="./js/engine/logfix.js">
@@ -158,10 +158,10 @@
 <link rel="modulepreload" href="./js/ui/views/profile.js">
 <link rel="modulepreload" href="./js/ui/sheets.js">
 <link rel="modulepreload" href="./js/ui/steady.js">
+<link rel="modulepreload" href="./js/ui/fig3d.js">
 <link rel="modulepreload" href="./js/ui/simple.js">
 <link rel="modulepreload" href="./js/ui/exfilters.js">
 <link rel="modulepreload" href="./js/ui/planfig.js">
-<link rel="modulepreload" href="./js/data/gearart.js">
 <link rel="modulepreload" href="./js/ui/views/finish.js">
 <link rel="modulepreload" href="./js/engine/coverage.js">
 <link rel="modulepreload" href="./js/engine/text.js">
@@ -7727,6 +7727,224 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .program-slots .slot-index{color:var(--sub);font-size:14px;font-weight:500;min-width:20%}
 .program-slots .dgrip,.program-slots .ico-edit{color:var(--strong)}
 .program-slots .dgrip{min-height:var(--hit)}
+/* ---- the workout, one exercise at a time (owner, 25 Dec; Figma "Workout · simpler") ------
+   One screen, nothing to scroll: every part has its own fixed room, so logging a set or a
+   rest running moves nothing. Measures are the design's, on a 390 × 844 screen. What gives
+   on a shorter one is the drawing (--fw-h), then the ground under the button (--fw-f). */
+.fw{--fw-t:max(13px,env(safe-area-inset-top));--fw-sb:env(safe-area-inset-bottom,0px);
+  --fw-h:clamp(92px,calc(100svh - var(--fw-t) - var(--fw-sb) - 581px),186px);
+  --fw-f:calc(var(--fw-sb) + clamp(var(--s2),calc(100svh - var(--fw-t) - var(--fw-sb) - 573px - var(--fw-h)),max(var(--s2),72px - var(--fw-sb))));
+  --fw-line:color-mix(in srgb,var(--border) 92%,var(--sub));--fw-body:color-mix(in srgb,var(--border) 88%,var(--sub));
+  --fw-well:color-mix(in srgb,var(--border) 45%,var(--bg));
+  --fw-name:30px;--fw-num:min(82px,21vw);--fw-step:58px;--fw-gap:var(--s4)}
+[data-theme=light] .fw{--fw-well:color-mix(in srgb,var(--border) 72%,var(--bg))}
+body.focus:has(.fw){padding-bottom:0}
+.fw :is(button,label.hap){-webkit-tap-highlight-color:transparent}
+.sess.fw .fw-top{display:grid;grid-template-columns:var(--hit) minmax(0,1fr) var(--hit);align-items:center;column-gap:6px;min-height:var(--hit);
+  margin:calc(-20px - env(safe-area-inset-top)) calc(-1 * var(--gutter)) 0;padding:var(--fw-t) 11px 0;background:var(--wk-page);border:0}
+.sess.fw .fw-top::after{display:none}
+.sess.fw .fw-ib{width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;margin:0;border:0;border-radius:50%;background:none;color:var(--text)}
+.fw-ib svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.fw-ib .fw-dots{margin-inline-start:var(--s1);width:22px;height:22px;fill:currentColor;stroke:none;overflow:visible}
+.fw-segs{display:flex;align-items:center;gap:6px;height:var(--hit);min-width:0;padding:0 9px;border:0;background:none}
+.fw-segs i{flex:1;min-width:2px;height:4px;border-radius:var(--rpill);background:var(--fw-line);overflow:hidden}
+.fw-segs i.on{background:color-mix(in srgb,var(--sub) 75%,transparent)}
+.fw-segs b{display:block;height:100%;background:var(--accent);transition:width var(--m-comp) var(--e-standard)}
+.fw-segs:has(i:nth-child(12)){gap:3px}
+.sess.fw .fw-top :is(.ss-past,.ss-paused:not([hidden])){position:absolute;inset-inline:0;bottom:-2px;margin:0;text-align:center;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--sub);pointer-events:none}
+.sess .fw-pane{display:flex;flex-direction:column;align-items:center;gap:0;box-sizing:border-box;min-height:calc(100svh - var(--fw-t) - var(--hit));padding:13px 0 var(--fw-f);margin:0;border:0;background:none;box-shadow:none;overflow:visible}
+.fw-pane::before,.fw-pane::after{display:none}
+/* The drawing. */
+.fw-hero{position:relative;flex:none;width:100%;height:var(--fw-h);display:flex;flex-direction:column;align-items:center}
+.fw-hero.two{height:calc(var(--fw-h) - 30px)}
+.fw-pic{flex:1;min-height:0;width:min(230px,64vw);padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.fw-pic:has(.fw-art){margin:-10px 0}
+.fw-pic .fw-art{flex:none;width:auto;height:100%;aspect-ratio:1;object-fit:contain}
+[data-theme] .fw .fw-art{-webkit-mask-image:radial-gradient(circle closest-side,black 80%,transparent);mask-image:radial-gradient(circle closest-side,black 80%,transparent)}
+/* On its own patch of the page, so the drawing's black or white ground blends into it. */
+.fw :is(.fw-pic,.fw-nxa):has(.fw-art){background:var(--wk-page);isolation:isolate}
+[data-theme=dark] .fw .fw-art{mix-blend-mode:screen}
+[data-palette=red] .fw .fw-art{filter:url(#inkRed)}
+[data-palette=mono] .fw .fw-art{filter:url(#inkMono)}
+.fw .fw-fig{width:auto;height:100%;aspect-ratio:724/842;-webkit-mask-image:linear-gradient(black 70%,transparent);mask-image:linear-gradient(black 70%,transparent)}
+.fw .fw-fig.low{-webkit-mask-image:linear-gradient(transparent,black 30%);mask-image:linear-gradient(transparent,black 30%)}
+.fw .bmap :is(.m,.b):not(.p,.s){fill:var(--fw-body)}
+.fw-pic:has(.fw-ecg){width:100%}
+.fw-ecg{width:300px;max-width:100%;fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.fw-pair{position:relative;z-index:1;flex:none;display:flex;margin:-2px 0 10px;padding:3px;border-radius:var(--rpill);background:var(--fw-well)}
+.fw-pair button{position:relative;min-width:51px;height:28px;padding:0 var(--s2);border:0;border-radius:var(--rpill);background:none;color:var(--sub);font-size:14px;font-weight:700}
+.fw-pair button::after{content:"";position:absolute;inset:-10px 0}
+.fw-pair .on{background:var(--accent);color:var(--onAccent)}
+.fw-note{position:absolute;top:-6px;inset-inline-end:-9px;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--sub)}
+.fw-note.pain{color:var(--warning)}
+.fw-note .gl{width:24px;height:24px}
+/* The rest: a stopwatch in the drawing's place. */
+.fw-rest{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:space-between}
+.fw-rest:not(.rowout):not(.ghost){animation:wkIn var(--m-comp) var(--e-decel)}
+.fw-r,:is(.fw-r,.fw-ring).hap{padding:0}
+.fw-r{position:relative;top:6px;flex:none;width:56px;height:56px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--fw-well);color:var(--text);font-size:16px;font-weight:700}
+.fw-r .gl{width:22px;height:22px;stroke-width:2.4}
+.fw-ring{position:relative;height:100%;aspect-ratio:1;top:6px;display:grid;place-items:center;border:0;background:none;color:var(--text)}
+.fw-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+.fw-ring circle{stroke-width:5;stroke:var(--fw-line)}
+.fw-ring .v{stroke:var(--accent)}
+.fw-rest:not(.over) .v{transition:stroke-dasharray var(--m-data) linear}
+.fw-crown{position:absolute;top:-15px;left:50%;width:26px;height:9px;margin-inline-start:0;transform:translateX(-50%);border-radius:var(--rpill);background:var(--accent)}
+.fw-t{position:relative;font-family:var(--display);font-size:calc(var(--fw-h) * .29);font-weight:700;line-height:1;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.fw-rest.paused .fw-t{opacity:.5}
+.fw-hero.pair .fw-t{font-size:calc(var(--fw-h) * .22)}
+/* The name and what is asked. */
+.sess .fw-n{width:100%;margin:10px 0 0;min-height:36px;font-family:var(--display);font-size:var(--fw-name);font-weight:700;line-height:36px;letter-spacing:-.025em;text-align:center;text-wrap:balance;text-transform:none;color:var(--text)}
+.sess .fw-n.two{margin-top:0;min-height:60px;display:grid;align-content:center;font-size:24px;line-height:30px}
+.sess .fw-n.xl{font-size:20px;line-height:26px}
+[dir=rtl] .fw-n{letter-spacing:0}
+.sess .fw-s{flex:none;margin:6px 0 0;height:20px;padding:0;border:0;background:none;font-size:16px;font-weight:500;line-height:20px;color:var(--sub);white-space:nowrap;display:flex;align-items:center;gap:.3em}
+.sess .fw-n.two+.fw-s{margin-top:var(--s1)}
+button.fw-s{position:relative}
+button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
+.fw-s .gl{width:16px;height:16px}
+.sess.fw .fw-cue::after{content:"";position:absolute;inset:-6px -24px}
+.sess.fw .fw-cue{position:relative;z-index:1;height:16px;margin:2px 0 -18px;padding:0;border:0;background:none;font-size:13px;line-height:16px;font-weight:500;color:var(--sub)}
+/* The two numbers. Their room is the same whatever is in it. */
+.sess.fw .fw-mid{flex:none;width:100%;height:264px;margin-top:auto;padding-top:19px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
+.fw-nums{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(0px,376px - 100vw,var(--s3))}
+.fw-nums.one{grid-template-columns:1fr;padding-top:22px}
+.fw-nums.np{padding-top:22px}
+.fw-num{min-width:0;display:flex;flex-direction:column;align-items:center}
+.sess .wb .fw-num .val-n{display:block;height:calc(var(--fw-num) * .9);max-width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text);
+  font-family:var(--display);font-size:var(--fw-num);font-weight:700;line-height:.9;letter-spacing:-.025em;text-align:center;font-variant-numeric:normal;-moz-appearance:textfield;appearance:textfield}
+.fw-num .val-n::-webkit-inner-spin-button{display:none}
+.sess .wb .fw-num .val-n.long{font-size:calc(var(--fw-num) * .74)}
+.sess .wb .fw-num .val-n.xl{font-size:calc(var(--fw-num) * .6)}
+.sess .wb .one .val-n:not(.long){font-size:calc(var(--fw-num) * 1.12)}
+.fw-u{margin-top:2px;font-size:15px;line-height:18px;font-weight:500;color:var(--sub)}
+.one .fw-u{margin-top:var(--s2)}
+.fw-stp{display:flex;justify-content:center;gap:clamp(var(--s2),100vw - 346px,14px);width:100%;margin-top:15px}
+:is(.np,.one) .fw-stp{margin-top:25px}
+.fw-stp :is(button,label.hap){flex:0 1 66px;height:var(--fw-step);display:grid;place-items:center;padding:0;border:0;border-radius:var(--rpill);background:var(--fw-well);color:var(--text);transition:transform var(--m-press) var(--e-standard)}
+:root:not(.tch) .fw :is(.fw-stp>*,.fw-r,.fw-set):active,.fw :is(.fw-stp>*,.fw-r,.fw-set).tapd{transform:scale(.94)}
+.fw-stp button:disabled{opacity:.4}
+.fw-stp .gl{width:26px;height:26px;stroke-width:2.5}
+/* The bar with its plates. */
+.fw-pl{position:relative;width:100%;height:var(--fw-step);margin-top:20px;padding:0;border:0;background:none;color:var(--text)}
+.fw-pl[hidden]{display:block;visibility:hidden}
+.fw-bar{position:relative;direction:ltr;width:250px;height:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.fw-bar::before{content:"";position:absolute;inset-inline:0;top:calc(50% - 2px);height:4px;border-radius:var(--rpill);background:color-mix(in srgb,var(--sub) 45%,var(--bg))}
+.fw-bar>span{position:relative;display:flex;align-items:center;gap:4px;width:76px}
+.fw-bar .l{flex-direction:row-reverse}
+.fw-bar i{--pw:28px;flex:none;width:var(--pw);height:36px;display:grid;place-items:center;border-radius:calc(var(--r1) - 2px);background:var(--fw-line);color:var(--text);font-style:normal;font-size:11px;font-weight:700;letter-spacing:-.02em}
+.fw-bar i.a{--pw:30px;height:56px;background:var(--accent);color:var(--onAccent);font-size:14px}
+.fw-bar i.b{height:50px;font-size:14px;background:color-mix(in srgb,var(--accent) 55%,var(--fw-line))}
+.fw-bar i.c{height:43px;font-size:14px}
+.fw-bar:has(.r i:nth-child(3)){width:min(100%,350px)}
+.fw-bar:has(.r i:nth-child(3))>span{width:126px}
+.fw-bar i[style]{width:calc(126px / var(--pn) - 4px);font-size:10px}
+.fw-plx{display:grid;place-items:center;height:100%;font-size:15px;font-weight:600;color:var(--sub)}
+.fw-plx.sm{position:absolute;inset-inline:0;bottom:-14px;height:auto;font-size:12px}
+/* The sets. */
+.sess.fw .fw-sets{flex:none;width:calc(100% + 2 * var(--gutter));height:62px;margin:18px 0 32px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;display:flex}
+.fw-sets::-webkit-scrollbar{display:none}
+.fw-sets>div{display:flex;align-items:center;gap:var(--s3);margin:auto;padding:0 var(--gutter)}
+.fw-sets>div:has(>:nth-child(7)){gap:6px}
+.fw-sets>div:has(>:nth-child(7)) :is(.fw-set,.fw-add){--sz:42px}
+.fw-set,.fw-add{--sz:46px;flex:none;box-sizing:border-box;width:var(--sz);height:var(--sz);display:grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid var(--fw-line);background:none;color:var(--sub);font-size:17px;font-weight:700}
+.fw-set.on{border:3px solid var(--accent);color:var(--text)}
+.fw-set.did{border-color:var(--ok);background:var(--ok);color:var(--onOk)}
+.fw-set.fresh{animation:setpop var(--m-pop) var(--e-spring)}
+.fw-set .gl{width:24px;height:24px;stroke-width:3}
+.fw-add{border:0}
+.fw-add .gl{width:22px;height:22px;stroke-width:2}
+/* The button. */
+.sess.fw .fw-dock{position:relative;bottom:auto;flex:none;width:100%;height:68px;margin-top:auto;display:block}
+.sess.fw .log{position:relative;bottom:auto;box-sizing:border-box;width:100%;height:68px;min-height:0;padding:10px;padding-inline-start:26px;border:0;border-radius:var(--rpill);
+  background:var(--accent);box-shadow:none;color:var(--onAccent);font-size:21px;font-weight:700;letter-spacing:-.01em;text-shadow:none}
+.sess.fw .log .log-c{width:48px;height:48px;border:2.25px solid currentColor;box-sizing:border-box}
+.sess.fw .log .log-c :is(.gl,svg){width:26px;height:26px;stroke-width:2.8;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.sess.fw .log .log-c :is(.i-play,.i-stop,.solid){width:24px;height:24px;fill:currentColor;stroke:none}
+.sess.fw .log.ok{background:var(--bg);box-shadow:inset 0 0 0 1.5px var(--ok);color:var(--text);padding-inline-start:10px}
+.sess.fw .log.ok .log-c{border-color:var(--ok)}
+.sess.fw .log.hold .hold-l{flex:none}
+.sess.fw .rpeask{position:absolute;inset-inline:0;bottom:calc(var(--s2) - min(var(--fw-f),24px));margin:0;padding:var(--s1) 0 0;border:0;border-radius:0;background:var(--wk-page);box-shadow:none}
+.sess.fw .rpeask .sc-rpe-h{padding-inline:var(--s1)}
+/* All its sets done: the next exercise; after the last, what the workout came to. */
+.fw-nx{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s4);border:0;background:none;color:var(--text)}
+.fw-nx small{font-size:15px;font-weight:500;color:var(--sub)}
+.fw-nx b{font-family:var(--display);font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+[dir=rtl] .fw-nx b{letter-spacing:0}
+.fw-nxa{height:120px;display:flex;align-items:center;justify-content:center}
+.fw-nxa .fw-art{height:132px;width:132px}
+.fw-nxa .fw-ecg{width:180px}
+.fw-sum{flex:1;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center}
+.fw-sum p{margin:0;text-align:center}
+.fw-sum b{display:block;font-family:var(--display);font-size:62px;line-height:1;font-weight:700;letter-spacing:-.025em}
+.fw-sum span{font-size:15px;font-weight:500;color:var(--sub)}
+/* The warm-up. */
+.sess .fw-wu{min-height:calc(100svh - var(--fw-t) - var(--hit));padding-top:15px;padding-bottom:0}
+.sess.fw .fw-body{flex:none;height:min(176px,max(100px,calc(var(--fw-h) - var(--fw-sb))));margin:0;padding:0;border:0;background:none;display:flex;justify-content:center;gap:18px}
+.fw .bmap.fw-b{width:auto;height:100%;aspect-ratio:1/2}
+.sess .fw-wu .fw-n{margin-top:12px}
+.fw-pulse{flex:none;display:flex;align-items:center;justify-content:space-between;width:100%;height:68px;margin-top:16px;box-sizing:border-box;padding:0 28px 0 10px;border-radius:var(--rpill);background:var(--fw-well)}
+[dir=rtl] .fw-pulse{padding:0 10px 0 28px}
+.sess .fw-pb{display:flex;align-items:center;gap:16px;height:100%;padding:0;border:0;background:none;color:var(--text);font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.fw-pb i{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:var(--onAccent)}
+.fw-pb i svg{width:22px;height:22px;fill:currentColor}
+.fw-pb .stop,.fw-pb.timing i svg:not(.stop){display:none}
+.fw-pb.timing .stop{display:block}
+.fw-pulse.did .fw-pb:not(.timing) i{background:var(--ok);color:var(--onOk)}
+.fw-pulse.did .fw-pb:not(.timing) i svg:not(.stop){fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px}
+.fw-ph{display:grid;place-items:center;height:100%;padding:0;border:0;background:none}
+.sess .fw-ph .wu-ecg{width:min(128px,33vw);height:32px;margin:0;overflow:visible}
+.sess .fw-ph .wu-ecg path{stroke-width:2.25;opacity:1}
+.fw-pulse:has(.timing) .wu-ecg path{stroke-dasharray:40 60;animation:ecgRun calc(var(--m-reveal) * 4) linear infinite}
+.fw-mvs{width:100%;margin-top:22px;padding-bottom:var(--s3)}
+.fw-mv{display:flex;align-items:stretch;min-height:46px}
+.fw-mt{flex:1;min-width:0;display:flex;align-items:center;gap:16px;padding:var(--s1) 2px;border:0;background:none;color:var(--text);font-size:17px;font-weight:600;line-height:21px;text-align:start}
+.fw-mt i{flex:none;box-sizing:border-box;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--fw-line)}
+.fw-mt i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.fw-mv.did .fw-mt{color:var(--sub)}
+.fw-mv.did .fw-mt i{border-color:var(--ok);background:var(--ok);color:var(--onOk)}
+.fw-md{flex:none;min-width:62px;padding:0 2px 0 0;border:0;background:none;color:var(--sub);font-size:15px;font-weight:500;text-align:end}
+[dir=rtl] .fw-md{padding:0 0 0 2px}
+.fw-md.hold{color:var(--accentHi);font-weight:600;font-variant-numeric:tabular-nums}
+.fw-own{margin:var(--s2) 0;font-size:16px;line-height:1.45;color:var(--sub);text-align:center}
+.fw-foot{position:sticky;bottom:0;z-index:2;width:calc(100% + 2 * var(--gutter));margin-top:auto;box-sizing:border-box;padding:0 var(--gutter) calc(var(--s1) + var(--fw-sb));background:linear-gradient(var(--wk-page),var(--wk-page)) no-repeat 0 30px/100% 100%}
+.fw-skip{display:block;min-width:120px;height:var(--hit);margin:6px auto 0;padding:0;border:0;background:none;color:var(--sub);font-size:15px;font-weight:600}
+@media (min-height:800px){.fw-foot{padding-bottom:max(calc(var(--s1) + var(--fw-sb)),22px)}}
+/* A small phone: the design's own measures for it. */
+@media (max-height:719px){
+  .fw{--fw-h:clamp(56px,calc(100svh - 520px),104px);--fw-f:calc(var(--fw-sb) + clamp(var(--s2),calc(100svh - 614px),36px));--fw-name:26px;--fw-num:62px;--fw-step:52px;--fw-t:max(clamp(var(--s1),calc(100svh - 637px),13px),env(safe-area-inset-top))}
+  .sess .fw-pane:not(.fw-wu){padding-top:5px}
+  .fw-pic:has(.fw-art){margin:-5px 0}
+  .fw-hero.two{height:calc(var(--fw-h) - 14px)}
+  .sess .fw-n{margin-top:var(--s1);min-height:32px;line-height:32px}
+  .sess .fw-n.two{min-height:46px;font-size:20px;line-height:23px}
+  .sess .fw-n.xl{font-size:18px;line-height:23px}
+  .sess .fw-s,.sess .fw-n.two+.fw-s{margin-top:2px}
+  .sess.fw .fw-mid{height:220px;margin-top:0;padding-top:12px}
+  .fw-stp{margin-top:9px}
+  .fw-u{margin-top:1px}
+  .fw-pl{margin-top:14px}
+  .fw-set,.fw-add{--sz:40px}
+  .sess.fw .fw-sets{height:48px;margin:12px 0}
+  .fw-r{width:48px;height:48px}
+  .fw-t{font-size:calc(var(--fw-h) * .33)}
+  .fw-crown{top:-10px;width:18px;height:6px}
+  .fw-nxa{height:96px}.fw-nxa .fw-art{height:104px;width:104px}
+  .fw-pulse{margin-top:var(--s2)}.fw-mvs{margin-top:var(--s2)}}
+@media (prefers-reduced-motion:reduce){:is(.fw-rest,.fw-set.fresh,.fw-pulse .wu-ecg path){animation:none}}
+:is(body.noanim,:root.reduced) :is(.fw-rest,.fw-set.fresh,.fw-pulse .wu-ecg path){animation:none}
+/* Its sheets. */
+.fw-tgt{display:flex;gap:var(--s5);margin:var(--s3) 0;padding:0;border:0;background:none;color:var(--text);text-align:start;min-height:var(--hit)}
+.fw-tgt small{display:block;font-size:13px;color:var(--sub)}
+.fw-tgt b{font-size:20px;font-weight:700}
+.fw-was{display:flex;flex-direction:column;gap:var(--s1);margin:var(--s4) 0}
+.fw-was>span{color:var(--sub)}
+.smsum+.btn{margin-bottom:var(--s3)}
+.fw-was b{font-size:20px}
+.fw-edit{display:flex;align-items:center;gap:var(--s2);margin:var(--s4) 0;font-size:20px;font-weight:600}
+.fw-edit .wcell{min-width:72px;height:var(--hit);text-align:center;font-size:22px;font-weight:700}
+.fw-notes{display:grid;gap:var(--s3);margin-top:var(--s3)}
+.fw-notes>*{margin:0}
 </style>
 </head>
 <body>
@@ -7767,6 +7985,10 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
   <div class="sp-her" lang="ar" dir="rtl">بُنيان</div>
 </div>
 <div id="bgart" aria-hidden="true"></div>
+<!-- The equipment drawings are blue; these make that blue red, or white, and leave greys as they
+     are (index.html .fw-art). Not display:none: WebKit drops filters inside it. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="inkRed" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1.08 0 -.06 1.08 0 0 0 -.06 .86 .22 0 0 -.06 0 0 0 1 0"/></filter>
+<filter id="inkMono" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1.08 0 -.06 0 0 1.08 0 -.06 0 0 1.08 0 -.06 0 0 0 1 0"/></filter></svg>
 <div id="app"></div>
 <nav id="nav"></nav>
 <div id="wbar"></div>

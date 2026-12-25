@@ -29,13 +29,14 @@ import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, i
 import {barKg, bwShare, incrementFor, bestE1RM, eatenToday, lastWeight, macroKcal, prevPerf, prFor, sessionVolume, targetKcal, tdee, volume} from "../engine/formulas.js";
 import {sumNutrition, foodName} from "../engine/nutrition.js";
 import {fuzzyRank, tokenMatch} from "../engine/text.js";
-import {groupLabel, groupRun, ivText, mmss, platePlan, rowsFor, sessionClock} from "./views/session.js";
+import {actSheet, groupLabel, groupRun, ivText, mmss, notesSheet, platePlan, rowsFor, sessionClock, setSheet} from "./views/session.js";
+import {listOn} from "./worklist.js";
 import {ensureSessionIds, sessionById, dayOf, dayRec, S, split} from "../state.js";
 import {missedNow} from "../engine/missed.js";
 import {friends, snapStats} from "../engine/share.js";
 import {fmtEst, fmtW, inLb, toDisp, wUnit} from "../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../util.js";
-import {CUES, GRIPSVG, mistakesFor, progressBar, seg, sparkline, stepperInput, V} from "./view.js";
+import {CUES, ex_isTimed, GRIPSVG, mistakesFor, progressBar, seg, sparkline, stepperInput, V} from "./view.js";
 import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
@@ -43,11 +44,11 @@ import {vImportSheet, vPlanFood, vPutMeal} from "./views/food.js";
 import {est, lineChart, vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
 import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
-import {warmOf} from "./views/warmup.js";
+import {warmOf, warmShown, wuSheet} from "./views/warmup.js";
 import {settingsSheet} from "./settings.js";
 import {cloudSheet} from "./cloudsheets.js";
 import {timerSheet} from "./timer.js";
-import {durSheet, liveStats, restSheet} from "./lstats.js";
+import {durSheet, liveStats, restLabel, restOf, restSheet} from "./lstats.js";
 import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
 /* One figure in the exercise sheet: a label, the number (typeable), and − / + either
@@ -456,7 +457,15 @@ function vSheet(){
      +'<button class="smsum" data-k="smsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'"><span><small>'+esc(t("Duration"))+'</small><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b></span>'
      +'<span><small>'+esc(t("Volume"))+'</small><b class="num">'+fmtN(toDisp(Math.round(sessionVolume(sm))))+' <i>'+esc(wUnit())+'</i></b></span>'
      +'<span><small>'+esc(t("Sets"))+'</small><b class="num">'+smSets+'</b></span><span class="ico ico-chev smsum-c" aria-hidden="true"></span></button>'
+     /* Finishing first: one exercise at a time has no Finish of its own on the page. */
+     +(listOn(sm)&&!warmShown(sm)?'':'<button class="btn" data-sessfinish="1">'+t("Finish workout")+'</button>')
      +'<div class="list icl">'
+     /* What the list shows on its page, for the exercise on screen: one exercise at a time
+        keeps its page to the set being done. */
+     +(!smE||listOn(sm)||warmShown(sm)?'':'<button class="item" data-swap="1">'+ici("swap")+'<span>'+t("Replace this exercise")+'</span><span class="chev">›</span></button>'
+       +(!S.prefs.autorest||sm.past||isActivity(smE.name)?'':'<button class="item" data-sheet="rest">'+ici("clock")+'<span>'+t("Rest timer")+'</span><span class="pill"><bdi class="num" dir="ltr">'+esc(restLabel(restOf(smE)))+'</bdi></span></button>')
+       +(V.logIdx<sm.entries.length-1&&smE.sets.length<rowsFor(smE)?'<button class="item" data-nextex="1">'+ici("skip")+'<span>'+t("Skip exercise")+'</span><span class="chev">›</span></button>':''))
+     +(!smE||listOn(sm)||warmShown(sm)?'':'<button class="item" data-wkview="list">'+ici("clipboard")+'<span>'+t("Show every exercise")+'</span><span class="chev">›</span></button>')
      +'<button class="item" data-sheet="tmr">'+ici("clock")+'<span>'+t("Timer")+'</span><span class="pill">'+t("Countdown")+' · '+t("Stopwatch")+'</span></button>'
      /* The coach off (Simple mode, unless turned back on): shown dimmed and not tappable (owner, 25 Nov). */
      +(!featOn("coach")?'<button class="item" disabled aria-disabled="true">'+ici("spark")+'<span>'+t("Ask Coach")+'</span><span class="pill">'+t("Off in Simple mode")+'</span></button>'
@@ -474,6 +483,11 @@ function vSheet(){
         and the finish page's Discard). */
      +'</div>';
   }
+  /* The one-exercise view's own sheets (views/session.js, views/warmup.js). */
+  else if(V.sheet==="fwset"){b=setSheet(V.sd?V.sd.i:0);}
+  else if(V.sheet==="fwact"){b=actSheet();}
+  else if(V.sheet==="fwnotes"){b=notesSheet();}
+  else if(V.sheet==="fwwarm"){b=wuSheet();}
   else if(V.sheet==="tiex"){b=tiexSheet();}
   else if(V.sheet==="tmr"){b=timerSheet();}
   else if(V.sheet==="lstats"){b=liveStats(S.active);}
@@ -918,6 +932,14 @@ function vSheet(){
      +'<h2>'+esc(exName(nD))+'</h2>';
     var subD=[t(pD),exVariant(nD)?esc(exVariant(nD)):""].filter(Boolean).join(" \u00b7 ");
     b+='<p class="tiny">'+subD+'</p>';
+    /* During the workout: how many to leave in reserve and the tempo, a tap from their
+       meaning. They are here, behind the drawing, not on the page being worked from. */
+    var liveD=S.active&&S.active.entries[V.logIdx],plD=liveD&&liveD.name===nD&&liveD.planned||{},tpD=plD.tempo&&String(plD.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);
+    if(plD.rir!=null&&!ex_isTimed(liveD)||tpD)b+='<button class="fw-tgt" data-explain="dose">'
+      +(plD.rir!=null&&!ex_isTimed(liveD)?'<span><small>'+t("Reps in reserve")+'</small><b class="num">'+num(plD.rir)+'</b></span>':'')
+      +(tpD?'<span><small>'+t("Tempo")+'</small><b class="num" dir="ltr">'+tpD[0]+'</b></span>':'')+'</button>';
+    var pdD=plD.plan!=null?num(plD.sets)-num(plD.plan):0;
+    if(pdD)b+='<p class="tiny">'+esc(t(pdD>0?"{n} more than the plan":"{n} fewer than the plan").replace("{n}",Math.abs(pdD)))+'</p>';
     /* About, History, Progress (owner, 19 Dec, from the other app's exercise page): the
        last two only once it has been logged. */
     if(V.exdName!==nD){V.exdName=nD;V.exdTab="about";}

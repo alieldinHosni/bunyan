@@ -138,7 +138,7 @@ function register(){
   ACT.leavekeep=function(){leaveTo("train");};
   /* The header's ⌄ (views/session.js): put away, saved, without a question. */
   key("sessmin",function(){if(!S.active)return;tap("light");minimise();return;});
-  key("sessfinish",function(){if(!S.active)return;W.confirmFinish();return;});
+  key("sessfinish",function(){if(!S.active)return;if(V.sheet==="sessmore")closeSheet();W.confirmFinish();return;});
   /* Finish → Discard workout, asked once, in red (owner, 20 Dec: off the ⋯ sheet). */
   var askDiscardW=function(){if(!S.active)return;if(V.sheet)closeSheet();
     askConfirm({title:t("Discard this workout?"),icon:"trash",danger:true,body:t("It won't be saved. This can't be undone."),
@@ -157,7 +157,7 @@ function register(){
     leaveTo("train");
   };
   on(function(D){return D.ready!==undefined&&S.active;},function(D){W.setReady(+D.ready);return;});
-  on(function(D){return D.readyless&&S.active;},function(){W.lighterDay();return;});
+  on(function(D){return D.readyless&&S.active;},function(){if(V.sheet==="fwnotes")closeSheet();W.lighterDay();return;});
   /* How the amount of work felt, inside a training block. Tapping the chosen answer
      again takes it back. */
   key("sfeel",function(D){
@@ -236,9 +236,7 @@ function register(){
   has("wutick",function(D){var wa=S.active;if(wa){wa.wuDone=wa.wuDone||{};
     var on=!wa.wuDone[D.wutick];
     if(on)wa.wuDone[D.wutick]=1;else delete wa.wuDone[D.wutick];saveDB();render();
-    /* Ticked: the next one still to do comes into view, so the list walks itself. */
-    if(on){var nx=document.querySelector(".wu2 .wu-row:not(.did)");
-      if(nx&&nx.scrollIntoView)try{nx.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}}}
+    }
     return;});
   has("cdtick",function(D){V.cdDone=V.cdDone||{};
     if(V.cdDone[D.cdtick])delete V.cdDone[D.cdtick];else V.cdDone[D.cdtick]=1;render();return;});
@@ -258,6 +256,7 @@ function register(){
   /* The two views of the workout (js/ui/worklist.js): the one picked is kept for this
      workout and for the next. What is typed or counting carries on. */
   key("wkview",function(D){var a=S.active;if(!a)return;
+    if(V.sheet){V.sheet=null;V.sd=null;}
     a.view=S.prefs.wkview=D.wkview==="list"?"list":"focus";V.lvShut=false;saveDB();render();
     if(a.view==="list")showRow(V.logIdx);else window.scrollTo(0,0);return;});
   /* An exercise in the list: opened, or the open one folded away. */
@@ -301,7 +300,11 @@ function register(){
   key("sstep",function(D){W.stepDraft(D.sstep,+D.d<0?-1:1);return;});
   key("addwu",function(){W.addWarmup();return;});
   key("undolog",function(){W.undoLogged();return;});
-  has("delok",function(D){W.deleteSet(+D.delok);return;});
+  /* A circle of the one-exercise view: that set's own sheet. */
+  has("fwset",function(D){V.askDel=null;openSheet("fwset",{i:+D.fwset});return;});
+  /* What is done to a set from its sheet closes it first. */
+  function offSet(){if(V.sheet==="fwset")closeSheet();}
+  has("delok",function(D){offSet();W.deleteSet(+D.delok);return;});
   key("delno",function(){W.cancelDelete();return;});
   key("actint",function(D){V.draft.rpe=+D.actint;render();return;});
   key("logact",function(){W.logBout();return;});
@@ -338,8 +341,8 @@ function register(){
      timer, for someone who timed it on the gym's clock (said once in the page guide). */
   key("holdgo",function(){if(longDone&&Date.now()-longDone<800){longDone=0;return;}W.holdStart();return;});
   key("holdset",function(){W.holdEnd(false);return;});
-  has("delset",function(D){W.removeRow(+D.delset);return;});
-  has("unlog",function(D){W.unlogSet(+D.unlog);return;});
+  has("delset",function(D){var i=+D.delset,e=S.active&&S.active.entries[V.logIdx];if(e&&i>=e.sets.length)offSet();W.removeRow(i);return;});
+  has("unlog",function(D){offSet();W.unlogSet(+D.unlog);return;});
   key("addrow",function(){W.addRow();return;});
   key("rest",function(D){W.restControl(D.rest);return;});
   /* The rest wheel's Done (js/ui/lstats.js): this exercise rests what is in the middle of
@@ -353,7 +356,7 @@ function register(){
     openSheet("exercise",{swaplive:true,like:eS?eS.name:null});return;});
   /* The next exercise slides in as a swipe brings it (owner, 3 Nov: every move animated);
      the workout ending is its own screen. */
-  key("nextex",function(){var was=V.logIdx;W.nextExercise();if(S.active&&V.logIdx!==was)enterEx(fromOf(V.logIdx-was));return;});
+  key("nextex",function(){if(V.sheet==="sessmore")closeSheet();var was=V.logIdx;W.nextExercise();if(S.active&&V.logIdx!==was)enterEx(fromOf(V.logIdx-was));return;});
   /* From ⋯: the menu goes first, so Undo or the question is what is left on screen. */
   key("rmlive",function(){if(V.sheet==="sessmore")closeSheet();W.removeExercise();return;});
   /* Added to this workout only: the picker starts from the whole library. */
@@ -363,7 +366,7 @@ function register(){
   key("finish",function(){W.confirmFinish();return;});
   has("discard",function(){W.askDiscard();return;});
   /* The plan's other choice for this exercise, before anything is logged on it. */
-  on(function(D){return D.swapalt&&S.active;},function(){var ea=S.active.entries[V.logIdx];if(!ea||!ea.alt||ea.sets.length)return;
+  on(function(D){return D.swapalt&&S.active;},function(){var ea=S.active.entries[V.logIdx];if(!ea||!ea.alt||ea.sets.length)return;if(V.sheet==="fwnotes")closeSheet();
     swapAlt(ea.alt,V.logIdx,ea.name);return;});
   key("plates",function(){openSheet("plates");return;});
   has("bar",function(D){S.prefs.bar=+D.bar;saveDB();render();return;});

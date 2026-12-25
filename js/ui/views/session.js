@@ -2,13 +2,13 @@
    The live session surface and rest screen. Execution, not editing. */
 import {rulesFor} from "../../engine/conditions.js";
 import {featOn} from "../../engine/feat.js";
-import {t, tl, tm, tu} from "../../i18n/dict.js";
-import {exMedia, exThumb, isBarbell, isUnilateral, muscleOfEntry, secondaryOf} from "../../data/exercises.js";
+import {t, tm, tu} from "../../i18n/dict.js";
+import {exMedia, isBarbell, isUnilateral, muscleOfEntry, secondaryOf} from "../../data/exercises.js";
 import {bodyView} from "../../data/bodymap.js";
-import {fig3dHtml, hasMannequin} from "../fig3d.js";
+import {partOf} from "../../data/parts.js";
 import {holdState} from "../hold.js";
 import {exName, planName} from "../../i18n/exnames.js";
-import {barKg, bodyAt, bwShare, dbTotal, incrementFor, inDeload, lastWeight, prevPerf, recommend} from "../../engine/formulas.js";
+import {barKg, bwShare, dbTotal, incrementFor, inDeload, lastWeight, prevPerf, recommend} from "../../engine/formulas.js";
 import {incrementOf} from "../../engine/lifts.js";
 import {actInfo, actKcal, actRate, INTENSITY, intensityOf, isActivity} from "../../data/activities.js";
 import {S} from "../../state.js";
@@ -19,7 +19,8 @@ import {vWarm, warmShown} from "./warmup.js";
 import {glyph} from "../glyphs.js";
 import {restLabel, restOf} from "../lstats.js";
 import {hapOn, hb} from "../haptic.js";
-import {listOn, strip, vList, viewChip} from "../worklist.js";
+import {visualOf} from "../../data/gearart.js";
+import {listOn, strip, vList} from "../worklist.js";
 
 /* ============================================================ SESSION
    Execution surface, not an editor. vDay() prescribes the work; this screen only
@@ -171,15 +172,10 @@ function doseLine(e,timed){
   if(!c.length)return "";
   var what=c.join("");
   return rir||tm?'<button class="stg-dose stg-dose2" data-explain="dose">'+what+'</button>':'<p class="stg-dose stg-dose2">'+what+'</p>';}
-/* What the exercise works, on the app's anatomical figure (bodymap.js): the main muscle
-   lit, the ones that help it shaded, framed on the half of the body they are on. */
+/* Which side of the body, and which half of it, shows a muscle best. */
 var MFRAME={Chest:["f","upper"],Back:["b","upper"],Shoulders:["f","upper"],Biceps:["f","upper"],Triceps:["b","upper"],
   Forearms:["f","upper"],Core:["f","upper"],Quads:["f","legs"],Hamstrings:["b","legs"],Glutes:["b","legs"],
   Adductors:["f","legs"],Calves:["b","legs"]};
-function stageMuscles(e){
-  var m=muscleOfEntry(e),fr=MFRAME[m];if(!fr)return "";
-  var lit={};(secondaryOf(e.name)||[]).forEach(function(x){if(MFRAME[x]&&MFRAME[x][1]===fr[1])lit[x]="s";});lit[m]="p";
-  return '<div class="stg-mu" data-k="stgmu:'+esc(m)+'">'+bodyView(lit,fr[0],fr[1],t("Works: {m}").replace("{m}",tm(m).trim()),"stg-mf")+'</div>';}
 /* A set as the rows and the reference line say it: "60 kg × 8", "+10 kg × 6", "BW × 12",
    "45 s". */
 function setText(name,x,timed){
@@ -246,61 +242,6 @@ function condCue(row){
   var CR=!row||row.wu?null:rulesFor(S.profile);
   return CR&&(CR.steady||CR.slowStand)?'<p class="sc-cond" data-k="cond">'+esc(t(CR.steady&&CR.slowStand?"Breathe out on the effort, never hold your breath, and stand up slowly."
     :CR.steady?"Breathe out on the effort and never hold your breath.":"Stand up slowly between exercises."))+'</p>':"";}
-function vSetCard(e,row,rows,o){
-  var timed=o.timed,loaded=o.loaded,bwl=bwShare(e.name)>0,small=o.small,p=o.p;
-  var h='<section class="wsc wglass'+(small?' small':'')+(row.wu?' wkwu':'')+'" data-k="sc">';
-  /* What the set is, and whether the numbers are still the app's suggestion: a
-     suggestion is never shown as something done. */
-  var top=row.wu?'<div class="sc-wu"><span class="wub" aria-hidden="true">W</span><p>'+t("Warm-up")
-    +' <span>· '+t("Not counted in volume or records")+'</span></p></div>':'';
-  /* "Suggested" only when the app worked something out: with the next weight off (Simple
-     mode) the fields hold last time's numbers, which each set's row already says. */
-  /* Once the lifter changes them the tag goes and its room stays, for this set: the
-     buttons being tapped must not move up under the finger (owner, 22 Dec). */
-  var sgAt=V.logIdx+":"+(S.active.entries[V.logIdx]||e).sets.length;
-  if(V.draftSg)V.sgAt=sgAt;
-  if(featOn("suggest")&&(V.draftSg||V.sgAt===sgAt))top+='<span class="sg-tag" id="sgTag"'+(V.draftSg?'':' hidden')+'>'+t("Suggested")+'</span>';
-  top+=condCue(row);
-  /* Keyed, as the numbers below are: the Suggested tag going (a stepper tap) took the
-     row away, and the patcher then matched the numbers' box to the tag's by position and
-     rebuilt both fields. */
-  if(top)h+='<div class="sc-top" data-k="sctop">'+top+'</div>';
-  /* What the weight box holds: added load on a bodyweight lift, how a dumbbell's
-     weight reads (per hand unless the lifter chose totals), and a barbell's total with
-     the bar in it, what the plates sheet works from. */
-  var med=exMedia(e.name);
-  var wKey=t(bwl?"Added weight":"Weight")
-    +(med&&med.e==="Dumbbell"?' · '+t(dbTotal()&&!isUnilateral(e.name)?"both together":"per hand"):'')
-    +(med&&med.e==="Barbell"?' · '+t("with bar"):'');
-  /* While a held set counts, its numbers are fixed: the steppers rest. */
-  var hd0=S.active&&S.active.hold&&S.active.hold.x===V.logIdx,dis=hd0?' disabled':'';
-  var wStepD=stepOf(e),rLbl=timed||loaded?t("Duration"):t("Reps"),rStep=timed||loaded?5:1,rUnit=timed||loaded?t("s"):"";
-  h+='<div class="sc-g'+(timed?' one':'')+'" data-k="scg">';
-  if(!timed)
-    h+='<div class="val"><label class="val-k" for="in_w">'+wKey+'<span class="val-ku"> · '+wUnit()+'</span></label>'
-     +'<div class="val-nw"><input class="val-n num'+(V.draftSg?' sg':'')+(String(toDisp(V.draft.w)).length>3?' long':'')+'" id="in_w" type="number" inputmode="decimal" step="any" min="0" enterkeyhint="done" '
-     +'value="'+toDisp(V.draft.w)+'" style="'+chW(toDisp(V.draft.w))+'" aria-label="'+(bwl?t("Added weight"):t("Weight"))+', '+wUnit()+(V.draftSg?', '+t("suggested"):'')+'">'
-     +'<span class="val-u" aria-hidden="true">'+wUnit()+'</span></div>'
-     +'<div class="wstp">'
-     +hb('<button data-sstep="w" data-d="-1"'+dis+' aria-label="'+t("Less")+' '+wStepD+' '+wUnit()+'">'+IC.minus+'<span class="num">'+wStepD+'</span></button>')
-     +hb('<button data-sstep="w" data-d="1"'+dis+' aria-label="'+t("More")+' '+wStepD+' '+wUnit()+'">'+IC.plus+'<span class="num">'+wStepD+'</span></button>')+'</div></div>';
-  h+='<div class="val"><label class="val-k" for="in_r">'+rLbl+(rUnit?'<span class="val-ku"> · '+rUnit+'</span>':'')+'</label>'
-   +'<div class="val-nw"><input class="val-n num'+(V.draftSg?' sg':'')+'" id="in_r" type="number" inputmode="numeric" step="1" min="0" enterkeyhint="done" '
-   +'value="'+num(V.draft.r)+'" style="'+chW(num(V.draft.r))+'" aria-label="'+rLbl+(V.draftSg?', '+t("suggested"):'')+'">'
-   +(rUnit?'<span class="val-u" aria-hidden="true">'+rUnit+'</span>':'')+'</div>'
-   +'<div class="wstp">'
-   +hb('<button data-sstep="r" data-d="-1"'+dis+' aria-label="'+t("Less")+' '+rStep+' '+(rUnit||rLbl)+'">'+IC.minus+(rStep>1?'<span class="num">'+rStep+'</span>':'')+'</button>')
-   +hb('<button data-sstep="r" data-d="1"'+dis+' aria-label="'+t("More")+' '+rStep+' '+(rUnit||rLbl)+'">'+IC.plus+(rStep>1?'<span class="num">'+rStep+'</span>':'')+'</button>')+'</div></div>';
-  h+='</div>';
-  /* The plates, without opening anything (owner, 27 Oct): a barbell's total read as the
-     bar and what goes on each side. A tap opens the plates sheet to change the bar. */
-  h+=platesBtn(e,row,timed);
-  /* How hard a set was is asked once it is done, about that set (vRpeAsk), not here
-     before it (owner, 27 Oct: asked ahead, the answer went to the wrong set). Under the
-     numbers, one line only (WP-3): the plates above, for a barbell; else nothing. The
-     recommendation is already in the fields, marked Suggested; last time is in the set
-     list; what else there is to say about the exercise is under the list (exNotes). */
-  return h+'</section>';}
 /* What there is to say about the exercise before its first working set, under the set
    list (WP-3 moved it off the set card): the first time on it, back after a long gap, the
    rule of an AMRAP set, the plan's own cue. Quiet; nothing once a working set is in. */
@@ -364,8 +305,10 @@ function vRpeAsk(e,workN){
    and offers Undo, then reads the next set. */
 /* A tap on a counting hold ends it and logs it: a stop, not a pause. */
 var STOP='<svg class="gl i-stop" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+/* The list keeps the seconds in the button; one exercise at a time has them above it. */
+function list1(){return listOn(S.active);}
 function holdDigits(s){return s>=60?mmss(s):String(s);}
-function vLogControl(e,row,secs){
+function vLogControl(e,row,secs,pair){
   var j=justLogged();
   if(j)return '<div class="log ok" data-k="logok" role="status"><span class="log-c" aria-hidden="true">'+IC.check+'</span>'
     +'<b>'+(j.wu?t("Warm-up logged"):fill(t("Set {n} logged"),j.n))+'</b>'
@@ -388,9 +331,9 @@ function vLogControl(e,row,secs){
       +'<span class="hold-k">'+t("Tap to stop")+'</span>'
       +'<span class="log-c" aria-hidden="true">'+STOP+'</span></button>';
     return hb('<button class="log" data-k="log" id="holdGo" data-holdgo="1" aria-label="'+esc(t("Start {n} s").replace("{n}",num(V.draft.r)))+'">'
-      +'<span>'+fill(t("Start {n} s"),num(V.draft.r))+'</span>'
+      +'<span>'+(list1()?fill(t("Start {n} s"),num(V.draft.r)):t("Start ").trim())+'</span>'
       +'<span class="log-c" aria-hidden="true">'+IC.play+'</span></button>');}
-  var lbl=row.wu?t("Log warm-up"):t("Complete set")+' '+row.n,txt=row.wu?t("Log warm-up"):fill(t("Log set {n}"),row.n);
+  var lbl=row.wu?t("Log warm-up"):t("Complete set")+' '+row.n,txt=row.wu?t("Log warm-up"):pair?esc(t("Log"))+" "+esc(pair):fill(t("Log set {n}"),row.n);
   /* The tick in the hand (owner, 3 Nov; tested on the iPhone with tests/haptics.html):
      Safari has no vibration API, but a native switch ticks the Taptic Engine when a tap
      toggles it, through its label too. So the control is a label around a visually hidden
@@ -415,36 +358,6 @@ function doneVals(e,r,timed,lbl){
   if(timed)return cellIn(r.i,"r",num(x.r),lbl+', '+t("Duration"))+' '+t("s");
   return (bwl?'+':'')+cellIn(r.i,"w",toDisp(x.w),lbl+', '+(bwl?t("Added weight"):t("Weight"))+' '+wUnit())+' '+wUnit()
     +' × '+cellIn(r.i,"r",num(x.r),lbl+', '+t("Reps"));}
-function vHistory(e,plan,cur,timed,p){
-  var h='<div class="wsl wglass" data-k="sl" role="list" aria-label="'+t("Sets")+'">';
-  plan.forEach(function(r){
-    var lbl=r.wu?t("Warm-up"):t("Set")+' '+r.n;
-    if(r.done&&V.askDel&&V.askDel.x===V.logIdx&&V.askDel.i===r.i){
-      h+='<div class="wsr ask" role="listitem" data-k="set:'+r.i+'"><span>'+(r.wu?t("Delete warm-up?"):fill(t("Delete set {n}?"),r.n))+' '+setText(e.name,r.set,timed)+'</span>'
-       +hb('<button class="del" data-delok="'+r.i+'">'+t("Delete")+'</button>')
-       +'<button class="keep" data-delno="1">'+t("Cancel")+'</button></div>';
-      return;}
-    var now=r.i===cur,ps=!r.done&&!r.wu&&p&&p.sets?p.sets.filter(function(x){return !x.wu;})[r.n-1]:null;
-    var cls="wsr"+(r.done?" did":now?" on":" pend")+(r.wu?" wkwu":"")+(r.done&&V.fresh===r.i?" fresh":"");
-    h+='<div class="'+cls+'" role="listitem" data-k="set:'+r.i+'">'
-     /* Delete leads every row, the one being done too (owner, 27 Oct): it leaves the
-        plan for today and the next one, or Next exercise, takes its place. */
-     +'<button class="x" data-delset="'+r.i+'" aria-label="'+t("Delete")+' '+esc(lbl)+'">'+IC.close+'</button>'
-     +'<span class="wsr-t"><span class="wsr-n">'+(r.wu?'<span class="wub" aria-hidden="true">W</span>'+t("Warm-up"):t("Set")+' <span class="num">'+r.n+'</span>')+'</span>'
-     +'<span class="wsr-v">'+(r.done?doneVals(e,r,timed,lbl)
-       /* A row still to do shows, faint, what that set was last time (WP-3: it was a line
-          on the set card); with no last time, the one being done says so and the rest
-          what they are planned at. */
-       :!now&&!r.done&&!r.wu&&(e.pre||{})[r.n]?setText(e.name,Object.assign({},V.draft,e.pre[r.n]),timed)
-       :ps?'<span class="wsr-lt">'+t("Last time")+' '+setText(e.name,ps,timed)+'</span>'
-       :now?t("now"):setText(e.name,V.draft,timed))+'</span></span>'
-     /* Done: a filled tick that takes the set back. Now: the accent ring. To do: an empty ring. */
-     +(r.done?'<button class="wtick" data-unlog="'+r.i+'" aria-label="'+t("Undo set")+' '+esc(lbl)+'">'+IC.check+'</button>'
-       :'<span class="wtick '+(now?'cur':'off')+'" aria-hidden="true"></span>')
-     +'</div>';});
-  /* One more set, under the sets it adds to. */
-  return h+'<button class="wsl-add" data-k="addrow" data-addrow="1">'+IC.plus+'<span>'+t("Add a set")+'</span></button></div>';}
-
 /* What is said before the day's first set: a low day, the plan's notes. */
 function dayTop(a,doneAll){
   var h='';
@@ -519,90 +432,180 @@ function vLogger(){
   if(!e)return sessHead(a,sessionClock(a),true)+vList(a,listKit(a,null))+'</div>';
   var kd=kindOfSet(e),loaded=kd.loaded,timed=kd.timed,rows=rowsFor(e);
   var active=e.sets.length<rows?e.sets.length:-1;
-  var p=prevPerf(e.name);
   var run=groupRun(a.entries,V.logIdx);
 
-  var planTotal=0,doneAll=0;
-  a.entries.forEach(function(x){planTotal+=rowsFor(x);doneAll+=x.sets.length;});
-  var pct=planTotal?Math.min(100,Math.round(doneAll/planTotal*100)):0;
+  var doneAll=a.entries.reduce(function(n,x){return n+x.sets.length;},0);
   var clock=sessionClock(a);
 
-  var h=sessHead(a,clock,list&&!warmShown(a));
+  var warm=warmShown(a),h=list&&!warm?sessHead(a,clock,true):focusHead(a,clock,warm);
   /* The warm-up routine comes first, in place of the first exercise, until it is done
      or skipped (js/ui/views/warmup.js). */
-  if(warmShown(a))return h+vWarm(a)+'</div>';
+  if(warm)return h+vWarm(a)+'</div>';
   if(list)return h+vList(a,listKit(a,e))+'</div>';
 
-  /* Everything about this exercise, as one pane the swipe moves (js/ui/exswipe.js). */
-  h+='<div class="ex-pane wb" data-exswipe="1">';
-  var act=isActivity(e.name);
-  var plan=act?null:rowPlan(e),row=!act&&active>=0?plan[active]:null;
-  var workN=plan?workCount(plan):0;
+  return h+vFocus(a,e,{act:isActivity(e.name),timed:timed,loaded:loaded,rows:rows,active:active,run:run,done:doneAll})+'</div>';}
 
-  /* --- what this is: the name, how to do it, swap it; the set line and the two adds. --- */
-  var line;
-  if(act)line=esc(t(actInfo(e.name).grp));
-  else if(row&&row.wu)line=t("Warm-up");
-  else line=t("Set")+' <span class="num">'+Math.min(workN,row?row.n:workN)+'</span> '+t("of")+' <span class="num">'+workN+'</span>';
-  if(!act&&isUnilateral(e.name)&&!e.planned.side)line+=' · '+t("Each side");
-  /* Inside a training block: how many sets the answers after earlier workouts moved it by. */
-  var pd=!act&&e.planned&&e.planned.plan!=null?num(e.planned.sets)-num(e.planned.plan):0;
-  if(pd)line+=' · '+t(pd>0?"{n} more than the plan":"{n} fewer than the plan").replace("{n}",Math.abs(pd));
-  if(run.length>1)line+=' · '+t("Superset")+' '+groupLabel(a.entries,V.logIdx);
-  if(inDeload())line+=' · <span class="ex-light">'+t("Lighter week")+'</span>';
-  /* The stage (WP-3): the exercise's figure or photograph on one side; on the other its
-     name, which set, and the dose in one line; how to do it and swap as two round
-     buttons. The class names of the line before it (wexl, ex-name, wexl-s) are kept. */
-  /* The figure and the photographs are in ⓘ, the exercise's own page (owner, 19 Dec: "the
-     video should be inside the i icon, also the icon should be beside the exercise name"):
-     the stage is the name with ⓘ beside it, the set, the dose, swap and rest. */
-  h+='<section class="wexl stg stg-solo" data-k="stage">'
-   /* The name in its own span, clamped there (owner, 21 Dec: the ⓘ "is not clickable"): a
-      button inside a line-clamped -webkit-box is not reliably tappable on an iPhone. */
-   +'<div class="stg-t"><h1 class="ex-name"><span class="ex-nm">'+esc(exName(e.name))+'</span>'
-   +(act?'':'<button class="ib ib-in" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+' aria-label="'+t("How to do it")+'">'+IC.info+'</button>')+'</h1>'
-   +'<p class="wexl-s"><span>'+line+'</span></p>'
-   +(act?'':doseLine(e,timed))
-   +'<div class="stg-b">'
-   +'<button class="ib" data-swap="1" aria-label="'+t("Replace this exercise")+'">'+IC.swap+'</button>'
-   /* Its rest, a tap to change it on a wheel (3.36, js/ui/lstats.js). */
-   +(act?'':restChip(e))+viewChip("list")
-   +'</div></div>'+(act?'':stageMuscles(e))+'</section>';
-  /* How you feel is asked before the workout starts, on Start (sheets.js "ready"; WP-3),
-     not above the first set. */
-
-  if(act){h+=actBody(a,e,rows,active);}
+/* ---- one exercise at a time ------------------------------------------------------------
+   The owner's design of 25 Dec (Figma, "Workout · simpler"): one drawing, the name, what is
+   asked, two large numbers, the bar drawn with its plates, the sets as circles, one button.
+   Nothing else is on the page. What used to be there is one tap away: the drawing opens how
+   to do it, with the reserve and the tempo; a circle opens that set, with last time's; the
+   segments open today's list; everything about the workout is in ⋯. The page is one screen
+   tall and nothing on it moves when a set is logged or a rest runs. */
+/* The header: put away, one segment an exercise filling as its sets are done, more. */
+function focusHead(a,clock,warm){
+  var cap=a.past?'<span class="ss-past">'+esc(shortd(a.date))+'</span>'
+    :'<span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'>'+t("Paused")+'</span>';
+  return '<div class="sess fw"><div class="ss-top fw-top">'
+   +'<button class="fw-ib ss-min" data-sessmin="1" aria-label="'+t("Minimise workout")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 9.5 12 16l6.5-6.5"/></svg></button>'
+   +'<button class="fw-segs" data-exlist="1" aria-haspopup="dialog" aria-label="'+esc(t("Today's exercises")+": "+planName(a.dayName)+". "+t("Exercise")+" "+(V.logIdx+1)+" "+t("of")+" "+a.entries.length)+'">'
+   +a.entries.map(function(x,i){var rr=rowsFor(x),dd=Math.min(rr,x.sets.length);
+     return '<i'+(i===V.logIdx&&!warm?' class="on"':'')+'><b style="width:'+(rr?Math.round(dd/rr*100):0)+'%"></b></i>';}).join("")+'</button>'
+   +'<button class="fw-ib ss-more" data-sessmore="1" aria-label="'+t("More")+'"><svg viewBox="0 0 24 24" class="fw-dots" aria-hidden="true"><circle cx="3" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="21" cy="12" r="2"/></svg></button>'
+   +cap+'</div>';}
+var HEART='<svg class="fw-ecg" viewBox="0 0 300 90" aria-hidden="true" focusable="false"><path d="M4 52h66l12-18 12 18h26l10 18 16-62 16 74 10-30h28l12-16 12 16h72"/></svg>';
+/* The drawing: the exercise's own equipment where there is a picture of it, the pulse for
+   cardio, else the figure with what it works lit. */
+function focusArt(e,act,pair){
+  if(act)return HEART;
+  var key=pair?"":visualOf(e.name);
+  if(key)return '<img class="fw-art day-object" src="img/visuals/'+key+(S.theme==="light"?"-light":"")+'.webp" alt="" width="206" height="206" decoding="async">';
+  var m=muscleOfEntry(e),fr=MFRAME[m]||["f","upper"],lit={};
+  (secondaryOf(e.name)||[]).forEach(function(x){lit[x]="s";});lit[m]="p";
+  /* The rear shoulder is on the back. */
+  if(m==="Shoulders"&&partOf(e.name,m)==="Shoulders.rear")fr=["b","upper"];
+  return bodyView(lit,fr[0],fr[1]==="legs"?"low":"top","","fw-fig"+(fr[1]==="legs"?" low":""));}
+/* The rest, where the drawing was: a stopwatch running down. A tap on it holds it; over, it
+   counts what is past the rest, with half a minute more or away at its sides. */
+function focusRest(){
+  var over=V.restDone,paused=V.restPaused;
+  var face='<i class="fw-crown" aria-hidden="true"></i><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="47.5"/>'
+   +'<circle class="v"'+(over?'':' id="restBar"')+' cx="50" cy="50" r="47.5" pathLength="100" stroke-dasharray="'+(over?100:restPct()).toFixed(1)+' 100" transform="rotate(-90 50 50)"/></svg>'
+   +'<span class="fw-t num" id="'+(over?'restOver':'restDig')+'" dir="ltr">'+(over?(overText()||"0:00"):mmss(restLeft()))+'</span>';
+  return '<section class="fw-rest'+(over?' over':paused?' paused':'')+'" data-k="rest"'+(over?' role="alert"':' id="restBand"')+' aria-label="'+t(over?"Rest complete":"Rest")+'">'
+   +(over?hb('<button class="fw-r" data-rest="skip" aria-label="'+t("Close")+'">'+IC.close+'</button>')
+     :hb('<button class="fw-r num" data-rest="-30" aria-label="'+t("30 seconds less")+'">\u221230</button>'))
+   +(over?'<div class="fw-ring">'+face+'</div>':hb('<button class="fw-ring" id="restMain" data-rest="'+(paused?"resume":"pause")+'" aria-label="'+t(paused?"Resume":"Pause")+'">'+face+'</button>'))
+   +hb('<button class="fw-r num" data-rest="'+(over?"extend":"30")+'" dir="ltr" aria-label="'+t(over?"30 seconds more rest":"30 seconds more")+'">+30</button>')+'</section>';}
+/* The bar with what goes on each side, heaviest inside, drawn in proportion. */
+function plateDraw(w){
+  if(!(num(w)>0)||!(barKg()>0))return "";
+  var pp=platePlan(w,barKg());
+  if(pp.under)return '<span class="fw-plx">'+esc(t("Lighter than the bar"))+'</span>';
+  var list=[];pp.plates.forEach(function(x){for(var i=0;i<x.n;i++)list.push(x.w);});
+  var big=inLb()?35:15,mid=inLb()?25:10,k=inLb()?10:5,n=list.length;
+  var side=list.map(function(x){return '<i class="'+(x>=big?'a':x>=mid?'b':x>=k?'c':'d')+'"'+(n>4?' style="--pn:'+n+'"':'')+'>'+x+'</i>';}).join("");
+  return '<span class="fw-bar" aria-hidden="true"><span class="l">'+side+'</span><span class="r">'+side+'</span></span>'
+   +(pp.left>0?'<span class="fw-plx sm">'+esc(t("not exact"))+'</span>':'');}
+function plateWords(w){return t("Plates")+": "+plateLine(w).replace(/<[^>]*>/g,"");}
+/* One number with its unit under it and its two buttons. */
+function bigNum(id,val,unit,lbl,step,o){
+  var mode=id==="w"?"decimal":"numeric",attr=o.stp?'data-stp="'+id+'" data-d="':'data-sstep="'+id+'" data-d="',len=String(val).length;
+  return '<div class="fw-num"><input class="val-n num'+(o.sg?' sg':'')+(len>4?' long xl':len>3?' long':'')+'" id="in_'+id+'" type="number" inputmode="'+mode+'" step="'+(id==="w"?'any':'1')+'" min="0" enterkeyhint="done" value="'+val+'" style="'+chW(val)+'" aria-label="'+esc(lbl+(o.sg?", "+t("suggested"):""))+'">'
+   +'<label class="fw-u" for="in_'+id+'">'+unit+'</label><div class="fw-stp">'
+   +hb('<button '+attr+(o.stp?-step:-1)+'"'+(o.dis?' disabled':'')+' aria-label="'+esc(t("Less")+' '+step+' '+o.say)+'">'+IC.minus+'</button>')
+   +hb('<button '+attr+(o.stp?step:1)+'"'+(o.dis?' disabled':'')+' aria-label="'+esc(t("More")+' '+step+' '+o.say)+'">'+IC.plus+'</button>')+'</div></div>';}
+/* What the weight box holds, for a screen reader and the set's own sheet. */
+function weightLabel(e){
+  var bwl=bwShare(e.name)>0,med=exMedia(e.name);
+  return t(bwl?"Added weight":"Weight")
+    +(med&&med.e==="Dumbbell"?' · '+t(dbTotal()&&!isUnilateral(e.name)?"both together":"per hand"):'')
+    +(med&&med.e==="Barbell"?' · '+t("with bar"):'')+', '+wUnit();}
+function focusNums(e,o){
+  if(o.act)return '<div class="fw-nums one" data-k="scg">'+bigNum("min",num(V.draft.min)||30,esc(t("minutes")),t("Duration"),5,{stp:1,say:t("minutes")})+'</div>';
+  var secs=o.timed||o.loaded,dis=!!(S.active.hold&&S.active.hold.x===V.logIdx),bwl=bwShare(e.name)>0,ws=stepOf(e);
+  var pl=!o.timed&&isBarbell(e.name)&&barKg()>0,ph=pl?plateDraw(V.draft.w):"";
+  return '<div class="fw-nums'+(o.timed?' one':pl?'':' np')+'" data-k="scg">'
+   +(o.timed?'':bigNum("w",toDisp(V.draft.w),(bwl?'+ ':'')+esc(wUnit()),weightLabel(e),ws,{sg:V.draftSg,dis:dis,say:wUnit()}))
+   +bigNum("r",num(V.draft.r),esc(secs?t("seconds"):t("reps")),secs?t("Duration"):t("Reps"),secs?5:1,{sg:V.draftSg,dis:dis,say:secs?t("seconds"):t("Reps")})+'</div>'
+   +(pl?'<button class="fw-pl" id="scPl" data-draw="1" data-plates="1" aria-label="'+esc(plateWords(V.draft.w))+'"'+(ph?'':' hidden')+'>'+ph+'</button>':'');}
+/* Every set done: what comes next, or what the workout came to. */
+function focusNext(a,run){
+  var nx=run.length>1?groupNext(a.entries,V.logIdx):null;
+  if(nx===null||nx===V.logIdx)nx=V.logIdx<a.entries.length-1?V.logIdx+1:null;
+  if(nx===null){
+    var n=0;a.entries.forEach(function(x){x.sets.forEach(function(s){if(!s.wu)n++;});});
+    return '<div class="fw-sum" data-k="fwsum"><p><b class="num">'+n+'</b><span>'+esc(t("sets"))+'</span></p>'
+     +(a.past?'':'<p><b class="num">'+Math.max(1,Math.round(sessionClock(a).ms/60000))+'</b><span>'+esc(t("minutes"))+'</span></p>')+'</div>';}
+  var ne=a.entries[nx];
+  return '<button class="fw-nx" data-k="next" data-jump="'+nx+'"><small>'+t("Next")+'</small><span class="fw-nxa" aria-hidden="true">'+focusArt(ne,isActivity(ne.name),false)+'</span><b>'+esc(exName(ne.name))+'</b></button>';}
+/* The sets as circles: done, the one being done, still to do, one more. */
+function focusSets(e,plan,active,act){
+  if(act){
+    if(!e.sets.length)return '<div class="fw-sets" data-k="sl"></div>';
+    plan=e.sets.map(function(x,i){return {i:i,done:true,wu:false,n:i+1};});}
+  return '<div class="fw-sets" data-k="sl"><div role="list" aria-label="'+t("Sets")+'">'+plan.map(function(r){
+      var on=r.i===active,nm=r.wu?t("Warm-up"):t("Set")+' '+r.n;
+      return '<span role="listitem" data-k="set:'+r.i+'"><button class="fw-set'+(r.done?' did':on?' on':'')+(r.done&&V.fresh===r.i?' fresh':'')+'" data-fwset="'+r.i+'" aria-label="'+esc(nm+(r.done?', '+t("Done"):on?', '+t("now"):''))+'">'
+       +(r.done?IC.check:r.wu?'W':'<span class="num">'+r.n+'</span>')+'</button></span>';}).join("")
+   +'<button class="fw-add" data-k="addrow" data-addrow="1" aria-label="'+esc(t(act?"Add another bout":"Add a set"))+'">'+IC.plus+'</button></div></div>';}
+/* What there is to say about this exercise or this day, only when there is something: a
+   pain flag, a low day, the plan's note, its other choice, a first time. One small icon
+   beside the drawing opens it all. */
+function focusNotes(a,e,row){
+  var act=isActivity(e.name),kd=kindOfSet(e),all=a.entries.reduce(function(n,x){return n+x.sets.length;},0);
+  var pain=!e.sets.length&&painRecent(e.name);
+  return {pain:pain,html:dayTop(a,all)+exFlags(e)+(act?'':exNotes(e,row,prevPerf(e.name),kd.timed||kd.loaded))};}
+function curRow(e){var p=rowPlan(e);return e.sets.length<rowsFor(e)?p[e.sets.length]:null;}
+/* That sheet (js/ui/sheets.js "fwnotes"). */
+function notesSheet(){
+  var a=S.active,e=a&&a.entries[V.logIdx];if(!e)return "";
+  var row=isActivity(e.name)?null:curRow(e);
+  return '<h2>'+esc(exName(e.name))+'</h2><div class="fw-notes">'+(focusNotes(a,e,row).html+(isActivity(e.name)?'':condCue(row))||'<p class="tiny">'+t("Nothing recorded yet.")+'</p>')+'</div>';}
+/* One set's sheet ("fwset"): what it was last time, its numbers to correct once done, and
+   the ways to take it back. */
+function setSheet(i){
+  var a=S.active,e=a&&a.entries[V.logIdx];if(!e)return "";
+  if(isActivity(e.name)){var x=e.sets[i];if(!x)return "";
+    return '<h2>'+esc(exName(e.name))+'</h2><p class="fw-was"><b><span class="num">'+num(x.min)+'</span> '+esc(t("minutes"))+(num(x.km)?' · <span class="num">'+x.km+'</span> km':'')+(actRate(e.name,num(x.min),num(x.km))?' · <bdi dir="ltr">'+actRate(e.name,num(x.min),num(x.km))+'</bdi>':'')+'</b><span>'+esc(t(intensityOf(x.rpe||6)[1]))
+      +(x.iv?' · <bdi dir="ltr">'+ivText(x.iv)+'</bdi>':'')+(num(x.hr)?' · <span class="num">'+num(x.hr)+'</span> bpm':'')+(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal"):'')+'</span></p>'+setTools(i,true);}
+  var r=rowPlan(e)[i];if(!r)return "";
+  var kd=kindOfSet(e),lbl=r.wu?t("Warm-up"):t("Set")+' '+r.n,p=prevPerf(e.name);
+  var ps=!r.wu&&p&&p.sets?p.sets.filter(function(x){return !x.wu;})[r.n-1]:null;
+  return '<h2>'+(r.wu?t("Warm-up"):t("Set")+' <span class="num">'+r.n+'</span>')+'</h2><p class="tiny">'+esc(r.wu?t("Not counted in volume or records"):exName(e.name)+(kd.timed?'':' · '+weightLabel(e)))+'</p>'
+   +(r.done?'<div class="fw-edit">'+doneVals(e,r,kd.timed,lbl)+'</div>':'')
+   +(ps?'<p class="fw-was"><span>'+t("Last time")+' · '+esc(shortd(p.date))+'</span><b>'+setText(e.name,ps,kd.timed)+'</b></p>':'')
+   +setTools(i,r.done);}
+function setTools(i,done){
+  if(V.askDel&&V.askDel.x===V.logIdx&&V.askDel.i===i)
+    return '<div class="btnrow">'+hb('<button class="btn danger" data-delok="'+i+'">'+t("Delete")+'</button>')+'<button class="btn g" data-delno="1">'+t("Cancel")+'</button></div>';
+  return '<div class="list icl">'+(done&&!isActivity(S.active.entries[V.logIdx].name)?'<button class="item" data-unlog="'+i+'">'+glyph("restore")+'<span>'+t("Undo set")+'</span></button>':'')
+   +'<button class="item d" data-delset="'+i+'">'+glyph("trash")+'<span>'+t(done?"Delete":"Remove a set")+'</span></button></div>';}
+/* The rest of a cardio bout ("fwact"): how hard, how far, intervals, heart rate. */
+function actSheet(){
+  var a=S.active,e=a&&a.entries[V.logIdx];if(!e||!isActivity(e.name))return "";
+  return '<h2>'+esc(exName(e.name))+'</h2><div class="fw-act">'+actFields(e,num(V.draft.min)||30)+'</div><button class="btn" data-close="1">'+t("Done")+'</button>';}
+function vFocus(a,e,o){
+  var act=o.act,plan=act?null:rowPlan(e),row=!act&&o.active>=0?plan[o.active]:null;
+  var pair=o.run.length>1,name=exName(e.name),p=e.planned||{},resting=!act&&restOn(),todo=act?o.active>=0:!!row;
+  /* What is asked, in one quiet line, with only what changes it today. */
+  var s;
+  if(act){
+    s=[esc(t(intensityOf(V.draft.rpe||6)[1]))];
+    if(num(V.draft.km))s.push('<span class="num">'+V.draft.km+'</span> km');
+    if(num(V.draft.hr))s.push('<span class="num">'+num(V.draft.hr)+'</span> bpm');}
   else{
-    /* The card keeps its size through a rest: the rest no longer arrives above it and
-       pushes it down (owner, 6 Nov), it sits with the log button, at the thumb. So does
-       the question about the set just done (WP-3: above the card it was out of the
-       thumb's reach and moved the card down). */
-    if(row)h+=vSetCard(e,row,rows,{timed:timed,loaded:loaded,p:p,small:false});
-    var rpeQ=vRpeAsk(e,workN);
-    h+='<div class="wkdock">'+(restOn()?vRestBand():'')+(rpeQ||vLogControl(e,row,timed||loaded))+'</div>';
-  }
-
-  /* --- before the first set only, under the check so it no longer pushes the numbers
-     down: how you feel, the day's notes, a pain flag, the plan's other choice. --- */
-  h+=dayTop(a,doneAll);
-  h+=exFlags(e);
-  if(!act){
-    h+=vHistory(e,plan,active,timed,p);
-    h+=exNotes(e,row,p,timed||loaded);
-    /* No note under the sets (owner, 19 Dec): the weight box says Added weight. */
-  }
-
-  /* --- what can happen to this exercise: Skip, a tile. Adding one is in today's list
-     (the title's ⌄), with the rest of today's order (owner, 28 Oct: "Add exercise …
-     makes no sense to be here", under the sets of the one being done). Today only: the
-     program keeps its plan. --- */
-  /* Only while there are sets still to do: once they are done, the big button is Next
-     exercise, and a Skip beside it would be the same thing twice. */
-  /* Next, where the eye goes after the last set (WP-3). */
-  var nx=nextLine(a,run);if(nx)h+='<div class="wexl-nxw" data-k="next">'+nx+'</div>';
-  if(V.logIdx<a.entries.length-1&&(act||row))
-    h+='<div class="tools"><button data-nextex="1">'+IC.skip+'<span>'+t("Skip exercise")+'</span></button></div>';
-  return h+'</div></div>';}
+    s=[row&&row.wu?esc(t("Warm-up")):p.amrap?esc(t("As many as you can"))
+      :p.lo||p.hi?'<bdi class="num" dir="ltr">'+p.lo+(p.hi&&p.hi!==p.lo?"–"+p.hi:"")+'</bdi> '+esc(o.timed||o.loaded?t("s"):t("reps")):""];
+    if(p.side||isUnilateral(e.name))s.push(esc(t("Each side")));
+    if(inDeload())s.push(esc(t("Lighter week")));}
+  s=s.filter(Boolean).join(" · ");
+  var n=focusNotes(a,e,row),two=name.length>21;
+  var CR=!row||row.wu?null:rulesFor(S.profile),cue=CR&&(CR.steady||CR.slowStand)?t(CR.steady?"Breathe out on the effort":"Stand up slowly"):"";
+  var rpe=act?"":vRpeAsk(e,plan?workCount(plan):0);
+  return '<div class="ex-pane wb fw-pane" data-exswipe="1">'
+   +'<div class="fw-hero'+(two?' two':'')+(pair?' pair':'')+'" data-k="hero">'
+   +(pair?'<div class="fw-pair" role="group" aria-label="'+t("Superset")+'">'+o.run.map(function(i){var on=i===V.logIdx;
+      return '<button'+(on?' class="on" aria-current="true"':'')+' data-jump="'+i+'" aria-label="'+esc(groupLabel(a.entries,i)+": "+exName(a.entries[i].name))+'">'+esc(groupLabel(a.entries,i))+'</button>';}).join("")+'</div>':'')
+   +(resting?focusRest():'<button class="fw-pic" data-k="pic" '+(act?'data-sheet="fwact"':'data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e))+' aria-label="'+esc(t(act?"More":"How to do it")+": "+name)+'">'+focusArt(e,act,pair)+'</button>')
+   +(n.html?'<button class="fw-note'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')+'</div>'
+   +'<h1 class="ex-name fw-n'+(name.length>46?' two xl':two?' two':'')+'">'+esc(name)+'</h1>'
+   +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<p class="fw-s" data-k="fws">'+(s||'&nbsp;')+'</p>')
+   +(cue?'<button class="fw-cue" data-k="cond" data-sheet="fwnotes">'+esc(cue)+'</button>':'')
+   +'<div class="fw-mid">'+(todo?focusNums(e,{act:act,timed:o.timed,loaded:o.loaded,row:row}):focusNext(a,o.run))+'</div>'
+   +focusSets(e,plan,o.active,act)
+   +'<div class="wkdock fw-dock" data-k="dock">'+(rpe||(act&&todo?hb('<button class="log" data-logact="1"><span>'+t("Log")+'</span><span class="log-c" aria-hidden="true">'+IC.check+'</span></button>')
+     :vLogControl(e,row,o.timed||o.loaded,pair?groupLabel(a.entries,V.logIdx):"")))+'</div></div>';}
 
 /* ---- cardio, sports, classes ----------------------------------------------------
    Logged as what they are: how long, how far where that means anything, how hard.
@@ -610,17 +613,11 @@ function vLogger(){
 var TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 /* "8 × 30s / 90s" */
 function ivText(iv){return iv&&iv.n?iv.n+' \u00d7 '+iv.on+'s'+(iv.off?' / '+iv.off+'s':''):"";}
-function actBody(a,e,rows,active){
-  var info=actInfo(e.name),kg=lastWeight()||0,last=V.logIdx>=a.entries.length-1;
-  var h='<div class="act-tags"><span class="etag">'+(info.dist?t("Time and distance"):t("Time and effort"))+'</span></div>';
-  h+='<section class="setcard actcard">';
-  if(active>=0){
-    var mins=num(V.draft.min)||30,rpe=V.draft.rpe||6,cur=intensityOf(rpe)[0];
-    h+='<div class="setcard-h"><h2>'+t("Log activity")+'</h2>'
-     +(e.sets.length?'<span class="setcard-c">'+t("Bout")+' '+(e.sets.length+1)+'</span>':'')+'</div>'
-     +'<div class="act-lbl">'+t("Duration")+'</div>'
-     +stepperInput("min",mins,5,t("min"))
-     +(info.dist?'<div class="act-lbl">'+t("Distance")+' <i>'+t("optional")+'</i></div>'
+/* Everything about a bout but its minutes: the list shows it in place, the one-exercise view
+   in a sheet (actSheet). */
+function actFields(e,mins){
+  var info=actInfo(e.name),kg=lastWeight()||0,rpe=V.draft.rpe||6,cur=intensityOf(rpe)[0];
+  return (info.dist?'<div class="act-lbl">'+t("Distance")+' <i>'+t("optional")+'</i></div>'
        +'<div class="act-km"><input id="in_km" type="number" inputmode="decimal" step="0.1" min="0" value="'
        +(num(V.draft.km)?V.draft.km:"")+'" placeholder="0.0" aria-label="'+t("Distance")+' km"><span>km</span></div>':'')
      /* Intervals are optional and folded away: rounds × work / rest, in seconds. */
@@ -638,7 +635,18 @@ function actBody(a,e,rows,active){
         return hb('<button class="'+(cur===x[0]?'on':'')+'" data-actint="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+t(x[1])+'</button>');}).join("")
      +'</div>'
      +(kg?'<div class="act-kcal"><span>'+t("Estimated burn")+'</span><b id="actKcal">'+fmtN(actKcal(e.name,mins,rpe,kg))+tu(" kcal")+'</b></div>'
-        :'<p class="act-note">'+t("Log a weigh-in and Bunyan estimates the calories burned.")+'</p>')
+        :'<p class="act-note">'+t("Log a weigh-in and Bunyan estimates the calories burned.")+'</p>');}
+function actBody(a,e,rows,active){
+  var info=actInfo(e.name),last=V.logIdx>=a.entries.length-1;
+  var h='<div class="act-tags"><span class="etag">'+(info.dist?t("Time and distance"):t("Time and effort"))+'</span></div>';
+  h+='<section class="setcard actcard">';
+  if(active>=0){
+    var mins=num(V.draft.min)||30;
+    h+='<div class="setcard-h"><h2>'+t("Log activity")+'</h2>'
+     +(e.sets.length?'<span class="setcard-c">'+t("Bout")+' '+(e.sets.length+1)+'</span>':'')+'</div>'
+     +'<div class="act-lbl">'+t("Duration")+'</div>'
+     +stepperInput("min",mins,5,t("min"))
+     +actFields(e,mins)
      +'<button class="btn act-log" data-logact="1">'+TICK+t("Log activity")+'</button>';
   }
   if(e.sets.length){
@@ -703,6 +711,10 @@ function paintOver(){
    workout now (workout-spec.md, RestBand), so the container stays empty. */
 function syncRest(){
   var host=document.getElementById("rest");
-  if(host&&host.firstChild)host.textContent="";}
+  if(host&&host.firstChild)host.textContent="";
+  /* More circles than the row holds: the set being done is brought into it. */
+  var on=document.querySelector("#app .fw-set.on"),row=on&&on.closest(".fw-sets");
+  if(row&&row.scrollWidth>row.clientWidth+1){var a=on.getBoundingClientRect(),b=row.getBoundingClientRect();
+    row.scrollLeft+=a.left+a.width/2-b.left-b.width/2;}}
 
-export {ivText, groupLabel, groupNext, groupRun, IDLE_PAUSE, LOGGED_MS, mmss, noteSet, overText, paintOver, paintRest, plateLine, platePlan, rowPlan, rowsFor, sessionClock, sessionWall, syncRest, vLogger, weightStep};
+export {actSheet, notesSheet, plateDraw, plateWords, setSheet, ivText, groupLabel, groupNext, groupRun, IDLE_PAUSE, LOGGED_MS, mmss, noteSet, overText, paintOver, paintRest, plateLine, platePlan, rowPlan, rowsFor, sessionClock, sessionWall, syncRest, vLogger, weightStep};

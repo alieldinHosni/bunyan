@@ -15,7 +15,7 @@ import {toKg} from "../../units.js";
 import {fmtN, num} from "../../util.js";
 import {ftIn, hInches, liftsFilter, likesFilter} from "../views/assess.js";
 import {fold} from "../../coach/intent.js";
-import {plateLine} from "../views/session.js";
+import {plateDraw, plateLine, plateWords} from "../views/session.js";
 import {openSheet, runAct, val} from "../actions.js";
 import {exPhotoFrom, addPhoto} from "../photos.js";
 import {startCrop} from "../avcrop.js";
@@ -114,17 +114,17 @@ function onInput(ev){
       var sgt=document.getElementById("sgTag");if(sgt)sgt.hidden=true;}
     /* The set card's boxes are as wide as their figure, with the unit beside it. */
     if(ev.target.classList.contains("val-n")){ev.target.style.width=(Math.max(1,ev.target.value.length)+0.4)+"ch";
-      ev.target.classList.toggle("long",ev.target.value.length>3);}
+      ev.target.classList.toggle("long",ev.target.value.length>3);ev.target.classList.toggle("xl",ev.target.value.length>4);}
     /* The field shows the user's unit; the draft is always kilograms. A cleared steps
        field is nought, so Save never keeps a figure no longer on screen. */
     if(isFinite(v))V.draft[k]=(k==="w")?toKg(v):v;
-    else if(k==="st")V.draft.st=0;
+    else if(k==="st"||k==="km"||k==="hr"||k.indexOf("iv")===0)V.draft[k]=0;
     else if(k==="bw"||k==="gw")V.draft[k]=null;
     /* A barbell's plates follow the figure as it is typed, that line alone. */
     /* A held set's button says the seconds it will count: that figure alone. */
     if(k==="r"){var hg=document.getElementById("holdGo"),hn=hg&&hg.querySelector(".num");
-      if(hn&&isFinite(v)){hn.textContent=String(v);var hl=hg.querySelector(".hapt-in")||hg;hl.setAttribute("aria-label",t("Start {n} s").replace("{n}",v));}}
-    if(k==="w"){var pe=document.getElementById("scPl");if(pe){var ph=plateLine(isFinite(v)?V.draft.w:0);pe.innerHTML=ph;pe.hidden=!ph;}}
+      if(hg&&isFinite(v)){if(hn)hn.textContent=String(v);var hl=hg.querySelector(".hapt-in")||hg;hl.setAttribute("aria-label",t("Start {n} s").replace("{n}",v));}}
+    if(k==="w"){var pe=document.getElementById("scPl");if(pe){var pd=pe.hasAttribute("data-draw"),pw=isFinite(v)?V.draft.w:0,ph=pd?plateDraw(pw):plateLine(pw);if(pd)pe.setAttribute("aria-label",plateWords(pw));pe.innerHTML=ph;pe.hidden=!ph;}}
     if(k==="min"){var ak=document.getElementById("actKcal"),ae2=S.active&&S.active.entries[V.logIdx];
       if(ak&&ae2)ak.textContent=fmtN(actKcal(ae2.name,num(V.draft.min),V.draft.rpe||6,lastWeight()))+tu(" kcal")+"";}
     return;}}

@@ -1,3 +1,31 @@
+# BUNYAN 4.11 — the workout, one exercise at a time, simpler — 25 December 2026
+
+Branch `feature/294-workout-simple`, not published: waiting for the owner's yes on the real screens.
+
+The owner's Figma design ("Bunyan · Workout", page "Workout · simpler") built as drawn: one drawing,
+the name, the reps, two large numbers, the bar with its plates, the sets as circles, one button; the
+rest is a stopwatch in the drawing's place; the warm-up is the figures, the pulse, the moves, Start.
+The page is one screen on every phone from 320 × 568 up and nothing on it moves when a set is logged,
+a rest runs or an RPE is asked. Laid over the design at 390 × 844 the parts fall on the same pixels.
+
+Where what left the page went (nothing was removed): reserve, tempo, the plan's difference and how to
+do it: the drawing. A set's numbers from last time, correcting, undoing, deleting it: its circle.
+Finish, Replace, Rest timer, Skip, the list: ⋯. Notes, a pain flag, a low day, the other choice: an
+icon beside the drawing, only when there is one. Distance, heart rate, intervals, intensity: the line
+under a cardio exercise's name. How each warm-up move is done, and why: the figures.
+A breathing or stand-up cue for a health condition stays on the page, short; a tap gives it in full.
+
+- `js/ui/views/session.js` vFocus and what it draws with; `js/ui/views/warmup.js` vWarm, wuSheet.
+  The list view (`js/ui/worklist.js`) is as it was.
+- Styles: `.fw-*` at the end of index.html, in the theme's tokens. Two small SVG filters turn the
+  blue equipment drawings red or white for those themes; greys stay grey.
+- Fixed on the way: an activity no longer starts with the last one's heart rate or intervals.
+- Tests rewritten for the new page, each keeping what it guarded; one new: the page is one screen
+  with nothing overlapping at six sizes.
+- Not done: a real iPhone (Safari's drawing of the two filters in particular).
+
+---
+
 # BUNYAN 4.01 development — 24 December 2026
 
 Development branch only; no merge or deployment authorized. Catch-up: ebba20a fixed bodyweight shortcuts inheriting stale difficulty, favourites/history and equipment tray state. This increment adds explicit primary/secondary/either muscle discovery, labelled matches, role-aware filters and pagination, in-memory back/filter restoration and profile-switch reset. Single-flight catalogue loading, visible fallback and retry; an incomplete catalogue cannot finalize existing history reconciliation/repair. No schema, exercise ID, media or coaching formula change. Version/cache 401. Tests: 1061 engine + 817 coach + 11 markup/nav assertions passed, architecture and design passed. Browser regression added and syntax checked; Chromium executable unavailable; actual iOS/RTL/offline checks remain open. See docs/BUNYAN-4.0.md. Existing artwork and official logo unchanged; static artwork review pending, 3D videos deferred.

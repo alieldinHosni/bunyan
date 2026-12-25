@@ -358,7 +358,10 @@ function draftFor(){
     /* The plan's target first, then the last time, then a sensible default. */
     var pl=e.planned||{},pa=last||(pl.min?null:(prevPerf(e.name)||{sets:[]}).sets[0]);
     V.draft.min=pa&&pa.min?num(pa.min):pl.min||(actInfo(e.name).grp==="Sports"?60:30);
-    V.draft.km=pa&&pa.km?num(pa.km):pl.km||0;V.draft.rpe=pa&&pa.rpe?pa.rpe:pl.rpe||6;return;}
+    V.draft.km=pa&&pa.km?num(pa.km):pl.km||0;V.draft.rpe=pa&&pa.rpe?pa.rpe:pl.rpe||6;
+    /* The last activity's heart rate and intervals are not this one's: they are in a sheet
+       now, so nothing on the page would say they were carried over. */
+    V.draft.hr=0;V.draft.ivn=V.draft.ivon=V.draft.ivoff=0;V.actIv=false;return;}
   /* RPE starts empty on every set. It is how that set felt, which nothing can know
      in advance; a pre-filled 8 was being saved as if the lifter had said it, and the
      progression rule then trusted it. */
