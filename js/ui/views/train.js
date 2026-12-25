@@ -8,7 +8,7 @@ import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
 import {covAlert, covCard, dayFig, dayWords} from "../planfig.js";
-import {coverOf, dayPicsOf} from "../../data/gearart.js";
+import {coverOf, dayPicsOf, frontPic} from "../../data/gearart.js";
 import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
@@ -307,7 +307,7 @@ function todayCard(sp,tp){
     if(!now||p.again)k.push(esc(label));
     var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
     return '<div class="tdc pday'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
-      +'<button class="pday-c" data-day="'+esc(p.day.id)+'" aria-label="'+esc(t(now?"Preview workout":"Preview the day")+": "+name)+'">'+(own.cover&&!p.day.pic?programCover(own,"",true):dayCover(own,p.day,"",true))+'</button>'
+      +'<button class="pday-c" data-day="'+esc(p.day.id)+'" aria-label="'+esc(t(now?"Preview workout":"Preview the day")+": "+name)+'">'+picSpan(frontPic(own,p.day),function(){return frontPic(own,p.day,true);},"",true)+'</button>'
       +'<div class="pday-b"><span class="pday-k">'+k.join(" · ")+'</span><h2 class="pday-n thero2-n">'+esc(name)+'</h2><p class="thero2-m">'+meta+'</p>'
       +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
       +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div></div>';

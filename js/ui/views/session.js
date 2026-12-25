@@ -478,10 +478,10 @@ function focusArt(e,act,pair){
 /* The rest, where the drawing was: a stopwatch running down. A tap on it holds it; over, it
    counts what is past the rest, with half a minute more or away at its sides. */
 function focusRest(){
-  var over=V.restDone,paused=V.restPaused;
+  var over=V.restDone,paused=V.restPaused,tm=over?(overText()||"0:00"):mmss(restLeft());
   var face='<i class="fw-crown" aria-hidden="true"></i><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="t" cx="50" cy="50" r="47.5"/>'
    +'<circle class="v"'+(over?'':' id="restBar"')+' cx="50" cy="50" r="47.5" pathLength="100" stroke-dasharray="'+(over?100:restPct()).toFixed(1)+' 100" transform="rotate(-90 50 50)"/></svg>'
-   +'<span class="fw-t num" id="'+(over?'restOver':'restDig')+'" dir="ltr">'+(over?(overText()||"0:00"):mmss(restLeft()))+'</span>';
+   +'<span class="fw-t num" id="'+(over?'restOver':'restDig')+'" data-n="'+tm.length+'" dir="ltr">'+tm+'</span>';
   return '<section class="fw-rest'+(over?' over':paused?' paused':'')+'" data-k="rest"'+(over?' role="alert"':' id="restBand"')+' aria-label="'+t(over?"Rest complete":"Rest")+'">'
    +(over?hb('<button class="fw-r" data-rest="skip" aria-label="'+t("Close")+'">'+IC.close+'</button>')
      :hb('<button class="fw-r num" data-rest="-30" aria-label="'+t("30 seconds less")+'">\u221230</button>'))
@@ -682,10 +682,12 @@ function platePlan(totalKg,barKg){
 /* ---- the rest band, kept still ---------------------------------------------------
    A tick changes the digits, the bar and the pause control, and nothing else, so only
    those are touched; the band itself is part of the workout and is patched with it. */
+/* The ring's time; its length sizes it (.fw-t[data-n]), so "+0:03" and "10:00" stay inside. */
+function setTime(el,s){if(el.textContent===s)return;el.textContent=s;el.setAttribute("data-n",s.length);}
 function paintRest(){
   var paused=V.restPaused;
   var d=document.getElementById("restDig");
-  if(d){var s=mmss(restLeft());if(d.textContent!==s)d.textContent=s;}
+  if(d){var s=mmss(restLeft());setTime(d,s);}
   var bar=document.getElementById("restBar");
   if(bar)bar.setAttribute("stroke-dasharray",restPct().toFixed(1)+" 100");
   var band=document.getElementById("restBand");
@@ -706,7 +708,7 @@ function paintOver(){
   var el=document.getElementById("restOver");
   if(!el)return;
   var s=overText();
-  if(el.textContent!==s)el.textContent=s;}
+  setTime(el,s);}
 /* The rest used to own a full-screen container outside #app. It is a band on the
    workout now (workout-spec.md, RestBand), so the container stays empty. */
 function syncRest(){

@@ -1,3 +1,16 @@
+# BUNYAN 4.17 — swipe an exercise from anywhere — 26 December 2026
+
+The owner's screenshot: a swipe across the weight and the reps did nothing. A touch that began
+in a field was never a swipe, and since 4.11 the two numbers are a third of the screen. Now
+only the field being typed into keeps its touch. A thumb's arc is waited for rather than read
+as a scroll, a quarter of the width or a short flick is enough, and a finger held still before
+it lifts has no speed (exswipe.js). The pages' own swipes keep their thresholds.
+The rest ring's time ran into the ring once it counted up ("+0:03", his second screenshot):
+its size follows its length now (`.fw-t[data-n]`).
+Training's card never puts a bare chest there by itself (owner: "the ones here at the very front
+need to be not reveling", elsewhere is fine): the five Arnold photos are only offered to choose,
+and a day with no photo falls back to a clothed cover (gearart.js `frontPic`).
+
 # BUNYAN 4.16 — photos of the workout days and of food — 25 December 2026
 
 The owner's idea and ChatGPT's photos (#313 and nine sheets the owner attached). 39 photos in

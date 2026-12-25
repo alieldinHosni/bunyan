@@ -1,14 +1,16 @@
 /* Bunyan — moving between a workout's exercises by swipe
-   The exercise follows the finger left and right; let go past a third of the screen,
+   The exercise follows the finger left and right; let go past a quarter of the screen,
    or with a quick flick, and the next (or previous) one slides in. Short of that it
    springs back, so a nudge never changes the exercise.
 
    The rules that keep it from firing by mistake:
-   - Direction is decided once per touch, after 10px of movement, and only a clearly
-     sideways move (1.3 × more across than down) becomes a swipe. Everything else is a
-     scroll, and stays one for the rest of that touch.
-   - A touch that starts in a number field, or within 20px of either screen edge (the
-     system's own back gesture), is never a swipe.
+   - Direction is decided once per touch, after 10px of movement: more across than down is
+     a swipe, plainly down (1.3 ×) a scroll for the rest of that touch, and between the two
+     it waits for the finger to say (a thumb sets out in an arc).
+   - A touch that starts within 20px of either screen edge (the system's own back gesture),
+     or in a field being typed into, is never a swipe. A number not being typed into is part
+     of the page: the weight and the reps are a third of the screen, and a swipe across them
+     did nothing (owner, 26 Dec). A tap on one still opens it.
    - At the first and last exercise the pane resists and always springs back.
    - After a change there is a short pause before another swipe is read, so one fling
      cannot carry it two exercises.
@@ -59,6 +61,11 @@ function sideScroller(el,p){
     if(e.scrollWidth>e.clientWidth+2){var o=getComputedStyle(e).overflowX;if(o==="auto"||o==="scroll")return true;}}
   return false;}
 
+/* A field keeps its touch; on an exercise, only the one being typed into does. */
+function holdsTouch(el,p){
+  var f=el.closest("input,textarea,select,[contenteditable],[data-grip]");
+  return !!f&&!(kindOf(p)==="ex"&&f.matches("input")&&f!==document.activeElement);}
+
 function onStart(ev){
   st=null;
   if(!H||ev.touches.length!==1||Date.now()<lockUntil)return;
@@ -68,7 +75,7 @@ function onStart(ev){
      the page: that is the page too. */
   var bare=!p&&(t0===document.body||t0===document.documentElement);
   if(bare)p=document.querySelector(LIVE+"[data-tswipe]");
-  if(!p||(!bare&&(t0.closest("input,textarea,select,[contenteditable],[data-grip]")||sideScroller(t0,p))))return;
+  if(!p||(!bare&&(holdsTouch(t0,p)||sideScroller(t0,p))))return;
   /* On a main tab's page, the day's card and Training's week keep their own swipes. */
   if(p.hasAttribute("data-tswipe")&&t0.closest("[data-swipe]"))return;
   var tt=ev.touches[0];
@@ -92,7 +99,10 @@ function onMove(ev){
     /* the page has scrolled since the touch began: it is a scroll, not a swipe */
     if(pg&&Math.abs((window.scrollY||0)-st.sy)>1){st=null;return;}
     if(Math.abs(dx)<slop&&Math.abs(dy)<slop)return;
-    st.mode=Math.abs(dx)>Math.abs(dy)*(pg?PRATIO:RATIO)?"h":"v";
+    if(pg)st.mode=Math.abs(dx)>Math.abs(dy)*PRATIO?"h":"v";
+    else if(Math.abs(dx)>Math.abs(dy))st.mode="h";
+    else if(Math.abs(dy)>Math.abs(dx)*RATIO)st.mode="v";
+    else return;
     if(st.mode==="v"){st=null;return;}
     /* The way the drag set out is the only way it can go. Brought back past where it
        started, the finger has changed its mind: the pane rests there and, let go, stays.
@@ -258,7 +268,9 @@ function onEnd(){
   if(s.dx*s.dir<=0){springBack(s.p,s);return;}
   /* Speed over the last moments of the drag, px/ms. */
   var a=s.samples[0],b=s.samples[s.samples.length-1],v=b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0]):0;
-  var far=Math.abs(s.dx)>s.w*0.3,flick=Math.abs(v)>0.45&&Math.abs(s.dx)>40&&(v<0)===(s.dx<0);
+  /* Held still before it was let go: no speed left. An exercise asks for less than a page. */
+  if(Date.now()-b[0]>120)v=0;
+  var ex=s.k==="ex",far=Math.abs(s.dx)>s.w*(ex?0.24:0.3),flick=Math.abs(v)>(ex?0.35:0.45)&&Math.abs(s.dx)>(ex?28:40)&&(v<0)===(s.dx<0);
   if(!H.can(step,s.k)||!(far||flick)){springBack(s.p,s);return;}
   lockUntil=Date.now()+380;
   /* The touch's own end: the one moment an iPhone allows the tick. */

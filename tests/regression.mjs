@@ -2266,8 +2266,6 @@ await test("Exercises: a sideways swipe moves between them; a nudge or a vertica
     for(let i=1;i<=steps;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x0+(x1-x0)*i/steps,y:y0+(y1-y0)*i/steps}]});await page.waitForTimeout(16);}
     await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await page.waitForTimeout(650);};
   const idx=()=>ev(page,"V.logIdx");
-  /* On the set line under the name: the number boxes below never start a swipe, and
-     since how-you-feel moved above the card (owner, 6 Nov) they sit where 520 was. */
   const Y=Math.round(await page.$eval(".fw-s",e=>{const r=e.getBoundingClientRect();return r.top+r.height/2;}));
   await drag(300,Y,80,Y+5);eq(await idx(),1,"swipe left: next");
   await drag(300,Y,250,Y+2);eq(await idx(),1,"a nudge springs back");
@@ -2288,6 +2286,52 @@ await test("Exercises: a sideways swipe moves between them; a nudge or a vertica
   await drag(300,Y,80,Y+5);
   eq(await ev(page,"[V.logIdx,V.restEnd>Date.now()]"),[4,true],"the rest keeps running");
 },{prefs:{autorest:true,anim:true}});
+await test("Rest over (owner, 26 Dec: the time ran into its ring): counting up or long, the time stays clear inside the ring and centred, tall phone, short phone and superset",async page=>{
+  await startWorkout(page);
+  const see=async()=>page.evaluate(()=>{const c=document.querySelector("#app .fw-ring"),d=c.querySelector(".fw-t"),a=c.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(d);const b=r.getBoundingClientRect();
+    /* its corners against the inside of the ring's line (5 of 100) */
+    const cx=a.left+a.width/2,cy=a.top+a.height/2,R=a.width*.45,cap=b.height*.36,w=Math.max(cx-b.left,b.right-cx);
+    return {in:Math.hypot(w,cap)<R-3,mid:Math.abs((b.left+b.right)/2-cx)<1.5};});
+  for(const size of [[393,852],[375,667],[320,568]]){await page.setViewportSize({width:size[0],height:size[1]});await pause(page,200);
+    for(const pair of [false,true])for(const o of [3,83,623,6123,-600]){
+      await page.evaluate(async([o,pair])=>{const V=(await import("/js/ui/view.js")).V;V.restPaused=0;V.restDone=o>=0;V.restOver=o>=0?Date.now()-o*1000-300:0;V.restLen=600;V.restEnd=o>=0?0:Date.now()+602e3;
+        (await import("/js/ui/render.js")).render();document.querySelector("#app .fw-hero").classList.toggle("pair",pair);},[o,pair]);
+      await pause(page,60);const g=await see();
+      eq(g,{in:true,mid:true},size[0]+"x"+size[1]+(pair?" superset":"")+", "+(o<0?"10:00 left":"+"+o+" s"));}}
+});
+await test("Workout swipe (owner, 26 Dec: not easy across the numbers): it starts anywhere on the exercise, the weight, the reps and their buttons included, changes no number and opens no keyboard; a tap on a number still types; a thumb's arc and a short flick count, a held nudge does not",async(page,env)=>{
+  await startWorkout(page);
+  const cdp=await env.ctx.newCDPSession(page);
+  const drag=async(pts,ms=16,hold=0)=>{
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[pts[0]]});
+    for(const q of pts.slice(1)){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[q]});await page.waitForTimeout(ms);}
+    if(hold)await page.waitForTimeout(hold);
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await page.waitForTimeout(800);};
+  const line=(x0,y0,dx,dy=4,n=10)=>Array.from({length:n+1},(_,i)=>({x:x0+dx*i/n,y:y0+dy*i/n}));
+  const mid=sel=>page.$eval(sel,e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left+r.width/2),y:Math.round(r.top+r.height/2)};});
+  const at=()=>page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S,f=document.activeElement;
+    return [V.logIdx,!!V.sheet,!!(f&&f.matches("input")),S.active.entries.reduce((n,e)=>n+e.sets.length,0)];});
+  const jump=n=>page.evaluate(async n=>{const W=await import("/js/ui/workout.js");W.jumpTo(n);},n);
+  const spots={weight:"#in_w",reps:"#in_r","weight's unit":'label[for="in_w"]',"minus":'.fw-num:first-child .fw-stp>:first-child',"plus":'.fw-num:last-child .fw-stp>:last-child',name:".fw-n",drawing:".fw-pic",sets:".fw-set",log:".fw-dock .log"};
+  for(const k in spots){
+    let c=await mid(spots[k]);const l=c.x>200;
+    const was=await page.evaluate(()=>[document.querySelector("#in_w").value,document.querySelector("#in_r").value]);
+    /* the way there is room for: left from the right half, right from the left half */
+    if(!l){await jump(1);await pause(page,300);c=await mid(spots[k]);}
+    await drag(line(c.x,c.y,l?-130:130));
+    eq(await at(),[l?1:0,false,false,0],k+": the swipe moves on, and only that");
+    await jump(0);await pause(page,300);
+    eq(await page.evaluate(()=>[document.querySelector("#in_w").value,document.querySelector("#in_r").value]),was,k+": the numbers as they were");}
+  const r=await mid("#in_r");
+  await drag([{x:r.x,y:r.y},{x:r.x-7,y:r.y-8},{x:r.x-22,y:r.y-18},{x:r.x-60,y:r.y-34},{x:r.x-110,y:r.y-44},{x:r.x-150,y:r.y-48}]);
+  eq((await at())[0],1,"a thumb's arc");
+  await drag(line(r.x-120,r.y,50,2,3),8);eq((await at())[0],0,"a short flick");
+  await drag(line(r.x,r.y,-60,2),16,200);eq((await at())[0],0,"a nudge held still springs back");
+  await drag(line(r.x,r.y,-30,-200));eq((await at())[0],0,"a drag up is not a swipe");
+  await page.tap("#in_r");await pause(page,300);
+  eq(await page.evaluate(()=>document.activeElement.id),"in_r","a tap on the reps types");
+  await drag(line(r.x,r.y,-130));eq((await at())[0],0,"and while typing, a drag in it is the field's");
+});
 async function dockTest(page,slide){
   const st=()=>page.evaluate(()=>{const n=document.getElementById("nav"),d=n.querySelector(".dock");
     return {away:n.classList.contains("dhid")?"1":"0",gone:d.getBoundingClientRect().top>=innerHeight||getComputedStyle(d).opacity==="0",
