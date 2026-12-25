@@ -37,8 +37,8 @@ btn(img(0)+'<span>'+title(0)+'<small>'+L('3 training days · In rotation','3 أ�
 '<div class="pair section"><h2>'+L('Templates','البرامج الجاهزة')+'</h2><small>'+L('Days per week','أيام في الأسبوع')+'</small></div><div class="filters">'+[0,2,3,4,5,6].map(k=>btn(k||L('All','الكل'),'filter'+k,k===filter?'active':'soft')).join('')+'</div><div class="grid">'+[3,0,1,2,4,5,6,7,8,9,10,11,12].map(i=>filter&&filter!==count[i]?'':btn(img(i)+(i===3?'<span class="accent">'+L('Recommended','نرشّحه لك')+'</span>':'')+'<b>'+title(i)+'</b><small>'+meta(i)+'</small>','show'+i,'box')).join('')+'</div>'+dock()
 }
 function hero(i,preview=false,example=false){
-let d=data[i]
-return '<div class="box hero">'+(preview?'<div id="crop" class="crop"><img class="art" id="preview" alt="" draggable="false" src="'+source+'"></div>':example&&custom===-2?'<img class="art" alt="" src="'+personal+'">':img(i))+'<div class="pad"><small class="accent"><b>'+(((preview||example)&&name)?escapeText(name):title(i))+'</b></small><h1>'+escapeText(ar?d.ad:d.en)+'</h1><small>'+L(d.count+' exercises · ~'+d.min+' min',d.count+' تمارين · حوالي '+d.min+' دقيقة')+'</small>'+(preview||example?'':btn(icon('play')+L(' Start workout',' ابدأ التمرين'),'demo','cta full')+'<div class="pair">'+btn(L('Preview workout','عرض التمارين'),'demo','link')+btn(L('Change workout','غيّر التمرين'),'demo','link')+'</div>')+'</div></div>'
+let d=data[preview||example?4:i]
+return '<div class="box hero">'+(preview?'<div id="crop" class="crop"><img class="art" id="preview" alt="" draggable="false" src="'+source+'"></div>':example&&custom===-2?'<img class="art" alt="" src="'+personal+'">':img(i))+'<div class="pad"><small class="accent"><b>'+((preview||example)?(name.trim()?escapeText(name):L('New program','برنامج جديد')):title(i))+'</b></small><h1>'+escapeText(ar?d.ad:d.en)+'</h1><small>'+L(d.count+' exercises · ~'+d.min+' min',d.count+' تمارين · حوالي '+d.min+' دقيقة')+'</small>'+(preview||example?'':btn(icon('play')+L(' Start workout',' ابدأ التمرين'),'demo','cta full')+'<div class="pair">'+btn(L('Preview workout','عرض التمارين'),'demo','link')+btn(L('Change workout','غيّر التمرين'),'demo','link')+'</div>')+'</div></div>'
 }
 function train(){return '<header style="padding:0 8px"><b class="avatar">S</b><h2 style="flex:1">'+L('Thursday, Dec 24','الخميس، 24 ديسمبر')+'</h2>'+icon('cal')+'</header><div class="week">'+L(['Sat','Sun','Mon','Tue','Wed','Thu','Fri'],['س','ح','ن','ث','ر','خ','ج']).map((x,i)=>'<span class="'+(i===5?'now':'')+'">'+x+'<b>'+(19+i)+'</b></span>').join('')+'</div>'+hero(selected).replace('<b>'+title(selected)+'</b>','<b>'+L('Built for you','مصمّم لك')+'</b>')+btn(icon('list')+'<span>'+L('My program','برنامجي')+'</span>'+arrow,'gallery','saved row')+'<div class="quick sep">'+['scale','steps','pulse','plus'].map((k,i)=>btn('<i>'+icon(k)+'</i>'+L(['Weight','Steps','Cardio','Add session'],['الوزن','الخطوات','كارديو','حصة إضافية'][i]))).join('')+'</div>'+dock()}
 let personal='',natural=2
@@ -101,8 +101,11 @@ try{await p.decode()}catch{URL.revokeObjectURL(u);flash(L('Choose another image.
 if(source)URL.revokeObjectURL(source)
 source=u;natural=p.naturalWidth/p.naturalHeight;zoom=1;dx=dy=0;view=4;paint()
 }
+let galleryY=0
 page.onclick=e=>{
 let k=e.target.closest('button')?.dataset.action;if(!k)return
+if(view===1&&(k.startsWith('show')||k==='saved0'))galleryY=window.scrollY||0
+let returning=k==='gallery'&&(view===6||view===7)
 if(k==='demo')return flash(L('Design preview only','معاينة التصميم فقط'))
 if(k==='upload')return $('file').click()
 if(k==='apply'){
@@ -116,7 +119,8 @@ else if(k==='saved0'){candidate=0;view=7}
 else if(k.startsWith('filter')){filter=+k.slice(6);return paint(false)}
 else if(k.startsWith('days')){days=+k.slice(4);return paint(false)}
 else view={new:2,pick:3,gallery:1,train:0,example:5}[k]
-paint()
+paint(!returning)
+if(returning)window.scrollTo(0,galleryY)
 }
 $('screen').onchange=e=>{view=+e.target.value;paint()}
 $('look').onchange=e=>{theme=+e.target.value;paint(false)}
