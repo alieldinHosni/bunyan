@@ -62,7 +62,7 @@ for(const key of ["bar","bells","focus"]){
 }
 
 /* Every Training and plan illustration has an offline daylight exposure. */
-for(const key of ["focus","bar","bells","bench","barbell","hack-squat","dumbbells","pull-up","treadmill"]){
+for(const key of ["focus","bar","bells","bench","barbell","hack-squat","dumbbells","pull-up","treadmill", "calendar"]){
   asset(key);asset(key+"-light");
   assert.ok(read("img/visuals/"+key+"-light.webp").length<120000);
 }

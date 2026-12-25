@@ -171,6 +171,32 @@ async function test(name,fn,o){
 }
 function eq(a,b,msg){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((msg||"")+" expected "+JSON.stringify(b)+", got "+JSON.stringify(a));}
 
+await test("Active program visual check",async page=>{
+  for(const lang of ["en","ar"]){
+    await page.setViewportSize({width:lang==="ar"?360:390,height:844});
+    await page.evaluate(async lang=>{
+      const state=await import("/js/state.js"),{V}=await import("/js/ui/view.js");
+      state.S.prefs.lang=lang;
+      await (await import("/js/i18n/dict.js")).loadArabic();
+      (await import("/js/i18n/exnames.js")).applyLang();
+      V.tab="train";V.train="plan";V.tplan="program";
+      state.split().schedule="cycle";
+      (await import("/js/ui/render.js")).render();window.scrollTo(0,0);
+    },lang);
+    await pause(page,650);
+    const shot=async name=>{if(process.env.PLAN_SHOTS)await page.screenshot({path:"review/"+lang+"-"+name+".png"});};
+    await shot("program");
+    eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"no horizontal overflow");
+    await page.tap(".program-schedule");await pause(page,500);await shot("schedule");
+    const ids=()=>page.$$eval(".program-slots [data-rowid]",els=>els.map(e=>e.dataset.rowid));
+    const before=await ids();
+    if(before.length<2)throw new Error("missing cycle");
+    await page.locator(".program-slots [data-grip]").first().press("ArrowDown");await pause(page,300);
+    eq((await ids())[1],before[0],"move down");
+    await page.tap(".toast-undo");await pause(page,400);eq(await ids(),before,"undo");
+    await page.tap("#sheet .program-slots + .btn");await pause(page,400);
+  }
+});
 await test("backup → restore round trip",async page=>{
   const n=await ev(page,"S.sessions.length");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("backup");});await pause(page);
@@ -438,13 +464,14 @@ await test("Cardio in the plan: on its own rest days, on the calendar, building 
 await test("Cardio sheet: added from My program, shown on the week, taken back with Undo; fits a phone in Arabic; asked in the assessment",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;Object.assign(S.profile,{goal:"lose",days:3,wd:[1,3,5],mins:60});(await import("/js/engine/plan.js")).buildPlan();
     const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="plan";V.tplan="program";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  await page.tap('.program-detail:has(.cpl) summary');await pause(page,300);
   await page.tap("[data-cardioset]");await pause(page,500);await page.tap('#sheet [data-cpmin="5"]');await pause(page,200);
   if(!(await page.$("#sheet .cpl-warn")))throw new Error("over the safe step, and not said");
   await page.tap('#sheet [data-cpname="Cycling"]');await pause(page,200);await page.tap("#sheet [data-cpsave]");await pause(page,500);
   eq(await ev(page,"[S.profile.cardio.mode,S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.cardio).length]"),["days",1]);
   await page.tap(".toast-undo");await pause(page,400);
   eq(await ev(page,"[S.profile.cardio||null,S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.cardio).length]"),[null,0],"Undo");
-  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,500);await page.tap("[data-cardioset]");await pause(page,500);
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,500);if(!await page.isVisible('[data-cardioset]'))await page.tap('.program-detail:has(.cpl) summary');await page.tap("[data-cardioset]");await pause(page,500);
   eq(await page.evaluate(()=>[...document.querySelectorAll("#sheet *")].every(e=>e.getBoundingClientRect().width<=innerWidth)),true);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.asd=A.draftFrom();V.asd.step=A.STEPS.indexOf("cardio");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
   await page.tap('[data-as="cardio|days"]');await pause(page,900);
@@ -877,7 +904,7 @@ await test("Training opens on today with no sections; its program card opens the
   eq(await page.$$eval('#app .tsecs,#app [data-tsec],#app .psecs',a=>a.length),0,"no sections on Training");
   await page.tap('.pgc [data-tplan="program"]');await pause(page,400);
   eq(await ev(page,"[V.tab,V.train,V.tplan]"),["train","plan","program"],"the plan page");
-  if(!(await page.$('.bsched'))||!(await page.$('.drows [data-day]')))throw new Error("My program is not the builder");
+  if(!(await page.$('.program-schedule'))||!(await page.$('.drows [data-day]')))throw new Error("My program is not the builder");
   await page.tap('[data-back]');await pause(page,500);
   eq(await ev(page,"[V.tab,V.train]"),["train","days"],"back to Training");
   await page.tap('.pgc [data-tplan="program"]');await pause(page,400);
@@ -1469,7 +1496,7 @@ await test("Back goes up one level: a day to My program, a template to Programs"
   await page.tap('.drows [data-day]');await pause(page,400);
   eq(await ev(page,"[V.tab,V.train]"),["train","day"]);
   await page.tap('[data-back]');await pause(page,500);
-  eq(await ev(page,"[V.tab,V.train,!!document.querySelector('.bsched')]"),["train","plan",true],"day → My program");
+  eq(await ev(page,"[V.tab,V.train,!!document.querySelector('.program-schedule')]"),["train","plan",true],"day → My program");
   await page.tap('.psecs [data-tplan="programs"]');await pause(page);
   await page.tap('.tprog-card[data-preview]');await pause(page,400);
   eq(await ev(page,"V.train"),"preview");
@@ -2405,7 +2432,8 @@ await test("Back never walks out of the app, even when a screen opens while a ta
 });
 await test("Training import: a coach's PDF becomes a draft — days, week, cues, start weights, a block — edited, then a program",async page=>{
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"timport","a sheet from the icon by the name");
   await page.setInputFiles("#ti_file",new URL("./fixtures/split-sample.pdf",import.meta.url).pathname);
   await page.waitForSelector(".tisum",{timeout:20000});await pause(page,300);
@@ -3432,7 +3460,8 @@ await test("Among powerlifters: the three judged lifts placed against raw compet
 });
 await test("Copy in a program (owner, 4 Nov): a sheet from the icon by the name; text with no program stays in the sheet and says why; read, the draft is a page; Start over opens the sheet again over My program; Back from the draft is My program",async page=>{
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   await page.tap('#sheet [data-tiread]');await pause(page,400);
   eq(await ev(page,"V.sheet"),"timport","nothing pasted: still the sheet");
   await page.fill('#ti_text',"hello there, nothing to read");await page.tap('#sheet [data-tiread]');await pause(page,800);
@@ -3449,7 +3478,8 @@ await test("Copy in a program (owner, 4 Nov): a sheet from the icon by the name;
 });
 await test("Training import: a program pasted as text is read the same way",async page=>{
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   await page.fill("#ti_text","Day 1 — Push\nBench press 4x6-8 @ 80kg, 2 min rest — pause on the chest\nLateral raises 3 x 12-15\n\nPull day\nLat pulldown 3x10\nFace pull 3 × 15 (light)\nPlank 3 x 45s");
   await page.evaluate(()=>document.querySelector("[data-tiread]").click());await pause(page,500);
   const tp=await ev(page,"V.tp");
@@ -4946,6 +4976,7 @@ await test("A plan to another Bunyan user: the program and the meal plan arrive 
   const shape=p=>p.days.map(d=>[d.name,d.wd,d.ex.map(e=>[e.name,e.sets,e.lo,e.hi,e.rest||null,e.note||null,!!e.grp])]);
   const sent=await page.evaluate(async()=>{const st=await import("/js/state.js");return JSON.parse(JSON.stringify(st.split()));});
   await coach(page,"train","program");
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
   await page.tap('[data-shareplan^="p:"]');await pause(page,600);
   eq(await ev(page,"V.sheet"),"sendplan","the share sheet, code ready");
   const msg=await page.$eval('#planc',e=>e.value);
@@ -7869,16 +7900,18 @@ await test("Plan pages (3.36, owner 19 Dec: the pages bounced left and right): o
 await test("Schedule: one card — the choice with icons, then the week it makes: in rotation the days in order and round again, by weekday each day's number on its weekday; the page line names the weekdays alike",async page=>{
   await coach(page,"train","program");
   const n=await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.length");
-  const cy=await page.$$eval('.bsched .bsch-cy li',a=>a.map(l=>l.className));
-  eq([cy.length,cy[cy.length-1]],[n+1,"again"],"in rotation: every day, then round again");
-  eq(await page.$$eval('.bsched .seg-b .seg-i',a=>a.length),2,"both choices carry an icon");
+  await page.tap('.program-schedule');await pause(page,450);
+  const cy=await page.$$eval('.program-slots .drow',a=>a.map(l=>l.dataset.rowid));
+  eq(cy.length,n,"all slots, including rest");
+  eq(await page.$$eval('.program-slots .dgrip',a=>a.length),n,"every row has a handle");
+  eq(await page.$$eval('#sheet .seg-b .seg-i',a=>a.length),2,"both choices carry an icon");
   await page.tap('[data-sched="week"]');await pause(page,400);
   const wk=await page.evaluate(async()=>{const st=await import("/js/state.js"),sc=await import("/js/engine/schedule.js");
     const p=st.S.programs.find(x=>x.id===st.S.activeProgram);
     const want=sc.weekOrder().map(w=>p.days.map((d,i)=>(d.wd||[]).indexOf(w)>=0?String(i+1):"").join(""));
     const got=[...document.querySelectorAll('.bsched .bsch-wk li')].map(l=>[...l.querySelectorAll("b i")].map(i=>i.textContent).join(""));
     const pinned=[...new Set(p.days.flatMap(d=>d.wd||[]))].sort((a,b)=>sc.weekOrder().indexOf(a)-sc.weekOrder().indexOf(b));
-    return {want,got,line:document.querySelector("#app .dsub").textContent,names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
+    return {want,got,line:document.querySelector("#app .program-schedule .dsub").textContent,names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
   eq(wk.got,wk.want,"each weekday shows the numbers of the days on it");
   eq(wk.line.split(", ").sort(),wk.names.split(", ").sort(),"the page line names every weekday the same way, in full (it said “Mon, Wednesday, Saturday”)");
   await page.tap('.bsched li .bsch-t');await pause(page,300);
@@ -8397,7 +8430,8 @@ await test("Copy in: a plan another Bunyan user shared works in Food's Copy in a
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psec [data-timport]',a=>a.length),0,"Programs has no Copy in tile: it is the icon on My program");
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   eq(await ev(page,"[V.sheet,document.querySelector('#sheet h2').textContent]"),["timport","Copy in a program"],"Training's too, as a sheet");
   await page.fill('#ti_text',msg);await page.tap('[data-tiread]');await pause(page,800);
   eq(await ev(page,"[V.sheet,!!(V.sd&&V.sd.got&&V.sd.got.program)]"),["recvplan",true],"the program in it, ready to add");
@@ -8409,14 +8443,16 @@ await test("My program: switch and share are icons by the name, Workout settings
   await page.evaluate(async()=>{const st=await import("/js/state.js"),sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");
     st.S.block={start:sc.weekStartOf(U.today())};st.saveDB();});
   await coach(page,"train","program");
-  eq(await page.evaluate(()=>[!!document.querySelector('.bname-a [data-tplan="programs"]'),!!document.querySelector('.bname-a [data-shareplan^="p:"]'),
-    !!document.querySelector('.dhead .dhead-a[data-sheet="set_training"]'),!document.querySelector('#app .plset'),[...document.querySelectorAll('.bname-a .icobtn')].map(b=>Object.keys(b.dataset)[0]).join()]),
-    [true,true,true,true,"tplan,timport,shareplan"],"icons (switch, copy in, share), the gear, and no settings list here");
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  eq(await page.evaluate(()=>[!!document.querySelector('.plan-options [data-tplan="programs"]'),!!document.querySelector('.plan-options [data-shareplan^="p:"]'),
+    !!document.querySelector('.plan-options [data-sheet="set_training"]'),!document.querySelector('#app .plset'),[...document.querySelectorAll('.plan-options .item')].map(b=>Object.keys(b.dataset)[0]).join()]),
+    [true,true,true,true,"tplan,timport,shareplan,sheet"],"icons (switch, copy in, share), the gear, and no settings list here");
   eq(await page.evaluate(()=>{const p=document.querySelector('#app .psec'),b=p.querySelector('.blk');return !!b&&b===p.lastElementChild;}),true,"the block is last");
-  await page.tap('.dhead-a');await pause(page,500);
+  await page.tap('.plan-options [data-sheet=set_training]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"set_training","the gear opens Workout settings");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
-  await page.tap('.bname-a [data-tplan="programs"]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-tplan="programs"]');await pause(page,500);
   eq(await ev(page,"V.tplan"),"programs","the arrows open Programs & exercises");
 });
 await test("Your meal plan: cards with what the day comes to; a food is one tap — change the amount, remove it, or swap it for one of similar nutrition, sized to the same calories and within the diet; Undo puts it back",async page=>{
@@ -9246,7 +9282,7 @@ await test("Plan tabs, swiped (owner, 25 Nov): what was on the screen does not g
   await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(200);y=await Y();
   await drag(60,y,330,y+5);await page.waitForTimeout(80);
   eq(await ev(page,"V.tplan"),"program","swiped back");
-  eq(await page.$eval("#app .bsch-wk,#app .bsch-cy",w=>w.getAnimations().every(a=>a.playState==="finished")),true,"the weekdays are not faded in again on landing: their fade is finished");
+  eq(await page.$eval("#app .program-schedule",w=>w.getAnimations().every(a=>a.playState==="finished")),true,"the weekdays are not faded in again on landing: their fade is finished");
   /* nothing on the landed page starts over afterwards (owner: "waits a second then flashes"):
      sampled every frame for 1.5 s, no entrance runs on it, only the drawings' draw-in */
   const late=await page.evaluate(()=>new Promise(r=>{const seen=new Set(),t0=performance.now();(function f(){

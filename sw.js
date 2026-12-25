@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v407";
+const CACHE = "bunyan-v408";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -23,6 +23,7 @@ const FILES = ["./", "./index.html", "./manifest.webmanifest",
                "./img/visuals/barbell-light.webp",
                "./img/visuals/bells-light.webp",
                "./img/visuals/bench-light.webp",
+               "./img/visuals/calendar-light.webp",
                "./img/visuals/dumbbells-light.webp",
                "./img/visuals/focus-light.webp",
                "./img/visuals/hack-squat-light.webp",
@@ -34,7 +35,7 @@ const FILES = ["./", "./index.html", "./manifest.webmanifest",
                "./img/visuals/hack-squat.webp",
                "./img/visuals/pull-up.webp",
                "./img/visuals/treadmill.webp",
-               "./mark.png", "./intro.jpg", "./img/visuals/focus.webp", "./img/visuals/bar.webp", "./img/visuals/bells.webp", "./img/page-home.jpg", "./img/page-training.jpg", "./img/page-workout.jpg", "./img/page-warmup.jpg", "./img/page-food.jpg", "./img/page-coach.jpg", "./img/page-progress.jpg", "./img/page-profile.jpg",
+               "./mark.png", "./intro.jpg", "./img/visuals/calendar.webp", "./img/visuals/focus.webp", "./img/visuals/bar.webp", "./img/visuals/bells.webp", "./img/page-home.jpg", "./img/page-training.jpg", "./img/page-workout.jpg", "./img/page-warmup.jpg", "./img/page-food.jpg", "./img/page-coach.jpg", "./img/page-progress.jpg", "./img/page-profile.jpg",
                /* The design's typefaces. Precached because the app draws its whole
                   identity from them — offline without the fonts falls back to system
                   type. (The icons are drawn from the stylesheet itself now, so there

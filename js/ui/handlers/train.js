@@ -222,7 +222,7 @@ function register(){
     if(fs.k.indexOf(D.foodnote)<0)fs.k.push(D.foodnote);S.prefs.foodSeen=fs;saveDB();
     resetNav();V.tab="food";V.fdate=null;V.train="days";render();window.scrollTo(0,0);return;});
   key("train",function(D){if(V.sheet)closeSheet();pushNav();V.tab="train";V.train=D.train;render();window.scrollTo(0,0);return;});
-  key("day",function(D){pushNav();V.dayId=D.day;V.train="day";render();return;});
+  key("day",function(D){if(V.sheet==="planschedule")closeSheet();pushNav();V.dayId=D.day;V.train="day";render();return;});
   /* A template asks whether to start on it now (the default) or only add your copy
      to My programs; one of yours asks only whether to switch. */
   key("adopt",function(D){
@@ -255,7 +255,7 @@ function register(){
   /* Weekdays or rotation. Moving to weekdays pins each training day to the weekday it
      is usually trained on (or an even spread); moving back keeps the order. */
   key("sched",function(D){var sc=editSplit(builderId());if(!sc||sc.schedule===D.sched)return;
-    sc.schedule=D.sched==="week"?"week":"cycle";
+    V.wdPick=null;sc.schedule=D.sched==="week"?"week":"cycle";
     if(sc.schedule==="week"){toWeekdays(sc);}
     saveDB();render();
     toast(t(sc.schedule==="week"?"Scheduled by weekday. Tap the weekdays under each day to change them.":"Scheduled in rotation: the next day comes up whenever you train."));return;});

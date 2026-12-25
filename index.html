@@ -7643,6 +7643,45 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 #app .training-actions .htile-k,#app .training-actions .ttile{color:var(--text);font:inherit;font-size:13px;font-weight:600;text-transform:none;letter-spacing:normal;margin:0}
 .training-actions :is(.htile-v,.htile-s,.htile-met){display:none}
 .training-row .ico{margin-inline-start:auto;color:var(--sub)}
+
+/* The active plan uses the program's actual muscle groups. */
+.program-title{display:block;margin-block:var(--s4)}
+.program-title .dname,.program-schedule{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:var(--hit);padding:0;text-align:start;background:none;color:var(--text);border:0;gap:var(--s3)}
+.program-title .bname-t{font-size:30px;white-space:normal;overflow-wrap:anywhere}
+.program-schedule{border-top:1px solid var(--border);min-height:56px;font-size:15px}
+.program-schedule b,.program-days .day-label{color:var(--strong);flex:none}
+.program-schedule .dsub{margin:0;white-space:normal;overflow-wrap:anywhere}
+.program-days .bkday{border-radius:var(--r4);background:radial-gradient(ellipse at center, var(--accentSoft),transparent 75%) right center/44% 100% no-repeat,var(--raised);border:0}
+[dir=rtl] .program-days .bkday{background-position:left center}
+.program-days .dmain{padding:var(--s3) var(--s4);gap:var(--s2);min-height:124px}
+.program-days .day-label{font-size:13px;font-weight:700}
+.program-days .drow-n{font-size:21px;margin-block:var(--s1)}
+.program-days :is(.drow-n,.drow-m,.drow-s,.dgoal){white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;overflow:visible}
+.program-days .pfig{flex:none;gap:0}
+.program-days .pfig .bmap.pfig-b{width:clamp(40px,13vw,60px);height:auto;aspect-ratio:1/2}
+.program-days .pfig .bmap.pfig-h{width:clamp(36px,11vw,52px);height:auto}
+.program-days .ico-chev{display:none}
+.program-days+.dadd,.program-detail summary{min-height:52px;display:flex;align-items:center;gap:var(--s3);font-weight:650;font-size:16px;cursor:pointer;color:var(--text);background:none;border:0;padding:0;justify-content:flex-start}
+.program-detail summary::-webkit-details-marker{display:none}
+.program-detail summary:after{content:"";margin-inline-start:auto;width:8px;height:8px;border-block-end:2px solid var(--sub);border-inline-end:2px solid var(--sub);transform:rotate(-45deg)}
+[dir=rtl] .program-detail summary:after{transform:rotate(45deg)}
+.program-detail[open] summary:after{transform:rotate(45deg)}
+[dir=rtl] .program-detail[open] summary:after{transform:rotate(-45deg)}
+.plan-empty{text-align:center;display:grid;gap:var(--s3);padding-bottom:var(--s6)}
+.plan-empty img{display:block;width:100%;height:auto;mask-image:radial-gradient(ellipse,black 54%,transparent 72%)}
+[data-theme=light] .plan-empty img{mix-blend-mode:multiply}
+[data-palette=red] .plan-empty img{filter:hue-rotate(144deg)}
+[data-palette=mono] .plan-empty img{filter:grayscale(1)}
+[dir=rtl] .plan-empty img{transform:scaleX(-1)}
+.plan-empty button:not(.btn){min-height:var(--hit);color:var(--strong);background:none;border:0;font-size:16px;font-weight:600}
+.plan-empty p{margin:0 0 var(--s4);color:var(--sub)}
+.program-slots{gap:0;margin-bottom:var(--s4)}
+.program-slots .drow:not(.lifted){background:none}
+.program-slots .drow{min-height:54px;border-radius:0;border:0;border-bottom:1px solid var(--border)}
+.program-slots .dmain{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.program-slots .slot-index{color:var(--sub);font-size:14px;font-weight:500;min-width:20%}
+.program-slots .dgrip,.program-slots .ico-edit{color:var(--strong)}
+.program-slots .dgrip{min-height:var(--hit)}
 </style>
 </head>
 <body>

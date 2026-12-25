@@ -5,7 +5,7 @@
 import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
-var AR={"Tap My program to edit your days, switch programs or browse exercises.":"اضغط على برنامجي لتعديل الأيام أو تغيير البرنامج أو تصفّح التمارين.","Add session":"أضف حصة","Preview workout":"عرض التمارين","Planned too, not logged: {d}": "كان مخططًا أيضًا ولم تسجّله: {d}",
+var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات البرنامج","Drag the handles to reorder days.":"اسحب من الخطوط لتغيير ترتيب الأيام.","Add a training day":"أضف يوم تدريب","Choose a program or build your own.":"اختر برنامجًا جاهزًا أو صمّم برنامجك.","Browse programs":"تصفّح البرامج","Edit schedule":"تعديل الجدول","Muscle coverage":"توزيع التمارين على العضلات","Open the menu to switch, import or share a program and change workout settings.":"افتح القائمة لتغيير البرنامج أو استيراده أو مشاركته وتعديل إعدادات التمرين.","Drag a day to move it, fill a rest day or assign weekdays.":"اسحب اليوم لنقله، أو أضف تمرينًا ليوم راحة، أو حدّد أيام الأسبوع.","Tap My program to edit your days, switch programs or browse exercises.":"اضغط على برنامجي لتعديل الأيام أو تغيير البرنامج أو تصفّح التمارين.","Add session":"أضف حصة","Preview workout":"عرض التمارين","Planned too, not logged: {d}": "كان مخططًا أيضًا ولم تسجّله: {d}",
 "logged": "مسجّل",
 "Log what you did": "سجّل ما عملته",
 "Add another to this day": "أضف غيره لهذا اليوم",
