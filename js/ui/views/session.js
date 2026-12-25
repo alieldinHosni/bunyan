@@ -14,13 +14,12 @@ import {actInfo, actKcal, actRate, INTENSITY, intensityOf, isActivity} from "../
 import {S} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {esc, fmtN, num, shortd} from "../../util.js";
-import {ex_isTimed, stepperInput, V} from "../view.js";
+import {ex_isTimed, V} from "../view.js";
 import {vWarm, warmShown} from "./warmup.js";
 import {glyph} from "../glyphs.js";
-import {restLabel, restOf} from "../lstats.js";
 import {hapOn, hb} from "../haptic.js";
 import {visualOf} from "../../data/gearart.js";
-import {listOn, strip, vList} from "../worklist.js";
+import {listOn, vList} from "../worklist.js";
 
 /* ============================================================ SESSION
    Execution surface, not an editor. vDay() prescribes the work; this screen only
@@ -135,43 +134,10 @@ function rowPlan(e){
   return out;}
 /* The working sets of an exercise, planned and done. */
 function workCount(plan){return plan.filter(function(r){return !r.wu;}).length;}
-/* What is next: the next exercise, one tap to go there, under the set list where the eye
-   goes after the last set (WP-3). Inside a superset it is the next one in the round. */
-function nextLine(a,run){
-  var nxI=run&&run.length>1?groupNext(a.entries,V.logIdx):null;
-  if(nxI===null||nxI===V.logIdx)nxI=V.logIdx<a.entries.length-1?V.logIdx+1:null;
-  if(nxI===null)return "";
-  var nxE=a.entries[nxI],nxG=groupLabel(a.entries,nxI);
-  return '<button class="wexl-nx" data-jump="'+nxI+'"><span class="wexl-nk">'+t("Next")+'</span>'
-    +'<b>'+(nxG?esc(nxG)+' · ':'')+esc(exName(nxE.name))+'</b>'+IC.chev+'</button>';}
 /* "6–10 reps", "40–60 s", "max": the reps half of the dose, for the set line. */
 /* The prescribed tempo, carried to the exercise sheet so its figure performs it
    (js/ui/mannequin.js fig3dHtml tempo). */
 function exTempoAttr(e){var m=e.planned&&e.planned.tempo&&String(e.planned.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);return m?' data-tempo="'+m[0]+'"':"";}
-/* The dose as one line on the stage (WP-3; it was three chips, each with its own info
-   icon): "12–20 reps · leave 3 · tempo 4-2-1-1". A tap on it opens what reserve and tempo
-   mean (sheets.js explain, k "dose"). */
-/* The dose as three figures, each with its word under it (owner, 22 Dec: the line with
-   its drawn reserve and tempo "looks like too much"): the reps, how many to leave, the
-   tempo. Quiet: no glyphs, no underlines; a tap on the row explains reserve and tempo.
-   In the markup the word comes first where the phrase reads that way ("leave 3",
-   "tempo 4-2-1-1"), so a screen reader says it as a phrase; CSS puts the figure on top. */
-function doseLine(e,timed){
-  var p=e.planned||{},c=[];
-  if(p.amrap)c.push('<span class="dzv"><b>'+esc(t("As many as you can"))+'</b></span>');
-  else if(p.lo||p.hi){var r=p.lo+(p.hi&&p.hi!==p.lo?"–"+p.hi:"");
-    c.push('<span class="dzv"><b class="num">'+r+'</b> <span class="dzk">'+esc(timed?t("s"):t("reps"))+(p.side?" "+esc(t("/ side")):"")+'</span></span>');}
-  var rir=p.rir!=null&&!timed;
-  if(rir){var lv=esc(t("leave {n}")).split("{n}");
-    c.push('<span class="dzv up"><span class="dzk">'+lv[0].trim()+'</span> <b class="num">'+num(p.rir)+'</b>'+(lv[1]&&lv[1].trim()?' <span class="dzk">'+lv[1].trim()+'</span>':'')+'</span>');}
-  /* The tempo is read left to right in both languages (down, hold, up, hold): kept as
-     one left-to-right run, or Arabic shows 4-2-1-1 as 1-1-2-4. */
-  var tm=p.tempo&&!timed&&String(p.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);
-  if(tm){var tw=esc(t("tempo {t}")).split("{t}");
-    c.push('<span class="dzv up"><span class="dzk">'+tw[0].trim()+'</span> <b class="num" dir="ltr">'+tm[0]+'</b></span>');}
-  if(!c.length)return "";
-  var what=c.join("");
-  return rir||tm?'<button class="stg-dose stg-dose2" data-explain="dose">'+what+'</button>':'<p class="stg-dose stg-dose2">'+what+'</p>';}
 /* Which side of the body, and which half of it, shows a muscle best. */
 var MFRAME={Chest:["f","upper"],Back:["b","upper"],Shoulders:["f","upper"],Biceps:["f","upper"],Triceps:["b","upper"],
   Forearms:["f","upper"],Core:["f","upper"],Quads:["f","legs"],Hamstrings:["b","legs"],Glutes:["b","legs"],
@@ -229,13 +195,6 @@ function vRestBand(){
 /* A number box as wide as its figure, so its unit sits beside it (fields.js keeps it so
    while typing). */
 function chW(v){return 'width:'+(Math.max(1,String(v).length)+0.4)+'ch';}
-/* An exercise's rest and a barbell's plates: a tap each to change, in both views. */
-function restChip(e){
-  return !S.prefs.autorest||(S.active&&S.active.past)?'':'<button class="rchip" data-sheet="rest" aria-label="'+esc(t("Rest timer")+": "+restLabel(restOf(e)))+'">'+glyph("clock")+'<span class="num" dir="ltr">'+esc(restLabel(restOf(e)))+'</span></button>';}
-function platesBtn(e,row,timed){
-  if(timed||row.wu||!isBarbell(e.name)||!(barKg()>0))return "";
-  var pl=plateLine(V.draft.w);
-  return '<button class="sc-pl" id="scPl" data-plates="1" aria-label="'+esc(t("Plates"))+'"'+(pl?'':' hidden')+'>'+pl+'</button>';}
 /* A health condition's cue on every working set (engine/conditions.js): how to breathe,
    and to get up slowly. Quiet, one line; both views of the workout say it. */
 function condCue(row){
@@ -384,40 +343,23 @@ function exFlags(e){
     h+='<button class="linkbtn exalt" data-k="exalt" data-swapalt="1">'+esc(t(e.altWhy==="gear"?"Don't have the kit?":"Or"))+' '+esc(exName(e.alt))+'</button>';
   return h;}
 
-function sessHead(a,clock,list){
-  /* --- the header: the only glass on this screen. The bar says how much is done, so
-     the count of sets logged and the hidden-rest bar are gone. --- */
-  var h='<div class="sess"><div class="ss-top"><div class="ss-row">'
-   /* Down, not close (owner, 19 Dec, with the other app's workout): the workout is put
-      away, saved and still running, and the bar over the other tabs brings it back. Finish
-      is its own button; Discard is in ⋯. The phone's back gesture still asks (navGuard). */
-   +'<button class="ss-back ss-min" data-sessmin="1" aria-label="'+t("Minimise workout")+'">'+glyph("chev","ss-down")+'</button>'
-   /* The title opens today's exercises as a list: the overview, and a way to go
-      straight to any of them; the clock beside the day's name. */
-   +'<button class="ss-title" data-exlist="1" aria-haspopup="dialog" aria-label="'+t("Today's exercises")+'">'
-   +'<span class="ss-name">'+esc(planName(a.dayName))
-   /* A stopped clock with nothing to explain it reads as a bug, so the paused state
-      says so rather than just freezing. Logged afterwards: the day it is for. */
-   +(a.past?' · <span class="ss-past">'+esc(shortd(a.date))+'</span>'
-     :(list?'':' · <span class="num" id="sessClock" dir="ltr">'+mmss(clock.ms/1000)+'</span>')+'<span class="ss-paused" id="sessPaused"'+(clock.paused?'':' hidden')+'> '+t("Paused")+'</span>')+'</span>'
-   +'<span class="ss-meta">'+(!a.entries.length?esc(t("No exercises yet")):'<span class="ss-mw">'+t("Exercise")+' </span><span class="num">'+(V.logIdx+1)+'</span> '+t("of")
-   +' <span class="num">'+a.entries.length+'</span>')+IC.down+'</span></button>'
-   +'<button class="ss-fin" data-sessfinish="1">'+t("Finish")+'</button>'
-   +'<button class="ss-more" data-sessmore="1" aria-label="'+t("More")+'">'+IC.more+'</button>'
-   /* One segment an exercise, filling as its sets are done, the one on show marked: where
-      you are in the day at a glance (owner, 6 Nov). */
-   +'</div><div class="ss-bar ss-segs" aria-hidden="true">'+a.entries.map(function(x,i){var rr=rowsFor(x),dd=Math.min(rr,x.sets.length);
-     return '<i class="'+(i===V.logIdx?'on':dd>=rr&&rr?'done':'')+'"><b style="width:'+(rr?Math.round(dd/rr*100):0)+'%"></b></i>';}).join("")+'</div>'+(list?strip(a,{rowPlan:rowPlan,mmss:mmss,clock:clock}):'')+'</div>';
-  return h;}
 /* What the list view (js/ui/worklist.js) draws with, so both views say the same things. */
 function listKit(a,e){
   var run=e?groupRun(a.entries,V.logIdx):[];
-  return {rowPlan:rowPlan,rowsFor:rowsFor,groupLabel:groupLabel,doseLine:doseLine,restChip:restChip,plates:platesBtn,cue:condCue,
-    rpeAsk:vRpeAsk,logControl:vLogControl,tempo:exTempoAttr,flags:exFlags,kind:kindOfSet,
-    notes:function(x,row,o){return exNotes(x,row,prevPerf(x.name),o.timed||o.loaded);},
-    next:function(){var n=nextLine(a,run);return n?'<div class="wexl-nxw" data-k="next">'+n+'</div>':'';},
-    actBody:function(){var rows=rowsFor(e);return actBody(a,e,rows,e.sets.length<rows?e.sets.length:-1);},
-    top:function(){return dayTop(a,a.entries.reduce(function(n,x){return n+x.sets.length;},0));},
+  return {rowPlan:rowPlan,rowsFor:rowsFor,groupLabel:groupLabel,cue:condCue,mmss:mmss,clock:sessionClock(a),
+    rpeAsk:vRpeAsk,logControl:vLogControl,tempo:exTempoAttr,kind:kindOfSet,
+    ask:function(x){return isActivity(x.name)?esc(tm(muscleOfEntry(x)).trim()):askedLine(x);},
+    notes:function(x){return focusNotes(a,x,isActivity(x.name)?null:curRow(x));},
+    /* The bar with its plates, as the one-exercise view draws it. */
+    plates:function(x,timed){
+      if(timed||!isBarbell(x.name)||!(barKg()>0))return "";
+      var ph=plateDraw(V.draft.w);
+      return '<button class="fw-pl" id="scPl" data-draw="1" data-plates="1" aria-label="'+esc(plateWords(V.draft.w))+'"'+(ph?'':' hidden')+'>'+ph+'</button>';},
+    figure:function(){return bodyView({},"f","top","","fw-fig");},
+    actBody:function(){var on=e.sets.length<rowsFor(e);return (on?focusNums(e,{act:1})
+      +'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+actLine()+IC.down+'</button>':'')
+      +(e.sets.length?focusSets(e,null,on?e.sets.length:-1,true):'')
+      +(on?hb('<button class="log" data-logact="1"><span>'+t("Log")+'</span><span class="log-c" aria-hidden="true">'+IC.check+'</span></button>'):'');},
     rest:function(){return restOn()?vRestBand():'';}};}
 /* A carry is timed but loaded: it keeps the weight and counts seconds. */
 function kindOfSet(e){var loaded=ex_isTimed(e)&&LOADED.test(e.name);return {loaded:loaded,timed:ex_isTimed(e)&&!loaded};}
@@ -429,7 +371,7 @@ function vLogger(){
   var e=a.entries[V.logIdx];
   if(!e){V.logIdx=0;e=a.entries[0];}
   var list=listOn(a);
-  if(!e)return sessHead(a,sessionClock(a),true)+vList(a,listKit(a,null))+'</div>';
+  if(!e)return focusHead(a,sessionClock(a),false)+vList(a,listKit(a,null))+'</div>';
   var kd=kindOfSet(e),loaded=kd.loaded,timed=kd.timed,rows=rowsFor(e);
   var active=e.sets.length<rows?e.sets.length:-1;
   var run=groupRun(a.entries,V.logIdx);
@@ -437,7 +379,7 @@ function vLogger(){
   var doneAll=a.entries.reduce(function(n,x){return n+x.sets.length;},0);
   var clock=sessionClock(a);
 
-  var warm=warmShown(a),h=list&&!warm?sessHead(a,clock,true):focusHead(a,clock,warm);
+  var warm=warmShown(a),h=focusHead(a,clock,warm);
   /* The warm-up routine comes first, in place of the first exercise, until it is done
      or skipped (js/ui/views/warmup.js). */
   if(warm)return h+vWarm(a)+'</div>';
@@ -575,21 +517,22 @@ function setTools(i,done){
 function actSheet(){
   var a=S.active,e=a&&a.entries[V.logIdx];if(!e||!isActivity(e.name))return "";
   return '<h2>'+esc(exName(e.name))+'</h2><div class="fw-act">'+actFields(e,num(V.draft.min)||30)+'</div><button class="btn" data-close="1">'+t("Done")+'</button>';}
+/* What is asked of an exercise today, in one line. */
+function askedLine(e,row){
+  var p=e.planned||{},kd=kindOfSet(e),s=[row&&row.wu?esc(t("Warm-up")):p.amrap?esc(t("As many as you can"))
+    :p.lo||p.hi?'<bdi class="num" dir="ltr">'+p.lo+(p.hi&&p.hi!==p.lo?"–"+p.hi:"")+'</bdi> '+esc(kd.timed||kd.loaded?t("s"):t("reps")):""];
+  if(p.side||isUnilateral(e.name))s.push(esc(t("Each side")));
+  if(inDeload())s.push(esc(t("Lighter week")));
+  return s.filter(Boolean).join(" · ");}
+/* And of a cardio bout, as it will be logged. */
+function actLine(){
+  return esc(t(intensityOf(V.draft.rpe||6)[1]))+(num(V.draft.km)?' · <span class="num">'+V.draft.km+'</span> km':'')+(num(V.draft.hr)?' · <span class="num">'+num(V.draft.hr)+'</span> bpm':'');}
 function vFocus(a,e,o){
   var act=o.act,plan=act?null:rowPlan(e),row=!act&&o.active>=0?plan[o.active]:null;
   var pair=o.run.length>1,name=exName(e.name),p=e.planned||{},resting=!act&&restOn(),todo=act?o.active>=0:!!row;
   /* What is asked, in one quiet line, with only what changes it today. */
   var s;
-  if(act){
-    s=[esc(t(intensityOf(V.draft.rpe||6)[1]))];
-    if(num(V.draft.km))s.push('<span class="num">'+V.draft.km+'</span> km');
-    if(num(V.draft.hr))s.push('<span class="num">'+num(V.draft.hr)+'</span> bpm');}
-  else{
-    s=[row&&row.wu?esc(t("Warm-up")):p.amrap?esc(t("As many as you can"))
-      :p.lo||p.hi?'<bdi class="num" dir="ltr">'+p.lo+(p.hi&&p.hi!==p.lo?"–"+p.hi:"")+'</bdi> '+esc(o.timed||o.loaded?t("s"):t("reps")):""];
-    if(p.side||isUnilateral(e.name))s.push(esc(t("Each side")));
-    if(inDeload())s.push(esc(t("Lighter week")));}
-  s=s.filter(Boolean).join(" · ");
+  s=act?actLine():askedLine(e,row);
   var n=focusNotes(a,e,row),two=name.length>21;
   var CR=!row||row.wu?null:rulesFor(S.profile),cue=CR&&(CR.steady||CR.slowStand)?t(CR.steady?"Breathe out on the effort":"Stand up slowly"):"";
   var rpe=act?"":vRpeAsk(e,plan?workCount(plan):0);
@@ -610,11 +553,9 @@ function vFocus(a,e,o){
 /* ---- cardio, sports, classes ----------------------------------------------------
    Logged as what they are: how long, how far where that means anything, how hard.
    Calories come from the activity's MET and the latest weigh-in. */
-var TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 /* "8 × 30s / 90s" */
 function ivText(iv){return iv&&iv.n?iv.n+' \u00d7 '+iv.on+'s'+(iv.off?' / '+iv.off+'s':''):"";}
-/* Everything about a bout but its minutes: the list shows it in place, the one-exercise view
-   in a sheet (actSheet). */
+/* Everything about a bout but its minutes, in a sheet from either view (actSheet). */
 function actFields(e,mins){
   var info=actInfo(e.name),kg=lastWeight()||0,rpe=V.draft.rpe||6,cur=intensityOf(rpe)[0];
   return (info.dist?'<div class="act-lbl">'+t("Distance")+' <i>'+t("optional")+'</i></div>'
@@ -636,34 +577,6 @@ function actFields(e,mins){
      +'</div>'
      +(kg?'<div class="act-kcal"><span>'+t("Estimated burn")+'</span><b id="actKcal">'+fmtN(actKcal(e.name,mins,rpe,kg))+tu(" kcal")+'</b></div>'
         :'<p class="act-note">'+t("Log a weigh-in and Bunyan estimates the calories burned.")+'</p>');}
-function actBody(a,e,rows,active){
-  var info=actInfo(e.name),last=V.logIdx>=a.entries.length-1;
-  var h='<div class="act-tags"><span class="etag">'+(info.dist?t("Time and distance"):t("Time and effort"))+'</span></div>';
-  h+='<section class="setcard actcard">';
-  if(active>=0){
-    var mins=num(V.draft.min)||30;
-    h+='<div class="setcard-h"><h2>'+t("Log activity")+'</h2>'
-     +(e.sets.length?'<span class="setcard-c">'+t("Bout")+' '+(e.sets.length+1)+'</span>':'')+'</div>'
-     +'<div class="act-lbl">'+t("Duration")+'</div>'
-     +stepperInput("min",mins,5,t("min"))
-     +actFields(e,mins)
-     +'<button class="btn act-log" data-logact="1">'+TICK+t("Log activity")+'</button>';
-  }
-  if(e.sets.length){
-    h+='<div class="act-done">';
-    e.sets.forEach(function(st,i){
-      h+='<div class="act-row'+(V.fresh===i?' fresh':'')+'" data-k="act:'+i+'"><span class="act-ok" aria-hidden="true">'+TICK+'</span>'
-       +'<span class="act-t"><b>'+num(st.min)+' '+t("min")+(num(st.km)?' · '+st.km+' km':'')
-         +(actRate(e.name,num(st.min),num(st.km))?' · '+actRate(e.name,num(st.min),num(st.km)):'')+'</b>'
-       +'<span>'+t(intensityOf(st.rpe||6)[1])+(st.iv?' · '+ivText(st.iv):'')+(num(st.hr)?' · '+num(st.hr)+' bpm':'')+(st.kcal?' · '+fmtN(st.kcal)+tu(" kcal")+'':'')+'</span></span>'
-       +'<button class="delset" data-delset="'+i+'" aria-label="'+t("Delete")+' '+(i+1)+'">✕</button></div>';});
-    h+='</div>';
-    if(active<0)h+='<div class="addrow"><button class="addset2" data-addrow="1"><span aria-hidden="true">+</span>'+t("Add another bout")+'</button></div>';
-  }
-  h+='</section>';
-  if(active<0)h+=hb('<button class="btn ss-next" data-nextex="1">'+(last?t("Finish workout"):t("Next exercise"))+'</button>');
-  return h;}
-
 /* What to hang on each side of the bar. Greedy from the heaviest plate down, which is
    how anyone actually loads one. Returns null when the target cannot be made from the
    plates on hand, because a wrong answer here is worse than no answer. */

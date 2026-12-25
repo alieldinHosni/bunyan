@@ -150,7 +150,6 @@
 <link rel="modulepreload" href="./js/data/extra.js">
 <link rel="modulepreload" href="./js/data/movement.js">
 <link rel="modulepreload" href="./js/engine/lifts.js">
-<link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/engine/inbody.js">
 <link rel="modulepreload" href="./js/engine/retarget.js">
 <link rel="modulepreload" href="./js/engine/logfix.js">
@@ -206,6 +205,7 @@
 <link rel="modulepreload" href="./js/coach/autoreg.js">
 <link rel="modulepreload" href="./js/ui/settings.js">
 <link rel="modulepreload" href="./js/ui/newex.js">
+<link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/coach/energy.js">
 <link rel="modulepreload" href="./js/knowledge/cardio.js">
 <link rel="modulepreload" href="./js/coach/fatigue.js">
@@ -4416,11 +4416,6 @@ p.stg-dose{text-decoration:none;min-height:0}
 .stg-b{display:flex;gap:var(--s2);margin-top:auto}
 /* The dose as three figures with their words under them (3.60, owner 22 Dec: the drawn
    line "looks like too much"). */
-.stg-dose2{display:flex;gap:var(--s5);align-items:flex-start;text-decoration:none;padding:var(--s1) 0}
-.stg-dose2 .dzv{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.15}
-.stg-dose2 .dzv.up{flex-direction:column-reverse;justify-content:flex-end}
-.stg-dose2 .dzv b{font-size:17px;color:var(--text);font-weight:700}
-.stg-dose2 .dzk{font-size:12px;color:var(--dim)}
 /* What it works: the figure at the stage's top end, beside the name and the set, the
    main muscle lit; the dose line keeps the full width under it. */
 .wexl.stg.stg-solo:has(.stg-mu){position:relative}
@@ -4428,7 +4423,6 @@ p.stg-dose{text-decoration:none;min-height:0}
 .stg-mu{position:absolute;inset-inline-end:0;top:0;width:56px;height:56px;pointer-events:none}
 .stg-mu .bmap{width:56px;height:56px;display:block}
 /* Next, under the set list. */
-.wexl-nxw .wexl-nx{margin:0;width:100%}
 .sess .sl-note{margin:0;color:var(--sub);font-size:14px;line-height:1.45}
 .sess .sl-note b{color:var(--text)}
 .sess .sl-note .sc-cue{font-style:italic}
@@ -4623,12 +4617,8 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 
 /* NextExercise: secondary, one row. */
 /* Next, under the exercise's name: one quiet line, always in view. */
-.wexl-nx{grid-column:1/-1;display:flex;align-items:center;gap:var(--s2);max-width:100%;min-height:var(--hit);margin:calc(var(--s1) * -1) 0 0;padding:0;
-  border:0;background:none;color:var(--sub);font:inherit;font-size:14px;text-align:start;cursor:pointer}
 .wexl-nk{flex:none;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 [dir="rtl"] .wexl-nk{letter-spacing:0;font-size:12.5px}
-.wexl-nx b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:var(--text)}
-.wexl-nx .gl,.wexl-nx svg{flex:none;width:16px;height:16px;color:var(--dim)}
 .wu-then{margin:var(--s2) 0 0;font-size:14px;color:var(--sub)}
 .wu-then span{font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
 [dir="rtl"] .wu-then span{letter-spacing:0;font-size:12.5px}
@@ -4713,11 +4703,6 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .sess .rb-arc{stroke:var(--wk-act-bot)}
 /* ---- the workout, streamlined (owner, 6 Nov) ---------------------------------------- */
 /* The day as segments, one an exercise, each filling with its sets. */
-.sess .ss-segs{display:flex;gap:3px;height:4px;background:none;overflow:visible;margin-inline:0}
-.sess .ss-segs i{flex:1;display:block;height:4px;border-radius:var(--rpill);background:var(--bar-track);overflow:hidden}
-.sess .ss-segs i b{display:block;height:100%;border-radius:inherit;background:var(--wk-act-bot);transition:width var(--m-comp) var(--e-standard)}
-.sess .ss-segs i.done b{background:var(--ok)}
-.sess .ss-segs i.on{box-shadow:0 0 0 1px var(--accentHi)}
 /* The dose as chips; the two that need saying, a tap from their words. */
 .dchips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}
 .dchip{display:inline-flex;align-items:center;gap:var(--s1);min-height:32px;padding:0 var(--s3);border-radius:var(--rpill);
@@ -4845,67 +4830,93 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .dbdot.x{width:8px;height:8px;border-radius:0;
   background:linear-gradient(45deg,transparent 40%,var(--danger) 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,var(--danger) 40% 60%,transparent 60%)}
 /* ---- the workout as a list (3.72, js/ui/worklist.js) ----------------------------------
-   Every exercise a card, the one being done open as a table. */
-.sess .vchip{margin-inline-start:auto}
-.sess .rchip .gl{width:18px;height:18px;flex:none}
-.sess .wkl-sum{display:flex;width:100%;margin:var(--s2) 0 0;padding:var(--s1) 0;border:0;background:none;color:var(--text);font:inherit}
-.wkl-sum>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
-.wkl-sum>span+span{border-inline-start:1px solid var(--hair)}
-.wkl-sum small{font-size:12px;color:var(--dim)}
-.wkl-sum b{font-family:var(--display);font-size:17px;font-weight:700}
-.wkl-sum i{font-style:normal;font-size:13px;font-weight:600;color:var(--sub)}
-.sess .wkl{gap:var(--s2);padding-bottom:var(--s5)}
-.wkl-hd{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s1)}
-.wkl-hd h2{font-size:16px;font-weight:700;margin:0}
-.wkl-x{border-radius:var(--r4);padding:var(--s2)}
-.wkl-xh{display:flex;align-items:center;gap:var(--s2)}
+   In the one-exercise view's look (26 Dec): no card round a folded exercise, the one open on
+   one quiet ground, its numbers large, one filled button for the set being done. */
+.sess .wkl{gap:0;padding:var(--s2) 0 calc(var(--s6) + env(safe-area-inset-bottom,0px))}
+.sess .wkl:has(>.wkdock){padding-bottom:calc(var(--s6) * 4 + env(safe-area-inset-bottom,0px))}
+.sess .wkl-sum{display:flex;width:100%;margin:0 0 var(--s4);padding:var(--s2) 0;border:0;background:none;color:var(--text);font:inherit}
+.wkl-s{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.wkl-s b{font-family:var(--display);font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wkl-s i{font-style:normal;line-height:1;font-size:17px;font-weight:600;letter-spacing:0;color:var(--sub)}
+.wkl-s small{font-size:14px;line-height:18px;font-weight:500;color:var(--sub)}
+/* An exercise */
+.wkl-x{position:relative;margin-inline:calc(-1 * var(--s3));padding:var(--s2) var(--s3);border-radius:var(--r5)}
+.wkl-x.open{margin-block:var(--s2);padding-block:var(--s3) var(--s2);background:var(--fw-well)}
+.wkl-xh{display:flex;align-items:center;gap:var(--s3)}
 .wkl-pic{flex:none;width:56px;height:56px;padding:0;border:0;border-radius:var(--r3);overflow:hidden;background:var(--surface)}
-.wkl-go{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 var(--s1);border:0;background:none;color:var(--text);font:inherit;text-align:start}
-.wkl-go b{font-size:16px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.wkl-go small{font-size:13px;color:var(--sub)}
+.wkl-go{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:var(--s1);padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:start}
+.wkl-go b{font-family:var(--display);font-size:18px;font-weight:700;line-height:22px;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+[dir=rtl] .wkl-go b{letter-spacing:0}
+.wkl-go small{display:flex;align-items:center;gap:var(--s2);font-size:14px;line-height:18px;font-weight:500;color:var(--sub)}
+.wkl-x.open .wkl-go small{display:block}
+.wkl-x.fin:not(.open) .wkl-go b{color:var(--sub)}
 .wkl-g{color:var(--accentHi)}
-.wkl-m{flex:none;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--sub)}
-.wkl-m .gl{width:20px;height:20px}
-.wkl-ok{flex:none;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:var(--onOk)}
-.wkl-ok .gl{width:14px;height:14px}
-.sess .wkl-b{gap:var(--s2);padding:var(--s2) var(--s1) var(--s1)}
-.wkl-d{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2)}
-.wkl-d .stg-dose2{gap:var(--s3)}
-.sess .wkl-da .rchip{padding:0 var(--s2)}
-.wkl-da{display:flex;gap:var(--s2);margin-inline-start:auto}
-.wkl-t{margin-inline:calc(-1 * var(--s3))}
-.wkl-r{display:grid;grid-template-columns:28px minmax(0,1fr) 72px 60px var(--hit);align-items:center;gap:var(--s2);min-height:52px;padding-inline:var(--s3)}
-.wkl-t.one .wkl-r{grid-template-columns:28px minmax(0,1fr) 72px var(--hit)}
-@media (max-width:359px){.wkl-r{grid-template-columns:20px minmax(0,1fr) 58px 46px var(--hit);gap:var(--s1)}}
-.wkl-h{min-height:28px;font-size:12px;color:var(--dim)}
+.wkl-dots{display:flex;gap:4px}
+.wkl-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sub) 60%,transparent)}
+.wkl-dots i.did{background:var(--ok);box-shadow:none}
+.wkl-m{flex:none;width:36px;height:var(--hit);display:grid;place-items:center;padding:0;border:0;background:none;color:var(--sub)}
+.wkl-m.pain{color:var(--warning)}
+.wkl-m .gl{width:22px;height:22px}
+.wkl-ok{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:var(--onOk)}
+.wkl-ok .gl{width:16px;height:16px;stroke-width:2.8}
+/* Its sets */
+.sess .wkl-b{gap:0;padding:var(--s2) 0 0}
+.wkl-r{display:grid;grid-template-columns:24px minmax(0,1fr) 84px 64px var(--hit);align-items:center;gap:var(--s2);min-height:56px}
+.wkl-t.one .wkl-r{grid-template-columns:24px minmax(0,1fr) 84px var(--hit)}
+@media (max-width:359px){.wkl-r{grid-template-columns:20px minmax(0,1fr) 70px 52px var(--hit);gap:var(--s1)}}
+.wkl-h{min-height:28px;font-size:13px;font-weight:500;color:var(--sub)}
 .wkl-h span:nth-child(n+3),.wkl-n{text-align:center}
-.wkl-n{font-weight:700;color:var(--sub)}
-.wkl-p{font-size:13px;color:var(--sub);min-width:0}
-.wkl-r>.wkl-p:nth-child(n+3){text-align:center}
-.wkl-r.on{background:var(--wk-now)}
+.wkl-h span:first-child{visibility:hidden}
+.wkl-n{font-size:17px;font-weight:700;color:var(--sub)}
 .wkl-r.on .wkl-n{color:var(--text)}
-.wkl-r.did{background:color-mix(in srgb,var(--ok) 14%,transparent)}
-.sess .wkl-r .wkl-in{width:100%;min-width:0;height:40px;margin:0;padding:0;border:1px solid var(--wk-well-rim);border-radius:var(--r3);background:var(--wk-well);color:var(--text);
-  font-family:var(--display);font-size:17px;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.wkl-p{min-width:0;font-size:14px;color:var(--sub)}
+.wkl-r>.wkl-p:nth-child(n+3){text-align:center}
+.sess .wkl-r .wkl-in{width:100%;min-width:0;height:var(--hit);margin:0;padding:0;border:0;border-radius:var(--rpill);background:none;box-shadow:none;color:var(--text);
+  font-family:var(--display);font-size:22px;font-weight:700;letter-spacing:-.02em;text-align:center;-moz-appearance:textfield;appearance:textfield}
 .sess .wkl-in::-webkit-inner-spin-button,.sess .wkl-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.sess .wkl-in:focus{outline:none;border-color:var(--accent)}
-.sess .wkl-in::placeholder{color:var(--dim);opacity:1;font-weight:600}
-.sess .wkl-r.did .wkl-in{background:none;border-color:transparent}
-.sess .wkl-r.on .wkl-in{border-color:var(--wk-tick)}
-.wkl-r :is(button,label:where(.hap)).wtick{width:36px;height:36px}
-.wkl-r :is(button,label:where(.hap)).wtick::after{content:"";position:absolute;inset:-6px}
-.sess .wkl-r .wtick.go{background:var(--wk-well);border:2px solid var(--wk-tick);color:var(--text)}
+.sess .wkl-r .wkl-in:focus{outline:none;box-shadow:inset 0 0 0 2px var(--accent)}
+.sess .wkl-in::placeholder{color:var(--sub);opacity:1;font-weight:600}
+.sess .wkl-r.on .wkl-in{background:var(--bg);font-size:26px}
+@media (max-width:359px){.sess .wkl-r .wkl-in{font-size:19px}.sess .wkl-r.on .wkl-in{font-size:21px}}
+.wkl-r .wtick{width:32px;height:32px}
+.wkl-r .wtick .gl{width:18px;height:18px;stroke-width:2.8}
+.wkl-r :is(button,label:where(.hap)).wtick::after{content:"";position:absolute;inset:-8px}
+.sess .wkl-r .wtick.off{border:1.5px solid var(--fw-line)}
+.sess .wkl-r .wtick.cur{border:3px solid var(--accent)}
+.sess .wkl-r .wtick.go{width:var(--hit);height:var(--hit);background:var(--accent);border:0;color:var(--onAccent)}
+.wkl-r .wtick.go .gl{width:24px;height:24px}
+.wkl-r .wtick.go::after{inset:-4px}
 .sess .wkl-r.fresh .wtick{animation:setpop var(--m-pop) var(--e-spring)}
 :root.reduced .sess .wkl-r.fresh .wtick,body.noanim .sess .wkl-r.fresh .wtick{animation:none}
-.wkl-rows{display:flex;gap:var(--s2)}
-.wkl-rows button{flex:1;min-height:var(--hit);display:flex;align-items:center;justify-content:center;gap:var(--s1);border:0;border-radius:var(--rpill);background:var(--wk-well);color:var(--text);font:inherit;font-size:14px;font-weight:600}
-.wkl-rows .gl{width:16px;height:16px}
-.sess .wkl-note{margin:0;font-size:12.5px;color:var(--dim)}
-.sess .wkl .sc-pl{margin-top:0}
-.sess .wkl-add{margin:var(--s2) 0 0}
-.wkl-0{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s6) 0;text-align:center}
-.wkl-0 h2{font-size:22px;font-weight:700;margin:0}
-.wkl-0 p{margin:0 0 var(--s2);color:var(--sub)}
+.wkl-rows{display:flex;justify-content:space-between}
+.wkl-rows button{min-height:var(--hit);display:flex;align-items:center;gap:var(--s2);padding:0 var(--s1);border:0;background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600}
+.wkl-rows .off{color:var(--sub)}
+.wkl-rows .gl{width:18px;height:18px;stroke-width:2.2}
+.sess .wkl-note{margin:0 0 var(--s2);font-size:13px;color:var(--sub)}
+.wkl-b .fw-pl{height:56px;margin:var(--s2) 0}
+.wkl-b .fw-pl[hidden]{display:none}
+/* The rest, over the list: one long pill, as the buttons are. */
+.sess.fw .wkl .rb{border:0;border-radius:var(--rpill);padding:var(--s2) var(--s3);background:color-mix(in srgb,var(--accent) 12%,var(--fw-well));box-shadow:var(--e3,none)}
+.sess.fw .wkl .rb.over{background:var(--accent)}
+/* Under them */
+.wkl-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--s3);padding-top:var(--s4)}
+.wkl-end .fs-go{flex:1 0 100%;order:-1;margin:0 0 var(--s2)}
+.wkl-end:has(.fs-go) .wkl-add{margin-inline:auto}
+.sess .wkl :is(.wkl-end,.wkl-0) .tlink{width:auto;min-height:var(--hit);padding:0 var(--s1);border:0;font-size:15px;color:var(--text);text-shadow:none;text-decoration:none}
+.sess .wkl .wkl-end .tlink+.tlink{color:var(--sub)}
+/* Cardio: its minutes, what else there is to say behind one line, one button. */
+.sess.fw .wkl-b .fw-nums.one{padding-top:var(--s2)}
+.sess.fw .wkl-b .fw-s{margin:var(--s4) auto}
+.fw .wkl-b .fw-stp :is(button,label.hap){background:var(--bg)}
+.sess.fw .wkl-b .fw-sets{height:56px;margin:0 0 var(--s3);width:100%}
+/* Nothing in it yet */
+.wkl-0{display:flex;flex-direction:column;align-items:center;gap:0;padding:var(--s5) 0;text-align:center}
+.fw .wkl-0 .fw-fig{flex:none;height:min(264px,32vh)}
+.wkl-0 h2{margin:var(--s5) 0 var(--s2);font-family:var(--display);font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.025em}
+[dir=rtl] .wkl-0 h2{letter-spacing:0}
+.wkl-0 p{margin:0 0 var(--s6);font-size:16px;color:var(--sub);text-wrap:balance}
+.wkl-0 .fs-go{width:100%}
+.wkl-0 .tlink{margin-top:var(--s3)}
 /* The picker's ticked cards (sheets.js exercise, adding to a workout). */
 .pkcard .pkinfo{position:absolute;top:0;inset-inline-start:0;margin:0;color:var(--text)}
 .pkcard .pkinfo svg{width:28px;height:28px;padding:var(--s1);border-radius:50%;background:var(--raised)}
@@ -6726,7 +6737,7 @@ button.pgc{padding:var(--s3) var(--s4)}
 .psecs{margin:0 0 var(--s4)}
 /* One order in both languages, as the dock (exswipe.js): the first tab at the left, the
    next one to its right, where a swipe to the left brings it from. */
-[dir="rtl"] .psecs,[dir="rtl"] .sess .ss-segs{direction:ltr}
+[dir="rtl"] .psecs,[dir="rtl"] .fw-segs{direction:ltr}
 [dir="rtl"] .psecs .seg-ind{transform:translateX(calc(var(--i) * 100%))}
 .psec{min-height:40vh}
 /* A view that opens with a section heading sets it where a card's first line sits, so a
@@ -7467,8 +7478,6 @@ button.smsum{width:100%;font:inherit;color:inherit;text-align:inherit;cursor:poi
 .ls-list li{display:flex;justify-content:space-between;gap:var(--s2);color:var(--sub)}
 .ls-list b{color:var(--text)}
 /* The rest chip beside ⓘ and swap, and its wheel. */
-.sess .rchip{display:inline-flex;align-items:center;gap:var(--s1);height:var(--hit);padding:0 var(--s3);border-radius:var(--rpill);background:var(--wk-well);border:1px solid var(--wk-well-rim);color:var(--text);font:inherit;font-size:14px;font-weight:600}
-.sess .rchip svg{width:18px;height:18px}
 .whl-w{position:relative;height:220px;margin:var(--s2) 0 var(--s4)}
 .whl-w::before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-radius:var(--r2);background:var(--card);pointer-events:none}
 .whl{position:relative;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:88px 0;box-sizing:border-box;
@@ -7547,7 +7556,6 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
    count, Finish, ⋯. */
 .sess .ss-down{transform:rotate(90deg)}
 .sess .ss-name .num{font-variant-numeric:tabular-nums}
-.sess .ss-fin{flex:none;height:40px;padding:0 var(--s4);border-radius:var(--rpill);border:0;background:var(--color-action-fill);color:var(--onAccent);font:inherit;font-size:15px;font-weight:700}
 /* ⓘ beside the exercise's name (3.37). */
 .sess .ex-name .ib-in{display:inline-grid;flex:none;vertical-align:middle;width:34px;height:34px;margin-inline-start:0;position:relative}
 .sess .ex-name .ib-in svg{width:19px;height:19px}
