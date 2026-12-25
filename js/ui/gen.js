@@ -12,10 +12,12 @@
 import {t, tm} from "../i18n/dict.js";
 import {exName, planName} from "../i18n/exnames.js";
 import {EQUIP, MUSCLES, thumb} from "../data/exercises.js";
-import {gearArt} from "../data/gearart.js";
+import {coverOk, COVERS, gearArt} from "../data/gearart.js";
 import {generateWorkout, kitNow, readiness} from "../engine/generate.js";
 import {dayMins} from "../engine/blocks.js";
-import {dayOf, ownerOf, S} from "../state.js";
+import {allSplits, dayOf, editSplit, ownerOf, S} from "../state.js";
+import {cropHtml, cropping} from "./avcrop.js";
+import {libCover, programCover} from "./views/train.js";
 import {esc} from "../util.js";
 import {glyph} from "./glyphs.js";
 import {hb} from "./haptic.js";
@@ -86,9 +88,30 @@ function vNewProg(){
   return '<div class="npg"><h2>'+esc(t("New program"))+'</h2>'
    +'<input id="np_n" class="nwx-name" type="text" maxlength="40" placeholder="'+esc(t("Give it a name"))+'" value="'+esc(d.n||"")+'" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="'+esc(t("Program name"))+'">'
    +'<h3 class="nwx-h">'+esc(t("Days a week"))+'</h3><div class="bcount-c npg-d" role="radiogroup" aria-label="'+esc(t("Days a week"))+'">'
-   +[2,3,4,5,6].map(function(x){return '<button class="'+(x===n?'on':'')+'" role="radio" aria-checked="'+(x===n)+'" data-npdays="'+x+'"><span class="num">'+x+'</span></button>';}).join("")+'</div></div>'
+   +[2,3,4,5,6].map(function(x){return '<button class="'+(x===n?'on':'')+'" role="radio" aria-checked="'+(x===n)+'" data-npdays="'+x+'"><span class="num">'+x+'</span></button>';}).join("")+'</div>'
+   /* Its picture (owner, 25 Dec): Automatic unless they want another; one of the app's or their own. */
+   +'<h3 class="nwx-h">'+esc(t("Program cover"))+'</h3><button class="cvrow" data-covpick="new">'+programCover({cover:d.cover||null,days:[]},"")
+   +'<span><b>'+esc(coverName(d.cover))+'</b><small>'+esc(t("Change cover"))+'</small></span><span class="ico ico-chev" aria-hidden="true"></span></button></div>'
    +hb('<div class="npg-a"><button class="btn" data-npgo="fill">'+esc(t("Fill it for me"))+'</button>'
    +'<p class="tiny">'+esc(t("Built for your goal, time and equipment. You can change anything."))+'</p>'
    +'<button class="btn g" data-npgo="empty">'+esc(t("Start empty"))+'</button></div>');}
 
-export {genNow, genStart, vGen, vNewProg};
+/* What a cover is called: the template it belongs to, their photo, or Automatic. */
+function coverName(c){
+  if(/^own:/.test(c||""))return t("My photo");
+  var id=(c||"").slice(4),p=id&&allSplits().filter(function(x){return x.id===id;})[0];
+  return p?planName(p.name):t("Automatic");}
+/* The picker ("covpick"): for a program being made (V.sd.np) or one of theirs (V.sd.id). A
+   tap on a picture is the choice; there is nothing to confirm. */
+function vCoverPick(){
+  if(cropping())return '<h2>'+esc(t("Place your photo"))+'</h2><p class="tiny">'+esc(t("Drag to move it, pinch to zoom."))+'</p>'+cropHtml().replace("data-avcancel","data-cvcancel").replace("data-avsave","data-cvsave");
+  var d=V.sd||{},sp=d.id&&editSplit(d.id),cur=coverOk(sp?sp.cover:d.np&&d.np.cover)||"";
+  return '<h2>'+esc(t("Program cover"))+'</h2><div class="avopts">'
+   +'<label class="avopt'+(/^own:/.test(cur)?' on':'')+'"><input type="file" accept="image/*" id="cv_file" class="pgfile" aria-label="'+esc(t("Choose my own photo"))+'"><span class="avopt-i">'+glyph("camera")+'</span>'
+   +'<span class="avopt-t"><b>'+esc(t("Choose my own photo"))+'</b><small>'+esc(t("It stays on this phone: not in a backup, not shared."))+'</small></span></label>'
+   +'<button class="avopt'+(cur?'':' on')+'" data-cover="auto" aria-pressed="'+!cur+'"><span class="avopt-i">'+glyph("spark")+'</span>'
+   +'<span class="avopt-t"><b>'+esc(t("Automatic"))+'</b><small>'+esc(t("From what the program trains"))+'</small></span></button></div>'
+   +'<h3 class="nwx-h">'+esc(t("Bunyan covers"))+'</h3><div class="cvgrid">'+COVERS.map(function(id){var on=cur==="lib:"+id;
+     return hb('<button class="cv'+(on?' on':'')+'" data-cover="'+id+'" aria-pressed="'+on+'" aria-label="'+esc(coverName("lib:"+id))+'"><img src="'+libCover(id)+'" alt="" width="360" height="184" decoding="async">'+(on?'<i>'+glyph("check")+'</i>':'')+'</button>');}).join("")+'</div>';}
+
+export {vCoverPick, genNow, genStart, vGen, vNewProg};

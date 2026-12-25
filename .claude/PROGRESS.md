@@ -1,3 +1,21 @@
+# BUNYAN 4.12 — a picture for every program, and Programs redrawn — 25 December 2026
+
+Branch `feature/294-program-covers`, on the workout (4.11) and the covers' data (#306). ChatGPT's design
+and artwork for the owner, built: thirteen pictures, each made for all six looks (`img/covers`, 695 KB,
+kept offline; the thirteen `split-*.jpg` and three Training photographs they replace are gone).
+
+- One picture a program, everywhere it is seen: Training's card, Programs, its preview. It follows the
+  program being trained; the day, the exercises and the minutes are the day's own.
+- Programs: yours as rows with their picture; the templates two a row, the one that suits the person
+  first and marked Recommended, its reason in its preview; days a week as six buttons, all in sight.
+- Create: a cover, Automatic unless changed; one of the thirteen or their own photo, placed in its
+  frame (`js/ui/avcrop.js`, now any shape). For a program that exists: Program options, or its foot.
+- Their photo stays on the phone, per profile (`js/photostore.js`), and goes when it is replaced.
+- The pictures are 360 px wide: a little soft on a large iPhone. Sharper originals drop in by name.
+- Not done: a real iPhone.
+
+---
+
 # BUNYAN 4.11 — the workout, one exercise at a time, simpler — 25 December 2026
 
 Branch `feature/294-workout-simple`, not published: waiting for the owner's yes on the real screens.
@@ -7151,3 +7169,14 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 ## 4.05 candidate · My program artwork (#294)
 - Match the six equipment miniatures to exercises. Keep muscle figures and activity icons for other days, including outdoor running. No extra launch module or change to Training.
 - tests/dayart.mjs covers presets, generated plans and artwork selection. No data changes.
+
+## Program covers: the data half (25 December 2026, #294, not published)
+
+- **Owner, 25 Dec:** each program has its own picture; whichever program is in use, chosen by the person or the app, shows it on
+  Training in place of the photo there now; a customised program picks from the library of pictures or uploads its own.
+- **js/data/gearart.js** says which picture: the one chosen (`program.cover`), else the template it came from, else the template it
+  is shaped like, from its exercises. All 810 weeks tried from the week builder get one. No exercises: none is claimed.
+- **Their own photo** is in photostore.js under the profile's `|cover` name: apart from progress photos, gone with the profile,
+  never in a shared plan, and not in the backup file (as progress photos are not); without it the program falls back to Automatic.
+- **Saved data:** one optional field, no migration. An older version ignores it.
+- **Left:** the screens, by ChatGPT. The version rises with them.

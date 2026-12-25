@@ -16,7 +16,11 @@ import {cardioDraft} from "../cardioplan.js";
 import {restartAfter, restartBlock} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {exName, planName} from "../../i18n/exnames.js";
-import {addProgram, allSplits, dayOf, editSplit, makeProgram, S, saveDB, split} from "../../state.js";
+import {addProgram, allSplits, CUR, dayOf, editSplit, makeProgram, S, saveDB, split} from "../../state.js";
+import {COVER_SHAPE, coverOk} from "../../data/gearart.js";
+import {coverPid, delPhoto, putPhoto} from "../../photostore.js";
+import {clearCrop, cropTo} from "../avcrop.js";
+import {setOwnCover} from "../views/train.js";
 import {toKg} from "../../units.js";
 import {dfmt, num, r1, today, uid} from "../../util.js";
 import {ACT, addExercise, askConfirm, askText, closeSheet, openSheet, startGenerated, val} from "../actions.js";
@@ -278,14 +282,34 @@ function register(){
     toast(rgone.name+" "+t("removed."),function(){var r2=editSplit(builderId())||rd;r2.days.splice(Math.min(ri,r2.days.length),0,rgone);saveDB();render();});
     return;});
   key("newsplit",function(){openSheet("newprog",{n:"",days:Math.max(2,Math.min(6,+((S.profile||{}).days)||3))});return;});
+  /* A program's cover (gen.js vCoverPick): for the one being made, or one of theirs. */
+  function setCover(c){var d=V.sd||{};
+    if(d.np){clearCrop();if(c)d.np.cover=c;else delete d.np.cover;openSheet("newprog",d.np);return;}
+    var sp=editSplit(d.id);if(!sp)return;
+    var was=sp.cover;if(c)sp.cover=c;else delete sp.cover;
+    /* Their last photo goes with it, unless another program wears it. */
+    if(/^own:/.test(was||"")&&was!==c&&!S.programs.some(function(p){return p.cover===was;}))delPhoto(coverPid(CUR),was.slice(4),function(){});
+    saveDB();closeSheet();toast(t("Program cover changed."));}
+  key("covpick",function(D){
+    if(D.covpick!=="new"){openSheet("covpick",{id:D.covpick});return;}
+    var f=document.getElementById("np_n");if(f&&V.sd)V.sd.n=f.value;openSheet("covpick",{np:V.sd});return;});
+  key("cover",function(D){setCover(D.cover==="auto"?null:coverOk("lib:"+D.cover));return;});
+  key("cvcancel",function(){clearCrop();render();return;});
+  key("cvsave",function(){var u=cropTo(1080),b=null;
+    if(u)try{var bin=atob(u.split(",")[1]),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);b=new Blob([a],{type:"image/jpeg"});}catch(e){}
+    var no=function(){toast(t("That photo could not be used. Try another."));};
+    if(!b)return no();
+    var id=uid();putPhoto(coverPid(CUR),{id:id,t:Date.now(),w:1080,h:Math.round(1080/COVER_SHAPE),b:b},function(ok){
+      if(!ok)return no();
+      setOwnCover(id,b);setCover("own:"+id);});return;});
   key("npdays",function(D){if(!V.sd)return;var f=document.getElementById("np_n");if(f)V.sd.n=f.value;V.sd.days=+D.npdays;render();return;});
   key("npgo",function(D){var d=V.sd;if(!d)return;var f=document.getElementById("np_n"),n=String(f?f.value:d.n||"").trim();
     if(!n)n=t(D.npgo==="fill"?"{n}-day program":"My program").replace("{n}",d.days);
-    if(D.npgo==="empty"){closeSheet();ACT.newsplit(n,d.days);return;}
+    if(D.npgo==="empty"){closeSheet();ACT.newsplit(n,d.days,d.cover);return;}
     /* Built by the plan builder for that many days. Their usual weekdays are kept when they
        are as many; otherwise the days are spread through the week. */
     var p=Object.assign({},S.profile,{days:d.days}),w=(S.profile||{}).wd||[];if(w.length!==d.days)p.wd=[];
-    var sp=generatePlan(null,p);sp.name=n;sp.from=null;
+    var sp=generatePlan(null,p);sp.name=n;sp.from=null;if(d.cover)sp.cover=d.cover;
     (S.programs=S.programs||[]).push(sp);saveDB();closeSheet();
     pushNav();V.tab="train";V.previewId=sp.id;V.train="builder";render();window.scrollTo(0,0);return;});
   key("addday",function(){

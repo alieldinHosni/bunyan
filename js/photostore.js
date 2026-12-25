@@ -79,8 +79,22 @@ function delPhoto(pid,id,cb){
     t.oncomplete=function(){GEN++;cb(true);};
     t.onerror=t.onabort=function(){cb(false);};});
 }
-/* A deleted or wiped profile takes its photos with it. */
+/* One photo by its id: cb(record|null). */
+function getPhoto(pid,id,cb){
+  tx("readonly",function(os){
+    if(!os)return cb(null);
+    var req;try{req=os.get(pid+"|"+id);}catch(e){return cb(null);}
+    req.onsuccess=function(){cb(req.result||null);};
+    req.onerror=function(){cb(null);};});
+}
+/* Where a profile's own program covers are kept (js/data/gearart.js "own:<id>"): the same
+   store under a name of its own, so a cover never turns up among the progress photos, not
+   even in an older version of the app. Use it as the pid of putPhoto, getPhoto, delPhoto. */
+function coverPid(pid){return pid+"|cover";}
+/* A deleted or wiped profile takes its photos with it, its program covers too. */
 function clearPhotos(pid,cb){
+  clearOf(pid,function(a){clearOf(coverPid(pid),function(b){cb&&cb(a&&b);});});}
+function clearOf(pid,cb){
   tx("readwrite",function(os,t){
     if(!os)return cb&&cb(false);
     var req;
@@ -90,4 +104,4 @@ function clearPhotos(pid,cb){
     t.onerror=t.onabort=function(){cb&&cb(false);};});
 }
 
-export {clearPhotos, delPhoto, loadPhotos, photoGen, putPhoto};
+export {clearPhotos, coverPid, delPhoto, getPhoto, loadPhotos, photoGen, putPhoto};

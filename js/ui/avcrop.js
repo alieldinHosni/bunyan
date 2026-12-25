@@ -1,6 +1,7 @@
 /* Bunyan — placing a profile picture (owner, 21 Dec: "before I select the picture I should
    have the option to move it and place it in the right fit").
-   The photo chosen is shown in the circle it will fill: dragged with a finger to move it,
+   The photo chosen is shown in the frame it will fill, a circle, or a wide one for a program's
+   cover (shape: its width over its height): dragged with a finger to move it,
    pinched or slid to zoom, then saved as the square the circle shows (photos.js keeps
    the size and the format). It always covers the circle: it cannot be moved or shrunk so
    far that an edge shows.
@@ -16,14 +17,16 @@ var C=null;
 var SMAX=4;
 
 /* The photo read from the file; cb(ok). */
-function startCrop(file,cb){
+function startCrop(file,cb,shape){
   clearCrop();
   if(!file||!/^image\//.test(file.type||"image/"))return cb(false);
   var url;try{url=URL.createObjectURL(file);}catch(e){return cb(false);}
   var img=new Image();
   img.onload=function(){var w=img.naturalWidth,h=img.naturalHeight;
     if(!w||!h){URL.revokeObjectURL(url);return cb(false);}
-    var m=Math.min(w,h);C={img:img,url:url,wr:w/m,hr:h/m,s:1,x:0,y:0};cb(true);};
+    var r=shape||1,k=Math.max(r/(w/h),1);
+    /* wr, hr: the photo's sides at zoom 1, in frame widths, the smallest that covers. */
+    C={img:img,url:url,r:r,wr:w/h/r*k,hr:k/r,s:1,x:0,y:0};cb(true);};
   img.onerror=function(){URL.revokeObjectURL(url);cb(false);};
   img.src=url;}
 function clearCrop(){if(C&&C.url){try{URL.revokeObjectURL(C.url);}catch(e){}}C=null;}
@@ -32,7 +35,7 @@ function cropping(){return !!C;}
 /* Kept covering the circle. */
 function clamp(){
   C.s=Math.max(1,Math.min(SMAX,C.s));
-  var mx=(C.wr*C.s-1)/2,my=(C.hr*C.s-1)/2;
+  var mx=(C.wr*C.s-1)/2,my=(C.hr*C.s-1/C.r)/2;
   C.x=Math.max(-mx,Math.min(mx,C.x));C.y=Math.max(-my,Math.min(my,C.y));}
 function style(){
   return "width:"+(C.wr*100)+"%;transform:translate(-50%,-50%) translate("+(C.x/C.wr*100)+"%,"+(C.y/C.hr*100)+"%) scale("+C.s+")";}
@@ -42,19 +45,19 @@ function paint(){
 
 function cropHtml(){
   if(!C)return "";
-  return '<div class="avcrop"><div class="avcrop-f" aria-label="'+esc(t("Place your photo"))+'">'
+  return '<div class="avcrop"><div class="avcrop-f'+(C.r===1?'':' wide')+'" aria-label="'+esc(t("Place your photo"))+'">'
    +'<img class="avcrop-img" src="'+esc(C.url)+'" alt="" draggable="false" style="'+style()+'"></div>'
    +'<input id="av_zoom" class="avcrop-z" type="range" min="1" max="'+SMAX+'" step="0.01" value="'+C.s+'" aria-label="'+esc(t("Zoom"))+'">'
    +'<div class="sacts"><button class="btn g" data-avcancel="1">'+esc(t("Cancel"))+'</button>'
    +'<button class="btn" data-avsave="1">'+esc(t("Save"))+'</button></div></div>';}
 
-/* The square the circle shows, side px, as a JPEG data URL, or null. */
+/* What the frame shows, side px wide, as a JPEG data URL, or null. */
 function cropTo(side){
   if(!C)return null;
-  var k=C.s,L=0.5+C.x-C.wr*k/2,T=0.5+C.y-C.hr*k/2,w=C.img.naturalWidth,h=C.img.naturalHeight,m=Math.min(w,h);
-  var sx=-L/(C.wr*k)*w,sy=-T/(C.hr*k)*h,ss=m/k;
-  var c=document.createElement("canvas");c.width=side;c.height=side;
-  try{c.getContext("2d").drawImage(C.img,sx,sy,ss,ss,0,0,side,side);
+  var k=C.s,L=0.5+C.x-C.wr*k/2,T=0.5/C.r+C.y-C.hr*k/2,w=C.img.naturalWidth,h=C.img.naturalHeight,high=Math.round(side/C.r);
+  var sx=-L/(C.wr*k)*w,sy=-T/(C.hr*k)*h,sw=w/(C.wr*k),sh=h/(C.r*C.hr*k);
+  var c=document.createElement("canvas");c.width=side;c.height=high;
+  try{c.getContext("2d").drawImage(C.img,sx,sy,sw,sh,0,0,side,high);
     var out=c.toDataURL("image/jpeg",0.84);return out.indexOf("data:image/jpeg")===0?out:null;}catch(e){return null;}}
 
 /* The finger: one moves it, two pinch it. */

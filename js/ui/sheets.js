@@ -2,7 +2,7 @@
    Every bottom sheet, dispatched by vSheet(). */
 import {exBar, muscleRail} from "./exfilters.js";
 import {camBtn, vNewEx} from "./newex.js";
-import {vGen, vNewProg} from "./gen.js";
+import {vCoverPick, vGen, vNewProg} from "./gen.js";
 import {vCardio} from "./cardioplan.js";
 import {sessRow, vSess, vSessMenu} from "./daylog.js";
 import {dayFig} from "./planfig.js";
@@ -94,7 +94,7 @@ function histRows(nm3){
   return b;}
 
 /* ============================================================ sheets */
-var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",newprog:"Training",addto:"Exercise",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
+var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",newprog:"Training",covpick:"Training",addto:"Exercise",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
   backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",set_meals:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",set_units:"Settings",set_lang:"Settings",set_week:"Settings",set_remind:"Settings",
   set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
@@ -582,6 +582,7 @@ function vSheet(){
   else if(V.sheet==="newex")b=vNewEx();
   else if(V.sheet==="gen")b=vGen();
   else if(V.sheet==="newprog")b=vNewProg();
+  else if(V.sheet==="covpick")b=vCoverPick();
   /* Which day an exercise goes on: the one that trains its muscle with the most room is
      named (engine/coverage.js bestDayFor); any other is a tap too. */
   else if(V.sheet==="addto"){
