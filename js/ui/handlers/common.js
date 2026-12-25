@@ -104,7 +104,12 @@ function moveRow(id,to){
     var k=sp.days.findIndex(function(x){return x.id===id;});
     to=Math.max(0,Math.min(sp.days.length-1,to));
     if(k<0||to===k)return;
-    sp.days.splice(to,0,sp.days.splice(k,1)[0]);saveDB();render();return;}
+    sp.days.splice(to,0,sp.days.splice(k,1)[0]);saveDB();render();
+    if(V.sheet==="planschedule")toast(t("Day moved"),function(){
+      var pos=sp.days.findIndex(d=>d.id===id);
+      if(pos<0)return;
+      sp.days.splice(k,0,sp.days.splice(pos,1)[0]);saveDB();render();});
+    return;}
   moveDayEx(id,to);}
 function moveDayEx(id,to){
   var d=dayOf(V.dayId);if(!d)return;

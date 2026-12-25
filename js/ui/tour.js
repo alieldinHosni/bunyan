@@ -28,9 +28,9 @@ var GUIDES={
     {use:"both",center:true,v:3,h:"How Bunyan works",p:"Four tabs at the bottom. Training: today's workout and your program. Food: what you eat against your targets. Coach: what to change this week. Progress: your results. Tap anywhere to walk through this page."},
     {sel:".wkr",v:3,h:"Your week",p:"Every day of this week with what is planned on it. Tap a day to see its workout below; tap it again to open it. The calendar button opens the whole month."},
     {sel:".thero2",v:3,h:"Today",p:"Start begins today's workout and logs your sets as you go. Change trains another day of your program instead. On a rest day you can add a session."},
+    {sel:".pgc",v:3,h:"My program",p:"Tap My program to edit your days, switch programs or browse exercises."},
     {sel:".htiles",v:3,h:"Weight and steps",p:"Tap Weight to log today's weight, and Steps to type today's count. Your coach reads both."},
     {sel:"[data-actsheet]",v:3,h:"Cardio and sports",p:"Log a game, a class or a swim by minutes and effort. A run, walk, ride or hike can be tracked live with your phone's GPS."},
-    {sel:".pgc",v:3,h:"Your program",p:"The days and exercises you follow. Tap Plan to edit your days, change when you train, switch to another program or browse exercises."},
     {sel:".hacts .havatar",v:3,h:"Profile",p:"Your details and targets, the app's settings, and your backups."},
     {sel:"#cfab .cfab",fixed:true,v:3,h:"Ask the coach",p:"On every page. Tap it to chat: ask anything, or tell the coach what to change, in English or Arabic."},
     {use:"train",sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training, Coach and Progress."},
@@ -39,13 +39,13 @@ var GUIDES={
   tplan:{name:"Training plan",steps:[
     {sel:".psecs",v:4,h:"Three tabs",p:"My program is what you follow now. Programs has your other programs and the templates. Exercises is the library. Swipe left or right to switch."},
     {sel:".bname .dname",v:3,h:"The name",p:"Tap it to rename your program."},
-    {sel:".bname-a",v:6,h:"Switch, copy in, share",p:"The arrows switch to another of your programs or a template. The arrow down copies a program in from a PDF, text or another Bunyan user; the arrow up shares this one."},
-    {sel:".bcov",v:369,h:"What it covers",p:"Each muscle lit by the sets your week gives it. A dark place on the body is a gap; Balance it fills it when there is room."},
+    {sel:".dhead-a",fixed:true,v:6,h:"Program options",p:"Open the menu to switch, import or share a program and change workout settings."},
+    {sel:".program-schedule",v:369,h:"Edit schedule",p:"Drag a day to move it, fill a rest day or assign weekdays."},
     {sel:".drows",v:3,h:"Your days",p:"Tap a day to add, remove or change its exercises."},
-    {sel:".droutine [data-reorder]",v:3,h:"Edit",p:"Shows a ✕ to remove a day and a handle to drag days into a new order. Tap Done when you have finished."},
-    {sel:".bsched",v:369,h:"Your week",p:"Fixed days: tap a weekday to change what trains on it. In rotation: the next day comes whenever you train."},
-    {sel:".blk",v:3,h:"Training block",p:"Where you are in this block, and the reps and effort it asks for. Tap it to see why, and what comes next."},
-    {sel:".dhead-a",fixed:true,v:5,h:"Workout settings",p:"The gear holds how weight goes up, the warm-up, the rest timer and your equipment."}]},
+    {sel:".program-detail:has(.bcov) summary",v:369,h:"Muscle coverage",p:"Each muscle lit by the sets your week gives it. A dark place on the body is a gap; Balance it fills it when there is room."},
+
+    {sel:".blk",v:3,h:"Training block",p:"Where you are in this block, and the reps and effort it asks for. Tap it to see why, and what comes next."}]},
+
   food:{name:"Food",steps:[
     {use:"food",center:true,v:3,h:"How Bunyan works",p:"Three tabs at the bottom. Food: what you eat against your targets. Coach: what to change this week. Progress: your results. Tap anywhere to walk through this page."},
     {sel:".dnav-card",v:3,h:"The day",p:"Food opens on today. Swipe or use the arrows to look at or fill in another day."},

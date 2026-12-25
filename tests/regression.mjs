@@ -171,6 +171,32 @@ async function test(name,fn,o){
 }
 function eq(a,b,msg){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((msg||"")+" expected "+JSON.stringify(b)+", got "+JSON.stringify(a));}
 
+await test("Active program visual check",async page=>{
+  for(const lang of ["en","ar"]){
+    await page.setViewportSize({width:lang==="ar"?360:390,height:844});
+    await page.evaluate(async lang=>{
+      const state=await import("/js/state.js"),{V}=await import("/js/ui/view.js");
+      state.S.prefs.lang=lang;
+      await (await import("/js/i18n/dict.js")).loadArabic();
+      (await import("/js/i18n/exnames.js")).applyLang();
+      V.tab="train";V.train="plan";V.tplan="program";
+      state.split().schedule="cycle";
+      (await import("/js/ui/render.js")).render();window.scrollTo(0,0);
+    },lang);
+    await pause(page,650);
+    const shot=async name=>{if(process.env.PLAN_SHOTS)await page.screenshot({path:"review/"+lang+"-"+name+".png"});};
+    await shot("program");
+    eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"no horizontal overflow");
+    await page.tap(".program-schedule");await pause(page,500);await shot("schedule");
+    const ids=()=>page.$$eval(".program-slots [data-rowid]",els=>els.map(e=>e.dataset.rowid));
+    const before=await ids();
+    if(before.length<2)throw new Error("missing cycle");
+    await page.locator(".program-slots [data-grip]").first().press("ArrowDown");await pause(page,300);
+    eq((await ids())[1],before[0],"move down");
+    await page.tap(".toast-undo");await pause(page,400);eq(await ids(),before,"undo");
+    await page.tap("#sheet .program-slots + .btn");await pause(page,400);
+  }
+});
 await test("backup → restore round trip",async page=>{
   const n=await ev(page,"S.sessions.length");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("backup");});await pause(page);
@@ -438,13 +464,14 @@ await test("Cardio in the plan: on its own rest days, on the calendar, building 
 await test("Cardio sheet: added from My program, shown on the week, taken back with Undo; fits a phone in Arabic; asked in the assessment",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;Object.assign(S.profile,{goal:"lose",days:3,wd:[1,3,5],mins:60});(await import("/js/engine/plan.js")).buildPlan();
     const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="plan";V.tplan="program";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  await page.tap('.program-detail:has(.cpl) summary');await pause(page,300);
   await page.tap("[data-cardioset]");await pause(page,500);await page.tap('#sheet [data-cpmin="5"]');await pause(page,200);
   if(!(await page.$("#sheet .cpl-warn")))throw new Error("over the safe step, and not said");
   await page.tap('#sheet [data-cpname="Cycling"]');await pause(page,200);await page.tap("#sheet [data-cpsave]");await pause(page,500);
   eq(await ev(page,"[S.profile.cardio.mode,S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.cardio).length]"),["days",1]);
   await page.tap(".toast-undo");await pause(page,400);
   eq(await ev(page,"[S.profile.cardio||null,S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.cardio).length]"),[null,0],"Undo");
-  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,500);await page.tap("[data-cardioset]");await pause(page,500);
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,500);if(!await page.isVisible('[data-cardioset]'))await page.tap('.program-detail:has(.cpl) summary');await page.tap("[data-cardioset]");await pause(page,500);
   eq(await page.evaluate(()=>[...document.querySelectorAll("#sheet *")].every(e=>e.getBoundingClientRect().width<=innerWidth)),true);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.asd=A.draftFrom();V.asd.step=A.STEPS.indexOf("cardio");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
   await page.tap('[data-as="cardio|days"]');await pause(page,900);
@@ -825,6 +852,7 @@ await test("templates: Use it now makes an active copy; Just add it keeps the cu
 await test("builder: switching to weekdays pins the days, and a weekday chip adds a pin, shared with a day that has it (two sessions that day)",async page=>{
   await page.evaluate(async()=>{const {V}=await import("/js/ui/view.js");const {render}=await import("/js/ui/render.js");const s=await import("/js/state.js");
     V.tab="train";V.train="builder";V.previewId=s.S.activeProgram;render();});await pause(page);
+  await page.tap(".program-schedule");await pause(page,450);
   await page.tap('[data-sched="week"]');await pause(page);
   const pinned=await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.ex.length).every(d=>d.wd.length===1)");
   eq(pinned,true,"each training day pinned");
@@ -877,7 +905,7 @@ await test("Training opens on today with no sections; its program card opens the
   eq(await page.$$eval('#app .tsecs,#app [data-tsec],#app .psecs',a=>a.length),0,"no sections on Training");
   await page.tap('.pgc [data-tplan="program"]');await pause(page,400);
   eq(await ev(page,"[V.tab,V.train,V.tplan]"),["train","plan","program"],"the plan page");
-  if(!(await page.$('.bsched'))||!(await page.$('.drows [data-day]')))throw new Error("My program is not the builder");
+  if(!(await page.$('.program-schedule'))||!(await page.$('.drows [data-day]')))throw new Error("My program is not the builder");
   await page.tap('[data-back]');await pause(page,500);
   eq(await ev(page,"[V.tab,V.train]"),["train","days"],"back to Training");
   await page.tap('.pgc [data-tplan="program"]');await pause(page,400);
@@ -1469,7 +1497,7 @@ await test("Back goes up one level: a day to My program, a template to Programs"
   await page.tap('.drows [data-day]');await pause(page,400);
   eq(await ev(page,"[V.tab,V.train]"),["train","day"]);
   await page.tap('[data-back]');await pause(page,500);
-  eq(await ev(page,"[V.tab,V.train,!!document.querySelector('.bsched')]"),["train","plan",true],"day → My program");
+  eq(await ev(page,"[V.tab,V.train,!!document.querySelector('.program-schedule')]"),["train","plan",true],"day → My program");
   await page.tap('.psecs [data-tplan="programs"]');await pause(page);
   await page.tap('.tprog-card[data-preview]');await pause(page,400);
   eq(await ev(page,"V.train"),"preview");
@@ -1782,7 +1810,9 @@ await test("Arabic: template program and day names are shown in Arabic, fraction
       head:(document.querySelector(".bhero .dhead-t, .dname .dhead-t")||{}).textContent||"",
       frac:x.exName("3/4 Sit-Up"),own:x.planName("My Monday")};});
   if(!r.rows.some(n=>/^فول بودي [أبج]$/.test(n)))throw new Error("day names not Arabic: "+JSON.stringify(r.rows));
-  if(!r.rows.includes("راحة"))throw new Error("rest day not Arabic: "+JSON.stringify(r.rows));
+  await page.tap(".program-schedule");await pause(page,450);
+  const slots=await page.$$eval("#sheet .program-slots .dtext",a=>a.map(e=>e.textContent));
+  if(!slots.includes("راحة"))throw new Error("rest day not Arabic: "+JSON.stringify(slots));
   if(/[A-Za-z]/.test(r.head))throw new Error("program name not Arabic: "+r.head);
   if(r.frac.indexOf("3/4")<0)throw new Error("fraction lost its slash: "+r.frac);
   eq(r.own,"My Monday","a name the user typed passes through");
@@ -2405,7 +2435,8 @@ await test("Back never walks out of the app, even when a screen opens while a ta
 });
 await test("Training import: a coach's PDF becomes a draft — days, week, cues, start weights, a block — edited, then a program",async page=>{
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"timport","a sheet from the icon by the name");
   await page.setInputFiles("#ti_file",new URL("./fixtures/split-sample.pdf",import.meta.url).pathname);
   await page.waitForSelector(".tisum",{timeout:20000});await pause(page,300);
@@ -3432,7 +3463,8 @@ await test("Among powerlifters: the three judged lifts placed against raw compet
 });
 await test("Copy in a program (owner, 4 Nov): a sheet from the icon by the name; text with no program stays in the sheet and says why; read, the draft is a page; Start over opens the sheet again over My program; Back from the draft is My program",async page=>{
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   await page.tap('#sheet [data-tiread]');await pause(page,400);
   eq(await ev(page,"V.sheet"),"timport","nothing pasted: still the sheet");
   await page.fill('#ti_text',"hello there, nothing to read");await page.tap('#sheet [data-tiread]');await pause(page,800);
@@ -3449,7 +3481,8 @@ await test("Copy in a program (owner, 4 Nov): a sheet from the icon by the name;
 });
 await test("Training import: a program pasted as text is read the same way",async page=>{
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   await page.fill("#ti_text","Day 1 — Push\nBench press 4x6-8 @ 80kg, 2 min rest — pause on the chest\nLateral raises 3 x 12-15\n\nPull day\nLat pulldown 3x10\nFace pull 3 × 15 (light)\nPlank 3 x 45s");
   await page.evaluate(()=>document.querySelector("[data-tiread]").click());await pause(page,500);
   const tp=await ev(page,"V.tp");
@@ -4946,6 +4979,7 @@ await test("A plan to another Bunyan user: the program and the meal plan arrive 
   const shape=p=>p.days.map(d=>[d.name,d.wd,d.ex.map(e=>[e.name,e.sets,e.lo,e.hi,e.rest||null,e.note||null,!!e.grp])]);
   const sent=await page.evaluate(async()=>{const st=await import("/js/state.js");return JSON.parse(JSON.stringify(st.split()));});
   await coach(page,"train","program");
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
   await page.tap('[data-shareplan^="p:"]');await pause(page,600);
   eq(await ev(page,"V.sheet"),"sendplan","the share sheet, code ready");
   const msg=await page.$eval('#planc',e=>e.value);
@@ -6056,9 +6090,9 @@ await test("Today card: the top of Training is the one card that leads the day �
   const h=await headOf(page);
   eq(h.lead,"deload-due","the head leads with the lighter week");
   const shape=await page.evaluate(()=>{const app=document.getElementById("app"),kids=[...app.children].filter(e=>e.offsetHeight>0),c=app.querySelector('[data-k="today"]');
-    const order=[".wkr","[data-k=\"today\"]",".htiles",".tquick",".pgc-h",'[data-k="hk:backup"]'].map(s=>{const e=app.querySelector(s);return e?[...app.querySelectorAll("*")].indexOf(e):-1;});
+    const order=[".wkr","[data-k=\"today\"]",".pgc-h",".htiles",".tquick",'[data-k="hk:backup"]'].map(s=>{const e=app.querySelector(s);return e?[...app.querySelectorAll("*")].indexOf(e):-1;});
     return {first:kids[0].classList.contains("wkr")&&!!kids[0].querySelector(".havatar"),second:kids[1]===c,state:c.dataset.state,name:c.querySelector(".thero2-n").textContent,
-      ex:!!c.querySelector(".tdc-ex"),metaNum:c.querySelectorAll(".thero2-m .num").length,lead:!!c.querySelector('[data-k="lead:deload-due"] [data-deload="start"]'),
+      ex:!!c.querySelector(".training-photo img")&&!!c.querySelector(".training-tools [data-day]"),metaNum:c.querySelectorAll(".thero2-m .num").length,lead:!!c.querySelector('[data-k="lead:deload-due"] [data-deload="start"]'),
       leadBtns:c.querySelectorAll('[data-k="lead:deload-due"] .btn').length,
       outside:[...app.querySelectorAll('.dlcard,[data-deload="start"]')].filter(e=>!c.contains(e)).length+(app.textContent.split("Time for a lighter week").length-1)-(c.textContent.split("Time for a lighter week").length-1),
       sorted:order.every((x,i)=>x>=0&&(i===0||x>order[i-1])),prompts:app.querySelectorAll("[data-prompt]").length};});
@@ -6413,9 +6447,9 @@ await test("Food and training as one plan (WP-5): at 16:30 on a training day Foo
   eq([f.state,f.kinds[0],f.usual],["train","before",18*60+5],"a session planned, 90 minutes before the usual 18:05: before leads");
   const g0=await ev(page,"JSON.stringify(S.goals)");
   await tapTab(page,"train");await pause(page,400);
-  const card=await page.$eval('#app [data-k="today"] .tdc-fuel .tdc-fuel-t',e=>e.textContent);
+  const card=await page.$eval('#app .tdc-fuel .tdc-fuel-t',e=>e.textContent);
   eq(card,"Training at about 18:00\u00a0— water before it; carbs if it's long or hard.","the Today card's food line: the usual 18:05 to the quarter hour, with the textbook's qualifier");
-  await page.tap('#app [data-k="today"] .tdc-fuel');await pause(page,500);
+  await page.tap('#app .tdc-fuel');await pause(page,500);
   eq(await ev(page,"V.tab"),"food","its tap opens Food");
   const food=await page.evaluate(()=>{const c=document.querySelector('#app .ffuel[data-k="fuel"]');
     return c&&{h:c.querySelector('.ffuel-h').textContent,p:[...c.querySelectorAll('.ffuel-p')].map(e=>e.textContent),src:!!c.querySelector('.ffuel-src'),
@@ -6437,13 +6471,13 @@ await test("Training's foot (owner, 24 Nov): the day's weigh-in reminder keeps t
 });
 await test("Food on Training is one line that opens Food (owner, 21 Dec), and once opened it is gone from Training for the day",async page=>{
   await tapTab(page,"train");await pause(page,400);
-  const k=await page.$eval('#app [data-k="today"] .tdc-fuel',e=>e.getAttribute("data-foodnote"));
+  const k=await page.$eval('#app .tdc-fuel',e=>e.getAttribute("data-foodnote"));
   if(!k)throw new Error("no food line");
   eq(await page.$$eval('#app [data-k="today"] .tdc-lead[data-k^="lead:kcal"],#app [data-k="today"] [data-pcfix^="kcal"]',a=>a.length),0,"no calorie card on Training");
-  await page.tap('#app [data-k="today"] .tdc-fuel');await pause(page,500);
+  await page.tap('#app .tdc-fuel');await pause(page,500);
   eq(await ev(page,"[V.tab,S.prefs.foodSeen.k.includes("+JSON.stringify(k)+")]"),["food",true],"it opens Food, and is kept as seen today");
   await tapTab(page,"train");await pause(page,400);
-  eq(await page.$$eval('#app [data-k="today"] [data-foodnote="'+k+'"]',a=>a.length),0,"gone from Training");
+  eq(await page.$$eval('#app [data-foodnote="'+k+'"]',a=>a.length),0,"gone from Training");
 /* At a set hour on a set training day, as the food tests beside it: run just after
    midnight, nothing is behind yet and the day has no food line to test. */
 },{db:seedFuel(),init:clockAtTime(2026,11,17,16,30)});
@@ -6451,11 +6485,11 @@ await test("The timed food note can be hidden for today (owner, 24 Nov): its × 
   let f=await fuelOf(page);
   eq(f.kinds[0],"before","the before-training note, to begin with");
   await tapTab(page,"train");await pause(page,400);
-  const bx=await page.$eval('#app [data-k="today"] .tdc-fuel-x',b=>{const r=b.getBoundingClientRect();return [r.width,r.height,!!b.closest(".tdc-fuel")];});
+  const bx=await page.$eval('#app .tdc-fuel-x',b=>{const r=b.getBoundingClientRect();return [r.width,r.height,!!b.closest(".tdc-fuel")];});
   eq([bx[0]>=44,bx[1]>=44,bx[2]],[true,true,false],"Training's × is a 44-px button of its own, not inside the line that opens Food");
-  await page.tap('#app [data-k="today"] .tdc-fuel-x');await pause(page,500);
+  await page.tap('#app .tdc-fuel-x');await pause(page,500);
   f=await fuelOf(page);
-  const row=await page.$eval('#app [data-k="today"] .tdc-fuelw',e=>[e.dataset.k,!!e.querySelector(".tdc-fuel-x")]);
+  const row=await page.$eval('#app .tdc-fuelw',e=>[e.dataset.k,!!e.querySelector(".tdc-fuel-x")]);
   eq([f.kinds,row,await ev(page,"S.fuelHide")],[["behind"],["fuel:behind",false],await page.evaluate(async()=>(await import("/js/util.js")).today())],
     "gone from Training; what is behind for the hour stays, with no × (it is today's food, not a note); kept as today's date");
   await page.tap('.toast-undo');await pause(page,500);
@@ -6475,7 +6509,7 @@ await test("Food and training as one plan (WP-5): after finishing, the finish pa
   eq([f.state,f.kinds[0],f.line],["done","after","You trained\u00a0— 150\u00a0g of protein left today."],"just finished: after leads, with the protein left (nothing logged)");
   eq(await page.$eval('.wfin-now-t',e=>e.textContent),f.line,"the finish page says it");
   await page.tap('.wfin-done');await pause(page,500);
-  eq(await page.$eval('#app [data-k="today"] .tdc-fuel-t',e=>e.textContent),f.line,"the Today card, now Done, says it");
+  eq(await page.$eval('#app .tdc-fuel-t',e=>e.textContent),f.line,"the Today card, now Done, says it");
   await tapTab(page,"food");await pause(page,500);
   /* Protein behind as well: Food says it once, in the behind section, not the after line too. */
   eq(await page.evaluate(()=>[!!document.querySelector('#app .ffuel .ffuel-l'),document.querySelector('#app .ffuel .fbody-h').textContent,document.querySelector('#app').innerText.indexOf("of protein left today")]),
@@ -6493,7 +6527,7 @@ await test("Food and training as one plan (WP-5): a rest day says so with the pl
   const f=await fuelOf(page);
   eq([f.state,f.kinds.indexOf("before"),f.kinds.indexOf("after"),f.line],["rest",-1,-1,"Rest day\u00a0— the same targets: 2,500\u00a0kcal and 150\u00a0g of protein."],"rest: the plain targets");
   await tapTab(page,"train");await pause(page,400);
-  eq(await page.evaluate(()=>[!!document.querySelector('#app [data-k="today"] .tdc-fuel[data-k="fuel:rest"]'),document.querySelector('#app [data-k="today"]').innerText.indexOf("the same targets")]),[false,-1],"not on the Today card");
+  eq(await page.evaluate(()=>[!!document.querySelector('#app .tdc-fuel[data-k="fuel:rest"]'),document.querySelector('#app [data-k="today"]').innerText.indexOf("the same targets")]),[false,-1],"not on the Today card");
   await tapTab(page,"food");await pause(page,400);
   eq(await page.$eval('#app .ffuel .ffuel-h',e=>e.textContent),f.line,"and on Food");
 },{db:seedFuel({rest:true}),init:clockAtTime(2026,11,17,16,30)});
@@ -6518,7 +6552,7 @@ await test("Food and training as one plan (WP-5): the ring's caption says the ca
 },{});
 await test("Food and training as one plan (WP-5): in Arabic the fuel card and the Today card's line are translated, right to left, figures in .num",async page=>{
   await tapTab(page,"train");await pause(page,400);
-  const c=await page.$eval('#app [data-k="today"] .tdc-fuel',e=>({t:e.innerText,n:[...e.querySelectorAll('.num')].map(x=>x.textContent),dir:getComputedStyle(e).direction}));
+  const c=await page.$eval('#app .tdc-fuel',e=>({t:e.innerText,n:[...e.querySelectorAll('.num')].map(x=>x.textContent),dir:getComputedStyle(e).direction}));
   if(/[A-Za-z]{2,}/.test(c.t))throw new Error("English on the Today card's food line: "+c.t);
   eq([c.n,c.dir],[["18:00"],"rtl"],"the time in .num, right to left");
   await tapTab(page,"food");await pause(page,400);
@@ -7773,7 +7807,7 @@ await test("Guide: the first time Training opens, glass tips point at each thing
   /* Anywhere: even over a button, a tap only moves the guide on. */
   const seen=[c.h];let bellHole=null;
   for(let i=0;i<8;i++){await page.mouse.click(30+i*30,300+i*30);await pause(page,500);c=await card();if(c){seen.push(c.h);if(c.h==="Profile")bellHole=c.hole;}}
-  eq(seen,["How Bunyan works","Your week","Today","Weight and steps","Cardio and sports","Your program","Profile","Ask the coach","The tabs"],"each thing, in turn");
+  eq(seen,["How Bunyan works","Your week","Today","My program","Weight and steps","Cardio and sports","Profile","Ask the coach","The tabs"],"each thing, in turn");
   const bell=await page.$eval('.hacts .havatar',e=>{const r=e.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)];});
   if(!bellHole||Math.abs(bellHole[0]-bell[0]-16)>2||Math.abs(bellHole[1]-bell[1]-16)>2)throw new Error("the light is not on the picture: "+JSON.stringify([bellHole,bell]));
   eq(await ev(page,"[V.tab,V.sheet]"),["train",null],"no tap reached the page");
@@ -7869,16 +7903,18 @@ await test("Plan pages (3.36, owner 19 Dec: the pages bounced left and right): o
 await test("Schedule: one card — the choice with icons, then the week it makes: in rotation the days in order and round again, by weekday each day's number on its weekday; the page line names the weekdays alike",async page=>{
   await coach(page,"train","program");
   const n=await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.length");
-  const cy=await page.$$eval('.bsched .bsch-cy li',a=>a.map(l=>l.className));
-  eq([cy.length,cy[cy.length-1]],[n+1,"again"],"in rotation: every day, then round again");
-  eq(await page.$$eval('.bsched .seg-b .seg-i',a=>a.length),2,"both choices carry an icon");
+  await page.tap('.program-schedule');await pause(page,450);
+  const cy=await page.$$eval('.program-slots .drow',a=>a.map(l=>l.dataset.rowid));
+  eq(cy.length,n,"all slots, including rest");
+  eq(await page.$$eval('.program-slots .dgrip',a=>a.length),n,"every row has a handle");
+  eq(await page.$$eval('#sheet .seg-b .seg-i',a=>a.length),2,"both choices carry an icon");
   await page.tap('[data-sched="week"]');await pause(page,400);
   const wk=await page.evaluate(async()=>{const st=await import("/js/state.js"),sc=await import("/js/engine/schedule.js");
     const p=st.S.programs.find(x=>x.id===st.S.activeProgram);
     const want=sc.weekOrder().map(w=>p.days.map((d,i)=>(d.wd||[]).indexOf(w)>=0?String(i+1):"").join(""));
     const got=[...document.querySelectorAll('.bsched .bsch-wk li')].map(l=>[...l.querySelectorAll("b i")].map(i=>i.textContent).join(""));
     const pinned=[...new Set(p.days.flatMap(d=>d.wd||[]))].sort((a,b)=>sc.weekOrder().indexOf(a)-sc.weekOrder().indexOf(b));
-    return {want,got,line:document.querySelector("#app .dsub").textContent,names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
+    return {want,got,line:document.querySelector("#app .program-schedule .dsub").textContent,names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
   eq(wk.got,wk.want,"each weekday shows the numbers of the days on it");
   eq(wk.line.split(", ").sort(),wk.names.split(", ").sort(),"the page line names every weekday the same way, in full (it said “Mon, Wednesday, Saturday”)");
   await page.tap('.bsched li .bsch-t');await pause(page,300);
@@ -8397,7 +8433,8 @@ await test("Copy in: a plan another Bunyan user shared works in Food's Copy in a
   await coach(page,"train","programs");
   eq(await page.$$eval('#app .psec [data-timport]',a=>a.length),0,"Programs has no Copy in tile: it is the icon on My program");
   await coach(page,"train","program");
-  await page.tap('.bname-a [data-timport]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-timport]');await pause(page,500);
   eq(await ev(page,"[V.sheet,document.querySelector('#sheet h2').textContent]"),["timport","Copy in a program"],"Training's too, as a sheet");
   await page.fill('#ti_text',msg);await page.tap('[data-tiread]');await pause(page,800);
   eq(await ev(page,"[V.sheet,!!(V.sd&&V.sd.got&&V.sd.got.program)]"),["recvplan",true],"the program in it, ready to add");
@@ -8409,14 +8446,16 @@ await test("My program: switch and share are icons by the name, Workout settings
   await page.evaluate(async()=>{const st=await import("/js/state.js"),sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");
     st.S.block={start:sc.weekStartOf(U.today())};st.saveDB();});
   await coach(page,"train","program");
-  eq(await page.evaluate(()=>[!!document.querySelector('.bname-a [data-tplan="programs"]'),!!document.querySelector('.bname-a [data-shareplan^="p:"]'),
-    !!document.querySelector('.dhead .dhead-a[data-sheet="set_training"]'),!document.querySelector('#app .plset'),[...document.querySelectorAll('.bname-a .icobtn')].map(b=>Object.keys(b.dataset)[0]).join()]),
-    [true,true,true,true,"tplan,timport,shareplan"],"icons (switch, copy in, share), the gear, and no settings list here");
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  eq(await page.evaluate(()=>[!!document.querySelector('.plan-options [data-tplan="programs"]'),!!document.querySelector('.plan-options [data-shareplan^="p:"]'),
+    !!document.querySelector('.plan-options [data-sheet="set_training"]'),!document.querySelector('#app .plset'),[...document.querySelectorAll('.plan-options .item')].map(b=>Object.keys(b.dataset)[0]).join()]),
+    [true,true,true,true,"tplan,timport,shareplan,sheet"],"icons (switch, copy in, share), the gear, and no settings list here");
   eq(await page.evaluate(()=>{const p=document.querySelector('#app .psec'),b=p.querySelector('.blk');return !!b&&b===p.lastElementChild;}),true,"the block is last");
-  await page.tap('.dhead-a');await pause(page,500);
+  await page.tap('.plan-options [data-sheet=set_training]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"set_training","the gear opens Workout settings");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
-  await page.tap('.bname-a [data-tplan="programs"]');await pause(page,500);
+  await page.tap('[data-sheet=planmore]');await pause(page,400);
+  await page.tap('.plan-options [data-tplan="programs"]');await pause(page,500);
   eq(await ev(page,"V.tplan"),"programs","the arrows open Programs & exercises");
 });
 await test("Your meal plan: cards with what the day comes to; a food is one tap — change the amount, remove it, or swap it for one of similar nutrition, sized to the same calories and within the diet; Undo puts it back",async page=>{
@@ -8957,7 +8996,9 @@ await test("Cardio & Sports: every activity has its own icon, and Cycling is off
 });
 await test("A weight change says its period the same way on Training, Overview and Body",async page=>{
   await tapTab(page,"train");await pause(page);
-  const tr=await page.$eval('[data-sheet="weigh"]',e=>e.innerText);
+  await page.tap('.training-actions [data-sheet="weigh"]');await pause(page,400);
+  const tr=await page.$eval('#sheet .weigh-trend',e=>e.innerText);
+  await page.tap('#sheet .x[data-close]');await pause(page,400);
   if(!/kg in \d+ days/.test(tr))throw new Error("Training: "+tr);
   await tapTab(page,"progress");await pause(page,300);
   const ov=await page.$eval(".pghero .pgd",e=>e.textContent);
@@ -9244,7 +9285,7 @@ await test("Plan tabs, swiped (owner, 25 Nov): what was on the screen does not g
   await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(200);y=await Y();
   await drag(60,y,330,y+5);await page.waitForTimeout(80);
   eq(await ev(page,"V.tplan"),"program","swiped back");
-  eq(await page.$eval("#app .bsch-wk,#app .bsch-cy",w=>w.getAnimations().every(a=>a.playState==="finished")),true,"the weekdays are not faded in again on landing: their fade is finished");
+  eq(await page.$eval("#app .program-schedule",w=>w.getAnimations().every(a=>a.playState==="finished")),true,"the weekdays are not faded in again on landing: their fade is finished");
   /* nothing on the landed page starts over afterwards (owner: "waits a second then flashes"):
      sampled every frame for 1.5 s, no entrance runs on it, only the drawings' draw-in */
   const late=await page.evaluate(()=>new Promise(r=>{const seen=new Set(),t0=performance.now();(function f(){
@@ -9746,6 +9787,79 @@ await test("BUNYAN 4.01 library: muscle role, grid/list, back and reset use the 
   eq(await ev(page,"[V.exm,V.exrole,V.exq,V.exkind,V.exe]"),["All","primary","","All","All"],"reset restores defaults");
   eq(await page.$$eval('#app [data-exrole]',a=>a.length),0,"role selection is hidden without a muscle");
 });
+
+await test("Light Training keeps preset words intact",async page=>{
+  await tapTab(page,"train");await pause(page,400);await todayState(page,"plain");
+  for(const width of [360,390]){
+    await page.setViewportSize({width,height:844});
+    const errors=await page.evaluate(async()=>{
+      const {S,split}=await import("/js/state.js"),{PRESETS}=await import("/js/data/splits.js");
+      const {render}=await import("/js/ui/render.js");
+      S.theme="light";render();await document.fonts.ready;
+      const names=new Set(PRESETS().flatMap(p=>p.days.filter(d=>d.ex.length).map(d=>d.name)));
+      names.add("Push / Pull / Legs Hypertrophy");
+      const errors=[];
+      for(const name of names){
+        for(const day of split().days)day.name=name;
+        render();
+        const e=document.querySelector("#app .training-scene .thero2-n");
+        if(!e||e.textContent!==name){errors.push("missing "+name);continue;}
+        for(const m of name.matchAll(/\S+/g)){
+          const range=document.createRange();
+          range.setStart(e.firstChild,m.index);range.setEnd(e.firstChild,m.index+m[0].length);
+          if(range.getClientRects().length>1)errors.push("split "+name);
+        }
+        if(e.scrollWidth>e.clientWidth+1||document.documentElement.scrollWidth>innerWidth)errors.push("overflow "+name);
+      }
+      return errors;
+    });
+    eq(errors,[],"day names at "+width);
+  }
+},{db:seedNov5(),init:clockAt(2026,11,5)});
+
+/* Optional review board. All captures use the test profile and production CSS. */
+if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page=>{
+  await page.setViewportSize({width:390,height:844});
+  await tapTab(page,"train");await pause(page,400);await todayState(page,"plain");
+  const frames=[];
+  for(const theme of ["dark","light"])for(const palette of ["blue","red","mono"]){
+    await page.evaluate(async ([mode,pal])=>{
+      const {S}=await import("/js/state.js");S.theme=mode;S.prefs.palette=pal;
+      (await import("/js/ui/render.js")).render();window.scrollTo(0,0);
+    },[theme,palette]);
+    await pause(page,450);
+    const path=await page.$eval("#app .training-photo img",async e=>{await e.decode();return e.src;});
+    eq(path.endsWith("-light.webp"),theme==="light","correct exposure");
+    const screen=await page.screenshot();
+    await page.evaluate(async light=>{
+      const strip=document.createElement("div");strip.id="proof";
+      strip.style.cssText="position:fixed;inset:0 0 auto;display:flex;justify-content:space-evenly;padding:8px 0;background:var(--bg);z-index:999999";
+      document.body.append(strip);
+      await Promise.all(["bench","barbell","hack-squat","dumbbells","pull-up","treadmill"].map(key=>{
+        const img=new Image(60,60);img.className="day-object";
+        img.src="img/visuals/"+key+(light?"-light":"")+".webp";strip.append(img);return img.decode();
+      }));
+    },theme==="light");
+    const row=await page.locator("#proof").screenshot();
+    await page.evaluate(()=>document.querySelector("#proof").remove());
+    frames.push([screen,row].map(b=>"data:image/png;base64,"+b.toString("base64")));
+  }
+  const board=await page.evaluate(async frames=>{
+    const c=document.createElement("canvas");c.width=1218;c.height=1976;
+    const g=c.getContext("2d");g.fillStyle="#323641";g.fillRect(0,0,c.width,c.height);
+    g.fillStyle="white";g.font="600 18px system-ui";g.textAlign="center";
+    for(const [i,frame] of frames.entries()){
+      const x=12+402*(i%3),y=46+982*Math.floor(i/3);
+      g.fillText(["Blue","Red","Black & white"][i%3]+(i<3?"   /   Dark":"   /   Light"),x+195,y-15);
+      for(const [j,src] of frame.entries()){
+        const img=new Image();img.src=src;await img.decode();
+        g.drawImage(img,x,y+(j?850:0),390,j?76:844);
+      }
+    }
+    return c.toDataURL("image/webp",.94).split(",")[1];
+  },frames);
+  (await import("node:fs")).writeFileSync("six-looks.webp",Buffer.from(board,"base64"));
+},{db:seedNov5(),init:clockAt(2026,11,5)});
 
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();

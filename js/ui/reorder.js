@@ -36,13 +36,14 @@ function paint(){
 /* Held near an edge, the page scrolls under the row and the row keeps pace with it. */
 function edgeScroll(){
   if(!drag)return;
-  var y=drag.y, h=window.innerHeight, v=0;
+  var box=drag.list.closest(".sheetbox"),bounds=box&&box.getBoundingClientRect();
+  var y=drag.y-(box?bounds.top:0), h=box?bounds.height:window.innerHeight, v=0;
   if(y<90)v=-Math.ceil((90-y)/6);
   else if(y>h-150)v=Math.ceil((y-(h-150))/6);
   if(v){
-    var before=window.scrollY;
-    window.scrollBy(0,v);
-    var moved=window.scrollY-before;
+    var before=box?box.scrollTop:window.scrollY;
+    if(box)box.scrollTop+=v;else window.scrollBy(0,v);
+    var moved=(box?box.scrollTop:window.scrollY)-before;
     if(moved){drag.dy+=moved;drag.scrolled+=moved;drag.to=target();paint();}}
   drag.raf=requestAnimationFrame(edgeScroll);}
 

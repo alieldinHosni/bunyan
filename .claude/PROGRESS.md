@@ -7119,3 +7119,7 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 - Arabic from no single country: "Either" is "أي دور" ("الاثنين" is also Monday).
 - `tests/library-ui.mjs` runs on GitHub. "Opening the Exercise Library" keeps the animation as it is asked for, where it read
   it 40 ms later and a slow machine had finished it.
+
+## 4.05 candidate · My program artwork (#294)
+- Match the six equipment miniatures to exercises. Keep muscle figures and activity icons for other days, including outdoor running. No extra launch module or change to Training.
+- tests/dayart.mjs covers presets, generated plans and artwork selection. No data changes.

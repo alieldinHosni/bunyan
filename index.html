@@ -161,10 +161,10 @@
 <link rel="modulepreload" href="./js/ui/simple.js">
 <link rel="modulepreload" href="./js/ui/exfilters.js">
 <link rel="modulepreload" href="./js/ui/planfig.js">
+<link rel="modulepreload" href="./js/data/gearart.js">
 <link rel="modulepreload" href="./js/ui/views/finish.js">
 <link rel="modulepreload" href="./js/engine/coverage.js">
 <link rel="modulepreload" href="./js/engine/text.js">
-<link rel="modulepreload" href="./js/ui/cover.js">
 <link rel="modulepreload" href="./js/engine/run.js">
 <link rel="modulepreload" href="./js/ui/runmap.js">
 <link rel="modulepreload" href="./js/ui/views/home.js">
@@ -182,7 +182,6 @@
 <link rel="modulepreload" href="./js/knowledge/acute-variables.js">
 <link rel="modulepreload" href="./js/coach/block.js">
 <link rel="modulepreload" href="./js/i18n/exwhole.js">
-<link rel="modulepreload" href="./js/data/gearart.js">
 <link rel="modulepreload" href="./js/engine/body.js">
 <link rel="modulepreload" href="./js/engine/warmup.js">
 <link rel="modulepreload" href="./js/data/acticons.js">
@@ -5567,6 +5566,9 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .gen-act{display:flex;gap:var(--s2)}
 .gen-act .btn{flex:1;min-width:0}
 /* 3.69 a program and its days, drawn (js/ui/planfig.js) */
+.bkday .day-object{flex:none;inline-size:calc(var(--s6) * 2);block-size:auto;aspect-ratio:1;border-radius:var(--r3)}
+.bkday .dmain:has(.day-object){gap:var(--s2)}
+.bkday .dmain:has(.day-object) .drow-s{flex-wrap:wrap;white-space:normal}
 .pfig{display:flex;gap:1px;flex:none}
 .pfig .bmap.pfig-b{width:28px;height:56px}
 .pfig .bmap.pfig-h{width:44px;height:48px}
@@ -7600,6 +7602,131 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .wfin-det .srow-v{color:var(--sub);font-weight:600}
 /* A sheet's tabbed pane, swiped (js/ui/paneswipe.js): it moves sideways only. */
 .swpane{touch-action:pan-y;will-change:transform;min-height:55vh}
+
+/* Training. Fade the entire photograph and its scrim together into the actual theme. */
+#app .training-cover{--photo-text:var(--text);background:none;box-shadow:none;border:0;border-radius:0;padding:0;gap:var(--s2);overflow:visible}
+.training-scene{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;
+  min-height:clamp(186px,32svh,336px);padding:var(--s6) 0 max(48px,7svh);color:var(--photo-text)}
+.training-photo{position:absolute;inset:0 calc(-1 * var(--s4));z-index:-1;pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent,black 16%,black 83%,transparent);
+  mask-image:linear-gradient(transparent,black 16%,black 83%,transparent)}
+.training-photo img,.training-photo:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 23%}
+/* Keep the subject clear above the title. The scrim and both seams fade to
+   the actual page ground, including after a palette change and in RTL. */
+.training-photo:after{content:"";background:linear-gradient(0deg,var(--bg),rgba(var(--bg-rgb),.25) 29%,transparent 59%),linear-gradient(90deg,var(--bg),rgba(var(--bg-rgb),.9) 39%,rgba(var(--bg-rgb),.73) 56%,transparent 74%)}
+[data-theme=light] .training-photo{background:radial-gradient(ellipse at 80% 44%,rgba(var(--accent-rgb),.085),transparent 60%),var(--bg)}
+[data-theme=light] .training-photo img,[data-theme=light] .day-object{mix-blend-mode:multiply}
+[data-theme=dark][data-palette=red] .training-photo{background:linear-gradient(120deg,var(--bg) 24%,rgba(var(--accent-rgb),.36) 53%,var(--bg) 75%,rgba(var(--accent-rgb),.6)),var(--bg)}
+[data-theme=dark][data-palette=red] .training-photo img{filter:grayscale(1) brightness(1.25);mix-blend-mode:luminosity}
+[data-palette=red] .day-object{filter:hue-rotate(127deg)}
+[data-palette=mono] .training-photo img,[data-palette=mono] .day-object{filter:grayscale(1)}
+[data-theme=dark][data-palette=red] .day-object{filter:hue-rotate(127deg) contrast(1.42);mix-blend-mode:screen}
+[data-theme=dark] .day-object{mask-image:radial-gradient(ellipse,black 55%,transparent 76%)}
+[dir=rtl] .training-photo{transform:scaleX(-1)}
+#app .training-scene .klabel,#app .training-scene .thero2-m,#app .training-scene .thero2-n{color:inherit}
+#app .training-scene .thero2-n{font-size:clamp(30px,9vw,42px);margin:var(--s2) 0;line-height:1.18;text-transform:uppercase}
+.training-cover [data-startday]{min-height:56px}
+.training-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+#app .training-tools button{background:none;border:0;padding:0;color:var(--strong);font:inherit;font-size:14px;font-weight:700;min-height:var(--hit);min-width:var(--hit);white-space:normal}
+.training-tools .thero2-swap:before,.training-tools .thero2-swap svg{display:none}
+#app .training-program,#app .training-row{border:0;box-shadow:none;background:none;margin:0;padding:0;border-radius:0}
+#app .training-program{border-top:1px solid var(--border);margin-top:var(--s3)}
+#app .training-row{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:var(--s4);width:100%;min-height:60px;color:var(--text);font-size:16px;font-weight:650;text-align:start}
+.training-row svg{width:22px;height:22px;stroke:var(--strong);stroke-width:2;stroke-linecap:round;fill:none}
+/* The optional coach action must clear the dock on shorter screens. */
+.training-cover:has(.tdc-lead,.tdc-st) .training-scene{min-height:clamp(148px,21svh,216px);padding-block:var(--s4) var(--s6)}
+.training-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-block:var(--s2);border-top:1px solid var(--border);padding-top:var(--s2)}
+.training-actions.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.training-actions .htiles{grid-column:span 2;gap:0;margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#app .training-actions button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:var(--s2);min-height:var(--hit);min-width:0;margin:0;padding:var(--s2) 0;border:0;background:none;box-shadow:none;text-align:center;overflow-wrap:anywhere}
+#app .training-actions .htile-i,#app .training-actions .ttile span{display:grid;place-items:center;position:relative;inset:auto;margin:0;width:46px;height:46px;border-radius:var(--r3);color:var(--strong);background:var(--raised);border:none}
+#app .training-actions svg:not(.htile-ring){width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#app .training-actions .htile-k,#app .training-actions .ttile{color:var(--text);font:inherit;font-size:13px;font-weight:600;text-transform:none;letter-spacing:normal;margin:0}
+.training-actions :is(.htile-v,.htile-s,.htile-met){display:none}
+.training-row .ico{margin-inline-start:auto;color:var(--sub)}
+/* Light Training: a studio print over a white action tray. The crop ends at
+   the panel edge. Its text column stays clear of the subject in either script. */
+[data-theme=light] #app:has(.training-cover) .wkr2 .top-sky{display:none}
+[data-theme=light] #app:has(.training-cover) .wkr-ti b{color:var(--text)}
+[data-theme=light] #app .training-cover{
+  --studio:color-mix(in srgb,var(--border) 75%,var(--raised));
+  margin:var(--s4) calc(-1 * var(--s2)) 0;
+  background:var(--raised);border-radius:var(--r5);overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.065);
+  padding:0 var(--s4) var(--s1);gap:var(--s1)}
+[data-theme=light] #app .training-scene{
+  margin:0 calc(-1 * var(--s4)) var(--s3);justify-content:center;
+  min-height:clamp(184px,27svh,258px);padding:var(--s5) var(--s4);
+  padding-inline-end:48%;background:var(--studio)}
+[data-theme=light] #app .training-photo{
+  inset:0;mask-image:none;-webkit-mask-image:none;overflow:hidden;
+  background:linear-gradient(115deg,var(--studio) 32%,var(--raised) 70%,color-mix(in srgb,var(--accent) 16%,var(--border)))}
+[data-theme=light] #app .training-photo img{object-position:64% 16%;transform:translateX(4%)}
+[data-theme=light] #app .training-photo:after{background:linear-gradient(90deg,var(--studio) 18%,transparent 61%)}
+[data-theme=light] #app .training-scene .klabel{color:var(--strong);font-size:12px;font-weight:800}
+[data-theme=light]:not([dir=rtl]) #app .training-scene .klabel{text-transform:uppercase;letter-spacing:.12em}
+[data-theme=light] #app .training-scene .thero2-n{font-size:clamp(28px,9.5vw,42px);line-height:1.03;
+  max-inline-size:100%;text-wrap:balance;letter-spacing:-.035em;margin:var(--s2) 0}
+[data-theme=light][dir=rtl] #app .training-scene .thero2-n{line-height:1.23;letter-spacing:normal}
+[data-theme=light] #app .training-scene .thero2-m{font-size:13px;font-weight:550;line-height:1.55;text-wrap:balance}
+[data-theme=light] #app .training-cover>.btn{border-radius:var(--r4);box-shadow:none}
+[data-theme=light] #app .training-tools button{font-size:14px}
+[data-theme=light] #app .training-program{margin:var(--s4) calc(-1 * var(--s2)) 0;
+  padding-inline:var(--s4);background:var(--raised);border:0;border-radius:var(--r4)}
+[data-theme=light] #app .training-actions{border:0;margin:var(--s3) calc(-1 * var(--s2)) var(--s2);padding:0}
+[data-theme=light] #app .training-actions :is(.htile-i,.ttile span){border-radius:var(--rpill);background:var(--selected)}
+@media(max-height:740px){
+  [data-theme=light] #app .training-scene{min-height:148px;padding-block:var(--s3)}
+  [data-theme=light] #app .training-cover{margin-top:var(--s2)}
+}
+
+
+/* Full-width caption for long names. Keep the artwork in its own strip so
+   larger type and user-entered titles never run across the subject. */
+[data-theme=light] #app .training-scene.long-title{padding:clamp(112px,16svh,160px) var(--s4) var(--s4)}
+[data-theme=light] #app .long-title .training-photo{bottom:auto;height:clamp(108px,16svh,160px)}
+[data-theme=light] #app .long-title .training-photo:after{background:linear-gradient(transparent 65%,var(--studio))}
+[data-theme=light] #app .long-title .thero2-n{font-size:clamp(22px,6vw,28px);line-height:1.22;text-transform:none;overflow-wrap:break-word}
+
+/* The active plan uses the program's actual muscle groups. */
+.program-title{display:block;margin-block:var(--s4)}
+.program-title .dname,.program-schedule{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:var(--hit);padding:0;text-align:start;background:none;color:var(--text);border:0;gap:var(--s3)}
+.program-title .bname-t{font-size:30px;white-space:normal;overflow-wrap:anywhere}
+.program-schedule{border-top:1px solid var(--border);min-height:56px;font-size:15px}
+.program-schedule b,.program-days .day-label{color:var(--strong);flex:none}
+.program-schedule .dsub{margin:0;white-space:normal;overflow-wrap:anywhere}
+.program-days .bkday{border-radius:var(--r4);background:radial-gradient(ellipse at center, var(--accentSoft),transparent 75%) right center/44% 100% no-repeat,var(--raised);border:0}
+[dir=rtl] .program-days .bkday{background-position:left center}
+.program-days .dmain{padding:var(--s3) var(--s4);gap:var(--s2);min-height:124px}
+.program-days .day-label{font-size:13px;font-weight:700}
+.program-days .drow-n{font-size:21px;margin-block:var(--s1)}
+.program-days :is(.drow-n,.drow-m,.drow-s,.dgoal){white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;overflow:visible}
+.program-days .pfig{flex:none;gap:0}
+.program-days .pfig .bmap.pfig-b{width:clamp(40px,13vw,60px);height:auto;aspect-ratio:1/2}
+.program-days .pfig .bmap.pfig-h{width:clamp(36px,11vw,52px);height:auto}
+.program-days .ico-chev{display:none}
+.program-days+.dadd,.program-detail summary{min-height:52px;display:flex;align-items:center;gap:var(--s3);font-weight:650;font-size:16px;cursor:pointer;color:var(--text);background:none;border:0;padding:0;justify-content:flex-start}
+.program-detail summary::-webkit-details-marker{display:none}
+.program-detail summary:after{content:"";margin-inline-start:auto;width:8px;height:8px;border-block-end:2px solid var(--sub);border-inline-end:2px solid var(--sub);transform:rotate(-45deg)}
+[dir=rtl] .program-detail summary:after{transform:rotate(45deg)}
+.program-detail[open] summary:after{transform:rotate(45deg)}
+[dir=rtl] .program-detail[open] summary:after{transform:rotate(-45deg)}
+.plan-empty{text-align:center;display:grid;gap:var(--s3);padding-bottom:var(--s6)}
+.plan-empty img{display:block;width:100%;height:auto;mask-image:radial-gradient(ellipse,black 54%,transparent 72%)}
+[data-theme=light] .plan-empty img{mix-blend-mode:multiply}
+[data-palette=red] .plan-empty img{filter:hue-rotate(127deg)}
+[data-theme=dark][data-palette=red] .plan-empty img{filter:hue-rotate(127deg) contrast(1.32);mix-blend-mode:screen}
+[data-palette=mono] .plan-empty img{filter:grayscale(1)}
+[dir=rtl] .plan-empty img{transform:scaleX(-1)}
+.plan-empty button:not(.btn){min-height:var(--hit);color:var(--strong);background:none;border:0;font-size:16px;font-weight:600}
+.plan-empty p{margin:0 0 var(--s4);color:var(--sub)}
+.program-slots{gap:0;margin-bottom:var(--s4)}
+.program-slots .drow:not(.lifted){background:none}
+.program-slots .drow{min-height:54px;border-radius:0;border:0;border-bottom:1px solid var(--border)}
+.program-slots .dmain{font-size:16px;font-weight:650;overflow-wrap:anywhere}
+.program-slots .slot-index{color:var(--sub);font-size:14px;font-weight:500;min-width:20%}
+.program-slots .dgrip,.program-slots .ico-edit{color:var(--strong)}
+.program-slots .dgrip{min-height:var(--hit)}
 </style>
 </head>
 <body>

@@ -7,7 +7,8 @@ import {usesFood} from "../../engine/feat.js";
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
-import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
+import {covAlert, covCard, dayFig, dayWords, progFig, programCover} from "../planfig.js";
+import {dayObjects, trainingCover} from "../../data/gearart.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
@@ -33,7 +34,6 @@ import {head, reorderBtn, seg, V} from "../view.js";
 import {backArrow, backBar} from "../nav.js";
 import {art, markArt} from "../art.js";
 import {glyph} from "../glyphs.js";
-import {programCover} from "../cover.js";
 import {shown} from "../more.js";
 import {vTImport} from "./timport.js";
 import {condCard, doseText, weeksText} from "../dose.js";
@@ -55,7 +55,7 @@ var SPLIT_IMG={ap:"split-ap",arnold:"split-arnold",ppl:"split-ppl",
   ul:"split-ul",fb:"split-fb",bw:"split-bw",bro:"split-bro",
   sl5:"split-sl5",db:"split-db",glute:"split-glute",ppl3:"split-ppl3",foot:"split-foot",fl:"split-fl"};
 /* A program without a photograph of its own is drawn from its own structure (see
-   js/ui/cover.js) instead of borrowing another programme's picture. */
+   js/ui/planfig.js) instead of borrowing another programme's picture. */
 function splitCover(sp){
   var f=SPLIT_IMG[sp.id];
   /* Not lazy (owner, 4 Nov: the templates' pictures "flash" as the page opens or a swipe
@@ -208,6 +208,9 @@ function otherCard(c,iso){
 function unlogged(sp,iso){
   var d=owed(sp,iso);if(!d)return "";
   return '<div class="dl-left"><span>'+esc(t("Planned too, not logged: {d}").replace("{d}",planName(d.name)))+'</span><button class="btn g sm" data-pastday="'+iso+'|'+esc(d.id)+'">'+esc(t("I trained it: log it"))+'</button></div>';}
+/* Dark gym and daylight studio are different exposures. Keep the day choice
+   independent of appearance, including when switching profiles offline. */
+function visualSrc(key){return "img/visuals/"+key+(S.theme==="light"?"-light":"")+".webp";}
 function todayCard(sp,tp){
   if(tp.state==="setup")return setupCard();
   var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false,body="",menu="";
@@ -265,18 +268,21 @@ function todayCard(sp,tp){
     var add=addsOn(iso,p.day.id),all={ex:p.day.ex.concat(add)};
     meta=exCount(all.ex.length)+' · '+nums('~'+dayMins(all)+' '+t("min"))
       +(add.length?' · '+esc(t("plus {x} from a missed day").replace("{x}",add.map(function(x){return exName(x.name);}).join(", "))):'');
-    ex=exLine(p.day.ex);
-    /* What today trains, on the body (owner, 21 Dec: the redesign): each lift's muscle
-       lit, the ones it helps with lighter. Nothing lit, nothing drawn. */
-    var litT={};all.ex.forEach(function(e){if(isActivity(e.name))return;secondaryOf(e.name).forEach(function(m){if(onMap(m)&&!litT[m])litT[m]="s";});});
-    all.ex.forEach(function(e){var m=muscleOfEntry(e);if(!isActivity(e.name)&&onMap(m))litT[m]="p";});
-    if(Object.keys(litT).length)fig='<span class="thero2-body" aria-hidden="true">'+bodySvg(litT)+'</span>';
-    if(now){cta=hb('<button class="btn" data-startday="'+p.day.id+'"><span class="ico ico-play" aria-hidden="true"></span>'+esc(t("Start workout"))+'</button>');more=ANOTHER();}
+    var cover=trainingCover(p.day,S.sessions,iso);
+    if(now){cta=hb('<button class="btn" data-startday="'+p.day.id+'"><span class="ico ico-play" aria-hidden="true"></span>'+esc(t("Start workout"))+'</button>');}
     else cta='<button class="btn g" data-day="'+p.day.id+'">'+esc(t("Preview the day"))+'</button>';}
   /* Any day still ahead can be switched to another day of the plan. */
   var swap=(p&&(p.kind==="today"||p.kind==="plan"))&&tp.state!=="resume"&&sp&&sp.days.length>1
     ?'<button class="thero2-swap" data-swapday="'+iso+'" aria-label="'+esc(t("Change this day's workout"))+'">'
-      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>'+esc(t("Change"))+'</span></button>':'';
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>'+esc(t(cover?"Change workout":"Change"))+'</span></button>':'';
+  if(cover){
+    var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
+    return '<div class="thero2 tdc training-cover'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
+      +'<div class="training-scene'+(name.length>15||/\S{6}/.test(name)?' long-title':'')+'"><div class="training-photo"><img src="'+visualSrc(cover)+'" alt="" fetchpriority="high"></div>'
+      +'<span class="klabel">'+esc(label)+'</span><div class="thero2-n">'+esc(name)+'</div><div class="thero2-m">'+meta+'</div></div>'
+      +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
+      +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div>';
+  }
   return '<div class="thero2 tdc'+(live?' live':'')+(tp.state==="done"?' done':'')+'" data-k="today" data-state="'+tp.state+'">'
    +'<img class="thero2-art" src="intro.jpg" alt="" aria-hidden="true" width="902" height="897" decoding="async">'
    /* On a day to train, the body it trains stands where the dumbbell was. */
@@ -345,10 +351,10 @@ function vTrain(){
 var TPLAN=[["program","My program"],["programs","Programs"],["exercises","Exercises"]];
 function vTrainPlan(){
   var ts=TPLAN.some(function(x){return x[0]===V.tplan;})?V.tplan:"program",sp=split();
-  /* Workout settings is the gear at the top right, as in a phone's own apps. */
+  var mine=ts==="program";
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
-   +'<button class="icobtn dhead-a" data-sheet="set_training" aria-label="'+esc(t("Workout settings"))+'">'+glyph("gear")+'</button></div>'
-   +'<p class="dsub">'+esc(sp?schedLine(sp):t("No program yet"))+'</p>';
+   +(mine?'<button class="icobtn dhead-a" data-sheet="planmore" aria-label="'+esc(t("Program options"))+'">•••</button></div>':
+     '<button class="icobtn dhead-a" data-sheet="set_training" aria-label="'+esc(t("Workout settings"))+'">'+glyph("gear")+'</button></div>');
   if(ts!=="exercises")V.libFav=null;
   h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs",label:t("Training plan"),key:"tplan"});
   h+='<div class="psec" data-pswipe="tplan" data-k="psec-'+ts+'">'
@@ -376,22 +382,18 @@ function vTrainHome(){
      top of the page, one row with the person and the date, no greeting (owner, 22 Dec). */
   if(!S.active)h+=weekRail(sp,sel);else h+=trainTop();
   h+=todayCard(sp,tp);
-  h+=bodyTiles();
+  if(!S.active)h+=programCard();
+  var extra=!S.active&&tp.state!=="done"&&tp.state!=="rest";
+  h+='<div data-k="training-actions" class="training-actions'+(extra?'':' three')+'">'+bodyTiles()
+    +shortcut('data-actsheet="1"',ACTIVITY,t("Cardio"),t("Log cardio or a sport"))
+    +(extra?shortcut('data-another="1"','<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>',t("Add session"),t("Add another session today")):'')+'</div>';
+  if((tp.state==="train"||tp.state==="light")&&sel===today()&&!simple()&&usesFood())h+=foodNote(tp);
   /* Simple mode: no prompts, no reminders, nothing the app brings up on its own. */
   var plain=simple();
   if(!plain)h+=otherCard(tp.other,sel);
   /* The last outdoor session of the fortnight (a run, a walk, a ride, a hike), as the
      reference's run card: its route, how far, how fast. Opens that day. */
   if(!plain)h+=lastRunCard();
-  /* Cardio and sports. Picking an outdoor one there (a run, a walk, a ride, a hike) is
-     the way into tracking it live with the phone's GPS (js/ui/run.js): there is no
-     separate button for it here. */
-  h+='<button class="ttile wide tquick" data-actsheet="1">'+art("track",{cls:"btn-art"})+'<span class="ttile-i" aria-hidden="true">'+ACTIVITY+'</span>'
-   +'<span class="ttile-tx"><span class="ttile-n">'+t("Log cardio or a sport")+'</span>'
-   +'<span class="ttile-s">'+t("Track a run, a walk or a ride live, or log football, padel, classes…")+'</span></span>'
-   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';
-  /* The way into planning, last: today's training first (owner, 4 Nov). */
-  if(!S.active)h+=programCard();
   /* Housekeeping never leads (WP-1 rule 5): the one reminder of the day, at the foot. */
   if(!plain)h+=houseCard(tp.house);
   return h;}
@@ -648,14 +650,13 @@ var PHASE_WHY={1:"Lighter loads, slow and controlled: movement quality, joint st
    Quiet: a line and a bar, not a card asking for anything. */
 /* Your program, on Training: its name and how it falls in the week, the way into the
    plan page (one tap on the top row), and under it the training block, folded. */
+function homeRow(cls,action,title,path){
+  return '<button class="training-row '+cls+'" '+action+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'
+    +esc(title)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 function programCard(){
-  var sp=split();
-  var top='<button class="pgc-h" data-tplan="program"><span class="pgc-t"><span class="klabel">'+esc(t("Your program"))+'</span>'
-   +'<b>'+esc(sp?t(planName(sp.name)):t("No program yet"))+'</b>'
-   +'<span class="pgc-s">'+esc(sp?schedLine(sp):t("Pick one, or build your own"))+'</span></span>'
-   +'<span class="pgc-go">'+esc(t("Plan"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button>';
-  /* The block lives on My program now (owner, 3 Nov): the card is the way in. */
-  return '<section class="pgc">'+top+'</section>';}
+  return '<section data-k="training-program" class="pgc training-program">'+homeRow("pgc-h",'data-tplan="program"',t("My program"),"M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13")+'</section>';}
+function shortcut(action,icon,title,aria){
+  return '<button class="ttile tquick" '+action+' aria-label="'+esc(aria)+'"><span aria-hidden="true">'+icon+'</span>'+esc(title)+'</button>';}
 function blockCard(){
   var b=blockNow();if(!b||offPlanLight())return "";
   var segs="";
@@ -977,6 +978,33 @@ function vBuilder(){
 /* One program, laid out for building: its name, its schedule, its days. Inline it is
    My Program (the active one, with Switch program); on its own it is the builder for
    any other program, with Make it active and Delete. */
+function programOptions(){
+  var sp=split();
+  function option(action,label){return '<button class="item" '+action+'>'+esc(t(label))+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
+  return '<h2>'+esc(t("Program options"))+'</h2><div class="list plan-options">'
+    +option('data-tplan="programs"',"Switch program")+option('data-timport="1"',"Copy in a program")
+    +(sp.days.some(d=>d.ex.length)?option('data-shareplan="p:'+esc(sp.id)+'"',"Share my program"):"")
+    +option('data-sheet="set_training"',"Workout settings")+'</div>';}
+function scheduleEditor(){
+  var sp=split(),week=sp.schedule==="week";
+  var h='<h2>'+esc(t("Edit schedule"))+'</h2>';
+  h+=week?schedCard(sp,true,false):seg({items:[["week",t("Fixed days"),"",CALI],["cycle",t("In rotation"),"",LOOPI]],value:"cycle",attr:"sched",label:t("Schedule"),key:"sched",cls:"bsch-seg",row:true});
+  h+='<p class="tiny">'+esc(t("Drag the handles to reorder days."))+'</p><div class="drows program-slots">';
+  sp.days.forEach(function(d,i){
+    var name=d.ex.length?planName(d.name):t("Rest"),key=esc(d.id);
+    h+='<div class="drow" data-rowid="'+key+'" data-k="slot:'+key+'">'
+      +'<button class="dmain" data-day="'+key+'"><span class="slot-index">'+esc(t("Day"))+' '+(i+1)+'</span><span class="dtext">'+esc(name)+'</span>'
+      +(d.ex.length?'<span class="ico ico-edit" aria-hidden="true"></span>':'<span aria-hidden="true">+</span>')+'</button>'
+      +'<button class="dgrip" data-grip="'+key+'" aria-label="'+esc(t("Move")+" "+name+" "+(i+1))+'">'+GRIPSVG+'</button></div>';});
+  h+='</div>';
+  if(!sp.days.some(d=>d.ex.length))h+='<div class="bcount"><span class="bcount-l">'+esc(t("How many days in the cycle?"))+'</span><div class="bcount-c">'+[2,3,4,5,6,7].map(n=>'<button data-bdays="'+n+'" aria-pressed="'+(sp.days.length===n)+'">'+n+'</button>').join("")+'</div></div>';
+  return h+'<button class="btn" data-close="1">'+esc(t("Done"))+'</button>';}
+function emptyProgram(sp){
+  var first=sp.days[0],action=first?'data-day="'+esc(first.id)+'"':'data-bday="1"';
+  return '<div class="plan-empty"><button '+action+' aria-label="'+esc(t("Add a training day"))+'"><img alt="" width="780" height="520" src="'+visualSrc("calendar")+'"></button>'
+    +'<h2>'+esc(t("Plan your training"))+'</h2><p>'+esc(t("Choose a program or build your own."))+'</p>'
+    +'<button class="btn" data-tplan="programs">'+esc(t("Browse programs"))+'</button>'
+    +'<button '+action+'>'+esc(t("Add a training day"))+'</button><button data-timport="1">'+esc(t("Copy in a program"))+'</button></div>';}
 function builderBody(sp,id,inline){
   var active=S.activeProgram===id,week=sp.schedule=="week";
   var tr=sp.days.filter(function(d){return d.ex.length;}).length;
@@ -986,15 +1014,11 @@ function builderBody(sp,id,inline){
      name, to rename, and what it holds. */
   /* The name, to rename, with what it holds under it; beside it, as icons (owner, 3 Nov),
      switching to another program (the Programs tab) and sharing this one. */
-  if(inline){var shareable=sp.days.some(function(d){return d.ex.length;});
-    h+='<div class="bname"><div class="bname-l"><button class="dname" data-renamesplit="'+id+'" aria-label="'+esc(t("Rename program"))+': '+esc(planName(sp.name))+'">'
-    +'<h2 class="bname-t">'+esc(planName(sp.name))+'</h2><span class="ico ico-edit" aria-hidden="true"></span></button>'
-    +'<span class="bname-s"><span class="num">'+nEx+'</span> '+esc(t(nEx===1?"exercise":"exercises"))+'</span></div>'
-    +(active?'<div class="bname-a"><button class="icobtn" data-tplan="programs" aria-label="'+esc(t("Switch program"))+'">'+glyph("swap")+'</button>'
-      /* Copying a program in, beside sharing one, as on Food (owner, 4 Nov). */
-      +'<button class="icobtn" data-timport="1" aria-label="'+esc(t("Copy in a program"))+'">'+glyph("download")+'</button>'
-      +(shareable?'<button class="icobtn" data-shareplan="p:'+esc(id)+'" aria-label="'+esc(t("Share my program"))+'">'+glyph("share")+'</button>':'')+'</div>':'')
-    +'</div>';}
+  if(inline){
+    if(!tr)h+=emptyProgram(sp);
+    h+='<div class="bname program-title"><button class="dname" data-renamesplit="'+esc(id)+'" aria-label="'+esc(t("Rename program")+": "+planName(sp.name))+'">'
+      +'<h2 class="bname-t">'+esc(planName(sp.name))+'</h2><span class="ico ico-edit" aria-hidden="true"></span></button>'
+      +'<span class="bname-s">'+esc(t(tr===1?"{n} training day":"{n} training days").replace("{n}",tr))+' · '+exCount(nEx)+'</span></div>';}
   else h+='<div class="libhero bhero">'+HERO_ART
    +'<span class="shk">'+t(active?"Your training":"Program builder")+'</span>'
    +'<button class="dname" data-renamesplit="'+id+'" aria-label="'+esc(t("Rename program"))+': '+esc(planName(sp.name))+'">'
@@ -1005,7 +1029,7 @@ function builderBody(sp,id,inline){
    +'<span><b>'+nEx+'</b>'+t(nEx===1?"exercise":"exercises")+'</span>'
    +(!week&&sp.days.length>tr?'<span><b>'+sp.days.length+'</b>'+t("day cycle")+'</span>':'')+'</div>';
   /* Until anything is in it, the number of days is one tap. */
-  if(!tr)
+  if(!tr&&!inline)
     h+='<div class="bcount"><span class="bcount-l">'+t("How many days in the cycle?")+'</span><div class="bcount-c">'
      +[2,3,4,5,6,7].map(function(n){return '<button class="'+(sp.days.length===n?'on':'')+'" data-bdays="'+n+'" aria-pressed="'+(sp.days.length===n)+'">'+n+'</button>';}).join("")
      +'</div></div>';
@@ -1035,23 +1059,26 @@ function builderBody(sp,id,inline){
   if(!inline)h+=phNote;
   /* The week first, then what it covers, then the days that make it (3.69). A program
      with nothing in it yet starts from its days. */
-  var board=sp.days.length?schedCard(sp,week,inline):"";
+  var board=inline?'<button class="program-schedule" data-sheet="planschedule"><span class="dsub">'+esc(week?schedLine(sp):t("In rotation"))+'</span><b>'+esc(t("Edit schedule"))+'</b></button>':sp.days.length?schedCard(sp,week,false):"";
+  if(inline)h+=board;
   var covOn=active&&headOn("coach").filter(function(s){return /^(setup|vol-fit|vol-low)$/.test(s.id);})[0];
-  if(tr)h+=board+(active&&covOn?covAlert(sp,covOn):covCard(sp,{fix:true}))+(active?cardioPlanCard(sp):'');
+  if(tr&&!inline)h+=board+(active&&covOn?covAlert(sp,covOn):covCard(sp,{fix:true}))+(active?cardioPlanCard(sp):'');
   /* Edit (owner, 3 Nov: a ✕ on every row was always one slip away): the same place the
      Reorder link was, now showing both the ✕ that removes a day (with Undo) and the
      grips that move it. Out of it, the list is the plan and nothing else. */
+  var illustrations=inline?new Map():dayObjects(sp.days);
   var roD=sp.days.length>0&&V.reorder==="bd:"+sp.id;
-  h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Days")+'</h2>'
+  if(!inline)h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Days")+'</h2>'
    +(sp.days.length?reorderBtn("bd:"+sp.id,roD,true):'')+'</div>';
-  h+='<div class="drows'+(roD?' ro ed':'')+'">';
+  h+='<div class="drows'+(inline?" program-days":"")+(roD?' ro ed':'')+'">';
   sp.days.forEach(function(d,i){
     var full=d.ex.length>0;
+    if(inline&&!full)return;
     /* A day with nothing in it is a rest day in the cycle: a thin row, not a card. */
     h+='<div class="drow bkday'+(full?'':' blank')+'" data-k="bd:'+d.id+'" data-rowid="'+d.id+'">'
      +(roD?'<button class="drm" data-rmday="'+d.id+'" aria-label="'+esc(t("Remove")+" "+planName(d.name))+'"><i>'+XSVG+'</i></button>':'')
-     +'<button class="dmain" data-day="'+d.id+'"><span class="bnum">'+(i+1)+'</span>'
-     +'<span class="dtext"><span class="drow-n">'+esc(planName(d.name))+'</span>'
+     +'<button class="dmain" data-day="'+d.id+'">'+(inline?"":'<span class="bnum">'+(i+1)+'</span>')
+     +'<span class="dtext">'+(inline?'<span class="day-label">'+esc(t("Day"))+' '+(i+1)+'</span>':'')+'<span class="drow-n">'+esc(planName(d.name))+'</span>'
      /* With more than one goal, the goal this day serves (js/engine/plan.js d.goal). */
      +(full&&d.goal&&GOALS[d.goal]?'<span class="dgoal">'+esc(t(GOALS[d.goal].label))+'</span>':'')
      /* What it trains, in words beside the figure, then when and how long. */
@@ -1059,13 +1086,17 @@ function builderBody(sp,id,inline){
      +'<span class="drow-s">'+(full?(week&&(d.wd||[]).length?'<b>'+esc((d.wd||[]).map(function(n){return wdName(n);}).join(", "))+'</b><i class="ddot"></i>':'')
         +'<span><span class="num">'+d.ex.length+'</span> '+t(d.ex.length===1?"exercise":"exercises")+'</span><i class="ddot"></i><span>~<span class="num">'+dayMins(d)+'</span> '+t("min")+'</span>'
         :esc(t("Empty: tap to fill it")))+'</span></span>'
-     +(full?dayFig(d):'')
+     +(illustrations.has(d)&&!roD?'<img class="day-object" src="'+visualSrc(illustrations.get(d))+'" alt="" aria-hidden="true" width="192" height="192" decoding="async">'
+       :full?dayFig(d):'')
      +'<span class="ico ico-chev" aria-hidden="true"></span></button>'
      +(roD?'<button class="dgrip" data-grip="'+d.id+'" aria-label="'+esc(t("Move")+" "+planName(d.name))+'">'+GRIPSVG+'</button>':'')
      +'</div>';});
   h+='</div>';
-  h+='<button class="dadd" data-bday="1"><span aria-hidden="true">+</span>'+t("Add day")+'</button>';
-  if(!tr)h+=board;
+  if(!inline||tr)h+='<button class="dadd" data-bday="1"><span aria-hidden="true">+</span>'+t("Add day")+'</button>';
+  if(!tr&&!inline)h+=board;
+  if(inline&&tr){
+    h+=covOn?covAlert(sp,covOn):'<details class="program-detail"><summary>'+esc(t("Muscle coverage"))+'</summary>'+covCard(sp,{fix:true})+'</details>';
+    h+='<details class="program-detail"><summary>'+esc(t("Cardio"))+'</summary>'+cardioPlanCard(sp)+'</details>'+weekOffer(sp);}
   /* What an imported program came with: its phase and length, and the coach's notes —
      the rules, the reasons, the warnings — kept with it rather than thrown away. */
   /* The goal a program was built for is not a phase: it stood alone at the foot, untranslated. */
@@ -1175,4 +1206,4 @@ function vDay(){
   h+='</div>';
   return h;}
 
-export {builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};

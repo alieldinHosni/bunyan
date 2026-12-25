@@ -15,3 +15,57 @@ var GEAR={
 function gearArt(k,cls){
   return '<svg class="gart'+(cls?" "+cls:"")+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(GEAR[k]||GEAR.Other)+'</svg>';}
 export {gearArt};
+
+/* Artwork is decoration. Match the actual exercises, never a translated title,
+   program position, goal or assumed gym. Unknown gear keeps the live figure. */
+import {exRec} from "./exercises.js";
+
+
+const objects=new Map([
+  ["Barbell Bench Press - Medium Grip","bench"],["Barbell Bench Press","bench"],
+  ["Hack Squat","hack-squat"],["Romanian Deadlift","barbell"],
+  ["Barbell Deadlift","barbell"],["Barbell Squat","barbell"],
+  ["Pullups","pull-up"],["Chin-Up","pull-up"],
+  ["Running, Treadmill","treadmill"],["Walking, Treadmill","treadmill"],
+  ["Jogging, Treadmill","treadmill"]
+]);
+function equipment(name){
+  const exact=objects.get(name);
+  if(exact)return exact;
+  const rec=exRec(name);
+  if(rec&&rec.e==="Dumbbell")return "dumbbells";
+  if(rec&&rec.e==="Barbell")return "barbell";
+  return "";
+}
+
+/* Give a day's opening lift first choice. Reserve the other opening lifts
+   before looking further down a repeated day's exercise list. No persistence. */
+function dayObjects(days){
+  const used=new Set(),result=new Map();
+  function take(day,ex){
+    const key=equipment(ex.name);
+    if(!key||used.has(key))return false;
+    result.set(day,key);used.add(key);return true;
+  }
+  for(const day of days)if(day.ex.length)take(day,day.ex[0]);
+  for(const day of days)if(!result.has(day))day.ex.slice(1).some(ex=>take(day,ex));
+  return result;
+}
+
+export {dayObjects};
+
+/* First exposure follows the lead lift. Rotate only after completing this
+   day, never on refresh, a language change or a trip to another tab. */
+export function trainingCover(day,sessions,iso){
+  const pool=[];
+  function add(id){if(!pool.includes(id))pool.push(id);}
+  for(const lift of day.ex){
+    const key=equipment(lift.name);
+    if(key==="bench")add("focus");
+    if(key==="barbell"||key==="bench")add("bar");
+    if(key==="dumbbells")add("bells");
+  }
+  add("focus");
+  const count=sessions.filter(s=>s.dayId===day.id&&s.date<iso).length;
+  return pool[count%pool.length];
+}

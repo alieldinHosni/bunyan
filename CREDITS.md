@@ -63,3 +63,6 @@ adds one (see `COACHING-INTELLIGENCE.md`, Phase 0).
 | --- | --- | --- |
 | Manrope | SIL Open Font Licence — `fonts/OFL-Manrope.txt` | Body text |
 | Outfit | SIL Open Font Licence — `fonts/OFL-Outfit.txt` | Headings and numbers |
+
+## Day artwork
+The six equipment illustrations in `img/visuals/` were generated with OpenAI image generation for Bunyan. They identify equipment in My program.

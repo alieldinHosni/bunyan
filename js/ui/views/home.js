@@ -85,12 +85,15 @@ function topAvatar(){var name=ownName();
   return '<button class="hbtn havatar" data-prof="1" aria-label="'+esc(t("Profile"))+'">'
    +(S.profile.photo||name?avatar(name,"",true):glyph("person"))+'</button>';}
 /* Weigh-in and steps, each one tap into its one-field sheet. */
+function weightTrend(){
+  var wc=weightChange();
+  return wc&&wc.d!=null?(wc.d>0?"+":wc.d<0?"−":"±")+toDisp(Math.abs(wc.d))+" "+wUnit()+" "+inDays(wc.days):"";}
 function bodyTiles(){
-  var g=S.goals,r=dayRec(today()),kg=lastWeight(),wc=weightChange();
+  var g=S.goals,r=dayRec(today()),kg=lastWeight();
   return '<div class="htiles two">'
    +tile('data-sheet="weigh"','weight',HI.weight,t("Weight"),
       kg?'<b>'+toDisp(kg)+'</b><small>'+esc(wUnit())+'</small>':'<b>—</b>',
-      wc&&wc.d!=null?esc((wc.d>0?"+":wc.d<0?"−":"±")+toDisp(Math.abs(wc.d))+" "+wUnit()+" "+inDays(wc.days)):esc(t(kg?"Tap to weigh in":"Log a weigh-in")),
+      esc(weightTrend())||esc(t(kg?"Tap to weigh in":"Log a weigh-in")),
       t("Weight")+" "+(kg?toDisp(kg)+" "+wUnit():t("Log a weigh-in")))
    +tile('data-sheet="steps"','steps',HI.steps,t("Steps"),
       '<b>'+fmtN(r.steps||0)+'</b>',esc(t("Goal")+" "+fmtN(g.steps)),
@@ -98,4 +101,4 @@ function bodyTiles(){
       g.steps?(r.steps||0)/g.steps:null,g.steps>0&&(r.steps||0)>=g.steps)
    +'</div>';}
 
-export {bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop};
+export {weightTrend, bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop};
