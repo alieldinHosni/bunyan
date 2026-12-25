@@ -37,6 +37,35 @@ jobs:
       # The sign-in and commitment-board server (server/worker.js), on SQLite in place of D1.
       - run: node --no-warnings tests/server.mjs
 
+  artwork:
+    name: Training artwork and card stability
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium (for this run only)
+        run: |
+          npm install -g playwright@1.56.1
+          npx -y playwright@1.56.1 install --with-deps chromium
+          echo "PW_PATH=$(npm root -g)/" >> "$GITHUB_ENV"
+      - name: Serve the app
+        run: |
+          (python3 -m http.server 8765 > /dev/null 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:8765/index.html > /dev/null && break; sleep 1; done
+      - name: Capture all six looks and check lighter weeks
+        run: THEME_SHOTS=1 ONLY='Training artwork in six looks|Today card: the top of Training' node tests/regression.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: six-looks
+          path: six-looks.webp
+          retention-days: 7
+
   browser:
     name: App in Chromium (${{ matrix.shard }}/6)
     runs-on: ubuntu-24.04

@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v406";
+const CACHE = "bunyan-v407";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -19,6 +19,15 @@ const isThumb = u => u.origin === self.location.origin && /\/img\/ex\/[^/]+\.web
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
                "./exercises.json", "./foods.json",
                "./icon-180.png", "./icon-512.png", "./icon-maskable-512.png", "./icon-red-180.png", "./icon-mono-180.png",
+               "./img/visuals/bar-light.webp",
+               "./img/visuals/barbell-light.webp",
+               "./img/visuals/bells-light.webp",
+               "./img/visuals/bench-light.webp",
+               "./img/visuals/dumbbells-light.webp",
+               "./img/visuals/focus-light.webp",
+               "./img/visuals/hack-squat-light.webp",
+               "./img/visuals/pull-up-light.webp",
+               "./img/visuals/treadmill-light.webp",
                "./img/visuals/barbell.webp",
                "./img/visuals/bench.webp",
                "./img/visuals/dumbbells.webp",

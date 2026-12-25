@@ -208,6 +208,9 @@ function otherCard(c,iso){
 function unlogged(sp,iso){
   var d=owed(sp,iso);if(!d)return "";
   return '<div class="dl-left"><span>'+esc(t("Planned too, not logged: {d}").replace("{d}",planName(d.name)))+'</span><button class="btn g sm" data-pastday="'+iso+'|'+esc(d.id)+'">'+esc(t("I trained it: log it"))+'</button></div>';}
+/* Dark gym and daylight studio are different exposures. Keep the day choice
+   independent of appearance, including when switching profiles offline. */
+function visualSrc(key){return "img/visuals/"+key+(S.theme==="light"?"-light":"")+".webp";}
 function todayCard(sp,tp){
   if(tp.state==="setup")return setupCard();
   var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false,body="",menu="";
@@ -275,7 +278,7 @@ function todayCard(sp,tp){
   if(cover){
     var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
     return '<div class="thero2 tdc training-cover'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
-      +'<div class="training-scene"><div class="training-photo"><img src="img/visuals/'+cover+'.webp" alt="" fetchpriority="high"></div>'
+      +'<div class="training-scene"><div class="training-photo"><img src="'+visualSrc(cover)+'" alt="" fetchpriority="high"></div>'
       +'<span class="klabel">'+esc(label)+'</span><div class="thero2-n">'+esc(name)+'</div><div class="thero2-m">'+meta+'</div></div>'
       +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
       +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div>';
@@ -1058,7 +1061,7 @@ function builderBody(sp,id,inline){
      +'<span class="drow-s">'+(full?(week&&(d.wd||[]).length?'<b>'+esc((d.wd||[]).map(function(n){return wdName(n);}).join(", "))+'</b><i class="ddot"></i>':'')
         +'<span><span class="num">'+d.ex.length+'</span> '+t(d.ex.length===1?"exercise":"exercises")+'</span><i class="ddot"></i><span>~<span class="num">'+dayMins(d)+'</span> '+t("min")+'</span>'
         :esc(t("Empty: tap to fill it")))+'</span></span>'
-     +(illustrations.has(d)&&!roD?'<img class="day-object" src="img/visuals/'+illustrations.get(d)+'.webp" alt="" aria-hidden="true" width="192" height="192" decoding="async">'
+     +(illustrations.has(d)&&!roD?'<img class="day-object" src="'+visualSrc(illustrations.get(d))+'" alt="" aria-hidden="true" width="192" height="192" decoding="async">'
        :full?dayFig(d):'')
      +'<span class="ico ico-chev" aria-hidden="true"></span></button>'
      +(roD?'<button class="dgrip" data-grip="'+d.id+'" aria-label="'+esc(t("Move")+" "+planName(d.name))+'">'+GRIPSVG+'</button>':'')

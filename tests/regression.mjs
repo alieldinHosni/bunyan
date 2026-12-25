@@ -9749,6 +9749,50 @@ await test("BUNYAN 4.01 library: muscle role, grid/list, back and reset use the 
   eq(await page.$$eval('#app [data-exrole]',a=>a.length),0,"role selection is hidden without a muscle");
 });
 
+/* Optional review board. All captures use the test profile and production CSS. */
+if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page=>{
+  await page.setViewportSize({width:390,height:844});
+  await tapTab(page,"train");await pause(page,400);await todayState(page,"plain");
+  const frames=[];
+  for(const theme of ["dark","light"])for(const palette of ["blue","red","mono"]){
+    await page.evaluate(async ([mode,pal])=>{
+      const {S}=await import("/js/state.js");S.theme=mode;S.prefs.palette=pal;
+      (await import("/js/ui/render.js")).render();window.scrollTo(0,0);
+    },[theme,palette]);
+    await pause(page,450);
+    const path=await page.$eval("#app .training-photo img",async e=>{await e.decode();return e.src;});
+    eq(path.endsWith("-light.webp"),theme==="light","correct exposure");
+    const screen=await page.screenshot();
+    await page.evaluate(async light=>{
+      const strip=document.createElement("div");strip.id="proof";
+      strip.style.cssText="position:fixed;inset:0 0 auto;display:flex;justify-content:space-evenly;padding:8px 0;background:var(--bg);z-index:999999";
+      document.body.append(strip);
+      await Promise.all(["bench","barbell","hack-squat","dumbbells","pull-up","treadmill"].map(key=>{
+        const img=new Image(60,60);img.className="day-object";
+        img.src="img/visuals/"+key+(light?"-light":"")+".webp";strip.append(img);return img.decode();
+      }));
+    },theme==="light");
+    const row=await page.locator("#proof").screenshot();
+    await page.evaluate(()=>document.querySelector("#proof").remove());
+    frames.push([screen,row].map(b=>"data:image/png;base64,"+b.toString("base64")));
+  }
+  const board=await page.evaluate(async frames=>{
+    const c=document.createElement("canvas");c.width=1218;c.height=1976;
+    const g=c.getContext("2d");g.fillStyle="#323641";g.fillRect(0,0,c.width,c.height);
+    g.fillStyle="white";g.font="600 18px system-ui";g.textAlign="center";
+    for(const [i,frame] of frames.entries()){
+      const x=12+402*(i%3),y=46+982*Math.floor(i/3);
+      g.fillText(["Blue","Red","Black & white"][i%3]+(i<3?"   /   Dark":"   /   Light"),x+195,y-15);
+      for(const [j,src] of frame.entries()){
+        const img=new Image();img.src=src;await img.decode();
+        g.drawImage(img,x,y+(j?850:0),390,j?76:844);
+      }
+    }
+    return c.toDataURL("image/webp",.94).split(",")[1];
+  },frames);
+  (await import("node:fs")).writeFileSync("six-looks.webp",Buffer.from(board,"base64"));
+},{db:seedNov5(),init:clockAt(2026,11,5)});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);

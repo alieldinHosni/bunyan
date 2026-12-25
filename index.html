@@ -7604,14 +7604,23 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .swpane{touch-action:pan-y;will-change:transform;min-height:55vh}
 
 /* Training. Fade the entire photograph and its scrim together into the actual theme. */
-#app .training-cover{--photo-text:rgb(255 255 255);background:none;box-shadow:none;border:0;border-radius:0;padding:0;gap:var(--s2);overflow:visible}
+#app .training-cover{--photo-text:var(--text);background:none;box-shadow:none;border:0;border-radius:0;padding:0;gap:var(--s2);overflow:visible}
 .training-scene{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;
   min-height:clamp(186px,32svh,336px);padding:var(--s6) 0 max(48px,7svh);color:var(--photo-text)}
 .training-photo{position:absolute;inset:0 calc(-1 * var(--s4));z-index:-1;pointer-events:none;
   -webkit-mask-image:linear-gradient(transparent,black 16%,black 83%,transparent);
   mask-image:linear-gradient(transparent,black 16%,black 83%,transparent)}
 .training-photo img,.training-photo:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 23%}
-.training-photo:after{content:"";background:linear-gradient(0deg,rgba(3,7,16,.96),rgba(3,7,16,.68) 40%,transparent 72%),linear-gradient(90deg,rgba(3,7,16,.78),transparent 85%)}
+/* Keep the subject clear above the title. The scrim and both seams fade to
+   the actual page ground, including after a palette change and in RTL. */
+.training-photo:after{content:"";background:linear-gradient(0deg,var(--bg),rgba(var(--bg-rgb),.7) 34%,transparent 73%),linear-gradient(90deg,var(--bg),rgba(var(--bg-rgb),.74) 37%,transparent 86%)}
+[data-theme=light] .training-photo{background:radial-gradient(ellipse at 80% 44%,rgba(var(--accent-rgb),.085),transparent 60%),var(--bg)}
+[data-theme=light] .training-photo img,[data-theme=light] .day-object{mix-blend-mode:multiply}
+[data-theme=dark][data-palette=red] .training-photo{background:linear-gradient(120deg,var(--bg) 24%,rgba(var(--accent-rgb),.26) 55%,var(--bg) 82%,rgba(var(--accent-rgb),.45)),var(--bg)}
+[data-theme=dark][data-palette=red] .training-photo img{filter:grayscale(1) brightness(1.25);mix-blend-mode:luminosity}
+[data-palette=red] .day-object{filter:hue-rotate(144deg)}
+[data-palette=mono] .training-photo img,[data-palette=mono] .day-object{filter:grayscale(1)}
+[data-theme=dark] .day-object{mask-image:radial-gradient(ellipse,black 55%,transparent 76%)}
 [dir=rtl] .training-photo{transform:scaleX(-1)}
 #app .training-scene .klabel,#app .training-scene .thero2-m,#app .training-scene .thero2-n{color:inherit}
 #app .training-scene .thero2-n{font-size:clamp(30px,9vw,42px);margin:var(--s2) 0;line-height:1.18;text-transform:uppercase}
