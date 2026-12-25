@@ -79,6 +79,7 @@
    @property {string} id  @property {string} name  @property {?string} from  the template it came from
    @property {"week"|"cycle"} schedule  pinned to weekdays, or the next day in order
    @property {Day[]} days  @property {string=} start  "YYYY-MM-DD", for a program with weeks
+   @property {string=} cover  the picture chosen, "lib:<template>" or "own:<photo id>"; missing is Automatic (js/engine/cover.js)
 
    @typedef {Object} Day
    @property {string} id  @property {string} name  @property {number[]} wd  weekdays, Monday 1

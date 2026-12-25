@@ -14,6 +14,7 @@
    the meals with their foods and grams (each food carries its own nutrition, so the
    receiver needs nothing else). Never the sender's log, weight, targets or profile. */
 import {EQUIP, EXDB, MUSCLES} from "../data/exercises.js";
+import {coverOf, coverOk} from "./cover.js";
 
 var TAG=/BNY([01])\.([A-Za-z0-9_-]{8,})/;
 var MAXLEN=60000;
@@ -31,6 +32,8 @@ function packPlan(o){
         return {name:String(d.name||""),wd:(d.wd||[]).slice(),ex:(d.ex||[]).map(exOut),notes:Array.isArray(d.notes)?d.notes.slice():undefined};})};
     if(sp.notes&&sp.notes.length)out.program.notes=sp.notes;
     if(sp.meta)out.program.meta=sp.meta;
+    /* The picture they see is the one that arrives. Their own photo never leaves the phone. */
+    var cv=coverOf(sp,true);if(cv)out.program.cover="lib:"+cv.id;
     var mine=(o.own||[]).filter(function(m){return used[m.n]&&!(EXDB&&EXDB[m.n]);});
     if(mine.length)out.ex=mine.map(function(m){var r={n:m.n,m:m.m||"Other"};if(m.k)r.k=m.k;if(m.e)r.e=m.e;if(m.x&&m.x.length)r.x=m.x.slice();return r;});}
   if(o.slots){
@@ -89,6 +92,7 @@ function cleanPlan(o){
         ex:(Array.isArray(d&&d.ex)?d.ex:[]).slice(0,40).map(cleanEx).filter(Boolean),
         notes:Array.isArray(d&&d.notes)?d.notes.filter(function(x){return typeof x==="string";}).slice(0,20):undefined};});
     if(days.length)out.program={name:str(o.program.name,80)||"Shared program",schedule:o.program.schedule==="week"?"week":"cycle",days:days};
+    if(out.program&&/^lib:/.test(o.program.cover)&&coverOk(o.program.cover))out.program.cover=o.program.cover;
     if(out.program&&Array.isArray(o.program.notes))out.program.notes=o.program.notes.filter(function(n){return n&&typeof n==="object";}).slice(0,20)
       .map(function(n){return {h:str(n.h,120),t:Array.isArray(n.t)?n.t.filter(function(x){return typeof x==="string";}).slice(0,30):[]};});
     if(out.program&&o.program.meta&&typeof o.program.meta==="object")

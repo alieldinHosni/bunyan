@@ -7123,3 +7123,14 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 ## 4.05 candidate · My program artwork (#294)
 - Match the six equipment miniatures to exercises. Keep muscle figures and activity icons for other days, including outdoor running. No extra launch module or change to Training.
 - tests/dayart.mjs covers presets, generated plans and artwork selection. No data changes.
+
+## Program covers: the data half (25 December 2026, #294, not published)
+
+- **Owner, 25 Dec:** each program has its own picture; whichever program is in use, chosen by the person or the app, shows it on
+  Training in place of the photo there now; a customised program picks from the library of pictures or uploads its own.
+- **js/engine/cover.js** says which picture: the one chosen (`program.cover`), else the template it came from, else the template it
+  is shaped like, from its exercises. All 810 weeks tried from the week builder get one. No exercises: none is claimed.
+- **Their own photo** is in photostore.js under the profile's `|cover` name: apart from progress photos, gone with the profile,
+  never in a shared plan, and not in the backup file (as progress photos are not); without it the program falls back to Automatic.
+- **Saved data:** one optional field, no migration. An older version ignores it.
+- **Left:** the screens, by ChatGPT. The version rises with them.
