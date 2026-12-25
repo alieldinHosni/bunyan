@@ -134,6 +134,16 @@ if(typeof document!=="undefined"){
     longT=setTimeout(function(){longT=0;if(!S.active||S.active.hold)return;longDone=Date.now();W.logSet();},LONG_MS);},true);
   document.addEventListener("pointermove",function(ev){if(longT&&longXY&&Math.hypot(ev.clientX-longXY[0],ev.clientY-longXY[1])>10)longOff();},true);
   ["pointerup","pointercancel"].forEach(function(n){document.addEventListener(n,longOff,true);});}
+if(typeof document!=="undefined"){
+  /* Reveal the adjustment keys below the focused figures. Keep them through
+     blur (Safari blurs before a stepper tap) until this draft is replaced. */
+  document.addEventListener("focusin",function(ev){
+    if(!ev.target.matches||!ev.target.matches(".lift-table .val-n"))return;
+    var e=S.active&&S.active.entries[V.logIdx];if(!e)return;
+    V.adjustLift={entry:e,index:e.sets.length};
+    ev.target.closest(".wsc").classList.add("adjusting");
+  });
+}
 function register(){
   ACT.leavekeep=function(){leaveTo("train");};
   /* The header's ⌄ (views/session.js): put away, saved, without a question. */
@@ -231,7 +241,7 @@ function register(){
   /* The warm-up: done, skipped, brought back from the ⋯ menu; its ticks and timers,
      and the cool-down's on the complete sheet. */
   on(function(D){return D.wugo||D.wuskip;},function(D){if(S.active){V.foldedWarm=null;S.active.warm=D.wugo?1:0;stopHold();
-    if(D.wugo){W.queueRamp();syncDraft();}saveDB();window.scrollTo(0,0);render();}return;});
+    if(D.wugo&&W.queueRamp())syncDraft();saveDB();window.scrollTo(0,0);render();}return;});
   key("wufold",function(){
     var a=S.active;if(!a)return;
     if(warmShown(a))V.foldedWarm=a;

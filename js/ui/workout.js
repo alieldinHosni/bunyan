@@ -312,7 +312,7 @@ function queueRamp(){
   if(!e||e.wuRamp||e.sets.length)return;
   var n=w.ramp.sets.length;
   e.wuRamp=w.ramp.sets.map(function(s){return {w:num(s.w),r:num(s.r)};});
-  e.extra=num(e.extra)+n;e.wuq=num(e.wuq)+n;}
+  e.extra=num(e.extra)+n;e.wuq=num(e.wuq)+n;return true;}
 /* The steppers: weight by the exercise's own step at this load, reps by 1, seconds by
    5. What is typed in the box but not yet blurred is read first. */
 function stepDraft(k,dir){

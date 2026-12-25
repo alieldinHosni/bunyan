@@ -248,7 +248,8 @@ function condCue(row){
     :CR.steady?"Breathe out on the effort and never hold your breath.":"Stand up slowly between exercises."))+'</p>':"";}
 function vSetCard(e,row,rows,o){
   var timed=o.timed,loaded=o.loaded,bwl=bwShare(e.name)>0,small=o.small,p=o.p;
-  var h='<section class="wsc wglass'+(small?' small':'')+(row.wu?' wkwu':'')+'" data-k="sc">';
+  var adjusting=V.adjustLift&&V.adjustLift.entry===e&&V.adjustLift.index===e.sets.length;
+  var h='<section class="wsc wglass'+(adjusting?' adjusting':'')+(small?' small':'')+(row.wu?' wkwu':'')+'" data-k="sc">';
   /* What the set is, and whether the numbers are still the app's suggestion: a
      suggestion is never shown as something done. */
   var top=row.wu?'<div class="sc-wu"><span class="wub" aria-hidden="true">W</span><p>'+t("Warm-up")
@@ -586,7 +587,8 @@ function vLogger(){
     h+=vHistory(e,plan,active,timed,p,sheet,fields);
     var chip=row?restChip(e):"";
     var rpeQ=vRpeAsk(e,workN);
-    h+='<div class="wkdock lift-dock">'+(restOn()?vRestBand():chip?'<div class="lift-rest">'+esc(t("Rest between sets"))+chip+'</div>':'')+(rpeQ||vLogControl(e,row,timed||loaded))+'</div>';
+    h+='<div class="wkdock lift-dock">'+(restOn()?vRestBand():chip?'<div class="lift-rest">'+esc(t("Rest between sets"))+chip+'</div>':'')+(rpeQ||vLogControl(e,row,timed||loaded))
+      +(row&&!rpeQ?nextLine(a,run):"")+'</div>';
   }
 
   /* --- before the first set only, under the check so it no longer pushes the numbers
@@ -606,7 +608,7 @@ function vLogger(){
   /* Only while there are sets still to do: once they are done, the big button is Next
      exercise, and a Skip beside it would be the same thing twice. */
   /* Next, where the eye goes after the last set (WP-3). */
-  var nx=nextLine(a,run);if(nx)h+='<div class="wexl-nxw" data-k="next">'+nx+'</div>';
+  var nx=act?nextLine(a,run):"";if(nx)h+='<div class="wexl-nxw" data-k="next">'+nx+'</div>';
   if(V.logIdx<a.entries.length-1&&(act||row))
     h+='<div class="tools"><button data-nextex="1">'+IC.skip+'<span>'+t("Skip exercise")+'</span></button></div>';
   return h+'</div></div>';}

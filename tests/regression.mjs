@@ -177,7 +177,7 @@ if(process.env.PLAN_SHOTS)for(const lang of ["en","ar"]){
     const shot=async state=>{await pause(page,650);await page.screenshot({path:"review/"+lang+"-"+state+".png"});};
     await startWorkout(page);await shot("warmup");
     await page.tap("[data-wuskip]");await shot("workout");
-    await page.tap("[data-logset]");await shot("rest");
+    await page.tap("[data-logset]");await pause(page,2500);await shot("rest");
   },{prefs:{lang,nowarm:false,autorest:true,rpe:"last"}});
 }
 await test("Active program visual check",async page=>{
@@ -2580,6 +2580,9 @@ await test("Warm-up: check in place, name opens technique; the pulse timer shows
   const e=await ev(page,"[S.active.entries[0].wuq,S.active.entries[0].wuRamp.length,V.draft.w,V.draft.r]");
   eq([e[0],e[1]],[ramp,ramp],"one warm-up row for each ramp-up set");
   eq(e[2],await ev(page,"S.active.entries[0].wuRamp[0].w"),"the first filled in with its weight");
+  await page.fill("#in_r","7");
+  await page.tap("[data-wufold]");await pause(page);await page.tap("[data-wugo]");await pause(page);
+  eq(await ev(page,"[S.active.entries[0].wuq,V.draft.r]"),[ramp,7],"reopening preserves edited reps and never queues twice");
   await page.tap('[data-logset]');await pause(page,900);
   eq(await ev(page,"[S.active.entries[0].sets[0].wu,V.draft.w===S.active.entries[0].wuRamp[1].w]"),[true,true],"logged as a warm-up; the next ramp set comes next");
 },{prefs:{nowarm:false}});
@@ -2588,6 +2591,7 @@ await test("The workout, simpler: ⋯ holds only what is nowhere else; finishing
     sp.days.forEach(d=>{if(d.ex[0]){d.ex[0].name="Barbell Curl";d.ex[0].exId=X.exIdOf("Barbell Curl");}});});
   await startWorkout(page);
   eq(await ev(page,"V.draft.w"),20,"a first time on a barbell starts at the bar");
+  await page.focus("#in_w");
   await page.tap('[data-sstep="w"][data-d="-1"]');await pause(page,200);
   eq(await ev(page,"V.draft.w"),20,"and never steps below it");
   await page.tap('[data-sstep="w"][data-d="1"]');await pause(page,200);
@@ -3952,6 +3956,7 @@ await test("What is tapped stays put (3.79, owner 22 Dec: nothing jumps, bounces
   for(const n of [3,6,4,0]){const r=await follow('#app [data-tpd="'+n+'"]');if(!(r.far<=2))throw new Error("day pill "+n+": "+JSON.stringify(r));}
   await page.evaluate(async()=>{const s=await import("/js/state.js"),A=await import("/js/ui/actions.js");const d=s.split().days.find(x=>x.ex.length>1);A.startDay(d.id);s.S.active.warm="done";s.S.active.ready=0;(await import("/js/ui/render.js")).render();});
   await pause(page,900);
+  await page.focus("#in_w");
   for(let i=0;i<3;i++){const r=await follow('#app .wsc [data-sstep="w"][data-d="1"]');if(!(r.far<=2))throw new Error("stepper "+i+": "+JSON.stringify(r));}
   /* The list: an exercise opened folds the one above it; the row stays, or glides when the
      page has nothing above to scroll away, and never goes one way and then back. */
@@ -6256,6 +6261,8 @@ await test("WP-3 workout page: what is used every set is in the bottom half and 
     await startWorkout(page);await pause(page,500);
     const at=sel=>page.evaluate(s=>[...document.querySelectorAll(s)].map(e=>{const b=e.getBoundingClientRect();return Math.round(b.top+b.height/2);}),sel);
     const first=await at(".sess .log");
+    eq(await page.locator(".lift-table .wstp:visible").count(),0,"no adjustment keys until editing");
+    await page.focus("#in_w");
     const adjustments=await at("[data-sstep]");
     if(adjustments.length!==4||adjustments.some(y=>y<0||y>h))throw new Error("draft controls outside viewport "+adjustments);
     await page.tap('[data-logset]');await pause(page,900);
@@ -6273,6 +6280,7 @@ await test("WP-3 workout page: logging a set, a stepper, the rest ticking, an RP
   eq(await ev(page,"S.active.entries[0].name"),"Dumbbell Bench Press","swapped");
   eq((await kept()).filter(s=>s!==".stg-m"),[],"a swap: only the picture (if any) is new");
   await page.evaluate(()=>{window.__n={};});await tagAll();
+  await page.focus("#in_w");
   await page.tap('[data-sstep="w"][data-d="1"]');await pause(page,300);eq(await kept(),[],"a stepper");
   await page.tap('[data-logset]');await pause(page,900);eq(await kept(),[],"logging a set");
   const band=await page.evaluate(()=>{window.__rb=document.getElementById("restBand");return document.getElementById("restDig").textContent;});
@@ -6346,6 +6354,7 @@ await test("WP-3 workout page: at 320 × 640 the RPE question takes the logged p
   await page.tap('.rpeask [data-rpeskip]');await pause(page,500);
   eq(await page.evaluate(()=>[!!document.querySelector(".rpeask"),!!document.querySelector(".wkdock [data-logset]")]),[false,true],"skipped: Log set is back");
   /* Scrolled to them, the steppers clear the dock. */
+  await page.focus("#in_w");
   const clear=await page.evaluate(async()=>{const s=document.querySelector('[data-sstep="w"]');s.scrollIntoView({block:"center"});await new Promise(r=>setTimeout(r,200));
     return s.getBoundingClientRect().bottom<=document.querySelector(".wkdock").getBoundingClientRect().top;});
   eq(clear,true,"the steppers can be scrolled clear of the dock");
@@ -8784,6 +8793,7 @@ await test("Training: no run in the last fortnight, no run card",async page=>{
 await test("Workout screen: steppers move by the engine's own step; the check logs from the rest and says so, with Undo",async page=>{
   await startWorkout(page);
   const w0=await ev(page,"V.draft.w"),step=await F(page,`F.incrementFor(S.active.entries[0].name,${w0})`);
+  await page.focus("#in_w");
   await page.tap('[data-sstep="w"][data-d="1"]');await pause(page,200);
   eq(await ev(page,"V.draft.w"),Math.round((w0+step)*100)/100,"one tap, one step");
   eq(await page.$eval('[data-sstep="w"][data-d="1"]',e=>[e.textContent,(e.querySelector(":scope>.hapt-in")||e).getAttribute("aria-label")]),[String(step),"More "+step+" kg"],"the button says the step");
@@ -8810,6 +8820,7 @@ await test("Workout screen: a warm-up set (no button for it any more; the logic 
   eq(await page.$eval('#app [data-logset]',e=>e.textContent),"Log warm-up");
   if(!(await page.$('#app .wsc.wkwu .sc-wu')))throw new Error("the card does not say warm-up");
   eq(await ev(page,"V.draft.w"),w,"starts from the working weight (no warm-up recommended)");
+  await page.focus("#in_w");
   await page.tap('[data-sstep="w"][data-d="-1"]');await page.tap('[data-sstep="w"][data-d="-1"]');await pause(page,200);
   await page.tap('[data-logset]');await pause(page,300);
   eq(await page.$eval("#app .log.ok b",x=>x.textContent),"Warm-up logged","the logged state names it");
