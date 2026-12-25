@@ -12,12 +12,12 @@
 import {t, tm} from "../i18n/dict.js";
 import {exName, planName} from "../i18n/exnames.js";
 import {EQUIP, MUSCLES, thumb} from "../data/exercises.js";
-import {coverOk, COVERS, gearArt} from "../data/gearart.js";
+import {coverOk, COVERS, dayPicsOf, DAYPICS, gearArt} from "../data/gearart.js";
 import {generateWorkout, kitNow, readiness} from "../engine/generate.js";
 import {dayMins} from "../engine/blocks.js";
 import {allSplits, dayOf, editSplit, ownerOf, S} from "../state.js";
 import {cropHtml, cropping} from "./avcrop.js";
-import {libCover, programCover} from "./views/train.js";
+import {dayPicSrc, libCover, programCover} from "./views/train.js";
 import {esc} from "../util.js";
 import {glyph} from "./glyphs.js";
 import {hb} from "./haptic.js";
@@ -99,19 +99,24 @@ function vNewProg(){
 /* What a cover is called: the template it belongs to, their photo, or Automatic. */
 function coverName(c){
   if(/^own:/.test(c||""))return t("My photo");
+  if(/^day:/.test(c||"")){var dp=DAYPICS.filter(function(x){return x[0]===c.slice(4);})[0];return dp?exName(dp[1]):t("Automatic");}
   var id=(c||"").slice(4),p=id&&allSplits().filter(function(x){return x.id===id;})[0];
   return p?planName(p.name):t("Automatic");}
 /* The picker ("covpick"): for a program being made (V.sd.np) or one of theirs (V.sd.id). A
    tap on a picture is the choice; there is nothing to confirm. */
 function vCoverPick(){
   if(cropping())return '<h2>'+esc(t("Place your photo"))+'</h2><p class="tiny">'+esc(t("Drag to move it, pinch to zoom."))+'</p>'+cropHtml().replace("data-avcancel","data-cvcancel").replace("data-avsave","data-cvsave");
-  var d=V.sd||{},sp=d.id&&editSplit(d.id),cur=coverOk(sp?sp.cover:d.np&&d.np.cover)||"";
-  return '<h2>'+esc(t("Program cover"))+'</h2><div class="avopts">'
+  var d=V.sd||{},sp=d.id&&editSplit(d.id),day=sp&&d.day?sp.days.filter(function(x){return x.id===d.day;})[0]:null;
+  var cur=coverOk(day?day.pic:sp?sp.cover:d.np&&d.np.cover)||"",auto=day&&!cur?dayPicsOf(sp)[day.id]:null;
+  /* The workout photos: for a day, and for a program too. The one Automatic gives is framed. */
+  var seen={},photos='<div class="cvgrid ph">'+DAYPICS.map(function(p){var on=cur==="day:"+p[0],is=auto&&auto.id===p[0],n=exName(p[1]);seen[n]=(seen[n]||0)+1;
+     return hb('<button class="cv'+(on?' on':is?' is':'')+'" data-cover="day:'+p[0]+'" aria-pressed="'+on+'" aria-label="'+esc(n+(seen[n]>1?" "+seen[n]:""))+'"><img class="ph" src="'+dayPicSrc(p[0])+'" alt="" width="720" height="480" decoding="async">'+(on?'<i>'+glyph("check")+'</i>':'')+'</button>');}).join("")+'</div>';
+  return '<h2>'+esc(day?planName(day.name):t("Program cover"))+'</h2><div class="avopts">'
    +'<label class="avopt'+(/^own:/.test(cur)?' on':'')+'"><input type="file" accept="image/*" id="cv_file" class="pgfile" aria-label="'+esc(t("Choose my own photo"))+'"><span class="avopt-i">'+glyph("camera")+'</span>'
    +'<span class="avopt-t"><b>'+esc(t("Choose my own photo"))+'</b><small>'+esc(t("It stays on this phone: not in a backup, not shared."))+'</small></span></label>'
    +'<button class="avopt'+(cur?'':' on')+'" data-cover="auto" aria-pressed="'+!cur+'"><span class="avopt-i">'+glyph("spark")+'</span>'
-   +'<span class="avopt-t"><b>'+esc(t("Automatic"))+'</b><small>'+esc(t("From what the program trains"))+'</small></span></button></div>'
-   +'<h3 class="nwx-h">'+esc(t("Bunyan covers"))+'</h3><div class="cvgrid">'+COVERS.map(function(id){var on=cur==="lib:"+id;
-     return hb('<button class="cv'+(on?' on':'')+'" data-cover="'+id+'" aria-pressed="'+on+'" aria-label="'+esc(coverName("lib:"+id))+'"><img src="'+libCover(id)+'" alt="" width="360" height="184" decoding="async">'+(on?'<i>'+glyph("check")+'</i>':'')+'</button>');}).join("")+'</div>';}
+   +'<span class="avopt-t"><b>'+esc(t("Automatic"))+'</b><small>'+esc(t(day?"From what the day trains":"From what the program trains"))+'</small></span></button></div>'
+   +(day?'<h3 class="nwx-h">'+esc(t("Workout photos"))+'</h3>'+photos:'<h3 class="nwx-h">'+esc(t("Bunyan covers"))+'</h3><div class="cvgrid">'+COVERS.map(function(id){var on=cur==="lib:"+id;
+     return hb('<button class="cv'+(on?' on':'')+'" data-cover="'+id+'" aria-pressed="'+on+'" aria-label="'+esc(coverName("lib:"+id))+'"><img src="'+libCover(id)+'" alt="" width="360" height="184" decoding="async">'+(on?'<i>'+glyph("check")+'</i>':'')+'</button>');}).join("")+'</div><h3 class="nwx-h">'+esc(t("Workout photos"))+'</h3>'+photos);}
 
 export {vCoverPick, genNow, genStart, vGen, vNewProg};

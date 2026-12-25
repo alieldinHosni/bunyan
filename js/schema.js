@@ -83,6 +83,7 @@
 
    @typedef {Object} Day
    @property {string} id  @property {string} name  @property {number[]} wd  weekdays, Monday 1
+   @property {string=} pic  the photo chosen for it, "day:<id>" or "own:<photo id>"; missing is Automatic (js/data/gearart.js dayPicsOf)
    @property {PlanEx[]} ex  @property {string[]=} notes
 
    @typedef {Object} PlanEx  an exercise as the plan prescribes it

@@ -75,10 +75,27 @@ var COVERS=["ap","arnold","ppl","ul","fb","bw","bro","sl5","db","glute","ppl3","
 var LOWER={Quads:1,Hamstrings:1,Glutes:1,Calves:1,Adductors:1};
 var PUSH={Chest:1,Shoulders:1,Triceps:1},PULL={Back:1,Biceps:1};
 
+/* A photo for each workout day (owner, 25 Dec: "different pictures for the different
+   workout days … each one is relevant to the day title"), by ChatGPT for the owner:
+   img/days/<id>.webp, 3:2. The id is the template's day it was made for; then the exercise
+   it shows, its half of the body, and "x" when it needs a gym. A new photo is one line here
+   and one in sw.js. */
+var DAYPICS=[["ap-1","Barbell Incline Bench Press - Medium Grip","push","x"],["ap-2","Romanian Deadlift","lower","x"],["ap-3","Machine Bench Press","push","x"],
+  ["arnold-1","Barbell Incline Bench Press - Medium Grip","push","x"],["arnold-2","Standing Military Press","push","x"],["arnold-3","Barbell Squat","lower","x"],
+  ["arnold-4","Machine Bench Press","push","x"],["arnold-5","Seated Dumbbell Press","push"],["arnold-6","Hack Squat","lower","x"],
+  ["ppl-1","Barbell Bench Press - Medium Grip","push","x"],["ppl-2","Barbell Deadlift","pull","x"],["ppl-3","Barbell Squat","lower","x"],
+  ["ppl-4","Barbell Incline Bench Press - Medium Grip","push","x"],["ppl-5","Bent Over Barbell Row","pull","x"],["ppl-6","Hack Squat","lower","x"],
+  ["ul-1","Barbell Bench Press - Medium Grip","push","x"],["ul-2","Barbell Squat","lower","x"],["ul-3","Incline Dumbbell Press","push"],["ul-4","Hack Squat","lower","x"],
+  ["fb-2","Romanian Deadlift","lower","x"],["fb-3","Hack Squat","lower","x"],
+  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Butt-Ups","core"],
+  ["bro-1","Barbell Bench Press - Medium Grip","push","x"],["bro-2","Barbell Deadlift","pull","x"],["bro-3","Standing Military Press","push","x"],
+  ["bro-4","Barbell Curl","arms","x"],["bro-5","Barbell Squat","lower","x"],["sl5-1","Barbell Squat","lower","x"],["ppl3-1","Barbell Bench Press - Medium Grip","push","x"]];
+function dayPicOk(id){return DAYPICS.some(function(p){return p[0]===id;});}
+
 /* What a chosen cover may be, or null: what arrives from a backup or another phone is checked. */
 function coverOk(c){
-  var m=typeof c==="string"&&/^(lib|own):([A-Za-z0-9_-]{1,60})$/.exec(c);
-  return m&&(m[1]==="own"||COVERS.indexOf(m[2])>=0)?c:null;}
+  var m=typeof c==="string"&&/^(lib|own|day):([A-Za-z0-9_-]{1,60})$/.exec(c);
+  return m&&(m[1]==="own"||m[1]==="lib"&&COVERS.indexOf(m[2])>=0||m[1]==="day"&&dayPicOk(m[2]))?c:null;}
 
 /* The template a program is shaped like, from its exercises; null with none. */
 function likeTemplate(sp){
@@ -108,11 +125,42 @@ function likeTemplate(sp){
 function coverOf(sp,noOwn){
   if(!sp)return null;
   var c=coverOk(sp.cover),k=c&&c.slice(0,3),id=c&&c.slice(4);
-  if(k==="lib"||k==="own"&&!noOwn)return {kind:k,id:id};
+  if(k==="lib"||k==="day"||k==="own"&&!noOwn)return {kind:k,id:id};
   if(!(sp.days||[]).some(function(d){return (d.ex||[]).length;}))return null;
   var from=sp.from||sp.id;
   return {kind:"lib",id:COVERS.indexOf(from)>=0?from:likeTemplate(sp)};}
 
-/* A cover's width over its height. */
+/* Each day's photo: {day id: {kind,id}}. What the person chose for the day (day.pic) first.
+   Then, read from the day's exercises so that it follows a change, a rename or a new order:
+   the photo made for that day of its template; a photo of one of its exercises; a photo of
+   the same kind of work, with a barbell or a machine only where the day has one. The same
+   photo is used twice in a program only when nothing else fits. A day with none (cardio,
+   until there are photos of it) is not in the answer: the program's picture stands for it. */
+var HALF={Chest:"push",Shoulders:"push",Triceps:"push",Back:"pull",Biceps:"arms",Quads:"lower",Hamstrings:"lower",Glutes:"lower",Calves:"lower",Adductors:"lower",Abdominals:"core",Core:"core",Abs:"core"};
+function dayPicsOf(sp,noOwn){
+  var out={},used={},from=sp&&(sp.from||sp.id),slot=0;
+  var days=((sp||{}).days||[]).filter(function(d){return (d.ex||[]).length;});
+  days.forEach(function(d){var c=coverOk(d.pic),k=c&&c.slice(0,3);
+    if(c&&!(k==="own"&&noOwn)){out[d.id]={kind:k,id:c.slice(4)};if(k==="day")used[c.slice(4)]=1;}});
+  days.forEach(function(d){
+    slot++;if(out[d.id])return;
+    var names=d.ex.map(function(e){return e.name;}),lifts=names.filter(function(n){return !isActivity(n);});
+    if(!lifts.length)return;
+    var gym=lifts.some(function(n){var r=exRec(n);return r&&(r.e==="Barbell"||r.e==="Machine"||r.e==="Cable");});
+    var count={},best=null;lifts.forEach(function(n){var h=HALF[muscleOf(n)];if(h){count[h]=(count[h]||0)+1;if(!best)best=h;}});
+    /* The half most of the day trains leads; level, the first exercise's. */
+    Object.keys(count).forEach(function(h){if(count[h]>count[best])best=h;});
+    var own=DAYPICS.filter(function(p){return p[0].replace(/-\d+$/,"")===from&&names.indexOf(p[1])>=0;})
+      .sort(function(a,b){return (b[0]===from+"-"+slot)-(a[0]===from+"-"+slot);});
+    var shows=[];lifts.forEach(function(n){DAYPICS.forEach(function(p){if(p[1]===n)shows.push(p);});});
+    var like=DAYPICS.filter(function(p){return p[2]===best&&(gym||!p[3]);});
+    /* A photo of an exercise in the day, but of the half the day is about when it has one. */
+    var lead=shows.filter(function(p){return p[2]===best;}),all=own.concat(lead,shows,like);
+    var got=all.filter(function(p){return !used[p[0]];})[0]||all[0];
+    if(got){used[got[0]]=1;out[d.id]={kind:"day",id:got[0]};}});
+  return out;}
+
+/* A cover's width over its height, and a day photo's. */
+var DAY_SHAPE=3/2;
 var COVER_SHAPE=360/184;
-export {COVERS, COVER_SHAPE, coverOf, coverOk};
+export {COVERS, COVER_SHAPE, coverOf, coverOk, DAY_SHAPE, dayPicsOf, DAYPICS};

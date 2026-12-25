@@ -8,7 +8,7 @@ import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
 import {covAlert, covCard, dayFig, dayWords} from "../planfig.js";
-import {coverOf, dayObjects} from "../../data/gearart.js";
+import {coverOf, dayPicsOf} from "../../data/gearart.js";
 import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
@@ -68,14 +68,24 @@ function ownCover(id){
 function setOwnCover(id,blob){try{OWN[CUR+"|"+id]=URL.createObjectURL(blob);}catch(e){}}
 function libCover(id){var pal=(S.prefs&&S.prefs.palette)||"blue";
   return "img/covers/"+id+"-"+(pal==="red"||pal==="mono"?pal:"blue")+"-"+(S.theme==="light"?"light":"dark")+".webp";}
+/* A workout day's photo (img/days, 3:2): one for every look, toned to it in index.html. */
+function dayPicSrc(id){return "img/days/"+id+".webp";}
+function picSrc(c){return c.kind==="day"?dayPicSrc(c.id):libCover(c.id);}
 function coverImg(c){
-  return '<img src="'+esc(c)+'" alt="" width="360" height="184" decoding="async">';}
+  return /^img\/days\//.test(c)?'<img class="ph" src="'+esc(c)+'" alt="" width="720" height="480" decoding="async">'
+    :'<img src="'+esc(c)+'" alt="" width="360" height="184" decoding="async">';}
 /* cls: where it is. A program with nothing in it yet is a calendar to fill. */
-function programCover(sp,cls,first){
-  var c=coverOf(sp),src="",own="",alt;
+function programCover(sp,cls,first){return picSpan(coverOf(sp),function(){return coverOf(sp,true);},cls,first);}
+/* A day's own photo, or its program's picture while there is none for it. pics: dayPicsOf(sp)
+   when it is already worked out for the page. */
+function dayCover(sp,d,cls,first,pics){
+  var c=(pics||dayPicsOf(sp))[d.id];
+  return c?picSpan(c,function(){return dayPicsOf(sp,true)[d.id]||coverOf(sp,true);},cls,first):programCover(sp,cls,first);}
+function picSpan(c,auto,cls,first){
+  var src="",own="",alt;
   if(c&&c.kind==="own"){src=ownCover(c.id);
-    if(!src){alt=coverOf(sp,true);if(src===null)c=alt;else own=' data-own="'+esc(c.id)+'" data-alt="'+(alt?libCover(alt.id):"")+'"';}}
-  if(c&&c.kind==="lib")src=libCover(c.id);
+    if(!src){alt=auto();if(src===null)c=alt;else own=' data-own="'+esc(c.id)+'" data-alt="'+(alt?picSrc(alt):"")+'"';}}
+  if(c&&c.kind!=="own")src=picSrc(c);
   var im=c?(src?coverImg(src):""):'<img class="pcv-0" src="'+visualSrc("calendar")+'" alt="" width="780" height="520">';
   if(first)im=im.replace("<img ",'<img fetchpriority="high" ');
   return '<span class="pcv'+(cls?" "+cls:"")+'"'+own+'>'+im+'</span>';}
@@ -290,14 +300,14 @@ function todayCard(sp,tp){
     ?'<button class="thero2-swap" data-swapday="'+iso+'" aria-label="'+esc(t("Change this day's workout"))+'">'
       +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>'+esc(t(cover?"Change workout":"Change"))+'</span></button>':'';
   if(cover){
-    /* The day under its program's picture (owner, 25 Dec: "it shows on the training page
-       instead of that guy"). The program's name leads; "Today" is said only when it says
+    /* The day under its own photo (owner, 25 Dec: "different pictures for the different
+       workout days"), or the picture the person chose for the program or for this day. The program's name leads; "Today" is said only when it says
        something: a second session, a day still ahead. */
     var own=ownerOf(p.day.id)||sp,k=[esc(planName(own.name))];
     if(!now||p.again)k.push(esc(label));
     var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
     return '<div class="tdc pday'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
-      +'<button class="pday-c" data-day="'+esc(p.day.id)+'" aria-label="'+esc(t(now?"Preview workout":"Preview the day")+": "+name)+'">'+programCover(own,"",true)+'</button>'
+      +'<button class="pday-c" data-day="'+esc(p.day.id)+'" aria-label="'+esc(t(now?"Preview workout":"Preview the day")+": "+name)+'">'+(own.cover&&!p.day.pic?programCover(own,"",true):dayCover(own,p.day,"",true))+'</button>'
       +'<div class="pday-b"><span class="pday-k">'+k.join(" · ")+'</span><h2 class="pday-n thero2-n">'+esc(name)+'</h2><p class="thero2-m">'+meta+'</p>'
       +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
       +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div></div>';
@@ -836,11 +846,12 @@ function vPreview(){
    +'<p class="ppv-w">'+esc(bt&&bt.id===sp.id?bt.why:tag?t(tag):"")+'</p>'
    +'<button class="btn" data-adopt="'+sp.id+'">'+t("Use this program")+'</button>'
    +'<p class="bnote">'+t("You get your own copy to change as you like.")+'</p></div></div>'+covCard(sp);
+  var pics=dayPicsOf(sp);
   sp.days.forEach(function(d){
     if(!d.ex.length){h+='<div class="card"><div class="row"><h3 class="dim">'+esc(planName(d.name))
       +'</h3></div></div>';return;}
     h+='<div class="card tpv-d"><div class="row"><div><h3>'+esc(planName(d.name))+'</h3>'
-     +'<span class="tiny">'+esc(dayWords(d,3))+' · ~<span class="num">'+dayMins(d)+'</span> '+t("min")+'</span></div>'+dayFig(d)+'</div>';
+     +'<span class="tiny">'+esc(dayWords(d,3))+' · ~<span class="num">'+dayMins(d)+'</span> '+t("min")+'</span></div>'+(pics[d.id]?dayCover(sp,d,"dayph",false,pics):dayFig(d))+'</div>';
     d.ex.forEach(function(e,i){
       h+='<button class="trow libtrow" data-exdetail="'+esc(e.name)+'">'+thumb(e.name,44)+'<span><span class="trow-n">'
        +esc(exName(e.name))+'</span><span class="trow-s num">'+e.sets+' \u00d7 '+e.lo
@@ -1089,7 +1100,7 @@ function builderBody(sp,id,inline){
   /* Edit (owner, 3 Nov: a ✕ on every row was always one slip away): the same place the
      Reorder link was, now showing both the ✕ that removes a day (with Undo) and the
      grips that move it. Out of it, the list is the plan and nothing else. */
-  var illustrations=inline?new Map():dayObjects(sp.days);
+  var pics=dayPicsOf(sp);
   var roD=sp.days.length>0&&V.reorder==="bd:"+sp.id;
   if(!inline)h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Days")+'</h2>'
    +(sp.days.length?reorderBtn("bd:"+sp.id,roD,true):'')+'</div>';
@@ -1109,8 +1120,8 @@ function builderBody(sp,id,inline){
      +'<span class="drow-s">'+(full?(week&&(d.wd||[]).length?'<b>'+esc((d.wd||[]).map(function(n){return wdName(n);}).join(", "))+'</b><i class="ddot"></i>':'')
         +'<span><span class="num">'+d.ex.length+'</span> '+t(d.ex.length===1?"exercise":"exercises")+'</span><i class="ddot"></i><span>~<span class="num">'+dayMins(d)+'</span> '+t("min")+'</span>'
         :esc(t("Empty: tap to fill it")))+'</span></span>'
-     +(illustrations.has(d)&&!roD?'<img class="day-object" src="'+visualSrc(illustrations.get(d))+'" alt="" aria-hidden="true" width="192" height="192" decoding="async">'
-       :full?dayFig(d):'')
+     /* The day's own photo (owner, 25 Dec); the muscles it trains where there is none. */
+     +(full?pics[d.id]?dayCover(sp,d,"dayph",false,pics):dayFig(d):'')
      +'<span class="ico ico-chev" aria-hidden="true"></span></button>'
      +(roD?'<button class="dgrip" data-grip="'+d.id+'" aria-label="'+esc(t("Move")+" "+planName(d.name))+'">'+GRIPSVG+'</button>':'')
      +'</div>';});
@@ -1164,6 +1175,8 @@ function vDay(){
    +'<button class="dname" data-renameday="'+d.id+'" aria-label="'+esc(t("Rename day"))+': '+esc(planName(d.name))+'">'
    +'<h1 class="dhead-t">'+esc(planName(d.name))+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button></div>'
    +'<p class="dsub">'+esc(planName(sp.name))+(pos?' • '+t("Day")+' '+pos:'')+'</p>'
+   /* The day's photo, changed with a tap on it (gen.js vCoverPick). */
+   +(d.ex.length?'<button class="dayhero" data-covpick="day|'+esc(sp.id)+'|'+esc(d.id)+'" aria-label="'+esc(t("Change the photo"))+'">'+dayCover(sp,d,"",true)+'<i aria-hidden="true">'+glyph("camera")+'</i></button>':'')
    +(d.ex.length&&dayWords(d)?'<div class="dhero">'+dayFig(d)+'<p>'+esc(dayWords(d,4))+'</p></div>':'');
   /* Every figure measured from the day itself. */
   h+='<div class="dstrip">'
@@ -1230,4 +1243,4 @@ function vDay(){
   h+='</div>';
   return h;}
 
-export {libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {dayCover, dayPicSrc, libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};

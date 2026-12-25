@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v415";
+const CACHE = "bunyan-v416";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -39,6 +39,15 @@ const FILES = ["./", "./index.html", "./manifest.webmanifest",
                   is nothing of theirs to fetch.) */
                "./fonts/manrope-latin.woff2", "./fonts/outfit-latin.woff2",
                "./fonts/alexandria-arabic.woff2", "./fonts/readex-pro-arabic.woff2", "./img/rest-swirl.jpg",
+               /* A photo for each workout day (js/data/gearart.js DAYPICS). */
+               "./img/days/ap-1.webp", "./img/days/ap-2.webp", "./img/days/ap-3.webp", "./img/days/arnold-1.webp",
+               "./img/days/arnold-2.webp", "./img/days/arnold-3.webp", "./img/days/arnold-4.webp", "./img/days/arnold-5.webp",
+               "./img/days/arnold-6.webp", "./img/days/bro-1.webp", "./img/days/bro-2.webp", "./img/days/bro-3.webp",
+               "./img/days/bro-4.webp", "./img/days/bro-5.webp", "./img/days/bw-1.webp", "./img/days/bw-2.webp",
+               "./img/days/bw-3.webp", "./img/days/bw-4.webp", "./img/days/fb-2.webp", "./img/days/fb-3.webp",
+               "./img/days/ppl-1.webp", "./img/days/ppl-2.webp", "./img/days/ppl-3.webp", "./img/days/ppl-4.webp",
+               "./img/days/ppl-5.webp", "./img/days/ppl-6.webp", "./img/days/ppl3-1.webp", "./img/days/sl5-1.webp",
+               "./img/days/ul-1.webp", "./img/days/ul-2.webp", "./img/days/ul-3.webp", "./img/days/ul-4.webp",
                /* A picture for each program in each of the six looks: a change of theme works offline. */
                "./img/covers/ap-blue-dark.webp", "./img/covers/ap-blue-light.webp", "./img/covers/ap-mono-dark.webp", "./img/covers/ap-mono-light.webp",
                "./img/covers/ap-red-dark.webp", "./img/covers/ap-red-light.webp", "./img/covers/arnold-blue-dark.webp", "./img/covers/arnold-blue-light.webp",

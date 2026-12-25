@@ -1,4 +1,4 @@
-import {COVERS, coverOf, coverOk} from "../../data/gearart.js";
+import {COVERS, coverOf, coverOk, dayPicsOf, DAYPICS} from "../../data/gearart.js";
 import {cleanPlan, packPlan} from "../planshare.js";
 import {copyProgram, normProg} from "../../schema.js";
 import {PRESETS} from "../../data/splits.js";
@@ -30,6 +30,23 @@ function run(t){
   var there=function(sp){return cleanPlan(JSON.parse(JSON.stringify(packPlan({program:sp})))).program.cover;};
   t.eq(there(prog([[B]],{from:"bro"})),"lib:bro","sent to someone else, it arrives with the same picture");
   t.eq(JSON.stringify(packPlan({program:prog([[B]],{cover:"own:x1",from:"bro"})})).indexOf("own:"),-1,"the person's own photo is never sent, nor its id");
-  t.eq(cleanPlan({k:"bunyan-plan",v:1,program:{name:"x",cover:"own:x1",days:[{name:"D",ex:[]}]}}).program.cover,undefined,"nor accepted");}
+  t.eq(cleanPlan({k:"bunyan-plan",v:1,program:{name:"x",cover:"own:x1",days:[{name:"D",ex:[]}]}}).program.cover,undefined,"nor accepted");
+
+  /* A photo for each workout day (owner, 25 Dec: "each one is relevant to the day title"). */
+  var ids=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return m[d.id]?m[d.id].id:null;});};
+  var by=function(id){return all.filter(function(p){return p.id===id;})[0];};
+  t.eq(["ap","arnold","ppl","ul","bw","bro"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true,true],"a template's days show the photos made for them");
+  t.eq(all.filter(function(p){var x=ids(p).filter(Boolean);return new Set(x).size!==x.length;}).map(function(p){return p.id;}),[],"no photo twice in a program");
+  var cp=copyProgram(by("ppl"),env);cp.name="Renamed";cp.days.forEach(function(d){d.name="x";});cp.days.reverse();
+  t.eq(ids(cp).sort(),["ppl-1","ppl-2","ppl-3","ppl-4","ppl-5","ppl-6"],"the person's copy, renamed and turned round, too");
+  t.eq(ids(prog([["Pullups"],["Running, Treadmill"],["Barbell Curl"]])),["bw-2",null,"bro-4"],"any program: a photo of an exercise in the day; cardio has none yet");
+  var home=dayPicsOf(prog([["Dumbbell Lunges","Goblet Squat"]])).d0;
+  t.eq(home&&DAYPICS.filter(function(p){return p[0]===home.id;})[0].slice(2),["lower"],"at home with dumbbells: legs, and no gym machine");
+  var ch=prog([[B],[Q]]);ch.days[0].pic="day:bw-1";ch.days[1].pic="day:nope";
+  t.eq([dayPicsOf(ch).d0.id,dayPicsOf(ch).d1.id==="nope"],["bw-1",false],"what the person chose comes first; anything else is not a photo");
+  ch.days[0].pic="own:x1";t.eq([dayPicsOf(ch).d0.kind,dayPicsOf(ch,true).d0.kind],["own","day"],"their own photo, or Automatic where it cannot be read");
+  t.eq(copyProgram(Object.assign(ch,{days:[Object.assign(ch.days[0],{pic:"day:bw-1"})]}),env).days[0].pic,"day:bw-1","a copy keeps it");
+  var sent=cleanPlan(JSON.parse(JSON.stringify(packPlan({program:prog([[B]],{cover:"day:ul-2"})})))).program;t.eq(sent.cover,"day:ul-2","a workout photo as the program's cover is sent too");
+  ch.days[0].pic="own:x1";t.eq(JSON.stringify(packPlan({program:ch})).indexOf("own:"),-1,"a day's own photo is never sent");}
 
 export {run};

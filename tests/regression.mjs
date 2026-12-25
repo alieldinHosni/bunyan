@@ -3648,13 +3648,14 @@ await test("Covers: a program wears its own picture on Programs, its preview and
   eq(await src(".ppv"),["arnold-mono-light.webp"],"the preview");
   await page.tap('.ppv [data-adopt]');await pause(page,500);if(await page.$('#sheet [data-confirmok]')){await page.tap('#sheet [data-confirmok]');await pause(page,500);}
   await tapTab(page,"train");await pause(page,400);await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.train="days";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  if(await page.$(".pday"))eq(await src(".pday"),["arnold-mono-light.webp"],"and Training");
+  if(await page.$(".pday"))eq([(await src(".pday")).length,/^arnold-[1-6]\.webp$/.test((await src(".pday"))[0])],[1,true],"Training shows the day's own photo");
 },{prefs:{palette:"red"}});
 await test("Covers: one of the app's pictures or your own photo, chosen while making a program or later; the draft is kept; a photo stays through a reload and goes when it is replaced",async(page,env)=>{
   const cv=()=>ev(page,"S.programs.map(p=>p.cover||null)");
   await coach(page,"train","programs");await page.tap('[data-newsplit]');await pause(page,500);
   await page.fill('#np_n','My week');await page.tap('[data-npdays="4"]');await page.tap('[data-covpick="new"]');await pause(page,500);
-  eq(await page.$$eval('#sheet [data-cover]',a=>a.length),14,"thirteen, and Automatic");
+  eq(await page.$$eval('#sheet [data-cover]:not([data-cover^="day:"])',a=>a.length),14,"thirteen, and Automatic");
+  eq(await page.$$eval('#sheet [data-cover^="day:"]',a=>a.length)>=32,true,"and the workout photos");
   await page.tap('#sheet .x');await pause(page,500);
   eq([await ev(page,"V.sheet"),await page.inputValue('#np_n')],["newprog","My week"],"closed: back to the program, nothing lost");
   await page.tap('[data-covpick="new"]');await pause(page,500);await page.tap('#sheet [data-cover="foot"]');await pause(page,500);
@@ -3670,6 +3671,28 @@ await test("Covers: one of the app's pictures or your own photo, chosen while ma
   eq(await page.$eval('.bsp.on .pcv img',i=>[i.src.slice(0,5),i.naturalWidth>1000]),["blob:",true],"there after a reload");
   await coach(page,"train","program");await page.tap('[data-sheet="planmore"]');await pause(page,500);await page.tap('#sheet [data-covpick]');await pause(page,500);await page.tap('#sheet [data-cover="auto"]');await pause(page,600);
   eq([await ev(page,"S.programs.find(p=>p.id===S.activeProgram).cover||null"),await page.evaluate(async id=>{const m=await import("/js/photostore.js");return new Promise(r=>m.getPhoto(m.coverPid("me"),id,x=>r(!!x)));},own.slice(4))],[null,false],"Automatic again; the photo is not left behind");
+});
+await test("Day photos (owner, 25 Dec): each workout day has its own, on My program, its page and Training; changed for one day with a tap, by one of the app's or their own; every photo is saved for offline",async page=>{
+  const ph=s=>page.$$eval(s+" .pcv img",a=>a.map(i=>i.src.split("/").pop()));
+  await page.evaluate(async()=>{const A=await import("/js/ui/actions.js"),st=await import("/js/state.js"),Sc=await import("/js/schema.js"),Sp=await import("/js/data/splits.js"),U=await import("/js/util.js");
+    const src=Sp.PRESETS().find(p=>p.id==="ppl"),c=Sc.copyProgram(src,{uid:U.uid,template:()=>src});st.S.programs.push(c);st.S.activeProgram=c.id;st.saveDB();});
+  await coach(page,"train","program");
+  eq(await ph(".program-days"),["ppl-1.webp","ppl-2.webp","ppl-3.webp","ppl-4.webp","ppl-5.webp","ppl-6.webp"],"Push, Pull and Legs, twice, six photos");
+  await page.tap('.program-days [data-day]');await pause(page,600);
+  eq(await ph(".dayhero"),["ppl-1.webp"],"the day's page");
+  await page.tap(".dayhero");await pause(page,600);
+  await page.tap('#sheet [data-cover="day:bw-1"]');await pause(page,600);
+  eq([await ph(".dayhero"),await ev(page,"V.sheet")],[["bw-1.webp"],null],"changed with one tap");
+  eq(await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.pic).length"),1,"that day only");
+  await page.tap(".dayhero");await pause(page,600);
+  await page.setInputFiles('#cv_file',{name:"a.jpg",mimeType:"image/jpeg",buffer:PHOTO});await page.waitForSelector('#sheet .avcrop-f');
+  await page.tap('#sheet [data-cvsave]');await page.waitForFunction(()=>!document.querySelector("#sheet .avcrop"),null,{timeout:5000});await pause(page,400);
+  eq(await page.$eval(".dayhero img",i=>i.src.slice(0,5)),"blob:","their own");
+  await page.tap(".dayhero");await pause(page,600);await page.tap('#sheet [data-cover="auto"]');await pause(page,600);
+  eq(await ph(".dayhero"),["ppl-1.webp"],"Automatic again");
+  const G=await page.evaluate(async()=>{const g=await import("/js/data/gearart.js"),sw=await (await fetch("/sw.js")).text();return g.DAYPICS.filter(p=>!sw.includes("./img/days/"+p[0]+".webp")).length;});
+  eq(G,0,"all in the offline list");
+  eq(await page.evaluate(async()=>{const g=await import("/js/data/gearart.js");return (await Promise.all(g.DAYPICS.map(p=>fetch("/img/days/"+p[0]+".webp").then(r=>r.ok)))).every(Boolean);}),true,"and all there");
 });
 /* ---- training blocks (js/coach/block.js, js/engine/blocks.js) ---- */
 const blockAt=(page,start)=>page.evaluate(async st=>{const s=await import("/js/state.js");s.S.block={start:st};s.saveDB();
