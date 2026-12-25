@@ -654,6 +654,8 @@ await test("day builder: Edit shows each row's ✕ and grip; ✕ removes with un
   eq((await dayNames(page)).length,n0.length-1,"removed");
   await page.tap(".toast-undo");await pause(page);
   eq(await dayNames(page),n0,"undo restores order");
+  /* The day's photo is above the list: scrolled to it, as a person would. */
+  await page.$eval(".droutine",e=>{e.scrollIntoView();window.scrollBy(0,-70);});await pause(page,300);
   const g=await (await page.$(".drow:nth-child(1) .dgrip")).boundingBox(),r3=await (await page.$(".drow:nth-child(3)")).boundingBox();
   await page.mouse.move(g.x+g.width/2,g.y+g.height/2);await page.mouse.down();
   for(let i=1;i<=8;i++){await page.mouse.move(g.x+g.width/2,g.y+g.height/2+(r3.y+r3.height/2+6-(g.y+g.height/2))*i/8);await pause(page,20);}

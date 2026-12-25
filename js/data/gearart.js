@@ -87,7 +87,7 @@ var DAYPICS=[["ap-1","Barbell Incline Bench Press - Medium Grip","push","x"],["a
   ["ppl-4","Barbell Incline Bench Press - Medium Grip","push","x"],["ppl-5","Bent Over Barbell Row","pull","x"],["ppl-6","Hack Squat","lower","x"],
   ["ul-1","Barbell Bench Press - Medium Grip","push","x"],["ul-2","Barbell Squat","lower","x"],["ul-3","Incline Dumbbell Press","push"],["ul-4","Hack Squat","lower","x"],
   ["fb-1","Wide-Grip Lat Pulldown","pull","x"],["fb-2","Romanian Deadlift","lower","x"],["fb-3","Hack Squat","lower","x"],
-  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Plank","core"],["bro-4","Barbell Curl","arms","x"]];
+  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Plank","core"],["bro-2","Barbell Deadlift","pull","x"],["bro-3","Standing Military Press","push","x"],["bro-4","Barbell Curl","arms","x"]];
 function dayPicOk(id){return DAYPICS.some(function(p){return p[0]===id;});}
 
 /* What a chosen cover may be, or null: what arrives from a backup or another phone is checked. */

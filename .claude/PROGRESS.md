@@ -1,16 +1,16 @@
 # BUNYAN 4.16 — a photo for each workout day — 25 December 2026
 
-The owner's idea and ChatGPT's photos (#313 and nine sheets the owner attached). 26 photos in
+The owner's idea and ChatGPT's photos (#313 and nine sheets the owner attached). 28 photos in
 `img/days`, 3:2, 720 to 1080 px. `dayPicsOf` (gearart.js) says which a day wears: chosen (`day.pic`),
 else the one made for that day of its template, else one of an exercise in it, else the same
 kind of work. Shown on Training, My program, a day's page and previews; changed from the day's
 page; also offered as a program's cover. A cover chosen by the person still leads on Training.
 
-- One athlete in all of them but the curl (bro-4), which waits for its new version. The owner,
-  25 Dec: "I am making GPT add more pictures, u choose the best out of them": ap, ppl, ul, fb
-  and bw are complete; arnold-1 was left out (he sits, not lifting). Bro Split, 5x5, PPL x3,
-  Home Dumbbells, Glutes, Footballer and Fat Loss use a fitting one; cardio, the program's picture.
-- Food photos: 24 foods and four example meals so far (#313), not used yet.
+- One athlete in all of them. The owner, 25 Dec: "I am making GPT add more pictures, u choose
+  the best out of them": ap, ppl, ul, fb and bw are complete; arnold-1 was left out (he sits,
+  not lifting); bro-2 to bro-4 are in. Bro Split's other days, 5x5, PPL x3, Home Dumbbells,
+  Glutes, Footballer and Fat Loss use a fitting one; cardio, the program's picture.
+- Food photos: 49 foods and four example meals so far (#313), not used yet.
 
 # BUNYAN 4.15 — no gap under Add food — 25 December 2026
 
