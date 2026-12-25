@@ -58,7 +58,8 @@ jobs:
           (python3 -m http.server 8765 > /dev/null 2>&1 &)
           for i in $(seq 1 30); do curl -sf http://localhost:8765/index.html > /dev/null && break; sleep 1; done
       - name: Capture all six looks and check lighter weeks
-        run: THEME_SHOTS=1 ONLY='Training artwork in six looks|Today card: the top of Training' node tests/regression.mjs
+        run: |
+          THEME_SHOTS=1 ONLY='Training artwork in six looks|Today card: the top of Training' node tests/regression.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
