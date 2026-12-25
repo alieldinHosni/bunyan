@@ -19,3 +19,9 @@ Use this for every new screen, redesign and review. Design for a trainee using o
 ## Review in daily use
 
 Show the main action, the before and after tap counts, where secondary functions went and what each drawing communicates. Test one-handed use at 360 and 390 px, English and mirrored Arabic, Blue, Red and Black in dark and light, offline use, reduced motion, AA contrast and 44 px touch targets. Compare the built screen with the approved design and call out anything unverified.
+
+## Artwork in all six looks
+
+Review every new or changed picture in context, side by side in Blue, Red and Black, each dark and light. Include photos, equipment, empty states, diagrams and illustrations. Match the lighting, shadows, highlights, edges and lettering to the actual surface. A dark rectangle on a pale page or a blue reflection in Black fails review.
+
+Keep subject identity and meaning across themes. Use separate daylight and low-light exposures when needed. Let neutral materials stay neutral and draw accents from the active palette. Keep skin tones natural or use intentional monochrome. Mirror the composition for Arabic without reversing text, body laterality or equipment instructions. Cache every required variant offline. Theme changes must preserve the day, image choice, dimensions, scroll position and touch targets.
