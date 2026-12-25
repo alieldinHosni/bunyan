@@ -29,11 +29,11 @@ function packPlan(o){
   if(o.program){var sp=o.program,used={};
     out.program={name:String(sp.name||"").slice(0,80),schedule:sp.schedule==="week"?"week":"cycle",
       days:(sp.days||[]).map(function(d){(d.ex||[]).forEach(function(e){used[e.name]=1;});
-        return {name:String(d.name||""),wd:(d.wd||[]).slice(),ex:(d.ex||[]).map(exOut),notes:Array.isArray(d.notes)?d.notes.slice():undefined};})};
+        return {name:String(d.name||""),wd:(d.wd||[]).slice(),ex:(d.ex||[]).map(exOut),pic:/^day:/.test(d.pic||"")?d.pic:undefined,notes:Array.isArray(d.notes)?d.notes.slice():undefined};})};
     if(sp.notes&&sp.notes.length)out.program.notes=sp.notes;
     if(sp.meta)out.program.meta=sp.meta;
     /* The picture they see is the one that arrives. Their own photo never leaves the phone. */
-    var cv=coverOf(sp,true);if(cv)out.program.cover="lib:"+cv.id;
+    var cv=coverOf(sp,true);if(cv)out.program.cover=cv.kind+":"+cv.id;
     var mine=(o.own||[]).filter(function(m){return used[m.n]&&!(EXDB&&EXDB[m.n]);});
     if(mine.length)out.ex=mine.map(function(m){var r={n:m.n,m:m.m||"Other"};if(m.k)r.k=m.k;if(m.e)r.e=m.e;if(m.x&&m.x.length)r.x=m.x.slice();return r;});}
   if(o.slots){
@@ -88,11 +88,12 @@ function cleanPlan(o){
   var out={from:str(o.from,40)};
   if(o.program&&Array.isArray(o.program.days)){
     var days=o.program.days.slice(0,14).map(function(d){
-      return {name:str(d&&d.name,60)||"Day",wd:Array.isArray(d&&d.wd)?d.wd.map(function(x){return int(x,1,7);}).filter(Boolean):[],
+      var pic=d&&/^day:/.test(d.pic)&&coverOk(d.pic)||undefined;
+      return {pic:pic,name:str(d&&d.name,60)||"Day",wd:Array.isArray(d&&d.wd)?d.wd.map(function(x){return int(x,1,7);}).filter(Boolean):[],
         ex:(Array.isArray(d&&d.ex)?d.ex:[]).slice(0,40).map(cleanEx).filter(Boolean),
         notes:Array.isArray(d&&d.notes)?d.notes.filter(function(x){return typeof x==="string";}).slice(0,20):undefined};});
     if(days.length)out.program={name:str(o.program.name,80)||"Shared program",schedule:o.program.schedule==="week"?"week":"cycle",days:days};
-    if(out.program&&/^lib:/.test(o.program.cover)&&coverOk(o.program.cover))out.program.cover=o.program.cover;
+    if(out.program&&/^(lib|day):/.test(o.program.cover)&&coverOk(o.program.cover))out.program.cover=o.program.cover;
     if(out.program&&Array.isArray(o.program.notes))out.program.notes=o.program.notes.filter(function(n){return n&&typeof n==="object";}).slice(0,20)
       .map(function(n){return {h:str(n.h,120),t:Array.isArray(n.t)?n.t.filter(function(x){return typeof x==="string";}).slice(0,30):[]};});
     if(out.program&&o.program.meta&&typeof o.program.meta==="object")

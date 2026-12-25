@@ -1,3 +1,22 @@
+# BUNYAN 4.16 — photos of the workout days and of food — 25 December 2026
+
+The owner's idea and ChatGPT's photos (#313 and nine sheets the owner attached). 39 photos in
+`img/days`, 3:2, 720 to 1080 px. `dayPicsOf` (gearart.js) says which a day wears: chosen (`day.pic`),
+else the one made for that day of its template, else one of an exercise in it, else the same
+kind of work. Shown on Training, My program, a day's page and previews; changed from the day's
+page; also offered as a program's cover. A cover chosen by the person still leads on Training.
+
+- One athlete in all of them, in different gyms, clothes and light. The owner, 25 Dec: "u choose
+  the best out of them", "it will be good to have variety of different styles". arnold-1 was left
+  out (he sits, not lifting). Bro Split's chest and legs, PPL x3's push and legs, Fat Loss's two
+  full-body days and Glutes use a fitting one until theirs come. A day of walking or running
+  alone has a photo now; cycling or swimming alone, the program's picture.
+- Food photos (owner: "add them as well, always good to have visual of them in the app"): 49 in
+  `img/food`, worn by 61 of the 568 foods (`FOOD_PHOTOS`; `SAME` lists the twelve that look like
+  another, as tuna in oil does tuna in water). In Add food's lists (each row has a picture now,
+  the icon where there is no photo), on a meal's page, and on the plate where an amount is
+  set, its macros around the rim. The combined example meals in #313 are not used.
+
 # BUNYAN 4.15 — no gap under Add food — 25 December 2026
 
 The notes under Food's button (and under the meal plan's) sat 184 px down to clear the dock,

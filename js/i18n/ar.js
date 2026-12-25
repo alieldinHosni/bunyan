@@ -3581,7 +3581,10 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
    bare word is the start position of a movement. */
 "Start ": "ابدأ", "minutes": "دقيقة", "Breathe out on the effort": "ازفر مع المجهود", "Stand up slowly": "قم ببطء",
 /* Program covers (25 Dec). */
-"Program cover": "غلاف البرنامج", "Change cover": "غيّر الغلاف", "Automatic": "تلقائي", "My photo": "صورتي", "Choose my own photo": "اختر صورة من جهازك", "It stays on this phone: not in a backup, not shared.": "تبقى على هذا الهاتف: لا تُحفظ في النسخة الاحتياطية ولا تُشارك.", "From what the program trains": "حسب ما يدرّبه البرنامج", "Bunyan covers": "أغلفة بنيان", "Drag to move it, pinch to zoom.": "اسحبها لتحريكها، وقرّب بإصبعين.", "Program cover changed.": "تغيّر غلاف البرنامج.",
+"Program cover": "غلاف البرنامج", "Change cover": "غيّر الغلاف", "Automatic": "تلقائي", "My photo": "صورتي", "Choose my own photo": "اختر صورة من جهازك", "It stays on this phone: not in a backup, not shared.": "تبقى على هذا الهاتف: لا تُحفظ في النسخة الاحتياطية ولا تُشارك.", "From what the program trains": "حسب ما يدرّبه البرنامج", "Photo changed.": "تم تغيير الصورة.",
+"From what the day trains": "حسب ما يدربه اليوم",
+"Workout photos": "صور التمارين",
+"Bunyan covers": "أغلفة بنيان", "Drag to move it, pinch to zoom.": "اسحبها لتحريكها، وقرّب بإصبعين.", "Program cover changed.": "تغيّر غلاف البرنامج.",
 "Log set {n}": "سجّل المجموعة {n}", "Set {n} logged": "سجّلنا المجموعة {n}",
 "Hold the weight, chase a rep": "ثبّت الوزن وزِد عدّة", "Delete set {n}?": "تحذف المجموعة {n}؟",
 "Log warm-up": "سجّل التسخين", "Not counted in volume or records": "لا يُحتسب في الحجم أو الأرقام القياسية",

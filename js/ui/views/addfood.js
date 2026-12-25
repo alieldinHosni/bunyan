@@ -11,7 +11,7 @@ import {hb} from "../haptic.js";
 import {dish, fi, goBtn, macros} from "../plate.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {empty} from "../../data/exercises.js";
-import {foodPic} from "../../data/foodicons.js";
+import {foodPic, foodPhoto} from "../../data/foodicons.js";
 import {frequentFoods} from "../../engine/formulas.js";
 import {density, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, unitGrams, unitKey,
         unitLabel, UNIT_STEP, unitsFor, foodName} from "../../engine/nutrition.js";
@@ -90,7 +90,7 @@ function errCard(title,body,retry){
 function card(f,pick,add){
   var s=servs(f)[0],n=nutritionFor(f,s[1]),on=add&&((V.food||{}).added||{})[f.id];
   return '<div class="afres fs-add" data-k="af:'+esc(f.id||f.n)+'">'
-   +'<button class="afres-b" '+pick+'><span class="fs-rt"><b class="afres-n">'+esc(foodName(f))+'</b>'
+   +'<button class="afres-b" '+pick+'>'+foodPic(f)+'<span class="fs-rt"><b class="afres-n">'+esc(foodName(f))+'</b>'
    +'<small>'+numsOf(tl(s[0])+" · "+fmtN(n.kcal)+tu(" kcal"))+'</small></span></button>'
    +(add?hb('<button class="afadd'+(on?' on':'')+'" '+(on?'data-unadd="'+esc(f.id)+'"':add)+' aria-label="'+esc(t(on?"Take back":"Add")+" "+foodName(f))+'">'+fi(on?"check":"plus")+'</button>'):'')
    +'</div>';}
@@ -166,12 +166,16 @@ function vSearch(){
     t("The barcode could not be looked up. Check the connection and try again."),
     'data-bc="'+esc(st.bcFail)+'"');
   return h+(q?results(q):searchHome())+'</div>';}
+/* A meal's picture: the food in it with the most calories. */
+function mainOf(items){
+  var x=items.slice().sort(function(a,b){return (b.kcal||0)-(a.kcal||0);})[0];
+  return x.fid&&foodById(x.fid)||{id:x.fid,n:x.n};}
 /* The meals saved in My Foods, each logged whole with its +. */
 function mealsList(){
   var sm=(S.savedMeals||[]).filter(function(m){return (m.items||[]).length&&!(V.sd&&V.sd.into===m.id);});
   return sm.length?'<div class="afresults">'+sm.map(function(m){
     var st=sumNutrition(m.items);
-    return '<div class="afres fs-add" data-k="sm:'+esc(m.id)+'"><button class="afres-b" data-addsaved="'+esc(m.id)+'"><span class="fs-rt"><b class="afres-n">'+esc(m.name)+'</b>'
+    return '<div class="afres fs-add" data-k="sm:'+esc(m.id)+'"><button class="afres-b" data-addsaved="'+esc(m.id)+'">'+foodPic(mainOf(m.items))+'<span class="fs-rt"><b class="afres-n">'+esc(m.name)+'</b>'
      +'<small>'+numsOf(m.items.length+" "+t(m.items.length===1?"item":"items")+" · "+fmtN(st.kcal)+tu(" kcal"))+'</small></span><span class="afadd" aria-hidden="true">'+fi("plus")+'</span></button></div>';}).join("")+'</div>':'';}
 
 /* ---- Add Food: one food, its servings (13:266) ------------------------------ */
@@ -194,7 +198,7 @@ function vDetail(){
   /* Opened again from a list to change the amount: no way back to a search it did not
      come from, and the button updates instead of adding. */
   var ed=p.edit,w=ed&&ed.k==="day"?ed:null,h='<div class="fs fs-amt">'+(ed?afHead("",{sub:'<span class="afsub"><b>'+esc(w?mealName(w.id):t("Change the amount"))+'</b></span>'}):afHead("",{back:'data-fback="1"'}));
-  h+='<div class="fs-plate" data-k="plate">'+dish(n,{hole:1})+'<span class="fs-fp">'+foodPic(f)+'</span></div>'
+  h+='<div class="fs-plate" data-k="plate">'+(foodPhoto(f)?dish(n,{ring:1}):dish(n,{hole:1}))+'<span class="fs-fp">'+foodPic(f,"",true)+'</span></div>'
    +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2><p class="fs-fk"><b class="num">'+fmtN(n.kcal)+'</b> '+esc(t("kcal"))+'</p>';
   /* The amount, large; under it what it is counted in, one chooser for the food's own
      servings, weights, and volumes where the food has a density. */
@@ -337,7 +341,7 @@ function vQuick(){
     h+='<div class="aflbl">'+esc(t("Did you mean"))+'… <span class="afq-echo">“'
      +esc(it.parsed.query)+'”</span></div><div class="afresults">'
      +(it.alts||[]).map(function(f,k){
-        return '<div class="afres"><button class="afres-b" data-choose="'+idx+'|'+k+'">'
+        return '<div class="afres"><button class="afres-b" data-choose="'+idx+'|'+k+'">'+foodPic(f)
          +'<span class="afres-n">'+esc(foodName(f))+'</span>'
          +'<span class="afres-m">'+fmtN(f.kcal)+tu(" kcal")+' / 100 g</span></button></div>';}).join("")
      +'</div><button class="btn g sm afnone" data-dropitem="'+idx+'">'+esc(t("None of these"))+'</button>';});

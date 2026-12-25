@@ -654,6 +654,8 @@ await test("day builder: Edit shows each row's ✕ and grip; ✕ removes with un
   eq((await dayNames(page)).length,n0.length-1,"removed");
   await page.tap(".toast-undo");await pause(page);
   eq(await dayNames(page),n0,"undo restores order");
+  /* The day's photo is above the list: scrolled to it, as a person would. */
+  await page.$eval(".droutine",e=>{e.scrollIntoView();window.scrollBy(0,-70);});await pause(page,300);
   const g=await (await page.$(".drow:nth-child(1) .dgrip")).boundingBox(),r3=await (await page.$(".drow:nth-child(3)")).boundingBox();
   await page.mouse.move(g.x+g.width/2,g.y+g.height/2);await page.mouse.down();
   for(let i=1;i<=8;i++){await page.mouse.move(g.x+g.width/2,g.y+g.height/2+(r3.y+r3.height/2+6-(g.y+g.height/2))*i/8);await pause(page,20);}
@@ -3648,13 +3650,14 @@ await test("Covers: a program wears its own picture on Programs, its preview and
   eq(await src(".ppv"),["arnold-mono-light.webp"],"the preview");
   await page.tap('.ppv [data-adopt]');await pause(page,500);if(await page.$('#sheet [data-confirmok]')){await page.tap('#sheet [data-confirmok]');await pause(page,500);}
   await tapTab(page,"train");await pause(page,400);await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.train="days";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  if(await page.$(".pday"))eq(await src(".pday"),["arnold-mono-light.webp"],"and Training");
+  if(await page.$(".pday"))eq([(await src(".pday")).length,/^[a-z0-9]+-\d\.webp$/.test((await src(".pday"))[0])],[1,true],"Training shows the day's own photo");
 },{prefs:{palette:"red"}});
 await test("Covers: one of the app's pictures or your own photo, chosen while making a program or later; the draft is kept; a photo stays through a reload and goes when it is replaced",async(page,env)=>{
   const cv=()=>ev(page,"S.programs.map(p=>p.cover||null)");
   await coach(page,"train","programs");await page.tap('[data-newsplit]');await pause(page,500);
   await page.fill('#np_n','My week');await page.tap('[data-npdays="4"]');await page.tap('[data-covpick="new"]');await pause(page,500);
-  eq(await page.$$eval('#sheet [data-cover]',a=>a.length),14,"thirteen, and Automatic");
+  eq(await page.$$eval('#sheet [data-cover]:not([data-cover^="day:"])',a=>a.length),14,"thirteen, and Automatic");
+  eq(await page.$$eval('#sheet [data-cover^="day:"]',a=>a.length)>=20,true,"and the workout photos");
   await page.tap('#sheet .x');await pause(page,500);
   eq([await ev(page,"V.sheet"),await page.inputValue('#np_n')],["newprog","My week"],"closed: back to the program, nothing lost");
   await page.tap('[data-covpick="new"]');await pause(page,500);await page.tap('#sheet [data-cover="foot"]');await pause(page,500);
@@ -3670,6 +3673,45 @@ await test("Covers: one of the app's pictures or your own photo, chosen while ma
   eq(await page.$eval('.bsp.on .pcv img',i=>[i.src.slice(0,5),i.naturalWidth>1000]),["blob:",true],"there after a reload");
   await coach(page,"train","program");await page.tap('[data-sheet="planmore"]');await pause(page,500);await page.tap('#sheet [data-covpick]');await pause(page,500);await page.tap('#sheet [data-cover="auto"]');await pause(page,600);
   eq([await ev(page,"S.programs.find(p=>p.id===S.activeProgram).cover||null"),await page.evaluate(async id=>{const m=await import("/js/photostore.js");return new Promise(r=>m.getPhoto(m.coverPid("me"),id,x=>r(!!x)));},own.slice(4))],[null,false],"Automatic again; the photo is not left behind");
+});
+await test("Food photos (owner, 25 Dec): a food with one shows it in Add food, on the plate and in its meal, before the food list is read too; the rest keep an icon; every photo is there and saved for offline",async page=>{
+  const G=await page.evaluate(async()=>{const g=await import("/js/data/foodicons.js"),sw=await (await fetch("/sw.js")).text(),ids=(await (await fetch("/foods.json")).json()).foods.map(f=>f.id);
+    const own=Object.keys(g.FOOD_PHOTOS),files=[...new Set(own.map(k=>g.FOOD_PHOTOS[k]))].flatMap(k=>["./img/food/"+k+"-s.webp","./img/food/"+k+"-l.webp"]);
+    return {n:own.length>=61,strange:own.filter(k=>!ids.includes(k)),uncached:files.filter(f=>!sw.includes('"'+f+'"')),gone:(await Promise.all(files.map(f=>fetch(f).then(r=>r.ok?"":f)))).filter(Boolean)};});
+  eq(G,{n:true,strange:[],uncached:[],gone:[]},"each photo is a food's, is there and is precached");
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),d=(await import("/js/util.js")).today(),it=(fid,n,k)=>({fid,n,label:"100 g",grams:100,kcal:k,p:9,c:9,f:9,src:"db"});
+    st.S.days[d]=Object.assign({},st.S.days[d],{meals:{Breakfast:{items:[it("egg","Eggs",140),it("coffee","Coffee, Black",2)]}}});st.saveDB();
+    const V=(await import("/js/ui/view.js")).V;V.tab="food";(await import("/js/ui/render.js")).render();});await pause(page,400);
+  await page.click("#app [data-meal=Breakfast]");await pause(page,500);
+  eq(await page.$$eval("#app .fs-rows .fpic",a=>a.map(x=>x.querySelector("img")?x.querySelector("img").getAttribute("src"):"icon")),["img/food/egg-s.webp","icon"],"in the meal");
+  await page.click("#app .fs-meal .fs-go");await pause(page,900);
+  await page.fill("#fq","chicken breast");await pause(page,900);
+  const row=await page.$eval('#sheet [data-fpick="chicken_breast_ck"]',b=>{const i=b.querySelector("img"),r=b.querySelector(".fpic").getBoundingClientRect();return [i.getAttribute("src"),r.width===r.height&&r.width>=40];});
+  eq(row,["img/food/chicken_breast_ck-s.webp",true],"cooked chicken shows cooked chicken, round and whole");
+  await page.click('#sheet [data-fpick="chicken_breast_ck"]');await pause(page,700);
+  eq(await page.$eval("#sheet .fs-fp img",i=>[i.getAttribute("src"),i.complete&&i.naturalWidth>0]),["img/food/chicken_breast_ck-l.webp",true],"on the plate");
+});
+await test("Day photos (owner, 25 Dec): each workout day has its own, on My program, its page and Training; changed for one day with a tap, by one of the app's or their own; every photo is saved for offline",async page=>{
+  const ph=s=>page.$$eval(s+" .pcv img",a=>a.map(i=>i.src.split("/").pop()));
+  await page.evaluate(async()=>{const A=await import("/js/ui/actions.js"),st=await import("/js/state.js"),Sc=await import("/js/schema.js"),Sp=await import("/js/data/splits.js"),U=await import("/js/util.js");
+    const src=Sp.PRESETS().find(p=>p.id==="ppl"),c=Sc.copyProgram(src,{uid:U.uid,template:()=>src});st.S.programs.push(c);st.S.activeProgram=c.id;st.saveDB();});
+  await coach(page,"train","program");
+  eq(await ph(".program-days"),["ppl-1.webp","ppl-2.webp","ppl-3.webp","ppl-4.webp","ppl-5.webp","ppl-6.webp"],"Push, Pull and Legs, twice, six photos");
+  await page.tap('.program-days [data-day]');await pause(page,600);
+  eq(await ph(".dayhero"),["ppl-1.webp"],"the day's page");
+  await page.tap(".dayhero");await pause(page,600);
+  await page.tap('#sheet [data-cover="day:bw-1"]');await pause(page,600);
+  eq([await ph(".dayhero"),await ev(page,"V.sheet")],[["bw-1.webp"],null],"changed with one tap");
+  eq(await ev(page,"S.programs.find(p=>p.id===S.activeProgram).days.filter(d=>d.pic).length"),1,"that day only");
+  await page.tap(".dayhero");await pause(page,600);
+  await page.setInputFiles('#cv_file',{name:"a.jpg",mimeType:"image/jpeg",buffer:PHOTO});await page.waitForSelector('#sheet .avcrop-f');
+  await page.tap('#sheet [data-cvsave]');await page.waitForFunction(()=>!document.querySelector("#sheet .avcrop"),null,{timeout:5000});await pause(page,400);
+  eq(await page.$eval(".dayhero img",i=>i.src.slice(0,5)),"blob:","their own");
+  await page.tap(".dayhero");await pause(page,600);await page.tap('#sheet [data-cover="auto"]');await pause(page,600);
+  eq(await ph(".dayhero"),["ppl-1.webp"],"Automatic again");
+  const G=await page.evaluate(async()=>{const g=await import("/js/data/gearart.js"),sw=await (await fetch("/sw.js")).text();return g.DAYPICS.filter(p=>!sw.includes("./img/days/"+p[0]+".webp")).length;});
+  eq(G,0,"all in the offline list");
+  eq(await page.evaluate(async()=>{const g=await import("/js/data/gearart.js");return (await Promise.all(g.DAYPICS.map(p=>fetch("/img/days/"+p[0]+".webp").then(r=>r.ok)))).every(Boolean);}),true,"and all there");
 });
 /* ---- training blocks (js/coach/block.js, js/engine/blocks.js) ---- */
 const blockAt=(page,start)=>page.evaluate(async st=>{const s=await import("/js/state.js");s.S.block={start:st};s.saveDB();
@@ -9884,8 +9926,9 @@ if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page
       (await import("/js/ui/render.js")).render();window.scrollTo(0,0);
     },[theme,palette]);
     await pause(page,450);
-    const path=await page.$eval("#app .pday .pcv img",async e=>{await e.decode();return e.src;});
-    eq(path.endsWith("-"+palette+"-"+theme+".webp"),true,"correct exposure");
+    /* One photo for the day in every look, in its own colours (owner, 25 Dec: "no need to make them mono"). */
+    const pic=await page.$eval("#app .pday .pcv img",async e=>{await e.decode();return [/\/img\/days\/[a-z0-9]+-\d\.webp$/.test(e.src),/saturate|grayscale|sepia|hue/.test(getComputedStyle(e).filter)];});
+    eq(pic,[true,false],"the day's photo, uncoloured by the theme");
     const screen=await page.screenshot();
     await page.evaluate(async light=>{
       const strip=document.createElement("div");strip.id="proof";

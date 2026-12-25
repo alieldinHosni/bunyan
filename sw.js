@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v415";
+const CACHE = "bunyan-v416";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -39,6 +39,43 @@ const FILES = ["./", "./index.html", "./manifest.webmanifest",
                   is nothing of theirs to fetch.) */
                "./fonts/manrope-latin.woff2", "./fonts/outfit-latin.woff2",
                "./fonts/alexandria-arabic.woff2", "./fonts/readex-pro-arabic.woff2", "./img/rest-swirl.jpg",
+               /* A photo for each workout day (js/data/gearart.js DAYPICS). */
+               "./img/days/ap-1.webp", "./img/days/ap-2.webp", "./img/days/ap-3.webp", "./img/days/arnold-2.webp",
+               "./img/days/arnold-3.webp", "./img/days/arnold-4.webp", "./img/days/arnold-5.webp", "./img/days/arnold-6.webp",
+               "./img/days/ppl-1.webp", "./img/days/ppl-2.webp", "./img/days/ppl-3.webp", "./img/days/ppl-4.webp",
+               "./img/days/ppl-5.webp", "./img/days/ppl-6.webp", "./img/days/ul-1.webp", "./img/days/ul-2.webp",
+               "./img/days/ul-3.webp", "./img/days/ul-4.webp", "./img/days/fb-1.webp", "./img/days/fb-2.webp",
+               "./img/days/fb-3.webp", "./img/days/bw-1.webp", "./img/days/bw-2.webp", "./img/days/bw-3.webp",
+               "./img/days/bw-4.webp", "./img/days/bro-2.webp", "./img/days/bro-3.webp", "./img/days/bro-4.webp",
+               "./img/days/sl5-1.webp", "./img/days/sl5-2.webp", "./img/days/ppl3-2.webp", "./img/days/db-1.webp",
+               "./img/days/db-2.webp", "./img/days/db-3.webp", "./img/days/foot-1.webp", "./img/days/foot-2.webp",
+               "./img/days/foot-3.webp", "./img/days/fl-2.webp", "./img/days/fl-4.webp",
+               /* The foods with a photograph (js/data/foodicons.js FOOD_PHOTOS), small and large. */
+               "./img/food/almonds-s.webp", "./img/food/almonds-l.webp", "./img/food/apple-s.webp", "./img/food/apple-l.webp",
+               "./img/food/avocado-s.webp", "./img/food/avocado-l.webp", "./img/food/baladi-s.webp", "./img/food/baladi-l.webp",
+               "./img/food/banana-s.webp", "./img/food/banana-l.webp", "./img/food/beans_white-s.webp", "./img/food/beans_white-l.webp",
+               "./img/food/beef_lean-s.webp", "./img/food/beef_lean-l.webp", "./img/food/brown_rice-s.webp", "./img/food/brown_rice-l.webp",
+               "./img/food/brown_toast-s.webp", "./img/food/brown_toast-l.webp", "./img/food/butter-s.webp", "./img/food/butter-l.webp",
+               "./img/food/chicken_breast-s.webp", "./img/food/chicken_breast-l.webp", "./img/food/chicken_breast_ck-s.webp", "./img/food/chicken_breast_ck-l.webp",
+               "./img/food/chicken_thigh_ck-s.webp", "./img/food/chicken_thigh_ck-l.webp", "./img/food/chickpea-s.webp", "./img/food/chickpea-l.webp",
+               "./img/food/cottage-s.webp", "./img/food/cottage-l.webp", "./img/food/cucumber-s.webp", "./img/food/cucumber-l.webp",
+               "./img/food/dates-s.webp", "./img/food/dates-l.webp", "./img/food/egg-s.webp", "./img/food/egg-l.webp",
+               "./img/food/egg_white-s.webp", "./img/food/egg_white-l.webp", "./img/food/feta-s.webp", "./img/food/feta-l.webp",
+               "./img/food/fteer-s.webp", "./img/food/fteer-l.webp", "./img/food/ful-s.webp", "./img/food/ful-l.webp",
+               "./img/food/greek_yog-s.webp", "./img/food/greek_yog-l.webp", "./img/food/kofta-s.webp", "./img/food/kofta-l.webp",
+               "./img/food/koshari-s.webp", "./img/food/koshari-l.webp", "./img/food/lentils-s.webp", "./img/food/lentils-l.webp",
+               "./img/food/mango-s.webp", "./img/food/mango-l.webp", "./img/food/mixed_veg-s.webp", "./img/food/mixed_veg-l.webp",
+               "./img/food/molokhia-s.webp", "./img/food/molokhia-l.webp", "./img/food/oats-s.webp", "./img/food/oats-l.webp",
+               "./img/food/olive_oil-s.webp", "./img/food/olive_oil-l.webp", "./img/food/orange-s.webp", "./img/food/orange-l.webp",
+               "./img/food/pasta_ck-s.webp", "./img/food/pasta_ck-l.webp", "./img/food/peanut_butter-s.webp", "./img/food/peanut_butter-l.webp",
+               "./img/food/peanuts-s.webp", "./img/food/peanuts-l.webp", "./img/food/potato-s.webp", "./img/food/potato-l.webp",
+               "./img/food/rice_ck-s.webp", "./img/food/rice_ck-l.webp", "./img/food/rice_raw-s.webp", "./img/food/rice_raw-l.webp",
+               "./img/food/rumi-s.webp", "./img/food/rumi-l.webp", "./img/food/salmon-s.webp", "./img/food/salmon-l.webp",
+               "./img/food/shawarma_ch-s.webp", "./img/food/shawarma_ch-l.webp", "./img/food/shrimp-s.webp", "./img/food/shrimp-l.webp",
+               "./img/food/tameya-s.webp", "./img/food/tameya-l.webp", "./img/food/tilapia-s.webp", "./img/food/tilapia-l.webp",
+               "./img/food/tomato-s.webp", "./img/food/tomato-l.webp", "./img/food/tuna_water-s.webp", "./img/food/tuna_water-l.webp",
+               "./img/food/watermelon-s.webp", "./img/food/watermelon-l.webp", "./img/food/white_toast-s.webp", "./img/food/white_toast-l.webp",
+               "./img/food/yogurt-s.webp", "./img/food/yogurt-l.webp",
                /* A picture for each program in each of the six looks: a change of theme works offline. */
                "./img/covers/ap-blue-dark.webp", "./img/covers/ap-blue-light.webp", "./img/covers/ap-mono-dark.webp", "./img/covers/ap-mono-light.webp",
                "./img/covers/ap-red-dark.webp", "./img/covers/ap-red-light.webp", "./img/covers/arnold-blue-dark.webp", "./img/covers/arnold-blue-light.webp",
