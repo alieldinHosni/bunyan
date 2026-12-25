@@ -134,8 +134,11 @@ async function coach(page,sec,sub){
     return;}
   await tapTab(page,"coach");await page.waitForTimeout(200);}
 /* The conversation opens from the floating Coach only. With q, that question is asked. */
+/* The last answer, once it is there: its parts load on the first question, and a busy machine
+   can take longer than a fixed pause. */
+async function answered(page){await page.waitForFunction(()=>{const x=[...document.querySelectorAll(".chat-x")].pop();return !!(x&&x.querySelector(".chat-a")&&!document.querySelector(".chat-typing"));},null,{timeout:10000});}
 async function openChat(page,q){
-  await coach(page);await page.tap('#cfab .cfab');await page.waitForTimeout(400);
+  await coach(page);await page.tap('#cfab .cfab');await page.waitForSelector("#chatq",{timeout:10000});await page.waitForTimeout(400);
   if(q){await page.evaluate(async q=>{const c=await import("/js/ui/views/chat.js");document.getElementById("chatq").value=(await import("/js/i18n/dict.js")).t(c.ASK[q]);},q);
     await page.press('#chatq','Enter');await page.waitForTimeout(400);}}
 /* Start asks how you feel first (WP-3, sheets.js "ready"): Skip, unless a test answers it. */
@@ -3421,7 +3424,7 @@ await test("Phase 4: one session and one weigh-in say \"not enough yet\" everywh
   if(!/Not enough yet/.test(cards.Strength))throw new Error("strength: "+cards.Strength);
   if(!/A few more weigh-ins/.test(cards.Weight))throw new Error("weight: "+cards.Weight);
   await openChat(page);
-  await page.fill('#chatq','is my weight on track');await page.press('#chatq','Enter');await pause(page,300);
+  await page.fill('#chatq','is my weight on track');await page.press('#chatq','Enter');await answered(page);
   /* The answer's own words, under the card's header that names its subject. */
   const a=await page.evaluate(()=>[...(document.querySelectorAll(".chat-more").forEach(d=>d.open=true),[...document.querySelectorAll(".chat-a")].pop()).children].filter(c=>!c.classList.contains("chat-ah")).map(c=>c.innerText).join("\n"));
   if(!/^1 weigh-in so far/.test(a)||!/four weigh-ins over two weeks/.test(a)||/a week\./.test(a))throw new Error("weight answer: "+a);
