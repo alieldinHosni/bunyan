@@ -23,3 +23,7 @@ Full Body A, B and C are remade from wide landscape originals and exported at 10
 For new workout photos, use slightly relaxed, straight-cut shorts that finish just below the kneecap and cover it even with a bent knee, or plain training pants. Vary shirt fit naturally, including slightly relaxed tees with regular shoulders. Keep the athlete's identity consistent and expressions appropriate to the effort.
 
 Match individual food thumbnails to the exact entry and preparation. Use distinct photographs for strained Greek yogurt and regular plain yogurt, uncooked and cooked rice, and raw and cooked chicken breast. Leave ambiguous variants unmapped until their preparation is confirmed.
+
+## Gym settings
+
+Use one neutral-color export for all three palettes. Keep the natural colors of concrete, painted walls, iron, rubber and daylight. Rotate between old-school strength rooms, everyday neighborhood gyms and more modern training rooms. Scuffed floors, worn plates, neatly stored equipment, a towel or a water bottle can make a space feel lived in. Keep the lifting area clear and keep objects out of the athlete's path. Match the room and equipment to the workout.
