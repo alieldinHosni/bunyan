@@ -7,3 +7,7 @@ The inventory lists every built-in training day. Repeated titles such as Push an
 Meal photos are generated illustrations of example dishes and belong on matching recipe or suggestion cards. A generic or logged meal keeps its macro plate unless its dish actually matches the image. Photos represent neither logged ingredients nor serving size.
 
 The generated WebP files are for visual review. The app does not yet read the inventory. No exercise instructions, logging, service worker or coach changes are included. Before integration, test image sizing and caching on a phone, offline fallback, Arabic layout and all themes.
+
+## Food library thumbnails
+
+The Food library uses single-item photos keyed to the 568 built-in food IDs in the repository's foods.json. This separate inventory tracks photo availability. It is not a replacement nutrition database. Eggs, egg whites, Greek yogurt and plain yogurt are the initial entries. Raw and cooked variants must match their records. Quantities shown in a photo do not represent a serving. Custom or unmatched foods keep their neutral visual. The combined-meal files in the branch are optional examples and should not be used as food-library thumbnails.
