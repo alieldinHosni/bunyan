@@ -1811,7 +1811,7 @@ await test("Arabic: template program and day names are shown in Arabic, fraction
       frac:x.exName("3/4 Sit-Up"),own:x.planName("My Monday")};});
   if(!r.rows.some(n=>/^فول بودي [أبج]$/.test(n)))throw new Error("day names not Arabic: "+JSON.stringify(r.rows));
   await page.tap(".program-schedule");await pause(page,450);
-  const slots=await page.$eval("#sheet .program-slots .dtext",a=>a.map(e=>e.textContent));
+  const slots=await page.$$eval("#sheet .program-slots .dtext",a=>a.map(e=>e.textContent));
   if(!slots.includes("راحة"))throw new Error("rest day not Arabic: "+JSON.stringify(slots));
   if(/[A-Za-z]/.test(r.head))throw new Error("program name not Arabic: "+r.head);
   if(r.frac.indexOf("3/4")<0)throw new Error("fraction lost its slash: "+r.frac);
