@@ -21,6 +21,10 @@ Given to ChatGPT on 25 December 2026, to be used for **any** Bunyan design or re
 >
 > Also always make sure to create relevant drawings, figures and icons for the right places and situations. And always be creative to make things good, premium and simple.
 
+### A design the owner chose as the reference
+
+The [workout and warm-up design](reference/workout/README.md), 25 December 2026. Look at it before designing another page.
+
 ### ChatGPT is also the owner's consultant
 
 Given to ChatGPT the same day. The owner's own words, spelling tidied:
