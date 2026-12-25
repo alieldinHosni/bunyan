@@ -80,18 +80,24 @@ var PUSH={Chest:1,Shoulders:1,Triceps:1},PULL={Back:1,Biceps:1};
    img/days/<id>.webp, 3:2. The id is the template's day it was made for; then the exercise
    it shows, its half of the body, and "x" when it needs a gym. A new photo is one line here
    and one in sw.js. */
-var DAYPICS=[["ap-1","Barbell Incline Bench Press - Medium Grip","push","x"],["ap-2","Romanian Deadlift","lower","x"],["ap-3","Machine Bench Press","push","x"],
-  ["arnold-2","Standing Military Press","push","x"],["arnold-3","Barbell Squat","lower","x"],["arnold-4","Machine Bench Press","push","x"],
-  ["arnold-5","Seated Dumbbell Press","push"],["arnold-6","Hack Squat","lower","x"],
+/* The last five are bare-chested ("bare"): offered to be chosen, never put on a day by the app
+   (owner, 26 Dec, of Training's card: "the ones here at the very front need to be not
+   revealing"). Long trousers and sleeves lead, taken first where several fit a day equally. */
+var DAYPICS=[["fb-1","Wide-Grip Lat Pulldown","pull","x"],["fb-2","Romanian Deadlift","lower","x"],["fb-3","Hack Squat","lower","x"],
+  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],
+  ["bw-4","Plank","core"],["bro-2","Barbell Deadlift","pull","x"],["bro-3","Standing Military Press","push","x"],
+  ["bro-4","Barbell Curl","arms","x"],["sl5-1","Barbell Squat","lower","x"],["sl5-2","Standing Military Press","push","x"],
+  ["ppl3-2","Pullups","pull"],["db-1","Goblet Squat","lower"],["db-2","Bulgarian Split Squat","lower"],
+  ["db-3","Dumbbell Reverse Lunge","lower"],["foot-1","Trap Bar Deadlift","lower","x"],["foot-2","Front Box Jump","lower"],
+  ["foot-3","Running","cardio"],["fl-2","Walking, Treadmill","cardio"],["fl-4","Jogging, Treadmill","cardio"],
+  ["ap-1","Barbell Incline Bench Press - Medium Grip","push","x"],["ap-2","Romanian Deadlift","lower","x"],["ap-3","Machine Bench Press","push","x"],
   ["ppl-1","Barbell Bench Press - Medium Grip","push","x"],["ppl-2","Barbell Deadlift","pull","x"],["ppl-3","Barbell Squat","lower","x"],
   ["ppl-4","Barbell Incline Bench Press - Medium Grip","push","x"],["ppl-5","Bent Over Barbell Row","pull","x"],["ppl-6","Hack Squat","lower","x"],
-  ["ul-1","Barbell Bench Press - Medium Grip","push","x"],["ul-2","Barbell Squat","lower","x"],["ul-3","Incline Dumbbell Press","push"],["ul-4","Hack Squat","lower","x"],
-  ["fb-1","Wide-Grip Lat Pulldown","pull","x"],["fb-2","Romanian Deadlift","lower","x"],["fb-3","Hack Squat","lower","x"],
-  ["bw-1","Pushups","push"],["bw-2","Pullups","pull"],["bw-3","Bodyweight Squat","lower"],["bw-4","Plank","core"],["bro-2","Barbell Deadlift","pull","x"],["bro-3","Standing Military Press","push","x"],["bro-4","Barbell Curl","arms","x"],
-  ["sl5-1","Barbell Squat","lower","x"],["sl5-2","Standing Military Press","push","x"],["ppl3-2","Pullups","pull"],
-  ["db-1","Goblet Squat","lower"],["db-2","Bulgarian Split Squat","lower"],["db-3","Dumbbell Reverse Lunge","lower"],
-  ["foot-1","Trap Bar Deadlift","lower","x"],["foot-2","Front Box Jump","lower"],["foot-3","Running","cardio"],
-  ["fl-2","Walking, Treadmill","cardio"],["fl-4","Jogging, Treadmill","cardio"]];
+  ["ul-1","Barbell Bench Press - Medium Grip","push","x"],["ul-2","Barbell Squat","lower","x"],["ul-3","Incline Dumbbell Press","push"],
+  ["ul-4","Hack Squat","lower","x"],
+  ["arnold-2","Standing Military Press","push","x","bare"],["arnold-3","Barbell Squat","lower","x","bare"],["arnold-4","Machine Bench Press","push","x","bare"],
+  ["arnold-5","Seated Dumbbell Press","push","","bare"],["arnold-6","Hack Squat","lower","x","bare"]];
+var AUTO=DAYPICS.filter(function(p){return !p[4];});
 function dayPicOk(id){return DAYPICS.some(function(p){return p[0]===id;});}
 
 /* What a chosen cover may be, or null: what arrives from a backup or another phone is checked. */
@@ -149,7 +155,7 @@ function dayPicsOf(sp,noOwn){
     var names=d.ex.map(function(e){return e.name;}),lifts=names.filter(function(n){return !isActivity(n);});
     /* A day of walking or running alone: the photo of that, else of another run or walk. */
     if(!lifts.length){
-      var run=DAYPICS.filter(function(p){return p[2]==="cardio";}),is=run.filter(function(p){return names.indexOf(p[1])>=0;});
+      var run=AUTO.filter(function(p){return p[2]==="cardio";}),is=run.filter(function(p){return names.indexOf(p[1])>=0;});
       var way=names.filter(function(n){return /\b(walk|run|jog)/i.test(n);})[0],walk=/^walk/i.test(way||""),mill=/treadmill/i;
       var c=is.concat(way?run.filter(function(p){return /^Walk/.test(p[1])===walk;})
         .sort(function(a,b){return (mill.test(b[1])===mill.test(way))-(mill.test(a[1])===mill.test(way));}):[]),go=c.filter(function(p){return !used[p[0]];})[0]||c[0];
@@ -159,10 +165,10 @@ function dayPicsOf(sp,noOwn){
     var count={},best=null;lifts.forEach(function(n){var h=HALF[muscleOf(n)];if(h){count[h]=(count[h]||0)+1;if(!best)best=h;}});
     /* The half most of the day trains leads; level, the first exercise's. */
     Object.keys(count).forEach(function(h){if(count[h]>count[best])best=h;});
-    var own=DAYPICS.filter(function(p){return p[0].replace(/-\d+$/,"")===from&&names.indexOf(p[1])>=0;})
+    var own=AUTO.filter(function(p){return p[0].replace(/-\d+$/,"")===from&&names.indexOf(p[1])>=0;})
       .sort(function(a,b){return (b[0]===from+"-"+slot)-(a[0]===from+"-"+slot);});
-    var shows=[];lifts.forEach(function(n){DAYPICS.forEach(function(p){if(p[1]===n)shows.push(p);});});
-    var like=DAYPICS.filter(function(p){return p[2]===best&&(gym||!p[3]);});
+    var shows=[];lifts.forEach(function(n){AUTO.forEach(function(p){if(p[1]===n)shows.push(p);});});
+    var like=AUTO.filter(function(p){return p[2]===best&&(gym||!p[3]);});
     /* A photo of an exercise in the day, first of the half the day is about; a plank or a curl
        at the end of a day does not stand for it. */
     var lead=shows.filter(function(p){return p[2]===best;}),all=own.concat(lead,shows.filter(function(p){return p[2]!=="core"&&p[2]!=="arms";}),like,shows);
@@ -170,7 +176,18 @@ function dayPicsOf(sp,noOwn){
     if(got){used[got[0]]=1;out[d.id]={kind:"day",id:got[0]};}});
   return out;}
 
+/* The picture on Training's card for its day: the day's photo or, over one the app picked,
+   the program cover the person chose. A day with no photo wears the program's own picture
+   there only if it is a clothed one, else rowing for cardio and a deadlift for the rest. */
+var CLOTHED={fl:1,foot:1,glute:1,ul:1};
+function frontPic(sp,d,noOwn){
+  var c=coverOk(sp.cover);
+  if(c&&!d.pic&&!(noOwn&&c.slice(0,3)==="own"))return coverOf(sp);
+  var p=dayPicsOf(sp,noOwn)[d.id];if(p)return p;
+  p=coverOf(sp,noOwn);if(!p||p.kind!=="lib"||CLOTHED[p.id])return p;
+  return {kind:"lib",id:d.ex.length&&d.ex.every(function(e){return isActivity(e.name);})?"fl":"ul"};}
+
 /* A cover's width over its height, and a day photo's. */
 var DAY_SHAPE=3/2;
 var COVER_SHAPE=360/184;
-export {COVERS, COVER_SHAPE, coverOf, coverOk, DAY_SHAPE, dayPicsOf, DAYPICS};
+export {COVERS, COVER_SHAPE, coverOf, coverOk, DAY_SHAPE, dayPicsOf, DAYPICS, frontPic};

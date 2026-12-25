@@ -7,6 +7,9 @@ as a scroll, a quarter of the width or a short flick is enough, and a finger hel
 it lifts has no speed (exswipe.js). The pages' own swipes keep their thresholds.
 The rest ring's time ran into the ring once it counted up ("+0:03", his second screenshot):
 its size follows its length now (`.fw-t[data-n]`).
+Training's card never puts a bare chest there by itself (owner: "the ones here at the very front
+need to be not reveling", elsewhere is fine): the five Arnold photos are only offered to choose,
+and a day with no photo falls back to a clothed cover (gearart.js `frontPic`).
 
 # BUNYAN 4.16 — photos of the workout days and of food — 25 December 2026
 

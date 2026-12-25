@@ -1,4 +1,4 @@
-import {COVERS, coverOf, coverOk, dayPicsOf, DAYPICS} from "../../data/gearart.js";
+import {COVERS, coverOf, coverOk, dayPicsOf, DAYPICS, frontPic} from "../../data/gearart.js";
 import {cleanPlan, packPlan} from "../planshare.js";
 import {copyProgram, normProg} from "../../schema.js";
 import {PRESETS} from "../../data/splits.js";
@@ -37,7 +37,12 @@ function run(t){
   var by=function(id){return all.filter(function(p){return p.id===id;})[0];};
   t.eq(["ap","ppl","ul","fb","bw","sl5","db","foot"].map(function(id){return ids(by(id)).every(function(x,i){return x===id+"-"+(i+1);});}),[true,true,true,true,true,true,true,true],"a template's days show the photos made for them");
   var shows=function(sp){var m=dayPicsOf(sp);return sp.days.filter(function(d){return d.ex.length;}).map(function(d){return !!m[d.id]&&d.ex.some(function(e){return DAYPICS.some(function(p){return p[0]===m[d.id].id&&p[1]===e.name;});});});};
-  t.eq([shows(by("arnold")),shows(by("bro"))],[[true,true,true,true,true,true],[true,true,true,true,true]],"with none made for the day yet, a photo of an exercise in it");
+  t.eq([shows(by("arnold")),shows(by("bro"))],[[true,true,true,true,false,true],[true,true,true,true,true]],"with none made for the day yet, a photo of an exercise in it (Arnold's fifth: of the same half)");
+  /* Training's card (owner, 26 Dec): the app never puts a bare chest there; chosen, it is. */
+  var bare={"ap":1,"arnold":1,"bro":1,"bw":1,"db":1,"fb":1,"ppl":1,"ppl3":1,"sl5":1};DAYPICS.forEach(function(p){if(p[4])bare[p[0]]=1;});
+  var odd=prog([["Cycling"],["Neck Curl Nobody Has"],[B]],{from:"arnold"}),front=function(sp){return sp.days.filter(function(d){return d.ex.length;}).map(function(d){var c=frontPic(sp,d);return c&&bare[c.id]?sp.id+": "+c.id:"";}).filter(Boolean);};
+  t.eq([].concat.apply([],all.concat([odd]).map(front)),[],"every day of every program: a clothed picture on Training");
+  odd.days[2].pic="day:arnold-5";t.eq([frontPic(odd,odd.days[2]).id,frontPic(odd,odd.days[0]).id],["arnold-5","fl"],"what the person chose is shown; cycling has the rower");
   t.eq(all.filter(function(p){var x=ids(p).filter(Boolean);return new Set(x).size!==x.length;}).map(function(p){return p.id;}),[],"no photo twice in a program");
   var cp=copyProgram(by("ppl"),env);cp.name="Renamed";cp.days.forEach(function(d){d.name="x";});cp.days.reverse();
   t.eq(ids(cp).sort(),["ppl-1","ppl-2","ppl-3","ppl-4","ppl-5","ppl-6"],"the person's copy, renamed and turned round, too");
