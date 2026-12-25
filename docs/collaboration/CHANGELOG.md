@@ -10,7 +10,7 @@ The full reasoning goes in `.claude/PROGRESS.md`; earlier history is there and i
 
 ## Published
 
-### 4.09 · 25 December 2026 · #305 (with #302, #303, #304)
+### 4.09 · 25 December 2026 · #305 (with #302, #304 and most of #303)
 
 - **Designed and built by:** ChatGPT. **Reviewed, merged and published by:** Claude. **The look approved by:** the owner, 25 December.
 - **For the person using it:** a new Training page, with Weight, Steps, Cardio and Add session one tap away and a photo that follows light, dark and the three colours; a new My program page with muscle maps, an Edit schedule sheet and a Program options menu; six corrected equipment pictures.
@@ -18,6 +18,7 @@ The full reasoning goes in `.claude/PROGRESS.md`; earlier history is there and i
 - **Fixed in review:** in light mode, 8 of the 28 built-in day names broke in the middle of a word.
 - **Tested:** ten GitHub checks; an update from 4.04 with 40 workouts, then no internet, in Chromium; six looks and Arabic at 360 px; the live files compared with `main`. **Not tested:** a real iPhone.
 - **Good to know:** longer English day names use a second layout in light mode, with a smaller photo. The owner was sent a picture of it but approved the page before it existed. Versions 4.05 to 4.08 were never published alone.
+- **Left over:** the last commit of #303, `4110fa1` (dark photo fade, red equipment halos), was not in #305. #303 stays open for it.
 
 ### 4.04 · 24 December 2026 · #301
 
