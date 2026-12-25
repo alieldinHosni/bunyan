@@ -2,7 +2,7 @@
 
 [Strength](lift.webp) · [During a block](block.webp) · [Run](run.webp) · [Six themes](themes0.webp) · [Arabic](themes1.webp)
 
-Based on vFinish in js/ui/views/finish.js, session handlers and warmup.js. The summary opens after persistence. Back to training performs findone. Reload retains the session. No Finish page on an empty discarded session. A missing summary returns to Training.
+Based on vFinish in js/ui/views/finish.js, session handlers and warmup.js. The summary opens after recordSession starts the save. IndexedDB can still be writing. Confirm completion only, preserve storage warnings and never imply that a write succeeded without confirmation. Back to training performs findone. A successful save retains the session across reload. No Finish page on an empty discarded session. A missing summary returns to Training.
 
 - Strength shows duration, existing volume and working sets. Label warm-ups separately in the exercise breakdown. The current display counts all rows, while volume already excludes warm-ups. This is a display change only. Expand a row to see logged values. When session details are unavailable retain the total labelled Sets. Do not infer a working-set count.
 - Tap minutes to edit duration, one tap in place of the separate duration row. Past logs retain exercise count instead of minutes and Add another to this day. Edit remains available for a saved ID. More then Discard then confirm costs one extra tap intentionally. Cancel returns to the same position.
