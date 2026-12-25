@@ -13,6 +13,16 @@ In the owner's words, lightly shortened:
 
 What is behind it: Bunyan already does a great deal, and it grew one feature at a time. The problem to solve is not missing features. It is that a person opening a page does not see at once what it is for and what to do.
 
+## The owner's standing rule for every design
+
+Given to ChatGPT on 25 December 2026, to be used for **any** Bunyan design or redesign. The owner's own words:
+
+> Make sure that the user can do whatever they want to do in the app with the lowest number of clicks possible, so it's always easy to use, understand, navigate, and looks familiar and making sense. The design always needs to be smart, elegant, premium, yet simple. The app needs to look professional, not like AI generated. It should always serve the purpose of the trainee being able to use it on a daily basis, so it's always easy, should make sense and be easy to use and function in a good logical way.
+>
+> Also always make sure to create relevant drawings, figures and icons for the right places and situations. And always be creative to make things good, premium and simple.
+
+Claude's part in it is only what can be measured: the number of taps for each everyday task, before and after.
+
 ## Who uses it, and when
 
 - The owner, every day, on an iPhone, added to the Home Screen. Others may follow, from beginners to experienced lifters.
@@ -32,7 +42,7 @@ The name means "structure". The line is "Built Through Discipline".
 4. **Design it your way** and show the owner.
 5. **After the owner's yes,** build it, and show the built page beside the picture.
 
-With each design, tell the owner in a few plain lines: what the page is for, where each function went, and why it is easier now.
+With each design, tell the owner in a few plain lines: what the page is for, where each function went, why it is easier now, and the taps each everyday task takes, before and after.
 
 ## What each page does today
 
