@@ -254,15 +254,15 @@
       "subject": "Barbell Squat",
       "id": "sl5-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/sl5-1.webp"
     },
     {
       "program": "sl5",
       "day": "Workout B",
-      "subject": "Barbell Squat",
+      "subject": "Standing Military Press",
       "id": "sl5-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/sl5-2.webp"
     },
     {
       "program": "db",
@@ -270,7 +270,7 @@
       "subject": "Goblet Squat",
       "id": "db-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/db-1.webp"
     },
     {
       "program": "db",
@@ -278,7 +278,7 @@
       "subject": "Bulgarian Split Squat",
       "id": "db-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/db-2.webp"
     },
     {
       "program": "db",
@@ -286,7 +286,7 @@
       "subject": "Dumbbell Reverse Lunge",
       "id": "db-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/db-3.webp"
     },
     {
       "program": "glute",
@@ -334,7 +334,7 @@
       "subject": "Pullups",
       "id": "ppl3-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/ppl3-2.webp"
     },
     {
       "program": "ppl3",
@@ -350,7 +350,7 @@
       "subject": "Trap Bar Deadlift",
       "id": "foot-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/foot-1.webp"
     },
     {
       "program": "foot",
@@ -358,7 +358,7 @@
       "subject": "Front Box Jump",
       "id": "foot-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/foot-2.webp"
     },
     {
       "program": "foot",
@@ -366,7 +366,7 @@
       "subject": "Running",
       "id": "foot-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/foot-3.webp"
     },
     {
       "program": "fl",
@@ -382,7 +382,7 @@
       "subject": "Walking, Treadmill",
       "id": "fl-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/fl-2.webp"
     },
     {
       "program": "fl",
@@ -398,7 +398,7 @@
       "subject": "Jogging, Treadmill",
       "id": "fl-4",
       "trainingDay": 4,
-      "asset": null
+      "asset": "img/photos/workout-days/fl-4.webp"
     }
   ],
   "meals": [
