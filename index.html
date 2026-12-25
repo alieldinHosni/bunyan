@@ -4756,6 +4756,88 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .dchip.i .gl{width:15px;height:15px;color:var(--dim)}
 /* The rest and the log button together, held at the thumb while the sets scroll. */
 .sess .wkdock{position:sticky;bottom:max(var(--s3),env(safe-area-inset-bottom));z-index:3;display:grid;gap:var(--s2)}
+/* Workout focus • one anchored draft and its comparison, mirrored by grid. */
+.sess .ss-name{color:var(--text);font-size:16px;letter-spacing:normal;text-transform:none}
+.sess .ss-meta{color:var(--sub);font-size:12px}
+.sess .ss-back,.sess .ss-more,.sess .lift-stage .ib{border:none;background:none}
+.warm-toggle,.lift-rest,.lift-links,.lift-goal,.lift-intro{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
+.warm-toggle,.lift-swap,.lift-art,.lift-stage button.ex-nm,.rb button.rb-l{border:none;background:none;padding:0;min-height:var(--hit);color:inherit;font:inherit;text-align:start}
+.warm-toggle{width:100%;min-height:52px;border-bottom:1px solid var(--hair);margin-bottom:var(--s2)}
+.warm-toggle b{margin-inline-end:auto}
+.warm-toggle span{color:var(--sub);font-size:14px}
+.sess .warm-toggle .ico{transform:rotate(90deg)}
+.sess .warm-toggle[aria-expanded=true] .ico{transform:rotate(-90deg)}
+.wu2 .wu-prog,.lift-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sess .wu2 .wu-card:not(.wu-pcard){padding:0;background:none;box-shadow:none;border:none}
+.sess .wu2 .wu-pcard{background:var(--raised);padding:var(--s2)}
+.wu2 .wu-pcard .wu-sh,.wu2 .wu-card:has([data-k="wd0"]) .wu-sh,.wu2 .wu-ramp2 .wu-rs i{display:none}
+.wu2 .wu-row{gap:var(--s1);padding:var(--s1) 0}
+.wu2 .wu-t{display:flex;align-items:center;justify-content:space-between;width:100%;gap:var(--s2);flex-wrap:wrap}
+.wu2 .wu-ex,.wu2 .wu-info{min-height:var(--hit)}
+.wu2 .wu-ramp2 .wu-rs{display:block;white-space:normal;font-size:13px}
+.wu2 .wu-ramp2{height:auto;align-items:center}
+.sess .wu-acts{flex-direction:column;gap:var(--s1)}
+.sess .wu-acts .wu-go{flex:auto}
+.sess .wu-acts .wu-skip{background:none;box-shadow:none;border:none;color:var(--sub)}
+.lift-intro{border-top:1px solid var(--hair);padding-block:var(--s2)}
+.lift-intro .wu-then b{display:block;font-size:clamp(21px,6vw,30px);line-height:1.2}
+.lift-intro .wu-then span,.sess .lift-stage .wexl-s,.lift-swap{font-weight:700;color:var(--accentHi);font-size:14px}
+.lift-art{flex:none;width:100%;max-width:138px}
+.lift-intro .lift-art{width:38%}
+.lift-art .day-object{display:block;width:100%;aspect-ratio:1;background:center/contain no-repeat}
+.sess .lift-stage{align-items:center;gap:0;min-width:0}
+.sess .lift-stage:has(.lift-art){grid-template-columns:minmax(0,1fr) 36%}
+.sess .lift-stage .ex-name{font-size:clamp(21px,6.6vw,32px);gap:0}
+.sess .lift-stage .ex-name .ex-nm{display:block;overflow:visible;font:inherit}
+.lift-goal{grid-column:1/-1;min-height:var(--hit)}
+.lift-goal .stg-dose{min-width:0;flex-wrap:wrap}
+.lift-swap{margin-inline-start:auto}
+.sess .lift-table{--cols:var(--hit) minmax(0,1.4fr) repeat(2,minmax(0,1fr)) var(--hit);overflow:visible;border-radius:0;min-width:0;grid-template-columns:minmax(0,1fr)}
+.lift-columns,.lift-table .wsr:not(.ask){display:grid;grid-template-columns:var(--cols);text-align:center;align-items:center;padding:0;gap:var(--s1);border:none;font-size:14px;color:var(--sub);min-width:0}
+.lift-columns{font-size:12px;font-weight:700;min-height:30px}
+.lift-table .wsr:not(.ask){min-height:56px;border-radius:var(--r3);padding-block:var(--s1)}
+.lift-table .wsr-n{justify-content:center}
+.lift-table .wsr .x{grid-column:5;grid-row:1}
+.lift-table .wsr .x .gl{width:14px;height:14px}
+.lift-table .wsr-lt,.lift-table .lift-prior{position:relative;font-size:13px;line-height:1.25;overflow-wrap:anywhere;color:var(--sub)}
+.lift-table .wsc,.lift-table .sc-g,.lift-table .wsc .val{display:contents;container-type:normal}
+.lift-table .wsr-n,.lift-table .wtick{grid-column:1;grid-row:1}
+.lift-table .wsr-lt,.lift-table .lift-prior{grid-column:2;grid-row:1}
+.lift-table .sc-top{grid-column:1/-1;grid-row:2;padding-inline:var(--s2)}
+.lift-table .val-nw{grid-row:1;grid-column:3}
+.lift-table .val+.val .val-nw{grid-column:4}
+.lift-table .val-u,.lift-table .val-ku{display:none}
+.lift-table .wsc .val-k{grid-row:3;grid-column:1/3;letter-spacing:normal;text-transform:none;font-size:12px;overflow-wrap:anywhere}
+.lift-table .wsc .val+.val .val-k{grid-column:3/6}
+.lift-table .wsc .wstp{grid-row:4;grid-column:1/3;padding:0 var(--s1)}
+.lift-table .wsc .val+.val .wstp{grid-column:3/6}
+.sess .lift-table .wsc .wstp :is(button,label){min-height:var(--hit);border:0;background:none;font-size:14px;color:var(--accentHi)}
+.sess .lift-table .wsc .val-n,.sess .lift-table .wsr .wcell{width:100%!important;min-width:0;max-width:100%;height:48px;line-height:1;font-size:clamp(18px,6vw,26px);background:var(--surface);border-radius:var(--r1)}
+.sess .lift-table .wsc .val-n.long{font-size:16px}
+.sess .lift-table .wsr .wcell{background:none;font-size:17px;border:0}
+.lift-table .sc-pl{grid-column:1/-1;grid-row:5}
+.lift-links{border-bottom:1px solid var(--hair)}
+.lift-links .wsl-add{width:auto;border:none;justify-content:start}
+.lift-rest,.sess .lift-dock .rb:not(.over){min-height:66px;background:var(--bg);border:0;box-shadow:none;padding:var(--s1) 0;color:var(--sub);font-size:14px}
+.sess .lift-dock .log:not(.ok):not(.hold){justify-content:center;min-height:58px;box-shadow:none;background:var(--accent);border-radius:var(--r4)}
+.sess .lift-dock .log[data-logset] .log-c{display:none}
+.sess .lift-dock .rb:not(.over){background:var(--raised);border-radius:var(--r2);padding-inline:var(--s1)}
+.lift-table .wsr.on{scroll-margin-block:90px 200px}
+.sess .lift-dock{background:var(--bg);bottom:max(96px,env(safe-area-inset-bottom))}
+.sess .rb .rb-top{gap:var(--s1)}
+.sess .rb .rb-ctl{gap:0;flex:none}
+.sess .rb:not(.over) .rb-ctl :is(button,label){border:none;background:none;color:var(--accentHi);font-size:13px}
+.sess .rb .rb-ctl .lift-end{width:auto;max-width:68px}
+.rb button.rb-l{align-items:start;flex-direction:column;justify-content:center;gap:0}
+.rb button.rb-l .rb-t{font-size:clamp(20px,6vw,30px)}
+@media(max-width:390px){.sess .rb-ring{display:none}}
+@media(max-height:710px){
+ .sess .lift-stage .lift-art{width:78%;justify-self:end}
+ .sess .lift-stage .ex-name{font-size:20px}
+ .sess .lift-dock{bottom:max(var(--s2),env(safe-area-inset-bottom))}
+ .sess .lift-table .wsr:not(.ask){min-height:var(--hit)}
+ .sess .wb{gap:var(--s1)}
+}
 /* ---- Profile's figures and reminders (3.75, js/ui/youpage.js) ------------------------- */
 .ypc{display:flex;gap:var(--s4);margin-top:var(--s4);padding:var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
 .ypc-r{flex:none;width:52px;height:52px;fill:none;stroke:var(--bar-track);stroke-width:5}

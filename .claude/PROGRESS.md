@@ -7123,3 +7123,8 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 ## 4.05 candidate · My program artwork (#294)
 - Match the six equipment miniatures to exercises. Keep muscle figures and activity icons for other days, including outdoor running. No extra launch module or change to Training.
 - tests/dayart.mjs covers presets, generated plans and artwork selection. No data changes.
+
+## Workout focus • #294
+- Set log, warm-up and inline rest on one route. Existing station art, history by working set, live editing and separate timed and activity controls. No exercise catalogue, coach or storage changes.
+- Warm-up check marks stay in place. Names open technique. Fold preserves timer and checks without queuing lighter sets.
+- Regression run captures English and Arabic in the existing program-review artifact. Confirm iPhone reach, keyboard and resume before publishing. Coordinate release version with Food #307.

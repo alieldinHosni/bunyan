@@ -17,7 +17,7 @@ import {fmtW} from "../../units.js";
 import {esc, num} from "../../util.js";
 import {V} from "../view.js";
 import {holdLabel, holdState} from "../hold.js";
-import {bodyView} from "../../data/bodymap.js";
+import {dayObjects} from "../../data/gearart.js";
 
 var TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>';
@@ -46,6 +46,7 @@ function warmOf(a){
    from the ⋯ menu it shows whenever asked for. */
 function warmShown(a){
   if(!a||!a.entries||!a.entries.length)return false;
+  if(V.foldedWarm===a)return false;
   if(a.warm==="open")return true;
   if(a.warm!=null||!featOn("warm"))return false;
   if(a.entries.some(function(e){return e.sets&&e.sets.length;}))return false;
@@ -62,8 +63,7 @@ function doseOf(d){
   return d.n+" "+(d.side?t("/ side"):t("reps"));}
 
 /* A drill or a stretch: tick, the exercise, ⓘ for how, and a hold timer when it is
-   held rather than repeated. The name ticks it as the circle does (owner, 27 Oct): the
-   whole row is the target, not a small circle to hunt for. */
+   held rather than repeated. Warm-up names open instructions. Cool-down names still tick the stretch. */
 function row(key,name,dose,secs,side,done,tickAttr){
   var hs=secs?holdState(key):null;
   return '<div class="wu-row'+(done?' did':'')+'" data-k="'+key+'">'
@@ -71,7 +71,7 @@ function row(key,name,dose,secs,side,done,tickAttr){
    +esc(t("Done")+": "+exName(name))+'">'+TICK+'</button>'
    /* No photo: a list of photos and drawings that load at different moments flickers,
       and reads like a printout. The name opens how to do it. */
-   +'<button class="wu-ex" '+tickAttr+'="'+esc(name)+'" aria-hidden="true" tabindex="-1">'
+   +'<button class="wu-ex" '+(tickAttr==="data-wutick"?"data-exdetail":tickAttr)+'="'+esc(name)+'">'
    +'<span class="wu-t"><span class="wu-n">'+esc(exName(name))+'</span><span class="wu-d">'+esc(dose)+'</span></span></button>'
    +'<button class="wu-info" data-exdetail="'+esc(name)+'" aria-label="'+esc(t("How to do it")+": "+exName(name))+'">'+INFO+'</button>'
    +(secs?'<button class="wu-hold'+(hs?' timing':'')+'" data-hold="'+key+'" data-secs="'+secs+'" data-side="'+(side?1:0)
@@ -100,34 +100,34 @@ var PULSE={
   run:"Walk briskly, then jog easily. Breathing harder, still able to talk.",
   walk:"Walk, easy at first, then brisk. Breathing harder, still able to talk."};
 
-/* The warm-up: a short header with how far along it is, then one card per step (the
-   pulse, the moves, the ramp-up sets), and Start pinned at the bottom with what comes
-   after it. The why is behind a fold, not a paragraph in the way. */
+/* The same station key and offline exposures as My program. Never substitute
+   an unrelated picture when an exercise has no equipment match. */
+function station(name){
+  var day={ex:[{name:name}]},key=dayObjects([day]).get(day);
+  if(!key)return "";
+  return '<button class="lift-art" data-exdetail="'+esc(name)+'" aria-label="'+esc(t("How to do it")+": "+exName(name))+'">'
+   +'<span class="day-object" style="background-image:url(img/visuals/'+key+(S.theme==="light"?"-light":"")+'.webp)"></span></button>';}
+function warmToggle(w){
+  return '<button class="warm-toggle" data-wufold="1" aria-expanded="'+!!w+'"><b>'+esc(t("Warm-up"))+'</b>'
+   +(w?'<span>'+esc(t("About {n} min").replace("{n}",w.min))+'</span>':'')+'<i class="ico ico-chev"></i></button>';}
 function vWarm(a){
   var w=warmOf(a);
   if(!w)return "";
   var done=a.wuDone||{},pk="wp";
   var keys=[pk].concat((w.fix||[]).map(function(d){return d.name;})).concat(w.own?[]:w.drills.map(function(d){return d.name;}));
   var nDone=keys.filter(function(k){return done[k];}).length;
-  var h='<section class="wu wu2">'
-   /* The warm-up's picture: the runner on the steps, behind the header (the workout's
-      ground is flat, so it lives in the card). */
-   +'<div class="wu-art" aria-hidden="true"></div>'
-   /* What the day trains, lit on the figure, front and back: what the drills warm up. */
-   +(w.focus.length?'<div class="wu-fig" aria-hidden="true">'+(function(){var lit={};w.focus.forEach(function(m){lit[m]="p";});
-      return bodyView(lit,"f","","","wu-fb")+bodyView(lit,"b","","","wu-fb");})()+'</div>':'')
-   +'<div class="wu-head"><span class="shk">'+t("Before you start")+' · '+t("About {n} min").replace("{n}",w.min)+'</span>'
-   +'<h1>'+t("Warm-up")+'</h1>'
-   +(w.focus.length?'<p class="sub">'+esc(t("for {m}").replace("{m}",muscles(w.focus)))+'</p>':'')
-   +'<div class="wu-prog" data-k="wuprog"><span class="num">'+esc(t("{d} of {n} done").replace("{d}",nDone).replace("{n}",keys.length))+'</span>'
-   +'<i aria-hidden="true"><b style="width:'+Math.round(nDone/keys.length*100)+'%"></b></i></div></div>';
+  var first=a.entries[0].name,ramp=w.ramp&&w.ramp.sets.length&&a.entries.some(function(x){
+    return x.name===w.ramp.name&&!x.wuRamp&&!x.sets.length;});
+  var h='<section class="wu wu2">'+warmToggle(w)
+    +'<div class="wu-prog" data-k="wuprog"><span class="num">'+esc(t("{d} of {n} done").replace("{d}",nDone).replace("{n}",keys.length))+'</span>'
+    +'<i aria-hidden="true"><b style="width:'+Math.round(nDone/keys.length*100)+'%"></b></i></div>';
   var step=0;
   /* 1. Pulse: timed as a whole, so it can run while you get on the bike. */
   var phs=holdState(pk);
   h+='<div class="wu-step wu-card wu-pcard"><div class="wu-sh"><b>'+(++step)+'</b><span>'+t("Raise your pulse")+'</span>'+ECG+'</div>'
    +'<div class="wu-row wu-pulse'+(done[pk]?' did':'')+'" data-k="wp">'
    +'<button class="wu-tick" data-wutick="'+pk+'" aria-pressed="'+(done[pk]?"true":"false")+'" aria-label="'+esc(t("Done")+": "+t("Raise your pulse"))+'">'+TICK+'</button>'
-   +'<button class="wu-ex wu-txt" data-wutick="'+pk+'" aria-hidden="true" tabindex="-1">'+esc(t(PULSE[w.pulse.how]))+'</button>'
+   +'<button class="wu-ex wu-txt" data-wutick="'+pk+'" aria-hidden="true" tabindex="-1">'+esc(t(w.pulse.how==="gym"?"Bike, row or walk at an easy pace":PULSE[w.pulse.how]))+'</button>'
    +'<button class="wu-hold'+(phs?' timing':'')+'" data-hold="'+pk+'" data-secs="'+w.pulse.min*60+'" data-side="0" data-holdn="'+pk+'" data-holdt="'+pk+'"'
    +(phs?' style="--p:'+phs.p.toFixed(3)+'"':'')+' aria-label="'+esc(t(phs?"Stop the timer":"Start the timer"))+'">'
    +PLAY+'<span class="hold-l">'+esc(holdLabel(pk,w.pulse.min*60))+'</span></button></div></div>';
@@ -150,16 +150,15 @@ function vWarm(a){
       h+=row("wd"+i,d.name,doseOf(d),d.sec,d.side,done[d.name],"data-wutick");});
     h+='</div>';}
   /* 3. Ramp-up sets on the first heavy lift. */
+  h+='<div class="lift-intro"><p class="wu-then"><span>'+esc(t("First lift"))+'</span><b>'+esc(exName(first))+'</b></p>'+station(first)+'</div>';
   if(w.ramp){
     h+='<div class="wu-step wu-card"><div class="wu-sh"><b>'+(++step)+'</b><span>'
      +esc(t("Ramp up to {ex}").replace("{ex}",exName(w.ramp.name)))+'</span></div>';
     if(w.ramp.sets.length)
-      h+='<div class="wu-ramp wu-ramp2">'+rampSteps(w.ramp.sets,w.ramp.work)+'</div>'
-       /* Logged where they are done (owner, 27 Oct): Start puts them on the lift as
-          warm-up rows (W), their weights filled in. */
-       +'<p class="wu-note">'+esc(t("Start the workout and they're on {ex} as warm-up sets (W), filled in.").replace("{ex}",exName(w.ramp.name)))+'</p>';
+      h+='<div class="wu-ramp wu-ramp2">'+rampSteps(w.ramp.sets,w.ramp.work)+'</div>';
     else h+='<div class="wu-stairw">'+STAIRS+'<p class="wu-note">'+t("Build up over two or three lighter sets to your first working weight.")+'</p></div>';
     h+='<details class="wu-why"><summary>'+t("Why")+'</summary>'
+     +(ramp?'<p>'+esc(t("Start the workout and they're on {ex} as warm-up sets (W), filled in.").replace("{ex}",exName(w.ramp.name)))+'</p>':'')
      +'<p>'+t("Lighter sets, short rests, nothing near failure. They get you ready, and count for nothing in volume or records.")
      +(w.moreLifts?' '+t("Each big lift after it: one lighter set of five first."):'')+'</p>'
      +'<p>'+t("Moving drills now, held stretches at the end: a long hold just before lifting can take a little off your strength for a while.")+'</p></details></div>';}
@@ -170,9 +169,8 @@ function vWarm(a){
    +'<button class="wu-hold wu-hold-mini'+(phs?' timing':'')+'" data-hold="'+pk+'" data-secs="'+w.pulse.min*60+'" data-side="0" data-holdn="'+pk+'" data-holdt="'+pk+'"'
    +(phs?' style="--p:'+phs.p.toFixed(3)+'"':'')+' aria-label="'+esc(t("Stop the timer"))+'">'
    +'<span class="wu-hm-k">'+esc(t("Raise your pulse"))+'</span><span class="hold-l num">'+esc(holdLabel(pk,w.pulse.min*60))+'</span></button>'
-   +(a.entries[0]?'<p class="wu-then"><span>'+t("Then")+'</span> <b>'+esc(exName(a.entries[0].name))+'</b></p>':'')
-   +'<div class="wu-acts"><button class="btn wu-go" data-wugo="1">'+t("Start the workout")+'</button>'
-   +'<button class="btn g wu-skip" data-wuskip="1">'+t("Skip warm-up")+'</button></div></div>'
+   +'<div class="wu-acts"><button class="btn wu-go" data-wugo="1">'+esc(t(ramp?"Start lighter sets":"Start the workout"))+'</button>'
+   +'<button class="btn g wu-skip" data-wuskip="1">'+esc(t(ramp?"Skip to working sets":"Skip warm-up"))+'</button></div></div>'
    +'</section>';
   return h;}
 
@@ -191,4 +189,4 @@ function coolCard(c){
     h+=row("cd"+i,s.name,s.sec+" "+t("s")+(s.side?" "+t("/ side"):""),s.sec,s.side,done[s.name],"data-cdtick");});
   return h+'</section>';}
 
-export {coolCard, coolFor, vWarm, warmOf, warmShown};
+export {station, warmToggle, coolCard, coolFor, vWarm, warmOf, warmShown};

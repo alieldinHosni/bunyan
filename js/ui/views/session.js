@@ -15,7 +15,7 @@ import {S} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {esc, fmtN, num, shortd} from "../../util.js";
 import {ex_isTimed, stepperInput, V} from "../view.js";
-import {vWarm, warmShown} from "./warmup.js";
+import {station, warmToggle, warmOf, vWarm, warmShown} from "./warmup.js";
 import {glyph} from "../glyphs.js";
 import {restLabel, restOf} from "../lstats.js";
 import {hapOn, hb} from "../haptic.js";
@@ -219,11 +219,11 @@ function vRestBand(){
       is left. It replaced a flat bar under the band. */
    +'<svg class="rb-ring" viewBox="0 0 44 44" aria-hidden="true"><path class="rb-crown" d="M18.5 3.5h7M22 3.5v3.6M33.6 9.6l2.2-2.2"/>'
    +'<circle class="rb-tr" cx="22" cy="25" r="15"/><circle id="restBar" class="rb-arc" cx="22" cy="25" r="15" pathLength="100" stroke-dasharray="'+restPct().toFixed(1)+' 100" transform="rotate(-90 22 25)"/></svg>'
-   +'<div class="rb-l"><div class="rb-k">'+t("Rest")+'</div><div class="rb-t num" id="restDig">'+mmss(restLeft())+'</div></div>'
+   +'<button class="rb-l" data-sheet="rest"><span class="rb-k">'+t("Rest")+'</span><span class="rb-t num" id="restDig">'+mmss(restLeft())+'</span></button>'
    +'<div class="rb-ctl">'
    +hb('<button class="num" data-rest="-30" aria-label="'+t("30 seconds less")+'">−30</button>')
    +hb('<button id="restMain" data-rest="'+(paused?"resume":"pause")+'" aria-label="'+t(paused?"Resume":"Pause")+'">'+IC.pause+IC.play+'</button>')
-   +hb('<button class="num" data-rest="30" aria-label="'+t("30 seconds more")+'">+30</button>')+'</div></div>'
+   +hb('<button class="num" data-rest="30" aria-label="'+t("30 seconds more")+'">+30</button>')+'<button class="lift-end" data-rest="skip">'+esc(t("End rest"))+'</button></div></div>'
    +'</section>';}
 
 /* ---- the set being done -----------------------------------------------------------
@@ -415,8 +415,10 @@ function doneVals(e,r,timed,lbl){
   if(timed)return cellIn(r.i,"r",num(x.r),lbl+', '+t("Duration"))+' '+t("s");
   return (bwl?'+':'')+cellIn(r.i,"w",toDisp(x.w),lbl+', '+(bwl?t("Added weight"):t("Weight"))+' '+wUnit())+' '+wUnit()
     +' × '+cellIn(r.i,"r",num(x.r),lbl+', '+t("Reps"));}
-function vHistory(e,plan,cur,timed,p){
-  var h='<div class="wsl wglass" data-k="sl" role="list" aria-label="'+t("Sets")+'">';
+function vHistory(e,plan,cur,timed,p,sheet,fields){
+  var was=p&&p.sets?p.sets.filter(function(x){return !x.wu;}):[];
+  var h='<div class="wsl '+(sheet?'lift-table':'wglass')+'" data-k="sl" role="list" aria-label="'+t("Sets")+'">';
+  if(sheet)h+='<div class="lift-columns" aria-hidden="true"><span>'+t("Set")+'</span><span>'+t("Last time")+'</span><span>'+wUnit()+'</span><span>'+t("Reps")+'</span></div>';
   plan.forEach(function(r){
     var lbl=r.wu?t("Warm-up"):t("Set")+' '+r.n;
     if(r.done&&V.askDel&&V.askDel.x===V.logIdx&&V.askDel.i===r.i){
@@ -424,8 +426,18 @@ function vHistory(e,plan,cur,timed,p){
        +hb('<button class="del" data-delok="'+r.i+'">'+t("Delete")+'</button>')
        +'<button class="keep" data-delno="1">'+t("Cancel")+'</button></div>';
       return;}
-    var now=r.i===cur,ps=!r.done&&!r.wu&&p&&p.sets?p.sets.filter(function(x){return !x.wu;})[r.n-1]:null;
+    var now=r.i===cur,ps=!r.done&&!r.wu?was[r.n-1]:null;
     var cls="wsr"+(r.done?" did":now?" on":" pend")+(r.wu?" wkwu":"")+(r.done&&V.fresh===r.i?" fresh":"");
+    if(sheet){
+      var prev=!r.wu&&was[r.n-1],pre=!r.wu&&(e.pre||{})[r.n];
+      h+='<div class="'+cls+'" role="listitem" data-k="'+(now?'draft':'set:'+r.i)+'">'
+       +(r.done?'<button class="wtick" data-unlog="'+r.i+'" aria-label="'+esc(t("Undo set")+" "+lbl)+'">'+IC.check+'</button>'
+         :'<b class="wsr-n">'+(r.wu?'<span class="wub" aria-label="'+t("Warm-up")+'">W</span>':r.n)+'</b>')
+       +'<span class="'+(r.done||!prev?'lift-prior':'wsr-lt')+'">'+(prev?'<span class="lift-sr">'+t("Last time")+' </span><bdi dir="ltr">'+setText(e.name,prev,false)+'</bdi>':'–')+'</span>'
+       +(now?fields:r.done?cellIn(r.i,"w",toDisp(r.set.w),lbl+", "+t("Weight")+" "+wUnit())+cellIn(r.i,"r",num(r.set.r),lbl+", "+t("Reps"))
+          :'<span>'+(pre&&pre.w!=null?toDisp(pre.w):"–")+'</span><span>'+(pre&&pre.r!=null?num(pre.r):"–")+'</span>')
+       +'<button class="x" data-delset="'+r.i+'" aria-label="'+esc(t("Delete")+" "+lbl)+'">'+IC.close+'</button></div>';
+      return;}
     h+='<div class="'+cls+'" role="listitem" data-k="set:'+r.i+'">'
      /* Delete leads every row, the one being done too (owner, 27 Oct): it leaves the
         plan for today and the next one, or Next exercise, takes its place. */
@@ -443,7 +455,7 @@ function vHistory(e,plan,cur,timed,p){
        :'<span class="wtick '+(now?'cur':'off')+'" aria-hidden="true"></span>')
      +'</div>';});
   /* One more set, under the sets it adds to. */
-  return h+'<button class="wsl-add" data-k="addrow" data-addrow="1">'+IC.plus+'<span>'+t("Add a set")+'</span></button></div>';}
+  return h+'<div class="lift-links"><button class="wsl-add" data-k="addrow" data-addrow="1">'+IC.plus+'<span>'+t("Add a set")+'</span></button>'+viewChip("list")+'</div></div>';}
 
 /* What is said before the day's first set: a low day, the plan's notes. */
 function dayTop(a,doneAll){
@@ -532,6 +544,7 @@ function vLogger(){
      or skipped (js/ui/views/warmup.js). */
   if(warmShown(a))return h+vWarm(a)+'</div>';
   if(list)return h+vList(a,listKit(a,e))+'</div>';
+  if((V.logIdx===0||V.foldedWarm===a)&&(featOn("warm")||a.warm!=null)&&warmOf(a))h+=warmToggle(null);
 
   /* Everything about this exercise, as one pane the swipe moves (js/ui/exswipe.js). */
   h+='<div class="ex-pane wb" data-exswipe="1">';
@@ -550,36 +563,30 @@ function vLogger(){
   if(pd)line+=' · '+t(pd>0?"{n} more than the plan":"{n} fewer than the plan").replace("{n}",Math.abs(pd));
   if(run.length>1)line+=' · '+t("Superset")+' '+groupLabel(a.entries,V.logIdx);
   if(inDeload())line+=' · <span class="ex-light">'+t("Lighter week")+'</span>';
-  /* The stage (WP-3): the exercise's figure or photograph on one side; on the other its
-     name, which set, and the dose in one line; how to do it and swap as two round
-     buttons. The class names of the line before it (wexl, ex-name, wexl-s) are kept. */
-  /* The figure and the photographs are in ⓘ, the exercise's own page (owner, 19 Dec: "the
-     video should be inside the i icon, also the icon should be beside the exercise name"):
-     the stage is the name with ⓘ beside it, the set, the dose, swap and rest. */
-  h+='<section class="wexl stg stg-solo" data-k="stage">'
-   /* The name in its own span, clamped there (owner, 21 Dec: the ⓘ "is not clickable"): a
-      button inside a line-clamped -webkit-box is not reliably tappable on an iPhone. */
-   +'<div class="stg-t"><h1 class="ex-name"><span class="ex-nm">'+esc(exName(e.name))+'</span>'
-   +(act?'':'<button class="ib ib-in" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+' aria-label="'+t("How to do it")+'">'+IC.info+'</button>')+'</h1>'
-   +'<p class="wexl-s"><span>'+line+'</span></p>'
-   +(act?'':doseLine(e,timed))
-   +'<div class="stg-b">'
-   +'<button class="ib" data-swap="1" aria-label="'+t("Replace this exercise")+'">'+IC.swap+'</button>'
-   /* Its rest, a tap to change it on a wheel (3.36, js/ui/lstats.js). */
-   +(act?'':restChip(e))+viewChip("list")
-   +'</div></div>'+(act?'':stageMuscles(e))+'</section>';
+  var picture=act?"":station(e.name);
+  h+='<section class="wexl stg stg-solo lift-stage" data-k="stage"><div class="stg-t">'
+   +'<p class="wexl-s">'+line+'</p><h1 class="ex-name">'
+   +(act?'<span class="ex-nm">'+esc(exName(e.name))+'</span>':'<button class="ex-nm" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+'>'+esc(exName(e.name))+'</button>'
+     +'<button class="ib ib-in" data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e)+' aria-label="'+t("How to do it")+'">'+IC.info+'</button>')+'</h1></div>'
+   +(picture||(act?'':stageMuscles(e)))
+   +'<div class="lift-goal">'+(act?'':doseLine(e,timed))
+   +'<button class="lift-swap" data-swap="1" aria-label="'+t("Replace this exercise")+'">'+t("Swap")+'</button></div></section>';
   /* How you feel is asked before the workout starts, on Start (sheets.js "ready"; WP-3),
      not above the first set. */
 
-  if(act){h+=actBody(a,e,rows,active);}
+  if(act){h+=viewChip("list")+actBody(a,e,rows,active);}
   else{
     /* The card keeps its size through a rest: the rest no longer arrives above it and
        pushes it down (owner, 6 Nov), it sits with the log button, at the thumb. So does
        the question about the set just done (WP-3: above the card it was out of the
        thumb's reach and moved the card down). */
-    if(row)h+=vSetCard(e,row,rows,{timed:timed,loaded:loaded,p:p,small:false});
+    var sheet=!timed&&!loaded;
+    var fields=row?vSetCard(e,row,rows,{timed:timed,loaded:loaded,p:p,small:false}):"";
+    if(!sheet)h+=fields;
+    h+=vHistory(e,plan,active,timed,p,sheet,fields);
+    var chip=row?restChip(e):"";
     var rpeQ=vRpeAsk(e,workN);
-    h+='<div class="wkdock">'+(restOn()?vRestBand():'')+(rpeQ||vLogControl(e,row,timed||loaded))+'</div>';
+    h+='<div class="wkdock lift-dock">'+(restOn()?vRestBand():chip?'<div class="lift-rest">'+esc(t("Rest between sets"))+chip+'</div>':'')+(rpeQ||vLogControl(e,row,timed||loaded))+'</div>';
   }
 
   /* --- before the first set only, under the check so it no longer pushes the numbers
@@ -587,7 +594,7 @@ function vLogger(){
   h+=dayTop(a,doneAll);
   h+=exFlags(e);
   if(!act){
-    h+=vHistory(e,plan,active,timed,p);
+
     h+=exNotes(e,row,p,timed||loaded);
     /* No note under the sets (owner, 19 Dec): the weight box says Added weight. */
   }

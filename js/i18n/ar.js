@@ -3962,4 +3962,10 @@ AR["Live stats"]="إحصائيات مباشرة";AR["In this workout"]="في ه�
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */
 for(var fk in FAQ_AR)if(!(fk in AR))AR[fk]=FAQ_AR[fk];
+AR["Bike, row or walk at an easy pace"]="دراجة أو تجديف أو مشي بوتيرة خفيفة";
+AR["First lift"]="أول تمرين";
+AR["Start lighter sets"]="ابدأ المجموعات الخفيفة";
+AR["Skip to working sets"]="انتقل إلى المجموعات الأساسية";
+AR["Rest between sets"]="الراحة بين المجموعات";
+AR["End rest"]="إنهاء الراحة";
 export {AR};

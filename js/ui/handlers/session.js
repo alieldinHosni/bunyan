@@ -230,15 +230,18 @@ function register(){
      list from the title all slide the new one in from the side it lies on. */
   /* The warm-up: done, skipped, brought back from the ⋯ menu; its ticks and timers,
      and the cool-down's on the complete sheet. */
-  on(function(D){return D.wugo||D.wuskip;},function(D){if(S.active){S.active.warm=D.wugo?1:0;stopHold();
+  on(function(D){return D.wugo||D.wuskip;},function(D){if(S.active){V.foldedWarm=null;S.active.warm=D.wugo?1:0;stopHold();
     if(D.wugo){W.queueRamp();syncDraft();}saveDB();window.scrollTo(0,0);render();}return;});
-  key("wuopen",function(){if(S.active){S.active.warm="open";closeSheet();window.scrollTo(0,0);}return;});
+  key("wufold",function(){
+    var a=S.active;if(!a)return;
+    if(warmShown(a))V.foldedWarm=a;
+    else{V.foldedWarm=null;a.warm="open";}
+    render();});
+  key("wuopen",function(){if(S.active){V.foldedWarm=null;S.active.warm="open";closeSheet();window.scrollTo(0,0);}return;});
   has("wutick",function(D){var wa=S.active;if(wa){wa.wuDone=wa.wuDone||{};
     var on=!wa.wuDone[D.wutick];
     if(on)wa.wuDone[D.wutick]=1;else delete wa.wuDone[D.wutick];saveDB();render();
-    /* Ticked: the next one still to do comes into view, so the list walks itself. */
-    if(on){var nx=document.querySelector(".wu2 .wu-row:not(.did)");
-      if(nx&&nx.scrollIntoView)try{nx.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}}}
+    }
     return;});
   has("cdtick",function(D){V.cdDone=V.cdDone||{};
     if(V.cdDone[D.cdtick])delete V.cdDone[D.cdtick];else V.cdDone[D.cdtick]=1;render();return;});
