@@ -171,6 +171,28 @@ async function test(name,fn,o){
 }
 function eq(a,b,msg){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((msg||"")+" expected "+JSON.stringify(b)+", got "+JSON.stringify(a));}
 
+if(process.env.PLAN_SHOTS)for(const lang of ["en","ar"]){
+  await test("Active program visual check • Food "+lang,async page=>{
+    await page.evaluate(async()=>{
+      const {S,dayRec}=await import("/js/state.js"),{today}=await import("/js/util.js");
+      Object.assign(S.goals,{kcal:2200,p:170,c:200,f:70,water:3000});
+      const d=dayRec(today());d.meals={};d.water=0;
+    });
+    await tapTab(page,"food");await pause(page,800);
+    await page.screenshot({path:"review/"+lang+"-empty-food.png"});
+    await page.evaluate(async()=>{
+      const {dayRec}=await import("/js/state.js"),{today}=await import("/js/util.js");
+      const d=dayRec(today());d.water=1250;
+      d.meals.Lunch={done:true,items:[{n:"Koshari",kcal:700,p:20,c:110,f:12}]};
+      (await import("/js/ui/render.js")).render();
+    });
+    for(const width of [390,360,320]){
+      await page.setViewportSize({width,height:844});await pause(page,650);
+      await page.screenshot({path:"review/"+lang+"-food-"+width+".png"});
+      eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.querySelector(".fadd").getBoundingClientRect().bottom<innerHeight),true,"Add Food reachable at "+width);
+    }
+  },{prefs:{lang,palette:"blue"},init:clockAt(2026,12,24)});
+}
 await test("Active program visual check",async page=>{
   for(const lang of ["en","ar"]){
     await page.setViewportSize({width:lang==="ar"?360:390,height:844});
