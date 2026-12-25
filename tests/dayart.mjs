@@ -1,7 +1,7 @@
 /* node tests/dayart.mjs — no browser, network, or saved profile. */
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {dayObjects,trainingCover} from "../js/data/gearart.js";
+import {COVERS,dayObjects} from "../js/data/gearart.js";
 import {PRESETS} from "../js/data/splits.js";
 import {loadExDB,exRec} from "../js/data/exercises.js";
 import {setS,DEF} from "../js/state.js";
@@ -48,21 +48,15 @@ for(const gear of [[],["Dumbbell","Bodyweight"],["Bodyweight"]]){
 }
 console.log("Day art passed for "+presets.length+" presets and "+total+" generated plans.");
 
-const press={id:"push",ex:[{name:"Barbell Bench Press"}]},date="2026-12-24";
-const history=[{dayId:"legs",date:"2026-12-20"},{dayId:"push",date}];
-assert.equal(trainingCover(press,history,date),"focus");
-history.push({dayId:"push",date:"2026-12-21"});
-assert.equal(trainingCover(press,history,date),"bar");
-assert.equal(trainingCover({ex:[{name:"Running, Treadmill"}]},[],date),"focus");
-assert.equal(trainingCover({ex:[{name:"Dumbbell Bench Press"}]},[],date),"bells");
-for(const key of ["bar","bells","focus"]){
-  const path="img/visuals/"+key+".webp";
-  assert.ok(read("sw.js").toString().includes('"./'+path+'"'));
-  assert.ok(read(path).length<120000);
+/* A picture for each program in each of the six looks, kept offline, and light. */
+for(const id of COVERS)for(const look of ["blue","red","mono"])for(const mode of ["dark","light"]){
+  const path="img/covers/"+id+"-"+look+"-"+mode+".webp";
+  assert.ok(sw.includes('"./'+path+'"'),path+" not precached");
+  assert.equal(read(path).toString("ascii",8,12),"WEBP");
+  assert.ok(read(path).length<60000,path);
 }
-
-/* Every Training and plan illustration has an offline daylight exposure. */
-for(const key of ["focus","bar","bells","bench","barbell","hack-squat","dumbbells","pull-up","treadmill", "calendar"]){
+/* Every plan illustration has an offline daylight exposure. */
+for(const key of ["bench","barbell","hack-squat","dumbbells","pull-up","treadmill","calendar"]){
   asset(key);asset(key+"-light");
   assert.ok(read("img/visuals/"+key+"-light.webp").length<120000);
 }

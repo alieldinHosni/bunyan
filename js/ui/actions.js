@@ -27,7 +27,10 @@ import {audioOn, endRest, ex_isTimed, keepAwake, play, tap, toast, V} from "./vi
 /* ============================================================ actions */
 function openSheet(name,data){V.sheet=name;V.sd=data||null;render();}
 /* A photo being placed (js/ui/avcrop.js) is let go with its sheet. */
-function closeSheet(){if(V.sheet==="set_avatar")clearCrop();V.sheet=null;V.sd=null;V.exq="";render();}
+function closeSheet(){if(V.sheet==="set_avatar"||V.sheet==="covpick")clearCrop();
+  /* The picker opened while making a program goes back to it, its name and days as they were. */
+  if(V.sheet==="covpick"&&V.sd&&V.sd.np){V.sheet="newprog";V.sd=V.sd.np;render();return;}
+  V.sheet=null;V.sd=null;V.exq="";render();}
 function val(id){var el=document.getElementById(id);return el?el.value:"";}
 
 /* Named actions for the ask/confirm sheets. Nothing is eval'd: the sheet carries
@@ -42,10 +45,11 @@ function runAct(name,value){
 
 /* A new program opens straight in its builder: three days, by weekday, spread over
    the week. It is not made active until you say so — the builder's button does that. */
-ACT.newsplit=function(name,n){
+ACT.newsplit=function(name,n,cover){
   n=n||3;var wd=spreadWd(n),ns=[];for(var i=1;i<=n;i++)ns.push(i);
   var sp={id:uid(),name:String(name).trim(),from:null,schedule:"week",
     days:ns.map(function(n,i){var d=day(t("Day")+" "+n,[]);d.wd=[wd[i]];return d;})};
+  if(cover)sp.cover=cover;
   (S.programs=S.programs||[]).push(sp);
   saveDB();pushNav();V.tab="train";V.previewId=sp.id;V.train="builder";render();window.scrollTo(0,0);};
 ACT.renamesplit=function(name,id){

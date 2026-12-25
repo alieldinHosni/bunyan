@@ -270,7 +270,7 @@ function addProgram(p,activate){
   var trained={};S.sessions.forEach(function(s){if(s.dayId)trained[s.dayId]=1;});
   S.programs=(S.programs||[]).filter(function(q){
     if(!p.from||q.from!==p.from||q.id===S.activeProgram&&!activate)return true;
-    return q.days.some(function(d){return trained[d.id];});});
+    return !!q.cover||q.days.some(function(d){return trained[d.id];});});
   S.programs.push(p);
   if(activate||!S.activeProgram||!programById(S.activeProgram))trainOn(p.id);
   return p;}

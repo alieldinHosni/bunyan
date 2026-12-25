@@ -19,6 +19,7 @@ import {plateDraw, plateLine, plateWords} from "../views/session.js";
 import {openSheet, runAct, val} from "../actions.js";
 import {exPhotoFrom, addPhoto} from "../photos.js";
 import {startCrop} from "../avcrop.js";
+import {COVER_SHAPE} from "../../data/gearart.js";
 import {closeCoach} from "../coachfab.js";
 import {onType} from "../liveread.js";
 import {render} from "../render.js";
@@ -226,6 +227,11 @@ function onChange(ev){
     startCrop(avf,function(ok){
       if(!ok){toast(t("That photo could not be used. Try another."));return;}
       render();});
+    return;}
+  /* Their own photo for a program's cover: placed in the cover's own shape first. */
+  if(ev.target.id==="cv_file"){
+    var cvf=ev.target.files&&ev.target.files[0];ev.target.value="";if(!cvf)return;
+    startCrop(cvf,function(ok){if(!ok){toast(t("That photo could not be used. Try another."));return;}render();},COVER_SHAPE);
     return;}
   /* A photo of their own exercise: one being made, or one in the library (3.77). */
   if(ev.target.id==="nx_ph"||ev.target.id==="ex_ph"){

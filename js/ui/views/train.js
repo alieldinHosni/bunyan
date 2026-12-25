@@ -7,8 +7,9 @@ import {usesFood} from "../../engine/feat.js";
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
-import {covAlert, covCard, dayFig, dayWords, progFig, programCover} from "../planfig.js";
-import {dayObjects, trainingCover} from "../../data/gearart.js";
+import {covAlert, covCard, dayFig, dayWords} from "../planfig.js";
+import {coverOf, dayObjects} from "../../data/gearart.js";
+import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
@@ -18,7 +19,7 @@ import {GOALS} from "../../data/goals.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
 import {groupLabel, vLogger} from "./session.js";
 import {vFinish} from "./finish.js";
-import {programSince, allSplits, dayOf, dayRec, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
+import {CUR, programSince, allSplits, dayOf, dayRec, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
 import {conformProgram, familiar, SPLIT_LEVEL, splitCandidates} from "../../engine/plan.js";
 import {rulesFor} from "../../engine/conditions.js";
 import {gaps} from "../../engine/coverage.js";
@@ -47,24 +48,37 @@ import {bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop} from "./ho
 
 /* ============================================================ TRAIN */
 
-/* One photograph per preset, keyed by the split's own id rather than by its position
-   in the list. The cards used to read img/program-<i%3+1>.jpg, so six programs shared
-   three pictures and which program got which changed whenever the list reordered —
-   adopting a split drops it out of "Other Programs" and shifted every image along. */
-var SPLIT_IMG={ap:"split-ap",arnold:"split-arnold",ppl:"split-ppl",
-  ul:"split-ul",fb:"split-fb",bw:"split-bw",bro:"split-bro",
-  sl5:"split-sl5",db:"split-db",glute:"split-glute",ppl3:"split-ppl3",foot:"split-foot",fl:"split-fl"};
-/* A program without a photograph of its own is drawn from its own structure (see
-   js/ui/planfig.js) instead of borrowing another programme's picture. */
-function splitCover(sp){
-  var f=SPLIT_IMG[sp.id];
-  /* Not lazy (owner, 4 Nov: the templates' pictures "flash" as the page opens or a swipe
-     lands). A lazy picture drawn afresh waits for the phone to see it on screen before it
-     is even asked for, so each one came in blank first. Thirteen small pictures, all
-     kept offline. */
-  return f?'<span class="tcover"><img src="img/'+f+'.jpg" alt="" width="360" height="200"></span>'
-          :'<span class="tcover tcover-gen">'+programCover(sp,180,100)+'</span>';}
-
+/* The picture a program wears (js/data/gearart.js coverOf says which): one of the thirteen,
+   each made for all six looks (img/covers, ChatGPT's artwork for the owner, 25 Dec), or the
+   person's own photo, read from the phone once and kept while the app is open. Nothing here
+   is lazy (owner, 4 Nov: pictures that "flash" as a page opens). */
+var OWN={};
+/* The photo is read once; what is already drawn waiting for it takes it in place, or the
+   picture Automatic gives when the photo is not on this phone. */
+function ownCover(id){
+  var k=CUR+"|"+id;
+  if(!(k in OWN)){OWN[k]="";
+    getPhoto(coverPid(CUR),id,function(rec){var u=null;
+      if(rec&&rec.b)try{u=URL.createObjectURL(rec.b);}catch(e){}
+      OWN[k]=u;
+      [].forEach.call(document.querySelectorAll('.pcv[data-own="'+id+'"]'),function(e){
+        var s=u||e.getAttribute("data-alt");if(s&&!e.firstChild)e.innerHTML=coverImg(s);});});}
+  return OWN[k];}
+/* Known at once when it was just chosen. */
+function setOwnCover(id,blob){try{OWN[CUR+"|"+id]=URL.createObjectURL(blob);}catch(e){}}
+function libCover(id){var pal=(S.prefs&&S.prefs.palette)||"blue";
+  return "img/covers/"+id+"-"+(pal==="red"||pal==="mono"?pal:"blue")+"-"+(S.theme==="light"?"light":"dark")+".webp";}
+function coverImg(c){
+  return '<img src="'+esc(c)+'" alt="" width="360" height="184" decoding="async">';}
+/* cls: where it is. A program with nothing in it yet is a calendar to fill. */
+function programCover(sp,cls,first){
+  var c=coverOf(sp),src="",own="",alt;
+  if(c&&c.kind==="own"){src=ownCover(c.id);
+    if(!src){alt=coverOf(sp,true);if(src===null)c=alt;else own=' data-own="'+esc(c.id)+'" data-alt="'+(alt?libCover(alt.id):"")+'"';}}
+  if(c&&c.kind==="lib")src=libCover(c.id);
+  var im=c?(src?coverImg(src):""):'<img class="pcv-0" src="'+visualSrc("calendar")+'" alt="" width="780" height="520">';
+  if(first)im=im.replace("<img ",'<img fetchpriority="high" ');
+  return '<span class="pcv'+(cls?" "+cls:"")+'"'+own+'>'+im+'</span>';}
 
 var ACTIVITY='<svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>';
 var DUMBBELL='<svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
@@ -268,7 +282,7 @@ function todayCard(sp,tp){
     var add=addsOn(iso,p.day.id),all={ex:p.day.ex.concat(add)};
     meta=exCount(all.ex.length)+' · '+nums('~'+dayMins(all)+' '+t("min"))
       +(add.length?' · '+esc(t("plus {x} from a missed day").replace("{x}",add.map(function(x){return exName(x.name);}).join(", "))):'');
-    var cover=trainingCover(p.day,S.sessions,iso);
+    var cover=true;
     if(now){cta=hb('<button class="btn" data-startday="'+p.day.id+'"><span class="ico ico-play" aria-hidden="true"></span>'+esc(t("Start workout"))+'</button>');}
     else cta='<button class="btn g" data-day="'+p.day.id+'">'+esc(t("Preview the day"))+'</button>';}
   /* Any day still ahead can be switched to another day of the plan. */
@@ -276,12 +290,17 @@ function todayCard(sp,tp){
     ?'<button class="thero2-swap" data-swapday="'+iso+'" aria-label="'+esc(t("Change this day's workout"))+'">'
       +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>'+esc(t(cover?"Change workout":"Change"))+'</span></button>':'';
   if(cover){
+    /* The day under its program's picture (owner, 25 Dec: "it shows on the training page
+       instead of that guy"). The program's name leads; "Today" is said only when it says
+       something: a second session, a day still ahead. */
+    var own=ownerOf(p.day.id)||sp,k=[esc(planName(own.name))];
+    if(!now||p.again)k.push(esc(label));
     var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
-    return '<div class="thero2 tdc training-cover'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
-      +'<div class="training-scene'+(name.length>15||/\S{6}/.test(name)?' long-title':'')+'"><div class="training-photo"><img src="'+visualSrc(cover)+'" alt="" fetchpriority="high"></div>'
-      +'<span class="klabel">'+esc(label)+'</span><div class="thero2-n">'+esc(name)+'</div><div class="thero2-m">'+meta+'</div></div>'
+    return '<div class="tdc pday'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
+      +'<button class="pday-c" data-day="'+esc(p.day.id)+'" aria-label="'+esc(t(now?"Preview workout":"Preview the day")+": "+name)+'">'+programCover(own,"",true)+'</button>'
+      +'<div class="pday-b"><span class="pday-k">'+k.join(" · ")+'</span><h2 class="pday-n thero2-n">'+esc(name)+'</h2><p class="thero2-m">'+meta+'</p>'
       +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
-      +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div>';
+      +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div></div>';
   }
   return '<div class="thero2 tdc'+(live?' live':'')+(tp.state==="done"?' done':'')+'" data-k="today" data-state="'+tp.state+'">'
    +'<img class="thero2-art" src="intro.jpg" alt="" aria-hidden="true" width="902" height="897" decoding="async">'
@@ -579,46 +598,47 @@ function programsPage(){
      simple, just Create"); copying one in is the icon by My program's name. */
   var h="";
   h+=programsList();
-  var tpls=allSplits().filter(function(o){return !editSplit(o.id);}),p=S.profile||{},pdays=+p.days||3;
+  var tpls=allSplits().filter(function(o){return !editSplit(o.id);});
   var nd=function(o){return o.days.filter(function(d){return d.ex.length;}).length;};
-  /* The one that suits this person, first and with its reason (3.69): the plan builder's
-     own ranking (engine/plan.js splitCandidates) by days, experience, goal and equipment. */
-  var best=null;try{best=splitCandidates(pdays,p.level,p.goal,S.gear)[0];}catch(e){}
-  var bo=best&&tpls.filter(function(o){return o.id===best.id;})[0];
-  if(bo&&!(S.programs||[]).some(function(q){return q.from===bo.id;}))h+='<div class="tsec"><h2 class="tsec-h">'+t("Best template for you")+'</h2></div>'
-    +'<button class="tbest" data-preview="'+bo.id+'">'+splitCover(bo)+'<span class="tbest-b"><b>'+esc(planName(bo.name))+'</b><span>'+esc(best.why)+'</span></span></button>';
+  /* The one that suits this person (3.69, engine/plan.js splitCandidates) comes first, marked;
+     its reason is in its preview (owner's design, 25 Dec). */
+  var bid=(bestTemplate()||{}).id;
+  if(!tpls.some(function(o){return o.id===bid;})||(S.programs||[]).some(function(q){return q.from===bid;}))bid=null;
+  tpls.sort(function(a,b){return (b.id===bid?1:0)-(a.id===bid?1:0);});
   var ds={};tpls.forEach(function(o){ds[nd(o)]=1;});
-  h+='<div class="tsec"><h2 class="tsec-h">'+t("Templates")+'</h2></div>'
-   +'<div class="libfilters" role="group" aria-label="'+esc(t("Days a week"))+'">'+[0].concat(Object.keys(ds).map(Number).sort()).map(function(n){var on=(+V.tpd||0)===n;
-     return '<button class="pill'+(on?' a':'')+'" data-tpd="'+n+'" aria-pressed="'+on+'">'+(n?'<span><span class="num">'+n+'</span> '+esc(t("days"))+'</span>':esc(t("All")))+'</button>';}).join("")+'</div>'
-   +'<div class="tgrid">';
+  h+='<div class="tsec pgs-h"><h2 class="tsec-h">'+t("Templates")+'</h2><span>'+esc(t("Days a week"))+'</span></div>'
+   +'<div class="pgs-f" role="group" aria-label="'+esc(t("Days a week"))+'">'+[0].concat(Object.keys(ds).map(Number).sort()).map(function(n){var on=(+V.tpd||0)===n;
+     return '<button'+(on?' class="on"':'')+' data-tpd="'+n+'" aria-pressed="'+on+'"'+(n?' aria-label="'+esc(n+" "+t("days"))+'"':'')+'>'+(n?'<span class="num">'+n+'</span>':esc(t("All")))+'</button>';}).join("")+'</div>'
+   +'<div class="pgs">';
   tpls.filter(function(o){return !V.tpd||nd(o)===+V.tpd;}).forEach(function(o){
-    var days=nd(o),lvl=levelOf(o.id);
-    h+='<button class="tprog-card" data-k="tp:'+esc(o.id)+'" data-preview="'+o.id+'">'+splitCover(o)
-     +'<span class="tpc-body"><span><span class="tpc-n">'+esc(planName(o.name))+'</span>'
-     +'<span class="tpc-s">'+esc(t(tagNote(o.tag)))+'</span></span>'
-     +'<span class="tpc-m"><span>'+days+' '+t("days / week")+'</span>'
-     +(lvl?'<span class="tchip">'+t(lvl)+'</span>':'')+'</span></span></button>';});
+    h+='<button class="pgs-c" data-k="tp:'+esc(o.id)+'" data-preview="'+o.id+'">'+programCover(o)
+     +'<span class="pgs-b">'+(o.id===bid?'<em>'+esc(t("Recommended"))+'</em>':'')+'<b>'+esc(planName(o.name))+'</b><small>'+programFacts(o)+'</small></span></button>';});
   return h+'</div>';}
-/* Every program you own, the active one first. Each is drawn by the muscles its week
-   trains, so two can be told apart at a glance. Edit shows the ✕s (3.69: one beside every
+/* "4 days · Beginner". */
+function programFacts(o){
+  var n=o.days.filter(function(d){return d.ex.length;}).length,lvl=levelOf(o.id);
+  return '<span class="num">'+n+'</span> '+esc(t("days"))+(lvl?' · '+esc(t(lvl)):'');}
+function bestTemplate(){var p=S.profile||{};
+  try{return splitCandidates(+p.days||3,p.level,p.goal,S.gear)[0]||null;}catch(e){return null;}}
+/* Every program you own, the active one first, each with its picture; the muscles its week
+   trains are one tap in, on the program itself. Edit shows the ✕s (3.69: one beside every
    program was a slip away from deleting it). */
 function programsList(){
   var mine=S.activeProgram,us=(S.programs||[]).slice().sort(function(a,b){return (b.id===mine?1:0)-(a.id===mine?1:0);});
   var ro=us.length>1&&V.reorder==="mine";
   var h='<div class="tsec bphead"><div><h2 class="tsec-h">'+t("My programs")+'</h2></div><div class="bphead-a">'
    +(us.length>1?reorderBtn("mine",ro,true):'')
-   +'<button class="btn sm bcreate" data-newsplit="1">'+PLUS+'<span>'+esc(t("Create"))+'</span></button></div></div><div class="drows'+(ro?' ro ed':'')+'">';
+   +'<button class="btn sm bcreate" data-newsplit="1">'+PLUS+'<span>'+esc(t("Create"))+'</span></button></div></div><div class="drows pgs-m'+(ro?' ro ed':'')+'">';
   us.forEach(function(sp){
     var tr=sp.days.filter(function(d){return d.ex.length;}).length,on=mine===sp.id;
     h+='<div class="drow bsp'+(on?' on':'')+'" data-k="us:'+sp.id+'">'
      /* The active program cannot be deleted from here: switch away from it first. */
      +(ro&&!on?'<button class="drm" data-delsplit="'+sp.id+'" aria-label="'+esc(t("Delete")+" "+planName(sp.name))+'"><i>'+XSVG+'</i></button>':'')
      +'<button class="dmain" '+(on?'data-tplan="program"':'data-editsplit="'+sp.id+'"')+'>'
-     +'<span class="drow-cov">'+progFig(sp)+'</span>'
+     +programCover(sp)
      +'<span class="dtext"><span class="drow-n">'+esc(planName(sp.name))+'</span>'
-     +'<span class="drow-s"><span class="num">'+tr+'</span> '+t(tr===1?"training day":"training days")+' · '
-     +t(sp.schedule==="week"?"Fixed days":"In rotation")+'</span>'+(on?'<span class="bpill">'+t("Active")+'</span>':'')+'</span>'
+     +'<span class="drow-s"><span class="num">'+tr+'</span> '+t(tr===1?"day":"days")+' · '
+     +t(sp.schedule==="week"?"Fixed days":"In rotation")+'</span></span>'+(on?'<span class="bpill">'+t("Active")+'</span>':'')
      +'<span class="ico ico-chev" aria-hidden="true"></span></button></div>';});
   return h+'</div>';}
 
@@ -811,9 +831,11 @@ function vPreview(){
   var h=backBar();
   /* The template as the program it would be (3.69): its cover, what its week covers for this
      person, its days drawn; then the one button that takes it. */
-  h+='<div class="tpv">'+splitCover(sp)+'<h1>'+esc(planName(sp.name))+'</h1><p class="sub">'+esc(sp.tag||"custom")+'</p>'
+  var bt=bestTemplate(),tag=tagNote(sp.tag);
+  h+='<div class="pday ppv">'+programCover(sp,"",true)+'<div class="pday-b"><h1 class="pday-n">'+esc(planName(sp.name))+'</h1><p class="ppv-s">'+programFacts(sp)+'</p>'
+   +'<p class="ppv-w">'+esc(bt&&bt.id===sp.id?bt.why:tag?t(tag):"")+'</p>'
    +'<button class="btn" data-adopt="'+sp.id+'">'+t("Use this program")+'</button>'
-   +'<p class="bnote">'+t("You get your own copy to change as you like.")+'</p></div>'+covCard(sp);
+   +'<p class="bnote">'+t("You get your own copy to change as you like.")+'</p></div></div>'+covCard(sp);
   sp.days.forEach(function(d){
     if(!d.ex.length){h+='<div class="card"><div class="row"><h3 class="dim">'+esc(planName(d.name))
       +'</h3></div></div>';return;}
@@ -983,6 +1005,7 @@ function programOptions(){
   function option(action,label){return '<button class="item" '+action+'>'+esc(t(label))+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
   return '<h2>'+esc(t("Program options"))+'</h2><div class="list plan-options">'
     +option('data-tplan="programs"',"Switch program")+option('data-timport="1"',"Copy in a program")
+    +option('data-covpick="'+esc(sp.id)+'"',"Program cover")
     +(sp.days.some(d=>d.ex.length)?option('data-shareplan="p:'+esc(sp.id)+'"',"Share my program"):"")
     +option('data-sheet="set_training"',"Workout settings")+'</div>';}
 function scheduleEditor(){
@@ -1112,6 +1135,7 @@ function builderBody(sp,id,inline){
      settings the gear at the top, Copy in a program on the Programs tab. */
   if(active&&inline)return h+phNote+blockCard();
   h+='<div class="dcta">'
+   +'<button class="ddel dset" data-covpick="'+esc(id)+'">'+t("Program cover")+'</button>'
    /* To another Bunyan user, as it is (owner, 27 Oct): js/engine/planshare.js. */
    +(sp.days.some(function(d){return d.ex.length;})?'<button class="ddel dset" data-shareplan="p:'+esc(id)+'">'+t("Share my program")+'</button>':'')
    +(active?(inline?'<button class="ddel dset" data-tplan="programs">'+t("Switch program")+'</button>'
@@ -1206,4 +1230,4 @@ function vDay(){
   h+='</div>';
   return h;}
 
-export {programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
