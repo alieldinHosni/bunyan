@@ -7120,11 +7120,6 @@ project is the exercise pictures (HANDOVER section 6); the 3D figure studio (PR 
 - `tests/library-ui.mjs` runs on GitHub. "Opening the Exercise Library" keeps the animation as it is asked for, where it read
   it 40 ms later and a slow machine had finished it.
 
-## 4.05 candidate · Training artwork (#294)
-- My program uses equipment illustrations from the actual exercises. A repeated or
-  unmatched day keeps the existing muscle figure or activity icon. Edit mode and
-  the detailed day retain their figures.
-- Training rotates local covers by prior sessions on the same day ID. The floating
-  dock, exercise library, program generation, saved data and coach are unchanged.
-- Run node tests/dayart.mjs, node tests/architecture.mjs and node tests/design.mjs.
-  Review the crop, RTL wrapping, device scroll and offline reload before release.
+## 4.05 candidate · My program artwork (#294)
+- Match the six equipment miniatures to exercises. Keep muscle figures and activity icons for other days, including outdoor running. No extra launch module or change to Training.
+- tests/dayart.mjs covers presets, generated plans and artwork selection. No data changes.

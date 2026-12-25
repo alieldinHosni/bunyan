@@ -8,7 +8,7 @@ import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
 import {covAlert, covCard, dayFig, dayWords, progFig} from "../planfig.js";
-import {dayObjects, trainingPhoto} from "../dayart.js";
+import {dayObjects} from "../../data/gearart.js";
 import {hb} from "../haptic.js";
 import {simple} from "../simple.js";
 import {t, tm} from "../../i18n/dict.js";
@@ -211,7 +211,7 @@ function unlogged(sp,iso){
   return '<div class="dl-left"><span>'+esc(t("Planned too, not logged: {d}").replace("{d}",planName(d.name)))+'</span><button class="btn g sm" data-pastday="'+iso+'|'+esc(d.id)+'">'+esc(t("I trained it: log it"))+'</button></div>';}
 function todayCard(sp,tp){
   if(tp.state==="setup")return setupCard();
-  var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false,body="",menu="",photo="";
+  var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false,body="",menu="";
   if(tp.state==="resume"){
     var a=S.active,pos=Math.min(+a.idx||0,a.entries.length-1)+1;
     label=t("Workout in progress");name=planName(a.dayName);live=true;
@@ -263,7 +263,6 @@ function todayCard(sp,tp){
     live=now;name=planName(p.name);
     label=now?(p.again?t("Session {n} today").replace("{n}",p.again):t("Today")):t("Planned");
     /* Lifts carried here from a missed day count in, and are named. */
-    photo=trainingPhoto(p.day,S.sessions||[],iso);
     var add=addsOn(iso,p.day.id),all={ex:p.day.ex.concat(add)};
     meta=exCount(all.ex.length)+' · '+nums('~'+dayMins(all)+' '+t("min"))
       +(add.length?' · '+esc(t("plus {x} from a missed day").replace("{x}",add.map(function(x){return exName(x.name);}).join(", "))):'');
@@ -276,13 +275,11 @@ function todayCard(sp,tp){
     if(now){cta=hb('<button class="btn" data-startday="'+p.day.id+'"><span class="ico ico-play" aria-hidden="true"></span>'+esc(t("Start workout"))+'</button>');more=ANOTHER();}
     else cta='<button class="btn g" data-day="'+p.day.id+'">'+esc(t("Preview the day"))+'</button>';}
   /* Any day still ahead can be switched to another day of the plan. */
-
   var swap=(p&&(p.kind==="today"||p.kind==="plan"))&&tp.state!=="resume"&&sp&&sp.days.length>1
     ?'<button class="thero2-swap" data-swapday="'+iso+'" aria-label="'+esc(t("Change this day's workout"))+'">'
       +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><span>'+esc(t("Change"))+'</span></button>':'';
   return '<div class="thero2 tdc'+(live?' live':'')+(tp.state==="done"?' done':'')+'" data-k="today" data-state="'+tp.state+'">'
-   +(photo?'<img class="day-photo" src="img/visuals/'+photo+'.webp" alt="" aria-hidden="true" width="400" height="400" decoding="async">'
-     :'<img class="thero2-art" src="intro.jpg" alt="" aria-hidden="true" width="902" height="897" decoding="async">')
+   +'<img class="thero2-art" src="intro.jpg" alt="" aria-hidden="true" width="902" height="897" decoding="async">'
    /* On a day to train, the body it trains stands where the dumbbell was. */
    +'<div class="thero2-top">'+(fig||'<span class="tbadge'+(rest?' rest':'')+(tp.state==="done"?' done':'')+'" aria-hidden="true">'+badge+'</span>')
    /* Change sits beside the day's label, in the text, not over the rider (owner, 3 Nov:

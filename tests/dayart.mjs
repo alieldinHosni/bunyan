@@ -1,7 +1,7 @@
 /* node tests/dayart.mjs — no browser, network, or saved profile. */
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {dayObjects,trainingPhoto} from "../js/ui/dayart.js";
+import {dayObjects} from "../js/data/gearart.js";
 import {PRESETS} from "../js/data/splits.js";
 import {loadExDB,exRec} from "../js/data/exercises.js";
 import {setS,DEF} from "../js/state.js";
@@ -13,7 +13,7 @@ globalThis.fetch=async file=>({json:()=>JSON.parse(read(file))});
 try{await loadExDB();}finally{globalThis.fetch=fetch0;}
 assert.ok(exRec("Hack Squat"));
 setS(JSON.parse(JSON.stringify(DEF)));
-const sw=read("sw.js").toString(),date="2026-12-24";
+const sw=read("sw.js").toString();
 function asset(key){
   const file="img/visuals/"+key+".webp";
   assert.ok(sw.includes('"./'+file+'"'),file+" not precached");
@@ -25,8 +25,6 @@ function check(days){
   for(const day of days){
     if(!day.ex.length)assert.ok(!pictures.has(day));
     if(pictures.has(day))asset(pictures.get(day));
-    const photo=trainingPhoto(day,[],date);
-    if(photo)asset(photo);
   }
   assert.equal(JSON.stringify(days),before);
 }
@@ -39,15 +37,7 @@ assert.deepEqual([...dayObjects(renamed).values()],["hack-squat","barbell","benc
 const day=(...names)=>({ex:names.map(name=>({name}))});
 const mixed=[day("Hack Squat"),day("Hack Squat","Pullups","Romanian Deadlift"),day("Pullups"),day("Unknown")];
 assert.deepEqual(mixed.map(d=>dayObjects(mixed).get(d)),["hack-squat","barbell","pull-up",undefined]);
-assert.equal(trainingPhoto(day("Barbell Squat"),[],date),"rack");
-assert.equal(trainingPhoto(day("Running"),[],date),"track");
-assert.equal(trainingPhoto(day("Swimming"),[],date),"");
-assert.equal(trainingPhoto(day(),[],date),"");
-const log={dayId:fb[0].id,date:"2026-12-23"};
-const first=trainingPhoto(fb[0],[],date);
-assert.equal(trainingPhoto(fb[0],[{...log,date},{...log,dayId:fb[1].id}],date),first);
-assert.notEqual(trainingPhoto(fb[0],[log],date),first);
-assert.equal(trainingPhoto(fb[0],[log,log,log],date),first);
+assert.equal(dayObjects([day("Walking"),day("Swimming")]).size,0);
 let total=0;
 for(const gear of [[],["Dumbbell","Bodyweight"],["Bodyweight"]]){
   for(const days of [2,3,4,5,6]){
