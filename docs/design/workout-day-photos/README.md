@@ -11,3 +11,7 @@ The generated WebP files are for visual review. The app does not yet read the in
 ## Food library thumbnails
 
 The Food library uses single-item photos keyed to the 568 built-in food IDs in the repository's foods.json. This separate inventory tracks photo availability. It is not a replacement nutrition database. Eggs, egg whites, Greek yogurt and plain yogurt are the initial entries. Raw and cooked variants must match their records. Quantities shown in a photo do not represent a serving. Custom or unmatched foods keep their neutral visual. The combined-meal files in the branch are optional examples and should not be used as food-library thumbnails.
+
+## Athlete continuity
+
+All selectable workout photos must depict the same male Bunyan athlete, matching the saved face, glasses, beard and hair. Compare each candidate against the original athlete reference and reject identity drift. Use a separate photo for each training day, with the exercise and equipment matched to that slot. Keep the source reference outside the repository.
