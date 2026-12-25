@@ -278,7 +278,7 @@ function todayCard(sp,tp){
   if(cover){
     var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
     return '<div class="thero2 tdc training-cover'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
-      +'<div class="training-scene"><div class="training-photo"><img src="'+visualSrc(cover)+'" alt="" fetchpriority="high"></div>'
+      +'<div class="training-scene'+(name.length>15||/\S{6}/.test(name)?' long-title':'')+'"><div class="training-photo"><img src="'+visualSrc(cover)+'" alt="" fetchpriority="high"></div>'
       +'<span class="klabel">'+esc(label)+'</span><div class="thero2-n">'+esc(name)+'</div><div class="thero2-m">'+meta+'</div></div>'
       +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
       +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div>';

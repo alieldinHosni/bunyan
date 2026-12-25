@@ -1811,7 +1811,7 @@ await test("Arabic: template program and day names are shown in Arabic, fraction
       frac:x.exName("3/4 Sit-Up"),own:x.planName("My Monday")};});
   if(!r.rows.some(n=>/^فول بودي [أبج]$/.test(n)))throw new Error("day names not Arabic: "+JSON.stringify(r.rows));
   await page.tap(".program-schedule");await pause(page,450);
-  const slots=await page.$eval("#sheet .program-slots .dtext",a=>a.map(e=>e.textContent));
+  const slots=await page.$$eval("#sheet .program-slots .dtext",a=>a.map(e=>e.textContent));
   if(!slots.includes("راحة"))throw new Error("rest day not Arabic: "+JSON.stringify(slots));
   if(/[A-Za-z]/.test(r.head))throw new Error("program name not Arabic: "+r.head);
   if(r.frac.indexOf("3/4")<0)throw new Error("fraction lost its slash: "+r.frac);
@@ -9787,6 +9787,35 @@ await test("BUNYAN 4.01 library: muscle role, grid/list, back and reset use the 
   eq(await ev(page,"[V.exm,V.exrole,V.exq,V.exkind,V.exe]"),["All","primary","","All","All"],"reset restores defaults");
   eq(await page.$$eval('#app [data-exrole]',a=>a.length),0,"role selection is hidden without a muscle");
 });
+
+await test("Light Training keeps preset words intact",async page=>{
+  await tapTab(page,"train");await pause(page,400);await todayState(page,"plain");
+  for(const width of [360,390]){
+    await page.setViewportSize({width,height:844});
+    const errors=await page.evaluate(async()=>{
+      const {S,split}=await import("/js/state.js"),{PRESETS}=await import("/js/data/splits.js");
+      const {render}=await import("/js/ui/render.js");
+      S.theme="light";render();await document.fonts.ready;
+      const names=new Set(PRESETS().flatMap(p=>p.days.filter(d=>d.ex.length).map(d=>d.name)));
+      names.add("Push / Pull / Legs Hypertrophy");
+      const errors=[];
+      for(const name of names){
+        for(const day of split().days)day.name=name;
+        render();
+        const e=document.querySelector("#app .training-scene .thero2-n");
+        if(!e||e.textContent!==name){errors.push("missing "+name);continue;}
+        for(const m of name.matchAll(/\S+/g)){
+          const range=document.createRange();
+          range.setStart(e.firstChild,m.index);range.setEnd(e.firstChild,m.index+m[0].length);
+          if(range.getClientRects().length>1)errors.push("split "+name);
+        }
+        if(e.scrollWidth>e.clientWidth+1||document.documentElement.scrollWidth>innerWidth)errors.push("overflow "+name);
+      }
+      return errors;
+    });
+    eq(errors,[],"day names at "+width);
+  }
+},{db:seedNov5(),init:clockAt(2026,11,5)});
 
 /* Optional review board. All captures use the test profile and production CSS. */
 if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page=>{

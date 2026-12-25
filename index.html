@@ -7681,6 +7681,13 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 }
 
 
+/* Full-width caption for long names. Keep the artwork in its own strip so
+   larger type and user-entered titles never run across the subject. */
+[data-theme=light] #app .training-scene.long-title{padding:clamp(112px,16svh,160px) var(--s4) var(--s4)}
+[data-theme=light] #app .long-title .training-photo{bottom:auto;height:clamp(108px,16svh,160px)}
+[data-theme=light] #app .long-title .training-photo:after{background:linear-gradient(transparent 65%,var(--studio))}
+[data-theme=light] #app .long-title .thero2-n{font-size:clamp(22px,6vw,28px);line-height:1.22;text-transform:none;overflow-wrap:break-word}
+
 /* The active plan uses the program's actual muscle groups. */
 .program-title{display:block;margin-block:var(--s4)}
 .program-title .dname,.program-schedule{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:var(--hit);padding:0;text-align:start;background:none;color:var(--text);border:0;gap:var(--s3)}
