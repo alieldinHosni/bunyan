@@ -7613,13 +7613,14 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .training-photo img,.training-photo:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 23%}
 /* Keep the subject clear above the title. The scrim and both seams fade to
    the actual page ground, including after a palette change and in RTL. */
-.training-photo:after{content:"";background:linear-gradient(0deg,var(--bg),rgba(var(--bg-rgb),.7) 34%,transparent 73%),linear-gradient(90deg,var(--bg),rgba(var(--bg-rgb),.74) 37%,transparent 86%)}
+.training-photo:after{content:"";background:linear-gradient(0deg,var(--bg),rgba(var(--bg-rgb),.25) 29%,transparent 59%),linear-gradient(90deg,var(--bg),rgba(var(--bg-rgb),.9) 39%,rgba(var(--bg-rgb),.73) 56%,transparent 74%)}
 [data-theme=light] .training-photo{background:radial-gradient(ellipse at 80% 44%,rgba(var(--accent-rgb),.085),transparent 60%),var(--bg)}
 [data-theme=light] .training-photo img,[data-theme=light] .day-object{mix-blend-mode:multiply}
-[data-theme=dark][data-palette=red] .training-photo{background:linear-gradient(120deg,var(--bg) 24%,rgba(var(--accent-rgb),.26) 55%,var(--bg) 82%,rgba(var(--accent-rgb),.45)),var(--bg)}
+[data-theme=dark][data-palette=red] .training-photo{background:linear-gradient(120deg,var(--bg) 24%,rgba(var(--accent-rgb),.36) 53%,var(--bg) 75%,rgba(var(--accent-rgb),.6)),var(--bg)}
 [data-theme=dark][data-palette=red] .training-photo img{filter:grayscale(1) brightness(1.25);mix-blend-mode:luminosity}
-[data-palette=red] .day-object{filter:hue-rotate(144deg)}
+[data-palette=red] .day-object{filter:hue-rotate(127deg)}
 [data-palette=mono] .training-photo img,[data-palette=mono] .day-object{filter:grayscale(1)}
+[data-theme=dark][data-palette=red] .day-object{filter:hue-rotate(127deg) contrast(1.42);mix-blend-mode:screen}
 [data-theme=dark] .day-object{mask-image:radial-gradient(ellipse,black 55%,transparent 76%)}
 [dir=rtl] .training-photo{transform:scaleX(-1)}
 #app .training-scene .klabel,#app .training-scene .thero2-m,#app .training-scene .thero2-n{color:inherit}
@@ -7670,7 +7671,8 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .plan-empty{text-align:center;display:grid;gap:var(--s3);padding-bottom:var(--s6)}
 .plan-empty img{display:block;width:100%;height:auto;mask-image:radial-gradient(ellipse,black 54%,transparent 72%)}
 [data-theme=light] .plan-empty img{mix-blend-mode:multiply}
-[data-palette=red] .plan-empty img{filter:hue-rotate(144deg)}
+[data-palette=red] .plan-empty img{filter:hue-rotate(127deg)}
+[data-theme=dark][data-palette=red] .plan-empty img{filter:hue-rotate(127deg) contrast(1.32);mix-blend-mode:screen}
 [data-palette=mono] .plan-empty img{filter:grayscale(1)}
 [dir=rtl] .plan-empty img{transform:scaleX(-1)}
 .plan-empty button:not(.btn){min-height:var(--hit);color:var(--strong);background:none;border:0;font-size:16px;font-weight:600}
