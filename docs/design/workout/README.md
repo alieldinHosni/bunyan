@@ -1,0 +1,15 @@
+# Workout · design for review
+
+[Set entry](set.webp) · [Empty draft](first.webp) · [Rest](rest.webp) · [Six themes](themes.webp)
+
+Design only. Paired 390 × 844 frames. The example uses the Upper A history fixture in tests/regression.mjs (pastDb, p0 and p1), replayed as drafts before logging. The warm-up is excluded from the working-set index. The 20 kg bar is an illustrative setting. The empty state applies only if there is no previous result or usable draft. Keep suggestions when available. The chest illustration is the existing bodySvg. No exercise assets added.
+
+## Decisions from js/ui/views/session.js
+
+- Keep minimise, live or paused clock, past date, progress and finish. The drawing omits elapsed time for lack of a live value. Keep the existing workout dock and restore the floating navigation on minimise. More retains discard, notes and session tools. Keep day flags, pain alerts and alternatives available before logging. Empty sessions open the exercise list with Add.
+- Title and list open today's exercises. Preserve jump, add, ordering, list mode and swipe. Info beside the name opens the existing technique and video page. Replace stays one tap. Preserve skip when another exercise remains. Once complete, show Next or Finish without a duplicate Skip.
+- Show the matched prior working set by the draft without scrolling. Keep all earlier numbers and inline edits in the set list. No comparison when absent. A different weight alone does not prove progress. Suggested appears only for a real suggestion and leaves its space on edit. Simple mode retains previous values without coaching.
+- All sets scrolls to the existing rows below the fold. Preserve warm-ups, add, edit, undo, confirmed deletion and exercise notes. Keep add directly accessible there during rest. The new shortcut costs one tap instead of scrolling. Keep the rest interval wheel on Rest, or the live digits during countdown. Pause is separate. Keep the ring, ±30 seconds, skip, paused, elapsed, extend and close. No automatic logging.
+- Weight and reps remain editable by keyboard and steppers. Keep user units, per hand or total, added weight, timed holds, loaded holds, unilateral work, supersets and lighter weeks. Show prescribed reserve and tempo in plain language when present. Keep plate calculator only for compatible lifts. Warm-up sets are explicitly marked and excluded from records. Cardio keeps its own time, distance, intervals and effort fields.
+- Log stays one tap with a valid draft. Hold its position through rest, undo and the optional post-set effort prompt with Skip. The prompt replaces the action only when requested. Keep stable touch targets at least 44 px. Do not let a second tap on Log accidentally answer effort. Reflow long labels and enable scrolling on shorter screens. No data, coach or ID changes.
+- Still to verify in a build after approval: iPhone keyboard, 360 px, longer Arabic strings, large type, accessibility, reduced motion, paused timers, offline restore and real touch stability. No browser or device tests implied by the art.
