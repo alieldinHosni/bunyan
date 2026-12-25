@@ -19,3 +19,7 @@ All selectable workout photos must depict the same male Bunyan athlete, matching
 ## Workout photo acceptance
 
 Full Body A, B and C are remade from wide landscape originals and exported at 1080 × 720. Use this 3:2 format for remaining workout days. Keep the head, both sides of the load and the equipment needed to identify the movement comfortably inside the final WebP. Check face, grip, pose and equipment at full size. Keep the same athlete identity with natural expressions, and use credible, naturally lit gym settings. Existing photos outside Full Body can have earlier dimensions.
+
+For new workout photos, use loose shorts that cover the kneecap even with a bent knee, or plain training pants. Vary shirt fit naturally, including relaxed tees. Keep the athlete's identity consistent and expressions appropriate to the effort.
+
+Match individual food thumbnails to the exact entry and preparation. Use distinct photographs for strained Greek yogurt and regular plain yogurt, uncooked and cooked rice, and raw and cooked chicken breast. Leave ambiguous variants unmapped until their preparation is confirmed.
