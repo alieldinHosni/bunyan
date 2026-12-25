@@ -63,3 +63,8 @@ adds one (see `COACHING-INTELLIGENCE.md`, Phase 0).
 | --- | --- | --- |
 | Manrope | SIL Open Font Licence — `fonts/OFL-Manrope.txt` | Body text |
 | Outfit | SIL Open Font Licence — `fonts/OFL-Outfit.txt` | Headings and numbers |
+
+## Day artwork
+The WebP illustrations and editorial photographs in `img/visuals/` were generated
+with OpenAI image generation for Bunyan. These are decorative covers and objects,
+not exercise instructions, user photographs or records of completed workouts.

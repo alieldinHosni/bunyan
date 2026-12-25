@@ -161,6 +161,7 @@
 <link rel="modulepreload" href="./js/ui/simple.js">
 <link rel="modulepreload" href="./js/ui/exfilters.js">
 <link rel="modulepreload" href="./js/ui/planfig.js">
+<link rel="modulepreload" href="./js/ui/dayart.js">
 <link rel="modulepreload" href="./js/ui/views/finish.js">
 <link rel="modulepreload" href="./js/engine/coverage.js">
 <link rel="modulepreload" href="./js/engine/text.js">
@@ -5262,6 +5263,15 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
    day, and the one line that leads the day, under a hairline, with its button. */
 .tdc{gap:var(--s4)}
 .tdc .thero2-top{align-items:flex-start}
+/* Keep artwork in its own space. The card surface shows through both edges
+   of the photo and text is always on the normal theme surface. */
+.tdc .day-photo{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;
+  object-position:center 40%;border-radius:var(--r3);pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent,currentColor 16%,currentColor 80%,transparent);
+  mask-image:linear-gradient(transparent,currentColor 16%,currentColor 80%,transparent)}
+.bkday .day-object{flex:none;inline-size:calc(var(--s6) * 2);block-size:auto;aspect-ratio:1;border-radius:var(--r3)}
+.bkday .dmain:has(.day-object){gap:var(--s2)}
+.bkday .dmain:has(.day-object) .drow-s{flex-wrap:wrap;white-space:normal}
 /* The day's name kept clear of Change's 44 px hit area, so a thumb on the name does not open it. */
 .tdc .thero2-n{margin-top:var(--s3)}
 .tdc-ex{display:flex;gap:var(--s2);margin:var(--s1) 0 0;font-size:13px;color:var(--sub)}
