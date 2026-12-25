@@ -126,7 +126,7 @@
       "subject": "Barbell Bench Press - Medium Grip",
       "id": "ul-1",
       "trainingDay": 1,
-      "asset": null
+      "asset": "img/photos/workout-days/ul-1.webp"
     },
     {
       "program": "ul",
@@ -134,7 +134,7 @@
       "subject": "Barbell Squat",
       "id": "ul-2",
       "trainingDay": 2,
-      "asset": null
+      "asset": "img/photos/workout-days/ul-2.webp"
     },
     {
       "program": "ul",
@@ -142,7 +142,7 @@
       "subject": "Incline Dumbbell Press",
       "id": "ul-3",
       "trainingDay": 3,
-      "asset": null
+      "asset": "img/photos/workout-days/ul-3.webp"
     },
     {
       "program": "ul",
@@ -150,7 +150,7 @@
       "subject": "Hack Squat",
       "id": "ul-4",
       "trainingDay": 4,
-      "asset": null
+      "asset": "img/photos/workout-days/ul-4.webp"
     },
     {
       "program": "fb",
