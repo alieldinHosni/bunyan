@@ -278,7 +278,8 @@ function render(){
   /* The next question of the assessment is a new page, not this one with things moved in it:
      its buttons do not travel from the last one's (owner, 22 Dec). */
   var asNow=V.assess&&V.asd?V.asd.step:-1,sameAs=asNow===lastAs;lastAs=asNow;
-  var keep=!moved&&sameEx&&sameAs,st0=keep?beforePage(appEl):null;
+  /* The workout's list keeps its own place as it opens and closes (motion.js glideRows). */
+  var keep=!moved&&sameEx&&sameAs&&!(before&&S.active&&appEl.querySelector(".sess .wkl-x")),st0=keep?beforePage(appEl):null;
   if(moved)replace(appEl,h); else patch(appEl,h);
   /* The assessment's foods and meals need the food list: asked for as it opens, and the
      page drawn again when it is in. */

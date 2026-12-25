@@ -380,6 +380,23 @@ await test("List view: opening another exercise keeps it under the finger, a tap
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
   eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"fits in Arabic");
 },{prefs:{autorest:false}});
+await test("List view, one movement (owner, 26 Dec: smooth, not jumping around and bouncing): opening, closing and going from one to another, no row turns back, none drifts from the next, a name stays in its row, nothing inside moves on its own; the page scrolls only to show what would not fit, and with the heights",async page=>{
+  await startWorkout(page);
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.active.view="list";V.lvShut=true;(await import("/js/ui/render.js")).render();window.scrollTo(0,0);});await pause(page,900);
+  /* Every frame of it: where each row, its name and the page are. */
+  const watch=i=>page.evaluate(i=>new Promise(done=>{const F=[],X=()=>[...document.querySelectorAll("#app .wkl-x")];let end=0,own=[];
+    const see=()=>{const x=X();F.push({y:scrollY,t:x.map(e=>e.getBoundingClientRect().top),b:x.map(e=>e.getBoundingClientRect().bottom),n:x.map(e=>e.querySelector(".wkl-go b").getBoundingClientRect().top)});
+      if(!end&&F.length>2&&!document.getAnimations().some(a=>a.id==="glide"&&a.playState==="running"))end=F.length+3;if(end&&F.length>=end)done({F,own});else requestAnimationFrame(see);};
+    see();X()[i].querySelector(".wkl-go").click();
+    own=document.getAnimations().filter(a=>a.playState==="running"&&a.animationName&&a.effect.target.closest(".wkl-x")).map(a=>a.animationName);requestAnimationFrame(see);}),i);
+  const read=(r,i)=>{const F=r.F,turns=v=>{let d=0,n=0;for(let k=1;k<v.length;k++){const s=v[k]-v[k-1];if(Math.abs(s)>1){if(d&&Math.sign(s)!==d)n++;d=Math.sign(s);}}return n;};
+    const L=F[F.length-1];return {turns:Math.max(...F[0].t.map((_,j)=>turns(F.map(f=>f.t[j]))),turns(F.map(f=>f.y))),
+      gaps:F.every(f=>f.t.every((t,j)=>!j||Math.abs(t-f.b[j-1])<1)),names:F.every(f=>f.n.every((n,j)=>Math.abs((n-f.t[j])-(F[0].n[j]-F[0].t[j]))<1.01)),own:r.own,
+      seen:L.b[i]<=852||L.t[i]<=80,frames:F.length>6};};
+  const good={turns:0,gaps:true,names:true,own:[],seen:true,frames:true},n=await page.$$eval("#app .wkl-x",a=>a.length);
+  await page.setViewportSize({width:393,height:852});await pause(page,300);
+  for(const [what,i] of [["opened",1],["another below",3],["one above",0],["closed",0],["the last, below the fold",n-1],["and closed",n-1]]){eq(read(await watch(i),i),good,what);await pause(page,150);}
+},{prefs:{autorest:false,anim:true}});
 await test("List view (owner, 26 Dec): the first line of ⋯, named so, and Focus view the way back; the one-exercise view's header; a folded exercise shows its sets as dots; the last set done brings Finish; it stays the choice for the next workout",async page=>{
   await startWorkout(page);await page.tap('#app [data-sessmore]');await pause(page,450);
   eq(await page.$eval('#sheet .list .item',b=>[b.getAttribute("data-wkview"),b.querySelector("span:nth-child(2)").textContent]),["list","List view"],"first in the menu");
