@@ -1,4 +1,4 @@
-# BUNYAN 4.25 — panels on Coach and Progress; the running screen — 26 December 2026
+# BUNYAN 4.26 — panels on Coach and Progress; the running screen — 26 December 2026
 
 Not published until the owner has seen it.
 - Coach and Progress: "in this black theme I see all parts mixed together". Each subject is on its own
@@ -13,6 +13,13 @@ Not published until the owner has seen it.
   counted across a pause; a slow walk with a poor signal keeps its distance (it lost up to all of it);
   the last metres before a pause count; calories follow the distance, none while standing. Still short:
   laps of a 400 m track, 0.5 to 4% (6% at worst). The screen always stays on during a run.
+
+# BUNYAN 4.25 — All, Upper, Lower in the middle of their row on an iPhone — 26 December 2026
+
+The owner circled Strength's All / Upper / Lower: the words stood at the top of their row. The buttons
+asked for 100% of a row sized by its content; Safari gave them their own words' height, Chromium the
+row's. The row's height is given now. The iPhone check (tests/stress-webkit.mjs) measures every such
+row in Safari's engine, haptic labels on.
 
 # BUNYAN 4.24 — every swipe lands as it came in; left-behind styles removed — 26 December 2026
 
