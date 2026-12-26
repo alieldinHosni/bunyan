@@ -2084,9 +2084,9 @@ await test("Themes: Black (owner, 19 Dec): the phone's own type, a plain ground 
   const c=await page.evaluate(()=>{const col=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).color:null;};
     const any=[...document.querySelectorAll("#app *")].some(e=>{const cs=getComputedStyle(e);return (cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none");});
     const bg=document.getElementById("bgart");
-    return [col(".phead-t"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
+    return [col(".phead-t"),col(".pghero .pgbig"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
       getComputedStyle(document.body).fontFamily.split(",")[0].trim()];});
-  eq(c.slice(0,2),["rgb(23, 23, 23)","rgb(23, 23, 23)"],"the title and a card's type, #171717");
+  eq(c.slice(0,2),["rgb(23, 23, 23)","rgb(23, 23, 23)"],"the title and the large figure, #171717");
   eq(c[3],"none","no photograph");
   eq(c[4],false,"no frosted glass");
   eq(c[5],"-apple-system","the phone's own type");
