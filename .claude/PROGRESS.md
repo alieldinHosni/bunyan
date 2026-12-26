@@ -9,6 +9,8 @@ default in the app need no option to change them."
   (about 100 photos), since they sit with the settings; past it the app says so and keeps the old ones.
 - A food made while logging is now what is logged (it was a copy with no link to it).
 - My foods said "Nothing saved yet." above a full list, always: gone.
+- ChatGPT's last 18 photos (#313 to `35b4f3e`), each looked at: 853 foods in the app and none waiting.
+  279 older foods, never on the list, still show a drawing: they are its section 5 now.
 
 # BUNYAN 4.35 — 172 more foods with their photos — 26 December 2026
 
