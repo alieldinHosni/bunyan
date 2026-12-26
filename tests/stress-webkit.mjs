@@ -187,6 +187,26 @@ if(!crashed){try{
   if(b.after!=="food")ev.push("WORKOUT SWIPE after a dock tap stayed on "+b.after+": "+JSON.stringify(b));
 }catch(e){ev.push("WORKOUT SWIPE "+String(e.message).split("\n")[0].slice(0,200));}}
 
+/* Words in the middle of their buttons, in Safari's engine (owner, 26 Dec, iPhone: All, Upper
+   and Lower stood at the top of their row; Chromium drew them in the middle). Every row of
+   choices on the pages below, drawn as the iPhone draws them, haptic labels on: how far each
+   word's middle is from its row's middle. */
+if(!crashed){try{
+  const rows=async w=>{await page.evaluate(async w=>{const a=await import("/js/ui/actions.js");a.closeSheet&&a.closeSheet();
+      const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.active=null;S.prefs.haptic=true;
+      Object.assign(V,{phist:false,assess:false,coach:false},w);(await import("/js/ui/render.js")).render();window.scrollTo(0,0);},w);
+    await page.waitForTimeout(700);
+    return page.evaluate(()=>[...document.querySelectorAll("#app .seg-b")].filter(b=>b.getClientRects().length).map(b=>{
+      const g=b.closest(".seg"),gr=g.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(b.querySelector(".seg-l")||b.firstChild);
+      const t=r.getBoundingClientRect();return [(g.className+" "+b.textContent.trim()).slice(0,60),Math.round((t.top+t.height/2)-(gr.top+gr.height/2))];}));};
+  let n=0;const off=[];
+  for(const w of [{tab:"progress",ptab:"overview"},{tab:"progress",ptab:"strength"},{tab:"progress",ptab:"body"},{tab:"train",train:"plan",tplan:"program"}]){
+    const r=await rows(w);n+=r.length;r.filter(x=>Math.abs(x[1])>3&&!/uline/.test(x[0])).forEach(x=>off.push((w.ptab||w.tplan)+": "+x.join(" ")+" px"));}
+  console.log("  CHOICES",n,"checked, off the middle:",off.length);
+  if(n<10)ev.push("CHOICES only "+n+" found");
+  off.forEach(x=>ev.push("CHOICES "+x));
+}catch(e){ev.push("CHOICES "+String(e.message).split("\n")[0].slice(0,200));}}
+
 for(const k in seen)console.log("  weight",k.padEnd(14),"blur",seen[k].blur,"pictures built ahead",seen[k].offImgs,"elements",seen[k].nodes);
 console.log("==",LABEL,"rounds done; crashes",crashed,"reloads",navs-1,"events",ev.length,"slow taps",slow.length,"time",Math.round((Date.now()-t0)/1000)+"s");
 [...new Set(ev)].slice(0,25).forEach(e=>console.log("  ",e));
