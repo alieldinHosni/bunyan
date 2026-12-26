@@ -29,6 +29,7 @@ import {V} from "../view.js";
 import {art} from "../art.js";
 import {glyph, goalArt} from "../glyphs.js";
 import {roadCard} from "../road.js";
+import {coachLog} from "../../engine/drift.js";
 import {signalCard} from "./pcheck.js";
 import {ASK} from "../ask.js";
 import {owed} from "../../engine/missed.js";
@@ -75,6 +76,8 @@ function coachList(){
      +'<button class="btn g sm" data-stressask="1">'+esc(t("Better now?"))+'</button></div>';}
   if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you set aside"),t(kept===1?"1 item. It comes back if your numbers change.":"{n} items. They come back if your numbers change.").replace("{n}",kept))
      +'<button class="btn g sm" data-pcreset="1">'+esc(t("Show again"))+'</button></div>';
+  var log=coachLog();
+  if(log.length)rows+='<button class="srow" data-sheet="coachlog">'+row("clipboard",t("What the coach changed"),pretty(log[log.length-1].at)+": "+log[log.length-1].say)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   rows+='<button class="srow" data-setup="1">'+row("restore",t("Take the assessment again"),t(!usesFood()?"Rebuilds your training. You see it first.":!usesTrain()?"Rebuilds your targets and meals. You see them first.":"Rebuilds your training and meals. You see both first."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
    +'<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   return '<div class="tsec"><h2 class="tsec-h">'+t("Your coach")+'</h2></div><section class="sg cmore"><div class="sg-list">'+rows+'</div></section>';}

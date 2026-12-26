@@ -79,12 +79,16 @@ function shiftNow(date){
    give one up, and never below two. */
 function inTime(exs,raw){
   var m=+((S.profile||{}).mins)||0;if(!m)return exs;
-  var secs=function(l){return l.reduce(function(a,e){return a+(isActivity(e.name)?0:(+e.sets||0)*((+e.rest||75)+35));},0);};
+  /* A superset rests once a round, after the pair. */
+  var restOf=function(l,i){var n=l[i+1];return l[i].grp&&n&&n.grp===l[i].grp?10:+l[i].rest||75;};
+  var secs=function(l){return l.reduce(function(a,e,i){return a+(isActivity(e.name)?0:(+e.sets||0)*(restOf(l,i)+35));},0);};
   var cap=Math.max(Math.max(25,m-8)*60,secs(raw)),over=secs(exs)-cap;
   while(over>0){var at=-1;
     exs.forEach(function(e,i){if(isActivity(e.name)||e.timed||(+e.sets||0)<=2)return;if(at<0||e.sets>=exs[at].sets)at=i;});
     if(at<0)break;
-    exs[at].sets--;over-=(+exs[at].rest||75)+35;}
+    /* A round is a set of each: both halves give it up. */
+    var gone=exs[at].grp?exs.filter(function(e){return e.grp===exs[at].grp&&e.sets>2;}):[exs[at]];
+    gone.forEach(function(e){e.sets--;});over=secs(exs)-cap;}
   return exs;}
 
 /* A day's exercises as today's block has them: sets moved by the answers, effort set

@@ -1,3 +1,31 @@
+# BUNYAN 4.32 — the coach over the whole life of the plan — 26 December 2026
+
+The owner: "enhance the coach in general … tracibility after creation throughout the user present and any
+future interaction … build the right algorithm for the coach to always act right".
+How it was judged: tests/coach-sim.mjs (new, in CI) lives 74 made-up lives day by day for up to six months,
+23 situations across four kinds of people, and asks every day what the coach would say. First run: 32
+of 135 checks failed. Now 0 of 183. Two other models read the coach's decisions; what they found and the code
+confirmed is in here.
+- engine/watch.js, new things noticed: a lift that hurts in two of its last three workouts; losing over 1% of
+  the body a week; weight going the wrong way with no food logged; workouts that run past the time they have;
+  the same weekday missed; four nights under six hours; months of training past the level answered; fibre
+  well under the book's. The two-in-three, three-in-four and 1.15 thresholds are ours.
+- engine/head.js: one direction for sets a week (a lighter call and a call for more were shown together);
+  the missed day is asked before fewer days; a target suggestion only from 100 kcal or 15 g of protein.
+- Wrong calls put right: the check-in called the coach's own plan too much (1.15 of range, now 1.3); its
+  effort rule could not fire on hard plans; a week missed before the plan existed was blamed; a lift held in
+  a deficit was called stalled; a lighter week counted as a stall; lifts done for 12+ reps were never followed;
+  a second calorie step came before the first could show (14 days).
+- After pain or two weeks away, the next session holds the last weight.
+- Fewer days keep the weekdays really trained; a build counts the pace workouts really take (profile.pace).
+- "Why it is in your plan" on the exercise page (build.js whyFor: the rule that chose it, nothing else).
+- "What the coach changed" (Coach page; drift.js traced/outcomeOf, S.coachLog): each change made from its
+  advice, the day, and after 14 days what the log shows since. Never "because". Undo takes it off.
+- Food plans: protein moved to meals that had under 20 g (107 of 648 meals under 0.25 g/kg, now 77, mostly
+  vegan or the largest bodies); a day short of fibre takes the browner starch of the same plate.
+No formula changed. Not done: cardio calories into the food target (CLAUDE.md), diet for conditions.
+Our rules, not the book's, wherever a threshold has no source above.
+
 # BUNYAN 4.31 — the exercises chosen for the person — 26 December 2026
 
 The owner: "make sure the training program that is customized is well prepared … use every and each question

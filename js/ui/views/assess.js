@@ -199,7 +199,7 @@ function liftsFilter(a){
   var r=document.querySelector("#app .asnl-r"),c=document.querySelector("#app .asnl-c");if(!r||!c)return;
   r.innerHTML=liftHits(a);c.hidden=!!lqNorm(a.nq);}
 function foodPrefs(a,variant){
-  return Object.assign({meals:num(a.meals)||4,diet:a.diet,avoid:a.avoid.slice(),powder:!!a.powder,style:a.style,likes:(a.likes||[]).slice(),variant:variant||0},FOODDB?ownFood():{});}
+  return Object.assign({meals:num(a.meals)||4,diet:a.diet,avoid:a.avoid.slice(),powder:!!a.powder,style:a.style,likes:(a.likes||[]).slice(),sex:a.sex,variant:variant||0},FOODDB?ownFood():{});}
 /* The kitchens a meal plan can be written from (js/engine/mealplan.js). */
 /* A food name made searchable: lower case, Arabic without its marks and with one alef,
    ya and ta marbuta each. */

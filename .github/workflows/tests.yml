@@ -31,6 +31,7 @@ jobs:
       - run: node tests/architecture.mjs
       - run: node tests/engine.mjs
       - run: node tests/coach.mjs
+      - run: node tests/coach-sim.mjs
       - run: node tests/design.mjs
       - run: node tests/dayart.mjs
       - run: node tests/library-ui.mjs

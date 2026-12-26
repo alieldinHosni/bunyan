@@ -36,13 +36,16 @@
    checkin(o) → {from, to, done, donePrev, planned, rpe, sore, food, weight, steps, lifts, changes[]}
    o: {today, weekStart, sessions, days, body, planned, kcal, protein, steps, gap, floor,
        rpeTarget, range:[lo,hi]|null, plannedSets:{muscle:sets}, judged[], deloadOn,
-       mains[], info}
+       mains[], info, paceAt: the day the calorie target was last moved}
    Pure: plain data in, a plain answer out. */
 import {dayNo, infoOf, num, workSets} from "./util.js";
 import {e1rmTrend} from "./strength.js";
 
-var KCAL_PER_KG=7700,STEP=100,SORE=6,RPE_OVER=1.5,MIN_RPE_SETS=12,MIN_FOOD_DAYS=4,EAT_WITHIN=0.1;
+var KCAL_PER_KG=7700,STEP=100,SORE=6,RPE_OVER=1.5,RPE_FAIL=9.5,MIN_RPE_SETS=12,MIN_FOOD_DAYS=4,EAT_WITHIN=0.1;
 var W_DAYS=21,MIN_WEIGHINS=4,MIN_SPAN=10,PROTEIN_SHARE=0.85,STEPS_SHARE=0.7,STEPS_ABOVE=1500,MIN_STEP_DAYS=4;
+/* Over the range by this much is too much: the line the plan itself is held under
+   (engine/volume.js), so the check-in never argues with a week the coach built that day. */
+var HIGH=1.3,KCAL_WAIT=14;
 
 function iso(n){return new Date(n*864e5).toISOString().slice(0,10);}
 function within(d,a,b){var n=dayNo(d);return n>=a&&n<=b;}
@@ -69,12 +72,15 @@ function checkin(o){
   var out={from:iso(from),to:iso(to),done:doneIn(o.sessions,from,to,I),donePrev:doneIn(o.sessions,from-7,from-1,I),
     planned:num(o.planned),rpe:null,sore:null,food:null,weight:null,changes:[]};
   /* Effort: every working set with an RPE, lifts only. */
-  var rs=[];
+  var rs=[],ps=[];
   (o.sessions||[]).forEach(function(s){
     if(!s||!s.date||!within(s.date,from,to))return;
     (s.entries||[]).forEach(function(e){if(I.activity(e.name))return;
-      workSets(e).forEach(function(x){if(num(x.rpe)>0)rs.push(num(x.rpe));});});});
-  if(rs.length)out.rpe={avg:r1(rs.reduce(function(a,b){return a+b;},0)/rs.length),n:rs.length,target:num(o.rpeTarget)||null};
+      workSets(e).forEach(function(x){if(num(x.rpe)>0){rs.push(num(x.rpe));
+        /* What that very set was asked to be: the block moves it week by week (3, 2, then 1 rep left). */
+        if(e.planned&&e.planned.rir!=null)ps.push(10-num(e.planned.rir));}});});});
+  if(rs.length)out.rpe={avg:r1(rs.reduce(function(a,b){return a+b;},0)/rs.length),n:rs.length,
+    target:ps.length>=rs.length/2?r1(ps.reduce(function(a,b){return a+b;},0)/ps.length):num(o.rpeTarget)||null};
   /* Soreness and food, day by day. */
   var sore=[],eaten=[],prot=[],walked=[];
   for(var d=from;d<=to;d++){
@@ -104,7 +110,9 @@ function checkin(o){
     if(n<P)out.changes.push({kind:"days",to:n,done:out.done,donePrev:out.donePrev,planned:P});}
 
   var ate=out.food&&out.food.target&&out.food.n>=MIN_FOOD_DAYS&&Math.abs(out.food.avg-out.food.target)<=out.food.target*EAT_WITHIN;
-  if(out.weight&&out.weight.pace!=null&&ate){
+  /* One step, then two weeks to see it on the scale (engine/forecast.js roadDue): the slope reads
+     three weeks, most of them from before the step. */
+  if(out.weight&&out.weight.pace!=null&&ate&&!(o.paceAt&&dayNo(o.today)-dayNo(o.paceAt)<KCAL_WAIT)){
     var pace=out.weight.pace,now=out.weight.perWeek,by=0,why="";
     if(pace<0){if(now>pace*0.5){by=-STEP;why="slow";}else if(now<pace*1.5){by=STEP;why="fast";}}
     else if(pace>0){if(now<pace*0.5){by=STEP;why="slow";}else if(now>pace*1.5){by=-STEP;why="fast";}}
@@ -125,13 +133,16 @@ function checkin(o){
     if(st<out.steps.target)out.changes.push({kind:"steps",avg:out.steps.avg,target:out.steps.target,to:st});}
 
   if(!o.deloadOn){
-    var soreHigh=out.sore&&out.sore.high>=3,hard=out.rpe&&out.rpe.target&&out.rpe.n>=MIN_RPE_SETS&&out.rpe.avg>=out.rpe.target+RPE_OVER;
+    var soreHigh=out.sore&&out.sore.high>=3,hard=out.rpe&&out.rpe.target&&out.rpe.n>=MIN_RPE_SETS&&out.rpe.avg>=Math.min(out.rpe.target+RPE_OVER,
+      /* The scale ends at 10: asked for 8.5 or more, nobody can average a point and a half over.
+         Nearly every set to failure is the same news. */
+      Math.max(RPE_FAIL,out.rpe.target+0.5));
     if(soreHigh||hard)out.changes.push({kind:"deload",sore:!!soreHigh,hard:!!hard});}
 
   if(o.range&&o.plannedSets){
     var lo=o.range[0],hi=o.range[1],low=[],high=[];
     (o.judged||Object.keys(o.plannedSets)).forEach(function(m){var s=num(o.plannedSets[m]);
-      if(s<lo)low.push(m);else if(s>hi*1.15)high.push(m);});
+      if(s<lo)low.push(m);else if(s>hi*HIGH)high.push(m);});
     if(low.length||high.length)out.changes.push({kind:"balance",low:low,high:high,lo:lo,hi:hi});}
   return out;}
 

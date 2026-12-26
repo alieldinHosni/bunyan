@@ -80,7 +80,7 @@ function prevPerfIn(log,name){
     var e=ss[i].entries.filter(function(x){return x.name===name&&x.sets.length;})[0];
     if(e){
       var work=e.sets.filter(function(x){return !x.wu;});
-      if(work.length)return {date:ss[i].date,sets:work};}
+      if(work.length){var pf={date:ss[i].date,sets:work};if(e.pain)pf.pain=true;return pf;}}
   } return null;}
 function prIn(log,name){
   /* mr: the most reps in one working set, at any load (an exercise done at body weight has
@@ -259,6 +259,14 @@ function recommendIn(log,e,ctx){
     var est=e1RM(top,topR),aim=Math.min(12,Math.round((lo+hi)/2)),nw=snapDown(est/(1+aim/30),inc);
     if(nw>0)return {w:nw,lo:lo,hi:hi,last:top+" × "+topR,est:true,
       note:"A new rep range this block: a weight estimated from your last best set. Adjust after the first set."};}
+  /* Two weeks or more away from it: strength mostly holds (knowledge/general.js), so last
+     time's weight stands, but a week that never happened earns no step up. Pain flagged last
+     time: never more, whatever the reps said (owner's coach audit, 26 Dec). */
+  var away=p.date&&ctx.today?(Date.parse(ctx.today)-Date.parse(p.date))/864e5:0;
+  if(!ctx.deload&&(p.pain||away>=14))
+    return {w:top,lo:lo,hi:hi,last:top+" × "+topR,hold:p.pain?"pain":"away",
+      note:p.pain?"You flagged pain on this last time: no more than last time's weight, lighter if you like, and stop if it comes back."
+        :"Two weeks or more since you last did this: last time's weight, not more. It goes up again next time."};
   var adv=progressionAdvice(log.sessions,e.name,{lo:e.planned.lo,hi:e.planned.hi},{load:function(n,x){return num(x);}});
   if(ctx.deload){w=snapDown(top*0.9,inc)||top;note="Lighter week: about 10% less and fewer sets. Leave three or four reps in the tank.";}
   else if(adv.kind==="deload"){w=snapDown(adv.w*0.9,inc)||top;note="Short of the range three sessions running. About 10% lighter for a week, same reps, then build back up.";}

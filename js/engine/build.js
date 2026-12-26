@@ -175,6 +175,8 @@ function place(T,pos,p){
    here, on purpose: the book finds the same methods work for both, and the gap narrows or goes
    once body composition is counted (conditions.js, pregnancy.sexDifferences). Nor is anything
    read into their weight: only the box they tick themselves (conditions.js in this folder). */
+/* Knees that cave in or feet that turn out: the outer hip (gluteus medius) is named weak in both. */
+function weakHip(p){return ((p&&p.faults)||[]).some(function(x){return x==="ohsa_knees_in"||x==="ohsa_feet_turn_out";});}
 var SEATED=/seated|machine|leg press|leg curl|leg extension|pulldown|chest-supported|lying t-bar/i,ONE_LEG=/lunge|split squat|step[- ]?up|single-leg/i;
 function suit(c,m,p,h){
   var eq=c.eq,mv=c.mv,lv=statusOf(p),train=h.train?h.train(p.goal):"hyp",g=p.goal,age=+p.age||0,cond=p.conds||[],fl=p.faults||[],
@@ -200,14 +202,16 @@ function suit(c,m,p,h){
   if(hung&&(lv==="new"||old||big||g==="endurance"))sc-=4;
   if(/decline/i.test(c.n))sc-=1;
   /* Who they are. */
-  if(old){sc+=SEATED.test(c.n)?3:0;if(bar&&c.c)sc-=3;if(leg)sc-=4;}
+  /* "Seated machines, progressing to standing": someone who has trained for years has progressed. */
+  if(old){var sk=lv==="experienced"||lv==="advanced";sc+=SEATED.test(c.n)?(sk?1.5:3):0;if(bar&&c.c)sc-=sk?1.5:3;if(leg)sc-=sk?1:4;}
   if(young){if(bw||db)sc+=1.5;if(bar&&c.c)sc-=2;}
   if(big){if(mach)sc-=3;if(db||cable||band)sc+=2;if(leg)sc-=4;}
   /* What their day and their squat check show. */
   if(h.sits&&m==="Shoulders"&&mv==="hpull")sc+=2;
-  if(fl.indexOf("ohsa_knees_in")>=0&&m==="Glutes"&&mv==="hip")sc+=3;
+  if(weakHip(p)&&m==="Glutes"&&mv==="hip")sc+=3;
+  if(fl.indexOf("ohsa_forward_lean")>=0&&((m==="Glutes"&&mv==="thrust")||(m==="Hamstrings"&&mv==="hinge")))sc+=2;
   if(fl.indexOf("ohsa_low_back_arch")>=0&&((m==="Glutes"&&mv==="thrust")||/dead bug|pallof|plank/i.test(c.n)))sc+=3;
-  if(fl.some(function(x){return /arms_forward|forward_lean|shoulders_elevate|head_forward/.test(x);})&&mv==="hpull"&&(m==="Shoulders"||m==="Back"))sc+=2;
+  if(fl.some(function(x){return /arms_forward|shoulders_elevate|head_forward/.test(x);})&&mv==="hpull"&&(m==="Shoulders"||m==="Back"))sc+=2;
   return sc;}
 var NOT_MV={cardio:1,jump:1,mobility:1};
 var ODD=/slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|battling|rope (climb|jump|pull)|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber/i;
@@ -269,8 +273,10 @@ function partCandidates(pid,gear,p,h){
     if((v.d==="Advanced"||v.d==="Expert")&&!h.skilled&&!fav)return;
     var sc=(fav?8:0)+(fam[n]?4:0)+(pool[n]?3:0)+(v.d==="Beginner"?0.5:0)-(/ - |\(/.test(n)&&!pool[n]&&!fam[n]?1:0);
     if(v.e==="Bodyweight"&&(!gear||gear.some(function(g){return g!=="Bodyweight";})))sc-=2;
-    out.push({n:n,sc:sc,c:isCompound(n),mv:mv,x:secondaryOf(n)||[],m:muscleOf(n)});});
-  return out.sort(function(a,b){return b.sc-a.sc||(a.n<b.n?-1:1);});}
+    var c={n:n,sc:sc,c:isCompound(n),mv:mv,x:secondaryOf(n)||[],m:muscleOf(n),eq:v.e,k:+pool[n]||0};
+    /* The same person: a part asked for is not a way round their age or their first year. */
+    c.sc+=suit(c,c.m,p,h);out.push(c);});
+  return out.sort(function(a,b){return b.sc-a.sc||b.k-a.k||(a.n<b.n?-1:1);});}
 
 function dayName(muscles){
   var g={};muscles.forEach(function(m){g[GROUP[m]]=1;});
@@ -282,13 +288,42 @@ function dayName(muscles){
   if(pull&&!push)return legs?"Full Body":"Pull";
   return "Full Body";}
 
+/* How long they take beside what a day is reckoned at (engine/watch.js overrun): 1 until their own
+   workouts have said otherwise. */
+function paceOf(p){var k=+((p||{}).pace)||1;return Math.max(1,Math.min(1.6,k));}
+
+/* ---- why this one ----------------------------------------------------------------------
+   Every exercise of a week the coach built can say why it is there (owner, 26 Dec: traceable after
+   it is made): the strongest of the reasons suit() scored, as a sentence for t() and what fills it.
+   null where nothing about the person chose it. */
+function whyFor(n,p,h){
+  var v=exRec(n)||{},m=muscleOf(n),c={n:n,c:isCompound(n),mv:movementOfEx(n),eq:v.e},lv=statusOf(p),g=p.goal,mach=v.e==="Machine"||v.e==="Cable",
+      bar=v.e==="Barbell",leg=ONE_LEG.test(n),fl=p.faults||[],age=+p.age||0,cond=p.conds||[];
+  var part=focusParts(p.focus).filter(function(x){return works(n,x);})[0];
+  if(part||focusMuscles(p.focus).indexOf(m)>=0)return ["You asked to bring up your {m}.",{m:m}];
+  if((h.favs||[]).indexOf(n)>=0)return ["You starred it.",{}];
+  if(weakHip(p)&&c.mv==="hip")return ["Your squat check showed the outer hip needs work: this trains it.",{}];
+  if(fl.indexOf("ohsa_arms_forward")>=0&&c.mv==="hpull")return ["Your squat check showed your arms drift forward: pulling back trains what holds them.",{}];
+  if(age>=65&&SEATED.test(n))return ["Seated and steady: your strength is tested, not your balance.",{}];
+  if(cond.indexOf("obesity")>=0&&(v.e==="Dumbbell"||v.e==="Cable"))return ["Comfortable to get into and easy to adjust.",{}];
+  if(lv==="new"&&mach)return ["Guided and simple: right for learning the movement.",{}];
+  if(g==="strength"&&bar&&c.c)return ["A big barbell lift: strength is built by practising these.",{}];
+  if(h.sits&&m==="Shoulders"&&c.mv==="hpull")return ["You sit for much of the day: this pulls the shoulders back.",{}];
+  if(g==="athletic"&&c.c&&(bar||v.e==="Dumbbell"))return ["Free weights through the whole body carry over to sport.",{}];
+  if(g==="endurance"&&(leg||v.e==="Dumbbell"||v.e==="Bodyweight"))return ["On your own feet, so what holds you steady works too.",{}];
+  if(g==="lose"&&c.c)return ["Works several muscles at once: more done in the time you have.",{}];
+  if(g==="gain"&&!c.c&&mach)return ["Loads one muscle steadily after the big lifts.",{}];
+  if(bar&&c.c)return ["You have the experience for it, and it can grow heavier for years.",{}];
+  if(h.familiar()[n])return ["You have done it before, so your numbers carry on.",{}];
+  return null;}
+
 function buildWeek(p,gear,h){
   var n=Math.max(1,Math.min(6,+p.days||3));
   var pos=(p.wd&&p.wd.length?p.wd.slice(0,7).map(Number):h.weekdays(n)).slice().sort(function(a,b){return a-b;});
   n=pos.length;
   var train=h.train(p.goal),T=targets(p,train),pl=place(T,pos,p),focus=focusMuscles(p.focus);
   var CANDS={},used={},usedMv={},credit={},ex=pos.map(function(){return [];}),mins=pos.map(function(){return 0;});
-  var budget=Math.max(25,(+p.mins||60)-8)*(h.pairs?1.25:1),T0=statusOf(p);
+  var budget=Math.max(25,(+p.mins||60)-8)/paceOf(p)*(h.pairs?1.25:1),T0=statusOf(p);
   Object.keys(T).forEach(function(m){CANDS[m]=candidates(m,gear,p,h);usedMv[m]={};credit[m]=0;});
   /* Muscle by muscle, in the order they were placed (the priority first, then the big
      ones), each gets the exercises its weekly sets still need after what the earlier
@@ -362,6 +397,11 @@ function buildWeek(p,gear,h){
     var d=ds.sort(function(a,b){return mins[a]-mins[b];})[0];
     var dose=h.dose(pick.n);used[pick.n]=1;mins[d]+=dose.sets*((dose.rest||75)+35)/60;
     ex[d].push({name:pick.n,muscle:pick.m&&pick.m!=="Other"?pick.m:m,sets:dose.sets,c:pick.c,f:true});});
+  /* The squat check's weak outer hip has its own exercise in the week: squats and hinges cover the
+     glutes' sets, so the slot for it never came (the coach audit, 26 Dec). On a leg day with room. */
+  if(weakHip(p)&&!ex.some(function(l){return l.some(function(e){return e.mv==="hip";});})){
+    var hp=(CANDS.Glutes||[]).filter(function(c){return c.mv==="hip"&&!used[c.n];})[0],hd=pos.map(function(_,i){return i;}).filter(function(i){return onDay[i].Quads||onDay[i].Hamstrings;}).sort(function(a,b){return mins[a]-mins[b];})[0];
+    if(hp&&hd!=null){var hs=h.dose(hp.n);used[hp.n]=1;ex[hd].push({name:hp.n,muscle:"Glutes",sets:Math.min(3,hs.sets),c:false,mv:"hip",f:false});}}
   var days=pos.map(function(wd,i){
     var e=ex[i];
     /* The priority first, then multi-joint before single-joint (the textbook's order). */
@@ -382,4 +422,4 @@ function buildWeek(p,gear,h){
   var freq={};pl.plan.forEach(function(x){freq[x.muscle]=x.days.length;});
   return {name:"Built for you",days:days,targets:T,freq:freq};}
 
-export {buildWeek, candidates, partCandidates, targets as buildTargets};
+export {paceOf, whyFor, buildWeek, candidates, partCandidates, targets as buildTargets};

@@ -23,7 +23,8 @@ import {isActivity} from "../data/activities.js";
 import {goalOf} from "../data/goals.js";
 import {focusMuscles} from "../data/parts.js";
 import {addProgram, S, split} from "../state.js";
-import {num} from "../util.js";
+import {num, today} from "../util.js";
+import {addDays} from "./schedule.js";
 import {HOW, avoids, BUILT, generatePlan, LEVELS, limitsOf, rebalance, setupOf, standIn, usable} from "./plan.js";
 import {rebase} from "./drift.js";
 import {volumeCheck} from "./volume.js";
@@ -39,11 +40,17 @@ function measure(prog,p){
   return {by:by,low:low,high:high,gap:gap};}
 function better(a,b){return a.low.length<b.low.length&&a.high<=b.high||a.low.length===b.low.length&&a.high<=b.high&&a.gap<b.gap-1;}
 
+/* Of the weekdays chosen, the ones they turn up on: a week cut to three days must not land on
+   the day they never come. The last eight weeks' workouts are counted; at a tie, the order chosen. */
+function keptDays(wd,n){
+  var by={},from=addDays(today(),-56);(S.sessions||[]).forEach(function(s){if(s.date<from)return;var d=new Date(s.date+"T00:00:00Z").getUTCDay()||7;by[d]=(by[d]||0)+1;});
+  if(!Object.keys(by).length)return [];
+  return wd.map(function(d,i){return [d,by[d]||0,i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).slice(0,n).map(function(x){return x[0];}).sort(function(a,b){return a-b;});}
 /* The profile and equipment with a change made. */
 function withChange(p,gear,c){
   var q=Object.assign({},p);
   if(c.mins)q.mins=c.mins;
-  if(c.days){q.days=c.days;if((q.wd||[]).length&&q.wd.length!==c.days)q.wd=[];
+  if(c.days){q.days=c.days;if((q.wd||[]).length&&q.wd.length!==c.days)q.wd=c.days<q.wd.length?keptDays(q.wd,c.days):[];
     /* A training day more is part of the day's energy too (the assessment's own step). */
     if(num(p.activity)&&num(p.days))q.activity=Math.min(1.9,Math.round((num(p.activity)+(c.days-num(p.days))*0.05)*1000)/1000);}
   if(c.focus)q.focus=(p.focus||[]).concat(c.focus.filter(function(m){return focusMuscles(p.focus).indexOf(m)<0;}));

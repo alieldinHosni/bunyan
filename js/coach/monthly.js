@@ -76,7 +76,8 @@ function monthly(o){
     var n=Math.max(2,Math.round(done*7/days));
     if(n<num(o.perWeek))out.changes.push({kind:"days",to:n,done:done,planned:planned});}
   var goals=o.goals||[];
-  if(out.lifts&&!up&&flat+down>=2&&done>=MIN_DONE&&goals.length<3){
+  /* Not on a cut: lifts that hold there are what was asked for. */
+  if(!(o.gap!=null&&num(o.gap)<=-150)&&out.lifts&&!up&&flat+down>=2&&done>=MIN_DONE&&goals.length<3){
     var add=goals.indexOf("strength")<0?"strength":goals.indexOf("gain")<0?"gain":null;
     if(add)out.changes.push({kind:"emphasis",add:add,flat:flat,down:down});}
   if(out.weighIns<MIN_WEIGH)out.changes.push({kind:"weigh",n:out.weighIns});

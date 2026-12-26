@@ -43,7 +43,7 @@ function checkinNow(){
   var maint=tdee(),kcal=num(g.kcal);
   return onlyUsed(checkin({today:today(),weekStart:ws,sessions:S.sessions||[],days:S.days||{},body:S.body||[],
     planned:plannedWeek(sp),kcal:kcal,protein:num(g.p),steps:num(g.steps),gap:maint>0&&kcal>0?kcal-maint:null,floor:kcalFloor(),
-    rpeTarget:plannedRpe(sp,p),range:rangeFor(statusOf(p),goalOf(p.goal).train),mains:programFacts().mains,
+    rpeTarget:plannedRpe(sp,p),range:rangeFor(statusOf(p),goalOf(p.goal).train),mains:programFacts().mains,paceAt:p.paceAt||null,
     plannedSets:sp?weeklySets(sp):null,judged:JUDGED,deloadOn:inDeload(),info:INFO}));}
 /* Only the side of the app in use is read (js/engine/feat.js): with food off, no eating and
    no calorie step; with training off, no workouts, effort, soreness or lifts. */
@@ -70,7 +70,9 @@ function checkinOpen(){
      and read again next week (BARRIER_RULES.coachRole: check in often, barriers change). */
   /* Nothing was missed before there was a plan to miss (3.92). */
   var since=(S.profile||{}).assessedAt;
-  c.missed=!!(c.planned&&c.done<c.planned)&&((S.sessions||[]).length>0||!since||since<=c.from);
+  /* Nor in a week this program was not yet there for the whole of. */
+  var ps=S.progSince&&S.progSince.id===S.activeProgram?S.progSince.date:"";
+  c.missed=!!(c.planned&&c.done<c.planned)&&(!since||since<=c.from&&(!ps||ps<=c.from));
   var why=S.ckWhy||{},pw=addDays(ws,-7);
   c.barrier=why[ws]||null;c.prevBarrier=why[pw]||null;
   /* The squat check again after four weeks (assessments.js overhead_squat: repeat it

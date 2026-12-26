@@ -45,6 +45,7 @@
      1 recovery      a recovery signal (pri >= 80 that lowers volume or load) is live:
                      nothing that adds volume shows
      2 calories      at most one signal that changes calories: the highest priority
+     volume          a lighter call and a call for more sets: the higher priority speaks
      3 deficit       a deficit is live (kcal-down, kcal-steep, deficit-volume): nothing that
                      adds volume shows; deficit-volume says why
      4 missed        fewer workouts done than planned: "less training than your program has"
@@ -132,6 +133,14 @@ var PLAN={
   "surplus-low":{domain:"training",pri:63,effect:{volume:1}},
   "carbs-sport":{domain:"nutrition",pri:30,effect:{}},
   /* The week as it goes (engine/watch.js): what stopped, ahead of what could be better. */
+  "pain":{domain:"recovery",pri:86,effect:{}},
+  "sleep-short":{domain:"recovery",pri:81,effect:{volume:-1}},
+  "fast-loss":{domain:"nutrition",pri:74,effect:{kcal:1}},
+  "weight-way":{domain:"nutrition",pri:59,effect:{}},
+  "overrun":{domain:"training",pri:52,effect:{}},
+  "miss-day":{domain:"training",pri:51,effect:{}},
+  "level-up":{domain:"training",pri:37,effect:{volume:1}},
+  "fibre":{domain:"nutrition",pri:23,effect:{}},
   "away":{domain:"training",kind:"log",pri:54,effect:{}},
   "food-gap":{domain:"nutrition",kind:"log",pri:49,effect:{}},
   "weigh-gap":{domain:"body",kind:"log",pri:46,effect:{}},
@@ -244,7 +253,9 @@ function fromNeeds(){
    only when the plan check has no calorie voice. */
 function fromFood(){
   var g=S.goals||{},sg=macroTargets(),out=[];
-  if(sg&&!(sg.kcal===g.kcal&&sg.p===g.p&&sg.c===g.c&&sg.f===g.f))
+  /* Worth a word when it is more than the scale's own noise: a target worked out again from this
+     morning's weight differs by tens every day, and the suggestion came and went with it. */
+  if(sg&&(!num(g.kcal)||Math.abs(sg.kcal-num(g.kcal))>=100||Math.abs(sg.p-num(g.p))>=15))
     out.push(sig({id:"tg-suggest",domain:"nutrition",pri:33,effect:{kcal:sg.kcal-num(g.kcal),protein:sg.p-num(g.p)},page:"food",source:"food",src:sg}));
   var gap=Math.round(num(g.kcal)-macroKcal(g.p,g.c,g.f));
   if(num(g.kcal)&&Math.abs(gap)>40)
@@ -287,7 +298,19 @@ function ruleCalories(list){
    check-in, which has last week, says it. */
 function ruleRoad(list){
   var c=list.filter(function(s){return s.id==="checkin:eat"||s.id==="checkin:kcal";})[0];
-  return c?out(list.filter(function(s){return s.id==="road";}),"calories",c.id):[];}
+  return c?out(list.filter(function(s){return s.id==="road"||s.id==="weight-way";}),"calories",c.id):[];}
+/* 2c. One direction for the work: a lift that has stalled asked for a lighter week while the plan
+   check asked for more sets (found by tests/coach-sim.mjs, on three weeks in five of one made-up
+   life). The higher priority speaks; one card's own two sides (a check-in: this muscle up, that
+   one down) are one voice. */
+function ruleVolume(list){
+  var v=list.filter(function(s){return s.kind==="act"&&s.effect.volume!==0;});if(v.length<2)return [];
+  var win=v.reduce(function(a,s){return s.pri>a.pri?s:a;},v[0]);
+  return out(v.filter(function(s){return s.effect.volume!==win.effect.volume&&!(s.parent&&s.parent===win.parent);}),"volume",win.id);}
+/* 4b. The day that gets missed explains the week that comes up short: moving it is asked first. */
+function ruleMissDay(list){
+  var d=list.filter(function(s){return s.id==="miss-day";})[0];
+  return d?out(list.filter(function(s){return s.id==="checkin:days"||s.id==="monthly:days";}),"missed",d.id):[];}
 /* 3. Deficit and volume. */
 var DEFICIT=["kcal-down","kcal-steep","deficit-volume"];
 function ruleDeficit(list){
@@ -316,7 +339,7 @@ function ruleHousekeeping(list,day){
    lighter week" (js/ui/coachwords.js: fatigue, falling, stall). */
 var LIGHTER_COACH=["fatigue","falling","stall"];
 function isLighter(s){
-  return s.id==="deload-due"||s.id==="deload-on"||s.id==="checkin:deload"
+  return s.id==="deload-due"||s.id==="deload-on"||s.id==="checkin:deload"||s.id==="sleep-short"
     ||(s.source==="coach"&&!!s.src&&LIGHTER_COACH.indexOf(s.src.kind)>=0);}
 function ruleLighter(list){
   var l=list.filter(isLighter);
@@ -342,7 +365,8 @@ function decide(signals,ctx){
   var take=function(list){list.forEach(function(x){if(!gone[x.id]){gone[x.id]=x;why.push(x);}});};
   take(out(signals.filter(function(s){return s.dismissed;}),"said-once",null));
   var live=signals.filter(function(s){return !s.dismissed;});
-  take(ruleRecovery(live));take(ruleCalories(live));take(ruleRoad(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleLighter(live));
+  take(ruleRecovery(live));take(ruleCalories(live));take(ruleRoad(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleMissDay(live));take(ruleLighter(live));
+  take(ruleVolume(live.filter(function(s){return !gone[s.id];})));
   var left=live.filter(function(s){return !gone[s.id];});
   take(ruleHousekeeping(left,ctx.day));
   take(ruleSaidOnce(left));

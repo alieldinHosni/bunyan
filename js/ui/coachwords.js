@@ -18,7 +18,8 @@ function words(c){
     fill(t("The same {w} × {r} went from RPE {a} to {b} over your last {n} sessions. The weight has not changed, so this is fatigue building up, not lost strength. A lighter week usually clears it."),
       {w:fmtW(c.w),r:c.r,a:c.from,b:c.to,n:c.points}),t("Take a lighter week"),"deload"];
   if(c.kind==="falling")return [fill(t("{ex} is going backwards"),{ex:ex}),
-    fill(t("Your best estimated max on it has dropped {n} weeks running, from {a} to {b}. That is usually fatigue or too little recovery, not lost strength. A lighter week usually brings it back."),
+    c.work?fill(t("Your best set on it, weight times reps, has been about {p}% under your best for {n} weeks. That is usually fatigue or too little recovery, not lost strength. A lighter week usually brings it back."),{p:c.work,n:c.weeks}):
+    fill(t("Your best estimated max on it has been down for {n} weeks, from {a} to {b}. That is usually fatigue or too little recovery, not lost strength. A lighter week usually brings it back."),
       {n:c.weeks,a:fmtW(c.peak),b:fmtW(c.latest)}),t("Take a lighter week"),"deload"];
   if(c.kind==="stall")return [fill(t("{ex} has stalled"),{ex:ex}),
     fill(t("No new best on it for {n} weeks, around {b}. A lighter week, or a few weeks in a different rep range, usually gets it moving again."),{n:c.weeks,b:fmtW(c.best)}),
