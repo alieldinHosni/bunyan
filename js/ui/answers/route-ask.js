@@ -161,7 +161,7 @@ function womenFaq(q){
 /* "Can I do box jumps?", about one exercise for this person (engine/cando.js): not a request to change
    the day, not a food, not a time. */
 var CANQ=/^(so |but |ok |hey )?(can i|could i|may i|am i allowed to|is it (ok|okay|safe|fine|bad)( for me)?( to)?|should i (do|avoid|try)|is .* (safe|ok|okay|good|bad) for me|هل (ينفع|يمكنني|استطيع|اقدر)|ينفع|ممكن اعمل|اقدر اعمل|مسموح)/,
-  CANNOT=/today|tomorrow|tonight|instead|swap|replace|switch|add |log |move|twice|after|before|every day|how many|two days|in a row|with (cardio|weights)|النهارده|بكره|بدل|اضيف|ضيف|سجل|كل يوم|مرتين|قبل|بعد/;
+  CANNOT=/today|tomorrow|tonight|instead|swap|replace|switch|add |log |move|twice|after|before|every day|how many|two days|in a row|with (cardio|weights)|النهارده|بكره|بدل|اضيف|ضيف|سجل|كل يوم|يومين|ورا بعض|امرن|مرتين|كام مره|قبل|بعد/;
 /* "Why am I stuck?": what it reasons about (engine/reason.js), the lifts or the scale. */
 var WHYQ=/((why|how come|whats wrong|reason).*(stuck|no progress|not (progressing|improving|getting (stronger|anywhere)|losing|dropping|moving|going (up|down))|stopped|plateau|isnt (moving|going|dropping)|arent (going|moving)))|^(im |i am )?stuck( again)?$|(ليه|ليش|لماذا|ايه سبب).*(ثابت|واقف|وقف|مش بيزيد|مش بيتحرك|مش بينزل|مش بخس|مش بتقدم|مفيش تقدم|مبيزيدش|مبينزلش)/,
   WHYSC=/weight(?!s)|scale|losing|kilo|\bkg\b|\bfat\b|وزني|الميزان|بخس|بينزل|مبينزلش/;

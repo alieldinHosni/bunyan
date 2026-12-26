@@ -1,3 +1,24 @@
+# BUNYAN 4.40 — the coach reasons — 26 December 2026
+
+The owner: "combine multiple facts together to come up or conclude a new fact … give it as much probability as
+possible, and train it how to take the right and accurate decision"; and later "always consult the other models".
+- engine/reason.js: why the lifts have stopped, and why the scale does not move. Facts from separate places in the
+  log (effort, feel, sleep, food, protein, scale, waist, attendance, sets, cardio, steps, soreness, stress, their own
+  answers) are weighed as odds for fourteen causes and "something else". It concludes only with a cause well ahead AND
+  two facts from different places, or one strong fact with three other causes checked and ruled out. Else it asks
+  the one question that leaves the least doubt, or stays quiet. THE WEIGHTS ARE OURS; the directions are the book's.
+- Shown with every fact it came from, how sure, what would change its mind, and that it is its own reasoning. "That's
+  not it" counts against that cause for six weeks; answers are kept four (S.reason).
+- engine/cando.js: "can I do this one?" for any exercise and any body: what it asks (lands, loads the back, strains
+  the stomach wall, lies flat) × what they told us, chained, by the same rules the plan is built with.
+- Tested on made-up people whose real cause is known, with parts of their log missing: right 156 of 156 times it
+  concluded, 453 of 456 on people it was not tuned on; nothing said of those with nothing wrong (1 of 60). Real logs are
+  messier than these. 13,146 pairs of body and exercise: never a yes to what is ruled out.
+- Read by three other models before release; nine wrong answers they found are tests now: a planned cut read as too
+  little food, half a day logged read as hunger, one centimetre of tape read as muscle, a rising lift called stuck,
+  stress ticked months ago, a rotating program read as missed days, sport and running never looked at, "eat less"
+  beside "change nothing", and "it is all logged" taken as proof of a slow body.
+
 # BUNYAN 4.39 — the exercise page — 26 December 2026
 
 The owner: "Enhance and redesign this page as we did to the progress pages, coach, and workout page."

@@ -137,14 +137,15 @@ function lifted(){return (S.sessions||[]).filter(function(s){return (s.entries||
 function stuckLifts(name){
   var l={};coachAll().forEach(function(x){if(x.name&&/^(stall|falling|fatigue|deload)$/.test(x.kind))l[x.name]=x.kind;});
   if(name)l[name]=l[name]||"asked";return l;}
-function trendOf(n){return e1rmTrend(lifted(),n,INFO,{today:today()}).direction;}
+/* Going up, stopped (the app's own measure: three weeks flat, or two down), or too soon to say. */
+function trendOf(n){var x=e1rmTrend(lifted(),n,INFO,{today:today()});return x.direction==="insufficient"?"":x.flatWeeks>=3?"flat":x.fallingWeeks>=2?"falling":"rising";}
 function liftFacts(name){
   var out=[],now=today(),p=S.profile||{},ss=lifted(),stuck=stuckLifts(name),bad=Object.keys(stuck),pf=programFacts();
   var from28=addDays(now,-28),rec=ss.filter(function(s){return s.date>from28&&s.date<=now;});
   /* One lift or all of them: a cause of the whole body shows everywhere. */
   var up=pf.mains.filter(function(n){return bad.indexOf(n)<0&&e1rmTrend(ss,n,INFO,{today:now}).direction==="rising";});
   if(bad.length>=2&&!up.length)out.push({id:"all",src:"symptom",say:fill(t("It is not one lift: {n} of them have stopped at the same time."),{n:bad.length}),w:{fatigue:.7,sleep:.7,underfed:.7,protein:.6,missed:.5,stress:.5,few:.3,easy:.3,local:-2.8}});
-  else if(bad.length===1&&up.length>=2)out.push({id:"one",src:"others",say:fill(t("Only {x} has stopped; {n} other lifts are still going up."),{x:exName(bad[0]),n:up.length}),w:{local:2.6,sleep:-1.1,underfed:-1.1,fatigue:-.8,missed:-1,protein:-.9,stress:-.9}});
+  else if(bad.length===1&&up.length>=(pf.mains.length>2?2:1))out.push({id:"one",src:"others",say:fill(t("Only {x} has stopped; {n} other lifts are still going up."),{x:exName(bad[0]),n:up.length}),w:{local:2.6,sleep:-1.1,underfed:-1.1,fatigue:-.8,missed:-1,protein:-.9,stress:-.9}});
   /* The same weight, harder. */
   var ft=fatigued(ss,INFO,{today:now}).filter(function(f){return !isActivity(f.name);});
   if(ft.length)out.push({id:"harder",src:"effort",say:fill(t("The same weight on {x} feels harder than it did (RPE {a}, now {b})."),{x:exName(ft[0].name),a:ft[0].from,b:ft[0].to}),w:{fatigue:1.6,sleep:.8,underfed:.5,easy:-2}});
@@ -165,7 +166,7 @@ function liftFacts(name){
   /* A program that rotates is trained as many days as they said, not once a day. */
   if(!wkly)plan=Math.min(plan,num(p.days)||plan);
   if(wk>=3&&plan){var did=ss.filter(function(s){return s.date>addDays(now,-7*wk);}).length,need=plan*wk;
-    if(did<need*.7)out.push({id:"missed",src:"log",say:fill(t("You did {a} of the {b} workouts planned in the last {n} weeks."),{a:did,b:need,n:wk}),w:{missed:3,fatigue:-1.2}});
+    if(did<need*.7)out.push({id:"missed",src:"log",say:fill(t("You did {a} of the {b} workouts planned in the last {n} weeks."),{a:did,b:need,n:wk}),w:{missed:did<need*.5?3.2:2,fatigue:-1.2}});
     else if(did>=need*.88)out.push({id:"kept",src:"log",say:t("You did nearly every workout planned."),w:{missed:-3.2,fatigue:.4}});}
   /* The work the muscle gets, against the range for the goal. */
   var main=name||bad[0],rg=rangeFor(statusOf(p),goalOf(p.goal).train),W=sp?weeklySets(sp):{};
@@ -176,7 +177,7 @@ function liftFacts(name){
     else out.push({id:"sets-ok",src:"plan",say:fill(t("{m} gets enough sets a week."),{m:tm(m).trim()}),w:{few:-2.8}});}
   /* More running, matches or cardio than they are used to. */
   var act=function(a,b){return (S.sessions||[]).filter(function(s){var g=gap(s.date,now);return g>=a&&g<b;}).reduce(function(m,s){return m+(s.entries||[]).reduce(function(q,e){return q+(isActivity(e.name)?(e.sets||[]).reduce(function(z,x){return z+num(x.min)*(num(x.rpe)||6)/6;},0):0);},0);},0);},c1=act(0,14)/2,c0=act(14,42)/4;
-  if(c1>=90&&c1>=c0*1.5&&c1-c0>=60)out.push({id:"sport",src:"cardio",say:fill(t("About {a} minutes of cardio and sport a week lately, up from {b}."),{a:Math.round(c1/5)*5,b:Math.round(c0/5)*5}),w:{sport:3,fatigue:.6,underfed:.5}});
+  if(c1>=90&&c1>=c0*1.5&&c1-c0>=60)out.push({id:"sport",src:"cardio",say:fill(t("About {a} minutes of cardio and sport a week lately, up from {b}."),{a:Math.round(c1/5)*5,b:Math.round(c0/5)*5}),w:{sport:3.7,fatigue:.2,underfed:.3}});
   else if(c1<60)out.push({id:"sport-low",src:"cardio",say:t("You do little cardio or sport."),w:{sport:-2.5}});
   /* No lighter week for a long time, with every week trained. */
   var easyWk=ss.filter(function(s){return s.block&&s.block.light;}).map(function(s){return s.date;}).concat(S.deload&&S.deload.last?[S.deload.last]:[]).sort().pop()||first,
@@ -195,7 +196,7 @@ function scaleFacts(){
   var out=[],now=today(),tr=weightTrend(),td=tdee(),g=S.goals||{};if(!tr||!td)return {facts:out,tr:tr};
   var f=foodDays(14),n=f.length,av=n?mean(f.map(function(x){return x.k;})):0;
   if(n>=3&&n<=10)out.push({id:"holes",src:"log",say:fill(t("You logged food on {n} of the last 14 days."),{n:n}),w:{unlogged:2.3,over:.3}});
-  else if(n>=13)out.push({id:"whole",src:"log",say:t("You logged food nearly every day."),w:{unlogged:-1}});
+  else if(n>=13)out.push({id:"whole",src:"log",say:t("You logged food nearly every day."),w:{unlogged:-1,over:.6}});
   if(n>=6){
     var tg=num(g.kcal);
     if(tg&&av>tg*1.08)out.push({id:"above",src:"food",say:fill(t("On the days you log, you eat about {a} kcal; your target is {b}."),{a:fmtN(Math.round(av/10)*10),b:fmtN(tg)}),w:{over:3.4,unlogged:-.4}});

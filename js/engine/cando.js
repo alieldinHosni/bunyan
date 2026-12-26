@@ -36,6 +36,7 @@ function canDo(name){
     no(bs?"later":"no",[t("It lands hard."),bs?since:pel?t("You said there is leaking, or heaviness below."):ispreg(p)?t("You are pregnant."):t("You ticked a health condition that rules out jumps."),
       bs?t(bs==="jump"?"The six checks before running are not all passed yet.":"Landing waits until 12 weeks, with no leaking, heaviness or pain."):""]);}
   if(L.indexOf("floor")>=0&&avoids(name,["floor"])){doc=true;no("no",[t("It is done lying on your back or front."),ispreg(p)?t("You are past the first 12 weeks of pregnancy, when lying down can lower the blood flow."):t("Your health answers rule out lying flat to train.")]);}
+  if(L.indexOf("preg")>=0&&avoids(name,["preg"])){doc=true;no("no",[t("It pushes the hips apart or together under load."),t("You are past the first 12 weeks of pregnancy.")]);}
   if((S.skip||[]).indexOf(name)>=0&&ans==="yes")no("care",[t("You asked me to leave it out of your plans.")]);
   var gear=false;if(S.gear&&!usable(name,S.gear)){gear=true;if(ans==="yes")no("care",[t("It needs equipment you told me you don't have.")]);}
   if(ans==="yes"&&R&&R.screen){doc=true;ans="care";chain.push(t("You ticked a health question, so your doctor clears you for hard training first."),t("Until then: light, with four reps or more left in every set."));}

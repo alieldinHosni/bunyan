@@ -4345,6 +4345,24 @@ if(!("Until your doctor or midwife says yes: pelvic floor squeezes and walking o
 if(!("Stop and call your doctor if you bleed, leak fluid, feel dizzy, have contractions, chest pain or a swollen calf, or the baby moves less." in AR))AR["Stop and call your doctor if you bleed, leak fluid, feel dizzy, have contractions, chest pain or a swollen calf, or the baby moves less."]="توقفي واتصلي بطبيبك عند حدوث نزيف أو نزول سائل أو دوار أو انقباضات أو ألم في الصدر أو تورم في السمانة، أو إن قلّت حركة الجنين.";
 if(!("Your scar: nothing resting on it and no bar across your hips. If it is red, open, wet or more painful, see your doctor." in AR))AR["Your scar: nothing resting on it and no bar across your hips. If it is red, open, wet or more painful, see your doctor."]="جرح القيصرية: لا شيء يستند عليه ولا بار فوق الحوض. إن احمرّ أو انفتح أو أصبح رطبًا أو زاد ألمه، راجعي طبيبك.";
 if(!("No jumps, and no sport with contact or a risk of falling." in AR))AR["No jumps, and no sport with contact or a risk of falling."]="لا قفز ولا رياضة فيها احتكاك أو احتمال سقوط.";
+/* And the rest of it. */
+if(!("You are eating under what you burn on purpose, and keeping to it." in AR))AR["You are eating under what you burn on purpose, and keeping to it."]="تأكل أقل مما تحرق عن قصد، وتلتزم بذلك.";
+if(!("About {a} minutes of cardio and sport a week lately, up from {b}." in AR))AR["About {a} minutes of cardio and sport a week lately, up from {b}."]="نحو {a} دقيقة كارديو ورياضة أسبوعيًا مؤخرًا، بعد أن كانت {b}.";
+if(!("You do little cardio or sport." in AR))AR["You do little cardio or sport."]="تمارس القليل من الكارديو أو الرياضة.";
+if(!("Your waist is {n} cm smaller, and you train." in AR))AR["Your waist is {n} cm smaller, and you train."]="نقص محيط خصرك {n} سم، وأنت تتدرب.";
+if(!("You trained {n} times in four weeks." in AR))AR["You trained {n} times in four weeks."]="تدربت {n} مرات في أربعة أسابيع.";
+if(!("Your waist is {n} cm bigger." in AR))AR["Your waist is {n} cm bigger."]="زاد محيط خصرك {n} سم.";
+if(!("Holding your weights on a cut is a win. Keep them heavy, keep your protein up, and slow the loss a little if they keep falling." in AR))AR["Holding your weights on a cut is a win. Keep them heavy, keep your protein up, and slow the loss a little if they keep falling."]="الحفاظ على أوزانك أثناء التنشيف مكسب. أبقها ثقيلة وحافظ على البروتين، وأبطئ النزول قليلًا إن استمرت في الانخفاض.";
+if(!("If they stay down two weeks after you eat to maintenance again, it was not that." in AR))AR["If they stay down two weeks after you eat to maintenance again, it was not that."]="إن بقيت منخفضة بعد أسبوعين من العودة إلى سعرات الثبات، فليس هذا هو السبب.";
+if(!("Your legs and your recovery are shared. Put hard cardio on other days than hard lifting, or bring it back a little." in AR))AR["Your legs and your recovery are shared. Put hard cardio on other days than hard lifting, or bring it back a little."]="ساقاك وتعافيك مشتركان بين الاثنين. ضع الكارديو الشاق في غير أيام الرفع الشاق، أو قلله قليلًا.";
+if(!("If two weeks with less of it change nothing, it was not that." in AR))AR["If two weeks with less of it change nothing, it was not that."]="إن لم يغيّر أسبوعان بقدر أقل منه شيئًا، فليس هذا هو السبب.";
+if(!("It pushes the hips apart or together under load." in AR))AR["It pushes the hips apart or together under load."]="يدفع الوركين للتباعد أو التقارب تحت الحمل.";
+if(!("You are past the first 12 weeks of pregnancy." in AR))AR["You are past the first 12 weeks of pregnancy."]="تجاوزتِ أول 12 أسبوعًا من الحمل.";
+if(!("{x} is still going up: it is not stuck." in AR))AR["{x} is still going up: it is not stuck."]="{x} ما زال يتقدم: ليس متوقفًا.";
+if(!("the cut you chose" in AR))AR["the cut you chose"]="التنشيف الذي اخترته";
+if(!("the extra cardio and sport" in AR))AR["the extra cardio and sport"]="الكارديو والرياضة الزائدان";
+if(!("your cut" in AR))AR["your cut"]="التنشيف";
+if(!("cardio and sport" in AR))AR["cardio and sport"]="الكارديو والرياضة";
 if(!("Partly" in AR))AR["Partly"]="جزئيًا";
 if(!("Yes" in AR))AR["Yes"]="نعم";
 if(!("No" in AR))AR["No"]="لا";

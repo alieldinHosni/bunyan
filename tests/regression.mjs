@@ -3283,6 +3283,28 @@ await test("An exercise's page (4.39, owner 26 Dec): its name stays in the bar a
   const sc=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),t=b.querySelector(".exd-t");b.scrollTop=500;await new Promise(r=>setTimeout(r,200));const r=t.getBoundingClientRect(),h=b.querySelector(".sheethead"),e=document.elementFromPoint(r.left+5,r.top+r.height/2);return [r.top>=b.getBoundingClientRect().top,h.contains(e),getComputedStyle(h).backgroundColor!=="rgba(0, 0, 0, 0)"];});
   eq(sc,[true,true,true],"scrolled: the name still there, nothing showing through it");
 });
+await test("The coach reasons (4.40, owner 26 Dec): stopped lifts and short nights in the log become one card with the facts it came from; That's not it and Undo; asked in the chat, the same; can I do this one, for this body",async page=>{
+  const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+  await page.evaluate(async iso0=>{const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js"),F=await import("/js/engine/formulas.js"),R=await import("/js/ui/render.js");
+    const D=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+    S.prefs.lang="en";S.programs=[];S.activeProgram=null;S.block=null;S.deload=null;Object.assign(S.profile,{sex:"m",age:30,height:180,weight:82,goal:"gain",goals2:[],level:"some",days:3,mins:60,limits:[],health:[],conds:[],stress:"normal",assessedAt:D(70),activity:1.5});
+    P.buildPlan();S.goals=Object.assign(S.goals,F.macroTargets());S.sessions=[];S.body=[];S.days={};S.progSince={id:S.activeProgram,date:D(70)};
+    const days=st.split().days.filter(d=>d.ex.length);let i=0;
+    for(let n=70;n>=1;n--){if((70-n)%7<6&&(70-n)%7%2===0){const d=days[i++%days.length],wk=Math.min(5,Math.floor((70-n)/7));S.sessions.push({id:"s"+n,date:D(n),dayId:d.id,dayName:d.name,activeMs:36e5,entries:d.ex.map((e,x)=>({name:e.name,muscle:e.muscle,sets:[1,2,3].map(()=>({w:40+x*5+wk*2.5,r:8,rpe:8}))}))});}
+      if(n%3===0)S.body.push({date:D(n),weight:82});if(n<=14)S.days[D(n)]={sleep:5.4,meals:{Lunch:{items:[{n:"x",kcal:S.goals.kcal/2,p:S.goals.p/2,c:1,f:1}]},Dinner:{items:[{n:"y",kcal:S.goals.kcal/2,p:S.goals.p/2,c:1,f:1}]}}};}
+    const V=(await import("/js/ui/view.js")).V;V.assess=false;V.tab="coach";R.render();},iso(0));await pause(page,500);
+  const card=()=>page.evaluate(()=>{const e=document.querySelector('[data-k="pc:why-lifts"]');return e?[e.querySelector("h3").textContent,e.querySelectorAll(".pcf-ch li").length,/not a rule from the book/.test(e.textContent)]:null;});
+  const c=await card();eq([c&&c[0],c&&c[1]>=2,c&&c[2]],["I think it is your sleep",true,true],"what it concludes, from what, and whose reasoning it is: "+JSON.stringify(c));
+  const say=q=>page.evaluate(async q=>{const C=await import("/js/ui/views/chat.js");const m=C.ask(q);return [m.id,JSON.stringify(m.b)];},q);
+  const w=await say("why am I stuck?");eq([w[0],/your sleep/.test(w[1]),/5\.4 hours/.test(w[1])],["plateau",true,true],"asked, the same answer with its facts: "+w[1].slice(0,200));
+  await page.evaluate(()=>document.querySelector('[data-notit]').click());await pause(page,400);
+  eq((await card()||[])[0]==="I think it is your sleep",false,"told it is not that, it stops");
+  await page.evaluate(()=>{const u=[...document.querySelectorAll(".toast button")].find(b=>/Undo/.test(b.textContent));if(u)u.click();});await pause(page,400);
+  eq((await card()||[])[0],"I think it is your sleep","Undo: back");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.profile.limits=["knee"];});
+  const j=await say("can I do box jumps?");eq([j[0],/leave/.test(j[1]),/knees are sore/.test(j[1])],["cando",true,true],"a sore knee and a jump, put together");
+  eq((await say("can I do push ups?"))[1].includes("Yes"),true,"and a plain yes where nothing is in the way");
+});
 await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman and no man, one of the three at a time; a birth asks its date and what is right; the week built is safe for it, moves on by the weeks, and the coach has the answers",async page=>{
   const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   const at=()=>page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;return A.STEPS[V.asd.step];});
