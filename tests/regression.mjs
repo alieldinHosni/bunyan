@@ -2769,7 +2769,7 @@ await test("Warm-up: shown before the first exercise; ticks and a hold timer; St
 await test("Squat check: what was ticked opens every warm-up with roll, stretch and wake-up work for it, in the book's order; nothing on the floor with high blood pressure",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.profile.faults=["ohsa_knees_in","ohsa_low_back_arch"];(await import("/js/state.js")).saveDB();});
   await startWorkout(page);
-  const names=()=>page.$$eval('.fw-mv[data-k^="wf"] .fw-mt span',a=>a.map(e=>e.textContent));
+  const names=()=>page.$$eval('.fw-mv[data-k^="wf"] .fw-mn span',a=>a.map(e=>e.textContent));
   const rows=await names();
   if(!rows.length)throw new Error("no corrective work");
   const kinds=await ev(page,'(async()=>(await import("/js/ui/views/warmup.js")).warmOf(S.active).fix.map(d=>({roll:"Roll",stretch:"Stretch",wake:"Wake up"})[d.kind]))()');
@@ -2783,11 +2783,17 @@ await test("Squat check: what was ticked opens every warm-up with roll, stretch 
   const fl=await names();
   eq(fl.some(n=>/SMR|Rolling|Bridge|Dead Bug|Child/i.test(n)),false,"nothing lying down: "+JSON.stringify(fl));
 },{prefs:{nowarm:false}});
-await test("Warm-up, quicker: a tap on the name ticks it and nothing moves; how to do each is behind the figures and its count; the lighter sets are the lift's first circles, filled in",async page=>{
+await test("Warm-up, quicker: the circle ticks a move and nothing moves, the name opens how to do it (owner, 26 Dec); every move is behind the figures too; the lighter sets are the lift's first circles, filled in",async page=>{
   await startWorkout(page);
   const first=await page.$$eval('.fw-mt',a=>a[0].dataset.wutick),y=()=>page.$$eval('.fw-mv',a=>a.map(e=>Math.round(e.getBoundingClientRect().top)));
-  const y0=await y();await page.tap('.fw-mt[data-wutick="'+first+'"] span');await pause(page);
-  eq([await ev(page,"!!S.active.wuDone["+JSON.stringify(first)+"]"),await y()],[true,y0],"tapping the name ticks it, in place");
+  const y0=await y(),done=()=>ev(page,"!!(S.active.wuDone||{})["+JSON.stringify(first)+"]");
+  await page.evaluate(()=>{window.__row=document.querySelector(".fw-mv");});
+  await page.tap('.fw-mt[data-wutick="'+first+'"]');await pause(page);
+  eq([await done(),await y(),await page.evaluate(()=>window.__row===document.querySelector(".fw-mv")&&window.__row.classList.contains("did"))],[true,y0,true],"the circle ticks it, in place, the page not drawn again");
+  await page.tap('.fw-mn[data-exdetail="'+first+'"]');await page.waitForSelector('#sheet .x',{timeout:10000});await pause(page,500);
+  eq([await ev(page,"V.sheet"),await done()],["exdetail",true],"the name opens how to do it, and ticks nothing");
+  await page.tap('#sheet .x');await pause(page,500);
+  await page.tap('.fw-mt[data-wutick="'+first+'"]');await pause(page);eq(await done(),false,"the circle again takes the tick off");
   if(!(await page.$('.fw-md[data-exdetail]')))throw new Error("no way to how it is done");
   eq(await page.$eval('.fw-skip',b=>[b.textContent,b.getAttribute("aria-label")]),["Skip","Skip warm-up"],"says what it skips");
   await page.tap('.fw-body');await pause(page,450);
@@ -9552,6 +9558,10 @@ await test("Warm-up: the figures, the pulse, the moves and Start, all in view; n
   const r=await page.evaluate(()=>{const f=document.querySelector(".fw-foot .log").getBoundingClientRect(),m=[...document.querySelectorAll(".fw-mv")];
     return [document.querySelectorAll(".fw-body svg").length,!!document.querySelector(".fw-pulse"),m.length>2,document.querySelectorAll(".wu img").length,m[m.length-1].getBoundingClientRect().bottom<=f.top,f.bottom<innerHeight];});
   eq(r,[2,true,true,0,true,true]);
+  /* The drawing and the title open the same page (owner, 26 Dec), and the play button keeps its own tap. */
+  const seen=[];for(const s of [".fw-body",".fw-wu .fw-nb"]){await page.tap(s);await pause(page,500);seen.push(await page.$eval("#sheet",e=>e.textContent.trim().slice(0,400)));await page.tap("#sheet .x");await pause(page,500);}
+  eq([seen[0].length>50,seen[0]===seen[1]],[true,true],"the same page");
+  eq(await page.evaluate(()=>{const b=document.querySelector(".fw-pb").getBoundingClientRect();return !!document.elementFromPoint(b.left+b.width/2,b.top+3).closest(".fw-pb");}),true,"the pulse timer is not covered");
 });
 /* ---- Phase 1 of the visual audit ---- */
 /* WP-3: last time moved off the set card into the set list, as the faint value of each row

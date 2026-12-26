@@ -235,7 +235,10 @@ function register(){
   key("wuopen",function(){if(S.active){S.active.warm="open";closeSheet();window.scrollTo(0,0);}return;});
   has("wutick",function(D){var wa=S.active;if(wa){wa.wuDone=wa.wuDone||{};
     var on=!wa.wuDone[D.wutick];
-    if(on)wa.wuDone[D.wutick]=1;else delete wa.wuDone[D.wutick];saveDB();render();
+    if(on)wa.wuDone[D.wutick]=1;else delete wa.wuDone[D.wutick];saveDB();
+    /* That line only: the rest of the page stays as it is, and the tick is drawn in. */
+    document.querySelectorAll(".fw-mt[data-wutick]").forEach(function(b){if(b.dataset.wutick!==D.wutick)return;
+      b.setAttribute("aria-pressed",on?"true":"false");b.parentNode.classList.toggle("did",on);});
     }
     return;});
   has("cdtick",function(D){V.cdDone=V.cdDone||{};

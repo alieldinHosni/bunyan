@@ -12,6 +12,7 @@ import {t, tm} from "../../i18n/dict.js";
 import {exName} from "../../i18n/exnames.js";
 import {barKg, recommend} from "../../engine/formulas.js";
 import {cooldownFor, warmupFor} from "../../engine/warmup.js";
+import {loadInstructions} from "../../data/exercises.js";
 import {S, travelGear} from "../../state.js";
 import {fmtW} from "../../units.js";
 import {esc, num} from "../../util.js";
@@ -100,12 +101,13 @@ var PULSE={
   run:"Walk briskly, then jog easily. Breathing harder, still able to talk.",
   walk:"Walk, easy at first, then brisk. Breathing harder, still able to talk."};
 
-/* One move of the warm-up, a line: a tap anywhere on it ticks it (owner, 27 Oct: not a small
-   circle to hunt for); at its end how many, or, when it is held, its timer. */
+/* One move of the warm-up, a line: its circle ticks it, its name opens how to do it (owner, 26 Dec; until then the whole
+   line ticked); at its end how many, or, when it is held, its timer. The circle's tap is as tall as the line and reaches the
+   name, so it is not a small one to hunt for. */
 function move(key,d,done){
   var hs=d.sec?holdState(key):null,nm=exName(d.name);
-  return '<div class="fw-mv'+(done?' did':'')+'" data-k="'+key+'"><button class="fw-mt" data-wutick="'+esc(d.name)+'" aria-pressed="'+(done?"true":"false")+'">'
-   +'<i aria-hidden="true">'+(done?TICK:'')+'</i><span>'+esc(nm)+'</span></button>'
+  return '<div class="fw-mv'+(done?' did':'')+'" data-k="'+key+'"><button class="fw-mt" data-wutick="'+esc(d.name)+'" aria-pressed="'+(done?"true":"false")+'" aria-label="'+esc(t("Done")+": "+nm)+'">'
+   +'<i aria-hidden="true">'+TICK+'</i></button><button class="fw-mn" data-exdetail="'+esc(d.name)+'" aria-label="'+esc(nm+". "+t("How to do it"))+'"><span>'+esc(nm)+'</span></button>'
    +(d.sec?'<button class="fw-md hold'+(hs?' timing':'')+'" data-hold="'+key+'" data-secs="'+d.sec+'" data-side="'+(d.side?1:0)+'" data-holdn="'+esc(d.name)+'" data-holdt="'+key+'" aria-label="'
       +esc(t(hs?"Stop the timer":"Start the timer")+": "+nm)+'"><span class="hold-l">'+esc(holdLabel(key,d.sec))+'</span>'+(d.side&&!hs?'<span class="fw-x2"> × 2</span>':'')+'</button>'
      :'<button class="fw-md" data-exdetail="'+esc(d.name)+'" aria-label="'+esc(d.n+" "+(d.side?t("/ side"):t("reps"))+". "+t("How to do it")+": "+nm)+'"><bdi class="num" dir="ltr">'+d.n+(d.side?" × 2":"")+'</bdi></button>')+'</div>';}
@@ -114,14 +116,19 @@ function movesOf(w){return (w.fix||[]).concat(w.own?[]:w.drills);}
    figure, front and back, the pulse with its clock, the moves, Start. The lighter sets that
    lead to the first lift are its first circles once the workout starts (W). How to do each
    move, and why, is behind the figures (wuSheet). */
+/* The steps of every exercise are one file: fetched while the page is looked at, so the first name tapped opens at once. */
+var FETCHED=false;
+function fetchSteps(){if(FETCHED)return;FETCHED=true;setTimeout(function(){loadInstructions(function(){});},400);}
 function vWarm(a){
+  fetchSteps();
   var w=warmOf(a);
   if(!w)return "";
   var done=a.wuDone||{},pk="wp",phs=holdState(pk),lit={},secs=w.pulse.min*60,fx=(w.fix||[]).length;
   w.focus.forEach(function(m){lit[m]="p";});
   var h='<section class="wu fw-pane fw-wu"><button class="fw-body" data-sheet="fwwarm" aria-label="'+esc(t("How to do it")+". "+t("About {n} min").replace("{n}",w.min))+'">'
    +bodyView(lit,"f","","","fw-b")+bodyView(lit,"b","","","fw-b")+'</button>'
-   +'<h1 class="fw-n">'+t("Warm-up")+'</h1>'
+   /* The name opens what the figure opens, as on an exercise (owner, 26 Dec). */
+   +'<h1 class="fw-n"><button class="fw-nb" data-sheet="fwwarm">'+t("Warm-up")+'</button></h1>'
    +'<div class="fw-pulse'+(done[pk]?' did':'')+'" data-k="wp"><button class="fw-pb'+(phs?' timing':'')+'" data-hold="'+pk+'" data-secs="'+secs+'" data-side="0" data-holdn="'+pk+'" data-holdt="'+pk+'"'
    +(phs?' style="--p:'+phs.p.toFixed(3)+'"':'')+' aria-label="'+esc(t(phs?"Stop the timer":"Start the timer")+": "+t("Raise your pulse"))+'"><i aria-hidden="true">'+(done[pk]?TICK:PLAY)+STOPI+'</i>'
    +'<span class="hold-l num" dir="ltr">'+esc(holdLabel(pk,secs))+'</span></button>'

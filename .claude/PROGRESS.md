@@ -18,8 +18,9 @@ question, the chat should be able to execute them and answer then easily, consul
   of saying a danger; the rules caught 84 (58%), the two together 132 (92%), with 1 false alarm in 60 harmless look-alikes and
   none in 468 everyday questions. Trained by tools/brain/train.mjs --risk from risk.tsv; hold_risk.tsv is only measured on.
 - Fixed: "your best yet" on a weight lifted before; "موزة" is a banana, not beef shank.
-- Judged by other models on messages never trained on. Sealed set of 160: 25% good before, 51% after (before this release's
-  last fixes). A new set of 120 written blind: 57%. Weak still: objections and added facts after an answer, two requests in one
+- Warm-up (owner): the title opens the same page as the drawing; a move's circle ticks it, on that line only, and its name opens how
+  to do it. The steps file is fetched when the page opens, so the first one is not waited for.
+- Judged by other models on messages never trained on. Sealed set of 160: 25% good before, 52% after. A new set of 120 written blind: 57%. Weak still: objections and added facts after an answer, two requests in one
   message, dialect idioms.
 
 # BUNYAN 4.46 — the rest day, and the last food photos — 26 December 2026
