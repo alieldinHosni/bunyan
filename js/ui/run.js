@@ -7,8 +7,8 @@
    saves it as that activity, the same kind of entry the logger makes.
 
    Free and offline: the distance comes from the phone's own GPS (the Geolocation API), and the
-   route is drawn from those points, on nothing: a map would need a service, and a drawn one
-   was not where the person was. The arithmetic is js/engine/run.js's.
+   route is drawn from those points, on the real streets where there is internet or they were
+   seen before (js/ui/streetmap.js), alone where not. The arithmetic is js/engine/run.js's.
 
    The honest limits, said on the screen: a phone stops reporting its position to a web
    app when the screen is off or the app is in the background, so the screen is kept
@@ -24,7 +24,6 @@ import {t} from "../i18n/dict.js";
 import {addFix, isStanding, kmMarks, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routeFit, routePath, routeXY, speedNow, speedOf, splitsOf, thin} from "../engine/run.js";
 import {actIcon, actInfo, outdoorOf} from "../data/activities.js";
 import {outdoorName} from "../i18n/exnames.js";
-import {streets} from "./streetmap.js";
 import {lastWeight} from "../engine/formulas.js";
 import {S, saveDB} from "../state.js";
 import {esc, fmtN, today} from "../util.js";
@@ -129,7 +128,7 @@ function statusOf(r,now){
 function vRun(){
   var r=S.run,o=cfg(r),act=actOf(r),going=r.since!=null,now=Date.now(),ms=movingMs(r,now),spd=o.read==="speed",st=statusOf(r,now);
   var fig=function(id,v,w){return '<div class="run-c"><b class="num" id="'+id+'" dir="ltr">'+v+'</b><span>'+esc(t(w))+'</span></div>';};
-  return '<div class="run'+(going?'':' paused')+(r.pts.length?' has':'')+'" data-act="'+esc(act)+'">'
+  return '<div class="run'+(going?'':' paused')+(r.pts.length?' has':'')+(mapped===r.started&&S.prefs.maps!==false?' mapped':'')+'" data-act="'+esc(act)+'">'
    +'<div class="run-top"><button class="run-x" data-run="leave" aria-label="'+esc(t("End or leave"))+'">'
    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
    +'<h1 class="run-h">'+esc(outdoorName(act,true))+'</h1>'
@@ -164,7 +163,11 @@ function mss(ms){var s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3
    start ringed, where you are now a dot with a ring that breathes. */
 function mapSvg(r){
   var d=routePath(r.pts,W,H,PAD),ends=endsOf(r.pts);
-  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><g class="sm" id="runMap"></g>'
+  /* The streets on a layer of their own: the dot breathes on every frame, and in one drawing
+     with them it had the whole map painted again each time. data-b: a redraw leaves it be
+     (js/ui/patch.js). */
+  return '<svg class="run-ms" data-b="run'+r.started+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><g class="sm" id="runMap"></g></svg>'
+   +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'
    +'<path class="rt-glow" id="runRouteG" d="'+d+'"/><path class="rt" id="runRoute" d="'+d+'"/>'
    +'<g id="runKm">'+kmSvg(r.pts)+'</g>'
    +'<circle class="st" id="runStart" r="6" cx="'+(ends?ends[0]:-20)+'" cy="'+(ends?ends[1]:-20)+'"/>'
@@ -206,10 +209,21 @@ function paintRoute(){
 /* The streets under it (js/ui/streetmap.js), after the screen is drawn and as the route grows. */
 function paintMap(){
   var r=S.run,g=document.getElementById("runMap");if(!r||!g)return;
-  streets(g,r.pts,W,H,PAD,.55).then(function(on){var e=g.closest(".run");if(e&&on)e.classList.add("mapped");});}
+  if(!r.pts.length||S.prefs.maps===false)return;
+  streets(g,r.pts,W,H,PAD,.55,function(on){var e=g.closest(".run");if(e&&on){mapped=r.started;e.classList.add("mapped");}});}
+/* Training's last run: the same streets behind its small route (views/train.js lastRunCard). */
+function paintCardMap(){
+  var g=document.querySelector("#app:not(.stillcopy) .trun-map .sm");if(!g||S.prefs.maps===false)return;
+  var pts;try{pts=JSON.parse(g.getAttribute("data-rt"));}catch(e){return;}
+  streets(g,pts,120,80,10,.2,null,true);}
+/* The map's code is asked for when there is a route to put it under, not at every start. */
+var mapped=0,SM=null;
+function streets(g,pts,w,h,pad,over,done,bare){
+  if(!SM)SM=import("./streetmap.js");
+  SM.then(function(m){return m.streets(g,pts,w,h,pad,over,bare);}).then(function(on){if(done)done(on);}).catch(function(){SM=null;});}
 function paintGps(){
   var el=document.getElementById("runGps");if(!el||!S.run)return;
   el.className="run-gps "+(S.run.gps||"wait");el.innerHTML=gpsHtml(S.run);}
 function gpsHtml(r){return '<span class="vh">'+esc(gpsWord(r.gps))+'</span><i aria-hidden="true">GPS</i>';}
 
-export {discardRun, ensureRunWatch, finishRun, paintRun, pauseIt, resumeIt, startRun, vRun};
+export {discardRun, ensureRunWatch, finishRun, paintCardMap, paintRun, pauseIt, resumeIt, startRun, vRun};

@@ -162,7 +162,7 @@ function register(){
     var o=Object.assign({},S.prefs.simpleOn||{});o[D.sfeat]=!o[D.sfeat];S.prefs.simpleOn=o;
     if(D.sfeat==="blocks"&&!o.blocks)delete S.block;
     saveDB();render();return;});
-  key("toggle",function(D){S.prefs[D.toggle]=!S.prefs[D.toggle];
+  key("toggle",function(D){S.prefs[D.toggle]=D.toggle==="maps"?S.prefs.maps===false:!S.prefs[D.toggle];
     if(D.toggle==="anim")document.body.classList.toggle("noanim",S.prefs.anim===false);
     if(D.toggle==="awake")keepAwake(S.prefs.awake&&!!S.active);
     /* Turned off, the block is forgotten: turned on again, the next workout starts a

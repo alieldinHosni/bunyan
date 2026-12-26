@@ -165,7 +165,6 @@
 <link rel="modulepreload" href="./js/engine/coverage.js">
 <link rel="modulepreload" href="./js/engine/text.js">
 <link rel="modulepreload" href="./js/engine/run.js">
-<link rel="modulepreload" href="./js/ui/runmap.js">
 <link rel="modulepreload" href="./js/ui/views/home.js">
 <link rel="modulepreload" href="./js/engine/energy.js">
 <link rel="modulepreload" href="./js/ui/bodyneeds.js">
@@ -521,42 +520,36 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
   --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-  --map-water:rgba(101,149,215,.20); --map-park:rgba(101,149,215,.08);
 }
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
   --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
   --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-  --map-water:rgba(62,111,175,.20); --map-park:rgba(62,111,175,.08);
 }
 [data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
   --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
   --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-  --map-water:rgba(217,16,45,.20); --map-park:rgba(217,16,45,.08);
 }
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
   --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
   --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-  --map-water:rgba(217,16,45,.20); --map-park:rgba(217,16,45,.08);
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
   --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
   --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-  --map-water:rgba(242,242,242,.20); --map-park:rgba(242,242,242,.08);
 }
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
   --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
   --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-  --map-water:rgba(41,41,41,.20); --map-park:rgba(41,41,41,.08);
 }
 /* ---- labels never sit on Machine Red (docs/design/token-requests.md §4, owner 20 Oct) --
    Aliases of existing tokens, no new colours. The fill under a label is accent-deep in
@@ -5296,7 +5289,7 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .run-gps.denied::before,.run-gps.off::before{background:var(--danger)}
 .run-map{position:relative;flex:1 1 0;min-height:0;margin:var(--s2) calc(-1 * var(--gutter));overflow:hidden}
 /* With its streets it runs edge to edge and melts into the page above and below. */
-.run.mapped .run-map{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 84%,transparent)}
+.run.mapped .run-map{-webkit-mask-image:linear-gradient(180deg,transparent,black 14%,black 84%,transparent);mask-image:linear-gradient(180deg,transparent,black 14%,black 84%,transparent)}
 .run-map svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
 .run-map .sm{opacity:0;transition:opacity var(--m-screen) var(--e-standard)}
 .run.mapped .sm{opacity:1}
@@ -5375,7 +5368,7 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
   box-shadow:var(--shadow-card);transition:transform var(--m-press) var(--e-standard)}
 :root:not(.tch) .trun-last:active,.trun-last.tapd{transform:scale(.98)}
 .trun-map{display:grid;place-items:center;flex:none;width:96px;height:68px;border-radius:calc(var(--r4) - 4px);
-  background:linear-gradient(var(--hair) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,var(--hair) 1px,transparent 1px) 0 0/16px 16px,var(--well);color:var(--accentHi)}
+  background:var(--well);color:var(--accentHi)}
 .trun-map svg{width:100%;height:100%}
 .trun-map{overflow:hidden}
 .trun-map .rt{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}

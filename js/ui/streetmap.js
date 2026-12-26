@@ -19,7 +19,6 @@ import {S} from "../state.js";
 var HOME="https://tiles.openfreemap.org/planet",KEEP=80,M=111195;
 var LAYERS=["water","waterway","landcover","landuse","park","building","transportation","transportation_name","place"];
 var url=null,mem={},order=[],built={};
-function mapsOn(){return !(S.prefs&&S.prefs.maps===false);}
 
 /* The tiles' address carries their date; it is read once a day at most and kept. */
 function address(){
@@ -53,15 +52,15 @@ function tile(z,x,y){
 var ROAD={motorway:1,trunk:1,primary:1,secondary:2,tertiary:2,minor:3,service:4,path:5,track:5,pedestrian:5,rail:6,transit:6};
 function kindOf(layer,f){
   var c=f.p.class;
-  if(layer==="water")return "water";
-  if(layer==="waterway")return c==="river"?null:"river";   /* a river is a shape of its own */
-  if(layer==="landcover")return c==="grass"||c==="wood"||c==="farmland"?"park":null;
-  if(layer==="landuse")return c==="pitch"||c==="cemetery"||c==="stadium"?"park":null;
-  if(layer==="park")return f.type===3?"park":null;
-  if(layer==="building")return "bld";
-  if(layer==="transportation")return f.type===2&&ROAD[c]&&f.p.brunnel!=="tunnel"?"r"+ROAD[c]:null;
+  if(layer==="water")return "sm-water";
+  if(layer==="waterway")return c==="river"?null:"sm-river";   /* a river is a shape of its own */
+  if(layer==="landcover")return c==="grass"||c==="wood"||c==="farmland"?"sm-park":null;
+  if(layer==="landuse")return c==="pitch"||c==="cemetery"||c==="stadium"?"sm-park":null;
+  if(layer==="park")return f.type===3?"sm-park":null;
+  if(layer==="building")return "sm-bld";
+  if(layer==="transportation")return f.type===2&&ROAD[c]&&f.p.brunnel!=="tunnel"?DRAW[ROAD[c]===6?9:9-ROAD[c]]:null;
   return null;}
-var DRAW=["park","water","river","bld","r5","r4","r3","r2","r1","r6"];
+var DRAW=["sm-park","sm-water","sm-river","sm-bld","sm-r5","sm-r4","sm-r3","sm-r2","sm-r1","sm-r6"];
 
 /* The tiles as paths, in metres east and south of (lat0, lon0) with the route's own flat
    projection, and the names with the longest straight stretch each can stand on. */
@@ -82,7 +81,7 @@ function build(tiles,list,lat0,lon0,k){
         for(var j=2;j<p.length;j+=2){var x=Math.round(X(p[j])),y=Math.round(Y(p[j+1]));if(x===px&&y===py)continue;s+="L"+x+" "+y;px=x;py=y;}
         if(f.type===3)s+="Z";});
       d[q]=(d[q]||"")+s;});});
-  return {svg:DRAW.map(function(q){return d[q]?'<path class="sm-'+q+'" d="'+d[q]+'"/>':"";}).join(""),names:names.filter(Boolean)};}
+  return {svg:DRAW.map(function(q){return d[q]?'<path class="'+q+'" d="'+d[q]+'"/>':"";}).join(""),names:names.filter(Boolean)};}
 function road(f,X,Y){
   var best=null;
   f.parts.forEach(function(p){for(var j=0;j+3<p.length;j+=2){
@@ -128,27 +127,28 @@ function routeDots(pts,f){
    known, otherwise when they arrive. The map is drawn once for the tiles it needs and then
    only moved and scaled as the route grows. over: how far past the box it shows, each side.
    Resolves true when there is a map. */
-function streets(g,pts,w,h,pad,over,o){
-  if(!g||!pts||!pts.length||!mapsOn())return Promise.resolve(false);
-  o=o||{};
+function streets(g,pts,w,h,pad,over,bare){
+  if(!g||!pts||!pts.length)return Promise.resolve(false);
   var f=routeFit(pts,w,h,pad),ox=w*(over||0),oy=h*(over||0),a=f.back(-ox,-oy),b=f.back(w+ox,h+oy);
-  var list=tilesFor({n:a[0],w:a[1],s:b[0],e:b[1]},o.max||6);
+  var list=tilesFor({n:a[0],w:a[1],s:b[0],e:b[1]},bare?2:6);
   if(!list.length)return Promise.resolve(false);
   var p0=pts[0],key=list.join(";")+"|"+p0[0]+","+p0[1];
   var place=function(m){
     if(!g.isConnected)return false;
-    if(g._key!==key||!g.firstChild){g._key=key;g.innerHTML='<g class="sm-m">'+m.svg+'</g>'+(o.bare?'':'<g class="sm-t"></g>');}
+    if(g._map!==m||!g.firstChild){g._map=m;g._from=p0.join();g.innerHTML='<g class="sm-m">'+m.svg+'</g>'+(bare?'':'<g class="sm-t"></g>');}
     var at=f.at(p0[0],p0[1]);
     g.firstChild.setAttribute("transform","translate("+at[0].toFixed(2)+" "+at[1].toFixed(2)+") scale("+f.m.toPrecision(5)+")");
     g.setAttribute("data-far",f.m<.09?"1":"0");
-    if(!o.bare)g.lastChild.innerHTML=namesSvg(m.names,f,at,inView(g,w,h),routeDots(pts,f));
+    if(!bare)g.lastChild.innerHTML=namesSvg(m.names,f,at,inView(g,w,h),routeDots(pts,f));
     return true;};
   g._want=key;
   if(built[key])return Promise.resolve(place(built[key]));
+  /* The wider map is on its way: the one on the screen keeps pace with the route until then. */
+  if(g._map&&g.firstChild&&g._from===p0.join())place(g._map);
   return Promise.all(list.map(function(x){return tile(x[0],x[1],x[2]).catch(function(){return null;});})).then(function(ts){
     if(!ts.some(Boolean))return false;
     var m=build(ts,list,p0[0],p0[1],f.k);
     if(ts.every(Boolean)){var ks=Object.keys(built);if(ks.length>5)delete built[ks[0]];built[key]=m;}
     return g._want===key?place(m):false;}).catch(function(){return false;});}
 
-export {mapsOn, streets};
+export {streets};

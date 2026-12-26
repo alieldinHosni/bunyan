@@ -76,15 +76,14 @@ Object.keys(LIB_ACTS).forEach(function(n){
 /* Done outside, and tracked live with the phone's GPS when picked from Log cardio
    (js/ui/run.js). For each: how it is read (pace in min/km, or speed in km/h for a
    ride), the fastest it goes (two fixes further apart than that in the time between
-   them are a GPS leap, not movement; m/s), the ground drawn under the route
-   (js/ui/runmap.js), what the screen and the picker call it, and the word for one,
+   them are a GPS leap, not movement; m/s), what the screen and the picker call it, and the word for one,
    for "Last run" and the like. */
 var OUTDOOR={
-  "Running":{read:"pace",top:9,ground:"city",title:"Running",pick:"Running, outdoor",last:"Last run"},
-  "Walking":{read:"pace",top:4,ground:"park",title:"Walking",pick:"Walking, outdoor",last:"Last walk"},
-  "Cycling":{read:"speed",top:20,ground:"country",title:"Cycling",pick:"Cycling, outdoor",last:"Last ride"},
-  "Hiking":{read:"pace",top:4,ground:"trail",title:"Hiking",pick:"Hiking",last:"Last hike"},
-  "Trail Running/Walking":{read:"pace",top:8,ground:"trail",title:"Trail run",pick:"Trail Running/Walking",last:"Last trail run"}};
+  "Running":{read:"pace",top:9,title:"Running",pick:"Running, outdoor",last:"Last run"},
+  "Walking":{read:"pace",top:4,title:"Walking",pick:"Walking, outdoor",last:"Last walk"},
+  "Cycling":{read:"speed",top:20,title:"Cycling",pick:"Cycling, outdoor",last:"Last ride"},
+  "Hiking":{read:"pace",top:4,title:"Hiking",pick:"Hiking",last:"Last hike"},
+  "Trail Running/Walking":{read:"pace",top:8,title:"Trail run",pick:"Trail Running/Walking",last:"Last trail run"}};
 function outdoorOf(n){return Object.prototype.hasOwnProperty.call(OUTDOOR,n)?OUTDOOR[n]:null;}
 
 function actInfo(n){return BY[n]||null;}
