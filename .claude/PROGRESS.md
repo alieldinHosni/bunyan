@@ -1,3 +1,10 @@
+# Exercise photos: the list for ChatGPT — 26 December 2026 (no version, nothing in the app changed)
+
+The owner wants one man, clean start and finish photos for every exercise, made by ChatGPT without asking for each one. `docs/design/exercise-photos/` holds the
+rules (README.md) and all 939 exercises in order: 90 the programs use, 62 of the warm-up and cool-down, then the rest. Decided with the owner: no muscle colour in the
+photos and no figure over them in lists (too much on the screen); the exercise's page keeps the app's own figure. A photo replaces the old ones only once
+reviewed, one by one. Later: a short clip from each pair, and about ten anatomy pictures, one a muscle group.
+
 # BUNYAN 4.50 — the chat opens with the keyboard in one movement, and its button always comes back — 26 December 2026
 
 The owner (iPhone): opening the keyboard in the chat was laggy, and after closing the chat its button was gone until another page.
