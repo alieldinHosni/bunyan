@@ -257,7 +257,11 @@ function startActivity(name,day){
   if(S.active)return;
   S.active={id:uid(),date:today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
     splitId:split().id,dayId:null,dayName:exName(name),
-    entries:[{name:name,exId:exIdOf(name),kind:"activity",muscle:actMuscle(name)||"Cardio",planned:{sets:1,lo:0,hi:0},rest:0,grp:null,sets:[]}]};
+    entries:[{name:name,exId:exIdOf(name),kind:"activity",muscle:actMuscle(name)||"Cardio",planned:{sets:1,lo:0,hi:0},rest:0,grp:null,sets:[]}],
+    /* Picked to be written down, a run or a match is over: no warm-up opens it (owner, 26 Dec:
+       "I get the warm up page for the running after I finish the run?"). A planned cardio day
+       is started, not written down, and keeps its own. */
+    warm:"over"};
   V.logIdx=0;V.tab="train";V.train="days";endRest();stopHold();V.fresh=-1;
   keepAwake(true);asPast(day);syncDraft();saveDB();render();}
 
@@ -398,7 +402,9 @@ function draftFor(){
   if(isBarbell(e.name)&&num(V.draft.w)<barKg())V.draft.w=barKg();
   if(!p)V.draftSg=false;}
 
-function finishSession(){
+/* home: land on Training with a word, not on the finish page (a tracked run has its own,
+   js/ui/run.js vRunEnd). */
+function finishSession(home){
   var a=S.active;
   /* Counted before the filter below drops untouched exercises, because "6 of 6" and
      "every planned set logged" are about what the day asked for, not about what
@@ -475,7 +481,7 @@ function finishSession(){
   saveDB();
   /* The finish page (js/ui/views/finish.js), at the root of Training: back, a tab tap or
      Done all land on Training. */
-  resetNav();V.sheet=null;V.sd=null;V.fin=summary;V.tab="train";V.train="finish";
+  resetNav();V.sheet=null;V.sd=null;V.fin=home?null:summary;V.tab="train";V.train=home?"days":"finish";
   /* The Records row says it now: a record toast from the last set does not sit over the
      page it lands on (WP-4 review). */
   var tq=document.querySelector(".toast");if(tq)tq.remove();

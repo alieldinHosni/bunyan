@@ -10,7 +10,7 @@ import {holdState} from "../hold.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {barKg, bwShare, dbTotal, incrementFor, inDeload, lastWeight, prevPerf, recommend} from "../../engine/formulas.js";
 import {incrementOf} from "../../engine/lifts.js";
-import {actInfo, actKcal, actRate, INTENSITY, intensityOf, isActivity} from "../../data/activities.js";
+import {actIcon, actInfo, actKcal, actRate, INTENSITY, intensityOf, isActivity} from "../../data/activities.js";
 import {S} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {esc, fmtN, num, shortd} from "../../util.js";
@@ -405,11 +405,11 @@ function focusHead(a,clock,warm){
      return '<i'+(i===V.logIdx&&!warm?' class="on"':'')+'><b style="width:'+(rr?Math.round(dd/rr*100):0)+'%"></b></i>';}).join("")+'</button>'
    +'<button class="fw-ib ss-more" data-sessmore="1" aria-label="'+t("More")+'"><svg viewBox="0 0 24 24" class="fw-dots" aria-hidden="true"><circle cx="3" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="21" cy="12" r="2"/></svg></button>'
    +cap+'</div>';}
-var HEART='<svg class="fw-ecg" viewBox="0 0 300 90" aria-hidden="true" focusable="false"><path d="M4 52h66l12-18 12 18h26l10 18 16-62 16 74 10-30h28l12-16 12 16h72"/></svg>';
 /* The drawing: the exercise's own equipment where there is a picture of it, the pulse for
    cardio, else the figure with what it works lit. */
 function focusArt(e,act,pair){
-  if(act)return HEART;
+  /* The activity's own mark, not one line for them all (owner, 26 Dec: "an uncustomized page"). */
+  if(act)return '<span class="fw-acti">'+actIcon(e.name,132)+'</span>';
   var key=pair?"":visualOf(e.name);
   if(key)return '<img class="fw-art day-object" src="img/visuals/'+key+(S.theme==="light"?"-light":"")+'.webp" alt="" width="206" height="206" decoding="async">';
   var m=muscleOfEntry(e),fr=MFRAME[m]||["f","upper"],lit={};
@@ -516,7 +516,15 @@ function setTools(i,done){
 /* The rest of a cardio bout ("fwact"): how hard, how far, intervals, heart rate. */
 function actSheet(){
   var a=S.active,e=a&&a.entries[V.logIdx];if(!e||!isActivity(e.name))return "";
-  return '<h2>'+esc(exName(e.name))+'</h2><div class="fw-act">'+actFields(e,num(V.draft.min)||30)+'</div><button class="btn" data-close="1">'+t("Done")+'</button>';}
+  return '<h2>'+esc(exName(e.name))+'</h2><div class="fw-act">'+actFields(e,num(V.draft.min)||30,a.view!=="list"&&e.sets.length<rowsFor(e))+'</div><button class="btn" data-close="1">'+t("Done")+'</button>';}
+/* What says most about a bout after its minutes, on the page itself: how far, where that
+   means anything, and how hard. The rest is one tap away. */
+function actMain(e){
+  var cur=intensityOf(V.draft.rpe||6)[0];
+  return '<div class="fw-actx" data-k="actx">'+(actInfo(e.name).dist?'<label class="act-km"><input id="in_km" type="number" inputmode="decimal" step="0.1" min="0" value="'
+      +(num(V.draft.km)?V.draft.km:"")+'" placeholder="'+esc(t("Distance"))+'" aria-label="'+esc(t("Distance"))+' '+esc(t("km"))+'"><span>'+esc(t("km"))+'</span></label>':'')
+   +'<div class="act-int" role="group" aria-label="'+esc(t("Intensity"))+'">'+INTENSITY.map(function(x){
+      return hb('<button class="'+(cur===x[0]?'on':'')+'" data-actint="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+esc(t(x[1]))+'</button>');}).join("")+'</div></div>';}
 /* What is asked of an exercise today, in one line. */
 function askedLine(e,row){
   var p=e.planned||{},kd=kindOfSet(e),s=[row&&row.wu?esc(t("Warm-up")):p.amrap?esc(t("As many as you can"))
@@ -525,14 +533,15 @@ function askedLine(e,row){
   if(inDeload())s.push(esc(t("Lighter week")));
   return s.filter(Boolean).join(" · ");}
 /* And of a cardio bout, as it will be logged. */
-function actLine(){
+function actLine(onPage){
+  if(onPage&&!num(V.draft.hr)&&!num(V.draft.ivn))return esc(t("Intervals, heart rate"));
   return esc(t(intensityOf(V.draft.rpe||6)[1]))+(num(V.draft.km)?' · <span class="num">'+V.draft.km+'</span> km':'')+(num(V.draft.hr)?' · <span class="num">'+num(V.draft.hr)+'</span> bpm':'');}
 function vFocus(a,e,o){
   var act=o.act,plan=act?null:rowPlan(e),row=!act&&o.active>=0?plan[o.active]:null;
   var pair=o.run.length>1,name=exName(e.name),p=e.planned||{},resting=!act&&restOn(),todo=act?o.active>=0:!!row;
   /* What is asked, in one quiet line, with only what changes it today. */
   var s;
-  s=act?actLine():askedLine(e,row);
+  s=act?actLine(todo):askedLine(e,row);
   var n=focusNotes(a,e,row),two=name.length>21;
   var CR=!row||row.wu?null:rulesFor(S.profile),cue=CR&&(CR.steady||CR.slowStand)?t(CR.steady?"Breathe out on the effort":"Stand up slowly"):"";
   var rpe=act?"":vRpeAsk(e,plan?workCount(plan):0);
@@ -545,7 +554,7 @@ function vFocus(a,e,o){
    +'<h1 class="ex-name fw-n'+(name.length>46?' two xl':two?' two':'')+'">'+esc(name)+'</h1>'
    +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<p class="fw-s" data-k="fws">'+(s||'&nbsp;')+'</p>')
    +(cue?'<button class="fw-cue" data-k="cond" data-sheet="fwnotes">'+esc(cue)+'</button>':'')
-   +'<div class="fw-mid">'+(todo?focusNums(e,{act:act,timed:o.timed,loaded:o.loaded,row:row}):focusNext(a,o.run))+'</div>'
+   +'<div class="fw-mid">'+(todo?focusNums(e,{act:act,timed:o.timed,loaded:o.loaded,row:row}):focusNext(a,o.run))+'</div>'+(act&&todo?actMain(e):'')
    +focusSets(e,plan,o.active,act)
    +'<div class="wkdock fw-dock" data-k="dock">'+(rpe||(act&&todo?hb('<button class="log" data-logact="1"><span>'+t("Log")+'</span><span class="log-c" aria-hidden="true">'+IC.check+'</span></button>')
      :vLogControl(e,row,o.timed||o.loaded,pair?groupLabel(a.entries,V.logIdx):"")))+'</div></div>';}
@@ -555,10 +564,11 @@ function vFocus(a,e,o){
    Calories come from the activity's MET and the latest weigh-in. */
 /* "8 × 30s / 90s" */
 function ivText(iv){return iv&&iv.n?iv.n+' \u00d7 '+iv.on+'s'+(iv.off?' / '+iv.off+'s':''):"";}
-/* Everything about a bout but its minutes, in a sheet from either view (actSheet). */
-function actFields(e,mins){
+/* Everything about a bout but its minutes, in a sheet from either view (actSheet). onPage:
+   the distance and the effort are on the page under it (actMain), so they are not asked twice. */
+function actFields(e,mins,onPage){
   var info=actInfo(e.name),kg=lastWeight()||0,rpe=V.draft.rpe||6,cur=intensityOf(rpe)[0];
-  return (info.dist?'<div class="act-lbl">'+t("Distance")+' <i>'+t("optional")+'</i></div>'
+  return (info.dist&&!onPage?'<div class="act-lbl">'+t("Distance")+' <i>'+t("optional")+'</i></div>'
        +'<div class="act-km"><input id="in_km" type="number" inputmode="decimal" step="0.1" min="0" value="'
        +(num(V.draft.km)?V.draft.km:"")+'" placeholder="0.0" aria-label="'+t("Distance")+' km"><span>km</span></div>':'')
      /* Intervals are optional and folded away: rounds × work / rest, in seconds. */
@@ -571,10 +581,10 @@ function actFields(e,mins){
      +'<div class="act-lbl">'+t("Avg heart rate")+' <i>'+t("optional")+'</i></div>'
      +'<div class="act-km"><input id="in_hr" type="number" inputmode="numeric" min="30" max="240" value="'
      +(num(V.draft.hr)?V.draft.hr:"")+'" placeholder="—" aria-label="'+t("Avg heart rate")+'"><span>bpm</span></div>'
-     +'<div class="act-lbl">'+t("Intensity")+'</div><div class="act-int" role="group" aria-label="'+t("Intensity")+'">'
+     +(onPage?'':'<div class="act-lbl">'+t("Intensity")+'</div><div class="act-int" role="group" aria-label="'+t("Intensity")+'">'
      +INTENSITY.map(function(x){
         return hb('<button class="'+(cur===x[0]?'on':'')+'" data-actint="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+t(x[1])+'</button>');}).join("")
-     +'</div>'
+     +'</div>')
      +(kg?'<div class="act-kcal"><span>'+t("Estimated burn")+'</span><b id="actKcal">'+fmtN(actKcal(e.name,mins,rpe,kg))+tu(" kcal")+'</b></div>'
         :'<p class="act-note">'+t("Log a weigh-in and Bunyan estimates the calories burned.")+'</p>');}
 /* What to hang on each side of the bar. Greedy from the heaviest plate down, which is

@@ -5361,6 +5361,20 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 /* The control, fixed under the thumb (owner, 28 Oct): Pause alone while moving; paused,
    Finish beside Carry on, in the same row, so nothing above them moves. */
 .run-ctl{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 var(--gutter) calc(var(--s5) + env(safe-area-inset-bottom))}
+/* The run's last page: what it came to, how hard it was, Save. */
+.run-big input{width:100%;height:92px;padding:0;border:0;background:none;box-shadow:none;text-align:center;font-family:var(--display);font-size:clamp(72px,23vw,92px);font-weight:700;line-height:1;letter-spacing:-.03em;color:var(--text)}
+.run-big input::placeholder{color:var(--dim)}
+.run-how{flex:none;margin:var(--s5) 0 var(--s4)}
+.run-how h2{margin:0 0 var(--s3);font-size:17px;font-weight:600;text-align:center}
+/* Minutes, distance and effort on one page (views/session.js actMain). */
+.fw-actx{width:100%;margin:0 0 var(--s4)}
+.fw-actx .act-km{margin:0 0 var(--s3)}
+.fw-acti{display:grid;place-items:center;color:var(--accent)}
+.fw-acti svg{width:132px;height:132px}
+/* With a distance to type as well, a smaller mark: the button stays on the screen. */
+.sess.fw .fw-pane:has(#in_km) .fw-acti svg{width:72px;height:72px}
+.sess.fw .fw-pane:has(#in_km) .fw-hero{height:96px}
+.sess.fw .fw-pane:has(.fw-actx) .fw-mid{height:auto;margin-bottom:var(--s4)}
 .run-ctl{display:flex;gap:var(--s2)}
 #app .run-ctl .btn{flex:1 1 0;width:auto;min-width:0;height:68px;margin:0;border-radius:var(--rpill)}
 #app .run.paused .run-ctl .fs-go{font-size:19px;padding-inline-start:var(--s4)}
@@ -7147,8 +7161,6 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 .fw .fw-fig{width:auto;height:100%;aspect-ratio:724/842;-webkit-mask-image:linear-gradient(black 70%,transparent);mask-image:linear-gradient(black 70%,transparent)}
 .fw .fw-fig.low{-webkit-mask-image:linear-gradient(transparent,black 30%);mask-image:linear-gradient(transparent,black 30%)}
 .fw .bmap :is(.m,.b):not(.p,.s){fill:var(--fw-body)}
-.fw-pic:has(.fw-ecg){width:100%}
-.fw-ecg{width:300px;max-width:100%;fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .fw-pair{position:relative;z-index:1;flex:none;display:flex;margin:-2px 0 10px;padding:3px;border-radius:var(--rpill);background:var(--fw-well)}
 .fw-pair button{position:relative;min-width:51px;height:28px;padding:0 var(--s2);border:0;border-radius:var(--rpill);background:none;color:var(--sub);font-size:14px;font-weight:700}
 .fw-pair button::after{content:"";position:absolute;inset:-10px 0}
@@ -7252,7 +7264,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 [dir=rtl] .fw-nx b{letter-spacing:0}
 .fw-nxa{height:120px;display:flex;align-items:center;justify-content:center}
 .fw-nxa .fw-art{height:132px;width:132px}
-.fw-nxa .fw-ecg{width:180px}
+.fw-nxa .fw-acti svg{width:96px;height:96px}
 .fw-sum{flex:1;width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center}
 .fw-sum p{margin:0;text-align:center}
 .fw-sum b{display:block;font-family:var(--display);font-size:62px;line-height:1;font-weight:700;letter-spacing:-.025em}

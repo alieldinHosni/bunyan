@@ -176,6 +176,11 @@ function foodOfItem(it){
   var p=(S.myFoods||[]).concat(FOODDB||[]);
   for(var i=0;it.fid&&i<p.length;i++)if(p[i].id===it.fid)return p[i];
   return {id:it.fid,n:it.n};}
+/* Where a food's figures come from, said only where it matters. A product is one found by its
+   barcode or on Open Food Facts ("off"), and nothing else: the plan's own foods ("plan") were
+   all called branded, a tomato too (owner, 26 Dec: "why is it saying Branded here?"). Those
+   say what the food itself does. */
+var SRCW={est:"Estimated",you:"Yours",off:"Branded"};
 function vMeal(dsel,name){
   var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planOf(name),pt=plan.length?sumNutrition(plan):null;
   var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?"":dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
@@ -184,7 +189,7 @@ function vMeal(dsel,name){
   if(items.length)h+=macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());
   /* A food: its amount, changed or removed with a tap on it. An estimate says it is one. */
   var row=function(it,at,i){
-    var s=(it.label?tl(it.label):"")+(it.src&&it.src!=="db"?(it.label?' · ':'')+t(it.src==="est"?"Estimated":it.src==="you"?"Yours":"Branded"):'');
+    var from=SRCW[it.src==="plan"?foodOfItem(it).src:it.src],s=(it.label?tl(it.label):"")+(from?(it.label?' · ':'')+t(from):'');
     var b=foodPic(foodOfItem(it))+'<span class="fs-rt"><b>'+esc(foodName(it))+'</b><small>'+nums(s)+(it.note?' · '+esc(it.note):'')+'</small></span><span class="fs-rk num">'+fmtN(it.kcal)+'</span>';
     return at?'<button class="fs-row" data-k="it:'+i+'" data-editfood="'+esc(at+i)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it)+", "+fmtN(it.kcal)+tu(" kcal"))+'">'+b+'</button>':'<div class="fs-row plan">'+b+'</div>';};
   h+='<div class="fs-rows">'+(items.length?items.map(function(it,i){return row(it,"day|"+name+"|",i);}):plan.map(function(it){return row(it);})).join("")+'</div>';
