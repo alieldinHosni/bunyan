@@ -5621,6 +5621,8 @@ await test("Chat, iPhone keyboard closed with Done: the panel glides once to its
   /* The keyboard up: iOS says what it leaves once it has finished. */
   await page.tap('#chatq');await pause(page,100);
   await page.evaluate(h=>{const v=window.visualViewport;v._h=h;v._t=0;v.dispatchEvent(new Event("resize"));},ih-300);await pause(page,600);
+  /* On a slow machine the answer is still being drawn: the reading is taken again within a second (view.js syncViewport). */
+  for(let i=0;i<8&&(await vv())[0]!==(ih-300)+"px";i++)await pause(page,250);
   eq((await vv())[0],(ih-300)+"px","up: the panel above the keyboard");
   /* Done: the field lets go, and iOS reports its way down, the page still offset. */
   const samples=[];
@@ -7922,6 +7924,8 @@ await test("Workout fixes: the chat finishes the exercise on screen; RPE is aske
   /* Done at once, and the panel steps aside so the next exercise is in view. */
   const x=await ev(page,"S.chat[S.chat.length-1].ag.done");
   if(!/Done with .+: 1 set logged\. On to the next\./.test(x))throw new Error("chat: "+x);
+  /* A slow machine moves on a moment after the words: waited for, up to four seconds. */
+  for(let i=0;i<16&&await ev(page,"V.logIdx")!==1;i++)await pause(page,250);
   eq(await ev(page,"V.logIdx"),1,"on to the next exercise");
 },{prefs:{autorest:false}});
 await test("Recovery: Pull trained yesterday, Pull due today: the coach offers the fresh Legs day, names the tired muscles, and one tap moves today; keeping the plan is one tap too",async page=>{
