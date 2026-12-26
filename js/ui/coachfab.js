@@ -98,13 +98,14 @@ function panelHtml(){
   var h='<button class="cp-veil" type="button" tabindex="-1" data-coachclose="1" aria-hidden="true"></button>'
    +'<section class="cp'+(full?' full':'')+(log.length?' has-log':'')+'" role="dialog" aria-modal="true" aria-labelledby="cpT" tabindex="-1">'
    +'<header class="cp-h"><span class="cp-mark" aria-hidden="true">'+MARK+'</span>'
-   +'<div class="cp-ht"><h2 id="cpT">'+esc(t("Coach"))+'</h2><p>'+esc(t("From your log, worked out on this phone"))+'</p></div>'
+   +'<div class="cp-ht"><h2 id="cpT">'+esc(t("Coach"))+'</h2></div>'
+   +(c.hasOlder()?'<button class="cp-ib" data-chathist="1" aria-label="'+esc(t("Review chat history"))+'">'+glyph("clock")+'</button>':'')
    +(full&&log.length?'<button class="cp-ib" data-chatclear="1" aria-label="'+esc(t("Clear"))+'">'+glyph("trash")+'</button>':'')
    +'<button class="cp-ib" data-coachsize="'+(full?'compact':'full')+'" aria-label="'+esc(t(full?"Smaller":"Show the whole conversation"))+'">'
    +(full?'<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5v5h-5M14.5 19.5v-5h5"/></svg>'
          :'<svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4.5h5.5V10M10 19.5H4.5V14"/></svg>')+'</button>'
    +'<button class="cp-ib" data-coachclose="1" aria-label="'+esc(t("Close"))+'">'+glyph("close")+'</button></header>'
-   +'<div class="cp-b" id="cpB" role="log" aria-live="polite">'+c.histLink();
+   +'<div class="cp-b" id="cpB" role="log" aria-live="polite">';
   /* Not in a workout: there the suggestions are about the exercise, and a plan fix waits. */
   var ld=log.length||where()==="workout"?null:leadChat();
   if(ld)h+='<div class="cp-lead" data-lead="'+esc(ld.id)+'"><p class="cp-hi">'+esc(ld.line)+'</p>'+ld.btn+'</div>';
@@ -117,8 +118,8 @@ function panelHtml(){
   if(last)h+=c.askNext(last,log.length);
   else if(where()==="workout")h+='<div class="cp-sug">'+LIVEASK.map(function(x){var ar=S.prefs&&S.prefs.lang==="ar";
     return '<button class="cp-chip" data-chatsay="'+esc(ar?x[1]:x[0])+'">'+esc(ar?x[1]:t(x[0]))+'</button>';}).join("")+'</div>';
-  else h+='<div class="cp-sug">'+suggestFor(where()).map(function(id){
-    return '<button class="cp-chip" data-chatq="'+id+'">'+esc(t(c.ASK[id]))+'</button>';}).join("")+'</div>';
+  else h+='<div class="cp-sug rows">'+suggestFor(where()).map(c.openRow).join("")+'</div>'
+    +'<p class="cp-priv">'+glyph("lock")+'<span>'+esc(t("From your log, worked out on this phone"))+'</span></p>';
   h+='</div><div id="chatread" class="rd" aria-live="polite" hidden></div><div class="cp-f"><input id="chatq" type="text" enterkeyhint="send" autocomplete="off" maxlength="300" placeholder="'
    +esc(t("Tell the coach what you need"))+'" aria-label="'+esc(t("Tell the coach what you need"))+'">'
    +'<button class="cp-send" data-chatsend="1" aria-label="'+esc(t("Ask"))+'">'+glyph("send")+'</button></div></section>';

@@ -1,3 +1,15 @@
+# BUNYAN 4.45 — the chat window, redesigned — 26 December 2026
+
+The owner, of the floating chat: "How can u enhance the design of this to match the spirit if the app now".
+- Solid, not glass: the page behind smeared through it. No ruled lines under the header and over the field; the send
+  button sits in the field. The line that never fitted ("From your log, worked out on this…") is whole, under the rows.
+- js/ui/chatopen.js (loaded with the chat, not at the start): the opening questions are rows with a picture and what they
+  are about now: today's workout photo and its exercises, the next meal and the kcal left, the week as seven marks, the
+  weigh-ins as a line. A figure shows only when there is one.
+- The history is an icon in the header; the lead ("Your weekly check-in is ready") is one line with its button.
+- In the panel an answer is read on the panel, not in a card with an icon and "Coach" over it. An answer whose first line
+  only introduces a list ("Last week, from your log:") shows the list instead of hiding it behind More.
+
 # BUNYAN 4.44 — the chat's safety — 26 December 2026
 
 The owner: "the next upgrade will be the chat bot … with the help of all the models". Four other models talked to the chat

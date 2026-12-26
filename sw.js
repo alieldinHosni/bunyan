@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v444";
+const CACHE = "bunyan-v445";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -437,7 +437,7 @@ const FILES = ["./", "./index.html", "./manifest.webmanifest",
                "./js/data/mannequin/geom.js", "./js/data/mannequin/rig.js", "./js/data/mannequin/roles.js", "./js/data/mannequin/kit.js",
                "./js/data/mannequin/motion.js", "./js/data/mannequin/capsules.js", "./js/data/mannequin/records.js", "./js/data/mannequin/skin.js",
                "./js/data/mannequin/body.js", "./js/data/mannequin/mesh.js", "./js/data/mannequin/moves.js", "./img/fig/body.bin",
-               "./js/ui/mannequin.js", "./js/ui/coachfab.js", "./js/ui/chatgest.js",
+               "./js/ui/mannequin.js", "./js/ui/coachfab.js", "./js/ui/chatopen.js", "./js/ui/chatgest.js",
                /* Reading a plan from a PDF works offline: the reader and Mozilla's pdf.js
                   (about 1.8 MB) are precached with everything else. */
                "./js/engine/pdfplan.js", "./js/vendor/pdfjs/pdf.min.mjs", "./js/vendor/pdfjs/pdf.worker.min.mjs"];

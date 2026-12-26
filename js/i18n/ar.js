@@ -4771,6 +4771,8 @@ if(!("Hold a moment, then let go. Do not hold your breath." in AR))AR["Hold a mo
 if(!("Lie on your back, knees bent, lower stomach gently drawn in." in AR))AR["Lie on your back, knees bent, lower stomach gently drawn in."]="استلقِ على ظهرك مع ثني الركبتين وسحب أسفل البطن برفق.";
 if(!("Breathe out and slide one heel away until the leg is nearly straight, back still." in AR))AR["Breathe out and slide one heel away until the leg is nearly straight, back still."]="ازفر ومرّر أحد الكعبين بعيدًا حتى تكاد الرجل تستقيم مع ثبات الظهر.";
 if(!("Slide it back and change legs. Stop where your back starts to lift or your stomach bulges." in AR))AR["Slide it back and change legs. Stop where your back starts to lift or your stomach bulges."]="أعده وبدّل الرجل. توقف عندما يبدأ ظهرك بالارتفاع أو ينتفخ بطنك.";
+/* The chat's opening rows (js/ui/chatopen.js). */
+Object.assign(AR,{"{k} kcal and {p} g protein left": "متبقٍّ {k} سعرة و{p} جم بروتين", "{k} kcal left": "متبقٍّ {k} سعرة", "Today's calories are reached": "وصلت إلى سعرات اليوم", "{a} of {b} g today": "{a} من {b} جم اليوم", "1 workout": "تمرين واحد"});
 /* Coaching cues (js/knowledge/cues.js AR) join the dictionary; the app's own strings win on a clash. */
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */

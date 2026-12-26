@@ -23,6 +23,7 @@ import {isReady, proseOf} from "../smartcoach.js";
 import {backArrow} from "../nav.js";
 import {glyph} from "../glyphs.js";
 import {ASK, askable, offSide} from "../ask.js";
+import {openRow} from "../chatopen.js";
 import {ANSWER, DAY, SCOPE, isSafety, pruneChat, scopeAnswer, withTold} from "../answers/route.js";
 /* The suggestions: what each asks, as the person would ask it. */
 /* The suggestions (js/ui/ask.js, apart so the Coach page draws its chips without the chat). */
@@ -174,7 +175,10 @@ function bubbleIn(m,live,L,prev,ro){
     more=(ss.length>2?[{p:ss.slice(2).join(" ")}]:[]).concat(b.slice(1));}
   if(m.pending)h+='<p class="chat-lead smart-wait" aria-live="polite">'+esc(t("Thinking…"))+'</p>';
   else if(lead)h+='<p class="chat-lead">'+figures(lead)+'</p>';
-  if(!lead)h+=blocks(more);
+  /* A lead that only introduces a list ("Last week, from your log:") keeps its list open. */
+  var intro=/[:：]\s*$/.test(lead);
+  if(!lead||intro&&more.length<2)h+=blocks(more);
+  else if(intro){h+=blocks(more.slice(0,1));h+='<details class="chat-more"><summary>'+esc(t("More"))+'</summary>'+blocks(more.slice(1))+'</details>';}
   else if(more.length)h+='<details class="chat-more"><summary>'+esc(t("More"))+'</summary>'+blocks(more)+'</details>';
   h+=buttons(live&&Array.isArray(m.acts)?m.acts:[]);
   if(live&&!ro&&Array.isArray(m.alt)&&m.alt.length)
@@ -271,7 +275,7 @@ function dayWord(at){
 function liveAt(log,i){var m=log[i],n=log.length-1;
   return i===n||(i===n-1&&m&&m.pair&&log[n].pair&&m.ag&&(m.ag.s==="confirm"||m.ag.s==="pick"));}
 
-export {ASK, askNext, bubble, liveAt, chatShown, histLink, histSheet, NEXT, vChat, TOPIC, blocks, buttons, chips};
+export {ASK, askNext, bubble, hasOlder, liveAt, chatShown, openRow, histLink, histSheet, NEXT, vChat, TOPIC, blocks, buttons, chips};
 /* The coach's routing lives in js/ui/answers/route.js; what callers have always asked
    chat.js for is still answered here. */
 export {liveChips, warmCoach, ask, isSafety, inbodyReading, findMsg, follow, pruneChat} from "../answers/route.js";
