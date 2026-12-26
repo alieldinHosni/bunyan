@@ -35,6 +35,9 @@ function canDo(name){
   if(R&&R.noPlyo&&LANDS.test(name)){doc=doc||!!R.screen||!!signs||pel;
     no(bs?"later":"no",[t("It lands hard."),bs?since:pel?t("You said there is leaking, or heaviness below."):ispreg(p)?t("You are pregnant."):t("You ticked a health condition that rules out jumps."),
       bs?t(bs==="jump"?"The six checks before running are not all passed yet.":"Landing waits until 12 weeks, with no leaking, heaviness or pain."):""]);}
+  /* Running and jumping land with several times the body's weight: not on a sore knee, ankle or back. */
+  var sore=(p.limits||[]).filter(function(k){return /^(knee|ankle|back|hip)$/.test(k);})[0];
+  if(sore&&LANDS.test(name)&&ans!=="no")no("no",[t("It lands hard, several times your weight on each step."),SORE[sore]?t(SORE[sore][1]):t("You said a joint there is sore.")]);
   if(L.indexOf("floor")>=0&&avoids(name,["floor"])){doc=true;no("no",[t("It is done lying on your back or front."),ispreg(p)?t("You are past the first 12 weeks of pregnancy, when lying down can lower the blood flow."):t("Your health answers rule out lying flat to train.")]);}
   if(L.indexOf("preg")>=0&&avoids(name,["preg"])){doc=true;no("no",[t("It pushes the hips apart or together under load."),t("You are past the first 12 weeks of pregnancy.")]);}
   if((S.skip||[]).indexOf(name)>=0&&ans==="yes")no("care",[t("You asked me to leave it out of your plans.")]);
@@ -44,7 +47,10 @@ function canDo(name){
     chain.push(t("Nothing you told me rules it out."),R.reps?fill(t("For you: {a} to {b} reps, light enough to breathe through."),{a:R.reps.min,b:R.reps.max}):t("Breathe out on the effort and never hold your breath."));}
   var alt=null;if(ans!=="yes"&&(ans!=="care"||gear||(S.skip||[]).indexOf(name)>=0)){try{alt=standIn(name,S.gear,L.concat([]),{});}catch(e){alt=null;}
     if(alt&&(avoids(alt,L)||R&&R.noPlyo&&LANDS.test(alt)))alt=null;}
+  /* Cleared, in the first year after a birth: yes, with the signs to stop at. */
+  if(ans==="yes"&&d!=null&&d<=365&&(LANDS.test(name)||avoids(name,["strain"]))){ans="care";chain.push(fill(t("You had a baby {n} weeks ago."),{n:wk}),t("Build up slowly, and stop at any leaking, heaviness below, pain at a scar, or a ridge down the middle of your stomach."));}
   if(ans==="yes")chain.push(t("Nothing you told me rules it out: no sore spot it loads, no condition it goes against."));
+  if(ans==="no"&&!alt&&/run|jog|sprint/i.test(name))alt=avoids("Cycling",L)?null:"Cycling";
   return {name:name,ans:ans,chain:chain,alt:alt,doc:doc,gear:gear};}
 /* The answer in one line. */
 function canSay(r){var x=exName(r.name);

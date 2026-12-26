@@ -23,6 +23,7 @@ import {checkPlans} from "../../engine/plancheck.js";
 import {fuelLine, todayPlan} from "../../engine/head.js";
 import {afterNote, beforeNote, MINTIMED} from "../../engine/dayfuel.js";
 import {canDo, canSay} from "../../engine/cando.js";
+import {trait} from "../../engine/learn.js";
 import {causeDo, causeName, causeTest, ruledOut, sureSay, whyLifts, whyScale} from "../../engine/reason.js";
 import {coachNow, standingNow} from "../../engine/coachinfo.js";
 import {learnedNow, maintenanceInUse} from "../../engine/energy.js";
@@ -220,12 +221,24 @@ function aFaq(a,q,it){
 /* What it reasoned, in the order it reasoned it: the facts, what they say together, what to do, how
    sure it is and what would show it wrong (engine/reason.js). */
 function aReason(a,r){
-  var c=r.top;p(a,t("I put these together from your log:"));l(a,c.facts.slice(0,4).map(function(f){return f.say;}).concat(c.out.length?[ruledOut(c)]:[]));
+  var c=r.top;a.rz={about:r.about,name:r.main||""};p(a,t("I put these together from your log:"));l(a,c.facts.slice(0,4).map(function(f){return f.say;}).concat(c.out.length?[ruledOut(c)]:[]));
   p(a,fill(t("So I think it is {c}."),{c:causeName(c.id)})+(r.also?" "+fill(t("It may not be the only thing: {c} plays a part too."),{c:causeName(r.also.id)}):""));
   p(a,causeDo(c.id));n(a,sureSay(c)+" "+causeTest(c.id)+" "+t("My own reasoning from your log, not a rule from the book."));
   if(/^(fatigue|sleep|stress)$/.test(c.id)&&!inDeload())act(a,t("Start a lighter week"),{"data-deload":"start"});
   else if(/^(underfed|protein|unlogged|over|burn)$/.test(c.id))act(a,t("Open Food"),{"data-tab":"food"});
   return a;}
+/* Not clear yet: the one question that would tell it most, answered with a tap or in words
+   (ans-thread.js answerOf). */
+function askBack(a,r){
+  if(!r||!r.ask)return a;
+  p(a,t("What I can see points more than one way. One answer would tell me most."));p(a,r.ask.say);
+  a.rq={about:r.about,name:r.main||"",id:r.ask.id};a.rz={about:r.about,name:r.main||""};
+  r.ask.ans.forEach(function(x){act(a,x.say,{"data-rztell":r.about+"|"+r.ask.id+"|"+x.id});});return a;}
+/* The day that eats well over the others, and what it does to a cut. */
+function bigDaySay(){
+  var b=trait("bigday"),g=num((S.goals||{}).kcal);if(!b||!g)return "";
+  var over=(b.up-g)*b.days.length;
+  return b.say+(over>250?" "+fill(t("That is about {k} kcal over your target each week, on its own."),{k:fmtN(Math.round(over/50)*50)}):"");}
 /* "Can I do this one?": the chain from what it asks of a body to what this person said
    (engine/cando.js). */
 function aCanDo(a,q,it){
@@ -265,6 +278,7 @@ function aPlateau(a,q){
   if(S.profile.goal==="lose")why.push(t("You're eating below maintenance to lose fat: strength usually holds rather than climbs, and that's fine."));
   if(!why.length){why.push(t("Nothing in your log stands out: how often, how hard and how much all look right."));fix="reps";}
   l(a,why);
+  if(rz&&rz.ask&&!rz.top&&!fix)return askBack(a,rz);
   var FIX={freq:fill(t("The one change: put {ex} on a second day of the week."),{ex:nm}),
     deload:t("The one change: a lighter week, then build back up."),
     push:t("The one change: add weight when you reach the top of the rep range, even if it feels early."),
@@ -288,12 +302,14 @@ function aWeight(a){
   p(a,fill(t("Over the last {n} weeks: {r} a week. For {g}, the plan is {lo} to {hi}."),
     {n:tr.weeks,r:sgn(tr.perWk),g:t(G.label),lo:sgn(tr.kind==="lose"?tr.hi:tr.lo),hi:sgn(tr.kind==="lose"?tr.lo:tr.hi)}));
   if(!usesFood())return a;
-  p(a,t(trendSays(tr)));
+  /* Four weeks of standing still is asked about, not waited on. */
+  var rs=null;try{rs=whyScale();}catch(e){rs=null;}
+  if(!rs||!/^(slow|wrong)$/.test(tr.status))p(a,t(trendSays(tr)));
   var rl=roadLine();if(rl)p(a,rl);
   if(tr.status==="ok")return a;
   /* Before changing a target: is the log the food? */
-  var rs=null;try{rs=whyScale();}catch(e){rs=null;}
-  if(rs&&rs.top)return aReason(a,rs);
+  if(rs&&rs.top){var bs=/^(over|unlogged)$/.test(rs.top.id)?"":bigDaySay();if(bs)p(a,bs);return aReason(a,rs);}
+  if(rs&&/^(slow|wrong)$/.test(tr.status)){var bd=bigDaySay();if(bd)p(a,bd);if(rs.ask)return askBack(a,rs);}
   var nu=nutrition(14),gk=num(S.goals.kcal);
   if(nu.count<7){
     p(a,fill(t("You logged food on {n} of the last 14 days, so I can't tell whether it's the target or the days off it. Log a full week first."),{n:nu.count}));
@@ -556,4 +572,4 @@ function aLast(a){
   if(vol)n(a,fill(t("{v} lifted in all."),{v:fmtN(Math.round(toDisp(vol)))+" "+wUnit()})+(news?" "+fill(t(news===1?"1 lift was your best yet.":"{n} lifts were your best yet."),{n:news}):""));
   return act(a,t("View session"),{"data-openday":s.date});}
 
-export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aCanDo, aFaq, aGoal, aHello, aHelp, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf};
+export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aCanDo, aFaq, aGoal, aHello, aHelp, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aReason, askBack, bigDaySay, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf};

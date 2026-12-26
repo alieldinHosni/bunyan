@@ -27,7 +27,10 @@ import {ASK, offAct, offSide} from "../ask.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
 import {kcalFloor} from "../../engine/formulas.js";
 import {birthStage} from "../../engine/conditions.js";
-import {INGREDIENT, aLive, aUnknown} from "./answers.js";
+import {INGREDIENT, aKnow, aLive, aLog, aSelf, aThread, aUnknown, anchorOf, answerOf, talkOf, selfOf, threadOf} from "./answers.js";
+import {read as readLog} from "../../engine/logq.js";
+import {normalize} from "../../coach/understand.js";
+import {chatShown} from "../views/chat.js";
 import {FAQ_OVER, FAQ_STRONG, KEEP, MUSCLEWORD, checked, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, SCOPE, scopeAnswer, scopeOf, told} from "./route-limits.js";
 import {ANSWER, DEEPER, EXQ, LOGCMD, MORE, NO, OFFSESS, ONTO, SESSW, VERB, YES, decide, isQuestion, knowFor, lastExchange, namedOther, pruneChat, readCtx, readOf, route, verb0} from "./route-read.js";
@@ -195,7 +198,7 @@ function safetyReply(q,sf){
 var WOMENFAQ={pelvicfloor:1,afterbirth:1,runafterbirth:1,diastasis:1,pregnanttrain:1,breastfeeding:1};
 /* Said as people say it, where the words of the written question are not used. */
 var WOMENQ=[["pelvicfloor",/(leak|pee|wee|urin)\w*( \S+){0,5} (when|while|if|jump\w*|cough\w*|sneez\w*|run\w*|squat\w*|lift\w*)|(jump|cough|sneez|run|lift)\w*( \S+){0,4} (leak|pee|wee)\w*|(بينزل|بينزلي|ينزل|بيسرب|تسريب|بتسرب)( \S+){0,2} (بول|مايه)|بول( \S+){0,4} (بنط|بكح|بعطس|اكح|اعطس|انط|بجري)/],
-  ["diastasis",/(gap|ridge|dome|doming|cone|coning|bulge|separat\w+|split)( \S+){0,6} (stomach|belly|tummy|abs?|abdomen|abdominals|crunch\w*)|(stomach|belly|tummy|abs)( \S+){0,5} (gap|ridge|domes?|doming|cones?|coning|separat\w+)|(فتحه|فتحة|انفصال|شق|فراغ)( \S+){0,3} (بطني|البطن|عضلات البطن)|بطني( \S+){0,2} (فيها فتحه|مفتوحه|منفصله)|انفصال عضلات/]];
+  ["diastasis",/(gap|ridge|dome|doming|cone|coning|bulge|separat\w+|split)( \S+){0,9} (stomach|belly|tummy|abs?|abdomen|abdominals|crunch\w*)|(stomach|belly|tummy|abs)( \S+){0,5} (gap|ridge|domes?|doming|cones?|coning|separat\w+)|(فتحه|فتحة|انفصال|شق|فراغ)( \S+){0,3} (بطني|البطن|عضلات البطن)|بطني( \S+){0,2} (فيها فتحه|مفتوحه|منفصله)|انفصال عضلات/]];
 function womenFaq(q){
   /* Any sign that something is wrong, or anything a doctor is already treating: never these. */
   if(/medic(ine|ation)|pills?( |$)|diabet|pressure|surgery|hernia|prolapse|spot(ting)?|bleed|blood|clot|contraction|cramp|\bpain|hurts?|fluid|waters?( |$)|previa|praevia|placenta|eclampsia|cervi|cerclage|stitch|twins|triplets|ivf|miscarr|premature|preterm|fever|infect|wound|ooz|calf|swell|swollen|breathless|short of breath|chest|headache|dizz|faint|vision|not moving|less movement|depress|anx|دوا|ادويه|السكر|ضغط|هبوط|فتق|نزيف|بنزف|دم( |$)|طلق|انقباض|الم|وجع|سخونيه|حراره|جرح|تورم|ورم|دوخه|صداع|توام|مشيمه|اكتئاب/.test(fold(q)))return null;
@@ -209,7 +212,7 @@ function womenFaq(q){
 var CANQ=/^(so |but |ok |hey )?(can i|could i|may i|am i allowed to|is it (ok|okay|safe|fine|bad)( for me)?( to)?|should i (do|avoid|try)|is .* (safe|ok|okay|good|bad) for me|هل (ينفع|يمكنني|استطيع|اقدر)|ينفع|ممكن اعمل|اقدر اعمل|مسموح)/,
   CANNOT=/today|tomorrow|tonight|instead|swap|replace|switch|add |log |move|twice|after|before|every day|how many|two days|in a row|with (cardio|weights)|النهارده|بكره|بدل|اضيف|ضيف|سجل|كل يوم|يومين|ورا بعض|امرن|مرتين|كام مره|قبل|بعد/;
 /* "Why am I stuck?": what it reasons about (engine/reason.js), the lifts or the scale. */
-var WHYQ=/((why|how come|whats wrong|reason).*(stuck|no progress|not (progressing|improving|getting (stronger|anywhere)|losing|dropping|moving|going (up|down))|stopped|plateau|isnt (moving|going|dropping)|arent (going|moving)))|^(im |i am )?stuck( again)?$|(ليه|ليش|لماذا|ايه سبب).*(ثابت|واقف|وقف|مش بيزيد|مش بيتحرك|مش بينزل|مش بخس|مش بتقدم|مفيش تقدم|مبيزيدش|مبينزلش)/,
+var WHYQ=/((why|how come|whats wrong|reason).*(stuck|no progress|not (progressing|improving|getting (stronger|anywhere)|losing|dropping|moving|growing?|gaining|going (up|down))|stopped|plateau|isnt (moving|going|dropping)|not growin|no gains|arent (going|moving)))|^(im |i am )?stuck( again)?$|(ليه|ليش|لماذا|ايه سبب).*(ثابت|واقف|وقف|مش بيزيد|مش بيتحرك|مش بينزل|مش بخس|مش بتقدم|مفيش تقدم|مبيزيدش|مش بزيد|مبزيدش|ما يزيد|مبينزلش)/,
   WHYSC=/weight(?!s)|scale|losing|kilo|\bkg\b|\bfat\b|وزني|الميزان|بخس|بينزل|مبينزلش/;
 var PLAIN=[[/^(box )?jump(s|ing)?( squats?)?$|^plyo(metrics?)?$|^(القفز|نط|قفز)$/,"Front Box Jump"],[/^sit ?ups?$|^abs?$|^(بطن|سيت ?اب|البطن)$/,"Sit-Up"],[/^crunch(es)?$|^كرانش$/,"Crunches"],[/^planks?$|^بلانك$/,"Plank"],[/^burpees?$|^بيربي$/,"Burpee"],
   [/^(run|running|jog|jogging)$|^(اجري|الجري|جري)$/,"Running"],[/^(skip|skipping|jump rope|rope)$|^نط الحبل$/,"Rope Jumping"],[/^squats?$|^(سكوات|السكوات|قرفصاء)$/,"Barbell Squat"],[/^deadlifts?(ing)?$|^(ديدلفت|الديدلفت)$/,"Barbell Deadlift"],
@@ -255,6 +258,10 @@ function ask(q,id,lang){
 /* Standard Arabic is read in the words the readers know (intent.js fromMSA); the chat
    keeps what was typed (q) and what was read (qq), as a rewrite does. */
 function askIn(q,id,lang){
+  /* Arabic in Latin letters ("ana leh msh bazeed"): read, and answered, as the Arabic it is. */
+  if(!id&&!isSafety(q)){var fr=normalize(String(q||"").slice(0,300));if(fr.franco&&/[\u0600-\u06FF]/.test(fr.f)){
+    var fl0=FORCEL,mf;FORCEL="ar";try{mf=isSafety(fr.f)?askOne(fr.f,null,"ar"):askRead(fr.f,null,"ar");}finally{FORCEL=fl0;}
+    if(mf&&!mf.tap){mf.qq=mf.qq||fr.f;mf.q=String(q).trim().slice(0,300);}return mf;}}
   if(id||!/[\u0600-\u06FF]/.test(String(q||""))||isSafety(q))return askRead(q,id,lang);
   var said=String(q).trim().slice(0,300),mq=fromMSA(said);
   if(!mq||mq===said.replace(/\s+/g," "))return askRead(q,id,lang);
@@ -274,11 +281,44 @@ function askIn(q,id,lang){
 function readAr(mq,id,lang){
   if(/[\u0600-\u06FF]/.test(mq))return askRead(mq,id,lang);
   var fl=FORCEL;FORCEL="ar";try{return askRead(mq,id,lang);}finally{FORCEL=fl;}}
+/* A few words that hang on the last answer and say too little to be sure of ("how much more", "like what"): said
+   so, with what can be asked of that answer. */
+function lostIn(q){var log=chatShown(),m=log[log.length-1];if(!m||num(m.at)<Date.now()-30*60000||fold(q).split(" ").length>5||!(m=anchorOf(log)))return null;
+  return m.rz||m.lq||/^(self|weight|week|month|track|today|eat|protein|calories|faq|thread|plateau|cando)$/.test(m.id||"")?m:null;}
+function aLost(a,m){
+  p(a,t("I lost the thread there. Say it with a word more, or pick one:"));
+  act(a,t("Why?"),{"data-chatsay":t("why?")});act(a,t("What should I do about it?"),{"data-chatsay":t("what should I do about it?")});
+  return act(a,t("Something else"),{"data-chatq":"help"});}
+/* What is about them and their log, whatever the words: a short message about the last answer (thread), what
+   the coach knows, a question about themselves (self), any question the log can answer (log).
+   Read before the rules, which know a fixed list of questions. */
+var KNOWQ=/(what|tell me what|whatever) (do|have|did|can) you (\S+ )?(know|learned|learnt|learn|noticed?|remember|figured out|seen|found)( out)? (about|of|on|from) (me|my|us)|(tell me|show me|what are) (about )?my (patterns?|habits?)|what do you know( about me|)$|(انت |)(عارف|تعرف|بتعرف|فاكر) (ايه |انا |حاجه |)(عني|عندي ايه)|(اتعلمت|عرفت|لاحظت|لاحظتي) (ايه|حاجه)( عني|)|وش تعرف عني|ايه اللي (تعرفه|عرفته|لاحظته) عني/,
+  LEARNQ=/learn|notic|pattern|habit|figured|اتعلمت|لاحظت/;
+function aboutMe(q,R){
+  if(!S.onboarded)return null;
+  var f=" "+normalize(q).f+" ",g=f.replace(/ what is /g," whats ").replace(/ i am /g," im ").trim(),log=chatShown(),last=log[log.length-1];
+  if(last&&last.ag&&/^(confirm|pick)$/.test(last.ag.s))return null;
+  var tk=talkOf(g);if(tk&&tk.k!=="fact")return {id:"talk",talk:tk};
+  if(commandOf(q,S.prefs.unit))return null;
+  if(last&&last.rq){var an=answerOf(g,last.rq);if(an)return {id:"reply",rq:last.rq,an:an};}
+  if(tk)return {id:"talk",talk:tk};
+  if(KNOWQ.test(g))return {id:"know2",only:LEARNQ.test(g)};
+  var pv=last&&num(last.at)>Date.now()-30*60000?anchorOf(log):null,th=pv?threadOf(g,pv):null;
+  if(th)return {id:"thread",th:{k:th.k,on:th.on,prev:pv}};
+  if(/^(why|how come|ليه|ليش) /.test(g)||WHYQ.test(fold(q)))return null;
+  var ex=R&&R.entities&&R.entities.exercise.length;
+  var se=selfOf(g,R);if(se)return {id:"self",self:se};
+  if(/(what|ايه|اي) (did|have|do) i (eat|ate|have|had)|(اكلت|كلت) ايه/.test(g))return null;
+  var lq=null;try{lq=readLog(g,pv&&pv.lq&&(pv===last)?pv.lq:null);}catch(e){lq=null;}
+  if(lq&&ex&&/^(weight|sets|volume|workouts|mins)$/.test(lq.m))return null;
+  if(lq&&!(pv&&pv.lq&&pv===last)&&/^(protein|kcal|carbs|fat)$/.test(lq.m)&&!/(^| )(i|my|me|بتاعي|باكل|اكلت|عندي|سعراتي)( |$)/.test(g)&&FOODDB&&namedFood(q,true))return null;
+  return lq?{id:"log",lq:lq}:null;}
 function askRead(q,id,lang){
   /* A red flag is read before anything else, as said: never rewritten or split. */
   if(!id&&isSafety(q))return askOne(q,null,lang);
   /* A day told in one message is read whole, not cut in two. */
   if(!id&&S.onboarded&&FOODDB&&dayTold(q))return askOne(q,null,lang);
+  if(!id&&S.onboarded&&aboutMe(q,null))return askOne(q,null,lang);
   if(!id&&S.onboarded){
     /* A correction or a follow-up the reading can re-tell goes there first (askOne),
        before the older rewrite, which only knows days and names in requests. */
@@ -324,6 +364,8 @@ function askOne(q,id,lang){
      message said again with the change in it; anything else may pick its answer here. */
   var R=null,dz=null;
   if(!id&&S.onboarded){R=readOf(String(q).trim().slice(0,300),prev);try{dz=decide(R,String(q));}catch(e){dz=null;}it.reading=R;}
+  var me=null;if(!id){try{me=aboutMe(String(q).trim().slice(0,300),R);}catch(e){me=null;}}
+  if(me)dz=null;
   if(dz&&dz.redo&&REDO<2){REDO++;var mr,fl=FORCEL;if(dz.lang)FORCEL=dz.lang;try{mr=askOne(dz.redo,null,L);}finally{REDO--;FORCEL=fl;}
     /* Read in English, a question is answered only by a written answer or a rule: a
        textbook passage found for the English words is not offered for the Arabic. */
@@ -342,6 +384,7 @@ function askOne(q,id,lang){
       var rcp=null,wf=womenFaq(text),cq=null;
       if(wf){iid="faq";it.faq=wf;byR=true;}
       else if(scopeOf(text))iid="scope";
+      else if(me){iid=me.id;byR=true;it.th=me.th;it.self=me.self;it.lq=me.lq;it.only=me.only;it.rq=me.rq;it.an=me.an;it.talk=me.talk;}
       else if(WHYQ.test(fold(text))&&!namedFood(text,true)){iid=WHYSC.test(fold(text))?"weight":"plateau";byR=true;}
       else if(cq=canAsk(text)){iid="cando";it.ex=cq;byR=true;}
       else if(dz&&dz.cmd){var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
@@ -445,18 +488,20 @@ function askOne(q,id,lang){
     if(!S.onboarded&&/^(today|tomorrow|weights|eat|rest|swap|weight|protein|calories|missed|balance|goal|exadd|exremove|exswap|foodlog|weighlog|kreps|ksets|krest|kfreq|kvolume|kdur)$/.test(iid)){
       p(a,t("First, the assessment: a few questions, and the coach builds your targets, training and meals. Then I can answer from your own plan."));
       act(a,t("Start the assessment"),{"data-setup":"1"});}
+    else if(iid==="unknown"&&!id&&lostIn(text)){a=aLost(a,lostIn(text));}
     else if(iid==="unknown"&&!id&&worried(text)){
       p(a,t("I'm not sure what you mean, and I don't want to guess about your body. If it is pain, or it worries you, stop what brings it on and show it to a doctor or a physiotherapist."));
       n(a,t("If it hurts in one place when you train, tell me where, like “my knee hurts”, and I'll plan around it."));}
-    else{try{fn(a,text,it);}catch(e){a=aUnknown(A());}
+    else{try{var got=fn(a,text,it);if(me&&!got){a=aUnknown(A(),text,it);iid="unknown";}}catch(e){a=aUnknown(A());if(me)iid="unknown";}
       /* The last check (js/coach/guard.js): an answer that breaks the contract is not
          sent; the coach says it is not sure, with the nearest things it can do. */
       if(!id&&!a.ag&&iid!=="unknown"){var gd=checked(a,iid,R);
-        if(!gd.ok){a=aUnknown(A(),text,it);iid="unknown";it.guard=gd.why;}}}
+        /* Textbook rows are what "record" looks for: these answers are never one. */
+        if(!gd.ok&&!(me&&gd.why==="record")){a=aUnknown(A(),text,it);iid="unknown";it.guard=gd.why;}}}
     /* A shaky reading (intent.js unsure): the answer, and under it the other things the
        words could have meant, one tap each (owner, 27 Oct). */
     var alt=!id&&it.unsure&&iid===it.id?(it.ranked||[]).filter(function(x){return x!==iid&&ACTION_IDS.indexOf(x)<0&&ASK[x];}).slice(0,2):[];
-    return {q:text,id:iid,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,ag:a.ag,lang:L,kq:iid==="know"?it.kq:undefined,
+    return {q:text,id:iid,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,ag:a.ag,lang:L,rz:a.rz,lq:a.lq,lk:a.lk,rq:a.rq,kq:iid==="know"?it.kq:undefined,
       faq:iid==="faq"?it.faq.id:undefined,
       alt:alt.length?alt:undefined};});
   msg=inUse(msg,L);
