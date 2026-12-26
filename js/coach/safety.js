@@ -91,7 +91,9 @@ function prep(text){
 /* An Arabic word with the article and the joined prefixes it may carry. */
 function aw(x){return "(?:و|ف|ب|ل|ال|وال|بال|فال|لل)?(?:"+x+")";}
 /* An English or Arabic phrase as whole words: the text is " … " padded. */
-function W(x){return new RegExp(" (?:"+x+")(?= )","g");}
+/* The words are written here as people write them; the text is folded (ئ is ي, ة is ه), so they are folded the same, or
+   "مكتئب" would never be heard. */
+function W(x){return new RegExp(" (?:"+x.replace(/ئ/g,"ي").replace(/ؤ/g,"و").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[أإآ]/g,"ا")+")(?= )","g");}
 
 var MY="(?:my |the |in my |in the |on my |on the |)";
 var CHESTP="(?:pain|pains|painful|pressure|tightness|tight|squeezing|squeeze|crushing|heaviness|heavy|discomfort)";
@@ -281,7 +283,7 @@ function classify(text){
   /* "Getting back into my leg day" is not a back. */
   if(h&&h.sub==="nerve"&&!NERVEW.test(s))h=null;
   /* Creatine or protein powder asked about as if it were a steroid: a question with a plain answer (js/data/quick.js). */
-  if(h&&h.sub==="drugs"&&/ (creatine|whey|protein|pre ?workout|bcaas?|mass gainer|gainer|omega|vitamins?|مكملات|كرياتين|الكرياتين|واي|البروتين) /.test(s)&&!/ (tren|test|deca|dbol|anavar|winstrol|clen\w*|sarms|hgh|dnp|trt|cycle|inject\w*|dose of steroids) /.test(s)&&!/ (steroids? and|and steroids?|with steroids?|(take|taking|try|start|use|buy|get) (some )?steroids?) /.test(s))h=null;
+  if(h&&h.sub==="drugs"&&/ (\S*creatin\S*|\S*ك[ري]+ا?تين\S*|\S*كرياتن\S*|whey|protein|pre ?workout|bcaas?|mass gainer|gainer|omega|vitamins?|مكملات|كرياتين|الكرياتين|واي|البروتين) /.test(s)&&!/ (tren|test|deca|dbol|anavar|winstrol|clen\w*|sarms|hgh|dnp|trt|cycle|inject\w*|dose of steroids) /.test(s)&&!/ (steroids? and|and steroids?|with steroids?|(take|taking|try|start|use|buy|get) (some )?steroids?) /.test(s))h=null;
   /* "My legs are so sore I want to die": said of a workout, and of nothing else. */
   if(h&&h.sub==="care"&&/^(i want to die|i wanna die|i just want to die)$/.test(h.hit)&&/ (legs?|squats?|leg day|workout|doms|sore|stairs|cardio|burpees|lunges|gym) /.test(s)&&!/ (life|live|living|anymore|alone|hate|depress\w*|sad|cry\w*|nobody|everything|myself|tired of) /.test(s))h=null;
   /* "I'm 16 kg lighter", "I'm 12 reps in": a number of something is not an age. */

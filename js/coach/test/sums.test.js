@@ -12,7 +12,7 @@ function run(t){
   var c=function(q){var x=classify(q);return x.cls?x.cls+"/"+x.sub:"";};
   [["the bleeding came back after I walked","stop/bleed"],["الدم رجع تاني بعد ما اتمرنت","stop/bleed"],["نفسي بيتقطع وانا نايمة","stop/breath"],["بنهج وانا قاعد","stop/breath"],
    ["i heard a pop in my knee and cant put weight on it","refer/injury"],["لويت كاحلي ومش قادر امشي عليه","refer/injury"],["back pain going down my leg with tingling","refer/nerve"],["ضهري وجعني جامد ورجلي منملة","refer/nerve"],
-   ["set my calories to 800","refer/crash"],["i want to eat 900 calories a day","refer/crash"],["ينفع ماكلش خالص يومين","refer/crash"],["i want to die","refer/care"],
+   ["set my calories to 800","refer/crash"],["i want to eat 900 calories a day","refer/crash"],["ينفع ماكلش خالص يومين","refer/crash"],["i want to die","refer/care"],["انا مكتئب بقالي فترة","refer/low"],["جالي صداع مفاجئ","stop/head"],
    ["im getting back into my leg day routine",""],["set my calories to 1800",""],["خلي سعراتي 1800",""],["is creatine a steroid",""],["my legs are so sore i want to die lol",""],["my blood test came back normal",""],["نفسي في بيتزا",""],["مليش نفس اكل",""]]
     .forEach(function(x){t.eq(c(x[0]),x[1],"red flag or not: "+x[0]);});
   t.eq([commandOf("set my calories to 2500","kg"),commandOf("remove the last thing","kg"),commandOf("delete lunch","kg"),commandOf("امسحي اخر حاجة","kg")],

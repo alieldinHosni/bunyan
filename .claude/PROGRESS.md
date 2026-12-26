@@ -15,7 +15,7 @@ question, the chat should be able to execute them and answer then easily, consul
 - Red flags: bleeding that came back, no breath at rest, a joint that takes no weight, a back that runs down the leg (also when said
   in two messages), a fever, 800 kcal as a target; creatine is not answered as a steroid; "I want to die" of sore legs is not one.
 - A danger net behind the written red flags (js/ui/answers/danger.js, js/data/risk.js, about 260 KB): another model wrote 144 new ways
-  of saying a danger; the rules caught 84 (58%), the two together 133 (92%), with 1 false alarm in 60 harmless look-alikes and
+  of saying a danger; the rules caught 84 (58%), the two together 132 (92%), with 1 false alarm in 60 harmless look-alikes and
   none in 468 everyday questions. Trained by tools/brain/train.mjs --risk from risk.tsv; hold_risk.tsv is only measured on.
 - Fixed: "your best yet" on a weight lifted before; "موزة" is a banana, not beef shank.
 - Judged by other models on messages never trained on. Sealed set of 160: 25% good before, 51% after (before this release's
