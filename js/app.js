@@ -184,6 +184,7 @@ setInterval(function(){
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState!=="visible")return;
   if(S.active)keepAwake(true);
+  if(S.run&&S.run.since!=null)keepAwake(true,true);
   /* Catch up at once instead of on the next one-second tick: a rest that ended while
      away shows as over the moment the app is back. */
   if(S.active&&V.restEnd&&!V.restPaused&&Date.now()>=V.restEnd){setBeeped(true);tickSession();}

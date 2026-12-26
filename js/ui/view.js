@@ -162,9 +162,10 @@ function play(name){
    and the old handle then stays set, so the lock was never taken again after the
    first time the phone left the app. The release listener clears it, and the
    visibility handler in app.js asks again. */
-async function keepAwake(on){
+/* must: whatever the setting says (a tracked run stops being tracked when the screen sleeps). */
+async function keepAwake(on,must){
   try{
-    if(on&&S.prefs.awake&&"wakeLock" in navigator&&!wakeLock&&document.visibilityState==="visible"){
+    if(on&&(must||S.prefs.awake)&&"wakeLock" in navigator&&!wakeLock&&document.visibilityState==="visible"){
       wakeLock=await navigator.wakeLock.request("screen");
       wakeLock.addEventListener("release",function(){wakeLock=null;});}
     else if(!on&&wakeLock){var w=wakeLock;wakeLock=null;w.release();}

@@ -1,4 +1,4 @@
-import {addFix, isMoving, kmMarks, metres, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routePath, routeXY, runKcal, runMs, speedOf, splitsOf, thin} from "../run.js";
+import {addFix, isMoving, isStanding, kmMarks, metres, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routePath, routeXY, runKcal, runMs, speedOf, splitsOf, thin} from "../run.js";
 
 /* A point d metres north of 30°N 31°E (Cairo), at time s seconds. One degree of
    latitude is 111.2 km. */
@@ -55,6 +55,21 @@ function run(t){
   t.eq(runKcal(5000,1800000,80),400,"5 km at 80 kg: about 400 kcal");
   t.eq(runKcal(0,1800000,80),392,"no distance: by the time, MET 9.8");
   t.eq(runKcal(5000,1800000,0),350,"no weight: 70 kg");
+
+  /* ---- standing still, pauses, a slow walk (owner, 26 Dec: "make sure it functions right, and accurate") ---- */
+  var go=function(r,s,n,v,acc,at,spd){for(var i=0;i<n;i++){at+=v;s++;addFix(r,{lat:30+at/111195,lon:31,acc:acc,t:s*1000,spd:spd==null?v:spd});}return [s,at];};
+  var red=newRun(0),p1=go(red,0,60,3,5,0);p1=go(red,p1[0],60,0,5,p1[1]);
+  t.ok(isStanding(red,p1[0]*1000)&&!isMoving(red,p1[0]*1000),"a minute at a red light: standing");
+  t.ok(Math.abs(movingMs(red,p1[0]*1000)-60000)<=4000,"its minute is not in the moving time: "+movingMs(red,p1[0]*1000));
+  p1=go(red,p1[0],60,3,5,p1[1]);
+  t.ok(isMoving(red,p1[0]*1000)&&Math.abs(movingMs(red,p1[0]*1000)-120000)<=5000,"off again, it counts on: "+movingMs(red,p1[0]*1000));
+  t.ok(Math.abs(red.dist-360)<=20,"360 m of running, the stop adds none: "+Math.round(red.dist));
+  var pz=newRun(0),p2=go(pz,0,60,3,5,0);pauseRun(pz,60000);p2=[120,p2[1]+300];resumeRun(pz,120000);go(pz,p2[0],60,3,5,p2[1]);pauseRun(pz,180000);
+  t.ok(Math.abs(pz.dist-360)<=20,"300 m walked while paused are not counted: "+Math.round(pz.dist));
+  t.eq((routePath(pz.pts,100,300,10).match(/M/g)||[]).length,2,"and the line breaks there");
+  var sl=newRun(0,"Walking");go(sl,0,300,0.9,16,0);pauseRun(sl,300000);
+  t.ok(Math.abs(sl.dist-270)<=30,"a slow walk under trees (16 m) keeps its distance: "+Math.round(sl.dist));
+  t.eq(outdoorKcal("Running",0,600000,80,true),0,"ten minutes standing with the GPS on: no calories made up");
 
   /* ---- a walk, a ride, a hike: each its own ---- */
   t.eq([newRun(0).act,newRun(0,"Cycling").act],["Running","Cycling"],"a session knows what it is; a run when not told");

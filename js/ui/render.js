@@ -306,7 +306,7 @@ function render(){
   if(V.assess&&!(V.asd&&V.asd.done&&S.onboarded))focus=true;
   document.body.classList.toggle("focus",focus);
   /* The workout itself is flat: no ground, no drawing behind it (workout-spec.md). */
-  document.body.classList.toggle("wkflat",focus&&!!S.active&&!V.assess);
+  document.body.classList.toggle("wkflat",focus&&!!(S.active||S.run)&&!V.assess);
   /* The dock is built once and only its state changes after that — see dock.js. */
   syncDock(document.getElementById("nav"),V.tab,V.advice);
   /* The place's picture on the ground (js/ui/bgart.js); the assessment is Coach's. */
