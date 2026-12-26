@@ -19,14 +19,14 @@ import {eatenToday} from "../engine/formulas.js";
 import {weekDates} from "../engine/schedule.js";
 import {ASK} from "./ask.js";
 import {glyph} from "./glyphs.js";
-import {dayCover} from "./views/train.js";
+import {dayCover, dayPicSrc, restPic} from "./views/train.js";
 
 function fill(s,o){return s.replace(/\{(\w)\}/g,function(m,k){return o[k]!=null?o[k]:m;});}
 function photo(src){return src?'<img src="'+esc(src)+'" alt="" decoding="async">':"";}
 function day(iso){
   var p=planOn(split(),iso);
   if(p.kind==="done")return {sub:t("Done today"),pic:p.day?dayCover(split(),p.day):""};
-  if(!p.day||p.rest)return {sub:p.rest?t("Rest day"):"",g:"moon"};
+  if(!p.day||p.rest)return {sub:p.rest?t("Rest day"):"",pic:p.rest?photo(dayPicSrc(restPic(iso))):"",g:"moon"};
   var n=(p.day.ex||[]).length;
   return {sub:planName(p.day.name)+" · "+(n===1?t("1 exercise"):fill(t("{n} exercises"),{n:n})),pic:dayCover(split(),p.day)};}
 /* A picture of the meal that comes next, as planned; else of the last food logged. */
