@@ -356,6 +356,8 @@ var YESTAIL=/(^| )(please|pls|thanks|thank you|ty|bro|coach|man|sure|yes|yeah|ok
 var FOCUSQ=/^(so |ok |okay |well |and |طب |طيب )*(what (should|do|can|must) i (focus on|work on|improve|fix|change|do better)( first| now| next| most| the most|)|what should i do( now| first| differently|)|whats (the |my )?(one thing|first thing|biggest (problem|mistake|issue)|priority|weak (point|spot))( to (fix|do|change|improve)|)|اعمل ايه( دلوقتي| يعني| الاول|)|اركز علي ايه|احسن ايه|ايه (اهم|اول) حاجه( اعملها|))$/;
 function aboutMe(q,R){
   if(!S.onboarded)return null;
+  /* A day told in one message is read whole (recapMsg), whatever one of its parts would mean alone. */
+  if(FOODDB&&String(q).split(/\s+/).length>9&&dayTold(q))return null;
   var f=" "+normalize(q).f+" ",g=f.replace(/ what is /g," whats ").replace(/ i am /g," im ").trim(),log=chatShown(),last=log[log.length-1];
   var ex=R&&R.entities&&R.entities.exercise.length;
   if(!MEANT){var sm=simpleOf(q,g,log);if(sm&&sm.k==="idk")return {id:"focus"};
