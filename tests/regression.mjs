@@ -3283,6 +3283,24 @@ await test("An exercise's page (4.39, owner 26 Dec): its name stays in the bar a
   const sc=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),t=b.querySelector(".exd-t");b.scrollTop=500;await new Promise(r=>setTimeout(r,200));const r=t.getBoundingClientRect(),h=b.querySelector(".sheethead"),e=document.elementFromPoint(r.left+5,r.top+r.height/2);return [r.top>=b.getBoundingClientRect().top,h.contains(e),getComputedStyle(h).backgroundColor!=="rgba(0, 0, 0, 0)"];});
   eq(sc,[true,true,true],"scrolled: the name still there, nothing showing through it");
 });
+await test("My program's alert (4.43, owner 26 Dec: designed, fit and structured better): a card of its own, built as the days are, with the muscles lit; never a box inside a box; it opens the coach's card",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));S.prefs.lang="en";S.sessions=[];S.days={};S.programs=[];S.activeProgram=null;Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:45,wd:[]});(await import("/js/engine/plan.js")).buildPlan();
+    const sp=st.split();sp.days.forEach(d=>{d.ex=d.ex.filter(e=>X.muscleOf(e.name)!=="Biceps");});S.profile.mins=90;S.coachBase=null;delete sp.meta.setup;const T=(await import("/js/engine/formulas.js")).macroTargets();if(T)Object.assign(S.goals,{kcal:T.kcal,p:T.p,c:T.c,f:T.f});st.saveDB();});
+  await coach(page,"train","program");
+  const r=await page.$eval(".covalert",e=>{const c=getComputedStyle(e),p=e.closest(".pnl"),a=e.querySelector(".covalert-f").getBoundingClientRect(),d=document.querySelector(".program-days .dayph").getBoundingClientRect();
+    return {alone:p.children.length,box:[c.borderTopWidth,c.backgroundColor],tile:[Math.abs(a.width-d.width)<1,Math.abs(a.left-d.left)<1],lit:e.querySelectorAll(".bmap .p").length>0,wide:e.scrollWidth<=e.clientWidth,say:/biceps/i.test(e.innerText)&&/Needs your decision/.test(e.innerText)};});
+  eq(r,{alone:1,box:["0px","rgba(0, 0, 0, 0)"],tile:[true,true],lit:true,wide:true,say:true});
+  await page.tap(".covalert");await pause(page,500);
+  eq([await ev(page,"V.tab"),!!(await page.$('[data-k="pc:vol-low"]'))],["coach",true]);
+});
+await test("Workout: the figure, the exercise's name and the reps under it all open how to do it (owner, 26 Dec), and the name is where it was",async page=>{
+  await startWorkout(page);
+  const want=await page.$eval(".fw-n",e=>e.textContent);
+  for(const s of [".fw-pic",".fw-nb",".fw-s"]){const b=await page.$eval("#app "+s,e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});await page.touchscreen.tap(b[0],b[1]);await pause(page,600);
+    eq([await ev(page,"V.sheet"),await ev(page,"V.sd.name")],["exdetail",await page.$eval("#app .fw-pic",e=>e.dataset.exdetail)],s);
+    await page.evaluate(async()=>(await import("/js/ui/actions.js")).closeSheet());await pause(page,500);}
+  eq(await page.$eval(".fw-n",e=>[e.tagName,e.textContent,e.querySelector("button").getBoundingClientRect().width>200]),["H1",want,true]);
+});
 await test("It learns the person (4.41, owner 26 Dec: in Settings, with accept and deny): what it noticed is asked on Coach and listed in Settings; nothing is used before a yes; a no and Undo; any answer can be changed",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,D=n=>new Date(Date.now()-n*864e5);S.prefs.lang="en";S.profile.wd=[];S.profile.days=3;S.sessions=[];S.unlearn={};S.learnOk={};
     for(let n=55;n>=1;n--)if([2,4,6].includes(D(n).getUTCDay()||7))S.sessions.push({id:"l"+n,date:D(n).toISOString().slice(0,10),dayName:"x",entries:[{name:"Barbell Squat",muscle:"Quads",sets:[{w:80,r:8}]}]});});

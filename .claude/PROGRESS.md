@@ -1,3 +1,12 @@
+# BUNYAN 4.43 — My program's alert; the exercise's name opens it — 26 December 2026
+
+- My program: the owner on the coach's alert, "could be designed, fit, and structured better in this place". It was a box
+  inside the Cardio card, touching its edges. Now a card of its own built as the days are: a tile the size of a day's
+  photo with the muscles lit in amber, "Needs your decision", the muscles, their sets against the range (planfig.js
+  covAlert). Cardio has its own card.
+- Workout: the figure, the name and the reps under it all open the exercise's page (the owner: "when I click on the body
+  still and the exercise name"); in cardio they open the bout's details.
+
 # BUNYAN 4.42 — 152 more foods with their photos — 26 December 2026
 
 ChatGPT's 152 photos of the older foods (#313 to `cb6c56d`, section 5 of the list), each looked at against its food's
