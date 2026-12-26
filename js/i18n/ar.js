@@ -16,7 +16,6 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "Add a photo": "أضف صورة",
 "Remove the photo": "احذف الصورة",
 "Change the photo": "غيّر الصورة",
-"Your coach needs a decision": "الكوتش ينتظر قرارك",
 "A program built for you, and rebuilt as you change": "برنامج مفصّل عليك، ويتغيّر معك",
 "Food that follows your goal — in Arabic or English, offline": "أكل على مقاس هدفك، بالعربي أو الإنجليزي، وبدون إنترنت",
 "What you get": "ماذا ستجد في بنيان",
@@ -4410,6 +4409,11 @@ if(!("Not in use" in AR))AR["Not in use"]="غير مستخدم";
 if(!("Use it after all" in AR))AR["Use it after all"]="استخدمه";
 if(!("I noticed something. Is it right?" in AR))AR["I noticed something. Is it right?"]="لاحظت شيئًا. هل هو صحيح؟";
 if(!("Good. I will go by that from now on." in AR))AR["Good. I will go by that from now on."]="ممتاز. سأعتمد عليه من الآن.";
+if(!("Under {a} sets a week" in AR))AR["Under {a} sets a week"]="أقل من {a} مجموعات أسبوعيًا";
+if(!("Needs your decision" in AR))AR["Needs your decision"]="بانتظار قرارك";
+if(!("Light for your goal" in AR))AR["Light for your goal"]="قليلة بالنسبة لهدفك";
+if(!("{n} muscles" in AR))AR["{n} muscles"]="{n} عضلات";
+if(!("{n} of {a} sets a week" in AR))AR["{n} of {a} sets a week"]="{n} من {a} مجموعات أسبوعيًا";
 if(!("Partly" in AR))AR["Partly"]="جزئيًا";
 if(!("Yes" in AR))AR["Yes"]="نعم";
 if(!("No" in AR))AR["No"]="لا";

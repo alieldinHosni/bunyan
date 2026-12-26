@@ -544,15 +544,17 @@ function vFocus(a,e,o){
   s=act?actLine(todo):askedLine(e,row);
   var n=focusNotes(a,e,row),two=name.length>21;
   var CR=!row||row.wu?null:rulesFor(S.profile),cue=CR&&(CR.steady||CR.slowStand)?t(CR.steady?"Breathe out on the effort":"Stand up slowly"):"";
+  /* The figure, the name and the line under it are one target (owner, 26 Dec): how to do it. */
+  var opens=act?'data-sheet="fwact"':'data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e);
   var rpe=act?"":vRpeAsk(e,plan?workCount(plan):0);
   return '<div class="ex-pane wb fw-pane" data-exswipe="1">'
    +'<div class="fw-hero'+(two?' two':'')+(pair?' pair':'')+'" data-k="hero">'
    +(pair?'<div class="fw-pair" role="group" aria-label="'+t("Superset")+'">'+o.run.map(function(i){var on=i===V.logIdx;
       return '<button'+(on?' class="on" aria-current="true"':'')+' data-jump="'+i+'" aria-label="'+esc(groupLabel(a.entries,i)+": "+exName(a.entries[i].name))+'">'+esc(groupLabel(a.entries,i))+'</button>';}).join("")+'</div>':'')
-   +(resting?focusRest():'<button class="fw-pic" data-k="pic" '+(act?'data-sheet="fwact"':'data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e))+' aria-label="'+esc(t(act?"More":"How to do it")+": "+name)+'">'+focusArt(e,act,pair)+'</button>')
+   +(resting?focusRest():'<button class="fw-pic" data-k="pic" '+opens+' aria-label="'+esc(t(act?"More":"How to do it")+": "+name)+'">'+focusArt(e,act,pair)+'</button>')
    +(n.html?'<button class="fw-note'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')+'</div>'
-   +'<h1 class="ex-name fw-n'+(name.length>46?' two xl':two?' two':'')+'">'+esc(name)+'</h1>'
-   +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<p class="fw-s" data-k="fws">'+(s||'&nbsp;')+'</p>')
+   +'<h1 class="ex-name fw-n'+(name.length>46?' two xl':two?' two':'')+'"><button class="fw-nb" '+opens+'>'+esc(name)+'</button></h1>'
+   +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<button class="fw-s" data-k="fws" '+opens+'>'+(s||'&nbsp;')+'</button>')
    +(cue?'<button class="fw-cue" data-k="cond" data-sheet="fwnotes">'+esc(cue)+'</button>':'')
    +'<div class="fw-mid">'+(todo?focusNums(e,{act:act,timed:o.timed,loaded:o.loaded,row:row}):focusNext(a,o.run))+'</div>'+(act&&todo?actMain(e):'')
    +focusSets(e,plan,o.active,act)

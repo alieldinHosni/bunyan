@@ -1146,7 +1146,7 @@ function builderBody(sp,id,inline){
   if(inline)h+='</section>';
   if(!tr&&!inline)h+=board;
   if(inline&&tr){
-    h+='<section class="pnl pnl-l">'+(covOn?covAlert(sp,covOn):'<details class="program-detail"><summary>'+esc(t("Muscle coverage"))+'</summary>'+covCard(sp,{fix:true})+'</details>')
+    h+=(covOn?pnl(covAlert(sp,covOn)):'')+'<section class="pnl pnl-l">'+(covOn?'':'<details class="program-detail"><summary>'+esc(t("Muscle coverage"))+'</summary>'+covCard(sp,{fix:true})+'</details>')
      +'<details class="program-detail"><summary>'+esc(t("Cardio"))+'</summary>'+cardioPlanCard(sp)+'</details></section>'+pnl(weekOffer(sp));}
   /* What an imported program came with: its phase and length, and the coach's notes —
      the rules, the reasons, the warnings — kept with it rather than thrown away. */

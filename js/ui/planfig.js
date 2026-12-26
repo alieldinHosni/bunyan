@@ -79,13 +79,30 @@ function covBody(sp){
       return '<li class="'+(low?'low':'')+'"><span>'+esc(tm(x.m))+'</span><i class="bcov-t"'+(c.range?' style="--lo:'+Math.round(c.range[0]/top*100)+'%"':'')+' aria-hidden="true"><b style="width:'+Math.min(100,Math.round(x.sets/top*100))+'%"></b></i>'
        +'<em class="num">'+r1(x.sets)+'</em></li>';}).join("")+'</ul></div>';}
 function covLine(sp){return covSays(coverage(sp),sp)[1];}
-/* On the program's own page a shortfall is one line that asks for a look, amber because a
-   decision is wanted, and opens the coach's card (owner, 22 Dec: "shouldn't this be at the
-   coach page … an indicator that this is an alert"). s: the coach's signal; a week built for other
-   answers (engine/solve.js setupChange) is said the same way. */
-function covAlert(sp,s){var c=coverage(sp),id=s.id,who=c.low.length>4?t("Most muscles"):names(c.low);
-  return '<button class="covalert" data-k="bcov" data-pcopen="'+esc(id)+'"><span class="covalert-i" aria-hidden="true">!</span>'
-   +'<span class="covalert-t"><b>'+esc(id==="setup"?s.title:t("{m}: light for your goal.").replace("{m}",who))+'</b><small>'+esc(t("Your coach needs a decision"))+'</small></span>'
+/* On the program's own page what the coach waits for is one row built as the days are: what it
+   is about, drawn, in a tile the size of a day's photo; then that a decision is wanted, in amber,
+   the muscles, and their sets against the range (owner, 22 Dec: "an indicator that this is an
+   alert"; 26 Dec: "could be designed, fit, and structured better in this place"). It opens the coach's
+   card. s: the coach's signal; a week built for other answers (engine/solve.js setupChange) is said the
+   same way, with the week's figure. */
+function covAlert(sp,s){
+  var c=coverage(sp),low=c.low,setup=s.id==="setup"||!low.length,lit={},lo=c.range?c.range[0]:0,sets,say="",fig;
+  if(setup)fig=progFig(sp);
+  else{
+    var legs=low.filter(function(m){return LOWER[m];}).length,back=low.filter(function(m){return BACKS[m];}).length;
+    low.forEach(function(m){lit[m]="p";});
+    fig=legs&&legs<low.length?'<span class="pfig" aria-hidden="true">'+bodyView(lit,"f","","","pfig-b")+bodyView(lit,"b","","","pfig-b")+'</span>'
+      :'<span class="pfig" aria-hidden="true">'+bodyView(lit,back*2>low.length?"b":"f",legs?"legs":"upper","","pfig-h")+'</span>';
+    sets=r1((c.list.filter(function(x){return x.m===low[0];})[0]||{}).sets||0);
+    var num=function(k,v){say=say.replace(k,'<span class="num">'+v+'</span>');};
+    if(lo&&low.length===1&&sets<lo){say=esc(t("{n} of {a} sets a week"));num("{n}",sets);num("{a}",lo);}
+    else if(lo){say=esc(t("Under {a} sets a week"));num("{a}",lo);}}
+  /* Up to two muscles are the name; more are counted in it and named under it. */
+  var many=low.length>2;
+  return '<button class="covalert" data-k="bcov" data-pcopen="'+esc(s.id)+'"><span class="covalert-f">'+fig+'</span>'
+   +'<span class="covalert-t"><small>'+esc(t("Needs your decision"))+'</small><b'+(setup?' class="l"':'')+'>'+esc(setup?s.title||t("Your week can do more"):many?t("{n} muscles").replace("{n}",low.length):names(low))+'</b>'
+   +(setup?'':'<span>'+esc(many&&low.length<5?names(low):t("Light for your goal"))+'</span>')
+   +(say?'<span>'+say+'</span>':'')+'</span>'
    +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 
 export {covAlert, covBody, covCard, covLine, dayFig, dayMuscles, dayWords, progFig};

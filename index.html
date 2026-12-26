@@ -5035,11 +5035,18 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .exd-own>img{width:100%;aspect-ratio:1.25;object-fit:cover;border-radius:var(--r4)}
 .exd-own.has .nwx-cam{position:absolute;bottom:var(--s3);inset-inline-end:var(--s3);width:44px;height:44px;border-radius:50%;background:var(--card)}
 .exd-own-x{position:absolute;top:var(--s3);inset-inline-end:var(--s3);width:44px;height:44px;border:0;border-radius:50%;background:var(--card);color:var(--text)}
-.covalert{display:flex;align-items:center;gap:var(--s3);width:100%;margin:var(--s4) 0 0;padding:var(--s3) var(--s4);border:1px solid color-mix(in srgb,var(--warning) 45%,transparent);border-radius:var(--r4);background:color-mix(in srgb,var(--warning) 9%,var(--card));color:var(--text);text-align:start}
-.covalert-i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--warning);color:var(--card);font-weight:800}
-.covalert-t{flex:1;min-width:0;display:grid;gap:2px}
-.covalert-t b{font-size:14.5px;line-height:1.35}
-.covalert-t small{font-size:12.5px;color:var(--warning);font-weight:600}
+.covalert{display:flex;align-items:center;gap:var(--s3);width:100%;margin:var(--s4) 0 0;padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--card);color:var(--text);text-align:start}
+.covalert-f{flex:none;display:grid;place-items:center;width:104px;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r3);background:color-mix(in srgb,var(--warning) 9%,var(--card))}
+.covalert-f .bmap.pfig-h{width:72px;height:72px}
+.covalert-f .bmap.pfig-b{width:34px;height:68px}
+.covalert .pfig .bmap .p{fill:var(--warning)}
+.covalert-t{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+.covalert-t small{font-size:14px;color:var(--warning);font-weight:600}
+.covalert-t b{font-size:20px;line-height:25px;letter-spacing:-.02em}
+[dir=rtl] .covalert-t b{letter-spacing:0}
+.covalert-t b.l{font-size:16px;line-height:1.3;letter-spacing:0}
+.covalert-t>span{font-size:14px;color:var(--sub)}
+#app .calm .pnl>.covalert{margin:0;padding:0;border:0;border-radius:0;background:none}
 .pcf-l{margin:var(--s1) 0 0;font-size:13.5px;line-height:1.45;color:var(--sub)}
 /* What it has learned (4.41, js/engine/learn.js): the pattern, where it was seen, what it changes. */
 .mem-h{margin:var(--s5) 0 var(--s2);font-size:16px;font-weight:700}
@@ -7202,6 +7209,7 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 .fw-t[data-n="5"]{--fit:.78}.fw-t[data-n="6"]{--fit:.64}.fw-t[data-n="7"]{--fit:.55}
 /* The name and what is asked. */
 .sess .fw-n{width:100%;margin:10px 0 0;min-height:36px;font-family:var(--display);font-size:var(--fw-name);font-weight:700;line-height:36px;letter-spacing:-.025em;text-align:center;text-wrap:balance;text-transform:none;color:var(--text)}
+.fw-nb{width:100%;min-height:inherit;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:inherit;text-wrap:inherit;cursor:pointer}
 .sess .fw-n.two{margin-top:0;min-height:60px;display:grid;align-content:center;font-size:24px;line-height:30px}
 .sess .fw-n.xl{font-size:20px;line-height:26px}
 [dir=rtl] .fw-n{letter-spacing:0}
