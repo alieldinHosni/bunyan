@@ -8709,7 +8709,7 @@ await test("Progress: cardio over a month is capsule bars a week, the newest in 
   eq(r.on,r.n-1,"the newest is the one marked");
   if(!/^[\d,]+ min$/.test(r.v||""))throw new Error("its figure: "+r.v);
   if(!/^Cardio minutes a week/.test(r.label))throw new Error("no name for a screen reader: "+r.label);
-  eq(await page.$eval('.pgstats3',e=>e.textContent.includes("6:00")),true,"the best pace, 6:00 a km");
+  eq(await page.$eval('.pgcd .pgstats3',e=>e.textContent.includes("6:00")),true,"the best pace, 6:00 a km");
   if(parseFloat(r.round)<10)throw new Error("not rounded: "+r.round);
 });
 await test("Coach page: this week's strip agrees with Training's week; the ask box opens the chat ready to type; Training's and Food's cards open their plan pages",async page=>{
@@ -9715,9 +9715,9 @@ await test("Progress calendar: this month's days trained filled, the week marks 
   const rows=await page.$$eval(".pgcal-r:not(.pgcal-hr)",a=>a.map(r=>r.querySelectorAll(".pgcal-d").length+(r.querySelector(".pgcal-k")?1:0)));
   if(!rows.length||rows.some(n=>n!==8))throw new Error("every week is seven days and its mark: "+rows);
   await page.$eval(".pgcal",e=>{e.__keep=1;});
-  const t0=await page.$eval(".pgcal-h h3",e=>e.textContent);
+  const t0=await page.$eval(".pgcal-h h2",e=>e.textContent);
   await page.tap(".pgcal-nav:first-child");await pause(page,500);
-  const t1=await page.$eval(".pgcal-h h3",e=>e.textContent);
+  const t1=await page.$eval(".pgcal-h h2",e=>e.textContent);
   if(t1===t0)throw new Error("the month did not change: "+t1);
   eq(await page.$eval(".pgcal",e=>e.__keep),1,"the card is patched, not rebuilt");
   eq(await page.$eval(".pgcal-nav:last-child",e=>e.disabled),false,"back to this month from there");
