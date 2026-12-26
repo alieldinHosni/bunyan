@@ -235,6 +235,8 @@ function unlogged(sp,iso){
 /* Dark gym and daylight studio are different exposures. Keep the day choice
    independent of appearance, including when switching profiles offline. */
 function visualSrc(key){return "img/visuals/"+key+(S.theme==="light"?"-light":"")+".webp";}
+/* Six quiet photos, one a day in turn, so two rest days in a row never look the same. */
+function restPic(iso){return "rest-"+(Math.floor(Date.parse(iso+"T12:00:00Z")/864e5)%6+1);}
 function todayCard(sp,tp){
   if(tp.state==="setup")return setupCard();
   var p=tp.plan,iso=tp.date,now=iso===today(),label,cta="",more="",meta="",ex="",fig="",name,badge=DUMBBELL,rest=false,live=false,body="",menu="";
@@ -314,6 +316,11 @@ function todayCard(sp,tp){
       +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
       +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div></div>';
   }
+  /* A rest day wears the same card as a day to train (owner, 26 Dec): its photo, its name, what is next. */
+  if(rest)return '<div class="tdc pday prest" data-k="today" data-state="'+tp.state+'"><span class="pcv"><img class="ph" src="'+dayPicSrc(restPic(iso))+'" alt="" width="720" height="480" fetchpriority="high" decoding="async"></span>'
+    +'<div class="pday-b">'+(label?'<span class="pday-k">'+esc(label)+'</span>':'')+'<h2 class="pday-n thero2-n">'+esc(name)+'</h2><p class="thero2-m">'+meta+'</p>'
+    +cta+((swap||more)?'<div class="training-tools">'+swap+more+'</div>':'')
+    +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso))+foodNote(tp):'')+'</div></div>';
   return '<div class="thero2 tdc'+(live?' live':'')+(tp.state==="done"?' done':'')+'" data-k="today" data-state="'+tp.state+'">'
    +'<img class="thero2-art" src="intro.jpg" alt="" aria-hidden="true" width="902" height="897" decoding="async">'
    /* On a day to train, the body it trains stands where the dumbbell was. */
@@ -1263,4 +1270,4 @@ function vDay(){
   h+='<div class="dcta"><button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button></div>';
   return h+'</div>';}
 
-export {dayCover, dayPicSrc, libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {dayCover, dayPicSrc, restPic, libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
