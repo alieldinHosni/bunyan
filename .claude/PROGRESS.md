@@ -11,6 +11,8 @@ for the milk and I couldn't find the full fat one."
   sizes of day, three and four meals: always served, one day in 4,938 over 8% off its calories, protein never
   under 90%. 4,000 made-up people with diets and allergies: nothing served against one.
 - A liked food comes once a day (eggs had come to twelve), and never twice in one meal.
+- "Show all" was a dashed bubble left above the opened list ("stays there in a weird way"): now the last row of
+  the list, which opens the rest in place, moves to the end as Show less, and closes back to the top of its list.
 - Milk is found as full fat, whole, full cream and in Arabic, in Add food too; its Arabic name says full fat.
 
 # BUNYAN 4.36 — a photo for the foods you make — 26 December 2026

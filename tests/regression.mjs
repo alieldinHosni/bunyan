@@ -5795,7 +5795,12 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   await pause(page,600);
   eq(await ev(page,"[...document.querySelectorAll('#app [data-as^=\"style|\"]')].map(b=>b.dataset.as.split('|')[1])"),["egy","lev","gulf","med","intl","mixed"],"six kitchens");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("likes");(await import("/js/ui/render.js")).render();});await pause(page,400);
-  eq(await ev(page,"[document.querySelectorAll('#app .aslk').length>=4,document.querySelectorAll('#app .aslk-more').length>=3]"),[true,true],"liked foods by kind, the rest folded");
+  eq(await ev(page,"[document.querySelectorAll('#app .aslk').length>=4,document.querySelectorAll('#app .aslk-all1').length>=3]"),[true,true],"liked foods by kind, the rest folded");
+  /* Show all: a row at the foot of the list, that opens the rest in place and then closes it (owner, 26 Dec). */
+  {const rows=()=>page.evaluate(()=>{const s=document.querySelector('[data-k="lk:P"]'),b=s.querySelector('.aslk-all1');return [s.querySelectorAll('.aslk-r').length,b===s.querySelector('.aslist').lastElementChild,b.getAttribute("aria-expanded"),Math.round(s.getBoundingClientRect().top)>=0];});
+    eq((await rows()).slice(0,3),[6,true,"false"],"six and the row under them");
+    await page.tap('[data-aslo="k:P"]');await pause(page,200);const o=await rows();eq([o[0]>40,o[1],o[2]],[true,true,"true"],"all of them, the row at the end");
+    await page.evaluate(()=>document.querySelector('[data-aslo="k:P"]').scrollIntoView({block:"center"}));await page.tap('[data-aslo="k:P"]');await pause(page,300);eq(await rows(),[6,true,"false",true],"Show less: six again, and the list in view");}
   /* 3.62 (owner, 22 Dec: "option to search … more like an app"): rows with pictures. 4.37 (owner, 26 Dec:
      "I was searching for the milk and I couldn't find the full fat one"): the search is of every food,
      by any of its names, and only the list is drawn again. */
@@ -5810,7 +5815,7 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.asd.avoid=[];});await find("");
   /* Every group opens in place, and together they hold every food but supplements and what is only cooked with. */
   const total=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");
-    const c=[...document.querySelectorAll('#app .aslk-c')].map(b=>b.dataset.aslo);V.asd.lo={};c.forEach(x=>V.asd.lo[x]=1);R();const got=new Set([...document.querySelectorAll('#app .aslk-in .aslk-r')].map(r=>r.dataset.asm.split("|")[1]));
+    const c=[...document.querySelectorAll('#app .aslk-c:not(.aslk-all1)')].map(b=>b.dataset.aslo);V.asd.lo={};c.forEach(x=>V.asd.lo[x]=1);R();const got=new Set([...document.querySelectorAll('#app .aslk-in .aslk-r')].map(r=>r.dataset.asm.split("|")[1]));
     const miss=N.FOODDB.filter(f=>M.likeable(f)&&!got.has(f.id)).map(f=>f.id);V.asd.lo={};R();return [c.length,miss,got.size>800,document.querySelectorAll('#app .aslk-in').length];});
   eq(total,[12,[],true,0],"twelve groups hold every food");
   await page.tap('#app [data-aslo="Dairy"]');await pause(page,200);

@@ -229,11 +229,15 @@ function likesList(a){
   var h=[["P","Protein","egg"],["C","Carbs and dishes","bread"],["V","Vegetables and fruit","salad"],["F","Fats","avocado"]].map(function(g){
     var fs=pf.filter(function(x){return x.role===g[0];}).map(function(x){return foodById(x.id);}).filter(function(f){return f&&ok(f);});
     if(!fs.length)return "";
-    var more=fs.slice(6),picked=more.some(function(f){return lk.indexOf(f.id)>=0;}),got=fs.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
-    return '<section class="aslk"><h3><span class="aslk-i" aria-hidden="true"><svg viewBox="0 0 24 24">'+tabler(g[2])+'</svg></span><span>'+esc(t(g[1]))+'</span>'
+    /* Six, those picked further down, and a row that opens the rest under them; opened, it is at
+       the end and closes them again (owner, 26 Dec: the button "stays there in a weird way"). */
+    var on=!!(a.lo||{})["k:"+g[0]],got=fs.filter(function(f){return lk.indexOf(f.id)>=0;}).length,
+      see=on?fs:fs.filter(function(f,i){return i<6||lk.indexOf(f.id)>=0;});
+    return '<section class="aslk" data-k="lk:'+g[0]+'"><h3><span class="aslk-i" aria-hidden="true"><svg viewBox="0 0 24 24">'+tabler(g[2])+'</svg></span><span>'+esc(t(g[1]))+'</span>'
      +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'</h3>'
-     +'<div class="aslist">'+fs.slice(0,6).map(row).join("")+'</div>'
-     +(more.length?'<details class="aslk-more"'+(picked?' open':'')+'><summary><span>'+esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+fs.length+'</bdi>')+'</span></summary><div class="aslist">'+more.map(row).join("")+'</div></details>':'')+'</section>';}).join("");
+     +'<div class="aslist">'+see.map(row).join("")
+     +(on||see.length<fs.length?'<button class="asrow aslk-c aslk-all1" data-k="more:'+g[0]+'" data-aslo="k:'+g[0]+'" aria-expanded="'+on+'"><span>'
+       +(on?esc(t("Show less")):esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+fs.length+'</bdi>'))+'</span><i class="aslk-cv" aria-hidden="true">'+glyph("caret")+'</i></button>':'')+'</div></section>';}).join("");
   var by={};(FOODDB||[]).forEach(function(f){if(ok(f))(by[f.cat]=by[f.cat]||[]).push(f);});
   var mine=(S.myFoods||[]).filter(ok);if(mine.length)by["My Foods"]=mine;
   h+='<section class="aslk aslk-all"><h3><span class="aslk-i" aria-hidden="true">'+glyph("bowl")+'</span><span>'+esc(t("Every food"))+'</span></h3><div class="aslist">'
@@ -621,14 +625,14 @@ function body(a){
   ;}
   else if(s==="nolift"){
     h+=q(t("Any lifts you won't do?"),t("They are left out of your plan."),1);
-    var no=a.nolift||[],own=no.filter(function(n){return NOLIFT.indexOf(n)<0;}),nch=function(n){return chip("nolift",n,exName(n),no.indexOf(n)>=0,true);};
+    var no=a.nolift||[],noOn=!!(a.lo||{}).nolift,own=no.filter(function(n){return NOLIFT.indexOf(n)<0;}),nch=function(n){return chip("nolift",n,exName(n),no.indexOf(n)>=0,true);};
     h+='<label class="as-sq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
      +'<input id="as_nq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="'+esc(t("Search exercises"))+'" value="'+esc(a.nq||"")+'" aria-label="'+esc(t("Search exercises"))+'"></label>'
      +'<div class="asnl-r" aria-live="polite">'+liftHits(a)+'</div>'
      /* What they found themselves first, each a tap to put back; then the usual ones. */
      +'<div class="asnl-c"'+(lqNorm(a.nq)?' hidden':'')+'>'
-     +(own.length?lbl(t("Left out"))+'<div class="aschips">'+own.slice(0,8).map(nch).join("")+'</div>'
-       +(own.length>8?'<details class="aslk-more"><summary><span>'+esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+own.length+'</bdi>')+'</span></summary><div class="aschips">'+own.slice(8).map(nch).join("")+'</div></details>':'')
+     +(own.length?lbl(t("Left out"))+'<div class="aschips">'+(noOn?own:own.slice(0,8)).map(nch).join("")
+       +(own.length>8?'<button class="aschip aslk-c" data-k="more:nolift" data-aslo="nolift" aria-expanded="'+noOn+'">'+(noOn?esc(t("Show less")):esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+own.length+'</bdi>'))+'<i class="aslk-cv" aria-hidden="true">'+glyph("caret")+'</i></button>':'')+'</div>'
        +lbl(t("Often left out")):'')
      +'<div class="aschips">'+NOLIFT.map(nch).join("")+'</div></div>';}
   else if(s==="life"){

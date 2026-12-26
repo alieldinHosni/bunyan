@@ -4115,6 +4115,7 @@ Object.assign(AR,{
 "You have done it before, so your numbers carry on.": "أديته من قبل، فتستمر أرقامك فيه."});
 AR["No room for more food photos. Remove one first."]="لا توجد مساحة لصور أطعمة أخرى. احذف صورة أولًا.";
 /* 4.37: every food in the assessment. */
+AR["Show less"]="عرض أقل";
 if(!("Middle Eastern" in AR))AR["Middle Eastern"]="شرق أوسطي";
 if(!("Grains" in AR))AR["Grains"]="الحبوب والخبز";
 if(!("Vegetables" in AR))AR["Vegetables"]="الخضار";

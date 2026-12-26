@@ -2732,11 +2732,6 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 /* Foods you like, by kind (views/assess.js): a few in sight, the rest folded. */
 .aslk{margin-top:var(--s3)}
 .aslk>h3{margin:0 0 var(--s2);font-size:13px;font-weight:700;color:var(--sub)}
-.aslk-more{margin-top:var(--s2)}
-.aslk-more>summary{display:inline-flex;align-items:center;min-height:40px;padding:0 var(--s3);border-radius:var(--rpill);
-  border:1px dashed var(--border);color:var(--accentHi);font-weight:600;font-size:14px;cursor:pointer;list-style:none}
-.aslk-more>summary::-webkit-details-marker{display:none}
-.aslk-more[open]>summary{margin-bottom:var(--s2)}
 .aschip{min-height:42px;padding:0 16px;border-radius:var(--rpill);border:1px solid var(--border);background:var(--surface);
   color:var(--text);font-size:14px;font-weight:600;transition:transform var(--m-press) var(--e-standard)}
 .aschip.on{background:rgba(var(--accent-rgb),.16);border-color:var(--accent-edge);color:var(--text)}
@@ -2939,7 +2934,8 @@ details[open]:not([data-shut])>summary .as-chev{transform:rotate(90deg)}
 .asrow>.fpic.as-kpic{width:40px;height:40px}
 .aslk-r>span:not(.fpic){flex:1;min-width:0;text-align:start}
 /* Every food, by group: a row that opens in place. */
-.aslk-c{gap:var(--s3)}
+.aslk-c{gap:var(--s2)}
+.asrow.aslk-c{gap:var(--s3)}
 .aslk-c>span:not(.fpic){flex:1;min-width:0;text-align:start}
 .aslk-c .aslk-n{margin:0}
 .aslk-c>bdi{font-size:13px;color:var(--dim)}
@@ -2947,9 +2943,9 @@ details[open]:not([data-shut])>summary .as-chev{transform:rotate(90deg)}
 .aslk-cv .gl{width:18px;height:18px}
 .aslk-c[aria-expanded="true"] .aslk-cv{transform:scaleY(-1)}
 .aslk-i .gl{width:16px;height:16px}
+.aslk-all1{justify-content:center;color:var(--accentHi);font-weight:700}
+.aslk-c.aslk-all1>span:not(.fpic){flex:none}
 .aslk .aslk-in{margin:0 0 var(--s2)}
-.aslk-more summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s1);font-size:13px;font-weight:700;color:var(--accentHi)}
-.aslk-more summary::-webkit-details-marker{display:none}
 /* Lifts you won't do (3.87): the same search over the exercises. */
 .asnl-c[hidden]{display:none}
 .asnl-r .asnl-all{margin:0 0 var(--s3)}

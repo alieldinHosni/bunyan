@@ -500,7 +500,12 @@ function register(){
     a.step=nextStep(a,-1);slideAs(-1);return;});
   on(function(D){return D.assplit&&V.asd;},function(D){V.asd.split=D.assplit;render();return;});
   key("setuse",function(D){setUse(D.setuse);return;});
-  key("aslo",function(D){var A=V.asd;if(!A)return;A.lo=A.lo||{};if(A.lo[D.aslo])delete A.lo[D.aslo];else A.lo[D.aslo]=1;render();return;});
+  key("aslo",function(D){var A=V.asd;if(!A)return;A.lo=A.lo||{};var was=A.lo[D.aslo];
+    if(was)delete A.lo[D.aslo];else A.lo[D.aslo]=1;render();
+    /* Closed from its end: back to the top of that list, not left somewhere further down the page. */
+    if(was){var el=document.querySelector('#app [data-k="lk:'+D.aslo.slice(2)+'"]')||document.querySelector('#app [data-aslo="'+D.aslo+'"]'),sq=document.querySelector("#app .as-sq"),y=el&&el.getBoundingClientRect().top-(sq?sq.offsetHeight+16:16);
+      if(el&&y<0)window.scrollBy(0,y);}
+    return;});
   key("asuse",function(){made("assess",t("Your answers"),useAssessment);return;});
   key("ckdo",function(D){made("checkin:"+D.ckdo,t("Your weekly check-in"),function(){ckApply(D.ckdo);});return;});
   key("modo",function(D){made("monthly:"+D.modo,t("Your monthly review"),function(){moApply(D.modo);});return;});
