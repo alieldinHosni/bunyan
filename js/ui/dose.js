@@ -41,4 +41,4 @@ function condCard(p,extra){
        return '<li>'+s+'</li>';}).join("")+'</ul>'
    +'<p class="as-note">'+esc(t(!R.ids.length?"You ticked a health question. Your doctor's advice comes first; stop and get checked if anything feels wrong.":"From the guidelines for training with each one. Your doctor's advice comes first; stop and get checked if anything feels wrong."))+'</p></section>';}
 
-export {condCard, doseText, weeksText};
+export {heldFor, condCard, doseText, weeksText};

@@ -81,15 +81,17 @@ function ckWhy(c){
      +'<p>'+esc(t(H.text||""))+'</p>'
      +(H.act==="setup"?'<button class="btn sm" data-setupstep="'+H.step+'">'+esc(t(H.btn))+'</button>':H.act==="share"?'<button class="btn sm" data-share="1">'+esc(t(H.btn))+'</button>':'');}
   return h+'</div>';}
+function fact(f){var m=/^([^:]{2,24}): (.+)$/.exec(f);return m?'<li><b>'+esc(m[1])+'</b><span>'+nums(m[2])+'</span></li>':'<li><span>'+nums(f)+'</span></li>';}
 /* Coach's card: last week, what changes, and done for the week. */
 function ckCard(c){
   if(!c)return "";
   var facts=ckFacts(c);
+  /* "Workouts: 3 of 4 planned": what it is, then the figure, in two columns. */
   return '<section class="ckcard" data-k="ckcard" aria-labelledby="ck_h">'
    +'<div class="ckcard-h"><span class="ckcard-i" aria-hidden="true">'+glyph("whistle")+'</span>'
    +'<div><span class="shk">'+esc(t("Weekly check-in"))+'</span><h2 id="ck_h">'+esc(t("Last week"))+'</h2>'
    +'<p>'+esc(pretty(c.from)+" – "+pretty(c.to))+'</p></div></div>'
-   +(facts.length?'<ul class="ckcard-f">'+facts.map(function(f){return '<li>'+nums(f)+'</li>';}).join("")+'</ul>':'')
+   +(facts.length?'<ul class="ckcard-f">'+facts.map(fact).join("")+'</ul>':'')
    +ckWhy(c)
    +(c.recheck?'<div class="ckcard-c"><p>'+esc(t("Four weeks since your squat check: do it again to see what has changed."))+'</p><button class="btn sm" data-setupstep="limits">'+esc(t("Redo the squat check"))+'</button></div>':'')
    +(c.changes.length?c.changes.map(function(x){var w=ckChange(x);
@@ -131,7 +133,7 @@ function moCard(r){
   return '<section class="ckcard mocard" data-k="mocard" aria-labelledby="mo_h">'
    +'<div class="ckcard-h"><span class="ckcard-i" aria-hidden="true">'+glyph("clipboard")+'</span>'
    +'<div><span class="shk">'+esc(t("Monthly review"))+'</span><h2 id="mo_h">'+esc(moName(r.month))+'</h2></div></div>'
-   +'<ul class="ckcard-f">'+moFacts(r).map(function(f){return '<li>'+nums(f)+'</li>';}).join("")+'</ul>'
+   +'<ul class="ckcard-f">'+moFacts(r).map(fact).join("")+'</ul>'
    +(r.changes.length?r.changes.map(function(x){var w=moChange(x);
       return '<div class="ckcard-c"><p>'+nums(w.text)+'</p><button class="btn sm" data-modo="'+esc(x.kind)+'"><span>'+nums(w.btn)+'</span></button></div>';}).join("")
      :'<p class="ckcard-ok">'+esc(t("A good month: nothing to change. Keep going as you are."))+'</p>')
