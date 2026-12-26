@@ -271,7 +271,14 @@ function vProgress(){
   return h;}
 function ptabNow(){var l=progTabs();return l.indexOf(V.ptab)>=0?V.ptab:l[0];}
 function ptabBody(tab,r){
-  return tab==="strength"?vStrength(r):tab==="body"?vBody(r):tab==="habits"?vHabits(r):vOverview(r);}
+  return panels(tab==="strength"?vStrength(r):tab==="body"?vBody(r):tab==="habits"?vHabits(r):vOverview(r));}
+/* Each subject on a panel of its own, its name at the top (owner, 26 Dec: "I see all parts
+   mixed together, I can't seem to understand the page easily"). A subject begins at its
+   heading (lbl), or where SEC marks one that has none. */
+var SEC="<!--sec-->";
+function panels(h){
+  return h.split(/(?=<div class="pglbl">|<!--sec-->)/).map(function(x){x=x.replace(SEC,"");
+    return x?/^<div class="empty/.test(x)?x:'<section class="pnl">'+x+'</section>':"";}).join("");}
 
 /* ---- shared drawing --------------------------------------------------------------- */
 /* Small inline icons, on the dock's 24 grid and stroke. */
@@ -417,7 +424,8 @@ function splitCard(r){
 /* ---- Overview: is the goal moving, this week, the range's highlights ------------- */
 function heroCard(r){
   var tr=goalTrend(),wc=weightChange(),sw=smoothWeights(r);
-  var h='<div class="pghero'+(tr?' '+tr.status:'')+'">';
+  /* The question, and its answer in a word beside it. */
+  var h=lbl(t("Is it working?"),tr?'<span class="pgchip '+(tr.status==="ahead"?"ok":tr.status)+'">'+esc(t(trendWord(tr)))+'</span>':'')+'<div class="pghero'+(tr?' '+tr.status:'')+'">';
   if(!tr){
     /* Until there is a trend, the change since a weigh-in a week or more before, said as Body says it. */
     h+=(wc?'<div class="pgbig w">'+cnt(toDisp(wc.cur.weight),1)+'<span>'+esc(wUnit())+'</span></div>'
@@ -426,8 +434,7 @@ function heroCard(r){
     return h;}
   /* The answer first, then the pace it was read from, against the goal's. */
   var key=tr.kind;
-  h+='<span class="pgchip '+(tr.status==="ahead"?"ok":tr.status)+'">'+esc(t(trendWord(tr)))+'</span>'
-   +'<div class="pgbig">'+esc(sgn(tr.perWk))+'<span>'+esc(perWk())+'</span></div>'
+  h+='<div class="pgbig">'+esc(sgn(tr.perWk))+'<span>'+esc(perWk())+'</span></div>'
    +'<div class="pgsub pgtrend-g">'+esc(t("Goal"))+' <b>'
    +esc(tr.road?sgn(tr.plan):key==="hold"?"±"+toDisp(Math.abs(tr.hi)):sgn(key==="lose"?tr.hi:tr.lo)+" "+t("to")+" "+sgn(key==="lose"?tr.lo:tr.hi))+'</b> · '
    +esc(t("Trend over the last {n} weeks").replace("{n}",tr.weeks))+'</div>';
@@ -531,7 +538,7 @@ function monthName(mo){return dfmt(new Date(mo+"-01T00:00:00"),{month:"long"});}
 function recapCard(){
   var mo=recapMonth(),rc=monthRecap(mo);
   if(!rc.workouts&&!rc.weight)return "";
-  return '<button class="pgrecap" data-recap="'+mo+'">'+art("star",{cls:"pgrecap-art",still:true})
+return SEC+'<button class="pgrecap" data-recap="'+mo+'">'+art("star",{cls:"pgrecap-art",still:true})
    +'<span class="pgrecap-t"><b>'+esc(t("Your {m}").replace("{m}",monthName(mo)))+'</b>'
    +'<span>'+esc(t("{n} workouts").replace("{n}",rc.workouts)+(rc.prs?" · "+t(rc.prs===1?"1 record":"{n} records").replace("{n}",rc.prs):"")+" · "+t("See your month"))+'</span></span>'
    +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
@@ -547,7 +554,7 @@ function calCard(){
   var first=(S.sessions||[]).reduce(function(a,s){return !a||s.date<a?s.date:a;},null),oldest=first?first.slice(0,7):cur;
   var ttl=dfmt(new Date(mo+"-01T00:00:00"),{month:"long",year:"numeric"});
   var nav=function(k,dis,lab,ch){return '<button class="pgcal-nav" data-calmo="'+(dis?"":moShift(mo,k))+'"'+(dis?' disabled':'')+' aria-label="'+esc(lab)+'">'+ch+'</button>';};
-  var h='<div class="pgcal" data-k="pgcal"><div class="pgcal-h">'+nav(-1,mo<=oldest,t("Previous month"),'<span class="ico ico-chev pgcal-l" aria-hidden="true"></span>')
+  var h=SEC+'<div class="pgcal" data-k="pgcal"><div class="pgcal-h">'+nav(-1,mo<=oldest,t("Previous month"),'<span class="ico ico-chev pgcal-l" aria-hidden="true"></span>')
    +'<h2>'+esc(ttl)+'</h2>'+nav(1,mo>=cur,t("Next month"),'<span class="ico ico-chev" aria-hidden="true"></span>')+'</div>';
   var heads=mc.weeks[0].days.map(function(x){return '<span class="pgcal-wd">'+esc(dfmt(new Date(x.d+"T00:00:00"),{weekday:"narrow"}))+'</span>';}).join("");
   h+='<div class="pgcal-g" role="grid" aria-label="'+esc(ttl)+'"><div class="pgcal-r pgcal-hr" role="row">'+heads+'<span class="pgcal-wd pgcal-wk" aria-hidden="true"></span></div>';
@@ -667,7 +674,7 @@ function vStrength2(r,all){
   var si=strengthIndex(r);
   if(si.pct!=null){var up=si.pct>=0.5,down=si.pct<=-0.5;
     var pc=Math.abs(Math.round(si.pct));
-    h+='<div class="pghero"><div class="pgbig"><b class="num" dir="ltr">'+(up?"+":down?"−":"±")+pc+'%</b></div><p class="pgsay'+(up?' ok':'')+'">'+esc(up?t("Your top lifts are up {n}% across this range.").replace("{n}",pc)
+    h+=lbl(t("Your top lifts"))+'<div class="pghero"><div class="pgbig"><b class="num" dir="ltr">'+(up?"+":down?"−":"±")+pc+'%</b></div><p class="pgsay'+(up?' ok':'')+'">'+esc(up?t("Your top lifts are up {n}% across this range.").replace("{n}",pc)
       :down?t("Your top lifts are down {n}% across this range. A lighter week can be the point.").replace("{n}",pc)
       :t("Your top lifts are holding steady across this range."))+'</p></div>';}
   /* ---- every lift once: its figure, its shape, how far it moved; a tap opens its page */
@@ -781,7 +788,7 @@ function fill2(s,n){return s.replace("{n}",n);}
 
 function vBody(r){
   var h="",wc=weightChange(),tr=goalTrend();
-  h+='<div class="pghero">';
+  h+=lbl(t("Body weight"))+'<div class="pghero">';
   if(!wc)h+=art("body",{cls:"pgbody-art"})
     +tooFew(t("No weigh-ins yet."));
   else{

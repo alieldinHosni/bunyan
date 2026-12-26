@@ -3901,6 +3901,7 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "Today's first session stays as it is.": "تمرينك الأول اليوم يبقى كما هو.",
 "Today only. Your planned workout stays too.": "لليوم فقط. وتمرينك المخطط يبقى أيضًا.",
 "The rest of your plan moves on from what you train.": "تكمل خطتك مما تتمرنه فعلًا.",
+"Your top lifts": "أفضل أوزانك",
 "Estimated max": "أقصى وزن تقديري",
 "Begin": "ابدأ",
 "See progress": "اعرض التقدّم",

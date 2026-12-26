@@ -4174,7 +4174,7 @@ await test("Progress, second redesign (owner, 5 Nov): is it working with Apply a
     (await import("/js/ui/render.js")).render();});
   await tapTab(page,"progress");await pause(page,800);
   /* Is it working: a slow fat loss (0.07 kg a week), said, with the step applied and undone. */
-  eq(await ev(page,"[!!document.querySelector('.pghero .pgchip.slow'),document.querySelector('.pghero [data-tradj]').getAttribute('data-tradj')]"),[true,"-150"],"slower than planned, 150 kcal less offered");
+  eq(await ev(page,"[!!document.querySelector('.pnl .pgchip.slow'),document.querySelector('.pghero [data-tradj]').getAttribute('data-tradj')]"),[true,"-150"],"slower than planned, 150 kcal less offered");
   await page.tap('.pghero [data-tradj]');await pause(page,400);
   eq(await ev(page,"[S.goals.kcal,S.goals.c]"),[2350,263],"applied: 2,350 kcal, off carbohydrate");
   await page.tap('.toast-undo');await pause(page,400);
@@ -6871,7 +6871,7 @@ await test("One verdict on the goal weight (4.03): Coach's road and Progress say
       const V=(await import("/js/ui/view.js")).V;V.tab="coach";(await import("/js/ui/render.js")).render();},[rate,lang]);await pause(page,250);
     const c=await page.$eval(".road .pgchip",e=>e.textContent);
     await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="overview";(await import("/js/ui/render.js")).render();});await pause(page,250);
-    return [c].concat(await page.$eval(".pghero",e=>[e.querySelector(".pgchip").textContent,!!e.querySelector(".pgadj")]));};
+    return [c].concat(await page.$eval(".pnl:first-child",e=>[e.querySelector(".pgchip").textContent,!!e.querySelector(".pgadj")]));};
   const out={};for(const [k,r] of [["behind",-.08],["away",.3],["rapid",-1.1],["good",-.65]]){const x=await at(r,"en");eq(x[1],x[0],k+": one word on both pages");out[k]=[x[0],x[2]];}
   eq(out,{behind:["Behind",false],away:["Going the other way",false],rapid:["Faster than planned",true],good:["On the road",false]},"and the right one");
   const ar=await at(-.08,"ar");eq([ar[0],ar[1]],["متأخر","متأخر"],"in Arabic too");
@@ -8586,7 +8586,7 @@ await test("Targets: one card says the target; Edit opens it as fields and Cance
   await page.tap('[data-ptab="body"]');await pause(page,800);
   eq(!!(await page.$('#app .pghero .pgbig')),true,"Progress, Body: the weight");
   await page.tap('[data-ptab="overview"]');await pause(page,800);
-  eq(await page.evaluate(()=>!!document.querySelector('#app .pghero :is(.pgchip,.pgroad)')),true,"Progress, Overview: is it working, or what is still needed to say");
+  eq(await page.evaluate(()=>!!document.querySelector('#app .pnl:first-child :is(.pgchip,.pgroad)')),true,"Progress, Overview: is it working, or what is still needed to say");
 });
 await test("Progress scrolled, then swiped (owner, 26 Dec: \"the app glitches and flashes\"): the next view comes in under the held tabs in the look it lands with, exactly where it lands; the tabs never move; My program too",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:59,topMax:59,bottom:34,bottomMax:34}});

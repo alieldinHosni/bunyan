@@ -8428,6 +8428,40 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #sheet .actbtn-gps{position:static;margin-top:-6px;padding:0;background:none;font-size:13px;font-weight:500;letter-spacing:0;color:var(--sub)}
 .sheetbox .actgrid~.exd-h,.sheetbox .exd-h:has(+.actgrid){margin:var(--s4) 0;font-size:20px;letter-spacing:-.02em;text-transform:none;font-weight:700;color:var(--text)}
 #sheet .sheet-x,#sheet .sclose{background:var(--raised)}
+/* Panels (owner, 26 Dec: "I see all parts mixed together, I can't seem to understand the page
+   easily"). Where a page holds many subjects, each has its own quiet surface, its name at the
+   top left, one gap between them: what belongs together is seen before it is read. */
+#app .calm :is(.pnl,.cweek2,.road,.cfor>li,.cmore .sg-list,.pcquiet){--fs-well:color-mix(in srgb,var(--border) 62%,var(--raised));--pbg:var(--raised);
+  margin:0 0 var(--s3);padding:20px var(--s4);border:0;border-radius:var(--r5);background:var(--raised);box-shadow:none}
+#app .calm[data-pswipe=ptab]{padding-top:var(--s2)}
+#app .calm .pnl>.pglbl:first-child{margin:0 0 var(--s4);min-height:0;padding:0}
+#app .calm .pnl>.pglbl:first-child h2{line-height:24px}
+.calm .pnl :is(.pglbl h2,.pgcal-h h2),.cch :is(.cweek2-h,.road-h) .shk{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.calm .pnl>:is(.pgcal,.pghero,.pgrecap){margin-top:0}
+#app .calm .pnl>.pgrecap{margin:0;min-height:56px}
+.calm .pnl>.pgfilt:last-child{margin-top:var(--s4)}
+.calm .pgms-s circle{fill:var(--pbg,var(--bg))}
+.calm .pglbl .pgchip{margin:0}
+.calm .pnl :is(.pglbl,.pglbl *,.pgcal-h h2){text-shadow:none}
+.calm .pghl-k{white-space:normal}
+.calm .pghl-f{width:48px}.calm .pghl-f .pghl-s{width:44px}
+.calm .pnl .pgex{gap:var(--s3)}
+.calm .pnl .pgex .pgspark{flex-basis:44px;width:44px}
+.calm .pgcard{padding:0;border:0;background:none;box-shadow:none;margin:0}
+.calm .pnl>.btn{margin-top:var(--s4)}
+/* Coach's: the name at the start, the figure under it. */
+.cch .cweek2-h{align-items:stretch;text-align:start}
+.cch .cweek2-w{margin-top:var(--s2);text-align:center}
+.cch .cweek2-days{margin:var(--s4) 0 var(--s4)}
+#app .cch .road{margin:0 0 var(--s3)}
+.cch .road-h{flex-direction:row;justify-content:space-between}
+.cch .road-t{margin-top:var(--s3)}
+.cch .tsec{margin:var(--s5) var(--s1) var(--s3)}
+.cch .cfor>li+li{border-top:0}
+#app .cch .cfor>li+li{margin-top:0;padding-top:20px}
+#app .cch .cfor{margin:0}
+.cch .pcmore{margin-top:0}
+#app .cch .cmore .sg-list{padding-block:var(--s2)}
 .calm .artempty{border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 </head>
