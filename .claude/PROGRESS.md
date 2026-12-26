@@ -1,3 +1,9 @@
+# BUNYAN 4.42 — 152 more foods with their photos — 26 December 2026
+
+ChatGPT's 152 photos of the older foods (#313 to `cb6c56d`, section 5 of the list), each looked at against its food's
+name: right food, no brand, clean edges. The owner: "use them until the other is made". The 127 left keep their drawing
+and stay in docs/design/food-photo-list.md; `tools/food-photos.py DIR` puts the next ones in. Nothing else changed.
+
 # BUNYAN 4.41 — it learns the person — 26 December 2026
 
 The owner: "the more the user use Bunyan the more stronger the apps gets … it always learn from your choices, from
