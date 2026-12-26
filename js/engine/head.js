@@ -77,7 +77,7 @@ import {checkinOpen, plannedWeek} from "./checkin.js";
 import {monthlyOpen} from "./monthly.js";
 import {backupAgeDays, backupDue, deloadDue, inDeload, macroKcal, macroTargets, weighInDue} from "./formulas.js";
 import {offPlanLight} from "./blocks.js";
-import {followDue, followOn, lightOnPurpose} from "./stress.js";
+import {followDue, followOn, lightOnPurpose} from "./conditions.js";
 import {missedNow} from "./missed.js";
 import {bodyNeedsOf} from "./needs.js";
 import {dayFuel, leftOf} from "./dayfuel.js";
@@ -388,7 +388,10 @@ function decide(signals,ctx){
   var take=function(list){list.forEach(function(x){if(!gone[x.id]){gone[x.id]=x;why.push(x);}});};
   take(out(signals.filter(function(s){return s.dismissed;}),"said-once",null));
   var live=signals.filter(function(s){return !s.dismissed;});
-  take(ruleRecovery(live));take(ruleCalories(live));take(ruleRoad(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleMissDay(live));take(ruleReasoned(live));take(ruleLighter(live.filter(function(s){return !gone[s.id];})));
+  take(ruleRecovery(live));take(ruleCalories(live));take(ruleRoad(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleMissDay(live));
+  /* Put away with "Not now", it still speaks for what it covered: the same matter does not come back as another card. Put away by another rule, it does not:
+     what it covered is said again, or nobody would. */
+  take(ruleReasoned(signals.filter(function(s){return !gone[s.id]||gone[s.id].why==="said-once";})));take(ruleLighter(live.filter(function(s){return !gone[s.id];})));
   take(ruleVolume(live.filter(function(s){return !gone[s.id];})));
   var left=live.filter(function(s){return !gone[s.id];});
   take(ruleHousekeeping(left,ctx.day));

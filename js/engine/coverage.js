@@ -19,7 +19,7 @@ import {goalOf} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, volumeCheck, weeklySets} from "./volume.js";
 import {canBalance} from "./plancheck.js";
 import {LEVELS} from "./plan.js";
-import {lightOnPurpose} from "./stress.js";
+import {lightOnPurpose} from "./conditions.js";
 import {S} from "../state.js";
 
 function levelNow(){var l=(S.profile||{}).level;return LEVELS[l]?l:"some";}

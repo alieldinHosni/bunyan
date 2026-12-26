@@ -11,7 +11,7 @@ import {FOODDB, loadFoods, ownFood} from "../../engine/nutrition.js";
 import {addPartExercise, buildPlan, fitToTime, rebalance} from "../../engine/plan.js";
 import {exName} from "../../i18n/exnames.js";
 import {checkinOpen} from "../../engine/checkin.js";
-import {followOn, lightOnPurpose} from "../../engine/stress.js";
+import {followOn, lightOnPurpose} from "../../engine/conditions.js";
 import {addDays, weekStartOf} from "../../engine/schedule.js";
 import {forecast, roadStart, when} from "../../engine/forecast.js";
 import {adaptWeek, applySolution, noteSetup, optionSays, setDays, targetsFollow} from "../../engine/solve.js";

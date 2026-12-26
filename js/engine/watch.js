@@ -42,7 +42,7 @@ import {limitsOf, standIn} from "./plan.js";
 import {paceOf} from "./build.js";
 import {lastWeight} from "./formulas.js";
 import {weightTrend} from "./stats.js";
-import {lightOnPurpose} from "./stress.js";
+import {lightOnPurpose} from "./conditions.js";
 import {reasons} from "./reason.js";
 
 function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}

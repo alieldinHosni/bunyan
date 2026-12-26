@@ -33,7 +33,7 @@ import {causeSays, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
 import {fmtN, num} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
-import {lightOnPurpose} from "./stress.js";
+import {lightOnPurpose} from "./conditions.js";
 import {watch} from "./watch.js";
 import {foodDrift, trainDrift, workoutDrift} from "./drift.js";
 import {exName} from "../i18n/exnames.js";
