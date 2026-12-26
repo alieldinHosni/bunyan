@@ -11,7 +11,7 @@
    it came from. */
 import {useOf} from "../../engine/feat.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
-import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
+import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
@@ -102,7 +102,7 @@ function hadBaby(a){return a.sex==="f"&&(a.conds||[]).indexOf("postpartum")>=0;}
 /* Every woman is asked, on a screen of its own, early (owner, 26 Dec: "make sure the post pregnancy and
    pelvic floor shows in the assessment when the user choose female … this is very crucial"). */
 var WOMEN=["pregnancy_early","pregnancy_late","postpartum","pelvic_symptoms"];
-var STEPS=["intro","use","sex","women","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
+var STEPS=["intro","use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
 var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
@@ -115,6 +115,7 @@ var TRAINQ=["goal2","level","lapse","week","mins","cardio","gear","gearx","focus
   FOODQ=["life","meals","diet","avoid","style","likes"];
 function shown(s,a){
   if(s==="women")return !a.add&&a.sex==="f";
+  if(s==="preg")return !a.add&&a.sex==="f"&&isPreg(a);
   if(/^birth/.test(s))return !a.add&&hadBaby(a)&&(s!=="birthrun"||/^(jump|ready)$/.test(birthStage(profileOf(a))||""));
   if(s==="gearx"&&!a.gx)return false;
   if(s==="xweek")return !a.add&&a.use==="food";
@@ -124,7 +125,7 @@ function shown(s,a){
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
-var GROUP_OF={birth:["birth","birthfeed","birthnow","birthrun"],week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
+var GROUP_OF={women:["women","preg","birth","birthfeed","birthnow","birthrun"],birth:["birth","birthfeed","birthnow","birthrun"],week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
 function nextStep(a,dir){
   var i=a.step+dir;
   while(i>0&&i<STEPS.length-1&&!shown(STEPS[i],a))i+=dir;
@@ -160,7 +161,7 @@ function draftFrom(){
   var p=S.profile||{},pr=S.prefs||{};
   return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
     weight:lastWeight()||num(p.weight)||"",goal:GOALS[p.goal]?p.goal:"lose",level:LEVELS[p.level]?p.level:"some",
-    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
+    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
     nolift:(S.skip||[]).slice(),split:null,done:false};}
@@ -173,7 +174,7 @@ function cardioOf(a){var was=(S.profile||{}).cardio||{};
 function profileOf(a){
   return {sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,
     days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),cardio:cardioOf(a),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
-    health:(a.health||[]).slice(),lapse:a.lapse||"steady",back:a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||WOMEN.indexOf(c)<0;}),birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
+    health:(a.health||[]).slice(),lapse:a.lapse||"steady",back:a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||WOMEN.indexOf(c)<0;}),preg:a.sex==="f"&&isPreg(a)?{due:(a.preg||{}).due||"",ok:(a.preg||{}).ok==null?0:+a.preg.ok,asked:today()}:null,birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
     wd:(a.wd||[]).length>=2?a.wd.map(Number).sort(function(x,y){return x-y;}):[],focus:(a.focus||[]).slice(),
@@ -421,7 +422,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["use","sex","women","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 /* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
    question, over the name of its part; Next sets the next one down, Back lifts it off. */
@@ -700,13 +701,17 @@ function body(a){
     var wc=a.conds||[],pfOn=(a.focus||[]).indexOf("Core.pf")>=0,none=!pfOn&&!wc.some(function(c){return WOMEN.indexOf(c)>=0;});
     h+=q(t("Any of these for you?"),t("Your training and food are built around it."),1);
     h+='<div class="aslist" role="group"><button class="asrow'+(none?' on':'')+'" data-asnone="women" aria-pressed="'+none+'"><span>'+esc(t("None of these"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>'
-     +CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])>=0;}).map(function(x){var on=wc.indexOf(x[0])>=0;
+     +CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])>=0&&x[0]!=="pregnancy_late";}).map(function(x){var pg=x[0]==="pregnancy_early",on=pg?isPreg(a):wc.indexOf(x[0])>=0;if(pg)x=[wc.indexOf("pregnancy_late")>=0?"pregnancy_late":x[0],"I'm pregnant"];
         return '<button class="asrow'+(on?' on':'')+'" data-asm="conds|'+x[0]+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")
      +(doesTrain(a)?'<button class="asrow'+(pfOn?' on':'')+'" data-asm="focus|Core.pf" aria-pressed="'+pfOn+'"><span>'+esc(t("I want to train my pelvic floor"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>':'')+'</div>';
     if(wc.some(function(c){return WOMEN.indexOf(c)>=0;}))h+='<p class="as-note as-warnl">'+esc(t("Your doctor's or midwife's advice comes first. Stop and call them if you bleed, feel dizzy, or have pain in your chest, stomach or calf."))+'</p>';}
-  else if(/^birth/.test(s)){
-    var bb=a.birth||{},bch=function(k,l){return '<div class="aschips" role="radiogroup">'+l.map(function(x){return '<button class="aschip'+(String(bb[k])===String(x[0])?' on':'')+'" role="radio" aria-checked="'+(String(bb[k])===String(x[0]))+'" data-asb="'+k+'|'+x[0]+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div>';};
-    if(s==="birth")h+=q(t("About the birth"))+lbl(t("When was it?"))+'<input id="as_birth" class="affield as-date" type="date" aria-label="'+esc(t("When was it?"))+'" max="'+today()+'" value="'+esc(bb.at||"")+'">'
+  else if(s==="preg"||/^birth/.test(s)){
+    var bb=(s==="preg"?a.preg:a.birth)||{},bch=function(k,l){return '<div class="aschips" role="radiogroup">'+l.map(function(x){return '<button class="aschip'+(String(bb[k])===String(x[0])?' on':'')+'" role="radio" aria-checked="'+(String(bb[k])===String(x[0]))+'" data-asb="'+k+'|'+x[0]+(s==="preg"?'|preg':'')+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div>';};
+    if(s==="preg")h+=q(t("About your pregnancy"))+lbl(t("When is your baby due?"))+'<input id="as_due" class="affield as-date" type="date" aria-label="'+esc(t("When is your baby due?"))+'" min="'+today()+'" value="'+esc(bb.due||"")+'">'
+     +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>'
+     +lbl(t("Has your doctor or midwife said you can train?"))+bch("ok",[["1","Yes"],["0","Not yet"]])
+     +'<p class="as-note">'+esc(t("Not yet, too, if you have bleeding, a low placenta, high blood pressure, a stitch in the cervix, or early labour now or before."))+'</p>';
+    else if(s==="birth")h+=q(t("About the birth"))+lbl(t("When was it?"))+'<input id="as_birth" class="affield as-date" type="date" aria-label="'+esc(t("When was it?"))+'" max="'+today()+'" value="'+esc(bb.at||"")+'">'
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>'
      +lbl(t("How was it?"))+bch("how",[["v","Vaginal birth"],["c","Caesarean"]]);
     else if(s==="birthfeed")h+=q(t("Feeding and your check-up"))+lbl(t("Are you breastfeeding?"))+bch("feed",[["full","Yes"],["part","Partly"],["no","No"]])

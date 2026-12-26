@@ -22,7 +22,7 @@ export function run(T){
     ["first","first","first","first","build","build","jump","build","ready","build",null,null],"where they are: by the weeks, the doctor's yes, what is not right, the six checks");
   /* Every stage, birth, goal, level, kit and week. */
   var db=normalize(JSON.parse(JSON.stringify(DEF)));db.onboarded=true;setS(db);
-  var IMPACT=/\b(jump|hop|bound|plyo|skater|burpee|sprint|run|jog|rope jumping|box)/i,LOAD=/sit-?up|crunch|\bplank|leg raise|v-?up|hollow|l-sit|roll-?out|mountain climber|snatch|\bclean\b|jerk/i,bad=[],n=0,noPf=[],hard=[],few=[];
+  var IMPACT=/\b(jump|hop|bound|plyo|skater|burpee|sprint|run|jog|rope jumping|box)/i,LOAD=/\bdips?\b|pull-?up|chin-?up|hip thrust with bar|barbell hip thrust|barbell deadlift|deficit|sit-?up|crunch|\bplank|leg raise|v-?up|hollow|l-sit|roll-?out|mountain climber|snatch|\bclean\b|jerk/i,bad=[],n=0,noPf=[],hard=[],few=[];
   [[10,{}],[10,{how:"c",ok:0}],[60,{}],[60,{how:"c"}],[150,{signs:["heavy"]}],[120,{}]].forEach(function(b){["lose","gain","strength","athletic","endurance","maintain"].forEach(function(goal){["new","some","experienced","advanced"].forEach(function(level){
     [null,["Bodyweight"],["Bodyweight","Dumbbell","Band"]].forEach(function(gear){[2,3,5].forEach(function(days){
       var p=mum({goal:goal,level:level,days:days,birth:birth(b[0],b[1]),cardio:{mode:"after",name:"Running"}}),s=birthStage(p);S.profile=p;S.gear=gear;var pl=generatePlan(undefined,p,gear),who=[s,b[1].how||"v",goal,level,gear?gear.length:"gym",days].join(" ");n++;
@@ -40,6 +40,18 @@ export function run(T){
   [["pregnancy_early"],["pregnancy_late"],["pelvic_symptoms"]].forEach(function(c){var p=mum({conds:c,goal:"gain"});S.profile=p;S.gear=null;var ex=generatePlan(undefined,p,null).days.filter(function(d){return d.ex.length;});
     t.ok(c[0]+": pelvic floor each day",ex.every(function(d){return d.ex.some(function(e){return /Pelvic Floor/.test(e.name);});}));
     if(c[0]!=="pregnancy_early")t.ok(c[0]+": nothing it rules out",!ex.some(function(d){return d.ex.some(function(e){return avoids(e.name,limitsOf(p));});}));});
+  /* Past the first 12 weeks, over goals, levels and kit: nothing that twists, hangs, lies flat, lands or falls. */
+  var wrong=[],m=0,soft=[],NOPE=/chop|twist|leg raise|knee raise|sit-?up|crunch|plank|hip lift|abductor|adductor|nordic|jump|hop\b|bound|plyo|hanging|pull-?up|chin-?up|\bdips?\b|barbell deadlift/i;
+  ["lose","gain","strength","athletic","endurance"].forEach(function(goal){["new","some","experienced"].forEach(function(level){[null,["Bodyweight"],["Bodyweight","Dumbbell","Band"]].forEach(function(gear){[2,4].forEach(function(days){
+    ["Boxing","Rugby","Skiing","Climbing","Football","HIIT","Martial Arts","Cycling"].slice(0,m%8+1).slice(-1).forEach(function(sport){
+      var p=mum({conds:["pregnancy_early"],preg:{due:addDays(today(),120),ok:1},goal:goal,level:level,days:days,cardio:{mode:"days",name:sport}});S.profile=p;S.gear=gear;m++;
+      generatePlan(undefined,p,gear).days.forEach(function(d){d.ex.forEach(function(e){if(isActivity(e.name)){if(e.name!=="Walking")soft.push(e.name);}else if(NOPE.test(e.name)||avoids(e.name,["floor"]))wrong.push(e.name);});});});});});});});
+  T.eq([wrong.slice(0,6),soft.slice(0,4)],[[],[]],m+" weeks past twelve: nothing that twists, hangs, lies flat, lands or falls");
+  var early=mum({conds:["pregnancy_early"],preg:{due:addDays(today(),240),ok:1}}),was=rulesFor(early).ids[0];early.preg.due=addDays(today(),150);
+  T.eq([was,rulesFor(early).ids[0],energyExtra(early)],["pregnancy_early","pregnancy_late",300],"the date moves it on by itself, and the food with it");
+  t.ok("and never a held breath",rulesFor(early).steady&&rulesFor(early).noPlyo);
+  var wait=mum({conds:["pregnancy_early"],preg:{due:addDays(today(),150),ok:0}});S.profile=wait;S.gear=null;
+  t.ok("no yes from the doctor: the pelvic floor, and nothing else",generatePlan(undefined,wait,null).days.every(function(d){return d.ex.every(function(e){return /Pelvic Floor/.test(e.name)||e.name==="Walking";});}));
   /* Anyone else gets none of it, unless they ask. */
   var free=mum({conds:[]});S.profile=free;var has=function(p){S.profile=p;return generatePlan(undefined,p,null).days.some(function(d){return d.ex.some(function(e){return /Pelvic Floor|Heel Slide|Lying Pelvic/.test(e.name);});});};
   T.eq([has(free),has(mum({conds:[],focus:["Core.pf"]})),has(mum({sex:"m",conds:[],focus:["Core.pf"]}))],[false,true,true],"in the week only when asked for");
