@@ -1223,6 +1223,7 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
   "Log a different workout": "سجّل تمرينًا آخر",
   "List": "قائمة",
   "List view": "عرض القائمة",
+  "Estimated from a usual recipe": "تقدير من وصفة معتادة",
   "Focus view": "عرض التمرين",
   "One exercise at a time": "تمرين بتمرين",
   "All on one page": "كلها في صفحة",

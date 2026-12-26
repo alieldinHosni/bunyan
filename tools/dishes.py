@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Works out the dishes in tools/dishes.txt from USDA's own ingredient figures.
+
+  python3 tools/dishes.py USDA_JSON [--write]
+
+USDA_JSON: {fdcId: {d, t, "208","203","205","204","291"}} made from FoodData Central's
+SR Legacy and FNDDS downloads (fdc.nal.usda.gov/download-datasets). Each dish: every
+ingredient's figures for its raw weight, added up, less any fat left in the pan, over the
+weight of the dish as served. Water adds weight and nothing else. Calories are the
+app's own 4/4/9, so they agree with the macros beside them. Written into foods.json as
+"src":"est" and shown as Estimated. --write also makes docs/DISH-RECIPES.md."""
+import json,os,re,sys
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ING={"flour":169761,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":169756,"ricesh":168931,"bulgur":170688,"pasta":168927,"couscous":169699,
+"phyllo":172791,"pita":172816,"wheat":169719,"cornstarch":169698,"cornmeal":169697,"sorghum":168943,"chicken":171077,"thigh":173627,"wholechk":171447,
+"beeflean":168646,"mince85_":171796,"mince80_":174036,"lamb":172496,"lambgr":174370,"oxtailc":2705843,"mullet":175123,"bass":175142,"cod":171955,"carp":171952,
+"shrimp":175179,"squid":174223,"tunaoil":173708,"tbacon":174592,"egg":171287,"yolk":172184,"milk":172217,"milkp":173454,"yog":171284,"butter":173430,"ghee":173412,
+"cream":170859,"mozz":170845,"feta":173420,"parm":170848,"oil":171025,"olive":171413,"onion":170000,"garlic":169230,"tomato":170457,"paste":170459,"potato":170026,
+"carrot":170393,"pepper":170427,"pepperr":170108,"chilli":170106,"chile":168570,"eggplant":169228,"zucchini":169291,"okra":169260,"spinach":168462,"parsley":170416,
+"coriander":169997,"lemonj":167747,"celery":169988,"cabbage":169975,"caul":169986,"cucumber":168409,"greenbean":169961,"pumpkin":168448,"grapel":169393,"leek":169246,
+"mushroom":169251,"olives":169096,"basil":172232,"peas":170419,"kidney":175194,"lentil":172420,"splitlentil":174284,"chickpea":173756,"chickpeac":173757,"mungo":174259,
+"peanut":173806,"almond":170567,"walnut":170187,"pine":170591,"pist":170184,"cashew":170162,"sesame":170150,"tahini":170189,"dates":168191,"prunes":168162,"raisin":168165,
+"sugar":169655,"honey":169640,"molasses":168820,"mango":169910,"soy":174277,"fenugreek":171324,"yeast":175043,"tea":173227}
+HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm","eggs":"egg yolk","gluten":"flour wwflour semolina bulgur pasta couscous phyllo pita wheat soy",
+"nuts":"almond walnut pine pist cashew","peanuts":"peanut","sesame":"sesame tahini","soy":"soy","shellfish":"shrimp squid","fish":"mullet bass cod carp tunaoil",
+"redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc","poultry":"chicken thigh wholechk tbacon","legumes":"kidney lentil splitlentil chickpea chickpeac mungo"}
+FRIED="chebakia fish_and_chips brik gulab_jamun batata_harra"
+def rd(v):v=round(v,1);return int(v) if v==int(v) else v
+def dishes(G):
+    out=[]
+    for l in open(os.path.join(R,"tools/dishes.txt"),encoding="utf-8"):
+        l=l.rstrip("\n")
+        if not l or l[0]=="#":continue
+        c=l.split("|");i,n,cat,ar,al,sv,w,ing=c[:8];lost=float(c[8]) if len(c)>8 else 0;w=float(w)
+        t=dict.fromkeys(("p","c","f","fib"),0.0);raw=0;parts=[];holds=set()
+        for x in ing.split():
+            k=max((k for k in ING if x.startswith(k) and re.fullmatch(r"\d+",x[len(k):])),key=len);g=float(x[len(k):]);u=G[str(ING[k])];raw+=g
+            for a,b in(("p","203"),("c","205"),("f","204"),("fib","291")):t[a]+=g*(u.get(b) or 0)/100
+            parts.append((u["d"],int(g),ING[k]))
+            for h,ks in HOLDS.items():
+                if k in ks.split():holds.add(h)
+        t["f"]-=lost
+        v={a:b/w*100 for a,b in t.items()}
+        kcal=4*v["p"]+4*v["c"]+9*v["f"]
+        s=[]
+        for y in sv.split(","):
+            m=re.match(r"(.*) (\d+)$",y);s.append([m.group(1),int(m.group(2))])
+        if s[-1][0]!="100 g":s.append(["100 g",100])
+        if i in FRIED.split():holds.add("fried")
+        out.append(({"id":i,"n":n,"cat":cat,"per":100,"kcal":int(round(kcal)),**{a:rd(b) for a,b in v.items()},"s":s,"a":[ar]+[z for z in al.split(",") if z.lower()!=n.lower()],"src":"est"},parts,int(w),int(raw),holds,int(lost)))
+    return out
+if __name__=="__main__":
+    G=json.load(open(sys.argv[1]));D=dishes(G);P=os.path.join(R,"foods.json");J=json.load(open(P,encoding="utf-8"))
+    J["foods"]=[f for f in J["foods"] if f.get("src")!="est"];have={f["id"] for f in J["foods"]}
+    for d in D:
+        f=d[0];assert f["id"] not in have,f["id"]
+        print(f'{f["n"]:42} {f["kcal"]:4} P{f["p"]} C{f["c"]} F{f["f"]} fib{f["fib"]}  yield {d[2]/d[3]:.2f}  {",".join(sorted(d[4]))}')
+    if "--write" in sys.argv:
+        J["foods"]+=[d[0] for d in D];open(P,"w",encoding="utf-8").write(json.dumps(J,ensure_ascii=False,separators=(",",":")))
+        o=["# How the estimated dishes were worked out","","No official table has these dishes, so each was worked out from one usual home recipe: the USDA FoodData Central figures of every ingredient, for the weight below, added up and divided by the weight of the dish as served. Your cook's recipe will differ, mostly in its fat. The app marks them Estimated. Made by `tools/dishes.py` from `tools/dishes.txt`.",""]
+        for f,parts,w,raw,h,lost in D:
+            o+=[f'**{f["n"]}** ({f["a"][0]}), {w} g as served: '+"; ".join(f"{a.split(' (Includes')[0]} {g} g [{i}]" for a,g,i in parts)+(f"; {lost} g of fat left in the pan" if lost else "")+f'. Per 100 g: {f["kcal"]} kcal, protein {f["p"]}, carbs {f["c"]}, fat {f["f"]}.',""]
+        open(os.path.join(R,"docs/DISH-RECIPES.md"),"w",encoding="utf-8").write("\n".join(o))
+        json.dump({d[0]["id"]:sorted(d[4]) for d in D},open("/tmp/holds.json","w"))

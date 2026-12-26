@@ -69,7 +69,7 @@ index.html            shell and all styles (tokens in :root and the theme blocks
 sw.js                 offline cache: CACHE name and the FILES list
 exercises.json        876 exercises: id, muscle, equipment, level, movement
 instructions.json     how-to steps
-foods.json            663 foods per 100 g
+foods.json            853 foods per 100 g
 js/app.js             start-up only; it answers no taps
 js/state.js           S, the profile's data; js/schema.js: its shape, defaults, migrations
 js/version.js         VERSION (393 means 3.93)

@@ -1,0 +1,101 @@
+# Dishes with no official figures, worked out from a usual home recipe (tools/dishes.py).
+# id | name | category | Arabic | other names | servings | cooked weight, g | ingredients, g raw as bought | fat left in the pan, g
+negresco|Negresco Pasta|Egyptian|مكرونة نجرسكو|negresco|plate 350|1650|pasta250 chicken300 milk500 butter40 flour40 cream100 mozz150 mushroom150 onion100 oil15
+koshari_yellow|Yellow Koshari|Egyptian|كشري أصفر|koshari asfar,koshari eskandarani|plate 350|1280|rice300 splitlentil150 onion150 oil40
+oxtail_stew|Oxtail Stew, Akawi|Egyptian|عكاوي بالصلصة|akawi,oxtail|plate 300|850|oxtailc500 onion150 tomato300 paste30 oil20
+mahshi_basal|Stuffed Onions|Egyptian|محشي بصل|mahshi basal|plate 250|1850|onion1000 rice300 tomato250 paste50 oil50 parsley40 coriander20
+weka|Weka, Mashed Okra|Egyptian|ويكة|weika,weka|bowl 250|650|okra500 tomato200 garlic15 ghee30 onion80
+singari|Singari Fish|Egyptian|سمك سنجاري|singari,sengari|fish 350|900|mullet800 tomato150 onion100 pepper80 garlic15 olive30 lemonj30
+shrimp_tagine|Shrimp Tagine|Egyptian|طاجن جمبري|tagen gambari|plate 300|900|shrimp500 tomato400 onion100 garlic15 pepper80 oil30 paste20
+seafood_soup|Seafood Soup with Cream|Egyptian|شوربة سي فود|shorbet seafood|bowl 300|1550|shrimp150 squid150 bass200 cream200 butter30 flour30 onion80 carrot80 celery50
+kofta_roz|Rice Kofta|Egyptian|كفتة الرز|kofta roz|4 pieces 200|1100|mince85_500 rice120 onion100 parsley50 coriander30 oil40 tomato300 paste30
+bataw|Bataw Bread|Egyptian|عيش بتاو|batta,bettaw|loaf 120|1050|cornmeal500 wwflour300 fenugreek10
+keshk_almazeya|Keshk Almazeya|Egyptian|كشك ألماظية|keshk|bowl 200|1150|yog500 flour70 milk200 onion100 oil40
+assida|Assida with Black Honey|Egyptian|عصيدة بالعسل الأسود|aseeda,asida|bowl 250|850|flour200 butter30 molasses80
+hommoseya|Hommoseya|Sweets|حمصية|homosseya,chickpea brittle|30 g 30|730|chickpea400 sugar300 honey50
+foleya|Foleya, Peanut Brittle|Sweets|فولية|fooleya,peanut brittle|30 g 30|740|peanut400 sugar300 honey50
+batates_ferakh|Chicken and Potato Tray|Egyptian|صينية بطاطس بالفراخ|sineyet batates bel ferakh|plate 400|1650|potato700 wholechk800 onion200 tomato250 oil40
+kofta_tahina|Kofta with Tahina|Egyptian|كفتة بالطحينة|kofta bel tahina|plate 300|1150|mince85_500 onion100 parsley30 potato400 tomato200 tahini120 lemonj40 oil20
+fasolia_khadra|Green Bean Stew|Egyptian|فاصوليا خضراء بالصلصة|fasolia khadra,loubia khadra|bowl 250|1200|greenbean800 tomato500 onion150 oil40 garlic15
+macarona_ferakh|Pasta with White Sauce and Chicken|Egyptian|مكرونة وايت صوص بالفراخ|white sauce pasta|plate 350|1700|pasta350 chicken350 milk500 butter40 flour40 cream100 garlic10
+musakhan|Musakhan|Middle Eastern|مسخن|mosakhan|plate 400|1950|wholechk1200 onion900 olive150 pita400 pine30
+fatayer_spinach|Spinach Fatayer|Middle Eastern|فطاير سبانخ|fatayer sabanekh|piece 60|1150|flour500 olive70 spinach600 onion200 lemonj50
+sfiha|Sfiha, Meat Pastry|Middle Eastern|صفيحة لحمة|lahm bi ajeen,sfeeha|piece 60|1000|flour400 olive40 mince85_400 tomato200 onion150 paste20
+kibbeh_nayyeh|Kibbeh Nayyeh, Raw|Middle Eastern|كبة نية|kibbeh nayeh|100 g 100|880|beeflean500 bulgur150 onion100 olive40
+kibbeh_labanieh|Kibbeh in Yogurt|Middle Eastern|كبة لبنية|kibbeh labanieh|bowl 350|2300|bulgur250 mince85_450 onion150 pine30 yog1000 cornstarch30 garlic10 oil20
+freekeh_chicken|Freekeh with Chicken|Middle Eastern|فريكة بالفراخ|freekeh bel ferakh|plate 350|1480|wheat300 wholechk800 onion100 ghee30 almond30
+makdous|Makdous|Middle Eastern|مكدوس|makdoos|piece 50|1200|eggplant1000 walnut150 pepperr150 garlic20 olive200
+batata_harra|Batata Harra|Middle Eastern|بطاطا حارة|spicy potatoes|plate 200|800|potato1000 olive80 garlic15 coriander30 lemonj20 chilli10
+loubieh_zeit|Loubieh Bi Zeit|Middle Eastern|لوبية بالزيت|loubia bi zeit|bowl 200|1200|greenbean800 tomato400 onion150 olive80 garlic15
+moghrabieh|Moghrabieh with Chicken|Middle Eastern|مغربية بالدجاج|moghrabiyeh|plate 350|1650|couscous300 wholechk600 chickpeac200 onion200 olive40
+kunafa_nabulsieh|Kunafa Nabulsieh|Sweets|كنافة نابلسية|knafeh nabulsi,cheese kunafa|piece 150|1450|phyllo400 mozz500 ghee150 sugar300 pist20
+halawet_jibn|Halawet El Jibn|Sweets|حلاوة الجبن|halawet el jeben|2 pieces 100|1450|mozz400 semolina150 sugar350 cream300 pist30
+osmalieh|Osmalieh|Sweets|عثملية|othmalieh|piece 120|1400|phyllo400 ghee150 cream400 milk200 cornstarch30 sugar250 pist30
+barazek|Barazek|Sweets|برازق|barazeq|piece 20|1020|flour400 ghee200 sugar200 sesame200 pist50 egg50 honey50
+madhbi_chicken|Madhbi Chicken with Rice|Middle Eastern|مظبي دجاج بالرز|madhbi,mathbi|plate 450|2150|wholechk1000 basmati500 oil40 onion150
+madfoon_lamb|Lamb Madfoon|Middle Eastern|مدفون لحم|madfoon|plate 450|2150|lamb1000 basmati500 oil40 onion150 tomato100
+bukhari_rice|Bukhari Rice with Chicken|Middle Eastern|رز بخاري بالدجاج|bukhari|plate 450|2450|wholechk900 basmati500 carrot200 tomato200 paste30 onion150 oil70 chickpeac100 raisin30
+zurbian|Lamb Zurbian|Middle Eastern|زربيان لحم|zorbian|plate 450|2750|lamb900 basmati600 yog250 potato300 onion250 ghee80
+saleeg|Saleeg with Chicken|Middle Eastern|سليق بالدجاج|saleeq|plate 450|2650|rice500 milk1000 wholechk900 butter60
+jareesh|Jareesh|Middle Eastern|جريش|jerish|bowl 300|2100|wheat400 yog400 milk300 onion200 ghee60
+balaleet|Balaleet|Middle Eastern|بلاليط|balalit|plate 250|1050|pasta300 sugar90 ghee60 egg250 onion50
+margoog|Margoog|Middle Eastern|مرقوق|margoug,marqooq|bowl 400|2150|flour300 lamb500 pumpkin250 zucchini250 eggplant200 tomato250 onion150 oil40 paste30
+mutabbaq|Meat Mutabbaq|Middle Eastern|مطبق لحم|motabbaq,murtabak|piece 200|1080|flour400 oil100 mince85_300 egg150 leek100 tomato80
+quzi|Quzi, Lamb with Rice|Middle Eastern|قوزي|qoozi,ghuzi,ouzi|plate 450|2800|lamb1200 basmati600 ghee70 almond50 raisin50 onion150 peas100
+tashreeb|Tashreeb|Middle Eastern|تشريب|tashrib|bowl 400|2000|lamb700 pita400 onion200 tomato250 chickpeac150 paste30 oil30
+masgouf|Masgouf|Middle Eastern|مسكوف|masguf|fish 350|900|carp1000 olive30 lemonj50 tomato100 paste20
+dolma_iraqi|Iraqi Dolma|Middle Eastern|دولمة عراقية|dolma|plate 350|2600|rice400 lambgr300 onion400 grapel150 zucchini300 eggplant300 tomato300 paste60 oil80 lemonj60
+kleicha|Kleicha with Dates|Sweets|كليجة بالتمر|kleja|piece 40|1230|flour500 butter250 sugar50 dates400 egg50 milk100 yeast5
+saltah|Saltah|Middle Eastern|سلتة|salta|bowl 350|1250|lambgr250 potato250 tomato200 onion100 egg100 fenugreek20 oil30 okra100
+regag|Regag Bread|Middle Eastern|خبز رقاق|rigag,ragag|sheet 40|540|flour500
+karak_tea|Karak Tea|Beverages|شاي كرك|karak,chai karak|cup 200|980|tea650 milk350 sugar45
+khabeesa|Khabeesa|Middle Eastern|خبيصة|khabeesah|bowl 150|820|flour200 ghee100 sugar120
+machboos_shrimp|Shrimp Machboos|Middle Eastern|مجبوس روبيان|majboos rubyan|plate 400|2150|shrimp600 basmati500 onion200 tomato200 oil50
+bint_sahn|Bint Al Sahn|Sweets|بنت الصحن|sabaya|piece 100|1080|flour500 ghee200 egg200 honey150 milk100 yeast5
+chebab|Chebab Pancakes|Middle Eastern|جباب|chabab|piece 70|560|flour250 egg100 milk250 sugar30 ghee20 yeast3
+couscous_lamb|Couscous with Lamb and Vegetables|Middle Eastern|كسكسي باللحمة والخضار|couscous royale|plate 450|2950|couscous500 lamb600 carrot200 zucchini200 cabbage150 chickpeac150 onion150 tomato150 pumpkin150 olive50 paste20
+chicken_tagine|Chicken Tagine with Olives|Middle Eastern|طاجين دجاج بالزيتون|chicken tajine|plate 300|1200|wholechk1000 onion300 olive50 olives100 lemonj20
+lamb_tagine_prunes|Lamb Tagine with Prunes|Middle Eastern|طاجين لحم بالبرقوق|lamb tajine|plate 300|1350|lamb1000 onion300 prunes250 almond50 honey40 olive40
+harira|Harira|Middle Eastern|حريرة|harira soup|bowl 300|2000|lamb150 chickpeac200 lentil80 tomato400 paste50 onion100 celery50 flour40 olive20 pasta40
+pastilla|Chicken Pastilla|Middle Eastern|بسطيلة دجاج|bastilla,b'stilla|slice 180|1500|phyllo300 wholechk700 egg250 almond150 butter120 onion300 sugar40
+msemen|Msemen|Middle Eastern|مسمن|msemmen,rghaif|piece 80|860|flour400 semolina150 butter60 oil60
+baghrir|Baghrir|Middle Eastern|بغرير|beghrir|piece 50|790|semolina300 flour100 yeast5
+merguez|Merguez|Middle Eastern|مرقاز|mergez|sausage 50|740|lambgr700 mince85_300 garlic15|80
+brik|Tuna and Egg Brik|Middle Eastern|بريك بالتونة والبيض|brick,burek tunisian|piece 150|150|phyllo40 egg50 tunaoil50 oil15 parsley5
+lablabi|Lablabi|Middle Eastern|لبلابي|lablebi|bowl 350|1400|chickpeac600 pita200 olive50 garlic15 egg100
+zaalouk|Zaalouk|Middle Eastern|زعلوك|zalouk|bowl 150|850|eggplant800 tomato500 olive70 garlic15
+harissa|Harissa Paste|Condiments|هريسة تونسية|harissa|tsp 5|230|chile100 olive40 garlic20
+chebakia|Chebakia|Sweets|شباكية|chebbakia|piece 30|1150|flour400 sesame100 almond50 honey400 oil120 butter50 egg50
+kisra|Kisra|Middle Eastern|كسرة سودانية|kissra|sheet 60|900|sorghum500
+iskender|Iskender Kebab|Middle Eastern|إسكندر كباب|iskandar|plate 350|1080|lambgr300 beeflean200 pita250 yog250 butter60 tomato250 paste20|40
+adana|Adana Kebab|Middle Eastern|كباب أضنة|adana kebap|skewer 120|760|lambgr1000 pepperr150 onion50|90
+lahmacun|Lahmacun|Middle Eastern|لحم بعجين تركي|lahmajoun,turkish pizza|piece 120|1000|flour400 mince80_300 tomato150 onion120 pepper60 paste25 oil20
+pide|Cheese Pide|Middle Eastern|بيدا بالجبنة|pida|piece 250|1180|flour500 mozz300 feta100 butter40 egg50 oil20 yeast5
+menemen|Menemen|Middle Eastern|مينمن|turkish eggs|plate 250|730|egg300 tomato400 pepper150 olive40
+borek|Cheese Borek|Middle Eastern|بوريك بالجبنة|burek,boerek|piece 120|1200|phyllo450 feta400 egg150 milk200 butter100
+gozleme|Spinach and Cheese Gozleme|Middle Eastern|جوزليمة سبانخ وجبنة|gozleme|piece 200|980|flour400 spinach250 feta200 butter40 onion80
+simit|Simit|Middle Eastern|سميط تركي|turkish bagel|piece 110|860|flour500 sesame120 molasses40 sugar15 yeast7 oil20
+manti|Manti with Yogurt|Middle Eastern|مانتي باللبن الزبادي|turkish dumplings|bowl 300|1450|flour350 mince85_300 onion100 egg50 yog350 butter50 paste15 garlic8
+pilaf_turkish|Turkish Pilaf|Middle Eastern|رز تركي بالشعرية|pilav|cup 160|1250|rice400 pasta40 butter60
+souvlaki|Chicken Souvlaki|Middle Eastern|سوفلاكي فراخ|souvlaki|skewer 80|620|chicken800 olive40 lemonj40 garlic10
+moussaka_greek|Greek Moussaka|Middle Eastern|مسقعة يوناني بالبشاميل|moussaka|piece 300|2400|eggplant1000 lambgr500 potato300 onion150 tomato350 milk500 flour50 butter50 parm60 egg60 olive80
+ghormeh_sabzi|Ghormeh Sabzi|Middle Eastern|قرمه سبزي|ghormeh sabzi|bowl 300|1700|lamb600 kidney300 parsley300 coriander150 spinach150 leek150 onion150 oil90
+joojeh|Joojeh Kebab|Middle Eastern|كباب دجاج إيراني|joojeh,jujeh|skewer 130|650|chicken800 yog100 onion50 olive40 lemonj40
+butter_chicken|Butter Chicken|Protein|باتر تشيكن|murgh makhani|bowl 300|1450|thigh800 yog100 tomato500 butter70 cream150 cashew40 onion150 garlic15 oil20 sugar8
+tandoori_chicken|Tandoori Chicken|Protein|دجاج تندوري|tandoori|piece 120|680|thigh900 yog150 lemonj30 oil20
+chicken_korma|Chicken Korma|Protein|دجاج كورما|korma|bowl 300|1150|thigh700 yog200 onion200 cream100 cashew60 oil50
+chana_masala|Chana Masala|Protein|حمص ماسالا هندي|chole|bowl 250|1050|chickpeac600 onion200 tomato300 oil45 garlic12
+aloo_gobi|Aloo Gobi|Vegetables|بطاطس وقرنبيط هندي|aloo gobi|bowl 250|1000|potato400 caul500 onion150 tomato150 oil45
+raita|Raita|Dairy|رايتا، زبادي بالخيار هندي|raita|tbsp 15|650|yog500 cucumber150
+mango_lassi|Mango Lassi|Beverages|لاسي مانجو|lassi|glass 250|890|yog400 mango300 milk150 sugar40
+lamb_biryani|Lamb Biryani|Grains|برياني لحم|biryani lahm|plate 400|2650|lamb800 basmati600 yog200 onion300 ghee90
+masala_dosa|Masala Dosa|Grains|دوسا ماسالا|dosa|piece 200|1000|basmati200 mungo70 potato400 onion100 oil40
+idli|Idli|Grains|إدلي|idly|piece 40|640|basmati200 mungo80
+gulab_jamun|Gulab Jamun|Sweets|جلاب جامون|gulab jamun|piece 50|780|milkp200 flour60 ghee70 sugar250 milk50
+teriyaki_chicken|Teriyaki Chicken|Protein|دجاج ترياكي|teriyaki|100 g 100|560|thigh700 soy60 sugar45 oil15
+carbonara|Spaghetti Carbonara with Turkey Bacon|Grains|سباجيتي كاربونارا بالديك الرومي|carbonara|plate 300|1250|pasta400 egg150 yolk40 parm100 tbacon150
+alfredo|Fettuccine Alfredo|Grains|فيتوتشيني ألفريدو|alfredo pasta|plate 300|1350|pasta400 butter100 cream250 parm120 milk50
+pesto_pasta|Pesto Pasta|Grains|مكرونة بيستو|pesto|plate 300|1190|pasta400 olive100 basil60 pine40 parm60 garlic8
+bolognese|Spaghetti Bolognese|Grains|سباجيتي بولونيز|bolognaise|plate 350|1850|pasta400 mince85_500 tomato600 onion150 carrot80 olive30 parm30 paste40
+risotto|Mushroom Risotto|Grains|ريزوتو بالمشروم|risotto|plate 300|1350|ricesh350 butter50 parm80 onion100 mushroom250 olive30
+fish_and_chips|Fish and Chips|Fast Food|سمك وبطاطس|fish n chips|portion 400|1230|cod500 flour120 potato900 oil130

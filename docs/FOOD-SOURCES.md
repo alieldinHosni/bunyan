@@ -99,3 +99,99 @@ Per 100 g. The 74 from USDA FoodData Central were compared with its own publishe
 | harankash | USDA FoodData Central | 173043 |
 | semsemeya | USDA FoodData Central | 169588 |
 | tomeya | USDA FoodData Central | 2710169 |
+
+## Taken straight from USDA FoodData Central
+
+| food | FDC number | its name there |
+| --- | --- | --- |
+| egg_drop_soup | 2707282 | Soup, egg drop |
+| hot_sour_soup | 2707136 | Soup, hot and sour |
+| beef_stroganoff | 2706382 | Beef stroganoff |
+| shepherds_pie | 2706594 | Shepherd's pie |
+| chicken_enchilada | 2708568 | Enchilada, chicken |
+| churros | 2708070 | Churros |
+| eclair | 2708029 | Cream puff, eclair, custard or cream filled, NS as to icing |
+| cinnamon_roll | 172079 | Fast foods, miniature cinnamon rolls |
+| chicken_parmigiana | 2706442 | Chicken or turkey parmigiana |
+| fish_fingers | 174195 | Fish, fish sticks, frozen, prepared |
+| chicken_kabob_veg | 2706783 | Chicken or turkey shish kabob with vegetables, excluding potatoes |
+| beef_kabob_veg | 2706730 | Beef shish kabob with vegetables, excluding potatoes |
+| empanada_beef | 167660 | Restaurant, Latino, empanadas, beef, prepared |
+| gazpacho | 2710106 | Soup, gazpacho |
+| french_onion_soup | 2710108 | Soup, French onion |
+| orange_chicken | 2706443 | Orange chicken |
+| beef_broccoli | 2706738 | Beef and broccoli |
+| general_tso | 2706794 | General Tso chicken |
+| lo_mein | 2708798 | Lo mein, NFS |
+| creme_caramel | 167574 | Desserts, flan, caramel custard, prepared-from-recipe |
+| chicken_curry | 2706437 | Chicken curry |
+| beef_curry | 2706388 | Beef curry |
+| creme_brulee | 2705684 | Creme brulee |
+| red_velvet | 2707884 | Cake or cupcake, red velvet |
+| gelato | 2705636 | Gelato, vanilla |
+| sorbet | 2709314 | Sorbet |
+| egg_roll_chicken | 172104 | Egg rolls, chicken, refrigerated, heated |
+| lobster | 174209 | Crustaceans, lobster, northern, cooked, moist heat |
+| trout_raw | 173717 | Fish, trout, rainbow, farmed, raw |
+| trout_ck | 172004 | Fish, trout, mixed species, cooked, dry heat |
+| catfish_ck | 175166 | Fish, catfish, channel, farmed, cooked, dry heat |
+| octopus | 174249 | Mollusks, octopus, common, cooked, moist heat |
+| mussels | 174217 | Mollusks, mussel, blue, cooked, moist heat |
+| anchovies | 174183 | Fish, anchovy, european, canned in oil, drained solids |
+| lamb_liver | 172533 | Lamb, variety meats and by-products, liver, cooked, pan-fried |
+| beef_brisket | 168665 | Beef, brisket, whole, separable lean and fat, trimmed to 1/8" fat, all grades, cooked, braised |
+| sirloin | 168726 | Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, all grades, raw |
+| beef_jerky | 167536 | Snacks, beef jerky, chopped and formed |
+| chicken_heart | 171059 | Chicken, heart, all classes, cooked, simmered |
+| brussels_sprouts | 170383 | Brussels sprouts, raw |
+| butternut | 169295 | Squash, winter, butternut, raw |
+| bok_choy | 170390 | Cabbage, chinese (pak-choi), raw |
+| bean_sprouts | 169957 | Mung beans, mature seeds, sprouted, raw |
+| lychee | 169086 | Litchis, raw |
+| cranberries_dry | 171723 | Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program) |
+| mango_dry | 169091 | Mango, dried, sweetened |
+| pomelo | 167754 | Pummelo, raw |
+| loquat | 169908 | Loquats, raw |
+| dragon_fruit | 2709234 | Dragon fruit |
+| star_fruit | 171715 | Carambola, (starfruit), raw |
+| jackfruit | 174687 | Jackfruit, raw |
+| macadamia | 170178 | Nuts, macadamia nuts, raw |
+| brazil_nuts | 170569 | Nuts, brazilnuts, dried, unblanched |
+| hemp_seeds | 170148 | Seeds, hemp seed, hulled |
+| cashew_butter | 170163 | Nuts, cashew butter, plain, without salt added |
+| coconut_dry | 170170 | Nuts, coconut meat, dried (desiccated), not sweetened |
+| coconut_milk | 170173 | Nuts, coconut milk, canned (liquid expressed from grated meat and water) |
+| oat_flour | 169741 | Oat flour, partially debranned |
+| rye_bread | 172684 | Bread, rye |
+| english_muffin | 174994 | Muffins, English, plain, enriched, with ca prop (includes sourdough) |
+| brioche | 2707682 | Brioche |
+| focaccia | 167945 | Focaccia, Italian flatbread, plain |
+| corn_tortilla | 173241 | Tortillas, ready-to-bake or -fry, corn, without added salt |
+| buckwheat_ck | 170686 | Buckwheat groats, roasted, cooked |
+| wild_rice | 168897 | Wild rice, cooked |
+| rice_noodles | 168914 | Rice noodles, cooked |
+| soba | 168907 | Noodles, japanese, soba, cooked |
+| brie | 172177 | Cheese, brie |
+| swiss_cheese | 171251 | Cheese, swiss |
+| provolone | 170850 | Cheese, provolone |
+| evaporated_milk | 171276 | Milk, canned, evaporated, with added vitamin D and without added vitamin A |
+| whipped_cream | 170860 | Cream, whipped, cream topping, pressurized |
+| frozen_yogurt | 168815 | Frozen yogurts, vanilla, soft-serve |
+| soy_yogurt | 2707444 | Yogurt, soy |
+| mung_beans | 174257 | Mung beans, mature seeds, cooked, boiled, without salt |
+| pinto_beans | 175200 | Beans, pinto, mature seeds, cooked, boiled, without salt |
+| split_peas | 172429 | Peas, split, mature seeds, cooked, boiled, without salt |
+| baked_beans | 2707390 | Baked beans |
+| maple_syrup | 169661 | Syrups, maple |
+| brown_sugar | 168833 | Sugars, brown |
+| caesar_dressing | 169055 | Salad dressing, caesar dressing, regular |
+| pretzels | 167555 | Snacks, pretzels, hard, plain, salted |
+| trail_mix | 167561 | Snacks, trail mix, regular |
+| hash_browns | 170036 | Potatoes, hash brown, home-prepared |
+| potato_wedges | 168443 | Potato wedges, frozen (Includes foods for USDA's Food Distribution Program) |
+| jalapeno | 168576 | Peppers, jalapeno, raw |
+| grape_juice | 173042 | Grape juice, canned or bottled, unsweetened, without added ascorbic acid |
+| pineapple_juice | 169947 | Pineapple juice, canned or bottled, unsweetened, without added ascorbic acid |
+| iced_tea | 2710494 | Tea, iced, instant, black, pre-sweetened with sugar |
+| kombucha | 2710509 | Tea, kombucha |
+| bagel_wheat | 167533 | Bagels, wheat |
