@@ -37,7 +37,8 @@ import {art, markArt} from "../art.js";
 import {glyph} from "../glyphs.js";
 import {shown} from "../more.js";
 import {vTImport} from "./timport.js";
-import {condCard, doseText, weeksText} from "../dose.js";
+import {condCard, doseText, heldFor, weeksText} from "../dose.js";
+import {goBtn} from "../plate.js";
 import {addDaysISO, planOn} from "../../engine/dayplan.js";
 import {tooSoon} from "../../engine/recovery.js";
 import {owed, addsOn} from "../../engine/missed.js";
@@ -381,14 +382,20 @@ var TPLAN=[["program","My program"],["programs","Programs"],["exercises","Exerci
 function vTrainPlan(){
   var ts=TPLAN.some(function(x){return x[0]===V.tplan;})?V.tplan:"program",sp=split();
   var mine=ts==="program";
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
+  var h='<div class="dhead mid">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
    +(mine?'<button class="icobtn dhead-a" data-sheet="planmore" aria-label="'+esc(t("Program options"))+'">•••</button></div>':
      '<button class="icobtn dhead-a" data-sheet="set_training" aria-label="'+esc(t("Workout settings"))+'">'+glyph("gear")+'</button></div>');
   if(ts!=="exercises")V.libFav=null;
-  h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs",label:t("Training plan"),key:"tplan"});
-  h+='<div class="psec" data-pswipe="tplan" data-k="psec-'+ts+'">'
+  h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs tplanseg",label:t("Training plan"),key:"tplan"});
+  h+='<div class="psec'+(mine?' calm':'')+'" data-pswipe="tplan" data-k="psec-'+ts+'">'
    +(ts==="programs"?programsPage():ts==="exercises"?'<div class="libtab">'+libSearch()+'</div>'+libBody():builderBody(sp,S.activeProgram,true))+'</div>';
   return h;}
+/* The week as seven circles, the days trained filled: what the schedule is at a glance. */
+function wdNames(d){return (d.wd||[]).map(function(n){return wdName(n);}).join(", ");}
+function weekDots(sp){
+  var on={};sp.days.forEach(function(d){if(d.ex.length)(d.wd||[]).forEach(function(w){on[w]=1;});});
+  return '<span class="wkdots" aria-hidden="true">'+weekOrder().map(function(n){
+    return '<i class="'+(on[n]?'on':'')+'">'+esc(dfmt(new Date(2024,0,n),{weekday:"narrow"}))+'</i>';}).join("")+'</span>';}
 /* How the program falls in a week, in words: its weekdays, or "in rotation". */
 function schedLine(sp){
   var n=sp.days.filter(function(d){return d.ex.length;}).length;
@@ -1093,7 +1100,7 @@ function builderBody(sp,id,inline){
   if(!inline)h+=phNote;
   /* The week first, then what it covers, then the days that make it (3.69). A program
      with nothing in it yet starts from its days. */
-  var board=inline?'<button class="program-schedule" data-sheet="planschedule"><span class="dsub">'+esc(week?schedLine(sp):t("In rotation"))+'</span><b>'+esc(t("Edit schedule"))+'</b></button>':sp.days.length?schedCard(sp,week,false):"";
+  var board=inline?'<button class="program-schedule'+(week?' wk':'')+'" data-sheet="planschedule" aria-label="'+esc(t("Edit schedule")+": "+(week?schedLine(sp):t("In rotation")))+'">'+(week?weekDots(sp):'<span class="dsub">'+esc(t("In rotation"))+'</span>')+'<b>'+esc(t("Edit schedule"))+'</b></button>':sp.days.length?schedCard(sp,week,false):"";
   if(inline)h+=board;
   var covOn=active&&headOn("coach").filter(function(s){return /^(setup|vol-fit|vol-low)$/.test(s.id);})[0];
   if(tr&&!inline)h+=board+(active&&covOn?covAlert(sp,covOn):covCard(sp,{fix:true}))+(active?cardioPlanCard(sp):'');
@@ -1112,12 +1119,13 @@ function builderBody(sp,id,inline){
     h+='<div class="drow bkday'+(full?'':' blank')+'" data-k="bd:'+d.id+'" data-rowid="'+d.id+'">'
      +(roD?'<button class="drm" data-rmday="'+d.id+'" aria-label="'+esc(t("Remove")+" "+planName(d.name))+'"><i>'+XSVG+'</i></button>':'')
      +'<button class="dmain" data-day="'+d.id+'">'+(inline?"":'<span class="bnum">'+(i+1)+'</span>')
-     +'<span class="dtext">'+(inline?'<span class="day-label">'+esc(t("Day"))+' '+(i+1)+'</span>':'')+'<span class="drow-n">'+esc(planName(d.name))+'</span>'
+     /* When it is first (its weekday, or its place in the rotation), then its name. */
+     +'<span class="dtext">'+(inline?'<span class="day-label">'+esc(week&&(d.wd||[]).length?wdNames(d):t("Day")+' '+(i+1))+(full&&d.goal&&GOALS[d.goal]?' · <span class="dgoal">'+esc(t(GOALS[d.goal].label))+'</span>':'')+'</span>':'')+'<span class="drow-n">'+esc(planName(d.name))+'</span>'
      /* With more than one goal, the goal this day serves (js/engine/plan.js d.goal). */
-     +(full&&d.goal&&GOALS[d.goal]?'<span class="dgoal">'+esc(t(GOALS[d.goal].label))+'</span>':'')
+     +(!inline&&full&&d.goal&&GOALS[d.goal]?'<span class="dgoal">'+esc(t(GOALS[d.goal].label))+'</span>':'')
      /* What it trains, in words beside the figure, then when and how long. */
      +(full&&dayWords(d)?'<span class="drow-m">'+esc(dayWords(d,3))+'</span>':'')
-     +'<span class="drow-s">'+(full?(week&&(d.wd||[]).length?'<b>'+esc((d.wd||[]).map(function(n){return wdName(n);}).join(", "))+'</b><i class="ddot"></i>':'')
+     +'<span class="drow-s">'+(full?(!inline&&week&&(d.wd||[]).length?'<b>'+esc(wdNames(d))+'</b><i class="ddot"></i>':'')
         +'<span><span class="num">'+d.ex.length+'</span> '+t(d.ex.length===1?"exercise":"exercises")+'</span><i class="ddot"></i><span>~<span class="num">'+dayMins(d)+'</span> '+t("min")+'</span>'
         :esc(t("Empty: tap to fill it")))+'</span></span>'
      /* The day's own photo (owner, 25 Dec); the muscles it trains where there is none. */
@@ -1171,19 +1179,23 @@ function vDay(){
   var sp=ownerOf(d.id)||split(),live=sp===split();
   var pos=sp.days.indexOf(d)+1;
   var lvl=levelOf(sp.from);
-  var h='<div class="dhead">'+backArrow()
+  var h='<div class="dhead mid">'+backArrow()
    +'<button class="dname" data-renameday="'+d.id+'" aria-label="'+esc(t("Rename day"))+': '+esc(planName(d.name))+'">'
-   +'<h1 class="dhead-t">'+esc(planName(d.name))+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button></div>'
-   +'<p class="dsub">'+esc(planName(sp.name))+(pos?' • '+t("Day")+' '+pos:'')+'</p>'
+   +'<h1 class="dhead-t">'+esc(planName(d.name))+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button><i></i></div>'
+   +'<div class="calm cday">'
    /* The day's photo, changed with a tap on it (gen.js vCoverPick). */
    +(d.ex.length?'<button class="dayhero" data-covpick="day|'+esc(sp.id)+'|'+esc(d.id)+'" aria-label="'+esc(t("Change the photo"))+'">'+dayCover(sp,d,"",true)+'<i aria-hidden="true">'+glyph("camera")+'</i></button>':'')
-   +(d.ex.length&&dayWords(d)?'<div class="dhero">'+dayFig(d)+'<p>'+esc(dayWords(d,4))+'</p></div>':'');
+   +'<p class="dsub dwords">'+esc(d.ex.length&&dayWords(d)?dayWords(d,4):planName(sp.name)+(pos?' · '+t("Day")+' '+pos:''))+'</p>';
   /* Every figure measured from the day itself. */
   h+='<div class="dstrip">'
-   +'<div><span class="klabel dim">'+t("Exercises")+'</span><b class="num">'+d.ex.length+'</b></div>'
-   +'<div><span class="klabel dim">'+t("Duration")+'</span><b>~'+dayMins(d)+' '+t("Min")+'</b></div>'
-   +(lvl&&!d.ex.every(function(e){return isActivity(e.name);})?'<div><span class="klabel dim">'+t("Level")+'</span><b>'+t(lvl)+'</b></div>':'')
+   +'<div><b class="num">'+d.ex.length+'</b><small>'+esc(t(d.ex.length===1?"exercise":"exercises"))+'</small></div>'
+   +'<div><b class="num">~'+dayMins(d)+'</b><small>'+esc(t("min"))+'</small></div>'
+   +(lvl&&!d.ex.every(function(e){return isActivity(e.name);})?'<div><b>'+esc(t(lvl))+'</b><small>'+esc(t("Level"))+'</small></div>':'')
    +'</div>';
+  /* Starting it is what the page is opened for: with the figures, not under every exercise.
+     A day of a program you are not training on is built here but not started: the workout
+     would be filed against the wrong plan. */
+  if(d.ex.length&&live)h+=goBtn('data-startday="'+d.id+'"',esc(t("Begin Workout")),"play","dbegin");
   /* Edit shows each exercise's ✕ and grip; out of it, the list is the workout. */
   var roX=d.ex.length>0&&V.reorder==="dx:"+d.id;
   h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Exercises")+'</h2>'
@@ -1197,16 +1209,19 @@ function vDay(){
      +'<h2>'+esc(gp.length?t("Your program is short on {m}").replace("{m}",gp.map(function(m){return tm(m).trim().toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ")):t("What goes in this day?"))+'</h2>'
      +'<button class="btn" data-genday="'+d.id+'">'+SPARK+'<span>'+esc(t("Fill it for me"))+'</span></button>'
      +'<button class="btn g dadd2" data-addex="'+d.id+'">'+esc(t("Pick exercises"))+'</button></section>'
-     +'<div class="dcta"><button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button></div>';}
+     +'<div class="dcta"><button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button></div></div>';}
   /* What the workout will ask this week (owner, 21 Dec: the day said 3 × 6–10 and the
      workout 12–20 at tempo 4-2-1-1): the training block's phase sets the reps, sets, rest
      and tempo (engine/blocks.js blockDay, the same call that starts the workout). The
      program's own numbers are what Edit changes and what is used with blocks off. */
   var ahead=live?asStarted(function(){var k=blockNow();return k?{bk:k,bd:blockDay(d.ex),ph:phaseNow()}:null;}):null,
     bk=ahead&&ahead.bk,bd=ahead?ahead.bd:d.ex,phD=ahead&&ahead.ph;
+  /* The reps in reserve, said once where every exercise has the same. */
+  var rirs=d.ex.map(function(e,i){return isActivity(e.name)||heldFor(e)||e.amrap?null:(bd[i]&&bd[i].name===e.name?bd[i]:e).rir;}).filter(function(x){return x!==null;}),
+    rir1=rirs.length&&rirs[0]!=null&&rirs.every(function(x){return x===rirs[0];})?rirs[0]:null;
   if(bk&&d.ex.length){var tmpD=phD&&phD.tempo?(String(phD.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/)||[""])[0]:"";
     h+='<p class="dweek">'+esc(t("Block {b} · Week {w} of {n}").replace("{b}",bk.block).replace("{w}",bk.week).replace("{n}",bk.of))
-     +(phD?' · '+esc(t(phD.name)):'')+(tmpD?' · '+esc(t("tempo {t}")).replace("{t}",'<span class="num" dir="ltr">'+tmpD+'</span>'):'')+'</p>';}
+     +(phD?' · '+esc(t(phD.name)):'')+(rir1!=null?' · '+esc(t("{n} in reserve")).replace("{n}",'<span class="num">'+rir1+'</span>'):'')+(tmpD?' · '+esc(t("tempo {t}")).replace("{t}",'<span class="num" dir="ltr">'+tmpD+'</span>'):'')+'</p>';}
   h+='<div class="drows'+(roX?' ro ed':'')+'">';
   d.ex.forEach(function(e,i){
     var gl=groupLabel(d.ex,i),nm=exName(e.name),w=bd[i]&&bd[i].name===e.name?bd[i]:e;
@@ -1214,12 +1229,12 @@ function vDay(){
      +(roX?'<button class="drm" data-k="rm" data-rmex="'+e.id+'" aria-label="'+esc(t("Remove")+" "+nm)+'"><i>'+XSVG+'</i></button>':'')
      +'<button class="dmain" data-k="dm" data-editex="'+e.id+'">'
      /* Its picture, as a library row has it, its place in the day on the corner. */
-     +'<span class="dpic">'+thumb(e.name,48)+'<span class="dnum">'+(i+1)+'</span></span>'
+     +'<span class="dpic">'+thumb(e.name,60)+'</span>'
      +'<span class="dtext"><span class="drow-n">'
      +(gl?'<span class="glabel">'+gl+'</span> ':'')+esc(nm)+'</span>'
      +'<span class="drow-s">'+(isActivity(e.name)
         ?(e.min||(actInfo(e.name).grp==="Sports"?60:30))+' '+t("min")+(e.km?' · '+e.km+' km':'')+'<i class="ddot"></i>'+esc(t(intensityOf(e.rpe||6)[1]))
-        :'<span class="num">'+esc(doseText(w))+'</span><i class="ddot"></i><span class="num">'+(w.rest||0)+'s</span>')
+        :'<span class="num">'+esc(doseText(bk&&rir1!=null?Object.assign({},w,{rir:null}):w))+'</span><i class="ddot"></i><span class="num">'+(w.rest||0)+'s</span>')
      +'<i class="ddot"></i>'+esc(tm(muscleOfEntry(e)))+'</span>'
      /* What the plan says about it, and the weeks it belongs to. */
      +(e.note?'<small class="drow-note">'+esc(e.note)+'</small>':'')
@@ -1235,12 +1250,7 @@ function vDay(){
      +d.notes.map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</details>';
   h+='<div class="dadd-r"><button class="dadd" data-addex="'+d.id+'"><span aria-hidden="true">+</span>'+t("Add exercise")+'</button>'
    +'<button class="dadd dadd-g" data-genday="'+d.id+'" aria-label="'+esc(t("Suggest exercises for this day"))+'">'+SPARK+'</button></div>';
-  h+='<div class="dcta">';
-  /* A day of a split you are not training on is built here but not started: the
-     workout would be filed against the wrong plan. */
-  if(d.ex.length&&live)h+=hb('<button class="btn dbegin" data-startday="'+d.id+'">'+t("Begin Workout")+'</button>');
-  h+='<button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button>';
-  h+='</div>';
-  return h;}
+  h+='<div class="dcta"><button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button></div>';
+  return h+'</div>';}
 
 export {dayCover, dayPicSrc, libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};

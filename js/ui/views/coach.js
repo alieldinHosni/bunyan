@@ -43,7 +43,7 @@ function vCoach(){
   if(V.chat){var c=chat();if(!c){wanted();return '';}return c.vChat();}
   var p=S.profile||{},sp=split(),h='';
   if(!S.onboarded){
-    h+=phead(t("Coach"),[],{k:"phead-coach"});
+    h+=phead(t("Coach"),[],{k:"phead-coach",cls:"mid"});
     h+='<div class="coachhero">'+art("wall",{cls:"coachhero-art"})
      +'<span class="shk">'+t("Coach")+'</span>'
      +'<h2>'+t("Your plan, built for you")+'</h2>'
@@ -54,13 +54,13 @@ function vCoach(){
   var sub=[goalsOf(p).map(function(k){return t(goalOf(k).label);}).join(" + "),sp&&usesTrain()?planName(sp.name):""].filter(Boolean).join(" · ");
   /* What the plan is for, under the page's header: the goals and the program. */
   /* With the main goal's drawing, as Profile has it (3.62). */
-  h+=phead(t("Coach"),[],{k:"phead-coach"})+(sub?'<p class="phead-sub pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc(sub)+'</p>':'');
+  h+=phead(t("Coach"),[],{k:"phead-coach",cls:"mid"})+'<div class="calm cch">'+(sub?'<p class="phead-sub pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc(sub)+'</p>':'');
   h+=askBox();
   h+=weekStrip();
   if(usesFood())h+=roadCard();
   h+=forYou();
   h+=coachList();
-  return h;}
+  return h+'</div>';}
 
 /* ---- your coach: the rest, as one list ---------------------------------------------
    Owner, 3 Nov: "random sentences everywhere … not a PDF". What used to trail under the
@@ -85,8 +85,7 @@ function coachList(){
 /* Questions that ask at once. Asking anything else is the floating Coach button beside
    the dock: no second box here that opens the same chat (owner, 3 Nov). */
 function askBox(){
-  return '<section class="cask" aria-label="'+esc(t("Ask your coach"))+'"><h2 class="tsec-h">'+esc(t("Ask your coach"))+'</h2>'
-   +'<div class="cask-q">'+suggestFor("coach").map(function(id){
+  return '<section class="cask" aria-label="'+esc(t("Ask your coach"))+'"><div class="cask-q">'+suggestFor("coach").map(function(id){
      return '<button class="cp-chip" data-chatq="'+id+'">'+esc(t(ASK[id]))+'</button>';}).join("")+'</div></section>';}
 
 /* ---- this week, in one strip -------------------------------------------------------
@@ -146,7 +145,7 @@ function forYou(){
     +'<span>'+esc(t(usesTrain()&&(S.sessions||[]).length<3?"Nothing to change. After a few weeks of workouts the coach reads your training too.":"Nothing needs a decision this week."))+'</span></span></div>';
   var open=V.advall||items.length<=3;
   var h='<div class="tsec"><h2 class="tsec-h">'+t("For you")+'</h2><span class="libn num">'+items.length+'</span></div>'
-   +'<ol class="cfor">'+(open?items:items.slice(0,3)).map(function(x,i){return x.replace('">','"><span class="cfor-n num" aria-hidden="true">'+(i+1)+'</span>');}).join("")+'</ol>';
+   +'<ol class="cfor">'+(open?items:items.slice(0,3)).join("")+'</ol>';
   if(items.length>3)h+=open
     ?'<button class="btn g sm pcmore" data-advall="0">'+esc(t("Show fewer"))+'</button>'
     :'<button class="btn g pcmore" data-advall="1">'+esc(t(items.length===4?"1 more":"{n} more").replace("{n}",items.length-3))+'</button>';

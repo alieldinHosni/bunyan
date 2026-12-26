@@ -19,7 +19,8 @@ import {movementLabel} from "../data/movement.js";
 import {exName, outdoorName, planName} from "../i18n/exnames.js";
 import {dayMeals, mealName} from "../engine/meals.js";
 import {weightTrend} from "./views/home.js";
-import {exHay, programOptions, scheduleEditor} from "./views/train.js";
+import {dayCover, exHay, programOptions, scheduleEditor} from "./views/train.js";
+import {dayPicsOf} from "../data/gearart.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
 import {familiar, avoids, limitsOf} from "../engine/plan.js";
@@ -106,6 +107,8 @@ var CFICON={
 };
 /* The change-workout sheet: each muscle still recovering on the date, how far (in
    tens: the model is an estimate) and the day it is ready by the rest-day rule. */
+/* A choice's circle at the end of its row: ticked when it is the one. */
+function pickMark(on){return '<span class="exl-n'+(on?' on':'')+'" aria-hidden="true">'+(on?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':'')+'</span>';}
 function recoveryList(iso){
   var st={list:[],planned:false};try{st=muscleStatus(split(),iso);}catch(e){}
   var ms=st.list;
@@ -401,24 +404,27 @@ function vSheet(){
     if(pin)adays=adays.slice().sort(function(a,b){return (b.id===pin.id)-(a.id===pin.id);});
     b=pd?'<div class="se-top"><span class="se-k">'+esc(pretty(pd))+'</span><h2>'+t("Log a past workout")+'</h2><p class="shsub">'
        +esc(t(anyT?"Add another: what is logged on this day stays.":"What did you do? Add as many as you did, one at a time."))+'</p></div>'
-     :'<h2>'+t(anyT?"Start another session":"Add another session today")+'</h2><p class="sub" style="margin:2px 0 14px">'
-       +esc(t(anyT?"Pick what to train now. Today's first session stays as it is.":"For today only: pick what to train now. Today's planned session stays on today too. For every week, give a day a second session in your program."))+'</p>';
+     :'<div class="se-top"><h2>'+t(anyT?"Start another session":"Add another session today")+'</h2><p class="shsub">'
+       +esc(t(anyT?"Today's first session stays as it is.":"Today only. Your planned workout stays too."))+'</p></div>';
     if(pd&&anyT)b+='<div class="dl-also past-had">'+had.map(sessRow).join("")+'</div>';
-    b+='<div class="exl">';
+    b+='<div class="exl pick">';
+    var apics=asp?dayPicsOf(asp):{};
     adays.forEach(function(d){
       b+='<button class="exl-row'+(doneT[d.id]?' did':'')+'" '+(pd?'data-pastday="'+esc(pd)+'|'+esc(d.id)+'"':'data-startday="'+esc(d.id)+'"')+'>'
-       +'<span class="exl-n" aria-hidden="true">'+(doneT[d.id]?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':'+')+'</span>'
+       +dayCover(asp,d,"pickph",false,apics)
        +'<span class="exl-t"><b>'+esc(planName(d.name))+'</b><small><bdi class="num">'+d.ex.length+'</bdi> '+t(d.ex.length===1?"exercise":"exercises")+(doneT[d.id]?' · '+t(pd?"logged":"done today"):'')+'</small></span>'
-       +(pin&&pin.id===d.id&&!doneT[d.id]?'<span class="tnext best">'+t("Planned")+'</span>':'')+'</button>';});
+       +(pin&&pin.id===d.id&&!doneT[d.id]?'<span class="tnext best">'+t("Planned")+'</span>':'')
+       +'<span class="exl-n" aria-hidden="true">'+(doneT[d.id]?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>')+'</span></button>';});
     /* A workout made now lives here, for someone asking for an extra session (owner, 23 Dec:
        its own card on Training was unnecessary: it competed with today's workout). */
     /* Workouts kept from the history (js/ui/daylog.js), to do again. */
     if((S.savedW||[]).length)b+='</div><h3 class="dv-h">'+esc(t("Saved workouts"))+'</h3><div class="exl">'+S.savedW.map(function(k){
       return '<div class="exl-r" data-k="sw:'+esc(k.id)+'"><button class="exl-row" data-savedgo="'+esc(k.id)+'"><span class="exl-n" aria-hidden="true">'+glyph("star")+'</span><span class="exl-t"><b>'+esc(planName(k.name)||t("Workout"))+'</b><small><bdi class="num">'+k.entries.length+'</bdi> '+esc(t(k.entries.length===1?"exercise":"exercises"))+'</small></span></button>'
        +'<button class="exl-grip" data-savedrm="'+esc(k.id)+'" aria-label="'+esc(t("Take {x} off").replace("{x}",planName(k.name)))+'">'+glyph("close")+'</button></div>';}).join("");
-    b+='</div><button class="btn g" data-startempty="1">'+t(pd?"Another workout, exercise by exercise":"Start an empty workout")+'</button>'
-     +(pd?'':'<button class="btn g" data-gen="1">'+t("Make one from what's recovered")+'</button>')
-     +'<button class="btn g" data-actsheet="1">'+t("A run, a class or a sport")+'</button>';
+    var more=function(a,ic,w){return '<button class="exl-row" '+a+'><span class="exl-ic" aria-hidden="true">'+ic+'</span><span class="exl-t"><b>'+esc(t(w))+'</b></span><span class="ico ico-chev" aria-hidden="true"></span></button>';};
+    b+='</div><div class="exl pick more">'+more('data-startempty="1"',glyph("dumbbell"),pd?"Another workout, exercise by exercise":"Start an empty workout")
+     +(pd?'':more('data-gen="1"',glyph("spark"),"Make one from what's recovered"))
+     +more('data-actsheet="1"',actIcon("Running",24),"A run, a class or a sport")+'</div>';
   }
   else if(V.sheet==="exlist"){
     var la=S.active;
@@ -802,8 +808,7 @@ function vSheet(){
   }
   else if(V.sheet==="acts"){
     /* A run, a match, a class: pick one and it opens straight into logging it. */
-    b='<div class="se-top"><span class="se-k">'+esc(V.sd&&V.sd.date?pretty(V.sd.date):t("Training"))+'</span><h2>'+t("Cardio & Sports")+'</h2>'
-     +'<p class="shsub">'+t("Log time, distance and effort instead of sets.")+'</p></div>'
+    b='<div class="se-top"><span class="se-k">'+esc(V.sd&&V.sd.date?pretty(V.sd.date):t("Training"))+'</span><h2>'+t("Cardio & Sports")+'</h2></div>'
      +(V.sd&&V.sd.date?'':cardioCard());
     ACT_GROUPS.forEach(function(g){
       b+='<div class="exd-h">'+t(g)+'</div><div class="actgrid">';
@@ -811,7 +816,7 @@ function vSheet(){
         /* What is done outdoors (a run, a walk, a ride, a hike) can be tracked live: it
            says so, by name where an indoor one is beside it (Running, outdoor). */
         var o=V.sd&&V.sd.date?null:outdoorOf(n);
-        b+='<button class="actbtn'+(o?' live':'')+'" data-quickact="'+esc(n)+'">'+actIcon(n,24)+'<span>'+esc(o?outdoorName(n):exName(n))+'</span>'
+        b+='<button class="actbtn'+(o?' live':'')+'" data-quickact="'+esc(n)+'">'+actIcon(n,24)+'<span>'+esc(o?outdoorName(n):exName(n)).replace("/","/<wbr>")+'</span>'
          +(o?'<i class="actbtn-gps">'+esc(t("GPS"))+'</i>':'')+'</button>';});
       b+='</div>';});
   }
@@ -842,33 +847,36 @@ function vSheet(){
     var byId={};((opt&&opt.days)||[]).forEach(function(o){byId[o.id]=o;});
     var restBest=opt&&opt.best==="rest";
     b='<div class="se-top"><span class="se-k">'+esc(pretty(sd2))+'</span><h2>'+t("Change workout")+'</h2>'
-     +'<p class="shsub">'+t("Pick what you want to do on this day. The rest of the plan moves on from what you actually train.")+'</p>'
+     +'<p class="shsub">'+t("The rest of your plan moves on from what you train.")+'</p>'
      +(restBest?'<p class="swnote">'+glyphI+'<span>'+esc(t("Every workout in your plan trains muscles that are still recovering. A rest day here lets them come back."))
        /* The book's own recovery option: steady zone-1 cardio (cardio.js STAGES, stage 1:
           "also recovery after hard sessions"). */
        +' '+esc(t("Want to move anyway? Easy cardio in zone 1, a walk or a ride where you can talk comfortably, helps recovery."))
        +' <button class="swnote-b" data-actsheet="1">'+esc(t("Cardio & Sports"))+'</button></span></p>':'')
-     +'</div>'+recoveryList(sd2)+'<div class="card tdays">';
-    var restId=null;spx.days.forEach(function(d){if(!d.ex.length&&!restId)restId=d.id;});
+     +'</div>'+recoveryList(sd2)+'<div class="tdays pick">';
+    /* One rest day, however many the rotation has: the one it is on, else the first. */
+    var restId=null,spics=dayPicsOf(spx);spx.days.forEach(function(d){if(!d.ex.length&&(!restId||cur.day&&cur.day.id===d.id))restId=d.id;});
     spx.days.forEach(function(d){
+      if(!d.ex.length&&d.id!==restId)return;
       var on=cur.day&&cur.day.id===d.id,o=byId[d.id],best=opt&&(opt.best===d.id||(restBest&&d.id===restId));
       var why="";
       if(o&&!o.rest){
         /* How ready the day's planned work is, in tens (an estimate). */
-        why=t("≈{p}% ready").replace("{p}",o.pct)+" · ";
+        why=o.pct<100?t("≈{p}% ready").replace("{p}",o.pct)+" · ":"";
         if(o.tired.length)why+=t("Too soon for {m}").replace("{m}",listOf(o.tired));
         else if(o.next&&o.next.tired.length)why+=t("Leaves {d}'s {x} too soon").replace("{d}",wdShort(o.next.date)).replace("{x}",planName(o.next.name));
         else why=t("Ready");}
       b+=hb('<button class="trow'+(on?' on':'')+(o&&!o.ok?' warn':'')+'" data-swapto="'+d.id+'" aria-pressed="'+(on?"true":"false")+'">'
-       +'<span><span class="trow-n">'+esc(planName(d.name))+'</span>'
-       +'<span class="trow-s">'+(d.ex.length?'<span class="num">'+d.ex.length+'</span> '+esc(t("exercises")):esc(t("rest day")))
-       +(why?' · <span class="trow-r'+(o.ok?' ok':'')+'">'+esc(why)+'</span>':'')+'</span></span>'
-       +(on?'<span class="tnext">'+t("Selected")+'</span>':best?'<span class="tnext best">'+t("Best fit")+'</span>':'')+'</button>');});
+       +(d.ex.length?dayCover(spx,d,"pickph",false,spics):'<span class="pickph pickr" aria-hidden="true">'+glyph("moon")+'</span>')
+       +'<span class="trow-t"><span class="trow-n">'+esc(planName(d.name))+'</span>'
+       +'<span class="trow-s">'+(d.ex.length?'<span class="num">'+d.ex.length+'</span> '+esc(t(d.ex.length===1?"exercise":"exercises")):esc(t("Take this day off")))
+       +(why&&o.ok?' · <span class="trow-r ok">'+esc(why)+'</span>':'')+'</span>'+(why&&!o.ok?'<span class="trow-r">'+esc(why)+'</span>':'')+'</span>'
+       +(best&&!on?'<span class="tnext best">'+t("Best fit")+'</span>':'')+pickMark(on)+'</button>');});
     /* The day taken off (the coach's "skip today" is this row). Only where the program has
        no rest day of its own to pick. */
     if(!restId){var off=(S.daySwap||{})[sd2]==="rest";
-      b+=hb('<button class="trow'+(off?' on':'')+'" data-swapto="rest" aria-pressed="'+off+'"><span><span class="trow-n">'+t("Rest day")+'</span>'
-       +'<span class="trow-s">'+t("Take this day off")+'</span></span>'+(off?'<span class="tnext">'+t("Selected")+'</span>':restBest?'<span class="tnext best">'+t("Best fit")+'</span>':'')+'</button>');}
+      b+=hb('<button class="trow'+(off?' on':'')+'" data-swapto="rest" aria-pressed="'+off+'"><span class="pickph pickr" aria-hidden="true">'+glyph("moon")+'</span><span class="trow-t"><span class="trow-n">'+t("Rest day")+'</span>'
+       +'<span class="trow-s">'+t("Take this day off")+'</span></span>'+(restBest&&!off?'<span class="tnext best">'+t("Best fit")+'</span>':'')+pickMark(off)+'</button>');}
     b+='</div>';
     if((S.daySwap||{})[sd2])b+='<button class="btn g" data-swapto="">'+t("Back to the plan")+'</button>';
   }

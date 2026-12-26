@@ -39,7 +39,7 @@ function boardKey(){
 /* ---- Progress → Habits ------------------------------------------------------------ */
 function habitsCommit(){
   if(!cloudOn())return "";
-  var c=commitNow(),h='<div class="pglbl"><h2>'+esc(t("Commitment"))+'</h2></div><div class="pgcard cbcard">';
+  var c=commitNow(),h='<div class="pglbl"><h2>'+esc(t("Commitment"))+'</h2></div><div class="cbcard">';
   h+='<div class="pgstats3">'
    +'<div>'+num(c.streak)+'<small>'+esc(weeksWord(c.streak))+'</small></div>'
    +'<div>'+pct(c.rate4)+'<small>'+esc(t("kept, last 4 weeks"))+'</small></div>'

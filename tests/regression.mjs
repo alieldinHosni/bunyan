@@ -1158,24 +1158,25 @@ await test("Training's top (3.63): one row with the person, the date and what is
   eq([r.greet,r.av,/\d/.test(r.date),r.done,r.sky,r.cal,r.gap<=230,r.words],[false,true,true,true,true,true,true,true],"compact top: "+r.gap+" px, "+r.date);
 });
 /* 3.64 (owner, 22 Dec: the reference app's "You" in place of Progress, Bunyan's way). */
-await test("Overview (3.64): activity by week with Duration, Volume and Workouts; muscle recovery from the coach's model, all muscles a tap away; this week's muscles; the split",async page=>{
+await test("Overview (3.64): activity by week with Duration, Volume and Workouts; muscle recovery from the coach's model, all muscles a tap away; the split and the week's muscles are on Strength",async page=>{
   await tapTab(page,"progress");await pause(page,600);
   const a=await page.evaluate(()=>({bars:document.querySelectorAll(".pgact-c rect").length,now:document.querySelectorAll(".pgact-c rect.now").length,
     chips:[...document.querySelectorAll("[data-pmet]")].map(b=>b.dataset.pmet),week:!!document.querySelector(".pgcard .pgwk-d")}));
-  eq([a.bars>=4,a.now,a.chips,a.week],[true,1,["dur","vol","n"],false],"weekly bars, this week lit, three measures, the old week dots gone");
-  /* Volume is Σ weight × reps of this week's working sets (CLAUDE.md). */
+  eq([a.bars>=4,a.now,a.chips,a.week],[true,1,["n","dur","vol"],false],"weekly bars, this week lit, three figures that choose them, the old week dots gone");
+  /* Volume is Σ weight × reps of the working sets in the weeks drawn (CLAUDE.md). */
   await page.tap('[data-pmet="vol"]');await pause(page,300);
   const v=await page.evaluate(async()=>{const st=await import("/js/state.js"),sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js"),un=await import("/js/units.js");
-    const ws=sc.weekStartOf(U.today());let kg=0;st.S.sessions.filter(s=>s.date>=ws).forEach(s=>s.entries.forEach(e=>(e.sets||[]).forEach(x=>{if(!x.wu)kg+=(+x.w||0)*(+x.r||0);})));
-    return [document.querySelector(".pgact .pgbig b").textContent.replace(/\D/g,""),String(Math.round(un.toDisp(kg)))];});
-  eq(v[0],v[1],"this week's volume");
+    const ws=sc.addDays(sc.weekStartOf(U.today()),-7*(document.querySelectorAll(".pgact-c rect").length-1));let kg=0;st.S.sessions.filter(s=>s.date>=ws).forEach(s=>s.entries.forEach(e=>(e.sets||[]).forEach(x=>{if(!x.wu)kg+=(+x.w||0)*(+x.r||0);})));
+    return [document.querySelector(".pgact-b.on b").textContent.replace(/\D/g,""),String(Math.round(un.toDisp(kg)))];});
+  eq(v[0],v[1],"the volume of the weeks drawn");
   const rc=await page.evaluate(async()=>{const R=await import("/js/engine/recovery.js"),st=await import("/js/state.js"),U=await import("/js/util.js");
     const low=R.muscleStatus(st.split(),U.today()).list;
-    return {ring:!!document.querySelector(".pgrc-ring"),row:document.querySelectorAll(".pgrc-row .pgrc-m").length===Math.min(5,low.length),
+    return {row:document.querySelectorAll(".pgrc-row .pgrc-m").length===Math.min(5,low.length),
       all:document.querySelectorAll(".pgrc-all li").length,figs:document.querySelectorAll(".pgrc-map .bmap").length,
       match:low.every(x=>[...document.querySelectorAll(".pgrc-all li")].some(li=>li.textContent.indexOf(x.pct+"%")>=0))};});
-  eq([rc.ring,rc.row,rc.all,rc.figs,rc.match],[true,true,11,2,true],"the ring, the body front and back, those still recovering, eleven in the list, the coach's numbers");
-  eq(await page.evaluate(()=>[document.querySelectorAll(".pgwb .bmap").length,!!document.querySelector(".pgsp polygon.v")]),[2,true],"this week's muscles, front and back; the split");
+  eq([rc.row,rc.all,rc.figs,rc.match],[true,11,2,true],"the body front and back, those still recovering, eleven in the list, the coach's numbers");
+  await page.tap('[data-ptab="strength"]');await pause(page,500);
+  eq(await page.evaluate(()=>[!!document.querySelector(".pgbody svg"),!!document.querySelector(".pgsp polygon.v")]),[true,true],"on Strength: this week's muscles on the body; the split");
 });
 /* 3.70 (owner, 23 Dec: recovery "dynamic … actually change based on the load"). */
 await test("Recovery (3.70): moves with the load and the days; a helper muscle is counted; the next workout's verdict is the week's; after weeks off it says so; one set of numbers on Progress, Change workout and Quick workout",async page=>{
@@ -2083,9 +2084,9 @@ await test("Themes: Black (owner, 19 Dec): the phone's own type, a plain ground 
   const c=await page.evaluate(()=>{const col=s=>{const e=document.querySelector(s);return e?getComputedStyle(e).color:null;};
     const any=[...document.querySelectorAll("#app *")].some(e=>{const cs=getComputedStyle(e);return (cs.backdropFilter&&cs.backdropFilter!=="none")||(cs.webkitBackdropFilter&&cs.webkitBackdropFilter!=="none");});
     const bg=document.getElementById("bgart");
-    return [col(".phead-t"),col(".pgcard,.pgstat,.card"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
+    return [col(".phead-t"),col(".pghero .pgbig"),getComputedStyle(document.body).backgroundColor,bg?getComputedStyle(bg).display:"none",any,
       getComputedStyle(document.body).fontFamily.split(",")[0].trim()];});
-  eq(c.slice(0,2),["rgb(23, 23, 23)","rgb(23, 23, 23)"],"the title and a card's type, #171717");
+  eq(c.slice(0,2),["rgb(23, 23, 23)","rgb(23, 23, 23)"],"the title and the large figure, #171717");
   eq(c[3],"none","no photograph");
   eq(c[4],false,"no frosted glass");
   eq(c[5],"-apple-system","the phone's own type");
@@ -4181,7 +4182,7 @@ await test("Progress, second redesign (owner, 5 Nov): is it working with Apply a
   /* This week (3.64): the activity card's figure and its weeks; the week against the plan
      is Training's top row and Coach's week strip. */
   eq(await page.$$eval('.pgact .pgact-c rect.now',a=>a.length),1,"this week's bar");
-  if(!/\d/.test(await page.textContent('.pgact .pgbig')))throw new Error("no figure for this week");
+  if(!/\d/.test(await page.textContent('.pgact .pgact-b.on b')))throw new Error("no figure for the weeks");
   /* Milestones and the month. */
   if(!(await page.$('.pgms .pgms-s.on')))throw new Error("no milestone drawn");
   await page.tap('[data-recap]');await pause(page,700);
@@ -8104,7 +8105,7 @@ await test("Schedule: one card — the choice with icons, then the week it makes
     const want=sc.weekOrder().map(w=>p.days.map((d,i)=>(d.wd||[]).indexOf(w)>=0?String(i+1):"").join(""));
     const got=[...document.querySelectorAll('.bsched .bsch-wk li')].map(l=>[...l.querySelectorAll("b i")].map(i=>i.textContent).join(""));
     const pinned=[...new Set(p.days.flatMap(d=>d.wd||[]))].sort((a,b)=>sc.weekOrder().indexOf(a)-sc.weekOrder().indexOf(b));
-    return {want,got,line:document.querySelector("#app .program-schedule .dsub").textContent,names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
+    return {want,got,line:document.querySelector("#app .program-schedule").getAttribute("aria-label").replace(/^[^:]*: /,""),names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
   eq(wk.got,wk.want,"each weekday shows the numbers of the days on it");
   eq(wk.line.split(", ").sort(),wk.names.split(", ").sort(),"the page line names every weekday the same way, in full (it said “Mon, Wednesday, Saturday”)");
   await page.tap('.bsched li .bsch-t');await pause(page,300);
@@ -8583,7 +8584,9 @@ await test("Targets: one card says the target; Edit opens it as fields and Cance
   await page.tap('[data-ptab="habits"]');await pause(page,800);
   eq(await page.evaluate(()=>[...document.querySelectorAll('#app .pglbl h2')].some(h=>h.textContent==="How you have been eating")),true,"Progress, Habits: how you have been eating");
   await page.tap('[data-ptab="body"]');await pause(page,800);
-  eq(await page.evaluate(()=>[...document.querySelectorAll('#app .pglbl h2')].some(h=>h.textContent==="Is it working?")),true,"Progress, Body: is it working");
+  eq(!!(await page.$('#app .pghero .pgbig')),true,"Progress, Body: the weight");
+  await page.tap('[data-ptab="overview"]');await pause(page,800);
+  eq(await page.evaluate(()=>!!document.querySelector('#app .pghero :is(.pgchip,.pgroad)')),true,"Progress, Overview: is it working, or what is still needed to say");
 });
 await test("Plan tabs: the highlight over the tabs follows the finger while the page is dragged, and settles on the tab it lands on",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
@@ -8684,8 +8687,8 @@ await test("Progress: the controls carry icons, the halves are a figure with the
   for(const tb of ["overview","body","habits"]){await page.tap('[data-ptab="'+tb+'"]');await pause(page,300);eq(await at(),sAt,tb+": the views and the range where they were");}
   await page.tap('[data-ptab="strength"]');await pause(page,300);
   const low=await page.evaluate(()=>{const a=document.querySelector(".pgtabs2").getBoundingClientRect(),h=document.querySelector(".psec .pghalf").getBoundingClientRect();
-    return [h.bottom-a.top<innerHeight/4,document.querySelectorAll(".pghalf .seg-l").length];});
-  eq(low,[true,0],"the halves just under the range, the figure alone");
+    return [h.bottom-a.top<innerHeight/2,document.querySelectorAll(".pghalf .seg-l").length];});
+  eq(low,[true,3],"the halves under the lifts' figure, each with its word (4.22)");
   const keep=await page.$('.pghalf');await page.tap('[data-phalf="lower"]');await pause(page);
   eq(await page.$eval('[data-phalf="lower"]',e=>e.getAttribute("aria-pressed")),"true","Lower chosen");
   eq(await keep.evaluate(e=>e.isConnected),true,"the control is kept, not rebuilt");
@@ -8708,7 +8711,7 @@ await test("Progress: cardio over a month is capsule bars a week, the newest in 
   eq(r.on,r.n-1,"the newest is the one marked");
   if(!/^[\d,]+ min$/.test(r.v||""))throw new Error("its figure: "+r.v);
   if(!/^Cardio minutes a week/.test(r.label))throw new Error("no name for a screen reader: "+r.label);
-  eq(await page.$eval('.pgstats3',e=>e.textContent.includes("6:00")),true,"the best pace, 6:00 a km");
+  eq(await page.$eval('.pgcd .pgstats3',e=>e.textContent.includes("6:00")),true,"the best pace, 6:00 a km");
   if(parseFloat(r.round)<10)throw new Error("not rounded: "+r.round);
 });
 await test("Coach page: this week's strip agrees with Training's week; the ask box opens the chat ready to type; Training's and Food's cards open their plan pages",async page=>{
@@ -9714,9 +9717,9 @@ await test("Progress calendar: this month's days trained filled, the week marks 
   const rows=await page.$$eval(".pgcal-r:not(.pgcal-hr)",a=>a.map(r=>r.querySelectorAll(".pgcal-d").length+(r.querySelector(".pgcal-k")?1:0)));
   if(!rows.length||rows.some(n=>n!==8))throw new Error("every week is seven days and its mark: "+rows);
   await page.$eval(".pgcal",e=>{e.__keep=1;});
-  const t0=await page.$eval(".pgcal-h h3",e=>e.textContent);
+  const t0=await page.$eval(".pgcal-h h2",e=>e.textContent);
   await page.tap(".pgcal-nav:first-child");await pause(page,500);
-  const t1=await page.$eval(".pgcal-h h3",e=>e.textContent);
+  const t1=await page.$eval(".pgcal-h h2",e=>e.textContent);
   if(t1===t0)throw new Error("the month did not change: "+t1);
   eq(await page.$eval(".pgcal",e=>e.__keep),1,"the card is patched, not rebuilt");
   eq(await page.$eval(".pgcal-nav:last-child",e=>e.disabled),false,"back to this month from there");
