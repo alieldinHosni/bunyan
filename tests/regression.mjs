@@ -9881,7 +9881,9 @@ await test("Live figure: still loading after 4 s, the photos say so (owner, 24 N
 });
 await test("Live figure: when the drawing itself cannot load, the photos say why",async page=>{
   await page.route("**/js/ui/mannequin.js",r=>r.abort());
-  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});await pause(page,1500);
+  /* Not one with Bunyan's own photographs, which come before the figure (4.51). */
+  await page.evaluate(async()=>{const R=await import("/js/data/mannequin/records.js"),E=await import("/js/data/exercises.js");await E.loadExDB();
+    const n=E.LIB.map(l=>l[0]).find(x=>!E.ownShots(x)&&E.exIdOf(x)&&R.recordForUnchecked(x));R.markCheckedForTest(n);(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});});await pause(page,1500);
   eq(await page.$eval("#sheet .fig3d",e=>[e.hasAttribute("data-live"),e.hasAttribute("data-still"),/couldn't start/.test(e.getAttribute("data-why")||""),getComputedStyle(e.querySelector(".fig3d-still")).visibility]),
     [false,true,true,"visible"],"the photos, and why");
 });
@@ -10123,6 +10125,16 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
   if(!ms.length)throw new Error("no drawings on Training");
   eq(ms.every(v=>v<=-50&&v>=-1500),true,"on the page, every drawing carries on from its copy: "+ms.join(","));
 },{prefs:{anim:true}});
+await test("Bunyan's own exercise photographs (owner, 26 Dec: one man, start and finish, in place of the library's): every one listed is in the app, the page and the lists show them whole, before the live figure; one not made yet keeps its photograph",async page=>{
+  const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js");await E.loadExDB();
+    const src=await (await fetch("/js/data/exercises.js")).text(),ids=/var SHOTS="([^"]*)"/.exec(src)[1].split(" "),miss=[];
+    for(const i of ids)for(const k of ["-0","-1","-s"]){const x=await fetch("img/exp/"+i+k+".webp");if(!x.ok)miss.push(i+k);if(k==="-s"&&!E.nameOfExId(i))miss.push("name "+i);}
+    return [ids.length>=8,miss,E.exThumb("Pullups"),E.exImg("Pullups",1),E.exThumb("Leg Press")];});
+  eq(r,[true,[],"img/exp/Pullups-s.webp","img/exp/Pullups-1.webp","img/ex/Leg_Press.webp"]);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});await pause(page,900);
+  eq(await page.$$eval(".exd-form2.own figure",a=>a.map(f=>[f.querySelector("img").getAttribute("src"),Math.abs(f.offsetWidth-f.offsetHeight)<=1])),
+    [["img/exp/Pullups-0.webp",true],["img/exp/Pullups-1.webp",true]],"start and finish, square, not the figure");
+});
 await test("Live figure: the two pilot exercises have their drawn stills and list thumbnails, shown only once checked (the library's fall back to their photographs)",async page=>{
   eq(await page.evaluate(async()=>{const F=(await import("/js/data/figures.js")).FIGS,out=[];
     for(const id in F){const u=["img/ex/"+id+".webp"];for(let i=0;i<F[id];i++)u.push("img/fig/"+id+"-"+i+".webp");
@@ -10144,7 +10156,7 @@ await test("Live figure: the two pilot exercises have their drawn stills and lis
 await test("Live figure: no unchecked figure is shown — Incline Push-Up Medium, Plank and Decline Push-Up show their photographs and no canvas",async page=>{
   for(const n of ["Incline Push-Up Medium","Plank","Decline Push-Up"]){
     await page.evaluate(async n=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});},n);await pause(page,500);
-    eq([n,await page.$$eval("#sheet canvas,#sheet .fig3d",a=>a.length),await page.$$eval("#sheet .exd-form2 img",a=>a.map(i=>/\/[01]\.jpg$/.test(i.getAttribute("src")))),(await mq(page)).length],
+    eq([n,await page.$$eval("#sheet canvas,#sheet .fig3d",a=>a.length),await page.$$eval("#sheet .exd-form2 img",a=>a.map(i=>/(\/[01]\.jpg|img\/exp\/.*-[01]\.webp)$/.test(i.getAttribute("src")))),(await mq(page)).length],
       [n,0,[true,true],0],n+": photographs, no figure");}
   /* the pilot exercise has no photographs: its two stills as pictures, never the moving figure */
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Machine Chest Press"});});await pause(page,500);

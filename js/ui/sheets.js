@@ -12,7 +12,7 @@ import {chat, wanted} from "./chatload.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
-import {HEART, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
+import {HEART, ownShots, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap, pelvisSvg} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
@@ -982,14 +982,15 @@ function vSheet(){
        wherever it cannot be. The rest show their photographs, or the drawn figure
        (js/data/figures.js) where there are none. */
     b+='<section class="pn exd-top">';
-    if(hasMannequin(nD))
+    var own2=ownShots(nD);
+    if(!own2&&hasMannequin(nD))
       b+=fig3dHtml(nD,{turn:true,label:exName(nD),stills:[exShot(nD,0)||exImg(nD,0),exShot(nD,1)||exImg(nD,1)],tempo:V.sd.tempo});
     /* Their own: the photo they took of it, and the camera to take one (3.77). */
     else if(customOf(nD)){var phD=exImg(nD,0);
       b+='<div class="exd-own'+(phD?' has':'')+'">'+(phD?'<img src="'+phD+'" alt="'+esc(exName(nD))+'">':'')
        +camBtn("ex_ph","",nD)+(phD?'<button class="exd-own-x" data-exphx="'+esc(nD)+'" aria-label="'+esc(t("Remove the photo"))+'">✕</button>':'<span>'+esc(t("Add a photo of the machine, so you find it again."))+'</span>')+'</div>';}
     else if(med&&exImg(nD,0))
-      b+='<div class="exd-form2'+(figD?' fig':'')+'">'
+      b+='<div class="exd-form2'+(own2?' own':figD?' fig':'')+'">'
        +'<figure>'+shotHtml(nD,0)+'<figcaption>'+t("Start")+'</figcaption></figure>'
        +'<figure>'+shotHtml(nD,1)+'<figcaption>'+t("End")+'</figcaption></figure></div>';
     /* No photographs, but the drill is drawn (js/data/poses.js). */
@@ -1020,10 +1021,11 @@ function vSheet(){
        reads five paragraphs between sets), the row that opens them last in the list as in every
        other one. The mistakes come from the movement, so every press shows the same three: one
        closed row under the steps. */
-    var steps=exSteps(nD)||(CUES[pD]||CUES.Isolation),allSteps=!!V.exsteps,few=steps.length<=4;
+    /* A leg curl is filed with the elbow curls: it is not told to pin its elbows. */
+    var steps=exSteps(nD)||(!/^Elbow/.test(pD)||/Biceps|Triceps|Forearms/.test(mD)?CUES[pD]||CUES.Isolation:CUES.Isolation),allSteps=!!V.exsteps,few=steps.length<=4;
     b+='<section class="pn"><div class="pn-h"><h3>'+t("How to do it")+'</h3>'+ytD+'</div><ol class="exd-steps">';
     (few||allSteps?steps:steps.slice(0,3)).forEach(function(c,i){
-      b+='<li class="exd-step"><span class="exd-num num" aria-hidden="true">'+(i+1)+'</span><p dir="auto">'+esc(c)+'</p></li>';});
+      b+='<li class="exd-step"><span class="exd-num num" aria-hidden="true">'+(i+1)+'</span><p dir="auto">'+esc(t(c))+'</p></li>';});
     b+='</ol>';
     if(!few)b+='<button class="exd-more" data-exsteps="1" aria-expanded="'+allSteps+'"><span>'+esc(allSteps?t("Show less"):t("Show all {n}").replace("{n}",steps.length))+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
     b+='<button class="exd-more" data-exmiss="1" aria-expanded="'+!!V.exmiss+'"><span>'+t("Common mistakes")+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';

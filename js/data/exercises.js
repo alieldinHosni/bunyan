@@ -293,8 +293,14 @@ function exSteps(n){
 var STILLS_KEPT={"Machine Chest Press":1,"Seated Machine Row":1};
 function exFigs(n){
   var m=exMedia(n); return (m&&m.own&&!m.ph&&m.i&&(isChecked(n)||STILLS_KEPT[n]===1)&&FIGS[m.i])||0;}
+/* Bunyan's own photographs (owner, 26 Dec: one man, start and finish, in place of the library's), put in by
+   tools/exercise-photos.py once each has been looked at: by exercise id, img/exp/<id>-0.webp, -1.webp and -s.webp. */
+var SHOTS="Incline_Dumbbell_Press Plank Pullups Reverse_Flyes Seated_Leg_Curl Side_Lateral_Raise Standing_Calf_Raises Triceps_Pushdown_-_Rope_Attachment";
+var SHOTSET={};SHOTS.split(" ").forEach(function(i){if(i)SHOTSET[i]=1;});
+function ownShots(n){var i=MINE[n]?null:exIdOf(n);return i&&SHOTSET[i]?i:"";}
 function exImg(n,idx){
   if(MINE[n])return minePhoto(n);
+  var o=ownShots(n);if(o)return "img/exp/"+o+"-"+(idx?1:0)+".webp";
   var m=exMedia(n); if(!m)return null;
   var f=exFigs(n); if(f)return "img/fig/"+m.i+"-"+Math.min(idx||0,f-1)+".webp";
   if(m.own&&!m.ph)return null;
@@ -305,6 +311,7 @@ function exImg(n,idx){
    still show the full photographs (exImg). */
 function exThumb(n){
   if(MINE[n])return minePhoto(n);
+  var o=ownShots(n);if(o)return "img/exp/"+o+"-s.webp";
   var m=exMedia(n); if(!m)return null;
   if(exFigs(n))return "img/ex/"+m.i+".webp";
   if(m.own&&!m.ph)return null;
@@ -344,7 +351,8 @@ function dumbbellIcon(px){
    again when the phone comes back online. */
 var IMG={};
 /* The small picture kept with the app, for a large photo's address; null for any other. */
-function smallOf(u){return u&&u.indexOf(IMG_BASE)===0?"img/ex/"+u.slice(IMG_BASE.length).split("/")[0]+".webp":null;}
+function smallOf(u){if(/^img\/exp\/.*-[01]\.webp$/.test(u||""))return u.replace(/-[01]\.webp$/,"-s.webp");
+  return u&&u.indexOf(IMG_BASE)===0?"img/ex/"+u.slice(IMG_BASE.length).split("/")[0]+".webp":null;}
 /* A large picture to show (the exercise's page): its photo, or, once that has failed, the
    small one in the same place; null when neither came. */
 function exShot(n,idx){
@@ -394,7 +402,7 @@ function thumb(n,size,eager){
     +dumbbellIcon(Math.round(size*0.5))+'</div>';
   var st=IMG[u],fall='<i class="thumbfall">'+dumbbellIcon(Math.round(size*0.5))+'</i>';
   /* A figure has no ground of its own: it sits on the surface, not on white. */
-  var fig=exFigs(n)?' fig':'';
+  var fig=exFigs(n)&&!ownShots(n)?' fig':'';
   if(st==="x")return '<span class="thumbwrap failed" style="'+box+'">'+fall+'</span>';
   return '<span class="thumbwrap'+fig+(st==="ok"?'':' skel')+'" style="'+box+'">'+fall
     +'<img class="thumb'+fig+'" loading="'+(eager?"eager":"lazy")+'" src="'+u+'" alt="" style="'+box+'"></span>';}
@@ -453,7 +461,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {onImg, HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {onImg, HEART, ownShots, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

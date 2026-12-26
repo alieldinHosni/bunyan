@@ -119,7 +119,9 @@ if(!crashed){try{
   /* the library's photos come from an outside host (cdn.jsdelivr.net): one it cannot
      reach here is not the app's error */
   const ev0=ev.length;
-  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});
+  /* An exercise that still opens on its figure: those with Bunyan's own photographs show them instead (4.51). */
+  await page.evaluate(async()=>{const R=await import("/js/data/mannequin/records.js"),E=await import("/js/data/exercises.js");await E.loadExDB();
+    const n=E.LIB.map(l=>l[0]).find(x=>!E.ownShots(x)&&E.exIdOf(x)&&R.recordForUnchecked(x));R.markCheckedForTest(n);(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});});
   await page.waitForTimeout(10000);
   for(let i=ev.length-1;i>=ev0;i--)if(/^CONSOLE Failed to load resource/.test(ev[i]))ev.splice(i,1);
   const fig=await page.evaluate(async()=>{const e=document.querySelector("#sheet .fig3d");if(!e)return {none:true};
@@ -127,7 +129,7 @@ if(!crashed){try{
     let gl2=null;try{gl2=!!document.createElement("canvas").getContext("webgl2");}catch(x){gl2="threw "+x.message;}
     return {live:e.hasAttribute("data-live"),still:e.hasAttribute("data-still"),why:e.getAttribute("data-why"),webgl2:gl2,state:st};});
   console.log("  FIGURE",JSON.stringify(fig));
-  if(fig.none)ev.push("FIGURE no .fig3d in the Romanian deadlift's sheet");
+  if(fig.none)ev.push("FIGURE no .fig3d in its sheet");
   else if(!fig.live&&!fig.why)ev.push("FIGURE photos with no reason: "+JSON.stringify(fig));
 }catch(e){ev.push("FIGURE "+String(e.message).split("\n")[0].slice(0,200));}}
 
