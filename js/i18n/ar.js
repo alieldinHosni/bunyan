@@ -4967,6 +4967,18 @@ Object.assign(AR,{"A rest day in your plan.": "يوم راحة في خطتك.",
 "log {n} {f}": "سجل {n} {f}"});
 /* The chat's follow-ups, meals, soreness and safety (4.47). */
 var MORE447={
+"7 to 9 hours a night for an adult who trains. If you are at five or six, half an hour more already helps.": "من 7 إلى 9 ساعات في الليلة لمن يتمرّن من البالغين. إن كنت تنام خمسًا أو ستًا، فنصف ساعة إضافية تفيد بالفعل.",
+"Eat at the calories that hold your weight for a week or two. You keep what you lost, and the next stretch gets easier. Any food fits if it is counted.": "كُل بالسعرات التي تثبّت وزنك أسبوعًا أو أسبوعين. تحافظ على ما خسرته، وتصبح المرحلة التالية أسهل. وأي طعام مناسب ما دام محسوبًا.",
+"If you gave it longer than that and nothing moved, we change something else instead.": "وإن أعطيته وقتًا أطول ولم يتغير شيء، نغيّر شيئًا آخر.",
+"It feels like that from the inside, because you see yourself every day. Your log is a fairer witness.": "هذا ما نشعر به من الداخل، لأنك ترى نفسك كل يوم. سجلك شاهد أعدل.",
+"Let me show you what has moved, and the one thing that would move the rest.": "دعني أريك ما تحسّن، والشيء الواحد الذي يحرّك الباقي.",
+"No. Training with a fever strains the heart and drags the illness out. Rest and drink until it has been gone a full day without medicine.": "لا. التمرين مع الحمّى يُجهد القلب ويُطيل المرض. ارتح واشرب السوائل حتى يمر يوم كامل بلا حمّى ومن دون دواء.",
+"Slept badly or worn out? Rest today and mean it. One day costs you nothing.": "نوم سيئ أو إرهاق؟ ارتح اليوم حقًا. يوم واحد لا يخسّرك شيئًا.",
+"That happens to everyone who diets for weeks. Two things help: food you like inside your calories, and a break before you snap.": "يحدث هذا لكل من يتبع نظامًا غذائيًا لأسابيع. شيئان يساعدان: طعام تحبه داخل سعراتك، واستراحة قبل أن ينفد صبرك.",
+"The numbers on each line: sets, then reps. “3 × 8–12” is three sets of 8 to 12, with a rest between.": "الأرقام في كل سطر: المجموعات ثم العدّات. «3 × 8–12» تعني ثلاث مجموعات من 8 إلى 12 عدّة، بينها راحة.",
+"Then come back light for the first session or two. See a doctor if it lasts more than three days, is very high, or your chest hurts.": "ثم عُد بأوزان خفيفة في أول تمرين أو اثنين. راجع طبيبًا إن استمرت أكثر من ثلاثة أيام، أو كانت مرتفعة جدًا، أو آلمك صدرك.",
+"Then make it small. Go for ten minutes and do the first exercise. If you still want to leave after that, leave, and it still counts.": "إذًا اجعله صغيرًا. اذهب عشر دقائق وأدِّ أول تمرين. إن أردت المغادرة بعده فغادر، وهو محسوب.",
+"Then tell me two things: how long you kept it up, and what happened. Under three weeks is usually too short to see it.": "إذًا أخبرني بأمرين: كم استمررت عليه، وماذا حدث. أقل من ثلاثة أسابيع لا يكفي عادة لرؤية النتيجة.",
 "20 to 30 minutes is plenty. You should notice easier breathing within three to four weeks.": "من 20 إلى 30 دقيقة تكفي تمامًا. ستلاحظ أن تنفّسك أسهل خلال ثلاثة إلى أربعة أسابيع.",
 "A feeling, and a common one: salt, a big meal, or a bad night can do that in a day, and none of it is fat.": "إحساس، وهو شائع: الملح أو وجبة كبيرة أو ليلة نوم سيئة قد تسبب ذلك في يوم واحد، ولا شيء من هذا دهون.",
 "A few days off cost you nothing. Tell me the day you come back.": "بضعة أيام راحة لا تكلّفك شيئًا. أخبرني بيوم عودتك.",

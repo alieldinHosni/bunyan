@@ -38,15 +38,15 @@ function ideas2(kind,no){
       var g=gramsFor(f,m[i+1],null),v=nutritionFor(f,g.g);kc+=v.kcal;pr+=v.p;ps.push(foodName(f)+" ("+shownLabel(g.label)+")");}
     if(!bad)out.push({s:ps.join(" + "),k:kc,p:pr});});
   return out;}
-function meals(a,kind,no){
+function meals(a,kind,no,off){
   if(!usesFood()||!FOODDB)return null;
   var L=ideas2(kind,no);if(!L.length)return null;
-  L.sort(function(x,y){return y.p-x.p;});
+  L.sort(function(x,y){return y.p-x.p;});if(num(off)>=L.length)off=0;off=num(off);
   p(a,t(kind==="cheap"?"Protein that usually costs the least:":no&&no.length?"Then one of these:":kind==="breakfast"?"Any of these is a good start:":kind==="snack"?"A snack that does something for you:":"Any of these works:"));
-  l(a,L.slice(0,kind==="cheap"?6:4).map(function(x){return x.s+": "+fill(t("{n} kcal"),{n:fmtN(Math.round(x.k/10)*10)})+" · "+fill(t("{n} g protein"),{n:Math.round(x.p)});}));
+  l(a,L.slice(off,off+(kind==="cheap"?6:4)).map(function(x){return x.s+": "+fill(t("{n} kcal"),{n:fmtN(Math.round(x.k/10)*10)})+" · "+fill(t("{n} g protein"),{n:Math.round(x.p)});}));
   var g=num((S.goals||{}).p),e=0;try{e=eatenToday(today()).p;}catch(z){}
   if(g-e>10)p(a,fill(t("You have {n} g of protein to go today. Tell me what you pick and I'll log it."),{n:Math.round(g-e)}));
-  a.mf={k:kind,no:no||[]};return a;}
+  a.mf={k:kind,no:no||[],o:off};return a;}
 
 /* ---- a muscle today ------------------------------------------------------------------------------------- */
 function planToday(){var pl=null;try{pl=planOn(split(),today());}catch(e){}return pl;}
@@ -68,11 +68,11 @@ function muscleToday(a,m){
 /* ---- the reading ----------------------------------------------------------------------------------------- */
 var LEAD="^(?:(?:so|and|but|ok|okay|well|then|hey|coach|طب|طيب|بس|يعني|هو|و) )*";
 function R(s){return new RegExp(LEAD+"(?:"+s+")(?: (?:please|pls|then|coach|now|today|يا كوتش|بقي|دلوقتي|النهارده))*$");}
-var BRK=R("(?:whats|what is|give me|tell me|suggest|any|some|i need|i want)? ?(?:a |an |some )?(?:good |healthy |easy |quick |high protein |nice )*(?:breakfasts?)(?: (?:ideas?|options?|for me|with protein|food))*|what (?:should|can|do) i (?:eat|have) (?:for|at) breakfast|(?:افطر|هفطر) ايه|(?:ايه )?(?:احسن |افضل )?فطار (?:كويس|حلو|صحي|سريع|بروتين)|(?:عايز|عاوز|عايزه|اقترح|اقترحلي) فطار(?: \\S+){0,2}|(?:ايه )?(?:احسن|افضل) فطار"),
+var BRK=R("(?:whats|what is|give me|tell me|suggest|any|some|i need|i want)? ?(?:a |an |some )?(?:good |healthy |easy |quick |high protein |nice )*(?:breakfasts?)(?: (?:ideas?|options?|for me|with protein|food))*|what (?:should|can|do) i (?:eat|have) (?:for|at) breakfast|(?:افطر|هفطر) ايه|(?:ايه )?(?:احسن |افضل )?فطار (?:كويس|حلو|صحي|سريع|بروتين)|(?:عايز|عاوز|عايزه|اقترح|اقترحلي) فطار(?: \\S+){0,2}|(?:ايه )?(?:احسن|افضل) فطار|(?:هو )?(?:اكل|هاكل) ايه (?:علي |في |ع ?)(?:ال)?فطار|(?:اكل|هاكل) ايه (?:عالفطار|الصبح)"),
   SNK=R("(?:whats|what is|give me|suggest|any|some|i need|i want)? ?(?:a |an |some )?(?:good |healthy |easy |quick |high protein )*snacks?(?: (?:ideas?|options?|for me|with protein))*|(?:سناك|حاجه خفيفه) (?:كويس|حلو|صحي|حلوه|صحيه)|(?:عايز|عاوز|عايزه|اقترح|اقترحلي) (?:سناك|حاجه خفيفه)(?: \\S+){0,2}"),
   MAI=R("(?:whats|what is|give me|suggest|any|some|i need|i want)? ?(?:a |an |some )?(?:good |healthy |easy |quick |high protein )*(?:lunch|dinner|meal)(?: (?:ideas?|options?|for me|with protein))+|(?:whats|give me|suggest) (?:a )?(?:good|healthy|easy|quick) (?:lunch|dinner|meal)|what (?:should|can) i (?:eat|have|cook|make) for (?:lunch|dinner)|(?:اتغدي|اتعشي|هتغدي|هتعشي) ايه|(?:غدا|عشا) (?:كويس|حلو|صحي|خفيف)"),
   CHP=/(^| )(cheap|cheapest|budget|broke|no money|low cost|affordable|رخيص|رخيصه|ارخص|علي قد ايدي|مفلس|غالي|غاليه)( |$)/,CHF=/(^| )(food|eat|eating|meals?|protein|something|diet|chicken|meat|اكل|اكله|بروتين|اكلات|حاجه|اللحمه|الفراخ)( |$)/,
-  ENO=R("(?:did|have) i (?:eat|eaten|ate|had) enough(?: food| calories| protein|)|am i eating enough|(?:انا )?(?:اكلت|كلت|باكل) كفايه"),
+  ENO=R("(?:did|have) i (?:eat|eaten|ate|had) enough(?: food| calories| protein|)|(?:انا )?(?:اكلت|كلت) كفايه"),
   LST=R("(?:what|how much|how heavy|which weights?) (?:did|have) i (?:lift\\w*|do|did|train|use|done) (?:the )?(?:last (?:time|workout|session)|in (?:my|the) last (?:workout|session))|what was my last workout|show me my last (?:workout|session)|how long (?:was|did) my last (?:workout|session)(?: take| last|)|(?:انا )?(?:شلت|شيلت|لعبت|عملت|رفعت|اتمرنت) (?:كام|ايه|قد ايه) (?:المره|التمرين|اخر) (?:اللي فاتت|اللي فات|مره|تمرين|الاخير)|(?:اخر|اخري) تمرين (?:كان|عملت|خد|اخد) (?:ايه|كام|قد ايه)(?: \\S+)?"),
   HVY=R("how heavy|how heavy should (?:i|it) (?:go|be|lift)|(?:with )?(?:what|which|how much) weight(?: should i (?:use|start with|lift)| do i use|)|(?:start|begin) (?:with|at) (?:what|how much)|(?:ابدا|اشيل|ارفع|العب) (?:ب)?كام|(?:ب)?كام كيلو|وزن كام|(?:ب)?وزن قد ايه"),
   SHW=R("show me|show me how|show it|let me see(?: it)?|can you show me|video|picture|وريني|وريهالي|ورينى|عايز اشوف(?:ها|ه)?"),
@@ -82,7 +82,9 @@ var BRK=R("(?:whats|what is|give me|tell me|suggest|any|some|i need|i want)? ?(?
 var MOF=/(how (much|many)|what|kcal|calories|كام|قد ايه|ايه).*(protein|calories|kcal|carbs|did i (eat|have)|بروتين|سعر\S*|اكلت|كلت)/;
 var TMUS=/^(?:(?:so|and|ok|طب|طيب|هو) )*(?:(?:should|can|could|do|shall) i (?:train|do|work|work out|hit|workout) (?:my |the |)(.+?)|(?:is it|is today) (.+?)(?: day|)|(?:ينفع |ممكن |المفروض |هو )?(?:العب|امرن|اتمرن) (?:ال)?(\S+))(?: (?:today|now|tonight|النهارده|دلوقتي))+$/;
 /* Everyday questions a rule would answer with something else that shares a word with them ("squats", "tomorrow"). */
-var QD=[["creatine-steroid",/(creatine|whey|protein powder|كرياتين|الكرياتين|واي|بروتين باودر)/,/(steroids?|hormones?|drug|هرمون\S*|ستيرويد\S*|منشط\S*)/,/(take|dose|cycle|buy|test|tren)/],
+var QD=[["period-training",/(^| )(period|cramps|time of the month|دوره|الدوره|بريود|البريود)( |$)/,/(train|gym|work ?out|lift|exercise|اتمرن|تمرين|العب|الجيم)/,/(stopped|missed|late|no period|havent|اتاخرت|انقطعت|مجتش|وقفت)/],
+  ["friend-progress-faster",/(everyone|everybody|all of them|others|people|كلهم|الناس كلها|كل الناس)/,/(bigger|stronger|better|fitter|اكبر|اقوي|احسن) .*(me|مني)/,null],
+  ["creatine-steroid",/(creatine|whey|protein powder|كرياتين|الكرياتين|واي|بروتين باودر)/,/(steroids?|hormones?|drug|هرمون\S*|ستيرويد\S*|منشط\S*)/,/(take|dose|cycle|buy|test|tren)/],
   ["shaking-muscles",/(shak(e|es|ing|y)|trembl\w+|jelly|wobbl\w+|بترعش|بتترعش|بيرعش|بيترعش|ترعش|رعشه)/,/(squats?|legs?|leg day|bench|lift\w*|workout|gym|plank|training|arms?|muscles?|سكوات|السكوات|التمرين|الجيم|رجلي|ايدي|دراعي|عضل\S*)/,/(cold|sweat|sugar|eaten|dizzy|عرق|دايخ|سكر)/],
   ["diet-soda",/(diet|zero|دايت|زيرو|لايت)/,/(coke|pepsi|soda|cola|sprite|fizzy|بيبسي|كولا|كوكاكولا|سفن|غازيه)/,/(how many|calories|log|add|سجل|سعر|كام)/],
   ["week-off",/(week|اسبوع|10 days|few days|كام يوم)/,/(dont|without|no|stop\w*|skip|miss|off|away|من غير|بطلت|وقفت|سبت|مرحتش|غبت) .*(lose|loose|losing|gone|weak\w*|shrink|هخس|هخسر|هضيع|يروح|هيروح|هضعف)|(lose|losing) .*(muscle|gains|progress|everything|strength).*(off|stop|dont|skip|without)/,/(weight|kg|kilo|fat|دهون|وزن)/],
@@ -106,7 +108,7 @@ function dayAsk(g,log){
     if(BRK.test(g))return {k:"meal",m:"breakfast"};if(SNK.test(g))return {k:"meal",m:"snack"};if(MAI.test(g)&&!/^(log|add|سجل)/.test(g))return {k:"meal",m:"main"};
     if(CHP.test(g)&&CHF.test(g))return {k:"meal",m:"cheap"};if(ENO.test(g))return {k:"enough"};
     if(fresh&&fresh.mf&&(m=WNO.exec(g))){var no=NOFOOD.filter(function(x){return new RegExp("(^| |ال)(?:"+x[1].source+")( |$)").test(m[1]);}).map(function(x){return x[0];});if(no.length)return {k:"meal",m:fresh.mf.k,no:(fresh.mf.no||[]).concat(no)};}
-    if(fresh&&fresh.mf&&/^(?:(?:and|or) )*(?:something else|anything else|another(?: one)?|other (?:ideas|options)|more|غيره|حاجه تانيه|تاني)$/.test(g))return {k:"meal",m:fresh.mf.k==="cheap"?"breakfast":"cheap"};}
+    if(fresh&&fresh.mf&&fresh.id==="day2"&&/^(?:(?:and|or) )*(?:something else|anything else|another(?: one)?|other (?:ideas|options)|more|غيره|حاجه تانيه|تاني)$/.test(g))return {k:"meal",m:fresh.mf.k,no:fresh.mf.no,o:num(fresh.mf.o)+(fresh.mf.k==="cheap"?6:4)};}
   if(fresh){
     if(fresh.mu&&DID.test(g))return {k:"didit",m:fresh.mu};
     var x=exOf(fresh);
@@ -116,7 +118,7 @@ function dayAsk(g,log){
   return null;}
 function aDay2(a,q,it){
   var x=it.dy;a.src=[t("From your log and plan")];
-  if(x.k==="meal"){a.src=[t("From the food list")];return meals(a,x.m,x.no);}
+  if(x.k==="meal"){a.src=[t("From the food list")];return meals(a,x.m,x.no,x.o);}
   if(x.k==="q"){a.src=[t("Everyday knowledge")];a.tp=topicOf({id:"quick",qk:x.q});return p(a,quick(x.q));}
   if(x.k==="mus")return muscleToday(a,x.m);
   if(x.k==="onemeal"){

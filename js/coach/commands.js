@@ -266,7 +266,7 @@ function commandOf(text,unit){
     if(pal&&/(theme|colou?r|palette|ثيم|لون|الوان)/.test(fq))return {cmd:"app.palette",palette:pal};}
 
   /* ---- take back what was logged to eat today: the last thing, a meal, or one food ---- */
-  var un=/^(?:oops |sorry |no |لا |معلش )*(?:remove|delete|clear|erase|take (?:out|off)|scratch|امسح|احذف|شيل|الغي) (?:my |the |that |ال)?(.+?)(?: please| pls| لو سمحت)?$/.exec(fqp),uw=un&&un[1];
+  var un=/^(?:oops |sorry |no |لا |معلش )*(?:remove|delete|clear|erase|take (?:out|off)|scratch|امسحي?|احذفي?|شيلي?|الغي) (?:my |the |that |ال)?(.+?)(?: please| pls| لو سمحت)?$/.exec(fqp),uw=un&&un[1];
   if(uw&&!asks&&!/(exercise|workout|session|day |set |program|plan|squat|press|curl|تمرين|برنامج|خطه|جلسه|مجموعه)/.test(uw+" ")){
     var ml1=/^(?:(?:todays|all|كل) )?(breakfast|lunch|dinner|snacks?|فطار|الفطار|فطور|الفطور|غدا|الغدا|عشا|العشا|سناك|السناك)(?: (?:today|from today|i logged|i added|بتاعي|النهارده|انهارده|بتاع النهارده))?$/.exec(uw);
     if(ml1)return {cmd:"food.unlog",meal:/break|فط/.test(ml1[1])?"Breakfast":/lunch|غدا/.test(ml1[1])?"Lunch":/dinner|عشا/.test(ml1[1])?"Dinner":"Snack"};

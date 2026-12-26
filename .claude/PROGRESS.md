@@ -1,3 +1,24 @@
+# BUNYAN 4.47 — the chat understands — 27 December 2026
+
+The owner: "The chat need to be smart and understand the dumb and stupid question, every easy and might be not expected
+question, the chat should be able to execute them and answer then easily, consult the whole models u have".
+- A trained reader (js/engine/brain.js, js/data/brain.js, 884 KB, loaded with the chat, works offline) says what the words
+  most likely mean, over about 400 meanings; js/ui/answers/mean.js asks that meaning of the coach's own engines, so it
+  never writes an answer or decides. Unsure between two: it asks which, and remembers it. Trained by tools/brain/train.mjs.
+- 241 everyday answers (js/data/quick.js, from tools/brain/quick.jsonl): general knowledge, labelled so.
+- Sums, units, dates (js/coach/sums.js); name, age, ok, an emoji, letters at random (ans-simple.js); a good breakfast,
+  something cheap, one meal's protein, a muscle today (ans-day.js); feelings (ans-talk.js).
+- Short words after an answer ("how long", "is it bad", "every day", "like what") stay on that subject (ans-next.js), and a
+  subject with nothing written for them says so instead of answering something else.
+- Does more: takes logged food back out, a calorie target by its number (never under the floor), an exercise swapped with
+  options offered, leg day moved in a full-body week.
+- Red flags: bleeding that came back, no breath at rest, a joint that takes no weight, a back that runs down the leg (also when said
+  in two messages), a fever, 800 kcal as a target; creatine is not answered as a steroid; "I want to die" of sore legs is not one.
+- Fixed: "your best yet" on a weight lifted before; "موزة" is a banana, not beef shank.
+- Judged by other models on messages never trained on. Sealed set of 160: 25% good before, 51% after (before this release's
+  last fixes). A new set of 120 written blind: 57%. Weak still: objections and added facts after an answer, two requests in one
+  message, dialect idioms.
+
 # BUNYAN 4.46 — the rest day, and the last food photos — 26 December 2026
 
 The owner, of the rest day on Training: "Rest day could be redisgned?".

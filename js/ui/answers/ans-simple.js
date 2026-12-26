@@ -19,7 +19,7 @@ import {sumOf} from "../../coach/sums.js";
 
 function R(s){return new RegExp("^(?:"+s+")$");}
 var SAY=[
-  ["name",R("(?:whats|what is|do you know|tell me|say) my name|my name|who am i|(?:انا )?اسمي ايه|انا مين")],
+  ["name",R("(?:whats|what is|do you know|do u know|you know|tell me|say) my name|my name|who am i|(?:انا )?اسمي ايه|انا مين")],
   ["age",R("how old am i|(?:whats|what is) my age|my age|(?:انا )?(?:عندي|عمري|سني) (?:كام|ايه)(?: سنه)?|انا كام سنه")],
   ["height",R("how tall am i(?: again)?|(?:whats|what is) my height|my height|(?:انا )?طولي (?:كام|ايه)|طولي")],
   ["mygoal",R("(?:whats|what is) my goal(?: again)?|my goal|(?:ايه )?هدفي(?: ايه)?")],
@@ -33,7 +33,7 @@ var SAY=[
   ["idk",R("i ?d ?k|i dont know|dont know|not sure|whatever|up to you|you (?:decide|choose|pick)|just tell me (?:what to do|something)|tell me what to do|decide for me|surprise me|مش عارف|مش عارفه|معرفش|اي حاجه|انت (?:قرر|اختار)|قولي (?:اعمل ايه|حاجه)(?: وخلاص)?|زي ما تحب")],
   ["hmm",R("h+m+|hm|uh|um+|erm|oh|ah+|k|kk|huh|well|so|and|اها|امم+|اه+")],
   ["again",R("(?:say|tell me|repeat) (?:it|that|this)(?: again)?|repeat|again|come again|what did you say|pardon|sorry what|(?:قول|قولها|عيد|كرر|اعد)(?: تاني| ده| كلامك|)|تاني")],
-  ["simpler",R("(?:can you |please |)(?:explain (?:it )?(?:like im (?:5|five|stupid|dumb|a kid)|simply|easier|better|simpler)|simpler(?: please)?|in (?:simple|easy|plain) (?:words|english)|too (?:complicated|long|many words)|i (?:dont|didnt|do not) (?:get|understand)(?: (?:it|that|this|anything|a word))?|what does that (?:even )?mean|what do you mean|make it (?:short|simple)|short(?:er)? (?:answer|version)|tldr)|(?:مش فاهم|مش فاهمه|مفهمتش|مافهمتش)(?: حاجه| ده| اوي)?|(?:اشرح|اشرحلي|فهمني)(?: ببساطه| اسهل| بالراحه|)|بسطها|باختصار|يعني ايه ده|تقصد ايه")],
+  ["simpler",R("(?:whats that|what is that|what does that mean|huh what|meaning)(?: mean)?|(?:يعني ايه )(?:ده|دي|الكلام ده|كده)|(?:can you |please |)(?:explain (?:it )?(?:like im (?:5|five|stupid|dumb|a kid)|simply|easier|better|simpler)|simpler(?: please)?|in (?:simple|easy|plain) (?:words|english)|too (?:complicated|long|many words)|i (?:dont|didnt|do not) (?:get|understand)(?: (?:it|that|this|anything|a word))?|what does that (?:even )?mean|what do you mean|make it (?:short|simple)|short(?:er)? (?:answer|version)|tldr)|(?:مش فاهم|مش فاهمه|مفهمتش|مافهمتش)(?: حاجه| ده| اوي)?|(?:اشرح|اشرحلي|فهمني)(?: ببساطه| اسهل| بالراحه|)|بسطها|باختصار|يعني ايه ده|تقصد ايه")],
   ["wrongtap",R("(?:oops |sorry |i think )?i (?:pressed|clicked|touched|tapped|did|hit) (?:something|sth|the) ?(?:wrong|by mistake|wrong (?:button|thing))?|wrong button|by mistake|(?:دوست|ضغطت|عملت) (?:علي )?(?:حاجه )?(?:غلط|بالغلط)|بالغلط")],
   ["timer",/^(?:(?:set |start |put )?(?:a |the )?(?:rest )?timer(?: (?:for |of )?\d+(?: ?(?:s|sec\w*|m|min\w*))?)?|(?:شغل |حط )?(?:ال)?تايمر(?: \S+){0,2})$/],
   ["stop",R("stop|pause|wait|hold on|وقف|استني|ثانيه")],

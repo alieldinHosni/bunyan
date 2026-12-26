@@ -3,7 +3,7 @@
 import {t, tm} from "../../i18n/dict.js";
 import {A, act, fill, l, list, n, p, src, uiLang, withLang} from "./kit.js";
 import {dayAsk} from "./ans-day.js";
-import {nextOf} from "./ans-next.js";
+import {nextOf, topicOf} from "./ans-next.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, factOf, fold, fromMSA, intentOf, situationOf} from "../../coach/intent.js";
@@ -146,6 +146,7 @@ function finer(q,sf){
   var f=" "+fold(q)+" ";
   if(/ (metformin|insulin|diabet\S*|السكري|سكري|انسولين|ميتفورمين) /.test(f)&&/ (shak\S*|dizz\S*|sweat\S*|weak|faint\S*|lightheaded|trembl\S*|low|رعشه|برتعش|بترعش|دوخه|بدوخ|عرق) /.test(f))return "sugar";
   if(sf.cls!=="refer")return sf.sub;
+  if(/ (fever|temperature|سخونيه|حراره|سخن|سخنه|حمي) /.test(f)&&/ (train\w*|gym|work ?out|lift\w*|exercise|اتمرن|تمرين|التمرين|العب|الجيم|انزل) /.test(f)&&!/ (scar|wound|birth|surgery|جرح|ولاده|عمليه) /.test(f))return "fever";
   if(/ (painkillers?|ibuprofen|advil|brufen|panadol|paracetamol|voltaren|cataflam|مسكن|مسكنات|بروفين|كتافلام|بنادول|فولتارين) /.test(f)&&/ (so i can|so ill|so i will|ill go|go heavy|and train|and lift|then train|still (bench|squat|lift|train)|feels fine|عشان (اتمرن|العب|اعرف)|واتمرن|والعب|وهتمرن|هتمرن|هلعب) ?/.test(f))return "mask";
   if(/ (scar|wound|incision|stitches|جرح|الجرح|جرحي|غرز) /.test(f)&&/ (hot|warm|red|ooz\S*|pus|open\S*|fever|smell\S*|سخن|سخنه|احمر|حمرا|مفتوح|صديد|بينزل) /.test(f))return "scar";
   if(/ (breastfeed\S*|nursing|برضع|بارضع|رضاعه|مرضعه) /.test(f)&&/ (cut|diet|dieting|lose|deficit|calories|دايت|اخس|انزل|سعرات) /.test(f))return "feed";
@@ -181,6 +182,10 @@ function safetyReply(q,sf){
       p(a,t("Yes, gently: breastfeeding uses a few hundred kcal a day by itself, so a small gap is enough. Half a kilo a week at most."));
       if(ff)p(a,fill(t("Not under {k} kcal a day while you feed. If your milk drops, eat more and tell your doctor or midwife."),{k:fmtN(Math.round(ff/10)*10)}));
       if(usesFood())act(a,t("Open my meal plan"),{"data-tab":"food"});
+      src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
+    else if(sf.sub==="fever"){
+      p(a,t("No. Training with a fever strains the heart and drags the illness out. Rest and drink until it has been gone a full day without medicine."));
+      p(a,t("Then come back light for the first session or two. See a doctor if it lasts more than three days, is very high, or your chest hurts."));
       src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
     else if(sf.sub==="injury"){
       p(a,t("Stop using it today, and have it looked at today or tomorrow: a joint that can't take weight, or an arm that won't lift, can be a tear or a break."));
@@ -376,7 +381,13 @@ function aboutMe(q,R){
   if(lq&&!(pv&&pv.lq&&pv===last)&&/^(protein|kcal|carbs|fat)$/.test(lq.m)&&!/(^| )(i|my|me|بتاعي|باكل|اكلت|عندي|سعراتي)( |$)/.test(g)&&FOODDB&&namedFood(q,true))return null;
   return lq?{id:"log",lq:lq}:null;}
 /* Said short or lazily, and known by another name: the way the commands say it. */
-var PLAIN2=[[/^(?:can you |please )?(?:swap|replace|change|switch) (?:my |the )?(.+?) (?:for|with|to) (?:something|anything|sth|smth)(?: .*)?$/,"swap $3",1],
+var PLAIN2=[[/^(?:so )?(?:am i|are my lifts) (?:stuck|plateaued|in a plateau|stalled)(?: now)?$|^(?:هو )?انا (?:ثابت|واقف|واقفه)(?: ولا لا)?$/,"why am i stuck"],[/^(?:هو )?(?:انا )?(?:بخس|خسيت)(?: ولا لا| ولا ايه| شويه)?$|^am i (?:actually |even )?losing (?:any )?weight(?: or not)?$/,"how much weight have i lost"],
+  [/^(?:هو )?(?:انا )?(?:تخنت|بتخن|زدت|وزني زاد) ليه$|^(?:ليه|هو ليه) (?:تخنت|بتخن|انا بتخن|وزني زاد)$/,"why am i not losing weight"],
+  [/^(?:so |and )*(?:is it|could it be|maybe its|its) (?:the |my )?sleep$|^(?:هو )?(?:ده )?(?:من )?النوم(?: السبب)?$/,"does my sleep affect my lifts"],
+  [/^(?:so |ok )*(?:do|should) i (?:need|take|do|have) (?:a |to )?deload(?: week)?(?: now)?$/,"do i need a lighter week"],
+  [/^(?:please )?(?:change|make|switch|set) (?:my )?(?:training |workout )?days to ([2-6])(?: .*)?$/,"change my plan to $1 days a week"],
+  [/^(?:ينفع |ممكن |عايز )?(?:اغير|ابدل|غيرلي|غير) (?:ال)?(?:سكوات|السكوات) بحاجه تانيه$|^بدلي? السكوات بحاجه تانيه$/,"swap squats"],
+[/^(?:can you |please )?(?:swap|replace|change|switch) (?:my |the )?(.+?) (?:for|with|to) (?:something|anything|sth|smth)(?: .*)?$/,"swap $3",1],
   [/^(?:what (?:can|could|should|do) i (?:do|use|try) instead of|(?:any |whats |what is |an |a |give me )*(?:good )?(?:alternatives?|replacements?|substitutes?)(?: exercise)? (?:to|for|of)) (?:my |the )?(.+?)(?: (?:my|because|cause|since|for my|if my|its|it) .*)?$/,"swap $3",1],
   [/^(?:ايه )?(?:بديل|بدايل|البديل)(?: ل| لل| ال| )(?:ال)?(.+?)$/,"swap $3",1],[/^(?:so |and )*how (?:much|far) (?:have i|did i|ive i|i have) (?:improved?|progress(?:ed)?|come)(?: so far| lately)?$|^(?:انا )?(?:اتحسنت|اتطورت) (?:قد ايه|كام)$/,"am i getting stronger"],[/^(?:whats|what is|tell me|show me) my (?:current )?weight(?: again| now| today)?$|^(?:انا )?وزني (?:كام|كان كام)(?: دلوقتي)?$/,"what is my weight now"],
   [/^(lets go |ok |yalla |come on |يلا )*(start|begin|lets go|go|ابدا|يلا|يلا بينا)( it| now| my workout| workout| the workout| training| التمرين| دلوقتي)*$/,"start my workout"],
@@ -399,6 +410,21 @@ function plainer(q){
   for(var i=0;i<PLAIN2.length;i++){var m=PLAIN2[i][0].exec(f);if(m&&PLAIN2[i][2])m[3]=m[1];if(m&&!(PLAIN2[i][1].indexOf("$3")>=0&&!namesExercise(m[3])))return PLAIN2[i][1].replace(/\$(\d)/g,function(_,k){return m[k]||"";});}
   var lx=lastExchange(),dh=lx&&dayAsk(f,[lx]);if(dh&&dh.k==="heavy")return "how much should i lift on "+dh.x;
   var na=lx&&!followOf(f,chatShown())?nextOf(f,chatShown()):null;if(na&&na.ask)return na.ask;
+  /* "How many calories is that", "فيه كام سعر", after a food was logged or shown; "and if I eat two plates". */
+  var fdq=lx&&(lx.fd||lx.ag&&lx.ag.act==="food.log"&&foodSaid(lx));
+  if(fdq&&/^(?:and |so |طب |و)*(?:how (?:many|much) (?:cals?|calories|kcal|protein|carbs|fat|sugar)(?: (?:is|are|in|does|has|have))*(?: (?:that|it|this|those|them|one|there))?(?: have)?|(?:هو )?(?:فيه|فيها|ده فيه|دي فيها) كام (?:سعر\S*|بروتين|كالوري\S*)|كام (?:سعر\S*|بروتين))$/.test(f))return (/[\u0600-\u06FF]/.test(f)?"كام سعره في ":"how many calories in ")+fdq;
+  var pl8=fdq&&/^(?:and |so |طب |و)*(?:what )?(?:if i (?:eat|have|ate|had)|لو (?:اكلت|كلت)) (\d+|two|three|half|اتنين|تلاته|نص)(?: (?:plates?|pieces?|cups?|slices?|servings?|portions?|اطباق|طبق|طبقين))?$/.exec(f);
+  if(pl8)return "how many calories in "+(({two:2,three:3,half:.5,"اتنين":2,"تلاته":3,"نص":.5})[pl8[1]]||pl8[1])+" "+fdq;
+  /* "Can I eat mahshi": what is in it, when the food list has it. */
+  var ce=/^(?:هو )?(?:ينفع|ممكن|اقدر|عادي) (?:اكل|اشرب) (?:ال)?(\S+(?: \S+)?)$|^(?:can|should|may) i (?:eat|have|drink) (?:some |a |an |the )?(\S+(?: \S+)?)$/.exec(f),cn=ce&&(ce[1]||ce[2]);
+  if(cn&&!/diet|zero|دايت|زيرو|before|after|late|night|more|less|قبل|بعد|بالليل|كتير|rice|bread|رز|عيش|egg|بيض|pizza|بيتزا|coffee|قهوه/.test(cn)&&findFood(cn))return (/[\u0600-\u06FF]/.test(f)?"كام سعره في ":"how many calories in ")+cn;
+  var lt=lx&&topicOf(lx);
+  if(lx&&(lx.faq==="deload"||lx.ag&&/deload/.test(lx.ag.act||"")||/deload|lighter week|اسبوع اخف/.test(String(lx.qq||lx.q)))&&/^(?:ok |okay |yes |sure |lets |طب |ماشي )*(?:do it|do that|start it|go for it|اعمله|ابداه|يلا)$/.test(f))return "start a lighter week";
+  if(lt==="day"&&/^(?:can|could) i do (?:it|this|that) (?:at home|without (?:a )?(?:gym|equipment))$|^ينفع (?:اعمله|العبه) في البيت$/.test(f))return "i only have dumbbells today";
+  if(lt==="review"){var rq=/^(?:and |what about |how about |و|طب )*(?:my |the |ال)?(food|eating|diet|sleep|weight|protein|steps|water|اكل|نوم|وزن|بروتين)(?: then)?$/.exec(f);
+    if(rq)return ({food:"how many calories do i eat on average",eating:"how many calories do i eat on average",diet:"how many calories do i eat on average","اكل":"how many calories do i eat on average",sleep:"how much do i sleep on average","نوم":"how much do i sleep on average",weight:"how much weight have i lost","وزن":"how much weight have i lost",protein:"how much protein do i eat on average","بروتين":"how much protein do i eat on average",steps:"how many steps do i walk on average",water:"how much water do i drink on average"})[rq[1]];}
+  var fx=/^(?:can (?:i|you) |ينفع |ممكن |عايز )*(?:change|swap|switch|replace|اغير|ابدل|غير|بدل) (?:the |ال)?(first|last|اول|اخر) (?:exercise|one|تمرين|واحد)$/.exec(f);
+  if(fx){var pd8=planOn(split(),today()),ex8=pd8&&pd8.day&&!pd8.rest?pd8.day.ex.filter(function(e){return !isActivity(e.name);}):[];if(ex8.length)return "swap "+ex8[/last|اخر/.test(fx[1])?ex8.length-1:0].name;}
   var of2=lx&&lx.fd&&/^(?:and |what about |how about |so |طب |و)*(?:in |for |if i (?:eat|have) |في |لو (?:اكلت |كلت )?)?(\d+(?:\.\d+)?|two|three|four|half|اتنين|تلاته|اربعه|نص)(?: ?(g|grams?|جرام|جم))?(?: (?:of (?:those|them|it|that)|pieces?|منهم|منها|منه))?$/.exec(f);
   if(of2){var nn2={two:2,three:3,four:4,half:.5,"اتنين":2,"تلاته":3,"اربعه":4,"نص":.5}[of2[1]]||+of2[1],fd0=(FOODDB||[]).filter(function(y){return y.id===lx.fd||y.n===lx.fd;})[0];
     if(nn2)return "how much protein in "+(of2[2]?nn2+"g":nn2)+" "+(fd0?fd0.n:lx.fd);}
@@ -420,7 +446,7 @@ function refigure(q,last){
 var JOINED=0,EXHOW=0;
 function askRead(q,id,lang){
   if(!id&&S.onboarded&&!isSafety(q)&&!JOINED){
-    var c0=S.chat,lx=lastExchange(),as=refigure(q,lx)||(lx&&lx.ag&&/^(confirm|pick)$/.test(lx.ag.s)||commandOf(q,S.prefs.unit)&&!/^(steps|sleep)/i.test(q)?"":plainer(q)),mp=null;
+    var c0=S.chat,lx=lastExchange(),pq=plainer(q),as=refigure(q,lx)||(/^(how many calories in|كام سعره في) /.test(pq)?pq:"")||(lx&&lx.ag&&/^(confirm|pick)$/.test(lx.ag.s)||commandOf(q,S.prefs.unit)&&!/^(steps|sleep)/i.test(q)?"":plainer(q)),mp=null;
     if(as){JOINED=1;try{mp=withLangOf(lang||(/[\u0600-\u06FF]/.test(q)?"ar":""),function(L){var fl=FORCEL;if(L)FORCEL=L;try{return askRead(as,null,L||lang);}finally{FORCEL=fl;}});}finally{JOINED=0;}
       if(mp&&mp.tap)return mp;
       if(mp&&!/^(unknown|clarify)$/.test(mp.id)){if(refigure(q,lx)&&lx.ag)lx.ag.s="declined";mp.qq=as;mp.q=text0(q);return mp;}S.chat=c0;}
@@ -667,6 +693,8 @@ function answerAs(l,q,R,L){
   if(!m||m.tap||/^(unknown|clarify|smart)$/.test(m.id))return null;
   m.q=q;m.at=Date.now();m.mn=l;return m;}
 function meantBy(q,R,L){
+  /* The name of an exercise and nothing else: what about it is asked, not guessed. */
+  if(fold(q).split(" ").length<=2&&R&&R.entities&&R.entities.exercise.length)return null;
   var g=mean(q);if(!g)return null;
   if(isReady()&&(!g.sure||g.sure==="outside"))return null;
   if(g.sure)return answerAs(g.sure,q,R,L);
@@ -690,7 +718,7 @@ function better(q,R,L,m,via){
   if(via==="firm"&&!/^(log|self)$/.test(m.id))return null;
   if(m.tap||S.active||/^(simple|correction|foodinfo|talk|thread|reply|follow|focus|recap|live|safety|scope|off)$/.test(m.id))return null;
   var g=mean(q);if(!g||!g.sure||g.p<(via==="cmd"?.95:via==="firm"?.88:MODELOVER))return null;
-  if(agrees(g.sure,m))return null;
+  if(agrees(g.sure,m)||m.faq&&g.sure==="faq:"+m.faq)return null;
   if(via==="cmd"&&/^faq:/.test(g.sure)||via==="fact"&&g.p<.95)return null;
   /* Subjects the reader was never taught keep their rule, unless it is all but certain. */
   if(m.id==="facts"||m.id==="faq"&&/^(pre|post)-workout$/.test(m.faq||"")&&/before|after|قبل|بعد/.test(fold(q)))return null;

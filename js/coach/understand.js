@@ -31,7 +31,7 @@ var AR=/[؀-ۿ]/;
    Arabic-Indic digits, Franco-Arabic (Arabic in Latin letters and digits), the dual
    ("بيضتين" is two eggs), and number words, all to one spelling. */
 var FRANCO={
-  "akalt":"اكلت","akalna":"اكلنا","kalt":"كلت","shrebt":"شربت","sherebt":"شربت","beid":"بيض","bed":"بيض","beda":"بيضه","betten":"بيضتين","roz":"رز","ferakh":"فراخ","feragh":"فراخ","fera5":"فراخ","farkha":"فرخه","moz":"موز","moza":"موزه","3eish":"عيش","3esh":"عيش","foul":"فول","fool":"فول","koshary":"كشري","gebna":"جبنه","laban":"لبن","zabady":"زبادي","sogar":"سكر","mayya":"ميه","maya":"ميه","skip":"الغي","khalas":"خلاص","atmaren":"اتمرن","beytakhan":"بيتخن","bytakhan":"بيتخن","lebn":"لبن","tuna":"تونه","tona":"تونه","batates":"بطاطس","ma7shy":"محشي","ma3":"مع","el7amd":"الحمد","nahrda":"النهارده","ennahrda":"النهارده","elnahrda":"النهارده","beta3i":"بتاعي","bta3i":"بتاعي","hatmaren":"هتمرن","hatmarren":"هتمرن","akol":"اكل","a5od":"اخد","ynfa3":"ينفع","yenfa3":"ينفع","mesh":"مش","msh":"مش","kam":"كام","ba3d":"بعد","abl":"قبل","2abl":"قبل","tamreen":"تمرين","tamren":"تمرين","wazni":"وزني",
+  "akalt":"اكلت","akalna":"اكلنا","kalt":"كلت","shrebt":"شربت","sherebt":"شربت","beid":"بيض","bed":"بيض","beda":"بيضه","betten":"بيضتين","roz":"رز","ferakh":"فراخ","feragh":"فراخ","fera5":"فراخ","farkha":"فرخه","moz":"موز","moza":"موزه","3eish":"عيش","3esh":"عيش","foul":"فول","fool":"فول","koshary":"كشري","gebna":"جبنه","laban":"لبن","zabady":"زبادي","sogar":"سكر","mayya":"ميه","maya":"ميه","skip":"الغي","ta3bana":"تعبانه","ta3baan":"تعبان","mksla":"مكسله","mksl":"مكسل","maksla":"مكسله","awy":"اوي","awi":"اوي","2awy":"اوي","khalas":"خلاص","atmaren":"اتمرن","beytakhan":"بيتخن","bytakhan":"بيتخن","lebn":"لبن","tuna":"تونه","tona":"تونه","batates":"بطاطس","ma7shy":"محشي","ma3":"مع","el7amd":"الحمد","nahrda":"النهارده","ennahrda":"النهارده","elnahrda":"النهارده","beta3i":"بتاعي","bta3i":"بتاعي","hatmaren":"هتمرن","hatmarren":"هتمرن","akol":"اكل","a5od":"اخد","ynfa3":"ينفع","yenfa3":"ينفع","mesh":"مش","msh":"مش","kam":"كام","ba3d":"بعد","abl":"قبل","2abl":"قبل","tamreen":"تمرين","tamren":"تمرين","wazni":"وزني",
   "a7san":"احسن","ahsan":"احسن","a7sn":"احسن","a2sa":"اقصي","aqsa":"اقصي","e3mel":"اعمل","a3mel":"اعمل","a3ml":"اعمل","e3ml":"اعمل",
   "3amalt":"عملت","3malt":"عملت","3amalto":"عملته","3malto":"عملته","e3melt":"عملت","embare7":"امبارح","imbare7":"امبارح","mbare7":"امبارح",
   "enaharda":"النهارده","elnaharda":"النهارده","nharda":"النهارده","ennaharda":"النهارده","el naharda":"النهارده","naharda":"النهارده",
@@ -47,7 +47,7 @@ var FRANCO={
   "sabt":"السبت","itnein":"الاتنين","etnen":"الاتنين","talat":"التلات","arba3":"الاربع","khamees":"الخميس","5amees":"الخميس","gom3a":"الجمعه","7ad":"الحد",
   "ana":"انا","w":"و","we":"و","el":"ال","fel":"في ال","fi":"في","fe":"في","3ala":"على","3la":"على","beta3i":"بتاعي","bta3y":"بتاعي","beta3y":"بتاعي",
   "nezel":"نزل","nizil":"نزل","etghayar":"اتغير","et6awar":"اتطور","etTawar":"اتطور","kan":"كان","3amel":"عامل","ma3mltsh":"معملتش","bazeed":"بزيد","bazid":"بزيد","bakhes":"بخس","bakhess":"بخس","rokbty":"ركبتي","rokbety":"ركبتي","btwga3ny":"بتوجعني","betwga3ny":"بتوجعني","bewga3ny":"بيوجعني","ghayarly":"بدل","ghayar":"غير","3andy":"عندي","dlwa2ty":"دلوقتي","delwa2ty":"دلوقتي","fadel":"فاضل","fadely":"فاضلي","kilo":"كيلو","tab":"طب","taba":"طب","a3raf":"اعرف","dayman":"دايما","wa2ef":"واقف","wa2f":"واقف","btakhod":"بتاخد","mit2aked":"متاكد","mota2aked":"متاكد","mt2kd":"متاكد","yom":"يوم","ayam":"ايام"};
-var FRANCO_HINT=/(^| )(akalt|kalt|akalna|shrebt|sherebt|nahrda|enharda|elnahrda|hatmaren|hatmarn|atmaren|khalas|beytakhan|bytakhan|tamreen|3ayza|yenfa3|ynfa3|ezzay|ezay)( |$)|[a-z][2357][a-z]|(^| )[2357](?!x\d|k\b|km\b|kg|lb|min|m\b|h\b|hr|s\b|sec|g\b|th\b|rd\b|nd\b|st\b)[a-z]|(^| )(3ayez|3awez|ezay|izay|enaharda|elnaharda|nharda|embare7|bokra|a7san|e3mel|a3mel|mesh|msh|la2|2asdy|asdy|badel|sheel|sagel|ma3aya|mafeesh|leh|eh|kam|wazny|bta3y|beta3i|bazeed|bakhes|3andy|dlwa2ty|delwa2ty|fadel|fadely|rokbty|ghayarly)( |$)/;
+var FRANCO_HINT=/(^| )(akalt|kalt|akalna|shrebt|sherebt|nahrda|enharda|elnahrda|hatmaren|hatmarn|atmaren|khalas|beytakhan|bytakhan|tamreen|3ayza|ta3bana|ta3baan|mksla|mksl|awy|yenfa3|ynfa3|ezzay|ezay)( |$)|[a-z][2357][a-z]|(^| )[2357](?!x\d|k\b|km\b|kg|lb|min|m\b|h\b|hr|s\b|sec|g\b|th\b|rd\b|nd\b|st\b)[a-z]|(^| )(3ayez|3awez|ezay|izay|enaharda|elnaharda|nharda|embare7|bokra|a7san|e3mel|a3mel|mesh|msh|la2|2asdy|asdy|badel|sheel|sagel|ma3aya|mafeesh|leh|eh|kam|wazny|bta3y|beta3i|bazeed|bakhes|3andy|dlwa2ty|delwa2ty|fadel|fadely|rokbty|ghayarly)( |$)/;
 var DIGIT=/[٠-٩]/g;
 function digits(s){return String(s).replace(DIGIT,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
 var NUMW=[[/(^| )(one|a single|واحد|واحده)(?= |$)/g,1],[/(^| )(two|couple of|اتنين|تنين|اثنين)(?= |$)/g,2],[/(^| )(three|تلاته|تلات|ثلاثه)(?= |$)/g,3],
@@ -92,7 +92,7 @@ function gloss(f){
   return hit&&s.split(" ").length>=2?s+"?":"";}
 function normalize(text){
   var raw=digits(String(text||""));
-  var f=fold(raw);
+  var f=fold(raw).replace(/(^| )(wat|wut|wht)(s?)(?= |$)/g,"$1what$3").replace(/(^| )(u)(?= |$)/g,"$1you");
   var franco=!AR.test(raw)&&FRANCO_HINT.test(f);
   if(franco){
     f=f.replace(/(^| )el ([a-z])/g,"$1el$2");

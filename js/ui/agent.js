@@ -327,7 +327,7 @@ function planSwap(text,p){
       [["knee",/knee|ركب/],["shoulder",/shoulder|كتف/],["back",/back hurts|back pain|sore back|ضهر/]].forEach(function(z){if(z[1].test(fold(text)))hurts.push(z[0]);});
       hurts=hurts.concat((S.profile.limits||[]).filter(function(k){return hurts.indexOf(k)<0;}));
       var LOADS={knee:/squat|lunge|jump|split|step|pistol|leg extension/i,back:/deadlift|good morning|bent over|barbell squat|clean|snatch|swing|hyperext/i,shoulder:/overhead|military|shoulder press|upright|behind|dips|arnold|pushups?/i};
-      for(var s0=0;s0<40&&op0.length<4;s0++){var nx0=null;try{nx0=standIn(p.from,S.gear,lm0,tk0);}catch(e){}if(!nx0||tk0[nx0])break;tk0[nx0]=1;if(!hurts.some(function(k){return LOADS[k]&&LOADS[k].test(nx0);}))op0.push(nx0);}
+      for(var s0=0;s0<40&&op0.length<4;s0++){var nx0=null;try{nx0=standIn(p.from,S.gear,lm0,tk0);}catch(e){}if(!nx0||tk0[nx0])break;tk0[nx0]=1;if(!/neck|behind/i.test(nx0)&&!hurts.some(function(k){return LOADS[k]&&LOADS[k].test(nx0);}))op0.push(nx0);}
       if(op0.length)return pick("exercise",fill(t("Instead of {ex}, for the same muscles. Pick one:"),{ex:exName(p.from)}),exOpts(op0),"exercise.swap",{day:p.day||"",from:p.from},"name");}
     if(!q2)return say(fill(t("Swap {ex} for what? Say the exercise, like “swap {ex} for Leg Press”."),{ex:exName(p.from)}));
     var r2=findExercise(q2,libPool().filter(function(n){return n!==p.from;}));

@@ -4914,7 +4914,7 @@ await test("Coach brain: questions no fixed answer is for are answered from the 
   /* The coach's answer bank answers it now (js/data/faq.js), under its own heading. */
   eq(r.topic,"Sleep","not soreness");
   await agSay(page,"Yeah but how many hours?");r=await last();
-  if(!/7.9/.test(r.lead))throw new Error("the follow-up lost the question: "+r.lead);
+  if(!/7(.| to )9/.test(r.lead))throw new Error("the follow-up lost the question: "+r.lead);
   await agSay(page,"why?");r=await last();
   if(/won't guess|won't make it up|outside what I do|lost me/.test(r.all))throw new Error("why: "+r.all);
   await agSay(page,"what is a superset");r=await last();
@@ -5374,13 +5374,33 @@ await test("Dumbbells per hand or together: switching converts the history, volu
   if(!/with bar/.test(lbl))throw new Error("barbell weight label: "+lbl);
   await leaveWorkout(page);
 });
+await test("Coach chat, short words after an answer (4.47): they stay on what was just said; a meal idea without eggs, two of them, a food taken back out with Undo, a calorie target under the floor refused, a yes with a question in it taps nothing",async page=>{
+  await openChat(page);
+  const run=async qs=>page.evaluate(async qs=>{const N=await import("/js/engine/nutrition.js"),C=await import("/js/ui/views/chat.js"),S=(await import("/js/state.js")).S;await C.mindReady();await new Promise(r=>N.loadFoods(r));S.chat=[];S.chatFrom=0;const o=[];for(const q of qs){const m=C.ask(q);o.push({id:m&&m.id,tap:m&&m.tap,t:((m&&m.b||[]).map(x=>x.p||(x.l||[]).join(" ")||x.n||"").join(" ")+" "+(m&&m.ag&&m.ag.lead||""))});}return o;},qs);
+  const says=async(qs,re)=>{const o=await run(qs);if(!re.test(o[o.length-1].t))throw new Error(qs.join(" | ")+" => "+JSON.stringify(o[o.length-1]));return o;};
+  await says(["how much should i sleep","is it hurting my gains"],/short nights/);
+  await says(["is cardio bad for muscle","when should i do it"],/After the weights/);
+  await says(["what is a superset","which exercises"],/push with a pull/);
+  await says(["ركبتي بتوجعني","اعمل ايه بداله"],/لا يؤلمك/);
+  const b=await says(["whats a good breakfast","without eggs"],/kcal/);if(!/egg/i.test(b[0].t)||/egg/i.test(b[1].t))throw new Error("without eggs: "+b[1].t);
+  await says(["i ate koshari","how many cals is that"],/Koshari.*kcal/);
+  await says(["set my calories to 1000"],/I won't set/);
+  await says(["i pulled something in my back","it goes down my leg"],/nerve/);
+  const y=await run(["i ate 2 eggs","ok, what do I train tomorrow?"]);if(y[1].tap)throw new Error("a question confirmed the card");
+  /* Logged, taken out, put back. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),F=await import("/js/engine/formulas.js");S.chat=[];S.days[U.today()]={meals:{}};F.addItems("Lunch",[{fid:"egg",n:"Eggs",label:"2",grams:100,kcal:143,p:12.6,c:1,f:9.5}]);});
+  const n=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js");return (((S.days[U.today()].meals||{}).Lunch||{}).items||[]).length;});
+  await agSay(page,"delete lunch");eq(await n(),1,"asked first");
+  await agSay(page,"yes");await pause(page,400);eq(await n(),0,"taken out");
+  await agSay(page,"undo");await pause(page,400);eq(await n(),1,"and put back");
+});
 await test("Coach, when unsure and when wrong: other readings offered under a near tie; Not what I asked keeps the question to send on; \"add it to Pull too\" means the last exercise; the history searches",async page=>{
   await page.evaluate(async()=>{const sp=(await import("/js/state.js")).split();sp.days[0].name="Push";sp.days[2].name="Pull";sp.days[4].name="Legs";});
   await openChat(page);
   /* Two likely meanings are asked about, two buttons; the one picked is answered, and the same words are known next time
      (js/ui/answers/mean.js). Which words are a near tie depends on what the reader learned, so one is looked for. */
   const tie=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),S=(await import("/js/state.js")).S;await C.mindReady();
-    for(const q of ["do i have to sweat for it to count","my arms are not the same size is that normal","is one side weaker a problem","does walking to work count for anything","should i feel it the next day","my legs again","thursdays though","that lift from before","more of the same food","about my numbers","the plan thing","those evening sessions","protein or not today","my sleep and the gym","lighter or heavier now","is my food fine for this","change something in my week"]){S.chat=[];const m=C.ask(q);if(m&&m.mk&&m.mk.length>1)return q;}return "";});
+    for(const q of ["food at work","is once enough","do i have to sweat for it to count","my arms are not the same size is that normal","is one side weaker a problem","does walking to work count for anything","should i feel it the next day","my legs again","thursdays though","that lift from before","more of the same food","about my numbers","the plan thing","those evening sessions","protein or not today","my sleep and the gym","lighter or heavier now","is my food fine for this","change something in my week"]){S.chat=[];const m=C.ask(q);if(m&&m.mk&&m.mk.length>1)return q;}return "";});
   if(!tie)throw new Error("no near tie found to try");
   await ev(page,"(S.chat=[],S.said=[],1)");await agSay(page,tie);await pause(page,300);
   eq(await page.$$eval('#cpanel .chat-x.live [data-chatmean]',a=>a.length),2,"two likely meanings: asked, two buttons");
