@@ -191,8 +191,6 @@ var GHOST=320;
    over it. Heights and places are moved together by layout, in one engine, so no two layers
    can fall out of step. */
 var FOLD_EASE="cubic-bezier(0.33, 0.1, 0.25, 1)",GLIDE_EASE=FOLD_EASE;
-var _aim=null;
-function aimAt(f){_aim=_reduced?null:f;return !!_aim;}
 function foldMs(d){return _reduced?1:Math.round(Math.min(620,300+Math.abs(d)*0.42));}
 /* What has left a box, put back over its old place until the box has closed over it. */
 function ghostIn(box,node,at,t){
@@ -262,7 +260,9 @@ function cardsOf(root){
   return out;}
 function snapCards(root){
   if(_reduced)return null;
-  var m={};cardsOf(root).forEach(function(el){var k=el.getAttribute("data-k");m[k]={el:el,r:el.getBoundingClientRect(),kids:[].slice.call(el.children).map(function(c){return {el:c,at:placeIn(el,c)};})};
+  var m={},ls=root.querySelector(".sess .wkl");
+  if(ls&&ls.querySelector(".wkl-x"))m[ROWS]=snapRows(ls);
+  else cardsOf(root).forEach(function(el){var k=el.getAttribute("data-k");m[k]={el:el,r:el.getBoundingClientRect(),kids:[].slice.call(el.children).map(function(c){return {el:c,at:placeIn(el,c)};})};
     if(FOLDK[k]){m[k].up=el.parentElement;m[k].next=el.nextElementSibling;}});
   /* A card that may leave as a ghost is noted wherever it sits (the RPE question is
      inside the set card). */
@@ -279,16 +279,14 @@ var GHOSTK={rest:1,rpeask:1};
 var FOLDK={ready:1};
 function glideCards(root,before){
   if(!before||_reduced)return;
+  var ls=root.querySelector(".sess .wkl"),rows=before[ROWS];delete before[ROWS];
+  if(rows&&ls)glideRows(ls,rows);
   Object.keys(FOLDK).forEach(function(k){
     var b=before[k];if(!b||b.el.isConnected||!b.up||!b.up.isConnected||root.querySelector('.sess [data-k="'+k+'"]'))return;
     foldAway(b.el,b.up,b.next&&b.next.parentElement===b.up?b.next:null,b.r.height);});
-  var now=cardsOf(root);
+  var now=rows||ls?[]:cardsOf(root);
   /* Stop any glide still running so the new layout is measured without it. */
   now.forEach(function(el){(el.getAnimations?el.getAnimations():[]).forEach(function(a){if(a.id==="glide")a.cancel();});});
-  /* The card asked to be in view (worklist.js holdRow) is where it will be before anything
-     is measured, so the page's way there and the cards' are one movement (3.89: a smooth
-     scroll ran against the glide, up to a hundred pixels in a frame). */
-  if(_aim){var aim=_aim;_aim=null;aim();}
   /* All measured first, then all moved for the same time: a height being moved pushes what
      is below it, which must not be read as its new place. */
   var mv=[],far=0,tall=false;
@@ -328,6 +326,54 @@ function glideCards(root,before){
     var a=g.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-8px) scale(.97)"}],{duration:GHOST,easing:"cubic-bezier(0.3, 0, 0.8, 0.15)",fill:"forwards"});
     var gone=function(){if(g.parentNode)g.parentNode.removeChild(g);};
     a.onfinish=gone;a.oncancel=gone;setTimeout(gone,GHOST+120);});}
+
+/* ---- the workout's list, opening and closing (owner, 26 Dec: "smooth motion, not jumping
+   around and bouncing") ------------------------------------------------------------------
+   One movement and nothing else. Only heights move: the row that closes and the one that
+   opens change height together over one time and one curve, and the page's own layout carries
+   the rows between and below. The page is not scrolled to make up for it (that, against the
+   rows' own glide, was the jump). It scrolls only when the open exercise would not fit where
+   it lands, no further than it must, in step with the heights: read from the same animation,
+   in the same frame. A finger on the screen takes the scroll back. */
+var ROWS=" rows",_rowScroll=0;
+function rowName(x){return String(x.getAttribute("data-k")).replace(/^lvx:\d+:/,"");}
+function snapRows(ls){
+  return {y:window.scrollY,l:[].slice.call(ls.querySelectorAll(":scope>.wkl-x")).map(function(x){
+    var b=x.querySelector(":scope>.wkl-b");
+    return {n:rowName(x),el:x,h:x.getBoundingClientRect().height,open:x.classList.contains("open"),body:b,at:b?placeIn(x,b):null};})};}
+function glideRows(ls,was){
+  clearHold();cancelAnimationFrame(_rowScroll);
+  var rows=[].slice.call(ls.querySelectorAll(":scope>.wkl-x")),by={};was.l.forEach(function(b){by[b.n]=b;});
+  rows.forEach(function(x){(x.getAnimations?x.getAnimations():[]).forEach(function(a){if(a.id==="glide")a.cancel();});
+    [].slice.call(x.querySelectorAll(":scope>.foldghost")).forEach(function(g){g.remove();});});
+  /* The end of it, measured with nothing moving. */
+  var y=window.scrollY,vh=window.innerHeight,end=Math.max(0,document.documentElement.scrollHeight-vh),far=0,aim=null;
+  var mv=rows.map(function(x){var b=by[rowName(x)],r=x.getBoundingClientRect(),m={x:x,b:b,h0:b?b.h:0,h1:r.height,top:r.top+y};
+    far=Math.max(far,Math.abs(m.h1-m.h0));if(x.classList.contains("open")&&!(b&&b.open))aim=m;return m;}).filter(function(m){return Math.abs(m.h1-m.h0)>=1;});
+  var y1=was.y;
+  if(aim){var hd=document.querySelector("#app .ss-top"),dk=ls.querySelector(".wkdock"),top=(hd?hd.getBoundingClientRect().height:0)+8,foot=vh-(dk?dk.offsetHeight+16:16);
+    if(aim.top+aim.h1-y1>foot)y1=aim.top+aim.h1-foot;
+    if(aim.top-y1<top)y1=aim.top-top;}
+  y1=Math.round(Math.max(0,Math.min(end,y1)));
+  /* An exercise taken off closes up where it was. */
+  was.l.forEach(function(b,i){if(rows.some(function(x){return rowName(x)===b.n;}))return;
+    var nx=null;was.l.slice(i+1).some(function(c){nx=rows.filter(function(x){return rowName(x)===c.n;})[0]||null;return !!nx;});
+    if(b.el.isConnected)b.el.remove();foldAway(b.el,ls,nx||ls.querySelector(".wkl-end"),b.h);far=Math.max(far,b.h);});
+  if(!mv.length&&y1===was.y){if(window.scrollY!==y1)window.scrollTo(0,y1);return;}
+  var T=foldMs(Math.max(far,Math.abs(y1-was.y))),lead=null;holdBusy(T);
+  mv.forEach(function(m){var x=m.x,b=m.b,body=x.querySelector(":scope>.wkl-b");
+    x.style.overflow="clip";
+    var a=x.animate([{height:m.h0+"px"},{height:m.h1+"px"}],{duration:T,easing:FOLD_EASE});a.id="glide";lead=lead||a;
+    var off=function(){x.style.overflow="";};a.onfinish=off;a.oncancel=off;
+    if(b&&b.body&&!body)ghostIn(x,b.body,b.at,T);else if(body&&!(b&&b.body))showIn(body,T);});
+  if(window.scrollY!==was.y)window.scrollTo(0,was.y);
+  if(y1===was.y)return;
+  if(!lead)lead=ls.animate([{opacity:1},{opacity:1}],{duration:T,easing:FOLD_EASE});
+  var free=function(){cancelAnimationFrame(_rowScroll);window.removeEventListener("touchstart",free);window.removeEventListener("wheel",free);};
+  var step=function(){var p=lead.playState==="idle"||lead.playState==="finished"?1:lead.effect.getComputedTiming().progress;if(p==null)p=1;
+    window.scrollTo(0,was.y+(y1-was.y)*p);if(p<1)_rowScroll=requestAnimationFrame(step);else free();};
+  window.addEventListener("touchstart",free,{passive:true});window.addEventListener("wheel",free,{passive:true});
+  _rowScroll=requestAnimationFrame(step);}
 
 function foldAway(g,up,next,h){
   g.removeAttribute("data-k");g.removeAttribute("id");g.querySelectorAll("[id]").forEach(function(x){x.removeAttribute("id");});
@@ -497,4 +543,4 @@ function heartPop(b,on){
   if(b.classList.contains("excard-f"))try{b.animate([{opacity:0,transform:"scale(.45)"},{opacity:.75,transform:"scale(.8)",offset:.3},{opacity:0,transform:"scale(1.55)"}],
     {id:"heart",pseudoElement:"::after",duration:DUR.data,easing:"ease-out"});}catch(e){}}
 
-export {heartPop, aimAt, FOLD_EASE, foldBox, foldMs, ghostIn, stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
+export {heartPop, FOLD_EASE, foldBox, foldMs, ghostIn, stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};

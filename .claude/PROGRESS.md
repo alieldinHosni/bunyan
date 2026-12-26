@@ -1,3 +1,13 @@
+# BUNYAN 4.20 — the list opens in one movement — 26 December 2026
+
+The owner: "The animation here is great, but make it more stable, I need smooth motion, not
+jumping around and bouncing". Measured frame by frame: the page scrolled by up to 293 px in one
+frame while the rows glided the other way to hide it; an open row had other edges than a folded
+one, so its name went up and down; and every part of what opened slid up and grew on its own.
+Now only heights move (motion.js glideRows), the page's layout carries the rest, the page
+scrolls only to show what would not fit and in step with the heights, and what opens fades in
+as one. holdRow and aimAt are gone. A test watches every frame.
+
 # BUNYAN 4.19 — the missing photos — 26 December 2026
 
 ChatGPT's last eleven workout photos (#313): every day of every built-in program has its own

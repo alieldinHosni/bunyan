@@ -29,7 +29,7 @@ import {esc, fmtN, num} from "../util.js";
 import {V} from "./view.js";
 import {glyph} from "./glyphs.js";
 import {hb} from "./haptic.js";
-import {aimAt, isReduced} from "./motion.js";
+import {isReduced} from "./motion.js";
 import {goBtn} from "./plate.js";
 
 function listOn(a){
@@ -129,9 +129,10 @@ function vList(a,H){
      +'<div class="wkl-xh"><button class="wkl-pic" data-exdetail="'+esc(e.name)+'"'+H.tempo(e)+' aria-label="'+esc(t("About {ex}").replace("{ex}",nm))+'">'+thumb(e.name,56,true)+'</button>'
      +'<button class="wkl-go" data-lvopen="'+i+'" aria-expanded="'+open+'"><b>'+(gl?'<span class="wkl-g">'+esc(gl)+'</span> ':'')+esc(nm)+'</b>'
      +'<small>'+(open?H.ask(e):esc(tm(muscleOfEntry(e)).trim())+(fin?'':dots(dn,rows)))+'</small></button>'
-     +(n&&n.html?'<button class="wkl-m'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')
-     +(fin?'<span class="wkl-ok" role="img" aria-label="'+esc(t("Done"))+'">'+glyph("check")+'</span>':'')
-     +(open?'<button class="wkl-m" data-lvmore="'+i+'" aria-label="'+esc(t("More")+": "+nm)+'">'+glyph("more")+'</button>':'')+'</div>'
+     /* Beside what is asked, under the name: the name has the same room open and folded. */
+     +(open?'<span class="wkl-ms">':'')+(n&&n.html?'<button class="wkl-m'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')
+     +(fin&&!open?'<span class="wkl-ok" role="img" aria-label="'+esc(t("Done"))+'">'+glyph("check")+'</span>':'')
+     +(open?'<button class="wkl-m" data-lvmore="'+i+'" aria-label="'+esc(t("More")+": "+nm)+'">'+glyph("more")+'</button></span>':'')+'</div>'
      +(open?openBody(a,e,H):'')+'</section>';});
   /* Every set done: finishing is the next thing. Before that it is a quiet line. */
   h+='<div class="wkl-end" data-k="lvend"><button class="tlink wkl-add" data-addlive="1">'+esc(t("Add exercises"))+'</button>'
@@ -140,24 +141,12 @@ function vList(a,H){
   if(rest)h+='<div class="wkdock" data-k="lvdock">'+rest+'</div>';
   return h+'</div>';}
 
-/* ---- keeping your place ---------------------------------------------------------------
-   Opening one exercise folds another, and what is above changes height: the row tapped
-   stays under the finger (hold), and one opened by the workout itself (the next in a
-   superset, a pick from the list) is brought under the header when it is off screen. */
-function rowAt(i){return document.querySelectorAll("#app .wkl-x")[i]||null;}
-function holdRow(i,f){
-  /* With motion: where the row ends is settled first, and all of it glides there as one
-     (motion.js aimAt). */
-  var r0=rowAt(i),y0=r0?r0.getBoundingClientRect().top:0;
-  if(r0&&aimAt(function(){var n=rowAt(i),hd=document.querySelector("#app .ss-top");if(!n)return;
-    var top=(hd?hd.getBoundingClientRect().bottom:0)+8,y=y0<top||y0>window.innerHeight*0.6?top:y0;
-    window.scrollBy(0,n.getBoundingClientRect().top-y);})){f();aimAt(null);return;}
-  var r=rowAt(i),y=r?r.getBoundingClientRect().top:0;f();
-  var n=rowAt(i);if(r&&n){var d=n.getBoundingClientRect().top-y;if(Math.abs(d)>1)window.scrollBy(0,d);}
-  showRow(i);}
+/* The exercise being done, brought under the header when it is off the screen: on coming to
+   the list, or picking the one already open. Opening and closing keep their own place
+   (motion.js glideRows). */
 function showRow(i){
-  var r=rowAt(i),hd=document.querySelector("#app .ss-top");if(!r)return;
+  var r=document.querySelectorAll("#app .wkl-x")[i],hd=document.querySelector("#app .ss-top");if(!r)return;
   var top=(hd?hd.getBoundingClientRect().bottom:0)+8,y=r.getBoundingClientRect().top;
   if(y<top-1||y>window.innerHeight*0.6)window.scrollBy({top:y-top,behavior:isReduced()?"auto":"smooth"});}
 
-export {holdRow, listOn, showRow, vList};
+export {listOn, showRow, vList};

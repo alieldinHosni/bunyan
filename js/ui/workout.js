@@ -20,7 +20,6 @@ import {ACT, askConfirm, closeSheet, finishSession, openSheet, syncDraft} from "
 import {render} from "./render.js";
 import {resetNav} from "./nav.js";
 import {groupNext, groupRun, LOGGED_MS, noteSet, paintRest, rowsFor, weightStep} from "./views/session.js";
-import {showRow} from "./worklist.js";
 import {warmOf} from "./views/warmup.js";
 import {startHold, stopHold} from "./hold.js";
 import {endRest, ex_isTimed, play, setBeeped, startRest, syncWorkoutState, tap, toast, V} from "./view.js";
@@ -65,7 +64,7 @@ function nextExercise(){
   if(V.logIdx>=S.active.entries.length-1){confirmFinish();return;}
   dropHold();play("set");endRest();V.fresh=-1;
   V.logIdx=V.logIdx+1;V.lvShut=false;
-  saveDB();syncDraft();render();showRow(V.logIdx);}
+  saveDB();syncDraft();render();}
 
 /* ---- dropping an exercise from today ------------------------------------------
    Today only: the program keeps it. With nothing logged it goes at once, and the
@@ -215,7 +214,7 @@ function logSet(){
       if(wrapped)startRest(e3); else endRest();
       V.logIdx=nxt;S.active.idx=nxt;V.fresh=-1;
     }
-    saveDB();syncDraft();render();showRow(V.logIdx);return;
+    saveDB();syncDraft();render();return;
   }
   startRest(e3);saveDB();syncDraft();render();}
 /* One bout of cardio or sport: time, and distance, intervals and heart rate where

@@ -12,7 +12,7 @@ import {avoids, limitsOf, standIn} from "../../engine/plan.js";
 import {muscleOf} from "../../data/exercises.js";
 import {toDisp} from "../../units.js";
 import {num, r1} from "../../util.js";
-import {holdRow, showRow} from "../worklist.js";
+import {showRow} from "../worklist.js";
 import {ACT, addLive, askConfirm, closeSheet, openSheet, startActivity, startEmpty, startDay, swapAlt, syncDraft, val} from "../actions.js";
 import {enter as enterEx, fromOf} from "../exswipe.js";
 import {holding, startHold, stopHold} from "../hold.js";
@@ -249,10 +249,10 @@ function register(){
     return;});
   on(function(D){return (D.jump!==undefined||D.exnav!==undefined||D.jumpl!==undefined)&&S.active&&warmShown(S.active);},function(){
     S.active.warm=S.active.warm==="open"?1:0;stopHold();return NEXT;});
-  has("jump",function(D){var jF=+D.jump-V.logIdx;W.jumpTo(+D.jump);showRow(V.logIdx);if(jF)enterEx(fromOf(jF));return;});
+  has("jump",function(D){var jF=+D.jump-V.logIdx;W.jumpTo(+D.jump);if(jF)enterEx(fromOf(jF));return;});
   has("exnav",function(D){var nS=+D.exnav,nT=V.logIdx+nS;if(S.active&&nT>=0&&nT<S.active.entries.length){W.jumpTo(nT);enterEx(fromOf(nS));}return;});
   has("exlist",function(){openSheet("exlist");return;});
-  has("jumpl",function(D){closeSheet();W.jumpTo(+D.jumpl);showRow(V.logIdx);return;});
+  has("jumpl",function(D){closeSheet();if(+D.jumpl===V.logIdx)showRow(V.logIdx);else W.jumpTo(+D.jumpl);return;});
   /* The two views of the workout (js/ui/worklist.js): the one picked is kept for this
      workout and for the next. What is typed or counting carries on. */
   key("wkview",function(D){var a=S.active;if(!a)return;
@@ -261,10 +261,10 @@ function register(){
     if(a.view==="list")showRow(V.logIdx);else window.scrollTo(0,0);return;});
   /* An exercise in the list: opened, or the open one folded away. */
   has("lvopen",function(D){var i=+D.lvopen;if(!S.active)return;
-    holdRow(i,function(){if(i===V.logIdx){V.lvShut=!V.lvShut;render();}else W.jumpTo(i);});return;});
+    if(i===V.logIdx){V.lvShut=!V.lvShut;render();}else W.jumpTo(i);return;});
   /* Its ⋯: the workout's own menu, about that exercise. */
   has("lvmore",function(D){var i=+D.lvmore;if(!S.active)return;
-    if(i!==V.logIdx)holdRow(i,function(){W.jumpTo(i);});openSheet("sessmore");return;});
+    if(i!==V.logIdx)W.jumpTo(i);openSheet("sessmore");return;});
   key("startempty",function(){if(S.active||S.run)return;var dy=sheetDay();V.sheet=null;V.sd=null;pushNav();startEmpty(dy);window.scrollTo(0,0);return;});
   key("stp",function(D){
     var id=D.stp,d1=parseFloat(D.d);
