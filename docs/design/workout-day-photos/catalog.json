@@ -1,0 +1,426 @@
+{
+  "workoutDays": [
+    {
+      "program": "ap",
+      "day": "Day A — Anterior",
+      "subject": "Barbell Incline Bench Press - Medium Grip",
+      "id": "ap-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/ap-1.webp"
+    },
+    {
+      "program": "ap",
+      "day": "Day B — Posterior",
+      "subject": "Romanian Deadlift",
+      "id": "ap-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/ap-2.webp"
+    },
+    {
+      "program": "ap",
+      "day": "Day C — Full Body",
+      "subject": "Machine Bench Press",
+      "id": "ap-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/ap-3.webp"
+    },
+    {
+      "program": "arnold",
+      "day": "Chest & Back",
+      "subject": "Barbell Incline Bench Press - Medium Grip",
+      "id": "arnold-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/arnold-1.webp"
+    },
+    {
+      "program": "arnold",
+      "day": "Shoulders & Arms",
+      "subject": "Standing Military Press",
+      "id": "arnold-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/arnold-2.webp"
+    },
+    {
+      "program": "arnold",
+      "day": "Legs",
+      "subject": "Barbell Squat",
+      "id": "arnold-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/arnold-3.webp"
+    },
+    {
+      "program": "arnold",
+      "day": "Chest & Back",
+      "subject": "Machine Bench Press",
+      "id": "arnold-4",
+      "trainingDay": 4,
+      "asset": "img/photos/workout-days/arnold-4.webp"
+    },
+    {
+      "program": "arnold",
+      "day": "Shoulders & Arms",
+      "subject": "Seated Dumbbell Press",
+      "id": "arnold-5",
+      "trainingDay": 5,
+      "asset": "img/photos/workout-days/arnold-5.webp"
+    },
+    {
+      "program": "arnold",
+      "day": "Legs",
+      "subject": "Hack Squat",
+      "id": "arnold-6",
+      "trainingDay": 6,
+      "asset": "img/photos/workout-days/arnold-6.webp"
+    },
+    {
+      "program": "ppl",
+      "day": "Push",
+      "subject": "Barbell Bench Press - Medium Grip",
+      "id": "ppl-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/ppl-1.webp"
+    },
+    {
+      "program": "ppl",
+      "day": "Pull",
+      "subject": "Barbell Deadlift",
+      "id": "ppl-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/ppl-2.webp"
+    },
+    {
+      "program": "ppl",
+      "day": "Legs",
+      "subject": "Barbell Squat",
+      "id": "ppl-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/ppl-3.webp"
+    },
+    {
+      "program": "ppl",
+      "day": "Push",
+      "subject": "Barbell Incline Bench Press - Medium Grip",
+      "id": "ppl-4",
+      "trainingDay": 4,
+      "asset": "img/photos/workout-days/ppl-4.webp"
+    },
+    {
+      "program": "ppl",
+      "day": "Pull",
+      "subject": "Bent Over Barbell Row",
+      "id": "ppl-5",
+      "trainingDay": 5,
+      "asset": "img/photos/workout-days/ppl-5.webp"
+    },
+    {
+      "program": "ppl",
+      "day": "Legs",
+      "subject": "Hack Squat",
+      "id": "ppl-6",
+      "trainingDay": 6,
+      "asset": "img/photos/workout-days/ppl-6.webp"
+    },
+    {
+      "program": "ul",
+      "day": "Upper A",
+      "subject": "Barbell Bench Press - Medium Grip",
+      "id": "ul-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/ul-1.webp"
+    },
+    {
+      "program": "ul",
+      "day": "Lower A",
+      "subject": "Barbell Squat",
+      "id": "ul-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/ul-2.webp"
+    },
+    {
+      "program": "ul",
+      "day": "Upper B",
+      "subject": "Incline Dumbbell Press",
+      "id": "ul-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/ul-3.webp"
+    },
+    {
+      "program": "ul",
+      "day": "Lower B",
+      "subject": "Hack Squat",
+      "id": "ul-4",
+      "trainingDay": 4,
+      "asset": "img/photos/workout-days/ul-4.webp"
+    },
+    {
+      "program": "fb",
+      "day": "Full Body A",
+      "subject": "Wide-Grip Lat Pulldown",
+      "id": "fb-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/fb-1.webp"
+    },
+    {
+      "program": "fb",
+      "day": "Full Body B",
+      "subject": "Romanian Deadlift",
+      "id": "fb-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/fb-2.webp"
+    },
+    {
+      "program": "fb",
+      "day": "Full Body C",
+      "subject": "Hack Squat",
+      "id": "fb-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/fb-3.webp"
+    },
+    {
+      "program": "bw",
+      "day": "Push",
+      "subject": "Pushups",
+      "id": "bw-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/bw-1.webp"
+    },
+    {
+      "program": "bw",
+      "day": "Pull",
+      "subject": "Pullups",
+      "id": "bw-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/bw-2.webp"
+    },
+    {
+      "program": "bw",
+      "day": "Legs",
+      "subject": "Bodyweight Squat",
+      "id": "bw-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/bw-3.webp"
+    },
+    {
+      "program": "bw",
+      "day": "Core & Conditioning",
+      "subject": "Butt-Ups",
+      "id": "bw-4",
+      "trainingDay": 4,
+      "asset": "img/photos/workout-days/bw-4.webp"
+    },
+    {
+      "program": "bro",
+      "day": "Chest",
+      "subject": "Barbell Bench Press - Medium Grip",
+      "id": "bro-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/bro-1.webp"
+    },
+    {
+      "program": "bro",
+      "day": "Back",
+      "subject": "Barbell Deadlift",
+      "id": "bro-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/bro-2.webp"
+    },
+    {
+      "program": "bro",
+      "day": "Shoulders",
+      "subject": "Standing Military Press",
+      "id": "bro-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/bro-3.webp"
+    },
+    {
+      "program": "bro",
+      "day": "Arms",
+      "subject": "Barbell Curl",
+      "id": "bro-4",
+      "trainingDay": 4,
+      "asset": "img/photos/workout-days/bro-4.webp"
+    },
+    {
+      "program": "bro",
+      "day": "Legs",
+      "subject": "Barbell Squat",
+      "id": "bro-5",
+      "trainingDay": 5,
+      "asset": "img/photos/workout-days/bro-5.webp"
+    },
+    {
+      "program": "sl5",
+      "day": "Workout A",
+      "subject": "Barbell Squat",
+      "id": "sl5-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/sl5-1.webp"
+    },
+    {
+      "program": "sl5",
+      "day": "Workout B",
+      "subject": "Standing Military Press",
+      "id": "sl5-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/sl5-2.webp"
+    },
+    {
+      "program": "db",
+      "day": "Full Body A",
+      "subject": "Goblet Squat",
+      "id": "db-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/db-1.webp"
+    },
+    {
+      "program": "db",
+      "day": "Full Body B",
+      "subject": "Bulgarian Split Squat",
+      "id": "db-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/db-2.webp"
+    },
+    {
+      "program": "db",
+      "day": "Full Body C",
+      "subject": "Dumbbell Reverse Lunge",
+      "id": "db-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/db-3.webp"
+    },
+    {
+      "program": "glute",
+      "day": "Lower A — Glutes",
+      "subject": "Barbell Hip Thrust",
+      "id": "glute-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/glute-1.webp"
+    },
+    {
+      "program": "glute",
+      "day": "Upper A",
+      "subject": "Machine Chest Press",
+      "id": "glute-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/glute-2.webp"
+    },
+    {
+      "program": "glute",
+      "day": "Lower B — Legs",
+      "subject": "Hack Squat",
+      "id": "glute-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/glute-3.webp"
+    },
+    {
+      "program": "glute",
+      "day": "Upper B",
+      "subject": "Wide-Grip Lat Pulldown",
+      "id": "glute-4",
+      "trainingDay": 4,
+      "asset": "img/photos/workout-days/glute-4.webp"
+    },
+    {
+      "program": "ppl3",
+      "day": "Push",
+      "subject": "Barbell Bench Press - Medium Grip",
+      "id": "ppl3-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/ppl3-1.webp"
+    },
+    {
+      "program": "ppl3",
+      "day": "Pull",
+      "subject": "Pullups",
+      "id": "ppl3-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/ppl3-2.webp"
+    },
+    {
+      "program": "ppl3",
+      "day": "Legs",
+      "subject": "Barbell Squat",
+      "id": "ppl3-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/ppl3-3.webp"
+    },
+    {
+      "program": "foot",
+      "day": "Strength",
+      "subject": "Trap Bar Deadlift",
+      "id": "foot-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/foot-1.webp"
+    },
+    {
+      "program": "foot",
+      "day": "Power & Upper",
+      "subject": "Front Box Jump",
+      "id": "foot-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/foot-2.webp"
+    },
+    {
+      "program": "foot",
+      "day": "Conditioning",
+      "subject": "Running",
+      "id": "foot-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/foot-3.webp"
+    },
+    {
+      "program": "fl",
+      "day": "Full Body A",
+      "subject": "Goblet Squat",
+      "id": "fl-1",
+      "trainingDay": 1,
+      "asset": "img/photos/workout-days/fl-1.webp"
+    },
+    {
+      "program": "fl",
+      "day": "Cardio",
+      "subject": "Walking, Treadmill",
+      "id": "fl-2",
+      "trainingDay": 2,
+      "asset": "img/photos/workout-days/fl-2.webp"
+    },
+    {
+      "program": "fl",
+      "day": "Full Body B",
+      "subject": "Leg Press",
+      "id": "fl-3",
+      "trainingDay": 3,
+      "asset": "img/photos/workout-days/fl-3.webp"
+    },
+    {
+      "program": "fl",
+      "day": "Cardio",
+      "subject": "Jogging, Treadmill",
+      "id": "fl-4",
+      "trainingDay": 4,
+      "asset": "img/photos/workout-days/fl-4.webp"
+    }
+  ],
+  "meals": [
+    {
+      "id": "breakfast",
+      "subject": "Ful medames, egg and baladi bread",
+      "asset": "img/photos/meals/breakfast.webp"
+    },
+    {
+      "id": "lunch",
+      "subject": "Grilled chicken, rice and salad",
+      "asset": "img/photos/meals/lunch.webp"
+    },
+    {
+      "id": "dinner",
+      "subject": "Lentil soup and baladi toast",
+      "asset": "img/photos/meals/dinner.webp"
+    },
+    {
+      "id": "snack",
+      "subject": "Yogurt, berries and walnuts",
+      "asset": "img/photos/meals/snack.webp"
+    }
+  ]
+}
