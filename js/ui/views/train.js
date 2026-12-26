@@ -952,11 +952,14 @@ function libBody(){
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
   /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
   if(EXDB&&!exerciseLibraryReady())h+='<div class="card" data-k="libpartial"><p class="sub">'+esc(t("Only part of the exercise library is available."))+'</p><button class="btn g sm" data-exretry="1">'+esc(t("Try again"))+'</button></div>';
-  h+=kindRail()+'<section class="pnl pnl-r" data-k="exfind"><div class="pglbl"><h2>'+esc(t("Muscles"))+'</h2></div>'+muscleRail(true)+muscleRoleRail()+exBar(true)+'</section>';
+  /* On its own page (V.train "library") there is no panel: its heading only pushed the first
+     exercise down. */
+  var pan=V.train!=="library",find=muscleRail(true)+muscleRoleRail()+exBar(true);
+  h+=kindRail()+(pan?'<section class="pnl pnl-r" data-k="exfind"><div class="pglbl"><h2>'+esc(t("Muscles"))+'</h2></div>'+find+'</section>':find);
   /* Beside the heading, where there is room for it: a row of its own pushed the list down. */
   var reset=plain?'':'<button class="libreset" data-clearexfilters="1" aria-label="'+esc(t("Reset filters"))+'">'+esc(t("Reset"))+'</button>';
-  if(plain&&inP.length)h+='<section class="pnl pnl-r" data-k="exminep"><div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
-    +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div></section>';
+  if(plain&&inP.length)h+=(pan?'<section class="pnl pnl-r" data-k="exminep">':'')+'<div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
+    +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>'+(pan?'</section>':'');
   if(list.length){
     h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h">'
      +(V.exw==="favs"?t("Favourites"):V.exm==="All"?(V.exkind==="All"?t("All Exercises"):t(V.exkind)):esc(t("{m} Exercises").replace("{m}",tm(V.exm).trim())))+'</h2>'

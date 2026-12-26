@@ -8744,7 +8744,7 @@ await test("My program: switch and share are icons by the name, Workout settings
   eq(await page.evaluate(()=>[!!document.querySelector('.plan-options [data-tplan="programs"]'),!!document.querySelector('.plan-options [data-shareplan^="p:"]'),
     !!document.querySelector('.plan-options [data-sheet="set_training"]'),!document.querySelector('#app .plset'),[...document.querySelectorAll('.plan-options .item')].map(b=>Object.keys(b.dataset)[0]).join()]),
     [true,true,true,true,"tplan,timport,covpick,shareplan,sheet"],"icons (switch, copy in, picture, share), the gear, and no settings list here");
-  eq(await page.evaluate(()=>{const p=document.querySelector('#app .psec'),b=p.querySelector('.blk');return !!b&&b===p.lastElementChild;}),true,"the block is last");
+  eq(await page.evaluate(()=>{const p=document.querySelector('#app .psec'),b=p.querySelector('.blk');return !!b&&b.parentElement===p.lastElementChild&&b===b.parentElement.lastElementChild;}),true,"the block is last, on the last panel");
   await page.tap('.plan-options [data-sheet=set_training]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"set_training","the gear opens Workout settings");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
