@@ -329,7 +329,9 @@ initExSwipe({
     V.libFav=lf;
     if(S.prefs&&S.prefs.lang==="ar")h=isolateNums(h);
     var box=document.createElement("div");box.innerHTML=h;
-    var p=box.querySelector(".psec");return p?p.innerHTML:null;},
+    /* With its own classes: without them the copy came in in another look, and changed as it
+       landed (owner, 26 Dec: "the app glitches and flashes"). */
+    var p=box.querySelector(".psec");return p?{h:p.innerHTML,c:p.className,k:k}:null;},
   /* The dock's highlight with a main tab's swipe (js/ui/dock.js). */
   follow:function(step,f){var nt=mtabs()[mtabs().indexOf(V.tab)+step];if(nt){dockFollow(nt,f);bgFollow(GROUND[nt],f);}},
   land:function(step,ms){var nt=mtabs()[mtabs().indexOf(V.tab)+step];if(nt){dockLand(nt,ms);bgLand(GROUND[nt],ms);}},

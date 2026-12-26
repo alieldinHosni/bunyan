@@ -1,3 +1,11 @@
+# BUNYAN 4.23 — a swipe on a scrolled Progress — 26 December 2026
+
+The owner: "When I am scrolled down in this page then swipe the app glitches and flashes". Two
+faults. The view that slides in is a copy (exswipe.js buildPeek) that lost the pane's classes, so
+since 4.22 it came in in the old look and changed as it landed: it keeps them now. And Progress
+holds its tabs at the top, but the copy was placed behind them, 110 px above where the page then
+landed: it comes in under them. The same on My program.
+
 # BUNYAN 4.22 — calm pages: Progress, Coach, the program, a day, their sheets — 26 December 2026
 
 The owner, with sixteen screenshots: "The pages I'll share needs redesign in the same spirit u did to

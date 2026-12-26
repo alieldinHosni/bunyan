@@ -8588,6 +8588,24 @@ await test("Targets: one card says the target; Edit opens it as fields and Cance
   await page.tap('[data-ptab="overview"]');await pause(page,800);
   eq(await page.evaluate(()=>!!document.querySelector('#app .pghero :is(.pgchip,.pgroad)')),true,"Progress, Overview: is it working, or what is still needed to say");
 });
+await test("Progress scrolled, then swiped (owner, 26 Dec: \"the app glitches and flashes\"): the next view comes in under the held tabs in the look it lands with, exactly where it lands; the tabs never move; My program too",async(page,env)=>{
+  const cdp=await env.ctx.newCDPSession(page);await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:59,topMax:59,bottom:34,bottomMax:34}});
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
+  const swipe=async()=>{await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:330,y:500}]});
+    for(let i=1;i<=12;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:330-i*22,y:500}]});await page.waitForTimeout(16);}};
+  const look=s=>page.evaluate(s=>{const p=document.querySelector(s),c=p&&p.firstElementChild,h=document.querySelector("#app:not(.stillcopy) .pghead");
+    return p&&[p.className,Math.round(c.getBoundingClientRect().top),c.className,Math.round(c.offsetHeight),h&&Math.round(h.getBoundingClientRect().top)];},s);
+  await tapTab(page,"progress");await pause(page,800);
+  for(const v of ["strength","body","habits"]){
+    await page.evaluate(()=>window.scrollTo(0,700));await pause(page,300);
+    await swipe();const m=await look(".stillcopy.peek .psec");await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,1100);
+    eq(await ev(page,"V.ptab"),v,"on to "+v);
+    eq(await look("#app:not(.stillcopy) .psec"),m,v+": it landed as it came in");}
+  await coach(page,"train","programs");await pause(page,700);
+  const pk=await page.evaluate(async()=>{const c=document.querySelector('#app .psecs [data-tplan="program"]');c.click();await new Promise(r=>setTimeout(r,60));const n=document.querySelector(".stillcopy.peek .psec");return n&&n.className;});
+  await pause(page,900);
+  eq(await page.$eval("#app .psec",e=>e.className),pk,"My program comes in in its own look");
+});
 await test("Plan tabs: the highlight over the tabs follows the finger while the page is dragged, and settles on the tab it lands on",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   await coach(page,"train","program");
