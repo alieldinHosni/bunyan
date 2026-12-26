@@ -6004,7 +6004,7 @@ async function contrastAudit(page,looks,lang){
           for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const s=getComputedStyle(a);
             if(/(hidden|auto|scroll|clip)/.test(s.overflowX+s.overflowY)){const r=a.getBoundingClientRect();L=Math.max(L,r.left);T=Math.max(T,r.top);R=Math.min(R,r.right);B=Math.min(B,r.bottom);}}
           /* Below Progress's views where they are held at the top (3.37): what is under them is not seen. */
-          const ph=document.querySelector("#app .pghead.stuck");if(ph&&!ph.contains(e))T=Math.max(T,ph.getBoundingClientRect().bottom);
+          const ph=document.querySelector("#app .pghead.stuck");/* +1: the hairline under them is no text's ground (26 Dec: that day's calendar row was cut there). */if(ph&&!ph.contains(e))T=Math.max(T,ph.getBoundingClientRect().bottom+1);
           L=Math.max(L,0);R=Math.min(R,innerWidth);T=Math.max(T,0);B=Math.min(B,innerHeight-240);
           if(R-L<Math.min(12,b.width*0.6)||B-T<b.height*0.6||R-L<b.width*0.5)return;
           /* Behind something held over the page (3.37: Progress's views stay at the top as it
