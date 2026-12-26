@@ -955,21 +955,19 @@ function vSheet(){
     var nD=V.sd.name, mD=muscleOf(nD), pD=patternOf(nD), secD=secondaryOf(nD), lD=libFind(nD);
     var prD=prFor(nD), pvD=prevPerf(nD);
     b=(V.sd.prev&&V.sd.prev.length
-        ?'<button class="btn d sm" data-exback="1" style="width:auto;margin:0 0 8px;padding-inline-start:0">\u2039 '+esc(exName(V.sd.prev[V.sd.prev.length-1]))+'</button>'
+        ?'<button class="exd-back" data-exback="1"><span class="ico ico-chev" aria-hidden="true"></span>'+esc(exName(V.sd.prev[V.sd.prev.length-1]))+'</button>'
         /* Opened from the cool-down: back to the workout's summary. */
-        :V.sd.ret?'<button class="btn d sm" data-exback="1" style="width:auto;margin:0 0 8px;padding-inline-start:0">\u2039 '+esc(t(V.sd.ret.s==="exercise"?"Back to the list":"Cool down"))+'</button>':'')
-     +'<h2>'+esc(exName(nD))+'</h2>';
-    var subD=[t(pD),exVariant(nD)?esc(exVariant(nD)):""].filter(Boolean).join(" \u00b7 ");
-    b+='<p class="tiny">'+subD+'</p>';
+        :V.sd.ret?'<button class="exd-back" data-exback="1"><span class="ico ico-chev" aria-hidden="true"></span>'+esc(t(V.sd.ret.s==="exercise"?"Back to the list":"Cool down"))+'</button>':'');
+    if(exVariant(nD))b+='<p class="exd-var">'+esc(exVariant(nD))+'</p>';
     /* Why the coach picked it, where a rule of its own did (engine/build.js whyFor). */
     var whD=whyIn(nD);
     if(whD)b+='<p class="exd-why">'+esc(t(whD[0]).replace("{m}",whD[1].m?tm(whD[1].m):""))+'</p>';
     /* During the workout: how many to leave in reserve and the tempo, a tap from their
        meaning. They are here, behind the drawing, not on the page being worked from. */
     var liveD=S.active&&S.active.entries[V.logIdx],plD=liveD&&liveD.name===nD&&liveD.planned||{},tpD=plD.tempo&&String(plD.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);
-    if(plD.rir!=null&&!ex_isTimed(liveD)||tpD)b+='<button class="fw-tgt" data-explain="dose">'
+    if(plD.rir!=null&&!ex_isTimed(liveD)||tpD)b+='<button class="fw-tgt pn" data-explain="dose">'
       +(plD.rir!=null&&!ex_isTimed(liveD)?'<span><small>'+t("Reps in reserve")+'</small><b class="num">'+num(plD.rir)+'</b></span>':'')
-      +(tpD?'<span><small>'+t("Tempo")+'</small><b class="num" dir="ltr">'+tpD[0]+'</b></span>':'')+'</button>';
+      +(tpD?'<span><small>'+t("Tempo")+'</small><b class="num" dir="ltr">'+tpD[0]+'</b></span>':'')+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
     var pdD=plD.plan!=null?num(plD.sets)-num(plD.plan):0;
     if(pdD)b+='<p class="tiny">'+esc(t(pdD>0?"{n} more than the plan":"{n} fewer than the plan").replace("{n}",Math.abs(pdD)))+'</p>';
     /* About, History, Progress (owner, 19 Dec, from the other app's exercise page): the
@@ -983,6 +981,7 @@ function vSheet(){
        (js/ui/mannequin.js); its start and end stills show until it is drawn, and
        wherever it cannot be. The rest show their photographs, or the drawn figure
        (js/data/figures.js) where there are none. */
+    b+='<section class="pn exd-top">';
     if(hasMannequin(nD))
       b+=fig3dHtml(nD,{turn:true,label:exName(nD),stills:[exShot(nD,0)||exImg(nD,0),exShot(nD,1)||exImg(nD,1)],tempo:V.sd.tempo});
     /* Their own: the photo they took of it, and the camera to take one (3.77). */
@@ -995,52 +994,44 @@ function vSheet(){
        +'<figure>'+shotHtml(nD,1)+'<figcaption>'+t("End")+'</figcaption></figure></div>';
     /* No photographs, but the drill is drawn (js/data/poses.js). */
     else if(hasPose(nD))b+='<div class="exd-pose" role="img" aria-label="'+esc(exName(nD))+'">'+poseSvg(nD)+'</div>';
-    /* A video of it (owner, 24 Dec, from the other app): YouTube with the search done, in the
-       app's language. Only the exercise's name is sent, and only on a tap. */
-    if(!isActivity(nD))b+='<div class="exd-links"><a class="exd-yt" data-yt="1" href="'+esc(ytSearch(nD))+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(t("Watch on YouTube")+": "+exName(nD))+'">'
-      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path class="p" d="M10 8.8v6.4l5.4-3.2z"/></svg><span dir="ltr">YouTube</span></a></div>';
     /* What it works, drawn: the primary muscle in the accent, the secondary ones
        lighter, front and back, beside the same two facts in words. */
     var pfD=/pelvic floor/i.test(nD),mnD=pfD?esc(t("Pelvic floor")):tm(mD);
     var secT=secD.length?secD.map(function(s){return tm(s);}).join(" \u00b7 "):"—";
-    var mapD=onMap(mD);
+    var mapD=onMap(mD),musD="";
     if(mapD){
       var litD={};secD.forEach(function(s){litD[s]="s";});if(pfD)litD["Core.pf"]="p";else litD[mD]="p";
-      b+='<div class="exd-musc">'+(pfD?pelvisSvg(esc(t("Primary"))+": "+mnD):bodySvg(litD,t("Primary")+": "+mnD+". "+t("Secondary")+": "+secT+"."))
+      musD='<section class="pn"><h3>'+t("Muscles worked")+'</h3><div class="exd-musc">'+(pfD?pelvisSvg(esc(t("Primary"))+": "+mnD):bodySvg(litD,t("Primary")+": "+mnD+". "+t("Secondary")+": "+secT+"."))
        +'<div class="exd-musc-t"><div><span><i class="bmk p" aria-hidden="true"></i>'+t("Primary")+'</span><b>'+mnD+'</b></div>'
-       +'<div><span><i class="bmk s" aria-hidden="true"></i>'+t("Secondary")+'</span><b>'+secT+'</b></div></div>'+(pfD?'<p class="pelv-say">'+esc(t("A sling of muscle inside the pelvis, from the pubic bone to the tailbone."))+'</p>':'')+'</div>';}
+       +(secD.length?'<div><span><i class="bmk s" aria-hidden="true"></i>'+t("Secondary")+'</span><b>'+secT+'</b></div>':'')+'</div>'+(pfD?'<p class="pelv-say">'+esc(t("A sling of muscle inside the pelvis, from the pubic bone to the tailbone."))+'</p>':'')+'</div></section>';}
+    /* A video of it (owner, 24 Dec, from the other app): YouTube with the search done, in the
+       app's language. Only the exercise's name is sent, and only on a tap. */
+    var ytD=isActivity(nD)?"":'<a class="exd-yt" data-yt="1" href="'+esc(ytSearch(nD))+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(t("Watch on YouTube")+": "+exName(nD))+'">'
+      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path class="p" d="M10 8.8v6.4l5.4-3.2z"/></svg><span dir="ltr">YouTube</span></a>';
     b+='<div class="exd-facts">'
      +(mapD?'':'<div><span>'+t("Primary")+'</span><b>'+mnD+'</b></div>'
        +'<div><span>'+t("Secondary")+'</span><b>'+secT+'</b></div>')
      +'<div><span>'+t("Equipment")+'</span><b>'+t(lD?lD[2]:"Other")+'</b></div>'
      +(customOf(nD)?'':'<div><span>'+t("Difficulty")+'</span><b>'+t(difficultyOf(nD))+'</b></div>')
      /* What it trains as a coach would say it: what a replacement keeps. */
-     +(movementOfEx(nD)?'<div class="wide"><span>'+t("Movement")+'</span><b>'+t(movementLabel(movementOfEx(nD)))+'</b></div>':'')+'</div>';
-    if(isUnilateral(nD))b+='<p class="exd-uni">'+t("One side at a time. Log the reps for one side; with dumbbells, the weight in one hand.")+'</p>';
-    /* Three steps by default. Nobody reads five paragraphs between sets, and the
-       rest is one tap away for anyone who wants them. */
-    b+='<div class="exd-h">'+t("How to Perform")+'</div><div class="exd-steps exd-card">';
-    var steps=exSteps(nD)||(CUES[pD]||CUES.Isolation);
-    var allSteps=!!V.exsteps,shown=allSteps?steps:steps.slice(0,3);
-    shown.forEach(function(c,i){
-      b+='<div class="exd-step"><span class="exd-num">'+(i+1)+'</span>'
-       +'<p>'+esc(c)+'</p></div>';});
-    b+='</div>';
-    if(steps.length>3)
-      b+='<button class="btn g sm" data-exsteps="1">'
-       +(allSteps?t("Show fewer"):t("Show all")+' '+steps.length+' '+t("steps"))+'</button>';
-    /* Mistakes are generated from the movement pattern, so every push exercise shows
-       the same three lines. Worth keeping for a beginner; not worth the vertical space
-       by default. The frame folds them into one ruled row, which is what this is \u2014
-       the grey button it replaces said the same thing with less of the screen. */
-    b+='<button class="exd-tips" data-exmiss="1" aria-expanded="'+(V.exmiss?"true":"false")+'">'
-     +'<span class="exd-tips-l"><i aria-hidden="true">\u24d8</i>'+t("Tips & Common Mistakes")+'</span>'
-     +'<span class="ico ico-cdown" aria-hidden="true"></span></button>';
+     +(movementOfEx(nD)?'<div class="wide"><span>'+t("Movement")+'</span><b>'+t(movementLabel(movementOfEx(nD)))+'</b></div>':'')+'</div>'
+     +(isUnilateral(nD)?'<p class="exd-uni">'+t("One side at a time. Log the reps for one side; with dumbbells, the weight in one hand.")+'</p>':'')+'</section>';
+    /* How it is done: every step when they are few, else three and the rest a tap away (nobody
+       reads five paragraphs between sets), the row that opens them last in the list as in every
+       other one. The mistakes come from the movement, so every press shows the same three: one
+       closed row under the steps. */
+    var steps=exSteps(nD)||(CUES[pD]||CUES.Isolation),allSteps=!!V.exsteps,few=steps.length<=4;
+    b+='<section class="pn"><div class="pn-h"><h3>'+t("How to do it")+'</h3>'+ytD+'</div><ol class="exd-steps">';
+    (few||allSteps?steps:steps.slice(0,3)).forEach(function(c,i){
+      b+='<li class="exd-step"><span class="exd-num num" aria-hidden="true">'+(i+1)+'</span><p dir="auto">'+esc(c)+'</p></li>';});
+    b+='</ol>';
+    if(!few)b+='<button class="exd-more" data-exsteps="1" aria-expanded="'+allSteps+'"><span>'+esc(allSteps?t("Show less"):t("Show all {n}").replace("{n}",steps.length))+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
+    b+='<button class="exd-more" data-exmiss="1" aria-expanded="'+!!V.exmiss+'"><span>'+t("Common mistakes")+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
     if(V.exmiss){
-      b+='<div class="exd-miss" data-k="exmiss">';
-      mistakesFor(nD,pD).forEach(function(c){
-        b+='<div><b>\u00d7</b><span>'+esc(t(c))+'</span></div>';});
-      b+='</div>';}
+      b+='<ul class="exd-miss" data-k="exmiss">';
+      mistakesFor(nD,pD).forEach(function(c){b+='<li><b aria-hidden="true">\u00d7</b><span>'+esc(t(c))+'</span></li>';});
+      b+='</ul>';}
+    b+='</section>'+musD;
     /* The frame pins ADD TO WORKOUT to the foot of the screen. It shows only when
        there is a day open to put the exercise in and no workout running. V.dayId
        survives into a live session, so the day test alone would offer "add" from the
@@ -1072,19 +1063,19 @@ function vSheet(){
        as everywhere, to the half unit and called an estimate. The lift's own page
        (Progress) has the range and the records. */
     var serD=prD.e?e1rmSeries(nD,0):[];
-    if(serD.length>=2)b+='<div class="exd-h">'+t("Estimated max")+'</div><div class="pgcard exd-prog">'
+    if(serD.length>=2)b+='<div class="pn exd-prog"><h3>'+t("Estimated max")+'</h3>'
      +lineChart(serD.map(function(p){return {d:p.d,v:est(p.v)};}),{fill:true,key:"exd"+nD,fmt:function(v){return "≈"+v+" "+wUnit();},aria:exName(nD)+", "+t("Estimated max")})
      +'<button class="pglink" data-lift="'+esc(nD)+'">'+esc(t("See progress"))+' <span class="ico ico-chev" aria-hidden="true"></span></button></div>';
     var progD=b;b="";
     var simD=LIB.filter(function(l){return l[1]===mD&&l[0]!==nD&&(S.skip||[]).indexOf(l[0])<0&&patternOf(l[0])===pD;}).slice(0,6);
     if(simD.length){
-      b+='<div class="exd-h">'+t("Similar exercises")+'</div><div class="card tdays">';
+      b+='<section class="pn exd-sim"><h3>'+t("Similar exercises")+'</h3><div class="tdays">';
       simD.forEach(function(l){
         b+='<button class="trow libtrow" data-exdetail="'+esc(l[0])+'">'+thumb(l[0],44)
          +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span>'
          +'<span class="trow-s">'+t(l[2])+' \u00b7 '+t(difficultyOf(l[0]))+'</span></span>'
          +'<span class="ico ico-chev" aria-hidden="true"></span></button>';});
-      b+='</div>';}
+      b+='</div></section>';}
     var simHtml=b;
     b=headD+(pvD?seg({items:[["about",t("About")],["hist",t("History")],["prog",t("Progress")]],value:tabD,attr:"exdtab",tabs:true,cls:"uline exd-tabs",label:t("Exercise"),key:"exdtabs"}):'')
      /* Tabs by tap only (owner, 20 Dec: turning the 3D figure swiped to the next tab). */
@@ -1246,9 +1237,10 @@ function vSheet(){
      height whichever tab is open (owner, 21 Dec: History "bounces down", Progress back up). */
   var tabbed=V.sheet==="exdetail"||b.indexOf('class="swpane')>=0;
   return '<div class="sheet"'+(hard?'':' data-close="1"')+'>'
-        +'<div class="sheetbox'+(cf?' cfbox':'')+(srch?' srch':'')+(tabbed?' tabbed':'')+'" data-stop="1" role="dialog" aria-modal="true">'
+        +'<div class="sheetbox'+(cf?' cfbox':'')+(srch?' srch':'')+(tabbed?' tabbed':'')+(favName?' exdb':'')+'" data-stop="1" role="dialog" aria-modal="true">'
         +'<div class="sheethead">'
         +(hard?'':'<span class="grab" aria-hidden="true"></span>')
+        +(favName?'<h2 class="exd-t" dir="auto">'+esc(exName(favName))+'</h2>':'')
         +star
         +'<button class="x" data-close="1" aria-label="'+t("Close")+'">✕</button></div>'
         /* The ✕, a tap outside and a drag down all close this. A fourth control at

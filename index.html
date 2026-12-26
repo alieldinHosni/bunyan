@@ -1653,7 +1653,6 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 .setrow.hd .delset{visibility:hidden}
 .addrow{display:flex;justify-content:center;margin:2px 0 4px}
 
-.exd-links{display:flex;gap:var(--s2);margin:var(--s3) 0}
 .exd-yt{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--hit);padding:0 var(--s4);border-radius:var(--rpill);background:rgba(var(--accent-rgb),.12);color:var(--text);font-size:15px;font-weight:600;text-decoration:none}
 .exd-yt svg{width:24px;height:24px}
 .exd-yt .r{fill:currentColor}.exd-yt .p{fill:var(--surface)}
@@ -3134,22 +3133,11 @@ body.focus:has(.wu-foot){padding-bottom:0}
    and star, in the one place a long exercise name cannot shove them around. */
 .ico-cdown{--ico:url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' overflow='visible' width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cpath d='M4 6L8 10L12 6' stroke='%238E8E93' stroke-width='2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E")}
 
-.exd-sub{font-size:13px;color:var(--dim);margin:4px 0 16px}
 
-.exd-chip{background:var(--surface);border:1px solid var(--border);border-radius:4px;
-  padding:6px 10px;font-size:12px;color:var(--dim)}
-.exd-chip b{font-weight:700;color:var(--text)}
 
 /* The frame's two 130px panels. It draws a bar-and-arm diagram inside each; the app
    has the library's own photograph of that position, which is what the diagram stands
    in for, so the photograph fills the panel and the label sits under it. */
-.exd-form{display:flex;gap:12px;margin-bottom:20px}
-.exd-form figure{flex:1;min-width:0;margin:0;height:130px;background:var(--raised);
-  border:1px solid var(--border);border-radius:var(--r1);overflow:hidden;
-  display:flex;flex-direction:column}
-.exd-form img{flex:1;min-height:0;width:100%;object-fit:cover;display:block;background:#fff}
-.exd-form figcaption{flex:0 0 auto;font-size:11px;color:var(--text);text-align:center;
-  padding:8px 6px;letter-spacing:.06em}
 
 .exd-h{font-family:var(--display);font-weight:800;font-size:16px;margin:0 0 12px}
 .exd-steps{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
@@ -3161,21 +3149,6 @@ body.focus:has(.wu-foot){padding-bottom:0}
   font-family:var(--display);font-weight:800;font-size:12px;color:var(--text)}
 .exd-step p{flex:1;min-width:0;margin:0;font-size:13px;line-height:18px}
 
-/* One row for tips and mistakes together, ruled above and below as the frame has it,
-   in place of the grey button that used to toggle them. */
-.exd-tips{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  width:100%;background:none;border:0;border-top:1px solid var(--border);
-  border-bottom:1px solid var(--border);border-radius:0;
-  margin:24px calc(-1 * var(--s4)) 0;padding:20px var(--s4);
-  color:var(--text);text-align:start}
-.exd-tips-l{display:flex;align-items:center;gap:8px;
-  font-family:var(--display);font-weight:800;font-size:14px}
-.exd-tips-l i{font-style:normal;color:var(--gold);font-weight:400}
-.exd-tips .ico-cdown{color:var(--dim);transition:transform var(--m-micro) var(--e-standard)}
-.exd-tips[aria-expanded="true"] .ico-cdown{transform:rotate(180deg)}
-:root.reduced .exd-tips .ico-cdown{transition:none}
-.exd-miss{padding-top:16px}
-.exd-miss div{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:13px}
 .exd-miss b{color:var(--accentHi);font-weight:700;flex:0 0 auto}
 
 /* The frame pins ADD TO WORKOUT to the foot of the screen. Inside a sheet it sits at
@@ -5528,9 +5501,7 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 .clog p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--sub)}
 .clog-d{display:block;font-size:12px;color:var(--dim)}
 .clog p.clog-o{color:var(--dim)}
-.exd-card{padding:14px;border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
 .sheetbox .exd-h{margin:20px 0 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-family:inherit}
-.exd-tips{border-radius:var(--r4)}
 
 .acticon{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -7939,6 +7910,49 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #sheet .actbtn.live .acticon{margin-bottom:var(--s1)}
 .sheetbox .actgrid~.exd-h,.sheetbox .exd-h:has(+.actgrid){margin:var(--s4) 0;font-size:20px;letter-spacing:-.02em;text-transform:none;font-weight:700;color:var(--text)}
 
+/* An exercise's page (4.39, owner 26 Dec: "enhance and redesign this page as we did to the progress
+   pages"): its name stays in the bar with the heart and the ✕, one size; under it a panel for each
+   subject, its name at the top. */
+html .sheet .sheetbox.sheetbox.exdb{background:var(--bg)}
+.exdb .sheethead{display:flex;align-items:center;gap:var(--s2);background:var(--bg);margin-bottom:var(--s2);padding-block:var(--s5) var(--s3)}
+.exdb .exd-t{flex:1;min-width:0;margin:0;font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.exdb .sheethead :is(.x,.favstar){flex:none;width:40px;height:40px;margin:0;border:1px solid var(--border);background:var(--raised);color:var(--sub)}
+.exdb .sheethead .favstar.on{color:var(--danger-fill)}
+.exd-back{display:inline-flex;align-items:center;gap:var(--s1);min-height:var(--hit);margin:0;padding:0;border:0;background:none;color:var(--sub);font-size:14px;font-weight:600}
+.exd-back .ico{rotate:180deg}
+.exdb :is(.exd-var,.exd-why){margin:0 0 var(--s4);font-size:15px;line-height:1.45;color:var(--sub)}
+.exdb .pn{margin:0 0 var(--s4);padding:20px var(--s4);border:1px solid var(--border);border-radius:var(--r5);background:var(--raised)}
+.exdb .pn h3{margin:0 0 var(--s4);font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:24px;color:var(--text)}
+.exdb .pn-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin:0 0 var(--s4)}
+.exdb .pn-h h3{margin:0}
+.exdb .fw-tgt.pn{display:flex;align-items:center;gap:var(--s6);width:100%;padding-block:var(--s4)}
+.exdb .fw-tgt .ico{margin-inline-start:auto;color:var(--dim)}
+.exdb .exd-top{padding:var(--s3) var(--s3) 0}
+.exdb .exd-top>:is(.exd-form2,.exd-pose,.exd-own){margin:0;gap:var(--s2)}
+.exdb .exd-top :is(.exd-form2 figure,.exd-pose){border:0;border-radius:var(--r4)}
+.exdb .exd-facts{grid-template-columns:repeat(auto-fit,minmax(84px,1fr));margin:0;border:0;border-radius:0;background:none}
+.exdb .exd-facts>div,.exdb .exd-facts>div.wide{grid-column:auto;border:0;padding:var(--s4) var(--s1)}
+.exdb .exd-facts span,.exdb .exd-musc-t span{font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--sub)}
+.exdb .exd-facts b{font-size:15px}
+.exdb .exd-uni{margin:0;padding:var(--s3) var(--s1) var(--s4);border-top:1px solid var(--border)}
+.exdb .exd-yt{min-height:40px;padding:0 var(--s3);font-size:14px;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.exdb .exd-steps{list-style:none;margin:0;padding:0;gap:var(--s4)}
+.exdb .exd-num{flex:0 0 28px;width:28px;height:28px;border:0;border-radius:var(--rpill);background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);font-size:14px;font-weight:700}
+.exdb .exd-step p{padding-top:var(--s1);font-size:16px;line-height:1.45}
+.exd-more{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;min-height:52px;margin:0;padding:0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font-size:16px;font-weight:600;text-align:start}
+.exd-steps+.exd-more{margin-top:var(--s4)}
+.exd-more .ico{color:var(--dim);transition:transform var(--m-micro) var(--e-standard)}
+.exd-more[aria-expanded=true] .ico{transform:rotate(180deg)}
+.exdb .pn:has(>.exd-more:last-child){padding-bottom:0}
+.exdb .exd-miss{list-style:none;margin:0;padding:0 0 var(--s1)}
+.exdb .exd-miss li{display:flex;gap:var(--s3);margin:0 0 var(--s3);font-size:15px;line-height:1.45;color:var(--sub)}
+.exdb .exd-musc{margin:0;padding:0;border:0;border-radius:0;background:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s4)}
+.exdb .exd-musc-t{gap:var(--s4)}
+.exdb .exd-musc-t b{font-size:16px}
+.exd-pc b{align-self:flex-start}
+.exdb .exd-sim{padding-bottom:var(--s1)}
+.exdb .exd-sim .tdays{width:auto;max-width:none;margin:0 calc(-1*var(--s4));padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.exdb .exd-add{margin:0 0 var(--s4)}
 /* Panels (owner, 26 Dec: "I see all parts mixed together, I can't seem to understand the page
    easily"). Where a page holds many subjects, each has its own quiet surface, its name at the
    top left, one gap between them: what belongs together is seen before it is read. */

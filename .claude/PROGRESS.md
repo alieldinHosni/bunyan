@@ -1,3 +1,15 @@
+# BUNYAN 4.39 — the exercise page — 26 December 2026
+
+The owner: "Enhance and redesign this page as we did to the progress pages, coach, and workout page."
+- The name stays in the bar with the heart and the ✕ (one size); what scrolls goes under it, not through it.
+- A panel for each subject, its name at the top: the pictures with equipment, difficulty and movement; How to do
+  it, with YouTube beside its title; Muscles worked; Similar exercises. History and Progress on the same page
+  colour. In a workout, reps in reserve and tempo have their own.
+- Four steps or fewer show whole ("Show all 4 steps" hid one); more, three and a last row to open them. Common
+  mistakes is a row of the same list (it stood out of line with the page).
+- English instructions in the Arabic app read left to right, so their full stops end the sentence. A muscle with
+  no secondary ones says nothing instead of a dash.
+
 # BUNYAN 4.38 — the pelvic floor, and training in pregnancy and after a birth — 26 December 2026
 
 The owner: "is there a muscle for the pelvis … also the post pregnancy training"; "make sure the post pregnancy

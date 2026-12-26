@@ -3271,6 +3271,18 @@ await test("Assessment: first run opens it; answers become targets and training 
   await page.tap('#app [data-fplan="plan"]');await pause(page,500);
   if(!(await page.$('#app [data-logday]')))throw new Error("no Log this plan on the meal plan");
 },{db:Object.assign(seed(),{onboarded:false})});
+await test("An exercise's page (4.39, owner 26 Dec): its name stays in the bar as it scrolls, the heart and the close one size; a panel for each subject, all in one line; every step when they are few; mistakes a row of the list",async page=>{
+  await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Squat"});});await pause(page,700);
+  const m=await page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#sheet "+s)],r=e=>e.getBoundingClientRect(),P=q(".pn").map(r),b=q(".sheetbox")[0];
+    const [f,x]=[q(".favstar")[0],q(".sheethead .x")[0]].map(r);
+    return {one:f.width===x.width&&f.height===x.height&&Math.abs(f.top-x.top)<1,line:new Set(P.map(p=>Math.round(p.left)+"|"+Math.round(p.width))).size,panels:P.length>=4,wide:b.scrollWidth-b.clientWidth,titles:q(".pn h3").map(e=>e.textContent)};});
+  eq(m,{one:true,line:1,panels:true,wide:0,titles:["How to do it","Muscles worked","Similar exercises"]});
+  const st=await page.evaluate(()=>[document.querySelectorAll("#sheet .exd-step").length,!!document.querySelector("#sheet [data-exsteps]")]);
+  eq(st[1]?st[0]===3:st[0]<=4,true,"few steps whole, many cut at three: "+st);
+  await page.tap("#sheet [data-exmiss]");await pause(page,300);eq(await page.$$eval("#sheet .exd-miss li",a=>a.length>0),true,"the mistakes open under their row");
+  const sc=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),t=b.querySelector(".exd-t");b.scrollTop=500;await new Promise(r=>setTimeout(r,200));const r=t.getBoundingClientRect(),h=b.querySelector(".sheethead"),e=document.elementFromPoint(r.left+5,r.top+r.height/2);return [r.top>=b.getBoundingClientRect().top,h.contains(e),getComputedStyle(h).backgroundColor!=="rgba(0, 0, 0, 0)"];});
+  eq(sc,[true,true,true],"scrolled: the name still there, nothing showing through it");
+});
 await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman and no man, one of the three at a time; a birth asks its date and what is right; the week built is safe for it, moves on by the weeks, and the coach has the answers",async page=>{
   const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   const at=()=>page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;return A.STEPS[V.asd.step];});
@@ -3306,7 +3318,7 @@ await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman a
   eq([await say("postpartum workout"),await say("how to do kegels"),await say("can i lose weight while breastfeeding"),await say("i am pregnant can i train"),(await say("i am pregnant and diabetic, what medicine"))[0],await say("bleeding after birth when I train")],[["faq","afterbirth"],["faq","pelvicfloor"],["faq","breastfeeding"],["faq","pregnanttrain"],"scope",["safety","stop"]],"answered; the doctor's stay the doctor's; bleeding is urgent");
   eq([(await say("i am pregnant with placenta previa can i train"))[0],(await say("exercise after c section my wound is oozing"))[0],await say("i am pregnant and having contractions can i exercise")],["scope","scope",["safety","stop"]],"a warning sign in the question is never answered with training");
   await page.evaluate(async()=>{const b=document.createElement("button");b.dataset.exdetail="Slow Pelvic Floor Squeeze";document.body.appendChild(b);b.click();b.remove();});await pause(page,500);
-  eq(await page.$$eval("#sheet .exd-musc-t b",a=>a.map(e=>e.textContent)),["Pelvic floor","—"],"its muscle by name");
+  eq(await page.$$eval("#sheet .exd-musc-t b",a=>a.map(e=>e.textContent)),["Pelvic floor"],"its muscle by name");
 });
 await test("Health conditions: the assessment asks which; the plan follows the book for it (nothing lying down, 10–20 reps, steady breathing) and says so; My program fits one it did not build with one tap",async page=>{
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
