@@ -544,7 +544,8 @@ function vFocus(a,e,o){
   s=act?actLine(todo):askedLine(e,row);
   var n=focusNotes(a,e,row),two=name.length>21;
   var CR=!row||row.wu?null:rulesFor(S.profile),cue=CR&&(CR.steady||CR.slowStand)?t(CR.steady?"Breathe out on the effort":"Stand up slowly"):"";
-  /* The figure, the name and the line under it are one target (owner, 26 Dec): how to do it. */
+  /* The figure, and the name with the line under it (.fw-nb::after covers it), open how to do it
+     (owner, 26 Dec). */
   var opens=act?'data-sheet="fwact"':'data-exdetail="'+esc(e.name)+'"'+exTempoAttr(e);
   var rpe=act?"":vRpeAsk(e,plan?workCount(plan):0);
   return '<div class="ex-pane wb fw-pane" data-exswipe="1">'
@@ -554,7 +555,7 @@ function vFocus(a,e,o){
    +(resting?focusRest():'<button class="fw-pic" data-k="pic" '+opens+' aria-label="'+esc(t(act?"More":"How to do it")+": "+name)+'">'+focusArt(e,act,pair)+'</button>')
    +(n.html?'<button class="fw-note'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')+'</div>'
    +'<h1 class="ex-name fw-n'+(name.length>46?' two xl':two?' two':'')+'"><button class="fw-nb" '+opens+'>'+esc(name)+'</button></h1>'
-   +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<button class="fw-s" data-k="fws" '+opens+'>'+(s||'&nbsp;')+'</button>')
+   +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<p class="fw-s" data-k="fws">'+(s||'&nbsp;')+'</p>')
    +(cue?'<button class="fw-cue" data-k="cond" data-sheet="fwnotes">'+esc(cue)+'</button>':'')
    +'<div class="fw-mid">'+(todo?focusNums(e,{act:act,timed:o.timed,loaded:o.loaded,row:row}):focusNext(a,o.run))+'</div>'+(act&&todo?actMain(e):'')
    +focusSets(e,plan,o.active,act)

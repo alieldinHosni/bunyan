@@ -3296,7 +3296,7 @@ await test("My program's alert (4.43, owner 26 Dec: designed, fit and structured
 await test("Workout: the figure, the exercise's name and the reps under it all open how to do it (owner, 26 Dec), and the name is where it was",async page=>{
   await startWorkout(page);
   const want=await page.$eval(".fw-n",e=>e.textContent);
-  for(const s of [".fw-pic",".fw-nb",".fw-s"]){await page.tap("#app "+s);await pause(page,600);
+  for(const s of [".fw-pic",".fw-nb",".fw-s"]){const b=await page.$eval("#app "+s,e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});await page.touchscreen.tap(b[0],b[1]);await pause(page,600);
     eq([await ev(page,"V.sheet"),await ev(page,"V.sd.name")],["exdetail",await page.$eval("#app .fw-pic",e=>e.dataset.exdetail)],s);
     await page.evaluate(async()=>(await import("/js/ui/actions.js")).closeSheet());await pause(page,500);}
   eq(await page.$eval(".fw-n",e=>[e.tagName,e.textContent,e.querySelector("button").getBoundingClientRect().width>200]),["H1",want,true]);

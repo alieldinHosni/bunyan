@@ -7210,6 +7210,8 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 /* The name and what is asked. */
 .sess .fw-n{width:100%;margin:10px 0 0;min-height:36px;font-family:var(--display);font-size:var(--fw-name);font-weight:700;line-height:36px;letter-spacing:-.025em;text-align:center;text-wrap:balance;text-transform:none;color:var(--text)}
 .fw-nb{width:100%;min-height:inherit;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:inherit;text-wrap:inherit;cursor:pointer}
+.fw-nb{position:relative}
+.fw-nb::after{content:"";position:absolute;inset:0 0 calc(-1*var(--s6))}
 .sess .fw-n.two{margin-top:0;min-height:60px;display:grid;align-content:center;font-size:24px;line-height:30px}
 .sess .fw-n.xl{font-size:20px;line-height:26px}
 [dir=rtl] .fw-n{letter-spacing:0}
