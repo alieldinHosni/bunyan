@@ -308,8 +308,9 @@ function finding(r,id,area,sev){
     options:r.ask.ans.map(function(a){return {id:a.id,say:a.say,give:""};}),fix:{label:"",act:"reason",q:r.ask.id},sig:["ask",r.ask.id]};
   return null;}
 function reasons(){
-  var out=[];
-  try{out.push(finding(whyLifts(),"why-lifts","train",2));}catch(e){}
+  var out=[],new2=S.progSince&&S.progSince.id===S.activeProgram&&gap(S.progSince.date,today())<14;
+  /* A plan two weeks old or less has not had its say: what stopped, stopped on the one before it. */
+  if(!new2)try{out.push(finding(whyLifts(),"why-lifts","train",2));}catch(e){}
   try{out.push(finding(whyScale(),"why-scale","food",2));}catch(e){}
   return out.filter(Boolean);}
 

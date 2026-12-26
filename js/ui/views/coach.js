@@ -37,7 +37,7 @@ import {owed} from "../../engine/missed.js";
 import {chat, wanted} from "../chatload.js";
 import {suggestFor} from "../coachfab.js";
 import {headOn} from "../../engine/head.js";
-import {followDue, followOn, lightOnPurpose} from "../../engine/stress.js";
+import {followDue, followOn, lightOnPurpose} from "../../engine/conditions.js";
 
 function vCoach(){
   /* The conversation, under anything an answer opened over it. */

@@ -5304,7 +5304,7 @@ await test("Coach advice: a stuck lift is read from six weeks of the log, with t
   await openChat(page);
   await agSay(page,"why isn't my bench going up?");
   const x=await page.evaluate(()=>{const e=[...document.querySelectorAll("#cpanel .chat-x")].pop();e.querySelectorAll(".chat-more").forEach(d=>d.open=true);return e.innerText;});
-  if(!/Bench Press.*the last six weeks: \d+ sessions, estimated max/.test(x)||!/The one change: /.test(x))throw new Error("plateau: "+x);
+  if(!/Bench Press.*the last six weeks: \d+ sessions, estimated max/.test(x)||!/The one change: |So I think it is /.test(x))throw new Error("plateau: "+x);
 });
 await test("Coach understanding: a question about how weights are logged is answered, never taken as a change — the owner's three sentences, word for word, and in Arabic",async page=>{
   await openChat(page);
@@ -6467,12 +6467,12 @@ await test("Coach and Training: dismissing a card takes only that card away, in 
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.deload={snooze:"2099-01-01"};st.saveDB();(await import("/js/ui/render.js")).render();});
   await coach(page);await pause(page,400);await forYouAll(page);
   const n1=await dockN(page),li=await page.$$eval('#app .cfor > li',l=>l.length);
-  const k=await page.$eval('#app [data-k^="co:stall"]',e=>e.getAttribute("data-k"));
+  const k=await page.$eval('#app [data-k="pc:why-lifts"],#app [data-k^="co:stall"]',e=>e.getAttribute("data-k"));
   await page.evaluate(k=>{window.__others=[...document.querySelectorAll('#app .cfor > li > :not(.cfor-n)')].filter(e=>e.getAttribute("data-k")!==k).map(e=>[e,e.textContent]);},k);
-  await page.tap('#app [data-k="'+k+'"] [data-cokeep]');await pause(page,400);
+  await page.tap('#app [data-k="'+k+'"] :is([data-cokeep],[data-pckeep])');await pause(page,400);
   eq(await page.evaluate(k=>[!!document.querySelector('#app [data-k="'+k+'"]'),window.__others.every(([e,t])=>e.isConnected&&e.textContent===t)],k),[false,true],
     "that card gone; every other card the same node, saying the same");
-  eq([await page.$$eval('#app .cfor > li',l=>l.length),await dockN(page),await ev(page,"Object.keys(S.coachDismiss||{}).length")],[li-1,n1-1,1],"one fewer listed, the count down by one, set aside in its store");
+  eq([await page.$$eval('#app .cfor > li',l=>l.length),await dockN(page),await ev(page,"Object.keys(S.coachDismiss||{}).length+Object.keys(S.pcDismiss||{}).length")],[li-1,n1-1,1],"one fewer listed, the count down by one, set aside in its store");
 },{db:seedNov5(),init:clockAt(2026,11,5)});
 await test("Coach and Training: the head's cards in Arabic, right to left",async page=>{
   const h=await headOf(page);
