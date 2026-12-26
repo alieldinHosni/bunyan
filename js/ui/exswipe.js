@@ -157,7 +157,11 @@ function peekFollow(s,x,toStep){
     if(!s.base){var t0=s.p.style.transform;s.p.style.transform="";s.base=s.p.getBoundingClientRect();s.p.style.transform=t0;
       /* Scrolled down this tab, the next one comes in from its own top, at the top of the
          screen, not from as far down it as this one was; landing puts the page there. */
-      s.top=Math.max(s.base.top,safeTop()+12);}
+      s.top=Math.max(s.base.top,safeTop()+12);
+      /* Progress holds its tabs at the top: the next one comes in under them, where the page
+         lands (view.js settleTabs), not behind them (owner, 26 Dec). */
+      var stick=s.k==="tab"?null:document.querySelector(LIVE+" .pgstick"),hd=stick&&document.querySelector(LIVE+" .pghead");
+      if(hd)s.top=Math.max(s.base.top,s.base.top-stick.getBoundingClientRect().top+(parseFloat(getComputedStyle(hd).top)||0));}
     var tabk=s.k==="tab";
     /* A whole page comes in from its top, at the top of the screen, with the page's own
        padding round it; a plan tab's content sits where the tab's pane stands. */
@@ -174,7 +178,9 @@ function peekFollow(s,x,toStep){
     var fc=tabk?null:w.querySelector(".psec").firstElementChild,cur=s.p.firstElementChild,tabs=tabsOf(),
         mb=tabs?parseFloat(getComputedStyle(tabs).marginBottom)||0:0,
         mn=fc?ownTop(w,fc):0,mc=cur?parseFloat(getComputedStyle(cur).marginTop)||0:0;
-    if(fc)fc.style.marginTop="0px";
+    /* A tab with room of its own at the top keeps its first card's margin inside it. */
+    if(fc&&parseFloat(getComputedStyle(fc.parentNode).paddingTop)>0){fc.style.marginTop=mn+"px";mn=mc=mb;}
+    else if(fc)fc.style.marginTop="0px";
     /* Scrolled down this tab, the next comes in from its top, unless it is too short for
        the page to scroll that far: then it stands where the page will come to rest with
        it (the end of the page), not where it could never land. */
@@ -195,7 +201,7 @@ var pre={},preT=0;
 function buildPeek(step,k,now){
   var html=H.peek(step,k);if(html==null)return null;
   var w=document.createElement("div");w.id="app";w.className="stillcopy peek";w.setAttribute("aria-hidden","true");w.inert=true;
-  var p=document.createElement("div");p.className=k==="tab"?"tpeek":"psec";p.innerHTML=html;
+  var p=document.createElement("div");p.className=html.c||(k==="tab"?"tpeek":"psec");p.innerHTML=html.c?html.h:html;if(html.k)p.setAttribute("data-pswipe",html.k);
   p.querySelectorAll("[id]").forEach(function(e){e.removeAttribute("id");});
   /* Off the screen until the finger brings it, so a lazy picture would wait to load
      until it was already showing: asked for now. */
