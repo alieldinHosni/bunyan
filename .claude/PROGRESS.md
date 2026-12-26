@@ -1,3 +1,15 @@
+# BUNYAN 4.48 — the weight and steps sheets move smoothly — 26 December 2026
+
+The owner, of the weight and steps sheets (iPhone): opening, changing the number, the keypad and closing should be smooth.
+- On iPhone two pieces answered the tap on a number: the app's keypad and the phone-keyboard helper (js/ui/keyboard.js). The second
+  threw the field up the screen for a frame, focused it (blue handles) and made the sheet drop behind the keys on + or -. It
+  now leaves alone a field the keypad types (inputmode none).
+- A short sheet is lifted by moving it (kpad-lift, translate), not by resizing the space it stands in.
+- The keypad slides in the first time too. A tap on a button puts it away only after the tap is counted, so the sheet and the
+  keypad go down together. Every sheet now rises from the foot of the screen (it appeared at 14% before).
+- A number typed and let go with the X is not offered again. Tests: "Weight and steps with the keypad". Measured in Chromium as
+  an iPhone, not on a real one.
+
 # BUNYAN 4.47 — the chat understands — 27 December 2026
 
 The owner: "The chat need to be smart and understand the dumb and stupid question, every easy and might be not expected

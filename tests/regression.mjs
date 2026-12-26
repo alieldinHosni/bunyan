@@ -8468,6 +8468,33 @@ await test("Weigh-in with the keypad up (owner, 20 Dec: + with the keyboard open
   await page.tap('#sheet [data-saveweight]');await pause(page,500);
   eq(await ev(page,"S.body.filter(b=>b.date===(new Date(Date.now()-new Date().getTimezoneOffset()*6e4)).toISOString().slice(0,10))[0].weight"),79.2,"saved as shown");
 });
+await test("Weight and steps with the keypad (owner, 26 Dec, iPhone: opening, changing the number, the keypad and closing should be smooth): the sheet and the keypad move one way at a time with no jump, + keeps everything where it is, Save and the X take the first tap, and a number let go with the X is not kept",async page=>{
+  await page.tap('[data-tab="train"]');await pause(page,400);
+  await page.evaluate(()=>{window.__rec=ms=>new Promise(r=>{const o=[],t0=performance.now(),f=()=>{const b=document.querySelector(".sheetghost .sheetbox")||document.querySelector("#sheet .sheetbox"),k=document.querySelector(".kpad");
+    o.push([b?Math.round(b.getBoundingClientRect().top):null,k?Math.round(k.getBoundingClientRect().top):null]);performance.now()-t0<ms?requestAnimationFrame(f):r(o);};f();});});
+  /* one way: every reading on from the one before it, never back (a pixel's rounding aside) */
+  const oneWay=(o,i,dir)=>{const v=o.map(x=>x[i]).filter(x=>x!=null);return v.every((x,j)=>!j||(x-v[j-1])*dir>=-1);};
+  for(const [sh,id,save,key] of [["weigh","in_bw","saveweight",["7","9"]],["steps","in_st","savesteps",["4","2"]]]){
+    const open=()=>page.evaluate(async s=>{(await import("/js/ui/actions.js")).openSheet(s);},sh);
+    await open();await pause(page,600);
+    eq(await page.evaluate(async i=>(await import("/js/ui/keyboard.js")).opensKeyboard(document.getElementById(i)),id),false,sh+": the phone's keyboard helper leaves the field alone");
+    let r=page.evaluate(()=>window.__rec(700));await page.tap("#"+id);let o=await r;
+    eq([oneWay(o,0,-1),oneWay(o,1,-1)],[true,true],sh+": the sheet and the keypad only rise");
+    const at=()=>page.evaluate(i=>[document.querySelector("#sheet .sheetbox").getBoundingClientRect().top,document.getElementById(i).getBoundingClientRect().bottom<document.querySelector(".kpad").getBoundingClientRect().top],id);
+    const a0=await at();eq(a0[1],true,sh+": the number is above the keys");
+    for(const k of key)await page.tap('.kpad [data-kp="'+k+'"]');
+    r=page.evaluate(()=>window.__rec(500));await page.tap("#sheet .stp:last-child");o=await r;
+    eq(o.every(x=>Math.abs(x[0]-a0[0])<=1),true,sh+": + moves nothing");
+    r=page.evaluate(()=>window.__rec(420));await page.tap("#sheet .sheethead .x");o=await r;
+    eq([oneWay(o,0,1),oneWay(o,1,1)],[true,true],sh+": closed with the X, both only go down");
+    await pause(page,300);eq(await page.evaluate(()=>[!!document.querySelector("#sheet .sheetbox"),!!document.querySelector(".kpad.on")]),[false,false],sh+": and are gone");
+    await open();await pause(page,500);
+    eq((await page.$eval("#"+id,e=>e.value)).startsWith(key.join("")),false,sh+": what was let go is not offered again");
+    await page.tap("#"+id);await pause(page,600);for(const k of key)await page.tap('.kpad [data-kp="'+k+'"]');
+    await page.tap("#sheet [data-"+save+"]");await pause(page,500);
+    eq(await page.evaluate(()=>!!document.querySelector("#sheet .sheetbox")),false,sh+": Save takes the first tap with the keypad up");}
+  eq(await ev(page,"S.body[S.body.length-1].weight"),79,"the weight saved");
+});
 await test("Days a week, Recommended (owner, 20 Dec: should follow the answers): the book's sessions for the training status you are at now — an advanced lifter 4–6, the same lifter mostly off for months 3–4, a beginner 2–3",async page=>{
   const rec=async(level,lapse)=>page.evaluate(async([level,lapse])=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
     V.asd=A.draftFrom();Object.assign(V.asd,{age:30,height:180,weight:80,days:3,wd:[],level,lapse});V.asd.step=A.STEPS.indexOf("week");V.assess=true;(await import("/js/ui/render.js")).render();

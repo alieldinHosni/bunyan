@@ -17,6 +17,11 @@ var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)
 /* Fields that bring the keyboard up. A select, a date or a switch opens its own picker. */
 function opensKeyboard(el){
   if(!el||!el.matches||el.disabled||el.readOnly)return false;
+  /* One the app's own keypad types (js/ui/keypad.js): no keyboard comes, so nothing here is
+     for it. Taken for one, the field was thrown up the screen for a frame, given the
+     browser's focus with its blue handles, and the sheet made room for keys that never came
+     (owner, 26 Dec, iPhone). */
+  if(el.getAttribute("inputmode")==="none")return false;
   if(el.matches("textarea,[contenteditable=true]"))return true;
   return el.matches("input")&&!el.matches("[type=checkbox],[type=radio],[type=range],[type=file],[type=button],"
     +"[type=submit],[type=reset],[type=color],[type=date],[type=time],[type=datetime-local],[type=month],[type=week],[type=hidden]");}
@@ -71,7 +76,7 @@ function isTap(ev){
   return !!(t0&&p&&Math.abs(p.clientX-t0.x)<10&&Math.abs(p.clientY-t0.y)<10&&Date.now()-t0.at<500);}
 
 function onTouchEnd(ev){
-  if(!isTap(ev))return;
+  if(ev.defaultPrevented||!isTap(ev))return;
   var t=ev.target,lab=t&&t.closest&&t.closest("label");
   var el=opensKeyboard(t)?t:(lab&&lab.control&&opensKeyboard(lab.control)?lab.control:null);
   if(!el||el===document.activeElement||!inSheet(el))return;

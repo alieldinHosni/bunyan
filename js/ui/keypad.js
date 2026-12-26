@@ -94,20 +94,32 @@ var moveT=0;
    field scrolls into view above the keys. Owner, 21 Dec (3.41): it still jumped, as a sheet
    that fit above the keypad was lifted all the same. Any sheet that leaves room above the
    keys for a field stays put; only one whose top is down by the keys is lifted. */
-var ROOM=160;
+var ROOM=160,LIFT=0;
 function over(on){
   var r=document.documentElement,bx=document.querySelector("#sheet .sheetbox"),ih=window.innerHeight;
   if(!on){r.classList.remove("kpad-over");if(bx&&bx.getAttribute("data-kpfix")){bx.style.height="";bx.removeAttribute("data-kpfix");}return false;}
-  if(!bx||!field||!bx.contains(field)||bx.classList.contains("srch")||bx.getBoundingClientRect().top>ih-H-ROOM)return false;
+  if(!bx||!field||!bx.contains(field)||bx.classList.contains("srch"))return false;
+  /* The place it stands in, not where a slide has it this moment. */
+  var top=ih-bx.offsetHeight;
+  if(top>ih-H-ROOM&&(bx.classList.contains("dlgbox")||top-LIFT>=12))return false;
   if(!r.classList.contains("kpad-over")){bx.style.height=bx.offsetHeight+"px";bx.setAttribute("data-kpfix","1");r.classList.add("kpad-over");}
   return true;}
 function room(on){
-  var r=document.documentElement,ih=window.innerHeight;
+  var r=document.documentElement,ih=window.innerHeight,bx=document.querySelector("#sheet .sheetbox");
+  var plain=on&&!!(bx&&field&&bx.contains(field)&&!bx.classList.contains("srch")&&!bx.classList.contains("dlgbox"));
   if(on&&over(true)){r.classList.add("kpad-on");r.style.setProperty("--kbh",H+"px");return;}
   over(false);
   /* The sheet eases to its new room only while the keypad moves, with the keypad. */
   r.classList.add("kpad-move");clearTimeout(moveT);moveT=setTimeout(function(){r.classList.remove("kpad-move");},700);
   r.classList.toggle("kpad-on",on);
+  /* A short sheet (weight, steps) is lifted whole, by moving it and nothing else (owner,
+     26 Dec: "make sure opening and closing these works smoothly"): resizing the space it
+     stands in laid the page out again on every frame, and anything else that set that space
+     mid-way dropped the sheet behind the keys. Its empty foot goes behind the keypad. */
+  if(plain||r.classList.contains("kpad-lift")){
+    r.classList.toggle("kpad-lift",on);
+    if(on)r.style.setProperty("--kplift",-LIFT+"px");
+    r.style.setProperty("--kbh",(on?H:0)+"px");return;}
   r.style.setProperty("--vvh",Math.round(on?ih-H:ih)+"px");
   r.style.setProperty("--kbh",(on?H:0)+"px");
   if(!on)r.style.setProperty("--vvt","0px");}
@@ -116,8 +128,11 @@ function show(){
   pad.querySelector(".kp-next").hidden=fields().length<2;
   pad.querySelector(".kp-dot").disabled=!!(field&&whole(field));
   if(pad.classList.contains("on"))return;
-  pad.classList.add("on");
-  H=pad.offsetHeight;room(true);}
+  /* Measured (and so drawn once, down) before it rises: made and raised in the same moment,
+     the first time it came up with no slide. */
+  H=pad.offsetHeight;var cs=getComputedStyle(pad);
+  LIFT=Math.round(H-Math.max(0,parseFloat(cs.paddingBottom)-parseFloat(cs.paddingTop)));
+  pad.classList.add("on");room(true);}
 function hide(){
   if(!pad||!pad.classList.contains("on"))return;
   ring(field,false);virt=false;
@@ -160,6 +175,17 @@ function open(el,noFocus){
   fresh=true;if(virt)el.classList.add("kpsel");else{try{el.select();}catch(e){}}
   show();reveal();}
 
+/* A tap that leaves the field. On a button (Save, the X) or the dimmed page, the keypad waits
+   for the tap to have done its work: put away at the end of the touch, the sheet moved
+   under the finger before the tap was counted, so Save was missed, and a sheet that was
+   closing jumped down first. Closed by it, the sheet and the keypad go down together. */
+function leaveOn(at){
+  var acts=at&&at.closest&&(at.closest("button,a,label,summary,select,[role=button],[data-close]")||(at.classList.contains("sheet")?at:null));
+  if(!acts){hide();return;}
+  var f=field,T=0,go=function(){clearTimeout(T);document.removeEventListener("click",late);if(field===f)hide();},
+    late=function(){setTimeout(go,0);};
+  document.addEventListener("click",late);T=setTimeout(go,400);}
+
 function initKeypad(){
   if(!TOUCH)return;
   /* Before the browser can bring its own keyboard up: the field is marked first. */
@@ -178,7 +204,7 @@ function initKeypad(){
     var t1=ev.changedTouches&&ev.changedTouches[0];if(!t1||Math.abs(t1.clientX-d.x)>10||Math.abs(t1.clientY-d.y)>10)return;
     /* A tap anywhere else while a field is typed into without focus: it is left, as a
        focused field is left by a tap elsewhere (not by the keypad's own keys). */
-    if(!d.el){if(virt&&field&&!(d.t&&d.t.closest&&d.t.closest(".kpad,.stp"))){field.dispatchEvent(new Event("change",{bubbles:true}));hide();}return;}
+    if(!d.el){if(virt&&field&&!(d.t&&d.t.closest&&d.t.closest(".kpad,.stp"))){field.dispatchEvent(new Event("change",{bubbles:true}));leaveOn(d.t);}return;}
     var el=ev.target&&ev.target.closest&&ev.target.closest("input");if(el!==d.el||!isNum(el))return;
     ev.preventDefault();open(el,true);},{passive:false,capture:true});
   document.addEventListener("focusin",function(ev){if(isNum(ev.target))open(ev.target);});

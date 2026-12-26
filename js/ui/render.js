@@ -180,6 +180,8 @@ function sheetLeave(sheetEl){
   var b=old.querySelector(".sheetbox"),gb=g.querySelector(".sheetbox");
   if(b&&gb)gb.scrollTop=b.scrollTop;
   sheetEl.parentNode.insertBefore(g,sheetEl.nextSibling);
+  /* Laid out where the sheet stood, so one lifted by the keypad goes down with it from there. */
+  if(gb)gb.getBoundingClientRect();
   setTimeout(function(){g.remove();},420);}
 var lastAs=-1,foodsAsked=false;
 function toTop(){if(window.pageYOffset)window.scrollTo(0,0);}
