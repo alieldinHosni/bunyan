@@ -13,11 +13,17 @@
    be worse data, not more. */
 import {byDate, dayNo, e1rm, infoOf, r1, weekOf, workSets} from "./util.js";
 
+var RESTART=21;
 function e1rmTrend(sessions,name,info,opts){
   var I=infoOf(info);opts=opts||{};
   var today=opts.today||new Date().toISOString().slice(0,10),weeks=opts.weeks||10;
-  var best={};
+  /* A lighter week is lighter on purpose and a break is a break: neither is a stall. Weeks of a
+     block's lighter week are left out, and after RESTART days without the lift the count of
+     weeks starts again from there (the app's own thresholds). */
+  var best={},lastAt=null;
   byDate(sessions).forEach(function(s){
+    if(s.block&&s.block.light)return;
+    if((s.entries||[]).some(function(e){return e&&e.name===name&&(e.sets||[]).length;})){var n0=dayNo(s.date);if(lastAt!=null&&n0-lastAt>=RESTART&&n0<=dayNo(today))best={};lastAt=n0;}
     var age=dayNo(today)-dayNo(s.date);if(age<0||age>weeks*7)return;
     (s.entries||[]).forEach(function(e){
       if(!e||e.name!==name)return;

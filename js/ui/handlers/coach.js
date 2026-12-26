@@ -7,13 +7,13 @@ import {addDaysISO} from "../../engine/dayplan.js";
 import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
 import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
 import {FOODDB, loadFoods, ownFood} from "../../engine/nutrition.js";
-import {addPartExercise, buildPlan, rebalance} from "../../engine/plan.js";
+import {addPartExercise, buildPlan, fitToTime, rebalance} from "../../engine/plan.js";
 import {exName} from "../../i18n/exnames.js";
 import {checkinOpen} from "../../engine/checkin.js";
 import {followOn, lightOnPurpose} from "../../engine/stress.js";
 import {addDays, weekStartOf} from "../../engine/schedule.js";
 import {forecast, roadStart, when} from "../../engine/forecast.js";
-import {adaptWeek, applySolution, optionSays, setDays, targetsFollow} from "../../engine/solve.js";
+import {adaptWeek, applySolution, noteSetup, optionSays, setDays, targetsFollow} from "../../engine/solve.js";
 import {checkPlans, heavyMains, shortRests} from "../../engine/plancheck.js";
 import {t} from "../../i18n/dict.js";
 import {S, saveDB, split} from "../../state.js";
@@ -26,11 +26,11 @@ import {fromEl, land} from "../chatmotion.js";
 import {stepIn, stepTo} from "../motion.js";
 import {fmtW} from "../../units.js";
 import {render} from "../render.js";
-import {toast, V} from "../view.js";
+import {toast as sayToast, V} from "../view.js";
 import {VERSION} from "../../version.js";
 import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
-import {rebase} from "../../engine/drift.js";
+import {rebase, traced, untrace} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
 import {focusMuscles} from "../../data/parts.js";
 import {chat, langReady, loadChat} from "../chatload.js";
@@ -41,11 +41,21 @@ function findMsg(id){var c=chat();return c?c.findMsg(id):null;}
 function follow(a,b){var c=chat();return c?c.follow(a,b):false;}
 function isSafety(q){var c=chat();return c?c.isSafety(q):false;}
 import {coachAct} from "../views/pcheck.js";
+import {words} from "../coachwords.js";
 import {chatSend, sendText, slotsFrom, toPlan} from "./common.js";
 import {closeCoach, holdCoach, toEnd} from "../coachfab.js";
 import {perform, tapKey, undo} from "./actions.js";
 import {addFact, removeFact} from "../../coach/context.js";
 import {has, key, on} from "./registry.js";
+
+/* What the coach changes is written down as it is made (engine/drift.js traced): what it said,
+   what was done, in the words of the message shown, and taken out again by its own Undo. */
+var MADE=null;
+function toast(m,undo,l,k){var M=MADE;if(M)M.did=m;
+  return sayToast(m,M&&undo?function(){undo();if(M.e){untrace(M.e);saveDB();}}:undo,l,k);}
+function made(id,say,fn){var M=MADE={};
+  try{M.e=traced(id,say,fn,function(){return M.did;});}finally{MADE=null;}
+  if(M.e)saveDB();}
 
 /* The meal plan's preferences as saved (diet, foods left out, style, likes). */
 function mealPrefs(){
@@ -203,13 +213,34 @@ function pcFix(id,opt){
     S.goals.kcal=L.to;S.goals.c=Math.max(0,Math.round(num(S.goals.c)+L.by/4));rebase("food");saveDB();render();
     toast(t("Daily target now {k} kcal.").replace("{k}",fmtN(L.to))+" "+L.give+".",function(){S.goals=gR;if(bR)S.coachBase=bR;if(pw0)S.profile.paceAt=pw0;else delete S.profile.paceAt;saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
+  if(act==="moveday"){openSheet("planschedule");return;}
+  /* A lift that keeps hurting (engine/watch.js): out of every day it is in, for the one that
+     trains the same another way, and kept off later plans until it is taken off the list. */
+  if(act==="painswap"){var pq=split();if(!pq)return;
+    var dq=JSON.parse(JSON.stringify(pq.days)),sk=(S.skip||[]).slice(),mq=JSON.parse(JSON.stringify(pq.meta||null)),bq=JSON.parse(JSON.stringify(S.coachBase||null)),hurt=f.fix.name,to=f.fix.with;
+    pq.days.forEach(function(d){var has=d.ex.some(function(e){return e.name===to;});
+      d.ex=d.ex.filter(function(e){if(e.name!==hurt)return true;if(!to||has)return false;e.name=to;delete e.exId;delete e.muscle;return true;});
+      d.ex.forEach(function(e){if(e.grp&&d.ex.filter(function(x){return x.grp===e.grp;}).length<2)delete e.grp;});});
+    if(sk.indexOf(hurt)<0)S.skip=sk.concat([hurt]);noteSetup();rebase("train");saveDB();render();
+    toast(to?t("{y} instead of {x}, and {x} stays off your plans.").replace("{y}",exName(to)).split("{x}").join(exName(hurt)):t("{x} is off your plans for now.").replace("{x}",exName(hurt)),
+      function(){pq.days=dq;S.skip=sk;if(mq)pq.meta=mq;else delete pq.meta;if(bq)S.coachBase=bq;saveDB();render();});return;}
+  /* Workouts that run over: the pace they really take is kept (profile.pace), the week cut to it. */
+  if(act==="pace"){var pt=split();if(!pt)return;
+    var dT=JSON.parse(JSON.stringify(pt.days)),p0=S.profile.pace,bT=JSON.parse(JSON.stringify(S.coachBase||null));
+    S.profile.pace=f.fix.pace;var cut=fitToTime(pt,S.profile);rebase("train");saveDB();render();
+    toast((cut.sets?t("{n} sets fewer over the week.").replace("{n}",cut.sets):t("No sets had to go."))+(cut.paired?" "+t("Some lifts are done in pairs now."):""),
+      function(){pt.days=dT;if(p0)S.profile.pace=p0;else delete S.profile.pace;if(bT)S.coachBase=bT;saveDB();render();});return;}
+  if(act==="lighter"){var d0=JSON.parse(JSON.stringify(S.deload||null)),b0=S.block?JSON.parse(JSON.stringify(S.block)):null;
+    var dz=S.deload=S.deload||{};dz.until=addDaysISO(today(),6);dz.last=today();delete dz.snooze;if(S.block)restartAfter(dz.until);saveDB();render();
+    toast(t("Lighter week on. Your next workouts have fewer sets and lighter suggestions."),function(){if(d0)S.deload=d0;else delete S.deload;if(b0)S.block=b0;saveDB();render();});return;}
   /* A fix the coach tried (engine/solve.js), or the week adapted to answers that moved on:
      the answers and the week change together, and so does Undo. */
-  if(act==="solve"||act==="adapt"){
+  if(act==="solve"||act==="adapt"||act==="levelup"){
     var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss"],
       was=JSON.parse(JSON.stringify(K.reduce(function(o,k){o[k]=S[k]===undefined?null:S[k];return o;},{})));
-    var did=act==="solve"?applySolution(opt||f.fix.opt):adaptWeek();if(!did)return;
-    var say=act==="adapt"?t("Your week fits your answers again."):optionSays(did)+". "+t(did.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it.");
+    if(act==="levelup"){noteSetup();S.profile.level=f.fix.level;}
+    var did=act==="solve"?applySolution(opt||f.fix.opt):adaptWeek();if(!did&&act!=="levelup")return;
+    var say=act==="levelup"?t(did?"Your week is rebuilt a step up. Your weights carry on from here.":"Your level is changed. Your own program stays as it is."):act==="adapt"?t("Your week fits your answers again."):optionSays(did)+". "+t(did.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it.");
     if(act==="solve"&&!did.all){var rest=checkPlans().filter(function(x){return x.id===id;})[0];if(rest){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[id]=JSON.stringify(rest.sig);}}
     saveDB();render();
     toast(say,function(){K.forEach(function(k){if(was[k]===null&&k!=="gear")delete S[k];else S[k]=was[k];});saveDB();render();});return;}
@@ -257,7 +288,7 @@ function ckApply(kind){
     buildPlan();msg=t("A {n}-day week is built for you. It is on the Training page.").replace("{n}",x.to);}
   else if(kind==="kcal"){
     /* The step comes off or goes on carbohydrate; protein and fat stay. */
-    S.goals.kcal=x.to;S.goals.c=Math.max(0,Math.round(num(S.goals.c)+x.by/4));
+    S.goals.kcal=x.to;S.goals.c=Math.max(0,Math.round(num(S.goals.c)+x.by/4));S.profile.paceAt=today();
     msg=t("Daily target now {k} kcal.").replace("{k}",fmtN(x.to));}
   else if(kind==="deload"){
     var dl=S.deload=S.deload||{};dl.until=addDaysISO(today(),6);dl.last=today();delete dl.snooze;
@@ -466,9 +497,9 @@ function register(){
     a.step=nextStep(a,-1);slideAs(-1);return;});
   on(function(D){return D.assplit&&V.asd;},function(D){V.asd.split=D.assplit;render();return;});
   key("setuse",function(D){setUse(D.setuse);return;});
-  key("asuse",function(){useAssessment();return;});
-  key("ckdo",function(D){ckApply(D.ckdo);return;});
-  key("modo",function(D){moApply(D.modo);return;});
+  key("asuse",function(){made("assess",t("Your answers"),useAssessment);return;});
+  key("ckdo",function(D){made("checkin:"+D.ckdo,t("Your weekly check-in"),function(){ckApply(D.ckdo);});return;});
+  key("modo",function(D){made("monthly:"+D.modo,t("Your monthly review"),function(){moApply(D.modo);});return;});
   key("mook",function(){var m=lastMonth(today()),before=S.moDone;S.moDone=m;saveDB();render();
     toast(t("Done for the month."),function(){if(before)S.moDone=before;else delete S.moDone;saveDB();render();});return;});
   /* The stress follow-up (views/coach.js stressCard): what they say now is kept; when it
@@ -514,7 +545,7 @@ function register(){
     var c=D.pcopen&&D.pcopen!=="1"&&document.querySelector('#app [data-k="pc:'+D.pcopen+'"]');if(c)c.scrollIntoView({block:"center"});return;});
   /* Coach AI's advice: the most important thing, or all of it. */
   key("advall",function(D){V.advall=D.advall==="1";render();return;});
-  key("pcfix",function(D){pcFix(D.pcfix,D.opt);return;});
+  key("pcfix",function(D){var f=checkPlans().filter(function(x){return x.id===D.pcfix;})[0];if(f)made(f.id,f.title,function(){pcFix(D.pcfix,D.opt);});return;});
   key("pckeep",function(D){var fk=checkPlans().filter(function(x){return x.id===D.pckeep;})[0];
     /* A change made by hand, kept: it becomes the plan the coach measures from. */
     if(fk&&/^drift-/.test(fk.id)){var bk=JSON.parse(JSON.stringify(S.coachBase||null));rebase(fk.id==="drift-train"?"train":"food");saveDB();render();
@@ -524,7 +555,7 @@ function register(){
     if(fk){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
       toast(t("Kept as it is."),function(){delete S.pcDismiss[fk.id];saveDB();render();});}return;});
   key("pcreset",function(){S.pcDismiss={};S.coachDismiss={};saveDB();render();return;});
-  key("cofix",function(D){coachFix(D.cofix);return;});
+  key("cofix",function(D){var c=coachNow().filter(function(x){return x.id===D.cofix;})[0],w=c&&words(c);made("coach:"+(c?c.kind:""),w?w[0]:"",function(){coachFix(D.cofix);});return;});
   /* Ask the coach (js/ui/views/chat.js): open the conversation, ask a suggestion or what
      was typed, clear it with Undo. */
   /* "Ask me anything" opens it ready to type: the field takes focus inside the tap, which

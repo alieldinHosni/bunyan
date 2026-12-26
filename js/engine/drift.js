@@ -19,7 +19,7 @@ import {eatGoalOf, goalOf} from "../data/goals.js";
 import {exName} from "../i18n/exnames.js";
 import {t, tm} from "../i18n/dict.js";
 import {S, split} from "../state.js";
-import {num} from "../util.js";
+import {num, today} from "../util.js";
 import {rangeFor, JUDGED, weeklySets} from "./volume.js";
 import {ceilingFor, statusOf} from "../coach/landmarks.js";
 import {kcalFloor, lastWeight, proteinTarget, tdee} from "./formulas.js";
@@ -108,4 +108,45 @@ function workoutDrift(){
         found={kind:"skip",day:d.name,name:e.name,n:sk,of:ss.length,cost:cost};}});});
   return found;}
 
-export {foodDrift, rebase, trainDrift, workoutDrift};
+/* ---- what the coach changed, and what came of it ----------------------------------------
+   Owner, 26 Dec: "traceability after creation, throughout the user's present and any future
+   interaction". Every change made from the coach's advice is written down as it is made: the day,
+   what it said, and where the thing it was meant to move stood then. Two weeks on, the record says
+   where it stands now, from the log alone; it claims no more than that ("since then", never
+   "because"). S.coachLog [{at, id, say, was:{…}, h}], the newest last, KEEP_LOG at most. */
+var KEEP_LOG=80,LOOK=14;
+function state(){return JSON.stringify([S.goals,(S.programs||[]).map(function(p){return [p.id,p.days];}),S.activeProgram,(S.deload||{}).until||"",(S.profile||{}).days||0,(S.profile||{}).goalEta||"",(S.profile||{}).goal,(S.profile||{}).level,(S.profile||{}).pace||0,(S.profile||{}).cardio||0]);}
+function hash(x){var h=7;for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))%2147483647;return h;}
+function sinceDay(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+/* Kilograms a week over the weigh-ins between two days; null under four of them or ten days. */
+function rateIn(a,b){
+  var l=(S.body||[]).filter(function(x){return num(x.weight)>0&&x.date>=a&&x.date<=b;});if(l.length<4)return null;
+  var X=l.map(function(x){return Date.parse(x.date)/864e5;}),n=l.length,mx=X.reduce(function(p,c){return p+c;},0)/n,my=l.reduce(function(p,c){return p+num(c.weight);},0)/n,u=0,d=0;
+  if(Math.max.apply(null,X)-Math.min.apply(null,X)<10)return null;
+  l.forEach(function(x,i){u+=(X[i]-mx)*(num(x.weight)-my);d+=(X[i]-mx)*(X[i]-mx);});return Math.round(u/d*70)/10;}
+/* fn makes the change; if it made one, it is kept with what it was for, and handed back. did()
+   is what was done, in the words the person was shown. */
+function traced(id,say,fn,did){
+  var h0=hash(state()),k0=num((S.goals||{}).kcal),now=today();fn();
+  var h1=hash(state());if(h0===h1)return null;
+  var e={at:now,id:String(id),say:String(say||"").slice(0,160),did:String(did&&did()||"").slice(0,200),h:h0,
+    was:{rate:rateIn(sinceDay(now,-21),now),kcal:k0,to:num((S.goals||{}).kcal)}};
+  S.coachLog=coachLog().concat([e]).slice(-KEEP_LOG);return e;}
+function untrace(e){S.coachLog=(S.coachLog||[]).filter(function(x){return !(x===e||x.at===e.at&&x.id===e.id&&x.h===e.h);});if(!S.coachLog.length)delete S.coachLog;}
+/* The newest one taken back (its Undo): everything stands as it did before it. */
+function coachLog(){
+  var l=(S.coachLog||[]).slice(),z=l[l.length-1];if(z&&z.h===hash(state()))l.pop();
+  return l;}
+/* What the log says since: null while it is too soon. */
+function outcomeOf(e){
+  var now=today(),day=sinceDay(e.at,LOOK);if(now<day)return {wait:day};
+  var end=sinceDay(e.at,42)<now?sinceDay(e.at,42):now,out={},w=e.was||{};
+  if(w.to&&w.kcal!==w.to||/kcal|loss|road|learned|goal/.test(e.id)){var r=rateIn(sinceDay(e.at,3),end);if(r!=null){out.rate=r;out.rate0=w.rate;}}
+  var ss=(S.sessions||[]).filter(function(s){return s.date>e.at&&s.date<=end&&(s.entries||[]).some(function(x){return !isActivity(x.name)&&(x.sets||[]).length;});});
+  if(!out.rate&&out.rate!==0||/^(pain|overrun|miss-day|level|setup|vol|checkin:(days|balance|deload))/.test(e.id)){
+    out.done=ss.length;out.weeks=Math.max(1,Math.round((Date.parse(end)-Date.parse(e.at))/6048e5));
+    if(/^pain/.test(e.id))out.pain=ss.filter(function(s){return s.entries.some(function(x){return x.pain;});}).length;
+    if(/^overrun/.test(e.id)){var m=ss.map(function(s){return num(s.activeMs)/6e4;}).filter(Boolean);if(m.length)out.mins=Math.round(m.reduce(function(a,b){return a+b;},0)/m.length);}}
+  return out;}
+
+export {coachLog, outcomeOf, traced, untrace, foodDrift, rebase, trainDrift, workoutDrift};

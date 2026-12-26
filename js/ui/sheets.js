@@ -23,7 +23,8 @@ import {dayCover, exHay, programOptions, scheduleEditor} from "./views/train.js"
 import {dayPicsOf} from "../data/gearart.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
-import {familiar, avoids, limitsOf} from "../engine/plan.js";
+import {familiar, avoids, limitsOf, whyIn} from "../engine/plan.js";
+import {coachLog, outcomeOf} from "../engine/drift.js";
 import {addDays, pinnedOn} from "../engine/schedule.js";
 import {stageFor, zonesFor} from "../engine/zones.js";
 import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, isActivity, outdoorOf} from "../data/activities.js";
@@ -56,6 +57,17 @@ import {fig3dHtml, hasMannequin} from "./fig3d.js";
    side. The steps are the plan's own: a set, a rep, fifteen seconds of rest. */
 /* What is searched for: the library's own English name, which is what videos are titled by,
    inside a phrase in the app's language. */
+/* What came of one change of the coach's, in words. Never "because": the log shows what
+   happened after it, not why. */
+function sinceSays(e){
+  var o=outcomeOf(e),f=function(x,v){x=t(x);Object.keys(v).forEach(function(k){x=x.split("{"+k+"}").join(v[k]);});return x;},out=[];
+  if(o.wait)return f("I look at what came of it from {d}.",{d:pretty(o.wait)});
+  if(o.rate!=null)out.push(Math.abs(o.rate)<0.05?t("Your weight has held steady since."):f(o.rate>0?"Your weight went up about {k} a week since.":"Your weight went down about {k} a week since.",{k:fmtW(Math.abs(o.rate))}));
+  if(o.done!=null)out.push(f(o.done===1?"1 workout in the {w} weeks after it.":"{n} workouts in the {w} weeks after it.",{n:o.done,w:o.weeks}));
+  if(o.pain!=null&&o.done)out.push(o.pain?f("Pain flagged in {n} of them.",{n:o.pain}):t("No pain flagged in them."));
+  if(o.mins)out.push(f("About {n} minutes each.",{n:o.mins}));
+  return out.join(" ")||t("Not enough logged since to say.");}
+
 function ytSearch(n){var q=String(n).replace(/\s+-\s+/g," ").trim();
   return "https://www.youtube.com/results?search_query="+encodeURIComponent(S.prefs.lang==="ar"?"طريقة أداء تمرين "+q:"how to "+q+" instructions");}
 function exStep(k,label,v,unit){
@@ -565,6 +577,9 @@ function vSheet(){
     +'<p>'+esc(t("Everything the coach says comes from your own log, your plan and your targets. Nothing changes until you tap."))+'</p>'
     +'<p>'+esc(t("Ranges and targets here are starting points from the research, not rules. How you feel, recover and progress over a few weeks says more."))+'</p>'
     +'<p>'+esc(t("Advice you set aside stays away until the numbers behind it change."))+'</p></div>';
+  /* What the coach changed, the newest first, and what the log says since (engine/drift.js). */
+  else if(V.sheet==="coachlog")b='<h2>'+esc(t("What the coach changed"))+'</h2><ol class="clog">'+coachLog().reverse().map(function(e){
+    return '<li><span class="clog-d">'+esc(pretty(e.at))+'</span><b>'+esc(e.say)+'</b>'+(e.did?'<p>'+esc(e.did)+'</p>':'')+'<p class="clog-o">'+esc(sinceSays(e))+'</p></li>';}).join("")+'</ol>';
   /* A food of the plan under review: amount, swap, remove (views/food.js vPlanFood). */
   else if(V.sheet==="pfood")b=vPlanFood();
   else if(V.sheet==="pimport")b=vImportSheet();
@@ -946,6 +961,9 @@ function vSheet(){
      +'<h2>'+esc(exName(nD))+'</h2>';
     var subD=[t(pD),exVariant(nD)?esc(exVariant(nD)):""].filter(Boolean).join(" \u00b7 ");
     b+='<p class="tiny">'+subD+'</p>';
+    /* Why the coach picked it, where a rule of its own did (engine/build.js whyFor). */
+    var whD=whyIn(nD);
+    if(whD)b+='<p class="exd-why">'+esc(t(whD[0]).replace("{m}",whD[1].m?tm(whD[1].m):""))+'</p>';
     /* During the workout: how many to leave in reserve and the tempo, a tap from their
        meaning. They are here, behind the drawing, not on the page being worked from. */
     var liveD=S.active&&S.active.entries[V.logIdx],plD=liveD&&liveD.name===nD&&liveD.planned||{},tpD=plD.tempo&&String(plD.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/);

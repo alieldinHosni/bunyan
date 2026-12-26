@@ -18,6 +18,8 @@ import {dayNo} from "../coach/util.js";
 import {LANDMARKS} from "../coach/landmarks.js";
 import {weeklySets} from "./volume.js";
 import {lightOnPurpose} from "./stress.js";
+import {usesFood} from "./feat.js";
+import {eatGoalOf, goalOf} from "../data/goals.js";
 
 var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity,load:loadOf};
 /* A cheap fingerprint of the log, so an edited workout (a set, a weight, a date) is
@@ -61,15 +63,17 @@ function programFacts(){
 
 /* Every insight, before the ones set aside are left out: the head (js/engine/head.js)
    reads these, so it can say why one is not shown. */
+/* Eating under maintenance because the goal asks for it. */
+function cutting(){return usesFood()&&goalOf(eatGoalOf(S.profile)).kcal<0;}
 function coachAll(){
   var ss=S.sessions||[],pf=programFacts();
   /* The library loads after the first render; until it has, muscles are guesses, so
      the answer is worked out again once it is in. */
   var light=lightOnPurpose(S.profile);
-  var k=[!!EXDB,today(),logSig(ss),pf.id,progSig(split()),light].join("|");
+  var k=[!!EXDB,today(),logSig(ss),pf.id,progSig(split()),light,cutting()].join("|");
   if(MEMO.k===k)return MEMO.v;
   var v=[];
-  try{v=insights(ss,INFO,{today:today(),mains:pf.mains,ranges:pf.ranges,planned:pf.planned});}
+  try{v=insights(ss,INFO,{today:today(),mains:pf.mains,ranges:pf.ranges,planned:pf.planned,cutting:cutting()});}
   catch(e){v=[];}
   /* A week kept light on purpose (js/engine/stress.js) is not "under its minimum". */
   if(light)v=v.filter(function(x){return x.kind!=="under";});

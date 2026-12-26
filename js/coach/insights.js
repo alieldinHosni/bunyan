@@ -16,7 +16,7 @@
      under     a muscle in the program logged below its minimum volume    pri 1
      weak      a lift well out of proportion with the others              pri 1
 
-   opts: today, mains (the program's main lifts), ranges ({name:{lo,hi}}), planned
+   opts: today, cutting (in a calorie deficit on purpose), mains (the program's main lifts), ranges ({name:{lo,hi}}), planned
    (muscles the program trains), dismissed ({id: date until which it stays quiet}).
    A dismissed insight stays quiet until that date, so declining one is respected
    and it is not raised again at the next session. */
@@ -42,7 +42,8 @@ function insights(sessions,info,opts){
     var tr=e1rmTrend(log,n,info,{today:today});
     if(tr.direction==="falling"&&tr.fallingWeeks>=2)
       out.push({id:"falling:"+n,kind:"falling",pri:3,name:n,peak:tr.peak,latest:tr.latest,weeks:tr.fallingWeeks});
-    else if(tr.direction==="flat"&&tr.flatWeeks>=3)
+    /* Holding strength while eating under maintenance is the plan working, not a stall. */
+    else if(!opts.cutting&&tr.direction==="flat"&&tr.flatWeeks>=3)
       out.push({id:"stall:"+n,kind:"stall",pri:2,name:n,best:tr.peak,weeks:tr.flatWeeks});
     var rg=ranges[n];
     if(rg){var adv=progressionAdvice(log,n,rg,info);

@@ -52,6 +52,7 @@
    @property {number}   backupSnooze   ms; no reminder before then
    @property {boolean}  onboarded
    @property {string=}  setupLater     not set up: the Today card's assessment line set aside until this date
+   @property {Object[]=} coachLog      each change made from the coach's advice: {at, id, say, was, h} (js/engine/drift.js)
    Also kept, each optional and read where it is written: coachDismiss and pcDismiss
    (id → date a card was set aside until), barcodes (code → food), wdOffered, phaseSeen (the phase whose
    note on My program was put away).
@@ -61,6 +62,7 @@
    @property {"m"|"f"} sex  @property {number} activity  1.2–1.9
    @property {string} goal  a key of js/data/goals.js
    @property {"conservative"|"standard"|"aggressive"} prog  how fast weight goes up
+   @property {number=} pace  how long their workouts take beside what was reckoned, 1 to 1.6
    @property {"new"|"some"|"experienced"|"advanced"} level  @property {number} days  a week
    @property {string[]=} limits  sore areas: knee, back, shoulder, wrist, ankle
    @property {string=} photo  the profile picture, a JPEG data URL of about 256 px a
