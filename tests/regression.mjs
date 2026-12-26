@@ -3296,7 +3296,8 @@ await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman a
   await page.tap('.asfchips [data-asfm="Core"]');await pause(page,200);eq((await on()).includes("Core"),true,"and Core beside it");
   await go("m","focus");await pause(page,300);eq(await page.$$eval('.asfchips [data-asm="focus|Core.pf"]',a=>a.length),0,"a man finds it under the parts");eq((await fig())[0],"m","and has his own figure back");
   await go("f","sex");await pause(page,300);await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"women","a woman: her own questions next");
-  await page.tap('[data-asm="conds|pregnancy_late"]');await pause(page,200);await page.tap('[data-asm="conds|postpartum"]');await pause(page,200);
+  await page.tap('[data-asm="conds|pregnancy_early"]');await pause(page,200);
+  await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"preg","expecting: the due date");await page.tap("[data-asnext]");await pause(page,300);eq(await page.textContent("#as_err"),"Pick the date to go on.","asked for");await page.tap("[data-asback]");await pause(page,500);await page.tap('[data-asm="conds|postpartum"]');await pause(page,200);
   eq(await page.evaluate(async()=>(await import("/js/ui/view.js")).V.asd.conds),["postpartum"],"expecting or had the baby, not both");
   await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"birth","then about the birth");
   await page.tap("[data-asnext]");await pause(page,300);eq([await at(),await page.textContent("#as_err")],["birth","Pick the date to go on."],"the date is needed");
@@ -3315,6 +3316,7 @@ await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman a
     return [st.S.profile.birth.signs,D.every(d=>d.ex.some(e=>/Pelvic Floor/.test(e.name))),D.flatMap(d=>d.ex).filter(e=>P.avoids(e.name,["strain"])).map(e=>e.name)];}),[["leak"],true,[]],"kept, the squeezes each day, nothing that strains");
   const say=q=>page.evaluate(async q=>{const C=await import("/js/ui/views/chat.js");const m=C.ask(q);return [m.id,m.faq||m.safety||""];},q);
   eq([await say("postpartum workout"),await say("how to do kegels"),await say("can i lose weight while breastfeeding"),await say("i am pregnant can i train"),(await say("i am pregnant and diabetic, what medicine"))[0],await say("bleeding after birth when I train")],[["faq","afterbirth"],["faq","pelvicfloor"],["faq","breastfeeding"],["faq","pregnanttrain"],"scope",["safety","stop"]],"answered; the doctor's stay the doctor's; bleeding is urgent");
+  eq([(await say("i am pregnant with placenta previa can i train"))[0],(await say("exercise after c section my wound is oozing"))[0],await say("i am pregnant and having contractions can i exercise")],["scope","scope",["safety","stop"]],"a warning sign in the question is never answered with training");
   await page.evaluate(async()=>{const b=document.createElement("button");b.dataset.exdetail="Slow Pelvic Floor Squeeze";document.body.appendChild(b);b.click();b.remove();});await pause(page,500);
   eq(await page.$$eval("#sheet .exd-musc-t b",a=>a.map(e=>e.textContent)),["Pelvic floor"],"its muscle by name");
 });

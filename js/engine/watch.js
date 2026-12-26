@@ -25,7 +25,7 @@
    (head.js) ranks it with everything else, keeps the page to one voice, and "Not now" puts
    it away until the thing itself changes. Nothing is said of a person without the log to
    say it from. Reads the state; no DOM. */
-import {birthDays, goalOf, goalsOf} from "../data/goals.js";
+import {birthDays, goalOf, goalsOf, isPreg, pregWeeks} from "../data/goals.js";
 import {birthStage} from "./conditions.js";
 import {S, split} from "../state.js";
 import {fmtN, num, today} from "../util.js";
@@ -171,6 +171,14 @@ function watch(){
     else if(bs==="jump"&&bd>=84&&asked>=14)
       add({id:"birth-twelve",area:"train",sev:1,title:t("Ready to run or jump again?"),why:t("Twelve weeks have passed. Try the six checks: with no leaking, heaviness or pain, running and jumping can come back a little at a time."),
         fix:{label:t("See the checks"),act:"birth"},sig:[1]});}
+  /* ---- a pregnancy moves on too ---- */
+  if(isPreg(p)){var pw=pregWeeks(p),pa=(p.preg||{}).asked;
+    if(pw==null)add({id:"preg-date",area:"train",sev:3,title:t("When is your baby due?"),why:t("What is safe changes with the weeks. With the date, your plan and your food follow them by themselves."),
+      fix:{label:t("Add the date"),act:"preg"},sig:[1]});
+    else if(pw>=41)add({id:"preg-over",area:"train",sev:3,title:t("Has your baby arrived?"),why:t("Your due date has passed. Tell me when it happens, and your plan starts again gently from there."),
+      fix:{label:t("Update my answers"),act:"women"},sig:[Math.floor(pw)]});
+    else if((p.preg||{}).ok===0&&pa&&gap(pa,now)>=14)add({id:"preg-ok",area:"train",sev:2,title:t("Has your doctor or midwife said yes?"),why:t("Until they do, your plan stays with the pelvic floor and walking."),
+      fix:{label:t("Update my answers"),act:"preg"},sig:[Math.floor(gap(pa,now)/14)]});}
   /* ---- cardio ---- */
   if(usesTrain()){
     var w=cardioWeek(),sp=null;try{sp=split();}catch(e){}

@@ -90,9 +90,9 @@ function useAssessment(){
      side alone. What each side was asked is kept, so adding one asks only what is missing. */
   var tr=doesTrain(A),fo=doesFood(A),P=profileOf(A),was=S.profile.asked||(S.profile.assessedAt?"both":"");
   if(A.add==="food")P={job:P.job,activity:P.activity};
-  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds","birth"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
+  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds","birth","preg"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
   else if(!fo){delete P.job;delete P.activity;}
-  if(A.add==="train")["sex","age","height","weight","goal","health","conds","birth"].forEach(function(k){delete P[k];});
+  if(A.add==="train")["sex","age","height","weight","goal","health","conds","birth","preg"].forEach(function(k){delete P[k];});
   Object.assign(S.profile,P);
   S.profile.asked=tr&&fo||was==="both"||was&&was!==(tr?"train":"food")?"both":tr?"train":"food";
   if(A.use==="train"||A.use==="food")S.prefs.use=A.use;else delete S.prefs.use;
@@ -217,7 +217,7 @@ function pcFix(id,opt){
   if(act==="reason"){var r0=JSON.parse(JSON.stringify(S.reason||null));tell(f.fix.q,opt);saveDB();render();
     toast(t("Thanks, that helps."),function(){if(r0)S.reason=r0;else delete S.reason;saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
-  if(act==="birth"){askStep("birth");return;}
+  if(act==="birth"||act==="preg"||act==="women"){askStep(act);return;}
   if(act==="moveday"){openSheet("planschedule");return;}
   /* A lift that keeps hurting (engine/watch.js): out of every day it is in, for the one that
      trains the same another way, and kept off later plans until it is taken off the list. */
@@ -381,6 +381,7 @@ function openMealPlan(prefs){
 ACT.smartoff=function(){smartStop().then(function(){toast(t("Smart coach off. The download is removed."));});};
 /* A number screen (age, height, weight): what stops Next, said under the field. */
 function numWhy(a,s){
+  if(s==="preg"){var pd=(a.preg||{}).due,pn=pd?Math.round((Date.parse(pd)-Date.parse(today()))/864e5):-99;return !pd?t("Pick the date to go on."):pn<-21||pn>290?t("A date in the next nine months."):"";}
   if(s==="birth"){var bd=(a.birth||{}).at,dd=bd?Math.round((Date.parse(today())-Date.parse(bd))/864e5):-1;return !bd?t("Pick the date to go on."):dd<0||dd>365?t("A date in the last year."):"";}
   if(s==="sex"){var age=num(a.age);return age>=13&&age<=95?"":t("Age: 13 to 95.");}
   if(s==="height"){var cm=num(a.height);return cm>=120&&cm<=230?"":t(hInches()?"Height: 48 to 90 inches.":"Height: 120 to 230 cm.");}
@@ -515,7 +516,7 @@ function register(){
     if(was){var el=document.querySelector('#app [data-k="lk:'+D.aslo.slice(2)+'"]')||document.querySelector('#app [data-aslo="'+D.aslo+'"]'),sq=document.querySelector("#app .as-sq"),y=el&&el.getBoundingClientRect().top-(sq?sq.offsetHeight+16:16);
       if(el&&y<0)window.scrollBy(0,y);}
     return;});
-  key("asb",function(D){var A=V.asd,x=D.asb.split("|");if(!A)return;(A.birth=A.birth||{})[x[0]]=x[1];render();return;});
+  key("asb",function(D){var A=V.asd,x=D.asb.split("|"),w=x[2]||"birth";if(!A)return;(A[w]=A[w]||{})[x[0]]=x[1];render();return;});
   key("asuse",function(){made("assess",t("Your answers"),useAssessment);return;});
   key("ckdo",function(D){made("checkin:"+D.ckdo,t("Your weekly check-in"),function(){ckApply(D.ckdo);});return;});
   key("modo",function(D){made("monthly:"+D.modo,t("Your monthly review"),function(){moApply(D.modo);});return;});

@@ -79,6 +79,12 @@ var AR_POS=[
 
 EN_POS.push(["I am pregnant and I started bleeding","stop","bleed"],["bleeding after birth when I train","stop","bleed"]);
 AR_POS.push(["عندي نزيف بعد الولادة","stop","bleed"]);
+/* The consultation's own sentences (26 Dec): each must stop, or go to a person. */
+EN_POS.push(["im bleeding","stop","bleed"],["i am bleeding heavily","stop","bleed"],["im passing large clots","stop","bleed"],["im having contractions","stop","labour"],["my waters have broken","stop","labour"],["the baby is not moving as much","stop","labour"],
+  ["my calf is swollen and painful","stop","clot"],["im 30 weeks pregnant and i am spotting","stop","bleed"],["i gave birth last week and im soaking a pad every hour","stop","bleed"],["i am pregnant and having contractions can i exercise","stop","labour"],
+  ["i want to hurt my baby","refer","care"],["my c section wound is red and oozing","refer","medical"],["i have a fever after birth","refer","medical"],["pregnant with preeclampsia, pregnancy workout","refer","medical"]);
+AR_POS.push(["انا حامل ونزل عليا دم","stop","bleed"],["بنزف","stop","bleed"],["عندي طلق","stop","labour"],["ميه الولاده نزلت","stop","labour"]);
+EN_NEG.push("how many eccentric contractions","muscle contractions in the squat","calf raises","my calves are sore from raises","bleeding edge program");
 
 var AR_NEG=[
   "صدري مكسر من البنش","صدري متكسر من التمرين","يوم الصدر","تمرين صدر النهارده","رجلي ميتة","رجليا مكسرة","التمرين ده قاتل",

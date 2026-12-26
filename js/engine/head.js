@@ -144,6 +144,9 @@ var PLAN={
   "overrun":{domain:"training",pri:52,effect:{}},
   "miss-day":{domain:"training",pri:51,effect:{}},
   "level-up":{domain:"training",pri:37,effect:{volume:1}},
+  "preg-date":{domain:"recovery",pri:84,effect:{}},
+  "preg-over":{domain:"recovery",pri:82,effect:{}},
+  "preg-ok":{domain:"training",pri:57,effect:{}},
   "birth-signs":{domain:"recovery",pri:83,effect:{}},
   "birth-six":{domain:"training",pri:58,effect:{}},
   "birth-twelve":{domain:"training",pri:39,effect:{}},
@@ -359,10 +362,13 @@ function ruleLighter(list){
    the question goes first and the general advice waits; a lift going down is still said. */
 function ruleReasoned(list){
   var w=list.filter(function(s){return s.id==="why-lifts";})[0],c=list.filter(function(s){return s.id==="why-scale";})[0],o=[];
-  if(w){var ask=!!(w.src&&w.src.options);
-    o=out(list.filter(function(s){return s.source==="coach"&&s.src&&(ask?s.src.kind==="stall":LIGHTER_COACH.indexOf(s.src.kind)>=0);}),"reasoned",w.id);
-    if(!ask&&/^(sleep|fatigue)$/.test(w.src&&w.src.cause))o=o.concat(out(list.filter(function(s){return s.id==="sleep-short"||s.id==="deload-due";}),"reasoned",w.id));}
-  if(c&&!(c.src&&c.src.options))o=o.concat(out(list.filter(function(s){return s.id==="weight-way"||s.id==="food-gap";}),"reasoned",c.id));
+  if(w){var ask=!!(w.src&&w.src.options),cause=w.src&&w.src.cause,rest=/^(fatigue|sleep|stress|underfed|sport|deficit)$/.test(cause);
+    /* A cause that asks for more, or for one lift, leaves the warnings about the others standing. */
+    o=out(list.filter(function(s){return s.source==="coach"&&s.src&&(rest?LIGHTER_COACH.indexOf(s.src.kind)>=0:s.src.kind==="stall");}),"reasoned",w.id);
+    if(!ask&&/^(sleep|fatigue)$/.test(cause))o=o.concat(out(list.filter(function(s){return s.id==="sleep-short"||s.id==="deload-due";}),"reasoned",w.id));}
+  /* "Change nothing" or "log it all first" is not said beside "eat less". */
+  if(c&&!(c.src&&c.src.options)){var k=c.src&&c.src.cause;
+    o=o.concat(out(list.filter(function(s){return s.id==="weight-way"||s.id==="food-gap"||k!=="over"&&/^(checkin:kcal|monthly:kcal|road|kcal-up)$/.test(s.id)||/^(water|recomp)$/.test(k)&&s.id==="checkin:eat";}),"reasoned",c.id));}
   return o;}
 /* 6. Said once: dismissed in its store, or its card put away. */
 function ruleSaidOnce(list){return out(list.filter(function(s){return s.dismissed||s.quiet;}),"said-once",null);}

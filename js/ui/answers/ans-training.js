@@ -248,6 +248,7 @@ function aPlateau(a,q){
   var rz=null;try{rz=whyLifts(name);}catch(e){rz=null;}
   if(rz&&rz.pain){p(a,t("It hurts, and that comes first. Leave it out for now, and see a physiotherapist or your doctor if it stays."));return a;}
   if(rz&&rz.top)return aReason(a,rz);
+  if(rz&&rz.rising){p(a,fill(t("{x} is still going up: it is not stuck."),{x:nm}));return a;}
   var why=[],fix="";
   var perWk=ss.length/6;
   if(perWk<1.5){why.push(t("You train it about once a week. Twice is the most reliable way to keep a lift moving."));fix=fix||"freq";}
