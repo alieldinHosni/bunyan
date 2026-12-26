@@ -485,7 +485,7 @@ await test("Calendar: done, planned and missed say the same in the week, the mon
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tcal=true;V.cal=0;(await import("/js/ui/render.js")).render();});await pause(page,600);
   const dot=async d=>page.evaluate(d=>{const e=document.querySelector('.wkr .dbday[data-dpick="'+d+'"]');return !e?"other month":(e.querySelector(".dbdot")||{className:""}).className;},d);
   for(const [d,w] of [[iso(4),"dbdot x"],[iso(3),"dbdot t"],[iso(7),""]]){const g=await dot(d);if(g!=="other month")eq(g,w,"month, "+d);}
-  await pickDay(page,iso(7));eq(await page.$eval(".thero2 .klabel",e=>e.textContent),"No session","before the program: not missed");
+  await pickDay(page,iso(7));eq(await page.$eval(".prest .pday-k",e=>e.textContent),"No session","before the program: not missed");
   await page.evaluate(()=>document.querySelector(".cal-hist").click());await pause(page,500);
   eq([await ev(page,"V.tab+V.phist"),await page.$$eval("[data-sessview]",a=>a.length>0||document.querySelector("h1").textContent==="History")],["progresstrue",true]);
 },{db:pastDb()});
@@ -8220,7 +8220,9 @@ await test("Chat history: the chat shows a day, the history thirty read-only day
 });
 await test("Coach chat in motion: a sent question flies to its place, the coach types, then the answer arrives; with Animations off, at once",async page=>{
   await openChat(page);
-  await page.fill('#chatq','how much protein do I need?');await page.tap('.cp-send');await pause(page,120);
+  await page.fill('#chatq','how much protein do I need?');await page.tap('.cp-send');
+  /* From when the question is on screen, not from the tap: a slow machine takes longer to draw it. */
+  await page.waitForSelector(".cp-b .chat-q",{state:"attached",timeout:5000});await pause(page,60);
   eq(await page.evaluate(()=>[!!document.querySelector(".chat-ghost"),getComputedStyle([...document.querySelectorAll(".cp-b .chat-q")].pop()).visibility]),[true,"hidden"],"in flight");
   eq(await page.evaluate(()=>!!document.querySelector(".chat-typing")),false,"no dots until the question has landed");
   await pause(page,450);
