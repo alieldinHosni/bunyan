@@ -30,7 +30,7 @@ function setupLeft(){
 function setupCard(){
   var s=setupLeft();if(!s)return "";
   var C=2*Math.PI*22,n=s.next;
-  return '<section class="ypc" data-k="ypc"><svg class="ypc-r" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><circle class="v" cx="26" cy="26" r="22" stroke-dasharray="'+(C*s.pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 26 26)"/></svg>'
+  return '<section class="pnl ypc" data-k="ypc"><svg class="ypc-r" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><circle class="v" cx="26" cy="26" r="22" stroke-dasharray="'+(C*s.pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 26 26)"/></svg>'
    +'<div><b>'+esc(t("Your profile is {n}% complete")).replace("{n}",'<span class="num">'+s.pct+'</span>')+'</b><p>'+esc(t(n[1]))+'. '+esc(t(n[2]))+'</p><button class="btn sm" '+n[3]+'>'+esc(t(n[4]))+'</button></div></section>';}
 
 /* ---- twelve weeks ------------------------------------------------------------------- */
@@ -49,7 +49,7 @@ function plain(h){return h.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();}
 function weeksCard(){
   var w=weeks(),k=KINDS.filter(function(x){return x[0]===V.ypk;})[0]?V.ypk:"mins",at=V.ypw!=null&&V.ypw>=0&&V.ypw<12?V.ypw:11,mx=Math.max.apply(null,w.map(function(x){return x[k];}))||1;
   var nm=function(i){return i===11?t("This week"):i===10?t("Last week"):t("Week of {d}").replace("{d}",shortd(w[i].d));};
-  return '<section class="ypw" data-k="ypw"><h2>'+esc(nm(at))+'</h2><p class="ypw-v" aria-live="polite">'+says(k,w[at][k])+'</p>'
+  return '<section class="pnl ypw" data-k="ypw"><h2>'+esc(nm(at))+'</h2><p class="ypw-v" aria-live="polite">'+says(k,w[at][k])+'</p>'
    +'<div class="ypw-b" dir="ltr">'+w.map(function(x,i){return '<button class="'+(i===at?'on':'')+(x[k]?'':' z')+'" data-ypw="'+i+'" aria-pressed="'+(i===at)+'" aria-label="'+esc(nm(i)+": "+plain(says(k,x[k])))+'"><span style="height:'+(x[k]?Math.max(6,Math.round(x[k]/mx*100)):0)+'%"></span></button>';}).join("")+'</div>'
    +'<div class="ypw-k" role="group">'+KINDS.map(function(x){return '<button class="pill'+(x[0]===k?' a':'')+'" data-ypk="'+x[0]+'" aria-pressed="'+(x[0]===k)+'">'+glyph(x[2])+'<span>'+esc(t(x[1]))+'</span></button>';}).join("")+'</div></section>';}
 
@@ -60,6 +60,12 @@ function remindDays(){
   return weekOrder().map(function(w,i){
     var d=week?pinnedAllOn(sp,addDays(ws,i))[0]:null,x=r[w];
     return {wd:w,name:d?planName(d.name):"",on:x?!!x.on:!!d,at:x&&/^\d\d:\d\d$/.test(x.at)?x.at:"18:30"};});}
+/* The days they are set for, by name; "" until they have been handed to the calendar, which
+   keeps all seven (handlers/profile.js remgo): a page that said so before would be guessing. */
+function remindSet(){
+  var r=(S.prefs||{}).remind||{},l=remindDays();
+  if(Object.keys(r).length<7)return "";
+  return l.filter(function(x){return x.on;}).map(function(x){return wdName(x.wd);}).join(S.prefs.lang==="ar"?"، ":", ");}
 function remindSheet(){
   var l=remindDays(),n=l.filter(function(x){return x.on;}).length;
   return '<h2>'+esc(t("Workout reminders"))+'</h2><p class="sub rem-s">'+esc(t("Pick the days and times. They go into your phone's calendar, which reminds you even when Bunyan is closed."))+'</p>'
@@ -81,4 +87,4 @@ function remindFile(mins){
       "SUMMARY:"+e(x.name||t("Workout")),"BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:PT0M","DESCRIPTION:"+e(t("Time for your workout")),"END:VALARM","END:VEVENT");});
   out.push("END:VCALENDAR");return out.join("\r\n")+"\r\n";}
 
-export {remindDays, remindFile, remindSheet, setupCard, setupLeft, weeksCard};
+export {remindDays, remindFile, remindSet, remindSheet, setupCard, setupLeft, weeksCard};

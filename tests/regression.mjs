@@ -4595,8 +4595,15 @@ await test("Profile: a summary page; every row opens its sheet; the backup row w
   const nm=await ev(page,"(Object.assign({},JSON.parse(localStorage.getItem('bunyan:profiles'))[0])).name");
   if(!nm||nm==="Me")eq(await page.$eval('.pid .pid-name',e=>e.textContent),"Add your name","the default name: an offer to set one");
   else eq(await page.$eval('.pid .pid-n',e=>e.textContent),nm,"the name");
+  const rem=()=>page.$eval('#app [data-sheet="set_remind"] .srow-s',e=>e.textContent);
+  eq(await rem(),"Not set yet","reminders are on this page (owner, 26 Dec), and claim nothing before they are in the calendar");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.remind={3:{on:true,at:"18:30"}};(await import("/js/ui/render.js")).render();});eq(await rem(),"Not set yet","a day chosen, not yet added");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,r={};for(let i=1;i<8;i++)r[i]={on:i===1||i===4,at:"18:30"};S.prefs.remind=r;(await import("/js/ui/render.js")).render();});
+  eq((await rem()).split(", ").sort(),["Mon","Thu"],"added: its days");
+  eq(await page.$$eval("#app .pnls>section",a=>a.every(e=>e.matches(".pnl")&&getComputedStyle(e).borderTopWidth==="1px")),true,"each subject on its panel");
   await page.tap('.dhead [data-pset]');await pause(page,400);
-  for(const s of ["set_you","set_training","set_app","set_units","set_lang","set_week","set_remind","set_profiles","set_data","about"])
+  eq([await page.$('#app [data-sheet="set_remind"]'),await page.$$eval("#app .pnls>.pnl .sg-h",a=>a.length)],[null,5],"in one place only; Settings' five groups, each on its panel");
+  for(const s of ["set_you","set_training","set_app","set_units","set_lang","set_week","set_profiles","set_data","about"])
     if(!(await page.$('#app [data-sheet="'+s+'"]')))throw new Error("no way to "+s);
   if(!(await page.$('#app [data-sheet="set_data"] .gtile.warn')))throw new Error("never backed up, and no warning");
   await page.tap('#app [data-sheet="about"]');await pause(page);
@@ -5557,7 +5564,7 @@ await test("Profile (owner, 9 Nov review): one door to You, weeks kept as Progre
   if(!/yrs/.test(await page.$eval('#app .pid-top',e=>e.textContent)))throw new Error("age and height not on the card");
   await page.tap('.dhead [data-pset]');await pause(page,400);
   eq(await page.$$eval('#app .sg',a=>a.map(g=>[g.querySelector(".sg-h").textContent,g.querySelectorAll(".srow").length])),
-    [["Account",3],["Preferences",8],["Coach",4],["Your data",3],["Help",2]],"the groups");
+    [["Account",3],["Preferences",7],["Coach",4],["Your data",3],["Help",2]],"the groups");
   const v=await page.evaluate(async()=>(await import("/js/version.js")).VERSION);
   /* shown as major.minor (owner, 25 Nov: "3.14, next V3.15"): 320 reads 3.20 */
   eq(await page.$eval('#app .pver',e=>e.textContent),"Bunyan · version "+Math.floor(v/100)+"."+String(v%100).padStart(2,"0"),"the version at the foot, as major.minor");

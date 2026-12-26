@@ -12,7 +12,7 @@ import {curProfile, isOwner, PROFILES, S, split} from "../../state.js";
 import {friends} from "../../engine/share.js";
 import {fmtW, wUnit} from "../../units.js";
 import {esc, fmtN, today} from "../../util.js";
-import {remindDays, setupCard, weeksCard} from "../youpage.js";
+import {remindSet, setupCard, weeksCard} from "../youpage.js";
 import {V} from "../view.js";
 import {weekRun} from "../../engine/stats.js";
 import {wdName, weekOrder, weekStart} from "../../engine/schedule.js";
@@ -59,7 +59,7 @@ function pswitch(attr,gl,name,sub,on){
    +'<span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'+(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>'
    +'<span class="tgl'+(on?' on':'')+'" aria-hidden="true"><i></i></span></button>';}
 function group(title,rows){
-  return '<section class="sg"><h2 class="sg-h">'+esc(title)+'</h2><div class="sg-list">'+rows+'</div></section>';}
+  return '<section class="pnl sg"><h2 class="sg-h">'+esc(title)+'</h2><div class="sg-list">'+rows+'</div></section>';}
 
 /* The days with any food logged. */
 function foodDays(){return Object.keys(S.days||{}).filter(function(d){var m=(S.days[d]||{}).meals||{};
@@ -84,7 +84,8 @@ function vProfile(){
   if(p.age)you.push(p.age+" "+t("yrs"));
   if(p.height)you.push(p.height+" "+t("cm"));
   var wr=weekRun();
-  h+='<section class="pid">'+art("topo",{still:true,cls:"pid-bg"})
+  /* Each subject on its own panel, as Progress's (owner, 26 Dec). */
+  h+='<div class="pnls prof"><section class="pnl pid">'+art("topo",{still:true,cls:"pid-bg"})
    +'<div class="pid-hero">'
    +'<button class="pid-av" data-sheet="set_avatar" aria-label="'+esc(t("Profile picture")+": "+t(S.profile.photo?"your photo. Change it":"your initial. Add a photo"))+'">'
    +art("orbit",{cls:"pid-orbit"})
@@ -115,13 +116,15 @@ function vProfile(){
   var yr=today().slice(0,4),ym=0;S.sessions.forEach(function(s){if(s.date.slice(0,4)===yr)ym+=(+s.activeMs||0)/6e4;});ym=Math.round(ym);
   var tr=usesTrain();
   h+=setupCard()+(tr?weeksCard():'');
-  h+='<section class="sg"><div class="sg-list">'
+  h+='<section class="pnl sg"><div class="sg-list">'
     +(tr?prow('data-phist="1"',"clock",t("Workout history"),fmtN(S.sessions.length)+" "+t(S.sessions.length===1?"workout":"workouts")):'')
     +(featOn("progress")?prow('data-go="progress"',"bars",t("Statistics"),!tr?t("Calories, protein and your weight"):t("This year: {h} h {m} min").replace("{h}",Math.floor(ym/60)).replace("{m}",ym%60)):'')
     +prow('data-sheet="measure"',"person",t("Body measurements"),t("Waist, chest, arms and more"))
     +(tr?prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?S.gear.length+" "+t("selected"):t("Everything")):'')
     +(isOwner()&&tr&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
-    +'</div></section>';
+    /* On this page, not deep in Settings (owner, 26 Dec, who marked the place). */
+    +(tr?prow('data-sheet="set_remind"',"bell",t("Workout reminders"),remindSet()||t("Not set yet")):'')
+    +'</div></section></div>';
   return h;}
 
 /* ---- Settings ------------------------------------------------------------------------
@@ -129,8 +132,8 @@ function vProfile(){
    (3.75; owner, 22 Dec, from the other app: units, theme, language and the first day of the
    week were all inside "App"). */
 function vSettings(){
-  var tr=usesTrain(),fo=usesFood(),p=S.profile,g=S.goals,pref=S.prefs,plain=simple(),bk=backupState(),nr=remindDays().filter(function(x){return x.on;}).length,pf=curProfile();
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Settings"))+'</h1></div>';
+  var tr=usesTrain(),fo=usesFood(),p=S.profile,g=S.goals,pref=S.prefs,plain=simple(),bk=backupState(),pf=curProfile();
+  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Settings"))+'</h1></div><div class="pnls prof">';
   h+=group(t("Account"),
      prow('data-sheet="set_you"',"person",t("Your details"),t("Age, height, weight, activity and goal"))
     +prow('data-sheet="set_avatar"',"camera",t("Profile picture"),t(p.photo?"Your photo":"Your initial"))
@@ -144,8 +147,7 @@ function vSettings(){
     +prow('data-sheet="set_app"',"drop",t("Theme"),t(themeName(themeOf()))+" · "+(S.theme==="light"?t("Light"):t("Dark")),"",'<span class="pf-sw"><i></i></span>')
     +prow('data-sheet="set_lang"',"letter",t("Language"),pref.lang==="ar"?"العربية":"English")
     +prow('data-sheet="set_week"',"clipboard",t("First day of the week"),wdName(weekStart(),true),"",weekStrip())
-    +(tr?prow('data-sheet="set_remind"',"bell",t("Workout reminders"),pref.remind?t(nr===1?"1 day a week":"{n} days a week").replace("{n}",nr):t("In your phone's calendar"))
-    +prow('data-sheet="set_training"',"dumbbell",t("Workout settings"),t("Rest timer, warm-up, effort, equipment")):'')
+    +(tr?prow('data-sheet="set_training"',"dumbbell",t("Workout settings"),t("Rest timer, warm-up, effort, equipment")):'')
     +(!fo?'':prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
       +t((pref.meals||4)===1?"1 meal":"{n} meals").replace("{n}",pref.meals||4),"",macroRing(g))));
   /* Simple mode (js/ui/simple.js), and what it can leave on; the coach's own rows. */
@@ -169,7 +171,7 @@ function vSettings(){
      prow('data-tourreset="1"',"question",t("Show the guide again"),t("The tips that point out what each button does"))
     +prow('data-sheet="about"',"info",t("About and privacy"),t(signedIn()?"Your log stays on this phone":"Everything stays on this phone")));
   /* Which release this phone runs: what to read out when something looks wrong. */
-  h+='<p class="pver">'+esc(t("Bunyan · version {n}")).replace("{n}",'<span class="num">'+versionName()+'</span>')+'</p>';
+  h+='<p class="pver">'+esc(t("Bunyan · version {n}")).replace("{n}",'<span class="num">'+versionName()+'</span>')+'</p></div>';
   return h;}
 
 export {vProfile};

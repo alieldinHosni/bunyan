@@ -1,3 +1,13 @@
+# BUNYAN 4.30 — panels on Profile and Settings; reminders on Profile — 26 December 2026
+
+The owner circled Workout reminders in Settings and marked the empty place on Profile under Friends I
+follow: "Yes, move it there and add the panels too".
+- Workout reminders is the last row of Profile and no longer in Settings. Under its name: the days it is
+  set for, or "Not set yet" until the days have been handed to the phone's calendar ("In your phone's
+  calendar" read as if it were set).
+- Each subject on its own panel (`.pnls.prof`): who you are, what is missing, twelve weeks, what is kept;
+  in Settings, each group with its name at the top.
+
 # BUNYAN 4.29 — a run ends as a run — 26 December 2026
 
 The owner, ending a tracked run: "I get the warm up page for the running after I finish the run? … Then
