@@ -35,6 +35,14 @@ the user choose its a female the skeleton here should be for female and add the 
 - The coach answers: pelvic floor, training after a birth, running after, the gap in the stomach muscles, training
   while pregnant, breastfeeding. Medicines, conditions and one named exercise in pregnancy still go to the
   doctor; bleeding in pregnancy or after a birth is an emergency answer.
+- Read by three other models before release (the owner: "always consult the other models"). Each point was checked
+  here before it was taken. Fixed from it: a warning sign said with a pregnancy or a birth ("pregnant and having
+  contractions, can I exercise") was answered with training advice, now it stops or goes to the doctor; the due
+  date is asked and moves the plan and the food by itself, and after it the coach asks whether the baby has come;
+  a doctor's yes is asked in pregnancy too, and without it only the pelvic floor and walking; past twelve weeks
+  nothing that twists, hangs, or pushes the hips apart by machine; walking instead of contact and falling sports
+  (a list of what is allowed, not of what is not); a held breath is never asked of her; a scar line after a
+  caesarean, no bar on the hips, no dips or pull-ups in the first twelve weeks after any birth.
 - Sources (js/knowledge/conditions.js POSTPARTUM, PELVIC_FLOOR), read as search summaries, the pages themselves
   being out of this machine's reach: ACOG, CSEP 2025, NHS, NICE NG210, Goom et al. 2019, CDC, the Academy.
 

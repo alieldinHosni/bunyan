@@ -152,7 +152,8 @@ function safetyReply(q,sf){
    said with it still goes to the doctor. */
 var WOMENFAQ={pelvicfloor:1,afterbirth:1,runafterbirth:1,diastasis:1,pregnanttrain:1,breastfeeding:1};
 function womenFaq(q){
-  if(/medic(ine|ation)|pills?( |$)|diabet|blood pressure|surgery|hernia|prolapse|دوا|ادويه|السكر|ضغط الدم|هبوط|فتق/.test(fold(q)))return null;
+  /* Any sign that something is wrong, or anything a doctor is already treating: never these. */
+  if(/medic(ine|ation)|pills?( |$)|diabet|pressure|surgery|hernia|prolapse|spot(ting)?|bleed|blood|clot|contraction|cramp|\bpain|hurts?|fluid|waters?( |$)|previa|praevia|placenta|eclampsia|cervi|cerclage|stitch|twins|triplets|ivf|miscarr|premature|preterm|fever|infect|wound|ooz|calf|swell|swollen|breathless|short of breath|chest|headache|dizz|faint|vision|not moving|less movement|depress|anx|دوا|ادويه|السكر|ضغط|هبوط|فتق|نزيف|بنزف|دم( |$)|طلق|انقباض|الم|وجع|سخونيه|حراره|جرح|تورم|ورم|دوخه|صداع|توام|مشيمه|اكتئاب/.test(fold(q)))return null;
   var m=null;try{m=faqMatch(q);}catch(e){m=null;}
   /* Pregnant and asking about one exercise ("can I still squat"): that is for the doctor. */
   if(m&&m.f.id==="pregnanttrain"&&(namesExercise(q)||/squat|سكوات/.test(fold(q))))return null;

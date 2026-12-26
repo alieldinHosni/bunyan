@@ -21,7 +21,7 @@
      notes[] {id, text} what changed and why, by condition, for the screens
    }
    Pure apart from reading the profile passed in. */
-import {birthDays, energyExtra, goalOf, noCut} from "../data/goals.js";
+import {birthDays, energyExtra, goalOf, isPreg, noCut, pregLate} from "../data/goals.js";
 import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 
 /* What the assessment offers, in this order. Pregnancy splits at 12 weeks: the book's
@@ -46,7 +46,9 @@ function rng(r){if(r==null)return null;if(typeof r==="number")return {min:r,max:
 
 /* The ids that apply to this person. */
 function idsFor(p){
-  p=p||{};var out=(p.conds||[]).filter(function(id){return !!LABEL[id];});
+  p=p||{};var out=(p.conds||[]).filter(function(id){return !!LABEL[id]&&!/^pregnancy/.test(id);});
+  /* Which of the two it is follows the due date, not the day it was ticked. */
+  if(isPreg(p))out.unshift(pregLate(p)?"pregnancy_late":"pregnancy_early");
   var age=+p.age||0;
   if(age>=65)out.push("older_adults");
   else if(age>0&&age<18)out.push("youth");
@@ -67,6 +69,9 @@ function birthStage(p){
   if(!b.ok||d<42)return "first";
   if(d<84||(b.signs||[]).length||(p.conds||[]).indexOf("pelvic_symptoms")>=0)return "build";
   return (b.checks||[]).length>=6?"ready":"jump";}
+/* Only the gentlest: the first weeks after a birth, or a pregnancy whose doctor or midwife has not said
+   training is fine (js/knowledge/conditions.js pregnancy.contraindications). */
+function gentle(p){return birthStage(p)==="first"?"birth":isPreg(p)&&(p.preg||{}).ok===0?"preg":"";}
 function rulesFor(p){
   /* A health question ticked and not cleared yet (the PAR-Q+ topics): low and moderate
      effort. It said so and changed only the jumps and intervals (3.88): now the reps are
@@ -77,6 +82,10 @@ function rulesFor(p){
   var BS=birthStage(p);R.birth=BS;
   if(BS==="first"||BS==="build"){R.strain=true;R.steady=true;R.noPlyo=true;R.rir=Math.max(R.rir,BS==="first"?4:3);R.sets={max:BS==="first"?2:3};}
   /* Back to normal training, but not to its hardest sets at once ("gradually", the book). */
+  /* Expecting, at any stage: the breath is never held, nothing that jumps is started, and past twelve
+     weeks nothing strains the stomach wall or twists it hard (the textbook, 23.6; ACOG and CSEP for the
+     jumps, contact and falls). Until a doctor has said yes, the pelvic floor and walking only. */
+  if(isPreg(p)){R.steady=true;R.noPlyo=true;R.preg=true;if(pregLate(p))R.strain=true;R.rir=Math.max(R.rir,gentle(p)?4:2);}
   if(BS==="jump"){R.noPlyo=true;R.rir=Math.max(R.rir,2);}
   /* Leaking or heaviness, birth or not: nothing that jumps, no breath held, no strain on the
      floor of the pelvis, and the squeezes every day (NICE NG210; knowledge/conditions.js). */
@@ -130,12 +139,15 @@ function fitDose(e,R){
 function ids0(R,id){return R.ids.indexOf(id)>=0;}
 /* The pelvic floor on every training day: after a birth, in pregnancy, with leaking or heaviness. */
 function pelvicDaily(p){return !!birthStage(p)||ispreg(p)||((p||{}).conds||[]).indexOf("pelvic_symptoms")>=0;}
-function ispreg(p){return ((p||{}).conds||[]).some(function(c){return /^pregnancy/.test(c);});}
+function ispreg(p){return isPreg(p);}
 function lines(R,p){
   if(!R)return [];
   var out=[];
   if(R.birth==="first")out.push([p.birth&&p.birth.how==="c"&&!p.birth.ok?"After a caesarean, ask your doctor before you start. Then this gentle start: pelvic floor, deep stomach muscles, bridges and walking."
     :"A gentle start: pelvic floor, deep stomach muscles, bridges and walking. More comes from six weeks, once your doctor says yes.",{}]);
+  if(gentle(p)==="preg")out.push(["Until your doctor or midwife says yes: pelvic floor squeezes and walking only.",{}]);
+  if(R.preg)out.push(["Stop and call your doctor if you bleed, leak fluid, feel dizzy, have contractions, chest pain or a swollen calf, or the baby moves less.",{}]);
+  if((R.birth==="first"||R.birth==="build")&&p.birth&&p.birth.how==="c")out.push(["Your scar: nothing resting on it and no bar across your hips. If it is red, open, wet or more painful, see your doctor.",{}]);
   if(R.strain)out.push([R.birth?"No sit-ups, planks or heavy straining yet: they push on the stomach wall and the pelvic floor.":"No sit-ups, planks or heavy straining for now: they push on the pelvic floor.",{}]);
   if(R.birth&&p.birth&&(p.birth.signs||[]).length)out.push(["Leaking, heaviness, pain or a ridge down your stomach: see a pelvic health physiotherapist or your doctor. The plan stays gentle until it is gone.",{}]);
   if(R.birth==="first"||R.birth==="build")out.push(["No running or jumping before 12 weeks, and then only with no leaking, heaviness or pain.",{}]);
@@ -145,7 +157,7 @@ function lines(R,p){
   if(p&&energyExtra(p)&&p.birth&&energyExtra(p)!==300)out.push(["Your food target has about {n} kcal more a day for making milk.",{n:energyExtra(p)}]);
   if(R.noFloor)out.push(["No lying on your back or front: those lifts are swapped for seated, standing or incline ones.",{}]);
   if(p&&noCut(p)&&goalOf(p.goal).kcal<0)out.push(["No calorie cut: your food target is what you burn in a day. Talk to your doctor before trying to lose weight.",{}]);
-  if(R.noPlyo&&!R.birth)out.push(["No jumps.",{}]);
+  if(R.noPlyo&&!R.birth)out.push([R.preg?"No jumps, and no sport with contact or a risk of falling.":"No jumps.",{}]);
   if(R.rir&&R.screen)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
   if(R.steady)out.push(["Breathe out on the effort and never hold your breath.",{}]);
   if(R.reps)out.push(["{a}–{b} reps a set, with a load to match.",{a:R.reps.min,b:R.reps.max}]);
@@ -155,4 +167,4 @@ function lines(R,p){
   if(R.days&&p&&+p.days>R.days.max)out.push(["The guidelines give up to {n} strength days a week for this; you chose {d}.",{n:R.days.max,d:+p.days}]);
   return out;}
 
-export {birthStage, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+export {birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
