@@ -9882,7 +9882,8 @@ await test("Live figure: still loading after 4 s, the photos say so (owner, 24 N
 await test("Live figure: when the drawing itself cannot load, the photos say why",async page=>{
   await page.route("**/js/ui/mannequin.js",r=>r.abort());
   /* Not one with Bunyan's own photographs, which come before the figure (4.51). */
-  await page.evaluate(async()=>{(await import("/js/data/mannequin/approved.js")).markApprovedForTest("Machine Chest Press");(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Machine Chest Press"});});await pause(page,1500);
+  await page.evaluate(async()=>{const R=await import("/js/data/mannequin/records.js"),E=await import("/js/data/exercises.js");await E.loadExDB();
+    const n=E.LIB.map(l=>l[0]).find(x=>!E.ownShots(x)&&E.exIdOf(x)&&R.recordForUnchecked(x));R.markCheckedForTest(n);(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});});await pause(page,1500);
   eq(await page.$eval("#sheet .fig3d",e=>[e.hasAttribute("data-live"),e.hasAttribute("data-still"),/couldn't start/.test(e.getAttribute("data-why")||""),getComputedStyle(e.querySelector(".fig3d-still")).visibility]),
     [false,true,true,"visible"],"the photos, and why");
 });
