@@ -12,7 +12,7 @@
 import {rebalanceWeek} from "../coach/missed.js";
 import {isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
 import {loadOf as sportLoad} from "../coach/recovery.js";
-import {actWorks, isActivity} from "../data/activities.js";
+import {actGentle, actWorks, isActivity} from "../data/activities.js";
 import {programSince, S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {addDaysISO, planOn} from "./dayplan.js";
@@ -38,7 +38,7 @@ function loadOf(ex){
 function withSport(l,iso){
   var ex=[];(S.sessions||[]).forEach(function(s){if(s.date===iso)(s.entries||[]).forEach(function(e){if(isActivity(e.name))ex.push(e);});});
   if(!ex.length)return l;
-  var a=sportLoad({entries:ex},{activity:isActivity,works:actWorks,muscle:muscleOf,secondary:secondaryOf});
+  var a=sportLoad({entries:ex},{activity:isActivity,works:actWorks,gentle:actGentle,muscle:muscleOf,secondary:secondaryOf});
   Object.keys(a).forEach(function(m){l[m]=(l[m]||0)+a[m];});return l;}
 
 /* A day gone by with a run or a match on it and the workout the plan had there not logged

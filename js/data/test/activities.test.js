@@ -1,5 +1,5 @@
 import {LIB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole} from "../exercises.js";
-import {actWorks} from "../activities.js";
+import {ACT_GROUPS, actGentle, actsIn, actWorks} from "../activities.js";
 import {loadOf, readiness} from "../../coach/recovery.js";
 import {isActivity} from "../activities.js";
 
@@ -26,6 +26,12 @@ function run(t){
   t.eq(["Padel","Tennis","Squash","Badminton","Table Tennis"].map(function(n){return (actWorks(n)||{}).Forearms;}),[.5,.5,.5,.5,.5],"racket sports work the forearm");
   t.eq([(actWorks("Handball")||{}).Shoulders,(actWorks("Football")||{}).Shoulders],[.5,undefined],"handball works the shoulder, football does not");
   t.eq([(actWorks("Cricket")||{}).Forearms,(actWorks("Cricket")||{}).Quads],[undefined,1],"a bat sport stays as it was");
+  /* Every activity counted, or left out on purpose. */
+  t.eq(ACT_GROUPS.reduce(function(a,g){return a.concat(actsIn(g));},[]).filter(function(n){return !actWorks(n);}),["Golf","Stretching"],"every activity that works a muscle says which; golf and stretching work none hard");
+  t.eq(["Volleyball","Rugby","Hockey","Dance"].map(function(n){var w=actWorks(n)||{};return [w.Shoulders||0,w.Quads||0];}),[[.5,1],[.5,1],[.5,1],[0,1]],"the arms in volleyball, rugby and hockey; the legs in dance");
+  var gi={activity:isActivity,works:actWorks,gentle:actGentle,muscle:function(){return "Other";},secondary:function(){return [];}},
+    walk=function(r){return loadOf({entries:[{name:"Walking",sets:[{min:60,rpe:r}]}]},gi).Calves||0;};
+  t.eq([walk(4),walk(6),walk(8)>0],[0,0,true],"a walk tires nothing, unless it was hard");
   var info={activity:isActivity,works:actWorks,muscle:function(){return "Other";},secondary:function(){return [];}};
   var log=[{date:"2026-11-02",entries:[{name:"Padel",sets:[{min:50,rpe:7}]}]}];
   var l=loadOf(log[0],info),r=readiness(log,"2026-11-02",info,0),r2=readiness(log,"2026-11-04",info,0);

@@ -8,13 +8,13 @@
    already moved or kept by hand (S.daySwap) is the person's decision and is left alone. */
 import {dayReady, loadOf, LOW, readiness, suggest, tiredOn} from "../coach/recovery.js";
 import {EXDB, isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
-import {actWorks, isActivity} from "../data/activities.js";
+import {actGentle, actWorks, isActivity} from "../data/activities.js";
 import {dataRev, S} from "../state.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {today} from "../util.js";
 
 var JUMPY=/\b(jumps?|hops?|bounds?|plyo|depth jump|box jump)\b/i;
-var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity,works:actWorks,plyo:function(n){return JUMPY.test(n);},compound:isCompound};
+var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity,works:actWorks,gentle:actGentle,plyo:function(n){return JUMPY.test(n);},compound:isCompound};
 /* A beginner gets the top of the book's 48–72 h after jumps. */
 /* rule: judged by the rest rule alone (may this be trained?), rather than how far back
    the muscle is (the percentage shown): js/coach/recovery.js readiness. */

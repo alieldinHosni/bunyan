@@ -61,9 +61,10 @@ function left(sets,ago,min){var D=Math.max(daysFor(sets),min||0);if(ago>=D)retur
 var LOW=0.65,BETTER=0.25;
 
 /* A bout's load: minutes × effort, for efforts over an easy one. */
-var PER_SET=90,EASY=4;
-function actUnits(e){
-  return ((e&&e.sets)||[]).reduce(function(a,x){var r=num(x&&x.rpe);return a+(r>EASY?num(x.min)*r:0);},0);}
+var PER_SET=90,EASY=4,HARD=7;
+/* What is gentle by nature (a walk, yoga) only from a hard effort. */
+function actUnits(e,gentle){
+  return ((e&&e.sets)||[]).reduce(function(a,x){var r=num(x&&x.rpe);return a+(r>EASY&&(!gentle||r>=HARD)?num(x.min)*r:0);},0);}
 
 /* Hard sets per muscle in one session: a working set counts in full for its main muscle
    and half for those it also works; a set logged at RPE 6 or easier counts half,
@@ -71,7 +72,7 @@ function actUnits(e){
 function loadOf(s,I){
   var m={};
   (s.entries||[]).forEach(function(e){
-    if(I.activity(e.name)){var w=I.works(e.name),u=w?actUnits(e):0;
+    if(I.activity(e.name)){var w=I.works(e.name),u=w?actUnits(e,I.gentle&&I.gentle(e.name)):0;
       if(u)Object.keys(w).forEach(function(x){m[x]=(m[x]||0)+u/PER_SET*w[x];});
       return;}
     var n=0;workSets(e).forEach(function(x){var r=num(x.rpe);n+=!r?1:r<=6?0.5:r>=10?1.5:1;});
@@ -119,7 +120,7 @@ function readiness(sessions,today,info,sore,o){
 function plannedLoad(dayEx,I){
   var m={},tot=0;
   (dayEx||[]).forEach(function(e){
-    if(I.activity(e.name)){var w=I.works(e.name),u=w&&num(e.rpe)>EASY?num(e.min)*num(e.rpe)/PER_SET:0;
+    if(I.activity(e.name)){var w=I.works(e.name),u=w&&num(e.rpe)>EASY&&(!I.gentle(e.name)||num(e.rpe)>=HARD)?num(e.min)*num(e.rpe)/PER_SET:0;
       if(u)Object.keys(w).forEach(function(x){m[x]=(m[x]||0)+u*w[x];tot+=u*w[x];});
       return;}
     var n=Math.max(1,num(e.sets)||num(e.planned&&e.planned.sets)||3),main=e.muscle||I.muscle(e.name);

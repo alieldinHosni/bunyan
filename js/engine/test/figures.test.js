@@ -1,5 +1,5 @@
 import {bodyFatSeriesIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftProgressIn, liftsIn, muscleShareIn, overviewIn,
-        pct100, recentRecordsIn, strengthIndexIn, topLiftsIn, volumeSeriesIn, weeklyCardioIn, weeklyVolumeIn, weighInsIn, win,
+        pct100, recentRecordsIn, strengthIndexIn, topLiftsIn, volumeSeriesIn, weeklyVolumeIn, weighInsIn, win,
         working, weekRunIn, commitIn, smoothWeightsIn, weeklySetsAvgIn, repsOnlyIn, repsSeriesIn, liftHistoryIn, milestonesIn, monthRecapIn,
         cardioIn, stepsIn, monthCalIn, challengesIn, sessionMusclesIn} from "../figures.js";
 
@@ -71,8 +71,6 @@ function run(t){
     "this week's sets per muscle, from the week's first day");
   t.eq([undefined,6,16,25].map(function(p){return weeklyVolumeIn(log,NOW,p).target;}),[12,8,16,20],
     "the weekly target is the plan's, kept between 8 and 20; no plan, 12");
-  t.eq([weeklyCardioIn(log,back(3),NOW),weeklyCardioIn(log,NOW,NOW).min,weeklyCardioIn({sessions:[sess(40,[["Running",[{min:30}]]])]},back(3),NOW).recent],
-    [{min:30,target:150,recent:true},0,false],"cardio minutes this week against 150; any in the last four weeks");
 
   /* ---- body ---- */
   t.eq([weighInsIn(log.body,7,NOW).map(function(b){return b.date;}),weighInsIn(log.body,0,NOW).length],[[back(2)],2],"weigh-ins in the window, or all of them");
@@ -94,9 +92,9 @@ function run(t){
   /* ---- nothing logged ---- */
   var none={sessions:[],body:[]};
   t.eq([overviewIn(none,7,NOW),volumeSeriesIn(none,90,NOW),liftsIn(none),muscleShareIn(none,30,NOW),strengthIndexIn(none,30,5,NOW),
-    consistencyMonthIn(none,NOW),weeklyCardioIn(none,NOW,NOW),weighInsIn([],7,NOW)],
+    consistencyMonthIn(none,NOW),weighInsIn([],7,NOW)],
     [{n:0,pn:0,vol:0,pvol:0,vpct:null,compare:false,mins:null,timed:0},[],[],{tot:0,rows:[]},{pct:null,lifts:0,series:[]},
-     {days:0,weeks:[0,0,0,0,0,0]},{min:0,target:150,recent:false},[]],"nothing logged: every figure has an answer, and none is made up");
+     {days:0,weeks:[0,0,0,0,0,0]},[]],"nothing logged: every figure has an answer, and none is made up");
   t.clean([overviewIn(log,30,NOW),strengthIndexIn(log,90,5,NOW),liftProgressIn(log,PU,90,NOW)],"no NaN or undefined");
 
   /* ---- the second redesign (5 Nov) ---- */

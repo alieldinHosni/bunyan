@@ -505,6 +505,65 @@ await test("Cardio in the plan: on its own rest days, on the calendar, building 
     S.profile.goal="gain";S.sessions.forEach(x=>x.entries[0].sets[0].min=200);out.top=C.stepMin();return out;});
   eq(r,{none:false,days:[45,true,4,3],again:[1,"Cycling"],after:true,gone:true,step:[100,50,0,110],top:150});
 });
+await test("Cardio's figures (owner, 26 Dec: \"make sure this cardio concept works well, and accurately across the whole app and calculated right\"): one long week is not the usual; a steady week moves on; every page says the same; a hard GPS run counts for two",async page=>{
+  const r=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js"),C=await import("/js/engine/cardio.js"),Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");
+    const ws=Sc.weekStartOf(U.today()),wk=(a,name,rpe)=>a.map((m,i)=>m?{id:"k"+i,date:Sc.addDays(ws,-7*(i+1)+2),dayName:name||"Walking",entries:[{name:name||"Walking",muscle:"Cardio",sets:[{w:0,r:0,min:m,rpe:rpe||4}]}]}:null).filter(Boolean);
+    Object.assign(S.profile,{goal:"lose",days:3,wd:[1,3,5],mins:60,level:"some"});delete S.profile.cardio;
+    const aim=(a,n,e)=>{S.sessions=wk(a,n,e);return C.stepMin();},old={id:"z",date:Sc.addDays(ws,-60),dayName:"Upper",entries:[]};
+    const out={one:aim([160,0,0,0],"Padel",6),steady:aim([45,45,45,45]),next:aim([50,50,45,45]),missed:aim([0,60,60,60]),top:aim([300,300,300,300]),yoga:aim([90,90,90,90],"Yoga",6)};
+    S.sessions=wk([160,0,0,0],"Padel",6).concat(old);out.food=C.lately().raw;
+    /* The plan's own minutes: chosen, they are the aim; not chosen, what is ready to be held is. */
+    S.sessions=[];S.profile.cardio={mode:"days",name:"Walking",min:30};P.buildPlan();P.placeCardio(st.split(),S.profile.cardio);let w=C.cardioWeek();out.own=[w.aim===w.plan,w.step>=45];
+    delete S.profile.cardio.min;w=C.cardioWeek();out.ready=w.aim===Math.max(w.step,w.plan);st.saveDB();
+    S.sessions=[{id:"g1",date:U.today(),dayName:"Running",entries:[{name:"Running",muscle:"Cardio",sets:[{w:0,r:0,min:20,km:3.5,rpe:6,gps:1}]}]}];
+    out.before=C.cardioWeek().done;return out;});
+  eq(r,{one:45,steady:50,next:55,missed:65,top:250,yoga:45,food:40,own:[true,true],ready:true,before:20});
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.fin={id:"g1"};const b=document.createElement("button");b.dataset.srpe="7";document.querySelector("#app").appendChild(b);b.click();});await pause(page,300);
+  eq(await page.evaluate(async()=>(await import("/js/engine/cardio.js")).cardioWeek().done),40,"said to be hard, a tracked run counts for two");
+  const said=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),w=(await import("/js/engine/cardio.js")).cardioWeek();V.fin=null;
+    V.tab="train";V.train="plan";V.tplan="program";R.render();const a=document.querySelector(".cpl-n").textContent,g=document.querySelector(".cpl-s").textContent;
+    V.tab="progress";V.ptab="habits";R.render();const n=[...document.querySelectorAll("#app .pgnote")].map(e=>e.textContent).find(x=>/A hard minute/.test(x))||"";
+    return [a===w.done+"/"+w.aim+" min",g.includes(w.goal+" minutes a week"),n.includes(w.done+" of "+w.aim+" minutes")&&n.includes(String(w.goal))];});
+  eq(said,[true,true,true],"My program and Progress say the same minutes, aim and goal");
+});
+await test("A match does the planned cardio (owner, 26 Dec: \"maybe I don't log the cardio but I played padel or football … would that be automatically understood?\"): the cardio day later that week is freed, and says why; on the day itself a match is it done; too little frees nothing",async page=>{
+  const r=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js"),D=await import("/js/engine/dayplan.js"),Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js"),H=await import("/js/engine/head.js"),R=await import("/js/ui/render.js"),V=(await import("/js/ui/view.js")).V;
+    const now=U.today(),wd=Sc.isoWeekday(now);S.prefs.weekStart=wd;S.prefs.ws=wd;
+    Object.assign(S.profile,{goal:"recomp",days:2,mins:60,level:"some"});S.sessions=[];P.buildPlan();const sp=st.split();sp.schedule="week";
+    sp.days=sp.days.filter(d=>d.ex.length&&!d.cardio);sp.days.forEach(d=>{d.wd=[];d.ex=d.ex.filter(e=>e.muscle!=="Cardio");});
+    const week=[...Array(7)].map((_,i)=>Sc.addDays(now,i)).filter(x=>Sc.weekStartOf(x)===Sc.weekStartOf(now)),on=week[week.length-1];
+    sp.days.push({id:"cd",name:"Cardio",cardio:1,wd:[Sc.isoWeekday(on)],ex:[{id:"cx",name:"Walking",muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:30,rpe:4,cardio:1}]});
+    const out={},log=(n,m,r)=>{S.sessions=[{id:"m1",date:now,dayName:n,entries:[{name:n,muscle:"Cardio",sets:[{w:0,r:0,min:m,rpe:r}]}]}];};
+    out.same=on===now;out.before=[D.planOn(sp,on).rest,(D.planOn(sp,on).day||{}).id];
+    log("Padel",10,6);out.little=!!D.planOn(sp,on).rest;
+    log("Padel",90,6);const p=D.planOn(sp,on);out.after=on===now?p.kind:[p.rest,p.covered&&p.covered.by,p.covered&&p.covered.done];
+    sp.days.find(d=>d.id==="cd").wd=[wd];out.today=D.planOn(sp,now).kind;return out;});
+  if(r.little)throw new Error("ten minutes freed the day");
+  eq([r.before,r.today],[[false,"cd"],"done"],"planned, and done by the match on its day");
+  eq(r.after,r.same?"done":[true,["Padel"],90],"freed later in the week, and by what");
+});
+await test("The coach watches the week as it goes (owner, 26 Dec: \"literally tracking the user in each and everything\"): training, food and weigh-ins that stopped, cardio ready to grow or about to fall short; one thing to do for each; nothing said without a log",async page=>{
+  const r=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,W=await import("/js/engine/watch.js"),Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js"),H=await import("/js/engine/head.js"),P=await import("/js/engine/plan.js");
+    const now=U.today(),ago=n=>Sc.addDays(now,-n),ids=()=>W.watch().map(f=>f.id),ses=a=>a.map((n,i)=>({id:"s"+i,date:ago(n),dayName:"Upper",entries:[{name:"Pushups",muscle:"Chest",sets:[{w:0,r:10}]}]}));
+    const out={};Object.assign(S.profile,{goal:"lose",days:3,wd:[1,3,5],mins:60,level:"some"});S.profile.cardio={mode:"none"};S.sessions=[];S.body=[];S.days={};S.travel=null;
+    out.fresh=ids();
+    S.sessions=ses([9,11,13,16,18]);out.away=ids();S.sessions=ses([2,9,11,13,16]);out.back=ids();
+    for(let i=5;i<13;i++)S.days[ago(i)]={meals:{Lunch:{items:[{n:"Rice",kcal:300,p:6,c:60,f:1,grams:200}]}}};out.food=ids();
+    S.days[now]={meals:{Lunch:{items:[{n:"Rice",kcal:300,p:6,c:60,f:1,grams:200}]}}};out.ate=ids();
+    S.body=[{date:ago(12),weight:86}];out.weigh=ids();S.body.push({date:ago(1),weight:86});out.weighed=ids();
+    /* Cardio: held two weeks, ready for more; the button does it. */
+    S.profile.cardio={mode:"days",name:"Walking",min:45};P.buildPlan();
+    const ws=Sc.weekStartOf(now),wk=(w,m)=>({id:"c"+w,date:Sc.addDays(ws,-7*w+2),dayName:"Walking",entries:[{name:"Walking",muscle:"Cardio",sets:[{w:0,r:0,min:m,rpe:4}]}]});
+    S.sessions=[wk(1,50),wk(2,50),wk(3,45)].concat(ses([2]));const up=W.watch().find(f=>f.id==="cardio-up")||null;out.up=up&&[up.fix.min,up.fix.act];
+    st.saveDB();H.headFresh();out.head=!up||H.headNow().queue.concat(H.headNow().suppressed||[]).some(s=>s.id==="cardio-up");
+    out.left=Math.round((Date.parse(Sc.addDays(ws,6))-Date.parse(now))/864e5);
+    return out;});
+  eq([r.fresh,r.away,r.back,r.food,r.ate,r.weigh,r.weighed],[[],["away"],[],["food-gap"],[],["weigh-gap"],[]],"each said while it is so, and not after");
+  if(r.up)eq([r.up,r.head],[[55,"cardioup"],true],"ready for a tenth more, through the head");
+  else if(r.left>2)throw new Error("held two weeks, and not offered more");
+  if(r.up){await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="coach";(await import("/js/ui/render.js")).render();const b=document.createElement("button");b.dataset.pcfix="cardio-up";document.querySelector("#app").appendChild(b);b.click();});await pause(page,500);
+    eq(await ev(page,"S.profile.cardio.min"),55,"and one tap puts it in the plan");}
+});
 await test("Cardio sheet: added from My program, shown on the week, taken back with Undo; fits a phone in Arabic; asked in the assessment",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;Object.assign(S.profile,{goal:"lose",days:3,wd:[1,3,5],mins:60});(await import("/js/engine/plan.js")).buildPlan();
     const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="plan";V.tplan="program";(await import("/js/ui/render.js")).render();});await pause(page,500);
@@ -8625,6 +8684,17 @@ await test("Programs swiped to Exercises (owner, 26 Dec: two layouts of a page, 
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,1100);
   eq(await ev(page,"V.tplan"),"exercises","on Exercises");eq(await top(),was,"the same button");
 });
+await test("Training plan and a day on panels (owner, 26 Dec: \"the same enhancement as the progress page here\"): each subject has its own, named, and nothing is wider than the page",async page=>{
+  const heads=()=>page.$$eval("#app .pnl",a=>a.map(p=>{const h=p.querySelector("h2");return h?h.textContent.trim():"";}));
+  const wide=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+  await coach(page,"train","program");await pause(page,500);
+  const mine=await heads();if(mine.length<3||mine[1]!=="Days")throw new Error("my program: "+JSON.stringify(mine));
+  eq([await page.$$eval("#app .pnl .program-days .bkday",a=>a.length>0),await page.$$eval("#app .pnl .dadd",a=>a.length),await wide()],[true,1,true],"the days and Add day together");
+  await page.tap("#app .program-days .dmain");await pause(page,600);
+  eq([(await heads()).slice(-1)[0],await page.$$eval("#app .pnl.dtop .dbegin",a=>a.length),await page.$$eval("#app .pnl .dadd-r",a=>a.length),await wide()],["Exercises",1,1,true],"a day: begin it, then its exercises");
+  await coach(page,"train","programs");await pause(page,500);eq([(await heads())[0],await wide()],["My programs",true],"programs");
+  await coach(page,"train","exercises");await pause(page,900);eq([(await heads()).slice(0,2),await wide()],[["Muscles","In your program"],true],"exercises");
+});
 await test("Plan tabs: the highlight over the tabs follows the finger while the page is dragged, and settles on the tab it lands on",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   await coach(page,"train","program");
@@ -8674,7 +8744,7 @@ await test("My program: switch and share are icons by the name, Workout settings
   eq(await page.evaluate(()=>[!!document.querySelector('.plan-options [data-tplan="programs"]'),!!document.querySelector('.plan-options [data-shareplan^="p:"]'),
     !!document.querySelector('.plan-options [data-sheet="set_training"]'),!document.querySelector('#app .plset'),[...document.querySelectorAll('.plan-options .item')].map(b=>Object.keys(b.dataset)[0]).join()]),
     [true,true,true,true,"tplan,timport,covpick,shareplan,sheet"],"icons (switch, copy in, picture, share), the gear, and no settings list here");
-  eq(await page.evaluate(()=>{const p=document.querySelector('#app .psec'),b=p.querySelector('.blk');return !!b&&b===p.lastElementChild;}),true,"the block is last");
+  eq(await page.evaluate(()=>{const p=document.querySelector('#app .psec'),b=p.querySelector('.blk');return !!b&&b.parentElement===p.lastElementChild&&b===b.parentElement.lastElementChild;}),true,"the block is last, on the last panel");
   await page.tap('.plan-options [data-sheet=set_training]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"set_training","the gear opens Workout settings");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);

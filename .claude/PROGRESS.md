@@ -1,3 +1,30 @@
+# BUNYAN 4.28 — panels on the Training plan and a workout day — 26 December 2026
+
+The owner, on My program, Exercises and a workout day: "Do the same enhancement as the progress page
+here … And here". He saw the pictures and said yes. Each subject on its own panel with its name at
+the top (`.pnl`, the pane `.calm` or `.pnls`): the program and its week; its days with Add day; muscle
+coverage and cardio; the training block. A day: its photo, figures and Begin Workout; its exercises.
+Programs: My programs. Exercises: Muscles with the filters, In your program. Templates and the library's
+cards stay on the page: they are cards already.
+
+"Make sure this cardio concept works well, and accurately across the whole app and calculated right",
+then "it will need to be dynamic and smart … I need the coach to be literally tracking the user in each
+and everything" (js/engine/cardio.js, watch.js, js/data/activities.js):
+- FORMULA CHANGED, read from the log each time, so all history follows at once. The usual week was the
+  average of the weeks with cardio in them: one padel weekend (160 min) made this week's aim 175. It is
+  now the most that two of the last four full weeks held. And a tenth more was rounded down to 5
+  minutes, so 45 a week stayed 45 for ever: rounded to the nearest 5 now (45 to 50). Book: about a tenth
+  a week. Food's check on carbs reads the plain average, weeks without any counted as zero.
+- One aim on every page: what the plan holds, or what the person is ready for where that is more, unless
+  they set the minutes. Progress said 150 to someone whose plan builds to 250.
+- A tracked GPS session was always saved as moderate: "How hard was the session?" now sets it.
+- Any activity that gives the week's planned minutes frees the cardio day still to come (planOn covered),
+  and one on the day itself is that day done.
+- The coach's watch: training, food logging or weigh-ins that stopped; cardio about to fall short, ready
+  for more, or missing for fat loss or endurance. Through the head, so one voice; "Not now" puts it away.
+- Recovery: every activity says which muscles it works or is left out on purpose. Dance tired nothing;
+  volleyball, rugby and hockey counted the legs only; a hard walk, yoga or Pilates counted for nothing.
+
 # BUNYAN 4.27 — the real streets under a run — 26 December 2026
 
 The owner: "Does these runs actually map to the map? Or is it just a drawing which is not accurate?",
