@@ -7904,7 +7904,10 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #sheet .actgrid{gap:var(--s5) var(--s2);margin-bottom:calc(var(--s5) + var(--s2))}
 #sheet .actbtn{position:relative;justify-content:flex-start;gap:var(--s2);min-height:0;padding:0;border:0;border-radius:var(--r3);background:none;box-shadow:none;font-size:15px;font-weight:500}
 #sheet .actbtn .acticon{box-sizing:border-box;width:72px;height:72px;padding:20px;border-radius:50%;background:var(--fs-well);color:var(--text)}
-#sheet .actbtn-gps{position:static;margin-top:-6px;padding:0;background:none;font-size:13px;font-weight:500;letter-spacing:0;color:var(--sub)}
+/* Tracked live by GPS: a filled badge on the drawing's lower edge, seen before the name is
+   read (owner, 26 Dec: as small grey words under some of them they were lost). */
+#sheet .actbtn-gps{top:58px;inset-inline:0;width:fit-content;margin-inline:auto;padding:0 var(--s2);border:3px solid var(--sheet-bg,var(--raised));border-radius:var(--rpill);background:var(--accent);background-clip:padding-box;color:var(--onAccent);font-size:12px;line-height:20px;font-weight:700;letter-spacing:.02em}
+#sheet .actbtn.live .acticon{margin-bottom:var(--s1)}
 .sheetbox .actgrid~.exd-h,.sheetbox .exd-h:has(+.actgrid){margin:var(--s4) 0;font-size:20px;letter-spacing:-.02em;text-transform:none;font-weight:700;color:var(--text)}
 
 /* Panels (owner, 26 Dec: "I see all parts mixed together, I can't seem to understand the page
