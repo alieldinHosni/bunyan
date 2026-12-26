@@ -81,7 +81,7 @@ function ckWhy(c){
      +'<p>'+esc(t(H.text||""))+'</p>'
      +(H.act==="setup"?'<button class="btn sm" data-setupstep="'+H.step+'">'+esc(t(H.btn))+'</button>':H.act==="share"?'<button class="btn sm" data-share="1">'+esc(t(H.btn))+'</button>':'');}
   return h+'</div>';}
-function fact(f){var m=/^([^:]{2,24}): (.+)$/.exec(f);return m?'<li><b>'+esc(m[1])+'</b><span>'+nums(m[2])+'</span></li>':'<li><span>'+nums(f)+'</span></li>';}
+function fact(f){var m=/^([^:]{2,24}): (.+)$/.exec(f);return m?'<li><b>'+esc(m[1])+'<i class="vh">: </i></b><span>'+nums(m[2])+'</span></li>':'<li><span>'+nums(f)+'</span></li>';}
 /* Coach's card: last week, what changes, and done for the week. */
 function ckCard(c){
   if(!c)return "";
