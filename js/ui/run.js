@@ -1,19 +1,14 @@
 /* Bunyan — live tracking: a run, a walk, a ride or a hike
-   An outdoor session tracked live, after the reference the owner chose: the route drawn
-   as it grows on a dark ground, the time large, the distance under it, and calories and
-   pace (or speed, for a ride) either side of one round pause button. It is reached from
-   "Log cardio or a sport" only, by picking an outdoor activity (Running, Walking,
-   Cycling, Hiking, a trail run: js/data/activities.js OUTDOOR), and each is its own: its
-   name and icon, pace or speed, its calories, the fastest it can go before a jump in the
-   GPS is ignored, and the ground under the route (a city for a run, a park for a walk,
-   the countryside for a ride, hills for a hike: js/ui/runmap.js). Finishing saves it as
-   that activity, the same kind of entry the logger makes, so Progress and the coach read
-   it with everything else.
+   An outdoor session tracked live, on one screen: the route as it grows, the distance large,
+   the time, the pace (or speed, for a ride) and the calories, one button. It is reached from
+   "Log cardio or a sport" only, by picking an outdoor activity (Running, Walking, Cycling,
+   Hiking, a trail run: js/data/activities.js OUTDOOR), and each is its own: its name, pace or
+   speed, its calories, the fastest it can go before a jump in the GPS is ignored. Finishing
+   saves it as that activity, the same kind of entry the logger makes.
 
-   Free and offline: the distance comes from the phone's own GPS (the Geolocation API),
-   and the route is drawn from those points. There is no map underneath, because map
-   tiles would need a service; the ground is drawn here. The arithmetic is
-   js/engine/run.js's.
+   Free and offline: the distance comes from the phone's own GPS (the Geolocation API), and the
+   route is drawn from those points, on nothing: a map would need a service, and a drawn one
+   was not where the person was. The arithmetic is js/engine/run.js's.
 
    The honest limits, said on the screen: a phone stops reporting its position to a web
    app when the screen is off or the app is in the background, so the screen is kept
@@ -26,18 +21,19 @@
    was a choice of activity is a run. */
 import {stageFor, zonesFor} from "../engine/zones.js";
 import {t} from "../i18n/dict.js";
-import {addFix, isMoving, kmMarks, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routePath, routeXY, runMs, speedNow, speedOf, splitsOf, thin} from "../engine/run.js";
+import {addFix, isStanding, kmMarks, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routePath, routeXY, speedNow, speedOf, splitsOf, thin} from "../engine/run.js";
 import {actIcon, actInfo, outdoorOf} from "../data/activities.js";
 import {outdoorName} from "../i18n/exnames.js";
-import {groundFor, mapSeed} from "./runmap.js";
+import {mapSeed} from "./runmap.js";
 import {lastWeight} from "../engine/formulas.js";
 import {S, saveDB} from "../state.js";
 import {esc, fmtN, today} from "../util.js";
 import {finishSession, startActivity} from "./actions.js";
 import {glyph} from "./glyphs.js";
 import {keepAwake, tap, toast, V} from "./view.js";
+import {goBtn} from "./plate.js";
 
-var W=340,H=300,PAD=28;
+var W=345,H=230,PAD=26;
 var watchId=null;
 
 /* ---- the clock and the phone's position ------------------------------------------ */
@@ -47,10 +43,10 @@ function cfg(r){return outdoorOf(actOf(r));}
 function startRun(act){
   if(S.active||S.run)return;
   S.run=newRun(Date.now(),outdoorOf(act)?act:"Running");S.run.gps="wait";
-  keepAwake(true);watch();saveDB();}
+  keepAwake(true,true);watch();saveDB();}
 /* Called after every render: a run opened again after the app was closed starts
    watching again. */
-function ensureRunWatch(){if(S.run&&S.run.since!=null)watch();else stopWatch();}
+function ensureRunWatch(){if(S.run&&S.run.since!=null){watch();keepAwake(true,true);}else stopWatch();}
 function watch(){
   if(watchId!=null||!S.run)return;
   if(!("geolocation" in navigator)){S.run.gps="off";return;}
@@ -63,7 +59,9 @@ function stopWatch(){
 function onFix(pos){
   if(!S.run)return;
   var c=pos.coords||{},spd=typeof c.speed==="number"&&isFinite(c.speed)&&c.speed>=0?c.speed:null;
-  var res=addFix(S.run,{lat:c.latitude,lon:c.longitude,acc:c.accuracy,t:pos.timestamp||Date.now(),spd:spd},cfg(S.run).top);
+  /* The phone's own time for the position, unless it is nowhere near the app's clock. */
+  var at=Date.now(),t0=+pos.timestamp||at;if(Math.abs(at-t0)>60000)t0=at;
+  var res=addFix(S.run,{lat:c.latitude,lon:c.longitude,acc:c.accuracy,t:t0,spd:spd},cfg(S.run).top);
   var was=S.run.gps;S.run.gps=c.accuracy<=20?"on":c.accuracy<=25?"ok":"weak";
   if(res==="kept"){saveDB();paintRoute();kmSaid();}
   if(was!==S.run.gps)paintGps();
@@ -96,12 +94,12 @@ function discardRun(){stopWatch();S.run=null;keepAwake(false);saveDB();}
 function finishRun(render){
   var r=S.run;if(!r)return;
   var now=Date.now(),act=actOf(r);pauseRun(r,now);stopWatch();
-  var ms=runMs(r,now),m=r.dist,mins=Math.max(1,Math.round(ms/60000));
+  var ms=movingMs(r,now),m=r.dist,mins=Math.max(1,Math.round(ms/60000));
   S.run=null;
   startActivity(act);
   if(!S.active)return;
   if(m>=50){
-    S.active.entries[0].sets.push({w:0,r:0,min:mins,km:Math.round(m/10)/100,rpe:6,kcal:outdoorKcal(act,m,ms,lastWeight()),
+    S.active.entries[0].sets.push({w:0,r:0,min:mins,km:Math.round(m/10)/100,rpe:6,kcal:outdoorKcal(act,m,ms,lastWeight(),true),
       gps:1,map:mapSeed(r),route:thin(r.pts,120).map(function(p){return [p[0],p[1]];})});
     finishSession();}
   else{V.draft.min=mins;V.draft.km=0;saveDB();render();
@@ -113,73 +111,60 @@ function gpsWord(g){
 /* Pace for a run, a walk or a hike; speed for a ride. */
 function rate(r,ms){var o=cfg(r);return o.read==="speed"?speedOf(ms,r.dist):paceOf(ms,r.dist);}
 function rateNow(r,now){var o=cfg(r);return o.read==="speed"?speedNow(r,now):paceNow(r,now);}
-/* What the screen says of the session, when there is something to say: paused, the GPS
-   still finding itself, or not moving (the distance holds until you do). */
+function kcalOf(r,ms){return outdoorKcal(actOf(r),r.dist,ms,lastWeight(),r.pts.length>0);}
+/* What the screen says of the session: paused, the GPS still finding itself, standing (the
+   clock and the distance wait), or, with nothing of that, the effort asked for. */
 function statusOf(r,now){
   if(r.since==null)return t("Paused");
-  if(r.gps==="denied"||r.gps==="off")return "";
-  if(!r.pts.length)return t("Finding GPS… the distance starts once it is sure where you are. Outdoors, with open sky, it is quicker.");
-  if(!isMoving(r,now))return t("Not moving: the distance waits until you do.");
-  return "";}
-/* Redesigned (owner, 28 Oct: "think as a runner … the buttons should be fixed to the
-   bottom"): the route, then the numbers a runner reads mid-stride, large — time,
-   distance, the pace now and the average — the kilometres so far, and one control
-   fixed under the thumb. Running, it is Pause only; paused, Carry on and Finish, so a
-   run is never ended by a brush of the screen. */
+  if(r.gps==="denied"||r.gps==="off")return t("Timed only. Add the distance when you finish.");
+  if(!r.pts.length)return t("Finding you… quicker outdoors, with open sky.");
+  if(isStanding(r,now))return t("Standing still. It goes on when you do.");
+  return zoneLine();}
+/* One screen, as the workout's (owner, 26 Dec: "Same for this page, and make sure it functions
+   right, and accurate"): the route as it grows, the distance large, the time, the pace now and
+   the average in a row, one line, the kilometres, one button. Nothing to scroll and nothing
+   drawn that is not true: the streets that stood under the route were not the person's.
+   Running, the button is Pause only; paused, Finish and Carry on, so a run is never ended by a
+   brush of the screen (owner, 28 Oct). */
 function vRun(){
-  var r=S.run,o=cfg(r),act=actOf(r),going=r.since!=null,now=Date.now(),ms=runMs(r,now),spd=o.read==="speed",st=statusOf(r,now);
-  /* Always the dark side of the theme, as the reference is: data-theme on the screen
-     itself, so the theme blocks colour it dark whatever the mode. */
-  var h='<div class="run'+(going?'':' paused')+'" data-theme="dark" data-act="'+esc(act)+'">'
+  var r=S.run,o=cfg(r),act=actOf(r),going=r.since!=null,now=Date.now(),ms=movingMs(r,now),spd=o.read==="speed",st=statusOf(r,now);
+  var fig=function(id,v,w){return '<div class="run-c"><b class="num" id="'+id+'" dir="ltr">'+v+'</b><span>'+esc(t(w))+'</span></div>';};
+  return '<div class="run'+(going?'':' paused')+(r.pts.length>1?' has':'')+'" data-act="'+esc(act)+'">'
    +'<div class="run-top"><button class="run-x" data-run="leave" aria-label="'+esc(t("End or leave"))+'">'
    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-   +'<span class="run-h">'+esc(outdoorName(act,true))+'</span>'
-   +'<span class="run-gps '+esc(r.gps||"wait")+'" id="runGps" role="status">'+esc(gpsWord(r.gps))+'</span></div>'
-   +'<div class="run-map" aria-hidden="true">'+mapSvg(r)+'</div>'
-   +'<p class="run-st" id="runSt" role="status"'+(st?'':' hidden')+'>'+esc(st)+'</p>'
-   +'<div class="run-big"><b class="num" id="runT" dir="ltr">'+clock(ms)+'</b><span>'+esc(t("Moving time"))+'</span></div>'
-   +'<div class="run-grid">'
-   +'<div class="run-c run-c-d"><b class="num" id="runD" dir="ltr">'+km(r.dist)+'</b><span>'+esc(t("km"))+'</span></div>'
-   +'<div class="run-c"><b class="num" id="runPn" dir="ltr">'+(rateNow(r,now)||"—")+'</b><span>'+esc(t(spd?"Speed now km/h":"Pace now /km"))+'</span></div>'
-   +'<div class="run-c"><b class="num" id="runP" dir="ltr">'+(rate(r,ms)||"—")+'</b><span>'+esc(t(spd?"Average km/h":"Average /km"))+'</span></div>'
-   +'<div class="run-c"><b class="num" id="runK">≈'+fmtN(outdoorKcal(act,r.dist,ms,lastWeight()))+'</b><span>'+esc(t("kcal, an estimate"))+'</span></div>'
-   +'</div>'
-   +zoneLine()
+   +'<h1 class="run-h">'+esc(outdoorName(act,true))+'</h1>'
+   +'<span class="run-gps '+esc(r.gps||"wait")+'" id="runGps" role="status">'+gpsHtml(r)+'</span></div>'
+   +'<div class="run-map" aria-hidden="true">'+mapSvg(r)+'<span class="run-ico">'+actIcon(act,56)+'</span></div>'
+   +'<div class="run-big"><b class="num" id="runD" dir="ltr">'+km(r.dist)+'</b><span>'+esc(t("km"))+'</span></div>'
+   +'<div class="run-grid">'+fig("runT",clock(ms),"Moving time")+fig("runPn",rateNow(r,now)||"—",spd?"Speed now km/h":"Pace now /km")
+   +fig("runP",rate(r,ms)||"—",spd?"Average km/h":"Average /km")+'</div>'
+   +'<p class="run-st" id="runSt" role="status">'+esc(st)+'</p>'
    +'<div class="run-splits" id="runSplits">'+splitsHtml(r)+'</div>'
-   +'<p class="run-note">'+esc(t(r.gps==="denied"||r.gps==="off"?"Without location this is timed only. Add the distance when you finish."
-      :"Keep the screen on: a phone stops sharing its position with an app in the background. The time keeps counting."))+'</p>'
-   /* Fixed to the bottom of the screen, under the thumb, whatever is above it. */
-   +'<div class="run-ctl'+(going?'':' two')+'">'
-   +(going
-     ?'<button class="run-play" data-run="pause" aria-label="'+esc(t("Pause"))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>'
-     :'<button class="run-play" data-run="resume" aria-label="'+esc(t("Carry on"))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z"/></svg></button>'
-      +'<button class="btn run-end" data-run="finish">'+esc(t("Finish and save"))+'</button>')
-   +'</div></div>';
-  return h;}
+   +'<div class="run-ctl">'+(going?goBtn('data-run="pause"',esc(t("Pause")),"pause","run-play")
+     :'<button class="btn g run-end" data-run="finish">'+esc(t("Finish and save"))+'</button>'+goBtn('data-run="resume"',esc(t("Carry on")),"play","run-play"))+'</div></div>';}
 /* What today's effort should be, from the cardio stage (engine/zones.js): by feel, with
    the heart rates where the person has their own (no heart-rate sensor is read here). */
 function zoneLine(){
   var p=S.profile||{},z=zonesFor(p),st=stageFor(p,S.sessions,today(),{cardio:function(n){var a=actInfo(n);return !!(a&&a.grp==="Cardio");}});
   var z1=z.rows[0],bpm=z1&&z1.max?" (<"+(z1.max+1)+" "+t("bpm")+")":"";
-  var line=st.stage===1?t("Target: zone 1, easy, you can talk comfortably")+bpm
-    :t("Target: mostly zone 1, intervals as your stage plans them")+bpm;
-  return '<p class="run-zone">'+esc(line)+'</p>';}
-/* Each whole kilometre, its time, and how it compares with the one before. */
+  return t(st.stage===1?"Easy: you can talk the whole way":"Mostly easy, with your stage's intervals")+bpm;}
+/* Each whole kilometre's time, the newest first, green where it beat the one before. */
 function splitsHtml(r){
-  var sp=splitsOf(r.pts),o=cfg(r);if(!sp.length||o.read==="speed")return "";
-  return '<div class="run-sh"><span>'+esc(t("Splits"))+'</span></div><ol class="run-sl">'
-   +sp.map(function(ms,i){var d=i?ms-sp[i-1]:0;
-     return '<li><span class="num">'+(i+1)+'</span><b class="num" dir="ltr">'+mss(ms)+'</b>'
-      +(i?'<em class="num'+(d<0?' up':' down')+'" dir="ltr">'+(d<0?"−":"+")+mss(Math.abs(d))+'</em>':'<em></em>')+'</li>';}).join("")+'</ol>';}
+  var sp=splitsOf(r.pts),o=cfg(r),ms=movingMs(r,Date.now());
+  /* Until there is one, what keeps it accurate; the calories beside it either way. */
+  var k='<span class="run-k"><b class="num" id="runK">≈'+fmtN(kcalOf(r,ms))+'</b> '+esc(t("kcal"))+'</span>';
+  if(!sp.length||o.read==="speed")return '<p class="run-note">'+k+(r.gps==="denied"||r.gps==="off"?'':'<span>'+esc(t("Keep Bunyan open on the screen: the phone stops the GPS when it is closed."))+'</span>')+'</p>';
+  return k+'<ol class="run-sl" aria-label="'+esc(t("Splits"))+'">'
+   +sp.map(function(x,i){var d=i?x-sp[i-1]:0;
+     return '<li'+(i&&d<0?' class="up"':'')+'><small class="num">'+(i+1)+'</small><b class="num" dir="ltr">'+mss(x)+'</b></li>';}).reverse().join("")+'</ol>';}
 /* A split as a runner reads it: 4:52, 12:05, 1:02:10. */
 function mss(ms){var s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);
   return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s%60).padStart(2,"0");}
-/* The ground (js/ui/runmap.js: drawn, not fetched, its kind the activity's) and the route on it: a
-   glow under it, the line, and a bright thread down its middle; a mark at each whole
-   kilometre; the start ringed, where you are now a dot with a ring that breathes. */
+/* The route alone, north up: a glow under it, the line, a mark at each whole kilometre, the
+   start ringed, where you are now a dot with a ring that breathes. */
 function mapSvg(r){
   var d=routePath(r.pts,W,H,PAD),ends=endsOf(r.pts);
-  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice">'+groundFor(cfg(r).ground,W,H,mapSeed(r))
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'
    +'<path class="rt-glow" id="runRouteG" d="'+d+'"/><path class="rt" id="runRoute" d="'+d+'"/><path class="rt-hi" id="runRouteH" d="'+d+'"/>'
    +'<g id="runKm">'+kmSvg(r.pts)+'</g>'
    +'<circle class="st" id="runStart" r="6" cx="'+(ends?ends[0]:-20)+'" cy="'+(ends?ends[1]:-20)+'"/>'
@@ -200,11 +185,11 @@ function km(m){return (Math.floor(m/10)/100).toFixed(2);}
 /* Every second, the numbers only; the route and the splits when a point is added. */
 function paintRun(){
   var r=S.run;if(!r)return;
-  var now=Date.now(),ms=runMs(r,now),set=function(id,v){var el=document.getElementById(id);if(el&&el.textContent!==v)el.textContent=v;};
+  var now=Date.now(),ms=movingMs(r,now),set=function(id,v){var el=document.getElementById(id);if(el&&el.textContent!==v)el.textContent=v;};
   set("runT",clock(ms));set("runD",km(r.dist));set("runP",rate(r,ms)||"—");set("runPn",rateNow(r,now)||"—");
-  set("runK","≈"+fmtN(outdoorKcal(actOf(r),r.dist,ms,lastWeight())));
+  set("runK","≈"+fmtN(kcalOf(r,ms)));
   var st=statusOf(r,now),el=document.getElementById("runSt");
-  if(el){if(el.textContent!==st)el.textContent=st;el.hidden=!st;}}
+  if(el&&el.textContent!==st)el.textContent=st;}
 function paintSplits(){var el=document.getElementById("runSplits");if(el&&S.run)el.innerHTML=splitsHtml(S.run);}
 function paintRoute(){
   var r=S.run;if(!r)return;
@@ -212,10 +197,12 @@ function paintRoute(){
   ["runRoute","runRouteG","runRouteH"].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute("d",d);});
   var km=document.getElementById("runKm");if(km)km.innerHTML=kmSvg(r.pts);
   if(!e)return;
+  var scr=document.querySelector(".run");if(scr)scr.classList.add("has");
   [["runStart",0,1],["runNow",2,3],["runNowR",2,3]].forEach(function(x){
     var el=document.getElementById(x[0]);if(el){el.setAttribute("cx",e[x[1]]);el.setAttribute("cy",e[x[2]]);}});}
 function paintGps(){
   var el=document.getElementById("runGps");if(!el||!S.run)return;
-  el.className="run-gps "+(S.run.gps||"wait");el.textContent=gpsWord(S.run.gps);}
+  el.className="run-gps "+(S.run.gps||"wait");el.innerHTML=gpsHtml(S.run);}
+function gpsHtml(r){return '<span class="vh">'+esc(gpsWord(r.gps))+'</span><i aria-hidden="true">GPS</i>';}
 
 export {discardRun, ensureRunWatch, finishRun, paintRun, pauseIt, resumeIt, startRun, vRun};
