@@ -13,7 +13,7 @@ import {isActivity} from "../../data/activities.js";
 import {fold, intentOf} from "../../coach/intent.js";
 import {addDays as addDaysW} from "../../engine/schedule.js";
 import {muscleOf} from "../../data/exercises.js";
-import {cooldownFor, warmupFor} from "../../engine/warmup.js";
+import {coolOf, warmFor} from "../../engine/warmup.js";
 import {faqRank} from "../../engine/faq.js";
 import {guardNums} from "../../coach/guard.js";
 import {LANDMARKS, statusOf} from "../../coach/landmarks.js";
@@ -37,9 +37,7 @@ import {fmtW, toDisp, wUnit} from "../../units.js";
 import {fmtN, num, pretty, r1, shortd, today} from "../../util.js";
 import {FAT_RANGE, fatBand} from "../../engine/inbody.js";
 import {doseText} from "../dose.js";
-import {correctiveFor} from "../../engine/corrective.js";
 import {addDaysISO, nextDayOf, planOn} from "../../engine/dayplan.js";
-import {avoids, limitsOf} from "../../engine/plan.js";
 import {rangeFor} from "../../coach/landmarks.js";
 import {roadLine} from "../road.js";
 import {OPL_NAME, trendSays} from "../facts.js";
@@ -115,18 +113,15 @@ function aTwice(a){
    (js/engine/warmup.js), so the answer says how and shows the one for the next
    session to train, rather than offering to set up something that already happens. */
 function aWarmPlan(a){
-  p(a,t("Yes: each session gets its own warm-up, built from its lifts."));
-  p(a,t("It warms up the movements the session makes: a pressing day the shoulders and chest, a pulling day the upper back, a leg day the hips, knees and ankles. Then a few lighter sets lead up to the first heavy lift."));
-  p(a,t("At the end, a static stretch for each muscle the session worked, held 30 seconds."));
+  p(a,t("Yes: your coach makes one for each session, from what you train and what you told me."));
+  p(a,t("The training decides the moves: a pressing day the shoulders and chest, a leg day the hips, knees and ankles, a sport its own steps and an easy start to it. Your joints, age, health, time and how today feels decide the rest."));
+  p(a,t("At the end you slow down first, then hold stretches for the muscles that worked most."));
   var sp=split(),pl=sp?planOn(sp,today()):null,d=null;
   if(S.active)d={name:S.active.dayName,ex:S.active.entries};
   else if(pl&&pl.day&&!pl.rest)d=pl.day;
   else if(sp)d=nextDayOf(sp);
-  var lifts=d&&(d.ex||[]).filter(function(e){return !isActivity(e.name);});
-  /* The squat check's corrective work comes first, as the workout's warm-up has it. */
-  var outOf=function(nm){return avoids(nm,limitsOf(S.profile));};
-  var fx=((S.profile||{}).faults||[]).length?correctiveFor(S.profile.faults,{avoid:outOf}):null;
-  var w=lifts&&lifts.length?warmupFor(lifts,{gear:S.gear||null,fix:fx,limits:limitsOf(S.profile),avoid:outOf}):null,c=w?cooldownFor(lifts,{avoid:outOf}):null;
+  /* The same coach's choice the workout opens with (js/engine/warmup.js). */
+  var es=d?(d.ex||[]).map(function(e){return {name:e.name,planned:e,sets:[]};}):null,w=es&&es.length?warmFor({entries:es,dayId:d.id}):null,c=w?coolOf(es,{dayId:d.id}):null;
   if(w&&(w.fix||[]).length){p(a,t("For your squat check first:"));l(a,w.fix.map(function(x){return exName(x.name);}));}
   if(w&&w.drills.length){
     p(a,fill(t("For {d}:"),{d:planName(d.name||"")}));

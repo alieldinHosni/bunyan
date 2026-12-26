@@ -124,7 +124,8 @@ function vFinish(){
    +'<div class="wfin-c" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div>'
    +'<h1 class="wfin-h">'+esc(t("{d} —\u00a0done").replace("{d}",planName(w.dayName)||t("Workout")))+'</h1>'
    +'<p class="wfin-sub">'+nums(pretty(w.date))+'</p>'
-   +stats(w,s)+records(w)+nextTime(w)+effort(w,s)+details(w,s)+coolCard(w.cool)+nowLine(w)
+   /* The cool-down is for now, so it comes before what can wait. */
+   +stats(w,s)+records(w)+coolCard(w.cool)+nextTime(w)+effort(w,s)+details(w,s)+nowLine(w)
    +'<button class="wfin-done" data-findone="1">'+esc(t("Done"))+'</button>'
    +'<div class="wfin-more">'
    +(w.id?'<button class="btn g" data-sessedit="'+esc(w.id)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'+esc(t("Edit"))+'</button>':'')

@@ -151,7 +151,9 @@ function round30(v){return Math.max(30,Math.round(v/30)*30);}
    that hurts should be seen by a physio, and the swap can always be undone. */
 var AVOID={
   knee:/Jump|Hop|Bound|Pistol|Sissy|Plyo|Lunge Sprint|Skater|Mountain Climber/i,
-  back:/Barbell Deadlift|^Deadlift|Good Morning|Bent Over|Stiff[- ]Leg|^Barbell (Full |Back )?Squat|Hyperextension/i,
+  /* Every heavy pull off the floor, by any name: the plain deadlift's own stand-in was the one done from a step, which bends
+     the back further (26 Dec). */
+  back:/Barbell Deadlift|^Deadlift|(Deficit|Sumo|Axle|Car|Band|Chains?) Deadlift|Deadlift with (Bands|Chains)|Rack Pull|\bCleans?\b|Snatch|Good Morning|Bent Over|Stiff[- ]Leg|^Barbell (Full |Back )?Squat|Hyperextension/i,
   wrist:/Front Squat|Plyo Push|Handstand|Barbell Curl|Clean/i,
   ankle:/Jump|Hop|Bound|Pogo|Skater|Sprint|Rope Jumping/i
 };
@@ -181,7 +183,7 @@ AVOID.shoulder={test:function(n){
    bench, a seat, standing or kneeling keeps the head above the heart; a decline or a
    handstand puts it below, which the book singles out. Rolling on the floor too (high
    blood pressure: "floor foam rolling may be contraindicated"). */
-var FLOOR_ON=/-SMR|Child's Pose|Ball Leg Curl|Bench Press|Lying|Floor Press|Crunch|Sit-Up|Leg Raise|Bridge|Hip Thrust|Skull|Pullover|Dead Bug|Flye|Decline|Prone|Plank|Push-?Up|Superman|Hyperextension|Back Extension|Mountain Climber|Supine|Handstand/i,
+var FLOOR_ON=/-SMR|Child's Pose|Ball Leg Curl|Bench Press|Lying|Floor Press|Crunch|Sit-Up|Leg Raise|Bridge|Hip Thrust|Skull|Pullover|Dead Bug|Hollow|Flye|Decline|Prone|Plank|Push-?Up|Superman|Hyperextension|Back Extension|Mountain Climber|Supine|Handstand/i,
     FLOOR_OFF=/Incline|Seated|Standing|Hanging|Kneeling|Cable|Machine|Captain|Vertical|Wall|Back Flyes - With Bands|Reverse Flyes|Front Leg Raises|Rear Leg Raises|Side Leg Raises|Gorilla|Sled/i;
 AVOID.floor={test:function(n){return FLOOR_ON.test(n)&&(!FLOOR_OFF.test(n)||/Decline|Handstand/i.test(n));}};
 /* What pushes on the stomach wall and the pelvic floor in the first months after a birth

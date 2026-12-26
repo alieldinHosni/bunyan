@@ -242,7 +242,8 @@ function register(){
     }
     return;});
   has("cdtick",function(D){V.cdDone=V.cdDone||{};
-    if(V.cdDone[D.cdtick])delete V.cdDone[D.cdtick];else V.cdDone[D.cdtick]=1;render();return;});
+    var con=!V.cdDone[D.cdtick];if(con)V.cdDone[D.cdtick]=1;else delete V.cdDone[D.cdtick];
+    document.querySelectorAll(".cd [data-cdtick]").forEach(function(b){if(b.dataset.cdtick!==D.cdtick)return;b.setAttribute("aria-pressed",con?"true":"false");b.parentNode.classList.toggle("did",con);});return;});
   key("hold",function(D){var hk=D.hold,hn=D.holdn;
     if(holding(hk)){stopHold();render();return;}
     startHold(hk,+D.secs||30,D.side==="1",function(){
