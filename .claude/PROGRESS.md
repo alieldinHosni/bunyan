@@ -12,6 +12,9 @@ with a warm-up and knows nothing of the route.
 - A page opened from further down another one opened scrolled down too (a day of My program, a food
   meal, and others: each tap had to ask for the top, and some did not). render.js does it once for all:
   same step as the swap, so no frame shows it moving. Back still returns to where you were.
+- "Why is it saying Branded here?" (a tomato in his plan): a meal called every food not from the list,
+  estimated or his own "Branded", and the plan's foods are marked "plan". Only a product found by barcode or
+  on Open Food Facts is branded now; a planned food says what the food itself does (estimated, yours).
 - "Discard here should be red right?": it was the one discard in the app that was not.
 
 # BUNYAN 4.28 — panels on the Training plan and a workout day — 26 December 2026

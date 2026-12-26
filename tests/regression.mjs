@@ -2195,6 +2195,18 @@ await test("A page opened from further down a page starts at its top, from the f
   const b=await frames("back");eq(b[b.length-1],"plan "+y0,"back where it was");
   if(b.some(x=>x.startsWith("plan ")&&x!=="plan "+y0))throw new Error("the page moved on the way back: "+b);
 });
+await test("A planned food is not called branded (owner, 26 Dec: \"why is it saying Branded here?\", on a tomato), planned or logged; a scanned product is, an estimate says so",async page=>{
+  const words=await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),{mealSlots,ownSlot}=await import("/js/engine/meals.js"),{dayRec}=await import("/js/state.js");
+    await new Promise(r=>{N.loadFoods(r);setTimeout(r,4000);});
+    const est={id:"e1",n:"Home stew",cat:"My Foods",per:100,kcal:90,p:5,c:8,f:4,fib:1,s:[["100 g",100]],a:[],src:"est"},plain=N.FOODDB.find(f=>f.id==="tomato");(S.myFoods=S.myFoods||[]).push(est);
+    const it=(f,src)=>({fid:f.id,n:f.n,label:"100 g",grams:100,kcal:18,p:1,c:4,f:0,fib:1,src});
+    const list=[it(plain,"plan"),it(est,"plan"),it({id:"x1",n:"Bar"},"off"),it(plain,"db")];
+    const id=mealSlots()[0].id,r=dayRec((await import("/js/util.js")).today()),read=()=>[...document.querySelectorAll("#app .fs-row small")].map(e=>/Branded/.test(e.textContent)?"B":/Estimated/.test(e.textContent)?"E":"-").join("");
+    r.meals[id]={items:list};V.tab="food";V.meal=id;R.render();await new Promise(r=>setTimeout(r,300));const a=read();
+    r.meals[id]={items:[]};ownSlot(id).plan=list;R.render();await new Promise(r=>setTimeout(r,300));
+    return [a,read()];});
+  eq(words,["-EB-","-EB-"],"logged, then planned");
+});
 await test("Back returns to where you were on the screen before; a tab tap always opens at the top",async page=>{
   await tapTab(page,"progress");await pause(page);
   const y0=await page.evaluate(()=>{document.querySelector("[data-phist]").scrollIntoView({block:"center"});return Math.round(scrollY);});
