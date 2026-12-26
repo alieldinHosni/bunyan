@@ -40,7 +40,10 @@ function insights(sessions,info,opts){
 
   mains.forEach(function(n){
     var tr=e1rmTrend(log,n,info,{today:today});
-    if(tr.direction==="falling"&&tr.fallingWeeks>=2)
+    var wk=tr.weeks.length?null:e1rmTrend(log,n,info,{today:today,work:true});
+    if(wk&&wk.direction==="falling"&&wk.fallingWeeks>=2)
+      out.push({id:"falling:"+n,kind:"falling",pri:3,name:n,work:Math.round((1-wk.latest/wk.peak)*20)*5,weeks:wk.fallingWeeks});
+    else if(tr.direction==="falling"&&tr.fallingWeeks>=2)
       out.push({id:"falling:"+n,kind:"falling",pri:3,name:n,peak:tr.peak,latest:tr.latest,weeks:tr.fallingWeeks});
     /* Holding strength while eating under maintenance is the plan working, not a stall. */
     else if(!opts.cutting&&tr.direction==="flat"&&tr.flatWeeks>=3)

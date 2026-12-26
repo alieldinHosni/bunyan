@@ -25,6 +25,7 @@
    amount can be changed before anything is saved. The same answers always give the
    same day; "variant" shuffles the plates for another one. */
 import {FOODDB, nutritionFor} from "./nutrition.js";
+import {CARBOHYDRATE} from "../knowledge/nutrition-principles.js";
 
 /* ---- what a food is, for leaving things out ----------------------------------- */
 var MEAT=/chicken|beef|veal|lamb|kofta|turkey|duck|quail|rabbit|pigeon|liver|kebda|basterma|sausage|luncheon|ham_|bacon|mince|shawarma|kebab|kabab|camel|sujuk|kibbeh|hawawshi|kaware3|kamouneya|mombar|meat|tarb|giblet|fatta|shish|arayes|mandi|kabsa|machboos|mansaf/;
@@ -467,6 +468,36 @@ function buildMealPlan(targets,pref){
     var host=hosts[t2%hosts.length],x4={sl:S(role2,[fd.id],0,row[2],row[3]),f:fd,g:row[1]};
     host.solved.push(x4);
     while(targets.kcal-tot("kcal")>targets.kcal*0.04&&x4.g+row[3]<=row[2])x4.g+=row[3];}
+  /* Protein where it is short, from where there is plenty: the book's meal is 20 to 40 g
+     (nutrition-principles.js PROTEIN.perMeal), and one meal in six of a 5 or 6 meal day came
+     out under 15 (26 Dec, 648 plans built). A serving step at a time, the day's total held. */
+  var pOf=function(m){var v=0;m.solved.forEach(function(x){v+=x.f.p*x.g/(x.f.per||100);});return v;},
+    aim=Math.min(20,targets.p/n*0.85),
+    can=function(m,up){return m.solved.filter(function(x){var g=x.g+(up?1:-1)*x.sl.step;return x.sl.r==="P"&&x.sl.g==null&&x.f.p>0&&x.sl.step>0&&g<=x.sl.max&&g>=Math.max(x.sl.min,x.sl.step)&&(up||x.g>0);})
+      .sort(function(a,b){return lean(b.f)-lean(a.f);})[0];};
+  for(var pr=0;pr<24;pr++){
+    var low=hosts.filter(function(m){return pOf(m)<aim&&can(m,true);}).sort(function(a,b){return pOf(a)-pOf(b);})[0];if(!low)break;
+    var add=can(low,true),got=add.f.p*add.sl.step/(add.f.per||100);add.g+=add.sl.step;
+    var rich=hosts.filter(function(m){return m!==low&&pOf(m)>aim*1.4&&can(m,false);}).sort(function(a,b){return pOf(b)-pOf(a);})[0],tk=rich&&can(rich,false);
+    if(tk&&tk.f.p*tk.sl.step/(tk.f.per||100)<=got*1.6)tk.g-=tk.sl.step;}
+  /* Fibre: a day well under the book's least (25 g women, 30 g men: CARBOHYDRATE.fibre) takes
+     the plate's own other choice of starch that carries the most of it, for the same energy:
+     brown bread for white, bulgur for rice. A food they like, and their own meals, stay. */
+  var fibOf=function(f){return (+f.fib||0)/(f.kcal||1);},fibre=function(){var v=0;out.forEach(function(m){m.solved.forEach(function(x){v+=(+x.f.fib||0)*x.g/(x.f.per||100);});});return v;},
+    floor=CARBOHYDRATE.fibre.targets[pref.sex==="m"?1:0].gPerDay.min;
+  for(var fr=0;fr<6&&fibre()<floor*0.9;fr++){
+    var sw=null;
+    hosts.forEach(function(m){m.solved.forEach(function(x){
+      if(x.sl.r!=="C"||x.sl.g!=null||!(x.g>0)||likes[x.f.id])return;
+      x.sl.ids.map(food).forEach(function(f){if(!f||f===x.f||!allowed(f,pref)||fibOf(f)<fibOf(x.f)*1.5||out.some(function(o){return o===m&&o.solved.some(function(y){return y.f===f;});}))return;
+        var k0=x.f.kcal*x.g/(x.f.per||100),g=Math.max(x.sl.step,Math.min(x.sl.max,roundTo(k0/(f.kcal/(f.per||100)),x.sl.step))),k1=f.kcal*g/(f.per||100);
+        if(Math.abs(k1-k0)>Math.max(40,k0*0.2))return;
+        var gain=k1*fibOf(f)-k0*fibOf(x.f);if(gain>1&&(!sw||gain>sw.gain))sw={x:x,f:f,g:g,gain:gain};});});});
+    if(!sw)break;sw.x.f=sw.f;sw.x.g=sw.g;}
+  /* Still short: more of the vegetables already on the plates, up to 200 g, which hardly moves the energy. */
+  for(var vg=0;vg<8&&fibre()<floor*0.9;vg++){
+    var veg=null;hosts.forEach(function(m){m.solved.forEach(function(x){if(x.sl.r==="V"&&x.g>0&&x.g<=150&&x.f.kcal<=60&&(!veg||x.g<veg.g))veg=x;});});
+    if(!veg)break;veg.g+=50;}
   out.forEach(function(m){m.items=m.solved.filter(function(x){return x.g>0;}).map(itemOf);delete m.solved;});
   return out;}
 

@@ -62,7 +62,7 @@ function live(person,story,days){
     /* eating */
     const g=s.goals,k=(story.kcal?story.kcal(d,g,burn):g.kcal)+nz(80);
     if(!story.nofood||!story.nofood(d)){const p=story.protein?story.protein(d,g):g.p;
-      [["Breakfast",.3],["Lunch",.4],["Dinner",.3]].forEach(([m,x])=>{R.meals[m]={items:[{n:"x",label:"1",kcal:Math.round(k*x),p:Math.round(p*x),c:Math.round(g.c*x),f:Math.round(g.f*x),fib:9}]};});R.water=g.water;}
+      [["Breakfast",.3],["Lunch",.4],["Dinner",.3]].forEach(([m,x])=>{R.meals[m]={items:[{n:"x",label:"1",kcal:Math.round(k*x),p:Math.round(p*x),c:Math.round(g.c*x),f:Math.round(g.f*x),fib:story.fib?story.fib():9}]};});R.water=g.water;}
     kg+=(k-burn)/7700;
     if(story.weigh?story.weigh(d):d%2===0)s.body.push({date:now,weight:Math.round((kg+nz(.4))*10)/10});
     if(story.sore)R.sore=story.sore(d)||0;
@@ -79,7 +79,7 @@ function live(person,story,days){
         const y={name:e.name,muscle:X.muscleOf(e.name),planned:{sets:e.sets,lo:e.lo,hi:e.hi,rir:e.rir},sets:Array.from({length:e.sets},()=>({w,r:Math.max(1,hi-(story.short?story.short(d):0)),rpe}))};
         if(story.pain&&story.pain(e,d))y.pain=true;return y;});
       const sk=pl.day.ex.filter(e=>story.skip&&story.skip(e,d,pl.day)).map(e=>e.name);
-      const m=(story.mins?story.mins(d,P.dayMinutes(pl.day)):P.dayMinutes(pl.day)+8);
+      const m=(story.mins?story.mins(d,P.dayMinutes(pl.day),person):P.dayMinutes(pl.day)+8);
       s.sessions.unshift({id:"s"+d,date:now,dayId:pl.day.id,dayName:pl.day.name,activeMs:m*6e4,splitId:sp.id,entries:ent,skipped:sk.length?sk:undefined,srpe:7,feel:"right"});}
     if(story.also)story.also(s,d,now);
     ST.saveDB();
@@ -98,7 +98,7 @@ function live(person,story,days){
 
 /* ---- the stories ---- */
 const wk=(d,a,b)=>d>=a*7&&d<b*7,wdOf=n=>{const x=new Real(n+"T00:00:00Z").getUTCDay();return x||7;};
-let hurtName=null,missWd=null;
+let person0="",hurtName=null,missWd=null;
 const STORIES={
   steady:{days:84,t:{},not:["away","food-gap","weigh-gap","pain","overrun","kcal-steep","checkin:protein","checkin:eat"],quiet:true},
   stopped:{days:50,t:{train:d=>d<35},say:[["away",42,49]]},
@@ -112,18 +112,24 @@ const STORIES={
   "skips one exercise":{days:42,t:{skip:(e,d,day)=>d>=7&&day.ex.length>3&&e===day.ex[day.ex.length-1]},say:[["drift-workout",20,41]]},
   "always misses one weekday":{days:49,who:p=>p.days>=3,t:{train:(d,n,pl)=>{if(missWd==null&&d>0&&pl.day&&!pl.rest)missWd=wdOf(n);return wdOf(n)!==missWd;}},before:()=>{missWd=null;},say:[["miss-day|checkin:days",20,48]]},
   "trains half the week":{days:35,who:p=>p.days>=4,t:{train:(d,n)=>[1,2,3].includes(wdOf(n))},say:[["checkin:days",14,34]]},
-  "sessions run long":{days:35,t:{mins:(d,m)=>m*1.6},say:[["overrun",10,34]]},
+  "sessions run long":{days:35,t:{mins:(d,m,p)=>p.mins*1.5},say:[["overrun",10,34]]},
   "too hard for weeks":{days:35,t:{rpe:()=>2.5,grow:()=>0},say:[["checkin:deload|deload-due|fatigue",8,28]]},
   "getting weaker":{days:63,t:{grow:d=>d<28?.004:-.02},say:[["falling|stall|deload|fatigue",40,62]]},
   "a beginner for half a year":{days:190,who:p=>p.level==="new",t:{},say:[["level-up",120,189]]},
-  "sore for a week":{days:28,t:{sore:d=>wk(d,2,4)?8:0},say:[["checkin:deload",21,27]]}};
+  "short nights":{days:35,t:{each:(s,d,now)=>{ST.dayRec(now).sleep=d>=14&&d<21?5:7.5;}},say:[["sleep-short|deload-on",17,24]]},
+  "weight goes the wrong way, food not logged":{days:42,who:p=>p.goal==="lose"||p.goal==="gain",t:{kcal:(d,g,b)=>b+(person0==="lose"?350:-350),nofood:()=>true},before:p=>{person0=p.goal;},say:[["weight-way",20,41]],not:["checkin:kcal"]},
+  "back after a month off":{days:84,t:{train:d=>d<35||d>=65},say:[["away",42,64]],not:["pain","overrun"]},
+  "very little fibre":{days:28,t:{fib:()=>2},say:[["fibre",7,27]]},
+  "a target set by hand far under":{days:21,who:p=>p.goal!=="lose",t:{also:(s,d)=>{if(d===7)s.goals.kcal=1300;}},say:[["kcal-steep|kcal-down|drift-food|kcal-off",7,10]]},
+  "does what the coach says":{days:120,t:{burn:.88,grow:d=>d<40?.004:0,also:(s,d)=>{const c=H.headNow().lead;if(c&&c.id==="overrun")s.profile.pace=1.2;}},say:[]},
+  "sore for a week":{days:28,t:{sore:d=>wk(d,1,3)?8:0},say:[["checkin:deload",14,20]]}};
 
 const only=process.argv[2]&&!process.argv[2].startsWith("--")?process.argv[2]:null,SAY=process.argv.includes("--say");
 let bad=0,n=0,lives=0;const t00=Real.now();
 for(const name of Object.keys(STORIES)){
   if(only&&name!==only)continue;const st=STORIES[name];
   for(const p of PEOPLE){
-    if(st.who&&!st.who(p))continue;if(st.before)st.before();
+    if(st.who&&!st.who(p))continue;if(st.before)st.before(p);
     const r=live(p,st.t,st.days);lives++;const has=(id,a,b)=>r.said.find(x=>x.d>=a&&x.d<=b&&x.ids.some(i=>id.split("|").some(k=>i===k||i.indexOf(k+":")===0)));
     const out=[];
     (st.say||[]).forEach(([id,a,b])=>{n++;const h=has(id,a,b);if(!h)out.push("never said "+id+" (days "+a+"-"+b+")");});

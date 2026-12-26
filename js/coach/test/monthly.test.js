@@ -22,7 +22,8 @@ function run(t){
   t.eq([r.foodDays,r.changes.map(function(x){return x.kind;})],[14,[]],"one flat lift is not a stall to act on; enough weigh-ins and food days");
   /* Two main lifts flat all month: a new stimulus, strength added. */
   var two=ss.map(function(s){return {date:s.date,entries:s.entries.concat([{name:"Squat",sets:[{w:100,r:8}]}])};});
-  var e=monthly(base({sessions:two,body:body,mains:["Bench","Squat"]})).changes.filter(function(x){return x.kind==="emphasis";})[0];
+  t.eq(monthly(base({sessions:two,body:body,mains:["Bench","Squat"]})).changes.filter(function(x){return x.kind==="emphasis";}).length,0,"on a cut, lifts that hold are the plan working: no change of goals");
+  var e=monthly(base({gap:0,sessions:two,body:body,mains:["Bench","Squat"]})).changes.filter(function(x){return x.kind==="emphasis";})[0];
   t.eq([e&&e.add],["strength"],"no main lift rising for a month: strength added for days of its own");
   t.eq(monthly(base({sessions:two,body:body,mains:["Bench","Squat"],goals:["gain","strength"]})).changes.filter(function(x){return x.kind==="emphasis";}).length,0,
     "strength already trained, size the main goal: nothing left to add");

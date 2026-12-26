@@ -60,7 +60,7 @@ function made(id,say,fn){var M=MADE={};
 /* The meal plan's preferences as saved (diet, foods left out, style, likes). */
 function mealPrefs(){
   var pr=S.prefs||{};
-  return {meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),variant:0};}
+  return {meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),sex:(S.profile||{}).sex,variant:0};}
 import {closeMenu, msgText} from "../chatgest.js";
 import {clearRead, openChip, pickAlt} from "../liveread.js";
 /* Where the clipboard API is missing or refused: a hidden field, selected and copied. */

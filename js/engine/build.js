@@ -305,7 +305,7 @@ function whyFor(n,p,h){
   if(weakHip(p)&&c.mv==="hip")return ["Your squat check showed the outer hip needs work: this trains it.",{}];
   if(fl.indexOf("ohsa_arms_forward")>=0&&c.mv==="hpull")return ["Your squat check showed your arms drift forward: pulling back trains what holds them.",{}];
   if(age>=65&&SEATED.test(n))return ["Seated and steady: your strength is tested, not your balance.",{}];
-  if(cond.indexOf("obesity")>=0&&(v.e==="Dumbbell"||v.e==="Cable"))return ["Comfortable to get into and easy to adjust, as you asked.",{}];
+  if(cond.indexOf("obesity")>=0&&(v.e==="Dumbbell"||v.e==="Cable"))return ["Comfortable to get into and easy to adjust.",{}];
   if(lv==="new"&&mach)return ["Guided and simple: right for learning the movement.",{}];
   if(g==="strength"&&bar&&c.c)return ["A big barbell lift: strength is built by practising these.",{}];
   if(h.sits&&m==="Shoulders"&&c.mv==="hpull")return ["You sit for much of the day: this pulls the shoulders back.",{}];
