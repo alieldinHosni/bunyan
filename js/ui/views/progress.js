@@ -669,7 +669,7 @@ function vStrength2(r,all){
   var lifts=half==="all"?all:all.filter(function(L){return liftHalf(L.name)===half;});
   var h="";
   var filt='<div class="pgfilt">'+halfSeg()+'</div>';
-  if(!lifts.length)return h+filt+noneCard(t("Nothing logged for this half of the body yet."));
+  if(!lifts.length)return h+lbl(t("Your lifts"))+filt+noneCard(t("Nothing logged for this half of the body yet."));
   /* One line on the whole: the most-trained lifts' estimates across the range. */
   var si=strengthIndex(r);
   if(si.pct!=null){var up=si.pct>=0.5,down=si.pct<=-0.5;
@@ -679,7 +679,9 @@ function vStrength2(r,all){
       :t("Your top lifts are holding steady across this range."))+'</p></div>';}
   /* ---- every lift once: its figure, its shape, how far it moved; a tap opens its page */
   var shown=V.pall?lifts:lifts.slice(0,6);
-  h+=filt+lbl(t("Your lifts"),'<span class="pgaside">'+esc(t("Estimated max"))+'</span>');
+  /* The halves choose among these lifts, so they are in their panel (owner, 26 Dec: with no
+     change to show yet they stood alone at the top, belonging to nothing). */
+  h+=lbl(t("Your lifts"),'<span class="pgaside">'+esc(t("Estimated max"))+'</span>')+filt;
   h+='<div class="pglifts">'+shown.map(function(L){
     var f=liftFig(L.name,r),pr=L.date&&L.date>=win(r).from;
     var val=f.reps?f.now+'<small>'+esc(t("reps"))+'</small>':(f.now?'≈'+est(f.now)+'<small>'+esc(wUnit())+'</small>':esc(tm(muscleOf(L.name)||"")));

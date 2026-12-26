@@ -7909,14 +7909,15 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
    easily"). Where a page holds many subjects, each has its own quiet surface, its name at the
    top left, one gap between them: what belongs together is seen before it is read. */
 #app .calm :is(.pnl,.cweek2,.road,.cfor>li,.cmore .sg-list,.pcquiet){--fs-well:color-mix(in srgb,var(--border) 62%,var(--raised));--pbg:var(--raised);
-  margin:0 0 var(--s3);padding:20px var(--s4);border:0;border-radius:var(--r5);background:var(--raised);box-shadow:none}
+  margin:0 0 var(--s4);padding:20px var(--s4);border:1px solid var(--border);border-radius:var(--r5);background:var(--raised);box-shadow:none}
 #app .calm[data-pswipe=ptab]{padding-top:var(--s2)}
 #app .calm .pnl>.pglbl:first-child{margin:0 0 var(--s4);min-height:0;padding:0}
 #app .calm .pnl>.pglbl:first-child h2{line-height:24px}
 .calm .pnl :is(.pglbl h2,.pgcal-h h2),.cch :is(.cweek2-h,.road-h) .shk{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
 .calm .pnl>:is(.pgcal,.pghero,.pgrecap){margin-top:0}
 #app .calm .pnl>.pgrecap{margin:0;min-height:56px}
-.calm .pnl>.pgfilt:last-child{margin-top:var(--s4)}
+#app .calm .pnl>.pgfilt{margin:0 0 var(--s4)}
+#app .calm .pnl>.pgfilt .pghalf{margin:0}
 .calm .pgms-s circle{fill:var(--pbg,var(--bg))}
 .calm .pglbl .pgchip{margin:0}
 .calm .pnl :is(.pglbl,.pglbl *,.pgcal-h h2){text-shadow:none}
@@ -7930,7 +7931,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .cch .cweek2-h{align-items:stretch;text-align:start}
 .cch .cweek2-w{margin-top:var(--s2);text-align:center}
 .cch .cweek2-days{margin:var(--s4) 0 var(--s4)}
-#app .cch .road{margin:0 0 var(--s3)}
+#app .cch .road{margin:0 0 var(--s4)}
 .cch .road-h{flex-direction:row;justify-content:space-between}
 .cch .road-t{margin-top:var(--s3)}
 .cch .tsec{margin:var(--s5) var(--s1) var(--s3)}
