@@ -5795,15 +5795,35 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   await pause(page,600);
   eq(await ev(page,"[...document.querySelectorAll('#app [data-as^=\"style|\"]')].map(b=>b.dataset.as.split('|')[1])"),["egy","lev","gulf","med","intl","mixed"],"six kitchens");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("likes");(await import("/js/ui/render.js")).render();});await pause(page,400);
-  eq(await ev(page,"[document.querySelectorAll('#app .aslk').length>=4,document.querySelectorAll('#app .aslk-more').length>=3]"),[true,true],"liked foods by kind, the rest folded");
-  /* 3.62 (owner, 22 Dec: "option to search … more like an app"): rows with pictures, a
-     search that hides what does not match without a redraw. */
-  const rows0=await page.$$eval('#app .aslk-r:not([hidden])',a=>a.length);
-  await page.evaluate(()=>{window.__same=document.querySelector('#app .aslk');});
-  await page.focus('#as_lq');await page.keyboard.type("chick");await pause(page,200);
-  const s1=await page.evaluate(()=>({same:document.querySelector('#app .aslk')===window.__same,shown:[...document.querySelectorAll('#app .aslk-r')].filter(r=>!r.hidden).map(r=>r.textContent.trim()),
-    pics:document.querySelectorAll('#app .aslk-r .fpic').length>0}));
-  eq([s1.same,s1.pics,s1.shown.length>0&&s1.shown.length<rows0,s1.shown.every(x=>/chick/i.test(x))],[true,true,true,true],"in place, with pictures, only what matches");
+  eq(await ev(page,"[document.querySelectorAll('#app .aslk').length>=4,document.querySelectorAll('#app .aslk-all1').length>=3]"),[true,true],"liked foods by kind, the rest folded");
+  /* Show all: a row at the foot of the list, that opens the rest in place and then closes it (owner, 26 Dec). */
+  {const rows=()=>page.evaluate(()=>{const s=document.querySelector('[data-k="lk:P"]'),b=s.querySelector('.aslk-all1');return [s.querySelectorAll('.aslk-r').length,b===s.querySelector('.aslist').lastElementChild,b.getAttribute("aria-expanded"),Math.round(s.getBoundingClientRect().top)>=0];});
+    eq((await rows()).slice(0,3),[6,true,"false"],"six and the row under them");
+    await page.tap('[data-aslo="k:P"]');await pause(page,200);const o=await rows();eq([o[0]>40,o[1],o[2]],[true,true,"true"],"all of them, the row at the end");
+    await page.evaluate(()=>document.querySelector('[data-aslo="k:P"]').scrollIntoView({block:"center"}));await page.tap('[data-aslo="k:P"]');await pause(page,300);eq(await rows(),[6,true,"false",true],"Show less: six again, and the list in view");}
+  /* 3.62 (owner, 22 Dec: "option to search … more like an app"): rows with pictures. 4.37 (owner, 26 Dec:
+     "I was searching for the milk and I couldn't find the full fat one"): the search is of every food,
+     by any of its names, and only the list is drawn again. */
+  await page.evaluate(()=>{window.__same=document.querySelector('#app .as-sq');});
+  const find=async q=>{await page.fill('#as_lq',q);await pause(page,150);return page.$$eval('#app .aslk-r',a=>a.map(r=>r.dataset.asm.split("|")[1]));};
+  for(const q of ["full fat milk","milk","whole milk","لبن كامل الدسم"]){const r=await find(q);if(r.indexOf("milk")<0||q!=="milk"&&r[0]!=="milk")throw new Error(q+" does not find full fat milk: "+r);}
+  eq(await page.evaluate(()=>[document.querySelector('#app .as-sq')===window.__same,document.activeElement.id,document.querySelectorAll('#app .aslk-r .fpic').length>0]),[true,"as_lq",true],"the field stays, focus and all; rows with pictures");
+  await find("full fat milk");await page.tap('#app [data-asm="likes|milk"]');await pause(page,200);
+  eq(await ev(page,"V.asd.likes.indexOf('milk')>=0&&document.querySelector('#app [data-asm=\"likes|milk\"]').getAttribute('aria-pressed')"),"true","picked from the search");
+  await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.asd.avoid=["dairy"];});await find("full fat milk ");
+  eq([await page.$$eval('#app .aslk-r',a=>a.some(r=>/\|milk$/.test(r.dataset.asm))),(await find("zzzz")).length,await page.$$eval('#app .aslk-none',a=>a.length)],[false,0,1],"dairy left out: no milk; nothing found is said");
+  await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.asd.avoid=[];});await find("");
+  /* Every group opens in place, and together they hold every food but supplements and what is only cooked with. */
+  const total=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");
+    const c=[...document.querySelectorAll('#app .aslk-c:not(.aslk-all1)')].map(b=>b.dataset.aslo);V.asd.lo={};c.forEach(x=>V.asd.lo[x]=1);R();const got=new Set([...document.querySelectorAll('#app .aslk-in .aslk-r')].map(r=>r.dataset.asm.split("|")[1]));
+    const miss=N.FOODDB.filter(f=>M.likeable(f)&&!got.has(f.id)).map(f=>f.id);V.asd.lo={};R();return [c.length,miss,got.size>800,document.querySelectorAll('#app .aslk-in').length];});
+  eq(total,[12,[],true,0],"twelve groups hold every food");
+  await page.tap('#app [data-aslo="Dairy"]');await pause(page,200);
+  eq(await page.$$eval('#app .aslk-in .aslk-r',a=>a.length>30),true,"a group opens where it is");
+  /* A pick always has a place in the plan, whatever it is; and once a day, not at every meal. */
+  eq(await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js"),t={kcal:2200,p:160,c:240,f:65},b=(l,n)=>M.buildMealPlan(t,{meals:n,diet:"any",avoid:[],style:"egy",likes:l,powder:false}).map(m=>m.items);
+    const out=[];for(const n of [3,4])N.FOODDB.filter(M.likeable).forEach(f=>{if(!b([f.id],n).some(m=>m.some(i=>i.fid===f.id)))out.push(f.id+n);});
+    return [out,b(["egg_boiled"],4).filter(m=>m.some(i=>i.fid==="egg_boiled")).length,b(["banana"],4).every(m=>new Set(m.map(i=>i.fid)).size===m.length)];}),[[],1,true],"every food liked is served; eggs at one meal; nothing twice in a meal");
   /* More to leave out, each a rule on the food list. */
   const lo=await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");const f=id=>N.FOODDB.filter(x=>x.id===id)[0];
     const ok=(id,no)=>M.allowed(f(id),{diet:"any",avoid:no});

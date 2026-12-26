@@ -67,8 +67,8 @@ function onInput(ev){
   if(V.asd&&id==="as_height"&&hInches()){var hi=num(ev.target.value,0);V.asd.height=hi?Math.round(hi*2.54):"";
     var ft=document.getElementById("as_hft");if(ft)ft.textContent=ftIn(V.asd.height);asFixed(ev.target);return;}
   if(V.asd&&(id==="as_age"||id==="as_height")){V.asd[id.slice(3)]=num(ev.target.value,0)||"";asFixed(ev.target);return;}
-  /* The likes step's search: kept, and applied to the rows on screen, not a redraw. */
-  if(V.asd&&id==="as_lq"){V.asd.lq=ev.target.value;likesFilter(ev.target.value);return;}
+  /* The likes step's search: kept, and only the list under it drawn again. */
+  if(V.asd&&id==="as_lq"){V.asd.lq=ev.target.value;likesFilter();return;}
   if(V.asd&&id==="as_nq"){V.asd.nq=ev.target.value;liftsFilter(V.asd);return;}
   if(V.asd&&id==="as_weight"){V.asd.weight=toKg(num(ev.target.value,0))||"";asFixed(ev.target);return;}
   var dnm=/^ti_dn_(\d+)$/.exec(id);if(dnm&&V.tp&&V.tp.days[+dnm[1]]){V.tp.days[+dnm[1]].name=ev.target.value;return;}

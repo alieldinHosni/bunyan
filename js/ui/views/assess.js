@@ -19,8 +19,8 @@ import {partCandidates} from "../../engine/build.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
 import {volumeCheck} from "../../engine/volume.js";
-import {AVOID_OPTS, allowed, buildMealPlan, plateFoods} from "../../engine/mealplan.js";
-import {FOODDB, foodById, foodName, ownFood, sumNutrition} from "../../engine/nutrition.js";
+import {AVOID_OPTS, allowed, buildMealPlan, likeable, plateFoods} from "../../engine/mealplan.js";
+import {FOODDB, foodById, foodName, ownFood, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {S} from "../../state.js";
 import {fmtW, toDisp, toKg, wUnit} from "../../units.js";
@@ -204,15 +204,51 @@ function foodPrefs(a,variant){
 /* A food name made searchable: lower case, Arabic without its marks and with one alef,
    ya and ta marbuta each. */
 function lqNorm(x){return String(x||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim();}
-/* The likes step's search, applied to what is on screen: rows that do not match are
-   hidden, a kind with none left too, the folds opened while searching. */
-function likesFilter(q){
-  var qn=lqNorm(q),root=document.querySelector(".as");if(!root)return;
-  var left=0;
-  root.querySelectorAll(".aslk").forEach(function(sec){var n=0;
-    sec.querySelectorAll(".aslk-r").forEach(function(r){var hit=!qn||r.getAttribute("data-n").indexOf(qn)>=0;r.hidden=!hit;if(hit)n++;});
-    sec.hidden=!n;left+=n;sec.classList.toggle("lq",!!qn);var d=sec.querySelector(".aslk-more");if(d&&qn)d.open=true;});
-  var none=root.querySelector(".aslk-none");if(none)none.hidden=!(qn&&!left);}
+/* ---- the foods they like ------------------------------------------------------------------
+   Every food in the app (owner, 26 Dec: "make sure all the foods is included in the assessment …
+   I was searching for the milk and I couldn't find the full fat one"): it offered only the 149
+   the plan's own plates hold. The search is Add food's, so it finds by the same names in both
+   languages, in any order. Not searching: the usual ones by kind, then all of them by group, a
+   group drawn when it is opened. Any of them has a place in the plan (engine/mealplan.js). */
+var FOOD_CATS=["Egyptian","Middle Eastern","Protein","Dairy","Grains","Vegetables","Fruits","Fats","Beverages","Sweets","Fast Food","Condiments"];
+function likeRow(f,on){
+  return '<button class="asrow aslk-r'+(on?' on':'')+'" data-asm="likes|'+esc(f.id)+'" aria-pressed="'+on+'">'
+   +foodPic(f,"aslk-pic")+'<span>'+esc(foodName(f))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}
+function likesList(a){
+  var pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[],ok=function(f){return likeable(f)&&allowed(f,pr);},row=function(f){return likeRow(f,lk.indexOf(f.id)>=0);};
+  if(lqNorm(a.lq)){
+    /* As close as the best one, near enough: "full fat milk" is the milks, not all that has milk. */
+    var hits=searchFoods(a.lq,80),top=hits.length?hits[0].score:0;
+    hits=hits.filter(function(x){return x.score>=Math.max(50,top-35);}).map(function(x){return x.f;});
+    var can=hits.filter(ok);
+    if(can.length)return '<section class="aslk"><div class="aslist">'+can.slice(0,40).map(row).join("")+'</div></section>';
+    return '<p class="aslk-none">'+esc(t(hits.length?"Your diet or what you leave out rules it out.":"No food by that name here."))+'</p>';}
+  var stl=String(a.style||"egy").split(","),pf=plateFoods();
+  pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});
+  /* Each kind with its drawing and how many of it are picked (3.61, owner 22 Dec). */
+  var h=[["P","Protein","egg"],["C","Carbs and dishes","bread"],["V","Vegetables and fruit","salad"],["F","Fats","avocado"]].map(function(g){
+    var fs=pf.filter(function(x){return x.role===g[0];}).map(function(x){return foodById(x.id);}).filter(function(f){return f&&ok(f);});
+    if(!fs.length)return "";
+    /* Six, those picked further down, and a row that opens the rest under them; opened, it is at
+       the end and closes them again (owner, 26 Dec: the button "stays there in a weird way"). */
+    var on=!!(a.lo||{})["k:"+g[0]],got=fs.filter(function(f){return lk.indexOf(f.id)>=0;}).length,
+      see=on?fs:fs.filter(function(f,i){return i<6||lk.indexOf(f.id)>=0;});
+    return '<section class="aslk" data-k="lk:'+g[0]+'"><h3><span class="aslk-i" aria-hidden="true"><svg viewBox="0 0 24 24">'+tabler(g[2])+'</svg></span><span>'+esc(t(g[1]))+'</span>'
+     +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'</h3>'
+     +'<div class="aslist">'+see.map(row).join("")
+     +(on||see.length<fs.length?'<button class="asrow aslk-c aslk-all1" data-k="more:'+g[0]+'" data-aslo="k:'+g[0]+'" aria-expanded="'+on+'"><span>'
+       +(on?esc(t("Show less")):esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+fs.length+'</bdi>'))+'</span><i class="aslk-cv" aria-hidden="true">'+glyph("caret")+'</i></button>':'')+'</div></section>';}).join("");
+  var by={};(FOODDB||[]).forEach(function(f){if(ok(f))(by[f.cat]=by[f.cat]||[]).push(f);});
+  var mine=(S.myFoods||[]).filter(ok);if(mine.length)by["My Foods"]=mine;
+  h+='<section class="aslk aslk-all"><h3><span class="aslk-i" aria-hidden="true">'+glyph("bowl")+'</span><span>'+esc(t("Every food"))+'</span></h3><div class="aslist">'
+   +["My Foods"].concat(FOOD_CATS).filter(function(c){return by[c];}).map(function(c){
+      var l=by[c],on=!!(a.lo||{})[c],got=l.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
+      return '<button class="asrow aslk-c" data-aslo="'+esc(c)+'" aria-expanded="'+on+'">'+foodPic(l[0],"aslk-pic")+'<span>'+esc(t(c))+'</span>'
+       +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'<bdi class="num">'+l.length+'</bdi><i class="aslk-cv" aria-hidden="true">'+glyph("caret")+'</i></button>'
+       +(on?'<div class="aslist aslk-in">'+l.slice().sort(function(x,y){return foodName(x).localeCompare(foodName(y));}).map(row).join("")+'</div>':'');}).join("")+'</div></section>';
+  return h;}
+/* Typed: only the list under the field is drawn again. */
+function likesFilter(){var el=document.querySelector(".as .aslk-list");if(el&&V.asd)el.innerHTML=likesList(V.asd);}
 /* Three dishes each kitchen's plates are built on, all in the food database. */
 var KITCHEN={egy:["ful","koshari","molokhia_plain"],lev:["shawarma_ch","mujadara","tabbouleh"],gulf:["kabsa","saloona","harees"],
   med:["salmon_ck","couscous","feta"],intl:["oats","tortilla","tofu_firm"]};
@@ -589,14 +625,14 @@ function body(a){
   ;}
   else if(s==="nolift"){
     h+=q(t("Any lifts you won't do?"),t("They are left out of your plan."),1);
-    var no=a.nolift||[],own=no.filter(function(n){return NOLIFT.indexOf(n)<0;}),nch=function(n){return chip("nolift",n,exName(n),no.indexOf(n)>=0,true);};
+    var no=a.nolift||[],noOn=!!(a.lo||{}).nolift,own=no.filter(function(n){return NOLIFT.indexOf(n)<0;}),nch=function(n){return chip("nolift",n,exName(n),no.indexOf(n)>=0,true);};
     h+='<label class="as-sq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
      +'<input id="as_nq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="'+esc(t("Search exercises"))+'" value="'+esc(a.nq||"")+'" aria-label="'+esc(t("Search exercises"))+'"></label>'
      +'<div class="asnl-r" aria-live="polite">'+liftHits(a)+'</div>'
      /* What they found themselves first, each a tap to put back; then the usual ones. */
      +'<div class="asnl-c"'+(lqNorm(a.nq)?' hidden':'')+'>'
-     +(own.length?lbl(t("Left out"))+'<div class="aschips">'+own.slice(0,8).map(nch).join("")+'</div>'
-       +(own.length>8?'<details class="aslk-more"><summary><span>'+esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+own.length+'</bdi>')+'</span></summary><div class="aschips">'+own.slice(8).map(nch).join("")+'</div></details>':'')
+     +(own.length?lbl(t("Left out"))+'<div class="aschips">'+(noOn?own:own.slice(0,8)).map(nch).join("")
+       +(own.length>8?'<button class="aschip aslk-c" data-k="more:nolift" data-aslo="nolift" aria-expanded="'+noOn+'">'+(noOn?esc(t("Show less")):esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+own.length+'</bdi>'))+'<i class="aslk-cv" aria-hidden="true">'+glyph("caret")+'</i></button>':'')+'</div>'
        +lbl(t("Often left out")):'')
      +'<div class="aschips">'+NOLIFT.map(nch).join("")+'</div></div>';}
   else if(s==="life"){
@@ -660,37 +696,14 @@ function body(a){
        +'<i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
   else if(s==="likes"){
     h+=q(t("Any foods you like?"),t("The meal plan is written from them."),1);
-    var stl=String(a.style||"egy").split(",");
     /* Foods to say you like: every food the meal plan can serve, by what it is in a
        meal, only those this diet and these exclusions allow; the first few of each kind
        in sight, the rest a tap away. Their own kitchen's first. */
     if(FOODDB&&!FOODDB.length)h+='<p class="as-sub">'+esc(t("The foods did not load. Try again, or go on without."))+'</p><button class="btn g sm" data-asfoods="1">'+esc(t("Try again"))+'</button>';
     else if(FOODDB){
-      var pf=plateFoods(),pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[];
-      pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});
-      /* Search (owner, 22 Dec): typed, it hides what does not match in place, no redraw
-         (handlers/fields.js as_lq, likesFilter). */
       h+='<label class="as-sq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
-       +'<input id="as_lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="'+esc(t("Search foods"))+'" value="'+esc(a.lq||"")+'" aria-label="'+esc(t("Search foods"))+'"></label>';
-      /* Each kind with its drawing and how many of it are picked (3.61, owner 22 Dec). */
-      var hits=0;
-      h+=[["P","Protein","egg"],["C","Carbs and dishes","bread"],["V","Vegetables and fruit","salad"],["F","Fats","avocado"]].map(function(g){
-          var fs=pf.filter(function(x){return x.role===g[0];}).map(function(x){return foodById(x.id);})
-            .filter(function(f){return f&&allowed(f,pr);});
-          if(!fs.length)return "";
-          /* A row per food (owner, 22 Dec: "more organised, more like an app"): its
-             picture, its name and a tick, the names searched in both languages. */
-          var qn=lqNorm(a.lq||"");
-          var ch=function(f){var on=lk.indexOf(f.id)>=0,key=lqNorm(f.n+" "+foodName(f)),hid=qn&&key.indexOf(qn)<0;
-            return '<button class="asrow aslk-r'+(on?' on':'')+'" data-asm="likes|'+esc(f.id)+'" data-n="'+esc(key)+'" aria-pressed="'+on+'"'+(hid?' hidden':'')+'>'
-             +foodPic(f,"aslk-pic")+'<span>'+esc(foodName(f))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';};
-          var first=fs.slice(0,6),more=fs.slice(6),picked=more.filter(function(f){return lk.indexOf(f.id)>=0;}).length,got=fs.filter(function(f){return lk.indexOf(f.id)>=0;}).length;
-          var any=!qn||fs.some(function(f){return lqNorm(f.n+" "+foodName(f)).indexOf(qn)>=0;});if(qn&&any)hits++;
-          return '<section class="aslk'+(qn?' lq':'')+'"'+(any?'':' hidden')+'><h3><span class="aslk-i" aria-hidden="true"><svg viewBox="0 0 24 24">'+tabler(g[2])+'</svg></span><span>'+esc(t(g[1]))+'</span>'
-           +(got?'<small class="aslk-n">'+esc(t(got===1?"1 picked":"{n} picked").replace("{n}",got))+'</small>':'')+'</h3>'
-           +'<div class="aslist">'+first.map(ch).join("")+'</div>'
-           +(more.length?'<details class="aslk-more"'+(picked||qn?' open':'')+'><summary><span>'+esc(t("Show all {n}")).replace("{n}",'<bdi class="num">'+fs.length+'</bdi>')+'</span></summary><div class="aslist">'+more.map(ch).join("")+'</div></details>':'')+'</section>';}).join("")
-       +'<p class="aslk-none"'+(lqNorm(a.lq||"")&&!hits?'':' hidden')+'>'+esc(t("No food by that name here."))+'</p>';}
+       +'<input id="as_lq" type="search" enterkeyhint="search" autocomplete="off" placeholder="'+esc(t("Search every food"))+'" value="'+esc(a.lq||"")+'" aria-label="'+esc(t("Search every food"))+'"></label>'
+       +'<div class="aslk-list">'+likesList(a)+'</div>';}
     else h+='<p class="as-sub" role="status">'+esc(t("Loading the foods…"))+'</p>';}
   else if(s==="sleep"){
     h+=q(t("How do you sleep?"),t("Most nights. Short sleep slows recovery, so the plan asks a little less of you."));
