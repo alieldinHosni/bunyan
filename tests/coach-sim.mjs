@@ -114,7 +114,7 @@ const STORIES={
   "trains half the week":{days:35,who:p=>p.days>=4,t:{train:(d,n)=>[1,2,3].includes(wdOf(n))},say:[["checkin:days",14,34]]},
   "sessions run long":{days:35,t:{mins:(d,m,p)=>p.mins*1.5},say:[["overrun",10,34]]},
   "too hard for weeks":{days:35,t:{rpe:()=>2.5,grow:()=>0},say:[["checkin:deload|deload-due|fatigue",8,28]]},
-  "getting weaker":{days:63,t:{grow:d=>d<28?.004:-.02},say:[["falling|stall|deload|fatigue",40,62]]},
+  "getting weaker":{days:63,t:{grow:d=>d<28?.004:-.02},say:[["falling|stall|deload|fatigue|why-lifts",40,62]]},
   "a beginner for half a year":{days:190,who:p=>p.level==="new",t:{},say:[["level-up",120,189]]},
   "short nights":{days:35,t:{each:(s,d,now)=>{ST.dayRec(now).sleep=d>=14&&d<21?5:7.5;}},say:[["sleep-short|deload-on",17,24]]},
   "weight goes the wrong way, food not logged":{days:42,who:p=>p.goal==="lose"||p.goal==="gain",t:{kcal:(d,g,b)=>b+(person0==="lose"?350:-350),nofood:()=>true},before:p=>{person0=p.goal;},say:[["weight-way",20,41]],not:["checkin:kcal"]},

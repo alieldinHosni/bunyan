@@ -95,8 +95,9 @@
 <link rel="modulepreload" href="./js/engine/mealplan.js">
 <link rel="modulepreload" href="./js/ui/views/addfood.js">
 <link rel="modulepreload" href="./js/engine/coachinfo.js">
+<link rel="modulepreload" href="./js/engine/reason.js">
 <link rel="modulepreload" href="./js/engine/checkin.js">
-<link rel="modulepreload" href="./js/engine/stress.js">
+<link rel="modulepreload" href="./js/engine/conditions.js">
 <link rel="modulepreload" href="./js/engine/forecast.js">
 <link rel="modulepreload" href="./js/engine/plancheck.js">
 <link rel="modulepreload" href="./js/ui/chatmotion.js">
@@ -134,7 +135,6 @@
 <link rel="modulepreload" href="./js/ui/dose.js">
 <link rel="modulepreload" href="./js/ui/glyphs.js">
 <link rel="modulepreload" href="./js/data/tabler.js">
-<link rel="modulepreload" href="./js/engine/conditions.js">
 <link rel="modulepreload" href="./js/engine/corrective.js">
 <link rel="modulepreload" href="./js/ui/art.js">
 <link rel="modulepreload" href="./js/ui/hwall.js">
@@ -190,7 +190,10 @@
 <link rel="modulepreload" href="./js/coach/insights.js">
 <link rel="modulepreload" href="./js/coach/percentile.js">
 <link rel="modulepreload" href="./js/coach/util.js">
+<link rel="modulepreload" href="./js/coach/fatigue.js">
+<link rel="modulepreload" href="./js/coach/strength.js">
 <link rel="modulepreload" href="./js/coach/checkin.js">
+<link rel="modulepreload" href="./js/knowledge/conditions.js">
 <link rel="modulepreload" href="./js/coach/forecast.js">
 <link rel="modulepreload" href="./js/engine/figures.js">
 <link rel="modulepreload" href="./js/engine/watch.js">
@@ -198,7 +201,6 @@
 <link rel="modulepreload" href="./js/ui/checkin.js">
 <link rel="modulepreload" href="./js/knowledge/phases.js">
 <link rel="modulepreload" href="./js/knowledge/scope.js">
-<link rel="modulepreload" href="./js/knowledge/conditions.js">
 <link rel="modulepreload" href="./js/knowledge/imbalances.js">
 <link rel="modulepreload" href="./js/engine/needs.js">
 <link rel="modulepreload" href="./js/engine/dayfuel.js">
@@ -208,8 +210,6 @@
 <link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/coach/energy.js">
 <link rel="modulepreload" href="./js/knowledge/cardio.js">
-<link rel="modulepreload" href="./js/coach/fatigue.js">
-<link rel="modulepreload" href="./js/coach/strength.js">
 <link rel="modulepreload" href="./js/coach/weakpoints.js">
 <link rel="modulepreload" href="./js/coach/powerlifting.js">
 <link rel="modulepreload" href="./js/engine/barriers.js">
@@ -5041,6 +5041,11 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .covalert-t b{font-size:14.5px;line-height:1.35}
 .covalert-t small{font-size:12.5px;color:var(--warning);font-weight:600}
 .pcf-l{margin:var(--s1) 0 0;font-size:13.5px;line-height:1.45;color:var(--sub)}
+/* What the coach put together, before what it says (4.40, engine/reason.js). */
+.pcf-ch{list-style:none;margin:var(--s2) 0 0;padding:0;display:grid;gap:var(--s2)}
+.pcf-ch li{position:relative;padding-inline-start:var(--s4);font-size:14.5px;line-height:1.4;color:var(--text)}
+.pcf-ch li::before{content:"";position:absolute;inset-inline-start:0;top:.5em;width:6px;height:6px;border-radius:50%;background:var(--dim)}
+.pcf p.pcf-mine{margin:var(--s3) 0 0;font-size:12.5px;line-height:1.4;color:var(--sub)}
 /* The coach's tried fixes (js/ui/solutions.js). */
 .solv{display:grid;gap:var(--s2);margin-top:var(--s3)}
 .solv-h{margin:0;font-size:13px;font-weight:700;color:var(--sub)}

@@ -3283,6 +3283,28 @@ await test("An exercise's page (4.39, owner 26 Dec): its name stays in the bar a
   const sc=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),t=b.querySelector(".exd-t");b.scrollTop=500;await new Promise(r=>setTimeout(r,200));const r=t.getBoundingClientRect(),h=b.querySelector(".sheethead"),e=document.elementFromPoint(r.left+5,r.top+r.height/2);return [r.top>=b.getBoundingClientRect().top,h.contains(e),getComputedStyle(h).backgroundColor!=="rgba(0, 0, 0, 0)"];});
   eq(sc,[true,true,true],"scrolled: the name still there, nothing showing through it");
 });
+await test("The coach reasons (4.40, owner 26 Dec): stopped lifts and short nights in the log become one card with the facts it came from; That's not it and Undo; asked in the chat, the same; can I do this one, for this body",async page=>{
+  const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+  await page.evaluate(async iso0=>{const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js"),F=await import("/js/engine/formulas.js"),R=await import("/js/ui/render.js");
+    const D=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+    S.prefs.lang="en";S.programs=[];S.activeProgram=null;S.block=null;S.deload=null;Object.assign(S.profile,{sex:"m",age:30,height:180,weight:82,goal:"gain",goals2:[],level:"some",days:3,mins:60,limits:[],health:[],conds:[],stress:"normal",assessedAt:D(70),activity:1.5});
+    P.buildPlan();S.goals=Object.assign(S.goals,F.macroTargets());S.sessions=[];S.body=[];S.days={};S.progSince={id:S.activeProgram,date:D(70)};
+    const days=st.split().days.filter(d=>d.ex.length);let i=0;
+    for(let n=70;n>=1;n--){if((70-n)%7<6&&(70-n)%7%2===0){const d=days[i++%days.length],wk=Math.min(5,Math.floor((70-n)/7));S.sessions.push({id:"s"+n,date:D(n),dayId:d.id,dayName:d.name,activeMs:36e5,entries:d.ex.map((e,x)=>({name:e.name,muscle:e.muscle,sets:[1,2,3].map(()=>({w:40+x*5+wk*2.5,r:8,rpe:8}))}))});}
+      if(n%3===0)S.body.push({date:D(n),weight:82});if(n<=14)S.days[D(n)]={sleep:5.4,meals:{Lunch:{items:[{n:"x",kcal:S.goals.kcal/2,p:S.goals.p/2,c:1,f:1}]},Dinner:{items:[{n:"y",kcal:S.goals.kcal/2,p:S.goals.p/2,c:1,f:1}]}}};}
+    const V=(await import("/js/ui/view.js")).V;V.assess=false;V.tab="coach";R.render();},iso(0));await pause(page,500);
+  const card=()=>page.evaluate(()=>{const e=document.querySelector('[data-k="pc:why-lifts"]');return e?[e.querySelector("h3").textContent,e.querySelectorAll(".pcf-ch li").length,/not a rule from the book/.test(e.textContent)]:null;});
+  const c=await card();eq([c&&c[0],c&&c[1]>=2,c&&c[2]],["I think it is your sleep",true,true],"what it concludes, from what, and whose reasoning it is: "+JSON.stringify(c));
+  const say=q=>page.evaluate(async q=>{const C=await import("/js/ui/views/chat.js");const m=C.ask(q);return [m.id,JSON.stringify(m.b)];},q);
+  const w=await say("why am I stuck?");eq([w[0],/your sleep/.test(w[1]),/5\.4 hours/.test(w[1])],["plateau",true,true],"asked, the same answer with its facts: "+w[1].slice(0,200));
+  await page.evaluate(()=>document.querySelector('[data-notit]').click());await pause(page,400);
+  eq((await card()||[])[0]==="I think it is your sleep",false,"told it is not that, it stops");
+  await page.evaluate(()=>{const u=[...document.querySelectorAll(".toast button")].find(b=>/Undo/.test(b.textContent));if(u)u.click();});await pause(page,400);
+  eq((await card()||[])[0],"I think it is your sleep","Undo: back");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.profile.limits=["knee"];});
+  const j=await say("can I do box jumps?");eq([j[0],/leave/.test(j[1]),/knees are sore/.test(j[1])],["cando",true,true],"a sore knee and a jump, put together");
+  eq((await say("can I do push ups?"))[1].includes("Yes"),true,"and a plain yes where nothing is in the way");
+});
 await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman and no man, one of the three at a time; a birth asks its date and what is right; the week built is safe for it, moves on by the weeks, and the coach has the answers",async page=>{
   const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   const at=()=>page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;return A.STEPS[V.asd.step];});
@@ -5272,7 +5294,7 @@ await test("Coach advice: a stuck lift is read from six weeks of the log, with t
   await openChat(page);
   await agSay(page,"why isn't my bench going up?");
   const x=await page.evaluate(()=>{const e=[...document.querySelectorAll("#cpanel .chat-x")].pop();e.querySelectorAll(".chat-more").forEach(d=>d.open=true);return e.innerText;});
-  if(!/Bench Press.*the last six weeks: \d+ sessions, estimated max/.test(x)||!/The one change: /.test(x))throw new Error("plateau: "+x);
+  if(!/Bench Press.*the last six weeks: \d+ sessions, estimated max/.test(x)||!/The one change: |So I think it is /.test(x))throw new Error("plateau: "+x);
 });
 await test("Coach understanding: a question about how weights are logged is answered, never taken as a change — the owner's three sentences, word for word, and in Arabic",async page=>{
   await openChat(page);
@@ -6435,12 +6457,12 @@ await test("Coach and Training: dismissing a card takes only that card away, in 
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.deload={snooze:"2099-01-01"};st.saveDB();(await import("/js/ui/render.js")).render();});
   await coach(page);await pause(page,400);await forYouAll(page);
   const n1=await dockN(page),li=await page.$$eval('#app .cfor > li',l=>l.length);
-  const k=await page.$eval('#app [data-k^="co:stall"]',e=>e.getAttribute("data-k"));
+  const k=await page.$eval('#app [data-k="pc:why-lifts"],#app [data-k^="co:stall"]',e=>e.getAttribute("data-k"));
   await page.evaluate(k=>{window.__others=[...document.querySelectorAll('#app .cfor > li > :not(.cfor-n)')].filter(e=>e.getAttribute("data-k")!==k).map(e=>[e,e.textContent]);},k);
-  await page.tap('#app [data-k="'+k+'"] [data-cokeep]');await pause(page,400);
+  await page.tap('#app [data-k="'+k+'"] :is([data-cokeep],[data-pckeep])');await pause(page,400);
   eq(await page.evaluate(k=>[!!document.querySelector('#app [data-k="'+k+'"]'),window.__others.every(([e,t])=>e.isConnected&&e.textContent===t)],k),[false,true],
     "that card gone; every other card the same node, saying the same");
-  eq([await page.$$eval('#app .cfor > li',l=>l.length),await dockN(page),await ev(page,"Object.keys(S.coachDismiss||{}).length")],[li-1,n1-1,1],"one fewer listed, the count down by one, set aside in its store");
+  eq([await page.$$eval('#app .cfor > li',l=>l.length),await dockN(page),await ev(page,"Object.keys(S.coachDismiss||{}).length+Object.keys(S.pcDismiss||{}).length")],[li-1,n1-1,1],"one fewer listed, the count down by one, set aside in its store");
 },{db:seedNov5(),init:clockAt(2026,11,5)});
 await test("Coach and Training: the head's cards in Arabic, right to left",async page=>{
   const h=await headOf(page);

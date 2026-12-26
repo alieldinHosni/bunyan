@@ -158,6 +158,24 @@ function womenFaq(q){
   /* Pregnant and asking about one exercise ("can I still squat"): that is for the doctor. */
   if(m&&m.f.id==="pregnanttrain"&&(namesExercise(q)||/squat|سكوات/.test(fold(q))))return null;
   return m&&WOMENFAQ[m.f.id]?m.f:null;}
+/* "Can I do box jumps?", about one exercise for this person (engine/cando.js): not a request to change
+   the day, not a food, not a time. */
+var CANQ=/^(so |but |ok |hey )?(can i|could i|may i|am i allowed to|is it (ok|okay|safe|fine|bad)( for me)?( to)?|should i (do|avoid|try)|is .* (safe|ok|okay|good|bad) for me|هل (ينفع|يمكنني|استطيع|اقدر)|ينفع|ممكن اعمل|اقدر اعمل|مسموح)/,
+  CANNOT=/today|tomorrow|tonight|instead|swap|replace|switch|add |log |move|twice|after|before|every day|how many|two days|in a row|with (cardio|weights)|النهارده|بكره|بدل|اضيف|ضيف|سجل|كل يوم|يومين|ورا بعض|امرن|مرتين|كام مره|قبل|بعد/;
+/* "Why am I stuck?": what it reasons about (engine/reason.js), the lifts or the scale. */
+var WHYQ=/((why|how come|whats wrong|reason).*(stuck|no progress|not (progressing|improving|getting (stronger|anywhere)|losing|dropping|moving|going (up|down))|stopped|plateau|isnt (moving|going|dropping)|arent (going|moving)))|^(im |i am )?stuck( again)?$|(ليه|ليش|لماذا|ايه سبب).*(ثابت|واقف|وقف|مش بيزيد|مش بيتحرك|مش بينزل|مش بخس|مش بتقدم|مفيش تقدم|مبيزيدش|مبينزلش)/,
+  WHYSC=/weight(?!s)|scale|losing|kilo|\bkg\b|\bfat\b|وزني|الميزان|بخس|بينزل|مبينزلش/;
+var PLAIN=[[/^(box )?jump(s|ing)?( squats?)?$|^plyo(metrics?)?$|^(القفز|نط|قفز)$/,"Front Box Jump"],[/^sit ?ups?$|^abs?$|^(بطن|سيت ?اب|البطن)$/,"Sit-Up"],[/^crunch(es)?$|^كرانش$/,"Crunches"],[/^planks?$|^بلانك$/,"Plank"],[/^burpees?$|^بيربي$/,"Burpee"],
+  [/^(run|running|jog|jogging)$|^(اجري|الجري|جري)$/,"Running"],[/^(skip|skipping|jump rope|rope)$|^نط الحبل$/,"Rope Jumping"],[/^squats?$|^(سكوات|السكوات|قرفصاء)$/,"Barbell Squat"],[/^deadlifts?(ing)?$|^(ديدلفت|الديدلفت)$/,"Barbell Deadlift"],
+  [/^lunges?$|^(لانجز|لانج)$/,"Dumbbell Lunges"],[/^push ?ups?$|^press ?ups?$|^(ضغط|بوش ?اب)$/,"Pushups"],[/^(pull|chin) ?ups?$|^(عقله|بول ?اب)$/,"Pullups"],[/^leg raises?$/,"Hanging Leg Raise"],[/^dips?$|^ديبس$/,"Dips - Chest Version"],[/^(kettlebell )?swings?$/,"One-Arm Kettlebell Swings"],
+  [/^(overhead|shoulder|military) press(es)?$/,"Standing Military Press"],[/^bench( press)?$|^(بنش|البنش)$/,"Barbell Bench Press - Medium Grip"]];
+function canAsk(q){
+  var f=fold(q);if(!CANQ.test(f)||CANNOT.test(f)||f.split(" ").length>12)return null;
+  /* The plain word for a movement ("box jumps", "سكوات") is its ordinary form. */
+  var w=f.replace(CANQ," ").replace(/(^| )(do|does|try|start|some|a|an|the|to|it|for me|safe|ok|okay|good|bad|still|exercises?|اعمل|العب|العبت|تمرين|تمارين|ال)(?= |$)/g," ").replace(/[-?؟!.,]/g," ").replace(/\s+/g," ").trim();
+  for(var i=0;i<PLAIN.length;i++)if(PLAIN[i][0].test(w))return PLAIN[i][1];
+  var l=[];try{l=namedExercises(q);}catch(e){}
+  return l.length===1||l.length&&l[0].name&&f.length<60?l[0].name:null;}
 /* Whether a message is a red flag: then the on-device model never sees it. */
 function isSafety(q){try{return !!safetyOf(q).cls;}catch(e){return false;}}
 
@@ -275,9 +293,11 @@ function askOne(q,id,lang){
     if(!id){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
-      var rcp=null,wf=womenFaq(text);
+      var rcp=null,wf=womenFaq(text),cq=null;
       if(wf){iid="faq";it.faq=wf;byR=true;}
       else if(scopeOf(text))iid="scope";
+      else if(WHYQ.test(fold(text))&&!namedFood(text,true)){iid=WHYSC.test(fold(text))?"weight":"plateau";byR=true;}
+      else if(cq=canAsk(text)){iid="cando";it.ex=cq;byR=true;}
       else if(dz&&dz.cmd){var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
         if(cr)return {q:text,id:"app",at:Date.now(),b:[],acts:cr.acts||[],ag:cr,lang:L};}
       else if(dz&&dz.say)return {q:text,id:"app",at:Date.now(),b:[],acts:dz.say.acts||[],ag:dz.say,lang:L};

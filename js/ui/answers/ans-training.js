@@ -22,6 +22,8 @@ import {weeklySets} from "../../engine/volume.js";
 import {checkPlans} from "../../engine/plancheck.js";
 import {fuelLine, todayPlan} from "../../engine/head.js";
 import {afterNote, beforeNote, MINTIMED} from "../../engine/dayfuel.js";
+import {canDo, canSay} from "../../engine/cando.js";
+import {causeDo, causeName, causeTest, ruledOut, sureSay, whyLifts, whyScale} from "../../engine/reason.js";
 import {coachNow, standingNow} from "../../engine/coachinfo.js";
 import {learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {bestE1RM, bmr, bwShare, dbTotal, deloadDue, plateauOf, e1RM, eatenToday, energyMissing, inDeload, kcalFloor, lastWeight, loadText, macroTargets, prFor, sessionVolume, targetKcal, tdee, tdeeFormula} from "../../engine/formulas.js";
@@ -215,6 +217,22 @@ function aFaq(a,q,it){
   f.acts.forEach(function(b){act(a,t(b[0]),b[1]["data-chatq"]?Object.assign({"data-chatl":uiLang()},b[1]):b[1]);});
   a.src=f.src.slice();a.allowed=ok;
   return a;}
+/* What it reasoned, in the order it reasoned it: the facts, what they say together, what to do, how
+   sure it is and what would show it wrong (engine/reason.js). */
+function aReason(a,r){
+  var c=r.top;p(a,t("I put these together from your log:"));l(a,c.facts.slice(0,4).map(function(f){return f.say;}).concat(c.out.length?[ruledOut(c)]:[]));
+  p(a,fill(t("So I think it is {c}."),{c:causeName(c.id)})+(r.also?" "+fill(t("It may not be the only thing: {c} plays a part too."),{c:causeName(r.also.id)}):""));
+  p(a,causeDo(c.id));n(a,sureSay(c)+" "+causeTest(c.id)+" "+t("My own reasoning from your log, not a rule from the book."));
+  if(/^(fatigue|sleep|stress)$/.test(c.id)&&!inDeload())act(a,t("Start a lighter week"),{"data-deload":"start"});
+  else if(/^(underfed|protein|unlogged|over|burn)$/.test(c.id))act(a,t("Open Food"),{"data-tab":"food"});
+  return a;}
+/* "Can I do this one?": the chain from what it asks of a body to what this person said
+   (engine/cando.js). */
+function aCanDo(a,q,it){
+  var r=canDo(it.ex);p(a,canSay(r));l(a,r.chain);
+  if(r.alt)p(a,fill(t("{y} trains the same another way."),{y:exName(r.alt)}));
+  if(r.doc)n(a,t("Your doctor or a physiotherapist has the last word on this."));
+  act(a,t("How to do it"),{"data-exdetail":r.alt||r.name});return a;}
 function aPlateau(a,q){
   var named=namedExercises(q),name=named.length?named[0].name:null,lifts=[];
   split().days.forEach(function(d){d.ex.forEach(function(e){if(!isActivity(e.name)&&lifts.indexOf(e.name)<0)lifts.push(e.name);});});
@@ -226,6 +244,11 @@ function aPlateau(a,q){
   var best=function(s){var e=s.entries.filter(function(x){return x.name===name;})[0];return e?bestE1RM(e.sets||[],name,s.date):0;};
   var b0=best(ss[0]),b1=Math.max(best(ss[ss.length-1]),best(ss[ss.length-2]));
   if(b0&&b1)p(a,fill(t("{ex}, the last six weeks: {n} sessions, estimated max {a} → {b}."),{ex:nm,n:ss.length,a:fmtW(b0),b:fmtW(b1)}));
+  /* The facts put together, when they point one way (engine/reason.js). */
+  var rz=null;try{rz=whyLifts(name);}catch(e){rz=null;}
+  if(rz&&rz.pain){p(a,t("It hurts, and that comes first. Leave it out for now, and see a physiotherapist or your doctor if it stays."));return a;}
+  if(rz&&rz.top)return aReason(a,rz);
+  if(rz&&rz.rising){p(a,fill(t("{x} is still going up: it is not stuck."),{x:nm}));return a;}
   var why=[],fix="";
   var perWk=ss.length/6;
   if(perWk<1.5){why.push(t("You train it about once a week. Twice is the most reliable way to keep a lift moving."));fix=fix||"freq";}
@@ -269,6 +292,8 @@ function aWeight(a){
   var rl=roadLine();if(rl)p(a,rl);
   if(tr.status==="ok")return a;
   /* Before changing a target: is the log the food? */
+  var rs=null;try{rs=whyScale();}catch(e){rs=null;}
+  if(rs&&rs.top)return aReason(a,rs);
   var nu=nutrition(14),gk=num(S.goals.kcal);
   if(nu.count<7){
     p(a,fill(t("You logged food on {n} of the last 14 days, so I can't tell whether it's the target or the days off it. Log a full week first."),{n:nu.count}));
@@ -531,4 +556,4 @@ function aLast(a){
   if(vol)n(a,fill(t("{v} lifted in all."),{v:fmtN(Math.round(toDisp(vol)))+" "+wUnit()})+(news?" "+fill(t(news===1?"1 lift was your best yet.":"{n} lifts were your best yet."),{n:news}):""));
   return act(a,t("View session"),{"data-openday":s.date});}
 
-export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aFaq, aGoal, aHello, aHelp, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf};
+export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aCanDo, aFaq, aGoal, aHello, aHelp, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf};

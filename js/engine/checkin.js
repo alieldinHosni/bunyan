@@ -14,7 +14,7 @@ import {num, today} from "../util.js";
 import {inDeload, kcalFloor, tdee} from "./formulas.js";
 import {addDays, weekStartOf} from "./schedule.js";
 import {JUDGED, weeklySets} from "./volume.js";
-import {lightOnPurpose} from "./stress.js";
+import {lightOnPurpose} from "./conditions.js";
 import {canBalance} from "./plancheck.js";
 import {programFacts} from "./coachinfo.js";
 import {usesFood, usesTrain} from "./feat.js";

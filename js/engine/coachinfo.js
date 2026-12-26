@@ -17,7 +17,7 @@ import {num, today} from "../util.js";
 import {dayNo} from "../coach/util.js";
 import {LANDMARKS} from "../coach/landmarks.js";
 import {weeklySets} from "./volume.js";
-import {lightOnPurpose} from "./stress.js";
+import {lightOnPurpose} from "./conditions.js";
 import {usesFood} from "./feat.js";
 import {eatGoalOf, goalOf} from "../data/goals.js";
 
@@ -102,4 +102,4 @@ function standingNow(){
   SMEMO={k:k,v:v};
   return v;}
 
-export {logSig, coachAll, coachKept, coachNow, standingNow, programFacts};
+export {INFO, logSig, coachAll, coachKept, coachNow, standingNow, programFacts};

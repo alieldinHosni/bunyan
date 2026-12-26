@@ -1,0 +1,53 @@
+/* Bunyan — "can I do this one?"
+   The other half of the coach's reasoning (engine/reason.js). No book has a line for every exercise
+   beside every body, and it does not need one. What an exercise asks of a body is one fact (it lands
+   hard, it loads the lower back, it is done lying down); what this body has said is another (a sore
+   knee, a birth eight weeks ago); a third joins them (landing is hard on a knee; not before twelve
+   weeks). Chained, they answer a pair nobody ever wrote down, and the chain is shown.
+
+   The joining rules are the ones the plan itself is built by (engine/plan.js avoids, conditions.js
+   rulesFor), so an answer here never disagrees with the plan. A "no" always comes with what trains the
+   same another way. With a health answer a doctor must clear, the doctor is named. Reads only. */
+import {t} from "../i18n/dict.js";
+import {S} from "../state.js";
+import {exName} from "../i18n/exnames.js";
+import {birthDays} from "../data/goals.js";
+import {birthStage, ispreg, rulesFor} from "./conditions.js";
+import {avoids, limitsOf, standIn, usable} from "./plan.js";
+
+function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}
+var LANDS=/jump|hop|bound|plyo|skater|burpee|sprint|\brun|jog|box (?!squat)|pogo/i;
+/* [what the exercise asks, what they said] for each sore place. */
+var SORE={knee:["It bends the knee hard, or lands on it.","You said your knees are sore."],back:["It loads the lower back.","You said your lower back is sore."],
+  shoulder:["It works the shoulder overhead or at its widest.","You said your shoulders are sore."],wrist:["It bends the wrist under load.","You said your wrists are sore."],ankle:["It lands on the ankle.","You said your ankles are sore."]};
+
+/* {ans:"no"|"later"|"care"|"yes", chain:[…], alt: another exercise's name or null, doc: whether a
+   doctor is part of it, gear: the equipment is what is missing}. */
+function canDo(name){
+  var p=S.profile||{},R=rulesFor(p),bs=birthStage(p),d=birthDays(p),L=limitsOf(p),chain=[],ans="yes",doc=false,wk=d==null?0:Math.floor(d/7);
+  var no=function(a,why){if(a==="no"||ans!=="no")ans=ans==="no"?"no":a;why.forEach(function(x){if(x&&chain.indexOf(x)<0)chain.push(x);});};
+  (p.limits||[]).forEach(function(k){if(SORE[k]&&avoids(name,[k]))no("no",[t(SORE[k][0]),t(SORE[k][1])]);});
+  var since=bs?(bs==="first"&&p.birth&&!p.birth.ok?t("Your doctor has not said you can train yet."):fill(t("You had a baby {n} weeks ago."),{n:wk})):"";
+  var signs=p.birth&&(p.birth.signs||[]).length,pel=(p.conds||[]).indexOf("pelvic_symptoms")>=0;
+  if(L.indexOf("strain")>=0&&avoids(name,["strain"])){doc=doc||!!signs||pel;
+    no(bs?"later":"no",[t("It pushes hard on the stomach wall and the pelvic floor."),bs?since:t("You said there is leaking, or heaviness below."),signs?t("You said something is not right since the birth."):""
+      ,bs&&!signs&&!pel?t("Both need until about 12 weeks to be ready for it."):t("It should wait until that is gone.")]);}
+  if(R&&R.noPlyo&&LANDS.test(name)){doc=doc||!!R.screen||!!signs||pel;
+    no(bs?"later":"no",[t("It lands hard."),bs?since:pel?t("You said there is leaking, or heaviness below."):ispreg(p)?t("You are pregnant."):t("You ticked a health condition that rules out jumps."),
+      bs?t(bs==="jump"?"The six checks before running are not all passed yet.":"Landing waits until 12 weeks, with no leaking, heaviness or pain."):""]);}
+  if(L.indexOf("floor")>=0&&avoids(name,["floor"])){doc=true;no("no",[t("It is done lying on your back or front."),ispreg(p)?t("You are past the first 12 weeks of pregnancy, when lying down can lower the blood flow."):t("Your health answers rule out lying flat to train.")]);}
+  if(L.indexOf("preg")>=0&&avoids(name,["preg"])){doc=true;no("no",[t("It pushes the hips apart or together under load."),t("You are past the first 12 weeks of pregnancy.")]);}
+  if((S.skip||[]).indexOf(name)>=0&&ans==="yes")no("care",[t("You asked me to leave it out of your plans.")]);
+  var gear=false;if(S.gear&&!usable(name,S.gear)){gear=true;if(ans==="yes")no("care",[t("It needs equipment you told me you don't have.")]);}
+  if(ans==="yes"&&R&&R.screen){doc=true;ans="care";chain.push(t("You ticked a health question, so your doctor clears you for hard training first."),t("Until then: light, with four reps or more left in every set."));}
+  else if(ans==="yes"&&R&&(R.ids||[]).length&&(R.reps||R.steady)){ans="care";
+    chain.push(t("Nothing you told me rules it out."),R.reps?fill(t("For you: {a} to {b} reps, light enough to breathe through."),{a:R.reps.min,b:R.reps.max}):t("Breathe out on the effort and never hold your breath."));}
+  var alt=null;if(ans!=="yes"&&(ans!=="care"||gear||(S.skip||[]).indexOf(name)>=0)){try{alt=standIn(name,S.gear,L.concat([]),{});}catch(e){alt=null;}
+    if(alt&&(avoids(alt,L)||R&&R.noPlyo&&LANDS.test(alt)))alt=null;}
+  if(ans==="yes")chain.push(t("Nothing you told me rules it out: no sore spot it loads, no condition it goes against."));
+  return {name:name,ans:ans,chain:chain,alt:alt,doc:doc,gear:gear};}
+/* The answer in one line. */
+function canSay(r){var x=exName(r.name);
+  return r.ans==="yes"?fill(t("Yes, you can do {x}."),{x:x}):r.ans==="later"?fill(t("Not yet: leave {x} for now."),{x:x}):r.ans==="no"?fill(t("I would leave {x} out for now."),{x:x}):r.gear?fill(t("{x} would suit you, but not with what you have."),{x:x}):fill(t("Yes, with care: {x}."),{x:x});}
+
+export {canDo, canSay};
