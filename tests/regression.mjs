@@ -8953,6 +8953,7 @@ await test("Food: in the evening with protein short, the body says so, lights pr
   eq(await page.evaluate(()=>[!document.querySelector('.fbody-d,.fbn'),!!document.querySelector('.fs-home + .fneed'),!!document.querySelector('.fneed .fneed-i.f-p')]),[true,true,true],"protein, in one card right under the summary; no figure");
   eq(await page.$eval('.fbody-pill',e=>e.textContent),"+100 g to go","what is left, to the nearest 5 g");
   eq(await page.$$eval('.fsug-t',a=>a.length),3,"three foods");
+  eq(await page.$$eval('.fsug-t .fsug-pic img',a=>a.map(i=>/img\/food\//.test(i.src)&&i.naturalWidth>0)),[true,true,true],"each shown by its photo (owner, 26 Dec)");
   const before=await ev(page,"Object.values(S.days[Object.keys(S.days).sort().pop()].meals).reduce((n,m)=>n+(m.items||[]).length,0)");
   const fid=await page.$eval('.fsug-t',e=>e.dataset.fsug.split("|")[0]);
   await page.$eval('.fsug-t',e=>e.scrollIntoView({block:"center"}));await page.tap('.fsug-t');await pause(page,600);
