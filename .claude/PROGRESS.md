@@ -1,3 +1,15 @@
+# BUNYAN 4.24 — every swipe lands as it came in; left-behind styles removed — 26 December 2026
+
+The owner: "the same page has two layouts … the two pages loads together, so the app glitches,
+flashes, and bounce", then "make sure this doesn't slow down my app, if there are any dead codes".
+Every swipe in the app (dock, Training plan, Progress; from the top and scrolled) was compared, element
+by element, as it came in and as it landed. After 4.23 two things were left, both fixed: Exercises'
+pictures came in grey (a copy built ahead is off the page, where the picture listener did not hear
+them load), and Training plan's top button changed from ⚙ to ••• on landing (••• on all three; Workout
+settings are in it). 426 rules of designs no page draws any more are out of index.html (41 KB); the
+design test now counts such names, so they cannot pile up again. Measured, processor slowed four
+times: the calm pages of 4.22 start and change tabs as fast as 4.19 did.
+
 # BUNYAN 4.23 — a swipe on a scrolled Progress — 26 December 2026
 
 The owner: "When I am scrolled down in this page then swipe the app glitches and flashes". Two

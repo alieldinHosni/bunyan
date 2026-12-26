@@ -12,6 +12,10 @@
                token (the sky's 60 s drift and the like are in the allow-list below)
    - hex:      a raw #colour (the theme blocks set colour tokens this way; everything else
                should read a token)
+   - unused:   class names the stylesheet styles that nothing in js/ or the page's markup names
+               (a page redrawn leaves its old rules behind, and every start reads them; owner,
+               26 Dec: "if there are any dead codes ... make sure it doesn't affect the app
+               performance"). A few are built from parts ("sev"+n), so it is not zero
    - motion:   the number of distinct --m-* duration tokens defined at :root */
 import {readdirSync, readFileSync} from "fs";
 const html=readFileSync(new URL("../index.html",import.meta.url),"utf8");
@@ -22,16 +26,26 @@ const decls=[...css.matchAll(/([a-z-]+)\s*:\s*([^;{}]+)/g)].map(m=>[m[1],m[2].tr
    the tour's looping ping, the profile picture's slow orbit. */
 const ALLOW=[/\b60s linear/, /wbPulse/, /tourPing/, /pidTurn/];
 
+const named=new Set();
+const names=s=>{for(const m of s.matchAll(/[A-Za-z_$][\w$-]*/g))named.add(m[0]);};
+names(html.replace(/<style[^>]*>[\s\S]*?<\/style>/g,""));
+(function walk(d){for(const e of readdirSync(new URL(d,import.meta.url),{withFileTypes:true})){
+  if(e.isDirectory()){if(e.name!=="vendor"&&e.name!=="test")walk(d+e.name+"/");}
+  else if(e.name.endsWith(".js"))names(readFileSync(new URL(d+e.name,import.meta.url),"utf8"));}})("../js/");
+const styled=new Set([...css.replace(/\{[^{}]*\}/g,"{}").matchAll(/\.([A-Za-z_][\w-]*)/g)].map(m=>m[1]));
+const unused=[...styled].filter(c=>!named.has(c));
+
 const count={
+  unused:unused.length,
   radius:decls.filter(([p,v])=>p==="border-radius"&&/\d(px|em|rem)\b/.test(v)&&!/var\(/.test(v)).length,
   duration:decls.filter(([p,v])=>/^(transition|animation)(-duration)?$/.test(p)&&/(?<![\w-])\d*\.?\d+m?s\b/.test(v)&&!ALLOW.some(r=>r.test(v))).length,
   hex:(css.match(/#[0-9a-fA-F]{3,8}\b/g)||[]).length,
   motion:new Set([...css.matchAll(/(--m-[a-z]+)\s*:\s*\d+ms/g)].map(m=>m[1])).size};
 
 /* Ceilings: today's counts (17 Nov, v275). Lower them as pages move; never raise them. */
-const CEIL={radius:40,duration:44,hex:280,motion:18};
+const CEIL={radius:33,duration:42,hex:276,motion:18,unused:82};
 /* Where each count is headed (docs/DESIGN-SYSTEM.md). */
-const TARGET={radius:0,duration:0,hex:null,motion:4};
+const TARGET={radius:0,duration:0,hex:null,motion:4,unused:null};
 
 /* The four speeds and two curves the set is built on must exist. */
 const need=["--m-press","--m-quick","--m-move","--m-page","--e-standard","--e-decel"];
@@ -43,7 +57,7 @@ if(page!==pageMs){console.log("FAIL --m-page ("+page+") is not transit.js PAGE.m
 for(const k in CEIL){
   const ok=count[k]<=CEIL[k];
   console.log((ok?"ok  ":"FAIL")+" "+k.padEnd(8)+" "+String(count[k]).padStart(4)+" (ceiling "+CEIL[k]+(TARGET[k]!=null?", target "+TARGET[k]:"")+")");
-  if(!ok){bad++;console.log("     a one-off was added: use a token from docs/DESIGN-SYSTEM.md");}
+  if(!ok){bad++;console.log("     "+(k==="unused"?"rules left behind by a page that no longer draws them: remove them ("+unused.join(" ")+")":"a one-off was added: use a token from docs/DESIGN-SYSTEM.md"));}
   else if(count[k]<CEIL[k])console.log("     below the ceiling: lower CEIL."+k+" to "+count[k]+" in tests/design.mjs");}
 /* The page photographs (img/page-*.jpg): a ground under a veil, at most 800 px wide (two
    pixels to a point on a phone; WP-9 measured no visible difference) and 200 KB, so one
