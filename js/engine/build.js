@@ -215,6 +215,7 @@ function suit(c,m,p,h){
   return sc;}
 var NOT_MV={cardio:1,jump:1,mobility:1};
 var ODD=/slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|battling|rope (climb|jump|pull)|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber/i;
+var GENTLE=/pelvic floor|^Lying Pelvic Tilt$|^Heel Slide$/i;
 function candidates(m,gear,p,h){
   var fam=h.familiar(),favs=h.favs||[],skip=h.skip||[],pool=h.pool||{},out=[],wide=[];
   LIB.forEach(function(l){
@@ -229,6 +230,8 @@ function candidates(m,gear,p,h){
     if(mv==="hinge"&&(m==="Back"||m==="Quads"))return;
     /* Never a stretch or a warm-up drill filed under a muscle, and no exercise made for the
        side of a program (a shin raise, a manual curl held by a partner). */
+    /* The first exercises after a birth are for then, or for someone who asked for the pelvic floor. */
+    if(GENTLE.test(n)&&!fav)return;
     if(/manual/i.test(n)&&!fav)return;
     /* A shrug is the traps' exercise, not a back exercise. */
     if(mv==="shrug"&&!fav)return;

@@ -67,6 +67,7 @@ function onInput(ev){
   if(V.asd&&id==="as_height"&&hInches()){var hi=num(ev.target.value,0);V.asd.height=hi?Math.round(hi*2.54):"";
     var ft=document.getElementById("as_hft");if(ft)ft.textContent=ftIn(V.asd.height);asFixed(ev.target);return;}
   if(V.asd&&(id==="as_age"||id==="as_height")){V.asd[id.slice(3)]=num(ev.target.value,0)||"";asFixed(ev.target);return;}
+  if(V.asd&&id==="as_birth"){(V.asd.birth=V.asd.birth||{}).at=ev.target.value;V.asd.err="";render();return;}
   /* The likes step's search: kept, and only the list under it drawn again. */
   if(V.asd&&id==="as_lq"){V.asd.lq=ev.target.value;likesFilter();return;}
   if(V.asd&&id==="as_nq"){V.asd.nq=ev.target.value;liftsFilter(V.asd);return;}

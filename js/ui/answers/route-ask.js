@@ -147,6 +147,14 @@ function safetyReply(q,sf){
       src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
     else{id="scope";var sc=scopeOf(text);scopeAnswer(a,text,sc&&(sc[0]==="medical"||sc[0]==="mental")?sc:SCOPE[1]);}
     return {q:text,id:id,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,lang:L,safety:sf.cls,ssub:sf.sub};});}
+/* After a birth, and the pelvic floor: written answers from public health guidance
+   (js/data/faq.js), given although a birth is a medical word. A pregnancy now, a medicine or a
+   condition said with it still goes to the doctor. */
+var WOMENFAQ={pelvicfloor:1,afterbirth:1,runafterbirth:1,diastasis:1};
+function womenFaq(q){
+  if(/medic(ine|ation)|pills?( |$)|diabet|blood pressure|surgery|hernia|prolapse|pregnant|دوا|ادويه|السكر|ضغط الدم|حامل|هبوط|فتق/.test(fold(q)))return null;
+  var m=null;try{m=faqMatch(q);}catch(e){m=null;}
+  return m&&WOMENFAQ[m.f.id]?m.f:null;}
 /* Whether a message is a red flag: then the on-device model never sees it. */
 function isSafety(q){try{return !!safetyOf(q).cls;}catch(e){return false;}}
 
@@ -222,6 +230,7 @@ function askOne(q,id,lang){
   pruneChat();
   /* Safety first: nothing else, the on-device model included, can answer a red flag. */
   if(!id){var sf=null;try{sf=safetyOf(q);}catch(e){sf=null;}
+    if(sf&&sf.cls==="refer"&&sf.sub==="medical"&&womenFaq(q))sf=null;
     if(sf&&sf.cls){var sm=safetyReply(q,sf);S.chat=(S.chat||[]).concat([sm]).slice(-KEEP);return sm;}}
   /* A short answer to the last question: yes or no to a change waiting for a tap is that
      tap (the caller runs it; nothing is added to the conversation). */
@@ -263,8 +272,9 @@ function askOne(q,id,lang){
     if(!id){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
-      var rcp=null;
-      if(scopeOf(text))iid="scope";
+      var rcp=null,wf=womenFaq(text);
+      if(wf){iid="faq";it.faq=wf;byR=true;}
+      else if(scopeOf(text))iid="scope";
       else if(dz&&dz.cmd){var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
         if(cr)return {q:text,id:"app",at:Date.now(),b:[],acts:cr.acts||[],ag:cr,lang:L};}
       else if(dz&&dz.say)return {q:text,id:"app",at:Date.now(),b:[],acts:dz.say.acts||[],ag:dz.say,lang:L};

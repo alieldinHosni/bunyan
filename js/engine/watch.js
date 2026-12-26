@@ -24,7 +24,8 @@
    (head.js) ranks it with everything else, keeps the page to one voice, and "Not now" puts
    it away until the thing itself changes. Nothing is said of a person without the log to
    say it from. Reads the state; no DOM. */
-import {goalOf, goalsOf} from "../data/goals.js";
+import {birthDays, goalOf, goalsOf} from "../data/goals.js";
+import {birthStage} from "./conditions.js";
 import {S, split} from "../state.js";
 import {fmtN, num, today} from "../util.js";
 import {t} from "../i18n/dict.js";
@@ -156,6 +157,18 @@ function watch(){
         why:fill(t("About {a} g a day over the days you logged. {b} g is the usual aim: beans and lentils, whole-grain bread, vegetables and fruit bring it up without many calories."),{a:Math.round(fb.fib),b:need}),
         fix:{label:t("See foods"),act:"tofood"},sig:[Math.round(fb.fib/5)]});}
   if(usesTrain())training(add,p,ss,now,ws);
+  /* ---- after a birth: the date moves on by itself, the answers do not ---- */
+  var bd=birthDays(p),bs=birthStage(p);
+  if(bd!=null){var asked=gap(p.birth.asked||p.birth.at,now);
+    if(bs==="first"&&bd>=42&&asked>=7)
+      add({id:"birth-six",area:"train",sev:2,title:t("Six weeks since the birth"),why:t("About now is the check with your doctor or midwife. If they said yes, your plan can move on from the gentle start."),
+        fix:{label:t("Update my answers"),act:"birth"},sig:[1]});
+    else if(bs==="build"&&(p.birth.signs||[]).length&&asked>=28)
+      add({id:"birth-signs",area:"train",sev:3,title:t("Is it better now?"),why:t("You told me something was not right after the birth. If it is still there, see a pelvic health physiotherapist or your doctor: it is common, and it can be treated. If it is gone, your plan can move on."),
+        fix:{label:t("Update my answers"),act:"birth"},sig:[Math.floor(bd/28)]});
+    else if(bs==="jump"&&bd>=84&&asked>=14)
+      add({id:"birth-twelve",area:"train",sev:1,title:t("Ready to run or jump again?"),why:t("Twelve weeks have passed. Try the six checks: with no leaking, heaviness or pain, running and jumping can come back a little at a time."),
+        fix:{label:t("See the checks"),act:"birth"},sig:[1]});}
   /* ---- cardio ---- */
   if(usesTrain()){
     var w=cardioWeek(),sp=null;try{sp=split();}catch(e){}

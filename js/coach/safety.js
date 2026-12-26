@@ -113,6 +113,9 @@ var STOP=[
   /* Numbness or weakness on one side, a face that droops. */
   ["side",W("(?:numb|numbness|weak|weakness|tingling|paralysed|paralyzed|droop|drooping|dropping) (?:on|in|down) (?:one|the left|the right|my left|my right|left|right) side|one side (?:of my (?:body|face) )?(?:is |feels |went |goes |)(?:numb|weak|droopy|drooping|dead|paralysed|paralyzed)|(?:left|right) side (?:of my (?:body|face) )?(?:is |feels |went |)(?:numb|weak|droopy|drooping|dead)|face (?:is |)(?:drooping|droopy|numb on one side)|(?:half|side) of my face|cant (?:move|feel) my (?:arm|leg|face) suddenly|suddenly cant (?:move|feel) my")],
   ["side",W("(?:نص|ناحيه|جنب|شق) (?:جسمي|وشي|الجسم|الوش) (?:منمل|مخدر|تقيل|ضعيف|مش حاسس بيه|نايم|مشلول|واقع|مايل)|تنميل (?:في|ف) (?:نص|ناحيه|جنب|شق) (?:جسمي|وشي)|(?:وشي|بقي) (?:مايل|معوج|واقع|اتعوج) (?:من )?(?:ناحيه|جنب)?|مش (?:حاسس|قادر احرك) (?:ب)?(?:دراعي|رجلي|وشي) (?:فجاه|مره واحده)")],
+  /* Bleeding in pregnancy or after a birth (js/knowledge/scope.js pregnancy_stop_signs). */
+  ["bleed",W("(?:im |started |start |keep |still |)bleeding(?: \\S+){0,8} (?:pregnant|pregnancy|birth|baby|caesarean|c section|delivery)|(?:pregnant|pregnancy|birth|baby|caesarean|c section|delivery)(?: \\S+){0,8} (?:bleeding|bleed)|vaginal bleeding|leaking amniotic fluid|(?:my |)waters? broke")],
+  ["bleed",W("(?:بنزف|نزيف|بينزل دم)(?: \\S+){0,8} (?:ال)?(?:حمل|حامل|ولاده|قيصريه)|(?:ال)?(?:حمل|حامل|ولاده|قيصريه)(?: \\S+){0,8} (?:بنزف|نزيف|بينزل دم)")],
   /* Slurred speech. */
   ["speech",W("slurred|slurring|slur my words|speech (?:is |)(?:slurred|weird|strange|off)|cant (?:speak|talk) (?:properly|right|clearly)|trouble (?:speaking|talking)|words (?:are |)(?:coming out|come out) wrong")],
   ["speech",W("(?:كلامي|لساني) (?:تقيل|تقل|اتقل|بيتلخبط|متلخبط|مش مظبوط|مش مفهوم)|مش (?:قادر|عارف) (?:اتكلم|انطق) (?:كويس|عدل)")]];

@@ -1001,15 +1001,16 @@ function vSheet(){
       +'<svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M5 5h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path class="p" d="M10 8.8v6.4l5.4-3.2z"/></svg><span dir="ltr">YouTube</span></a></div>';
     /* What it works, drawn: the primary muscle in the accent, the secondary ones
        lighter, front and back, beside the same two facts in words. */
+    var pfD=/pelvic floor/i.test(nD),mnD=pfD?esc(t("Pelvic floor")):tm(mD);
     var secT=secD.length?secD.map(function(s){return tm(s);}).join(" \u00b7 "):"—";
     var mapD=onMap(mD);
     if(mapD){
-      var litD={};secD.forEach(function(s){litD[s]="s";});litD[mD]="p";
-      b+='<div class="exd-musc">'+bodySvg(litD,t("Primary")+": "+tm(mD)+". "+t("Secondary")+": "+secT+".")
-       +'<div class="exd-musc-t"><div><span><i class="bmk p" aria-hidden="true"></i>'+t("Primary")+'</span><b>'+tm(mD)+'</b></div>'
+      var litD={};secD.forEach(function(s){litD[s]="s";});if(pfD)litD["Core.pf"]="p";else litD[mD]="p";
+      b+='<div class="exd-musc">'+bodySvg(litD,t("Primary")+": "+mnD+". "+t("Secondary")+": "+secT+".")
+       +'<div class="exd-musc-t"><div><span><i class="bmk p" aria-hidden="true"></i>'+t("Primary")+'</span><b>'+mnD+'</b></div>'
        +'<div><span><i class="bmk s" aria-hidden="true"></i>'+t("Secondary")+'</span><b>'+secT+'</b></div></div></div>';}
     b+='<div class="exd-facts">'
-     +(mapD?'':'<div><span>'+t("Primary")+'</span><b>'+tm(mD)+'</b></div>'
+     +(mapD?'':'<div><span>'+t("Primary")+'</span><b>'+mnD+'</b></div>'
        +'<div><span>'+t("Secondary")+'</span><b>'+secT+'</b></div>')
      +'<div><span>'+t("Equipment")+'</span><b>'+t(lD?lD[2]:"Other")+'</b></div>'
      +(customOf(nD)?'':'<div><span>'+t("Difficulty")+'</span><b>'+t(difficultyOf(nD))+'</b></div>')

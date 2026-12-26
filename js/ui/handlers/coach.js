@@ -89,9 +89,9 @@ function useAssessment(){
      side alone. What each side was asked is kept, so adding one asks only what is missing. */
   var tr=doesTrain(A),fo=doesFood(A),P=profileOf(A),was=S.profile.asked||(S.profile.assessedAt?"both":"");
   if(A.add==="food")P={job:P.job,activity:P.activity};
-  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
+  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds","birth"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
   else if(!fo){delete P.job;delete P.activity;}
-  if(A.add==="train")["sex","age","height","weight","goal","health","conds"].forEach(function(k){delete P[k];});
+  if(A.add==="train")["sex","age","height","weight","goal","health","conds","birth"].forEach(function(k){delete P[k];});
   Object.assign(S.profile,P);
   S.profile.asked=tr&&fo||was==="both"||was&&was!==(tr?"train":"food")?"both":tr?"train":"food";
   if(A.use==="train"||A.use==="food")S.prefs.use=A.use;else delete S.prefs.use;
@@ -213,6 +213,7 @@ function pcFix(id,opt){
     S.goals.kcal=L.to;S.goals.c=Math.max(0,Math.round(num(S.goals.c)+L.by/4));rebase("food");saveDB();render();
     toast(t("Daily target now {k} kcal.").replace("{k}",fmtN(L.to))+" "+L.give+".",function(){S.goals=gR;if(bR)S.coachBase=bR;if(pw0)S.profile.paceAt=pw0;else delete S.profile.paceAt;saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
+  if(act==="birth"){askStep("birth");return;}
   if(act==="moveday"){openSheet("planschedule");return;}
   /* A lift that keeps hurting (engine/watch.js): out of every day it is in, for the one that
      trains the same another way, and kept off later plans until it is taken off the list. */
@@ -376,6 +377,7 @@ function openMealPlan(prefs){
 ACT.smartoff=function(){smartStop().then(function(){toast(t("Smart coach off. The download is removed."));});};
 /* A number screen (age, height, weight): what stops Next, said under the field. */
 function numWhy(a,s){
+  if(s==="birth"){var bd=(a.birth||{}).at,dd=bd?Math.round((Date.parse(today())-Date.parse(bd))/864e5):-1;return !bd?t("Pick the date to go on."):dd<0||dd>365?t("A date in the last year."):"";}
   if(s==="sex"){var age=num(a.age);return age>=13&&age<=95?"":t("Age: 13 to 95.");}
   if(s==="height"){var cm=num(a.height);return cm>=120&&cm<=230?"":t(hInches()?"Height: 48 to 90 inches.":"Height: 120 to 230 cm.");}
   if(s==="weight"){var kg=num(a.weight);return kg>=30&&kg<=300?"":t("Weight: {a} to {b}.").replace("{a}",fmtW(30)).replace("{b}",fmtW(300));}
@@ -435,11 +437,12 @@ function register(){
     a.goal=main;a.goals2=list.filter(function(g){return g!==main;});
     a.split=null;render();return;});
   /* "None of these" on a list to tick (views/assess.js mlist): the list emptied. */
-  on(function(D){return D.asnone!==undefined&&V.asd;},function(D){if(/^(health|conds|faults|focus)$/.test(D.asnone)){V.asd[D.asnone]=[];if(D.asnone==="focus")V.asd.split=null;render();}return;});
+  on(function(D){return D.asnone!==undefined&&V.asd;},function(D){if(D.asnone==="women"){var W=V.asd;W.conds=(W.conds||[]).filter(function(c){return !/^(pregnancy|postpartum|pelvic)/.test(c);});W.focus=(W.focus||[]).filter(function(f){return f!=="Core.pf";});W.split=null;render();return;}
+    if(/^(health|conds|bsigns|faults|focus)$/.test(D.asnone)){V.asd[D.asnone]=[];if(D.asnone==="focus")V.asd.split=null;render();}return;});
   /* A muscle's chip (views/assess.js focus): on when it or any part of it is picked; a tap
      picks the whole of it, or takes it and its parts off. */
   on(function(D){return D.asfm!==undefined&&V.asd;},function(D){var m=D.asfm,ml=V.asd.focus||(V.asd.focus=[]);
-    var had=ml.filter(function(x){return x===m||x.indexOf(m+".")===0;});
+    var had=ml.filter(function(x){return x===m||x.indexOf(m+".")===0&&!(x==="Core.pf"&&V.asd.sex==="f");});
     if(had.length)V.asd.focus=ml.filter(function(x){return had.indexOf(x)<0;});else ml.push(m);
     V.asd.fopen=m;V.asd.split=null;render();return;});
   on(function(D){return D.asm!==undefined&&V.asd;},function(D){var mp=D.asm.split("|"),f=mp[0],v=f==="wd"?num(mp[1]):mp[1];
@@ -459,6 +462,8 @@ function register(){
       A2.split=null;render();return;}
     if(f==="goals2"&&mi<0&&ml.length>=EXTRA_MAX){toast(t("Up to two more goals. Take one off first."));return;}
     if(mi>=0)ml.splice(mi,1);else ml.push(v);
+    /* One of the three at a time: expecting, further on, or already had the baby. */
+    if(f==="conds"&&mi<0&&/^(pregnancy|postpartum)/.test(v))V.asd.conds=ml=ml.filter(function(c){return c===v||!/^(pregnancy|postpartum)/.test(c);});
     /* Fixed days set how many: two or more picked are the week. */
     if(f==="wd"&&ml.length>=2)V.asd.days=Math.min(6,ml.length);
     if(f==="wd"&&ml.length>6){ml.splice(ml.indexOf(v),1);toast(t("Six days at most: keep one for rest."));return;}
@@ -506,6 +511,7 @@ function register(){
     if(was){var el=document.querySelector('#app [data-k="lk:'+D.aslo.slice(2)+'"]')||document.querySelector('#app [data-aslo="'+D.aslo+'"]'),sq=document.querySelector("#app .as-sq"),y=el&&el.getBoundingClientRect().top-(sq?sq.offsetHeight+16:16);
       if(el&&y<0)window.scrollBy(0,y);}
     return;});
+  key("asb",function(D){var A=V.asd,x=D.asb.split("|");if(!A)return;(A.birth=A.birth||{})[x[0]]=x[1];render();return;});
   key("asuse",function(){made("assess",t("Your answers"),useAssessment);return;});
   key("ckdo",function(D){made("checkin:"+D.ckdo,t("Your weekly check-in"),function(){ckApply(D.ckdo);});return;});
   key("modo",function(D){made("monthly:"+D.modo,t("Your monthly review"),function(){moApply(D.modo);});return;});

@@ -78,7 +78,7 @@ var MAP={
   /* The parts someone can ask to bring up (js/data/parts.js), where the drawing has a
      shape of their own; a part without one shows its whole muscle. */
   "Back.lats":{b:["upper-back"]},"Back.upper":{b:["trapezius"]},"Back.lower":{b:["lower-back"]},
-  "Core.abs":{f:["abs"]},"Core.obl":{f:["obliques"]},
+  "Core.abs":{f:["abs"]},"Core.obl":{f:["obliques"]},"Core.pf":{f:["abs"]},
   "Calves.tib":{f:["tibialis"]},
   "Shoulders.front":{f:["deltoids"]},"Shoulders.rear":{b:["deltoids"]},
   "Forearms.flex":{f:["forearm"]},"Forearms.ext":{b:["forearm"]},"Calves.seated":{b:["calves"]},"Calves.standing":{b:["calves"]},
@@ -142,7 +142,9 @@ var GEO={
   "Back.upper":[["b","trapezius",-1,null],["f","trapezius",-1,null],["b","upper-back",0,null],["b","upper-back",2,null],["b","upper-back",3,null],["b","upper-back",4,null]],
   "Back.lower":[["b","lower-back",-1,null]],
   "Core.abs":[["f","abs",-1,null]],
-  "Core.obl":[["f","obliques",-1,null]]};
+  "Core.obl":[["f","obliques",-1,null]],
+  /* Inside the pelvis, so not a shape of its own: the foot of the stomach, over it. */
+  "Core.pf":[["f","abs",-1,[290,655,440,790]],["f","adductors",-1,[290,655,440,760]]]};
 /* Each shape's pieces, as drawn. */
 var PIECES={f:{},b:{}};
 FRONT.forEach(function(x){PIECES.f[x[0]]=x[1].split(/(?=M)/);});

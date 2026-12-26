@@ -3271,6 +3271,33 @@ await test("Assessment: first run opens it; answers become targets and training 
   await page.tap('#app [data-fplan="plan"]');await pause(page,500);
   if(!(await page.$('#app [data-logday]')))throw new Error("no Log this plan on the meal plan");
 },{db:Object.assign(seed(),{onboarded:false})});
+await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman and no man, one of the three at a time; a birth asks its date and what is right; the week built is safe for it, moves on by the weeks, and the coach has the answers",async page=>{
+  const ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+  const at=()=>page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;return A.STEPS[V.asd.step];});
+  const go=(sex,step)=>page.evaluate(async([sex,step])=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex,age:31,height:166,weight:72,days:3,wd:[],goal:"lose",level:"some",conds:[],birth:{}});V.asd.step=A.STEPS.indexOf(step);V.assess=true;(await import("/js/ui/render.js")).render();},[sex,step]);
+  await go("m","sex");await pause(page,300);await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"height","a man: straight on");
+  await go("f","sex");await pause(page,300);await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"women","a woman: her own questions next");
+  await page.tap('[data-asm="conds|pregnancy_late"]');await pause(page,200);await page.tap('[data-asm="conds|postpartum"]');await pause(page,200);
+  eq(await page.evaluate(async()=>(await import("/js/ui/view.js")).V.asd.conds),["postpartum"],"expecting or had the baby, not both");
+  await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"birth","then about the birth");
+  await page.tap("[data-asnext]");await pause(page,300);eq([await at(),await page.textContent("#as_err")],["birth","Pick the date to go on."],"the date is needed");
+  await page.fill("#as_birth",ago(60));await pause(page,200);for(const x of ["how|v","feed|full","ok|1"]){await page.tap('[data-asb="'+x+'"]');await pause(page,150);}
+  eq(await page.$$eval('[data-asm^="bchecks|"]',a=>a.length),0,"eight weeks: no running checks yet");
+  await page.fill("#as_birth",ago(120));await pause(page,250);eq(await page.$$eval('[data-asm^="bchecks|"]',a=>a.length),6,"past twelve: the six");
+  await page.tap('[data-asm="bsigns|leak"]');await pause(page,200);eq(await page.$$eval('[data-asm^="bchecks|"]',a=>a.length),0,"not while something is wrong");
+  await page.fill("#as_birth",ago(60));await pause(page,200);
+  await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});
+  for(let i=0;i<20&&!(await page.$('.condcard'));i++)await pause(page,250);
+  const card=await page.textContent(".condcard");if(!/physiotherapist/.test(card)||!/three times a day/.test(card)||!/No sit-ups/.test(card))throw new Error("the card does not say it: "+card);
+  await page.tap("[data-asuse]");await pause(page,700);
+  eq(await page.evaluate(async()=>{const st=await import("/js/state.js"),P=await import("/js/engine/plan.js"),D=st.split().days.filter(d=>d.ex.length);
+    return [st.S.profile.birth.signs,D.every(d=>d.ex.some(e=>/Pelvic Floor/.test(e.name))),D.flatMap(d=>d.ex).filter(e=>P.avoids(e.name,["strain"])).map(e=>e.name)];}),[["leak"],true,[]],"kept, the squeezes each day, nothing that strains");
+  const say=q=>page.evaluate(async q=>{const C=await import("/js/ui/views/chat.js");const m=C.ask(q);return [m.id,m.faq||m.safety||""];},q);
+  eq([await say("postpartum workout"),await say("how to do kegels"),(await say("i am pregnant and diabetic, what medicine"))[0],await say("bleeding after birth when I train")],[["faq","afterbirth"],["faq","pelvicfloor"],"scope",["safety","stop"]],"answered; the doctor's stay the doctor's; bleeding is urgent");
+  await page.evaluate(async()=>{const b=document.createElement("button");b.dataset.exdetail="Slow Pelvic Floor Squeeze";document.body.appendChild(b);b.click();b.remove();});await pause(page,500);
+  eq(await page.$$eval("#sheet .exd-musc-t b",a=>a.map(e=>e.textContent)),["Pelvic floor","—"],"its muscle by name");
+});
 await test("Health conditions: the assessment asks which; the plan follows the book for it (nothing lying down, 10–20 reps, steady breathing) and says so; My program fits one it did not build with one tap",async page=>{
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
     V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:50,height:178,weight:88,days:3,wd:[],goal:"gain",level:"some"});V.asd.step=A.STEPS.indexOf("health");V.assess=true;(await import("/js/ui/render.js")).render();});

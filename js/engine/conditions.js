@@ -21,7 +21,7 @@
      notes[] {id, text} what changed and why, by condition, for the screens
    }
    Pure apart from reading the profile passed in. */
-import {goalOf, noCut} from "../data/goals.js";
+import {birthDays, energyExtra, goalOf, noCut} from "../data/goals.js";
 import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 
 /* What the assessment offers, in this order. Pregnancy splits at 12 weeks: the book's
@@ -29,7 +29,8 @@ import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 var ASK=[["hypertension","High blood pressure"],["coronary_heart_disease","Heart disease"],["diabetes","Diabetes"],
   ["osteoporosis","Osteoporosis or low bone density"],["arthritis","Arthritis"],["chronic_lung_disease","Asthma or another lung condition"],
   ["peripheral_arterial_disease","Leg pain from poor circulation (PAD)"],["cancer","Cancer, during or after treatment"],
-  ["pregnancy_early","Pregnant, first 12 weeks"],["pregnancy_late","Pregnant, past 12 weeks"],
+  ["pregnancy_early","Pregnant, first 12 weeks"],["pregnancy_late","Pregnant, past 12 weeks"],["postpartum","Had a baby in the last year"],
+  ["pelvic_symptoms","Leaking, or heaviness below"],
   /* Opt-in, never inferred from a BMI (owner, 3 Nov): the book's guidelines for a higher
      body weight are about comfort — standing or seated work, 10–15 reps, breathing. */
   ["obesity","Higher body weight: comfort first (standing or seated)"]];
@@ -51,14 +52,38 @@ function idsFor(p){
   else if(age>0&&age<18)out.push("youth");
   return out;}
 
+/* Where they are after a birth (js/knowledge/conditions.js POSTPARTUM), or null:
+     "first"   under six weeks, or a doctor has not said yes yet: the pelvic floor, the deep
+               stomach muscles, bridges, walking
+     "build"   from six weeks, cleared; and whatever the week, while something is not right
+               (leaking, heaviness, pain, a ridge down the stomach): strength, light, no strain on
+               the stomach wall, no impact
+     "jump"    from twelve weeks with none of those: the plan as anyone's, no impact until the
+               checks before running are passed
+     "ready"   and once they are. */
+function birthStage(p){
+  var d=birthDays(p);if(d==null)return null;
+  var b=p.birth;
+  if(!b.ok||d<42)return "first";
+  if(d<84||(b.signs||[]).length||(p.conds||[]).indexOf("pelvic_symptoms")>=0)return "build";
+  return (b.checks||[]).length>=6?"ready":"jump";}
 function rulesFor(p){
   /* A health question ticked and not cleared yet (the PAR-Q+ topics): low and moderate
      effort. It said so and changed only the jumps and intervals (3.88): now the reps are
      moderate and every set stops well short, whatever the goal, in everything that asks
      these rules. RPE 5 to 6 out of 10 is moderate (ACSM): four reps left or more. */
   var ids=idsFor(p),scr=((p||{}).health||[]).length>0;if(!ids.length&&!scr)return null;
-  var R={ids:ids,screen:scr,rir:scr?4:0,reps:null,sets:null,days:null,noPlyo:false,noFloor:false,steady:false,talkTest:false,slowStand:false,notes:[]};
+  var R={ids:ids,screen:scr,strain:false,birth:null,rir:scr?4:0,reps:null,sets:null,days:null,noPlyo:false,noFloor:false,steady:false,talkTest:false,slowStand:false,notes:[]};
+  var BS=birthStage(p);R.birth=BS;
+  if(BS==="first"||BS==="build"){R.strain=true;R.steady=true;R.noPlyo=true;R.rir=Math.max(R.rir,BS==="first"?4:3);R.sets={max:BS==="first"?2:3};}
+  /* Back to normal training, but not to its hardest sets at once ("gradually", the book). */
+  if(BS==="jump"){R.noPlyo=true;R.rir=Math.max(R.rir,2);}
+  /* Leaking or heaviness, birth or not: nothing that jumps, no breath held, no strain on the
+     floor of the pelvis, and the squeezes every day (NICE NG210; knowledge/conditions.js). */
+  if(ids.indexOf("pelvic_symptoms")>=0){R.noPlyo=true;R.steady=true;R.strain=true;R.rir=Math.max(R.rir,2);R.notes.push({id:"pelvic_symptoms",why:["plyo","breath"]});}
   ids.forEach(function(id){
+    /* Past the first stages the light doses end; the birth is still theirs to see on the card. */
+    if(id==="postpartum"&&!R.strain){R.notes.push({id:id,why:[]});return;}
     var preg=/^pregnancy/.test(id),c=byId(preg?"pregnancy":id);if(!c)return;
     var g=c.guidelines||{},rs=g.resistance||{},sp=txt(g.special),all=txt(c),why=[];
     var reps=rng(rs.reps),sets=rng(rs.sets),days=rng(rs.daysPerWeek);
@@ -102,13 +127,26 @@ function fitDose(e,R){
 /* What the plan does about it, as lines for the screens: [key, values] pairs, the key
    an English string the UI translates, the values filled in after. Most important
    first: what is left out, then how to breathe, then the dose. */
+function ids0(R,id){return R.ids.indexOf(id)>=0;}
+/* The pelvic floor on every training day: after a birth, in pregnancy, with leaking or heaviness. */
+function pelvicDaily(p){return !!birthStage(p)||ispreg(p)||((p||{}).conds||[]).indexOf("pelvic_symptoms")>=0;}
+function ispreg(p){return ((p||{}).conds||[]).some(function(c){return /^pregnancy/.test(c);});}
 function lines(R,p){
   if(!R)return [];
   var out=[];
+  if(R.birth==="first")out.push([p.birth&&p.birth.how==="c"&&!p.birth.ok?"After a caesarean, ask your doctor before you start. Then this gentle start: pelvic floor, deep stomach muscles, bridges and walking."
+    :"A gentle start: pelvic floor, deep stomach muscles, bridges and walking. More comes from six weeks, once your doctor says yes.",{}]);
+  if(R.strain)out.push([R.birth?"No sit-ups, planks or heavy straining yet: they push on the stomach wall and the pelvic floor.":"No sit-ups, planks or heavy straining for now: they push on the pelvic floor.",{}]);
+  if(R.birth&&p.birth&&(p.birth.signs||[]).length)out.push(["Leaking, heaviness, pain or a ridge down your stomach: see a pelvic health physiotherapist or your doctor. The plan stays gentle until it is gone.",{}]);
+  if(R.birth==="first"||R.birth==="build")out.push(["No running or jumping before 12 weeks, and then only with no leaking, heaviness or pain.",{}]);
+  if(R.birth==="jump")out.push(["No running or jumping until you pass the six checks.",{}]);
+  if(ids0(R,"pelvic_symptoms")&&!((p.birth||{}).signs||[]).length)out.push(["Leaking or heaviness is common and can be treated: see a pelvic health physiotherapist or your doctor.",{}]);
+  if(R.birth||ispreg(p)||ids0(R,"pelvic_symptoms"))out.push(["Pelvic floor squeezes three times a day, every day: 10 slow, held 8 to 10 seconds, and 10 quick.",{}]);
+  if(p&&energyExtra(p)&&p.birth&&energyExtra(p)!==300)out.push(["Your food target has about {n} kcal more a day for making milk.",{n:energyExtra(p)}]);
   if(R.noFloor)out.push(["No lying on your back or front: those lifts are swapped for seated, standing or incline ones.",{}]);
   if(p&&noCut(p)&&goalOf(p.goal).kcal<0)out.push(["No calorie cut: your food target is what you burn in a day. Talk to your doctor before trying to lose weight.",{}]);
-  if(R.noPlyo)out.push(["No jumps.",{}]);
-  if(R.rir)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
+  if(R.noPlyo&&!R.birth)out.push(["No jumps.",{}]);
+  if(R.rir&&R.screen)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
   if(R.steady)out.push(["Breathe out on the effort and never hold your breath.",{}]);
   if(R.reps)out.push(["{a}–{b} reps a set, with a load to match.",{a:R.reps.min,b:R.reps.max}]);
   if(R.sets)out.push([R.sets.max===1?"One set an exercise.":"Up to {n} sets an exercise.",{n:R.sets.max}]);
@@ -117,4 +155,4 @@ function lines(R,p){
   if(R.days&&p&&+p.days>R.days.max)out.push(["The guidelines give up to {n} strength days a week for this; you chose {d}.",{n:R.days.max,d:+p.days}]);
   return out;}
 
-export {lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+export {birthStage, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};

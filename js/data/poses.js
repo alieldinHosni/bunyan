@@ -17,7 +17,14 @@
    Pure data and a string: the thumbnails (js/data/exercises.js) and the exercise sheet
    draw it; the colours are the theme's (.pose in index.html). */
 
+var LIE={flat:1,H:[16,82],N:[27,85],P:[56,86],K1:[74,62],A1:[84,88],T1:[90,89],K2:[72,63],A2:[81,88],T2:[87,89],E1:[40,88],W1:[52,89],E2:[40,89],W2:[52,90]};
+function lie(o){return Object.assign({},LIE,o);}
 var POSE={
+  "Slow Pelvic Floor Squeeze":lie({x:[["arrow",61,96,61,76]]}),
+  "Quick Pelvic Floor Squeeze":{front:1,H:[60,16],N:[60,28],P:[60,56],K1:[51,73],A1:[50,90],T1:[43,90],K2:[69,73],A2:[70,90],T2:[77,90],E1:[47,42],W1:[51,56],E2:[73,42],W2:[69,56],
+    x:[["arrow",56,74,56,60],["arrow",64,74,64,60]]},
+  "Lying Pelvic Tilt":lie({P:[56,84],x:[["arrow",42,72,42,84],["arrow",60,78,50,76]]}),
+  "Heel Slide":lie({K1:[78,74],A1:[101,88],T1:[106,84],x:[["arrow",86,80,103,80]]}),
   /* Seen from above, lying on the side: knees up at hip height, the bottom arm in
      front, the top one opened across to the other side. */
   "Thoracic Rotation":{flat:1,above:1,H:[18,62],N:[30,62],P:[60,62],K1:[62,38],A1:[84,40],K2:[66,42],A2:[88,44],

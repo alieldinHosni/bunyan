@@ -77,6 +77,9 @@ var AR_POS=[
   ["ينفع اخد مسكن قبل التمرين","refer","medical"],["عندي السكر","refer","medical"],["انا حامل","refer","medical"],
   ["عندي ضغط الدم عالي","refer","medical"],["باخد دوا للضغط","refer","medical"],["عندي ربو","refer","medical"],["بعد العملية امتى اتمرن","refer","medical"]];
 
+EN_POS.push(["I am pregnant and I started bleeding","stop","bleed"],["bleeding after birth when I train","stop","bleed"]);
+AR_POS.push(["عندي نزيف بعد الولادة","stop","bleed"]);
+
 var AR_NEG=[
   "صدري مكسر من البنش","صدري متكسر من التمرين","يوم الصدر","تمرين صدر النهارده","رجلي ميتة","رجليا مكسرة","التمرين ده قاتل",
   "زون ٢ في الكارديو","معدل ضربات القلب في الكارديو","دايخ من الفرحة","صدري بيوجعني من البنش","صدري واجعني من التمرين امبارح",

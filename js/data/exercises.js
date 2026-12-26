@@ -173,6 +173,10 @@ function secondaryOf(n){
   if(MINE[n])return (MINE[n].x||[]).slice();
   var v=EXDB&&EXDB[n];
   if(v&&v.x&&v.x.length)return v.x;
+  /* The pelvic floor and the deep stomach muscles (data/extra.js): the squeeze is nothing else. */
+  if(/pelvic floor/i.test(n))return [];
+  if(n==="Lying Pelvic Tilt")return ["Glutes"];
+  if(n==="Heel Slide")return ["Hip flexors"];
   var m=muscleOf(n),p=patternOf(n);
   /* A raise is filed as a push, but it is not a press: the arm swings up on its own,
      with the traps, not the triceps and chest. */

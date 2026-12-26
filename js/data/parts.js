@@ -46,7 +46,9 @@ var PARTS={
   Forearms:[["ext","Wrist extensors",/palms-down|reverse wrist|wrist roller/i,"Top of the forearm · reverse wrist curls"],
             ["flex","Wrist flexors",/palms?-up|wrist curl|finger curl/i,"Underside of the forearm · wrist curls"],
             ["grip","Grip",/plate pinch|hand squeeze|farmer|grip/i,"Hands and fingers · holds, pinches"]],
-  Core:[["obl","Obliques",/oblique|side plank|side bridge|side bend|russian twist|wood ?chop|pallof|windmill|bicycle/i,"Sides of the waist · side planks, rotations"],
+  /* The floor of the deep core (js/knowledge/anatomy.js systems.local; conditions.js PELVIC_FLOOR). */
+  Core:[["pf","Pelvic floor",/pelvic floor/i,"Base of the pelvis, holds up the bladder and womb · slow and quick squeezes"],
+        ["obl","Obliques",/oblique|side plank|side bridge|side bend|russian twist|wood ?chop|pallof|windmill|bicycle/i,"Sides of the waist · side planks, rotations"],
         ["abs","Abs",/crunch|sit-?up|leg raise|knee raise|ab (wheel|roll)|rollout|hollow|v-?up|plank|dead bug|toes to bar/i,"Front of the stomach · crunches, leg raises"]]
 };
 
