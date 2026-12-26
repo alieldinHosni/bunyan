@@ -18,6 +18,8 @@ the user choose its a female the skeleton here should be for female and add the 
 - Pelvic floor: a part of Core with its own button for women; two squeezes, a tilt and a heel slide, drawn.
 - The body map has a female figure (the same MIT set as the male one), loaded only for a woman: assessment,
   exercise pages, workout, Progress and its tape measures. The pelvic floor is its own shape on both.
+  It is inside the bones, so no outside view can show it: a mark on the figure says where, and a drawing of the
+  pelvis shows the sling itself (owner: "appropriate in a scientific way").
 - The coach answers: pelvic floor, training after a birth, running after, the gap in the stomach muscles, training
   while pregnant, breastfeeding. Medicines, conditions and one named exercise in pregnancy still go to the
   doctor; bleeding in pregnancy or after a birth is an emergency answer.

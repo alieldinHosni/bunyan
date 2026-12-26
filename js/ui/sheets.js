@@ -14,7 +14,7 @@ import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
 import {HEART, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
-import {bodySvg, onMap} from "../data/bodymap.js";
+import {bodySvg, onMap, pelvisSvg} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
 import {exName, outdoorName, planName} from "../i18n/exnames.js";
 import {dayMeals, mealName} from "../engine/meals.js";
@@ -1006,9 +1006,9 @@ function vSheet(){
     var mapD=onMap(mD);
     if(mapD){
       var litD={};secD.forEach(function(s){litD[s]="s";});if(pfD)litD["Core.pf"]="p";else litD[mD]="p";
-      b+='<div class="exd-musc">'+bodySvg(litD,t("Primary")+": "+mnD+". "+t("Secondary")+": "+secT+".")
+      b+='<div class="exd-musc">'+(pfD?pelvisSvg(esc(t("Primary"))+": "+mnD):bodySvg(litD,t("Primary")+": "+mnD+". "+t("Secondary")+": "+secT+"."))
        +'<div class="exd-musc-t"><div><span><i class="bmk p" aria-hidden="true"></i>'+t("Primary")+'</span><b>'+mnD+'</b></div>'
-       +'<div><span><i class="bmk s" aria-hidden="true"></i>'+t("Secondary")+'</span><b>'+secT+'</b></div></div></div>';}
+       +'<div><span><i class="bmk s" aria-hidden="true"></i>'+t("Secondary")+'</span><b>'+secT+'</b></div></div>'+(pfD?'<p class="pelv-say">'+esc(t("A sling of muscle inside the pelvis, from the pubic bone to the tailbone."))+'</p>':'')+'</div>';}
     b+='<div class="exd-facts">'
      +(mapD?'':'<div><span>'+t("Primary")+'</span><b>'+mnD+'</b></div>'
        +'<div><span>'+t("Secondary")+'</span><b>'+secT+'</b></div>')

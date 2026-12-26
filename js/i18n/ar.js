@@ -4149,6 +4149,7 @@ if(!("How was it?" in AR))AR["How was it?"]="كيف كانت؟";
 if(!("Vaginal birth" in AR))AR["Vaginal birth"]="ولادة طبيعية";
 if(!("Caesarean" in AR))AR["Caesarean"]="قيصرية";
 if(!("Are you breastfeeding?" in AR))AR["Are you breastfeeding?"]="هل ترضعين طبيعيًا؟";
+if(!("A sling of muscle inside the pelvis, from the pubic bone to the tailbone." in AR))AR["A sling of muscle inside the pelvis, from the pubic bone to the tailbone."]="عضلة كالأرجوحة داخل الحوض، تمتد من عظم العانة إلى عظم العصعص.";
 if(!("Partly" in AR))AR["Partly"]="جزئيًا";
 if(!("Yes" in AR))AR["Yes"]="نعم";
 if(!("No" in AR))AR["No"]="لا";

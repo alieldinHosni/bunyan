@@ -13,7 +13,7 @@ import {useOf} from "../../engine/feat.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
-import {bodySvg, bodyView, classes, shapeOwner} from "../../data/bodymap.js";
+import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
 import {partCandidates} from "../../engine/build.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
@@ -600,7 +600,8 @@ function body(a){
         return '<button class="aschip'+(on?' on':'')+'" data-asfm="'+x[0]+'" aria-pressed="'+on+'">'+esc(focusName(x[0]))+'</button>';}).join("")
      +(a.sex==="f"?(function(on){return '<button class="aschip'+(on?' on':'')+'" data-asm="focus|Core.pf" aria-pressed="'+on+'">'+esc(t("Pelvic floor"))+'</button>';})(fo.indexOf("Core.pf")>=0):'')+'</div>';
     h+='<div class="asfbody">'+bodySvg(flit,"","asfig",tp("f"),tp("b"))
-     +'<div class="asfbody-k" aria-hidden="true"><span>'+esc(t("Front side"))+'</span><span>'+esc(t("Back side"))+'</span></div></div>';
+     +'<div class="asfbody-k" aria-hidden="true"><span>'+esc(t("Front side"))+'</span><span>'+esc(t("Back side"))+'</span></div>'
+     +(fo.indexOf("Core.pf")>=0?'<div class="asfpelv">'+pelvisSvg(esc(t("Pelvic floor")))+'<p>'+esc(t("A sling of muscle inside the pelvis, from the pubic bone to the tailbone."))+'</p></div>':'')+'</div>';
     var parted=fo.some(function(id){return id.indexOf(".")>0;});
     h+='<details class="asparts-d"'+(a.fparts!=null?(a.fparts?' open':''):(parted?' open':''))+'><summary class="as-l">'+esc(t("Parts of a muscle"))+'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></summary>';
     /* Each muscle a row with its own picture (js/data/bodymap.js, framed on its side and

@@ -215,4 +215,18 @@ function bodyView(lit,side,region,label,cls){
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
    +' focusable="false"><g>'+(side==="b"?paths(ON.b,c.b)+overlay(c.pb,"b",c.b):paths(ON.f,c.f)+overlay(c.pf,"f",c.f))+'</g></svg>';}
 
-export {figureIs, setFigure, bodySvg, bodyView, onMap, classes, shapeOwner, hasPart};
+/* The pelvis from the front with the pelvic floor in it (owner, 26 Dec: "make sure the highlight is
+   appropriate in a scientific way"). It is a sling inside the bones, from the pubic bone to the
+   tailbone and wall to wall (js/knowledge/anatomy.js systems.local), so no outside view of the body can
+   show it: the bones are drawn over it and it shows through. Drawn for Bunyan, simplified. */
+function pelvisSvg(label){
+  var hip="M88 50C80 34 62 18 40 15C22 13 11 25 13 43C15 60 26 72 40 80C46 84 47 90 45 97C42 108 46 116 54 121C56 132 59 143 66 150C71 154 78 152 79 145C81 134 88 124 97 118L98 102C90 101 82 98 77 93C70 86 72 78 80 71C86 66 89 58 88 50Z"
+    +"M75 106C82 104 84 113 80 121C76 129 68 132 65 126C62 119 67 108 75 106Z";
+  return '<svg class="pelv" viewBox="0 4 200 156" role="img" aria-label="'+label+'" focusable="false">'
+   +'<path class="bn" d="M80 40Q100 32 120 40C121 58 114 76 106 88L103 98Q100 102 97 98L94 88C86 76 79 58 80 40Z"/>'
+   +'<path class="dt" d="M91 52v.1M109 52v.1M93 63v.1M107 63v.1M95 74v.1M105 74v.1"/>'
+   +'<path class="mu" d="M64 104C72 122 86 131 100 131C114 131 128 122 136 104C138 128 122 150 100 150C78 150 62 128 64 104Z"/>'
+   +'<path class="fb" d="M67 114Q76 138 98 146M70 114Q80 133 98 140M133 114Q124 138 102 146M130 114Q120 133 102 140"/>'
+   +'<path class="bn th" d="'+hip+'"/><path class="bn th" transform="translate(200 0) scale(-1 1)" d="'+hip+'"/><path class="bn th" d="M97 101h6v18h-6z"/></svg>';}
+
+export {pelvisSvg, figureIs, setFigure, bodySvg, bodyView, onMap, classes, shapeOwner, hasPart};
