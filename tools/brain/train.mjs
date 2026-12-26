@@ -17,6 +17,12 @@ let rows=files.filter(f=>!/^(hold|quick)/i.test(f)).flatMap(read).map(r=>({l:r.l
 const faqQ=f=>[].concat(f.ask||[],f.ex||[],f.q||[],f.qs||[],f.en&&f.en.q||[],f.ar&&f.ar.q||[]);
 for(const f of FAQ)for(const q of new Set(faqQ(f)))if(typeof q==="string")rows.push({l:"faq:"+f.id,t:q,w:FW});
 try{for(const r of read("quick.jsonl"))for(const q of r.q.concat(r.qa))rows.push({l:"q:"+r.id,t:q,w:1});}catch(e){}
+/* --risk: the danger net instead (js/data/risk.js): tools/brain/risk.tsv, by kind, against everything harmless said to the
+   chat. hold_risk.tsv is only measured on. */
+if(has("risk")){const T2=f=>readFileSync(new URL(f,here),"utf8").split("\n").filter(Boolean).map(x=>{const [l,t]=x.split("\t");return {l,t,w:1};});
+  const own=T2("risk.tsv"),dgr=new Set(own.filter(r=>r.l!=="safe").map(r=>r.t));
+  const everyday=rows.filter(r=>!/^q:(chest-pain|fainting|dark-urine|feeling-dep|hate-my|weeks-without|eat-very|training-with-fever|fasting-dizzy)/.test(r.l)&&!dgr.has(r.t)).map(r=>({l:"safe",t:r.t,w:.5}));
+  rows=own.concat(everyday);}
 const labels=[...new Set(rows.map(r=>r.l))].sort();
 const prep=r=>({l:r.l,y:labels.indexOf(r.l),w:r.w||1,t:r.t,g:r.g||(/[\u0600-\u06ff]/.test(r.t)?"ar":"en"),x:pieces(normalize(r.t).f,B)});
 rows=rows.map(prep).filter(r=>r.x.length);
@@ -61,7 +67,12 @@ if(!has("nocv")){const F=5,ix=shuffle(rows.slice()),sets=[];
 /* A held-out sentence close to a training one proves nothing: only the rest are counted. */
 const bag=t=>new Set(normalize(t).f.split(" ")),bags=rows.map(r=>bag(r.t)),near=t=>{const a=bag(t);return bags.some(b=>{let i=0;for(const w of a)if(b.has(w))i++;return i/(a.size+b.size-i)>=.6;});};
 const M=train(rows),qe=quant(M.E),qw=quant(M.W),Q={E:Float32Array.from(qe.b,x=>x*qe.s),W:Float32Array.from(qw.b,x=>x*qw.s),V:M.V};
-for(const f of files.filter(f=>/^hold/i.test(f))){const hs=read(f).filter(r=>labels.includes(r.l)&&!near(r.t)).map(prep).filter(r=>r.x.length);report(f+" (as shipped)",[[Q,hs]],T,arg("show",0));}
+if(has("risk")){const T2=readFileSync(new URL("hold_risk.tsv",here),"utf8").split("\n").filter(Boolean).map(x=>{const [l,t]=x.split("\t");return prep({l,t});}),sf=labels.indexOf("safe");
+  const {classify}=await import("../../js/coach/safety.js");const hs=read("hold.jsonl").map(r=>prep({l:"safe",t:r.t})).filter(r=>r.x.length);
+  for(const th of [.5,.6,.7,.8,.9]){const d=T2.filter(r=>r.l!=="safe"),s=T2.filter(r=>r.l==="safe"),hit=r=>1-score(Q,r,T)[sf]>=th;
+    console.log("alarm ≥",th,"caught",d.filter(hit).length+"/"+d.length,"with the rules",d.filter(r=>hit(r)||classify(r.t).cls).length,"false",s.filter(hit).length+"/"+s.length,"everyday",hs.filter(hit).length+"/"+hs.length);}
+  if(has("show2"))for(const r of T2.concat(hs)){const p=score(Q,r,T),a=1-p[sf];if((r.l==="safe")===(a>=.7)&&!(r.l!=="safe"&&classify(r.t).cls))console.log(r.l,a.toFixed(2),labels[p.map((v,i)=>[v,i]).sort((x,y)=>y[0]-x[0])[0][1]],r.t);}}
+else for(const f of files.filter(f=>/^hold/i.test(f))){const hs=read(f).filter(r=>labels.includes(r.l)&&!near(r.t)).map(prep).filter(r=>r.x.length);report(f+" (as shipped)",[[Q,hs]],T,arg("show",0));}
 if(!has("dry")){const b64=b=>Buffer.from(b.buffer).toString("base64");
   const out="/* Bunyan — the chat reader's learned weights (js/engine/brain.js). Written by\n   tools/brain/train.mjs from "+rows.length+" sentences; do not edit by hand. */\nexport default {buckets:"+B+",dim:"+D+",temp:"+T+",es:"+qe.s.toPrecision(6)+",ws:"+qw.s.toPrecision(6)+",\nlabels:"+JSON.stringify(labels)+",\nbias:["+[...M.V].map(x=>+x.toFixed(3)).join(",")+"],\nw:\""+b64(qw.b)+"\",\ne:\""+b64(qe.b)+"\"};\n";
-  writeFileSync(new URL("../../js/data/brain.js",import.meta.url),out);console.log("wrote js/data/brain.js",(out.length/1024).toFixed(0)+" KB");}
+  const file=has("risk")?"risk.js":"brain.js";writeFileSync(new URL("../../js/data/"+file,import.meta.url),out);console.log("wrote js/data/"+file,(out.length/1024).toFixed(0)+" KB");}

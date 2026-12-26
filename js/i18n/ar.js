@@ -4967,6 +4967,7 @@ Object.assign(AR,{"A rest day in your plan.": "يوم راحة في خطتك.",
 "log {n} {f}": "سجل {n} {f}"});
 /* The chat's follow-ups, meals, soreness and safety (4.47). */
 var MORE447={
+"Swelling of the face, lips or tongue, a tight throat, or hives with trouble breathing can be a serious allergic reaction. If you have an adrenaline pen, use it now, and don't eat or take any more of what caused it.": "تورم الوجه أو الشفتين أو اللسان، أو ضيق الحلق، أو طفح جلدي مع صعوبة في التنفس قد يكون حساسية خطيرة. إن كان معك قلم أدرينالين فاستخدمه الآن، ولا تتناول المزيد مما سبّبها.",
 "7 to 9 hours a night for an adult who trains. If you are at five or six, half an hour more already helps.": "من 7 إلى 9 ساعات في الليلة لمن يتمرّن من البالغين. إن كنت تنام خمسًا أو ستًا، فنصف ساعة إضافية تفيد بالفعل.",
 "Eat at the calories that hold your weight for a week or two. You keep what you lost, and the next stretch gets easier. Any food fits if it is counted.": "كُل بالسعرات التي تثبّت وزنك أسبوعًا أو أسبوعين. تحافظ على ما خسرته، وتصبح المرحلة التالية أسهل. وأي طعام مناسب ما دام محسوبًا.",
 "If you gave it longer than that and nothing moved, we change something else instead.": "وإن أعطيته وقتًا أطول ولم يتغير شيء، نغيّر شيئًا آخر.",

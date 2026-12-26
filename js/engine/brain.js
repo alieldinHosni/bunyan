@@ -44,6 +44,18 @@ function vec(ps){var h=new Float32Array(D),i,j,k;for(i=0;i<ps.length;i++){k=ps[i
 function near(f,g){
   if(!ready)return 0;var a=vec(pieces(f,B)),b=vec(pieces(g,B)),x=0,y=0,z=0;
   for(var j=0;j<D;j++){x+=a[j]*b[j];y+=a[j]*a[j];z+=b[j]*b[j];}return y&&z?x/Math.sqrt(y*z):0;}
+/* The danger net (js/data/risk.js): a second, small reader of the same kind, trained only to tell danger from everything
+   harmless people say. It stands behind the written red flags (js/coach/safety.js), which know their phrases and no
+   others: {k: kind, p: how sure} or null. */
+var K=null;
+function loadRisk(M){K={B:M.buckets,D:M.dim,C:M.labels,s:M.es*M.ws,T:M.temp||1,E:bytes(M.e),W:bytes(M.w),V:M.bias};}
+function risk(f){
+  if(!K||!f)return null;var ps=pieces(f,K.B),d=K.D,h=new Float32Array(d),i,j;if(!ps.length)return null;
+  for(i=0;i<ps.length;i++)for(j=0;j<d;j++)h[j]+=K.E[ps[i]*d+j];
+  var nm=K.s/Math.sqrt(ps.length),z=K.C.map(function(_,c){var s=K.V[c];for(j=0;j<d;j++)s+=K.W[c*d+j]*h[j]*nm;return s/K.T;}),m=Math.max.apply(null,z),sum=0;
+  z=z.map(function(x){var e=Math.exp(x-m);sum+=e;return e;});
+  var safe=0,b=-1;z.forEach(function(x,c){if(K.C[c]==="safe")safe=x/sum;else if(b<0||x>z[b])b=c;});
+  return {k:K.C[b],p:1-safe};}
 /* [{l, p}], likeliest first. */
 function guess(f,top){
   if(!ready)return [];
@@ -54,4 +66,4 @@ function guess(f,top){
   var m=Math.max.apply(null,z),sum=0;z=z.map(function(x){var e=Math.exp(x-m);sum+=e;return e;});
   return z.map(function(x,c){return {l:C[c],p:x/sum};}).sort(function(a,b){return b.p-a.p;}).slice(0,top||5);}
 
-export {guess, hash, isLoaded, load, near, pieces};
+export {guess, hash, isLoaded, load, loadRisk, near, pieces, risk};

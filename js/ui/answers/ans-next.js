@@ -106,7 +106,7 @@ function nextOf(g,log){
   /* A subject of its own, not the one before: not a follow-up. */
   var hit=INTENT.filter(function(x){return x[1].test(g);})[0];
   if(!hit)return null;
-  if(hit[0]!=="matter"&&isAbout(g,/^(much|often|long)$/.test(hit[0])?"none":tp))return null;
+  if(hit[0]!=="matter"&&isAbout(g,/^(much|long)$/.test(hit[0])?"none":tp))return null;
   /* Their own figures ("how much have I improved", "how often do I train") are for the log. */
   if(/^(much|often|which|long)$/.test(hit[0])&&/ (have|has|did) i | i (have|did) | do i (train|eat|sleep|drink|walk|lift|weigh|usually) | my (?!body$)| (بتاعي|بتاعتي|زدت|خسيت|اتمرنت|اكلت) /.test(" "+g+" "))return null;
   var s=(SAY[tp]||{})[hit[0]]||COMMON[hit[0]];

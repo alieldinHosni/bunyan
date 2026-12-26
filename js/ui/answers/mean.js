@@ -16,7 +16,7 @@
 import {t} from "../../i18n/dict.js";
 import {uiLang} from "./kit.js";
 import {S} from "../../state.js";
-import {near, guess, isLoaded, load} from "../../engine/brain.js";
+import {near, guess, isLoaded, load, loadRisk} from "../../engine/brain.js";
 import {normalize} from "../../coach/understand.js";
 import {ideas} from "../../engine/concepts.js";
 import {faqById} from "../../engine/faq.js";
@@ -151,7 +151,7 @@ function mean(q){
 var coming=null;
 function mindReady(){
   if(isLoaded())return Promise.resolve();
-  if(!coming)coming=import("../../data/brain.js").then(function(m){load(m.default);}).catch(function(){coming=null;});
+  if(!coming)coming=Promise.all([import("../../data/brain.js").then(function(m){load(m.default);}),import("../../data/risk.js").then(function(m){loadRisk(m.default);})]).catch(function(){coming=null;});
   return coming;}
 function quick(id){var x=QUICK[id];return x?x[uiLang()==="ar"?1:0]:"";}
 export {M, isAbout, quick, agrees, asked, mean, mindReady, teach, title};

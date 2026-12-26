@@ -7,7 +7,8 @@ import {nextOf, topicOf} from "./ans-next.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, factOf, fold, fromMSA, intentOf, situationOf} from "../../coach/intent.js";
-import {classify as safetyOf, worried} from "../../coach/safety.js";
+import {worried} from "../../coach/safety.js";
+import {dangerOf} from "./danger.js";
 import {muscleOf} from "../../data/exercises.js";
 import {changeOf, retell, understand} from "../../coach/understand.js";
 import {faqBuildSome, faqById, faqMatch} from "../../engine/faq.js";
@@ -162,6 +163,7 @@ function safetyReply(q,sf){
       src(a,(KB.scopeRule("emergency_certified")||{}).src);}
     else if(sf.cls==="stop"){
       p(a,t("Stop training now. This can be an emergency: call your local emergency number or get to a doctor now."));
+      if(sf.sub==="allergy")p(a,t("Swelling of the face, lips or tongue, a tight throat, or hives with trouble breathing can be a serious allergic reaction. If you have an adrenaline pen, use it now, and don't eat or take any more of what caused it."));
       if(sf.sub==="rhabdo")p(a,t("Dark or brown urine after hard training can mean muscle is breaking down and hurting the kidneys. Go today, even if you feel fine, and tell them what you trained."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
       src(a,(KB.scopeRule("emergency_certified")||{}).src);}
@@ -278,6 +280,8 @@ function canAsk(q){
   var l=[];try{l=namedExercises(q);}catch(e){}
   return l.length===1||l.length&&l[0].name&&f.length<60?l[0].name:null;}
 /* Whether a message is a red flag: then the on-device model never sees it. */
+/* A leak after a birth, or a gap in the stomach, has its own written answer: the net does not speak over it. */
+function safetyOf(q){var c=dangerOf(q);return c.net&&womenFaq(q)?{cls:null,sub:"",lang:c.lang,hit:""}:c;}
 function isSafety(q){try{return !!safetyOf(q).cls;}catch(e){return false;}}
 
 /* The coach's indexes (the knowledge search, the answer bank, the phrases, the food and

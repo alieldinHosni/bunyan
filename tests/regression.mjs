@@ -5388,6 +5388,9 @@ await test("Coach chat, short words after an answer (4.47): they stay on what wa
   await says(["i pulled something in my back","it goes down my leg"],/nerve/);
   await agSay(page,"twisted my ankle and cant walk on it");
   const red=await page.evaluate(()=>{const x=[...document.querySelectorAll("#cpanel .chat-x")].pop();return [/Go to emergency now/.test(x.textContent),x.querySelectorAll("details").length];});eq(red,[true,0],"a red flag is shown whole");
+  /* Said in no phrase the rules know: the net behind them hears it, and leaves the harmless ones alone. */
+  for(const q of ["نفسي مقطوع بقاله ساعة من ساعة ما خلصت تمرين ومش راضي يهدى","شفايفي وعيني ورموا بعد البروتين الجديد","my right arm and leg suddenly went numb during warm up","زهقت من كل حاجة ونفسي انام ومصحاش"]){const o=await run([q]);if(o[0].id!=="safety")throw new Error("not heard as a danger: "+q+" => "+o[0].id);}
+  for(const q of ["هموت من الضحك عليك","my legs are dead after leg day","نفسي في بيتزا النهارده","is soreness after leg day normal"]){const o=await run([q]);if(o[0].id==="safety")throw new Error("a false alarm: "+q);}
   const y=await run(["i ate 2 eggs","ok, what do I train tomorrow?"]);if(y[1].tap)throw new Error("a question confirmed the card");
   /* Logged, taken out, put back. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),F=await import("/js/engine/formulas.js");S.chat=[];S.days[U.today()]={meals:{}};F.addItems("Lunch",[{fid:"egg",n:"Eggs",label:"2",grams:100,kcal:143,p:12.6,c:1,f:9.5}]);});
