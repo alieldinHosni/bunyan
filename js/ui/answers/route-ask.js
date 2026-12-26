@@ -2,7 +2,9 @@
    road map step 4, 25 Nov: split by topic as it was, no answer's words or figures changed). */
 import {t, tm} from "../../i18n/dict.js";
 import {A, act, fill, l, list, n, p, src, uiLang, withLang} from "./kit.js";
-import {planName} from "../../i18n/exnames.js";
+import {dayAsk} from "./ans-day.js";
+import {nextOf} from "./ans-next.js";
+import {exName, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, factOf, fold, fromMSA, intentOf, situationOf} from "../../coach/intent.js";
 import {classify as safetyOf, worried} from "../../coach/safety.js";
@@ -180,6 +182,19 @@ function safetyReply(q,sf){
       if(ff)p(a,fill(t("Not under {k} kcal a day while you feed. If your milk drops, eat more and tell your doctor or midwife."),{k:fmtN(Math.round(ff/10)*10)}));
       if(usesFood())act(a,t("Open my meal plan"),{"data-tab":"food"});
       src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
+    else if(sf.sub==="injury"){
+      p(a,t("Stop using it today, and have it looked at today or tomorrow: a joint that can't take weight, or an arm that won't lift, can be a tear or a break."));
+      p(a,t("Until then: rest it, raise it, and put something cold on it for 15 minutes at a time, with a cloth between. No testing it, no massage, no heat."));
+      p(a,t("Go to emergency now if it looks out of place, is numb or cold, or the pain is unbearable."));
+      n(a,t("Once you know what it is, tell me, and I plan around it: the rest of you can keep training."));
+      if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
+      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+    else if(sf.sub==="nerve"){
+      p(a,t("Pain, tingling or numbness that runs from your back down the leg can be a nerve being pressed. Stop lifting for now, and see a doctor or a physiotherapist this week."));
+      p(a,t("Go to emergency now if you lose control of your bladder or bowels, go numb between the legs, or a leg gets weak."));
+      p(a,t("Until you are seen, short easy walks are fine if they don't make it worse. No deadlifts, no squats, no bending under load."));
+      if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
+      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
     else if(sf.cls==="session"){
       p(a,t("Stop this session, sit down and sip some water. If it doesn't pass in a few minutes, or it comes back, see a doctor before you train again."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
@@ -334,20 +349,23 @@ function aboutMe(q,R){
   if(!S.onboarded)return null;
   var f=" "+normalize(q).f+" ",g=f.replace(/ what is /g," whats ").replace(/ i am /g," im ").trim(),log=chatShown(),last=log[log.length-1];
   var ex=R&&R.entities&&R.entities.exercise.length;
-  if(!MEANT){var sm=simpleOf(q,g,log);if(sm&&sm.k==="idk")return {id:"focus"};if(sm&&!(last&&last.ag&&last.ag.s==="pick"&&sm.k==="number"))return {id:"simple",sm:sm};}
+  if(!MEANT){var sm=simpleOf(q,g,log);if(sm&&sm.k==="idk")return {id:"focus"};
+    var dy=!(last&&last.ag&&last.ag.s==="pick")?dayAsk(g,log):null;if(dy&&S.active&&/^(mus|didit)$/.test(dy.k))dy=null;if(dy)return dy.id?{id:dy.id}:{id:"day2",dy:dy};if(sm&&!(last&&last.ag&&last.ag.s==="pick"&&sm.k==="number"))return {id:"simple",sm:sm};}
   if(last&&last.ag&&last.ag.s==="pick"&&!MEANT){var f0=/^(why|ليه)( |$)/.test(g)?followOf(g,log):null;return f0?{id:"follow",fo:f0}:null;}
-  var tk=talkOf(g);if(tk&&(S.active&&/^(easier|harder|heavy|shorter)$/.test(tk.k)||tk.k==="outside"&&isReady()))tk=null;if(tk&&tk.k!=="fact")return {id:"talk",talk:tk};
-  if(commandOf(q,S.prefs.unit))return null;
+  var c9=commandOf(q,S.prefs.unit);if(c9&&(c9.cmd==="food.unlog"||c9.to))return null;
+  var tk=talkOf(g);if(tk&&(S.active&&/^(easier|harder|heavy|shorter)$/.test(tk.k)||tk.k==="outside"&&isReady()))tk=null;var nx=!MEANT&&!JOINED?nextOf(g,log):null;if(nx&&nx.ask)nx=null;if(nx&&nx.k!=="lost"&&c9&&c9.cmd==="ex.how"&&!S.active)c9=null,EXHOW=1;else EXHOW=0;if(tk&&(tk.k==="outside"||tk.k==="fact")&&nx&&nx.k!=="lost")tk=null;if(tk&&tk.k!=="fact")return {id:"talk",talk:tk};
+  if(EXHOW)return {id:"next",nx:nx};if(commandOf(q,S.prefs.unit))return null;
   if(last&&last.rq){var an=answerOf(g,last.rq);if(an)return {id:"reply",rq:last.rq,an:an};}
   if(tk)return {id:"talk",talk:tk};
   if(KNOWQ.test(g))return {id:"know2",only:LEARNQ.test(g)};
   var pv=last&&num(last.at)>Date.now()-30*60000?anchorOf(log):null,th=pv?threadOf(g,pv):null;
   /* "Why?" after an answer the thread knows nothing about is read by its subject (ans-follow.js). */
-  if(th&&!pv.rz&&!pv.lq&&/^(why|long|good|since|todo|sure)$/.test(th.k)){var f1=followOf(g,log);if(f1&&(th.k!=="todo"||/^(pain|medical)$/.test(f1.s)))return {id:"follow",fo:f1};}
-  if(th&&!NOTHREAD)return {id:"thread",th:{k:th.k,on:th.on,prev:pv}};
+  if(th&&!pv.rz&&!pv.lq&&/^(why|long|good|since|todo|sure)$/.test(th.k)){var f1=followOf(g,log);if(f1&&(th.k!=="todo"||/^(pain|medical)$/.test(f1.s)))return {id:"follow",fo:f1,nx:nx};}
+  if(th&&!NOTHREAD&&!(nx&&nx.k!=="lost"&&pv&&pv.id==="next"))return {id:"thread",th:{k:th.k,on:th.on,prev:pv}};
   if(/^(and |so |what about |how about |طب |طيب )*(the |my )?(و)?(ال)?(protein|بروتين)( بقي| طيب|)$/.test(g)&&!(pv&&pv.lq))return {id:"protein"};
   if(ex&&/how much (did|has|have) (my |the )?.* (go|gone|went|improve\w*|increase\w*|move\w*)( up|)|(زاد|زادت|بيزيد) (كام|قد ايه)/.test(g))return {id:"self",self:{k:"lift",name:R.entities.exercise[0].name}};
-  var fo=!MEANT?followOf(g,log.filter(function(x){return num(x.at)>Date.now()-30*60000;})):null;if(fo)return {id:"follow",fo:fo};
+  var fo=!MEANT?followOf(g,log.filter(function(x){return num(x.at)>Date.now()-30*60000;})):null;if(fo)return {id:"follow",fo:fo,nx:nx};
+  if(nx)return {id:"next",nx:nx};
   if(FOCUSQ.test(g))return {id:"focus"};
   if(/^(why|how come|ليه|ليش) /.test(g)||WHYQ.test(fold(q)))return null;
   if(ex&&/(عامل|عامله|ماشي|ماشيه) (ايه|ازاي) (في|علي|مع) |اخباري? (في |)|how (am i|is it) (doing|going) (on|with|in) /.test(g))return {id:"record"};
@@ -358,7 +376,10 @@ function aboutMe(q,R){
   if(lq&&!(pv&&pv.lq&&pv===last)&&/^(protein|kcal|carbs|fat)$/.test(lq.m)&&!/(^| )(i|my|me|بتاعي|باكل|اكلت|عندي|سعراتي)( |$)/.test(g)&&FOODDB&&namedFood(q,true))return null;
   return lq?{id:"log",lq:lq}:null;}
 /* Said short or lazily, and known by another name: the way the commands say it. */
-var PLAIN2=[[/^(lets go |ok |yalla |come on |يلا )*(start|begin|lets go|go|ابدا|يلا|يلا بينا)( it| now| my workout| workout| the workout| training| التمرين| دلوقتي)*$/,"start my workout"],
+var PLAIN2=[[/^(?:can you |please )?(?:swap|replace|change|switch) (?:my |the )?(.+?) (?:for|with|to) (?:something|anything|sth|smth)(?: .*)?$/,"swap $3",1],
+  [/^(?:what (?:can|could|should|do) i (?:do|use|try) instead of|(?:any |whats |what is |an |a |give me )*(?:good )?(?:alternatives?|replacements?|substitutes?)(?: exercise)? (?:to|for|of)) (?:my |the )?(.+?)(?: (?:my|because|cause|since|for my|if my|its|it) .*)?$/,"swap $3",1],
+  [/^(?:ايه )?(?:بديل|بدايل|البديل)(?: ل| لل| ال| )(?:ال)?(.+?)$/,"swap $3",1],[/^(?:so |and )*how (?:much|far) (?:have i|did i|ive i|i have) (?:improved?|progress(?:ed)?|come)(?: so far| lately)?$|^(?:انا )?(?:اتحسنت|اتطورت) (?:قد ايه|كام)$/,"am i getting stronger"],[/^(?:whats|what is|tell me|show me) my (?:current )?weight(?: again| now| today)?$|^(?:انا )?وزني (?:كام|كان كام)(?: دلوقتي)?$/,"what is my weight now"],
+  [/^(lets go |ok |yalla |come on |يلا )*(start|begin|lets go|go|ابدا|يلا|يلا بينا)( it| now| my workout| workout| the workout| training| التمرين| دلوقتي)*$/,"start my workout"],
   [/^(ok |and |im |i am )*(done|finish(ed)?|end)( it| now| my workout| the workout| workout| training| finish it)*$|^(خلصت|انا خلصت|خلص التمرين|خلصت التمرين|انهي التمرين)$/,"finish my workout"],
   [/^(oops |no |wait |ops |sorry |اوبس |لا )*(undo|undo (that|it|this|the last one)|go back|رجعها|رجعه|الغيها|الغي ده)( pls| please)?$/,"undo"],
   [/^(please |can you |)(make it |make the app |go |turn on |switch to |use |its too bright )?(the )?(dark|night|black|darker)( mode| theme)?( please| pls| its .*| my eyes.*)?$|^(خليه|خلي الابلكيشن|شغل|عايز|اعمل|فعل)? ?(الوضع )?(ال)?(دارك|غامق|اسود|ليلي|مظلم)( مود)?$/,"dark mode"],
@@ -372,17 +393,31 @@ var PLAIN2=[[/^(lets go |ok |yalla |come on |يلا )*(start|begin|lets go|go|ا
   [/^(sleep|nom) (\d+(?:\.\d+)?)( hours?| hrs?)?$/,"i slept $2 hours"]];
 function plainer(q){
   var f=normalize(String(q||"")).f.replace(/[?؟.!,]/g," ").replace(/\s+/g," ").trim();
-  for(var i=0;i<PLAIN2.length;i++){var m=PLAIN2[i][0].exec(f);if(m&&!(PLAIN2[i][1].indexOf("$3")>=0&&!namesExercise(m[3])))return PLAIN2[i][1].replace(/\$(\d)/g,function(_,k){return m[k]||"";});}
-  var lx=lastExchange(),lm=lx&&lx.fd&&/^(?:ok |yes |yeah |sure |طب |طيب |ايوه )*(?:log|add|had|i had|سجل|ضيف|سجلي|ضيفي)(?:ه|ها|ي)? ?(it|that|this|one|two|three|four|\d+(?:\.\d+)?|واحده?|اتنين|تلاته)?(?: of (?:them|those|it))?$/.exec(f);
+  /* "How do I bench", "ازاي العب سكوات": the plain word is its ordinary form. */
+  var hw=/^(?:so |ok |and |طب )*(?:how (?:do|should|can) (?:i|you|we) |how to |(?:ازاي|كيف) (?:اعمل|العب|ب?العب|امرن|اتمرن)? ?)(?:do |perform |a |an |the |some |my |ال)*(.+?)(?: properly| right| correctly| صح| كويس)?$/.exec(f),hp=hw&&PLAIN.filter(function(x){return x[0].test(hw[1])||x[0].test("ال"+hw[1]);})[0];
+  if(hp&&!/^(run|running|jog|jogging|جري|اجري)$/.test(hw[1]))return (/[\u0600-\u06FF]/.test(f)?"ازاي اعمل ":"how do i do ")+(/[\u0600-\u06FF]/.test(f)?exName(hp[1]):hp[1]);
+  for(var i=0;i<PLAIN2.length;i++){var m=PLAIN2[i][0].exec(f);if(m&&PLAIN2[i][2])m[3]=m[1];if(m&&!(PLAIN2[i][1].indexOf("$3")>=0&&!namesExercise(m[3])))return PLAIN2[i][1].replace(/\$(\d)/g,function(_,k){return m[k]||"";});}
+  var lx=lastExchange(),dh=lx&&dayAsk(f,[lx]);if(dh&&dh.k==="heavy")return "how much should i lift on "+dh.x;
+  var na=lx&&!followOf(f,chatShown())?nextOf(f,chatShown()):null;if(na&&na.ask)return na.ask;
+  var of2=lx&&lx.fd&&/^(?:and |what about |how about |so |طب |و)*(?:in |for |if i (?:eat|have) |في |لو (?:اكلت |كلت )?)?(\d+(?:\.\d+)?|two|three|four|half|اتنين|تلاته|اربعه|نص)(?: ?(g|grams?|جرام|جم))?(?: (?:of (?:those|them|it|that)|pieces?|منهم|منها|منه))?$/.exec(f);
+  if(of2){var nn2={two:2,three:3,four:4,half:.5,"اتنين":2,"تلاته":3,"اربعه":4,"نص":.5}[of2[1]]||+of2[1],fd0=(FOODDB||[]).filter(function(y){return y.id===lx.fd||y.n===lx.fd;})[0];
+    if(nn2)return "how much protein in "+(of2[2]?nn2+"g":nn2)+" "+(fd0?fd0.n:lx.fd);}
+  var lm=lx&&lx.fd&&/^(?:ok |yes |yeah |sure |طب |طيب |ايوه )*(?:log|add|had|i had|سجل|ضيف|سجلي|ضيفي)(?:ه|ها|ي)? ?(it|that|this|one|two|three|four|\d+(?:\.\d+)?|واحده?|اتنين|تلاته)?(?: of (?:them|those|it))?$/.exec(f);
   if(lm)return "log "+({two:2,three:3,four:4,"اتنين":2,"تلاته":3}[lm[1]]||(/^\d/.test(lm[1]||"")?lm[1]:1))+" "+lx.fd;
   return "";}
 /* "83", "wait 82", "no make it 7000" after a card with a figure in it: the same request with that figure. */
+/* The food a card or a "Which food?" was about, as they said it. */
+function foodSaid(m){return normalize(String(m.qq||m.q||"")).f.replace(/[?؟.!,]/g," ").replace(/^(?:please |ok |اوك )*(?:i (?:just )?(?:ate|had|drank)|ate|had|log|add|put|سجل|سجلي|ضيف|زود|حط|انا اكلت|اكلت|كلت|شربت)(?: |$)/,"").replace(/(^| )\d+(?:[.,]\d+)?( ?(?:g|gm|grams?|kg|ml|جرام|جم|كيلو))?(?= |$)/g," ").replace(/(^| )(?:a|an|some|the|of|for|to|my|breakfast|lunch|dinner|snack|واحد|واحده|في|علي|الفطار|الغدا|العشا)(?= |$)/g," ").replace(/\s+/g," ").trim();}
 function refigure(q,last){
+  if(last&&last.ag&&(last.ag.act==="food.log"&&/^(confirm|pick)$/.test(last.ag.s))){
+    var nq=normalize(String(q)).f.replace(/(^| )(?:two|اتنين)(?= |$)/g," 2").replace(/(^| )(?:three|تلاته)(?= |$)/g," 3").replace(/(^| )(?:four|اربعه)(?= |$)/g," 4").replace(/(^| )(?:half|نص)(?= |$)/g," 0.5").replace(/(^| )double(?= |$)/g," 2").replace(/[.!?]/g,function(x){return x==="."?x:" ";}).trim(),
+      fm=/^(?:no|but|yes|ok|wait|actually|sorry|i mean|i meant|make it|make that|its|it was|there were|i had|i ate|rather|oops|about|around|like|only|just|لا|قصدي|خليها|خليه|استني|حوالي|تقريبا|كانوا|كانت|كان|بس|يعني|\s|,)*(\d+(?:[.,]\d+)?) ?(g|gm|gr|grams?|kg|ml|جرام|جم|كيلو)?(?: (?:of (?:it|them)|pieces?|حبات|قطع))?$/.exec(nq),fs=fm&&foodSaid(last);
+    if(fs)return "log "+fm[1]+(fm[2]?(/^(g|gm|gr|gram|grams|جرام|جم)$/.test(fm[2])?"g":/kg|كيلو/.test(fm[2])?"kg":"ml"):"")+" "+fs;}
   if(!last||!last.ag||last.ag.s!=="confirm")return "";
   q=String(q).replace(/\btwo\b|اتنين/g,"2").replace(/\bthree\b|تلاته/g,"3").replace(/\bfour\b/g,"4").replace(/\bdouble( it)?\b/g,"2");
   var m=/^(?:no|but|yes|wait|actually|sorry|i mean|make it|its|it was|rather|oops|لا|قصدي|خليها|خليه|استني|\s|,)*(\d+(?:[.,]\d+)?) ?(k|kgs?|g|ml|steps?|hours?|reps?|kilos?|كيلو|جرام|خطوه|ساعات)?\s*[.!]?$/i.exec(normalize(String(q)).f);
   var was=String(last.qq||last.q||"");if(m&&/a glass|كوبايه/.test(was)&&!/\d/.test(was)&&+m[1]<20)return "add "+m[1]+" glasses of water";return m&&/\d/.test(was)?normalize(was).f.replace(/\d+(?:[.,]\d+)?( ?k\b)?/,m[1]+(m[2]==="k"?"k":"")):"";}
-var JOINED=0;
+var JOINED=0,EXHOW=0;
 function askRead(q,id,lang){
   if(!id&&S.onboarded&&!isSafety(q)&&!JOINED){
     var c0=S.chat,lx=lastExchange(),as=refigure(q,lx)||(lx&&lx.ag&&/^(confirm|pick)$/.test(lx.ag.s)||commandOf(q,S.prefs.unit)&&!/^(steps|sleep)/i.test(q)?"":plainer(q)),mp=null;
@@ -397,6 +432,9 @@ function askRead(q,id,lang){
       JOINED=1;var alone=null,both=null,was=lx.ag&&lx.ag.s;try{if(lx.ag)lx.ag.s="was";both=askRead(String(lx.qq||lx.q)+" "+normalize(String(q)).f.replace(/^(like|about|around|حوالي) /,""),null,lang);}catch(e){both=null;}finally{JOINED=0;if(lx.ag)lx.ag.s=was;}
       if(both&&!both.tap&&both.ag&&/^(confirm|pick)$/.test(both.ag.s)&&both.ag.act&&both.ag.act!=="exercise.create"){both.qq=both.q;both.q=text0(q);if(lx.ag&&/^(confirm|pick)$/.test(lx.ag.s))lx.ag.s="declined";return both;}
       S.chat=c0;}}
+  /* "It goes down my leg", after "I pulled something in my back": a red flag said in two messages is one. */
+  if(!id&&!isSafety(q)&&String(q).split(/\s+/).length<=10){var px=lastExchange();
+    if(px&&(px.id==="situation"&&px.sk==="pain"||px.fo==="pain"||px.tp==="pain")&&px.q&&!isSafety(px.q)&&isSafety(px.q+" "+q)){var sj=askOne(px.q+" "+q,null,lang);if(sj&&!sj.tap){sj.qq=sj.q;sj.q=text0(q);}return sj;}}
   /* A red flag is read before anything else, as said: never rewritten or split. */
   if(!id&&isSafety(q))return askOne(q,null,lang);
   /* A day told in one message is read whole, not cut in two. */
@@ -475,8 +513,9 @@ function askOne(q,id,lang){
       var rcp=null,wf=womenFaq(text),cq=null;
       VIA="firm";
       if(wf){iid="faq";it.faq=wf;byR=true;}
+      else if(me&&me.id==="day2"&&me.dy.k==="q"){iid="day2";byR=true;it.dy=me.dy;}
       else if(scopeOf(text))iid="scope";
-      else if(me){iid=me.id;byR=true;it.th=me.th;it.self=me.self;it.lq=me.lq;it.only=me.only;it.rq=me.rq;it.an=me.an;it.talk=me.talk;it.fo=me.fo;it.sm=me.sm;}
+      else if(me){iid=me.id;byR=true;it.th=me.th;it.self=me.self;it.lq=me.lq;it.only=me.only;it.rq=me.rq;it.an=me.an;it.talk=me.talk;it.fo=me.fo;it.sm=me.sm;it.dy=me.dy;it.nx=me.nx;}
       else if(WHYQ.test(fold(text))&&!namedFood(text,true)){iid=WHYSC.test(fold(text))?"weight":"plateau";byR=true;}
       else if(cq=canAsk(text)){iid="cando";it.ex=cq;byR=true;}
       else if(dz&&dz.cmd){VIA="cmd";var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
@@ -584,7 +623,10 @@ function askOne(q,id,lang){
     else if(iid==="unknown"&&!id&&worried(text)){
       p(a,t("I'm not sure what you mean, and I don't want to guess about your body. If it is pain, or it worries you, stop what brings it on and show it to a doctor or a physiotherapist."));
       n(a,t("If it hurts in one place when you train, tell me where, like “my knee hurts”, and I'll plan around it."));}
-    else{try{var got=fn(a,text,it);if(me&&!got){a=aUnknown(A(),text,it);iid="unknown";}}catch(e){a=aUnknown(A());if(me)iid="unknown";}
+    else{try{var got=fn(a,text,it);
+      /* Nothing in the log for it: what is generally so, on the same subject. */
+      if(!got&&me&&me.id==="follow"&&me.nx){iid="next";a=A();got=aNextTry(a,text,it);}
+      if(me&&!got){a=aUnknown(A(),text,it);iid="unknown";}}catch(e){a=aUnknown(A());if(me)iid="unknown";}
       /* The last check (js/coach/guard.js): an answer that breaks the contract is not
          sent; the coach says it is not sure, with the nearest things it can do. */
       if(!id&&!a.ag&&iid!=="unknown"){var gd=checked(a,iid,R);
@@ -593,7 +635,7 @@ function askOne(q,id,lang){
     /* A shaky reading (intent.js unsure): the answer, and under it the other things the
        words could have meant, one tap each (owner, 27 Oct). */
     var alt=!id&&it.unsure&&iid===it.id?(it.ranked||[]).filter(function(x){return x!==iid&&ACTION_IDS.indexOf(x)<0&&ASK[x];}).slice(0,2):[];
-    return {q:text,id:iid,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,ag:a.ag,lang:L,rz:a.rz,lq:a.lq,lk:a.lk,rq:a.rq,nm:a.nm,fd:a.fd,fo:a.fo,cx:a.cx||(iid==="cando"?it.ex:undefined),sk:me&&(me.self&&me.self.k||me.talk&&(me.talk.id||me.talk.k))||iid==="situation"&&it.sit&&it.sit.kind||undefined,kq:iid==="know"?it.kq:undefined,
+    return {q:text,id:iid,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,ag:a.ag,lang:L,rz:a.rz,lq:a.lq,lk:a.lk,rq:a.rq,nm:a.nm,fd:a.fd,fo:a.fo,mf:a.mf,tp:a.tp,mu:a.mu,cx:a.cx||(iid==="cando"?it.ex:undefined),sk:me&&(me.self&&me.self.k||me.talk&&(me.talk.id||me.talk.k)||me.sm&&me.sm.k)||iid==="situation"&&it.sit&&it.sit.kind||undefined,kq:iid==="know"?it.kq:undefined,
       faq:iid==="faq"?it.faq.id:undefined,
       alt:alt.length?alt:undefined};});
   /* A thread with nothing to say to it is read again, on its own. */
@@ -611,6 +653,7 @@ function askOne(q,id,lang){
    the answer kept under the person's own words. Two likely meanings are a question back. */
 var NOTHREAD=0,MEANT=0,VIA="";
 function withLangOf(L,fn){return fn(L);}
+function aNextTry(a,q,it){return ANSWER.next(a,q,it);}
 function text0(q){return String(q).trim().slice(0,300);}
 function answerAs(l,q,R,L){
   var w=asked(l,q,R);if(!w)return null;
@@ -652,7 +695,7 @@ function better(q,R,L,m,via){
   /* Subjects the reader was never taught keep their rule, unless it is all but certain. */
   if(m.id==="facts"||m.id==="faq"&&/^(pre|post)-workout$/.test(m.faq||"")&&/before|after|قبل|بعد/.test(fold(q)))return null;
   /* A general answer never takes the place of something to do, and takes that of the person's own figures only when all but certain. */
-  if(/^(q|faq):/.test(g.sure)&&(/^(swap|crave|situation|missed|lighter|balance|sore|tired|lowday|tomorrow|goal|plan)$/.test(m.id)||ACTION_IDS.indexOf(m.id)>=0||m.ag&&/^(confirm|pick)$/.test(m.ag.s)||/^(weight|strong|plateau)$/.test(m.id)||/(^| )(my|today|now|tonight|بتاعي|النهارده|دلوقتي)( |$)/.test(fold(q))&&/^(eat|rest|today|track|week|protein|calories|water|steps)$/.test(m.id)||g.p<.85&&/^(eat|rest|plateau|today|track|week|protein|calories|water|steps|record)$/.test(m.id)))return null;
+  if(/^(q|faq):/.test(g.sure)&&(/^(swap|crave|situation|missed|lighter|balance|sore|tired|lowday|tomorrow|goal|plan)$/.test(m.id)||ACTION_IDS.indexOf(m.id)>=0||m.ag&&/^(confirm|pick)$/.test(m.ag.s)||/^(weight|weights|strong|plateau)$/.test(m.id)||/(^| )(my|today|now|tonight|بتاعي|النهارده|دلوقتي)( |$)/.test(fold(q))&&/^(eat|rest|today|track|week|protein|calories|water|steps)$/.test(m.id)||g.p<.85&&/^(eat|rest|plateau|today|track|week|protein|calories|water|steps|record)$/.test(m.id)))return null;
   if(OWNRULE.test(m.id)&&(g.p<.9||/^(faq|q):/.test(g.sure)))return null;
   if(m.id==="record"&&R&&R.entities.exercise.length&&/^(week|month|track|own_|workouts)/.test(g.sure))return null;
   if(m.id==="steps"&&!/(^| )(my|average|log\w*|so far|week|متوسط|بمشي|خطواتي|مشيت)( |$)/.test(fold(q)))return null;

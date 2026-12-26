@@ -7,8 +7,9 @@ import {t} from "../../i18n/dict.js";
 import {act, fill, l, n, p} from "./kit.js";
 import {S, split} from "../../state.js";
 import {fmtN, num, today} from "../../util.js";
+import {addDaysISO} from "../../engine/dayplan.js";
 import {birthDays, isPreg} from "../../data/goals.js";
-import {bodyFat} from "../../engine/stats.js";
+import {bodyFat, weightTrend} from "../../engine/stats.js";
 import {inDeload} from "../../engine/formulas.js";
 import {usesFood} from "../../engine/feat.js";
 
@@ -27,9 +28,12 @@ var FACTS=[
   ["short",/(ok|okay|fine|safe|good|should i|can i|bad).*(train|work ?out|lift|gym).*(\d|no|little|bad|barely|without|short)( \S+){0,3} (sleep|hours|night)|(slept|sleep) (\S+ ){0,3}(\d|bad\w*).*(should|can|still) (i )?(train|go|work ?out|lift)|(نمت|نوم) .*(اتمرن|انزل|اروح)|(اروح|انزل|اتمرن) .*(ولا انام|من غير نوم)/],
   ["coffee",/(coffee|caffeine|espresso|قهوه|القهوه|كافيين|نسكافيه).*(how (much|many)|limit|safe|ok|too much|before|pregnan\w*|breast\w*|كام|قد ايه|ينفع|مسموح)|(how (much|many)|كام|قد ايه|ينفع).*(coffees?|caffeine|قهوه|كافيين)/]];
 var TALK=[
+  ["fat",/^(?:(?:im|i am|i|am) )?(?:just |still |so |always )*(?:feeling|feel|felt|look|looking) (?:so |really |very |a bit |super |like im )*(?:fat|bloated|huge|big|chubby|gross|disgusting|ugly)(?: (?:today|now|lately|again|rn))*$|^(?:حاسس|حاسه|حاسة) (?:اني |ان انا |نفسي )?(?:تخين|تخنت|تخينه|منفوخ|منفوخه|شكلي وحش)(?: \S+)?$/],
+  ["fail",/(feel|feeling|felt|am|im|such) (like )?(a |an |such a )*(failure|loser|failing|useless)( |$)|i (keep|always) (failing|quitting|giving up)|(حاسس|حاسه) (اني |ب)?(فاشل|فاشله|فشل)|انا (فاشل|فاشله)/],
+  ["hategym",/^(?:(?:man|ugh|god|honestly) )*i (?:really |just |kinda )*(?:hate|cant stand|dont like) (?:the |this |my |going to the )?(?:gym|training|working out|workouts?|exercis\w*|lifting)(?: (?:rn|right now|today|so much|lately|man))*$|^(?:انا )?(?:بكره|كرهت|مش طايق|زهقت من) (?:ال)?(?:جيم|تمرين|رياضه|الجيم|التمرين)(?: \S+){0,2}$/],
   ["vent",/(workout|program|plan|leg day|session|this|training|squats|cardio|you) (is|are|was|has been|just|really|almost)?( \S+){0,2} ?(kill\w*|destroy\w*|murder\w*|wreck\w*|kicking my)|(legs?|arms?|body|abs|back) (is|are|feels?|r) (\S+ )?(dead|jelly|toast|cooked|done|destroyed|on fire)|^(im|i am|ugh im|man im) (so |absolutely |totally )?(dead|wrecked|toast|cooked|destroyed|exhausted from (training|the gym))|(get|be) (absolutely |totally )?(destroyed|wrecked)|(عضلاتي|جسمي|رجلي) (مكسره?|متكسره?|ماتت|ميته|بتموت)|(التمرين|الجيم) (موتني|كسرني|قتلني|هيموتني)/],
   ["insult",/(youre|you are|ur|you r|this (app|bot|thing|chat) is|u r|u are) (\S+ )?(useless|stupid|dumb|trash|garbage|rubbish|bad|terrible|not helpful|annoying|wrong all)|you (dont|never) (help|understand|listen)|(انت|الابلكيشن|التطبيق) (غبي|فاشل|وحش|زباله|مالكش لازمه|مش فاهم حاجه|مش بتفهم)/],
-  ["keep",/^(?:(?:actually|nvm|nah|no|ok|oh|hmm|wait|لا|خلاص|طيب|بلاش) )*(?:never ?mind(?: (?:just |)keep .+|)|leave it(?: as it is| alone| like that|)|(?:just |)keep (?:it|that|them|everything|\S+)(?: as (?:it is|is)| the same| like that|)|dont (?:change|touch|do) (?:it|that|anything)|forget (?:it|that|about it)|cancel(?: that| it|)|scrap that|سيبه?ا?(?: زي ما هو| كده|)|متغير(?:هوش|هاش|ش)(?: حاجه|)|خلاص|انسي)$/],
+  ["keep",/^(?:(?:actually|nvm|nah|no|ok|oh|hmm|wait|لا|خلاص|طيب|بلاش) )*(?:nvm|never ?mind(?: (?:just |)keep .+|)|leave it(?: as it is| alone| like that|)|(?:just |)keep (?:it|that|them|everything|\S+)(?: as (?:it is|is)| the same| like that|)|dont (?:change|touch|do) (?:it|that|anything)|forget (?:it|that|about it)|cancel(?: that| it|)|scrap that|سيبه?ا?(?: زي ما هو| كده|)|متغير(?:هوش|هاش|ش)(?: حاجه|)|خلاص|انسي)$/],
   ["robot",/(are|r) (you|u) (a |an )?(\S+ )?(bot|robot|ai|real|human|person|chatgpt|gpt|claude|machine)|who (made|built) you|(انت|انتي) (روبوت|انسان|بوت|بني ادم|حقيقي|ذكاء اصطناعي)/],
   ["harder",/^(?:can (?:you |we |)|please |)(?:make (?:it|this|my workout|todays workout|the plan) (?:harder|tougher|more (?:challenging|intense))|harder(?: please|)|(?:its|this is|it feels|the workout is|and if its) (?:way |much |)too easy|if (?:its|it is) too easy|صعبه?ا?(?: شويه|)|(?:التمرين|ده) سهل(?: اوي| جدا|)|خليه (?:اصعب|اتقل))$/],
   ["numb",/(scar|incision|جرح|الجرح) .*(numb|itch\w*|tingl\w*|منمل|تنميل|مش حاسه|بياكلني)/],
@@ -48,13 +52,24 @@ function talkOf(f){
   f=" "+String(f||"").replace(/[?؟.!,]/g," ").replace(/ what is /g," whats ").replace(/ do not /g," dont ").replace(/ did not /g," didnt ").replace(/ i am /g," im ").replace(/ cannot /g," cant ").replace(/ you are /g," youre ").replace(/ it is /g," its ").replace(/\s+/g," ").trim()+" ";
   var g=f.trim(),i;
   for(i=0;i<TALK.length;i++)if(TALK[i][1].test(TALK[i][1].source.charAt(0)==="^"?g:f)){if(TALK[i][0]==="vent"&&/(knee|shoulder|wrist|elbow|ankle|hip|pain|hurts?|ركبتي|كتفي)/.test(f))continue;if(TALK[i][0]==="outside"&&gym&&/hotel|flight/.test(f)||TALK[i][0]==="foodfix"&&/(yesterday|today|tomorrow|day|امبارح|النهارده|بكره)/.test(f))continue;return {k:TALK[i][0]};}
-  for(i=0;i<FACTS.length;i++)if(FACTS[i][1].test(f)&&!(FACTS[i][0]==="rpe"&&/ (my|average|avg) |بتاعي|متوسط/.test(f)))return {k:"fact",id:FACTS[i][0]};
+  for(i=0;i<FACTS.length;i++)if(FACTS[i][1].test(f)&&!(FACTS[i][0]==="squatknee"&&/ (my knees? (hurts?|aches?|is|are)|ركبتي (بتوجعني|واجعاني|وجعتني|بتالمني|تعبانه)|ركبي (بتوجعني|واجعاني))( |$)/.test(f))&&!(FACTS[i][0]==="rpe"&&/ (my|average|avg) |بتاعي|متوسط/.test(f)))return {k:"fact",id:FACTS[i][0]};
   return null;}
 
 function say(a){for(var i=1;i<arguments.length;i++)p(a,t(arguments[i]));return a;}
 function aTalk(a,q,it){
   var x=it.talk,P=S.profile||{};
   if(x.k==="vent"){say(a,"That is hard training talking, and it passes in a day or two. Eat, sleep, and it comes back stronger.","If one spot hurts rather than the whole muscle aching, tell me where: that is different.");return act(a,t("Make today lighter"),{"data-chatsay":t("make it lighter")});}
+  if(x.k==="fat"){
+    var wt=null;try{wt=weightTrend();}catch(e){}
+    say(a,"A feeling, and a common one: salt, a big meal, or a bad night can do that in a day, and none of it is fat.");
+    if(wt&&Math.abs(wt.perWk)<.15)p(a,t("Your weight over the last weeks says nothing has changed."));else if(wt&&wt.perWk<0)p(a,t("Your weight over the last weeks is going down, whatever today feels like."));
+    return act(a,t("How am I doing?"),{"data-chatq":"track"});}
+  if(x.k==="fail"){
+    var wk=(S.sessions||[]).filter(function(s){return s.date>=addDaysISO(today(),-28);}).length;
+    say(a,"You are not. A few missed days change nothing you have built.");if(wk>=3)p(a,fill(t("{n} workouts in the last four weeks: that is someone who shows up."),{n:wk}));
+    say(a,"The next one is all that counts, and a short one counts too.");return act(a,t("Start my workout"),{"data-chatsay":t("start my workout")});}
+  if(x.k==="hategym"){say(a,"Fair. Nobody loves it every day, and you don't have to today.","Two honest choices: take the day off without guilt, or do only the first three exercises and go home. That is most of the benefit in half the time.");
+    act(a,t("I only have 25 minutes"),{"data-chatsay":t("i only have 25 minutes today")});return act(a,t("Skip today"),{"data-chatsay":t("skip today")});}
   if(x.k==="insult"){say(a,"Fair enough. Tell me again in other words and I'll try harder.","I'm at my best with your training, your food and what is in your log.");return act(a,t("What can you answer?"),{"data-chatq":"help"});}
   if(x.k==="keep")return say(a,"All right: nothing was changed.");
   if(x.k==="robot")return say(a,"I'm Bunyan's coach: a program on this phone, not a person. I work from your own log and from training and nutrition books, and nothing you type leaves the phone.");

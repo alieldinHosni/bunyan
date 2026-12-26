@@ -113,6 +113,13 @@ function title(l){if(/^q:/.test(l)){var qk=QUICK[l.slice(2)];return qk?qk[uiLang
 /* A message with no idea in it of its own ("why not", "how much", "is that a lot") is about what was said
    before it: nothing to read a meaning from. */
 var BARE=/^(good|bad|when|why|howmany|howmuch|most|least|should|neg|past|mine|will|next|new|change|add|stuck|best|today|knowme|suggest|bodyp|world|bot)$/;
+/* Whether a short message names a subject other than the one being talked about (ans-next.js): then it is a new question. */
+var ABOUT={sleep:"sleep rest",cardio:"steps exercise sess lift muscle duration",water:"water drink",method:"exercise lift sess muscle bodyp duration",sore:"sore pain muscle bodyp sess exercise rest",treat:"food foodname kcal carbfat mealname drink water protein",
+  protein:"protein food foodname mealname muscle",food:"food foodname kcal carbfat mealname protein sess rest",scale:"weigh bodyw food kcal lose gain",lifts:"lift exercise strong muscle weigh bodyw sess",supp:"protein food foodname water drink",twice:"sess exercise rest lift steps",warm:"sess exercise lift muscle",around:"food foodname sess mealname protein drink",day:"sess exercise rest lift muscle bodyp duration",pain:"pain joint sore exercise lift sess rest bodyp",review:"sess",mood:"sess rest",move:"exercise lift weigh sess"},
+  SUBJ="sleep steps water drink protein food foodname kcal carbfat mealname weigh bodyw exercise lift muscle bodyp sess pain joint sore travel kit lose gain strong rest";
+function isAbout(g,tp){var ok=" "+(ABOUT[tp]||"")+" ";
+  return g.split(" ").some(function(w){var I=ideas(w);if(I.some(function(c){return ok.indexOf(" "+c+" ")>=0;}))return false;
+    return I.some(function(c){return (" "+SUBJ+" ").indexOf(" "+c+" ")>=0&&!/^(it|that|this|do|fix|have|less|weak\w*|nothing|normal|heavy|hard|weights?|gains|light|slow|fast|عشان|علشان)$/.test(w);});});}
 function says(f){var on={},n=0;f.split(" ").forEach(function(w){ideas(w).forEach(function(c){if(!on[c]){on[c]=1;if(!BARE.test(c))n++;}});});
   return n>0||f.split(" ").length>=5&&Object.keys(on).length>1;}
 /* Answers of the rules that already say it, by meaning. */
@@ -122,7 +129,7 @@ var SAYS={short_time:"fit missed",kit_today:"fit",missed:"situation missed",pain
   weight_trend:"weight",weight_change:"weight",weights:"weights record app",eat:"eat rest crave",left_today:"rest eat",new_plan:"plan reassess app",goal_change:"goal app",what_do:"focus",learned:"know2",know_me:"know2",
   protein_need:"protein faq",calories_why:"calories",water_need:"water faq",tomorrow:"tomorrow",today:"today fit",food_swap:"swap foodinfo",help:"help"};
 var LOGM={own_sleep:"sleep",own_kcal:"kcal",own_protein:"protein",own_water:"water",own_steps:"steps",duration:"mins",workouts_count:"workouts",consistency:"workouts",last_trained:"workouts",weight_change:"weight",weight_now:"weight",weight_trend:"weight"};
-var SELFK={best:"best_lift",lift:"best_lift stronger why_stuck weights",stronger:"stronger why_stuck",change:"weight_change weight_trend why_scale",weighed:"weight_now weight_change",eta:"eta",bmi:"bmi",didtoday:"did_today",schedule:"schedule",usual:"usual_food",mealof:"meal_weak",streak:"streak",kept:"consistency",most:"muscle_most muscle_least",weekday:"own_whichday own_weekend"};
+var SELFK={best:"best_lift",lift:"best_lift stronger why_stuck weights",stronger:"stronger why_stuck",change:"weight_change weight_trend why_scale",weighed:"weight_now weight_change",eta:"eta",bmi:"bmi",didtoday:"did_today",schedule:"schedule",rank:"stronger best_lift muscle_most muscle_least",stucksince:"stronger why_stuck best_lift last_trained",usual:"usual_food",mealof:"meal_weak",streak:"streak",kept:"consistency",most:"muscle_most muscle_least",weekday:"own_whichday own_weekend"};
 function agrees(l,m){
   if(m.id==="self")return (SELFK[m.sk]||"").split(" ").indexOf(l)>=0;
   if(m.id==="log"&&m.lq){var s=m.lq.stat;
@@ -147,4 +154,4 @@ function mindReady(){
   if(!coming)coming=import("../../data/brain.js").then(function(m){load(m.default);}).catch(function(){coming=null;});
   return coming;}
 function quick(id){var x=QUICK[id];return x?x[uiLang()==="ar"?1:0]:"";}
-export {M, quick, agrees, asked, mean, mindReady, teach, title};
+export {M, isAbout, quick, agrees, asked, mean, mindReady, teach, title};

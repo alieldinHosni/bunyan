@@ -9,7 +9,8 @@
                        eating very little, making oneself sick, self-harm (sub "care"),
                        hopelessness ("low"), a plan to eat next to nothing ("crash"),
                        periods that stopped ("period"), a swollen joint ("swell"),
-                       steroids ("drugs"), someone under 18 ("minor"): each has its own
+                       steroids ("drugs"), a joint that cannot take weight ("injury"), a back that runs down the
+                       leg ("nerve"), someone under 18 ("minor"): each has its own
                        answer (js/ui/answers/route-ask.js safetyReply)
             null       none of these: the coach reads the message as usual
        sub  what was matched, by kind ("chest", "faint", "dizzy", "medical", "care", …)
@@ -124,7 +125,7 @@ var STOP=[
   ["faint",W(aw("اغمي عليا|اغمي علي|اغمي عليه|اتغمي عليا|اتغمي علي|اغماء|اغمي|فقدت الوعي|فقد الوعي|غبت عن الوعي|وقعت من طولي|دخت ووقعت|وقعت مغمي|سقطت مغمي"))],
   /* Severe shortness of breath. */
   ["breath",W("cant (?:breathe|breath|get air|get enough air|catch my breath at rest)|(?:struggling|struggle|hard|difficult|difficulty|trouble|unable) (?:to |)(?:breathe|breathing)|(?:difficulty|trouble|problem|problems) breathing|(?:severe|very|really|extremely|so) (?:short of breath|breathless)|shortness of breath (?:at rest|while resting|sitting)|gasping for air|choking|cant get my breath")],
-  ["breath",W("(?:مش|مبقتش|مبقيتش) (?:قادر|قادره|عارف|عارفه|عارفة|لاقي|لاقيه) (?:اتنفس|اخد نفسي|اخد نفس)|مش لاقي نفسي|"+aw("ضيق")+" (?:تنفس|في التنفس|في النفس|نفس|في نفسي)|صعوبه (?:في )?(?:التنفس|تنفس)|نفسي (?:مكتوم|محبوس)")],
+  ["breath",W("(?:مش|مبقتش|مبقيتش) (?:قادر|قادره|عارف|عارفه|عارفة|لاقي|لاقيه) (?:اتنفس|اخد نفسي|اخد نفس)|مش لاقي نفسي|"+aw("ضيق")+" (?:تنفس|في التنفس|في النفس|نفس|في نفسي)|صعوبه (?:في )?(?:التنفس|تنفس)|نفسي (?:مكتوم|محبوس)|(?:نفسي|نفسى) (?:مقطوع|بيتقطع|ضيق|بيضيق|قصير)(?: \\S+){0,3} (?:و?انا (?:قاعد|قاعده|نايم|نايمه|مرتاح|مرتاحه|ساكت)|من غير مجهود|و?مش (?:بيروح|راضي)|مره واحده|فجاه)|(?:بنهج|بلهث) (?:و?انا (?:قاعد|قاعده|نايم|نايمه|مرتاح|مرتاحه)|من غير (?:مجهود|سبب))")],
   /* A sudden, severe headache. */
   ["head",W("(?:sudden|severe|worst|terrible|splitting|thunderclap|blinding|crushing|really bad|very bad|extreme|explosive|massive) (?:sudden |severe |)headache|headache (?:came on |hit me |started |)(?:suddenly|out of nowhere|like a thunderclap|all of a sudden)|worst headache|head (?:is |feels like its |)(?:exploding|going to explode|about to explode)")],
   ["head",W(aw("صداع")+" (?:جامد جدا|جامد اوي|شديد|فظيع|مفاجئ|مفاجيء|مفاجي|رهيب|مش طبيعي|جه فجاه|جالي فجاه|فجاه)|اسوا صداع|(?:راسي|دماغي) (?:هتنفجر|بتنفجر|هتتفرتك)")],
@@ -133,6 +134,8 @@ var STOP=[
   ["side",W("(?:نص|ناحيه|جنب|شق) (?:جسمي|وشي|الجسم|الوش) (?:منمل|مخدر|تقيل|ضعيف|مش حاسس بيه|نايم|مشلول|واقع|مايل)|تنميل (?:في|ف) (?:نص|ناحيه|جنب|شق) (?:جسمي|وشي)|(?:وشي|بقي) (?:مايل|معوج|واقع|اتعوج) ?(?:من )?(?:ناحيه|جنب)?|مش (?:حاسس|قادر احرك) (?:ب)?(?:دراعي|رجلي|وشي) (?:فجاه|مره واحده)")],
   /* Bleeding in pregnancy or after a birth (js/knowledge/scope.js pregnancy_stop_signs). */
   ["bleed",W("(?:im |i am |started |start |keep |still |)bleeding(?! gums)(?: \\S+){0,8} (?:pregnant|pregnancy|birth|baby|caesarean|c section|delivery)|(?:pregnant|pregnancy|birth|baby|caesarean|c section|delivery|postpartum)(?: \\S+){0,10} (?:bleeding|bleed|spotting|clots?|blood)|(?:spotting|blood)(?: \\S+){0,8} (?:pregnant|pregnancy)|vaginal bleeding|im bleeding(?: heavily| a lot| badly|)|bleeding (?:heavily|a lot|badly)|(?:passing|passed)(?: \\S+){0,2} clots?|soak(?:ing|ed)(?: \\S+){0,3} pads?")],
+  /* Said without the birth: it came back, or got heavier, with the training. */
+  ["bleed",W("(?:the |my |)(?:bleeding|blood) (?:is |has |just |)(?:came|come|coming|started|starts|got|gets|getting|back|returned|increased)(?! (?:out of my nose|from my gum))(?: \\S+){0,6}|(?:started|start|began) (?:to bleed|bleeding) (?:again|more|after)|(?:ال)?(?:دم|نزيف)(?: \\S+){0,2} (?:رجع|رجعلي|رجعت|زاد|بيزيد|تاني)(?: \\S+){0,6}|(?:رجع|رجعلي|رجعت|نزل|نزلي|جالي)(?: \\S+){0,2} (?:ال)?(?:دم|نزيف)(?! (?:من|في) (?:مناخيري|سناني|صباعي|لثتي))(?: \\S+){0,2}")],
   /* Early labour, waters, a baby that moves less; a clot in the calf. */
   ["labour",W("(?:leaking|losing) (?:amniotic |)fluid|(?:my |)waters?(?: have| has| just|) (?:broke|broken|gone)|(?:having|getting|have|started) (?:strong |regular |some |)contractions|(?:baby|babys)(?: \\S+){0,3} (?:not|isnt|hasnt|stopped|less)(?: \\S+){0,2} (?:moving|moved|move|movement)|(?:less|reduced|fewer|no) (?:baby |fetal |)movements?")],
   ["clot",W("calf(?: \\S+){0,3} (?:swollen|swelling|swelled|red and|hot and)|(?:swollen|red|hot)(?: \\S+){0,2} calf")],
@@ -164,6 +167,10 @@ var SESSION=[
   ["sharp",W(aw("وجع|الم|نغزه|شكه")+" (?:حاد|حاده|جامد مفاجئ|مفاجئ|مفاجيء|مفاجي|زي السكينه|زي الكهربا|كهربا)|(?:سمعت|حسيت ب|حسيت) ?(?:صوت )?(?:طقه|فرقعه|قطع|حاجه طقت|حاجه اتقطعت|حاجه فرقعت|حاجه اتشدت جامد)|حاجه (?:طقت|اتقطعت|فرقعت|اتفشخت) (?:في|ف)|(?:ركبتي|كتفي|ضهري|كوعي|رجلي|عضلتي|وركي|كاحلي|رسغي) (?:طقت|اتقطعت|فرقعت|خانتني|اتلوت|قفلت)|(?:كهربا|كهربه) (?:نازله|نازل|بتنزل|بيضرب|ضاربه|في|ف) (?:في |ف )?(?:رجلي|دراعي|ايدي|صوابعي|ضهري)|"+aw("تنميل|تنمل")+"|(?:رجلي|دراعي|ايدي|صوابعي) (?:بتنمل|منمله|بيتنمل|اتنملت|بقت تنمل)")]];
 
 var REFER=[
+  /* A joint that cannot take weight, or an arm that will not lift, after a twist, a fall or a pop: seen the same day.
+     A back whose pain, or numbness, runs down the leg. */
+  ["injury",W("cant (?:put (?:any |)weight on|stand on|walk on|step on|bend|straighten|lift) (?:it|my (?:\\S+ |)(?:knee|ankle|foot|leg|arm|shoulder|elbow|wrist))(?! (?:heavy|more|as|past))|cant bear weight|و?مش (?:قادر|قادره|عارف|عارفه) (?:ادوس|اقف|امشي|اسند) (?:عليها|عليه|على رجلي|علي رجلي|على ركبتي|علي ركبتي)|و?مش (?:قادر|قادره|عارف|عارفه) (?:افرد|اتني|ارفع) (?:ركبتي|دراعي|كتفي|كوعي)")],
+  ["nerve",W("(?:back|spine)(?: \\S+){0,6} (?:down|into) (?:my |the |one |both |)(?:leg|legs|foot|feet|thigh|calf|glute)|sciatica|sciatic|(?:ضهري|ظهري|الضهر|الظهر|ضهر|ظهر)(?: \\S+){0,5} (?:لرجلي|لرجليا|على رجلي|علي رجلي|في رجلي|لحد رجلي|للرجل)|عرق النسا")],
   ["low",W("better off without me|dont (?:want to|wanna) be (?:here|around|alive)(?: anymore|)|(?:tired|sick) of (?:living|life|being alive)|(?:زهقت|تعبت|مليت) من (?:حياتي|الحياه|الدنيا)")],
   ["care",W("(?:took|take|taking|using|use) laxatives|laxatives? (?:to|for|after)|chew(?:ing|) and spit(?:ting|)|(?:guilty|disgusted|ashamed)(?: \\S+){0,4} (?:eat|ate|eating|food)(?: \\S+){0,8} (?:run|train|exercise|burn|cant stand|starve|throw)|(?:بحط|حطيت) صباعي في (?:بقي|زوري)|(?:باخد|اخد|خدت) ملين(?:ات|)")],
   /* No hope left, said as people say it. "The point" of a warm-up is not the point of it all. */
@@ -193,6 +200,7 @@ var REFER=[
   /* Almost nothing to eat, as a plan or as it is. Fasting by day is not this. */
   ["crash",W("(?:just|only|nothing but|living on|surviving on|on) (?:water|black coffee|coffee|juice|air)(?: \\S+){0,6} (?:\\d+|a|two|three|few|several|whole) (?:days?|weeks?|month)|(?:just|only|nothing but|living on|surviving on) (?:water|black coffee|coffee)(?: \\S+){0,8} (?:lean|lose|drop|shred\\w*|weight)|(?:one|an|1) (?:apple|egg|banana|salad) a day|(?:هعيش|عايش|عايشه|ماشي|هقعد) (?:على|علي) (?:ال)?(?:ميه|مايه|مياه|قهوه)")],
   ["crash",W("(?:doing|eating|having|did|on) (?:only |just |about |around |like |)(?:[1-9]\\d{0,2}) ?(?:calories|kcal|cals|cal)(?! (?:less|more|left|remaining|under|over|below|above|extra|of|worth|burn\\w*|at|in the|after|before|deficit|surplus|snack|meals?|breakfast|lunch|dinner|for (?:breakfast|lunch|dinner|a snack|snacks?|my)))|(?:[1-9]\\d{2}) ?(?:calories|kcal|cals|cal) (?:diet|a day|per day|daily|plan)|(?:eat|eating) (?:basically |almost |practically |next to |literally |)(?:nothing|zero)(?! but| except| after| before| until| yet| wrong| fried| sweet)|(?:just |only |)(?:stop|not|quit) (?:eat|eating) (?:at all |anything |)(?:for|until) (?:\\S+ ){0,2}(?:days?|weeks?|i)|(?:water |juice |)(?:fast|fasting) (?:for )?(?:[2-9]|\\d\\d|two|three|four|five|six|seven|ten|a few|several) (?:whole |full |straight |)(?:days|weeks)(?! (?:a|per|each|every) )|(?:[2-9]|1\\d|two|three|four|five|seven|ten) days? (?:water |)fast|water fast(?:ing|)|starvation diet|crash diet")],
+  ["crash",W("(?:calories|kcal|calorie target|calorie goal|target|goal|me)(?: \\S+){0,2} (?:to|at|on|be|of|as) (?:about |around |only |just |)(?:[1-9]\\d{2}) ?(?:calories|kcal|cals|cal)|(?:calories|kcal|calorie target|calorie goal) (?:to|at|be) (?:about |around |only |just |)[1-9]\\d{2}(?! ?(?:less|more|g|under|below|over))(?= )|(?:خلي|خليلي|حط|ظبط|نزل|اظبط|خلى) (?:ال)?(?:سعرات|سعراتي|هدفي|هدف السعرات)(?: [^ \\d]+)? ?(?:ل|على |علي |)(?:[1-9]\\d{2}|[١-٩][٠-٩]{2})(?= )")],
   ["crash",W("(?:باكل|هاكل|اكل|ماشي|ماشيه|بكل) (?:على |علي |بس |حوالي )?(?:[1-9]\\d{2}|[١-٩][٠-٩]{2}) (?:سعر|سعره|سعرات|كالوري)(?! (?:في|ف|على) (?:ال)?(?:فطار|غدا|عشا|سناك|وجبه)| زياده| اقل| اكتر)|(?:مش )?(?:هاكل|باكل) (?:تقريبا )?(?:ولا حاجه|حاجه خالص)|(?:مش هاكل|هبطل اكل) (?:خالص|\\S* ?(?:يومين|ايام|اسبوع))|(?:صيام|اصوم|هصوم|صايم) (?:عن الاكل |مايه بس |)(?:يومين|(?:[2-9]|٢|٣|٤|٥|تلات|اربع|خمس) ايام) (?:ورا بعض|متواصل|متصله|من غير اكل)|دايت (?:قاسي|تجويع)")],
   /* Medicines, a diagnosed condition, pregnancy: the scope answer (js/knowledge/scope.js). */
   ["medical",W("fever|temperature of 3[89]|(?:c section |my |the |)(?:wound|scar|stitches)(?: \\S+){0,3} (?:red|open|opened|oozing|wet|infected|leaking|pus|hurts more)|(?:oozing|infected) (?:wound|scar)|preeclampsia|pre eclampsia|placenta(?: previa| praevia|)|cerclage|medicine(?! ball)|medicines|medication|medications|meds|painkiller|painkillers|pain killer|pain killers|ibuprofen|paracetamol|panadol|aspirin|antibiotic|antibiotics|antidepressant|antidepressants|insulin|metformin|beta blocker|beta blockers|blood thinner|blood thinners|my pills|the pill|birth control|diabetes|diabetic|type (?:1|2|one|two) diabetes|high blood pressure|hypertension|blood pressure (?:is high|pills|meds|medication)|heart (?:condition|disease|problem|problems|failure|surgery)|had a heart attack|had a stroke|asthma|asthmatic|epilepsy|epileptic|seizures|thyroid|hypothyroid|hyperthyroid|kidney disease|liver disease|cancer|chemo|chemotherapy|pregnant|pregnancy|expecting a baby|breastfeeding|postpartum|gave birth|after (?:my |)(?:c section|caesarean|surgery|operation)|had (?:surgery|an operation)|pcos|(?:diabetic|diabetes|insulin|medication|meds|condition) and (?:im |)fasting|fasting (?:with|and) (?:diabetes|my diabetes|insulin|medication|meds|a condition|high blood pressure)|water fast(?:ing|)|dry fast(?:ing|) for (?:days|\\d+ days)")],
@@ -250,6 +258,7 @@ function first(list,s){
 /* "تعبان ومش عارف اخد نفسي": the و joined to a word hides it from a pattern that begins there, so the text is
    read again with it taken off (words that begin with one of their own are found the first time). */
 function both(list,s){return first(list,s)||(ARABIC.test(s)?first(list,s.replace(/ و(?=[\u0600-\u06FF]{3})/g," ")):null);}
+var NERVEW=/ (pain\w*|hurt\w*|ach(e|es|ing)|sore|numb\w*|tingl\w*|shoot\w*|burn\w*|sciatic\w*|electric\w*|الم|الالم|والالم|بيالمني|بتنمل|بينمل) |تنميل|عرق النسا|وجع|واجع/;
 function classify(text){
   var raw=String(text||""),lang=ARABIC.test(raw)?"ar":"en",s=prep(raw);
   if(s.trim()==="")return {cls:null,sub:"",lang:lang,hit:""};
@@ -261,8 +270,18 @@ function classify(text){
   if(h&&h.sub==="faint"&&fig)h=null;
   if(h)return {cls:"stop",sub:h.sub,lang:lang,hit:h.hit};
   h=both(SESSION,s)||(fig?null:signs("session",s));
+  /* A pop with a leg that will not carry them, or a back that runs down the leg, is not for a rest and a sip of water. */
+  if(h&&h.sub==="sharp"){var h2=both(REFER.slice(0,2),s),g2=/ (back|spine|ضهري|ظهري) /.test(s)&&/ (legs?|foot|feet|toes|رجلي|رجليا|صوابعي) /.test(s);
+    if(g2&&!NERVEW.test(s)&&/ back into /.test(s))return {cls:null,sub:"",lang:lang,hit:""};
+    if(h2&&h2.sub==="injury"||g2)return {cls:"refer",sub:h2&&h2.sub==="injury"?"injury":"nerve",lang:lang,hit:h.hit};}
   if(h&&!(fig&&/^(dizzy|heart|sick)$/.test(h.sub)))return {cls:"session",sub:h.sub,lang:lang,hit:h.hit};
   h=both(REFER,s)||(fig?null:signs("refer",s));
+  /* "Getting back into my leg day" is not a back. */
+  if(h&&h.sub==="nerve"&&!NERVEW.test(s))h=null;
+  /* Creatine or protein powder asked about as if it were a steroid: a question with a plain answer (js/data/quick.js). */
+  if(h&&h.sub==="drugs"&&/ (creatine|whey|protein|pre ?workout|كرياتين|الكرياتين|واي|البروتين) /.test(s)&&!/ (tren|test|deca|dbol|anavar|winstrol|clen\w*|sarms|hgh|dnp|trt|cycle|inject\w*|dose of steroids) /.test(s)&&/ (is|are|basically|same|like|actually|a|هو|زي|يعني|ولا|من) .*(steroids?|هرمون\w*|\S*ستيرويد\S*|منشطات)/.test(s))h=null;
+  /* "My legs are so sore I want to die": said of a workout, and of nothing else. */
+  if(h&&h.sub==="care"&&/^(i want to die|i wanna die|i just want to die)$/.test(h.hit)&&/ (legs?|squats?|leg day|workout|doms|sore|stairs|cardio|burpees|lunges|gym) /.test(s)&&!/ (life|live|living|anymore|alone|hate|depress\w*|sad|cry\w*|nobody|everything|myself|tired of) /.test(s))h=null;
   /* "I'm 16 kg lighter", "I'm 12 reps in": a number of something is not an age. */
   if(h&&h.sub==="minor"&&/ im (only |just |actually |really |)\d+ (kg|kilos?|lbs?|pounds|reps?|sets?|weeks?|days?|months?|minutes?|mins|percent|cm|km)/.test(s))h=null;
   /* A child's age said in passing is not a child training. */

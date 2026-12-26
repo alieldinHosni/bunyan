@@ -39,6 +39,10 @@ var MEALQ=[["Breakfast",/breakfast|فطار|افطر|بفطر/],["Lunch",/lunch|
 function selfOf(f,R){
   f=" "+String(f||"").replace(/[?؟.!,]/g," ").replace(/\s+/g," ").trim()+" ";
   var m;
+  /* "Which lift improved the most", "my worst lift"; "how long has my bench been stuck". */
+  var rk=/ (which|what|whats) (lift|lifts|exercise|exercises|one)( \S+){0,3} (improved|improving|progressed|grew|gone up|got better|up)( the)? (most|least|best)? | (which|what|whats) (is |are |was )?(my |the )?(most|least) improved | (which|what|whats) (lift|exercise|one)( is| are)?( the| my)? (worst|weakest|slowest|behind|lagging|stuck) | (whats|what is|which is) (my |the )(worst|weakest|slowest) (lift|exercise)|(انهي|ايه|اي) (اكتر |اقل )?(تمرين|تمارين) (اكتر |اقل )?(اتحسن|زاد|اتطور|واقف|ضعيف)|(اسوا|اضعف|اوحش|احسن|اقوي) تمرين (عندي|ليا|بتاعي)/.exec(f);
+  if(rk)return {k:"rank",w:/least|worst|weakest|slowest|behind|lagging|stuck|اقل|واقف|ضعيف|اسوا|اضعف|اوحش/.test(rk[0])?"least":"most"};
+  if(R&&R.entities&&R.entities.exercise[0]&&R.entities.exercise[0].name&&/(how long|since when|when did).*(stuck|plateau\w*|stop\w*|stall\w*|not moving|same weight)|(من امتي|بقاله قد ايه|بقالي قد ايه).*(ثابت|واقف|مش بيزيد)/.test(f))return {k:"stucksince",ex:R.entities.exercise[0].name};
   if(/since when (have|am|are) .*(stuck|plateau|not moving)|how long (have|am) i (been )?(stuck|plateau\w*)|(من امتي|بقالي قد ايه) .*(ثابت|واقف)/.test(f))return {k:"stronger"};
   if(/ (am i|have i|did i|are my lifts|is my strength|im i|i) (getting|got|gotten|become|became|going|any|been getting|getting any)? ?(any )?(stronger|weaker) | (my )?(strength|lifts?) (going|been going|getting|gone|are|is|still|really)? ?(up|down|better|stuck|improv\w+|progress\w*) | am i (progressing|improving|making progress)( in the gym| with my lifts| lifting|) $| (did|have) (my|i) .*(strength|lifts?) (improve\w*|increase\w*|go up|gone up) |(بقيت|انا|بقي) (اقوي|اضعف)|قوتي (بتزيد|زادت|بتقل|قلت)|اوزاني (بتزيد|زادت|واقفه)/.test(f)&&!/ (how (do|can|to)|want|goal|get stronger|should) /.test(f))return {k:"stronger",cmp:/last month|month ago|الشهر/.test(f)};
   if(/ (when|how long|how many (weeks|months|days)) .*(reach|hit|get to|be|weigh|until|till|to) .*\d{2,3}( ?kgs?| ?kilos?| ?lbs?|) |(امتي|قد ايه|كام) .*(اوصل|هوصل|ابقي|هبقي).*\d{2,3}|\d{2,3} .*(امتي|هوصل)/.test(f)&&(m=f.match(/(\d{2,3}(?:\.\d)?)(?: ?(kgs?|kilos?|lbs?|pounds|كيلو|ك))? /))&&!/(min|minute|days? a week|reps?|sets?|دقيقه)/.test(f)&&!(R&&R.entities&&R.entities.exercise.length))return {k:"eta",to:+m[1],lb:/lb|pound/.test(m[2]||"")};
@@ -77,6 +81,17 @@ function moves(){
 function aSelf(a,q,it){
   var x=it.self,now=today(),ws,d;
   switch(x.k){
+    case "rank":
+      var o2=moves(),A2=o2.up.concat(o2.flat,o2.down);if(!A2.length)return none(a,t("Not enough in your log yet: I need the same lift on three different weeks to see which way it goes."));
+      var pct2=function(z){return z.a?Math.round((z.b/z.a-1)*100):0;};A2.sort(function(u,v){return x.w==="most"?pct2(v)-pct2(u):pct2(u)-pct2(v)||v.flat-u.flat;});
+      var sg=function(z){var c=pct2(z);return c?(c>0?"+":"−")+Math.abs(c)+"%":t("the same");};
+      p(a,fill(t(x.w==="most"?"{x}, by the most: {c} over the last ten weeks.":"{x} is the slowest: {c} over the last ten weeks."),{x:exName(A2[0].n),c:sg(A2[0])}));
+      if(A2.length>1)p(a,t("After it:"));l(a,A2.slice(1,4).map(function(z){return exName(z.n)+": "+sg(z);}));
+      n(a,t("By your estimated max on each lift, first week against latest."));return a;
+    case "stucksince":
+      var o3=moves(),z3=o3.up.concat(o3.flat,o3.down).filter(function(z){return z.n===x.ex;})[0];if(!z3){var kin=o3.up.concat(o3.flat,o3.down).filter(function(z){return z.n.split(" ").slice(-2).join(" ")===x.ex.split(" - ")[0].split(" ").slice(-2).join(" ");})[0];if(!kin)return p(a,fill(t("{x} isn't in your log for the last weeks, so I can't tell."),{x:exName(x.ex)}));z3=kin;x.ex=kin.n;}
+      if(!(z3.flat>=3))return p(a,fill(t("{x} isn't stuck: your last new best on it is less than three weeks old."),{x:exName(x.ex)}));
+      p(a,fill(t("{x}: no new best for about {w} weeks."),{x:exName(x.ex),w:Math.round(z3.flat)}));return act(a,t("Why?"),{"data-chatsay":t("why isn't it going up?")});
     case "stronger":
       var o=moves();if(!o.n)return none(a,t("Not enough in your log yet: I need the same lift on three different weeks to see which way it goes."));
       var pc=function(z){return z.a?Math.round((z.b/z.a-1)*100):0;},line=function(z){var c=pc(z);return exName(z.n)+": "+(c?(c>0?"+":"−")+Math.abs(c)+"%":t("the same"));};

@@ -14,6 +14,8 @@ export {CTXKIND, aFacts, aLetGo, aLogFood, aLowDay, aReassess, aRemember, aSitua
 export {DAYSOK, OUTLINE, WDNAME, aAvoid, aAway, aClarify, aCorrection, aDay, aDays, aFit, aFoodDay, aOut, aRecord, aTechnique, aTired, aVolume, aWhy, cap1, dayName, isoWeekdayOf, lastBest, maxText, movementName, rdDate, rdEx, setText, setsFor, topOf, whyEntry} from "./ans-named.js";
 export {aFocus, aKnow, aLog} from "./ans-log.js";
 export {aSimple} from "./ans-simple.js";
+export {aDay2} from "./ans-day.js";
+export {aNext} from "./ans-next.js";
 export {aFollow} from "./ans-follow.js";
 export {aSelf, selfOf} from "./ans-self.js";
 export {aReply, aThread, anchorOf, answerOf, threadOf} from "./ans-thread.js";

@@ -265,7 +265,19 @@ function commandOf(text,unit){
     var pal=/(^| )(red|احمر)( |$)/.test(q)?"red":/(^| )(blue|ازرق)( |$)/.test(q)?"blue":/(^| )(mono|black and white|grey|gray|ابيض واسود|رمادي)( |$)/.test(q)?"mono":"";
     if(pal&&/(theme|colou?r|palette|ثيم|لون|الوان)/.test(fq))return {cmd:"app.palette",palette:pal};}
 
+  /* ---- take back what was logged to eat today: the last thing, a meal, or one food ---- */
+  var un=/^(?:oops |sorry |no |لا |معلش )*(?:remove|delete|clear|erase|take (?:out|off)|scratch|امسح|احذف|شيل|الغي) (?:my |the |that |ال)?(.+?)(?: please| pls| لو سمحت)?$/.exec(fqp),uw=un&&un[1];
+  if(uw&&!asks&&!/(exercise|workout|session|day |set |program|plan|squat|press|curl|تمرين|برنامج|خطه|جلسه|مجموعه)/.test(uw+" ")){
+    var ml1=/^(?:(?:todays|all|كل) )?(breakfast|lunch|dinner|snacks?|فطار|الفطار|فطور|الفطور|غدا|الغدا|عشا|العشا|سناك|السناك)(?: (?:today|from today|i logged|i added|بتاعي|النهارده|انهارده|بتاع النهارده))?$/.exec(uw);
+    if(ml1)return {cmd:"food.unlog",meal:/break|فط/.test(ml1[1])?"Breakfast":/lunch|غدا/.test(ml1[1])?"Lunch":/dinner|عشا/.test(ml1[1])?"Dinner":"Snack"};
+    if(/^(?:last|latest) (?:thing|one|food|item|entry|log|meal)(?: (?:i )?(?:logged|added|ate|entered|put))?$|^(?:last|latest) (?:thing|food|one) .*(?:log|add|ate)|^(?:اخر) (?:حاجه|صنف|اكله|اكل|واحده|واحد)(?: \S+)?$|^(?:what|the food) i just (?:logged|added)$/.test(uw))return {cmd:"food.unlog",last:true};
+    var f1=/^(.+?) (?:i (?:just )?(?:logged|added|ate|put)|from (?:today|my log|the log|my food|breakfast|lunch|dinner)|من (?:النهارده|الفطار|الغدا|العشا|السجل|الاكل)|اللي (?:سجلته|سجلتها|ضفته|ضفتها|كلته|اكلته))$/.exec(uw);
+    if(f1)return {cmd:"food.unlog",food:f1[1]};}
+
   /* ---- the plan ---- */
+  /* "Set my calories to 2200": the number itself, not by how much. */
+  var kt=/^(?:i want (?:to )?|can i |lets |)(?:set|make|put|change|move|raise|lower|increase|reduce|drop|cut|bring|خلي|خليلي|ظبط|اظبط|غير|حط|نزل|ارفع|زود|قلل|have|eat)(?: \S+){0,2} (?:calories|kcal|calorie target|calorie goal|سعراتي|السعرات|سعرات|هدف السعرات)(?: \S+)?? (?:to|at|be|ل|لـ|علي|الي)? ?(\d{4})(?: ?(?:kcal|calories|سعر|سعره))?(?: a day| daily| per day| في اليوم)?$/.exec(fqp)||/^(?:i want (?:to )?|make |set |)(?:eat|my target|target|the target)(?: to| be| at)? (\d{4}) (?:kcal|calories|cals)(?: a day| daily| per day)?$/.exec(fqp);
+  if(kt&&!asks)return {cmd:"plan.calories",to:+kt[1]};
   var kc=fq.match(/(raise|increase|up|add|lower|reduce|decrease|cut|drop|زود|ارفع|قلل|نزل|اقل)( my| the|)? ?(calories|kcal|calorie target|السعرات|سعرات)( by| ب|)? ?(\d{2,4})?|(raise|increase|add|lower|reduce|cut|drop|زود|قلل|نزل) (\d{2,4}) ?(kcal|calories|سعر|سعرات)/);
   if(kc&&!asks){var by=+(kc[5]||kc[7]||0),down=/(lower|reduce|decrease|cut|drop|قلل|نزل|اقل)/.test(kc[1]||kc[6]||"");
     return {cmd:"plan.calories",kcal:by?(down?-by:by):0};}

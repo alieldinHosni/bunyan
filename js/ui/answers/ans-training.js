@@ -578,7 +578,9 @@ function aLast(a){
     var work=e.sets.filter(function(x){return !x.wu;});
     if(isActivity(e.name))return exName(e.name)+": "+work.reduce(function(t2,x){return t2+num(x.min||x.mins);},0)+" "+t("min");
     var top=work.slice().sort(function(x,y){return num(y.w)-num(x.w)||num(y.r)-num(x.r);})[0];
-    var pr=prFor(e.name),isNew=num(top.w)>0&&pr.date===s.date&&num(pr.w)===num(top.w);
+    var pr=prFor(e.name),isNew=num(top.w)>0&&pr.date===s.date&&num(pr.w)===num(top.w)
+      /* Lifted before is not a new best. */
+      &&!(S.sessions||[]).some(function(z){return z!==s&&z.date<s.date&&(z.entries||[]).some(function(y){return y.name===e.name&&(y.sets||[]).some(function(w){return !w.wu&&num(w.w)>=num(top.w)&&num(w.r)>=num(top.r);});});});
     if(isNew)news++;
     return exName(e.name)+": "+(num(top.w)?loadText(e.name,top.w)+" × "+num(top.r):num(top.r)+" "+t("reps"))+(isNew?" · "+t("your best yet"):"");}));
   var vol=Math.round(sessionVolume(s));

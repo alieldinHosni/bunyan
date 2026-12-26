@@ -18,11 +18,11 @@ import {S, split} from "../../state.js";
 import {num, today} from "../../util.js";
 import {planOn} from "../../engine/dayplan.js";
 import {words} from "../coachwords.js";
-import {aFollow, aSimple, aFocus, aAvoid, aAway, aKnow, aLog, aReply, aSelf, aTalk, aThread, aBalance, aCalories, aCanDo, aClarify, aCorrection, aCrave, aDay, aDays, aEat, aElse, aFacts, aFaq, aFit, aFoodDay, aFoodInfo, aGoal, aHealth, aHello, aHelp, aInBody, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, aKWarm, aLast, aLetGo, aLighter, aLive, aLoadLog, aLogFood, aLowDay, aMissed, aMonth, aOut, aPhase, aPlan, aPlateau, aProtein, aReassess, aRecord, aRemember, aRest, aScope, aSituation, aSore, aSteps, aStrong, aSwap, aTechnique, aThanks, aTired, aToday, aTomorrow, aTrack, aTwice, aVolume, aWarmPlan, aWater, aWeek, aWeekFood, aWeekTrain, aWeight, aWeights, aWhy, aZones} from "./answers.js";
+import {aFollow, aSimple, aDay2, aNext, aFocus, aAvoid, aAway, aKnow, aLog, aReply, aSelf, aTalk, aThread, aBalance, aCalories, aCanDo, aClarify, aCorrection, aCrave, aDay, aDays, aEat, aElse, aFacts, aFaq, aFit, aFoodDay, aFoodInfo, aGoal, aHealth, aHello, aHelp, aInBody, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, aKWarm, aLast, aLetGo, aLighter, aLive, aLoadLog, aLogFood, aLowDay, aMissed, aMonth, aOut, aPhase, aPlan, aPlateau, aProtein, aReassess, aRecord, aRemember, aRest, aScope, aSituation, aSore, aSteps, aStrong, aSwap, aTechnique, aThanks, aTired, aToday, aTomorrow, aTrack, aTwice, aVolume, aWarmPlan, aWater, aWeek, aWeekFood, aWeekTrain, aWeight, aWeights, aWhy, aZones} from "./answers.js";
 import {chatShown} from "../views/chat.js";
 import {PAIN, lifts, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, GROUPOF, KITOF, WHYKIND, told} from "./route-limits.js";
-import {ask, follow} from "./route-ask.js";
+import {MUSCLEOF, ask, follow} from "./route-ask.js";
 
 /* ---- reading the sentence (js/coach/understand.js) --------------------------------
    After safety, before the answers: what the message is and what it names, read
@@ -173,6 +173,9 @@ function decide(R,text){
       var to=E.day&&E.day.when==="weekday"?E.day.n:E.day&&E.day.when==="tomorrow"?"tomorrow":"";
       var from=E.weekdays.length>1?E.weekdays[0]:E.muscle.length?dayWith(E.muscle):/(tomorrow|بكره)/.test(R.norm)&&to!=="tomorrow"?"tomorrow":/(today|النهارده)/.test(R.norm)?"today":"";
       if(!to)return null;
+      /* "Move leg day" in a program of whole-body days: today's workout, when it trains them. */
+      if(!from&&E.muscle.length&&to!=="today"){var tp=planOn(split(),today()),ms=E.muscle.reduce(function(o,m){return o.concat(MUSCLEOF[m]||[m]);},[]);
+        if(tp&&tp.day&&!tp.rest&&tp.kind!=="done"&&tp.day.ex.some(function(e){return ms.indexOf(muscleOf(e.name))>=0;}))from="today";}
       if(!from&&E.muscle.length)return {say:{s:"say",lead:fill(t("There's no {m} day in your program this week to move."),{m:tm(E.muscle[0])}),acts:[{l:t("Open Training"),a:{"data-tab":"train"}}]}};
       return {cmd:{cmd:"sched.move",from:from||"",to:to}};
     case "logset":
@@ -182,7 +185,7 @@ function decide(R,text){
   return null;}
 
 function withTold(fn,kinds,food){return function(a,q,it){fn(a,q,it);return told(a,kinds,food);};}
-var ANSWER={simple:aSimple,follow:aFollow,focus:aFocus,thread:aThread,self:aSelf,log:aLog,know2:aKnow,reply:aReply,talk:aTalk,month:aMonth,live:aLive,phase:aPhase,zones:aZones,health:aHealth,faq:aFaq,plateau:aPlateau,cando:aCanDo,inbody:aInBody,twice:aTwice,warmplan:aWarmPlan,loadlog:aLoadLog,week:aWeek,today:aToday,weights:aWeights,eat:aEat,track:aTrack,weight:aWeight,protein:aProtein,calories:aCalories,
+var ANSWER={simple:aSimple,day2:aDay2,next:aNext,follow:aFollow,focus:aFocus,thread:aThread,self:aSelf,log:aLog,know2:aKnow,reply:aReply,talk:aTalk,month:aMonth,live:aLive,phase:aPhase,zones:aZones,health:aHealth,faq:aFaq,plateau:aPlateau,cando:aCanDo,inbody:aInBody,twice:aTwice,warmplan:aWarmPlan,loadlog:aLoadLog,week:aWeek,today:aToday,weights:aWeights,eat:aEat,track:aTrack,weight:aWeight,protein:aProtein,calories:aCalories,
   sore:aSore,missed:aMissed,balance:aBalance,strong:aStrong,goal:aGoal,plan:aPlan,water:aWater,steps:aSteps,
   help:aHelp,hello:aHello,crave:aCrave,lighter:aLighter,thanks:aThanks,unknown:aElse,tomorrow:aTomorrow,last:aLast,rest:aRest,swap:aSwap,foodinfo:aFoodInfo,
   kreps:aKReps,ksets:aKSets,krest:aKRest,kfreq:aKFreq,kvolume:aKVolume,ktempo:aKTempo,kwarm:aKWarm,kdur:aKDur,k1rm:aK1RM,
@@ -252,7 +255,7 @@ var SMART_MS=90000;
 var FOLLOW=30*60000;
 function lastExchange(){var c=chatShown(),m=c[c.length-1];return m&&num(m.at)>Date.now()-FOLLOW?m:null;}
 var YES=/^(yes|yeah|yep|yup|sure|ok|okay|do it|go ahead|please do|add it|log it|save it|swap it|remove it|ايوه|اه|ايوا|تمام|ماشي|اوك|نعم|ضيفه|سجله|احفظه|بدله|شيله)( |$)/;
-var NO=/^((?:delete|remove|scratch|drop) (?:that|it|this|that last one|the last one)|never ?mind|امسحها|شيلها|no|nope|not now|dont|don t|cancel|لا|لأ|مش دلوقتي|بلاش|خلاص)( |$)/;
+var NO=/^((?:actually |oh |ok |no |wait |hmm )*(?:nvm|never ?mind|forget it|cancel that|cancel it)|(?:delete|remove|scratch|drop) (?:that|it|this|that last one|the last one)|never ?mind|امسحها|شيلها|no|nope|not now|dont|don t|cancel|لا|لأ|مش دلوقتي|بلاش|خلاص)( |$)/;
 var MORE=/^(and|also|plus|what about|how about|و|كمان|وكمان)( |$)/;
 /* When the knowledge base answers instead: a question no answer here is for; one the
    matched answer is only loosely about (one word of it, as "sleep" is to soreness);

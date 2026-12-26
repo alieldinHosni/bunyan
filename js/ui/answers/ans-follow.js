@@ -45,7 +45,7 @@ var FRAG=[
   ["more",R("(?:should i |do i |i should |)(?:eat|have) more(?: food| calories|)|eat less|اكل اكتر|ازود الاكل")],
   ["know",R("how (?:would|will|do|can) i (?:know|tell|see it)(?: if \\S+(?: \\S+){0,4}|)|(?:اعرف ازاي|هعرف ازاي)")],
   ["best",R("(?:whats|what is) (?:the |my )?(?:best|good|strongest)(?: thing| part|)|(?:ايه )?احسن حاجه")],
-  ["worst",R("(?:whats |what is |)(?:the |my )?(?:worst|bad|weakest)(?: thing| part|)|(?:ايه )?اوحش حاجه")],
+  ["worst",R("(?:whats |what is |)(?:the |my )?(?:worst|bad|weakest)(?: thing| part|)|(?:و)?(?:ايه |مين |انهي )?(?:ال)?(?:اوحش|اسوا|اضعف) (?:حاجه|واحد|تمرين)")],
   ["bike",/(^| )(what about|how about|and) (the |a |some )?(bike|cycling|swimming|walking|rowing|elliptical)( |$)|(طب|و) ?(العجله|عجله|السباحه|المشي)/]];
 var JOINT=[["knee",/knee|ركب/],["shoulder",/shoulder|كتف/],["back",/back|ضهر|ظهر/],["wrist",/wrist|رسغ|معصم/],["ankle",/ankle|كاحل/],["elbow",/elbow|كوع/],["hip",/hip|حوض|ورك/]];
 function jointIn(s){var h=JOINT.filter(function(x){return x[1].test(String(s||"").toLowerCase());})[0];return h?h[0]:"";}

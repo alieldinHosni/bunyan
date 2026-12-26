@@ -144,7 +144,7 @@ function frequentFoods(n){
 function addItems(meal,items,d){
   var r=dayRec(d);
   if(!r.meals[meal])r.meals[meal]={done:true,items:[]};
-  items.forEach(function(i){r.meals[meal].items.push(i);bumpFreq(i.fid);});
+  items.forEach(function(i){i.at=Date.now();r.meals[meal].items.push(i);bumpFreq(i.fid);});
   r.meals[meal].done=true;
   saveDB();}
 
