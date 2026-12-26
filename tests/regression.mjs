@@ -3748,13 +3748,22 @@ await test("Covers: one of the app's pictures or your own photo, chosen while ma
   await coach(page,"train","program");await page.tap('[data-sheet="planmore"]');await pause(page,500);await page.tap('#sheet [data-covpick]');await pause(page,500);await page.tap('#sheet [data-cover="auto"]');await pause(page,600);
   eq([await ev(page,"S.programs.find(p=>p.id===S.activeProgram).cover||null"),await page.evaluate(async id=>{const m=await import("/js/photostore.js");return new Promise(r=>m.getPhoto(m.coverPid("me"),id,x=>r(!!x)));},own.slice(4))],[null,false],"Automatic again; the photo is not left behind");
 });
+await test("New foods (owner, 26 Dec: Egypt, Arab countries, other kitchens): found by their Arabic and English names, logged by a usual serving, their calories what their protein, carbs and fat come to, no id twice; what they hold is known, so an allergy keeps them out; one is shown only once it has its photo",async page=>{
+  const r=await page.evaluate(async want=>{const N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js");await new Promise(r=>N.loadFoods(r));const L=N.FOODDB,D=L.concat((await (await fetch("/tools/foods-waiting.json")).json()).foods),P=(await import("/js/data/foodicons.js")).FOOD_PHOTOS,find=q=>(N.searchFoods(q,5)[0]||{f:{}}).f.id;
+    const al=["dairy","eggs","gluten","nuts","peanuts","sesame","soy","shellfish"],nw=D.slice(568);
+    return {n:D.length,bare:L.slice(568).filter(f=>!P[f.id]).map(f=>f.id),once:new Set(D.map(f=>f.id)).size===D.length,est:nw.filter(f=>f.src==="est").length,off:nw.filter(f=>Math.abs(f.kcal-4*f.p-4*f.c-9*f.f)>Math.max(15,.2*f.kcal)).map(f=>f.id),
+      whole:nw.filter(f=>!f.s.length||f.s.some(s=>!(s[1]>0))||!f.a.some(a=>/[\u0600-\u06FF]/.test(a))||f.p+f.c+f.f>101).map(f=>f.id),
+      q:[find("كنافة"),find("tiramisu"),find("tzatziki"),find("كرشة")],
+      holds:Object.keys(want).filter(id=>JSON.stringify(al.filter(k=>!M.allowed(D.find(f=>f.id===id),{avoid:[k]})))!==JSON.stringify(al.filter(k=>want[id].includes(k))))};},{"pad_thai": ["eggs", "gluten", "peanuts", "shellfish", "soy"], "clams_gandofli": ["shellfish"], "tiramisu": ["dairy", "eggs", "gluten", "nuts"], "mixed_nuts": ["nuts", "peanuts"], "tzatziki": ["dairy"], "white_chocolate": ["dairy", "nuts", "soy"], "paneer": ["dairy"], "lentils_dry": []});
+  eq(r,{n:853,bare:[],once:true,est:99,off:[],whole:[],q:["konafa","tiramisu","tzatziki","tripe_kersha"],holds:[]});
+});
 await test("Food photos (owner, 25 Dec): a food with one shows it in Add food, on the plate and in its meal, before the food list is read too; the rest keep an icon; every photo is there and saved for offline",async page=>{
   const G=await page.evaluate(async()=>{const g=await import("/js/data/foodicons.js"),sw=await (await fetch("/sw.js")).text(),ids=(await (await fetch("/foods.json")).json()).foods.map(f=>f.id);
     const own=Object.keys(g.FOOD_PHOTOS),files=[...new Set(own.map(k=>g.FOOD_PHOTOS[k]))].flatMap(k=>["./img/food/"+k+"-s.webp","./img/food/"+k+"-l.webp"]);
-    return {n:own.length>=138,strange:own.filter(k=>!ids.includes(k)),uncached:files.filter(f=>!sw.includes('"'+f+'"')),gone:(await Promise.all(files.map(f=>fetch(f).then(r=>r.ok?"":f)))).filter(Boolean)};});
+    return {n:own.length>=352,strange:own.filter(k=>!ids.includes(k)),uncached:files.filter(f=>!sw.includes('"'+f+'"')),gone:(await Promise.all(files.map(f=>fetch(f).then(r=>r.ok?"":f)))).filter(Boolean)};});
   eq(G,{n:true,strange:[],uncached:[],gone:[]},"each photo is a food's, is there and is precached");
   await page.evaluate(async()=>{const st=await import("/js/state.js"),d=(await import("/js/util.js")).today(),it=(fid,n,k)=>({fid,n,label:"100 g",grams:100,kcal:k,p:9,c:9,f:9,src:"db"});
-    st.S.days[d]=Object.assign({},st.S.days[d],{meals:{Breakfast:{items:[it("egg","Eggs",140),it("turkish_coffee","Turkish Coffee",2)]}}});st.saveDB();
+    st.S.days[d]=Object.assign({},st.S.days[d],{meals:{Breakfast:{items:[it("egg","Eggs",140),it("pigeon","Pigeon",200)]}}});st.saveDB();
     const V=(await import("/js/ui/view.js")).V;V.tab="food";(await import("/js/ui/render.js")).render();});await pause(page,400);
   await page.click("#app [data-meal=Breakfast]");await pause(page,500);
   eq(await page.$$eval("#app .fs-rows .fpic",a=>a.map(x=>x.querySelector("img")?x.querySelector("img").getAttribute("src"):"icon")),["img/food/egg-s.webp","icon"],"in the meal");
@@ -5811,7 +5820,8 @@ await test("A page keeps its drawings under a swipe (owner, 25 Dec: the water st
 await test("Food on an iPhone's Home Screen: one screen with its safe areas, the button clear of the dock and nothing behind it",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);await page.setViewportSize({width:393,height:852});
   await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:59,topMax:59,bottom:34,bottomMax:34}});
-  await page.evaluate(()=>document.documentElement.classList.add("standalone"));
+  /* In the evening: the note is what is behind for the hour, and just after midnight nothing is. */
+  await page.evaluate(()=>{document.documentElement.classList.add("standalone");Date.prototype.getHours=function(){return 19;};});
   await tapTab(page,"food");await pause(page,500);
   const r=await page.evaluate(()=>{const b=q=>document.querySelector(q).getBoundingClientRect(),n=document.querySelector(".fs-home").nextElementSibling;
     return {plate:Math.round(b(".fs-plate").height),gap:Math.round(b("#nav .dock-b").top-b(".fs-go").bottom),under:n?Math.round(n.getBoundingClientRect().top-b(".fs-go").bottom):null,seen:n&&getComputedStyle(n).opacity};});
@@ -5994,7 +6004,7 @@ async function contrastAudit(page,looks,lang){
           for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const s=getComputedStyle(a);
             if(/(hidden|auto|scroll|clip)/.test(s.overflowX+s.overflowY)){const r=a.getBoundingClientRect();L=Math.max(L,r.left);T=Math.max(T,r.top);R=Math.min(R,r.right);B=Math.min(B,r.bottom);}}
           /* Below Progress's views where they are held at the top (3.37): what is under them is not seen. */
-          const ph=document.querySelector("#app .pghead.stuck");if(ph&&!ph.contains(e))T=Math.max(T,ph.getBoundingClientRect().bottom);
+          const ph=document.querySelector("#app .pghead.stuck");/* +1: the hairline under them is no text's ground (26 Dec: that day's calendar row was cut there). */if(ph&&!ph.contains(e))T=Math.max(T,ph.getBoundingClientRect().bottom+1);
           L=Math.max(L,0);R=Math.min(R,innerWidth);T=Math.max(T,0);B=Math.min(B,innerHeight-240);
           if(R-L<Math.min(12,b.width*0.6)||B-T<b.height*0.6||R-L<b.width*0.5)return;
           /* Behind something held over the page (3.37: Progress's views stay at the top as it

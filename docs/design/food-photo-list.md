@@ -1,0 +1,238 @@
+# Food photos still to make
+
+Exact file names. Save each as `img/photos/foods/<name>.webp`, 720 x 720. Raw or dry foods must look raw or dry, cooked foods cooked.
+
+## 1. Common foods
+
+Done: every one is in the app.
+
+## 2. New foods
+
+- `sea_bream_raw`: Sea Bream, Raw
+- `squid_raw`: Squid, Raw
+- `turkey_mince_raw`: Turkey Mince, Raw
+- `goat_meat_cooked`: Goat Meat, Cooked (Roasted)
+- `beef_tenderloin_raw`: Beef Tenderloin, Raw
+- `ribeye_steak_raw`: Ribeye Steak, Raw
+- `lean_beef_mince_cooked`: Lean Beef Mince, Cooked (90% Lean)
+- `lamb_raw`: Lamb, Raw (Minced)
+- `veal_raw`: Veal, Raw (Escalope)
+- `quail_eggs`: Quail Eggs, Raw
+- `greek_yogurt_2`: Greek Yogurt 2%
+- `light_mozzarella`: Light Mozzarella (Part Skim)
+- `goat_cheese`: Goat Cheese, Soft
+- `sour_cream`: Sour Cream
+- `camel_milk`: Camel Milk, Fresh
+- `goat_milk`: Goat Milk
+- `lactose_free_milk`: Lactose-free Milk, Whole
+- `brown_rice_dry`: Brown Rice, Dry
+- `potato_raw`: Potato, Raw
+- `carrots_raw`: Carrots, Raw
+- `spinach_raw`: Spinach, Raw
+- `pecans`: Pecans
+- `mixed_nuts`: Mixed Nuts, Unsalted
+- `banana_chips`: Banana Chips
+- `coconut_oil`: Coconut Oil
+- `sesame_oil`: Sesame Oil
+- `bbq_sauce`: BBQ Sauce
+- `hot_sauce`: Hot Sauce
+- `white_chocolate`: White Chocolate
+- `harankash`: Harankash
+- `semsemeya`: Semsemeya
+- `tomeya`: Garlic Dip, Tomeya
+
+## 3. New dishes
+
+- `negresco`: Negresco Pasta (مكرونة نجرسكو)
+- `koshari_yellow`: Yellow Koshari (كشري أصفر)
+- `oxtail_stew`: Oxtail Stew, Akawi (عكاوي بالصلصة)
+- `mahshi_basal`: Stuffed Onions (محشي بصل)
+- `weka`: Weka, Mashed Okra (ويكة)
+- `singari`: Singari Fish (سمك سنجاري)
+- `shrimp_tagine`: Shrimp Tagine (طاجن جمبري)
+- `seafood_soup`: Seafood Soup with Cream (شوربة سي فود)
+- `kofta_roz`: Rice Kofta (كفتة الرز)
+- `bataw`: Bataw Bread (عيش بتاو)
+- `keshk_almazeya`: Keshk Almazeya (كشك ألماظية)
+- `assida`: Assida with Black Honey (عصيدة بالعسل الأسود)
+- `hommoseya`: Hommoseya (حمصية)
+- `foleya`: Foleya, Peanut Brittle (فولية)
+- `batates_ferakh`: Chicken and Potato Tray (صينية بطاطس بالفراخ)
+- `kofta_tahina`: Kofta with Tahina (كفتة بالطحينة)
+- `fasolia_khadra`: Green Bean Stew (فاصوليا خضراء بالصلصة)
+- `macarona_ferakh`: Pasta with White Sauce and Chicken (مكرونة وايت صوص بالفراخ)
+- `musakhan`: Musakhan (مسخن)
+- `fatayer_spinach`: Spinach Fatayer (فطاير سبانخ)
+- `sfiha`: Sfiha, Meat Pastry (صفيحة لحمة)
+- `kibbeh_nayyeh`: Kibbeh Nayyeh, Raw (كبة نية)
+- `kibbeh_labanieh`: Kibbeh in Yogurt (كبة لبنية)
+- `freekeh_chicken`: Freekeh with Chicken (فريكة بالفراخ)
+- `makdous`: Makdous (مكدوس)
+- `batata_harra`: Batata Harra (بطاطا حارة)
+- `loubieh_zeit`: Loubieh Bi Zeit (لوبية بالزيت)
+- `moghrabieh`: Moghrabieh with Chicken (مغربية بالدجاج)
+- `kunafa_nabulsieh`: Kunafa Nabulsieh (كنافة نابلسية)
+- `halawet_jibn`: Halawet El Jibn (حلاوة الجبن)
+- `osmalieh`: Osmalieh (عثملية)
+- `barazek`: Barazek (برازق)
+- `madhbi_chicken`: Madhbi Chicken with Rice (مظبي دجاج بالرز)
+- `madfoon_lamb`: Lamb Madfoon (مدفون لحم)
+- `bukhari_rice`: Bukhari Rice with Chicken (رز بخاري بالدجاج)
+- `zurbian`: Lamb Zurbian (زربيان لحم)
+- `saleeg`: Saleeg with Chicken (سليق بالدجاج)
+- `jareesh`: Jareesh (جريش)
+- `balaleet`: Balaleet (بلاليط)
+- `margoog`: Margoog (مرقوق)
+- `mutabbaq`: Meat Mutabbaq (مطبق لحم)
+- `quzi`: Quzi, Lamb with Rice (قوزي)
+- `tashreeb`: Tashreeb (تشريب)
+- `masgouf`: Masgouf (مسكوف)
+- `dolma_iraqi`: Iraqi Dolma (دولمة عراقية)
+- `kleicha`: Kleicha with Dates (كليجة بالتمر)
+- `saltah`: Saltah (سلتة)
+- `regag`: Regag Bread (خبز رقاق)
+- `karak_tea`: Karak Tea (شاي كرك)
+- `khabeesa`: Khabeesa (خبيصة)
+- `machboos_shrimp`: Shrimp Machboos (مجبوس روبيان)
+- `bint_sahn`: Bint Al Sahn (بنت الصحن)
+- `chebab`: Chebab Pancakes (جباب)
+- `couscous_lamb`: Couscous with Lamb and Vegetables (كسكسي باللحمة والخضار)
+- `chicken_tagine`: Chicken Tagine with Olives (طاجين دجاج بالزيتون)
+- `lamb_tagine_prunes`: Lamb Tagine with Prunes (طاجين لحم بالبرقوق)
+- `harira`: Harira (حريرة)
+- `pastilla`: Chicken Pastilla (بسطيلة دجاج)
+- `msemen`: Msemen (مسمن)
+- `baghrir`: Baghrir (بغرير)
+- `merguez`: Merguez (مرقاز)
+- `brik`: Tuna and Egg Brik (بريك بالتونة والبيض)
+- `lablabi`: Lablabi (لبلابي)
+- `zaalouk`: Zaalouk (زعلوك)
+- `harissa`: Harissa Paste (هريسة تونسية)
+- `chebakia`: Chebakia (شباكية)
+- `kisra`: Kisra (كسرة سودانية)
+- `iskender`: Iskender Kebab (إسكندر كباب)
+- `adana`: Adana Kebab (كباب أضنة)
+- `lahmacun`: Lahmacun (لحم بعجين تركي)
+- `pide`: Cheese Pide (بيدا بالجبنة)
+- `menemen`: Menemen (مينمن)
+- `borek`: Cheese Borek (بوريك بالجبنة)
+- `gozleme`: Spinach and Cheese Gozleme (جوزليمة سبانخ وجبنة)
+- `simit`: Simit (سميط تركي)
+- `manti`: Manti with Yogurt (مانتي باللبن الزبادي)
+- `pilaf_turkish`: Turkish Pilaf (رز تركي بالشعرية)
+- `souvlaki`: Chicken Souvlaki (سوفلاكي فراخ)
+- `moussaka_greek`: Greek Moussaka (مسقعة يوناني بالبشاميل)
+- `ghormeh_sabzi`: Ghormeh Sabzi (قرمه سبزي)
+- `joojeh`: Joojeh Kebab (كباب دجاج إيراني)
+- `butter_chicken`: Butter Chicken (باتر تشيكن)
+- `tandoori_chicken`: Tandoori Chicken (دجاج تندوري)
+- `chicken_korma`: Chicken Korma (دجاج كورما)
+- `chana_masala`: Chana Masala (حمص ماسالا هندي)
+- `aloo_gobi`: Aloo Gobi (بطاطس وقرنبيط هندي)
+- `raita`: Raita (رايتا، زبادي بالخيار هندي)
+- `mango_lassi`: Mango Lassi (لاسي مانجو)
+- `lamb_biryani`: Lamb Biryani (برياني لحم)
+- `masala_dosa`: Masala Dosa (دوسا ماسالا)
+- `idli`: Idli (إدلي)
+- `gulab_jamun`: Gulab Jamun (جلاب جامون)
+- `teriyaki_chicken`: Teriyaki Chicken (دجاج ترياكي)
+- `carbonara`: Spaghetti Carbonara with Turkey Bacon (سباجيتي كاربونارا بالديك الرومي)
+- `alfredo`: Fettuccine Alfredo (فيتوتشيني ألفريدو)
+- `pesto_pasta`: Pesto Pasta (مكرونة بيستو)
+- `bolognese`: Spaghetti Bolognese (سباجيتي بولونيز)
+- `risotto`: Mushroom Risotto (ريزوتو بالمشروم)
+- `fish_and_chips`: Fish and Chips (سمك وبطاطس)
+
+## 4. More new foods
+
+- `egg_drop_soup`: Egg Drop Soup
+- `hot_sour_soup`: Hot and Sour Soup
+- `beef_stroganoff`: Beef Stroganoff
+- `shepherds_pie`: Shepherd's Pie
+- `chicken_enchilada`: Chicken Enchilada
+- `churros`: Churros
+- `eclair`: Eclair
+- `cinnamon_roll`: Cinnamon Rolls, Mini
+- `chicken_parmigiana`: Chicken Parmigiana
+- `fish_fingers`: Fish Fingers
+- `chicken_kabob_veg`: Chicken Kebab with Vegetables
+- `beef_kabob_veg`: Beef Kebab with Vegetables
+- `empanada_beef`: Beef Empanada
+- `gazpacho`: Gazpacho
+- `french_onion_soup`: French Onion Soup
+- `orange_chicken`: Orange Chicken
+- `beef_broccoli`: Beef and Broccoli
+- `general_tso`: General Tso's Chicken
+- `lo_mein`: Lo Mein Noodles
+- `creme_caramel`: Creme Caramel
+- `chicken_curry`: Chicken Curry
+- `beef_curry`: Beef Curry
+- `creme_brulee`: Creme Brulee
+- `red_velvet`: Red Velvet Cake
+- `gelato`: Gelato, Vanilla
+- `sorbet`: Sorbet
+- `egg_roll_chicken`: Chicken Egg Roll
+- `lobster`: Lobster, Cooked
+- `trout_raw`: Trout, Raw
+- `trout_ck`: Trout, Cooked
+- `catfish_ck`: Catfish, Cooked
+- `octopus`: Octopus, Cooked
+- `mussels`: Mussels, Cooked
+- `anchovies`: Anchovies in Oil
+- `lamb_liver`: Lamb Liver, Fried
+- `beef_brisket`: Beef Brisket, Cooked
+- `sirloin`: Sirloin Steak, Raw
+- `beef_jerky`: Beef Jerky
+- `chicken_heart`: Chicken Hearts, Cooked
+- `brussels_sprouts`: Brussels Sprouts, Raw
+- `butternut`: Butternut Squash, Raw
+- `bok_choy`: Bok Choy, Raw
+- `bean_sprouts`: Bean Sprouts, Raw
+- `lychee`: Lychee
+- `cranberries_dry`: Cranberries, Dried
+- `mango_dry`: Mango, Dried
+- `pomelo`: Pomelo
+- `loquat`: Loquat
+- `dragon_fruit`: Dragon Fruit
+- `star_fruit`: Star Fruit
+- `jackfruit`: Jackfruit
+- `macadamia`: Macadamia Nuts
+- `brazil_nuts`: Brazil Nuts
+- `hemp_seeds`: Hemp Seeds
+- `cashew_butter`: Cashew Butter
+- `coconut_dry`: Coconut, Desiccated
+- `coconut_milk`: Coconut Milk, Canned
+- `oat_flour`: Oat Flour
+- `rye_bread`: Rye Bread
+- `english_muffin`: English Muffin
+- `brioche`: Brioche
+- `focaccia`: Focaccia
+- `corn_tortilla`: Corn Tortilla
+- `buckwheat_ck`: Buckwheat, Cooked
+- `wild_rice`: Wild Rice, Cooked
+- `rice_noodles`: Rice Noodles, Cooked
+- `soba`: Soba Noodles, Cooked
+- `brie`: Brie Cheese
+- `swiss_cheese`: Swiss Cheese
+- `provolone`: Provolone Cheese
+- `evaporated_milk`: Evaporated Milk
+- `whipped_cream`: Whipped Cream
+- `frozen_yogurt`: Frozen Yogurt, Vanilla
+- `soy_yogurt`: Soy Yogurt
+- `mung_beans`: Mung Beans, Cooked
+- `pinto_beans`: Pinto Beans, Cooked
+- `split_peas`: Split Peas, Cooked
+- `baked_beans`: Baked Beans
+- `maple_syrup`: Maple Syrup
+- `brown_sugar`: Brown Sugar
+- `caesar_dressing`: Caesar Dressing
+- `pretzels`: Pretzels
+- `trail_mix`: Trail Mix
+- `hash_browns`: Hash Browns
+- `potato_wedges`: Potato Wedges
+- `jalapeno`: Jalapeno
+- `grape_juice`: Grape Juice
+- `pineapple_juice`: Pineapple Juice
+- `iced_tea`: Iced Tea, Sweetened
+- `kombucha`: Kombucha
+- `bagel_wheat`: Wheat Bagel

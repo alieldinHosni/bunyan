@@ -85,13 +85,15 @@ function errCard(title,body,retry){
    +(body?'<p>'+esc(body)+'</p>':'')
    +'<button class="btn sm" '+retry+'>'+esc(t("Retry"))+'</button></div>';}
 
+/* A dish worked out from a usual recipe (tools/dishes.py) says about how much, to the ten. */
+function about(f,k){return f.src==="est"&&k>=20?"~"+fmtN(Math.round(k/10)*10):fmtN(k);}
 /* One food: its name, its usual amount and calories. The row opens the amount; the + logs
    that amount at once and turns into a tick, which takes it back. */
 function card(f,pick,add){
   var s=servs(f)[0],n=nutritionFor(f,s[1]),on=add&&((V.food||{}).added||{})[f.id];
   return '<div class="afres fs-add" data-k="af:'+esc(f.id||f.n)+'">'
    +'<button class="afres-b" '+pick+'>'+foodPic(f)+'<span class="fs-rt"><b class="afres-n">'+esc(foodName(f))+'</b>'
-   +'<small>'+numsOf(tl(s[0])+" · "+fmtN(n.kcal)+tu(" kcal"))+'</small></span></button>'
+   +'<small>'+numsOf(tl(s[0])+" · "+about(f,n.kcal)+tu(" kcal")+(f.src==="est"?" · "+t("Estimated"):""))+'</small></span></button>'
    +(add?hb('<button class="afadd'+(on?' on':'')+'" '+(on?'data-unadd="'+esc(f.id)+'"':add)+' aria-label="'+esc(t(on?"Take back":"Add")+" "+foodName(f))+'">'+fi(on?"check":"plus")+'</button>'):'')
    +'</div>';}
 function numsOf(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
@@ -199,7 +201,7 @@ function vDetail(){
      come from, and the button updates instead of adding. */
   var ed=p.edit,w=ed&&ed.k==="day"?ed:null,h='<div class="fs fs-amt">'+(ed?afHead("",{sub:'<span class="afsub"><b>'+esc(w?mealName(w.id):t("Change the amount"))+'</b></span>'}):afHead("",{back:'data-fback="1"'}));
   h+='<div class="fs-plate" data-k="plate">'+(foodPhoto(f)?dish(n,{ring:1}):dish(n,{hole:1}))+'<span class="fs-fp">'+foodPic(f,"",true)+'</span></div>'
-   +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2><p class="fs-fk"><b class="num">'+fmtN(n.kcal)+'</b> '+esc(t("kcal"))+'</p>';
+   +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2><p class="fs-fk"><b class="num" dir="ltr">'+about(f,n.kcal)+'</b> '+esc(t("kcal"))+(f.src==="est"?' · '+esc(t("Estimated from a usual recipe")):'')+'</p>';
   /* The amount, large; under it what it is counted in, one chooser for the food's own
      servings, weights, and volumes where the food has a density. */
   var dens=density(f),unitPick='<label class="afsel fs-unit"><b class="afsel-v">'
