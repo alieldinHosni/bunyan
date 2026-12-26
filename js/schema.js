@@ -55,7 +55,7 @@
    @property {Object[]=} coachLog      each change made from the coach's advice: {at, id, say, was, h} (js/engine/drift.js)
    @property {Object<string,{at:string,a:*}>=} reason  answers to the coach's own questions, and "no:<cause>" where it was told that is not it (js/engine/reason.js)
    @property {Object<string,string>=} unlearn  a learned pattern the person said is not true → the day they said it (js/engine/learn.js)
-   @property {Object<string,{y:number,n:number}>=} advice  each kind of advice: times taken, times put off
+   @property {Object<string,{y:string[],n:string[]}>=} advice  each kind of advice: the days it was taken, and put off
    Also kept, each optional and read where it is written: coachDismiss and pcDismiss
    (id → date a card was set aside until), barcodes (code → food), wdOffered, phaseSeen (the phase whose
    note on My program was put away).
@@ -111,7 +111,7 @@
    @typedef {Object} Entry
    @property {string} name  @property {string=} exId  @property {string=} muscle
    @property {SetRow[]} sets  @property {Object=} planned  what the plan asked of it
-   @property {boolean=} pain
+   @property {boolean=} pain  @property {string=} swapFor  the lift it stands in for  @property {"pain"|"away"=} swapWhy
 
    @typedef {Object} SetRow
    @property {number} w  kg added (bodyweight lifts) or moved  @property {number} r  reps or seconds

@@ -517,7 +517,9 @@ function swapLive(name,i,keep){
   var a=S.active,cur=a&&a.entries[i];if(!cur){closeSheet();return;}
   var fresh=liveEntry(name,cur);
   /* What it stands in for, so a swap that repeats is noticed (engine/drift.js). */
-  if(!keep)fresh.swapFor=cur.swapFor||cur.name;
+  if(!keep){fresh.swapFor=cur.swapFor||cur.name;
+    /* A swap with a reason is not a preference (engine/learn.js): it hurt, or it was away from the usual kit. */
+    var why=cur.pain||cur.swapWhy==="pain"||V.sd&&V.sd.pain?"pain":S.travel&&S.travel.until>=today()?"away":cur.swapWhy;if(why)fresh.swapWhy=why;}
   if(keep){
     a.entries.splice(i+1,0,fresh);
     V.logIdx=i+1;

@@ -667,7 +667,7 @@ function helpersFor(p){
   return {usable:usable,avoids:avoids,limits:limitsOf(p),familiar:logged,
     train:function(g){return goalsOf(p).some(function(k){return goalOf(k).train==="hyp";})?"hyp":goalOf(g).train;},
     pool:familiar(),dose:function(n){return doseFor(n,p);},
-    favs:liked().concat(chosen("to")),skip:(S.skip||[]).concat(chosen("from")),skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd,
+    favs:liked().concat(chosen("to")),skip:(S.skip||[]).concat(chosen("from")),skilled:p.level==="experienced"||p.level==="advanced",weekdays:function(n){return habitWd(n)||spreadWd(n);},
     /* A desk job counts only where it was asked (the assessment asks it for food). */
     pairs:pairsFor(p),
     sits:p.job==="desk"&&usesFood()};}

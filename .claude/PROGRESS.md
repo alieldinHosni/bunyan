@@ -9,10 +9,14 @@ your training, from your food … the app will be like a partner to you".
   still); the meal with little protein; what a short night costs their lifts, each against its own neighbours in
   time (sleep counts for more, or less, in engine/reason.js); a kind of advice always put off (later in the
   queue, never for recovery or safety).
-- Shown first in What the coach remembers, and from the Coach page. S.unlearn keeps "not true" for ninety days,
-  S.advice how often each kind of advice was taken or put off.
+- Shown first in What the coach remembers, and from the Coach page. S.unlearn keeps "not true" for half a year,
+  S.advice the days each kind of advice was taken or put off.
 - Assessment: a list of equipment picked by hand is shown again when the assessment is taken again.
-- Tested with habits planted in made-up logs (78 of 80 found) and 40 lives with none (none seen).
+- Tested with habits planted in made-up logs (79 of 80 found) and 40 lives with none (none seen).
+- Read by another model before release; its eight points are fixed and tested: a lift swapped because it hurt or while
+  away was taken for a preference (entries keep swapWhy now, and that pain counts for the lift that hurt); days
+  with a meal not logged; the same weights read as "sleep does nothing"; safety advice counted as put off; the week
+  built did not use the days it had learned.
 
 # BUNYAN 4.40 — the coach reasons — 26 December 2026
 

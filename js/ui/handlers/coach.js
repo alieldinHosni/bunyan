@@ -575,8 +575,8 @@ function register(){
       toast(t("Kept: the coach plans from it now."),function(){S.coachBase=bk;saveDB();render();});return;}
     /* Behind the road and kept: the later date is the plan from here. */
     if(fk&&fk.id==="road"&&keepLater())return;
-    if(fk){heard(fk.id,fk.area,false);S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
-      toast(t("Kept as it is."),function(){delete S.pcDismiss[fk.id];saveDB();render();});}return;});
+    if(fk){var unsay=heard(fk.id,fk.area,false);S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
+      toast(t("Kept as it is."),function(){unsay();delete S.pcDismiss[fk.id];saveDB();render();});}return;});
   key("pcreset",function(){S.pcDismiss={};S.coachDismiss={};saveDB();render();return;});
   key("cofix",function(D){var c=coachNow().filter(function(x){return x.id===D.cofix;})[0],w=c&&words(c);made("coach:"+(c?c.kind:""),w?w[0]:"",function(){coachFix(D.cofix);});return;});
   /* Ask the coach (js/ui/views/chat.js): open the conversation, ask a suggestion or what

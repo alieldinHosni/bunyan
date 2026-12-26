@@ -20,6 +20,7 @@ function life(o){
     if(go&&n)db.sessions.push({id:"s"+n,date:d,dayName:"x",entries:[["Barbell Bench Press - Medium Grip",60],["Barbell Squat",90],["Bent Over Barbell Row",55]].map(function(x){var f=(1+.0015*(83-n))*(z<6?1-(o.short||0):1)*(1+nz(.012)),e={name:x[0],sets:[1,2,3].map(function(){return {w:Math.round(x[1]*f*4)/4,r:8};})};
       if(o.swap&&x[0]===o.swap[0]&&n<60){e.name=o.swap[1];e.swapFor=o.swap[0];}return e;})});}
   saveDB&&0;return db;}
+function saved(){S.goals=Object.assign({},S.goals,{water:Math.floor(rnd()*1e6)});}
 export function run(t){
   var ids=function(){return learned().map(function(x){return x.id;});},N=20,i,hit={d:0,s:0,b:0,m:0},wrong=[];
   for(i=0;i<N;i++){life({days:[2,4,6],short:.06,big:[5,800],thin:1});var a=ids();if(a.indexOf("days")>=0&&trait("days").days.join()==="2,4,6")hit.d++;if(a.indexOf("sleepfx")>=0&&trait("sleepfx").pct>=3)hit.s++;if(a.indexOf("bigday")>=0&&trait("bigday").days.join()==="5")hit.b++;if(a.indexOf("thinmeal")>=0&&trait("thinmeal").meal==="Breakfast")hit.m++;}
@@ -33,5 +34,13 @@ export function run(t){
   life({swap:["Barbell Squat","Leg Press"]});var h=helpersFor(S.profile);t.eq([h.favs.indexOf("Leg Press")>=0,h.skip.indexOf("Barbell Squat")>=0],[true,true],"the lift they always choose is the one a new week starts from");
   var pl=generatePlan(undefined,S.profile,null).days.reduce(function(x,d){return x.concat(d.ex.map(function(e){return e.name;}));},[]);t.ok(pl.indexOf("Barbell Squat")<0,"and the one they never do is not in it");
   life({});for(i=0;i<3;i++)heard("cardio-none","train",false);t.ok(ids().indexOf("advice:cardio")>=0,"advice put off three times is known");heard("cardio-up","train",true);t.ok(ids().indexOf("advice:cardio")<0,"taken once: it is not a habit");
+  var u=heard("fibre","food",false);u();t.eq((S.advice.food||{n:[]}).n.length,0,"an Undo takes the count back");
+  for(i=0;i<4;i++)heard("fast-loss","food",false);t.ok(ids().indexOf("advice:food")<0,"what is about their safety is never counted as put off");
+  /* The consultation's cases (26 Dec). */
+  life({swap:["Barbell Squat","Leg Press"]});S.sessions.forEach(function(s){s.entries.forEach(function(e){if(e.swapFor)e.swapWhy="pain";});});saved();t.ok(!ids().some(function(x){return /^swap/.test(x);}),"traded because it hurt: not a preference");
+  life({swap:["Barbell Squat","Leg Press"]});S.sessions.slice(-2).forEach(function(s){s.entries.forEach(function(e){if(e.swapFor){e.name=e.swapFor;delete e.swapFor;}});});saved();t.ok(!ids().some(function(x){return /^swap/.test(x);}),"done again since: not a preference any more");
+  life({});var steady=S.sessions;steady.forEach(function(s){s.entries.forEach(function(e){e.sets.forEach(function(x){x.w=100;});});});saved();t.ok(ids().indexOf("sleepfx")<0,"the same weight every time says nothing of sleep");
+  life({});Object.keys(S.days).forEach(function(d){if(wd(d)!==5&&S.days[d].meals.Dinner)delete S.days[d].meals.Dinner;});saved();t.ok(ids().indexOf("bigday")<0,"dinner logged only on Fridays is not a big Friday");
+  for(i=0;i<6;i++){life({days:[2,4,6]});if(trait("days"))break;}t.eq(generatePlan("built",S.profile,null).days.filter(function(d){return d.ex.length;}).map(function(d){return (d.wd||[]).join();}).sort().join(),"2,4,6","the week it builds is really on those days");
   life({});learned().forEach(function(x){t.ok(x.say&&x.seen&&x.use,"says what, where from and what for: "+x.id);});
 }

@@ -72,7 +72,7 @@ function training(add,p,ss,now,ws){
   /* ---- it hurts, and it keeps hurting (our rule: two of its last three workouts, inside six weeks) ---- */
   var inPlan={};sp.days.forEach(function(d){(d.ex||[]).forEach(function(e){if(!isActivity(e.name))inPlan[e.name]=1;});});
   var sore=Object.keys(inPlan).map(function(n){
-    var l=[];lifts.forEach(function(s){if(l.length>=3||gap(s.date,now)>42)return;(s.entries||[]).forEach(function(e){if(e.name===n&&((e.sets||[]).length||e.pain))l.push(e.pain?1:0);});});
+    var l=[];lifts.forEach(function(s){if(l.length>=3||gap(s.date,now)>42)return;(s.entries||[]).forEach(function(e){if(e.name===n&&((e.sets||[]).length||e.pain))l.push(e.pain?1:0);else if(e.swapFor===n&&e.swapWhy==="pain")l.push(1);});});
     return {n:n,k:l.filter(Boolean).length,of:l.length};}).filter(function(x){return x.k>=2;}).sort(function(a,b){return b.k-a.k;})[0];
   if(sore){var to=standIn(sore.n,S.gear,limitsOf(p),inPlan);
     add({id:"pain",area:"train",sev:3,title:fill(t("{x} keeps hurting"),{x:exName(sore.n)}),

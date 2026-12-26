@@ -12,7 +12,7 @@
                     true" turns it off everywhere at once.
    Nothing learned is stored. It is read again from the log each time, so a habit that ends stops being
    one, and deleting the log deletes what was learned. Only the person's own "not true" is kept
-   (S.unlearn, ninety days), and how often each kind of advice was taken or put off (S.advice).
+   (S.unlearn, half a year), and how often each kind of advice was taken or put off (S.advice).
 
    learned() → [{id, area, say, seen, use, …what the decision needs}]. Reads the state; no DOM. */
 import {t} from "../i18n/dict.js";
@@ -20,6 +20,7 @@ import {dataRev, S} from "../state.js";
 import {fmtN, num, today} from "../util.js";
 import {exName} from "../i18n/exnames.js";
 import {isActivity} from "../data/activities.js";
+import {exRec} from "../data/exercises.js";
 import {addDays, wdName} from "./schedule.js";
 import {e1rm} from "../coach/util.js";
 
@@ -29,31 +30,40 @@ function mean(l){return l.length?l.reduce(function(a,b){return a+b;},0)/l.length
 function wdOf(iso){return new Date(iso+"T00:00:00Z").getUTCDay()||7;}
 function lifted(n){var now=today();return (S.sessions||[]).filter(function(s){var g=gap(s.date,now);return g>=0&&g<=n&&(s.entries||[]).some(function(e){return !isActivity(e.name)&&(e.sets||[]).length;});});}
 
-/* The weekdays they really train on: eight weeks, five of them trained at least, and a clear line
-   between the days that happen (six weeks in ten) and those that do not (three in ten). */
+/* The weekdays they really train on, over the finished days of the last eight weeks: five weeks and ten
+   workouts at least, and a clear line between the days that happen (six in ten of the times that day
+   came round) and those that do not (three in ten). */
 function daysTrait(){
-  var ss=lifted(56),first=ss.reduce(function(a,s){return !a||s.date<a?s.date:a;},""),wk=first?Math.floor(gap(first,today())/7)+1:0;
-  if(wk<5||ss.length<10)return null;
-  var c={},seen={};ss.forEach(function(s){var k=s.date;if(seen[k])return;seen[k]=1;var w=wdOf(k);c[w]=(c[w]||0)+1;});
-  var on=[],mid=0;for(var w=1;w<=7;w++){var r=(c[w]||0)/wk;if(r>=.6)on.push(w);else if(r>.3)mid++;}
+  var now=today(),ss=lifted(55).filter(function(s){return s.date<now;}),first=ss.reduce(function(a,s){return !a||s.date<a?s.date:a;},"");
+  if(!first||gap(first,now)<35||ss.length<10)return null;
+  var c={},of={},seen={};for(var i=1;i<=gap(first,now);i++){var w0=wdOf(addDays(now,-i));of[w0]=(of[w0]||0)+1;}
+  ss.forEach(function(s){var k=s.date;if(seen[k])return;seen[k]=1;var w=wdOf(k);c[w]=(c[w]||0)+1;});
+  var on=[],mid=0;for(var w=1;w<=7;w++){var r=(c[w]||0)/(of[w]||1);if(r>=.6)on.push(w);else if(r>.3)mid++;}
   if(on.length<2||on.length>6||mid)return null;
   return {id:"days",area:"train",days:on,say:fill(t("You train on {d}."),{d:on.map(function(w){return wdName(w,true);}).join(t(", "))}),
-    seen:fill(t("{n} workouts in the last {w} weeks."),{n:ss.length,w:wk}),use:t("Plans I build use these days, unless you pick others.")};}
-/* The same lift traded for the same other one, three times in twelve weeks, and never done itself since. */
+    seen:fill(t("{n} workouts in the last {w} weeks."),{n:Object.keys(seen).length,w:Math.ceil(gap(first,now)/7)}),use:t("Plans I build use these days, unless you pick others.")};}
+/* The same lift traded for the same other one, three times in twelve weeks, for no reason given (it did
+   not hurt, they were not away), and never done again since. One choice for a lift: the usual one. */
 function swapTraits(){
-  var by={},last={};lifted(84).sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(s){(s.entries||[]).forEach(function(e){
-    if(!(e.sets||[]).length)return;if(e.swapFor&&e.swapFor!==e.name){var k=e.swapFor+"|"+e.name;by[k]=(by[k]||0)+1;last[e.swapFor]=s.date+"s";}else last[e.name]=s.date+"d";});});
-  return Object.keys(by).filter(function(k){return by[k]>=3&&/s$/.test(last[k.split("|")[0]]||"");}).slice(0,3).map(function(k){var p=k.split("|");
-    return {id:"swap:"+p[0],area:"train",from:p[0],to:p[1],say:fill(t("You choose {y} over {x}."),{y:exName(p[1]),x:exName(p[0])}),seen:fill(t("{n} times in the last twelve weeks."),{n:by[k]}),
+  var by={},done={},sw={};lifted(84).sort(function(a,b){return a.date<b.date?-1:1;}).forEach(function(s,i){(s.entries||[]).forEach(function(e){
+    if(!(e.sets||[]).length)return;done[e.name]=i;if(!e.swapFor||e.swapFor===e.name||e.swapWhy)return;
+    var o=by[e.swapFor]=by[e.swapFor]||{};o[e.name]=(o[e.name]||0)+1;sw[e.swapFor]=i;});});
+  return Object.keys(by).map(function(x){var y=Object.keys(by[x]).sort(function(a,b){return by[x][b]-by[x][a];})[0];return {x:x,y:y,n:by[x][y]};})
+    .filter(function(o){return o.n>=3&&!(done[o.x]>=sw[o.x])&&usableNow(o.y);}).slice(0,3).map(function(o){
+    return {id:"swap:"+o.x,area:"train",from:o.x,to:o.y,say:fill(t("You choose {y} over {x}."),{y:exName(o.y),x:exName(o.x)}),seen:fill(t("{n} times in the last twelve weeks."),{n:o.n}),
       use:t("Plans I build start from the one you choose.")};});}
+function usableNow(n){return !S.gear||!(exRec(n)||{}).e||(exRec(n)||{}).e==="Bodyweight"||S.gear.indexOf(exRec(n).e)>=0;}
 /* Whole days of food in six weeks, by weekday. */
 function eaten(r){var k=0,p=0,m={};Object.keys(r.meals||{}).forEach(function(q){((r.meals[q]&&r.meals[q].items)||[]).forEach(function(i){k+=num(i.kcal);p+=num(i.p);m[q]=(m[q]||0)+num(i.p);});});return {k:k,p:p,m:m,n:Object.keys(m).length};}
-function foodDays(n){var out=[];for(var i=1;i<=n;i++){var d=addDays(today(),-i),e=eaten((S.days||{})[d]||{});if(e.n>=2&&e.k>=900){e.d=d;out.push(e);}}return out;}
+/* A day with a meal missing says nothing of how much they eat: two meals, and three fifths of the target. */
+function foodDays(n){var out=[],lo=Math.max(900,num((S.goals||{}).kcal)*.6);for(var i=1;i<=n;i++){var d=addDays(today(),-i),e=eaten((S.days||{})[d]||{});if(e.n>=2&&e.k>=lo){e.d=d;out.push(e);}}return out;}
 /* One or two weekdays that eat well over the others: four of each at least, 18% and 300 kcal more. */
 function bigDayTrait(l){
   var g=num((S.goals||{}).kcal);if(l.length<20||!g)return null;
   var by={};l.forEach(function(x){var w=wdOf(x.d);(by[w]=by[w]||[]).push(x.k);});
   var big=Object.keys(by).filter(function(w){if(by[w].length<4)return false;var rest=[];l.forEach(function(x){if(wdOf(x.d)!==+w)rest.push(x.k);});var a=mean(by[w]),b=mean(rest);
+    /* As many meals logged on it as on the others, or it is the log that is bigger, not the day. */
+    var mc=function(on){return mean(l.filter(function(x){return (wdOf(x.d)===+w)===on;}).map(function(x){return x.n;}));};if(mc(true)>mc(false)+.4)return false;
     return a>=b*1.18&&a-b>=300&&by[w].filter(function(k){return k>b*1.05;}).length>=by[w].length*.75;}).map(Number);
   if(!big.length||big.length>2)return null;
   var up=mean(l.filter(function(x){return big.indexOf(wdOf(x.d))>=0;}).map(function(x){return x.k;})),lo=mean(l.filter(function(x){return big.indexOf(wdOf(x.d))<0;}).map(function(x){return x.k;}));
@@ -62,7 +72,7 @@ function bigDayTrait(l){
 /* The meal that brings the least protein, when the day comes up short of it. */
 function thinMealTrait(l){
   var g=num((S.goals||{}).p),x=l.slice(0,28);if(x.length<10||!g||mean(x.map(function(d){return d.p;}))>=g*.85)return null;
-  var by={};x.forEach(function(d){Object.keys(d.m).forEach(function(q){(by[q]=by[q]||[]).push(d.m[q]);});});
+  var by={};x=x.filter(function(d){return d.p<g*.85;});x.forEach(function(d){Object.keys(d.m).forEach(function(q){(by[q]=by[q]||[]).push(d.m[q]);});});
   var q=Object.keys(by).filter(function(k){return !/snack/i.test(k)&&by[k].length>=8&&mean(by[k])<15;}).sort(function(a,b){return mean(by[a])-mean(by[b]);})[0];
   return q?{id:"thinmeal",area:"food",meal:q,p:Math.round(mean(by[q])),say:fill(t("Your {m} has little protein: about {p} g."),{m:t(q).toLowerCase(),p:Math.round(mean(by[q]))}),
     seen:fill(t("{n} of them in the last four weeks, on days that ended under your protein."),{n:by[q].length}),use:t("When you are short of protein, that is the meal I start with.")}:null;}
@@ -78,20 +88,23 @@ function sleepTrait(){
   var df=mean(A)-mean(B),sd=Math.sqrt(mean(A.map(function(x){return Math.pow(x-mean(A),2);}))/A.length+mean(B.map(function(x){return Math.pow(x-mean(B),2);}))/B.length);
   if(df<=-.02&&df<=-2*sd)return {id:"sleepfx",area:"train",pct:Math.round(-df*100),say:fill(t("After a short night you lift about {n}% less."),{n:Math.round(-df*100)}),
     seen:fill(t("{a} workouts after short nights, against {b} after good ones."),{a:A.length,b:B.length}),use:t("I count your sleep for more when I look for a reason.")};
-  if(Math.abs(df)<.01&&sd<.01)return {id:"sleepfx",area:"train",pct:0,say:t("One short night does not change what you lift."),
-    seen:fill(t("{a} workouts after short nights, against {b} after good ones."),{a:A.length,b:B.length}),use:t("I count your sleep for less when I look for a reason.")};
   return null;}
-/* Advice always put off: three times or more, never once taken. Said later, and never when it is
-   about their safety (js/engine/head.js). */
-var KIND={food:"what to eat",train:"changing your training",cardio:"cardio",log:"logging more"};
+/* Advice always put off: three times or more in ninety days, and not once taken. Said later in the
+   queue; what is about their safety is neither counted nor moved (SAFE, js/engine/head.js later). */
+var KIND={food:"what to eat",train:"changing your training",cardio:"cardio",log:"logging more"},SAFE=/^(fast-loss|kcal-steep|no-cut|goal-reached|deficit-volume|meals-not|pain|sleep-short|preg-|birth-|why-)/;
+function fresh(l){var now=today();return (l||[]).filter(function(d){return gap(d,now)<=90;});}
 function adviceTraits(){
-  var a=S.advice||{};return Object.keys(a).filter(function(k){return a[k].n>=3&&!a[k].y&&KIND[k];}).map(function(k){
-    return {id:"advice:"+k,area:"coach",kind:k,say:fill(t("You usually pass on advice about {k}."),{k:t(KIND[k])}),seen:fill(t("Put off {n} times, never taken."),{n:a[k].n}),use:t("I say it less often, and never leave out what matters for your safety.")};});}
-/* Counted as it happens (js/ui/handlers/coach.js): y taken, n put off. */
-function kindOfAdvice(id,area){return /^cardio/.test(id)?"cardio":/gap$|^weigh|^food-gap/.test(id)?"log":area==="food"?"food":"train";}
-function heard(id,area,yes){var k=kindOfAdvice(id,area),o=S.advice=S.advice||{},x=o[k]=o[k]||{y:0,n:0};if(yes)x.y++;else x.n++;}
+  var a=S.advice||{};return Object.keys(a).filter(function(k){return KIND[k]&&fresh(a[k].n).length>=3&&!fresh(a[k].y).length;}).map(function(k){
+    return {id:"advice:"+k,area:"coach",kind:k,say:fill(t("You usually pass on advice about {k}."),{k:t(KIND[k])}),seen:fill(t("Put off {n} times, never taken."),{n:fresh(a[k].n).length}),use:t("I say it less often, and never leave out what matters for your safety.")};});}
+function kindOfAdvice(id,area){return SAFE.test(id)?"":/^cardio/.test(id)?"cardio":/^(food|weigh)-gap$/.test(id)?"log":area==="food"?"food":"train";}
+/* Counted as it happens (js/ui/handlers/coach.js): the days it was taken (y) and put off (n). Gives back
+   what takes it out again, for an Undo. */
+function heard(id,area,yes){var k=kindOfAdvice(id,area);if(!k)return function(){};
+  var o=S.advice=S.advice||{},x=o[k]=o[k]||{y:[],n:[]},f=yes?"y":"n";x[f]=fresh(x[f]).concat([today()]).slice(-20);
+  return function(){var z=((S.advice||{})[k]||{})[f];if(z)z.pop();};}
 
-function off(id){var d=(S.unlearn||{})[id];return !!d&&gap(d,today())<=90;}
+/* Half a year: longer than any pattern looks back, so one that returns was seen again since. */
+function off(id){var d=(S.unlearn||{})[id];return !!d&&gap(d,today())<=180;}
 function unlearn(id){S.unlearn=Object.assign({},S.unlearn);S.unlearn[id]=today();}
 var M={k:null,v:[]};
 function learned(){

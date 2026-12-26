@@ -110,7 +110,6 @@ function sleepFacts(out){
   /* What a short night does to this person, not to people (engine/learn.js). */
   var fx=trait("sleepfx"),low=out.filter(function(f){return /^sleep-(low|said)$/.test(f.id);})[0];
   if(fx&&low&&fx.pct>0)out.push({id:"sleep-you",src:"pattern",say:fx.say,w:{sleep:1.2}});
-  else if(fx&&low&&!fx.pct)low.w.sleep-=1.4;
   if((S.profile||{}).stress==="high"&&S.profile.stressAt&&gap(S.profile.stressAt,today())<=KEEP)out.push({id:"stress",src:"stress",say:t("You said this is a stressful time."),w:{stress:2.2,sleep:.4,fatigue:.5}});}
 /* Eating against what is burned: from the log, and apart from it, from the scale. */
 function fuelFacts(out){

@@ -3283,6 +3283,16 @@ await test("An exercise's page (4.39, owner 26 Dec): its name stays in the bar a
   const sc=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),t=b.querySelector(".exd-t");b.scrollTop=500;await new Promise(r=>setTimeout(r,200));const r=t.getBoundingClientRect(),h=b.querySelector(".sheethead"),e=document.elementFromPoint(r.left+5,r.top+r.height/2);return [r.top>=b.getBoundingClientRect().top,h.contains(e),getComputedStyle(h).backgroundColor!=="rgba(0, 0, 0, 0)"];});
   eq(sc,[true,true,true],"scrolled: the name still there, nothing showing through it");
 });
+await test("It learns the person (4.41, owner 26 Dec): real training days show in What the coach remembers with where they were seen; Not true takes the line off and the plan stops using it",async page=>{
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,D=n=>new Date(Date.now()-n*864e5);S.prefs.lang="en";S.profile.wd=[];S.profile.days=3;S.sessions=[];S.unlearn={};
+    for(let n=55;n>=1;n--)if([2,4,6].includes(D(n).getUTCDay()||7))S.sessions.push({id:"l"+n,date:D(n).toISOString().slice(0,10),dayName:"x",entries:[{name:"Barbell Squat",muscle:"Quads",sets:[{w:80,r:8}]}]});
+    (await import("/js/ui/actions.js")).openSheet("coachmem",{});});await pause(page,500);
+  const row=()=>page.$$eval('[data-memrow="learn|days"]',a=>a.map(e=>e.innerText));const r=await row();
+  eq([r.length,/Tuesday, Thursday, Saturday/.test(r[0]||""),/workouts in the last/.test(r[0]||"")],[1,true,true],"seen, with where: "+r);
+  const days=()=>page.evaluate(async()=>(await import("/js/engine/plan.js")).weekdaysOf((await import("/js/state.js")).S.profile));
+  eq(await days(),[2,4,6],"a new plan uses them");await page.tap('[data-memdel="learn|days"]');await pause(page,300);
+  eq([(await row()).length,(await days()).join()==="2,4,6"],[0,false],"not true: gone from both");
+});
 await test("The coach reasons (4.40, owner 26 Dec): stopped lifts and short nights in the log become one card with the facts it came from; That's not it and Undo; asked in the chat, the same; can I do this one, for this body",async page=>{
   const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   await page.evaluate(async iso0=>{const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js"),F=await import("/js/engine/formulas.js"),R=await import("/js/ui/render.js");

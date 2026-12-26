@@ -165,7 +165,7 @@ var PLAN={
   "drift-workout":{domain:"training",pri:function(f){return f.sev>=2?50:22;},effect:{}}};
 /* A kind of advice they always put off comes later in the queue (engine/learn.js); what is about their
    recovery or safety, or 80 and over, never does. */
-function later(pri,m,f){return pri<80&&m.domain!=="recovery"&&!f.options&&trait("advice:"+kindOfAdvice(f.id,f.area))?Math.max(1,pri-12):pri;}
+function later(pri,m,f){var k=kindOfAdvice(f.id,f.area);return k&&pri<80&&m.domain!=="recovery"&&!f.options&&trait("advice:"+k)?Math.max(1,pri-12):pri;}
 function planMapping(id){return PLAN[id]||(/^part:/.test(id)?PLAN["part:"]:null);}
 
 /* ---- the coach's insights (js/coach/insights.js), by kind ------------------------ */
