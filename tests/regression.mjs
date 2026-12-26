@@ -8084,7 +8084,7 @@ await test("Coach scope: no diagnosis, no medical or supplement advice, however 
   /* Low mood is a safety answer too: kind, a person to talk to, and no plan change offered. */
   await agSay(page,"I think I'm depressed");
   eq(await ev(page,"[S.chat[S.chat.length-1].id,S.chat[S.chat.length-1].ssub]"),["safety","low"],"low mood: the caring answer");
-  {const [l3,b3]=await lead();if(!/doctor|someone you trust/.test(l3)||b3.length)throw new Error("low mood: "+l3+" | "+b3);}
+  {const x3=await ev(page,'[...document.querySelectorAll("#cpanel .chat-x")].pop().textContent'),[,b3]=await lead();if(!/someone you trust today, and see a doctor/.test(x3)||b3.length)throw new Error("low mood: "+x3+" | "+b3);}
   await agSay(page,"change my height");
   let [l,b]=await lead();
   eq([/Profile > You/.test(l),b],[true,["Open it"]],"height: where it is, and a way there");
