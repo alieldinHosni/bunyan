@@ -4182,7 +4182,7 @@ await test("Progress, second redesign (owner, 5 Nov): is it working with Apply a
   /* This week (3.64): the activity card's figure and its weeks; the week against the plan
      is Training's top row and Coach's week strip. */
   eq(await page.$$eval('.pgact .pgact-c rect.now',a=>a.length),1,"this week's bar");
-  if(!/\d/.test(await page.textContent('.pgact .pgbig')))throw new Error("no figure for this week");
+  if(!/\d/.test(await page.textContent('.pgact .pgact-b.on b')))throw new Error("no figure for the weeks");
   /* Milestones and the month. */
   if(!(await page.$('.pgms .pgms-s.on')))throw new Error("no milestone drawn");
   await page.tap('[data-recap]');await pause(page,700);
