@@ -82,8 +82,10 @@ await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration(
 eq(await ver(p),N,"a new release waits while the app is open");
 /* A release newer still, as if it were downloading. */
 await p.evaluate(async n=>{await (await caches.open("bunyan-v"+n)).put("/js/util.js",new Response("x"));},N+9);
-p=await reopenTo(N+2);eq(await ver(p),N+2,"it opens when the app is opened again");await p.waitForTimeout(500);
-const ks=await caches_(p);eq(ks.includes("bunyan-v"+(N+9)),true,"a newer release still downloading keeps its files");
+p=await reopenTo(N+2);eq(await ver(p),N+2,"it opens when the app is opened again");
+/* The old files go once the new release has taken over, which a busy machine can take seconds over: waited for, up to ten. */
+let ks=await caches_(p);for(let i=0;i<40&&ks.includes("bunyan-v"+N);i++){await p.waitForTimeout(250);ks=await caches_(p);}
+eq(ks.includes("bunyan-v"+(N+9)),true,"a newer release still downloading keeps its files");
 eq([ks.includes("bunyan-v"+N),ks.includes("bunyan-v"+(N+2)),ks.includes("bunyan-media")],[false,true,true],"the old release is gone, the pictures are not");
 eq(await kept(p),[1,2222,["Pushups"]],"the person's data is as it was");
 
