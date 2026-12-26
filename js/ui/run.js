@@ -21,10 +21,10 @@
    was a choice of activity is a run. */
 import {stageFor, zonesFor} from "../engine/zones.js";
 import {t} from "../i18n/dict.js";
-import {addFix, isStanding, kmMarks, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routePath, routeXY, speedNow, speedOf, splitsOf, thin} from "../engine/run.js";
+import {addFix, isStanding, kmMarks, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routeFit, routePath, routeXY, speedNow, speedOf, splitsOf, thin} from "../engine/run.js";
 import {actIcon, actInfo, outdoorOf} from "../data/activities.js";
 import {outdoorName} from "../i18n/exnames.js";
-import {mapSeed} from "./runmap.js";
+import {streets} from "./streetmap.js";
 import {lastWeight} from "../engine/formulas.js";
 import {S, saveDB} from "../state.js";
 import {esc, fmtN, today} from "../util.js";
@@ -100,7 +100,7 @@ function finishRun(render){
   if(!S.active)return;
   if(m>=50){
     S.active.entries[0].sets.push({w:0,r:0,min:mins,km:Math.round(m/10)/100,rpe:6,kcal:outdoorKcal(act,m,ms,lastWeight(),true),
-      gps:1,map:mapSeed(r),route:thin(r.pts,120).map(function(p){return [p[0],p[1]];})});
+      gps:1,route:thin(r.pts,120).map(function(p){return [p[0],p[1]];})});
     finishSession();}
   else{V.draft.min=mins;V.draft.km=0;saveDB();render();
     toast(t("No distance from the GPS. Type it in, then log it."));}}
@@ -129,7 +129,7 @@ function statusOf(r,now){
 function vRun(){
   var r=S.run,o=cfg(r),act=actOf(r),going=r.since!=null,now=Date.now(),ms=movingMs(r,now),spd=o.read==="speed",st=statusOf(r,now);
   var fig=function(id,v,w){return '<div class="run-c"><b class="num" id="'+id+'" dir="ltr">'+v+'</b><span>'+esc(t(w))+'</span></div>';};
-  return '<div class="run'+(going?'':' paused')+(r.pts.length>1?' has':'')+'" data-act="'+esc(act)+'">'
+  return '<div class="run'+(going?'':' paused')+(r.pts.length?' has':'')+'" data-act="'+esc(act)+'">'
    +'<div class="run-top"><button class="run-x" data-run="leave" aria-label="'+esc(t("End or leave"))+'">'
    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
    +'<h1 class="run-h">'+esc(outdoorName(act,true))+'</h1>'
@@ -164,7 +164,7 @@ function mss(ms){var s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3
    start ringed, where you are now a dot with a ring that breathes. */
 function mapSvg(r){
   var d=routePath(r.pts,W,H,PAD),ends=endsOf(r.pts);
-  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet"><g class="sm" id="runMap"></g>'
    +'<path class="rt-glow" id="runRouteG" d="'+d+'"/><path class="rt" id="runRoute" d="'+d+'"/>'
    +'<g id="runKm">'+kmSvg(r.pts)+'</g>'
    +'<circle class="st" id="runStart" r="6" cx="'+(ends?ends[0]:-20)+'" cy="'+(ends?ends[1]:-20)+'"/>'
@@ -174,7 +174,9 @@ function kmSvg(pts){
   return kmMarks(pts,W,H,PAD).map(function(m){
     return '<g class="km" transform="translate('+m.x+' '+m.y+')"><circle r="8.5"/><text dy="3.2">'+m.km+'</text></g>';}).join("");}
 function endsOf(pts){
-  var xy=routeXY(pts,W,H,PAD);if(xy.length<2)return null;
+  if(!pts.length)return null;
+  if(pts.length===1){var q=routeFit(pts,W,H,PAD).at(pts[0][0],pts[0][1]);return [q[0],q[1],q[0],q[1]];}
+  var xy=routeXY(pts,W,H,PAD);
   return [xy[0][0],xy[0][1],xy[xy.length-1][0],xy[xy.length-1][1]];}
 
 function clock(ms){
@@ -195,11 +197,16 @@ function paintRoute(){
   var r=S.run;if(!r)return;
   var d=routePath(r.pts,W,H,PAD),e=endsOf(r.pts);
   ["runRoute","runRouteG"].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute("d",d);});
+  paintMap();
   var km=document.getElementById("runKm");if(km)km.innerHTML=kmSvg(r.pts);
   if(!e)return;
   var scr=document.querySelector(".run");if(scr)scr.classList.add("has");
   [["runStart",0,1],["runNow",2,3],["runNowR",2,3]].forEach(function(x){
     var el=document.getElementById(x[0]);if(el){el.setAttribute("cx",e[x[1]]);el.setAttribute("cy",e[x[2]]);}});}
+/* The streets under it (js/ui/streetmap.js), after the screen is drawn and as the route grows. */
+function paintMap(){
+  var r=S.run,g=document.getElementById("runMap");if(!r||!g)return;
+  streets(g,r.pts,W,H,PAD,.55).then(function(on){var e=g.closest(".run");if(e&&on)e.classList.add("mapped");});}
 function paintGps(){
   var el=document.getElementById("runGps");if(!el||!S.run)return;
   el.className="run-gps "+(S.run.gps||"wait");el.innerHTML=gpsHtml(S.run);}
