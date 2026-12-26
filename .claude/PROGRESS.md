@@ -1,3 +1,11 @@
+# BUNYAN 4.46 — the rest day, and the last food photos — 26 December 2026
+
+The owner, of the rest day on Training: "Rest day could be redisgned?".
+- It wears the same card as a day to train: a photo, "Rest day", what is next, Change under it. Six photos by ChatGPT
+  (img/days/rest-1..6), one a day in turn (views/train.js restPic); the chat's "What do I train today?" row shows it too.
+- 126 more foods have their photo (#313 to `1bd6f04`), each looked at against its name. One of the 853 is left:
+  protein pudding.
+
 # BUNYAN 4.45 — the chat window, redesigned — 26 December 2026
 
 The owner, of the floating chat: "How can u enhance the design of this to match the spirit if the app now".
