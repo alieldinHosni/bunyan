@@ -11,12 +11,12 @@ import {usesFood} from "./feat.js";
 import {addProgram, makeProgram, S, saveDB, split} from "../state.js";
 import {num, uid} from "../util.js";
 import {t} from "../i18n/dict.js";
-import {dayGoals, goalOf, GOALS, goalsOf, trainOf} from "../data/goals.js";
+import {dayGoals, goalOf, GOALS, goalsOf, trainOf, isPreg, pregLate} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, weeklySets} from "./volume.js";
 import {ceilingFor, recoverOf, statusOf} from "../coach/landmarks.js";
 import {rebase} from "./drift.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
-import {fitDose, rulesFor} from "./conditions.js";
+import {birthStage, fitDose, gentle, pelvicDaily, rulesFor} from "./conditions.js";
 
 /* ============================================================ plan engine */
 /* sets and rest are [compound, isolation]. Compounds always get more of both. */
@@ -183,6 +183,15 @@ AVOID.shoulder={test:function(n){
 var FLOOR_ON=/-SMR|Child's Pose|Ball Leg Curl|Bench Press|Lying|Floor Press|Crunch|Sit-Up|Leg Raise|Bridge|Hip Thrust|Skull|Pullover|Dead Bug|Flye|Decline|Prone|Plank|Push-?Up|Superman|Hyperextension|Back Extension|Mountain Climber|Supine|Handstand/i,
     FLOOR_OFF=/Incline|Seated|Standing|Hanging|Kneeling|Cable|Machine|Captain|Vertical|Wall|Back Flyes - With Bands|Reverse Flyes|Front Leg Raises|Rear Leg Raises|Side Leg Raises|Gorilla|Sled/i;
 AVOID.floor={test:function(n){return FLOOR_ON.test(n)&&(!FLOOR_OFF.test(n)||/Decline|Handstand/i.test(n));}};
+/* What pushes on the stomach wall and the pelvic floor in the first months after a birth
+   (js/knowledge/conditions.js POSTPARTUM.firstWeeks: sit-ups, planks, straining). A press-up
+   against a wall or a bench is not held on the stomach the way one on the floor is. */
+AVOID.strain={test:function(n){return /wood ?chop|\bdips?\b|pull-?ups?\b|chin-?ups?\b|muscle.?up|hanging|hip lift|barbell (hip thrust|glute bridge)|nordic|twist|rotation(?!al)|sit-?up|crunch|plank|bridge.*side|side bridge|leg raise|knee raise|v-?up|jack ?knife|roll-?out|ab (wheel|roll)|hollow|l-sit|russian|bicycle|flutter|scissor|windshield|toe ?touch|heel touch|mountain climber|burpee|copenhagen|snatch|jerk|\bclean\b|good morning|atlas|tire|barbell (full |back |hack )?squat|barbell deadlift/i.test(n)
+  ||/deadlift/i.test(n)&&!/romanian|dumbbell|kettlebell|cable/i.test(n)
+  ||/push[- ]?up/i.test(n)&&!/incline|wall/i.test(n);}};
+/* Past the first 12 weeks of a pregnancy (js/knowledge/conditions.js after12Weeks): what the strain and
+   the floor lists leave, the machines that push the hips apart or together under load. */
+AVOID.preg={test:function(n){return /abductor|adductor|(ab|ad)duction/i.test(n)&&!/band|stretch/i.test(n)||/ball leg curl|slide curl/i.test(n);}};
 /* The lifts they said they won't do (S.skip: the assessment, the coach's "never suggest").
    A limit like the others (3.88, owner 22 Dec: "highly accurate … if the user doesn't want
    to do one of the exercises"), so whatever keeps off a sore spot keeps off these too:
@@ -190,7 +199,7 @@ AVOID.floor={test:function(n){return FLOOR_ON.test(n)&&(!FLOOR_OFF.test(n)||/Dec
 AVOID.skip={test:function(n){return (S.skip||[]).indexOf(n)>=0;}};
 /* What the plan works around: the sore spots they named, what a condition rules out, and
    the lifts they left out. */
-function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if((S.skip||[]).length)l.push("skip");return l;}
+function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");return l;}
 function avoids(name,limits){
   return (limits||[]).some(function(k){return AVOID[k]&&AVOID[k].test(name);});}
 function usable(name,gear){
@@ -744,7 +753,7 @@ function bringUp(plan,p,gear){
 /* Which way of choosing the exercises built it: 2 since they are chosen for the person (engine/
    build.js suit, 4.31). A week with no such note was built the old way. */
 var HOW=2;
-function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {how:HOW,status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
+function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {how:HOW,status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds).concat(birthStage(p)?["birth:"+birthStage(p)]:[]).concat(isPreg(p)?["preg:"+(gentle(p)?"wait":pregLate(p)?"late":"early")]:[]),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
   limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null};}
 /* gear: the equipment to build for, when not the saved one (engine/solve.js tries others). */
 function generatePlan(id,p0,gear){
@@ -760,13 +769,28 @@ function generatePlan(id,p0,gear){
      js/engine/cardio.js): the lifting is shaped to what is left. */
   var c=p.cardio,room=c&&c.mode==="after"?(num(p.mins)>=60?15:num(p.mins)>=45?10:0):0;
   plan.meta={goal:p.goal,goals2:goalsOf(p).slice(1),phase:G.label,swaps:shapePlan(plan,room?Object.assign({},p,{mins:num(p.mins)-room}):p,gear),setup:setupOf(p,gear)};
-  if(c&&c.mode&&c.mode!=="none")plan.meta.cardio=place(plan,Object.assign({},c,{min:num(c.min)||stepMin(p)}),cardioRoom(p));
+  /* After a birth and in pregnancy: the pelvic floor on every training day; the first weeks are
+     that and little else, whatever program was picked. */
+  var bs=gentle(p);
+  if(bs)plan.days.forEach(function(d,i){if(d.ex.length){d.name=t("Gentle start");delete d.goal;
+    d.ex=[["Slow Pelvic Floor Squeeze",1,10,10,30],["Quick Pelvic Floor Squeeze",1,10,10,30]].concat(bs==="preg"?[]:[["Lying Pelvic Tilt",2,10,10,45],["Heel Slide",2,8,10,45],["Butt Lift (Bridge)",2,8,10,60]])
+      .map(function(x){var e=exOfList(x[0],x[1],x[2],x[3]);e.rest=x[4];e.rir=4;return e;});}});
+  else if(pelvicDaily(p))plan.days.forEach(function(d){if(d.ex.length&&!d.ex.some(function(e){return /Pelvic Floor/.test(e.name);}))
+    d.ex.push.apply(d.ex,["Slow Pelvic Floor Squeeze","Quick Pelvic Floor Squeeze"].map(function(n){var e=exOfList(n,1,10,10);e.rest=30;e.rir=4;return e;}));});
+  if(c&&c.mode&&c.mode!=="none")plan.meta.cardio=place(plan,Object.assign({},c,{min:num(c.min)||stepMin(p)},softCardio(p,c)),cardioRoom(p));
   plan.days.forEach(function(d){d.ex.forEach(function(e){if(!e.id)e.id=uid();});});
   return plan;}
 /* The room a session has for cardio after its lifting, as the plan is trimmed to it. */
 function cardioRoom(p){return {mins:dayMinutes,budget:Math.max(25,(num(p.mins)||60)-8)+5,top:num(p.mins)||0};}
 /* Cardio put into a program already in use, or taken out, by the choice in the profile. */
-function placeCardio(sp,c){return place(sp,Object.assign({},c,{min:num(c&&c.min)||stepMin()}),cardioRoom(S.profile));}
+/* What is left for the heart while a birth, a pregnancy or a symptom rules the rest out: walking, unless
+   what they chose is itself safe for them. A list of what is allowed, not of what is not, so a sport
+   nobody thought of is never let through: contact, falls and landing are out in any pregnancy, and
+   the pool waits until the bleeding has stopped and the wound has closed. */
+function softCardio(p,c){var R=rulesFor(p),n=String((c||{}).name||"");if(!n||!R||!(R.birth&&R.noPlyo||pelvicDaily(p)&&R.noPlyo))return {};
+  var ok=gentle(p)?/^walk|treadmill walk/i:R.preg?/walk|swim|water|ellip|stationary|recumbent|yoga|stretch|pilates/i:/walk|swim|water|ellip|cycl|bike|spin|yoga|stretch|pilates|row/i;
+  return ok.test(n)?{}:{name:"Walking"};}
+function placeCardio(sp,c){return place(sp,Object.assign({},c,{min:num(c&&c.min)||stepMin()},softCardio(S.profile,c)),cardioRoom(S.profile));}
 function buildPlan(id){
   var plan=generatePlan(id);
   addProgram(plan,true);

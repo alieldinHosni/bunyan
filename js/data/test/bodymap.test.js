@@ -1,5 +1,18 @@
-import {bodySvg, classes, onMap, hasPart} from "../bodymap.js";
+import {bodySvg, classes, onMap, hasPart, figureIs, setFigure} from "../bodymap.js";
+import * as FEM from "../bodyfemale.js";
 import {partsOf} from "../parts.js";
+
+/* The female figure (4.38): every shape the male one has, every part a piece that exists. */
+async function runFemale(t){
+  const male=bodySvg({});await setFigure("f");setFigure("f");
+  t.eq(figureIs(),"f","a woman's figure is on");t.ok(bodySvg({})!==male&&!/NaN|undefined/.test(bodySvg({})),"and drawn");
+  const sh=l=>new Set(l.map(x=>x[0])),F=sh(FEM.FRONT),B=sh(FEM.BACK),lost=[];
+  ["Shoulders","Chest","Back","Biceps","Triceps","Glutes","Calves","Quads","Hamstrings","Forearms","Core","Adductors"].forEach(m=>{const c=classes({[m]:"p"});
+    Object.keys(c.f).forEach(k=>F.has(k)||lost.push(k));Object.keys(c.b).forEach(k=>B.has(k)||lost.push(k));
+    partsOf(m).forEach(p=>{const n=(bodySvg({[p.id]:"p"}).match(/ d=""/g)||[]).length,lit=/class="m( pt)? p"/.test(bodySvg({[p.id]:"p"}));if(n||!lit)lost.push(p.id);});});
+  t.eq(lost,[],"every muscle and every part has its pieces on it");
+  t.eq((bodySvg({"Core.pf":"p"}).match(/class="m pt p"/g)||[]).length,1,"the pelvic floor is one shape of its own");
+  setFigure("m");t.eq(bodySvg({}),male,"and back to the man's, as it was");}
 
 /* lib: the whole library, {name: {m, x}}, as the runner reads it. */
 function run(t,lib){
@@ -39,4 +52,4 @@ function run(t,lib){
   const paths=svg.match(/ d="[^"]*"/g)||[];
   t.ok(paths.length>30&&paths.every(d=>/^ d="M[-\d.]/.test(d)),"every shape is a path that starts with a move");
 }
-export {run};
+export {run, runFemale};

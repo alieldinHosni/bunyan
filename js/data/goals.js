@@ -26,6 +26,7 @@
    (recomposition, getting stronger), a share of maintenance, capped. They are starting
    points the plan check and the weekly review adjust from, and every one of them can
    be overridden. */
+import {today} from "../util.js";
 
 var GOALS={
   lose:     {label:"Lose fat",                 desc:"Lose fat and keep the muscle you have.",
@@ -102,7 +103,23 @@ function dayGoals(p,n){
 /* Who is never put on a cut (owner's plan audit, 26 Dec: "lose fat" gave a pregnant woman 1,760
    kcal and a 16-year-old 500 under): pregnancy and anyone still growing eat what they burn,
    whatever the goal says, and are sent to their doctor. The training goal is left as it is. */
-function noCut(p){p=p||{};var a=+p.age||0;return (a>0&&a<18)||(p.conds||[]).some(function(c){return /^pregnancy/.test(c);});}
+function noCut(p){p=p||{};var a=+p.age||0,b=birthDays(p);return (a>0&&a<18)||(p.conds||[]).some(function(c){return /^pregnancy/.test(c);})||b!=null&&b<84;}
+/* Days since the birth they told us of, within its first year; null for anyone else. Food is not
+   cut for the first twelve weeks: ours, to go with the training, which is not hard before then. */
+function birthDays(p){
+  var b=(p||{}).birth;if(!b||!b.at||((p.conds||[]).indexOf("postpartum")<0))return null;
+  var d=Math.round((Date.parse(today())-Date.parse(b.at))/864e5);return d>=0&&d<=365?d:null;}
+/* How far along a pregnancy is, in weeks, from its due date (40 weeks); null when they have not given
+   one. pregLate: past the first 12 weeks, by the date when there is one, else by what was ticked. */
+function pregWeeks(p){var d=((p||{}).preg||{}).due;return isPreg(p)&&d?Math.floor(40-(Date.parse(d)-Date.parse(today()))/6048e5):null;}
+function isPreg(p){return ((p||{}).conds||[]).some(function(c){return /^pregnancy/.test(c);});}
+function pregLate(p){var w=pregWeeks(p);return isPreg(p)&&(w!=null?w>12:p.conds.indexOf("pregnancy_late")>=0);}
+/* What making milk, or a pregnancy past its first months, adds to a day's energy, kcal: the
+   middle of the CDC's 330 to 400 for breastfeeding, half of it when only partly (our reading of
+   "varies with the extent"); the textbook's 300 in pregnancy (js/knowledge/conditions.js). */
+function energyExtra(p){
+  p=p||{};if(pregLate(p))return 300;
+  var f=birthDays(p)==null?"":p.birth.feed;return f==="full"?365:f==="part"?180:0;}
 /* The goal their food is worked out for. */
 function eatGoalOf(p){p=p||{};return noCut(p)&&goalOf(p.goal).kcal<0?"maintain":p.goal;}
 /* Protein, g per kg: the most any of the goals asks for. */
@@ -113,4 +130,4 @@ function trainOf(k){return TRAIN[goalOf(k).train]||TRAIN.hyp;}
 
 /* Each goal's icon (js/ui/glyphs.js), where a goal is a choice: the assessment, Profile. */
 var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
-export {GOAL_ICO, dayGoals, eatGoalOf, noCut, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
+export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};

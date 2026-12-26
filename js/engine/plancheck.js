@@ -18,6 +18,7 @@ import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {eatGoalOf, noCut, goalOf, goalsOf, proteinOf} from "../data/goals.js";
+import {gentle} from "./conditions.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
 import {allowed} from "./mealplan.js";
@@ -303,6 +304,8 @@ function pcKept(f){var dis=S.pcDismiss||{};return dis[f.id]===JSON.stringify(f.s
 function checkPlans(){
   var out=checkPlansAll().filter(function(x){return !pcKept(x);});
   out.sort(function(a,b){return b.sev-a.sev;});
+  /* The gentle weeks after a birth are not a plan short of sets, load or cardio. */
+  if(gentle(S.profile))out=out.filter(function(f){return !/^(vol-|int-|part:|surplus-low|deficit-volume|mob-none|cardio-|level-up)/.test(f.id);});
   return out;}
 
 /* The two training findings fixed in place (owner, 3 Nov: a button does what it says,

@@ -86,7 +86,7 @@ function run(t){
   t.eq([{mins:45,level:"new"},{mins:45,age:70},{mins:45,conds:["hypertension"]},{mins:60},{mins:45,goal:"strength"}].filter(function(o){return list(o).days.some(function(d){return d.ex.some(function(e){return e.grp;});});}).length,0,"none in the first year, with a health condition, at 65 and over, for strength, or with time enough");
   /* Nobody pregnant or still growing is put on a cut. */
   var W=[{date:"2026-12-01",weight:70}],eat=function(o){var q=Object.assign({sex:"f",age:28,height:168,weight:70,activity:1.4,conds:[]},o);return macroTargetsOf(q,W,null);};
-  t.eq([eat({goal:"lose",conds:["pregnancy_late"]}).kcal,eat({goal:"recomp",conds:["pregnancy_early"]}).kcal,eat({goal:"lose",age:16}).kcal],[eat({goal:"maintain"}).kcal,eat({goal:"maintain"}).kcal,eat({goal:"maintain",age:16}).kcal],"pregnant or under 18: what they burn, whatever the goal");
+  t.eq([eat({goal:"lose",conds:["pregnancy_late"]}).kcal,eat({goal:"recomp",conds:["pregnancy_early"]}).kcal,eat({goal:"lose",age:16}).kcal],[eat({goal:"maintain"}).kcal+300,eat({goal:"maintain"}).kcal,eat({goal:"maintain",age:16}).kcal],"pregnant or under 18: what they burn, whatever the goal; past the first months the book's 300 a day on top");
   t.ok(eat({goal:"lose"}).kcal<eat({goal:"maintain"}).kcal-300,"anyone else's cut is as it was");
   S.profile=keep.profile;S.gear=keep.gear;S.skip=keep.skip;
 }

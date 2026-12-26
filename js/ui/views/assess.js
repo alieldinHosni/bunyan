@@ -11,9 +11,9 @@
    it came from. */
 import {useOf} from "../../engine/feat.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
-import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
+import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
-import {bodySvg, bodyView, classes, shapeOwner} from "../../data/bodymap.js";
+import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
 import {partCandidates} from "../../engine/build.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
@@ -35,7 +35,7 @@ import {isActivity} from "../../data/activities.js";
 import {doseText} from "../dose.js";
 import {cal, glyph, goalArt, grow, job, mind} from "../glyphs.js";
 import {tabler} from "../../data/tabler.js";
-import {condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
+import {birthStage, condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
 import {FAULTS_ASK} from "../../engine/corrective.js";
 import {condCard} from "../dose.js";
 import {art, markArt} from "../art.js";
@@ -97,7 +97,12 @@ import {causeSays, solve} from "../../engine/solve.js";
 import {solutions} from "../solutions.js";
 import {plateSvg} from "../plate.js";
 import {foodPic} from "../../data/foodicons.js";
-var STEPS=["intro","use","sex","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
+/* A birth in the last year: its own few questions (js/engine/conditions.js birthStage). */
+function hadBaby(a){return a.sex==="f"&&(a.conds||[]).indexOf("postpartum")>=0;}
+/* Every woman is asked, on a screen of its own, early (owner, 26 Dec: "make sure the post pregnancy and
+   pelvic floor shows in the assessment when the user choose female … this is very crucial"). */
+var WOMEN=["pregnancy_early","pregnancy_late","postpartum","pelvic_symptoms"];
+var STEPS=["intro","use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
 var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
@@ -109,6 +114,9 @@ var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
 var TRAINQ=["goal2","level","lapse","week","mins","cardio","gear","gearx","focus","nolift","limits","sleep","stress"],
   FOODQ=["life","meals","diet","avoid","style","likes"];
 function shown(s,a){
+  if(s==="women")return !a.add&&a.sex==="f";
+  if(s==="preg")return !a.add&&a.sex==="f"&&isPreg(a);
+  if(/^birth/.test(s))return !a.add&&hadBaby(a)&&(s!=="birthrun"||/^(jump|ready)$/.test(birthStage(profileOf(a))||""));
   if(s==="gearx"&&!a.gx)return false;
   if(s==="xweek")return !a.add&&a.use==="food";
   if(TRAINQ.indexOf(s)>=0)return doesTrain(a);
@@ -117,7 +125,7 @@ function shown(s,a){
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
-var GROUP_OF={week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
+var GROUP_OF={women:["women","preg","birth","birthfeed","birthnow","birthrun"],birth:["birth","birthfeed","birthnow","birthrun"],week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
 function nextStep(a,dir){
   var i=a.step+dir;
   while(i>0&&i<STEPS.length-1&&!shown(STEPS[i],a))i+=dir;
@@ -135,12 +143,15 @@ var REGIONS=[["Upper body",["Chest","Back","Shoulders"]],["Arms",["Biceps","Tric
 var MUS={Chest:["f","upper","Pecs, the front of the chest"],Back:["b","upper","Lats, traps and the lower back"],Shoulders:["f","upper","The three delts"],
   Biceps:["f","upper","Front of the upper arm"],Triceps:["b","upper","Back of the upper arm"],Forearms:["f","upper","Wrists and grip"],
   Quads:["f","legs","Front of the thigh"],Hamstrings:["b","legs","Back of the thigh"],Glutes:["b","legs","Hips and seat"],
-  Adductors:["f","legs","Inside of the thigh"],Calves:["b","legs","Lower leg and shin"],Core:["f","upper","Abs and obliques"]};
+  Adductors:["f","legs","Inside of the thigh"],Calves:["b","legs","Lower leg and shin"],Core:["f","upper","Abs, obliques and the pelvic floor"]};
 function focusName(m){var x=FOCUS.filter(function(f){return f[0]===m;})[0];return x?(x[0]===x[1]?tm(m).trim():t(x[1])):m;}
 /* As many as wanted (owner, 19 Dec: "it allows me to add more than three muscles"): each is
    built to the top of the book's range for it (js/engine/build.js targets), and each day
    stays inside its time, so more picks cannot overload the week. */
 var FOCUS_MAX=12;
+var BSIGNS=[["leak","Leaking when you cough, laugh or move"],["heavy","Heaviness or a dragging feeling below"],["pain","Pain in the pelvis, scar or stomach"],["dome","A ridge or bulge down the middle of the stomach"]];
+/* js/knowledge/conditions.js POSTPARTUM.impact.checks, in its order. */
+var BCHECKS=[["walk","Walk for 30 minutes"],["bal","Balance on one leg, 10 seconds each"],["sq","10 single-leg squats, each side"],["jog","Jog on the spot for 1 minute"],["bound","10 forward bounds"],["hop","10 hops on the spot, each leg"]];
 /* A muscle whose parts stack, listed as they sit on the body. */
 var PORDER={Chest:["upper","mid","lower"],Calves:["standing","seated","tib"]};
 var NOLIFT=["Barbell Squat","Barbell Deadlift","Barbell Bench Press - Medium Grip","Standing Military Press",
@@ -150,7 +161,7 @@ function draftFrom(){
   var p=S.profile||{},pr=S.prefs||{};
   return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
     weight:lastWeight()||num(p.weight)||"",goal:GOALS[p.goal]?p.goal:"lose",level:LEVELS[p.level]?p.level:"some",
-    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
+    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
     nolift:(S.skip||[]).slice(),split:null,done:false};}
@@ -163,7 +174,7 @@ function cardioOf(a){var was=(S.profile||{}).cardio||{};
 function profileOf(a){
   return {sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,
     days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),cardio:cardioOf(a),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
-    health:(a.health||[]).slice(),lapse:a.lapse||"steady",back:a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||!/^pregnancy/.test(c);}),sleep:num(a.sleep),stress:a.stress||"normal",
+    health:(a.health||[]).slice(),lapse:a.lapse||"steady",back:a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||WOMEN.indexOf(c)<0;}),preg:a.sex==="f"&&isPreg(a)?{due:(a.preg||{}).due||"",ok:(a.preg||{}).ok==null?0:+a.preg.ok,asked:today()}:null,birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
     wd:(a.wd||[]).length>=2?a.wd.map(Number).sort(function(x,y){return x-y;}):[],focus:(a.focus||[]).slice(),
@@ -411,7 +422,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["use","sex","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 /* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
    question, over the name of its part; Next sets the next one down, Back lifts it off. */
@@ -580,14 +591,18 @@ function body(a){
        a muscle on the body is a tap too. A chip is on when the muscle or any part of it is
        picked; tapped then, the muscle and its parts come off. */
     /* Full body lights the whole figure (owner, 20 Dec); otherwise the picks, parts as their muscle. */
-    var flit={};if(fo.length)fo.forEach(function(id){flit[id]="p";});else FOCUS.forEach(function(x){flit[x[0]]="p";});
-    var fm=FOCUS.map(function(x){return x[0];}),tp=function(side){return function(sh){var m=shapeOwner(sh,side,fm);return m?'data-asm="focus|'+m+'"':"";};};
+    var flit={};if(fo.length)fo.forEach(function(id){flit[id]="p";});else FOCUS.forEach(function(x){flit[x[0]]="p";flit["Core.pf"]="p";});
+    var fm=FOCUS.map(function(x){return x[0];}),tp=function(side){return function(sh){if(sh==="pelvic")return 'data-asm="focus|Core.pf"';var m=shapeOwner(sh,side,fm);return m?'data-asm="focus|'+m+'"':"";};};
     h+='<div class="asfchips" aria-live="polite">'
      +'<button class="aschip'+(fo.length?'':' on')+'" data-asnone="focus" aria-pressed="'+!fo.length+'">'+esc(t("Full body"))+'</button>'
      +FOCUS.map(function(x){var on=picked.indexOf(x[0])>=0;
-        return '<button class="aschip'+(on?' on':'')+'" data-asfm="'+x[0]+'" aria-pressed="'+on+'">'+esc(focusName(x[0]))+'</button>';}).join("")+'</div>';
+        /* A woman's pelvic floor has its own, after Core (owner, 26 Dec); Core is then the rest of it. */
+        if(x[0]==="Core"&&a.sex==="f")on=fo.some(function(f){return /^Core/.test(f)&&f!=="Core.pf";});
+        return '<button class="aschip'+(on?' on':'')+'" data-asfm="'+x[0]+'" aria-pressed="'+on+'">'+esc(focusName(x[0]))+'</button>';}).join("")
+     +(a.sex==="f"?(function(on){return '<button class="aschip'+(on?' on':'')+'" data-asm="focus|Core.pf" aria-pressed="'+on+'">'+esc(t("Pelvic floor"))+'</button>';})(fo.indexOf("Core.pf")>=0):'')+'</div>';
     h+='<div class="asfbody">'+bodySvg(flit,"","asfig",tp("f"),tp("b"))
-     +'<div class="asfbody-k" aria-hidden="true"><span>'+esc(t("Front side"))+'</span><span>'+esc(t("Back side"))+'</span></div></div>';
+     +'<div class="asfbody-k" aria-hidden="true"><span>'+esc(t("Front side"))+'</span><span>'+esc(t("Back side"))+'</span></div>'
+     +(fo.indexOf("Core.pf")>=0?'<div class="asfpelv">'+pelvisSvg(esc(t("Pelvic floor")))+'<p>'+esc(t("A sling of muscle inside the pelvis, from the pubic bone to the tailbone."))+'</p></div>':'')+'</div>';
     var parted=fo.some(function(id){return id.indexOf(".")>0;});
     h+='<details class="asparts-d"'+(a.fparts!=null?(a.fparts?' open':''):(parted?' open':''))+'><summary class="as-l">'+esc(t("Parts of a muscle"))+'<span class="ico ico-chev asfm-c" aria-hidden="true"></span></summary>';
     /* Each muscle a row with its own picture (js/data/bodymap.js, framed on its side and
@@ -662,7 +677,7 @@ function body(a){
     /* Which condition, so the plan can follow the book's guidelines for it (engine/
        conditions.js), not only stay easy. */
     h+=lbl(t("Conditions a doctor told you about"))
-     +mlist("conds",CONDS_ASK.filter(function(x){return a.sex==="f"||!/^pregnancy/.test(x[0]);}),a.conds||[],COND_SHORT);
+     +mlist("conds",CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])<0;}),a.conds||[],COND_SHORT);
     var cl=condLines(rulesFor(profileOf(a)),profileOf(a));
     if(cl.length&&doesTrain(a))h+='<p class="as-note">'+esc(t("Your plan follows the training guidelines for these. Your doctor's advice comes first."))+'</p>';}
   else if(s==="meals"){
@@ -682,6 +697,27 @@ function body(a){
     h+=AVOID_OPTS.map(function(g){return '<div class="as-l">'+esc(t(g[0]))+'</div>'+mlist("avoid",g[1],a.avoid||[]);}).join("")
      /* What the rules rest on, said where an allergy is ticked (3.88). */
      +'<p class="as-note">'+esc(t("Goes by how each dish is usually made. With an allergy, check the label or the recipe."))+'</p>';}
+  else if(s==="women"){
+    var wc=a.conds||[],pfOn=(a.focus||[]).indexOf("Core.pf")>=0,none=!pfOn&&!wc.some(function(c){return WOMEN.indexOf(c)>=0;});
+    h+=q(t("Any of these for you?"),t("Your training and food are built around it."),1);
+    h+='<div class="aslist" role="group"><button class="asrow'+(none?' on':'')+'" data-asnone="women" aria-pressed="'+none+'"><span>'+esc(t("None of these"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>'
+     +CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])>=0&&x[0]!=="pregnancy_late";}).map(function(x){var pg=x[0]==="pregnancy_early",on=pg?isPreg(a):wc.indexOf(x[0])>=0;if(pg)x=[wc.indexOf("pregnancy_late")>=0?"pregnancy_late":x[0],"I'm pregnant"];
+        return '<button class="asrow'+(on?' on':'')+'" data-asm="conds|'+x[0]+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")
+     +(doesTrain(a)?'<button class="asrow'+(pfOn?' on':'')+'" data-asm="focus|Core.pf" aria-pressed="'+pfOn+'"><span>'+esc(t("I want to train my pelvic floor"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>':'')+'</div>';
+    if(wc.some(function(c){return WOMEN.indexOf(c)>=0;}))h+='<p class="as-note as-warnl">'+esc(t("Your doctor's or midwife's advice comes first. Stop and call them if you bleed, feel dizzy, or have pain in your chest, stomach or calf."))+'</p>';}
+  else if(s==="preg"||/^birth/.test(s)){
+    var bb=(s==="preg"?a.preg:a.birth)||{},bch=function(k,l){return '<div class="aschips" role="radiogroup">'+l.map(function(x){return '<button class="aschip'+(String(bb[k])===String(x[0])?' on':'')+'" role="radio" aria-checked="'+(String(bb[k])===String(x[0]))+'" data-asb="'+k+'|'+x[0]+(s==="preg"?'|preg':'')+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div>';};
+    if(s==="preg")h+=q(t("About your pregnancy"))+lbl(t("When is your baby due?"))+'<input id="as_due" class="affield as-date" type="date" aria-label="'+esc(t("When is your baby due?"))+'" min="'+today()+'" value="'+esc(bb.due||"")+'">'
+     +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>'
+     +lbl(t("Has your doctor or midwife said you can train?"))+bch("ok",[["1","Yes"],["0","Not yet"]])
+     +'<p class="as-note">'+esc(t("Not yet, too, if you have bleeding, a low placenta, high blood pressure, a stitch in the cervix, or early labour now or before."))+'</p>';
+    else if(s==="birth")h+=q(t("About the birth"))+lbl(t("When was it?"))+'<input id="as_birth" class="affield as-date" type="date" aria-label="'+esc(t("When was it?"))+'" max="'+today()+'" value="'+esc(bb.at||"")+'">'
+     +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>'
+     +lbl(t("How was it?"))+bch("how",[["v","Vaginal birth"],["c","Caesarean"]]);
+    else if(s==="birthfeed")h+=q(t("Feeding and your check-up"))+lbl(t("Are you breastfeeding?"))+bch("feed",[["full","Yes"],["part","Partly"],["no","No"]])
+     +lbl(t("Has your doctor or midwife said you can train?"))+bch("ok",[["1","Yes"],["0","Not yet"]]);
+    else if(s==="birthnow")h+=q(t("Any of these now?"),t("They change what is safe for you."))+mlist("bsigns",BSIGNS,a.bsigns||[],null,"None of these");
+    else h+=q(t("Ready to run or jump?"),t("Tick what you can do with no leaking, heaviness or pain."))+mlist("bchecks",BCHECKS,a.bchecks||[]);}
   else if(s==="style"){
     /* Several kitchens at once (owner, 19 Dec), or a mix of all of them. */
     h+=q(t("Which food do you like?"),t("Pick one or more. The meal plan uses it first."),1);

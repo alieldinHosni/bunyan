@@ -65,7 +65,32 @@ var OVERVIEW={src:"1.3",
 var INTRO={src:"23.1", rule:"chapters before this assume apparently healthy adults; this chapter is a brief overview — further resources exist"};
 
 /* Populations defined by age or life stage. */
+/* The first year after a birth, and the pelvic floor (owner, 26 Dec: "add these to help them, and also
+   the post pregnancy training and the muscles needed"). The textbook gives this a few lines
+   (pregnancy.postpartum below); the figures here are from public health guidance, read in
+   December 2026 and restructured, each with where it is from. */
+var POSTPARTUM={id:"postpartum", src:"23.6 and the guidance named on each line",
+  sources:{acog:"ACOG, Exercise After Pregnancy (FAQ); Committee Opinion 804", csep:"2025 Canadian guideline for the first year post partum (CSEP, Br J Sports Med)",
+    nhs:"NHS, Your post-pregnancy body; Oxford University Hospitals, Returning to exercise and sport after childbirth", nice:"NICE NG210, Pelvic floor dysfunction",
+    run:"Goom, Donnelly and Brockwell 2019, Returning to running postnatal", cdc:"CDC, Maternal diet and breastfeeding", and:"Academy of Nutrition and Dietetics, Losing weight while breastfeeding"},
+  is:"the first year after giving birth",
+  start:{vaginal:"after a healthy pregnancy and a normal vaginal birth, gentle exercise can start a few days later or when ready", caesarean:"after a caesarean or a complicated birth, ask the doctor when it is safe to start", from:"acog"},
+  aim:{minutesPerWeek:120, intensity:"moderate to vigorous, with muscle strengthening", how:"built up gradually, by how it feels", from:"csep"},
+  firstWeeks:{avoid:["sit-ups","planks","high-impact exercise","heavy lifting","straining"], from:"nhs"},
+  impact:{weeks:12, rule:"no running or jumping before 12 weeks, and then only with no leaking, heaviness or pain", from:"nhs and run",
+    checks:["walk 30 minutes","balance on one leg 10 seconds","single-leg squat 10 each side","jog on the spot 1 minute","forward bounds 10","hop on the spot 10 each leg"], checksFrom:"run"},
+  belly:{is:"the stomach muscles often separate in pregnancy", closes:{weeks:8}, refer:"a gap wider than three fingers, or a ridge down the middle that stays", from:"nhs"},
+  signs:{watch:["leaking","heaviness or dragging","pain"], action:"do not progress; see a pelvic health physiotherapist or doctor", from:"run and nice"},
+  energy:{breastfeedingKcal:{min:330, max:400}, from:"cdc", loss:{maxLbPerWeek:1, notUnderKcal:1800, from:"and"}},
+  guidelines:{resistance:{daysPerWeek:{min:2, max:3}, load:"light", reps:{min:12, max:15}}, note:"the textbook: similar to pregnancy, return to vigorous work gradually"}};
+var PELVIC_FLOOR={id:"pelvic_floor", is:"a sheet of muscle across the base of the pelvis; the floor of the deep core",
+  does:["holds up the bladder, womb and bowel","helps keep the bladder and bowel closed","works with the deep stomach muscles and the breath to steady the trunk"],
+  strainedBy:["pregnancy and birth","heavy straining","the change of life"],
+  train:{slow:{holdSeconds:{min:8, max:10}, reps:10}, quick:{reps:10}, timesPerDay:3, position:"lying, sitting or standing", breath:"breathe out as you squeeze, never hold the breath", from:"NHS trusts' leaflets"},
+  results:{weeks:"several", programmeMonths:3, from:"NHS and NICE NG210"},
+  who:"women who are pregnant or have recently given birth are encouraged to train it (NICE NG210); men have one too"};
 var POPULATIONS=[
+  POSTPARTUM,
   {id:"youth", src:"23.1", ages:{min:6, max:20}, note:"same age ≠ same response — growth, development and maturation differ",
     trends:["organised sport participation falling (cost, parental demands, travel, injury worry)","youth more sedentary","only about 25% of US youth meet the minimum guideline"],
     guideline:{minutesPerDay:60, intensity:"moderate to vigorous", ages:"5–17 (WHO)", include:["aerobic","muscle-strengthening","bone-strengthening"]},
@@ -396,4 +421,4 @@ var CONDITIONS=[
       special:["enough rest between exercises","may start with 5–10 minutes","progress slowly"]}}
 ];
 
-export {meta, OVERVIEW, INTRO, POPULATIONS, CONDITIONS};
+export {PELVIC_FLOOR, POSTPARTUM, meta, OVERVIEW, INTRO, POPULATIONS, CONDITIONS};

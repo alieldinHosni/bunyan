@@ -12,7 +12,7 @@
      body     the weigh-ins and measurements, oldest first: [{date, weight, waist, …}]
      energy   the maintenance the person chose to build their targets on, or null:
               {kcal, at} (js/engine/energy.js) */
-import {eatGoalOf, goalOf, proteinOf} from "../data/goals.js";
+import {eatGoalOf, energyExtra, goalOf, proteinOf} from "../data/goals.js";
 import {num, r1} from "../util.js";
 
 function daysBetween(a,b){
@@ -49,10 +49,11 @@ function bmrOf(profile,body){
   var p=profile||{};
   if(missingOf(p,body))return null;
   return Math.round(10*weightOf(p,body)+6.25*num(p.height)-5*num(p.age)+(p.sex==="f"?-161:5));}
-/* Maintenance by formula: resting energy × the activity factor. null without BMR. */
+/* Maintenance by formula: resting energy × the activity factor, and what making milk or a later
+   pregnancy takes on top (data/goals.js energyExtra). null without BMR. */
 function tdeeFormulaOf(profile,body){
   var b=bmrOf(profile,body);
-  return b==null?null:Math.round(b*num((profile||{}).activity,1.4));}
+  return b==null?null:Math.round(b*num((profile||{}).activity,1.4))+energyExtra(profile);}
 /* Maintenance in use: what the log measured, once the person chose to build their
    targets on it; otherwise the formula (null without BMR). */
 function tdeeOf(profile,body,energy){
@@ -65,11 +66,12 @@ function maintenanceInUseOf(profile,body,energy){
 /* The lowest daily target anything automated may set: resting energy (BMR). Below it
    nothing in the app goes: not the targets, not the coach's "eat less" step, not the
    week's reconciliation (js/coach/reconcile.js holds each day at BMR). For a small body
-   whose BMR is under 1,200 kcal (women) or 1,500 (men), that minimum holds instead.
+   whose BMR is under 1,200 kcal (women) or 1,500 (men), that minimum holds instead; 1,800 while
+   breastfeeding, under which there can be less milk (js/knowledge/conditions.js POSTPARTUM.energy).
    null without BMR. */
 function kcalFloorOf(profile,body){
   var b=bmrOf(profile,body);
-  return b==null?null:Math.max((profile||{}).sex==="f"?1200:1500,b);}
+  return b==null?null:Math.max((profile||{}).sex==="f"?(((profile||{}).birth||{}).feed&&energyExtra(profile)?1800:1200):1500,b);}
 /* The goal's change against maintenance, kcal a day: the book's fixed figure where the
    goal has one (fat loss 500 under, muscle 350 over: js/data/goals.js), otherwise the
    goal's share of maintenance, capped. */

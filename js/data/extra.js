@@ -107,6 +107,15 @@ var X=[
   ["Stand on one leg with a soft knee.","Hinge at the hips and reach the hands toward the floor while the free leg extends behind you.","Return slowly to standing, keeping the hips level. Control matters more than depth."]],
  ["Mini Hops","Calves","Bodyweight","Beginner","Plyometric",0,["Quads"],"قفزات صغيرة",
   ["Stand tall on both feet, or one foot as it gets easier.","Make small, quick, springy hops forward and back, then side to side.","Land softly on the balls of the feet with the knee over the toes."]],
+/* The pelvic floor and the deep stomach muscles (26 Dec): js/knowledge/conditions.js PELVIC_FLOOR. */
+ ["Slow Pelvic Floor Squeeze","Core","Bodyweight","Beginner","Isometric",0,[],"ضغطات قاع الحوض البطيئة",
+  ["Lie with your knees bent, or sit or stand. Relax your stomach, thighs and seat.","Breathe out, then squeeze and lift inside, as if stopping wind and holding in urine at the same time.","Hold 8 to 10 seconds, breathing normally, then let go fully for as long before the next. Fewer seconds is fine at first.","Do not practise while passing urine."]],
+ ["Quick Pelvic Floor Squeeze","Core","Bodyweight","Beginner","Isometric",0,[],"ضغطات قاع الحوض السريعة",
+  ["Sit or stand tall, or lie with your knees bent.","Squeeze and lift inside quickly and firmly, then let go straight away.","Relax fully between each one. Use one before you cough, laugh or lift."]],
+ ["Lying Pelvic Tilt","Core","Bodyweight","Beginner","Isometric",0,["Glutes"],"إمالة الحوض استلقاءً",
+  ["Lie on your back, knees bent, feet flat.","Breathe out, draw in your lower stomach and pelvic floor, and flatten your back into the floor.","Hold a moment, then let go. Do not hold your breath."]],
+ ["Heel Slide","Core","Bodyweight","Beginner","Isometric",0,[],"زحلقة الكعب",
+  ["Lie on your back, knees bent, lower stomach gently drawn in.","Breathe out and slide one heel away until the leg is nearly straight, back still.","Slide it back and change legs. Stop where your back starts to lift or your stomach bulges."]],
  /* Plyometrics, the drills a warm-up is made of, isometric holds and the static
     stretches that end a session: what js/engine/warmup.js builds from. */
  ["Pogo Hops", "Calves", "Bodyweight", "Beginner", "Plyometric", 0, [], "قفزات بوجو",

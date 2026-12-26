@@ -1,3 +1,39 @@
+# BUNYAN 4.38 — the pelvic floor, and training in pregnancy and after a birth — 26 December 2026
+
+The owner: "is there a muscle for the pelvis … also the post pregnancy training"; "make sure the post pregnancy
+and pelvic floor shows in the assessment when the user choose female … this is very crucial and critical"; "when
+the user choose its a female the skeleton here should be for female and add the muscle properly".
+- Every woman is asked, right after her sex: expecting (two stages), had a baby in the last year, leaking or
+  heaviness, wants to train her pelvic floor. After a birth: the date, how, breastfeeding, the doctor's yes, what
+  is not right now, and from twelve weeks the six checks before running.
+- engine/conditions.js birthStage: "first" (under six weeks, or no yes yet: pelvic floor, tilts, heel slides,
+  bridges, walking), "build" (to twelve weeks, or while something is not right: 12 to 15 reps, 3 sets at most, 3
+  in reserve, nothing that strains the stomach wall, no impact), "jump" (normal training, 2 in reserve, no
+  impact), "ready" (the six checks passed). It moves by the date; the coach asks again at six and twelve weeks,
+  and every four weeks while a sign is there. engine/test/birth.test.js: 1,296 women, nothing unsafe in any week.
+- ENERGY (formula additions, no history to recompute: targets only). Maintenance stays Mifflin-St Jeor × activity;
+  on top, 365 kcal breastfeeding (the middle of the CDC's 330 to 400), 180 partly (ours: half), 300 past the
+  first 12 weeks of pregnancy (the textbook, 23.6). No cut for 12 weeks after a birth (ours); never under 1,800
+  while breastfeeding (Academy of Nutrition and Dietetics).
+- Pelvic floor: a part of Core with its own button for women; two squeezes, a tilt and a heel slide, drawn.
+- The body map has a female figure (the same MIT set as the male one), loaded only for a woman: assessment,
+  exercise pages, workout, Progress and its tape measures. The pelvic floor is its own shape on both.
+  It is inside the bones, so no outside view can show it: a mark on the figure says where, and a drawing of the
+  pelvis shows the sling itself (owner: "appropriate in a scientific way").
+- The coach answers: pelvic floor, training after a birth, running after, the gap in the stomach muscles, training
+  while pregnant, breastfeeding. Medicines, conditions and one named exercise in pregnancy still go to the
+  doctor; bleeding in pregnancy or after a birth is an emergency answer.
+- Read by three other models before release (the owner: "always consult the other models"). Each point was checked
+  here before it was taken. Fixed from it: a warning sign said with a pregnancy or a birth ("pregnant and having
+  contractions, can I exercise") was answered with training advice, now it stops or goes to the doctor; the due
+  date is asked and moves the plan and the food by itself, and after it the coach asks whether the baby has come;
+  a doctor's yes is asked in pregnancy too, and without it only the pelvic floor and walking; past twelve weeks
+  nothing that twists, hangs, or pushes the hips apart by machine; walking instead of contact and falling sports
+  (a list of what is allowed, not of what is not); a held breath is never asked of her; a scar line after a
+  caesarean, no bar on the hips, no dips or pull-ups in the first twelve weeks after any birth.
+- Sources (js/knowledge/conditions.js POSTPARTUM, PELVIC_FLOOR), read as search summaries, the pages themselves
+  being out of this machine's reach: ACOG, CSEP 2025, NHS, NICE NG210, Goom et al. 2019, CDC, the Academy.
+
 # BUNYAN 4.37 — every food in the assessment — 26 December 2026
 
 The owner: "make sure all the foods is included in the assessment as well, cause the other day I was searching

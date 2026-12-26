@@ -53,7 +53,9 @@ var FRONT=[
   ["ankles","M291.9 1208.1c5.5-1 11.9 5.6 13.4 10.4q2.5 7.7 1.5 16.8-.1 .8-.4 .1c-4.3-9-8-17-15.4-23.9a2 2 0 0 1 1-3.4zM275.9 1270.9c-4.4-3.9-7.4-7.2-4.9-13.4q4.8-11.9 5.5-21.3 .6-8.3 6.2-12.8c9-7.3 20.8 15 23.1 22.1 2.6 7.9 4.8 16.4 4.5 24.5-.3 7.1-2 17.4-6.5 23.1q-.3 .4-.5 0c-5.7-10.7-18.6-14.4-27.4-22.1zM430.9 1209.1c2.2-1.3 10.5-2 6 2.7q-10 10.3-14.8 23.8a.3 .3 0 0 1-.5-.1c-.5-10.3-.5-20.4 9.4-26.4zM445 1223.3c8.5 6.6 6.5 16.7 9.4 25.6q1.8 5.4 3.5 10.9c3.8 12.3-27.7 21.5-32.2 32.4q-1 2.5-2.2 .1c-6.9-14.8-6.8-29.4-1.8-44.6q2.8-8.6 8-16c3-4.3 9.6-12.8 15.3-8.3z"],
   ["feet","M264.5 1334.5c-4-.3-18.6-4.2-19-9.4a1.4 1.4 0 0 1 .3-.9c9.7-13 20.9-25.5 28.7-39.8q.3-.5 .8-.4 9.8 1.8 17.7 7.7a1.2 1.2 43 0 1 .1 1.9c-1.3 1.1-1.6 2.6-1.1 4.4 3 8.6-.9 16.6-4.8 25.3-1.8 4.1-1.8 9-2.8 13.6a1.6 1.6 0 0 1-2 1.1q-8.4-2.6-17.8-3.4zM291.9 1340.1c-2.2-2.6-2.1-5.9-.8-9.3q3.3-8.9 4-18.3 .4-6 1.3-8.7 1.3-4.4 3.5-8.2a.7 .7 53.7 0 1 1.2 .2q2 9.3 6.3 17.3c2.6 4.9-.8 11.5-2.9 16.1a1.8 1.8-35.8 0 0-.2 .9q.4 4.3-1.9 7.9-.2 .3-.6 .4l-8.8 2.1a1.1 1.1 0 0 1-1-.3zM444.7 1337.7q-1.1-1.3-1.3-3.1c-.5-4.5-.7-8.4-2.8-12.6-3.5-7.3-7.1-16.4-4.4-23.2 .8-2 .9-3.8-.8-5.1a1.3 1.3 46.4 0 1 0-2q8-5.8 17.6-7.6 .5-.1 .7 .3c7.3 13.1 17.2 24.8 26.5 36.6q1.1 1.4 2.5 3.8a1.2 1.1-51 0 1 .1 1c-1.7 5-12.9 7.9-17.8 8.6q-9.9 1.4-19.5 3.8a.8 .8-26.2 0 1-.8-.3zM426.9 1338.6c-2-.3-3-5.5-3-7.1-.1-6-6.3-11.6-3.1-17.9q4.4-8.5 6.3-17.7a.8 .8 0 0 1 1.5-.2c2.1 4.5 4.2 9.1 4.4 14.3q.4 10.4 4 20.2c1.2 3.2 1.5 5.8 .4 8.8a2.3 2.3 19.3 0 1-2.9 1.4q-3.4-1.1-7.5-1.8z"],
   ["head","M418.9 167.7c3.9-1.8 6.6 .5 7.1 4.3 1.5 11.9-4.9 26.7-11.7 36.5-2.2 3.2-3.9 .2-4.7-1.8a.4 .4 0 0 0-.7 .2c0 8.3 1 17-3.4 24.5-.2 .3-4.4 4.6-10.8 9.5-23.6 18.1-41.6 16.1-61.4-.8-4.7-3.6-5.9-5-8.8-7.6-5.7-5.1-5.3-17.4-4.5-24.9 .1-.5-.5-.9-.9-.7a.7 .7 0 0 0-.4 .4c-.6 1.7-2.2 4.1-4.1 1.5-6.2-8.7-16-28.5-11.2-39 1.7-3.6 3.7-3.9 6.2-.8a182.9 182.9 0 0 1 3.8 23.3 1 1 0 0 0 1.6 .8c2.8-1.7 2.6-18.9 2.6-24.2 0-4.5 1.1-8.9 3.8-13.1 4.4-6.8 4.9-11.5 5.6-19.8 .5-5.5 4.3-8.1 9.8-8.2 6.4-.1 12.7-.1 19-.9 4-.5 7.4-1.4 11.5-.7 6.7 1.1 13.4 1.6 20.2 1.6 4.6 0 7.5 .2 8.8 .7 6 2.4 5.6 9.7 6.1 15.2 .4 4.3 2.1 8.4 5 12.3 6.6 8.9 2.2 25.6 5.6 36.4a1.1 1.1 0 0 0 2.2-.2c.9-8.4 2.2-16.4 3.9-24.3z"],
-  ["hair","M418.9 167.7q-2.5 11.7-3.9 24.3a1.1 1.1 0 0 1-2.2 .2c-3.4-10.8 .9-27.5-5.6-36.4q-4.3-5.8-5-12.3c-.5-5.5-.1-12.8-6.1-15.2q-1.8-.7-8.7-.7-10.2 0-20.2-1.6c-4.1-.7-7.5 .2-11.5 .8-6.3 .9-12.6 .8-19 .9-5.4 .1-9.3 2.7-9.8 8.2-.7 8.3-1.2 13.1-5.6 19.8-2.7 4.2-3.8 8.6-3.8 13.1 0 5.3 .2 22.5-2.6 24.2a1 1 0 0 1-1.6-.8q-1.1-11.8-3.8-23.3-1.5-7-1.9-9.7c-2.5-15.9 .1-40.1 13.5-51.1 9.4-7.7 28.5-11.6 40.4-11.5 4.2 .1 8.7-.3 12.7 .2 13.8 1.8 31.7 5.8 39.4 18.9 9 15.2 9.9 35.1 5.3 52z"]];
+  ["hair","M418.9 167.7q-2.5 11.7-3.9 24.3a1.1 1.1 0 0 1-2.2 .2c-3.4-10.8 .9-27.5-5.6-36.4q-4.3-5.8-5-12.3c-.5-5.5-.1-12.8-6.1-15.2q-1.8-.7-8.7-.7-10.2 0-20.2-1.6c-4.1-.7-7.5 .2-11.5 .8-6.3 .9-12.6 .8-19 .9-5.4 .1-9.3 2.7-9.8 8.2-.7 8.3-1.2 13.1-5.6 19.8-2.7 4.2-3.8 8.6-3.8 13.1 0 5.3 .2 22.5-2.6 24.2a1 1 0 0 1-1.6-.8q-1.1-11.8-3.8-23.3-1.5-7-1.9-9.7c-2.5-15.9 .1-40.1 13.5-51.1 9.4-7.7 28.5-11.6 40.4-11.5 4.2 .1 8.7-.3 12.7 .2 13.8 1.8 31.7 5.8 39.4 18.9 9 15.2 9.9 35.1 5.3 52z"],
+  /* Bunyan's own: the pelvic floor, a sling at the foot of the pelvis (4.38). */
+  ["pelvic","M331 712q33 24 66 0 2.4-1 1.6 2-10 34-34.6 34-24.6 0-34.6-34-.8-3 1.6-2z"]];
 var BACK=[
   ["neck","M1022.7 290.6a.6 .6 25.9 0 1-.4-1q1.7-1.8 4.1-3.1c8.2-4.3 19.4-8.3 23.4-17.5q8.5-19.6 8.2-40.8 0-4.4 .6-5.8c2-4.4 9.7-3.7 13.9-2.9 4.3 .8 4.7 3.3 4.7 7.3q-.2 24.1-.9 48.2c-.1 4.3 1.6 15.8-4.9 16.3-14.6 1.1-32.6 1.8-48.7-.7zM1095.8 291.5c-4.3-.2-4.9-4-4.9-7.7q-.5-29.5-1-58.9c-.1-7.4 11.7-6.2 16-4.8 4.2 1.4 3 6.9 2.9 10.8-.3 8.9 5.2 41.1 15.3 46.8q8.6 4.8 17.3 9.5 2 1.1 3.3 2.4a.8 .8 63.6 0 1-.4 1.4c-16.1 2.2-33.8 1.6-48.3 .7z"],
   ["trapezius","M1071.1 308.9c5.6 4.9 7 17.8 7.4 24.9q1.5 22.3 .9 44.7-1.2 46.8-5.7 94a.6 .6 3.7 0 1-.6 .5q-.7 0-.9-1-4.3-15.9-9.8-25.2c-10.2-17.3-18.8-31.8-25.6-49.4-10.2-26.4-15.6-54.3-26.5-80.6q-3.1-7.4-7.6-14.1-.3-.4 .2-.6 12.5-4.3 25.5-4.8c5.5-.2 12.2 .9 18.3 1.4 9.7 .9 16.8 3.6 24.3 10.2zM1164 302.1a.4 .4 0 0 1 .2 .7q-7.1 10.8-11.4 23.4c-10.5 30.6-17.8 62.9-31.3 91.1-5.1 10.6-15.2 25.2-20.1 36.3q-4.1 9.1-6.6 18.8a.8 .8 0 0 1-1.5-.1q-4.3-45.1-5.5-91c-.6-20.3-.7-39.9 2.8-60.4 1-6.1 2.8-10 7.9-13.8 9.8-7.5 18-7.7 30.1-9.1 12-1.4 23.9 .4 35.5 4.3z"],
@@ -78,7 +80,7 @@ var MAP={
   /* The parts someone can ask to bring up (js/data/parts.js), where the drawing has a
      shape of their own; a part without one shows its whole muscle. */
   "Back.lats":{b:["upper-back"]},"Back.upper":{b:["trapezius"]},"Back.lower":{b:["lower-back"]},
-  "Core.abs":{f:["abs"]},"Core.obl":{f:["obliques"]},
+  "Core.abs":{f:["abs"]},"Core.obl":{f:["obliques"]},"Core.pf":{f:["pelvic"]},
   "Calves.tib":{f:["tibialis"]},
   "Shoulders.front":{f:["deltoids"]},"Shoulders.rear":{b:["deltoids"]},
   "Forearms.flex":{f:["forearm"]},"Forearms.ext":{b:["forearm"]},"Calves.seated":{b:["calves"]},"Calves.standing":{b:["calves"]},
@@ -142,11 +144,23 @@ var GEO={
   "Back.upper":[["b","trapezius",-1,null],["f","trapezius",-1,null],["b","upper-back",0,null],["b","upper-back",2,null],["b","upper-back",3,null],["b","upper-back",4,null]],
   "Back.lower":[["b","lower-back",-1,null]],
   "Core.abs":[["f","abs",-1,null]],
-  "Core.obl":[["f","obliques",-1,null]]};
+  "Core.obl":[["f","obliques",-1,null]],
+  "Core.pf":[["f","pelvic",-1,null]]};
 /* Each shape's pieces, as drawn. */
-var PIECES={f:{},b:{}};
-FRONT.forEach(function(x){PIECES.f[x[0]]=x[1].split(/(?=M)/);});
-BACK.forEach(function(x){PIECES.b[x[0]]=x[1].split(/(?=M)/);});
+function figure(f,b,g){
+  var P={f:{},b:{}};
+  f.forEach(function(x){P.f[x[0]]=x[1].split(/(?=M)/);});
+  b.forEach(function(x){P.b[x[0]]=x[1].split(/(?=M)/);});
+  return {f:f,b:b,g:g,p:P};}
+var MALE=figure(FRONT,BACK,GEO),FEMALE=null,FEMOFF=false,ON=MALE;
+/* Whose figure is drawn from here on: "f" or "m". The female one is its own file
+   (js/data/bodyfemale.js), read the first time: then a promise comes back, to draw again once it
+   is in. Out of reach (offline, never opened), the male one stays for this visit. */
+function setFigure(sex){
+  if(sex!=="f"||FEMOFF){ON=MALE;return null;}
+  if(FEMALE){ON=FEMALE;return null;}
+  return import("./bodyfemale.js").then(function(m){FEMALE=FEMALE||figure(m.FRONT,m.BACK,Object.assign({},GEO,m.GEO));},function(){FEMOFF=true;});}
+function figureIs(){return ON===MALE?"m":"f";}
 function hasPart(id){return !!GEO[id];}
 
 function rank(c){return c==="p"?9:c==="s"?5:c?+c.slice(1):0;}
@@ -156,7 +170,7 @@ function heat(v){return v<=0?"":v<.25?"h1":v<.5?"h2":v<.8?"h3":"h4";}
 function classes(lit){
   var f={},b={},pf=[],pb=[];
   Object.keys(lit||{}).forEach(function(m){
-    var g=GEO[m],gc=lit[m]==="p"||lit[m]==="s"?lit[m]:heat(+lit[m]||0);
+    var g=ON.g[m],gc=lit[m]==="p"||lit[m]==="s"?lit[m]:heat(+lit[m]||0);
     if(g){if(gc)g.forEach(function(x){(x[0]==="f"?pf:pb).push({sh:x[1],i:x[2],r:x[3],c:gc});});return;}
     /* A part with no shape of its own lights its muscle (owner, 20 Dec: upper and lower
        chest picked, and neither drawing showed it). */
@@ -168,7 +182,7 @@ function classes(lit){
    (a nested svg clips to its box, and needs no id, which a still copy of the page drops). */
 function overlay(list,side,on){
   return (list||[]).filter(function(o){return rank(o.c)>rank(on[o.sh]);}).map(function(o){
-    var ps=PIECES[side][o.sh]||[],ds=o.i<0?ps:[ps[o.i]||""];
+    var ps=ON.p[side][o.sh]||[],ds=o.i<0?ps:[ps[o.i]||""];
     return ds.map(function(d){
       if(!o.r)return '<path class="m pt '+o.c+'" d="'+d+'"/>';
       var r=o.r,w=r[2]-r[0],h=r[3]-r[1];
@@ -188,7 +202,7 @@ function bodySvg(lit,label,cls,tapF,tapB){
   var c=classes(lit);
   return '<svg class="bmap'+(cls?" "+cls:"")+'" viewBox="0 0 1448 1448" '
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
-   +' focusable="false"><g class="bm-f">'+paths(FRONT,c.f,tapF)+overlay(c.pf,"f",c.f)+'</g><g class="bm-b">'+paths(BACK,c.b,tapB)+overlay(c.pb,"b",c.b)+'</g></svg>';}
+   +' focusable="false"><g class="bm-f">'+paths(ON.f,c.f,tapF)+overlay(c.pf,"f",c.f)+'</g><g class="bm-b">'+paths(ON.b,c.b,tapB)+overlay(c.pb,"b",c.b)+'</g></svg>';}
 function onMap(m){return !!MAP[m];}
 /* One side, framed on part of the body: side "f" or "b", region "upper" (shoulders to
    hips) or "legs" (hips to ankles). For a muscle's picture where the whole body would
@@ -197,8 +211,22 @@ function onMap(m){return !!MAP[m];}
 var FRAME={upper:[87,250,550,550],legs:[62,620,600,680],top:[0,29,724,842],low:[0,606,724,842]};
 function bodyView(lit,side,region,label,cls){
   var c=classes(lit),r=FRAME[region]||[0,0,724,1448],x=r[0]+(side==="b"?724:0);
-  return '<svg data-b="'+side+JSON.stringify([side==="b"?c.b:c.f,side==="b"?c.pb:c.pf]).replace(/"/g,"'")+'" class="bmap'+(cls?" "+cls:"")+'" viewBox="'+x+' '+r[1]+' '+r[2]+' '+r[3]+'" '
+  return '<svg data-b="'+figureIs()+side+JSON.stringify([side==="b"?c.b:c.f,side==="b"?c.pb:c.pf]).replace(/"/g,"'")+'" class="bmap'+(cls?" "+cls:"")+'" viewBox="'+x+' '+r[1]+' '+r[2]+' '+r[3]+'" '
    +(label?'role="img" aria-label="'+String(label).replace(/[&<>"]/g,function(ch){return "&#"+ch.charCodeAt(0)+";";})+'"':'aria-hidden="true"')
-   +' focusable="false"><g>'+(side==="b"?paths(BACK,c.b)+overlay(c.pb,"b",c.b):paths(FRONT,c.f)+overlay(c.pf,"f",c.f))+'</g></svg>';}
+   +' focusable="false"><g>'+(side==="b"?paths(ON.b,c.b)+overlay(c.pb,"b",c.b):paths(ON.f,c.f)+overlay(c.pf,"f",c.f))+'</g></svg>';}
 
-export {bodySvg, bodyView, onMap, classes, shapeOwner, hasPart};
+/* The pelvis from the front with the pelvic floor in it (owner, 26 Dec: "make sure the highlight is
+   appropriate in a scientific way"). It is a sling inside the bones, from the pubic bone to the
+   tailbone and wall to wall (js/knowledge/anatomy.js systems.local), so no outside view of the body can
+   show it: the bones are drawn over it and it shows through. Drawn for Bunyan, simplified. */
+function pelvisSvg(label){
+  var hip="M88 50C80 34 62 18 40 15C22 13 11 25 13 43C15 60 26 72 40 80C46 84 47 90 45 97C42 108 46 116 54 121C56 132 59 143 66 150C71 154 78 152 79 145C81 134 88 124 97 118L98 102C90 101 82 98 77 93C70 86 72 78 80 71C86 66 89 58 88 50Z"
+    +"M75 106C82 104 84 113 80 121C76 129 68 132 65 126C62 119 67 108 75 106Z";
+  return '<svg class="pelv" viewBox="0 4 200 156" role="img" aria-label="'+label+'" focusable="false">'
+   +'<path class="bn" d="M80 40Q100 32 120 40C121 58 114 76 106 88L103 98Q100 102 97 98L94 88C86 76 79 58 80 40Z"/>'
+   +'<path class="dt" d="M91 52v.1M109 52v.1M93 63v.1M107 63v.1M95 74v.1M105 74v.1"/>'
+   +'<path class="mu" d="M64 104C72 122 86 131 100 131C114 131 128 122 136 104C138 128 122 150 100 150C78 150 62 128 64 104Z"/>'
+   +'<path class="fb" d="M67 114Q76 138 98 146M70 114Q80 133 98 140M133 114Q124 138 102 146M130 114Q120 133 102 140"/>'
+   +'<path class="bn th" d="'+hip+'"/><path class="bn th" transform="translate(200 0) scale(-1 1)" d="'+hip+'"/><path class="bn th" d="M97 101h6v18h-6z"/></svg>';}
+
+export {pelvisSvg, figureIs, setFigure, bodySvg, bodyView, onMap, classes, shapeOwner, hasPart};

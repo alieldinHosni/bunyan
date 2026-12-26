@@ -56,14 +56,14 @@ loading.eq(Object.keys(EXDB).length,Object.keys(lib).length,"full catalogue matc
 useUserData(()=>({}));
 globalThis.fetch=async()=>({json:async()=>readLibrary()});
 
-const files=["engine/test/cover","engine/test/solve","engine/test/answers","engine/test/body","engine/test/retarget","engine/test/intake","engine/test/lifts","engine/test/figures","engine/test/needs","engine/test/run","engine/test/tiles","engine/test/planshare","data/test/movement","data/test/parts","data/test/activities","data/test/bodymap","data/test/mannequin","data/test/roles","data/test/collide","data/test/motion","data/test/ex/Romanian_Deadlift","data/test/ex/Pullups","data/test/ex/Incline_Dumbbell_Press","data/test/ex/Seated_Leg_Curl","test/schema", "engine/test/inbody", "engine/test/smart", "engine/test/faq", "engine/test/build", "engine/test/habits", "engine/test/conditions", "engine/test/corrective", "engine/test/phase", "engine/test/zones", "engine/test/sun", "engine/test/head", "engine/test/dayfuel", "data/test/approved", "engine/test/mealstyle", "engine/test/watch"];
+const files=["engine/test/cover","engine/test/solve","engine/test/answers","engine/test/body","engine/test/retarget","engine/test/intake","engine/test/lifts","engine/test/figures","engine/test/needs","engine/test/run","engine/test/tiles","engine/test/planshare","data/test/movement","data/test/parts","data/test/activities","data/test/bodymap","data/test/mannequin","data/test/roles","data/test/collide","data/test/motion","data/test/ex/Romanian_Deadlift","data/test/ex/Pullups","data/test/ex/Incline_Dumbbell_Press","data/test/ex/Seated_Leg_Curl","test/schema", "engine/test/inbody", "engine/test/smart", "engine/test/faq", "engine/test/build", "engine/test/habits", "engine/test/conditions", "engine/test/corrective", "engine/test/phase", "engine/test/zones", "engine/test/sun", "engine/test/head", "engine/test/dayfuel", "data/test/approved", "engine/test/mealstyle", "engine/test/watch", "engine/test/birth"];
 let pass=0,fail=0;
 for(const r of loading.results){if(r.pass)pass++;else fail++;console.log((r.pass?"PASS ":"FAIL ")+"library loading: "+r.label+(r.detail?" — "+r.detail:""));}
 for(const f of files){
   const n=f.split("/").pop();
   const mod=await import("../js/"+f+".test.js");
   const t=makeT(n);
-  try{mod.run(t,lib);}catch(e){t.results.push({file:n,pass:false,label:"threw",detail:String(e&&e.stack||e)});}
+  try{mod.run(t,lib);if(mod.runFemale)await mod.runFemale(t);}catch(e){t.results.push({file:n,pass:false,label:"threw",detail:String(e&&e.stack||e)});}
   for(const r of t.results){
     if(r.pass)pass++;else fail++;
     console.log((r.pass?"PASS ":"FAIL ")+n+": "+r.label+(r.detail?" — "+r.detail:""));}}

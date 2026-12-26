@@ -39,7 +39,7 @@ import {inDays, seg, streak, V} from "../view.js";
 import {art} from "../art.js";
 import {glyph} from "../glyphs.js";
 import {tabler} from "../../data/tabler.js";
-import {bodySvg, bodyView} from "../../data/bodymap.js";
+import {bodySvg, bodyView, figureIs} from "../../data/bodymap.js";
 import {backArrow} from "../nav.js";
 import {phead} from "../phead.js";
 import {isoWeekday, wdName, weekDates, weekOrder, weekStart, weekStartOf, addDays} from "../../engine/schedule.js";
@@ -140,11 +140,15 @@ function lineChart(pts,o){
    [tape's height, label's side, tape from x to x, label's height], figure units. */
 var MEAS_AT={neck:[268,"e",332,394,250],chest:[382,"e",250,472,470],arms:[452,"s",180,234,420],waist:[600,"s",268,454,640],
   hips:[702,"e",240,484,700],thighs:[862,"s",240,346,870],calves:[1082,"s",250,314,1090]};
+/* The same on the female figure (js/data/bodyfemale.js). */
+var MEAS_F={neck:[282,"e",346,384,262],chest:[380,"e",266,464,470],arms:[430,"s",208,258,404],waist:[545,"s",290,440,600],
+  hips:[640,"e",252,478,680],thighs:[775,"s",246,342,830],calves:[1125,"s",276,352,1090]};
 var MEAS_VB=[60,40,604,1380];
 function measFig(ms){
   var by={};ms.forEach(function(m){by[m.k]=m;});
   var lines="",labs="";
-  Object.keys(MEAS_AT).forEach(function(k){var a=MEAS_AT[k],m=by[k],y=a[0];
+  var AT=figureIs()==="f"?MEAS_F:MEAS_AT;
+  Object.keys(AT).forEach(function(k){var a=AT[k],m=by[k],y=a[0];
     lines+='<path class="'+(m?'on':'')+'" d="M'+a[2]+' '+y+'Q'+((a[2]+a[3])/2)+' '+(y+18)+' '+a[3]+' '+y+'"/>';
     var nm=({neck:"Neck",chest:"Chest",arms:"Arms",waist:"Waist",hips:"Hips",thighs:"Thighs",calves:"Calves"})[k];
     labs+='<span class="pgmf-l '+a[1]+(m?' on':'')+'" style="top:'+((a[4]-MEAS_VB[1])/MEAS_VB[3]*100).toFixed(1)+'%"><i>'+esc(t(nm))+'</i>'

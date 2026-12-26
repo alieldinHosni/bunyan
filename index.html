@@ -2923,6 +2923,11 @@ details[open]:not([data-shut])>summary .as-chev{transform:rotate(90deg)}
 .as-kt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:start}
 .as-kt small{font-size:12px;color:var(--dim);font-weight:500;line-height:1.35}
 /* The likes step (3.62): a search, then each kind as rows with the food's picture. */
+.as .as-date{display:block;width:100%;margin:var(--s2) 0 0;border:0;background:var(--raised);color:var(--text);font:inherit;font-weight:600;color-scheme:inherit;-webkit-appearance:none;appearance:none;text-align:start}
+.as .as-date::-webkit-date-and-time-value{text-align:start}
+.as .as-date::-webkit-calendar-picker-indicator{opacity:.6}
+html:not([data-theme=light]) .as .as-date::-webkit-calendar-picker-indicator{filter:invert(1)}
+html[data-palette] .as .cond-ids .aschip{min-height:0;padding:var(--s1) var(--s3);font-size:13px}
 .as-sq{position:sticky;top:var(--s2);z-index:2;display:flex;align-items:center;gap:var(--s2);margin:var(--s2) 0 var(--s3);padding:0 var(--s3);height:44px;
   border-radius:var(--rpill);background:var(--surface);border:1px solid var(--border)}
 .as-sq svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}
@@ -5491,6 +5496,16 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 @keyframes ptIn{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bmap path.pt,.bmap svg.pt>path{animation:none}}
 body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
+/* The pelvis, for the pelvic floor (js/data/bodymap.js pelvisSvg). */
+.pelv{display:block;width:100%;height:auto}
+.pelv .bn{fill:var(--bar-track);stroke:color-mix(in srgb,var(--text) 26%,var(--surface));stroke-width:1.5;stroke-linejoin:round;fill-rule:evenodd}
+.pelv .th{fill-opacity:.62}
+.pelv .dt{stroke:color-mix(in srgb,var(--text) 26%,var(--surface));stroke-width:4;stroke-linecap:round}
+.pelv .mu{fill:var(--accent)}
+.pelv .fb{fill:none;stroke:var(--surface);stroke-width:1.1;stroke-linecap:round;opacity:.6}
+.asfpelv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:var(--s4);align-items:center;margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--border)}
+.asfpelv p,.exd-musc .pelv-say{margin:0;font-size:13px;line-height:1.45;color:var(--sub)}
+.exd-musc .pelv-say{grid-column:1/-1}
 /* This week on the body, above the bars (Progress, Strength). */
 .pgbody{display:grid;justify-items:center;gap:8px;margin:2px 0 14px}
 .pgbody .bmap{max-width:240px}
