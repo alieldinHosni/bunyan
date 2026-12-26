@@ -1,3 +1,20 @@
+# BUNYAN 4.27 — the real streets under a run — 26 December 2026
+
+The owner: "Does these runs actually map to the map? Or is it just a drawing which is not accurate?",
+then "Yes, finish the street map and publish it".
+- The streets, water, parks and names under a tracked route, and behind Training's last run, are real:
+  OpenStreetMap's, as vector tiles from OpenFreeMap (free, no key), read by js/engine/tiles.js (no
+  library) and drawn in the theme's own tones by js/ui/streetmap.js. The invented grounds
+  (js/ui/runmap.js) are deleted. The credit under the map is the service's condition.
+- What leaves the phone: which tiles (about 2 km squares), nothing else; no referrer. Workout settings
+  switches it off, and then nothing is asked for. The newest 80 tiles are kept on the phone
+  ("bunyan-map"), so a usual route has its map without internet; without either, the route alone.
+- The code loads only when there is a route to show. First drawing on a phone four times slower than
+  this machine: 110 to 180 ms; each redraw after about 10 ms. The map is on its own layer, so the
+  breathing dot does not repaint it.
+- Tests: the reader, the grid and the projection (engine), and in the app that the crossing at a known
+  place is under the person standing on it, within 1.5 px. Not yet walked with a phone.
+
 # BUNYAN 4.26 — panels on Coach and Progress; the running screen — 26 December 2026
 
 Published on the owner's yes.

@@ -44,7 +44,6 @@ import {tooSoon} from "../../engine/recovery.js";
 import {owed, addsOn} from "../../engine/missed.js";
 import {monthGrid} from "../datebar.js";
 import {paceOf, routePath, speedOf} from "../../engine/run.js";
-import {groundFor, mapSeed} from "../runmap.js";
 import {bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop} from "./home.js";
 
 /* ============================================================ TRAIN */
@@ -436,7 +435,7 @@ function vTrainHome(){
 
 /* The most recent outdoor session of the last 14 days with a distance (Running,
    Walking, Cycling, Hiking, a trail run), as a card: the route drawn from its saved
-   points on that activity's ground (none for one logged by hand), the kilometres large,
+   points on its real streets (js/ui/run.js paintCardMap; none for one logged by hand), the kilometres large,
    the pace (a ride: the speed) and the time, and an arrow to the day. "" when there is
    none. */
 function lastRunCard(){
@@ -456,8 +455,8 @@ function lastRunCard(){
   var when=date===now?t("Today"):pretty(date);
   return '<button class="trun-last" data-openday="'+esc(date)+'" data-act="'+esc(act)+'" aria-label="'+esc(t(o.last)+", "+run.km+" "+t("km")
      +(rate?", "+rate+(spd?" "+t("km/h"):" "+t("per km")):"")+", "+when)+'">'
-   +'<span class="trun-map" aria-hidden="true">'+(d?'<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">'
-     +groundFor(o.ground,120,80,run.map||mapSeed(run),.55)+'<path class="rt-glow" d="'+d+'"/><path class="rt" d="'+d+'"/></svg>':actIcon(act,26))+'</span>'
+   +'<span class="trun-map" aria-hidden="true">'+(d?'<svg data-b="'+esc(date+"|"+run.km+"|"+(run.min||0)+"|"+(S.prefs.maps!==false))+'" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">'
+     +'<g class="sm" data-rt="'+esc(JSON.stringify(run.route))+'"></g><path class="rt-glow" d="'+d+'"/><path class="rt" d="'+d+'"/></svg>':actIcon(act,26))+'</span>'
    +'<span class="trun-t" aria-hidden="true"><span class="trun-k">'+esc(t(o.last))+' · '+esc(when)+'</span>'
    +'<b><span class="num">'+(+run.km).toFixed(2)+'</span><small> '+esc(t("km"))+'</small></b>'
    +'<span class="trun-s">'+esc([rate?rate+unit:"",run.min?run.min+" "+t("min"):""].filter(Boolean).join(" · "))+'</span></span>'

@@ -193,16 +193,23 @@ function outdoorKcal(act,m,ms,kg,gps){
 /* The route as an SVG path in a w × h box with pad around it: flat projection (a run
    is far too small for the Earth's curve to show), north up, the same scale both ways
    so a loop stays a loop. "" for fewer than two points. routeXY is the same as
-   points, [x, y]. */
-function routeXY(pts,w,h,pad){
-  if(!pts||pts.length<2)return [];
+   points, [x, y]; routeFit the projection itself, for what is drawn under the route:
+   at(lat, lon) in the box, back(x, y) to a place, m the pixels in a metre. */
+function routeFit(pts,w,h,pad){
   var lat0=pts[0][0]*Math.PI/180,k=Math.cos(lat0);
   var xy=pts.map(function(p){return [p[1]*k,-p[0]];});
   var mnx=Infinity,mny=Infinity,mxx=-Infinity,mxy=-Infinity;
   xy.forEach(function(q){mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1]);});
-  var sw=Math.max(mxx-mnx,1e-9),sh=Math.max(mxy-mny,1e-9),sc=Math.min((w-2*pad)/sw,(h-2*pad)/sh);
-  var ox=(w-sw*sc)/2,oy=(h-sh*sc)/2;
-  return xy.map(function(q){return [+(ox+(q[0]-mnx)*sc).toFixed(1),+(oy+(q[1]-mny)*sc).toFixed(1)];});}
+  /* Never closer than FIT m across: the first steps would fill the screen. */
+  var sw=Math.max(mxx-mnx,1e-9),sh=Math.max(mxy-mny,1e-9),sc=Math.min((w-2*pad)/sw,(h-2*pad)/sh,w/(FIT/DEG));
+  var ox=(w-sw*sc)/2-mnx*sc,oy=(h-sh*sc)/2-mny*sc;
+  return {k:k,m:sc/DEG,at:function(lat,lon){return [ox+lon*k*sc,oy-lat*sc];},
+    back:function(x,y){return [(oy-y)/sc,(x-ox)/sc/k];}};}
+var DEG=111195,FIT=350;   /* metres in a degree of latitude; the least the map shows across */
+function routeXY(pts,w,h,pad){
+  if(!pts||pts.length<2)return [];
+  var f=routeFit(pts,w,h,pad);
+  return pts.map(function(p){var q=f.at(p[0],p[1]);return [+q[0].toFixed(1),+q[1].toFixed(1)];});}
 function routePath(pts,w,h,pad){
   return routeXY(pts,w,h,pad).map(function(q,i){return (i&&!pts[i][4]?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1);}).join("");}
 /* Where each whole kilometre falls along the route, in the same box: [{km, x, y}],
@@ -226,4 +233,4 @@ function thin(pts,n){
   for(var i=0;i<n;i++)out.push(pts[Math.round(i*step)]);
   return out;}
 
-export {addFix, isMoving, isStanding, kmMarks, metres, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routePath, routeXY, runKcal, runMs, speedNow, speedOf, splitsOf, T as RUNTUNE, thin};
+export {addFix, isMoving, isStanding, kmMarks, metres, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routeFit, routePath, routeXY, runKcal, runMs, speedNow, speedOf, splitsOf, T as RUNTUNE, thin};

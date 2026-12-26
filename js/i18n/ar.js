@@ -1073,6 +1073,8 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
   "Your goal and your targets point the same way now.": "هدفك وأكلك في نفس الاتجاه الآن.",
   "Kept: the plan is now {w}.": "تمام: الخطة الآن {w}.",
   "Moving away from it": "يبتعد عن الهدف",
+  "Street map behind a run": "خريطة الشوارع خلف مسارك",
+  "The map service sees your area, not your route": "خدمة الخرائط ترى منطقتك، لا مسارك",
   "Easy: you can talk the whole way": "خفيف: يمكنك الكلام طوال الوقت",
   "Mostly easy, with your stage's intervals": "خفيف في معظمه، مع فترات مرحلتك السريعة",
   "Standing still. It goes on when you do.": "واقف الآن. يكمل العدّ حين تتحرك.",

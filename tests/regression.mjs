@@ -13,6 +13,7 @@
 
    Every test starts from a fresh browser context seeded with a known profile, so the
    tests are independent and can run in any order. Exit code is the number of failures. */
+import {madeTile} from "../js/engine/test/tile-fixture.js";
 import {createRequire} from "module";
 import fs from "fs";
 const require=createRequire(process.env.PW_PATH||import.meta.url);
@@ -53,6 +54,10 @@ async function open(o={}){
      Not where the files fetched are counted: answering a request turns the browser's cache
      off, and a picture used twice is then fetched twice. */
   if(!o.counts)await ctx.route(/^https:\/\/cdn\.jsdelivr\.net\//,r=>r.fulfill({status:200,contentType:"image/jpeg",body:PHOTO}));
+  /* And the street map's (js/ui/streetmap.js): one tile made by hand, wherever it is asked for. */
+  if(!o.counts)await ctx.route(/^https:\/\/tiles\.openfreemap\.org\//,r=>/\/planet$/.test(r.request().url())
+    ?r.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify({tiles:["https://tiles.openfreemap.org/planet/t/{z}/{x}/{y}.pbf"]})})
+    :r.fulfill({status:200,contentType:"application/x-protobuf",headers:{"access-control-allow-origin":"*"},body:Buffer.from(madeTile())}));
   const db=o.db||seed();if(o.prefs)Object.assign(db.prefs,o.prefs);
   await ctx.addInitScript(([db,raw])=>{if(!localStorage.getItem("t:seeded")){
     localStorage.setItem("bunyan:profiles",JSON.stringify([{id:"me",name:"Me",owner:true}]));
@@ -8854,7 +8859,6 @@ await test("Live tracking: a run's positions become distance and a route; pause 
   await ctx.grantPermissions(["geolocation"]);await ctx.setGeolocation({latitude:30.0444,longitude:31.2357,accuracy:8});
   await liveStart(page,"Running");
   eq(await page.evaluate(()=>[!!document.querySelector(".run"),document.body.classList.contains("focus"),document.querySelector(".run-h").textContent]),[true,true,"Running"],"the run fills the screen, no dock");
-  eq(await page.evaluate(()=>document.querySelectorAll('.run-map [class^="rm-"]').length),0,"no streets drawn that are not where the person is (owner, 26 Dec: accurate)");
   eq(await page.evaluate(()=>[document.documentElement.scrollHeight<=innerHeight,getComputedStyle(document.querySelector(".run-ctl")).position]),[true,"fixed"],"one screen: nothing to scroll");
   /* About 7 m/s, a fix every 1.5 s: a stride the filter counts (js/engine/run.js). */
   for(let i=1;i<=12;i++){await ctx.setGeolocation({latitude:30.0444+i*0.00009,longitude:31.2357,accuracy:8});await pause(page,1500);}
@@ -8871,11 +8875,34 @@ await test("Live tracking: a run's positions become distance and a route; pause 
   await page.tap('[data-run="resume"]');await pause(page,300);
   eq(await page.$$eval('.run-ctl button',a=>a.map(b=>b.dataset.run)),["pause"],"running: Pause only, so a brush of the screen never ends it");
   eq(await page.$eval('.run-ctl',e=>getComputedStyle(e).position),"fixed","the controls stay put as the page scrolls");
-  const seed=await ev(page,"Math.floor(S.run.started/1000)");
   await page.tap('[data-run="pause"]');await pause(page,300);
   await page.tap('[data-run="finish"]');await pause(page,800);
-  const s=await ev(page,"[!!S.run,!!S.active,S.sessions[0].entries[0].name,S.sessions[0].entries[0].sets[0].km>0.03,S.sessions[0].entries[0].sets[0].route.length>=5,S.sessions[0].entries[0].sets[0].kcal>0,S.sessions[0].entries[0].sets[0].map]");
-  eq(s,[false,false,"Running",true,true,true,seed],"saved as a run with its distance, route, calories and ground");
+  const s=await ev(page,"[!!S.run,!!S.active,S.sessions[0].entries[0].name,S.sessions[0].entries[0].sets[0].km>0.03,S.sessions[0].entries[0].sets[0].route.length>=5,S.sessions[0].entries[0].sets[0].kcal>0]");
+  eq(s,[false,false,"Running",true,true,true],"saved as a run with its distance, route and calories");
+});
+await test("Street map (owner, 26 Dec: \"actually map to the map?\"): the streets stand where the person does; a redraw leaves them; switched off, nothing is asked for; without internet, the route alone",async(page,env)=>{
+  const ctx=page.context(),asked=[];page.on("request",r=>{if(/openfreemap/.test(r.url()))asked.push(r.url());});
+  /* The middle of tile 14/9613/6758, where the made tile's two streets cross. */
+  const at=await page.evaluate(async()=>(await import("/js/engine/tiles.js")).tileLatLon(9613.5,6758.5,14));
+  await ctx.grantPermissions(["geolocation"]);await ctx.setGeolocation({latitude:at[0],longitude:at[1],accuracy:6});
+  eq(asked.length,0,"nothing asked for before a run");
+  await liveStart(page,"Running");await page.waitForSelector(".run.mapped",{timeout:6000});await pause(page,400);
+  const r=await page.evaluate(()=>{const m=s=>{const b=document.querySelector(s).getBoundingClientRect();return [b.left+b.width/2,b.top+b.height/2];};
+    return {dot:m("#runNow"),st:m(".run-map .sm-r1")[1],av:m(".run-map .sm-r3")[0],cr:document.querySelector(".run-cr").textContent,name:[...document.querySelectorAll(".sm-t text")].map(e=>e.textContent)};});
+  if(Math.abs(r.dot[1]-r.st)>1.5||Math.abs(r.dot[0]-r.av)>1.5)throw new Error("the crossing is not under the person standing on it: "+JSON.stringify(r));
+  if(!/OpenStreetMap/.test(r.cr))throw new Error("no credit");
+  for(const u of asked)if(/[?&]|lat|lon|30\.0|31\.2/.test(u.replace(/^https:\/\/[^/]+/,"")))throw new Error("more than a tile asked for: "+u);
+  await page.evaluate(()=>{window.__m=document.querySelector(".run-map .sm-m");});
+  await page.tap('[data-run="pause"]');await pause(page,300);
+  eq(await page.evaluate(()=>[document.querySelector(".run-map .sm-m")===window.__m,!!document.querySelector(".run.mapped")]),[true,true],"paused: the same map, not drawn again");
+  /* Off: gone, and nothing more is asked for. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.maps=false;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  eq(await page.evaluate(()=>[!!document.querySelector(".run.mapped"),getComputedStyle(document.querySelector(".run-map .sm")).opacity,!!document.querySelector("#runNow")]),[false,"0",true],"off: the route alone");
+  /* No internet, a place never seen. */
+  await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.maps=true;st.S.run=null;await caches.delete("bunyan-map");st.saveDB();});await pause(page,400);
+  await ctx.route(/openfreemap/,r=>r.abort());await page.reload();await pause(page,1000);
+  await liveStart(page,"Running");await pause(page,900);
+  eq(await page.evaluate(()=>[!!document.querySelector(".run.mapped"),!!document.querySelector(".run.has"),document.querySelector("#runD").textContent]),[false,true,"0.00"],"offline: it tracks all the same");
 });
 await test("Live tracking: a phone sitting still, its GPS wandering, is not a run — no distance, no route, and it says it is not moving",async page=>{
   const ctx=page.context();
@@ -8914,7 +8941,7 @@ await test("Live tracking: a ride is its own: Cycling, speed in km/h, saved as a
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
   await tapTab(page,"train");await pause(page,500);
   eq(await page.$eval('.trun-last',e=>[e.dataset.act,/Last ride/.test(e.querySelector(".trun-k").textContent),/km\/h/.test(e.querySelector(".trun-s").textContent),
-    !!e.querySelector(".rm-field")]),["Cycling",true,true,true],"the last ride, with its speed, on fields");
+    !!e.querySelector(".trun-map .sm .sm-r1")]),["Cycling",true,true,true],"the last ride, with its speed, on its real streets");
 });
 await test("Live tracking: a walk and a hike each under its own name, read as pace; left, they can be discarded",async page=>{
   await liveStart(page,"Walking");

@@ -14,7 +14,7 @@ import {vProgress} from "./views/progress.js";
 import {vSheet} from "./sheets.js";
 import {S, saveDB, storeWarning} from "../state.js";
 import {vTrain} from "./views/train.js";
-import {ensureRunWatch, vRun} from "./run.js";
+import {ensureRunWatch, paintCardMap, vRun} from "./run.js";
 import {tourCheck} from "./tour.js";
 import {syncRest} from "./views/session.js";
 import {warmShown} from "./views/warmup.js";
@@ -311,7 +311,7 @@ function render(){
   syncDock(document.getElementById("nav"),V.tab,V.advice);
   /* The place's picture on the ground (js/ui/bgart.js); the assessment is Coach's. */
   syncBgArt(groundOf());
-  ensureRunWatch();
+  ensureRunWatch();paintCardMap();
   /* The page's guide, the first time it opens (js/ui/tour.js). */
   tourCheck();
   /* A workout under way, seen from another tab. */

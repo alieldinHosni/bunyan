@@ -144,7 +144,9 @@ function trainingSheet(){
      +fsw("warm","nowarm",t("Warm-up before a workout"),t("Drills for what the day trains, and ramp-up sets"))
      +fsw("cool","nocool",t("Cool-down after a workout"),t("Stretches for what you trained"))
      +(plain?sw('data-sfeat="ready"',t("Ask how I feel before a workout"),t("A low day makes the suggestions lighter"),featOn("ready")):'')
-     +sw('data-toggle="awake"',t("Keep screen awake"),t("During a workout"),!!tp.awake))
+     +sw('data-toggle="awake"',t("Keep screen awake"),t("During a workout"),!!tp.awake)
+     /* What it costs, said where it is chosen (js/ui/streetmap.js). */
+     +sw('data-toggle="maps"',t("Street map behind a run"),t("The map service sees your area, not your route"),tp.maps!==false))
    +group(t("Rest timer"),
       sw('data-toggle="autorest"',t("Auto-start rest timer"),"",!!tp.autorest)
      +pick(t("Countdown warning"),t("A beep before the rest ends"),{items:[5,10,15].map(function(n){return [n,n+" "+t("sec")];}),value:tp.warn||10,attr:"setwarn",label:t("Countdown warning")})
