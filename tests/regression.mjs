@@ -1731,6 +1731,41 @@ await test("My Foods: a saved meal filled from search, logged whole, and ✕ rem
   await page.tap('.toast-undo');await pause(page);
   eq(await ev(page,"S.savedMeals.length"),1,"undo");
 });
+await test("a photo of your own food (owner, 26 Dec): added while making it, with what is typed kept; shown in My foods, in the search and on its page; changed there, with Undo; taken out in Edit; the app's own foods have no such button",async page=>{
+  const pic={name:"f.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==","base64")};
+  const mine=()=>ev(page,"S.myFoods.map(f=>[f.n,/^data:image\\/jpeg/.test(f.ph||'')])");
+  await coach(page,"food","foods");
+  await page.tap('[data-myfood="new"]');await pause(page);
+  await page.fill('#mf_n','My oats');await page.fill('#mf_k','295');
+  await page.setInputFiles("#fd_ph",pic);await page.waitForSelector('#sheet .nwx-cam.has img');
+  eq(await page.evaluate(()=>[document.getElementById("mf_n").value,document.getElementById("mf_k").value,!!document.querySelector('[data-fdphx]')]),["My oats","295",true],"what was typed stays; the photo can be taken out");
+  await page.tap('[data-savemyfoodx]');await pause(page);
+  eq(await mine(),[["My oats",true]],"saved with it");
+  eq(await page.$$eval('#app .dmain .fpic.ph img',a=>a.length),1,"shown in My foods");
+  /* Its own page, from Add food. */
+  const open=q=>page.evaluate(async q=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;
+    const f=q?N.FOODDB.find(x=>x.id===q):S.myFoods[0];V.food={mode:"detail",tab:"search",sq:"",q:"",items:null,edit:-1,pick:{food:f,si:0,n:1,u:null,amt:null}};(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"Breakfast"});},q);
+  await open();await pause(page,500);
+  eq(await page.evaluate(()=>[!!document.querySelector('.fs-fp .fpic.ph img[src^="data:"]'),!!document.querySelector('.fs-cam #fd_ph')]),[true,true],"on its plate, with the camera");
+  const was=await ev(page,"S.myFoods[0].ph");
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.myFoods[0].ph="data:image/jpeg;base64,AAAA";});
+  await page.setInputFiles("#fd_ph",pic);await pause(page,500);
+  eq(await ev(page,"S.myFoods[0].ph")===was,true,"changed on its page");
+  await page.tap('.toast-undo');await pause(page,300);
+  eq(await ev(page,"S.myFoods[0].ph"),"data:image/jpeg;base64,AAAA","Undo: the one before");
+  await page.evaluate(async()=>(await import("/js/ui/actions.js")).closeSheet());await pause(page,500);
+  await open("egg");await pause(page,500);
+  eq(await page.$$eval('#sheet #fd_ph',a=>a.length),0,"the app's own food: no button");
+  await page.evaluate(async()=>(await import("/js/ui/actions.js")).closeSheet());await pause(page,500);
+  await page.tap('[data-myfood^="my_"]');await pause(page);
+  await page.tap('[data-fdphx]');await page.tap('[data-savemyfoodx]');await pause(page);
+  eq(await mine(),[["My oats",false]],"taken out in Edit");
+  /* Made while logging: what is logged is that food, photo and all. */
+  await page.evaluate(async()=>{await (await import("/js/ui/actions.js")).openSheet("manual",{name:"",meal:"Lunch"});});await pause(page,400);
+  await page.fill('#mf_n','Soup');await page.fill('#mf_s','1 plate');await page.fill('#mf_k','200');await page.setInputFiles("#fd_ph",pic);await page.waitForSelector('#sheet .nwx-cam.has img');
+  await page.tap('#mf_go');await pause(page,500);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),it=S.days[U.today()].meals.Lunch.items[0],f=S.myFoods[1];return [it.fid===f.id,it.label,it.kcal,!!f.ph];}),[true,"1 plate",200,true],"the logged item is the saved food");
+});
 await test("your own food: edited in My Foods, blank calories come from the macros, ✕ with Undo",async page=>{
   await coach(page,"food","foods");
   await page.tap('[data-myfood="new"]');await pause(page);

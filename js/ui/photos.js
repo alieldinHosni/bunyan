@@ -75,6 +75,9 @@ function avatarFrom(file,cb){squareFrom(file,AV,cb);}
 /* A picture of their own exercise (3.77): the machine as their gym has it. Kept with the
    exercise, so in a backup too; a square big enough for the exercise's page, about 35 KB. */
 function exPhotoFrom(file,cb){squareFrom(file,400,cb);}
+/* A picture of a food they made (owner, 26 Dec): with the food, so in a backup too. Smaller than
+   an exercise's, there being more of them: about 20 KB, sharp at a plate's size. */
+function foodPhotoFrom(file,cb){squareFrom(file,320,cb);}
 function squareFrom(file,AV,cb){
   if(!file||!/^image\//.test(file.type||"image/"))return cb(null);
   var url;
@@ -92,4 +95,4 @@ function squareFrom(file,AV,cb){
   img.onerror=function(){URL.revokeObjectURL(url);cb(null);};
   img.src=url;}
 
-export {addPhoto, avatarFrom, exPhotoFrom, photoById, photoList, removePhoto};
+export {addPhoto, avatarFrom, exPhotoFrom, foodPhotoFrom, photoById, photoList, removePhoto};

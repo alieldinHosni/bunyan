@@ -220,7 +220,9 @@ function foodIconOf(f){
   var hay=(String(f.id||f.fid||"").replace(/_/g," ")+" | "+String(f.n||"")).toLowerCase();
   for(var i=0;i<RULES.length;i++)if(RULES[i][1].test(hay))return RULES[i][0];
   return BYCAT[f.cat]||"bowl";}
+/* A food the person made shows the photo they gave it (owner, 26 Dec); the app's own keep theirs. */
 function foodPhoto(f,large){
+  if(f&&f.ph&&/^data:image\/jpeg/.test(f.ph))return f.ph;
   var id=f&&(f.id||f.fid);
   return id&&FOOD_PHOTOS[id]?"img/food/"+FOOD_PHOTOS[id]+(large?"-l":"-s")+".webp":null;}
 /* The picture as markup: the photograph when there is one, else the icon. */

@@ -239,7 +239,7 @@ function readPlan(text){
 var MF=["mf_n","mf_s","mf_k","mf_p","mf_c","mf_f"];
 function sheetDirty(){
   if(V.sheet!=="manual")return false;
-  return MF.some(function(id){var el=document.getElementById(id);
+  return !!(V.sd&&V.sd.ph)||MF.some(function(id){var el=document.getElementById(id);
     return el&&String(el.value).trim()!=="";});
 }
 /* Every way out of a sheet goes through here: the ✕, a tap outside, a drag down and
@@ -250,7 +250,7 @@ function requestCloseSheet(){
       body:t("This food has not been added to your log yet."),
       cta:t("Discard"),act:"dropsheet",
       back:{name:val("mf_n"),s:val("mf_s"),k:val("mf_k"),p:val("mf_p"),c:val("mf_c"),f:val("mf_f"),
-            meal:(V.sd&&V.sd.meal)||"",bc:(V.sd&&V.sd.bc)||""}});
+            meal:(V.sd&&V.sd.meal)||"",bc:(V.sd&&V.sd.bc)||"",ph:(V.sd&&V.sd.ph)||undefined}});
     return;}
   closeSheet();
 }

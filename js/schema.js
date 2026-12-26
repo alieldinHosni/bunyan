@@ -25,7 +25,7 @@
    @property {?string[]} gear          equipment owned; null means a full gym
    @property {string[]} favs           starred exercise names
    @property {string[]} skip           exercise names never suggested
-   @property {Food[]}   myFoods        foods the person added
+   @property {Food[]}   myFoods        foods the person added (ph: their photo of it, a JPEG data URL)
    @property {SavedMeal[]} savedMeals
    @property {Object<string,number>} freq  food id → times logged
    @property {CustomEx[]} myEx         exercises the person added

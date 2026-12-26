@@ -107,8 +107,7 @@ function ofL(ml){return t("of {n} L").replace("{n}",r1(ml/1000));}
    look at, change, remove, or log in one tap. A new food is made here or from Add Food. */
 function vMyFoodsPage(){
   var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("My foods"))+'</h1>'
-   +'<button class="btn sm bcreate dhead-c" data-myfood="new">'+PLUS+'<span>'+esc(t("Create a food"))+'</span></button></div>'
-   +'<p class="dsub">'+esc(t("Nothing saved yet."))+'</p>';
+   +'<button class="btn sm bcreate dhead-c" data-myfood="new">'+PLUS+'<span>'+esc(t("Create a food"))+'</span></button></div>';
   return h+'<div class="psec" data-k="psec-foods">'+vMyFoods()+'</div>';}
 /* The planning screens: null when none is open. */
 function foodSub(){
@@ -234,7 +233,7 @@ function vMyFoods(){
     mf.slice().reverse().forEach(function(f){
       var sv=(f.s&&f.s[0]&&f.s[0][0])||"100 g";
       h+='<div class="drow" data-k="mf:'+esc(f.id)+'">'+drm("data-rmmyfood",f.id,f.n)
-       +'<button class="dmain" data-myfood="'+esc(f.id)+'"><span class="dtext"><span class="drow-n">'+esc(f.n)+'</span>'
+       +'<button class="dmain" data-myfood="'+esc(f.id)+'">'+foodPic(f)+'<span class="dtext"><span class="drow-n">'+esc(f.n)+'</span>'
        +'<span class="drow-s">'+esc(sv)+'<i class="ddot"></i>'+fmtN(f.kcal)+tu(" kcal")+'<i class="ddot"></i>'
        +esc(t("P:"))+' '+r1(f.p)+tu("g")+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button></div>';});
     h+='</div>';}

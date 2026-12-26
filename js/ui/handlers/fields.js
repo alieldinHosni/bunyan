@@ -18,7 +18,8 @@ import {ftIn, hInches, liftsFilter, likesFilter} from "../views/assess.js";
 import {fold} from "../../coach/intent.js";
 import {plateDraw, plateLine, plateWords} from "../views/session.js";
 import {openSheet, runAct, val} from "../actions.js";
-import {exPhotoFrom, addPhoto} from "../photos.js";
+import {exPhotoFrom, foodPhotoFrom, addPhoto} from "../photos.js";
+import {foodCam} from "../newex.js";
 import {startCrop} from "../avcrop.js";
 import {COVER_SHAPE, DAY_SHAPE} from "../../data/gearart.js";
 import {closeCoach} from "../coachfab.js";
@@ -30,6 +31,7 @@ import {builderId, chatSend, ibPhoto, editedEx, moveRow, readTraining, requestCl
 
 /* A field the assessment marked (views/assess.js youBad) is unmarked once typed into; the
    message under the fields goes with the last of them. Only those elements change. */
+var FOOD_PH_MAX=2e6;
 function asFixed(el){
   var a=V.asd,k=el.id.slice(3),b=a.bad||[];if(b.indexOf(k)<0)return;
   a.bad=b.filter(function(x){return x!==k;});el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");
@@ -246,6 +248,26 @@ function onChange(ev){
       if(!exn){if(V.sheet==="newex"&&V.sd)V.sd.ph=ph;}
       else{var mx=(S.myEx||[]).filter(function(x){return x.n===exn;})[0];if(!mx)return;mx.ph=ph;saveDB();toast(t("Photo saved on this phone."));}
       render();});
+    return;}
+  /* A photo of a food they made: in its form (kept when the form is saved; only the camera is
+     drawn again, what is typed stays) or on its page, straight away. */
+  if(ev.target.id==="fd_ph"){
+    var fdf=ev.target.files&&ev.target.files[0],fdi=ev.target.getAttribute("data-ex");
+    ev.target.value="";if(!fdf)return;
+    foodPhotoFrom(fdf,function(ph){
+      if(!ph){toast(t("That photo could not be used. Try another."));return;}
+      var mine=(S.myFoods||[]).filter(function(x){return x.id===(fdi||(V.sd||{}).id);})[0];
+      /* They sit with the settings on the phone, which hold about 5 MB in all. */
+      if((S.myFoods||[]).reduce(function(n,x){return n+(x!==mine&&x.ph?x.ph.length:0);},ph.length)>FOOD_PH_MAX){
+        toast(t("No room for more food photos. Remove one first."));return;}
+      if(fdi){if(!mine)return;
+        var was=mine.ph;mine.ph=ph;saveDB();render();
+        toast(t("Photo saved on this phone."),function(){if(was)mine.ph=was;else delete mine.ph;saveDB();render();});return;}
+      if(!V.sd||!/^(myfood|manual)$/.test(V.sheet))return;
+      V.sd.ph=ph;var cam=document.querySelector("#sheet .fdcam"),kp=document.getElementById("mf_save");
+      if(cam)cam.innerHTML=foodCam(ph);
+      /* A photo belongs to a food that is kept. */
+      if(kp)kp.checked=true;});
     return;}
   if(ev.target.id==="pg_photo"){
     var file=ev.target.files&&ev.target.files[0];
