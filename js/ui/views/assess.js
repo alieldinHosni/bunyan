@@ -102,7 +102,7 @@ function hadBaby(a){return a.sex==="f"&&(a.conds||[]).indexOf("postpartum")>=0;}
 /* Every woman is asked, on a screen of its own, early (owner, 26 Dec: "make sure the post pregnancy and
    pelvic floor shows in the assessment when the user choose female … this is very crucial"). */
 var WOMEN=["pregnancy_early","pregnancy_late","postpartum","pelvic_symptoms"];
-var STEPS=["intro","use","sex","women","birth","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
+var STEPS=["intro","use","sex","women","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
 var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
@@ -115,7 +115,7 @@ var TRAINQ=["goal2","level","lapse","week","mins","cardio","gear","gearx","focus
   FOODQ=["life","meals","diet","avoid","style","likes"];
 function shown(s,a){
   if(s==="women")return !a.add&&a.sex==="f";
-  if(s==="birth")return !a.add&&hadBaby(a);
+  if(/^birth/.test(s))return !a.add&&hadBaby(a)&&(s!=="birthrun"||/^(jump|ready)$/.test(birthStage(profileOf(a))||""));
   if(s==="gearx"&&!a.gx)return false;
   if(s==="xweek")return !a.add&&a.use==="food";
   if(TRAINQ.indexOf(s)>=0)return doesTrain(a);
@@ -124,7 +124,7 @@ function shown(s,a){
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
-var GROUP_OF={week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
+var GROUP_OF={birth:["birth","birthfeed","birthnow","birthrun"],week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
 function nextStep(a,dir){
   var i=a.step+dir;
   while(i>0&&i<STEPS.length-1&&!shown(STEPS[i],a))i+=dir;
@@ -421,7 +421,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["use","sex","women","birth","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["use","sex","women","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 /* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
    question, over the name of its part; Next sets the next one down, Back lifts it off. */
@@ -704,17 +704,15 @@ function body(a){
         return '<button class="asrow'+(on?' on':'')+'" data-asm="conds|'+x[0]+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")
      +(doesTrain(a)?'<button class="asrow'+(pfOn?' on':'')+'" data-asm="focus|Core.pf" aria-pressed="'+pfOn+'"><span>'+esc(t("I want to train my pelvic floor"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>':'')+'</div>';
     if(wc.some(function(c){return WOMEN.indexOf(c)>=0;}))h+='<p class="as-note as-warnl">'+esc(t("Your doctor's or midwife's advice comes first. Stop and call them if you bleed, feel dizzy, or have pain in your chest, stomach or calf."))+'</p>';}
-  else if(s==="birth"){
+  else if(/^birth/.test(s)){
     var bb=a.birth||{},bch=function(k,l){return '<div class="aschips" role="radiogroup">'+l.map(function(x){return '<button class="aschip'+(String(bb[k])===String(x[0])?' on':'')+'" role="radio" aria-checked="'+(String(bb[k])===String(x[0]))+'" data-asb="'+k+'|'+x[0]+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div>';};
-    h+=q(t("About the birth"));
-    h+=lbl(t("When was it?"))+'<input id="as_birth" class="affield as-date" type="date" aria-label="'+esc(t("When was it?"))+'" max="'+today()+'" value="'+esc(bb.at||"")+'">'
+    if(s==="birth")h+=q(t("About the birth"))+lbl(t("When was it?"))+'<input id="as_birth" class="affield as-date" type="date" aria-label="'+esc(t("When was it?"))+'" max="'+today()+'" value="'+esc(bb.at||"")+'">'
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>'
-     +lbl(t("How was it?"))+bch("how",[["v","Vaginal birth"],["c","Caesarean"]])
-     +lbl(t("Are you breastfeeding?"))+bch("feed",[["full","Yes"],["part","Partly"],["no","No"]])
-     +lbl(t("Has your doctor or midwife said you can train?"))+bch("ok",[["1","Yes"],["0","Not yet"]])
-     +lbl(t("Any of these now?"))+mlist("bsigns",BSIGNS,a.bsigns||[],null,"None of these");
-    var bs=birthStage(profileOf(a));
-    if(bs==="jump"||bs==="ready")h+=lbl(t("Before running or jumping: tick what you can do with no leaking, heaviness or pain"))+mlist("bchecks",BCHECKS,a.bchecks||[]);}
+     +lbl(t("How was it?"))+bch("how",[["v","Vaginal birth"],["c","Caesarean"]]);
+    else if(s==="birthfeed")h+=q(t("Feeding and your check-up"))+lbl(t("Are you breastfeeding?"))+bch("feed",[["full","Yes"],["part","Partly"],["no","No"]])
+     +lbl(t("Has your doctor or midwife said you can train?"))+bch("ok",[["1","Yes"],["0","Not yet"]]);
+    else if(s==="birthnow")h+=q(t("Any of these now?"),t("They change what is safe for you."))+mlist("bsigns",BSIGNS,a.bsigns||[],null,"None of these");
+    else h+=q(t("Ready to run or jump?"),t("Tick what you can do with no leaking, heaviness or pain."))+mlist("bchecks",BCHECKS,a.bchecks||[]);}
   else if(s==="style"){
     /* Several kitchens at once (owner, 19 Dec), or a mix of all of them. */
     h+=q(t("Which food do you like?"),t("Pick one or more. The meal plan uses it first."),1);
