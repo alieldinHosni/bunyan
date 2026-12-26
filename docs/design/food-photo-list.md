@@ -8,38 +8,6 @@ Done: every one is in the app.
 
 ## 2. New foods
 
-- `sea_bream_raw`: Sea Bream, Raw
-- `squid_raw`: Squid, Raw
-- `turkey_mince_raw`: Turkey Mince, Raw
-- `goat_meat_cooked`: Goat Meat, Cooked (Roasted)
-- `beef_tenderloin_raw`: Beef Tenderloin, Raw
-- `ribeye_steak_raw`: Ribeye Steak, Raw
-- `lean_beef_mince_cooked`: Lean Beef Mince, Cooked (90% Lean)
-- `lamb_raw`: Lamb, Raw (Minced)
-- `veal_raw`: Veal, Raw (Escalope)
-- `quail_eggs`: Quail Eggs, Raw
-- `greek_yogurt_2`: Greek Yogurt 2%
-- `light_mozzarella`: Light Mozzarella (Part Skim)
-- `goat_cheese`: Goat Cheese, Soft
-- `sour_cream`: Sour Cream
-- `camel_milk`: Camel Milk, Fresh
-- `goat_milk`: Goat Milk
-- `lactose_free_milk`: Lactose-free Milk, Whole
-- `brown_rice_dry`: Brown Rice, Dry
-- `potato_raw`: Potato, Raw
-- `carrots_raw`: Carrots, Raw
-- `spinach_raw`: Spinach, Raw
-- `pecans`: Pecans
-- `mixed_nuts`: Mixed Nuts, Unsalted
-- `banana_chips`: Banana Chips
-- `coconut_oil`: Coconut Oil
-- `sesame_oil`: Sesame Oil
-- `bbq_sauce`: BBQ Sauce
-- `hot_sauce`: Hot Sauce
-- `white_chocolate`: White Chocolate
-- `harankash`: Harankash
-- `semsemeya`: Semsemeya
-- `tomeya`: Garlic Dip, Tomeya
 
 ## 3. New dishes
 
