@@ -54,7 +54,14 @@ function idleMs(run,now){
 function movingMs(run,now){return Math.max(0,runMs(run,now)-idleMs(run,now));}
 function stand(run,t){if(run.idle0==null)run.idle0=t;}
 function go(run,t){if(run.idle0!=null){run.idle=idleMs(run,t);run.idle0=null;}}
-function pauseRun(run,now){if(run.since!=null){go(run,now);run.ms=runMs(run,now);run.since=null;}return run;}
+/* Paused or finished while going, the last metres since the last point kept are the person's
+   too: up to a step of them were lost at every pause. */
+function lastBit(run){
+  var kf=run.kf,last=run.pts[run.pts.length-1];
+  if(!kf||!last||run.cut||run.idle0!=null||run.moved==null||kf.t-run.moved>30000||kf.t<=last[2])return;
+  var p=[+kf.lat.toFixed(6),+kf.lon.toFixed(6),kf.t,movingMs(run,kf.t)],d=metres(last,p);
+  if(d>Math.sqrt(kf.v)){run.pts.push(p);run.dist+=d;}}
+function pauseRun(run,now){if(run.since!=null){lastBit(run);go(run,now);run.ms=runMs(run,now);run.since=null;}return run;}
 /* On again: the filter starts afresh where the person now is, a new stretch of route. */
 function resumeRun(run,now){
   if(run.since==null){run.since=now;run.kf=null;run.rec=[];run.slow=run.fast=0;if(run.pts.length)run.cut=1;}

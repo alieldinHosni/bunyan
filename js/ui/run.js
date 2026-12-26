@@ -165,7 +165,7 @@ function mss(ms){var s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3
 function mapSvg(r){
   var d=routePath(r.pts,W,H,PAD),ends=endsOf(r.pts);
   return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet">'
-   +'<path class="rt-glow" id="runRouteG" d="'+d+'"/><path class="rt" id="runRoute" d="'+d+'"/><path class="rt-hi" id="runRouteH" d="'+d+'"/>'
+   +'<path class="rt-glow" id="runRouteG" d="'+d+'"/><path class="rt" id="runRoute" d="'+d+'"/>'
    +'<g id="runKm">'+kmSvg(r.pts)+'</g>'
    +'<circle class="st" id="runStart" r="6" cx="'+(ends?ends[0]:-20)+'" cy="'+(ends?ends[1]:-20)+'"/>'
    +'<circle class="now-r" id="runNowR" r="14" cx="'+(ends?ends[2]:W/2)+'" cy="'+(ends?ends[3]:H/2)+'"/>'
@@ -194,7 +194,7 @@ function paintSplits(){var el=document.getElementById("runSplits");if(el&&S.run)
 function paintRoute(){
   var r=S.run;if(!r)return;
   var d=routePath(r.pts,W,H,PAD),e=endsOf(r.pts);
-  ["runRoute","runRouteG","runRouteH"].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute("d",d);});
+  ["runRoute","runRouteG"].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute("d",d);});
   var km=document.getElementById("runKm");if(km)km.innerHTML=kmSvg(r.pts);
   if(!e)return;
   var scr=document.querySelector(".run");if(scr)scr.classList.add("has");

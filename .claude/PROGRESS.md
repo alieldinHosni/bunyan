@@ -1,3 +1,19 @@
+# BUNYAN 4.25 — panels on Coach and Progress; the running screen — 26 December 2026
+
+Not published until the owner has seen it.
+- Coach and Progress: "in this black theme I see all parts mixed together". Each subject is on its own
+  panel with its name at the top left (`panels()` in views/progress.js, `.pnl`).
+- Running (and walking, cycling, hiking), "Same for this page, and make sure it functions right, and
+  accurate": one screen in the workout's look, nothing to scroll; route, distance, moving time, pace
+  now, average, one line, calories and kilometre times, one button; paused, Finish beside Carry on and
+  nothing moves. The streets drawn under the live route are gone: they were not where he was (Training's
+  last-run card keeps its drawing).
+- Accuracy (js/engine/run.js, simulated routes; not walked with a phone): standing still stops the
+  moving time (three red lights: within 4 s with the phone's speed; without it up to 50 s); nothing is
+  counted across a pause; a slow walk with a poor signal keeps its distance (it lost up to all of it);
+  the last metres before a pause count; calories follow the distance, none while standing. Still short:
+  laps of a 400 m track, 0.5 to 4% (6% at worst). The screen always stays on during a run.
+
 # BUNYAN 4.24 — every swipe lands as it came in; left-behind styles removed — 26 December 2026
 
 The owner: "the same page has two layouts … the two pages loads together, so the app glitches,
