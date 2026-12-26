@@ -102,4 +102,4 @@ function standingNow(){
   SMEMO={k:k,v:v};
   return v;}
 
-export {logSig, coachAll, coachKept, coachNow, standingNow, programFacts};
+export {INFO, logSig, coachAll, coachKept, coachNow, standingNow, programFacts};

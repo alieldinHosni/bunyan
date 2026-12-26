@@ -18,6 +18,7 @@
      sleep-short  four nights or more under six hours in the last seven, from the recovery log
      level-up     months of steady training, still set as someone just starting
      fibre        two weeks of logged food with well under the book's fibre
+     why-lifts, why-scale  what several facts say together (engine/reason.js)
      cardio-none  losing fat or building endurance, and no cardio planned or done
 
    Each is a finding of the plan check's shape (one reason, one thing to do), so the head
@@ -42,6 +43,7 @@ import {paceOf} from "./build.js";
 import {lastWeight} from "./formulas.js";
 import {weightTrend} from "./stats.js";
 import {lightOnPurpose} from "./stress.js";
+import {reasons} from "./reason.js";
 
 function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}
 function gap(from,to){return Math.round((Date.parse(to)-Date.parse(from))/864e5);}
@@ -188,6 +190,8 @@ function watch(){
       add({id:"cardio-none",area:"train",sev:1,title:t("No cardio in your plan yet"),
         why:fill(t("Your food does most of the work. Easy cardio helps keep the result and your heart fit: {n} minutes this week is a good start."),{n:w.step}),
         fix:{label:t("Add cardio to my plan"),act:"cardioset"},sig:[goals]});}
+  /* ---- the facts put together (engine/reason.js) ---- */
+  if(!S.active)reasons().forEach(function(f){if(f.area==="food"?usesFood():usesTrain())out.push(f);});
   return out;}
 
 export {watch};

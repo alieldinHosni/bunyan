@@ -7,7 +7,7 @@
    them, so what imports the answers is unchanged. */
 export {SWEET, aCrave, aEat, aLighter, aToday, aTrack, aWeights, liveLearned} from "./ans-core.js";
 export {PHASE_LINE, PHASE_NAME_CHAT, aHealth, aLive, aMonth, aPhase, aWeek, aZones, inSpan, weekSpan} from "./ans-checkin.js";
-export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aFaq, aGoal, aHello, aHelp, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf} from "./ans-training.js";
+export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aCanDo, aFaq, aGoal, aHello, aHelp, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf} from "./ans-training.js";
 export {HOW, INGREDIENT, MEALWORD, NOSWAP, aFoodInfo, aRest, aSwap, arName, foodOf, itemName, keyWords, notSame, planItemNamed, planMeal, role, swapLine, swapsFor} from "./ans-food.js";
 export {aElse, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, aKWarm, aScope, goalWord, lastNights, mode, range, secs, versus} from "./ans-know.js";
 export {CTXKIND, aFacts, aLetGo, aLogFood, aLowDay, aReassess, aRemember, aSituation, aWeekFood, aWeekTrain, clashes, kcalOn, setsOf} from "./ans-report.js";

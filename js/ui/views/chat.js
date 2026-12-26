@@ -31,7 +31,7 @@ var FAQNEXT={train:["today","weights","sore"],cardio:["steps","today","track"],m
   food:["eat","protein","calories"],body:["weight","track","goal"],habit:["today","track","missed"],app:["help","today","track"]};
 /* What to offer next, after each kind of answer. */
 var NEXT={
-  plateau:["strong","weights","sore"],inbody:["weight","calories","goal"],twice:["today","sore","missed"],warmplan:["today","weights","sore"],loadlog:["weights","strong","today"],week:["track","strong","protein"],today:["weights","tomorrow","missed"],weights:["today","strong","balance"],eat:["rest","swap","protein"],
+  plateau:["strong","weights","sore"],cando:["today","weights","track"],inbody:["weight","calories","goal"],twice:["today","sore","missed"],warmplan:["today","weights","sore"],loadlog:["weights","strong","today"],week:["track","strong","protein"],today:["weights","tomorrow","missed"],weights:["today","strong","balance"],eat:["rest","swap","protein"],
   track:["weight","strong","balance"],weight:["calories","eat","goal"],protein:["eat","calories","track"],
   calories:["protein","weight","goal"],sore:["today","missed","balance"],missed:["today","weights","track"],
   balance:["today","strong","plan"],strong:["weights","track","balance"],goal:["calories","plan","weight"],
@@ -79,7 +79,7 @@ var SAFETOPIC={stop:"Stop now",session:"Stop this session",refer:"Talk to someon
    apart, and its buttons last. Nothing is coloured by who said it; the accent is kept
    for the one button an answer leads to. */
 /* What each answer is about, and its glyph (js/ui/glyphs.js). */
-var TOPIC={off:["Turned off","sliders"],live:["This workout","dumbbell"],phase:["Your phase","bars"],zones:["Cardio zones","route"],health:["Your health","target"],recap:["Your day","bowl"],plateau:["A stuck lift","medal"],inbody:["Your InBody","scale"],twice:["Two sessions in a day","dumbbell"],warmplan:["Your warm-up","flame"],loadlog:["How weights are logged","dumbbell"],week:["Your week","bars"],today:["Today's workout","dumbbell"],weights:["What to lift","dumbbell"],eat:["What to eat","bowl"],crave:["Something sweet","bowl"],lighter:["A lighter workout","dumbbell"],
+var TOPIC={off:["Turned off","sliders"],cando:["This exercise","dumbbell"],live:["This workout","dumbbell"],phase:["Your phase","bars"],zones:["Cardio zones","route"],health:["Your health","target"],recap:["Your day","bowl"],plateau:["A stuck lift","medal"],inbody:["Your InBody","scale"],twice:["Two sessions in a day","dumbbell"],warmplan:["Your warm-up","flame"],loadlog:["How weights are logged","dumbbell"],week:["Your week","bars"],today:["Today's workout","dumbbell"],weights:["What to lift","dumbbell"],eat:["What to eat","bowl"],crave:["Something sweet","bowl"],lighter:["A lighter workout","dumbbell"],
   track:["How you're doing","bars"],weight:["Weight trend","scale"],protein:["Protein","shaker"],calories:["Calories","flame"],
   sore:["Recovery","moon"],missed:["Short on time","clock"],balance:["Program balance","balance"],strong:["Strength","medal"],
   goal:["Your goal","target"],plan:["A new plan","clipboard"],water:["Water","drop"],steps:["Steps and cardio","route"],

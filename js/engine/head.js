@@ -135,6 +135,10 @@ var PLAN={
   /* The week as it goes (engine/watch.js): what stopped, ahead of what could be better. */
   "pain":{domain:"recovery",pri:86,effect:{}},
   "sleep-short":{domain:"recovery",pri:81,effect:{volume:-1}},
+  /* What it reasoned (engine/reason.js): less work where the cause is recovery, more where it is
+     too little. */
+  "why-lifts":{domain:"training",pri:function(f){return f.options?44:76;},effect:function(f){return {volume:/^(fatigue|sleep|stress)$/.test(f.cause)?-1:f.cause==="few"?1:0};}},
+  "why-scale":{domain:"nutrition",pri:function(f){return f.options?47:69;},effect:{}},
   "fast-loss":{domain:"nutrition",pri:74,effect:{kcal:1}},
   "weight-way":{domain:"nutrition",pri:59,effect:{}},
   "overrun":{domain:"training",pri:52,effect:{}},
@@ -350,6 +354,16 @@ function ruleLighter(list){
   var win=l.filter(function(s){return s.id==="deload-on";})[0]||l.filter(function(s){return s.id==="deload-due";})[0]
     ||l.reduce(function(a,s){return s.pri>a.pri?s:a;},l[0]);
   return out(l.filter(function(s){return s!==win;}),"lighter",win.id);}
+/* 7b. A lift that stopped, and why: once the facts together say why (engine/reason.js), the reading
+   that only says it stopped is part of that card, not a second one. While it only has a question,
+   the question goes first and the general advice waits; a lift going down is still said. */
+function ruleReasoned(list){
+  var w=list.filter(function(s){return s.id==="why-lifts";})[0],c=list.filter(function(s){return s.id==="why-scale";})[0],o=[];
+  if(w){var ask=!!(w.src&&w.src.options);
+    o=out(list.filter(function(s){return s.source==="coach"&&s.src&&(ask?s.src.kind==="stall":LIGHTER_COACH.indexOf(s.src.kind)>=0);}),"reasoned",w.id);
+    if(!ask&&/^(sleep|fatigue)$/.test(w.src&&w.src.cause))o=o.concat(out(list.filter(function(s){return s.id==="sleep-short"||s.id==="deload-due";}),"reasoned",w.id));}
+  if(c&&!(c.src&&c.src.options))o=o.concat(out(list.filter(function(s){return s.id==="weight-way"||s.id==="food-gap";}),"reasoned",c.id));
+  return o;}
 /* 6. Said once: dismissed in its store, or its card put away. */
 function ruleSaidOnce(list){return out(list.filter(function(s){return s.dismissed||s.quiet;}),"said-once",null);}
 
@@ -368,7 +382,7 @@ function decide(signals,ctx){
   var take=function(list){list.forEach(function(x){if(!gone[x.id]){gone[x.id]=x;why.push(x);}});};
   take(out(signals.filter(function(s){return s.dismissed;}),"said-once",null));
   var live=signals.filter(function(s){return !s.dismissed;});
-  take(ruleRecovery(live));take(ruleCalories(live));take(ruleRoad(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleMissDay(live));take(ruleLighter(live));
+  take(ruleRecovery(live));take(ruleCalories(live));take(ruleRoad(live));take(ruleDeficit(live));take(ruleMissed(live,ctx));take(ruleMissDay(live));take(ruleReasoned(live));take(ruleLighter(live.filter(function(s){return !gone[s.id];})));
   take(ruleVolume(live.filter(function(s){return !gone[s.id];})));
   var left=live.filter(function(s){return !gone[s.id];});
   take(ruleHousekeeping(left,ctx.day));

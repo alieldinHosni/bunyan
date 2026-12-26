@@ -20,17 +20,20 @@ var AREA={food:"Nutrition",train:"Training",both:"Nutrition and training"};
 
 /* The reasoning folded under its title (3.46, owner 21 Dec: no paragraphs that read like a
    form): the title, the one thing to do, and Why? a tap away. */
-function why(text){return text?'<details class="pcf-why"><summary>'+esc(t("Why?"))+'</summary><p>'+esc(text)+'</p></details>':'';}
+function why(text,label){return text?'<details class="pcf-why"><summary>'+esc(t(label||"Why?"))+'</summary><p>'+esc(text)+'</p></details>':'';}
 function findingCard(f,cls){
   /* About the week's sets: they are shown, muscle by muscle (3.77). */
   var cov=/^vol-(fit|low)$/.test(f.id)&&split();
   return '<div class="pcf sev'+f.sev+(cls?' '+cls:'')+'" data-k="pc:'+f.id+'">'
    +'<div class="pcf-k">'+esc(t(AREA[f.area]||"Plan check"))+'</div>'
-   +'<h3>'+esc(f.title)+'</h3>'+(cov?'<p class="pcf-l">'+esc(covLine(cov))+'</p><div class="bcov pcf-cov">'+covBody(cov)+'</div>':'')+why(f.why)
+   +'<h3>'+esc(f.title)+'</h3>'+(cov?'<p class="pcf-l">'+esc(covLine(cov))+'</p><div class="bcov pcf-cov">'+covBody(cov)+'</div>':'')
+   /* What it reasoned from (engine/reason.js): the facts it put together, before what they mean. */
+   +(f.chain?'<p class="pcf-l">'+esc(f.lead)+'</p><ul class="pcf-ch">'+f.chain.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul><p class="pcf-mine">'+esc(t("My own reasoning from your log, not a rule from the book."))+'</p>':'')
+   +why(f.why,f.chain?"What to do, and how sure I am":"")
    /* What the coach tried and what each gives (engine/solve.js); one tap does it. */
-   +(f.options?solutions(f.options,function(o){return 'data-pcfix="'+f.id+'" data-opt="'+esc(o.id)+'"';},f.head):'')
+   +(f.options?solutions(f.options,function(o){return 'data-pcfix="'+f.id+'" data-opt="'+esc(o.id)+'"';},f.head,f.fix.act==="reason"):'')
    +'<div class="pcf-acts">'+(f.options?'':'<button class="btn sm" data-pcfix="'+f.id+'">'+esc(f.fix.label)+'</button>')
-   +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t(f.later?"Not now":"Keep it as it is"))+'</button></div></div>';}
+   +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t(f.later?"Not now":"Keep it as it is"))+'</button>'+(f.cause?'<button class="btn d sm" data-notit="'+f.cause+'">'+esc(t("That's not it"))+'</button>':'')+'</div></div>';}
 
 function coachCard(c,cls){
   var w=words(c);if(!w)return "";

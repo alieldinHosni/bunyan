@@ -18,7 +18,7 @@ import {S, split} from "../../state.js";
 import {num, today} from "../../util.js";
 import {planOn} from "../../engine/dayplan.js";
 import {words} from "../coachwords.js";
-import {aAvoid, aAway, aBalance, aCalories, aClarify, aCorrection, aCrave, aDay, aDays, aEat, aElse, aFacts, aFaq, aFit, aFoodDay, aFoodInfo, aGoal, aHealth, aHello, aHelp, aInBody, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, aKWarm, aLast, aLetGo, aLighter, aLive, aLoadLog, aLogFood, aLowDay, aMissed, aMonth, aOut, aPhase, aPlan, aPlateau, aProtein, aReassess, aRecord, aRemember, aRest, aScope, aSituation, aSore, aSteps, aStrong, aSwap, aTechnique, aThanks, aTired, aToday, aTomorrow, aTrack, aTwice, aVolume, aWarmPlan, aWater, aWeek, aWeekFood, aWeekTrain, aWeight, aWeights, aWhy, aZones} from "./answers.js";
+import {aAvoid, aAway, aBalance, aCalories, aCanDo, aClarify, aCorrection, aCrave, aDay, aDays, aEat, aElse, aFacts, aFaq, aFit, aFoodDay, aFoodInfo, aGoal, aHealth, aHello, aHelp, aInBody, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, aKWarm, aLast, aLetGo, aLighter, aLive, aLoadLog, aLogFood, aLowDay, aMissed, aMonth, aOut, aPhase, aPlan, aPlateau, aProtein, aReassess, aRecord, aRemember, aRest, aScope, aSituation, aSore, aSteps, aStrong, aSwap, aTechnique, aThanks, aTired, aToday, aTomorrow, aTrack, aTwice, aVolume, aWarmPlan, aWater, aWeek, aWeekFood, aWeekTrain, aWeight, aWeights, aWhy, aZones} from "./answers.js";
 import {chatShown} from "../views/chat.js";
 import {PAIN, lifts, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, GROUPOF, KITOF, WHYKIND, told} from "./route-limits.js";
@@ -182,7 +182,7 @@ function decide(R,text){
   return null;}
 
 function withTold(fn,kinds,food){return function(a,q,it){fn(a,q,it);return told(a,kinds,food);};}
-var ANSWER={month:aMonth,live:aLive,phase:aPhase,zones:aZones,health:aHealth,faq:aFaq,plateau:aPlateau,inbody:aInBody,twice:aTwice,warmplan:aWarmPlan,loadlog:aLoadLog,week:aWeek,today:aToday,weights:aWeights,eat:aEat,track:aTrack,weight:aWeight,protein:aProtein,calories:aCalories,
+var ANSWER={month:aMonth,live:aLive,phase:aPhase,zones:aZones,health:aHealth,faq:aFaq,plateau:aPlateau,cando:aCanDo,inbody:aInBody,twice:aTwice,warmplan:aWarmPlan,loadlog:aLoadLog,week:aWeek,today:aToday,weights:aWeights,eat:aEat,track:aTrack,weight:aWeight,protein:aProtein,calories:aCalories,
   sore:aSore,missed:aMissed,balance:aBalance,strong:aStrong,goal:aGoal,plan:aPlan,water:aWater,steps:aSteps,
   help:aHelp,hello:aHello,crave:aCrave,lighter:aLighter,thanks:aThanks,unknown:aElse,tomorrow:aTomorrow,last:aLast,rest:aRest,swap:aSwap,foodinfo:aFoodInfo,
   kreps:aKReps,ksets:aKSets,krest:aKRest,kfreq:aKFreq,kvolume:aKVolume,ktempo:aKTempo,kwarm:aKWarm,kdur:aKDur,k1rm:aK1RM,

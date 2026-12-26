@@ -12,8 +12,9 @@
      2. Each fact makes some causes likelier and others less (the weights below), and they add up,
         as odds do (Bayes' rule, the weights being the log of how much likelier). "Something else"
         is always one of the causes, so a thin case stays a thin case.
-     3. A conclusion needs a cause well ahead of the rest AND at least two facts that point to it,
-        from different places. One fact alone is never a conclusion, however strong.
+     3. A conclusion needs a cause well ahead of the rest AND either two facts that point to it from
+        different places, or one strong fact with at least two of the other causes ruled out by facts
+        of their own (what is left when the rest is checked). One fact alone is never a conclusion.
      4. Short of that, the one question that would settle most is asked (the answer that leaves the
         least doubt on average), or nothing is said.
      5. What it concludes is shown with every fact it came from, how sure it is, and what would
@@ -38,7 +39,7 @@ import {isActivity} from "../data/activities.js";
 import {muscleOf} from "../data/exercises.js";
 import {tm} from "../i18n/dict.js";
 import {goalOf, goalsOf, noCut} from "../data/goals.js";
-import {fatigued} from "../coach/fatigue.js";
+import {fatigued, fatigueTrend} from "../coach/fatigue.js";
 import {e1rmTrend} from "../coach/strength.js";
 import {coachAll, INFO, programFacts} from "./coachinfo.js";
 import {weightTrend} from "./stats.js";
@@ -54,7 +55,7 @@ function mean(l){return l.length?l.reduce(function(a,b){return a+b;},0)/l.length
 function r1(x){return Math.round(x*10)/10;}
 
 /* ---- the arithmetic --------------------------------------------------------------------- */
-var SURE=.6,VERY=.82,LEAD=1.8,STRONG=1.2,COUNTS=.5,OTHER="other";
+var SURE=.6,VERY=.82,LEAD=1.8,STRONG=1.2,COUNTS=.5,RULED=1.4,OTHER="other";
 /* facts [{id, src, w:{cause: weight}}], priors {cause: weight}. The causes with their share of the
    likelihood, the likeliest first, each with the facts for and against it. */
 function weigh(facts,priors){
@@ -66,9 +67,13 @@ function weigh(facts,priors){
 /* The conclusion, or null: well ahead, on two facts at least from two places, one of them strong. */
 function conclude(l){
   var a=l[0],b=l[1];if(!a||a.id===OTHER||a.p<SURE||b&&a.p<b.p*LEAD)return null;
-  var src={};a.pro.forEach(function(f){src[f.src]=1;});
-  if(a.pro.length<2||Object.keys(src).length<2||!a.pro.some(function(f){return f.w[a.id]>=STRONG;}))return null;
-  return {id:a.id,p:a.p,very:a.p>=VERY&&a.pro.length>=3,facts:a.pro,con:a.con};}
+  var src={},top=a.pro.length?a.pro[0].w[a.id]:0;a.pro.forEach(function(f){src[f.src]=1;});
+  if(top<STRONG)return null;
+  /* What else it could have been, and a fact of its own says it is not. */
+  var out=l.filter(function(x){return x!==a&&x.id!==OTHER&&x.con.some(function(f){return f.w[x.id]<=-RULED&&!src[f.src];});});
+  var two=a.pro.length>=2&&Object.keys(src).length>=2;
+  if(!two&&!(top>=2.2&&out.length>=2))return null;
+  return {id:a.id,p:a.p,very:a.p>=VERY&&a.pro.length+Math.min(out.length,2)>=3,facts:a.pro,con:a.con,out:out.map(function(x){return x.id;})};}
 function doubt(l){return -l.reduce(function(a,x){return a+(x.p>0?x.p*Math.log(x.p):0);},0);}
 /* The question that leaves the least doubt on average over its answers, if it is worth asking: it
    must take a fifth of the doubt away. qs [{id, ans:[{id, w}]}]. */
@@ -130,11 +135,13 @@ function liftFacts(name){
   var from28=addDays(now,-28),rec=ss.filter(function(s){return s.date>from28&&s.date<=now;});
   /* One lift or all of them: a cause of the whole body shows everywhere. */
   var up=pf.mains.filter(function(n){return bad.indexOf(n)<0&&e1rmTrend(ss,n,INFO,{today:now}).direction==="rising";});
-  if(bad.length>=2&&!up.length)out.push({id:"all",src:"lifts",say:fill(t("It is not one lift: {n} of them have stopped at the same time."),{n:bad.length}),w:{fatigue:.7,sleep:.7,underfed:.7,protein:.5,missed:.5,stress:.5,local:-2.8}});
+  if(bad.length>=2&&!up.length)out.push({id:"all",src:"lifts",say:fill(t("It is not one lift: {n} of them have stopped at the same time."),{n:bad.length}),w:{fatigue:.7,sleep:.7,underfed:.7,protein:.6,missed:.5,stress:.5,few:.3,easy:.3,local:-2.8}});
   else if(bad.length===1&&up.length>=2)out.push({id:"one",src:"lifts",say:fill(t("Only {x} has stopped; {n} other lifts are still going up."),{x:exName(bad[0]),n:up.length}),w:{local:2.6,sleep:-1.1,underfed:-1.1,fatigue:-.8,missed:-1,protein:-.9,stress:-.9}});
   /* The same weight, harder. */
   var ft=fatigued(ss,INFO,{today:now}).filter(function(f){return !isActivity(f.name);});
   if(ft.length)out.push({id:"harder",src:"effort",say:fill(t("The same weight on {x} feels harder than it did (RPE {a}, now {b})."),{x:exName(ft[0].name),a:ft[0].from,b:ft[0].to}),w:{fatigue:1.6,sleep:.8,underfed:.5,easy:-2}});
+  else if(bad.concat(pf.mains).some(function(n){var z=fatigueTrend(ss,n,INFO,{today:now});return /^(steady|falling)$/.test(z.status)&&z.points>=4;}))
+    out.push({id:"same-feel",src:"feel",say:t("The same weights feel no harder than they did."),w:{fatigue:-1.8}});
   var rp=[];rec.slice(0).forEach(function(s){s.entries.forEach(function(e){if(!name||e.name===name||bad.indexOf(e.name)>=0)(e.sets||[]).forEach(function(x){if(!x.wu&&num(x.rpe))rp.push(num(x.rpe));});});});
   if(rp.length>=6){var ar=mean(rp);
     if(ar<=6.8)out.push({id:"easy",src:"effort",say:fill(t("Your sets average RPE {r}: three reps or more were left in them."),{r:r1(ar)}),w:{easy:3.2,fatigue:-2}});
@@ -151,7 +158,8 @@ function liftFacts(name){
     if(did<need*.7)out.push({id:"missed",src:"log",say:fill(t("You did {a} of the {b} workouts planned in the last {n} weeks."),{a:did,b:need,n:wk}),w:{missed:3,fatigue:-1.2}});
     else if(did>=need*.88)out.push({id:"kept",src:"log",say:t("You did nearly every workout planned."),w:{missed:-3.2,fatigue:.4}});}
   /* The work the muscle gets, against the range for the goal. */
-  var main=name||bad[0],m=main?muscleOf(main):"",rg=rangeFor(statusOf(p),goalOf(p.goal).train),ws=sp?num(weeklySets(sp)[m]):0;
+  var main=name||bad[0],rg=rangeFor(statusOf(p),goalOf(p.goal).train),W=sp?weeklySets(sp):{};
+  var m=(name?[name]:bad).map(muscleOf).filter(Boolean).sort(function(a,b){return num(W[a])-num(W[b]);})[0]||"",ws=num(W[m]);
   if(m&&rg&&sp){
     if(ws<rg[0]*.8)out.push({id:"sets-low",src:"plan",say:fill(t("Your plan gives {m} {n} sets a week; your goal needs {lo} to {hi}."),{m:tm(m).trim(),n:Math.round(ws),lo:rg[0],hi:rg[1]}),w:{few:2.8,fatigue:-.6}});
     else if(ws>rg[1]*1.25)out.push({id:"sets-high",src:"plan",say:fill(t("Your plan gives {m} {n} sets a week, more than most people recover from."),{m:tm(m).trim(),n:Math.round(ws)}),w:{fatigue:1.3,few:-3}});
@@ -159,7 +167,7 @@ function liftFacts(name){
   /* No lighter week for a long time, with every week trained. */
   var easyWk=ss.filter(function(s){return s.block&&s.block.light;}).map(function(s){return s.date;}).concat(S.deload&&S.deload.last?[S.deload.last]:[]).sort().pop()||first,
     run=0;for(var i=0;i<16;i++){var a=addDays(now,-7*(i+1)),b=addDays(now,-7*i);if(ss.some(function(s){return s.date>a&&s.date<=b;}))run++;else break;}
-  if(first&&run>=8&&gap(easyWk,now)>=56)out.push({id:"no-rest",src:"rest",say:fill(t("You have trained {n} weeks in a row without a lighter one."),{n:run}),w:{fatigue:1.7}});
+  if(first&&run>=8&&gap(easyWk,now)>=56)out.push({id:"no-rest",src:"rest",say:fill(t("You have trained {n} weeks in a row without a lighter one."),{n:run}),w:{fatigue:.9}});
   /* The same lift, done the same way, for months. */
   if(main){var d=ss.filter(function(s){return s.entries.some(function(e){return e.name===main&&(e.sets||[]).length;});}).map(function(s){return s.date;}).sort();
     if(d.length>=12&&gap(d[0],now)>=84)out.push({id:"same",src:"variety",say:fill(t("You have done {x} the same way for {n} weeks."),{x:exName(main),n:Math.round(gap(d[0],now)/7)}),w:{local:1.2}});}
@@ -248,6 +256,10 @@ var WORDS={
 function causeName(c){return t(WORDS[c][0]);}
 function causeDo(c){return t(WORDS[c][1]);}
 function causeTest(c){return t(WORDS[c][2]);}
+/* "And I checked: not your food, not your effort." */
+var NAMES={fatigue:"tiredness",sleep:"sleep",underfed:"how much you eat",protein:"protein",missed:"missed workouts",few:"the number of sets",easy:"how hard you push",stress:"stress",local:"that lift itself",
+  unlogged:"the log",over:"eating over the target",burn:"what you burn",water:"water",recomp:"new muscle"};
+function ruledOut(c){return fill(t("I checked the rest, and it is not {l}."),{l:c.out.slice(0,3).map(function(x){return t(NAMES[x]);}).join(t(", not "))});}
 function sureSay(c){return t(c.very?"I am quite sure of this.":"This is the likeliest, not certain.");}
 
 /* ---- on the coach's page ------------------------------------------------------------------------ */
@@ -259,7 +271,7 @@ function finding(r,id,area,sev){
   if(!r)return null;var c=r.top;
   if(c)return {id:id,area:area,sev:sev,later:1,title:fill(t("I think it is {c}"),{c:causeName(c.id)}),
     lead:id==="why-lifts"?(r.stuck.length>1?t("Your lifts have stopped going up."):fill(t("{x} has stopped going up."),{x:exName(r.main)})):t("The scale is not going down."),
-    chain:c.facts.slice(0,4).map(function(f){return f.say;}),why:[causeDo(c.id),r.also?fill(t("It may not be the only thing: {c} plays a part too."),{c:causeName(r.also.id)}):"",sureSay(c)+" "+causeTest(c.id)].filter(Boolean).join(" "),
+    chain:c.facts.slice(0,4).map(function(f){return f.say;}).concat(c.out.length?[ruledOut(c)]:[]),why:[causeDo(c.id),r.also?fill(t("It may not be the only thing: {c} plays a part too."),{c:causeName(r.also.id)}):"",sureSay(c)+" "+causeTest(c.id)].filter(Boolean).join(" "),
     cause:c.id,fix:{label:t(FIX[c.id][0]),act:FIX[c.id][1]},sig:[c.id].concat(r.stuck||[])};
   /* Not clear yet: one question, only when more than one lift or a month of scale is at stake. */
   if(r.ask&&(id==="why-scale"||r.stuck.length>=2))return {id:id,area:area,sev:1,later:1,title:id==="why-lifts"?t("Your lifts have stopped, and I want to know why"):t("The scale has stopped, and I want to know why"),
@@ -272,4 +284,4 @@ function reasons(){
   try{out.push(finding(whyScale(),"why-scale","food",2));}catch(e){}
   return out.filter(Boolean);}
 
-export {bestAsk, causeDo, causeName, causeTest, conclude, LIFTS, reasons, SCALE, sureSay, tell, weigh, whyLifts, whyScale};
+export {ruledOut, bestAsk, causeDo, causeName, causeTest, conclude, LIFTS, reasons, SCALE, sureSay, tell, weigh, whyLifts, whyScale};

@@ -3,6 +3,7 @@
    plan built from the targets. */
 import {useOf, usesFood, usesTrain} from "../../engine/feat.js";
 import {coachNow} from "../../engine/coachinfo.js";
+import {tell} from "../../engine/reason.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
 import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
@@ -212,6 +213,9 @@ function pcFix(id,opt){
     if(!L.by){saveDB();if(V.tab!=="food"){resetNav();V.tab="food";}V.fplan=null;V.fdate=null;V.smeal=null;V.pslot=null;V.pimport=false;render();window.scrollTo(0,0);toast(L.say+".");return;}
     S.goals.kcal=L.to;S.goals.c=Math.max(0,Math.round(num(S.goals.c)+L.by/4));rebase("food");saveDB();render();
     toast(t("Daily target now {k} kcal.").replace("{k}",fmtN(L.to))+" "+L.give+".",function(){S.goals=gR;if(bR)S.coachBase=bR;if(pw0)S.profile.paceAt=pw0;else delete S.profile.paceAt;saveDB();render();});return;}
+  /* An answer to its question (engine/reason.js): kept a month, and it thinks again at once. */
+  if(act==="reason"){var r0=JSON.parse(JSON.stringify(S.reason||null));tell(f.fix.q,opt);saveDB();render();
+    toast(t("Thanks, that helps."),function(){if(r0)S.reason=r0;else delete S.reason;saveDB();render();});return;}
   if(act==="program"){toPlan("train","program");return;}
   if(act==="birth"){askStep("birth");return;}
   if(act==="moveday"){openSheet("planschedule");return;}
@@ -561,6 +565,8 @@ function register(){
   /* Coach AI's advice: the most important thing, or all of it. */
   key("advall",function(D){V.advall=D.advall==="1";render();return;});
   key("pcfix",function(D){var f=checkPlans().filter(function(x){return x.id===D.pcfix;})[0];if(f)made(f.id,f.title,function(){pcFix(D.pcfix,D.opt);});return;});
+  key("notit",function(D){var r0=JSON.parse(JSON.stringify(S.reason||null));tell("no:"+D.notit);saveDB();render();
+    toast(t("Noted. I will look for another reason."),function(){if(r0)S.reason=r0;else delete S.reason;saveDB();render();});return;});
   key("pckeep",function(D){var fk=checkPlans().filter(function(x){return x.id===D.pckeep;})[0];
     /* A change made by hand, kept: it becomes the plan the coach measures from. */
     if(fk&&/^drift-/.test(fk.id)){var bk=JSON.parse(JSON.stringify(S.coachBase||null));rebase(fk.id==="drift-train"?"train":"food");saveDB();render();

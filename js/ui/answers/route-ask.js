@@ -157,6 +157,14 @@ function womenFaq(q){
   /* Pregnant and asking about one exercise ("can I still squat"): that is for the doctor. */
   if(m&&m.f.id==="pregnanttrain"&&(namesExercise(q)||/squat|سكوات/.test(fold(q))))return null;
   return m&&WOMENFAQ[m.f.id]?m.f:null;}
+/* "Can I do box jumps?", about one exercise for this person (engine/cando.js): not a request to change
+   the day, not a food, not a time. */
+var CANQ=/^(so |but |ok |hey )?(can i|could i|may i|am i allowed to|is it (ok|okay|safe|fine|bad)( for me)?( to)?|should i (do|avoid|try)|is .* (safe|ok|okay|good|bad) for me|هل (ينفع|يمكنني|استطيع|اقدر)|ينفع|ممكن اعمل|اقدر اعمل|مسموح)/,
+  CANNOT=/today|tomorrow|tonight|instead|swap|replace|switch|add |log |move|twice|after|before|every day|how many|two days|in a row|with (cardio|weights)|النهارده|بكره|بدل|اضيف|ضيف|سجل|كل يوم|مرتين|قبل|بعد/;
+function canAsk(q){
+  var f=fold(q);if(!CANQ.test(f)||CANNOT.test(f)||f.split(" ").length>12)return null;
+  var l=[];try{l=namedExercises(q);}catch(e){}
+  return l.length===1||l.length&&l[0].name&&f.length<60?l[0].name:null;}
 /* Whether a message is a red flag: then the on-device model never sees it. */
 function isSafety(q){try{return !!safetyOf(q).cls;}catch(e){return false;}}
 
@@ -274,9 +282,10 @@ function askOne(q,id,lang){
     if(!id){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
-      var rcp=null,wf=womenFaq(text);
+      var rcp=null,wf=womenFaq(text),cq=null;
       if(wf){iid="faq";it.faq=wf;byR=true;}
       else if(scopeOf(text))iid="scope";
+      else if(cq=canAsk(text)){iid="cando";it.ex=cq;byR=true;}
       else if(dz&&dz.cmd){var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
         if(cr)return {q:text,id:"app",at:Date.now(),b:[],acts:cr.acts||[],ag:cr,lang:L};}
       else if(dz&&dz.say)return {q:text,id:"app",at:Date.now(),b:[],acts:dz.say.acts||[],ag:dz.say,lang:L};
