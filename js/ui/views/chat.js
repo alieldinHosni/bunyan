@@ -179,6 +179,8 @@ function bubbleIn(m,live,L,prev,ro){
   /* A lead that only introduces a list ("Last week, from your log:") keeps its list open. */
   var intro=/[:：]\s*$/.test(lead);
   if(!lead||intro&&more.length<2)h+=blocks(more);
+  /* A red flag is read whole: when to go to emergency is never behind More. */
+  else if(m.id==="safety"||m.safety)h+=blocks(more);
   else if(intro){h+=blocks(more.slice(0,1));h+='<details class="chat-more"><summary>'+esc(t("More"))+'</summary>'+blocks(more.slice(1))+'</details>';}
   else if(more.length)h+='<details class="chat-more"><summary>'+esc(t("More"))+'</summary>'+blocks(more)+'</details>';
   h+=buttons(live&&Array.isArray(m.acts)?m.acts:[]);

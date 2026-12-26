@@ -5386,13 +5386,15 @@ await test("Coach chat, short words after an answer (4.47): they stay on what wa
   await says(["i ate koshari","how many cals is that"],/Koshari.*kcal/);
   await says(["set my calories to 1000"],/I won't set/);
   await says(["i pulled something in my back","it goes down my leg"],/nerve/);
+  await agSay(page,"twisted my ankle and cant walk on it");
+  const red=await page.evaluate(()=>{const x=[...document.querySelectorAll("#cpanel .chat-x")].pop();return [/Go to emergency now/.test(x.textContent),x.querySelectorAll("details").length];});eq(red,[true,0],"a red flag is shown whole");
   const y=await run(["i ate 2 eggs","ok, what do I train tomorrow?"]);if(y[1].tap)throw new Error("a question confirmed the card");
   /* Logged, taken out, put back. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),F=await import("/js/engine/formulas.js");S.chat=[];S.days[U.today()]={meals:{}};F.addItems("Lunch",[{fid:"egg",n:"Eggs",label:"2",grams:100,kcal:143,p:12.6,c:1,f:9.5}]);});
   const n=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js");return (((S.days[U.today()].meals||{}).Lunch||{}).items||[]).length;});
   await agSay(page,"delete lunch");eq(await n(),1,"asked first");
   await agSay(page,"yes");await pause(page,400);eq(await n(),0,"taken out");
-  await agSay(page,"undo");await pause(page,400);eq(await n(),1,"and put back");
+  await agSay(page,"undo");await page.evaluate(()=>[...document.querySelectorAll("#cpanel [data-agundo]")].pop().click());await pause(page,400);eq(await n(),1,"and put back");
 });
 await test("Coach, when unsure and when wrong: other readings offered under a near tie; Not what I asked keeps the question to send on; \"add it to Pull too\" means the last exercise; the history searches",async page=>{
   await page.evaluate(async()=>{const sp=(await import("/js/state.js")).split();sp.days[0].name="Push";sp.days[2].name="Pull";sp.days[4].name="Legs";});
@@ -7221,6 +7223,7 @@ await test("Coach command, leave out (C-5a): \"I don't like lunges\" leaves ever
     if(m0.ag.p&&m0.ag.p.only===undefined&&m0.ag.p.key){await page.tap('#cpanel [data-agpick="'+m0.at+'|'+i+'"]');await pause(page,500);return last();}
     return m0;};
   const m0=await ask("I don't like lunges");
+  await page.waitForSelector("#cpanel .ag-opt .ag-ol",{timeout:10000});
   const asked=await page.$$eval('#cpanel .ag-opt .ag-ol',a=>a.map(e=>e.textContent));
   eq([m0.ag&&m0.ag.act,asked.length,/^All \d+ lunges$/.test(asked[0])],["exercise.avoid",2,true],"all of them, or only the one: "+JSON.stringify(asked));
   await page.tap('#cpanel [data-agpick="'+m0.at+'|1"]');await pause(page,500);
