@@ -14,6 +14,15 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 6. **Before each new batch, read the newest comments on the pull request.** Claude writes corrections there. Remake those first, under the same file name.
 7. When a session ends or a limit is reached, stop after a push. "Continue" starts again at the next missing photo.
 
+8. An exercise marked **done** in the list is in the app already: skip it. In the first nine only number 4, Romanian Deadlift, is still to make.
+
+## Corrections so far (Claude, 27 December)
+
+- A dumbbell has two heads. In the reverse flye a third one showed behind each hand.
+- Underarm hair still showed in three photos: look at every raised arm before saving.
+- On a cable or stack machine the lifted plates move between start and finish, as they did in the leg curl.
+- One version of each exercise is enough: do not make a second one unless the first is wrong.
+
 ## The man
 
 - Exactly the man in the MASTER picture the owner attached in the chat, in every photo: same face, curly hair, beard, glasses, skin, body size and

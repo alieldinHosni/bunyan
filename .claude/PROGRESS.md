@@ -1,3 +1,13 @@
+# BUNYAN 4.51 — the first eight of Bunyan's own exercise photographs — 27 December 2026
+
+The owner's photos by ChatGPT (one man, start and finish): pull-ups, incline dumbbell press, rope pushdown, seated leg curl, standing calf raise,
+side lateral raise, reverse flye, plank. Each looked at for the man, the technique and the equipment. Touched up here: underarm hair taken out of three,
+and a third head taken off each dumbbell of the reverse flye.
+- `tools/exercise-photos.py DIR` puts checked sheets in: img/exp/<id>-0, -1 (640 px) and -s (240 px), the id in SHOTS (js/data/exercises.js), and the list says
+  done. They come before the library's photograph and before the live 3D figure; an exercise without one keeps what it had. Kept across releases (sw.js MEDIA).
+- The 45 short technique lines of the exercise page had no Arabic: added; a leg curl no longer borrows the elbow curl's.
+- Not used of the thirteen sent: a second version of four exercises (pushdown twice). Missing of the first nine: Romanian Deadlift.
+
 # Exercise photos: the list for ChatGPT — 26 December 2026 (no version, nothing in the app changed)
 
 The owner wants one man, clean start and finish photos for every exercise, made by ChatGPT without asking for each one. `docs/design/exercise-photos/` holds the

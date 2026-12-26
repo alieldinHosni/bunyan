@@ -3,7 +3,7 @@
 Rules: [README.md](README.md). Work from the top down.
 
 ### 1. Pullups
-- File: `Pullups.webp`
+- File: `Pullups.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Camera: behind
 - Must be right: overhand grip, chin above the bar, no swinging
@@ -15,7 +15,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat this motion for the prescribed amount of repetitions.
 
 ### 2. Incline Dumbbell Press
-- File: `Incline_Dumbbell_Press.webp`
+- File: `Incline_Dumbbell_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Camera: front three-quarter
 - Must be right: bench at about 30 degrees, wrists above the elbows
@@ -28,7 +28,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat the movement for the prescribed amount of repetitions.
 
 ### 3. Triceps Pushdown - Rope Attachment
-- File: `Triceps_Pushdown_-_Rope_Attachment.webp`
+- File: `Triceps_Pushdown_-_Rope_Attachment.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Camera: side
 - Must be right: elbows fixed at the ribs, rope ends apart at the bottom
@@ -52,7 +52,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 5. Seated Leg Curl
-- File: `Seated_Leg_Curl.webp`
+- File: `Seated_Leg_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Camera: side
 - Must be right: roller behind the lower calves, thigh pad above the knees, heels pulled under the seat
@@ -64,7 +64,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 6. Standing Calf Raises
-- File: `Standing_Calf_Raises.webp`
+- File: `Standing_Calf_Raises.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Camera: side
 - Must be right: balls of the feet on the block, heels low at the start, high at the finish, shoulder pads on the shoulders
@@ -76,7 +76,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 7. Side Lateral Raise
-- File: `Side_Lateral_Raise.webp`
+- File: `Side_Lateral_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Camera: front
 - Must be right: arms to shoulder height, not higher, elbows slightly bent, no shrug
@@ -87,7 +87,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions.
 
 ### 8. Reverse Flyes
-- File: `Reverse_Flyes.webp`
+- File: `Reverse_Flyes.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Camera: front three-quarter
 - Must be right: as the steps say: face down on an incline bench, arms open out to the sides in line with the shoulders
@@ -100,7 +100,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the recommended amount of repetitions.
 
 ### 9. Plank
-- File: `Plank.webp`
+- File: `Plank.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Camera: side
 - Must be right: elbows under the shoulders, one straight line from head to heels, hips neither high nor low
