@@ -3300,11 +3300,13 @@ await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman a
   eq(await page.evaluate(async()=>(await import("/js/ui/view.js")).V.asd.conds),["postpartum"],"expecting or had the baby, not both");
   await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"birth","then about the birth");
   await page.tap("[data-asnext]");await pause(page,300);eq([await at(),await page.textContent("#as_err")],["birth","Pick the date to go on."],"the date is needed");
-  await page.fill("#as_birth",ago(60));await pause(page,200);for(const x of ["how|v","feed|full","ok|1"]){await page.tap('[data-asb="'+x+'"]');await pause(page,150);}
-  eq(await page.$$eval('[data-asm^="bchecks|"]',a=>a.length),0,"eight weeks: no running checks yet");
-  await page.fill("#as_birth",ago(120));await pause(page,250);eq(await page.$$eval('[data-asm^="bchecks|"]',a=>a.length),6,"past twelve: the six");
-  await page.tap('[data-asm="bsigns|leak"]');await pause(page,200);eq(await page.$$eval('[data-asm^="bchecks|"]',a=>a.length),0,"not while something is wrong");
-  await page.fill("#as_birth",ago(60));await pause(page,200);
+  const next=async()=>{await page.tap("[data-asnext]");await pause(page,500);return at();},pick=async x=>{await page.tap('[data-asb="'+x+'"]');await pause(page,150);};
+  await page.fill("#as_birth",ago(60));await pause(page,200);await pick("how|v");eq(await next(),"birthfeed","then feeding and the doctor's yes");await pick("feed|full");await pick("ok|1");
+  eq(await next(),"birthnow","then what is not right now");eq(await next(),"height","eight weeks: no running checks yet");
+  const jump=d=>page.evaluate(async d=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;V.asd.birth.at=d;V.asd.step=A.STEPS.indexOf("birthnow");(await import("/js/ui/render.js")).render();},d);
+  await jump(ago(120));await pause(page,300);eq(await next(),"birthrun","past twelve: the six checks");eq(await page.$$eval('[data-asm^="bchecks|"]',a=>a.length),6,"all six");
+  await jump(ago(120));await pause(page,300);await page.tap('[data-asm="bsigns|leak"]');await pause(page,200);eq(await next(),"height","not while something is wrong");
+  await page.evaluate(d=>import("/js/ui/view.js").then(m=>{m.V.asd.birth.at=d;}),ago(60));
   await page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});
   for(let i=0;i<20&&!(await page.$('.condcard'));i++)await pause(page,250);
   const card=await page.textContent(".condcard");if(!/physiotherapist/.test(card)||!/three times a day/.test(card)||!/No sit-ups/.test(card))throw new Error("the card does not say it: "+card);
