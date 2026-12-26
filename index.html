@@ -1141,7 +1141,7 @@ html,body{overflow-x:clip}
 .stillcopy{will-change:transform}
 /* Gated: entry animations run when a surface appears, never on a re-render. */
 .sheet.entering .sheetbox{animation:sheetIn var(--m-sheet) var(--e-decel)}
-@keyframes sheetIn{from{transform:translateY(14%)}to{transform:none}}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
 /* The veil fades by its colour, not its opacity, for the same reason as the page: the
    frosted sheet inside it would see only the veil until the fade ended. */
 .sheet.entering{animation:veilIn var(--m-fade) var(--e-standard)}
@@ -1192,7 +1192,13 @@ body.noanim .restwrap,body.noanim .wsr.fresh .wtick,body.noanim .sess .log.ok,bo
 .kpad-g [data-kp="."]{grid-area:4/1}.kpad-g [data-kp="0"]{grid-area:4/2/5/4}
 .kpad-g [data-kp="next"][hidden]~[data-kp="done"]{grid-area:2/4/5/5}
 html.kpad-move .sheet{transition:height var(--m-kb) var(--e-ios),top var(--m-kb) var(--e-ios)}
-html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height var(--m-kb) var(--e-ios)}
+html.kpad-move .sheetbox{transition:max-height var(--m-kb) var(--e-ios),height var(--m-kb) var(--e-ios),translate var(--m-kb) var(--e-ios)}
+/* A short sheet with the keypad up: lifted by it, on its own property, so the sheet's slide
+   in, its drag and its slide out go on as they are. */
+html.kpad-lift .sheet:not(.dlg)>.sheetbox{translate:0 var(--kplift,0px)}
+/* Closed from up there it goes in one fall with the keypad: the slide alone carries it, quick
+   at first and easing out, as the keypad does. */
+html.kpad-move .sheet.sheetghost:not(.dlg) .sheetbox{animation-timing-function:var(--e-ios);animation-duration:var(--m-kb)}
 /* A sheet that rises with the keyboard carries its own ground down behind it: where the
    keyboard's height was guessed short, a strip of the page showed between the sheet and
    the keys (owner, 10 Nov). The ground is drawn under the box, never seen otherwise. */
@@ -3632,6 +3638,8 @@ input.kpf{outline:none;box-shadow:0 0 0 2px var(--accent)}
 .aftile:has(input.kpf),.stfield .stv:has(input.kpf),.afq:has(input.kpf),.asnum:has(input.kpf){border-color:var(--accent)}
 .aftile input.kpf,.asnum input.kpf,.stv input.kpf{box-shadow:none}
 input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
+/* The big number of a small sheet (weight, steps): its whole box is tinted, not a slab in it. */
+.stv input.kpsel{background:none}.stfield .stv:has(input.kpsel){background:var(--accentSoft)}
 .aftile-k{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .aftile-v{display:flex;align-items:baseline;gap:6px;min-width:0}
 .aftile-v input{flex:0 1 auto;min-width:1ch;max-width:100%;background:none;border:none;border-radius:0;padding:0;

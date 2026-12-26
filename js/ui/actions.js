@@ -30,6 +30,9 @@ function openSheet(name,data){V.sheet=name;V.sd=data||null;render();}
 function closeSheet(){if(V.sheet==="set_avatar"||V.sheet==="covpick")clearCrop();
   /* The picker opened while making a program goes back to it, its name and days as they were. */
   if(V.sheet==="covpick"&&V.sd&&V.sd.np){V.sheet="newprog";V.sd=V.sd.np;render();return;}
+  /* A weight or steps typed and left with the X was not saved: the sheet opens next time from
+     what is, not from what was let go. */
+  V.draft.bw=V.draft.st=V.draft.gw=null;
   V.sheet=null;V.sd=null;V.exq="";render();}
 function val(id){var el=document.getElementById(id);return el?el.value:"";}
 

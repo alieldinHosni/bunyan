@@ -2375,8 +2375,8 @@ await test("Keyboard (iPhone): a field in a sheet takes a tap without the page s
   eq(await page.evaluate(()=>{const f=document.getElementById("mf_f"),b=f.getBoundingClientRect();
     /* Fat is a number field: the app's own keypad (js/ui/keypad.js) is what comes up for it. */
     const kp=document.querySelector(".kpad.on"),lim=kp?kp.getBoundingClientRect().top:420;
-    return [document.activeElement&&document.activeElement.id,f.style.transform,Math.round(b.top)>=0&&Math.round(b.bottom)<=lim,scrollY];}),
-    ["mf_f","",true,y0],"Fat has the focus, back in place, in sight above the keys, the page where it was");
+    return [(document.querySelector("input.kpf")||{}).id,f.style.transform,Math.round(b.top)>=0&&Math.round(b.bottom)<=lim,scrollY];}),
+    ["mf_f","",true,y0],"Fat is typed into by the keypad (no browser focus, 26 Dec), in its place, in sight above the keys, the page where it was");
   /* The next field by the keyboard's arrow: brought into view by the sheet. */
   await page.evaluate(()=>{document.querySelector("#sheet .sheetbox").scrollTop=0;});
   await page.evaluate(async()=>{const K=await import("/js/ui/keyboard.js");const f=document.getElementById("mf_f");K.reveal(f);});
@@ -2388,7 +2388,10 @@ await test("Keyboard (iPhone): a field in a sheet takes a tap without the page s
 },{ua:IPHONE});
 await test("Keyboard: other phones keep the browser's own handling of a tapped field",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("manual",{name:"",meal:"Breakfast"});});await pause(page,600);
-  eq(await touch(page,'label[for="mf_f"] .aftile-k'),false,"left to the browser");
+  /* A field of letters; a number's is the app's keypad on every phone, its label's tap too (26 Dec). */
+  eq(await touch(page,"#mf_n"),false,"left to the browser");
+  eq(await touch(page,'label[for="mf_f"] .aftile-k'),true,"a number's label: the keypad's");
+  eq(await page.evaluate(()=>[(document.querySelector("input.kpf")||{}).id,!!document.querySelector(".kpad.on")]),["mf_f",true],"and it opens for it");
 });
 await test("Supplement doses: mg, mcg and IU are read as doses",async page=>{
   const r=await page.evaluate(async()=>{
@@ -5618,6 +5621,8 @@ await test("Chat, iPhone keyboard closed with Done: the panel glides once to its
   /* The keyboard up: iOS says what it leaves once it has finished. */
   await page.tap('#chatq');await pause(page,100);
   await page.evaluate(h=>{const v=window.visualViewport;v._h=h;v._t=0;v.dispatchEvent(new Event("resize"));},ih-300);await pause(page,600);
+  /* On a slow machine the answer is still being drawn: the reading is taken again within a second (view.js syncViewport). */
+  for(let i=0;i<8&&(await vv())[0]!==(ih-300)+"px";i++)await pause(page,250);
   eq((await vv())[0],(ih-300)+"px","up: the panel above the keyboard");
   /* Done: the field lets go, and iOS reports its way down, the page still offset. */
   const samples=[];
@@ -7919,6 +7924,8 @@ await test("Workout fixes: the chat finishes the exercise on screen; RPE is aske
   /* Done at once, and the panel steps aside so the next exercise is in view. */
   const x=await ev(page,"S.chat[S.chat.length-1].ag.done");
   if(!/Done with .+: 1 set logged\. On to the next\./.test(x))throw new Error("chat: "+x);
+  /* A slow machine moves on a moment after the words: waited for, up to four seconds. */
+  for(let i=0;i<16&&await ev(page,"V.logIdx")!==1;i++)await pause(page,250);
   eq(await ev(page,"V.logIdx"),1,"on to the next exercise");
 },{prefs:{autorest:false}});
 await test("Recovery: Pull trained yesterday, Pull due today: the coach offers the fresh Legs day, names the tired muscles, and one tap moves today; keeping the plan is one tap too",async page=>{
@@ -8467,6 +8474,33 @@ await test("Weigh-in with the keypad up (owner, 20 Dec: + with the keyboard open
   await page.tap('.kpad [data-kp="done"]');await pause(page,500);
   await page.tap('#sheet [data-saveweight]');await pause(page,500);
   eq(await ev(page,"S.body.filter(b=>b.date===(new Date(Date.now()-new Date().getTimezoneOffset()*6e4)).toISOString().slice(0,10))[0].weight"),79.2,"saved as shown");
+});
+await test("Weight and steps with the keypad (owner, 26 Dec, iPhone: opening, changing the number, the keypad and closing should be smooth): the sheet and the keypad move one way at a time with no jump, + keeps everything where it is, Save and the X take the first tap, and a number let go with the X is not kept",async page=>{
+  await page.tap('[data-tab="train"]');await pause(page,400);
+  await page.evaluate(()=>{window.__rec=ms=>new Promise(r=>{const o=[],t0=performance.now(),f=()=>{const b=document.querySelector(".sheetghost .sheetbox")||document.querySelector("#sheet .sheetbox"),k=document.querySelector(".kpad");
+    o.push([b?Math.round(b.getBoundingClientRect().top):null,k?Math.round(k.getBoundingClientRect().top):null]);performance.now()-t0<ms?requestAnimationFrame(f):r(o);};f();});});
+  /* one way: every reading on from the one before it, never back (a pixel's rounding aside) */
+  const oneWay=(o,i,dir)=>{const v=o.map(x=>x[i]).filter(x=>x!=null);return v.every((x,j)=>!j||(x-v[j-1])*dir>=-1);};
+  for(const [sh,id,save,key] of [["weigh","in_bw","saveweight",["7","9"]],["steps","in_st","savesteps",["4","2"]]]){
+    const open=()=>page.evaluate(async s=>{(await import("/js/ui/actions.js")).openSheet(s);},sh);
+    await open();await pause(page,600);
+    eq(await page.evaluate(async i=>(await import("/js/ui/keyboard.js")).opensKeyboard(document.getElementById(i)),id),false,sh+": the phone's keyboard helper leaves the field alone");
+    let r=page.evaluate(()=>window.__rec(700));await page.tap("#"+id);let o=await r;
+    eq([oneWay(o,0,-1),oneWay(o,1,-1)],[true,true],sh+": the sheet and the keypad only rise");
+    const at=()=>page.evaluate(i=>[document.querySelector("#sheet .sheetbox").getBoundingClientRect().top,document.getElementById(i).getBoundingClientRect().bottom<document.querySelector(".kpad").getBoundingClientRect().top],id);
+    const a0=await at();eq(a0[1],true,sh+": the number is above the keys");
+    for(const k of key)await page.tap('.kpad [data-kp="'+k+'"]');
+    r=page.evaluate(()=>window.__rec(500));await page.tap("#sheet .stp:last-child");o=await r;
+    eq(o.every(x=>Math.abs(x[0]-a0[0])<=1),true,sh+": + moves nothing");
+    r=page.evaluate(()=>window.__rec(420));await page.tap("#sheet .sheethead .x");o=await r;
+    eq([oneWay(o,0,1),oneWay(o,1,1)],[true,true],sh+": closed with the X, both only go down");
+    await pause(page,300);eq(await page.evaluate(()=>[!!document.querySelector("#sheet .sheetbox"),!!document.querySelector(".kpad.on")]),[false,false],sh+": and are gone");
+    await open();await pause(page,500);
+    eq((await page.$eval("#"+id,e=>e.value)).startsWith(key.join("")),false,sh+": what was let go is not offered again");
+    await page.tap("#"+id);await pause(page,600);for(const k of key)await page.tap('.kpad [data-kp="'+k+'"]');
+    await page.tap("#sheet [data-"+save+"]");await pause(page,500);
+    eq(await page.evaluate(()=>!!document.querySelector("#sheet .sheetbox")),false,sh+": Save takes the first tap with the keypad up");}
+  eq(await ev(page,"S.body[S.body.length-1].weight"),79,"the weight saved");
 });
 await test("Days a week, Recommended (owner, 20 Dec: should follow the answers): the book's sessions for the training status you are at now — an advanced lifter 4–6, the same lifter mostly off for months 3–4, a beginner 2–3",async page=>{
   const rec=async(level,lapse)=>page.evaluate(async([level,lapse])=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
