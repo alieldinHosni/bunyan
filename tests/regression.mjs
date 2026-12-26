@@ -8718,9 +8718,9 @@ await test("Progress: the controls carry icons, the halves are a figure with the
   const sAt=await at();
   for(const tb of ["overview","body","habits"]){await page.tap('[data-ptab="'+tb+'"]');await pause(page,300);eq(await at(),sAt,tb+": the views and the range where they were");}
   await page.tap('[data-ptab="strength"]');await pause(page,300);
-  const low=await page.evaluate(()=>{const a=document.querySelector(".pgtabs2").getBoundingClientRect(),h=document.querySelector(".psec .pghalf").getBoundingClientRect();
-    return [h.bottom-a.top<innerHeight/2,document.querySelectorAll(".pghalf .seg-l").length];});
-  eq(low,[true,3],"the halves under the lifts' figure, each with its word (4.22)");
+  const low=await page.evaluate(()=>{const h=document.querySelector(".psec .pghalf"),p=h.closest(".pnl");
+    return [p&&p.querySelector("h2").textContent,!!(p&&p.querySelector(".pglifts .pgex")),h.getBoundingClientRect().bottom<innerHeight,document.querySelectorAll(".pghalf .seg-l").length];});
+  eq(low,["Your lifts",true,true,3],"the halves on the panel of the lifts they choose among, on the first screen, each with its word (4.26)");
   const keep=await page.$('.pghalf');await page.tap('[data-phalf="lower"]');await pause(page);
   eq(await page.$eval('[data-phalf="lower"]',e=>e.getAttribute("aria-pressed")),"true","Lower chosen");
   eq(await keep.evaluate(e=>e.isConnected),true,"the control is kept, not rebuilt");
