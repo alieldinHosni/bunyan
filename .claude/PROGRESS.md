@@ -1,3 +1,9 @@
+# BUNYAN 4.35 — 172 more foods with their photos — 26 December 2026
+
+ChatGPT's 172 new photos (#313 to `f452b0e`: all 99 dishes, 73 more foods), each looked at against its food's
+full name. Six had a sliver of the next picture at one edge (weka, yellow koshari, Turkish pilaf, sorbet,
+souvlaki, manti): 16 px trimmed there. 835 foods in the app, 18 still waiting for a photo.
+
 # BUNYAN 4.34 — photos on "Your body needs more" — 26 December 2026
 
 The owner, on the three drawn foods of that card: "can we add the actual pictures of the food since we now
