@@ -1,3 +1,19 @@
+# BUNYAN 4.41 — it learns the person — 26 December 2026
+
+The owner: "the more the user use Bunyan the more stronger the apps gets … it always learn from your choices, from
+your training, from your food … the app will be like a partner to you".
+- engine/learn.js: a pattern counts only when it is seen enough to be a habit, changes a decision, and is shown to
+  the person, who can say "Not true". Nothing learned is stored: it is read from the log each time.
+  The weekdays really trained on (a new plan uses them unless days were fixed); a lift always traded for another
+  (the week starts from the one chosen); weekdays that eat well over the rest (looked at first when the scale is
+  still); the meal with little protein; what a short night costs their lifts, each against its own neighbours in
+  time (sleep counts for more, or less, in engine/reason.js); a kind of advice always put off (later in the
+  queue, never for recovery or safety).
+- Shown first in What the coach remembers, and from the Coach page. S.unlearn keeps "not true" for ninety days,
+  S.advice how often each kind of advice was taken or put off.
+- Assessment: a list of equipment picked by hand is shown again when the assessment is taken again.
+- Tested with habits planted in made-up logs (78 of 80 found) and 40 lives with none (none seen).
+
 # BUNYAN 4.40 — the coach reasons — 26 December 2026
 
 The owner: "combine multiple facts together to come up or conclude a new fact … give it as much probability as

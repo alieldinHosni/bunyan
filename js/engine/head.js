@@ -87,6 +87,7 @@ import {addDaysISO, planOn} from "./dayplan.js";
 import {swapAdvice} from "./recovery.js";
 import {dayNo} from "../coach/util.js";
 import {homeTab, usesFood, usesTrain} from "./feat.js";
+import {kindOfAdvice, trait} from "./learn.js";
 import {EXDB, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {t} from "../i18n/dict.js";
@@ -162,6 +163,9 @@ var PLAN={
   "drift-train":{domain:"training",pri:function(f){return f.sev>=2?58:24;},effect:{}},
   "drift-food":{domain:"nutrition",pri:function(f){return f.sev>=2?74:24;},effect:{}},
   "drift-workout":{domain:"training",pri:function(f){return f.sev>=2?50:22;},effect:{}}};
+/* A kind of advice they always put off comes later in the queue (engine/learn.js); what is about their
+   recovery or safety, or 80 and over, never does. */
+function later(pri,m,f){return pri<80&&m.domain!=="recovery"&&!f.options&&trait("advice:"+kindOfAdvice(f.id,f.area))?Math.max(1,pri-12):pri;}
 function planMapping(id){return PLAN[id]||(/^part:/.test(id)?PLAN["part:"]:null);}
 
 /* ---- the coach's insights (js/coach/insights.js), by kind ------------------------ */
@@ -203,7 +207,7 @@ function sig(o){
 function fromPlans(){
   return checkPlansAll().map(function(f){
     var m=planMapping(f.id);if(!m)return null;
-    return sig({id:f.id,domain:m.domain,kind:m.kind,pri:val(m.pri,f),effect:val(m.effect,f),page:"coach",source:"plancheck",src:f,
+    return sig({id:f.id,domain:m.domain,kind:m.kind,pri:later(val(m.pri,f),m,f),effect:val(m.effect,f),page:"coach",source:"plancheck",src:f,
       dismissed:pcKept(f),title:f.title,body:f.why,
       actions:[{label:f.fix.label,attr:{"data-pcfix":f.id}},{label:t(f.later?"Not now":"Keep it as it is"),attr:{"data-pckeep":f.id}}]});}).filter(Boolean);}
 function fromCoach(){

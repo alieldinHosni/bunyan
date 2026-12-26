@@ -39,6 +39,7 @@ import {afTile} from "./views/addfood.js";
 import {chat, wanted} from "./chatload.js";
 import {sheet as smartSheet, state as smartState} from "./smartcoach.js";
 import {listFacts} from "../coach/context.js";
+import {learned} from "../engine/learn.js";
 
 /* ---- the grammar ------------------------------------------------------------------ */
 /* Owner, 21 Dec: settings should read like an app, not a form. A long footnote folds under
@@ -463,13 +464,13 @@ var MEMKIND={schedule:"Work or schedule",obstacle:"Something in the way",constra
 var MEMAREA={knee:"knees",back:"lower back",shoulder:"shoulders",wrist:"wrists",ankle:"ankles"};
 function memCount(){
   var tr=S.travel&&S.travel.until&&S.travel.until>=today();
-  return listFacts(S.context).length+((S.profile&&S.profile.limits)||[]).length+(tr?1:0)+((S.skip||[]).length?1:0);}
+  return listFacts(S.context).length+((S.profile&&S.profile.limits)||[]).length+(tr?1:0)+((S.skip||[]).length?1:0)+learned().length;}
 function memRow(key,name,sub,cta){
   return '<div class="srow" data-memrow="'+esc(key)+'"><span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'
    +(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>'
    +'<button class="btn sm g" data-memdel="'+esc(key)+'">'+esc(cta||t("Forget"))+'</button></div>';}
 function memSheet(){
-  var rows="";
+  var rows="",LN=learned();
   listFacts(S.context).forEach(function(x){rows+=memRow("fact|"+x.id,x.text,t(MEMKIND[x.kind]||"A preference"));});
   ((S.profile&&S.profile.limits)||[]).forEach(function(a){rows+=memRow("limit|"+a,t("Keeps away from your {a}").replace("{a}",t(MEMAREA[a]||a)),t("A sore spot"));});
   if(S.travel&&S.travel.until&&S.travel.until>=today())rows+=memRow("travel|1",S.travel.from&&S.travel.from>today()?t("Travel mode from {a} to {b}").replace("{a}",shortd(S.travel.from)).replace("{b}",shortd(S.travel.until)):t("Travel mode until {d}").replace("{d}",shortd(S.travel.until)),t("Workouts use the kit you have with you"),t("End it"));
@@ -477,7 +478,11 @@ function memSheet(){
   if(nk)rows+='<div class="srow" data-memrow="skip"><span class="srow-t"><span class="srow-n">'+esc(t(nk===1?"1 exercise left out of plans":"{n} exercises left out of plans").replace("{n}",nk))+'</span>'
     +'<span class="srow-s">'+esc(t("Put any back on Favourites"))+'</span></span><button class="btn sm g" data-train="favs">'+esc(t("Open"))+'</button></div>';
   return '<h2>'+esc(t("What the coach remembers"))+'</h2>'
-   +'<p class="tiny">'+esc(t("Only what is listed here is kept, on this phone. Forget a line and the coach stops using it."))+'</p>'
+   +(LN.length?'<h3 class="mem-h">'+esc(t("What I have learned about you"))+'</h3><div class="sg-list" data-learnlist="1">'+LN.map(function(x){
+      return '<div class="srow mem-l" data-memrow="learn|'+esc(x.id)+'"><span class="srow-t"><span class="srow-n">'+esc(x.say)+'</span><span class="srow-s">'+esc(x.seen)+'</span><span class="srow-s">'+esc(x.use)+'</span></span>'
+       +'<button class="btn sm g" data-memdel="learn|'+esc(x.id)+'">'+esc(t("Not true"))+'</button></div>';}).join("")+'</div><h3 class="mem-h">'+esc(t("What you told me"))+'</h3>'
+     :'<p class="tiny">'+esc(t("The more you log, the more I learn: your real training days, the lifts you prefer, how you eat over the week, what sleep does to you. It shows here once there is enough to be sure."))+'</p>')
+   +'<p class="tiny">'+esc(t("Only what is listed here is used, on this phone. Take a line off and the coach stops using it."))+'</p>'
    +'<div class="sg-list" data-memlist="1">'+rows+'</div>'
    +'<p class="tiny" data-memempty="1"'+(rows?' hidden':'')+'>'+esc(t("Nothing yet. Tell the coach things like “I train before work” or “I don't like lunges”, and they show here."))+'</p>';}
 

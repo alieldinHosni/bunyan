@@ -4,6 +4,7 @@
 import {useOf, usesFood, usesTrain} from "../../engine/feat.js";
 import {coachNow} from "../../engine/coachinfo.js";
 import {tell} from "../../engine/reason.js";
+import {heard, unlearn} from "../../engine/learn.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
 import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
@@ -170,7 +171,7 @@ function keepLater(){
   toast(t("Kept: the plan is now {w}.").replace("{w}",when(nd)),function(){if(e0)S.profile.goalEta=e0;else delete S.profile.goalEta;saveDB();render();});return true;}
 function pcFix(id,opt){
   var f=checkPlans().filter(function(x){return x.id===id;})[0];if(!f)return;
-  var act=f.fix.act;
+  var act=f.fix.act;if(act!=="reason")heard(id,f.area,true);
   if(act==="meals"){openMealPlan(mealPrefs());return;}
   /* What the coach's watch asks for (engine/watch.js): taken to where it is done. */
   var go={totrain:{tab:"train"},tofood:{tab:"food"},toweigh:{sheet:"weigh"},tocardio:{actsheet:"1"},cardioset:{cardioset:"1"},cardioup:{cardioup:String(f.fix.min||0)}}[act];
@@ -574,7 +575,7 @@ function register(){
       toast(t("Kept: the coach plans from it now."),function(){S.coachBase=bk;saveDB();render();});return;}
     /* Behind the road and kept: the later date is the plan from here. */
     if(fk&&fk.id==="road"&&keepLater())return;
-    if(fk){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
+    if(fk){heard(fk.id,fk.area,false);S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
       toast(t("Kept as it is."),function(){delete S.pcDismiss[fk.id];saveDB();render();});}return;});
   key("pcreset",function(){S.pcDismiss={};S.coachDismiss={};saveDB();render();return;});
   key("cofix",function(D){var c=coachNow().filter(function(x){return x.id===D.cofix;})[0],w=c&&words(c);made("coach:"+(c?c.kind:""),w?w[0]:"",function(){coachFix(D.cofix);});return;});
@@ -705,13 +706,15 @@ function register(){
     var pr=String(D.memdel).split("|"),k=pr[0],v=pr.slice(1).join("|");
     if(k==="fact"){var r=removeFact(S.context,v);if(!r.ok)return;S.context=r.store;}
     else if(k==="limit"){var lim=(S.profile.limits||[]),i=lim.indexOf(v);if(i<0)return;lim.splice(i,1);}
+    else if(k==="learn")unlearn(v);
     else if(k==="travel"){if(!S.travel)return;delete S.travel;}
     else return;
     saveDB();
     var row=el&&el.closest&&el.closest("[data-memrow]");if(row)row.remove();
     var ls=document.querySelector("[data-memlist]"),em=document.querySelector("[data-memempty]");
     if(ls&&em&&!ls.children.length)em.hidden=false;
-    toast(t("Forgotten."));return;});
+    var ln=document.querySelector("[data-learnlist]");if(ln&&!ln.children.length)ln.hidden=true;
+    toast(t(k==="learn"?"Noted: I will not go by that.":"Forgotten."));return;});
   key("ctxdel",function(D){var r=removeFact(S.context,D.ctxdel);S.context=r.store;
     (S.chat||[]).forEach(function(m){if(m&&Array.isArray(m.acts))m.acts=m.acts.filter(function(b){return !(b.a&&b.a["data-ctxdel"]===D.ctxdel);});});
     saveDB();render();toast(t("Deleted."));return;});

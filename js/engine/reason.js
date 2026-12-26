@@ -48,6 +48,7 @@ import {rangeFor, weeklySets} from "./volume.js";
 import {statusOf} from "../coach/landmarks.js";
 import {birthStage, ispreg} from "./conditions.js";
 import {usesFood} from "./feat.js";
+import {trait} from "./learn.js";
 
 function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}
 function gap(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5);}
@@ -106,6 +107,10 @@ function sleepFacts(out){
   else{var a=said("sleep"),p=num((S.profile||{}).sleep);
     if(a==="short"||!a&&p>0&&p<6)out.push({id:"sleep-said",src:"sleep",say:t("You told me your nights are short."),w:{sleep:a?2.2:1.4,fatigue:.4}});
     else if(a==="ok")out.push({id:"sleep-fine",src:"sleep",say:t("You told me you sleep well."),w:{sleep:-2.4}});}
+  /* What a short night does to this person, not to people (engine/learn.js). */
+  var fx=trait("sleepfx"),low=out.filter(function(f){return /^sleep-(low|said)$/.test(f.id);})[0];
+  if(fx&&low&&fx.pct>0)out.push({id:"sleep-you",src:"pattern",say:fx.say,w:{sleep:1.2}});
+  else if(fx&&low&&!fx.pct)low.w.sleep-=1.4;
   if((S.profile||{}).stress==="high"&&S.profile.stressAt&&gap(S.profile.stressAt,today())<=KEEP)out.push({id:"stress",src:"stress",say:t("You said this is a stressful time."),w:{stress:2.2,sleep:.4,fatigue:.5}});}
 /* Eating against what is burned: from the log, and apart from it, from the scale. */
 function fuelFacts(out){
@@ -119,7 +124,10 @@ function fuelFacts(out){
     else if(g<=-250)out.push({id:"under",src:"food",say:fill(t("You eat about {k} kcal a day less than you burn."),{k:fmtN(Math.round(-g/50)*50)}),w:{underfed:g<=-500?2.4:1.8}});
     else if(g>=-100)out.push({id:"fed",src:"food",say:t("You eat about what you burn, or more."),w:{underfed:-2.6}});
     var pt=proteinTarget(w),pr=mean(f.map(function(x){return x.p;}));
-    if(pt&&w&&pr<1.3*w&&!(g<=-250&&still))out.push({id:"protein-low",src:"protein",say:fill(t("Your protein is {a} g a day; your goal needs about {b}."),{a:Math.round(pr),b:pt}),w:{protein:2.6,underfed:.5}});
+    /* Low by the body and by the target: a heavy person's target is already set for the muscle, not the weight. */
+    if(pt&&w&&pr<Math.min(1.3*w,pt*.8)&&!(g<=-250&&still)){var thin=trait("thinmeal");
+      out.push({id:"protein-low",src:"protein",say:fill(t("Your protein is {a} g a day; your goal needs about {b}."),{a:Math.round(pr),b:pt}),w:{protein:2.6,underfed:.5}});
+      if(thin)out.push({id:"protein-meal",src:"pattern",say:thin.say,w:{protein:.8}});}
     else if(pt&&pr>=pt*.88)out.push({id:"protein-ok",src:"protein",say:t("Your protein is where it should be."),w:{protein:-3}});}
   else{var a=said("food");
     if(a==="less")out.push({id:"under-said",src:"food",say:t("You told me you have been eating less than planned."),w:{underfed:2}});
@@ -208,6 +216,7 @@ function scaleFacts(){
   else if(a1==="yes")out.push({id:"all-logged",src:"said",say:t("You told me everything is logged, oils and drinks too."),w:{unlogged:-1.2,burn:.2}});
   var st=function(a,b){return days(b).slice(a).map(function(x){return num(x[1].steps);}).filter(function(x){return x>0;});},s1=st(0,14),s0=st(14,42);
   if(s1.length>=6&&s0.length>=8&&mean(s1)<mean(s0)*.75)out.push({id:"steps",src:"steps",say:fill(t("You walk {a} steps a day, down from {b}."),{a:fmtN(Math.round(mean(s1)/100)*100),b:fmtN(Math.round(mean(s0)/100)*100)}),w:{burn:2.2}});
+  var bd=trait("bigday");if(bd)out.push({id:"bigday",src:"pattern",say:bd.say,w:{over:bd.up>num(g.kcal)*1.08?1.8:.4,unlogged:-.2}});
   var ws=waists(),dw=ws.length>=2?num(ws[ws.length-1].waist)-num(ws[0].waist):null;
   /* Two centimetres and training behind it: one is the tape. */
   var tr28=lifted().filter(function(s){return gap(s.date,now)<=28;}).length;
