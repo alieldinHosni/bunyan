@@ -1,3 +1,12 @@
+# BUNYAN 4.28 — panels on the Training plan and a workout day — 26 December 2026
+
+The owner, on My program, Exercises and a workout day: "Do the same enhancement as the progress page
+here … And here". Not published until he has seen it. Each subject on its own panel with its name at
+the top (`.pnl`, the pane `.calm` or `.pnls`): the program and its week; its days with Add day; muscle
+coverage and cardio; the training block. A day: its photo, figures and Begin Workout; its exercises.
+Programs: My programs. Exercises: Muscles with the filters, In your program. Templates and the library's
+cards stay on the page: they are cards already.
+
 # BUNYAN 4.27 — the real streets under a run — 26 December 2026
 
 The owner: "Does these runs actually map to the map? Or is it just a drawing which is not accurate?",

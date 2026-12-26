@@ -8625,6 +8625,17 @@ await test("Programs swiped to Exercises (owner, 26 Dec: two layouts of a page, 
   await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,1100);
   eq(await ev(page,"V.tplan"),"exercises","on Exercises");eq(await top(),was,"the same button");
 });
+await test("Training plan and a day on panels (owner, 26 Dec: \"the same enhancement as the progress page here\"): each subject has its own, named, and nothing is wider than the page",async page=>{
+  const heads=()=>page.$$eval("#app .pnl",a=>a.map(p=>{const h=p.querySelector("h2");return h?h.textContent.trim():"";}));
+  const wide=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth);
+  await coach(page,"train","program");await pause(page,500);
+  const mine=await heads();if(mine.length<3||mine[1]!=="Days")throw new Error("my program: "+JSON.stringify(mine));
+  eq([await page.$$eval("#app .pnl .program-days .bkday",a=>a.length>0),await page.$$eval("#app .pnl .dadd",a=>a.length),await wide()],[true,1,true],"the days and Add day together");
+  await page.tap("#app .program-days .dmain");await pause(page,600);
+  eq([(await heads()).slice(-1)[0],await page.$$eval("#app .pnl.dtop .dbegin",a=>a.length),await page.$$eval("#app .pnl .dadd-r",a=>a.length),await wide()],["Exercises",1,1,true],"a day: begin it, then its exercises");
+  await coach(page,"train","programs");await pause(page,500);eq([(await heads())[0],await wide()],["My programs",true],"programs");
+  await coach(page,"train","exercises");await pause(page,900);eq([(await heads()).slice(0,2),await wide()],[["Muscles","In your program"],true],"exercises");
+});
 await test("Plan tabs: the highlight over the tabs follows the finger while the page is dragged, and settles on the tab it lands on",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   await coach(page,"train","program");

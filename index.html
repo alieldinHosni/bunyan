@@ -7893,12 +7893,12 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 /* Panels (owner, 26 Dec: "I see all parts mixed together, I can't seem to understand the page
    easily"). Where a page holds many subjects, each has its own quiet surface, its name at the
    top left, one gap between them: what belongs together is seen before it is read. */
-#app .calm :is(.pnl,.cweek2,.road,.cfor>li,.cmore .sg-list,.pcquiet){--fs-well:color-mix(in srgb,var(--border) 62%,var(--raised));--pbg:var(--raised);
+#app :is(.calm,.pnls) :is(.pnl,.cweek2,.road,.cfor>li,.cmore .sg-list,.pcquiet){--fs-well:color-mix(in srgb,var(--border) 62%,var(--raised));--pbg:var(--raised);
   margin:0 0 var(--s4);padding:20px var(--s4);border:1px solid var(--border);border-radius:var(--r5);background:var(--raised);box-shadow:none}
 #app .calm[data-pswipe=ptab]{padding-top:var(--s2)}
-#app .calm .pnl>.pglbl:first-child{margin:0 0 var(--s4);min-height:0;padding:0}
-#app .calm .pnl>.pglbl:first-child h2{line-height:24px}
-.calm .pnl :is(.pglbl h2,.pgcal-h h2),.cch :is(.cweek2-h,.road-h) .shk{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+#app :is(.calm,.pnls) .pnl>.pglbl:first-child{margin:0 0 var(--s4);min-height:0;padding:0}
+#app :is(.calm,.pnls) .pnl>.pglbl:first-child h2{line-height:24px}
+#app :is(.calm,.pnls) .pnl :is(.pglbl h2,.pgcal-h h2,.tsec-h),.cch :is(.cweek2-h,.road-h) .shk{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
 .calm .pnl>:is(.pgcal,.pghero,.pgrecap){margin-top:0}
 #app .calm .pnl>.pgrecap{margin:0;min-height:56px}
 #app .calm .pnl>.pgfilt{margin:0 0 var(--s4)}
@@ -7912,6 +7912,37 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .pnl .pgex .pgspark{flex-basis:44px;width:44px}
 .calm .pgcard{padding:0;border:0;background:none;box-shadow:none;margin:0}
 .calm .pnl>.btn{margin-top:var(--s4)}
+/* Training plan's three tabs and a workout day (owner, 26 Dec: "Do the same enhancement as the
+   progress page here … And here"). */
+#app :is(.calm,.pnls) .pnl .tsec{margin:0 0 var(--s4);padding:0;min-height:0}
+#app .calm .pnl .program-title{padding:0}
+#app .calm .pnl .program-schedule{margin:0 0 calc(-1 * var(--s3));padding:0}
+#app .calm .pnl .program-days{margin:calc(-1 * var(--s3)) 0 0}
+#app .calm .pnl .program-days .dmain{gap:var(--s3)}
+#app .calm .pnl .program-days .pcv.dayph{width:104px}
+#app .calm .pnl .program-days+.dadd{margin:var(--s2) 0 calc(-1 * var(--s4));padding:0;border-top:1px solid var(--border);border-radius:0}
+#app .calm .pnl.pnl-l{padding-block:var(--s1)}
+#app .calm .pnl-l>*{margin:0}
+#app .calm .pnl-l>*+*{border-top:1px solid var(--border)}
+#app .calm .pnl>:is(.blk,.dlcard){margin:0}
+/* Opened, what is inside is on the panel, not in a box of its own. */
+#app .calm .pnl .program-detail>:not(summary){margin:0 0 var(--s4);padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+/* Rows that slide sideways run to the panel's edges. */
+#app .pnls .pnl-r :is(.mrail,.exmine){margin-inline:calc(-1 * var(--s4));padding-inline:var(--s4);scroll-padding-inline:var(--s4)}
+#app .pnls .pnl-r .exbar{margin:var(--s2) 0 0}
+#app .pnls .pnl .drows{margin-bottom:0}
+#app .psec.pnls .pnl .drow.bsp{background:none}
+#app .pnls .pnl .bphead+.drows{margin:calc(-1 * var(--s2)) 0 calc(-1 * var(--s3))}
+#app .pnls .pnl-r .exbar>*{white-space:nowrap;flex-shrink:0}
+#app .pnls .pnl-r .exbar{gap:var(--s1)}
+/* A day: its photo is the top of its panel. */
+#app .calm.cday .pnl.dtop{padding-top:0;overflow:hidden}
+#app .cday .dtop .dayhero{width:calc(100% + 2 * var(--s4));max-width:none;margin:0 calc(-1 * var(--s4)) var(--s4);border-radius:0}
+#app .cday .dtop .dayhero>*{border-radius:0}
+#app .cday .dtop .dayhero>i{border-radius:50%}
+#app .cday .dtop .dbegin{margin-bottom:0}
+#app .cday .pnl .droutine{margin:0 0 var(--s2)}
+#app .cday .pnl .dadd-r{margin:var(--s2) 0 0}
 /* Coach's: the name at the start, the figure under it. */
 .cch .cweek2-h{align-items:stretch;text-align:start}
 .cch .cweek2-w{margin-top:var(--s2);text-align:center}

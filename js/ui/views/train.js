@@ -386,7 +386,7 @@ function vTrainPlan(){
    +'<button class="icobtn dhead-a" data-sheet="planmore" aria-label="'+esc(t("Program options"))+'">•••</button></div>';
   if(ts!=="exercises")V.libFav=null;
   h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs tplanseg",label:t("Training plan"),key:"tplan"});
-  h+='<div class="psec'+(mine?' calm':'')+'" data-pswipe="tplan" data-k="psec-'+ts+'">'
+  h+='<div class="psec'+(mine?' calm':' pnls')+'" data-pswipe="tplan" data-k="psec-'+ts+'">'
    +(ts==="programs"?programsPage():ts==="exercises"?'<div class="libtab">'+libSearch()+'</div>'+libBody():builderBody(sp,S.activeProgram,true))+'</div>';
   return h;}
 /* The week as seven circles, the days trained filled: what the schedule is at a glance. */
@@ -642,7 +642,7 @@ function bestTemplate(){var p=S.profile||{};
 function programsList(){
   var mine=S.activeProgram,us=(S.programs||[]).slice().sort(function(a,b){return (b.id===mine?1:0)-(a.id===mine?1:0);});
   var ro=us.length>1&&V.reorder==="mine";
-  var h='<div class="tsec bphead"><div><h2 class="tsec-h">'+t("My programs")+'</h2></div><div class="bphead-a">'
+  var h='<section class="pnl"><div class="tsec bphead"><div><h2 class="tsec-h">'+t("My programs")+'</h2></div><div class="bphead-a">'
    +(us.length>1?reorderBtn("mine",ro,true):'')
    +'<button class="btn sm bcreate" data-newsplit="1">'+PLUS+'<span>'+esc(t("Create"))+'</span></button></div></div><div class="drows pgs-m'+(ro?' ro ed':'')+'">';
   us.forEach(function(sp){
@@ -656,7 +656,7 @@ function programsList(){
      +'<span class="drow-s"><span class="num">'+tr+'</span> '+t(tr===1?"day":"days")+' · '
      +t(sp.schedule==="week"?"Fixed days":"In rotation")+'</span></span>'+(on?'<span class="bpill">'+t("Active")+'</span>':'')
      +'<span class="ico ico-chev" aria-hidden="true"></span></button></div>';});
-  return h+'</div>';}
+  return h+'</div></section>';}
 
 /* A suggestion with its reason and two answers, or — during the week — a quiet line
    saying it is on and until when, with a way out. Never shown mid-workout. */
@@ -950,12 +950,11 @@ function libBody(){
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
   /* The rail of drawn muscles and the equipment tray (js/ui/exfilters.js, 3.66). */
   if(EXDB&&!exerciseLibraryReady())h+='<div class="card" data-k="libpartial"><p class="sub">'+esc(t("Only part of the exercise library is available."))+'</p><button class="btn g sm" data-exretry="1">'+esc(t("Try again"))+'</button></div>';
-  h+=kindRail()+muscleRail(true)+muscleRoleRail();
-  h+=exBar(true);
+  h+=kindRail()+'<section class="pnl pnl-r" data-k="exfind"><div class="pglbl"><h2>'+esc(t("Muscles"))+'</h2></div>'+muscleRail(true)+muscleRoleRail()+exBar(true)+'</section>';
   /* Beside the heading, where there is room for it: a row of its own pushed the list down. */
   var reset=plain?'':'<button class="libreset" data-clearexfilters="1" aria-label="'+esc(t("Reset filters"))+'">'+esc(t("Reset"))+'</button>';
-  if(plain&&inP.length)h+='<div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
-    +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>';
+  if(plain&&inP.length)h+='<section class="pnl pnl-r" data-k="exminep"><div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
+    +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div></section>';
   if(list.length){
     h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h">'
      +(V.exw==="favs"?t("Favourites"):V.exm==="All"?(V.exkind==="All"?t("All Exercises"):t(V.exkind)):esc(t("{m} Exercises").replace("{m}",tm(V.exm).trim())))+'</h2>'
@@ -1045,6 +1044,8 @@ function emptyProgram(sp){
     +'<h2>'+esc(t("Plan your training"))+'</h2><p>'+esc(t("Choose a program or build your own."))+'</p>'
     +'<button class="btn" data-tplan="programs">'+esc(t("Browse programs"))+'</button>'
     +'<button '+action+'>'+esc(t("Add a training day"))+'</button><button data-timport="1">'+esc(t("Copy in a program"))+'</button></div>';}
+/* A subject's panel, where there is one. */
+function pnl(x){return x?'<section class="pnl">'+x+'</section>':"";}
 function builderBody(sp,id,inline){
   var active=S.activeProgram===id,week=sp.schedule=="week";
   var tr=sp.days.filter(function(d){return d.ex.length;}).length;
@@ -1056,7 +1057,9 @@ function builderBody(sp,id,inline){
      switching to another program (the Programs tab) and sharing this one. */
   if(inline){
     if(!tr)h+=emptyProgram(sp);
-    h+='<div class="bname program-title"><button class="dname" data-renamesplit="'+esc(id)+'" aria-label="'+esc(t("Rename program")+": "+planName(sp.name))+'">'
+    /* Each subject on its own panel, as Progress's (owner, 26 Dec: "Do the same enhancement
+       as the progress page here"): the program and its week, its days, what they cover. */
+    h+='<section class="pnl"><div class="bname program-title"><button class="dname" data-renamesplit="'+esc(id)+'" aria-label="'+esc(t("Rename program")+": "+planName(sp.name))+'">'
       +'<h2 class="bname-t">'+esc(planName(sp.name))+'</h2><span class="ico ico-edit" aria-hidden="true"></span></button>'
       +'<span class="bname-s">'+esc(t(tr===1?"{n} training day":"{n} training days").replace("{n}",tr))+' · '+exCount(nEx)+'</span></div>';}
   else h+='<div class="libhero bhero">'+HERO_ART
@@ -1100,7 +1103,7 @@ function builderBody(sp,id,inline){
   /* The week first, then what it covers, then the days that make it (3.69). A program
      with nothing in it yet starts from its days. */
   var board=inline?'<button class="program-schedule'+(week?' wk':'')+'" data-sheet="planschedule" aria-label="'+esc(t("Edit schedule")+": "+(week?schedLine(sp):t("In rotation")))+'">'+(week?weekDots(sp):'<span class="dsub">'+esc(t("In rotation"))+'</span>')+'<b>'+esc(t("Edit schedule"))+'</b></button>':sp.days.length?schedCard(sp,week,false):"";
-  if(inline)h+=board;
+  if(inline)h+=board+'</section>';
   var covOn=active&&headOn("coach").filter(function(s){return /^(setup|vol-fit|vol-low)$/.test(s.id);})[0];
   if(tr&&!inline)h+=board+(active&&covOn?covAlert(sp,covOn):covCard(sp,{fix:true}))+(active?cardioPlanCard(sp):'');
   /* Edit (owner, 3 Nov: a ✕ on every row was always one slip away): the same place the
@@ -1110,6 +1113,7 @@ function builderBody(sp,id,inline){
   var roD=sp.days.length>0&&V.reorder==="bd:"+sp.id;
   if(!inline)h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Days")+'</h2>'
    +(sp.days.length?reorderBtn("bd:"+sp.id,roD,true):'')+'</div>';
+  if(inline)h+='<section class="pnl"><div class="pglbl"><h2>'+esc(t("Days"))+'</h2></div>';
   h+='<div class="drows'+(inline?" program-days":"")+(roD?' ro ed':'')+'">';
   sp.days.forEach(function(d,i){
     var full=d.ex.length>0;
@@ -1134,10 +1138,11 @@ function builderBody(sp,id,inline){
      +'</div>';});
   h+='</div>';
   if(!inline||tr)h+='<button class="dadd" data-bday="1"><span aria-hidden="true">+</span>'+t("Add day")+'</button>';
+  if(inline)h+='</section>';
   if(!tr&&!inline)h+=board;
   if(inline&&tr){
-    h+=covOn?covAlert(sp,covOn):'<details class="program-detail"><summary>'+esc(t("Muscle coverage"))+'</summary>'+covCard(sp,{fix:true})+'</details>';
-    h+='<details class="program-detail"><summary>'+esc(t("Cardio"))+'</summary>'+cardioPlanCard(sp)+'</details>'+weekOffer(sp);}
+    h+='<section class="pnl pnl-l">'+(covOn?covAlert(sp,covOn):'<details class="program-detail"><summary>'+esc(t("Muscle coverage"))+'</summary>'+covCard(sp,{fix:true})+'</details>')
+     +'<details class="program-detail"><summary>'+esc(t("Cardio"))+'</summary>'+cardioPlanCard(sp)+'</details></section>'+pnl(weekOffer(sp));}
   /* What an imported program came with: its phase and length, and the coach's notes —
      the rules, the reasons, the warnings — kept with it rather than thrown away. */
   /* The goal a program was built for is not a phase: it stood alone at the foot, untranslated. */
@@ -1151,7 +1156,7 @@ function builderBody(sp,id,inline){
   /* On the plan page nothing trails the program but where it is in its training block,
      folded, at the foot (owner, 3 Nov). Switch and share are icons by the name, Workout
      settings the gear at the top, Copy in a program on the Programs tab. */
-  if(active&&inline)return h+phNote+blockCard();
+  if(active&&inline)return h+pnl(phNote+blockCard());
   h+='<div class="dcta">'
    +'<button class="ddel dset" data-covpick="'+esc(id)+'">'+t("Program cover")+'</button>'
    /* To another Bunyan user, as it is (owner, 27 Oct): js/engine/planshare.js. */
@@ -1181,7 +1186,7 @@ function vDay(){
   var h='<div class="dhead mid">'+backArrow()
    +'<button class="dname" data-renameday="'+d.id+'" aria-label="'+esc(t("Rename day"))+': '+esc(planName(d.name))+'">'
    +'<h1 class="dhead-t">'+esc(planName(d.name))+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button><i></i></div>'
-   +'<div class="calm cday">'
+   +'<div class="calm cday"><section class="pnl dtop">'
    /* The day's photo, changed with a tap on it (gen.js vCoverPick). */
    +(d.ex.length?'<button class="dayhero" data-covpick="day|'+esc(sp.id)+'|'+esc(d.id)+'" aria-label="'+esc(t("Change the photo"))+'">'+dayCover(sp,d,"",true)+'<i aria-hidden="true">'+glyph("camera")+'</i></button>':'')
    +'<p class="dsub dwords">'+esc(d.ex.length&&dayWords(d)?dayWords(d,4):planName(sp.name)+(pos?' · '+t("Day")+' '+pos:''))+'</p>';
@@ -1195,6 +1200,7 @@ function vDay(){
      A day of a program you are not training on is built here but not started: the workout
      would be filed against the wrong plan. */
   if(d.ex.length&&live)h+=goBtn('data-startday="'+d.id+'"',esc(t("Begin Workout")),"play","dbegin");
+  h+='</section><section class="pnl">';
   /* Edit shows each exercise's ✕ and grip; out of it, the list is the workout. */
   var roX=d.ex.length>0&&V.reorder==="dx:"+d.id;
   h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Exercises")+'</h2>'
@@ -1203,7 +1209,7 @@ function vDay(){
      fills it with what the rest of the program is missing, or the person picks. */
   if(!d.ex.length){
     var gp=sp.days.some(function(o){return o.ex.length;})?gaps(sp,d.id).filter(function(x){return x.need>0;}).slice(0,3).map(function(x){return x.m;}):[],gl={};gp.forEach(function(m){gl[m]="p";});
-    return h.replace(/<div class="dstrip">[\s\S]*$/,"")+'<section class="dfill">'
+    return h.replace(/<div class="dstrip">[\s\S]*$/,"")+'</section><section class="pnl dfill">'
      +'<span class="pfig" aria-hidden="true">'+bodyView(gl,"f","","","pfig-b")+bodyView(gl,"b","","","pfig-b")+'</span>'
      +'<h2>'+esc(gp.length?t("Your program is short on {m}").replace("{m}",gp.map(function(m){return tm(m).trim().toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ")):t("What goes in this day?"))+'</h2>'
      +'<button class="btn" data-genday="'+d.id+'">'+SPARK+'<span>'+esc(t("Fill it for me"))+'</span></button>'
@@ -1248,7 +1254,7 @@ function vDay(){
     h+='<details class="daynotes"><summary>'+t("Session notes")+'</summary>'
      +d.notes.map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</details>';
   h+='<div class="dadd-r"><button class="dadd" data-addex="'+d.id+'"><span aria-hidden="true">+</span>'+t("Add exercise")+'</button>'
-   +'<button class="dadd dadd-g" data-genday="'+d.id+'" aria-label="'+esc(t("Suggest exercises for this day"))+'">'+SPARK+'</button></div>';
+   +'<button class="dadd dadd-g" data-genday="'+d.id+'" aria-label="'+esc(t("Suggest exercises for this day"))+'">'+SPARK+'</button></div></section>';
   h+='<div class="dcta"><button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button></div>';
   return h+'</div>';}
 
