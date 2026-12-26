@@ -3,6 +3,7 @@
 import {applyLang} from "../i18n/exnames.js";
 import {isolateNums} from "../i18n/bidi.js";
 import {arabicReady, loadArabic, t} from "../i18n/dict.js";
+import {setFigure} from "../data/bodymap.js";
 import {vFood} from "./views/food.js";
 import {vCoach} from "./views/coach.js";
 import {FOODDB, loadFoods} from "../engine/nutrition.js";
@@ -186,10 +187,16 @@ function toTop(){if(window.pageYOffset)window.scrollTo(0,0);}
 function pinned(){return document.body.style.position==="fixed";}
 /* An attribute written only when it changes. */
 function setA(el,k,v){if(el.getAttribute(k)!==v)el.setAttribute(k,v);}
+var DREW=false;
 function render(){
   /* Arabic: the dictionary loads on demand (WP-9). Nothing is drawn until it is in, so an
      Arabic user never sees an English frame; the call that waited draws once it lands. */
   if(S.prefs&&S.prefs.lang==="ar"&&!arabicReady()){loadArabic().then(render);return;}
+  /* The body map is the person's own (js/data/bodymap.js): a woman's is read once, before the
+     first screen, or behind the one already up when Female is ticked in the assessment. */
+  var fig=setFigure((V.assess&&V.asd||S.profile||{}).sex);
+  if(fig){fig.then(render);if(!DREW)return;}
+  DREW=true;
   if(syncWorkoutState())saveDB();
   applyLook();
   applyLang();

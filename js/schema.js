@@ -65,6 +65,8 @@
    @property {number=} pace  how long their workouts take beside what was reckoned, 1 to 1.6
    @property {"new"|"some"|"experienced"|"advanced"} level  @property {number} days  a week
    @property {string[]=} limits  sore areas: knee, back, shoulder, wrist, ankle
+   @property {{at:string,how:"v"|"c",feed:"full"|"part"|"no",ok:number,signs:string[],checks:string[],asked:string}=} birth
+     a birth in the last year (js/engine/conditions.js birthStage); missing for anyone else
    @property {string=} photo  the profile picture, a JPEG data URL of about 256 px a
      side, or missing for the initial
 

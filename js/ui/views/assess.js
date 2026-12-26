@@ -590,8 +590,8 @@ function body(a){
        a muscle on the body is a tap too. A chip is on when the muscle or any part of it is
        picked; tapped then, the muscle and its parts come off. */
     /* Full body lights the whole figure (owner, 20 Dec); otherwise the picks, parts as their muscle. */
-    var flit={};if(fo.length)fo.forEach(function(id){flit[id]="p";});else FOCUS.forEach(function(x){flit[x[0]]="p";});
-    var fm=FOCUS.map(function(x){return x[0];}),tp=function(side){return function(sh){var m=shapeOwner(sh,side,fm);return m?'data-asm="focus|'+m+'"':"";};};
+    var flit={};if(fo.length)fo.forEach(function(id){flit[id]="p";});else FOCUS.forEach(function(x){flit[x[0]]="p";flit["Core.pf"]="p";});
+    var fm=FOCUS.map(function(x){return x[0];}),tp=function(side){return function(sh){if(sh==="pelvic")return 'data-asm="focus|Core.pf"';var m=shapeOwner(sh,side,fm);return m?'data-asm="focus|'+m+'"':"";};};
     h+='<div class="asfchips" aria-live="polite">'
      +'<button class="aschip'+(fo.length?'':' on')+'" data-asnone="focus" aria-pressed="'+!fo.length+'">'+esc(t("Full body"))+'</button>'
      +FOCUS.map(function(x){var on=picked.indexOf(x[0])>=0;

@@ -148,12 +148,14 @@ function safetyReply(q,sf){
     else{id="scope";var sc=scopeOf(text);scopeAnswer(a,text,sc&&(sc[0]==="medical"||sc[0]==="mental")?sc:SCOPE[1]);}
     return {q:text,id:id,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,lang:L,safety:sf.cls,ssub:sf.sub};});}
 /* After a birth, and the pelvic floor: written answers from public health guidance
-   (js/data/faq.js), given although a birth is a medical word. A pregnancy now, a medicine or a
-   condition said with it still goes to the doctor. */
-var WOMENFAQ={pelvicfloor:1,afterbirth:1,runafterbirth:1,diastasis:1};
+   (js/data/faq.js), given although these are medical words. A medicine, a condition or an operation
+   said with it still goes to the doctor. */
+var WOMENFAQ={pelvicfloor:1,afterbirth:1,runafterbirth:1,diastasis:1,pregnanttrain:1,breastfeeding:1};
 function womenFaq(q){
-  if(/medic(ine|ation)|pills?( |$)|diabet|blood pressure|surgery|hernia|prolapse|pregnant|دوا|ادويه|السكر|ضغط الدم|حامل|هبوط|فتق/.test(fold(q)))return null;
+  if(/medic(ine|ation)|pills?( |$)|diabet|blood pressure|surgery|hernia|prolapse|دوا|ادويه|السكر|ضغط الدم|هبوط|فتق/.test(fold(q)))return null;
   var m=null;try{m=faqMatch(q);}catch(e){m=null;}
+  /* Pregnant and asking about one exercise ("can I still squat"): that is for the doctor. */
+  if(m&&m.f.id==="pregnanttrain"&&(namesExercise(q)||/squat|سكوات/.test(fold(q))))return null;
   return m&&WOMENFAQ[m.f.id]?m.f:null;}
 /* Whether a message is a red flag: then the on-device model never sees it. */
 function isSafety(q){try{return !!safetyOf(q).cls;}catch(e){return false;}}

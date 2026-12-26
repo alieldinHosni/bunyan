@@ -305,7 +305,7 @@ function checkPlans(){
   var out=checkPlansAll().filter(function(x){return !pcKept(x);});
   out.sort(function(a,b){return b.sev-a.sev;});
   /* The gentle weeks after a birth are not a plan short of sets, load or cardio. */
-  if(birthStage(p)==="first")out=out.filter(function(f){return !/^(vol-|int-|part:|surplus-low|deficit-volume|mob-none|cardio-|level-up)/.test(f.id);});
+  if(birthStage(S.profile)==="first")out=out.filter(function(f){return !/^(vol-|int-|part:|surplus-low|deficit-volume|mob-none|cardio-|level-up)/.test(f.id);});
   return out;}
 
 /* The two training findings fixed in place (owner, 3 Nov: a button does what it says,

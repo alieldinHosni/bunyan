@@ -3277,6 +3277,12 @@ await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman a
   const go=(sex,step)=>page.evaluate(async([sex,step])=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;
     V.asd=A.draftFrom();Object.assign(V.asd,{sex,age:31,height:166,weight:72,days:3,wd:[],goal:"lose",level:"some",conds:[],birth:{}});V.asd.step=A.STEPS.indexOf(step);V.assess=true;(await import("/js/ui/render.js")).render();},[sex,step]);
   await go("m","sex");await pause(page,300);await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"height","a man: straight on");
+  await go("f","focus");await pause(page,500);
+  const fig=()=>page.evaluate(async()=>[(await import("/js/data/bodymap.js")).figureIs(),document.querySelectorAll('.asfbody [data-asm="focus|Core.pf"]').length]);
+  eq(await fig(),["f",1],"her own figure, the pelvic floor on it to tap");const on=()=>page.$$eval("#app .asfchips .aschip.on",a=>a.map(e=>e.textContent));
+  await page.tap('.asfchips [data-asm="focus|Core.pf"]');await pause(page,200);eq(await on(),["Pelvic floor"],"what to focus on: a button of its own");
+  await page.tap('.asfchips [data-asfm="Core"]');await pause(page,200);eq((await on()).includes("Core"),true,"and Core beside it");
+  await go("m","focus");await pause(page,300);eq(await page.$$eval('.asfchips [data-asm="focus|Core.pf"]',a=>a.length),0,"a man finds it under the parts");eq((await fig())[0],"m","and has his own figure back");
   await go("f","sex");await pause(page,300);await page.tap("[data-asnext]");await pause(page,500);eq(await at(),"women","a woman: her own questions next");
   await page.tap('[data-asm="conds|pregnancy_late"]');await pause(page,200);await page.tap('[data-asm="conds|postpartum"]');await pause(page,200);
   eq(await page.evaluate(async()=>(await import("/js/ui/view.js")).V.asd.conds),["postpartum"],"expecting or had the baby, not both");
@@ -3294,7 +3300,7 @@ await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman a
   eq(await page.evaluate(async()=>{const st=await import("/js/state.js"),P=await import("/js/engine/plan.js"),D=st.split().days.filter(d=>d.ex.length);
     return [st.S.profile.birth.signs,D.every(d=>d.ex.some(e=>/Pelvic Floor/.test(e.name))),D.flatMap(d=>d.ex).filter(e=>P.avoids(e.name,["strain"])).map(e=>e.name)];}),[["leak"],true,[]],"kept, the squeezes each day, nothing that strains");
   const say=q=>page.evaluate(async q=>{const C=await import("/js/ui/views/chat.js");const m=C.ask(q);return [m.id,m.faq||m.safety||""];},q);
-  eq([await say("postpartum workout"),await say("how to do kegels"),(await say("i am pregnant and diabetic, what medicine"))[0],await say("bleeding after birth when I train")],[["faq","afterbirth"],["faq","pelvicfloor"],"scope",["safety","stop"]],"answered; the doctor's stay the doctor's; bleeding is urgent");
+  eq([await say("postpartum workout"),await say("how to do kegels"),await say("can i lose weight while breastfeeding"),await say("i am pregnant can i train"),(await say("i am pregnant and diabetic, what medicine"))[0],await say("bleeding after birth when I train")],[["faq","afterbirth"],["faq","pelvicfloor"],["faq","breastfeeding"],["faq","pregnanttrain"],"scope",["safety","stop"]],"answered; the doctor's stay the doctor's; bleeding is urgent");
   await page.evaluate(async()=>{const b=document.createElement("button");b.dataset.exdetail="Slow Pelvic Floor Squeeze";document.body.appendChild(b);b.click();b.remove();});await pause(page,500);
   eq(await page.$$eval("#sheet .exd-musc-t b",a=>a.map(e=>e.textContent)),["Pelvic floor","—"],"its muscle by name");
 });

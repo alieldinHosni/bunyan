@@ -63,7 +63,7 @@ for(const f of files){
   const n=f.split("/").pop();
   const mod=await import("../js/"+f+".test.js");
   const t=makeT(n);
-  try{mod.run(t,lib);}catch(e){t.results.push({file:n,pass:false,label:"threw",detail:String(e&&e.stack||e)});}
+  try{mod.run(t,lib);if(mod.runFemale)await mod.runFemale(t);}catch(e){t.results.push({file:n,pass:false,label:"threw",detail:String(e&&e.stack||e)});}
   for(const r of t.results){
     if(r.pass)pass++;else fail++;
     console.log((r.pass?"PASS ":"FAIL ")+n+": "+r.label+(r.detail?" — "+r.detail:""));}}
