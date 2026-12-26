@@ -11,7 +11,7 @@ import {covAlert, covCard, dayFig, dayWords} from "../planfig.js";
 import {coverOf, dayPicsOf, frontPic} from "../../data/gearart.js";
 import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
-import {simple} from "../simple.js";
+import {simple} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
 import {HEART, alsoKnown, empty, EQUIP, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
 import {bodySvg, bodyView, onMap} from "../../data/bodymap.js";

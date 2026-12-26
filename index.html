@@ -160,7 +160,6 @@
 <link rel="modulepreload" href="./js/ui/sheets.js">
 <link rel="modulepreload" href="./js/ui/steady.js">
 <link rel="modulepreload" href="./js/ui/fig3d.js">
-<link rel="modulepreload" href="./js/ui/simple.js">
 <link rel="modulepreload" href="./js/ui/exfilters.js">
 <link rel="modulepreload" href="./js/ui/planfig.js">
 <link rel="modulepreload" href="./js/ui/views/finish.js">
@@ -170,6 +169,7 @@
 <link rel="modulepreload" href="./js/ui/views/home.js">
 <link rel="modulepreload" href="./js/engine/energy.js">
 <link rel="modulepreload" href="./js/ui/bodyneeds.js">
+<link rel="modulepreload" href="./js/ui/settings.js">
 <link rel="modulepreload" href="./js/ui/phead.js">
 <link rel="modulepreload" href="./js/ui/road.js">
 <link rel="modulepreload" href="./js/engine/cardio.js">
@@ -207,7 +207,6 @@
 <link rel="modulepreload" href="./js/engine/dayfuel.js">
 <link rel="modulepreload" href="./js/coach/volume.js">
 <link rel="modulepreload" href="./js/coach/autoreg.js">
-<link rel="modulepreload" href="./js/ui/settings.js">
 <link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/coach/energy.js">
 <link rel="modulepreload" href="./js/knowledge/cardio.js">
@@ -5044,9 +5043,12 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .pcf-l{margin:var(--s1) 0 0;font-size:13.5px;line-height:1.45;color:var(--sub)}
 /* What it has learned (4.41, js/engine/learn.js): the pattern, where it was seen, what it changes. */
 .mem-h{margin:var(--s5) 0 var(--s2);font-size:16px;font-weight:700}
-.srow.mem-l{align-items:flex-start;padding-block:var(--s3)}
-.mem-l .srow-n{white-space:normal;font-weight:600}
-.mem-l .srow-s{display:block;white-space:normal;margin-top:var(--s1)}
+.lrn-r{padding:var(--s4)}
+.lrn-r+.lrn-r{border-top:1px solid var(--border)}
+.lrn-r b{display:block;font-size:16px;font-weight:650;line-height:1.35}
+.lrn-r p{margin:var(--s1) 0 0;font-size:13.5px;line-height:1.45;color:var(--sub)}
+.lrn-a{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.lrn-a .btn{width:auto;margin:0;min-height:var(--hit)}
 /* What the coach put together, before what it says (4.40, engine/reason.js). */
 .pcf-ch{list-style:none;margin:var(--s2) 0 0;padding:0;display:grid;gap:var(--s2)}
 .pcf-ch li{position:relative;padding-inline-start:var(--s4);font-size:14.5px;line-height:1.4;color:var(--text)}

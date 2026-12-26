@@ -39,7 +39,7 @@ import {afTile} from "./views/addfood.js";
 import {chat, wanted} from "./chatload.js";
 import {sheet as smartSheet, state as smartState} from "./smartcoach.js";
 import {listFacts} from "../coach/context.js";
-import {learned} from "../engine/learn.js";
+import {allLearned} from "../engine/learn.js";
 
 /* ---- the grammar ------------------------------------------------------------------ */
 /* Owner, 21 Dec: settings should read like an app, not a form. A long footnote folds under
@@ -464,13 +464,13 @@ var MEMKIND={schedule:"Work or schedule",obstacle:"Something in the way",constra
 var MEMAREA={knee:"knees",back:"lower back",shoulder:"shoulders",wrist:"wrists",ankle:"ankles"};
 function memCount(){
   var tr=S.travel&&S.travel.until&&S.travel.until>=today();
-  return listFacts(S.context).length+((S.profile&&S.profile.limits)||[]).length+(tr?1:0)+((S.skip||[]).length?1:0)+learned().length;}
+  return listFacts(S.context).length+((S.profile&&S.profile.limits)||[]).length+(tr?1:0)+((S.skip||[]).length?1:0);}
 function memRow(key,name,sub,cta){
   return '<div class="srow" data-memrow="'+esc(key)+'"><span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'
    +(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>'
    +'<button class="btn sm g" data-memdel="'+esc(key)+'">'+esc(cta||t("Forget"))+'</button></div>';}
 function memSheet(){
-  var rows="",LN=learned();
+  var rows="";
   listFacts(S.context).forEach(function(x){rows+=memRow("fact|"+x.id,x.text,t(MEMKIND[x.kind]||"A preference"));});
   ((S.profile&&S.profile.limits)||[]).forEach(function(a){rows+=memRow("limit|"+a,t("Keeps away from your {a}").replace("{a}",t(MEMAREA[a]||a)),t("A sore spot"));});
   if(S.travel&&S.travel.until&&S.travel.until>=today())rows+=memRow("travel|1",S.travel.from&&S.travel.from>today()?t("Travel mode from {a} to {b}").replace("{a}",shortd(S.travel.from)).replace("{b}",shortd(S.travel.until)):t("Travel mode until {d}").replace("{d}",shortd(S.travel.until)),t("Workouts use the kit you have with you"),t("End it"));
@@ -478,17 +478,30 @@ function memSheet(){
   if(nk)rows+='<div class="srow" data-memrow="skip"><span class="srow-t"><span class="srow-n">'+esc(t(nk===1?"1 exercise left out of plans":"{n} exercises left out of plans").replace("{n}",nk))+'</span>'
     +'<span class="srow-s">'+esc(t("Put any back on Favourites"))+'</span></span><button class="btn sm g" data-train="favs">'+esc(t("Open"))+'</button></div>';
   return '<h2>'+esc(t("What the coach remembers"))+'</h2>'
-   +(LN.length?'<h3 class="mem-h">'+esc(t("What I have learned about you"))+'</h3><div class="sg-list" data-learnlist="1">'+LN.map(function(x){
-      return '<div class="srow mem-l" data-memrow="learn|'+esc(x.id)+'"><span class="srow-t"><span class="srow-n">'+esc(x.say)+'</span><span class="srow-s">'+esc(x.seen)+'</span><span class="srow-s">'+esc(x.use)+'</span></span>'
-       +'<button class="btn sm g" data-memdel="learn|'+esc(x.id)+'">'+esc(t("Not true"))+'</button></div>';}).join("")+'</div><h3 class="mem-h">'+esc(t("What you told me"))+'</h3>'
-     :'<p class="tiny">'+esc(t("The more you log, the more I learn: your real training days, the lifts you prefer, how you eat over the week, what sleep does to you. It shows here once there is enough to be sure."))+'</p>')
-   +'<p class="tiny">'+esc(t("Only what is listed here is used, on this phone. Take a line off and the coach stops using it."))+'</p>'
+   +'<p class="tiny">'+esc(t("Only what is listed here is kept, on this phone. Forget a line and the coach stops using it."))+'</p>'
    +'<div class="sg-list" data-memlist="1">'+rows+'</div>'
    +'<p class="tiny" data-memempty="1"'+(rows?' hidden':'')+'>'+esc(t("Nothing yet. Tell the coach things like “I train before work” or “I don't like lunges”, and they show here."))+'</p>';}
 
-var SHEETS={set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
+/* ---- what it has learned (4.41, js/engine/learn.js; owner, 26 Dec: "this should be in the settings, also
+   has the option to accept and deny") ----------------------------------------------------------
+   Three groups: waiting for an answer, in use, and turned off. Nothing is used before a yes, and any
+   answer can be changed here. */
+function learnState(){var l=allLearned(),a=l.filter(function(x){return x.state==="ask";}).length,y=l.filter(function(x){return x.state==="yes";}).length;
+  return a?t(a===1?"1 to confirm":"{n} to confirm").replace("{n}",a):y?t(y===1?"1 in use":"{n} in use").replace("{n}",y):t("Nothing yet");}
+function learnSheet(){
+  var l=allLearned(),btn=function(x,yes,label,main){return '<button class="btn sm'+(main?'':' g')+'" data-learn'+(yes?'yes':'no')+'="'+esc(x.id)+'">'+esc(t(label))+'</button>';};
+  var part=function(st,title,acts){var m=l.filter(function(x){return x.state===st;});
+    return m.length?'<section class="lrn" data-k="lrn:'+st+'"><h3 class="mem-h">'+esc(t(title))+'</h3><div class="sg-list">'+m.map(function(x){
+      return '<div class="lrn-r" data-k="lr:'+esc(x.id)+'" data-learnrow="'+esc(x.id)+'"><b>'+esc(x.say)+'</b><p>'+esc(x.seen)+'</p><p>'+esc(x.use)+'</p><div class="lrn-a">'+acts(x)+'</div></div>';}).join("")+'</div></section>':"";};
+  return '<h2>'+esc(t("What I have learned about you"))+'</h2>'
+   +'<p class="tiny">'+esc(t(l.length?"I use only what you say yes to. You can change any answer.":"The more you log, the more I learn: your real training days, the lifts you prefer, how you eat over the week, what sleep does to you. It shows here once there is enough to be sure."))+'</p>'
+   +part("ask","Is this right?",function(x){return btn(x,true,"Yes, use it",1)+btn(x,false,"No, that's not me");})
+   +part("yes","In use",function(x){return btn(x,false,"Stop using it");})
+   +part("no","Not in use",function(x){return btn(x,true,"Use it after all");});}
+
+var SHEETS={set_learned:learnSheet,set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
   set_data:dataSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
 /* The inside of a settings sheet, or null when the name is not one of these. */
 function settingsSheet(name){return SHEETS[name]?SHEETS[name]():null;}
 
-export {avatar, backupState, initials, memCount, settingsSheet};
+export {avatar, backupState, initials, learnState, memCount, settingsSheet};

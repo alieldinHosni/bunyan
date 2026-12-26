@@ -44,6 +44,7 @@ import {lastWeight} from "./formulas.js";
 import {weightTrend} from "./stats.js";
 import {lightOnPurpose} from "./conditions.js";
 import {reasons} from "./reason.js";
+import {toAsk} from "./learn.js";
 
 function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}
 function gap(from,to){return Math.round((Date.parse(to)-Date.parse(from))/864e5);}
@@ -198,6 +199,10 @@ function watch(){
       add({id:"cardio-none",area:"train",sev:1,title:t("No cardio in your plan yet"),
         why:fill(t("Your food does most of the work. Easy cardio helps keep the result and your heart fit: {n} minutes this week is a good start."),{n:w.step}),
         fix:{label:t("Add cardio to my plan"),act:"cardioset"},sig:[goals]});}
+  /* ---- something learned, to be told it is right (engine/learn.js) ---- */
+  var la=S.active?null:toAsk();
+  if(la)add({id:"learn-ask",area:la.area==="food"?"food":"train",sev:1,title:t("I noticed something. Is it right?"),why:la.seen+" "+la.use,head:la.say,
+    options:[{id:"yes",say:t("Yes, use it"),give:""},{id:"no",say:t("No, that's not me"),give:""}],fix:{label:"",act:"learn",q:la.id},sig:[la.id,la.say]});
   /* ---- the facts put together (engine/reason.js) ---- */
   if(!S.active)reasons().forEach(function(f){if(f.area==="food"?usesFood():usesTrain())out.push(f);});
   return out;}

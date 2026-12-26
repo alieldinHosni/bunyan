@@ -3,14 +3,17 @@
 The owner: "the more the user use Bunyan the more stronger the apps gets … it always learn from your choices, from
 your training, from your food … the app will be like a partner to you".
 - engine/learn.js: a pattern counts only when it is seen enough to be a habit, changes a decision, and is shown to
-  the person, who can say "Not true". Nothing learned is stored: it is read from the log each time.
+  the person. NOTHING IS USED BEFORE A YES (below). The pattern itself is read from the log each time.
   The weekdays really trained on (a new plan uses them unless days were fixed); a lift always traded for another
   (the week starts from the one chosen); weekdays that eat well over the rest (looked at first when the scale is
   still); the meal with little protein; what a short night costs their lifts, each against its own neighbours in
   time (sleep counts for more, or less, in engine/reason.js); a kind of advice always put off (later in the
   queue, never for recovery or safety).
-- Shown first in What the coach remembers, and from the Coach page. S.unlearn keeps "not true" for half a year,
-  S.advice the days each kind of advice was taken or put off.
+- Its own page in Settings, "What I have learned about you" (the owner: "This should be in the settings, also has the
+  option to accept and deny"): Is this right? (Yes, use it / No, that's not me), In use (Stop using it), Not in use (Use
+  it after all). The Coach page has the same row, and asks about one pattern at a time, three days apart, under more
+  urgent advice. S.learnOk keeps what was said yes to (other days or lifts later are asked again), S.unlearn a no
+  for half a year, S.learnAt the last answer, S.advice the days each kind of advice was taken or put off.
 - Assessment: a list of equipment picked by hand is shown again when the assessment is taken again.
 - Tested with habits planted in made-up logs (79 of 80 found) and 40 lives with none (none seen).
 - Read by another model before release; its eight points are fixed and tested: a lift swapped because it hurt or while

@@ -54,6 +54,8 @@
    @property {string=}  setupLater     not set up: the Today card's assessment line set aside until this date
    @property {Object[]=} coachLog      each change made from the coach's advice: {at, id, say, was, h} (js/engine/drift.js)
    @property {Object<string,{at:string,a:*}>=} reason  answers to the coach's own questions, and "no:<cause>" where it was told that is not it (js/engine/reason.js)
+   @property {Object<string,string>=} learnOk  a learned pattern they said yes to → what it was then
+   @property {string=} learnAt  the day they last answered about one
    @property {Object<string,string>=} unlearn  a learned pattern the person said is not true → the day they said it (js/engine/learn.js)
    @property {Object<string,{y:string[],n:string[]}>=} advice  each kind of advice: the days it was taken, and put off
    Also kept, each optional and read where it is written: coachDismiss and pcDismiss

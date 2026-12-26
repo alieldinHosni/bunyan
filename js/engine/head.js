@@ -145,6 +145,7 @@ var PLAN={
   "overrun":{domain:"training",pri:52,effect:{}},
   "miss-day":{domain:"training",pri:51,effect:{}},
   "level-up":{domain:"training",pri:37,effect:{volume:1}},
+  "learn-ask":{domain:"setup",kind:"info",pri:36,effect:{}},
   "preg-date":{domain:"recovery",pri:84,effect:{}},
   "preg-over":{domain:"recovery",pri:82,effect:{}},
   "preg-ok":{domain:"training",pri:57,effect:{}},

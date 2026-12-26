@@ -8,11 +8,12 @@
                     says how many; the counts are ours);
      it is used     something in the app decides differently because of it, and the line says what. A
                     pattern nothing acts on is trivia, and is not listed;
-     it is theirs   every one is shown in "What the coach remembers", with where it was seen, and "Not
-                    true" turns it off everywhere at once.
+     it is theirs   nothing is used until they have said it is right (owner: "the option to accept and
+                    deny"). Each is asked once on the Coach page, one at a time, and all of them are in
+                    Settings, "What I have learned about you", where a yes or a no can be changed.
    Nothing learned is stored. It is read again from the log each time, so a habit that ends stops being
-   one, and deleting the log deletes what was learned. Only the person's own "not true" is kept
-   (S.unlearn, half a year), and how often each kind of advice was taken or put off (S.advice).
+   one, and deleting the log deletes what was learned. Only the person's own answers are kept
+   (S.learnOk a yes, to that very thing; S.unlearn a no, half a year), and how often each kind of advice was taken or put off (S.advice).
 
    learned() → [{id, area, say, seen, use, …what the decision needs}]. Reads the state; no DOM. */
 import {t} from "../i18n/dict.js";
@@ -91,7 +92,7 @@ function sleepTrait(){
   return null;}
 /* Advice always put off: three times or more in ninety days, and not once taken. Said later in the
    queue; what is about their safety is neither counted nor moved (SAFE, js/engine/head.js later). */
-var KIND={food:"what to eat",train:"changing your training",cardio:"cardio",log:"logging more"},SAFE=/^(fast-loss|kcal-steep|no-cut|goal-reached|deficit-volume|meals-not|pain|sleep-short|preg-|birth-|why-)/;
+var KIND={food:"what to eat",train:"changing your training",cardio:"cardio",log:"logging more"},SAFE=/^(learn-|fast-loss|kcal-steep|no-cut|goal-reached|deficit-volume|meals-not|pain|sleep-short|preg-|birth-|why-)/;
 function fresh(l){var now=today();return (l||[]).filter(function(d){return gap(d,now)<=90;});}
 function adviceTraits(){
   var a=S.advice||{};return Object.keys(a).filter(function(k){return KIND[k]&&fresh(a[k].n).length>=3&&!fresh(a[k].y).length;}).map(function(k){
@@ -106,13 +107,25 @@ function heard(id,area,yes){var k=kindOfAdvice(id,area);if(!k)return function(){
 /* Half a year: longer than any pattern looks back, so one that returns was seen again since. */
 function off(id){var d=(S.unlearn||{})[id];return !!d&&gap(d,today())<=180;}
 function unlearn(id){S.unlearn=Object.assign({},S.unlearn);S.unlearn[id]=today();}
+/* What a yes was said to: the days themselves, that lift, that meal. If it becomes something else, it is
+   asked again. */
+function what(x){return [x.days,x.to,x.meal,x.kind,x.pct!=null?"pct":""].map(function(v){return v==null?"":String(v);}).join("/");}
+function accept(id){var x=all().filter(function(q){return q.id===id;})[0];if(!x)return;
+  S.learnOk=Object.assign({},S.learnOk);S.learnOk[id]=what(x);S.learnAt=today();if(S.unlearn)delete S.unlearn[id];}
+function deny(id){unlearn(id);S.learnAt=today();if(S.learnOk)delete S.learnOk[id];}
 var M={k:null,v:[]};
-function learned(){
-  var k=[dataRev(),today(),S.prefs&&S.prefs.lang,(S.sessions||[]).length,JSON.stringify([S.unlearn,S.advice,S.goals])].join("|");if(M.k===k&&M.s===S)return M.v;
+/* Everything seen, each with where it stands: state "ask", "yes" or "no". */
+function all(){
+  var k=[dataRev(),today(),S.prefs&&S.prefs.lang,(S.sessions||[]).length,JSON.stringify([S.unlearn,S.learnOk,S.advice,S.goals])].join("|");if(M.k===k&&M.s===S)return M.v;
   var l=foodDays(42),out=[];
   [daysTrait,function(){return bigDayTrait(l);},function(){return thinMealTrait(l);},sleepTrait].forEach(function(f){try{var x=f();if(x)out.push(x);}catch(e){}});
   try{out=out.concat(swapTraits(),adviceTraits());}catch(e){}
-  M={k:k,s:S,v:out.filter(function(x){return !off(x.id);})};return M.v;}
+  out.forEach(function(x){x.state=off(x.id)?"no":(S.learnOk||{})[x.id]===what(x)?"yes":"ask";});
+  M={k:k,s:S,v:out};return out;}
+/* What decisions may use: only what they said yes to. */
+function learned(){return all().filter(function(x){return x.state==="yes";});}
 function trait(id){return learned().filter(function(x){return x.id===id;})[0]||null;}
+/* The one to ask about on the Coach page: one at a time, three days apart. */
+function toAsk(){if(S.learnAt&&gap(S.learnAt,today())<3)return null;return all().filter(function(x){return x.state==="ask";})[0]||null;}
 
-export {heard, kindOfAdvice, learned, trait, unlearn};
+export {accept, all as allLearned, deny, heard, kindOfAdvice, learned, toAsk, trait, unlearn};
