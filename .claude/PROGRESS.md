@@ -1,3 +1,28 @@
+# BUNYAN 4.31 — the exercises chosen for the person — 26 December 2026
+
+The owner: "make sure the training program that is customized is well prepared … use every and each question
+in the assessment … different exercises might be added for different people … put a really good algorithm
+behind it", and "adding the supersets in the right and scientific methods".
+Measured first, one answer changed at a time. The week was already built from nothing, but which exercise
+came first among equals was the alphabet's choice: fat loss and muscle gain, a first week and an advanced
+lifter, 28 and 70 got the same list. Over 2,688 made-up people: 163 different lists before, 313 after.
+- js/engine/build.js suit(): each candidate scored against experience, goal, age, the higher-body-weight box,
+  a desk job and the squat check, each rule named with its place in js/knowledge. Kit, sore spots,
+  conditions and lifts left out still rule out first; what is starred or logged still comes first. The size
+  of each step is ours: the book ranks, it does not score. Equal: what the app's programs use most.
+- Sex and body weight change no exercise, on purpose: the book finds the same methods work for both, and
+  nothing is inferred from a BMI (owner, 3 Nov). Both change the food.
+- Strength: squat, bench and deadlift, each leg day led by its own lift; the big lifts repeat in the week.
+- Supersets (plan.js pairUp): 45 minutes or less, opposing muscles ("one recovers while the other works");
+  30 or less, else an upper with a lower. Never the main lift, a first year, a health condition or 65 and
+  over. dayMinutes counts one rest a pair. Phase 2's same-muscle pairs are as they were.
+- FORMULA: pregnant or under 18 with a goal that cuts: food at maintenance and its protein (goals.js noCut).
+  It gave 1,760 kcal and a 500 cut. Targets already saved are not changed silently: the coach says so.
+- A week built the old way: the coach offers to build it again, once.
+- Arabic: the A1/A2 switch keeps the left-to-right order the swipe and the strip above it have.
+Not done: diabetes and blood pressure change the training, not the food: the food list has no sodium, and
+the book sends diet for a condition to a dietitian. Nothing is guessed.
+
 # BUNYAN 4.30 — panels on Profile and Settings; reminders on Profile — 26 December 2026
 
 The owner circled Workout reminders in Settings and marked the empty place on Profile under Friends I

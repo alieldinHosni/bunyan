@@ -6241,7 +6241,7 @@ button.pgc{padding:var(--s3) var(--s4)}
 .psecs{margin:0 0 var(--s4)}
 /* One order in both languages, as the dock (exswipe.js): the first tab at the left, the
    next one to its right, where a swipe to the left brings it from. */
-[dir="rtl"] .psecs,[dir="rtl"] .fw-segs{direction:ltr}
+[dir="rtl"] :is(.psecs,.fw-segs,.fw-pair){direction:ltr}
 [dir="rtl"] .psecs .seg-ind{transform:translateX(calc(var(--i) * 100%))}
 .psec{min-height:40vh}
 /* A view that opens with a section heading sets it where a card's first line sits, so a

@@ -1,9 +1,10 @@
 import {allowed, AVOID_OPTS} from "../mealplan.js";
 import {avoids, BUILT, generatePlan, limitsOf, standIn, usable} from "../plan.js";
 import {isActivity} from "../../data/activities.js";
-import {LIB, libFind, movementOfEx} from "../../data/exercises.js";
+import {EXDB, isCompound, LIB, libFind, movementOfEx} from "../../data/exercises.js";
 import {recoverOf, statusOf} from "../../coach/landmarks.js";
 import {S} from "../../state.js";
+import {macroTargetsOf} from "../body.js";
 
 /* The assessment's answers, followed (3.88, owner 22 Dec: "whatever info is in the assessment
    is accurately executed"). */
@@ -52,6 +53,41 @@ function run(t){
       if(id===BUILT&&movementOfEx(e.name)==="hpush"&&e.sets>3+(goal==="strength"?2:0))hurt.push(id+" "+goal+" "+m+" "+e.name+" "+e.sets+" sets");if((libFind(e.name)||[])[1]==="Chest")ch++;});});if(!ch)empty.push([id,m,n,goal,g&&g.length].join(" "));});});});});});
   t.eq(hurt.slice(0,5),[],"a sore shoulder's plan, any split, kit and time: none of them, and no press topped up past its sets");
   t.eq(empty.slice(0,5),[],"and the chest is still trained");
+  /* The exercises are chosen for the person (owner, 26 Dec: "different exercises might be added for
+     different people"), each rule from the knowledge base (engine/build.js suit). */
+  S.gear=null;S.skip=[];
+  var B2=Object.assign({},base,{sex:"m",age:28,level:"some",faults:[],job:"some"}),
+    list=function(o,g){S.gear=g||null;S.profile=Object.assign({},keep.profile,B2,o);return generatePlan(BUILT);},
+    names=function(pl){var o={};pl.days.forEach(function(d){d.ex.forEach(function(e){if(!isActivity(e.name))o[e.name]=1;});});return Object.keys(o);},
+    kit=function(n){return (EXDB[n]||{}).e;},ref=names(list({})),
+    fresh=function(o,g){return names(list(o,g)).filter(function(n){return ref.indexOf(n)<0;}).length;},
+    heavyBar=function(n){return kit(n)==="Barbell"&&isCompound(n);},onOne=function(n){return /lunge|split squat|step-?up/i.test(n);};
+  t.eq([["fat loss",{goal:"lose"}],["strength",{goal:"strength"}],["endurance",{goal:"endurance"}],["mobility",{goal:"mobility"}],["first year",{level:"new"}],["70",{age:70}],["16",{age:16}],["higher body weight",{conds:["obesity"]}]]
+    .filter(function(x){return fresh(x[1])<2;}).map(function(x){return x[0];}),[],"each of these gets exercises of its own, not the same list with other sets");
+  t.eq([names(list({level:"new"})).filter(heavyBar),names(list({age:70})).filter(function(n){return heavyBar(n)||onOne(n);})],[[],[]],"no barbell lift to learn in the first year; at 70 neither that nor a lift balanced on one leg");
+  t.ok(names(list({age:70})).filter(function(n){return kit(n)==="Machine"||/seated/i.test(n);}).length>=6,"at 70, seated and machine work first (guard against falls)");
+  var st=list({goal:"strength",level:"experienced"}),lead=st.days.map(function(d){return d.ex[0].name;});
+  t.ok(names(st).indexOf("Barbell Deadlift")>=0&&names(st).indexOf("Barbell Squat")>=0&&names(st).indexOf("Barbell Bench Press - Medium Grip")>=0,"a strength plan squats, benches and deadlifts");
+  t.ok(lead.every(function(n){return kit(n)==="Barbell";}),"and each of its days leads with a barbell lift: "+lead.join(", "));
+  t.ok(names(list({faults:["ohsa_knees_in"]})).some(function(n){return movementOfEx(n)==="hip";}),"knees that cave in: the outer hip is trained");
+  t.eq(JSON.stringify(list({sex:"f"}).days.map(function(d){return d.ex.map(function(e){return e.name;});})),JSON.stringify(list({}).days.map(function(d){return d.ex.map(function(e){return e.name;});})),"sex alone changes no exercise (the book finds the same methods work for both)");
+  /* Supersets where time is short: opposing muscles, the main lift never, equal rounds. */
+  var OPP={Chest:"Back",Back:"Chest",Quads:"Hamstrings",Hamstrings:"Quads",Biceps:"Triceps",Triceps:"Biceps"},wrong=[],pairs=0;
+  [30,45].forEach(function(m){["gain","lose","recomp","maintain"].forEach(function(goal){[3,4,5].forEach(function(n){[null,["Bodyweight","Dumbbell"]].forEach(function(g){
+    list({mins:m,goal:goal,days:n},g).days.forEach(function(d){
+      if(d.ex[0]&&d.ex[0].grp)wrong.push("main "+d.ex[0].name);
+      d.ex.forEach(function(e,i){if(!e.grp)return;var G=d.ex.filter(function(x){return x.grp===e.grp;}),nx=d.ex[i+1];
+        if(G.length!==2)wrong.push("not two "+e.name);
+        if(G[0]!==e)return;pairs++;
+        if(nx!==G[1]||G[0].sets!==G[1].sets)wrong.push("apart or uneven "+e.name);
+        var a=(libFind(G[0].name)||[])[1],b=(libFind(G[1].name)||[])[1];
+        if(m>30&&OPP[a]!==b)wrong.push(a+"/"+b);});});});});});});
+  t.ok(pairs>10,"short sessions pair lifts: "+pairs);t.eq(wrong.slice(0,5),[],"opposite muscles, next to each other, as many sets of both, never the main lift");
+  t.eq([{mins:45,level:"new"},{mins:45,age:70},{mins:45,conds:["hypertension"]},{mins:60},{mins:45,goal:"strength"}].filter(function(o){return list(o).days.some(function(d){return d.ex.some(function(e){return e.grp;});});}).length,0,"none in the first year, with a health condition, at 65 and over, for strength, or with time enough");
+  /* Nobody pregnant or still growing is put on a cut. */
+  var W=[{date:"2026-12-01",weight:70}],eat=function(o){var q=Object.assign({sex:"f",age:28,height:168,weight:70,activity:1.4,conds:[]},o);return macroTargetsOf(q,W,null);};
+  t.eq([eat({goal:"lose",conds:["pregnancy_late"]}).kcal,eat({goal:"recomp",conds:["pregnancy_early"]}).kcal,eat({goal:"lose",age:16}).kcal],[eat({goal:"maintain"}).kcal,eat({goal:"maintain"}).kcal,eat({goal:"maintain",age:16}).kcal],"pregnant or under 18: what they burn, whatever the goal");
+  t.ok(eat({goal:"lose"}).kcal<eat({goal:"maintain"}).kcal-300,"anyone else's cut is as it was");
   S.profile=keep.profile;S.gear=keep.gear;S.skip=keep.skip;
 }
 export {run};

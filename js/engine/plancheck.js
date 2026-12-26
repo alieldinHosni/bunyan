@@ -17,7 +17,7 @@ import {statusOf} from "../coach/landmarks.js";
 import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
-import {goalOf, goalsOf, proteinOf} from "../data/goals.js";
+import {eatGoalOf, noCut, goalOf, goalsOf, proteinOf} from "../data/goals.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
 import {allowed} from "./mealplan.js";
@@ -26,7 +26,7 @@ import {lastWeight, macroTargets, tdee} from "./formulas.js";
 import {learnedDiffers} from "./energy.js";
 import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
-import {LEVELS, rebalance} from "./plan.js";
+import {HOW, LEVELS, rebalance} from "./plan.js";
 import {aboutWeight, forecast, roadDue, roadOptions, when} from "./forecast.js";
 import {causeSays, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
@@ -75,7 +75,7 @@ function canBalance(prog,p){
 /* Every finding, before the ones kept as they are are left out and before sorting: the
    head (js/engine/head.js) reads these, so it can say why one is not shown. */
 function checkPlansAll(){
-  var out=[],p=S.profile||{},G=goalOf(p.goal),w=lastWeight()||num(p.weight);
+  var out=[],p=S.profile||{},G=goalOf(p.goal),GE=goalOf(eatGoalOf(p)),w=lastWeight()||num(p.weight);
   var known=num(p.age)>0&&num(p.height)>0&&w>0;
   var g=S.goals||{},cur=num(g.kcal);
   var sug=known?macroTargets():null,td=known?tdee():0;
@@ -93,13 +93,17 @@ function checkPlansAll(){
 
   /* ---- the targets against the goal ---- */
   if(known&&cur){
-    if(G.kcal<0&&cur>=td-50)
+    if(noCut(p)&&cur<td*0.9)
+      out.push({id:"no-cut",area:"food",sev:3,title:t("No calorie cut for now"),
+        why:fill(t("Your target is {cur} kcal and you burn about {td}. While you are pregnant or under 18, eat what you burn: {sug} kcal. Talk to your doctor before trying to lose weight."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
+        fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
+    else if(GE.kcal<0&&cur>=td-50)
       out.push({id:"kcal-up",area:"food",sev:3,title:t("Your calories will not lose fat"),
         why:fill(t("Your target is {cur} kcal and maintenance is about {td}. Fat loss needs less than maintenance: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
     /* Only building muscle needs a surplus. Strength, sport and the rest grow on
        maintenance, so they get the "far from maintenance" check below instead. */
-    else if(G.kcal>=0.08&&cur<=td)
+    else if(GE.kcal>=0.08&&cur<=td)
       out.push({id:"kcal-down",area:"food",sev:3,title:t("Your calories will not build muscle"),
         why:fill(t("Your target is {cur} kcal and maintenance is about {td}. Building needs a little more than maintenance: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
@@ -107,7 +111,7 @@ function checkPlansAll(){
       out.push({id:"kcal-steep",area:"food",sev:3,title:t("That deficit is steep"),
         why:fill(t("{cur} kcal is more than 30% under your maintenance of about {td}. Muscle, energy and training go with the fat that fast. {sug} kcal still loses fat."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
-    else if(G.kcal>-0.08&&G.kcal<0.08&&Math.abs(cur-td)>td*0.15)
+    else if(GE.kcal>-0.08&&GE.kcal<0.08&&Math.abs(cur-td)>td*0.15)
       out.push({id:"kcal-off",area:"food",sev:2,title:t("Your calories are far from maintenance"),
         why:fill(t("Your goal holds your weight, but {cur} kcal is {d} kcal from your maintenance of about {td}."),{cur:k50(cur),td:k50(td),d:k50(Math.abs(cur-td))}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
@@ -272,7 +276,11 @@ function checkPlansAll(){
   /* ---- the week was built for other answers (engine/solve.js): one card, and the counts
      of a week about to be adapted wait for it. ---- */
   var sc=f&&setupChange();
-  if(sc){
+  if(sc&&sc.what[0]==="method")
+    out.push({id:"setup",area:"train",sev:2,title:t("Your week can fit you better"),
+      why:t("The coach now chooses each exercise for your goal, experience, age and equipment, and pairs lifts when time is short. Building it again replaces this week's exercises; everything you logged stays."),
+      fix:{label:t("Build it again"),act:"adapt"},sig:["method",HOW]});
+  else if(sc){
     var w0=sc.what[0],names=sc.out.slice(0,3).map(exName).join(S.prefs.lang==="ar"?"، ":", ")+(sc.out.length>3?" …":"");
     out=out.filter(function(x){return !/^vol-|^surplus-low$/.test(x.id);});
     out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",skip:"Your week has a lift you left out",goal:"Your goal changed, your week hasn't",

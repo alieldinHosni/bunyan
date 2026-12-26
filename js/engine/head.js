@@ -103,6 +103,7 @@ function fx(o){o=o||{};return {volume:sign(o.volume||0),load:sign(o.load||0),kca
    "part:<id>". pri and effect may read the finding. */
 var PLAN={
   "maint-learned":{domain:"nutrition",pri:34,effect:function(f){return {kcal:num(f.sig&&f.sig[0])-num(f.sig&&f.sig[1])};}},
+  "no-cut":{domain:"nutrition",pri:88,effect:{kcal:1}},
   "kcal-up":{domain:"nutrition",pri:70,effect:{kcal:-1}},
   "kcal-down":{domain:"nutrition",pri:70,effect:{kcal:1}},
   "kcal-steep":{domain:"nutrition",pri:72,effect:{kcal:1}},

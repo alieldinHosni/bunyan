@@ -27,6 +27,7 @@
       week first (a vertical pull, then a row; a squat, then a lunge), compound before
       isolation; only what the person owns, nothing that loads a sore spot, nothing they
       hid, the ones they starred first, then the familiar ones.
+      Among those, the ones that suit the person best (suit, below).
    5. In order: the muscles they asked for first, compounds before isolation (the
       textbook's order: the priority first, multi-joint before single-joint).
 
@@ -151,18 +152,80 @@ function place(T,pos,p){
    for anyone who picks them, never put in a week on their own. Only when the person's
    equipment leaves a muscle nothing from that pool does the wider library fill in, and
    then only plain strength movements at a beginner or intermediate level. */
+/* ---- which of them suits this person (owner, 26 Dec: "different exercises might be added for
+   different people … put a really good algorithm behind it") ------------------------------
+   Every muscle has several movements that train it. Which one comes first was the alphabet's
+   choice: a barbell squat for a first week, for a 70-year-old and for an advanced lifter alike.
+   Now each is scored against the answers, one line of the knowledge base (js/knowledge) at a
+   time. A score only orders what is already allowed: kit, sore spots, conditions and lifts left
+   out are ruled out before this, and what the person starred or has logged still comes first.
+     modalities.js · machines        "new clients, people lacking stability"; "may not suit
+                                      athletic-performance goals"; for a higher body weight "prefer
+                                      dumbbells, cables, tubing"
+     modalities.js · free weights    "may be too hard for beginners until technique is mastered";
+                                      "challenge the core stabilisation system"
+     modalities.js · elastic         not for maximal strength or hypertrophy: heavy loads are needed
+     conditions.js · older adults    "guard against falls": "seated machines, progressing to standing"
+     conditions.js · youth           "progress by postural control, not by weight lifted"
+     acute-variables.js              strength and size need stable conditions; stabilisation and
+                                      endurance want "standing, single-leg"
+     imbalances.js · sitting         rounded shoulders: more pulling; MOVEMENT_FAULTS: the
+                                      underactive muscles of what their squat check showed
+   The size of each step is ours (the book ranks, it does not score). Their sex changes nothing
+   here, on purpose: the book finds the same methods work for both, and the gap narrows or goes
+   once body composition is counted (conditions.js, pregnancy.sexDifferences). Nor is anything
+   read into their weight: only the box they tick themselves (conditions.js in this folder). */
+var SEATED=/seated|machine|leg press|leg curl|leg extension|pulldown|chest-supported|lying t-bar/i,ONE_LEG=/lunge|split squat|step[- ]?up|single-leg/i;
+function suit(c,m,p,h){
+  var eq=c.eq,mv=c.mv,lv=statusOf(p),train=h.train?h.train(p.goal):"hyp",g=p.goal,age=+p.age||0,cond=p.conds||[],fl=p.faults||[],
+      mach=eq==="Machine",cable=eq==="Cable",bar=eq==="Barbell"&&!ONE_LEG.test(c.n),db=eq==="Dumbbell"||eq==="Kettlebell",band=eq==="Band",bw=eq==="Bodyweight",
+      leg=ONE_LEG.test(c.n),old=age>=65,young=age>0&&age<18,big=cond.indexOf("obesity")>=0,sc=0;
+  /* How long they have trained: guided and simple first, the bar once it has been learned. */
+  if(lv==="new"){sc+=mach?2:cable?1.5:db?1:0;if(bar&&c.c)sc-=3;if(leg)sc-=2;}
+  else if(lv==="some"){if(bar&&c.c)sc+=0.5;if(db)sc+=0.5;}
+  else{if(bar&&c.c)sc+=1.5;if(mach&&c.c)sc-=0.5;}
+  /* What they train for. */
+  if(g==="strength"&&lv!=="new"){if(bar&&c.c)sc+=3;if(mach&&c.c)sc-=2;if(leg)sc-=1.5;}
+  else if(g==="athletic"){if(mach)sc-=2;if((bar||db)&&c.c)sc+=1.5;if(leg)sc+=1;}
+  else if(g==="endurance"){if(mach||(bar&&c.c))sc-=1.5;if(db||bw||band)sc+=1;if(leg)sc+=1.5;}
+  else if(g==="mobility"){if(bar&&c.c)sc-=1.5;if(db||cable)sc+=1;if(leg)sc+=1.5;}
+  else if(g==="lose"){if(c.c)sc+=1;if(c.c&&(db||cable))sc+=1;if(mach&&c.c)sc-=0.5;}
+  else if(g==="gain"){if(!c.c&&(mach||cable)&&mv!=="hip"&&m!=="Back")sc+=1.5;if(c.c&&(bar||mach))sc+=0.5;}
+  else if(g==="recomp"){if(c.c)sc+=0.5;if(!c.c&&cable)sc+=1;}
+  else if(g==="maintain"){if(db||cable)sc+=1;}
+  if(train==="hyp"&&band)sc-=1;
+  /* Your own weight held up by the arms is a load that cannot be made lighter: not where the
+     first pull-up or dip may be months away. A decline needs a bench of its own. */
+  var hung=/pull-?up|chin-?up|\bdips?\b/i.test(c.n)&&!/machine|assisted|bench dip/i.test(c.n);
+  if(hung&&(lv==="new"||old||big||g==="endurance"))sc-=4;
+  if(/decline/i.test(c.n))sc-=1;
+  /* Who they are. */
+  if(old){sc+=SEATED.test(c.n)?3:0;if(bar&&c.c)sc-=3;if(leg)sc-=4;}
+  if(young){if(bw||db)sc+=1.5;if(bar&&c.c)sc-=2;}
+  if(big){if(mach)sc-=3;if(db||cable||band)sc+=2;if(leg)sc-=4;}
+  /* What their day and their squat check show. */
+  if(h.sits&&m==="Shoulders"&&mv==="hpull")sc+=2;
+  if(fl.indexOf("ohsa_knees_in")>=0&&m==="Glutes"&&mv==="hip")sc+=3;
+  if(fl.indexOf("ohsa_low_back_arch")>=0&&((m==="Glutes"&&mv==="thrust")||/dead bug|pallof|plank/i.test(c.n)))sc+=3;
+  if(fl.some(function(x){return /arms_forward|forward_lean|shoulders_elevate|head_forward/.test(x);})&&mv==="hpull"&&(m==="Shoulders"||m==="Back"))sc+=2;
+  return sc;}
 var NOT_MV={cardio:1,jump:1,mobility:1};
-var ODD=/slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|rope|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber/i;
+var ODD=/slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|battling|rope (climb|jump|pull)|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber/i;
 function candidates(m,gear,p,h){
   var fam=h.familiar(),favs=h.favs||[],skip=h.skip||[],pool=h.pool||{},out=[],wide=[];
   LIB.forEach(function(l){
     var n=l[0];
-    if(l[1]!==m||isActivity(n)||skip.indexOf(n)>=0||!h.usable(n,gear)||h.avoids(n,h.limits||p.limits||[]))return;
+    /* The deadlift is filed under the back: a strength plan has it, as the hinge of a leg day. */
+    var dl=m==="Hamstrings"&&p.goal==="strength"&&statusOf(p)!=="new"&&/^(Barbell|Trap Bar) Deadlift$/.test(n);
+    if((l[1]!==m&&!dl)||isActivity(n)||skip.indexOf(n)>=0||!h.usable(n,gear)||h.avoids(n,h.limits||p.limits||[]))return;
     var v=exRec(n)||{},mv=movementOfEx(n),fav=favs.indexOf(n)>=0;
     if(NOT_MV[mv]||v.p==="Mobility"||v.p==="Conditioning")return;
     if(TIMED.test(n)&&m!=="Core")return;
     /* A deadlift is a leg day's hinge, not a back exercise: the back gets rows and pulls. */
     if(mv==="hinge"&&(m==="Back"||m==="Quads"))return;
+    /* Never a stretch or a warm-up drill filed under a muscle, and no exercise made for the
+       side of a program (a shin raise, a manual curl held by a partner). */
+    if(/manual/i.test(n)&&!fav)return;
     /* A shrug is the traps' exercise, not a back exercise. */
     if(mv==="shrug"&&!fav)return;
     if(ODD.test(n)&&!fav&&!fam[n])return;
@@ -171,14 +234,19 @@ function candidates(m,gear,p,h){
     if(fav)sc+=8;
     if(fam[n])sc+=4;
     if(pool[n])sc+=3;
-    if(v.d==="Beginner")sc+=0.5;
     if(gear&&gear.length&&gear.indexOf(v.e)>=0)sc+=0.5;
     /* With weights to hand, your own body weight is the lighter choice, not the first. */
     if(v.e==="Bodyweight"&&(!gear||gear.some(function(g){return g!=="Bodyweight";})))sc-=2;
-    var c={n:n,sc:sc,c:isCompound(n),mv:mv,x:secondaryOf(n)||[]};
+    if(dl)sc+=1;
+    var c={n:n,sc:sc,c:isCompound(n),mv:mv,x:(secondaryOf(n)||[]).filter(function(o){return o!==m;}),eq:v.e,k:+pool[n]||0};
+    /* A hip thrust adds little to the back or the knees: it can follow squats as a single-joint
+       lift does. */
+    c.i=!c.c||mv==="thrust";
+    c.sc+=suit(c,m,p,h)-(v.d==="Advanced"&&!fav&&!fam[n]?3:0);
     if(fav||pool[n]||fam[n])out.push(c);
     else if(v.d!=="Advanced"&&v.d!=="Expert"&&!/ - |\(/.test(n))wide.push(c);});
-  var by=function(a,b){return b.sc-a.sc||(a.n<b.n?-1:1);};
+  /* Equal: the one the app's own programs reach for most, then the alphabet. */
+  var by=function(a,b){return b.sc-a.sc||b.k-a.k||(a.n<b.n?-1:1);};
   out.sort(by);wide.sort(by);
   /* Two kinds of movement at least for a big muscle, so the wider library tops up a
      pool the equipment has thinned. */
@@ -220,7 +288,7 @@ function buildWeek(p,gear,h){
   n=pos.length;
   var train=h.train(p.goal),T=targets(p,train),pl=place(T,pos,p),focus=focusMuscles(p.focus);
   var CANDS={},used={},usedMv={},credit={},ex=pos.map(function(){return [];}),mins=pos.map(function(){return 0;});
-  var budget=Math.max(25,(+p.mins||60)-8);
+  var budget=Math.max(25,(+p.mins||60)-8)*(h.pairs?1.25:1),T0=statusOf(p);
   Object.keys(T).forEach(function(m){CANDS[m]=candidates(m,gear,p,h);usedMv[m]={};credit[m]=0;});
   /* Muscle by muscle, in the order they were placed (the priority first, then the big
      ones), each gets the exercises its weekly sets still need after what the earlier
@@ -232,9 +300,18 @@ function buildWeek(p,gear,h){
     var list=CANDS[m]||[];
     /* A muscle the day's presses or rows already work (the shoulders after a bench
        press) gets the exercise that works what they miss, a raise, not another press. */
-    var worked=0;ex[d].forEach(function(e){(secondaryOf(e.name)||[]).forEach(function(o){if(o===m)worked+=e.sets/2;});});
-    if(worked>=1.5&&!first){var iso=list.filter(function(c){return !c.c&&!used[c.n];});list=iso.concat(list.filter(function(c){return iso.indexOf(c)<0;}));}
-    var pick=list.filter(function(c){return !used[c.n]&&(!first||c.c)&&!usedMv[m][c.mv];})[0]
+    var worked=0;ex[d].forEach(function(e){(secondaryOf(e.name)||[]).forEach(function(o){if(o===m&&e.c)worked+=e.sets/2;});});
+    if(worked>=1.5&&!first){var iso=list.filter(function(c){return c.i&&!used[c.n];});list=iso.concat(list.filter(function(c){return iso.indexOf(c)<0;}));}
+    /* A strength goal practises its lifts: the day's first one is the best for them again (a
+       second squat day squats), not a new movement each time (goals.js: "the big lifts come
+       round often enough to practise them"). */
+    var again=first&&p.goal==="strength"&&T0!=="new"?list.filter(function(c){return c.c&&c.mv!=="lunge"&&ex[d].every(function(e){return e.name!==c.n;});})[0]:null;
+    /* A movement the week has not had yet, but not one that suits them much worse than what is
+       left (a beginner's second leg day is another machine, not a split squat). */
+    var free=list.filter(function(c){return !used[c.n]&&(!first||c.c);}),top=free.reduce(function(a,c){return Math.max(a,c.sc);},-99);
+    var pick=again||free.filter(function(c){return !usedMv[m][c.mv]&&c.sc>=top-2;})[0]
+      /* Nor the same movement twice in a day for one muscle, while another is as good. */
+      ||free.filter(function(c){return c.sc>=top-3&&ex[d].every(function(e){return e.muscle!==m||e.mv!==c.mv;});})[0]
       ||list.filter(function(c){return !used[c.n]&&(!first||c.c);})[0]
       ||list.filter(function(c){return !used[c.n];})[0]
       /* Every option already in the week (a small kit: bodyweight, a pair of dumbbells):
@@ -246,7 +323,7 @@ function buildWeek(p,gear,h){
     var dose=h.dose(pick.n),t=dose.sets*((dose.rest||75)+35)/60;
     if(!first&&mins[d]+t>budget)return false;
     used[pick.n]=1;usedMv[m][pick.mv]=1;mins[d]+=t;
-    ex[d].push({name:pick.n,muscle:m,sets:dose.sets,c:pick.c,f:focus.indexOf(m)>=0});
+    ex[d].push({name:pick.n,muscle:m,sets:dose.sets,c:pick.c,mv:pick.mv,f:focus.indexOf(m)>=0});
     credit[m]+=dose.sets;onDay[d][m]=(onDay[d][m]||0)+dose.sets;
     pick.x.forEach(function(o){if(o!==m&&credit[o]!=null)credit[o]+=dose.sets/2;});
     return true;}
@@ -260,7 +337,7 @@ function buildWeek(p,gear,h){
     x.days.forEach(function(d,k){
       var share=(T[m]-credit[m])/(x.days.length-k);
       if(share<1.5&&!isF&&!(big&&!k&&credit[m]<T[m]*0.5))return;
-      var covered=ex[d].some(function(e){return (secondaryOf(e.name)||[]).indexOf(m)>=0;});
+      var covered=ex[d].some(function(e){return e.c&&(secondaryOf(e.name)||[]).indexOf(m)>=0;});
       var first=(big||isF)&&!covered;
       if(!add(m,d,first)&&first)add(m,d,false);});});
   for(var round=0;round<2;round++)pl.plan.forEach(function(x){
@@ -288,9 +365,16 @@ function buildWeek(p,gear,h){
   var days=pos.map(function(wd,i){
     var e=ex[i];
     /* The priority first, then multi-joint before single-joint (the textbook's order). */
-    e.sort(function(a,b){return (b.f?1:0)-(a.f?1:0)||(b.c?1:0)-(a.c?1:0)||(BIG.indexOf(a.muscle)>=0?0:1)-(BIG.indexOf(b.muscle)>=0?0:1);});
+    /* Of two multi-joint lifts, the two-legged squat or hinge before the lunge: the heavier and
+       the more tiring one while fresh. */
+    e.sort(function(a,b){return (b.f?1:0)-(a.f?1:0)||(b.c?1:0)-(a.c?1:0)||(BIG.indexOf(a.muscle)>=0?0:1)-(BIG.indexOf(b.muscle)>=0?0:1)||(a.mv==="lunge"?1:0)-(b.mv==="lunge"?1:0);});
     var mus=[];e.forEach(function(x){if(mus.indexOf(x.muscle)<0)mus.push(x.muscle);});
     return {name:dayName(mus),wd:wd,ex:e.map(function(x){return {name:x.name,muscle:x.muscle,sets:x.sets};})};});
+  /* For strength, each leg day leads with a lift of its own: squat one, hinge the next. */
+  if(p.goal==="strength"){var led={};days.forEach(function(d,i){var f=d.ex[0];if(!f)return;
+    if(led[f.name]){var k=d.ex.findIndex(function(e){return !led[e.name]&&movementOfEx(e.name)==="hinge"&&isCompound(e.name);});
+      if(k>0){d.ex.unshift(d.ex.splice(k,1)[0]);f=d.ex[0];}}
+    led[f.name]=1;});}
   /* "Upper A", "Upper B": a name used twice gets its letter. */
   var count={},seen={};
   days.forEach(function(d){count[d.name]=(count[d.name]||0)+1;});

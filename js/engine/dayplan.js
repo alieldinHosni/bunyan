@@ -102,8 +102,10 @@ function planOn(sp,iso){
 /* About how long a day takes: each set and its rest, and an activity's own minutes. */
 function estMinutes(d){
   var tot=0;
-  d.ex.forEach(function(e){
-    tot+=isActivity(e.name)?(e.min||(actInfo(e.name).grp==="Sports"?60:30))*60:e.sets*((e.rest||75)+35);});
+  d.ex.forEach(function(e,i){
+    /* A superset rests after the pair, not between its halves (engine/plan.js dayMinutes). */
+    var nx=d.ex[i+1],rest=e.grp&&nx&&nx.grp===e.grp?10:e.rest||75;
+    tot+=isActivity(e.name)?(e.min||(actInfo(e.name).grp==="Sports"?60:30))*60:e.sets*(rest+35);});
   return Math.round(tot/60/5)*5;}
 
 export {addDaysISO, estMinutes, nextDayOf, planOn, rotation};

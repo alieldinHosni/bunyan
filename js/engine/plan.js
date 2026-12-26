@@ -7,6 +7,7 @@ import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
 import {buildWeek, candidates, partCandidates} from "./build.js";
 import {focusMuscles, focusParts, works} from "../data/parts.js";
 import {spreadWd} from "./schedule.js";
+import {usesFood} from "./feat.js";
 import {addProgram, makeProgram, S, saveDB} from "../state.js";
 import {num, uid} from "../util.js";
 import {t} from "../i18n/dict.js";
@@ -207,7 +208,7 @@ var MOVE=/face pull|pull apart|press|row|curl|squat|lunge|raise|extension|fly|fl
 function moveOf(n){var m=String(n).match(MOVE);return m?m[0].toLowerCase().replace(/-/g,"").replace(/flye/,"fly"):"";}
 var FAMILIAR=null,SUBS={},SKILLED=true;
 function familiar(){
-  if(!FAMILIAR){FAMILIAR={};PRESETS().forEach(function(p){p.days.forEach(function(d){d.ex.forEach(function(e){FAMILIAR[e.name]=1;});});});}
+  if(!FAMILIAR){FAMILIAR={};PRESETS().forEach(function(p){p.days.forEach(function(d){d.ex.forEach(function(e){FAMILIAR[e.name]=(FAMILIAR[e.name]||0)+1;});});});}
   return FAMILIAR;}
 function standIn(name,gear,limits,taken){
   var key=name+"|"+(gear||[]).join(",")+"|"+(limits||[]).join(",");
@@ -281,9 +282,43 @@ function mobFor(d,limits){
 /* Minutes a day takes: each set and its rest, cardio by its minutes. */
 function dayMinutes(d){
   var s=0;
-  d.ex.forEach(function(e){
-    s+=isActivity(e.name)?(e.min||30)*60:e.sets*((e.rest||75)+(e.timed?(e.hi||30)*(e.side?2:1):35));});
+  d.ex.forEach(function(e,i){
+    /* In a superset the rest comes after the pair: ten seconds to change over, then on. */
+    var nx=d.ex[i+1],rest=e.grp&&nx&&nx.grp===e.grp?10:e.rest||75;
+    s+=isActivity(e.name)?(e.min||30)*60:e.sets*(rest+(e.timed?(e.hi||30)*(e.side?2:1):35));});
   return s/60;}
+
+/* ---- supersets for a short session --------------------------------------------------
+   Owner, 26 Dec: "I really hope you are adding the supersets in the right and scientific
+   methods". The book has two kinds (js/knowledge/acute-variables.js, superset):
+   - the same muscle, a stable lift then a less stable one: phase 2's method, put together as
+     the workout starts (engine/phase.js supersetsFor);
+   - opposing muscles, "one recovers while the other works", which keeps a heavy load on each.
+     That is this one: with 45 minutes or less it holds more work in the same time. In the
+     shortest sessions, where the whole body leaves no opposite pair, an upper and a lower
+     lift take turns (peripheral_heart_action: "alternating upper- and lower-body exercises",
+     for limited time and body composition), never two that both need a barbell.
+   Never the day's main lift, nor the goal's additions, nor a first year of training or a
+   health condition or age that has its own rules (conditions.js: rest between exercises). */
+var OPPOSE={Chest:"Back",Back:"Chest",Quads:"Hamstrings",Hamstrings:"Quads",Biceps:"Triceps",Triceps:"Biceps"},PAIR_MINS=45;
+function pairsFor(p){return num(p.mins)>0&&num(p.mins)<=PAIR_MINS&&statusOf(p)!=="new"&&!rulesFor(p)&&!/^(strength|athletic|mobility)$/.test(p.goal);}
+function isBar(n){return (exRec(n)||{}).e==="Barbell";}
+function pairUp(plan,short){
+  plan.days.forEach(function(d){
+    var free=function(e){return lifts(e)&&!e.grp&&KEEP.indexOf(e)<0&&MAINS.indexOf(e)<0;};
+    for(var i=0;i<d.ex.length;i++){
+      var a=d.ex[i];if(!free(a))continue;
+      var b=d.ex.filter(function(e,j){return j>i&&free(e)&&muscleOf(e.name)===OPPOSE[muscleOf(a.name)];})[0]
+        ||(short?d.ex.filter(function(e,j){return j>i&&free(e)&&!LOWERM[muscleOf(e.name)]!==!LOWERM[muscleOf(a.name)]&&!(isBar(a.name)&&isBar(e.name));})[0]:null);if(!b)continue;
+      a.grp=b.grp="o"+uid();
+      /* One round is one set of each: as many of both, and the longer of the two rests after. */
+      a.sets=b.sets=Math.max(a.sets,b.sets);a.rest=b.rest=Math.max(num(a.rest),num(b.rest));
+      d.ex.splice(d.ex.indexOf(b),1);d.ex.splice(d.ex.indexOf(a)+1,0,b);i++;}});}
+/* A pair that lost its other half to the clock is an exercise again. */
+function unpair(plan){plan.days.forEach(function(d){d.ex.forEach(function(e){
+  if(!e.grp)return;var g=d.ex.filter(function(x){return x.grp===e.grp;});
+  if(g.length<2)delete e.grp;
+  else if(g[0]===e&&!/^p/.test(e.grp)&&plan.from===BUILT){var n=Math.min.apply(null,g.map(function(x){return x.sets;}));g.forEach(function(x){x.sets=n;});}});});}
 
 /* ---- the generator ----------------------------------------------------------------
    The chosen split is shaped to the person. In order:
@@ -364,6 +399,7 @@ function shapePlan(plan,p,gear){
     keep=keep.concat(extra);
     d.ex=T.add==="plyo"?extra.concat(d.ex):d.ex.concat(extra);
     KEEP=KEEP.concat(keep);});
+  if(pairsFor(p)&&plan.from===BUILT)pairUp(plan,num(p.mins)<=30);
   balance(plan,p,gear,budget,T);
   /* The half steps of recovery (landmarks.js recoverOf): one set less on each day's last
      accessory for six to seven hours of sleep, one more on its first for low stress and
@@ -416,6 +452,7 @@ function shapePlan(plan,p,gear){
     if(isActivity(e.name))return;
     if((exRec(e.name)||{}).e!=="Bodyweight"&&!TIMED.test(e.name))fitDose(e,R);else if(R.sets&&e.sets>R.sets.max)e.sets=R.sets.max;});});
   plan.days.forEach(function(d){d.ex.forEach(function(e){delete e.bring;});});
+  unpair(plan);
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
   return swaps;}
 
@@ -522,9 +559,12 @@ function balance(plan,p,gear,budget,T){
             if(lifts(e)&&muscleOf(e.name)===m&&e.sets<top(e,isMain?5:4)&&(isMain||KEEP.indexOf(e)<0))cand.push(e);});});
         cand.sort(function(a,b){return a.sets-b.sets;});
         if(cand.length){cand[0].sets++;changed=true;break;}
-        var n=(ACC[m]||[]).filter(function(x){return EXDB&&EXDB[x]&&usable(x,gear)&&!avoids(x,limits);})[0]
-          /* All of those ruled out (left out, or no kit): the next the builder would pick. */
-          ||(candidates(m,gear,p,helpersFor(p))[0]||{}).n;
+        /* The best for this person that the week does not hold yet, a single-joint one first (a
+           top-up, not another heavy lift); else the short list. */
+        var inWk={};plan.days.forEach(function(d){d.ex.forEach(function(e){inWk[e.name]=1;});});
+        var cs=candidates(m,gear,p,helpersFor(p)).filter(function(c){return !inWk[c.n];});
+        var n=(cs.filter(function(c){return c.i;})[0]||cs[0]||{}).n
+          ||(ACC[m]||[]).filter(function(x){return EXDB&&EXDB[x]&&usable(x,gear)&&!avoids(x,limits);})[0];
         if(!n){
           /* Nothing they own trains it by itself (the biceps with no weights): more of the
              lifts that work it on the side (chin-ups), while their own muscle stays inside
@@ -600,7 +640,10 @@ function helpersFor(p){
   return {usable:usable,avoids:avoids,limits:limitsOf(p),familiar:logged,
     train:function(g){return goalsOf(p).some(function(k){return goalOf(k).train==="hyp";})?"hyp":goalOf(g).train;},
     pool:familiar(),dose:function(n){return doseFor(n,p);},
-    favs:liked(),skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd};}
+    favs:liked(),skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd,
+    /* A desk job counts only where it was asked (the assessment asks it for food). */
+    pairs:pairsFor(p),
+    sits:p.job==="desk"&&usesFood()};}
 /* An exercise for one part of a muscle (js/data/parts.js) into the program: on the day
    that trains its muscle with the fewest minutes, else the lightest day, first in it,
    dosed by that day's goal. The plan check's fix when the week no longer works a part
@@ -619,12 +662,9 @@ function addPartExercise(sp,pid){
   d.ex.splice(firstLift<0?0:firstLift,0,e);
   return pick.n;}
 function builtProgram(p,gear){
-  var w=buildWeek(p,gear,{usable:usable,avoids:avoids,limits:limitsOf(p),familiar:logged,
-    /* Built to the volume of size training when any of the goals is that (js/data/goals.js
-       goalsOf): its days need the sets, the other goals' days dose the same skeleton. */
-    train:function(g){return goalsOf(p).some(function(k){return goalOf(k).train==="hyp";})?"hyp":goalOf(g).train;},
-    pool:familiar(),dose:function(n){return doseFor(n,p);},
-    favs:liked(),skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd});
+  /* Built to the volume of size training when any of the goals is that (helpersFor train):
+     its days need the sets, the other goals' days dose the same skeleton. */
+  var w=buildWeek(p,gear,helpersFor(p));
   var plan=makeProgram({id:BUILT,from:BUILT,name:w.name,days:w.days.map(function(d){
     return dayOfList(d.name,d.ex.map(function(e){return exOfList(e.name,e.sets,8,12);}));})});
   /* On the weekdays it was built for (the ones they gave, or spread through the week):
@@ -681,7 +721,10 @@ function bringUp(plan,p,gear){
 /* p0: a profile to build for other than the saved one (a new program of so many days). */
 /* What a week was built for, kept with it (meta.setup), so the coach sees when the person's
    answers move on and the week has not (engine/solve.js setupChange). */
-function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
+/* Which way of choosing the exercises built it: 2 since they are chosen for the person (engine/
+   build.js suit, 4.31). A week with no such note was built the old way. */
+var HOW=2;
+function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {how:HOW,status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
   limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null};}
 /* gear: the equipment to build for, when not the saved one (engine/solve.js tries others). */
 function generatePlan(id,p0,gear){
@@ -716,4 +759,4 @@ function buildPlan(id){
 }
 
 
-export {setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {HOW, setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};

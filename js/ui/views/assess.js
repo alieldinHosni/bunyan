@@ -11,7 +11,7 @@
    it came from. */
 import {useOf} from "../../engine/feat.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
-import {EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
+import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
@@ -883,6 +883,7 @@ function result(a){
    +'<p class="as-sub">'+esc(tr?t(LEVELS[a.level].label)+" · "+a.days+" "+t("days a week")+" · "+a.mins+" "+t("min"):t("{n} meals a day").replace("{n}",num(a.meals)||4))+'</p></div>';
   if(tr)h+=condCard(profileOf(a));
   if(tr&&(a.lapse==="off"||a.lapse==="patchy"))h+=backCard(a);
+  if(!tr&&rulesFor(profileOf(a))&&noCut(profileOf(a)))h+=condCard(profileOf(a));
   if(!tr&&((a.health||[]).length||(a.conds||[]).length))h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a dietitian before you change how you eat.")+'</span></div>';
   if(tr&&(a.health||[]).length&&!rulesFor(profileOf(a)).ids.length)h+='<div class="as-warn" role="note">'+glyph("info")+'<span>'+t("You ticked a health question: check with your doctor or a qualified exercise professional before hard training. This plan keeps to low and moderate effort.")+'</span></div>';
   if(a.done)h+='<div class="as-done" role="status">'+t(tr&&fo?"Your plan is in: today's training is on the Training page and today's meals on the Food page. Change anything in Coach.":tr?"Your plan is in: today's training is on the Training page. Change anything in Coach.":"Your plan is in: today's meals are on the Food page. Change anything in Coach.")+'</div>';

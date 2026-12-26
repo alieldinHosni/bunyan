@@ -24,7 +24,7 @@ import {goalOf} from "../data/goals.js";
 import {focusMuscles} from "../data/parts.js";
 import {addProgram, S, split} from "../state.js";
 import {num} from "../util.js";
-import {avoids, BUILT, generatePlan, LEVELS, limitsOf, rebalance, setupOf, standIn, usable} from "./plan.js";
+import {HOW, avoids, BUILT, generatePlan, LEVELS, limitsOf, rebalance, setupOf, standIn, usable} from "./plan.js";
 import {rebase} from "./drift.js";
 import {volumeCheck} from "./volume.js";
 import {frequency} from "./kb.js";
@@ -166,7 +166,9 @@ function setupChange(){
        from time off, what to bring up, the days fixed, health. A week that kept no record
        of them is not judged. */
     if(was.status&&was.status!==now.status&&what.indexOf("level")<0)what.push(was.level===now.level&&now.status===now.level?"back":"level");
-    ["focus","wd","health","conds"].forEach(function(k){if(was[k]&&String(was[k])!==String(now[k]))what.push(k);});}
+    ["focus","wd","health","conds"].forEach(function(k){if(was[k]&&String(was[k])!==String(now[k]))what.push(k);});
+    /* Nothing changed but how the coach chooses: offered once (engine/plancheck.js). */
+    if(!what.length&&(was.how||1)<HOW)what.push("method");}
   return what.length?{what:what,out:bad}:null;}
 /* The week for how things are now. Only exercises that no longer fit: each swapped for its
    closest that does (the rest of the week, and its history, stays). Else, built again. */

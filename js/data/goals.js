@@ -99,12 +99,18 @@ function dayGoals(p,n){
     else if(n<=k+1)out.push(g[Math.min(i,k)]);
     else out.push(i%2===0?g[0]:g[1+((i-1)/2|0)%k]);}
   return out;}
+/* Who is never put on a cut (owner's plan audit, 26 Dec: "lose fat" gave a pregnant woman 1,760
+   kcal and a 16-year-old 500 under): pregnancy and anyone still growing eat what they burn,
+   whatever the goal says, and are sent to their doctor. The training goal is left as it is. */
+function noCut(p){p=p||{};var a=+p.age||0;return (a>0&&a<18)||(p.conds||[]).some(function(c){return /^pregnancy/.test(c);});}
+/* The goal their food is worked out for. */
+function eatGoalOf(p){p=p||{};return noCut(p)&&goalOf(p.goal).kcal<0?"maintain":p.goal;}
 /* Protein, g per kg: the most any of the goals asks for. */
-function proteinOf(p){return Math.max.apply(null,goalsOf(p).map(function(k){return GOALS[k].protein;}));}
+function proteinOf(p){return Math.max.apply(null,goalsOf(Object.assign({},p,{goal:eatGoalOf(p)})).map(function(k){return GOALS[k].protein;}));}
 
 function goalOf(k){return GOALS[k]||GOALS.maintain;}
 function trainOf(k){return TRAIN[goalOf(k).train]||TRAIN.hyp;}
 
 /* Each goal's icon (js/ui/glyphs.js), where a goal is a choice: the assessment, Profile. */
 var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
-export {GOAL_ICO, dayGoals, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
+export {GOAL_ICO, dayGoals, eatGoalOf, noCut, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
