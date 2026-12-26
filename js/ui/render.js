@@ -181,6 +181,9 @@ function sheetLeave(sheetEl){
   sheetEl.parentNode.insertBefore(g,sheetEl.nextSibling);
   setTimeout(function(){g.remove();},420);}
 var lastAs=-1,foodsAsked=false;
+function toTop(){if(window.pageYOffset)window.scrollTo(0,0);}
+/* The page held still under a sheet (view.js lockScroll). */
+function pinned(){return document.body.style.position==="fixed";}
 /* An attribute written only when it changes. */
 function setA(el,k,v){if(el.getAttribute(k)!==v)el.setAttribute(k,v);}
 function render(){
@@ -221,6 +224,11 @@ function render(){
     :V.tab==="food"?(V.smeal?"smeal":V.pslot?"pslot":V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":"")
     :V.tab==="coach"?"hub":"");
   var moved=view!==lastView;lastView=view;
+  /* A page just opened starts at its top, however far down the one it was opened from was
+     (owner, 26 Dec: "I need to scroll down a little bit, so when I click on it the next page
+     is scrolled down as well"). Here, once, for every page: each tap used to have to ask for
+     it. Going back puts the page where it was left, after this (nav.js). */
+  var fresh=(moved||navDepth()>lastDepth)&&!V.osBack&&!V.tswiped;
   /* Came in by a swipe: its drawings were already drawn on the copy that brought it. */
   var swipedIn=!!(V.tswiped||V.pswiped);
   /* Note what has focus and where the caret sits before the rebuild destroys it.
@@ -351,7 +359,10 @@ function render(){
   setA(document.getElementById("wbar"),"aria-hidden",V.sheet?"true":"false");
   /* And stop it moving, for the same reason it is hidden from assistive tech: while
      a sheet is up, the screen behind is not something the user is operating. */
+  if(fresh&&!pinned())toTop();
   lockScroll(V.sheet||V.coach);
+  /* Opened from a sheet: letting the page go put it back where it was held. */
+  if(fresh&&!pinned())toTop();
   var opened=V.sheet&&V.sheet!==lastSheet;
   lastSheet=V.sheet;
   /* Only a rebuild can lose focus. On the patch path the field the user is typing in

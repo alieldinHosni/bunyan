@@ -518,8 +518,8 @@ await test("Cardio's figures (owner, 26 Dec: \"make sure this cardio concept wor
     S.sessions=[{id:"g1",date:U.today(),dayName:"Running",entries:[{name:"Running",muscle:"Cardio",sets:[{w:0,r:0,min:20,km:3.5,rpe:6,gps:1}]}]}];
     out.before=C.cardioWeek().done;return out;});
   eq(r,{one:45,steady:50,next:55,missed:65,top:250,yoga:45,food:40,own:[true,true],ready:true,before:20});
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.fin={id:"g1"};const b=document.createElement("button");b.dataset.srpe="7";document.querySelector("#app").appendChild(b);b.click();});await pause(page,300);
-  eq(await page.evaluate(async()=>(await import("/js/engine/cardio.js")).cardioWeek().done),40,"said to be hard, a tracked run counts for two");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.sessions[0].entries[0].sets[0].rpe=8;});
+  eq(await page.evaluate(async()=>(await import("/js/engine/cardio.js")).cardioWeek().done),40,"said to be hard, it counts for two");
   const said=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),w=(await import("/js/engine/cardio.js")).cardioWeek();V.fin=null;
     V.tab="train";V.train="plan";V.tplan="program";R.render();const a=document.querySelector(".cpl-n").textContent,g=document.querySelector(".cpl-s").textContent;
     V.tab="progress";V.ptab="habits";R.render();const n=[...document.querySelectorAll("#app .pgnote")].map(e=>e.textContent).find(x=>/A hard minute/.test(x))||"";
@@ -2180,6 +2180,18 @@ await test("Themes: the stylesheet names no colour outside the theme blocks",asy
       if(Math.max(...c)-Math.min(...c)>24)out.push(m[0]);}
     return out;});
   eq(bad,[],"coloured literals outside the themes");
+});
+await test("A page opened from further down a page starts at its top, from the first frame drawn, and back is where you were (owner, 26 Dec: \"when I click on it the next page is scrolled down as well\", then \"no bouncing, flashing\")",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="plan";V.tplan="program";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  const y0=await page.evaluate(()=>{const d=[...document.querySelectorAll("#app [data-day]")].pop();d.scrollIntoView({block:"start"});return Math.round(scrollY);});
+  if(y0<60)throw new Error("the page is too short for this to say anything: "+y0);
+  const frames=act=>page.evaluate(async act=>{const V=(await import("/js/ui/view.js")).V,nav=await import("/js/ui/nav.js"),F=[];
+    if(act==="open")[...document.querySelectorAll("#app [data-day]")].pop().click();else nav.goBack();
+    const t0=performance.now();while(performance.now()-t0<700)await new Promise(r=>requestAnimationFrame(()=>{F.push(V.train+" "+Math.round(scrollY));r();}));
+    return [...new Set(F)];},act);
+  eq(await frames("open"),["day 0"],"at its top in every frame");
+  const b=await frames("back");eq(b[b.length-1],"plan "+y0,"back where it was");
+  if(b.some(x=>x.startsWith("plan ")&&x!=="plan "+y0))throw new Error("the page moved on the way back: "+b);
 });
 await test("Back returns to where you were on the screen before; a tab tap always opens at the top",async page=>{
   await tapTab(page,"progress");await pause(page);
@@ -8946,7 +8958,11 @@ await test("Live tracking: a run's positions become distance and a route; pause 
   eq(await page.$$eval('.run-ctl button',a=>a.map(b=>b.dataset.run)),["pause"],"running: Pause only, so a brush of the screen never ends it");
   eq(await page.$eval('.run-ctl',e=>getComputedStyle(e).position),"fixed","the controls stay put as the page scrolls");
   await page.tap('[data-run="pause"]');await pause(page,300);
-  await page.tap('[data-run="finish"]');await pause(page,800);
+  await page.tap('[data-run="finish"]');await pause(page,600);
+  eq(await page.evaluate(()=>[!!document.querySelector(".run.done"),!!document.querySelector(".wu, .wfin"),document.querySelectorAll("[data-runrpe]").length]),[true,false,4],"its own last page: no warm-up, no workout page (owner, 26 Dec)");
+  await page.tap('[data-runrpe="8"]');await pause(page,200);
+  await page.tap('[data-run="save"]');await pause(page,800);
+  eq(await ev(page,"[V.train,S.sessions[0].entries[0].sets[0].rpe]"),["days",8],"on Training, its effort kept");
   const s=await ev(page,"[!!S.run,!!S.active,S.sessions[0].entries[0].name,S.sessions[0].entries[0].sets[0].km>0.03,S.sessions[0].entries[0].sets[0].route.length>=5,S.sessions[0].entries[0].sets[0].kcal>0]");
   eq(s,[false,false,"Running",true,true,true],"saved as a run with its distance, route and calories");
 });
@@ -9003,7 +9019,7 @@ await test("Live tracking: a ride is its own: Cycling, speed in km/h, saved as a
   if(r[0]<5||r[1]<80)throw new Error("a ride's speed was taken for a leap: "+JSON.stringify(r));
   if(!/^\d+\.\d$/.test(await page.$eval('#runP',e=>e.textContent)))throw new Error("no speed: "+await page.$eval('#runP',e=>e.textContent));
   await page.tap('[data-run="pause"]');await pause(page,300);
-  await page.tap('[data-run="finish"]');await pause(page,900);
+  await page.tap('[data-run="finish"]');await pause(page,500);await page.tap('[data-run="save"]');await pause(page,900);
   const e=await ev(page,"[S.sessions[0].entries[0].name,S.sessions[0].entries[0].sets[0].km>0.07,S.sessions[0].entries[0].sets[0].kcal>0]");
   eq(e,["Cycling",true,true],"saved as a ride");
   /* Training's card: the last ride, its speed, on its countryside. */
@@ -9022,7 +9038,7 @@ await test("Live tracking: a walk and a hike each under its own name, read as pa
   await liveStart(page,"Hiking");
   eq(await page.evaluate(()=>[document.querySelector(".run-h").textContent,document.querySelector("#runP").nextElementSibling.textContent]),["Hiking","Average /km"],"a hike, read as pace");
 });
-await test("Live tracking: with location refused it is timed only, says so, and Finish opens the logger with the minutes in",async page=>{
+await test("Live tracking: with location refused it is timed only, says so, and its last page takes the distance typed",async page=>{
   await page.evaluate(()=>{Object.defineProperty(navigator,"geolocation",{configurable:true,value:{watchPosition:(ok,err)=>{setTimeout(()=>err({code:1}),50);return 1;},clearWatch:()=>{}}});});
   await liveStart(page,"Walking");
   eq(await page.$eval('#runGps',e=>[e.className,e.querySelector(".vh").textContent]),["run-gps denied","Location is off"],"the chip says so");
@@ -9030,7 +9046,29 @@ await test("Live tracking: with location refused it is timed only, says so, and 
   if(!/Timed only/.test(await page.$eval('#runSt',e=>e.textContent)))throw new Error("no note");
   await page.tap('[data-run="pause"]');await pause(page,300);
   await page.tap('[data-run="finish"]');await pause(page,600);
-  eq(await ev(page,"[!!S.run,!!S.active&&S.active.entries[0].name,V.draft.min>=2]"),[false,"Walking",true],"the logger, for the walk, with the time");
+  await page.fill("#run_km","0.25");await pause(page,200);
+  if(!/^8:\d\d$/.test(await page.$eval("#runP",e=>e.textContent)))throw new Error("the pace does not follow the distance typed: "+await page.$eval("#runP",e=>e.textContent));
+  await page.tap('[data-run="save"]');await pause(page,700);
+  eq(await ev(page,"[!!S.run,!!S.active,S.sessions[0].entries[0].name,S.sessions[0].entries[0].sets[0].km,S.sessions[0].entries[0].sets[0].min]"),[false,false,"Walking",.25,2],"saved from its own page, with the distance typed");
+});
+await test("A run ends as a run (owner, 26 Dec: \"I get the warm up page for the running after I finish the run?\"): nothing recorded says so and saves nothing; a run or a match written down afterwards opens on its own page, with no warm-up",async page=>{
+  await liveStart(page,"Running");await page.tap('[data-run="pause"]');await pause(page,250);
+  await page.tap('[data-run="finish"]');await pause(page,500);
+  if(!/Nothing to save yet/.test(await page.$eval("#sheet",e=>e.innerText)))throw new Error("not said");
+  const red=()=>page.$eval("#sheet .cf-alt",e=>{const d=document.createElement("i");d.style.color="var(--danger)";document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return getComputedStyle(e).color===c&&/Discard/.test(e.textContent);});
+  eq(await red(),true,"discard is red");
+  eq(await ev(page,"[!!S.run,!!S.active]"),[true,false],"still there, and no workout opened");
+  await page.tap('#sheet [data-confirmok]');await pause(page,400);eq(await ev(page,"S.run.since!=null"),true,"carries on");
+  await page.tap('[data-run="leave"]');await pause(page,400);eq(await red(),true,"and on the cross's question (owner, 26 Dec: \"Discard here should be red right?\")");
+  await page.tap('#sheet .cf-no');await pause(page,400);if(!(await ev(page,"S.run.since!=null")))await page.tap('[data-run="resume"]');await pause(page,250);
+  await page.tap('[data-run="pause"]');await pause(page,250);await page.tap('[data-run="finish"]');await pause(page,400);await page.tap('#sheet [data-confirmalt]');await pause(page,400);
+  const n=await ev(page,"S.sessions.length");
+  for(const a of ["Running","Padel"]){
+    await page.evaluate(async a=>{(await import("/js/ui/actions.js")).startActivity(a);},a);await pause(page,500);
+    eq(await page.evaluate(()=>[!!document.querySelector("[data-wutick]"),document.querySelectorAll(".fw-actx [data-actint]").length,!!document.querySelector(".fw-acti svg")]),[false,4,true],a+": minutes and effort at once, its own mark");
+    eq(await page.$$eval("#app #in_km",e=>e.length),a==="Running"?1:0,a+": distance where it means anything");
+    await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.active=null;st.saveDB();(await import("/js/ui/render.js")).render();});}
+  eq(await ev(page,"S.sessions.length"),n,"nothing saved on the way");
 });
 await test("Live tracking: a session outlives closing the app, and the back gesture asks before ending it",async page=>{
   await liveStart(page,"Cycling");

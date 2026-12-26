@@ -1,3 +1,19 @@
+# BUNYAN 4.29 — a run ends as a run — 26 December 2026
+
+The owner, ending a tracked run: "I get the warm up page for the running after I finish the run? … Then
+it gives an uncustomized page to log this run?" Finish handed the run to the workout logger, which opens
+with a warm-up and knows nothing of the route.
+- Finish opens the run's own last page (js/ui/run.js vRunEnd): the map, distance, moving time, average,
+  calories (an estimate), one question (how hard), Save. The distance is typed where the GPS had none.
+  Save goes to Training, no workout page in between. Carry on takes the run up again.
+- Under a minute and under 50 m: "Nothing to save yet", with Carry on, Go back or Discard; nothing saved.
+- An activity logged afterwards, of any kind, never opens on a warm-up; its page shows its own mark, the
+  minutes, the distance where it means anything, and the effort, without opening anything.
+- A page opened from further down another one opened scrolled down too (a day of My program, a food
+  meal, and others: each tap had to ask for the top, and some did not). render.js does it once for all:
+  same step as the swap, so no frame shows it moving. Back still returns to where you were.
+- "Discard here should be red right?": it was the one discard in the app that was not.
+
 # BUNYAN 4.28 — panels on the Training plan and a workout day — 26 December 2026
 
 The owner, on My program, Exercises and a workout day: "Do the same enhancement as the progress page

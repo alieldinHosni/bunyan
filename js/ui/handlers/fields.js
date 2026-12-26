@@ -2,6 +2,7 @@
    What fields do as they change: the input, change and keydown listeners, which app.js
    wires to the document. Values are captured as they are typed; redraws wait for a
    pause. */
+import {typedKm} from "../run.js";
 import {remindAt} from "./common.js";
 import * as W from "../workout.js";
 import {actKcal} from "../../data/activities.js";
@@ -107,6 +108,8 @@ function onInput(ev){
   /* The new exercise's name (3.67): kept as typed; Save waits for a name and a muscle. */
   if(id==="nx_n"&&V.sd&&V.sheet==="newex"){V.sd.n=ev.target.value;
     var nb=document.getElementById("nxSave");if(nb)nb.disabled=!(ev.target.value.trim()&&V.sd.m);return;}
+  /* A tracked run's distance, where the GPS had none (js/ui/run.js vRunEnd). */
+  if(id==="run_km"){typedKm(ev.target.value);return;}
   if(id.indexOf("in_")===0){
     var k=id.slice(3),v=parseFloat(ev.target.value);
     if((k==="w"||k==="r")&&V.draftSg){V.draftSg=false;

@@ -20,7 +20,7 @@ import {pushNav, resetNav} from "../nav.js";
 import {render} from "../render.js";
 import {endRest, keepAwake, tap, toast, V} from "../view.js";
 import {warmShown} from "../views/warmup.js";
-import {discardRun, finishRun, pauseIt, resumeIt, startRun} from "../run.js";
+import {discardRun, effortRun, finishRun, pauseIt, resumeIt, saveRun, startRun} from "../run.js";
 import {isActivity, outdoorOf} from "../../data/activities.js";
 import {outdoorName} from "../../i18n/exnames.js";
 import {has, key, NEXT, on} from "./registry.js";
@@ -68,7 +68,7 @@ function askEndRun(){
   askConfirm({title:t("End it here?"),icon:"leave",
     body:t("Save it to your training, or throw it away. Carry on and nothing changes."),
     cta:t("Finish and save"),act:"runfinish",cancel:t("Carry on"),
-    alt:t("Discard it"),altact:"rundiscard"});}
+    alt:t("Discard it"),altact:"rundiscard",altbad:true});}
 function navGuard(resume){
   /* Only when the workout is the thing you are actually looking at. vTrain() returns
      the logger for as long as a session is live, so "the Train tab" and "the workout"
@@ -166,11 +166,7 @@ function register(){
     saveSession(sf);render();return;});
   key("srpe",function(D){
     var sw9=V.fin&&sessionById(V.fin.id);if(!sw9)return;
-    sw9.srpe=+D.srpe;
-    /* A session tracked by GPS was never asked how hard it was; this is the answer, on the
-       activity's own scale, so a hard run counts for two (js/engine/cardio.js eqMin). */
-    (sw9.entries||[]).forEach(function(e){(e.sets||[]).forEach(function(x){if(x.gps)x.rpe={3:4,5:6,7:8}[sw9.srpe]||10;});});
-    saveSession(sw9);render();return;});
+    sw9.srpe=+D.srpe;    saveSession(sw9);render();return;});
   /* The finish page's duration, from its two wheels (lstats.js durSheet). */
   key("findurok",function(){var sf=V.fin&&sessionById(V.fin.id),h=document.querySelector('#sheet .whl[data-whl="h"]'),m=document.querySelector('#sheet .whl[data-whl="m"]');
     if(sf&&h&&m){var mins=num(h.getAttribute("data-at"))*60+num(m.getAttribute("data-at"));
@@ -314,11 +310,14 @@ function register(){
   key("logact",function(){W.logBout();return;});
   /* Live tracking (js/ui/run.js). */
   ACT.runfinish=function(){finishRun(render);};
+  ACT.runresume=function(){resumeIt();render();};
+  key("runrpe",function(D){effortRun(D.runrpe);render();return;});
   ACT.rundiscard=function(){discardRun();render();toast(t("Discarded."));};
   key("run",function(D){
     if(D.run==="pause"){pauseIt();render();return;}
     if(D.run==="resume"){resumeIt();render();return;}
     if(D.run==="finish"){finishRun(render);return;}
+    if(D.run==="save"){saveRun();return;}
     if(D.run==="leave"){askEndRun();return;}
     return;});
   key("activ",function(){V.actIv=true;render();var ivf=document.getElementById("in_ivn");if(ivf)ivf.focus();return;});

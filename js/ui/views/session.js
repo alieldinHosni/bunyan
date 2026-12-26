@@ -10,7 +10,7 @@ import {holdState} from "../hold.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {barKg, bwShare, dbTotal, incrementFor, inDeload, lastWeight, prevPerf, recommend} from "../../engine/formulas.js";
 import {incrementOf} from "../../engine/lifts.js";
-import {actInfo, actKcal, actRate, INTENSITY, intensityOf, isActivity} from "../../data/activities.js";
+import {actIcon, actInfo, actKcal, actRate, INTENSITY, intensityOf, isActivity} from "../../data/activities.js";
 import {S} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {esc, fmtN, num, shortd} from "../../util.js";
@@ -405,11 +405,11 @@ function focusHead(a,clock,warm){
      return '<i'+(i===V.logIdx&&!warm?' class="on"':'')+'><b style="width:'+(rr?Math.round(dd/rr*100):0)+'%"></b></i>';}).join("")+'</button>'
    +'<button class="fw-ib ss-more" data-sessmore="1" aria-label="'+t("More")+'"><svg viewBox="0 0 24 24" class="fw-dots" aria-hidden="true"><circle cx="3" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="21" cy="12" r="2"/></svg></button>'
    +cap+'</div>';}
-var HEART='<svg class="fw-ecg" viewBox="0 0 300 90" aria-hidden="true" focusable="false"><path d="M4 52h66l12-18 12 18h26l10 18 16-62 16 74 10-30h28l12-16 12 16h72"/></svg>';
 /* The drawing: the exercise's own equipment where there is a picture of it, the pulse for
    cardio, else the figure with what it works lit. */
 function focusArt(e,act,pair){
-  if(act)return HEART;
+  /* The activity's own mark, not one line for them all (owner, 26 Dec: "an uncustomized page"). */
+  if(act)return '<span class="fw-acti">'+actIcon(e.name,132)+'</span>';
   var key=pair?"":visualOf(e.name);
   if(key)return '<img class="fw-art day-object" src="img/visuals/'+key+(S.theme==="light"?"-light":"")+'.webp" alt="" width="206" height="206" decoding="async">';
   var m=muscleOfEntry(e),fr=MFRAME[m]||["f","upper"],lit={};
@@ -517,6 +517,14 @@ function setTools(i,done){
 function actSheet(){
   var a=S.active,e=a&&a.entries[V.logIdx];if(!e||!isActivity(e.name))return "";
   return '<h2>'+esc(exName(e.name))+'</h2><div class="fw-act">'+actFields(e,num(V.draft.min)||30)+'</div><button class="btn" data-close="1">'+t("Done")+'</button>';}
+/* What says most about a bout after its minutes, on the page itself: how far, where that
+   means anything, and how hard. The rest is one tap away. */
+function actMain(e){
+  var cur=intensityOf(V.draft.rpe||6)[0];
+  return '<div class="fw-actx" data-k="actx">'+(actInfo(e.name).dist?'<label class="act-km"><input id="in_km" type="number" inputmode="decimal" step="0.1" min="0" value="'
+      +(num(V.draft.km)?V.draft.km:"")+'" placeholder="'+esc(t("Distance"))+'" aria-label="'+esc(t("Distance"))+' '+esc(t("km"))+'"><span>'+esc(t("km"))+'</span></label>':'')
+   +'<div class="act-int" role="group" aria-label="'+esc(t("Intensity"))+'">'+INTENSITY.map(function(x){
+      return hb('<button class="'+(cur===x[0]?'on':'')+'" data-actint="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+esc(t(x[1]))+'</button>');}).join("")+'</div></div>';}
 /* What is asked of an exercise today, in one line. */
 function askedLine(e,row){
   var p=e.planned||{},kd=kindOfSet(e),s=[row&&row.wu?esc(t("Warm-up")):p.amrap?esc(t("As many as you can"))
@@ -526,6 +534,7 @@ function askedLine(e,row){
   return s.filter(Boolean).join(" · ");}
 /* And of a cardio bout, as it will be logged. */
 function actLine(){
+  if(!num(V.draft.hr)&&!num(V.draft.ivn))return esc(t("Intervals, heart rate"));
   return esc(t(intensityOf(V.draft.rpe||6)[1]))+(num(V.draft.km)?' · <span class="num">'+V.draft.km+'</span> km':'')+(num(V.draft.hr)?' · <span class="num">'+num(V.draft.hr)+'</span> bpm':'');}
 function vFocus(a,e,o){
   var act=o.act,plan=act?null:rowPlan(e),row=!act&&o.active>=0?plan[o.active]:null;
@@ -545,7 +554,7 @@ function vFocus(a,e,o){
    +'<h1 class="ex-name fw-n'+(name.length>46?' two xl':two?' two':'')+'">'+esc(name)+'</h1>'
    +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<p class="fw-s" data-k="fws">'+(s||'&nbsp;')+'</p>')
    +(cue?'<button class="fw-cue" data-k="cond" data-sheet="fwnotes">'+esc(cue)+'</button>':'')
-   +'<div class="fw-mid">'+(todo?focusNums(e,{act:act,timed:o.timed,loaded:o.loaded,row:row}):focusNext(a,o.run))+'</div>'
+   +'<div class="fw-mid">'+(todo?focusNums(e,{act:act,timed:o.timed,loaded:o.loaded,row:row}):focusNext(a,o.run))+'</div>'+(act&&todo?actMain(e):'')
    +focusSets(e,plan,o.active,act)
    +'<div class="wkdock fw-dock" data-k="dock">'+(rpe||(act&&todo?hb('<button class="log" data-logact="1"><span>'+t("Log")+'</span><span class="log-c" aria-hidden="true">'+IC.check+'</span></button>')
      :vLogControl(e,row,o.timed||o.loaded,pair?groupLabel(a.entries,V.logIdx):"")))+'</div></div>';}

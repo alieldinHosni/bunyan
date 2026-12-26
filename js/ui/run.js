@@ -22,15 +22,17 @@
 import {stageFor, zonesFor} from "../engine/zones.js";
 import {t} from "../i18n/dict.js";
 import {addFix, isStanding, kmMarks, movingMs, newRun, outdoorKcal, paceNow, paceOf, pauseRun, resumeRun, routeFit, routePath, routeXY, speedNow, speedOf, splitsOf, thin} from "../engine/run.js";
-import {actIcon, actInfo, outdoorOf} from "../data/activities.js";
-import {outdoorName} from "../i18n/exnames.js";
+import {actIcon, actInfo, actMuscle, INTENSITY, intensityOf, outdoorOf} from "../data/activities.js";
+import {exIdOf} from "../data/exercises.js";
+import {exName, outdoorName} from "../i18n/exnames.js";
 import {lastWeight} from "../engine/formulas.js";
-import {S, saveDB} from "../state.js";
-import {esc, fmtN, today} from "../util.js";
-import {finishSession, startActivity} from "./actions.js";
+import {S, saveDB, split} from "../state.js";
+import {esc, fmtN, today, uid} from "../util.js";
+import {askConfirm, finishSession} from "./actions.js";
 import {glyph} from "./glyphs.js";
 import {keepAwake, tap, toast, V} from "./view.js";
 import {goBtn} from "./plate.js";
+import {hb} from "./haptic.js";
 
 var W=345,H=230,PAD=26;
 var watchId=null;
@@ -84,25 +86,35 @@ function onErr(e){
 
 /* ---- pause, finish, throw away ---------------------------------------------------- */
 function pauseIt(){if(!S.run)return;pauseRun(S.run,Date.now());stopWatch();saveDB();}
-function resumeIt(){if(!S.run)return;resumeRun(S.run,Date.now());watch();saveDB();}
+function resumeIt(){if(!S.run)return;delete S.run.end;resumeRun(S.run,Date.now());watch();saveDB();}
 function discardRun(){stopWatch();S.run=null;keepAwake(false);saveDB();}
-/* Saved as its activity (a Running, Walking, Cycling… entry). With a distance it is
-   logged and finished at once and the session summary follows; without one, the
-   logger opens with the time filled in, for the distance to be typed. render is passed
-   in: the caller's. */
+/* Finish: the run's own last page (vRunEnd). Nothing to save, it says so instead (owner,
+   26 Dec: a run of 0.00 km went to the workout logger, which opened with a warm-up). */
 function finishRun(render){
   var r=S.run;if(!r)return;
-  var now=Date.now(),act=actOf(r);pauseRun(r,now);stopWatch();
-  var ms=movingMs(r,now),m=r.dist,mins=Math.max(1,Math.round(ms/60000));
-  S.run=null;
-  startActivity(act);
-  if(!S.active)return;
-  if(m>=50){
-    S.active.entries[0].sets.push({w:0,r:0,min:mins,km:Math.round(m/10)/100,rpe:6,kcal:outdoorKcal(act,m,ms,lastWeight(),true),
-      gps:1,route:thin(r.pts,120).map(function(p){return [p[0],p[1]];})});
-    finishSession();}
-  else{V.draft.min=mins;V.draft.km=0;saveDB();render();
-    toast(t("No distance from the GPS. Type it in, then log it."));}}
+  pauseRun(r,Date.now());stopWatch();
+  if(r.dist<MIN_M&&movingMs(r,Date.now())<60000){saveDB();render();
+    askConfirm({title:t("Nothing to save yet"),icon:"route",body:t("Under a minute, and no distance. Carry on when you are ready, or discard it."),
+      cta:t("Carry on"),act:"runresume",alt:t("Discard it"),altact:"rundiscard",altbad:true,cancel:t("Go back")});return;}
+  r.end=1;saveDB();render();window.scrollTo(0,0);}
+var MIN_M=50;
+/* The distance: the GPS's, or typed where it had none. */
+function metresOf(r){return r.dist>=MIN_M?r.dist:Math.max(0,+r.km||0)*1000;}
+function effortRun(v){if(S.run){S.run.rpe=+v;saveDB();}}
+function typedKm(v){if(S.run){S.run.km=Math.min(500,Math.max(0,+String(v).replace(",",".")||0));saveDB();paintEnd();}}
+/* Saved as its activity, the same kind of entry the logger makes, and back to Training,
+   where its card is. */
+function saveRun(){
+  var r=S.run;if(!r)return;
+  var now=Date.now(),act=actOf(r),ms=movingMs(r,now),m=metresOf(r),gps=r.dist>=MIN_M,mins=Math.max(1,Math.round(ms/60000));
+  S.run=null;keepAwake(false);
+  S.active={id:uid(),date:today(),started:r.started,lastSet:now,activeMs:ms,idx:0,splitId:split().id,dayId:null,dayName:exName(act),
+    entries:[{name:act,exId:exIdOf(act),kind:"activity",muscle:actMuscle(act)||"Cardio",planned:{sets:1,lo:0,hi:0},rest:0,grp:null,
+      sets:[Object.assign({w:0,r:0,min:mins,km:Math.round(m/10)/100,rpe:r.rpe||6,kcal:outdoorKcal(act,m,ms,lastWeight(),gps)},
+        gps?{gps:1,route:thin(r.pts,120).map(function(p){return [p[0],p[1]];})}:{})]}]};
+  var id=S.active.id;finishSession(true);
+  toast(t("Saved: {x}").replace("{x}",outdoorName(act,true)+" · "+(m>=10?km(m)+" "+t("km")+" · ":"")+mins+" "+t("min")));
+  return id;}
 
 /* ---- the screen -------------------------------------------------------------------- */
 function gpsWord(g){
@@ -125,7 +137,32 @@ function statusOf(r,now){
    drawn that is not true: the streets that stood under the route were not the person's.
    Running, the button is Pause only; paused, Finish and Carry on, so a run is never ended by a
    brush of the screen (owner, 28 Oct). */
+/* The last page of a tracked run, in the run's own look: the route, what it came to, how hard
+   it was (a hard minute counts for two in the week's cardio, js/engine/cardio.js, and tires
+   the legs more, js/coach/recovery.js), and Save. Without a distance from the GPS it is asked
+   for here. */
+function vRunEnd(){
+  var r=S.run,o=cfg(r),act=actOf(r),ms=movingMs(r,Date.now()),m=metresOf(r),gps=r.dist>=MIN_M,spd=o.read==="speed",cur=intensityOf(r.rpe||6)[0];
+  var fig=function(id,v,w){return '<div class="run-c"><b class="num" id="'+id+'" dir="ltr">'+v+'</b><span>'+esc(t(w))+'</span></div>';};
+  return '<div class="run done'+(gps?' has':'')+(gps&&mapped===r.started&&S.prefs.maps!==false?' mapped':'')+'" data-act="'+esc(act)+'">'
+   +'<div class="run-top"><button class="run-x" data-run="leave" aria-label="'+esc(t("End or leave"))+'">'
+   +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+   +'<h1 class="run-h">'+esc(outdoorName(act,true))+'</h1><i></i></div>'
+   +'<div class="run-map" aria-hidden="true">'+(gps?mapSvg(r):'')+'<span class="run-ico">'+actIcon(act,56)+'</span></div>'+(gps?'<p class="run-cr" dir="ltr">© OpenStreetMap · OpenFreeMap</p>':'')
+   +'<div class="run-big">'+(gps?'<b class="num" dir="ltr">'+km(m)+'</b>'
+     :'<input id="run_km" class="num" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="'+(r.km?r.km:"")+'" aria-label="'+esc(t("Distance"))+' '+esc(t("km"))+'">')
+   +'<span>'+esc(t(gps?"km":"km · type it in, or leave it out"))+'</span></div>'
+   +'<div class="run-grid">'+fig("runT",clock(ms),"Moving time")+fig("runP",(spd?speedOf(ms,m):paceOf(ms,m))||"—",spd?"Average km/h":"Average /km")
+   +fig("runK","≈"+fmtN(outdoorKcal(act,m,ms,lastWeight(),gps)),"kcal")+'</div>'
+   +'<div class="run-how"><h2>'+esc(t("How hard was it?"))+'</h2><div class="act-int" role="group" aria-label="'+esc(t("How hard was it?"))+'">'
+   +INTENSITY.map(function(x){return hb('<button class="'+(cur===x[0]?'on':'')+'" data-runrpe="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+esc(t(x[1]))+'</button>');}).join("")+'</div></div>'
+   +'<div class="run-ctl"><button class="btn g run-end" data-run="resume">'+esc(t("Carry on"))+'</button>'+goBtn('data-run="save"',esc(t("Save")),"check","run-save")+'</div></div>';}
+function paintEnd(){
+  var r=S.run;if(!r)return;var ms=movingMs(r,Date.now()),m=metresOf(r),p=document.getElementById("runP"),k=document.getElementById("runK");
+  if(p)p.textContent=(cfg(r).read==="speed"?speedOf(ms,m):paceOf(ms,m))||"—";
+  if(k)k.textContent="≈"+fmtN(outdoorKcal(actOf(r),m,ms,lastWeight(),r.dist>=MIN_M));}
 function vRun(){
+  if(S.run.end)return vRunEnd();
   var r=S.run,o=cfg(r),act=actOf(r),going=r.since!=null,now=Date.now(),ms=movingMs(r,now),spd=o.read==="speed",st=statusOf(r,now);
   var fig=function(id,v,w){return '<div class="run-c"><b class="num" id="'+id+'" dir="ltr">'+v+'</b><span>'+esc(t(w))+'</span></div>';};
   return '<div class="run'+(going?'':' paused')+(r.pts.length?' has':'')+(mapped===r.started&&S.prefs.maps!==false?' mapped':'')+'" data-act="'+esc(act)+'">'
@@ -226,4 +263,4 @@ function paintGps(){
   el.className="run-gps "+(S.run.gps||"wait");el.innerHTML=gpsHtml(S.run);}
 function gpsHtml(r){return '<span class="vh">'+esc(gpsWord(r.gps))+'</span><i aria-hidden="true">GPS</i>';}
 
-export {discardRun, ensureRunWatch, finishRun, paintCardMap, paintRun, pauseIt, resumeIt, startRun, vRun};
+export {discardRun, effortRun, ensureRunWatch, finishRun, paintCardMap, paintRun, pauseIt, resumeIt, saveRun, startRun, typedKm, vRun};
