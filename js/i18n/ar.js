@@ -4114,6 +4114,18 @@ Object.assign(AR,{
 "You have the experience for it, and it can grow heavier for years.": "لديك الخبرة له، ويمكن زيادة وزنه لسنوات.",
 "You have done it before, so your numbers carry on.": "أديته من قبل، فتستمر أرقامك فيه."});
 AR["No room for more food photos. Remove one first."]="لا توجد مساحة لصور أطعمة أخرى. احذف صورة أولًا.";
+/* 4.37: every food in the assessment. */
+if(!("Middle Eastern" in AR))AR["Middle Eastern"]="شرق أوسطي";
+if(!("Grains" in AR))AR["Grains"]="الحبوب والخبز";
+if(!("Vegetables" in AR))AR["Vegetables"]="الخضار";
+if(!("Fruits" in AR))AR["Fruits"]="الفاكهة";
+if(!("Beverages" in AR))AR["Beverages"]="المشروبات";
+if(!("Fast Food" in AR))AR["Fast Food"]="وجبات سريعة";
+if(!("Sweets" in AR))AR["Sweets"]="الحلويات";
+if(!("Condiments" in AR))AR["Condiments"]="الصلصات والتوابل";
+if(!("Every food" in AR))AR["Every food"]="كل الأطعمة";
+if(!("Search every food" in AR))AR["Search every food"]="ابحث في كل الأطعمة";
+if(!("Your diet or what you leave out rules it out." in AR))AR["Your diet or what you leave out rules it out."]="نظامك الغذائي أو ما استبعدته لا يسمح به.";
 /* Coaching cues (js/knowledge/cues.js AR) join the dictionary; the app's own strings win on a clash. */
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */

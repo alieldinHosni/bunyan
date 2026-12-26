@@ -211,6 +211,47 @@ function plateFoods(){
     if(seen[id])return;seen[id]=1;out.push({id:id,role:sl.r==="X"?"V":sl.r,cu:kitchen(p)});});});});});
   return out;}
 
+/* ---- any food they like (owner, 26 Dec: "make sure all the foods are included in the
+   assessment … I was searching for the milk and I couldn't find the full fat one") -------
+   The assessment offered the 149 foods the plates above hold, of 853. Now it offers them all,
+   and a pick still always has a place: a food no plate holds gets one built around it, at the
+   meal it belongs to and with what is eaten beside it. Left out of the question: supplements
+   (asked on their own) and what is only cooked with. */
+var COOKING=/^(salt|yeast|cornstarch|breadcrumbs|vinegar|flour_white|flour_whole|cocoa_powder|chewing_gum|electrolytes)$/;
+function likeable(f){return !!f&&f.cat!=="Supplements"&&!COOKING.test(f.id);}
+/* Held by a plate for sure: in a slot that is always filled (an optional one can come out at 0) at
+   a meal this day has (nuts are on the snack plates, and three meals have no snack). */
+var PLATED=null;
+function isPlated(id,shape){
+  if(!PLATED){PLATED={};Object.keys(PLATES).forEach(function(k){PLATES[k].forEach(function(p){p.s.forEach(function(sl){if(sl.g!=null||sl.min>0)sl.ids.forEach(function(x){(PLATED[x]=PLATED[x]||{})[k]=1;});});});});}
+  return !!PLATED[id]&&shape.some(function(x){return PLATED[id][x[0]];});}
+var MAIN=/^(egg_fried_rice|egg_drop_soup|egg_roll_chicken|cream_soup|butternut|butter_chicken|butter_ghee_mix|sesame_oil|lamb_tagine_prunes|fish_and_chips|sour_cream|raita|paneer|california_roll)$/;
+var SWEET=/pudding|roz_bel|mahalabia|muhallabia|belila|basbousa|konafa|kunafa|qatayef|baklava|omali|om_ali|couscous_sweet|feteer_sweet|feteer_honey|zalabya|luqaimat|balah_el|meshabek|ghorayeba|kahk|petit|halawa|molasses|assida|khabeesa|osmalieh|barazek|maamoul|kleicha|halawet|mille|petit|cake|brownie|muffin|biscuit|wafer|croissant_choc|croissant_pack|custard|jelly|gulab|chebakia|semsemeya|hommoseya|foleya|dates|pretzels|popcorn|chips|crisps|_bar$|honey|jam|sugar|syrup|nutella/;
+var MORNING=/^(egg$|duck_egg|quail_eggs|rumi$|cornflakes|oats|porridge|corn_flakes|muesli|granola|bran_flakes|waffle|french_toast|pancake|english_muffin|croissant|brioche|bagel|simit|msemen|baghrir|chebab|regag|balaleet|shakshuka|menemen|eggah|eggs_|egg_|omelette|ful|bint_sahn|labneh|cream_cheese|halloumi|feta|cheddar|kiri|istanbouli|gebna|cottage|ricotta|mozzarella|light_mozzarella|edam|gouda|swiss|provolone|brie|blue_cheese|goat_cheese|parmesan|butter|cream|sahlab)/;
+/* Where it is eaten: "Drink", "Snack", "Breakfast" or "Main". */
+function eatenAs(f){
+  if(MAIN.test(f.id))return "Main";
+  if(f.cat==="Beverages"||/milk$|^milk|laban_rayeb|ayran|kefir|yog_drink|juice|lassi|_tea$|sobia|tamr_|erk_soos|sahlab|cinnamon_drink|fenugreek|kharroub/.test(f.id)&&!/coconut_milk|condensed|evaporated|powder|chocolate_milk/.test(f.id))return "Drink";
+  if(f.cat==="Fruits"||f.cat==="Sweets"||SWEET.test(f.id))return "Snack";
+  if(MORNING.test(f.id))return "Breakfast";
+  if(f.cat==="Dairy"||f.cat==="Fats"&&NUT.test(f.id)||/seeds|peanut|sesame|flax|chia|nuts|pecans|macadamia|trail_mix|^coconut$|soy_yogurt/.test(f.id))return "Snack";
+  return "Main";}
+var LEAN=["chicken_breast_ck","tilapia_ck","egg_white_ck","tuna_water","tofu_firm","lentils","chickpea"],CALM=["greek_yog_0","skyr","laban_rayeb","soy_yogurt","soy_milk","egg_boiled","lupini"];
+function plateFor(f){
+  var w=eatenAs(f),sv=(f.s||[]).filter(function(u){return u[1]>0;})[0],g=sv?sv[1]:100,r=roleOf(f)||(f.kcal>=60?"C":null);
+  /* Its usual serving, from half of one to two (a sweet or a drink: one). */
+  var st=stepOf(f,g,r||"C");
+  /* A big plate (half a chicken with its rice) can come as half a plate. */
+  if(f.kcal*st/(f.per||100)>300)st=Math.max(5,roundTo(st/4,5));
+  var once=w==="Drink"||f.cat==="Sweets"||SWEET.test(f.id)||f.cat==="Condiments",
+    lo=Math.max(st,roundTo(g/2,st)),me=!r||once?FX("X",[f.id],Math.round(g)):S(r,[f.id],lo,Math.max(lo,roundTo(g*2,st)),st),s;
+  if(w==="Drink"||w==="Snack")s=[me].concat(roleOf(f)==="P"?[]:[S("P",CALM,0,300,50)],r==="C"&&!once||f.cat==="Fruits"?[]:[S("C",["banana","oats","apple","rice_cake"],0,150,10)],r==="F"?[]:[S("F",["almonds","walnuts","pumpkin_seeds"],0,30,5)]);
+  else if(w==="Breakfast")s=[me].concat(r==="P"?[]:[S("P",["egg_boiled","egg_white_ck","greek_yog_0","tofu_firm","lupini"],0,250,50)],r==="C"?[]:[S("C",BREAD.concat(["oats"]),0,180,15)],[FX("V",["cucumber","tomato"],100)],r==="F"?[]:[S("F",["olive_oil","avocado"],0,40,5)]);
+  else{
+    if(!r&&!once)me=FX("V",[f.id],g<40?Math.round(g):Math.max(80,Math.round(g)));
+    s=[me].concat(r==="P"?[]:[S("P",LEAN,0,300,20)],r==="C"&&!once?[]:[S("C",RICE.concat(["potato_baked","quinoa_ck"]),0,300,25)],f.cat==="Vegetables"&&!r?[]:[FX("V",SALAD,100)],r==="F"?[]:[S("F",["olive_oil","tahina","avocado"],0,30,5)]);}
+  return {k:"like:"+f.id,cu:"any",at:w,like:f.id,s:s};}
+
 /* When nothing above fits (a vegan who also avoids gluten, say), a plain plate
    from whatever is left: a protein, a carb, vegetables. */
 var ANYP=["chicken_breast_ck","tilapia_ck","egg_boiled","greek_yog_0","tofu_firm","tempeh","lentils","chickpea","edamame","lupini","beef_lean_ck"];
@@ -235,8 +276,12 @@ function food(id){
 
 function roundTo(g,step){return Math.round(g/step)*step;}
 /* The food a slot uses: the first one that fits, after a rotation by seed. */
-function pick(slot,pref,seed){
-  var ok=slot.ids.map(food).filter(function(f){return f&&allowed(f,pref);});
+function pick(slot,pref,seed,taken){
+  var ok=slot.ids.map(food).filter(function(f){return f&&allowed(f,pref)&&!(taken&&taken[f.id]);});
+  /* A food said to be liked comes once a day (26 Dec: "eggs" put twelve in one); one the log
+     shows they eat again and again may come again. */
+  var log=(pref.habits&&pref.habits.eaten)||{},rest=ok.filter(function(f){return !(pref.done&&pref.done[f.id]&&!(log[f.id]>0)&&(pref.mine_eaten||{})[f.id]>0);});
+  if(rest.length)ok=rest;
   /* What they eat, when the slot has it: the most logged first, "another version"
      moving on to the next of theirs. */
   var eaten=pref.mine_eaten||(pref.habits&&pref.habits.eaten)||{};
@@ -279,9 +324,12 @@ function usualPlate(u,pref){
 /* Solve one plate for one meal's macros. Returns items, or null if a slot the
    plate cannot do without has nothing that fits. */
 function solve(plate,target,pref,seed){
-  var it=[];
+  var it=[],taken={};
   for(var i=0;i<plate.s.length;i++){
-    var sl=plate.s[i],f=pick(sl,pref,seed);
+    /* Never the same food twice in one meal. */
+    var sl=plate.s[i],f=pick(sl,pref,seed,taken);
+    if(!f&&i&&sl.ids.some(function(id){return taken[id];}))continue;
+    if(f)taken[f.id]=1;
     if(!f){if(sl.g!=null||sl.min>0)return null;continue;}
     it.push({sl:sl,f:f,g:sl.g!=null?sl.g:sl.min});}
   var KEY={P:"p",C:"c",F:"f"};
@@ -331,12 +379,18 @@ function buildMealPlan(targets,pref){
   /* Protein powder in the house is used: a shake for one of the day's snacks (3.88: the
      answer only ever took it out). */
   if(pref.powder&&shape.some(function(x){return x[0]==="Snack";}))likes.whey=1;
-  var brings=function(pl){var c=0;pl.s.forEach(function(sl){if(sl.ids.some(function(id){return likes[id]&&!(id==="whey"&&pl.k!=="shake")&&!pref.done[id]&&allowed(food(id),pref);}))c++;});return c;};
+  /* A slot that is always filled counts whole; an optional one can come out empty. */
+  var brings=function(pl){var c=0;pl.s.forEach(function(sl){if(sl.ids.some(function(id){return likes[id]&&!(id==="whey"&&pl.k!=="shake")&&!pref.done[id]&&allowed(food(id),pref);}))c+=sl.g!=null||sl.min>0?1:0.4;});return c;};
+  /* The liked foods no plate holds, each with its own plate, tried first where they belong; a
+     day with no snack has them at breakfast. Another version starts further down the list. */
+  var extra=turn((pref.likes||[]).filter(function(id){return !isPlated(id,shape);}).map(food).filter(function(f){return likeable(f)&&allowed(f,pref);}).map(plateFor),v),
+    hasSnack=shape.some(function(x){return x[0]==="Snack";});
+  var forMeal=function(kind){return extra.filter(function(p){return p.at===kind||(p.at==="Drink"||p.at==="Snack")&&(kind==="Snack"||kind==="Breakfast"&&(p.at==="Drink"||!hasSnack));});};
   shape.forEach(function(sh,i){
     var kind=sh[0],share=sh[1];
     /* Protein is spread more evenly than energy: half by the meal's share, half equally. */
     var tg={kcal:targets.kcal*share,p:targets.p*(share+1/n)/2,c:targets.c*share,f:targets.f*share};
-    var plates=ordered(PLATES[kind],pref.style,v+i);
+    var plates=forMeal(kind).concat(ordered(PLATES[kind],pref.style,v+i));
     if(Object.keys(likes).length)plates=plates.map(function(pl,ix){return {pl:pl,ix:ix,b:used[pl.k]?-1:brings(pl)};}).sort(function(a,b){return b.b-a.b||a.ix-b.ix;}).map(function(x){return x.pl;});
     var meal=null,usual=null;
     /* Their own meal for this kind first, the one usually eaten at this meal before
@@ -536,4 +590,4 @@ function similarFoods(it,pref,n){
     res.push({food:out[i].food,grams:out[i].grams,item:itemOf({f:out[i].food,g:out[i].grams})});}
   return res;}
 
-export {AVOID_OPTS, allowed, buildMealPlan, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+export {AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};

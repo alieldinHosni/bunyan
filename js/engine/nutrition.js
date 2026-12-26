@@ -378,7 +378,7 @@ var AR_NAME={tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",sea
   salmon_ck:"سمك سلمون مشوي",cod:"سمك قد",cod_ck:"سمك قد مشوي",shrimp:"جمبري",shrimp_ck:"جمبري مطبوخ",chicken_breast:"صدر دجاج",
   beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج",
   chicken_thigh:"فخذ دجاج",chicken_thigh_ck:"فخذ دجاج مطبوخ",chicken_drumstick:"دبوس دجاج",chicken_whole_roast:"دجاجة مشوية",
-  milk:"حليب",cottage:"جبن قريش",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
+  milk:"حليب كامل الدسم",cottage:"جبن قريش",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
   pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور البطيخ",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
   cabbage_red:"ملفوف أحمر",chili:"فلفل حار",water:"ماء",ginger:"زنجبيل",breakfast_plate:"فطور تقليدي",
   baladi:"خبز بلدي",brown_toast:"خبز أسمر",baladi_bran:"خبز أسمر",fino:"خبز فينو",baguette:"خبز فرنسي",shami_bread:"خبز شامي",

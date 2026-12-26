@@ -2937,9 +2937,17 @@ details[open]:not([data-shut])>summary .as-chev{transform:rotate(90deg)}
 .aslk-r[hidden],.aslk[hidden],.aslk-none[hidden]{display:none}
 .asrow>.fpic.aslk-pic,.asrow>.fpic.as-kpic{flex:0 0 auto;width:36px;height:36px;min-width:0}
 .asrow>.fpic.as-kpic{width:40px;height:40px}
-.aslk.lq .aslk-more summary{display:none}
-.aslk .aslist:not(:has(.aslk-r:not([hidden]))){display:none}
 .aslk-r>span:not(.fpic){flex:1;min-width:0;text-align:start}
+/* Every food, by group: a row that opens in place. */
+.aslk-c{gap:var(--s3)}
+.aslk-c>span:not(.fpic){flex:1;min-width:0;text-align:start}
+.aslk-c .aslk-n{margin:0}
+.aslk-c>bdi{font-size:13px;color:var(--dim)}
+.aslk-cv{display:grid;flex:none;color:var(--dim)}
+.aslk-cv .gl{width:18px;height:18px}
+.aslk-c[aria-expanded="true"] .aslk-cv{transform:scaleY(-1)}
+.aslk-i .gl{width:16px;height:16px}
+.aslk .aslk-in{margin:0 0 var(--s2)}
 .aslk-more summary{list-style:none;cursor:pointer;padding:var(--s3) var(--s1);font-size:13px;font-weight:700;color:var(--accentHi)}
 .aslk-more summary::-webkit-details-marker{display:none}
 /* Lifts you won't do (3.87): the same search over the exercises. */
