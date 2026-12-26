@@ -641,8 +641,8 @@ function oplCard(){
   return h;}
 /* All / Upper / Lower, the frame's filter (drawn beside the range by vProgress). */
 function halfSeg(){
-  return seg({items:[["all",t("All"),t("Whole body")],["upper",t("Upper"),t("Upper body")],
-    ["lower",t("Lower"),t("Lower body")]],value:V.phalf||"all",attr:"phalf",
+  return seg({items:[["all",t("All"),t("Whole body"),SEGI.all],["upper",t("Upper"),t("Upper body"),SEGI.upper],
+    ["lower",t("Lower"),t("Lower body"),SEGI.lower]],value:V.phalf||"all",attr:"phalf",row:true,
     cls:"pghalf",label:t("Body part"),key:"pghalf"});}
 /* A lift's figure for the range: its estimated max, or its best reps where it moves the
    body unloaded. {now, unit, pct or reps change, series} */

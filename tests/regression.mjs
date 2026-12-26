@@ -8584,7 +8584,9 @@ await test("Targets: one card says the target; Edit opens it as fields and Cance
   await page.tap('[data-ptab="habits"]');await pause(page,800);
   eq(await page.evaluate(()=>[...document.querySelectorAll('#app .pglbl h2')].some(h=>h.textContent==="How you have been eating")),true,"Progress, Habits: how you have been eating");
   await page.tap('[data-ptab="body"]');await pause(page,800);
-  eq(await page.evaluate(()=>[...document.querySelectorAll('#app .pglbl h2')].some(h=>h.textContent==="Is it working?")),true,"Progress, Body: is it working");
+  eq(!!(await page.$('#app .pghero .pgbig')),true,"Progress, Body: the weight");
+  await page.tap('[data-ptab="overview"]');await pause(page,800);
+  eq(await page.evaluate(()=>!!document.querySelector('#app .pghero :is(.pgchip,.pgroad)')),true,"Progress, Overview: is it working, or what is still needed to say");
 });
 await test("Plan tabs: the highlight over the tabs follows the finger while the page is dragged, and settles on the tab it lands on",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
@@ -8685,8 +8687,8 @@ await test("Progress: the controls carry icons, the halves are a figure with the
   for(const tb of ["overview","body","habits"]){await page.tap('[data-ptab="'+tb+'"]');await pause(page,300);eq(await at(),sAt,tb+": the views and the range where they were");}
   await page.tap('[data-ptab="strength"]');await pause(page,300);
   const low=await page.evaluate(()=>{const a=document.querySelector(".pgtabs2").getBoundingClientRect(),h=document.querySelector(".psec .pghalf").getBoundingClientRect();
-    return [h.bottom-a.top<innerHeight/4,document.querySelectorAll(".pghalf .seg-l").length];});
-  eq(low,[true,0],"the halves just under the range, the figure alone");
+    return [h.bottom-a.top<innerHeight/2,document.querySelectorAll(".pghalf .seg-l").length];});
+  eq(low,[true,3],"the halves under the lifts' figure, each with its word (4.22)");
   const keep=await page.$('.pghalf');await page.tap('[data-phalf="lower"]');await pause(page);
   eq(await page.$eval('[data-phalf="lower"]',e=>e.getAttribute("aria-pressed")),"true","Lower chosen");
   eq(await keep.evaluate(e=>e.isConnected),true,"the control is kept, not rebuilt");
