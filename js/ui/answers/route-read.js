@@ -252,7 +252,7 @@ var SMART_MS=90000;
 var FOLLOW=30*60000;
 function lastExchange(){var c=chatShown(),m=c[c.length-1];return m&&num(m.at)>Date.now()-FOLLOW?m:null;}
 var YES=/^(yes|yeah|yep|yup|sure|ok|okay|do it|go ahead|please do|add it|log it|save it|swap it|remove it|ايوه|اه|ايوا|تمام|ماشي|اوك|نعم|ضيفه|سجله|احفظه|بدله|شيله)( |$)/;
-var NO=/^((?:delete|remove|scratch|drop|undo) (?:that|it|this|that last one|the last one)|never ?mind|امسحها|شيلها|no|nope|not now|dont|don t|cancel|لا|لأ|مش دلوقتي|بلاش|خلاص)( |$)/;
+var NO=/^((?:delete|remove|scratch|drop) (?:that|it|this|that last one|the last one)|never ?mind|امسحها|شيلها|no|nope|not now|dont|don t|cancel|لا|لأ|مش دلوقتي|بلاش|خلاص)( |$)/;
 var MORE=/^(and|also|plus|what about|how about|و|كمان|وكمان)( |$)/;
 /* When the knowledge base answers instead: a question no answer here is for; one the
    matched answer is only loosely about (one word of it, as "sleep" is to soreness);

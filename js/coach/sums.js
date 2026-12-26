@@ -33,7 +33,7 @@ function sumOf(text,now){
   if(/^ (?:the )?(?:date|day) (?:tomorrow|tmrw|tmr)|^ what day is (?:tomorrow|tmrw)|^ بكره (?:كام في الشهر|يوم ايه|ايه في الايام)/.test(g)||/^ (?:whats|what is) (?:the )?date (?:tomorrow|tmrw)/.test(f))return {k:"date",d:iso(plus(now,1)),at:1};
   if((m=/^ (?:what day is|what day of the week is|يوم) (?:the )?(\d{1,2})(?:st|nd|rd|th)?(?: الجاي)?(?: (?:يطلع|يبقي|هيبقي) (?:ايه|يوم ايه)| of (?:the|this) month|) $/.exec(f))&&+m[1]>=1&&+m[1]<=31){
     a=new Date(now.getFullYear(),now.getMonth(),+m[1]);if(+m[1]<now.getDate())a=new Date(now.getFullYear(),now.getMonth()+1,+m[1]);if(a.getDate()===+m[1])return {k:"date",d:iso(a),at:2};}
-  if(/(?:how many days|days|how long|كام يوم|فاضل كام يوم|باقي كام يوم) .*(?:till|til|until|to|left|before|على|علي|ل)/.test(f)||/^ days (?:till|until|to) /.test(f)){
+  if(/(?:^| )(?:how many days|days|how long|كام يوم) (?:.* )?(?:till|til|until|to|left|before|على|علي|ل)/.test(f)||/^ days (?:till|until|to) /.test(f)){
     if(/new year|راس السنه|السنه الجديده/.test(f)){a=new Date(now.getFullYear()+1,0,1);return {k:"until",n:Math.round((a-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5),d:iso(a)};}
     for(var i=0;i<7;i++)if(new RegExp("(?:^| |ل|على |علي )(?:"+DAYS[i][1]+") ").test(f)){b=now.getDay()||7;a=(DAYS[i][0]-b+7)%7;return {k:"until",n:a,d:iso(plus(now,a)),wd:DAYS[i][0]};}
     if(/weekend|الويك ?اند|نهايه الاسبوع/.test(f)){a=(6-(now.getDay()||7)+7)%7;return {k:"until",n:a,d:iso(plus(now,a)),wd:6};}}

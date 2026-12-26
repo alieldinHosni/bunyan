@@ -64,7 +64,7 @@ ex_remove:["Take an exercise out",function(s){return s.ex?"remove "+s.ex:null;}]
 ex_how:["How to do an exercise",function(s){return s.ex?"how do i do "+s.ex:null;}],ex_suggest:["Exercises for a muscle",function(s){return s.mus?"exercises for "+s.mus:null;}],
 change_days:["Change my training days",function(s){return s.n>=1&&s.n<=7?"change my plan to "+s.n+" days a week":"@days";}],
 shorter:["Make my workouts shorter","make my workouts shorter"],
-harder:["Make it harder","this is too easy"],easier:["Make it easier","this is too hard"],deload:["Take a lighter week","i need a lighter week"],
+harder:["Make it harder","this is too easy"],easier:["Make it easier","this is too hard"],deload:["Take a lighter week",function(s,f){return /^(should|do|does|is|when|can|هل|المفروض|محتاج)/.test(f)?"do i need a lighter week":"i need a lighter week";}],
 goal_change:["Change my goal","@goal"],new_plan:["Build me a new plan","@plan"],
 food_swap:["Other foods with the same macros","@swap"],
 food_fix:["Fix something I logged","i logged the wrong food"],weigh_log:["Log my weight",function(s){return s.kg?"i weigh "+s.kg+" kg":"log my weight";}],

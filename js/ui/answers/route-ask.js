@@ -336,7 +336,7 @@ function aboutMe(q,R){
   var ex=R&&R.entities&&R.entities.exercise.length;
   if(!MEANT){var sm=simpleOf(q,g,log);if(sm&&sm.k==="idk")return {id:"focus"};if(sm&&!(last&&last.ag&&last.ag.s==="pick"&&sm.k==="number"))return {id:"simple",sm:sm};}
   if(last&&last.ag&&last.ag.s==="pick"&&!MEANT){var f0=/^(why|ليه)( |$)/.test(g)?followOf(g,log):null;return f0?{id:"follow",fo:f0}:null;}
-  var tk=talkOf(g);if(tk&&tk.k!=="fact")return {id:"talk",talk:tk};
+  var tk=talkOf(g);if(tk&&(S.active&&/^(easier|harder|heavy|shorter)$/.test(tk.k)||tk.k==="outside"&&isReady()))tk=null;if(tk&&tk.k!=="fact")return {id:"talk",talk:tk};
   if(commandOf(q,S.prefs.unit))return null;
   if(last&&last.rq){var an=answerOf(g,last.rq);if(an)return {id:"reply",rq:last.rq,an:an};}
   if(tk)return {id:"talk",talk:tk};
@@ -385,7 +385,7 @@ function refigure(q,last){
 var JOINED=0;
 function askRead(q,id,lang){
   if(!id&&S.onboarded&&!isSafety(q)&&!JOINED){
-    var c0=S.chat,lx=lastExchange(),as=refigure(q,lx)||(lx&&lx.ag&&/^(confirm|pick)$/.test(lx.ag.s)?"":plainer(q)),mp=null;
+    var c0=S.chat,lx=lastExchange(),as=refigure(q,lx)||(lx&&lx.ag&&/^(confirm|pick)$/.test(lx.ag.s)||commandOf(q,S.prefs.unit)&&!/^(steps|sleep)/i.test(q)?"":plainer(q)),mp=null;
     if(as){JOINED=1;try{mp=withLangOf(lang||(/[\u0600-\u06FF]/.test(q)?"ar":""),function(L){var fl=FORCEL;if(L)FORCEL=L;try{return askRead(as,null,L||lang);}finally{FORCEL=fl;}});}finally{JOINED=0;}
       if(mp&&mp.tap)return mp;
       if(mp&&!/^(unknown|clarify)$/.test(mp.id)){if(refigure(q,lx)&&lx.ag)lx.ag.s="declined";mp.qq=as;mp.q=text0(q);return mp;}S.chat=c0;}
@@ -393,7 +393,7 @@ function askRead(q,id,lang){
     var il=/^(?:in|can you say (?:it|that) in|say (?:it|that) in) (arabic|english)(?: please| pls)?$|^(بالعربي|بالانجليزي)$/i.exec(String(q).trim().replace(/[?؟.!]/g,""));
     if(il&&lx&&lx.q){var to=/arabic|عربي/i.test(il[1]||il[2])?"ar":"en",f2=FORCEL,m5=null;FORCEL=to;JOINED=1;try{if(lx.ag&&lx.ag.s==="confirm")lx.ag.s="declined";m5=askRead(String(lx.qq||lx.q),null,to);}finally{FORCEL=f2;JOINED=0;}if(m5&&!m5.tap){m5.qq=m5.q;m5.q=text0(q);return m5;}S.chat=c0;}
     /* Half a sentence that finishes the one before it ("move my workout" … "to sunday"; "I ate chicken" … "like 200 g"). */
-    if(lx&&!lx.id.match(/^(safety|scope)$/)&&/^(to|for|on|in|at|like|about|with|from|around|only|just|ل\S{2,}|في|بـ?|علي|حوالي|يوم) ?\S+( \S+){0,2}$/.test(normalize(String(q)).f)&&Date.now()-num(lx.at)<5*60000&&!/^for (?:how|what)/i.test(q)){
+    if(lx&&!lx.id.match(/^(safety|scope)$/)&&/^(to|for|on|in|at|like|about|with|from|around|only|just|في|علي|حوالي|يوم) \S+( \S+){0,2}$/.test(normalize(String(q)).f)&&Date.now()-num(lx.at)<5*60000&&!/^for (?:how|what)/i.test(q)){
       JOINED=1;var alone=null,both=null,was=lx.ag&&lx.ag.s;try{if(lx.ag)lx.ag.s="was";both=askRead(String(lx.qq||lx.q)+" "+normalize(String(q)).f.replace(/^(like|about|around|حوالي) /,""),null,lang);}catch(e){both=null;}finally{JOINED=0;if(lx.ag)lx.ag.s=was;}
       if(both&&!both.tap&&both.ag&&/^(confirm|pick)$/.test(both.ag.s)&&both.ag.act&&both.ag.act!=="exercise.create"){both.qq=both.q;both.q=text0(q);if(lx.ag&&/^(confirm|pick)$/.test(lx.ag.s))lx.ag.s="declined";return both;}
       S.chat=c0;}}
@@ -625,6 +625,7 @@ function answerAs(l,q,R,L){
   m.q=q;m.at=Date.now();m.mn=l;return m;}
 function meantBy(q,R,L){
   var g=mean(q);if(!g)return null;
+  if(isReady()&&(!g.sure||g.sure==="outside"))return null;
   if(g.sure)return answerAs(g.sure,q,R,L);
   if(!g.ask)return null;
   var ok=g.ask.filter(function(l){return !!answerAs(l,q,R,L);});if(!ok.length)return null;
@@ -649,10 +650,10 @@ function better(q,R,L,m,via){
   if(agrees(g.sure,m))return null;
   if(via==="cmd"&&/^faq:/.test(g.sure)||via==="fact"&&g.p<.95)return null;
   /* Subjects the reader was never taught keep their rule, unless it is all but certain. */
-  if(m.id==="facts")return null;
+  if(m.id==="facts"||m.id==="faq"&&/^(pre|post)-workout$/.test(m.faq||"")&&/before|after|قبل|بعد/.test(fold(q)))return null;
   /* A general answer never takes the place of something to do, and takes that of the person's own figures only when all but certain. */
-  if(/^(q|faq):/.test(g.sure)&&(ACTION_IDS.indexOf(m.id)>=0||m.ag&&/^(confirm|pick)$/.test(m.ag.s)||/^(weight|strong|plateau)$/.test(m.id)||g.p<.85&&/^(eat|rest|plateau|today|track|week|protein|calories|water|steps|record)$/.test(m.id)))return null;
-  if(OWNRULE.test(m.id)&&(g.p<.9||/^faq:/.test(g.sure)))return null;
+  if(/^(q|faq):/.test(g.sure)&&(/^(swap|crave|situation|missed|lighter|balance|sore|tired|lowday|tomorrow|goal|plan)$/.test(m.id)||ACTION_IDS.indexOf(m.id)>=0||m.ag&&/^(confirm|pick)$/.test(m.ag.s)||/^(weight|strong|plateau)$/.test(m.id)||/(^| )(my|today|now|tonight|بتاعي|النهارده|دلوقتي)( |$)/.test(fold(q))&&/^(eat|rest|today|track|week|protein|calories|water|steps)$/.test(m.id)||g.p<.85&&/^(eat|rest|plateau|today|track|week|protein|calories|water|steps|record)$/.test(m.id)))return null;
+  if(OWNRULE.test(m.id)&&(g.p<.9||/^(faq|q):/.test(g.sure)))return null;
   if(m.id==="record"&&R&&R.entities.exercise.length&&/^(week|month|track|own_|workouts)/.test(g.sure))return null;
   if(m.id==="steps"&&!/(^| )(my|average|log\w*|so far|week|متوسط|بمشي|خطواتي|مشيت)( |$)/.test(fold(q)))return null;
   if(/^remind|^فكرني/.test(fold(q)))return null;

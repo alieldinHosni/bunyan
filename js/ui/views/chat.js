@@ -32,6 +32,7 @@ var FAQNEXT={train:["today","weights","sore"],cardio:["steps","today","track"],m
   food:["eat","protein","calories"],body:["weight","track","goal"],habit:["today","track","missed"],app:["help","today","track"]};
 /* What to offer next, after each kind of answer. */
 var NEXT={
+  simple:["weights","protein","strong"],quick:["today","eat","track"],follow:["today","eat","track"],self:["track","weight","strong"],log:["track","week","strong"],
   plateau:["strong","weights","sore"],cando:["today","weights","track"],inbody:["weight","calories","goal"],twice:["today","sore","missed"],warmplan:["today","weights","sore"],loadlog:["weights","strong","today"],week:["track","strong","protein"],today:["weights","tomorrow","missed"],weights:["today","strong","balance"],eat:["rest","swap","protein"],
   track:["weight","strong","balance"],weight:["calories","eat","goal"],protein:["eat","calories","track"],
   calories:["protein","weight","goal"],sore:["today","missed","balance"],missed:["today","weights","track"],
