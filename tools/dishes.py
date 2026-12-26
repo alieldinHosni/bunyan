@@ -7,8 +7,8 @@ USDA_JSON: {fdcId: {d, t, "208","203","205","204","291"}} made from FoodData Cen
 SR Legacy and FNDDS downloads (fdc.nal.usda.gov/download-datasets). Each dish: every
 ingredient's figures for its raw weight, added up, less any fat left in the pan, over the
 weight of the dish as served. Water adds weight and nothing else. Calories are the
-app's own 4/4/9, so they agree with the macros beside them. Written into foods.json as
-"src":"est" and shown as Estimated. --write also makes docs/DISH-RECIPES.md."""
+app's own 4/4/9, so they agree with the macros beside them. Written into foods.json (those
+with no photo yet, tools/foods-waiting.json) as "src":"est" and shown as Estimated. --write also makes docs/DISH-RECIPES.md."""
 import json,os,re,sys
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ING={"flour":169761,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":169756,"ricesh":168931,"bulgur":170688,"pasta":168927,"couscous":169699,
@@ -50,13 +50,17 @@ def dishes(G):
         out.append(({"id":i,"n":n,"cat":cat,"per":100,"kcal":int(round(kcal)),**{a:rd(b) for a,b in v.items()},"s":s,"a":[ar]+[z for z in al.split(",") if z.lower()!=n.lower()],"src":"est"},parts,int(w),int(raw),holds,int(lost)))
     return out
 if __name__=="__main__":
-    G=json.load(open(sys.argv[1]));D=dishes(G);P=os.path.join(R,"foods.json");J=json.load(open(P,encoding="utf-8"))
-    J["foods"]=[f for f in J["foods"] if f.get("src")!="est"];have={f["id"] for f in J["foods"]}
+    G=json.load(open(sys.argv[1]));D=dishes(G);P=[os.path.join(R,x) for x in ("foods.json","tools/foods-waiting.json")];J=[json.load(open(p,encoding="utf-8")) for p in P]
+    have={f["id"] for j in J for f in j["foods"] if f.get("src")!="est"}
     for d in D:
         f=d[0];assert f["id"] not in have,f["id"]
         print(f'{f["n"]:42} {f["kcal"]:4} P{f["p"]} C{f["c"]} F{f["f"]} fib{f["fib"]}  yield {d[2]/d[3]:.2f}  {",".join(sorted(d[4]))}')
     if "--write" in sys.argv:
-        J["foods"]+=[d[0] for d in D];open(P,"w",encoding="utf-8").write(json.dumps(J,ensure_ascii=False,separators=(",",":")))
+        # A dish in the app stays in its place; one with no photo yet waits (tools/food-photos.py).
+        by={d[0]["id"]:d[0] for d in D}
+        for j in J:j["foods"]=[by.pop(f["id"],None) if f.get("src")=="est" else f for f in j["foods"]];j["foods"]=[f for f in j["foods"] if f]
+        J[1]["foods"]+=by.values()
+        for p,j in zip(P,J):open(p,"w",encoding="utf-8").write(json.dumps(j,ensure_ascii=False,separators=(",",":")))
         o=["# How the estimated dishes were worked out","","No official table has these dishes, so each was worked out from one usual home recipe: the USDA FoodData Central figures of every ingredient, for the weight below, added up and divided by the weight of the dish as served. Your cook's recipe will differ, mostly in its fat. The app marks them Estimated. Made by `tools/dishes.py` from `tools/dishes.txt`.",""]
         for f,parts,w,raw,h,lost in D:
             o+=[f'**{f["n"]}** ({f["a"][0]}), {w} g as served: '+"; ".join(f"{a.split(' (Includes')[0]} {g} g [{i}]" for a,g,i in parts)+(f"; {lost} g of fat left in the pan" if lost else "")+f'. Per 100 g: {f["kcal"]} kcal, protein {f["p"]}, carbs {f["c"]}, fat {f["f"]}.',""]

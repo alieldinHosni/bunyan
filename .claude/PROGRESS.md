@@ -1,4 +1,13 @@
-# BUNYAN 4.21 — 285 more foods — 26 December 2026
+# BUNYAN 4.21 — 214 more food photos, 63 new foods — 26 December 2026
+
+The owner: "See what's on Github now and have then live in the app until the others are made".
+ChatGPT's 214 new photos (#313 to `826a46d`: all of the list's section 1, 63 of section 2), each looked at: right food, raw or
+cooked as it should be, no brand. In the app: those photos, and the 63 new foods that have one,
+631 foods. The other 222 (the 99 estimated dishes among them) wait in
+`tools/foods-waiting.json`; `tools/food-photos.py DIR` puts new photos in and moves their foods
+to foods.json. An update no longer downloads pictures that have not changed (sw.js, no-cache in
+place of reload). The Home Screen test of Food failed just after midnight, when nothing is
+behind for the hour: it now runs in the evening. What was gone through for the 285 foods:
 
 The owner asked for more foods, Egyptian, Arab and from other kitchens. ChatGPT gave 93 with
 their sources (#313, docs/design/new-foods.json); each was checked here. 71 match USDA's own
@@ -11,8 +20,8 @@ thai had no peanuts. Then, the owner: "Yes and if there are other that would be 
 and the 99 dishes no table has (musakhan, butter chicken, negresco), each worked out from a usual
 recipe with USDA's ingredient figures (tools/dishes.txt, tools/dishes.py; docs/DISH-RECIPES.md
 shows every one). They are "src":"est": the app says Estimated and rounds their calories to ten.
-What they hold for allergies comes from their ingredients. 853 foods. Not to be published until
-the photos are in (owner, 26 Dec: "Wait for their photos").
+What they hold for allergies comes from their ingredients. 853 foods in all, each
+published once its photo is in (owner, 26 Dec: "Wait for their photos").
 
 # BUNYAN 4.20 — the list opens in one movement — 26 December 2026
 
