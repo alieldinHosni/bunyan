@@ -85,11 +85,17 @@ function training(add,p,ss,now,ws){
   /* ---- longer than they have ---- */
   var full=recent.filter(function(s){return num(s.activeMs)>0&&!s.past&&!(s.block&&s.block.light);}).slice(0,5),have=num(p.mins);
   if(have&&full.length>=4){var took=median(full.map(function(s){return num(s.activeMs)/6e4;})),pace=median(full.map(function(s){return num(s.activeMs)/6e4/reckoned(s);}));
+    /* The next of the assessment's own answers (30 to 90) that holds it. */
+    var room=Math.min(90,Math.ceil(took/15)*15);
     /* Only what this pace explains: a day made longer by hand is their choice. */
     if(took>have*1.15&&took-have>=8&&pace>=1.12&&pace>paceOf(p)*1.08)
       add({id:"overrun",area:"train",sev:2,title:fill(t("Your workouts take about {a} minutes"),{a:Math.round(took/5)*5}),
-        why:fill(t("You said you have {b}. I can fit the week to the time you really take: some lifts done in pairs, and the least important sets go first. Your main lifts stay."),{b:have}),
-        fix:{label:fill(t("Fit it into {b} minutes"),{b:have}),act:"pace",pace:Math.round(Math.min(1.6,pace)*100)/100},sig:[Math.round(pace*10),have]});}
+        why:fill(t("You said you have {b}. Either is fine: the week can fit that, or your plan can count on the time you really take."),{b:have}),
+        /* The time they take may be time they have: asked, not assumed. */
+        head:t("Which one is it?"),options:[
+          {id:"fit",say:fill(t("I only have {b} minutes"),{b:have}),give:t("Some lifts done in pairs, and the least important sets go first. Your main lifts stay.")},
+          {id:"more",say:fill(t("I can take up to {a} minutes"),{a:room}),give:t("Your plan stays as it is.")}],
+        fix:{label:fill(t("Fit it into {b} minutes"),{b:have}),act:"pace",mins:room,pace:Math.round(Math.min(1.6,pace)*100)/100},sig:[Math.round(pace*10),have]});}
   /* ---- the same weekday, again and again ---- */
   if(sp.schedule==="week"){
     var since=S.progSince&&S.progSince.id===S.activeProgram?S.progSince.date:"",by={},did={};lifts.forEach(function(s){did[s.date]=1;});

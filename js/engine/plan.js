@@ -8,7 +8,7 @@ import {buildWeek, candidates, paceOf, partCandidates, whyFor} from "./build.js"
 import {focusMuscles, focusParts, works} from "../data/parts.js";
 import {spreadWd} from "./schedule.js";
 import {usesFood} from "./feat.js";
-import {addProgram, makeProgram, S, saveDB} from "../state.js";
+import {addProgram, makeProgram, S, saveDB, split} from "../state.js";
 import {num, uid} from "../util.js";
 import {t} from "../i18n/dict.js";
 import {dayGoals, goalOf, GOALS, goalsOf, trainOf} from "../data/goals.js";

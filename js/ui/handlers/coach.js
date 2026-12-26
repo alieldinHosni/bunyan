@@ -227,6 +227,9 @@ function pcFix(id,opt){
   /* Workouts that run over: the pace they really take is kept (profile.pace), the week cut to it. */
   if(act==="pace"){var pt=split();if(!pt)return;
     var dT=JSON.parse(JSON.stringify(pt.days)),p0=S.profile.pace,bT=JSON.parse(JSON.stringify(S.coachBase||null));
+    if(opt==="more"){var m0=S.profile.mins,mt=JSON.parse(JSON.stringify(pt.meta||null));noteSetup();S.profile.mins=f.fix.mins;S.profile.pace=f.fix.pace;
+      if(pt.meta&&pt.meta.setup)pt.meta.setup.mins=f.fix.mins;saveDB();render();
+      toast(t("Your plan counts on {a} minutes now.").replace("{a}",f.fix.mins),function(){S.profile.mins=m0;if(mt)pt.meta=mt;else delete pt.meta;if(p0)S.profile.pace=p0;else delete S.profile.pace;saveDB();render();});return;}
     S.profile.pace=f.fix.pace;var cut=fitToTime(pt,S.profile);rebase("train");saveDB();render();
     toast((cut.sets?t("{n} sets fewer over the week.").replace("{n}",cut.sets):t("No sets had to go."))+(cut.paired?" "+t("Some lifts are done in pairs now."):""),
       function(){pt.days=dT;if(p0)S.profile.pace=p0;else delete S.profile.pace;if(bT)S.coachBase=bT;saveDB();render();});return;}

@@ -115,7 +115,7 @@ function workoutDrift(){
    where it stands now, from the log alone; it claims no more than that ("since then", never
    "because"). S.coachLog [{at, id, say, was:{…}, h}], the newest last, KEEP_LOG at most. */
 var KEEP_LOG=80,LOOK=14;
-function state(){return JSON.stringify([S.goals,(S.programs||[]).map(function(p){return [p.id,p.days];}),S.activeProgram,(S.deload||{}).until||"",(S.profile||{}).days||0,(S.profile||{}).goalEta||"",(S.profile||{}).goal,(S.profile||{}).level,(S.profile||{}).pace||0,(S.profile||{}).cardio||0]);}
+function state(){return JSON.stringify([S.goals,(S.programs||[]).map(function(p){return [p.id,p.days];}),S.activeProgram,(S.deload||{}).until||"",(S.profile||{}).days||0,(S.profile||{}).goalEta||"",(S.profile||{}).goal,(S.profile||{}).level,(S.profile||{}).pace||0,(S.profile||{}).mins||0,(S.profile||{}).cardio||0]);}
 function hash(x){var h=7;for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))%2147483647;return h;}
 function sinceDay(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 /* Kilograms a week over the weigh-ins between two days; null under four of them or ten days. */

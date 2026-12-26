@@ -8696,6 +8696,26 @@ await test("Targets: one card says the target; Edit opens it as fields and Cance
   await page.tap('[data-ptab="overview"]');await pause(page,800);
   eq(await page.evaluate(()=>!!document.querySelector('#app .pnl:first-child :is(.pgchip,.pgroad)')),true,"Progress, Overview: is it working, or what is still needed to say");
 });
+await test("the coach over time (4.32): a lift that keeps hurting is swapped from its card, Undo puts it back and takes it off the record; What the coach changed says what was done; workouts that run over ask which is right; an exercise says why it is there",async page=>{
+  await page.evaluate(async()=>{const ST=await import("/js/state.js"),P=await import("/js/engine/plan.js"),A=await import("/js/data/activities.js"),S=ST.S;
+    Object.assign(S.profile,{goal:"gain",level:"some",days:3,mins:45});S.gear=null;S.sessions=[];S.travel=null;P.buildPlan();
+    const D=n=>{const d=new Date();d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10);},days=ST.split().days;window.HURT=days[0].ex.find(e=>!A.isActivity(e.name)).name;S.progSince={id:S.activeProgram,date:D(60)};
+    for(let k=8;k>=0;k--){const d=days[k%days.length];S.sessions.unshift({id:"q"+k,date:D(1+k*2),dayId:d.id,dayName:d.name,activeMs:80*6e4,entries:d.ex.filter(e=>!A.isActivity(e.name)).map(e=>({name:e.name,rest:e.rest,pain:e.name===window.HURT&&k<6||undefined,sets:Array.from({length:e.sets},()=>({w:40,r:e.lo||8,rpe:8}))}))});}
+    ST.saveDB();const V=(await import("/js/ui/view.js")).V;V.tab="coach";(await import("/js/ui/render.js")).render();window.scrollTo(0,0);});
+  await pause(page,500);
+  const has=()=>page.evaluate(async()=>{const S=(await import("/js/state.js"));return [S.split().days.some(d=>d.ex.some(e=>e.name===window.HURT)),(S.S.skip||[]).indexOf(window.HURT)>=0,(S.S.coachLog||[]).length];});
+  await page.evaluate(()=>document.querySelector('[data-pcfix="pain"]').scrollIntoView({block:"center"}));
+  await page.tap('[data-pcfix="pain"]');await pause(page,400);eq(await has(),[false,true,1],"out of the plan, left out, written down");
+  await page.tap('.toast-undo');await pause(page,400);eq(await has(),[true,false,0],"Undo: all three back");
+  await page.evaluate(()=>document.querySelector('[data-pcfix="pain"]').click());await pause(page,400);
+  eq(await page.evaluate(()=>[...document.querySelectorAll('[data-pcfix="overrun"]')].map(b=>b.dataset.opt)),["fit","more"],"over their time: two answers");
+  await page.evaluate(()=>document.querySelector('[data-pcfix="overrun"][data-opt="more"]').click());await pause(page,400);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.profile.mins,S.profile.pace>1,(await import("/js/engine/solve.js")).setupChange()];}),[90,true,null],"the plan counts on it, and is not asked to be built again");
+  await page.evaluate(()=>document.querySelector('[data-sheet="coachlog"]').click());await pause(page,500);
+  eq(await page.evaluate(()=>document.querySelectorAll('#sheet .clog li').length),2,"both on the record, the newest first");
+  const why=await page.evaluate(async()=>{const P=await import("/js/engine/plan.js"),S=await import("/js/state.js");const n=S.split().days.flatMap(d=>d.ex).map(e=>e.name).find(n=>P.whyIn(n));(await import("/js/ui/view.js")).V.sd={name:n};(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});return !!n;});
+  await pause(page,500);eq([why,await page.evaluate(()=>(document.querySelector('.exd-why')||{}).textContent||"").then(x=>x.length>5)],[true,true],"why it is in the plan");
+});
 await test("Progress scrolled, then swiped (owner, 26 Dec: \"the app glitches and flashes\"): the next view comes in under the held tabs in the look it lands with, exactly where it lands; the tabs never move; My program too",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:59,topMax:59,bottom:34,bottomMax:34}});
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});

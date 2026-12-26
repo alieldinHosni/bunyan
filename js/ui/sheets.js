@@ -579,7 +579,7 @@ function vSheet(){
     +'<p>'+esc(t("Advice you set aside stays away until the numbers behind it change."))+'</p></div>';
   /* What the coach changed, the newest first, and what the log says since (engine/drift.js). */
   else if(V.sheet==="coachlog")b='<h2>'+esc(t("What the coach changed"))+'</h2><ol class="clog">'+coachLog().reverse().map(function(e){
-    return '<li><span class="clog-d">'+esc(pretty(e.at))+'</span><b>'+esc(e.say)+'</b>'+(e.did?'<p>'+esc(e.did)+'</p>':'')+'<p class="clog-o">'+esc(sinceSays(e))+'</p></li>';}).join("")+'</ol>';
+    return '<li><span class="clog-d">'+esc(pretty(e.at))+'</span><b><bdi>'+esc(e.say)+'</bdi></b>'+(e.did?'<p><bdi>'+esc(e.did)+'</bdi></p>':'')+'<p class="clog-o">'+esc(sinceSays(e))+'</p></li>';}).join("")+'</ol>';
   /* A food of the plan under review: amount, swap, remove (views/food.js vPlanFood). */
   else if(V.sheet==="pfood")b=vPlanFood();
   else if(V.sheet==="pimport")b=vImportSheet();
