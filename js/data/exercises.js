@@ -361,7 +361,8 @@ function onShot(im,ok){
   else if(im.classList.contains("exshot"))im.outerHTML=SHOTFALL;}
 function onImg(ev){
   var im=ev.target;
-  if(!im||im.tagName!=="IMG")return;
+  if(!im||im.tagName!=="IMG"||ev.shown)return;
+  ev.shown=true;
   if(!im.classList.contains("thumb")){onShot(im,ev.type==="load");return;}
   var ok=ev.type==="load",w=im.parentNode;
   IMG[im.getAttribute("src")]=ok?"ok":"x";
@@ -448,7 +449,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {onImg, HEART, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

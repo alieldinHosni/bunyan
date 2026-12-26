@@ -29,6 +29,7 @@ import {isReduced} from "./motion.js";
 import {gestureMs, PAGE, settle} from "./transit.js";
 import {tap} from "./view.js";
 import {peekArts} from "./art.js";
+import {onImg} from "../data/exercises.js";
 
 var H=null,st=null,lockUntil=0,swallowUntil=0;
 var EDGE=20,SLOP=10,RATIO=1.3;
@@ -203,6 +204,10 @@ function buildPeek(step,k,now){
   var w=document.createElement("div");w.id="app";w.className="stillcopy peek";w.setAttribute("aria-hidden","true");w.inert=true;
   var p=document.createElement("div");p.className=html.c||(k==="tab"?"tpeek":"psec");p.innerHTML=html.c?html.h:html;if(html.k)p.setAttribute("data-pswipe",html.k);
   p.querySelectorAll("[id]").forEach(function(e){e.removeAttribute("id");});
+  /* Built ahead it is off the page, where the page's own listener does not hear a picture
+     arrive: its grey stayed until the tab landed, then every row's picture came in at once
+     (owner, 26 Dec: "the app glitches, flashes"). */
+  w.addEventListener("load",onImg,true);w.addEventListener("error",onImg,true);
   /* Off the screen until the finger brings it, so a lazy picture would wait to load
      until it was already showing: asked for now. */
   /* Only for the copy a finger is about to bring in: built ahead while idle, after every

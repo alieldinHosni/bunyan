@@ -8606,6 +8606,20 @@ await test("Progress scrolled, then swiped (owner, 26 Dec: \"the app glitches an
   await pause(page,900);
   eq(await page.$eval("#app .psec",e=>e.className),pk,"My program comes in in its own look");
 });
+await test("Programs swiped to Exercises (owner, 26 Dec: two layouts of a page, the app flashes): the pictures come in with the page, not grey until it lands, and the button at the top right stays the same",async(page,env)=>{
+  const cdp=await env.ctx.newCDPSession(page);
+  await page.route(/exercises\/.*\.jpg|jsdelivr/,r=>r.fulfill({contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>'}));
+  await coach(page,"train","programs");await pause(page,1200);
+  const top=()=>page.$eval("#app:not(.stillcopy) .dhead-a",e=>e.outerHTML),was=await top();
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:340,y:560}]});
+  for(let i=1;i<=10;i++){await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:340-i*24,y:560}]});await page.waitForTimeout(16);}
+  await pause(page,900);
+  const r=await page.evaluate(()=>{const v=[...document.querySelectorAll(".stillcopy.peek .thumbwrap")].filter(e=>e.getBoundingClientRect().top<innerHeight);return [v.length,v.filter(e=>e.classList.contains("skel")).length];});
+  if(!r[0])throw new Error("no pictures to check");
+  eq(r[1],0,"none still grey under the finger");
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await pause(page,1100);
+  eq(await ev(page,"V.tplan"),"exercises","on Exercises");eq(await top(),was,"the same button");
+});
 await test("Plan tabs: the highlight over the tabs follows the finger while the page is dragged, and settles on the tab it lands on",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page);
   await coach(page,"train","program");
