@@ -3989,10 +3989,12 @@ await test("New foods (owner, 26 Dec: Egypt, Arab countries, other kitchens): fo
 await test("Food photos (owner, 25 Dec): a food with one shows it in Add food, on the plate and in its meal, before the food list is read too; the rest keep an icon; every photo is there and saved for offline",async page=>{
   const G=await page.evaluate(async()=>{const g=await import("/js/data/foodicons.js"),sw=await (await fetch("/sw.js")).text(),ids=(await (await fetch("/foods.json")).json()).foods.map(f=>f.id);
     const own=Object.keys(g.FOOD_PHOTOS),files=[...new Set(own.map(k=>g.FOOD_PHOTOS[k]))].flatMap(k=>["./img/food/"+k+"-s.webp","./img/food/"+k+"-l.webp"]);
-    return {n:own.length>=352,strange:own.filter(k=>!ids.includes(k)),uncached:files.filter(f=>!sw.includes('"'+f+'"')),gone:(await Promise.all(files.map(f=>fetch(f).then(r=>r.ok?"":f)))).filter(Boolean)};});
+    /* Every file, two dozen at a time: some 1,400 at once is more than the test server takes. */
+    const gone=[];for(let i=0;i<files.length;i+=24)gone.push(...(await Promise.all(files.slice(i,i+24).map(f=>fetch(f).then(r=>r.ok?"":f)))).filter(Boolean));
+    return {n:own.length>=352,strange:own.filter(k=>!ids.includes(k)),uncached:files.filter(f=>!sw.includes('"'+f+'"')),gone};});
   eq(G,{n:true,strange:[],uncached:[],gone:[]},"each photo is a food's, is there and is precached");
   await page.evaluate(async()=>{const st=await import("/js/state.js"),d=(await import("/js/util.js")).today(),it=(fid,n,k)=>({fid,n,label:"100 g",grams:100,kcal:k,p:9,c:9,f:9,src:"db"});
-    st.S.days[d]=Object.assign({},st.S.days[d],{meals:{Breakfast:{items:[it("egg","Eggs",140),it("pigeon","Pigeon",200)]}}});st.saveDB();
+    st.S.days[d]=Object.assign({},st.S.days[d],{meals:{Breakfast:{items:[it("egg","Eggs",140),it("no_photo","A food without a photo",200)]}}});st.saveDB();
     const V=(await import("/js/ui/view.js")).V;V.tab="food";(await import("/js/ui/render.js")).render();});await pause(page,400);
   await page.click("#app [data-meal=Breakfast]");await pause(page,500);
   eq(await page.$$eval("#app .fs-rows .fpic",a=>a.map(x=>x.querySelector("img")?x.querySelector("img").getAttribute("src"):"icon")),["img/food/egg-s.webp","icon"],"in the meal");

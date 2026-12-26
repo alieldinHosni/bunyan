@@ -2,7 +2,9 @@
 
 ChatGPT's 152 photos of the older foods (#313 to `cb6c56d`, section 5 of the list), each looked at against its food's
 name: right food, no brand, clean edges. The owner: "use them until the other is made". The 127 left keep their drawing
-and stay in docs/design/food-photo-list.md; `tools/food-photos.py DIR` puts the next ones in. Nothing else changed.
+and stay in docs/design/food-photo-list.md; `tools/food-photos.py DIR` puts the next ones in.
+- sw.js: a release's files (over 1,800 now) are fetched two dozen at a time, each tried twice. All at once, one refused
+  request failed the whole update; the photos test met exactly that on the small test server.
 
 # BUNYAN 4.41 — it learns the person — 26 December 2026
 

@@ -451,13 +451,20 @@ self.addEventListener("install", e => {
          just-released worker the previous release's files for a few minutes. Pictures are
          asked about instead (no-cache): one that has not changed is not downloaded again,
          and the foods' photos alone are several megabytes. */
-      .then(c => Promise.all(FILES.map(f => c.add(new Request(f, {cache: f.indexOf("./img/") ? "reload" : "no-cache"})).then(() => 0, () => 1))))
+      .then(async c => {
+        /* Two dozen at a time: some 2,000 asked for at once can have one refused by the
+           phone or the server, and a single miss fails an update (below). */
+        const todo = FILES.slice(), miss = [];
+        const one = f => c.add(new Request(f, {cache: f.indexOf("./img/") ? "reload" : "no-cache"}));
+        await Promise.all(Array.from({length: 24}, async () => { while (todo.length) { const f = todo.shift(); await one(f).catch(() => one(f)).catch(() => miss.push(f)); } }));
+        return miss;
+      })
       /* An update must be whole: a launch is served from this cache alone (appFetch), so
          a file missing from it would come from the network, perhaps from a later
          release, and the two would not fit (owner, 25 Nov: a blank screen after the
          intro). An update with a hole fails, and the release in use stays until the next
          try. A first install keeps what it got: something is better than nothing. */
-      .then(miss => { if (self.registration.active && miss.some(Boolean)) throw new Error("incomplete release"); })
+      .then(miss => { if (self.registration.active && miss.length) throw new Error("incomplete release"); })
       /* An update waits (owner, 21 Dec: "some pages flash when I open them, then when I
          close and reopen the app it works properly"): taking over at once, it served its
          files to the app still open on the old release, and the two did not fit until the
