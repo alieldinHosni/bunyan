@@ -8140,7 +8140,8 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 [dir=rtl] .calm :is(.pglbl h2,.pgcal-h h2,.tsec-h,.pgbig){letter-spacing:0}
 /* The large figure. */
 #app .calm[data-pswipe=ptab]{padding-top:var(--s4)}
-#app .calm>.pglbl:first-child{margin-top:calc(-1 * var(--s1));padding-top:0}
+.calm>.pglbl:first-child{min-height:0;padding-top:0}
+.calm>.pglbl:first-child h2{line-height:20px}
 #app .calm .pghero{margin:var(--s5) 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:center}
 #app .calm .pglbl+.pghero{margin-top:0}
 .calm .pghero .pgbig{margin:0;font-size:58px;line-height:62px;letter-spacing:-.025em;white-space:nowrap;color:var(--text)}
