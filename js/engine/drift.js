@@ -15,7 +15,7 @@
    goal's protein). The plan check turns it into a finding with "Put it back"; "Keep it
    as it is" takes the change as the plan. Pure apart from reading and writing S. */
 import {isActivity} from "../data/activities.js";
-import {goalOf} from "../data/goals.js";
+import {eatGoalOf, goalOf} from "../data/goals.js";
 import {exName} from "../i18n/exnames.js";
 import {t, tm} from "../i18n/dict.js";
 import {S, split} from "../state.js";
@@ -72,7 +72,7 @@ function foodDrift(){
   if(Math.abs(k1-k0)>=50)lines.push(fill(t("Calories: {a} → {b} kcal a day"),{a:k0,b:k1}));
   if(Math.abs(p1-p0)>=10)lines.push(fill(t("Protein: {a} → {b} g a day"),{a:p0,b:p1}));
   if(!lines.length)return null;
-  var goal=(S.profile||{}).goal,G=goalOf(goal),td=tdee(),fl=kcalFloor(),w=lastWeight()||num((S.profile||{}).weight);
+  var goal=(S.profile||{}).goal,G=goalOf(eatGoalOf(S.profile)),td=tdee(),fl=kcalFloor(),w=lastWeight()||num((S.profile||{}).weight);
   if(td){
     if(G.kcal<0&&k1>=td-100)hurt.push(fill(t("At {k} kcal you eat about what you burn ({m}): your weight will hold, not fall."),{k:k1,m:Math.round(td/10)*10}));
     else if(G.kcal>0&&k1<=td+100)hurt.push(fill(t("At {k} kcal there is no surplus over what you burn ({m}) to build on."),{k:k1,m:Math.round(td/10)*10}));

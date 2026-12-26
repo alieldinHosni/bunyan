@@ -2207,6 +2207,17 @@ await test("A planned food is not called branded (owner, 26 Dec: \"why is it say
     return [a,read()];});
   eq(words,["-EB-","-EB-"],"logged, then planned");
 });
+await test("A superset in Arabic (owner, 26 Dec: \"make sure the swiping works right\"): a swipe goes from A1 to A2 as in English, and the A1/A2 switch runs the way the swipe does",async page=>{
+  for(const lang of ["ar","en"]){
+    await page.evaluate(async lang=>{const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js");S.active=null;S.prefs.lang=lang;await (await import("/js/i18n/dict.js")).loadArabic();
+      Object.assign(S.profile,{mins:45,days:4,wd:[],level:"some",goal:"gain",goals2:[],health:[],conds:[],age:30,limits:[]});S.gear=null;const pl=P.buildPlan(),d=pl.days.find(d=>d.ex.some(e=>e.grp));
+      (await import("/js/ui/actions.js")).startDay(d.id);S.active.warm="done";const V=(await import("/js/ui/view.js")).V;V.logIdx=S.active.idx=S.active.entries.findIndex(e=>e.grp);(await import("/js/ui/render.js")).render();},lang);await pause(page,500);
+    const on=()=>page.evaluate(()=>{const b=[...document.querySelectorAll(".fw-pair button")],o=b.findIndex(x=>x.classList.contains("on"));return [b[o].textContent,b[0].getBoundingClientRect().left<b[1].getBoundingClientRect().left];});
+    eq(await on(),["A1",true],lang+": A1 first, at the left, as the strip above it");
+    await page.evaluate(async()=>{const el=document.querySelector("[data-exswipe]"),t=x=>new Touch({identifier:1,target:el,clientX:x,clientY:320}),f=(n,x)=>el.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==="touchend"?[]:[t(x)],changedTouches:[t(x)]}));
+      f("touchstart",300);for(let x=280;x>=80;x-=20){f("touchmove",x);await new Promise(r=>setTimeout(r,16));}f("touchend",80);});await pause(page,900);
+    eq(await on(),["A2",true],lang+": swiped left, A2");}
+});
 await test("Back returns to where you were on the screen before; a tab tap always opens at the top",async page=>{
   await tapTab(page,"progress");await pause(page);
   const y0=await page.evaluate(()=>{document.querySelector("[data-phist]").scrollIntoView({block:"center"});return Math.round(scrollY);});

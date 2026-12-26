@@ -21,6 +21,7 @@
      notes[] {id, text} what changed and why, by condition, for the screens
    }
    Pure apart from reading the profile passed in. */
+import {goalOf, noCut} from "../data/goals.js";
 import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 
 /* What the assessment offers, in this order. Pregnancy splits at 12 weeks: the book's
@@ -105,6 +106,7 @@ function lines(R,p){
   if(!R)return [];
   var out=[];
   if(R.noFloor)out.push(["No lying on your back or front: those lifts are swapped for seated, standing or incline ones.",{}]);
+  if(p&&noCut(p)&&goalOf(p.goal).kcal<0)out.push(["No calorie cut: your food target is what you burn in a day. Talk to your doctor before trying to lose weight.",{}]);
   if(R.noPlyo)out.push(["No jumps.",{}]);
   if(R.rir)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
   if(R.steady)out.push(["Breathe out on the effort and never hold your breath.",{}]);

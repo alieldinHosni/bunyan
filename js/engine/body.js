@@ -12,7 +12,7 @@
      body     the weigh-ins and measurements, oldest first: [{date, weight, waist, …}]
      energy   the maintenance the person chose to build their targets on, or null:
               {kcal, at} (js/engine/energy.js) */
-import {goalOf, proteinOf} from "../data/goals.js";
+import {eatGoalOf, goalOf, proteinOf} from "../data/goals.js";
 import {num, r1} from "../util.js";
 
 function daysBetween(a,b){
@@ -84,7 +84,7 @@ function targetKcalOf(profile,body,energy){
   var p=profile||{},fl=kcalFloorOf(p,body);
   if(fl==null)return null;
   var td=tdeeOf(p,body,energy);
-  return Math.max(fl,td+changeOf(p.goal,td));}
+  return Math.max(fl,td+changeOf(eatGoalOf(p),td));}
 /* Protein, g/day, from the g/kg the goals ask for, the highest of them (js/data/goals.js proteinOf). Above a BMI of 30 it is
    scaled from the weight at a BMI of 27, since protein needs follow lean mass, not
    total mass. */
@@ -97,7 +97,7 @@ function proteinFor(profile,kg){
    to a glass. Steps only where the goal leans on them. null when targetKcalOf is:
    the caller asks for what missingOf names. */
 function macroTargetsOf(profile,body,energy){
-  var pr=profile||{},G=goalOf(pr.goal),w=weightOf(pr,body),tk=targetKcalOf(pr,body,energy);
+  var pr=profile||{},G=goalOf(eatGoalOf(pr)),w=weightOf(pr,body),tk=targetKcalOf(pr,body,energy);
   if(tk==null)return null;
   var kc=Math.round(tk/10)*10,p=proteinFor(pr,w),f=Math.round(kc*(G.fat||0.28)/9);
   var out={kcal:kc,p:p,f:f,c:Math.max(50,Math.round((kc-p*4-f*9)/4))};

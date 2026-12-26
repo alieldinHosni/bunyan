@@ -55,4 +55,7 @@ export function run(T){
   S.profile.goal="strength";c=setupChange();t.ok("a new goal is noticed",c&&c.what.indexOf("goal")>=0,JSON.stringify(c));
   adaptWeek();t.ok("and the week is dosed for it",!setupChange()&&split().meta.goal==="strength");
   S.profile.mins=30;c=setupChange();t.ok("less time is noticed",c&&c.what.indexOf("mins")>=0);
+  adaptWeek();delete split().meta.setup.how;c=setupChange();
+  t.ok("a week built the old way: the new one is offered, as its own card",c&&c.what.join()==="method"&&checkPlansAll().some(function(f){return f.id==="setup"&&f.fix.act==="adapt"&&f.sev===2;}),JSON.stringify(c));
+  adaptWeek();t.ok("built again, it is not offered twice",setupChange()===null);
   var pr=split();delete pr.meta.setup;t.ok("a program with no record of its answers is left alone",setupChange()===null);}
