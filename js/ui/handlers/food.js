@@ -2,6 +2,7 @@
    Food: the day, its meals and water, adding food every way (search, scan, typing a
    meal, by hand), the meal plan and a plan brought in, saved meals and your own foods,
    and the targets. */
+import {foodCam} from "../newex.js";
 import {day} from "../../data/splits.js";
 import {addItems, macroKcal, macroTargets} from "../../engine/formulas.js";
 import {importName, mealName, mealSlots, mealStyle, newSlot, ownSlot, ownSlots, planOf, setStyle, slotOf} from "../../engine/meals.js";
@@ -83,6 +84,8 @@ function whereOf(D){
    servings ("2 × slice"), an amount in a unit ("330 ml"), or else its grams. */
 function pickFor(food,it){
   var lb=String(it.label||""),sv=servs(food),m=/^(\d+(?:\.\d+)?) × (.+)$/.exec(lb);
+  /* As typed when it was made: "1 plate". */
+  for(var s0=0;s0<sv.length;s0++)if(sv[s0][0]===lb)return {food:food,si:s0,n:1,u:null,amt:null};
   if(m){for(var si=0;si<sv.length;si++)if(sv[si][0]===m[2])return {food:food,si:si,n:+m[1],u:null,amt:null};}
   var mu=/^(\d+(?:\.\d+)?) (.+)$/.exec(lb);
   if(mu)for(var uk in UNIT_STEP)if(unitLabel(uk,+mu[1])===mu[2]&&(uk!=="g"||true))return {food:food,si:0,n:1,u:uk,amt:+mu[1]};
@@ -357,7 +360,9 @@ function register(){
       var bc9=normBarcode((V.sd&&V.sd.bc)||"");
       /* The serving the user named becomes the food's own serving, so the next time
          it is logged from Custom it reads "1 × 1 bowl", not "1 × 1 serving". */
-      S.myFoods.push({id:"my_"+uid(),n:nm9,cat:"My Foods",per:100,
+      /* What is logged now is that food, so it shows its photo and its amount can change by servings. */
+      item9.fid="my_"+uid();item9.grams=100;
+      S.myFoods.push({id:item9.fid,n:nm9,ph:(V.sd&&V.sd.ph)||undefined,cat:"My Foods",per:100,
         kcal:k9,p:p9,c:c9,f:f9b,fib:0,s:[[sv9,100]],a:[],src:"you",
         bc:bc9||undefined});}
     var mm9=(V.sd&&V.sd.meal)||mealNow();
@@ -526,6 +531,7 @@ function register(){
       openSheet("addfood",{meal:mealNow(),into:sa});});
     return;});
   key("myfood",function(D){openSheet("myfood",{id:D.myfood});return;});
+  key("fdphx",function(){if(!V.sd)return;V.sd.ph=null;var cam=document.querySelector("#sheet .fdcam");if(cam)cam.innerHTML=foodCam(null);return;});
   key("savemyfoodx",function(D){
     var nmX=val("mf_n").trim();if(!nmX){toast(t("Give it a name first."));return;}
     var fx=D.savemyfoodx==="new"?null:(S.myFoods||[]).filter(function(x){return x.id===D.savemyfoodx;})[0];
@@ -533,7 +539,8 @@ function register(){
     var rec={n:nmX,p:Math.max(0,r1(num(val("mf_p")))),c:Math.max(0,r1(num(val("mf_c")))),f:Math.max(0,r1(num(val("mf_f"))))};
     /* Blank calories are worked out from the macros, as manual entry does. */
     rec.kcal=String(val("mf_k")).trim()===""?macroKcal(rec.p,rec.c,rec.f):Math.max(0,Math.round(num(val("mf_k"))));
-    if(fx){Object.assign(fx,rec);fx.s=[[svX,100]];}
+    var phX=V.sd&&V.sd.ph;if(phX)rec.ph=phX;
+    if(fx){Object.assign(fx,rec);if(phX===null)delete fx.ph;fx.s=[[svX,100]];}
     else S.myFoods.push(Object.assign({id:"my_"+uid(),cat:"My Foods",per:100,fib:0,s:[[svX,100]],a:[],src:"you"},rec));
     saveDB();closeSheet();render();toast(nmX+" "+t("saved."));return;});
   key("usesug",function(){

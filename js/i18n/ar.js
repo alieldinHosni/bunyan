@@ -3484,7 +3484,6 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "Why?": "لماذا؟",
 "Log your weight to get your target.": "سجّل وزنك لتحصل على هدفك.",
 "Add your age, height and weight to get your target.": "أضف عمرك وطولك ووزنك لتحصل على هدفك.",
-"Nothing saved yet.": "لا شيء محفوظ بعد.",
 "No weigh-ins yet.": "لا أوزان بعد.",
 "Star an exercise to keep it here.": "ضع نجمة على تمرين ليظهر هنا.",
 "Estimated from your profile.": "مقدَّرة من بياناتك.",
@@ -4114,6 +4113,7 @@ Object.assign(AR,{
 "Loads one muscle steadily after the big lifts.": "يحمّل عضلة واحدة بثبات بعد التمارين الكبيرة.",
 "You have the experience for it, and it can grow heavier for years.": "لديك الخبرة له، ويمكن زيادة وزنه لسنوات.",
 "You have done it before, so your numbers carry on.": "أديته من قبل، فتستمر أرقامك فيه."});
+AR["No room for more food photos. Remove one first."]="لا توجد مساحة لصور أطعمة أخرى. احذف صورة أولًا.";
 /* Coaching cues (js/knowledge/cues.js AR) join the dictionary; the app's own strings win on a clash. */
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */

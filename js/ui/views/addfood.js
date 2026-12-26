@@ -12,6 +12,7 @@ import {dish, fi, goBtn, macros} from "../plate.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {empty} from "../../data/exercises.js";
 import {foodPic, foodPhoto} from "../../data/foodicons.js";
+import {camBtn, foodName1} from "../newex.js";
 import {frequentFoods} from "../../engine/formulas.js";
 import {density, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, unitGrams, unitKey,
         unitLabel, UNIT_STEP, unitsFor, foodName} from "../../engine/nutrition.js";
@@ -200,7 +201,9 @@ function vDetail(){
   /* Opened again from a list to change the amount: no way back to a search it did not
      come from, and the button updates instead of adding. */
   var ed=p.edit,w=ed&&ed.k==="day"?ed:null,h='<div class="fs fs-amt">'+(ed?afHead("",{sub:'<span class="afsub"><b>'+esc(w?mealName(w.id):t("Change the amount"))+'</b></span>'}):afHead("",{back:'data-fback="1"'}));
-  h+='<div class="fs-plate" data-k="plate">'+(foodPhoto(f)?dish(n,{ring:1}):dish(n,{hole:1}))+'<span class="fs-fp">'+foodPic(f,"",true)+'</span></div>'
+  h+='<div class="fs-plate" data-k="plate">'+(foodPhoto(f)?dish(n,{ring:1}):dish(n,{hole:1}))+'<span class="fs-fp">'+foodPic(f,"",true)+'</span>'
+     /* Their own food: its photo is theirs to add or change. The app's foods have no such button. */
+     +((S.myFoods||[]).some(function(x){return x.id===f.id;})?'<span class="fs-cam">'+camBtn("fd_ph","",f.id)+'</span>':'')+'</div>'
    +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2><p class="fs-fk"><b class="num" dir="ltr">'+about(f,n.kcal)+'</b> '+esc(t("kcal"))+(f.src==="est"?' · '+esc(t("Estimated from a usual recipe")):'')+'</p>';
   /* The amount, large; under it what it is counted in, one chooser for the food's own
      servings, weights, and volumes where the food has a density. */
@@ -385,7 +388,7 @@ function vManual(){
   if(mf.bc)h+='<p class="afnote">'+esc(t("Barcode"))+' <span class="num">'+esc(mf.bc)+'</span> — '
     +esc(t("saving this to your foods will make it scan offline next time."))+'</p>';
   h+='<label class="aflbl" for="mf_n">'+esc(t("Food name"))+'</label>'
-   +'<input id="mf_n" class="affield" placeholder="'+esc(t("Food name"))+'" value="'+esc(mf.name||"")+'">'
+   +foodName1(mf.ph,mf.name)
    +'<label class="aflbl" for="mf_s">'+esc(t("Serving size"))+'</label>'
    +'<input id="mf_s" class="affield" placeholder="'+esc(t("1 serving"))+'" value="'+esc(mf.s||"")+'">'
    +'<div class="aflbl">'+esc(t("Macronutrients"))+'</div>'

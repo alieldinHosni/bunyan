@@ -87,6 +87,7 @@
 <link rel="modulepreload" href="./js/ui/views/warmup.js">
 <link rel="modulepreload" href="./js/data/activities.js">
 <link rel="modulepreload" href="./js/ui/timer.js">
+<link rel="modulepreload" href="./js/ui/newex.js">
 <link rel="modulepreload" href="./js/engine/meals.js">
 <link rel="modulepreload" href="./js/engine/nutrition.js">
 <link rel="modulepreload" href="./js/engine/planparse.js">
@@ -204,7 +205,6 @@
 <link rel="modulepreload" href="./js/coach/volume.js">
 <link rel="modulepreload" href="./js/coach/autoreg.js">
 <link rel="modulepreload" href="./js/ui/settings.js">
-<link rel="modulepreload" href="./js/ui/newex.js">
 <link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/coach/energy.js">
 <link rel="modulepreload" href="./js/knowledge/cardio.js">
@@ -5038,6 +5038,14 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .nwx-top .nwx-name{flex:1;min-width:0}
 .nwx-cam{position:relative;flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r3);background:var(--raised);color:var(--text);overflow:hidden}
 .nwx-cam .gl{width:22px;height:22px}
+/* A food of their own: the camera beside its name, and on its plate. */
+.fdname{flex-wrap:wrap;gap:0 var(--s3)}
+.fdname .affield{flex:1;min-width:0;margin:0}
+.fdcam{display:contents}
+.dhead:has(.bcreate)+.tsec{margin-top:var(--s4)}
+.fdcam .nwx-phx{flex:1 0 100%;margin:0;text-align:end}
+.fs-cam{position:absolute;bottom:0;inset-inline-end:50%;margin-inline-end:calc(var(--fs-p) * -.5)}
+.fs-cam .nwx-cam{width:44px;height:44px;border-radius:50%;border:1px solid var(--border);background:var(--card)}
 .nwx-cam img{width:100%;height:100%;object-fit:cover}
 .nwx-cam input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0}
 .nwx-phx{display:block;margin-inline-start:auto;min-height:44px;padding:0;border:0;background:none;color:var(--sub);font-size:13px;font-weight:600}

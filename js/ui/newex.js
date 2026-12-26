@@ -37,6 +37,12 @@ function chips(a){return a.map(function(c){
 function camBtn(id,ph,name){
   return '<label class="nwx-cam'+(ph?' has':'')+'">'+(ph?'<img src="'+esc(ph)+'" alt="">':glyph("camera"))
    +'<input type="file" accept="image/*" id="'+id+'" class="pgfile"'+(name?' data-ex="'+esc(name)+'"':'')+' aria-label="'+esc(t(ph?"Change the photo":"Add a photo"))+'"></label>';}
+/* The same camera for a food of their own: in the form beside its name, with a way to take the
+   photo out, and on the food's page (id fd_ph; data-ex says which food, empty in a form). */
+function foodCam(ph){return camBtn("fd_ph",ph)+(ph?'<button class="nwx-phx" data-fdphx="1">'+esc(t("Remove the photo"))+'</button>':'');}
+function foodName1(ph,val){
+  return '<div class="nwx-top fdname"><input id="mf_n" class="affield" value="'+esc(val||"")+'" placeholder="'+esc(t("Food name"))+'" autocomplete="off">'
+   +'<span class="fdcam">'+foodCam(ph)+'</span></div>';}
 function vNewEx(){
   var d=V.sd||{},ok=!!(String(d.n||"").trim()&&d.m);
   var h='<div class="nwx"><h2>'+esc(t("New exercise"))+'</h2>'
@@ -71,4 +77,4 @@ function vNewEx(){
   h+='</div>'+hb('<button class="btn" id="nxSave" data-nxsave="1"'+(ok?'':' disabled')+'>'+esc(t("Add to my library"))+'</button>');
   return h;}
 
-export {camBtn, vNewEx};
+export {camBtn, foodCam, foodName1, vNewEx};

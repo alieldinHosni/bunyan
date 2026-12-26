@@ -1,7 +1,7 @@
 /* Bunyan — sheets
    Every bottom sheet, dispatched by vSheet(). */
 import {exBar, muscleRail} from "./exfilters.js";
-import {camBtn, vNewEx} from "./newex.js";
+import {camBtn, foodName1, vNewEx} from "./newex.js";
 import {vCoverPick, vGen, vNewProg} from "./gen.js";
 import {vCardio} from "./cardioplan.js";
 import {sessRow, vSess, vSessMenu} from "./daylog.js";
@@ -1160,7 +1160,7 @@ function vSheet(){
     var mv=mfx||{n:"",kcal:"",p:"",c:"",f:"",s:[[""]]};
     b=afHead(t(mfx?"Edit food":"New food"),{sub:'<span class="afsub">'+esc(t("Per serving"))+'</span>'})
      +'<label class="aflbl" for="mf_n">'+esc(t("Food name"))+'</label>'
-     +'<input id="mf_n" class="affield" value="'+esc(mv.n)+'" placeholder="'+esc(t("Food name"))+'" autocomplete="off">'
+     +foodName1(V.sd&&V.sd.ph!==undefined?V.sd.ph:mv.ph,mv.n)
      +'<label class="aflbl" for="mf_s">'+esc(t("Serving size"))+'</label>'
      +'<input id="mf_s" class="affield" value="'+esc((mv.s&&mv.s[0]&&mv.s[0][0])||"")+'" placeholder="'+esc(t("1 serving"))+'" autocomplete="off">'
      +'<div class="aflbl">'+esc(t("Macronutrients"))+'</div>'

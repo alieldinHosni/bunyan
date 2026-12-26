@@ -1,3 +1,17 @@
+# BUNYAN 4.36 — a photo for the foods you make — 26 December 2026
+
+The owner: "I need the option to add pictures for the food, when I am creating or one I created, but the one in
+default in the app need no option to change them."
+- A camera beside the name when a food is made (My foods, or New food while logging) or edited; and on the
+  plate of the food's own page. Choosing one there saves at once, with Undo. Edit takes it out.
+- Shown wherever the food is: its page, Add food, My foods, the meal. The app's own foods have no button.
+- myFoods[].ph: a 320 px square JPEG, about 18 KB, with the food, so it is in a backup. All of them share 2 MB
+  (about 100 photos), since they sit with the settings; past it the app says so and keeps the old ones.
+- A food made while logging is now what is logged (it was a copy with no link to it).
+- My foods said "Nothing saved yet." above a full list, always: gone.
+- ChatGPT's last 18 photos (#313 to `35b4f3e`), each looked at: 853 foods in the app and none waiting.
+  279 older foods, never on the list, still show a drawing: they are its section 5 now.
+
 # BUNYAN 4.35 — 172 more foods with their photos — 26 December 2026
 
 ChatGPT's 172 new photos (#313 to `f452b0e`: all 99 dishes, 73 more foods), each looked at against its food's

@@ -4,31 +4,338 @@ Exact file names. Save each as `img/photos/foods/<name>.webp`, 720 x 720. Raw or
 
 ## 1. Common foods
 
-Done: every one is in the app.
+Done.
 
 ## 2. New foods
 
+Done.
 
 ## 3. New dishes
 
+Done.
 
 ## 4. More new foods
 
-- `cashew_butter`: Cashew Butter
-- `coconut_dry`: Coconut, Desiccated
-- `coconut_milk`: Coconut Milk, Canned
-- `oat_flour`: Oat Flour
-- `rye_bread`: Rye Bread
-- `english_muffin`: English Muffin
-- `brioche`: Brioche
-- `focaccia`: Focaccia
-- `corn_tortilla`: Corn Tortilla
-- `buckwheat_ck`: Buckwheat, Cooked
-- `wild_rice`: Wild Rice, Cooked
-- `rice_noodles`: Rice Noodles, Cooked
-- `soba`: Soba Noodles, Cooked
-- `brie`: Brie Cheese
-- `swiss_cheese`: Swiss Cheese
-- `provolone`: Provolone Cheese
-- `evaporated_milk`: Evaporated Milk
-- `whipped_cream`: Whipped Cream
+Done.
+
+## 5. Foods already in the app that still show a drawing
+
+They can be logged today; a photo replaces the drawing. Supplements: the plain powder, capsules or tablets, no bottle or label.
+
+Protein
+
+- `chicken_gizzard`: Chicken Gizzards (قوانص)
+- `duck_ck`: Duck, Roasted (بط)
+- `quail`: Quail (سمان)
+- `beef_mince_reg`: Minced Beef, Regular (لحمة مفرومة دسمة)
+- `beef_ribs`: Beef Ribs (ريش بقري)
+- `veal`: Veal, Cooked (بتلو)
+- `lamb_mince`: Minced Lamb (ضاني مفروم)
+- `rabbit`: Rabbit (أرنب)
+- `bacon`: Bacon (لحم مقدد)
+- `ham_slice`: Ham (هام)
+- `seabass`: Sea Bass (قاروص)
+- `sardine_oil`: Sardines in Oil (سردين بالزيت)
+- `mackerel`: Mackerel (ماكريل)
+- `crab`: Crab Meat (كابوريا)
+- `duck_egg`: Duck Egg (بيض بط)
+- `soybeans`: Soybeans, Cooked (فول صويا)
+- `chicken_with_skin`: Chicken with Skin, Roasted (فراخ بالجلد)
+- `beef_stew_meat`: Beef, Stewed (لحمة مسلوقة)
+- `mince_cooked`: Minced Meat, Cooked (لحمة مفرومة مطبوخة)
+- `salad_chicken`: Chicken Salad (سلطة فراخ)
+- `salad_tuna`: Tuna Salad (سلطة تونة)
+- `cod`: Cod, Raw (سمك القد)
+- `cod_ck`: Cod, Cooked (قد مشوي)
+- `tofu_firm`: Tofu, Firm (توفو)
+- `tempeh`: Tempeh (تمبيه)
+- `lamb_leg`: Lamb Leg, Roasted (فخدة ضاني)
+
+Egyptian
+
+- `pigeon`: Pigeon (حمام)
+- `beef_shank`: Beef Shank, Stewed (موزة)
+- `mombar`: Mombar (ممبار)
+- `mullet`: Grey Mullet (بوري)
+- `fesikh`: Fesikh (فسيخ)
+- `renga`: Renga, Smoked Herring (رنجة)
+- `fish_sayadeya`: Sayadeya Rice (صيادية)
+- `shami_bread`: Shami Bread (عيش شامي)
+- `ful_zeit`: Ful with Oil (فول بالزيت)
+- `ful_tomato`: Ful with Tomato (فول بالطماطم)
+- `fava_dry`: Fava Beans, Dry (فول ناشف)
+- `cauliflower_fried`: Fried Cauliflower (قرنبيط مقلي)
+- `tahina_salad`: Tahina Salad (سلطة طحينة)
+- `watermelon_seeds`: Watermelon Seeds (لب بطيخ)
+- `halawa`: Halawa Tahiniya (حلاوة طحينية)
+- `zalabya`: Zalabya (لقمة القاضي)
+- `feteer_sweet`: Sweet Feteer (فطير بالسكر)
+- `ghorayeba`: Ghorayeba (غريبة)
+- `petit_four`: Petit Four (بيتي فور)
+- `molasses`: Black Honey (عسل أسود)
+- `sahlab`: Sahlab (سحلب)
+- `sobia`: Sobia (سوبيا)
+- `tamr_hindi`: Tamarind Drink (تمر هندي)
+- `erk_soos`: Liquorice Drink (عرق سوس)
+- `dukkah`: Dukkah (دقة)
+- `cream_soup`: Cream Soup (شوربة كريمة)
+- `mushroom_soup`: Mushroom Soup (شوربة مشروم)
+- `kaware3`: Kaware3 (كوارع)
+- `mesaa3a`: Aubergine in Tomato (مسقعة بالطماطم)
+- `molokhia_chicken`: Molokhia with Chicken (ملوخية بالفراخ)
+- `roz_moammar`: Roz Moammar (رز معمر)
+- `kofta_dawood`: Kofta Dawood Basha (داوود باشا)
+- `torly`: Torly (طورلي)
+- `shorbet_hamam`: Pigeon Soup (شوربة حمام)
+- `gebna_talaga`: Talaga Cheese (جبنة تلاجة)
+- `besarah_dip`: Besara Dip (بصارة دب)
+- `salata_zabady`: Yogurt Salad (سلطة زبادي)
+- `dukkah_bread`: Bread with Dukkah (عيش بالدقة)
+- `cheese_sandwich`: Cheese Sandwich (ساندوتش جبنة)
+- `basterma_sandwich`: Basterma Sandwich (ساندوتش بسطرمة)
+- `cucumber_pickle`: Pickled Cucumber (خيار مخلل)
+- `molokhia_dry`: Molokhia, Dried (ملوخية ناشفة)
+- `sugar_cane`: Sugarcane (قصب)
+- `cheese_pie`: Cheese Pastry (فطيرة جبنة)
+- `meat_pie`: Meat Pastry (فطيرة لحمة)
+- `falafel_plate`: Ta'meya Plate (طبق طعمية)
+- `breakfast_plate`: Egyptian Breakfast Plate (فطار بلدي)
+- `snake_cucumber`: Armenian Cucumber (عجور)
+- `anise_tea`: Anise Tea (ينسون)
+- `cinnamon_drink`: Cinnamon Drink (قرفة)
+- `fenugreek`: Fenugreek Drink (حلبة)
+- `basbousa_cream`: Basbousa with Cream (بسبوسة بالقشطة)
+- `konafa_mango`: Mango Konafa (كنافة بالمانجو)
+- `balah_el_sham`: Balah El Sham (بلح الشام)
+- `roz_bel_laban_bahary`: Rice Pudding, Baked (رز باللبن في الفرن)
+- `rokak_meat`: Rokak with Minced Meat (رقاق)
+- `goulash_cheese`: Goulash with Cheese (جلاش)
+- `goulash_meat`: Goulash with Minced Meat (جلاش باللحمة)
+- `feteer_cheese`: Savoury Feteer with Cheese (فطير بالجبنة)
+- `aish_shamsi`: Aish Shamsi, Sun Bread (عيش شمسي)
+- `batates_stew`: Potato Stew in Tomato (بطاطس صلصة)
+- `sabanekh_stew`: Spinach Stew (سبانخ)
+- `qolqas_stew`: Taro Stew, Qolqas (قلقاس)
+- `mesh`: Mesh, Aged Cheese Dip (مش)
+- `belila`: Belila with Milk (بليلة)
+- `couscous_sweet`: Sweet Couscous with Milk (كسكسي)
+- `meshabek`: Meshabek (مشبك)
+- `pickled_aubergine`: Pickled Aubergine (بتنجان مخلل)
+- `liver_sandwich`: Alexandrian Liver Sandwich (سندوتش كبدة)
+- `sausage_sandwich`: Sausage Sandwich, Sogo' (سجق)
+- `fries_sandwich`: Fries Sandwich (سندوتش بطاطس)
+- `pane_sandwich`: Chicken Pané Sandwich (بانيه)
+- `eggs_basterma`: Eggs with Basterma (بيض بالبسطرمة)
+- `stuffed_pigeon`: Stuffed Pigeon (حمام محشي)
+- `kabab_halla`: Kabab Halla (كباب حلة)
+- `rice_giblets`: Rice with Giblets (أرز بالخلطة)
+- `charcoal_chicken`: Charcoal Grilled Chicken (فراخ مشوية)
+- `stuffed_aubergine`: Stuffed Aubergine (بتنجان محشي)
+- `mahshi_mix`: Mixed Mahshi (محشي مشكل)
+- `kamouneya`: Kamouneya, Cumin Beef (كمونية)
+- `hummus_sham`: Hummus El Sham, Hot Chickpeas (حمص الشام)
+- `croissant_pack`: Packaged Croissant (كرواسون)
+- `feteer_honey`: Feteer with Honey and Cream (فطير بالعسل)
+- `ful_egg`: Ful with Egg (فول بالبيض)
+- `macarona_sauce`: Macarona with Minced Meat Sauce (مكرونة باللحمة المفرومة)
+- `chicken_fattah`: Chicken Fatta (فتة فراخ)
+- `sahlab_nuts`: Sahlab with Nuts (سحلب بالمكسرات)
+- `tamr_milk`: Dates with Milk (بلح باللبن)
+- `muhallabia`: Mehalabeya (مهلبية)
+- `kharroub`: Carob Drink (خروب)
+- `tarb`: Tarb (طرب)
+
+Middle Eastern
+
+- `camel_meat`: Camel Meat (لحم جمل)
+- `maqluba`: Maqluba (مقلوبة)
+- `mansaf`: Mansaf (منسف)
+- `kibbeh`: Kibbeh (كبة)
+- `sheikh_mahshi`: Sheikh El Mahshi (شيخ المحشي)
+- `ayran`: Ayran (عيران)
+- `chickpea_roasted`: Roasted Chickpeas (حمص شام)
+- `mahalabia`: Mahalabia (مهلبية)
+- `shish_sandwich`: Kebab Sandwich (ساندوتش كباب)
+- `samosa`: Samosa (سمبوسك)
+- `manakish`: Manakish Zaatar (مناقيش)
+- `fatteh_hummus`: Fatteh (فتة حمص)
+- `mujadara`: Mujadara (مجدرة)
+- `shish_barak`: Shish Barak (شيش برك)
+- `harees`: Harees (هريس)
+- `thareed`: Thareed (ثريد)
+- `machboos`: Machboos (مجبوس)
+- `saloona`: Saloona (صالونة)
+- `luqaimat`: Luqaimat (لقيمات)
+- `muhammara`: Muhammara (محمرة)
+- `zaatar_oil`: Zaatar with Oil (زعتر بزيت)
+- `arayes`: Arayes (عرايس)
+- `kishk`: Kishk (كشك)
+- `sambousek_cheese`: Cheese Sambousek (سمبوسك جبنة)
+- `grilled_platter`: Mixed Grill Platter (مشويات مشكلة)
+- `shawarma_plate`: Shawarma Plate (طبق شاورما)
+
+Dairy
+
+- `buttermilk`: Buttermilk (لبن رايب)
+- `ricotta`: Ricotta (ريكوتا)
+- `cream`: Cream (كريمة)
+- `condensed_milk`: Condensed Milk (لبن مكثف)
+- `parmesan`: Parmesan (بارميزان)
+- `edam`: Edam (ايدام)
+- `blue_cheese`: Blue Cheese (جبنة زرقاء)
+- `yog_drink`: Drinking Yogurt (زبادي سائل)
+- `skyr`: Skyr, Plain (سكير)
+- `kefir`: Kefir, Low-fat (كفير)
+
+Grains
+
+- `baguette`: Baguette (عيش فرنساوي)
+- `pasta_wholemeal`: Wholemeal Pasta, Cooked (مكرونة بلدي)
+- `barley_ck`: Barley, Cooked (شعير)
+- `corn_flakes`: Corn Flakes (كورن فليكس)
+- `waffle`: Waffle (وافل)
+- `french_toast`: French Toast (عيش بالبيض)
+- `cereal_bar`: Cereal Bar (لوح شوفان)
+- `semolina`: Semolina, Dry (سميد)
+- `flour_white`: White Flour (دقيق أبيض)
+- `flour_whole`: Wholemeal Flour (دقيق أسمر)
+- `cornstarch`: Cornflour (نشا)
+- `breadcrumbs`: Breadcrumbs (بقسماط مطحون)
+- `vermicelli_dry`: Vermicelli, Dry (شعرية)
+- `phyllo`: Filo Pastry (عجينة فيلو)
+- `puff_pastry`: Puff Pastry (عجينة باف)
+- `pizza_dough`: Pizza Base (عجينة بيتزا)
+- `bread_wholegrain`: Whole Grain Bread (عيش حبوب كاملة)
+- `bran_flakes`: Bran Flakes (نخالة)
+
+Vegetables
+
+- `chili`: Chilli Pepper (شطة)
+- `coriander`: Coriander (كزبرة)
+- `dill`: Dill (شبت)
+- `mint`: Mint (نعناع)
+- `turnip`: Turnip (لفت)
+- `radish`: Radish (فجل)
+- `pumpkin`: Pumpkin (قرع)
+- `artichoke`: Artichoke (خرشوف)
+- `celery`: Celery (كرفس)
+- `leek`: Leek (كرات)
+- `asparagus`: Asparagus (هليون)
+- `broccoli_ck`: Broccoli, Cooked (بروكلي مسلوق)
+- `tomato_paste`: Tomato Paste (صلصة مركزة)
+- `spring_onion`: Spring Onion (بصل أخضر)
+- `watercress`: Watercress (حريف)
+- `sweet_corn_can`: Sweet Corn, Canned (ذرة معلبة)
+- `tomato_cherry`: Cherry Tomatoes (طماطم شيري)
+- `cabbage_red`: Red Cabbage (كرنب أحمر)
+- `ginger`: Ginger (جنزبيل)
+- `greek_salad`: Greek Salad (سلطة يوناني)
+- `squash`: Marrow (قرع عسلي)
+- `kale`: Kale (كيل)
+- `chard`: Chard (سلق)
+- `fennel`: Fennel (شمر)
+- `turnip_greens`: Turnip Leaves (ورق لفت)
+- `jerusalem_artichoke`: Jerusalem Artichoke (طرطوفة)
+
+Fruits
+
+- `figs_dry`: Dried Figs (تين مجفف)
+- `apricot_dry`: Dried Apricots (مشمش مجفف)
+- `grapefruit`: Grapefruit (جريب فروت)
+- `prunes`: Prunes (برقوق مجفف)
+- `persimmon`: Persimmon (كاكا)
+- `mulberry`: Mulberries (توت)
+- `custard_apple`: Custard Apple (قشطة فاكهة)
+- `banana_green`: Plantain (موز أخضر)
+- `dates_fresh`: Fresh Dates (بلح أحمر)
+- `prickly_pear`: Prickly Pear (تين شوكي)
+- `sweet_lemon`: Sweet Lemon (ليمون حلو)
+- `melon_honeydew`: Honeydew Melon (شمام عسلي)
+- `blackberry`: Blackberries (توت أسود)
+- `raspberry`: Raspberries (توت العليق)
+- `cherry`: Cherries (كريز)
+- `nectarine`: Nectarine (نكتارين)
+- `papaya`: Papaya (باباظ)
+- `passion_fruit`: Passion Fruit (باشون فروت)
+- `lime`: Lime (ليمون بلدي)
+- `fruit_salad`: Fruit Salad (سلطة فواكه)
+
+Fats
+
+- `coconut`: Coconut, Fresh (جوز هند)
+- `pumpkin_seeds`: Pumpkin Seeds (لب أبيض)
+- `sesame`: Sesame Seeds (سمسم)
+- `flaxseed`: Flaxseed (بذر كتان)
+- `almond_butter`: Almond Butter (زبدة لوز)
+- `corn_oil`: Corn Oil (زيت ذرة)
+- `margarine`: Margarine (مارجرين)
+
+Beverages
+
+- `guava_juice`: Guava Juice (عصير جوافة)
+- `sports_drink`: Sports Drink (مشروب رياضي)
+- `milkshake`: Milkshake (ميلك شيك)
+- `hot_chocolate`: Hot Chocolate (شوكولاتة ساخنة)
+- `tomato_juice`: Tomato Juice (عصير طماطم)
+- `carrot_juice`: Carrot Juice (عصير جزر)
+- `espresso`: Espresso (اسبريسو)
+- `cappuccino`: Cappuccino (كابتشينو)
+- `latte`: Latte (لاتيه)
+- `coconut_water`: Coconut Water (ماء جوز الهند)
+- `almond_milk`: Almond Milk (لبن لوز)
+- `oat_milk`: Oat Milk (لبن شوفان)
+- `apple_juice`: Apple Juice (عصير تفاح)
+- `pomegranate_juice`: Pomegranate Juice (عصير رمان)
+- `strawberry_juice`: Strawberry Juice (عصير فراولة)
+- `soy_milk`: Soy Milk, Unsweetened (لبن صويا)
+- `coffee_3in1`: Instant Coffee 3-in-1 (نسكافيه)
+
+Fast Food
+
+- `spring_roll`: Spring Roll (سبرينج رول)
+- `caesar_salad`: Caesar Salad (سلطة سيزر)
+
+Supplements
+
+- `mass_gainer`: Mass Gainer (ماس جينر)
+- `bcaa`: BCAA (بي سي ايه ايه)
+- `pre_workout`: Pre-Workout (بري وورك أوت)
+- `yeast`: Nutritional Yeast (خميرة غذائية)
+- `protein_pudding`: Protein Pudding (بودينج بروتين)
+- `vit_d3`: Vitamin D3 (فيتامين د)
+- `vit_k2`: Vitamin K2 (MK-7) (فيتامين ك2)
+- `omega3`: Omega-3 Fish Oil (اوميجا 3)
+- `magnesium`: Magnesium (Glycinate or Citrate) (مغنيسيوم)
+- `zinc`: Zinc (زنك)
+- `calcium`: Calcium (كالسيوم)
+- `iron`: Iron (حديد)
+- `vit_c`: Vitamin C (فيتامين سي)
+- `vit_b12`: Vitamin B12 (فيتامين ب12)
+- `multivit`: Multivitamin (ملتي فيتامين)
+- `electrolytes`: Electrolytes (املاح)
+- `collagen`: Collagen Peptides (كولاجين)
+
+Condiments
+
+- `mustard`: Mustard (مسطردة)
+- `vinegar`: Vinegar (خل)
+- `soy_sauce`: Soy Sauce (صوص صويا)
+- `salt`: Salt (ملح)
+
+Sweets
+
+- `biscuit_choc`: Chocolate Biscuits (بسكويت شوكولاتة)
+- `wafer`: Wafer Bar (ويفر)
+- `marshmallow`: Marshmallow (مارشميلو)
+- `chewing_gum`: Chewing Gum (لبان)
+- `cocoa_powder`: Cocoa Powder (كاكاو)
+- `cheesecake`: Cheesecake (تشيز كيك)
+- `brownie`: Brownie (براوني)
+- `croissant_choc`: Chocolate Croissant (كرواسون شوكولاتة)
+- `muffin`: Muffin (مافن)
+- `mille_feuille`: Mille Feuille (ميل فوي)
+- `turkish_delight`: Turkish Delight (ملبن)
+- `dates_stuffed`: Stuffed Dates (بلح محشي)
+- `granola_bar`: Granola Bar (بار جرانولا)
+- `jelly_dessert`: Jelly Dessert (جيلي)
+- `maamoul`: Maamoul (معمول)
