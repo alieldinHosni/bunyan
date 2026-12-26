@@ -1,3 +1,25 @@
+# BUNYAN 4.22 — calm pages: Progress, Coach, the program, a day, their sheets — 26 December 2026
+
+The owner, with sixteen screenshots: "The pages I'll share needs redesign in the same spirit u did to
+the warm up, workout pages.. there are others, all of the progress pages". Not published until he
+has seen it. One block of styles in index.html ("calm pages", `.calm`): no boxes, one large figure
+in the middle, rows on the page, one main button, as in the workout and Food.
+
+- Progress: Overview answers first (the word, the pace, the line); workouts, hours and kilos in a row
+  choose the bars; the body, the month, highlights, milestones, last workouts. This week's muscles
+  were on Strength already (Sets per muscle); the split moved there. Strength leads with the change
+  across the top lifts, Body with the weight, Habits with the averages. "Is it working?" is on
+  Overview alone. A sport shows its own mark, not an unlit body, and no "1 exercise".
+  The views' row is held lower (inset × 1.4): iPhone's own fade under the clock blurred it.
+- Coach: the week as a figure and seven circles, the road, what wants a decision as a list without
+  numbers or edges; last week's facts in two columns.
+- My program: the week as seven circles (cardio's day too: it was left out of the words), days as rows with their photo.
+- A day: the photo, its muscles, its figures, then Begin Workout (it was under every exercise);
+  reps in reserve said once.
+- Change workout, Add session: the days' photos, a circle to pick; one rest day, not three; "≈100%
+  ready" no longer said beside a warning; "1 exercise". Cardio & Sports: marks in circles; Trail
+  Running/Walking breaks at the slash.
+
 # BUNYAN 4.21 — 214 more food photos, 63 new foods — 26 December 2026
 
 The owner: "See what's on Github now and have then live in the app until the others are made".

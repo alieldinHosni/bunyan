@@ -1120,7 +1120,7 @@ function builderBody(sp,id,inline){
      +(roD?'<button class="drm" data-rmday="'+d.id+'" aria-label="'+esc(t("Remove")+" "+planName(d.name))+'"><i>'+XSVG+'</i></button>':'')
      +'<button class="dmain" data-day="'+d.id+'">'+(inline?"":'<span class="bnum">'+(i+1)+'</span>')
      /* When it is first (its weekday, or its place in the rotation), then its name. */
-     +'<span class="dtext">'+(inline?'<span class="day-label">'+esc(week&&(d.wd||[]).length?wdNames(d):t("Day")+' '+(i+1))+(full&&d.goal&&GOALS[d.goal]?' · '+esc(t(GOALS[d.goal].label)):'')+'</span>':'')+'<span class="drow-n">'+esc(planName(d.name))+'</span>'
+     +'<span class="dtext">'+(inline?'<span class="day-label">'+esc(week&&(d.wd||[]).length?wdNames(d):t("Day")+' '+(i+1))+(full&&d.goal&&GOALS[d.goal]?' · <span class="dgoal">'+esc(t(GOALS[d.goal].label))+'</span>':'')+'</span>':'')+'<span class="drow-n">'+esc(planName(d.name))+'</span>'
      /* With more than one goal, the goal this day serves (js/engine/plan.js d.goal). */
      +(!inline&&full&&d.goal&&GOALS[d.goal]?'<span class="dgoal">'+esc(t(GOALS[d.goal].label))+'</span>':'')
      /* What it trains, in words beside the figure, then when and how long. */

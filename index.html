@@ -8140,11 +8140,12 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 [dir=rtl] .calm :is(.pglbl h2,.pgcal-h h2,.tsec-h,.pgbig){letter-spacing:0}
 /* The large figure. */
 #app .calm[data-pswipe=ptab]{padding-top:var(--s4)}
+.calm>.pglbl:first-child{padding-top:0}
 #app .calm .pghero{margin:var(--s5) 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:center}
 #app .calm .pglbl+.pghero{margin-top:0}
 .calm .pghero .pgbig{margin:0;font-size:58px;line-height:62px;letter-spacing:-.025em;white-space:nowrap;color:var(--text)}
 .calm .pghero .pgbig b{font-weight:700}
-.calm .pghero .pgbig span{font-size:17px;font-weight:500;letter-spacing:0;color:var(--sub)}
+.calm .pghero .pgbig span{font-size:17px;line-height:1;font-weight:500;letter-spacing:0;color:var(--sub)}
 .calm .pgchip{display:inline-block;margin-bottom:var(--s2);font-size:14px;font-weight:600}
 .calm .pgsub{margin:var(--s1) 0 0;font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
 #app .calm .pghero :is(.pgtrend-g,.pgwd){display:block;text-align:center;padding:0;font-size:15px}
@@ -8354,6 +8355,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .program-days .dmain>:is(.pcv,.pfig){order:-1}
 .calm .program-days .pcv.dayph{width:116px;aspect-ratio:4/3}
 .calm .program-days .day-label{font-size:14px;font-weight:500;color:var(--sub)}
+#app .calm .program-days .dgoal{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit}
 .calm .program-days .drow-n{margin:0;font-size:20px;line-height:25px;font-weight:700;letter-spacing:-.02em}
 .calm .program-days :is(.drow-m,.drow-s){font-size:14px;line-height:19px;color:var(--sub)}
 .calm .program-days .drow-s .ddot{margin-inline:var(--s1)}

@@ -1158,24 +1158,25 @@ await test("Training's top (3.63): one row with the person, the date and what is
   eq([r.greet,r.av,/\d/.test(r.date),r.done,r.sky,r.cal,r.gap<=230,r.words],[false,true,true,true,true,true,true,true],"compact top: "+r.gap+" px, "+r.date);
 });
 /* 3.64 (owner, 22 Dec: the reference app's "You" in place of Progress, Bunyan's way). */
-await test("Overview (3.64): activity by week with Duration, Volume and Workouts; muscle recovery from the coach's model, all muscles a tap away; this week's muscles; the split",async page=>{
+await test("Overview (3.64): activity by week with Duration, Volume and Workouts; muscle recovery from the coach's model, all muscles a tap away; the split and the week's muscles are on Strength",async page=>{
   await tapTab(page,"progress");await pause(page,600);
   const a=await page.evaluate(()=>({bars:document.querySelectorAll(".pgact-c rect").length,now:document.querySelectorAll(".pgact-c rect.now").length,
     chips:[...document.querySelectorAll("[data-pmet]")].map(b=>b.dataset.pmet),week:!!document.querySelector(".pgcard .pgwk-d")}));
-  eq([a.bars>=4,a.now,a.chips,a.week],[true,1,["dur","vol","n"],false],"weekly bars, this week lit, three measures, the old week dots gone");
-  /* Volume is Σ weight × reps of this week's working sets (CLAUDE.md). */
+  eq([a.bars>=4,a.now,a.chips,a.week],[true,1,["n","dur","vol"],false],"weekly bars, this week lit, three figures that choose them, the old week dots gone");
+  /* Volume is Σ weight × reps of the working sets in the weeks drawn (CLAUDE.md). */
   await page.tap('[data-pmet="vol"]');await pause(page,300);
   const v=await page.evaluate(async()=>{const st=await import("/js/state.js"),sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js"),un=await import("/js/units.js");
-    const ws=sc.weekStartOf(U.today());let kg=0;st.S.sessions.filter(s=>s.date>=ws).forEach(s=>s.entries.forEach(e=>(e.sets||[]).forEach(x=>{if(!x.wu)kg+=(+x.w||0)*(+x.r||0);})));
-    return [document.querySelector(".pgact .pgbig b").textContent.replace(/\D/g,""),String(Math.round(un.toDisp(kg)))];});
-  eq(v[0],v[1],"this week's volume");
+    const ws=sc.addDays(sc.weekStartOf(U.today()),-7*(document.querySelectorAll(".pgact-c rect").length-1));let kg=0;st.S.sessions.filter(s=>s.date>=ws).forEach(s=>s.entries.forEach(e=>(e.sets||[]).forEach(x=>{if(!x.wu)kg+=(+x.w||0)*(+x.r||0);})));
+    return [document.querySelector(".pgact-b.on b").textContent.replace(/\D/g,""),String(Math.round(un.toDisp(kg)))];});
+  eq(v[0],v[1],"the volume of the weeks drawn");
   const rc=await page.evaluate(async()=>{const R=await import("/js/engine/recovery.js"),st=await import("/js/state.js"),U=await import("/js/util.js");
     const low=R.muscleStatus(st.split(),U.today()).list;
-    return {ring:!!document.querySelector(".pgrc-ring"),row:document.querySelectorAll(".pgrc-row .pgrc-m").length===Math.min(5,low.length),
+    return {row:document.querySelectorAll(".pgrc-row .pgrc-m").length===Math.min(5,low.length),
       all:document.querySelectorAll(".pgrc-all li").length,figs:document.querySelectorAll(".pgrc-map .bmap").length,
       match:low.every(x=>[...document.querySelectorAll(".pgrc-all li")].some(li=>li.textContent.indexOf(x.pct+"%")>=0))};});
-  eq([rc.ring,rc.row,rc.all,rc.figs,rc.match],[true,true,11,2,true],"the ring, the body front and back, those still recovering, eleven in the list, the coach's numbers");
-  eq(await page.evaluate(()=>[document.querySelectorAll(".pgwb .bmap").length,!!document.querySelector(".pgsp polygon.v")]),[2,true],"this week's muscles, front and back; the split");
+  eq([rc.row,rc.all,rc.figs,rc.match],[true,11,2,true],"the body front and back, those still recovering, eleven in the list, the coach's numbers");
+  await page.tap('[data-ptab="strength"]');await pause(page,500);
+  eq(await page.evaluate(()=>[!!document.querySelector(".pgbody svg"),!!document.querySelector(".pgsp polygon.v")]),[true,true],"on Strength: this week's muscles on the body; the split");
 });
 /* 3.70 (owner, 23 Dec: recovery "dynamic … actually change based on the load"). */
 await test("Recovery (3.70): moves with the load and the days; a helper muscle is counted; the next workout's verdict is the week's; after weeks off it says so; one set of numbers on Progress, Change workout and Quick workout",async page=>{
@@ -8104,7 +8105,7 @@ await test("Schedule: one card — the choice with icons, then the week it makes
     const want=sc.weekOrder().map(w=>p.days.map((d,i)=>(d.wd||[]).indexOf(w)>=0?String(i+1):"").join(""));
     const got=[...document.querySelectorAll('.bsched .bsch-wk li')].map(l=>[...l.querySelectorAll("b i")].map(i=>i.textContent).join(""));
     const pinned=[...new Set(p.days.flatMap(d=>d.wd||[]))].sort((a,b)=>sc.weekOrder().indexOf(a)-sc.weekOrder().indexOf(b));
-    return {want,got,line:document.querySelector("#app .program-schedule .dsub").textContent,names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
+    return {want,got,line:document.querySelector("#app .program-schedule").getAttribute("aria-label").replace(/^[^:]*: /,""),names:pinned.map(w=>sc.wdName(w,true)).join(", ")};});
   eq(wk.got,wk.want,"each weekday shows the numbers of the days on it");
   eq(wk.line.split(", ").sort(),wk.names.split(", ").sort(),"the page line names every weekday the same way, in full (it said “Mon, Wednesday, Saturday”)");
   await page.tap('.bsched li .bsch-t');await pause(page,300);
