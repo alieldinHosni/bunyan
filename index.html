@@ -7614,9 +7614,11 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #app .phead.mid .phead-acts{justify-self:end;margin-inline-end:-9px}
 #app .phead.mid .phead-ic{width:var(--hit);height:var(--hit)}
 /* A row of choices: a well with the chosen one filled. */
-#app :is(.pgrange,.pghalf,.tplanseg){height:var(--hit);padding:3px;border:0;border-radius:var(--rpill);background:var(--fs-well);box-shadow:none}
+/* The row's height is given, not worked out from the words: Safari measured each button's
+   100% from its text and stood the words at the top (owner, 26 Dec, iPhone). */
+#app :is(.pgrange,.pghalf,.tplanseg){height:var(--hit);grid-template-rows:minmax(0,1fr);padding:3px;border:0;border-radius:var(--rpill);background:var(--fs-well);box-shadow:none}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-ind{top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 6px) / var(--n));border-radius:var(--rpill);box-shadow:none}
-#app :is(.pgrange,.pghalf,.tplanseg) .seg-b{min-height:0;height:100%;border-radius:var(--rpill);font-size:15px;font-weight:600}
+#app :is(.pgrange,.pghalf,.tplanseg) .seg-b{min-height:0;height:auto;align-self:stretch;border-radius:var(--rpill);font-size:15px;font-weight:600}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-b:not(.on){color:color-mix(in srgb,var(--sub) 78%,var(--text))}
 #app .pgtabs2.uline{margin:0;border:0}
 #app .pgtabs2.uline .seg-b{font-size:16px}

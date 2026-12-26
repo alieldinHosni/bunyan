@@ -1,3 +1,10 @@
+# BUNYAN 4.25 — All, Upper, Lower in the middle of their row on an iPhone — 26 December 2026
+
+The owner circled Strength's All / Upper / Lower: the words stood at the top of their row. The buttons
+asked for 100% of a row sized by its content; Safari gave them their own words' height, Chromium the
+row's. The row's height is given now. The iPhone check (tests/stress-webkit.mjs) measures every such
+row in Safari's engine, haptic labels on.
+
 # BUNYAN 4.24 — every swipe lands as it came in; left-behind styles removed — 26 December 2026
 
 The owner: "the same page has two layouts … the two pages loads together, so the app glitches,
