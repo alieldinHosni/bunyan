@@ -12,6 +12,7 @@ import {asStarted, blockDay, blockNow, ensureBlock, phaseNow} from "../engine/bl
 import {supersetsFor} from "../engine/phase.js";
 import {noteSet, sessionClock, sessionWall} from "./views/session.js";
 import {coolFor} from "./views/warmup.js";
+import {noteTicks} from "../engine/prep.js";
 import {stopHold} from "./hold.js";
 import {leave} from "./motion.js";
 import {FOODDB, nutritionFor, recalcItem, toLogItem} from "../engine/nutrition.js";
@@ -468,7 +469,8 @@ function finishSession(home){
     prevVol:prev?Math.round(sessionVolume(prev)):null,
     delta:prev?vol-Math.round(sessionVolume(prev)):null,
     /* The cool-down for what was actually trained, shown on the complete sheet. */
-    cool:coolFor(a.entries)};
+    cool:coolFor(a.entries,a)};
+  noteTicks(a);
 
   /* The plan's words for the day and each exercise were for doing it, not for the
      record: history keeps what describes the sets, not the cues. */

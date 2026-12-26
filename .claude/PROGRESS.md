@@ -1,3 +1,21 @@
+# BUNYAN 4.49 — the coach decides the warm-up and the cool-down — 26 December 2026
+
+The owner: the warm-up, the static stretches and the cool-down should be the coach's, from the training about to be done and the
+assessment, different for each type of training and activity, "not like a standard templates".
+- js/engine/warmup.js rewritten; js/engine/prep.js (new) reads who the person is. Seventeen kinds of activity each have their own
+  pulse, moves, easy start (rallies, strides, first kilometre) and stretches; a lift leads up by weight, with more steps when heavy.
+- The person changes it: sore joints (prepared first, loading moves out), age 65+, heart, a break, new, desk job, minutes, a low day, a
+  lighter week, squat-check findings only when the day loads them, nothing laid over the first six weeks after a birth. A move passed over
+  twice is swapped (S.prep), forgotten after 28 days. The minutes are for lifting: a match keeps its warm-up.
+- One line under the title says what it is for and the main reason; the whole of the reasons is behind the figures. Only what changed
+  something is named.
+- The cool-down is weighted by the sets really done, slows down first, sits right after the figures on the finish page, and works like
+  the warm-up (circle ticks, name opens, time runs).
+- Rules set with two other models (a strength coach, a physiotherapist). The amounts of moves and minutes per type are our judgement, not
+  the book's. 180 day-and-person pairs gave 23 different warm-ups before, about 125 now (tests: js/engine/test/warm.test.js).
+- Safety: a sore back's stand-in for the deadlift was the deficit deadlift. Every heavy pull off the floor is now kept off a sore back,
+  and a hollow hold counts as floor work (js/engine/plan.js AVOID).
+
 # BUNYAN 4.48 — the weight and steps sheets move smoothly — 26 December 2026
 
 The owner, of the weight and steps sheets (iPhone): opening, changing the number, the keypad and closing should be smooth.

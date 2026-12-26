@@ -2726,7 +2726,7 @@ await test("Warm-up engine: drills follow what the day trains, ramp sets lead to
       legs.drills.filter(d=>LOW.test(d.name)).length>=3,legs.ramp.sets.length,
       W.warmupFor(day(["Walking"])),cool.stretches.map(s=>s.name).includes("Hamstring Stretch"),
       cool.stretches.some(s=>/Chest|Triceps|Shoulder/.test(s.name)),
-      W.warmupFor(day(["Football"])).drills.some(d=>d.name==="High Knees")];});
+      W.warmupFor(day(["Football"])).drills.some(d=>d.name==="Lateral Lunge")];});
   eq(r,[false,true,"Barbell Bench Press - Medium Grip","20x10,40x5,60x3",true,0,null,true,false,true]);
 });
 await test("Warm-up engine: each day warms up for its own lifts: a press, a pull and a leg day differ, and the stretches follow the movement",async page=>{
@@ -2743,7 +2743,7 @@ await test("Warm-up engine: each day warms up for its own lifts: a press, a pull
       push.filter(n=>pull.includes(n)).length<=1,
       st(["Seated Cable Rows"])[0],st(["Wide-Grip Lat Pulldown"])[0],st(["Barbell Curl"]).includes("Doorway Chest Stretch"),
       W.warmupFor(day(["Lying Leg Curls","Barbell Squat"])).drills.some(d=>/Elbow|Wrist/.test(d.name))];});
-  eq(r,[true,true,true,true,"Middle Back Stretch","Overhead Lat Stretch",false,false]);
+  eq(r,[true,true,true,true,"Upper Back Stretch","Overhead Lat Stretch",false,false]);
 });
 await test("Warm-up: shown before the first exercise; ticks and a hold timer; Start goes to the work; ⋯ brings it back",async page=>{
   await startWorkout(page);
@@ -2841,17 +2841,17 @@ await test("Cool-down: stretches for what was trained on Workout complete, timed
   await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,500);
   await finishEarly(page);
   await page.tap('[data-confirmok]');await pause(page,600);
-  const names=await page.$$eval('.cd .wu-n',a=>a.map(e=>e.textContent));
+  const names=await page.$$eval('.cd .fw-mn',a=>a.map(e=>e.textContent));
   if(!names.includes("Doorway Chest Stretch")||names.some(n=>/Quad|Hamstring|Calf|Pigeon/.test(n)))
     throw new Error("a bench set should end on upper-body stretches, got "+names.join(", "));
   await page.$eval('.cd [data-hold]',b=>b.setAttribute("data-secs","1"));
   await page.tap('.cd [data-hold]');await pause(page,1500);
-  eq(await page.$eval('.cd .wu-row',r=>r.classList.contains("did")),true,"ticked when the hold ends");
-  await page.tap('.cd .wu-info');await pause(page,500);
+  eq(await page.$eval('.cd .fw-mv',r=>r.classList.contains("did")),true,"ticked when the hold ends");
+  await page.tap('.cd button.fw-mn');await pause(page,500);
   eq(await ev(page,"V.sheet"),"exdetail");
   await page.tap('[data-exback]');await pause(page,400);
   /* The finish is a page (WP-4), not a sheet: the sheet closes and the summary is under it. */
-  eq(await ev(page,"[V.sheet,!!document.querySelector('.cd .wu-row.did'),V.train]"),[null,true,"finish"],"back to the summary, tick kept");
+  eq(await ev(page,"[V.sheet,!!document.querySelector('.cd .fw-mv.did'),V.train]"),[null,true,"finish"],"back to the summary, tick kept");
   await page.tap('.wfin-done');await pause(page);
   /* Both are on by default and switched off in Training settings. */
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_training");});await pause(page);
