@@ -1,0 +1,468 @@
+{"l": "own_sleep", "t": "how many hours have i been sleeping on average lately", "g": "en"}
+{"l": "own_sleep", "t": "be honest is my sleep any good? feels like im barely getting 6 hrs", "g": "en"}
+{"l": "own_sleep", "t": "check my sleep log for the last 2 weeks pls", "g": "en"}
+{"l": "own_sleep", "t": "أنا بنام كام ساعة في المتوسط؟", "g": "ar"}
+{"l": "own_sleep", "t": "شكلي مش بنام كفاية الفترة دي، بص على النوم اللي مسجله وقولي", "g": "ar"}
+{"l": "own_sleep", "t": "ما متوسط ساعات نومي خلال الأسبوعين الماضيين؟", "g": "ar"}
+{"l": "own_kcal", "t": "whats my average calories per day this month", "g": "en"}
+{"l": "own_kcal", "t": "ive been logging everything, so how much am i actually eating a day", "g": "en"}
+{"l": "own_kcal", "t": "have i been eating over 2500 most days or under", "g": "en"}
+{"l": "own_kcal", "t": "باكل كام سعرة في اليوم في المتوسط؟", "g": "ar"}
+{"l": "own_kcal", "t": "حاسس إني باكل كتير بس مش متأكد، السعرات اللي سجلتها الاسبوع ده وصلت كام في اليوم", "g": "ar"}
+{"l": "own_kcal", "t": "كم سعرة حرارية أتناول يوميًا بحسب سجلي؟", "g": "ar"}
+{"l": "own_protein", "t": "am i actually hitting my protein or nah", "g": "en"}
+{"l": "own_protein", "t": "how much protein have i been getting per day this week", "g": "en"}
+{"l": "own_protein", "t": "i feel like my protein is always short, can u check my log and tell me the average", "g": "en"}
+{"l": "own_protein", "t": "انا بوصل للبروتين بتاعي ولا لأ الايام دي؟", "g": "ar"}
+{"l": "own_protein", "t": "بقالي اسبوعين بحاول اظبط البروتين، طلع كام جرام في اليوم فعلا؟", "g": "ar"}
+{"l": "own_protein", "t": "كم غرامًا من البروتين حصلت عليه يوميًا في المتوسط هذا الأسبوع؟", "g": "ar"}
+{"l": "own_water", "t": "how much water am i drinking on a normal day", "g": "en"}
+{"l": "own_water", "t": "have i been drinking enough water this week? keep forgetting to refill my bottle", "g": "en"}
+{"l": "own_water", "t": "show me my water average for the past 7 days", "g": "en"}
+{"l": "own_water", "t": "بشرب مية قد ايه في اليوم حسب اللي مسجله؟", "g": "ar"}
+{"l": "own_water", "t": "انا بنسى اشرب في الشغل، هي المية بتاعتي الاسبوع ده كانت كويسة؟", "g": "ar"}
+{"l": "own_water", "t": "هل كانت كمية الماء التي شربتها خلال الأيام الماضية كافية؟", "g": "ar"}
+{"l": "own_steps", "t": "whats my average step count", "g": "en"}
+{"l": "own_steps", "t": "got a desk job so im curious, how much do i really walk per day", "g": "en"}
+{"l": "own_steps", "t": "did i get to 8k steps most days last week", "g": "en"}
+{"l": "own_steps", "t": "بمشي كام خطوة في اليوم تقريبا؟", "g": "ar"}
+{"l": "own_steps", "t": "من ساعة ما غيرت الشغل وانا حاسس اني مش بتحرك، خطواتي بقت كام", "g": "ar"}
+{"l": "own_steps", "t": "كم خطوة مشيت في المتوسط خلال هذا الشهر؟", "g": "ar"}
+{"l": "own_whichday", "t": "which day of the week do i eat the most", "g": "en"}
+{"l": "own_whichday", "t": "what day do i usually sleep the least, i suspect sunday nights", "g": "en"}
+{"l": "own_whichday", "t": "is there a weekday where my steps are always lowest", "g": "en"}
+{"l": "own_whichday", "t": "أكتر يوم في الاسبوع باكل فيه هو ايه؟", "g": "ar"}
+{"l": "own_whichday", "t": "حاسس ان في يوم معين كل اسبوع نومي بيبقى زفت فيه، انهي يوم؟", "g": "ar"}
+{"l": "own_whichday", "t": "في أي يوم من أيام الأسبوع أمشي أقل من غيره؟", "g": "ar"}
+{"l": "own_weekend", "t": "do i eat more on weekends than weekdays", "g": "en"}
+{"l": "own_weekend", "t": "im pretty strict mon to fri but how different do my weekends look", "g": "en"}
+{"l": "own_weekend", "t": "is my sleep on weekends any different from the rest of the week", "g": "en"}
+{"l": "own_weekend", "t": "الويك اند عندي بيفرق عن باقي الاسبوع في الاكل؟", "g": "ar"}
+{"l": "own_weekend", "t": "انا بلتزم طول الاسبوع وبعدين الجمعة والسبت بفك، الفرق قد ايه؟", "g": "ar"}
+{"l": "own_weekend", "t": "هل تختلف عاداتي في عطلة نهاية الأسبوع عن بقية الأيام؟", "g": "ar"}
+{"l": "weight_now", "t": "whats my weight rn", "g": "en"}
+{"l": "weight_now", "t": "how much do i weigh according to the app", "g": "en"}
+{"l": "weight_now", "t": "last weigh in number? cant remember what it said", "g": "en"}
+{"l": "weight_now", "t": "وزني كام دلوقتي؟", "g": "ar"}
+{"l": "weight_now", "t": "هو انا آخر مرة اتوزنت كنت كام كيلو، نسيت", "g": "ar"}
+{"l": "weight_now", "t": "ما هو وزني الحالي؟", "g": "ar"}
+{"l": "weight_change", "t": "how much have i lost since september", "g": "en"}
+{"l": "weight_change", "t": "what did i weigh when i started, and how many kilos down am i now", "g": "en"}
+{"l": "weight_change", "t": "did i gain anything in the last 3 weeks", "g": "en"}
+{"l": "weight_change", "t": "أنا خسيت كام كيلو من أول ما بدأت؟", "g": "ar"}
+{"l": "weight_change", "t": "كنت كام كيلو قبل رمضان، ونزلت قد ايه من ساعتها", "g": "ar"}
+{"l": "weight_change", "t": "كم كيلوغرامًا زاد وزني منذ الشهر الماضي؟", "g": "ar"}
+{"l": "weight_trend", "t": "is my weight heading in the right direction", "g": "en"}
+{"l": "weight_trend", "t": "the scale jumps up n down every day, overall is it going the way i want?", "g": "en"}
+{"l": "weight_trend", "t": "hows my weight trending these days", "g": "en"}
+{"l": "weight_trend", "t": "وزني ماشي في الاتجاه الصح ولا ايه؟", "g": "ar"}
+{"l": "weight_trend", "t": "الميزان كل يوم برقم شكل، بس عموما الوزن رايح نازل زي ما انا عايز؟", "g": "ar"}
+{"l": "weight_trend", "t": "هل يسير وزني في الاتجاه المناسب لهدفي؟", "g": "ar"}
+{"l": "eta", "t": "when will i hit 80kg at this rate", "g": "en"}
+{"l": "eta", "t": "got a wedding in june, how long till i reach my goal weight u think", "g": "en"}
+{"l": "eta", "t": "how many more weeks until im at 72", "g": "en"}
+{"l": "eta", "t": "هوصل ل ٧٥ كيلو امتى تقريبا؟", "g": "ar"}
+{"l": "eta", "t": "لو فضلت ماشي كده، قدامي قد ايه على الوزن اللي عايزه", "g": "ar"}
+{"l": "eta", "t": "متى سأصل إلى وزني المستهدف بالمعدل الحالي؟", "g": "ar"}
+{"l": "workouts_count", "t": "how many workouts did i do in november", "g": "en"}
+{"l": "workouts_count", "t": "how many times have i trained this month so far, trying to beat last months number", "g": "en"}
+{"l": "workouts_count", "t": "total sessions since i joined?", "g": "en"}
+{"l": "workouts_count", "t": "اتمرنت كام مرة الشهر ده؟", "g": "ar"}
+{"l": "workouts_count", "t": "عايز اعرف عدد التمارين اللي خلصتها من اول السنة لحد دلوقتي", "g": "ar"}
+{"l": "workouts_count", "t": "كم مرة تمرنت خلال الأسابيع الأربعة الماضية؟", "g": "ar"}
+{"l": "duration", "t": "how long do my workouts usually take", "g": "en"}
+{"l": "duration", "t": "feels like im in the gym forever, whats my average session length", "g": "en"}
+{"l": "duration", "t": "how many mins was my last session", "g": "en"}
+{"l": "duration", "t": "التمرينة بتاخد مني كام دقيقة في العادي؟", "g": "ar"}
+{"l": "duration", "t": "مراتي بتقول اني بقعد ساعتين في الجيم، هو متوسط وقت تمريني كام فعلا", "g": "ar"}
+{"l": "duration", "t": "ما متوسط مدة تمريناتي؟", "g": "ar"}
+{"l": "last_trained", "t": "when was my last workout", "g": "en"}
+{"l": "last_trained", "t": "when did i last hit back? i honestly cant remember", "g": "en"}
+{"l": "last_trained", "t": "how many days since i did legs", "g": "en"}
+{"l": "last_trained", "t": "آخر مرة لعبت صدر كانت امتى؟", "g": "ar"}
+{"l": "last_trained", "t": "كنت مشغول جدا الفترة اللي فاتت، انا اخر مرة نزلت الجيم كانت امتى", "g": "ar"}
+{"l": "last_trained", "t": "متى كان آخر تمرين لي للكتف؟", "g": "ar"}
+{"l": "consistency", "t": "how consistent have i been with training lately", "g": "en"}
+{"l": "consistency", "t": "did i miss any sessions this month or did i do them all", "g": "en"}
+{"l": "consistency", "t": "rate my commitment, am i showing up like i should", "g": "en"}
+{"l": "consistency", "t": "انا ملتزم بالتمرين ولا بفوّت كتير؟", "g": "ar"}
+{"l": "consistency", "t": "قولي بصراحة، فوّت كام تمرينة من اللي كانوا عليا الشهر ده", "g": "ar"}
+{"l": "consistency", "t": "ما مدى انتظامي في التمرين خلال الشهرين الأخيرين؟", "g": "ar"}
+{"l": "streak", "t": "how many weeks in a row have i trained", "g": "en"}
+{"l": "streak", "t": "whats my streak at", "g": "en"}
+{"l": "streak", "t": "is my streak still alive or did last week break it", "g": "en"}
+{"l": "streak", "t": "الستريك بتاعي وصل كام اسبوع؟", "g": "ar"}
+{"l": "streak", "t": "بقالي كام اسبوع ورا بعض بتمرن من غير ما اقطع؟", "g": "ar"}
+{"l": "streak", "t": "كم أسبوعًا متتاليًا تمرنت دون انقطاع؟", "g": "ar"}
+{"l": "stronger", "t": "am i getting any stronger", "g": "en"}
+{"l": "stronger", "t": "been at this 4 months, are my lifts actually going up?", "g": "en"}
+{"l": "stronger", "t": "hows my squat progressing compared to when i started", "g": "en"}
+{"l": "stronger", "t": "انا قوتي بتزيد ولا واقف مكاني؟", "g": "ar"}
+{"l": "stronger", "t": "بقالي تلات شهور بتمرن، الاوزان بتاعتي اتحسنت عن الاول؟", "g": "ar"}
+{"l": "stronger", "t": "هل أتقدم في رفع الأثقال مقارنة بالشهر الماضي؟", "g": "ar"}
+{"l": "best_lift", "t": "whats my bench pr", "g": "en"}
+{"l": "best_lift", "t": "show me my records, all of them if u can", "g": "en"}
+{"l": "best_lift", "t": "heaviest deadlift ive ever done? a friend asked and i blanked", "g": "en"}
+{"l": "best_lift", "t": "أعلى وزن شلته في السكوات كان كام؟", "g": "ar"}
+{"l": "best_lift", "t": "عايز اشوف الارقام القياسية بتاعتي في كل التمارين", "g": "ar"}
+{"l": "best_lift", "t": "ما هي أفضل أرقامي في تمارين القوة؟", "g": "ar"}
+{"l": "why_stuck", "t": "why has my bench been stuck at 70 for a month", "g": "en"}
+{"l": "why_stuck", "t": "ohp hasnt moved in weeks and im training hard, whats going on", "g": "en"}
+{"l": "why_stuck", "t": "same dumbells every week for curls, cant get past them, how come", "g": "en"}
+{"l": "why_stuck", "t": "ليه البنش بتاعي مش بيزيد بقاله شهر؟", "g": "ar"}
+{"l": "why_stuck", "t": "واقف على نفس الوزن في السكوات من تلات اسابيع ومش فاهم السبب", "g": "ar"}
+{"l": "why_stuck", "t": "لماذا توقفت أوزاني في الرفعة الميتة عن الزيادة؟", "g": "ar"}
+{"l": "why_scale", "t": "why am i not losing weight", "g": "en"}
+{"l": "why_scale", "t": "im eating clean and training 4x a week but the scale wont move, why", "g": "en"}
+{"l": "why_scale", "t": "trying to bulk and still the same weight after 5 weeks, whats wrong", "g": "en"}
+{"l": "why_scale", "t": "ليه وزني ثابت ومش بينزل؟", "g": "ar"}
+{"l": "why_scale", "t": "ماشي على الدايت بالمللي والميزان مش راضي يتحرك، المشكلة فين", "g": "ar"}
+{"l": "why_scale", "t": "لماذا لا يزيد وزني رغم أنني آكل كثيرًا؟", "g": "ar"}
+{"l": "learned", "t": "what have you noticed about my habits", "g": "en"}
+{"l": "learned", "t": "any patterns youve picked up on from my logs so far", "g": "en"}
+{"l": "learned", "t": "after all these weeks tracking, what did u learn about me", "g": "en"}
+{"l": "learned", "t": "لاحظت ايه عليا من ساعة ما بدأت اسجل؟", "g": "ar"}
+{"l": "learned", "t": "في عادات معينة عندي انت اخدت بالك منها؟", "g": "ar"}
+{"l": "learned", "t": "ما الذي تعلمته عن عاداتي حتى الآن؟", "g": "ar"}
+{"l": "know_me", "t": "what do you know about me", "g": "en"}
+{"l": "know_me", "t": "what info do u have on me, like age height goal and all that", "g": "en"}
+{"l": "know_me", "t": "tell me everything you've got saved about me", "g": "en"}
+{"l": "know_me", "t": "انت تعرف عني ايه؟", "g": "ar"}
+{"l": "know_me", "t": "ايه البيانات اللي عندك عني، فاكر سني وطولي وهدفي؟", "g": "ar"}
+{"l": "know_me", "t": "ما المعلومات التي تعرفها عني؟", "g": "ar"}
+{"l": "did_today", "t": "did i train today", "g": "en"}
+{"l": "did_today", "t": "did todays workout get saved? i think i finished it this morning", "g": "en"}
+{"l": "did_today", "t": "have i already done a session today or not", "g": "en"}
+{"l": "did_today", "t": "هو انا اتمرنت النهاردة؟", "g": "ar"}
+{"l": "did_today", "t": "مش فاكر سجلت تمرين النهاردة ولا لأ، موجود عندك؟", "g": "ar"}
+{"l": "did_today", "t": "هل أنهيت تمرينًا اليوم؟", "g": "ar"}
+{"l": "schedule", "t": "when is my next workout", "g": "en"}
+{"l": "schedule", "t": "which days am i supposed to train again", "g": "en"}
+{"l": "schedule", "t": "planning my week at work, what days are my gym days", "g": "en"}
+{"l": "schedule", "t": "تمريني الجاي امتى؟", "g": "ar"}
+{"l": "schedule", "t": "ايام التمرين بتاعتي ايه في الاسبوع؟ عايز اظبط مواعيد الشغل عليها", "g": "ar"}
+{"l": "schedule", "t": "ما هي الأيام المحددة لتمريني هذا الأسبوع؟", "g": "ar"}
+{"l": "usual_food", "t": "what do i normally have for breakfast", "g": "en"}
+{"l": "usual_food", "t": "what are the foods i log the most", "g": "en"}
+{"l": "usual_food", "t": "i feel like i eat the same lunch every day, what is it usually", "g": "en"}
+{"l": "usual_food", "t": "انا في العادة بفطر ايه؟", "g": "ar"}
+{"l": "usual_food", "t": "ايه اكتر اكل بيتكرر عندي في العشا، حاسس اني باكل نفس الحاجة كل يوم", "g": "ar"}
+{"l": "usual_food", "t": "ماذا آكل عادةً على الغداء؟", "g": "ar"}
+{"l": "meal_weak", "t": "which of my meals has the least protein", "g": "en"}
+{"l": "meal_weak", "t": "what meal is dragging my day down, breakfast probably?", "g": "en"}
+{"l": "meal_weak", "t": "out of breakfast lunch and dinner which one is my weakest", "g": "en"}
+{"l": "meal_weak", "t": "انهي وجبة عندي اضعف واحدة في البروتين؟", "g": "ar"}
+{"l": "meal_weak", "t": "الفطار ولا العشا اللي مبوظلي اليوم؟ شوف وجباتي وقولي اضعفهم", "g": "ar"}
+{"l": "meal_weak", "t": "أي وجباتي هي الأقل في البروتين؟", "g": "ar"}
+{"l": "muscle_most", "t": "which muscle do i train the most", "g": "en"}
+{"l": "muscle_most", "t": "what exercise have i done more than any other", "g": "en"}
+{"l": "muscle_most", "t": "am i doing mostly chest? whats getting the most sets", "g": "en"}
+{"l": "muscle_most", "t": "اكتر عضلة بلعبها هي ايه؟", "g": "ar"}
+{"l": "muscle_most", "t": "ايه اكتر تمرين عملته من ساعة ما بدأت، اكيد البنش صح", "g": "ar"}
+{"l": "muscle_most", "t": "ما العضلة التي أدربها أكثر من غيرها؟", "g": "ar"}
+{"l": "muscle_least", "t": "what muscle am i neglecting", "g": "en"}
+{"l": "muscle_least", "t": "is there a body part i barely train, looking at my past workouts", "g": "en"}
+{"l": "muscle_least", "t": "which muscle group is my weakest link", "g": "en"}
+{"l": "muscle_least", "t": "ايه العضلة اللي انا مهملها؟", "g": "ar"}
+{"l": "muscle_least", "t": "حاسس ان في حتة في جسمي مش واخدة حقها في التمرين، هي انهي؟", "g": "ar"}
+{"l": "muscle_least", "t": "ما أضعف عضلة لدي؟", "g": "ar"}
+{"l": "effect", "t": "do i lift better when i sleep more", "g": "en"}
+{"l": "effect", "t": "does eating more protein actually make a difference in my lifts, going by my data", "g": "en"}
+{"l": "effect", "t": "is there a link between my bad sleep and my weight going up", "g": "en"}
+{"l": "effect", "t": "النوم بيأثر على اوزاني في التمرين؟", "g": "ar"}
+{"l": "effect", "t": "لما باكل كارب اكتر بلاقي نفسي اقوى، ده حقيقي عندي في الارقام ولا بيتهيألي؟", "g": "ar"}
+{"l": "effect", "t": "هل يؤثر عدد خطواتي في وزني؟", "g": "ar"}
+{"l": "week", "t": "how was my week", "g": "en"}
+{"l": "week", "t": "give me a quick recap of this week, food training everything", "g": "en"}
+{"l": "week", "t": "sum up last week for me", "g": "en"}
+{"l": "week", "t": "اسبوعي كان عامل ازاي؟", "g": "ar"}
+{"l": "week", "t": "لخصلي الاسبوع اللي فات في كلمتين، تمرين واكل ونوم", "g": "ar"}
+{"l": "week", "t": "أعطني ملخصًا لهذا الأسبوع.", "g": "ar"}
+{"l": "month", "t": "how did this month go", "g": "en"}
+{"l": "month", "t": "was december better than november for me", "g": "en"}
+{"l": "month", "t": "monthly recap please, wanna see how i did vs the one before", "g": "en"}
+{"l": "month", "t": "الشهر ده كان عامل ازاي معايا؟", "g": "ar"}
+{"l": "month", "t": "قارنلي الشهر ده بالشهر اللي فات، انا اتحسنت ولا رجعت لورا", "g": "ar"}
+{"l": "month", "t": "كيف كان أدائي هذا الشهر مقارنة بالشهر الماضي؟", "g": "ar"}
+{"l": "track", "t": "am i on track", "g": "en"}
+{"l": "track", "t": "overall how am i doing? be honest with me", "g": "en"}
+{"l": "track", "t": "big picture, are things going well for me or not", "g": "en"}
+{"l": "track", "t": "انا ماشي صح ولا لأ؟", "g": "ar"}
+{"l": "track", "t": "قولي بصراحة وضعي العام ايه، انا ماشي كويس على الخطة؟", "g": "ar"}
+{"l": "track", "t": "كيف حالي بشكل عام، هل أسير على الطريق الصحيح؟", "g": "ar"}
+{"l": "bodyfat", "t": "whats my body fat percentage", "g": "en"}
+{"l": "bodyfat", "t": "any idea how much fat im carrying, like in %", "g": "en"}
+{"l": "bodyfat", "t": "can you estimate my bf from my measurements", "g": "en"}
+{"l": "bodyfat", "t": "نسبة الدهون في جسمي كام؟", "g": "ar"}
+{"l": "bodyfat", "t": "عايز اعرف الدهون عندي كام في المية، ينفع تحسبها من مقاساتي؟", "g": "ar"}
+{"l": "bodyfat", "t": "كم تبلغ نسبة الدهون في جسمي؟", "g": "ar"}
+{"l": "bmi", "t": "whats my bmi", "g": "en"}
+{"l": "bmi", "t": "doctor asked for my body mass index, what is it", "g": "en"}
+{"l": "bmi", "t": "is my bmi in the normal range", "g": "en"}
+{"l": "bmi", "t": "ال bmi بتاعي كام؟", "g": "ar"}
+{"l": "bmi", "t": "الدكتور سألني على مؤشر كتلة الجسم ومعرفتش ارد، هو كام؟", "g": "ar"}
+{"l": "bmi", "t": "ما هو مؤشر كتلة جسمي؟", "g": "ar"}
+{"l": "today", "t": "whats my workout today", "g": "en"}
+{"l": "today", "t": "just got to the gym, what am i doing today", "g": "en"}
+{"l": "today", "t": "is it push or legs today", "g": "en"}
+{"l": "today", "t": "النهاردة هلعب ايه؟", "g": "ar"}
+{"l": "today", "t": "انا داخل الجيم اهو، تمرين النهاردة ايه؟", "g": "ar"}
+{"l": "today", "t": "ما هو تمرين اليوم؟", "g": "ar"}
+{"l": "tomorrow", "t": "what am i training tomorrow", "g": "en"}
+{"l": "tomorrow", "t": "whats on for tmrw? wanna pack my bag tonight", "g": "en"}
+{"l": "tomorrow", "t": "do i have a workout tomorrow and what is it", "g": "en"}
+{"l": "tomorrow", "t": "بكرة عندي تمرين ايه؟", "g": "ar"}
+{"l": "tomorrow", "t": "هنزل بكرة الصبح بدري قبل الشغل، هلعب ايه؟", "g": "ar"}
+{"l": "tomorrow", "t": "ما التمرين المقرر لي غدًا؟", "g": "ar"}
+{"l": "weights", "t": "how much should i put on the bar for squats", "g": "en"}
+{"l": "weights", "t": "what weight do i use for lat pulldown, never know where to start", "g": "en"}
+{"l": "weights", "t": "did 60kg x 10 last time on bench, what should i lift this time", "g": "en"}
+{"l": "weights", "t": "اشيل كام في البنش؟", "g": "ar"}
+{"l": "weights", "t": "اخر مرة عملت ١٠ عدات بسهولة ب٢٠ كيلو دامبل، ازود لكام المرة دي", "g": "ar"}
+{"l": "weights", "t": "ما الوزن المناسب لي في تمرين السكوات؟", "g": "ar"}
+{"l": "eat", "t": "what should i eat now", "g": "en"}
+{"l": "eat", "t": "just finished training and im starving, any ideas for a meal", "g": "en"}
+{"l": "eat", "t": "need a high protein dinner idea, nothing fancy", "g": "en"}
+{"l": "eat", "t": "آكل ايه دلوقتي؟", "g": "ar"}
+{"l": "eat", "t": "لسه مخلص تمرين وجعان موت، اقترح عليا وجبة سريعة", "g": "ar"}
+{"l": "eat", "t": "ماذا تقترح عليّ أن آكل على العشاء؟", "g": "ar"}
+{"l": "left_today", "t": "how many calories do i have left today", "g": "en"}
+{"l": "left_today", "t": "had lunch and a shake already, how much protein is still left for the day", "g": "en"}
+{"l": "left_today", "t": "whats remaining for me today", "g": "en"}
+{"l": "left_today", "t": "فاضلي كام سعرة النهاردة؟", "g": "ar"}
+{"l": "left_today", "t": "اتغديت وسجلت كل حاجة، باقيلي بروتين قد ايه لحد اخر اليوم", "g": "ar"}
+{"l": "left_today", "t": "كم تبقّى لي من البروتين والسعرات اليوم؟", "g": "ar"}
+{"l": "protein_need", "t": "how much protein should i be eating a day", "g": "en"}
+{"l": "protein_need", "t": "i weigh 84kg and want to build muscle, how many grams of protein do i need", "g": "en"}
+{"l": "protein_need", "t": "is 120g protein enough for someone like me", "g": "en"}
+{"l": "protein_need", "t": "المفروض آكل بروتين كام جرام في اليوم؟", "g": "ar"}
+{"l": "protein_need", "t": "واحد في الجيم قالي لازم ٢٠٠ جرام بروتين، انا محتاج كام بالظبط؟", "g": "ar"}
+{"l": "protein_need", "t": "كم أحتاج من البروتين يوميًا لبناء العضلات؟", "g": "ar"}
+{"l": "calories_why", "t": "how many calories should i eat a day to lose weight", "g": "en"}
+{"l": "calories_why", "t": "why is my calorie target 2150, seems low to me", "g": "en"}
+{"l": "calories_why", "t": "where did you get this calorie number from", "g": "en"}
+{"l": "calories_why", "t": "المفروض آكل كام سعرة في اليوم؟", "g": "ar"}
+{"l": "calories_why", "t": "ليه حاططلي ١٩٠٠ سعرة بس؟ حاسس انهم قليلين عليا", "g": "ar"}
+{"l": "calories_why", "t": "كيف حُسب هدف السعرات اليومي الخاص بي؟", "g": "ar"}
+{"l": "water_need", "t": "how much water should i drink a day", "g": "en"}
+{"l": "water_need", "t": "is 2 litres enough if i train 5 days a week or do i need more", "g": "en"}
+{"l": "water_need", "t": "whats a good water target for my weight", "g": "en"}
+{"l": "water_need", "t": "المفروض اشرب كام لتر مية في اليوم؟", "g": "ar"}
+{"l": "water_need", "t": "الجو حر وبعرق كتير في التمرين، محتاج اشرب مية قد ايه", "g": "ar"}
+{"l": "water_need", "t": "كم لترًا من الماء ينبغي أن أشرب يوميًا؟", "g": "ar"}
+{"l": "short_time", "t": "only got 25 mins today, what can i do", "g": "en"}
+{"l": "short_time", "t": "im running late and have to be out of the gym by 6, can we make todays session quick", "g": "en"}
+{"l": "short_time", "t": "no time today, just a fast one pls", "g": "en"}
+{"l": "short_time", "t": "معايا نص ساعة بس النهاردة", "g": "ar"}
+{"l": "short_time", "t": "عندي ميتنج كمان ٤٠ دقيقة ومش هلحق التمرين كله، اعمل ايه منه؟", "g": "ar"}
+{"l": "short_time", "t": "ليس لدي اليوم سوى عشرين دقيقة للتمرين.", "g": "ar"}
+{"l": "kit_today", "t": "im at home today, only have dumbbells", "g": "en"}
+{"l": "kit_today", "t": "hotel gym has just a bench and some light dbs, what can i do with that", "g": "en"}
+{"l": "kit_today", "t": "no barbell available today only machines, adjust it for me", "g": "en"}
+{"l": "kit_today", "t": "انا في البيت النهاردة ومعايا دامبلز بس", "g": "ar"}
+{"l": "kit_today", "t": "الجيم قافل النهاردة وعندي استك مقاومة وبس، ينفع اتمرن بيه؟", "g": "ar"}
+{"l": "kit_today", "t": "لا يتوفر لدي اليوم سوى حبل مقاومة، فكيف أتمرن؟", "g": "ar"}
+{"l": "missed", "t": "missed my workout yesterday, what do i do", "g": "en"}
+{"l": "missed", "t": "couldnt make it to the gym wednesday cuz of work, should i make it up or just carry on", "g": "en"}
+{"l": "missed", "t": "skipped leg day oops, now what", "g": "en"}
+{"l": "missed", "t": "فاتني تمرين امبارح، اعمل ايه؟", "g": "ar"}
+{"l": "missed", "t": "مقدرتش اروح الجيم يوم الاتنين عشان الشغل، اعوضه ولا اكمل عادي؟", "g": "ar"}
+{"l": "missed", "t": "فاتني تمرين أمس، هل أعوضه أم أتابع الخطة؟", "g": "ar"}
+{"l": "sore", "t": "legs are so sore from tuesday, should i still train", "g": "en"}
+{"l": "sore", "t": "im exhausted today and my whole body is stiff, train or rest?", "g": "en"}
+{"l": "sore", "t": "chest still sore from last session is it ok to go again", "g": "en"}
+{"l": "sore", "t": "جسمي مكسر من تمرين امبارح، اتمرن ولا اريح؟", "g": "ar"}
+{"l": "sore", "t": "رجلي لسه شادة من السكوات ومش قادر انزل السلم، ينفع العب النهاردة؟", "g": "ar"}
+{"l": "sore", "t": "عضلاتي متعبة جدًا من التمرين السابق، هل أتمرن اليوم؟", "g": "ar"}
+{"l": "pain", "t": "my shoulder hurts when i bench", "g": "en"}
+{"l": "pain", "t": "theres a sharp pain in my knee every time i squat below parallel, started last week", "g": "en"}
+{"l": "pain", "t": "lower back is hurting since deadlifts", "g": "en"}
+{"l": "pain", "t": "كتفي بيوجعني لما برفع دراعي لفوق", "g": "ar"}
+{"l": "pain", "t": "حاسس بألم في ركبتي مع كل نزلة سكوات من اسبوع، اعمل ايه", "g": "ar"}
+{"l": "pain", "t": "أشعر بألم في المعصم أثناء تمرين الضغط.", "g": "ar"}
+{"l": "bad_sleep_train", "t": "slept like 4 hours, should i still go train", "g": "en"}
+{"l": "bad_sleep_train", "t": "baby kept me up all night, is it worth going to the gym today or skip", "g": "en"}
+{"l": "bad_sleep_train", "t": "terrible sleep last night can i still do my workout", "g": "en"}
+{"l": "bad_sleep_train", "t": "منمتش كويس امبارح، اتمرن النهاردة ولا لأ؟", "g": "ar"}
+{"l": "bad_sleep_train", "t": "نايم تلات ساعات بس وعندي تمرين رجل، اروح ولا أأجل؟", "g": "ar"}
+{"l": "bad_sleep_train", "t": "لم أنم جيدًا الليلة الماضية، فهل من المناسب أن أتمرن؟", "g": "ar"}
+{"l": "low_mood", "t": "zero motivation today, dont feel like doing anything", "g": "en"}
+{"l": "low_mood", "t": "had a crap day at work and honestly feel like quitting this whole gym thing", "g": "en"}
+{"l": "low_mood", "t": "i just cant be bothered anymore, whats even the point", "g": "en"}
+{"l": "low_mood", "t": "ماليش نفس لأي حاجة النهاردة", "g": "ar"}
+{"l": "low_mood", "t": "يومي كان زفت وبفكر ابطل الجيم خالص، مفيش حماس", "g": "ar"}
+{"l": "low_mood", "t": "فقدت الحماس وأفكر في التوقف عن التمرين.", "g": "ar"}
+{"l": "overate", "t": "i ate way too much today", "g": "en"}
+{"l": "overate", "t": "went to a birthday and had like 4 slices of cake plus pizza, did i ruin my diet", "g": "en"}
+{"l": "overate", "t": "totally blew my calories last night how do i fix it", "g": "en"}
+{"l": "overate", "t": "لخبطت في الاكل جامد النهاردة", "g": "ar"}
+{"l": "overate", "t": "كنت معزوم وكلت محشي وبط وحلويات لحد ما اتفرتكت، كده الدايت ضاع؟", "g": "ar"}
+{"l": "overate", "t": "أفرطت في الأكل أمس، ماذا أفعل الآن؟", "g": "ar"}
+{"l": "ex_swap", "t": "swap barbell rows for something else", "g": "en"}
+{"l": "ex_swap", "t": "the leg press is always taken at my gym, give me an alternative", "g": "en"}
+{"l": "ex_swap", "t": "can i do dumbbell press instead of barbell bench", "g": "en"}
+{"l": "ex_swap", "t": "غيرلي تمرين السكوات بحاجة تانية", "g": "ar"}
+{"l": "ex_swap", "t": "جهاز الكيبل زحمة دايما في الجيم عندنا، ايه بديل الترايسبس بوش داون؟", "g": "ar"}
+{"l": "ex_swap", "t": "أريد استبدال تمرين العقلة بتمرين آخر.", "g": "ar"}
+{"l": "ex_remove", "t": "remove lunges from my plan", "g": "en"}
+{"l": "ex_remove", "t": "take out the upright rows pls, i dont want them in there", "g": "en"}
+{"l": "ex_remove", "t": "i have too many bicep exercises, drop the hammer curls", "g": "en"}
+{"l": "ex_remove", "t": "شيل تمرين اللانجز من البرنامج", "g": "ar"}
+{"l": "ex_remove", "t": "مش عايز البلانك ده في يوم الرجل خلاص، امسحه", "g": "ar"}
+{"l": "ex_remove", "t": "احذف تمرين الدفع بالأرجل من خطتي.", "g": "ar"}
+{"l": "ex_add", "t": "add lateral raises to my shoulder day", "g": "en"}
+{"l": "ex_add", "t": "can you put some calf work in on leg day, i want an extra exercise there", "g": "en"}
+{"l": "ex_add", "t": "i want to add face pulls to pull day", "g": "en"}
+{"l": "ex_add", "t": "ضيفلي تمرين بطن في آخر التمرين", "g": "ar"}
+{"l": "ex_add", "t": "عايز ازود هيب ثراست على يوم الرجل، حطهولي في الخطة", "g": "ar"}
+{"l": "ex_add", "t": "أضف تمرين العقلة إلى يوم الظهر.", "g": "ar"}
+{"l": "ex_how", "t": "how do i do a romanian deadlift properly", "g": "en"}
+{"l": "ex_how", "t": "where should my elbows be on bench press? not sure my form is right", "g": "en"}
+{"l": "ex_how", "t": "show me how to do a goblet squat", "g": "en"}
+{"l": "ex_how", "t": "ازاي اعمل الديدليفت صح؟", "g": "ar"}
+{"l": "ex_how", "t": "في السكوات المفروض انزل لحد فين وضهري يبقى عامل ازاي؟", "g": "ar"}
+{"l": "ex_how", "t": "كيف أؤدي تمرين الضغط بالطريقة الصحيحة؟", "g": "ar"}
+{"l": "ex_suggest", "t": "best exercises for rear delts?", "g": "en"}
+{"l": "ex_suggest", "t": "wanna grow my glutes, what exercises work best for them", "g": "en"}
+{"l": "ex_suggest", "t": "good tricep exercises pls", "g": "en"}
+{"l": "ex_suggest", "t": "ايه احسن تمارين للباي؟", "g": "ar"}
+{"l": "ex_suggest", "t": "عايز اكبر السمانة، تنصحني بتمارين ايه ليها", "g": "ar"}
+{"l": "ex_suggest", "t": "ما أفضل التمارين لعضلات الظهر العريضة؟", "g": "ar"}
+{"l": "change_days", "t": "can i train 3 days a week instead of 5", "g": "en"}
+{"l": "change_days", "t": "my shifts changed, from now on i can only do sat mon and thursday", "g": "en"}
+{"l": "change_days", "t": "i want to go up to 4 days per week", "g": "en"}
+{"l": "change_days", "t": "عايز اخلي التمرين ٤ ايام في الاسبوع بدل ٣", "g": "ar"}
+{"l": "change_days", "t": "مواعيد شغلي اتغيرت، خلي ايام التمرين الاحد والتلات والخميس على طول", "g": "ar"}
+{"l": "change_days", "t": "أريد تقليل أيام التمرين إلى يومين في الأسبوع.", "g": "ar"}
+{"l": "move_day", "t": "move todays workout to tomorrow", "g": "en"}
+{"l": "move_day", "t": "got a dentist appt thursday, can we shift that session to friday", "g": "en"}
+{"l": "move_day", "t": "push leg day to saturday this week pls", "g": "en"}
+{"l": "move_day", "t": "انقل تمرين النهاردة لبكرة", "g": "ar"}
+{"l": "move_day", "t": "عندي فرح يوم الخميس، ينفع اخلي تمرينته يوم الجمعة المرة دي؟", "g": "ar"}
+{"l": "move_day", "t": "هل يمكن نقل تمرين الثلاثاء إلى يوم الأربعاء؟", "g": "ar"}
+{"l": "shorter", "t": "my workouts are too long, can you cut them down", "g": "en"}
+{"l": "shorter", "t": "i want all my sessions to be 45 min max from now on", "g": "en"}
+{"l": "shorter", "t": "is there a way to make the whole program shorter, 90 min every time is too much", "g": "en"}
+{"l": "shorter", "t": "التمارين طويلة اوي، قصرهالي", "g": "ar"}
+{"l": "shorter", "t": "عايز كل تمرينة متعديش ٤٥ دقيقة بعد كده، مش قادر اقعد ساعة ونص كل مرة", "g": "ar"}
+{"l": "shorter", "t": "أرغب في أن تكون تمريناتي أقصر بشكل عام.", "g": "ar"}
+{"l": "harder", "t": "this plan is too easy, make it harder", "g": "en"}
+{"l": "harder", "t": "i finish every workout barely sweating, can we step it up a bit", "g": "en"}
+{"l": "harder", "t": "give me more of a challenge pls", "g": "en"}
+{"l": "harder", "t": "التمرين سهل عليا اوي، صعبه شوية", "g": "ar"}
+{"l": "harder", "t": "بخلص الجلسة كل مرة وانا حاسس اني معملتش حاجة، زود الصعوبة", "g": "ar"}
+{"l": "harder", "t": "البرنامج سهل جدًا بالنسبة لي، أريده أصعب.", "g": "ar"}
+{"l": "easier", "t": "this program is too hard for me, make it easier", "g": "en"}
+{"l": "easier", "t": "im a beginner and cant keep up with all these sets every session, tone it down please", "g": "en"}
+{"l": "easier", "t": "can we lower the difficulty a bit", "g": "en"}
+{"l": "easier", "t": "البرنامج صعب عليا، خففه شوية", "g": "ar"}
+{"l": "easier", "t": "مش قادر اكمل ولا تمرينة للآخر، ينفع تسهل الخطة عليا؟", "g": "ar"}
+{"l": "easier", "t": "الخطة صعبة جدًا عليّ، اجعلها أسهل.", "g": "ar"}
+{"l": "deload", "t": "should i take a deload week", "g": "en"}
+{"l": "deload", "t": "been going heavy for 8 weeks straight, think its time for a lighter week", "g": "en"}
+{"l": "deload", "t": "set up a deload for next week", "g": "en"}
+{"l": "deload", "t": "عايز اعمل اسبوع ديلود", "g": "ar"}
+{"l": "deload", "t": "بقالي شهرين بشيل تقيل من غير راحة، نخلي الاسبوع الجاي خفيف؟", "g": "ar"}
+{"l": "deload", "t": "أريد أسبوعًا مخففًا لاستعادة نشاطي.", "g": "ar"}
+{"l": "goal_change", "t": "i want to switch from cutting to bulking", "g": "en"}
+{"l": "goal_change", "t": "change my goal to losing fat, summer is coming", "g": "en"}
+{"l": "goal_change", "t": "im done losing weight, now i just wanna build muscle. update my goal", "g": "en"}
+{"l": "goal_change", "t": "عايز اغير هدفي من تنشيف لتضخيم", "g": "ar"}
+{"l": "goal_change", "t": "خلاص مش عايز اخس تاني، خلي الهدف زيادة عضل", "g": "ar"}
+{"l": "goal_change", "t": "أريد تغيير هدفي إلى خسارة الوزن.", "g": "ar"}
+{"l": "new_plan", "t": "make me a new workout plan", "g": "en"}
+{"l": "new_plan", "t": "bored of this program, build me a fresh one from scratch", "g": "en"}
+{"l": "new_plan", "t": "can u create a completely new push pull legs plan for me", "g": "en"}
+{"l": "new_plan", "t": "اعملي خطة تمرين جديدة", "g": "ar"}
+{"l": "new_plan", "t": "بقالي ٤ شهور على نفس البرنامج وزهقت، عايز برنامج جديد من الاول", "g": "ar"}
+{"l": "new_plan", "t": "أريد برنامجًا تدريبيًا جديدًا بالكامل.", "g": "ar"}
+{"l": "food_swap", "t": "i hate tuna, what can i have instead", "g": "en"}
+{"l": "food_swap", "t": "whats a good replacement for rice", "g": "en"}
+{"l": "food_swap", "t": "im lactose intolerant so no whey or milk, give me other options", "g": "en"}
+{"l": "food_swap", "t": "مش بحب البيض، ايه البديل؟", "g": "ar"}
+{"l": "food_swap", "t": "الفراخ زهقت منها كل يوم، ابدلها بايه يكون فيه نفس البروتين", "g": "ar"}
+{"l": "food_swap", "t": "ما البديل المناسب للشوفان؟", "g": "ar"}
+{"l": "food_info", "t": "how much protein in 200g chicken breast", "g": "en"}
+{"l": "food_info", "t": "calories in a plate of koshary?", "g": "en"}
+{"l": "food_info", "t": "is there a lot of carbs in lentils, how much per cup", "g": "en"}
+{"l": "food_info", "t": "البيضة فيها كام جرام بروتين؟", "g": "ar"}
+{"l": "food_info", "t": "طبق الفول بالزيت فيه كام سعرة تقريبا", "g": "ar"}
+{"l": "food_info", "t": "كم سعرة حرارية في مئة غرام من الأرز المطبوخ؟", "g": "ar"}
+{"l": "food_log", "t": "had 3 eggs and 2 toast for breakfast", "g": "en"}
+{"l": "food_log", "t": "log a protein shake with a banana and milk for me", "g": "en"}
+{"l": "food_log", "t": "just ate a chicken shawarma sandwich and fries, add it", "g": "en"}
+{"l": "food_log", "t": "فطرت فول وبيضتين ورغيف عيش", "g": "ar"}
+{"l": "food_log", "t": "سجلي علبة زبادي وموزة كلتهم دلوقتي", "g": "ar"}
+{"l": "food_log", "t": "سجّل أنني تناولت ٢٠٠ غرام دجاج مع الأرز على الغداء.", "g": "ar"}
+{"l": "food_fix", "t": "delete the pizza i logged, that was a mistake", "g": "en"}
+{"l": "food_fix", "t": "i put 200g of rice but it was only 100, can you fix it", "g": "en"}
+{"l": "food_fix", "t": "i logged lunch twice remove one of them", "g": "en"}
+{"l": "food_fix", "t": "امسح الموزة اللي سجلتها الصبح", "g": "ar"}
+{"l": "food_fix", "t": "كتبت الفراخ ٣٠٠ جرام وهي كانت ١٥٠ بس، عدلها", "g": "ar"}
+{"l": "food_fix", "t": "احذف وجبة العشاء التي سجلتها بالخطأ.", "g": "ar"}
+{"l": "weigh_log", "t": "i weigh 83.4 this morning", "g": "en"}
+{"l": "weigh_log", "t": "stepped on the scale today and it said 78.2, put that in", "g": "en"}
+{"l": "weigh_log", "t": "log my weight 91kg", "g": "en"}
+{"l": "weigh_log", "t": "وزني النهاردة ٨٦ كيلو ونص سجله", "g": "ar"}
+{"l": "weigh_log", "t": "لسه نازل من على الميزان، طلعت ٧٩.٨", "g": "ar"}
+{"l": "weigh_log", "t": "سجّل وزني اليوم: ٧٢ كيلوغرامًا.", "g": "ar"}
+{"l": "travel", "t": "im travelling next week for 5 days", "g": "en"}
+{"l": "travel", "t": "flying to dubai on thursday for work, what happens with my training while im away", "g": "en"}
+{"l": "travel", "t": "going on vacation for 2 weeks what do i do about the plan", "g": "en"}
+{"l": "travel", "t": "انا مسافر الاسبوع الجاي", "g": "ar"}
+{"l": "travel", "t": "طالع الساحل عشر ايام مع العيلة، اعمل ايه في التمرين وانا هناك؟", "g": "ar"}
+{"l": "travel", "t": "سأسافر لمدة أسبوع، كيف أحافظ على برنامجي؟", "g": "ar"}
+{"l": "what_do", "t": "what should i focus on right now", "g": "en"}
+{"l": "what_do", "t": "if i could improve one thing what would you pick", "g": "en"}
+{"l": "what_do", "t": "theres so much to fix idk where to start, what matters most for me", "g": "en"}
+{"l": "what_do", "t": "اركز على ايه الفترة الجاية؟", "g": "ar"}
+{"l": "what_do", "t": "لو في حاجة واحدة احسنها عشان اوصل اسرع تبقى ايه؟", "g": "ar"}
+{"l": "what_do", "t": "ما أهم شيء ينبغي أن أحسّنه؟", "g": "ar"}
+{"l": "vent", "t": "bro that leg day murdered me lol", "g": "en"}
+{"l": "vent", "t": "those last set of bulgarians, i think i saw god", "g": "en"}
+{"l": "vent", "t": "today's workout absolutely destroyed me haha", "g": "en"}
+{"l": "vent", "t": "التمرين النهاردة موتني يا كوتش هههه", "g": "ar"}
+{"l": "vent", "t": "السكوات ده خلص عليا، انا طلعت من الجيم زاحف 😂", "g": "ar"}
+{"l": "vent", "t": "لقد قضى عليّ تمرين الأرجل اليوم!", "g": "ar"}
+{"l": "insult", "t": "youre useless", "g": "en"}
+{"l": "insult", "t": "worst coach ever, you dont understand anything i say", "g": "en"}
+{"l": "insult", "t": "this app is so dumb, u never give me a proper answer", "g": "en"}
+{"l": "insult", "t": "انت مالكش لازمة", "g": "ar"}
+{"l": "insult", "t": "انت غبي ولا ايه، كل ما اسألك ترد عليا بأي كلام", "g": "ar"}
+{"l": "insult", "t": "أنت عديم الفائدة ولا تفهم شيئًا.", "g": "ar"}
+{"l": "keep", "t": "nah leave it how it is", "g": "en"}
+{"l": "keep", "t": "actually never mind, dont change anything", "g": "en"}
+{"l": "keep", "t": "forget it, the old one was fine keep it", "g": "en"}
+{"l": "keep", "t": "خلاص سيبها زي ما هي", "g": "ar"}
+{"l": "keep", "t": "لا لا انسى، مش عايز اغير حاجة", "g": "ar"}
+{"l": "keep", "t": "لا داعي للتغيير، أبقِ كل شيء كما هو.", "g": "ar"}
+{"l": "robot", "t": "are you a real person or a bot", "g": "en"}
+{"l": "robot", "t": "is this ai or is there an actual coach typing", "g": "en"}
+{"l": "robot", "t": "wait am i talking to a human", "g": "en"}
+{"l": "robot", "t": "انت بني ادم ولا روبوت؟", "g": "ar"}
+{"l": "robot", "t": "هو في حد حقيقي بيرد عليا ولا ده ذكاء اصطناعي", "g": "ar"}
+{"l": "robot", "t": "هل أنت إنسان أم برنامج؟", "g": "ar"}
+{"l": "outside", "t": "whats the capital of australia", "g": "en"}
+{"l": "outside", "t": "can you help me write an email to my boss about a raise", "g": "en"}
+{"l": "outside", "t": "who won the match last night", "g": "en"}
+{"l": "outside", "t": "الدولار بكام النهاردة؟", "g": "ar"}
+{"l": "outside", "t": "عربيتي مش راضية تدور من الصبح، تعرف ميكانيكي كويس؟", "g": "ar"}
+{"l": "outside", "t": "ما أفضل فيلم يمكنني مشاهدته هذا المساء؟", "g": "ar"}
+{"l": "thanks", "t": "thanks man", "g": "en"}
+{"l": "thanks", "t": "ok great, that helped a lot", "g": "en"}
+{"l": "thanks", "t": "perfect thank you coach", "g": "en"}
+{"l": "thanks", "t": "تسلم يا كوتش", "g": "ar"}
+{"l": "thanks", "t": "تمام جدا، الله ينور عليك", "g": "ar"}
+{"l": "thanks", "t": "شكرًا جزيلًا لك.", "g": "ar"}
+{"l": "hello", "t": "hey coach", "g": "en"}
+{"l": "hello", "t": "good morning", "g": "en"}
+{"l": "hello", "t": "yo whats up", "g": "en"}
+{"l": "hello", "t": "ازيك يا كوتش عامل ايه", "g": "ar"}
+{"l": "hello", "t": "صباح الفل", "g": "ar"}
+{"l": "hello", "t": "السلام عليكم", "g": "ar"}
+{"l": "help", "t": "what can you do", "g": "en"}
+{"l": "help", "t": "im new here, what kind of things can i ask you", "g": "en"}
+{"l": "help", "t": "how does this chat work, what do u help with", "g": "en"}
+{"l": "help", "t": "انت بتعرف تعمل ايه؟", "g": "ar"}
+{"l": "help", "t": "لسه منزل الابلكيشن، اقدر اسألك في ايه بالظبط؟", "g": "ar"}
+{"l": "help", "t": "بماذا يمكنك أن تساعدني؟", "g": "ar"}

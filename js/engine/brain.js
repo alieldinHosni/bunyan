@@ -39,15 +39,19 @@ function load(M){
   B=M.buckets;D=M.dim;C=M.labels;ES=M.es;WS=M.ws;T=M.temp||1;
   E=bytes(M.e);W=bytes(M.w);V=M.bias;ready=true;}
 function isLoaded(){return ready;}
+function vec(ps){var h=new Float32Array(D),i,j,k;for(i=0;i<ps.length;i++){k=ps[i]*D;for(j=0;j<D;j++)h[j]+=E[k+j];}return h;}
+/* How alike two messages are, 0 to 1, by what the reader learned rather than by letters. */
+function near(f,g){
+  if(!ready)return 0;var a=vec(pieces(f,B)),b=vec(pieces(g,B)),x=0,y=0,z=0;
+  for(var j=0;j<D;j++){x+=a[j]*b[j];y+=a[j]*a[j];z+=b[j]*b[j];}return y&&z?x/Math.sqrt(y*z):0;}
 /* [{l, p}], likeliest first. */
 function guess(f,top){
   if(!ready)return [];
   var ps=pieces(f,B);if(!ps.length)return [];
-  var h=new Float32Array(D),i,j,k,q;
-  for(i=0;i<ps.length;i++){k=ps[i]*D;for(j=0;j<D;j++)h[j]+=E[k+j];}
+  var h=vec(ps),q;
   var nm=ES/Math.sqrt(ps.length);
   var z=C.map(function(_,c){var s=V[c];for(q=0;q<D;q++)s+=W[c*D+q]*WS*h[q]*nm;return s/T;});
   var m=Math.max.apply(null,z),sum=0;z=z.map(function(x){var e=Math.exp(x-m);sum+=e;return e;});
   return z.map(function(x,c){return {l:C[c],p:x/sum};}).sort(function(a,b){return b.p-a.p;}).slice(0,top||5);}
 
-export {guess, hash, isLoaded, load, pieces};
+export {guess, hash, isLoaded, load, near, pieces};

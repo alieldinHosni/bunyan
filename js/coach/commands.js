@@ -156,7 +156,7 @@ function commandOf(text,unit){
     return {cmd:"travel.set",gear:gear,days:days,until:tw.length?tw[tw.length-1]:"",next:nxt};}
 
   /* ---- taking the last change back ---- */
-  if(/^(undo|undo that|undo it|undo the last|swap it back|put it back|change it back|switch it back|revert|revert it|revert that|take it back|take that back|رجعه|رجعها|رجع زي ما كان|الغي اللي فات|الغي اخر حاجه|تراجع)( please| pls|)$/.test(fq))return {cmd:"undo.last"};
+  if(/^(undo|undo that|undo it|undo the last|swap it back|put it back|change it back|switch it back|(?:go|put it|take it|bring it) back to (?:how|what|the way) it was|go back to (?:before|the old one)|revert|revert it|revert that|take it back|take that back|رجعه|رجعها|رجع زي ما كان|الغي اللي فات|الغي اخر حاجه|تراجع)( please| pls|)$/.test(fq))return {cmd:"undo.last"};
 
   /* ---- sleep and soreness, for today ---- */
   if(!asks){var sm=raw.toLowerCase().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/ة/g,"ه").match(/(slept|sleep|got|نمت|نوم)[^0-9]{0,12}(\d+(?:[.,]\d)?) ?(hours|hour|hrs|hr|h|ساعات|ساعه)/);

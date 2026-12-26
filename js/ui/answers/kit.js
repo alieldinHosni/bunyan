@@ -21,9 +21,9 @@ function n(a,s){a.b.push({n:agree(s)});return a;}
    noun after a figure is put right here; and a prefix written on its own ("لـتضخيم") joins its word. */
 var COUNTED=[["يوم","أيام","يومًا"],["ليلة","ليالٍ","ليلة"],["أسبوع","أسابيع","أسبوعًا"],["مرة","مرات","مرة"],["مجموعة","مجموعات","مجموعة"],["تمرين","تمارين","تمرينًا"],["ساعة","ساعات","ساعة"],["دقيقة","دقائق","دقيقة"],["خطوة","خطوات","خطوة"],["حصة","حصص","حصة"],["عدّة","عدّات","عدّة"],["وجبة","وجبات","وجبة"],["شهر","أشهر","شهرًا"],["كيلو","كيلوات","كيلو"]];
 var FORM={};COUNTED.forEach(function(c){c.forEach(function(w){FORM[w]=c;});});
-var COUNT=new RegExp("(\\d[\\d,]*(?:\\.\\d+)?) ("+Object.keys(FORM).sort(function(a,b){return b.length-a.length;}).join("|")+")(?![\\u0600-\\u06FF])","g");
+var COUNT=new RegExp("(\\d[\\d,]*(?:\\.\\d+)?) ("+Object.keys(FORM).sort(function(a,b){return b.length-a.length;}).join("|")+")(?![\\u0621-\\u0652])","g");
 function agree(s){
-  s=String(s==null?"":s);if(!/[\u0600-\u06FF]/.test(s))return s;
+  s=String(s==null?"":s);if(!/[\u0600-\u06FF]/.test(s))return s.replace(/\b(?:in|over) ((?:this|last) (?:week|month)|yesterday)\b/g,"$1");
   return s.replace(COUNT,function(m,d,w){var x=+d.replace(/,/g,""),c=FORM[w],r=x%100;
       return d+" "+(x!==Math.floor(x)?c[0]:x===1||x===2||x===0?w:r>=3&&r<=10?c[1]:r>=11?c[2]:c[0]);})
     .replace(/(^|[^\u0600-\u06FF])لـال(?=[\u0621-\u064A])/g,"$1لل").replace(/(^|[^\u0600-\u06FF])([لب])ـ(?=[\u0621-\u064A])/g,"$1$2");}

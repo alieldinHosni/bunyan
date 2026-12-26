@@ -3,7 +3,7 @@
    An answer says the figure, what it is against (their target, or the days before), and how many days it
    rests on; a comparison under one part in twenty is called the same. */
 import {t, tm} from "../../i18n/dict.js";
-import {act, fill, l, list, n, p} from "./kit.js";
+import {act, fill, l, list, n, p, uiLang} from "./kit.js";
 import {S} from "../../state.js";
 import {fmtW} from "../../units.js";
 import {fmtN, num, pretty} from "../../util.js";
@@ -30,8 +30,9 @@ var SPAN={today:"today",yesterday:"yesterday",week:"this week",lastweek:"last we
 function spanName(o){var s=o.span;if(!s){var w=Math.round((Date.parse(o.to)-Date.parse(o.from))/6048e5);return fill(t(w<=1?"the last week":"the last {n} weeks"),{n:w});}
   return s.key==="n"?fill(t(s.n===1?"yesterday":"the last {n} days"),{n:s.n}):t(SPAN[s.key]);}
 /* What it rests on, last and small. */
+function cm(){return uiLang()==="ar"?"، ":", ";}
 function rests(a,o){
-  var s=o.kind==="day"?"":fill(t(o.n===1?"From 1 day in your log":"From {n} days in your log"),{n:o.n})+", "+spanName(o)+(o.wd?", "+fill(t("{d} only"),{d:wdName(o.wd,true)}):"")+"."+(o.part?" "+fill(t(o.part===1?"1 day with only part of its food logged is left out.":"{n} days with only part of their food logged are left out."),{n:o.part}):"");
+  var s=o.kind==="day"?"":fill(t(o.n===1?"From 1 day in your log":"From {n} days in your log"),{n:o.n})+cm()+spanName(o)+(o.wd?cm()+fill(t("{d} only"),{d:wdName(o.wd,true)}):"")+"."+(o.part?" "+fill(t(o.part===1?"1 day with only part of its food logged is left out.":"{n} days with only part of their food logged are left out."),{n:o.part}):"");
   if(s)n(a,s);return a;}
 var OPEN={sleep:["Log sleep",{"data-sheet":"sleep"}],kcal:["Open Food",{"data-tab":"food"}],protein:["Open Food",{"data-tab":"food"}],carbs:["Open Food",{"data-tab":"food"}],fat:["Open Food",{"data-tab":"food"}],water:["Open Food",{"data-tab":"food"}],steps:["Log steps",{"data-sheet":"steps"}],weight:["Log weight",{"data-sheet":"weigh"}]};
 function open(a,m){var x=OPEN[m]||["Open Training",{"data-tab":"train"}];return act(a,t(x[0]),x[1]);}

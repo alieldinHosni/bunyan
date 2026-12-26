@@ -278,4 +278,4 @@ function liveAt(log,i){var m=log[i],n=log.length-1;
 export {ASK, askNext, bubble, hasOlder, liveAt, chatShown, openRow, histLink, histSheet, NEXT, vChat, TOPIC, blocks, buttons, chips};
 /* The coach's routing lives in js/ui/answers/route.js; what callers have always asked
    chat.js for is still answered here. */
-export {liveChips, warmCoach, ask, isSafety, inbodyReading, findMsg, follow, pruneChat} from "../answers/route.js";
+export {liveChips, warmCoach, meant, mindReady, ask, isSafety, inbodyReading, findMsg, follow, pruneChat} from "../answers/route.js";

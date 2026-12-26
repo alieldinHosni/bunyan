@@ -30,6 +30,7 @@ import {birthStage} from "../../engine/conditions.js";
 import {INGREDIENT, aKnow, aLive, aLog, aSelf, aThread, aUnknown, anchorOf, answerOf, talkOf, selfOf, threadOf} from "./answers.js";
 import {read as readLog} from "../../engine/logq.js";
 import {normalize} from "../../coach/understand.js";
+import {agrees, asked, mean, mindReady, teach, title} from "./mean.js";
 import {chatShown} from "../views/chat.js";
 import {FAQ_OVER, FAQ_STRONG, KEEP, MUSCLEWORD, checked, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, SCOPE, scopeAnswer, scopeOf, told} from "./route-limits.js";
@@ -210,14 +211,15 @@ function womenFaq(q){
 /* "Can I do box jumps?", about one exercise for this person (engine/cando.js): not a request to change
    the day, not a food, not a time. */
 var CANQ=/^(so |but |ok |hey )?(can i|could i|may i|am i allowed to|is it (ok|okay|safe|fine|bad)( for me)?( to)?|should i (do|avoid|try)|is .* (safe|ok|okay|good|bad) for me|هل (ينفع|يمكنني|استطيع|اقدر)|ينفع|ممكن اعمل|اقدر اعمل|مسموح)/,
-  CANNOT=/today|tomorrow|tonight|instead|swap|replace|switch|add |log |move|twice|after|before|every day|how many|two days|in a row|with (cardio|weights)|النهارده|بكره|بدل|اضيف|ضيف|سجل|كل يوم|يومين|ورا بعض|امرن|مرتين|كام مره|قبل|بعد/;
+  CANNOT=/today|tomorrow|tonight|instead|skip |swap|replace|switch|add |log |move|twice|after|before|every day|how many|two days|in a row|with (cardio|weights)|النهارده|بكره|بدل|اضيف|ضيف|سجل|كل يوم|يومين|ورا بعض|امرن|مرتين|كام مره|قبل|بعد/;
 /* "Why am I stuck?": what it reasons about (engine/reason.js), the lifts or the scale. */
 var WHYQ=/((why|how come|whats wrong|reason).*(stuck|no progress|not (progressing|improving|getting (stronger|anywhere)|losing|dropping|moving|growing?|gaining|going (up|down))|stopped|plateau|isnt (moving|going|dropping)|not growin|no gains|arent (going|moving)))|^(im |i am )?stuck( again)?$|(ليه|ليش|لماذا|ايه سبب).*(ثابت|واقف|وقف|مش بيزيد|مش بيتحرك|مش بينزل|مش بخس|مش بتقدم|مفيش تقدم|مبيزيدش|مش بزيد|مبزيدش|ما يزيد|مبينزلش)/,
   WHYSC=/weight(?!s)|scale|losing|kilo|\bkg\b|\bfat\b|وزني|الميزان|بخس|بينزل|مبينزلش/;
 var PLAIN=[[/^(box )?jump(s|ing)?( squats?)?$|^plyo(metrics?)?$|^(القفز|نط|قفز)$/,"Front Box Jump"],[/^sit ?ups?$|^abs?$|^(بطن|سيت ?اب|البطن)$/,"Sit-Up"],[/^crunch(es)?$|^كرانش$/,"Crunches"],[/^planks?$|^بلانك$/,"Plank"],[/^burpees?$|^بيربي$/,"Burpee"],
   [/^(run|running|jog|jogging)$|^(اجري|الجري|جري)$/,"Running"],[/^(skip|skipping|jump rope|rope)$|^نط الحبل$/,"Rope Jumping"],[/^squats?$|^(سكوات|السكوات|قرفصاء)$/,"Barbell Squat"],[/^deadlifts?(ing)?$|^(ديدلفت|الديدلفت)$/,"Barbell Deadlift"],
   [/^lunges?$|^(لانجز|لانج)$/,"Dumbbell Lunges"],[/^push ?ups?$|^press ?ups?$|^(ضغط|بوش ?اب)$/,"Pushups"],[/^(pull|chin) ?ups?$|^(عقله|بول ?اب)$/,"Pullups"],[/^leg raises?$/,"Hanging Leg Raise"],[/^dips?$|^ديبس$/,"Dips - Chest Version"],[/^(kettlebell )?swings?$/,"One-Arm Kettlebell Swings"],
-  [/^(overhead|shoulder|military) press(es)?$/,"Standing Military Press"],[/^bench( press)?$|^(بنش|البنش)$/,"Barbell Bench Press - Medium Grip"]];
+  [/^(overhead|shoulder|military) press(es)?$/,"Standing Military Press"],[/^bench( press)?$|^(بنش|البنش)$/,"Barbell Bench Press - Medium Grip"],
+  [/^leg press(es)?$|^(ليج|الليج) ?برس$/,"Leg Press"],[/^leg extensions?$/,"Leg Extensions"],[/^(ham(string)? |lying |leg )+curls?$/,"Lying Leg Curls"],[/^hip thrusts?$|^هيب ثرست$/,"Barbell Hip Thrust"],[/^(barbell |bent over )*rows?$/,"Bent Over Barbell Row"],[/^(lat )?pull ?downs?$/,"Wide-Grip Lat Pulldown"]];
 function canAsk(q){
   var f=fold(q);if(!CANQ.test(f)||CANNOT.test(f)||f.split(" ").length>12)return null;
   /* The plain word for a movement ("box jumps", "سكوات") is its ordinary form. */
@@ -234,7 +236,7 @@ function isSafety(q){try{return !!safetyOf(q).cls;}catch(e){return false;}}
    when the chat opens instead, a piece per idle moment, before anything is typed. */
 var WARM=false;
 function warmCoach(){
-  if(WARM)return;WARM=true;
+  if(WARM)return;WARM=true;mindReady();
   /* The two indexes are built a slice at a time (about SLICE ms each): a step that
      says false is not done and runs again at the next idle moment, so a tap made while
      the coach warms is answered between slices, not after all of it. */
@@ -294,6 +296,8 @@ function aLost(a,m){
    Read before the rules, which know a fixed list of questions. */
 var KNOWQ=/(what|tell me what|whatever) (do|have|did|can) you (\S+ )?(know|learned|learnt|learn|noticed?|remember|figured out|seen|found)( out)? (about|of|on|from) (me|my|us)|(tell me|show me|what are) (about )?my (patterns?|habits?)|what do you know( about me|)$|(انت |)(عارف|تعرف|بتعرف|فاكر) (ايه |انا |حاجه |)(عني|عندي ايه)|(اتعلمت|عرفت|لاحظت|لاحظتي) (ايه|حاجه)( عني|)|وش تعرف عني|ايه اللي (تعرفه|عرفته|لاحظته) عني/,
   LEARNQ=/learn|notic|pattern|habit|figured|اتعلمت|لاحظت/;
+/* "What should I work on?", asked of the whole: the coach's own first thing. */
+var FOCUSQ=/^(so |ok |okay |well |and |طب |طيب )*(what (should|do|can|must) i (focus on|work on|improve|fix|change|do better)( first| now| next| most| the most|)|what should i do( now| first| differently|)|whats (the |my )?(one thing|first thing|biggest (problem|mistake|issue)|priority|weak (point|spot))( to (fix|do|change|improve)|)|اعمل ايه( دلوقتي| يعني| الاول|)|اركز علي ايه|احسن ايه|ايه (اهم|اول) حاجه( اعملها|))$/;
 function aboutMe(q,R){
   if(!S.onboarded)return null;
   var f=" "+normalize(q).f+" ",g=f.replace(/ what is /g," whats ").replace(/ i am /g," im ").trim(),log=chatShown(),last=log[log.length-1];
@@ -305,8 +309,10 @@ function aboutMe(q,R){
   if(KNOWQ.test(g))return {id:"know2",only:LEARNQ.test(g)};
   var pv=last&&num(last.at)>Date.now()-30*60000?anchorOf(log):null,th=pv?threadOf(g,pv):null;
   if(th)return {id:"thread",th:{k:th.k,on:th.on,prev:pv}};
+  if(FOCUSQ.test(g))return {id:"focus"};
   if(/^(why|how come|ليه|ليش) /.test(g)||WHYQ.test(fold(q)))return null;
   var ex=R&&R.entities&&R.entities.exercise.length;
+  if(ex&&/(عامل|عامله|ماشي|ماشيه) (ايه|ازاي) (في|علي|مع) |اخباري? (في |)|how (am i|is it) (doing|going) (on|with|in) /.test(g))return {id:"record"};
   var se=selfOf(g,R);if(se)return {id:"self",self:se};
   if(/(what|ايه|اي) (did|have|do) i (eat|ate|have|had)|(اكلت|كلت) ايه/.test(g))return null;
   var lq=null;try{lq=readLog(g,pv&&pv.lq&&(pv===last)?pv.lq:null);}catch(e){lq=null;}
@@ -382,27 +388,28 @@ function askOne(q,id,lang){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
       var rcp=null,wf=womenFaq(text),cq=null;
+      VIA="firm";
       if(wf){iid="faq";it.faq=wf;byR=true;}
       else if(scopeOf(text))iid="scope";
       else if(me){iid=me.id;byR=true;it.th=me.th;it.self=me.self;it.lq=me.lq;it.only=me.only;it.rq=me.rq;it.an=me.an;it.talk=me.talk;}
       else if(WHYQ.test(fold(text))&&!namedFood(text,true)){iid=WHYSC.test(fold(text))?"weight":"plateau";byR=true;}
       else if(cq=canAsk(text)){iid="cando";it.ex=cq;byR=true;}
-      else if(dz&&dz.cmd){var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
+      else if(dz&&dz.cmd){VIA="cmd";var co=actOff(dz.cmd.cmd,dz.cmd.to);if(co)return offMsg(co,text,L);var cr=null;try{cr=planCommand(dz.cmd);}catch(e){cr=null;}
         if(cr)return {q:text,id:"app",at:Date.now(),b:[],acts:cr.acts||[],ag:cr,lang:L};}
-      else if(dz&&dz.say)return {q:text,id:"app",at:Date.now(),b:[],acts:dz.say.acts||[],ag:dz.say,lang:L};
-      else if(dz&&dz.id){iid=dz.id;byR=true;if(dz.text)ptext=dz.text;if(dz.force)it.force=dz.force;if(dz.p)it.p=dz.p;if(dz.faq)it.faq=dz.faq;if(dz.rate)it.rate=dz.rate;}
+      else if(dz&&dz.say&&(VIA="read"))return {q:text,id:"app",at:Date.now(),b:[],acts:dz.say.acts||[],ag:dz.say,lang:L};
+      else if(dz&&dz.id){VIA="read";iid=dz.id;byR=true;if(dz.text)ptext=dz.text;if(dz.force)it.force=dz.force;if(dz.p)it.p=dz.p;if(dz.faq)it.faq=dz.faq;if(dz.rate)it.rate=dz.rate;}
       /* A day told in one message: what was eaten and trained, "what else", "put it in
          my day" (js/coach/recap.js). */
       else if(S.onboarded&&FOODDB&&(rcp=dayTold(text)))return recapMsg(text,rcp,L);
       /* Something to do in the app: it is done, or asked for, the way its button does. */
       else if(S.onboarded&&(cm=commandOf(text,S.prefs.unit))&&!(LOGCMD.test(cm.cmd)&&isQuestion(text))){
-        var ro=actOff(cm.cmd,cm.to);if(ro)return offMsg(ro,text,L);
+        VIA="cmd";var ro=actOff(cm.cmd,cm.to);if(ro)return offMsg(ro,text,L);
         var cg=null;try{cg=cm.cmd==="undo.last"?undoLast():planCommand(cm);}catch(e){cg=null;}
         if(cg)return {q:text,id:"app",at:Date.now(),b:[],acts:cg.acts||[],ag:cg,lang:L};}
       /* A report rather than a question or a request: one question back. */
-      else if(!VERB.some(function(v){return v[0]!=="foodlog"&&v[1].test(fold(text));})&&(sit=situationOf(text))){iid="situation";it.sit=sit;}
-      else if(factOf(text))iid="remember";
-      else if(!byR){iid=route(iid,text,it);
+      else if(!VERB.some(function(v){return v[0]!=="foodlog"&&v[1].test(fold(text));})&&(sit=situationOf(text))){VIA="sit";iid="situation";it.sit=sit;}
+      else if(factOf(text)){VIA="fact";iid="remember";}
+      else if(!byR){VIA="rule";iid=route(iid,text,it);
         /* A general question the written answers know well: that answer, before a rule
            that only shares a word with it ("weights" in "cardio before or after weights"). */
         if(R&&R.kind==="knowledge"&&!R.topic&&ACTION_IDS.indexOf(iid)<0){var fk=null;try{fk=faqMatch(text);}catch(e){fk=null;}
@@ -504,9 +511,53 @@ function askOne(q,id,lang){
     return {q:text,id:iid,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,ag:a.ag,lang:L,rz:a.rz,lq:a.lq,lk:a.lk,rq:a.rq,kq:iid==="know"?it.kq:undefined,
       faq:iid==="faq"?it.faq.id:undefined,
       alt:alt.length?alt:undefined};});
+  if(!id&&!MEANT&&S.onboarded){var mm=null,lost=/^(unknown|smart|clarify)$/.test(msg.id);
+    try{mm=lost?meantBy(text0(q),R,L):better(text0(q),R,L,msg,VIA);}catch(e){mm=null;}if(mm)msg=mm;}
   msg=inUse(msg,L);
   S.chat=(S.chat||[]).concat([msg]).slice(-KEEP);
   return msg;}
+/* ---- what the words most likely mean (./mean.js) ---------------------------------------
+   The rules came to nothing: the trained reader's meaning is asked in the form they know, and
+   the answer kept under the person's own words. Two likely meanings are a question back. */
+var MEANT=0,VIA="";
+function text0(q){return String(q).trim().slice(0,300);}
+function answerAs(l,q,R,L){
+  var w=asked(l,q,R);if(!w)return null;
+  var c0=S.chat,fl=FORCEL,m=null;MEANT++;
+  try{
+    if(w.faq)m=withLang(L,function(){var a=A();a=ANSWER.faq(a,q,{faq:w.faq,ranked:[]})||a;return {id:"faq",faq:w.faq.id,b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,lang:L};});
+    else if(w.id)m=askOne(q,w.id,L);
+    else{FORCEL=L;m=askOne(w.q,null,L);if(m&&!m.tap)m.qq=w.q;}
+  }finally{MEANT--;FORCEL=fl;S.chat=c0;}
+  if(!m||m.tap||/^(unknown|clarify|smart)$/.test(m.id))return null;
+  m.q=q;m.at=Date.now();m.mn=l;return m;}
+function meantBy(q,R,L){
+  var g=mean(q);if(!g)return null;
+  if(g.sure)return answerAs(g.sure,q,R,L);
+  if(!g.ask)return null;
+  var ok=g.ask.filter(function(l){return !!answerAs(l,q,R,L);});if(!ok.length)return null;
+  if(ok.length===1&&g.ask.length>1&&g.p<.45)return null;
+  return withLang(L,function(){var a=A(),at=Date.now();
+    p(a,t(ok.length>1?"Which of these do you mean?":"Do you mean this?"));
+    ok.forEach(function(l){act(a,title(l),{"data-chatmean":l+"|"+at});});
+    act(a,t("Something else"),{"data-chatq":"help","data-chatl":L});
+    return {q:q,id:"clarify",at:at,b:a.b,acts:a.acts,lang:L,mk:ok};});}
+/* A rule did answer. It stands when it says what the reader hears too, when it read the message part by
+   part (a thread, a reply, a day told, an exact request), or when the reader is not sure; else a word in passing set it
+   off, and the meaning wins. */
+function better(q,R,L,m,via){
+  if(m.tap||S.active||/^(thread|reply|recap|live|safety|scope|off)$/.test(m.id))return null;
+  var g=mean(q);if(!g||!g.sure||g.p<(via==="firm"||via==="cmd"?.88:.75))return null;
+  if(agrees(g.sure,m))return null;
+  var x=answerAs(g.sure,q,R,L);if(!x||x.id===m.id&&x.id!=="log"&&x.id!=="self"&&x.id!=="talk"&&x.id!=="faq")return null;
+  return x;}
+/* The meaning picked: remembered for the next time it is said this way, and answered. */
+function meant(at,l){
+  var m=findMsg(at);if(!m||!Array.isArray(m.mk)||m.mk.indexOf(l)<0)return null;
+  teach(m.q,l);
+  var L=m.lang==="ar"?"ar":"en",r=answerAs(l,m.q,readOf(m.q,null),L);if(!r)return null;
+  r.q=withLang(L,function(){return title(l);});r=inUse(r,L);
+  S.chat=(S.chat||[]).concat([r]).slice(-KEEP);return r;}
 /* A choice tapped on a pick: said as the person's own line, then the request goes on
    with it filled in. None of these: where the thing can be found instead. */
 function follow(at,i){
@@ -533,4 +584,5 @@ function follow(at,i){
     S.chat=(S.chat||[]).concat([msg]).slice(-KEEP);return msg;});}
 function findMsg(at){return (S.chat||[]).filter(function(x){return x&&x.at===+at;})[0]||null;}
 
-export {FORCEL, MISSIDS, MUSCLEOF, REDO, WARM, ask, askIn, askOne, dayTold, findFood, findMsg, follow, isSafety, recapMsg, safetyReply, shownFood, shownLabel, warmCoach};
+function viaNow(){return VIA;}
+export {FORCEL, viaNow, answerAs, MISSIDS, MUSCLEOF, REDO, WARM, ask, askIn, askOne, dayTold, findFood, findMsg, follow, isSafety, meant, mindReady, recapMsg, safetyReply, shownFood, shownLabel, warmCoach};

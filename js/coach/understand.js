@@ -172,6 +172,8 @@ function resolveEx(k,ctx,order){
 function fromPool(k,mine,variants){
   var kw=wordsOf(k);
   var own=mine.filter(function(n){var nw=wordsOf(n),ns=sq(n);
+    /* A calf press on the leg press machine is not the leg press. */
+    if(/\bcalf\b/i.test(n)&&!/calf|calves/i.test(k))return false;
     return kw.every(function(w){return nw.indexOf(w)>=0;})||ns.indexOf(sq(k).replace(/s$/,""))>=0;});
   /* A plain name ("squat") is the plain lift, not a variant whose name holds a word
      the person did not say ("hack", "front"): those only when nothing else is theirs. */

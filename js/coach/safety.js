@@ -276,7 +276,7 @@ function classify(text){
 
 /* Not one of the above, but about the body and worried: when the chat does not understand it, it says where
    to take it instead of guessing. */
-var WORRY=/ (pain\w*|hurts?|hurting|aches?|aching|numb\w*|tingl\w*|blood|bleed\w*|swoll\w*|swell\w*|lump|bulge|rash|fever|infect\w*|doctor|hospital|surgery|dizz\w*|faint\w*|scared|worried|symptoms?|condition|diagnos\w*|weird feeling|clicks?|clicking|cramps?|وجع|بيوجعني|الم|دكتور|مستشفي|دم|ورم|وارم|تنميل|دوخه|خايف|خايفه|قلقان|قلقانه|بيطقطق|بتطقطق|تشنج|شد|سخونيه) /;
+var WORRY=/ (pain\w*|hurts?|hurting|aches?|aching|numb\w*|scar|stitch\w*|wound|brace|tingl\w*|blood|bleed\w*|swoll\w*|swell\w*|lump|bulge|rash|fever|infect\w*|doctor|hospital|surgery|dizz\w*|faint\w*|scared|worried|symptoms?|condition|diagnos\w*|weird feeling|clicks?|clicking|cramps?|وجع|بيوجعني|الم|دكتور|مستشفي|دم|ورم|وارم|تنميل|دوخه|خايف|خايفه|قلقان|قلقانه|بيطقطق|بتطقطق|تشنج|شد|سخونيه) /;
 function worried(text){return WORRY.test(prep(text).replace(/ و(?=[\u0600-\u06FF]{3})/g," "));}
 
 export {worried, classify, fold as safetyFold};
