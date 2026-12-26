@@ -15,7 +15,7 @@ import {fuelLine, headOn, todayPlan} from "../engine/head.js";
 import {HEAD} from "../engine/dayfuel.js";
 import {S} from "../state.js";
 import {esc, fmtN} from "../util.js";
-import {art} from "./art.js";
+import {foodPic} from "../data/foodicons.js";
 import {glyph} from "./glyphs.js";
 
 var NAME={p:"Protein",c:"Carbs",f:"Fat",w:"Water"};
@@ -76,7 +76,7 @@ function bodyNeeds(eaten){
     h+='<div class="fsug">'+suggestFor(focus,kl).map(function(x){
        return '<button class="fsug-t" data-fsug="'+esc(x.id+"|"+x.grams+"|"+x.label)+'" aria-label="'
         +esc(t("Log")+" "+t(FOOD[x.art])+", "+t(x.label)+", "+t(BRINGS[focus]).replace("{n}",Math.round(x.amount)))+'">'
-        +'<span class="fsug-art">'+art(x.art,{still:true})+'</span>'
+        +foodPic({id:x.id,n:FOOD[x.art]},"fsug-pic",true)
         +'<span class="fsug-n">'+esc(t(FOOD[x.art]))+'</span>'
         +'<span class="fsug-v">'+esc(t(BRINGS[focus]).replace("{n}",Math.round(x.amount)))+'</span>'
         +'<span class="fsug-s">'+esc(t(x.label)+" · "+t("{n} kcal").replace("{n}",fmtN(x.kcal)))+'</span></button>';}).join("")

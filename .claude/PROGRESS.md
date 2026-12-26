@@ -1,3 +1,9 @@
+# BUNYAN 4.34 — photos on "Your body needs more" — 26 December 2026
+
+The owner, on the three drawn foods of that card: "can we add the actual pictures of the food since we now
+have them?" All 17 foods it can suggest (engine/needs.js PICKS) have one, so each tile shows its photo.
+Also: what is left is never more than the target (174 g said "175 g to go": rounded to 5).
+
 # BUNYAN 4.33 — 32 more foods with their photos — 26 December 2026
 
 ChatGPT's 32 new photos (#313 to `0a74eb5`), each looked at against its food's full name: right food,

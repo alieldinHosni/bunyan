@@ -23,6 +23,7 @@ function run(t,lib){
   /* ---- what is left ---- */
   t.eq(toGo({id:"p",have:122,want:150}),30,"protein to the nearest 5 g");
   t.eq(toGo({id:"w",have:1900,want:3000}),1000,"water to the nearest 250 ml");
+  t.eq(toGo({id:"p",have:0,want:174}),174,"nothing eaten: the target, not 175");
   t.eq(toGo({id:"p",have:170,want:150}),0,"over is nothing to go");
 
   /* ---- suggestions ---- */

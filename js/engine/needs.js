@@ -33,10 +33,11 @@ function needsNow(eaten,goals,water,hour){
   nodes.forEach(function(n){if(n.behind&&(!focus||n.gap>focus.gap))focus=n;});
   return {nodes:nodes,focus:focus?focus.id:null,expected:e};}
 
-/* What is left of a target, rounded to what a person would aim for: 5 g, 250 ml. */
+/* What is left of a target, rounded to what a person would aim for: 5 g, 250 ml; never more
+   than the target itself (174 g said "175 g to go", owner's screen, 26 Dec). */
 function toGo(n){
   var left=Math.max(0,n.want-n.have);
-  return n.id==="w"?Math.round(left/250)*250:Math.round(left/5)*5;}
+  return Math.min(n.want,n.id==="w"?Math.round(left/250)*250:Math.round(left/5)*5);}
 
 /* Foods to eat for a nutrient, from a short list of everyday portions (values per
    portion from foods.json): [nutrient, id, grams, serving, drawing, kcal, p, c, f]. */
