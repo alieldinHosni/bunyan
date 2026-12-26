@@ -13,9 +13,10 @@ const {FAQ}=await import("../../js/data/faq.js");
 const DIR=process.env.BRAIN_DATA?new URL("file://"+process.env.BRAIN_DATA+"/"):here;
 const read=f=>readFileSync(new URL(f,DIR),"utf8").split("\n").filter(Boolean).map(x=>JSON.parse(x));
 const files=readdirSync(DIR).filter(f=>f.endsWith(".jsonl"));
-let rows=files.filter(f=>!/^hold/i.test(f)).flatMap(read).map(r=>({l:r.l,t:r.t,w:1}));
+let rows=files.filter(f=>!/^(hold|quick)/i.test(f)).flatMap(read).map(r=>({l:r.l,t:r.t,w:1}));
 const faqQ=f=>[].concat(f.ask||[],f.ex||[],f.q||[],f.qs||[],f.en&&f.en.q||[],f.ar&&f.ar.q||[]);
 for(const f of FAQ)for(const q of new Set(faqQ(f)))if(typeof q==="string")rows.push({l:"faq:"+f.id,t:q,w:FW});
+try{for(const r of read("quick.jsonl"))for(const q of r.q.concat(r.qa))rows.push({l:"q:"+r.id,t:q,w:1});}catch(e){}
 const labels=[...new Set(rows.map(r=>r.l))].sort();
 const prep=r=>({l:r.l,y:labels.indexOf(r.l),w:r.w||1,t:r.t,g:r.g||(/[\u0600-\u06ff]/.test(r.t)?"ar":"en"),x:pieces(normalize(r.t).f,B)});
 rows=rows.map(prep).filter(r=>r.x.length);
@@ -49,7 +50,7 @@ function report(name,sets,T=1,show=0){const pr=[];for(const [M,rs] of sets)for(c
   const acc=a=>a.length?(100*a.filter(x=>x.c===x.r.y).length/a.length).toFixed(1):"-";
   console.log(name,"n",pr.length,"top1",acc(pr),"top3",(100*pr.filter(x=>x.top3.includes(x.r.y)).length/pr.length).toFixed(1),"en",acc(pr.filter(x=>x.r.g==="en")),"ar",acc(pr.filter(x=>x.r.g==="ar")));
   for(const th of [.3,.4,.5,.6,.7,.8]){const s=pr.filter(x=>x.p>=th);console.log("  sure ≥",th,"answers",(100*s.length/pr.length).toFixed(0)+"%","right",acc(s));}
-  if(pr.some(x=>/^faq:/.test(x.r.l)))console.log("  meanings",acc(pr.filter(x=>!/^faq:/.test(x.r.l))),"answer bank",acc(pr.filter(x=>/^faq:/.test(x.r.l))));
+  if(pr.some(x=>/^faq:/.test(x.r.l)))console.log("  meanings",acc(pr.filter(x=>!/^(faq|q):/.test(x.r.l))),"everyday",acc(pr.filter(x=>/^q:/.test(x.r.l))),"answer bank",acc(pr.filter(x=>/^faq:/.test(x.r.l))));
   if(show){const c={};pr.filter(x=>x.c!==x.r.y).forEach(x=>{const k=x.r.l+" → "+labels[x.c];c[k]=(c[k]||0)+1;});console.log(Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,show).map(x=>x.join(" ")).join("\n"));}}
 console.log("sentences",rows.length,"meanings",labels.length);
 let T=1;

@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: why a lift is stuck, the program, tomorrow and the last workout (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {todayLine} from "./ans-simple.js";
 import {askable} from "../ask.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
 import {cardioWeek} from "../../engine/cardio.js";
@@ -531,7 +532,19 @@ function nearOf(q,it){
   askable(["help","today","eat"]).forEach(function(id){if(out.length<3&&!seen[id]){seen[id]=1;out.push({id:id});}});
   return out.slice(0,3);}
 function aUnknown(a,q,it){
-  p(a,t("I'm not sure what you mean, so I won't guess.")+" "+t("The nearest things I can do:"));
+  /* Never a dead end (27 Dec): what was recognised is asked about; else what is true today is said, with a way on. */
+  var E=it&&it.reading&&it.reading.entities,x=E&&(E.exercise||[])[0],mu=E&&(E.muscle||[])[0];
+  if(x&&x.name){var xn=exName(x.name);
+    p(a,fill(t("{x}: what would you like to know?"),{x:xn}));
+    act(a,t("How much should I lift?"),{"data-chatsay":fill(t("how much should I lift on {x}"),{x:xn})});act(a,t("How is it going?"),{"data-chatsay":fill(t("how is my {x} going"),{x:xn})});
+    return act(a,t("How to do it"),{"data-exdetail":x.name});}
+  if(mu){var mn=tm(mu).trim().toLowerCase();p(a,fill(t("{x}: what would you like to know?"),{x:tm(mu).trim()}));
+    act(a,t("Exercises for it"),{"data-chatsay":fill(t("exercises for {m}"),{m:mn})});return act(a,t("When did I last train it?"),{"data-chatsay":fill(t("when did I last train {m}"),{m:mn})});}
+  var lg=(S.chat||[]).slice(-1)[0],twice=lg&&lg.id==="unknown"&&Date.now()-num(lg.at)<10*60000;
+  if(twice){p(a,t("Let's try it another way. What is it about?"));
+    if(usesTrain())act(a,t("My training"),{"data-chatq":"today","data-chatl":uiLang()});if(usesFood())act(a,t("My food"),{"data-chatq":"eat","data-chatl":uiLang()});
+    act(a,t("My progress"),{"data-chatq":"track","data-chatl":uiLang()});return act(a,t("What can you answer?"),{"data-chatq":"help","data-chatl":uiLang()});}
+  p(a,t("I don't know that one, and I won't make it up.")+" "+todayLine());a.src=[t("From your log and plan")];
   nearOf(q,it).forEach(function(x){
     if(x.id)act(a,t(ASK[x.id]),{"data-chatq":x.id,"data-chatl":uiLang()});else act(a,x.l,{"data-chatsay":x.say});});
   return a;}

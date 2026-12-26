@@ -6,7 +6,7 @@ import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, uiLang} from "./kit.js";
 import {S} from "../../state.js";
 import {fmtW} from "../../units.js";
-import {fmtN, num, pretty} from "../../util.js";
+import {fmtN, num, pretty, today} from "../../util.js";
 import {wdName} from "../../engine/schedule.js";
 import {work} from "../../engine/logq.js";
 import {allLearned} from "../../engine/learn.js";
@@ -55,6 +55,7 @@ function aLog(a,q,it){
     p(a,mus?fill(t("You last trained {m} on {d}, {a}."),{m:mus,d:pretty(o.latest.d),a:ago}):m==="workouts"||m==="mins"||m==="volume"||m==="sets"?fill(t("Your last workout was on {d}, {a}."),{d:pretty(o.latest.d),a:ago})
       :fill(t("{w}: last logged on {d}, {a}: {v}."),{w:nm,d:pretty(o.latest.d),a:ago,v:val(m,o.latest.v)}));return a;}
   if(o.kind==="count"){
+    if(!o.total&&/^(workouts|sets)$/.test(m)){p(a,mus?fill(t("{m}: not once in that time, by your log."),{m:tm(o.q.mus).trim()}):t("Not once in that time, by your log."));return open(a,m);}
     if(m==="sets")p(a,mus?fill(t("{n} sets for {m} in {s}, about {k} a week."),{n:o.total,m:mus,s:spanName(o),k:o.perWk}):fill(t("{n} sets in {s}, about {k} a week."),{n:fmtN(o.total),s:spanName(o),k:o.perWk}));
     else{p(a,mus?fill(t(o.total===1?"You trained {m} once in {s}.":"You trained {m} {n} times in {s}."),{m:mus,n:o.total,s:spanName(o)}):fill(t(o.total===1?"You trained once in {s}.":"You trained {n} times in {s}."),{n:o.total,s:spanName(o)}));
       if(o.weeks>=2)p(a,fill(t(!mus&&o.goal?"That is {k} a week, against the {g} you planned.":"That is {k} a week."),{k:o.perWk,g:o.goal}));
@@ -110,6 +111,7 @@ function aKnow(a,q,it){
     li.push(fill(t("Your goal: {g}."),{g:t(goalOf(P.goal).label)}));
     if(ag||P.height||w)li.push([ag?fill(t("{n} years old"),{n:ag}):"",P.height?P.height+" "+t("cm"):"",w?fmtW(w):""].filter(Boolean).join(", ")+".");
     if(P.days)li.push(fill(t("You train {d} days a week, about {m} minutes."),{d:P.days,m:P.mins||60}));
+    if(P.birth&&P.birth.at)li.push(fill(t("You had a baby {n} weeks ago."),{n:Math.floor((Date.parse(today())-Date.parse(P.birth.at))/6048e5)}));
     if((P.limits||[]).length)li.push(fill(t("I work around: {l}."),{l:list((P.limits||[]).map(function(x){return t(x.charAt(0).toUpperCase()+x.slice(1)).toLowerCase();}))}));
     p(a,t("What you told me:"));l(a,li.concat(f.map(function(x){return "“"+x.text+"”";})));}
   var on=L.filter(function(x){return x.state==="yes";}),ask=L.filter(function(x){return x.state==="ask";});

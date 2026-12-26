@@ -248,8 +248,8 @@ function commandOf(text,unit){
     else if(glass)ml=(nn||countIn(fq)||1)*250;
     else if(nn>=50)ml=Math.round(nn);
     return {cmd:"water.add",ml:ml};}
-  if(/(^| )(steps|step|خطوه|خطوات)( |$)/.test(q)&&!asks&&/^(log|add|set|record|i walked|walked|i did|did|سجل|ضيف|مشيت|عملت)( |$)/.test(fq))
-    return {cmd:"steps.log",n:Math.round(numIn(fq)),add:/^(add|ضيف)( |$)/.test(fq)};
+  if(/(^| )(steps|step|خطوه|خطوات)( |$)/.test(q)&&!asks&&(/^(log|add|set|record|i walked|walked|i did|did|سجل|ضيف|مشيت|عملت)( |$)/.test(fq)||/^(steps|خطوات) \d+ ?k?$|^\d+ ?k? (steps|خطوه|خطوات)( today| النهارده)?$/.test(fq)))
+    return {cmd:"steps.log",n:Math.round(numIn(fq)*(/\d ?k( |$)|\d ?الاف( |$)|\d ?الف( |$)/.test(fq)?1000:1)),add:/^(add|ضيف)( |$)/.test(fq)};
 
   /* ---- settings ---- */
   if(!asks&&/(switch|change|use|set|turn|put|make|theme|mode|حول|غير|خلي|استخدم|اعمل|ثيم)/.test(fq)||/^(lb|lbs|pounds|kg|kilos|dark mode|light mode|arabic|english|عربي|انجليزي)$/.test(fq)){

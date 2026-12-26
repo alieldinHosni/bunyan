@@ -31,6 +31,7 @@ var AR=/[؀-ۿ]/;
    Arabic-Indic digits, Franco-Arabic (Arabic in Latin letters and digits), the dual
    ("بيضتين" is two eggs), and number words, all to one spelling. */
 var FRANCO={
+  "akalt":"اكلت","akalna":"اكلنا","kalt":"كلت","shrebt":"شربت","sherebt":"شربت","beid":"بيض","bed":"بيض","beda":"بيضه","betten":"بيضتين","roz":"رز","ferakh":"فراخ","feragh":"فراخ","fera5":"فراخ","farkha":"فرخه","moz":"موز","moza":"موزه","3eish":"عيش","3esh":"عيش","foul":"فول","fool":"فول","koshary":"كشري","gebna":"جبنه","laban":"لبن","zabady":"زبادي","sogar":"سكر","mayya":"ميه","maya":"ميه","nahrda":"النهارده","ennahrda":"النهارده","elnahrda":"النهارده","beta3i":"بتاعي","bta3i":"بتاعي","hatmaren":"هتمرن","hatmarren":"هتمرن","akol":"اكل","a5od":"اخد","ynfa3":"ينفع","yenfa3":"ينفع","mesh":"مش","msh":"مش","kam":"كام","ba3d":"بعد","abl":"قبل","2abl":"قبل","tamreen":"تمرين","tamren":"تمرين","wazni":"وزني",
   "a7san":"احسن","ahsan":"احسن","a7sn":"احسن","a2sa":"اقصي","aqsa":"اقصي","e3mel":"اعمل","a3mel":"اعمل","a3ml":"اعمل","e3ml":"اعمل",
   "3amalt":"عملت","3malt":"عملت","3amalto":"عملته","3malto":"عملته","e3melt":"عملت","embare7":"امبارح","imbare7":"امبارح","mbare7":"امبارح",
   "enaharda":"النهارده","elnaharda":"النهارده","nharda":"النهارده","ennaharda":"النهارده","el naharda":"النهارده","naharda":"النهارده",

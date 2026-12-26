@@ -16,6 +16,7 @@ import {birthStage, ispreg, rulesFor} from "./conditions.js";
 import {avoids, limitsOf, standIn, usable} from "./plan.js";
 
 function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}
+var KNEES=/leg press|squat|lunge|step.?up|leg extension|hack|sissy/i;
 var LANDS=/jump|hop|bound|plyo|skater|burpee|sprint|\brun|jog|box (?!squat)|pogo/i;
 /* [what the exercise asks, what they said] for each sore place. */
 var SORE={knee:["It bends the knee hard, or lands on it.","You said your knees are sore."],back:["It loads the lower back.","You said your lower back is sore."],
@@ -49,6 +50,8 @@ function canDo(name){
     if(alt&&(avoids(alt,L)||R&&R.noPlyo&&LANDS.test(alt)))alt=null;}
   /* Cleared, in the first year after a birth: yes, with the signs to stop at. */
   if(ans==="yes"&&d!=null&&d<=365&&(LANDS.test(name)||avoids(name,["strain"]))){ans="care";chain.push(fill(t("You had a baby {n} weeks ago."),{n:wk}),t("Build up slowly, and stop at any leaking, heaviness below, pain at a scar, or a ridge down the middle of your stomach."));}
+  /* Not ruled out, but it bends a sore knee under load: yes, lighter and shallower. */
+  if(ans==="yes"&&(p.limits||[]).indexOf("knee")>=0&&KNEES.test(name)){ans="care";chain.push(t(SORE.knee[1]),t("It bends the knee under load: go lighter, only as deep as it stays comfortable, and stop if it hurts."));}
   if(ans==="yes")chain.push(t("Nothing you told me rules it out: no sore spot it loads, no condition it goes against."));
   if(ans==="no"&&!alt&&/run|jog|sprint/i.test(name))alt=avoids("Cycling",L)?null:"Cycling";
   return {name:name,ans:ans,chain:chain,alt:alt,doc:doc,gear:gear};}

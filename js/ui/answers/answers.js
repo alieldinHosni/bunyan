@@ -13,6 +13,8 @@ export {aElse, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, 
 export {CTXKIND, aFacts, aLetGo, aLogFood, aLowDay, aReassess, aRemember, aSituation, aWeekFood, aWeekTrain, clashes, kcalOn, setsOf} from "./ans-report.js";
 export {DAYSOK, OUTLINE, WDNAME, aAvoid, aAway, aClarify, aCorrection, aDay, aDays, aFit, aFoodDay, aOut, aRecord, aTechnique, aTired, aVolume, aWhy, cap1, dayName, isoWeekdayOf, lastBest, maxText, movementName, rdDate, rdEx, setText, setsFor, topOf, whyEntry} from "./ans-named.js";
 export {aFocus, aKnow, aLog} from "./ans-log.js";
+export {aSimple} from "./ans-simple.js";
+export {aFollow} from "./ans-follow.js";
 export {aSelf, selfOf} from "./ans-self.js";
 export {aReply, aThread, anchorOf, answerOf, threadOf} from "./ans-thread.js";
 export {aTalk, talkOf} from "./ans-talk.js";

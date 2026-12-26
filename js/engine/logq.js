@@ -36,6 +36,9 @@ var METRIC=[
   ["kcal",/(^| )(calories?|kcals?|cals|eat|eats|ate|eating|eaten|food|intake|overeat\w*)( |$)|(^| )(ال)?(سعرات|سعره|سعر حراري|باكل|اكلت|اكل|اكلي|الاكل|بأكل)( |$)/]];
 /* What is asked for rather than looked up: "how much protein do I need", "what should I eat". */
 var OUGHT=/(^| )(should|need|needs|needed|must|supposed|recommend\w*|ideal|enough for|minimum|maximum|safe|allowed|have to|good for|benefits?|required|left|remaining|still|before bed|before (a |my )?workout|after (a |my )?workout|calories (in|are in)|protein (in|is in)|can i|could i|if i|plan|goal|target is|want to|wanna|how do i|how to|better to|best time|best way|today s workout|add|log|set|change|remind)( |$)|(^| )(المفروض|محتاج|محتاجه|احتاج|لازم|ينفع|ممكن|عايز|فاضل|باقي|فاضلي|باقيلي|احسن وقت|سجل|ضيف|غير|هدفي|ازاي|لو)( |$)/;
+/* "I can only train Monday…", "no gym this week", "explain why you raised it": said, or asked of the coach. In Arabic
+   the verb without its ب ("اشرب قد ايه", "انام كام ساعه") asks what one should do, not what one does. */
+var SAID=/(^| )(can only|only (train|work ?out)|(?:don ?t|do not) have (a |any )?(gym|equipment)|explain|too much|too many|a lot last|between sets|per muscle|you (increased|raised|lowered|changed|gave)|hotel|fit my)( |$)|اقدر اتمرن|كتير (امبارح|النهارده|اوي)|لكل عضله|بين المجموعات|التمرين ياخد|^ (و|طب )?(انا )?(اشرب|انام|امشي|اكل|ارتاح|اتمرن|اعمل|العب)( \S+){0,2} (كام|قد ايه)/;
 /* The words that say it is a question of one's own habit. */
 var STAT=[
   ["weekend",/(^| )(on |at |during )?(the )?week ?ends?( |$)|ويك ?اند|عطله|نهايه الاسبوع/],
@@ -87,6 +90,9 @@ function read(f,prev){
       if(q.m!==prev.m&&/^(effect)$/.test(q.stat))q.stat="avg";
       return fits(q);}}
   if(/(coffee|قهوه|missed|miss a|skipped|فاتني|فوت)/.test(f)&&stat!=="count")return null;
+  if(SAID.test(f)&&!/^ (how|كام)/.test(f))return null;if(/لكل عضله|بين المجموعات|between sets|per muscle/.test(f))return null;
+  /* What went in today is the day's own answer (protein, eat, water, steps), with its target. */
+  if(span&&span.key==="today"&&/^(kcal|protein|water|steps)$/.test(m)&&!prev)return null;
   if(!m&&!mus)return null;
   if(!m)m=stat==="last"||stat==="count"?"workouts":"";
   if(!m)return null;

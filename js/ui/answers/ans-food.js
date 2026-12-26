@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: foods: the rest of today, swaps, what is in one (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {shownLabel} from "./kitfood.js";
 import {allowed} from "../../engine/mealplan.js";
 import {t} from "../../i18n/dict.js";
 import {act, fill, foods, l, n, p, uiLang} from "./kit.js";
@@ -8,7 +9,7 @@ import {swapPick} from "../agent.js";
 import {eatenToday} from "../../engine/formulas.js";
 import {mealName, mealSlots} from "../../engine/meals.js";
 import {editDist} from "../../engine/text.js";
-import {FOODDB, foodName, fuzzyFoods, isDrink, nutritionFor, searchFoods, sumNutrition} from "../../engine/nutrition.js";
+import {FOODDB, foodName, fuzzyFoods, gramsFor, isDrink, nutritionFor, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {nutrition} from "../../engine/stats.js";
 import {S, split} from "../../state.js";
 import {fmtN, num, r1, today} from "../../util.js";
@@ -173,6 +174,13 @@ function aFoodInfo(a,q,it){
     if(nx&&ANSWER[nx])return ANSWER[nx](a,q,it);
     p(a,t("I couldn't find that food in the food database. Try its common name, in English or Arabic."));
     return act(a,t("Open Food"),{"data-tab":"food"});}
+  a.fd=f.n;
+  /* The amount asked about, when there is one: "3 eggs", "200 g of rice". */
+  var dq=String(q).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}),am=/(\d+(?:[.,]\d+)?) ?(g|grams?|gm|جرام|جم)(?![a-z\u0600-\u06FF])/i.exec(dq),ct=am?null:/(?:^| )(\d+(?:[.,]\d+)?) (?=[^\d\s])/.exec(dq);
+  if(am||ct){var qn=+(am||ct)[1].replace(",","."),gg=gramsFor(f,qn,am?"g":null);
+    if(gg&&gg.g>0&&qn>0&&(am||qn<=20)){var na=nutritionFor(f,gg.g);
+      p(a,fill(t("{f}, {s}: {k} kcal, {p} g protein, {c} g carbs, {t} g fat."),{f:foodName(f),s:am?fill(t("{n} g"),{n:qn}):shownLabel(gg.label)+" ("+fill(t("{n} g"),{n:Math.round(gg.g)})+")",k:fmtN(Math.round(na.kcal)),p:Math.round(na.p*10)/10,c:Math.round(na.c*10)/10,t:Math.round(na.f*10)/10}));
+      return act(a,t("Log it"),{"data-chatsay":fill(t("log {n} {f}"),{n:am?qn+" "+t("g"):qn,f:foodName(f)})});}}
   var sv=(f.s||[]).filter(function(x){return x[1]>0;})[0]||["100 g",100],ns=nutritionFor(f,sv[1]),nh=nutritionFor(f,f.per||100);
   var gl=fill(t("{n} g"),{n:sv[1]}),lbl=/^\d+\s*g$/.test(sv[0])||uiLang()==="ar"?gl:sv[0]+" ("+gl+")";
   p(a,fill(t("{f}, per {s}: {k} kcal, {p} g protein, {c} g carbs, {x} g fat."),{f:foodName(f),s:lbl,k:fmtN(ns.kcal),p:r1(ns.p),c:r1(ns.c),x:r1(ns.f)}));

@@ -14,11 +14,13 @@
    What the person picks is remembered on this phone (S.said, theirs alone): the same way of saying it is
    read right the next time. Safety never comes here (route-ask.js askOne reads it before anything). */
 import {t} from "../../i18n/dict.js";
+import {uiLang} from "./kit.js";
 import {S} from "../../state.js";
 import {near, guess, isLoaded, load} from "../../engine/brain.js";
 import {normalize} from "../../coach/understand.js";
 import {ideas} from "../../engine/concepts.js";
 import {faqById} from "../../engine/faq.js";
+import {QUICK} from "../../data/quick.js";
 import {today} from "../../util.js";
 
 var SURE=.62,LEAD=.3,PAIR=.6,EACH=.18;
@@ -36,7 +38,7 @@ workouts_count:["How often have I trained?",function(s){return s.mus?"how many t
 duration:["How long are my workouts?","how long are my workouts on average"],
 last_trained:["When did I last train?",function(s){return s.mus?"when did i last train "+s.mus:"when was my last workout";}],
 consistency:["How consistent am I?","how consistent have i been"],streak:["How many weeks in a row?","what is my streak"],
-stronger:["Am I getting stronger?","am i getting stronger"],best_lift:["What are my best lifts?","@strong"],
+stronger:["Am I getting stronger?","am i getting stronger"],best_lift:["What are my best lifts?",function(s){return s.ex?"how is my "+s.ex+" going":"@strong";}],
 why_stuck:["Why aren't my lifts going up?",function(s){return s.ex?"why isnt my "+s.ex.toLowerCase()+" going up":"why am i not getting stronger";}],
 why_scale:["Why isn't my weight moving?",function(s,r){return /gain|bulk|زياد|ازيد|اتخن|تضخيم/.test(r)?"why am i not gaining weight":"why am i not losing weight";}],
 learned:["What have you learned about me?","what have you learned about me"],know_me:["What do you know about me?","what do you know about me"],
@@ -70,15 +72,19 @@ travel:["I'm travelling","i am travelling"],what_do:["What should I work on firs
 vent:["","this workout killed me"],insult:["","you are useless"],keep:["","never mind"],robot:["","are you a robot"],outside:["","write me a poem"],
 thanks:["","@thanks"],hello:["","@hello"],help:["What can you answer?","@help"]};
 /* Said before, and shown what was meant (S.said): the nearest of theirs, when it is close. */
-var SAIDMAX=120,CLOSE=.86;
+var SAIDMAX=120,CLOSE=.95;
 function taught(f){
   var s=(Array.isArray(S.said)?S.said:[]).filter(function(x){return x&&x.f&&x.l;});
   for(var i=s.length-1;i>=0;i--)if(s[i].f===f)return s[i].l;
-  var b=null,bs=CLOSE;s.forEach(function(x){var c=near(f,x.f);if(c>=bs){bs=c;b=x.l;}});return b;}
+  /* Near is not enough: "not enough protein" and "enough protein" are near. The words that turn a meaning round, and every
+     figure, must be the same. */
+  var tw=turns(f),b=null,bs=CLOSE;s.forEach(function(x){if(turns(x.f)!==tw)return;var c=near(f,x.f);if(c>=bs){bs=c;b=x.l;}});return b;}
+var TURN=/^(not|no|dont|cant|without|never|up|down|more|less|most|least|best|worst|lose|gain|before|after|today|tomorrow|yesterday|last|next|this|week|month|مش|لا|من غير|اكتر|اقل|قبل|بعد|بكره|امبارح|النهارده|احسن|اوحش|فوق|تحت|\d+)$/;
+function turns(f){return f.split(" ").filter(function(w){return TURN.test(w)||/\d/.test(w)||ideas(w).some(function(c){return /^(exercise|bodyp|foodname|wday)$/.test(c);});}).sort().join(" ");}
 function teach(q,l){
   if(!known(l))return;var f=normalize(q).f;if(!f)return;
   S.said=(Array.isArray(S.said)?S.said:[]).filter(function(x){return x&&x.f!==f;}).concat([{f:f,l:l,d:today()}]).slice(-SAIDMAX);}
-function known(l){return !!M[l]||/^faq:/.test(l)&&!!faqById(l.slice(4));}
+function known(l){return !!M[l]||/^q:/.test(l)&&!!QUICK[l.slice(2)]||/^faq:/.test(l)&&!!faqById(l.slice(4));}
 /* What the message named, for the question it becomes. */
 var MUSNAME={Quads:"quads",Hamstrings:"hamstrings",Glutes:"glutes",Calves:"calves",Chest:"chest",Back:"back",Shoulders:"shoulders",Biceps:"biceps",Triceps:"triceps",Core:"abs",Abs:"abs",Legs:"legs",Arms:"arms",Forearms:"forearms"};
 var JOINTS=[["knee",/knee|ركب/],["shoulder",/shoulder|كتف/],["lower back",/back|ضهر|ظهر/],["elbow",/elbow|كوع/],["wrist",/wrist|رسغ|معصم/],["hip",/hip |hips|حوض|ورك/],["ankle",/ankle|كاحل/],["neck",/neck|رقب/]];
@@ -87,7 +93,7 @@ var MONTHS="january february march april may june july august september october 
 var SPANS=/^(own_(sleep|kcal|protein|water|steps)|weight_change|workouts_count|duration)$/;
 function slots(R,f){
   var E=R&&R.entities||{},ex=E.exercise||[],nums=(E.numbers||[]),s={ex:ex[0]&&ex[0].name,ex2:ex[1]&&ex[1].name,mus:MUSNAME[(E.muscle||[])[0]]||"",meal:E.meal||"",min:E.minutes||0,kit:(E.equipment||[])[0]||""};
-  var m=/(\d{2,3})(?:\.\d)? ?(?:kgs?|kilos?|كيلو|كجم|lbs?)/.exec(f)||/(?:reach|hit|weigh|to|be|اوصل|ابقي|هبقي) (?:ل)?(\d{2,3})(?= |$)/.exec(f);s.kg=m?+m[1]:0;
+  var m=/(\d{2,3})(?:\.\d)? ?(?:kgs?|kilos?|كيلو|كجم|lbs?)/.exec(f)||/(?:reach|hit|weigh|to|be|اوصل|ابقي|هبقي) (?:ل)?(\d{2,3})(?= |$)/.exec(f);s.kg=m?/lbs?$/.test(m[0])?Math.round(+m[1]/2.20462):+m[1]:0;
   m=/(^| )([1-7]) ?(days?|times|ايام|مرات|x|yom|ayam)/.exec(f);s.n=m?+m[2]:/يومين|مرتين/.test(f)?2:0;
   s.sleep=/sleep|slept|bed|نوم|انام|بنام|نمت|بسهر/.test(f);s.steps=/walk|steps|خطو|مشي|بمشي|بتحرك/.test(f);s.food=/eat|ate|food|calor|protein|diet|اكل|سعر|بروتين/.test(f);
   JOINTS.forEach(function(x){if(!s.joint&&x[1].test(f+" "))s.joint=x[0];});
@@ -98,11 +104,12 @@ function slots(R,f){
    needs something the message did not name. */
 function asked(l,q,R){
   if(/^faq:/.test(l)){var fq=faqById(l.slice(4));return fq?{faq:fq}:null;}
+  if(/^q:/.test(l))return QUICK[l.slice(2)]?{quick:l.slice(2)}:null;
   var m=M[l];if(!m)return null;
   var f=normalize(q).f,s=slots(R,f),c=typeof m[1]==="function"?m[1](s,f):m[1];if(!c)return null;
   if(c.charAt(0)==="@")return {id:c.slice(1)};
   return {q:SPANS.test(l)&&s.span?c.replace(" on average","")+" "+s.span:c};}
-function title(l){if(/^faq:/.test(l)){var f=faqById(l.slice(4));return f?t(f.title):"";}return M[l]&&M[l][0]?t(M[l][0]):"";}
+function title(l){if(/^q:/.test(l)){var qk=QUICK[l.slice(2)];return qk?qk[uiLang()==="ar"?3:2]:"";}if(/^faq:/.test(l)){var f=faqById(l.slice(4));return f?t(f.title):"";}return M[l]&&M[l][0]?t(M[l][0]):"";}
 /* A message with no idea in it of its own ("why not", "how much", "is that a lot") is about what was said
    before it: nothing to read a meaning from. */
 var BARE=/^(good|bad|when|why|howmany|howmuch|most|least|should|neg|past|mine|will|next|new|change|add|stuck|best|today|knowme|suggest|bodyp|world|bot)$/;
@@ -111,11 +118,13 @@ function says(f){var on={},n=0;f.split(" ").forEach(function(w){ideas(w).forEach
 /* Answers of the rules that already say it, by meaning. */
 var SAYS={short_time:"fit missed",kit_today:"fit",missed:"situation missed",pain:"situation sore cando",sore:"sore situation",low_mood:"situation lowday faq",overate:"situation foodday",
   ex_swap:"exswap app cando",ex_remove:"exremove app",ex_add:"exadd app exsuggest",ex_how:"technique cando faq",ex_suggest:"exsuggest",change_days:"days app",deload:"app lighter",travel:"away app",
-  food_fix:"app",weigh_log:"weighlog app",best_lift:"strong record",stronger:"strong record",why_stuck:"plateau",why_scale:"weight",week:"week weektrain",month:"month",track:"track",eta:"weight",
+  food_fix:"app",weigh_log:"weighlog app",best_lift:"strong record",stronger:"strong record",why_stuck:"plateau",why_scale:"weight",week:"week weektrain",month:"month",track:"track",eta:"weight",last_trained:"last record",did_today:"last",usual_food:"foodday",muscle_most:"volume balance",muscle_least:"volume balance",
   weight_trend:"weight",weight_change:"weight",weights:"weights record app",eat:"eat rest crave",left_today:"rest eat",new_plan:"plan reassess app",goal_change:"goal app",what_do:"focus",learned:"know2",know_me:"know2",
   protein_need:"protein faq",calories_why:"calories",water_need:"water faq",tomorrow:"tomorrow",today:"today fit",food_swap:"swap foodinfo",help:"help"};
 var LOGM={own_sleep:"sleep",own_kcal:"kcal",own_protein:"protein",own_water:"water",own_steps:"steps",duration:"mins",workouts_count:"workouts",consistency:"workouts",last_trained:"workouts",weight_change:"weight",weight_now:"weight",weight_trend:"weight"};
+var SELFK={best:"best_lift",lift:"best_lift stronger why_stuck weights",stronger:"stronger why_stuck",change:"weight_change weight_trend why_scale",weighed:"weight_now weight_change",eta:"eta",bmi:"bmi",didtoday:"did_today",schedule:"schedule",usual:"usual_food",mealof:"meal_weak",streak:"streak",kept:"consistency",most:"muscle_most muscle_least",weekday:"own_whichday own_weekend"};
 function agrees(l,m){
+  if(m.id==="self")return (SELFK[m.sk]||"").split(" ").indexOf(l)>=0;
   if(m.id==="log"&&m.lq){var s=m.lq.stat;
     if(l==="own_whichday")return s==="whichday"||s==="max"||s==="min";if(l==="own_weekend")return s==="weekend";if(l==="effect")return s==="effect";
     if(/^muscle_/.test(l))return !!m.lq.mus;
@@ -125,16 +134,17 @@ function agrees(l,m){
 function mean(q){
   if(!isLoaded())return null;
   var f=normalize(q).f;if(!f||f.length<3)return null;
-  var th=taught(f);if(th)return {sure:th,p:1,own:1};
-  var g=guess(f,4),a=g[0],b=g[1];if(!a)return null;
+  var th=taught(f);if(th)return {sure:th,p:.93,own:1};
+  var g=guess(f,12),a=g[0],b=g[1];if(!a)return null;
   if(!says(f)&&!(a.p>=.85&&f.split(" ").length>=4))return null;
   if(a.p>=SURE&&a.p-b.p>=LEAD)return {sure:a.l,p:a.p,all:g};
   if(a.p+b.p>=PAIR&&b.p>=EACH&&title(a.l)&&title(b.l))return {ask:[a.l,b.l],p:a.p,all:g};
-  if(a.p>=.45&&a.p-b.p>=LEAD&&title(a.l))return {ask:[a.l].concat(title(b.l)&&b.p>.06?[b.l]:[]),p:a.p,all:g};
+  if(a.p>=.3&&title(a.l))return {ask:[a.l].concat(title(b.l)&&b.p>.06?[b.l]:[]),p:a.p,all:g};
   return {p:a.p,all:g};}
 var coming=null;
 function mindReady(){
   if(isLoaded())return Promise.resolve();
   if(!coming)coming=import("../../data/brain.js").then(function(m){load(m.default);}).catch(function(){coming=null;});
   return coming;}
-export {M, agrees, asked, mean, mindReady, teach, title};
+function quick(id){var x=QUICK[id];return x?x[uiLang()==="ar"?1:0]:"";}
+export {M, quick, agrees, asked, mean, mindReady, teach, title};
