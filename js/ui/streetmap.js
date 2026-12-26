@@ -54,7 +54,7 @@ var ROAD={motorway:1,trunk:1,primary:1,secondary:2,tertiary:2,minor:3,service:4,
 function kindOf(layer,f){
   var c=f.p.class;
   if(layer==="water")return "water";
-  if(layer==="waterway")return "river";
+  if(layer==="waterway")return c==="river"?null:"river";   /* a river is a shape of its own */
   if(layer==="landcover")return c==="grass"||c==="wood"||c==="farmland"?"park":null;
   if(layer==="landuse")return c==="pitch"||c==="cemetery"||c==="stadium"?"park":null;
   if(layer==="park")return f.type===3?"park":null;
@@ -97,7 +97,7 @@ function nameOf(p){
   var ar=S.prefs&&S.prefs.lang==="ar";
   return ar?(p["name:ar"]||p.name):(p["name:latin"]||p.name_en||p["name:en"]||p.name);}
 /* The names that fit where they stand, the biggest roads first, none over another. */
-function namesSvg(names,f,o,box){
+function namesSvg(names,f,o,box,line){
   var put=[],seen={},out="";
   names.slice().sort(function(a,b){return (a.area?1.5:a.r)-(b.area?1.5:b.r)||b.len-a.len;}).forEach(function(n){
     if(put.length>=9||(!n.area&&n.r>3))return;
@@ -106,11 +106,24 @@ function namesSvg(names,f,o,box){
     var a=n.area?0:n.a;if(a>90)a-=180;if(a<-90)a+=180;
     var c=Math.abs(Math.cos(a*Math.PI/180)),s=Math.abs(Math.sin(a*Math.PI/180)),hw=(w*c+sz*s)/2+7,hh=(w*s+sz*c)/2+7;
     if(x-hw<box[0]||x+hw>box[2]||y-hh<box[1]||y+hh>box[3])return;
+    /* never under the route itself */
+    if(line.some(function(q){return Math.abs(q[0]-x)<hw+4&&Math.abs(q[1]-y)<hh+4;}))return;
     if(put.some(function(q){return Math.abs(q[0]-x)<q[2]+hw&&Math.abs(q[1]-y)<q[3]+hh;}))return;
     put.push([x,y,hw,hh]);seen[t]=1;
     out+='<text class="'+(n.area?"sm-a":"sm-n")+'" transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+a.toFixed(1)+')" dy=".35em">'+esc(n.area&&!/[\u0600-\u06FF]/.test(t)?t.toUpperCase():t)+'</text>';});
   return out;}
 
+/* What of the box's surroundings is on the screen, clear of the fade above and below. */
+function inView(g,w,h){
+  var r=g.ownerSVGElement.getBoundingClientRect(),k=Math.min(r.width/w,r.height/h)||1,x=r.width/k,y=r.height/k*.8;
+  return [(w-x)/2+6,(h-y)/2,(w+x)/2-6,(h+y)/2];}
+/* The route as dots no further apart than a name is wide. */
+function routeDots(pts,f){
+  var out=[],a=null;
+  pts.forEach(function(p){var q=f.at(p[0],p[1]);
+    if(a){var n=Math.floor(Math.hypot(q[0]-a[0],q[1]-a[1])/8);for(var i=1;i<=n;i++)out.push([a[0]+(q[0]-a[0])*i/(n+1),a[1]+(q[1]-a[1])*i/(n+1)]);}
+    out.push(q);a=q;});
+  return out;}
 /* The streets under a route, into <g class="sm"> of its SVG: at once where they are already
    known, otherwise when they arrive. The map is drawn once for the tiles it needs and then
    only moved and scaled as the route grows. over: how far past the box it shows, each side.
@@ -124,11 +137,11 @@ function streets(g,pts,w,h,pad,over,o){
   var p0=pts[0],key=list.join(";")+"|"+p0[0]+","+p0[1];
   var place=function(m){
     if(!g.isConnected)return false;
-    if(g._key!==key){g._key=key;g.innerHTML='<g class="sm-m">'+m.svg+'</g>'+(o.bare?'':'<g class="sm-t"></g>');}
+    if(g._key!==key||!g.firstChild){g._key=key;g.innerHTML='<g class="sm-m">'+m.svg+'</g>'+(o.bare?'':'<g class="sm-t"></g>');}
     var at=f.at(p0[0],p0[1]);
     g.firstChild.setAttribute("transform","translate("+at[0].toFixed(2)+" "+at[1].toFixed(2)+") scale("+f.m.toPrecision(5)+")");
     g.setAttribute("data-far",f.m<.09?"1":"0");
-    if(!o.bare)g.lastChild.innerHTML=namesSvg(m.names,f,at,[-ox+4,-oy+(o.top||4),w+ox-4,h+oy-4]);
+    if(!o.bare)g.lastChild.innerHTML=namesSvg(m.names,f,at,inView(g,w,h),routeDots(pts,f));
     return true;};
   g._want=key;
   if(built[key])return Promise.resolve(place(built[key]));

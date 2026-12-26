@@ -46,7 +46,7 @@ function startRun(act){
   keepAwake(true,true);watch();saveDB();}
 /* Called after every render: a run opened again after the app was closed starts
    watching again. */
-function ensureRunWatch(){if(S.run&&S.run.since!=null){watch();keepAwake(true,true);}else stopWatch();}
+function ensureRunWatch(){if(S.run)paintMap();if(S.run&&S.run.since!=null){watch();keepAwake(true,true);}else stopWatch();}
 function watch(){
   if(watchId!=null||!S.run)return;
   if(!("geolocation" in navigator)){S.run.gps="off";return;}
@@ -134,7 +134,7 @@ function vRun(){
    +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
    +'<h1 class="run-h">'+esc(outdoorName(act,true))+'</h1>'
    +'<span class="run-gps '+esc(r.gps||"wait")+'" id="runGps" role="status">'+gpsHtml(r)+'</span></div>'
-   +'<div class="run-map" aria-hidden="true">'+mapSvg(r)+'<span class="run-ico">'+actIcon(act,56)+'</span></div>'
+   +'<div class="run-map" aria-hidden="true">'+mapSvg(r)+'<span class="run-ico">'+actIcon(act,56)+'</span></div><p class="run-cr" dir="ltr">© OpenStreetMap · OpenFreeMap</p>'
    +'<div class="run-big"><b class="num" id="runD" dir="ltr">'+km(r.dist)+'</b><span>'+esc(t("km"))+'</span></div>'
    +'<div class="run-grid">'+fig("runT",clock(ms),"Moving time")+fig("runPn",rateNow(r,now)||"—",spd?"Speed now km/h":"Pace now /km")
    +fig("runP",rate(r,ms)||"—",spd?"Average km/h":"Average /km")+'</div>'

@@ -5294,52 +5294,39 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .run-gps.on::before{background:var(--ok)}
 .run-gps.weak::before,.run-gps.wait::before{background:var(--warning);animation:wbPulse 1.6s ease-in-out infinite}
 .run-gps.denied::before,.run-gps.off::before{background:var(--danger)}
-.run-map{position:relative;flex:1 1 0;min-height:0;margin:var(--s2) 0}
-.run-map svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.run-map{position:relative;flex:1 1 0;min-height:0;margin:var(--s2) calc(-1 * var(--gutter));overflow:hidden}
+/* With its streets it runs edge to edge and melts into the page above and below. */
+.run.mapped .run-map{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%,#000 84%,transparent);mask-image:linear-gradient(180deg,transparent,#000 14%,#000 84%,transparent)}
+.run-map svg{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+.run-map .sm{opacity:0;transition:opacity var(--m-screen) var(--e-standard)}
+.run.mapped .sm{opacity:1}
+.run-cr{display:block;flex:none;height:14px;margin:-8px 0 var(--s1);font-size:10px;line-height:14px;text-align:center;color:var(--dim);opacity:0}
+.run.mapped .run-cr{opacity:1}
 /* Until there is a line to draw, the activity's own mark. */
 .run-ico{position:absolute;inset:0;display:grid;place-items:center;color:var(--accent);transition:opacity var(--m-comp) var(--e-standard)}
 .run-ico svg{position:static;width:88px;height:88px}
 .run.has .run-ico{opacity:0}
 .run:not(.has) .run-map>svg{opacity:0}
-/* The drawn city (js/ui/runmap.js): streets are the ground showing between blocks,
-   the blocks a shade lighter, buildings lighter again; water and parks are the
-   theme's own tints. The route is the only thing in the accent. */
-.rm-bg{fill:var(--bg)}
-.rm-blk rect{fill:rgba(255,255,255,.035)}
-.rm-bld rect{fill:rgba(255,255,255,.055)}
-.rm-park rect{fill:var(--map-park)}
-.rm-tree circle{fill:var(--map-park);opacity:.9}
-.rm-river{fill:none;stroke:var(--map-water);stroke-linecap:round}
-.rm-bank{fill:none;stroke:rgba(255,255,255,.04);stroke-linecap:round}
-.rm-ripple{fill:none;stroke:rgba(255,255,255,.08);stroke-width:1;stroke-dasharray:2 7}
-.rm-av path{fill:none;stroke:rgba(255,255,255,.07)}
-/* The other grounds (js/ui/runmap.js): a park for a walk, the countryside for a ride,
-   hills for a hike. The same few tones of the theme as the city. */
-.rm-park path{fill:var(--map-park)}
-.rm-pond path{fill:var(--map-water)}
-.rm-path path{fill:none;stroke:rgba(255,255,255,.08);stroke-linecap:round;stroke-linejoin:round}
-.rm-field .f0{fill:rgba(255,255,255,.03)}
-.rm-field .f1{fill:rgba(255,255,255,.06)}
-.rm-field .f2{fill:var(--map-park)}
-.rm-hedge path{fill:none;stroke:var(--map-park);opacity:.9}
-.rm-road path{fill:none;stroke:rgba(255,255,255,.075);stroke-linecap:round}
-.rm-roadc path{fill:none;stroke:rgba(255,255,255,.15);stroke-width:1;stroke-dasharray:6 7}
-.rm-contour path{fill:none;stroke:rgba(255,255,255,.07);stroke-width:1}
-.rm-contour.ix path{stroke:rgba(255,255,255,.13);stroke-width:1.5}
-.rm-stream path{fill:none;stroke:var(--map-water);stroke-linecap:round;stroke-linejoin:round}
-.rm-peak path{fill:rgba(255,255,255,.24)}
-[data-theme="light"] .trun-map .rm-field .f0{fill:rgba(0,0,0,.025)}
-[data-theme="light"] .trun-map .rm-field .f1{fill:rgba(0,0,0,.045)}
-[data-theme="light"] .trun-map .rm-field .f2{fill:var(--map-park)}
-[data-theme="light"] .trun-map .rm-path path,[data-theme="light"] .trun-map .rm-road path{stroke:rgba(255,255,255,.75)}
-[data-theme="light"] .trun-map .rm-roadc path{stroke:rgba(0,0,0,.14)}
-[data-theme="light"] .trun-map .rm-contour path{stroke:rgba(0,0,0,.09)}
-[data-theme="light"] .trun-map .rm-contour.ix path{stroke:rgba(0,0,0,.16)}
-[data-theme="light"] .trun-map .rm-peak path{fill:rgba(0,0,0,.25)}
-[data-theme="light"] .trun-map .rm-blk rect{fill:rgba(0,0,0,.045)}
-[data-theme="light"] .trun-map .rm-bld rect{fill:rgba(0,0,0,.06)}
-[data-theme="light"] .trun-map .rm-av path{stroke:rgba(255,255,255,.7)}
-[data-theme="light"] .trun-map .rm-bank{stroke:rgba(255,255,255,.5)}
+/* The real streets under a route (js/ui/streetmap.js), in the theme's own tones: the ground
+   is the page, water and parks its tints, roads the text's colour let through, the widest
+   the clearest. The route is the only thing in the accent. */
+.sm path{vector-effect:non-scaling-stroke}
+.sm-park{fill:color-mix(in srgb,var(--ok) 13%,transparent)}
+.sm-water{fill:color-mix(in srgb,var(--info) 24%,transparent)}
+.sm-river{fill:none;stroke:color-mix(in srgb,var(--info) 24%,transparent);stroke-width:4}
+.sm-bld{fill:color-mix(in srgb,var(--text) 5%,transparent)}
+:is(.sm-r1,.sm-r2,.sm-r3,.sm-r4,.sm-r5,.sm-r6){fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sm-r1{stroke:color-mix(in srgb,var(--text) 25%,var(--bg));stroke-width:5}
+.sm-r2{stroke:color-mix(in srgb,var(--text) 18%,var(--bg));stroke-width:3.5}
+.sm-r3{stroke:color-mix(in srgb,var(--text) 13%,var(--bg));stroke-width:1.8}
+.sm-r4{stroke:color-mix(in srgb,var(--text) 9%,var(--bg));stroke-width:1.1}
+.sm-r5{stroke:color-mix(in srgb,var(--text) 13%,var(--bg));stroke-width:1;stroke-dasharray:2 3}
+.sm-r6{stroke:color-mix(in srgb,var(--text) 16%,var(--bg));stroke-width:1;stroke-dasharray:6 3}
+.sm[data-far="1"] :is(.sm-bld,.sm-r4,.sm-r5){display:none}
+.sm[data-far="1"] .sm-r1{stroke-width:3}.sm[data-far="1"] .sm-r2{stroke-width:2}.sm[data-far="1"] .sm-r3{stroke-width:.8}
+.sm-t text{text-anchor:middle;font-family:var(--display);paint-order:stroke;stroke:var(--bg);stroke-width:3;stroke-linejoin:round;fill:var(--sub)}
+.sm-n{font-size:9px;font-weight:600}
+.sm-a{font-size:10.5px;font-weight:700;letter-spacing:.04em}
 .run-map .rt{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .run-map .rt-glow{fill:none;stroke:var(--accent);stroke-width:16;stroke-linecap:round;stroke-linejoin:round;opacity:.2}
 .run-map .km circle{fill:var(--bg);stroke:var(--accent);stroke-width:2}
