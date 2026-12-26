@@ -83,7 +83,9 @@ function training(add,p,ss,now,ws){
       why:t("Under six hours, you recover more slowly from the same work. A lighter week now costs nothing; seven to nine hours a night is worth more than another set."),
       fix:{label:t("Take a lighter week"),act:"lighter"},sig:[ws]});
   /* ---- longer than they have ---- */
-  var full=recent.filter(function(s){return num(s.activeMs)>0&&!s.past&&!(s.block&&s.block.light);}).slice(0,5),have=num(p.mins);
+  /* Workouts of this plan only: the one before it says nothing of this one. */
+  var from=S.progSince&&S.progSince.id===S.activeProgram?S.progSince.date:"";
+  var full=recent.filter(function(s){return s.date>=from&&num(s.activeMs)>0&&!s.past&&!(s.block&&s.block.light);}).slice(0,5),have=num(p.mins);
   if(have&&full.length>=4){var took=median(full.map(function(s){return num(s.activeMs)/6e4;})),pace=median(full.map(function(s){return num(s.activeMs)/6e4/reckoned(s);}));
     /* The next of the assessment's own answers (30 to 90) that holds it. */
     var room=Math.min(90,Math.ceil(took/15)*15);
