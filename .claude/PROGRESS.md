@@ -1,3 +1,9 @@
+# BUNYAN 4.33 — 32 more foods with their photos — 26 December 2026
+
+ChatGPT's 32 new photos (#313 to `0a74eb5`), each looked at against its food's full name: right food,
+raw or cooked as it should be, no brand. Their foods leave `tools/foods-waiting.json`: 663 foods in the
+app, 190 still waiting for a photo. Nothing else changed.
+
 # BUNYAN 4.32 — the coach over the whole life of the plan — 26 December 2026
 
 The owner: "enhance the coach in general … tracibility after creation throughout the user present and any
