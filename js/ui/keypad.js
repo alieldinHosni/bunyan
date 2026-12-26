@@ -186,11 +186,17 @@ function leaveOn(at){
     late=function(){setTimeout(go,0);};
   document.addEventListener("click",late);T=setTimeout(go,400);}
 
+/* The number field under a tap: the field itself, or the one whose label (its name, its tile) was tapped. */
+function fieldAt(n){
+  if(!n||!n.closest)return null;
+  var i=n.closest("input");if(i)return i;
+  if(n.closest("button,a"))return null;
+  var l=n.closest("label");return l&&isNum(l.control)?l.control:null;}
 function initKeypad(){
   if(!TOUCH)return;
   /* Before the browser can bring its own keyboard up: the field is marked first. */
   document.addEventListener("touchstart",function(ev){
-    var el=ev.target&&ev.target.closest&&ev.target.closest("input");
+    var el=fieldAt(ev.target);
     var t0=ev.touches[0];
     if(isNum(el)){mark(el);down={el:el,x:t0.clientX,y:t0.clientY};}else down={el:null,x:t0.clientX,y:t0.clientY,t:ev.target};},{passive:true,capture:true});
   /* The tap on a number field is the app's, not the phone's (owner, 21 Dec, the third time:
@@ -205,7 +211,7 @@ function initKeypad(){
     /* A tap anywhere else while a field is typed into without focus: it is left, as a
        focused field is left by a tap elsewhere (not by the keypad's own keys). */
     if(!d.el){if(virt&&field&&!(d.t&&d.t.closest&&d.t.closest(".kpad,.stp"))){field.dispatchEvent(new Event("change",{bubbles:true}));leaveOn(d.t);}return;}
-    var el=ev.target&&ev.target.closest&&ev.target.closest("input");if(el!==d.el||!isNum(el))return;
+    var el=fieldAt(ev.target);if(el!==d.el||!isNum(el))return;
     ev.preventDefault();open(el,true);},{passive:false,capture:true});
   document.addEventListener("focusin",function(ev){if(isNum(ev.target))open(ev.target);});
   /* A hardware keyboard on a touch screen (an iPad's): with the field typed into without
