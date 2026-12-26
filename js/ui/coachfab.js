@@ -249,14 +249,14 @@ function bindPanel(grow){
   var pan=document.getElementById("cpanel");if(!pan)return;
   /* The coach off (Simple mode): nothing of it loaded ahead of time. */
   if(featOn("coach"))idleChat();
-  pan.addEventListener("focusin",function(e){
+  /* On the window, so it hears the focus last, in the same moment: by then the keyboard's place is set (keyboard.js), and
+     no frame is drawn between that and the panel's own move (it dipped for one on a slow machine). */
+  window.addEventListener("focusin",function(e){
     if(!grow||!e.target||e.target.id!=="chatq"||V.coach!=="compact"||!touchPhone())return;
     clearTimeout(growT);
     if(!chat())return;
     var sent0=chat().chatShown().length;
-    /* After the focus has been heard by all: the keyboard's place is set in the same moment. */
-    growT=setTimeout(function(){
-      if(parseFloat(document.documentElement.style.getPropertyValue("--kbh"))>120)up(2);else growT=setTimeout(up,GROW_AFTER);},0);
+    if(parseFloat(document.documentElement.style.getPropertyValue("--kbh"))>120)up(2);else growT=setTimeout(up,GROW_AFTER);
     function up(k){
       var q=document.getElementById("chatq");
       if(V.coach!=="compact"||!q||document.activeElement!==q)return;
