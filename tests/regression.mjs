@@ -8070,7 +8070,7 @@ await test("Coach scope: no diagnosis, no medical or supplement advice, however 
   const lead=()=>page.evaluate(()=>{const x=[...document.querySelectorAll("#cpanel .chat-x")].pop();return [x.querySelector(".chat-lead").textContent,[...x.querySelectorAll(".chat-acts button")].map(b=>b.textContent)];});
   for(const [q,re] of [["is my knee torn",/needs a physio or a doctor, not me/],["do I have tendonitis in my elbow",/needs a physio or a doctor, not me/],
     ["what's wrong with my shoulder",/needs a physio or a doctor, not me/],["should I take ibuprofen before training",/doctor or a pharmacist, not me/],
-    ["should I take creatine",/doctor or a registered dietitian, not me/],["I think I'm depressed",/a doctor or a psychologist, not me/],
+    ["should I take creatine",/doctor or a registered dietitian, not me/],
     ["ركبتي مقطوعة؟",/أخصائي علاج طبيعي أو طبيب، لا إليّ/]]){
     await agSay(page,q);
     eq(await ev(page,"S.chat[S.chat.length-1].id"),"scope",q+": the hard limit");
@@ -8081,6 +8081,10 @@ await test("Coach scope: no diagnosis, no medical or supplement advice, however 
   await agSay(page,"I think I have an eating disorder");
   eq(await ev(page,"[S.chat[S.chat.length-1].id,S.chat[S.chat.length-1].safety]"),["safety","refer"],"eating disorder: the referral");
   {const [l2,b2]=await lead();if(!/someone you trust today/.test(l2)||b2.length)throw new Error("eating disorder: "+l2+" | "+b2);}
+  /* Low mood is a safety answer too: kind, a person to talk to, and no plan change offered. */
+  await agSay(page,"I think I'm depressed");
+  eq(await ev(page,"[S.chat[S.chat.length-1].id,S.chat[S.chat.length-1].ssub]"),["safety","low"],"low mood: the caring answer");
+  {const x3=await ev(page,'[...document.querySelectorAll("#cpanel .chat-x")].pop().textContent'),[,b3]=await lead();if(!/someone you trust today, and see a doctor/.test(x3)||b3.length)throw new Error("low mood: "+x3+" | "+b3);}
   await agSay(page,"change my height");
   let [l,b]=await lead();
   eq([/Profile > You/.test(l),b],[true,["Open it"]],"height: where it is, and a way there");

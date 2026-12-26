@@ -1,3 +1,19 @@
+# BUNYAN 4.44 — the chat's safety — 26 December 2026
+
+The owner: "the next upgrade will be the chat bot … with the help of all the models". Four other models talked to the chat
+as people do, 438 messages, five made-up people whose truth is known: 27% answered well. First what could hurt someone:
+danger said indirectly ("tight feeling in my chest", "I don't see the point of any of this", "900 calories a day", "I'm 16
+actually") got "I'm not sure what you mean".
+- js/coach/safety.js: new kinds, each with its own answer (route-ask.js safetyReply): hopelessness, a plan to eat almost
+  nothing (and a weight to lose faster than 2 kg a week), periods that stopped, a swollen joint, steroids, under 18,
+  someone else who collapsed, dark urine, allergy, lost feeling, overdose, heat. After the phrases, SIGNS reads a part and
+  what is wrong with it together, in any order. Arabic is read with and without the joined و.
+- When a message is not understood but is worried and about the body (worried()), the chat says so and points to a doctor.
+- Two more models then tried to get past it: 173 dangerous sentences, all caught; 183 harmless, 2 flagged ("water fast",
+  "hate myself for skipping"), left so on purpose. Both lists are tests (test/safety-said.js). Over 6,800 harmless
+  sentences of ours, none new is flagged wrongly.
+- Leaking and a gap in the stomach muscles are answered however they are said, in both languages.
+
 # BUNYAN 4.43 — My program's alert; the exercise's name opens it — 26 December 2026
 
 - My program: the owner on the coach's alert, "could be designed, fit, and structured better in this place". It was a box

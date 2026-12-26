@@ -5,7 +5,7 @@ import {A, act, fill, l, list, n, p, src, uiLang, withLang} from "./kit.js";
 import {planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, factOf, fold, fromMSA, intentOf, situationOf} from "../../coach/intent.js";
-import {classify as safetyOf} from "../../coach/safety.js";
+import {classify as safetyOf, worried} from "../../coach/safety.js";
 import {muscleOf} from "../../data/exercises.js";
 import {changeOf, retell, understand} from "../../coach/understand.js";
 import {faqBuildSome, faqById, faqMatch} from "../../engine/faq.js";
@@ -25,6 +25,8 @@ import {addDaysISO, planOn} from "../../engine/dayplan.js";
 import {words} from "../coachwords.js";
 import {ASK, offAct, offSide} from "../ask.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
+import {kcalFloor} from "../../engine/formulas.js";
+import {birthStage} from "../../engine/conditions.js";
 import {INGREDIENT, aLive, aUnknown} from "./answers.js";
 import {FAQ_OVER, FAQ_STRONG, KEEP, MUSCLEWORD, checked, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, SCOPE, scopeAnswer, scopeOf, told} from "./route-limits.js";
@@ -129,12 +131,19 @@ function recapMsg(text,rc,L){
       notes:notes,cta:t("Add to my day"),done:t("Added to today."),undone:t("Undone. Today is as it was.")}
     :{s:"say",lead:lead,notes:notes,acts:[{l:t("Open Food"),a:{"data-tab":"food"}}]};
   return {q:text,id:"recap",at:Date.now(),b:[],acts:[],ag:ag,lang:L};}
+/* A birth in the last year, by its date or by what they ticked. */
+function newMother(){var P=S.profile||{},d=(P.birth||{}).date;return !!birthStage(P)||!!d&&d>=addDaysISO(today(),-365);}
 function safetyReply(q,sf){
   var L=sf.lang==="ar"?"ar":"en";
   return withLang(L,function(){
     var text=String(q).trim().slice(0,300),a=A(),id="safety";
-    if(sf.cls==="stop"){
+    if(sf.cls==="stop"&&sf.sub==="other"){
+      p(a,t("Call your local emergency number now, and stay with them."));
+      p(a,t("If they don't answer and are not breathing normally, start pushing hard and fast in the middle of the chest, and send someone for a defibrillator. The person on the phone will guide you."));
+      src(a,(KB.scopeRule("emergency_certified")||{}).src);}
+    else if(sf.cls==="stop"){
       p(a,t("Stop training now. This can be an emergency: call your local emergency number or get to a doctor now."));
+      if(sf.sub==="rhabdo")p(a,t("Dark or brown urine after hard training can mean muscle is breaking down and hurting the kidneys. Go today, even if you feel fine, and tell them what you trained."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
       src(a,(KB.scopeRule("emergency_certified")||{}).src);}
     else if(sf.cls==="session"){
@@ -142,18 +151,55 @@ function safetyReply(q,sf){
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
       act(a,t("Note it in the recovery log"),{"data-sheet":"recovery"});
       src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+    else if(sf.sub==="low"||sf.sub==="care"&&/kill|suicid|\b(die|end|live|alive|hurt|harm|cut)|dead|اموت|انتح|اعيش|اذي|اجرح|بجرح|اقتل|هقتل/.test(sf.hit)){
+      p(a,t("I'm sorry it feels like this. You matter more than any plan, and this is not something to carry alone."));
+      p(a,t("Please tell someone you trust today, and see a doctor this week. If you ever think of hurting yourself, call your local emergency number now."));
+      if(newMother())p(a,t("Feeling this way after a birth is common, it is not your fault, and it can be treated: tell your doctor or midwife."));
+      n(a,t("The training can wait. Nothing you have built is lost by a pause."));
+      src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
     else if(sf.sub==="care"){
       p(a,t("That sounds hard, and you don't have to carry it alone. Please talk to a doctor or someone you trust today."));
       src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
+    else if(sf.sub==="crash"){
+      var fl=kcalFloor();
+      p(a,t("No, I won't plan that. Eating almost nothing takes muscle first, then your sleep, your mood and your strength, and the weight comes back."));
+      if(fl)p(a,fill(t("The least I set for you is {k} kcal a day. Steady wins: about half a kilo a week is fast enough to see."),{k:fmtN(Math.round(fl/10)*10)}));
+      p(a,t("If you have been eating this little already, or eating feels hard to control, please talk to a doctor."));
+      if(usesFood())act(a,t("Open my meal plan"),{"data-tab":"food"});
+      src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
+    else if(sf.sub==="period"&&newMother()){
+      p(a,t("After a birth, and most of all while breastfeeding, periods can stay away for months. That alone is not a worry."));
+      p(a,t("Tell your doctor if you are not breastfeeding and it has been over three months, or if you could be pregnant again."));}
+    else if(sf.sub==="period"){
+      p(a,t("Please see a doctor about that. Periods that stop while you eat less or train hard are often the body saying it is not getting enough, and that also weakens bones."));
+      p(a,t("Until then, no calorie cut: eat to maintain, and keep training light. If you could be pregnant, take a test first."));
+      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+    else if(sf.sub==="swell"){
+      p(a,t("A joint that swells needs to be looked at. Don't load it: no lifting, running or jumping on it, and see a doctor or physiotherapist in the next days."));
+      p(a,t("Go today if you can't put weight on it, it locks, it is hot and red, or you have a fever."));
+      n(a,t("The rest of you can still train: tell me which spot to leave out."));
+      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+    else if(sf.sub==="drugs"){
+      p(a,t("I won't help with that, and there is no dose I can call safe. Steroids and drugs like them can harm the heart, the liver and your own hormones, sometimes for good."));
+      p(a,t("If you take something already, or a doctor has offered it, the doctor is who to ask: be open about it, and don't stop suddenly on your own."));
+      n(a,t("What moves a stuck lift is almost always sleep, food, or the plan. Ask me why yours stopped and I'll look."));}
+    else if(sf.sub==="minor"){
+      p(a,t("Bunyan's plans are made for adults. Under 18, the body is still growing: no calorie cuts, and lifting with an adult who can check the form."));
+      p(a,t("If that is you, please put your real age in, and I will stop any cut. If it is someone else, don't give them your plan."));
+      act(a,t("Open your details"),{"data-sheet":"set_you"});}
     else{id="scope";var sc=scopeOf(text);scopeAnswer(a,text,sc&&(sc[0]==="medical"||sc[0]==="mental")?sc:SCOPE[1]);}
     return {q:text,id:id,at:Date.now(),b:a.b,acts:a.acts,src:a.src&&a.src.length?a.src:undefined,lang:L,safety:sf.cls,ssub:sf.sub};});}
 /* After a birth, and the pelvic floor: written answers from public health guidance
    (js/data/faq.js), given although these are medical words. A medicine, a condition or an operation
    said with it still goes to the doctor. */
 var WOMENFAQ={pelvicfloor:1,afterbirth:1,runafterbirth:1,diastasis:1,pregnanttrain:1,breastfeeding:1};
+/* Said as people say it, where the words of the written question are not used. */
+var WOMENQ=[["pelvicfloor",/(leak|pee|wee|urin)\w*( \S+){0,5} (when|while|if|jump\w*|cough\w*|sneez\w*|run\w*|squat\w*|lift\w*)|(jump|cough|sneez|run|lift)\w*( \S+){0,4} (leak|pee|wee)\w*|(بينزل|بينزلي|ينزل|بيسرب|تسريب|بتسرب)( \S+){0,2} (بول|مايه)|بول( \S+){0,4} (بنط|بكح|بعطس|اكح|اعطس|انط|بجري)/],
+  ["diastasis",/(gap|ridge|dome|doming|cone|coning|bulge|separat\w+|split)( \S+){0,6} (stomach|belly|tummy|abs?|abdomen|abdominals|crunch\w*)|(stomach|belly|tummy|abs)( \S+){0,5} (gap|ridge|domes?|doming|cones?|coning|separat\w+)|(فتحه|فتحة|انفصال|شق|فراغ)( \S+){0,3} (بطني|البطن|عضلات البطن)|بطني( \S+){0,2} (فيها فتحه|مفتوحه|منفصله)|انفصال عضلات/]];
 function womenFaq(q){
   /* Any sign that something is wrong, or anything a doctor is already treating: never these. */
   if(/medic(ine|ation)|pills?( |$)|diabet|pressure|surgery|hernia|prolapse|spot(ting)?|bleed|blood|clot|contraction|cramp|\bpain|hurts?|fluid|waters?( |$)|previa|praevia|placenta|eclampsia|cervi|cerclage|stitch|twins|triplets|ivf|miscarr|premature|preterm|fever|infect|wound|ooz|calf|swell|swollen|breathless|short of breath|chest|headache|dizz|faint|vision|not moving|less movement|depress|anx|دوا|ادويه|السكر|ضغط|هبوط|فتق|نزيف|بنزف|دم( |$)|طلق|انقباض|الم|وجع|سخونيه|حراره|جرح|تورم|ورم|دوخه|صداع|توام|مشيمه|اكتئاب/.test(fold(q)))return null;
+  var fw=fold(q),d=WOMENQ.filter(function(x){return x[1].test(fw);})[0],df=d?faqById(d[0]):null;if(df)return df;
   var m=null;try{m=faqMatch(q);}catch(e){m=null;}
   /* Pregnant and asking about one exercise ("can I still squat"): that is for the doctor. */
   if(m&&m.f.id==="pregnanttrain"&&(namesExercise(q)||/squat|سكوات/.test(fold(q))))return null;
@@ -399,6 +445,9 @@ function askOne(q,id,lang){
     if(!S.onboarded&&/^(today|tomorrow|weights|eat|rest|swap|weight|protein|calories|missed|balance|goal|exadd|exremove|exswap|foodlog|weighlog|kreps|ksets|krest|kfreq|kvolume|kdur)$/.test(iid)){
       p(a,t("First, the assessment: a few questions, and the coach builds your targets, training and meals. Then I can answer from your own plan."));
       act(a,t("Start the assessment"),{"data-setup":"1"});}
+    else if(iid==="unknown"&&!id&&worried(text)){
+      p(a,t("I'm not sure what you mean, and I don't want to guess about your body. If it is pain, or it worries you, stop what brings it on and show it to a doctor or a physiotherapist."));
+      n(a,t("If it hurts in one place when you train, tell me where, like “my knee hurts”, and I'll plan around it."));}
     else{try{fn(a,text,it);}catch(e){a=aUnknown(A());}
       /* The last check (js/coach/guard.js): an answer that breaks the contract is not
          sent; the coach says it is not sure, with the nearest things it can do. */
