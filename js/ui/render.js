@@ -442,6 +442,8 @@ var kbLeaveTimer=0;
 function syncKeyboard(){
   var b=document.body,typing=isTyping(document.activeElement),was=b.classList.contains("kb");
   b.classList.toggle("kb",typing);
+  /* The chat's button hides with the dock while typing, and comes back with it. */
+  if(was!==typing&&!V.coach)syncCoach();
   if(was&&!typing){
     b.classList.add("kbleave");
     clearTimeout(kbLeaveTimer);

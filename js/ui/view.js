@@ -186,7 +186,7 @@ function syncViewport(){
      until the very end, each pulled the panel back up mid-glide. It goes to the whole
      screen once, and the reading after the keyboard has gone settles it. */
   if(Date.now()<KB.until&&(KB.dir<0||h>ih-100))return;
-  if(ih-h>120){KB.h=ih-h;KB.hs[KB.kind]=ih-h;}
+  if(ih-h>120&&KB.hs[KB.kind]!==ih-h){KB.h=ih-h;KB.hs[KB.kind]=ih-h;try{localStorage.setItem("bunyan:kbh",JSON.stringify({ih:ih,hs:KB.hs}));}catch(e){}}
   r.setProperty("--vvh",Math.round(h)+"px");
   r.setProperty("--vvt",Math.round(vv.offsetTop)+"px");
   /* How much of the screen the keyboard covers, for what makes room for it without
@@ -207,7 +207,12 @@ var KB={h:0,dir:0,until:0,t:0,hs:{},kind:"text"};
 function kbPredict(up,kind){
   var r=document.documentElement.style,ih=window.innerHeight;
   if(up&&kind)KB.kind=kind;
-  var kh=KB.hs[KB.kind]||KB.h;
+  if(!KB.read){KB.read=true;
+    /* This phone's keyboards, as measured before (the phone's, not a person's: one key for all profiles). */
+    try{var k0=JSON.parse(localStorage.getItem("bunyan:kbh")||"null");if(k0&&k0.ih===ih)Object.keys(k0.hs||{}).forEach(function(x){if(!KB.hs[x]&&k0.hs[x]>120&&k0.hs[x]<ih*.7)KB.hs[x]=k0.hs[x];});}catch(e){}}
+  /* Never measured yet: about four tenths of an upright iPhone, so the first time moves once too; the real figure puts
+     the rest right as the keyboard lands. */
+  var kh=KB.hs[KB.kind]||KB.h||(ih>window.innerWidth?Math.round(ih*.395):0);
   if(up&&!kh)return;
   KB.dir=up?1:-1;KB.until=Date.now()+800;
   /* Going down, the panel's room above the dock comes back in the same instant as the

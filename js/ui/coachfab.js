@@ -70,7 +70,9 @@ function fabShown(){
      closing while typing (a tap in the panel keeps the field's focus, bindPanel), the
      field goes with the panel. */
   if(typeof document!=="undefined"&&document.body.classList.contains("kb")){
-    var ae=document.activeElement;if(!(ae&&ae.id==="chatq"))return false;}
+    /* Asked of what has the focus now, not of the flag alone: closing the chat while typing takes the field away, and
+       the flag falls a moment later, with nothing to draw the button again (owner, 26 Dec: it was gone until another page). */
+    var ae=document.activeElement;if(ae&&ae.id!=="chatq"&&ae.matches("input,textarea,[contenteditable=true]"))return false;}
   /* Wherever the dock is, the coach is (owner, 28 Oct: "available anywhere the dock is
      available"): only a live workout or run puts the dock away (render.js body.focus),
      and there the workout's ⋯ menu opens the coach. */
@@ -186,11 +188,15 @@ var MORPH=["position","left","top","width","height","max-width","max-height","ma
    calendar's slower, even pace: nothing was tapped, so nothing should snap. */
 function flip(box,r0,slow){
   if(!box||document.body.classList.contains("noanim")||document.documentElement.classList.contains("reduced"))return;
-  var r1=box.getBoundingClientRect();if(!r1.width||!r1.height)return;
+  /* Where it is going, not the first step of its own glide there. */
+  box.style.transition="none";
+  var r1=box.getBoundingClientRect();if(!r1.width||!r1.height){box.style.removeProperty("transition");return;}
   var set=function(r){box.style.left=r.left+"px";box.style.top=r.top+"px";box.style.width=r.width+"px";box.style.height=r.height+"px";};
   box.style.transition="none";box.style.position="fixed";box.style.margin="0";box.style.maxWidth="none";box.style.maxHeight="none";
-  set(r0);box.getBoundingClientRect();
-  var d=slow?"var(--m-cal) var(--e-cal)":"var(--m-panel) var(--e-ios)";
+  /* By itself, only its top and bottom move: its sides are at their place from the start, so the conversation is
+     not laid out again on every frame. */
+  set(slow?{left:r1.left,top:r0.top,width:r1.width,height:r0.height}:r0);box.getBoundingClientRect();
+  var d=slow===2?"var(--m-kb) var(--e-ios)":slow?"var(--m-cal) var(--e-cal)":"var(--m-panel) var(--e-ios)";
   box.style.transition="left "+d+",top "+d+",width "+d+",height "+d;
   set(r1);
   var t=setTimeout(done,slow?900:560);
@@ -220,6 +226,8 @@ function closeCoach(render){
   var pan=document.getElementById("cpanel");
   V.coach=null;
   var reduced=document.documentElement.classList.contains("reduced")||document.body.classList.contains("noanim");
+  /* The keyboard goes as the panel does, not after it. */
+  var q=document.activeElement;if(q&&q.id==="chatq")q.blur();
   if(!pan||!pan.firstChild||reduced){render();focusFab();return;}
   pan.classList.add("closing");
   setTimeout(function(){pan.classList.remove("closing");pan.textContent="";render();focusFab();},340);}
@@ -231,7 +239,9 @@ function closeCoach(render){
    and I open the keyboard, make chat automatically maximize with slow animation so the
    user can see the chat"): once the keyboard is up, the panel grows to the whole
    conversation above it, slowly, the field and the keyboard staying where they are.
-   Waiting for the keyboard first keeps the two from moving the panel at once. grow is
+   Where the keyboard's height is known ahead (view.js kbPredict, an iPhone) the panel takes its place above it at once,
+   in one movement with it (owner, 26 Dec: it went down, waited, went up and then grew); elsewhere it waits for the
+   keyboard first, which keeps the two from moving the panel at once. grow is
    app.js's: V.coach to "full" and a render. */
 var GROW_AFTER=480,slowGrow=false,growT=0;
 function touchPhone(){try{return matchMedia("(pointer: coarse)").matches;}catch(e){return false;}}
@@ -244,7 +254,10 @@ function bindPanel(grow){
     clearTimeout(growT);
     if(!chat())return;
     var sent0=chat().chatShown().length;
+    /* After the focus has been heard by all: the keyboard's place is set in the same moment. */
     growT=setTimeout(function(){
+      if(parseFloat(document.documentElement.style.getPropertyValue("--kbh"))>120)up(2);else growT=setTimeout(up,GROW_AFTER);},0);
+    function up(k){
       var q=document.getElementById("chatq");
       if(V.coach!=="compact"||!q||document.activeElement!==q)return;
       /* Sent already, before the keyboard was even up: the answer is the thing to see,
@@ -253,7 +266,7 @@ function bindPanel(grow){
       /* Already sent: the message is flying into the conversation, or the answer is on
          its way. The panel does not move under it. */
       if(document.querySelector("#cpanel .chat-ghost,#cpanel .chat-typing,.chat-ghost"))return;
-      slowGrow=true;grow();},GROW_AFTER);});
+      slowGrow=k===2?2:true;grow();}});
   pan.addEventListener("mousedown",function(e){
     var b=e.target&&e.target.closest&&e.target.closest("button");
     if(!b)return;

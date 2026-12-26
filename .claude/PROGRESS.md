@@ -1,3 +1,12 @@
+# BUNYAN 4.50 — the chat opens with the keyboard in one movement, and its button always comes back — 26 December 2026
+
+The owner (iPhone): opening the keyboard in the chat was laggy, and after closing the chat its button was gone until another page.
+- The button: closing while typing removed the field, but the page's "typing" flag fell 60 ms later with nothing to draw the button
+  again. It now asks what has the focus, and is drawn again when the flag falls (coachfab.js fabShown, render.js syncKeyboard).
+- The lag: the panel went down 75 px, waited for the keyboard, went up, then grew and widened. Where the keyboard's height is known
+  ahead (kept per phone in bunyan:kbh; about four tenths of the screen the very first time) it goes to its place once, with it.
+- Measured in Chromium as an iPhone, not on a real one.
+
 # BUNYAN 4.49 — the coach decides the warm-up and the cool-down — 26 December 2026
 
 The owner: the warm-up, the static stretches and the cool-down should be the coach's, from the training about to be done and the

@@ -5612,6 +5612,24 @@ await test("Chat motion: typing, bigger or smaller keeps the field, its text and
   const tr=await page.evaluate(()=>[getComputedStyle(document.getElementById("cpanel")).transitionProperty,getComputedStyle(document.querySelector("#cpanel .cp")).transitionProperty]);
   if(!/top/.test(tr[0])||!/height/.test(tr[0])||!/max-height/.test(tr[1]))throw new Error("transitions: "+tr);
 },{prefs:{anim:true}});
+await test("Chat with the keyboard (owner, 26 Dec, iPhone: opening it lagged, and closing the chat while typing lost its button): one movement up, the sides still, and the button back after the X",async page=>{
+  await openChat(page);
+  await page.evaluate(()=>{window.__s=[];const t0=performance.now();(function f(){const c=document.querySelector("#cpanel .cp");if(c){const r=c.getBoundingClientRect();window.__s.push([Math.round(r.top),Math.round(r.bottom),Math.round(r.width)]);}if(performance.now()-t0<1100)requestAnimationFrame(f);})();});
+  /* The phone says its size once the keyboard has landed, a few pixels from what was expected. */
+  await page.evaluate(()=>setTimeout(()=>{const v=window.visualViewport;v._h=Math.round(innerHeight*.605)-4;v.dispatchEvent(new Event("resize"));},480));
+  await page.tap('#chatq');await pause(page,1300);
+  const s=await page.evaluate(()=>window.__s),up=k=>s.every((x,i)=>!i||x[k]<=s[i-1][k]+1);
+  eq([up(0),up(1),s[s.length-1][1]<s[0][1]-100],[true,true,true],"the panel only rises, a few pixels aside, and stands above the keyboard: "+JSON.stringify(s.filter((x,i)=>i%8===0)));
+  const w=[...new Set(s.map(x=>x[2]))];eq(w.length<=2,true,"its width changes once, not frame by frame: "+w);
+  eq(await ev(page,"V.coach"),"full","the whole conversation");
+  await page.tap('.cp-h [data-coachclose]');await pause(page,900);
+  eq(await page.evaluate(()=>[!!document.querySelector("#cfab .cfab"),document.body.classList.contains("cfab-on"),document.body.classList.contains("kb")]),[true,true,false],"closed while typing: its button is back beside the dock");
+},{prefs:{anim:true},ua:"Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  init:()=>{const real=window.visualViewport;const fake=new EventTarget();fake._h=null;fake._t=0;
+    Object.defineProperty(fake,"height",{get(){return fake._h==null?innerHeight:fake._h;}});
+    Object.defineProperty(fake,"offsetTop",{get(){return fake._t;}});
+    Object.defineProperty(fake,"width",{get(){return innerWidth;}});
+    Object.defineProperty(window,"visualViewport",{get(){return fake;},configurable:true});}});
 await test("Chat, iPhone keyboard closed with Done: the panel glides once to its place, no bounce, whatever iOS reports on the way",async page=>{
   const vv=()=>page.evaluate(()=>[getComputedStyle(document.documentElement).getPropertyValue("--vvh").trim(),getComputedStyle(document.documentElement).getPropertyValue("--vvt").trim()]);
   const ih=await page.evaluate(()=>innerHeight);
