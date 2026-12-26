@@ -722,7 +722,9 @@ await test("an activity logs pace inputs and heart rate",async page=>{
   await tapTab(page,"train");await pause(page);
   await page.tap('[data-actsheet]');await pause(page);await page.tap('#sheet [data-quickact="Running"]');await pause(page,500);
   await page.tap('#sheet [data-confirmalt]');await pause(page,500);
-  await page.fill('#in_min','30');await page.tap('#app .fw-s');await pause(page,450);await page.fill('#in_km','6');await page.fill('#in_hr','150');await page.tap('#sheet .btn[data-close]');await pause(page,450);
+  await page.fill('#in_min','30');await page.fill('#app #in_km','6');await page.tap('#app .fw-s');await pause(page,450);await page.fill('#in_hr','150');
+  eq(await page.evaluate(()=>[document.querySelectorAll('#in_km').length,document.querySelectorAll('.act-int').length]),[1,1],"distance and effort asked once: on the page, not again in its sheet");
+  await page.tap('#sheet .btn[data-close]');await pause(page,450);
   await page.evaluate(()=>document.activeElement.blur());
   await page.$eval('[data-logact]',e=>e.scrollIntoView({block:"center"}));
   await page.$eval('[data-logact]',e=>e.click());await pause(page);
