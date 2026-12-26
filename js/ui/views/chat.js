@@ -32,6 +32,7 @@ var FAQNEXT={train:["today","weights","sore"],cardio:["steps","today","track"],m
   food:["eat","protein","calories"],body:["weight","track","goal"],habit:["today","track","missed"],app:["help","today","track"]};
 /* What to offer next, after each kind of answer. */
 var NEXT={
+  simple:["weights","protein","strong"],quick:["today","eat","track"],follow:["today","eat","track"],self:["track","weight","strong"],log:["track","week","strong"],
   plateau:["strong","weights","sore"],cando:["today","weights","track"],inbody:["weight","calories","goal"],twice:["today","sore","missed"],warmplan:["today","weights","sore"],loadlog:["weights","strong","today"],week:["track","strong","protein"],today:["weights","tomorrow","missed"],weights:["today","strong","balance"],eat:["rest","swap","protein"],
   track:["weight","strong","balance"],weight:["calories","eat","goal"],protein:["eat","calories","track"],
   calories:["protein","weight","goal"],sore:["today","missed","balance"],missed:["today","weights","track"],
@@ -178,6 +179,8 @@ function bubbleIn(m,live,L,prev,ro){
   /* A lead that only introduces a list ("Last week, from your log:") keeps its list open. */
   var intro=/[:：]\s*$/.test(lead);
   if(!lead||intro&&more.length<2)h+=blocks(more);
+  /* A red flag is read whole: when to go to emergency is never behind More. */
+  else if(m.id==="safety"||m.safety)h+=blocks(more);
   else if(intro){h+=blocks(more.slice(0,1));h+='<details class="chat-more"><summary>'+esc(t("More"))+'</summary>'+blocks(more.slice(1))+'</details>';}
   else if(more.length)h+='<details class="chat-more"><summary>'+esc(t("More"))+'</summary>'+blocks(more)+'</details>';
   h+=buttons(live&&Array.isArray(m.acts)?m.acts:[]);
@@ -278,4 +281,4 @@ function liveAt(log,i){var m=log[i],n=log.length-1;
 export {ASK, askNext, bubble, hasOlder, liveAt, chatShown, openRow, histLink, histSheet, NEXT, vChat, TOPIC, blocks, buttons, chips};
 /* The coach's routing lives in js/ui/answers/route.js; what callers have always asked
    chat.js for is still answered here. */
-export {liveChips, warmCoach, ask, isSafety, inbodyReading, findMsg, follow, pruneChat} from "../answers/route.js";
+export {liveChips, warmCoach, meant, mindReady, ask, isSafety, inbodyReading, findMsg, follow, pruneChat} from "../answers/route.js";

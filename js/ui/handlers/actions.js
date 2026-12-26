@@ -225,6 +225,13 @@ var ACTIONS={
         var v=nutritionFor(f,x.g);
         addItems(x.meal||"Snack",[{fid:f.id,n:f.n,label:x.label,grams:x.g,src:f.src||"db",kcal:v.kcal,p:v.p,c:v.c,f:v.f,fib:v.fib}]);n++;});
       return n>0;}},
+  "food.unlog":{desc:"Take logged food back out of today's meals",params:{items:"[{meal, i: place in the meal, n: its name}]"},
+    confirm:true,snap:"day",
+    run:function(p){var ms=(S.days[today()]||{}).meals||{},n=0;
+      (p.items||[]).slice().sort(function(a,b){return b.i-a.i;}).forEach(function(x){var L=ms[x.meal]&&ms[x.meal].items;
+        /* The food must still be where it was: a card tapped late takes nothing else out. */
+        if(!L||!L[x.i]||(L[x.i].n||"")!==x.n)return;L.splice(x.i,1);n++;if(!L.length)ms[x.meal].done=false;});
+      if(!n)return false;saveDB();render();return true;}},
   "progress.weighIn":{desc:"Save today's weigh-in",params:{kg:"body weight, kg"},confirm:true,snap:"body",
     /* The weigh-in sheet's Save, with the weight in the field. */
     run:function(p){V.draft.bw=toDisp(p.kg);tap({saveweight:"1"});return true;}},

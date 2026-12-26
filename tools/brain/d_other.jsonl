@@ -1,0 +1,660 @@
+{"l": "other", "t": "start my workout"}
+{"l": "other", "t": "ok im at the gym, begin the session"}
+{"l": "other", "t": "finish the workout and save it"}
+{"l": "other", "t": "end session, im done here"}
+{"l": "other", "t": "resume the workout i left open"}
+{"l": "other", "t": "open the food page"}
+{"l": "other", "t": "take me to settings"}
+{"l": "other", "t": "where's the progress screen, open it pls"}
+{"l": "other", "t": "show my program"}
+{"l": "other", "t": "switch the app to arabic"}
+{"l": "other", "t": "dark mode please"}
+{"l": "other", "t": "can you make the theme light again it's too dark in here"}
+{"l": "other", "t": "change units from kg to pounds"}
+{"l": "other", "t": "use miles not km"}
+{"l": "other", "t": "set the rest timer to 90 seconds"}
+{"l": "other", "t": "skip rest"}
+{"l": "other", "t": "start a 3 minute timer"}
+{"l": "other", "t": "undo that"}
+{"l": "other", "t": "oops undo the last thing i tapped"}
+{"l": "other", "t": "remind me to stretch at 9pm"}
+{"l": "other", "t": "set a reminder every morning at 7 for my creatine"}
+{"l": "other", "t": "add 2 cups of water"}
+{"l": "other", "t": "drank 500ml just now, put it in"}
+{"l": "other", "t": "log a litre and a half of water"}
+{"l": "other", "t": "i slept 6 hours"}
+{"l": "other", "t": "slept from 1 to 8:30 last night, save it"}
+{"l": "other", "t": "ran 5k in 30 min"}
+{"l": "other", "t": "45 minutes on the bike this morning, medium pace, log it"}
+{"l": "other", "t": "put down 8,400 steps for today"}
+{"l": "other", "t": "walked 12000 steps yesterday, add them"}
+{"l": "other", "t": "turn off the notifications"}
+{"l": "other", "t": "pause the workout for a sec"}
+{"l": "other", "t": "cancel this session dont save it"}
+{"l": "other", "t": "add another 15 sec to the rest"}
+{"l": "other", "t": "half an hour of swimming, record it as cardio"}
+{"l": "other", "t": "go back to the home page"}
+{"l": "other", "t": "make bench 4 sets of 6"}
+{"l": "other", "t": "rest 2 min on squats"}
+{"l": "other", "t": "3 reps less on the pull ups"}
+{"l": "other", "t": "drop one set from lat pulldown"}
+{"l": "other", "t": "bump deadlift to 100 kg"}
+{"l": "other", "t": "i want curls at 12 reps instead of 8"}
+{"l": "other", "t": "add a set to the leg press"}
+{"l": "other", "t": "lower the rest between rows to 60 sec"}
+{"l": "other", "t": "put incline dumbbell press on 3x10"}
+{"l": "other", "t": "set hip thrust to 5 sets"}
+{"l": "other", "t": "less weight on overhead press, 2.5 kg down"}
+{"l": "other", "t": "change calf raises to 20 reps"}
+{"l": "other", "t": "squats should be 5x5"}
+{"l": "other", "t": "give me longer rest after romanian deadlifts"}
+{"l": "other", "t": "lateral raises 15 reps pls not 10"}
+{"l": "other", "t": "only two sets of dips from now on"}
+{"l": "other", "t": "cut the leg curl reps by 2"}
+{"l": "other", "t": "make the plank 45 seconds"}
+{"l": "other", "t": "one more warm up set on bench"}
+{"l": "other", "t": "i'd rather do face pulls for 3 sets than 4"}
+{"l": "other", "t": "raise the leg extension to 50kg"}
+{"l": "other", "t": "take hammer curls down to 10 kilos each hand"}
+{"l": "other", "t": "rep range on chest fly 10 to 12"}
+{"l": "other", "t": "can lunges be 8 per leg"}
+{"l": "other", "t": "triceps pushdown: 4 sets, 12 reps, 1 min rest"}
+{"l": "other", "t": "double the sets on ab wheel"}
+{"l": "other", "t": "increase cable row by 5 kg next time"}
+{"l": "other", "t": "no warmup sets for biceps curls"}
+{"l": "other", "t": "set rpe 8 on the front squat"}
+{"l": "other", "t": "shorten rest on shrugs, 45 seconds is enough"}
+{"l": "other", "t": "go from 3 to 5 sets on push ups"}
+{"l": "other", "t": "two extra reps each set on the glute bridge"}
+{"l": "other", "t": "make it 6 reps on weighted chin ups"}
+{"l": "other", "t": "hack squat, change to 3 sets of 8 with 2 min"}
+{"l": "other", "t": "rest on the bench press is too long, make it 90s"}
+{"l": "other", "t": "put 60 kg on barbell row instead of 55"}
+{"l": "other", "t": "this machine is taken"}
+{"l": "other", "t": "that set was heavy"}
+{"l": "other", "t": "next exercise"}
+{"l": "other", "t": "show me the form"}
+{"l": "other", "t": "somebody is on the squat rack"}
+{"l": "other", "t": "last rep was ugly but i got it"}
+{"l": "other", "t": "got 7 instead of 8"}
+{"l": "other", "t": "done with this one, whats next"}
+{"l": "other", "t": "how many sets left"}
+{"l": "other", "t": "only managed 5 on that set"}
+{"l": "other", "t": "that felt light honestly"}
+{"l": "other", "t": "ok set done"}
+{"l": "other", "t": "i lost count of my reps lol"}
+{"l": "other", "t": "just failed the third set"}
+{"l": "other", "t": "all the 20kg dumbbells are gone"}
+{"l": "other", "t": "play the video for this one"}
+{"l": "other", "t": "wait which weight was i supposed to use on this set"}
+{"l": "other", "t": "all benches are full rn"}
+{"l": "other", "t": "grip gave out before my back did"}
+{"l": "other", "t": "that was a pr set i think!!"}
+{"l": "other", "t": "let me skip this one and come back to it"}
+{"l": "other", "t": "still catching my breath, gimme a min"}
+{"l": "other", "t": "i did 10 at 40kg on that last one"}
+{"l": "other", "t": "is this the final set?"}
+{"l": "other", "t": "cable station has a queue of like 4 people"}
+{"l": "other", "t": "should i do the warm up set again"}
+{"l": "other", "t": "couldnt lock out the last one"}
+{"l": "other", "t": "easy, had 3 more in me"}
+{"l": "other", "t": "forgot to tick the second set"}
+{"l": "other", "t": "the bar slipped a bit on that rep"}
+{"l": "other", "t": "one more set and then what"}
+{"l": "other", "t": "i already did this exercise before the others"}
+{"l": "other", "t": "2 reps in reserve on that one"}
+{"l": "other", "t": "the seat on this thing doesn't adjust"}
+{"l": "other", "t": "my spotter left, last set still to go"}
+{"l": "other", "t": "finished superset one"}
+{"l": "other", "t": "had 2 eggs and toast, then trained legs"}
+{"l": "other", "t": "oats for breakfast, chicken and rice at lunch, then an hour of chest and triceps"}
+{"l": "other", "t": "skipped breakfast, burger at 2, gym at 6, protein shake after"}
+{"l": "other", "t": "today was yoghurt and honey in the morning, tuna sandwich, back day, and pasta at night"}
+{"l": "other", "t": "coffee and a banana then ran 4k then a big omelette"}
+{"l": "other", "t": "did shoulders at 7am, then pancakes, then steak and salad for dinner"}
+{"l": "other", "t": "ate ful and falafel, walked to work, trained pull, ended with grilled fish"}
+{"l": "other", "t": "morning cereal, noon koshary, evening squats and a shake"}
+{"l": "other", "t": "i had a croissant and latte, leg press and lunges after work, then lentil soup"}
+{"l": "other", "t": "trained fasted, 3 eggs after, chicken wrap later, some dates at night"}
+{"l": "other", "t": "whole day: porridge, apple, beef and potatoes, 40 min cycling, cottage cheese"}
+{"l": "other", "t": "two slices of pizza at lunch and then i did push day, dinner was just salad"}
+{"l": "other", "t": "smoothie, then bench and rows, then rice with shrimp, then ice cream oops"}
+{"l": "other", "t": "breakfast was labneh and bread, worked out arms, had kofta afterwards"}
+{"l": "other", "t": "greek yogurt with nuts, upper body session, salmon and sweet potato"}
+{"l": "other", "t": "peanut butter toast at 8, turkey sandwich at 1, deadlifts at 5, chili at 8"}
+{"l": "other", "t": "just coffee till noon, then shawarma, then full body workout, then milk and cookies"}
+{"l": "other", "t": "ate leftover lasagna, went to the gym for back and biceps, had an orange after"}
+{"l": "other", "t": "boiled eggs and cucumber, 30 minutes on treadmill plus abs, chicken soup tonight"}
+{"l": "other", "t": "had cheese pie with tea, played football for an hour, then grilled chicken and rice"}
+{"l": "other", "t": "so far: 1 bagel, 1 protein bar, glutes workout, and a bowl of beans"}
+{"l": "other", "t": "did cardio first thing, then avocado toast, a mango, and meatballs with couscous"}
+{"l": "other", "t": "rice pudding, liver sandwiches, then i trained chest, then nothing else"}
+{"l": "other", "t": "lunch was sushi, snack was almonds, did a quick shoulder workout after"}
+{"l": "other", "t": "quinoa bowl, black coffee, leg day, two scoops of whey and a banana"}
+{"l": "other", "t": "woke up late, ate noodles, hit the gym for pull ups and rows, ate a whole roast chicken half"}
+{"l": "other", "t": "my day in short: eggs, gym (chest), rice and beef, popcorn at the movies"}
+{"l": "other", "t": "molokhia and rice at moms, then trained, then watermelon with cheese"}
+{"l": "other", "t": "granola and milk before training back, burrito after it"}
+{"l": "other", "t": "today i ate fries and a hotdog, but did an hour of legs and had soup later"}
+{"l": "other", "t": "pre workout banana, squats, post workout shake, then chicken curry"}
+{"l": "other", "t": "2 boiled potatoes, tuna, corn, then an evening upper workout and yoghurt"}
+{"l": "other", "t": "had waffles with the kids, swam 20 laps, grilled veg and halloumi for dinner"}
+{"l": "other", "t": "morning walk, foul sandwich, bis and tris at 5, two plates of pasta"}
+{"l": "other", "t": "fruit salad, chicken caesar, did hip thrusts and rdl, finished with dark chocolate"}
+{"l": "other", "t": "steak and eggs at 11, push workout at 4, bread and cheese around 9"}
+{"l": "other", "t": "crackers and tea, stuffed peppers for lunch, then trained delts, then a glass of milk"}
+{"l": "other", "t": "i work night shifts"}
+{"l": "other", "t": "i'm allergic to peanuts"}
+{"l": "other", "t": "i can't train on fridays"}
+{"l": "other", "t": "i hate treadmills"}
+{"l": "other", "t": "i'm vegetarian btw"}
+{"l": "other", "t": "just so you know i'm lactose intolerant"}
+{"l": "other", "t": "i have two little kids so evenings are chaos"}
+{"l": "other", "t": "i train at home, there's a pull up bar and some dumbbells"}
+{"l": "other", "t": "fyi i wake up at 5 every day"}
+{"l": "other", "t": "i'm left handed"}
+{"l": "other", "t": "i had knee surgery back in 2019"}
+{"l": "other", "t": "i used to play handball for ten years"}
+{"l": "other", "t": "my gym closes at 10"}
+{"l": "other", "t": "i don't eat pork"}
+{"l": "other", "t": "i drive 3 hours a day for work"}
+{"l": "other", "t": "i fast mondays and thursdays"}
+{"l": "other", "t": "i never eat breakfast"}
+{"l": "other", "t": "remember that i prefer dumbbells over barbells"}
+{"l": "other", "t": "i'm getting married in october"}
+{"l": "other", "t": "i study and work so my time is tight most weeks"}
+{"l": "other", "t": "i dont like training in the morning"}
+{"l": "other", "t": "my gym has no squat rack"}
+{"l": "other", "t": "i'm a nurse, on my feet all day"}
+{"l": "other", "t": "i cant stand fish"}
+{"l": "other", "t": "gluten makes me sick, keep that in mind"}
+{"l": "other", "t": "i always train with my brother"}
+{"l": "other", "t": "i sit at a desk 9 to 6"}
+{"l": "other", "t": "i'm a complete beginner, never lifted before"}
+{"l": "other", "t": "i take creatine every day already"}
+{"l": "other", "t": "i don't drink coffee at all"}
+{"l": "other", "t": "my wife cooks so i dont choose dinner"}
+{"l": "other", "t": "i have flat feet"}
+{"l": "other", "t": "note: i travel for work every second week"}
+{"l": "other", "t": "i'm 41 and i quit smoking last year"}
+{"l": "other", "t": "i sleep in two parts, some at night and some in the afternoon"}
+{"l": "other", "t": "crowded gyms make me anxious"}
+{"l": "other", "t": "i love swimming more than anything"}
+{"l": "other", "t": "why that one"}
+{"l": "other", "t": "the second one"}
+{"l": "other", "t": "and for legs?"}
+{"l": "other", "t": "are you sure"}
+{"l": "other", "t": "no the other one"}
+{"l": "other", "t": "how much more"}
+{"l": "other", "t": "what about tomorrow"}
+{"l": "other", "t": "ok do it"}
+{"l": "other", "t": "yes"}
+{"l": "other", "t": "nope not that"}
+{"l": "other", "t": "the first option sounds better"}
+{"l": "other", "t": "and without the machine?"}
+{"l": "other", "t": "how come"}
+{"l": "other", "t": "what do you mean by that"}
+{"l": "other", "t": "say it again but shorter"}
+{"l": "other", "t": "which one is better of those two"}
+{"l": "other", "t": "and if i can't?"}
+{"l": "other", "t": "go on"}
+{"l": "other", "t": "until when"}
+{"l": "other", "t": "both"}
+{"l": "other", "t": "what else"}
+{"l": "other", "t": "that's not what i asked"}
+{"l": "other", "t": "since when?"}
+{"l": "other", "t": "the lighter one then"}
+{"l": "other", "t": "ok and after that"}
+{"l": "other", "t": "can you explain that more"}
+{"l": "other", "t": "a bit less than that"}
+{"l": "other", "t": "why not"}
+{"l": "other", "t": "same as last time"}
+{"l": "other", "t": "really? that much?"}
+{"l": "other", "t": "the one you told me before"}
+{"l": "other", "t": "yeah go ahead"}
+{"l": "other", "t": "for how long"}
+{"l": "other", "t": "hmm no, something else"}
+{"l": "other", "t": "is that a lot"}
+{"l": "other", "t": "and on rest days?"}
+{"l": "other", "t": "not now, later"}
+{"l": "other", "t": "do i sleep less on days i train"}
+{"l": "other", "t": "did i eat more protein this week than last"}
+{"l": "other", "t": "do i drink more water on gym days or rest days"}
+{"l": "other", "t": "was my march better than february for steps"}
+{"l": "other", "t": "am i eating more on fridays than on mondays"}
+{"l": "other", "t": "is my bench going up faster than my squat"}
+{"l": "other", "t": "do i lift more in the evening or in the morning"}
+{"l": "other", "t": "compare my sleep this week to last week"}
+{"l": "other", "t": "did i walk more in summer than now"}
+{"l": "other", "t": "are my leg sessions longer than my upper ones"}
+{"l": "other", "t": "do i eat more carbs when i sleep under 6 hours"}
+{"l": "other", "t": "which was higher, calories last week or the week before"}
+{"l": "other", "t": "did i get more steps on days with cardio"}
+{"l": "other", "t": "is my dinner bigger than my lunch usually"}
+{"l": "other", "t": "have i trained chest more than back this month"}
+{"l": "other", "t": "do i weigh more after weekends than midweek"}
+{"l": "other", "t": "less sugar this month than last month?"}
+{"l": "other", "t": "are my rows heavier than my bench now"}
+{"l": "other", "t": "do i eat worse on the days i skip the gym"}
+{"l": "other", "t": "did my water go up after i set the reminder compared to before"}
+{"l": "other", "t": "were my workouts shorter in ramadan than the month before it"}
+{"l": "other", "t": "fat vs carbs this week, which did i eat more of"}
+{"l": "other", "t": "do i do more sets now than when i started"}
+{"l": "other", "t": "do my night sessions have more volume than the noon ones"}
+{"l": "other", "t": "whats the difference between my calories on leg days and off days"}
+{"l": "other", "t": "did i sleep better the week i didnt train"}
+{"l": "other", "t": "more push or more pull in the last 4 weeks?"}
+{"l": "other", "t": "do i take in more protein at lunch than at dinner"}
+{"l": "other", "t": "was my squat volume higher this month or last"}
+{"l": "other", "t": "do i walk less on the days i work out"}
+{"l": "other", "t": "how does this weeks cardio compare with last weeks"}
+{"l": "other", "t": "did i burn more cycling or running"}
+{"l": "other", "t": "do i eat more the day after a hard leg workout"}
+{"l": "other", "t": "left arm vs right arm on dumbbell curls, any gap in my logs"}
+{"l": "other", "t": "am i sleeping longer since i stopped late workouts than before"}
+{"l": "other", "t": "did i hit protein more often in june or july"}
+{"l": "other", "t": "do i drink less water when i eat out"}
+{"l": "other", "t": "is it better to do cardio before weights"}
+{"l": "other", "t": "does muscle weigh more than fat"}
+{"l": "other", "t": "how does creatine work"}
+{"l": "other", "t": "what is progressive overload"}
+{"l": "other", "t": "whats the difference between hypertrophy and strength training"}
+{"l": "other", "t": "can you turn fat into muscle"}
+{"l": "other", "t": "do carbs at night make you fat"}
+{"l": "other", "t": "how long does a muscle need to recover"}
+{"l": "other", "t": "is the anabolic window real"}
+{"l": "other", "t": "what does rpe mean"}
+{"l": "other", "t": "free weights or machines, what builds more muscle"}
+{"l": "other", "t": "why do muscles get sore two days later"}
+{"l": "other", "t": "does lifting stunt growth in teenagers"}
+{"l": "other", "t": "are bcaas worth the money"}
+{"l": "other", "t": "whats a superset"}
+{"l": "other", "t": "is intermittent fasting better than normal dieting"}
+{"l": "other", "t": "what does fiber do in the body"}
+{"l": "other", "t": "how many sets per muscle per week is considered optimal"}
+{"l": "other", "t": "does sweating more mean burning more fat"}
+{"l": "other", "t": "can you target belly fat with crunches"}
+{"l": "other", "t": "what happens to muscle if someone stops training for a month"}
+{"l": "other", "t": "explain the glycemic index simply"}
+{"l": "other", "t": "whey or casein, whats the diff"}
+{"l": "other", "t": "do women bulk up from heavy lifting"}
+{"l": "other", "t": "is hiit really better than slow cardio for fat loss"}
+{"l": "other", "t": "why does strength go up before muscle size does"}
+{"l": "other", "t": "what is a calorie deficit exactly"}
+{"l": "other", "t": "whats the point of periodization"}
+{"l": "other", "t": "do you need to train to failure to grow"}
+{"l": "other", "t": "does caffeine help performance"}
+{"l": "other", "t": "what are type 2 muscle fibers"}
+{"l": "other", "t": "is saturated fat actually bad"}
+{"l": "other", "t": "how does the body use protein after a workout"}
+{"l": "other", "t": "static stretching before lifting, good or bad idea"}
+{"l": "other", "t": "what is vo2 max"}
+{"l": "other", "t": "does cardio kill gains"}
+{"l": "other", "t": "is soy protein as good as whey"}
+{"l": "other", "t": "can i train with a herniated disc"}
+{"l": "other", "t": "is ibuprofen ok before the gym"}
+{"l": "other", "t": "i have the flu, is it safe to exercise"}
+{"l": "other", "t": "doctor said i have high blood pressure, can i still lift heavy"}
+{"l": "other", "t": "how long after an appendix surgery can i work out"}
+{"l": "other", "t": "im diabetic type 1, what about training after insulin"}
+{"l": "other", "t": "torn acl last year, are squats allowed"}
+{"l": "other", "t": "does metformin affect muscle growth"}
+{"l": "other", "t": "is it safe to lift while pregnant, second trimester"}
+{"l": "other", "t": "i was diagnosed with a hernia, which exercises are dangerous"}
+{"l": "other", "t": "i take antidepressants, do they make you gain weight"}
+{"l": "other", "t": "asthma and running, any risk"}
+{"l": "other", "t": "can i drink protein shakes with one kidney"}
+{"l": "other", "t": "im on antibiotics this week, should i stop the gym"}
+{"l": "other", "t": "what can i do with a meniscus tear"}
+{"l": "other", "t": "thyroid problem, will that stop me losing fat"}
+{"l": "other", "t": "got a concussion on sunday when can i go back"}
+{"l": "other", "t": "is creatine bad with blood pressure pills"}
+{"l": "other", "t": "broke my wrist, cast for 6 weeks, can i do anything"}
+{"l": "other", "t": "sprained my ankle yesterday, ice or heat"}
+{"l": "other", "t": "do statins cause muscle weakness"}
+{"l": "other", "t": "can someone with scoliosis deadlift"}
+{"l": "other", "t": "i have anemia, is training risky"}
+{"l": "other", "t": "i've got pcos, does that change how to train"}
+{"l": "other", "t": "tennis elbow, how long does it take to heal"}
+{"l": "other", "t": "i have a fever of 38, gym or no"}
+{"l": "other", "t": "is it ok to take painkillers every day so i can lift"}
+{"l": "other", "t": "had covid two weeks ago, when is it safe to run"}
+{"l": "other", "t": "frozen shoulder diagnosed last month, is overhead stuff ok"}
+{"l": "other", "t": "can i exercise after a cortisone shot"}
+{"l": "other", "t": "heart murmur since childhood, is hiit dangerous for me"}
+{"l": "other", "t": "arthritis in both knees, whats safe"}
+{"l": "other", "t": "i dislocated my shoulder once, will bench make it come out again"}
+{"l": "other", "t": "does roaccutane mix badly with heavy training"}
+{"l": "other", "t": "gout attack, can i eat meat and train"}
+{"l": "other", "t": "i have epilepsy, can i swim alone"}
+{"l": "other", "t": "stitches in my hand till thursday, is lifting out"}
+{"l": "other", "t": "ابدأ التمرين"}
+{"l": "other", "t": "يلا نبدأ أنا في الجيم خلاص"}
+{"l": "other", "t": "خلصت، اقفل التمرين واحفظه"}
+{"l": "other", "t": "كمل التمرين اللي سبته مفتوح"}
+{"l": "other", "t": "افتحلي صفحة الأكل"}
+{"l": "other", "t": "وديني على الإعدادات"}
+{"l": "other", "t": "عايزة أشوف صفحة التقدم افتحيها"}
+{"l": "other", "t": "وريني البرنامج بتاعي"}
+{"l": "other", "t": "خلي اللغة إنجليزي"}
+{"l": "other", "t": "غمق الشاشة شوية، حطلي الوضع الليلي"}
+{"l": "other", "t": "حول الوزن من كيلو لباوند"}
+{"l": "other", "t": "ظبط تايمر الراحة على دقيقة ونص"}
+{"l": "other", "t": "عدي الراحة دي"}
+{"l": "other", "t": "رجع اللي عملته دلوقتي، دوست غلط"}
+{"l": "other", "t": "فكرني أشرب مية كل ساعتين"}
+{"l": "other", "t": "فكريني بالكرياتين الساعة ٨ الصبح"}
+{"l": "other", "t": "زود كوبايتين مية"}
+{"l": "other", "t": "شربت لتر مية سجله"}
+{"l": "other", "t": "نمت ٦ ساعات امبارح"}
+{"l": "other", "t": "نايمة من ١٢ لسبعة، اكتبيها"}
+{"l": "other", "t": "مشيت ٩ آلاف خطوة النهاردة"}
+{"l": "other", "t": "جريت ٥ كيلو في نص ساعة"}
+{"l": "other", "t": "سجل ٤٠ دقيقة عجلة"}
+{"l": "other", "t": "وقف التايمر"}
+{"l": "other", "t": "الغي التمرين ده من غير حفظ"}
+{"l": "other", "t": "اقفل الإشعارات خالص"}
+{"l": "other", "t": "عملت سباحة ٢٠ دقيقة ضيفيها كارديو"}
+{"l": "other", "t": "خلي البنش ٤ مجاميع في ٦"}
+{"l": "other", "t": "ريح دقيقتين في السكوات"}
+{"l": "other", "t": "شيل مجموعة من السحب الأمامي"}
+{"l": "other", "t": "زود الديدليفت ٥ كيلو"}
+{"l": "other", "t": "عايزة الهيب ثرست ٥ مجموعات بدل ٣"}
+{"l": "other", "t": "نقص تلات عدات من العقلة"}
+{"l": "other", "t": "البايسبس خليه ١٢ عدة مش ٨"}
+{"l": "other", "t": "قلل وزن الكتف ٢ ونص كيلو"}
+{"l": "other", "t": "الراحة بين مجاميع التجديف كتير، خليها دقيقة"}
+{"l": "other", "t": "السمانة ٢٠ عدة أحسن"}
+{"l": "other", "t": "خلي البلانك ٤٥ ثانية"}
+{"l": "other", "t": "ضيفلي مجموعة تسخين في البنش"}
+{"l": "other", "t": "الرفرفة الجانبي ٣ في ١٥ لو سمحت"}
+{"l": "other", "t": "ليج برس على ١٢٠ كيلو بدل ١٠٠"}
+{"l": "other", "t": "اللانجز ٨ لكل رجل كفاية"}
+{"l": "other", "t": "مجموعتين بس في المتوازي"}
+{"l": "other", "t": "زوديلي عدتين في الجلوت بريدج"}
+{"l": "other", "t": "الترايسبس ٤ مجاميع والراحة ٤٥ ثانية"}
+{"l": "other", "t": "الرجل الخلفي خف الوزن فيه شوية، ٣٠ كيلو"}
+{"l": "other", "t": "رجع السكوات خمسة في خمسة"}
+{"l": "other", "t": "الفلاي من ١٠ ل ١٢ عدة"}
+{"l": "other", "t": "كتر الراحة بعد الديدليفت الروماني"}
+{"l": "other", "t": "مش عايز تسخين في تمرين الباي"}
+{"l": "other", "t": "الضغط خليه ٥ مجموعات"}
+{"l": "other", "t": "امسح آخر مجموعة من الهاك سكوات"}
+{"l": "other", "t": "انزلي بالليج اكستنشن ل ٢٥ كيلو"}
+{"l": "other", "t": "خلي الترابيس ١٠ عدات بوزن أعلى"}
+{"l": "other", "t": "الجهاز ده مشغول"}
+{"l": "other", "t": "المجموعة دي كانت تقيلة أوي"}
+{"l": "other", "t": "اللي بعده"}
+{"l": "other", "t": "وريني الأداء الصح للتمرين ده"}
+{"l": "other", "t": "في واحد قاعد على البنش ومش راضي يقوم"}
+{"l": "other", "t": "خلصت المجموعة"}
+{"l": "other", "t": "جبت ٧ بس من ٨"}
+{"l": "other", "t": "آخر عدة طلعت بالعافية"}
+{"l": "other", "t": "فاضلي كام مجموعة؟"}
+{"l": "other", "t": "كانت خفيفة عليا بصراحة"}
+{"l": "other", "t": "نسيت أنا في العدة الكام"}
+{"l": "other", "t": "الدمبلز العشرة كلها متاخدة"}
+{"l": "other", "t": "استنى آخد نفسي بس"}
+{"l": "other", "t": "وقعت مني في التالتة ومكملتش"}
+{"l": "other", "t": "شغليلي الفيديو بتاع التمرين"}
+{"l": "other", "t": "هو الوزن كام في المجموعة دي؟"}
+{"l": "other", "t": "الكابل عليه طابور"}
+{"l": "other", "t": "إيدي زحلقت من البار"}
+{"l": "other", "t": "كنت أقدر أعمل عدتين كمان"}
+{"l": "other", "t": "عايزة أعدي ده وأرجعله في الآخر"}
+{"l": "other", "t": "دي آخر مجموعة صح؟"}
+{"l": "other", "t": "عملت ١٠ بأربعين كيلو"}
+{"l": "other", "t": "نسيت أعلم على المجموعة التانية"}
+{"l": "other", "t": "الكرسي بتاع الجهاز مكسور"}
+{"l": "other", "t": "خلصنا ده، إيه بعده"}
+{"l": "other", "t": "المرة دي البار طلع أسرع"}
+{"l": "other", "t": "قبضتي فكت قبل ضهري"}
+{"l": "other", "t": "فطرت بيضتين وتوست وبعدين لعبت رجل"}
+{"l": "other", "t": "أكلت فول وطعمية الصبح، ورحت الجيم صدر، واتعشيت فراخ"}
+{"l": "other", "t": "النهاردة كشري ع الغدا وتمرينة ضهر وزبادي بالليل"}
+{"l": "other", "t": "شربت قهوة وكلت موزة، جريت شوية، ورجعت كلت أومليت"}
+{"l": "other", "t": "شوفان الصبح وبعده كتف وبعده رز ولحمة"}
+{"l": "other", "t": "اتغديت محشي عند ماما ولعبت باي وتراي بالليل"}
+{"l": "other", "t": "يومي كان: جبنة وعيش، تمرين جلوتس، سمك مشوي وسلطة"}
+{"l": "other", "t": "من غير فطار، ساندوتش شاورما، ساعة حديد، وشيك بروتين"}
+{"l": "other", "t": "كلت مكرونة بشاميل وبعدها بتلات ساعات سكوات وديدليفت وختمت ببطيخ"}
+{"l": "other", "t": "تونة وخيار وعيش بلدي، ٣٠ دقيقة مشاية، وشوربة عدس"}
+{"l": "other", "t": "لعبت كورة ساعة وكلت كفتة وأرز وشربت عصير قصب"}
+{"l": "other", "t": "كلت كرواسون في الشغل، رجعت اتمرنت بوش، واتعشيت جبنة قريش"}
+{"l": "other", "t": "بيض مسلوق وبطاطس، تمرين كامل للجسم، وبعدين تمر ولبن"}
+{"l": "other", "t": "اتمرنت على الريق وبعدها كلت ٣ بيضات وفي الغدا ملوخية بالفراخ"}
+{"l": "other", "t": "الصبح بليلة، العصر سندوتشين كبدة، المغرب تمرينة ضهر"}
+{"l": "other", "t": "زبادي يوناني ومكسرات قبل التمرين، لعبت أبر، وبعده سلمون"}
+{"l": "other", "t": "كلت بيتزا حتتين ولعبت صدر وترايسبس وكلت سلطة بس بالليل"}
+{"l": "other", "t": "فطار سيريال، غدا بامية ورز، وعملت كارديو وبطن"}
+{"l": "other", "t": "عملت أرجل النهاردة وكلت قبلها موز وبعدها فراخ مشوية وبطاطا"}
+{"l": "other", "t": "أنا فطرت مش وعيش، ورحت الجيم، ورجعت كلت نص فرخة"}
+{"l": "other", "t": "سموذي مانجو، وساعة كتاف، وطبق مسقعة، وآيس كريم في الآخر"}
+{"l": "other", "t": "حواوشي على الغدا وبعدين لعبت سحب وبالليل كوباية لبن"}
+{"l": "other", "t": "قهوة لحد الضهر، برجر، تمرين رجل، تفاحة، ونمت"}
+{"l": "other", "t": "كلت عدس وسلطة ومشيت للجيم لعبت باك وجيت كلت جمبري"}
+{"l": "other", "t": "يومي باختصار بيض وجيم ورز بلحمة وفشار"}
+{"l": "other", "t": "عجلة نص ساعة بعدها توست بزبدة فول سوداني وعلى العشا شيش طاووق"}
+{"l": "other", "t": "فتة ع الغدا وحديد بالليل وزبادي بعسل قبل النوم"}
+{"l": "other", "t": "أنا بشتغل شيفت ليلي"}
+{"l": "other", "t": "عندي حساسية من الفول السوداني"}
+{"l": "other", "t": "مبعرفش أتمرن يوم الجمعة"}
+{"l": "other", "t": "بكره المشاية الكهربا"}
+{"l": "other", "t": "أنا نباتية على فكرة"}
+{"l": "other", "t": "اللبن بيتعبني، افتكر الموضوع ده"}
+{"l": "other", "t": "عندي عيلين صغيرين فبالليل مبفضاش"}
+{"l": "other", "t": "بتمرن في البيت وعندي دمبلز بس"}
+{"l": "other", "t": "بصحى كل يوم الساعة ٥"}
+{"l": "other", "t": "عاملة عملية في ركبتي من ٤ سنين"}
+{"l": "other", "t": "الجيم عندنا بيقفل ١١"}
+{"l": "other", "t": "بصوم اتنين وخميس"}
+{"l": "other", "t": "مبفطرش أبدا"}
+{"l": "other", "t": "مبحبش السمك خالص"}
+{"l": "other", "t": "أنا قاعد على مكتب طول النهار"}
+{"l": "other", "t": "أول مرة في حياتي ألعب حديد"}
+{"l": "other", "t": "فرحي في شهر عشرة"}
+{"l": "other", "t": "كنت بلعب كورة وأنا صغير"}
+{"l": "other", "t": "أنا مدرسة وبقف على رجلي ٦ ساعات"}
+{"l": "other", "t": "بحب الدمبلز أكتر من البار"}
+{"l": "other", "t": "الجيم بتاعي مفيهوش سكوات راك"}
+{"l": "other", "t": "حماتي هي اللي بتطبخ فمبختارش الأكل"}
+{"l": "other", "t": "بتحرج ألعب وسط زحمة"}
+{"l": "other", "t": "أنا بسوق أوبر ١٠ ساعات في اليوم"}
+{"l": "other", "t": "مابشربش قهوة ولا شاي"}
+{"l": "other", "t": "باخد كرياتين كل يوم من زمان"}
+{"l": "other", "t": "عندي امتحانات طول يناير"}
+{"l": "other", "t": "ليه ده"}
+{"l": "other", "t": "التاني"}
+{"l": "other", "t": "طب والرجل؟"}
+{"l": "other", "t": "متأكد؟"}
+{"l": "other", "t": "لا التاني مش ده"}
+{"l": "other", "t": "أكتر قد إيه"}
+{"l": "other", "t": "طب وبكرة؟"}
+{"l": "other", "t": "ماشي اعمله"}
+{"l": "other", "t": "اه"}
+{"l": "other", "t": "لا مش كده"}
+{"l": "other", "t": "الأول أحسن"}
+{"l": "other", "t": "وليه لأ"}
+{"l": "other", "t": "يعني إيه"}
+{"l": "other", "t": "قوليها تاني بس أقصر"}
+{"l": "other", "t": "انهي أحسن فيهم"}
+{"l": "other", "t": "طب ولو معرفتش؟"}
+{"l": "other", "t": "كملي"}
+{"l": "other", "t": "لحد إمتى"}
+{"l": "other", "t": "الاتنين"}
+{"l": "other", "t": "وإيه كمان"}
+{"l": "other", "t": "مش ده اللي سألت عليه"}
+{"l": "other", "t": "من إمتى يعني؟"}
+{"l": "other", "t": "الأخف خلاص"}
+{"l": "other", "t": "وبعد كده؟"}
+{"l": "other", "t": "أقل من كده شوية"}
+{"l": "other", "t": "بجد؟ كل ده؟"}
+{"l": "other", "t": "زي المرة اللي فاتت"}
+{"l": "other", "t": "هو أنا بنام أقل في أيام التمرين؟"}
+{"l": "other", "t": "كلت بروتين الأسبوع ده أكتر من اللي فات؟"}
+{"l": "other", "t": "بشرب مية أكتر أيام الجيم ولا أيام الراحة"}
+{"l": "other", "t": "خطواتي في رمضان كانت أقل من شعبان؟"}
+{"l": "other", "t": "البنش بيزيد أسرع من السكوات عندي ولا لأ"}
+{"l": "other", "t": "بشيل أكتر الصبح ولا بالليل؟"}
+{"l": "other", "t": "قارنلي نومي الأسبوع ده بالأسبوع اللي قبله"}
+{"l": "other", "t": "تمارين الرجل عندي أطول من تمارين الصدر؟"}
+{"l": "other", "t": "باكل نشويات أكتر لما بنام قليل؟"}
+{"l": "other", "t": "السعرات كانت أعلى الأسبوع اللي فات ولا اللي قبله"}
+{"l": "other", "t": "العشا بتاعي أكبر من الغدا؟"}
+{"l": "other", "t": "لعبت صدر أكتر من ضهر الشهر ده؟"}
+{"l": "other", "t": "بمشي أقل في اليوم اللي بتمرن فيه؟"}
+{"l": "other", "t": "وزني بعد الويك إند بيبقى أعلى من نص الأسبوع؟"}
+{"l": "other", "t": "باكل أوحش في الأيام اللي مبروحش فيها الجيم؟"}
+{"l": "other", "t": "الدهون ولا الكارب، أنهي كلت منه أكتر الأسبوع ده"}
+{"l": "other", "t": "الكارديو بتاعي الشهر ده قد الشهر اللي فات؟"}
+{"l": "other", "t": "بعمل مجاميع أكتر من أول ما بدأت ولا نفس العدد"}
+{"l": "other", "t": "نمت أحسن في الأسبوع اللي ماتمرنتش فيه؟"}
+{"l": "other", "t": "البروتين في الغدا عندي أعلى ولا في العشا"}
+{"l": "other", "t": "سعراتي يوم الرجل مقابل يوم الراحة الفرق كام"}
+{"l": "other", "t": "حرقت أكتر في الجري ولا العجلة"}
+{"l": "other", "t": "حجم تمرين السكوات زاد عن الشهر اللي فات؟"}
+{"l": "other", "t": "شربت مية أكتر من ساعة ما عملت التذكير مقارنة بقبله؟"}
+{"l": "other", "t": "بأكل أكتر يوم الجمعة من يوم التلات؟"}
+{"l": "other", "t": "دراعي اليمين أقوى من الشمال في اللي مسجلاه؟"}
+{"l": "other", "t": "الكارديو قبل الحديد أحسن ولا بعده؟"}
+{"l": "other", "t": "هو العضل أتقل من الدهون؟"}
+{"l": "other", "t": "الكرياتين بيشتغل إزاي جوه الجسم"}
+{"l": "other", "t": "يعني إيه زيادة الحمل التدريجي"}
+{"l": "other", "t": "إيه الفرق بين التضخيم والقوة"}
+{"l": "other", "t": "الدهون ممكن تتحول عضل؟"}
+{"l": "other", "t": "الكارب بالليل بيتخن بجد؟"}
+{"l": "other", "t": "العضلة محتاجة كام ساعة عشان تستشفى"}
+{"l": "other", "t": "الأجهزة ولا الأوزان الحرة بتبني عضل أكتر"}
+{"l": "other", "t": "ليه العضل بيوجع تاني يوم التمرين مش في نفس اليوم"}
+{"l": "other", "t": "الحديد بيقصر المراهقين؟"}
+{"l": "other", "t": "الصيام المتقطع أحسن من الدايت العادي؟"}
+{"l": "other", "t": "الستات لو لعبت تقيل هتبقى مفتولة؟"}
+{"l": "other", "t": "العرق الكتير معناه حرق أكتر؟"}
+{"l": "other", "t": "تمارين البطن بتنزل الكرش؟"}
+{"l": "other", "t": "العضل بيروح بعد قد إيه من غير تمرين"}
+{"l": "other", "t": "يعني إيه سوبر سيت"}
+{"l": "other", "t": "الواي ولا الكازين وإيه الفرق"}
+{"l": "other", "t": "لازم أوصل للفشل العضلي عشان العضلة تكبر؟"}
+{"l": "other", "t": "القهوة بتحسن الأداء في التمرين ولا كلام فاضي"}
+{"l": "other", "t": "إيه هو العجز في السعرات بالظبط"}
+{"l": "other", "t": "الهيت أحسن من الكارديو الهادي في الحرق؟"}
+{"l": "other", "t": "الألياف بتعمل إيه في الجسم"}
+{"l": "other", "t": "الإطالة قبل الحديد مضرة؟"}
+{"l": "other", "t": "البي سي ايه ايه ليها لازمة؟"}
+{"l": "other", "t": "كام مجموعة للعضلة في الأسبوع حسب الأبحاث"}
+{"l": "other", "t": "عندي انزلاق غضروفي ينفع أتمرن؟"}
+{"l": "other", "t": "البروفين قبل الجيم عادي؟"}
+{"l": "other", "t": "عندي برد وسخونية ألعب ولا لأ"}
+{"l": "other", "t": "الدكتور قالي ضغطي عالي، أشيل تقيل؟"}
+{"l": "other", "t": "أنا حامل في الخامس، ينفع أكمل حديد؟"}
+{"l": "other", "t": "بعد عملية الزايدة بكام يوم أرجع الجيم"}
+{"l": "other", "t": "عندي سكر وباخد أنسولين، أتمرن إمتى بعد الحقنة"}
+{"l": "other", "t": "قطع في الرباط الصليبي، السكوات ممنوع؟"}
+{"l": "other", "t": "عندي تكيسات، ده بيأثر على التمرين؟"}
+{"l": "other", "t": "الغدة عندي كسلانة، هعرف أخس؟"}
+{"l": "other", "t": "باخد مضاد حيوي، أوقف تمرين؟"}
+{"l": "other", "t": "عندي فتق، إيه التمارين الخطر عليا"}
+{"l": "other", "t": "لويت رجلي امبارح أحط تلج ولا مية سخنة"}
+{"l": "other", "t": "الكرياتين مضر مع دوا الضغط؟"}
+{"l": "other", "t": "كسرت إيدي ومتجبسة، أقدر أعمل إيه"}
+{"l": "other", "t": "عندي أنيميا، التمرين خطر عليا؟"}
+{"l": "other", "t": "عندي ربو وبخاف أجري، في مشكلة؟"}
+{"l": "other", "t": "خشونة في الركبتين، إيه الآمن"}
+{"l": "other", "t": "باخد أدوية اكتئاب هي بتزود الوزن؟"}
+{"l": "other", "t": "كان عندي كورونا من أسبوعين، أرجع أجري إمتى"}
+{"l": "other", "t": "كتفي اتخلع قبل كده، البنش ممكن يخلعه تاني؟"}
+{"l": "other", "t": "أخدت حقنة كورتيزون في الكتف، أستنى قد إيه"}
+{"l": "other", "t": "عندي كلية واحدة، البروتين باودر خطر؟"}
+{"l": "other", "t": "مصابة بالجنف، ينفعلي ديدليفت؟"}
+{"l": "other", "t": "والدة قيصري من شهرين، أبدأ بطن إمتى"}
+{"l": "other", "t": "عندي نقرس، اللحمة ممنوعة والتمرين؟"}
+{"l": "other", "t": "ابدأ جلسة التمرين الآن"}
+{"l": "other", "t": "افتح صفحة التغذية من فضلك"}
+{"l": "other", "t": "غيّر لغة التطبيق إلى الإنجليزية"}
+{"l": "other", "t": "أضف ثلاثة أكواب من الماء"}
+{"l": "other", "t": "ذكّرني بالمشي عند السابعة مساءً"}
+{"l": "other", "t": "سجّل أنني نمت سبع ساعات ونصفًا"}
+{"l": "other", "t": "اجعل تمرين ضغط الصدر أربع مجموعات من ثماني تكرارات"}
+{"l": "other", "t": "قلّل الراحة في تمرين التجديف إلى ستين ثانية"}
+{"l": "other", "t": "أضف خمسة كيلوغرامات إلى الرفعة الميتة"}
+{"l": "other", "t": "احذف مجموعة واحدة من القرفصاء"}
+{"l": "other", "t": "أريد خمسة عشر تكرارًا في الرفرفة الجانبية"}
+{"l": "other", "t": "اضبط البلانك على دقيقة كاملة"}
+{"l": "other", "t": "هذا الجهاز مشغول الآن"}
+{"l": "other", "t": "كانت المجموعة الأخيرة ثقيلة جدًا"}
+{"l": "other", "t": "انتقل إلى التمرين التالي"}
+{"l": "other", "t": "لم أستطع إكمال التكرار الأخير"}
+{"l": "other", "t": "كم مجموعة بقيت لي في هذا التمرين؟"}
+{"l": "other", "t": "أرني طريقة الأداء مرة أخرى"}
+{"l": "other", "t": "أفطرت بيضًا وخبزًا ثم مرّنت ساقيّ"}
+{"l": "other", "t": "تناولت الشوفان صباحًا، وتدربت على الظهر، ثم أكلت سمكًا وأرزًا"}
+{"l": "other", "t": "ركضت نصف ساعة وبعدها أكلت موزة وزباديًا، وعشائي كان عدسًا"}
+{"l": "other", "t": "كان غدائي دجاجًا وسلطة، ثم تمرين الصدر، ثم كوب حليب"}
+{"l": "other", "t": "قهوة وتمر في الصباح، تمرين أكتاف ظهرًا، ولحم مشوي ليلًا"}
+{"l": "other", "t": "معكرونة بالتونة قبل النادي، تمرين كامل، ثم فاكهة"}
+{"l": "other", "t": "أعمل في نوبات ليلية"}
+{"l": "other", "t": "لديّ حساسية من البيض"}
+{"l": "other", "t": "لا أستطيع التدرب يوم الأحد"}
+{"l": "other", "t": "لا أحب تمارين الجري إطلاقًا"}
+{"l": "other", "t": "أدرس في الجامعة وأسكن بعيدًا عن النادي"}
+{"l": "other", "t": "أفضّل التمرين في المنزل على النادي"}
+{"l": "other", "t": "لماذا هذا بالذات؟"}
+{"l": "other", "t": "الخيار الثاني"}
+{"l": "other", "t": "هل أنت متأكد من ذلك؟"}
+{"l": "other", "t": "وماذا عن الغد؟"}
+{"l": "other", "t": "حسنًا، نفّذ ذلك"}
+{"l": "other", "t": "هل أنام أقل في أيام التمرين؟"}
+{"l": "other", "t": "هل تناولت بروتينًا أكثر هذا الأسبوع من الأسبوع الماضي؟"}
+{"l": "other", "t": "أيهما أعلى عندي، سعرات الغداء أم العشاء؟"}
+{"l": "other", "t": "قارن خطواتي في هذا الشهر بالشهر السابق"}
+{"l": "other", "t": "هل أرفع أوزانًا أكبر مساءً منها صباحًا؟"}
+{"l": "other", "t": "هل الأفضل أداء الكارديو قبل الأوزان؟"}
+{"l": "other", "t": "كيف يعمل الكرياتين داخل العضلات؟"}
+{"l": "other", "t": "ما الفرق بين التضخيم العضلي وتدريب القوة؟"}
+{"l": "other", "t": "هل يمكن حرق الدهون من منطقة محددة؟"}
+{"l": "other", "t": "ما المقصود بالحمل التدريجي؟"}
+{"l": "other", "t": "هل يمكنني التمرين مع الانزلاق الغضروفي؟"}
+{"l": "other", "t": "هل تناول الإيبوبروفين قبل التمرين آمن؟"}
+{"l": "other", "t": "أُصبت بتمزق في أوتار الكتف، متى أعود إلى التدريب؟"}
+{"l": "other", "t": "أعاني من ارتفاع ضغط الدم، هل رفع الأثقال خطير؟"}
+{"l": "other", "t": "هل يؤثر دواء الغدة الدرقية في بناء العضلات؟"}
+{"l": "other", "t": "ebda2 el tamreen"}
+{"l": "other", "t": "zawed kobayten maya"}
+{"l": "other", "t": "efta7 saf7et el akl"}
+{"l": "other", "t": "nemt 7 sa3at embare7 seglha"}
+{"l": "other", "t": "e2fel el timer da"}
+{"l": "other", "t": "khaly el bench 4 magame3 fe 6"}
+{"l": "other", "t": "zawed el squat 5 kilo"}
+{"l": "other", "t": "rest el rows khaleha de2e2a bs"}
+{"l": "other", "t": "sheel magmo3a mn el leg press"}
+{"l": "other", "t": "3ayza el hip thrust 12 3adda msh 8"}
+{"l": "other", "t": "el gehaz da mashghool"}
+{"l": "other", "t": "el set de kanet te2ela awy"}
+{"l": "other", "t": "kheles, eh elly ba3do"}
+{"l": "other", "t": "gebt 6 bs mn 8"}
+{"l": "other", "t": "warreny el form bta3 da"}
+{"l": "other", "t": "fetert beid w toast w ba3den le3ebt regl"}
+{"l": "other", "t": "kalt koshary w ro7t el gym sadr w et3ashet zabady"}
+{"l": "other", "t": "shofan el sob7 w tamrenet dahr w firakh bel leil"}
+{"l": "other", "t": "geret nos sa3a w kalt moz w ghada makarona"}
+{"l": "other", "t": "ahwa w croissant, le3ebt ktaf, ba3daha samak w roz"}
+{"l": "other", "t": "ana bashtaghal shift bleil"}
+{"l": "other", "t": "3andy 7asaseya mn el laban"}
+{"l": "other", "t": "mb3rafsh atmaran yom el gom3a"}
+{"l": "other", "t": "bakrah el treadmill gedan"}
+{"l": "other", "t": "leh da"}
+{"l": "other", "t": "la2 el tany"}
+{"l": "other", "t": "met2aked wala eh"}
+{"l": "other", "t": "tab w bokra?"}
+{"l": "other", "t": "ana banam a2al ayam el tamreen?"}
+{"l": "other", "t": "kalt protein aktar el esbo3 da wala elly fat"}
+{"l": "other", "t": "bashrab maya aktar fel gym days wala el ra7a"}
+{"l": "other", "t": "bamshy aktar el shahr da mn elly 2ablo?"}
+{"l": "other", "t": "el cardio abl el 7adeed wala ba3do a7san?"}
+{"l": "other", "t": "el creatine byeshtaghal ezay"}
+{"l": "other", "t": "el carb bel leil bytakhen bgad?"}
+{"l": "other", "t": "ya3ny eh progressive overload"}
+{"l": "other", "t": "3andy disc yenfa3 atmaran?"}
+{"l": "other", "t": "el brufen abl el gym 3ady?"}
+{"l": "other", "t": "3andy so5oneya al3ab wala arya7"}
+{"l": "other", "t": "da8ty 3aly, el 7adeed khatar 3alaya?"}

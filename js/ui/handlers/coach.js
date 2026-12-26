@@ -573,6 +573,12 @@ function register(){
   key("pcfix",function(D){var f=checkPlans().filter(function(x){return x.id===D.pcfix;})[0];if(f)made(f.id,f.title,function(){pcFix(D.pcfix,D.opt);});return;});
   key("learnyes",function(D){learnSay(D.learnyes,true);return;});
   key("learnno",function(D){learnSay(D.learnno,false);return;});
+  /* The chat's own question, answered with a tap (answers/ans-training.js askBack): said as their words. */
+  key("rztell",function(D,el){var r=D.rztell.split("|");tell(r[1],r[2]);saveDB();if(!V.coach)V.coach="compact";
+    sendText(t(r[0]==="scale"?"why is my weight not moving?":"why isn't it going up?"),fromEl(el),el&&el.textContent||"");return;});
+  /* "Which of these do you mean?": the meaning picked is answered, and remembered (answers/mean.js). */
+  key("chatmean",function(D,el){var from=fromEl(el),r=D.chatmean.split("|");if(!V.coach&&!V.chat)V.coach="compact";
+    loadChat().then(function(c){loadFoods(function(){c.meant(r[1],r[0]);saveDB();render();land(from);toEnd();});});return;});
   key("notit",function(D){var r0=JSON.parse(JSON.stringify(S.reason||null));tell("no:"+D.notit);saveDB();render();
     toast(t("Noted. I will look for another reason."),function(){if(r0)S.reason=r0;else delete S.reason;saveDB();render();});return;});
   key("pckeep",function(D){var fk=checkPlans().filter(function(x){return x.id===D.pckeep;})[0];

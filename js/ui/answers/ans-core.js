@@ -1,5 +1,7 @@
 /* Bunyan — the coach's answers: the questions answered from the log as it stands: training, food, body, the day (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {ideas2} from "./ans-day.js";
+import {usesFood} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, foods, l, list, n, noTags, p, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -106,6 +108,11 @@ function aEat(a){
     p(a,fill(t("Next on your plan, {m}: {f}. {k} kcal, {p} g protein."),{m:mealName(m.id),
       f:foods(m.plan.slice(0,4).map(itemName)),k:fmtN(tot.kcal),p:Math.round(tot.p)}));
     act(a,open.length>1?t("Log today's plan"):fill(t("Log {m}"),{m:mealName(m.id)}),{"data-logday":"1"});
+    act(a,t("Open Food"),{"data-tab":"food"});}
+  else if(!e.kcal&&usesFood()){
+    /* Nothing planned and nothing eaten: food to start with, not only the numbers. */
+    var hr=new Date().getHours(),id2=ideas2(hr<11?"breakfast":"main").sort(function(x,y){return y.p-x.p;}).slice(0,3);
+    if(id2.length){p(a,t("Any of these is a good start:"));l(a,id2.map(function(x){return x.s+": "+fill(t("{n} kcal"),{n:fmtN(Math.round(x.k/10)*10)})+" · "+fill(t("{n} g protein"),{n:Math.round(x.p)});}));a.mf={k:hr<11?"breakfast":"main",no:[]};}
     act(a,t("Open Food"),{"data-tab":"food"});}
   else if(kl>0&&e.kcal){
     if(pl>25&&kl<pl*8)p(a,t("Protein is the gap, with few calories left: chicken, tuna, eggs, Greek yogurt or cottage cheese close it best."));

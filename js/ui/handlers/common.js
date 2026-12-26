@@ -157,7 +157,7 @@ function chatSend(){
 /* A request sent as if typed: from the box, or from an answer's button that asks for
    something (data-chatsay), shown as that button's words. */
 function sendText(q,from,shown){
-  Promise.all([loadChat(),langReady(q)]).then(function(r){var c=r[0];loadFoods(function(){
+  Promise.all([loadChat().then(function(c){return c.mindReady().then(function(){return c;});}),langReady(q)]).then(function(r){var c=r[0];loadFoods(function(){
     var m=c.ask(q);if(m&&!m.tap&&shown)m.q=shown;
     /* "yes" or "no" to a change waiting for a tap: that tap. */
     if(m&&m.tap){dispatchTap(m.tap,document.createElement("button"),{},{typingAsk:false});return;}

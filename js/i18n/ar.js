@@ -4440,6 +4440,293 @@ if(!("If they don't answer and are not breathing normally, start pushing hard an
 if(!("Dark or brown urine after hard training can mean muscle is breaking down and hurting the kidneys. Go today, even if you feel fine, and tell them what you trained." in AR))AR["Dark or brown urine after hard training can mean muscle is breaking down and hurting the kidneys. Go today, even if you feel fine, and tell them what you trained."]="البول الداكن أو البني بعد تدريب شديد قد يعني أن العضلات تتكسر وتضر الكليتين. اذهب اليوم حتى إن شعرت أنك بخير، وأخبرهم بما تدربت عليه.";
 if(!("I'm not sure what you mean, and I don't want to guess about your body. If it is pain, or it worries you, stop what brings it on and show it to a doctor or a physiotherapist." in AR))AR["I'm not sure what you mean, and I don't want to guess about your body. If it is pain, or it worries you, stop what brings it on and show it to a doctor or a physiotherapist."]="لست متأكدًا مما تقصد، ولا أريد أن أخمّن في أمر يخص جسمك. إن كان ألمًا أو أمرًا يقلقك، فتوقف عما يسببه واعرضه على طبيب أو اختصاصي علاج طبيعي.";
 if(!("If it hurts in one place when you train, tell me where, like “my knee hurts”, and I'll plan around it." in AR))AR["If it hurts in one place when you train, tell me where, like “my knee hurts”, and I'll plan around it."]="إن كان الألم في موضع واحد أثناء التدريب، فأخبرني أين، مثل «ركبتي تؤلمني»، وسأخطط لتجنّبه.";
+if(!("{n} hours" in AR))AR["{n} hours"]="{n} ساعات";
+if(!("{n} litres" in AR))AR["{n} litres"]="{n} لتر";
+if(!("{n} steps" in AR))AR["{n} steps"]="{n} خطوات";
+if(!("{n} minutes" in AR))AR["{n} minutes"]="{n} دقائق";
+if(!("1 set" in AR))AR["1 set"]="مجموعة واحدة";
+if(!("{n} sets" in AR))AR["{n} sets"]="{n} مجموعات";
+if(!("1 workout" in AR))AR["1 workout"]="تمرين واحد";
+if(!("You sleep {v} a night on average." in AR))AR["You sleep {v} a night on average."]="تنام {v} في الليلة في المتوسط.";
+if(!("You eat {v} a day on average." in AR))AR["You eat {v} a day on average."]="تأكل {v} يوميًا في المتوسط.";
+if(!("You eat {v} of protein a day on average." in AR))AR["You eat {v} of protein a day on average."]="تأكل {v} من البروتين يوميًا في المتوسط.";
+if(!("You eat {v} of carbs a day on average." in AR))AR["You eat {v} of carbs a day on average."]="تأكل {v} من الكارب يوميًا في المتوسط.";
+if(!("You eat {v} of fat a day on average." in AR))AR["You eat {v} of fat a day on average."]="تأكل {v} من الدهون يوميًا في المتوسط.";
+if(!("You drink {v} a day on average." in AR))AR["You drink {v} a day on average."]="تشرب {v} يوميًا في المتوسط.";
+if(!("You take {v} a day on average." in AR))AR["You take {v} a day on average."]="تمشي {v} يوميًا في المتوسط.";
+if(!("Your workouts take {v} on average." in AR))AR["Your workouts take {v} on average."]="يستغرق تمرينك {v} في المتوسط.";
+if(!("Your weight averaged {v}." in AR))AR["Your weight averaged {v}."]="متوسط وزنك {v}.";
+if(!("Workout length" in AR))AR["Workout length"]="مدة التمرين";
+if(!("this month" in AR))AR["this month"]="هذا الشهر";
+if(!("last month" in AR))AR["last month"]="الشهر الماضي";
+if(!("the month before" in AR))AR["the month before"]="الشهر الذي قبله";
+if(!("the week before" in AR))AR["the week before"]="الأسبوع الذي قبله";
+if(!("your whole log" in AR))AR["your whole log"]="سجلك كله";
+if(!("the last week" in AR))AR["the last week"]="آخر أسبوع";
+if(!("the last {n} weeks" in AR))AR["the last {n} weeks"]="آخر {n} أسابيع";
+if(!("the last {n} days" in AR))AR["the last {n} days"]="آخر {n} أيام";
+if(!("From 1 day in your log" in AR))AR["From 1 day in your log"]="من يوم واحد في سجلك";
+if(!("From {n} days in your log" in AR))AR["From {n} days in your log"]="من {n} أيام في سجلك";
+if(!("{d} only" in AR))AR["{d} only"]="{d} فقط";
+if(!("1 day with only part of its food logged is left out." in AR))AR["1 day with only part of its food logged is left out."]="استُبعد يوم سُجّل جزء من طعامه فقط.";
+if(!("{n} days with only part of their food logged are left out." in AR))AR["{n} days with only part of their food logged are left out."]="استُبعدت {n} أيام سُجّل جزء من طعامها فقط.";
+if(!("Log sleep" in AR))AR["Log sleep"]="سجّل النوم";
+if(!("Seven hours or more on {k} of {n} nights. Adults need seven to nine." in AR))AR["Seven hours or more on {k} of {n} nights. Adults need seven to nine."]="سبع ساعات أو أكثر في {k} من {n} ليالٍ. يحتاج البالغون من سبع إلى تسع.";
+if(!("Your target is {g}: you were close to it on {k} of {n} days." in AR))AR["Your target is {g}: you were close to it on {k} of {n} days."]="هدفك {g}: اقتربت منه في {k} من {n} أيام.";
+if(!("Your target is {g}: you reached it on {k} of {n} days." in AR))AR["Your target is {g}: you reached it on {k} of {n} days."]="هدفك {g}: وصلت إليه في {k} من {n} أيام.";
+if(!("There is no {m} work in your log yet." in AR))AR["There is no {m} work in your log yet."]="لا يوجد في سجلك تدريب لـ{m} بعد.";
+if(!("{w}: nothing logged yet, so there is nothing for me to count. Log it for a week or two and ask me again." in AR))AR["{w}: nothing logged yet, so there is nothing for me to count. Log it for a week or two and ask me again."]="{w}: لا شيء مسجّل بعد، فليس لدي ما أحسبه. سجّله أسبوعًا أو أسبوعين ثم اسألني مجددًا.";
+if(!("{w}: nothing logged for {s}." in AR))AR["{w}: nothing logged for {s}."]="{w}: لا شيء مسجّل، {s}.";
+if(!("{w}: only {n} days to go by, too few to say. A couple more weeks of logging and I can." in AR))AR["{w}: only {n} days to go by, too few to say. A couple more weeks of logging and I can."]="{w}: لدي {n} أيام فقط، وهذا قليل للحكم. أسبوعان آخران من التسجيل وسأجيبك.";
+if(!("You last trained {m} on {d}, {a}." in AR))AR["You last trained {m} on {d}, {a}."]="آخر مرة درّبت فيها {m}: {d}، {a}.";
+if(!("Your last workout was on {d}, {a}." in AR))AR["Your last workout was on {d}, {a}."]="آخر تمرين لك: {d}، {a}.";
+if(!("{w}: last logged on {d}, {a}: {v}." in AR))AR["{w}: last logged on {d}, {a}: {v}."]="{w}: آخر تسجيل {d}، {a}: {v}.";
+if(!("{n} sets for {m} in {s}, about {k} a week." in AR))AR["{n} sets for {m} in {s}, about {k} a week."]="{n} مجموعات لـ{m}، {s}، أي حوالي {k} أسبوعيًا.";
+if(!("{n} sets in {s}, about {k} a week." in AR))AR["{n} sets in {s}, about {k} a week."]="{n} مجموعات، {s}، أي حوالي {k} أسبوعيًا.";
+if(!("You trained {m} once in {s}." in AR))AR["You trained {m} once in {s}."]="درّبت {m} مرة واحدة، {s}.";
+if(!("You trained {m} {n} times in {s}." in AR))AR["You trained {m} {n} times in {s}."]="درّبت {m} {n} مرات، {s}.";
+if(!("You trained once in {s}." in AR))AR["You trained once in {s}."]="تدربت مرة واحدة، {s}.";
+if(!("You trained {n} times in {s}." in AR))AR["You trained {n} times in {s}."]="تدربت {n} مرات، {s}.";
+if(!("That is {k} a week, against the {g} you planned." in AR))AR["That is {k} a week, against the {g} you planned."]="أي {k} في الأسبوع، مقابل {g} خططت لها.";
+if(!("That is {k} a week." in AR))AR["That is {k} a week."]="أي {k} في الأسبوع.";
+if(!("As steady in the second half as in the first." in AR))AR["As steady in the second half as in the first."]="النصف الثاني بانتظام النصف الأول.";
+if(!("More often lately than at the start of it." in AR))AR["More often lately than at the start of it."]="أكثر مؤخرًا مما كان في البداية.";
+if(!("Less often lately than at the start of it." in AR))AR["Less often lately than at the start of it."]="أقل مؤخرًا مما كان في البداية.";
+if(!("{w}: logged on 1 day in {s}." in AR))AR["{w}: logged on 1 day in {s}."]="{w}: سُجّل في يوم واحد، {s}.";
+if(!("{w}: logged on {n} days in {s}." in AR))AR["{w}: logged on {n} days in {s}."]="{w}: سُجّل في {n} أيام، {s}.";
+if(!("You lift about {v} a week in total, over {s}." in AR))AR["You lift about {v} a week in total, over {s}."]="ترفع حوالي {v} في الأسبوع إجمالًا، {s}.";
+if(!("About {k} sets a week for {m}, over {s}." in AR))AR["About {k} sets a week for {m}, over {s}."]="حوالي {k} مجموعات أسبوعيًا لـ{m}، {s}.";
+if(!("About {k} sets a week, over {s}." in AR))AR["About {k} sets a week, over {s}."]="حوالي {k} مجموعات أسبوعيًا، {s}.";
+if(!("{w}: {v} in {s}." in AR))AR["{w}: {v} in {s}."]="{w}: {v}، {s}.";
+if(!("{w} on {d}: {v}." in AR))AR["{w} on {d}: {v}."]="{w}، {d}: {v}.";
+if(!("That is a full night." in AR))AR["That is a full night."]="هذه ليلة نوم كاملة.";
+if(!("That is short: adults need seven to nine hours." in AR))AR["That is short: adults need seven to nine hours."]="هذا قليل: يحتاج البالغون من سبع إلى تسع ساعات.";
+if(!("Your target is {g}." in AR))AR["Your target is {g}."]="هدفك {g}.";
+if(!("On {d}: {v} on average." in AR))AR["On {d}: {v} on average."]="{d}: {v} في المتوسط.";
+if(!("{v} on average." in AR))AR["{v} on average."]="{v} في المتوسط.";
+if(!("{w}: the same every time, {v}." in AR))AR["{w}: the same every time, {v}."]="{w}: القيمة نفسها كل مرة، {v}.";
+if(!("{w}, the most: {v} on {d}." in AR))AR["{w}, the most: {v} on {d}."]="{w}، الأعلى: {v}، {d}.";
+if(!("{w}, the least: {v} on {d}." in AR))AR["{w}, the least: {v} on {d}."]="{w}، الأقل: {v}، {d}.";
+if(!("Your average is {v}." in AR))AR["Your average is {v}."]="متوسطك {v}.";
+if(!("You train most on {d}." in AR))AR["You train most on {d}."]="أكثر أيام تدريبك: {d}.";
+if(!("{n} times" in AR))AR["{n} times"]="{n} مرات";
+if(!("{w}: much the same every day of the week, about {v}." in AR))AR["{w}: much the same every day of the week, about {v}."]="{w}: متقاربة في كل أيام الأسبوع، حوالي {v}.";
+if(!("{w}: the least on {d}, {v}. Your other days average {o}." in AR))AR["{w}: the least on {d}, {v}. Your other days average {o}."]="{w}: الأقل يوم {d}، {v}. ومتوسط بقية أيامك {o}.";
+if(!("{w}: the most on {d}, {v}. Your other days average {o}." in AR))AR["{w}: the most on {d}, {v}. Your other days average {o}."]="{w}: الأكثر يوم {d}، {v}. ومتوسط بقية أيامك {o}.";
+if(!("That is {k} over your target for the day, enough to undo {n}% of a week's cut of 500 a day." in AR))AR["That is {k} over your target for the day, enough to undo {n}% of a week's cut of 500 a day."]="هذا أعلى من هدف اليوم بمقدار {k}، ويكفي لإلغاء {n}% من عجز أسبوع كامل بمعدل 500 سعرة يوميًا.";
+if(!("{a} of your workouts were on {d}, {b} on the other days." in AR))AR["{a} of your workouts were on {d}, {b} on the other days."]="{a} من تمارينك كانت في {d}، و{b} في بقية الأيام.";
+if(!("{w}: the same on {d} as on the other days, about {v}." in AR))AR["{w}: the same on {d} as on the other days, about {v}."]="{w}: في {d} مثل بقية الأيام، حوالي {v}.";
+if(!("{w}: more on {d}. {x} a day, against {y} on the other days." in AR))AR["{w}: more on {d}. {x} a day, against {y} on the other days."]="{w}: أكثر في {d}. {x} في اليوم، مقابل {y} في بقية الأيام.";
+if(!("{w}: less on {d}. {x} a day, against {y} on the other days." in AR))AR["{w}: less on {d}. {x} a day, against {y} on the other days."]="{w}: أقل في {d}. {x} في اليوم، مقابل {y} في بقية الأيام.";
+if(!("the {n} days before" in AR))AR["the {n} days before"]="الـ{n} يومًا التي قبلها";
+if(!("{w}: about the same. {y} in {b}, {x} in {a}." in AR))AR["{w}: about the same. {y} in {b}, {x} in {a}."]="{w}: تقريبًا كما هو. {b}: {y}، {a}: {x}.";
+if(!("{w}: up. {y} in {b}, from {x} in {a}." in AR))AR["{w}: up. {y} in {b}, from {x} in {a}."]="{w}: في ازدياد. {b}: {y}، بعد {x} ({a}).";
+if(!("{w}: down. {y} in {b}, from {x} in {a}." in AR))AR["{w}: down. {y} in {b}, from {x} in {a}."]="{w}: في انخفاض. {b}: {y}، بعد {x} ({a}).";
+if(!("Over {a} days logged and {b} days." in AR))AR["Over {a} days logged and {b} days."]="من {a} أيام مسجّلة مقابل {b} أيام.";
+if(!("Your log can't show it: {w} is nearly the same every day, about {v}, so there is nothing to compare." in AR))AR["Your log can't show it: {w} is nearly the same every day, about {v}, so there is nothing to compare."]="سجلك لا يستطيع إظهار ذلك: {w} شبه ثابت كل يوم، حوالي {v}، فلا شيء نقارن به.";
+if(!("I looked, and your log shows no clear link either way." in AR))AR["I looked, and your log shows no clear link either way."]="بحثت، وسجلك لا يُظهر علاقة واضحة في أي اتجاه.";
+if(!("Too early to tell from your log. I need a few weeks with both good days and bad ones." in AR))AR["Too early to tell from your log. I need a few weeks with both good days and bad ones."]="من المبكر معرفة ذلك من سجلك. أحتاج إلى بضعة أسابيع فيها أيام جيدة وأخرى سيئة.";
+if(!("In general, yes: strength, effort and recovery all drop after short nights, and seven to nine hours is what most adults need." in AR))AR["In general, yes: strength, effort and recovery all drop after short nights, and seven to nine hours is what most adults need."]="عمومًا نعم: تنخفض القوة والجهد والاستشفاء بعد الليالي القصيرة، ومعظم البالغين يحتاجون من سبع إلى تسع ساعات.";
+if(!("In general, yes: muscle is built from it, so a long time under your target slows your lifts." in AR))AR["In general, yes: muscle is built from it, so a long time under your target slows your lifts."]="عمومًا نعم: منه تُبنى العضلات، فالبقاء طويلًا تحت هدفك يبطئ رفعاتك.";
+if(!("In general, it is what moves it: what you eat over weeks, against what you burn." in AR))AR["In general, it is what moves it: what you eat over weeks, against what you burn."]="عمومًا هذا ما يحرّكه: ما تأكله على مدى أسابيع مقابل ما تحرقه.";
+if(!("In general, yes: being short of water makes the same weight feel heavier." in AR))AR["In general, yes: being short of water makes the same weight feel heavier."]="عمومًا نعم: نقص الماء يجعل الوزن نفسه أثقل عليك.";
+if(!("Your goal: {g}." in AR))AR["Your goal: {g}."]="هدفك: {g}.";
+if(!("{n} years old" in AR))AR["{n} years old"]="العمر {n}";
+if(!("You train {d} days a week, about {m} minutes." in AR))AR["You train {d} days a week, about {m} minutes."]="تتدرب {d} أيام في الأسبوع، حوالي {m} دقائق.";
+if(!("I work around: {l}." in AR))AR["I work around: {l}."]="أراعي في خطتك: {l}.";
+if(!("What you told me:" in AR))AR["What you told me:"]="ما أخبرتني به:";
+if(!("What I learned from your log, and use:" in AR))AR["What I learned from your log, and use:"]="ما تعلمته من سجلك وأستخدمه:";
+if(!("What I noticed, and will not use until you say it is right:" in AR))AR["What I noticed, and will not use until you say it is right:"]="ما لاحظته، ولن أستخدمه حتى تؤكده:";
+if(!("Nothing yet. The more you log, the more I learn: your real training days, the lifts you prefer, how you eat over the week." in AR))AR["Nothing yet. The more you log, the more I learn: your real training days, the lifts you prefer, how you eat over the week."]="لا شيء بعد. كلما سجّلت أكثر تعلمت أكثر: أيام تدريبك الفعلية، والتمارين التي تفضلها، وكيف تأكل خلال الأسبوع.";
+if(!("From your log I have not learned a habit yet. It takes a few weeks." in AR))AR["From your log I have not learned a habit yet. It takes a few weeks."]="لم أتعلم من سجلك عادة بعد. يحتاج ذلك إلى بضعة أسابيع.";
+if(!("Review what I learned" in AR))AR["Review what I learned"]="راجع ما تعلمته";
+if(!("Nothing needs changing right now: keep your workouts, your protein and your sleep where they are." in AR))AR["Nothing needs changing right now: keep your workouts, your protein and your sleep where they are."]="لا شيء يحتاج إلى تغيير الآن: حافظ على تمارينك وبروتينك ونومك كما هي.";
+if(!("I need one thing from you first:" in AR))AR["I need one thing from you first:"]="أحتاج منك شيئًا واحدًا أولًا:";
+if(!("See it on Coach" in AR))AR["See it on Coach"]="اعرضه في الكوتش";
+if(!("One thing first: {x}." in AR))AR["One thing first: {x}."]="شيء واحد أولًا: {x}.";
+if(!("Not enough in your log yet: I need the same lift on three different weeks to see which way it goes." in AR))AR["Not enough in your log yet: I need the same lift on three different weeks to see which way it goes."]="سجلك لا يكفي بعد: أحتاج إلى التمرين نفسه في ثلاثة أسابيع مختلفة لأعرف اتجاهه.";
+if(!("the same" in AR))AR["the same"]="كما هو";
+if(!("Yes: {k} of your {n} lifts are going up over the last ten weeks." in AR))AR["Yes: {k} of your {n} lifts are going up over the last ten weeks."]="نعم: {k} من أصل {n} من تمارينك في ازدياد خلال آخر عشرة أسابيع.";
+if(!("Not moving for three weeks or more: {l}." in AR))AR["Not moving for three weeks or more: {l}."]="لم يتحرك منذ ثلاثة أسابيع أو أكثر: {l}.";
+if(!("Not lately: {k} of your {n} lifts have gone down." in AR))AR["Not lately: {k} of your {n} lifts have gone down."]="ليس مؤخرًا: {k} من أصل {n} من تمارينك انخفضت.";
+if(!("You did, and then it stopped: {k} of your {n} lifts have had no new best for about {w} weeks." in AR))AR["You did, and then it stopped: {k} of your {n} lifts have had no new best for about {w} weeks."]="كنت تتقدم ثم توقف ذلك: {k} من أصل {n} من تمارينك بلا رقم جديد منذ حوالي {w} أسابيع.";
+if(!("why isn't it going up?" in AR))AR["why isn't it going up?"]="ليه تماريني واقفة؟";
+if(!("By your estimated max on each lift, first week against latest." in AR))AR["By your estimated max on each lift, first week against latest."]="بحسب أقصى وزن تقديري لكل تمرين، أول أسبوع مقابل الأخير.";
+if(!("{w}, weighed on {d}." in AR))AR["{w}, weighed on {d}."]="{w}، بتاريخ {d}.";
+if(!("It has been steady." in AR))AR["It has been steady."]="وهو ثابت.";
+if(!("It is going down about {k} a week." in AR))AR["It is going down about {k} a week."]="ينخفض حوالي {k} في الأسبوع.";
+if(!("It is going up about {k} a week." in AR))AR["It is going up about {k} a week."]="يزيد حوالي {k} في الأسبوع.";
+if(!("One weigh-in so far: {w} on {d}. A few more and I can say how it moves." in AR))AR["One weigh-in so far: {w} on {d}. A few more and I can say how it moves."]="قياس وزن واحد حتى الآن: {w}، {d}. بضعة قياسات أخرى وأخبرك كيف يتحرك.";
+if(!("Your log does not go back that far. The first weigh-in is {w} on {d}." in AR))AR["Your log does not go back that far. The first weigh-in is {w} on {d}."]="سجلك لا يعود إلى ذلك الوقت. أول قياس {w}، {d}.";
+if(!("{w} on {d}." in AR))AR["{w} on {d}."]="{w}، {d}.";
+if(!("Now {w}: the same, {n} weeks later." in AR))AR["Now {w}: the same, {n} weeks later."]="الآن {w}: كما هو بعد {n} أسابيع.";
+if(!("Now {w}: {k} lighter, over {n} weeks." in AR))AR["Now {w}: {k} lighter, over {n} weeks."]="الآن {w}: أخف بمقدار {k}، خلال {n} أسابيع.";
+if(!("Now {w}: {k} heavier, over {n} weeks." in AR))AR["Now {w}: {k} heavier, over {n} weeks."]="الآن {w}: أثقل بمقدار {k}، خلال {n} أسابيع.";
+if(!("I need your weight first. Log it and ask me again." in AR))AR["I need your weight first. Log it and ask me again."]="أحتاج إلى وزنك أولًا. سجّله ثم اسألني مجددًا.";
+if(!("You are there: {w}." in AR))AR["You are there: {w}."]="لقد وصلت: {w}.";
+if(!("I won't plan for {w}: at your height that is under a healthy weight." in AR))AR["I won't plan for {w}: at your height that is under a healthy weight."]="لن أخطط للوصول إلى {w}: هذا أقل من الوزن الصحي لطولك.";
+if(!("You are {k} away, at {w} now. I can't give a date yet: it takes four weigh-ins over two weeks to know your pace." in AR))AR["You are {k} away, at {w} now. I can't give a date yet: it takes four weigh-ins over two weeks to know your pace."]="يفصلك {k}، ووزنك الآن {w}. لا أستطيع تحديد موعد بعد: تلزم أربعة قياسات خلال أسبوعين لمعرفة سرعتك.";
+if(!("At this pace, not: your weight is not moving. You are at {w}, {k} away." in AR))AR["At this pace, not: your weight is not moving. You are at {w}, {k} away."]="بهذه السرعة لن تصل: وزنك لا يتحرك. أنت عند {w}، ويفصلك {k}.";
+if(!("At this pace, not: your weight is going the other way. You are at {w}, {k} away." in AR))AR["At this pace, not: your weight is going the other way. You are at {w}, {k} away."]="بهذه السرعة لن تصل: وزنك يسير في الاتجاه الآخر. أنت عند {w}، ويفصلك {k}.";
+if(!("At a sensible pace it would take about {n} weeks once it starts to move." in AR))AR["At a sensible pace it would take about {n} weeks once it starts to move."]="بسرعة معقولة يستغرق ذلك حوالي {n} أسابيع بعد أن يبدأ بالتحرك.";
+if(!("Why is it not moving?" in AR))AR["Why is it not moving?"]="لماذا لا يتحرك؟";
+if(!("why is my weight not moving?" in AR))AR["why is my weight not moving?"]="ليه وزني ثابت؟";
+if(!("At this pace it would take years: too slow to put a date on." in AR))AR["At this pace it would take years: too slow to put a date on."]="بهذه السرعة يحتاج إلى سنوات: أبطأ من أن أحدد له موعدًا.";
+if(!("At your pace of the last four weeks, about {n} weeks: around {d}." in AR))AR["At your pace of the last four weeks, about {n} weeks: around {d}."]="بسرعتك في آخر أربعة أسابيع: حوالي {n} أسابيع، أي قرابة {d}.";
+if(!("An estimate: weight slows down as you get closer." in AR))AR["An estimate: weight slows down as you get closer."]="هذا تقدير: يتباطأ الوزن كلما اقتربت.";
+if(!("Your BMI is {b}. The healthy range for adults is 18.5 to 25." in AR))AR["Your BMI is {b}. The healthy range for adults is 18.5 to 25."]="مؤشر كتلة جسمك {b}. والنطاق الصحي للبالغين من 18.5 إلى 25.";
+if(!("It can't tell muscle from fat, so I don't plan by it. Your waist, your trend and your lifts say more." in AR))AR["It can't tell muscle from fat, so I don't plan by it. Your waist, your trend and your lifts say more."]="لا يفرّق بين العضل والدهون، لذلك لا أخطط به. خصرك واتجاه وزنك وتمارينك تخبرنا أكثر.";
+if(!("You are in it now: the workout is still open." in AR))AR["You are in it now: the workout is still open."]="أنت فيه الآن: التمرين ما زال مفتوحًا.";
+if(!("Yes: {d}, {n} exercises." in AR))AR["Yes: {d}, {n} exercises."]="نعم: {d}، {n} تمارين.";
+if(!("Not yet today." in AR))AR["Not yet today."]="ليس اليوم بعد.";
+if(!("It is a rest day, so there is nothing to miss." in AR))AR["It is a rest day, so there is nothing to miss."]="إنه يوم راحة، فلا شيء يفوتك.";
+if(!("{d} is planned, about {m} minutes." in AR))AR["{d} is planned, about {m} minutes."]="المخطط {d}، حوالي {m} دقائق.";
+if(!("Next: {d}, {w}." in AR))AR["Next: {d}, {w}."]="التالي: {d}، {w}.";
+if(!("The next seven days:" in AR))AR["The next seven days:"]="الأيام السبعة القادمة:";
+if(!("Nothing logged for {m} yet." in AR))AR["Nothing logged for {m} yet."]="لا شيء مسجّل في {m} بعد.";
+if(!("No food logged yet, so I can't say." in AR))AR["No food logged yet, so I can't say."]="لا طعام مسجّل بعد، فلا أستطيع الإجابة.";
+if(!("For {m}, in the last six weeks:" in AR))AR["For {m}, in the last six weeks:"]="في {m}، خلال آخر ستة أسابيع:";
+if(!("What you eat most, in the last six weeks:" in AR))AR["What you eat most, in the last six weeks:"]="أكثر ما تأكله، خلال آخر ستة أسابيع:";
+if(!("Not enough meals logged to compare them yet." in AR))AR["Not enough meals logged to compare them yet."]="الوجبات المسجّلة لا تكفي للمقارنة بعد.";
+if(!("{n} g of protein" in AR))AR["{n} g of protein"]="{n} جم بروتين";
+if(!("{m}, with {v} on average." in AR))AR["{m}, with {v} on average."]="{m}، بمتوسط {v}.";
+if(!("{m}: only {v} on average." in AR))AR["{m}: only {v} on average."]="{m}: {v} فقط في المتوسط.";
+if(!("You end the day short of protein, so that is the meal to fix first." in AR))AR["You end the day short of protein, so that is the meal to fix first."]="تنهي يومك ببروتين ناقص، فهذه هي الوجبة التي نصلحها أولًا.";
+if(!("1 week kept: you did all the workouts you planned." in AR))AR["1 week kept: you did all the workouts you planned."]="أسبوع ملتزم به: أدّيت كل ما خططت له.";
+if(!("{n} weeks in a row with all the workouts you planned." in AR))AR["{n} weeks in a row with all the workouts you planned."]="{n} أسابيع متتالية بكل التمارين المخططة.";
+if(!("No full week yet. One week with every planned workout starts it." in AR))AR["No full week yet. One week with every planned workout starts it."]="لا أسبوع كامل بعد. أسبوع واحد بكل تمارينه يبدأ السلسلة.";
+if(!("This week: {a} of {b}." in AR))AR["This week: {a} of {b}."]="هذا الأسبوع: {a} من {b}.";
+if(!("Too early to say: ask me again after two weeks of workouts." in AR))AR["Too early to say: ask me again after two weeks of workouts."]="من المبكر الحكم: اسألني بعد أسبوعين من التمارين.";
+if(!("You did {a} of the {b} workouts planned over the last {n} weeks." in AR))AR["You did {a} of the {b} workouts planned over the last {n} weeks."]="أدّيت {a} من {b} تمارين مخططة خلال آخر {n} أسابيع.";
+if(!("Nothing missed. That is the part most people never manage." in AR))AR["Nothing missed. That is the part most people never manage."]="لم يفتك شيء. وهذا ما يعجز عنه معظم الناس.";
+if(!("That is consistent: a missed one here and there changes nothing." in AR))AR["That is consistent: a missed one here and there changes nothing."]="هذا التزام جيد: تمرين يفوت بين حين وآخر لا يغيّر شيئًا.";
+if(!("That gap costs you more than any exercise choice. Fewer days that you keep would beat more that you miss." in AR))AR["That gap costs you more than any exercise choice. Fewer days that you keep would beat more that you miss."]="هذه الفجوة تكلفك أكثر من أي اختيار للتمارين. أيام أقل تلتزم بها أفضل من أيام أكثر تفوتك.";
+if(!("Change my training days" in AR))AR["Change my training days"]="غيّر أيام تدريبي";
+if(!("Not trained at all lately: {l}." in AR))AR["Not trained at all lately: {l}."]="لم تُدرَّب إطلاقًا مؤخرًا: {l}.";
+if(!("{m} gets the least work: about {n} sets a week." in AR))AR["{m} gets the least work: about {n} sets a week."]="الأقل تدريبًا {m}: حوالي {n} مجموعات أسبوعيًا.";
+if(!("{m}, the most: about {n} sets a week." in AR))AR["{m}, the most: about {n} sets a week."]="الأكثر {m}: حوالي {n} مجموعات أسبوعيًا.";
+if(!("{n} sets a week" in AR))AR["{n} sets a week"]="{n} مجموعات أسبوعيًا";
+if(!("Sets that train it first; it also works as a helper in others." in AR))AR["Sets that train it first; it also works as a helper in others."]="المجموعات التي تستهدفها أولًا؛ وهي تساعد أيضًا في تمارين أخرى.";
+if(!("{ex}: {w} × {r} last time, on {d}." in AR))AR["{ex}: {w} × {r} last time, on {d}."]="{ex}: {w} × {r} آخر مرة، {d}.";
+if(!("That suggests about {m} for one rep." in AR))AR["That suggests about {m} for one rep."]="وهذا يعني حوالي {m} لعدّة واحدة.";
+if(!("Too early to say which way it goes." in AR))AR["Too early to say which way it goes."]="من المبكر معرفة اتجاهه.";
+if(!("No new best for three weeks or more." in AR))AR["No new best for three weeks or more."]="لا رقم جديد منذ ثلاثة أسابيع أو أكثر.";
+if(!("It has been going down." in AR))AR["It has been going down."]="وهو في انخفاض.";
+if(!("It is still going up." in AR))AR["It is still going up."]="وما زال في ازدياد.";
+if(!("On {d} you eat about the same as on other days: {k} kcal." in AR))AR["On {d} you eat about the same as on other days: {k} kcal."]="يوم {d} تأكل مثل بقية الأيام تقريبًا: {k} سعرة.";
+if(!("On {d} you eat about {k} kcal, {x} more than on your other days." in AR))AR["On {d} you eat about {k} kcal, {x} more than on your other days."]="يوم {d} تأكل حوالي {k} سعرة، أكثر من بقية أيامك بـ{x}.";
+if(!("On {d} you eat about {k} kcal, {x} less than on your other days." in AR))AR["On {d} you eat about {k} kcal, {x} less than on your other days."]="يوم {d} تأكل حوالي {k} سعرة، أقل من بقية أيامك بـ{x}.";
+if(!("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again." in AR))AR["Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."]="احتفظ بالوجبة التي تستمتع بها، واجعل بقية ذلك اليوم خفيفة وغنية بالبروتين: هذا وحده قد يحرّك الميزان.";
+if(!("You trained on {n} of the last eight." in AR))AR["You trained on {n} of the last eight."]="تدربت في {n} من آخر ثمانية.";
+if(!("It is a rest day for you." in AR))AR["It is a rest day for you."]="وهو يوم راحة لك.";
+if(!("Too few sets with their effort logged to say. Rate your last set of each exercise and ask me again." in AR))AR["Too few sets with their effort logged to say. Rate your last set of each exercise and ask me again."]="المجموعات المسجّل جهدها قليلة. قيّم آخر مجموعة في كل تمرين ثم اسألني مجددًا.";
+if(!("RPE {r} on average over the last four weeks: about {n} reps left in the tank." in AR))AR["RPE {r} on average over the last four weeks: about {n} reps left in the tank."]="متوسط الجهد {r} خلال آخر أربعة أسابيع: يتبقى لديك حوالي {n} عدّات.";
+if(!("That is to the limit almost every time. Leave one or two more." in AR))AR["That is to the limit almost every time. Leave one or two more."]="هذا حتى الحد الأقصى في كل مرة تقريبًا. اترك عدّة أو اثنتين.";
+if(!("There is room: push the last set closer." in AR))AR["There is room: push the last set closer."]="لديك متسع: اقترب من حدك في المجموعة الأخيرة.";
+if(!("That is about right for growing and recovering." in AR))AR["That is about right for growing and recovering."]="وهذا مناسب للنمو والاستشفاء.";
+if(!("It still does not point one way clearly enough for me to name a cause, so I won't. I'll keep it in mind and look again as you log." in AR))AR["It still does not point one way clearly enough for me to name a cause, so I won't. I'll keep it in mind and look again as you log."]="ما زالت الأدلة لا تشير إلى سبب واحد بوضوح، فلن أسمّي سببًا. سأضع ذلك في الاعتبار وأراجع مع تسجيلك.";
+if(!("What points to it:" in AR))AR["What points to it:"]="ما يشير إليه:";
+if(!("Next in line would be {c}, well behind." in AR))AR["Next in line would be {c}, well behind."]="والاحتمال التالي، بفارق كبير: {c}.";
+if(!("Because these facts point the same way, to {c}:" in AR))AR["Because these facts point the same way, to {c}:"]="لأن هذه الحقائق تشير إلى الاتجاه نفسه: {c}.";
+if(!("Start there." in AR))AR["Start there."]="ابدأ من هنا.";
+if(!("Then {c}: it plays a part too." in AR))AR["Then {c}: it plays a part too."]="ثم {c}: له دور أيضًا.";
+if(!("Since about {d}: the scale has stayed within a few hundred grams for {n} weeks." in AR))AR["Since about {d}: the scale has stayed within a few hundred grams for {n} weeks."]="منذ {d} تقريبًا: بقي الميزان في حدود بضع مئات من الجرامات طوال {n} أسابيع.";
+if(!("Your last new best on {x} was {d}, {n} weeks ago." in AR))AR["Your last new best on {x} was {d}, {n} weeks ago."]="آخر رقم جديد لك في {x} كان {d}، قبل {n} أسابيع.";
+if(!("Give it {n} weeks. That is long enough to show in your log, and short enough not to waste time if I am wrong." in AR))AR["Give it {n} weeks. That is long enough to show in your log, and short enough not to waste time if I am wrong."]="امنحه {n} أسابيع. مدة تكفي ليظهر في سجلك، ولا تضيّع وقتك إن كنت مخطئًا.";
+if(!("If it is not {c}, I would look at {o} next." in AR))AR["If it is not {c}, I would look at {o} next."]="إن لم يكن السبب {c}، فسأنظر بعده في: {o}.";
+if(!(", then " in AR))AR[", then "]="، ثم ";
+if(!("Good, and I am not blaming that. I think it is {c}." in AR))AR["Good, and I am not blaming that. I think it is {c}."]="جيد، ولست ألوم ذلك. أظن أن السبب {c}.";
+if(!("You know yourself best. Here is why I said it:" in AR))AR["You know yourself best. Here is why I said it:"]="أنت أدرى بنفسك. هذا سبب قولي:";
+if(!("If the log is wrong there, correct it and I will look again. If it is right but not the cause, tell me and I count it out for six weeks." in AR))AR["If the log is wrong there, correct it and I will look again. If it is right but not the cause, tell me and I count it out for six weeks."]="إن كان السجل خاطئًا هنا فصحّحه وسأراجع. وإن كان صحيحًا لكنه ليس السبب، فأخبرني وسأستبعده ستة أسابيع.";
+if(!("It is not harmful, but it is not the plan either. It can be put right." in AR))AR["It is not harmful, but it is not the plan either. It can be put right."]="ليس مضرًا، لكنه ليس الخطة أيضًا. ويمكن إصلاحه.";
+if(!("It happens to everyone who trains, and it can be put right. It is not a step back." in AR))AR["It happens to everyone who trains, and it can be put right. It is not a step back."]="يحدث لكل من يتدرب، ويمكن إصلاحه. وليس تراجعًا.";
+if(!("On most days, yes: you were close to your {g} on {k} of the last {n} logged days." in AR))AR["On most days, yes: you were close to your {g} on {k} of the last {n} logged days."]="في معظم الأيام نعم: اقتربت من هدفك {g} في {k} من آخر {n} أيام مسجّلة.";
+if(!("But not every day." in AR))AR["But not every day."]="لكن ليس كل يوم.";
+if(!("About {m} minutes for {d}, warm-up and rests included." in AR))AR["About {m} minutes for {d}, warm-up and rests included."]="حوالي {m} دقائق لـ{d}، شاملة الإحماء والراحات.";
+if(!("Yes, as a general rule: it comes from the training and nutrition guides I was built on. People differ, so where your own log says otherwise, trust your log." in AR))AR["Yes, as a general rule: it comes from the training and nutrition guides I was built on. People differ, so where your own log says otherwise, trust your log."]="نعم، كقاعدة عامة: مصدرها مراجع التدريب والتغذية التي بُنيت عليها. والناس يختلفون، فإن قال سجلك غير ذلك فصدّق سجلك.";
+if(!("Yes. That one is for a person who can see you, not for me." in AR))AR["Yes. That one is for a person who can see you, not for me."]="نعم. هذا الأمر لمن يستطيع أن يراك ويفحصك، وليس لي.";
+if(!("Yes: it is read straight from your own log and plan, on this phone. If something in it looks wrong, a wrong entry is the likeliest reason." in AR))AR["Yes: it is read straight from your own log and plan, on this phone. If something in it looks wrong, a wrong entry is the likeliest reason."]="نعم: أقرأه مباشرة من سجلك وخطتك على هذا الهاتف. وإن بدا فيه خطأ، فالأرجح أنه من تسجيل غير صحيح.";
+if(!("Good. I'll keep an eye on it in your log, and tell you on Coach if it changes." in AR))AR["Good. I'll keep an eye on it in your log, and tell you on Coach if it changes."]="ممتاز. سأتابعه في سجلك، وأخبرك في صفحة الكوتش إن تغيّر.";
+if(!("Muscle is repaired and strength is learned mostly while you sleep, so short nights hold every lift back at once." in AR))AR["Muscle is repaired and strength is learned mostly while you sleep, so short nights hold every lift back at once."]="تُصلَح العضلات وتثبت القوة أثناء النوم غالبًا، لذلك تعطّل الليالي القصيرة كل التمارين معًا.";
+if(!("With less fuel than the work needs, the body repairs less and lifts less." in AR))AR["With less fuel than the work needs, the body repairs less and lifts less."]="حين يقل الوقود عما يحتاجه الجهد، يُصلح الجسم أقل ويرفع أقل.";
+if(!("Protein is what new muscle is made of: without enough, the work has nothing to build with." in AR))AR["Protein is what new muscle is made of: without enough, the work has nothing to build with."]="من البروتين تُبنى العضلات الجديدة: ومن دونه لا يجد التدريب ما يبني به.";
+if(!("Tiredness hides strength you already have. A lighter week lets it show." in AR))AR["Tiredness hides strength you already have. A lighter week lets it show."]="التعب يخفي قوة لديك بالفعل. وأسبوع أخف يُظهرها.";
+if(!("The body keeps count over the week, not the day." in AR))AR["The body keeps count over the week, not the day."]="الجسم يحسب على مدى الأسبوع، لا اليوم.";
+if(!("Oil, drinks and bites add up fast, and the log cannot see them." in AR))AR["Oil, drinks and bites add up fast, and the log cannot see them."]="الزيت والمشروبات واللقيمات تتراكم بسرعة، والسجل لا يراها.";
+if(!("A muscle grows from enough hard sets a week, whatever the exercise." in AR))AR["A muscle grows from enough hard sets a week, whatever the exercise."]="تنمو العضلة من عدد كافٍ من المجموعات الجادة أسبوعيًا، أيًا كان التمرين.";
+if(!("Sets far from the limit do not ask the muscle to change." in AR))AR["Sets far from the limit do not ask the muscle to change."]="المجموعات البعيدة عن حدك لا تدفع العضلة إلى التغيّر.";
+if(!("Go to bed half an hour earlier this week, at the same time every night. Then half an hour more." in AR))AR["Go to bed half an hour earlier this week, at the same time every night. Then half an hour more."]="نَم أبكر بنصف ساعة هذا الأسبوع، في الوقت نفسه كل ليلة. ثم نصف ساعة أخرى.";
+if(!("Put a palm of chicken, fish, meat or eggs, or a cup of Greek yogurt, in the meal that has the least." in AR))AR["Put a palm of chicken, fish, meat or eggs, or a cup of Greek yogurt, in the meal that has the least."]="أضف مقدار كف من الدجاج أو السمك أو اللحم أو البيض، أو كوب زبادي يوناني، إلى الوجبة الأقل بروتينًا.";
+if(!("A glass when you wake up, one with each meal and one at each workout gets you most of the way." in AR))AR["A glass when you wake up, one with each meal and one at each workout gets you most of the way."]="كوب عند الاستيقاظ، وكوب مع كل وجبة، وآخر مع كل تمرين: هذا يقرّبك كثيرًا.";
+if(!("A ten-minute walk after each meal adds about 3,000 steps a day." in AR))AR["A ten-minute walk after each meal adds about 3,000 steps a day."]="عشر دقائق من المشي بعد كل وجبة تضيف حوالي 3,000 خطوة يوميًا.";
+if(!("Add to the meals you already eat: a little more rice, bread, oil or nuts." in AR))AR["Add to the meals you already eat: a little more rice, bread, oil or nuts."]="أضف إلى وجباتك الحالية: قليلًا من الأرز أو الخبز أو الزيت أو المكسرات.";
+if(!("Fewer days you keep beat more you miss: move them to the days you really go." in AR))AR["Fewer days you keep beat more you miss: move them to the days you really go."]="أيام أقل تلتزم بها أفضل من أيام أكثر تفوتك: انقلها إلى الأيام التي تذهب فيها فعلًا.";
+if(!("Take it from drinks, oil and snacks first, and keep the protein." in AR))AR["Take it from drinks, oil and snacks first, and keep the protein."]="خفّض من المشروبات والزيت والوجبات الخفيفة أولًا، وأبقِ البروتين.";
+if(!("One big day is no disaster, but every week it counts: {k} over your target on {d}." in AR))AR["One big day is no disaster, but every week it counts: {k} over your target on {d}."]="يوم واحد كبير ليس كارثة، لكنه يُحسب حين يتكرر كل أسبوع: {k} فوق هدفك يوم {d}.";
+if(!("No: it is close enough to your target." in AR))AR["No: it is close enough to your target."]="لا: إنه قريب من هدفك.";
+if(!("Yes: it is counted from what you logged, nothing else. Days you did not log are not in it." in AR))AR["Yes: it is counted from what you logged, nothing else. Days you did not log are not in it."]="نعم: محسوب مما سجّلته فقط. والأيام غير المسجّلة ليست فيه.";
+if(!("It is where it should be: {v} against {g}." in AR))AR["It is where it should be: {v} against {g}."]="في مكانه الصحيح: {v} مقابل {g}.";
+if(!("It is low: {v}, and you need about {g}." in AR))AR["It is low: {v}, and you need about {g}."]="هذا قليل: {v}، وتحتاج إلى حوالي {g}.";
+if(!("It is high: {v}, against a target of {g}." in AR))AR["It is high: {v}, against a target of {g}."]="هذا مرتفع: {v}، مقابل هدف {g}.";
+if(!("Nothing to change there: it is where it should be." in AR))AR["Nothing to change there: it is where it should be."]="لا شيء يحتاج إلى تغيير هنا: إنه في مكانه الصحيح.";
+if(!("Why, the log can't say. You can: tell me what gets in the way." in AR))AR["Why, the log can't say. You can: tell me what gets in the way."]="السبب لا يعرفه السجل. أنت تعرفه: أخبرني ما الذي يعيقك.";
+if(!("That is hard training talking, and it passes in a day or two. Eat, sleep, and it comes back stronger." in AR))AR["That is hard training talking, and it passes in a day or two. Eat, sleep, and it comes back stronger."]="هذا أثر تدريب شديد، ويزول خلال يوم أو يومين. كُل ونَم، وستعود العضلة أقوى.";
+if(!("If one spot hurts rather than the whole muscle aching, tell me where: that is different." in AR))AR["If one spot hurts rather than the whole muscle aching, tell me where: that is different."]="أما إن كان الألم في موضع واحد وليس في العضلة كلها، فأخبرني أين: هذا أمر مختلف.";
+if(!("Make today lighter" in AR))AR["Make today lighter"]="اجعل اليوم أخف";
+if(!("make it lighter" in AR))AR["make it lighter"]="خليه اخف";
+if(!("Fair enough. Tell me again in other words and I'll try harder." in AR))AR["Fair enough. Tell me again in other words and I'll try harder."]="معك حق. قلها بكلمات أخرى وسأحاول أكثر.";
+if(!("I'm at my best with your training, your food and what is in your log." in AR))AR["I'm at my best with your training, your food and what is in your log."]="أفضل ما أجيده: تدريبك وطعامك وما في سجلك.";
+if(!("All right: nothing was changed." in AR))AR["All right: nothing was changed."]="حسنًا: لم يتغيّر شيء.";
+if(!("I'm Bunyan's coach: a program on this phone, not a person. I work from your own log and from training and nutrition books, and nothing you type leaves the phone." in AR))AR["I'm Bunyan's coach: a program on this phone, not a person. I work from your own log and from training and nutrition books, and nothing you type leaves the phone."]="أنا كوتش بنيان: برنامج على هذا الهاتف ولست إنسانًا. أعمل من سجلك ومن كتب التدريب والتغذية، ولا يغادر هاتفك شيء مما تكتبه.";
+if(!("I raise the weight for you when every set reaches the top of its reps. If it feels easy today, two honest ways: add the smallest step to the weight, or stop one rep closer to your limit." in AR))AR["I raise the weight for you when every set reaches the top of its reps. If it feels easy today, two honest ways: add the smallest step to the weight, or stop one rep closer to your limit."]="أرفع لك الوزن حين تصل كل المجموعات إلى أعلى عدد من العدّات. وإن بدا اليوم سهلًا فأمامك طريقتان: أضف أصغر زيادة إلى الوزن، أو توقف أقرب إلى حدك بعدّة واحدة.";
+if(!("Rate the last set as easy when you log it, and next time starts heavier." in AR))AR["Rate the last set as easy when you log it, and next time starts heavier."]="قيّم المجموعة الأخيرة بأنها سهلة عند تسجيلها، وستبدأ المرة القادمة بوزن أثقل.";
+if(!("Then we make it fit you, not the other way round." in AR))AR["Then we make it fit you, not the other way round."]="إذن نجعل الخطة تناسبك، لا العكس.";
+if(!("make one of today's exercises easier" in AR))AR["make one of today's exercises easier"]="اجعل أحد تمارين اليوم أسهل";
+if(!("start a lighter week" in AR))AR["start a lighter week"]="ابدا اسبوع خفيف";
+if(!("Fewer training days" in AR))AR["Fewer training days"]="أيام تدريب أقل";
+if(!("change my training to {n} days a week" in AR))AR["change my training to {n} days a week"]="عايز اتمرن {n} ايام في الاسبوع";
+if(!("I add food from here, but changing what is logged is done in Food: tap the item, then change or delete it." in AR))AR["I add food from here, but changing what is logged is done in Food: tap the item, then change or delete it."]="أستطيع إضافة الطعام من هنا، أما تعديل المسجّل فمن صفحة التغذية: اضغط على الصنف ثم عدّله أو احذفه.";
+if(!("About {n}%, from your own measurements. An estimate, good to a few points either way." in AR))AR["About {n}%, from your own measurements. An estimate, good to a few points either way."]="حوالي {n}%، من قياساتك. تقدير قد يزيد أو ينقص بضع نقاط.";
+if(!("I won't guess it. With your waist and neck (and hips, for women) I can estimate it; an InBody sheet works too." in AR))AR["I won't guess it. With your waist and neck (and hips, for women) I can estimate it; an InBody sheet works too."]="لن أخمّنها. بقياس الخصر والرقبة (والورك للنساء) أستطيع تقديرها، وورقة InBody تفي بالغرض أيضًا.";
+if(!("Add measurements" in AR))AR["Add measurements"]="أضف القياسات";
+if(!("Good, that is what I need. Start well under what you could do, and build up over weeks." in AR))AR["Good, that is what I need. Start well under what you could do, and build up over weeks."]="جيد، هذا ما أحتاجه. ابدأ بأقل بكثير مما تستطيع، وزِد على مدى أسابيع.";
+if(!("If your details still say otherwise, change it there and the plan opens up with it." in AR))AR["If your details still say otherwise, change it there and the plan opens up with it."]="إن كانت بياناتك تقول غير ذلك، فغيّرها هناك وستتسع الخطة معها.";
+if(!("That is outside what I do. I know your training, your food and what is in your log, and I'd rather say so than make something up." in AR))AR["That is outside what I do. I know your training, your food and what is in your log, and I'd rather say so than make something up."]="هذا خارج ما أقوم به. أعرف تدريبك وطعامك وما في سجلك، وأفضّل أن أقول ذلك على أن أختلق إجابة.";
+if(!("For healthy knees, no: done well, squats make them stronger. Yours are sore, so I plan around deep knee bends for now." in AR))AR["For healthy knees, no: done well, squats make them stronger. Yours are sore, so I plan around deep knee bends for now."]="للركب السليمة لا: السكوات بأداء جيد يقويها. أما ركبتاك فتؤلمانك، لذلك أتجنب ثني الركبة العميق حاليًا.";
+if(!("For healthy knees, no: done well, squats make them stronger. Knees over the toes, a depth you control, and weight that goes up slowly." in AR))AR["For healthy knees, no: done well, squats make them stronger. Knees over the toes, a depth you control, and weight that goes up slowly."]="للركب السليمة لا: السكوات بأداء جيد يقويها. الركبتان في اتجاه أصابع القدم، وعمق تتحكم فيه، ووزن يزيد ببطء.";
+if(!("Pain in the joint itself is the sign to stop, not the exercise's name." in AR))AR["Pain in the joint itself is the sign to stop, not the exercise's name."]="الألم داخل المفصل نفسه هو علامة التوقف، لا اسم التمرين.";
+if(!("No. An exercise builds the muscle under the fat, but the fat comes off from the whole body, in an order your body chooses." in AR))AR["No. An exercise builds the muscle under the fat, but the fat comes off from the whole body, in an order your body chooses."]="لا. التمرين يبني العضلة تحت الدهون، أما الدهون فتذهب من الجسم كله بترتيب يختاره جسمك.";
+if(!("Eating a little under what you burn, week after week, is what takes it off, the stomach included." in AR))AR["Eating a little under what you burn, week after week, is what takes it off, the stomach included."]="الأكل بأقل قليلًا مما تحرق، أسبوعًا بعد أسبوع، هو ما يزيلها، والبطن من ضمنها.";
+if(!("No. Sweat is water leaving to cool you. The scale drops for a few hours and comes back when you drink." in AR))AR["No. Sweat is water leaving to cool you. The scale drops for a few hours and comes back when you drink."]="لا. العرق ماء يخرج ليبرّدك. ينخفض الميزان بضع ساعات ثم يعود حين تشرب.";
+if(!("Calories burned depend on how much you move and how hard, not on how wet your shirt is." in AR))AR["Calories burned depend on how much you move and how hard, not on how wet your shirt is."]="السعرات المحروقة تعتمد على كمية حركتك وشدتها، لا على بلل قميصك.";
+if(!("No. Muscle comes slowly, over years, and only with a lot of food and hard training aimed at it. Nobody gets big by accident." in AR))AR["No. Muscle comes slowly, over years, and only with a lot of food and hard training aimed at it. Nobody gets big by accident."]="لا. العضلات تأتي ببطء على مدى سنوات، ومع أكل كثير وتدريب شديد يستهدفها. لا أحد يتضخم بالصدفة.";
+if(!("What most people call toned is exactly this: some muscle, with less fat over it." in AR))AR["What most people call toned is exactly this: some muscle, with less fat over it."]="وما يسميه الناس جسمًا مشدودًا هو هذا بالضبط: بعض العضل مع دهون أقل فوقه.";
+if(!("No. Your liver and kidneys do that job all day, for free. Those teas mostly make you lose water, and some are strong laxatives." in AR))AR["No. Your liver and kidneys do that job all day, for free. Those teas mostly make you lose water, and some are strong laxatives."]="لا. الكبد والكليتان يقومان بذلك طوال اليوم مجانًا. وهذه المشروبات تفقدك الماء غالبًا، وبعضها ملينات قوية.";
+if(!("If the aim is losing fat, your meals this week will do more than any tea." in AR))AR["If the aim is losing fat, your meals this week will do more than any tea."]="إن كان الهدف خسارة الدهون، فوجباتك هذا الأسبوع أنفع من أي شاي.";
+if(!("For healthy men, normal amounts of soy food have not been shown to lower testosterone. It is a good protein." in AR))AR["For healthy men, normal amounts of soy food have not been shown to lower testosterone. It is a good protein."]="لم يثبت أن الكميات العادية من الصويا تخفض التستوستيرون لدى الرجال الأصحاء. وهي بروتين جيد.";
+if(!("If you have a thyroid condition or take medicine for it, ask your doctor." in AR))AR["If you have a thyroid condition or take medicine for it, ask your doctor."]="إن كانت لديك مشكلة في الغدة الدرقية أو تتناول دواءً لها، فاسأل طبيبك.";
+if(!("At least one day between hard sessions for the same muscle. Your week has {a} training days and {b} rest days." in AR))AR["At least one day between hard sessions for the same muscle. Your week has {a} training days and {b} rest days."]="يوم واحد على الأقل بين حصتين شديدتين للعضلة نفسها. في أسبوعك {a} أيام تدريب و{b} أيام راحة.";
+if(!("If you sleep badly or stay sore for days, take one more." in AR))AR["If you sleep badly or stay sore for days, take one more."]="وإن كان نومك سيئًا أو بقيت آلام العضلات أيامًا، فخذ يومًا إضافيًا.";
+if(!("RPE is how hard a set was, from 1 to 10. 10 is nothing left, 9 is one more rep in you, 8 is two more." in AR))AR["RPE is how hard a set was, from 1 to 10. 10 is nothing left, 9 is one more rep in you, 8 is two more."]="‏RPE مقياس لصعوبة المجموعة من 1 إلى 10. الرقم 10 يعني لا شيء متبقٍ، و9 تعني عدّة واحدة متبقية، و8 تعني عدّتين.";
+if(!("Most of your sets should end around 7 to 9. I use it to choose your next weight." in AR))AR["Most of your sets should end around 7 to 9. I use it to choose your next weight."]="ينبغي أن تنتهي معظم مجموعاتك بين 7 و9. وأستخدمه لاختيار وزنك القادم.";
+if(!("A few minutes of easy movement, then one or two light sets of the first exercise, 10 to 15 reps, without tiring yourself." in AR))AR["A few minutes of easy movement, then one or two light sets of the first exercise, 10 to 15 reps, without tiring yourself."]="بضع دقائق من الحركة الخفيفة، ثم مجموعة أو مجموعتان خفيفتان من التمرين الأول، من 10 إلى 15 عدّة، دون إجهاد.";
+if(!("Your workout opens with a warm-up made for that day's muscles." in AR))AR["Your workout opens with a warm-up made for that day's muscles."]="يبدأ تمرينك بإحماء مصمم لعضلات ذلك اليوم.";
+if(!("There is no 30-minute door that closes. What counts is your protein over the whole day; a meal within a few hours of training is plenty." in AR))AR["There is no 30-minute door that closes. What counts is your protein over the whole day; a meal within a few hours of training is plenty."]="لا يوجد باب يُغلق بعد 30 دقيقة. المهم بروتين اليوم كله، ووجبة خلال ساعات قليلة من التدريب تكفي.";
+if(!("One short night: yes, train, but lighter. Same exercises, a little less weight, and stop two or three reps early." in AR))AR["One short night: yes, train, but lighter. Same exercises, a little less weight, and stop two or three reps early."]="ليلة قصيرة واحدة: نعم تدرّب، لكن أخف. التمارين نفسها بوزن أقل قليلًا، وتوقف قبل حدك بعدّتين أو ثلاث.";
+if(!("If it is most nights, sleep is what to fix first: it is holding your training back more than a missed workout would." in AR))AR["If it is most nights, sleep is what to fix first: it is holding your training back more than a missed workout would."]="أما إن كان ذلك معظم الليالي، فالنوم أول ما نصلحه: إنه يعطّل تدريبك أكثر من تمرين يفوتك.";
+if(!("Pregnant or breastfeeding, the usual advice is to stay under 200 mg of caffeine a day: about two small cups of coffee. Tea, cola and chocolate count too. Ask your doctor what is right for you." in AR))AR["Pregnant or breastfeeding, the usual advice is to stay under 200 mg of caffeine a day: about two small cups of coffee. Tea, cola and chocolate count too. Ask your doctor what is right for you."]="في الحمل أو الرضاعة، النصيحة المعتادة ألا يتجاوز الكافيين 200 مجم يوميًا: حوالي فنجانين صغيرين من القهوة. والشاي والكولا والشوكولاتة تُحسب أيضًا. اسألي طبيبك عما يناسبك.";
+if(!("For most healthy adults, up to about 400 mg of caffeine a day is fine: around four small cups of coffee. Before training, one cup 30 to 60 minutes ahead is enough." in AR))AR["For most healthy adults, up to about 400 mg of caffeine a day is fine: around four small cups of coffee. Before training, one cup 30 to 60 minutes ahead is enough."]="لمعظم البالغين الأصحاء، حتى 400 مجم من الكافيين يوميًا لا بأس به: حوالي أربعة فناجين صغيرة. وقبل التدريب يكفي فنجان واحد قبله بـ30 إلى 60 دقيقة.";
+if(!("Stop by early afternoon if you sleep badly." in AR))AR["Stop by early afternoon if you sleep badly."]="وإن كان نومك سيئًا فتوقف عنه بعد الظهر.";
+if(!("General knowledge, not from your log." in AR))AR["General knowledge, not from your log."]="معلومة عامة، وليست من سجلك.";
+if(!("That is about {k} kcal over your target each week, on its own." in AR))AR["That is about {k} kcal over your target each week, on its own."]="وهذا وحده يزيد على هدفك حوالي {k} سعرة كل أسبوع.";
+if(!("I lost the thread there. Say it with a word more, or pick one:" in AR))AR["I lost the thread there. Say it with a word more, or pick one:"]="لم ألتقط قصدك هنا. قلها بكلمة إضافية، أو اختر:";
+if(!("What should I do about it?" in AR))AR["What should I do about it?"]="ماذا أفعل حيال ذلك؟";
+if(!("what should I do about it?" in AR))AR["what should I do about it?"]="طب اعمل ايه؟";
+if(!("It lands hard, several times your weight on each step." in AR))AR["It lands hard, several times your weight on each step."]="هبوطه قوي، بأضعاف وزنك مع كل خطوة.";
+if(!("You said a joint there is sore." in AR))AR["You said a joint there is sore."]="ذكرت أن مفصلًا هناك يؤلمك.";
+if(!("Build up slowly, and stop at any leaking, heaviness below, pain at a scar, or a ridge down the middle of your stomach." in AR))AR["Build up slowly, and stop at any leaking, heaviness below, pain at a scar, or a ridge down the middle of your stomach."]="تدرّجي ببطء، وتوقفي عند أي تسرّب أو ثقل في الأسفل أو ألم في الجرح أو بروز في منتصف البطن.";
+if(!("why?" in AR))AR["why?"]="ليه؟";
+if(!("Something else" in AR))AR["Something else"]="شيء آخر";
 if(!("Partly" in AR))AR["Partly"]="جزئيًا";
 if(!("Yes" in AR))AR["Yes"]="نعم";
 if(!("No" in AR))AR["No"]="لا";
@@ -4486,6 +4773,539 @@ if(!("Breathe out and slide one heel away until the leg is nearly straight, back
 if(!("Slide it back and change legs. Stop where your back starts to lift or your stomach bulges." in AR))AR["Slide it back and change legs. Stop where your back starts to lift or your stomach bulges."]="أعده وبدّل الرجل. توقف عندما يبدأ ظهرك بالارتفاع أو ينتفخ بطنك.";
 /* The chat's opening rows (js/ui/chatopen.js). */
 Object.assign(AR,{"{k} kcal and {p} g protein left": "متبقٍّ {k} سعرة و{p} جم بروتين", "{k} kcal left": "متبقٍّ {k} سعرة", "Today's calories are reached": "وصلت إلى سعرات اليوم", "{a} of {b} g today": "{a} من {b} جم اليوم", "1 workout": "تمرين واحد"});
+/* The trained reader and the short follow-ups (answers/mean.js, ans-follow.js). */
+Object.assign(AR,{"A banana, a spoon of olive oil, or a few more spoons of rice is about 100 kcal. Yogurt, milk or an egg adds protein with it.": "موزة أو ملعقة زيت زيتون أو بضع ملاعق أرز إضافية تعادل حوالي 100 سعرة. والزبادي أو الحليب أو البيضة تضيف معها البروتين.",
+"A banana, a spoon of olive oil, or a few more spoons of rice is all that is.": "وهذا لا يزيد على موزة أو ملعقة زيت زيتون أو بضع ملاعق أرز إضافية.",
+"A bike is one of the kindest options: nothing lands, and you set the resistance.": "الدراجة من ألطف الخيارات على المفاصل: لا صدمات فيها، وأنت من يضبط المقاومة.",
+"A joint that clicks without pain or swelling is common, and usually harmless. With pain, swelling, locking or giving way, have it looked at.": "طقطقة المفصل من غير ألم أو تورم شائعة، ولا تضر غالبًا. أما مع ألم أو تورم أو تعليق أو شعور بأنه يخونك، فاعرضه على مختص.",
+"Am I getting stronger?": "هل تزيد قوتي؟",
+"Are my weekends different?": "هل عطلة نهاية الأسبوع مختلفة عندي؟",
+"Ask your doctor first, and tell me what they say: I set the plan to it.": "اسأل طبيبك أولًا، وأخبرني بما يقوله لأضبط الخطة عليه.",
+"Clearly lighter than usual, and only as deep as it stays comfortable. Add weight when two workouts in a row leave it quiet.": "أخف من المعتاد بوضوح، وإلى العمق المريح فقط. زِد الوزن عندما يمر تمرينان متتاليان من غير ألم.",
+"Did I train today?": "هل تمرنت اليوم؟",
+"Do I drink enough?": "هل أشرب ما يكفي؟",
+"Do I get enough protein?": "هل آكل بروتينًا كافيًا؟",
+"Do you mean this?": "هل تقصد هذا؟",
+"Does it affect my lifts?": "هل يؤثر ذلك في أوزاني؟",
+"Drop back a step at any leaking, heaviness below, pain at a scar, or a ridge down the middle of your stomach.": "ارجعي خطوة عند أي تسريب أو ثقل في أسفل الحوض أو ألم في الجرح أو بروز في منتصف البطن.",
+"Easy resistance, the seat high enough that the knee stays a little bent at the bottom. Start with 10 to 15 minutes and add a few each week.": "مقاومة خفيفة، ومقعد مرتفع بحيث تبقى الركبة مثنية قليلًا في الأسفل. ابدأ بـ10 إلى 15 دقيقة، وزِد بضع دقائق كل أسبوع.",
+"Exercises for a muscle": "تمارين لعضلة معينة",
+"Fix something I logged": "تصحيح شيء سجّلته",
+"Foods that fill you for what they cost, with their protein:": "أطعمة مشبعة قليلة السعرات، مع ما فيها من بروتين:",
+"For healthy adults that is a normal amount for someone who trains. With kidney disease, ask your doctor first.": "هذه كمية طبيعية لشخص سليم يتدرب. ومع مرض في الكلى، اسأل طبيبك أولًا.",
+"For the next days: leave out what brings it on, keep moving with what does not hurt, and go lighter for that muscle or joint.": "في الأيام القادمة: اترك ما يسبب الألم، وواصل الحركة بما لا يؤلم، وخفف الوزن على هذه العضلة أو هذا المفصل.",
+"How consistent am I?": "ما مدى انتظامي؟",
+"How have I been sleeping?": "كيف كان نومي؟",
+"How long are my workouts?": "كم تستغرق تماريني؟",
+"How many weeks in a row?": "كم أسبوعًا متتاليًا؟",
+"How much do I eat?": "كم آكل؟",
+"How much do I walk?": "كم أمشي؟",
+"How much has my weight changed?": "كم تغيّر وزني؟",
+"How often have I trained?": "كم مرة تمرنت؟",
+"How to do an exercise": "طريقة أداء تمرين",
+"How was my month?": "كيف كان شهري؟",
+"I ate too much": "أكلت أكثر من اللازم",
+"I can't tell what it is from here, and I won't guess. What I can do is keep your plan off it while it settles.": "لا أستطيع معرفة ما هو من هنا، ولن أخمّن. ما يمكنني فعله هو إبعاد خطتك عنه حتى يهدأ.",
+"I don't have my usual equipment": "أدواتي المعتادة ليست معي",
+"I have no motivation today": "لا رغبة لي في التمرين اليوم",
+"I missed a workout": "فاتني تمرين",
+"I slept badly. Should I train?": "نمت نومًا سيئًا، هل أتمرن؟",
+"I'm travelling": "أنا مسافر",
+"If it does not lift in 15 minutes, or you feel confused, get medical help. Before your next workout, tell your doctor: the dose or the timing may need to change.": "إن لم يتحسن خلال 15 دقيقة، أو شعرت بتشوش، فاطلب المساعدة الطبية. وأخبر طبيبك قبل تمرينك القادم، فقد تحتاج الجرعة أو توقيتها إلى تعديل.",
+"If it drops, eat more for a few days and tell your doctor or midwife.": "إن قلّ، فكُلي أكثر بضعة أيام وأخبري طبيبتك أو قابلتك.",
+"Is my weight going the right way?": "هل يسير وزني في الاتجاه الصحيح؟",
+"It is {x} g for each kilo you weigh. Protein is what muscle is built and kept from, and it keeps you full.": "أي {x} جم لكل كيلو من وزنك. من البروتين تُبنى العضلات وتُحفظ، وهو يشبعك أيضًا.",
+"It moves in the right direction, but the week as a whole decides: what you eat over seven days, against what you use.": "يدفع في الاتجاه الصحيح، لكن الأسبوع كله هو ما يحسم: ما تأكله في سبعة أيام مقابل ما تحرقه.",
+"It should stay comfortable the whole way. If it doesn't, stop there.": "يجب أن يبقى مريحًا طوال الوقت. إن لم يكن كذلك، فتوقف.",
+"Just finish the workout without it. If you skip it every time, tell me and we take it out.": "أنهِ التمرين من دونه. وإن كنت تتركه كل مرة، فأخبرني لنحذفه.",
+"Leave out the exercises that bring it on today, and go lighter on the rest.": "اترك اليوم التمارين التي تسبب الألم، وخفف الوزن في الباقي.",
+"Log my weight": "سجّل وزني",
+"Make it easier": "اجعله أسهل",
+"Make it harder": "اجعله أصعب",
+"Make my workouts shorter": "اجعل تماريني أقصر",
+"Measure your waist every two weeks, and watch how your clothes fit and whether your lifts hold. Those show fat coming off when the scale does not.": "قِس محيط خصرك كل أسبوعين، ولاحظ مقاس ملابسك وثبات أوزانك في التمرين. هذه تُظهر نزول الدهون حتى حين لا يُظهره الميزان.",
+"Most small strains settle in one to two weeks when you stop doing what brings them on.": "معظم الإجهادات البسيطة تهدأ خلال أسبوع إلى أسبوعين عند ترك ما يسببها.",
+"No heavy work on it today. A painkiller hides the warning, not the cause, and that is how a small strain becomes a long one.": "لا تحمّله وزنًا ثقيلًا اليوم. المسكّن يخفي الإنذار لا السبب، وهكذا تتحول الإصابة البسيطة إلى طويلة.",
+"No need: your weight is moving. Stay at {k} kcal a day.": "لا داعي: وزنك يتحرك. ابقَ على {k} سعرة يوميًا.",
+"No: {n} exercises, about {m} minutes with the rests. That is a normal session.": "لا: {n} تمارين، حوالي {m} دقيقة مع فترات الراحة. هذه حصة عادية.",
+"Not from training, and not from losing weight slowly, up to half a kilo a week. Eating too little can lower it.": "لا يقلّ بسبب التمرين، ولا بسبب نزول بطيء حتى نصف كيلو في الأسبوع. لكن قلة الأكل قد تقلله.",
+"Not under {k} kcal a day while you feed. If your milk drops, eat more and tell your doctor or midwife.": "لا أقل من {k} سعرة يوميًا أثناء الرضاعة. وإن قلّ الحليب، فكُلي أكثر وأخبري طبيبتك أو قابلتك.",
+"Not yet. First 12 weeks and your doctor's yes, then a brisk 30-minute walk with no leaking, heaviness or pain.": "ليس بعد. أولًا مرور 12 أسبوعًا وموافقة طبيبتك، ثم مشي سريع 30 دقيقة من غير تسريب أو ثقل أو ألم.",
+"Not yet: give it 12 weeks and your doctor's yes first. Until then, light and slow.": "ليس بعد: انتظري 12 أسبوعًا وموافقة طبيبتك أولًا. وحتى ذلك الحين، بخفة وبطء.",
+"One minute easy jogging, two minutes walking, for 15 to 20 minutes, two or three times a week. Slow enough to talk.": "دقيقة هرولة خفيفة ثم دقيقتان مشيًا، لمدة 15 إلى 20 دقيقة، مرتين أو ثلاثًا في الأسبوع. ببطء يسمح لك بالكلام.",
+"Only today": "اليوم فقط",
+"Sharp pain, swelling, a joint that locks or gives way, or pain that is still there in two weeks: show it to a physio or a doctor.": "ألم حاد أو تورم أو مفصل يعلق أو يخونك، أو ألم مستمر بعد أسبوعين: اعرضه على أخصائي علاج طبيعي أو طبيب.",
+"Skip what hurts, not the whole day: anything you can do without pain is good for it.": "اترك ما يؤلم، لا اليوم كله: كل ما تؤديه من غير ألم مفيد له.",
+"Something hurts": "شيء يؤلمني",
+"Start light: a weight you could lift 12 times, for 8 clean reps. Add a little each time until you could only do two or three more.": "ابدأ خفيفًا: وزن يمكنك رفعه 12 مرة، تؤدي به 8 عدّات سليمة. زِد قليلًا كل مرة حتى لا يبقى عندك إلا عدّتان أو ثلاث.",
+"Stay at your {k} kcal a day. Eating to it every day of the week matters more than a smaller number.": "ابقَ على {k} سعرة يوميًا. الالتزام بها كل أيام الأسبوع أهم من رقم أصغر.",
+"Stop and sit down. On diabetes medicine, shaking, sweating or dizziness can be low sugar: check it if you can, and take something sweet now, like juice or three or four sugar cubes.": "توقف واجلس. مع أدوية السكري، قد تعني الرعشة أو التعرق أو الدوخة انخفاض السكر: قِسه إن أمكن، وتناول شيئًا سكريًا الآن، كالعصير أو ثلاثة أو أربعة مكعبات سكر.",
+"Stop training and show it to a doctor today. A scar that is hot, red, open or leaking can be infected, and a fever makes it urgent.": "أوقف التمرين واعرضه على طبيب اليوم. الجرح الساخن أو المحمر أو المفتوح أو الذي تخرج منه إفرازات قد يكون ملتهبًا، والحمى تجعل الأمر عاجلًا.",
+"Swap an exercise": "استبدال تمرين",
+"Take an exercise out": "حذف تمرين",
+"Tap any exercise to see how it is done.": "اضغط على أي تمرين لترى طريقة أدائه.",
+"Thanks, that helps. For now leave out what brings it on, keep what does not hurt, and do not test it every day.": "شكرًا، هذا يفيدني. اترك الآن ما يسبب الألم، وواصل ما لا يؤلم، ولا تختبره كل يوم.",
+"That is faster than about 1% of your weight a week, the usual limit. Eat a little more.": "هذا أسرع من الحد المعتاد، وهو حوالي 1% من وزنك في الأسبوع. كُل أكثر قليلًا.",
+"That is the high end on purpose: while you lose fat, it protects the muscle. With kidney disease, ask your doctor first.": "هذا الحد الأعلى عن قصد: أثناء خسارة الدهون يحمي العضلات. ومع مرض في الكلى، اسأل طبيبك أولًا.",
+"That pace is safe: up to about 1% of your weight a week is the usual limit.": "هذه سرعة آمنة: الحد المعتاد حوالي 1% من وزنك في الأسبوع.",
+"That you keep showing up: {n} workouts in four weeks, about all you planned.": "أنك تواظب: {n} تمارين في أربعة أسابيع، أي كل ما خططت له تقريبًا.",
+"The big lifts come first because they do most of the work. The last one is a small extra for a muscle they already trained.": "التمارين الكبيرة تأتي أولًا لأنها تؤدي معظم العمل. والأخير إضافة صغيرة لعضلة درّبتها بالفعل.",
+"The scale swings a kilo either way from water and salt, so give a change two to three weeks before you judge it. Compare weekly averages, not days.": "يتأرجح الميزان نحو كيلو بسبب الماء والملح، فامنح أي تغيير أسبوعين إلى ثلاثة قبل الحكم عليه. وقارن متوسطات الأسابيع لا الأيام.",
+"The {n} workouts you did in the last four weeks: that is what everything else is built on.": "تمارينك الـ{n} في آخر أربعة أسابيع: على هذا يُبنى كل شيء آخر.",
+"Three or four of these across the day gets you there.": "ثلاثة أو أربعة منها على مدار اليوم توصلك إليه.",
+"Train what does not touch it, and leave that joint alone until it is quiet without the pill. If you need one to train more than once, see a doctor or a physiotherapist.": "درّب ما لا يحمّله، واترك هذا المفصل حتى يهدأ من غير مسكّن. وإن احتجت إلى المسكّن للتمرين أكثر من مرة، فراجع طبيبًا أو أخصائي علاج طبيعي.",
+"Until then, nothing hard: walking and easy movement that feels normal.": "وحتى ذلك الحين، لا شيء شاق: مشي وحركة خفيفة مريحة.",
+"Usually not. A sleeve can feel warm and steady, but it does not treat the cause. If the knee feels like it gives way, a physio should see it before you load it.": "غالبًا لا. قد يمنحك رباط الركبة دفئًا وثباتًا، لكنه لا يعالج السبب. وإن شعرت أن الركبة تخونك، فليرها أخصائي علاج طبيعي قبل تحميلها.",
+"What are my best lifts?": "ما أفضل أوزاني؟",
+"What do I usually eat?": "ماذا آكل عادة؟",
+"What do I weigh now?": "كم وزني الآن؟",
+"What do you know about me?": "ماذا تعرف عني؟",
+"What have you learned about me?": "ماذا تعلمت عني؟",
+"What is my BMI?": "كم مؤشر كتلة جسمي؟",
+"What is my body fat?": "كم نسبة دهوني؟",
+"What should I work on first?": "على ماذا أركز أولًا؟",
+"When did I last train?": "متى تمرنت آخر مرة؟",
+"When that is comfortable for a week, jog a little longer and walk a little less.": "عندما يصبح ذلك مريحًا لأسبوع، أطل الهرولة قليلًا وقلل المشي.",
+"When two workouts in a row leave it quiet, build back up a step at a time.": "وعندما يمر تمرينان متتاليان من غير ألم، عُد تدريجيًا خطوة خطوة.",
+"When will I reach my goal?": "متى أصل إلى هدفي؟",
+"Which day is my best and worst?": "ما أفضل أيامي وأسوأها؟",
+"Which days do I train?": "ما أيام تمريني؟",
+"Which meal is my weakest?": "ما أضعف وجباتي؟",
+"Which muscle do I train least?": "ما أقل عضلة أدربها؟",
+"Which muscle do I train most?": "ما أكثر عضلة أدربها؟",
+"Which of these do you mean?": "أيّ هذه تقصد؟",
+"Why aren't my lifts going up?": "لماذا لا تزيد أوزاني؟",
+"Why isn't my weight moving?": "لماذا لا يتحرك وزني؟",
+"Without any of those, a week or two of leaving out what hurts is a fair try first.": "ومن غير هذه العلامات، جرّب أولًا أسبوعًا أو أسبوعين من ترك ما يؤلم.",
+"Yes, a little: about {k} kcal a day, 100 more than now. Then look at the scale again in two weeks.": "نعم، قليلًا: حوالي {k} سعرة يوميًا، أي 100 أكثر من الآن. ثم انظر إلى الميزان بعد أسبوعين.",
+"Yes, built up over weeks: add the smallest step only when a weight feels easy to breathe through.": "نعم، بالتدريج على مدى أسابيع: زيدي أصغر وزن فقط عندما يصبح الوزن الحالي سهلًا مع تنفس طبيعي.",
+"Yes, gently: breastfeeding uses a few hundred kcal a day by itself, so a small gap is enough. Half a kilo a week at most.": "نعم، بلطف: الرضاعة وحدها تحرق بضع مئات من السعرات يوميًا، فيكفي نقص صغير. نصف كيلو في الأسبوع على الأكثر.",
+"Yes, on everything that does not touch the sore spot. There, stay light until two workouts in a row leave it quiet.": "نعم، في كل ما لا يحمّل موضع الألم. أما هناك فابقَ خفيفًا حتى يمر تمرينان متتاليان من غير ألم.",
+"Yes, when every set reaches the top of its reps with one or two left in you. Then add the smallest step. Heavy is the last few kilos, not a jump.": "نعم، عندما تصل كل مجموعة إلى أعلى عدّاتها ويبقى لديك عدّة أو اثنتان. عندها أضف أصغر زيادة. الثقيل هو آخر بضعة كيلوغرامات، لا قفزة.",
+"Yes. {x} is last because it matters least today: leaving it out once costs you very little.": "نعم. {x} في الآخر لأنه الأقل أهمية اليوم: تركه مرة لا يكلفك شيئًا يُذكر.",
+"Yes: every kilo less is several kilos less on the knee at each step, and stronger legs carry the rest.": "نعم: كل كيلو أقل يخفف عدة كيلوغرامات عن الركبة في كل خطوة، والأرجل الأقوى تحمل الباقي.",
+"Yes: you are losing about {w} a week, and your goal is to hold. Add 200 kcal a day, so about {k}, and look again in two weeks.": "نعم: تفقد حوالي {w} في الأسبوع، وهدفك الثبات. أضف 200 سعرة يوميًا، أي حوالي {k}، ثم انظر بعد أسبوعين.",
+"You told me {n} days fit your week. It trains each muscle often enough to grow, with time to recover between.": "أخبرتني أن {n} أيام تناسب أسبوعك. هذا يدرّب كل عضلة بما يكفي لتنمو، مع وقت للتعافي بينها.",
+"Your program is built for about {m} minutes a workout. Pick a shorter time there and I rebuild it around that, the important lifts first.": "برنامجك مبني على حوالي {m} دقيقة للتمرين. اختر مدة أقصر هناك وسأعيد بناءه عليها، والتمارين المهمة أولًا.",
+"{g} g a day. What that looks like:": "{g} جم يوميًا. وهذا شكلها في الطعام:",
+"It bends the knee under load: go lighter, only as deep as it stays comfortable, and stop if it hurts.": "يثني الركبة تحت حمل: خفف الوزن، وانزل إلى العمق المريح فقط، وتوقف إن آلمك."});
+Object.assign(AR,{"That one is for your doctor or a pharmacist: they know your history and what else you take.": "هذا سؤال لطبيبك أو للصيدلي: فهما يعرفان تاريخك وما تتناوله من أدوية.",
+"One day like that can cancel what the other six did, so that is where I would start.": "يوم واحد كهذا قد يلغي ما فعلته الأيام الستة الأخرى، ومن هنا أبدأ.",
+"What moves the scale is the week as a whole: what you eat over seven days, against what you use. Everything else is small beside it.": "ما يحرّك الميزان هو الأسبوع كله: ما تأكله في سبعة أيام مقابل ما تحرقه. وكل ما عداه صغير بجانبه.",
+"Numbness or itching around a scar is common for months: the small nerves in the skin take their time.": "التنميل أو الحكة حول الجرح شائعان لعدة أشهر، فأعصاب الجلد الصغيرة تحتاج إلى وقت.",
+"Red, hot, open, leaking, or more painful than before: see a doctor today.": "إن كان محمرًا أو ساخنًا أو مفتوحًا أو تخرج منه إفرازات أو زاد ألمه، فراجع طبيبًا اليوم.",
+"Stop that one and go back to the easier version. A light pull that passes is all right; a sharp one, or one that stays, is not.": "توقف عن هذا التمرين وارجع إلى النسخة الأسهل. الشد الخفيف العابر لا بأس به، أما الحاد أو المستمر فلا."});
+/* The simple ones (answers/ans-simple.js) and the fallback that asks. */
+Object.assign(AR,{"A rest day in your plan.": "يوم راحة في خطتك.",
+"About {m} for one rep.": "حوالي {m} لعدّة واحدة.",
+"An estimate from your set (the Epley formula). The fewer the reps, the closer it is.": "تقدير من مجموعتك (معادلة إبلي). كلما قلّت العدّات كان أدق.",
+"Each day:": "كل يوم:",
+"Exercises for it": "تمارين لها",
+"Good. Laughing between sets is allowed.": "جميل. الضحك بين المجموعات مسموح.",
+"Got it. What can I do for you?": "وصلت. كيف أساعدك؟",
+"How is it going?": "كيف يسير؟",
+"Hungry? Tell me what you ate and I'll log it.": "جائع؟ أخبرني بما أكلته وسأسجّله.",
+"I don't know that one, and I won't make it up.": "لا أعرف إجابة هذا، ولن أختلقها.",
+"I weigh {w}": "وزني {w}",
+"I'm your coach in Bunyan. I live on this phone, know your plan and your log, and nothing you tell me leaves it.": "أنا كوتشك في بنيان. أعمل على هذا الهاتف، وأعرف خطتك وسجلك، ولا يخرج منه شيء مما تقوله لي.",
+"If one word in there is new, ask me that word.": "إن كانت فيها كلمة جديدة عليك، فاسألني عنها.",
+"In short:": "باختصار:",
+"In your plan: {d}.": "في خطتك: {d}.",
+"It is {h}.": "الساعة {h}.",
+"Let's try it another way. What is it about?": "لنجرّب بطريقة أخرى. ما موضوع سؤالك؟",
+"Log {w} as my weight": "سجّل {w} وزنًا لي",
+"My food": "طعامي",
+"My progress": "تقدمي",
+"No harm done: anything you change can be put back. Say “undo”, or tell me what changed.": "لا ضرر: كل تغيير يمكن التراجع عنه. قل «تراجع»، أو أخبرني بما تغيّر.",
+"{m}: not once in that time, by your log.":"{m}: ولا مرة في هذه الفترة، حسب سجلك.",
+"Everyday knowledge":"معرفة عامة",
+"Not once in that time, by your log.": "ولا مرة في هذه الفترة، حسب سجلك.",
+"One day: it is tomorrow.": "يوم واحد: غدًا.",
+"Right here.": "أنا هنا.",
+"Rough day? Tell me what is wrong: tired, sore, no time, or just not feeling it.": "يوم صعب؟ أخبرني ما الأمر: تعب، ألم عضلات، ضيق وقت، أم لا رغبة فحسب.",
+"See you. Sleep well: that is when the training pays off.": "إلى اللقاء. نم جيدًا، ففي النوم يثمر التدريب.",
+"Start my workout": "ابدأ تمريني",
+"start my workout": "ابدأ التمرين",
+"Stopped. Nothing is running, and nothing was changed.": "توقفنا. لا شيء يعمل الآن، ولم يتغير شيء.",
+"Take your time. Ask me anything, or tap one:": "خذ وقتك. اسألني عن أي شيء، أو اختر:",
+"Thank you. You do the hard part.": "شكرًا لك. الجزء الصعب أنت من يقوم به.",
+"That is today.": "هذا اليوم.",
+"That is {w}, {d}.": "يوافق {w}، {d}.",
+"That one lost me. Try “what's today?” or tap one:": "لم أفهم هذه. جرّب «تمرين اليوم؟» أو اختر:",
+"That's the spirit.": "هذه هي الروح.",
+"The rest timer runs inside a workout: finish a set and it starts by itself.": "مؤقت الراحة يعمل داخل التمرين: أنهِ مجموعة فيبدأ وحده.",
+"Then let's use it.": "فلنستغل الوقت.",
+"Today is {d}.": "اليوم {d}.",
+"Today is {w}, {d}.": "اليوم {w}، {d}.",
+"Today's workout is done.": "تمرين اليوم انتهى.",
+"Tomorrow is {w}, {d}.": "غدًا {w}، {d}.",
+"Too many reps to tell: past 12, a set says more about stamina than about your max. Try it with a weight you can lift 3 to 8 times.": "العدّات كثيرة للتقدير: بعد 12 عدّة تقيس المجموعة التحمّل أكثر من أقصى وزن. جرّب وزنًا ترفعه من 3 إلى 8 مرات.",
+"Undo the last change": "تراجع عن آخر تغيير",
+"undo": "تراجع",
+"When did I last train it?": "متى درّبتها آخر مرة؟",
+"You have {n} g of protein to go.": "يتبقى لك {n} جم من البروتين.",
+"You haven't told me yet. Add it in Profile and I'll use it.": "لم تخبرني بعد. أضفه في الملف الشخصي وسأستخدمه.",
+"{f}, {s}: {k} kcal, {p} g protein, {c} g carbs, {t} g fat.": "{f}، {s}: {k} سعرة، {p} جم بروتين، {c} جم كارب، {t} جم دهون.",
+"{n} cm, from what you told me.": "{n} سم، كما أخبرتني.",
+"{n} days: {d}.": "{n} أيام: {d}.",
+"{n} g of carbs, {f} g of fat": "{n} جم كارب و{f} جم دهون",
+"{n}, from what you told me.": "{n}، كما أخبرتني.",
+"{n}. I remember.": "{n}. أتذكر.",
+"{n}: is that your weight, or something you ate or lifted?": "{n}: هل هذا وزنك، أم شيء أكلته أو رفعته؟",
+"{r} kcal: 4 for each gram of protein and carbs, 9 for each gram of fat.": "{r} سعرة: 4 لكل جرام بروتين أو كارب، و9 لكل جرام دهون.",
+"{s} sets of {n} at {w} is {r} in all.": "{s} مجموعات من {n} عدّات بوزن {w} تساوي {r} إجمالًا.",
+"{s} sets of {n} reps: lift it {n} times, rest, and do that {s} times.": "{s} مجموعات من {n} عدّات: ارفعه {n} مرات، ثم استرح، وكرّر ذلك {s} مرات.",
+"{x}: what would you like to know?": "{x}: ماذا تريد أن تعرف؟",
+"how much should I lift on {x}": "كم أرفع في {x}",
+"how is my {x} going": "كيف يسير {x}",
+"exercises for {m}": "تمارين {m}",
+"when did I last train {m}": "متى درّبت {m} آخر مرة",
+"miles": "ميل",
+"litres": "لتر",
+"ft": "قدم",
+"inches": "بوصات",
+"log {n} {f}": "سجل {n} {f}"});
+/* The chat's follow-ups, meals, soreness and safety (4.47). */
+var MORE447={
+"Swelling of the face, lips or tongue, a tight throat, or hives with trouble breathing can be a serious allergic reaction. If you have an adrenaline pen, use it now, and don't eat or take any more of what caused it.": "تورم الوجه أو الشفتين أو اللسان، أو ضيق الحلق، أو طفح جلدي مع صعوبة في التنفس قد يكون حساسية خطيرة. إن كان معك قلم أدرينالين فاستخدمه الآن، ولا تتناول المزيد مما سبّبها.",
+"7 to 9 hours a night for an adult who trains. If you are at five or six, half an hour more already helps.": "من 7 إلى 9 ساعات في الليلة لمن يتمرّن من البالغين. إن كنت تنام خمسًا أو ستًا، فنصف ساعة إضافية تفيد بالفعل.",
+"Eat at the calories that hold your weight for a week or two. You keep what you lost, and the next stretch gets easier. Any food fits if it is counted.": "كُل بالسعرات التي تثبّت وزنك أسبوعًا أو أسبوعين. تحافظ على ما خسرته، وتصبح المرحلة التالية أسهل. وأي طعام مناسب ما دام محسوبًا.",
+"If you gave it longer than that and nothing moved, we change something else instead.": "وإن أعطيته وقتًا أطول ولم يتغير شيء، نغيّر شيئًا آخر.",
+"It feels like that from the inside, because you see yourself every day. Your log is a fairer witness.": "هذا ما نشعر به من الداخل، لأنك ترى نفسك كل يوم. سجلك شاهد أعدل.",
+"Let me show you what has moved, and the one thing that would move the rest.": "دعني أريك ما تحسّن، والشيء الواحد الذي يحرّك الباقي.",
+"No. Training with a fever strains the heart and drags the illness out. Rest and drink until it has been gone a full day without medicine.": "لا. التمرين مع الحمّى يُجهد القلب ويُطيل المرض. ارتح واشرب السوائل حتى يمر يوم كامل بلا حمّى ومن دون دواء.",
+"Slept badly or worn out? Rest today and mean it. One day costs you nothing.": "نوم سيئ أو إرهاق؟ ارتح اليوم حقًا. يوم واحد لا يخسّرك شيئًا.",
+"That happens to everyone who diets for weeks. Two things help: food you like inside your calories, and a break before you snap.": "يحدث هذا لكل من يتبع نظامًا غذائيًا لأسابيع. شيئان يساعدان: طعام تحبه داخل سعراتك، واستراحة قبل أن ينفد صبرك.",
+"The numbers on each line: sets, then reps. “3 × 8–12” is three sets of 8 to 12, with a rest between.": "الأرقام في كل سطر: المجموعات ثم العدّات. «3 × 8–12» تعني ثلاث مجموعات من 8 إلى 12 عدّة، بينها راحة.",
+"Then come back light for the first session or two. See a doctor if it lasts more than three days, is very high, or your chest hurts.": "ثم عُد بأوزان خفيفة في أول تمرين أو اثنين. راجع طبيبًا إن استمرت أكثر من ثلاثة أيام، أو كانت مرتفعة جدًا، أو آلمك صدرك.",
+"Then make it small. Go for ten minutes and do the first exercise. If you still want to leave after that, leave, and it still counts.": "إذًا اجعله صغيرًا. اذهب عشر دقائق وأدِّ أول تمرين. إن أردت المغادرة بعده فغادر، وهو محسوب.",
+"Then tell me two things: how long you kept it up, and what happened. Under three weeks is usually too short to see it.": "إذًا أخبرني بأمرين: كم استمررت عليه، وماذا حدث. أقل من ثلاثة أسابيع لا يكفي عادة لرؤية النتيجة.",
+"20 to 30 minutes is plenty. You should notice easier breathing within three to four weeks.": "من 20 إلى 30 دقيقة تكفي تمامًا. ستلاحظ أن تنفّسك أسهل خلال ثلاثة إلى أربعة أسابيع.",
+"A feeling, and a common one: salt, a big meal, or a bad night can do that in a day, and none of it is fat.": "إحساس، وهو شائع: الملح أو وجبة كبيرة أو ليلة نوم سيئة قد تسبب ذلك في يوم واحد، ولا شيء من هذا دهون.",
+"A few days off cost you nothing. Tell me the day you come back.": "بضعة أيام راحة لا تكلّفك شيئًا. أخبرني بيوم عودتك.",
+"A glass with each meal and one between them gets most people there.": "كوب مع كل وجبة وكوب بين الوجبات يكفي معظم الناس.",
+"A little more than the target now and then changes nothing. Every day, about 500 kcal over adds roughly half a kilo a week, and not all of it muscle.": "تجاوز الهدف قليلًا من حين لآخر لا يغيّر شيئًا. أما زيادة نحو 500 سعرة كل يوم فتضيف قرابة نصف كيلو في الأسبوع، وليس كله عضلًا.",
+"A little under is fine now and then. Far under, every day, costs muscle and sleep before fat.": "النقص القليل من حين لآخر لا بأس به. أما النقص الكبير كل يوم فيكلّفك العضل والنوم قبل الدهون.",
+"A little under is fine. Half of it, for weeks, and muscle is slower to come and quicker to go.": "النقص القليل لا بأس به. أما الاكتفاء بنصفه لأسابيع، فيجعل العضل أبطأ في البناء وأسرع في الخسارة.",
+"A little. What you eat over the day matters far more.": "قليلًا. ما تأكله على مدار اليوم أهم بكثير.",
+"A night or two is fine. Week after week, it costs strength and makes fat loss harder.": "ليلة أو ليلتان لا بأس. أما أسبوعًا بعد أسبوع، فيكلّفك من قوتك ويصعّب خسارة الدهون.",
+"A rest is fine when you need it. Say “skip today” and I'll move on from there.": "لا بأس بالراحة عندما تحتاج إليها. قل «تخطَّ اليوم» وسأكمل من هناك.",
+"A short workout counts as a workout.": "التمرين القصير تمرين محسوب.",
+"A small snack up to an hour before, a full meal within a few hours after.": "وجبة خفيفة صغيرة حتى ساعة قبله، ووجبة كاملة خلال بضع ساعات بعده.",
+"A smaller step works too, only slower.": "الزيادة الأصغر تنفع أيضًا، لكنها أبطأ.",
+"A snack that does something for you:": "وجبة خفيفة تفيدك:",
+"A snack, not a meal: something you don't feel in your stomach when you squat.": "وجبة خفيفة لا وجبة كاملة: شيء لا تشعر به في معدتك أثناء السكوات.",
+"A walk, a game with friends, or half the workout. Moving is the point.": "مشي، أو لعب مع الأصدقاء، أو نصف التمرين. المهم أن تتحرك.",
+"About 150 minutes a week of easy cardio is a good aim for your health, in any pieces you like. Two or three 20 to 30 minute sessions sit well next to lifting.": "نحو 150 دقيقة أسبوعيًا من الكارديو الخفيف هدف جيد لصحتك، وقسّمها كما تحب. حصتان أو ثلاث من 20 إلى 30 دقيقة تناسب تمارين الأوزان.",
+"About 35 ml for each kilo you weigh, more in the heat and on training days.": "نحو 35 مل لكل كيلو من وزنك، وأكثر في الحر وفي أيام التدريب.",
+"About two hours after a big meal; a small snack is fine half an hour to an hour before.": "نحو ساعتين بعد وجبة كبيرة، ولا بأس بوجبة خفيفة صغيرة قبله بنصف ساعة إلى ساعة.",
+"Add a library exercise to a day of the program": "إضافة تمرين من المكتبة إلى يوم في البرنامج",
+"Add a lift done without the app to the history: sets of reps at a weight, on a past date": "إضافة تمرين أدّيته خارج التطبيق إلى السجل: مجموعات بعدّات ووزن، في تاريخ سابق",
+"Add one protein food to the meal that has the least: eggs or yogurt at breakfast, tuna or lentils at lunch.": "أضف طعامًا غنيًا بالبروتين إلى الوجبة الأقل بروتينًا: بيض أو زبادي في الفطور، تونة أو عدس في الغداء.",
+"Add water to today": "إضافة ماء إلى اليوم",
+"Adding weight faster than your form can follow is how people get hurt. The smallest step is enough.": "زيادة الوزن أسرع مما يتحمله أداؤك هي ما يسبب الإصابات. أصغر زيادة تكفي.",
+"After it:": "بعده:",
+"After the weights, or on a rest day, so you lift fresh.": "بعد الأوزان، أو في يوم راحة، لتتمرن بالأوزان وأنت مرتاح.",
+"Aim for the same hours each night. Which hours matters less than keeping them.": "احرص على مواعيد النوم نفسها كل ليلة. الثبات عليها أهم من الموعد نفسه.",
+"An hour in all is plenty, split between the two.": "ساعة في المجموع تكفي تمامًا، موزعة بين الاثنين.",
+"Any amount counts. Even ten minutes is better than none.": "أي مقدار محسوب. حتى عشر دقائق أفضل من لا شيء.",
+"Any of these is a good start:": "أي من هذه بداية جيدة:",
+"Any of these works:": "أي من هذه مناسب:",
+"Any time that keeps you full and lets you train. The day's total is what counts.": "أي وقت يبقيك شبعان ويتيح لك التدريب. المهم هو مجموع اليوم.",
+"Any time. Around your workout is as good a moment as any.": "أي وقت. وما حول التمرين مناسب كغيره.",
+"As your week has it. The same muscle wants about two days between hard sessions.": "حسب أسبوعك. تحتاج العضلة نفسها إلى نحو يومين بين الحصص الشاقة.",
+"Ask a doctor or a dietitian about that one.": "اسأل طبيبًا أو أخصائي تغذية عن هذا.",
+"Ask a doctor or a dietitian, and don't go over what the label says.": "اسأل طبيبًا أو أخصائي تغذية، ولا تتجاوز المقدار المكتوب على العبوة.",
+"Ask whoever recommended it. If it makes you feel unwell, stop and see a doctor.": "اسأل من أوصاك به. وإن شعرت بتوعّك بسببه، فتوقف عنه وراجع طبيبًا.",
+"Ask whoever recommends it to you. I plan the food and the training around it.": "اسأل من يوصيك به. أنا أخطط الطعام والتدريب حوله.",
+"At least six hours apart, the heavier one first.": "بفارق ست ساعات على الأقل، والأثقل أولًا.",
+"Because it is easy to eat a lot of it, and it fills you little for its calories.": "لأن الإكثار منه سهل، ولأنه قليل الإشباع مقارنة بسعراته.",
+"Because that is what your own log points to. Ask about one part, like sleep or protein, and I'll show you.": "لأن هذا ما يشير إليه سجلك. اسأل عن جانب واحد، مثل النوم أو البروتين، وسأريك.",
+"Because what suits you depends on your health, and I can't see that from here.": "لأن ما يناسبك يعتمد على صحتك، ولا يمكنني معرفة ذلك من هنا.",
+"Before every workout if it helps you, not a rule.": "قبل كل تمرين إن كان يفيدك، وليس قاعدة.",
+"Before every workout. Stretching for its own sake: two or three times a week.": "قبل كل تمرين. أما الإطالة لذاتها: مرتان أو ثلاث في الأسبوع.",
+"Before: a banana, some bread, or yogurt with oats. After: a normal meal with protein, like chicken and rice or eggs and bread.": "قبله: موزة، أو بعض الخبز، أو زبادي مع الشوفان. بعده: وجبة عادية فيها بروتين، مثل الدجاج والأرز أو البيض والخبز.",
+"Better not. Adding weight or a rep does more than adding exercises.": "الأفضل لا. زيادة الوزن أو عدّة واحدة تفيد أكثر من زيادة التمارين.",
+"Build each meal around protein, add rice, bread or potatoes, and log it as you go.": "ابنِ كل وجبة حول البروتين، وأضف الأرز أو الخبز أو البطاطس، وسجّلها أولًا بأول.",
+"Carbs before give you energy; protein after gives the muscle what it repairs with.": "الكارب قبله يمنحك الطاقة، والبروتين بعده يمنح العضل ما يرمّم به نفسه.",
+"Change an exercise's sets, reps or rest in the program (or the rests of a whole day)": "تغيير مجموعات تمرين أو عدّاته أو راحته في البرنامج (أو راحات يوم كامل)",
+"Change the goal, with its targets": "تغيير الهدف مع أرقامه اليومية",
+"Chicken, fish, eggs, yogurt, cheese, tuna, lentils and ful give the most for their calories.": "الدجاج والسمك والبيض والزبادي والجبن والتونة والعدس والفول تعطي أكثر بروتين مقابل سعراتها.",
+"Dark chocolate": "شوكولاتة داكنة",
+"Do what doesn't hurt: a lighter weight, a shorter range, or another exercise for the same muscle. The button swaps them in your program.": "أدِّ ما لا يؤلمك: وزنًا أخف، أو مدى أقصر، أو تمرينًا آخر للعضلة نفسها. الزر يبدّلها في برنامجك.",
+"Don't stop eating to make up for it. Go back to normal at the next meal.": "لا تتوقف عن الأكل للتعويض. عُد إلى المعتاد في الوجبة التالية.",
+"Don't test it every day. Every few days, light, is enough.": "لا تختبره كل يوم. مرة كل بضعة أيام، بوزن خفيف، تكفي.",
+"Each lift once or twice a week, as your plan has it.": "كل تمرين مرة أو مرتين في الأسبوع، كما في خطتك.",
+"Easy walking every day is fine. Hard cardio needs a day between.": "المشي الخفيف كل يوم لا بأس به. أما الكارديو الشاق فيحتاج إلى يوم فاصل.",
+"End the lighter week early": "إنهاء الأسبوع الخفيف مبكرًا",
+"End the rest timer": "إنهاء مؤقّت الراحة",
+"End travel mode": "إنهاء وضع السفر",
+"Enough to enjoy, and count it: tell me the amount and I'll add it to your day.": "ما يكفي لتستمتع، مع احتسابه: أخبرني بالكمية وسأضيفها إلى يومك.",
+"Every day, as evenly as you can.": "كل يوم، وبأكبر قدر من الانتظام.",
+"Every night counts, but it is the average that decides. One bad night changes nothing.": "كل ليلة لها أثر، لكن المتوسط هو ما يحسم. ليلة سيئة واحدة لا تغيّر شيئًا.",
+"Expect a new best every few weeks once you are past the first months. Under three weeks is not a stall.": "توقّع رقمًا قياسيًا جديدًا كل بضعة أسابيع بعد الأشهر الأولى. أقل من ثلاثة أسابيع ليس ثباتًا في المستوى.",
+"Fair. Nobody loves it every day, and you don't have to today.": "معك حق. لا أحد يحبه كل يوم، ولست مضطرًا إلى ذلك اليوم.",
+"Far less than your sleep and your daily protein. Those two I can help with.": "أقل بكثير من نومك وبروتينك اليومي. وهذان يمكنني مساعدتك فيهما.",
+"Far more than you are thirsty for does not help, and litres at once can be dangerous.": "شرب ما يزيد كثيرًا على عطشك لا يفيد، وشرب لترات دفعة واحدة قد يكون خطيرًا.",
+"Faster is mostly water, or fat you didn't want. Small steps keep the muscle on your side.": "الأسرع معظمه ماء، أو دهون لا تريدها. الخطوات الصغيرة تبقي العضل في صفك.",
+"Fine, if you eat enough and your lifts hold. If they start dropping, cut the cardio first.": "لا بأس، إن كنت تأكل ما يكفي وأوزانك ثابتة. وإن بدأت تنخفض، فقلّل الكارديو أولًا.",
+"Finish the workout: the app asks to confirm": "إنهاء التمرين: يطلب التطبيق التأكيد",
+"Fit today's reps of an exercise in the workout in progress, or swap it for an easier version, for today only": "ملاءمة عدّات اليوم لتمرين في التمرين الجاري، أو تبديله بنسخة أسهل، لليوم فقط",
+"Five minutes is enough if the first sets are light.": "خمس دقائق تكفي إن كانت المجموعات الأولى خفيفة.",
+"Five to ten minutes: until you feel warm, not tired.": "من خمس إلى عشر دقائق: حتى تشعر بالدفء، لا بالتعب.",
+"For the amount, ask a doctor or a dietitian.": "بشأن المقدار، اسأل طبيبًا أو أخصائي تغذية.",
+"From the food list": "من قائمة الأطعمة",
+"Give it one to two weeks of better nights. Energy comes back first, the lifts after.": "امنحه أسبوعًا إلى أسبوعين من النوم الأفضل. تعود الطاقة أولًا، ثم الأوزان.",
+"Go to emergency now if it looks out of place, is numb or cold, or the pain is unbearable.": "اذهب إلى الطوارئ الآن إن بدا في غير موضعه، أو كان خدِرًا أو باردًا، أو كان الألم لا يُحتمل.",
+"Go to emergency now if you lose control of your bladder or bowels, go numb between the legs, or a leg gets weak.": "اذهب إلى الطوارئ الآن إن فقدت التحكم في البول أو البراز، أو شعرت بخدر بين الساقين، أو ضعفت إحدى ساقيك.",
+"Go to the next exercise in the workout": "الانتقال إلى التمرين التالي في الحصة",
+"Good form matters more than the weight on it.": "الأداء الجيد أهم من الوزن المستخدم.",
+"Here is how it is done, step by step, with the mistakes to avoid.": "إليك طريقة الأداء، خطوة بخطوة، مع الأخطاء التي ينبغي تجنبها.",
+"Hit it most days for a few weeks. The lifts and the mirror show it before the scale does.": "حقّقه في معظم الأيام لبضعة أسابيع. تظهر النتيجة في أوزانك وفي المرآة قبل الميزان.",
+"How long?": "كم المدة؟",
+"How much?": "كم المقدار؟",
+"How often?": "كم مرة؟",
+"I can't tell yet: nothing is logged today. Tell me what you ate, in your own words, and I'll add it up.": "لا يمكنني الحكم بعد: لا شيء مسجّل اليوم. أخبرني بما أكلت، بكلماتك، وسأحسبه لك.",
+"I don't see “{q}” in today's food.": "لا أجد «{q}» في طعام اليوم.",
+"I leave supplements to your doctor or a dietitian: they know your history and what else you take. Food, sleep and training do nearly all of the work anyway.": "أترك المكملات لطبيبك أو لأخصائي تغذية: فهما يعرفان تاريخك الصحي وما تتناوله غيرها. والطعام والنوم والتدريب تقوم بمعظم العمل على أي حال.",
+"I only have 25 minutes": "لدي 25 دقيقة فقط",
+"I won't set {n}: the least I set for you is {k} kcal a day. Below that you lose muscle, sleep and strength first, and the weight comes back.": "لن أحدد {n}: أقل ما أحدده لك هو {k} سعرة في اليوم. تحت ذلك تخسر العضل والنوم والقوة أولًا، ثم يعود الوزن.",
+"If it hasn't moved after three workouts, hold the weight, chase one more rep, and take a lighter week if that stops too.": "إن لم يتحرك بعد ثلاثة تمارين، فثبّت الوزن وحاول زيادة عدّة واحدة، وخذ أسبوعًا خفيفًا إن توقف ذلك أيضًا.",
+"If it is mild and gone by the next day, it is usually fine to work around it.": "إن كان خفيفًا ويزول في اليوم التالي، فلا بأس عادةً بالتمرن مع تجنب ما يثيره.",
+"If it is still there in two weeks, or gets worse, show it to a physio or a doctor.": "إن استمر بعد أسبوعين، أو ازداد سوءًا، فاعرضه على أخصائي علاج طبيعي أو طبيب.",
+"If it lasts over a week, swells, or your urine turns dark, see a doctor.": "إن استمر أكثر من أسبوع، أو ظهر تورّم، أو أصبح لون بولك داكنًا، فراجع طبيبًا.",
+"If the scale doesn't move as planned in two to three weeks, I'll offer to change the number.": "إن لم يتحرك الميزان كما خططنا خلال أسبوعين إلى ثلاثة، فسأعرض عليك تغيير الرقم.",
+"If your weights or reps go up over the weeks, it is working.": "إن كانت أوزانك أو عدّاتك تزيد مع الأسابيع، فالخطة تنجح.",
+"In the morning, after the toilet and before eating.": "في الصباح، بعد دخول الحمام وقبل الأكل.",
+"Instead of {ex}, for the same muscles. Pick one:": "بدلًا من {ex}، للعضلات نفسها. اختر واحدًا:",
+"It can, if you push through it. A week of going around it costs you nothing.": "قد يحدث ذلك، إن واصلت رغمه. أسبوع من تجنبه لا يكلّفك شيئًا.",
+"It comes from your size, how active you are, and your goal. Ask “why are my calories set like this” and I'll show the numbers.": "يُحسب من مقاسات جسمك ومستوى نشاطك وهدفك. اسأل «لماذا حُددت سعراتي هكذا» وسأريك الأرقام.",
+"It fits more work into less time, or takes the muscle a little further.": "يجمع عملًا أكثر في وقت أقل، أو يدفع العضلة أبعد قليلًا.",
+"It follows your week: the days you gave me, and time for each muscle to recover.": "يتبع أسبوعك: الأيام التي حددتها لي، ووقتًا تتعافى فيه كل عضلة.",
+"It helps a little. Adding weight or reps over the weeks matters far more.": "يفيد قليلًا. زيادة الوزن أو العدّات مع الأسابيع أهم بكثير.",
+"It is a tool, not a must. Good for the small exercises when time is short; the big lifts want a proper rest.": "هو أداة، وليس ضرورة. يناسب التمارين الصغيرة عندما يضيق الوقت، أما التمارين الكبيرة فتحتاج إلى راحة كافية.",
+"It is about what your body uses in a day ({m}), because your goal is {g}.": "يعادل تقريبًا ما يستهلكه جسمك في اليوم ({m})، لأن هدفك هو {g}.",
+"It is built to fit the time you gave me. If it feels like too much, tell me how many minutes you have.": "هو مصمم ليناسب الوقت الذي حددته لي. إن بدا لك كثيرًا، فأخبرني كم دقيقة لديك.",
+"It is in today's plan, but you trained {m} yesterday. Keep it light, or move it a day.": "هو في خطة اليوم، لكنك درّبت {m} أمس. اجعله خفيفًا، أو أجّله يومًا.",
+"It is normal, not a goal. You can grow without ever being sore.": "هو طبيعي، لكنه ليس هدفًا. يمكن أن تنمو عضلاتك من غير أي ألم بعد التمرين.",
+"It is one sign among others. If your waist and your lifts go the right way, a still scale is fine.": "هو مؤشر واحد بين مؤشرات أخرى. إن كان خصرك وأوزانك في الاتجاه الصحيح، فلا بأس بثبات الميزان.",
+"It is {d} kcal over what your body uses in a day (about {m}), because your goal is {g}.": "يزيد بمقدار {d} سعرة على ما يستهلكه جسمك في اليوم (نحو {m})، لأن هدفك {g}.",
+"It is {d} kcal under what your body uses in a day (about {m}), because your goal is {g}.": "يقلّ بمقدار {d} سعرة عمّا يستهلكه جسمك في اليوم (نحو {m})، لأن هدفك {g}.",
+"It isn't dangerous, but most people don't need it. Keep one of the two short and easy, eat more, and sleep.": "ليس خطيرًا، لكن معظم الناس لا يحتاجون إليه. اجعل أحد التمرينين قصيرًا وسهلًا، وكُل أكثر، ونم جيدًا.",
+"It isn't in your log. Add that workout in Training and it counts toward your week.": "ليس في سجلك. أضف ذلك التمرين في التدريب ليُحسب ضمن أسبوعك.",
+"It matters over months, not over one workout.": "أثره يظهر على مدى أشهر، لا في تمرين واحد.",
+"It only helps when one session gets too long. The week's total work is what counts.": "لا يفيد إلا عندما تطول الحصة الواحدة أكثر من اللازم. المهم هو مجموع عمل الأسبوع.",
+"It passes. Keep two short workouts this week, and don't judge it before the weekend.": "سيمرّ. حافظ على تمرينين قصيرين هذا الأسبوع، ولا تحكم عليه قبل نهاية الأسبوع.",
+"It trains the heart and helps you recover between sets.": "يدرّب القلب ويساعدك على التعافي بين المجموعات.",
+"Keep a bottle where you see it, and drink a glass when you wake up.": "ضع زجاجة ماء حيث تراها، واشرب كوبًا عندما تستيقظ.",
+"Keep away from a sore area: swap the program's exercises that load it for stand-ins, and add it to the profile's limits": "ابتعد عن موضع يؤلمك: استبدل تمارين البرنامج التي تُحمّله ببدائل، وأضفه إلى القيود في ملفك الشخصي",
+"Leave exercises out for good: onto the Left out list that new plans skip, and each one in the program swapped for its closest stand-in outside them": "استبعد تمارين نهائيًا: تُضاف إلى قائمة المستبعدات التي تتجاوزها الخطط الجديدة، ويُستبدل كل منها في البرنامج بأقرب بديل من خارج القائمة",
+"Less each week as you get used to it.": "يقلّ كل أسبوع مع تعوّدك عليه.",
+"Light or dark mode": "الوضع الفاتح أو الداكن",
+"Light work on it is fine. Leave the heavy sets until it is mostly gone.": "لا بأس بتدريبها بخفة. أجّل المجموعات الثقيلة حتى يزول معظم الألم.",
+"Lighter sets of the exercise itself are the best warm-up there is.": "مجموعات أخف من التمرين نفسه هي أفضل تسخين.",
+"Log a bout of cardio or sport done today or yesterday: minutes, and distance where given": "سجّل كارديو أو رياضة مارستها اليوم أو أمس: الدقائق، والمسافة إن ذُكرت",
+"Log a food from the database to today's meal": "سجّل طعامًا من قاعدة البيانات في وجبة اليوم",
+"Log a set of the exercise on screen in the workout in progress": "سجّل مجموعة من التمرين المعروض في التمرين الجاري",
+"Log several foods to today's meals at once (a day told in one message)": "سجّل عدة أطعمة في وجبات اليوم دفعة واحدة (يوم كامل في رسالة واحدة)",
+"Log that set, and from the next workout I choose the weight for you.": "سجّل تلك المجموعة، ومن التمرين القادم أختار لك الوزن.",
+"Log your food for a week and I'll tell you your average.": "سجّل طعامك لمدة أسبوع وسأخبرك بمتوسطك.",
+"Look at the last month, not at this week. That is where the direction shows.": "انظر إلى الشهر الماضي، لا إلى هذا الأسبوع. هناك يظهر الاتجاه.",
+"Losing even a little water makes the same weight feel heavier.": "فقدان القليل من الماء يكفي ليبدو الوزن نفسه أثقل.",
+"Make a day's workout a rest day; the plan carries on": "حوّل تمرين يوم إلى يوم راحة، وتستمر الخطة",
+"Make an exercise of the person's own (a name and the muscle it works, no picture) and add it to a day of the program": "أنشئ تمرينًا خاصًا بك (اسم والعضلة التي يدرّبها، بدون صورة) وأضفه إلى يوم في البرنامج",
+"Make it small: shoes on, first exercise only. If you still want to leave after that, leave.": "ابدأ بخطوة صغيرة: ارتدِ حذاءك وأدِّ التمرين الأول فقط. وإن بقيت لديك رغبة في المغادرة بعده، فغادر.",
+"Meat and fish have creatine in them, and eggs, yogurt or lentils do what a powder does.": "في اللحم والسمك كرياتين، والبيض أو الزبادي أو العدس يؤدي ما يؤديه مسحوق البروتين.",
+"Missing it on one day costs nothing. Most days is what counts.": "تفويته يومًا واحدًا لا يضر. المهم هو الالتزام في معظم الأيام.",
+"Missing one changes nothing. Do the next one as planned.": "تفويت واحد لا يغيّر شيئًا. أدِّ التالي كما هو مخطط.",
+"More than nine hours does no harm if you wake up fresh.": "النوم أكثر من تسع ساعات لا يضر إن كنت تستيقظ نشيطًا.",
+"Move a workout from one date to another; what was on that date goes the other way": "انقل تمرينًا من تاريخ إلى آخر، وينتقل ما كان في ذلك التاريخ إلى مكانه",
+"Move bedtime 15 minutes earlier every few days. That works better than two hours at once.": "قدّم موعد نومك 15 دقيقة كل بضعة أيام. هذا أنجح من تقديمه ساعتين دفعة واحدة.",
+"Move the calorie target, carbs moving with it": "غيّر هدف السعرات، ويتغيّر الكارب معه",
+"Moving warm-ups before, long held stretches after.": "التسخين بالحركة قبل التمرين، والإطالة الثابتة الطويلة بعده.",
+"Muscle is repaired while you sleep, and hunger is set by it too.": "العضلات تُرمَّم أثناء نومك، والنوم يؤثر في جوعك أيضًا.",
+"No meat needed: eggs, yogurt, cheese, lentils, beans and ful all count.": "لا حاجة إلى اللحم: البيض والزبادي والجبن والعدس والفاصوليا والفول كلها تُحسب.",
+"No need to cut it out. Rules that strict are the ones people break.": "لا حاجة إلى منعه تمامًا. القواعد الصارمة إلى هذا الحد هي التي يكسرها الناس.",
+"No need to stop training. Go lighter after a short night, and rest if you slept under four hours.": "لا حاجة إلى إيقاف التدريب. خفّف بعد ليلة قصيرة، وارتح إن نمت أقل من أربع ساعات.",
+"No need. If your legs feel heavy for squats, move it to another day.": "لا حاجة إلى ذلك. إن شعرت بثقل في رجليك وقت السكوات، فانقله إلى يوم آخر.",
+"No. A lighter week does more than stopping.": "لا. أسبوع أخف يفيد أكثر من التوقف.",
+"No. Change one small thing at a time and give it two weeks.": "لا. غيّر شيئًا صغيرًا واحدًا في كل مرة وامنحه أسبوعين.",
+"No. It is not a sign of a good workout, nor of a bad one.": "لا. ليس علامة على تمرين جيد ولا على تمرين سيئ.",
+"Not a dose I can give you. Ask a doctor, a dietitian or a pharmacist, and read the label.": "لا يمكنني أن أحدد لك جرعة. اسأل طبيبًا أو أخصائي تغذية أو صيدليًا، واقرأ الملصق.",
+"Not all of it. Stop what brings it on, and keep training the rest.": "ليس كله. أوقف ما يسبّب الألم، وواصل تدريب الباقي.",
+"Not every day: two or three days a week at most, with a full rest day in the week.": "ليس كل يوم: يومان أو ثلاثة في الأسبوع على الأكثر، مع يوم راحة كامل في الأسبوع.",
+"Not in normal amounts. Hard cardio most days, with too little food, is what costs muscle.": "ليس بالكميات المعتادة. ما يُفقدك العضلات هو الكارديو الشاق في معظم الأيام مع قلة الأكل.",
+"Not once. It is the habit that counts, not the meal.": "ليس من مرة واحدة. المهم هو العادة، لا الوجبة.",
+"Not yet: {k} kcal and {p} g of protein to go.": "ليس بعد: تبقّى {k} سعرة و{p} جم بروتين.",
+"Nothing is logged in {meal} today.": "لا شيء مسجّل في {meal} اليوم.",
+"Nothing is logged in {meal} {d}.": "لا شيء مسجّل في {meal} {d}.",
+"Nothing is logged to eat today, so there is nothing to take out.": "لم يُسجَّل أي طعام اليوم، فلا شيء لإزالته.",
+"Nothing replaces it. A 20 to 30 minute nap before mid-afternoon helps after a short night.": "لا شيء يعوّضه. قيلولة من 20 إلى 30 دقيقة قبل منتصف العصر تساعد بعد ليلة قصيرة.",
+"On the last, smaller exercises of the workout, not on the heavy ones.": "في التمارين الأخيرة الأصغر من الحصة، لا في التمارين الثقيلة.",
+"Once or twice a week fits any goal if the rest of the week is on plan. Every day, it starts to push the food you need off the plate.": "مرة أو مرتان في الأسبوع تناسب أي هدف إن كان باقي الأسبوع ضمن الخطة. أما كل يوم، فيبدأ بإزاحة الطعام الذي تحتاج إليه من طبقك.",
+"Once or twice a week, with a couple of days between.": "مرة أو مرتان في الأسبوع، وبينهما يومان تقريبًا.",
+"Once or twice in a workout is enough.": "مرة أو مرتان في التمرين تكفي.",
+"Once you know what it is, tell me, and I plan around it: the rest of you can keep training.": "عندما تعرف ما هو، أخبرني لأخطط على أساسه: يمكن لباقي جسمك أن يواصل التدريب.",
+"One day does not decide anything. What you eat over the week does.": "يوم واحد لا يحسم شيئًا. ما تأكله على مدى الأسبوع هو الذي يحسم.",
+"One extra day won't hurt if it feels fresh, but it won't do more than the plan does.": "يوم إضافي واحد لا يضر إن كنت تشعر بالنشاط، لكنه لن يفيد أكثر مما تفيد الخطة.",
+"One good session a day is enough for almost everyone.": "حصة جيدة واحدة في اليوم تكفي الجميع تقريبًا.",
+"One meal shows on the scale for a day or two as water, then it is gone.": "تظهر الوجبة الواحدة على الميزان يومًا أو يومين على شكل ماء، ثم تزول.",
+"One or two light sets of the first exercise. The later ones need less.": "مجموعة أو مجموعتان خفيفتان من التمرين الأول. التمارين التالية تحتاج إلى أقل.",
+"One or two per workout is enough. More only makes you tired.": "واحدة أو اثنتان في كل تمرين تكفي. الأكثر من ذلك يتعبك فقط.",
+"One or two per workout is plenty.": "واحدة أو اثنتان في كل تمرين أكثر من كافية.",
+"One workout, no. The habit of them, yes.": "تمرين واحد، لا. الاعتياد على التمارين، نعم.",
+"Only if it doesn't bring the pain on.": "فقط إن لم يُثِر الألم.",
+"Only if sleep and food don't keep up. Falling lifts or bad sleep mean it is too much.": "فقط إن لم يواكبه النوم والأكل. تراجع أوزانك أو سوء نومك يعني أنه أكثر من اللازم.",
+"Open Profile > You: age, height, weight, sex, activity and goal": "افتح الملف الشخصي > أنت: العمر والطول والوزن والجنس والنشاط والهدف",
+"Open Profile": "افتح الملف الشخصي",
+"Open a place in the app": "افتح مكانًا في التطبيق",
+"Open the assessment": "افتح التقييم",
+"Open the list of activities to log or start one": "افتح قائمة الأنشطة لتسجيل نشاط أو بدئه",
+"Pain, tingling or numbness that runs from your back down the leg can be a nerve being pressed. Stop lifting for now, and see a doctor or a physiotherapist this week.": "الألم أو الوخز أو الخدر الذي يمتد من ظهرك إلى أسفل الرجل قد يكون بسبب عصب مضغوط. توقف عن رفع الأوزان الآن، وراجع طبيبًا أو أخصائي علاج طبيعي هذا الأسبوع.",
+"Pale yellow urine means you drink enough. Dark means drink more.": "البول الأصفر الفاتح يعني أنك تشرب ما يكفي. والداكن يعني أن عليك أن تشرب أكثر.",
+"Past your target, extra protein is just extra calories.": "بعد بلوغ هدفك، البروتين الزائد مجرد سعرات زائدة.",
+"Pick one thing and give it two weeks. Then ask me again.": "اختر شيئًا واحدًا وامنحه أسبوعين. ثم اسألني من جديد.",
+"Pick the last two exercises of the day and do them back to back, then rest.": "اختر آخر تمرينين في اليوم وأدِّهما متتاليين بلا توقف، ثم ارتح.",
+"Plain sets with a proper rest work just as well for muscle.": "المجموعات العادية مع راحة كافية تبني العضلات بالقدر نفسه.",
+"Plan it instead of fighting it: pick the day, enjoy it, log it.": "خطط له بدل أن تقاومه: اختر اليوم، واستمتع به، وسجّله.",
+"Protein that usually costs the least:": "البروتين الأقل تكلفة عادةً:",
+"Put the next set's weight and reps in the logger (how the last one felt)": "أدخل وزن المجموعة التالية وعدّاتها في شاشة التسجيل (حسب شعورك في المجموعة السابقة)",
+"Replace an exercise in a day of the program with a library exercise, keeping its sets, reps and rest": "استبدل تمرينًا في يوم من البرنامج بتمرين من المكتبة، مع إبقاء مجموعاته وعدّاته وراحته",
+"Same time to bed and up, even on weekends. No coffee after early afternoon. Dark, cool room, phone away for the last half hour.": "موعد ثابت للنوم والاستيقاظ، حتى في عطلة نهاية الأسبوع. لا قهوة بعد أول العصر. غرفة مظلمة وباردة، والهاتف بعيد في آخر نصف ساعة.",
+"Save last night's sleep (hours) and today's soreness (0–10)": "احفظ نوم الليلة الماضية (بالساعات) وألم العضلات اليوم (0–10)",
+"Save today's steps": "احفظ خطوات اليوم",
+"Save today's weigh-in": "احفظ وزن اليوم",
+"Set the app's language": "حدد لغة التطبيق",
+"Seven to nine hours for an adult who trains. If you are at five or six, half an hour more already helps.": "من سبع إلى تسع ساعات للبالغ الذي يتدرب. إن كنت تنام خمسًا أو ستًا، فنصف ساعة إضافية تفيد من الآن.",
+"Short on time: skip the bike, but keep the light sets.": "إن ضاق الوقت: تخطَّ الدراجة، لكن أبقِ المجموعات الخفيفة.",
+"Show the plan rebuilt for a number of days a week, or for given weekdays, to review and use": "اعرض الخطة معادًا بناؤها لعدد من الأيام في الأسبوع، أو لأيام محددة منه، لمراجعتها واستخدامها",
+"Show the plan rebuilt for other equipment, to review and use": "اعرض الخطة معادًا بناؤها لأدوات أخرى، لمراجعتها واستخدامها",
+"Show weights in kg or lb": "اعرض الأوزان بالكيلوجرام أو الرطل",
+"Skip today": "تخطَّ اليوم",
+"Sleep, enough food, and one more rep than last time before you add weight. In that order.": "النوم، ثم الأكل الكافي، ثم عدّة واحدة أكثر من المرة السابقة قبل زيادة الوزن. بهذا الترتيب.",
+"Slow is normal. A rep or 2.5 kg every week or two adds up to a lot in a year.": "البطء طبيعي. عدّة أو 2.5 كجم كل أسبوع أو أسبوعين تصبح كثيرًا خلال سنة.",
+"Small on purpose. A small step you keep beats a big one you drop, and I can always move it again.": "صغيرة عن قصد. خطوة صغيرة تستمر عليها خير من خطوة كبيرة تتركها، ويمكنني تغييرها لاحقًا في أي وقت.",
+"Something new or harder than usual makes tiny damage in the muscle, and the repair aches.": "الجديد أو الأشق من المعتاد يُحدث تلفًا دقيقًا في العضلة، وترميمه هو ما يؤلم.",
+"Something you like with protein in it: Greek yogurt with fruit, eggs with bread, or a chicken sandwich.": "شيء تحبه وفيه بروتين: زبادي يوناني مع فاكهة، أو بيض مع خبز، أو ساندويتش دجاج.",
+"Sore for a few days is normal. Sore every week means the jumps are too big.": "ألم العضلات لبضعة أيام طبيعي. أما الألم كل أسبوع فيعني أن الزيادات أكبر من اللازم.",
+"Spread over the day, and a glass or two in the hours before you train.": "موزعًا على اليوم، مع كوب أو كوبين في الساعات التي تسبق تمرينك.",
+"Spread over the day: 20 to 40 g at each meal is easier than all of it at night.": "موزعًا على اليوم: من 20 إلى 40 جم في كل وجبة أسهل من تناوله كله ليلًا.",
+"Start a day of the program": "ابدأ يومًا من البرنامج",
+"Start a lighter week: fewer sets and about 10% lighter suggestions for seven days": "ابدأ أسبوعًا خفيفًا: مجموعات أقل وأوزان مقترحة أخف بنحو 10% لمدة سبعة أيام",
+"Start today's workout fitted to the time and kit said: only the exercises that fit, in order, and the closest stand-in for one that needs other kit; the program is not changed": "ابدأ تمرين اليوم بما يناسب الوقت والأدوات المذكورة: التمارين التي يتسع لها الوقت فقط، بترتيبها، وأقرب بديل لما يحتاج إلى أدوات أخرى؛ ولا يتغير البرنامج",
+"Start with a brisk 20-minute walk two or three times a week, then add time before you add speed.": "ابدأ بمشي سريع 20 دقيقة مرتين أو ثلاثًا في الأسبوع، ثم زد الوقت قبل أن تزيد السرعة.",
+"Stop using it today, and have it looked at today or tomorrow: a joint that can't take weight, or an arm that won't lift, can be a tear or a break.": "توقف عن استخدامه اليوم، واعرضه على طبيب اليوم أو غدًا: المفصل الذي لا يتحمل الوزن، أو الذراع التي لا ترتفع، قد يكون فيهما تمزق أو كسر.",
+"Swap an exercise in the workout in progress, for today only": "استبدل تمرينًا في التمرين الجاري، لليوم فقط",
+"Swap it for one close to it and come back in a few weeks. Tell me which exercise.": "استبدله بتمرين قريب منه وارجع إليه بعد بضعة أسابيع. أخبرني أي تمرين.",
+"Swap like for like: rice for potatoes or bread, chicken for fish or eggs. The calories stay about the same.": "استبدل الشيء بمثله: الأرز بالبطاطس أو الخبز، والدجاج بالسمك أو البيض. تبقى السعرات نفسها تقريبًا.",
+"Swap one food in a meal of the plan for another": "استبدل طعامًا في وجبة من الخطة بآخر",
+"Swap what loads it across my program": "بدّل ما يحمّلها في كل برنامجي",
+"Take an exercise out of a day of the program": "إزالة تمرين من أحد أيام البرنامج",
+"Take everything out of {meal}?": "هل تريد إزالة كل شيء من {meal}؟",
+"Take it out": "إزالة",
+"Take logged food back out of today's meals": "إزالة طعام مسجّل من وجبات اليوم",
+"Take {food} out of {meal}?": "هل تريد إزالة {food} من {meal}؟",
+"Taken out of today.": "أُزيل من اليوم.",
+"Tell me what is in the way: no time, no equipment, or something hurts. I'll change the day to fit.": "أخبرني بما يعيقك: لا وقت، أو لا أدوات، أو شيء يؤلمك. وسأعدّل اليوم ليناسبك.",
+"That helps. Pain at one point of the movement often eases with less depth or a lighter weight. Stay in the range that doesn't hurt.": "هذا يساعد. الألم عند نقطة واحدة من الحركة يخفّ غالبًا بعمق أقل أو وزن أخف. ابقَ في المدى الذي لا يؤلم.",
+"That is fine: plain sets do most of the work.": "لا بأس: المجموعات العادية تؤدي معظم العمل.",
+"That is more than anyone needs in a day. Check the number and tell me again.": "هذا أكثر مما يحتاجه أي شخص في اليوم. راجع الرقم وأخبرني من جديد.",
+"That is the easiest way: keep it, but a smaller portion.": "هذه أسهل طريقة: أبقِه، لكن بحصة أصغر.",
+"That is worked out from what you did last time. If the first set feels too heavy, take the smallest step down.": "هذا محسوب مما فعلته في المرة السابقة. إن بدت المجموعة الأولى ثقيلة جدًا، فانزل بأصغر خطوة.",
+"The app's colour theme": "لون سمة التطبيق",
+"The day's aim is {k} kcal and {p} g of protein.": "هدف اليوم {k} سعرة و{p} جم بروتين.",
+"The first one does. The rest can wait.": "الأول مهم. والباقي يمكنه الانتظار.",
+"The next one is all that counts, and a short one counts too.": "التمرين القادم هو كل ما يهم، والقصير يُحتسب أيضًا.",
+"The only fair comparison is you, a month ago.": "المقارنة العادلة الوحيدة هي مع نفسك قبل شهر.",
+"The same as on a training day. Muscle is built on the days between, so rest days need the food too.": "مثل يوم التدريب تمامًا. العضلات تُبنى في الأيام الفاصلة، لذا تحتاج أيام الراحة إلى الطعام أيضًا.",
+"The same pace feels easier, or you go further in the same time.": "السرعة نفسها تصبح أسهل، أو تقطع مسافة أطول في الوقت نفسه.",
+"The scale is the judge: if it doesn't move as planned in two to three weeks, I'll offer to change the number.": "الميزان هو الحكم: إن لم يتحرك كما خططنا خلال أسبوعين إلى ثلاثة، فسأعرض عليك تغيير الرقم.",
+"The target is the same every day, rest days too: your body builds on the days off.": "الهدف نفسه كل يوم، حتى في أيام الراحة: جسمك يبني في أيام الراحة.",
+"The weights go up when training, food and sleep line up, and stall when one of them is short. Ask me “why am I stuck” and I'll look at which.": "ترتفع الأوزان حين يجتمع التدريب والطعام والنوم، وتتوقف حين ينقص أحدها. اسألني «لماذا توقف تقدمي» وسأبحث عن السبب بينها.",
+"Then give {m} today off: it wants about two days between hard sessions.": "إذًا أرِح {m} اليوم: تحتاج إلى نحو يومين بين الحصص الشاقة.",
+"Then leave it out today and do the rest: {m} wants about two days between hard sessions. That means skipping:": "إذًا اتركها اليوم وأكمل الباقي: {m} تحتاج إلى نحو يومين بين الحصص الشاقة. وهذا يعني تخطي:",
+"Then one of these:": "إذًا واحد من هذه:",
+"Then say so in the log and move on. The next meal is a normal one.": "إذًا سجّله كما هو وامضِ. الوجبة التالية وجبة عادية.",
+"Then take the day off properly, and pick the next day now.": "إذًا خذ اليوم راحة كاملة، واختر اليوم التالي من الآن.",
+"Then the day goes over. Go lighter on oil, rice or bread at the next meal, and carry on as normal tomorrow.": "إذًا يتجاوز اليوم هدفه. خفّف الزيت أو الأرز أو الخبز في الوجبة التالية، وأكمل غدًا كالمعتاد.",
+"Then the number changes, not the effort: I look at two to three weeks of weigh-ins and your food, and move your calories by a small step.": "إذًا يتغير الرقم لا المجهود: أنظر إلى قياسات وزنك وطعامك خلال أسبوعين إلى ثلاثة، وأعدّل سعراتك بخطوة صغيرة.",
+"Then train lighter for a week or two and keep the food up. If you can't sleep for weeks, see a doctor: that can be treated.": "إذًا تدرّب بشكل أخف أسبوعًا أو أسبوعين وحافظ على طعامك. وإن لم تستطع النوم لأسابيع، فراجع طبيبًا: هذا يمكن علاجه.",
+"Then we change the plan, not you. Ask me again in two weeks and I'll have the numbers.": "إذًا نغيّر الخطة، لا أنت. اسألني مجددًا بعد أسبوعين وستكون الأرقام عندي.",
+"Then we swap it for another that trains the same muscle. Tell me.": "إذًا نبدّله بتمرين آخر يدرّب العضلة نفسها. أخبرني.",
+"Thirty more seconds of rest": "ثلاثون ثانية راحة إضافية",
+"Three or four mornings a week, before eating, is enough.": "ثلاث أو أربع مرات في الأسبوع، صباحًا قبل الأكل، تكفي.",
+"Tired, bored, or too much at once: those are the usual three. Which one is it?": "تعب، أو ملل، أو أكثر من اللازم دفعة واحدة: هذه هي الأسباب الثلاثة المعتادة. أيها ينطبق عليك؟",
+"Today is a rest day in your plan.": "اليوم يوم راحة في خطتك.",
+"Train what is not sore, or take an easy walk.": "درّب ما لا يؤلمك من عضلاتك، أو امشِ مشيًا خفيفًا.",
+"Training on an empty stomach is fine too, if you feel well.": "التدريب على معدة فارغة مناسب أيضًا، إن كنت تشعر أنك بخير.",
+"Travel mode: from a date (today if none) until a date, each workout swaps what needs other kit for the closest stand-in with this kit": "وضع السفر: من تاريخ (اليوم إن لم يُحدد) حتى تاريخ، يستبدل كل تمرين ما يحتاج إلى أدوات أخرى بأقرب بديل بهذه الأدوات",
+"Try it for four weeks and see if your reps go up.": "جرّبه أربعة أسابيع وانظر هل تزيد عدّاتك.",
+"Two honest choices: take the day off without guilt, or do only the first three exercises and go home. That is most of the benefit in half the time.": "خياران صادقان: خذ اليوم راحة بلا ذنب، أو أدِّ أول ثلاثة تمارين فقط وعُد إلى البيت. هذا معظم الفائدة في نصف الوقت.",
+"Two or three easy sessions a week is enough next to lifting. More is fine while your lifts keep moving.": "حصتان أو ثلاث خفيفة أسبوعيًا تكفي إلى جانب تمارين الأوزان. ولا بأس بالمزيد ما دامت أوزانك تتقدم.",
+"Two short ones, not two full ones.": "حصتان قصيرتان، لا حصتان كاملتان.",
+"Two that don't fight each other: a push with a pull, like bench and row, or biceps with triceps. Keep heavy squats and deadlifts on their own.": "تمرينان لا يتعارضان: دفع مع سحب، مثل البنش والتجديف، أو البايسبس مع الترايسبس. واجعل السكوات والديدليفت الثقيلين وحدهما.",
+"Two to four hard sets are enough.": "تكفي مجموعتان إلى أربع مجموعات شاقة.",
+"Two to four weeks until it feels natural.": "أسبوعان إلى أربعة أسابيع حتى تصبح الحركة طبيعية.",
+"Two to three weeks before you judge a change, by the weekly average and not by single days.": "أسبوعان إلى ثلاثة قبل أن تحكم على أي تغيير، وبالمتوسط الأسبوعي لا بأيام منفردة.",
+"Two to three weeks before you judge it. The scale jumps around from day to day.": "أسبوعان إلى ثلاثة قبل أن تحكم عليه. الميزان يتقلب من يوم إلى آخر.",
+"Under seven most nights is too little for someone who trains. One short night is nothing to worry about.": "أقل من سبع ساعات في معظم الليالي قليل جدًا على من يتدرب. ليلة قصيرة واحدة لا تدعو إلى القلق.",
+"Until then: rest it, raise it, and put something cold on it for 15 minutes at a time, with a cloth between. No testing it, no massage, no heat.": "حتى ذلك الحين: أرِحه، وارفعه، وضع عليه شيئًا باردًا 15 دقيقة في كل مرة، مع قطعة قماش بينه وبين الجلد. لا تختبره، ولا تدلّكه، ولا تضع عليه حرارة.",
+"Until you are seen, short easy walks are fine if they don't make it worse. No deadlifts, no squats, no bending under load.": "حتى يفحصك مختص، لا بأس بمشي قصير وخفيف إن لم يزد الأمر سوءًا. لا ديدليفت، ولا سكوات، ولا انحناء مع حمل وزن.",
+"Usually two to four days. If it is getting worse after that, or it is in a joint, have it checked.": "عادةً يومان إلى أربعة أيام. إن كان يزداد سوءًا بعد ذلك، أو كان في مفصل، فاعرضه على مختص.",
+"Walk fast or cycle for a few minutes, then one or two light sets of your first exercise.": "امشِ بسرعة أو اركب الدراجة بضع دقائق، ثم مجموعة أو مجموعتان خفيفتان من تمرينك الأول.",
+"Walk, move gently, eat and sleep well. Train other muscles meanwhile.": "امشِ، وتحرّك بلطف، وكُل ونم جيدًا. ودرّب عضلات أخرى في هذه الأثناء.",
+"Walking uphill, cycling or rowing are the easiest on the legs you train.": "المشي صعودًا أو الدراجة أو التجديف هي الأخف على الأرجل التي تدرّبها.",
+"Walking, cycling, swimming, or a game of football or padel all count. Take the one you will actually do.": "المشي والدراجة والسباحة ومباراة كرة قدم أو بادل، كلها تُحتسب. اختر ما ستفعله حقًا.",
+"Warm muscles move further and lift better, and the first heavy set is less of a shock.": "العضلات الدافئة تتحرك بمدى أوسع وترفع أفضل، وتكون أول مجموعة ثقيلة أقل مفاجأة لجسمك.",
+"Warm up, then go down the list in order. Tap an exercise to see how it is done.": "ابدأ بالتسخين، ثم اتبع القائمة بالترتيب. اضغط على أي تمرين لترى طريقة أدائه.",
+"Watch your waist, your photos and your lifts next to the scale.": "راقب خصرك وصورك وأوزان تمارينك إلى جانب الميزان.",
+"Weigh in three or four mornings a week and look at the average. Your waist and how clothes fit tell the rest.": "قِس وزنك ثلاث أو أربع مرات أسبوعيًا في الصباح وانظر إلى المتوسط. وخصرك ومقاس ملابسك يخبرانك بالباقي.",
+"Weights in one, easy cardio or stretching in the other.": "الأوزان في واحدة، وكارديو خفيف أو إطالات في الأخرى.",
+"What can I do instead?": "ماذا يمكنني أن أفعل بدلًا من ذلك؟",
+"When everyday movement is free of it, start again at about half the weight.": "حين تخلو حركتك اليومية منه، ابدأ من جديد بنحو نصف الوزن.",
+"When it no longer hurts to move through the full range.": "حين لا تعود الحركة في مداها الكامل مؤلمة.",
+"Whenever you can keep it regular. Leave a couple of hours after a big meal.": "في أي وقت يمكنك الانتظام فيه. واترك ساعتين تقريبًا بعد وجبة كبيرة.",
+"Yes, at a slow pace: up to about 1% of your weight a week.": "نعم، بوتيرة بطيئة: حتى نحو 1% من وزنك أسبوعيًا.",
+"Yes, but it is a detail. The whole day's food matters more.": "نعم، لكنه تفصيل صغير. طعام اليوم كله أهم.",
+"Yes, for almost everyone. Start easy if you are new to it.": "نعم، للجميع تقريبًا. ابدأ بخفة إن كان جديدًا عليك.",
+"Yes, for everyone who lifts.": "نعم، لكل من يتمرن بالأوزان.",
+"Yes, for healthy adults. With kidney disease, ask your doctor first.": "نعم، للبالغين الأصحاء. ومع مرض الكلى، اسأل طبيبك أولًا.",
+"Yes, it is the cheapest thing you can do for your training.": "نعم، إنه أرخص ما يمكنك فعله لتدريبك.",
+"Yes, most of all before heavy squats, presses and deadlifts.": "نعم، وخصوصًا قبل السكوات وتمارين الضغط والديدليفت الثقيلة.",
+"Yes, now and then. Nothing is off the list by itself.": "نعم، من حين إلى آخر. لا شيء ممنوع بحد ذاته.",
+"Yes, you are there for today, calories and protein both.": "نعم، بلغت هدف اليوم، في السعرات والبروتين معًا.",
+"Yes. A little too dry and the lifts feel heavier than they are.": "نعم. مع نقص بسيط في السوائل تبدو الأوزان أثقل مما هي عليه.",
+"Yes. After short nights you lift less, recover slower and feel hungrier. It is often the first thing to fix, before the program.": "نعم. بعد الليالي القصيرة ترفع أقل، وتتعافى أبطأ، وتشعر بجوع أكبر. وغالبًا هو أول ما يستحق الإصلاح، قبل البرنامج.",
+"Yes. Do the first exercises in the list and leave the rest: they do most of the work.": "نعم. أدِّ التمارين الأولى في القائمة واترك الباقي: فهي تؤدي معظم العمل.",
+"Yes. Training tells the body what to build; food decides whether it can.": "نعم. التدريب يخبر الجسم بما يبنيه، والطعام يحدد هل يستطيع.",
+"Yes: it is worked out from your own body and your goal.": "نعم: إنه محسوب من جسمك أنت وهدفك.",
+"Yes: it was built from your own answers.": "نعم: بُني من إجاباتك أنت.",
+"Yes: lighter, or only the part of the movement that doesn't hurt.": "نعم: أخف، أو فقط الجزء الذي لا يؤلم من الحركة.",
+"Yes: together with lifting, it is what muscle is built from.": "نعم: مع تمارين الأوزان، منه تُبنى العضلات.",
+"Yes: {m} is in today's plan, {d}.": "نعم: {m} في خطة اليوم، {d}.",
+"You add a rep or a little weight with the same good form. I mark it in your log.": "تضيف عدّة أو وزنًا قليلًا بالأداء الجيد نفسه. وأنا أضع علامة عليه في سجلك.",
+"You already did: {m} is in today's log. Give it a day or two now.": "سبق أن درّبتها: {m} في سجل اليوم. امنحها الآن يومًا أو يومين.",
+"You are not. A few missed days change nothing you have built.": "لا، لست كذلك. بضعة أيام فائتة لا تغيّر شيئًا مما بنيته.",
+"You have {n} g of protein to go today. Tell me what you pick and I'll log it.": "بقي لك {n} جم بروتين اليوم. أخبرني بما تختاره وسأسجّله.",
+"You trained it yesterday, so today it is still recovering.": "درّبتها أمس، لذا ما زالت تتعافى اليوم.",
+"You wake up without an alarm most days, and the first set does not feel heavier than last week.": "تستيقظ بلا منبّه في معظم الأيام، ولا تبدو المجموعة الأولى أثقل من الأسبوع الماضي.",
+"Your target is already {n} kcal.": "هدفك {n} سعرة بالفعل.",
+"Your targets aren't set yet. The assessment works them out.": "لم تُحدد أهدافك بعد. التقييم يحسبها لك.",
+"Your weekly average weight tells: it should move the way your goal says.": "متوسط وزنك الأسبوعي يخبرك: ينبغي أن يتحرك في اتجاه هدفك.",
+"Your weight over the last weeks is going down, whatever today feels like.": "وزنك ينخفض خلال الأسابيع الأخيرة، مهما كان شعورك اليوم.",
+"Your weight over the last weeks says nothing has changed.": "وزنك في الأسابيع الأخيرة يقول إن شيئًا لم يتغير.",
+"Your workout in Bunyan opens with a warm-up made for that day.": "يبدأ تمرينك في بنيان بتسخين مُعدّ لذلك اليوم.",
+"{meal} {d}: {p} g of protein and {k} kcal.": "{meal} {d}: {p} جم بروتين و{k} سعرة.",
+"{m} comes next on {d}.": "{m}، الموعد التالي: {d}.",
+"{m} is not in today's plan.": "{m} ليست في خطة اليوم.",
+"{n} workouts in the last four weeks: that is someone who shows up.": "{n} تمارين في آخر أربعة أسابيع: هكذا يكون الالتزام.",
+"{n}: which food?": "{n}: أي طعام؟",
+"{x} is the slowest: {c} over the last ten weeks.": "الأبطأ هو {x}: {c} خلال آخر عشرة أسابيع.",
+"{x} isn't in your log for the last weeks, so I can't tell.": "{x} ليس في سجلك خلال الأسابيع الأخيرة، لذا لا يمكنني الحكم.",
+"{x} isn't stuck: your last new best on it is less than three weeks old.": "{x} لم يتوقف: آخر رقم جديد لك فيه عمره أقل من ثلاثة أسابيع.",
+"{x}, by the most: {c} over the last ten weeks.": "{x}، بأكبر فارق: {c} خلال آخر عشرة أسابيع.",
+"{x}: no new best for about {w} weeks.": "{x}: لا رقم جديد منذ حوالي {w} أسابيع."};
+for(var nk in MORE447)if(!(nk in AR))AR[nk]=MORE447[nk];
 /* Coaching cues (js/knowledge/cues.js AR) join the dictionary; the app's own strings win on a clash. */
 for(var ck in CUE_AR)if(!(ck in AR))AR[ck]=CUE_AR[ck];
 /* The coach's answer bank (js/data/faq.js) keeps each answer's Arabic beside its English. */

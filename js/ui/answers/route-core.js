@@ -104,11 +104,19 @@ function checked(a,iid,R){
 var QWORDS=/\b(how|much|many|what|whats|is|are|there|the|a|an|in|of|for|to|on|does|do|contain|contains|has|have|with|same|macros|macro|calories|calorie|kcal|protein|carbs|carb|fat|fats|fiber|fibre|sugar|grams|gram|g|nutrition|facts|info|value|values|instead|swap|replace|alternative|alternatives|other|food|foods|options|can|i|eat|my|me|you|u|give|provide|please|per|serving)\b/g;
 var QWORDS_AR=/(^| )(كام|كم|بروتين|سعر|سعره|سعرات|كارب|دهون|جرام|في|فيه|فيها|القيمه|الغذائيه|بديل|بدايل|بدائل|بدل|حاجه|تانيه|تاني|غير|نفس|الماكروز|الماكرو|عايز|عاوز|ايه|اي|انا|ممكن|اكل|للـ)(?= |$)/g;
 function foodWords(q){return spell(fold(q)).replace(FOODNO," ").replace(FOODFILL," ").replace(QWORDS," ").replace(QWORDS_AR," ").replace(/(^| )ل(?=ل)/g," ").replace(/\s+/g," ").trim();}
+/* The match says one of the words: "rep" is not a crepe, "do I pay" is not a papaya, "one more" is not honey. A longer
+   word may be one letter off ("bannana"). */
+function saysFood(f,rest){
+  var have=norm2([f.n].concat(f.ar||[],f.a||[],f.al||[],f.alias||[],f.k||[]).join(" ")).split(" ").filter(Boolean);
+  return norm2(rest).split(" ").some(function(w){if(w.length<3)return have.indexOf(w)>=0;var s=w.replace(/(es|s)$/,"");
+    return have.some(function(h){return h===w||h.replace(/(es|s)$/,"")===s||w.length>=4&&(h.indexOf(w)===0||w.length>=5&&w.indexOf(h)===0&&h.length>=4)||w.length>=5&&Math.abs(h.length-w.length)<2&&off(h,w)<2;});});}
+function norm2(s){return fold(String(s)).replace(/(^| )(وال|بال|فال|لل|ال)(?=..)/g,"$1");}
+function off(a,b){var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var q=[i];for(j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length];}
 function namedFood(q,strict){
   var rest=foodWords(q);
   if(rest.length<(strict?3:2))return null;
   var bare=rest.replace(/(^| )(ال|لل|بال|وال)(?=..)/g,"$1").trim();
-  var hits=searchFoods(rest,6).concat(searchFoods(bare,6)).sort(function(x,y){return y.score-x.score;});
+  var hits=searchFoods(rest,6).concat(searchFoods(bare,6)).filter(function(x){return !strict||saysFood(x.f,rest);}).sort(function(x,y){return y.score-x.score;});
   /* As people eat it: "chicken" is chicken cooked, not the raw entry, when both match
      about as well. */
   var hit=hits.filter(function(x){return hits[0]&&x.score>=hits[0].score-12&&!INGREDIENT.test(x.f.n);})[0]||hits[0];

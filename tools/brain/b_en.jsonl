@@ -1,0 +1,1320 @@
+{"l": "today", "t": "what do I train today"}
+{"l": "today", "t": "whats on for today"}
+{"l": "today", "t": "today's workout?"}
+{"l": "today", "t": "ok i'm at the gym, what am i hitting"}
+{"l": "today", "t": "is it legs today or push"}
+{"l": "today", "t": "show me todays session"}
+{"l": "today", "t": "wat am i doing 2day"}
+{"l": "today", "t": "what muscles are up today"}
+{"l": "today", "t": "just walked in, where do I start"}
+{"l": "today", "t": "give me the plan for this session"}
+{"l": "today", "t": "todays lifts pls"}
+{"l": "today", "t": "do i have chest today"}
+{"l": "today", "t": "what's the move for today's training"}
+{"l": "today", "t": "anything scheduled for me today or is it rest"}
+{"l": "today", "t": "i forgot what i'm supposed to do today"}
+{"l": "today", "t": "pull up today's routine"}
+{"l": "today", "t": "so which exercises this evening"}
+{"l": "today", "t": "rn what should i be lifting through, the whole list"}
+{"l": "today", "t": "is today a rest day"}
+{"l": "today", "t": "need my workout for tonight"}
+{"l": "today", "t": "todays menu at the gym"}
+{"l": "today", "t": "which day of my program is today"}
+{"l": "today", "t": "remind me what's on deck this morning"}
+{"l": "today", "t": "what have you got lined up for me today"}
+{"l": "today", "t": "leg day today or nah"}
+{"l": "today", "t": "today = back?"}
+{"l": "today", "t": "i've got my shoes on, what's the session"}
+{"l": "today", "t": "whats the gym plan this afternoon"}
+{"l": "today", "t": "tell me what im training now"}
+{"l": "today", "t": "am i squatting today"}
+{"l": "tomorrow", "t": "what do I train tomorrow"}
+{"l": "tomorrow", "t": "tomorrows workout?"}
+{"l": "tomorrow", "t": "whats on for tmrw"}
+{"l": "tomorrow", "t": "is tomorrow leg day"}
+{"l": "tomorrow", "t": "what am i hitting tomorrow morning"}
+{"l": "tomorrow", "t": "gimme a heads up on the next day's session, tomorrow"}
+{"l": "tomorrow", "t": "tmr = push or pull"}
+{"l": "tomorrow", "t": "do i have to train tomorrow"}
+{"l": "tomorrow", "t": "is tomorrow a rest day"}
+{"l": "tomorrow", "t": "planning my night, what's tomorrow look like at the gym"}
+{"l": "tomorrow", "t": "what muscles tomorow"}
+{"l": "tomorrow", "t": "show tomorrow's exercises"}
+{"l": "tomorrow", "t": "will i be deadlifting tomorrow"}
+{"l": "tomorrow", "t": "packing my bag for tomorrow, what session is it"}
+{"l": "tomorrow", "t": "any squats coming tomorrow?"}
+{"l": "tomorrow", "t": "what have you got for me tmrw"}
+{"l": "tomorrow", "t": "after today what comes tomorrow"}
+{"l": "tomorrow", "t": "tomorrow's lifts please"}
+{"l": "tomorrow", "t": "am i off tomorrow"}
+{"l": "tomorrow", "t": "should i expect chest tomorrow"}
+{"l": "tomorrow", "t": "whats the plan for the gym tomoz"}
+{"l": "tomorrow", "t": "tell me about tomorrows training"}
+{"l": "tomorrow", "t": "curious what tomorrow has in store workout wise"}
+{"l": "tomorrow", "t": "the session on tomorrow, how many exercises"}
+{"l": "tomorrow", "t": "2moro's routine"}
+{"l": "tomorrow", "t": "is there anything on the schedule tomorrow"}
+{"l": "tomorrow", "t": "i might go early tomorrow, what will i be doing"}
+{"l": "tomorrow", "t": "so tomorrow is back day right"}
+{"l": "tomorrow", "t": "what exercises am i doing tomorrow evening"}
+{"l": "tomorrow", "t": "preview tomorrow for me"}
+{"l": "weights", "t": "how much weight should I lift"}
+{"l": "weights", "t": "what weight for bench today"}
+{"l": "weights", "t": "how heavy should i go on squats"}
+{"l": "weights", "t": "how many kg on the deadlift"}
+{"l": "weights", "t": "what do i load on the bar"}
+{"l": "weights", "t": "which dumbbells for incline press"}
+{"l": "weights", "t": "should i put 60 or 65 on the rows"}
+{"l": "weights", "t": "not sure what weight to start with on leg press"}
+{"l": "weights", "t": "weights for todays session?"}
+{"l": "weights", "t": "how much for my first working set of ohp"}
+{"l": "weights", "t": "whats my number for lat pulldown"}
+{"l": "weights", "t": "can i add 2.5 to bench this week or stay"}
+{"l": "weights", "t": "give me the loads"}
+{"l": "weights", "t": "how heavy for 8 reps of rdl"}
+{"l": "weights", "t": "is 20kg dumbbells right for me on curls"}
+{"l": "weights", "t": "wat weight shud i use"}
+{"l": "weights", "t": "what should the pin be at for cable flyes"}
+{"l": "weights", "t": "i dunno how many plates to throw on"}
+{"l": "weights", "t": "suggest a starting weight for hip thrusts"}
+{"l": "weights", "t": "do i go up in weight today"}
+{"l": "weights", "t": "kilos for squat pls"}
+{"l": "weights", "t": "where should I set the leg extension"}
+{"l": "weights", "t": "how much am i supposed to be pressing"}
+{"l": "weights", "t": "last set, same weight or heavier?"}
+{"l": "weights", "t": "pick a load for my goblet squat"}
+{"l": "weights", "t": "whats a good warmup weight before 100 deadlift"}
+{"l": "weights", "t": "bench kg?"}
+{"l": "weights", "t": "im on the hack squat, how many discs"}
+{"l": "weights", "t": "weight recommendation for lateral raises"}
+{"l": "weights", "t": "should i drop the weight for sets of 12"}
+{"l": "eat", "t": "what should I eat now"}
+{"l": "eat", "t": "what's for lunch"}
+{"l": "eat", "t": "any dinner ideas"}
+{"l": "eat", "t": "im hungry what do i have"}
+{"l": "eat", "t": "suggest a snack"}
+{"l": "eat", "t": "whats a good breakfast for me"}
+{"l": "eat", "t": "what should my next meal be"}
+{"l": "eat", "t": "something to eat before the gym?"}
+{"l": "eat", "t": "post workout meal ideas pls"}
+{"l": "eat", "t": "give me a meal suggestion"}
+{"l": "eat", "t": "i have no idea what to cook tonight"}
+{"l": "eat", "t": "wat shud i eat"}
+{"l": "eat", "t": "starving. options?"}
+{"l": "eat", "t": "recommend something light for this evening"}
+{"l": "eat", "t": "what goes well as a late night bite"}
+{"l": "eat", "t": "feed me ideas"}
+{"l": "eat", "t": "just finished training, what do i put in my stomach"}
+{"l": "eat", "t": "what can i have for supper that fits"}
+{"l": "eat", "t": "lunch suggestions"}
+{"l": "eat", "t": "its 4pm and im peckish"}
+{"l": "eat", "t": "help me pick between meals, what should I make"}
+{"l": "eat", "t": "next meal?"}
+{"l": "eat", "t": "what would you eat right now if you were me"}
+{"l": "eat", "t": "quick high protein breakfast idea"}
+{"l": "eat", "t": "plan my dinner"}
+{"l": "eat", "t": "craving something, whats a smart choice"}
+{"l": "eat", "t": "before bed should i have something, what"}
+{"l": "eat", "t": "what food should i grab on the way home"}
+{"l": "eat", "t": "i need a meal idea for tomorrow morning"}
+{"l": "eat", "t": "so what am i having for lunch today"}
+{"l": "left_today", "t": "what calories are left today"}
+{"l": "left_today", "t": "how much protein do i still need today"}
+{"l": "left_today", "t": "whats remaining on my budget"}
+{"l": "left_today", "t": "how many cals can i still eat"}
+{"l": "left_today", "t": "macros left?"}
+{"l": "left_today", "t": "am i done eating for today or is there room"}
+{"l": "left_today", "t": "how far off my protein target am i right now"}
+{"l": "left_today", "t": "cals remaining"}
+{"l": "left_today", "t": "do i have space for one more snack calorie wise"}
+{"l": "left_today", "t": "how much can i still fit in tonight"}
+{"l": "left_today", "t": "whats left in the tank for today food wise"}
+{"l": "left_today", "t": "how many grams of protein to go"}
+{"l": "left_today", "t": "kcal left pls"}
+{"l": "left_today", "t": "can i afford another meal today"}
+{"l": "left_today", "t": "so far today, how short am i"}
+{"l": "left_today", "t": "did i use up all my calories yet"}
+{"l": "left_today", "t": "rest of the day what numbers do i need to hit"}
+{"l": "left_today", "t": "how much more before i reach today's goal"}
+{"l": "left_today", "t": "whats still open on todays intake"}
+{"l": "left_today", "t": "i've had lunch, what's left over"}
+{"l": "left_today", "t": "how much room for dinner"}
+{"l": "left_today", "t": "remaining protein?"}
+{"l": "left_today", "t": "todays leftover allowance"}
+{"l": "left_today", "t": "am i under or over right now and by how much"}
+{"l": "left_today", "t": "how many calories do i have to play with this evening"}
+{"l": "left_today", "t": "still need more protein today?"}
+{"l": "left_today", "t": "left for 2day"}
+{"l": "left_today", "t": "gap to my target as of now"}
+{"l": "left_today", "t": "what do i have remaining before midnight"}
+{"l": "left_today", "t": "have i got 500 calories spare"}
+{"l": "protein_need", "t": "how much protein should I eat"}
+{"l": "protein_need", "t": "whats my protein target"}
+{"l": "protein_need", "t": "how many grams of protein do i need a day"}
+{"l": "protein_need", "t": "protein goal?"}
+{"l": "protein_need", "t": "what should my daily protein be"}
+{"l": "protein_need", "t": "is 150g protein the right amount for someone my size"}
+{"l": "protein_need", "t": "how much protien for building muscle"}
+{"l": "protein_need", "t": "do i need 2g per kilo"}
+{"l": "protein_need", "t": "whats the minimum protein i should be aiming for"}
+{"l": "protein_need", "t": "how much protein is enough for me"}
+{"l": "protein_need", "t": "recommended protein intake pls"}
+{"l": "protein_need", "t": "should my protein be higher while cutting"}
+{"l": "protein_need", "t": "i keep hearing 1g per pound, is that what i need"}
+{"l": "protein_need", "t": "protein requirement for my body"}
+{"l": "protein_need", "t": "can you set how much protein i ought to be getting"}
+{"l": "protein_need", "t": "is there such a thing as too much protein for me, whats the number"}
+{"l": "protein_need", "t": "how much protein per meal should i shoot for"}
+{"l": "protein_need", "t": "what protein figure are we working with and is it needed"}
+{"l": "protein_need", "t": "on rest days do i need as much protein"}
+{"l": "protein_need", "t": "how many grams should i be targeting"}
+{"l": "protein_need", "t": "do i really need that much protein daily"}
+{"l": "protein_need", "t": "ideal protein for muscle gain"}
+{"l": "protein_need", "t": "wats a good protein amount"}
+{"l": "protein_need", "t": "for fat loss how much protein do you want me eating"}
+{"l": "protein_need", "t": "protein needs per day?"}
+{"l": "protein_need", "t": "im 80kg, how much protein is required"}
+{"l": "protein_need", "t": "should i up my protein, what's the right level"}
+{"l": "protein_need", "t": "tell me my daily protein number"}
+{"l": "protein_need", "t": "how much protein does a body like mine need"}
+{"l": "protein_need", "t": "daily protein, what am i meant to aim at"}
+{"l": "calories_why", "t": "how many calories should I eat"}
+{"l": "calories_why", "t": "why is my target 2300"}
+{"l": "calories_why", "t": "whats my calorie goal"}
+{"l": "calories_why", "t": "why so few calories"}
+{"l": "calories_why", "t": "how did you come up with 1900 kcal"}
+{"l": "calories_why", "t": "is 2800 calories really right for me"}
+{"l": "calories_why", "t": "explain my calorie number"}
+{"l": "calories_why", "t": "daily calories?"}
+{"l": "calories_why", "t": "how much should i be eating to lose fat"}
+{"l": "calories_why", "t": "why do i have to eat this much"}
+{"l": "calories_why", "t": "what calorie intake do i need to bulk"}
+{"l": "calories_why", "t": "where does that kcal figure come from"}
+{"l": "calories_why", "t": "my target seems high, how was it worked out"}
+{"l": "calories_why", "t": "calories per day for my goal pls"}
+{"l": "calories_why", "t": "should i be on 2000"}
+{"l": "calories_why", "t": "why not 1500 calories"}
+{"l": "calories_why", "t": "how many cals do i need to maintain"}
+{"l": "calories_why", "t": "whats the logic behind my calories"}
+{"l": "calories_why", "t": "did my calorie goal change? why is it that"}
+{"l": "calories_why", "t": "how much energy should i take in daily"}
+{"l": "calories_why", "t": "why does it say 2450"}
+{"l": "calories_why", "t": "im supposed to eat how many calories"}
+{"l": "calories_why", "t": "feels like too much food, why that number"}
+{"l": "calories_why", "t": "is my deficit big enough, what should the calories be"}
+{"l": "calories_why", "t": "calculate my calories"}
+{"l": "calories_why", "t": "on what basis did you set my intake"}
+{"l": "calories_why", "t": "tell me the right amount of calories for me"}
+{"l": "calories_why", "t": "2100 sounds random, reason?"}
+{"l": "calories_why", "t": "wat shud my cals be"}
+{"l": "calories_why", "t": "how low can my calories go and where should they sit"}
+{"l": "water_need", "t": "how much water should I drink"}
+{"l": "water_need", "t": "whats my water target"}
+{"l": "water_need", "t": "how many litres a day do i need"}
+{"l": "water_need", "t": "is 2 liters enough to aim for"}
+{"l": "water_need", "t": "water goal?"}
+{"l": "water_need", "t": "how much should i be hydrating"}
+{"l": "water_need", "t": "how many glasses of water do i need"}
+{"l": "water_need", "t": "recommended water intake for me"}
+{"l": "water_need", "t": "should i drink more water on training days, how much"}
+{"l": "water_need", "t": "how much water during a workout"}
+{"l": "water_need", "t": "whats the right amount of water for my weight"}
+{"l": "water_need", "t": "do i need 4 litres"}
+{"l": "water_need", "t": "how much h2o per day"}
+{"l": "water_need", "t": "water requirement pls"}
+{"l": "water_need", "t": "when its hot how much should i drink"}
+{"l": "water_need", "t": "can you tell me how much water is ideal"}
+{"l": "water_need", "t": "wats a good water amount daily"}
+{"l": "water_need", "t": "how many ml should i be getting"}
+{"l": "water_need", "t": "is there a number for water i should hit"}
+{"l": "water_need", "t": "how much to sip between sets"}
+{"l": "water_need", "t": "should i be chugging 3L"}
+{"l": "water_need", "t": "whats enough water while on creatine"}
+{"l": "water_need", "t": "hydration needs?"}
+{"l": "water_need", "t": "how much fluid do i need each day"}
+{"l": "water_need", "t": "how much water before the gym"}
+{"l": "water_need", "t": "for fat loss how much water is recommended"}
+{"l": "water_need", "t": "daily water, what should it be"}
+{"l": "water_need", "t": "do i really need 8 glasses"}
+{"l": "water_need", "t": "what amount of water would you set for me"}
+{"l": "water_need", "t": "how thirsty is too thirsty, how much should i drink really"}
+{"l": "short_time", "t": "I have little time today"}
+{"l": "short_time", "t": "only 20 minutes today"}
+{"l": "short_time", "t": "im in a rush, can we squeeze the session"}
+{"l": "short_time", "t": "got half an hour max"}
+{"l": "short_time", "t": "what can i do in 15 min"}
+{"l": "short_time", "t": "running late, trim todays workout"}
+{"l": "short_time", "t": "today has to be quick"}
+{"l": "short_time", "t": "i only have 25 mins before work"}
+{"l": "short_time", "t": "short on time tonight"}
+{"l": "short_time", "t": "need to be out of the gym in 40"}
+{"l": "short_time", "t": "express version for today pls"}
+{"l": "short_time", "t": "my lunch break is all i've got today"}
+{"l": "short_time", "t": "busy day, barely any time to train"}
+{"l": "short_time", "t": "gym closes in 30 minutes and i just got here"}
+{"l": "short_time", "t": "no time today, what are the must do lifts"}
+{"l": "short_time", "t": "cant do the full hour today"}
+{"l": "short_time", "t": "kids pickup at 5, i have 35 minutes"}
+{"l": "short_time", "t": "whats the bare minimum today, clock is tight"}
+{"l": "short_time", "t": "quick one today"}
+{"l": "short_time", "t": "crunched for time rn"}
+{"l": "short_time", "t": "30 min only, make it count"}
+{"l": "short_time", "t": "meeting ran over so today's window is tiny"}
+{"l": "short_time", "t": "can you compress today's session"}
+{"l": "short_time", "t": "only got time for a couple exercises this evening"}
+{"l": "short_time", "t": "im squeezed today"}
+{"l": "short_time", "t": "10 minutes is literally all i have"}
+{"l": "short_time", "t": "today i gotta be fast"}
+{"l": "short_time", "t": "schedule is packed today, fit something small in"}
+{"l": "short_time", "t": "need a speed run of todays workout"}
+{"l": "short_time", "t": "less than an hour today, like 20 mins"}
+{"l": "kit_today", "t": "I only have dumbbells today"}
+{"l": "kit_today", "t": "training at home tonight"}
+{"l": "kit_today", "t": "im at a hotel gym today"}
+{"l": "kit_today", "t": "no barbell available today"}
+{"l": "kit_today", "t": "just have resistance bands with me today"}
+{"l": "kit_today", "t": "working out in my living room this evening"}
+{"l": "kit_today", "t": "the hotel only has a treadmill and some light dumbbells"}
+{"l": "kit_today", "t": "all i got today is a pullup bar"}
+{"l": "kit_today", "t": "bodyweight only today"}
+{"l": "kit_today", "t": "my gym's squat racks are gone today, only machines"}
+{"l": "kit_today", "t": "at my parents house, one kettlebell"}
+{"l": "kit_today", "t": "home session today, what can i do with 10kg dumbbells"}
+{"l": "kit_today", "t": "today i've no equipment at all"}
+{"l": "kit_today", "t": "only cables are free today"}
+{"l": "kit_today", "t": "garage workout today, bench and bar but no rack"}
+{"l": "kit_today", "t": "power cut at the gym so im doing it at home"}
+{"l": "kit_today", "t": "can we do todays workout with just bands"}
+{"l": "kit_today", "t": "park workout today, there's only bars"}
+{"l": "kit_today", "t": "small apartment gym today, smith machine only"}
+{"l": "kit_today", "t": "stuck at home rn, adapt the session"}
+{"l": "kit_today", "t": "they're renovating, only the dumbbell area is open today"}
+{"l": "kit_today", "t": "i have a bench and two dumbbells and thats it"}
+{"l": "kit_today", "t": "no machines where i am today"}
+{"l": "kit_today", "t": "today its just me and a mat"}
+{"l": "kit_today", "t": "hotel room, zero kit"}
+{"l": "kit_today", "t": "only got one heavy kettlebell today"}
+{"l": "kit_today", "t": "using my building's tiny gym today"}
+{"l": "kit_today", "t": "home today, no weights"}
+{"l": "kit_today", "t": "limited gear today, just ez bar and plates"}
+{"l": "kit_today", "t": "tonight i can only train with what's in my bedroom"}
+{"l": "missed", "t": "I missed a workout, what now"}
+{"l": "missed", "t": "skipped leg day yesterday"}
+{"l": "missed", "t": "didnt make it to the gym on monday"}
+{"l": "missed", "t": "i missed two sessions this week"}
+{"l": "missed", "t": "should i double up since i skipped yesterday"}
+{"l": "missed", "t": "couldnt train tuesday, do i make it up"}
+{"l": "missed", "t": "i bailed on my last workout"}
+{"l": "missed", "t": "haven't gone in a week, where do i pick up"}
+{"l": "missed", "t": "missed my session because of work, now what"}
+{"l": "missed", "t": "oops skipped the gym"}
+{"l": "missed", "t": "do i just carry on or redo the day i missed"}
+{"l": "missed", "t": "slept through my morning workout"}
+{"l": "missed", "t": "i blew off friday's training"}
+{"l": "missed", "t": "life got in the way and i didnt train, how do we catch up"}
+{"l": "missed", "t": "so i never did push day"}
+{"l": "missed", "t": "missd my workout"}
+{"l": "missed", "t": "two weeks off, what now"}
+{"l": "missed", "t": "yesterdays session didnt happen"}
+{"l": "missed", "t": "if i skipped wednesday do i do it today or skip it"}
+{"l": "missed", "t": "fell behind on my program"}
+{"l": "missed", "t": "i was supposed to train yesterday but didn't"}
+{"l": "missed", "t": "had to skip back day, how do i fix the week"}
+{"l": "missed", "t": "didnt get round to it last night"}
+{"l": "missed", "t": "been away from the gym for 10 days, restart or continue?"}
+{"l": "missed", "t": "i keep missing thursdays, what do i do about the one i just lost"}
+{"l": "missed", "t": "gym was shut so i lost a session"}
+{"l": "missed", "t": "can i make up a missed workout on sunday"}
+{"l": "missed", "t": "i ghosted the gym this week"}
+{"l": "missed", "t": "no training since last saturday, advice"}
+{"l": "missed", "t": "forgot to go. now what"}
+{"l": "sore", "t": "im so sore, should i train"}
+{"l": "sore", "t": "legs still killing me from monday, train or rest"}
+{"l": "sore", "t": "im exhausted, is it ok to skip"}
+{"l": "sore", "t": "doms is brutal today"}
+{"l": "sore", "t": "can i work out if im still aching"}
+{"l": "sore", "t": "tired af, gym or bed"}
+{"l": "sore", "t": "my whole body is stiff from yesterday, do i go"}
+{"l": "sore", "t": "feeling drained, should i still lift"}
+{"l": "sore", "t": "i can barely walk after those squats, train today?"}
+{"l": "sore", "t": "chest still sore from 2 days ago, can i bench again"}
+{"l": "sore", "t": "wiped out after work, worth going?"}
+{"l": "sore", "t": "soreness hasnt gone away yet"}
+{"l": "sore", "t": "im knackered"}
+{"l": "sore", "t": "should i push through being tired"}
+{"l": "sore", "t": "muscles aching all over, rest day?"}
+{"l": "sore", "t": "so fatigued this week, do i keep going"}
+{"l": "sore", "t": "arms are toast, can i still do pull day"}
+{"l": "sore", "t": "my body feels heavy and tired today"}
+{"l": "sore", "t": "is it bad to train on sore muscles"}
+{"l": "sore", "t": "still recovering from last session i think"}
+{"l": "sore", "t": "sooo sleepy and sluggish, train anyway?"}
+{"l": "sore", "t": "glutes are on fire since yesterday"}
+{"l": "sore", "t": "i feel run down"}
+{"l": "sore", "t": "not fully recovered, what do you think"}
+{"l": "sore", "t": "energy is at zero but its gym day"}
+{"l": "sore", "t": "my lats are tender, ok to hit them"}
+{"l": "sore", "t": "worn out, can we skip"}
+{"l": "sore", "t": "is this much soreness normal, should i go"}
+{"l": "sore", "t": "feeling beat up today"}
+{"l": "sore", "t": "sore hamstrings + deadlifts today = ?"}
+{"l": "pain", "t": "my knee hurts when i squat"}
+{"l": "pain", "t": "shoulder pain on bench"}
+{"l": "pain", "t": "i tweaked my lower back"}
+{"l": "pain", "t": "sharp twinge in my elbow during curls"}
+{"l": "pain", "t": "wrist hurts when pressing"}
+{"l": "pain", "t": "something's wrong with my hip, it aches when i lunge"}
+{"l": "pain", "t": "my neck is hurting since shrugs"}
+{"l": "pain", "t": "left knee has been painful all week"}
+{"l": "pain", "t": "ankle hurts, can i still do legs"}
+{"l": "pain", "t": "pain in my shoulder when i raise my arm"}
+{"l": "pain", "t": "i think i strained my hamstring"}
+{"l": "pain", "t": "lower back hurts after deadlifts"}
+{"l": "pain", "t": "it hurts to do dips"}
+{"l": "pain", "t": "my elbows are aching in a bad way, like the joint"}
+{"l": "pain", "t": "felt a pull in my groin"}
+{"l": "pain", "t": "front of my shin hurts when i run"}
+{"l": "pain", "t": "knee clicks and it hurts"}
+{"l": "pain", "t": "hurt my wrist yesterday"}
+{"l": "pain", "t": "pinching feeling in the shoulder on overhead press"}
+{"l": "pain", "t": "i've got a sore joint in my thumb that hurts to grip"}
+{"l": "pain", "t": "my back is killing me when i bend over"}
+{"l": "pain", "t": "calf pain, feels like a strain"}
+{"l": "pain", "t": "rotator cuff is acting up"}
+{"l": "pain", "t": "there's a stabbing pain under my kneecap on leg extensions"}
+{"l": "pain", "t": "upper back spasm, ouch"}
+{"l": "pain", "t": "my achilles is painful"}
+{"l": "pain", "t": "hurts when i rotate my shoulder"}
+{"l": "pain", "t": "forearm splints or something, its painful to hold the bar"}
+{"l": "pain", "t": "bicep tendon hurting on chin ups"}
+{"l": "pain", "t": "i injured my foot a bit"}
+{"l": "bad_sleep_train", "t": "I slept badly, should I train"}
+{"l": "bad_sleep_train", "t": "got 3 hours of sleep, gym or no"}
+{"l": "bad_sleep_train", "t": "barely slept last night, still lift?"}
+{"l": "bad_sleep_train", "t": "rough night, do i skip"}
+{"l": "bad_sleep_train", "t": "baby kept me up, should i still work out"}
+{"l": "bad_sleep_train", "t": "insomnia again, is training a good idea today"}
+{"l": "bad_sleep_train", "t": "is it safe to squat heavy on 4 hours sleep"}
+{"l": "bad_sleep_train", "t": "pulled an all nighter, can i train"}
+{"l": "bad_sleep_train", "t": "slept like garbage, what about the session"}
+{"l": "bad_sleep_train", "t": "woke up at 3am and never got back to sleep, go to gym?"}
+{"l": "bad_sleep_train", "t": "running on no sleep"}
+{"l": "bad_sleep_train", "t": "terrible sleep, lighten today or go normal"}
+{"l": "bad_sleep_train", "t": "only slept a few hours, does todays workout stay"}
+{"l": "bad_sleep_train", "t": "i tossed and turned all night, train or rest up"}
+{"l": "bad_sleep_train", "t": "bad night = no gym?"}
+{"l": "bad_sleep_train", "t": "didnt sleep well, should i still deadlift"}
+{"l": "bad_sleep_train", "t": "night shift wrecked my sleep, do i train before bed"}
+{"l": "bad_sleep_train", "t": "slept 5h, worth going"}
+{"l": "bad_sleep_train", "t": "kept waking up all night, how should i handle the workout"}
+{"l": "bad_sleep_train", "t": "zero sleep, leg day. yes or no"}
+{"l": "bad_sleep_train", "t": "my sleep was awful last night and i'm supposed to train"}
+{"l": "bad_sleep_train", "t": "jet lag had me awake till dawn, do i still go lift"}
+{"l": "bad_sleep_train", "t": "slpt terribly shud i train"}
+{"l": "bad_sleep_train", "t": "after a night like that should i even bother with the gym"}
+{"l": "bad_sleep_train", "t": "up late studying, 4 hrs in bed, train today?"}
+{"l": "bad_sleep_train", "t": "poor sleep, skip or scale back"}
+{"l": "bad_sleep_train", "t": "if i only got two hours should i lift"}
+{"l": "bad_sleep_train", "t": "neighbours were loud all night, am i ok to work out"}
+{"l": "bad_sleep_train", "t": "didnt get much shut eye, still on for today?"}
+{"l": "bad_sleep_train", "t": "sleepless night, what do i do about training"}
+{"l": "low_mood", "t": "having a bad day"}
+{"l": "low_mood", "t": "no motivation at all today"}
+{"l": "low_mood", "t": "i feel like quitting"}
+{"l": "low_mood", "t": "cant be bothered to train"}
+{"l": "low_mood", "t": "whats even the point anymore"}
+{"l": "low_mood", "t": "i just dont want to go today"}
+{"l": "low_mood", "t": "feeling really unmotivated lately"}
+{"l": "low_mood", "t": "today was awful and the gym is the last thing i want"}
+{"l": "low_mood", "t": "i'm so close to giving up on this"}
+{"l": "low_mood", "t": "lost my spark for working out"}
+{"l": "low_mood", "t": "need a pep talk"}
+{"l": "low_mood", "t": "im discouraged, nothing seems to change and i want to stop"}
+{"l": "low_mood", "t": "ugh not feeling it"}
+{"l": "low_mood", "t": "work crushed my mood"}
+{"l": "low_mood", "t": "i keep making excuses, help me get off the couch"}
+{"l": "low_mood", "t": "motivation is gone"}
+{"l": "low_mood", "t": "why should i bother"}
+{"l": "low_mood", "t": "im fed up with the whole fitness thing"}
+{"l": "low_mood", "t": "feeling flat and lazy and kinda down about it"}
+{"l": "low_mood", "t": "bad mood, cant face the weights"}
+{"l": "low_mood", "t": "i used to love this and now it feels like a chore"}
+{"l": "low_mood", "t": "thinking about cancelling my membership"}
+{"l": "low_mood", "t": "everything went wrong today"}
+{"l": "low_mood", "t": "meh. dont wanna"}
+{"l": "low_mood", "t": "push me, i'm about to skip for no reason"}
+{"l": "low_mood", "t": "feeling defeated"}
+{"l": "low_mood", "t": "im over it"}
+{"l": "low_mood", "t": "struggling to care today"}
+{"l": "low_mood", "t": "i suck at sticking with things, maybe i should stop"}
+{"l": "low_mood", "t": "cheer me up so i actually go"}
+{"l": "overate", "t": "I overate, what now"}
+{"l": "overate", "t": "blew my diet last night"}
+{"l": "overate", "t": "i ate a whole pizza"}
+{"l": "overate", "t": "way over my calories today"}
+{"l": "overate", "t": "had a massive cheat day"}
+{"l": "overate", "t": "binged on sweets, how bad is it"}
+{"l": "overate", "t": "i pigged out at a wedding"}
+{"l": "overate", "t": "went crazy at the buffet"}
+{"l": "overate", "t": "should i starve tomorrow after all that food"}
+{"l": "overate", "t": "ruined my cut with 3 burgers"}
+{"l": "overate", "t": "ate too much"}
+{"l": "overate", "t": "i ate like 4000 calories yesterday oops"}
+{"l": "overate", "t": "dessert got the better of me, now what"}
+{"l": "overate", "t": "do i need extra cardio to burn off last night's dinner"}
+{"l": "overate", "t": "fell off the wagon this weekend with food"}
+{"l": "overate", "t": "i stuffed myself"}
+{"l": "overate", "t": "overdid it on the biryani"}
+{"l": "overate", "t": "couldnt stop eating chips, am i screwed"}
+{"l": "overate", "t": "went way past my limit"}
+{"l": "overate", "t": "holiday food happened, how do i recover"}
+{"l": "overate", "t": "ate the entire tub of ice cream"}
+{"l": "overate", "t": "my diet went out the window at the party"}
+{"l": "overate", "t": "i messed up and snacked all evening"}
+{"l": "overate", "t": "too much food today, do i skip breakfast tmrw"}
+{"l": "overate", "t": "i went overboard"}
+{"l": "overate", "t": "had seconds and thirds, feel guilty"}
+{"l": "overate", "t": "oops 1000 over"}
+{"l": "overate", "t": "does one huge meal undo my whole week, cause i just had one"}
+{"l": "overate", "t": "family bbq got out of hand"}
+{"l": "overate", "t": "i over ate again"}
+{"l": "ex_swap", "t": "swap an exercise"}
+{"l": "ex_swap", "t": "can i replace squats with something else"}
+{"l": "ex_swap", "t": "switch bench press for dumbbell press"}
+{"l": "ex_swap", "t": "the leg press is always taken, give me another"}
+{"l": "ex_swap", "t": "i hate lunges, what can i do instead"}
+{"l": "ex_swap", "t": "change barbell rows to cable rows"}
+{"l": "ex_swap", "t": "alternative for deadlift in my plan"}
+{"l": "ex_swap", "t": "swap out the skull crushers"}
+{"l": "ex_swap", "t": "could we do hack squat in place of back squat"}
+{"l": "ex_swap", "t": "dips dont work for me, pick a different one"}
+{"l": "ex_swap", "t": "replace lat pulldown"}
+{"l": "ex_swap", "t": "i wanna trade leg curls for nordic curls"}
+{"l": "ex_swap", "t": "something other than burpees please"}
+{"l": "ex_swap", "t": "can you sub the upright rows"}
+{"l": "ex_swap", "t": "exchange incline bench with the machine version"}
+{"l": "ex_swap", "t": "instead of pullups can i have pulldowns in the program"}
+{"l": "ex_swap", "t": "gimme a different tricep move for the one in today's list"}
+{"l": "ex_swap", "t": "that hip thrust, switch it"}
+{"l": "ex_swap", "t": "my gym has no pec deck so need a stand in"}
+{"l": "ex_swap", "t": "not a fan of preacher curls, other option?"}
+{"l": "ex_swap", "t": "can we change ohp to seated dumbbell press"}
+{"l": "ex_swap", "t": "substitute for good mornings"}
+{"l": "ex_swap", "t": "swap face pulls w reverse flys"}
+{"l": "ex_swap", "t": "i'd rather do front squats than back squats"}
+{"l": "ex_swap", "t": "can you switch that second exercise on push day"}
+{"l": "ex_swap", "t": "bored of flat bench, rotate it for something new"}
+{"l": "ex_swap", "t": "repalce the plank with ab wheel"}
+{"l": "ex_swap", "t": "use a different machine for calves instead of the standing one"}
+{"l": "ex_swap", "t": "change this movement"}
+{"l": "ex_swap", "t": "trade t bar row for chest supported row"}
+{"l": "ex_remove", "t": "remove an exercise"}
+{"l": "ex_remove", "t": "take out the lunges"}
+{"l": "ex_remove", "t": "delete burpees from my plan"}
+{"l": "ex_remove", "t": "drop the shrugs"}
+{"l": "ex_remove", "t": "i dont want planks in there anymore"}
+{"l": "ex_remove", "t": "get rid of leg extensions"}
+{"l": "ex_remove", "t": "cut the last exercise on pull day"}
+{"l": "ex_remove", "t": "remove deadlifts please, no replacement"}
+{"l": "ex_remove", "t": "can you skip calf raises permanently"}
+{"l": "ex_remove", "t": "lose the wrist curls"}
+{"l": "ex_remove", "t": "scratch face pulls off the list"}
+{"l": "ex_remove", "t": "no more upright rows in my program"}
+{"l": "ex_remove", "t": "one less exercise on monday, kill the flyes"}
+{"l": "ex_remove", "t": "erase the side bends"}
+{"l": "ex_remove", "t": "take the dips out, dont put anything back"}
+{"l": "ex_remove", "t": "i want the crunches gone"}
+{"l": "ex_remove", "t": "pull hip abductions from leg day"}
+{"l": "ex_remove", "t": "just axe the preacher curl"}
+{"l": "ex_remove", "t": "remov the russian twists"}
+{"l": "ex_remove", "t": "leave out kickbacks from now on"}
+{"l": "ex_remove", "t": "exclude box jumps from my routine"}
+{"l": "ex_remove", "t": "strike the good mornings"}
+{"l": "ex_remove", "t": "two curls is too many, delete one"}
+{"l": "ex_remove", "t": "ditch the pec deck from chest day"}
+{"l": "ex_remove", "t": "can the cable crossover be removed"}
+{"l": "ex_remove", "t": "i'd like the sled push off my plan"}
+{"l": "ex_remove", "t": "bin the step ups"}
+{"l": "ex_remove", "t": "withdraw overhead extensions from thursday"}
+{"l": "ex_remove", "t": "no need for ab circuit, take it off"}
+{"l": "ex_remove", "t": "trim friday by removing reverse lunges"}
+{"l": "ex_add", "t": "add an exercise"}
+{"l": "ex_add", "t": "can you add face pulls"}
+{"l": "ex_add", "t": "put some calf raises in leg day"}
+{"l": "ex_add", "t": "i want hip thrusts in my plan"}
+{"l": "ex_add", "t": "throw in a few curls on pull day"}
+{"l": "ex_add", "t": "include pullups somewhere"}
+{"l": "ex_add", "t": "add more ab work, like a hanging leg raise"}
+{"l": "ex_add", "t": "tack lateral raises onto monday"}
+{"l": "ex_add", "t": "could we slot in deadlifts"}
+{"l": "ex_add", "t": "i'd like an extra chest move, add incline flyes"}
+{"l": "ex_add", "t": "stick planks at the end of my sessions"}
+{"l": "ex_add", "t": "ad shrugs pls"}
+{"l": "ex_add", "t": "one more tricep exercise in push day"}
+{"l": "ex_add", "t": "squeeze in farmer carries"}
+{"l": "ex_add", "t": "bring dips into the program"}
+{"l": "ex_add", "t": "append some neck work to friday"}
+{"l": "ex_add", "t": "can i get rdls added"}
+{"l": "ex_add", "t": "my plan is missing lunges, put them in"}
+{"l": "ex_add", "t": "i want to start doing box jumps, add them"}
+{"l": "ex_add", "t": "toss a forearm thing in there"}
+{"l": "ex_add", "t": "add another back movement on wednesday"}
+{"l": "ex_add", "t": "insert leg curls after squats"}
+{"l": "ex_add", "t": "plus one exercise for rear delts in the plan please"}
+{"l": "ex_add", "t": "could you include hammer curls"}
+{"l": "ex_add", "t": "extra glute exercise on leg day pls"}
+{"l": "ex_add", "t": "i want cable crunches as part of the routine"}
+{"l": "ex_add", "t": "add a finisher like kettlebell swings"}
+{"l": "ex_add", "t": "let me have bench on saturday too, add it there"}
+{"l": "ex_add", "t": "pop some back extensions into today"}
+{"l": "ex_add", "t": "chuck in goblet squats"}
+{"l": "ex_how", "t": "how do i do a romanian deadlift"}
+{"l": "ex_how", "t": "squat form tips"}
+{"l": "ex_how", "t": "whats the right way to bench press"}
+{"l": "ex_how", "t": "how to do a pullup properly"}
+{"l": "ex_how", "t": "explain the hip thrust to me"}
+{"l": "ex_how", "t": "where should my elbows go on ohp"}
+{"l": "ex_how", "t": "am i supposed to arch my back on bench"}
+{"l": "ex_how", "t": "how low should i go in a squat"}
+{"l": "ex_how", "t": "never done face pulls, walk me through it"}
+{"l": "ex_how", "t": "technique for barbell row?"}
+{"l": "ex_how", "t": "how 2 do lunges"}
+{"l": "ex_how", "t": "what grip for lat pulldown"}
+{"l": "ex_how", "t": "show me how to perform a bulgarian split squat"}
+{"l": "ex_how", "t": "cues for deadlift pls"}
+{"l": "ex_how", "t": "my curls feel weird, whats proper form"}
+{"l": "ex_how", "t": "how do you brace on heavy lifts"}
+{"l": "ex_how", "t": "what muscles should i feel on a good morning and how to move"}
+{"l": "ex_how", "t": "breathing during bench, how"}
+{"l": "ex_how", "t": "should my knees pass my toes on leg press"}
+{"l": "ex_how", "t": "demo for cable flyes"}
+{"l": "ex_how", "t": "dont know how to use the hack squat machine"}
+{"l": "ex_how", "t": "is there a correct way to do lateral raises"}
+{"l": "ex_how", "t": "steps for doing a goblet squat"}
+{"l": "ex_how", "t": "how far back do i lean on rows"}
+{"l": "ex_how", "t": "teach me kettlebell swings"}
+{"l": "ex_how", "t": "whats a dead bug and how is it done"}
+{"l": "ex_how", "t": "how to stop my hips rising first when i pull from the floor"}
+{"l": "ex_how", "t": "feet placement on sumo deadlift?"}
+{"l": "ex_how", "t": "proper dip form"}
+{"l": "ex_how", "t": "im doing skull crushers wrong i think, how should they look"}
+{"l": "ex_suggest", "t": "good exercises for glutes"}
+{"l": "ex_suggest", "t": "what works the chest well"}
+{"l": "ex_suggest", "t": "best moves for bigger arms"}
+{"l": "ex_suggest", "t": "suggest something for lower back strength"}
+{"l": "ex_suggest", "t": "how can i hit my rear delts"}
+{"l": "ex_suggest", "t": "exercises for abs?"}
+{"l": "ex_suggest", "t": "what should i do for wider lats"}
+{"l": "ex_suggest", "t": "give me a few hamstring exercises"}
+{"l": "ex_suggest", "t": "whats good for calves"}
+{"l": "ex_suggest", "t": "i want bigger shoulders, which exercises"}
+{"l": "ex_suggest", "t": "name some tricep builders"}
+{"l": "ex_suggest", "t": "wat are good bicep movements"}
+{"l": "ex_suggest", "t": "options for training quads"}
+{"l": "ex_suggest", "t": "which lifts target upper chest"}
+{"l": "ex_suggest", "t": "recommend forearm work"}
+{"l": "ex_suggest", "t": "ideas for core training"}
+{"l": "ex_suggest", "t": "something for my inner thighs"}
+{"l": "ex_suggest", "t": "top back exercises pls"}
+{"l": "ex_suggest", "t": "what can grow my traps"}
+{"l": "ex_suggest", "t": "grip strength moves?"}
+{"l": "ex_suggest", "t": "list a couple of glute medius exercises"}
+{"l": "ex_suggest", "t": "which movements are great for legs overall"}
+{"l": "ex_suggest", "t": "looking for neck strengthening stuff"}
+{"l": "ex_suggest", "t": "exercises to fill out the upper back"}
+{"l": "ex_suggest", "t": "whats the king of chest builders and a few runners up"}
+{"l": "ex_suggest", "t": "ways to train obliques"}
+{"l": "ex_suggest", "t": "my arms are tiny, what would work them"}
+{"l": "ex_suggest", "t": "good stuff for side delts"}
+{"l": "ex_suggest", "t": "any exercise ideas for hip flexors"}
+{"l": "ex_suggest", "t": "what hits the serratus"}
+{"l": "change_days", "t": "i want to train 4 days a week"}
+{"l": "change_days", "t": "can we drop to 3 sessions"}
+{"l": "change_days", "t": "change my training days to mon wed fri"}
+{"l": "change_days", "t": "add a fifth day"}
+{"l": "change_days", "t": "i can only do two days a week now"}
+{"l": "change_days", "t": "switch my gym days to weekends"}
+{"l": "change_days", "t": "from now on i cant train on tuesdays ever"}
+{"l": "change_days", "t": "i want to go more often, 6 days"}
+{"l": "change_days", "t": "make it 3x a week"}
+{"l": "change_days", "t": "my new work rota means sunday, tuesday, thursday"}
+{"l": "change_days", "t": "reduce my weekly sessions"}
+{"l": "change_days", "t": "could i train every other day instead"}
+{"l": "change_days", "t": "update which days i lift"}
+{"l": "change_days", "t": "i'm free saturday now, make it a regular training day"}
+{"l": "change_days", "t": "less days at the gym please"}
+{"l": "change_days", "t": "5 day split instead of 4"}
+{"l": "change_days", "t": "move my permanent schedule to tue thu sat"}
+{"l": "change_days", "t": "only weekdays going forward"}
+{"l": "change_days", "t": "i want fridays off every week"}
+{"l": "change_days", "t": "bump me up to four workouts weekly"}
+{"l": "change_days", "t": "cant do 5 days anymore"}
+{"l": "change_days", "t": "new semester, my available days are different now"}
+{"l": "change_days", "t": "train twice a week from here on"}
+{"l": "change_days", "t": "set my rest days to wednesday and sunday"}
+{"l": "change_days", "t": "go from 3 to 4 days"}
+{"l": "change_days", "t": "i wanna add saturdays"}
+{"l": "change_days", "t": "no more monday sessions, pick another regular day"}
+{"l": "change_days", "t": "how about five times a week from next week"}
+{"l": "change_days", "t": "chnage my days"}
+{"l": "change_days", "t": "id like fewer training days"}
+{"l": "move_day", "t": "move leg day to thursday"}
+{"l": "move_day", "t": "can i do today's workout tomorrow"}
+{"l": "move_day", "t": "push my session back a day"}
+{"l": "move_day", "t": "shift monday's workout to wednesday this week"}
+{"l": "move_day", "t": "reschedule friday"}
+{"l": "move_day", "t": "i cant make it today, put it on saturday"}
+{"l": "move_day", "t": "swap this week's back day to sunday"}
+{"l": "move_day", "t": "can we bring tomorrows session forward to today"}
+{"l": "move_day", "t": "move push day"}
+{"l": "move_day", "t": "postpone todays workout"}
+{"l": "move_day", "t": "do thursdays session on friday just this once"}
+{"l": "move_day", "t": "bump tonight's training to tmrw"}
+{"l": "move_day", "t": "i have a dentist on tuesday, slide that workout over"}
+{"l": "move_day", "t": "could legs be later in the week"}
+{"l": "move_day", "t": "delay it by one day"}
+{"l": "move_day", "t": "put wednesdays lifts on thursday pls"}
+{"l": "move_day", "t": "mvoe my workout to saturday"}
+{"l": "move_day", "t": "this one session needs to happen sunday instead"}
+{"l": "move_day", "t": "can i pull friday's workout earlier to wednesday"}
+{"l": "move_day", "t": "change todays date for the workout, ill do it monday"}
+{"l": "move_day", "t": "not today, roll it to tomorrow"}
+{"l": "move_day", "t": "reschedule chest day for this evening from yesterday"}
+{"l": "move_day", "t": "exam on monday so shift that day"}
+{"l": "move_day", "t": "let me do pull day two days from now"}
+{"l": "move_day", "t": "move it to the weekend"}
+{"l": "move_day", "t": "can tomorrows leg day go on friday"}
+{"l": "move_day", "t": "drag the missed tuesday session to thursday on the calendar"}
+{"l": "move_day", "t": "flip today and tomorrow, i'll rest now and train then"}
+{"l": "move_day", "t": "i'll train a day late this week, move it"}
+{"l": "move_day", "t": "put saturday's workout on sunday instead"}
+{"l": "shorter", "t": "make workouts shorter"}
+{"l": "shorter", "t": "my sessions take too long, trim them"}
+{"l": "shorter", "t": "can every workout be under 45 minutes"}
+{"l": "shorter", "t": "i dont want to spend 90 mins in the gym anymore"}
+{"l": "shorter", "t": "cut down the length of my sessions"}
+{"l": "shorter", "t": "shorter workouts from now on pls"}
+{"l": "shorter", "t": "these routines drag on forever"}
+{"l": "shorter", "t": "fewer sets so im out quicker every time"}
+{"l": "shorter", "t": "i want a 30 minute version of my plan permanently"}
+{"l": "shorter", "t": "the whole program is too time consuming"}
+{"l": "shorter", "t": "can we tighten up all the sessions"}
+{"l": "shorter", "t": "workouts are way too long"}
+{"l": "shorter", "t": "reduce how long each day takes"}
+{"l": "shorter", "t": "in general i need to be done in 40 min"}
+{"l": "shorter", "t": "make my training days more compact"}
+{"l": "shorter", "t": "too many exercises per session, it takes ages"}
+{"l": "shorter", "t": "shrink the workouts"}
+{"l": "shorter", "t": "i want to get in and out faster going forward"}
+{"l": "shorter", "t": "can sessions be capped at an hour"}
+{"l": "shorter", "t": "my workouts keep running to 2 hours, fix the plan"}
+{"l": "shorter", "t": "less time per gym visit please"}
+{"l": "shorter", "t": "shoter sessions"}
+{"l": "shorter", "t": "could you slim every workout down"}
+{"l": "shorter", "t": "i find the length too much, not the difficulty"}
+{"l": "shorter", "t": "streamline my routine so it takes less time"}
+{"l": "shorter", "t": "going forward 35 mins is my limit per workout"}
+{"l": "shorter", "t": "can the daily sessions be briefer"}
+{"l": "shorter", "t": "the plan eats my whole evening every time"}
+{"l": "shorter", "t": "lets make each session quick"}
+{"l": "shorter", "t": "half the duration would be great, for all of them"}
+{"l": "harder", "t": "its too easy"}
+{"l": "harder", "t": "make it harder"}
+{"l": "harder", "t": "im breezing through these workouts"}
+{"l": "harder", "t": "i need more of a challenge"}
+{"l": "harder", "t": "not feeling any burn, step it up"}
+{"l": "harder", "t": "the program is light work now"}
+{"l": "harder", "t": "can we increase the intensity"}
+{"l": "harder", "t": "i finish every set with loads in the tank"}
+{"l": "harder", "t": "add more volume, this is not enough"}
+{"l": "harder", "t": "im never sore or tired after, push me more"}
+{"l": "harder", "t": "level up my plan"}
+{"l": "harder", "t": "these sessions are a joke, beef them up"}
+{"l": "harder", "t": "i want tougher training"}
+{"l": "harder", "t": "could do way more reps than it asks, adjust"}
+{"l": "harder", "t": "too chill lately"}
+{"l": "harder", "t": "crank it up"}
+{"l": "harder", "t": "this is beginner stuff, give me something heavier"}
+{"l": "harder", "t": "ramp up the difficulty"}
+{"l": "harder", "t": "my workouts dont challenge me anymore"}
+{"l": "harder", "t": "ez. next level pls"}
+{"l": "harder", "t": "i can handle more sets"}
+{"l": "harder", "t": "feels like a warm up, the whole thing"}
+{"l": "harder", "t": "harder sessions from now on"}
+{"l": "harder", "t": "the plan is under-working me"}
+{"l": "harder", "t": "i barely break a sweat"}
+{"l": "harder", "t": "turn the dial up"}
+{"l": "harder", "t": "i got stronger and now its not demanding enough"}
+{"l": "harder", "t": "make my training more intense"}
+{"l": "harder", "t": "boring and easy, raise the bar"}
+{"l": "harder", "t": "id like to suffer a bit more lol, increase it"}
+{"l": "easier", "t": "its too hard"}
+{"l": "easier", "t": "make it easier"}
+{"l": "easier", "t": "i cant finish the sets"}
+{"l": "easier", "t": "the workouts are wrecking me every time, tone them down"}
+{"l": "easier", "t": "can you lower the intensity"}
+{"l": "easier", "t": "this plan is too much for me"}
+{"l": "easier", "t": "i'm failing halfway through every session"}
+{"l": "easier", "t": "dial it back a bit"}
+{"l": "easier", "t": "less sets please, i cant keep up"}
+{"l": "easier", "t": "the program is brutal, soften it"}
+{"l": "easier", "t": "too difficult for a beginner like me"}
+{"l": "easier", "t": "i need something gentler"}
+{"l": "easier", "t": "reduce the difficulty"}
+{"l": "easier", "t": "i dread these because they're so tough"}
+{"l": "easier", "t": "can we scale down the volume in general"}
+{"l": "easier", "t": "it's overwhelming, simplify and lighten"}
+{"l": "easier", "t": "the reps are impossible"}
+{"l": "easier", "t": "ease up on me"}
+{"l": "easier", "t": "go easier on the plan pls"}
+{"l": "easier", "t": "im way out of my depth with these workouts"}
+{"l": "easier", "t": "tooo hard"}
+{"l": "easier", "t": "i cant hit any of the targets you set, make them lower"}
+{"l": "easier", "t": "these sessions are above my level"}
+{"l": "easier", "t": "could the routine be less demanding"}
+{"l": "easier", "t": "i struggle to recover from how hard each day is, tone it down"}
+{"l": "easier", "t": "lighter program from here please"}
+{"l": "easier", "t": "you're working me to death, ease off the plan"}
+{"l": "easier", "t": "i started too high, bring it down"}
+{"l": "easier", "t": "half of this i cant even do, make it manageable"}
+{"l": "easier", "t": "turn the dial down"}
+{"l": "deload", "t": "i want a deload week"}
+{"l": "deload", "t": "lets take a lighter week"}
+{"l": "deload", "t": "can next week be easy"}
+{"l": "deload", "t": "time for a deload?"}
+{"l": "deload", "t": "give me a recovery week"}
+{"l": "deload", "t": "i need a week of going light"}
+{"l": "deload", "t": "back off the weights for this week"}
+{"l": "deload", "t": "schedule a deload"}
+{"l": "deload", "t": "drop everything down just for 7 days"}
+{"l": "deload", "t": "i've been grinding for 8 weeks, need a breather week"}
+{"l": "deload", "t": "deload pls"}
+{"l": "deload", "t": "could i do an easy week before going hard again"}
+{"l": "deload", "t": "reduce volume this week only"}
+{"l": "deload", "t": "want to coast this week and let my joints recover"}
+{"l": "deload", "t": "start my deload monday"}
+{"l": "deload", "t": "a week at half weights"}
+{"l": "deload", "t": "my body wants a light week"}
+{"l": "deload", "t": "put me on a taper week"}
+{"l": "deload", "t": "delod week"}
+{"l": "deload", "t": "should this week be a deload, if so set it up"}
+{"l": "deload", "t": "chill week please, still training though"}
+{"l": "deload", "t": "lighten the next five sessions then resume normal"}
+{"l": "deload", "t": "i'm cooked from the last block, one soft week"}
+{"l": "deload", "t": "can we have an active recovery week"}
+{"l": "deload", "t": "ease this week, back to normal next"}
+{"l": "deload", "t": "cut the loads for one week"}
+{"l": "deload", "t": "exam week, keep me going but super light all week"}
+{"l": "deload", "t": "rest-ish week needed"}
+{"l": "deload", "t": "do a mini reset with lighter lifts for a week"}
+{"l": "deload", "t": "turn this week into a deload"}
+{"l": "goal_change", "t": "change my goal"}
+{"l": "goal_change", "t": "i want to cut now"}
+{"l": "goal_change", "t": "switch me to bulking"}
+{"l": "goal_change", "t": "my goal is muscle gain now not fat loss"}
+{"l": "goal_change", "t": "i'd rather focus on strength"}
+{"l": "goal_change", "t": "can we aim for maintenance"}
+{"l": "goal_change", "t": "i no longer want to lose weight, i wanna build"}
+{"l": "goal_change", "t": "update my target to fat loss"}
+{"l": "goal_change", "t": "time to stop bulking and lean out"}
+{"l": "goal_change", "t": "set my goal to recomp"}
+{"l": "goal_change", "t": "new objective: get stronger"}
+{"l": "goal_change", "t": "i've decided to gain weight"}
+{"l": "goal_change", "t": "change from cutting to maintaining"}
+{"l": "goal_change", "t": "now i just want to stay fit"}
+{"l": "goal_change", "t": "make the goal weight loss"}
+{"l": "goal_change", "t": "my priority changed, i care about size now"}
+{"l": "goal_change", "t": "chnage goal"}
+{"l": "goal_change", "t": "switch focus to endurance"}
+{"l": "goal_change", "t": "i hit my weight, lets move on to building muscle"}
+{"l": "goal_change", "t": "i wanna get shredded instead"}
+{"l": "goal_change", "t": "bulk phase starts today, change it"}
+{"l": "goal_change", "t": "forget strength, i want to drop fat"}
+{"l": "goal_change", "t": "can you set my aim to powerlifting"}
+{"l": "goal_change", "t": "goal update: tone up"}
+{"l": "goal_change", "t": "actually i want to lose 10kg now"}
+{"l": "goal_change", "t": "from fat loss to muscle building pls"}
+{"l": "goal_change", "t": "i changed my mind about what im training for"}
+{"l": "goal_change", "t": "reset my goal to general health"}
+{"l": "goal_change", "t": "lets do a mini cut from now"}
+{"l": "goal_change", "t": "my goal should be hypertrophy"}
+{"l": "new_plan", "t": "build me a new plan"}
+{"l": "new_plan", "t": "make a new program"}
+{"l": "new_plan", "t": "i want a fresh routine"}
+{"l": "new_plan", "t": "start over with a different plan"}
+{"l": "new_plan", "t": "can you design another split for me"}
+{"l": "new_plan", "t": "new workout plan pls"}
+{"l": "new_plan", "t": "regenerate my program"}
+{"l": "new_plan", "t": "i've done this plan for months, write me another"}
+{"l": "new_plan", "t": "create a ppl from scratch"}
+{"l": "new_plan", "t": "give me an upper lower program"}
+{"l": "new_plan", "t": "scrap the current plan and make a new one"}
+{"l": "new_plan", "t": "time for a new block"}
+{"l": "new_plan", "t": "rebuild my training"}
+{"l": "new_plan", "t": "could i have a whole new schedule of workouts"}
+{"l": "new_plan", "t": "nwe plan please"}
+{"l": "new_plan", "t": "i need a full body program"}
+{"l": "new_plan", "t": "draft a routine for me"}
+{"l": "new_plan", "t": "this one's stale, new one"}
+{"l": "new_plan", "t": "plan me the next 8 weeks from zero"}
+{"l": "new_plan", "t": "generate a program"}
+{"l": "new_plan", "t": "set me up with a new training cycle"}
+{"l": "new_plan", "t": "redo the entire plan"}
+{"l": "new_plan", "t": "would love a brand new split"}
+{"l": "new_plan", "t": "throw this program away and start fresh"}
+{"l": "new_plan", "t": "can we make a plan for the new year"}
+{"l": "new_plan", "t": "write a beginner routine for me from the beginning"}
+{"l": "new_plan", "t": "whole new workouts please"}
+{"l": "new_plan", "t": "put together a different program, everything new"}
+{"l": "new_plan", "t": "i want to restart with a clean plan"}
+{"l": "new_plan", "t": "make me another training plan"}
+{"l": "food_swap", "t": "i don't like broccoli"}
+{"l": "food_swap", "t": "swap the chicken for something else"}
+{"l": "food_swap", "t": "whats an alternative to oats"}
+{"l": "food_swap", "t": "i cant stand fish"}
+{"l": "food_swap", "t": "replace eggs in my meals"}
+{"l": "food_swap", "t": "give me something instead of cottage cheese"}
+{"l": "food_swap", "t": "im lactose intolerant, sub the milk"}
+{"l": "food_swap", "t": "sick of rice, what else"}
+{"l": "food_swap", "t": "no more tuna please"}
+{"l": "food_swap", "t": "can i have potatoes instead of pasta"}
+{"l": "food_swap", "t": "alternatives to whey?"}
+{"l": "food_swap", "t": "i hate yogurt"}
+{"l": "food_swap", "t": "switch the almonds for another snack"}
+{"l": "food_swap", "t": "what can stand in for red meat"}
+{"l": "food_swap", "t": "dont give me avocado"}
+{"l": "food_swap", "t": "beef is too expensive, another protein source that works the same"}
+{"l": "food_swap", "t": "i've gone vegetarian, replace the meat"}
+{"l": "food_swap", "t": "not a fan of salmon, swap it"}
+{"l": "food_swap", "t": "allergic to peanuts, change that"}
+{"l": "food_swap", "t": "something other than salad for lunch pls"}
+{"l": "food_swap", "t": "could tofu take the place of chicken"}
+{"l": "food_swap", "t": "i dislike lentils"}
+{"l": "food_swap", "t": "bananas gross me out, different fruit?"}
+{"l": "food_swap", "t": "change the breakfast item, i wont eat porridge"}
+{"l": "food_swap", "t": "is there a sub for brown bread"}
+{"l": "food_swap", "t": "i dont eat pork"}
+{"l": "food_swap", "t": "beans upset my stomach, pick something else"}
+{"l": "food_swap", "t": "substitute for olive oil?"}
+{"l": "food_swap", "t": "tired of the same chicken breast, other options that match it"}
+{"l": "food_swap", "t": "cant do shellfish"}
+{"l": "food_info", "t": "how much protein in an egg"}
+{"l": "food_info", "t": "calories in a banana"}
+{"l": "food_info", "t": "whats in 100g of chicken breast"}
+{"l": "food_info", "t": "how many cals in a slice of pizza"}
+{"l": "food_info", "t": "is peanut butter high in protein"}
+{"l": "food_info", "t": "kcal of a big mac"}
+{"l": "food_info", "t": "protein in greek yogurt?"}
+{"l": "food_info", "t": "how fattening are dates"}
+{"l": "food_info", "t": "does rice have any protein"}
+{"l": "food_info", "t": "calories in a cup of oats"}
+{"l": "food_info", "t": "how much protien in 200g tuna"}
+{"l": "food_info", "t": "macros of avocado"}
+{"l": "food_info", "t": "is hummus high calorie"}
+{"l": "food_info", "t": "whats the calorie count of a shawarma"}
+{"l": "food_info", "t": "how many grams of protein does a scoop of whey have"}
+{"l": "food_info", "t": "olive oil calories per tablespoon"}
+{"l": "food_info", "t": "are almonds or cashews higher in protein"}
+{"l": "food_info", "t": "how many calories is a latte"}
+{"l": "food_info", "t": "lentils protein content"}
+{"l": "food_info", "t": "cals in falafel"}
+{"l": "food_info", "t": "whats the protein on 100g cottage cheese"}
+{"l": "food_info", "t": "how much is in a can of coke calorie wise"}
+{"l": "food_info", "t": "is salmon fatty"}
+{"l": "food_info", "t": "nutrition for one paratha"}
+{"l": "food_info", "t": "how many carbs in a sweet potato"}
+{"l": "food_info", "t": "energy in a handful of walnuts"}
+{"l": "food_info", "t": "steak 250g protein?"}
+{"l": "food_info", "t": "does milk have much protein"}
+{"l": "food_info", "t": "how many calories would a croissant be"}
+{"l": "food_info", "t": "tofu protein per 100g"}
+{"l": "food_log", "t": "i ate 2 eggs"}
+{"l": "food_log", "t": "log a chicken sandwich for lunch"}
+{"l": "food_log", "t": "had oatmeal with milk for breakfast"}
+{"l": "food_log", "t": "add 150g rice to today"}
+{"l": "food_log", "t": "just finished a protein shake"}
+{"l": "food_log", "t": "dinner was grilled fish and salad"}
+{"l": "food_log", "t": "put down a banana"}
+{"l": "food_log", "t": "i had 3 slices of pizza"}
+{"l": "food_log", "t": "log my snack, a handful of almonds"}
+{"l": "food_log", "t": "ate yogurt with honey just now"}
+{"l": "food_log", "t": "record 200g chicken"}
+{"l": "food_log", "t": "breakfast: toast, cheese, coffee"}
+{"l": "food_log", "t": "i drank a glass of orange juice, count it"}
+{"l": "food_log", "t": "had a burger and fries tonight"}
+{"l": "food_log", "t": "track an apple for me"}
+{"l": "food_log", "t": "lunch today was lentil soup and bread"}
+{"l": "food_log", "t": "note down 40g oats"}
+{"l": "food_log", "t": "i just ate a protein bar"}
+{"l": "food_log", "t": "2 chapati and dal, add it"}
+{"l": "food_log", "t": "logged nothing yet, i had foul and pita this morning"}
+{"l": "food_log", "t": "ate sushi for dinner, 8 pieces"}
+{"l": "food_log", "t": "add one scoop whey"}
+{"l": "food_log", "t": "downed a cappuccino and a muffin"}
+{"l": "food_log", "t": "i had pasta"}
+{"l": "food_log", "t": "save this meal: steak and potatoes"}
+{"l": "food_log", "t": "midnight snack was a bowl of cereal"}
+{"l": "food_log", "t": "pls log 5 dates"}
+{"l": "food_log", "t": "had some leftover biryani for lunch"}
+{"l": "food_log", "t": "just had a tuna wrap"}
+{"l": "food_log", "t": "count 2 tbsp peanut butter to my day"}
+{"l": "food_fix", "t": "delete that last food"}
+{"l": "food_fix", "t": "i didnt actually eat the rice, remove it"}
+{"l": "food_fix", "t": "that was 1 egg not 3"}
+{"l": "food_fix", "t": "undo my last food log"}
+{"l": "food_fix", "t": "fix lunch, it was 100g not 200g"}
+{"l": "food_fix", "t": "i logged the pizza twice"}
+{"l": "food_fix", "t": "remove the banana from today"}
+{"l": "food_fix", "t": "wrong meal, that was dinner not breakfast"}
+{"l": "food_fix", "t": "change the chicken amount to 180g"}
+{"l": "food_fix", "t": "oops logged the wrong thing"}
+{"l": "food_fix", "t": "erase yesterdays dessert entry"}
+{"l": "food_fix", "t": "correct my breakfast"}
+{"l": "food_fix", "t": "the shake i entered was half a scoop only"}
+{"l": "food_fix", "t": "take off the coffee i added"}
+{"l": "food_fix", "t": "edit that entry, it was skimmed milk"}
+{"l": "food_fix", "t": "scrap the last thing i logged, i didnt finish it"}
+{"l": "food_fix", "t": "clear todays food, i typed it all wrong"}
+{"l": "food_fix", "t": "that calories entry for the burger is wrong, fix it"}
+{"l": "food_fix", "t": "i put 2 slices but had 4, update"}
+{"l": "food_fix", "t": "delet the snack"}
+{"l": "food_fix", "t": "it wasnt beef it was turkey, change the log"}
+{"l": "food_fix", "t": "duplicate yogurt in my diary, get rid of one"}
+{"l": "food_fix", "t": "amend the oats to 60 grams"}
+{"l": "food_fix", "t": "i added food on the wrong day"}
+{"l": "food_fix", "t": "cancel that last meal entry"}
+{"l": "food_fix", "t": "you counted my sandwich but i never had it"}
+{"l": "food_fix", "t": "reduce the portion i logged for pasta"}
+{"l": "food_fix", "t": "remove everything i added for lunch"}
+{"l": "food_fix", "t": "mistake, i meant apple not apple pie"}
+{"l": "food_fix", "t": "can you correct the grams on my last item"}
+{"l": "weigh_log", "t": "log my weight 82.5"}
+{"l": "weigh_log", "t": "i weigh 74 today"}
+{"l": "weigh_log", "t": "scale says 90.2 this morning"}
+{"l": "weigh_log", "t": "put 68 kg as my weight"}
+{"l": "weigh_log", "t": "weighed in at 101"}
+{"l": "weigh_log", "t": "record todays weigh in, 77.3"}
+{"l": "weigh_log", "t": "new weight: 85"}
+{"l": "weigh_log", "t": "im 79.8 now, save it"}
+{"l": "weigh_log", "t": "add 63.4 to my weight log"}
+{"l": "weigh_log", "t": "stepped on the scale, 88"}
+{"l": "weigh_log", "t": "weight today 95kg"}
+{"l": "weigh_log", "t": "morning weigh in 71"}
+{"l": "weigh_log", "t": "update my weight to 80"}
+{"l": "weigh_log", "t": "i'm at 66.6 as of today"}
+{"l": "weigh_log", "t": "note my weight down as 108.5"}
+{"l": "weigh_log", "t": "82 this morning"}
+{"l": "weigh_log", "t": "just weighed myself and got 73.9, log it"}
+{"l": "weigh_log", "t": "log 154 lbs"}
+{"l": "weigh_log", "t": "yesterday i was 87.2, add that"}
+{"l": "weigh_log", "t": "save my weight its 59 kilos"}
+{"l": "weigh_log", "t": "wieght 76"}
+{"l": "weigh_log", "t": "enter 92.4 for this morning"}
+{"l": "weigh_log", "t": "today the scale showed 69"}
+{"l": "weigh_log", "t": "track this weigh in: 84.1"}
+{"l": "weigh_log", "t": "my weight this week is 97, write it in"}
+{"l": "weigh_log", "t": "put me down as 72.5kg"}
+{"l": "weigh_log", "t": "checked in at 61.2 after waking"}
+{"l": "weigh_log", "t": "weigh in 100.0"}
+{"l": "weigh_log", "t": "scale: 78.6. log pls"}
+{"l": "weigh_log", "t": "new number on the scale, 83, keep it"}
+{"l": "travel", "t": "im travelling next week"}
+{"l": "travel", "t": "going on a business trip"}
+{"l": "travel", "t": "flying to another country tomorrow, what about training"}
+{"l": "travel", "t": "i'll be on holiday for 10 days"}
+{"l": "travel", "t": "on the road all month"}
+{"l": "travel", "t": "heading on vacation friday"}
+{"l": "travel", "t": "how do we handle the plan while im away"}
+{"l": "travel", "t": "i have a trip coming up"}
+{"l": "travel", "t": "travelling for work till thursday"}
+{"l": "travel", "t": "road trip this weekend, gonna be away"}
+{"l": "travel", "t": "im abroad right now visiting family"}
+{"l": "travel", "t": "going to be in airports and hotels all week"}
+{"l": "travel", "t": "leaving town for two weeks"}
+{"l": "travel", "t": "on a cruise next month"}
+{"l": "travel", "t": "traveling, adjust things for me"}
+{"l": "travel", "t": "pilgrimage trip soon, what happens to my routine"}
+{"l": "travel", "t": "i wont be home for a while, im on the move"}
+{"l": "travel", "t": "off to the mountains on holiday"}
+{"l": "travel", "t": "long flight tonight and then a week away"}
+{"l": "travel", "t": "trvaling next monday"}
+{"l": "travel", "t": "my job is sending me out of town"}
+{"l": "travel", "t": "going back to my home country for the summer"}
+{"l": "travel", "t": "camping trip next week, how do i stay on track"}
+{"l": "travel", "t": "vacation mode from tomorrow"}
+{"l": "travel", "t": "ill be in a different time zone for 5 days"}
+{"l": "travel", "t": "backpacking for three weeks starting sunday"}
+{"l": "travel", "t": "honeymoon next month, what do we do"}
+{"l": "travel", "t": "a conference out of the city for a few days"}
+{"l": "travel", "t": "im away on a trip atm"}
+{"l": "travel", "t": "spending the weekend at a wedding in another town, travelling"}
+{"l": "what_do", "t": "what should i do"}
+{"l": "what_do", "t": "where should i focus"}
+{"l": "what_do", "t": "what can i improve"}
+{"l": "what_do", "t": "give me your best advice overall"}
+{"l": "what_do", "t": "whats the one thing to work on"}
+{"l": "what_do", "t": "how can i get better results"}
+{"l": "what_do", "t": "what would you change in what im doing"}
+{"l": "what_do", "t": "tell me what to prioritise"}
+{"l": "what_do", "t": "what am i doing wrong in general"}
+{"l": "what_do", "t": "any tips for me"}
+{"l": "what_do", "t": "next steps?"}
+{"l": "what_do", "t": "coach me, where do i put my effort"}
+{"l": "what_do", "t": "what habit would help me most"}
+{"l": "what_do", "t": "if you could fix one thing about my routine what is it"}
+{"l": "what_do", "t": "how do i level up overall"}
+{"l": "what_do", "t": "whats holding me back the most and what should i do about it"}
+{"l": "what_do", "t": "wat should i werk on"}
+{"l": "what_do", "t": "i want to do better, where do i start"}
+{"l": "what_do", "t": "whats my priority this month"}
+{"l": "what_do", "t": "what needs attention"}
+{"l": "what_do", "t": "guide me"}
+{"l": "what_do", "t": "so what now, big picture"}
+{"l": "what_do", "t": "any recommendations?"}
+{"l": "what_do", "t": "anything i should be doing differently"}
+{"l": "what_do", "t": "what would make the biggest difference for me"}
+{"l": "what_do", "t": "advise me"}
+{"l": "what_do", "t": "how can i optimise things"}
+{"l": "what_do", "t": "whats my weak point that i should work on next"}
+{"l": "what_do", "t": "i feel kind of aimless, direct me"}
+{"l": "what_do", "t": "give me something to focus on this week"}
+{"l": "vent", "t": "this killed me"}
+{"l": "vent", "t": "leg day destroyed me"}
+{"l": "vent", "t": "im dead"}
+{"l": "vent", "t": "those squats ended my life"}
+{"l": "vent", "t": "i cant feel my arms lmao"}
+{"l": "vent", "t": "that workout was pure violence"}
+{"l": "vent", "t": "my soul left my body on the last set"}
+{"l": "vent", "t": "you tryna murder me with these lunges"}
+{"l": "vent", "t": "stairs are my enemy now"}
+{"l": "vent", "t": "i nearly passed away doing burpees haha"}
+{"l": "vent", "t": "RIP my legs"}
+{"l": "vent", "t": "that was insane omg"}
+{"l": "vent", "t": "the sled push humbled me"}
+{"l": "vent", "t": "im a puddle on the gym floor"}
+{"l": "vent", "t": "what a torture session"}
+{"l": "vent", "t": "bench press folded me like a lawn chair"}
+{"l": "vent", "t": "my abs have filed a complaint"}
+{"l": "vent", "t": "i crawled out of there"}
+{"l": "vent", "t": "split squats are from hell"}
+{"l": "vent", "t": "that finisher was evil"}
+{"l": "vent", "t": "walking like a newborn giraffe after that"}
+{"l": "vent", "t": "i saw stars on that last deadlift lol"}
+{"l": "vent", "t": "brutal. absolutely brutal"}
+{"l": "vent", "t": "my glutes are screaming at you"}
+{"l": "vent", "t": "whoever invented rows i just want to talk"}
+{"l": "vent", "t": "i need a stretcher"}
+{"l": "vent", "t": "the pump nearly exploded my biceps"}
+{"l": "vent", "t": "survived. barely."}
+{"l": "vent", "t": "sweat everywhere, i looked like i fell in a pool"}
+{"l": "vent", "t": "that was savage"}
+{"l": "insult", "t": "you are useless"}
+{"l": "insult", "t": "you're so dumb"}
+{"l": "insult", "t": "worst coach ever"}
+{"l": "insult", "t": "this app is trash"}
+{"l": "insult", "t": "you dont understand anything"}
+{"l": "insult", "t": "stupid bot"}
+{"l": "insult", "t": "that answer was garbage"}
+{"l": "insult", "t": "are you even trying"}
+{"l": "insult", "t": "you suck"}
+{"l": "insult", "t": "what an idiot"}
+{"l": "insult", "t": "completely unhelpful"}
+{"l": "insult", "t": "u r rubbish"}
+{"l": "insult", "t": "you never get it right"}
+{"l": "insult", "t": "waste of my time"}
+{"l": "insult", "t": "i could get better advice from a brick"}
+{"l": "insult", "t": "thats the dumbest thing ive heard"}
+{"l": "insult", "t": "youre broken"}
+{"l": "insult", "t": "simply pathetic"}
+{"l": "insult", "t": "you make no sense, moron"}
+{"l": "insult", "t": "shut up"}
+{"l": "insult", "t": "so bad at this"}
+{"l": "insult", "t": "learn to read"}
+{"l": "insult", "t": "ur useless fr"}
+{"l": "insult", "t": "this chat is a joke"}
+{"l": "insult", "t": "i hate talking to you"}
+{"l": "insult", "t": "you're terrible at your job"}
+{"l": "insult", "t": "clueless as always"}
+{"l": "insult", "t": "nice one genius, totally wrong again"}
+{"l": "insult", "t": "absolute nonsense from you"}
+{"l": "insult", "t": "youre no help whatsoever"}
+{"l": "keep", "t": "never mind"}
+{"l": "keep", "t": "leave it as it is"}
+{"l": "keep", "t": "forget it"}
+{"l": "keep", "t": "no, keep it the same"}
+{"l": "keep", "t": "dont change anything"}
+{"l": "keep", "t": "its fine as is"}
+{"l": "keep", "t": "cancel that"}
+{"l": "keep", "t": "actually no"}
+{"l": "keep", "t": "nvm that"}
+{"l": "keep", "t": "leave it"}
+{"l": "keep", "t": "keep my plan like it was"}
+{"l": "keep", "t": "on second thought dont"}
+{"l": "keep", "t": "scratch what i said"}
+{"l": "keep", "t": "no changes please"}
+{"l": "keep", "t": "stick with the current one"}
+{"l": "keep", "t": "nah its good"}
+{"l": "keep", "t": "ignore that last message"}
+{"l": "keep", "t": "stop, i changed my mind"}
+{"l": "keep", "t": "dont bother"}
+{"l": "keep", "t": "let it be"}
+{"l": "keep", "t": "i'll keep the original"}
+{"l": "keep", "t": "no need to switch after all"}
+{"l": "keep", "t": "disregard that"}
+{"l": "keep", "t": "keep things as they are"}
+{"l": "keep", "t": "nevermnd then"}
+{"l": "keep", "t": "hold off, leave everything alone"}
+{"l": "keep", "t": "not now, maybe another time"}
+{"l": "keep", "t": "no thats ok, stay with what we had"}
+{"l": "keep", "t": "abort that"}
+{"l": "keep", "t": "dont touch it"}
+{"l": "robot", "t": "are you a bot"}
+{"l": "robot", "t": "are you real"}
+{"l": "robot", "t": "am i talking to a human"}
+{"l": "robot", "t": "is this an ai"}
+{"l": "robot", "t": "who am i chatting with, a person?"}
+{"l": "robot", "t": "r u a robot"}
+{"l": "robot", "t": "you a real coach or software"}
+{"l": "robot", "t": "is there an actual human on the other end"}
+{"l": "robot", "t": "are these replies automated"}
+{"l": "robot", "t": "what are you exactly"}
+{"l": "robot", "t": "is this chatgpt"}
+{"l": "robot", "t": "do you have a body lol, are you human"}
+{"l": "robot", "t": "youre a computer program arent you"}
+{"l": "robot", "t": "is someone typing these"}
+{"l": "robot", "t": "are you alive"}
+{"l": "robot", "t": "be honest, machine or person"}
+{"l": "robot", "t": "u real?"}
+{"l": "robot", "t": "what model are you"}
+{"l": "robot", "t": "did a trainer write this or an algorithm"}
+{"l": "robot", "t": "you sound like a robot, are you one"}
+{"l": "robot", "t": "are you artificial intelligence"}
+{"l": "robot", "t": "have you ever actually lifted or are you just code"}
+{"l": "robot", "t": "can i speak to a real human, is that not you"}
+{"l": "robot", "t": "are you a person"}
+{"l": "robot", "t": "whats behind this chat, a bot?"}
+{"l": "robot", "t": "do you have feelings or are you a program"}
+{"l": "robot", "t": "r u ai"}
+{"l": "robot", "t": "is my coach fake"}
+{"l": "robot", "t": "are you a chatbot"}
+{"l": "robot", "t": "so are you human or not"}
+{"l": "outside", "t": "whats the weather like"}
+{"l": "outside", "t": "who won the match last night"}
+{"l": "outside", "t": "tell me a joke about cats"}
+{"l": "outside", "t": "can you help with my math homework"}
+{"l": "outside", "t": "what time is it in tokyo"}
+{"l": "outside", "t": "write me an email to my boss"}
+{"l": "outside", "t": "who is the president"}
+{"l": "outside", "t": "recommend a movie"}
+{"l": "outside", "t": "how do i fix my wifi"}
+{"l": "outside", "t": "whats the capital of australia"}
+{"l": "outside", "t": "translate good morning into french"}
+{"l": "outside", "t": "my car wont start"}
+{"l": "outside", "t": "help me pick a birthday present"}
+{"l": "outside", "t": "what's the price of bitcoin"}
+{"l": "outside", "t": "do you know any good books"}
+{"l": "outside", "t": "how to renew a passport"}
+{"l": "outside", "t": "sing me a song"}
+{"l": "outside", "t": "whats 45 times 12"}
+{"l": "outside", "t": "my phone screen cracked"}
+{"l": "outside", "t": "any news today"}
+{"l": "outside", "t": "should i text my ex"}
+{"l": "outside", "t": "write python code for me"}
+{"l": "outside", "t": "when does the shop open"}
+{"l": "outside", "t": "how tall is mount everest"}
+{"l": "outside", "t": "whats a good name for my puppy"}
+{"l": "outside", "t": "book me a taxi"}
+{"l": "outside", "t": "i need to study for history tomorrow"}
+{"l": "outside", "t": "play some music"}
+{"l": "outside", "t": "what do you think about politics"}
+{"l": "outside", "t": "how do i get a stain out of a shirt"}
+{"l": "thanks", "t": "thanks coach"}
+{"l": "thanks", "t": "ok great"}
+{"l": "thanks", "t": "thank you so much"}
+{"l": "thanks", "t": "cheers mate"}
+{"l": "thanks", "t": "perfect, appreciate it"}
+{"l": "thanks", "t": "thx a lot"}
+{"l": "thanks", "t": "awesome thanks"}
+{"l": "thanks", "t": "nice one, ta"}
+{"l": "thanks", "t": "got it thanks"}
+{"l": "thanks", "t": "thats really helpful"}
+{"l": "thanks", "t": "ty so much"}
+{"l": "thanks", "t": "brilliant, ta"}
+{"l": "thanks", "t": "cool, makes sense"}
+{"l": "thanks", "t": "ok good"}
+{"l": "thanks", "t": "much appreciated coach"}
+{"l": "thanks", "t": "love it"}
+{"l": "thanks", "t": "great answer"}
+{"l": "thanks", "t": "sounds good to me"}
+{"l": "thanks", "t": "you're the best"}
+{"l": "thanks", "t": "alright noted"}
+{"l": "thanks", "t": "ur a legend"}
+{"l": "thanks", "t": "okay will do"}
+{"l": "thanks", "t": "sweet, thanks"}
+{"l": "thanks", "t": "exactly what i needed"}
+{"l": "thanks", "t": "thnks man"}
+{"l": "thanks", "t": "good stuff"}
+{"l": "thanks", "t": "ok perfect"}
+{"l": "thanks", "t": "appreciate you"}
+{"l": "thanks", "t": "that helps a lot"}
+{"l": "thanks", "t": "wonderful, thank u"}
+{"l": "hello", "t": "hi coach"}
+{"l": "hello", "t": "hello there"}
+{"l": "hello", "t": "hey coach"}
+{"l": "hello", "t": "good morning"}
+{"l": "hello", "t": "yo coach"}
+{"l": "hello", "t": "hiya pal"}
+{"l": "hello", "t": "hey there"}
+{"l": "hello", "t": "good evening"}
+{"l": "hello", "t": "sup coach"}
+{"l": "hello", "t": "heyy you"}
+{"l": "hello", "t": "morning coach!"}
+{"l": "hello", "t": "howdy partner"}
+{"l": "hello", "t": "hello again"}
+{"l": "hello", "t": "hi, how are you"}
+{"l": "hello", "t": "whats up"}
+{"l": "hello", "t": "greetings friend"}
+{"l": "hello", "t": "heya coach"}
+{"l": "hello", "t": "helo there"}
+{"l": "hello", "t": "good afternoon coach"}
+{"l": "hello", "t": "hey hey"}
+{"l": "hello", "t": "hi there friend"}
+{"l": "hello", "t": "how's it going"}
+{"l": "hello", "t": "yoo im back"}
+{"l": "hello", "t": "hii :)"}
+{"l": "hello", "t": "evening all"}
+{"l": "hello", "t": "salam coach"}
+{"l": "hello", "t": "hello, hope you're well"}
+{"l": "hello", "t": "knock knock anyone home"}
+{"l": "hello", "t": "ey buddy"}
+{"l": "hello", "t": "long time no see, hi"}
+{"l": "help", "t": "what can you do"}
+{"l": "help", "t": "help me"}
+{"l": "help", "t": "how can you help me"}
+{"l": "help", "t": "what are your features"}
+{"l": "help", "t": "what can i ask you"}
+{"l": "help", "t": "i dont know how to use this chat"}
+{"l": "help", "t": "show me what you're able to do"}
+{"l": "help", "t": "what sort of questions can you answer"}
+{"l": "help", "t": "help me understand what you do"}
+{"l": "help", "t": "list your abilities"}
+{"l": "help", "t": "what are you good for"}
+{"l": "help", "t": "how does this work"}
+{"l": "help", "t": "can you tell me what you handle"}
+{"l": "help", "t": "what stuff can i type here"}
+{"l": "help", "t": "what options?"}
+{"l": "help", "t": "im new here, what can this do"}
+{"l": "help", "t": "give me examples of things to ask"}
+{"l": "help", "t": "whats your job in this app"}
+{"l": "help", "t": "halp pls"}
+{"l": "help", "t": "how do i use you"}
+{"l": "help", "t": "what topics do you cover"}
+{"l": "help", "t": "can you do anything besides workouts, what are you capable of"}
+{"l": "help", "t": "show menu"}
+{"l": "help", "t": "any commands?"}
+{"l": "help", "t": "which things can you change for me"}
+{"l": "help", "t": "what services do u offer"}
+{"l": "help", "t": "i'm lost, what am i meant to say to you"}
+{"l": "help", "t": "tell me your functions"}
+{"l": "help", "t": "what do you know how to do"}
+{"l": "help", "t": "instructions pls"}

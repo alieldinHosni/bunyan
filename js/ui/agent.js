@@ -27,7 +27,7 @@ import {editDist, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch} from "../eng
 import {fold, spell} from "../coach/intent.js";
 import {t, tl, tu} from "../i18n/dict.js";
 import {exName, exSaid, exSpoken, planName} from "../i18n/exnames.js";
-import {barKg, deloadDue, incrementFor, inDeload, lastWeight} from "../engine/formulas.js";
+import {barKg, deloadDue, incrementFor, inDeload, kcalFloor, lastWeight} from "../engine/formulas.js";
 import {macroTargetsOf} from "../engine/body.js";
 import {addDays, isoWeekday, weekStartOf} from "../engine/schedule.js";
 import {S, split} from "../state.js";
@@ -44,7 +44,7 @@ function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(
 /* ---- the words around the names --------------------------------------------------- */
 /* What a request says besides what it names: the verbs, the little words, and the
    words for a workout or a program. Taken out before the rest is looked up. */
-var FILLER=/(^| )(please|pls|can|could|would|you|u|i|id|want|wanna|like|to|the|a|an|my|me|some|in|into|on|onto|from|of|for|with|at|this|that|it|day|days|workout|workouts|session|program|programme|routine|plan|exercise|exercises|movement|lift|add|put|include|remove|delete|drop|take|out|off|get|rid|no|more|swap|replace|switch|change|substitute|instead|log|record|ate|eaten|had|have|just|ive|i've|and|then|also|current|week|weeks|weekly|this|next|routine|schedule|الاسبوع|اسبوع|ده|الحالي|ممكن|عايز|عاوز|عايزه|لو|سمحت|ضيف|اضيف|ضيفلي|زود|حط|حطلي|شيل|امسح|احذف|الغي|بدل|غير|استبدل|سجل|سجلي|اكلت|كلت|تمرين|التمرين|يوم|اليوم|برنامج|البرنامج|في|من|على|علي|ل|لـ|مكان)(?= |$)/g;
+var FILLER=/(^| )(please|pls|can|could|would|you|u|i|id|want|wanna|like|to|the|a|an|my|me|some|in|into|on|onto|from|of|for|with|at|this|that|it|day|days|workout|workouts|session|program|programme|routine|plan|exercise|exercises|movement|lift|add|put|include|remove|delete|drop|take|out|off|get|rid|no|more|swap|replace|switch|change|substitute|instead|log|record|ate|eaten|had|have|just|ive|i've|and|then|also|current|week|weeks|weekly|this|next|routine|schedule|الاسبوع|اسبوع|ده|الحالي|انا|لسه|ممكن|عايز|عاوز|عايزه|لو|سمحت|ضيف|اضيف|ضيفلي|زود|حط|حطلي|شيل|امسح|احذف|الغي|بدل|غير|استبدل|سجل|سجلي|اكلت|كلت|تمرين|التمرين|يوم|اليوم|برنامج|البرنامج|في|من|على|علي|ل|لـ|مكان)(?= |$)/g;
 function rest(text){
   var s=" "+spell(fold(text))+" ",prev;
   do{prev=s;s=s.replace(FILLER," ");}while(s!==prev);
@@ -322,6 +322,13 @@ function planSwap(text,p){
     p.from=r.name;}
   if(!p.name){
     var q2=p.tq!=null?p.tq:tq;
+    /* No name given: the closest ones, for the same muscles, with their kit and away from what is sore. */
+    if(!q2){var tk0={},op0=[],lm0=limitsOf(S.profile),hurts=[];all.forEach(function(x){tk0[x.e.name]=1;});
+      [["knee",/knee|ركب/],["shoulder",/shoulder|كتف/],["back",/back hurts|back pain|sore back|ضهر/]].forEach(function(z){if(z[1].test(fold(text)))hurts.push(z[0]);});
+      hurts=hurts.concat((S.profile.limits||[]).filter(function(k){return hurts.indexOf(k)<0;}));
+      var LOADS={knee:/squat|lunge|jump|split|step|pistol|leg extension/i,back:/deadlift|good morning|bent over|barbell squat|clean|snatch|swing|hyperext/i,shoulder:/overhead|military|shoulder press|upright|behind|dips|arnold|pushups?/i};
+      for(var s0=0;s0<40&&op0.length<4;s0++){var nx0=null;try{nx0=standIn(p.from,S.gear,lm0,tk0);}catch(e){}if(!nx0||tk0[nx0])break;tk0[nx0]=1;if(!/neck|behind/i.test(nx0)&&!hurts.some(function(k){return LOADS[k]&&LOADS[k].test(nx0);}))op0.push(nx0);}
+      if(op0.length)return pick("exercise",fill(t("Instead of {ex}, for the same muscles. Pick one:"),{ex:exName(p.from)}),exOpts(op0),"exercise.swap",{day:p.day||"",from:p.from},"name");}
     if(!q2)return say(fill(t("Swap {ex} for what? Say the exercise, like “swap {ex} for Leg Press”."),{ex:exName(p.from)}));
     var r2=findExercise(q2,libPool().filter(function(n){return n!==p.from;}));
     if(r2.kind==="none")return say(fill(t("No exercise called “{q}” in the library."),{q:q2})+" "+t("The picker on any day lists all of them."));
@@ -391,7 +398,7 @@ function planLog(text,p,it){
       return pick("food",fill(t("No food called “{q}”. Closest:"),{q:c.query}),r.opts.map(foodOpt),
         "food.log",{meal:meal,qty:c.qty,unit:c.unit},"fid",true);}
     if(r.kind==="some")
-      return pick("food",t("Which food?"),r.opts.map(function(f){return {v:f.id,l:foodShown(f),sub:""};}),"food.log",{meal:meal,qty:c.qty,unit:c.unit},"fid",true);
+      return pick("food",c.qty&&(c.qty!==1||c.unit)?fill(t("{n}: which food?"),{n:c.unit?c.qty+" "+t(c.unit):"× "+c.qty}):t("Which food?"),r.opts.map(function(f){return {v:f.id,l:foodShown(f),sub:""};}),"food.log",{meal:meal,qty:c.qty,unit:c.unit},"fid",true);
     p.fid=r.f.id;p.qty=c.qty;p.unit=c.unit;p.meal=meal;}
   var f=foodById(p.fid);if(!f)return say(t("That food isn't in the food list any more."));
   var gq=gramsFor(f,p.qty==null?1:p.qty,p.unit||null),n=nutritionFor(f,gq.g),m=p.meal||mealNow();
@@ -825,6 +832,23 @@ function planDose(c){
     done:whole?fill(t("Rests changed on {day}."),{day:dayList[0]}):fill(t("{ex} changed."),{ex:exName(e0.name)}),undone:t("Undone. Your program is as it was.")});}
 
 var GOALNAME={lose:"Lose fat",recomp:"Lose fat and build muscle",gain:"Build muscle",strength:"Get stronger",athletic:"Athletic performance",endurance:"Endurance",mobility:"Mobility"};
+/* What was logged to eat today, taken back: the last thing, a meal, or one food by its name. With Undo. */
+function planUnlog(c){
+  var ms=(S.days[today()]||{}).meals||{},all=[],sep=S.prefs&&S.prefs.lang==="ar"?"، ":", ";
+  Object.keys(ms).forEach(function(m){((ms[m]&&ms[m].items)||[]).forEach(function(i,k){all.push({m:m,k:k,i:i});});});
+  var open=[{l:t("Open Food"),a:{"data-tab":"food"}}];
+  if(!all.length)return say(t("Nothing is logged to eat today, so there is nothing to take out."),open);
+  var hit=[],nm=function(x){var f=x.i.fid&&foodById(x.i.fid);return f?foodShown(f):x.i.n||x.i.label||"";};
+  if(c.meal)hit=all.filter(function(x){return x.m===c.meal;});
+  else if(c.food){var w=fold(c.food).replace(/^(the|my|a|an|ال)\s*/,"").replace(/s$/,"");hit=all.filter(function(x){return w.length>2&&fold(nm(x)+" "+(x.i.n||"")).indexOf(w)>=0;}).slice(-1);}
+  else{/* The last one logged: the newest time kept with it, else the last item of the latest meal eaten. */
+    var ord=["Breakfast","Lunch","Snack","Dinner"];hit=[all.slice().sort(function(x,y){return num(x.i.at)-num(y.i.at)||ord.indexOf(x.m)-ord.indexOf(y.m)||x.k-y.k;}).pop()];}
+  if(!hit.length)return say(c.meal?fill(t("Nothing is logged in {meal} today."),{meal:mealName(c.meal)}):fill(t("I don't see “{q}” in today's food."),{q:c.food}),open);
+  var kc=hit.reduce(function(s,x){return s+num(x.i.kcal);},0),pr=hit.reduce(function(s,x){return s+num(x.i.p);},0),names=hit.map(nm).join(sep);
+  return confirm("food.unlog",{items:hit.map(function(x){return {meal:x.m,i:x.k,n:x.i.n||""};})},{
+    lead:c.meal?fill(t("Take everything out of {meal}?"),{meal:mealName(c.meal)}):fill(t("Take {food} out of {meal}?"),{food:names,meal:mealName(hit[0].m)}),
+    item:names,detail:fill(t("{k} kcal · {p} g protein"),{k:fmtN(kc),p:Math.round(pr)}),cta:t("Take it out"),
+    done:t("Taken out of today."),undone:t("Undone. Today is as it was.")});}
 function planCommand(c){
   if(!c)return null;
   if(c.cmd==="ex.busy")return planBusy();
@@ -897,6 +921,14 @@ function planCommand(c){
     var nm2=exName(e.name);
     return confirm("set.log",{w:kg,r:c.r},{lead:fill(t("Log {w} × {r} on {ex}?"),{w:fmtW(kg),r:c.r,ex:nm2}),item:fmtW(kg)+" × "+c.r,detail:nm2,
       cta:t("Log it"),done:fill(t("Logged {w} × {r} on {ex}."),{w:fmtW(kg),r:c.r,ex:nm2}),undone:t("Undone. The set is taken back.")});}
+  if(c.cmd==="food.unlog")return planUnlog(c);
+  if(c.cmd==="plan.calories"&&c.to){
+    var kn=num((S.goals||{}).kcal),fl=0;try{fl=kcalFloor();}catch(e){}
+    if(!kn)return say(t("Your targets aren't set yet. The assessment works them out."),[{l:t("Start the assessment"),a:{"data-setup":"1"}}]);
+    if(fl&&c.to<fl)return say(fill(t("I won't set {n}: the least I set for you is {k} kcal a day. Below that you lose muscle, sleep and strength first, and the weight comes back."),{n:fmtN(c.to),k:fmtN(Math.round(fl/10)*10)}),[{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"targets"}}]);
+    if(c.to>6000)return say(t("That is more than anyone needs in a day. Check the number and tell me again."));
+    if(c.to===kn)return say(fill(t("Your target is already {n} kcal."),{n:fmtN(kn)}));
+    c={cmd:c.cmd,kcal:c.to-kn};}
   if(c.cmd==="plan.calories"){
     if(!c.kcal)return say(t("By how much? Say it like “raise my calories by 200”."),[{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"targets"}}]);
     var k0=num((S.goals||{}).kcal);

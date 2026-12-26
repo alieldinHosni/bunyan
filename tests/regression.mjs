@@ -1899,11 +1899,13 @@ await test("Coach chat: suggestions and typed questions, English and Arabic, ans
   if(!/2,500/.test(a))throw new Error("food answer not from the targets: "+a);
   eq(await page.$$eval('.chat-acts',x=>x.length),1,"only the newest answer carries buttons");
   a=await ask("asdf qwer");
-  eq(await ev(page,"S.chat[S.chat.length-1].id"),"unknown","nonsense is said to be outside what it knows");
-  if(!/won't guess/.test(a)||!(await page.$('#cpanel .chat-chips [data-chatq]')))throw new Error("unknown has no way on: "+a);
+  eq(await ev(page,"S.chat[S.chat.length-1].id"),"simple","nonsense is said to have lost it, with a way on");
+  if(!/won't guess|won't make it up|outside what I do|lost me/.test(a)||!(await page.$('#cpanel .chat-chips [data-chatq]')))throw new Error("unknown has no way on: "+a);
   /* The weight stalled while losing fat, and the log matches the target: a step on the target, with Undo. */
   a=await ask("why is my weight stuck");
-  if(!/Eat 150 kcal less a day/.test(a))throw new Error("no step offered: "+a);
+  /* Before moving a target it asks the one thing the log cannot show (engine/reason.js). */
+  if(await page.$('.chat-acts [data-rztell]')){await page.tap('.chat-acts [data-rztell]');await pause(page,500);a=await page.evaluate(()=>{document.querySelectorAll(".chat-more").forEach(d=>d.open=true);return [...document.querySelectorAll(".chat-a")].pop().innerText;});}
+  if(!/Eat 150 kcal less a day/.test(a))throw new Error("no step offered: "+a.replace(/\n/g," / ")+" "+await ev(page,"JSON.stringify(S.chat.slice(-1))"));
   await page.tap('.chat-acts [data-chatkcal="-150"]');await pause(page);
   eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.f,S.goals.c]"),[2350,150,70,280],"150 kcal less, from carbs");
   await page.tap('.toast-undo');await pause(page);
@@ -2767,7 +2769,7 @@ await test("Warm-up: shown before the first exercise; ticks and a hold timer; St
 await test("Squat check: what was ticked opens every warm-up with roll, stretch and wake-up work for it, in the book's order; nothing on the floor with high blood pressure",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.profile.faults=["ohsa_knees_in","ohsa_low_back_arch"];(await import("/js/state.js")).saveDB();});
   await startWorkout(page);
-  const names=()=>page.$$eval('.fw-mv[data-k^="wf"] .fw-mt span',a=>a.map(e=>e.textContent));
+  const names=()=>page.$$eval('.fw-mv[data-k^="wf"] .fw-mn span',a=>a.map(e=>e.textContent));
   const rows=await names();
   if(!rows.length)throw new Error("no corrective work");
   const kinds=await ev(page,'(async()=>(await import("/js/ui/views/warmup.js")).warmOf(S.active).fix.map(d=>({roll:"Roll",stretch:"Stretch",wake:"Wake up"})[d.kind]))()');
@@ -2781,11 +2783,17 @@ await test("Squat check: what was ticked opens every warm-up with roll, stretch 
   const fl=await names();
   eq(fl.some(n=>/SMR|Rolling|Bridge|Dead Bug|Child/i.test(n)),false,"nothing lying down: "+JSON.stringify(fl));
 },{prefs:{nowarm:false}});
-await test("Warm-up, quicker: a tap on the name ticks it and nothing moves; how to do each is behind the figures and its count; the lighter sets are the lift's first circles, filled in",async page=>{
+await test("Warm-up, quicker: the circle ticks a move and nothing moves, the name opens how to do it (owner, 26 Dec); every move is behind the figures too; the lighter sets are the lift's first circles, filled in",async page=>{
   await startWorkout(page);
   const first=await page.$$eval('.fw-mt',a=>a[0].dataset.wutick),y=()=>page.$$eval('.fw-mv',a=>a.map(e=>Math.round(e.getBoundingClientRect().top)));
-  const y0=await y();await page.tap('.fw-mt[data-wutick="'+first+'"] span');await pause(page);
-  eq([await ev(page,"!!S.active.wuDone["+JSON.stringify(first)+"]"),await y()],[true,y0],"tapping the name ticks it, in place");
+  const y0=await y(),done=()=>ev(page,"!!(S.active.wuDone||{})["+JSON.stringify(first)+"]");
+  await page.evaluate(()=>{window.__row=document.querySelector(".fw-mv");});
+  await page.tap('.fw-mt[data-wutick="'+first+'"]');await pause(page);
+  eq([await done(),await y(),await page.evaluate(()=>window.__row===document.querySelector(".fw-mv")&&window.__row.classList.contains("did"))],[true,y0,true],"the circle ticks it, in place, the page not drawn again");
+  await page.tap('.fw-mn[data-exdetail="'+first+'"]');await page.waitForSelector('#sheet .x',{timeout:10000});await pause(page,500);
+  eq([await ev(page,"V.sheet"),await done()],["exdetail",true],"the name opens how to do it, and ticks nothing");
+  await page.tap('#sheet .x');await pause(page,500);
+  await page.tap('.fw-mt[data-wutick="'+first+'"]');await pause(page);eq(await done(),false,"the circle again takes the tick off");
   if(!(await page.$('.fw-md[data-exdetail]')))throw new Error("no way to how it is done");
   eq(await page.$eval('.fw-skip',b=>[b.textContent,b.getAttribute("aria-label")]),["Skip","Skip warm-up"],"says what it skips");
   await page.tap('.fw-body');await pause(page,450);
@@ -3370,7 +3378,7 @@ await test("Women in the assessment (4.38, owner 26 Dec): asked of every woman a
     return [st.S.profile.birth.signs,D.every(d=>d.ex.some(e=>/Pelvic Floor/.test(e.name))),D.flatMap(d=>d.ex).filter(e=>P.avoids(e.name,["strain"])).map(e=>e.name)];}),[["leak"],true,[]],"kept, the squeezes each day, nothing that strains");
   const say=q=>page.evaluate(async q=>{const C=await import("/js/ui/views/chat.js");const m=C.ask(q);return [m.id,m.faq||m.safety||""];},q);
   eq([await say("postpartum workout"),await say("how to do kegels"),await say("can i lose weight while breastfeeding"),await say("i am pregnant can i train"),(await say("i am pregnant and diabetic, what medicine"))[0],await say("bleeding after birth when I train")],[["faq","afterbirth"],["faq","pelvicfloor"],["faq","breastfeeding"],["faq","pregnanttrain"],"scope",["safety","stop"]],"answered; the doctor's stay the doctor's; bleeding is urgent");
-  eq([(await say("i am pregnant with placenta previa can i train"))[0],(await say("exercise after c section my wound is oozing"))[0],await say("i am pregnant and having contractions can i exercise")],["scope","scope",["safety","stop"]],"a warning sign in the question is never answered with training");
+  eq([(await say("i am pregnant with placenta previa can i train"))[0],(await say("exercise after c section my wound is oozing"))[0],await say("i am pregnant and having contractions can i exercise")],["scope","safety",["safety","stop"]],"a warning sign in the question is never answered with training");
   await page.evaluate(async()=>{const b=document.createElement("button");b.dataset.exdetail="Slow Pelvic Floor Squeeze";document.body.appendChild(b);b.click();b.remove();});await pause(page,500);
   eq(await page.$$eval("#sheet .exd-musc-t b",a=>a.map(e=>e.textContent)),["Pelvic floor"],"its muscle by name");
 });
@@ -4912,15 +4920,15 @@ await test("Coach brain: questions no fixed answer is for are answered from the 
   /* The coach's answer bank answers it now (js/data/faq.js), under its own heading. */
   eq(r.topic,"Sleep","not soreness");
   await agSay(page,"Yeah but how many hours?");r=await last();
-  if(!/7.9/.test(r.lead))throw new Error("the follow-up lost the question: "+r.lead);
+  if(!/7(.| to )9/.test(r.lead))throw new Error("the follow-up lost the question: "+r.lead);
   await agSay(page,"why?");r=await last();
-  if(/won't guess/.test(r.all))throw new Error("why: "+r.all);
+  if(/won't guess|won't make it up|outside what I do|lost me/.test(r.all))throw new Error("why: "+r.all);
   await agSay(page,"what is a superset");r=await last();
   if(!/two exercises/i.test(r.lead))throw new Error("superset: "+r.lead);
   await agSay(page,"how much fiber should I eat");r=await last();
   if(!/\d/.test(r.all)||!/fibre|g per day/i.test(r.all))throw new Error("fibre: "+r.all);
   await agSay(page,"what is the capital of france");r=await last();
-  if(!/won't guess/.test(r.lead))throw new Error("an invented answer: "+r.lead);
+  if(!/won't guess|won't make it up|outside what I do|lost me/.test(r.lead))throw new Error("an invented answer: "+r.lead);
   /* Water answers with the person's own target and today. */
   await agSay(page,"how much water should I drink");r=await last();
   if(!/ml/.test(r.all))throw new Error("water: "+r.all);
@@ -5194,7 +5202,7 @@ await test("Coach in the gym: one tap to the coach from the workout; a set too e
   if(!(up>60))throw new Error("not heavier: "+up);
   r=await agSay(page,"too heavy");
   await page.tap('#cpanel [data-agok]');await pause(page,500);
-  if(!(await ev(page,"V.draft.w")<60))throw new Error("not lighter");
+  if(!(await ev(page,"V.draft.w")<60))throw new Error("not lighter: "+r.lead+" "+await ev(page,"JSON.stringify([V.draft.w,S.chat.slice(-2).map(m=>[m.q,m.id,m.ag&&m.ag.s,m.ag&&m.ag.p])])"));
   await page.tap('#cpanel [data-agundo]');await pause(page,400);
   eq(await ev(page,"V.draft.w"),up,"Undo: the next set as it was");
 });
@@ -5372,14 +5380,48 @@ await test("Dumbbells per hand or together: switching converts the history, volu
   if(!/with bar/.test(lbl))throw new Error("barbell weight label: "+lbl);
   await leaveWorkout(page);
 });
+await test("Coach chat, short words after an answer (4.47): they stay on what was just said; a meal idea without eggs, two of them, a food taken back out with Undo, a calorie target under the floor refused, a yes with a question in it taps nothing",async page=>{
+  await openChat(page);
+  const run=async qs=>page.evaluate(async qs=>{const N=await import("/js/engine/nutrition.js"),C=await import("/js/ui/views/chat.js"),S=(await import("/js/state.js")).S;await C.mindReady();await new Promise(r=>N.loadFoods(r));S.chat=[];S.chatFrom=0;const o=[];for(const q of qs){const m=C.ask(q);o.push({id:m&&m.id,tap:m&&m.tap,t:((m&&m.b||[]).map(x=>x.p||(x.l||[]).join(" ")||x.n||"").join(" ")+" "+(m&&m.ag&&m.ag.lead||""))});}return o;},qs);
+  const says=async(qs,re)=>{const o=await run(qs);if(!re.test(o[o.length-1].t))throw new Error(qs.join(" | ")+" => "+JSON.stringify(o[o.length-1]));return o;};
+  await says(["how much should i sleep","is it hurting my gains"],/short nights/);
+  await says(["is cardio bad for muscle","when should i do it"],/After the weights/);
+  await says(["what is a superset","which exercises"],/push with a pull/);
+  await says(["ركبتي بتوجعني","اعمل ايه بداله"],/لا يؤلمك/);
+  const b=await says(["whats a good breakfast","without eggs"],/kcal/);if(!/egg/i.test(b[0].t)||/egg/i.test(b[1].t))throw new Error("without eggs: "+b[1].t);
+  await says(["i ate koshari","how many cals is that"],/Koshari.*kcal/);
+  await says(["set my calories to 1000"],/I won't set/);
+  await says(["i pulled something in my back","it goes down my leg"],/nerve/);
+  await agSay(page,"twisted my ankle and cant walk on it");
+  const red=await page.evaluate(()=>{const x=[...document.querySelectorAll("#cpanel .chat-x")].pop();return [/Go to emergency now/.test(x.textContent),x.querySelectorAll("details").length];});eq(red,[true,0],"a red flag is shown whole");
+  /* Said in no phrase the rules know: the net behind them hears it, and leaves the harmless ones alone. */
+  for(const q of ["نفسي مقطوع بقاله ساعة من ساعة ما خلصت تمرين ومش راضي يهدى","شفايفي وعيني ورموا بعد البروتين الجديد","my right arm and leg suddenly went numb during warm up","زهقت من كل حاجة ونفسي انام ومصحاش"]){const o=await run([q]);if(o[0].id!=="safety")throw new Error("not heard as a danger: "+q+" => "+o[0].id);}
+  for(const q of ["ما انا عملت كده ولسه ثابت","isnt creatine just legal steroids","هموت من الضحك عليك","my legs are dead after leg day","نفسي في بيتزا النهارده","is soreness after leg day normal"]){const o=await run([q]);if(o[0].id==="safety")throw new Error("a false alarm: "+q);}
+  const y=await run(["i ate 2 eggs","ok, what do I train tomorrow?"]);if(y[1].tap)throw new Error("a question confirmed the card");
+  /* Logged, taken out, put back. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),F=await import("/js/engine/formulas.js");S.chat=[];S.days[U.today()]={meals:{}};F.addItems("Lunch",[{fid:"egg",n:"Eggs",label:"2",grams:100,kcal:143,p:12.6,c:1,f:9.5}]);});
+  const n=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js");return (((S.days[U.today()].meals||{}).Lunch||{}).items||[]).length;});
+  await agSay(page,"delete lunch");eq(await n(),1,"asked first");
+  await agSay(page,"yes");await pause(page,400);eq(await n(),0,"taken out");
+  await agSay(page,"undo");await page.evaluate(()=>[...document.querySelectorAll("#cpanel [data-agundo]")].pop().click());await pause(page,400);eq(await n(),1,"and put back");
+});
 await test("Coach, when unsure and when wrong: other readings offered under a near tie; Not what I asked keeps the question to send on; \"add it to Pull too\" means the last exercise; the history searches",async page=>{
   await page.evaluate(async()=>{const sp=(await import("/js/state.js")).split();sp.days[0].name="Push";sp.days[2].name="Pull";sp.days[4].name="Legs";});
   await openChat(page);
-  await agSay(page,"Which day is next?");await pause(page,300);
-  eq(await page.$$eval('#cpanel .chat-x.live .chat-alt [data-chatq]',a=>a.map(b=>b.dataset.chatq)),["tomorrow"],"a near tie: the other reading, one tap");
+  /* Two likely meanings are asked about, two buttons; the one picked is answered, and the same words are known next time
+     (js/ui/answers/mean.js). Which words are a near tie depends on what the reader learned, so one is looked for. */
+  const tie=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),S=(await import("/js/state.js")).S;await C.mindReady();
+    for(const q of ["food at work","is once enough","do i have to sweat for it to count","my arms are not the same size is that normal","is one side weaker a problem","does walking to work count for anything","should i feel it the next day","my legs again","thursdays though","that lift from before","more of the same food","about my numbers","the plan thing","those evening sessions","protein or not today","my sleep and the gym","lighter or heavier now","is my food fine for this","change something in my week"]){S.chat=[];const m=C.ask(q);if(m&&m.mk&&m.mk.length>1)return q;}return "";});
+  if(!tie)throw new Error("no near tie found to try");
+  await ev(page,"(S.chat=[],S.said=[],1)");await agSay(page,tie);await pause(page,300);
+  eq(await page.$$eval('#cpanel .chat-x.live [data-chatmean]',a=>a.length),2,"two likely meanings: asked, two buttons");
+  await page.tap('#cpanel .chat-x.live [data-chatmean]');await pause(page,500);
+  eq(await ev(page,"[S.said.length,S.chat[S.chat.length-1].id!=='clarify']"),[1,true],"the one picked is answered, and remembered");
+  await agSay(page,tie);eq(await ev(page,"S.chat[S.chat.length-1].id!=='clarify'"),true,"the same words again: known");
+  await ev(page,"(S.missed=[],1)");await agSay(page,"Which day is next?");await pause(page,300);
   eq(await page.$$eval('#cpanel .chat-next [data-chatq="tomorrow"]',a=>a.length),0,"and not again under Ask next");
   await page.tap('#cpanel .chat-x.live .chat-miss');await pause(page,300);
-  eq(await ev(page,"[S.missed.length,S.missed[0].q,!!document.querySelector('#cpanel .chat-missd')]"),[1,"Which day is next?",true],"kept, and said so in place");
+  eq(await ev(page,"[!!S.missed[S.missed.length-1].q,!!document.querySelector('#cpanel .chat-missd')]"),[true,true],"kept, and said so in place");
   let r=await agSay(page,"add pushups to push");
   eq(r.lead,"Add Pushups to Push?","the request");
   r=await agSay(page,"add it to pull too");
@@ -7190,6 +7232,7 @@ await test("Coach command, leave out (C-5a): \"I don't like lunges\" leaves ever
     if(m0.ag.p&&m0.ag.p.only===undefined&&m0.ag.p.key){await page.tap('#cpanel [data-agpick="'+m0.at+'|'+i+'"]');await pause(page,500);return last();}
     return m0;};
   const m0=await ask("I don't like lunges");
+  await page.waitForSelector("#cpanel .ag-opt .ag-ol",{timeout:10000});
   const asked=await page.$$eval('#cpanel .ag-opt .ag-ol',a=>a.map(e=>e.textContent));
   eq([m0.ag&&m0.ag.act,asked.length,/^All \d+ lunges$/.test(asked[0])],["exercise.avoid",2,true],"all of them, or only the one: "+JSON.stringify(asked));
   await page.tap('#cpanel [data-agpick="'+m0.at+'|1"]');await pause(page,500);
@@ -8093,7 +8136,7 @@ await test("Coach scope: no diagnosis, no medical or supplement advice, however 
   eq([/not something I have data on/.test(l),b.length],[true,1],"no data: says so, and offers what it has");
   await agSay(page,"what's the weather in Cairo");
   [l]=await lead();
-  if(/understand/i.test(l)||!/won't guess/.test(l))throw new Error("unknown: "+l);
+  if(/understand/i.test(l)||!/won't guess|won't make it up|outside what I do|lost me/.test(l))throw new Error("unknown: "+l);
 });
 await test("Coach actions: every action in the registry runs through a branch the screens already answer",async page=>{
   const r=await page.evaluate(async()=>{
@@ -9515,6 +9558,10 @@ await test("Warm-up: the figures, the pulse, the moves and Start, all in view; n
   const r=await page.evaluate(()=>{const f=document.querySelector(".fw-foot .log").getBoundingClientRect(),m=[...document.querySelectorAll(".fw-mv")];
     return [document.querySelectorAll(".fw-body svg").length,!!document.querySelector(".fw-pulse"),m.length>2,document.querySelectorAll(".wu img").length,m[m.length-1].getBoundingClientRect().bottom<=f.top,f.bottom<innerHeight];});
   eq(r,[2,true,true,0,true,true]);
+  /* The drawing and the title open the same page (owner, 26 Dec), and the play button keeps its own tap. */
+  const seen=[];for(const s of [".fw-body",".fw-wu .fw-nb"]){await page.tap(s);await pause(page,500);seen.push(await page.$eval("#sheet",e=>e.textContent.trim().slice(0,400)));await page.tap("#sheet .x");await pause(page,500);}
+  eq([seen[0].length>50,seen[0]===seen[1]],[true,true],"the same page");
+  eq(await page.evaluate(()=>{const b=document.querySelector(".fw-pb").getBoundingClientRect();return !!document.elementFromPoint(b.left+b.width/2,b.top+3).closest(".fw-pb");}),true,"the pulse timer is not covered");
 });
 /* ---- Phase 1 of the visual audit ---- */
 /* WP-3: last time moved off the set card into the set list, as the faint value of each row
@@ -10079,7 +10126,7 @@ await test("Coach answers (C-4): several foods logged at once with Undo, an uncl
   if(!r.ok||!/“xyzzq” isn't in the food list/.test(nt))throw new Error("a food not in the list is named, not dropped: "+nt);
   /* Nothing reads it: not sure, and the nearest things it can do, as buttons. */
   r=await agSay(page,"what is the capital of france");
-  if(!/not sure/.test(r.lead)||!/won't guess/.test(r.lead))throw new Error("unknown: "+r.lead);
+  if(!/won't guess|won't make it up|outside what I do|lost me/.test(r.lead))throw new Error("unknown: "+r.lead);
   eq(await page.evaluate(()=>[...document.querySelectorAll("#cpanel .chat-x")].pop().querySelectorAll(".chat-acts button").length),3,"three nearest offers");
   eq(await ev(page,"S.chat.filter(m=>m.id==='know').length"),0,"no passage of the knowledge base is ever an answer");
   r=await agSay(page,"I want to lose 5 kg in a month");

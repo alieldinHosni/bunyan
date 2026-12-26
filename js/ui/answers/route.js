@@ -11,4 +11,4 @@ export {ELSEWHERE, FOODSAID, GROUPOF, KITOF, READAS, SCOPE, WHYKIND, arw, readAs
 export {ACTALT, ACTL, KINDL, WHEN, WHENRE, cap, liveChips, nearAsk} from "./route-live.js";
 export {ANSWER, ASKOK, ASKQ, CRAVE, DAY, DEEPER, DEFINE, DOWORK, ELSE, EXQ, FOLLOW, FOODFILL, FOODNO, FULL, GREET, HOWDO, KEEP_MS, LIGHTER, LOGCMD, MORE, NO, OFFSESS, ONTO, QSTART, SESSW, SMART_MS, SOFT, VERB, YES, askedOnly, dayWith, decide, fullName, inProgramNamed, isQuestion, knowFor, lastExchange, namedOther, plainRequest, preRoute, pruneChat, readCtx, readOf, route, verb0, withTold} from "./route-read.js";
 export {CORR, JOIN, PREP, PRON, PRONVERB, SAME, lastExercise, rewrite, splitTwo, undoLast, withReferent} from "./route-follow.js";
-export {FORCEL, MISSIDS, MUSCLEOF, REDO, WARM, ask, askIn, askOne, dayTold, findFood, findMsg, follow, isSafety, recapMsg, safetyReply, shownFood, shownLabel, warmCoach} from "./route-ask.js";
+export {FORCEL, MISSIDS, MUSCLEOF, REDO, WARM, ask, askIn, askOne, dayTold, findFood, findMsg, follow, isSafety, meant, mindReady, recapMsg, safetyReply, shownFood, shownLabel, warmCoach} from "./route-ask.js";

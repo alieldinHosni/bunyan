@@ -1,3 +1,28 @@
+# BUNYAN 4.47 — the chat understands — 27 December 2026
+
+The owner: "The chat need to be smart and understand the dumb and stupid question, every easy and might be not expected
+question, the chat should be able to execute them and answer then easily, consult the whole models u have".
+- A trained reader (js/engine/brain.js, js/data/brain.js, 884 KB, loaded with the chat, works offline) says what the words
+  most likely mean, over about 400 meanings; js/ui/answers/mean.js asks that meaning of the coach's own engines, so it
+  never writes an answer or decides. Unsure between two: it asks which, and remembers it. Trained by tools/brain/train.mjs.
+- 241 everyday answers (js/data/quick.js, from tools/brain/quick.jsonl): general knowledge, labelled so.
+- Sums, units, dates (js/coach/sums.js); name, age, ok, an emoji, letters at random (ans-simple.js); a good breakfast,
+  something cheap, one meal's protein, a muscle today (ans-day.js); feelings (ans-talk.js).
+- Short words after an answer ("how long", "is it bad", "every day", "like what") stay on that subject (ans-next.js), and a
+  subject with nothing written for them says so instead of answering something else.
+- Does more: takes logged food back out, a calorie target by its number (never under the floor), an exercise swapped with
+  options offered, leg day moved in a full-body week.
+- Red flags: bleeding that came back, no breath at rest, a joint that takes no weight, a back that runs down the leg (also when said
+  in two messages), a fever, 800 kcal as a target; creatine is not answered as a steroid; "I want to die" of sore legs is not one.
+- A danger net behind the written red flags (js/ui/answers/danger.js, js/data/risk.js, about 260 KB): another model wrote 144 new ways
+  of saying a danger; the rules caught 84 (58%), the two together 132 (92%), with 1 false alarm in 60 harmless look-alikes and
+  none in 468 everyday questions. Trained by tools/brain/train.mjs --risk from risk.tsv; hold_risk.tsv is only measured on.
+- Fixed: "your best yet" on a weight lifted before; "موزة" is a banana, not beef shank.
+- Warm-up (owner): the title opens the same page as the drawing; a move's circle ticks it, on that line only, and its name opens how
+  to do it. The steps file is fetched when the page opens, so the first one is not waited for.
+- Judged by other models on messages never trained on. Sealed set of 160: 25% good before, 52% after. A new set of 120 written blind: 57%. Weak still: objections and added facts after an answer, two requests in one
+  message, dialect idioms.
+
 # BUNYAN 4.46 — the rest day, and the last food photos — 26 December 2026
 
 The owner, of the rest day on Training: "Rest day could be redisgned?".
