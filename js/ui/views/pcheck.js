@@ -31,7 +31,7 @@ function findingCard(f,cls){
    +(f.chain?'<p class="pcf-l">'+esc(f.lead)+'</p><ul class="pcf-ch">'+f.chain.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul><p class="pcf-mine">'+esc(t("My own reasoning from your log, not a rule from the book."))+'</p>':'')
    +why(f.why,f.chain?"What to do, and how sure I am":"")
    /* What the coach tried and what each gives (engine/solve.js); one tap does it. */
-   +(f.options?solutions(f.options,function(o){return 'data-pcfix="'+f.id+'" data-opt="'+esc(o.id)+'"';},f.head,f.fix.act==="reason"):'')
+   +(f.options?solutions(f.options,function(o){return 'data-pcfix="'+f.id+'" data-opt="'+esc(o.id)+'"';},f.head,/^(reason|learn)$/.test(f.fix.act)):'')
    +'<div class="pcf-acts">'+(f.options?'':'<button class="btn sm" data-pcfix="'+f.id+'">'+esc(f.fix.label)+'</button>')
    +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t(f.later?"Not now":"Keep it as it is"))+'</button>'+(f.cause?'<button class="btn d sm" data-notit="'+f.cause+'">'+esc(t("That's not it"))+'</button>':'')+'</div></div>';}
 

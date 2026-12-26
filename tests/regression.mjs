@@ -3283,6 +3283,20 @@ await test("An exercise's page (4.39, owner 26 Dec): its name stays in the bar a
   const sc=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),t=b.querySelector(".exd-t");b.scrollTop=500;await new Promise(r=>setTimeout(r,200));const r=t.getBoundingClientRect(),h=b.querySelector(".sheethead"),e=document.elementFromPoint(r.left+5,r.top+r.height/2);return [r.top>=b.getBoundingClientRect().top,h.contains(e),getComputedStyle(h).backgroundColor!=="rgba(0, 0, 0, 0)"];});
   eq(sc,[true,true,true],"scrolled: the name still there, nothing showing through it");
 });
+await test("It learns the person (4.41, owner 26 Dec: in Settings, with accept and deny): what it noticed is asked on Coach and listed in Settings; nothing is used before a yes; a no and Undo; any answer can be changed",async page=>{
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,D=n=>new Date(Date.now()-n*864e5);S.prefs.lang="en";S.profile.wd=[];S.profile.days=3;S.sessions=[];S.unlearn={};S.learnOk={};
+    for(let n=55;n>=1;n--)if([2,4,6].includes(D(n).getUTCDay()||7))S.sessions.push({id:"l"+n,date:D(n).toISOString().slice(0,10),dayName:"x",entries:[{name:"Barbell Squat",muscle:"Quads",sets:[{w:80,r:8}]}]});});
+  const days=()=>page.evaluate(async()=>(await import("/js/engine/plan.js")).weekdaysOf((await import("/js/state.js")).S.profile).join());
+  eq(await page.evaluate(async()=>(await import("/js/engine/plancheck.js")).checkPlansAll().filter(f=>f.id==="learn-ask").map(f=>[f.head,f.options.length])),[["You train on Tuesday, Thursday, Saturday.",2]],"asked on the Coach page, yes or no");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="profile";V.pset=true;(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq(/1 to confirm/.test(await page.$eval('#app [data-sheet="set_learned"]',e=>e.innerText)),true,"a row of its own in Settings");
+  await page.evaluate(()=>document.querySelector('#app [data-sheet="set_learned"]').click());await pause(page,500);
+  const row=()=>page.$eval('#sheet [data-learnrow="days"]',e=>[e.closest("section").querySelector("h3").textContent,[...e.querySelectorAll("button")].map(b=>b.textContent)]);
+  eq([await row(),await days()==="2,4,6"],[["Is this right?",["Yes, use it","No, that's not me"]],false],"waiting, and not used");
+  await page.tap('#sheet [data-learnyes="days"]');await pause(page,400);eq([(await row())[0],await days()],["In use","2,4,6"],"yes: in use, and a new plan goes by it");
+  await page.tap('#sheet [data-learnno="days"]');await pause(page,400);eq([(await row())[0],await days()==="2,4,6"],["Not in use",false],"no: kept where it can be found, and not used");
+  await page.tap('#sheet [data-learnyes="days"]');await pause(page,400);eq((await row())[0],"In use","and back again");
+});
 await test("The coach reasons (4.40, owner 26 Dec): stopped lifts and short nights in the log become one card with the facts it came from; That's not it and Undo; asked in the chat, the same; can I do this one, for this body",async page=>{
   const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   await page.evaluate(async iso0=>{const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js"),F=await import("/js/engine/formulas.js"),R=await import("/js/ui/render.js");
@@ -5688,7 +5702,7 @@ await test("Profile (owner, 9 Nov review): one door to You, weeks kept as Progre
   if(!/yrs/.test(await page.$eval('#app .pid-top',e=>e.textContent)))throw new Error("age and height not on the card");
   await page.tap('.dhead [data-pset]');await pause(page,400);
   eq(await page.$$eval('#app .sg',a=>a.map(g=>[g.querySelector(".sg-h").textContent,g.querySelectorAll(".srow").length])),
-    [["Account",3],["Preferences",7],["Coach",4],["Your data",3],["Help",2]],"the groups");
+    [["Account",3],["Preferences",7],["Coach",5],["Your data",3],["Help",2]],"the groups");
   const v=await page.evaluate(async()=>(await import("/js/version.js")).VERSION);
   /* shown as major.minor (owner, 25 Nov: "3.14, next V3.15"): 320 reads 3.20 */
   eq(await page.$eval('#app .pver',e=>e.textContent),"Bunyan · version "+Math.floor(v/100)+"."+String(v%100).padStart(2,"0"),"the version at the foot, as major.minor");
@@ -9750,7 +9764,7 @@ await test("Simple mode (owner, 25 Nov): one switch in Profile turns the app int
   eq(await ev(page,"S.prefs.simple"),true,"on, saved in the profile");
   eq(await page.$eval('[data-toggle="simple"]',e=>e.getAttribute("aria-checked")),"true","said as a switch");
   eq(await page.$$eval('nav .dock-b',a=>a.map(x=>x.dataset.tab)),["train","food"],"the dock: Training and Food");
-  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_chat"],#app [data-sheet="coachmem"]',a=>a.length),0,"the coach's settings are gone from Profile");
+  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_chat"],#app [data-sheet="coachmem"],#app [data-sheet="set_learned"]',a=>a.length),0,"the coach's settings are gone from Profile");
   /* an old way into Coach or Progress lands on Training */
   for(const tab of ["coach","progress"]){
     await page.evaluate(async x=>{(await import("/js/ui/view.js")).V.tab=x;(await import("/js/ui/render.js")).render();},tab);await pause(page,300);
@@ -9861,7 +9875,7 @@ await test("Simple mode, Coach and Progress back one at a time (road map, 25 Nov
   eq([await sw("coach"),await sw("progress"),await dock()],["false","false",["train","food"]],"in Simple mode both off, and said so");
   await page.tap('#app [data-sfeat="coach"]');await pause(page,400);
   eq([await sw("coach"),await sw("progress"),await dock()],["true","false",["train","food","coach"]],"the coach on: its tab back, Progress still off");
-  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_chat"],#app [data-sheet="coachmem"]',a=>a.length),3,"the coach's settings back in Profile");
+  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_chat"],#app [data-sheet="coachmem"],#app [data-sheet="set_learned"]',a=>a.length),4,"the coach's settings back in Profile");
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.tab="progress";(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await ev(page,"V.tab"),"train","Progress, still off, lands on Training");
   eq(await page.$$eval(".cfab",a=>a.length),1,"the coach's button back");

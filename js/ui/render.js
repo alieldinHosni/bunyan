@@ -38,7 +38,7 @@ import {startArts} from "./art.js";
 import {PAGE, settle} from "./transit.js";
 import {syncCoach} from "./coachfab.js";
 import {keepRead} from "./liveread.js";
-import {simple} from "./simple.js";
+import {simple} from "../engine/feat.js";
 import {featOn, homeTab, tabOn} from "../engine/feat.js";
 import {warmSoon} from "./chatload.js";
 

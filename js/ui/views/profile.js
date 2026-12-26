@@ -21,10 +21,10 @@ import {themeName, themeOf} from "../theme.js";
 import {planName} from "../../i18n/exnames.js";
 import {glyph, goalArt} from "../glyphs.js";
 import {state as smartState} from "../smartcoach.js";
-import {avatar, backupState, memCount} from "../settings.js";
+import {avatar, backupState, learnState, memCount} from "../settings.js";
 import {art} from "../art.js";
 import {backArrow} from "../nav.js";
-import {simple} from "../simple.js";
+import {simple} from "../../engine/feat.js";
 import {featOn, useOf, usesFood, usesTrain} from "../../engine/feat.js";
 import {streaks} from "../../engine/stats.js";
 
@@ -150,7 +150,7 @@ function vSettings(){
     +(tr?prow('data-sheet="set_training"',"dumbbell",t("Workout settings"),t("Rest timer, warm-up, effort, equipment")):'')
     +(!fo?'':prow('data-sheet="set_food"',"bowl",t("Nutrition"),fmtN(g.kcal)+tu(" kcal")+" · "+g.p+tu("g")+" "+t("Protein").toLowerCase()+" · "
       +t((pref.meals||4)===1?"1 meal":"{n} meals").replace("{n}",pref.meals||4),"",macroRing(g))));
-  /* Simple mode (js/ui/simple.js), and what it can leave on; the coach's own rows. */
+  /* Simple mode (js/engine/feat.js), and what it can leave on; the coach's own rows. */
   h+=group(t("Coach"),
      pswitch('data-toggle="simple"',"clipboard",t("Simple mode"),
        t(plain?"Logging only. Turn any part back on below or in Workout settings":"Turn off Coach, Progress and every suggestion: a plain log"),plain)
@@ -160,6 +160,7 @@ function vSettings(){
     +(!featOn("coach")?'':prow('data-sheet="set_smart"',"spark",t("Smart coach"),t(smartLabel()))
       /* What the coach keeps about the person, each line removable (settings.js memSheet). */
       +prow('data-sheet="coachmem"',"clipboard",t("What the coach remembers"),(function(n){return n?t(n===1?"1 thing":"{n} things").replace("{n}",n):t("Nothing yet");})(memCount()))
+      +prow('data-sheet="set_learned"',"target",t("What I have learned about you"),learnState())
       +prow('data-sheet="set_chat"',"clock",t("Chat history"),t("The last 30 days, to read"))));
   /* The backup says how old the last one is, in the caution colour when there has never
      been one or it is over a month old. */

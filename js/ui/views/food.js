@@ -7,7 +7,7 @@ import {usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topAvatar} from "./home.js";
 import {dish, fi, goBtn, macros, plateSvg} from "../plate.js";
 import {hb} from "../haptic.js";
-import {simple} from "../simple.js";
+import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {learnedDiffers, learnedNow, maintenanceInUse} from "../../engine/energy.js";

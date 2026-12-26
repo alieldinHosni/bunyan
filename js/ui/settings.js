@@ -39,6 +39,7 @@ import {afTile} from "./views/addfood.js";
 import {chat, wanted} from "./chatload.js";
 import {sheet as smartSheet, state as smartState} from "./smartcoach.js";
 import {listFacts} from "../coach/context.js";
+import {allLearned} from "../engine/learn.js";
 
 /* ---- the grammar ------------------------------------------------------------------ */
 /* Owner, 21 Dec: settings should read like an app, not a form. A long footnote folds under
@@ -481,9 +482,26 @@ function memSheet(){
    +'<div class="sg-list" data-memlist="1">'+rows+'</div>'
    +'<p class="tiny" data-memempty="1"'+(rows?' hidden':'')+'>'+esc(t("Nothing yet. Tell the coach things like “I train before work” or “I don't like lunges”, and they show here."))+'</p>';}
 
-var SHEETS={set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
+/* ---- what it has learned (4.41, js/engine/learn.js; owner, 26 Dec: "this should be in the settings, also
+   has the option to accept and deny") ----------------------------------------------------------
+   Three groups: waiting for an answer, in use, and turned off. Nothing is used before a yes, and any
+   answer can be changed here. */
+function learnState(){var l=allLearned(),a=l.filter(function(x){return x.state==="ask";}).length,y=l.filter(function(x){return x.state==="yes";}).length;
+  return a?t(a===1?"1 to confirm":"{n} to confirm").replace("{n}",a):y?t(y===1?"1 in use":"{n} in use").replace("{n}",y):t("Nothing yet");}
+function learnSheet(){
+  var l=allLearned(),btn=function(x,yes,label,main){return '<button class="btn sm'+(main?'':' g')+'" data-learn'+(yes?'yes':'no')+'="'+esc(x.id)+'">'+esc(t(label))+'</button>';};
+  var part=function(st,title,acts){var m=l.filter(function(x){return x.state===st;});
+    return m.length?'<section class="lrn" data-k="lrn:'+st+'"><h3 class="mem-h">'+esc(t(title))+'</h3><div class="sg-list">'+m.map(function(x){
+      return '<div class="lrn-r" data-k="lr:'+esc(x.id)+'" data-learnrow="'+esc(x.id)+'"><b>'+esc(x.say)+'</b><p>'+esc(x.seen)+'</p><p>'+esc(x.use)+'</p><div class="lrn-a">'+acts(x)+'</div></div>';}).join("")+'</div></section>':"";};
+  return '<h2>'+esc(t("What I have learned about you"))+'</h2>'
+   +'<p class="tiny">'+esc(t(l.length?"I use only what you say yes to. You can change any answer.":"The more you log, the more I learn: your real training days, the lifts you prefer, how you eat over the week, what sleep does to you. It shows here once there is enough to be sure."))+'</p>'
+   +part("ask","Is this right?",function(x){return btn(x,true,"Yes, use it",1)+btn(x,false,"No, that's not me");})
+   +part("yes","In use",function(x){return btn(x,false,"Stop using it");})
+   +part("no","Not in use",function(x){return btn(x,true,"Use it after all");});}
+
+var SHEETS={set_learned:learnSheet,set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
   set_data:dataSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
 /* The inside of a settings sheet, or null when the name is not one of these. */
 function settingsSheet(name){return SHEETS[name]?SHEETS[name]():null;}
 
-export {avatar, backupState, initials, memCount, settingsSheet};
+export {avatar, backupState, initials, learnState, memCount, settingsSheet};

@@ -112,7 +112,7 @@ const WANT={"dock: Training → Food":"food","dock: Food → Coach":"coach","doc
   "swipe: Training → Food":"food","swipe: Food → Training":"train","open: the training plan":"train/plan/program",
   "plan tab tapped: Programs & exercises":"train/plan/programs","plan tab swiped: back to My program":"train/plan/program",
   "plan tab swiped: to Programs & exercises":"train/plan/programs","back: plan → Training":"train","open: Profile":"profile","back: Profile → Training":"train"};
-/* Simple mode has no Coach or Progress (js/ui/simple.js) */
+/* Simple mode has no Coach or Progress (js/engine/feat.js) */
 const MOVES=SIMPLE?MOVES_ALL.filter(m=>!/Coach|Progress/.test(m[0])).map(m=>m[0]==="dock: Training → Food"?m:m):MOVES_ALL;
 if(SIMPLE)await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.simple=true;st.saveDB();(await import("/js/ui/render.js")).render();});
 let bad=0;

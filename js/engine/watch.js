@@ -44,6 +44,7 @@ import {lastWeight} from "./formulas.js";
 import {weightTrend} from "./stats.js";
 import {lightOnPurpose} from "./conditions.js";
 import {reasons} from "./reason.js";
+import {toAsk} from "./learn.js";
 
 function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}
 function gap(from,to){return Math.round((Date.parse(to)-Date.parse(from))/864e5);}
@@ -72,7 +73,7 @@ function training(add,p,ss,now,ws){
   /* ---- it hurts, and it keeps hurting (our rule: two of its last three workouts, inside six weeks) ---- */
   var inPlan={};sp.days.forEach(function(d){(d.ex||[]).forEach(function(e){if(!isActivity(e.name))inPlan[e.name]=1;});});
   var sore=Object.keys(inPlan).map(function(n){
-    var l=[];lifts.forEach(function(s){if(l.length>=3||gap(s.date,now)>42)return;(s.entries||[]).forEach(function(e){if(e.name===n&&((e.sets||[]).length||e.pain))l.push(e.pain?1:0);});});
+    var l=[];lifts.forEach(function(s){if(l.length>=3||gap(s.date,now)>42)return;(s.entries||[]).forEach(function(e){if(e.name===n&&((e.sets||[]).length||e.pain))l.push(e.pain?1:0);else if(e.swapFor===n&&e.swapWhy==="pain")l.push(1);});});
     return {n:n,k:l.filter(Boolean).length,of:l.length};}).filter(function(x){return x.k>=2;}).sort(function(a,b){return b.k-a.k;})[0];
   if(sore){var to=standIn(sore.n,S.gear,limitsOf(p),inPlan);
     add({id:"pain",area:"train",sev:3,title:fill(t("{x} keeps hurting"),{x:exName(sore.n)}),
@@ -198,6 +199,10 @@ function watch(){
       add({id:"cardio-none",area:"train",sev:1,title:t("No cardio in your plan yet"),
         why:fill(t("Your food does most of the work. Easy cardio helps keep the result and your heart fit: {n} minutes this week is a good start."),{n:w.step}),
         fix:{label:t("Add cardio to my plan"),act:"cardioset"},sig:[goals]});}
+  /* ---- something learned, to be told it is right (engine/learn.js) ---- */
+  var la=S.active?null:toAsk();
+  if(la)add({id:"learn-ask",area:la.area==="food"?"food":"train",sev:1,title:t("I noticed something. Is it right?"),why:la.seen+" "+la.use,head:la.say,
+    options:[{id:"yes",say:t("Yes, use it"),give:""},{id:"no",say:t("No, that's not me"),give:""}],fix:{label:"",act:"learn",q:la.id},sig:[la.id,la.say]});
   /* ---- the facts put together (engine/reason.js) ---- */
   if(!S.active)reasons().forEach(function(f){if(f.area==="food"?usesFood():usesTrain())out.push(f);});
   return out;}

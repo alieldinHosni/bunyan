@@ -4,6 +4,7 @@
 import {useOf, usesFood, usesTrain} from "../../engine/feat.js";
 import {coachNow} from "../../engine/coachinfo.js";
 import {tell} from "../../engine/reason.js";
+import {accept, deny, heard} from "../../engine/learn.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
 import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
@@ -168,9 +169,12 @@ function keepLater(){
   var e0=S.profile.goalEta,fw=forecast(),nd=fw.now&&fw.now.days!=null?fw.date(fw.now.days):null;if(!nd)return false;
   S.profile.goalEta=nd;saveDB();render();
   toast(t("Kept: the plan is now {w}.").replace("{w}",when(nd)),function(){if(e0)S.profile.goalEta=e0;else delete S.profile.goalEta;saveDB();render();});return true;}
+/* A yes or a no to something it learned (engine/learn.js), from the card or from Settings, with Undo. */
+function learnSay(id,yes){var w=JSON.parse(JSON.stringify([S.learnOk||null,S.unlearn||null,S.learnAt||null]));if(yes)accept(id);else deny(id);saveDB();render();
+  toast(t(yes?"Good. I will go by that from now on.":"Noted: I will not go by that."),function(){["learnOk","unlearn","learnAt"].forEach(function(k,i){if(w[i])S[k]=w[i];else delete S[k];});saveDB();render();});}
 function pcFix(id,opt){
   var f=checkPlans().filter(function(x){return x.id===id;})[0];if(!f)return;
-  var act=f.fix.act;
+  var act=f.fix.act;if(!/^(reason|learn)$/.test(act))heard(id,f.area,true);
   if(act==="meals"){openMealPlan(mealPrefs());return;}
   /* What the coach's watch asks for (engine/watch.js): taken to where it is done. */
   var go={totrain:{tab:"train"},tofood:{tab:"food"},toweigh:{sheet:"weigh"},tocardio:{actsheet:"1"},cardioset:{cardioset:"1"},cardioup:{cardioup:String(f.fix.min||0)}}[act];
@@ -216,6 +220,7 @@ function pcFix(id,opt){
   /* An answer to its question (engine/reason.js): kept a month, and it thinks again at once. */
   if(act==="reason"){var r0=JSON.parse(JSON.stringify(S.reason||null));tell(f.fix.q,opt);saveDB();render();
     toast(t("Thanks, that helps."),function(){if(r0)S.reason=r0;else delete S.reason;saveDB();render();});return;}
+  if(act==="learn"){learnSay(f.fix.q,opt==="yes");return;}
   if(act==="program"){toPlan("train","program");return;}
   if(act==="birth"||act==="preg"||act==="women"){askStep(act);return;}
   if(act==="moveday"){openSheet("planschedule");return;}
@@ -566,6 +571,8 @@ function register(){
   /* Coach AI's advice: the most important thing, or all of it. */
   key("advall",function(D){V.advall=D.advall==="1";render();return;});
   key("pcfix",function(D){var f=checkPlans().filter(function(x){return x.id===D.pcfix;})[0];if(f)made(f.id,f.title,function(){pcFix(D.pcfix,D.opt);});return;});
+  key("learnyes",function(D){learnSay(D.learnyes,true);return;});
+  key("learnno",function(D){learnSay(D.learnno,false);return;});
   key("notit",function(D){var r0=JSON.parse(JSON.stringify(S.reason||null));tell("no:"+D.notit);saveDB();render();
     toast(t("Noted. I will look for another reason."),function(){if(r0)S.reason=r0;else delete S.reason;saveDB();render();});return;});
   key("pckeep",function(D){var fk=checkPlans().filter(function(x){return x.id===D.pckeep;})[0];
@@ -574,8 +581,8 @@ function register(){
       toast(t("Kept: the coach plans from it now."),function(){S.coachBase=bk;saveDB();render();});return;}
     /* Behind the road and kept: the later date is the plan from here. */
     if(fk&&fk.id==="road"&&keepLater())return;
-    if(fk){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
-      toast(t("Kept as it is."),function(){delete S.pcDismiss[fk.id];saveDB();render();});}return;});
+    if(fk){var unsay=heard(fk.id,fk.area,false);S.pcDismiss=S.pcDismiss||{};S.pcDismiss[fk.id]=JSON.stringify(fk.sig);saveDB();render();
+      toast(t("Kept as it is."),function(){unsay();delete S.pcDismiss[fk.id];saveDB();render();});}return;});
   key("pcreset",function(){S.pcDismiss={};S.coachDismiss={};saveDB();render();return;});
   key("cofix",function(D){var c=coachNow().filter(function(x){return x.id===D.cofix;})[0],w=c&&words(c);made("coach:"+(c?c.kind:""),w?w[0]:"",function(){coachFix(D.cofix);});return;});
   /* Ask the coach (js/ui/views/chat.js): open the conversation, ask a suggestion or what

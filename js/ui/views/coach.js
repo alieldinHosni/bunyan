@@ -14,6 +14,8 @@
        the count above it the number shown
      · the assessment, to take again, and the small print
    Before the assessment, only the way to start it. */
+import {allLearned} from "../../engine/learn.js";
+import {learnState} from "../settings.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
 import {phead} from "../phead.js";
 import {t} from "../../i18n/dict.js";
@@ -76,6 +78,8 @@ function coachList(){
      +'<button class="btn g sm" data-stressask="1">'+esc(t("Better now?"))+'</button></div>';}
   if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you set aside"),t(kept===1?"1 item. It comes back if your numbers change.":"{n} items. They come back if your numbers change.").replace("{n}",kept))
      +'<button class="btn g sm" data-pcreset="1">'+esc(t("Show again"))+'</button></div>';
+  /* The newest thing it learned, and the page with all of them (engine/learn.js). */
+  var ln=allLearned().filter(function(x){return x.state!=="no";});if(ln.length)rows+='<button class="srow" data-sheet="set_learned">'+row("mind",t("What I have learned about you"),learnState())+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   var log=coachLog();
   if(log.length)rows+='<button class="srow" data-sheet="coachlog">'+row("clipboard",t("What the coach changed"),pretty(log[log.length-1].at)+": "+log[log.length-1].say)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   rows+='<button class="srow" data-setup="1">'+row("restore",t("Take the assessment again"),t(!usesFood()?"Rebuilds your training. You see it first.":!usesTrain()?"Rebuilds your targets and meals. You see them first.":"Rebuilds your training and meals. You see both first."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'

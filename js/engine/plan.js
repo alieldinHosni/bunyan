@@ -16,6 +16,7 @@ import {JUDGED, RANGE, rangeFor, weeklySets} from "./volume.js";
 import {ceilingFor, recoverOf, statusOf} from "../coach/landmarks.js";
 import {rebase} from "./drift.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
+import {learned, trait} from "./learn.js";
 import {birthStage, fitDose, gentle, pelvicDaily, rulesFor} from "./conditions.js";
 
 /* ============================================================ plan engine */
@@ -660,11 +661,13 @@ function logged(){
    a new week, a generated workout and a swap reach for first. */
 function liked(){return (S.favs||[]).concat((S.myEx||[]).filter(function(m){return m.m&&m.m!=="Other";}).map(function(m){return m.n;}));}
 /* What the week builder needs to know about this person (js/engine/build.js h). */
+/* A lift always traded for another (engine/learn.js): the week starts from the one they choose. */
+function chosen(k){return learned().filter(function(x){return x.from;}).map(function(x){return x[k];});}
 function helpersFor(p){
   return {usable:usable,avoids:avoids,limits:limitsOf(p),familiar:logged,
     train:function(g){return goalsOf(p).some(function(k){return goalOf(k).train==="hyp";})?"hyp":goalOf(g).train;},
     pool:familiar(),dose:function(n){return doseFor(n,p);},
-    favs:liked(),skip:S.skip||[],skilled:p.level==="experienced"||p.level==="advanced",weekdays:spreadWd,
+    favs:liked().concat(chosen("to")),skip:(S.skip||[]).concat(chosen("from")),skilled:p.level==="experienced"||p.level==="advanced",weekdays:function(n){return habitWd(n)||spreadWd(n);},
     /* A desk job counts only where it was asked (the assessment asks it for food). */
     pairs:pairsFor(p),
     sits:p.job==="desk"&&usesFood()};}
@@ -710,7 +713,10 @@ function builtProgram(p,gear){
    → {ds: which training day each weekday gets, miss: big muscles left out, run: muscles
    trained on days next to each other} */
 var BIGM=["Chest","Back","Quads","Shoulders","Hamstrings","Glutes"];
-function weekdaysOf(p){return ((p.wd||[]).length>=2?p.wd.slice(0,6).map(Number):spreadWd(Math.max(1,Math.min(6,num(p.days)||3)))).slice().sort(function(a,b){return a-b;});}
+/* The days they fixed; else the ones they really train on, when that is as many (engine/learn.js); else
+   spread over the week. */
+function habitWd(n){var d=trait("days");return d&&d.days.length===n?d.days:null;}
+function weekdaysOf(p){return ((p.wd||[]).length>=2?p.wd.slice(0,6).map(Number):habitWd(num(p.days)||3)||spreadWd(Math.max(1,Math.min(6,num(p.days)||3)))).slice().sort(function(a,b){return a-b;});}
 function layOut(days,wds){
   var T=days.filter(function(d){return (d.ex||[]).length;}),n=wds.length,best=null;
   var mus=T.map(function(d){var m={};d.ex.forEach(function(e){m[muscleOf(e.name)]=1;});return m;});
@@ -803,4 +809,4 @@ function buildPlan(id){
 }
 
 
-export {whyIn, fitToTime, HOW, setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {weekdaysOf, whyIn, fitToTime, HOW, setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
