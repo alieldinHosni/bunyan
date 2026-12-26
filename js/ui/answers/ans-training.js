@@ -13,7 +13,7 @@ import {isActivity} from "../../data/activities.js";
 import {fold, intentOf} from "../../coach/intent.js";
 import {addDays as addDaysW} from "../../engine/schedule.js";
 import {muscleOf} from "../../data/exercises.js";
-import {coolOf, warmFor} from "../../engine/prep.js";
+import {coolOf, warmFor} from "../../engine/warmup.js";
 import {faqRank} from "../../engine/faq.js";
 import {guardNums} from "../../coach/guard.js";
 import {LANDMARKS, statusOf} from "../../coach/landmarks.js";
@@ -120,7 +120,7 @@ function aWarmPlan(a){
   if(S.active)d={name:S.active.dayName,ex:S.active.entries};
   else if(pl&&pl.day&&!pl.rest)d=pl.day;
   else if(sp)d=nextDayOf(sp);
-  /* The same coach's choice the workout opens with (js/engine/prep.js). */
+  /* The same coach's choice the workout opens with (js/engine/warmup.js). */
   var es=d?(d.ex||[]).map(function(e){return {name:e.name,planned:e,sets:[]};}):null,w=es&&es.length?warmFor({entries:es,dayId:d.id}):null,c=w?coolOf(es,{dayId:d.id}):null;
   if(w&&(w.fix||[]).length){p(a,t("For your squat check first:"));l(a,w.fix.map(function(x){return exName(x.name);}));}
   if(w&&w.drills.length){

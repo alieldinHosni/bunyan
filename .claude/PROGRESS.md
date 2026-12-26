@@ -2,7 +2,7 @@
 
 The owner: the warm-up, the static stretches and the cool-down should be the coach's, from the training about to be done and the
 assessment, different for each type of training and activity, "not like a standard templates".
-- js/engine/warmup.js rewritten; js/engine/prep.js (new) reads who the person is. Seventeen kinds of activity each have their own
+- js/engine/warmup.js rewritten; its warmFor and coolOf read who the person is. Seventeen kinds of activity each have their own
   pulse, moves, easy start (rallies, strides, first kilometre) and stretches; a lift leads up by weight, with more steps when heavy.
 - The person changes it: sore joints (prepared first, loading moves out), age 65+, heart, a break, new, desk job, minutes, a low day, a
   lighter week, squat-check findings only when the day loads them, nothing laid over the first six weeks after a birth. A move passed over

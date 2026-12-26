@@ -9,7 +9,7 @@ import {FAULTS_ASK} from "../../engine/corrective.js";
 import {featOn} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
 import {exName} from "../../i18n/exnames.js";
-import {coolOf, warmFor} from "../../engine/prep.js";
+import {coolOf, warmFor} from "../../engine/warmup.js";
 import {loadInstructions, muscleOf} from "../../data/exercises.js";
 import {S} from "../../state.js";
 import {fmtW} from "../../units.js";
@@ -23,7 +23,7 @@ var PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z
 var STOPI='<svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
 var INFO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>';
 
-/* What it holds is the coach's (js/engine/prep.js): today's workout, the assessment, how today is. */
+/* What it holds is the coach's (js/engine/warmup.js): today's workout, the assessment, how today is. */
 function warmOf(a){return warmFor(a);}
 
 /* The warm-up shows before the first set of a session, unless it is switched off;

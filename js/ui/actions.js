@@ -12,7 +12,7 @@ import {asStarted, blockDay, blockNow, ensureBlock, phaseNow} from "../engine/bl
 import {supersetsFor} from "../engine/phase.js";
 import {noteSet, sessionClock, sessionWall} from "./views/session.js";
 import {coolFor} from "./views/warmup.js";
-import {noteTicks} from "../engine/prep.js";
+import {noteTicks} from "../engine/warmup.js";
 import {stopHold} from "./hold.js";
 import {leave} from "./motion.js";
 import {FOODDB, nutritionFor, recalcItem, toLogItem} from "../engine/nutrition.js";
