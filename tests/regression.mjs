@@ -2375,8 +2375,8 @@ await test("Keyboard (iPhone): a field in a sheet takes a tap without the page s
   eq(await page.evaluate(()=>{const f=document.getElementById("mf_f"),b=f.getBoundingClientRect();
     /* Fat is a number field: the app's own keypad (js/ui/keypad.js) is what comes up for it. */
     const kp=document.querySelector(".kpad.on"),lim=kp?kp.getBoundingClientRect().top:420;
-    return [document.activeElement&&document.activeElement.id,f.style.transform,Math.round(b.top)>=0&&Math.round(b.bottom)<=lim,scrollY];}),
-    ["mf_f","",true,y0],"Fat has the focus, back in place, in sight above the keys, the page where it was");
+    return [(document.querySelector("input.kpf")||{}).id,f.style.transform,Math.round(b.top)>=0&&Math.round(b.bottom)<=lim,scrollY];}),
+    ["mf_f","",true,y0],"Fat is typed into by the keypad (no browser focus, 26 Dec), in its place, in sight above the keys, the page where it was");
   /* The next field by the keyboard's arrow: brought into view by the sheet. */
   await page.evaluate(()=>{document.querySelector("#sheet .sheetbox").scrollTop=0;});
   await page.evaluate(async()=>{const K=await import("/js/ui/keyboard.js");const f=document.getElementById("mf_f");K.reveal(f);});
@@ -2388,7 +2388,10 @@ await test("Keyboard (iPhone): a field in a sheet takes a tap without the page s
 },{ua:IPHONE});
 await test("Keyboard: other phones keep the browser's own handling of a tapped field",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("manual",{name:"",meal:"Breakfast"});});await pause(page,600);
-  eq(await touch(page,'label[for="mf_f"] .aftile-k'),false,"left to the browser");
+  /* A field of letters; a number's is the app's keypad on every phone, its label's tap too (26 Dec). */
+  eq(await touch(page,"#mf_n"),false,"left to the browser");
+  eq(await touch(page,'label[for="mf_f"] .aftile-k'),true,"a number's label: the keypad's");
+  eq(await page.evaluate(()=>[(document.querySelector("input.kpf")||{}).id,!!document.querySelector(".kpad.on")]),["mf_f",true],"and it opens for it");
 });
 await test("Supplement doses: mg, mcg and IU are read as doses",async page=>{
   const r=await page.evaluate(async()=>{
