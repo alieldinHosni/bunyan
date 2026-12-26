@@ -183,19 +183,6 @@ function sessionMusclesIn(s){
     c[g].done+=d;c[g].planned+=pl;});
   return WORDER.map(function(g){return c[g];});}
 
-/* Cardio and sport this week, in minutes, against the widely used guideline of 150
-   minutes of moderate activity a week. Counted from the first day of the week, as the
-   sets above are; recent says whether any was done in the last four weeks. */
-function weeklyCardioIn(log,from,now){
-  var min=0,recent=false,cut=isoBack(now,28);
-  sessionsOf(log).forEach(function(s){
-    s.entries.forEach(function(e){
-      if(!isActivity(e.name))return;
-      if(s.date>=cut)recent=true;
-      if(s.date<from)return;
-      (e.sets||[]).forEach(function(x){min+=num(x.min);});});});
-  return {min:Math.round(min),target:150,recent:recent};}
-
 /* ---- body ------------------------------------------------------------------- */
 /* Weigh-ins in the window, or all of them for n = 0 (body.js has the rules). */
 function weighInsIn(body,n,now){
@@ -454,4 +441,4 @@ function challengesIn(log,mo,kg){
 
 export {sessionMusclesIn, bodyFatSeriesIn, challengesIn, MONTH_TIERS, SESSION_TIERS, monthCalIn, byUse, cardioIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
         monthRecapIn, muscleShareIn, newest, overviewIn, pct100, recentRecordsIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn,
-        strengthIndexIn, topLiftsIn, volumeSeriesIn, weekRunIn, weeklyCardioIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn, win, working};
+        strengthIndexIn, topLiftsIn, volumeSeriesIn, weekRunIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn, win, working};

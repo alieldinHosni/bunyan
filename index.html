@@ -170,13 +170,13 @@
 <link rel="modulepreload" href="./js/ui/bodyneeds.js">
 <link rel="modulepreload" href="./js/ui/phead.js">
 <link rel="modulepreload" href="./js/ui/road.js">
+<link rel="modulepreload" href="./js/engine/cardio.js">
 <link rel="modulepreload" href="./js/ui/facts.js">
 <link rel="modulepreload" href="./js/engine/zones.js">
 <link rel="modulepreload" href="./js/engine/sun.js">
 <link rel="modulepreload" href="./js/data/tzplaces.js">
 <link rel="modulepreload" href="./js/coach/missed.js">
 <link rel="modulepreload" href="./js/coach/recovery.js">
-<link rel="modulepreload" href="./js/engine/cardio.js">
 <link rel="modulepreload" href="./js/knowledge/acute-variables.js">
 <link rel="modulepreload" href="./js/coach/block.js">
 <link rel="modulepreload" href="./js/i18n/exwhole.js">
@@ -191,6 +191,7 @@
 <link rel="modulepreload" href="./js/coach/checkin.js">
 <link rel="modulepreload" href="./js/coach/forecast.js">
 <link rel="modulepreload" href="./js/engine/figures.js">
+<link rel="modulepreload" href="./js/engine/watch.js">
 <link rel="modulepreload" href="./js/coach/monthly.js">
 <link rel="modulepreload" href="./js/ui/checkin.js">
 <link rel="modulepreload" href="./js/knowledge/phases.js">
@@ -4328,6 +4329,10 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .cpl-bar .pl{background:color-mix(in srgb,var(--text) 22%,transparent)}
 .cpl-bar .dn{background:var(--ok)}
 .cpl-bar b{position:absolute;inset-block:-3px;width:2px;margin-inline-start:-2px;background:var(--text)}
+.cpl-s{margin:0;font-size:14px;line-height:1.4;color:var(--sub)}
+/* Opened under its own heading (My program), it is not said twice. */
+.program-detail .cpl-h .tsec-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.program-detail .cpl-h p{margin:0;font-size:15px;color:var(--text)}
 .cpl .btn{margin:0}
 .cpl-sub{margin:2px 0 var(--s4)}
 .cpl-seg{display:grid;grid-template-columns:1fr 1fr;gap:var(--s1);padding:var(--s1);border-radius:var(--rpill);background:var(--surface);margin-bottom:var(--s3)}
@@ -7931,7 +7936,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #app .pnls .pnl-r :is(.mrail,.exmine){margin-inline:calc(-1 * var(--s4));padding-inline:var(--s4);scroll-padding-inline:var(--s4)}
 #app .pnls .pnl-r .exbar{margin:var(--s2) 0 0}
 #app .pnls .pnl .drows{margin-bottom:0}
-#app .psec.pnls .pnl .drow.bsp{background:none}
+#app .psec.pnls .pnl .drow.bsp{background:var(--raised)}
 #app .pnls .pnl .bphead+.drows{margin:calc(-1 * var(--s2)) 0 calc(-1 * var(--s3))}
 #app .pnls .pnl-r .exbar>*{white-space:nowrap;flex-shrink:0}
 #app .pnls .pnl-r .exbar{gap:var(--s1)}

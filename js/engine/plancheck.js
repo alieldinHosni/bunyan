@@ -33,6 +33,7 @@ import {S, split} from "../state.js";
 import {fmtN, num} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
 import {lightOnPurpose} from "./stress.js";
+import {watch} from "./watch.js";
 import {foodDrift, trainDrift, workoutDrift} from "./drift.js";
 import {exName} from "../i18n/exnames.js";
 
@@ -287,7 +288,8 @@ function checkPlansAll(){
     if(hasDF&&/^(kcal-up|kcal-down|kcal-steep|kcal-off|protein|meals-off)$/.test(x.id))return false;
     if(hasDT&&/^(vol-low|vol-fit|vol-high)$/.test(x.id))return false;
     return true;});
-  return out;}
+  /* And the week as it goes (engine/watch.js). */
+  return out.concat(watch());}
 /* Kept as it is ("Keep it as it is"), until its numbers change. */
 function pcKept(f){var dis=S.pcDismiss||{};return dis[f.id]===JSON.stringify(f.sig);}
 function checkPlans(){

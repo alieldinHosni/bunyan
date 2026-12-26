@@ -10,7 +10,7 @@
    than 3 METs (stretching, yoga, pilates' lighter forms) is not cardio and is not counted.
 
    Progression, the book's too: about 15 minutes three times a week to start, and never more
-   than a tenth more a week. So this week's aim (step) comes from what the last four weeks
+   than about a tenth more a week. So this week's aim comes from what the last four weeks
    held, not from the guideline at once.
 
    In the program: cardio on its own days (one "Cardio" day on rest weekdays), or after the
@@ -27,7 +27,7 @@ import {actInfo, isActivity} from "../data/activities.js";
 import {goalsOf} from "../data/goals.js";
 import {S, split} from "../state.js";
 import {num, today, uid} from "../util.js";
-import {addDays, weekOrder, weekStartOf} from "./schedule.js";
+import {addDays, pinnedAllOn, weekOrder, weekStartOf} from "./schedule.js";
 import {perWeek} from "./volume.js";
 
 var START=45,EASY=4,HARD=7,MIN_BOUT=10,MAX_BOUT=60;
@@ -43,15 +43,19 @@ function logged(from,to){
     (s.entries||[]).forEach(function(e){if(!isActivity(e.name))return;(e.sets||[]).forEach(function(x){var q=eqMin(e.name,x.min,x.rpe);o.eq+=q;if(q){o.raw+=num(x.min);k=1;}});});
     o.n+=k;});
   o.eq=Math.round(o.eq);o.raw=Math.round(o.raw);return o;}
-/* The four full weeks before this one, from the first with any cardio in it: minutes a
-   week, as counted and as done. */
+/* The four full weeks before this one.
+   eq: the usual week, as counted: the most that two of the four held (26 Dec). The average
+   of only the weeks with cardio in them made one long padel weekend the usual, and its aim
+   175 minutes; an average of all four lags so far behind that a steady week never moved on.
+   Held twice, a level is really there, and a missed week does not undo it.
+   raw: minutes a week as done, on average, a week without any as zero (what food is checked
+   against), counted from the first week anything at all was logged. */
 function lately(){
-  var ws=weekStartOf(today()),w=[];
-  for(var i=1;i<=4;i++)w.push(logged(addDays(ws,-7*i),addDays(ws,-7*i+6)));
-  while(w.length&&!w[w.length-1].eq)w.pop();
+  var ws=weekStartOf(today()),w=[],first=(S.sessions||[]).reduce(function(a,s){return s.date<a?s.date:a;},"9999");
+  for(var i=1;i<=4;i++){var from=addDays(ws,-7*i),to=addDays(ws,-7*i+6);if(to>=first)w.push(logged(from,to));}
   if(!w.length)return {eq:0,raw:0};
-  var sum=function(k){return Math.round(w.reduce(function(a,x){return a+x[k];},0)/w.length);};
-  return {eq:sum("eq"),raw:sum("raw")};}
+  var top=w.map(function(x){return x.eq;}).sort(function(a,b){return b-a;});
+  return {eq:top[1]||0,raw:Math.round(w.reduce(function(a,x){return a+x.raw;},0)/w.length)};}
 /* What the program holds in a week. */
 function planned(sp){
   var o={eq:0,raw:0,n:0};
@@ -60,13 +64,37 @@ function planned(sp){
     o.n+=any*k;});
   o.eq=Math.round(o.eq);o.raw=Math.round(o.raw);return o;}
 function goalMin(p){return goalsOf(p||S.profile)[0]==="lose"?250:150;}
-/* This week's aim: a tenth over what the last weeks held, from the book's start. */
-function stepMin(p){
-  var a=lately().eq;return Math.min(goalMin(p),Math.max(START,r5(Math.floor(a*1.1/5)*5)));}
-/* The week, in one answer: done and planned (counted minutes), the aim now, the goal. */
+/* What this week could hold: a tenth over the usual week, from the book's start, to the
+   nearest 5 minutes. (Rounded down, 45 a week led to 45 a week for ever.) */
+function stepMin(p){return Math.min(goalMin(p),Math.max(START,r5(lately().eq*1.1)));}
+/* The week, in one answer, for every page: done, planned and the aim (counted minutes), what
+   it could hold, the goal. The aim is what the plan holds, or what the person is ready for
+   where that is more, unless they set the minutes themselves. */
 function cardioWeek(){
   var ws=weekStartOf(today()),d=logged(ws,today()),sp=null;try{sp=split();}catch(e){}
-  return {done:d.eq,raw:d.raw,n:d.n,plan:planned(sp).eq,step:stepMin(),goal:goalMin(),lately:lately()};}
+  var c=(S.profile||{}).cardio,own=!!(c&&c.mode&&c.mode!=="none"&&num(c.min)),plan=planned(sp).eq,step=stepMin();
+  return {done:d.eq,raw:d.raw,n:d.n,plan:plan,step:step,aim:own&&plan?plan:Math.max(step,plan),own:own,goal:goalMin(),lately:lately()};}
+
+/* What was logged on a day that stands in for the cardio planned on it: enough minutes,
+   whatever they were (a match, a ride), as counted. */
+function didCardio(iso,day){
+  var want=(day.ex||[]).reduce(function(a,e){return a+eqMin(e.name,num(e.min)||30,e.rpe);},0);
+  return want>0&&logged(iso,iso).eq>=want?(S.sessions||[]).filter(function(s){return s.date===iso&&(s.entries||[]).some(function(e){return isActivity(e.name);});})[0]:null;}
+/* Cardio still to come this week that is no longer needed (owner, 26 Dec: "maybe I don't log
+   the cardio but I played padel or football … would that be automatically understood?"): what
+   was done has reached the plan's minutes, counting what other days this week still hold.
+   {done, plan, by: [names]}, or null. */
+function coveredOn(sp,iso){
+  var now=today(),ws=weekStartOf(now);if(!sp||sp.schedule!=="week"||iso<now||iso>addDays(ws,6))return null;
+  var d=logged(ws,now),pl=planned(sp).eq,need=pl-d.eq;if(!pl||!d.eq)return null;
+  for(var x=now;x<=iso;x=addDays(x,1)){
+    var here=pinnedAllOn(sp,x).filter(function(k){return !(S.sessions||[]).some(function(s){return s.date===x&&s.dayId===k.id;});});
+    here.forEach(function(k){if(x===iso&&k.cardio)return;
+      (k.ex||[]).forEach(function(e){if(isActivity(e.name))need-=eqMin(e.name,num(e.min)||30,e.rpe);});});}
+  if(need>=5)return null;
+  var by=[];(S.sessions||[]).forEach(function(s){if(s.date<ws||s.date>now)return;(s.entries||[]).forEach(function(e){
+    if(isActivity(e.name)&&(e.sets||[]).some(function(q){return eqMin(e.name,q.min,q.rpe)>0;})&&by.indexOf(e.name)<0)by.push(e.name);});});
+  return {done:d.eq,plan:pl,by:by};}
 
 /* ---- in the program --------------------------------------------------------------- */
 function lifts(d){return (d.ex||[]).some(function(e){return !isActivity(e.name);});}
@@ -109,4 +137,4 @@ function place(sp,c,o){
   out.n=Math.round(out.n);out.raw=Math.round(out.raw);
   return out;}
 
-export {cardioWeek, logged, eqMin, goalMin, lately, place, planned, stepMin, strip as stripCardio};
+export {cardioWeek, coveredOn, didCardio, logged, eqMin, goalMin, lately, place, planned, stepMin, strip as stripCardio};

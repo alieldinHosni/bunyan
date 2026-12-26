@@ -30,7 +30,7 @@ function findingCard(f,cls){
    /* What the coach tried and what each gives (engine/solve.js); one tap does it. */
    +(f.options?solutions(f.options,function(o){return 'data-pcfix="'+f.id+'" data-opt="'+esc(o.id)+'"';},f.head):'')
    +'<div class="pcf-acts">'+(f.options?'':'<button class="btn sm" data-pcfix="'+f.id+'">'+esc(f.fix.label)+'</button>')
-   +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t("Keep it as it is"))+'</button></div></div>';}
+   +'<button class="btn d sm" data-pckeep="'+f.id+'">'+esc(t(f.later?"Not now":"Keep it as it is"))+'</button></div></div>';}
 
 function coachCard(c,cls){
   var w=words(c);if(!w)return "";

@@ -7,6 +7,7 @@ import {isActivity, actInfo} from "../data/activities.js";
 import {S} from "../state.js";
 import {today} from "../util.js";
 import {nextPinned, pinnedAllOn, pinnedOn} from "./schedule.js";
+import {coveredOn, didCardio} from "./cardio.js";
 
 /* ---- where the rotation stands ------------------------------------------------
    The latest planned session sets it; a run or a match logged on its own (no day id)
@@ -75,8 +76,13 @@ function planOn(sp,iso){
   if(sp.schedule==="week"){
     var pd=pinnedOn(sp,iso),kw=iso===now?"today":"plan";
     if(!sp.days.some(function(d){return d.ex.length&&(d.wd||[]).length;}))return {kind:"none"};
-    if(pd)return {kind:kw,day:pd,name:pd.name,rest:false};
     var nx=nextPinned(sp,iso);
+    /* A cardio day reads the week, not only its own box: a match or a ride today is it done,
+       and one earlier in the week that already gave its minutes frees it. */
+    if(pd&&pd.cardio){
+      var dc=iso===now&&didCardio(iso,pd);if(dc)return {kind:"done",session:dc,day:pd,name:dc.dayName||pd.name};
+      var cv=coveredOn(sp,iso);if(cv)return {kind:kw,day:null,name:t("Rest day"),rest:true,covered:cv,next:(nextPinned(sp,addDaysISO(iso,1))||{}).day};}
+    if(pd)return {kind:kw,day:pd,name:pd.name,rest:false};
     return {kind:kw,day:null,name:t("Rest day"),rest:true,next:nx&&nx.day};}
   /* Today changed by hand to another day of the rotation, and not trained yet: the days
      after it follow on from that one, as they will once it is trained (owner, 2 Nov: the

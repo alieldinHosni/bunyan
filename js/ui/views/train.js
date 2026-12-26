@@ -209,7 +209,7 @@ function leadLine(c,iso){
   if(s.source==="missed")return flat(missedCard(iso,s));
   if(s.source==="plancheck"){var f=s.src;
     return compact(s.id,'<b>'+nums(f.title)+'</b>','<button class="btn sm" data-pcfix="'+esc(f.id)+'">'+nums(f.fix.label)+'</button>',
-      '<button class="tdc-later" data-pckeep="'+esc(f.id)+'">'+esc(t("Keep it as it is"))+'</button>');}
+      '<button class="tdc-later" data-pckeep="'+esc(f.id)+'">'+esc(t(f.later?"Not now":"Keep it as it is"))+'</button>');}
   if(s.source==="coach"){var w=words(s.src);if(!w)return "";
     return compact(s.id,'<b>'+nums(w[0])+'</b>','<button class="btn sm" data-cofix="'+esc(s.src.id)+'">'+nums(w[2])+'</button>',
       w[3]!=="ok"?'<button class="tdc-later" data-cokeep="'+esc(s.src.id)+'">'+esc(t("Not now"))+'</button>':'');}
@@ -279,6 +279,8 @@ function todayCard(sp,tp){
        "scattered … AI text"): "Next Full Body A · tomorrow". No label over a rest day. */
     label=now?"":t("Planned");name=t("Rest day");
     meta=tp.next?esc(t("Next"))+' <b>'+esc(planName(tp.next.name))+'</b> · '+esc(whenNext(tp.next.date,iso)):"";
+    /* The cardio planned here was already given by something else (engine/cardio.js coveredOn). */
+    if(p&&p.covered)meta=esc(t("Cardio covered: {x}, {n} min this week").replace("{x}",p.covered.by.map(function(x){return exName(x);}).join(S.prefs.lang==="ar"?"، ":", ")).replace("{n}",p.covered.done))+(meta?'<br>'+meta:'');
     /* A rest day is advice, not a lock: someone who feels good can train anyway. Not while
        the line offers a missed day for today: two different workouts offered at once. */
     var missing=now&&tp.line&&tp.line.kind==="sig"&&tp.line.sig.source==="missed";

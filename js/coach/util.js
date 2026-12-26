@@ -18,6 +18,7 @@ function infoOf(info){
     plyo:info.plyo||function(){return false;},
     compound:info.compound||function(){return false;},
     works:info.works||function(){return null;},
+    gentle:info.gentle||function(){return false;},
     load:info.load||function(n,w){return +w||0;}};}
 
 function num(v){v=+v;return isFinite(v)?v:0;}

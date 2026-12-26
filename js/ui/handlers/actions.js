@@ -300,4 +300,4 @@ function undo(tag){
   if(!canUndo(tag))return false;
   LAST.back();LAST=null;saveDB();render();return true;}
 
-export {ACTIONS, canUndo, perform, PLACE, undo};
+export {ACTIONS, canUndo, perform, PLACE, tap as tapKey, undo};

@@ -28,6 +28,7 @@ import {habitsCommit} from "../cloudsheets.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {empty, muscleOf, thumb} from "../../data/exercises.js";
 import {exName, planName} from "../../i18n/exnames.js";
+import {cardioWeek} from "../../engine/cardio.js";
 import {rateOf, weeklyVolume, bodyFat, daysBetween, e1rmSeries, liftHalf, liftProgress, measurements, nutrition, overview, streaks, strengthIndex, TOL, topLifts, weighIns, weightChange, cardio, challenges, liftHistory, milestones, monthCal, monthRecap, weightChanges, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg} from "../../engine/stats.js";
 import {goalTrend} from "../../engine/forecast.js";
 import {standingNow} from "../../engine/coachinfo.js";
@@ -873,9 +874,10 @@ function vHabits(r){
    +(st.days.length>=2?lineChart(st.days,{key:"steps"+r,ref:g.steps||null,fmt:function(v){return fmtN(v)+" "+t("steps");},
        aria:t("Steps")+", "+t("Daily average")+" "+fmtN(st.avg)}):'')+'</div>';
   if(!tr)return h;
-  /* Cardio and sport: minutes a week against the 150 most guidance names, the distance,
+  /* Cardio and sport: minutes a week, this week's against the plan's own aim
+     (js/engine/cardio.js, as My program and Coach say it), the distance,
      and the best running pace. */
-  var cd=cardio(r);
+  var cd=cardio(r),cw=cardioWeek();
   h+=lbl(t("Cardio & Sports"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');
   if(!cd.min)h+=habitEmpty("run",t("No cardio or sport in this range."),'<button class="btn g sm" data-actsheet="1">'+esc(t("Log cardio or a sport"))+'</button>');
   else{h+='<div class="pgcd">';
@@ -883,7 +885,7 @@ function vHabits(r){
      +(cd.km?'<div><b class="num">'+cd.km+'</b><small>km</small></div>':'')
      +(cd.best?'<div><b class="num">'+pace(cd.best.pace)+'</b><small>'+esc(t("best pace /km"))+'</small></div>':'')+'</div>';
     if(cd.weeks.length>=2)h+=capsChart(cd.weeks,{fmt:function(v){return fmtN(v)+" "+t("min");},aria:t("Cardio minutes a week")});
-    h+='<p class="pgnote">'+esc(t("Minutes a week. 150 minutes of moderate activity a week is the common health guideline."))+'</p></div>';}
+    h+='<p class="pgnote">'+[["d",cw.done],["s",cw.aim],["g",cw.goal]].reduce(function(s,x){return s.replace("{"+x[0]+"}",'<span class="num">'+x[1]+'</span>');},esc(t("This week: {d} of {s} minutes. Building up to {g} a week.")+" "+t("A hard minute counts for two.")))+'</p></div>';}
   return h;}
 
 /* ---- sheets opened from Progress ------------------------------------------------- */

@@ -447,7 +447,7 @@ function aWater(a){
 function aSteps(a){
   var g=S.goals||{},r=S.days[today()]||{},c=cardioWeek();
   p(a,fill(t("Steps today: {s} of {g}."),{s:fmtN(r.steps||0),g:fmtN(g.steps||0)}));
-  if(usesTrain())p(a,fill(t("Cardio this week: {m} of {t} minutes, on the way to {g} a week. A hard minute counts for two."),{m:c.done,t:c.step,g:c.goal}));
+  if(usesTrain())p(a,fill(t("Cardio this week: {m} of {t} minutes, on the way to {g} a week. A hard minute counts for two."),{m:c.done,t:c.aim,g:c.goal}));
   p(a,t(usesTrain()?"Walking is the easiest way to move more without cutting into recovery. A 10-minute walk after meals adds up.":"Walking is the easiest way to move more. A 10-minute walk after meals adds up."));
   return act(a,t("Log steps"),{"data-sheet":"steps"});}
 

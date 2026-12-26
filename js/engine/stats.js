@@ -9,7 +9,7 @@
 import {bodyFatOf, daysBetween, measurementsOf, rateOf, weightChangeOf, weightChangesOf, weightTrendOf} from "./body.js";
 import {bodyFatSeriesIn, byUse, cardioIn, challengesIn, commitIn, consistencyMonthIn, e1rmSeriesIn, isoBack, liftHalf, liftHistoryIn, liftProgressIn, liftsIn, milestonesIn,
         monthCalIn, monthRecapIn, muscleShareIn, newest, overviewIn, repsOnlyIn, repsSeriesIn, smoothWeightsIn, stepsIn, strengthIndexIn, volumeSeriesIn,
-        weekRunIn, weeklyCardioIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn} from "./figures.js";
+        weekRunIn, weeklySetsAvgIn, weeklyVolumeIn, weighInsIn} from "./figures.js";
 import {nutritionOf, streaksOf, TOL} from "./intake.js";
 import {dataRev, S, split} from "../state.js";
 import {num, today} from "../util.js";
@@ -46,7 +46,6 @@ var strengthIndex=memo("strengthIndex",function(n,k){return strengthIndexIn(LOG(
 var consistencyMonth=memo("consistencyMonth",function(){return consistencyMonthIn(LOG(),today());});
 /* This week, as the user's week runs (Saturday unless changed). */
 function weeklyVolume(){return weeklyVolumeIn(LOG(),weekStartOf(today()),S.plannedWeekly);}
-function weeklyCardio(){return weeklyCardioIn(LOG(),weekStartOf(today()),today());}
 
 /* ---- body ------------------------------------------------------------------- */
 /* The weight trend against the goal, the change since last week, the tape
@@ -94,6 +93,6 @@ var challenges=memo("challenges",function(mo,kg){return challengesIn(LOG(),mo,kg
 function weightChanges(){return weightChangesOf(S.body,today());}
 
 export {cardio, challenges, commitNow, monthCal, weightChanges, liftHistory, milestones, monthRecap, plannedDays, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg};
-export {rateOf, weeklyCardio, weightTrend, weeklyVolume, bodyFat, bodyFatSeries, consistencyMonth, daysBetween, e1rmSeries, isoAgo, liftHalf, liftProgress,
+export {rateOf, weightTrend, weeklyVolume, bodyFat, bodyFatSeries, consistencyMonth, daysBetween, e1rmSeries, isoAgo, liftHalf, liftProgress,
         measurements, muscleShare, nutrition, overview, recentRecords, streaks, strengthIndex, TOL,
         topLifts, volumeSeries, weighIns, weightChange};

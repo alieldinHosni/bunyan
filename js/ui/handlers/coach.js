@@ -43,7 +43,7 @@ function isSafety(q){var c=chat();return c?c.isSafety(q):false;}
 import {coachAct} from "../views/pcheck.js";
 import {chatSend, sendText, slotsFrom, toPlan} from "./common.js";
 import {closeCoach, holdCoach, toEnd} from "../coachfab.js";
-import {perform, undo} from "./actions.js";
+import {perform, tapKey, undo} from "./actions.js";
 import {addFact, removeFact} from "../../coach/context.js";
 import {has, key, on} from "./registry.js";
 
@@ -161,6 +161,9 @@ function pcFix(id,opt){
   var f=checkPlans().filter(function(x){return x.id===id;})[0];if(!f)return;
   var act=f.fix.act;
   if(act==="meals"){openMealPlan(mealPrefs());return;}
+  /* What the coach's watch asks for (engine/watch.js): taken to where it is done. */
+  var go={totrain:{tab:"train"},tofood:{tab:"food"},toweigh:{sheet:"weigh"},tocardio:{actsheet:"1"},cardioset:{cardioset:"1"},cardioup:{cardioup:String(f.fix.min||0)}}[act];
+  if(go){tapKey(go);return;}
   /* Fixed in the program itself, with Undo (engine/plancheck.js). */
   if(act==="heavy"||act==="shortrest"){
     var pg=split();if(!pg)return;

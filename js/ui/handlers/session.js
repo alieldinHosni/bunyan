@@ -166,7 +166,11 @@ function register(){
     saveSession(sf);render();return;});
   key("srpe",function(D){
     var sw9=V.fin&&sessionById(V.fin.id);if(!sw9)return;
-    sw9.srpe=+D.srpe;saveSession(sw9);render();return;});
+    sw9.srpe=+D.srpe;
+    /* A session tracked by GPS was never asked how hard it was; this is the answer, on the
+       activity's own scale, so a hard run counts for two (js/engine/cardio.js eqMin). */
+    (sw9.entries||[]).forEach(function(e){(e.sets||[]).forEach(function(x){if(x.gps)x.rpe={3:4,5:6,7:8}[sw9.srpe]||10;});});
+    saveSession(sw9);render();return;});
   /* The finish page's duration, from its two wheels (lstats.js durSheet). */
   key("findurok",function(){var sf=V.fin&&sessionById(V.fin.id),h=document.querySelector('#sheet .whl[data-whl="h"]'),m=document.querySelector('#sheet .whl[data-whl="m"]');
     if(sf&&h&&m){var mins=num(h.getAttribute("data-at"))*60+num(m.getAttribute("data-at"));

@@ -130,6 +130,13 @@ var PLAN={
   "deficit-volume":{domain:"nutrition",pri:68,effect:{kcal:1}},
   "surplus-low":{domain:"training",pri:63,effect:{volume:1}},
   "carbs-sport":{domain:"nutrition",pri:30,effect:{}},
+  /* The week as it goes (engine/watch.js): what stopped, ahead of what could be better. */
+  "away":{domain:"training",kind:"log",pri:54,effect:{}},
+  "food-gap":{domain:"nutrition",kind:"log",pri:49,effect:{}},
+  "weigh-gap":{domain:"body",kind:"log",pri:46,effect:{}},
+  "cardio-left":{domain:"training",kind:"log",pri:41,effect:{}},
+  "cardio-up":{domain:"training",pri:27,effect:{}},
+  "cardio-none":{domain:"training",pri:25,effect:{}},
   /* A change made by hand since the coach built the plan (engine/drift.js): ahead of the
      generic findings it stands in for when it works against the goal. */
   "drift-train":{domain:"training",pri:function(f){return f.sev>=2?58:24;},effect:{}},
@@ -176,9 +183,9 @@ function sig(o){
 function fromPlans(){
   return checkPlansAll().map(function(f){
     var m=planMapping(f.id);if(!m)return null;
-    return sig({id:f.id,domain:m.domain,pri:val(m.pri,f),effect:val(m.effect,f),page:"coach",source:"plancheck",src:f,
+    return sig({id:f.id,domain:m.domain,kind:m.kind,pri:val(m.pri,f),effect:val(m.effect,f),page:"coach",source:"plancheck",src:f,
       dismissed:pcKept(f),title:f.title,body:f.why,
-      actions:[{label:f.fix.label,attr:{"data-pcfix":f.id}},{label:t("Keep it as it is"),attr:{"data-pckeep":f.id}}]});}).filter(Boolean);}
+      actions:[{label:f.fix.label,attr:{"data-pcfix":f.id}},{label:t(f.later?"Not now":"Keep it as it is"),attr:{"data-pckeep":f.id}}]});}).filter(Boolean);}
 function fromCoach(){
   return coachAll().map(function(c){
     var m=COACH[c.kind];if(!m)return null;
@@ -246,7 +253,8 @@ function fromHouse(){
   var out=[];
   if(backupDue())out.push(sig({id:"backup",domain:"data",pri:10,effect:{},page:homeTab(),source:"housekeeping",src:{age:backupAgeDays()}}));
   var w=weighInDue();
-  if(w)out.push(sig({id:"weigh-in",domain:"body",kind:"log",pri:8,effect:{},page:homeTab(),source:"housekeeping",src:w}));
+  /* Once the goal cannot be judged without it, the coach says it (weigh-gap), not this line too. */
+  if(w&&!checkPlansAll().some(function(f){return f.id==="weigh-gap";}))out.push(sig({id:"weigh-in",domain:"body",kind:"log",pri:8,effect:{},page:homeTab(),source:"housekeeping",src:w}));
   return out;}
 var PROVIDERS=[fromStress,fromDeload,fromPlans,fromCoach,fromCheckin,fromMonthly,fromMissed,fromNeeds,fromFood,fromHouse];
 
