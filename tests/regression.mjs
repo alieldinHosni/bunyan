@@ -1755,10 +1755,14 @@ await test("Targets: goals save in place, the suggestion applies, and how the ea
   /* A little under the suggestion: the page's own offer is then the one calorie voice. Far
      under (it was 2,222), the plan check's "will not build muscle" speaks on Coach instead
      and the offer waits (js/engine/head.js rule 2), as the next lines check. */
-  const near=String(await page.evaluate(async()=>(await import("/js/engine/formulas.js")).macroTargets().kcal-20));
+  const own=await page.evaluate(async()=>(await import("/js/engine/formulas.js")).macroTargets().kcal),near=String(own-120);
   await page.fill('#g_kcal','2222');await page.tap('[data-savegoals]');await pause(page);
   eq(await ev(page,"[S.goals.kcal,V.tgedit,!!document.querySelector('#g_kcal')]"),[2222,false,false],"saved, the card closed");
   eq([!!(await page.$('[data-usesug]')),await page.evaluate(async()=>(await import("/js/engine/head.js")).headWhy("tg-suggest"))],[false,"calories"],"far under: the plan check speaks, the offer waits");
+  await planMenu(page,'[data-tgedit="1"]');
+  /* 20 kcal off is the scale's own noise (4.32): nothing to offer. */
+  await page.fill('#g_kcal',String(own-20));await page.tap('[data-savegoals]');await pause(page);
+  eq(await page.evaluate(async()=>(await import("/js/engine/head.js")).headNow().queue.some(x=>x.id==="tg-suggest")),false,"20 kcal off: no offer");
   await planMenu(page,'[data-tgedit="1"]');
   await page.fill('#g_kcal',near);await page.tap('[data-savegoals]');await pause(page);
   eq(await ev(page,"S.goals.kcal"),+near,"saved again");
@@ -3487,7 +3491,10 @@ await test("Coach: a lift getting harder at the same weight is raised with its r
 await test("Coach: an insight set aside stays aside when the next workout changes its details",async page=>{
   const under=await page.evaluate(async()=>(await import("/js/engine/coachinfo.js")).coachNow().filter(c=>c.kind==="under").map(c=>c.id));
   eq(under,["under"],"one id for the kind, not a list of muscles");
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.pcheck=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  /* One workout a week of three: the open check-in offers fewer days, so "less training than your
+     program has" waits (4.32, head.js ruleVolume: never both ways at once). Closed, it speaks. */
+  eq(await page.evaluate(async()=>((await import("/js/engine/head.js")).headNow().suppressed.find(x=>x.id==="under")||{}).by),"checkin:days","held back while the check-in offers fewer days");
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),W=await import("/js/engine/schedule.js"),U=await import("/js/util.js");st.S.ckDone=W.weekStartOf(U.today());st.saveDB();const V=(await import("/js/ui/view.js")).V;V.pcheck=true;(await import("/js/ui/render.js")).render();});await pause(page,300);
   await page.tap('[data-k="co:under"] [data-cokeep]');await pause(page,300);
   /* A new session moves the numbers behind it. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;

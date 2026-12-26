@@ -3,7 +3,7 @@
 The owner: "enhance the coach in general … tracibility after creation throughout the user present and any
 future interaction … build the right algorithm for the coach to always act right".
 How it was judged: tests/coach-sim.mjs (new, in CI) lives 74 made-up lives day by day for up to six months,
-18 kinds of trouble across four kinds of people, and asks every day what the coach would say. First run: 32
+23 situations across four kinds of people, and asks every day what the coach would say. First run: 32
 of 135 checks failed. Now 0 of 183. Two other models read the coach's decisions; what they found and the code
 confirmed is in here.
 - engine/watch.js, new things noticed: a lift that hurts in two of its last three workouts; losing over 1% of
