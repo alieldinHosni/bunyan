@@ -8744,9 +8744,10 @@ await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like 
   eq(await page.$$eval('#app .as-nav [data-asback]',a=>a.length),0,"no Back at the foot");
   await page.tap('#app .dhead [data-asback]');await pause(page,500);
   eq(await asAt(page),"goal2","the arrow: the question before");
-  /* Nothing to scroll on any screen at this phone's size. */
+  /* Nothing to scroll on any screen at this phone's size; the lists that are searched (foods, and since 4.63
+     the equipment library) are long on purpose. */
   const tall=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),R=await import("/js/ui/render.js");const out=[];
-    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="avoid"||st==="health"||st==="limits")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
+    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="avoid"||st==="health"||st==="limits"||st==="gearx")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
       const nav=document.querySelector("#app .as-nav");const last=document.querySelector("#app .as").lastElementChild;
       if(last&&last.getBoundingClientRect().bottom+window.scrollY>innerHeight-(nav?nav.offsetHeight:0)+4)out.push(st);}
     return out;});
