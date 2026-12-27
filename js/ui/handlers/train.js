@@ -27,7 +27,7 @@ import {dfmt, num, r1, today, uid} from "../../util.js";
 import {ACT, addExercise, askConfirm, askText, closeSheet, openSheet, startGenerated, val} from "../actions.js";
 import {genNow, genStart} from "../gen.js";
 import {kitNow} from "../../engine/generate.js";
-import {rebase} from "../../engine/drift.js";
+import {evenSays, rebase} from "../../engine/drift.js";
 import {grow} from "../more.js";
 import {goBack, pushNav, resetNav} from "../nav.js";
 import {setPeek} from "../datebar.js";
@@ -429,7 +429,7 @@ function register(){
      rebalance) on whichever program is open, with Undo. */
   key("covfix",function(D){var sp=editSplit(D.covfix);if(!sp)return;var was=JSON.stringify(sp.days),r=rebalance(sp,S.profile,S.gear);
     if(sp.id===S.activeProgram)rebase("train");saveDB();render();
-    toast(r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added):t("Nothing could be moved without making sessions longer."),
+    toast(r.sets||r.added?evenSays(r.sets,r.added):t("Nothing could be moved without making sessions longer."),
       function(){sp.days=JSON.parse(was);if(sp.id===S.activeProgram)rebase("train");saveDB();render();});return;});
   /* An exercise into the program from its own page: the days, the one it belongs on first. */
   key("addto",function(D){openSheet("addto",{name:D.addto});return;});

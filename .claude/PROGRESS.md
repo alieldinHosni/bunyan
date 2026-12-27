@@ -1,3 +1,15 @@
+# BUNYAN 4.68 — what the coach changed, readable — 27 December 2026
+
+Owner, on that page: "I am still having a hard time to understand the page content". The bold line was the finding, not the change; under it was the message shown at the time ("1 sets moved, 0 exercises
+added"); the same sentence about checking later stood under every one.
+- **The difference is written down** as a change is made (engine/drift.js differs: S.coachLog[].chg): calories, protein, minutes, workouts a week, goal date, lighter week, equipment, exercises in and out,
+  whole sets by muscle.
+- **The page says it from that** (changeSays, ui/sheets.js coachLogSheet): a day at a time; what is different; before → after; names; Why; and what came of the day's changes once, at its foot.
+- One from before has its calories, when they changed, and its message in better words; nothing is made up for it.
+- "Volume balanced: 1 sets moved, 0 exercises added" is gone from the messages too (evenSays).
+- Exercise photos 17, 39, 47 and 48 (PR #352; 45 of 939).
+- Not tried on a real iPhone.
+
 # BUNYAN 4.67 — the whole food library, by scrolling — 27 December 2026
 
 Owner: "I could scroll and see the full food library?"

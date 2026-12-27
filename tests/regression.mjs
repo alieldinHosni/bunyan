@@ -9071,6 +9071,9 @@ await test("the coach over time (4.32): a lift that keeps hurting is swapped fro
   eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.profile.mins,S.profile.pace>1,(await import("/js/engine/solve.js")).setupChange()];}),[90,true,null],"the plan counts on it, and is not asked to be built again");
   await page.evaluate(()=>document.querySelector('[data-sheet="coachlog"]').click());await pause(page,500);
   eq(await page.evaluate(()=>document.querySelectorAll('#sheet .clog li').length),2,"both on the record, the newest first");
+  eq(await page.evaluate(()=>{const g=[...document.querySelectorAll("#sheet .clog-g")],a=g[0].querySelectorAll("li"),f=l=>[...l.querySelectorAll("dl>div")].map(x=>x.textContent);
+    return [g.length,g[0].querySelector("h3").textContent,a[0].querySelector("b").textContent.includes("onger workouts"),f(a[0]).some(x=>/45.*90/.test(x)),/Taken out|New/.test(a[1].textContent),g[0].querySelectorAll(".clog-o").length,document.querySelector("#sheet .sheetbox").scrollWidth<=innerWidth];}),
+    [1,"Today",true,true,true,1,true],"a day at a time: what is different, before and after, what went by name, and what came of it said once");
   const why=await page.evaluate(async()=>{const P=await import("/js/engine/plan.js"),S=await import("/js/state.js");const n=S.split().days.flatMap(d=>d.ex).map(e=>e.name).find(n=>P.whyIn(n));(await import("/js/ui/view.js")).V.sd={name:n};(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});return !!n;});
   await pause(page,500);eq([why,await page.evaluate(()=>(document.querySelector('.exd-why')||{}).textContent||"").then(x=>x.length>5)],[true,true],"why it is in the plan");
 });

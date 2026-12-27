@@ -35,7 +35,7 @@ import {toast as sayToast, V} from "../view.js";
 import {VERSION} from "../../version.js";
 import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, kitOf, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
-import {rebase, traced, untrace} from "../../engine/drift.js";
+import {evenSays, rebase, traced, untrace} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
 import {focusMuscles} from "../../data/parts.js";
 import {chat, langReady, loadChat} from "../chatload.js";
@@ -288,7 +288,7 @@ function pcFix(id,opt){
   else if(act==="phasegoal"){S.profile.goal=f.fix.goal;var m2=macroTargets();g.kcal=m2.kcal;g.p=m2.p;g.c=m2.c;g.f=m2.f;
     msg=t(id==="goal-reached"?"Holding here: your targets are set to maintenance.":id==="goal-way"?"Your goal and your targets point the same way now.":"Goal and targets now match your program.");if(id!=="phase"){delete S.profile.paceAt;roadStart();}}
   else if(act==="balance"){var r=prog?rebalance(prog,S.profile,S.gear):{sets:0,added:0};
-    msg=r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added)
+    msg=r.sets||r.added?evenSays(r.sets,r.added)
       :t("Nothing could be moved without making sessions longer.");}
   else return;
   rebase();
@@ -322,7 +322,7 @@ function ckApply(kind){
   else if(kind==="balance"){
     var sp=split();if(!sp)return;
     var r=rebalance(sp,S.profile,S.gear);
-    msg=r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added)
+    msg=r.sets||r.added?evenSays(r.sets,r.added)
       :t("Nothing could be moved without making sessions longer.");}
   else if(kind==="steps"){S.goals.steps=x.to;msg=t("Step goal now {n}.").replace("{n}",fmtN(x.to));}
   /* The eating, not the target: to the meal plan, where it is built to the target. */
@@ -377,7 +377,7 @@ function coachFix(id){
     var prog=split();if(!prog)return;
     var daysBefore=JSON.parse(JSON.stringify(prog.days)),disB=JSON.parse(JSON.stringify(S.coachDismiss||{}));
     var r=rebalance(prog,S.profile,S.gear);rebase("train");coachSetAside(id,14);saveDB();render();
-    toast(r.sets||r.added?t("Volume balanced: {s} sets moved, {a} exercises added.").replace("{s}",r.sets).replace("{a}",r.added)
+    toast(r.sets||r.added?evenSays(r.sets,r.added)
       :t("Nothing could be moved without making sessions longer."),function(){prog.days=daysBefore;S.coachDismiss=disB;saveDB();render();});
     return;}
   if(act==="program"){coachSetAside(id,14);saveDB();toPlan("train","program");return;}

@@ -212,7 +212,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 17. Face Pull
-- File: `Face_Pull.webp`
+- File: `Face_Pull.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -487,7 +487,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions.
 
 ### 39. Cable Seated Lateral Raise
-- File: `Cable_Seated_Lateral_Raise.webp`
+- File: `Cable_Seated_Lateral_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -587,7 +587,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 47. Goblet Squat
-- File: `Goblet_Squat.webp`
+- File: `Goblet_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -598,7 +598,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. At the bottom position, pause and use your elbows to push your knees out. Return to the starting position, and repeat for 10-20 repetitions.
 
 ### 48. One-Arm Dumbbell Row
-- File: `One-Arm_Dumbbell_Row.webp`
+- File: `One-Arm_Dumbbell_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Camera: side

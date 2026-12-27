@@ -3,7 +3,7 @@
    edges: when each speaks, and when it must not. */
 import {watch} from "../watch.js";
 import {fitToTime, buildPlan} from "../plan.js";
-import {coachLog, outcomeOf, traced, untrace} from "../drift.js";
+import {changeSays, evenSays, coachLog, outcomeOf, traced, untrace} from "../drift.js";
 import {headFresh, headNow} from "../head.js";
 import {addDays} from "../schedule.js";
 import {isActivity} from "../../data/activities.js";
@@ -58,6 +58,15 @@ export function run(T){
   t.ok("too soon to say what came of it",outcomeOf(coachLog()[0]).wait);
   S.goals.kcal=g0;t.ok("taken back by hand to what it was: not on the record",coachLog().length===0);
   S.goals.kcal=g0-200;untrace(e);t.ok("its own Undo takes it off",!S.coachLog);
+  /* what is written down is the difference, and it is said from it (4.68) */
+  person();S.goals.kcal=1770;var e2=traced("kcal-down","Your weight has not moved",function(){S.goals.kcal=1650;},function(){return "Targets updated.";}),c2=changeSays(e2);
+  t.ok("fewer calories, before and after, and why",c2.head==="Fewer calories"&&c2.rows.length===1&&c2.rows[0][1]==="1,770"&&c2.rows[0][2]==="1,650"&&c2.why==="Your weight has not moved",JSON.stringify(c2));
+  var d0=split().days[0].ex[0].name;e2=traced("pain","It hurts",function(){split().days.forEach(function(d){d.ex=d.ex.filter(function(x){return x.name!==d0;});});});c2=changeSays(e2);
+  t.ok("an exercise taken out is named",/^Exercises taken out/.test(c2.head)&&c2.lines.some(function(l){return l[0]==="Taken out"&&l[1].length>2;}),JSON.stringify(c2));
+  c2=changeSays({say:"Some muscles get little training",did:"Volume balanced: 1 sets moved, 0 exercises added.",was:{kcal:1970,to:1970}});
+  t.ok("one from before, in better words, and no figures made up",c2.head==="1 set moved to a muscle that needed it"&&!c2.rows.length,JSON.stringify(c2));
+  c2=changeSays({say:"A big deficit",did:"Targets updated.",was:{kcal:1770,to:1970}});t.ok("its calories were kept",c2.head==="More calories"&&c2.rows[0][1]==="1,770");
+  t.ok("nothing said of what did not happen",evenSays(1,0).indexOf("0")<0&&evenSays(0,2).indexOf("0")<0);
   S.coachLog=[{at:ago(20),id:"pain",say:"x",was:{kcal:g0,to:g0}}];trained(6);
   var r=outcomeOf(S.coachLog[0]);t.ok("three weeks on: the workouts since and the pain in them",r.done===6&&r.pain===0,JSON.stringify(r));
 }
