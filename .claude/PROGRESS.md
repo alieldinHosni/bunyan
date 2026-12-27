@@ -1,3 +1,11 @@
+# BUNYAN 4.82 — food pages easier to read and reach — 27 December 2026
+
+Owner: "the app should be as easy as possible but lets just start with the food pages for now" (older people use it). The layout he approved stays.
+- **A meal's page:** the plate and the calories sit side by side, so the button, Add food and "I didn't eat this meal" are above the dock for a meal of three foods, on an iPhone's Home Screen too. "Log as planned" is now "I ate this". Larger names, amounts and circles.
+- **Food:** meals are larger and say eaten (a check and the calories) or Planned; the macros read 19/104 g with the name under it; the water button says Glass. Nothing on the page's labels is under 15 px, but for the calories of a meal, 14.
+- **Arabic:** النشويات everywhere for carbs, not الكارب, in the pages and in what the coach answers. The coach still understands both.
+- "The food pages are easy to read and reach" in the browser, both languages, 390 and 320.
+
 # BUNYAN 4.81 — share with a coach, and people I help — 27 December 2026
 
 Owner: "an option to share my account with a coach ... track progress ... amend and adjust goals, plans or anything if needed", free, easy to track, easy to stay in control of a trainee.

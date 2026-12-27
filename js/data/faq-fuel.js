@@ -9,7 +9,7 @@ var PRE_WORKOUT={id:"pre-workout",group:"food",title:["Eating before training","
  need:/before|pre|empty|fasted|قبل|فاضي|صايم/,
  beats:["eat","rest","today"],
  a:[["Before long or hard training, carbs refill the stores used overnight; quick, easy-to-digest carbs suit the last bit before you start.",
-     "قبل التدريب الطويل أو الشاق، تعيد الكارب ملء المخزون الذي استُهلك ليلًا، والكارب السريعة سهلة الهضم تناسب الوقت الأخير قبل البدء."],
+     "قبل التدريب الطويل أو الشاق، تعيد النشويات ملء المخزون الذي استُهلك ليلًا، والنشويات السريعة سهلة الهضم تناسب الوقت الأخير قبل البدء."],
     ["Drink too: about 400 to 600 ml in the 20 to 30 minutes before you start.","واشرب أيضًا: حوالي 400 إلى 600 مل في الـ20 إلى 30 دقيقة قبل البدء."],
     {n:["The textbooks give no exact time to eat before training, so I won't set one.","لا تحدد المراجع وقتًا دقيقًا للأكل قبل التدريب، فلن أحدد وقتًا."]},
     {mine:1}],

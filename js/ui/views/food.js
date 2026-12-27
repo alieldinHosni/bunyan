@@ -110,7 +110,7 @@ function planMenu(){
 function mealMenu(){
   var id=V.meal,d=curDate(),pl=id?planFor(id,d):[],it=((dayRec(d).meals[id]||{}).items)||[];
   return '<h2>'+esc(id?mealName(id):"")+'</h2><div class="list icl">'
-   +(pl.length?mitem('data-logplan="'+esc(id)+'"',"check",t(!it.length?"Log as planned":leftFor(id,d).length?"Log the rest":"Add the plan again")):'')
+   +(pl.length?mitem('data-logplan="'+esc(id)+'"',"check",t(!it.length?"I ate this":leftFor(id,d).length?"I ate the rest too":"Add the plan again")):'')
    +(slotOf(id)?mitem('data-pslot="'+esc(id)+'"',"clipboard",t("Plan this meal")):'')
    +mitem('data-openday="'+d+'"',"info",t("Day details"))+'</div>';}
 /* The day's water, glass by glass: tap one to set the day to it. */
@@ -172,12 +172,12 @@ function vFoodToday(dsel){
      +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
      +'<span class="fs-mp" aria-hidden="true">'+(done||plan?mealPic(done?items:pl):'<i>'+fi("plus")+'</i>')+'</span>'
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
-     +'<span class="fmt-k">'+(done?'<span class="num">'+fmtN(tot.kcal)+'</span>':'&nbsp;')+'</span></button>';});
+     +'<span class="fmt-k">'+(done?'<span class="fmt-ok">'+fi("check")+'</span><span class="num">'+fmtN(tot.kcal)+'</span>':plan?esc(t("Planned")):'&nbsp;')+'</span></button>';});
   h+='</div>';
   var unit=glassUnit(g.water);
   h+='<div class="fwater fs-water"><button class="fs-wb" data-sheet="fwater" aria-label="'+esc(t("Water")+" "+r1(r.water/1000)+" "+ofL(g.water))+'">'
    +waterGlass(g.water?r.water/g.water:0)+'<span><b class="num">'+r1(r.water/1000)+'</b><small>'+esc(ofL(g.water))+'</small></span></button>'
-   +hb('<button class="fwater-add" data-water="'+unit+'" aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'+fi("plus")+'</button>')+'</div>'
+   +hb('<button class="fwater-add" data-water="'+unit+'" aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'+fi("plus")+'<span>'+esc(t("Glass"))+'</span></button>')+'</div>'
    +goBtn('data-addfood="'+esc(nextMeal(dsel))+'"',esc(t("Add food")),"plus","fadd")+'</div>';
   /* What is only sometimes there comes after the day itself: what is behind for the hour,
      and for a person using Food alone, weight, steps and the day's reminder. */
@@ -201,8 +201,8 @@ var SRCW={est:"Estimated",you:"Yours",off:"Branded"};
 function vMeal(dsel,name){
   var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planFor(name,dsel),pt=plan.length?sumNutrition(plan):null;
   var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?(plan.length?t("Tap the circle when eaten"):""):dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
-  h+='<div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':served(plan))+'</div>'
-   +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div>';
+  h+='<div class="fs-mt"><div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':served(plan))+'</div>'
+   +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div></div>';
   /* There from the start where there is a plan: the first tick moves nothing under the finger. */
   if(items.length||plan.length)h+=macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is
@@ -221,10 +221,13 @@ function vMeal(dsel,name){
     h+='<p class="fs-chg">'+esc(t(dsel===today()?"Changed for today only.":"Changed for this day only."))+'</p><div class="fs-chga"><button class="tlink" data-pkeep="'+esc(name)+'">'+esc(t("Do this every day"))+'</button><button class="tlink" data-pback="'+esc(name)+'">'+esc(t("Back to my plan"))+'</button></div>';
   /* Planned and not eaten yet: the button ticks the rest at once, and food can still be added. */
   if(left.length&&show)
-    h+=goBtn('data-logplan="'+esc(name)+'"',esc(t(took.length?"I ate the rest too":"Log as planned")),"check")+'<button class="tlink fs-alt" data-addfood="'+esc(name)+'">'+esc(t("Add food"))+'</button>';
+    h+=goBtn('data-logplan="'+esc(name)+'"',esc(t(took.length?"I ate the rest too":"I ate this")),"check");
   else h+=goBtn('data-addfood="'+esc(name)+'"',esc(t("Add food")));
-  /* Logged by mistake: the whole meal taken back, in plain sight. */
-  if(items.length)h+='<button class="tlink fs-alt fs-undo" data-unmeal="'+esc(name)+'">'+fi("back")+'<span>'+esc(t("I didn't eat this meal"))+'</span></button>';
+  /* Side by side, above the dock: something else eaten too, and the whole meal taken back when it was
+     logged by mistake. */
+  var links=(left.length&&show?'<button class="tlink" data-addfood="'+esc(name)+'">'+esc(t("Add food"))+'</button>':'')
+    +(items.length?'<button class="tlink fs-undo" data-unmeal="'+esc(name)+'">'+fi("back")+'<span>'+esc(t("I didn't eat this meal"))+'</span></button>':'');
+  if(links)h+='<div class="fs-chga fs-links">'+links+'</div>';
   return h+'</div>';}
 /* ---- one planned food (4.78; owner, 27 Dec: "a page where I can either amend the quantity ... what if
    I am not feeling like eating Omelette now ... an alternative within the same nutrition facts") ----
