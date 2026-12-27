@@ -669,7 +669,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   -webkit-mask:url(mark.png) center/contain no-repeat;mask:url(mark.png) center/contain no-repeat}
 /* The big figures — a day's calories, a tile's number, a record — take the theme's
    highlight: Glacier Blue in Red, white in Blue and Sage; plain text in light. */
-.htile-v b,.mealbanner-v,.wc2-stats b{color:var(--figure)}
+.htile-v b,.wc2-stats b{color:var(--figure)}
 /* Kills double-tap-to-zoom, which has no place in an installed app, and with it
    Safari's ~300ms tap delay. Pinch-to-zoom is untouched. user-scalable=no in the
    viewport meta does not work: iOS has ignored it since iOS 10. */
@@ -3068,14 +3068,6 @@ body.focus:has(.wu-foot){padding-bottom:0}
 .btn.fadd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
 /* ---- meal detail */
-.mealbanner{background:var(--surface);padding:20px var(--gutter);
-  margin-inline:calc(-1 * var(--gutter));margin-bottom:20px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px}
-.mealbanner-k{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-.mealbanner-v{font-family:var(--display);font-weight:800;font-size:36px;color:var(--figure);
-  margin-top:4px;font-variant-numeric:tabular-nums;line-height:1}
-.mealbanner-m{display:flex;gap:12px;font-size:13px;color:var(--dim);flex-shrink:0;
-  font-variant-numeric:tabular-nums}
 
 /* The frame shows this revealed by a swipe. It is a permanent button instead: the app
    has no list-swipe anywhere else, and a delete that has to be discovered by dragging
@@ -4971,7 +4963,6 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .exbar-v{margin-inline-start:auto}
 .exbar-v svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .gart{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.gart .f{fill:currentColor;stroke:none}
 .extray{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin-bottom:var(--s3)}
 .extray-t{display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s3) var(--s1);border-radius:var(--r3);background:var(--surface);border:2px solid transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:600}
 .extray-t.a{border-color:var(--accent);color:var(--accent)}
@@ -5837,7 +5828,7 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
    joins. A glyph tile is the square they sit in, in the theme's highlight colour
    (Glacier Blue on Red dark) rather than the accent, which stays for actions. */
 .gl{display:block;width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;
-  stroke-linecap:round;stroke-linejoin:round}
+  stroke-linecap:square;stroke-linejoin:miter}
 .gtile,.chat-gl{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:var(--r2);
   background:var(--surface);color:var(--secondary);box-shadow:inset 0 0 0 1px var(--hair)}
 /* An eyebrow: small, spaced capitals in the quiet ink. Arabic has no capitals, and
@@ -6255,7 +6246,6 @@ button.pgc{padding:var(--s3) var(--s4)}
 .dhead-a .gl{width:22px;height:22px}
 /* Two icons at the top right (the meal plan's star and gear): the second sits beside the first. */
 .dhead-a+.dhead-a{margin-inline-start:var(--s1)}
-.dhead .dhead-c{margin-inline-start:auto}
 /* The plan pages' one row of tabs, and the part under it. */
 .psecs{margin:0 0 var(--s4)}
 /* One order in both languages, as the dock (exswipe.js): the first tab at the left, the
@@ -6686,7 +6676,6 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 .hurt-where>span,
 .ibgrp h4,
 .klabel,
-.mealbanner-k,
 .nx small,
 .overline,
 .pcf-k,
