@@ -645,7 +645,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Reverse the rotation on the way down.
 
 ### 52. Machine Chest Press
-- File: `bn_machine_chest_press.webp`
+- File: `bn_machine_chest_press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -656,7 +656,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Return slowly until you feel a stretch in the chest.
 
 ### 53. Seated Machine Row
-- File: `bn_seated_machine_row.webp`
+- File: `bn_seated_machine_row.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -667,7 +667,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Let the arms straighten fully and the shoulder blades spread before the next rep.
 
 ### 54. Weighted Sissy Squat
-- File: `Weighted_Sissy_Squat.webp`
+- File: `Weighted_Sissy_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -679,7 +679,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of times.
 
 ### 55. V-Bar Pulldown
-- File: `V-Bar_Pulldown.webp`
+- File: `V-Bar_Pulldown.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
 - Camera: side
@@ -693,7 +693,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the prescribed number of repetitions.
 
 ### 56. Lying T-Bar Row
-- File: `Lying_T-Bar_Row.webp`
+- File: `Lying_T-Bar_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
 - Camera: side
@@ -707,7 +707,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the recommended amount of repetitions.
 
 ### 57. Straight-Arm Pulldown
-- File: `Straight-Arm_Pulldown.webp`
+- File: `Straight-Arm_Pulldown.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
 - Camera: side
@@ -720,7 +720,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 58. Barbell Walking Lunge
-- File: `Barbell_Walking_Lunge.webp`
+- File: `Barbell_Walking_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -732,7 +732,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Step forward with your rear foot, repeating the lunge on the opposite leg.
 
 ### 59. Bent Press
-- File: `Bent_Press.webp`
+- File: `Bent_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -743,7 +743,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Return to an upright position, with the kettlebell above your head. Return the kettlebell to the shoulder and repeat for the desired number of repetitions.
 
 ### 60. Incline Push-Up Close-Grip
-- File: `Incline_Push-Up_Close-Grip.webp`
+- File: `Incline_Push-Up_Close-Grip.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, black, fitted**
 - Camera: side
@@ -756,7 +756,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Return to the starting position by extending the elbows, pressing yourself back up.
 
 ### 61. Inverted Row
-- File: `Inverted_Row.webp`
+- File: `Inverted_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: side
@@ -769,7 +769,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the desired number of repetitions.
 
 ### 62. Chin-Up
-- File: `Chin-Up.webp`
+- File: `Chin-Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: front
@@ -782,7 +782,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat this motion for the prescribed amount of repetitions.
 
 ### 63. Superman
-- File: `Superman.webp`
+- File: `Superman.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
