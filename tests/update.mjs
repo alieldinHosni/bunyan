@@ -77,6 +77,11 @@ await p.evaluate(async()=>{try{await (await navigator.serviceWorker.getRegistrat
 eq(await p.evaluate(async()=>!!(await navigator.serviceWorker.getRegistration()).waiting),false,"an incomplete release is refused");
 p=await reopen();eq(await ver(p),N,"and the app stays on the one it had");
 
+/* How every exercise is done: read once, it is kept apart from the release, so an update does not cost it again (27 Dec). */
+const steps=p=>p.evaluate(async()=>{const E=await import("/js/data/exercises.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));return (E.exSteps("Leg Press")||[]).length>1;});
+eq(await steps(p),true,"the steps of an exercise load");
+eq((await media(p)).filter(x=>/instructions/.test(x)).length,1,"and are kept, apart from the release");
+
 /* The next release, whole: it waits, then opens with everything kept. */
 hole=null;release=N+2;
 await p.evaluate(async()=>{await (await navigator.serviceWorker.getRegistration()).update();});await installed(p,"waiting");
@@ -94,6 +99,7 @@ eq(await kept(p),[1,2222,["Pushups"]],"the person's data is as it was");
 await new Promise(d=>{app.close(d);app.closeAllConnections();});cdn.close();cdn.closeAllConnections();
 p=await reopen();
 eq(await show(p,A),["photo:"+a0+"/0.jpg","photo:"+a0+"/1.jpg"],"offline after an update, photos already seen still show");
+eq(await steps(p),true,"offline after an update, the steps are there");
 eq((await show(p,"Zottman Curl")).includes("BROKEN"),false,"offline, one never seen shows no broken picture");
 eq(errs,[],"no script error");
 await ctx.close();fs.rmSync(dir,{recursive:true,force:true});

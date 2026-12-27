@@ -1929,6 +1929,9 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 .thumbwrap .thumbfall{display:none;color:var(--faint)}
 .thumbwrap.failed{background:var(--raised)}
 .thumbwrap.failed .thumbfall{display:flex}
+/* Still being asked for: it lies unseen under the icon until it comes. */
+.thumbwrap.failed{position:relative}
+.thumbwrap.failed img.thumb{position:absolute;inset:0;opacity:0}
 /* A photo still on its way holds its square in a still tone, and fades in when it
    lands. A list scrolls a dozen of these into view at once, and a shimmer under each —
    repainted every frame — read as the list flickering, and cost the scroll its
@@ -7981,6 +7984,9 @@ html .sheet .sheetbox.sheetbox.exdb{background:var(--bg)}
 .exdb .exd-uni{margin:0;padding:var(--s3) var(--s1) var(--s4);border-top:1px solid var(--border)}
 .exdb .exd-yt{min-height:40px;padding:0 var(--s3);font-size:14px;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .exdb .exd-steps{list-style:none;margin:0;padding:0;gap:var(--s4)}
+/* The steps on their way: their places, in a still tone. */
+.exd-step.wait .skelbar{display:block;background:color-mix(in srgb,var(--text) 7%,transparent)}
+.exd-step.wait .skelbar+.skelbar{width:60%}
 .exdb .exd-num{flex:0 0 28px;width:28px;height:28px;border:0;border-radius:var(--rpill);background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);font-size:14px;font-weight:700}
 .exdb .exd-step p{padding-top:var(--s1);font-size:16px;line-height:1.45}
 .exd-more{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;min-height:52px;margin:0;padding:0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font-size:16px;font-weight:600;text-align:start}

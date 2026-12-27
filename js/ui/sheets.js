@@ -12,7 +12,7 @@ import {chat, wanted} from "./chatload.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
-import {HEART, ownShots, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
+import {HEART, loadInstructions, stepsToCome, ownShots, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap, pelvisSvg} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
@@ -209,6 +209,32 @@ function tempoRows(tp){
   return '<div class="list se-tempo">'+L.map(function(l,i){var v=p[i];
     var val=v==="X"?t("Explosive"):v==="0"?t("None"):numsS(t("{n} s").replace("{n}",v));
     return '<div class="item"><span>'+esc(t(l))+'</span><b>'+val+'</b></div>';}).join("")+'</div>';}
+/* How it is done and its common mistakes, inside their panel. wait: the steps are on their way and four lines hold
+   their place: the page never waits for them (owner, 27 Dec: taps that did nothing on a slow connection). */
+function howHtml(n,yt,wait){
+  var words=wordsOf(patternOf(n),muscleOf(n));
+  var steps=exSteps(n)||CUES[words]||CUES.Isolation,allSteps=!!V.exsteps,few=steps.length<=4;
+  var b='<div class="pn-h"><h3>'+t("How to do it")+'</h3>'+yt+'</div><ol class="exd-steps"'+(wait?' aria-busy="true"':'')+'>';
+  if(wait)for(var w=0;w<4;w++)b+='<li class="exd-step wait" aria-hidden="true"><span class="exd-num"></span><p><i class="skelbar"></i><i class="skelbar"></i></p></li>';
+  else (few||allSteps?steps:steps.slice(0,3)).forEach(function(c,i){
+    b+='<li class="exd-step"><span class="exd-num num" aria-hidden="true">'+(i+1)+'</span><p dir="auto">'+esc(t(c))+'</p></li>';});
+  b+='</ol>';
+  if(!few&&!wait)b+='<button class="exd-more" data-exsteps="1" aria-expanded="'+allSteps+'"><span>'+esc(allSteps?t("Show less"):t("Show all {n}").replace("{n}",steps.length))+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
+  b+='<button class="exd-more" data-exmiss="1" aria-expanded="'+!!V.exmiss+'"><span>'+t("Common mistakes")+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
+  if(V.exmiss){
+    b+='<ul class="exd-miss" data-k="exmiss">';
+    mistakesFor(n,words).forEach(function(c){b+='<li><b aria-hidden="true">\u00d7</b><span>'+esc(t(c))+'</span></li>';});
+    b+='</ul>';}
+  return b;}
+/* Only that panel is drawn again, once, when they come; after five seconds without them, the short lines. */
+var NOSTEPS=null,WAITS=null;
+function awaitSteps(n){
+  if(WAITS===n)return;WAITS=n;NOSTEPS=null;
+  function fill(){if(WAITS!==n)return;WAITS=null;
+    var el=document.querySelector("#sheet .exd-how"),yt=el&&el.querySelector(".exd-yt");
+    if(el&&el.querySelector(".wait")&&V.sheet==="exdetail"&&V.sd&&V.sd.name===n)el.innerHTML=howHtml(n,yt?yt.outerHTML:"",false);}
+  loadInstructions(function(){if(stepsToCome(n))NOSTEPS=n;fill();});
+  setTimeout(function(){if(WAITS===n){NOSTEPS=n;fill();}},5000);}
 function vSheet(){
   if(!V.sheet)return "";
   var b="";
@@ -1022,17 +1048,8 @@ function vSheet(){
        other one. The mistakes come from the movement, so every press shows the same three: one
        closed row under the steps. */
     /* A leg curl is filed with the elbow curls, a leg raise with the rows: each is told what is its own (view.js wordsOf). */
-    var steps=exSteps(nD)||CUES[wordsOf(pD,mD)]||CUES.Isolation,allSteps=!!V.exsteps,few=steps.length<=4;
-    b+='<section class="pn"><div class="pn-h"><h3>'+t("How to do it")+'</h3>'+ytD+'</div><ol class="exd-steps">';
-    (few||allSteps?steps:steps.slice(0,3)).forEach(function(c,i){
-      b+='<li class="exd-step"><span class="exd-num num" aria-hidden="true">'+(i+1)+'</span><p dir="auto">'+esc(t(c))+'</p></li>';});
-    b+='</ol>';
-    if(!few)b+='<button class="exd-more" data-exsteps="1" aria-expanded="'+allSteps+'"><span>'+esc(allSteps?t("Show less"):t("Show all {n}").replace("{n}",steps.length))+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
-    b+='<button class="exd-more" data-exmiss="1" aria-expanded="'+!!V.exmiss+'"><span>'+t("Common mistakes")+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
-    if(V.exmiss){
-      b+='<ul class="exd-miss" data-k="exmiss">';
-      mistakesFor(nD,wordsOf(pD,mD)).forEach(function(c){b+='<li><b aria-hidden="true">\u00d7</b><span>'+esc(t(c))+'</span></li>';});
-      b+='</ul>';}
+    var waitD=stepsToCome(nD)&&NOSTEPS!==nD;if(waitD)awaitSteps(nD);
+    b+='<section class="pn exd-how">'+howHtml(nD,ytD,waitD);
     b+='</section>'+musD;
     /* The frame pins ADD TO WORKOUT to the foot of the screen. It shows only when
        there is a day open to put the exercise in and no workout running. V.dayId

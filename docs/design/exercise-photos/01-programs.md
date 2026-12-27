@@ -337,7 +337,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the recommended amount of reps.
 
 ### 27. Split Squat with Dumbbells
-- File: `Split_Squat_with_Dumbbells.webp`
+- File: `Split_Squat_with_Dumbbells.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -349,7 +349,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. At the bottom of the movement, drive through the heel to extend the knee and hip to return to the starting position.
 
 ### 28. Standing Military Press
-- File: `Standing_Military_Press.webp`
+- File: `Standing_Military_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
 - Camera: front
@@ -363,7 +363,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the recommended amount of repetitions.
 
 ### 29. EZ-Bar Curl
-- File: `EZ-Bar_Curl.webp`
+- File: `EZ-Bar_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, black, fitted**
 - Camera: front three-quarter
@@ -376,7 +376,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 30. Preacher Curl
-- File: `Preacher_Curl.webp`
+- File: `Preacher_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, black, fitted**
 - Camera: side
@@ -402,7 +402,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 32. Barbell Deadlift
-- File: `Barbell_Deadlift.webp`
+- File: `Barbell_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
 - Camera: side
@@ -415,7 +415,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Perform the amount of repetitions prescribed in the program.
 
 ### 33. Pushups
-- File: `Pushups.webp`
+- File: `Pushups.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: side
@@ -427,7 +427,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed.
 
 ### 34. Bulgarian Split Squat
-- File: `bn_bulgarian_split_squat.webp`
+- File: `bn_bulgarian_split_squat.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side

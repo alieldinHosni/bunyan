@@ -13,7 +13,7 @@ import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
 import {simple} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
-import {HEART, alsoKnown, empty, EQUIP, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
+import {HEART, warmSteps, alsoKnown, empty, EQUIP, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
 import {bodySvg, bodyView, onMap} from "../../data/bodymap.js";
 import {GOALS} from "../../data/goals.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
@@ -388,6 +388,7 @@ function vTrain(){
    from, and every exercise, swiped between. */
 var TPLAN=[["program","My program"],["programs","Programs"],["exercises","Exercises"]];
 function vTrainPlan(){
+  warmSteps();
   var ts=TPLAN.some(function(x){return x[0]===V.tplan;})?V.tplan:"program",sp=split();
   var mine=ts==="program";
   var h='<div class="dhead mid">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
@@ -1003,6 +1004,7 @@ function libBody(){
   return h;}
 
 function vLibrary(){
+  warmSteps();
   var h=backBar();
   h+='<div class="libhero">'+markArt("libhero-art")
    +'<div class="libhead"><div><span class="shk">'+t("Training")+'</span><h1>'+t("Exercise Library")+'</h1>'

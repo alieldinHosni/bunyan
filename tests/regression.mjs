@@ -990,7 +990,7 @@ await test("library and food data: every template exercise exists, extras load, 
   const r=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");const P=(await import("/js/data/splits.js")).PRESETS();const A=await import("/js/data/activities.js");
     const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods?N.loadFoods(r):r());
     const miss=[];P.forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>{if(!X.EXDB[e.name]&&!A.isActivity(e.name))miss.push(e.name);})));
-    return [miss,!!X.EXDB["Bulgarian Split Squat"],X.exImg("Bulgarian Split Squat",0),N.searchFoods("كشك",1).map(x=>x.f.id)[0],N.searchFoods("jalash",1).length>0];});
+    return [miss,!!X.EXDB["Bulgarian Split Squat"],(X.noShotsForTest("Bulgarian Split Squat"),X.exImg("Bulgarian Split Squat",0)),N.searchFoods("كشك",1).map(x=>x.f.id)[0],N.searchFoods("jalash",1).length>0];});
   eq(r,[[],true,null,"kishk",true]);
 });
 await test("library growth: plyometrics, holds, drills and stretches load; kinds and other names find them; new foods are found",async page=>{
@@ -10126,6 +10126,25 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
   if(!ms.length)throw new Error("no drawings on Training");
   eq(ms.every(v=>v<=-50&&v>=-1500),true,"on the page, every drawing carries on from its copy: "+ms.join(","));
 },{prefs:{anim:true}});
+await test("An exercise opens at once on a slow connection (owner, 27 Dec: taps that did nothing): its page does not wait for the steps, holds their place, and draws only their panel when they come",async page=>{
+  let go;const held=new Promise(r=>go=r);
+  await page.route("**/instructions.json*",async r=>{await held;await r.continue().catch(()=>0);});
+  await page.reload();await pause(page,900);
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="library";await (await import("/js/data/exercises.js")).loadExDB();(await import("/js/ui/render.js")).render();});await pause(page,400);
+  await page.tap('#app [data-exdetail]');await page.waitForSelector("#sheet .exd-how",{timeout:1500});
+  eq(await page.$$eval("#sheet .exd-step.wait",a=>a.length),4,"their place is held");
+  await page.evaluate(()=>{window.__h=document.querySelector("#sheet .sheethead");});go();
+  await page.waitForFunction(()=>document.querySelectorAll("#sheet .exd-step:not(.wait)").length>=3,null,{timeout:5000});
+  eq(await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),V=(await import("/js/ui/view.js")).V;
+    return [window.__h===document.querySelector("#sheet .sheethead"),document.querySelectorAll("#sheet .exd-step.wait").length,document.querySelector("#sheet .exd-step p").textContent===(await import("/js/i18n/dict.js")).t(E.exSteps(V.sd.name)[0]),!!document.querySelector("#sheet .exd-how .exd-yt")];}),[true,0,true,true],"the real steps, the rest untouched");
+});
+await test("A small photo that did not come is asked for again by itself (27 Dec: a dumbbell stayed in its place)",async page=>{
+  let n=0;await page.route("**/img/*/Zercher_Squats*.webp",r=>++n===1?r.abort():r.continue());
+  await page.evaluate(async()=>{const E=await import("/js/data/exercises.js");await E.loadExDB();const d=document.createElement("div");d.id="zz";d.innerHTML=E.thumb("Zercher Squats",44,true);document.body.prepend(d);});
+  await page.waitForSelector("#zz .failed",{timeout:2000});
+  await page.waitForFunction(()=>{const w=document.querySelector("#zz .thumbwrap");return !w.classList.contains("failed")&&w.querySelector("img").naturalWidth>0;},null,{timeout:6000});
+  eq(n,2,"once more was enough");
+});
 await test("Common mistakes are the exercise's own (4.54): a leg raise or a crunch is not told off for curling the arms, nor a calf raise for a press",async page=>{
   const r=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),W=await import("/js/ui/view.js");await X.loadExDB();
     const of=n=>W.mistakesFor(n,W.wordsOf(X.patternOf(n),X.muscleOf(n))),bad=[];
