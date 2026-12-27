@@ -1,3 +1,8 @@
+# BUNYAN 4.59 — the first opening after an update no longer waits for the tidying — 27 December 2026
+
+The worker put the old release away (some 2,000 files) while it was being activated, and the page's own request waits for activation. Now it is activated at once and the old release
+goes four seconds after the app is open (sw.js tidy). Likely what twice hung the update test in CI on a slow runner; not reproduced here, so to be watched.
+
 # BUNYAN 4.58 — how an exercise is set up — 27 December 2026
 
 Owner: the bench's angle, the pulley's height, the fixed elbows are as important as the technique, short and well said.

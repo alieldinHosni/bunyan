@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v458";
+const CACHE = "bunyan-v459";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -538,19 +538,25 @@ self.addEventListener("install", e => {
   );
 });
 
-self.addEventListener("activate", e => {
-  e.waitUntil(
+/* The first launch of a new release opens at once: whatever is asked of a worker waits until it has been activated, so
+   nothing slow belongs here. Putting away the release before it (some 2,000 files) was done here, and the page waited
+   for it (27 Dec). */
+self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });
+
+/* The old release is put away a few seconds after the app is open. Tied to a request, so that the browser lets it
+   finish; cut short all the same, the next launch does it. */
+let tidied = null;
+function tidy() {
+  return tidied = tidied || new Promise(r => setTimeout(r, 4000)).then(() => caches.keys())
     /* The pictures move over first. Never a reason to fail: they can be fetched again. */
-    caches.keys().then(moveMedia).catch(() => 0).then(() => caches.keys())
-      /* Only this app's old releases. The smart coach's model (WebLLM's own "webllm/…"
-         caches) and its library ("bunyan-llm") are hundreds of megabytes the person chose
-         to download, and the photo reader's files ("bunyan-ocr") are fetched once: an
-         update must not throw them away. Older ones only: a newer release may be downloading
-         while this one takes over (two published close together), and its files are its own. */
-      .then(keys => Promise.all(keys.filter(older).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
+    .then(keys => keys.some(older) ? moveMedia(keys).catch(() => 0) : 0).then(() => caches.keys())
+    /* Only this app's old releases. The smart coach's model (WebLLM's own "webllm/…"
+       caches) and its library ("bunyan-llm") are hundreds of megabytes the person chose
+       to download, and the photo reader's files ("bunyan-ocr") are fetched once: an
+       update must not throw them away. Older ones only: a newer release may be downloading
+       while this one takes over (two published close together), and its files are its own. */
+    .then(keys => Promise.all(keys.filter(older).map(k => caches.delete(k)))).catch(() => 0);
+}
 
 /* The first update with MEDIA: the thumbnails the old release's cache holds are copied to
    it. The large photos in there are not: they were kept without knowing whether they had
@@ -609,6 +615,7 @@ function appFetch(req) {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
+  if (req.mode === "navigate") e.waitUntil(tidy());
 
   const url = new URL(req.url);
   const own = url.origin === self.location.origin;
