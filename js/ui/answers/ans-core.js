@@ -10,7 +10,7 @@ import {checkPlans} from "../../engine/plancheck.js";
 import {headOn} from "../../engine/head.js";
 import {learnedDiffers} from "../../engine/energy.js";
 import {eatenToday, inDeload, recommend} from "../../engine/formulas.js";
-import {mealName, mealSlots, slotsOn} from "../../engine/meals.js";
+import {mealName, mealSlots, leftOn} from "../../engine/meals.js";
 import {foodName, nutritionFor, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {S, split} from "../../state.js";
 import {fmtW} from "../../units.js";
@@ -102,7 +102,7 @@ function aEat(a){
     {e:fmtN(e.kcal),k:fmtN(g.kcal),pe:Math.round(e.p),p:g.p,kl:fmtN(kl),pl:Math.max(0,pl)}));
   else p(a,fill(t("You're {n} kcal over today. Nothing to make up: tomorrow is a normal day, and a week matters more than one day."),{n:fmtN(-kl)}));
   /* The next meal of the plan not yet logged. */
-  var open=slotsOn(now).filter(function(s){return (s.plan||[]).length&&!((r.meals[s.id]||{}).items||[]).length;});
+  var open=leftOn(now).filter(function(s){return s.plan.length;});
   if(open.length){
     var m=open[0],tot=sumNutrition(m.plan);
     p(a,fill(t("Next on your plan, {m}: {f}. {k} kcal, {p} g protein."),{m:mealName(m.id),

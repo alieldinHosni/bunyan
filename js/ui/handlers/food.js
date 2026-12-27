@@ -5,7 +5,7 @@
 import {foodCam} from "../newex.js";
 import {day} from "../../data/splits.js";
 import {addItems, macroKcal, macroTargets} from "../../engine/formulas.js";
-import {importName, mealName, mealSlots, mealStyle, newSlot, ownPlanFor, ownSlot, ownSlots, planFor, planOf, setStyle, slotOf, slotsOn} from "../../engine/meals.js";
+import {importName, mealName, mealSlots, mealStyle, eatenAt, leftFor, leftOn, newSlot, ownPlanFor, ownSlot, ownSlots, planFor, planOf, setStyle, slotOf} from "../../engine/meals.js";
 import {FOODDB, foodName, gramsFor, isMeasure, loadFoods, lookupBarcode, normBarcode, nutritionFor, offSearch, parseFoodInput, recalcItem, resolveItem, roundUnit, toLogItem, UNIT_STEP, unitKey, unitLabel} from "../../engine/nutrition.js";
 import {parsePlan} from "../../engine/planparse.js";
 import {t, tl} from "../../i18n/dict.js";
@@ -30,14 +30,16 @@ import {has, key, on} from "./registry.js";
    sheet open (the dashboard's pills) the meal is the time of day's. */
 function logFood(food,grams,label,stay){
   var meal=(V.sheet==="addfood"&&V.sd&&V.sd.meal)||mealNow(),n=nutritionFor(food,grams);
-  var day=!intoPlan(),where=addTo(meal,[{fid:food.id,n:food.n,label:label,grams:grams,src:food.src||"db",
-    kcal:n.kcal,p:n.p,c:n.c,f:n.f,fib:n.fib}]);
+  var dd=curDate(),put={fid:food.id,n:food.n,label:label,grams:grams,src:food.src||"db",
+    kcal:n.kcal,p:n.p,c:n.c,f:n.f,fib:n.fib},day=!intoPlan(),where=addTo(meal,[put]);
   /* From the list's +, the list stays open with a tick on the food, so several take one
      tap each; the tick takes it back (key "unadd"). */
   if(stay&&day&&V.sheet==="addfood"){V.food=V.food||{mode:"search",tab:"search",sq:"",q:"",items:null,edit:-1};(V.food.added=V.food.added||{})[food.id]=meal;V.tab="food";render();play("set");return;}
   if(V.sheet)closeSheet();
   if(day)V.tab="food";render();play("set");
-  toast(food.n+" "+t("added to")+" "+where+".");}
+  toast(food.n+" "+t("added to")+" "+where+".",day?function(){
+    var l=((S.days[dd]||{}).meals||{})[meal],i=l?l.items.lastIndexOf(put):-1;if(i<0&&l)l.items.forEach(function(x,k){if(x.at===put.at&&x.fid===put.fid)i=k;});
+    if(i>=0){l.items.splice(i,1);if(!l.items.length)l.done=false;saveDB();render();}}:null);}
 /* Where an add from the sheet lands: the day's meal, or — when the sheet was opened
    from a saved meal in My Foods — that saved meal, in the same amounts. Returns the
    name the toast should say. */
@@ -493,16 +495,26 @@ function register(){
   /* The plan, logged: one meal from its own screen or the meal on Today; the whole
      day from Plan, into each meal not yet logged so nothing is counted twice. */
   key("logplan",function(D){
-    var dL=V.pslot?today():curDate(),lp=V.pslot?planOf(D.logplan):planFor(D.logplan,dL);if(!lp.length)return;
-    addItems(D.logplan,JSON.parse(JSON.stringify(lp)),dL);if(V.sheet)closeSheet();render();play("set");
-    toast(mealName(D.logplan)+" "+t("logged as planned."));return;});
+    /* Read now: the button itself is another one once the page is drawn again. */
+    var id=D.logplan,dL=V.pslot?today():curDate(),lp=leftFor(id,dL);if(!lp.length)lp=V.pslot?planOf(id):planFor(id,dL);if(!lp.length)return;
+    var un=mealBack(dL);addItems(id,fromPlan(lp),dL);if(V.sheet)closeSheet();render();play("set");
+    toast(mealName(id)+" "+t("logged as planned."),un);return;});
+  /* What a day's meals were, to put back by Undo. */
+  function mealBack(d){var was=JSON.stringify(dayRec(d).meals||{});return function(){dayRec(d).meals=JSON.parse(was);saveDB();render();};}
+  function fromPlan(l){return JSON.parse(JSON.stringify(l)).map(function(x){x.pl=1;return x;});}
+  /* The circle beside a food (views/food.js vMeal): eaten, or taken back. */
+  key("eat",function(D){
+    var a=D.eat.split("|"),i=+a.pop(),k=a.pop(),id=a.join("|"),d=curDate(),m=dayRec(d).meals[id],it=(m&&m.items)||[],j=k==="x"?i:eatenAt(planFor(id,d),it)[i];
+    if(k==="p"&&j<0){var p=planFor(id,d)[i];if(!p)return;addItems(id,fromPlan([p]),d);render();play("set");return;}
+    var gone=it[j];if(!gone)return;var un=mealBack(d);it.splice(j,1);if(!it.length)m.done=false;saveDB();render();
+    toast(t("{f} is taken back.").replace("{f}",foodName(gone)),un);return;});
+  key("unmeal",function(D){var id=D.unmeal,d=curDate(),m=dayRec(d).meals[id];if(!m||!(m.items||[]).length)return;
+    var un=mealBack(d);m.items=[];m.done=false;saveDB();render();toast(t("{m} is not logged any more.").replace("{m}",mealName(id)),un);return;});
   key("logday",function(){
-    var rL=dayRec(today()),nL=0;
-    slotsOn(today()).forEach(function(x){
-      if(!(x.plan||[]).length||((rL.meals[x.id]||{}).items||[]).length)return;
-      addItems(x.id,JSON.parse(JSON.stringify(x.plan)),today());nL++;});
+    var un=mealBack(today()),nL=0;
+    leftOn(today()).forEach(function(x){if(!x.plan.length)return;addItems(x.id,fromPlan(x.plan),today());nL++;});
     render();
-    if(nL){play("set");toast(t(nL===1?"1 meal logged from your plan.":"{n} meals logged from your plan.").replace("{n}",nL));}
+    if(nL){play("set");toast(t(nL===1?"1 meal logged from your plan.":"{n} meals logged from your plan.").replace("{n}",nL),un);}
     else toast(t("Every planned meal is already logged today."));return;});
   /* Copy in a plan is a sheet over the plan (views/food.js vImportSheet); once read, the
      plan opens as a page to check (toReview). */

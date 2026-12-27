@@ -10928,6 +10928,32 @@ await test("Busy machine: one button on the exercise, three to do instead for to
   eq([c[0],c[1]],["exercise.swapToday",c[2]],"the coach offers the same three");
 });
 
+/* 4.80 (owner, 27 Dec): "if I logged food by mistake and need to un log it, there is no flexibility". */
+await test("Ticking food: a circle beside each food logs it and takes it back; the whole meal, the whole day and an added food have Undo; nothing moves under the finger; a coffee does not end breakfast",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,N=await im("/js/engine/nutrition.js"),M=await im("/js/engine/mealplan.js"),V=(await im("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+    const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g});S.days={};S.mealSlots=[{id:"Breakfast",plan:[it("omelette",150),it("gebna_areesh",100),it("tomato",100)]},{id:"Lunch",plan:[it("chicken_breast_ck",150)]}];
+    V.tab="food";V.fplan=null;V.meal="Breakfast";(await im("/js/ui/render.js")).render();});
+  const eaten=(m="Breakfast")=>page.evaluate(async m=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return (((S.days[t]||{}).meals||{})[m]||{items:[]}).items.map(x=>x.fid);},m);
+  const undo=async()=>{await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,300);},said=()=>page.evaluate(()=>[...document.querySelectorAll(".toast")].pop().textContent);
+  const box=()=>page.$$eval("#app .fs-tick",a=>a.map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.height)];}));
+  await pause(page,400);const b0=await box();eq([b0.length,b0.every(x=>x[1]>=44)],[3,true],"a circle each, big enough to tap");
+  await page.tap('#app [data-eat="Breakfast|p|1"]');await pause(page,400);
+  eq([await eaten(),await page.$$eval("#app .fs-tick",a=>a.map(e=>e.getAttribute("aria-pressed"))),await box()],[["gebna_areesh"],["false","true","false"],b0],"one tap logs one food, in its place, and nothing moved");
+  await page.tap('#app [data-eat="Breakfast|p|1"]');await pause(page,400);eq([await eaten(),/taken back/.test(await said()),await box()],[[],true,b0],"a tap again takes it back, and says so");
+  await undo();eq(await eaten(),["gebna_areesh"],"Undo of that");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,400);eq([(await eaten()).sort(),/undefined/.test(await said()),/Breakfast/.test(await said())],[["gebna_areesh","omelette","tomato"],false,true],"the rest at once, none of it twice");
+  await undo();eq(await eaten(),["gebna_areesh"],"Undo takes back only that tap");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,300);await page.tap('#app [data-unmeal="Breakfast"]');await pause(page,400);
+  eq([await eaten(),(await page.$$("#app .fs-tick.on")).length,!!(await page.$("#app [data-logplan]")),await page.$("#app [data-unmeal]")],[[],0,true,null],"I didn't eat this meal: all of it taken back, planned again");
+  await undo();eq((await eaten()).length,3,"and Undo");
+  /* Something added by hand: its own circle, and Undo as it is added. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today(),N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V;S.days[t].meals.Breakfast.items=[];const f=N.FOODDB.find(x=>x.id==="tea")||N.FOODDB.find(x=>x.cat==="Beverages"&&x.kcal<40);window.__f=f.id;V.food={mode:"detail",tab:"search",sq:"",q:"",items:null,edit:-1,pick:{food:f,si:0,n:1,u:"g",amt:100}};(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"Breakfast"});});await pause(page,400);
+  await page.tap("#sheet [data-faddpick]");await pause(page,600);eq([(await eaten()).length,(await page.$$("#app .fs-tick")).length,(await page.$$("#app .fs-tick.on")).length],[1,4,1],"a drink added: ticked, and breakfast still to tick");
+  await undo();eq(await eaten(),[],"Undo takes back what was just added");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.meal=null;V.fplan="plan";(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap("#app [data-logday]");await pause(page,400);eq([(await eaten()).length,(await eaten("Lunch")).length],[3,1],"the whole day");await undo();eq([(await eaten()).length,(await eaten("Lunch")).length],[0,0],"and taken back whole");
+});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);

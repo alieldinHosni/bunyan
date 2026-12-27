@@ -1,3 +1,12 @@
+# BUNYAN 4.80 — a circle beside each food — 27 December 2026
+
+Owner: "if I logged food by mistake and need to un-log it, there is no flexibility ... the app should be as easy as possible", older people use it now; the food pages first.
+- **On a meal, every food has a circle:** a tap when it is eaten, a tap again if it was not. One food of a plan can be eaten without the rest (`engine/meals.js` eatenAt, leftFor).
+- "Log as planned" ticks the rest at once. **"I didn't eat this meal"** takes the whole meal back. Logging a meal, the whole day or one added food, and taking any back, all have Undo (they had none).
+- Nothing moves under the finger: the rows keep their place and height, and the macros are there from the start.
+- The coach reads the same: a half-eaten meal is still next, and a coffee does not end breakfast (something else of half its energy or more does).
+- `eaten.test.js`, and "Ticking food" in the browser.
+
 # BUNYAN 4.79 — the machine is busy — 27 December 2026
 
 Owner: "if I am at the gym, and the device is busy, I need to tell the app and it chooses another similar one that almost does the same."
