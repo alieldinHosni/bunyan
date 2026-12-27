@@ -13,6 +13,7 @@
    time. Ending a lighter week early starts the next block that day; an unplanned
    lighter week (started from the card) starts the next block the day after it ends. */
 import {blockAt, LIGHT_RIR, planVolume, setShift, shiftDay} from "../coach/block.js";
+import {liftMins, warmMins} from "./clock.js";
 import {featOn} from "./feat.js";
 import {estMinutes} from "./dayplan.js";
 import {isActivity} from "../data/activities.js";
@@ -82,7 +83,7 @@ function inTime(exs,raw){
   /* A superset rests once a round, after the pair. */
   var restOf=function(l,i){var n=l[i+1];return l[i].grp&&n&&n.grp===l[i].grp?10:+l[i].rest||75;};
   var secs=function(l){return l.reduce(function(a,e,i){return a+(isActivity(e.name)?0:(+e.sets||0)*(restOf(l,i)+35));},0);};
-  var cap=Math.max(Math.max(25,m-8)*60,secs(raw)),over=secs(exs)-cap;
+  var cap=Math.max(liftMins(S.profile)*60,secs(raw)),over=secs(exs)-cap;
   while(over>0){var at=-1;
     exs.forEach(function(e,i){if(isActivity(e.name)||e.timed||(+e.sets||0)<=2)return;if(at<0||e.sets>=exs[at].sets)at=i;});
     if(at<0)break;
@@ -111,11 +112,15 @@ function blockDay(exs,date){
 /* How long a day of the program takes this week: the sets and rest its workout will ask
    for (blockDay), not the program's own numbers under them. Every page that says a
    day's minutes says these (3.69: the day read 30 minutes and its workout took 50). */
-function dayMins(d){
+/* What a day takes, its warm-up in it, as the time they gave has it in (4.74: a day built for 30
+   minutes read 20). A day of cardio alone has none. dayLift is the work alone. */
+function dayMins(d){return timed(d,(d.ex||[]).some(function(e){return !isActivity(e.name);})?warmMins(S.profile||{}):0);}
+function dayLift(d){return timed(d,0);}
+function timed(d,warm){
   /* The block shapes the program being trained; another program, or a template, is its own numbers. */
-  if(d.id&&!(split()&&split().days||[]).some(function(x){return x.id===d.id;}))return estMinutes(d);
-  return asStarted(function(){return estMinutes({ex:blockDay(d.ex||[])});});}
+  if(d.id&&!(split()&&split().days||[]).some(function(x){return x.id===d.id;}))return estMinutes(d,warm);
+  return asStarted(function(){return estMinutes({ex:blockDay(d.ex||[])},warm);});}
 /* The phase the current block runs, or null when blocks are off. */
 function phaseNow(date){var b=blockNow(date);return b?phaseOf(b.block,S.profile):null;}
 
-export {dayMins, asStarted, blockDay, blockNow, phaseNow, blocksOn, ensureBlock, offPlanLight, ownWeeks, plannedLight, restartAfter, restartBlock, shiftNow, INFO as BLOCK_INFO};
+export {dayLift, dayMins, asStarted, blockDay, blockNow, phaseNow, blocksOn, ensureBlock, offPlanLight, ownWeeks, plannedLight, restartAfter, restartBlock, shiftNow, INFO as BLOCK_INFO};

@@ -100,8 +100,8 @@ function planOn(sp,iso){
   d=sp.days[(r.idx+daysApart(r.due,iso))%len];
   return {kind:kind,day:d,name:d.name,rest:!d.ex.length,next:sp.days[r.idx]};}
 /* About how long a day takes: each set and its rest, and an activity's own minutes. */
-function estMinutes(d){
-  var tot=0;
+function estMinutes(d,more){
+  var tot=(more||0)*60;
   d.ex.forEach(function(e,i){
     /* A superset rests after the pair, not between its halves (engine/plan.js dayMinutes). */
     var nx=d.ex[i+1],rest=e.grp&&nx&&nx.grp===e.grp?10:e.rest||75;

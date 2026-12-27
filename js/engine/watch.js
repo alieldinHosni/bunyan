@@ -29,6 +29,7 @@ import {birthDays, goalOf, goalsOf, isPreg, pregWeeks} from "../data/goals.js";
 import {birthStage} from "./conditions.js";
 import {S, split} from "../state.js";
 import {fmtN, num, today} from "../util.js";
+import {liftMins, warmMins} from "./clock.js";
 import {t} from "../i18n/dict.js";
 import {cardioWeek, coveredOn, eqMin} from "./cardio.js";
 import {planOn} from "./dayplan.js";
@@ -38,7 +39,7 @@ import {isActivity} from "../data/activities.js";
 import {CARBOHYDRATE} from "../knowledge/nutrition-principles.js";
 import {exName} from "../i18n/exnames.js";
 import {fmtW} from "../units.js";
-import {limitsOf, standIn} from "./plan.js";
+import {BUILT, dayMinutes, HOW, limitsOf, standIn} from "./plan.js";
 import {paceOf} from "./build.js";
 import {lastWeight} from "./formulas.js";
 import {weightTrend} from "./stats.js";
@@ -62,7 +63,7 @@ function median(l){l=l.slice().sort(function(a,b){return a-b;});return l.length?
 function lifted(s){return (s.entries||[]).some(function(e){return !isActivity(e.name)&&(e.sets||[]).length;});}
 /* How long a logged workout should have taken: its sets and their rests, as the plan counts them,
    and the warm-up. */
-function reckoned(s){var m=8;(s.entries||[]).forEach(function(e,i){var nx=s.entries[i+1],pair=e.grp&&nx&&nx.grp===e.grp;
+function reckoned(s){var m=warmMins(S.profile||{});(s.entries||[]).forEach(function(e,i){var nx=s.entries[i+1],pair=e.grp&&nx&&nx.grp===e.grp;
   m+=isActivity(e.name)?(e.sets||[]).reduce(function(a,x){return a+num(x.min);},0):(e.sets||[]).length*((pair?10:num(e.rest)||75)+35)/60;});return m;}
 
 /* What the workouts themselves say. */
@@ -89,12 +90,12 @@ function training(add,p,ss,now,ws){
   /* ---- longer than they have ---- */
   /* Workouts of this plan only: the one before it says nothing of this one. */
   var from=S.progSince&&S.progSince.id===S.activeProgram?S.progSince.date:"";
-  var full=recent.filter(function(s){return s.date>=from&&num(s.activeMs)>0&&!s.past&&!(s.block&&s.block.light);}).slice(0,5),have=num(p.mins);
+  var full=recent.filter(function(s){return s.date>=from&&num(s.activeMs)>0&&!s.past&&!(s.block&&s.block.light);}).slice(0,5),have=num(p.mins),overs=false;
   if(have&&full.length>=4){var took=median(full.map(function(s){return num(s.activeMs)/6e4;})),pace=median(full.map(function(s){return num(s.activeMs)/6e4/reckoned(s);}));
     /* The next of the assessment's own answers (30 to 90) that holds it. */
     var room=Math.min(90,Math.ceil(took/15)*15);
     /* Only what this pace explains: a day made longer by hand is their choice. */
-    if(took>have*1.15&&took-have>=8&&pace>=1.12&&pace>paceOf(p)*1.08)
+    if(took>have*1.15&&took-have>=8&&pace>=1.12&&pace>paceOf(p)*1.08&&(overs=true))
       add({id:"overrun",area:"train",sev:2,title:fill(t("Your workouts take about {a} minutes"),{a:Math.round(took/5)*5}),
         why:fill(t("You said you have {b}. Either is fine: the week can fit that, or your plan can count on the time you really take."),{b:have}),
         /* The time they take may be time they have: asked, not assumed. */
@@ -102,6 +103,15 @@ function training(add,p,ss,now,ws){
           {id:"fit",say:fill(t("I only have {b} minutes"),{b:have}),give:t("Some lifts done in pairs, and the least important sets go first. Your main lifts stay.")},
           {id:"more",say:fill(t("I can take up to {a} minutes"),{a:room}),give:t("Your plan stays as it is.")}],
         fix:{label:fill(t("Fit it into {b} minutes"),{b:have}),act:"pace",mins:room,pace:Math.round(Math.min(1.6,pace)*100)/100},sig:[Math.round(pace*10),have]});}
+  /* ---- built longer than they asked ----
+     Weeks the coach built before 4.74 left the warm-up out of the time (js/engine/clock.js). Offered,
+     never done by itself, and only for those: a day made longer by hand is their choice. */
+  var ms=sp.meta&&sp.meta.setup;
+  if(have&&!overs&&ms&&sp.from===BUILT&&(ms.how||1)<HOW){
+    var lens=sp.days.map(dayMinutes),longD=lens.filter(function(m){return m>liftMins(p)/paceOf(p)+2;});
+    if(longD.length)add({id:"timefit",area:"train",sev:2,title:fill(t("Some workouts are planned longer than {b} minutes"),{b:have}),
+      why:fill(t("With the warm-up, the longest takes about {a}. Fitting them shortens the rests, then takes off the least important sets. Your main lifts stay."),{a:Math.round((Math.max.apply(null,longD)+warmMins(p))/5)*5}),
+      fix:{label:fill(t("Fit it into {b} minutes"),{b:have}),act:"pace",pace:paceOf(p)},sig:[have]});}
   /* ---- the same weekday, again and again ---- */
   if(sp.schedule==="week"){
     var since=S.progSince&&S.progSince.id===S.activeProgram?S.progSince.date:"",by={},did={};lifts.forEach(function(s){did[s.date]=1;});

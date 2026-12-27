@@ -142,7 +142,12 @@ function work(prog,p,gear,fresh){
     var byTime=least({}),byDay=null;
     for(var k=1;k<=DAYS&&!isAll(byDay)&&canDay(k);k++){var od=keep(add(Object.assign({},pre,dayOf(k))));if(od&&(!byDay||better(od.r,byDay.r)))byDay=od;}
     if(byTime)found.push(byTime);if(byDay)found.push(byDay);
-    if(!found.some(isAll))for(k=1;k<=DAYS&&canDay(k);k++){var both=least(dayOf(k));if(both&&found.every(function(o){return better(both.r,o.r);})){found.push(both);if(both.all)break;}}
+    if(!found.some(isAll))for(k=1;k<=DAYS&&canDay(k);k++){var both=least(dayOf(k));
+      if(!both)continue;
+      /* One more short day is a real choice beside longer workouts (4.74): where two more days need
+         fewer minutes each than one more does, both are offered. */
+      var one=found.filter(function(o){return o.all;})[0];
+      if(one?both.all&&both.change.mins<one.change.mins:found.every(function(o){return better(both.r,o.r);}))found.push(both);}
     /* Asked for minutes that change nothing the house had not done already: not offered. */
     out=free.concat(found.filter(function(o){return (!o.change.home||homeSays(o).ex.length)&&(!home||better(o.r,home.r));}));}
   out.sort(function(a,b){return (b.all?1:0)-(a.all?1:0)||(a.all?a.cost-b.cost:a.low.length-b.low.length||a.r.gap-b.r.gap||a.cost-b.cost);});
@@ -266,7 +271,7 @@ function setupChange(){
     if(was.status&&was.status!==now.status&&what.indexOf("level")<0)what.push(was.level===now.level&&now.status===now.level?"back":"level");
     ["focus","wd","health","conds"].forEach(function(k){if(was[k]&&String(was[k])!==String(now[k]))what.push(k);});
     /* Nothing changed but how the coach chooses: offered once (engine/plancheck.js). */
-    if(!what.length&&(was.how||1)<HOW)what.push("method");}
+    if(!what.length&&(was.how||1)<2)what.push("method");}
   return what.length?{what:what,out:bad}:null;}
 /* A copy to put away, without one put away in it. */
 function bare(prog){var c=copy(prog);if(c.meta)delete c.meta.before;return c;}

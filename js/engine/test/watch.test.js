@@ -2,7 +2,10 @@
    changed (js/engine/drift.js), 4.32. Whole lives are lived in tests/coach-sim.mjs; here, the
    edges: when each speaks, and when it must not. */
 import {watch} from "../watch.js";
-import {fitToTime, buildPlan} from "../plan.js";
+import {fitToTime, buildPlan, dayMinutes, HOW} from "../plan.js";
+import {liftMins, warmMins} from "../clock.js";
+import {dayMins} from "../blocks.js";
+import {isCompound, muscleOf} from "../../data/exercises.js";
 import {changeSays, evenSays, coachLog, outcomeOf, traced, untrace} from "../drift.js";
 import {headFresh, headNow} from "../head.js";
 import {addDays} from "../schedule.js";
@@ -27,6 +30,25 @@ function says(id){return watch().filter(function(x){return x.id===id;})[0];}
 
 export function run(T){
   var t={ok:function(l,c,m){T.ok(!!c,l+(c||!m?"":": "+m));}};
+  /* The time they gave is the time, warm-up in it (4.74): no day over it, whoever they are; legs, a
+     push and a pull are not what a short whole-body week gives up; heavy lifts and older hearts rest. */
+  var over=[],noLegs=[],thin=[];
+  ["gain","lose","strength","athletic"].forEach(function(goal){[30,45,60].forEach(function(mins){[2,3,4].forEach(function(days){
+    [{level:"new"},{level:"some"},{level:"some",age:68},{level:"some",health:["heart"]},{level:"some",cardio:{mode:"after",min:90}}].forEach(function(o){
+      person(Object.assign({goal:goal,mins:mins,days:days},o));var L=[goal,mins,days,JSON.stringify(o)].join(" "),ds=split().days.filter(function(d){return d.ex.some(function(e){return !isActivity(e.name);});}),has={};
+      ds.forEach(function(d){if(dayMinutes(d)>liftMins(S.profile)+1)over.push(L+" "+Math.round(dayMinutes(d)));d.ex.forEach(function(e){has[muscleOf(e.name)]=1;
+        if(goal!=="lose"&&(o.age||o.health)&&isCompound(e.name)&&e.rest<90)thin.push(L+" "+e.name+" "+e.rest);});});
+      if(!(has.Quads||has.Hamstrings||has.Glutes)||!has.Back)noLegs.push(L);});});});});
+  t.ok("no day is planned past the time they gave, warm-up included",!over.length,over.slice(0,4).join(" | "));
+  t.ok("the legs and the back stay in the shortest weeks",!noLegs.length,noLegs.slice(0,4).join(" | "));
+  t.ok("older, or with a heart condition: ninety seconds or more after a big lift",!thin.length,thin.slice(0,4).join(" | "));
+  person({goal:"strength",mins:30});t.ok("strength keeps its long rests on the main lift",split().days.every(function(d){return d.ex[0].rest>=180;}));
+  person({mins:30});t.ok("a day says its minutes with the warm-up",split().days.every(function(d){return dayMins(d)<=30&&dayMins(d)>=20;})&&warmMins({mins:30})===5&&warmMins({mins:60,age:70})===11,split().days.map(dayMins).join());
+  t.ok("a week built so says nothing",!says("timefit"));
+  /* A week from before: offered, fitted in a tap, not said again. */
+  var pf=split();pf.meta.setup.how=2;pf.days.forEach(function(d){d.ex.forEach(function(e){e.sets=4;e.rest=150;delete e.grp;});});
+  var tf=says("timefit");t.ok("a week built longer than they asked: the coach offers to fit it",tf&&tf.fix.act==="pace",JSON.stringify(tf));
+  fitToTime(pf,S.profile);pf.meta.setup.how=HOW;t.ok("and it fits, every day with its work",!says("timefit")&&pf.days.every(function(d){return d.ex.length>=3&&dayMinutes(d)<=liftMins(S.profile)+1;}),pf.days.map(function(d){return Math.round(dayMinutes(d))+"/"+d.ex.length;}).join());
   /* pain */
   person();var lift=split().days[0].ex.filter(function(e){return !isActivity(e.name);})[0].name;
   trained(9);t.ok("nothing wrong, nothing said",!watch().filter(function(x){return /pain|overrun|sleep|fast|level|miss/.test(x.id);}).length,watch().map(function(x){return x.id;}).join());

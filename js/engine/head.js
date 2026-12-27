@@ -146,6 +146,7 @@ var PLAN={
   "fast-loss":{domain:"nutrition",pri:74,effect:{kcal:1}},
   "weight-way":{domain:"nutrition",pri:59,effect:{}},
   "overrun":{domain:"training",pri:52,effect:{}},
+  "timefit":{domain:"training",pri:50,effect:{}},
   "miss-day":{domain:"training",pri:51,effect:{}},
   "level-up":{domain:"training",pri:37,effect:{volume:1}},
   "learn-ask":{domain:"setup",kind:"info",pri:36,effect:{}},

@@ -14,7 +14,7 @@ import {exName, planName} from "../i18n/exnames.js";
 import {EQUIP, MUSCLES, thumb} from "../data/exercises.js";
 import {coverOk, COVERS, dayPicsOf, DAYPICS, gearArt} from "../data/gearart.js";
 import {generateWorkout, kitNow, readiness} from "../engine/generate.js";
-import {dayMins} from "../engine/blocks.js";
+import {dayLift} from "../engine/blocks.js";
 import {allSplits, dayOf, editSplit, ownerOf, S} from "../state.js";
 import {cropHtml, cropping} from "./avcrop.js";
 import {dayPicSrc, libCover, programCover} from "./views/train.js";
@@ -36,7 +36,7 @@ function genNow(swap){
 function genStart(day){
   var m=+((S.profile||{}).mins)||45,near=MINS.slice().sort(function(a,b){return Math.abs(a-m)-Math.abs(b-m)||a-b;})[0];
   /* A day with exercises in it already: the first length with room for another. */
-  var dy=day&&dayOf(day),used=dy&&dy.ex.length?dayMins(dy):0;
+  var dy=day&&dayOf(day),used=dy&&dy.ex.length?dayLift(dy):0;
   if(used)near=MINS.filter(function(x){return x>=used+8;})[0]||MINS[MINS.length-1];
   return {day:day||null,mins:near,focus:day?"missing":"ready",ms:null,gear:null,seed:1,skip:{},list:null};}
 function vGen(){

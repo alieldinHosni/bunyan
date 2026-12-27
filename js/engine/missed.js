@@ -16,7 +16,8 @@ import {actGentle, actWorks, isActivity} from "../data/activities.js";
 import {programSince, S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {addDaysISO, planOn} from "./dayplan.js";
-import {dayMins} from "./blocks.js";
+import {dayLift} from "./blocks.js";
+import {liftMins} from "./clock.js";
 import {doseFor} from "./plan.js";
 import {pinnedOn, weekDates} from "./schedule.js";
 
@@ -69,8 +70,8 @@ function missedNow(){
     if(d&&d.cardio&&iso<now)d=null;
     if(!d||!d.ex.length)return {date:iso,dayId:null,name:"",ex:[],done:false,load:withSport({},iso),mins:0};
     var all=d.ex.concat(iso>=now?addsOn(iso,d.id):[]);
-    return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:withSport(loadOf(all),iso),mins:dayMins({ex:all})};});
-  return rebalanceWeek({today:now,days:days,handled:S.missedDone||{},budget:Math.max(25,(num(p.mins)||60)-8),
+    return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:withSport(loadOf(all),iso),mins:dayLift({ex:all})};});
+  return rebalanceWeek({today:now,days:days,handled:S.missedDone||{},budget:liftMins(p),
     addMin:function(n,sets){var e=doseFor(n,p);return sets*((e.rest||90)+35)/60;},info:INFO});}
 
 export {owed, addsOn, missedNow};

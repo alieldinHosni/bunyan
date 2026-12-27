@@ -45,6 +45,7 @@
 import {needsOf, onOwn} from "../data/gearart.js";
 import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
+import {liftMins} from "./clock.js";
 import {RANGE, recoverOf, statusOf} from "../coach/landmarks.js";
 import {focusMuscles, focusParts, works} from "../data/parts.js";
 
@@ -345,7 +346,7 @@ function buildWeek(p,gear,h){
   if(floor){var fd=pos.map(function(x,i){return i;}).filter(function(i){return n<=3||!pl.on[i].Quads;}).slice(0,3);if(!fd.length)fd=[0];
     T.Back=3*fd.length;fd.forEach(function(i){pl.on[i].Back=3;});pl.plan.splice(Math.max(0,pl.plan.length-1),0,{muscle:"Back",days:fd,sets:3});}
   var used={},usedMv={},credit={},ex=pos.map(function(){return [];}),mins=pos.map(function(){return 0;});
-  var budget=Math.max(25,(+p.mins||60)-8)/paceOf(p)*(h.pairs?1.25:1),T0=statusOf(p);
+  var budget=liftMins(p)/paceOf(p)*(h.pairs?1.25:1),T0=statusOf(p);
   Object.keys(T).forEach(function(m){usedMv[m]={};credit[m]=0;});
   /* Muscle by muscle, in the order they were placed (the priority first, then the big
      ones), each gets the exercises its weekly sets still need after what the earlier

@@ -11,6 +11,7 @@ import {spreadWd} from "./schedule.js";
 import {usesFood} from "./feat.js";
 import {addProgram, makeProgram, S, saveDB, split} from "../state.js";
 import {num, uid} from "../util.js";
+import {liftMins} from "./clock.js";
 import {t} from "../i18n/dict.js";
 import {dayGoals, goalOf, GOALS, goalsOf, trainOf, isPreg, pregLate} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, weeklySets} from "./volume.js";
@@ -351,14 +352,30 @@ function unpair(plan){plan.days.forEach(function(d){d.ex.forEach(function(e){
   if(g.length<2)delete e.grp;
   else if(g[0]===e&&!/^p/.test(e.grp)&&plan.from===BUILT){var n=Math.min.apply(null,g.map(function(x){return x.sets;}));g.forEach(function(x){x.sets=n;});}});});}
 
+/* A short session rests less before it does less (4.74): the book gives 30 to 90 seconds as a
+   range of its own for muscle, "faster metabolic and hypertrophy adaptations"
+   (js/knowledge/acute-variables.js), so the accessories go to the lower part of it and the
+   main lift to two minutes. A lift trained for strength or power keeps the book's three. */
+function shortRest(rest,main,comp,p,train){
+  /* Heavy sets of a few reps keep their rest; with a health rule on, or none of those reps, no. */
+  var R=rulesFor(p),careful=!!R||num(p.age)>=65,m=num(p.whole)||num(p.mins);if(R&&main)train="";if(!m||m>45||/^(str|pow)$/.test(train)&&main)return rest;
+  /* A strength goal's other big lifts are practised too: two minutes for them. */
+  if(comp&&/^(str|pow)$/.test(train))return Math.min(rest,120);
+  /* Older, or with a condition: ninety seconds at least after a big lift. */
+  if(careful&&comp&&!main)return Math.min(rest,90);
+  return Math.min(rest,main?120:m<=30?(comp?75:60):(comp?90:75));}
+/* The parts of the body a day has to keep: legs, a push, a pull. The only lift of its kind in a
+   day is not dropped while another can go: strictly timed, twenty minutes had no legs all week. */
+function sideOf(e){var m=muscleOf(e.name);return LOWERM[m]?"legs":/^(Chest|Shoulders|Triceps)$/.test(m)?"push":/^(Back|Biceps)$/.test(m)?"pull":"";}
+function onlyOne(d,e){var k=sideOf(e);return !!k&&!d.ex.some(function(x){return x!==e&&lifts(x)&&sideOf(x)===k;});}
 /* Each day into its time. KEEP and MAINS say what goes last. */
 function trimDays(plan,budget){
   /* Over time: drop the last accessory, then a set from each, never a main lift
      or the goal's additions. */
   plan.days.forEach(function(d){
     var guard=0;
-    while(d.ex.length&&dayMinutes(d)>budget+5&&guard++<30){
-      var acc=d.ex.filter(function(e){return KEEP.indexOf(e)<0&&!e.bring&&!isActivity(e.name)&&!isCompound(e.name)&&!e.timed&&!TIMED.test(e.name);});
+    while(d.ex.length&&dayMinutes(d)>budget&&guard++<30){
+      var acc=d.ex.filter(function(e){return KEEP.indexOf(e)<0&&!e.bring&&!isActivity(e.name)&&!isCompound(e.name)&&!e.timed&&!TIMED.test(e.name)&&!onlyOne(d,e);});
       if(acc.length>2){d.ex.splice(d.ex.lastIndexOf(acc[acc.length-1]),1);continue;}
       var cut=false;
       for(var k=d.ex.length-1;k>=0&&!cut;k--){var e=d.ex[k];
@@ -368,15 +385,19 @@ function trimDays(plan,budget){
        to one, then every set down to two, the main lift included, then the goal's
        additions (jumps, intervals, mobility) last. The time they gave is the time. */
     guard=0;
-    while(d.ex.length>1&&dayMinutes(d)>budget+5&&guard++<40){
+    while(d.ex.length>1&&dayMinutes(d)>budget&&guard++<40){
       var lifts=d.ex.filter(function(e){return !isActivity(e.name)&&!e.timed&&!TIMED.test(e.name);}),
           acc2=lifts.filter(function(e){return MAINS.indexOf(e)<0&&KEEP.indexOf(e)<0&&!e.bring;});
-      if(acc2.length>1){d.ex.splice(d.ex.lastIndexOf(acc2[acc2.length-1]),1);continue;}
+      var go=acc2.filter(function(e){return !onlyOne(d,e);});
+      if(go.length&&acc2.length>1){d.ex.splice(d.ex.lastIndexOf(go[go.length-1]),1);continue;}
       var big=lifts.filter(function(e){return e.sets>2;}).sort(function(a,b){return (MAINS.indexOf(a)>=0)-(MAINS.indexOf(b)>=0);})[0];
       if(big){big.sets--;continue;}
       var ext=d.ex.filter(function(e){return lifts.indexOf(e)<0;});
       if(ext.length){d.ex.splice(d.ex.lastIndexOf(ext[ext.length-1]),1);continue;}
-      if(acc2.length&&lifts.length>2){d.ex.splice(d.ex.lastIndexOf(acc2[0]),1);continue;}
+      if(acc2.length&&lifts.length>2){
+        /* Two of a kind first (the push-up beside the press), then what is left. */
+        var twin=lifts.filter(function(e){return MAINS.indexOf(e)<0&&!e.bring&&!onlyOne(d,e);}),last=twin[twin.length-1]||acc2[0];
+        d.ex.splice(d.ex.lastIndexOf(last),1);continue;}
       break;}});}
 /* A program in use, fitted to the time they have at the pace they train (engine/watch.js
    overrun): lifts paired where that is allowed, then the least important work goes. → what went. */
@@ -384,7 +405,9 @@ function fitToTime(prog,p){
   var sum=function(){var n=0,s=0;prog.days.forEach(function(d){d.ex.forEach(function(e){if(!isActivity(e.name)){n++;s+=num(e.sets);}});});return [n,s];},a=sum();
   KEEP=[];MAINS=[];prog.days.forEach(function(d){var first=true;d.ex.forEach(function(e){if(first&&!isActivity(e.name)&&isCompound(e.name)){MAINS.push(e);KEEP.push(e);first=false;}});});
   if(statusOf(p)!=="new"&&!rulesFor(p)&&!/^(strength|athletic|mobility)$/.test(p.goal))pairUp(prog,false);
-  trimDays(prog,Math.max(20,(num(p.mins)||60)-8)/paceOf(p));
+  /* Short sessions rest less before they do less, as a new week does. */
+  prog.days.forEach(function(d){d.ex.forEach(function(e){if(lifts(e)&&num(e.rest))e.rest=shortRest(num(e.rest),MAINS.indexOf(e)>=0,isCompound(e.name),p,goalOf(p.goal).train);});});
+  trimDays(prog,liftMins(p)/paceOf(p));
   prog.days.forEach(function(d){d.ex.forEach(function(e){if(e.grp&&d.ex.filter(function(x){return x.grp===e.grp;}).length<2)delete e.grp;});});
   KEEP=[];MAINS=[];var b=sum();return {ex:a[0]-b[0],sets:a[1]-b[1],paired:prog.days.some(function(d){return d.ex.some(function(e){return e.grp;});})};}
 
@@ -408,7 +431,8 @@ function within(v,r){return r?Math.max(num(r.min),Math.min(num(r.max)||v,v)):v;}
 function shapePlan(plan,p,gear){
   var AD=adaptOf(p.goal);
   var L=LEVELS[statusOf(p)],T=trainOf(p.goal),limits=limitsOf(p),R=rulesFor(p);
-  var budget=Math.max(25,(num(p.mins)||60)-8)/paceOf(p);   /* the warm-up takes about eight */
+  /* The daily pelvic floor work goes on after this, and has its two minutes. */
+  var budget=(liftMins(p)-(pelvicDaily(p)&&!gentle(p)?2:0))/paceOf(p);
   var tired=recoverOf(p)===-1;
   /* A health question ticked in the assessment, or a condition: no jumps, no intervals
      (engine/conditions.js, which holds the effort and the reps too). */
@@ -462,6 +486,7 @@ function shapePlan(plan,p,gear){
       if(AD){e.sets=within(e.sets,AD.sets);
         e.rest=main?within(e.rest,AD.restS):Math.min(e.rest,num(AD.restS&&AD.restS.max)||e.rest);
         if(AD.restS&&e.rest<num(AD.restS.min)&&ADAPT[goalOf(gk).train]==="stabilization_endurance")e.rest=num(AD.restS.min);}
+      e.rest=shortRest(e.rest,main,comp,p,goalOf(gk).train);
       });
     var extra=T.add==="plyo"&&!screened?plyoFor(d,limits,gear):T.add==="cond"&&!screened?condFor(gear,limits):T.add==="mob"?mobFor(d,limits):[];
     keep=keep.concat(extra);
@@ -476,7 +501,7 @@ function shapePlan(plan,p,gear){
   if(rec===-0.5||rec===1)plan.days.forEach(function(d){
     var ac=d.ex.filter(function(e){return MAINS.indexOf(e)<0&&KEEP.indexOf(e)<0&&!isActivity(e.name)&&!e.timed&&!TIMED.test(e.name)&&(rec===1?e.sets<4:e.sets>2);});
     if(!ac.length)return;var x=rec===1?ac[0]:ac[ac.length-1];
-    x.sets+=rec===1?1:-1;if(rec===1&&dayMinutes(d)>budget+5)x.sets--;});
+    x.sets+=rec===1?1:-1;if(rec===1&&dayMinutes(d)>budget)x.sets--;});
   trimDays(plan,budget);
   /* No muscle over what most people at this experience recover from in a week (owner,
      21 Dec: the audit found a beginner on six days of mobility given 26 sets for the
@@ -556,6 +581,7 @@ function doseFor(name,p){
     rest:round30((comp?Math.max(90,L.rest[0]-30):L.rest[1])*T.rest)};
   if(AD){e.sets=within(e.sets,AD.sets);e.rest=Math.min(e.rest,num(AD.restS&&AD.restS.max)||e.rest);
     if(ADAPT[goalOf(p.goal).train]==="stabilization_endurance")e.rest=Math.max(e.rest,num(AD.restS.min));}
+  e.rest=shortRest(e.rest,false,comp,p,goalOf(p.goal).train);
   fitDose(e,rulesFor(p));
   return e;}
 
@@ -597,7 +623,7 @@ function balance(plan,p,gear,budget,T){
            additions are left as they are. */
         var cand=[];
         plan.days.forEach(function(d){
-          if(!d.ex.length||dayMinutes(d)+3>budget+5)return;
+          if(!d.ex.length||dayMinutes(d)+3>budget)return;
           d.ex.forEach(function(e){
             var isMain=MAINS.indexOf(e)>=0;
             if(lifts(e)&&muscleOf(e.name)===m&&e.sets<top(e,isMain?5:4)&&(isMain||KEEP.indexOf(e)<0))cand.push(e);});});
@@ -616,7 +642,7 @@ function balance(plan,p,gear,budget,T){
           if(s>=lo*0.7)continue;
           var via=[];
           plan.days.forEach(function(d){
-            if(!d.ex.length||dayMinutes(d)+3>budget+5)return;
+            if(!d.ex.length||dayMinutes(d)+3>budget)return;
             d.ex.forEach(function(e){var mu=muscleOf(e.name);
               if(lifts(e)&&(secondaryOf(e.name)||[]).indexOf(m)>=0&&e.sets<top(e,5)&&(MAINS.indexOf(e)>=0||KEEP.indexOf(e)<0)&&(w[mu]||0)+1<=r[1])via.push(e);});});
           via.sort(function(a,b){return a.sets-b.sets;});
@@ -627,13 +653,13 @@ function balance(plan,p,gear,budget,T){
         var half=LOWERM[m]?"lower":"upper";
         var days=plan.days.filter(function(d){
           var h=halfOf(d);
-          return d.ex.length&&(h===half||h==="both")&&!d.ex.some(function(e){return e.name===n;})&&dayMinutes(d)+7<=budget+5;});
+          return d.ex.length&&(h===half||h==="both")&&!d.ex.some(function(e){return e.name===n;})&&dayMinutes(d)+7<=budget;});
         days.sort(function(a,b){return dayMinutes(a)-dayMinutes(b);});
         if(!days.length)continue;
         var d=days[0],at=d.ex.length;
         /* In before the goal's closing additions, conditioning or mobility. */
         while(at>0&&KEEP.indexOf(d.ex[at-1])>=0&&(isActivity(d.ex[at-1].name)||TIMED.test(d.ex[at-1].name)||d.ex[at-1].side))at--;
-        d.ex.splice(at,0,liftEx(n,3,T.acc[0],T.acc[1],round30((LEVELS[statusOf(p)]).rest[1]*T.rest),{rir:T.rir[1]}));
+        d.ex.splice(at,0,liftEx(n,3,T.acc[0],T.acc[1],shortRest(round30((LEVELS[statusOf(p)]).rest[1]*T.rest),false,isCompound(n),p,goalOf(p.goal).train),{rir:T.rir[1]}));
         changed=true;}
       else if(s>r[1]*1.15){
         var cut=[];
@@ -658,7 +684,7 @@ function rebalance(prog,p,gear){
   /* Within the time they said they have, as the builder works (owner, 21 Dec: one source
      of truth): a session is never balanced past it. With no time given, an hour less the
      warm-up, or its longest day if longer, as before. */
-  balance(prog,p,gear,num(p.mins)?Math.max(25,num(p.mins)-8):Math.max(longest-5,52),T);
+  balance(prog,p,gear,num(p.mins)?liftMins(p):Math.max(longest-5,52),T);
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
   var sets=0,added=0;
   prog.days.forEach(function(d){d.ex.forEach(function(e){
@@ -779,7 +805,7 @@ function bringUp(plan,p,gear){
    answers move on and the week has not (engine/solve.js setupChange). */
 /* Which way of choosing the exercises built it: 2 since they are chosen for the person (engine/
    build.js suit, 4.31). A week with no such note was built the old way. */
-var HOW=2;
+var HOW=3;
 function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {how:HOW,status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds).concat(birthStage(p)?["birth:"+birthStage(p)]:[]).concat(isPreg(p)?["preg:"+(gentle(p)?"wait":pregLate(p)?"late":"early")]:[]),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
   limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null,bar:p.bar||null,kit:S.kit?S.kit.slice().sort():null};}
 /* gear: the equipment to build for, when not the saved one (engine/solve.js tries others). */
@@ -795,7 +821,7 @@ function generatePlan(id,p0,gear){
   /* Cardio asked for after lifting gets its time from the session, not on top of it (3.74,
      js/engine/cardio.js): the lifting is shaped to what is left. */
   var c=p.cardio,room=c&&c.mode==="after"?(num(p.mins)>=60?15:num(p.mins)>=45?10:0):0;
-  plan.meta={goal:p.goal,goals2:goalsOf(p).slice(1),phase:G.label,swaps:shapePlan(plan,room?Object.assign({},p,{mins:num(p.mins)-room}):p,gear),setup:setupOf(p,gear)};
+  plan.meta={goal:p.goal,goals2:goalsOf(p).slice(1),phase:G.label,swaps:shapePlan(plan,room?Object.assign({},p,{mins:num(p.mins)-room,whole:num(p.mins)}):p,gear),setup:setupOf(p,gear)};
   /* After a birth and in pregnancy: the pelvic floor on every training day; the first weeks are
      that and little else, whatever program was picked. */
   var bs=gentle(p);
@@ -808,7 +834,7 @@ function generatePlan(id,p0,gear){
   plan.days.forEach(function(d){d.ex.forEach(function(e){if(!e.id)e.id=uid();});});
   return plan;}
 /* The room a session has for cardio after its lifting, as the plan is trimmed to it. */
-function cardioRoom(p){return {mins:dayMinutes,budget:Math.max(25,(num(p.mins)||60)-8)+5,top:num(p.mins)||0};}
+function cardioRoom(p){return {mins:dayMinutes,budget:liftMins(p),top:num(p.mins)||0};}
 /* Cardio put into a program already in use, or taken out, by the choice in the profile. */
 /* What is left for the heart while a birth, a pregnancy or a symptom rules the rest out: walking, unless
    what they chose is itself safe for them. A list of what is allowed, not of what is not, so a sport

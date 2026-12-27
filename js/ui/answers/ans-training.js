@@ -5,6 +5,7 @@ import {askable} from "../ask.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
 import {cardioWeek} from "../../engine/cardio.js";
 import {dayMins, blockDay} from "../../engine/blocks.js";
+import {warmMins} from "../../engine/clock.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, rd, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -403,7 +404,7 @@ function aMissed(a,q){
   if(d){
     var full=dayMins(d),have=mins||(missed?0:Math.round(full/2/5)*5);
     if(have&&have<full){
-      var keep=[],used=0;
+      var keep=[],used=warmMins(S.profile);
       blockDay(d.ex).forEach(function(e){var m=isActivity(e.name)?(e.min||30):e.sets*((e.rest||75)+35)/60;
         if(used+m<=have||!keep.length){keep.push(e);used+=m;}});
       p(a,fill(t("Today's workout takes about {f} min. In {h}, do these, in order, and skip the rest:"),{f:full,h:have+" "+t("min")}));
