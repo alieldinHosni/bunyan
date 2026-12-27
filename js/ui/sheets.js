@@ -26,7 +26,7 @@ import {dayPicsOf} from "../data/gearart.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
 import {familiar, avoids, limitsOf, whyIn} from "../engine/plan.js";
-import {coachLog, outcomeOf} from "../engine/drift.js";
+import {changeSays, coachLog, outcomeOf} from "../engine/drift.js";
 import {addDays, pinnedOn} from "../engine/schedule.js";
 import {stageFor, zonesFor} from "../engine/zones.js";
 import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, isActivity, outdoorOf} from "../data/activities.js";
@@ -59,11 +59,28 @@ import {fig3dHtml, hasMannequin} from "./fig3d.js";
    side. The steps are the plan's own: a set, a rep, fifteen seconds of rest. */
 /* What is searched for: the library's own English name, which is what videos are titled by,
    inside a phrase in the app's language. */
+/* What the coach changed (4.68): a day at a time, each change by what is different now, the figures before
+   and after, and why; what came of the day's changes is said once, at its foot. */
+function coachLogSheet(){
+  var days=[],y=new Date(today()+"T00:00:00Z");y.setUTCDate(y.getUTCDate()-1);y=y.toISOString().slice(0,10);
+  coachLog().reverse().forEach(function(e){var d=days[days.length-1];if(!d||d.at!==e.at)days.push(d={at:e.at,l:[]});d.l.push(e);});
+  var nums=function(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});};
+  return '<h2>'+esc(t("What the coach changed"))+'</h2>'+days.map(function(d){
+    var said=d.l.map(sinceSays),one=said.every(function(x){return x===said[0];});
+    return '<section class="clog-g" data-k="cl:'+d.at+'"><h3>'+esc(d.at===today()?t("Today"):d.at===y?t("Yesterday"):pretty(d.at))+'</h3><ol class="clog">'+d.l.map(function(e,i){
+      var c=changeSays(e);
+      return '<li><b><bdi>'+nums(c.head)+'</bdi></b>'
+       +(c.rows.length?'<dl>'+c.rows.map(function(r){return '<div><dt><bdi>'+esc(r[0])+'</bdi></dt><dd>'+(r[1]!==""?'<span class="clog-b">'+nums(String(r[1]))+'</span><span class="vh">'+esc(t("before, now"))+'</span>'+glyph("arrow"):'')+'<b>'+nums(String(r[2]))+'</b></dd></div>';}).join("")+'</dl>':'')
+       +c.lines.map(function(l){return '<p>'+(l[0]?'<span>'+esc(l[0])+':</span> ':'')+'<bdi>'+nums(l[1])+'</bdi></p>';}).join("")
+       +(c.why?'<p class="clog-w"><span>'+esc(t("Why"))+':</span> <bdi>'+nums(c.why)+'</bdi></p>':'')
+       +(one?'':'<p class="clog-o">'+nums(said[i])+'</p>')+'</li>';}).join("")+'</ol>'
+     +(one?'<p class="clog-o">'+nums(said[0])+'</p>':'')+'</section>';}).join("");}
+
 /* What came of one change of the coach's, in words. Never "because": the log shows what
    happened after it, not why. */
 function sinceSays(e){
   var o=outcomeOf(e),f=function(x,v){x=t(x);Object.keys(v).forEach(function(k){x=x.split("{"+k+"}").join(v[k]);});return x;},out=[];
-  if(o.wait)return f("I look at what came of it from {d}.",{d:pretty(o.wait)});
+  if(o.wait)return f("I check what came of it on {d}.",{d:pretty(o.wait)});
   if(o.rate!=null)out.push(Math.abs(o.rate)<0.05?t("Your weight has held steady since."):f(o.rate>0?"Your weight went up about {k} a week since.":"Your weight went down about {k} a week since.",{k:fmtW(Math.abs(o.rate))}));
   if(o.done!=null)out.push(f(o.done===1?"1 workout in the {w} weeks after it.":"{n} workouts in the {w} weeks after it.",{n:o.done,w:o.weeks}));
   if(o.pain!=null&&o.done)out.push(o.pain?f("Pain flagged in {n} of them.",{n:o.pain}):t("No pain flagged in them."));
@@ -615,8 +632,7 @@ function vSheet(){
     +'<p>'+esc(t("Ranges and targets here are starting points from the research, not rules. How you feel, recover and progress over a few weeks says more."))+'</p>'
     +'<p>'+esc(t("Advice you turn down stays away until the numbers behind it change."))+'</p></div>';
   /* What the coach changed, the newest first, and what the log says since (engine/drift.js). */
-  else if(V.sheet==="coachlog")b='<h2>'+esc(t("What the coach changed"))+'</h2><ol class="clog">'+coachLog().reverse().map(function(e){
-    return '<li><span class="clog-d">'+esc(pretty(e.at))+'</span><b><bdi>'+esc(e.say)+'</bdi></b>'+(e.did?'<p><bdi>'+esc(e.did)+'</bdi></p>':'')+'<p class="clog-o">'+esc(sinceSays(e))+'</p></li>';}).join("")+'</ol>';
+  else if(V.sheet==="coachlog")b=coachLogSheet();
   /* A food of the plan under review: amount, swap, remove (views/food.js vPlanFood). */
   else if(V.sheet==="pfood")b=vPlanFood();
   else if(V.sheet==="pimport")b=vImportSheet();

@@ -16,10 +16,11 @@
    as it is" takes the change as the plan. Pure apart from reading and writing S. */
 import {isActivity} from "../data/activities.js";
 import {eatGoalOf, goalOf} from "../data/goals.js";
-import {exName} from "../i18n/exnames.js";
 import {t, tm} from "../i18n/dict.js";
+import {exName} from "../i18n/exnames.js";
+import {kitName} from "../data/gearart.js";
 import {S, split} from "../state.js";
-import {num, today} from "../util.js";
+import {fmtN, num, pretty, today} from "../util.js";
 import {rangeFor, JUDGED, weeklySets} from "./volume.js";
 import {ceilingFor, statusOf} from "../coach/landmarks.js";
 import {kcalFloor, lastWeight, proteinTarget, tdee} from "./formulas.js";
@@ -124,12 +125,27 @@ function rateIn(a,b){
   var X=l.map(function(x){return Date.parse(x.date)/864e5;}),n=l.length,mx=X.reduce(function(p,c){return p+c;},0)/n,my=l.reduce(function(p,c){return p+num(c.weight);},0)/n,u=0,d=0;
   if(Math.max.apply(null,X)-Math.min.apply(null,X)<10)return null;
   l.forEach(function(x,i){u+=(X[i]-mx)*(num(x.weight)-my);d+=(X[i]-mx)*(X[i]-mx);});return Math.round(u/d*70)/10;}
+/* What a change can move, as it stands: the targets, the time, the week and what is in it. */
+function standing(){
+  var prog=split(),g=S.goals||{},p=S.profile||{},days=(prog&&prog.days||[]).filter(function(d){return (d.ex||[]).length;});
+  return {k:num(g.kcal),p:num(g.p),m:num(p.mins),d:days.length,dl:(S.deload||{}).until||"",e:p.goalEta||"",ex:names(days),s:prog?weeklySets(prog):{},kit:(S.kit||[]).slice()};}
+/* The difference itself (4.68, owner 27 Dec: "I am still having a hard time to understand the page"): the
+   figures before and after, the exercises that came and went. It was only the message shown that was kept. */
+function differs(a,b){
+  var o={};["k","p","m","d","e"].forEach(function(x){if(a[x]!==b[x])o[x]=[a[x],b[x]];});
+  if(b.dl&&a.dl!==b.dl)o.dl=b.dl;
+  var add=Object.keys(b.ex).filter(function(n){return !(n in a.ex);}),out=Object.keys(a.ex).filter(function(n){return !(n in b.ex);}),s={};
+  if(add.length)o.add=add.slice(0,12);if(out.length)o.out=out.slice(0,12);
+  /* A set that a second muscle shares counts as half; said in whole sets. */
+  JUDGED.forEach(function(m){var x=Math.round(num(a.s[m])),y=Math.round(num(b.s[m]));if(x!==y)s[m]=[x,y];});if(Object.keys(s).length)o.s=s;
+  var kit=b.kit.filter(function(x){return a.kit.indexOf(x)<0;});if(kit.length&&a.kit.length&&kit.length<6)o.kit=kit;
+  return o;}
 /* fn makes the change; if it made one, it is kept with what it was for, and handed back. did()
    is what was done, in the words the person was shown. */
 function traced(id,say,fn,did){
-  var h0=hash(state()),k0=num((S.goals||{}).kcal),now=today();fn();
+  var h0=hash(state()),k0=num((S.goals||{}).kcal),s0=standing(),now=today();fn();
   var h1=hash(state());if(h0===h1)return null;
-  var e={at:now,id:String(id),say:String(say||"").slice(0,160),did:String(did&&did()||"").slice(0,200),h:h0,
+  var e={at:now,id:String(id),say:String(say||"").slice(0,160),did:String(did&&did()||"").slice(0,200),h:h0,chg:differs(s0,standing()),
     was:{rate:rateIn(sinceDay(now,-21),now),kcal:k0,to:num((S.goals||{}).kcal)}};
   S.coachLog=coachLog().concat([e]).slice(-KEEP_LOG);return e;}
 function untrace(e){S.coachLog=(S.coachLog||[]).filter(function(x){return !(x===e||x.at===e.at&&x.id===e.id&&x.h===e.h);});if(!S.coachLog.length)delete S.coachLog;}
@@ -149,4 +165,41 @@ function outcomeOf(e){
     if(/^overrun/.test(e.id)){var m=ss.map(function(s){return num(s.activeMs)/6e4;}).filter(Boolean);if(m.length)out.mins=Math.round(m.reduce(function(a,b){return a+b;},0)/m.length);}}
   return out;}
 
-export {coachLog, outcomeOf, traced, untrace, foodDrift, rebase, trainDrift, workoutDrift};
+/* Sets moved and exercises added to even out the week, said as a person would. */
+function evenSays(sets,added){
+  var l=[];
+  if(sets)l.push(sets===1?t("1 set moved to a muscle that needed it."):fill(t("{n} sets moved to muscles that needed them."),{n:sets}));
+  if(added)l.push(added===1?t("1 exercise added for a muscle that needed it."):fill(t("{n} exercises added for muscles that needed them."),{n:added}));
+  return l.join(" ");}
+/* One change of the coach's, to be read at a glance: head, what is different; rows, [label, before, after];
+   lines, what came and went by name; why, the finding it answered. One written down before 4.68 has its
+   calories and the message it was shown with, and no more is made of it. */
+function changeSays(e){
+  var c=e.chg||{},w=e.was||{},H=[],R=[],L=[],ar=S.prefs&&S.prefs.lang==="ar",com=ar?"، ":", ";
+  var list=function(l,f){var n=l.length,x=l.slice(0,3).map(f).join(com);return n>3?x+" "+fill(t("and {n} more"),{n:n-3}):x;};
+  var k=c.k||(!e.chg&&w.to&&w.kcal&&w.to!==w.kcal?[w.kcal,w.to]:null),up=function(x){return x[1]>x[0];};
+  if(c.d&&c.d[0]){H.push(up(c.d)?"More workouts a week":"Fewer workouts a week");R.push([t("Workouts a week"),c.d[0],c.d[1]]);}
+  if(c.m&&c.m[0]){H.push(up(c.m)?"Longer workouts":"Shorter workouts");R.push([t("Minutes a workout"),c.m[0],c.m[1]]);}
+  if(k){H.push(up(k)?"More calories":"Fewer calories");R.push([t("Calories a day"),fmtN(k[0]),fmtN(k[1])]);}
+  if(c.p&&c.p[0]){if(!k)H.push(up(c.p)?"More protein":"Less protein");R.push([t("Protein a day (g)"),c.p[0],c.p[1]]);}
+  if(c.e&&c.e[1]){H.push("A new goal date");R.push([t("Goal date"),c.e[0]?pretty(c.e[0]):"",pretty(c.e[1])]);}
+  if(c.dl){H.push("A lighter week");L.push([t("Until"),pretty(c.dl)]);}
+  if(c.kit){H.push("More to train with");L.push([t("You use now"),list(c.kit,function(x){return t(kitName(x));})]);}
+  if(c.add||c.out)H.push(c.add&&c.out?"Exercises swapped":c.add?"New exercises":"Exercises taken out");
+  var ms=Object.keys(c.s||{}).sort(function(a,b){return Math.abs(c.s[b][1]-c.s[b][0])-Math.abs(c.s[a][1]-c.s[a][0]);});
+  if(ms.length&&!H.length)H.push(ms.every(function(m){return up(c.s[m]);})?"More sets":ms.some(function(m){return up(c.s[m]);})?"Sets moved between muscles":"Fewer sets");
+  /* The sets themselves where they are the whole change; beside a bigger one, which muscles gained. */
+  if(R.length||c.add||c.out||c.kit){var g=ms.filter(function(m){return up(c.s[m]);});if(g.length)L.push([t("More sets for"),list(g,function(m){return tm(m).trim();})]);}
+  else ms.slice(0,4).forEach(function(m){R.push([fill(t("{m}, sets a week"),{m:tm(m).trim()}),c.s[m][0],c.s[m][1]]);});
+  if(c.add)L.push([t("New"),list(c.add,exName)]);
+  if(c.out)L.push([t("Taken out"),list(c.out,exName)]);
+  var head=H.slice(0,2).map(function(x,i){x=t(x);return i&&!ar?x.charAt(0).toLowerCase()+x.slice(1):x;}).join(ar?" و":" and "),did=String(e.did||"");
+  if(!head){
+    /* The message of before, in better words where it was a form filled in. */
+    var q=did.match(/^(?:Volume balanced|وُوزن الحجم):[^0-9]*(\d+)[^0-9]+(\d+)[^0-9]*$/);if(q)did=evenSays(+q[1],+q[2])||did;
+    if(did===t("Your week fits your answers again."))did=t("Your week was built again to fit your answers.");
+    var at;did=did.replace(/ \+ Use two bags/," with two bags").replace(/ \+ /g,ar?" و":" and ");at=did.indexOf(". ");
+    head=(at>0?did.slice(0,at):did.replace(/\.$/,""))||String(e.say||"");if(at>0)L.push(["",did.slice(at+2)]);}
+  return {head:head,rows:R,lines:L,why:e.say&&e.say!==head?String(e.say):""};}
+
+export {changeSays, coachLog, evenSays, outcomeOf, traced, untrace, foodDrift, rebase, trainDrift, workoutDrift};
