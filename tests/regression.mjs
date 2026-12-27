@@ -6877,7 +6877,7 @@ await test("Today card: a finished set in a workout left open changes only the c
 /* 25 Dec (owner's Figma design, "Workout · simpler"): one screen that never scrolls, and before
    the first number only: put away, the day's segments, ⋯, the drawing, and a note when there is
    one. */
-await test("Workout page: at every size the whole page is one screen, Log set whole on it, nothing overlapping; what comes before the first number is five controls at most",async page=>{
+await test("Workout page: at every size the whole page is one screen, Log set whole on it, nothing overlapping; what comes before the first number is five controls at most, and Busy? (asked for by the owner, 27 Dec)",async page=>{
   await startWorkout(page);await pause(page,600);
   eq(await ev(page,"S.active.entries[0].name"),"Barbell Bench Press - Medium Grip","a barbell lift first");
   for(const [w,h] of [[390,844],[430,932],[393,760],[375,667],[360,640],[320,568]]){
@@ -6886,7 +6886,7 @@ await test("Workout page: at every size the whole page is one screen, Log set wh
       const ctl=[...document.querySelectorAll("#app button,#app label.hap,#app a[href]")].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.bottom<=order[4].top+4;}).length;
       return {scroll:document.documentElement.scrollHeight-innerHeight,end:order[9].bottom<=innerHeight,ctl,
         over:order.slice(3).findIndex((b,i,a)=>i&&b.top<a[i-1].bottom-6),wide:[...document.querySelectorAll(".fw *")].filter(e=>!e.closest(".fw-sets,.vh")&&e.getBoundingClientRect().right>innerWidth+1).length};});
-    eq([r.scroll<=0,r.end,r.over,r.wide,r.ctl<=5],[true,true,-1,0,true],w+" × "+h+": "+JSON.stringify(r));}
+    eq([r.scroll<=0,r.end,r.over,r.wide,r.ctl<=6],[true,true,-1,0,true],w+" × "+h+": "+JSON.stringify(r));}
 },{prefs:{autorest:false}});
 await test("WP-3 workout page: what is used every set is in the bottom half and one thumb reaches it, at 390 × 844 and 320 × 640, English and Arabic",async page=>{
   /* The rest is the drawing now, at the top, watched more than touched (owner's design, 25 Dec):
