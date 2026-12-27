@@ -7496,7 +7496,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
    Food, a meal, adding food, an amount and the meal plan share these parts. What gives on a
    short screen is the plate (--fs-p). */
 :root{--fs-line:color-mix(in srgb,var(--border) 92%,var(--sub));--fs-well:color-mix(in srgb,var(--border) 45%,var(--bg));--fs-water:var(--accent);
-  --fs-p:clamp(136px,calc(var(--scr) - env(safe-area-inset-top) - 652px),216px)}
+  --fs-p:clamp(136px,calc(var(--scr) - env(safe-area-inset-top) - 628px),216px)}
 [data-theme=light]{--fs-well:color-mix(in srgb,var(--border) 72%,var(--bg))}
 [data-palette=red]{--fs-water:color-mix(in srgb,royalblue 62%,var(--sub))}
 .fs{display:flex;flex-direction:column}
@@ -7602,9 +7602,13 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-alt{display:block;min-height:var(--hit);margin:var(--s1) auto 0;font-size:16px}
 /* One meal, and the meal plan */
 .fs-kcal{margin-top:var(--s4);text-align:center}
-/* A meal is its foods: the plate gives way to them, so the button is in sight above the dock (4.82). */
-.fs-meal{--fs-p:clamp(92px,calc(var(--scr) - env(safe-area-inset-top) - 694px),150px)}
-.fs-meal .fs-plate,.fs-meal .fs-kcal{margin-top:var(--s2)}
+/* A meal is its foods: its plate and calories side by side, so the button is in sight above the
+   dock, on an iPhone's Home Screen too (4.82). */
+.fs-meal{--fs-p:104px}
+.fs-mt{display:flex;align-items:center;justify-content:center;gap:var(--s4);margin-top:var(--s3)}
+.fs-mt .fs-plate{flex:none;margin:0}
+.fs-mt .fs-kcal{min-width:0;margin:0;text-align:start}
+.fs-mt .fs-kcal b{width:fit-content}
 .fs-meal .fs-kcal b{font-size:44px;line-height:48px}
 .fs-kcal b{display:block;font-family:var(--display);font-size:58px;line-height:62px;font-weight:700;letter-spacing:-.025em}
 .fs-kcal small{font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}

@@ -201,8 +201,8 @@ var SRCW={est:"Estimated",you:"Yours",off:"Branded"};
 function vMeal(dsel,name){
   var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planFor(name,dsel),pt=plan.length?sumNutrition(plan):null;
   var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?(plan.length?t("Tap the circle when eaten"):""):dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
-  h+='<div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':served(plan))+'</div>'
-   +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div>';
+  h+='<div class="fs-mt"><div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':served(plan))+'</div>'
+   +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div></div>';
   /* There from the start where there is a plan: the first tick moves nothing under the finger. */
   if(items.length||plan.length)h+=macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is

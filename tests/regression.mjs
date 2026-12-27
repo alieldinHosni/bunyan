@@ -6296,6 +6296,12 @@ await test("Food on an iPhone's Home Screen: one screen with its safe areas, the
   /* Scrolled, the note is there, close under the button (owner, 25 Dec: an awkward gap). */
   await page.evaluate(()=>window.scrollTo(0,200));await pause(page,700);
   eq(await page.$eval(".fs-home+*",e=>getComputedStyle(e).opacity),"1","shown once scrolled");
+  /* A meal of three foods: its button, and the way to take it back, above the dock (4.82). */
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V,it=n=>({n,kcal:200,p:14,c:2,f:10,grams:100,label:"100 g"});
+    window.scrollTo(0,0);st.S.mealSlots=[{id:"Lunch",plan:["Eggs","Bread","Cheese"].map(it)}];st.dayRec(U.today()).meals={Lunch:{done:true,items:[it("Eggs")]}};V.meal="Lunch";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  const m=await page.evaluate(()=>{const d=document.querySelector("#nav .dock-b").getBoundingClientRect().top;return ["[data-logplan]","[data-unmeal]"].map(q=>Math.round(d-document.querySelector("#app "+q).getBoundingClientRect().bottom));});
+  if(m.some(v=>v<0))throw new Error("the meal's buttons are behind the dock: "+m);
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;V.meal=null;S.mealSlots=["Breakfast","Lunch","Dinner","Snacks"].map(id=>({id,plan:[]}));(await import("/js/ui/render.js")).render();});await pause(page,300);
   /* The meal plan too: four meals, and its button above the dock. */
   await page.evaluate(async()=>{const st=await import("/js/state.js"),M=await import("/js/engine/meals.js");
     M.ownSlots().forEach(x=>{x.plan=[{n:"Eggs",kcal:300,p:24,c:2,f:20,grams:150,label:"3 eggs"}];});st.saveDB();window.scrollTo(0,0);});
@@ -9393,10 +9399,10 @@ await test("The food pages are easy to read and reach (4.82, owner 27 Dec: older
         glass:q(".fwater-add").every(e=>e.textContent.trim().length>1&&fits(e)&&e.offsetHeight>=56),kinds:[!!document.querySelector(".fmt-c.done .fmt-ok"),q(".fmt-c.planned .fmt-k").every(e=>e.textContent.trim().length>2)],wide:document.documentElement.scrollWidth>innerWidth};}));
     await page.tap('#app .fmt-c.done');await pause(page,500);
     see.push(await page.evaluate(()=>{const q=s=>document.querySelector("#app "+s),dock=document.querySelector("nav").getBoundingClientRect().top;
-      return {back:!!q("[data-back]"),tick:Math.min(...[...document.querySelectorAll("#app .fs-tick")].map(e=>Math.min(e.offsetWidth,e.offsetHeight)))>=48,
+      return {back:!!q("[data-back]"),side:(r=>{const k=q('.fs-mt .fs-kcal b').getBoundingClientRect(),c=q('.fs-mt .fs-kcal').getBoundingClientRect();return r?Math.abs(k.right-c.right)<3:Math.abs(k.left-c.left)<3;})(document.documentElement.dir==='rtl'),tick:Math.min(...[...document.querySelectorAll("#app .fs-tick")].map(e=>Math.min(e.offsetWidth,e.offsetHeight)))>=48,
         reach:innerWidth<390||["[data-logplan]","[data-unmeal]"].every(s=>q(s).getBoundingClientRect().bottom<=dock),wide:document.documentElement.scrollWidth>innerWidth};}));
     await page.tap("#app [data-back]");await pause(page,400);}
-  const a={small:0,wrap:0,glass:true,kinds:[true,true],wide:false},b={back:true,tick:true,reach:true,wide:false};
+  const a={small:0,wrap:0,glass:true,kinds:[true,true],wide:false},b={back:true,side:true,tick:true,reach:true,wide:false};
   eq(see,[a,b,a,b,a,b,a,b],"easy to read, easy to reach");
 });
 await test("Add food has one list of what was eaten (4.71, owner 27 Dec): the most often first, then the last ones, none twice; no Recent beside it",async page=>{

@@ -3388,7 +3388,7 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
   "Scan": "امسح",
   "Log this plan": "سجّل هذه الخطة",
   "of {n} kcal": "من {n} سعرة",
-  "of {n} kcal planned": "من {n} سعرة في الخطة",
+  "of {n} kcal planned": "من {n} سعرة مخططة",
   "Edit my daily goal": "عدّل هدفي اليومي",
   "Move or remove meals": "رتّب الوجبات أو احذفها",
   "Plan this meal": "خطط هذه الوجبة",
