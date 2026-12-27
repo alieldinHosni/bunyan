@@ -1,3 +1,7 @@
+# BUNYAN 4.72 — more of Bunyan's own exercise photographs — 27 December 2026
+
+Photos 52 to 63 (PR #352; 61 of 939 done). Each looked at for the man, clothes, hands, equipment and technique.
+
 # BUNYAN 4.71 — one list of what you have eaten — 27 December 2026
 
 Owner, on Add food's "Often eaten" and "Recent": "Almost the same".
