@@ -10,10 +10,10 @@
      kinds of kit in place, not another sheet over the picker.
    - in the library, Done before and the grid or list view beside it. */
 import {t, tm} from "../i18n/dict.js";
-import {EQUIP, HEART, LIB_KINDS, MUSCLES} from "../data/exercises.js";
+import {EQUIP, exRec, HEART, LIB, LIB_KINDS, MUSCLES} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {tabler} from "../data/tabler.js";
-import {gearArt, itemArt, ITEMS, KITGROUPS} from "../data/gearart.js";
+import {gearArt, itemArt, ITEMS, KITGROUPS, needsOf} from "../data/gearart.js";
 import {glyph} from "./glyphs.js";
 import {muscleStatus} from "../engine/recovery.js";
 import {S, split} from "../state.js";
@@ -96,19 +96,45 @@ function kitNorm(x){return String(x||"").toLowerCase().replace(/[\u064B-\u0652\u
 function kitFind(q){
   var ws=kitNorm(q).split(" ").filter(Boolean).map(function(w){return w.length>3?w.replace(/s$/,""):w;});
   return ITEMS.filter(function(x){var h=kitNorm([x[1],t(x[1]),x[4],x[2]].join(" "));return ws.every(function(w){return h.indexOf(w)>=0;});});}
-function kitTile(x,have){
+function kitTile(x,have,sub){
   var on=have.indexOf(x[0])>=0;
   return '<button class="extray-t kit-t'+(on?" a":"")+'" data-k="kit:'+x[0]+'" data-kit="'+x[0]+'" aria-pressed="'+on+'">'+itemArt(x[0])+'<span>'+esc(t(x[1]))+'</span>'
+   +(sub?'<small>'+esc(t(sub===1?"1 exercise":"{n} exercises").replace("{n}",sub))+'</small>':'')
    +(on?'<i class="kit-on" aria-hidden="true">'+glyph("check")+'</i>':'')+'</button>';}
+function kitGrid(l,have,count){return '<div class="extray">'+l.map(function(x){return kitTile(x,have,count&&count[x[0]]);}).join("")+'</div>';}
+/* How many exercises of the library each item is part of. */
+var USES={k:null,v:null};
+function kitUses(){
+  if(USES.k===LIB)return USES.v;
+  var c={};LIB.forEach(function(l){var k=needsOf(l[0],exRec(l[0]));if(k)k.split(/[ \/]/).forEach(function(id){c[id]=(c[id]||0)+1;});});
+  USES={k:LIB,v:c};return c;}
+/* Three ways to look at it, in the phone's own menu. */
+function kitSort(){
+  var v=V.kitsort||"type";
+  var by=[["type","By type"],["az","A to Z"],["uses","Most exercises"]];
+  return '<label class="kit-s"><b>'+esc(t(by.filter(function(o){return o[0]===v;})[0][1]))+'</b><span class="ico ico-chev" aria-hidden="true"></span><select id="kitsort" aria-label="'+esc(t("Sort"))+'">'+by.map(function(o){return '<option value="'+o[0]+'"'+(v===o[0]?' selected':'')+'>'+esc(t(o[1]))+'</option>';}).join("")+'</select></label>';}
+/* A gym's own things are closed until asked for: a page for a home stays short. */
+var SHUT={"Machines":1,"Cardio":1,"Strength and conditioning":1};
 function kitField(q,id){
   return '<div class="libq kit-q"><span class="ico ico-search" aria-hidden="true"></span><input id="'+id+'" type="search" value="'+esc(q||"")+'" placeholder="'+esc(t("Search equipment"))+'" aria-label="'+esc(t("Search equipment"))+'" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>';}
-function kitList(have,q){
+/* mine: what they had when the page opened, first; it stays there while the page is open, so a tap
+   moves nothing. */
+function kitList(have,q,mine){
   if(kitNorm(q)){var f=kitFind(q);
-    return f.length?'<div class="extray">'+f.map(function(x){return kitTile(x,have);}).join("")+'</div>'
-      :'<p class="tiny">'+esc(t("Nothing by that name. Try another word, or the closest thing to it."))+'</p>';}
-  return KITGROUPS.map(function(g){return '<h3 class="kit-g">'+esc(t(g))+'</h3><div class="extray">'+ITEMS.filter(function(x){return x[2]===g;}).map(function(x){return kitTile(x,have);}).join("")+'</div>';}).join("");}
+    return f.length?kitGrid(f,have):'<p class="tiny">'+esc(t("Nothing by that name. Try another word, or the closest thing to it."))+'</p>';}
+  var own=ITEMS.filter(function(x){return mine&&mine.indexOf(x[0])>=0;}),rest=ITEMS.filter(function(x){return own.indexOf(x)<0;}),
+    h=own.length?'<h3 class="kit-g">'+esc(t("You have"))+'</h3>'+kitGrid(own,have):"",by=V.kitsort;
+  if(by==="az"||by==="uses"){
+    var u=kitUses(),lang=S.prefs&&S.prefs.lang==="ar"?"ar":"en";
+    rest=rest.slice().sort(function(a,b){return (by==="uses"?(u[b[0]]||0)-(u[a[0]]||0):0)||t(a[1]).localeCompare(t(b[1]),lang);});
+    return h+(own.length?'<h3 class="kit-g">'+esc(t(by==="az"?"A to Z":"Most exercises"))+'</h3>':'')+kitGrid(rest,have,by==="uses"?u:null);}
+  return h+KITGROUPS.map(function(g){
+    var l=rest.filter(function(x){return x[2]===g;});if(!l.length)return "";
+    if(!SHUT[g])return '<h3 class="kit-g">'+esc(t(g))+'</h3>'+kitGrid(l,have);
+    var open=!!(V.kitopen||{})[g],on=l.filter(function(x){return have.indexOf(x[0])>=0;}).length;
+    return '<h3 class="kit-g"><button class="kit-o" data-kitg="'+esc(g)+'" aria-expanded="'+open+'"><span>'+esc(t(g))+'</span><small class="num">'+(on?on+"/":"")+l.length+'</small><span class="ico ico-chev" aria-hidden="true"></span></button></h3>'+(open?kitGrid(l,have):"");}).join("");}
 /* have: the ids chosen; q: what is typed in the field, whose id is given. */
 function kitPicker(have,q,id){return kitField(q,id)+'<div class="kit-l" data-k="kitl">'+kitList(have,q)+'</div>';}
 /* Typed: only the list is drawn again (CLAUDE.md, no whole screen for a small change). */
-function kitFilter(root,have,q){var l=root&&root.querySelector(".kit-l");if(l)l.innerHTML=kitList(have,q);}
-export {kitField, kitFilter, kitFind, kitList, kitPicker};
+function kitFilter(root,have,q,mine){var l=root&&root.querySelector(".kit-l");if(l)l.innerHTML=kitList(have,q,mine);}
+export {kitSort, kitField, kitFilter, kitFind, kitList, kitPicker};

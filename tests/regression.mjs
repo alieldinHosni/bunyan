@@ -1454,6 +1454,25 @@ await test("Advice taken is not advice turned down (4.64, owner 27 Dec): a yes l
   await page.tap('[data-pcfix="kcal-down"]');await pause(page,700);
   eq([!!(await page.$("#app .pcagain")),/kcal now/.test(await page.$eval(".toast",e=>e.innerText)),!/The rest is kept/.test(await page.$eval(".toast",e=>e.innerText))],[false,true,true]);
 });
+await test("More equipment, sorted (4.65, owner 27 Dec): what you have is on top and a tap moves nothing; a gym's groups are closed until asked for; A to Z and most exercises; an older list keeps what it had; the assessment and My equipment give the same week",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.kit=["db","inc"];S.kitV=2;S.gear=["Bodyweight","Dumbbell"];Object.assign(S.profile,{goal:"gain",level:"some",days:4,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8,bar:"no",sex:"m",age:30,height:178,weight:80});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();(await import("/js/ui/actions.js")).openSheet("gear");});await pause(page,600);
+  const ids=()=>page.$$eval("#sheet [data-kit]",a=>a.map(b=>b.dataset.kit));
+  const a0=await ids();eq([a0.slice(0,2),a0.includes("pend"),a0.length<45],[["db","inc"],false,true],"mine first, the gym's closed");
+  await page.tap('#sheet [data-kitg="Machines"]');await pause(page,300);await page.evaluate(()=>document.querySelector('#sheet [data-kit="pend"]').click());await pause(page,300);
+  const a1=await ids();eq([a1.slice(0,2),a1.indexOf("pend")>2],[["db","inc"],true],"chosen, and it stays where it is");
+  await page.selectOption("#kitsort","az");await pause(page,300);
+  const names=await page.$$eval("#sheet .extray:last-of-type [data-kit] > span",a=>a.map(b=>b.textContent));eq(names,names.slice().sort((x,y)=>x.localeCompare(y,"en")),"A to Z");
+  await page.selectOption("#kitsort","uses");await pause(page,300);eq((await ids())[2],"bb","the one with the most exercises first");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();const V=(await import("/js/ui/view.js")).V;V.kitsort="type";});await coach(page,"coach");await pause(page,600);
+  await page.evaluate(()=>{document.querySelector('[data-k="pc:setup"] details').open=true;});
+  if(!/Pendulum Squat/.test(await page.$eval('[data-k="pc:setup"]',e=>e.innerText)))throw new Error("the card does not name it");
+  await page.tap('[data-pcfix="setup"]');await pause(page,600);
+  const week=()=>page.evaluate(async()=>(await import("/js/state.js")).split().days.map(d=>d.ex.map(e=>e.name+e.sets).join()));
+  const mine=await week();
+  const asked=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd=A.draftFrom();const r=A.preview(V.asd);const k=V.asd.kit;V.asd=null;return [k.slice().sort(),r.plan.days.map(d=>d.ex.map(e=>e.name+e.sets).join())];});
+  eq(asked,[["db","inc","pend"],mine],"the same equipment, the same week, whichever way it is said");
+  eq(await page.evaluate(async()=>{const G=await import("/js/data/gearart.js");return G.kitGrown(["band","ghd"]).sort();}),["band","ghd","loop","revhyp"],"an older list keeps all it meant");
+});
 await test("Closing a sheet (4.63, owner 27 Dec, iPhone): the page that slides away is the one that was open, its pictures the same ones, not copies drawn again; scrolled where it was; then gone",async page=>{
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.anim=true;(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});await pause(page,900);
   const r=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),im=[...document.querySelectorAll("#sheet img")];b.scrollTop=60;const at=b.scrollTop;

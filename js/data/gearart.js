@@ -215,7 +215,8 @@ var ITEMS=[
   ["kb","Kettlebell","Weights","Kettlebell","كيتل بل كتل بيل"],
   ["plate","Weight plates","Weights","Other","disc طارة اقراص طارات"],
   ["med","Medicine ball","Weights","Other","slam ball wall ball كرة طبية"],
-  ["belt","Weight belt or vest","Weights","Other","dip belt weighted vest حزام فيست"],
+  ["belt","Weight belt","Weights","Other","dip belt chain حزام"],
+  ["vest","Weighted vest","Weights","Other","فيست سترة"],
   /* Everyday things that do a dumbbell's work (owner, 27 Dec: "does that mean there are no
      alternatives or workarounds? This is the problem Bunyan should solve"): pulls, curls, squats and
      lunges with the arms down. Nothing overhead or above the face. */
@@ -228,55 +229,75 @@ var ITEMS=[
   ["bar","Pull-up bar","To hang from","","chin-up doorway عقلة بار"],
   ["dip","Dip bars","To hang from","Other","parallel bars متوازي"],
   ["rings","Rings","To hang from","Other","gymnastic حلقات"],
+  ["capt","Captain's chair","To hang from","Other","knee raise tower power tower كرسي رفع الرجل"],
   ["trx","Suspension straps","To hang from","Other","trx احبال تعليق"],
   ["band","Resistance bands","Small kit","Band","loop tube elastic استك مطاط حبل مقاومة"],
+  ["loop","Mini loop bands","Small kit","Band","booty hip glute band resistance استك صغير"],
   ["ball","Stability ball","Small kit","Other","swiss exercise ball gym ball كرة سويسرية"],
   ["abw","Ab wheel","Small kit","Other","roller عجلة بطن"],
   ["roller","Foam roller","Small kit","Other","massage فوم رولر اسطوانة"],
   ["jrope","Jump rope","Small kit","Other","skipping حبل نط"],
   ["box","Plyo box","Small kit","Other","step صندوق قفز"],
-  ["bal","Balance board","Small kit","Other","bosu لوح توازن"],
+  ["bal","Balance board","Small kit","Other","لوح توازن"],
+  ["bosu","BOSU ball","Small kit","Other","half ball balance بوسو"],
   ["cable","Cable machine","Machines","Cable","pulley crossover functional trainer كيبل كابل بكرة"],
   ["lat","Lat pulldown","Machines","Cable","سحب ظهر لات"],
   ["crow","Seated cable row","Machines","Cable","low row تجديف كيبل"],
   ["smith","Smith machine","Machines","Machine","سميث"],
   ["legpress","Leg press","Machines","Machine","ليج بريس مكبس رجل"],
   ["legext","Leg extension","Machines","Machine","quads فرد رجل امامي"],
+  ["seatcurl","Seated leg curl","Machines","Machine","hamstring ثني رجل جالس خلفي"],
   ["legcurl","Leg curl","Machines","Machine","hamstring ثني رجل خلفي"],
-  ["hack","Hack squat","Machines","Machine","pendulum هاك سكوات"],
-  ["calfm","Calf machine","Machines","Machine","سمانة"],
+  ["hack","Hack squat","Machines","Machine","هاك سكوات"],
+  ["pend","Pendulum squat","Machines","Machine","بندول سكوات"],
+  ["beltsq","Belt squat","Machines","Machine","سكوات بالحزام"],
+  ["seatcalf","Seated calf raise","Machines","Machine","سمانة جالس"],
+  ["calfm","Standing calf machine","Machines","Machine","سمانة"],
   ["hipm","Inner and outer thigh machine","Machines","Machine","adductor abductor ضامة مبعدة"],
   ["glutem","Hip thrust machine","Machines","Machine","glute مؤخرة"],
   ["chestm","Chest press machine","Machines","Machine","صدر جهاز"],
   ["shoulderm","Shoulder press machine","Machines","Machine","كتف جهاز"],
+  ["latm","Lateral raise machine","Machines","Machine","side delt shoulder رفرفة جانبي كتف"],
   ["pec","Pec deck","Machines","Machine","butterfly fly فراشة تفتيح"],
-  ["rowm","Row machine","Machines","Machine","t-bar back تجديف ظهر جهاز"],
-  ["armm","Arm machine","Machines","Machine","biceps triceps curl باي تراي ذراع"],
+  ["rowm","Row machine","Machines","Machine","back high low تجديف ظهر جهاز"],
+  ["tbar","T-bar row","Machines","Machine","chest supported back تي بار ظهر"],
+  ["armm","Biceps curl machine","Machines","Machine","arm preacher باي ذراع"],
+  ["trim","Triceps machine","Machines","Machine","arm extension تراي ذراع"],
   ["dipm","Dip machine","Machines","Machine","متوازي جهاز"],
   ["assist","Assisted pull-up machine","Machines","Machine","gravitron عقلة بمساعدة"],
   ["abm","Ab machine","Machines","Machine","crunch بطن جهاز"],
   ["ghd","Back extension bench","Machines","Machine","roman chair ghd glute ham hyperextension اسفل الظهر رومان"],
-  ["otherm","Other gym machine","Machines","Machine","belt squat lever جهاز اخر"],
+  ["revhyp","Reverse hyper","Machines","Machine","lower back glutes ريفرس هايبر"],
+  ["otherm","Other gym machine","Machines","Machine","lever deadlift shrug جهاز اخر"],
   ["tread","Treadmill","Cardio","Machine","run walk مشاية جري"],
+  ["recb","Recumbent bike","Cardio","Machine","cycle seat عجلة بظهر دراجة"],
   ["bike","Exercise bike","Cardio","Machine","spin cycle عجلة دراجة"],
   ["ellip","Elliptical","Cardio","Machine","cross trainer اوربتراك"],
   ["rower","Rowing machine","Cardio","Machine","erg concept2 جهاز تجديف"],
   ["stair","Stair climber","Cardio","Machine","stepper stairmaster سلم"],
-  ["ropes","Battle ropes","More","Other","احبال معركة"],
-  ["sled","Sled","More","Other","prowler زلاجة"],
-  ["bag","Heavy bag","More","Other","boxing punching كيس ملاكمة"],
-  ["chain","Chains","More","Other","سلاسل"],
-  ["neckh","Neck harness","More","Other","رقبة"],
-  ["wristr","Wrist roller","More","Other","ساعد معصم"],
-  ["strong","Strongman kit","More","Other","tire sandbag stone log yoke keg sledgehammer كاوتش كيس رمل"]
+  ["sled","Sled","Strength and conditioning","Other","prowler push pull زلاجة"],
+  ["ropes","Battle ropes","Strength and conditioning","Other","احبال معركة"],
+  ["sandbag","Sandbag","Strength and conditioning","Other","كيس رمل"],
+  ["tire","Tyre","Strength and conditioning","Other","tire flip كاوتش اطار"],
+  ["hammer","Sledgehammer","Strength and conditioning","Other","mace مرزبة مطرقة"],
+  ["farmh","Farmer's walk handles","Strength and conditioning","Other","carry frame rickshaw مقابض حمل"],
+  ["climb","Climbing rope","Strength and conditioning","Other","rope climb حبل تسلق"],
+  ["bag","Heavy bag","Strength and conditioning","Other","boxing punching كيس ملاكمة"],
+  ["chain","Chains","Strength and conditioning","Other","سلاسل"],
+  ["axle","Axle bar","Strength and conditioning","Other","thick fat bar بار سميك"],
+  ["log","Strongman log","Strength and conditioning","Other","press جذع"],
+  ["yoke","Yoke","Strength and conditioning","Other","strongman walk نير"],
+  ["stones","Atlas stones","Strength and conditioning","Other","strongman stone احجار"],
+  ["keg","Keg","Strength and conditioning","Other","strongman barrel برميل"],
+  ["wristr","Wrist roller","Strength and conditioning","Other","forearm ساعد معصم"],
+  ["neckh","Neck harness","Strength and conditioning","Other","رقبة"],
+  ["strong","Other strongman kit","Strength and conditioning","Other","circus bell conan wheel سترونج مان"]
 ];
 var KITGROUPS=ITEMS.reduce(function(a,x){if(a.indexOf(x[2])<0)a.push(x[2]);return a;},[]);
 var KIND={};ITEMS.forEach(function(x){KIND[x[0]]=x[3];});
 /* What stands in for another: an adjustable bench lies flat, a barbell's plates are plates. */
 var ALSO={bench:["inc"],plate:["bb"]};
-/* What a week of training can be built differently with: a foam roller or a treadmill is not. */
-var BUILDS=/^(bags|db|bb|ez|trap|kb|plate|med|belt|bench|inc|dec|preach|rack|bar|dip|rings|trx|band|ball|abw|cable|lat|crow|smith|legpress|legext|legcurl|hack|calfm|hipm|glutem|chestm|shoulderm|pec|rowm|armm|dipm|assist|abm|ghd|otherm)$/;
-/*EXTRAK*/var EXTRAK={"Arm Swings":"-","Assisted Pull-Up Machine":"assist","Bayesian Cable Curl":"cable","Belt Squat":"otherm","Bird Dog":"-","Bulgarian Split Squat":"db/bags","Burpee":"-","Butterfly Stretch":"-","Cable Lateral Raise":"cable","Cable Woodchopper":"cable","Cable Y-Raise":"cable","Calf Raise Hold":"-","Chest-Supported Dumbbell Row":"db inc","Cobra Stretch":"-","Copenhagen Plank":"-","Cossack Squat":"-","Couch Stretch":"-","Cross-Body Shoulder Stretch":"-","Dead Hang":"bar","Doorway Chest Stretch":"-","Dumbbell Arnold Press":"db","Dumbbell Hip Thrust":"db/bags","Dumbbell Reverse Lunge":"db/bags","Dumbbell Romanian Deadlift":"db/bags","Dumbbell Skull Crusher":"db bench","Dumbbell Spider Curl":"db inc","Dumbbell Walking Lunge":"db/bags","Figure-Four Stretch":"-","Front-to-Back Leg Swings":"-","Glute Bridge Hold":"-","Hanging Knee Raise":"bar","Heel Slide":"-","High Knees":"-","Hip Adduction Machine":"hipm","Hip Thrust Machine":"glutem","Hollow Body Hold":"-","Incline Machine Chest Press":"chestm","Isometric Ankle Eversion":"-","Isometric Ankle Inversion":"-","Jumping Jacks":"-","Kettlebell Swing":"kb","Knee-to-Wall Ankle Mobilisation":"-","L-Sit Hold":"-","Lateral Lunge":"-","Lying Pelvic Tilt":"-","Machine Chest Press":"chestm","Machine Lateral Raise":"shoulderm","Machine Triceps Dip":"dipm","Meadows Row":"bb","Mini Hops":"-","Nordic Hamstring Curl":"-","Overhead Lat Stretch":"-","Pec Deck Fly":"pec","Pendlay Row":"bb","Pendulum Squat":"hack","Pigeon Stretch":"-","Pogo Hops":"-","Push-Up Hold":"-","Quick Pelvic Floor Squeeze":"-","Scapular Push-Up":"-","Seated Machine Row":"rowm","Shoulder Pass-Through":"band","Side-to-Side Leg Swings":"-","Single-Arm Cable Row":"cable","Single-Leg Balance":"-","Single-Leg Calf Raise":"-","Single-Leg RDL Reach":"-","Slow Pelvic Floor Squeeze":"-","Smith Machine Hip Thrust":"smith bench","Spanish Squat Hold":"band","Spiderman Lunge":"-","Split Squat Hold":"-","Standing Quad Stretch":"-","Thoracic Rotation":"-","Walking Knee Hug":"-","Walking Quad Pull":"-","Wall Sit":"-"};/*END*/
+/*EXTRAK*/var EXTRAK={"Arm Swings":"-","Assisted Pull-Up Machine":"assist","Bayesian Cable Curl":"cable","Belt Squat":"beltsq","Bird Dog":"-","Bulgarian Split Squat":"db/bags","Burpee":"-","Butterfly Stretch":"-","Cable Lateral Raise":"cable","Cable Woodchopper":"cable","Cable Y-Raise":"cable","Calf Raise Hold":"-","Chest-Supported Dumbbell Row":"db inc","Cobra Stretch":"-","Copenhagen Plank":"-","Cossack Squat":"-","Couch Stretch":"-","Cross-Body Shoulder Stretch":"-","Dead Hang":"bar","Doorway Chest Stretch":"-","Dumbbell Arnold Press":"db","Dumbbell Hip Thrust":"db/bags","Dumbbell Reverse Lunge":"db/bags","Dumbbell Romanian Deadlift":"db/bags","Dumbbell Skull Crusher":"db bench","Dumbbell Spider Curl":"db inc","Dumbbell Walking Lunge":"db/bags","Figure-Four Stretch":"-","Front-to-Back Leg Swings":"-","Glute Bridge Hold":"-","Hanging Knee Raise":"bar","Heel Slide":"-","High Knees":"-","Hip Adduction Machine":"hipm","Hip Thrust Machine":"glutem","Hollow Body Hold":"-","Incline Machine Chest Press":"chestm","Isometric Ankle Eversion":"-","Isometric Ankle Inversion":"-","Jumping Jacks":"-","Kettlebell Swing":"kb","Knee-to-Wall Ankle Mobilisation":"-","L-Sit Hold":"-","Lateral Lunge":"-","Lying Pelvic Tilt":"-","Machine Chest Press":"chestm","Machine Lateral Raise":"latm","Machine Triceps Dip":"dipm","Meadows Row":"bb","Mini Hops":"-","Nordic Hamstring Curl":"-","Overhead Lat Stretch":"-","Pec Deck Fly":"pec","Pendlay Row":"bb","Pendulum Squat":"pend","Pigeon Stretch":"-","Pogo Hops":"-","Push-Up Hold":"-","Quick Pelvic Floor Squeeze":"-","Scapular Push-Up":"-","Seated Machine Row":"rowm","Shoulder Pass-Through":"band","Side-to-Side Leg Swings":"-","Single-Arm Cable Row":"cable","Single-Leg Balance":"-","Single-Leg Calf Raise":"-","Single-Leg RDL Reach":"-","Slow Pelvic Floor Squeeze":"-","Smith Machine Hip Thrust":"smith bench","Spanish Squat Hold":"band","Spiderman Lunge":"-","Split Squat Hold":"-","Standing Quad Stretch":"-","Thoracic Rotation":"-","Walking Knee Hug":"-","Walking Quad Pull":"-","Wall Sit":"-"};/*END*/
 function needsOf(name,rec){return rec&&typeof rec.k==="string"?rec.k:EXTRAK[name];}
 /* kit: the ids they have. alike: gear is their own list, not another one being tried (a trip, what
    dumbbells would add): of a kind that is only being tried, any item of it will do. */
@@ -285,6 +306,22 @@ function meets(k,kit,gear,alike){
   var has=function(id){return kit.indexOf(id)>=0||(ALSO[id]||[]).some(function(o){return kit.indexOf(o)>=0;});};
   return k.split(" ").every(function(part){return part.split("/").some(function(id){
     var kd=KIND[id];return alike||!kd?has(id):gear.indexOf(kd)>=0;});});}
+/* A thing of one use, bought or found on purpose: whoever has it wants it in the week (4.65, owner 27 Dec:
+   "the more you add, the more the coach shows flexibility"). A pair of dumbbells or a bench is everywhere
+   anyway; a belt squat or an ab wheel was never chosen by anyone's plan. */
+var OWNED=/^(ez|trap|vest|belt|dec|preach|dip|rings|capt|trx|loop|ball|abw|smith|legpress|legext|seatcurl|legcurl|hack|pend|beltsq|seatcalf|calfm|hipm|glutem|chestm|shoulderm|latm|pec|rowm|tbar|armm|trim|dipm|assist|abm|ghd|revhyp|otherm|lat|crow)$/;
+/* Whether an exercise is done on something of theirs of that sort: every way to do it is one of those. */
+function onOwn(k,kit){return !!k&&k!=="-"&&k.split(" ").some(function(p){var w=p.split("/");return w.every(function(id){return OWNED.test(id);})&&w.some(function(id){return kit.indexOf(id)>=0;});});}
+/* The cardio they can do on what they have, the easiest on the joints first; null with none. */
+var CARDIO=[["bike","Bicycling, Stationary"],["recb","Recumbent Bike"],["ellip","Elliptical Trainer"],["rower","Rowing, Stationary"],["tread","Walking, Treadmill"],["stair","Stairmaster"]];
+function cardioOn(kit){var l=CARDIO.filter(function(x){return (kit||[]).indexOf(x[0])>=0;});return l.length?l.map(function(x){return x[1];}):null;}
+/* What a hard finisher can be done with, for how long or how many, sets and rest: ours, not the book's. */
+var COND=[["ropes","Battling Ropes",5,30,1],["sled","Sled Push",5,20,1],["jrope","Rope Jumping",5,45,1],["bag","Heavy Bag Thrust",5,30,1],["med","Overhead Slam",4,10,0],["hammer","Sledgehammer Swings",4,10,0]];
+function condOn(kit){return COND.filter(function(x){return (kit||[]).indexOf(x[0])>=0;}).map(function(x){return {name:x[1],sets:x[2],n:x[3],timed:!!x[4]};});}
+/* One item became several (4.65): a list chosen before that has all of them. */
+var SPLIT={belt:["vest"],band:["loop"],bal:["bosu"],dip:["capt"],legcurl:["seatcurl"],hack:["pend"],calfm:["seatcalf"],shoulderm:["latm"],rowm:["tbar"],armm:["trim"],ghd:["revhyp"],otherm:["beltsq"],bike:["recb"],
+  strong:["sandbag","tire","hammer","farmh","climb","axle","log","yoke","stones","keg"]};
+function kitGrown(kit){return kit.concat.apply(kit,kit.map(function(x){return SPLIT[x]||[];})).filter(function(x,i,a){return a.indexOf(x)===i;});}
 /* The broad kinds a list of items comes to, for everything that asks by kind. */
 function kindsOf(kit){
   var o=["Bodyweight"];ITEMS.forEach(function(x){if(x[3]&&kit.indexOf(x[0])>=0&&o.indexOf(x[3])<0)o.push(x[3]);});return o;}
@@ -346,6 +383,29 @@ var ITEMART={
   otherm:'<path d="M8 42h30M14 42v-11h16M14 31v-17h-3M30 31l7 -15h4M20 26h6"/>',
   tread:'<path d="M6 40h34l-4 -5h-26zM36 35l4 -25h-8"/>',
   bike:'<circle cx="14" cy="32" r="8"/><path d="M14 32l8 -14h12M22 18l8 18M34 18l-3 -9h-5M18 14h8M26 40h14M30 36v4"/>',
+  vest:'<path d="M16 8c0 8 16 8 16 0l7 5v25h-30v-25zM24 16v22M13 26h6M29 26h6"/>',
+  loop:'<ellipse cx="24" cy="24" rx="16" ry="9"/><ellipse cx="24" cy="24" rx="11" ry="5"/>',
+  bosu:'<path d="M8 32c0 -22 32 -22 32 0zM5 32h38v5h-38z"/>',
+  capt:'<path d="M12 6v36M12 14h10v12h-10M22 20h16M38 20v-5M6 42h22M12 32h8"/>',
+  seatcurl:'<path d="M10 8v18h16M10 26v16M6 42h16M26 26c9 0 10 6 8 12"/><circle cx="33" cy="40" r="3"/><path d="M18 20h9"/>',
+  pend:'<path d="M8 42h32M12 42v-34h14M26 8l8 24M28 34h12M16 24l10 -4"/><circle cx="26" cy="8" r="3"/>',
+  beltsq:'<path d="M6 42h36M10 42v-26M10 24h28M24 24v10M18 14c0 5 12 5 12 0"/><circle cx="24" cy="37" r="3"/>',
+  seatcalf:'<path d="M8 26h16v5h-16M12 31v11M8 42h30M24 20h12v5h-12M36 25v12M30 37h10"/>',
+  latm:'<path d="M24 8v30M16 38h16M18 26h12M14 22l-7 -8M34 22l7 -8M10 11l-6 5M38 11l6 5"/>',
+  tbar:'<path d="M6 40l30 -20M32 14l8 12M6 40h10M22 22l8 10"/><circle cx="38" cy="19" r="6"/>',
+  trim:'<path d="M8 42h30M14 42v-18h12M14 24v-14M26 24l10 -10M36 14v14h-6"/><circle cx="36" cy="12" r="3"/>',
+  revhyp:'<path d="M8 18h26v5h-26M14 23v19M28 23v19M34 21c6 2 6 12 0 18M8 42h26"/>',
+  recb:'<circle cx="36" cy="32" r="7"/><path d="M8 14v18h12l9 -2M8 32v8h28M20 32l8 -10h6"/>',
+  sandbag:'<path d="M10 16h28c5 6 5 14 0 20h-28c-5 -6 -5 -14 0 -20zM18 16c0 -6 12 -6 12 0M10 26h28"/>',
+  tire:'<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="8"/><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/>',
+  hammer:'<path d="M10 40l20 -22M24 10l14 12l-6 7l-14 -12z"/>',
+  farmh:'<path d="M8 32h32M14 26v12M34 26v12M18 32v-10h12v10"/>',
+  climb:'<path d="M24 4v36M20 10l8 4M20 17l8 4M20 24l8 4M20 31l8 4"/><circle cx="24" cy="42" r="2"/>',
+  axle:'<path d="M4 21h40v6h-40zM12 13v22M36 13v22"/>',
+  log:'<rect x="12" y="15" width="24" height="18" rx="9"/><path d="M4 24h8M36 24h8M20 21v6M28 21v6"/>',
+  yoke:'<path d="M10 6v36M38 6v36M10 16h28M6 42h8M34 42h8M18 16v4h12v-4"/>',
+  stones:'<circle cx="18" cy="28" r="12"/><circle cx="35" cy="33" r="7"/>',
+  keg:'<path d="M14 8h20c4 10 4 22 0 32h-20c-4 -10 -4 -22 0 -32zM12 18h24M12 30h24"/>',
   ellip:'<circle cx="14" cy="32" r="8"/><path d="M14 32l22 5M32 38l-4 -28M22 34l-2 -22M8 42h32"/>',
   rower:'<path d="M4 36h40M10 36v5M38 36v5M20 31h8v5M12 30l20 -9"/><circle cx="10" cy="26" r="6"/>',
   stair:'<path d="M6 42h8v-8h8v-8h8v-8h8M38 18v24M12 24l18 -18h6"/>',
@@ -358,4 +418,4 @@ var ITEMART={
   strong:'<circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="9"/><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l4 4M33 33l4 4M37 11l-4 4M15 33l-4 4"/>'
 };
 function itemArt(id){return '<svg class="gart" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(ITEMART[id]||ITEMART.otherm)+'</svg>';}
-export {BUILDS, ITEMS, itemArt, KITGROUPS, kindsOf, kitFrom, kitName, meets, needsOf};
+export {cardioOn, condOn, onOwn, kitGrown, ITEMS, itemArt, KITGROUPS, kindsOf, kitFrom, kitName, meets, needsOf};

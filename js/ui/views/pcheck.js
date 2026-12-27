@@ -20,7 +20,7 @@ var AREA={food:"Nutrition",train:"Training",both:"Nutrition and training"};
 
 /* The reasoning folded under its title (3.46, owner 21 Dec: no paragraphs that read like a
    form): the title, the one thing to do, and Why? a tap away. */
-function why(text,label){return text?'<details class="pcf-why"><summary>'+esc(t(label||"Why?"))+'</summary><p>'+esc(text)+'</p></details>':'';}
+function why(text,label){return text?'<details class="pcf-why"><summary>'+esc(t(label||"Why?"))+'</summary>'+String(text).split("\n").map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</details>':'';}
 function findingCard(f,cls){
   /* About the week's sets: they are shown, muscle by muscle (3.77). */
   var cov=/^vol-(fit|low)$/.test(f.id)&&split();

@@ -1,9 +1,9 @@
 /* The coach's tried fixes (js/engine/solve.js, 3.80): whatever the level, the goal, the
    days, the time and the equipment, what is offered does what it says once applied, and a
    card is never left asking with nothing behind it. */
-import {applySolution, causeSays, homeSays, measure, setupChange, adaptWeek, solve, tryOut, misfits, optionSays} from "../solve.js";
+import {applySolution, causeSays, homeSays, lossOf, newUse, measure, setupChange, adaptWeek, solve, tryOut, misfits, optionSays} from "../solve.js";
 import {checkPlansAll} from "../plancheck.js";
-import {kindsOf} from "../../data/gearart.js";
+import {ITEMS, kindsOf, needsOf} from "../../data/gearart.js";
 import {JUDGED} from "../volume.js";
 import {avoids, limitsOf, buildPlan, needsBar, usable} from "../plan.js";
 import {exRec, muscleOf} from "../../data/exercises.js";
@@ -100,6 +100,33 @@ export function run(T){
     Object.assign(S.goals,{kcal:m.kcal+off,p:m.p,c:m.c,f:m.f});rebase("food");
     checkPlansAll().forEach(function(f){if(f.fix&&f.fix.act==="targets"&&off===0)same.push([goal,w,act,level,f.id].join(" "));});});});});});});
   t.ok("the coach never warns about the target it set itself",!same.length,same.slice(0,4).join("; "));
+  /* What is chosen from the equipment library changes the week (4.65, owner 27 Dec: "the more you add, the
+     more the coach shows flexibility"): each of these, on top of a small kit, brings an exercise of its own
+     for some goal; and a card for new equipment names what the week would really have. */
+  var idle=[],empty=[];
+  ITEMS.forEach(function(it){var id=it[0];if(/^(roller|bal|bosu|otherm|sandbag|tire|farmh|climb|chain|axle|log|yoke|stones|keg|wristr|neckh|strong)$/.test(id))return;
+    var used=false;
+    [[],["db","ez"],["cable","db","bar"],["bb","rack"]].some(function(base){if(base.indexOf(id)>=0)return false;return ["gain","athletic","endurance","strength","gain+"].some(function(g0){
+      var goal=g0.replace("+","");
+      var kit=base.concat(id);person({p:{goal:goal,level:g0==="gain+"?"experienced":"some",days:4},gear:kindsOf(kit)});S.kit=kit;S.profile.bar=kit.indexOf("bar")>=0?"yes":"no";buildPlan();
+      used=split().days.some(function(d){return d.ex.some(function(e){return (needsOf(e.name,exRec(e.name))||"").split(/[ \/]/).indexOf(id)>=0;});});return used;});});
+    if(!used)idle.push(id);});
+  t.ok("every item the plan is said to use, it uses",!idle.length,idle.join());
+  [["db","pend"],["db","inc"],["db","roller"],["","bike"],["db","yoke"],["bar","rings"]].forEach(function(x){
+    var a=x[0]?[x[0]]:[],put=function(k){S.kit=k;S.gear=kindsOf(k);S.profile.bar=k.indexOf("bar")>=0?"yes":"no";};
+    person({p:{goal:"gain",days:4,cardio:{mode:"days",name:"Walking"}},gear:["Bodyweight"]});put(a);buildPlan();put(a.concat(x[1]));
+    var f=checkPlansAll().filter(function(y){return y.id==="setup";})[0];if(!f)return;
+    var u=newUse(split(),S.profile);if(!u||!(u.ex.length||u.cardio))empty.push(x.join("+"));
+    adaptWeek();if(u&&u.ex.some(function(n){return !split().days.some(function(d){return d.ex.some(function(e){return e.name===n;});});}))empty.push(x.join("+")+": promised "+u.ex.join());
+    if(setupChange())empty.push(x.join("+")+": asked twice");});
+  t.ok("a card for new equipment only for what the week would have, and it has it",!empty.length,empty.join("; "));
+  person({p:{goal:"gain",days:4},gear:null});S.kit=[];S.gear=["Bodyweight"];S.profile.bar="no";
+  var lc=checkPlansAll().filter(function(f){return f.id==="setup";})[0],lo=lossOf(split(),setupChange());
+  t.ok("equipment gone: the card has the numbers and the names",lc&&lo.n>0&&lo.miss.length&&/\d+ exercises/.test(lc.why)&&/Missing: /.test(lc.why)&&lo.now.length>0,lc&&lc.why);
+  /* A little thing never takes a big lift's place. */
+  S.kit=["bb","rack","inc","db","trx","rings","ball","loop"];person({p:{goal:"gain",days:4},gear:kindsOf(S.kit)});S.kit=["bb","rack","inc","db","trx","rings","ball","loop"];buildPlan();
+  t.ok("straps and a ball do not lead where there is a barbell",split().days.every(function(d){return !/Suspended|Ball|Straps|Monster/.test(d.ex[0].name);}),split().days.map(function(d){return d.ex[0].name;}).join());
+  delete S.kit;
   /* The library: exact items. */
   S.kit=["db"];S.gear=kindsOf(S.kit);
   t.ok("dumbbells and no bench: no bench press, a floor press yes",!usable("Dumbbell Bench Press",S.gear)&&usable("Dumbbell Floor Press",S.gear)&&!usable("Chin-Up",S.gear));

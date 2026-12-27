@@ -1,3 +1,15 @@
+# BUNYAN 4.65 — more equipment, and all of it counts — 27 December 2026
+
+Owner: more equipment with the same simple design, sorting, and "the more you add, the more the coach shows flexibility", from the assessment or from My equipment.
+- **81 items** (58 before): what was lumped under "strongman kit" and general machines is its own item, each with exercises of ours. An older list keeps all it meant (kitGrown, S.kitV).
+- **What you have is on top**, and stays put while the page is open; Machines, Cardio, and Strength and conditioning are closed until asked for; sorted by type, A to Z, or most exercises.
+- **Measured: about 40 items never changed a week.** Now a machine or tool of one use is in the running for its muscle (engine/build.js onOwn, OWNED), never above a big lift; a cardio machine takes the
+  walk's place; hard finishers use the rope, ropes, sled, bag or ball (condOn: sets and times are ours, not the book's); the box is jumped on; the warm-up rolls only with a roller, and a leg
+  press is no longer taken for a treadmill. 17 still do not change the week (roller aside, which is the warm-up's): balance board, BOSU, tyre, sandbag, farmer's handles, climbing rope, chains, strongman pieces,
+  wrist roller, neck harness, "other machine". They open their exercises in the library and in swaps.
+- **Cards say what happens**: how many exercises of how many, which, what is missing, what comes instead; and new equipment is a card only when the week would really have something on it, by name.
+- Muscle-ups are no longer put in a week on their own.
+
 # BUNYAN 4.64 — the coach solves several problems at once, and never warns about its own number — 27 December 2026
 
 Owner: train the coach on more situations, combined, by a method; and a screenshot: "A big deficit under a heavy week, Use 1,970 kcal" right after saying there is a bar.

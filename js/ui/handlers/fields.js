@@ -76,7 +76,7 @@ function onInput(ev){
   if(V.asd&&id==="as_nq"){V.asd.nq=ev.target.value;liftsFilter(V.asd);return;}
   if(V.asd&&id==="as_weight"){V.asd.weight=toKg(num(ev.target.value,0))||"";asFixed(ev.target);return;}
   var dnm=/^ti_dn_(\d+)$/.exec(id);if(dnm&&V.tp&&V.tp.days[+dnm[1]]){V.tp.days[+dnm[1]].name=ev.target.value;return;}
-  if(id==="kitq"){V.kitq=ev.target.value;kitFilter(document.getElementById("sheet"),S.kit||kitFrom(S.gear,(S.profile||{}).bar),V.kitq);return;}
+  if(id==="kitq"){V.kitq=ev.target.value;kitFilter(document.getElementById("sheet"),S.kit||kitFrom(S.gear,(S.profile||{}).bar),V.kitq,V.kitmine);return;}
   if(V.asd&&id==="as_kq"){V.asd.kq=ev.target.value;kitFilter(document.getElementById("app"),V.asd.kit||[],V.asd.kq);return;}
   if(id==="exq"){
     V.exq=ev.target.value;
@@ -285,6 +285,7 @@ function onChange(ev){
       toast(ok?t("Photo saved on this phone."):t("That photo could not be saved."));});
     return;}
   /* The meal in the add-food header. */
+  if(ev.target.id==="kitsort"){V.kitsort=ev.target.value;render();var kb=document.querySelector("#sheet .srch-body");if(kb)kb.scrollTop=0;return;}
   if(ev.target.id==="afmeal"&&V.sd){V.sd.meal=ev.target.value;render();return;}
   /* The chooser holds servings ("s2") and measures ("uml"). Moving between them keeps
      the amount: a mug (250 g) becomes 250 ml, 0.25 L, or back to one mug. */

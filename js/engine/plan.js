@@ -1,7 +1,7 @@
 /* Bunyan — plan
    Split recommendation and plan generation. */
 import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
-import {meets, needsOf} from "../data/gearart.js";
+import {cardioOn, condOn, meets, needsOf} from "../data/gearart.js";
 import {isActivity} from "../data/activities.js";
 import {place, stepMin} from "./cardio.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
@@ -281,7 +281,7 @@ function plyoFor(d,limits,gear){
   var can=function(e){return !avoids(e.name,limits);};
   if(lowerDay(d)){
     if(avoids("Jump",limits))return [];
-    return [liftEx("Freehand Jump Squat",3,5,5,90),liftEx("Standing Long Jump",3,3,3,90)].filter(can);}
+    return [liftEx("Freehand Jump Squat",3,5,5,90),liftEx(S.kit&&S.kit.indexOf("box")>=0?"Front Box Jump":"Standing Long Jump",3,3,3,90)].filter(can);}
   /* The ball only for someone who has one (the assessment's audit, 21 Dec). */
   if(avoids("Plyo Push-up",limits))return usable("Medicine Ball Chest Pass",gear)&&!avoids("Medicine Ball Chest Pass",limits)?[liftEx("Medicine Ball Chest Pass",3,6,6,60)]:[];
   return [liftEx("Plyo Push-up",3,5,5,90)];}
@@ -291,6 +291,14 @@ function plyoFor(d,limits,gear){
    or brisk walking where jumping would load a sore knee or ankle. In a gym, the rower,
    or for a sore back the recumbent bike, for a sore knee or ankle the elliptical. */
 function condFor(gear,limits){
+  /* With a list of what they have (js/data/gearart.js): their own machine, one that suits the sore spot;
+     else their rope, ropes, sled, bag or ball; else as at home. A leg press is not a rower (4.65). */
+  if(S.kit&&gear&&gear.length){
+    var sore=limits||[],on=(cardioOn(S.kit)||[]).filter(function(n){return !avoids(n,limits)&&!(sore.indexOf("back")>=0&&/Rowing/.test(n))&&!((sore.indexOf("knee")>=0||sore.indexOf("ankle")>=0)&&/Stair|Treadmill/.test(n));});
+    if(on.length)return [{name:on[0],muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:12,rpe:7}];
+    var c=condOn(S.kit).filter(function(x){return !avoids(x.name,limits);})[0];
+    if(c)return [liftEx(c.name,c.sets,c.n,c.n,45,c.timed?{timed:true}:null)];
+    gear=["Bodyweight"];}
   var gym=!gear||!gear.length||gear.indexOf("Machine")>=0,l=limits||[],impact=l.indexOf("knee")>=0||l.indexOf("ankle")>=0;
   var name=gym?(l.indexOf("back")>=0?"Recumbent Bike":impact?"Elliptical Trainer":"Rowing, Stationary"):(impact?"Walking":"HIIT");
   return [{name:name,muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:12,rpe:7}];}
@@ -677,7 +685,7 @@ function liked(){return (S.favs||[]).concat((S.myEx||[]).filter(function(m){retu
 /* A lift always traded for another (engine/learn.js): the week starts from the one they choose. */
 function chosen(k){return learned().filter(function(x){return x.from;}).map(function(x){return x[k];});}
 function helpersFor(p){
-  return {usable:usable,avoids:avoids,limits:limitsOf(p),familiar:logged,
+  return {usable:usable,avoids:avoids,limits:limitsOf(p),kit:S.kit||null,familiar:logged,
     train:function(g){return goalsOf(p).some(function(k){return goalOf(k).train==="hyp";})?"hyp":goalOf(g).train;},
     pool:familiar(),dose:function(n){return doseFor(n,p);},
     favs:liked().concat(chosen("to")),skip:(S.skip||[]).concat(chosen("from")),skilled:p.level==="experienced"||p.level==="advanced",weekdays:function(n){return habitWd(n)||spreadWd(n);},

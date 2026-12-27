@@ -2,6 +2,7 @@
    Helpers more than one handler module (or the app's wiring) needs: going to a Coach
    section, closing a sheet that may hold unsaved typing, the builder being edited, and
    the like. Each is used as it was in app.js; only its home changed. */
+import {kitGrown} from "../../data/gearart.js";
 import {isActivity} from "../../data/activities.js";
 import {exerciseLibraryReady, loadExDB, reconcileExercises} from "../../data/exercises.js";
 import {importName, ownSlots} from "../../engine/meals.js";
@@ -304,6 +305,8 @@ function fixLogsNow(retry){
    adoptLibrary), said once with their names and Undo. Runs with fixLogsNow, so on every
    load: a name the library learns later is adopted then. */
 function adoptLibNow(){
+  /* A list of equipment chosen before some items became several (js/data/gearart.js SPLIT). */
+  if(S.kit&&!(S.kitV>=2)){S.kit=kitGrown(S.kit);S.kitV=2;saveDB();}
   var a=adoptLibrary(S);if(!a.names.length)return;
   a.sessions.forEach(function(s){saveSession(s);});saveDB();render();
   var prof=CUR,list=a.names.map(function(p){return exName(p[1]);}).join(", ");

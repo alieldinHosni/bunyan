@@ -546,13 +546,14 @@ function register(){
   function setKit(ids){
     noteSetup();
     if(ids.length>=ITEMS.length){delete S.kit;S.gear=null;}
-    else{S.kit=ids;S.gear=kindsOf(ids);S.profile.bar=ids.indexOf("bar")>=0?"yes":"no";}
+    else{S.kit=ids;S.kitV=2;S.gear=kindsOf(ids);S.profile.bar=ids.indexOf("bar")>=0?"yes":"no";}
     saveDB();render();}
   key("kit",function(D){
     var asd=V.sheet!=="gear"&&V.asd,l=(asd?V.asd.kit||[]:S.kit||kitFrom(S.gear,(S.profile||{}).bar)).slice(),i=l.indexOf(D.kit);
     if(i>=0)l.splice(i,1);else l.push(D.kit);
     if(asd){V.asd.gear="custom";V.asd.kit=l;V.asd.split=null;render();return;}
     setKit(l);return;});
+  key("kitg",function(D){var o=V.kitopen=V.kitopen||{};o[D.kitg]=!o[D.kitg];render();return;});
   key("kitset",function(D){setKit(D.kitset==="full"?ITEMS.map(function(x){return x[0];}):[]);return;});
   key("exhist",function(D){openSheet("exhist",{name:D.exhist});return;});
   key("delsplit",function(D){
