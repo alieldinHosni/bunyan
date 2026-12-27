@@ -10928,6 +10928,39 @@ await test("Busy machine: one button on the exercise, three to do instead for to
   eq([c[0],c[1]],["exercise.swapToday",c[2]],"the coach offers the same three");
 });
 
+/* 4.80 (owner, 27 Dec): "share my account with a coach ... track progress ... amend and adjust". */
+await test("My coach and People I help: one message shows the week, the coach adjusts, nothing changes until yes, an unsafe change is refused, Undo; stopping ends it; Arabic",async page=>{
+  await page.evaluate(()=>{window.__sent="";navigator.share=async o=>{window.__sent=o.text;};});
+  /* Two people on one page: whose phone it is, is whose state is in. */
+  const be=(who,o)=>page.evaluate(async([who,o])=>{const im=p=>import(p),st=await im("/js/state.js"),{DEF,normalize}=await im("/js/schema.js"),V=(await im("/js/ui/view.js")).V,P=await im("/js/engine/plan.js"),F=await im("/js/engine/formulas.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    window.__p=window.__p||{};if(window.__who)window.__p[window.__who]=JSON.stringify(st.S);window.__who=who;
+    if(window.__p[who])st.setS(JSON.parse(window.__p[who]));else{const d=normalize(JSON.parse(JSON.stringify(DEF)));d.onboarded=true;st.setS(d);Object.assign(st.S.profile,{sex:"f",age:34,height:165,weight:72,goal:"lose",level:"some",days:3,mins:45,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});st.S.body=[{date:U.today(),weight:72}];Object.assign(st.S.goals,F.macroTargets());P.buildPlan();}
+    if(o)Object.assign(st.S.profile,o);st.curProfile().name=who;V.assess=false;V.sheet=null;V.team=null;V.pset=false;V.tab="profile";(await im("/js/ui/render.js")).render();},[who,o||null]);
+  const goals=()=>ev(page,"[S.goals.kcal,S.goals.steps]"),sent=()=>page.evaluate(()=>window.__sent),read=async m=>{await page.waitForSelector("#app [data-tmpaste]");await page.tap("#app [data-tmpaste]");await pause(page,300);await page.fill("#tm_txt",m);await page.tap("#app [data-tmread]");await pause(page,900);};
+  await be("Sara");await page.tap('#app [data-team="mine"]');await page.waitForSelector("#tm_to");
+  await page.fill("#tm_to","Ali");await page.tap('#app [data-tmf="weight"]');await pause(page,200);eq(await page.inputValue("#tm_to"),"Ali","the name stays as a switch is tapped");
+  await page.tap("#app [data-tmnew]");await pause(page,500);await page.tap("#app [data-tmsend]");await pause(page,400);
+  const m1=await sent();eq([/BNT0\./.test(m1),m1.length<9000],[true,true],"one message, small enough to send: "+m1.length);const g0=await goals();
+  await be("Ali");await page.tap('#app [data-team="people"]');await read(m1);
+  eq(await page.$eval("#app .dhead-t",e=>e.textContent),"Sara","the coach sees who it is");
+  eq((await page.$$("#app .tm-t div")).length,2,"workouts and food; the weight was switched off");
+  await page.tap("#app [data-tmadjust]");await pause(page,300);await page.tap('#app [data-tmstep="kcal|1"]');await page.tap('#app [data-tmstep="steps|-1"]');await page.fill("#tm_note","Eat a little more");await page.tap("#app [data-tmgo]");await pause(page,700);
+  const m2=await sent();eq(/BNT1\./.test(m2),true,"what is sent back opens for her alone");
+  await be("Sara");await page.tap('#app [data-team="mine"]');await read(m2);
+  eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length,await goals()],["Eat a little more",2,g0],"read, with both ready; nothing has changed yet");
+  await page.tap("#app [data-tmtick=\"1\"]");await pause(page,200);await page.tap("#app [data-tmtake]");await pause(page,600);
+  eq((await goals()).map((x,i)=>x===g0[i]),[false,true],"only the one she kept is taken");
+  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq(await goals(),g0,"Undo");
+  /* The same message for someone it would harm. */
+  await be("Sara",{conds:["pregnancy_late"],preg:{ok:1}});await page.tap('#app [data-team="mine"]');await read(m2);
+  eq(await page.$$eval("#app .tm-cr",a=>a.map(e=>[e.disabled,!!e.querySelector(".bad")])),[[true,true],[false,false]],"pregnant: the calories are refused with the reason, the steps are hers to choose");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.prefs.lang="ar";V.team={p:"mine"};(await import("/js/ui/render.js")).render();});await pause(page,900);
+  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent)&&!/^(Ali|Sara)$/.test(e.textContent.trim())).map(e=>e.textContent)),[],"Arabic has no English left in it");
+  await page.tap("#app [data-tmstop]");await pause(page,400);await page.tap("#sheet .cf-ok, #sheet .btn >> nth=0");await pause(page,400);
+  eq(await ev(page,"S.helpers.length"),0,"stopped");await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team={p:"paste"};(await import("/js/ui/render.js")).render();});await page.fill("#tm_txt",m2);await page.tap("#app [data-tmread]");await pause(page,700);
+  eq(await page.$eval("#tm_err",e=>e.textContent.length>10),true,"and what they send no longer opens");
+});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);
