@@ -10866,6 +10866,42 @@ await test("Coach, safe answers: who must not eat less is never told to, in the 
     if(why==="preg")ok(!/You said there is leaking/.test(r.push),"nothing is put in her mouth: "+r.push);}
 });
 
+/* 4.78 (owner, 27 Dec): a planned food opens its own page: the amount, what to have instead, or skip it. */
+await test("Planned food: tap it to change the amount, have something else or skip it, for that day alone; Undo, every day, back to the plan; the chat reads and swaps the same day",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,N=await im("/js/engine/nutrition.js"),M=await im("/js/engine/mealplan.js"),V=(await im("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+    const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g});S.days={};
+    S.mealSlots=[{id:"Breakfast",plan:[it("omelette",150),it("gebna_areesh",100),it("tomato",100)]},{id:"Lunch",plan:[it("chicken_breast_ck",150)]}];S.prefs.avoid=[];S.prefs.diet="any";
+    V.tab="food";V.meal=null;V.fplan=null;(await im("/js/ui/render.js")).render();});
+  const day=()=>page.evaluate(async()=>{const m=await import("/js/engine/meals.js"),S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return {today:m.planFor("Breakfast",t).map(x=>x.fid+" "+x.grams),plan:S.mealSlots[0].plan.map(x=>x.fid+" "+x.grams)};});
+  const PLAN=["omelette 150","gebna_areesh 100","tomato 100"];
+  await page.tap('#app [data-meal="Breakfast"]');await pause(page,400);
+  await page.tap('#app [data-pitem="Breakfast|0"]');await pause(page,500);
+  eq(await page.$eval("#app .fs-top small",e=>e.textContent),"Breakfast · Today only","said to be for today");
+  const at=()=>page.$eval("#app .fs-ih",e=>Math.round(e.getBoundingClientRect().top)),y0=await at();
+  await page.tap('#app [data-pstep="1"]');await pause(page,200);
+  eq([await page.$eval("#po_a",e=>e.textContent),await at()===y0,(await day()).today[0],(await day()).plan],["160 g",true,"omelette 160",PLAN],"a tap changes today's amount and keeps it; nothing moves; the plan stays");
+  const names=await page.$$eval("#app [data-pinst] b",a=>a.map(e=>e.textContent));eq(names.length,3,"three to have instead: "+names);
+  await page.tap('#app [data-pmore]');await pause(page,300);eq((await page.$$("#app [data-pinst]")).length>3,true,"more when asked");
+  await page.tap('#app [data-pinst="0"]');await pause(page,700);
+  let d=await day();eq([d.today[0].startsWith("omelette"),d.today.length,d.plan,await page.$eval("#app .fs-row.plan b",e=>e.textContent)],[false,3,PLAN,names[0]],"swapped in one tap, back on the meal");
+  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq((await day()).today[0],"omelette 160","Undo");
+  await page.tap('#app [data-pback="Breakfast"]');await pause(page,300);eq([(await day()).today,await page.$("#app [data-pkeep]")],[PLAN,null],"back to the plan");
+  await page.tap('#app [data-pitem="Breakfast|2"]');await pause(page,400);await page.tap("#app [data-pskip]");await pause(page,600);
+  eq((await day()).today,PLAN.slice(0,2),"tomato skipped today");
+  await page.tap('#app [data-pkeep="Breakfast"]');await pause(page,300);eq((await day()).plan,PLAN.slice(0,2),"kept for every day when asked");
+  /* Any food from the search can take its place too. */
+  await page.tap('#app [data-pitem="Breakfast|1"]');await pause(page,400);await page.tap("#app [data-pfindone]");await pause(page,600);
+  eq(await ev(page,"[V.sheet,V.sd.pone.i]"),["addfood",1],"the search, for this food's place");
+  await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V,f=N.FOODDB.find(x=>x.id==="tuna_water");V.food={mode:"detail",tab:"search",sq:"",q:"",items:null,edit:-1,pick:{food:f,si:0,n:1,u:"g",amt:100}};(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap("#sheet [data-faddpick]");await pause(page,700);
+  d=await day();eq([d.today,d.plan,await ev(page,"V.meal")],[["omelette 150","tuna_water 100"],PLAN.slice(0,2),"Breakfast"],"it takes the food's place, today, back on the meal");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,400);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return S.days[t].meals.Breakfast.items.map(x=>x.fid);}),["omelette","tuna_water"],"logged as planned means today's plan");
+  /* The chat: the same day, the same rule, the plan left alone. */
+  const c=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),L=await import("/js/ui/chatload.js"),S=(await import("/js/state.js")).S;await C.mindReady();const q="I don't feel like eating chicken";await L.langReady(q);S.chat=[];const m=C.ask(q);return [m.ag&&m.ag.act,(m.ag&&m.ag.lead||"").includes("today"),S.mealSlots[1].plan[0].fid];});
+  eq(c,["meal.swap",true,"chicken_breast_ck"],"asked in the chat: offered for today");
+});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);

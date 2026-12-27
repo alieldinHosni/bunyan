@@ -1,0 +1,43 @@
+/* A planned food's stand-ins (engine/mealplan.js insteadOf, 4.78), and a day's own copy of its plan
+   (engine/meals.js). Every food of plans built for six ways of eating is swapped, and each stand-in is
+   allowed, close, and a serving someone would eat. */
+import {allowed, buildMealPlan, insteadOf, itemOf} from "../mealplan.js";
+import {ownPlanFor, planChanged, planFor, slotsOn} from "../meals.js";
+import {FOODDB} from "../nutrition.js";
+import {DEF, normalize} from "../../schema.js";
+import {dayRec, S, setS} from "../../state.js";
+
+function run(t){
+  if(!FOODDB){t.ok(false,"the food list is needed");return;}
+  var by={};FOODDB.forEach(function(f){by[f.id]=f;});
+  var tot=0,none=[],wrong=[],three=0;
+  [{},{avoid:["dairy"]},{avoid:["eggs"]},{avoid:["gluten"]},{diet:"veg"},{diet:"vegan"}].forEach(function(pref){[3,4,5].forEach(function(mm){
+    buildMealPlan({kcal:2000,p:140,c:210,f:65},Object.assign({meals:mm,style:"egy"},pref)).forEach(function(m){m.items.forEach(function(it){
+      tot++;var not={};m.items.forEach(function(x){not[x.fid]=1;});
+      var r=insteadOf(it,{pref:pref,n:3,not:not}),veg=by[it.fid].cat==="Vegetables";if(!r.length)none.push(it.fid);if(r.length===3)three++;
+      r.forEach(function(x){var say=function(w){wrong.push(w+": "+it.fid+" "+it.grams+" → "+x.items.map(function(y){return y.fid+" "+y.grams;}).join("+")+" "+JSON.stringify(pref));};
+        x.items.forEach(function(y){if(!allowed(by[y.fid],pref))say("not allowed");if(not[y.fid])say("already in the meal");if(y.grams>500||y.grams<5)say("not a serving");});
+        if(x.near||veg)return;
+        if(Math.abs(x.d.kcal)>Math.max(40,it.kcal*.1)+1)say("energy "+Math.round(x.d.kcal));
+        if(Math.abs(x.d.p)>Math.max(5,it.p*.15)+.5)say("protein "+Math.round(x.d.p));
+        if(Math.abs(x.d.c)>Math.max(8,it.c*.2)+.5)say("carbs "+Math.round(x.d.c));
+        if(Math.abs(x.d.f)>Math.max(4,it.f*.2)+.5)say("fat "+Math.round(x.d.f));});});});});});
+  t.eq(wrong.slice(0,6),[],tot+" planned foods: every stand-in may be eaten and is as close as it says ("+wrong.length+" wrong)");
+  t.ok(none.length<=tot*.03&&three>=tot*.85,"nearly all have three: "+three+" of "+tot+", none for "+none.length+" ("+none.filter(function(x,i,a){return a.indexOf(x)===i;})+")");
+  var om=insteadOf(itemOf({f:by.omelette,g:150}),{n:3}).map(function(x){return x.items[0].fid;});
+  t.ok(om.filter(function(id){return /egg|omelette/.test(id);}).length<=1,"not an egg for an egg three times: "+om);
+  t.ok(insteadOf(itemOf({f:by.tomato,g:100}),{n:3}).every(function(x){return by[x.items[0].fid].cat==="Vegetables";}),"a vegetable for a vegetable");
+  t.eq(insteadOf({fid:"x",kcal:0},{}),[],"nothing to stand in for: nothing");
+
+  var keep=S,db=normalize(JSON.parse(JSON.stringify(DEF)));setS(db);
+  S.mealSlots=[{id:"Breakfast",plan:[itemOf({f:by.omelette,g:150}),itemOf({f:by.tomato,g:100})]}];
+  var d="2026-12-20",c=ownPlanFor("Breakfast",d,dayRec(d));
+  t.eq(planChanged("Breakfast",d),false,"looked at, not changed");
+  c.items.splice(0,1,itemOf({f:by.halloumi,g:75}));
+  t.eq([planFor("Breakfast",d)[0].fid,planFor("Breakfast","2026-12-21")[0].fid,S.mealSlots[0].plan[0].fid,planChanged("Breakfast",d)],["halloumi","omelette","omelette",true],"that day alone; the plan and the next day are as they were");
+  t.eq(slotsOn(d)[0].plan[0].fid,"halloumi","and the coach reads that day's");
+  S.mealSlots[0].plan=[itemOf({f:by.ful,g:200})];
+  t.eq([planFor("Breakfast",d)[0].fid,planChanged("Breakfast",d)],["ful",false],"a new plan: an old day's change does not stand on it");
+  setS(keep);}
+
+export {run};

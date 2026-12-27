@@ -5,10 +5,10 @@
 import {foodCam} from "../newex.js";
 import {day} from "../../data/splits.js";
 import {addItems, macroKcal, macroTargets} from "../../engine/formulas.js";
-import {importName, mealName, mealSlots, mealStyle, newSlot, ownSlot, ownSlots, planOf, setStyle, slotOf} from "../../engine/meals.js";
+import {importName, mealName, mealSlots, mealStyle, newSlot, ownPlanFor, ownSlot, ownSlots, planFor, planOf, setStyle, slotOf, slotsOn} from "../../engine/meals.js";
 import {FOODDB, foodName, gramsFor, isMeasure, loadFoods, lookupBarcode, normBarcode, nutritionFor, offSearch, parseFoodInput, recalcItem, resolveItem, roundUnit, toLogItem, UNIT_STEP, unitKey, unitLabel} from "../../engine/nutrition.js";
 import {parsePlan} from "../../engine/planparse.js";
-import {t} from "../../i18n/dict.js";
+import {t, tl} from "../../i18n/dict.js";
 import {startScan} from "../../scan.js";
 import {dayRec, S, saveDB} from "../../state.js";
 import {toDisp, toKg} from "../../units.js";
@@ -20,7 +20,7 @@ import {render} from "../render.js";
 import {curDate, mealNow, play, tap, toast, V} from "../view.js";
 import {itemOf} from "../../engine/mealplan.js";
 import {fitCh, pickAmount, servs} from "../views/addfood.js";
-import {savedById} from "../views/food.js";
+import {oneSays, pswaps, savedById} from "../views/food.js";
 import {isShared, LENT, pcAfter, readPlan, slotsFrom, toReview, topOfResults, withNotes} from "./common.js";
 import {has, key, on} from "./registry.js";
 
@@ -44,7 +44,7 @@ function logFood(food,grams,label,stay){
 /* The add-food sheet is filling a plan (a saved meal, a meal's plan, an import under
    review) rather than the day: those live in Coach, and the sheet closes back onto them. */
 function intoPlan(){
-  return !!(V.sheet==="addfood"&&V.sd&&(V.sd.into||V.sd.plan||(V.sd.pimp!=null&&V.pparse)));}
+  return !!(V.sheet==="addfood"&&V.sd&&(V.sd.into||V.sd.plan||V.sd.pone||(V.sd.pimp!=null&&V.pparse)));}
 function addTo(meal,items,d){
   /* Into a meal of a plan still being imported (the review screen's draft). Found from
      a line that matched nothing, the line is crossed off as it is found. */
@@ -53,6 +53,9 @@ function addTo(meal,items,d){
     if(pm){pm.items=pm.items.concat(items);
       if(V.sd.ptodo!=null){pm.todo.splice(+V.sd.ptodo,1);V.sd.ptodo=null;}
       return importName(pm,+V.sd.pimp);}}
+  /* In place of one planned food, that day (key "pfindone"). */
+  var po=V.sheet==="addfood"&&V.sd&&V.sd.pone;
+  if(po){var pc=ownPlanFor(po.id,po.d,dayRec(po.d));pc.items.splice.apply(pc.items,[po.i,1].concat(items));V.pitem=null;V.sd.pone={id:po.id,i:po.i+items.length-1,d:po.d};saveDB();return mealName(po.id);}
   var into=V.sheet==="addfood"&&V.sd&&V.sd.into?savedById(V.sd.into):null;
   if(into){items.forEach(function(i){into.items.push(i);});saveDB();return into.name;}
   /* Into a meal's plan, from Food → Plan. Found from a line an import could not match,
@@ -74,6 +77,7 @@ function itemAt(w){
   if(!w)return null;
   if(w.k==="saved"){var sm=savedById(w.id);return sm&&(sm.items||[])[w.i]||null;}
   if(w.k==="plan"){var sl=ownSlot(w.id);return sl&&(sl.plan||[])[w.i]||null;}
+  if(w.k==="pday")return planFor(w.id,w.d)[w.i]||null;
   if(w.k==="day"){var dm=dayRec(w.d).meals[w.id];return dm&&(dm.items||[])[w.i]||null;}
   if(w.k==="imp"){var pm=V.pparse&&V.pparse[+w.id];return pm&&pm.items[w.i]||null;}
   return null;}
@@ -177,7 +181,42 @@ function register(){
   key("frange",function(D){V.frange=+D.frange;render();return;});
   key("clearfq",function(){if(V.food)V.food.sq="";render();topOfResults();var fq0=document.getElementById("fq");if(fq0)fq0.focus();return;});
   /* One meal of the day, on its own screen. */
-  key("meal",function(D){pushNav();V.meal=D.meal;render();return;});
+  /* One planned food's page (views/food.js vPlanned), and what is done there: all of it to that day's
+     own copy of the meal (engine/meals.js ownPlanFor), with Undo. */
+  key("pitem",function(D){var p=D.pitem.split("|"),i=+p.pop(),id=p.join("|");
+    loadFoods(function(){var it=planFor(id,curDate())[i];if(!it)return;
+      var f=it.fid?(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===it.fid;})[0]:null;
+      pushNav();V.pitem={id:id,i:i,base:Object.assign({},it),pk:f&&num(it.grams)>0?pickFor(f,it):null};render();window.scrollTo(0,0);});return;});
+  function dayPlanDo(fn,msg){
+    var o=V.pitem,d=curDate(),r=dayRec(d),was=r.plan?JSON.parse(JSON.stringify(r.plan)):null,c=ownPlanFor(o.id,d,r);
+    fn(c.items,o.i);saveDB();goBack();play("set");
+    toast(msg,function(){var q=dayRec(d);if(was)q.plan=was;else delete q.plan;saveDB();render();});}
+  /* A step on the amount touches the amount's own line, nothing else. */
+  key("pstep",function(D){var o=V.pitem,k=+D.pstep,pk=o&&o.pk;if(!pk)return;
+    if(pk.u){var st=UNIT_STEP[pk.u];pk.amt=Math.max(st,Math.round((pk.amt+k*st)*100)/100);}
+    else{var s1=k<0?(pk.n>1?1:.5):(pk.n<1?.5:1);pk.n=Math.max(.5,Math.round((pk.n+k*s1)*2)/2);}
+    var am=pickAmount(pk),d=curDate(),it=ownPlanFor(o.id,d,dayRec(d)).items[o.i],a=document.getElementById("po_a"),b=document.getElementById("po_n");if(!it)return;
+    /* Kept as it is tapped: no Save to look for, and "Back to my plan" on the meal undoes the day. */
+    setAmount(it,pk.food,am.g,am.label);saveDB();
+    if(!a||!b){render();return;}
+    a.textContent=tl(am.label);b.innerHTML=oneSays(it);
+    var m=document.querySelector('[data-pstep="-1"]');if(m)m.disabled=pk.u?pk.amt<=UNIT_STEP[pk.u]:pk.n<=.5;return;});
+  key("pinst",function(D){var o=V.pitem,d=curDate(),it=o&&planFor(o.id,d)[o.i];if(!it)return;var x=pswaps(o.base||it,o.id,d,o.more?8:3)[+D.pinst];if(!x)return;
+    dayPlanDo(function(l,i){l.splice.apply(l,[i,1].concat(x.items));},t("{b} instead of {a}.").replace("{b}",x.items.map(foodName).join(" + ")).replace("{a}",foodName(it)));return;});
+  key("pskip",function(){var o=V.pitem,it=o&&planFor(o.id,curDate())[o.i];if(!it)return;
+    dayPlanDo(function(l,i){l.splice(i,1);},t("{f} skipped.").replace("{f}",foodName(it)));return;});
+  key("pmore",function(){if(V.pitem){V.pitem.more=true;render();}return;});
+  /* Any food at all, from the search every add uses: it takes this one's place (addTo). */
+  key("pfindone",function(){var o=V.pitem;if(!o)return;
+    V.food={mode:"search",tab:"search",sq:"",q:"",items:null,edit:-1};openSheet("addfood",{meal:o.id,pone:{id:o.id,i:o.i,d:curDate()}});return;});
+  /* The day's meal made the plan's, or let go. */
+  key("pkeep",function(D){var d=curDate(),r=dayRec(d),sl=ownSlot(D.pkeep);if(!sl)return;
+    var was=JSON.parse(JSON.stringify(sl.plan||[])),wp=JSON.parse(JSON.stringify(r.plan||{}));
+    sl.plan=JSON.parse(JSON.stringify(planFor(D.pkeep,d)));delete r.plan[D.pkeep];saveDB();render();
+    toast(t("Your plan has it every day now."),function(){var s2=ownSlot(D.pkeep);if(s2)s2.plan=was;dayRec(d).plan=wp;saveDB();render();});return;});
+  key("pback",function(D){var d=curDate(),r=dayRec(d);if(!r.plan)return;var wp=JSON.parse(JSON.stringify(r.plan));delete r.plan[D.pback];saveDB();render();
+    toast(t("Back to your plan."),function(){dayRec(d).plan=wp;saveDB();render();});return;});
+  key("meal",function(D){pushNav();V.pitem=null;V.meal=D.meal;render();return;});
   key("water",function(D){
     /* Home writes to today explicitly; Food writes to the date it is browsing. */
     var r2=dayRec(D.wdate||curDate());r2.water=Math.max(0,r2.water+ +D.water);saveDB();render();return;});
@@ -237,8 +276,9 @@ function register(){
     var pk=V.food&&V.food.pick,w=pk&&pk.edit;if(!w)return;
     var am=pickAmount(pk);
     if(!(am.g>0)){toast(t("Enter an amount first."));return;}
+    if(w.k==="pday")ownPlanFor(w.id,w.d,dayRec(w.d));
     var it=itemAt(w);
-    if(it){setAmount(it,pk.food,am.g,am.label);if(w.k!=="imp")saveDB();}
+    if(it){setAmount(it,pk.food,am.g,am.label);if(w.k==="pday"&&V.pitem)V.pitem.pk=pickFor(pk.food,it);if(w.k!=="imp")saveDB();}
     closeSheet();render();play("set");
     if(it)toast(t("{f}: now {a}.").replace("{f}",it.n).replace("{a}",am.label));
     return;});
@@ -453,13 +493,12 @@ function register(){
   /* The plan, logged: one meal from its own screen or the meal on Today; the whole
      day from Plan, into each meal not yet logged so nothing is counted twice. */
   key("logplan",function(D){
-    var lp=planOf(D.logplan);if(!lp.length)return;
-    var dL=V.pslot?today():curDate();
+    var dL=V.pslot?today():curDate(),lp=V.pslot?planOf(D.logplan):planFor(D.logplan,dL);if(!lp.length)return;
     addItems(D.logplan,JSON.parse(JSON.stringify(lp)),dL);if(V.sheet)closeSheet();render();play("set");
     toast(mealName(D.logplan)+" "+t("logged as planned."));return;});
   key("logday",function(){
     var rL=dayRec(today()),nL=0;
-    mealSlots().forEach(function(x){
+    slotsOn(today()).forEach(function(x){
       if(!(x.plan||[]).length||((rL.meals[x.id]||{}).items||[]).length)return;
       addItems(x.id,JSON.parse(JSON.stringify(x.plan)),today());nL++;});
     render();

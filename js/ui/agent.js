@@ -963,7 +963,7 @@ function holdActs(){return [{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"
 /* A planned meal's item swapped for one of the foods offered (js/ui/views/chat.js
    aSwap): a pick, then a confirmation, then the plan changes, with Undo. */
 function swapPick(meal,idx,it,name,opts){
-  return pick("food",fill(t("Instead of {f} in {m}, the same calories with protein, carbs and fat close to it. Tap one to put it in your plan:"),
+  return pick("food",fill(t("Instead of {f} in {m}, the same calories with protein, carbs and fat close to it. Tap one to have it today:"),
     {f:name+(it.grams?" "+Math.round(it.grams)+tu(" g")+"":""),m:mealName(meal)}),opts,"meal.swap",{meal:meal,idx:idx,from:it.fid||"",name:name},"pick",false);}
 function swapNext(p){
   var pr=String(p.pick||"").split("|"),f=foodById(pr[0]),g=+pr[1];
@@ -971,8 +971,8 @@ function swapNext(p){
   var lbl=foodShown(f)+" "+g+tu(" g")+"";
   return confirm("meal.swap",{meal:p.meal,idx:p.idx,from:p.from,fid:f.id,g:g},{
     lead:fill(t("Swap {a} for {b} in {m}?"),{a:p.name,b:lbl,m:mealName(p.meal)}),item:lbl,
-    detail:t("Only the plan changes; anything you've logged stays as it is."),cta:t("Swap it"),
-    done:fill(t("{b} is in {m} now."),{b:lbl,m:mealName(p.meal)}),undone:fill(t("Undone. {m} is as it was."),{m:mealName(p.meal)})});}
+    detail:t("Today only: your plan stays as it is."),cta:t("Swap it"),
+    done:fill(t("{b} is in {m} today."),{b:lbl,m:mealName(p.meal)}),undone:fill(t("Undone. {m} is as it was."),{m:mealName(p.meal)})});}
 /* A choice made from a pick: the same request, with that piece filled in. */
 function proceed(ag,v){
   var p=Object.assign({},ag.p);p[ag.slot]=v;

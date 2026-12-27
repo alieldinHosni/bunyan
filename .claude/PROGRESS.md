@@ -1,3 +1,11 @@
+# BUNYAN 4.78 — tap a planned food: another amount, or something else — 27 December 2026
+
+Owner: "if I click on Omelette ... a page where I can either amend the quantity ... what if I am not feeling like eating it now ... an alternative within the same nutrition facts that fits my plan."
+- **A planned food opens its own page:** its photograph, − and + on the amount (kept as it is tapped, nothing moves), three foods to have instead, More choices, Search all foods, Skip it today. One tap swaps, with Undo.
+- **For that day alone** (`engine/meals.js` planFor, ownPlanFor; `S.days[date].plan`). The meal then offers "Do this every day" and "Back to my plan". A plan changed later drops the day's copy.
+- **What stands in** (`engine/mealplan.js` insteadOf): foods of the same slot on the app's own plates, then what they like, eat or made. Diet and what is left out hold; nothing already in the meal. Energy within 40 kcal or 10%, protein 5 g or 15%, carbs 8 g or 20%, fat 4 g or 20%, and not much less fibre (the bands are ours). Two foods together where one does not do it; a near one says what it is short of. `instead.test.js` swaps every food of 18 plans.
+- **The coach keeps up:** what is next, what is left, and a swap asked for in the chat all read today's meal, and swap it for today, not for every day as before.
+
 # BUNYAN 4.77 — a smart assessment, and a coach that keeps to it — 27 December 2026
 
 Owner: "each question should work as if-then ... do the math right, see how many possibilities there are ... whenever we update anything in the app, update the coach, this might cause safety issues."
