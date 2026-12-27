@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v462";
+const CACHE = "bunyan-v464";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -615,7 +615,9 @@ function appFetch(req) {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
-  if (req.mode === "navigate") e.waitUntil(tidy());
+  /* From the first thing asked of this release, page or file: when the page was opened a moment
+     before it took over, the opening was the old worker's and nothing else would ask (4.64). */
+  if (req.mode === "navigate" || !tidied) e.waitUntil(tidy());
 
   const url = new URL(req.url);
   const own = url.origin === self.location.origin;

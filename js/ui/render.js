@@ -173,15 +173,18 @@ function sheetLeave(sheetEl){
   var old=sheetEl.firstElementChild;
   if(!old||isReduced()||old.getAttribute("data-flung"))return;
   dropSheetGhosts();
-  var g=old.cloneNode(true);
+  /* The sheet itself, not a copy (4.63, owner 27 Dec, iPhone: the pictures flash while it closes):
+     a copied picture is decoded again, and Safari shows it empty until it is. */
+  var g=old,b=old.querySelector(".sheetbox");
   g.classList.remove("entering");g.classList.add("sheetghost");
   g.removeAttribute("id");g.setAttribute("aria-hidden","true");
   g.querySelectorAll("[id]").forEach(function(x){x.removeAttribute("id");});
-  var b=old.querySelector(".sheetbox"),gb=g.querySelector(".sheetbox");
-  if(b&&gb)gb.scrollTop=b.scrollTop;
+  /* The parts that scroll inside it, where they were: moving it lets go of them. */
+  var held=[];g.querySelectorAll("*").forEach(function(x){if(x.scrollTop||x.scrollLeft)held.push([x,x.scrollTop,x.scrollLeft]);});
   sheetEl.parentNode.insertBefore(g,sheetEl.nextSibling);
+  held.forEach(function(h){h[0].scrollTop=h[1];h[0].scrollLeft=h[2];});
   /* Laid out where the sheet stood, so one lifted by the keypad goes down with it from there. */
-  if(gb)gb.getBoundingClientRect();
+  if(b)b.getBoundingClientRect();
   setTimeout(function(){g.remove();},420);}
 var lastAs=-1,foodsAsked=false;
 function toTop(){if(window.pageYOffset)window.scrollTo(0,0);}

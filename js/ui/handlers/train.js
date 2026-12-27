@@ -5,6 +5,7 @@
 import {foldBox, heartPop} from "../motion.js";
 import {noteSetup} from "../../engine/solve.js";
 import * as W from "../workout.js";
+import {ITEMS, kindsOf, kitFrom} from "../../data/gearart.js";
 import {EQUIP, exIdOf, LIB, exerciseLibraryReady, loadExDB} from "../../data/exercises.js";
 import {day, ex} from "../../data/splits.js";
 import {addDaysISO} from "../../engine/dayplan.js";
@@ -540,17 +541,19 @@ function register(){
     /* The tapped heart springs, or lets go (3.93): once, on the tap, never on a redraw. */
     document.querySelectorAll("[data-fav]").forEach(function(b){if(b.dataset.fav===D.fav)heartPop(b,i5<0);});
     return;});
-  key("hangbar",function(D){noteSetup();S.profile.bar=D.hangbar==="no"?"no":"yes";saveDB();render();return;});
-  key("gear",function(D){
+  /* The equipment library (js/ui/exfilters.js), in My equipment or in the assessment. What a week is
+     built from (S.gear, profile.bar) follows the list; everything in it is a full gym. */
+  function setKit(ids){
     noteSetup();
-    /* Nothing saved is everything (a full gym): turning one off leaves the others on. All on
-       again is a full gym; none left is body weight. */
-    S.gear=S.gear&&S.gear.length?S.gear:EQUIP.slice();
-    var i7=S.gear.indexOf(D.gear);
-    if(i7>=0)S.gear.splice(i7,1);else S.gear.push(D.gear);
-    if(EQUIP.every(function(x){return S.gear.indexOf(x)>=0;}))S.gear=null;
-    else if(S.gear.indexOf("Bodyweight")<0)S.gear.push("Bodyweight");
-    saveDB();render();return;});
+    if(ids.length>=ITEMS.length){delete S.kit;S.gear=null;}
+    else{S.kit=ids;S.gear=kindsOf(ids);S.profile.bar=ids.indexOf("bar")>=0?"yes":"no";}
+    saveDB();render();}
+  key("kit",function(D){
+    var asd=V.sheet!=="gear"&&V.asd,l=(asd?V.asd.kit||[]:S.kit||kitFrom(S.gear,(S.profile||{}).bar)).slice(),i=l.indexOf(D.kit);
+    if(i>=0)l.splice(i,1);else l.push(D.kit);
+    if(asd){V.asd.gear="custom";V.asd.kit=l;V.asd.split=null;render();return;}
+    setKit(l);return;});
+  key("kitset",function(D){setKit(D.kitset==="full"?ITEMS.map(function(x){return x[0];}):[]);return;});
   key("exhist",function(D){openSheet("exhist",{name:D.exhist});return;});
   key("delsplit",function(D){
     if(D.delsplit===S.activeProgram){toast(t("This is the program you train on. Switch to another one first."));return;}

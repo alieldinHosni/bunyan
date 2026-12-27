@@ -434,6 +434,8 @@ function clearHold(){
    cards' blur for the length of the fade, which read as a flash (owner, 3 Nov). */
 function stillCopy(el,z){
   var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  /* A copied picture is decoded again: with the copy, not after it, or it shows empty first (4.63). */
+  g.querySelectorAll("img").forEach(function(i){i.decoding="sync";});
   g.querySelectorAll("[id]").forEach(function(e){e.removeAttribute("id");});
   g.classList.remove("tapd","pagein");g.querySelectorAll(".tapd").forEach(function(e){e.classList.remove("tapd");});
   g.classList.add("stillcopy");g.setAttribute("aria-hidden","true");g.inert=true;

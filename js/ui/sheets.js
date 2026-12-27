@@ -12,6 +12,8 @@ import {chat, wanted} from "./chatload.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
+import {kitFrom, needsOf} from "../data/gearart.js";
+import {kitField, kitList} from "./exfilters.js";
 import {HEART, exSetup, loadInstructions, stepsToCome, ownShots, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap, pelvisSvg} from "../data/bodymap.js";
@@ -23,7 +25,7 @@ import {dayCover, exHay, programOptions, scheduleEditor} from "./views/train.js"
 import {dayPicsOf} from "../data/gearart.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
-import {barless, familiar, avoids, limitsOf, whyIn} from "../engine/plan.js";
+import {familiar, avoids, limitsOf, whyIn} from "../engine/plan.js";
 import {coachLog, outcomeOf} from "../engine/drift.js";
 import {addDays, pinnedOn} from "../engine/schedule.js";
 import {stageFor, zonesFor} from "../engine/zones.js";
@@ -97,13 +99,15 @@ function histRows(nm3){
       /* Nothing lifted counted as a load (a calf raise at body weight): the reps it came
          to, not "0 kg · estimated max —" (owner, 21 Dec). */
       var vR=volume(r.s,nm3,r.d),eR=bestE1RM(r.s,nm3,r.d);
-      b+='<div class="card"><div class="row"><span class="tiny">'+pretty(r.d)+'</span>'
-       +'<span class="tiny">'+(vR||eR?fmtW(vR)+' \u00b7 '+t("estimated max")+' '+(eR?fmtEst(eR):"\u2014")
-         :'<span class="num">'+r.s.reduce(function(a,x){return a+(num(x.r)||0);},0)+'</span> '+t("reps"))+'</span></div>'
-       +'<div class="num mt" style="font-size:15px">'+r.s.map(function(x){
-          /* A bodyweight lift shows what was added: "+10 × 6". */
-          return x.w?(bwShare(nm3)?'+':'')+toDisp(x.w)+' \u00d7 '+x.r+(x.rpe?' <span class="tiny">@'+x.rpe+'</span>':''):x.r;
-         }).join(' &nbsp; ')+'</div></div>';});
+      /* The date, and what was lifted, in words: "30 kg  12 reps  4 sets", a line of its own only for a set that differs (4.63, owner 27 Dec: "simpler,
+         easy to understand, remove anything unnecessary"). Warm-ups, totals and
+         effort are the day's own page; the estimated max is Progress, the tab beside this one. */
+      var bw=bwShare(nm3),work=r.s.filter(function(x){return !x.wu;}),l=[];
+      (work.length?work:r.s).forEach(function(x){var z=l[l.length-1],w=num(x.w),n=num(x.r);if(z&&z.w===w&&z.r===n)z.n++;else l.push({w:w,r:n,n:1});});
+      b+='<div class="hs-r"><h3>'+pretty(r.d)+'</h3><ul>'+l.map(function(z){
+        return '<li>'+(z.w?'<b><bdi>'+(bw?'+':'')+'<span class="num">'+toDisp(z.w)+'</span> '+esc(wUnit())+'</bdi></b>':'')
+         +'<span><span class="num">'+z.r+'</span> '+esc(t(z.r===1?"rep":"reps"))+'</span>'+(z.n>1?'<small><span class="num">'+z.n+'</span> '+esc(t("sets"))+'</small>':'')+'</li>';}).join("")+'</ul></div>';});
+  if(!hA)b='<section class="card hs">'+b+'</section>';
   return b;}
 
 /* ============================================================ sheets */
@@ -216,6 +220,9 @@ function howHtml(n,yt,wait){
   var steps=exSteps(n)||CUES[words]||CUES.Isolation,allSteps=!!V.exsteps,few=steps.length<=4;
   /* The setup first, as short lines with their name: it decides the exercise as much as the movement does (owner, 27 Dec). */
   var set=!wait&&exSetup(n);
+  /* Done with what is in the house: how to load it (js/data/gearart.js "bags"). */
+  if(!wait&&S.kit&&S.kit.indexOf("bags")>=0&&S.kit.indexOf("db")<0&&/bags/.test(needsOf(n,exRec(n))||""))
+    set=[[t("With bags"),t("Fill both the same. A litre of water is a kilo: log what you hold in each hand.")]].concat(set||[]);
   var b='<div class="pn-h"><h3>'+t("How to do it")+'</h3>'+yt+'</div>'+(set?'<h4 class="exd-sub">'+t("Set up")+'</h4><dl class="exd-set">'
     +set.map(function(x){return '<div><dt>'+esc(t(x[0]))+'</dt><dd dir="auto">'+esc(x[1])+'</dd></div>';}).join("")+'</dl><h4 class="exd-sub">'+t("Technique")+'</h4>':'')
     +'<ol class="exd-steps"'+(wait?' aria-busy="true"':'')+'>';
@@ -606,7 +613,7 @@ function vSheet(){
   else if(V.sheet==="coachinfo")b='<h2>'+esc(t("How the coach works"))+'</h2><div class="cinfo">'
     +'<p>'+esc(t("Everything the coach says comes from your own log, your plan and your targets. Nothing changes until you tap."))+'</p>'
     +'<p>'+esc(t("Ranges and targets here are starting points from the research, not rules. How you feel, recover and progress over a few weeks says more."))+'</p>'
-    +'<p>'+esc(t("Advice you set aside stays away until the numbers behind it change."))+'</p></div>';
+    +'<p>'+esc(t("Advice you turn down stays away until the numbers behind it change."))+'</p></div>';
   /* What the coach changed, the newest first, and what the log says since (engine/drift.js). */
   else if(V.sheet==="coachlog")b='<h2>'+esc(t("What the coach changed"))+'</h2><ol class="clog">'+coachLog().reverse().map(function(e){
     return '<li><span class="clog-d">'+esc(pretty(e.at))+'</span><b><bdi>'+esc(e.say)+'</bdi></b>'+(e.did?'<p><bdi>'+esc(e.did)+'</bdi></p>':'')+'<p class="clog-o">'+esc(sinceSays(e))+'</p></li>';}).join("")+'</ol>';
@@ -1108,16 +1115,13 @@ function vSheet(){
   }
   /* The finish screen is a page now (js/ui/views/finish.js, WP-4), not a sheet. */
   else if(V.sheet==="gear"){
-    b='<h2>'+t("My equipment")+'</h2><p class="tiny" style="margin:2px 0 14px">'
-     +esc(t("Pick what you actually have. Exercise suggestions and replacements will stick to it. Bodyweight is always included."))+'</p><div class="list">';
-    EQUIP.filter(function(q3){return q3!=="Bodyweight";}).forEach(function(q3){
-      var on=!S.gear||S.gear.indexOf(q3)>=0;
-      b+='<button class="item" data-gear="'+q3+'" aria-pressed="'+on+'"><span>'+esc(t(q3))+'</span>'
-       +'<span class="'+(on?"pill ok":"dim")+'">'+esc(t(on?"Have it":"Not here"))+'</span></button>';});
-    if(barless(S.gear)){var pole=(S.profile||{}).bar;
-      b+='<button class="item" data-hangbar="'+(pole==="yes"?"no":"yes")+'" aria-pressed="'+(pole==="yes")+'"><span>'+esc(t("A bar to hang from"))+'</span>'
-       +'<span class="'+(pole==="yes"?"pill ok":"dim")+'">'+esc(t(pole==="yes"?"Have it":pole==="no"?"Not here":"Not said yet"))+'</span></button>';}
-    b+='</div><p class="tiny">'+t("Leave everything on if you train in a full gym.")+'</p>';
+    /* The equipment library (4.63): searched or picked from, and the coach follows it. */
+    var full=!S.gear||!S.gear.length,have=S.kit||kitFrom(S.gear,(S.profile||{}).bar);
+    b='<div class="srch-top"><div class="shh srch-title"><span class="shk">'+t("Training")+'</span><h2>'+t("My equipment")+'</h2></div>'
+     +kitField(V.kitq,"kitq")
+     +'<div class="kit-p" role="group" data-k="kitp">'+[["full","Full gym",full],["none","No equipment",!full&&!have.length]].map(function(x){
+        return '<button class="pill'+(x[2]?' a':'')+'" data-kitset="'+x[0]+'" aria-pressed="'+x[2]+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div></div>'
+     +'<div class="srch-body"><div class="kit-l" data-k="kitl">'+kitList(have,V.kitq)+'</div></div>';
   }
   else if(V.sheet==="likes"){
     b='<h2>'+t("Favourites")+'</h2>';

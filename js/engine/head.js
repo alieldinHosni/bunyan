@@ -117,7 +117,8 @@ var PLAN={
     var pt=planTotals(),g=S.goals||{},cur=num(g.kcal),off=pt.kcal-cur;
     return {kcal:Math.abs(off)>cur*0.1?-off:0,protein:num(g.p)&&pt.p-num(g.p)<-num(g.p)*0.15?1:0};}},
   "vol-low":{domain:"training",pri:function(f){return f.sev>=2?38:30;},effect:{volume:1}},
-  "vol-fit":{domain:"training",pri:28,effect:{volume:1}},
+  /* A muscle nothing they have can train, and a way to train it in the house: not a finer point. */
+  "vol-fit":{domain:"training",pri:function(f){return f.home?57:28;},effect:function(f){return f.home?{}:{volume:1};}},
   /* The road to the goal weight (engine/forecast.js). Under the check-in's own calorie step
      (62), which says the same from the same scale: one voice (rule 2, and ruleRoad). */
   "road":{domain:"nutrition",pri:61,effect:function(f){return {kcal:/^k/.test(f.fix.opt)?num(f.fix.opt.slice(1)):0};}},

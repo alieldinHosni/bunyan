@@ -14,6 +14,7 @@
        the count above it the number shown
      · the assessment, to take again, and the small print
    Before the assessment, only the way to start it. */
+import {turnedDown} from "../../engine/plancheck.js";
 import {allLearned} from "../../engine/learn.js";
 import {learnState} from "../settings.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
@@ -71,17 +72,17 @@ function vCoach(){
    assessment are rows of one list, each with its mark, its name, one line and what a tap
    does. The small print is a page of its own, How the coach works. */
 function coachList(){
-  var p=S.profile||{},rows='',kept=Object.keys(S.pcDismiss||{}).length+Object.keys(S.coachDismiss||{}).length;
+  var p=S.profile||{},rows='',down=turnedDown(),kept=down.length+Object.keys(S.coachDismiss||{}).length;
   var row=function(gl,name,sub){return '<span class="gtile">'+glyph(gl)+'</span><span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'+(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>';};
   if(usesTrain()&&lightOnPurpose(p)&&stressKept(p)){var on=followOn(p);
     rows+='<div class="srow stressline">'+row("moon",t("Your week is kept light"),t("I'll ask again on {d}").replace("{d}",on?pretty(on):""))
      +'<button class="btn g sm" data-stressask="1">'+esc(t("Better now?"))+'</button></div>';}
-  if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you set aside"),t(kept===1?"1 item. It comes back if your numbers change.":"{n} items. They come back if your numbers change.").replace("{n}",kept))
-     +'<button class="btn g sm" data-pcreset="1">'+esc(t("Show again"))+'</button></div>';
+  if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you turned down"),down.length?down[0].title+(kept>1?" · "+t("{n} more").replace("{n}",kept-1):""):t(kept===1?"1 card":"{n} cards").replace("{n}",kept))
+     +'<button class="btn g sm" data-pcreset="1">'+esc(t("Bring back"))+'</button></div>';
   /* The newest thing it learned, and the page with all of them (engine/learn.js). */
   var ln=allLearned().filter(function(x){return x.state!=="no";});if(ln.length)rows+='<button class="srow" data-sheet="set_learned">'+row("mind",t("What I have learned about you"),learnState())+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   var log=coachLog();
-  if(log.length)rows+='<button class="srow" data-sheet="coachlog">'+row("clipboard",t("What the coach changed"),pretty(log[log.length-1].at)+": "+log[log.length-1].say)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
+  if(log.length)rows+='<button class="srow" data-sheet="coachlog">'+row("clipboard",t("What the coach changed"),pretty(log[log.length-1].at)+": "+(log[log.length-1].did||log[log.length-1].say))+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   rows+='<button class="srow" data-setup="1">'+row("restore",t("Take the assessment again"),t(!usesFood()?"Rebuilds your training. You see it first.":!usesTrain()?"Rebuilds your targets and meals. You see them first.":"Rebuilds your training and meals. You see both first."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
    +'<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   return '<div class="tsec"><h2 class="tsec-h">'+t("Your coach")+'</h2></div><section class="sg cmore"><div class="sg-list">'+rows+'</div></section>';}

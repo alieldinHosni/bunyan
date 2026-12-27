@@ -63,6 +63,7 @@
 <link rel="modulepreload" href="./js/ui/sky.js">
 <link rel="modulepreload" href="./js/ui/motion.js">
 <link rel="modulepreload" href="./js/engine/solve.js">
+<link rel="modulepreload" href="./js/data/gearart.js">
 <link rel="modulepreload" href="./js/data/splits.js">
 <link rel="modulepreload" href="./js/engine/dayplan.js">
 <link rel="modulepreload" href="./js/engine/schedule.js">
@@ -72,7 +73,6 @@
 <link rel="modulepreload" href="./js/ui/cardioplan.js">
 <link rel="modulepreload" href="./js/engine/blocks.js">
 <link rel="modulepreload" href="./js/i18n/exnames.js">
-<link rel="modulepreload" href="./js/data/gearart.js">
 <link rel="modulepreload" href="./js/photostore.js">
 <link rel="modulepreload" href="./js/ui/avcrop.js">
 <link rel="modulepreload" href="./js/units.js">
@@ -134,6 +134,7 @@
 <link rel="modulepreload" href="./js/engine/volume.js">
 <link rel="modulepreload" href="./js/coach/landmarks.js">
 <link rel="modulepreload" href="./js/engine/kb.js">
+<link rel="modulepreload" href="./js/ui/exfilters.js">
 <link rel="modulepreload" href="./js/ui/dose.js">
 <link rel="modulepreload" href="./js/ui/glyphs.js">
 <link rel="modulepreload" href="./js/data/tabler.js">
@@ -161,7 +162,6 @@
 <link rel="modulepreload" href="./js/ui/sheets.js">
 <link rel="modulepreload" href="./js/ui/steady.js">
 <link rel="modulepreload" href="./js/ui/fig3d.js">
-<link rel="modulepreload" href="./js/ui/exfilters.js">
 <link rel="modulepreload" href="./js/ui/planfig.js">
 <link rel="modulepreload" href="./js/ui/views/finish.js">
 <link rel="modulepreload" href="./js/engine/coverage.js">
@@ -4974,6 +4974,12 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .extray{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin-bottom:var(--s3)}
 .extray-t{display:flex;flex-direction:column;align-items:center;gap:var(--s1);padding:var(--s3) var(--s1);border-radius:var(--r3);background:var(--surface);border:2px solid transparent;color:var(--text);font:inherit;font-size:12.5px;font-weight:600}
 .extray-t.a{border-color:var(--accent);color:var(--accent)}
+.kit-t{position:relative;justify-content:flex-start;min-height:96px;text-align:center;line-height:1.25}
+.kit-on{position:absolute;top:var(--s1);inset-inline-end:var(--s1);display:flex;color:var(--accent)}
+.kit-on svg{width:18px;height:18px}
+.kit-g{margin:var(--s4) 0 var(--s2);font-size:15px;font-weight:700}
+.kit-p{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.kit-q{margin-bottom:var(--s3)}
 .exgrid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-bottom:var(--s3)}
 .excard{position:relative;border-radius:var(--r4);background:var(--raised);border:1px solid var(--border);overflow:hidden}
 .excard-m{display:flex;flex-direction:column;width:100%;padding:0 0 var(--s3);background:none;border:0;text-align:start;color:var(--text);font:inherit}
@@ -6743,6 +6749,16 @@ html[data-palette] .hgreet .havatar{width:40px;height:40px}
 .seg.uline .seg-b.on{color:var(--text)}
 .exd-tabs{margin-bottom:var(--s4)}
 .exd-pane>:first-child,.exd-pane>.exd-hist>:first-child{margin-top:0}
+/* An exercise's history: the date, and beside it what was lifted (sheets.js histRows). */
+.hs{padding-block:var(--s1)}
+.hs-r{display:grid;grid-template-columns:6.5em 1fr;gap:var(--s3);padding:var(--s4) 0;align-items:baseline}
+[dir="rtl"] .hs-r{grid-template-columns:5em 1fr}
+.hs-r+.hs-r{border-top:1px solid var(--border)}
+.hs-r h3{margin:0;font-size:14px;font-weight:500;color:var(--dim)}
+.hs-r ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
+.hs-r li{display:flex;gap:var(--s2);align-items:baseline;font-size:16px;white-space:nowrap;flex-wrap:wrap}
+.hs-r li b{min-width:4.4em;font-weight:700}
+.hs-r li small{margin-inline-start:auto;font-size:14px;color:var(--dim)}
 /* ---- The premium finish, every theme (owner, 19 Dec, with another app's screens: "the
    icons, fonts and the button … like the screenshots"; then "blue and red could be
    enhanced … button, fonts, colour saturation and premium look"). The phone's own type

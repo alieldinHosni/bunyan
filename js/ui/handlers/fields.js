@@ -5,6 +5,8 @@
 import {typedKm} from "../run.js";
 import {remindAt} from "./common.js";
 import * as W from "../workout.js";
+import {kitFrom} from "../../data/gearart.js";
+import {kitFilter} from "../exfilters.js";
 import {actKcal} from "../../data/activities.js";
 import {lastWeight} from "../../engine/formulas.js";
 import {mealName, mealSlots} from "../../engine/meals.js";
@@ -74,6 +76,8 @@ function onInput(ev){
   if(V.asd&&id==="as_nq"){V.asd.nq=ev.target.value;liftsFilter(V.asd);return;}
   if(V.asd&&id==="as_weight"){V.asd.weight=toKg(num(ev.target.value,0))||"";asFixed(ev.target);return;}
   var dnm=/^ti_dn_(\d+)$/.exec(id);if(dnm&&V.tp&&V.tp.days[+dnm[1]]){V.tp.days[+dnm[1]].name=ev.target.value;return;}
+  if(id==="kitq"){V.kitq=ev.target.value;kitFilter(document.getElementById("sheet"),S.kit||kitFrom(S.gear,(S.profile||{}).bar),V.kitq);return;}
+  if(V.asd&&id==="as_kq"){V.asd.kq=ev.target.value;kitFilter(document.getElementById("app"),V.asd.kit||[],V.asd.kq);return;}
   if(id==="exq"){
     V.exq=ev.target.value;
     clearTimeout(exqTimer);

@@ -25,6 +25,9 @@
    Nothing here writes to S except applySolution and adaptWeek. */
 import {statusOf} from "../coach/landmarks.js";
 import {t, tm} from "../i18n/dict.js";
+import {BUILDS, kitFrom, needsOf} from "../data/gearart.js";
+import {exRec, muscleOf} from "../data/exercises.js";
+import {exName} from "../i18n/exnames.js";
 import {isActivity} from "../data/activities.js";
 import {goalOf} from "../data/goals.js";
 import {focusMuscles} from "../data/parts.js";
@@ -64,37 +67,45 @@ function withChange(p,gear,c){
 /* A week the coach built and nobody has rearranged is built again; any other program keeps
    its days and exercises, with sets moved and what is missing added where there is room. */
 function ownWeek(prog){return !!(prog&&(prog.built||prog.from===BUILT||prog.id===BUILT));}
+/* The list of what they have with the everyday things in it (js/data/gearart.js "bags"). */
+function homeKit(p,gear){return (S.kit||kitFrom(gear,p.bar)).concat("bags").filter(function(x,i,a){return a.indexOf(x)===i;});}
 function tryOut(prog,p,gear,c){
+  if(c.home){var k0=S.kit;S.kit=homeKit(p,gear);try{var h=tryOut(prog,p,gear,Object.assign({},c,{home:0}));return h&&Object.assign(h,{kit:S.kit});}finally{if(k0)S.kit=k0;else delete S.kit;}}
   var w=withChange(p,gear,c),best=null;
-  if(!c.days&&!c.focus&&!c.build){var a=copy(prog);
+  if(!c.days&&!c.focus&&!c.build&&!c.fresh){var a=copy(prog);
     try{rebalance(a,w.p,w.gear);best={prog:a,how:"balance",r:measure(a,w.p)};}catch(e){}}
   if(ownWeek(prog)||c.build){try{var b=generatePlan(BUILT,w.p,w.gear),r=measure(b,w.p);
     if(!best||better(r,best.r))best={prog:b,how:"build",r:r};}catch(e){}}
   return best&&Object.assign(best,{p:w.p,gear:w.gear});}
 
 /* Things a person buys for home; machines and cables are "train in a gym". */
-var KITS=["Band","Dumbbell","Kettlebell","Barbell"],MINS=[45,60,75,90];
-/* What each change asks of the person, least first: nothing, a few minutes, a thing to
-   have, a day, somewhere else to train. */
-function cost(c){return (c.focus?1:0)+(c.build?2.5:0)+(c.mins?2+c.more/30:0)+(c.kit?3+KITS.indexOf(c.kit)/10:0)+(c.days?3.5*c.moreD:0)+(c.gym?6:0);}
+var KITS=["Band","Dumbbell","Kettlebell","Barbell"];
+/* The most that is asked for: half an hour more, two days more. Someone with twenty minutes is not told to
+   find ninety (4.64). */
+var MORE=30,MOST=90,DAYS=2;
+/* What each change asks of the person, least first: nothing, two bags from the house, a few minutes,
+   a day, somewhere else to train. Ten minutes more is less than a day more; forty is not. */
+function cost(c){return (c.home?0.5:0)+(c.focus?1:0)+(c.build?2.5:0)+(c.mins?1+c.more/10:0)+(c.kit?3+KITS.indexOf(c.kit)/10:0)+(c.days?3.5*c.moreD:0)+(c.gym?6:0);}
 var MEMO={k:null,v:null};
 /* → null when nothing is short, else {low, cause, options:[…]}; an option is {id, change,
    low (what is still short), gain:[{m,a,b}], all}. The first is the recommended one.
    cause: arrange (the same time and kit can do it) | closer (they can do more, not all) | time |
    kit (only equipment would: options is empty) | none. kit: what the least equipment that helps
    would give, for the words only. */
-function solve(prog,p,gear){
+/* fresh: the plan will be built from the answers (the assessment), so only what building gives counts,
+   never the week in hand with its sets moved. */
+function solve(prog,p,gear,fresh){
   if(!prog||!(prog.days||[]).length)return null;
-  var k=JSON.stringify([prog.id,prog.schedule,prog.days.map(function(d){return [d.wd,d.ex.map(function(e){return [e.name,e.sets,e.rest];})];}),p.goal,p.goals2,p.level,p.days,p.mins,p.wd,p.focus,p.limits,p.health,p.conds,p.sleep,p.stress,p.cardio,gear,p.bar,S.skip,S.favs]);
+  var k=JSON.stringify([prog.id,prog.schedule,prog.days.map(function(d){return [d.wd,d.ex.map(function(e){return [e.name,e.sets,e.rest];})];}),p.goal,p.goals2,p.level,p.days,p.mins,p.wd,p.focus,p.limits,p.health,p.conds,p.sleep,p.stress,p.cardio,gear,p.bar,S.kit,S.skip,S.favs,!!fresh]);
   if(MEMO.k===k)return MEMO.v;
-  var v=work(prog,p,gear);MEMO={k:k,v:v};return v;}
-function work(prog,p,gear){
+  var v=work(prog,p,gear,fresh);MEMO={k:k,v:v};return v;}
+function work(prog,p,gear,fresh){
   var now=measure(prog,p);if(!now.low.length)return null;
   var has=function(e){return !gear||!gear.length||gear.indexOf(e)>=0;},mins=num(p.mins)||60,days=num(p.days)||3,out=[];
-  var add=function(c){var x=tryOut(prog,p,gear,c);
+  var add=function(c){var x=tryOut(prog,p,gear,fresh?Object.assign({fresh:1},c):c);
     if(!x||!better(x.r,now))return null;
-    var o={id:[c.build?"new":"",c.focus?"focus":"",c.mins?"m"+c.mins:"",c.days?"d"+c.days:"",c.kit||"",c.gym?"gym":""].filter(Boolean).join("+")||"again",change:c,low:x.r.low,all:!x.r.low.length,r:x.r,cost:cost(c),
-      gain:now.low.map(function(m){return {m:m,a:now.by[m]||0,b:x.r.by[m]||0};}),prog:x.prog,how:x.how,p:x.p,gear:x.gear};
+    var o={id:[c.home?"home":"",c.build?"new":"",c.focus?"focus":"",c.mins?"m"+c.mins:"",c.days?"d"+c.days:"",c.kit||"",c.gym?"gym":""].filter(Boolean).join("+")||"again",change:c,low:x.r.low,all:!x.r.low.length,r:x.r,cost:cost(c),
+      gain:now.low.map(function(m){return {m:m,a:now.by[m]||0,b:x.r.by[m]||0};}),prog:x.prog,how:x.how,p:x.p,gear:x.gear,kit:x.kit};
     out.push(o);return o;};
   /* No more days than the book asks of this much experience (acute-variables). */
   var fr=frequency(levelOf(p)),pw=fr&&fr.per||{},top=pw.max!=null?pw.max:Math.max(num(pw.totalBody),num(pw.split))||6;
@@ -103,18 +114,37 @@ function work(prog,p,gear){
     for(var i=0;i<cs.length;i++){var o=add(cs[i]);if(!o)continue;
       if(!best||o.all||better(o.r,best.r))best=o;if(o.all)break;}
     out.length=at;if(best)out.push(best);return best;};
-  var timeC=MINS.filter(function(m){return m>mins;}).map(function(m){return {mins:m,more:m-mins};}),
-      dayC=ownWeek(prog)?[2,3,4,5,6].filter(function(d){return d>days&&d<=top;}).map(function(d){return {days:d,moreD:d-days};}):[],
-      kitC=KITS.filter(function(e){return !has(e);}).map(function(e){return {kit:e};});
-  var again=add({}),focus=ownWeek(prog)?add({focus:now.low.slice()}):null;
+  var kitC=KITS.filter(function(e){return !has(e);}).map(function(e){return {kit:e};}),
+      isAll=function(o){return !!(o&&o.all);};
+  /* 1. What costs no time: the same week laid out again, the short muscles first, and with no weights at all
+     what is in every home (once it is known whether there is a bar: engine/plancheck.js "bar"). */
+  var again=add({}),focus=ownWeek(prog)?add({focus:now.low.slice()}):null,home=null,
+    canHome=!!(p.bar&&gear&&gear.length&&!gear.some(function(g){return /^(Dumbbell|Barbell|Cable|Machine)$/.test(g);})&&(S.kit||[]).indexOf("bags")<0);
   if(again&&focus&&!better(focus.r,again.r))out.splice(out.indexOf(focus),1);
+  if(canHome){
+    home=add({home:1});if(home&&!homeSays(home).ex.length){out.pop();home=null;}}
   /* A program of their own that what they have cannot fill: a week built for it, beside theirs. */
   if(!ownWeek(prog)&&gear&&gear.length)add({build:1});
-  firstOf(timeC);firstOf(dayC);
-  if(!out.some(function(o){return o.all;})){
-    var two=[];timeC.slice(0,2).forEach(function(a){dayC.slice(0,1).forEach(function(b){two.push(Object.assign({},a,b));});});
-    var single=out.slice(),b2=firstOf(two);
-    if(b2&&single.some(function(o){return !better(b2.r,o.r);}))out.pop();}
+  /* 2. Only when that is not enough, time: the fewest minutes more that do it, or the fewest days, and both
+     together when neither does alone. Each is tried on top of what the house gives (4.64, owner 27 Dec:
+     "combine multiple situations together and build new solutions"). */
+  if(!out.some(isAll)){
+    var pre=canHome?{home:1}:{},steps=[];for(var m=5;m<=MORE&&mins+m<=MOST;m+=5)steps.push(m);
+    var keep=function(o){out.length=0;return o;},free=out.slice(),found=[];
+    /* The smallest step that covers it all; where none does, the longest is what can be done. */
+    var least=function(c){
+      var hi=steps.length-1,top=hi<0?null:keep(add(Object.assign({},pre,c,{mins:mins+steps[hi],more:steps[hi]})));
+      if(!isAll(top))return top;
+      for(var lo=0;lo<hi;){var mid=(lo+hi)>>1,o=keep(add(Object.assign({},pre,c,{mins:mins+steps[mid],more:steps[mid]})));if(isAll(o)){hi=mid;top=o;}else lo=mid+1;}
+      return top;};
+    var dayOf=function(k){return {days:days+k,moreD:k};},canDay=function(k){return ownWeek(prog)&&days+k<=Math.min(top,6);};
+    out.length=0;
+    var byTime=least({}),byDay=null;
+    for(var k=1;k<=DAYS&&!isAll(byDay)&&canDay(k);k++){var od=keep(add(Object.assign({},pre,dayOf(k))));if(od&&(!byDay||better(od.r,byDay.r)))byDay=od;}
+    if(byTime)found.push(byTime);if(byDay)found.push(byDay);
+    if(!found.some(isAll))for(k=1;k<=DAYS&&canDay(k);k++){var both=least(dayOf(k));if(both&&found.every(function(o){return better(both.r,o.r);})){found.push(both);if(both.all)break;}}
+    /* Asked for minutes that change nothing the house had not done already: not offered. */
+    out=free.concat(found.filter(function(o){return (!o.change.home||homeSays(o).ex.length)&&(!home||better(o.r,home.r));}));}
   out.sort(function(a,b){return (b.all?1:0)-(a.all?1:0)||(a.all?a.cost-b.cost:a.low.length-b.low.length||a.r.gap-b.r.gap||a.cost-b.cost);});
   /* Where something covers it all, only what does is offered. */
   if(out.length&&out[0].all)out=out.filter(function(o){return o.all;});
@@ -123,7 +153,7 @@ function work(prog,p,gear){
   if(!out.length&&kitC.length){kit=firstOf(kitC);out.length=0;
     if(!(kit&&kit.all)&&!(has("Machine")&&has("Barbell")&&has("Cable"))){var g=add({gym:1});out.length=0;if(g&&(!kit||better(g.r,kit.r)))kit=g;}}
   var asks=function(o){return o.change.mins||o.change.days;},free=out.filter(function(o){return !asks(o);});
-  return {low:now.low,now:now,kit:kit,cause:!out.length?(kit?"kit":"none"):free.some(function(o){return o.all;})?"arrange":out.some(asks)?"time":"closer",
+  return {low:now.low,now:now,kit:kit,cause:!out.length?(kit?"kit":"none"):out[0].change.home?"home":free.some(function(o){return o.all;})?"arrange":out.some(asks)?"time":"closer",
     options:out.slice(0,3)};}
 
 /* ---- in words ------------------------------------------------------------------------- */
@@ -135,28 +165,51 @@ function optionSays(o){
   if(c.focus)l.push(t("Same days and time, short muscles first"));
   if(c.mins)l.push(fill(t("{n}-minute sessions"),{n:c.mins}));
   if(c.days)l.push(fill(t("Train {n} days a week"),{n:c.days}));
+  if(c.home)l.push(t("Use two bags or jugs you can fill"));
   if(c.build)l.push(t("A new week for what you have"));
   return l.length?l.join(" + "):t("Rearrange the week you have");}
 function optionGives(o){
   return (o.all?t("Every muscle covered"):t("Closer"))+": "+o.gain.filter(function(g){return g.b>g.a;}).slice(0,3).map(function(g){return tm(g.m).trim()+" "+fill(t("{a} → {b}"),{a:g.a,b:g.b});}).join(S.prefs&&S.prefs.lang==="ar"?"، ":", ");}
+/* What bags or jugs would do here, for this person (4.63, owner 27 Dec: "only the right words in the
+   right situation, not like a template"): the muscles that gain, what they get now, and the very
+   exercises the new week has for them. Nothing to name is nothing to offer (work). */
+function homeSays(o){
+  o=o.options?o.options[0]:o;
+  var ar=S.prefs&&S.prefs.lang==="ar",and=function(l){return l.length<2?l.join(""):l.slice(0,-1).join(ar?"، ":", ")+t(" and ")+l[l.length-1];},
+    of={},ex=[];
+  o.prog.days.forEach(function(d){d.ex.forEach(function(e){var m=muscleOf(e.name);if(/bags/.test(needsOf(e.name,exRec(e.name))||"")){of[m]=1;if(ex.indexOf(e.name)<0)ex.push(e.name);}});});
+  /* A muscle that gains only because the week was laid out again is not the bags' doing. */
+  var g=o.gain.filter(function(x){return x.b>x.a&&of[x.m];}).sort(function(a,b){return (b.b-b.a)-(a.b-a.a);}).slice(0,2),ms=g.map(function(x){return x.m;}),
+    m=and(ms.map(function(x){var n=tm(x).trim();return ar?n:n.toLowerCase();}));
+  ex=ex.filter(function(n){return ms.indexOf(muscleOf(n))>=0;});
+  /* One for each muscle first, then a second. */
+  ex.sort(function(a,b){var f=function(n){return ex.filter(function(x){return muscleOf(x)===muscleOf(n);}).indexOf(n);};return f(a)-f(b)||ms.indexOf(muscleOf(a))-ms.indexOf(muscleOf(b));});
+  var none=g.length&&g.every(function(x){return !x.a;}),names=and(ex.slice(0,2).map(exName));
+  return {ex:ex,title:fill(t(none?"A way to train your {m} at home":"More for your {m}, at home"),{m:m}),
+    why:(none?fill(t("Nothing you have trains your {m} yet."),{m:m}):g.length===1?fill(t("Your {m}: {n} sets a week, under your range."),{m:m,n:g[0].a}):fill(t("Your {m} are under your range."),{m:m}))
+      +" "+fill(t("Two bags or water jugs, filled, are enough for {x}."),{x:names})
+      /* With minutes or a day on top, what those are for. */
+      +(o.change.mins&&o.change.days?" "+fill(t(o.change.moreD===1?"The rest needs {n}-minute sessions and one more day.":"The rest needs {n}-minute sessions and two more days."),{n:o.change.mins})
+        :o.change.mins?" "+fill(t("The rest needs {d} minutes more a session."),{d:o.change.more}):o.change.days?" "+t(o.change.moreD===1?"The rest needs one more day.":"The rest needs two more days."):"")};}
 /* Why, in one line, from what was tried. */
 function causeSays(sol,p){
   if(sol.cause==="kit")return t("That is as far as your equipment goes.")+(sol.kit?" "+fill(t("If you ever get {k}, turn it on in My equipment and I'll build it in."),{k:t(sol.kit.change.gym?"a gym":KITSAY[sol.kit.change.kit])}):"");
   if(sol.cause==="time")return fill(t("{d} days of {n} minutes can't hold it all."),{d:num(p.days)||3,n:num(p.mins)||60});
   if(sol.cause==="arrange")return t("Your days and equipment can cover it, arranged differently.");
+  if(sol.cause==="home")return homeSays(sol).why;
   if(sol.cause==="closer")return t("Arranged differently, your week gets closer.");
   return t("This is as far as your time and equipment go.");}
 
 /* The change made: the answers, and the very week that was counted. */
-function install(prog,how,p,gear){
-  S.profile=p;S.gear=gear;
+function install(prog,how,p,gear,kit){
+  S.profile=p;S.gear=gear;if(kit)S.kit=kit;
   prog.meta=Object.assign({},prog.meta,{setup:setupOf(p,gear)});
   if(how==="build"){addProgram(prog,true);rebase("train",true);S.plannedWeekly=(LEVELS[statusOf(p)]).weekly;}
   else{var cur=split();cur.days=prog.days;cur.meta=prog.meta;rebase("train");}}
 function applySolution(id){
   var sol=solve(split(),S.profile||{},S.gear),o=sol&&(sol.options.filter(function(x){return x.id===id;})[0]||(!id&&sol.options[0]));
   if(!o)return null;
-  targetsFollow(function(){install(copy(o.prog),o.how,copy(o.p),o.gear?o.gear.slice():null);});
+  targetsFollow(function(){install(copy(o.prog),o.how,copy(o.p),o.gear?o.gear.slice():null,o.kit);});
   rebase("food");
   MEMO={k:null,v:null};return o;}
 
@@ -172,6 +225,8 @@ function misfits(prog,p,gear){
 function newKit(was,gear,bar){
   if(!was||!was.gear)return [];
   if(!gear||!gear.length)return ["gym"];
+  /* By the item, where the week was built for a list too: only what a week can be built with. */
+  if(was.kit&&S.kit)return S.kit.filter(function(x){return BUILDS.test(x)&&was.kit.indexOf(x)<0;});
   return gear.filter(function(g){return was.gear.indexOf(g)<0&&g!=="Bodyweight";}).concat(was.bar==="no"&&bar==="yes"?["bar"]:[]);}
 /* The week put away when the equipment went (adaptWeek), when all of it can be done again. */
 function weekBack(prog,p){
@@ -221,7 +276,7 @@ function patchy(prog,r){var all=prog.days.reduce(function(a,d){return a+d.ex.fil
 /* The same, asked before anything is changed: does it call for a week of its own? */
 var BIG={k:null,v:false};
 function bigSwap(prog,ch){
-  var k=JSON.stringify([prog.id,prog.days.map(function(d){return d.ex.map(function(e){return e.name;});}),ch.out,S.gear,(S.profile||{}).bar]);
+  var k=JSON.stringify([prog.id,prog.days.map(function(d){return d.ex.map(function(e){return e.name;});}),ch.out,S.gear,S.kit,(S.profile||{}).bar]);
   if(BIG.k!==k){var c=copy(prog);BIG={k:k,v:patchy(prog,swapIn(c,S.profile||{},ch.out))};}
   return BIG.v;}
 /* The week for how things are now. Only exercises that no longer fit: each swapped for its
@@ -259,4 +314,4 @@ function targetsFollow(fn){
 /* Before an answer the week was built on is changed outside the assessment: a week the coach
    built before it kept this record gets it now, so the change can be seen. */
 function noteSetup(){var pr=split();if(ownWeek(pr)&&!(pr.meta&&pr.meta.setup))pr.meta=Object.assign({},pr.meta,{setup:setupOf(S.profile||{},S.gear)});}
-export {noteSetup, setDays, targetsFollow, adaptWeek, applySolution, causeSays, measure, misfits, bigSwap, optionGives, optionSays, setupChange, solve, tryOut};
+export {noteSetup, setDays, targetsFollow, adaptWeek, applySolution, causeSays, measure, misfits, bigSwap, homeSays, optionGives, optionSays, setupChange, solve, tryOut};

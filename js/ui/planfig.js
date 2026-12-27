@@ -56,7 +56,7 @@ function covSays(c,sp){
   if(c.state==="fix")return [t("There's room for more"),t("{m}: light for your goal.").replace("{m}",who)];
   /* Why is what was tried, not a guess (engine/solve.js, 3.80). */
   if(c.state==="full"){var sol=solve(sp,S.profile||{},S.gear),none=!sol||!sol.options.length;
-    return [t(none?"As far as it goes":"Some muscles come up short"),t("{m}: light for your goal.").replace("{m}",who)+" "+causeSays(sol||{cause:"none"},S.profile||{})];}
+    return [t(none?"As far as it goes":"Some muscles come up short"),(sol&&sol.cause==="home"?"":t("{m}: light for your goal.").replace("{m}",who)+" ")+causeSays(sol||{cause:"none"},S.profile||{})];}
   if(c.state==="light")return [t("Kept light on purpose"),t("Stress or short sleep: the plan asks for less until that eases.")];
   return [t("What your week trains"),""];}
 function covCard(sp,o){

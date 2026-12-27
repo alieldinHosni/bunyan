@@ -22,7 +22,7 @@
    @property {?Active}  active         the workout under way, or null
    @property {BodyEntry[]} body        weigh-ins and measurements, oldest first
    @property {Object<string,DayRec>} days  the food and recovery log by date ("YYYY-MM-DD")
-   @property {?string[]} gear          equipment owned; null means a full gym (a bar to hang from: profile.bar "yes" | "no", absent when not asked)
+   @property {?string[]} gear          equipment owned; null means a full gym (kit: the exact items, js/data/gearart.js, when chosen; a bar to hang from: profile.bar "yes" | "no", absent when not asked)
    @property {string[]} favs           starred exercise names
    @property {string[]} skip           exercise names never suggested
    @property {Food[]}   myFoods        foods the person added (ph: their photo of it, a JPEG data URL)
@@ -225,6 +225,9 @@ function normalize(o){
   if(o.keepOwn!=null)o.keepOwn=Array.isArray(o.keepOwn)?o.keepOwn.filter(function(x){return typeof x==="string";}).slice(-200):[];
   /* The questions marked Not what I asked: {q, id, at, lang}, 200 at most. */
   if(o.missed!=null)o.missed=Array.isArray(o.missed)?o.missed.filter(function(x){return x&&typeof x==="object"&&typeof x.q==="string";}).slice(-200):[];
+  /* Exactly what they have (js/data/gearart.js), absent until chosen from the list. */
+  if(o.kit!=null)o.kit=Array.isArray(o.kit)?o.kit.filter(function(x,i,a){return typeof x==="string"&&a.indexOf(x)===i;}).slice(0,80):undefined;
+  if(o.kit==null)delete o.kit;
   /* Travel mode: the kit at hand, until a date (js/ui/actions.js startDay). */
   if(o.travel!=null&&!(o.travel&&Array.isArray(o.travel.gear)&&/^\d{4}-\d\d-\d\d$/.test(String(o.travel.until))))delete o.travel;
   /* Where the training block began (js/engine/blocks.js): a date, or nothing. */

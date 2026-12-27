@@ -1390,19 +1390,19 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   const rows=await page.$$eval(C+" .solv-r",a=>a.map(b=>[b.dataset.opt,!!b.querySelector(".asrec")]));
   if(!rows.length||rows.some(r=>!/^[md]\d/.test(r[0]))||rows.filter(r=>r[1]).length!==1||!rows[0][1])throw new Error("rows: "+JSON.stringify(rows));
   await page.tap(C+" .solv-r");await pause(page,500);
-  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.profile.mins,X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[60,[],false],"done: the minutes are kept, every muscle covered, no card");
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.profile.mins,X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[55,[],false],"done: the fewest minutes that do it, every muscle covered, no card");
   await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
   eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.profile.mins,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[45,true],"undone: as it was");
-  /* Only equipment would add more (4.62, owner 27 Dec): no card and no alert, one line on the page. */
+  /* No weights: not a shop but what is in the house (4.63, owner 27 Dec). */
   await setup(["Bodyweight","Band"],4,60);await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.profile.bar="yes";(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
-  await coach(page,"train","program");
-  eq(await page.evaluate(()=>[!!document.querySelector(".covalert"),/turn it on in My equipment/.test((document.querySelector(".bcov")||{}).textContent||"")]),[false,true],"said once, quietly, where the week is");
+  await coach(page,"train","program");await page.tap(".covalert");await pause(page,600);
+  eq(await page.$$eval(C+" .solv-r",a=>a[0].dataset.opt),"home");
   /* Equipment changed in Settings: one off leaves the rest on, and the coach sees it. */
   await setup(null,4,60);
   await page.evaluate(async()=>{delete (await import("/js/state.js")).S.profile.bar;(await import("/js/ui/actions.js")).openSheet("gear");});await pause(page,400);
-  for(const g of ["Barbell","Machine","Cable"]){await page.tap('#sheet [data-gear="'+g+'"]');await pause(page,150);}
-  eq((await ev(page,"S.gear")).slice().sort(),["Band","Bodyweight","Dumbbell","Kettlebell","Other"],"the others stay");
-  await page.tap("#sheet [data-hangbar]");await pause(page,150);eq(await ev(page,"S.profile.bar"),"yes","a bar, said with the rest");
+  await page.tap('#sheet [data-kitset="none"]');await pause(page,200);
+  for(const g of ["db","band","bar"]){await page.tap('#sheet [data-kit="'+g+'"]');await pause(page,150);}
+  eq([(await ev(page,"S.gear")).slice().sort(),await ev(page,"S.profile.bar")],[["Band","Bodyweight","Dumbbell"],"yes"],"the kinds follow the list, the bar said with the rest");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});
   await coach(page,"train","program");await page.tap('.covalert[data-pcopen="setup"]');await pause(page,600);
   await page.tap('[data-pcfix="setup"]');await pause(page,500);
@@ -1410,7 +1410,7 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   /* The assessment's plan: the same tried fixes, taken into the answers. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{gear:"gym",gearx:null,days:3,mins:45,level:"some",goal:"lose"});V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});await pause(page,700);
   await page.tap('#app [data-asopt]');await pause(page,500);
-  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.mins,document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[60,0],"taken in, and nothing left short");
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.mins>45&&V.asd.mins<=60,document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[true,0],"taken in, and nothing left short");
   /* The question's title is plain words, not the search field's pill. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("week");(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq(await page.evaluate(()=>{const q=document.querySelector("#app .as-q"),s=getComputedStyle(q),r=q.getBoundingClientRect(),n=q.nextElementSibling.getBoundingClientRect();return [s.position,s.borderTopWidth,r.bottom<=n.top];}),["static","0px",true],"its own room above the answers");
@@ -1423,7 +1423,7 @@ await test("No equipment (4.62, owner 27 Dec): one question, a bar or not; one t
   eq(await page.$$eval('[data-k="pc:bar"] [data-opt]',a=>a.map(b=>b.dataset.opt)),["yes","no"]);
   await page.tap('[data-k="pc:bar"] [data-opt="no"]');await pause(page,700);
   const now=await week();
-  eq([now[0].every(n=>n>=3),now[1],!!(await page.$('[data-k="pc:bar"],[data-k="pc:setup"],[data-k="pc:vol-fit"]'))],[true,0,false],"a week for it, nothing more asked: "+now[0]);
+  eq([now[0].every(n=>n>=3),now[1],!!(await page.$('[data-k="pc:bar"],[data-k="pc:setup"]')),await page.$eval('[data-pcfix="vol-fit"]',e=>e.dataset.opt)],[true,0,false,"home"],"a week for it, and a way to train what it leaves out: "+now[0]);
   await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
   eq((await week())[2],was[2],"undone");
   await page.tap('[data-k="pc:bar"] [data-opt="no"]');await pause(page,600);
@@ -1437,6 +1437,45 @@ await test("No equipment (4.62, owner 27 Dec): one question, a bar or not; one t
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();V.asd.gear="bw";V.asd.gearx=null;V.asd.step=A.STEPS.indexOf("bar");(await import("/js/ui/render.js")).render();});await pause(page,500);
   await page.tap('#app [data-as="bar|no"]');await pause(page,500);
   eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");return [A.profileOf(V.asd).bar,A.STEPS[V.asd.step]!=="bar"];}),["no",true],"the assessment asks it too, and moves on");
+});
+await test("An exercise's history (4.63, owner 27 Dec: simpler): the date and each set in words, warm-ups and codes left out; Arabic too",async page=>{
+  const go=async l=>{await page.evaluate(async l=>{const S=(await import("/js/state.js")).S;S.prefs.lang=l;S.sessions=[{id:"a",date:"2026-10-04",name:"Push",entries:[{name:"Incline Dumbbell Press",sets:[{w:14,r:12,wu:1},{w:30,r:12},{w:30,r:12},{w:30,r:12},{w:30,r:1,rpe:8}]}]}];(await import("/js/ui/actions.js")).openSheet("exhist",{name:"Incline Dumbbell Press"});},l);await pause(page,900);
+    return page.$$eval("#sheet .hs-r li",a=>a.map(x=>x.innerText.replace(/\s+/g," ").trim()));};
+  eq(await go("en"),["30 kg 12 reps 3 sets","30 kg 1 rep"]);
+  const ar=await go("ar");if(ar.length!==2||/[A-Za-z@]/.test(ar.join()))throw new Error("ar: "+ar);
+});
+await test("Advice taken is not advice turned down (4.64, owner 27 Dec): a yes leaves nothing under Your coach but what was changed; a no is named there, and can be brought back",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,F=await import("/js/engine/formulas.js");S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.coachDismiss={};S.gear=null;Object.assign(S.profile,{goal:"gain",level:"some",days:4,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8,weight:80,age:30,height:178,sex:"m",activity:1.4});S.body=[{date:(await import("/js/util.js")).today(),weight:80}];
+    (await import("/js/engine/plan.js")).buildPlan();const m=F.macroTargets();Object.assign(S.goals,{kcal:m.kcal-600,p:m.p,c:m.c,f:m.f});(await import("/js/engine/drift.js")).rebase("food");st.saveDB();});
+  await coach(page,"coach");await pause(page,600);
+  await page.tap('[data-pckeep="kcal-down"]');await pause(page,600);
+  const row=await page.$eval("#app .pcagain",e=>e.innerText.replace(/\s+/g," "));if(!/Advice you turned down/.test(row)||!/calories/i.test(row))throw new Error(row);
+  await page.tap("[data-pcreset]");await pause(page,600);
+  await page.tap('[data-pcfix="kcal-down"]');await pause(page,700);
+  eq([!!(await page.$("#app .pcagain")),/kcal now/.test(await page.$eval(".toast",e=>e.innerText)),!/The rest is kept/.test(await page.$eval(".toast",e=>e.innerText))],[false,true,true]);
+});
+await test("Closing a sheet (4.63, owner 27 Dec, iPhone): the page that slides away is the one that was open, its pictures the same ones, not copies drawn again; scrolled where it was; then gone",async page=>{
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.anim=true;(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});await pause(page,900);
+  const r=await page.evaluate(async()=>{const b=document.querySelector("#sheet .sheetbox"),im=[...document.querySelectorAll("#sheet img")];b.scrollTop=60;const at=b.scrollTop;
+    document.querySelector("#sheet .x").click();await new Promise(requestAnimationFrame);const g=document.querySelector(".sheetghost");
+    const o=[im.length>0,!!g&&im.every(i=>g.contains(i)),g&&g.querySelector(".sheetbox").scrollTop===at,!document.querySelector("#sheet .sheet")];await new Promise(r=>setTimeout(r,600));return o.concat(!document.querySelector(".sheetghost"));});
+  eq(r,[true,true,true,true,true]);
+});
+await test("Equipment library (4.63, owner 27 Dec): My equipment is searched and picked from, exactly what is chosen is what the plan uses; no weights at home, and the coach offers bags or jugs; the assessment picks from the same list",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=["Bodyweight"];delete S.kit;Object.assign(S.profile,{goal:"gain",level:"some",days:4,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8,bar:"no"});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
+  await coach(page,"coach");await pause(page,700);
+  eq(await page.$eval('[data-pcfix="vol-fit"]',e=>e.dataset.opt),"home","a way at home, not a shop");
+  await page.tap('[data-pcfix="vol-fit"]');await pause(page,600);
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),V=await import("/js/engine/volume.js");return [s.S.kit,s.S.gear,(V.weeklySets(s.split()).Biceps||0)>=7,!!document.querySelector('[data-pcfix="vol-fit"]')];}),[["bags"],["Bodyweight"],true,false],"biceps trained, card gone");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("gear");});await pause(page,600);
+  eq(await page.$$eval("#sheet .kit-t.a",a=>a.map(b=>b.dataset.kit)),["bags"]);
+  await page.fill("#kitq","pull up");await pause(page,200);
+  const hits=await page.$$eval("#sheet [data-kit]",a=>a.map(b=>b.dataset.kit));if(!hits.includes("bar")||hits.length>4)throw new Error("search: "+hits);
+  await page.tap('#sheet [data-kit="bar"]');await pause(page,250);
+  await page.fill("#kitq","");await pause(page,200);await page.tap('#sheet [data-kit="db"]');await pause(page,250);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,P=await import("/js/engine/plan.js");return [S.kit.slice().sort(),S.gear,S.profile.bar,P.usable("Dumbbell Bench Press",S.gear),P.usable("Dumbbell Floor Press",S.gear),P.usable("Chin-Up",S.gear)];}),[["bags","bar","db"],["Bodyweight","Dumbbell"],"yes",false,true,true],"no bench, no bench press");
+  await page.tap('#sheet [data-kitset="full"]');await pause(page,250);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.kit===undefined,S.gear];}),[true,null],"a full gym is everything");
 });
 await test("The road to the goal weight (3.81, owner 22 Dec): one date on Coach and Body; behind, the coach offers steps with the date each gives, one tap moves the target and Undo puts it back; kept, the later date is the plan; reached, it offers to hold; never a road under the healthy range",async page=>{
   const setup=(slope,goalW,eat)=>page.evaluate(async a=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),Sc=await import("/js/engine/schedule.js"),V=(await import("/js/ui/view.js")).V;
@@ -5978,12 +6017,12 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   eq(await page.$$eval('#app [data-as^="gear|"]',a=>a.map(e=>e.dataset.as.split("|")[1])),["gym","home","bw","custom"],"three places, and something else");
   await page.tap('#app [data-as="gear|custom"]');await pause(page,700);
   eq(await asAt(page),"gearx","something else: what you have");
-  await page.tap('#app [data-asm="gearx|Barbell"]');await pause(page,250);
-  await page.tap('#app [data-asm="gearx|Dumbbell"]');await pause(page,250);
-  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");return [V.asd.gear,A.gearOf(V.asd)];}),["custom",["Barbell","Dumbbell","Bodyweight"]],"a barbell and dumbbells, and the body");
+  await page.tap('#app [data-kit="bb"]');await pause(page,250);
+  await page.tap('#app [data-kit="db"]');await pause(page,250);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");return [V.asd.gear,A.gearOf(V.asd)];}),["custom",["Bodyweight","Dumbbell","Barbell"]],"a barbell and dumbbells, and the body");
   await page.tap('#app [data-asback]');await pause(page,400);
   await page.tap('#app [data-as="gear|gym"]');await pause(page,700);
-  eq(await ev(page,"[V.asd.gear,V.asd.gearx]"),["gym",null],"a gym");
+  eq(await ev(page,"[V.asd.gear,V.asd.kit]"),["gym",null],"a gym");
   eq(await asAt(page),"focus","and what you have is not asked");
   /* The week built for forearms and inner thighs holds work for both. */
   const wk=await page.evaluate(async()=>{const st=await import("/js/state.js"),Pl=await import("/js/engine/plan.js"),X=await import("/js/data/exercises.js");
@@ -8705,9 +8744,10 @@ await test("Assessment, one question a screen (3.45, owner 21 Dec: it read like 
   eq(await page.$$eval('#app .as-nav [data-asback]',a=>a.length),0,"no Back at the foot");
   await page.tap('#app .dhead [data-asback]');await pause(page,500);
   eq(await asAt(page),"goal2","the arrow: the question before");
-  /* Nothing to scroll on any screen at this phone's size. */
+  /* Nothing to scroll on any screen at this phone's size; the lists that are searched (foods, and since 4.63
+     the equipment library) are long on purpose. */
   const tall=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),R=await import("/js/ui/render.js");const out=[];
-    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="avoid"||st==="health"||st==="limits")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
+    for(const st of A.STEPS){if(st==="intro"||st==="result"||st==="focus"||st==="likes"||st==="avoid"||st==="health"||st==="limits"||st==="gearx")continue;V.asd.step=A.STEPS.indexOf(st);V.asd.gx=true;R.render();await new Promise(r=>setTimeout(r,60));
       const nav=document.querySelector("#app .as-nav");const last=document.querySelector("#app .as").lastElementChild;
       if(last&&last.getBoundingClientRect().bottom+window.scrollY>innerHeight-(nav?nav.offsetHeight:0)+4)out.push(st);}
     return out;});

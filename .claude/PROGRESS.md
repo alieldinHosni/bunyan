@@ -1,3 +1,27 @@
+# BUNYAN 4.64 — the coach solves several problems at once, and never warns about its own number — 27 December 2026
+
+Owner: train the coach on more situations, combined, by a method; and a screenshot: "A big deficit under a heavy week, Use 1,970 kcal" right after saying there is a bar.
+- **The method** (engine/solve.js work): first what costs no time (lay the week out again, the short muscles first, two bags from the house); only then time: the fewest minutes more, by steps of
+  five, or the fewest days, tried on top of what the house gives; both together when neither does alone. Never more than 30 minutes or 2 days more: someone with 20 minutes was told to find 60.
+  Over 1,008 combinations of kit, sore spots, minutes, days, age and stress: not wholly solved 212 → 96 (nearly all 20-minute sessions), nothing offered 11 → 0.
+- **The deficit card was the coach arguing with itself**: its fat-loss target is 500 under, which is over a fifth for someone who burns under 2,500; the card's limit was a fifth, and its button set
+  the figure in place. Now only when what they eat is under what the coach would set, in words with both figures. And no card whose button would set the targets already in place is shown.
+- "What the coach changed" says what was changed, not the title of the card.
+- **Advice taken is not advice turned down**: when the card was still true after a yes, it was filed under "Advice you set aside". Now S.pcTook, not counted; the row names what was turned down.
+- The assessment offers only what the plan it builds will really give. sw.js: the old release is put away from the first request, not only an opening.
+- Next: the 20-minute week (hold what there is, honestly), then the same method for food, sleep, travel and pain.
+
+# BUNYAN 4.63 — the equipment library, and a way round having none — 27 December 2026
+
+Owner: a searchable library of equipment instead of another assessment; "does that mean there are no alternatives or workarounds? This is the problem Bunyan should solve".
+- **My equipment is a library**: 58 items, searched by any name in English or Arabic, or picked by group; the assessment's "Something else" is the same list. S.kit holds the items, S.gear
+  (the broad kinds) and profile.bar follow it. What each of the 953 exercises needs is tools/kit/needs.tsv, judged line by line by a second model and spot-checked, built into exercises.json "k".
+- **Bags or jugs to fill** stand in for dumbbells in 29 exercises (arms down: rows, curls, squats, lunges, light raises; nothing overhead or above the face). With no weights the coach offers it first:
+  no kit and no bar went from 0 biceps sets a week to 8-12.
+- **Closing a page no longer flashes its pictures** (iPhone): the sheet itself slides away, not a copy whose pictures are decoded again. Not seen on a phone here.
+- **An exercise's history** is the date and each set in words ("30 kg 12 reps"); totals, effort codes and the estimated max are gone from it (Progress has the last).
+- Next (owner): the coach as a problem solver that combines several situations; after the exercise photographs, ChatGPT redraws all the app's drawings, the equipment first.
+
 # BUNYAN 4.62 — a week for what you have — 27 December 2026
 
 Owner, with no equipment: "I always get this notification … some day I might train in a gym or add equipment, but at the moment there is none, so what should the smart coach do?"
