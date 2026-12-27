@@ -127,7 +127,7 @@ function aSwap(a,q){
   /* One item of a planned meal: three foods that fit its place, each a tap away from
      going into the plan instead (js/ui/agent.js swapPick, with a confirmation). */
   var pi=null,no=FOODNO.test(fold(q||""));try{pi=planItemNamed(q);}catch(e){pi=null;}
-  if(pi){var pf=foodOf(pi.it),sw=pf?insteadHere(pi):[];if(no&&pf)sw=notSame(sw,pf);
+  if(pi){var pf=foodOf(pi.it),sw=pf?insteadHere(pi):[];if(no&&pf)sw=notSame(sw,pf);sw=sw.slice(0,3);
     if(pf&&sw.length<3){var more=swapsFor(pf,num(pi.it.kcal));if(no)more=notSame(more,pf);sw=sw.concat(more.filter(function(x){return !sw.some(function(y){return y.f.id===x.f.id;});})).slice(0,3);}
     if(sw.length){a.ag=swapPick(pi.m.id,pi.i,pi.it,itemName(pi.it),sw.map(function(x){
       return {v:x.f.id+"|"+x.g,l:foodName(x.f)+" "+fill(t("{n} g"),{n:x.g}),

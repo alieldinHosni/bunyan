@@ -5115,7 +5115,7 @@ await test("Coach tailors: exercises for a muscle fit the kit, the sore spots an
     return P.doseFor("Dumbbell Bench Press");});
   eq([d.sets>=4&&d.sets<=6,d.lo,d.hi],[true,6,10],"strength: 4–6 sets of 6–10");
 },{prefs:{lang:"en"}});
-await test("Coach swaps one planned food, spelt as typed: three like-for-like choices, a tap and a yes put it in the plan, with Undo",async page=>{
+await test("Coach swaps one planned food, spelt as typed: three like-for-like choices, a tap and a yes put it in today's meal, the plan itself left as it is (4.78), with Undo",async page=>{
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));
     const M=await import("/js/engine/mealplan.js"),S=(await import("/js/state.js")).S;
     const by=w=>N.FOODDB.find(f=>f.n===w);
@@ -5130,11 +5130,12 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   if(!/^Swap Tilapia, Grilled for /.test(c.lead)||!c.ok)throw new Error("confirm: "+c.lead);
   eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","nothing before yes");
   await page.tap('#cpanel [data-agok]');await pause(page,400);
-  const now=await ev(page,"S.mealSlots[1].plan[0].n");
+  const lunch=i=>page.evaluate(async i=>(await import("/js/engine/meals.js")).planFor("Lunch",(await import("/js/util.js")).today())[i].n,i),now=await lunch(0);
+  eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","the plan for every day is not changed");
   if(now==="Tilapia, Grilled"||!first.startsWith(now))throw new Error("swapped to "+now+" / "+first);
-  eq(await ev(page,"S.mealSlots[1].plan[1].n"),"Egyptian Rice, Cooked","the rest of lunch as it was");
+  eq(await lunch(1),"Egyptian Rice, Cooked","the rest of lunch as it was");
   await page.tap('#cpanel [data-agundo]');await pause(page,400);
-  eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","undone");
+  eq(await lunch(0),"Tilapia, Grilled","undone");
 });
 await test("Coach: leaving through an answer's button brings the coach's button straight back to the dock",async page=>{
   await openChat(page);
