@@ -9386,7 +9386,10 @@ await test("Add food has one list of what was eaten (4.71, owner 27 Dec): the mo
   await page.tap(".fadd");await pause(page,700);
   eq(await page.evaluate(()=>[[...document.querySelectorAll("#sheet .srch-body>.aflbl")].map(e=>e.textContent),[...document.querySelectorAll("#sheet .srch-body>.afresults .fs-add")].map(e=>e.dataset.k.slice(3))]),
     [["Eaten before"],["egg","ful","oats","mango","tuna_water"]],"one heading, often then lately, the egg once");
-  eq(await page.$$eval("#sheet [data-foodown]",a=>a.length),0,"no food of their own: no button for them");
+  eq(await page.$$eval("#sheet .fs-ways button",a=>a.length),4,"no food of their own: the same four buttons as every phone");
+  await page.tap("#sheet [data-foodown]");await pause(page,400);
+  eq(await page.$$eval("#sheet .srch-body .fs-start h2",a=>a.map(e=>e.textContent)),["Nothing saved yet"],"and My foods says so");
+  await page.tap("#sheet [data-foodown]");await pause(page,400);
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.myFoods=[1,2,3].map(n=>({id:"my_"+n,n:"Mine "+n,per:100,kcal:200,p:10,c:10,f:5,s:[["1 serving",100]]}));S.freq.my_2=20;(await import("/js/ui/render.js")).render();});await pause(page,400);
   const L=()=>page.evaluate(()=>[...document.querySelectorAll("#sheet .srch-body>.afresults .fs-add")].map(e=>e.dataset.k.slice(3)));
   eq(await L(),["my_2","egg","ful","oats","mango","tuna_water"],"one of theirs eaten often is among them, the others are not");

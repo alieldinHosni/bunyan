@@ -545,8 +545,8 @@ function vSheet(){
         make it in the three dots"). */
      +(!smE||warmShown(sm)?'':listOn(sm)?'<button class="item" data-wkview="focus">'+ici("target")+'<span>'+t("Focus view")+'</span><span class="pill">'+t("One exercise at a time")+'</span></button>'
        :'<button class="item" data-wkview="list">'+ici("list")+'<span>'+t("List view")+'</span><span class="pill">'+t("All on one page")+'</span></button>')
-     /* For the exercise on screen, or open in the list. */
-     +(!smE||warmShown(sm)||!canBusy(smE,false,false)?'':'<button class="item" data-busy="1">'+ici("swap")+'<span>'+t("Machine busy?")+'</span><span class="chev">›</span></button>')
+     /* In the list only: the exercise's own page has the button. */
+     +(!smE||warmShown(sm)||!listOn(sm)||!canBusy(smE,false,false)?'':'<button class="item" data-busy="1">'+ici("swap")+'<span>'+t("Machine busy?")+'</span><span class="chev">›</span></button>')
      +(!smE||warmShown(sm)?'':'<button class="item" data-swap="1">'+ici("swap")+'<span>'+t("Replace this exercise")+'</span><span class="chev">›</span></button>'
        +(!S.prefs.autorest||sm.past||isActivity(smE.name)?'':'<button class="item" data-sheet="rest">'+ici("clock")+'<span>'+t("Rest timer")+'</span><span class="pill"><bdi class="num" dir="ltr">'+esc(restLabel(restOf(smE)))+'</bdi></span></button>')
        +(V.logIdx<sm.entries.length-1&&smE.sets.length<rowsFor(smE)?'<button class="item" data-nextex="1">'+ici("skip")+'<span>'+t("Skip exercise")+'</span><span class="chev">›</span></button>':''))
