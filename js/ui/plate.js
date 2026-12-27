@@ -44,7 +44,7 @@ var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.
 function macros(v,goals,w){
   return '<div class="fs-mac'+(goals?'':' key')+'">'+[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
     var q=m[2]?Math.min(100,Math.round(m[1]/m[2]*100)):0;
-    return '<div class="'+m[0]+'"><b class="num">'+m[1]+'</b><span>'+w[m[0]]+(m[2]?' · <bdi>'+m[2]+' '+w.g+'</bdi>':'')+'</span><i aria-hidden="true">'+(goals?'<u style="width:'+q+'%"></u>':'')+'</i></div>';}).join("")+'</div>';}
+    return '<div class="'+m[0]+'">'+(m[2]?'<p><bdi dir="ltr"><b class="num">'+m[1]+'</b><small class="num">/'+m[2]+'</small></bdi> <small>'+w.g+'</small></p>':'<b class="num">'+m[1]+'</b>')+'<span>'+w[m[0]]+'</span><i aria-hidden="true">'+(goals?'<u style="width:'+q+'%"></u>':'')+'</i></div>';}).join("")+'</div>';}
 /* The page's one main button: its words, and what it does in a ring at the end. */
 function goBtn(attrs,label,icon,cls){
   return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}

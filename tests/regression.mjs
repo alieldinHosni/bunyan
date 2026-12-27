@@ -9379,6 +9379,26 @@ function lowProtein(){
   db.days[iso(0)]={water:2800,meals:{Breakfast:{done:true,items:[it("Bread and jam",900,20,170,15)]},Lunch:{done:true,items:[it("Pasta",1000,30,140,40)]}}};
   for(let i=1;i<=4;i++)db.days[iso(i)]={meals:{Lunch:{items:[it("Rice",2200,70,300,60)]}}};
   return db;}
+await test("The food pages are easy to read and reach (4.82, owner 27 Dec: older people use them now): a meal's button and its undo above the dock, names no smaller than 15 px, a meal says eaten or planned, the glass says so; both languages, 320 too",async page=>{
+  const see=[];
+  for(const lang of ["en","ar"])for(const [w,ht] of [[390,844],[320,640]]){
+    await page.setViewportSize({width:w,height:ht});
+    await page.evaluate(async lang=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+      S.onboarded=true;S.prefs.lang=lang;S.goals.p=155;S.goals.c=288;const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g});
+      S.mealSlots=[{id:"Breakfast",plan:[it("omelette",120),it("baladi_bran",60),it("gebna_areesh",60)]},{id:"Lunch",plan:[it("ful",200)]},{id:"Dinner",plan:[it("ful",200)]}];
+      st.dayRec(U.today()).meals={Breakfast:{done:true,items:[it("omelette",120)]},Snack:{done:true,items:[it("chicken_breast_ck",400),it("rice_egyptian",500)]}};
+      Object.assign(V,{tab:"food",fplan:null,meal:null,pitem:null,assess:false});(await import("/js/ui/render.js")).render();},lang);await pause(page,500);
+    see.push(await page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#app "+s)],fits=e=>e.scrollWidth<=e.clientWidth+1,px=e=>parseFloat(getComputedStyle(e).fontSize);
+      return {small:q(".fs-home :is(.fmt-n,.fs-mac span:not(.num),.fs-wb small)").filter(e=>px(e)<15).length,wrap:q(".fs-home .fs-mac p").filter(e=>e.offsetHeight>40||!fits(e)).length,
+        glass:q(".fwater-add").every(e=>e.textContent.trim().length>1&&fits(e)&&e.offsetHeight>=56),kinds:[!!document.querySelector(".fmt-c.done .fmt-ok"),q(".fmt-c.planned .fmt-k").every(e=>e.textContent.trim().length>2)],wide:document.documentElement.scrollWidth>innerWidth};}));
+    await page.tap('#app .fmt-c.done');await pause(page,500);
+    see.push(await page.evaluate(()=>{const q=s=>document.querySelector("#app "+s),dock=document.querySelector("nav").getBoundingClientRect().top;
+      return {back:!!q("[data-back]"),tick:Math.min(...[...document.querySelectorAll("#app .fs-tick")].map(e=>Math.min(e.offsetWidth,e.offsetHeight)))>=48,
+        reach:innerWidth<390||["[data-logplan]","[data-unmeal]"].every(s=>q(s).getBoundingClientRect().bottom<=dock),wide:document.documentElement.scrollWidth>innerWidth};}));
+    await page.tap("#app [data-back]");await pause(page,400);}
+  const a={small:0,wrap:0,glass:true,kinds:[true,true],wide:false},b={back:true,tick:true,reach:true,wide:false};
+  eq(see,[a,b,a,b,a,b,a,b],"easy to read, easy to reach");
+});
 await test("Add food has one list of what was eaten (4.71, owner 27 Dec): the most often first, then the last ones, none twice; no Recent beside it",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;await new Promise(r=>N.loadFoods(r));
     S.freq={egg:9,ful:7,oats:3};const i=f=>({fid:f,n:f,label:"100 g",kcal:100,p:1,c:1,f:1});st.dayRec(U.today()).meals={Breakfast:{items:[i("mango"),i("egg"),i("tuna_water")]}};

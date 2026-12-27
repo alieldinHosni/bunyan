@@ -3441,7 +3441,7 @@ details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
 .afmeal select{position:absolute;inset:0;opacity:0;width:100%;height:100%;padding:0;font-size:16px}
 .afmeal:focus-within{color:var(--text)}
 
-.aflbl{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+.aflbl{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
   color:var(--dim);margin:20px 0 8px}
 .afq-echo{text-transform:none;font-weight:600;color:var(--text)}
 .afnote{font-size:12px;line-height:1.5;color:var(--dim);margin:10px 0 0}
@@ -7496,7 +7496,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
    Food, a meal, adding food, an amount and the meal plan share these parts. What gives on a
    short screen is the plate (--fs-p). */
 :root{--fs-line:color-mix(in srgb,var(--border) 92%,var(--sub));--fs-well:color-mix(in srgb,var(--border) 45%,var(--bg));--fs-water:var(--accent);
-  --fs-p:clamp(136px,calc(var(--scr) - env(safe-area-inset-top) - 628px),216px)}
+  --fs-p:clamp(136px,calc(var(--scr) - env(safe-area-inset-top) - 652px),216px)}
 [data-theme=light]{--fs-well:color-mix(in srgb,var(--border) 72%,var(--bg))}
 [data-palette=red]{--fs-water:color-mix(in srgb,royalblue 62%,var(--sub))}
 .fs{display:flex;flex-direction:column}
@@ -7507,7 +7507,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-top>:last-child{justify-self:end}
 .fs-top>.fs-top-t:first-child{grid-column:2}
 .fs-top .dhead-t{margin:0;font-size:19px;line-height:24px;font-weight:700;text-align:center;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fs-top-t small{display:block;text-align:center;font-size:13px;color:var(--sub)}
+.fs-top-t small{display:block;text-align:center;font-size:15px;color:var(--sub)}
 #app .fs-top .icobtn{width:var(--hit);height:var(--hit);border:0;background:none;box-shadow:none;color:var(--text)}
 #app .fs-top .icobtn.back{margin-inline-start:-10px}
 #app .fs-top .icobtn:is(.fs-dots,.fs-planb){margin-inline-end:-9px}
@@ -7550,7 +7550,9 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:var(--s3);text-align:center}
 .fs-mac>div{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0 var(--s1)}
 .fs-mac b{font-family:var(--display);font-size:26px;line-height:32px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
-.fs-mac span:not(.num){font-size:13px;line-height:18px;font-weight:500;color:var(--sub)}
+.fs-mac p{margin:0;white-space:nowrap}
+.fs-mac small{font-size:14px;font-weight:500;color:var(--sub)}
+.fs-mac span:not(.num){font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
 .fs-mac i{display:block;width:min(84px,80%);height:4px;margin-top:var(--s2);border-radius:var(--rpill);background:var(--fs-line);overflow:hidden}
 .fs-mac.key i{width:28px;background:var(--mc)}
 .fs-mac u{display:block;height:100%;border-radius:var(--rpill);background:var(--mc);transition:width var(--m-data) var(--e-ios)}
@@ -7566,20 +7568,21 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-home{min-height:calc(var(--scr) - 158px - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px));justify-content:space-between}
 #app .fs-meals.fmt{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--s3) 0;margin:var(--s3) calc(-1 * var(--s3)) 0}
 #app .fs-meals .fmt-c{display:flex;flex-direction:column;align-items:center;gap:0;min-height:0;padding:0;border:0;border-radius:var(--r3);background:none;box-shadow:none;color:var(--text)}
-.fs-mp{display:grid;place-items:center;width:84px;max-width:100%;height:56px}
+.fs-mp{display:grid;place-items:center;width:84px;max-width:100%;height:64px}
 .fs-mp svg{width:75px;height:56px;overflow:visible}
-.fs-mp i{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border:2px solid var(--fs-line);border-radius:50%;color:var(--sub)}
+.fs-mp i{display:grid;place-items:center;width:64px;height:64px;box-sizing:border-box;border:2px solid var(--fs-line);border-radius:50%;color:var(--sub)}
 .fs-mp i .fs-ic{width:20px;height:20px}
 /* The meal's own food on its plate (4.66): in full once eaten, faint while it is only planned. */
-.fs-mph{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;padding:5px;border-radius:50%;background:var(--fs-well)}
+.fs-mph{display:grid;place-items:center;width:64px;height:64px;box-sizing:border-box;padding:5px;border-radius:50%;background:var(--fs-well)}
 .fs-mph img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
 .fmt-c.planned .fs-mph{background:none;box-shadow:inset 0 0 0 2px var(--fs-line)}
 .fmt-c.planned .fs-mph img{opacity:.45}
 .fs-mp .fpl-rim{fill:var(--fs-well);stroke:none;r:24px}.fs-mp .fpl-in{fill:var(--bg);stroke:none;r:18.2px}.fs-mp .fpl-cut{display:none}
 .fs-mp :is(.fpl-p,.fpl-c,.fpl-f){r:7.2px;stroke-width:14.4}
 .fs-mp .fpl-p{stroke:var(--accent)}.fs-mp .fpl-c{stroke:var(--fs-c)}.fs-mp .fpl-f{stroke:var(--fs-f)}
-#app .fs-meals .fmt-n{margin-top:var(--s1);max-width:100%;font-size:13px;line-height:18px;font-weight:600}
-#app .fs-meals .fmt-k{font-size:13px;line-height:18px;font-weight:500;color:var(--sub)}
+#app .fs-meals .fmt-n{margin-top:var(--s1);max-width:100%;font-size:15px;line-height:20px;font-weight:600}
+#app .fs-meals .fmt-k{display:flex;align-items:center;justify-content:center;gap:3px;font-size:14px;line-height:20px;font-weight:500;color:var(--sub)}
+.fmt-ok .fs-ic{display:block;width:15px;height:15px;stroke-width:3;color:var(--strong)}
 /* The water */
 #app .fs-water{display:flex;align-items:center;justify-content:space-between;margin:var(--s3) 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .fs-wb{display:flex;align-items:center;gap:var(--s4);min-width:0;padding:0 var(--s2);border:0;background:none;color:var(--text);text-align:start}
@@ -7587,8 +7590,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-wb .fwg-rim{stroke-width:3;fill:none}
 .fs-wb .fwg-w{fill:var(--fs-water)}
 .fs-wb b,.fs-ws b{display:block;font-family:var(--display);font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.02em}
-.fs-wb small{display:block;font-size:14px;line-height:18px;font-weight:500;color:var(--sub)}
-#app .fs-water :is(.fwater-add,label.hap){flex:none;width:66px;height:56px;display:grid;place-items:center;margin:0;padding:0;border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--text);box-shadow:none}
+.fs-wb small{display:block;font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
+#app .fs-water :is(.fwater-add,label.hap){flex:none;width:auto;height:56px;display:flex;align-items:center;justify-content:center;gap:var(--s2);margin:0;padding:0 var(--s5);border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--text);font-size:17px;font-weight:600;box-shadow:none}
 .fwater-add .fs-ic{width:26px;height:26px;stroke-width:2.5}
 .fs-ws{margin:0 0 var(--s4)}.fs-ws b{display:inline}
 /* The one main button */
@@ -7599,6 +7602,10 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-alt{display:block;min-height:var(--hit);margin:var(--s1) auto 0;font-size:16px}
 /* One meal, and the meal plan */
 .fs-kcal{margin-top:var(--s4);text-align:center}
+/* A meal is its foods: the plate gives way to them, so the button is in sight above the dock (4.82). */
+.fs-meal{--fs-p:clamp(92px,calc(var(--scr) - env(safe-area-inset-top) - 694px),150px)}
+.fs-meal .fs-plate,.fs-meal .fs-kcal{margin-top:var(--s2)}
+.fs-meal .fs-kcal b{font-size:44px;line-height:48px}
 .fs-kcal b{display:block;font-family:var(--display);font-size:58px;line-height:62px;font-weight:700;letter-spacing:-.025em}
 .fs-kcal small{font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
 .fs-rows{margin-top:var(--s4)}
@@ -7685,15 +7692,17 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-rw .fs-row,.fs-rw .fs-row.plan{flex:1;min-width:0;min-height:72px;margin:0;padding-block:var(--s2)}
 .fs-rw :is(.fs-tick,label.hap){flex:none}
 .fs-tick{display:grid;place-items:center;width:52px;height:60px;margin-inline-end:-10px;padding:0;border:0;background:none;color:var(--text)}
-.fs-tick i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--sub)}
+.fs-tick i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--sub)}
 .fs-tick.on i{background:var(--accent);box-shadow:none;color:var(--onAccent)}
 .fs-tick .fs-ic{width:19px;height:19px;stroke-width:3}
 .tlink.fs-undo{display:flex;align-items:center;justify-content:center;gap:var(--s2);min-height:52px}
 .fs-undo .fs-ic{width:20px;height:20px}
 [dir=rtl] .fs-undo .fs-ic{transform:scaleX(-1)}
-.fs-chg{margin:var(--s3) 0 0;text-align:center;font-size:14px;color:var(--sub)}
+.fs-chg{margin:var(--s3) 0 0;text-align:center;font-size:15px;color:var(--sub)}
 .fs-chga{display:flex;justify-content:center;flex-wrap:wrap;gap:0 var(--s5)}
-.fs-chga .tlink{min-height:44px;font-size:15px}
+.fs-chga .tlink{min-height:44px;font-size:16px}
+.fs-links{margin-top:var(--s1)}
+.fs-links .tlink{min-height:52px}
 .fs-hero{display:grid;place-items:center;width:168px;height:168px;margin:var(--s3) auto 0;border-radius:50%;overflow:hidden;background:var(--fs-well)}
 .fs-hero img{width:100%;height:100%;object-fit:cover}
 .fs-one{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s4)}
@@ -7703,16 +7712,16 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-one .fs-ic{width:24px;height:24px}
 .fs-one-a{flex:1;min-width:0;min-height:56px;padding:0;border:0;background:none;color:var(--text);text-align:center}
 .fs-one-a b{display:block;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.02em}
-.fs-one-a small{display:block;margin-top:2px;font-size:14px;color:var(--sub)}
+.fs-one-a small{display:block;margin-top:2px;font-size:15px;color:var(--sub)}
 .fs-ih{margin:var(--s5) 0 0;font-size:17px;line-height:24px;font-weight:700}
-.fs-is{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--sub)}
+.fs-is{margin:2px 0 0;font-size:15px;line-height:20px;color:var(--sub)}
 :is(.fs-ih,.fs-is)+.fs-rows{margin-top:var(--s1)}
 .fs-row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:var(--s2) 0;border:0;background:none;color:var(--text);text-align:start}
 :is(.fs-row,.fs-add) .fpic{flex:none;width:44px;height:44px;margin:0;border:0;border-radius:50%;background:var(--fs-well);color:var(--strong)}
 :is(.fs-row,.fs-add) .fpic svg{width:24px;height:24px}
 .fs-rt{flex:1;min-width:0}
-.fs-rt b{display:block;font-size:17px;line-height:22px;font-weight:600;overflow-wrap:anywhere}
-.fs-rt small{display:block;font-size:14px;line-height:19px;font-weight:500;color:var(--sub);overflow-wrap:anywhere}
+.fs-rt b{display:block;font-size:18px;line-height:23px;font-weight:600;overflow-wrap:anywhere}
+.fs-rt small{display:block;font-size:15px;line-height:20px;font-weight:500;color:var(--sub);overflow-wrap:anywhere}
 .fs-rk{flex:none;font-size:20px;font-weight:700}
 .fs-pa{display:grid;place-items:center}
 /* The drawing gives way, so four meals and the button are on one screen, clear of the dock. */
@@ -7763,7 +7772,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-ways.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
 .fs-ways.four button{min-height:88px;padding:var(--s2) var(--s1)}
 .fs-ways.four .fs-ic{width:28px;height:28px}
-.fs-ways.four b{font-size:13px;line-height:1.2;text-align:center}
+.fs-ways.four b{font-size:clamp(13px,3.6vw,14px);line-height:1.2;text-align:center}
 .fs-ways button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--onAccent)}
 .fs-ways button[aria-pressed=true] .fs-ic{color:inherit}
 .sheetbox .fs-add{display:flex;align-items:center;gap:var(--s3);min-height:64px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
@@ -7805,7 +7814,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-stp .fs-ic{width:26px;height:26px;stroke-width:2.5}
 .fs-foot{display:flex;align-items:center;justify-content:center;gap:var(--s5);margin-top:var(--s1)}
 @media (max-height:720px){.fs-amt .fs-plate{--fs-p:92px;margin-top:0}.fs-big{height:64px;margin-top:0}.fs-big :is(b,input),.sheetbox .fs-big input{height:64px;font-size:58px;line-height:64px}.sheetbox .fs-stp :is(button,label.hap){height:50px}.sheetbox .fs-fn{margin-top:var(--s1);font-size:24px;line-height:30px}}
-@media (max-width:350px){.fs-mac span:not(.num){font-size:11.5px;white-space:nowrap}}
+@media (max-width:350px){.fs-mac b{font-size:22px}}
 .sheetbox .fs-foot .tlink{margin:0;padding:0 var(--s2);min-height:var(--hit);width:auto;border:0;background:none;font-size:15px}
 .fs-foot .d{color:var(--danger)}
 /* ---- a photo for each workout day (owner, 25 Dec) ----------------------------------------
