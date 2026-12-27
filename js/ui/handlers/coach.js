@@ -10,7 +10,10 @@ import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
 import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
 import {FOODDB, loadFoods, ownFood} from "../../engine/nutrition.js";
 import {addPartExercise, buildPlan, fitToTime, rebalance} from "../../engine/plan.js";
-import {exName} from "../../i18n/exnames.js";
+import {generateWorkout} from "../../engine/generate.js";
+import {exIdOf} from "../../data/exercises.js";
+import {ex} from "../../data/splits.js";
+import {exName, planName} from "../../i18n/exnames.js";
 import {checkinOpen} from "../../engine/checkin.js";
 import {followOn, lightOnPurpose} from "../../engine/conditions.js";
 import {addDays, weekStartOf} from "../../engine/schedule.js";
@@ -248,12 +251,21 @@ function pcFix(id,opt){
     toast(t("Lighter week on. Your next workouts have fewer sets and lighter suggestions."),function(){if(d0)S.deload=d0;else delete S.deload;if(b0)S.block=b0;saveDB();render();});return;}
   /* A fix the coach tried (engine/solve.js), or the week adapted to answers that moved on:
      the answers and the week change together, and so does Undo. */
-  if(act==="solve"||act==="adapt"||act==="levelup"){
-    var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss"],
+  /* A training day with nothing in it (engine/plancheck.js empty-day): what the rest of the week
+     leaves short, as the sheet that fills a day chooses it (ui/gen.js). */
+  if(act==="fillday"){var fp=split(),fd=fp&&fp.days.filter(function(d){return d.id===f.fix.day;})[0];if(!fd)return;
+    var g0=generateWorkout({sp:fp,day:fd.id,focus:"missing",mins:num(S.profile.mins)||45,gear:S.gear});if(!g0.plan.length){toast(t("Nothing in the library fits that day with what you have."));return;}
+    g0.plan.forEach(function(x){var e=ex(x.name,x.sets,x.lo,x.hi,x.rest);e.rir=x.rir;e.exId=exIdOf(x.name);fd.ex.push(e);});
+    var base0=JSON.parse(JSON.stringify(S.coachBase||null));rebase("train");saveDB();render();
+    toast(t("{n} exercises added to {d}.").replace("{n}",g0.plan.length).replace("{d}",planName(fd.name)),function(){fd.ex=[];if(base0)S.coachBase=base0;saveDB();render();});return;}
+  if(act==="solve"||act==="adapt"||act==="levelup"||act==="bar"){
+    var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss","block"],
       was=JSON.parse(JSON.stringify(K.reduce(function(o,k){o[k]=S[k]===undefined?null:S[k];return o;},{})));
     if(act==="levelup"){noteSetup();S.profile.level=f.fix.level;}
-    var did=act==="solve"?applySolution(opt||f.fix.opt):adaptWeek();if(!did&&act!=="levelup")return;
-    var say=act==="levelup"?t(did?"Your week is rebuilt a step up. Your weights carry on from here.":"Your level is changed. Your own program stays as it is."):act==="adapt"?t("Your week fits your answers again."):optionSays(did)+". "+t(did.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it.");
+    /* The answer, and with it whatever the week needs for it, in the one tap. */
+    if(act==="bar"){noteSetup();S.profile.bar=opt==="no"?"no":"yes";}
+    var did=act==="solve"?applySolution(opt||f.fix.opt):adaptWeek();if(!did&&act!=="levelup"&&act!=="bar")return;
+    var say=act==="bar"||act==="adapt"&&did.back?t(!did?"Noted. Your week already fits.":did.back?(did.eased?"Your earlier week is back, starting with easier weeks.":"Your earlier week is back."):did.built?"Your week is built for what you have.":"Your week fits what you have."):act==="levelup"?t(did?"Your week is rebuilt a step up. Your weights carry on from here.":"Your level is changed. Your own program stays as it is."):act==="adapt"?t("Your week fits your answers again."):optionSays(did)+". "+t(did.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it.");
     if(act==="solve"&&!did.all){var rest=checkPlans().filter(function(x){return x.id===id;})[0];if(rest){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[id]=JSON.stringify(rest.sig);}}
     saveDB();render();
     toast(say,function(){K.forEach(function(k){if(was[k]===null&&k!=="gear")delete S[k];else S[k]=was[k];});saveDB();render();});return;}

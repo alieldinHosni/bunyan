@@ -1101,7 +1101,7 @@ await test("One source of truth: the coach finds nothing to change in a plan it 
     for(let i=0;i<40;i++){
       const a=A.draftFrom();
       Object.assign(a,{sex:pick(["m","f"]),age:pick([22,34,45,58]),height:pick([160,170,178,186]),weight:pick([55,68,80,95,115]),
-        goal:pick(G.GOAL_ORDER),level:pick(["new","some","experienced","advanced"]),days:pick([2,3,4,5,6]),mins:pick([30,45,60,90]),gear:pick(["gym","gym","home","bw"]),job:pick(["desk","some","feet","physical"]),
+        goal:pick(G.GOAL_ORDER),level:pick(["new","some","experienced","advanced"]),days:pick([2,3,4,5,6]),mins:pick([30,45,60,90]),gear:pick(["gym","gym","home","bw"]),bar:i%2?"yes":"no",job:pick(["desk","some","feet","physical"]),
         limits:rnd()<0.25?[pick(["knee","back","shoulder"])]:[],focus:rnd()<0.3?[pick(["Chest","Back","Glutes","Shoulders"])]:[],health:[],conds:[],faults:[],wd:[],goals2:[],split:null,lapse:"steady",done:false});
       use(a);
       PC.checkPlansAll().forEach(f=>{if(f.id==="vol-fit"&&CV.coverage(st.split()).state==="full")return;found.push([a.goal,a.level,a.days,a.mins,a.gear,f.id].join(" "));});}
@@ -1384,31 +1384,59 @@ await test("Sessions full (3.77): an amber line on the program opens the coach's
 });
 await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offers only what works, marks the best, one tap does it and ends the card, Undo brings all of it back; equipment changed in Settings is noticed and the week adapted; the assessment's plan offers the same",async page=>{
   const setup=(gear,days,mins)=>page.evaluate(async a=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=a[0];Object.assign(S.profile,{goal:"lose",level:"some",days:a[1],mins:a[2],wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();(await import("/js/ui/render.js")).render();},[gear,days,mins]);
-  await setup(["Bodyweight","Band"],4,60);
+  await setup(null,3,45);
   await coach(page,"train","program");await page.tap(".covalert");await pause(page,600);
   const C='[data-k="pc:vol-fit"]';
   const rows=await page.$$eval(C+" .solv-r",a=>a.map(b=>[b.dataset.opt,!!b.querySelector(".asrec")]));
-  if(!rows.length||rows.some(r=>/^[md]\d/.test(r[0]))||rows.filter(r=>r[1]).length!==1||!rows[0][1])throw new Error("rows: "+JSON.stringify(rows));
+  if(!rows.length||rows.some(r=>!/^[md]\d/.test(r[0]))||rows.filter(r=>r[1]).length!==1||!rows[0][1])throw new Error("rows: "+JSON.stringify(rows));
   await page.tap(C+" .solv-r");await pause(page,500);
-  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.gear.includes("Dumbbell"),X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[true,[],false],"done: the kit is kept, every muscle covered, no card");
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.profile.mins,X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[60,[],false],"done: the minutes are kept, every muscle covered, no card");
   await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
-  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.gear,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[["Bodyweight","Band"],true],"undone: as it was");
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.profile.mins,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[45,true],"undone: as it was");
+  /* Only equipment would add more (4.62, owner 27 Dec): no card and no alert, one line on the page. */
+  await setup(["Bodyweight","Band"],4,60);await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.profile.bar="yes";(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
+  await coach(page,"train","program");
+  eq(await page.evaluate(()=>[!!document.querySelector(".covalert"),/turn it on in My equipment/.test((document.querySelector(".bcov")||{}).textContent||"")]),[false,true],"said once, quietly, where the week is");
   /* Equipment changed in Settings: one off leaves the rest on, and the coach sees it. */
   await setup(null,4,60);
-  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("gear");});await pause(page,400);
+  await page.evaluate(async()=>{delete (await import("/js/state.js")).S.profile.bar;(await import("/js/ui/actions.js")).openSheet("gear");});await pause(page,400);
   for(const g of ["Barbell","Machine","Cable"]){await page.tap('#sheet [data-gear="'+g+'"]');await pause(page,150);}
   eq((await ev(page,"S.gear")).slice().sort(),["Band","Bodyweight","Dumbbell","Kettlebell","Other"],"the others stay");
+  await page.tap("#sheet [data-hangbar]");await pause(page,150);eq(await ev(page,"S.profile.bar"),"yes","a bar, said with the rest");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});
   await coach(page,"train","program");await page.tap('.covalert[data-pcopen="setup"]');await pause(page,600);
   await page.tap('[data-pcfix="setup"]');await pause(page,500);
   eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [X.misfits(s.split(),s.S.profile,s.S.gear),!!document.querySelector('[data-pcfix="setup"]')];}),[[],false],"nothing in the week needs what is not there");
   /* The assessment's plan: the same tried fixes, taken into the answers. */
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{gear:"custom",gearx:["Band"],days:4,mins:60,level:"some",goal:"lose"});V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});await pause(page,700);
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{gear:"gym",gearx:null,days:3,mins:45,level:"some",goal:"lose"});V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});await pause(page,700);
   await page.tap('#app [data-asopt]');await pause(page,500);
-  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.gearx.includes("Dumbbell"),document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[true,0],"taken in, and nothing left short");
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.mins,document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[60,0],"taken in, and nothing left short");
   /* The question's title is plain words, not the search field's pill. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("week");(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq(await page.evaluate(()=>{const q=document.querySelector("#app .as-q"),s=getComputedStyle(q),r=q.getBoundingClientRect(),n=q.nextElementSibling.getBoundingClientRect();return [s.position,s.borderTopWidth,r.bottom<=n.top];}),["static","0px",true],"its own room above the answers");
+});
+await test("No equipment (4.62, owner 27 Dec): one question, a bar or not; one tap builds a week for what there is, no day empty, and Undo puts the gym week back; dumbbells or the gym later are offered from My equipment, no assessment; an empty day is filled in a tap",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=null;Object.assign(S.profile,{goal:"gain",level:"some",days:5,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8});delete S.profile.bar;(await import("/js/engine/plan.js")).buildPlan();S.gear=["Bodyweight"];st.saveDB();});
+  const week=()=>page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.split().days.map(d=>d.ex.length),X.misfits(s.split(),s.S.profile,s.S.gear).length,s.split().id];});
+  const was=await week();
+  await coach(page,"coach");await pause(page,600);
+  eq(await page.$$eval('[data-k="pc:bar"] [data-opt]',a=>a.map(b=>b.dataset.opt)),["yes","no"]);
+  await page.tap('[data-k="pc:bar"] [data-opt="no"]');await pause(page,700);
+  const now=await week();
+  eq([now[0].every(n=>n>=3),now[1],!!(await page.$('[data-k="pc:bar"],[data-k="pc:setup"],[data-k="pc:vol-fit"]'))],[true,0,false],"a week for it, nothing more asked: "+now[0]);
+  await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
+  eq((await week())[2],was[2],"undone");
+  await page.tap('[data-k="pc:bar"] [data-opt="no"]');await pause(page,600);
+  /* Some day: the gym, turned on where the equipment is. */
+  await page.evaluate(async()=>{const s=await import("/js/state.js");s.S.gear=null;s.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,500);
+  await page.tap('[data-pcfix="setup"]');await pause(page,600);
+  eq((await week())[0],was[0],"the gym week, back in one tap");
+  await page.evaluate(async()=>{const s=await import("/js/state.js"),d=s.split().days.filter(d=>(d.wd||[]).length)[1];d.ex=[];(await import("/js/engine/drift.js")).rebase("train");s.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,500);
+  await page.tap('[data-pcfix="empty-day"]');await pause(page,600);
+  eq([(await week())[0].every(n=>n>0),!!(await page.$('[data-k="pc:empty-day"]'))],[true,false],"filled");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();V.asd.gear="bw";V.asd.gearx=null;V.asd.step=A.STEPS.indexOf("bar");(await import("/js/ui/render.js")).render();});await pause(page,500);
+  await page.tap('#app [data-as="bar|no"]');await pause(page,500);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");return [A.profileOf(V.asd).bar,A.STEPS[V.asd.step]!=="bar"];}),["no",true],"the assessment asks it too, and moves on");
 });
 await test("The road to the goal weight (3.81, owner 22 Dec): one date on Coach and Body; behind, the coach offers steps with the date each gives, one tap moves the target and Undo puts it back; kept, the later date is the plan; reached, it offers to hold; never a road under the healthy range",async page=>{
   const setup=(slope,goalW,eat)=>page.evaluate(async a=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),Sc=await import("/js/engine/schedule.js"),V=(await import("/js/ui/view.js")).V;
@@ -1466,7 +1494,7 @@ await test("Assessment (owner, 22 Dec): the foods page fills in when the food li
   eq(moving,[0,true],"the question slides in as one");
 });
 await test("A card dealt with leaves in one movement (3.83, owner 22 Dec): it fades where it stood, what is under it glides up without a jump, what took its place ends in sight, and nothing of it is left; the message has its width",async page=>{
-  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");S.prefs.anim=true;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=["Bodyweight","Band"];S.ckDone=Sc.weekStartOf(U.today());Object.assign(S.profile,{goal:"lose",level:"some",days:4,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");S.prefs.anim=true;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=null;S.ckDone=Sc.weekStartOf(U.today());Object.assign(S.profile,{goal:"lose",level:"some",days:3,mins:45,wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
   await coach(page,"coach");await pause(page,900);
   await page.evaluate(()=>document.querySelector('[data-pcfix="vol-fit"]').scrollIntoView({block:"center"}));await pause(page,300);
   const r=await page.evaluate(async()=>{const under=[...document.querySelectorAll("#app .tsec")].pop(),y=()=>under.isConnected?under.getBoundingClientRect().top:null;

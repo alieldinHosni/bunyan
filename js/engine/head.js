@@ -124,6 +124,8 @@ var PLAN={
   "goal-way":{domain:"nutrition",pri:71,effect:function(f){return {kcal:f.fix.goal==="lose"?-1:1};}},
   "goal-reached":{domain:"nutrition",pri:73,effect:function(f){return {kcal:f.up?-1:1};}},
   "setup":{domain:"training",pri:61,effect:{}},
+  "bar":{domain:"training",pri:61,effect:{}},
+  "empty-day":{domain:"training",pri:58,effect:{}},
   "vol-high":{domain:"training",pri:32,effect:{volume:-1}},
   "int-str":{domain:"training",pri:34,effect:{load:1}},
   "int-end":{domain:"training",pri:26,effect:{}},

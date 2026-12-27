@@ -540,6 +540,7 @@ function register(){
     /* The tapped heart springs, or lets go (3.93): once, on the tap, never on a redraw. */
     document.querySelectorAll("[data-fav]").forEach(function(b){if(b.dataset.fav===D.fav)heartPop(b,i5<0);});
     return;});
+  key("hangbar",function(D){noteSetup();S.profile.bar=D.hangbar==="no"?"no":"yes";saveDB();render();return;});
   key("gear",function(D){
     noteSetup();
     /* Nothing saved is everything (a full gym): turning one off leaves the others on. All on

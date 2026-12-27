@@ -27,10 +27,11 @@ import {lastWeight, macroTargets, tdee} from "./formulas.js";
 import {learnedDiffers} from "./energy.js";
 import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
-import {HOW, LEVELS, rebalance} from "./plan.js";
+import {barless, HOW, LEVELS, needsBar, rebalance} from "./plan.js";
 import {aboutWeight, forecast, roadDue, roadOptions, when} from "./forecast.js";
-import {causeSays, optionSays, setupChange, solve} from "./solve.js";
+import {bigSwap, causeSays, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
+import {wdName} from "./schedule.js";
 import {fmtN, num} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
 import {lightOnPurpose} from "./conditions.js";
@@ -204,8 +205,10 @@ function checkPlansAll(){
     /* Since 3.80 every fix offered has been tried on the week first (engine/solve.js), and
        says what it gives; when nothing would help there is nothing to ask. */
     var sol=tight.length?solve(prog,p,S.gear):null;
+    /* Where only equipment would add more there is nothing to decide, and nothing is said here:
+       the program's own page has the line (ui/planfig.js; owner, 27 Dec, solve.js). */
     if(sol&&sol.options.length)
-      out.push({id:"vol-fit",area:"train",sev:2,title:t({kit:"Your equipment is the limit",time:"Your week is too short for it all",arrange:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
+      out.push({id:"vol-fit",area:"train",sev:2,title:t({time:"Your week is too short for it all",arrange:"Your week can do more",closer:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
         why:causeSays(sol,p)+" "+fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
         options:sol.options,
         fix:{label:optionSays(sol.options[0]),act:"solve",opt:sol.options[0].id},sig:tight.concat(sol.options.map(function(o){return o.id;}))});
@@ -276,8 +279,31 @@ function checkPlansAll(){
 
   /* ---- the week was built for other answers (engine/solve.js): one card, and the counts
      of a week about to be adapted wait for it. ---- */
+  /* A training day with nothing in it, in a week that has the others: filled in one tap, and what is
+     light waits for it. */
+  var bare=f&&prog.schedule==="week"?(prog.days||[]).filter(function(d){return !(d.ex||[]).length&&(d.wd||[]).length;})[0]:null;
+  if(bare){
+    out=out.filter(function(x){return !/^(vol-low|vol-fit|surplus-low)$/.test(x.id);});
+    out.push({id:"empty-day",area:"train",sev:2,title:fill(t("{d} has no exercises yet"),{d:bare.wd.map(function(n){return wdName(+n,true);}).join(S.prefs.lang==="ar"?"، ":", ")}),
+      why:t("I'll choose what the rest of your week leaves short, with the equipment you have."),
+      fix:{label:t("Fill it for me"),act:"fillday",day:bare.id},sig:[bare.id]});}
+
   var sc=f&&setupChange();
-  if(sc&&sc.what[0]==="method")
+  /* Asked once, where the answer changes the week (engine/plan.js needsBar): no equipment may or may
+     not mean nothing to hang from. The week follows the answer, and any other change to it. */
+  if(f&&barless(S.gear)&&!p.bar&&((sc&&sc.what[0]==="gear")||prog.days.some(function(d){return d.ex.some(function(e){return needsBar(e.name);});}))){
+    sc=null;out=out.filter(function(x){return !/^(vol-|surplus-low$|empty-day$)/.test(x.id);});
+    out.push({id:"bar",area:"train",sev:3,title:t("Do you have a bar to hang from?"),head:t("Chin-ups and hanging raises need one. I'll fit your week to your answer."),later:1,
+      options:[["yes",t("Yes, I have one")],["no",t("No bar")]].map(function(o){return {id:o[0],say:o[1]};}),fix:{label:t("Yes, I have one"),act:"bar",opt:"yes"},sig:["bar"]});}
+  if(sc&&sc.what[0]==="back0")
+    out.push({id:"setup",area:"train",sev:3,title:t("Your equipment is back"),
+      why:t("You can do your earlier week again: same exercises, and your weights where you left them. If it has been three weeks or more, it starts with the easier weeks."),
+      fix:{label:t("Bring my week back"),act:"adapt"},sig:["back0",S.gear]});
+  else if(sc&&sc.what[0]==="kit")
+    out.push({id:"setup",area:"train",sev:2,title:t("You have more to train with"),
+      why:t("Your week was built without it. Building it again uses it; everything you logged stays."),
+      fix:{label:t("Build it in"),act:"adapt"},sig:["kit",S.gear,p.bar]});
+  else if(sc&&sc.what[0]==="method")
     out.push({id:"setup",area:"train",sev:2,title:t("Your week can fit you better"),
       why:t("The coach now chooses each exercise for your goal, experience, age and equipment, and pairs lifts when time is short. Building it again replaces this week's exercises; everything you logged stays."),
       fix:{label:t("Build it again"),act:"adapt"},sig:["method",HOW]});
@@ -286,16 +312,17 @@ function checkPlansAll(){
     out=out.filter(function(x){return !/^vol-|^surplus-low$/.test(x.id);});
     out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",skip:"Your week has a lift you left out",goal:"Your goal changed, your week hasn't",
         level:"Your experience changed, your week hasn't",back:"You're back: your week can grow again",focus:"What you want to bring up changed, your week hasn't",wd:"Your training days changed, your week hasn't",health:"Your health answers changed, your week hasn't",conds:"Your health answers changed, your week hasn't"}[w0]||"Your time changed, your week hasn't"),
-      why:sc.out.length?fill(t("{x}: no longer for you. Each is swapped for its closest match you can do, and the sets are evened out."),{x:names})
+      why:w0==="gear"&&bigSwap(prog,sc)?t("Too much of it needs what you don't have, so I'll build a week for what you do have. The week you have now is kept, and I'll offer it back when the equipment is.")
+        :sc.out.length?fill(t("{x}: no longer for you. Each is swapped for its closest match you can do, and the sets are evened out."),{x:names})
         :t("It was built for your answers as they were. Adapting it builds the sets, reps and rest for how things are now."),
-      fix:{label:t("Adapt my week"),act:"adapt"},sig:[sc.what,sc.out,p.goal,p.level,p.days,p.mins]});}
+      fix:{label:t(w0==="gear"&&bigSwap(prog,sc)?"Build my week":"Adapt my week"),act:"adapt"},sig:[sc.what,sc.out,p.goal,p.level,p.days,p.mins]});}
 
   /* One card a change: a change made by hand is told as that, with what it causes and
      "Put it back"; the plain findings it stands in for are left out. */
   var hasDF=out.some(function(x){return x.id==="drift-food";}),hasDT=out.some(function(x){return x.id==="drift-train"&&x.sev>=2;});
   if(hasDF||hasDT)out=out.filter(function(x){
     if(hasDF&&/^(kcal-up|kcal-down|kcal-steep|kcal-off|protein|meals-off)$/.test(x.id))return false;
-    if(hasDT&&/^(vol-low|vol-fit|vol-high)$/.test(x.id))return false;
+    if(hasDT&&/^(vol-low|vol-fit|vol-high|empty-day)$/.test(x.id))return false;
     return true;});
   /* And the week as it goes (engine/watch.js). */
   return out.concat(watch());}
@@ -305,7 +332,7 @@ function checkPlans(){
   var out=checkPlansAll().filter(function(x){return !pcKept(x);});
   out.sort(function(a,b){return b.sev-a.sev;});
   /* The gentle weeks after a birth are not a plan short of sets, load or cardio. */
-  if(gentle(S.profile))out=out.filter(function(f){return !/^(vol-|int-|part:|surplus-low|deficit-volume|mob-none|cardio-|level-up)/.test(f.id);});
+  if(gentle(S.profile))out=out.filter(function(f){return !/^(vol-|empty-day|int-|part:|surplus-low|deficit-volume|mob-none|cardio-|level-up)/.test(f.id);});
   return out;}
 
 /* The two training findings fixed in place (owner, 3 Nov: a button does what it says,

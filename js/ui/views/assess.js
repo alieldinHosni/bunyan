@@ -14,7 +14,7 @@ import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
-import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
+import {barless, BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
 import {partCandidates} from "../../engine/build.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
@@ -102,22 +102,23 @@ function hadBaby(a){return a.sex==="f"&&(a.conds||[]).indexOf("postpartum")>=0;}
 /* Every woman is asked, on a screen of its own, early (owner, 26 Dec: "make sure the post pregnancy and
    pelvic floor shows in the assessment when the user choose female … this is very crucial"). */
 var WOMEN=["pregnancy_early","pregnancy_late","postpartum","pelvic_symptoms"];
-var STEPS=["intro","use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","focus","nolift","life","limits","health",
+var STEPS=["intro","use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life","limits","health",
   "meals","diet","avoid","style","likes","sleep","stress","result"];
-var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,job:1,diet:1,sleep:1,stress:1};
+var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,bar:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
 var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
 /* Asked at all: only what the plan being built stands on (3.92). Training's own questions, food's
    own, and the ones about the person, which both need: health is asked whatever the use.
    xweek (how many days they exercise) only for food only: the calories count it. gearx only
    after "Something else". */
-var TRAINQ=["goal2","level","lapse","week","mins","cardio","gear","gearx","focus","nolift","limits","sleep","stress"],
+var TRAINQ=["goal2","level","lapse","week","mins","cardio","gear","gearx","bar","focus","nolift","limits","sleep","stress"],
   FOODQ=["life","meals","diet","avoid","style","likes"];
 function shown(s,a){
   if(s==="women")return !a.add&&a.sex==="f";
   if(s==="preg")return !a.add&&a.sex==="f"&&isPreg(a);
   if(/^birth/.test(s))return !a.add&&hadBaby(a)&&(s!=="birthrun"||/^(jump|ready)$/.test(birthStage(profileOf(a))||""));
   if(s==="gearx"&&!a.gx)return false;
+  if(s==="bar")return doesTrain(a)&&barless(gearOf(a));
   if(s==="xweek")return !a.add&&a.use==="food";
   if(TRAINQ.indexOf(s)>=0)return doesTrain(a);
   if(FOODQ.indexOf(s)>=0)return doesFood(a);
@@ -125,7 +126,7 @@ function shown(s,a){
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
-var GROUP_OF={women:["women","preg","birth","birthfeed","birthnow","birthrun"],birth:["birth","birthfeed","birthnow","birthrun"],week:["week","mins"],gear:["gear","gearx"],goal:["goal","goal2"]};
+var GROUP_OF={women:["women","preg","birth","birthfeed","birthnow","birthrun"],birth:["birth","birthfeed","birthnow","birthrun"],week:["week","mins"],gear:["gear","gearx","bar"],goal:["goal","goal2"]};
 function nextStep(a,dir){
   var i=a.step+dir;
   while(i>0&&i<STEPS.length-1&&!shown(STEPS[i],a))i+=dir;
@@ -161,7 +162,7 @@ function draftFrom(){
   var p=S.profile||{},pr=S.prefs||{};
   return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
     weight:lastWeight()||num(p.weight)||"",goal:GOALS[p.goal]?p.goal:"lose",level:LEVELS[p.level]?p.level:"some",
-    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,gx:gearDraft(S.gear).gear==="custom",job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
+    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,gx:gearDraft(S.gear).gear==="custom",bar:p.bar||null,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
     nolift:(S.skip||[]).slice(),split:null,done:false};}
@@ -178,7 +179,7 @@ function profileOf(a){
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
     wd:(a.wd||[]).length>=2?a.wd.map(Number).sort(function(x,y){return x-y;}):[],focus:(a.focus||[]).slice(),
-    goals2:goalsOf({goal:a.goal,goals2:a.goals2}).slice(1)};}
+    goals2:goalsOf({goal:a.goal,goals2:a.goals2}).slice(1),bar:a.bar||null};}
 /* What "Never suggest" holds once the answers are used: the lifts they ticked, and none
    of the ones they unticked. */
 function skipOf(a){return (a.nolift||[]).slice();}
@@ -422,7 +423,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 /* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
    question, over the name of its part; Next sets the next one down, Back lifts it off. */
@@ -569,12 +570,17 @@ function body(a){
     h+=q(t("Where do you train?"),t("Exercises you cannot do are swapped for ones that work the same muscles."));
     h+='<div class="ascards as2 aspics">'+pic("gear","gym",t("A gym"),t("Machines, cables, barbells and dumbbells."),a.gear==="gym","gym")
      +pic("gear","home",t("At home, with dumbbells"),t("Dumbbells, bands or a kettlebell, and a bench or a chair."),a.gear==="home","homegym")
-     +pic("gear","bw",t("Bodyweight only"),t("The floor, and a bar or a door frame to pull on if you have one."),a.gear==="bw","pushup")
+     +pic("gear","bw",t("Bodyweight only"),t("No equipment: the floor and your own weight."),a.gear==="bw","pushup")
      +pic("gear","custom",t("Something else"),t("Pick exactly what you have"),a.gear==="custom","kit")+'</div>';}
   else if(s==="gearx"){
     h+=q(t("What do you have?"));
     var have=a.gear==="custom"?(a.gearx||[]):a.gear==="gym"?KIT:(GEARS[a.gear]||[]);
     h+='<div class="aschips">'+KIT.map(function(k){return chip("gearx",k,t(k),have.indexOf(k)>=0,true);}).join("")+'</div>';}
+  /* Body weight has two weeks in it: with something to hang from there are chin-ups for the back and
+     biceps, without there are not (4.62, engine/plan.js needsBar). */
+  else if(s==="bar"){
+    h+=q(t("Do you have a bar to hang from?"))+'<div class="aslist" role="radiogroup">'+[["yes","Yes, I have one"],["no","No bar"]].map(function(x){var on=a.bar===x[0];
+      return '<button class="asrow radio'+(on?' on':'')+'" role="radio" data-as="bar|'+x[0]+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
   else if(s==="focus"){
     h+=q(t("What do you want to bring up?"),t("Pick as many as you like."),1);
     /* Each muscle, then its parts (owner, 9 Nov: "the three shoulder muscles, and the

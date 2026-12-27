@@ -22,7 +22,7 @@
    @property {?Active}  active         the workout under way, or null
    @property {BodyEntry[]} body        weigh-ins and measurements, oldest first
    @property {Object<string,DayRec>} days  the food and recovery log by date ("YYYY-MM-DD")
-   @property {?string[]} gear          equipment owned; null means a full gym
+   @property {?string[]} gear          equipment owned; null means a full gym (a bar to hang from: profile.bar "yes" | "no", absent when not asked)
    @property {string[]} favs           starred exercise names
    @property {string[]} skip           exercise names never suggested
    @property {Food[]}   myFoods        foods the person added (ph: their photo of it, a JPEG data URL)
