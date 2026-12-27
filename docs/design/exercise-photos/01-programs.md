@@ -214,7 +214,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 17. Face Pull
 - File: `Face_Pull.webp`
 - Equipment: Cable
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: rope to the face, elbows high, hands beside the ears
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Face_Pull/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Face_Pull/1.jpg)
@@ -489,7 +489,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 39. Cable Seated Lateral Raise
 - File: `Cable_Seated_Lateral_Raise.webp`
 - Equipment: Cable
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: cable from the low pulley, arm to shoulder height
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Seated_Lateral_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Seated_Lateral_Raise/1.jpg)
@@ -636,7 +636,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 51. Dumbbell Arnold Press
 - File: `bn_dumbbell_arnold_press.webp`
 - Equipment: Dumbbell
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: start with palms facing him in front of the shoulders, finish overhead with palms forward
 - Pose: from the steps
@@ -647,7 +647,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 52. Machine Chest Press
 - File: `bn_machine_chest_press.webp`
 - Equipment: Machine
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: seated, handles at mid-chest height
 - Pose: from the steps
@@ -658,7 +658,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 53. Seated Machine Row
 - File: `bn_seated_machine_row.webp`
 - Equipment: Machine
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: chest on the pad, handles to the ribs
 - Pose: from the steps
@@ -734,7 +734,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 59. Bent Press
 - File: `Bent_Press.webp`
 - Equipment: Kettlebell
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: follow the steps exactly; the arm with the kettlebell stays straight up while he bends sideways under it
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Press/1.jpg)
@@ -878,7 +878,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 71. Dumbbell Shrug
 - File: `Dumbbell_Shrug.webp`
 - Equipment: Dumbbell
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: arms straight, only the shoulders rise, straight up
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Shrug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Shrug/1.jpg)
@@ -890,7 +890,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 72. Front Cable Raise
 - File: `Front_Cable_Raise.webp`
 - Equipment: Cable
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back to the pulley, arm almost straight, to shoulder height
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Cable_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Cable_Raise/1.jpg)
@@ -960,7 +960,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 78. Cable Lateral Raise
 - File: `bn_cable_lateral_raise.webp`
 - Equipment: Cable
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: side-on to the low pulley, far hand holds the handle, arm to shoulder height
 - Pose: from the steps
@@ -1016,7 +1016,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 83. Pallof Press
 - File: `Pallof_Press.webp`
 - Equipment: Cable
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: side-on to the cable, handle at the chest, then pressed straight forward, body does not turn
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pallof_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pallof_Press/1.jpg)
@@ -1102,7 +1102,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 90. Cable Woodchopper
 - File: `bn_cable_woodchopper.webp`
 - Equipment: Cable
-- Clothes: **shirtless**
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: handle high on one side, then down across the body, arms almost straight
 - Pose: from the steps
