@@ -1,3 +1,11 @@
+# BUNYAN 4.52 — a lift that climbs slowly is no longer called stuck — 27 December 2026
+
+Found by running the engine tests on other dates (one was going to fail from 29 December). The stall rule (js/coach/strength.js) compared each week with the best of
+the week before: 63, 63.5, 64.5, 65, 66 kg is under 1% each time, so five weeks of progress were "it has stopped going up".
+- Formula change: a week is now held against the best the flat stretch began with. Still 1%, still three weeks. Nothing is stored, so all history follows it at once.
+- Never more stalls than before, only fewer. 100, 101, 101, 101.2 is no longer one (1.2% in three weeks). A gain of about 0.3% a week or less still counts as flat, as before.
+- A second model was asked and agreed. Engine tests pass today and as if 2, 3, 4 and 9 days later; 74 simulated lives, 0 failed.
+
 # Exercise photo rules, and a test that depended on the date — 27 December 2026 (no version, nothing in the app changed)
 
 - Owner: the man is about 165 cm, still an athlete; a plain tank top is fine in some photos (rule set here: legs, arms, cardio, warm-up; shirtless where the trunk or
