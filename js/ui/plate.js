@@ -36,7 +36,10 @@ function dish(tot,o){
     var gap=l>=99.9?0:Math.min(1.6,l/3);
     h+='<circle class="fd-pie '+x[0]+'" cx="174" cy="108" r="'+(o.hole?47:32.4)+'" stroke-width="'+(o.hole?36:64.8)+'" pathLength="100" stroke-dasharray="'+(l-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-at-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';at+=l;});
   return '<svg class="fd" viewBox="0 0 348 216" aria-hidden="true">'+h
-   +'<path class="fd-cut" d="M8.4 48.5v33.5a18.6 18.6 0 0 0 37.2 0V48.5M27 48.5v119M332.200 48.500C313.600 63.300 309.900 89.300 309.900 115.400h22.300M332.200 48.500v119"/></svg>';}
+   +CUTLERY+'</svg>';}
+/* The fork and the knife (4.66): the shapes themselves, a tapering handle and rounded ends. */
+var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.600l.6-23.500a2.2 2.2 0 0 1 4.4 0L24.8 74h4.400l.6-23.500a2.2 2.2 0 0 1 4.4 0L34.8 74h3.600l.8-23.500a2.2 2.2 0 0 1 4.4 0L44.6 78c.4 10-4.6 15.6-11.8 18.4-1.6.6-2.2 1.6-2.1 3.200l2 62.900a5.7 5.7 0 0 1-11.4 0l2-62.900c.1-1.6-.5-2.6-2.1-3.200C14 93.6 9 88 9.4 78z"/>'
+ +'<path class="fd-cut" d="M331.4 48.900c1.8-1.3 3.6-.4 3.6 1.900v110.800a5.7 5.7 0 0 1-11.4 0l1.1-41.100c.1-1.7-.7-2.5-2.4-2.500h-7.600c-2.2 0-3.3-1.1-3.3-3.3 0-27 5.2-53.6 20-65.800z"/>';
 /* The three macros. goals: each against its target, with a bar; without, a short key. */
 function macros(v,goals,w){
   return '<div class="fs-mac'+(goals?'':' key')+'">'+[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
@@ -45,4 +48,6 @@ function macros(v,goals,w){
 /* The page's one main button: its words, and what it does in a ring at the end. */
 function goBtn(attrs,label,icon,cls){
   return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}
-export {dish, fi, goBtn, macros};
+/* One tumbler: a solid foot, straight sides; the water is drawn over it where it is measured. */
+var TUMBLER="M5 4h20l-2.3 24.500a3 3 0 0 1-3 2.700h-9.400a3 3 0 0 1-3-2.700z";
+export {TUMBLER, dish, fi, goBtn, macros};
