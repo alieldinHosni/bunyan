@@ -6182,6 +6182,31 @@ await test("Back swipe on the Home Screen (owner, 9 Nov: a black page for a mome
   eq(await ev(page,"[V.train,history.length]"),["days",h0],"the arrow goes back too, with no history spent");
   await page.evaluate(()=>sessionStorage.removeItem("bunyan:ownback"));
 });
+await test("Back swipe let go of (owner, 27 Dec: \"If I swiped the page … then change my mind, the photos flashes\"): the page is put back whole, the same pictures in place, scrolled as it was, nothing built again; no ground photo behind it in a colour theme",async(page,env)=>{
+  await page.evaluate(async()=>{sessionStorage.setItem("bunyan:ownback","1");const st=await import("/js/state.js"),N=await import("/js/engine/nutrition.js");
+    await new Promise(r=>N.loadFoods(r));st.S.prefs.anim=true;st.S.prefs.palette="mono";st.S.theme="light";
+    const id=(await import("/js/engine/meals.js")).mealSlots()[0].id,f=N.FOODDB.filter(x=>N.foodPhoto?N.foodPhoto(x):true);
+    st.dayRec((await import("/js/util.js")).today()).meals[id]={items:["tomato","banana","apple","egg"].map(i=>N.FOODDB.find(x=>x.id===i)).filter(Boolean).concat(f.slice(0,6)).slice(0,8).map(x=>({fid:x.id,n:x.n,label:"100 g",grams:100,kcal:80,p:2,c:9,f:1,fib:1,src:"db"}))};st.saveDB();});
+  await page.reload();await pause(page,1500);
+  const cdp=await env.ctx.newCDPSession(page);
+  const T=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
+  await tapTab(page,"food");await pause(page,900);
+  await page.evaluate(()=>document.querySelector("#app [data-meal]").click());await pause(page,1200);
+  const n=await page.evaluate(()=>{window.scrollTo(0,60);window._y=scrollY;window._pics=[...document.querySelectorAll("#app img")];window._first=document.querySelector("#app").firstElementChild;window._made=0;return _pics.length;});
+  if(!n)throw new Error("no pictures on the meal's page to watch");
+  await T("touchStart",6,400);for(let i=1;i<=5;i++){await T("touchMove",6+i*12,402);await page.waitForTimeout(16);}
+  eq(await page.evaluate(()=>{const c=document.querySelector(".ebcopy");return [!!c,[...c.querySelectorAll("div")].some(d=>/page-/.test(d.style.backgroundImage)),[...c.querySelectorAll("img")].every(i=>i.loading==="eager")];}),[true,false,true],"the page under the finger: no ground photo the theme does not show");
+  await page.evaluate(()=>{window._bad=0;window._seen=0;(function f(){
+    if(!document.querySelector(".ebcopy")){_seen++;const now=[...document.querySelectorAll("#app img")];
+      if(now.length!==_pics.length||now.some((x,i)=>x!==_pics[i]||!x.complete&&x.loading!=="lazy"))_bad++;}
+    if(_seen<20)requestAnimationFrame(f);})();});
+  await T("touchEnd",0,0);await page.waitForTimeout(1200);
+  eq(await page.evaluate(()=>[_seen>=20,_bad,document.querySelector("#app").firstElementChild===_first,scrollY===_y,!!document.querySelector(".ebcopy,.ebshade"),document.getElementById("app").getAnimations({subtree:true}).filter(a=>a.playState==="running"&&a.effect.getTiming().iterations!==Infinity).length]),[true,0,true,true,false,0],"every frame the same pictures; the page as it was, where it was, still");
+  /* And it is alive: its back arrow goes back. */
+  await T("touchStart",6,400);for(let i=1;i<=10;i++){await T("touchMove",6+i*20,402);await page.waitForTimeout(16);}
+  await T("touchEnd",0,0);await page.waitForTimeout(700);
+  eq(await ev(page,"[V.tab,V.meal||null,!!document.querySelector('.ebcopy')]"),["food",null,false],"past a third: on Food");
+});
 await test("Back swipe in Arabic (owner, 30 Nov: it went back from the left side): the strip is on the right edge, the finger moves left, the page leaves to the left; from the left edge nothing happens",async(page,env)=>{
   await page.evaluate(async()=>{sessionStorage.setItem("bunyan:ownback","1");const st=await import("/js/state.js");st.S.prefs.anim=true;st.saveDB();});
   await page.reload();await pause(page,1500);

@@ -247,17 +247,22 @@ function stepBack(){
 /* The swipe (js/ui/edgeback.js): the page before is drawn under the finger before it is
    decided, then kept (commitPeek) or put back (cancelPeek). peekBack returns the place
    to come back to, or null where back is not available. */
-function peekBack(){
+/* take: called once the place is kept and just before the page before is drawn, so the gesture can
+   set the page you are on aside whole; put: gives it back before the render of a cancel, which
+   then only patches it (render.js, V.kept): nothing on it is built again. */
+function peekBack(take){
   if(!OWN||V.sheet||V.coach||!canBack()||!STACK.length)return null;
   var cur=loc();cur.y=window.pageYOffset||0;
   var l=STACK[STACK.length-1];
+  if(take)take();
   apply(l);V.osBack=true;
   if(H.render)H.render();
   try{window.scrollTo(0,l.y||0);}catch(e){}
   return cur;}
 function commitPeek(){STACK.pop();DEPTH=Math.max(0,DEPTH-1);}
-function cancelPeek(cur){
+function cancelPeek(cur,put){
   apply(cur);V.osBack=true;
+  if(put){put();V.kept=true;}
   if(H.render)H.render();
   try{window.scrollTo(0,cur.y||0);}catch(e){}}
 /* How deep the screen on show is: 0 a tab's own page, 1 a page opened from it, and so on. */
