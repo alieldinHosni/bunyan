@@ -204,6 +204,7 @@ function register(){
     V.food.kind=D.foodkind;render();
     var sb=document.querySelector("#sheet .srch-body"),l=sb&&sb.querySelector(".fs-lib");if(!l)return;
     var y=sb.scrollTop+l.getBoundingClientRect().top-sb.getBoundingClientRect().top;if(sb.scrollTop>y)sb.scrollTop=y;return;});
+  key("foodown",function(){if(!V.food)return;V.food.own=!V.food.own;render();topOfResults();return;});
   key("fmode",function(D){V.food.mode=D.fmode;render();return;});
   has("fback",function(){V.food.mode=(V.food.pick&&V.food.pick.from)||"search";render();return;});
   key("ftab",function(D){V.food.tab=D.ftab;render();return;});

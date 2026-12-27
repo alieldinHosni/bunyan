@@ -117,17 +117,24 @@ function recentFoods(){
         var f=foodById(it.fid);if(f)out.push(f);});});});
   return out.slice(0,20);}
 
-/* Before anything is typed: three ways in, then what is eaten most, the meals saved, the
-   foods made, and the last ones logged. A list with nothing in it is not there. */
+/* Before anything is typed: three ways in, then what has been eaten before, the meals saved, and
+   every food there is. A list with nothing in it is not there. */
 function searchHome(){
   var way=function(a,g,l){return '<button '+a+'>'+fi(g)+'<b>'+esc(l)+'</b></button>';};
-  var h='<div class="fs-ways">'+way(scanSupported()?'data-scan="1"':'data-typecode="1"',"code",t("Scan"))
-   +way('data-fmode="quick"',"pen",t("Describe"))+way('data-manual=""',"label",t("New food"))+'</div>';
+  /* The foods they made, behind a button of their own beside the ways in (4.71, owner 27 Dec: "could be a small
+     icon"): a tap shows them in the lists' place, another brings the lists back. One eaten often is in the
+     list of what was eaten all the same. */
+  var own=(S.myFoods||[]).slice().reverse(),on=own.length>0&&!!(V.food||{}).own;
+  var h='<div class="fs-ways'+(own.length?' four':'')+'">'+way(scanSupported()?'data-scan="1"':'data-typecode="1"',"code",t("Scan"))
+   +way('data-fmode="quick"',"pen",t("Describe"))+way('data-manual=""',"label",t("New food"))
+   +(own.length?way('data-foodown="1" aria-pressed="'+on+'"',"star",t("My foods")):'')+'</div>';
   var seen={},take=function(list,n){return list.filter(function(f){if(seen[f.id])return false;seen[f.id]=1;return true;}).slice(0,n);};
   var sec=function(l,b){return b?'<div class="aflbl">'+esc(t(l))+'</div>'+b:'';};
-  var often=take(frequentFoods(7),7),mine=take((S.myFoods||[]).slice().reverse(),50),rec=take(recentFoods(),12);
-  h+=sec("Often eaten",often.length?localCards(often):'')+sec("Your meals",mealsList())
-   +sec("Your foods",mine.length?localCards(mine):'')+sec("Recent",rec.length?localCards(rec):'')+library();
+  /* One list of what has been eaten (4.71, owner 27 Dec: Often eaten and Recent were "almost the same"): the most
+     often first, then the last ones that are not among them. */
+  var ate=take(frequentFoods(7),7);ate=ate.concat(take(recentFoods(),5));
+  if(on)return h+sec("Your meals",mealsList())+sec("Your foods",localCards(own));
+  h+=sec("Eaten before",ate.length?localCards(ate):'')+sec("Your meals",mealsList())+library();
   return h;}
 
 /* Every food there is, under their own lists (4.67, owner 27 Dec: "I could scroll and see the full food

@@ -7634,6 +7634,12 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-ways button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);min-height:96px;padding:var(--s2);border:1.5px solid var(--fs-line);border-radius:var(--r5);background:none;color:var(--text)}
 .fs-ways .fs-ic{width:32px;height:32px;stroke-width:1.6;color:var(--strong)}
 .fs-ways b{font-size:15px;font-weight:600}
+.fs-ways.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.fs-ways.four button{min-height:88px;padding:var(--s2) var(--s1)}
+.fs-ways.four .fs-ic{width:28px;height:28px}
+.fs-ways.four b{font-size:13px;line-height:1.2;text-align:center}
+.fs-ways button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--onAccent)}
+.fs-ways button[aria-pressed=true] .fs-ic{color:inherit}
 .sheetbox .fs-add{display:flex;align-items:center;gap:var(--s3);min-height:64px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .sheetbox .fs-add .afres-b{flex:1;min-width:0;padding:var(--s2) 0;border:0;background:none;text-align:start}
 .sheetbox .fs-add .afres-n{font-size:17px;font-weight:600;color:var(--text)}

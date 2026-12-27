@@ -3373,7 +3373,7 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
   "What you plan to eat in a day, your daily goal and the foods you saved.": "ما تخطط لأكله في اليوم، وهدفك اليومي، والأطعمة التي حفظتها.",
   "Tap + for each glass you drink. Tap the glass to change the count.": "اضغط + مع كل كوب تشربه. اضغط على الكوب لتعديل العدد.",
   "of {n} L": "من {n} لتر",
-  "Often eaten": "تأكله كثيرًا",
+  "Eaten before": "أكلته من قبل",
   "Describe": "اكتبها",
   "Scan": "امسح",
   "Log this plan": "سجّل هذه الخطة",
