@@ -160,7 +160,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat this motion for the prescribed amount of repetitions.
 
 ### 13. Seated Cable Rows
-- File: `Seated_Cable_Rows.webp`
+- File: `Seated_Cable_Rows.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
 - Camera: side
@@ -199,7 +199,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions.
 
 ### 16. Hammer Curls
-- File: `Hammer_Curls.webp`
+- File: `Hammer_Curls.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, black, fitted**
 - Camera: front three-quarter
@@ -221,7 +221,7 @@ Rules: [README.md](README.md). Work from the top down.
   1. Facing a high pulley with a rope or dual handles attached, pull the weight directly towards your face, separating your hands as you do so. Keep your upper arms parallel to the ground.
 
 ### 18. Leg Extensions
-- File: `Leg_Extensions.webp`
+- File: `Leg_Extensions.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -233,7 +233,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of times.
 
 ### 19. Barbell Bench Press - Medium Grip
-- File: `Barbell_Bench_Press_-_Medium_Grip.webp`
+- File: `Barbell_Bench_Press_-_Medium_Grip.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
 - Camera: side, slightly above
@@ -246,7 +246,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. When you are done, place the bar back in the rack.
 
 ### 20. Standing Biceps Cable Curl
-- File: `Standing_Biceps_Cable_Curl.webp`
+- File: `Standing_Biceps_Cable_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, black, fitted**
 - Camera: side
@@ -270,7 +270,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions.
 
 ### 22. Machine Shoulder (Military) Press
-- File: `Machine_Shoulder_Military_Press.webp`
+- File: `Machine_Shoulder_Military_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
 - Camera: front three-quarter
@@ -310,7 +310,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. When you are done, place the bar back in the rack.
 
 ### 25. Butterfly
-- File: `Butterfly.webp`
+- File: `Butterfly.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
 - Camera: front
