@@ -14,13 +14,13 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 6. **Before each new batch, read the newest comments on the pull request.** Claude writes corrections there. Remake those first, under the same file name.
 7. When a session ends or a limit is reached, stop after a push. "Continue" starts again at the next missing photo.
 
-8. An exercise marked **done** in the list is in the app already: skip it. **Always read this list on `main`**; copies on other branches are old. 1 to 12 are done; the next is 13, Seated Cable Rows.
+8. An exercise marked **done** in the list is in the app already: skip it. **Always read this list on `main`**; copies on other branches are old. The next is the first one not marked.
 
 ## Corrections so far (Claude, 27 December)
 
 - A dumbbell has two heads. In the reverse flye a third one showed behind each hand.
 - Underarm hair still showed in three photos: look at every raised arm before saving.
-- On a cable or stack machine the lifted plates move between start and finish, as they did in the leg curl.
+- On a cable or stack machine the weight stack is inside a plain closed tower, the same in both photos (as in Machine Bench Press): plates that are seen come out wrong. No loose plates on a stack machine.
 - **No duplicates.** One exercise, one picture, one file. No options, no second version, never an exercise that is on the branch or marked done. Only a wrong picture is made again, and
   it replaces the wrong one.
 - Start and finish are two clearly different positions, never the same photo twice.

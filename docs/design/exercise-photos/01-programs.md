@@ -173,7 +173,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 14. Hack Squat
-- File: `Hack_Squat.webp`
+- File: `Hack_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -187,7 +187,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Begin to raise the unit as you exhale by pushing the floor with mainly with the heel of your foot as you straighten the legs again and go back to the starting position.
 
 ### 15. Bent Over Barbell Row
-- File: `Bent_Over_Barbell_Row.webp`
+- File: `Bent_Over_Barbell_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
 - Camera: side
@@ -258,7 +258,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions.
 
 ### 21. Hanging Leg Raise
-- File: `Hanging_Leg_Raise.webp`
+- File: `Hanging_Leg_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: side
@@ -283,7 +283,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 23. Seated Dumbbell Press
-- File: `Seated_Dumbbell_Press.webp`
+- File: `Seated_Dumbbell_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Camera: front
@@ -297,7 +297,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the recommended amount of repetitions.
 
 ### 24. Barbell Incline Bench Press - Medium Grip
-- File: `Barbell_Incline_Bench_Press_-_Medium_Grip.webp`
+- File: `Barbell_Incline_Bench_Press_-_Medium_Grip.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
 - Camera: side
@@ -323,7 +323,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 26. Machine Bench Press
-- File: `Machine_Bench_Press.webp`
+- File: `Machine_Bench_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
 - Camera: side

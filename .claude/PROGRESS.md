@@ -1,3 +1,10 @@
+# BUNYAN 4.54 — six more of Bunyan's own exercise photographs — 27 December 2026
+
+Hack squat, bent over barbell row, hanging leg raise, seated dumbbell press, barbell incline bench press, machine bench press (PR #352; 18 of 939 done). The first with a tank top:
+hack squat. Sent back: hammer curls (finish only half way up), leg extensions (a plate attached to nothing). Rule added: weight stacks inside a closed tower.
+- Common mistakes (and the short lines shown when the steps cannot be loaded): a leg raise or a crunch no longer warns of "curling the arms", nor a calf raise or
+  a glute kickback of a press's faults (view.js wordsOf); hanging and leg raises have their own three.
+
 # Exercise photo list: clothes decided for every exercise — 27 December 2026 (no version, nothing in the app changed)
 
 "May sometimes wear a tank top" was never followed, and ChatGPT repeated exercises. Each of the 939 now has a "Clothes" line, by its main muscle: shirtless for the trunk and

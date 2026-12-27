@@ -38,7 +38,7 @@ import {missedNow} from "../engine/missed.js";
 import {friends, snapStats} from "../engine/share.js";
 import {fmtEst, fmtW, inLb, toDisp, wUnit} from "../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../util.js";
-import {CUES, ex_isTimed, GRIPSVG, mistakesFor, progressBar, seg, sparkline, stepperInput, V} from "./view.js";
+import {CUES, ex_isTimed, GRIPSVG, mistakesFor, wordsOf, progressBar, seg, sparkline, stepperInput, V} from "./view.js";
 import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
@@ -1021,8 +1021,8 @@ function vSheet(){
        reads five paragraphs between sets), the row that opens them last in the list as in every
        other one. The mistakes come from the movement, so every press shows the same three: one
        closed row under the steps. */
-    /* A leg curl is filed with the elbow curls: it is not told to pin its elbows. */
-    var steps=exSteps(nD)||(!/^Elbow/.test(pD)||/Biceps|Triceps|Forearms/.test(mD)?CUES[pD]||CUES.Isolation:CUES.Isolation),allSteps=!!V.exsteps,few=steps.length<=4;
+    /* A leg curl is filed with the elbow curls, a leg raise with the rows: each is told what is its own (view.js wordsOf). */
+    var steps=exSteps(nD)||CUES[wordsOf(pD,mD)]||CUES.Isolation,allSteps=!!V.exsteps,few=steps.length<=4;
     b+='<section class="pn"><div class="pn-h"><h3>'+t("How to do it")+'</h3>'+ytD+'</div><ol class="exd-steps">';
     (few||allSteps?steps:steps.slice(0,3)).forEach(function(c,i){
       b+='<li class="exd-step"><span class="exd-num num" aria-hidden="true">'+(i+1)+'</span><p dir="auto">'+esc(t(c))+'</p></li>';});
@@ -1031,7 +1031,7 @@ function vSheet(){
     b+='<button class="exd-more" data-exmiss="1" aria-expanded="'+!!V.exmiss+'"><span>'+t("Common mistakes")+'</span><span class="ico ico-cdown" aria-hidden="true"></span></button>';
     if(V.exmiss){
       b+='<ul class="exd-miss" data-k="exmiss">';
-      mistakesFor(nD,pD).forEach(function(c){b+='<li><b aria-hidden="true">\u00d7</b><span>'+esc(t(c))+'</span></li>';});
+      mistakesFor(nD,wordsOf(pD,mD)).forEach(function(c){b+='<li><b aria-hidden="true">\u00d7</b><span>'+esc(t(c))+'</span></li>';});
       b+='</ul>';}
     b+='</section>'+musD;
     /* The frame pins ADD TO WORKOUT to the foot of the screen. It shows only when
