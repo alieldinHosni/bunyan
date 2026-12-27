@@ -31,7 +31,7 @@ import {fmtW, toDisp, wUnit} from "../units.js";
 import {esc, fmtN, num, shortd, today} from "../util.js";
 import {versionName} from "../version.js";
 import {canBuzz, seg, V} from "./view.js";
-import {iconOf, modeOf, themeOf, THEMES} from "./theme.js";
+import {iconOf, modeOf, themeOf, THEMES, recolours} from "./theme.js";
 import {glyph, active, goalArt} from "./glyphs.js";
 import {remindSheet} from "./youpage.js";
 import {mealStyle} from "../engine/meals.js";
@@ -197,6 +197,7 @@ function appSheet(){
   return '<h2>'+t("Theme")+'</h2>'
    +'<section class="sg">'+picks
    +seg({items:[["dark",t("Dark")],["light",t("Light")]],value:thMode,attr:"lookmode",cls:"thmode",label:t("Mode"),key:"lookmode",soft:true})
+   +(recolours()?'<p class="sg-f">'+esc(t("Colours dull, or Light looks dark? Samsung's browser is darkening Bunyan. In that browser's settings, turn off dark mode for web pages."))+'</p>':"")
    +'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("App icon")+'</h3>'+icons
    +'<p class="sg-f">'+esc(icCur==="auto"?t("The icon changes with the theme."):t("The icon stays this colour whatever the theme."))+'</p>'

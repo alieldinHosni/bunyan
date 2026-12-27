@@ -9,6 +9,7 @@
    Markup (views/assess.js ruler): <div class="asrul" data-rul="FIELD_ID" data-min data-max
    data-step data-tick> with a track of the full width inside. The ruler is always drawn
    left to right, Arabic too: it is a scale, like the numbers on it. */
+import {isReduced} from "./motion.js";
 import {tap} from "./view.js";
 
 var setting=null,own=false;
@@ -33,6 +34,24 @@ function wheelScroll(w){
   if(String(i)===w.getAttribute("data-at"))return;
   var was=w.children[+w.getAttribute("data-at")];if(was){was.classList.remove("on");was.setAttribute("aria-selected","false");}
   w.setAttribute("data-at",String(i));w.children[i].classList.add("on");w.children[i].setAttribute("aria-selected","true");tap("light");}
+/* The figure over a ruler moving fast (owner, 27 Dec: "the numbers doesn't animate smoothly when I …
+   move the scroller fast"): a scroll reports where it is once a frame, ten kilos on from the last,
+   and "78" and "78.5" are not as wide. So the figure counts its way there, a share of what is left
+   each frame, always with the scale's decimals. A short move is shown as it is. */
+var GL=null;
+function said(v,step){var d=String(step).split(".")[1];return v.toFixed(d?d.length:0);}
+function glide(f,from,to,step){
+  if(isReduced()||Math.abs(to-from)<=step*2){GL=null;f.value=said(to,step);return;}
+  var run=GL&&GL.f===f;GL={f:f,at:from,to:to,step:step};f.value=said(round(from,step),step);
+  if(run)return;
+  var go=function(){
+    var s=GL;if(!s||!s.f.isConnected||document.activeElement===s.f&&!s.f.readOnly){if(s&&s.f.isConnected)s.f.value=said(s.to,s.step);GL=null;return;}
+    var left=s.to-s.at,by=Math.max(s.step,Math.abs(left)*.4);
+    s.at=Math.abs(left)<=by?s.to:s.at+(left>0?by:-by);
+    s.f.value=said(round(s.at,s.step),s.step);
+    if(s.at===s.to){GL=null;return;}
+    requestAnimationFrame(go);};
+  requestAnimationFrame(go);}
 function onScroll(ev){
   var r=ev.target;if(r&&r.classList&&r.classList.contains("whl")){if(setting!==r)wheelScroll(r);return;}
   if(!r||!r.classList||!r.classList.contains("asrul"))return;
@@ -42,13 +61,16 @@ function onScroll(ev){
   if(String(v)===r.getAttribute("data-at"))return;
   var was=num(r.getAttribute("data-at"));r.setAttribute("data-at",String(v));
   var f=document.getElementById(r.getAttribute("data-rul"));if(!f)return;
-  f.value=String(v);own=true;try{f.dispatchEvent(new Event("input",{bubbles:true}));}finally{own=false;}
+  /* What is kept is where the ruler is, at once; what is seen glides there. */
+  var seen=GL&&GL.f===f?GL.at:was;
+  f.value=said(v,g.step);own=true;try{f.dispatchEvent(new Event("input",{bubbles:true}));}finally{own=false;}
+  glide(f,seen,v,g.step);
   if(Math.floor(v)!==Math.floor(was))tap("light");}
 /* Typing into the field moves its ruler. */
 function onInput(ev){
   var f=ev.target;if(own||!f||!f.id)return;
   var r=document.querySelector('.asrul[data-rul="'+f.id+'"]');if(!r||setting===r)return;
-  var v=num(f.value);if(v)place(r,v);}
+  GL=null;var v=num(f.value);if(v)place(r,v);}
 /* After a render: a ruler is put at its field's value when it is new, or when its scale
    or the field changed under it (kilograms to pounds). */
 function syncRulers(){

@@ -406,10 +406,17 @@ function foodById(id){
   var my=S.myFoods||[],n=(FOODDB||[]).length+my.length;
   if(BYID.n!==n){BYID={n:n,m:{}};(FOODDB||[]).forEach(function(f){BYID.m[f.id]=f;});my.forEach(function(f){BYID.m[f.id]=f;});}
   return BYID.m[id]||null;}
+/* Arabic names are in the food list, which loads on demand: a page that shows a planned or a logged
+   food before anything asked for it had them in English, for good (owner, 27 Dec). What was wanted
+   and missing is noted here, and the render that drew it asks for the list (ui/render.js). Once:
+   a list that would not load leaves the names it has. */
+var MISSED=false;
+function namesMissed(){var m=MISSED&&!FOODDB;MISSED=false;return m;}
 /* x: a food, or a logged item ({fid, n}). */
 function foodName(x){
   if(!x)return "";
   var f=x.kcal!=null&&x.per!=null&&x.id?x:foodById(x.fid||x.id),own=x.n||(f&&f.n)||"";
+  if(!f&&!FOODDB&&(x.fid||x.id)&&S.prefs&&S.prefs.lang==="ar")MISSED=true;
   if(!f||f.src==="you"||f.cat==="My Foods")return own;
   if(S.prefs&&S.prefs.lang==="ar"){
     var a=AR_NAME[f.id]||(f.a||[]).filter(function(z){return /[؀-ۿ]/.test(z);})[0];
@@ -437,4 +444,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {density, foodById, foodName, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};

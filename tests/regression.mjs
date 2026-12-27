@@ -6381,7 +6381,7 @@ await test("Assessment look (3.35): height and weight on a ruler that writes the
   eq([...r1,...r3],[["as_age","30"],["as_weight","82"]],"each ruler starts at its field's value, one a screen (height has its wall, 3.48)");
   /* Slid by ten ticks: the weight's field and the draft follow, in half kilograms. */
   await page.$eval('.asrul[data-rul="as_weight"]',r=>{r.scrollLeft+=10*8;});await pause(page,200);
-  eq(await page.evaluate(()=>document.getElementById("as_weight").value),"87","the field shows the ruler's value");
+  eq(await page.evaluate(()=>document.getElementById("as_weight").value),"87.0","the field shows the ruler's value");
   eq(await ev(page,"V.asd.weight"),87,"and the draft has it, in kilograms");
   await go("height");
   await page.fill('#as_height','172');await pause(page,150);
@@ -8848,6 +8848,45 @@ await test("A name once set is still a tap away (owner, 21 Dec: tapping my name 
   await tapTab(page,"profile");await pause(page,400);
   await page.tap('#app .pid-name.named');await pause(page,500);
   eq(await ev(page,"[V.sheet,!!document.querySelector('#sheet input')]"),["ask",true],"the name opens the box to change it");
+});
+await test("A phone's browser does not recolour the app (owner, 27 Dec, Android: Light was dark, buttons dull): with the browser's own dark forced on, Light is light and Dark is the app's dark; Samsung's is given the opening screen without a frame, and told where its switch is",async(page,env)=>{
+  await page.emulateMedia({colorScheme:"dark"});const cdp=await env.ctx.newCDPSession(page);await cdp.send("Emulation.setAutoDarkModeOverride",{enabled:true});
+  const lum=async mode=>{await page.evaluate(async m=>{const S=(await import("/js/state.js")).S;S.theme=m;S.prefs.palette="mono";(await import("/js/ui/render.js")).render();},mode);await pause(page,700);
+    const b=(await page.screenshot({clip:{x:2,y:300,width:4,height:4}})).toString("base64");
+    return page.evaluate(async b=>{const i=new Image();i.src="data:image/png;base64,"+b;await i.decode();const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.drawImage(i,0,0,1,1);return x.getImageData(0,0,1,1).data[0];},b);};
+  const l=await lum("light"),d=await lum("dark");await cdp.send("Emulation.setAutoDarkModeOverride",{});
+  if(l<225||d>40)throw new Error("light ground "+l+", dark ground "+d);
+  eq(await page.evaluate(()=>[document.querySelector('meta[name="color-scheme"]').content,getComputedStyle(document.documentElement).colorScheme]),["only dark","dark only"],"said both ways");
+  const m=await page.evaluate(async()=>{const a=await(await fetch("manifest.webmanifest")).json(),b=await(await fetch("manifest-samsung.webmanifest")).json();return [a.name,b.name,a.icons.some(i=>i.purpose==="maskable"),b.icons.some(i=>/maskable/.test(i.purpose||"")),(await Promise.all(b.icons.map(i=>fetch(i.src)))).every(r=>r.ok)];});
+  eq(m,["Bunyan","Bunyan",true,false,true]);
+});
+await test("The ruler's number counts, it does not jump (owner, 27 Dec: \"the numbers doesn't animate smoothly when I … move the scroller fast\"): a thrown ruler glides its figure and lands on where it stopped; what is kept is right at once; no more buzzes than a finger can tell",async page=>{
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");S.prefs.anim=true;S.prefs.haptic=true;window._vib=0;navigator.vibrate=()=>{_vib++;return true;};
+    V.asd=A.draftFrom();Object.assign(V.asd,{sex:"f",age:60,height:160,weight:70});V.asd.step=A.STEPS.indexOf("weight");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,900);
+  const r=await page.evaluate(async()=>{const f=document.getElementById("as_weight"),r=document.querySelector(".asrul"),V=(await import("/js/ui/view.js")).V,seen=[];r.scrollLeft+=320;
+    await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);const kept=V.asd.weight;for(let i=0;i<30;i++){seen.push(f.value);await new Promise(requestAnimationFrame);}
+    const u=[...new Set(seen)].map(Number);return {kept,end:f.value,steps:u.length>=5,up:u.every((v,i)=>!i||v>u[i-1]),dec:seen.every(x=>/\.\d$/.test(x)),vib:_vib<=3};});
+  eq(r,{kept:90,end:"90.0",steps:true,up:true,dec:true,vib:true});
+});
+await test("Arabic foods are in Arabic from a cold start, and the plate is the meal's own (owner, 27 Dec: \"why the food is English when the app is arabic also why the circled icon is the same for any meal?\"): the food list is asked for when a name needs it; the planned foods are on the plate, whatever the meal is called; eaten, the plate counts",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/meals.js");await new Promise(r=>N.loadFoods(r));S.prefs.lang="ar";
+    const it=["omelette","areesh","baladi","cucumber"].map(q=>N.FOODDB.find(f=>f.n.toLowerCase().startsWith(q))).map((f,i)=>({fid:f.id,n:f.n,label:"100 g",grams:100,kcal:100+i,p:5,c:5,f:5,fib:1,src:"plan"}));M.mealSlots().forEach((s,i)=>M.ownSlot(s.id).plan=it.slice(0,4-i%4));st.saveDB();});
+  await page.reload();await pause(page,1500);
+  const at=i=>page.evaluate(async i=>{const V=(await import("/js/ui/view.js")).V,M=await import("/js/engine/meals.js");V.tab="food";V.meal=M.mealSlots()[i].id;(await import("/js/ui/render.js")).render();},i);
+  const see=()=>page.evaluate(()=>[document.querySelectorAll("#app .fs-srv img").length,[...document.querySelectorAll("#app .fs-row b")].every(e=>/[\u0600-\u06ff]/.test(e.textContent)),!!document.querySelector("#app .fs-plate .art")]);
+  await at(0);await pause(page,1500);eq(await see(),[4,true,false],"four foods, their names in Arabic");
+  await at(2);await pause(page,300);eq(await see(),[2,true,false],"another meal, its own two");
+  await page.click("#app [data-logplan]");await pause(page,500);eq((await see())[0],0,"eaten: the plate counts it");
+});
+await test("Height in Arabic as in English (owner, 27 Dec: \"this page doesn't work the same in Arabic\"): the line runs from the figure's side to the tape, the figure stands clear of the tape, its number is not over it and says سم; the goals are in plain words and the picked one is explained",async page=>{
+  const at=(lang,step)=>page.evaluate(async a=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");S.prefs.lang=a[0];S.prefs.anim=false;V.asd=A.draftFrom();Object.assign(V.asd,{sex:"f",age:60,height:165,weight:70,goal:"lose"});V.asd.step=A.STEPS.indexOf(a[1]);V.assess=true;(await import("/js/ui/render.js")).render();},[lang,step]);
+  const m=()=>page.evaluate(()=>{const b=s=>document.querySelector("#app "+s).getBoundingClientRect(),w=b(".ashw-wall"),t=b(".ashw-tape"),h=b(".ashw-head"),f=b(".ashw-fig"),n=b(".ashw-b"),off=(a,c)=>a.right<=c.left+1||a.left>=c.right-1;
+    return [h.width>w.width*.85,off(f,t),off(n,t),Math.round(Math.abs((f.left+f.right)/2-(w.left+w.right)/2)),document.querySelector("#app .ashw-b").textContent];});
+  await at("en","height");await pause(page,500);const en=await m();await at("ar","height");await pause(page,900);const ar=await m();
+  eq(en,[true,true,true,64,"165 cm"]);eq(ar,[true,true,true,64,"165 سم"]);
+  await at("ar","goal");await pause(page,400);
+  const g=await page.evaluate(()=>[document.querySelector("#app .as-sub").textContent,document.querySelector("#app .asgoals").textContent]);
+  if(!/الدهون/.test(g[0])||!/خسارة الوزن والدهون/.test(g[1])||/تنشيف|تضخيم/.test(g[1]))throw new Error("goals: "+JSON.stringify(g));
 });
 await test("Height against a wall (owner, 21 Dec: the figure picked, a tape on the wall, the head where the height is): a finger on the wall sets it, − and + step it, the figure is the one picked",async page=>{
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");

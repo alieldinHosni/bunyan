@@ -1,11 +1,11 @@
 {
-  "name": "Bunyan — Train, Fuel, Progress",
+  "name": "Bunyan",
   "short_name": "Bunyan",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#070B1A",
+  "background_color": "#080F20",
   "theme_color": "#070B1A",
   "icons": [
     {

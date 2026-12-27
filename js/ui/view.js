@@ -92,7 +92,11 @@ var IOS=typeof navigator!=="undefined"&&(/iP(hone|ad|od)/.test(navigator.userAge
 function canBuzz(){return typeof navigator!=="undefined"&&("vibrate" in navigator||IOS);}
 function buzz(ms){
   try{if(navigator.vibrate)navigator.vibrate(ms||10);}catch(e){}}
+/* A light tick is one a finger can tell from the next: a ruler thrown across asked for fifty in a
+   second, which an Android phone plays as one long buzz (owner, 27 Dec). */
+var TICK=0;
 function tap(kind){
+  if(kind==="light"){var n=Date.now();if(n-TICK<60)return;TICK=n;}
   if(S.prefs.haptic!==false)buzz(kind==="heavy"?18:kind==="ok"?[12,40,12]:9);
 }
 function audioOn(){

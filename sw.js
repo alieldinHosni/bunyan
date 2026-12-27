@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v474";
+const CACHE = "bunyan-v475";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -17,7 +17,7 @@ const isSteps = u => u.origin === self.location.origin && /\/(instructions|setup
 const isThumb = u => u.origin === self.location.origin && /\/img\/exp?\/[^/]+\.webp$/.test(u.pathname);
 /* instructions.json (595 KB) is deliberately absent: it is kept on first use, in MEDIA,
    by its handler below, so it no longer blocks first install. */
-const FILES = ["./", "./index.html", "./manifest.webmanifest",
+const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-samsung.webmanifest", "./icon-square-512.png",
                "./exercises.json", "./foods.json",
                "./icon-180.png", "./icon-512.png", "./icon-maskable-512.png", "./icon-red-180.png", "./icon-mono-180.png",
                "./img/visuals/barbell-light.webp",

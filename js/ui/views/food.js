@@ -78,6 +78,14 @@ function fsTop(title,o){
 function mealPic(items){
   var top=items.map(function(it){return {ph:foodPhoto(foodOfItem(it)),k:+it.kcal||0};}).filter(function(x){return x.ph;}).sort(function(a,b){return b.k-a.k;})[0];
   return top?'<span class="fs-mph"><img src="'+top.ph+'" alt="" decoding="sync"></span>':plateSvg(sumNutrition(items)).svg;}
+/* What is planned for a meal, served on its plate until it is eaten (owner, 27 Dec: "why the circled
+   icon is the same for any meal? I might number the meals, or … pre workout, so it should be
+   flexible"): the photographs of its own foods, the most calories first, four at most. It goes by
+   what is in the meal, whatever the meal is called. Nothing planned, an empty plate. */
+function served(plan){
+  var seen={},ph=plan.map(function(it){return {ph:foodPhoto(foodOfItem(it)),k:+it.kcal||0};}).filter(function(x){return x.ph&&!seen[x.ph]&&(seen[x.ph]=1);})
+    .sort(function(a,b){return b.k-a.k;}).slice(0,4);
+  return ph.length?'<span class="fs-srv n'+ph.length+'" aria-hidden="true">'+ph.map(function(x){return '<img src="'+x.ph+'" alt="" decoding="sync">';}).join("")+'</span>':"";}
 /* What a meal being built comes to: its calories, then its macros. */
 function sumHead(tot){return '<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div>'+macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());}
 /* The top row of a meal of their own: its name, which a tap changes. */
@@ -192,7 +200,7 @@ var SRCW={est:"Estimated",you:"Yours",off:"Branded"};
 function vMeal(dsel,name){
   var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planOf(name),pt=plan.length?sumNutrition(plan):null;
   var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?"":dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
-  h+='<div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':'<span class="fs-none">'+art("loaf",{still:true})+'</span>')+'</div>'
+  h+='<div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':served(plan))+'</div>'
    +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div>';
   if(items.length)h+=macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());
   /* A food: its amount, changed or removed with a tap on it. An estimate says it is one. */
