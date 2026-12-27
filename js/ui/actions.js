@@ -34,7 +34,7 @@ function closeSheet(){if(V.sheet==="set_avatar"||V.sheet==="covpick")clearCrop()
   /* A weight or steps typed and left with the X was not saved: the sheet opens next time from
      what is, not from what was let go. */
   V.draft.bw=V.draft.st=V.draft.gw=null;
-  V.sheet=null;V.sd=null;V.exq="";render();}
+  V.sheet=null;V.sd=null;V.exq="";V.kitq="";V.kitmine=null;V.kitopen=null;render();}
 function val(id){var el=document.getElementById(id);return el?el.value:"";}
 
 /* Named actions for the ask/confirm sheets. Nothing is eval'd: the sheet carries

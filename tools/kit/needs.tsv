@@ -26,9 +26,9 @@ Arm Swings	-
 Arnold Dumbbell Press	db
 Around The Worlds	db bench
 Assisted Pull-Up Machine	assist
-Atlas Stone Trainer	strong
-Atlas Stones	strong
-Axle Deadlift	strong
+Atlas Stone Trainer	stones
+Atlas Stones	stones
+Axle Deadlift	axle
 Back Flyes - With Bands	band
 Backward Drag	sled
 Backward Medicine Ball Throw	med
@@ -70,7 +70,7 @@ Battling Ropes	ropes
 Bayesian Cable Curl	cable
 Bear Crawl Sled Drags	sled
 Behind Head Chest Stretch	-
-Belt Squat	otherm
+Belt Squat	beltsq
 Bench Dips	-
 Bench Jump	box
 Bench Press - Powerlifting	bb rack bench
@@ -96,7 +96,7 @@ Bodyweight Flyes	bb/ez
 Bodyweight Mid Row	bar
 Bodyweight Squat	-
 Bodyweight Walking Lunge	-
-Bosu Ball Cable Crunch With Side Bends	cable bal/ball
+Bosu Ball Cable Crunch With Side Bends	cable bosu/ball
 Bottoms Up	-
 Bottoms-Up Clean From The Hang Position	kb
 Box Jump (Multiple Response)	box
@@ -288,7 +288,7 @@ External Rotation	db bench
 External Rotation with Band	band
 External Rotation with Cable	cable
 Face Pull	cable
-Farmer's Walk	db/kb/strong
+Farmer's Walk	db/kb/farmh/bags
 Fast Skipping	-
 Figure-Four Stretch	-
 Finger Curls	bb
@@ -354,7 +354,7 @@ Hip Adduction Machine	hipm
 Hip Circles (prone)	-
 Hip Extension with Bands	band
 Hip Flexion with Band	band
-Hip Lift with Band	band
+Hip Lift with Band	band/loop
 Hip Thrust Machine	glutem
 Hollow Body Hold	-
 Hug A Ball	ball
@@ -403,7 +403,7 @@ Jefferson Squats	bb
 Jerk Balance	bb
 Jerk Dip Squat	bb rack
 Jumping Jacks	-
-Keg Load	strong
+Keg Load	keg
 Kettlebell Arnold Press	kb
 Kettlebell Dead Clean	kb
 Kettlebell Figure 8	kb
@@ -428,7 +428,7 @@ Knee Across The Body	-
 Knee Circles	-
 Knee Tuck Jump	-
 Knee-to-Wall Ankle Mobilisation	-
-Knee/Hip Raise On Parallel Bars	dip
+Knee/Hip Raise On Parallel Bars	dip/capt
 Kneeling Arm Drill	-
 Kneeling Cable Crunch With Alternating Oblique Twists	cable
 Kneeling Cable Triceps Extension	cable bench
@@ -464,8 +464,8 @@ Leverage Shrug	otherm
 Linear 3-Part Start Technique	-
 Linear Acceleration Wall Drill	-
 Linear Depth Jump	box
-Log Lift	strong
-London Bridges	strong
+Log Lift	log
+London Bridges	climb
 Looking At Ceiling	-
 Low Cable Crossover	cable
 Low Cable Triceps Extension	cable bench
@@ -494,16 +494,16 @@ Lying Pelvic Tilt	-
 Lying Prone Quadriceps	-
 Lying Rear Delt Raise	db bench
 Lying Supine Dumbbell Curl	db bench
-Lying T-Bar Row	rowm
+Lying T-Bar Row	tbar
 Lying Triceps Press	bb/ez bench
 Machine Bench Press	chestm
 Machine Bicep Curl	armm
 Machine Chest Press	chestm
-Machine Lateral Raise	shoulderm
+Machine Lateral Raise	latm
 Machine Preacher Curls	armm
 Machine Shoulder (Military) Press	shoulderm
 Machine Triceps Dip	dipm
-Machine Triceps Extension	armm
+Machine Triceps Extension	trim
 Meadows Row	bb
 Medicine Ball Chest Pass	med
 Medicine Ball Full Twist	med
@@ -512,7 +512,7 @@ Middle Back Shrug	db inc
 Middle Back Stretch	-
 Mini Hops	-
 Mixed Grip Chin	bar
-Monster Walk	band
+Monster Walk	band/loop
 Mountain Climbers	-
 Moving Claw Series	-
 Muscle Snatch	bb
@@ -583,7 +583,7 @@ Parallel Bar Dip	dip
 Pec Deck Fly	pec
 Pelvic Tilt Into Bridge	-
 Pendlay Row	bb
-Pendulum Squat	hack
+Pendulum Squat	pend
 Peroneals Stretch	-
 Peroneals-SMR	roller
 Physioball Hip Bridge	ball
@@ -646,26 +646,26 @@ Reverse Flyes	db inc
 Reverse Flyes With External Rotation	db inc
 Reverse Grip Bent-Over Rows	bb
 Reverse Grip Triceps Pushdown	cable
-Reverse Hyperextension	ghd
+Reverse Hyperextension	revhyp
 Reverse Machine Flyes	pec
 Reverse Plate Curls	plate
 Reverse Triceps Bench Press	bb rack bench
 Rhomboids-SMR	roller
-Rickshaw Carry	strong
-Rickshaw Deadlift	strong
+Rickshaw Carry	farmh
+Rickshaw Deadlift	farmh
 Ring Dips	rings
 Rocket Jump	-
 Rocking Standing Calf Raise	bb rack
 Rocky Pull-Ups/Pulldowns	bar/lat
 Romanian Deadlift	bb
 Romanian Deadlift from Deficit	bb
-Rope Climb	strong
+Rope Climb	climb
 Rope Crunch	cable
 Rope Straight-Arm Pulldown	lat/cable
 Round The World Shoulder Stretch	-
 Runner's Stretch	-
 Russian Twist	-
-Sandbag Load	strong
+Sandbag Load	sandbag
 Scapular Pull-Up	bar
 Scapular Push-Up	-
 Scissor Kick	-
@@ -679,7 +679,7 @@ Seated Bent-Over Two-Arm Dumbbell Triceps Extension	db
 Seated Biceps	-
 Seated Cable Rows	crow/cable
 Seated Cable Shoulder Press	cable
-Seated Calf Raise	calfm
+Seated Calf Raise	seatcalf
 Seated Calf Stretch	-
 Seated Close-Grip Concentration Barbell Curl	bb/ez
 Seated Dumbbell Curl	db/bags
@@ -695,7 +695,7 @@ Seated Good Mornings	bb rack box/bench
 Seated Hamstring	-
 Seated Hamstring and Calf Stretch	-
 Seated Head Harness Neck Resistance	neckh plate
-Seated Leg Curl	legcurl
+Seated Leg Curl	seatcurl
 Seated Leg Tucks	-
 Seated Machine Row	rowm
 Seated One-Arm Dumbbell Palms-Down Wrist Curl	db
@@ -753,7 +753,7 @@ Sled Overhead Triceps Extension	sled
 Sled Push	sled
 Sled Reverse Flye	sled
 Sled Row	sled
-Sledgehammer Swings	strong
+Sledgehammer Swings	hammer
 Slow Pelvic Floor Squeeze	-
 Smith Incline Shoulder Raise	smith inc
 Smith Machine Behind the Back Shrug	smith
@@ -879,7 +879,7 @@ The Straddle	-
 Thigh Abductor	hipm
 Thigh Adductor	hipm
 Thoracic Rotation	-
-Tire Flip	strong
+Tire Flip	tire
 Toe Touchers	-
 Torso Rotation	ball/med
 Trap Bar Deadlift	trap
@@ -914,7 +914,7 @@ Weighted Ball Side Bend	ball plate
 Weighted Bench Dip	plate
 Weighted Crunches	plate/db
 Weighted Jump Squat	bb rack
-Weighted Pull Ups	bar belt/db
+Weighted Pull Ups	bar belt/vest
 Weighted Sissy Squat	plate
 Weighted Sit-Ups - With Bands	band dec
 Weighted Squat	belt plate box/bench
@@ -933,7 +933,7 @@ World's Greatest Stretch	-
 Wrist Circles	-
 Wrist Roller	wristr plate
 Wrist Rotations with Straight Bar	bb
-Yoke Walk	strong
+Yoke Walk	yoke
 Zercher Squats	bb rack
 Zottman Curl	db
 Zottman Preacher Curl	db preach/inc
@@ -942,7 +942,7 @@ Bicycling	-
 Bicycling, Stationary	bike
 Elliptical Trainer	ellip
 Jogging, Treadmill	tread
-Recumbent Bike	bike
+Recumbent Bike	recb
 Rope Jumping	jrope
 Rowing, Stationary	rower
 Running, Treadmill	tread

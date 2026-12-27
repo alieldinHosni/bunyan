@@ -42,6 +42,7 @@
         usable(name, gear), avoids(name, limits), familiar() → {name:1} they have logged,
         pool {name:1} the app's programs use, dose(name) → {sets, rest}, train(goal),
         favs[], skip[], skilled, weekdays(n) → ISO weekdays. */
+import {needsOf, onOwn} from "../data/gearart.js";
 import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {RANGE, recoverOf, statusOf} from "../coach/landmarks.js";
@@ -216,7 +217,7 @@ function suit(c,m,p,h){
   if(fl.some(function(x){return /arms_forward|shoulders_elevate|head_forward/.test(x);})&&mv==="hpull"&&(m==="Shoulders"||m==="Back"))sc+=2;
   return sc;}
 var NOT_MV={cardio:1,jump:1,mobility:1};
-var ODD=/slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|battling|rope (climb|jump|pull)|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber/i;
+var ODD=/muscle up|keg|log lift|london bridges|power stairs|crucifix|slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|battling|rope (climb|jump|pull)|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber/i;
 var GENTLE=/pelvic floor|^Lying Pelvic Tilt$|^Heel Slide$/i;
 function candidates(m,gear,p,h){
   var fam=h.familiar(),favs=h.favs||[],skip=h.skip||[],pool=h.pool||{},out=[],wide=[];
@@ -252,7 +253,12 @@ function candidates(m,gear,p,h){
        lift does. */
     c.i=!c.c||mv==="thrust";
     c.sc+=suit(c,m,p,h)-(v.d==="Advanced"&&!fav&&!fam[n]?3:0);
-    if(fav||pool[n]||fam[n])out.push(c);
+    /* On something of theirs that does one thing: in the running, and first among equals. */
+    var mine=h.kit&&v.d!=="Advanced"&&v.d!=="Expert"&&onOwn(needsOf(n,v),h.kit);
+    /* Straps, rings, a ball or a loop are the lighter way where there are weights to load, but for the
+       core; a Smith machine does what the free weights do. */
+    if(mine)c.sc+=m!=="Core"&&/(^|[ \/])(trx|rings|ball|loop|smith)/.test(needsOf(n,v))&&gear&&gear.some(function(g){return /^(Dumbbell|Barbell|Cable|Kettlebell)$/.test(g);})?1:4;
+    if(fav||pool[n]||fam[n]||mine)out.push(c);
     else if(v.d!=="Advanced"&&v.d!=="Expert"&&!/ - |\(/.test(n))wide.push(c);});
   /* Equal: the one the app's own programs reach for most, then the alphabet. */
   var by=function(a,b){return b.sc-a.sc||b.k-a.k||(a.n<b.n?-1:1);};

@@ -10,6 +10,7 @@ import {cardioWeek, goalMin, planned, stepMin} from "../engine/cardio.js";
 import {avoids, limitsOf, placeCardio} from "../engine/plan.js";
 import {wdName, weekOrder} from "../engine/schedule.js";
 import {exName} from "../i18n/exnames.js";
+import {cardioOn} from "../data/gearart.js";
 import {S} from "../state.js";
 import {esc, num} from "../util.js";
 import {hb} from "./haptic.js";

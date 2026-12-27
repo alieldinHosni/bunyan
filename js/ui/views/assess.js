@@ -31,7 +31,7 @@ import {importName} from "../../engine/meals.js";
 import {ceilingFor, recoverOf, statusOf} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {alsoKnown, exAlias, EXDB, exThumb, LIB, muscleOf, thumb} from "../../data/exercises.js";
-import {kindsOf, kitFrom} from "../../data/gearart.js";
+import {cardioOn, kindsOf, kitFrom} from "../../data/gearart.js";
 import {kitPicker} from "../exfilters.js";
 import {isActivity} from "../../data/activities.js";
 import {doseText} from "../dose.js";
@@ -167,7 +167,9 @@ function draftFrom(){
 /* Cardio in the plan (js/engine/cardio.js): where it goes; the kind they chose on Training
    is kept, walking until then, and the minutes follow the week's aim. */
 function cardioOf(a){var was=(S.profile||{}).cardio||{};
-  return {mode:a.cardio||"none",name:was.name||"Walking"};}
+  /* On the machine they have, unless another kind was chosen (js/data/gearart.js cardioOn). */
+  var own=cardioOn(kitOf(a));
+  return {mode:a.cardio||"none",name:(!was.name||was.name==="Walking")&&own?own[0]:was.name||"Walking"};}
 /* The profile the draft describes. */
 function profileOf(a){
   return {sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,

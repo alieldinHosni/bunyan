@@ -25,7 +25,7 @@
    Nothing here writes to S except applySolution and adaptWeek. */
 import {statusOf} from "../coach/landmarks.js";
 import {t, tm} from "../i18n/dict.js";
-import {BUILDS, kitFrom, needsOf} from "../data/gearart.js";
+import {cardioOn, kitFrom, meets, needsOf} from "../data/gearart.js";
 import {exRec, muscleOf} from "../data/exercises.js";
 import {exName} from "../i18n/exnames.js";
 import {isActivity} from "../data/activities.js";
@@ -225,9 +225,22 @@ function misfits(prog,p,gear){
 function newKit(was,gear,bar){
   if(!was||!was.gear)return [];
   if(!gear||!gear.length)return ["gym"];
-  /* By the item, where the week was built for a list too: only what a week can be built with. */
-  if(was.kit&&S.kit)return S.kit.filter(function(x){return BUILDS.test(x)&&was.kit.indexOf(x)<0;});
+  /* By the item, where the week was built for a list too. */
+  if(was.kit&&S.kit)return S.kit.filter(function(x){return was.kit.indexOf(x)<0;});
   return gear.filter(function(g){return was.gear.indexOf(g)<0&&g!=="Bodyweight";}).concat(was.bar==="no"&&bar==="yes"?["bar"]:[]);}
+/* What a week built now would do with it: the exercises on the new things, and the cardio machine. Nothing
+   it would use is nothing to say (4.65: a card for a foam roller, or for a bench it would not touch). */
+var NEWU={k:null,v:null};
+function newUse(prog,p){
+  var was=prog.meta&&prog.meta.setup,nk=newKit(was,S.gear,p.bar),c=p.cardio||{},cn=was&&was.kit&&S.kit&&c.mode&&c.mode!=="none"&&(!c.name||c.name==="Walking")&&cardioOn(S.kit.filter(function(x){return was.kit.indexOf(x)<0;}));
+  if(!nk.length&&!cn)return null;
+  var k=JSON.stringify([prog.id,prog.days.map(function(d){return d.ex.map(function(e){return e.name;});}),nk,S.gear,S.kit,p.bar,p.goal,p.goals2,p.level,p.days,p.mins,p.limits,p.focus,cn]);
+  if(NEWU.k!==k){
+    var ex=[];if(nk.length)generatePlan(BUILT).days.forEach(function(d){d.ex.forEach(function(e){
+      var r=exRec(e.name)||{},q=(needsOf(e.name,r)||"").split(/[ \/]/),old=prog.days.some(function(x){return x.ex.some(function(y){return y.name===e.name;});});
+      if(!old&&ex.indexOf(e.name)<0&&(nk[0]==="gym"?r.e&&r.e!=="Bodyweight"&&was.gear.indexOf(r.e)<0:nk.some(function(x){return q.indexOf(x)>=0||x===r.e;})))ex.push(e.name);});});
+    NEWU={k:k,v:ex.length||cn?{ex:ex,cardio:cn?cn[0]:null}:null};}
+  return NEWU.v;}
 /* The week put away when the equipment went (adaptWeek), when all of it can be done again. */
 function weekBack(prog,p){
   var b=prog&&prog.meta&&prog.meta.before;
@@ -243,7 +256,7 @@ function setupChange(){
   if(bad.length)what.push(bad.some(function(n){return !usable(n,S.gear);})?"gear":bad.every(function(n){return avoids(n,["skip"]);})?"skip":"limits");
   if(was&&!bad.length){
     if(weekBack(prog,p))what.push("back0");
-    else if(ownWeek(prog)&&newKit(was,S.gear,p.bar).length)what.push("kit");}
+    else if(ownWeek(prog)&&newUse(prog,p))what.push("kit");}
   if(was&&ownWeek(prog)){
     if(was.train!==now.train)what.push("goal");
     ["level","days","mins"].forEach(function(k){if(was[k]&&now[k]&&was[k]!==now[k])what.push(k);});
@@ -279,6 +292,21 @@ function bigSwap(prog,ch){
   var k=JSON.stringify([prog.id,prog.days.map(function(d){return d.ex.map(function(e){return e.name;});}),ch.out,S.gear,S.kit,(S.profile||{}).bar]);
   if(BIG.k!==k){var c=copy(prog);BIG={k:k,v:patchy(prog,swapIn(c,S.profile||{},ch.out))};}
   return BIG.v;}
+/* What went, in this person's own week (4.65, owner 27 Dec: "could be more specific so the user can actually
+   understand what's happening"): how many exercises of how many, which, what they need that is not there,
+   and what the week that would be built has instead. */
+var LOSS={k:null,v:null};
+function lossOf(prog,ch){
+  var k=JSON.stringify([prog.id,prog.days.map(function(d){return d.ex.map(function(e){return e.name;});}),ch.out,S.gear,S.kit,S.profile]);
+  if(LOSS.k===k)return LOSS.v;
+  var all=[],miss={},gone=ch.out.filter(function(n){return !usable(n,S.gear);}),
+    lacks=function(n){var r=exRec(n)||{},q=needsOf(n,r),kit=S.kit||kitFrom(S.gear,(S.profile||{}).bar==="no"?"":"yes"),l=[];
+      if(q&&q!=="-")q.split(" ").forEach(function(p){if(!meets(p,kit,S.gear||[],true))l.push(p.split("/")[0]);});return l;};
+  prog.days.forEach(function(d){d.ex.forEach(function(e){if(!isActivity(e.name)&&all.indexOf(e.name)<0)all.push(e.name);});});
+  gone.forEach(function(n){lacks(n).forEach(function(id){miss[id]=(miss[id]||0)+1;});});
+  var now=[];generatePlan(BUILT).days.forEach(function(d){d.ex.forEach(function(e){if(all.indexOf(e.name)<0&&now.indexOf(e.name)<0)now.push(e.name);});});
+  LOSS={k:k,v:{n:gone.length,of:all.length,ex:gone.slice(0,2),miss:Object.keys(miss).sort(function(a,b){return miss[b]-miss[a];}).slice(0,3),now:now.slice(0,3)}};
+  return LOSS.v;}
 /* The week for how things are now. Only exercises that no longer fit: each swapped for its
    closest that does (the rest of the week, and its history, stays), or, where the equipment went and
    a patch would not do, a week built for what is there. Else, built again. Either way the week from
@@ -300,6 +328,8 @@ function adaptWeek(){
       var nw=generatePlan(BUILT);nw.meta.before=keep;install(nw,"build",p,S.gear);return {built:1,kept:1};}
     prog.days=t0.days;rebalance(prog,p,S.gear);
     prog.meta=Object.assign({},prog.meta,{setup:setupOf(p,S.gear)});if(keep)prog.meta.before=keep;rebase("train");return {swapped:r.n};}
+  /* The cardio moves to the machine they have now, unless they chose another kind. */
+  if(only(["kit"])){var nu=newUse(prog,p);if(nu&&nu.cardio)p.cardio=Object.assign({},p.cardio,{name:nu.cardio});}
   /* A little more equipment, not all of it back: the week put away waits on. */
   var nx=generatePlan(BUILT);if(only(["kit"])&&prog.meta&&prog.meta.before)nx.meta.before=prog.meta.before;
   install(nx,"build",p,S.gear);return {built:1};}
@@ -314,4 +344,4 @@ function targetsFollow(fn){
 /* Before an answer the week was built on is changed outside the assessment: a week the coach
    built before it kept this record gets it now, so the change can be seen. */
 function noteSetup(){var pr=split();if(ownWeek(pr)&&!(pr.meta&&pr.meta.setup))pr.meta=Object.assign({},pr.meta,{setup:setupOf(S.profile||{},S.gear)});}
-export {noteSetup, setDays, targetsFollow, adaptWeek, applySolution, causeSays, measure, misfits, bigSwap, homeSays, optionGives, optionSays, setupChange, solve, tryOut};
+export {noteSetup, setDays, targetsFollow, adaptWeek, applySolution, causeSays, measure, misfits, bigSwap, homeSays, lossOf, newUse, optionGives, optionSays, setupChange, solve, tryOut};

@@ -34,6 +34,8 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 - Real skin with pores and natural chest, arm and leg hair. **Underarms clean and smooth, no underarm hair, in every arm position.**
 - **Clothes are decided for each exercise, on its "Clothes" line: follow it, never choose.** Shirtless; or a plain black fitted tank top (arms); or a plain dark grey loose tank top
   (legs, glutes, cardio, warm-up, stretching). No logo, no text. The same clothes in start and finish.
+- **The loose dark grey tank is the owner's favourite.** It hangs naturally from the shoulders, with open arm holes and soft folds.
+- **With the fitted black tank, the shorts are a little loose:** relaxed, with room round the thighs, never tight. Tight above and tight below together is wrong.
 - Plain black shorts to just above the knee, white socks, plain white trainers. No logos, no watch. Lying and floor work: the shorts stay in place, neutral sports pose.
 
 ## The picture

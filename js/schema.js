@@ -226,7 +226,7 @@ function normalize(o){
   /* The questions marked Not what I asked: {q, id, at, lang}, 200 at most. */
   if(o.missed!=null)o.missed=Array.isArray(o.missed)?o.missed.filter(function(x){return x&&typeof x==="object"&&typeof x.q==="string";}).slice(-200):[];
   /* Exactly what they have (js/data/gearart.js), absent until chosen from the list. */
-  if(o.kit!=null)o.kit=Array.isArray(o.kit)?o.kit.filter(function(x,i,a){return typeof x==="string"&&a.indexOf(x)===i;}).slice(0,80):undefined;
+  if(o.kit!=null)o.kit=Array.isArray(o.kit)?o.kit.filter(function(x,i,a){return typeof x==="string"&&a.indexOf(x)===i;}).slice(0,200):undefined;
   if(o.kit==null)delete o.kit;
   /* Travel mode: the kit at hand, until a date (js/ui/actions.js startDay). */
   if(o.travel!=null&&!(o.travel&&Array.isArray(o.travel.gear)&&/^\d{4}-\d\d-\d\d$/.test(String(o.travel.until))))delete o.travel;

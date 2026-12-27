@@ -18,7 +18,7 @@ import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {eatGoalOf, noCut, goalOf, goalsOf, proteinOf} from "../data/goals.js";
-import {BUILDS, kitName} from "../data/gearart.js";
+import {kitName} from "../data/gearart.js";
 import {gentle} from "./conditions.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
@@ -30,7 +30,7 @@ import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
 import {barless, HOW, LEVELS, needsBar, rebalance} from "./plan.js";
 import {aboutWeight, forecast, roadDue, roadOptions, when} from "./forecast.js";
-import {bigSwap, causeSays, homeSays, optionSays, setupChange, solve} from "./solve.js";
+import {bigSwap, causeSays, homeSays, lossOf, newUse, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
 import {wdName} from "./schedule.js";
 import {fmtN, num} from "../util.js";
@@ -305,7 +305,7 @@ function checkPlansAll(){
       fix:{label:t("Bring my week back"),act:"adapt"},sig:["back0",S.gear]});
   else if(sc&&sc.what[0]==="kit")
     out.push({id:"setup",area:"train",sev:2,title:t("You have more to train with"),
-      why:(S.kit&&prog.meta.setup.kit?S.kit.filter(function(x){return BUILDS.test(x)&&prog.meta.setup.kit.indexOf(x)<0;}).slice(0,3).map(function(x){return t(kitName(x));}).join(S.prefs.lang==="ar"?"، ":", ")+". ":"")+t("Your week was built without it. Building it again uses it; everything you logged stays."),
+      why:newSays(newUse(prog,p)),
       fix:{label:t("Build it in"),act:"adapt"},sig:["kit",S.gear,p.bar,S.kit]});
   else if(sc&&sc.what[0]==="method")
     out.push({id:"setup",area:"train",sev:2,title:t("Your week can fit you better"),
@@ -316,7 +316,7 @@ function checkPlansAll(){
     out=out.filter(function(x){return !/^vol-|^surplus-low$/.test(x.id);});
     out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",skip:"Your week has a lift you left out",goal:"Your goal changed, your week hasn't",
         level:"Your experience changed, your week hasn't",back:"You're back: your week can grow again",focus:"What you want to bring up changed, your week hasn't",wd:"Your training days changed, your week hasn't",health:"Your health answers changed, your week hasn't",conds:"Your health answers changed, your week hasn't"}[w0]||"Your time changed, your week hasn't"),
-      why:w0==="gear"&&bigSwap(prog,sc)?t("Too much of it needs what you don't have, so I'll build a week for what you do have. The week you have now is kept, and I'll offer it back when the equipment is.")
+      why:w0==="gear"&&bigSwap(prog,sc)?lossSays(lossOf(prog,sc))
         :sc.out.length?fill(t("{x}: no longer for you. Each is swapped for its closest match you can do, and the sets are evened out."),{x:names})
         :t("It was built for your answers as they were. Adapting it builds the sets, reps and rest for how things are now."),
       fix:{label:t(w0==="gear"&&bigSwap(prog,sc)?"Build my week":"Adapt my week"),act:"adapt"},sig:[sc.what,sc.out,p.goal,p.level,p.days,p.mins]});}
@@ -334,6 +334,17 @@ function checkPlansAll(){
     return true;});
   /* And the week as it goes (engine/watch.js). */
   return out.concat(watch());}
+function listOf(l){var ar=S.prefs.lang==="ar";return l.length<2?l.join(""):l.slice(0,-1).join(ar?"، ":", ")+t(" and ")+l[l.length-1];}
+function lossSays(x){
+  var ar=S.prefs.lang==="ar",miss=listOf(x.miss.map(function(id){var n=t(kitName(id));return ar||/^[A-Z]{2}/.test(n)?n:n.charAt(0).toLowerCase()+n.slice(1);}));
+  return fill(t(x.n===x.of?"None of your {of} exercises can be done now.":x.n===1?"1 of your {of} exercises can't be done now: {ex}.":"{n} of your {of} exercises can't be done now, like {ex}."),{n:x.n,of:x.of,ex:listOf(x.ex.map(exName))})
+    +(miss?"\n"+fill(t("Missing: {m}."),{m:miss}):"")
+    +(x.now.length?"\n"+fill(t("Instead: {x}."),{x:listOf(x.now.map(exName))}):"")
+    +"\n"+t("This week stays saved for when the equipment is back.");}
+/* The exercises the new things bring, by name: this person's, from the week that would be built. */
+function newSays(u){
+  var l=u?u.ex.slice(0,3).map(exName):[],and=listOf(l);
+  return (l.length?fill(t("Your week could have {x}."),{x:and})+" ":"")+(u&&u.cardio?fill(t("Your cardio can move to {x}."),{x:exName(u.cardio)})+" ":"")+t("Everything you logged stays.");}
 /* Kept as it is ("Keep it as it is"), until its numbers change. */
 /* Or taken, and what is left of it is known (S.pcTook): taken is not turned down (4.64, owner 27 Dec:
    advice they had said yes to was counted as "set aside"). */

@@ -24,6 +24,7 @@
    ramp-up sets. Nothing here is logged, and all of it can be skipped. */
 import {EXDB, exRec, isCompound, loadable, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
 import {actInfo, isActivity} from "../data/activities.js";
+import {meets, needsOf} from "../data/gearart.js";
 import {S, travelGear} from "../state.js";
 import {num, today} from "../util.js";
 import {birthDays} from "../data/goals.js";
@@ -253,8 +254,10 @@ function workload(entries){
   return {ranked:rank(score,function(m){return STRETCH[m];}),moves:rank(moves,function(x){return DRILLS_FOR[x];}),
           jumpy:jumpy,moving:moving};}
 
-function have(name,gear){
+function have(name,gear,kit){
   var v=EXDB&&EXDB[name];if(!v)return false;
+  /* The list they chose (js/data/gearart.js): a foam roller only where there is one. */
+  if(kit){var k=needsOf(name,v);if(k!==undefined)return meets(k,kit,gear,true);}
   if(!gear||!v.e||v.e==="Bodyweight"||v.e==="Other")return true;
   return gear.indexOf(v.e)>=0;}
 
@@ -283,9 +286,11 @@ function rampFor(w,barbell,bar,kind,gentle){
    when a limit rules the exercise out. Where you train and what hurts pick the pulse
    raiser the same way the plan picks its conditioning (plan.js condFor): a recumbent
    bike for a back, nothing that lands hard for a knee or an ankle, the spot at home. */
-function pulseHow(gear,limits){
+function pulseHow(gear,limits,kit){
   var l=limits||[],impact=l.indexOf("knee")>=0||l.indexOf("ankle")>=0;
   var gym=!gear||!gear.length||gear.indexOf("Machine")>=0;
+  /* A leg press is not a treadmill: with a list, a cardio machine is on it, and one that suits. */
+  if(kit){var on=function(r){return kit.some(function(x){return r.test(x);});};gym=on(l.indexOf("back")>=0?/^(bike|recb)$/:impact?/^(bike|recb|ellip|rower)$/:/^(tread|bike|recb|ellip|rower|stair)$/);}
   if(gym)return l.indexOf("back")>=0?"gymBack":impact?"gymLow":"gym";
   return impact?"homeLow":"home";}
 /* ---- the person ------------------------------------------------------------------------------------------------
@@ -301,8 +306,8 @@ function barred(name,who,hurts){
 function allowIn(ctx){
   var who=ctx.who||{},hurts=(ctx.limits||[]).filter(function(k){return NOT[k];}),av=typeof ctx.avoid==="function"?ctx.avoid:function(){return false;};
     /* Hung from a bar: only where there is one. */
-  var g=ctx.gear,bar=!g||!g.length||g.indexOf("Machine")>=0||g.indexOf("Barbell")>=0;
-  return function(n){return (bar||n!=="Scapular Pull-Up")&&have(n,g||null)&&!av(n)&&!barred(n,who,hurts);};}
+  var g=ctx.gear,bar=!g||!g.length||(ctx.kit?ctx.kit.indexOf("bar")>=0:g.indexOf("Machine")>=0||g.indexOf("Barbell")>=0);
+  return function(n){return (bar||n!=="Scapular Pull-Up")&&have(n,g||null,ctx.kit)&&!av(n)&&!barred(n,who,hurts);};}
 /* How a lifting day is trained: the first big lift's reps, and whether it is a light week. */
 function kindOfDay(entries,w,who){
   if(who.light)return "light";
@@ -327,7 +332,7 @@ function warmupFor(entries,ctx){
   why.push({k:act?"act":"lift",n:first.name});
 
   /* The pulse. The book: longer, at first, for whoever sits a lot, is new or has a medical limit; easy, never tiring. */
-  var mins=act?act.min:type?5:4,how=act?act.pulse:type?"self":pulseHow(gear,ctx.limits);
+  var mins=act?act.min:type?5:4,how=act?act.pulse:type?"self":pulseHow(gear,ctx.limits,ctx.kit);
   var knee=hurts.indexOf("knee")>=0||hurts.indexOf("ankle")>=0;
   if(act&&(who.nojump||knee)&&/^(run|jog|field|court|feet|march|song)$/.test(how))how="walk";
   if(!act&&who.nojump&&(how==="home"||how==="gym"))how=how==="home"?"homeLow":"gymLow";
@@ -480,7 +485,7 @@ function fixFor(entries,avoid){
   return on.length?correctiveFor(on,{avoid:avoid}):null;}
 function ctxFor(entries,a){
   var lim=limitsOf(S.profile),av=function(n){return avoids(n,lim);};
-  return {work:workKg,gear:travelGear()||S.gear||null,bar:barKg(),limits:lim,avoid:av,fix:fixFor(entries,av),who:whoNow(a)};}
+  return {work:workKg,gear:travelGear()||S.gear||null,kit:travelGear()?null:S.kit||null,bar:barKg(),limits:lim,avoid:av,fix:fixFor(entries,av),who:whoNow(a)};}
 /* The first six weeks after a birth have their own start (js/engine/conditions.js): no warm-up is laid over it. */
 function warmFor(a){if(!a||!a.entries||birthDays(S.profile||{})!=null&&birthStage(S.profile)==="first")return null;return warmupFor(a.entries,ctxFor(a.entries,a));}
 function coolOf(entries,a){if(birthStage(S.profile||{})==="first")return null;return cooldownFor(entries,ctxFor(entries,a));}

@@ -13,7 +13,7 @@ import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
 import {kitFrom, needsOf} from "../data/gearart.js";
-import {kitField, kitList} from "./exfilters.js";
+import {kitField, kitList, kitSort} from "./exfilters.js";
 import {HEART, exSetup, loadInstructions, stepsToCome, ownShots, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap, pelvisSvg} from "../data/bodymap.js";
@@ -1117,11 +1117,12 @@ function vSheet(){
   else if(V.sheet==="gear"){
     /* The equipment library (4.63): searched or picked from, and the coach follows it. */
     var full=!S.gear||!S.gear.length,have=S.kit||kitFrom(S.gear,(S.profile||{}).bar);
+    if(!V.kitmine&&!full)V.kitmine=have.slice();
     b='<div class="srch-top"><div class="shh srch-title"><span class="shk">'+t("Training")+'</span><h2>'+t("My equipment")+'</h2></div>'
      +kitField(V.kitq,"kitq")
      +'<div class="kit-p" role="group" data-k="kitp">'+[["full","Full gym",full],["none","No equipment",!full&&!have.length]].map(function(x){
-        return '<button class="pill'+(x[2]?' a':'')+'" data-kitset="'+x[0]+'" aria-pressed="'+x[2]+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div></div>'
-     +'<div class="srch-body"><div class="kit-l" data-k="kitl">'+kitList(have,V.kitq)+'</div></div>';
+        return '<button class="pill'+(x[2]?' a':'')+'" data-kitset="'+x[0]+'" aria-pressed="'+x[2]+'">'+esc(t(x[1]))+'</button>';}).join("")+kitSort()+'</div></div>'
+     +'<div class="srch-body"><div class="kit-l" data-k="kitl">'+kitList(have,V.kitq,V.kitmine)+'</div></div>';
   }
   else if(V.sheet==="likes"){
     b='<h2>'+t("Favourites")+'</h2>';
