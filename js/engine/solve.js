@@ -25,7 +25,9 @@
    Nothing here writes to S except applySolution and adaptWeek. */
 import {statusOf} from "../coach/landmarks.js";
 import {t, tm} from "../i18n/dict.js";
-import {BUILDS, kitFrom} from "../data/gearart.js";
+import {BUILDS, kitFrom, needsOf} from "../data/gearart.js";
+import {exRec, muscleOf} from "../data/exercises.js";
+import {exName} from "../i18n/exnames.js";
 import {isActivity} from "../data/activities.js";
 import {goalOf} from "../data/goals.js";
 import {focusMuscles} from "../data/parts.js";
@@ -114,7 +116,8 @@ function work(prog,p,gear){
   if(again&&focus&&!better(focus.r,again.r))out.splice(out.indexOf(focus),1);
   /* No weights at all: what is in every home, before anything else is asked
      (once it is known whether there is a bar: engine/plancheck.js "bar"). */
-  if(p.bar&&gear&&gear.length&&!gear.some(function(g){return /^(Dumbbell|Barbell|Cable|Machine)$/.test(g);})&&(S.kit||[]).indexOf("bags")<0)add({home:1});
+  if(p.bar&&gear&&gear.length&&!gear.some(function(g){return /^(Dumbbell|Barbell|Cable|Machine)$/.test(g);})&&(S.kit||[]).indexOf("bags")<0){
+    var hm=add({home:1});if(hm&&!homeSays(hm).ex.length)out.pop();}
   /* A program of their own that what they have cannot fill: a week built for it, beside theirs. */
   if(!ownWeek(prog)&&gear&&gear.length)add({build:1});
   firstOf(timeC);firstOf(dayC);
@@ -147,12 +150,30 @@ function optionSays(o){
   return l.length?l.join(" + "):t("Rearrange the week you have");}
 function optionGives(o){
   return (o.all?t("Every muscle covered"):t("Closer"))+": "+o.gain.filter(function(g){return g.b>g.a;}).slice(0,3).map(function(g){return tm(g.m).trim()+" "+fill(t("{a} → {b}"),{a:g.a,b:g.b});}).join(S.prefs&&S.prefs.lang==="ar"?"، ":", ");}
+/* What bags or jugs would do here, for this person (4.63, owner 27 Dec: "only the right words in the
+   right situation, not like a template"): the muscles that gain, what they get now, and the very
+   exercises the new week has for them. Nothing to name is nothing to offer (work). */
+function homeSays(o){
+  o=o.options?o.options[0]:o;
+  var ar=S.prefs&&S.prefs.lang==="ar",and=function(l){return l.length<2?l.join(""):l.slice(0,-1).join(ar?"، ":", ")+t(" and ")+l[l.length-1];},
+    of={},ex=[];
+  o.prog.days.forEach(function(d){d.ex.forEach(function(e){var m=muscleOf(e.name);if(/bags/.test(needsOf(e.name,exRec(e.name))||"")){of[m]=1;if(ex.indexOf(e.name)<0)ex.push(e.name);}});});
+  /* A muscle that gains only because the week was laid out again is not the bags' doing. */
+  var g=o.gain.filter(function(x){return x.b>x.a&&of[x.m];}).sort(function(a,b){return (b.b-b.a)-(a.b-a.a);}).slice(0,2),ms=g.map(function(x){return x.m;}),
+    m=and(ms.map(function(x){var n=tm(x).trim();return ar?n:n.toLowerCase();}));
+  ex=ex.filter(function(n){return ms.indexOf(muscleOf(n))>=0;});
+  /* One for each muscle first, then a second. */
+  ex.sort(function(a,b){var f=function(n){return ex.filter(function(x){return muscleOf(x)===muscleOf(n);}).indexOf(n);};return f(a)-f(b)||ms.indexOf(muscleOf(a))-ms.indexOf(muscleOf(b));});
+  var none=g.length&&g.every(function(x){return !x.a;}),names=and(ex.slice(0,2).map(exName));
+  return {ex:ex,title:fill(t(none?"A way to train your {m} at home":"More for your {m}, at home"),{m:m}),
+    why:(none?fill(t("Nothing you have trains your {m} yet."),{m:m}):g.length===1?fill(t("Your {m}: {n} sets a week, under your range."),{m:m,n:g[0].a}):fill(t("Your {m} are under your range."),{m:m}))
+      +" "+fill(t("Two bags or water jugs, filled, are enough for {x}."),{x:names})};}
 /* Why, in one line, from what was tried. */
 function causeSays(sol,p){
   if(sol.cause==="kit")return t("That is as far as your equipment goes.")+(sol.kit?" "+fill(t("If you ever get {k}, turn it on in My equipment and I'll build it in."),{k:t(sol.kit.change.gym?"a gym":KITSAY[sol.kit.change.kit])}):"");
   if(sol.cause==="time")return fill(t("{d} days of {n} minutes can't hold it all."),{d:num(p.days)||3,n:num(p.mins)||60});
   if(sol.cause==="arrange")return t("Your days and equipment can cover it, arranged differently.");
-  if(sol.cause==="home")return t("Rows and curls need something to hold, not a gym. Two bags with handles or two water jugs do it: a litre of water is a kilo.");
+  if(sol.cause==="home")return homeSays(sol).why;
   if(sol.cause==="closer")return t("Arranged differently, your week gets closer.");
   return t("This is as far as your time and equipment go.");}
 
@@ -270,4 +291,4 @@ function targetsFollow(fn){
 /* Before an answer the week was built on is changed outside the assessment: a week the coach
    built before it kept this record gets it now, so the change can be seen. */
 function noteSetup(){var pr=split();if(ownWeek(pr)&&!(pr.meta&&pr.meta.setup))pr.meta=Object.assign({},pr.meta,{setup:setupOf(S.profile||{},S.gear)});}
-export {noteSetup, setDays, targetsFollow, adaptWeek, applySolution, causeSays, measure, misfits, bigSwap, optionGives, optionSays, setupChange, solve, tryOut};
+export {noteSetup, setDays, targetsFollow, adaptWeek, applySolution, causeSays, measure, misfits, bigSwap, homeSays, optionGives, optionSays, setupChange, solve, tryOut};

@@ -30,7 +30,7 @@ import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
 import {barless, HOW, LEVELS, needsBar, rebalance} from "./plan.js";
 import {aboutWeight, forecast, roadDue, roadOptions, when} from "./forecast.js";
-import {bigSwap, causeSays, optionSays, setupChange, solve} from "./solve.js";
+import {bigSwap, causeSays, homeSays, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
 import {wdName} from "./schedule.js";
 import {fmtN, num} from "../util.js";
@@ -209,8 +209,8 @@ function checkPlansAll(){
     /* Where only equipment would add more there is nothing to decide, and nothing is said here:
        the program's own page has the line (ui/planfig.js; owner, 27 Dec, solve.js). */
     if(sol&&sol.options.length)
-      out.push({id:"vol-fit",area:"train",sev:2,home:sol.cause==="home",title:sol.cause==="home"?fill(t("You can train your {m} at home"),{m:sol.options[0].gain.filter(function(g){return g.b>g.a;}).slice(0,2).map(function(g){return tm(g.m).trim();}).join(t(" and "))}):t({time:"Your week is too short for it all",arrange:"Your week can do more",closer:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
-        why:causeSays(sol,p)+" "+fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
+      out.push({id:"vol-fit",area:"train",sev:2,home:sol.cause==="home",title:sol.cause==="home"?homeSays(sol).title:t({time:"Your week is too short for it all",arrange:"Your week can do more",closer:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
+        why:(sol.cause==="home"?"":causeSays(sol,p)+" ")+fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
         options:sol.options,
         fix:{label:optionSays(sol.options[0]),act:"solve",opt:sol.options[0].id},sig:tight.concat(sol.options.map(function(o){return o.id;}))});
     if(high.length)

@@ -1,11 +1,12 @@
 /* The coach's tried fixes (js/engine/solve.js, 3.80): whatever the level, the goal, the
    days, the time and the equipment, what is offered does what it says once applied, and a
    card is never left asking with nothing behind it. */
-import {applySolution, causeSays, measure, setupChange, adaptWeek, solve, misfits, optionSays} from "../solve.js";
+import {applySolution, causeSays, homeSays, measure, setupChange, adaptWeek, solve, misfits, optionSays} from "../solve.js";
 import {checkPlansAll} from "../plancheck.js";
 import {kindsOf} from "../../data/gearart.js";
-import {buildPlan, needsBar, usable} from "../plan.js";
-import {exRec} from "../../data/exercises.js";
+import {JUDGED} from "../volume.js";
+import {avoids, limitsOf, buildPlan, needsBar, usable} from "../plan.js";
+import {exRec, muscleOf} from "../../data/exercises.js";
 import {rebase} from "../drift.js";
 import {S, saveDB, setS, split} from "../../state.js";
 import {DEF, normalize} from "../../schema.js";
@@ -66,6 +67,17 @@ export function run(T){
   var b0=measure(split(),S.profile).by,op=vol();applySolution("home");var b1=measure(split(),S.profile).by;
   t.ok("no kit, no bar: two bags or jugs train the back and the biceps",op&&op.fix.opt==="home"&&b1.Back>=b0.Back+3&&b1.Biceps>=b0.Biceps+4&&S.kit.join()==="bags"&&S.gear.join()==="Bodyweight",JSON.stringify([op&&op.fix.opt,b0,b1]));
   t.ok("done with what is there, and the card is not back for it",!misfits(split(),S.profile,S.gear).length&&!setupChange()&&!(vol()&&vol().fix.opt==="home"),JSON.stringify(setupChange()));
+  /* Its words are this person's (owner, 27 Dec: "not like a template … misused in the wrong situation"): over
+     many people the muscles named are short and gain, and the exercises named train them, are in the
+     new week, and are not on a sore spot. */
+  var wrong=[],said={};
+  [["Bodyweight"],["Bodyweight","Band"],["Bodyweight","Kettlebell"]].forEach(function(g){["no","yes"].forEach(function(bar){["new","some","experienced"].forEach(function(level){[[],["shoulder"],["back"],["knee"]].forEach(function(lim){[3,4].forEach(function(days){
+    person({p:{goal:"gain",days:days,level:level,limits:lim},gear:g});S.profile.bar=bar;buildPlan();
+    var f=vol();if(!f||!f.home)return;var o=f.options[0],h=homeSays(o),who=[g,bar,level,lim,days].join(" ");said[h.title+h.why]=1;
+    var low=o.gain.filter(function(x){return x.b>x.a;}).map(function(x){return x.m;});
+    if(!h.ex.length||h.ex.some(function(n){return low.indexOf(muscleOf(n))<0||avoids(n,limitsOf(S.profile));}))wrong.push(who);
+    JUDGED.forEach(function(m){if((h.title+" "+h.why).toLowerCase().indexOf(" "+m.toLowerCase())>=0&&!h.ex.some(function(n){return muscleOf(n)===m;}))wrong.push(who+": names "+m);});});});});});});
+  t.ok("the workaround speaks of this person's muscles and exercises",!wrong.length&&Object.keys(said).length>8,Object.keys(said).length+" ways; "+wrong.slice(0,5).join("; "));
   /* The library: exact items. */
   S.kit=["db"];S.gear=kindsOf(S.kit);
   t.ok("dumbbells and no bench: no bench press, a floor press yes",!usable("Dumbbell Bench Press",S.gear)&&usable("Dumbbell Floor Press",S.gear)&&!usable("Chin-Up",S.gear));
