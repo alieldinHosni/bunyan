@@ -6752,10 +6752,11 @@ html[data-palette] .hgreet .havatar{width:40px;height:40px}
 /* An exercise's history: the date, and beside it what was lifted (sheets.js histRows). */
 .hs{padding-block:var(--s1)}
 .hs-r{display:grid;grid-template-columns:6.5em 1fr;gap:var(--s3);padding:var(--s4) 0;align-items:baseline}
+[dir="rtl"] .hs-r{grid-template-columns:5em 1fr}
 .hs-r+.hs-r{border-top:1px solid var(--border)}
 .hs-r h3{margin:0;font-size:14px;font-weight:500;color:var(--dim)}
 .hs-r ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
-.hs-r li{display:flex;gap:var(--s2);align-items:baseline;font-size:16px;white-space:nowrap}
+.hs-r li{display:flex;gap:var(--s2);align-items:baseline;font-size:16px;white-space:nowrap;flex-wrap:wrap}
 .hs-r li b{min-width:4.4em;font-weight:700}
 .hs-r li small{margin-inline-start:auto;font-size:14px;color:var(--dim)}
 /* ---- The premium finish, every theme (owner, 19 Dec, with another app's screens: "the
