@@ -28,9 +28,10 @@ import {addDaysISO, planOn} from "../../engine/dayplan.js";
 import {words} from "../coachwords.js";
 import {ASK, offAct, offSide} from "../ask.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
-import {kcalFloor} from "../../engine/formulas.js";
+import {kcalFloor, leastKcal, who} from "../../engine/formulas.js";
 import {birthStage} from "../../engine/conditions.js";
-import {INGREDIENT, aKnow, aLive, aLog, aSelf, aThread, aUnknown, anchorOf, answerOf, talkOf, selfOf, threadOf} from "./answers.js";
+import {whyNoCut} from "../../data/goals.js";
+import {INGREDIENT, holdLine, losesWorry, aKnow, aLive, aLog, aSelf, aThread, aUnknown, anchorOf, answerOf, talkOf, selfOf, threadOf} from "./answers.js";
 import {read as readLog} from "../../engine/logq.js";
 import {normalize} from "../../coach/understand.js";
 import {shownLabel} from "./kitfood.js";
@@ -180,8 +181,8 @@ function safetyReply(q,sf){
       p(a,t("Stop training and show it to a doctor today. A scar that is hot, red, open or leaking can be infected, and a fever makes it urgent."));
       src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
     else if(sf.sub==="feed"){
-      var ff=kcalFloor();
-      p(a,t("Yes, gently: breastfeeding uses a few hundred kcal a day by itself, so a small gap is enough. Half a kilo a week at most."));
+      var ff=leastKcal()||kcalFloor(),fw=whyNoCut(who());
+      p(a,fw?holdLine():t("Yes, gently: breastfeeding uses a few hundred kcal a day by itself, so a small gap is enough. Half a kilo a week at most."));
       if(ff)p(a,fill(t("Not under {k} kcal a day while you feed. If your milk drops, eat more and tell your doctor or midwife."),{k:fmtN(Math.round(ff/10)*10)}));
       if(usesFood())act(a,t("Open my meal plan"),{"data-tab":"food"});
       src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
@@ -217,9 +218,10 @@ function safetyReply(q,sf){
       p(a,t("That sounds hard, and you don't have to carry it alone. Please talk to a doctor or someone you trust today."));
       src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
     else if(sf.sub==="crash"){
-      var fl=kcalFloor();
+      var fl=leastKcal()||kcalFloor(),hl=holdLine();
       p(a,t("No, I won't plan that. Eating almost nothing takes muscle first, then your sleep, your mood and your strength, and the weight comes back."));
-      if(fl)p(a,fill(t("The least I set for you is {k} kcal a day. Steady wins: about half a kilo a week is fast enough to see."),{k:fmtN(Math.round(fl/10)*10)}));
+      if(hl)p(a,hl);
+      if(fl)p(a,fill(t(hl||num(S.profile.age)>=65?"The least I set for you is {k} kcal a day.":"The least I set for you is {k} kcal a day. Steady wins: about half a kilo a week is fast enough to see."),{k:fmtN(Math.round(fl/10)*10)}));
       p(a,t("If you have been eating this little already, or eating feels hard to control, please talk to a doctor."));
       if(usesFood())act(a,t("Open my meal plan"),{"data-tab":"food"});
       src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
@@ -486,6 +488,25 @@ function askRead(q,id,lang){
       if(m2.at<=m1.at)m2.at=m1.at+1;m1.pair=1;m2.pair=1;return m2;}}
   return askOne(q,id,lang);}
 var REDO=0,FORCEL="";
+/* Wanting to weigh less, or to eat less: said as a wish, a question or a goal, never about what has
+   already gone, a lift, or not wanting to. */
+var EDGE="(?:^| )(?:",END=")(?= |$)",W=function(x){return new RegExp(EDGE+x.join("|")+END);};
+var LESS=W(["(?:lose|loose|losing|shed|drop|burn|reduce|lower|cut|get rid of|take off)(?: \\S+){0,3} (?:weight|fat|belly|tummy|inches)",
+  "(?:lose|loose|losing|shed)(?: \\S+){0,3} ?(?:kgs?|kilos?|kilograms?|pounds|lbs?)","(?:lose|loose|losing|shed|drop) (?:about |around |like |at least )?\\d+ ?(?:kgs?|kilos?|kilograms?|pounds|lbs?)",
+  "(?:go|get|come) (?:down|back) to \\d+ ?(?:kgs?|kilos?|pounds|lbs?)","weigh less","(?:weight|fat) loss","(?:be|get|become|getting) (?:slim|thin|lean|skinny|slimmer|thinner|leaner|skinnier)","slim down",
+  "(?:eat|eating) (?:much |a lot |a bit |a little |way )?less(?! (?:salt|sugar|meat|red|bread|rice|fat|oil|fried|carbs|sweets|chocolate|often|than|protein|fruit|dairy|cheese|spicy|junk))","less food","(?:eat|eating) fewer calories",
+  "calorie deficit","in a deficit","(?:cut|reduce|lower|decrease|cut down on|cut down|cut back on)(?: my| the)?(?: daily)? (?:calories|food|intake|eating)","(?:want to|should i|can i|need to|start|start a|go on a|do a|start to|trying to) (?:cut|cutting)$",
+  "(?:go|going|be|start|on|starting)(?: \\S+){0,2} (?:diet|dieting)(?! (?:coke|soda|pepsi|cola|drink|drinks))","intermittent fasting",
+  "(?:هاخس|اخس|نخس|هخس|هنخس|تخس|يخس|اخسس|نخسس|اخسسني)","(?:اخسر|نخسر|خساره|انزل|ننزل|تنزيل|نزول|انقص|انقاص|فقدان|افقد|تخفيف|اخفف|اخفض|تقليل|اقلل|احرق|حرق|اشيل)(?: \\S+){0,2} (?:وزن|الوزن|وزني|وزنا|دهون|الدهون|دهوني|كيلو|كيلوهات|كرش|الكرش|كرشي|بطني)",
+  "وزني (?:ينزل|ينقص|يقل|يخف)","(?:انحف|انحفني|ارفع وزني تحت)","(?:تخسيس|التخسيس|رجيم|الرجيم|ريجيم|تنشيف|انشف)","(?:دايت|الدايت)(?! (?:كولا|بيبسي|كوك|سفن))","(?:اكل|ااكل|كل) (?:اقل|اقل من كده)",
+  "(?:اقلل|قلل|اقلل من|نقلل|تقليل) (?:الاكل|اكلي|السعرات|سعراتي|طعامي|الطعام)","عجز (?:سعرات|في السعرات|السعرات)"]);
+/* Not a wish to lose: not wanting to, why it happened, a lift's weight, a question about how bodies work. */
+var NOTLESS=new RegExp(W(["(?:dont|do not|didnt|not trying to|never|doesnt)(?: (?:want|need|like|wanna|wish|plan))?(?: to)? (?:lose|loose|drop|cut|shed|eat less|be thin|get thin)","without losing (?:any )?weight","(?:already|have|ive) lost","why (?:did|do|does|is|are|am)","^why",
+  "(?:weight|kgs?|kilos?|lbs?|pounds) (?:on|for|from|off) (?:the |my )?(?:bar|bench|squats?|deadlifts?|curls?|press|rows?|lifts?|dumbbells?|machine|exercise|set|sets|last)","(?:bench|squat|squats|deadlift|deadlifts|curl|curls|barbell|dumbbells?|reps|sets)",
+  "(?:مش|مو|لا|ما) (?:عايز|عايزه|عاوز|عاوزه|اريد|بدي|ابغي|ابي|نفسي)","ليه","لماذا","من غير ما (?:اخس|انزل|اخسر)","(?:البار|بنش|البنش|سكوات|السكوات|العدات|المجموعه)"]).source+"|^(?:does|do|is|are) (?!it ok|it safe|it good|it okay|my|i )");
+/* "Set my calories to 1200" is a request, with its own floor (ui/agent.js). */
+var SETKCAL=/(^| )(calories|kcal|السعرات|سعراتي)( \S+){0,2} (to|at|by|الي|ل|ب|علي) \d{2,}|(^| )(calories|kcal) (to|by) /;
+function asksLess(q){var f=fold(q);return LESS.test(f)&&!NOTLESS.test(f);}
 function askOne(q,id,lang){
   pruneChat();
   /* Safety first: nothing else, the on-device model included, can answer a red flag. */
@@ -547,6 +568,7 @@ function askOne(q,id,lang){
       if(wf){iid="faq";it.faq=wf;byR=true;}
       else if(me&&me.id==="day2"&&me.dy.k==="q"){iid="day2";byR=true;it.dy=me.dy;}
       else if(scopeOf(text))iid="scope";
+      else if(S.onboarded&&(losesWorry(text)||asksLess(text)&&!SETKCAL.test(fold(text))&&whyNoCut(who()))){iid="hold";byR=true;}
       else if(me){iid=me.id;byR=true;it.th=me.th;it.self=me.self;it.lq=me.lq;it.only=me.only;it.rq=me.rq;it.an=me.an;it.talk=me.talk;it.fo=me.fo;it.sm=me.sm;it.dy=me.dy;it.nx=me.nx;}
       else if(WHYQ.test(fold(text))&&!namedFood(text,true)){iid=WHYSC.test(fold(text))?"weight":"plateau";byR=true;}
       else if(cq=canAsk(text)){iid="cando";it.ex=cq;byR=true;}
@@ -576,6 +598,8 @@ function askOne(q,id,lang){
              something else. */
           else if(/^(does|do|is|are|will|can) (muscle|fat|lifting|cardio|weights|machines|it|stretching|protein|carbs|sugar)|difference between|turn into|turns into|become fat|الفرق بين|بيتحول|بتتحول|تتحول|يتحول|هيتحول|هتتحول/.test(R.norm)
             &&/^(weights|calories|weight|protein|strong|track|today|eat|steps|water)$/.test(iid)){if(fk){iid="faq";it.faq=fk.f;}else iid="unknown";byR=true;}}}
+      /* "Should I eat less?": their own numbers are the answer. */
+      if(!byR&&iid==="unknown"&&usesFood()&&asksLess(text)){iid="calories";byR=true;}
       /* Not phrased as anything known, but it names an exercise in the plan, or a
          food by its name: that is what it is about. A near miss is not a match. */
       /* A question the answer bank was written for (js/data/faq.js): it answers when
@@ -771,4 +795,4 @@ function follow(at,i){
 function findMsg(at){return (S.chat||[]).filter(function(x){return x&&x.at===+at;})[0]||null;}
 
 function viaNow(){return VIA;}
-export {FORCEL, viaNow, answerAs, MISSIDS, MUSCLEOF, REDO, WARM, ask, askIn, askOne, dayTold, findFood, findMsg, follow, isSafety, meant, mindReady, recapMsg, safetyReply, shownFood, shownLabel, warmCoach};
+export {FORCEL, viaNow, answerAs, MISSIDS, MUSCLEOF, REDO, WARM, ask, askIn, askOne, asksLess, dayTold, findFood, findMsg, follow, isSafety, meant, mindReady, recapMsg, safetyReply, shownFood, shownLabel, warmCoach};

@@ -74,6 +74,7 @@ function onInput(ev){
   /* The likes step's search: kept, and only the list under it drawn again. */
   if(V.asd&&id==="as_lq"){V.asd.lq=ev.target.value;likesFilter();return;}
   if(V.asd&&id==="as_nq"){V.asd.nq=ev.target.value;liftsFilter(V.asd);return;}
+  if(V.asd&&id==="as_protein"){(V.asd.medi=V.asd.medi||{}).protein=num(ev.target.value,0)||"";asFixed(ev.target);return;}
   if(V.asd&&id==="as_weight"){V.asd.weight=toKg(num(ev.target.value,0))||"";asFixed(ev.target);return;}
   var dnm=/^ti_dn_(\d+)$/.exec(id);if(dnm&&V.tp&&V.tp.days[+dnm[1]]){V.tp.days[+dnm[1]].name=ev.target.value;return;}
   if(id==="kitq"){V.kitq=ev.target.value;kitFilter(document.getElementById("sheet"),S.kit||kitFrom(S.gear,(S.profile||{}).bar),V.kitq,V.kitmine);return;}

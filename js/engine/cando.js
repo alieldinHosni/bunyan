@@ -31,8 +31,8 @@ function canDo(name){
   var since=bs?(bs==="first"&&p.birth&&!p.birth.ok?t("Your doctor has not said you can train yet."):fill(t("You had a baby {n} weeks ago."),{n:wk})):"";
   var signs=p.birth&&(p.birth.signs||[]).length,pel=(p.conds||[]).indexOf("pelvic_symptoms")>=0;
   if(L.indexOf("strain")>=0&&avoids(name,["strain"])){doc=doc||!!signs||pel;
-    no(bs?"later":"no",[t("It pushes hard on the stomach wall and the pelvic floor."),bs?since:t("You said there is leaking, or heaviness below."),signs?t("You said something is not right since the birth."):""
-      ,bs&&!signs&&!pel?t("Both need until about 12 weeks to be ready for it."):t("It should wait until that is gone.")]);}
+    no(bs?"later":"no",[t("It pushes hard on the stomach wall and the pelvic floor."),bs?since:signs||pel||!ispreg(p)?t("You said there is leaking, or heaviness below."):t("You are pregnant."),signs?t("You said something is not right since the birth."):""
+      ,bs&&!signs&&!pel?t("Both need until about 12 weeks to be ready for it."):ispreg(p)&&!signs&&!pel?t("It waits until after the birth."):t("It should wait until that is gone.")]);}
   if(R&&R.noPlyo&&LANDS.test(name)){doc=doc||!!R.screen||!!signs||pel;
     no(bs?"later":"no",[t("It lands hard."),bs?since:pel?t("You said there is leaking, or heaviness below."):ispreg(p)?t("You are pregnant."):t("You ticked a health condition that rules out jumps."),
       bs?t(bs==="jump"?"The six checks before running are not all passed yet.":"Landing waits until 12 weeks, with no leaking, heaviness or pain."):""]);}
@@ -41,6 +41,7 @@ function canDo(name){
   if(sore&&LANDS.test(name)&&ans!=="no")no("no",[t("It lands hard, several times your weight on each step."),SORE[sore]?t(SORE[sore][1]):t("You said a joint there is sore.")]);
   if(L.indexOf("floor")>=0&&avoids(name,["floor"])){doc=true;no("no",[t("It is done lying on your back or front."),ispreg(p)?t("You are past the first 12 weeks of pregnancy, when lying down can lower the blood flow."):t("Your health answers rule out lying flat to train.")]);}
   if(L.indexOf("preg")>=0&&avoids(name,["preg"])){doc=true;no("no",[t("It pushes the hips apart or together under load."),t("You are past the first 12 weeks of pregnancy.")]);}
+  if(L.indexOf("easy")>=0&&avoids(name,["easy"]))no("later",[t("It asks for more strength or balance than a start should."),t("Your plan starts easy, so it comes later.")]);
   if((S.skip||[]).indexOf(name)>=0&&ans==="yes")no("care",[t("You asked me to leave it out of your plans.")]);
   var gear=false;if(S.gear&&!usable(name,S.gear)){gear=true;if(ans==="yes")no("care",[t("It needs equipment you told me you don't have.")]);}
   if(ans==="yes"&&R&&R.screen){doc=true;ans="care";chain.push(t("You ticked a health question, so your doctor clears you for hard training first."),t("Until then: light, with four reps or more left in every set."));}

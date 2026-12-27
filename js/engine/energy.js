@@ -5,8 +5,8 @@
    in S.energy and used everywhere maintenance is (formulas.js tdee()), until a later
    measurement differs and they choose to update it. */
 import {learnMaintenance} from "../coach/energy.js";
-import {maintenanceInUseOf} from "./body.js";
-import {tdeeFormula} from "./formulas.js";
+import {maintenanceInUseOf, meantToGain} from "./body.js";
+import {tdeeFormula, who} from "./formulas.js";
 import {intakeDaysOf} from "./intake.js";
 import {dataRev, S} from "../state.js";
 import {num, today} from "../util.js";
@@ -33,7 +33,7 @@ function maintenanceInUse(){return maintenanceInUseOf(S.profile,S.body,S.energy)
    from what the targets are built on by at least 150 kcal or 6%. */
 function learnedDiffers(){
   var L=learnedNow();
-  if(L.kind!=="ok"||L.share<0.5)return null;
+  if(L.kind!=="ok"||L.share<0.5||meantToGain(who())&&!(L.kcal>num(tdeeFormula())))return null;
   var use=maintenanceInUse();
   if(!(use.kcal>0))return null;
   if(Math.abs(L.kcal-use.kcal)<Math.max(150,use.kcal*0.06))return null;

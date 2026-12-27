@@ -19,12 +19,13 @@
         for a deficit too (was 2.2); every other number as in version 2.
      4  27 Dec 2026 (4.76): protein by age and by whether they lift, inside a share of the
         energy and leaving 130 g of carbs; from 65 a gentle deficit or none; none for
-        whoever is light already; steps from 60 (goals.js proteinRule, whyNoCut, stepsOf). */
+        whoever is light already; steps from 60 (goals.js proteinRule, whyNoCut, stepsOf).
+     5  27 Dec 2026 (4.77): the start for steps from 60 holds for a goal with no steps of its own too. */
 import {bmrOf, kcalFloorOf, macroTargetsOf, tdeeOf} from "./body.js";
 import {birthDays, goalOf, proteinOf} from "../data/goals.js";
 import {num} from "../util.js";
 
-var FORMULA_V=4;
+var FORMULA_V=5;
 /* What each old version had that goals.js no longer does: version 1 the caps on the
    shares and the protein for fat loss and recomposition, version 2 recomposition's
    protein. Every other goal's numbers are the same throughout. */
@@ -96,7 +97,8 @@ function fromV3(goals,profile,body){
     if(!(w>0))return false;if(h>1&&w/(h*h)>30)w=27*h*h;return Math.round(w*gk)===pr;});}
 /* The steps go with them: only where they are the old start, not a number the person chose. */
 function resteps(db,now,out){
-  var old=goalOf(v3Goal(db.profile||{})).steps;
+  /* A goal with no steps of its own had every profile's opening 9,000 (schema.js). */
+  var old=goalOf(v3Goal(db.profile||{})).steps||(now.steps?9000:0);
   if(!old||num((db.goals||{}).steps)!==old||(now.steps||0)===old)return;
   if(now.steps)db.goals.steps=now.steps;else delete db.goals.steps;out.changed=true;}
 function retarget(db){
@@ -108,6 +110,8 @@ function retarget(db){
   var use=(db.prefs||{}).use,me=Object.assign({},db.profile,use==="food"||use==="train"?{asked:use==="food"?"food":"both"}:{});
   var now=macroTargetsOf(me,db.body,db.energy);
   if(now)resteps(db,now,out);
+  /* Version 5 is steps alone. */
+  if(v>=4)return out;
   var third=v>=3||!fromV1(db.goals,db.profile,db.body,v>=2?V2:V1);
   if(third&&!fromV3(db.goals,db.profile,db.body))return out;
   var was=third?v3TargetsOf(db.profile,db.body,db.energy):v>=2?v2TargetsOf(db.profile,db.body,db.energy):v1TargetsOf(db.profile,db.body,db.energy);

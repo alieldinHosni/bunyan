@@ -21,7 +21,7 @@
      notes[] {id, text} what changed and why, by condition, for the screens
    }
    Pure apart from reading the profile passed in. */
-import {birthDays, energyExtra, goalOf, isPreg, kidneys, noCut, pregLate} from "../data/goals.js";
+import {birthDays, energyExtra, goalOf, isPreg, kidneys, noCut, whyNoCut, pregLate} from "../data/goals.js";
 import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 import {num, today} from "../util.js";
 
@@ -79,7 +79,7 @@ function rulesFor(p){
      effort. It said so and changed only the jumps and intervals (3.88): now the reps are
      moderate and every set stops well short, whatever the goal, in everything that asks
      these rules. RPE 5 to 6 out of 10 is moderate (ACSM): four reps left or more. */
-  var ids=idsFor(p),scr=((p||{}).health||[]).length>0;if(!ids.length&&!scr)return null;
+  var ids=idsFor(p),scr=((p||{}).health||[]).length>0,fell=num((p||{}).age)>=60&&String(((p||{}).steady||{}).fall)==="1";if(!ids.length&&!scr&&!fell)return null;
   var R={ids:ids,screen:scr,strain:false,birth:null,rir:scr?4:0,reps:null,sets:null,days:null,noPlyo:false,noFloor:false,steady:false,talkTest:false,slowStand:false,notes:[]};
   var BS=birthStage(p);R.birth=BS;
   if(BS==="first"||BS==="build"){R.strain=true;R.steady=true;R.noPlyo=true;R.rir=Math.max(R.rir,BS==="first"?4:3);R.sets={max:BS==="first"?2:3};}
@@ -120,6 +120,7 @@ function rulesFor(p){
     if(/talk test|no predicted-hrmax|prediction equations become invalid/.test(all)){R.talkTest=true;why.push("talk");}
     if(/stand up slowly/.test(sp)){R.slowStand=true;}
     R.notes.push({id:id,why:why});});
+  if(fell){R.noPlyo=true;R.fell=true;}
   if(scr){R.noPlyo=true;if(!R.reps)R.reps={min:10,max:15};}
   return R;}
 
@@ -166,6 +167,7 @@ function lines(R,p){
   if(R.reps)out.push(["{a}–{b} reps a set, with a load to match.",{a:R.reps.min,b:R.reps.max}]);
   if(R.sets)out.push([R.sets.max===1?"One set an exercise.":"Up to {n} sets an exercise.",{n:R.sets.max}]);
   if(R.talkTest)out.push(["Judge effort by the talk test: you should still be able to speak. Medication can change your heart rate, so a heart-rate number may mislead.",{}]);
+  if(R.fell)out.push(["After a fall: both feet on the floor to start, and something steady within reach. Tell your doctor about it if you have not.",{}]);
   if(R.slowStand)out.push(["Stand up slowly between exercises.",{}]);
   if(R.days&&p&&+p.days>R.days.max)out.push(["The guidelines give up to {n} strength days a week for this; you chose {d}.",{n:R.days.max,d:+p.days}]);
   return out;}
@@ -188,13 +190,69 @@ function lines(R,p){
    better. profile.stressAt is the day it was said. */
 var FOLLOW_DAYS=28;
 
-/* A week kept small on purpose, for that or because they start at sixty or later (plan.js startsEasy):
-   nothing asks for more of it. */
-function smallOnPurpose(p){return lightOnPurpose(p)||num((p||{}).age)>=60&&(p||{}).level==="new";}
+/* A week kept small on purpose, for that or because they start at sixty or later (plan.js startsEasy), are
+   expecting or have not long had a baby: nothing asks for more of it. */
+function smallOnPurpose(p){return lightOnPurpose(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
 function lightOnPurpose(p){p=p||{};return p.stress==="high"||(num(p.sleep)>0&&num(p.sleep)<6);}
 function addDays(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 /* The day the coach asks again, or "". */
 function followOn(p){p=p||{};return lightOnPurpose(p)&&p.stressAt?addDays(p.stressAt,FOLLOW_DAYS):"";}
 function followDue(p){var f=followOn(p);return !!f&&today()>=f;}
 
-export {smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+/* ---- who is asked what (4.77) ------------------------------------------------------------
+   Owner, 27 Dec: "each question should work as if then … choosing only food opens a different path,
+   then male or female, then age … it should have all the possible probability … this might cause
+   safety issues". One table: a question, and when it is asked. The assessment walks it
+   (ui/views/assess.js), the coach's follow-ups use it, and engine/test/routes.test.js walks every
+   path there is and checks what comes out of each. A question may only stand on answers before it.
+
+   a: the draft {use, add, sex, age, conds, level, gear, gx, birth, …}; birth: its stage. */
+var STEPS=["intro","use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","older","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life","limits","health","medicine",
+  "meals","diet","avoid","style","likes","sleep","stress","result"];
+function forTrain(a){return a.add?a.add==="train":a.use!=="food";}
+function forFood(a){return a.add?a.add==="food":a.use!=="train";}
+/* Past 55 nobody is asked about a pregnancy or a birth. */
+var BIRTH_AGE=55,OLDER=60;
+function mayBear(a){return a.sex==="f"&&num(a.age)<=BIRTH_AGE;}
+function has(a,c){return (a.conds||[]).indexOf(c)>=0;}
+var both=function(a){return !a.add;};
+var WHEN={intro:function(){return true;},result:function(){return true;},
+  use:both,sex:both,height:both,weight:both,goal:both,health:both,
+  women:function(a){return !a.add&&a.sex==="f";},
+  preg:function(a){return !a.add&&mayBear(a)&&isPreg(a);},
+  birth:function(a){return !a.add&&mayBear(a)&&has(a,"postpartum");},
+  /* From sixty: rising from a chair and a fall, where they train; weight lost without trying, where they eat. */
+  older:function(a){return num(a.age)>=OLDER;},
+  /* What a medicine or a diet sheet changes: sugar-lowering tablets, a doctor's protein number. */
+  medicine:function(a){return a.add!=="train"&&(has(a,"diabetes")||has(a,"kidney_disease"));},
+  goal2:forTrain,level:forTrain,week:forTrain,mins:forTrain,cardio:forTrain,gear:forTrain,focus:forTrain,limits:forTrain,sleep:forTrain,stress:forTrain,
+  /* Someone new has no time off to come back from, and no lifts to refuse by name. */
+  lapse:function(a){return forTrain(a)&&a.level!=="new";},nolift:function(a){return forTrain(a)&&a.level!=="new";},
+  gearx:function(a){return forTrain(a)&&!!a.gx;},bar:function(a){return forTrain(a)&&(a.gear==="home"||a.gear==="bw");},
+  /* Food alone: the days they exercise count in the calories. */
+  xweek:function(a){return !a.add&&a.use==="food";},
+  life:forFood,meals:forFood,diet:forFood,avoid:forFood,style:forFood,likes:forFood};
+WHEN.birthfeed=WHEN.birthnow=WHEN.birth;
+WHEN.birthrun=function(a,stage){return WHEN.birth(a)&&/^(jump|ready)$/.test(stage||"");};
+function asked(s,a,stage){return !!(WHEN[s]&&WHEN[s](a,stage));}
+/* The goals that can be offered: nobody growing or expecting is offered one that eats less (4.76
+   held their food anyway; now it is not a choice that means nothing). */
+function goalOpen(k,p){return !(goalOf(k).kcal<0&&/^(age|preg|birth)$/.test(whyNoCut(p)));}
+/* An answer that no longer stands on the ones before it is let go: a draft walked back and changed. */
+function tidy(a,p){
+  if(!mayBear(a))a.conds=(a.conds||[]).filter(function(c){return !/^(pregnancy|postpartum)/.test(c)&&(a.sex==="f"||c!=="pelvic_symptoms");});
+  if(a.level==="new")a.lapse="steady";
+  if(num(a.age)<OLDER)a.steady={};
+  if(!has(a,"diabetes")&&!has(a,"kidney_disease"))a.medi={};
+  if(a.goal&&!goalOpen(a.goal,p||a))a.goal="maintain";
+  return a;}
+/* Why nothing is taken off the food, said to the person (goals.js whyNoCut). */
+var WHOCUT={age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing.",
+  lost:"You lost weight without trying: see your doctor about it first.",sugar:"With medicine that lowers your sugar, eating less can take it too low. Ask your doctor first."};
+/* What their food does meanwhile: growing, expecting and healing are not "holding a weight". */
+function holdFood(w){return /^(age|preg|birth)$/.test(w)?"Nothing is taken off your food.":"Your food will hold your weight for now.";}
+/* An easy start (plan.js startsEasy): new at sixty or later, or at any level when rising from a chair
+   takes the hands, or after a fall. */
+function easyStart(p){p=p||{};var s=p.steady||{};return num(p.age)>=OLDER&&(p.level==="new"||String(s.chair)==="0"||String(s.fall)==="1");}
+
+export {STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};

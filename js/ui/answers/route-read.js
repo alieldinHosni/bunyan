@@ -18,7 +18,7 @@ import {S, split} from "../../state.js";
 import {num, today} from "../../util.js";
 import {planOn} from "../../engine/dayplan.js";
 import {words} from "../coachwords.js";
-import {aFollow, aSimple, aDay2, aNext, aFocus, aAvoid, aAway, aKnow, aLog, aReply, aSelf, aTalk, aThread, aBalance, aCalories, aCanDo, aClarify, aCorrection, aCrave, aDay, aDays, aEat, aElse, aFacts, aFaq, aFit, aFoodDay, aFoodInfo, aGoal, aHealth, aHello, aHelp, aInBody, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, aKWarm, aLast, aLetGo, aLighter, aLive, aLoadLog, aLogFood, aLowDay, aMissed, aMonth, aOut, aPhase, aPlan, aPlateau, aProtein, aReassess, aRecord, aRemember, aRest, aScope, aSituation, aSore, aSteps, aStrong, aSwap, aTechnique, aThanks, aTired, aToday, aTomorrow, aTrack, aTwice, aVolume, aWarmPlan, aWater, aWeek, aWeekFood, aWeekTrain, aWeight, aWeights, aWhy, aZones} from "./answers.js";
+import {aFollow, aSimple, aDay2, aNext, aFocus, aAvoid, aAway, aKnow, aLog, aReply, aSelf, aTalk, aThread, aBalance, aHold, aCalories, aCanDo, aClarify, aCorrection, aCrave, aDay, aDays, aEat, aElse, aFacts, aFaq, aFit, aFoodDay, aFoodInfo, aGoal, aHealth, aHello, aHelp, aInBody, aK1RM, aKDur, aKFreq, aKReps, aKRest, aKSets, aKTempo, aKVolume, aKWarm, aLast, aLetGo, aLighter, aLive, aLoadLog, aLogFood, aLowDay, aMissed, aMonth, aOut, aPhase, aPlan, aPlateau, aProtein, aReassess, aRecord, aRemember, aRest, aScope, aSituation, aSore, aSteps, aStrong, aSwap, aTechnique, aThanks, aTired, aToday, aTomorrow, aTrack, aTwice, aVolume, aWarmPlan, aWater, aWeek, aWeekFood, aWeekTrain, aWeight, aWeights, aWhy, aZones} from "./answers.js";
 import {chatShown} from "../views/chat.js";
 import {PAIN, lifts, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, GROUPOF, KITOF, WHYKIND, told} from "./route-limits.js";
@@ -186,7 +186,7 @@ function decide(R,text){
 
 function withTold(fn,kinds,food){return function(a,q,it){fn(a,q,it);return told(a,kinds,food);};}
 var ANSWER={simple:aSimple,day2:aDay2,next:aNext,follow:aFollow,focus:aFocus,thread:aThread,self:aSelf,log:aLog,know2:aKnow,reply:aReply,talk:aTalk,month:aMonth,live:aLive,phase:aPhase,zones:aZones,health:aHealth,faq:aFaq,plateau:aPlateau,cando:aCanDo,inbody:aInBody,twice:aTwice,warmplan:aWarmPlan,loadlog:aLoadLog,week:aWeek,today:aToday,weights:aWeights,eat:aEat,track:aTrack,weight:aWeight,protein:aProtein,calories:aCalories,
-  sore:aSore,missed:aMissed,balance:aBalance,strong:aStrong,goal:aGoal,plan:aPlan,water:aWater,steps:aSteps,
+  sore:aSore,missed:aMissed,balance:aBalance,strong:aStrong,goal:aGoal,hold:aHold,plan:aPlan,water:aWater,steps:aSteps,
   help:aHelp,hello:aHello,crave:aCrave,lighter:aLighter,thanks:aThanks,unknown:aElse,tomorrow:aTomorrow,last:aLast,rest:aRest,swap:aSwap,foodinfo:aFoodInfo,
   kreps:aKReps,ksets:aKSets,krest:aKRest,kfreq:aKFreq,kvolume:aKVolume,ktempo:aKTempo,kwarm:aKWarm,kdur:aKDur,k1rm:aK1RM,
   scope:aScope,reassess:aReassess,situation:function(a,q,it){return aSituation(a,q,it,it.sit||{kind:"day"});},weekfood:aWeekFood,logfood:aLogFood,weektrain:aWeekTrain,letgo:aLetGo,lowday:aLowDay,

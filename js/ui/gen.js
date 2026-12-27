@@ -32,6 +32,10 @@ function genNow(swap){
   var d=V.sd||{},day=d.day&&dayOf(d.day);
   return generateWorkout({mins:d.mins,focus:d.focus==="ready"?null:d.focus,ms:d.ms,gear:d.gear,seed:d.seed,skip:d.skip,list:d.list,swap:swap,
     sp:day?ownerOf(day.id):null,day:day?day.id:null});}
+/* Why these: the muscles the program trains least, unless they chose; and what a tap leaves alone. */
+function genWhy(d,g,hand){
+  var ms=g.ex.map(function(e){return e.muscle;}).filter(function(m,i,a){return a.indexOf(m)===i;}).map(function(m){return tm(m).trim().toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ");
+  return (ms?t(!hand&&d.focus==="missing"?"Your program trains these the least: {m}.":"For {m}.").replace("{m}",ms)+" ":"")+(g.had?t("What is already in the day stays."):"");}
 /* What a fresh sheet starts from: the session length they gave, or 45 minutes. */
 function genStart(day){
   var m=+((S.profile||{}).mins)||45,near=MINS.slice().sort(function(a,b){return Math.abs(a-m)-Math.abs(b-m)||a-b;})[0];
@@ -42,10 +46,14 @@ function genStart(day){
 function vGen(){
   var d=V.sd||{},g=genNow(),fill=!!d.day,dy=fill&&dayOf(d.day),rd=readiness(),kit=kitNow(d);
   var hand=!!(d.ms&&d.ms.length),touched=hand||d.gear||d.focus!==(fill?"missing":"ready")||Object.keys(d.skip||{}).length;
-  var h='<div class="gen"><div class="gen-top"><div><h2>'+esc(fill?t("Fill {d}").replace("{d}",planName(dy?dy.name:"")):t("Quick workout"))+'</h2>'
-   +'<p class="gen-sub">'+esc(fill?t("Chosen to fit the rest of your program."):t("For right now, from what's recovered."))+'</p></div></div>';
+  /* For a day: what is suggested and why comes first, and how to change it waits under it (4.77,
+     owner: "I am not sure what this button does differently", nor did the page explain it). */
+  var h="",top='<div class="gen"><div class="gen-top"><div><h2>'+esc(fill?t("Suggested for {d}").replace("{d}",planName(dy?dy.name:"")):t("Quick workout"))+'</h2>'
+   +'<p class="gen-sub">'+esc(fill?genWhy(d,g,hand):t("For right now, from what's recovered."))+'</p></div></div>';
+  if(fill)h+='<h3 class="gen-h">'+esc(t("Time for the whole day"))+'</h3>';
   h+='<div class="gen-row" role="radiogroup" aria-label="'+esc(t("Duration"))+'">'+MINS.map(function(m){var on=d.mins===m;
     return '<button class="pill'+(on?" a":"")+'" role="radio" aria-checked="'+on+'" data-genmins="'+m+'"><span class="num">'+m+'</span> '+esc(t("min"))+'</button>';}).join("")+'</div>';
+  if(fill)h+='<h3 class="gen-h">'+esc(t("What to train"))+'</h3>';
   h+='<div class="gen-row" role="radiogroup" aria-label="'+esc(t("Focus"))+'">'+(fill?FILL:NOW).map(function(f){var on=!hand&&d.focus===f[0];
     return '<button class="pill'+(on?" a":"")+'" role="radio" aria-checked="'+on+'" data-genfocus="'+f[0]+'">'+esc(t(f[1]))+'</button>';}).join("")+'</div>';
   /* The kit, as one line that opens: what is ticked is what the workout may use. */
@@ -65,15 +73,17 @@ function vGen(){
     return '<button class="pill" data-genput="'+m+'">'+esc(tm(m))+(fill||rd(m)>=100?'':' <small class="num">'+rd(m)+'%</small>')+'</button>';}).join("")+'</div>';
   if(g.tired)h+='<p class="gen-note">'+esc(t("Nothing here is fully recovered yet: these are the most recovered. Keep it light, or rest."))+'</p>';
   if(hand&&g.left.length)h+='<p class="gen-note">'+esc(t("No room for {m} in {n} min.").replace("{m}",g.left.map(function(m){return tm(m).trim().toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ")).replace("{n}",d.mins))+'</p>';
+  var opts=h;h=top+(fill?"":opts);
   if(!g.ex.length)
-    return h+'<p class="gen-none">'+esc(g.had?t("This day already fills {n} min. Pick a longer time to add more.").replace("{n}",d.mins):t("Nothing in the library fits that with your equipment and what you're working around. Try another focus."))+'</p></div>';
+    return h+(fill?opts:"")+'<p class="gen-none">'+esc(g.had?t("This day already fills {n} min. Pick a longer time to add more.").replace("{n}",d.mins):t("Nothing in the library fits that with your equipment and what you're working around. Try another focus."))+'</p></div>';
   h+='<h3 class="gen-h"><span class="num">'+g.ex.length+'</span> '+esc(t(g.ex.length===1?"exercise":"exercises"))+(g.had?' · '+esc(t("the day comes to")):' ·')+' <span class="num">'+g.mins+'</span> '+esc(t("min"))+'</h3><div class="card tdays gen-list">';
   g.ex.forEach(function(e){
     h+='<div class="gen-l" data-k="gen:'+esc(e.name)+'"><button class="trow libtrow" data-exdetail="'+esc(e.name)+'">'+thumb(e.name,52,true)
      +'<span><span class="trow-n">'+esc(exName(e.name))+'</span><span class="trow-s"><span class="num">'+e.sets+' × '+e.lo+(e.hi&&e.hi!==e.lo?'–'+e.hi:'')+'</span> · '+esc(tm(e.muscle))+'</span></span></button>'
      +'<button class="gen-sw" data-genswap="'+esc(e.name)+'" aria-label="'+esc(t("Swap {x} for another").replace("{x}",exName(e.name)))+'">'+glyph("swap")+'</button></div>';});
-  h+='</div></div>'+hb('<div class="gen-act"><button class="btn g" data-genagain="1">'+esc(t("Another one"))+'</button>'
-   +(fill?'<button class="btn" data-gendo="day">'+esc(t("Add to {d}").replace("{d}",planName(dy?dy.name:"")))+'</button>'
+  h+='</div>'+(fill?'<button class="gen-kit gen-more" data-genopts="1" aria-expanded="'+!!d.opts+'"><span>'+esc(t("Change time, muscles or equipment"))+'</span>'
+    +'<svg class="exbar-c" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d.opts?"M6 15l6 -6l6 6":"M6 9l6 6l6 -6")+'"/></svg></button>'+(d.opts?opts:""):"")+'</div>'+hb('<div class="gen-act"><button class="btn g" data-genagain="1">'+esc(t(fill?"Show others":"Another one"))+'</button>'
+   +(fill?'<button class="btn" data-gendo="day">'+esc(t(g.ex.length===1?"Add it":"Add these {n}").replace("{n}",g.ex.length))+'</button>'
      :'<button class="btn" data-gendo="start"'+(S.active&&S.active.entries.length?' disabled':'')+'>'+esc(t(S.active?"Add to this workout":"Start workout"))+'</button>')+'</div>');
   return h;}
 

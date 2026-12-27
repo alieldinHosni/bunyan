@@ -1,3 +1,15 @@
+# BUNYAN 4.77 — a smart assessment, and a coach that keeps to it — 27 December 2026
+
+Owner: "each question should work as if-then ... do the math right, see how many possibilities there are ... whenever we update anything in the app, update the coach, this might cause safety issues."
+- **One table of questions** (`engine/conditions.js` STEPS, WHEN): each says when it is asked. 28,080 combinations of answers come to **196 different paths**, 13 to 31 questions. `engine/test/routes.test.js` walks them all, then checks food, week and coach at the end of 639.
+- **New questions, only for whom they matter:** from 60, rising from a chair, falls, weight lost without trying; with diabetes, medicine that lowers sugar; with kidney disease, a doctor's protein number (used as it is, up to 1.5 g/kg). Someone who took the assessment before is asked by a card. Sex and goal are no longer filled in for a newcomer. Nobody under 18, pregnant or within 12 weeks of a birth is offered a goal that eats less.
+- **The chat follows the same rules.** It offered under-18s, pregnant women and people on insulin a pace for losing, and 1,200 kcal to a 72-year-old. Asking to lose, eat less, or for a low number now gives the reason, what they do eat, and who to ask (`aHold`), in English and Arabic. Protein and push-ups answer by the plan's own rules. Losing weight without trying is sent to a doctor.
+- **Closed after a second reading:** a log that "measured" less while a pregnant woman gains no longer lowers her food (`body.js meantToGain`); reasons go by today's weight, not the assessment's; "Put it back" stops at the least; an old goal weight no longer suggests losing; turning food on keeps the safety answers; weight going down from 60 is asked about, not assumed.
+- **Steps** from 60 start at 6,000, from 70 at 4,000, for a goal with none of its own too (`retarget.js` version 5, with the opening 9,000 only).
+- **The coach is kept up to date by a test** (`tests/architecture.mjs`): a question he does not read, a card he cannot weigh, or a reason with no words fails the checks. The rule is in CLAUDE.md.
+- **Suggest, on a program's day** (owner: "I am not sure what this button does"): the stars say Suggest, and the page opens with what it suggests and why; time, muscles and equipment are folded under it.
+- Left: targets typed by hand have no floor, only a card; a dietitian should still read the 65+, kidney and diabetes rules.
+
 # BUNYAN 4.76 — food and first workouts that fit the person's age — 27 December 2026
 
 An audit by age and by use (owner: does the app understand older people, and who uses it for food only?), read by another model as dietitian and coach. What could do harm is fixed here.

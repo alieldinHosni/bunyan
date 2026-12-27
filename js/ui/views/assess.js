@@ -11,7 +11,7 @@
    it came from. */
 import {useOf} from "../../engine/feat.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
-import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg} from "../../data/goals.js";
+import {noCut, whyNoCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
@@ -37,7 +37,7 @@ import {isActivity} from "../../data/activities.js";
 import {doseText} from "../dose.js";
 import {cal, glyph, goalArt, grow, job, mind} from "../glyphs.js";
 import {tabler} from "../../data/tabler.js";
-import {birthStage, condLines, CONDS_ASK, rulesFor} from "../../engine/conditions.js";
+import {asked, BIRTH_AGE, birthStage, condLines, CONDS_ASK, forFood, forTrain, goalOpen, rulesFor, STEPS, WHOCUT, holdFood} from "../../engine/conditions.js";
 import {FAULTS_ASK} from "../../engine/corrective.js";
 import {condCard} from "../dose.js";
 import {art, markArt} from "../art.js";
@@ -68,8 +68,7 @@ function activityOf(a){return Math.min(1.9,Math.round((JOB[a.job]||1.3)*1000+num
 /* What this run of the assessment builds (3.92; js/engine/feat.js): use, "both", "train" or
    "food"; add, the one side being turned on later, when only its own questions are asked and
    only its own part of the plan is built. The other side is left as it is. */
-function doesTrain(a){return a.add?a.add==="train":a.use!=="food";}
-function doesFood(a){return a.add?a.add==="food":a.use!=="train";}
+var doesTrain=forTrain,doesFood=forFood;
 var LIMITS=[["knee","Knees"],["back","Lower back"],["shoulder","Shoulders"],["wrist","Wrists"],["ankle","Ankles"]];
 var AVOIDS=[].concat.apply([],AVOID_OPTS.map(function(g){return g[1];}));
 /* The health questions before a new programme: the PAR-Q+ topics as the knowledge base
@@ -95,35 +94,20 @@ import {solutions} from "../solutions.js";
 import {plateSvg} from "../plate.js";
 import {foodPic} from "../../data/foodicons.js";
 /* A birth in the last year: its own few questions (js/engine/conditions.js birthStage). */
-function hadBaby(a){return a.sex==="f"&&(a.conds||[]).indexOf("postpartum")>=0;}
+function hadBaby(a){return asked("birth",Object.assign({},a,{add:null}));}
 /* Every woman is asked, on a screen of its own, early (owner, 26 Dec: "make sure the post pregnancy and
    pelvic floor shows in the assessment when the user choose female … this is very crucial"). */
 var WOMEN=["pregnancy_early","pregnancy_late","postpartum","pelvic_symptoms"];
-var STEPS=["intro","use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse","week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life","limits","health",
-  "meals","diet","avoid","style","likes","sleep","stress","result"];
 var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,bar:1,job:1,diet:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
 var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
-/* Asked at all: only what the plan being built stands on (3.92). Training's own questions, food's
-   own, and the ones about the person, which both need: health is asked whatever the use.
-   xweek (how many days they exercise) only for food only: the calories count it. gearx only
-   after "Something else". */
-var TRAINQ=["goal2","level","lapse","week","mins","cardio","gear","gearx","bar","focus","nolift","limits","sleep","stress"],
-  FOODQ=["life","meals","diet","avoid","style","likes"];
-function shown(s,a){
-  if(s==="women")return !a.add&&a.sex==="f";
-  if(s==="preg")return !a.add&&a.sex==="f"&&isPreg(a);
-  if(/^birth/.test(s))return !a.add&&hadBaby(a)&&(s!=="birthrun"||/^(jump|ready)$/.test(birthStage(profileOf(a))||""));
-  if(s==="gearx"&&!a.gx)return false;
-  if(s==="bar")return doesTrain(a)&&(a.gear==="home"||a.gear==="bw");
-  if(s==="xweek")return !a.add&&a.use==="food";
-  if(TRAINQ.indexOf(s)>=0)return doesTrain(a);
-  if(FOODQ.indexOf(s)>=0)return doesFood(a);
-  return !a.add||s==="intro"||s==="result";}
+/* Asked at all: the table of who is asked what is the engine's (js/engine/conditions.js WHEN), so the
+   coach and the tests read the same one. */
+function shown(s,a){return asked(s,a,s==="birthrun"?birthStage(profileOf(a)):"");}
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
-var GROUP_OF={women:["women","preg","birth","birthfeed","birthnow","birthrun"],birth:["birth","birthfeed","birthnow","birthrun"],week:["week","mins"],gear:["gear","gearx","bar"],goal:["goal","goal2"]};
+var GROUP_OF={women:["women","preg","birth","birthfeed","birthnow","birthrun"],birth:["birth","birthfeed","birthnow","birthrun"],health:["health","medicine"],week:["week","mins"],gear:["gear","gearx","bar"],goal:["goal","goal2"]};
 function nextStep(a,dir){
   var i=a.step+dir;
   while(i>0&&i<STEPS.length-1&&!shown(STEPS[i],a))i+=dir;
@@ -157,8 +141,9 @@ var NOLIFT=["Barbell Squat","Barbell Deadlift","Barbell Bench Press - Medium Gri
 
 function draftFrom(){
   var p=S.profile||{},pr=S.prefs||{};
-  return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
-    weight:lastWeight()||num(p.weight)||"",goal:GOALS[p.goal]?p.goal:"lose",level:LEVELS[p.level]?p.level:"some",
+  return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,/* A first time, nothing is answered for them: a sex and a goal picked by nobody set the calories. */
+    sex:S.onboarded||num(p.age)?p.sex||"m":"",age:num(p.age)||"",height:num(p.height)||"",
+    weight:lastWeight()||num(p.weight)||"",goal:!(S.onboarded||num(p.age))?"":GOALS[p.goal]?p.goal:"lose",steady:JSON.parse(JSON.stringify(p.steady||{})),medi:JSON.parse(JSON.stringify(p.medi||{})),level:LEVELS[p.level]?p.level:"some",
     days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear,S.kit,p.bar).gear,kit:gearDraft(S.gear,S.kit,p.bar).kit,kq:"",gx:gearDraft(S.gear,S.kit,p.bar).gear==="custom",bar:p.bar||null,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
@@ -172,9 +157,10 @@ function cardioOf(a){var was=(S.profile||{}).cardio||{};
   return {mode:a.cardio||"none",name:(!was.name||was.name==="Walking")&&own?own[0]:was.name||"Walking"};}
 /* The profile the draft describes. */
 function profileOf(a){
-  return {asked:doesTrain(a)?"both":"food",sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,
+  return {asked:doesTrain(a)?"both":"food",sex:a.sex||"m",age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal||"maintain",
+    steady:asked("older",a)?Object.assign({},a.steady,{at:today()}):null,medi:asked("medicine",Object.assign({},a,{add:null}))?Object.assign({},a.medi):null,level:a.level,
     days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),cardio:cardioOf(a),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
-    health:(a.health||[]).slice(),lapse:a.lapse||"steady",back:a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||WOMEN.indexOf(c)<0;}),preg:a.sex==="f"&&isPreg(a)?{due:(a.preg||{}).due||"",ok:(a.preg||{}).ok==null?0:+a.preg.ok,asked:today()}:null,birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
+    health:(a.health||[]).slice(),lapse:a.level!=="new"&&a.lapse||"steady",back:a.level!=="new"&&a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.level!=="new"&&a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return WOMEN.indexOf(c)<0||a.sex==="f"&&(c==="pelvic_symptoms"||num(a.age)<=BIRTH_AGE);}),preg:asked("preg",Object.assign({},a,{add:null}))?{due:(a.preg||{}).due||"",ok:(a.preg||{}).ok==null?0:+a.preg.ok,asked:today()}:null,birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
     wd:(a.wd||[]).length>=2?a.wd.map(Number).sort(function(x,y){return x-y;}):[],focus:(a.focus||[]).slice(),
@@ -421,7 +407,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life"]],["Your body",["limits","health","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","older","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life"]],["Your body",["limits","health","medicine","meals","diet","avoid","style","likes","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 /* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
    question, over the name of its part; Next sets the next one down, Back lifts it off. */
@@ -504,9 +490,10 @@ function body(a){
     /* The main goal, one tap; others, if any, on the next screen (js/data/goals.js). */
     /* What the picked one means, in plain words (owner, 27 Dec: "not all the
        people understand everything"). One line, always there, so nothing moves. */
-    h+=q(t("What's your main goal?"),t(GOALS[a.goal]?GOALS[a.goal].desc:"Tap one to see what it means."),1);
-    h+='<div class="ascards asgoals asgrid">'+(doesTrain(a)?GOAL_ORDER:FOODGOALS).map(function(k){
-      return card("goal",k,t(GOALS[k].label),t(GOALS[k].desc),a.goal===k,goalArt(k));}).join("")+'</div>';}
+    h+=q(t("What's your main goal?"),holdSays(a)||t(GOALS[a.goal]?GOALS[a.goal].desc:"Tap one to see what it means."),1);
+    h+='<div class="ascards asgoals asgrid">'+(doesTrain(a)?GOAL_ORDER:FOODGOALS).filter(function(k){return goalOpen(k,profileOf(a));}).map(function(k){
+      return card("goal",k,t(GOALS[k].label),t(GOALS[k].desc),a.goal===k,goalArt(k));}).join("")+'</div>'
+     +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="goal2"){
     /* Up to two more, each with training days of its own in turn with the main one, the
        textbook's undulating plan. Only goals that are not about calories can be extra. */
@@ -685,6 +672,25 @@ function body(a){
      +mlist("conds",CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])<0;}),a.conds||[],COND_SHORT);
     var cl=condLines(rulesFor(profileOf(a)),profileOf(a));
     if(cl.length&&doesTrain(a))h+='<p class="as-note">'+esc(t("Your plan follows the training guidelines for these. Your doctor's advice comes first."))+'</p>';}
+  /* From sixty (4.77): what they can do today, and weight that went by itself. */
+  else if(s==="older"){
+    var sy=a.steady||{},yn=function(w,k,v,x){var on=String(v)===x[0];return '<button class="aschip'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-asb="'+k+'|'+x[0]+'|'+w+'">'+esc(t(x[1]))+'</button>';},
+      ask=function(w,k,v,text){return lbl(t(text))+'<div class="aschips" role="radiogroup" aria-label="'+esc(t(text))+'">'+[["1","Yes"],["0","No"]].map(function(x){return yn(w,k,v,x);}).join("")+'</div>';};
+    h+=q(t("A few more about you"),t("So the start is safe and right for you."),1);
+    if(doesTrain(a))h+=ask("steady","chair",sy.chair,"Can you get up from a chair without using your hands?")+ask("steady","fall",sy.fall,"Have you fallen in the past year?");
+    if(!a.add||doesFood(a))h+=ask("steady","lost",sy.lost,"Have you lost weight in the past six months without trying?");
+    if(String(sy.lost)==="1")h+='<p class="as-note as-warnl">'+esc(t("At your age that is worth a doctor's look, even if you feel well. Until then your food holds your weight: nothing is taken off."))+'</p>';
+    h+='<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
+  else if(s==="medicine"){
+    var md=a.medi||{},ask2=function(k,text){return lbl(t(text))+'<div class="aschips" role="radiogroup" aria-label="'+esc(t(text))+'">'+[["1","Yes"],["0","No"]].map(function(x){var on=String(md[k])===x[0];
+      return '<button class="aschip'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-asb="'+k+'|'+x[0]+'|medi">'+esc(t(x[1]))+'</button>';}).join("")+'</div>';};
+    h+=q(t("Your doctor's advice"),t("Your plan follows it."),1);
+    if((a.conds||[]).indexOf("diabetes")>=0){h+=ask2("sugar","Do you take insulin, or tablets that lower your sugar?");
+      if(String(md.sugar)==="1")h+=ask2("ok","Has your doctor said you can eat less to lose weight?")
+        +'<p class="as-note as-warnl">'+esc(t("Know the signs of low sugar: shaking, sweating, confusion. Keep something sweet with you when you train."))+'</p>';}
+    if((a.conds||[]).indexOf("kidney_disease")>=0)h+='<div class="as-in"><div class="asnum">'+field({bad:a.bad},"protein",t("Protein your doctor or dietitian set (g a day)"),"numeric",esc(String(md.protein||"")))+'</div></div>'
+      +'<p class="as-note">'+esc(t("Leave it empty if you were not given a number: yours is kept low."))+'</p>';
+    h+='<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="meals"){
     h+=q(t("How many meals a day?"));
     h+='<div class="aslist" role="radiogroup">'+[3,4,5,6].map(function(m){var on=String(a.meals)===String(m);
@@ -706,7 +712,7 @@ function body(a){
     var wc=a.conds||[],pfOn=(a.focus||[]).indexOf("Core.pf")>=0,none=!pfOn&&!wc.some(function(c){return WOMEN.indexOf(c)>=0;});
     h+=q(t("Any of these for you?"),t("Your training and food are built around it."),1);
     h+='<div class="aslist" role="group"><button class="asrow'+(none?' on':'')+'" data-asnone="women" aria-pressed="'+none+'"><span>'+esc(t("None of these"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>'
-     +CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])>=0&&x[0]!=="pregnancy_late";}).map(function(x){var pg=x[0]==="pregnancy_early",on=pg?isPreg(a):wc.indexOf(x[0])>=0;if(pg)x=[wc.indexOf("pregnancy_late")>=0?"pregnancy_late":x[0],"I'm pregnant"];
+     +CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])>=0&&x[0]!=="pregnancy_late"&&(num(a.age)<=BIRTH_AGE||x[0]==="pelvic_symptoms");}).map(function(x){var pg=x[0]==="pregnancy_early",on=pg?isPreg(a):wc.indexOf(x[0])>=0;if(pg)x=[wc.indexOf("pregnancy_late")>=0?"pregnancy_late":x[0],"I'm pregnant"];
         return '<button class="asrow'+(on?' on':'')+'" data-asm="conds|'+x[0]+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")
      +(doesTrain(a)?'<button class="asrow'+(pfOn?' on':'')+'" data-asm="focus|Core.pf" aria-pressed="'+pfOn+'"><span>'+esc(t("I want to train my pelvic floor"))+'</span><i class="asrow-k" aria-hidden="true"></i></button>':'')+'</div>';
     if(wc.some(function(c){return WOMEN.indexOf(c)>=0;}))h+='<p class="as-note as-warnl">'+esc(t("Your doctor's or midwife's advice comes first. Stop and call them if you bleed, feel dizzy, or have pain in your chest, stomach or calf."))+'</p>';}
@@ -795,10 +801,14 @@ function builtWhy(a,plan){
   if((a.nolift||[]).length)x+=" "+t("Without the lifts you left out.");
   return x;}
 
+/* The goal asks for less food and their food will not go down: why, where it is picked and on the plan. */
+function holdSays(a){var w=goalOf(a.goal||"maintain").kcal<0?whyNoCut(profileOf(a)):"";
+  return w&&WHOCUT[w]?t(WHOCUT[w])+" "+t(holdFood(w)):"";}
 /* What the energy target means, said once: maintenance, the change, the pace. */
 function kcalWhy(a,r){
   var d=r.tg.kcal-r.td,G=goalOf(a.goal);
   var line=t("Maintenance is about {m} kcal a day.").replace("{m}",fmtN(Math.round(r.td/10)*10));
+  if(holdSays(a))return line+" "+holdSays(a);
   if(Math.abs(d)<40)return line+" "+t("Your target holds you there.");
   /* About 7,700 kcal to a kilo of body weight; a guide, not a promise. */
   var kg=Math.abs(d)*7/7700,pace=kg<0.15?t("slowly"):t("about {k} kg a week").replace("{k}",(Math.round(kg*20)/20).toFixed(2).replace(/0$/,""));

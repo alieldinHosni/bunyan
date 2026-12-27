@@ -18,7 +18,7 @@ import {ceilingFor, liftMins, recoverOf, statusOf} from "../coach/landmarks.js";
 import {rebase} from "./drift.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
 import {learned, trait} from "./learn.js";
-import {birthStage, fitDose, gentle, pelvicDaily, rulesFor} from "./conditions.js";
+import {birthStage, easyStart, fitDose, gentle, pelvicDaily, rulesFor} from "./conditions.js";
 
 /* ============================================================ plan engine */
 /* sets and rest are [compound, isolation]. Compounds always get more of both. */
@@ -205,7 +205,7 @@ AVOID.skip={test:function(n){return (S.skip||[]).indexOf(n)>=0;}};
    easier one in the library: a push-up with the hands raised, a squat, a bridge. Theirs again once
    they have trained half a year. A list of ours, from the regressions the book starts older adults on. */
 AVOID.easy={test:function(n){return /push[- ]?ups?\b/i.test(n)&&!/^incline push-up( medium)?$|wall/i.test(n)||/superman|lunge|split squat|step[- ]?up|\bdips?\b|single-leg (calf|squat|high|deadlift|glute|hip)|single leg|one-leg|pull-?ups?\b|chin-?ups?\b|jump|hop\b|body-up|handstand|pistol/i.test(n)&&!/assisted|machine|band/i.test(n);}};
-function startsEasy(p){return num((p||{}).age)>=60&&statusOf(p)==="new";}
+function startsEasy(p){return easyStart(p);}
 /* What the plan works around: the sore spots they named, what a condition rules out, and
    the lifts they left out. */
 function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");return l;}

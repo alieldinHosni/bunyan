@@ -11,7 +11,7 @@ import {insights} from "../coach/insights.js";
 import {standing} from "../coach/percentile.js";
 import {isActivity} from "../data/activities.js";
 import {EXDB, isCompound, muscleOf, secondaryOf} from "../data/exercises.js";
-import {lastWeight, loadOf} from "./formulas.js";
+import {lastWeight, loadOf, who} from "./formulas.js";
 import {S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {dayNo} from "../coach/util.js";
@@ -64,7 +64,7 @@ function programFacts(){
 /* Every insight, before the ones set aside are left out: the head (js/engine/head.js)
    reads these, so it can say why one is not shown. */
 /* Eating under maintenance because the goal asks for it. */
-function cutting(){return usesFood()&&goalOf(eatGoalOf(S.profile)).kcal<0;}
+function cutting(){return usesFood()&&goalOf(eatGoalOf(who())).kcal<0;}
 function coachAll(){
   var ss=S.sessions||[],pf=programFacts();
   /* The library loads after the first render; until it has, muscles are guesses, so

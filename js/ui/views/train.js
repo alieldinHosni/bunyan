@@ -1268,7 +1268,7 @@ function vDay(){
     h+='<details class="daynotes"><summary>'+t("Session notes")+'</summary>'
      +d.notes.map(function(l){return '<p>'+esc(l)+'</p>';}).join("")+'</details>';
   h+='<div class="dadd-r"><button class="dadd" data-addex="'+d.id+'"><span aria-hidden="true">+</span>'+t("Add exercise")+'</button>'
-   +'<button class="dadd dadd-g" data-genday="'+d.id+'" aria-label="'+esc(t("Suggest exercises for this day"))+'">'+SPARK+'</button></div></section>';
+   +'<button class="dadd dadd-g" data-genday="'+d.id+'" aria-label="'+esc(t("Suggest exercises for this day"))+'">'+SPARK+'<span>'+esc(t("Suggest"))+'</span></button></div></section>';
   h+='<div class="dcta"><button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button></div>';
   return h+'</div>';}
 

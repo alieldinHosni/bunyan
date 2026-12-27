@@ -8,7 +8,8 @@ import {dayMins, blockDay} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, rd, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
-import {goalOf} from "../../data/goals.js";
+import {goalOf, kidneys, lifts as liftsOf, proteinRule, setProtein, whyNoCut} from "../../data/goals.js";
+import {holdFood, WHOCUT} from "../../engine/conditions.js";
 import {isActivity} from "../../data/activities.js";
 import {fold, intentOf} from "../../coach/intent.js";
 import {addDays as addDaysW} from "../../engine/schedule.js";
@@ -28,7 +29,7 @@ import {trait} from "../../engine/learn.js";
 import {causeDo, causeName, causeTest, ruledOut, sureSay, whyLifts, whyScale} from "../../engine/reason.js";
 import {coachNow, standingNow} from "../../engine/coachinfo.js";
 import {learnedNow, maintenanceInUse} from "../../engine/energy.js";
-import {bestE1RM, bmr, bwShare, dbTotal, deloadDue, plateauOf, e1RM, eatenToday, energyMissing, inDeload, kcalFloor, lastWeight, loadText, macroTargets, prFor, sessionVolume, targetKcal, tdee, tdeeFormula} from "../../engine/formulas.js";
+import {bestE1RM, bmr, bwShare, dbTotal, deloadDue, plateauOf, e1RM, eatenToday, energyMissing, inDeload, kcalFloor, lastWeight, leastKcal, loadText, macroTargets, prFor, sessionVolume, targetKcal, tdee, tdeeFormula, who} from "../../engine/formulas.js";
 import {mealSlots} from "../../engine/meals.js";
 import {nutrition, topLifts, weighIns, weightChange} from "../../engine/stats.js";
 import {goalTrend} from "../../engine/forecast.js";
@@ -136,7 +137,7 @@ function faqSlots(){
   var g=S.goals||{},kg=lastWeight()||num(S.profile&&S.profile.weight)||0,o={};
   if(num(g.kcal))o.kcal=fmtN(num(g.kcal));
   /* Only a fat-loss goal's target is a deficit: "already set this way" says so only then. */
-  if(num(g.kcal)&&S.profile&&S.profile.goal==="lose")o.kcalLose=o.kcal;
+  if(num(g.kcal)&&S.profile&&S.profile.goal==="lose"&&tdee()-num(g.kcal)>=350)o.kcalLose=o.kcal;
   if(num(g.p))o.p=num(g.p);
   if(num(g.c))o.c=num(g.c);
   if(num(g.f))o.f=num(g.f);
@@ -194,7 +195,8 @@ var FAQMINE={
     else if(bw)p(a,fill(t("At your weight, {bw}, a safe pace is about {band} a week."),{bw:fmtW(bw),band:band}));
     else{p(a,t("With your weight logged, I can say whether that pace fits: the app's range is 0.5–1% of body weight a week."));act(a,t("Log weight"),{"data-sheet":"weigh"});}
     var goal=S.profile&&S.profile.goal,g=S.goals||{};
-    if(goal==="lose"&&num(g.kcal))n(a,fill(t("Your target, {kcal} kcal a day, is already set to that deficit."),{kcal:fmtN(g.kcal)}));
+    var gap=tdee()-num(g.kcal);
+    if(goal==="lose"&&num(g.kcal)&&gap>=50)n(a,fill(t("Your target, {kcal} kcal a day, is about {d} below what you use: roughly {w} a week."),{kcal:fmtN(g.kcal),d:fmtN(Math.round(gap/10)*10),w:fmtW(Math.round(gap*7/770)/10)}));
     else if(goal&&goal!=="lose"){n(a,fill(t("Your goal is set to {g}, so your calorie target is not a deficit yet."),{g:t(goalOf(goal).label).toLowerCase()}));
       act(a,t("Change my goal to fat loss"),{"data-chatsay":uiLang()==="ar"?"غير هدفي لحرق الدهون":"change my goal to fat loss"});}}};
 function aFaq(a,q,it){
@@ -294,7 +296,10 @@ function aWeight(a){
     p(a,fill(t(list0.length===1?"1 weigh-in so far, {w}.":"{n} weigh-ins so far, the latest {w}."),{n:list0.length,w:fmtW(wc.cur.weight)})
       +" "+t("Water moves the scale more from day to day than fat does. With four weigh-ins over two weeks I can read the trend."));
     return act(a,t("Log weight"),{"data-sheet":"weigh"});}
-  var sgn=function(kg){return (kg>0.004?"+":kg<-0.004?"−":"±")+toDisp(Math.abs(kg))+" "+wUnit();};
+  var hw=whyNoCut(who()),sgn=function(kg){return (kg>0.004?"+":kg<-0.004?"−":"±")+toDisp(Math.abs(kg))+" "+wUnit();};
+  /* Growing or expecting, a gain is the plan: nothing to judge it against, and nothing to eat less for. */
+  if(/^(age|preg)$/.test(hw)){p(a,fill(t("Over the last {n} weeks: {r} a week."),{n:tr.weeks,r:sgn(tr.perWk)}));
+    p(a,t(hw==="preg"?"Ask your doctor or midwife whether that is right for how far along you are.":"While you grow, going up is normal. If your weight worries you, see a doctor together with a parent."));return a;}
   p(a,fill(t("Over the last {n} weeks: {r} a week. For {g}, the plan is {lo} to {hi}."),
     {n:tr.weeks,r:sgn(tr.perWk),g:t(G.label),lo:sgn(tr.kind==="lose"?tr.hi:tr.lo),hi:sgn(tr.kind==="lose"?tr.lo:tr.hi)}));
   if(!usesFood())return a;
@@ -321,11 +326,41 @@ function aWeight(a){
     p(a,fill(t("Your logging matches your target, so the target is what to move. Your own log says your body uses about {k} kcal a day, not the {f} your targets are built on; building them on that fixes it at the root."),
       {k:fmtN(ld.learned.kcal),f:fmtN(ld.use.kcal)}));
     return act(a,fill(t("Build my targets on {k} kcal"),{k:fmtN(ld.learned.kcal)}),{"data-pcfix":"maint-learned"});}
+  if(hw&&(tr.kind==="lose"||tr.status==="up"||tr.status==="fast"))return aHold(a);
   var want=tr.kind==="lose"?(tr.status==="slow"||tr.status==="wrong"?-1:1):tr.kind==="gain"?(tr.status==="fast"?-1:1):(tr.status==="up"?-1:1);
   var step=tr.status==="wrong"?200:150;
   p(a,fill(t("Your logging matches your target, so the target is what to move: about {s} kcal a day {d}, then two more weeks before judging again."),
     {s:step,d:t(want<0?"less":"more")}));
   return act(a,fill(t(want<0?"Eat {s} kcal less a day":"Eat {s} kcal more a day"),{s:step}),{"data-chatkcal":String(want*step)});}
+
+/* Whoever is not to be cut asks to lose, or to eat less (4.77): why not now, what holds instead, and
+   who to ask. The same rule their targets are set by (js/data/goals.js whyNoCut). */
+var HOLDNEXT={age:"Regular meals, protein with each one and moving every day do more for you now than eating less. If your weight worries you, see a doctor together with a parent.",
+  preg:"This is not the time to lose. Ask your doctor or midwife how much weight is right for you to gain.",
+  birth:"Your body is still healing. From 12 weeks after the birth I can set a gentle cut, if you still want one.",
+  light:"Losing more would cost you muscle and strength. If you feel you still need to lose, or eating feels hard to control, please talk to a doctor.",
+  older:"What helps most now is protein at every meal, walking, and strength work. If your doctor wants you to lose weight, do it with them.",
+  lost:"Once they have found the reason, update your answer and I work it out again.",
+  sugar:"When your doctor says it is safe, change your answer and I set the cut. Never change the medicine on your own."};
+/* Losing, and afraid of it or not trying to. */
+var LOSING=/(^| )(losing|lost|dropping|dropped)( \S+){0,3} (weight|kgs?|kilos?|pounds|lbs?)( |$)|(^| )(بخس|خسيت|بنخس|بنزل|نزلت|بينزل|نزول|خساره|بخسر|خسرت|وزني)( |$)/,
+  AFRAID=/(^| )(worried|scared|afraid|worries me|without trying|not trying to|for no reason|dont know why|no idea why|unintentionally)( |$)|(^| )و?(خايف|خايفه|قلقان|قلقانه|قلق|قلقه|خوفان|خوفانه)( |$)|من غير (سبب|ما احاول|رجيم|دايت|ما اقصد)|بدون (سبب|قصد|محاوله|رجيم)|مش عارف(ه)? ليه/;
+function losesWorry(q){var f=fold(q);return LOSING.test(f)&&AFRAID.test(f);}
+function holdLine(){var w=whyNoCut(who());return w?t(WHOCUT[w])+" "+t(holdFood(w)):"";}
+function aHold(a,q){
+  var w=whyNoCut(who()),k=leastKcal();
+  /* Weight going that they did not mean to lose, whoever they are. */
+  if(q&&losesWorry(q)){p(a,t("Weight that goes without you trying is worth a doctor's look, soon rather than later, even if you feel well."));
+    p(a,t("Until then, do not eat less. Eat enough, with protein at every meal, and weigh in a few mornings a week so you can show them the trend."));
+    if(k&&usesFood())p(a,fill(t("The least I set for you is {k} kcal a day."),{k:fmtN(Math.round(k/10)*10)}));
+    return act(a,t("Log weight"),{"data-sheet":"weigh"});}
+  p(a,holdLine()+(usesFood()&&k?" "+fill(t("That is about {k} kcal a day."),{k:fmtN(Math.round(k/10)*10)}):""));
+  if(HOLDNEXT[w])p(a,t(HOLDNEXT[w]));
+  var kc=num((S.goals||{}).kcal);
+  if(usesFood()&&k&&kc&&kc<k-60)n(a,fill(t("Your target now is {k} kcal, which is too low for you."),{k:fmtN(kc)}));
+  if(w==="sugar")return act(a,t("My doctor said it is safe"),{"data-setupstep":"medicine"});
+  if(w==="lost")return act(a,t("Update my answer"),{"data-setupstep":"older"});
+  return usesFood()?act(a,t("Targets"),{"data-csec":"food","data-cfsub":"targets"}):undefined;}
 
 function aProtein(a){
   var g=S.goals||{},w=lastWeight()||num(S.profile.weight),G=goalOf(S.profile.goal),mt=macroTargets();
@@ -334,10 +369,15 @@ function aProtein(a){
   if(!w){p(a,fill(t("Your target is {p} g a day. Log your weight and I can say what that is per kg of body weight, and what your goal calls for."),{p:g.p}));
     return act(a,t("Log weight"),{"data-sheet":"weigh"});}
   var kp=KB.protein();
+  var P=who(),R=proteinRule(P),age=num(P.age),own=kidneys(P)?"kid":age>0&&age<18?"young":age>=65?"old":liftsOf(P)?"":"still";
+  if(own)kp=null;
   p(a,fill(t("Your target is {p} g a day: {k} g per kg of body weight."),{p:g.p,k:r1(num(g.p)/w)})
     +(kp?" "+fill(t("For people who train to build and keep muscle, the range is {lo} to {hi} g per kg."),{lo:kp.min,hi:kp.max}):""));
   if(kp)src(a,kp.src);
-  p(a,fill(t("For {g} the app sets {x} g per kg."),{g:t(G.label),x:G.protein})
+  p(a,(own?fill(t(own==="kid"?(setProtein(P)?"This is the number your doctor or dietitian gave you.":"With kidney disease the usual advice is less, about {x} g per kg. Ask your doctor or dietitian for your own number and I use it.")
+        :own==="young"?"While you grow, about {x} g per kg is enough, from normal food.":own==="old"?"From 65, a little more helps you keep your muscle: about {x} g per kg.":"Without lifting, about {x} g per kg is enough."),{x:R.g})
+      :fill(t("For {g} the app sets {x} g per kg."),{g:t(G.label),x:R.g}))
+    +(mt&&w&&mt.p<R.g*w*.95&&!setProtein(P)?" "+t("Yours comes out lower: it is worked from a healthy weight for your height, and leaves room for carbs and fat."):"")
     +(mt&&Math.abs(num(g.p)-mt.p)>mt.p*0.1?" "+fill(t("Your target was changed from the suggested {s} g."),{s:mt.p}):""));
   var nm=Math.max(3,mealSlots().length);
   p(a,fill(t("Spread over {n} meals, that's about {q} g each: a palm or two of chicken, fish, meat, eggs, Greek yogurt or beans."),{n:nm,q:Math.round(num(g.p)/nm)}));
@@ -358,13 +398,16 @@ function aCalories(a){
   if(use.source==="learned")p(a,fill(t("By formula, maintaining your weight would take about {f} kcal. Your targets are built on what your own log measured instead: {t} kcal."),{f:fmtN(tdeeFormula()),t:fmtN(td)}));
   else p(a,fill(t("With your activity, maintaining your weight takes about {t} kcal."),{t:fmtN(td)}));
   var pct=Math.round(Math.abs(G.kcal)*100);
-  p(a,G.fixed!=null?fill(t(G.fixed<0?"{g} takes {d} kcal a day below that: {k} kcal.":"{g} adds {d} kcal a day to that: {k} kcal."),
-      {g:t(G.label),d:fmtN(Math.abs(G.fixed)),k:fmtN(tk)})
+  var held=G.kcal<0||G.fixed<0?holdLine():"";
+  /* From 65 the cut is smaller than the goal's own (engine/body.js changeFor). */
+  var cutD=num(pr.age)>=65&&G.fixed<0?Math.max(0,Math.round((td-tk)/10)*10):Math.abs(G.fixed);
+  p(a,held?held+" "+fill(t("So your target is {k} kcal."),{k:fmtN(tk)}):G.fixed!=null?fill(t(G.fixed<0?"{g} takes {d} kcal a day below that: {k} kcal.":"{g} adds {d} kcal a day to that: {k} kcal."),
+      {g:t(G.label),d:fmtN(cutD),k:fmtN(tk)})
     :G.kcal?fill(t(G.kcal<0?"{g} takes {p}% below that, capped at {c} kcal: {k} kcal.":"{g} adds {p}% to that, capped at {c} kcal: {k} kcal."),
       {g:t(G.label),p:pct,c:G.cap||"—",k:fmtN(tk)})
     :fill(t("{g} eats at maintenance: {k} kcal."),{g:t(G.label),k:fmtN(tk)}));
   /* The floor held it up: say so, rather than let the sum look wrong. */
-  if(targetKcal()<=kcalFloor())n(a,fill(t("That is as low as Bunyan sets a target: your resting energy of {b} kcal, and never under 1,200 kcal for women or 1,500 for men."),{b:fmtN(b)}));
+  if(!held&&targetKcal()<=kcalFloor())n(a,fill(t("That is as low as Bunyan sets a target: your resting energy of {b} kcal, and never under 1,200 kcal for women or 1,500 for men."),{b:fmtN(b)}));
   p(a,fill(t("Then protein {p} g, fat {f} g, and carbs take the rest: {c} g."),{p:g.p,f:g.f,c:g.c}));
   if(Math.abs(num(g.kcal)-tk)>=50)n(a,fill(t("Your target now is {k} kcal, set by hand or by a plan you used. Targets in Coach can put it back."),{k:fmtN(g.kcal)}));
   /* What the log measures: the honest check on any formula. */
@@ -447,6 +490,8 @@ function aStrong(a){
 var GOALWORD=[["lose",/(cut|cutting|lose fat|lean|shred|انشف|تنشيف|اخس|خساره)/],["gain",/(bulk|build muscle|mass|size|تضخيم|اضخم|تضخم|عضل)/],
   ["strength",/(stronger|strength|powerlift|اقوي|قوه)/],["recomp",/(recomp)/],["maintain",/(maintain|maintenance|ثبات|احافظ)/]];
 function aGoal(a,q){
+  var wl=GOALWORD.filter(function(x){return x[1].test(fold(q));})[0];
+  if(wl&&goalOf(wl[0]).kcal<0&&whyNoCut(who()))return aHold(a);
   var pr=S.profile,G=goalOf(pr.goal),fq=fold(q);
   p(a,fill(t("Your goal is {g}: {d}"),{g:t(G.label),d:t(G.desc)}));
   var want=GOALWORD.filter(function(x){return x[1].test(fq);})[0];
@@ -582,4 +627,4 @@ function aLast(a){
   if(vol)n(a,fill(t("{v} lifted in all."),{v:fmtN(Math.round(toDisp(vol)))+" "+wUnit()})+(news?" "+fill(t(news===1?"1 lift was your best yet.":"{n} lifts were your best yet."),{n:news}):""));
   return act(a,t("View session"),{"data-openday":s.date});}
 
-export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aCanDo, aFaq, aGoal, aHello, aHelp, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aReason, askBack, bigDaySay, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf};
+export {AREAASK, FAQMINE, GOALWORD, aBalance, aCalories, aCanDo, aFaq, aGoal, aHello, aHelp, aHold, holdLine, losesWorry, aInBody, aLast, aLoadLog, aMissed, aPlan, aPlateau, aProtein, aReason, askBack, bigDaySay, aSore, aSteps, aStrong, aThanks, aTomorrow, aTwice, aUnknown, aWarmPlan, aWater, aWeight, faqSlots, macroTargetsFor, nearOf};

@@ -50,6 +50,10 @@ function run(t){
   t.eq(or.before.p,168,"kept for Undo");
   var own=blob(old,Object.assign({},o3,{p:60,c:300}),[],{formulaV:3});retarget(own);t.eq(own.goals.p,60,"a number of their own, a doctor's: left");
   var mb=blob(MAN,v3TargetsOf(MAN,[],null),[],{formulaV:3});t.eq(retarget(mb).changed,false,"a man of 30 who lifts: the book's figures, as they were");
+  /* Version 5 (4.77): maintaining names no steps, so the opening 9,000 stood at any age. */
+  var st5=blob({age:72,height:158,weight:70,sex:"f",activity:1.4,goal:"maintain"},{kcal:1500,p:80,f:50,c:180,steps:9000},[],{formulaV:4}),r5=retarget(st5);
+  t.eq([r5.changed,st5.goals.steps,st5.goals.kcal],[true,4000,1500],"72 and maintaining: the steps are hers, the food untouched");
+  var y5=blob(Object.assign({},MAN,{goal:"maintain"}),{kcal:2500,p:140,f:80,c:300,steps:9000},[],{formulaV:4});retarget(y5);t.eq(y5.goals.steps,9000,"30 and maintaining: as they were");
   /* Version 2 to 3: only recomposition's protein moved. */
   var rc=Object.assign({},MAN,{goal:"recomp"}),r2=v2TargetsOf(rc,[],null),b2=blob(rc,r2,[],{formulaV:2}),rr=retarget(b2);
   t.eq([rr.changed,b2.goals.p,b2.formulaV],[true,192,FORMULA_V],"recomposition's 2.2 g/kg targets are rebuilt at 2.4");

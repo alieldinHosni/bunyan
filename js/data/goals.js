@@ -108,11 +108,17 @@ function dayGoals(p,n){
    advises against weight-loss diets for overweight, and only a gentle one in obesity. 27 is ours. */
 function noCut(p){return !!whyNoCut(p);}
 function bmiOf(p){var h=(+(p||{}).height||0)/100,w=+(p||{}).weight||0;return h>1&&w>0?w/(h*h):0;}
-/* "age" | "preg" | "birth" | "light" | "older", or "". */
+/* "age" | "preg" | "birth" | "lost" | "light" | "sugar" | "older", or "". */
 function whyNoCut(p){
   p=p||{};var a=+p.age||0,b=birthDays(p),m=bmiOf(p);
   return a>0&&a<18?"age":(p.conds||[]).some(function(c){return /^pregnancy/.test(c);})?"preg":b!=null&&b<84?"birth"
-    :m&&m<(a>=70?22:18.5)?"light":a>=65&&m&&m<27?"older":"";}
+    :String((p.steady||{}).lost)==="1"&&a>=60?"lost"
+    :m&&m<(a>=70?22:18.5)?"light"
+    /* Insulin or sugar-lowering tablets: no cut until their doctor says so (the ADA's caution). */
+    :(p.conds||[]).indexOf("diabetes")>=0&&String((p.medi||{}).sugar)==="1"&&String((p.medi||{}).ok)!=="1"?"sugar"
+    :a>=65&&m&&m<27?"older":"";}
+/* A number their doctor or dietitian gave for protein, with kidney disease: used as it is. */
+function setProtein(p){var g=kidneys(p)?+((p.medi||{}).protein)||0:0;return g>=20&&g<=200?Math.round(g):0;}
 /* Whether they lift with Bunyan: food only does not (profile.asked, S.prefs.use). */
 function lifts(p){return (p||{}).asked!=="food";}
 function kidneys(p){return ((p||{}).conds||[]).indexOf("kidney_disease")>=0;}
@@ -131,8 +137,9 @@ function proteinRule(p){
   if(!on)return {g:cut?1.2:1,least:.8,top:.35};
   return {g:proteinOf(p),least:1.6,top:.4};}
 /* The daily steps a goal starts from: 10,000 on the first day was for everybody. From 60 the
-   benefit levels off at 6,000 to 8,000 (Paluch 2022); the starts are ours. */
-function stepsOf(p){var s=goalOf(eatGoalOf(p)).steps||0,a=+(p||{}).age||0;return s?Math.min(s,a>=70?4000:a>=60?6000:s):0;}
+   benefit levels off at 6,000 to 8,000 (Paluch 2022); the starts are ours, and stand for a goal that
+   names no steps of its own too (4.77: maintaining kept the 9,000 every profile opens with). */
+function stepsOf(p){var s=goalOf(eatGoalOf(p)).steps||0,a=+(p||{}).age||0,m=a>=70?4000:a>=60?6000:0;return m?Math.min(s||m,m):s;}
 /* Days since the birth they told us of, within its first year; null for anyone else. Food is not
    cut for the first twelve weeks: ours, to go with the training, which is not hard before then. */
 function birthDays(p){
@@ -159,4 +166,4 @@ function trainOf(k){return TRAIN[goalOf(k).train]||TRAIN.hyp;}
 
 /* Each goal's icon (js/ui/glyphs.js), where a goal is a choice: the assessment, Profile. */
 var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
-export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, whyNoCut, bmiOf, lifts, kidneys, proteinRule, stepsOf, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
+export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, setProtein, whyNoCut, bmiOf, lifts, kidneys, proteinRule, stepsOf, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};

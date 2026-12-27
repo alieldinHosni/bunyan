@@ -169,6 +169,26 @@ for (const f of files){
   if (/recordForUnchecked|markCheckedForTest/.test(src)) bad.push(`${f} reaches past the figure's safety gate (recordForUnchecked): the app may show checked figures only`);
   if (/fig3dHtml\([^)]*unchecked/.test(src)) bad.push(`${f} asks fig3dHtml for an unchecked figure: only the offline tools may`);}
 if (reach.has("js/data/mannequin/collide.js")) bad.push("js/data/mannequin/collide.js is loaded by the app: it is for the tests and tools");
+/* The coach keeps up with the app (4.77, owner 27 Dec: "whenever we update anything in the app to
+   update the coach ... this might cause safety issues"). Every question of the assessment names what
+   it saves, and the coach's side (js/engine, js/coach) must read it: a question nobody reads (the days they exercise reach it as activity, the kitchen as style), or a
+   new one not listed here, fails. Every finding of the plan check is one the coach can weigh and
+   say, and every reason not to cut food has its words, in the assessment and in the chat. */
+{const rd=f=>fs.readFileSync(path.join(ROOT,f),"utf8"),brain=files.filter(f=>/^js\/(engine|coach|data)\//.test(f)&&!/\/test\//.test(f)).map(rd).join("\n").replace(/\/\*[\s\S]*?\*\//g,"");
+  const SAVES={intro:[],result:[],use:["use"],sex:["sex"],women:["conds"],preg:["preg"],birth:["birth"],birthfeed:["feed"],birthnow:["signs"],birthrun:["run"],
+    height:["height"],weight:["weight","age"],older:["steady","chair","fall","lost"],medicine:["medi","sugar","ok","protein"],goal:["goal"],goal2:["goals2"],level:["level"],lapse:["lapse"],
+    week:["days","wd"],xweek:["activity"],mins:["mins"],cardio:["cardio"],gear:["gear"],gearx:["kit"],bar:["bar"],focus:["focus"],nolift:["skip"],life:["job","activity"],limits:["limits"],
+    health:["health","conds"],meals:["meals"],diet:["diet"],avoid:["avoid"],style:["style"],likes:["likes"],sleep:["sleep"],stress:["stress"]};
+  const cond=rd("js/engine/conditions.js"),steps=(/var STEPS=\[([\s\S]*?)\]/.exec(cond)||[,""])[1].match(/\w+/g)||[];
+  if(steps.length<20)bad.push("the assessment's steps could not be read from js/engine/conditions.js");
+  for(const s of steps){if(!SAVES[s]){bad.push(`the assessment asks "${s}" but tests/architecture.mjs does not say what the coach reads of it`);continue;}
+    for(const k of SAVES[s])if(!new RegExp("[.\"']"+k+"\\b").test(brain))bad.push(`the assessment's "${s}" saves ${k}, which the coach never reads`);}
+  const head=rd("js/engine/head.js"),pc=rd("js/engine/plancheck.js").replace(/\/\*[\s\S]*?\*\//g,"");
+  for(const m of pc.matchAll(/push\(\{id:"([\w-]+)"(?!\+)/g))if(!new RegExp('["{,\\s]'+m[1]+'["\']?\\s*:').test(head))bad.push(`plan check "${m[1]}" is not one the coach weighs (js/engine/head.js)`);
+  const why=[...(/function whyNoCut[\s\S]*?\n\/\*/.exec(rd("js/data/goals.js").replace(/\/\*[^]*?\*\//g,x=>x.startsWith("/* A number")?x:""))||[""])[0].matchAll(/\?"(\w+)"/g)].map(x=>x[1]);
+  if(why.length<7)bad.push("whyNoCut's reasons could not be read from js/data/goals.js");
+  const says=(/var WHOCUT=\{[\s\S]*?\};/.exec(cond)||[""])[0],next=(/var HOLDNEXT=\{[\s\S]*?\};/.exec(rd("js/ui/answers/ans-training.js"))||[""])[0];
+  for(const w of why)for(const [n,x] of [["WHOCUT",says],["HOLDNEXT",next]])if(!new RegExp("[{,\\s]"+w+":").test(x))bad.push(`no words in ${n} for the reason "${w}"`);}
 const edges = Object.values(graph).reduce((a, x) => a + x.length, 0);
 for (const b of bad) console.log("FAIL " + b);
 /* The launch list in index.html (tools/preload.mjs) names exactly the modules the first
