@@ -40,7 +40,8 @@ const reopenTo=async want=>{let p=await reopen();for(let i=0;i<5&&(await ver(p))
 const ver=p=>p.evaluate(async()=>(await import("/js/version.js")).VERSION);
 const caches_=p=>p.evaluate(async()=>(await caches.keys()).sort());
 const media=p=>p.evaluate(async()=>{const c=await caches.open("bunyan-media");return (await c.keys()).map(r=>r.url.split("/").slice(-2).join("/")).sort();});
-const show=async(p,name)=>{await p.evaluate(async n=>{const a=await import("/js/ui/actions.js"),V=(await import("/js/ui/view.js")).V;await (await import("/js/data/exercises.js")).loadExDB();
+/* As an exercise whose own photographs are not made yet: these checks are of the library's, which come from another site. */
+const show=async(p,name)=>{await p.evaluate(async n=>{const a=await import("/js/ui/actions.js"),V=(await import("/js/ui/view.js")).V;const E=await import("/js/data/exercises.js");await E.loadExDB();E.noShotsForTest(n);
     V.tab="train";V.train="library";(await import("/js/ui/render.js")).render();a.openSheet("exdetail",{name:n});},name);
   await p.waitForTimeout(1200);
   return p.$$eval(".exd-form2 figure",a=>a.map(f=>{const i=f.querySelector("img");return i?(i.naturalWidth?i.getAttribute("src").replace(/^http.*exercises\//,"photo:"):"BROKEN"):"drawn";}));};
