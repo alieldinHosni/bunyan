@@ -1,3 +1,12 @@
+# BUNYAN 4.79 — the machine is busy — 27 December 2026
+
+Owner: "if I am at the gym, and the device is busy, I need to tell the app and it chooses another similar one that almost does the same."
+- **Busy?** on the exercise being done (and in the ⋯ menu). Three others with their photographs, the kit, and why: the same movement, or what was lifted on it last time. One tap, for today, with Undo.
+- The sets, reps and rest stay. Sets already done are kept where they were done and the new exercise takes the rest. Weights come from the person's own history, never a guess carried over.
+- **Do it later in this workout** puts it after the next exercise; More choices opens the library.
+- **What is offered** (`engine/plan.js` busyAlts): same main muscle and movement, on other kit first, then the same part of the muscle, what they have done before, what the programs use. Never what is left out, what loads a sore spot, or what the workout has. `busy.test.js` asks it for every exercise of the built-in programs.
+- The coach offers the same three when told in the chat. A swap for a busy machine is not learned as a preference.
+
 # BUNYAN 4.78 — tap a planned food: another amount, or something else — 27 December 2026
 
 Owner: "if I click on Omelette ... a page where I can either amend the quantity ... what if I am not feeling like eating it now ... an alternative within the same nutrition facts that fits my plan."

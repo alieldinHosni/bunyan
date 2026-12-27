@@ -13,7 +13,7 @@ import {muscleOf} from "../../data/exercises.js";
 import {toDisp} from "../../units.js";
 import {num, r1} from "../../util.js";
 import {showRow} from "../worklist.js";
-import {ACT, addLive, askConfirm, closeSheet, openSheet, startActivity, startEmpty, startDay, swapAlt, syncDraft, val} from "../actions.js";
+import {ACT, addLive, askConfirm, closeSheet, liveEntry, openSheet, startActivity, startEmpty, startDay, swapAlt, syncDraft, val} from "../actions.js";
 import {enter as enterEx, fromOf} from "../exswipe.js";
 import {holding, startHold, stopHold} from "../hold.js";
 import {pushNav, resetNav} from "../nav.js";
@@ -22,7 +22,7 @@ import {endRest, keepAwake, tap, toast, V} from "../view.js";
 import {warmShown} from "../views/warmup.js";
 import {discardRun, effortRun, finishRun, pauseIt, resumeIt, saveRun, startRun} from "../run.js";
 import {isActivity, outdoorOf} from "../../data/activities.js";
-import {outdoorName} from "../../i18n/exnames.js";
+import {exName, outdoorName} from "../../i18n/exnames.js";
 import {has, key, NEXT, on} from "./registry.js";
 import {timerAdj, timerGo, timerLap, timerMode, timerReset} from "../timer.js";
 
@@ -357,6 +357,23 @@ function register(){
   key("restset",function(){var a=S.active,e=a&&a.entries[V.logIdx],w=document.querySelector('#sheet .whl[data-whl="rest"]');
     if(e&&w){var it=w.children[num(w.getAttribute("data-at"))];if(it){e.restSet=num(it.getAttribute("data-v"));saveDB();syncDraft();}}
     closeSheet();render();return;});
+  /* The machine is taken (js/ui/sheets.js "busy"): another one in its place for today, with the sets and
+     reps that were left; or this one after the next. Both with Undo. */
+  key("busy",function(){if(!S.active)return;openSheet("busy");return;});
+  function liveDo(fn,msg){
+    var was=JSON.stringify(S.active),i0=V.logIdx;fn(S.active);S.active.idx=V.logIdx;endRest();V.fresh=-1;saveDB();if(V.sheet)closeSheet();syncDraft();render();
+    toast(msg,function(){if(!S.active)return;S.active=JSON.parse(was);V.logIdx=i0;S.active.idx=i0;saveDB();syncDraft();render();});}
+  key("busyto",function(D){
+    var a=S.active,cur=a&&a.entries[V.logIdx];if(!cur)return;
+    liveDo(function(x){var i=V.logIdx,c=x.entries[i],n=c.sets.length,f=liveEntry(D.busyto,c);
+      f.planned=JSON.parse(JSON.stringify(c.planned||f.planned));delete f.planned.tempo;f.rest=c.rest;f.swapFor=c.swapFor||c.name;f.swapWhy="busy";
+      /* Sets done stay where they were done; the new one takes the rest. */
+      if(n){f.planned.sets=Math.max(1,num(c.planned&&c.planned.sets)-n);c.planned.sets=n;x.entries.splice(i+1,0,f);V.logIdx=i+1;}
+      else{f.grp=c.grp||null;x.entries[i]=f;}},t("{b} instead of {a}, today only.").replace("{b}",exName(D.busyto)).replace("{a}",exName(cur.name)));return;});
+  key("busylater",function(){
+    var a=S.active,i=V.logIdx,cur=a&&a.entries[i];if(!cur||i>=a.entries.length-1)return;
+    liveDo(function(x){var g=x.entries[i+1].grp,k=i+1;while(g&&k+1<x.entries.length&&x.entries[k+1].grp===g)k++;
+      x.entries.splice(k,0,x.entries.splice(i,1)[0]);V.logIdx=i;},t("{ex} comes after the next one.").replace("{ex}",exName(cur.name)));return;});
   key("swap",function(){
     var eS=S.active.entries[V.logIdx];
     V.exm=W.pickMuscle(eS&&eS.name);V.exe="All";V.exq="";

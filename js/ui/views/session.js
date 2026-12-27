@@ -3,7 +3,7 @@
 import {rulesFor} from "../../engine/conditions.js";
 import {featOn} from "../../engine/feat.js";
 import {t, tm, tu} from "../../i18n/dict.js";
-import {exMedia, isBarbell, isUnilateral, muscleOfEntry, secondaryOf} from "../../data/exercises.js";
+import {exMedia, isBarbell, isUnilateral, muscleOfEntry, secondaryOf, exRec} from "../../data/exercises.js";
 import {bodyView} from "../../data/bodymap.js";
 import {partOf} from "../../data/parts.js";
 import {holdState} from "../hold.js";
@@ -536,6 +536,8 @@ function askedLine(e,row){
 function actLine(onPage){
   if(onPage&&!num(V.draft.hr)&&!num(V.draft.ivn))return esc(t("Intervals, heart rate"));
   return esc(t(intensityOf(V.draft.rpe||6)[1]))+(num(V.draft.km)?' · <span class="num">'+V.draft.km+'</span> km':'')+(num(V.draft.hr)?' · <span class="num">'+num(V.draft.hr)+'</span> bpm':'');}
+/* Kit that someone else can be on, with sets of it still to do. */
+function canBusy(e,act,resting){return !act&&!resting&&!!e&&!isActivity(e.name)&&e.sets.length<rowsFor(e)&&!/^(Bodyweight|Bands?|)$/.test((exRec(e.name)||{}).e||"");}
 function vFocus(a,e,o){
   var act=o.act,plan=act?null:rowPlan(e),row=!act&&o.active>=0?plan[o.active]:null;
   var pair=o.run.length>1,name=exName(e.name),p=e.planned||{},resting=!act&&restOn(),todo=act?o.active>=0:!!row;
@@ -553,6 +555,7 @@ function vFocus(a,e,o){
    +(pair?'<div class="fw-pair" role="group" aria-label="'+t("Superset")+'">'+o.run.map(function(i){var on=i===V.logIdx;
       return '<button'+(on?' class="on" aria-current="true"':'')+' data-jump="'+i+'" aria-label="'+esc(groupLabel(a.entries,i)+": "+exName(a.entries[i].name))+'">'+esc(groupLabel(a.entries,i))+'</button>';}).join("")+'</div>':'')
    +(resting?focusRest():'<button class="fw-pic" data-k="pic" '+opens+' aria-label="'+esc(t(act?"More":"How to do it")+": "+name)+'">'+focusArt(e,act,pair)+'</button>')
+   +(canBusy(e,act,resting)?'<button class="fw-busy" data-k="busy" data-busy="1" aria-label="'+esc(t("The machine is busy: have another exercise instead"))+'">'+glyph("swap")+'<span>'+esc(t("Busy?"))+'</span></button>':'')
    +(n.html?'<button class="fw-note'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')+'</div>'
    +'<h1 class="ex-name fw-n'+(name.length>46?' two xl':two?' two':'')+'"><button class="fw-nb" '+opens+'>'+esc(name)+'</button></h1>'
    +(act?'<button class="fw-s" data-k="fws" data-sheet="fwact" aria-label="'+esc(t("Intensity"))+'">'+s+IC.down+'</button>':'<p class="fw-s" data-k="fws">'+(s||'&nbsp;')+'</p>')
@@ -645,4 +648,4 @@ function syncRest(){
   if(row&&row.scrollWidth>row.clientWidth+1){var a=on.getBoundingClientRect(),b=row.getBoundingClientRect();
     row.scrollLeft+=a.left+a.width/2-b.left-b.width/2;}}
 
-export {actSheet, notesSheet, plateDraw, plateWords, setSheet, ivText, groupLabel, groupNext, groupRun, IDLE_PAUSE, LOGGED_MS, mmss, noteSet, overText, paintOver, paintRest, plateLine, platePlan, rowPlan, rowsFor, sessionClock, sessionWall, syncRest, vLogger, weightStep};
+export {canBusy, actSheet, notesSheet, plateDraw, plateWords, setSheet, ivText, groupLabel, groupNext, groupRun, IDLE_PAUSE, LOGGED_MS, mmss, noteSet, overText, paintOver, paintRest, plateLine, platePlan, rowPlan, rowsFor, sessionClock, sessionWall, syncRest, vLogger, weightStep};

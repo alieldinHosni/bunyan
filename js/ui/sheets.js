@@ -25,7 +25,7 @@ import {dayCover, exHay, programOptions, scheduleEditor} from "./views/train.js"
 import {dayPicsOf} from "../data/gearart.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
-import {familiar, avoids, limitsOf, whyIn} from "../engine/plan.js";
+import {familiar, avoids, limitsOf, whyIn, busyAlts} from "../engine/plan.js";
 import {changeSays, coachLog, outcomeOf} from "../engine/drift.js";
 import {addDays, pinnedOn} from "../engine/schedule.js";
 import {stageFor, zonesFor} from "../engine/zones.js";
@@ -33,7 +33,7 @@ import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, i
 import {barKg, bwShare, incrementFor, bestE1RM, eatenToday, lastWeight, macroKcal, prevPerf, prFor, sessionVolume, targetKcal, tdee, volume} from "../engine/formulas.js";
 import {sumNutrition, foodName} from "../engine/nutrition.js";
 import {fuzzyRank, tokenMatch} from "../engine/text.js";
-import {actSheet, groupLabel, groupRun, ivText, mmss, notesSheet, platePlan, rowsFor, sessionClock, setSheet} from "./views/session.js";
+import {actSheet, groupLabel, groupRun, ivText, mmss, notesSheet, platePlan, rowsFor, sessionClock, setSheet, canBusy} from "./views/session.js";
 import {listOn} from "./worklist.js";
 import {ensureSessionIds, sessionById, dayOf, dayRec, S, split} from "../state.js";
 import {missedNow} from "../engine/missed.js";
@@ -263,6 +263,15 @@ function awaitSteps(n){
     if(el&&el.querySelector(".wait")&&V.sheet==="exdetail"&&V.sd&&V.sd.name===n)el.innerHTML=howHtml(n,yt?yt.outerHTML:"",false);}
   loadInstructions(function(){if(stepsToCome(n))NOSTEPS=n;fill();});
   setTimeout(function(){if(WAITS===n){NOSTEPS=n;fill();}},5000);}
+/* What could be done instead of a machine that is taken (engine/plan.js busyAlts), and why each. */
+function busyHere(e){
+  var tk={},dn={},a=S.active;a.entries.forEach(function(x){tk[x.name]=1;});
+  (S.sessions||[]).slice(0,80).forEach(function(x){(x.entries||[]).forEach(function(y){if((y.sets||[]).length)dn[y.name]=1;});});
+  return busyAlts(e.name,{gear:S.gear,limits:limitsOf(S.profile),skip:S.skip||[],taken:tk,done:dn,fav:isFav});}
+function busySays(x){
+  var l=null;if(x.done)(S.sessions||[]).some(function(s){return (s.entries||[]).some(function(e){if(e.name===x.name&&(e.sets||[]).length){l=e.sets[e.sets.length-1];return true;}});});
+  return esc(t(x.e||"Other"))+' · '+(l&&num(l.w)>0?esc(t("last time"))+' <span class="num">'+esc(fmtW(num(l.w)))+' × '+num(l.r)+'</span>':esc(t(x.same?"the same movement":"the same muscle")));}
+
 function vSheet(){
   if(!V.sheet)return "";
   var b="";
@@ -537,6 +546,7 @@ function vSheet(){
      +(!smE||warmShown(sm)?'':listOn(sm)?'<button class="item" data-wkview="focus">'+ici("target")+'<span>'+t("Focus view")+'</span><span class="pill">'+t("One exercise at a time")+'</span></button>'
        :'<button class="item" data-wkview="list">'+ici("list")+'<span>'+t("List view")+'</span><span class="pill">'+t("All on one page")+'</span></button>')
      /* For the exercise on screen, or open in the list. */
+     +(!smE||warmShown(sm)||!canBusy(smE,false,false)?'':'<button class="item" data-busy="1">'+ici("swap")+'<span>'+t("Machine busy?")+'</span><span class="chev">›</span></button>')
      +(!smE||warmShown(sm)?'':'<button class="item" data-swap="1">'+ici("swap")+'<span>'+t("Replace this exercise")+'</span><span class="chev">›</span></button>'
        +(!S.prefs.autorest||sm.past||isActivity(smE.name)?'':'<button class="item" data-sheet="rest">'+ici("clock")+'<span>'+t("Rest timer")+'</span><span class="pill"><bdi class="num" dir="ltr">'+esc(restLabel(restOf(smE)))+'</bdi></span></button>')
        +(V.logIdx<sm.entries.length-1&&smE.sets.length<rowsFor(smE)?'<button class="item" data-nextex="1">'+ici("skip")+'<span>'+t("Skip exercise")+'</span><span class="chev">›</span></button>':''))
@@ -948,6 +958,15 @@ function vSheet(){
     b+='</div>';
     if((S.daySwap||{})[sd2])b+='<button class="btn g" data-swapto="">'+t("Back to the plan")+'</button>';
   }
+  else if(V.sheet==="busy"){
+    var bE=S.active&&S.active.entries[V.logIdx],bL=bE?busyHere(bE):[],bT=S.active&&V.logIdx<S.active.entries.length-1&&!bE.grp;
+    b='<h2>'+esc(t("Is it taken?"))+'</h2><p class="bz-s">'+esc(t(bL.length?"These work the same muscles. Your sets and reps stay, and it is for today only.":"Nothing else you have trains the same muscles."))+'</p>'
+     +'<div class="card tdays bz-l">'+bL.map(function(x){
+       return '<button class="trow libtrow" data-k="bz:'+esc(x.name)+'" data-busyto="'+esc(x.name)+'">'+thumb(x.name,56,true)
+        +'<span><span class="trow-n">'+esc(exName(x.name))+'</span><span class="trow-s">'+busySays(x)+'</span></span></button>';}).join("")+'</div>'
+     +'<div class="bz-a">'+(bT?'<button class="btn g" data-busylater="1">'+esc(t("Do it later in this workout"))+'</button>':'')
+     +'<button class="tlink" data-swap="1">'+esc(t("More choices"))+'</button></div>';
+  }
   else if(V.sheet==="hurt"){
     /* Not a diagnosis and never advice to push through. Three honest choices, and the
        flag stays on the exercise so a pattern can be noticed later. */
@@ -1295,4 +1314,4 @@ function vSheet(){
         +b+'</div></div>';}
 
 
-export {vSheet};
+export {busyHere, busySays, vSheet};

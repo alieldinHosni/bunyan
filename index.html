@@ -7245,6 +7245,13 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 .fw-pair button::after{content:"";position:absolute;inset:-10px 0}
 .fw-pair .on{background:var(--accent);color:var(--onAccent)}
 .fw-note{position:absolute;top:-6px;inset-inline-end:-9px;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--sub)}
+.fw-busy{position:absolute;top:0;inset-inline-start:-4px;display:flex;align-items:center;gap:var(--s1);min-height:36px;padding:0 var(--s3);border:0;border-radius:var(--rpill);background:var(--fs-well,var(--s-raise,rgba(var(--accent-rgb),.12)));color:var(--text);font-size:14px;font-weight:600}
+.fw-busy::after{content:"";position:absolute;inset:-6px}
+.fw-busy .gl{width:18px;height:18px}
+.bz-s{margin:var(--s1) 0 var(--s3);font-size:15px;line-height:21px;color:var(--sub)}
+.bz-l .trow{min-height:72px}
+.bz-a{display:grid;justify-items:center;gap:var(--s1);margin-top:var(--s3)}
+.bz-a .btn{width:100%}
 .fw-note.pain{color:var(--warning)}
 .fw-note .gl{width:24px;height:24px}
 /* The rest: a stopwatch in the drawing's place. */

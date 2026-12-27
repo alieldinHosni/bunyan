@@ -10902,6 +10902,32 @@ await test("Planned food: tap it to change the amount, have something else or sk
   eq(c,["meal.swap",true,"chicken_breast_ck"],"asked in the chat: offered for today");
 });
 
+/* 4.79 (owner, 27 Dec): "if I am at the gym and the device is busy, I need to tell the app". */
+await test("Busy machine: one button on the exercise, three to do instead for today with the same sets and reps, or later; sets done are kept; Undo; the program untouched; the coach offers the same",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,P=await im("/js/engine/plan.js"),A=await im("/js/ui/actions.js");
+    S.active=null;S.gear=[];delete S.kit;S.skip=[];S.sessions=[];S.profile.limits=[];S.profile.conds=[];S.profile.health=[];S.profile.age=30;S.profile.level="some";S.profile.mins=60;S.prefs.wklist=false;P.buildPlan();const sp=S.programs.find(p=>p.id===S.activeProgram)||S.programs[0];
+    A.startDay(sp.days[0].id);S.active.warm=null;(await im("/js/ui/render.js")).render();});
+  await pause(page,500);if(await page.$("[data-wuskip]")){await page.tap("[data-wuskip]");await pause(page,500);}
+  const live=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;return S.active.entries.map(e=>[e.name,e.planned.sets,e.planned.lo,e.planned.hi,e.sets.length]).concat([V.logIdx]);});
+  const prog=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return JSON.stringify(S.programs);}),pr=await prog(),was=await live();
+  await page.tap("#app [data-busy]");await pause(page,500);
+  const l=await page.$$eval("#sheet [data-busyto]",a=>a.map(e=>e.dataset.busyto));eq([l.length,l.includes(was[0][0])],[3,false],"three others: "+l);
+  await page.tap("#sheet [data-busyto] >> nth=0");await pause(page,600);
+  let n=await live();eq([n[0],n.length,n[n.length-1],await prog()===pr],[[l[0]].concat(was[0].slice(1)),was.length,0,true],"in its place, the same sets and reps, the program as it was");
+  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq(await live(),was,"Undo");
+  /* A set done first: it stays, and the new one takes the rest. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.active.entries[0].sets=[{w:40,r:10}];(await import("/js/ui/render.js")).render();});
+  if(await page.$("#app [data-busy]")){await page.tap("#app [data-busy]");await pause(page,500);await page.tap("#sheet [data-busyto] >> nth=0");await pause(page,600);
+    n=await live();eq([n[0][0],n[0][4],n[1][0],n[1][1],n[n.length-1]],[was[0][0],1,l[0],was[0][1]-1,1],"the set kept where it was done, the rest on the new one");
+    await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);}
+  else throw new Error("no Busy? with sets still to do");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.active.entries[0].sets=[];S.active.entries.forEach(e=>{e.grp=null;});(await import("/js/ui/render.js")).render();});
+  await page.tap("#app [data-busy]");await pause(page,500);await page.tap("#sheet [data-busylater]");await pause(page,600);
+  n=await live();eq([n[0][0],n[1][0],n[n.length-1]],[was[1][0],was[0][0],0],"later: after the next one, which comes up now");
+  const c=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),L=await import("/js/ui/chatload.js"),S=(await import("/js/state.js")).S,H=await import("/js/ui/sheets.js"),V=(await import("/js/ui/view.js")).V;await C.mindReady();await L.langReady("this machine is taken");S.chat=[];const m=C.ask("this machine is taken");return [m.ag&&m.ag.act,(m.ag.opts||[]).map(o=>o.v),H.busyHere(S.active.entries[S.active.idx||0]).map(x=>x.name)];});
+  eq([c[0],c[1]],["exercise.swapToday",c[2]],"the coach offers the same three");
+});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);
