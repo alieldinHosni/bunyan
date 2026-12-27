@@ -4385,7 +4385,7 @@ await test("A change of mind (owner, 4 Nov): a page dragged halfway and brought 
 await test("Add Food (owner, 25 Dec): Scan, Describe and New food first, and New food opens the label form; the + ticks and stays, and the tick takes it back",async page=>{
   await tapTab(page,"food");await pause(page,600);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"breakfast"});});await pause(page,700);
-  eq(await page.$$eval('#sheet .fs-ways b',a=>a.map(b=>b.textContent)),["Scan","Describe","New food"],"three ways in");
+  eq(await page.$$eval('#sheet .fs-ways b',a=>a.map(b=>b.textContent)),["Scan","Describe","New food","My foods"],"four ways in");
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));const S=(await import("/js/state.js")).S;S.freq={egg:3,banana:2};(await import("/js/ui/render.js")).render();});await pause(page,300);
   const eggs=()=>page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");return Object.values(st.dayRec(U.today()).meals).reduce((n,m)=>n+(m.items||[]).filter(i=>i.fid==="egg").length,0);});
   const n0=await eggs();
