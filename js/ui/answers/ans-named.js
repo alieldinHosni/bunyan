@@ -7,7 +7,7 @@ import {exName, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {fold} from "../../coach/intent.js";
 import {addDays as addDaysW, wdName} from "../../engine/schedule.js";
-import {EXDB, exSteps, movementOfEx, muscleOf} from "../../data/exercises.js";
+import {EXDB, exSetup, exSteps, movementOfEx, muscleOf} from "../../data/exercises.js";
 import * as KB from "../../engine/kb.js";
 import {canUndo} from "../handlers/actions.js";
 import {bwShare, e1RM, inDeload, loadText, recommend} from "../../engine/formulas.js";
@@ -86,8 +86,8 @@ function aRecord(a,q,it){
 function aTechnique(a,q,it){
   var name=rdEx(it)||(S.active&&S.active.entries[S.active.idx||0]||{}).name||"";
   if(!name){p(a,t("Which exercise? Say its name, like “how do I do a squat”."));return a;}
-  var st=exSteps(name)||[];
-  if(st.length){p(a,fill(t("{ex}:"),{ex:exName(name)}));l(a,st.slice(0,5));}
+  var st=exSteps(name)||[],su=(exSetup(name)||[]).map(function(x){return t(x[0])+": "+x[1];});
+  if(st.length){p(a,fill(t("{ex}:"),{ex:exName(name)}));l(a,su.concat(st.slice(0,5)));}
   else p(a,fill(t("The guide for {ex} has the steps and the common mistakes."),{ex:exName(name)}));
   return act(a,t("How to do it"),{"data-exdetail":name});}
 function aFoodDay(a,q,it){

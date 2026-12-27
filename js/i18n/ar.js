@@ -5309,6 +5309,22 @@ for(var nk in MORE447)if(!(nk in AR))AR[nk]=MORE447[nk];
 /* The coach's own warm-up and cool-down (js/ui/views/warmup.js, js/engine/warmup.js; 4.49). */
 /* The short technique lines shown while an exercise has no steps of its own (js/ui/view.js CUES), and one mistake; 4.51. */
 var WARM_AR={
+/* The names of the setup lines (setup.json). */
+"Bars": "المتوازيان",
+"Bench": "المقعد",
+"Box": "الصندوق",
+"Elbows": "المرفقان",
+"Feet": "القدمان",
+"Hands": "اليدان",
+"Keep still": "ثبّت",
+"Machine": "الجهاز",
+"Pads": "الوسائد",
+"Pulley": "البكرة",
+"Rack": "الحامل",
+"Seat": "الكرسي",
+"Stance": "الوقفة",
+"Set up": "التجهيز",
+"Technique": "الأداء",
   "Set your shoulder blades down and back before the first rep.":"ثبّت لوحي الكتف للأسفل وللخلف قبل أول عدّة.",
   "Lower under control, roughly two seconds down.":"انزل بتحكم، في نحو ثانيتين.",
   "Stop just short of locking out to keep tension on the muscle.":"توقف قبل فرد المفصل بالكامل ليبقى الشد على العضلة.",

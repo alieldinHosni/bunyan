@@ -1,3 +1,13 @@
+# BUNYAN 4.58 — how an exercise is set up — 27 December 2026
+
+Owner: the bench's angle, the pulley's height, the fixed elbows are as important as the technique, short and well said.
+- "How to do it" begins with **Set up** (Bench, Pulley, Seat, Pads, Grip, Feet, Keep still...), then three steps of **Technique**: the 90 exercises our programs use, English and
+  Arabic, in our own words. Source tools/setup/*.txt, built into setup.json (tools/setup/build.py), fetched with instructions.json. The chat's "how do I" gives it too.
+- The other exercises: 449 had lost their setup step, cut because it ended "this will be your starting position". Only those words are cut now.
+- Read by a second model: no unsafe angle, height or range; 29 lines corrected (a spotter warning, both hands on the woodchopper, Arabic that said something else).
+- Next: the setup of the other exercises, group by group.
+- Three browser tests depended on exercises without photographs of ours; found by running the suite as if all 939 had theirs.
+
 # BUNYAN 4.57 — an exercise opens at once — 27 December 2026
 
 Owner (iPhone, weak signal): tapping an exercise did nothing, then opened after seconds. The tap waited for instructions.json (595 KB), asked for on the first tap and thrown away

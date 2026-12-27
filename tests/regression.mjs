@@ -8371,6 +8371,7 @@ await test("Guide: the first time Training opens, glass tips point at each thing
 },{tour:true});
 await test("Warm-up pictures: drills the library shot under another name use its photos; the rest are drawn as figures, in the list and on their sheet",async page=>{
   const r=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    ["Glute Bridge Hold","Side-to-Side Leg Swings","Cobra Stretch","Pigeon Stretch"].forEach(n=>X.noShotsForTest(n));
     return {bridge:X.exImg("Glute Bridge Hold",1),swing:X.exImg("Side-to-Side Leg Swings",0),cobra:X.exImg("Cobra Stretch",0),
       thumb:X.thumb("Cobra Stretch",40).indexOf('class="pose')>=0,none:X.thumb("Pec Deck Fly",40).indexOf('class="pose')>=0};});
   if(!/Butt_Lift_Bridge\/1\.jpg$/.test(r.bridge)||!/Side_Leg_Raises\/0\.jpg$/.test(r.swing))throw new Error("photos: "+JSON.stringify(r));
@@ -9884,7 +9885,7 @@ await test("Live figure: when the drawing itself cannot load, the photos say why
   await page.route("**/js/ui/mannequin.js",r=>r.abort());
   /* Not one with Bunyan's own photographs, which come before the figure (4.51). */
   await page.evaluate(async()=>{const R=await import("/js/data/mannequin/records.js"),E=await import("/js/data/exercises.js");await E.loadExDB();
-    const n=E.LIB.map(l=>l[0]).find(x=>!E.ownShots(x)&&E.exIdOf(x)&&R.recordForUnchecked(x));R.markCheckedForTest(n);(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});});await pause(page,1500);
+    const n="Barbell Curl";E.noShotsForTest(n);R.markCheckedForTest(n);(await import("/js/ui/actions.js")).openSheet("exdetail",{name:n});});await pause(page,1500);
   eq(await page.$eval("#sheet .fig3d",e=>[e.hasAttribute("data-live"),e.hasAttribute("data-still"),/couldn't start/.test(e.getAttribute("data-why")||""),getComputedStyle(e.querySelector(".fig3d-still")).visibility]),
     [false,true,true,"visible"],"the photos, and why");
 });
@@ -10126,6 +10127,18 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
   if(!ms.length)throw new Error("no drawings on Training");
   eq(ms.every(v=>v<=-50&&v>=-1500),true,"on the page, every drawing carries on from its copy: "+ms.join(","));
 },{prefs:{anim:true}});
+await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pulley, the fixed elbows are as important as the technique): every exercise the programs use has its setup and steps, in both languages; the page shows it first; the library's own setup step is no longer cut",async page=>{
+  const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));
+    const P=(await import("/js/data/splits.js")).PRESETS(),names=[...new Set(P.flatMap(p=>p.days.flatMap(d=>d.ex.map(e=>e.name))))].filter(n=>!A.isActivity(n)&&E.EXDB[n]);
+    const D=await (await fetch("setup.json")).json(),none=names.filter(n=>!D[n]);
+    const odd=Object.keys(D).filter(n=>!E.EXDB[n]||D[n].u.length<1||D[n].u.length!==D[n].U.length||D[n].h.length!==D[n].H.length||D[n].h.length<3||D[n].U.concat(D[n].H).flat().filter((x,i)=>/[\u0600-\u06ff]/.test(x)).length!==D[n].U.length+D[n].H.length);
+    const inc=E.exSetup("Barbell Incline Bench Press - Medium Grip")[0];S.prefs.lang="ar";const ar=E.exSetup("Triceps Pushdown - Rope Attachment").length;S.prefs.lang="en";
+    return [none,odd,inc[0],/30 degrees/.test(inc[1]),ar>=3,/^Secure your legs/.test(E.exSteps("Decline Barbell Bench Press")[0]),E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/this will be your starting position/i.test(x))).length];});
+  eq(r,[[],[],"Bench",true,true,true,0]);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Triceps Pushdown - Rope Attachment"});});await pause(page,500);
+  eq(await page.$$eval("#sheet .exd-set dt",a=>a.map(e=>e.textContent)),["Pulley","Stance","Keep still"]);
+  eq(await page.evaluate(()=>{const a=document.querySelector("#sheet .exd-set").getBoundingClientRect(),b=document.querySelector("#sheet .exd-steps").getBoundingClientRect();return a.bottom<b.top;}),true,"the setup before the technique");
+});
 await test("An exercise opens at once on a slow connection (owner, 27 Dec: taps that did nothing): its page does not wait for the steps, holds their place, and draws only their panel when they come",async page=>{
   let go;const held=new Promise(r=>go=r);
   await page.route("**/instructions.json*",async r=>{await held;await r.continue().catch(()=>0);});
@@ -10171,6 +10184,7 @@ await test("Live figure: the two pilot exercises have their drawn stills and lis
     const i=d.querySelector("img");const r=i?[i.getAttribute("src"),i.classList.contains("fig"),getComputedStyle(i).backgroundColor]:[null,false,""];d.remove();return r;});
   /* it has no photographs, so its two reviewed stills stay as its pictures (no exercise
      without an image); the moving figure is what waits for its review */
+  await page.evaluate(async()=>{const E=await import("/js/data/exercises.js");await E.loadExDB();E.noShotsForTest("Machine Chest Press");});
   eq((await th()).slice(0,2),["img/ex/bn_machine_chest_press.webp",true],"unchecked: its still as its thumbnail");
   await checkFig(page,"Machine Chest Press");
   const bg=await th();
@@ -10186,6 +10200,7 @@ await test("Live figure: no unchecked figure is shown — Incline Push-Up Medium
     eq([n,await page.$$eval("#sheet canvas,#sheet .fig3d",a=>a.length),await page.$$eval("#sheet .exd-form2 img",a=>a.map(i=>/(\/[01]\.jpg|img\/exp\/.*-[01]\.webp)$/.test(i.getAttribute("src")))),(await mq(page)).length],
       [n,0,[true,true],0],n+": photographs, no figure");}
   /* the pilot exercise has no photographs: its two stills as pictures, never the moving figure */
+  await page.evaluate(async()=>(await import("/js/data/exercises.js")).noShotsForTest("Machine Chest Press"));
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Machine Chest Press"});});await pause(page,500);
   eq([await page.$$eval("#sheet canvas,#sheet .fig3d,#sheet [data-mq-unchecked]",a=>a.length),await page.$$eval("#sheet img",a=>a.filter(i=>/img\/fig\/bn_machine_chest_press-[01]\.webp$/.test(i.getAttribute("src")||"")).length>0)],[0,true],"Machine Chest Press: its stills, no moving figure");
   eq(await page.$eval("#sheet h2",e=>e.textContent.length>0),true,"its sheet still opens");
