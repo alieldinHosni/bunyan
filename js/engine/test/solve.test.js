@@ -1,13 +1,14 @@
 /* The coach's tried fixes (js/engine/solve.js, 3.80): whatever the level, the goal, the
    days, the time and the equipment, what is offered does what it says once applied, and a
    card is never left asking with nothing behind it. */
-import {applySolution, causeSays, homeSays, measure, setupChange, adaptWeek, solve, misfits, optionSays} from "../solve.js";
+import {applySolution, causeSays, homeSays, measure, setupChange, adaptWeek, solve, tryOut, misfits, optionSays} from "../solve.js";
 import {checkPlansAll} from "../plancheck.js";
 import {kindsOf} from "../../data/gearart.js";
 import {JUDGED} from "../volume.js";
 import {avoids, limitsOf, buildPlan, needsBar, usable} from "../plan.js";
 import {exRec, muscleOf} from "../../data/exercises.js";
 import {rebase} from "../drift.js";
+import {macroTargets} from "../formulas.js";
 import {S, saveDB, setS, split} from "../../state.js";
 import {DEF, normalize} from "../../schema.js";
 
@@ -78,6 +79,27 @@ export function run(T){
     if(!h.ex.length||h.ex.some(function(n){return low.indexOf(muscleOf(n))<0||avoids(n,limitsOf(S.profile));}))wrong.push(who);
     JUDGED.forEach(function(m){if((h.title+" "+h.why).toLowerCase().indexOf(" "+m.toLowerCase())>=0&&!h.ex.some(function(n){return muscleOf(n)===m;}))wrong.push(who+": names "+m);});});});});});});
   t.ok("the workaround speaks of this person's muscles and exercises",!wrong.length&&Object.keys(said).length>8,Object.keys(said).length+" ways; "+wrong.slice(0,5).join("; "));
+  /* Several things at once (4.64, owner 27 Dec): no weights, little time, a sore spot. The smallest change
+     that does it, the ways round tried together, and never a lot asked. */
+  var asked=[],big=[],whole=0,met=0,none=0;
+  [["Bodyweight"],null].forEach(function(g){[20,30,40].forEach(function(mins){[2,3,4].forEach(function(days){[[],["shoulder"],["knee","back"]].forEach(function(lim){
+    person({p:{goal:"gain",level:"some",days:days,mins:mins,limits:lim},gear:g});S.profile.bar="no";buildPlan();
+    var s0=solve(split(),S.profile,S.gear),who=[g,mins,days,lim].join(" ");if(!s0)return;met++;if(!s0.options.length){none++;return;}
+    if(s0.options[0].all)whole++;
+    s0.options.forEach(function(o){var c=o.change;if((c.mins||mins)>mins+30||(c.days||days)>days+2)asked.push(who+" "+o.id);});
+    var o=s0.options[0],c=o.change;
+    if(o.all&&c.mins&&c.more>5){var less=tryOut(split(),S.profile,S.gear,Object.assign({},c,{mins:c.mins-5,more:c.more-5}));if(less&&!less.r.low.length)big.push(who+" "+o.id);}});});});});
+  t.ok("several problems at once: there is always a way on, and mostly one that covers it all",met>40&&!none&&whole>=met*0.75,[met,whole,none].join());
+  t.ok("never more than half an hour or two days more",!asked.length,asked.slice(0,4).join("; "));
+  t.ok("five minutes less would not have done",!big.length,big.slice(0,4).join("; "));
+  /* A card's button changes something (owner, 27 Dec: "A big deficit", with a button for the figure in place). */
+  var same=[];
+  ["lose","recomp","gain","fit"].forEach(function(goal){[58,70,82,100].forEach(function(w){[1.2,1.4,1.6].forEach(function(act){["new","experienced"].forEach(function(level){[0,-120,-400].forEach(function(off){
+    person({p:{goal:goal,level:level,days:6,mins:90,weight:w,activity:act},gear:null});S.body=[{date:"2026-11-01",weight:w}];var m=macroTargets();
+    split().days.forEach(function(d){d.ex.forEach(function(e){e.sets+=1;});});rebase("train");
+    Object.assign(S.goals,{kcal:m.kcal+off,p:m.p,c:m.c,f:m.f});rebase("food");
+    checkPlansAll().forEach(function(f){if(f.fix&&f.fix.act==="targets"&&off===0)same.push([goal,w,act,level,f.id].join(" "));});});});});});});
+  t.ok("the coach never warns about the target it set itself",!same.length,same.slice(0,4).join("; "));
   /* The library: exact items. */
   S.kit=["db"];S.gear=kindsOf(S.kit);
   t.ok("dumbbells and no bench: no bench press, a floor press yes",!usable("Dumbbell Bench Press",S.gear)&&usable("Dumbbell Floor Press",S.gear)&&!usable("Chin-Up",S.gear));

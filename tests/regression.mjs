@@ -1390,7 +1390,7 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   const rows=await page.$$eval(C+" .solv-r",a=>a.map(b=>[b.dataset.opt,!!b.querySelector(".asrec")]));
   if(!rows.length||rows.some(r=>!/^[md]\d/.test(r[0]))||rows.filter(r=>r[1]).length!==1||!rows[0][1])throw new Error("rows: "+JSON.stringify(rows));
   await page.tap(C+" .solv-r");await pause(page,500);
-  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.profile.mins,X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[60,[],false],"done: the minutes are kept, every muscle covered, no card");
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.profile.mins,X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[55,[],false],"done: the fewest minutes that do it, every muscle covered, no card");
   await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
   eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.profile.mins,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[45,true],"undone: as it was");
   /* No weights: not a shop but what is in the house (4.63, owner 27 Dec). */
@@ -1410,7 +1410,7 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   /* The assessment's plan: the same tried fixes, taken into the answers. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{gear:"gym",gearx:null,days:3,mins:45,level:"some",goal:"lose"});V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});await pause(page,700);
   await page.tap('#app [data-asopt]');await pause(page,500);
-  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.mins,document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[60,0],"taken in, and nothing left short");
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.mins>45&&V.asd.mins<=60,document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[true,0],"taken in, and nothing left short");
   /* The question's title is plain words, not the search field's pill. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("week");(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq(await page.evaluate(()=>{const q=document.querySelector("#app .as-q"),s=getComputedStyle(q),r=q.getBoundingClientRect(),n=q.nextElementSibling.getBoundingClientRect();return [s.position,s.borderTopWidth,r.bottom<=n.top];}),["static","0px",true],"its own room above the answers");
@@ -1443,6 +1443,16 @@ await test("An exercise's history (4.63, owner 27 Dec: simpler): the date and ea
     return page.$$eval("#sheet .hs-r li",a=>a.map(x=>x.innerText.replace(/\s+/g," ").trim()));};
   eq(await go("en"),["30 kg 12 reps 3 sets","30 kg 1 rep"]);
   const ar=await go("ar");if(ar.length!==2||/[A-Za-z@]/.test(ar.join()))throw new Error("ar: "+ar);
+});
+await test("Advice taken is not advice turned down (4.64, owner 27 Dec): a yes leaves nothing under Your coach but what was changed; a no is named there, and can be brought back",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,F=await import("/js/engine/formulas.js");S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.coachDismiss={};S.gear=null;Object.assign(S.profile,{goal:"gain",level:"some",days:4,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8,weight:80,age:30,height:178,sex:"m",activity:1.4});S.body=[{date:(await import("/js/util.js")).today(),weight:80}];
+    (await import("/js/engine/plan.js")).buildPlan();const m=F.macroTargets();Object.assign(S.goals,{kcal:m.kcal-600,p:m.p,c:m.c,f:m.f});(await import("/js/engine/drift.js")).rebase("food");st.saveDB();});
+  await coach(page,"coach");await pause(page,600);
+  await page.tap('[data-pckeep="kcal-down"]');await pause(page,600);
+  const row=await page.$eval("#app .pcagain",e=>e.innerText.replace(/\s+/g," "));if(!/Advice you turned down/.test(row)||!/calories/i.test(row))throw new Error(row);
+  await page.tap("[data-pcreset]");await pause(page,600);
+  await page.tap('[data-pcfix="kcal-down"]');await pause(page,700);
+  eq([!!(await page.$("#app .pcagain")),/kcal now/.test(await page.$eval(".toast",e=>e.innerText)),!/The rest is kept/.test(await page.$eval(".toast",e=>e.innerText))],[false,true,true]);
 });
 await test("Closing a sheet (4.63, owner 27 Dec, iPhone): the page that slides away is the one that was open, its pictures the same ones, not copies drawn again; scrolled where it was; then gone",async page=>{
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.anim=true;(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});await pause(page,900);

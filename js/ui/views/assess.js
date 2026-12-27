@@ -302,7 +302,7 @@ function preview(a){
 
 /* What the coach would change to cover the muscles this plan leaves short, tried with these
    answers; and one of them taken into the answers. */
-function solveOf(a,plan){return withDraft(a,function(){return solve(plan,S.profile,S.gear);});}
+function solveOf(a,plan){return withDraft(a,function(){return solve(plan,S.profile,S.gear,true);});}
 function takeOption(a,id){
   var r=preview(a),sol=r&&solveOf(a,r.plan),o=sol&&sol.options.filter(function(x){return x.id===id;})[0];if(!o)return null;
   var c=o.change;

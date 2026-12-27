@@ -259,24 +259,24 @@ function pcFix(id,opt){
     var base0=JSON.parse(JSON.stringify(S.coachBase||null));rebase("train");saveDB();render();
     toast(t("{n} exercises added to {d}.").replace("{n}",g0.plan.length).replace("{d}",planName(fd.name)),function(){fd.ex=[];if(base0)S.coachBase=base0;saveDB();render();});return;}
   if(act==="solve"||act==="adapt"||act==="levelup"||act==="bar"){
-    var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss","block","kit"],
+    var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss","pcTook","block","kit"],
       was=JSON.parse(JSON.stringify(K.reduce(function(o,k){o[k]=S[k]===undefined?null:S[k];return o;},{})));
     if(act==="levelup"){noteSetup();S.profile.level=f.fix.level;}
     /* The answer, and with it whatever the week needs for it, in the one tap. */
     if(act==="bar"){noteSetup();S.profile.bar=opt==="no"?"no":"yes";}
     var did=act==="solve"?applySolution(opt||f.fix.opt):adaptWeek();if(!did&&act!=="levelup"&&act!=="bar")return;
     var say=act==="bar"||act==="adapt"&&did.back?t(!did?"Noted. Your week already fits.":did.back?(did.eased?"Your earlier week is back, starting with easier weeks.":"Your earlier week is back."):did.built?"Your week is built for what you have.":"Your week fits what you have."):act==="levelup"?t(did?"Your week is rebuilt a step up. Your weights carry on from here.":"Your level is changed. Your own program stays as it is."):act==="adapt"?t("Your week fits your answers again."):optionSays(did)+". "+t(did.all?"Every muscle is covered now.":"Closer: your week is as good as that change makes it.");
-    if(act==="solve"&&!did.all){var rest=checkPlans().filter(function(x){return x.id===id;})[0];if(rest){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[id]=JSON.stringify(rest.sig);}}
+    if(act==="solve"&&!did.all){var rest=checkPlans().filter(function(x){return x.id===id;})[0];if(rest){S.pcTook=S.pcTook||{};S.pcTook[id]=JSON.stringify(rest.sig);}}
     saveDB();render();
     toast(say,function(){K.forEach(function(k){if(was[k]===null&&k!=="gear")delete S[k];else S[k]=was[k];});saveDB();render();});return;}
   if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
   var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,eta:S.profile.goalEta,pace:S.profile.paceAt,
-    days:prog?JSON.parse(JSON.stringify(prog.days)):null,dis:JSON.parse(JSON.stringify(S.pcDismiss||{})),
+    days:prog?JSON.parse(JSON.stringify(prog.days)):null,dis:JSON.parse(JSON.stringify(S.pcDismiss||{})),took:JSON.parse(JSON.stringify(S.pcTook||{})),
     energy:S.energy?JSON.parse(JSON.stringify(S.energy)):null};
   var g=S.goals,w=lastWeight()||num(S.profile.weight),msg="";
   /* These fixes are built on the targets, which need a weight: ask for it, never assume one. */
   if(/^(targets|protein|carbs|learned|phasegoal)$/.test(act)&&!macroTargets()){openSheet("weigh");return;}
-  if(act==="targets"){var m=macroTargets();g.kcal=m.kcal;g.p=m.p;g.c=m.c;g.f=m.f;msg=t("Targets updated.");}
+  if(act==="targets"){var m=macroTargets();g.kcal=m.kcal;g.p=m.p;g.c=m.c;g.f=m.f;msg=t("Your day is {n} kcal now.").replace("{n}",fmtN(m.kcal));}
   /* Protein or carbs up, the other two moved so the calories stay where they are. */
   else if(act==="protein"){g.p=macroTargets().p;g.c=Math.max(50,Math.round((g.kcal-g.p*4-g.f*9)/4));
     msg=t("Protein raised; carbs moved to keep your calories.");}
@@ -293,11 +293,11 @@ function pcFix(id,opt){
   else return;
   rebase();
   var still=checkPlans().filter(function(x){return x.id===id;})[0];
-  if(still){S.pcDismiss=S.pcDismiss||{};S.pcDismiss[id]=JSON.stringify(still.sig);msg+=" "+t("The rest is kept as it is.");}
+  if(still){S.pcTook=S.pcTook||{};S.pcTook[id]=JSON.stringify(still.sig);}
   saveDB();render();
   toast(msg,function(){S.goals=before.goals;S.profile.goal=before.goal;
     [["goalEta",before.eta],["paceAt",before.pace]].forEach(function(x){if(x[1])S.profile[x[0]]=x[1];else delete S.profile[x[0]];});if(prog&&before.days)prog.days=before.days;
-    S.pcDismiss=before.dis;if(before.energy)S.energy=before.energy;else delete S.energy;saveDB();render();});}
+    S.pcDismiss=before.dis;S.pcTook=before.took;if(before.energy)S.energy=before.energy;else delete S.energy;saveDB();render();});}
 /* The weekly check-in's changes (js/engine/checkin.js), each with Undo. A change made
    is left off the check-in for the rest of the week; "Not this week" closes it. */
 function ckDid(kind){var ws=weekStartOf(today());

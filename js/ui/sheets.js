@@ -613,7 +613,7 @@ function vSheet(){
   else if(V.sheet==="coachinfo")b='<h2>'+esc(t("How the coach works"))+'</h2><div class="cinfo">'
     +'<p>'+esc(t("Everything the coach says comes from your own log, your plan and your targets. Nothing changes until you tap."))+'</p>'
     +'<p>'+esc(t("Ranges and targets here are starting points from the research, not rules. How you feel, recover and progress over a few weeks says more."))+'</p>'
-    +'<p>'+esc(t("Advice you set aside stays away until the numbers behind it change."))+'</p></div>';
+    +'<p>'+esc(t("Advice you turn down stays away until the numbers behind it change."))+'</p></div>';
   /* What the coach changed, the newest first, and what the log says since (engine/drift.js). */
   else if(V.sheet==="coachlog")b='<h2>'+esc(t("What the coach changed"))+'</h2><ol class="clog">'+coachLog().reverse().map(function(e){
     return '<li><span class="clog-d">'+esc(pretty(e.at))+'</span><b><bdi>'+esc(e.say)+'</bdi></b>'+(e.did?'<p><bdi>'+esc(e.did)+'</bdi></p>':'')+'<p class="clog-o">'+esc(sinceSays(e))+'</p></li>';}).join("")+'</ol>';

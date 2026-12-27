@@ -263,9 +263,12 @@ function checkPlansAll(){
     /* ---- the two together ---- */
     if(known&&cur){
       var sets=vc.reduce(function(a,v){return a+v.sets;},0);
-      if(cur<td*0.8&&sets>r[1]*vc.length*0.9)
-        out.push({id:"deficit-volume",area:"both",sev:2,title:t("A big deficit under a heavy week"),
-          why:fill(t("{d}% under maintenance with about {n} hard sets a week is a lot to recover from. Eat a little more, or trim a few sets."),{d:Math.round((1-cur/td)*100),n:Math.round(sets)}),
+      /* Under what the coach itself would set, and more sets than the range asks for: its own fat-loss
+         target is 500 under, which is past a fifth for someone who burns under 2,500 (owner, 27 Dec:
+         told "a big deficit", with a button for the figure they already had). */
+      if(cur<td*0.8&&sug.kcal-cur>=75&&sets>r[1]*vc.length*0.9)
+        out.push({id:"deficit-volume",area:"both",sev:2,title:t("Eat a little more for this much training"),
+          why:fill(t("{cur} kcal is {d}% under what you burn, with about {n} hard sets a week to recover from. {sug} kcal fits your goal and your training."),{cur:fmtN(cur),sug:fmtN(sug.kcal),d:Math.round((1-cur/td)*100),n:Math.round(sets)}),
           fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),Math.round(sets/5)]});
       if(G.kcal>0&&low.length>=vc.length/2)
         out.push({id:"surplus-low",area:"both",sev:2,title:t("Eating to grow, training too little to use it"),
@@ -318,6 +321,10 @@ function checkPlansAll(){
         :t("It was built for your answers as they were. Adapting it builds the sets, reps and rest for how things are now."),
       fix:{label:t(w0==="gear"&&bigSwap(prog,sc)?"Build my week":"Adapt my week"),act:"adapt"},sig:[sc.what,sc.out,p.goal,p.level,p.days,p.mins]});}
 
+  /* A button that would change nothing is not shown, whatever the reason for the card (4.64): the
+     targets it sets are the ones in place. */
+  if(sug)out=out.filter(function(x){return !(x.fix&&x.fix.act==="targets"&&Math.abs(num(g.kcal)-sug.kcal)<25&&num(g.p)===sug.p);});
+
   /* One card a change: a change made by hand is told as that, with what it causes and
      "Put it back"; the plain findings it stands in for are left out. */
   var hasDF=out.some(function(x){return x.id==="drift-food";}),hasDT=out.some(function(x){return x.id==="drift-train"&&x.sev>=2;});
@@ -328,7 +335,11 @@ function checkPlansAll(){
   /* And the week as it goes (engine/watch.js). */
   return out.concat(watch());}
 /* Kept as it is ("Keep it as it is"), until its numbers change. */
-function pcKept(f){var dis=S.pcDismiss||{};return dis[f.id]===JSON.stringify(f.sig);}
+/* Or taken, and what is left of it is known (S.pcTook): taken is not turned down (4.64, owner 27 Dec:
+   advice they had said yes to was counted as "set aside"). */
+function pcKept(f){var s=JSON.stringify(f.sig);return (S.pcDismiss||{})[f.id]===s||(S.pcTook||{})[f.id]===s;}
+/* What was turned down and is still so. */
+function turnedDown(){return checkPlansAll().filter(function(f){return (S.pcDismiss||{})[f.id]===JSON.stringify(f.sig);});}
 function checkPlans(){
   var out=checkPlansAll().filter(function(x){return !pcKept(x);});
   out.sort(function(a,b){return b.sev-a.sev;});
@@ -357,4 +368,4 @@ function shortRests(prog){
   (prog.days||[]).forEach(function(d){if(multi&&d.goal!=="endurance")return;(d.ex||[]).forEach(function(e){
     if(isActivity(e.name)||num(e.rest)<=90)return;e.rest=60;n++;});});
   return n;}
-export {canBalance, checkPlans, checkPlansAll, heavyMains, pcKept, planTotals, shortRests};
+export {turnedDown, canBalance, checkPlans, checkPlansAll, heavyMains, pcKept, planTotals, shortRests};

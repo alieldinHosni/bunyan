@@ -120,7 +120,7 @@ function foodSub(){
    head keeps a calorie signal worth leading with (pri >= 60), the ring's caption says it
    in five words, with the finding's own one-tap fix. */
 var RINGSIG={"kcal-up":"Too much to lose fat","kcal-down":"Too little to build muscle","kcal-steep":"Too steep a deficit",
-  "kcal-off":"Far from your maintenance","deficit-volume":"Big deficit, heavy training week","phase":"Goal and program disagree",
+  "kcal-off":"Far from your maintenance","deficit-volume":"Eat a little more for this much training","phase":"Goal and program disagree",
   "surplus-low":"Surplus, but too little training"};
 function ringSig(){
   /* Simple mode: the day's numbers, no advice on them. */
