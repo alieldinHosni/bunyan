@@ -5,7 +5,7 @@
 import {foldBox, heartPop} from "../motion.js";
 import {noteSetup} from "../../engine/solve.js";
 import * as W from "../workout.js";
-import {EQUIP, exIdOf, LIB, loadInstructions, exerciseLibraryReady, loadExDB} from "../../data/exercises.js";
+import {EQUIP, exIdOf, LIB, exerciseLibraryReady, loadExDB} from "../../data/exercises.js";
 import {day, ex} from "../../data/splits.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {spreadWd, suggestWd, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
@@ -367,7 +367,7 @@ function register(){
     /* From the finish page's cool-down (a stretch's how-to, WP-4), back closes the sheet
        and the finish page is underneath again. */
     var ret5=!V.sheet&&V.tab==="train"&&V.train==="finish"?{close:true}:V.sheet==="gen"?{s:"gen",d:V.sd}:V.sheet==="exdetail"&&V.sd&&V.sd.ret||null;
-    loadInstructions(function(){var o={name:nm5};if(trail)o.prev=trail;if(ret5)o.ret=ret5;if(D.tempo)o.tempo=D.tempo;openSheet("exdetail",o);});return;});
+    var o={name:nm5};if(trail)o.prev=trail;if(ret5)o.ret=ret5;if(D.tempo)o.tempo=D.tempo;openSheet("exdetail",o);return;});
   has("exback",function(){
     var tr=(V.sd&&V.sd.prev||[]).slice(),rt=V.sd&&V.sd.ret;
     if(!tr.length){if(rt&&!rt.close){openSheet(rt.s,rt.d);return;}requestCloseSheet();return;}
@@ -468,7 +468,7 @@ function register(){
   /* Backlog item 5: the picker's ⓘ opens the exercise and adds nothing; the picker as it
      was is kept for Back and for the sheet's own Add or Swap. */
   key("pkinfo",function(D){var keep=V.sd||{},nm=D.pkinfo;V.exsteps=false;V.exmiss=false;
-    loadInstructions(function(){openSheet("exdetail",{name:nm,ret:{s:"exercise",d:keep}});});return;});
+    openSheet("exdetail",{name:nm,ret:{s:"exercise",d:keep}});return;});
   key("pkadd",function(D){var rt=V.sd&&V.sd.ret;if(!rt||rt.s!=="exercise")return;
     openSheet("exercise",rt.d||{});pickEx(D.pkadd);return;});
   key("replaceex",function(D){

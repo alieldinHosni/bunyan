@@ -10,7 +10,7 @@ import {featOn} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
 import {exName} from "../../i18n/exnames.js";
 import {coolOf, warmFor} from "../../engine/warmup.js";
-import {loadInstructions, muscleOf} from "../../data/exercises.js";
+import {muscleOf, warmSteps} from "../../data/exercises.js";
 import {S} from "../../state.js";
 import {fmtW} from "../../units.js";
 import {esc, num} from "../../util.js";
@@ -120,11 +120,8 @@ function movesOf(w){return (w.fix||[]).concat(w.own?[]:w.drills);}
    figure, front and back, the pulse with its clock, the moves, Start. The lighter sets that
    lead to the first lift are its first circles once the workout starts (W). How to do each
    move, and why, is behind the figures (wuSheet). */
-/* The steps of every exercise are one file: fetched while the page is looked at, so the first name tapped opens at once. */
-var FETCHED=false;
-function fetchSteps(){if(FETCHED)return;FETCHED=true;setTimeout(function(){loadInstructions(function(){});},400);}
 function vWarm(a){
-  fetchSteps();
+  warmSteps();
   var w=warmOf(a);
   if(!w)return "";
   var done=a.wuDone||{},pk="wp",phs=holdState(pk),lit={},secs=w.pulse.min*60,fx=(w.fix||[]).length;

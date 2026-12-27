@@ -226,11 +226,19 @@ function loadExDB(cb){
      loaded catalogue or invoke a callback twice because the callback itself threw. */
   return EXDB_PENDING.then(function(){if(cb)cb();});
 }
+/* Asked for once however many ask; a failure is not kept, so the next exercise opened tries again. */
+var EXINS_P=null;
 function loadInstructions(cb){
   if(EXINS){cb();return;}
-  fetch("instructions.json").then(function(r){return r.json();})
-    .then(function(j){EXINS=j;cb();}).catch(function(){EXINS={};cb();});
+  var p=EXINS_P=EXINS_P||fetch("instructions.json").then(function(r){if(!r.ok)throw r.status;return r.json();})
+    .then(function(j){EXINS=j;}).catch(function(){}).then(function(){EXINS_P=null;});
+  p.then(cb);
 }
+/* The steps are still to come: the page opens at once and holds their place (js/ui/sheets.js). */
+function stepsToCome(n){return !EXINS&&!isActivity(n)&&!MINE[n]&&!(EXDB&&EXDB[n]&&EXDB[n].s);}
+/* Fetched quietly while training pages are looked at, after the page itself; kept across releases (sw.js). */
+var WARMED=false;
+function warmSteps(){if(WARMED||typeof window==="undefined")return;WARMED=true;setTimeout(function(){loadInstructions(function(){});},2500);}
 function exMedia(n){return (EXDB&&EXDB[n])||null;}
 /* The shipped instructions are reference documentation, not gym cues. These are the
    phrases that carry no information at all — step 5 on most exercises is "Repeat for
@@ -382,8 +390,13 @@ function onImg(ev){
   IMG[im.getAttribute("src")]=ok?"ok":"x";
   /* It can finish after its row has gone. */
   if(!w||!w.classList)return;
-  w.classList.remove("skel");
-  if(!ok){w.classList.add("failed");im.remove();}}
+  w.classList.remove("skel");w.classList.toggle("failed",!ok);
+  if(ok)return;
+  /* On a weak connection it is asked for again, three times, further apart; the icon stands in meanwhile (27 Dec). */
+  var k=+im.getAttribute("data-try")||0,u=im.getAttribute("src");
+  if(k>=3){im.remove();return;}
+  im.setAttribute("data-try",k+1);
+  setTimeout(function(){if(im.isConnected){im.loading="eager";im.setAttribute("src",u);}},[2000,6000,15000][k]);}
 if(typeof document!=="undefined"){
   /* load and error do not bubble, but they can be caught on the way down. */
   document.addEventListener("load",onImg,true);
@@ -405,8 +418,8 @@ function thumb(n,size,eager){
   var st=IMG[u],fall='<i class="thumbfall">'+dumbbellIcon(Math.round(size*0.5))+'</i>';
   /* A figure has no ground of its own: it sits on the surface, not on white. */
   var fig=exFigs(n)&&!ownShots(n)?' fig':'';
-  if(st==="x")return '<span class="thumbwrap failed" style="'+box+'">'+fall+'</span>';
-  return '<span class="thumbwrap'+fig+(st==="ok"?'':' skel')+'" style="'+box+'">'+fall
+  if(st==="x"&&typeof navigator!=="undefined"&&navigator.onLine===false)return '<span class="thumbwrap failed" style="'+box+'">'+fall+'</span>';
+  return '<span class="thumbwrap'+fig+(st==="ok"?'':st==="x"?' failed':' skel')+'" style="'+box+'">'+fall
     +'<img class="thumb'+fig+'" loading="'+(eager?"eager":"lazy")+'" src="'+u+'" alt="" style="'+box+'"></span>';}
 function libFind(n){var v=exRec(n);return v?[n,v.m,v.e,v.c]:null;}
 function hasGear(n){
@@ -463,7 +476,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

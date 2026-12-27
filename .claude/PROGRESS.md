@@ -1,3 +1,11 @@
+# BUNYAN 4.57 — an exercise opens at once — 27 December 2026
+
+Owner (iPhone, weak signal): tapping an exercise did nothing, then opened after seconds. The tap waited for instructions.json (595 KB), asked for on the first tap and thrown away
+with every release (five that day).
+- The page opens at once; "How to do it" holds four quiet lines until the steps come, then only that panel is drawn. After five seconds without them, the short lines.
+- The file is fetched quietly while Training is looked at, and kept across releases in bunyan-media, looked at anew behind the copy in hand (sw.js isSteps).
+- A failed download is not kept as "none" until a restart any more. A small photo that did not come is asked for again after 2, 6 and 15 seconds (a dumbbell stood in its place).
+
 # BUNYAN 4.56 — more of Bunyan's own exercise photographs — 27 December 2026
 
 Split squat with dumbbells, standing military press, EZ-bar curl, preacher curl, barbell deadlift, push-ups, Bulgarian split squat (PR #352; 32 of 939 done). Each looked at for the man, clothes, hands, equipment and technique.

@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v456";
+const CACHE = "bunyan-v457";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -13,9 +13,10 @@ const MEDIA = "bunyan-media";
 const PHOTOS = 400;
 /* A cache of a release before this one. */
 const older = k => /^bunyan-v\d+$/.test(k) && +k.slice(8) < +CACHE.slice(8);
+const isSteps = u => u.origin === self.location.origin && /\/instructions\.json$/.test(u.pathname);
 const isThumb = u => u.origin === self.location.origin && /\/img\/exp?\/[^/]+\.webp$/.test(u.pathname);
-/* instructions.json (595 KB) is deliberately absent: it is cached on first use by the
-   catch-all handler below, so it no longer blocks first install. */
+/* instructions.json (595 KB) is deliberately absent: it is kept on first use, in MEDIA,
+   by its handler below, so it no longer blocks first install. */
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
                "./exercises.json", "./foods.json",
                "./icon-180.png", "./icon-512.png", "./icon-maskable-512.png", "./icon-red-180.png", "./icon-mono-180.png",
@@ -556,7 +557,7 @@ self.addEventListener("activate", e => {
    arrived whole (opaque), and a bad one would now stay for good. */
 function moveMedia(keys) {
   return caches.open(MEDIA).then(m => Promise.all(keys.filter(older).map(k =>
-    caches.open(k).then(c => c.keys().then(rs => Promise.all(rs.filter(r => isThumb(new URL(r.url))).map(r =>
+    caches.open(k).then(c => c.keys().then(rs => Promise.all(rs.filter(r => isThumb(new URL(r.url)) || isSteps(new URL(r.url))).map(r =>
       Promise.all([m.match(r), c.match(r)]).then(x => !x[0] && x[1] && x[1].status === 200 ? m.put(r, x[1]) : 0))))))));
 }
 function trimPhotos(c) {
@@ -627,6 +628,20 @@ self.addEventListener("fetch", e => {
     e.respondWith(caches.open("bunyan-ocr").then(c => c.match(req).then(hit => hit || fetch(req).then(res => {
       if (res && res.status === 200) c.put(req, res.clone());
       return res;}))));
+    return;
+  }
+  /* How every exercise is done (595 KB): kept across releases, so an update does not cost the download again, and
+     looked at anew behind the copy in hand (27 Dec: an exercise took seconds to open after each update). */
+  if (own && isSteps(url)) {
+    const net = () => fetch(new Request(req.url, {cache: "no-cache"})).then(res => {
+      if (res && res.status === 200) { const copy = res.clone(); return caches.open(MEDIA).then(c => c.put(req.url, copy)).catch(() => 0).then(() => res); }
+      return res;
+    });
+    e.respondWith(caches.open(MEDIA).then(c => c.match(req.url)).then(hit => {
+      if (!hit) return net();
+      e.waitUntil(net().catch(() => 0));
+      return hit;
+    }));
     return;
   }
   const isApp = req.mode === "navigate" ||
