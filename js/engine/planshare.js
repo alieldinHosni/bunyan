@@ -31,7 +31,9 @@ function packPlan(o){
       days:(sp.days||[]).map(function(d){(d.ex||[]).forEach(function(e){used[e.name]=1;});
         return {name:String(d.name||""),wd:(d.wd||[]).slice(),ex:(d.ex||[]).map(exOut),pic:/^day:/.test(d.pic||"")?d.pic:undefined,notes:Array.isArray(d.notes)?d.notes.slice():undefined};})};
     if(sp.notes&&sp.notes.length)out.program.notes=sp.notes;
-    if(sp.meta)out.program.meta=sp.meta;
+    /* Its phase and length, which is all that is read of it. The rest of meta is what the coach built it
+       from, the person's profile and health answers with it, and went out in the code until 4.80. */
+    if(sp.meta&&(sp.meta.phase||sp.meta.weeks))out.program.meta={phase:sp.meta.phase||undefined,weeks:sp.meta.weeks||undefined};
     /* The picture they see is the one that arrives. Their own photo never leaves the phone. */
     var cv=coverOf(sp,true);if(cv)out.program.cover=cv.kind+":"+cv.id;
     var mine=(o.own||[]).filter(function(m){return used[m.n]&&!(EXDB&&EXDB[m.n]);});

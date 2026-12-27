@@ -11,6 +11,8 @@ function run(t){
   t.eq([p.k,p.v,p.from,p.program.name,p.program.days[0].ex.length,p.ex,p.meals.length],["bunyan-plan",1,"Ali","Arnold 2",2,[{n:"Arnold special",m:"Chest"}],1],
     "packed: the program, only the own exercises it uses, only meals with food");
   t.eq([p.program.id,p.program.days[0].id,p.program.days[0].ex[0].id,p.program.days[0].ex[1].exId],[undefined,undefined,undefined,undefined],"no ids travel; the receiver makes its own");
+  var q=packPlan({program:Object.assign({},sp,{meta:{phase:"Strength",weeks:4,from:{health:["heart"],conds:["kidney_disease"],weight:80,age:50}}}),from:"Ali"});
+  t.eq([q.program.meta,/kidney|heart|health|conds|weight|age"/.test(JSON.stringify(q))],[{phase:"Strength",weeks:4},false],"what the coach built it from, health answers with it, never travels (4.80)");
   var c=cleanPlan(JSON.parse(JSON.stringify(p)));
   t.eq([c.program.days[0].ex[0],c.meals[0].plan[0].kcal,c.meals[0].id],[{name:"Barbell Bench Press - Medium Grip",sets:4,lo:6,hi:10,rest:120,grp:"a",note:"pause"},300,"Breakfast"],"accepted as sent");
   t.eq(planSummary(c),{program:"Arnold 2",days:1,ex:2,meals:1,kcal:300},"its size, said before adding");
