@@ -351,6 +351,7 @@ var MISTAKE_BY_NAME=[
  [/hip thrust|glute bridge|\bbridge/i,["Arching the lower back at the top","Pushing through the toes","Rushing past the squeeze at the top"]],
  [/deadlift|\brdl\b|romanian|good morning/i,["Rounding the lower back","Letting the bar drift away from the legs","Turning it into a squat"]],
  [/lunge|split squat|step-?up|bulgarian/i,["Front knee caving inward","Pushing off the back foot","Stance so narrow the balance goes"]],
+ [/hanging|leg raise|knee raise/i,["Swinging the legs","Dropping it on the way down","Arching the lower back"]],
  [/leg press|hack/i,["Lower back peeling off the pad","Locking the knees hard at the top","Knees caving inward"]],
  [/leg extension/i,["Kicking the weight up","Lifting the hips off the seat","Dropping it on the way down"]],
  [/leg curl/i,["Hips lifting off the pad","Swinging the weight up","Stopping short of the full curl"]],
@@ -359,6 +360,13 @@ var MISTAKE_BY_NAME=[
  [/curl/i,["Swinging the torso","Elbows drifting forward","Stopping halfway down"]],
  [/tricep|pushdown|skull|extension/i,["Elbows flaring out","Moving the shoulder","Losing the lockout to go heavier"]]
 ];
+/* The library files crunches and leg raises as pulls and calf raises as pushes: the words written for a row or a
+   press ("lead with the elbow", "curling the arms") are not theirs (4.54). */
+function wordsOf(pattern,muscle){
+  if(!/^(Pull|Push|Elbow)/.test(pattern||""))return pattern;
+  if(muscle==="Core")return "Core";
+  if(/^(Calves|Adductors|Glutes|Neck)$/.test(muscle)||/^(Quads|Hamstrings)$/.test(muscle)&&pattern!=="Pull")return "Isolation";
+  return pattern;}
 function mistakesFor(name,pattern){
   for(var i=0;i<MISTAKE_BY_NAME.length;i++)if(MISTAKE_BY_NAME[i][0].test(name||""))return MISTAKE_BY_NAME[i][1];
   return MISTAKES[pattern]||MISTAKES.Isolation;}
@@ -573,4 +581,4 @@ function curDate(){return V.fdate||today();}
 /* The meal a quick add goes into: the next one not yet logged on that date. */
 function mealNow(d){return nextMeal(d||curDate());}
 
-export {settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};
+export {settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, wordsOf, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};

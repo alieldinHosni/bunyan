@@ -295,7 +295,7 @@ function exFigs(n){
   var m=exMedia(n); return (m&&m.own&&!m.ph&&m.i&&(isChecked(n)||STILLS_KEPT[n]===1)&&FIGS[m.i])||0;}
 /* Bunyan's own photographs (owner, 26 Dec: one man, start and finish, in place of the library's), put in by
    tools/exercise-photos.py once each has been looked at: by exercise id, img/exp/<id>-0.webp, -1.webp and -s.webp. */
-var SHOTS="Barbell_Squat Incline_Dumbbell_Press Leg_Press Plank Pullups Reverse_Flyes Romanian_Deadlift Seated_Leg_Curl Side_Lateral_Raise Standing_Calf_Raises Triceps_Pushdown_-_Rope_Attachment Wide-Grip_Lat_Pulldown";
+var SHOTS="Barbell_Incline_Bench_Press_-_Medium_Grip Barbell_Squat Bent_Over_Barbell_Row Hack_Squat Hanging_Leg_Raise Incline_Dumbbell_Press Leg_Press Machine_Bench_Press Plank Pullups Reverse_Flyes Romanian_Deadlift Seated_Dumbbell_Press Seated_Leg_Curl Side_Lateral_Raise Standing_Calf_Raises Triceps_Pushdown_-_Rope_Attachment Wide-Grip_Lat_Pulldown";
 var SHOTSET={};SHOTS.split(" ").forEach(function(i){if(i)SHOTSET[i]=1;});
 function ownShots(n){var i=MINE[n]?null:exIdOf(n);return i&&SHOTSET[i]?i:"";}
 /* For the browser tests of the live figure only: an exercise as it is before its photographs are made. */

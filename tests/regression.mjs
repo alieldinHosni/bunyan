@@ -10126,6 +10126,13 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
   if(!ms.length)throw new Error("no drawings on Training");
   eq(ms.every(v=>v<=-50&&v>=-1500),true,"on the page, every drawing carries on from its copy: "+ms.join(","));
 },{prefs:{anim:true}});
+await test("Common mistakes are the exercise's own (4.54): a leg raise or a crunch is not told off for curling the arms, nor a calf raise for a press",async page=>{
+  const r=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),W=await import("/js/ui/view.js");await X.loadExDB();
+    const of=n=>W.mistakesFor(n,W.wordsOf(X.patternOf(n),X.muscleOf(n))),bad=[];
+    X.LIB.forEach(l=>{if(/^(Core|Calves|Glutes|Adductors|Quads)$/.test(l[1])&&!/\brow|pull-?up|press|push/i.test(l[0])&&/Curling the arms|off the chest|elbows straight out/.test(of(l[0]).join()))bad.push(l[0]);});
+    return [of("Hanging Leg Raise")[0],of("Pullups").length,/neck/.test(of("3/4 Sit-Up")[0]),bad.filter(n=>X.patternOf(n)!=="Pull"||X.muscleOf(n)==="Core")];});
+  eq(r,["Swinging the legs",3,true,[]]);
+});
 await test("Bunyan's own exercise photographs (owner, 26 Dec: one man, start and finish, in place of the library's): every one listed is in the app, the page and the lists show them whole, before the live figure; one not made yet keeps its photograph",async page=>{
   const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js");await E.loadExDB();
     const src=await (await fetch("/js/data/exercises.js")).text(),ids=/var SHOTS="([^"]*)"/.exec(src)[1].split(" "),miss=[];
