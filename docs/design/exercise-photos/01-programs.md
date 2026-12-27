@@ -553,7 +553,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions.
 
 ### 44. Barbell Hip Thrust
-- File: `Barbell_Hip_Thrust.webp`
+- File: `Barbell_Hip_Thrust.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -612,7 +612,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat the movement for the specified amount of repetitions.
 
 ### 49. Dumbbell Romanian Deadlift
-- File: `bn_dumbbell_romanian_deadlift.webp`
+- File: `bn_dumbbell_romanian_deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -623,7 +623,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Squeeze the glutes and stand back up, keeping the weights close.
 
 ### 50. Dumbbell Hip Thrust
-- File: `bn_dumbbell_hip_thrust.webp`
+- File: `bn_dumbbell_hip_thrust.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -634,7 +634,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Squeeze the glutes, then lower until the hips nearly touch the floor.
 
 ### 51. Dumbbell Arnold Press
-- File: `bn_dumbbell_arnold_press.webp`
+- File: `bn_dumbbell_arnold_press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: front

@@ -9345,6 +9345,12 @@ await test("Food: in the evening with protein short, the body says so, lights pr
   /* One slim card under the day's numbers, no figure repeating them (owner, 3 Nov). */
   eq(await page.evaluate(()=>[!document.querySelector('.fbody-d,.fbn'),!!document.querySelector('.fs-home + .fneed'),!!document.querySelector('.fneed .fneed-i.f-p')]),[true,true,true],"protein, in one card right under the summary; no figure");
   eq(await page.$eval('.fbody-s',e=>e.textContent),"100 g to go, behind for the time of day.","what is left, to the nearest 5 g, in the line under it");
+  /* Owner, 27 Dec: "the space between words and pictures in this card". */
+  for(const w of [320,375,430]){await page.setViewportSize({width:w,height:844});await pause(page,250);
+    eq(await page.evaluate(()=>{const r=e=>e.getBoundingClientRect(),T=[...document.querySelectorAll(".fsug-t")],v=T.map(x=>r(x.querySelector(".fsug-v")).top);
+      return [r(document.querySelector(".fsug")).top-r(document.querySelector(".fneed-t")).bottom>=12,T.every(x=>r(x.querySelector(".fsug-n")).top-r(x.querySelector(".fsug-pic")).bottom>=6),
+        T.every(x=>[...x.querySelectorAll(".fsug-v,.fsug-s")].every(e=>e.offsetHeight<1.7*parseFloat(getComputedStyle(e).fontSize)+10&&e.scrollWidth<=x.clientWidth)),Math.max(...v)-Math.min(...v)<1];}),[true,true,true,true],"room above the pictures and under them, a line each, level: "+w);}
+  await page.setViewportSize({width:390,height:844});await pause(page,250);
   eq(await page.$$eval('.fsug-t',a=>a.length),3,"three foods");
   eq(await page.$$eval('.fsug-t .fsug-pic img',a=>a.map(i=>/img\/food\//.test(i.src)&&i.naturalWidth>0)),[true,true,true],"each shown by its photo (owner, 26 Dec)");
   const before=await ev(page,"Object.values(S.days[Object.keys(S.days).sort().pop()].meals).reduce((n,m)=>n+(m.items||[]).length,0)");
