@@ -282,7 +282,7 @@ function trimStep(s){
 function inAr(){return ((user().prefs||{}).lang)==="ar";}
 function exSetup(n){var v=EXSET[n];return v?(inAr()?v.U:v.u):null;}
 function exSteps(n){
-  if(EXSET[n])return inAr()?EXSET[n].H:EXSET[n].h;
+  var own=EXSET[n]&&(inAr()?EXSET[n].H:EXSET[n].h);if(own&&own.length)return own;
   var raw=(EXINS&&EXINS[n])||(EXDB&&EXDB[n]&&EXDB[n].s)||null;
   if(!raw)return null;
   var out=[];

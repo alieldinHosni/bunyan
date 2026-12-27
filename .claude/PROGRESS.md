@@ -1,3 +1,9 @@
+# BUNYAN 4.60 — the setup of 154 more exercises — 27 December 2026
+
+Cables, machines, Smith machine, benches: tools/setup/d-cable-machine-bench.txt, one setup shared by the exercises that have it; their steps are still the library's (English). 244 of
+939 have a setup of ours. A second model compared each with the exercise's own steps: 39 did not fit (a ball instead of a bench, a high pulley instead of a low one) and were given
+their own. Next: free barbell, dumbbell, kettlebell and bodyweight ones; the stretches need little.
+
 # BUNYAN 4.59 — the first opening after an update no longer waits for the tidying — 27 December 2026
 
 The worker put the old release away (some 2,000 files) while it was being activated, and the page's own request waits for activation. Now it is activated at once and the old release
