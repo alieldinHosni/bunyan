@@ -2,6 +2,7 @@
    Helpers more than one handler module (or the app's wiring) needs: going to a Coach
    section, closing a sheet that may hold unsaved typing, the builder being edited, and
    the like. Each is used as it was in app.js; only its home changed. */
+import {teamLib} from "../views/profile.js";
 import {kitGrown} from "../../data/gearart.js";
 import {isActivity} from "../../data/activities.js";
 import {exerciseLibraryReady, loadExDB, reconcileExercises} from "../../data/exercises.js";
@@ -231,6 +232,7 @@ function toReview(){
   if(!V.pimport){pushNav();V.tab="food";V.pimport=true;V.pgen=null;}
   render();window.scrollTo(0,0);}
 function readPlan(text){
+  if(/BNT[01]\./.test(String(text||""))){import("../team.js").then(function(m){m.register();if(V.sheet)closeSheet();pushNav();V.pset=false;V.tab="profile";V.team={p:"mine"};teamLib(function(){m.readTeam(text);});});return;}
   decodePlan(text).then(function(g){
     if(!g){openSheet("recvplan",{text:text,err:1});return;}
     openSheet("recvplan",{got:g,done:{}});});}

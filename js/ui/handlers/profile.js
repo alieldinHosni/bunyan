@@ -1,6 +1,7 @@
 /* Bunyan — profile and data
    Profile: settings, profiles on this phone, sharing and friends, backup, restore and
    reset. */
+import {teamLib} from "../views/profile.js";
 import {noteSetup} from "../../engine/solve.js";
 import {BACKUP_SNOOZE} from "../../engine/formulas.js";
 import {AVOID_OPTS, styleToggle} from "../../engine/mealplan.js";
@@ -275,6 +276,9 @@ function register(){
     d.done=Object.assign({},d.done,{meals:1});saveDB();render();
     toast(t("Your meal plan is this one now."),function(){if(before)S.mealSlots=before;else delete S.mealSlots;saveDB();render();});
     return;});
+  /* A coach, and the people one helps: their pages come when asked for (js/ui/team.js). */
+  key("team",function(D){pushNav();V.pset=false;V.tab="profile";V.team={p:D.team==="people"?"people":"mine"};render();window.scrollTo(0,0);
+    teamLib(function(){if(V.team)render();});return;});
   key("coach",function(){openSheet("coach");return;});
   key("addfriend",function(){
     try{var sn=JSON.parse(val("fp"));

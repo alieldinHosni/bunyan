@@ -1,3 +1,13 @@
+# BUNYAN 4.81 — share with a coach, and people I help — 27 December 2026
+
+Owner: "an option to share my account with a coach ... track progress ... amend and adjust goals, plans or anything if needed", free, easy to track, easy to stay in control of a trainee.
+- **No server, no account:** what is shown travels as a sealed code inside an ordinary message (`engine/team.js`, BNT0 / BNT1, AES-GCM with the pair's own key). The first message carries the key, so it is as private as the chat it is sent in, and the page says so. Both phones need the app; it is not live: each update is sent by hand.
+- **Profile, Share with a coach:** a name, what they can see (workouts, food, weight, each a switch), whether they may suggest changes. Never sent: photos, notes, the chat, health answers, measurements.
+- **Profile, People I help:** paste their message; the week, what is worth a look first, weight, workouts, food, their program. Adjust calories, protein, water, steps, goal, program or meal plan, with a note.
+- **Nothing changes until the person says yes,** one change at a time if they like, with Undo and a list of what was accepted. Their own phone refuses what is unsafe for them (calorie floor, kidneys, pregnancy, foods left out) by the same rules as their own targets.
+- Per profile. Friends' programs are per profile now as well. The coach chat answers questions about it.
+- `team.test.js`, and "My coach and People I help" in the browser.
+
 # BUNYAN 4.80 — a circle beside each food — 27 December 2026
 
 Owner: "if I logged food by mistake and need to un-log it, there is no flexibility ... the app should be as easy as possible", older people use it now; the food pages first.

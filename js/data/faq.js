@@ -728,6 +728,17 @@ PRE_WORKOUT,
  src:["nutrition-principles:goal strategies · fat loss","nutrition-principles:energy · fuels","app:engine/body.js RATE"],appNums:[0.5,1]},
 
 /* ================================================================ the app */
+{id:"app-team",group:"app",title:["Sharing with a coach","المشاركة مع مدرب"],glyph:"people",
+ ex:["how do i share my account with my coach","can my trainer see my progress","share my progress with a coach","how do i follow a family member","follow my trainee","can i help someone with their plan","send my workouts to my trainer",
+   "ازاي اشارك حسابي مع المدرب","عايز المدرب يشوف تقدمي","ازاي اتابع حد","اتابع متدرب عندي","ابعت تقدمي للكوتش"],
+ need:/share|coach|trainer|trainee|follow|send|help|مدرب|كوتش|اشارك|شارك|اتابع|متدرب|ابعت/, beats:["goal","plan","help","track","weights","today"],
+ a:[["Profile, then Share with a coach: choose what they can see, and send it to them on WhatsApp. They paste it into People I help, on their own Bunyan.",
+     "الملف الشخصي ثم المشاركة مع مدرب: اختر ما يمكنه رؤيته وأرسله على واتساب. ثم يلصقه في صفحة «من أساعدهم» في بنيان عنده."],
+    ["They can suggest changes to your targets, goal, program or meals. Nothing changes until you accept, and what is not safe for you is refused.",
+     "يمكنه اقتراح تغييرات على أهدافك أو هدفك أو برنامجك أو وجباتك. لا يتغير شيء حتى توافق، وما لا يناسب صحتك يُرفض."]],
+ acts:[[["Share with a coach","المشاركة مع مدرب"],{"data-team":"mine"}],[["People I help","من أساعدهم"],{"data-team":"people"}]],
+ src:["app:ui/team.js"]},
+
 {id:"app-program",group:"app",title:["Changing your program","تغيير برنامجك"],glyph:"clipboard",
  ex:["where do i change my program","how do i edit my workout plan","how to change the exercises in my plan","change sets and reps in my program","edit training days",
    "ازاي اغير البرنامج","اعدل البرنامج منين","اغير التمارين في البرنامج","fen el program"],
