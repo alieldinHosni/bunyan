@@ -6,7 +6,7 @@ import {coachNow} from "../../engine/coachinfo.js";
 import {tell} from "../../engine/reason.js";
 import {accept, deny, heard} from "../../engine/learn.js";
 import {addDaysISO} from "../../engine/dayplan.js";
-import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
+import {lastWeight, leastKcal, macroTargets} from "../../engine/formulas.js";
 import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
 import {FOODDB, loadFoods, ownFood} from "../../engine/nutrition.js";
 import {addPartExercise, buildPlan, fitToTime, HOW, rebalance} from "../../engine/plan.js";
@@ -15,7 +15,7 @@ import {exIdOf} from "../../data/exercises.js";
 import {ex} from "../../data/splits.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {checkinOpen} from "../../engine/checkin.js";
-import {followOn, lightOnPurpose} from "../../engine/conditions.js";
+import {followOn, forFood, forTrain, lightOnPurpose, tidy} from "../../engine/conditions.js";
 import {addDays, weekStartOf} from "../../engine/schedule.js";
 import {forecast, roadStart, when} from "../../engine/forecast.js";
 import {adaptWeek, applySolution, noteSetup, optionSays, setDays, targetsFollow} from "../../engine/solve.js";
@@ -93,9 +93,9 @@ function useAssessment(){
      and the meals as they were, food only the program; turning a side on later touches that
      side alone. What each side was asked is kept, so adding one asks only what is missing. */
   var tr=doesTrain(A),fo=doesFood(A),P=profileOf(A),was=S.profile.asked||(S.profile.assessedAt?"both":"");
-  if(A.add==="food")P={job:P.job,activity:P.activity};
+  if(A.add==="food")P={job:P.job,activity:P.activity,steady:P.steady,medi:P.medi};
   /* asked: said below, once it is known what was asked before. */
-  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds","birth","preg"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
+  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds","birth","preg","steady","medi"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
   else if(!fo){delete P.job;delete P.activity;}
   if(A.add==="train")["sex","age","height","weight","goal","health","conds","birth","preg"].forEach(function(k){delete P[k];});
   Object.assign(S.profile,P);
@@ -114,6 +114,8 @@ function useAssessment(){
   /* A new plan gives the goal weight a new date (engine/forecast.js). */
   if(fo){delete S.profile.paceAt;roadStart();}
   if(tr)buildPlan(A.split||undefined);
+  /* Food alone: the coach's own targets are these now, or "Put it back" would bring the old ones. */
+  else if(fo)rebase("food");
   /* Coming back after a lapse: the blocks start again at phase 1 this week (the book:
      everyone starts there; it returns between harder phases for recovery). */
   if(tr&&(A.lapse==="off"||A.lapse==="patchy"))S.block={start:weekStartOf(today())};
@@ -200,8 +202,8 @@ function pcFix(id,opt){
   if(act==="restore-train"||act==="restore-food"){var B=S.coachBase,pr=split();if(!B)return;
     var undo=JSON.parse(JSON.stringify({days:pr?pr.days:null,goals:S.goals}));
     if(act==="restore-train"&&pr&&B.days)pr.days=JSON.parse(JSON.stringify(B.days));
-    if(act==="restore-food"){S.goals.kcal=B.kcal;S.goals.p=B.p;var mR=macroTargets();
-      if(mR){S.goals.f=Math.round(B.kcal*(goalOf(S.profile.goal).fat||0.28)/9);S.goals.c=Math.max(50,Math.round((B.kcal-B.p*4-S.goals.f*9)/4));}}
+    if(act==="restore-food"){S.goals.kcal=Math.max(B.kcal,Math.round((leastKcal()||0)/10)*10);S.goals.p=B.p;var mR=macroTargets();
+      if(mR){S.goals.f=Math.round(S.goals.kcal*(goalOf(S.profile.goal).fat||0.28)/9);S.goals.c=Math.max(50,Math.round((S.goals.kcal-B.p*4-S.goals.f*9)/4));}}
     saveDB();render();
     toast(t(act==="restore-train"?"Your training is back to the plan.":"Your targets are back to the plan."),function(){if(pr&&undo.days)pr.days=undo.days;S.goals=undo.goals;saveDB();render();});return;}
   /* A change inside workouts that repeats, made the plan (engine/drift.js workoutDrift). */
@@ -270,6 +272,7 @@ function pcFix(id,opt){
     if(act==="solve"&&!did.all){var rest=checkPlans().filter(function(x){return x.id===id;})[0];if(rest){S.pcTook=S.pcTook||{};S.pcTook[id]=JSON.stringify(rest.sig);}}
     saveDB();render();
     toast(say,function(){K.forEach(function(k){if(was[k]===null&&k!=="gear")delete S[k];else S[k]=was[k];});saveDB();render();});return;}
+  if(act==="step"){V.pcheck=false;askStep(f.fix.step);return;}
   if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
   var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,eta:S.profile.goalEta,pace:S.profile.paceAt,
     days:prog?JSON.parse(JSON.stringify(prog.days)):null,dis:JSON.parse(JSON.stringify(S.pcDismiss||{})),took:JSON.parse(JSON.stringify(S.pcTook||{})),
@@ -401,8 +404,16 @@ ACT.smartoff=function(){smartStop().then(function(){toast(t("Smart coach off. Th
 function numWhy(a,s){
   if(s==="preg"){var pd=(a.preg||{}).due,pn=pd?Math.round((Date.parse(pd)-Date.parse(today()))/864e5):-99;return !pd?t("Pick the date to go on."):pn<-21||pn>290?t("A date in the next nine months."):"";}
   if(s==="birth"){var bd=(a.birth||{}).at,dd=bd?Math.round((Date.parse(today())-Date.parse(bd))/864e5):-1;return !bd?t("Pick the date to go on."):dd<0||dd>365?t("A date in the last year."):"";}
-  if(s==="sex"){var age=num(a.age);return age>=13&&age<=95?"":t("Age: 13 to 95.");}
+  if(s==="sex"){var age=num(a.age);if(!a.sex)return t("Choose male or female to go on.");return age>=13&&age<=95?"":t("Age: 13 to 95.");}
   if(s==="height"){var cm=num(a.height);return cm>=120&&cm<=230?"":t(hInches()?"Height: 48 to 90 inches.":"Height: 120 to 230 cm.");}
+  if(s==="goal")return a.goal?"":t("Choose a goal to go on.");
+  /* What keeps them safe is not skipped. */
+  if(s==="older"){var sy=a.steady||{};return (forTrain(a)&&(sy.chair==null||sy.fall==null))||(!a.add||forFood(a))&&sy.lost==null?t("Answer yes or no to go on."):"";}
+  if(s==="medicine"&&(a.conds||[]).indexOf("diabetes")>=0&&(a.medi||{}).sugar==null)return t("Answer yes or no to go on.");
+  if(s==="medicine"){var pg=(a.medi||{}).protein;if(!pg)return "";
+    /* Kidneys: 1.5 g per kg is past what is given even on dialysis; more is a slip of the finger. */
+    var hi=num(a.weight)>0?Math.max(40,Math.min(200,Math.round(num(a.weight)*1.5/5)*5)):200;
+    return num(pg)>=20&&num(pg)<=hi?"":t("Protein: 20 to {n} g a day, or leave it empty.").replace("{n}",hi);}
   if(s==="weight"){var kg=num(a.weight);return kg>=30&&kg<=300?"":t("Weight: {a} to {b}.").replace("{a}",fmtW(30)).replace("{b}",fmtW(300));}
   return "";}
 /* The next question, or the one before (motion.js stepTo). */
@@ -496,8 +507,10 @@ function register(){
     /* What stops Next is said under the fields it is about, and they are marked (WP-6
        item 3). Nothing is focused for them: the keypad would cover what was said. */
     var cur=STEPS[a.step],bad=numWhy(a,cur);
-    if(bad){a.err=bad;a.bad=[cur==="sex"?"age":cur];render();return;}
+    if(bad){a.err=bad;a.bad=[cur==="sex"?"age":cur==="medicine"?"protein":cur];render();return;}
     a.err="";a.bad=[];
+    /* An answer changed on the way back takes with it what stood on it. */
+    tidy(a,profileOf(a));
     /* "Something else" with nothing picked is bodyweight only. */
     if(cur==="gearx"&&a.gear==="custom"&&!(a.kit||[]).length){a.gear="bw";a.kit=null;a.bar="no";a.gx=false;}
     /* One question on its own (a coach card's button, setupstep): its screens, then the plan. */
@@ -751,7 +764,7 @@ function register(){
      with it so protein and fat stay where they are; or the goal, with its targets. */
   /* Never under the app's one floor (BMR): a step down stops there. Without a weight
      there is no floor to check against, so a step down waits for one. */
-  key("chatkcal",function(D){var gB=JSON.parse(JSON.stringify(S.goals)),gK=S.goals,dK=+D.chatkcal||0,flK=kcalFloor();
+  key("chatkcal",function(D){var gB=JSON.parse(JSON.stringify(S.goals)),gK=S.goals,dK=+D.chatkcal||0,flK=leastKcal();
     if(dK<0&&flK==null){openSheet("weigh");return;}
     gK.kcal=Math.max(flK==null?0:Math.ceil(flK/10)*10,Math.round((num(gK.kcal)+dK)/10)*10);gK.c=Math.max(50,Math.round((gK.kcal-num(gK.p)*4-num(gK.f)*9)/4));
     saveDB();render();

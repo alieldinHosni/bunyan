@@ -43,7 +43,7 @@ import {fatigued, fatigueTrend} from "../coach/fatigue.js";
 import {e1rmTrend} from "../coach/strength.js";
 import {coachAll, INFO, programFacts} from "./coachinfo.js";
 import {weightTrend} from "./stats.js";
-import {lastWeight, proteinTarget, tdee} from "./formulas.js";
+import {lastWeight, proteinTarget, tdee, who} from "./formulas.js";
 import {rangeFor, weeklySets} from "./volume.js";
 import {statusOf} from "../coach/landmarks.js";
 import {birthStage, ispreg} from "./conditions.js";
@@ -259,7 +259,7 @@ function whyLifts(name){
   var r=answer("lifts",F.facts,LIFTS);r.main=F.main;r.stuck=F.stuck;r.pain=pain;if(pain)r.top=r.ask=r.also=null;return r;}
 /* Only for a goal of losing that is not going down, and never where weight is not to be lost. */
 function whyScale(){
-  var p=S.profile||{};if(goalOf(goalsOf(p)[0]).kcal>=0||noCut(p)||!usesFood())return null;
+  var p=S.profile||{};if(goalOf(goalsOf(p)[0]).kcal>=0||noCut(who())||!usesFood())return null;
   var F=scaleFacts();if(!F.tr||!/^(slow|wrong)$/.test(F.tr.status)||F.tr.perWk<-.002*(lastWeight()||num(p.weight)||80))return null;
   var r=answer("scale",F.facts,SCALE);r.tr=F.tr;return r;}
 

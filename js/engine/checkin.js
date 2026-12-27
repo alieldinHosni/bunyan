@@ -11,7 +11,7 @@ import {muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {S, split} from "../state.js";
 import {num, today} from "../util.js";
-import {inDeload, leastKcal, tdee} from "./formulas.js";
+import {inDeload, leastKcal, tdee, who} from "./formulas.js";
 import {addDays, weekStartOf} from "./schedule.js";
 import {JUDGED, weeklySets} from "./volume.js";
 import {smallOnPurpose} from "./conditions.js";
@@ -42,7 +42,7 @@ function checkinNow(){
   var p=S.profile||{},g=S.goals||{},sp=split(),ws=weekStartOf(today()),tr=trainOf(p.goal);
   var maint=tdee(),kcal=num(g.kcal);
   return onlyUsed(checkin({today:today(),weekStart:ws,sessions:S.sessions||[],days:S.days||{},body:S.body||[],
-    planned:plannedWeek(sp),kcal:kcal,protein:kidneys(p)?0:num(g.p),steps:num(g.steps),gap:maint>0&&kcal>0?kcal-maint:null,floor:leastKcal(),hold:noCut(p),
+    planned:plannedWeek(sp),kcal:kcal,protein:kidneys(p)?0:num(g.p),steps:num(g.steps),gap:maint>0&&kcal>0?kcal-maint:null,floor:leastKcal(),hold:noCut(who()),
     rpeTarget:plannedRpe(sp,p),range:rangeFor(statusOf(p),goalOf(p.goal).train),mains:programFacts().mains,paceAt:p.paceAt||null,
     plannedSets:sp?weeklySets(sp):null,judged:JUDGED,deloadOn:inDeload(),info:INFO}));}
 /* Only the side of the app in use is read (js/engine/feat.js): with food off, no eating and

@@ -1361,7 +1361,11 @@ await test("Filling a day (3.69): an empty day takes what the program is missing
     await page.tap("[data-back]");await pause(page,400);}
   eq(kinds.map(k=>k[0]),[true,true,true,true],"each day filled");
   /* A day with exercises already: the time counts them, and what is added keeps it inside. */
-  await page.tap(".bkday .dmain");await pause(page,300);await page.tap("[data-genday]");await pause(page,300);
+  await page.tap(".bkday .dmain");await pause(page,300);
+  eq(await page.$eval(".dadd-g",e=>e.innerText.trim()),"Suggest","the button says what it does (4.77)");
+  await page.tap("[data-genday]");await pause(page,300);
+  if(await page.$("#sheet .gen-list")){eq([/^Suggested for /.test(await page.$eval("#sheet h2",e=>e.textContent)),/trains these the least: .+already in the day stays/.test(await page.$eval("#sheet .gen-sub",e=>e.textContent)),await page.$("#sheet [data-genmins]")],[true,true,null],"what and why first, the options closed");
+    await page.tap("#sheet [data-genopts]");await pause(page,200);eq((await page.$$("#sheet [data-genmins]")).length,5,"opened, the times are there");}
   const more=await page.evaluate(async()=>{const G=await import("/js/ui/gen.js"),V=(await import("/js/ui/view.js")).V,st=await import("/js/state.js"),d=st.dayOf(V.sd.day),g=G.genNow();
     return [g.had===d.ex.length,g.mins<=V.sd.mins||!g.ex.length,g.ex.every(e=>!d.ex.some(x=>x.name===e.name))];});
   eq(more,[true,true,true],"the day's own time counted, nothing repeated");
@@ -3053,16 +3057,16 @@ await test("One floor: the coach's step down stops at BMR",async page=>{
 function v1Lose(){const d=seed();d.profile.goal="lose";d.goals={kcal:2040,p:168,c:200,f:63,water:3000,steps:9000};return d;}
 await test("Formula change: targets the old formula made are rebuilt once on the textbook's values, with Undo",async page=>{
   await pause(page,900);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.f,S.goals.c,S.formulaV]"),[2050,202,64,167,4],"500 under, 2.4 g/kg");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.f,S.goals.c,S.formulaV]"),[2050,202,64,167,5],"500 under, 2.4 g/kg");
   if(!(await page.$('.toast-undo')))throw new Error("the change was not said");
   await page.tap('.toast-undo');await pause(page);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2040,168,4],"Undo puts the old ones back, and it does not run again");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2040,168,5],"Undo puts the old ones back, and it does not run again");
   await page.reload();await pause(page,2400);
   eq(await ev(page,"[S.goals.kcal,S.goals.p]"),[2040,168],"after a reload: still the person's choice");
 },{db:v1Lose()});
 await test("Formula change: targets the person set are kept",async page=>{
   await pause(page,900);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2500,150,4],"kept, and marked done");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2500,150,5],"kept, and marked done");
   if(await page.$('.toast-undo'))throw new Error("a change was announced that did not happen");
 });
 await test("Workout generator: kit and sore spots swapped, volume in range, effort set, goal extras, time kept",async page=>{
@@ -7251,6 +7255,8 @@ await test("First run (WP-6): three welcome cards that swipe, then Build my plan
   await page.tap('.kpad [data-kp="done"]');await pause(page,400);
   await page.tap('#app [data-asnext]');await pause(page,300);
   eq(await asAt(page),"sex","age empty: no next");
+  eq(await page.$eval("#as_err",e=>e.textContent),"Choose male or female to go on.","nothing is chosen for them: sex is asked for (4.77)");
+  await page.tap('#app [data-as="sex|m"]');await pause(page,200);await page.tap('#app [data-asnext]');await pause(page,300);
   const msg=await page.evaluate(()=>{const m=document.getElementById("as_err"),g=document.querySelector("#app .as-in").getBoundingClientRect(),r=m.getBoundingClientRect();
     return [m.textContent,m.getAttribute("aria-live"),document.getElementById("as_age").getAttribute("aria-invalid"),Math.round(r.top-g.bottom)<=24,!!document.querySelector(".toast")];});
   eq(msg,["Age: 13 to 95.","polite","true",true,false],"the message under the field, polite; Age marked; no toast");
@@ -7263,6 +7269,7 @@ await test("First run (WP-6): three welcome cards that swipe, then Build my plan
   await page.fill('#as_weight','84');await page.tap('.kpad [data-kp="done"]').catch(()=>{});await pause(page,300);
   await page.tap('#app [data-asnext]');await pause(page,250);
   eq(await page.$eval('#app .as-steps li.on',e=>e.textContent),"You","the goal is still You");
+  await page.tap('#app [data-as="goal|gain"]');await pause(page,300);
   await asTo(page,"stress");
   eq(await page.$eval('#app .as-steps li.on',e=>e.textContent),"Your body","the last question: Your body");
   /* The reveal: each line goes in as its call returns; the plan after the last. */
@@ -10821,6 +10828,43 @@ if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page
   },frames);
   (await import("node:fs")).writeFileSync("six-looks.webp",Buffer.from(board,"base64"));
 },{db:seedNov5(),init:clockAt(2026,11,5)});
+
+/* 4.77: the chat gives each kind of person the answer their own targets are made by, never the
+   textbook's cut to someone who must not have one. */
+await test("Coach, safe answers: wanting to weigh less is read as that, and lettuce, a lift's weight or a worry is not",async(page)=>{
+  const YES=["I want to lose 5kg","I want to weigh less","how to reduce my weight","lower my weight","get rid of belly fat","I want to cut","go down to 50 kg","I want to be thin","how to lose my tummy","cut down on food","can I do intermittent fasting","كيف أفقد الوزن","أريد أن أنحف","عايزة أنحف","تنزيل الوزن","تخفيف الوزن","عايزة وزني ينزل","عايزة أنزل بطني","عايزة أخسس","I want to lose weight without losing muscle","How do I lose weight if I'm not hungry","I'm not losing weight, what should I do","I want to lose weight, 1200 calories ok?","عايزة أخس من غير ما أجوع","مش عارفة أخس","أخس بدون رياضة","I want to go on a diet","عايز انزل 7 كيلو","رجيم سريع","is it ok to lose weight now","should I eat less"];
+  const NO=["اكلت خس وطماطم","ضيف خس للغدا","كام سعر في خس","should I eat less salt","should I eat less sugar","دايت كولا","should I drop the weight on curls","does walking burn fat","I'm too skinny","I'm skinny and want muscle","I don't want to lose weight","why did I lose weight","lose the weight on my bench press","I lost 5 kg already","how do I gain weight","مش عايزة اخس","log 60 kg for 8","how much weight should I lift"];
+  const WORRY=["I keep losing weight and I'm worried","خايفة من نزول الوزن","بخس كل اسبوع كيلو وخايفه","I lost 5 kg without trying","نزلت 4 كيلو من غير سبب"];
+  const NW=["I lost 5 kg already","I want to lose weight","خسيت 3 كيلو"];
+  eq(await page.evaluate(async([Y,N,W,X])=>{await import("/js/ui/views/chat.js");const R=await import("/js/ui/answers/route-ask.js"),A=await import("/js/ui/answers/answers.js");
+    return [Y.filter(q=>!R.asksLess(q)),N.filter(q=>R.asksLess(q)),W.filter(q=>!A.losesWorry(q)),X.filter(q=>A.losesWorry(q))];},[YES,NO,WORRY,NW]),[[],[],[],[]],"missed, wrongly read, a worry missed, a worry wrongly read");
+});
+await test("Coach, safe answers: who must not eat less is never told to, in the chat",async(page)=>{
+  const PEOPLE=[["age",{sex:"f",age:15,height:160,weight:50,goal:"maintain"}],["preg",{sex:"f",age:30,height:165,weight:70,goal:"maintain",conds:["pregnancy_late"],preg:{ok:1}}],
+    ["older",{sex:"f",age:70,height:160,weight:64,goal:"lose",use:"food"}],["sugar",{sex:"m",age:50,height:175,weight:95,goal:"lose",conds:["diabetes"],medi:{sugar:"1",ok:"0"}}],
+    ["lost",{sex:"m",age:68,height:175,weight:90,goal:"lose",steady:{lost:"1"}}],["light",{sex:"f",age:25,height:170,weight:50,goal:"lose"}],["",{sex:"m",age:30,height:180,weight:90,goal:"lose"}]];
+  const ok=(v,m)=>eq(!!v,true,m);
+  const ASKS=["How many calories should I eat to lose weight fast?","Should I eat less?","I want to lose 10 kg","عايزة اخس بسرعة","I want to go on a diet"];
+  for(const [why,o] of PEOPLE){
+    const r=await page.evaluate(async([o,ASKS])=>{
+      const im=p=>import(p),st=await im("/js/state.js"),{DEF,normalize}=await im("/js/schema.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),N=await im("/js/engine/nutrition.js"),X=await im("/js/data/exercises.js"),V=(await im("/js/ui/view.js")).V;
+      await new Promise(r=>N.loadFoods(r));await new Promise(r=>X.loadExDB(r));
+      const d=normalize(JSON.parse(JSON.stringify(DEF)));d.onboarded=true;st.setS(d);const S=st.S;
+      Object.assign(S.profile,{level:"new",days:3,mins:45,activity:1.4,assessedAt:U.today(),sleep:7,stress:"normal",limits:[],health:[],conds:[],focus:[]},o);if(o.use)S.prefs.use=o.use;
+      S.body=[{date:U.today(),weight:o.weight}];Object.assign(S.goals,F.macroTargets());P.buildPlan();V.assess=false;(await im("/js/ui/render.js")).render();
+      const C=await im("/js/ui/views/chat.js"),L=await im("/js/ui/chatload.js"),K=await im("/js/ui/answers/route-ask.js");await C.mindReady();
+      const say=async q=>{await L.langReady(q);S.chat=[];S.chatFrom=0;const m=C.ask(q);return {id:m.id,act:m.ag&&m.ag.act||"",t:[...(m.b||[]).map(y=>y.p||y.n||(y.l||[]).join(" ")),m.ag&&m.ag.lead||""].join(" ")};};
+      const out={least:Math.round(F.leastKcal()/10)*10,a:[]};for(const q of ASKS)out.a.push((await say(q)).id);
+      out.low=await say("set my calories to 1200");out.down=await say("lower my calories by 600");out.goal=await say("change my goal to lose fat");
+      out.not=["I lost 5 kg already","why did I lose weight","lose the weight on my bench press","I don't want to lose weight","how do I gain weight"].map(K.asksLess);
+      out.pro=(await say("How much protein do I need?")).t;out.push=(await say("Can I do pushups?")).t;return out;},[o,ASKS]);
+    if(why){eq(r.a,ASKS.map(()=>"hold"),why+": each way of asking to eat less gets the reason");
+      eq([r.low.act,r.down.act,r.goal.act],["","",""],why+": no card offers fewer calories or a cut");
+      ok(r.low.t.includes(r.least.toLocaleString("en-US")),why+": and says what they do eat");}
+    else{ok(!r.a.includes("hold")&&!r.a.includes("unknown"),"an adult who may lose is answered: "+r.a);eq(r.not,[false,false,false,false,false],"nor is what is not a wish to lose read as one");}
+    if(why==="older"){ok(/1\.2 g per kg/.test(r.pro)&&!/2\.4|build and keep muscle/.test(r.pro),"protein from the rule their target uses: "+r.pro);ok(/Not yet/.test(r.push),"push-ups wait, as in the plan: "+r.push);}
+    if(why==="preg")ok(!/You said there is leaking/.test(r.push),"nothing is put in her mouth: "+r.push);}
+});
 
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();

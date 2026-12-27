@@ -17,15 +17,15 @@ import {statusOf} from "../coach/landmarks.js";
 import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
-import {usesTrain} from "./feat.js";
+import {usesFood, usesTrain} from "./feat.js";
 import {eatGoalOf, kidneys, noCut, whyNoCut, goalOf, goalsOf} from "../data/goals.js";
 import {kitName} from "../data/gearart.js";
-import {gentle} from "./conditions.js";
+import {gentle, WHOCUT} from "./conditions.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
 import {allowed} from "./mealplan.js";
 import {foodById, foodName} from "./nutrition.js";
-import {lastWeight, macroTargets, tdee} from "./formulas.js";
+import {lastWeight, macroTargets, tdee, who} from "./formulas.js";
 import {learnedDiffers} from "./energy.js";
 import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
@@ -34,7 +34,7 @@ import {aboutWeight, forecast, roadDue, roadOptions, when} from "./forecast.js";
 import {bigSwap, causeSays, homeSays, lossOf, newUse, optionSays, setupChange, solve} from "./solve.js";
 import {S, split} from "../state.js";
 import {wdName} from "./schedule.js";
-import {fmtN, num} from "../util.js";
+import {fmtN, num, today} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
 import {smallOnPurpose} from "./conditions.js";
 import {watch} from "./watch.js";
@@ -78,10 +78,8 @@ function canBalance(prog,p){
 
 /* Every finding, before the ones kept as they are are left out and before sorting: the
    head (js/engine/head.js) reads these, so it can say why one is not shown. */
-/* Why nothing is taken off the food, said to the person (goals.js whyNoCut). */
-var WHOCUT={age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing."};
 function checkPlansAll(){
-  var out=[],p=S.profile||{},G=goalOf(p.goal),GE=goalOf(eatGoalOf(p)),w=lastWeight()||num(p.weight);
+  var out=[],p=S.profile||{},G=goalOf(p.goal),GE=goalOf(eatGoalOf(who())),w=lastWeight()||num(p.weight);
   var known=num(p.age)>0&&num(p.height)>0&&w>0;
   var g=S.goals||{},cur=num(g.kcal);
   var sug=known?macroTargets():null,td=known?tdee():0;
@@ -97,11 +95,36 @@ function checkPlansAll(){
         {i:fmtN(L.intake),d:L.foodDays,r:rate,k:fmtN(L.kcal),lo:fmtN(L.low),hi:fmtN(L.high),f:fmtN(ld.use.kcal)}),
       fix:{label:fill(t("Build my targets on {k} kcal"),{k:fmtN(L.kcal)}),act:"learned",kcal:L.kcal},sig:[r50(L.kcal),r50(ld.use.kcal)]});}
 
+  /* ---- weight gone without trying, from sixty: a doctor's question, not a success (4.77). Said by
+     them, it holds their food; seen on the scale alone it is asked, since it may be what they wanted:
+     "No" counts from the day it was said (steady.at). */
+  var sy=p.steady||{};
+  if(known&&num(p.age)>=60){
+    var since=String(sy.lost)==="0"&&sy.at?sy.at:"",lw=(S.body||[]).filter(function(b){return num(b.weight)>0&&(!since||b.date>=since)&&(Date.parse(today())-Date.parse(b.date))/864e5<=183;}).map(function(b){return num(b.weight);}),top6=lw.length>2?Math.max.apply(null,lw):0;
+    if(String(sy.lost)==="1")
+      out.push({id:"weight-lost",area:"food",sev:3,title:t("You have lost weight without trying"),
+        why:t("At your age that is worth a doctor's look, even if you feel well. Until then your food holds your weight: nothing is taken off."),
+        fix:{label:t("Answer the questions again"),act:"step",step:"older"},sig:[Math.round(w/3),"1"]});
+    else if(GE.kcal>=0&&top6&&w<=top6*.95)
+      out.push({id:"weight-lost",area:"food",sev:3,title:fill(t("Your weight went down {w} in six months"),{w:fmtW(top6-w)}),
+        why:t("If you meant it to, answer No and I leave it. If you did not, see your doctor about it, even if you feel well."),
+        fix:{label:t("Answer the question"),act:"step",step:"older"},sig:[Math.round(w/3),String(sy.lost)]});}
+
+  /* ---- what a safe target hangs on, never asked of someone who took the assessment before 4.77 ---- */
+  if(known&&usesFood()&&(p.conds||[]).indexOf("diabetes")>=0&&(p.medi||{}).sugar==null)
+    out.push({id:"ask-medicine",area:"food",sev:3,title:t("Do you take insulin or tablets that lower your sugar?"),
+      why:t("With them, eating less can take your sugar too low. One question, and your food is set to be safe."),
+      fix:{label:t("Answer the question"),act:"step",step:"medicine"},sig:[1]});
+  if(known&&num(p.age)>=60&&(usesFood()&&sy.lost==null||usesTrain()&&(sy.chair==null||sy.fall==null)))
+    out.push({id:"ask-older",area:usesTrain()?"train":"food",sev:2,title:t("A few questions to keep your plan safe"),
+      why:t("About getting up from a chair, falls and weight lost without trying. Your exercises and food are set by the answers."),
+      fix:{label:t("Answer them"),act:"step",step:"older"},sig:[1]});
+
   /* ---- the targets against the goal ---- */
   if(known&&cur){
-    if(noCut(p)&&cur<td*0.9)
+    if(noCut(who())&&cur<td*0.95)
       out.push({id:"no-cut",area:"food",sev:3,title:t("No calorie cut for now"),
-        why:fill(t("Your target is {cur} kcal and you burn about {td}. {who} Eat what you burn: {sug} kcal. Talk to your doctor before trying to lose weight."),{who:t(WHOCUT[whyNoCut(p)]||""),cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
+        why:fill(t("Your target is {cur} kcal and you burn about {td}. {who} Eat what you burn: {sug} kcal. Talk to your doctor before trying to lose weight."),{who:t(WHOCUT[whyNoCut(who())]||""),cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
     else if(GE.kcal<0&&cur>=td-50)
       out.push({id:"kcal-up",area:"food",sev:3,title:t("Your calories will not lose fat"),
@@ -132,7 +155,8 @@ function checkPlansAll(){
     out.push({id:"goal-reached",area:"food",sev:2,up:cur>td,title:fill(t("You reached {w}"),{w:fmtW(num(p.goalW))}),
       why:t("Your weight's trend is there. Eating at maintenance holds it; the training that built it keeps it. Set a new goal weight any time."),
       fix:{label:t("Hold it here"),act:"phasegoal",goal:"maintain"},sig:[p.goalW]});
-  if(fr&&fr.kind==="against"){
+  /* An old goal weight under today's is nothing to act on while no weight is to be lost. */
+  if(fr&&fr.kind==="against"&&!(fr.down&&noCut(who()))){
     var wayG=fr.down?"lose":"gain";
     out.push({id:"goal-way",area:"food",sev:2,title:t("Your goal weight and your food point different ways"),
       why:fill(t("{w} is {way} where you are now, but {k} kcal a day does not take you there. Either the goal or the goal weight has to give."),{w:fmtW(num(p.goalW)),way:t(fr.down?"below":"above"),k:fmtN(cur)}),
@@ -255,7 +279,7 @@ function checkPlansAll(){
     /* A coach's PDF names its phase; it may not be the goal set here. */
     var ph=prog.meta&&prog.meta.phase||"";
     var cutPh=/fat|cut|shred|loss|lean/i.test(ph),bulkPh=/bulk|mass|gain|size/i.test(ph);
-    if(ph&&(cutPh&&G.kcal>0||bulkPh&&G.kcal<0)){
+    if(ph&&(cutPh&&G.kcal>0&&!noCut(who())||bulkPh&&G.kcal<0)){
       /* The coach's program is the plan being followed, so the fix is the goal (and the
          targets with it), not a new program. */
       var pg=cutPh?"lose":"gain";

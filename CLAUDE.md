@@ -54,6 +54,16 @@ the change in PROGRESS.md. Current choices, with reasons:
 - Calories from macros = `protein × 4 + carbs × 4 + fat × 9`.
 - MET calories = `(MET × 3.5 × kg / 200) × minutes`. Every MET value carries its source.
 
+## Coach
+
+- A new question, setting, target rule or feature is not finished until the coach knows it:
+  his cards (`js/engine/plancheck.js`, `head.js`), the chat (`js/ui/answers/`) and the
+  tests that walk every kind of person (`js/engine/test/routes.test.js`,
+  "Coach, safe answers" in `tests/regression.mjs`). `tests/architecture.mjs` checks the
+  wiring.
+- One rule, one place: who may not eat less is `whyNoCut`, the least calories is
+  `leastKcal`, protein is `proteinRule`. No answer works out its own.
+
 ## Data
 
 - Body weight comes from the profile, never hardcoded. Historical entries store the weight

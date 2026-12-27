@@ -12,7 +12,7 @@
      body     the weigh-ins and measurements, oldest first: [{date, weight, waist, …}]
      energy   the maintenance the person chose to build their targets on, or null:
               {kcal, at} (js/engine/energy.js) */
-import {eatGoalOf, energyExtra, goalOf, noCut, proteinRule, stepsOf} from "../data/goals.js";
+import {eatGoalOf, energyExtra, goalOf, noCut, proteinRule, setProtein, stepsOf, whyNoCut} from "../data/goals.js";
 import {num, r1} from "../util.js";
 
 function daysBetween(a,b){
@@ -57,11 +57,15 @@ function tdeeFormulaOf(profile,body){
 /* Maintenance in use: what the log measured, once the person chose to build their
    targets on it; otherwise the formula (null without BMR). */
 function tdeeOf(profile,body,energy){
-  return energy&&num(energy.kcal)>0?Math.round(num(energy.kcal)):tdeeFormulaOf(profile,body);}
+  var k=energy&&num(energy.kcal)>0?Math.round(num(energy.kcal)):0,f=k&&!meantToGain(profile)?0:tdeeFormulaOf(profile,body);
+  return k?Math.max(k,f||0):f;}
+/* Growing, expecting, healing after a birth or feeding: weight gained, or milk made, is not food eaten
+   over what they burn, so a log that measures "less" does not lower what they need (4.77). */
+function meantToGain(p){return /^(age|preg|birth)$/.test(whyNoCut(p))||energyExtra(p)>0;}
 /* The same, saying where it came from: "learned", "formula", or "none" with kcal null. */
 function maintenanceInUseOf(profile,body,energy){
-  if(energy&&num(energy.kcal)>0)return {kcal:num(energy.kcal),source:"learned",at:energy.at||""};
   var f=tdeeFormulaOf(profile,body);
+  if(energy&&num(energy.kcal)>0&&!(meantToGain(profile)&&f>num(energy.kcal)))return {kcal:num(energy.kcal),source:"learned",at:energy.at||""};
   return f==null?{kcal:null,source:"none"}:{kcal:f,source:"formula"};}
 /* The lowest daily target anything automated may set: resting energy (BMR). Below it
    nothing in the app goes: not the targets, not the coach's "eat less" step, not the
@@ -103,7 +107,7 @@ function leastKcalOf(profile,body,energy){
 function proteinFor(profile,kg){
   var h=num((profile||{}).height)/100;kg=num(kg);
   if(h>1&&kg/(h*h)>27)kg=27*h*h;
-  return Math.round(kg*proteinRule(profile).g);}
+  return setProtein(profile||{})||Math.round(kg*proteinRule(profile).g);}
 /* The whole day's targets: energy, then protein, then fat as the goal's share of the
    energy, carbs with what is left. Protein stays inside its share of the energy, and gives way
    down to its least where carbs would be under 130 g (the Institute of Medicine's daily need). Water is 35 ml per kg, rounded
@@ -115,6 +119,7 @@ function macroTargetsOf(profile,body,energy){
   var kc=Math.round(tk/10)*10,p=proteinFor(pr,w),f=Math.round(kc*(G.fat||0.28)/9);
   var R=proteinRule(pr),each=p/R.g;p=Math.min(p,Math.round(kc*R.top/4));
   var short=130-(kc-p*4-f*9)/4;if(short>0)p=Math.max(Math.min(p,Math.round(each*R.least)),Math.round(p-short));
+  if(setProtein(pr))p=setProtein(pr);
   var out={kcal:kc,p:p,f:f,c:Math.max(50,Math.round((kc-p*4-f*9)/4))};
   out.water=Math.max(2000,Math.round(w*35/250)*250);
   var st=stepsOf(pr);if(st)out.steps=st;
@@ -231,6 +236,6 @@ function bodyFatOf(profile,body){
   return {bf:bf==null?null:r1(bf),src:src,date:date,need:own?[]:need,
     lean:bf!=null&&wt?r1(wt*(1-bf/100)):null};}
 
-export {leastKcalOf, avg7Of, bmrOf, bodyFatOf, changeOf, daysBetween, kcalFloorOf, lastWeightOf, macroTargetsOf, maintenanceInUseOf,
+export {meantToGain, leastKcalOf, avg7Of, bmrOf, bodyFatOf, changeOf, daysBetween, kcalFloorOf, lastWeightOf, macroTargetsOf, maintenanceInUseOf,
         measurementsOf, missingOf, proteinFor, rateOf, sessionKcalOf, targetKcalOf, tdeeFormulaOf, tdeeOf, weighInsOf,
         weightChangeOf, weightChangesOf, weightOf, weightTrendOf};

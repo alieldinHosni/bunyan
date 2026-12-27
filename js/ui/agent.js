@@ -19,7 +19,7 @@ import {actKcal, actRate, isActivity} from "../data/activities.js";
 import {exRec, difficultyOf, exSteps, EXDB, isCompound as isCompoundName, isFav, LIB, movementOfEx, muscleOf as muscleOfName, MUSCLES, patternOf, pickable} from "../data/exercises.js";
 import {planOn} from "../engine/dayplan.js";
 import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
-import {goalOf} from "../data/goals.js";
+import {goalOf, whyNoCut} from "../data/goals.js";
 import {FOODDB, foodName, fuzzyFoods, gramsFor, nutritionFor, parseFoodInput, searchFoods} from "../engine/nutrition.js";
 import {mealName} from "../engine/meals.js";
 import {matchExercise} from "../engine/splitparse.js";
@@ -27,14 +27,14 @@ import {editDist, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch} from "../eng
 import {fold, spell} from "../coach/intent.js";
 import {t, tl, tu} from "../i18n/dict.js";
 import {exName, exSaid, exSpoken, planName} from "../i18n/exnames.js";
-import {barKg, deloadDue, incrementFor, inDeload, kcalFloor, lastWeight} from "../engine/formulas.js";
+import {barKg, deloadDue, incrementFor, inDeload, kcalFloor, lastWeight, leastKcal, who} from "../engine/formulas.js";
 import {macroTargetsOf} from "../engine/body.js";
 import {addDays, isoWeekday, weekStartOf} from "../engine/schedule.js";
 import {S, split} from "../state.js";
 import {fmtW, toDisp, wUnit} from "../units.js";
 import {fmtN, num, pretty, today} from "../util.js";
 import {doseText} from "./dose.js";
-import {rulesFor} from "../engine/conditions.js";
+import {holdFood, rulesFor, WHOCUT} from "../engine/conditions.js";
 import {mealNow, V} from "./view.js";
 import {exHay} from "./views/train.js";
 import {platePlan} from "./views/session.js";
@@ -923,20 +923,25 @@ function planCommand(c){
       cta:t("Log it"),done:fill(t("Logged {w} × {r} on {ex}."),{w:fmtW(kg),r:c.r,ex:nm2}),undone:t("Undone. The set is taken back.")});}
   if(c.cmd==="food.unlog")return planUnlog(c);
   if(c.cmd==="plan.calories"&&c.to){
-    var kn=num((S.goals||{}).kcal),fl=0;try{fl=kcalFloor();}catch(e){}
+    var kn=num((S.goals||{}).kcal),fl=0;try{fl=leastKcal()||kcalFloor();}catch(e){}
     if(!kn)return say(t("Your targets aren't set yet. The assessment works them out."),[{l:t("Start the assessment"),a:{"data-setup":"1"}}]);
-    if(fl&&c.to<fl)return say(fill(t("I won't set {n}: the least I set for you is {k} kcal a day. Below that you lose muscle, sleep and strength first, and the weight comes back."),{n:fmtN(c.to),k:fmtN(Math.round(fl/10)*10)}),[{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"targets"}}]);
+    if(fl&&c.to<Math.floor(fl/10)*10&&whyNoCut(who()))return say(holdSay(fl),holdActs());
+    if(fl&&c.to<Math.floor(fl/10)*10)return say(fill(t("I won't set {n}: the least I set for you is {k} kcal a day. Below that you lose muscle, sleep and strength first, and the weight comes back."),{n:fmtN(c.to),k:fmtN(Math.round(fl/10)*10)}),[{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"targets"}}]);
     if(c.to>6000)return say(t("That is more than anyone needs in a day. Check the number and tell me again."));
     if(c.to===kn)return say(fill(t("Your target is already {n} kcal."),{n:fmtN(kn)}));
     c={cmd:c.cmd,kcal:c.to-kn};}
   if(c.cmd==="plan.calories"){
     if(!c.kcal)return say(t("By how much? Say it like “raise my calories by 200”."),[{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"targets"}}]);
     var k0=num((S.goals||{}).kcal);
+    /* A step down stops at the same least as a number said outright. */
+    if(c.kcal<0){var f2=0;try{f2=leastKcal()||kcalFloor();}catch(e){}
+      if(f2&&k0+c.kcal<Math.floor(f2/10)*10)return say(whyNoCut(who())?holdSay(f2):fill(t("I won't set {n}: the least I set for you is {k} kcal a day. Below that you lose muscle, sleep and strength first, and the weight comes back."),{n:fmtN(k0+c.kcal),k:fmtN(Math.round(f2/10)*10)}),holdActs());}
     return confirm("plan.calories",{kcal:c.kcal},{lead:fill(t(c.kcal>0?"Raise your calorie target by {n} kcal?":"Lower your calorie target by {n} kcal?"),{n:fmtN(Math.abs(c.kcal))}),
       item:fmtN(k0)+ARROW()+fmtN(k0+c.kcal)+" "+t("kcal"),detail:t("Carbs move with it; protein and fat stay."),cta:t("Change it"),
       done:t("Target changed; carbs moved with it."),undone:t("Undone. Your targets are as they were.")});}
   if(c.cmd==="plan.goal"){
     if(!c.goal)return say(t("To which goal? Lose fat, build muscle, get stronger, endurance, athletic performance or mobility."));
+    if(goalOf(c.goal).kcal<0&&whyNoCut(who()))return say(holdSay(0),holdActs());
     if(S.profile.goal===c.goal)return say(fill(t("Your goal is already {g}."),{g:t(GOALNAME[c.goal])}));
     /* What changes, in numbers, and what stays (docs/COACH-AGENT.md 2.4): the targets the
        new goal gives, worked out as the change itself will (handlers/coach.js chatgoal),
@@ -952,6 +957,9 @@ function planCommand(c){
       detail:gd,cta:t("Change it"),
       done:fill(t("Goal changed to {g}, with its targets."),{g:t(GOALNAME[c.goal])}),undone:t("Undone. Your goal and targets are as they were.")});}
   return null;}
+/* No cut for this person now (js/data/goals.js whyNoCut): the reason, and the least that holds them. */
+function holdSay(k){var w=whyNoCut(who());return t(WHOCUT[w])+" "+t(holdFood(w))+(k?" "+fill(t("That is about {k} kcal a day."),{k:fmtN(Math.round(k/10)*10)}):"");}
+function holdActs(){return [{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"targets"}}];}
 /* A planned meal's item swapped for one of the foods offered (js/ui/views/chat.js
    aSwap): a pick, then a confirmation, then the plan changes, with Undo. */
 function swapPick(meal,idx,it,name,opts){

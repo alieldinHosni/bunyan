@@ -393,6 +393,7 @@ function register(){
   key("genagain",gen(function(d){d.seed=(d.seed||1)+1;d.skip={};d.list=null;}));
   key("genswap",gen(function(d,D){d.skip=d.skip||{};if(!d.list)d.list=genNow().plan.map(function(x){return x.name;});
     d.list=genNow(D.genswap).plan.map(function(x){return x.name;});}));
+  key("genopts",gen(function(d){d.opts=!d.opts;}));
   key("genkit",gen(function(d){d.kit=!d.kit;}));
   /* A kind of kit on or off for this workout only; the profile's equipment is left alone. */
   key("gengear",gen(function(d,D){var g=(kitNow(d)||[]).slice();if(!g.length)g=EQUIP.slice();

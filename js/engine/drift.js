@@ -23,7 +23,7 @@ import {S, split} from "../state.js";
 import {fmtN, num, pretty, today} from "../util.js";
 import {rangeFor, JUDGED, weeklySets} from "./volume.js";
 import {ceilingFor, statusOf} from "../coach/landmarks.js";
-import {kcalFloor, lastWeight, proteinTarget, tdee} from "./formulas.js";
+import {kcalFloor, lastWeight, proteinTarget, tdee, who} from "./formulas.js";
 
 function copyDays(prog){return JSON.parse(JSON.stringify((prog&&prog.days)||[]));}
 /* The coach's copy of what it built, or of what it has just changed. */
@@ -73,7 +73,7 @@ function foodDrift(){
   if(Math.abs(k1-k0)>=50)lines.push(fill(t("Calories: {a} → {b} kcal a day"),{a:k0,b:k1}));
   if(Math.abs(p1-p0)>=10)lines.push(fill(t("Protein: {a} → {b} g a day"),{a:p0,b:p1}));
   if(!lines.length)return null;
-  var goal=(S.profile||{}).goal,G=goalOf(eatGoalOf(S.profile)),td=tdee(),fl=kcalFloor(),w=lastWeight()||num((S.profile||{}).weight);
+  var goal=(S.profile||{}).goal,G=goalOf(eatGoalOf(who())),td=tdee(),fl=kcalFloor(),w=lastWeight()||num((S.profile||{}).weight);
   if(td){
     if(G.kcal<0&&k1>=td-100)hurt.push(fill(t("At {k} kcal you eat about what you burn ({m}): your weight will hold, not fall."),{k:k1,m:Math.round(td/10)*10}));
     else if(G.kcal>0&&k1<=td+100)hurt.push(fill(t("At {k} kcal there is no surplus over what you burn ({m}) to build on."),{k:k1,m:Math.round(td/10)*10}));
