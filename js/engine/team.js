@@ -1,4 +1,4 @@
-/* Bunyan — someone who helps you, and the people you help (4.80)
+/* Bunyan — someone who helps you, and the people you help (4.81)
    Owner, 27 Dec: "an option to share my account with a coach ... track progress, see what's
    happening ... also be able to amend and adjust goals, plans or anything if needed", free.
 

@@ -1,4 +1,4 @@
-/* Bunyan — the pages of someone who helps you, and of the people you help (4.80)
+/* Bunyan — the pages of someone who helps you, and of the people you help (4.81)
    The rules and the messages are js/engine/team.js. V.team says which page: {p}
      mine     who can see my progress, sending an update, stopping
      people   the people I help
