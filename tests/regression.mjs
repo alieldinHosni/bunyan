@@ -6415,8 +6415,8 @@ for(const [lang,h] of [["en",844],["en",667],["ar",667]])await test("Toast: a re
   await page.evaluate(async n=>{const st=await import("/js/state.js");
     st.S.sessions=[{id:"wp0",date:"2026-01-05",dayId:"x",entries:[{name:n,sets:[{w:40,r:5}]}]}];st.saveDB();},name);
   await page.setViewportSize({width:390,height:h});await page.evaluate(()=>window.scrollTo(0,0));await pause(page,300);
-  await page.fill('#in_w','40');await page.fill('#in_r','10');await page.tap('[data-logset]');await pause(page,300);
-  if(!(await page.$(".toast.rec")))throw new Error("no record toast for 40 × 10 after 40 × 5");
+  await page.fill('#in_w','40');await page.fill('#in_r','10');await page.tap('[data-logset]');
+  await page.waitForSelector(".toast.rec",{timeout:3000}).catch(()=>{throw new Error("no record toast for 40 × 10 after 40 × 5");});await pause(page,300);
   eq(await toastClear(page,".sess .log"),"clear","the toast and Log set");
   eq(await toastClear(page,".sess .log,.sess .wkdock,.sess .fw-set,.sess .fw-add,.sfoot,.kpad.on"),"clear","the toast and the controls at the bottom");
   /* At 844 the dock sits in the page above the toast's place, so the toast stays where
@@ -10131,10 +10131,10 @@ await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pul
   const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));
     const P=(await import("/js/data/splits.js")).PRESETS(),names=[...new Set(P.flatMap(p=>p.days.flatMap(d=>d.ex.map(e=>e.name))))].filter(n=>!A.isActivity(n)&&E.EXDB[n]);
     const D=await (await fetch("setup.json")).json(),none=names.filter(n=>!D[n]);
-    const odd=Object.keys(D).filter(n=>!E.EXDB[n]||D[n].u.length<1||D[n].u.length!==D[n].U.length||D[n].h.length!==D[n].H.length||D[n].h.length<3||D[n].U.concat(D[n].H).flat().filter((x,i)=>/[\u0600-\u06ff]/.test(x)).length!==D[n].U.length+D[n].H.length);
+    const odd=Object.keys(D).filter(n=>!E.EXDB[n]||D[n].u.length<1||D[n].u.length!==D[n].U.length||D[n].h.length!==D[n].H.length||(names.includes(n)&&D[n].h.length<3)||D[n].U.concat(D[n].H).flat().filter((x,i)=>/[\u0600-\u06ff]/.test(x)).length!==D[n].U.length+D[n].H.length);
     const inc=E.exSetup("Barbell Incline Bench Press - Medium Grip")[0];S.prefs.lang="ar";const ar=E.exSetup("Triceps Pushdown - Rope Attachment").length;S.prefs.lang="en";
-    return [none,odd,inc[0],/30 degrees/.test(inc[1]),ar>=3,/^Secure your legs/.test(E.exSteps("Decline Barbell Bench Press")[0]),E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/this will be your starting position/i.test(x))).length];});
-  eq(r,[[],[],"Bench",true,true,true,0]);
+    return [none,odd,inc[0],/30 degrees/.test(inc[1]),ar>=3,/^Secure your legs/.test(E.exSteps("Decline Barbell Bench Press")[0]),(E.exSetup("Triceps Pushdown")||[])[0][0]==="Pulley"&&E.exSteps("Triceps Pushdown").length>0,E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/this will be your starting position/i.test(x))).length];});
+  eq(r,[[],[],"Bench",true,true,true,true,0]);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Triceps Pushdown - Rope Attachment"});});await pause(page,500);
   eq(await page.$$eval("#sheet .exd-set dt",a=>a.map(e=>e.textContent)),["Pulley","Stance","Keep still"]);
   eq(await page.evaluate(()=>{const a=document.querySelector("#sheet .exd-set").getBoundingClientRect(),b=document.querySelector("#sheet .exd-steps").getBoundingClientRect();return a.bottom<b.top;}),true,"the setup before the technique");

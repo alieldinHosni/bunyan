@@ -1,0 +1,359 @@
+# Triceps Pushdown; Triceps Pushdown - V-Bar Attachment
+Pulley: At the top, with a straight bar or a V-bar. = في الأعلى مع بار مستقيم أو V.
+Stance: One step back, body leaning slightly forward. = خطوة للخلف مع ميل خفيف للأمام.
+Grip: Palms down, shoulder-width or a little closer. = الكفان للأسفل، بعرض الكتفين أو أضيق قليلًا.
+Keep still: Elbows fixed at your ribs. Only your forearms move. = المرفقان ثابتان عند الأضلاع، والساعدان فقط يتحركان.
+# Reverse Grip Triceps Pushdown
+Pulley: At the top, with a straight bar. = في الأعلى مع بار مستقيم.
+Grip: Palms up, shoulder-width. Use a light weight. = الكفان لأعلى بعرض الكتفين، وبوزن خفيف.
+Keep still: Elbows fixed at your ribs. Only your forearms move. = المرفقان ثابتان عند الأضلاع، والساعدان فقط يتحركان.
+# Cable One Arm Tricep Extension
+Pulley: At the top, with one handle. = في الأعلى بمقبض واحد.
+Stance: Facing the machine, one small step away. = وجهك نحو الجهاز، على بُعد خطوة صغيرة.
+Keep still: Elbow fixed at your ribs. Only your forearm moves. = المرفق ثابت عند الأضلاع، والساعد فقط يتحرك.
+# Triceps Overhead Extension with Rope
+Pulley: At the bottom, with a rope. = في الأسفل مع حبل.
+Keep still: Elbows beside your head. Only your forearms move. = المرفقان بجانب الرأس، والساعدان فقط يتحركان.
+# Low Cable Triceps Extension
+Pulley: At the bottom, with a rope. = في الأسفل مع حبل.
+Body: Lie on your back, head towards the pulley. = استلقِ على ظهرك ورأسك نحو البكرة.
+Keep still: Upper arms point to the ceiling. Only your forearms move. = أعلى الذراعين يشير إلى السقف، والساعدان فقط يتحركان.
+# Standing Low-Pulley One-Arm Triceps Extension
+Pulley: At the bottom, with one handle. = في الأسفل بمقبض واحد.
+Keep still: Upper arm beside your head, elbow pointing up. = أعلى الذراع بجانب الرأس والمرفق يشير لأعلى.
+# Cable Lying Triceps Extension
+Pulley: At the bottom, behind your head, with a straight bar. = في الأسفل خلف رأسك مع بار مستقيم.
+Keep still: Upper arms do not move, elbows in. = أعلى الذراعين ثابت والمرفقان للداخل.
+# Cable Incline Triceps Extension
+Pulley: At the top, behind your head, with a straight bar. = في الأعلى خلف رأسك مع بار مستقيم.
+Bench: Inclined, facing away from the machine. = مائل وظهرك نحو الجهاز.
+Keep still: Upper arms do not move, elbows in. = أعلى الذراعين ثابت والمرفقان للداخل.
+# Machine Triceps Extension
+Seat: Height set so your upper arms lie flat on the pad. = ارتفاع يجعل أعلى ذراعيك مسطحًا على المسند.
+Pads: Elbows in line with the machine's pivot. = المرفقان بمحاذاة محور الجهاز.
+Keep still: Elbows stay on the pad. = يبقى المرفقان على المسند.
+# Dip Machine; Machine Triceps Dip
+Seat: Handles beside your lower ribs, elbows at about 90 degrees. = المقابض بجانب أسفل الأضلاع والمرفقان بزاوية 90 درجة تقريبًا.
+Body: Back on the pad, belt or thigh pads closed if there are any. = الظهر على المسند، مع إغلاق الحزام أو وسائد الفخذ إن وُجدت.
+Keep still: Shoulders down, elbows close to your body. = الكتفان للأسفل والمرفقان قريبان من الجسم.
+# Cable Hammer Curls - Rope Attachment
+Pulley: At the bottom, with a rope. = في الأسفل مع حبل.
+Grip: Palms facing each other. = الكفان متقابلتان.
+Keep still: Elbows fixed at your sides. = المرفقان ثابتان على الجانبين.
+# Standing One-Arm Cable Curl
+Pulley: At the bottom, with one handle. = في الأسفل بمقبض واحد.
+Grip: Palm up. = الكف لأعلى.
+Keep still: Elbow fixed at your side. = المرفق ثابت على جانبك.
+# Reverse Cable Curl
+Pulley: At the bottom, with a straight bar. = في الأسفل مع بار مستقيم.
+Grip: Palms down, shoulder-width. = الكفان للأسفل بعرض الكتفين.
+Keep still: Elbows fixed at your sides, wrists straight. = المرفقان ثابتان على الجانبين والمعصمان مستقيمان.
+# Bayesian Cable Curl
+Pulley: At the bottom, with one handle. Turn your back to it. = في الأسفل بمقبض واحد، وأدر ظهرك لها.
+Stance: One step forward, so your arm starts behind your body. = خطوة للأمام لتبدأ ذراعك خلف جسمك.
+Keep still: Upper arm stays slightly behind you. = أعلى الذراع يبقى خلفك قليلًا.
+# High Cable Curls; Overhead Cable Curl
+Pulley: Both at shoulder height or a little higher, one handle each. = البكرتان بارتفاع الكتف أو أعلى قليلًا، بمقبض لكل يد.
+Stance: In the middle, arms out to the sides. = في المنتصف والذراعان للجانبين.
+Keep still: Upper arms level with the floor. = أعلى الذراعين موازٍ للأرض.
+# Cable Preacher Curl
+Pulley: At the bottom, in front of a preacher bench. = في الأسفل أمام مقعد الارتكاز.
+Seat: Height set so your armpits rest on the top edge of the pad. = ارتفاع يجعل إبطيك على الحافة العليا للمسند.
+Keep still: Upper arms flat on the pad. = أعلى الذراعين ملتصق بالمسند.
+# Machine Bicep Curl; Machine Preacher Curls
+Seat: Height set so your upper arms lie flat on the pad. = ارتفاع يجعل أعلى ذراعيك مسطحًا على المسند.
+Pads: Elbows in line with the machine's pivot. = المرفقان بمحاذاة محور الجهاز.
+Keep still: Upper arms stay on the pad. = يبقى أعلى الذراعين على المسند.
+# One Arm Dumbbell Preacher Curl; Two-Arm Dumbbell Preacher Curl; Preacher Hammer Dumbbell Curl; Zottman Preacher Curl; Reverse Barbell Preacher Curls
+Seat: Height set so your armpits rest on the top edge of the pad. = ارتفاع يجعل إبطيك على الحافة العليا للمسند.
+Keep still: Upper arms flat on the pad all the way. = أعلى الذراعين ملتصق بالمسند طوال الحركة.
+# Incline Dumbbell Curl; Alternate Incline Dumbbell Curl; Incline Hammer Curls; Incline Inner Biceps Curl; Flexor Incline Dumbbell Curls
+Bench: 45 to 60 degrees, back and head on the pad. = من 45 إلى 60 درجة والظهر والرأس على المسند.
+Feet: Flat on the floor. = مسطحتان على الأرض.
+Keep still: Arms hang straight down. Elbows do not swing forward. = الذراعان متدليتان عموديًا ولا يتأرجح المرفقان للأمام.
+# Dumbbell Prone Incline Curl; Dumbbell Spider Curl
+Bench: About 45 degrees, chest down on the pad. = نحو 45 درجة والصدر على المسند.
+Keep still: Upper arms hang straight down. = أعلى الذراعين متدلٍّ عموديًا.
+# Spider Curl
+Bench: Preacher bench, chest and stomach against its front side. = مقعد الارتكاز، والصدر والبطن على جهته الأمامية.
+Keep still: Upper arms stay on the inner side of the pad. = يبقى أعلى الذراعين على الجهة الداخلية للمسند.
+# Concentration Curls
+Seat: On a flat bench, legs apart. = على مقعد مستوٍ والساقان متباعدتان.
+Elbows: Against the inside of your thigh. = على باطن الفخذ.
+Keep still: Upper arm does not move. = أعلى الذراع لا يتحرك.
+# Seated Dumbbell Curl; Seated Dumbbell Inner Biceps Curl
+Bench: Flat. Sit on the end with your back straight. = مستوٍ، واجلس على طرفه والظهر مستقيم.
+Keep still: Elbows fixed at your sides. = المرفقان ثابتان على الجانبين.
+# Dumbbell Bicep Curl; Dumbbell Alternate Bicep Curl; Alternate Hammer Curl; Zottman Curl; Standing Dumbbell Reverse Curl; Close-Grip EZ Bar Curl; Close-Grip Standing Barbell Curl; Wide-Grip Standing Barbell Curl; Reverse Barbell Curl
+Stance: Stand tall, feet hip-width. = قف مستقيمًا والقدمان بعرض الورك.
+Keep still: Elbows fixed at your sides. No swinging. = المرفقان ثابتان على الجانبين دون تأرجح.
+# Cable Crossover
+Pulley: Both at the top, one handle each. = البكرتان في الأعلى بمقبض لكل يد.
+Stance: One step in front of the pulleys, one foot forward, leaning slightly. = خطوة أمام البكرتين، قدم للأمام مع ميل خفيف.
+Keep still: Elbows slightly bent, at the same angle all the way. = المرفقان مثنيان قليلًا بالزاوية نفسها طوال الحركة.
+# Low Cable Crossover
+Pulley: Both at the bottom, one handle each. = البكرتان في الأسفل بمقبض لكل يد.
+Stance: One step in front of the pulleys, one foot forward. = خطوة أمام البكرتين وقدم للأمام.
+Keep still: Elbows slightly bent. Hands rise to upper-chest height. = المرفقان مثنيان قليلًا، وترتفع اليدان إلى أعلى الصدر.
+# Cable Chest Press; Standing Cable Chest Press
+Pulley: At chest height, one handle each. = بارتفاع الصدر بمقبض لكل يد.
+Keep still: Ribs down, shoulder blades back. = الأضلاع للأسفل ولوحا الكتف للخلف.
+# Flat Bench Cable Flyes
+Pulley: Both at the bottom, one handle each. = البكرتان في الأسفل بمقبض لكل يد.
+Bench: Flat, in the middle, chest in line with the pulleys. = مستوٍ في المنتصف والصدر بمحاذاة البكرتين.
+Keep still: Elbows slightly bent, at the same angle all the way. = المرفقان مثنيان قليلًا بالزاوية نفسها طوال الحركة.
+# Incline Cable Flye; Incline Cable Chest Press
+Pulley: Both low, one handle each. = البكرتان منخفضتان بمقبض لكل يد.
+Bench: 30 to 45 degrees, in the middle. = من 30 إلى 45 درجة في المنتصف.
+Feet: Flat on the floor, shoulder blades pulled back. = مسطحتان على الأرض ولوحا الكتف للخلف.
+# Pec Deck Fly
+Seat: Height set so your upper arms are level with your shoulders. = ارتفاع يجعل أعلى ذراعيك بمستوى كتفيك.
+Body: Back on the pad, feet flat. = الظهر على المسند والقدمان مسطحتان.
+Keep still: Elbows stay at the same angle. = يبقى المرفقان بالزاوية نفسها.
+# Reverse Machine Flyes
+Seat: Handles level with your shoulders, chest on the pad. = المقابض بمستوى الكتفين والصدر على المسند.
+Keep still: Elbows slightly bent, shoulders down. = المرفقان مثنيان قليلًا والكتفان للأسفل.
+# Leverage Chest Press
+Seat: Handles level with the middle of your chest. = المقابض بمستوى منتصف الصدر.
+Body: Back on the pad, shoulder blades pulled back, feet flat. = الظهر على المسند ولوحا الكتف للخلف والقدمان مسطحتان.
+# Incline Machine Chest Press; Leverage Incline Chest Press
+Seat: Handles level with your upper chest. = المقابض بمستوى أعلى الصدر.
+Body: Back on the pad, shoulder blades pulled back, feet flat. = الظهر على المسند ولوحا الكتف للخلف والقدمان مسطحتان.
+# Leverage Decline Chest Press
+Seat: Handles level with your lower chest. = المقابض بمستوى أسفل الصدر.
+Body: Back on the pad, shoulder blades pulled back, feet flat. = الظهر على المسند ولوحا الكتف للخلف والقدمان مسطحتان.
+# Smith Machine Bench Press
+Bench: Flat, bar in line with the middle of your chest. = مستوٍ والبار بمحاذاة منتصف الصدر.
+Machine: Set the safety stops at chest height: the bar can touch your chest but not press on it. = اضبط حواجز الأمان بمستوى الصدر، ليلامس البار صدرك دون أن يضغط عليه.
+Grip: Wider than your shoulders, forearms upright at the bottom. = أوسع من الكتفين، والساعدان عموديان في الأسفل.
+# Smith Machine Incline Bench Press
+Bench: About 30 degrees, bar in line with your upper chest. = نحو 30 درجة والبار بمحاذاة أعلى الصدر.
+Machine: Set the safety stops at chest height: the bar can touch your chest but not press on it. = اضبط حواجز الأمان بمستوى الصدر، ليلامس البار صدرك دون أن يضغط عليه.
+Grip: Wider than your shoulders, forearms upright at the bottom. = أوسع من الكتفين، والساعدان عموديان في الأسفل.
+# Decline Smith Press; Smith Machine Decline Press
+Bench: 15 to 30 degrees down, bar in line with your lower chest. = مائل للأسفل من 15 إلى 30 درجة والبار بمحاذاة أسفل الصدر.
+Machine: Set the safety stops at chest height: the bar can touch your chest but not press on it. = اضبط حواجز الأمان بمستوى الصدر، ليلامس البار صدرك دون أن يضغط عليه.
+Feet: Locked under the rollers. = مثبتتان تحت الأسطوانات.
+# Smith Machine Close-Grip Bench Press
+Bench: Flat, bar in line with the middle of your chest. = مستوٍ والبار بمحاذاة منتصف الصدر.
+Machine: Set the safety stops at chest height: the bar can touch your chest but not press on it. = اضبط حواجز الأمان بمستوى الصدر، ليلامس البار صدرك دون أن يضغط عليه.
+Grip: Shoulder-width, not closer. = بعرض الكتفين وليس أضيق.
+# Decline Barbell Bench Press; Wide-Grip Decline Barbell Bench Press
+Bench: 15 to 30 degrees down, legs locked in. = مائل للأسفل من 15 إلى 30 درجة والساقان مثبتتان.
+Rack: Have someone hand you the bar and stay with you. = اطلب من شخص أن يناولك البار ويبقى معك.
+Bar: Comes down to your lower chest. = ينزل إلى أسفل الصدر.
+# Wide-Grip Barbell Bench Press
+Bench: Flat, your eyes under the bar. = مستوٍ وعيناك تحت البار.
+Grip: About one hand-width outside your shoulders on each side, no wider. = خارج الكتفين بعرض كف تقريبًا من كل جهة، وليس أوسع.
+Feet: Flat on the floor, shoulder blades pulled back and down. = مسطحتان على الأرض، ولوحا الكتف للخلف وللأسفل.
+# Decline Dumbbell Bench Press; Decline Dumbbell Flyes
+Bench: 15 to 30 degrees down, legs locked in. = مائل للأسفل من 15 إلى 30 درجة والساقان مثبتتان.
+Grip: Have someone hand you the dumbbells if they are heavy. = اطلب من شخص أن يناولك الدمبلز إن كانت ثقيلة.
+# Dumbbell Bench Press with Neutral Grip; One Arm Dumbbell Bench Press
+Bench: Flat. = مستوٍ.
+Feet: Flat on the floor, shoulder blades pulled back and down. = مسطحتان على الأرض، ولوحا الكتف للخلف وللأسفل.
+Keep still: Wrists straight above your elbows. = المعصمان فوق المرفقين مباشرة.
+# Close-Grip Dumbbell Press
+Bench: Flat. Lie across it with only your shoulders on it. = مستوٍ، واستلقِ بعرضه والكتفان فقط عليه.
+Feet: Flat on the floor, knees bent. = مسطحتان على الأرض والركبتان مثنيتان.
+Grip: One dumbbell in both hands, palms under its top plate. = دمبل واحد باليدين، والكفان تحت قرصه العلوي.
+# Hammer Grip Incline DB Bench Press; Incline Dumbbell Bench With Palms Facing In
+Bench: About 30 degrees. = نحو 30 درجة.
+Grip: Palms facing each other, wrists above your elbows. = الكفان متقابلتان والمعصمان فوق المرفقين.
+Feet: Flat on the floor, shoulder blades pulled back. = مسطحتان على الأرض ولوحا الكتف للخلف.
+# Dumbbell Flyes; One-Arm Flat Bench Dumbbell Flye
+Bench: Flat, feet on the floor. = مستوٍ والقدمان على الأرض.
+Grip: Lighter than for a press, palms facing in. = أخف من وزن الضغط والكفان للداخل.
+Keep still: Elbows slightly bent, at the same angle all the way. = المرفقان مثنيان قليلًا بالزاوية نفسها طوال الحركة.
+# Incline Dumbbell Flyes; Incline Dumbbell Flyes - With A Twist
+Bench: About 30 degrees, feet on the floor. = نحو 30 درجة والقدمان على الأرض.
+Grip: Lighter than for a press. = أخف من وزن الضغط.
+Keep still: Elbows slightly bent, at the same angle all the way. = المرفقان مثنيان قليلًا بالزاوية نفسها طوال الحركة.
+# Dumbbell Shoulder Press; Arnold Dumbbell Press; Seated Barbell Military Press; Barbell Shoulder Press; Seated Triceps Press
+Bench: 75 to 90 degrees, lower back on the pad. = من 75 إلى 90 درجة وأسفل الظهر على المسند.
+Feet: Flat on the floor. = مسطحتان على الأرض.
+# Leverage Shoulder Press
+Seat: Handles or bar start level with your shoulders. = تبدأ المقابض أو البار بمستوى الكتفين.
+Body: Back on the pad, feet flat. = الظهر على المسند والقدمان مسطحتان.
+Keep still: Forearms upright, lower back not arched. = الساعدان عموديان دون تقويس أسفل الظهر.
+# Smith Machine Overhead Shoulder Press
+Bench: Upright, bar just in front of your face. = عمودي والبار أمام وجهك مباشرة.
+Bar: Set it where your arms reach it almost straight. = اضبطه بارتفاع تصل إليه وذراعاك شبه ممدودتين.
+Machine: Set the safety stops at chin height. = اضبط حواجز الأمان بمستوى الذقن.
+# Seated Cable Shoulder Press; Cable Shoulder Press; Alternating Cable Shoulder Press
+Pulley: Low, one handle each, hands starting at shoulder height. = منخفضة بمقبض لكل يد، والبداية بمستوى الكتفين.
+Keep still: Ribs down, no leaning back. = الأضلاع للأسفل دون ميل للخلف.
+# Machine Lateral Raise
+Seat: Shoulders in line with the machine's pivots. = الكتفان بمحاذاة محوري الجهاز.
+Pads: Against the outside of your arms, just above the elbows. = على خارج الذراعين فوق المرفقين مباشرة.
+Keep still: Shoulders down, away from your ears. = الكتفان للأسفل بعيدًا عن الأذنين.
+# Seated Side Lateral Raise
+Bench: Flat, or upright with your back on the pad. = مستوٍ، أو عمودي والظهر على المسند.
+Keep still: Elbows slightly bent. No swinging. = المرفقان مثنيان قليلًا دون تأرجح.
+# Seated Bent-Over Rear Delt Raise
+Bench: Sit on the end of a flat bench, chest towards your thighs. = اجلس على طرف مقعد مستوٍ والصدر نحو الفخذين.
+Keep still: Back flat, elbows slightly bent. = الظهر مستقيم والمرفقان مثنيان قليلًا.
+# Cable Rear Delt Fly
+Pulley: Both a little above your head, without handles or with one each. = البكرتان أعلى من الرأس قليلًا، دون مقابض أو بمقبض لكل يد.
+Grip: Cross them: left cable in the right hand, right cable in the left. = بالتقاطع: الكيبل الأيسر باليد اليمنى والأيمن باليسرى.
+Keep still: Elbows almost straight, shoulders down. = المرفقان شبه مستقيمين والكتفان للأسفل.
+# Cable Internal Rotation; External Rotation with Cable
+Pulley: At elbow height, one handle, light weight. = بارتفاع المرفق بمقبض واحد ووزن خفيف.
+Stance: Side-on to the machine. = جانبك نحو الجهاز.
+Keep still: Elbow at 90 degrees, held against your side. = المرفق بزاوية 90 درجة وملتصق بجانبك.
+# Standing Low-Pulley Deltoid Raise
+Pulley: At the bottom, one handle. = في الأسفل بمقبض واحد.
+Stance: Side-on to the machine, handle in the hand furthest from it. = جانبك نحو الجهاز والمقبض في اليد الأبعد عنه.
+Keep still: Elbow slightly bent, body upright. = المرفق مثني قليلًا والجذع معتدل.
+# Upright Cable Row
+Pulley: At the bottom, with a straight bar. = في الأسفل مع بار مستقيم.
+Grip: Shoulder-width. Too narrow strains the shoulders. = بعرض الكتفين، فالقبضة الضيقة تجهد الكتفين.
+Keep still: Body upright. Stop when your elbows reach shoulder height, even if the bar is below your chin. = الجذع معتدل. توقف عندما يصل المرفقان إلى مستوى الكتفين، حتى لو كان البار أسفل الذقن.
+# Close-Grip Front Lat Pulldown; Underhand Cable Pulldowns
+Pads: Tight on your thighs, feet flat. = محكمة على الفخذين والقدمان مسطحتان.
+Pulley: At the top. = في الأعلى.
+Keep still: Body leaning back slightly, up to 30 degrees. No rocking. = الجذع مائل قليلًا للخلف حتى 30 درجة دون تأرجح.
+# Full Range-Of-Motion Lat Pulldown
+Pulley: Both at the top, one handle each. = البكرتان في الأعلى بمقبض لكل يد.
+Grip: Cross them: left cable in the right hand, right cable in the left. = بالتقاطع: الكيبل الأيسر باليد اليمنى والأيمن باليسرى.
+Keep still: Chest up, no rocking. = الصدر مرفوع دون تأرجح.
+# Wide-Grip Pulldown Behind The Neck
+Pads: Tight on your thighs, feet flat. = محكمة على الفخذين والقدمان مسطحتان.
+Pulley: At the top. = في الأعلى.
+Keep still: Body leaning slightly forward. Use a light weight and stop if your shoulders hurt. = الجذع مائل قليلًا للأمام. استخدم وزنًا خفيفًا وتوقف إن آلمك الكتفان.
+# One Arm Lat Pulldown
+Pulley: At the top, with one handle. = في الأعلى بمقبض واحد.
+Pads: Tight on your thighs. = محكمة على الفخذين.
+Keep still: Body upright, no twisting. = الجذع معتدل دون لف.
+# Rope Straight-Arm Pulldown
+Pulley: At the top, with a rope. = في الأعلى مع حبل.
+Stance: One step back, hips slightly back, body leaning forward. = خطوة للخلف مع دفع الورك قليلًا للخلف وميل الجذع للأمام.
+Keep still: Elbows almost straight, at the same angle all the way. = المرفقان شبه مستقيمين بالزاوية نفسها طوال الحركة.
+# Seated One-arm Cable Pulley Rows
+Pulley: Low, with one handle. = منخفضة بمقبض واحد.
+Feet: On the foot plate, knees slightly bent. = على المنصة والركبتان مثنيتان قليلًا.
+Keep still: Body upright, no twisting. = الجذع معتدل دون لف.
+# Kneeling High Pulley Row; Kneeling Single-Arm High Pulley Row
+Pulley: High, above your head when you kneel. = عالية فوق رأسك وأنت على ركبتيك.
+Body: Kneel facing the machine, far enough for straight arms. = على ركبتيك أمام الجهاز، بمسافة تسمح بامتداد الذراعين.
+Keep still: Back flat. = الظهر مستقيم.
+# Leverage Iso Row
+Seat: Chest on the pad, arms straight when you hold the handles. = الصدر على المسند والذراعان مستقيمتان عند إمساك المقابض.
+Keep still: Chest stays on the pad. = يبقى الصدر على المسند.
+# Leverage High Row
+Seat: Height set so you can just reach the handles above you. = ارتفاع يجعلك تصل بالكاد إلى المقابض فوقك.
+Pads: Tight on your thighs. = محكمة على الفخذين.
+Keep still: Body does not rock. = الجذع لا يتأرجح.
+# Assisted Pull-Up Machine
+Machine: More weight on the stack means more help. = وزن أكبر على الجهاز يعني مساعدة أكبر.
+Pads: Knees on the pad, one at a time. = الركبتان على الوسادة واحدة تلو الأخرى.
+Grip: A little wider than your shoulders. = أوسع قليلًا من الكتفين.
+# Smith Machine Bent Over Row
+Bar: Start just below your knees. = يبدأ أسفل الركبتين بقليل.
+Body: Lean forward to about 45 degrees or lower, back flat. = مِل للأمام نحو 45 درجة أو أكثر والظهر مستقيم.
+Grip: Just outside your knees. = خارج الركبتين مباشرة.
+# Dumbbell Incline Row; Incline Bench Pull
+Bench: 30 to 45 degrees, chest on the pad. = من 30 إلى 45 درجة والصدر على المسند.
+Keep still: Chest stays on the pad. = يبقى الصدر على المسند.
+# Hyperextensions (Back Extensions)
+Pads: Top edge just below your hip bones, so you can bend at the hips. = الحافة العليا أسفل عظمتي الورك بقليل لتتمكن من الانحناء من الورك.
+Feet: Locked under the rollers. = مثبتتان تحت الأسطوانات.
+Keep still: Back straight. Stop when your body is one line. = الظهر مستقيم، وتوقف عندما يصبح الجسم خطًا واحدًا.
+# Weighted Ball Hyperextension
+Body: Stomach on the ball, balls of the feet on the floor. = البطن على الكرة ومقدمة القدمين على الأرض.
+Keep still: Back straight. Stop when your body is one line. = الظهر مستقيم، وتوقف عندما يصبح الجسم خطًا واحدًا.
+# Smith Machine Squat
+Bar: On your upper back, at mid-chest height to start. = على أعلى الظهر، ويبدأ بارتفاع منتصف الصدر.
+Feet: Shoulder-width, a little in front of the bar. = بعرض الكتفين وأمام البار قليلًا.
+Machine: Set the safety stops just below your lowest point. = اضبط حواجز الأمان أسفل أدنى نقطة تصل إليها بقليل.
+# Smith Single-Leg Split Squat
+Bar: On your upper back. = على أعلى الظهر.
+Stance: Front foot forward, top of the back foot on a bench behind you. = قدم للأمام، وظهر القدم الخلفية على مقعد خلفك.
+Machine: Set the safety stops just below your lowest point. = اضبط حواجز الأمان أسفل أدنى نقطة تصل إليها بقليل.
+# Smith Machine Hip Thrust
+Bench: About knee height and fixed. Its edge just under your shoulder blades. = بارتفاع الركبة وثابت، وحافته أسفل لوحي الكتف مباشرة.
+Bar: Across your hips, with a pad. = على الورك مع وسادة.
+Feet: Hip-width, shins upright at the top. = بعرض الورك، والساقان عموديتان في الأعلى.
+# Pendulum Squat; Narrow Stance Hack Squats
+Pads: Shoulders under the pads, whole back on the backrest. = الكتفان تحت الوسائد والظهر كله على المسند.
+Machine: Release the safety handles once you are standing. = حرر مقابض الأمان بعد الوقوف.
+Keep still: Heels stay down, back stays on the pad. = يبقى الكعبان على المنصة والظهر على المسند.
+# Belt Squat
+Machine: Belt around your hips, release the safety once you are standing. = الحزام حول الورك، وحرر الأمان بعد الوقوف.
+Feet: Shoulder-width, toes slightly out. = بعرض الكتفين والأصابع للخارج قليلًا.
+# Narrow Stance Leg Press
+Seat: Back angle set so your lower back stays flat on the pad. = زاوية المسند تُبقي أسفل ظهرك ملتصقًا به.
+Feet: Hip-width or closer, in the middle of the plate. = بعرض الورك أو أضيق في منتصف المنصة.
+Machine: Release the safety handles only when your legs hold the weight. = حرر مقابض الأمان فقط بعد أن تحمل ساقاك الوزن.
+# Single-Leg Leg Extension
+Seat: Back pad set so your knee lines up with the machine's pivot. = اضبط المسند لتحاذي ركبتك محور الجهاز.
+Pads: Roller on your lower shin, just above the ankle. = الأسطوانة على أسفل الساق من الأمام، فوق الكاحل مباشرة.
+# Standing Leg Curl
+Pads: Roller just above your heel, thigh against the pad. = الأسطوانة فوق الكعب مباشرة والفخذ على المسند.
+Keep still: Knee in line with the pivot, hips not moving. = الركبة بمحاذاة المحور والورك ثابت.
+# Hip Adduction Machine; Thigh Adductor
+Seat: Back on the pad, feet on the rests. = الظهر على المسند والقدمان على الدعامتين.
+Pads: On the inside of your knees. Set how far they open to a mild stretch. = على الجهة الداخلية للركبتين، واضبط الفتحة على تمدد خفيف.
+# Cable Hip Adduction
+Pulley: At the bottom, with an ankle strap. = في الأسفل مع رباط للكاحل.
+Keep still: Hold the machine. Body upright, hips not turning. = أمسك الجهاز، والجذع معتدل والورك لا يلتف.
+# One-Legged Cable Kickback
+Pulley: At the bottom, with an ankle strap. = في الأسفل مع رباط للكاحل.
+Keep still: Hold the machine. Hips and knees slightly bent, hips not turning. = أمسك الجهاز، والورك والركبتان مثنية قليلًا دون لف الورك.
+# Pull Through
+Pulley: At the bottom, with a rope. Turn your back to it. = في الأسفل مع حبل، وأدر ظهرك لها.
+Stance: Two steps forward, feet wider than your shoulders, rope between your legs. = خطوتان للأمام والقدمان أوسع من الكتفين والحبل بين الساقين.
+Keep still: Back flat, arms straight. = الظهر مستقيم والذراعان ممدودتان.
+# Calf Press
+Feet: Only the balls of the feet, on the lower edge of the plate. = مقدمة القدمين فقط على الحافة السفلى للمنصة.
+Keep still: Knees almost straight. Only your ankles move. = الركبتان شبه مستقيمتين، والكاحلان فقط يتحركان.
+Machine: Keep the safety handles closed, if there are any. = أبقِ مقابض الأمان مغلقة إن وُجدت.
+# Smith Machine Calf Raise
+Bar: On your upper back. = على أعلى الظهر.
+Feet: Balls of the feet on a plate or block, heels free. = مقدمة القدمين على قرص أو منصة صغيرة والكعبان حران.
+# Cable Crunch
+Pulley: At the top, with a rope held beside your head. = في الأعلى مع حبل تمسكه بجانب رأسك.
+Body: Kneel facing the machine, one step away. = على ركبتيك أمام الجهاز على بُعد خطوة.
+Keep still: Hips do not move. Do not let the weight arch your lower back. = الورك لا يتحرك، ولا تدع الوزن يقوّس أسفل ظهرك.
+# Rope Crunch
+Pulley: At the top, with a rope. Start with your arms reaching up. = في الأعلى مع حبل، وابدأ والذراعان ممدودتان لأعلى.
+Body: Kneel facing the machine, one step away. = على ركبتيك أمام الجهاز على بُعد خطوة.
+Keep still: Hips do not move. Do not let the weight arch your lower back. = الورك لا يتحرك، ولا تدع الوزن يقوّس أسفل ظهرك.
+# Ab Crunch Machine
+Seat: The pivot level with your lower ribs. = المحور بمستوى أسفل الأضلاع.
+Keep still: Hips stay on the seat. Do not pull with your arms. = يبقى الورك على المقعد، ولا تسحب بذراعيك.
+# Pallof Press With Rotation
+Pulley: At shoulder height, one handle. = بارتفاع الكتف بمقبض واحد.
+Stance: Side-on to the machine, one or two steps away. = جانبك نحو الجهاز على بُعد خطوة أو خطوتين.
+# Standing Cable Wood Chop
+Pulley: At the top, one handle held with both hands. = في الأعلى بمقبض واحد تمسكه باليدين.
+Stance: Side-on to the machine, feet shoulder-width. = جانبك نحو الجهاز والقدمان بعرض الكتفين.
+Keep still: Arms almost straight. The turn comes from your body. = الذراعان شبه مستقيمتين، واللف من الجذع.
+# Standing Cable Lift
+Pulley: At the bottom, one handle held with both hands. = في الأسفل بمقبض واحد تمسكه باليدين.
+Stance: Side-on to the machine, feet shoulder-width. = جانبك نحو الجهاز والقدمان بعرض الكتفين.
+Keep still: Arms almost straight. The turn comes from your body. = الذراعان شبه مستقيمتين، واللف من الجذع.
+# EZ-Bar Skullcrusher; Dumbbell Skull Crusher; Lying Dumbbell Tricep Extension; Dumbbell Tricep Extension -Pronated Grip
+Bench: Flat, feet on the floor. = مستوٍ والقدمان على الأرض.
+Keep still: Upper arms upright, elbows in. Only your forearms move. = أعلى الذراعين عمودي والمرفقان للداخل، والساعدان فقط يتحركان.
+# Decline EZ Bar Triceps Extension; Decline Dumbbell Triceps Extension
+Bench: 15 to 30 degrees down, legs locked in. = مائل للأسفل من 15 إلى 30 درجة والساقان مثبتتان.
+Keep still: Upper arms do not move, elbows in. = أعلى الذراعين ثابت والمرفقان للداخل.
+# Incline Barbell Triceps Extension
+Bench: 45 to 60 degrees, feet on the floor. = من 45 إلى 60 درجة والقدمان على الأرض.
+Keep still: Upper arms do not move, elbows in. = أعلى الذراعين ثابت والمرفقان للداخل.
+# Standing Dumbbell Triceps Extension; Standing Overhead Barbell Triceps Extension; Standing One-Arm Dumbbell Triceps Extension; Dumbbell One-Arm Triceps Extension
+Keep still: Elbows beside your head, pointing up. Only your forearms move. = المرفقان بجانب الرأس ويشيران لأعلى، والساعدان فقط يتحركان.
+Body: Ribs down, stomach tight, no arching. = الأضلاع للأسفل والبطن مشدود دون تقويس.
+# Decline Crunch; Decline Oblique Crunch; Decline Reverse Crunch
+Bench: 15 to 30 degrees down. Steeper is harder. = مائل للأسفل من 15 إلى 30 درجة، وكلما زاد الميل زادت الصعوبة.
+# Decline Push-Up; Push-Ups With Feet Elevated
+Bench: Feet on it, knee height. Higher is harder. = القدمان عليه بارتفاع الركبة، وكلما ارتفع زادت الصعوبة.
+Hands: On the floor, wider than your shoulders. = على الأرض أوسع من الكتفين.
+Keep still: One straight line from head to heels. = خط مستقيم من الرأس إلى الكعبين.
+# Incline Push-Up
+Bench: Stable, hip height or lower. Lower is harder. = ثابت بارتفاع الورك أو أقل، وكلما انخفض زادت الصعوبة.
+Keep still: One straight line from head to heels. = خط مستقيم من الرأس إلى الكعبين.
+# Incline Push-Up Medium; Incline Push-Up Wide
+Machine: Smith bar locked at hip height or lower. Lower is harder. = بار سميث مثبت بارتفاع الورك أو أقل، وكلما انخفض زادت الصعوبة.
+Keep still: One straight line from head to heels. = خط مستقيم من الرأس إلى الكعبين.
