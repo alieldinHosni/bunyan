@@ -5,7 +5,7 @@
    measured against, with the evidence for whether it is working beside it). */
 import {usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topAvatar} from "./home.js";
-import {dish, fi, goBtn, macros, plateSvg} from "../plate.js";
+import {dish, fi, goBtn, macros, plateSvg, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
@@ -13,7 +13,7 @@ import {eatenToday, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} f
 import {learnedDiffers, learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {headNow, headOn, todayPlan} from "../../engine/head.js";
 import {FOODDB, sumNutrition, foodName} from "../../engine/nutrition.js";
-import {foodPic} from "../../data/foodicons.js";
+import {foodPhoto, foodPic} from "../../data/foodicons.js";
 import {dayRec, S} from "../../state.js";
 import {dfmt, esc, fmtN, num, r1, today} from "../../util.js";
 import {curDate, GRIPSVG, mealNow, progressBar, reorderBtn, seg, V} from "../view.js";
@@ -37,7 +37,7 @@ function waterGlass(frac){
   for(var x=-60;x<120;x+=15)w+="q3.75 -3 7.5 0t7.5 0";
   return '<span class="fwg" aria-hidden="true">'+(f>0?'<svg class="fwg-in" viewBox="0 0 60 92"><g class="fwg-lvl" style="transform:translateY('+y+'px)">'
    +'<path class="fwg-w" d="M-60 0'+w+'V120H-60z"/></g></svg>':'')
-   +'<svg viewBox="0 0 60 92"><path class="fwg-rim" d="M8.5 6h43l-5.2 78.4a4 4 0 0 1-4 3.6H17.7a4 4 0 0 1-4-3.6z"/></svg></span>';}
+   +'<svg viewBox="0 0 60 92"><path class="fwg-rim" d="M8.5 6h43l-5.2 78.4a4 4 0 0 1-4 3.6H17.7a4 4 0 0 1-4-3.6z"/><path class="fwg-foot" d="M20 82h20"/></svg></span>';}
 function glassUnit(goal){
   var u=250;
   if(goal/u>16)u=Math.ceil(goal/16/50)*50;
@@ -73,6 +73,17 @@ function fsTop(title,o){
   o=o||{};
   return '<div class="dhead fs-top">'+backArrow()+'<div class="fs-top-t"><h1 class="dhead-t">'+esc(title)+'</h1>'+(o.sub?'<small>'+esc(o.sub)+'</small>':'')+'</div>'
    +(o.menu?'<button class="icobtn fs-dots" data-sheet="'+o.menu+'" aria-label="'+esc(t("More"))+'">'+fi("dots")+'</button>':'<i></i>')+'</div>';}
+/* A meal as its own food on a plate (4.66): the photograph of what most of it is, by calories; its
+   three macros where nothing in it has one. */
+function mealPic(items){
+  var top=items.map(function(it){return {ph:foodPhoto(foodOfItem(it)),k:+it.kcal||0};}).filter(function(x){return x.ph;}).sort(function(a,b){return b.k-a.k;})[0];
+  return top?'<span class="fs-mph"><img src="'+top.ph+'" alt="" decoding="sync"></span>':plateSvg(sumNutrition(items)).svg;}
+/* What a meal being built comes to: its calories, then its macros. */
+function sumHead(tot){return '<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div>'+macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());}
+/* The top row of a meal of their own: its name, which a tap changes. */
+function nameTop(attr,name,sub){
+  return '<div class="dhead fs-top">'+backArrow()+'<div class="fs-top-t"><button class="dname" '+attr+' aria-label="'+esc(t("Rename meal")+": "+name)+'">'
+   +'<h1 class="dhead-t">'+esc(name)+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button><small>'+esc(sub)+'</small></div><i></i></div>';}
 function mitem(a,g,l,cls){return '<button class="item'+(cls||'')+'" '+a+'>'+glyph(g)+'<span>'+esc(l)+'</span></button>';}
 /* What the plan page's dots open. */
 function planMenu(){
@@ -99,16 +110,14 @@ function waterSheet(){
   for(var i=1;i<=ng;i++){
     var full=i<=done;
     h+=hb('<button class="fglass'+(full?' full':'')+'" data-wset="'+((full&&i===done?i-1:i)*unit)+'"'
-     +' aria-label="'+esc(i+" "+t("glasses"))+'"'+(full?' aria-pressed="true"':'')+'><i></i></button>');}
+     +' aria-label="'+esc(i+" "+t("glasses"))+'"'+(full?' aria-pressed="true"':'')+'><i><svg viewBox="0 0 30 34" aria-hidden="true"><path d="'+TUMBLER+'"/></svg></i></button>');}
   return '<h2>'+esc(t("Water"))+'</h2><p class="fs-ws"><b class="num">'+r1(r.water/1000)+'</b> <span>'+esc(ofL(g.water))+'</span></p><div class="fglasses fs-wg">'+h+'</div>'
    +'<button class="btn" data-close="1">'+esc(t("Done"))+'</button>';}
 function ofL(ml){return t("of {n} L").replace("{n}",r1(ml/1000));}
 /* The foods you created and the meals you saved, one step in from the plan's star: to
    look at, change, remove, or log in one tap. A new food is made here or from Add Food. */
 function vMyFoodsPage(){
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("My foods"))+'</h1>'
-   +'<button class="btn sm bcreate dhead-c" data-myfood="new">'+PLUS+'<span>'+esc(t("Create a food"))+'</span></button></div>';
-  return h+'<div class="psec" data-k="psec-foods">'+vMyFoods()+'</div>';}
+  return fsTop(t("My foods"))+'<div class="psec fs-pl fs-mf" data-k="psec-foods">'+vMyFoods()+goBtn('data-myfood="new"',esc(t("Create a food")))+'</div>';}
 /* The planning screens: null when none is open. */
 function foodSub(){
   if(V.smeal){var a=vSavedMeal(V.smeal);if(a!=null)return a;}
@@ -152,7 +161,7 @@ function vFoodToday(dsel){
     h+='<button class="fmt-c'+(done?' done':plan?' planned':'')+'" data-k="m:'+esc(id)+'" '
      +(done||plan?'data-meal="'+esc(id)+'"':'data-addfood="'+esc(id)+'"')
      +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
-     +'<span class="fs-mp" aria-hidden="true">'+(done?plateSvg(tot).svg:'<i>'+fi(plan?"plan":"plus")+'</i>')+'</span>'
+     +'<span class="fs-mp" aria-hidden="true">'+(done||plan?mealPic(done?items:planOf(id)):'<i>'+fi("plus")+'</i>')+'</span>'
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
      +'<span class="fmt-k">'+(done?'<span class="num">'+fmtN(tot.kcal)+'</span>':'&nbsp;')+'</span></button>';});
   h+='</div>';
@@ -213,23 +222,22 @@ var DOC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/
 function vMyFoods(){
   var sm=S.savedMeals||[],mf=S.myFoods||[],now=mealNow(today()),ed=V.reorder==="mf",h='';
   if(!sm.length&&!mf.length){
-    return h+'<div class="empty artempty">'+art("idra",{cls:"empty-art"})
-     +'<h3>'+esc(t("Nothing saved yet"))+'</h3>'
-     +'<p class="tiny">'+esc(t("What you keep here is one tap away when you log."))+'</p></div>';}
+    return h+'<div class="fs-start"><div class="fs-pa" aria-hidden="true">'+art("idra",{still:true})+'</div><h2>'+esc(t("Nothing saved yet"))+'</h2>'
+     +'<p>'+esc(t("What you keep here is one tap away when you log."))+'</p></div>';}
   var drm=function(attr,id,name){return ed?'<button class="drm" '+attr+'="'+esc(id)+'" aria-label="'+esc(t("Remove")+" "+name)+'"><i>'+XSVG+'</i></button>':'';};
   if(sm.length){
-    h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Your meals")+'</h2><span class="libn num">'+sm.length+'</span>'+reorderBtn("mf",ed,true)+'</div><div class="drows'+(ed?' ro ed':'')+'">';
+    h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Your meals")+'</h2>'+reorderBtn("mf",ed,true)+'</div><div class="drows'+(ed?' ro ed':'')+'">';
     sm.forEach(function(m){
       var tot=sumNutrition(m.items||[]),n=(m.items||[]).length;
       h+='<div class="drow" data-k="sm:'+m.id+'">'+drm("data-rmsaved",m.id,m.name)
-       +'<button class="dmain" data-smeal="'+m.id+'"><span class="dtext"><span class="drow-n">'+esc(m.name)+'</span>'
+       +'<button class="dmain" data-smeal="'+m.id+'"><span class="fs-mp" aria-hidden="true">'+(n?mealPic(m.items):'<i>'+fi("plus")+'</i>')+'</span><span class="dtext"><span class="drow-n">'+esc(m.name)+'</span>'
        +'<span class="drow-s">'+n+' '+t(n===1?"item":"items")+'<i class="ddot"></i>'+fmtN(tot.kcal)+tu(" kcal")+'<i class="ddot"></i>'
        +esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span></span></button>'
        +(n&&!ed?'<button class="dquick" data-addsaved="'+m.id+'" aria-label="'+esc(t("Add")+" "+m.name+" "+t("to")+" "+mealName(now))+'">'+PLUS+'</button>':'')
        +'</div>';});
     h+='</div>';}
   if(mf.length){
-    h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Your foods")+'</h2><span class="libn num">'+mf.length+'</span>'+(sm.length?'':reorderBtn("mf",ed,true))+'</div><div class="drows'+(ed?' ro ed':'')+'">';
+    h+='<div class="tsec droutine"><h2 class="tsec-h">'+t("Your foods")+'</h2>'+(sm.length?'':reorderBtn("mf",ed,true))+'</div><div class="drows'+(ed?' ro ed':'')+'">';
     mf.slice().reverse().forEach(function(f){
       var sv=(f.s&&f.s[0]&&f.s[0][0])||"100 g";
       h+='<div class="drow" data-k="mf:'+esc(f.id)+'">'+drm("data-rmmyfood",f.id,f.n)
@@ -242,7 +250,7 @@ function vMyFoods(){
 /* A food in a meal being built: tap it to change its amount (the servings screen
    opens on what it is now), ✕ beside it to take it out. */
 function amountRow(where,it){
-  return '<button class="dmain dedit" data-editfood="'+esc(where)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it))+'">'
+  return '<button class="dmain dedit" data-editfood="'+esc(where)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it))+'">'+foodPic(foodOfItem(it))
    +'<span class="dtext"><span class="drow-n">'+esc(foodName(it))+'</span>'
    +'<span class="drow-s">'+(it.label?esc(tl(it.label))+'<i class="ddot"></i>':'')+fmtN(it.kcal)+tu(" kcal")+'<i class="ddot"></i>'
    +esc(t("P:"))+' '+r1(it.p)+tu("g")+'</span></span>'
@@ -254,15 +262,7 @@ function savedById(id){return (S.savedMeals||[]).filter(function(m){return m.id=
 function vSavedMeal(id){
   var m=savedById(id);if(!m){V.smeal=null;return null;}
   var items=m.items||[],tot=sumNutrition(items),now=mealNow(today());
-  var h='<div class="dhead">'+backArrow()
-   +'<button class="dname" data-renamemeal="'+m.id+'" aria-label="'+esc(t("Rename meal")+": "+m.name)+'">'
-   +'<h1 class="dhead-t">'+esc(m.name)+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button></div>'
-   +'<p class="dsub">'+esc(t("Your own meal"))+'</p>';
-  h+='<div class="mealbanner"><div><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+tu(" kcal")+'</div></div>'
-   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
-   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
-   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div>';
+  var h=nameTop('data-renamemeal="'+m.id+'"',m.name,t("Your own meal"))+'<div class="fs-pl">'+sumHead(tot);
   h+='<div class="drows">';
   items.forEach(function(it,i){
     h+='<div class="drow" data-k="si:'+i+':'+esc(foodName(it))+'">'
@@ -272,12 +272,11 @@ function vSavedMeal(id){
   if(!items.length)h+='<p class="dempty">'+esc(t("Add the foods that go in it. They are logged together, in these amounts."))+'</p>';
   h+='<button class="dadd" data-smadd="'+m.id+'"><span aria-hidden="true">+</span>'+t("Add food")+'</button>';
   h+='<div class="dcta">'
-   +'<button class="btn dbegin" data-addsaved="'+m.id+'"'+(items.length?'':' disabled')+'>'
-   +esc(t("Add to")+" "+mealName(now))+'</button>'
+   +goBtn('data-addsaved="'+m.id+'"'+(items.length?'':' disabled'),esc(t("Add to")+" "+mealName(now)),"check")
    /* Into the meal plan as it is, at a meal of their choosing (owner, 4 Nov: My foods and
       the plan should work together). */
    +(items.length?'<button class="btn g dput" data-putmeal="'+m.id+'">'+esc(t("Put in my meal plan"))+'</button>':'')
-   +'<button class="ddel" data-delsaved="'+m.id+'">'+t("Delete this meal")+'</button></div>';
+   +'<button class="ddel" data-delsaved="'+m.id+'">'+t("Delete this meal")+'</button></div></div>';
   return h;}
 /* Which meal of the plan a built meal goes into: each meal with what it holds now. */
 function vPutMeal(){
@@ -386,7 +385,7 @@ function vPlan(){
     h+='<div class="drow" data-k="ms:'+esc(x.id)+'" data-rowid="'+esc(x.id)+'">'
      +(ro?'<button class="drm" data-rmslot="'+esc(x.id)+'" aria-label="'+esc(t("Remove")+" "+mealName(x.id))+'"><i>'+XSVG+'</i></button>':'')
      +'<button class="dmain" data-pslot="'+esc(x.id)+'"'+(pl.length?'':' aria-label="'+esc(mealName(x.id)+", "+t("Add food"))+'"')+'>'
-     +'<span class="fs-mp" aria-hidden="true">'+(pl.length?plateSvg(pt).svg:'<i>'+fi("plus")+'</i>')+'</span>'
+     +'<span class="fs-mp" aria-hidden="true">'+(pl.length?mealPic(pl):'<i>'+fi("plus")+'</i>')+'</span>'
      +'<span class="dtext"><span class="drow-n">'+esc(mealName(x.id))+'</span>'+(sub?'<span class="drow-s">'+esc(sub)+'</span>':'')+'</span>'
      +(pl.length&&!ro?'<span class="fs-rk num">'+fmtN(pt.kcal)+'</span>':'')+'</button>'
      +(ro?'<button class="dgrip" data-grip="'+esc(x.id)+'" aria-label="'+esc(t("Move")+" "+mealName(x.id))+'">'+GRIPSVG+'</button>':'')
@@ -404,15 +403,7 @@ function vPlan(){
 function vPlanSlot(id){
   var x=slotOf(id);if(!x){V.pslot=null;return null;}
   var sl=mealSlots(),pos=sl.findIndex(function(s){return s.id===id;})+1,pl=x.plan||[],todo=x.todo||[],tot=sumNutrition(pl);
-  var h='<div class="dhead">'+backArrow()
-   +'<button class="dname" data-prename="'+esc(id)+'" aria-label="'+esc(t("Rename meal")+": "+mealName(id))+'">'
-   +'<h1 class="dhead-t">'+esc(mealName(id))+'</h1><span class="ico ico-edit" aria-hidden="true"></span></button></div>'
-   +'<p class="dsub">'+esc(t("Meal {n} of {m}").replace("{n}",pos).replace("{m}",sl.length))+' · '+esc(t("Your plan"))+'</p>';
-  h+='<div class="mealbanner"><div><div class="mealbanner-k">'+esc(t("Total calories"))+'</div>'
-   +'<div class="mealbanner-v">'+fmtN(tot.kcal)+tu(" kcal")+'</div></div>'
-   +'<div class="mealbanner-m"><span>'+esc(t("P:"))+' '+r1(tot.p)+tu("g")+'</span>'
-   +'<span>'+esc(t("C:"))+' '+r1(tot.c)+tu("g")+'</span>'
-   +'<span>'+esc(t("F:"))+' '+r1(tot.f)+tu("g")+'</span></div></div>';
+  var h=nameTop('data-prename="'+esc(id)+'"',mealName(id),t("Meal {n} of {m}").replace("{n}",pos).replace("{m}",sl.length)+" · "+t("Your plan"))+'<div class="fs-pl">'+sumHead(tot);
   h+='<div class="drows">';
   pl.forEach(function(it,i){
     h+='<div class="drow" data-k="pi:'+i+':'+esc(foodName(it))+'">'
@@ -429,9 +420,9 @@ function vPlanSlot(id){
        +'<div class="dmain"><span class="dtext"><span class="drow-n">'+esc(raw)+'</span></span></div>'
        +'<button class="btn sm g ptodo-b" data-pfind="'+esc(id)+'|'+i+'">'+esc(t("Find"))+'</button></div>';});
     h+='</div>';}
-  h+='<button class="dadd" data-padd="'+esc(id)+'"><span aria-hidden="true">+</span>'+t("Add food")+'</button>';
+  h+=goBtn('data-padd="'+esc(id)+'"',esc(t("Add food")));
   /* Planning only: the meal is logged from Food, where the day is. */
-  h+='<div class="dcta"><button class="ddel" data-rmslot="'+esc(id)+'">'+t("Remove this meal")+'</button></div>';
+  h+='<div class="dcta"><button class="ddel" data-rmslot="'+esc(id)+'">'+t("Remove this meal")+'</button></div></div>';
   return h;}
 
 /* Import: the plan as text, read into meals before anything changes. What it found is

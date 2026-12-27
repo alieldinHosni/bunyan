@@ -9296,13 +9296,28 @@ function lowProtein(){
   db.days[iso(0)]={water:2800,meals:{Breakfast:{done:true,items:[it("Bread and jam",900,20,170,15)]},Lunch:{done:true,items:[it("Pasta",1000,30,140,40)]}}};
   for(let i=1;i<=4;i++)db.days[iso(i)]={meals:{Lunch:{items:[it("Rice",2200,70,300,60)]}}};
   return db;}
+await test("Food polished (4.66, owner 27 Dec): a meal is its own food on a plate, faint while planned and full once eaten; a meal with no photograph shows its macros, an empty one a plus; My foods, a saved meal and a planned one share the page's head and its one button",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;
+    const it=(fid,n,kcal)=>({fid,n,label:"100 g",kcal,p:10,c:10,f:5});
+    S.mealSlots=[{id:"Breakfast",plan:[it("olive_oil","Olive Oil",88),it("egg","Eggs",310)]},{id:"Lunch",plan:[it("egg","Eggs",150)]},{id:"Dinner",plan:[]},{id:"Snack",plan:[{n:"Quick add",kcal:200,p:10,c:20,f:9}]}];
+    st.dayRec(U.today()).meals={Breakfast:{items:S.mealSlots[0].plan.map(x=>Object.assign({},x))}};
+    S.savedMeals=[{id:"sm1",name:"Work lunch",items:[it("egg","Eggs",150)]}];
+    Object.assign(V,{tab:"food",fplan:null,meal:null,assess:false});(await import("/js/ui/render.js")).render();});await pause(page,500);
+  const m=await page.$$eval(".fs-meals .fmt-c",a=>a.map(e=>{const i=e.querySelector(".fs-mph img");return [i?i.getAttribute("src").split("/").pop():e.querySelector(".fpl-rim")?"macros":"plus",i?+getComputedStyle(i).opacity<1:null];}));
+  eq(m,[["egg-s.webp",false],["egg-s.webp",true],["plus",null],["macros",null]],"the most of each meal, eaten in full and planned faint");
+  const go=async o=>{await page.evaluate(async o=>{const V=(await import("/js/ui/view.js")).V;Object.assign(V,{fplan:null,smeal:null,pslot:null},o);(await import("/js/ui/render.js")).render();},o);await pause(page,400);
+    return page.evaluate(()=>[document.querySelector("#app .fs-top .dhead-t").textContent,(document.querySelector("#app .fs-kcal b")||{}).textContent||"",document.querySelectorAll("#app .fs-go").length,document.documentElement.scrollWidth<=innerWidth]);};
+  eq(await go({fplan:"foods"}),["My foods","",1,true],"My foods");
+  eq(await go({smeal:"sm1"}),["Work lunch","150",1,true],"a saved meal");
+  eq(await go({pslot:"Breakfast"}),["Breakfast","398",1,true],"a planned meal");
+});
 await test("Food: in the evening with protein short, the body says so, lights protein, and offers three foods that log in one tap",async page=>{
   await page.addInitScript(()=>{Date.prototype.getHours=function(){return 19;};});await page.reload();await pause(page,1200);
   await tapTab(page,"food");await pause(page,400);
   eq(await page.$eval('.fbody-h',e=>e.textContent),"Your body needs more protein.","the headline");
   /* One slim card under the day's numbers, no figure repeating them (owner, 3 Nov). */
   eq(await page.evaluate(()=>[!document.querySelector('.fbody-d,.fbn'),!!document.querySelector('.fs-home + .fneed'),!!document.querySelector('.fneed .fneed-i.f-p')]),[true,true,true],"protein, in one card right under the summary; no figure");
-  eq(await page.$eval('.fbody-pill',e=>e.textContent),"+100 g to go","what is left, to the nearest 5 g");
+  eq(await page.$eval('.fbody-s',e=>e.textContent),"100 g to go, behind for the time of day.","what is left, to the nearest 5 g, in the line under it");
   eq(await page.$$eval('.fsug-t',a=>a.length),3,"three foods");
   eq(await page.$$eval('.fsug-t .fsug-pic img',a=>a.map(i=>/img\/food\//.test(i.src)&&i.naturalWidth>0)),[true,true,true],"each shown by its photo (owner, 26 Dec)");
   const before=await ev(page,"Object.values(S.days[Object.keys(S.days).sort().pop()].meals).reduce((n,m)=>n+(m.items||[]).length,0)");

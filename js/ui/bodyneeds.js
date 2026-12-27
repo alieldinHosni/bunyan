@@ -18,7 +18,6 @@ import {esc, fmtN} from "../util.js";
 import {foodPic} from "../data/foodicons.js";
 import {glyph} from "./glyphs.js";
 
-var NAME={p:"Protein",c:"Carbs",f:"Fat",w:"Water"};
 var GL={p:"molecule",c:"grain",f:"avocado",w:"drop"};
 var NEED={p:"About {n} g more protein today brings you to your target.",c:"About {n} g more carbs today brings you to your target.",
   f:"About {n} g more fat today brings you to your target.",w:"About {n} ml more water today brings you to your target."};
@@ -26,8 +25,6 @@ var BRINGS={p:"+{n} g protein",c:"+{n} g carbs",f:"+{n} g fat"};
 var FOOD={yogurt:"Greek yogurt",eggs:"Eggs",chicken:"Chicken breast",tuna:"Tuna",cottage:"Cottage cheese",ful:"Ful medames",
   lentils:"Lentils",oats:"Oats",banana:"Banana",rice:"Rice",bread:"Baladi bread",dates:"Dates",potato:"Sweet potato",
   almonds:"Almonds",avocado:"Avocado",pb:"Peanut butter",labneh:"Labneh"};
-
-function pctOf(n){return Math.round(n.pct*100);}
 
 /* The section, for today. eaten is the day's totals, water the ml drunk.
    Owner, 3 Nov: the figure with its four rings repeated the summary card's numbers (the
@@ -60,15 +57,15 @@ function bodyNeeds(eaten){
      "N g of protein left" is not said twice (review of #158). */
   if(lead&&lead.kind==="after"&&b&&b.focus==="p")lead=null;
   if(!b||!b.node)return (lead?'<section class="fbody ffuel glass" data-k="fuel">'+fuelLead(lead)+'</section>':'')+noticed(week);
-  var focus=b.focus,fn=b.node;
+  var focus=b.focus;
   var trained=b.trained;
-  var sub=(trained?t("You trained today, and {x} is at {n}% of your target."):t("{X} is at {n}% of today's target, behind for the time of day."))
-      .replace("{x}",t(NAME[focus]).toLowerCase()).replace("{X}",t(NAME[focus])).replace("{n}",pctOf(fn));
+  /* How much, and why now, in one line under the headline (4.66): the amount had a pill of its own that
+     squeezed the words into a narrow column, and the share is already on the page above. */
   var left=b.left,unit=focus==="w"?"ml":"g";
+  var sub=t(trained?"You trained today. {n} "+unit+" to go.":"{n} "+unit+" to go, behind for the time of day.");
   var h='<section class="fbody fneed ffuel glass" data-k="fuel" aria-labelledby="fbody-h">'+fuelLead(lead)
    +'<div class="fneed-h"><span class="fneed-i f-'+focus+'" aria-hidden="true">'+glyph(GL[focus])+'</span>'
-   +'<div class="fneed-t"><h2 class="fbody-h" id="fbody-h">'+esc(t(HEAD[focus]))+'</h2><p class="fbody-s">'+esc(sub)+'</p></div>'
-   +'<span class="fbody-pill">'+nums(t("+{n} "+unit+" to go").replace("{n}",fmtN(left)))+'</span></div>';
+   +'<div class="fneed-t"><h2 class="fbody-h" id="fbody-h">'+esc(t(HEAD[focus]))+'</h2><p class="fbody-s">'+esc(sub).replace("{n}",'<b class="num">'+fmtN(left)+'</b>')+'</p></div></div>';
   if(focus==="w")
     h+=hb('<button class="btn g fbody-glass" data-water="250">'+glyph("drop")+esc(t("Add a glass (250 ml)"))+'</button>');
   else{

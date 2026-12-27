@@ -1,3 +1,15 @@
+# BUNYAN 4.66 — Food, polished — 27 December 2026
+
+Owner: "I really like this page … enhance it a little bit", its subpages too. The layout and the dock that hides on scroll are as they were. Figma's free limit was reached after one call, so this was
+drawn in the app.
+- **A meal is its own food on a plate**: the photograph of what most of it is, by calories; faint while only planned, in full once eaten. It was the same notepad for every planned meal. Also in the meal plan.
+- The fork, the knife and the glass are proper shapes (js/ui/plate.js CUTLERY, TUMBLER).
+- "Your body needs…": the amount is in the line under the headline; its pill squeezed the words into a narrow column.
+- My foods, a saved meal and a planned meal look like the other Food pages: name in the middle, large calories, macros, photographs, one main button.
+- Exercise photos 31, 35 and 37 (PR #352; 35 of 939). 36 is to be made again (head off the bench).
+- **Drawings: the owner wants them made with ChatGPT** (27 Dec), after the exercise photos. Plan: docs/design/drawings/README.md.
+- Not tried on a real iPhone.
+
 # BUNYAN 4.65 — more equipment, and all of it counts — 27 December 2026
 
 Owner: more equipment with the same simple design, sorting, and "the more you add, the more the coach shows flexibility", from the assessment or from My equipment.

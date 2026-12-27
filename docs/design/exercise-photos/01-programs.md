@@ -389,7 +389,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 31. Cable Rope Overhead Triceps Extension
-- File: `Cable_Rope_Overhead_Triceps_Extension.webp`
+- File: `Cable_Rope_Overhead_Triceps_Extension.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, black, fitted**
 - Camera: side
@@ -438,7 +438,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Drive up through the front heel. Finish every rep on one leg, then switch.
 
 ### 35. Butt Lift (Bridge)
-- File: `Butt_Lift_Bridge.webp`
+- File: `Butt_Lift_Bridge.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -462,7 +462,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat the movement for the prescribed amount of repetitions of your training program.
 
 ### 37. Lying Triceps Press
-- File: `Lying_Triceps_Press.webp`
+- File: `Lying_Triceps_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, black, fitted**
 - Camera: side
