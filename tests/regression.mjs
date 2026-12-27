@@ -9307,6 +9307,22 @@ function lowProtein(){
   db.days[iso(0)]={water:2800,meals:{Breakfast:{done:true,items:[it("Bread and jam",900,20,170,15)]},Lunch:{done:true,items:[it("Pasta",1000,30,140,40)]}}};
   for(let i=1;i<=4;i++)db.days[iso(i)]={meals:{Lunch:{items:[it("Rice",2200,70,300,60)]}}};
   return db;}
+await test("Add food has one list of what was eaten (4.71, owner 27 Dec): the most often first, then the last ones, none twice; no Recent beside it",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;await new Promise(r=>N.loadFoods(r));
+    S.freq={egg:9,ful:7,oats:3};const i=f=>({fid:f,n:f,label:"100 g",kcal:100,p:1,c:1,f:1});st.dayRec(U.today()).meals={Breakfast:{items:[i("mango"),i("egg"),i("tuna_water")]}};
+    Object.assign(V,{tab:"food",fplan:null,meal:null,assess:false});(await import("/js/ui/render.js")).render();});await pause(page,400);
+  await page.tap(".fadd");await pause(page,700);
+  eq(await page.evaluate(()=>[[...document.querySelectorAll("#sheet .srch-body>.aflbl")].map(e=>e.textContent),[...document.querySelectorAll("#sheet .srch-body>.afresults .fs-add")].map(e=>e.dataset.k.slice(3))]),
+    [["Eaten before"],["egg","ful","oats","mango","tuna_water"]],"one heading, often then lately, the egg once");
+  eq(await page.$$eval("#sheet [data-foodown]",a=>a.length),0,"no food of their own: no button for them");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.myFoods=[1,2,3].map(n=>({id:"my_"+n,n:"Mine "+n,per:100,kcal:200,p:10,c:10,f:5,s:[["1 serving",100]]}));S.freq.my_2=20;(await import("/js/ui/render.js")).render();});await pause(page,400);
+  const L=()=>page.evaluate(()=>[...document.querySelectorAll("#sheet .srch-body>.afresults .fs-add")].map(e=>e.dataset.k.slice(3)));
+  eq(await L(),["my_2","egg","ful","oats","mango","tuna_water"],"one of theirs eaten often is among them, the others are not");
+  for(const w of [320,390]){await page.setViewportSize({width:w,height:844});await pause(page,250);
+    eq(await page.$$eval("#sheet .fs-ways button",a=>[a.length,a.every(b=>b.scrollWidth<=b.clientWidth&&b.offsetWidth>=44),new Set(a.map(b=>Math.round(b.getBoundingClientRect().top))).size]),[4,true,1],"four ways in one row: "+w);}
+  await page.tap("#sheet [data-foodown]");await pause(page,400);eq([await L(),await page.$$eval("#sheet .fs-lib",a=>a.length)],[["my_3","my_2","my_1"],0],"theirs, in the lists' place");
+  await page.tap("#sheet [data-foodown]");await pause(page,400);eq((await L()).length,6,"and the lists back");
+});
 await test("The whole food library (4.67, owner 27 Dec): under their own lists, every food A to Z, more as it is scrolled and none twice; one kind at a time, its kinds in sight; the + logs from it and the list stays put; in Arabic too",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;await new Promise(r=>N.loadFoods(r));
     Object.assign(V,{tab:"food",fplan:null,meal:null,assess:false});(await import("/js/ui/render.js")).render();});await pause(page,400);

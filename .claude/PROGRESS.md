@@ -1,3 +1,10 @@
+# BUNYAN 4.71 — one list of what you have eaten — 27 December 2026
+
+Owner, on Add food's "Often eaten" and "Recent": "Almost the same".
+- One list, **Eaten before**: the seven eaten most, then the last five that are not among them. Nothing twice. All foods starts sooner for it.
+- **My foods is a button** beside Scan, Describe and New food ("could be a small icon somewhere"), there once a food of their own is; a tap shows them in the lists' place, another brings the lists back. One
+  eaten often is in Eaten before.
+
 # BUNYAN 4.70 — the equipment, drawn again — 27 December 2026
 
 Owner: "use ur best judgement in the icons and drawings, use whatever you think is better whether that's yours or ChatGPT".
