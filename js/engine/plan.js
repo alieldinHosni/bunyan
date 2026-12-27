@@ -201,9 +201,14 @@ AVOID.preg={test:function(n){return /abductor|adductor|(ab|ad)duction/i.test(n)&
    to do one of the exercises"), so whatever keeps off a sore spot keeps off these too:
    stand-ins, the volume's top-ups, templates, the warm-up, the picker's best matches. */
 AVOID.skip={test:function(n){return (S.skip||[]).indexOf(n)>=0;}};
+/* New to it, from 60 (4.76): the moves that ask for a strength or a balance not built yet, each with an
+   easier one in the library: a push-up with the hands raised, a squat, a bridge. Theirs again once
+   they have trained half a year. A list of ours, from the regressions the book starts older adults on. */
+AVOID.easy={test:function(n){return /push[- ]?ups?\b/i.test(n)&&!/^incline push-up( medium)?$|wall/i.test(n)||/superman|lunge|split squat|step[- ]?up|\bdips?\b|single-leg (calf|squat|high|deadlift|glute|hip)|single leg|one-leg|pull-?ups?\b|chin-?ups?\b|jump|hop\b|body-up|handstand|pistol/i.test(n)&&!/assisted|machine|band/i.test(n);}};
+function startsEasy(p){return num((p||{}).age)>=60&&statusOf(p)==="new";}
 /* What the plan works around: the sore spots they named, what a condition rules out, and
    the lifts they left out. */
-function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");return l;}
+function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");return l;}
 function avoids(name,limits){
   return (limits||[]).some(function(k){return AVOID[k]&&AVOID[k].test(name);});}
 /* "Bodyweight" in the library, yet hung from or pulled on a bar (4.62, owner 27 Dec: "I have no
@@ -519,6 +524,8 @@ function shapePlan(plan,p,gear){
   if(R)plan.days.forEach(function(d){d.ex.forEach(function(e){
     if(isActivity(e.name))return;
     if((exRec(e.name)||{}).e!=="Bodyweight"&&!TIMED.test(e.name))fitDose(e,R);else if(R.sets&&e.sets>R.sets.max)e.sets=R.sets.max;});});
+  /* New from 60: two sets, three reps left; the third comes with the first months. */
+  if(startsEasy(p))plan.days.forEach(function(d){d.ex.forEach(function(e){if(isActivity(e.name))return;if(e.sets>2)e.sets=2;if(e.rir!=null)e.rir=Math.max(3,e.rir);});});
   plan.days.forEach(function(d){d.ex.forEach(function(e){delete e.bring;});});
   unpair(plan);
   KEEP=[];MAINS=[];SKILLED=true;SUBS={};
@@ -582,6 +589,7 @@ function doseFor(name,p){
     if(ADAPT[goalOf(p.goal).train]==="stabilization_endurance")e.rest=Math.max(e.rest,num(AD.restS.min));}
   e.rest=shortRest(e.rest,false,comp,p,goalOf(p.goal).train);
   fitDose(e,rulesFor(p));
+  if(startsEasy(p)){e.sets=Math.min(2,e.sets);e.rir=Math.max(3,num(e.rir));}
   return e;}
 
 /* ---- volume per muscle -------------------------------------------------------------

@@ -13,6 +13,10 @@ import {isActivity} from "../../data/activities.js";
 import {S, dayRec, saveDB, setS, split} from "../../state.js";
 import {DEF, normalize} from "../../schema.js";
 import {today} from "../../util.js";
+import {macroTargets} from "../formulas.js";
+import {checkinNow} from "../checkin.js";
+import {forecast} from "../forecast.js";
+import {checkPlansAll} from "../plancheck.js";
 
 var NOW=today(),ago=function(n){return addDays(NOW,-n);};
 function person(o){
@@ -49,6 +53,13 @@ export function run(T){
   var pf=split();pf.meta.setup.how=2;pf.days.forEach(function(d){d.ex.forEach(function(e){e.sets=4;e.rest=150;delete e.grp;});});
   var tf=says("timefit");t.ok("a week built longer than they asked: the coach offers to fit it",tf&&tf.fix.act==="pace",JSON.stringify(tf));
   fitToTime(pf,S.profile);pf.meta.setup.how=HOW;t.ok("and it fits, every day with its work",!says("timefit")&&pf.days.every(function(d){return d.ex.length>=3&&dayMinutes(d)<=liftMins(S.profile)+1;}),pf.days.map(function(d){return Math.round(dayMinutes(d))+"/"+d.ex.length;}).join());
+  /* Whoever is not to eat less is never told to, by the week's review or the road (4.76). */
+  [["pregnant",{sex:"f",age:30,conds:["pregnancy_late"],goal:"maintain"},.4],["fourteen",{age:14,height:160,weight:50,goal:"maintain"},.3],["seventy, light",{age:72,height:165,weight:60,goal:"lose"},.3]].forEach(function(x){
+    person(x[1]);S.goals=Object.assign({},S.goals,macroTargets());var w0=S.profile.weight;S.body=[];
+    for(var i=0;i<=28;i+=4)S.body.push({date:ago(28-i),weight:w0+x[2]*i/7});
+    for(i=1;i<15;i++)dayRec(ago(i)).meals={Lunch:{items:[{n:"x",kcal:S.goals.kcal+60,p:S.goals.p,c:200,f:60}]}};saveDB();
+    var ch=checkinNow().changes.filter(function(c){return c.kind==="kcal"&&c.by<0||c.kind==="eat"&&c.over>0;}),fc=forecast(),lv=(fc.levers||[]).filter(function(l){return l.by<0;});
+    t.ok(x[0]+" and gaining: never told to eat less",!ch.length&&!lv.length&&!checkPlansAll().some(function(f){return f.id==="kcal-up"&&x[0]!=="";}),JSON.stringify([ch,lv,checkPlansAll().map(function(f){return f.id;})]));});
   /* pain */
   person();var lift=split().days[0].ex.filter(function(e){return !isActivity(e.name);})[0].name;
   trained(9);t.ok("nothing wrong, nothing said",!watch().filter(function(x){return /pain|overrun|sleep|fast|level|miss/.test(x.id);}).length,watch().map(function(x){return x.id;}).join());

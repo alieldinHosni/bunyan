@@ -2,6 +2,7 @@
    Progress: its views and ranges, history, records and charts, weigh-ins, steps,
    recovery and measurements, photos, and correcting a past workout. */
 import {forecast, roadStart, when} from "../../engine/forecast.js";
+import {noCut} from "../../data/goals.js";
 import {actKcal} from "../../data/activities.js";
 import {lastWeight, nextTime, recordsOfSession} from "../../engine/formulas.js";
 import {t} from "../../i18n/dict.js";
@@ -128,6 +129,8 @@ function register(){
     var cur=lastWeight()||num(S.profile.weight);
     var g=V.draft.gw!=null?toKg(V.draft.gw):(num(S.profile.goalW)||cur);
     if(!(g>=30&&g<=300)){toast(t("That does not look like a body weight. Check it and save again."));return;}
+    /* Not a lower weight for whoever is not to be cut (4.76). */
+    if(noCut(Object.assign({},S.profile,{weight:cur}))&&g<cur-0.05){toast(t("Not a lower weight for now. Talk to your doctor before trying to lose weight."));return;}
     if(Math.abs(g-num(S.profile.goalW))>0.01||!S.profile.goalW0){S.profile.goalW0=cur||g;S.profile.goalWd=today();}
     S.profile.goalW=Math.round(g*10)/10;roadStart();delete S.profile.paceAt;V.draft.gw=null;saveDB();closeSheet();
     var fg=forecast();toast(fg.kind==="road"&&fg.plan.days!=null?t("Goal saved.")+" "+t("On your plan: {w}.").replace("{w}",when(fg.date(fg.plan.days))):t("Goal saved."));return;});

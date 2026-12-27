@@ -103,7 +103,36 @@ function dayGoals(p,n){
 /* Who is never put on a cut (owner's plan audit, 26 Dec: "lose fat" gave a pregnant woman 1,760
    kcal and a 16-year-old 500 under): pregnancy and anyone still growing eat what they burn,
    whatever the goal says, and are sent to their doctor. The training goal is left as it is. */
-function noCut(p){p=p||{};var a=+p.age||0,b=birthDays(p);return (a>0&&a<18)||(p.conds||[]).some(function(c){return /^pregnancy/.test(c);})||b!=null&&b<84;}
+/* And who is light already (4.76): a BMI under 18.5 (the WHO's line), under 22 from 70, where being
+   light is the danger (GLIM); and from 65 below a BMI of 27: ESPEN's guideline for older people
+   advises against weight-loss diets for overweight, and only a gentle one in obesity. 27 is ours. */
+function noCut(p){return !!whyNoCut(p);}
+function bmiOf(p){var h=(+(p||{}).height||0)/100,w=+(p||{}).weight||0;return h>1&&w>0?w/(h*h):0;}
+/* "age" | "preg" | "birth" | "light" | "older", or "". */
+function whyNoCut(p){
+  p=p||{};var a=+p.age||0,b=birthDays(p),m=bmiOf(p);
+  return a>0&&a<18?"age":(p.conds||[]).some(function(c){return /^pregnancy/.test(c);})?"preg":b!=null&&b<84?"birth"
+    :m&&m<(a>=70?22:18.5)?"light":a>=65&&m&&m<27?"older":"";}
+/* Whether they lift with Bunyan: food only does not (profile.asked, S.prefs.use). */
+function lifts(p){return (p||{}).asked!=="food";}
+function kidneys(p){return ((p||{}).conds||[]).indexOf("kidney_disease")>=0;}
+/* What protein a day is worked from, g per kg, and the most of the energy it may be (4.76; the
+   reasons are in PROGRESS.md). The textbook's figures are for people who lift, and stay theirs.
+   Someone who does not was given 2.4 g/kg to lose weight: at 72, 168 g on 1,200 kcal, which left
+   50 g of carbs. Not lifting: 1.0, 1.2 while losing. From 65: 1.2, lifting 1.5 (ESPEN: at least 1).
+   Under 18: 1.0, lifting 1.4. Kidney disease: 0.8 (KDIGO). The most: 35% of the energy (the
+   Institute of Medicine's range), 30% under 18 and from 65 (ours). For an adult who lifts the book's figure stands, held only at 40%
+   (ours), which a small body on few calories went past. */
+function proteinRule(p){
+  p=p||{};var a=+p.age||0,on=lifts(p),cut=goalOf(eatGoalOf(p)).kcal<0;
+  if(kidneys(p))return {g:.8,least:.6,top:.2};
+  if(a>0&&a<18)return {g:on?1.4:1,least:1,top:.3};
+  if(a>=65)return {g:on?1.5:1.2,least:1,top:.3};
+  if(!on)return {g:cut?1.2:1,least:.8,top:.35};
+  return {g:proteinOf(p),least:1.6,top:.4};}
+/* The daily steps a goal starts from: 10,000 on the first day was for everybody. From 60 the
+   benefit levels off at 6,000 to 8,000 (Paluch 2022); the starts are ours. */
+function stepsOf(p){var s=goalOf(eatGoalOf(p)).steps||0,a=+(p||{}).age||0;return s?Math.min(s,a>=70?4000:a>=60?6000:s):0;}
 /* Days since the birth they told us of, within its first year; null for anyone else. Food is not
    cut for the first twelve weeks: ours, to go with the training, which is not hard before then. */
 function birthDays(p){
@@ -130,4 +159,4 @@ function trainOf(k){return TRAIN[goalOf(k).train]||TRAIN.hyp;}
 
 /* Each goal's icon (js/ui/glyphs.js), where a goal is a choice: the assessment, Profile. */
 var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
-export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
+export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, whyNoCut, bmiOf, lifts, kidneys, proteinRule, stepsOf, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};

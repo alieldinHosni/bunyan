@@ -125,7 +125,8 @@ function checkin(o){
   if(out.weight&&out.weight.pace!=null&&!ate&&out.food&&out.food.target&&out.food.n>=MIN_FOOD_DAYS){
     var pc=out.weight.pace,nw=out.weight.perWeek,over=out.food.avg-out.food.target,miss=
       pc<0?(nw>pc*0.5&&over>0):pc>0?(nw<pc*0.5&&over<0):(Math.abs(nw)>0.25&&(nw>0)===(over>0));
-    if(miss)out.changes.push({kind:"eat",over:over,avg:out.food.avg,target:out.food.target,perWeek:nw,pace:pc});}
+    /* Pregnant, under 18, light already: never told they eat too much (4.76). */
+    if(miss&&!(o.hold&&over>0))out.changes.push({kind:"eat",over:over,avg:out.food.avg,target:out.food.target,perWeek:nw,pace:pc});}
   if(out.food&&out.food.pTarget&&out.food.n>=MIN_FOOD_DAYS&&out.food.p<out.food.pTarget*PROTEIN_SHARE)
     out.changes.push({kind:"protein",avg:out.food.p,target:out.food.pTarget});
   if(out.steps&&out.steps.target&&out.steps.n>=MIN_STEP_DAYS&&out.steps.avg<out.steps.target*STEPS_SHARE){

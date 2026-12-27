@@ -6,15 +6,15 @@
    for a tap (Coach, the chat), with Undo. */
 import {checkin} from "../coach/checkin.js";
 import {rangeFor, statusOf} from "../coach/landmarks.js";
-import {goalOf, trainOf} from "../data/goals.js";
+import {goalOf, kidneys, noCut, trainOf} from "../data/goals.js";
 import {muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {S, split} from "../state.js";
 import {num, today} from "../util.js";
-import {inDeload, kcalFloor, tdee} from "./formulas.js";
+import {inDeload, leastKcal, tdee} from "./formulas.js";
 import {addDays, weekStartOf} from "./schedule.js";
 import {JUDGED, weeklySets} from "./volume.js";
-import {lightOnPurpose} from "./conditions.js";
+import {smallOnPurpose} from "./conditions.js";
 import {canBalance} from "./plancheck.js";
 import {programFacts} from "./coachinfo.js";
 import {usesFood, usesTrain} from "./feat.js";
@@ -42,7 +42,7 @@ function checkinNow(){
   var p=S.profile||{},g=S.goals||{},sp=split(),ws=weekStartOf(today()),tr=trainOf(p.goal);
   var maint=tdee(),kcal=num(g.kcal);
   return onlyUsed(checkin({today:today(),weekStart:ws,sessions:S.sessions||[],days:S.days||{},body:S.body||[],
-    planned:plannedWeek(sp),kcal:kcal,protein:num(g.p),steps:num(g.steps),gap:maint>0&&kcal>0?kcal-maint:null,floor:kcalFloor(),
+    planned:plannedWeek(sp),kcal:kcal,protein:kidneys(p)?0:num(g.p),steps:num(g.steps),gap:maint>0&&kcal>0?kcal-maint:null,floor:leastKcal(),hold:noCut(p),
     rpeTarget:plannedRpe(sp,p),range:rangeFor(statusOf(p),goalOf(p.goal).train),mains:programFacts().mains,paceAt:p.paceAt||null,
     plannedSets:sp?weeklySets(sp):null,judged:JUDGED,deloadOn:inDeload(),info:INFO}));}
 /* Only the side of the app in use is read (js/engine/feat.js): with food off, no eating and
@@ -63,7 +63,7 @@ function checkinOpen(){
   /* Kept light on purpose (js/engine/stress.js): no "under your range". */
   /* Nor when the sessions are full: Balance the volume would move nothing, and the coach
      asks for days or time instead (plancheck.js vol-fit, 3.77). */
-  if(lightOnPurpose(S.profile)||split()&&!canBalance(split(),S.profile))c.changes=c.changes.map(function(x){return x.kind==="balance"?Object.assign({},x,{low:[]}):x;})
+  if(smallOnPurpose(S.profile)||split()&&!canBalance(split(),S.profile))c.changes=c.changes.map(function(x){return x.kind==="balance"?Object.assign({},x,{low:[]}):x;})
     .filter(function(x){return x.kind!=="balance"||x.high.length;});
   /* Fewer workouts than planned: worth a check-in even with nothing else logged, to ask
      what got in the way (js/knowledge/adherence.js BARRIERS). The answer is kept by week

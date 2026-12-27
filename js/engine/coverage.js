@@ -19,7 +19,7 @@ import {goalOf} from "../data/goals.js";
 import {JUDGED, RANGE, rangeFor, volumeCheck, weeklySets} from "./volume.js";
 import {canBalance} from "./plancheck.js";
 import {LEVELS} from "./plan.js";
-import {lightOnPurpose} from "./conditions.js";
+import {smallOnPurpose} from "./conditions.js";
 import {S} from "../state.js";
 
 function levelNow(){var l=(S.profile||{}).level;return LEVELS[l]?l:"some";}
@@ -30,7 +30,7 @@ function coverage(sp){
      what those days are for, not what does not fit. */
   var open=sp.schedule==="week"?(sp.days||[]).filter(function(d){return !(d.ex||[]).length&&(d.wd||[]).length;}).length:0;
   var any=(sp.days||[]).some(function(d){return (d.ex||[]).some(function(e){return !isActivity(e.name);});});
-  var state=!any?"none":!range?"free":!low.length?"ok":open?"part":lightOnPurpose(p)?"light":canBalance(sp,p)?"fix":"full";
+  var state=!any?"none":!range?"free":!low.length?"ok":open?"part":smallOnPurpose(p)?"light":canBalance(sp,p)?"fix":"full";
   return {state:state,list:list,low:low,range:range,open:open};}
 
 /* The muscles a day should add: the program without that day (or, keep, with what it

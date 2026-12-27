@@ -16,12 +16,15 @@
         500 under, 350 over, 2.4 g/kg losing fat; the floor BMR for every goal, never
         under 1,200 / 1,500 kcal.
      3  26 Oct 2026: recomposition runs a deficit, so it takes the textbook's 2.4 g/kg
-        for a deficit too (was 2.2); every other number as in version 2. */
-import {bmrOf, macroTargetsOf, tdeeOf} from "./body.js";
-import {goalOf} from "../data/goals.js";
+        for a deficit too (was 2.2); every other number as in version 2.
+     4  27 Dec 2026 (4.76): protein by age and by whether they lift, inside a share of the
+        energy and leaving 130 g of carbs; from 65 a gentle deficit or none; none for
+        whoever is light already; steps from 60 (goals.js proteinRule, whyNoCut, stepsOf). */
+import {bmrOf, kcalFloorOf, macroTargetsOf, tdeeOf} from "./body.js";
+import {birthDays, goalOf, proteinOf} from "../data/goals.js";
 import {num} from "../util.js";
 
-var FORMULA_V=3;
+var FORMULA_V=4;
 /* What each old version had that goals.js no longer does: version 1 the caps on the
    shares and the protein for fat loss and recomposition, version 2 recomposition's
    protein. Every other goal's numbers are the same throughout. */
@@ -71,20 +74,46 @@ function fromV1(goals,profile,body,old){
 /* Version 2's targets: today's formula with version 2's protein; energy and fat are
    the same, carbs take what the protein leaves. */
 function v2TargetsOf(profile,body,energy){
-  var now=macroTargetsOf(profile,body,energy),o=V2[(profile||{}).goal];
+  var now=v3TargetsOf(profile,body,energy),o=V2[(profile||{}).goal];
   if(!now||!o)return now;
   var pr=Math.round(leanKg(profile||{},body)*o.protein);
   return {kcal:now.kcal,p:pr,f:now.f,c:Math.max(50,Math.round((now.kcal-pr*4-now.f*9)/4))};}
+/* Version 3's, whole: today's body.js without what 4.76 brought. */
+function v3Goal(p){var a=num(p.age),b=birthDays(p),hold=(a>0&&a<18)||(p.conds||[]).some(function(c){return /^pregnancy/.test(c);})||b!=null&&b<84;
+  return hold&&goalOf(p.goal).kcal<0?"maintain":p.goal;}
+function v3TargetsOf(profile,body,energy){
+  var p=profile||{},fl=kcalFloorOf(p,body);if(fl==null)return null;
+  var G=goalOf(v3Goal(p)),td=tdeeOf(p,body,energy),d=G.fixed!=null?G.fixed:Math.round(td*G.kcal);
+  if(G.fixed==null&&G.cap)d=Math.max(-G.cap,Math.min(G.cap,d));
+  var kc=Math.round(Math.max(fl,td+d)/10)*10,pr=Math.round(leanKg(p,body)*v3Protein(p)),f=Math.round(kc*(G.fat||0.28)/9);
+  return {kcal:kc,p:pr,f:f,c:Math.max(50,Math.round((kc-pr*4-f*9)/4))};}
+function v3Protein(p){return proteinOf(Object.assign({},p,{goal:v3Goal(p),age:30,weight:0,conds:[],birth:null}));}
+/* Whether stored targets are version 3's for this person at a weight they have had. */
+function fromV3(goals,profile,body){
+  var g=goals||{},p=profile||{},G=goalOf(v3Goal(p)),kc=num(g.kcal),pr=num(g.p),f=num(g.f),h=num(p.height)/100,gk=v3Protein(p);
+  if(!(kc>0)||kc%10||f!==Math.round(kc*(G.fat||0.28)/9)||num(g.c)!==Math.max(50,Math.round((kc-pr*4-f*9)/4)))return false;
+  return (Array.isArray(body)?body:[]).map(function(b){return num(b&&b.weight);}).concat([num(p.weight)]).some(function(w){
+    if(!(w>0))return false;if(h>1&&w/(h*h)>30)w=27*h*h;return Math.round(w*gk)===pr;});}
+/* The steps go with them: only where they are the old start, not a number the person chose. */
+function resteps(db,now,out){
+  var old=goalOf(v3Goal(db.profile||{})).steps;
+  if(!old||num((db.goals||{}).steps)!==old||(now.steps||0)===old)return;
+  if(now.steps)db.goals.steps=now.steps;else delete db.goals.steps;out.changed=true;}
 function retarget(db){
   if(!db||num(db.formulaV)>=FORMULA_V)return null;
   var out={changed:false,before:JSON.parse(JSON.stringify(db.goals||{}))};
   var v=num(db.formulaV)||1;
   db.formulaV=FORMULA_V;
-  if(!db.goals||!fromV1(db.goals,db.profile,db.body,v>=2?V2:V1))return out;
-  var now=macroTargetsOf(db.profile,db.body,db.energy),was=v>=2?v2TargetsOf(db.profile,db.body,db.energy):v1TargetsOf(db.profile,db.body,db.energy);
+  if(!db.goals)return out;
+  var use=(db.prefs||{}).use,me=Object.assign({},db.profile,use==="food"||use==="train"?{asked:use==="food"?"food":"both"}:{});
+  var now=macroTargetsOf(me,db.body,db.energy);
+  if(now)resteps(db,now,out);
+  var third=v>=3||!fromV1(db.goals,db.profile,db.body,v>=2?V2:V1);
+  if(third&&!fromV3(db.goals,db.profile,db.body))return out;
+  var was=third?v3TargetsOf(db.profile,db.body,db.energy):v>=2?v2TargetsOf(db.profile,db.body,db.energy):v1TargetsOf(db.profile,db.body,db.energy);
   if(!now||!was)return out;
   if(["kcal","p","c","f"].every(function(k){return now[k]===was[k];}))return out;
   ["kcal","p","c","f"].forEach(function(k){if(db.goals[k]!==now[k]){db.goals[k]=now[k];out.changed=true;}});
   return out;}
 
-export {FORMULA_V, fromV1, retarget, v1TargetsOf, v2TargetsOf};
+export {FORMULA_V, fromV1, v3TargetsOf, retarget, v1TargetsOf, v2TargetsOf};

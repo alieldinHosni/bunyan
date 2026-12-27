@@ -3053,16 +3053,16 @@ await test("One floor: the coach's step down stops at BMR",async page=>{
 function v1Lose(){const d=seed();d.profile.goal="lose";d.goals={kcal:2040,p:168,c:200,f:63,water:3000,steps:9000};return d;}
 await test("Formula change: targets the old formula made are rebuilt once on the textbook's values, with Undo",async page=>{
   await pause(page,900);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.f,S.goals.c,S.formulaV]"),[2050,202,64,167,3],"500 under, 2.4 g/kg");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.f,S.goals.c,S.formulaV]"),[2050,202,64,167,4],"500 under, 2.4 g/kg");
   if(!(await page.$('.toast-undo')))throw new Error("the change was not said");
   await page.tap('.toast-undo');await pause(page);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2040,168,3],"Undo puts the old ones back, and it does not run again");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2040,168,4],"Undo puts the old ones back, and it does not run again");
   await page.reload();await pause(page,2400);
   eq(await ev(page,"[S.goals.kcal,S.goals.p]"),[2040,168],"after a reload: still the person's choice");
 },{db:v1Lose()});
 await test("Formula change: targets the person set are kept",async page=>{
   await pause(page,900);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2500,150,3],"kept, and marked done");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2500,150,4],"kept, and marked done");
   if(await page.$('.toast-undo'))throw new Error("a change was announced that did not happen");
 });
 await test("Workout generator: kit and sore spots swapped, volume in range, effort set, goal extras, time kept",async page=>{

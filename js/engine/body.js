@@ -12,7 +12,7 @@
      body     the weigh-ins and measurements, oldest first: [{date, weight, waist, …}]
      energy   the maintenance the person chose to build their targets on, or null:
               {kcal, at} (js/engine/energy.js) */
-import {eatGoalOf, energyExtra, goalOf, proteinOf} from "../data/goals.js";
+import {eatGoalOf, energyExtra, goalOf, noCut, proteinRule, stepsOf} from "../data/goals.js";
 import {num, r1} from "../util.js";
 
 function daysBetween(a,b){
@@ -80,31 +80,44 @@ function changeOf(goal,td){
   if(G.fixed!=null)return G.fixed;
   var d=Math.round(td*G.kcal);
   return G.cap?Math.max(-G.cap,Math.min(G.cap,d)):d;}
+/* The profile at its latest weigh-in: who is not to be cut goes by it (js/data/goals.js whyNoCut). */
+function now(p,body){return Object.assign({},p,{weight:weightOf(p||{},body)});}
 /* Maintenance plus the goal's change, never under the floor. null without BMR: with no
    weight there is no honest target to give. */
 function targetKcalOf(profile,body,energy){
-  var p=profile||{},fl=kcalFloorOf(p,body);
+  var p=now(profile,body),fl=kcalFloorOf(p,body);
   if(fl==null)return null;
   var td=tdeeOf(p,body,energy);
-  return Math.max(fl,td+changeOf(eatGoalOf(p),td));}
-/* Protein, g/day, from the g/kg the goals ask for, the highest of them (js/data/goals.js proteinOf). Above a BMI of 30 it is
-   scaled from the weight at a BMI of 27, since protein needs follow lean mass, not
-   total mass. */
+  return Math.max(fl,td+changeFor(p,td));}
+/* From 65 a deficit is a tenth, 250 at most (4.76, ours, from ESPEN's "moderate"): not the 500 of the
+   book, which on 1,700 kcal is nearly a third. */
+function changeFor(p,td){var d=changeOf(eatGoalOf(p),td);return num(p.age)>=65&&d<0?Math.max(d,-Math.min(250,Math.round(td*.1))):d;}
+/* The least any step the coach offers may set: what they burn, for whoever is not to be cut. */
+function leastKcalOf(profile,body,energy){
+  var p=now(profile,body),fl=kcalFloorOf(p,body);if(fl==null)return null;
+  var td=tdeeOf(p,body,energy);
+  return noCut(p)?Math.max(fl,td):num(p.age)>=65?Math.max(fl,td+Math.min(0,changeFor(p,td))):fl;}
+/* Protein, g/day, from the g/kg that suits them (js/data/goals.js proteinRule). Above a BMI of 27 it is
+   worked from the weight at 27, since protein needs follow lean mass, not total mass. (It was
+   only above 30, so the target fell by 17 g for one more kilo.) */
 function proteinFor(profile,kg){
   var h=num((profile||{}).height)/100;kg=num(kg);
-  if(h>1&&kg/(h*h)>30)kg=27*h*h;
-  return Math.round(kg*proteinOf(profile));}
+  if(h>1&&kg/(h*h)>27)kg=27*h*h;
+  return Math.round(kg*proteinRule(profile).g);}
 /* The whole day's targets: energy, then protein, then fat as the goal's share of the
-   energy, carbs with what is left (never under 50 g). Water is 35 ml per kg, rounded
+   energy, carbs with what is left. Protein stays inside its share of the energy, and gives way
+   down to its least where carbs would be under 130 g (the Institute of Medicine's daily need). Water is 35 ml per kg, rounded
    to a glass. Steps only where the goal leans on them. null when targetKcalOf is:
    the caller asks for what missingOf names. */
 function macroTargetsOf(profile,body,energy){
-  var pr=profile||{},G=goalOf(eatGoalOf(pr)),w=weightOf(pr,body),tk=targetKcalOf(pr,body,energy);
+  var pr=now(profile,body),G=goalOf(eatGoalOf(pr)),w=weightOf(pr,body),tk=targetKcalOf(pr,body,energy);
   if(tk==null)return null;
   var kc=Math.round(tk/10)*10,p=proteinFor(pr,w),f=Math.round(kc*(G.fat||0.28)/9);
+  var R=proteinRule(pr),each=p/R.g;p=Math.min(p,Math.round(kc*R.top/4));
+  var short=130-(kc-p*4-f*9)/4;if(short>0)p=Math.max(Math.min(p,Math.round(each*R.least)),Math.round(p-short));
   var out={kcal:kc,p:p,f:f,c:Math.max(50,Math.round((kc-p*4-f*9)/4))};
   out.water=Math.max(2000,Math.round(w*35/250)*250);
-  if(G.steps)out.steps=G.steps;
+  var st=stepsOf(pr);if(st)out.steps=st;
   return out;}
 /* Calories burned by a resistance session, the standard MET equation at 5.0 METs:
      kcal = MET × 3.5 × kg / 200 × active minutes
@@ -218,6 +231,6 @@ function bodyFatOf(profile,body){
   return {bf:bf==null?null:r1(bf),src:src,date:date,need:own?[]:need,
     lean:bf!=null&&wt?r1(wt*(1-bf/100)):null};}
 
-export {avg7Of, bmrOf, bodyFatOf, changeOf, daysBetween, kcalFloorOf, lastWeightOf, macroTargetsOf, maintenanceInUseOf,
+export {leastKcalOf, avg7Of, bmrOf, bodyFatOf, changeOf, daysBetween, kcalFloorOf, lastWeightOf, macroTargetsOf, maintenanceInUseOf,
         measurementsOf, missingOf, proteinFor, rateOf, sessionKcalOf, targetKcalOf, tdeeFormulaOf, tdeeOf, weighInsOf,
         weightChangeOf, weightChangesOf, weightOf, weightTrendOf};

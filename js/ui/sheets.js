@@ -398,7 +398,7 @@ function vSheet(){
     /* The frame's result row: picture, name, then variant · muscle · equipment ·
        difficulty, then the action. The muscle only earns a slot when the muscle
        filter is not already showing it. Picking one adds it and returns to the day. */
-    var NOT={floor:"Lies down: not for your health",skip:"You left it out of your plans"};
+    var NOT={easy:"Hard to start with: your plan has an easier one",floor:"Lies down: not for your health",skip:"You left it out of your plans"};
     function whyNot(n){for(var i=0;i<LIMS.length;i++)if(avoids(n,[LIMS[i]]))return LIMS[i];return "";}
     function exRow(l,k){
       var meta=[exVariant(l[0])?esc(exVariant(l[0])):"",

@@ -17,7 +17,8 @@ import {statusOf} from "../coach/landmarks.js";
 import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
-import {eatGoalOf, noCut, goalOf, goalsOf, proteinOf} from "../data/goals.js";
+import {usesTrain} from "./feat.js";
+import {eatGoalOf, kidneys, noCut, whyNoCut, goalOf, goalsOf} from "../data/goals.js";
 import {kitName} from "../data/gearart.js";
 import {gentle} from "./conditions.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
@@ -35,7 +36,7 @@ import {S, split} from "../state.js";
 import {wdName} from "./schedule.js";
 import {fmtN, num} from "../util.js";
 import {t, tm} from "../i18n/dict.js";
-import {lightOnPurpose} from "./conditions.js";
+import {smallOnPurpose} from "./conditions.js";
 import {watch} from "./watch.js";
 import {foodDrift, trainDrift, workoutDrift} from "./drift.js";
 import {exName} from "../i18n/exnames.js";
@@ -77,6 +78,8 @@ function canBalance(prog,p){
 
 /* Every finding, before the ones kept as they are are left out and before sorting: the
    head (js/engine/head.js) reads these, so it can say why one is not shown. */
+/* Why nothing is taken off the food, said to the person (goals.js whyNoCut). */
+var WHOCUT={age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing."};
 function checkPlansAll(){
   var out=[],p=S.profile||{},G=goalOf(p.goal),GE=goalOf(eatGoalOf(p)),w=lastWeight()||num(p.weight);
   var known=num(p.age)>0&&num(p.height)>0&&w>0;
@@ -98,7 +101,7 @@ function checkPlansAll(){
   if(known&&cur){
     if(noCut(p)&&cur<td*0.9)
       out.push({id:"no-cut",area:"food",sev:3,title:t("No calorie cut for now"),
-        why:fill(t("Your target is {cur} kcal and you burn about {td}. While you are pregnant or under 18, eat what you burn: {sug} kcal. Talk to your doctor before trying to lose weight."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
+        why:fill(t("Your target is {cur} kcal and you burn about {td}. {who} Eat what you burn: {sug} kcal. Talk to your doctor before trying to lose weight."),{who:t(WHOCUT[whyNoCut(p)]||""),cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
     else if(GE.kcal<0&&cur>=td-50)
       out.push({id:"kcal-up",area:"food",sev:3,title:t("Your calories will not lose fat"),
@@ -118,9 +121,9 @@ function checkPlansAll(){
       out.push({id:"kcal-off",area:"food",sev:2,title:t("Your calories are far from maintenance"),
         why:fill(t("Your goal holds your weight, but {cur} kcal is {d} kcal from your maintenance of about {td}."),{cur:k50(cur),td:k50(td),d:k50(Math.abs(cur-td))}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
-    if(num(g.p)&&num(g.p)<sug.p*0.85)
+    if(num(g.p)&&num(g.p)<sug.p*0.85&&!kidneys(p))
       out.push({id:"protein",area:"food",sev:2,title:t("Protein is low for your goal"),
-        why:fill(t("{p} g a day is {k} g per kg. For your goal about {s} g ({gk} g per kg) keeps and builds muscle."),{p:g.p,k:(g.p/w).toFixed(1),s:sug.p,gk:proteinOf(p)}),
+        why:fill(t(usesTrain()?"{p} g a day is {k} g per kg. For your goal about {s} g ({gk} g per kg) keeps and builds muscle.":"{p} g a day is low for your weight. About {s} g a day keeps you strong."),{p:g.p,k:(g.p/w).toFixed(1),s:sug.p,gk:(sug.p/w).toFixed(1)}),
         fix:{label:fill(t("Use {s} g"),{s:sug.p}),act:"protein"},sig:[g.p,sug.p]});}
 
   /* ---- the road to the goal weight (engine/forecast.js, 3.81) ---- */
@@ -192,10 +195,10 @@ function checkPlansAll(){
     /* What the plan builder already did all it could for is not a finding: if
        Balance the volume would move nothing (the sessions are full), offering it is a
        button that does nothing, and the app arguing with its own plan. */
-    var tight=low.length&&!canBalance(prog,p)&&!lightOnPurpose(p)?low:[];if(tight.length)low=[];
+    var tight=low.length&&!canBalance(prog,p)&&!smallOnPurpose(p)?low:[];if(tight.length)low=[];
     /* Kept light on purpose while stress is high or sleep short (js/engine/stress.js):
        asking for more would argue with the plan built for it. */
-    if(lightOnPurpose(p))low=[];
+    if(smallOnPurpose(p))low=[];
     var high=vc.filter(function(v){return v.status==="high";}).map(function(v){return v.m;});
     if(low.length)
       out.push({id:"vol-low",area:"train",sev:G.train==="hyp"?2:1,title:t("Some muscles get little training"),
@@ -314,7 +317,7 @@ function checkPlansAll(){
   else if(sc){
     var w0=sc.what[0],names=sc.out.slice(0,3).map(exName).join(S.prefs.lang==="ar"?"، ":", ")+(sc.out.length>3?" …":"");
     out=out.filter(function(x){return !/^vol-|^surplus-low$/.test(x.id);});
-    out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",skip:"Your week has a lift you left out",goal:"Your goal changed, your week hasn't",
+    out.push({id:"setup",area:"train",sev:3,title:t({gear:"Your equipment changed, your week hasn't",limits:"Your week loads a sore spot",easy:"Your week can start easier",skip:"Your week has a lift you left out",goal:"Your goal changed, your week hasn't",
         level:"Your experience changed, your week hasn't",back:"You're back: your week can grow again",focus:"What you want to bring up changed, your week hasn't",wd:"Your training days changed, your week hasn't",health:"Your health answers changed, your week hasn't",conds:"Your health answers changed, your week hasn't"}[w0]||"Your time changed, your week hasn't"),
       why:w0==="gear"&&bigSwap(prog,sc)?lossSays(lossOf(prog,sc))
         :sc.out.length?fill(t("{x}: no longer for you. Each is swapped for its closest match you can do, and the sets are evened out."),{x:names})

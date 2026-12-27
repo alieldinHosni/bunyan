@@ -1,4 +1,4 @@
-import {allowed, AVOID_OPTS} from "../mealplan.js";
+import {allowed, AVOID_OPTS, similarFoods} from "../mealplan.js";
 import {avoids, BUILT, generatePlan, limitsOf, standIn, usable} from "../plan.js";
 import {isActivity} from "../../data/activities.js";
 import {EXDB, isCompound, LIB, libFind, movementOfEx} from "../../data/exercises.js";
@@ -9,6 +9,11 @@ import {macroTargetsOf} from "../body.js";
 /* The assessment's answers, followed (3.88, owner 22 Dec: "whatever info is in the assessment
    is accurately executed"). */
 function run(t){
+  /* A food of their own, named in Arabic (4.76): read for what it says, and not put forward for what it does not. */
+  t.eq([["عجة بالبيض","eggs"],["مكرونة بالبشاميل","dairy"],["مكرونة بالبشاميل","gluten"],["سمك مشوي","fish"],["جمبري","shellfish"],["رز بالمكسرات","nuts"],["حلاوة طحينية","sesame"]].filter(function(x){return allowed({id:"my_"+x[0],n:x[0],cat:"My Foods"},{avoid:[x[1]]});}),[],"an allergy is read in Arabic too");
+  t.ok(allowed({id:"my_r",n:"موز",cat:"My Foods"},{avoid:["nuts","eggs"]}),"a banana is not a nut");
+  var mine=[{id:"my_x",n:"أكلة ماما",cat:"My Foods",per:100,kcal:154,p:11,c:1,f:12}],it={fid:"omelette",kcal:300,p:22,c:1,f:24};
+  t.eq([similarFoods(it,{avoid:["eggs"],mine:mine},3).length,similarFoods(it,{avoid:[],mine:mine},3).filter(function(x){return x.food.id==="my_x";}).length],[0,1],"what is in it is not known: not offered to someone who leaves something out");
   /* What a dish holds, for an allergy or a diet: by the dish, not its id. */
   var no=function(id,k){return !allowed({id:id,cat:""},{avoid:[k]});},diet=function(id,d){return allowed({id:id,cat:""},{diet:d});};
   t.eq([["shakshuka","eggs"],["mayonnaise","eggs"],["ayran","dairy"],["butter","dairy"],["harees","gluten"],["fattoush","gluten"],["tabbouleh","gluten"],["hummus_dip","sesame"],["baba_ganoush","sesame"],["tameya","sesame"],["tempeh","soy"],["granola","nuts"],["kabsa","poultry"],["mince_cooked","redmeat"],["calamari","fish"]]

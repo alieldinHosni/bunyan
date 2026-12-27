@@ -21,7 +21,7 @@
      notes[] {id, text} what changed and why, by condition, for the screens
    }
    Pure apart from reading the profile passed in. */
-import {birthDays, energyExtra, goalOf, isPreg, noCut, pregLate} from "../data/goals.js";
+import {birthDays, energyExtra, goalOf, isPreg, kidneys, noCut, pregLate} from "../data/goals.js";
 import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 import {num, today} from "../util.js";
 
@@ -31,6 +31,7 @@ var ASK=[["hypertension","High blood pressure"],["coronary_heart_disease","Heart
   ["osteoporosis","Osteoporosis or low bone density"],["arthritis","Arthritis"],["chronic_lung_disease","Asthma or another lung condition"],
   ["peripheral_arterial_disease","Leg pain from poor circulation (PAD)"],["cancer","Cancer, during or after treatment"],
   ["pregnancy_early","Pregnant, first 12 weeks"],["pregnancy_late","Pregnant, past 12 weeks"],["postpartum","Had a baby in the last year"],
+  ["kidney_disease","Kidney disease"],
   ["pelvic_symptoms","Leaking, or heaviness below"],
   /* Opt-in, never inferred from a BMI (owner, 3 Nov): the book's guidelines for a higher
      body weight are about comfort — standing or seated work, 10–15 reps, breathing. */
@@ -156,6 +157,7 @@ function lines(R,p){
   if(ids0(R,"pelvic_symptoms")&&!((p.birth||{}).signs||[]).length)out.push(["Leaking or heaviness is common and can be treated: see a pelvic health physiotherapist or your doctor.",{}]);
   if(R.birth||ispreg(p)||ids0(R,"pelvic_symptoms"))out.push(["Pelvic floor squeezes three times a day, every day: 10 slow, held 8 to 10 seconds, and 10 quick.",{}]);
   if(p&&energyExtra(p)&&p.birth&&energyExtra(p)!==300)out.push(["Your food target has about {n} kcal more a day for making milk.",{n:energyExtra(p)}]);
+  if(p&&kidneys(p))out.push(["Protein is kept low for your kidneys. If your doctor or dietitian gave you a number, use theirs.",{}]);
   if(R.noFloor)out.push(["No lying on your back or front: those lifts are swapped for seated, standing or incline ones.",{}]);
   if(p&&noCut(p)&&goalOf(p.goal).kcal<0)out.push(["No calorie cut: your food target is what you burn in a day. Talk to your doctor before trying to lose weight.",{}]);
   if(R.noPlyo&&!R.birth)out.push([R.preg?"No jumps, and no sport with contact or a risk of falling.":"No jumps.",{}]);
@@ -186,10 +188,13 @@ function lines(R,p){
    better. profile.stressAt is the day it was said. */
 var FOLLOW_DAYS=28;
 
+/* A week kept small on purpose, for that or because they start at sixty or later (plan.js startsEasy):
+   nothing asks for more of it. */
+function smallOnPurpose(p){return lightOnPurpose(p)||num((p||{}).age)>=60&&(p||{}).level==="new";}
 function lightOnPurpose(p){p=p||{};return p.stress==="high"||(num(p.sleep)>0&&num(p.sleep)<6);}
 function addDays(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 /* The day the coach asks again, or "". */
 function followOn(p){p=p||{};return lightOnPurpose(p)&&p.stressAt?addDays(p.stressAt,FOLLOW_DAYS):"";}
 function followDue(p){var f=followOn(p);return !!f&&today()>=f;}
 
-export {FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+export {smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};

@@ -1,4 +1,4 @@
-import {FORMULA_V, fromV1, retarget, v1TargetsOf, v2TargetsOf} from "../retarget.js";
+import {FORMULA_V, v3TargetsOf, fromV1, retarget, v1TargetsOf, v2TargetsOf} from "../retarget.js";
 
 var MAN={age:30,height:180,weight:80,sex:"m",activity:1.4,goal:"lose"};
 var WOMAN={age:25,height:165,weight:60,sex:"f",activity:1.55,goal:"gain"};
@@ -43,7 +43,13 @@ function run(t){
   var m=Object.assign({},MAN,{goal:"maintain"}),mt=v1TargetsOf(m,[],null),f=blob(m,mt);
   r=retarget(f);
   t.eq([r.changed,f.goals.kcal],[false,mt.kcal],"a goal whose numbers did not change: left as it is");
-  t.eq(retarget(blob(MAN,{kcal:1990,p:160,f:62,c:198},[],{formulaV:3})),null,"a profile already on version 3: nothing due");
+  t.eq(retarget(blob(MAN,{kcal:1990,p:160,f:62,c:198},[],{formulaV:FORMULA_V})),null,"a profile already on the current version: nothing due");
+  /* Version 3 to 4 (4.76): age, whether they lift, the weight. */
+  var old={age:72,height:158,weight:70,sex:"f",activity:1.4,goal:"lose",asked:"food"},o3=v3TargetsOf(old,[],null),ob=blob(old,o3,[],{formulaV:3}),or=retarget(ob);
+  t.eq([o3.p,or.changed,ob.goals.p<90,ob.goals.c>=130,ob.goals.steps],[168,true,true,true,4000],"72, food only: 168 g of protein becomes under 90, the carbs come back, the steps are hers");
+  t.eq(or.before.p,168,"kept for Undo");
+  var own=blob(old,Object.assign({},o3,{p:60,c:300}),[],{formulaV:3});retarget(own);t.eq(own.goals.p,60,"a number of their own, a doctor's: left");
+  var mb=blob(MAN,v3TargetsOf(MAN,[],null),[],{formulaV:3});t.eq(retarget(mb).changed,false,"a man of 30 who lifts: the book's figures, as they were");
   /* Version 2 to 3: only recomposition's protein moved. */
   var rc=Object.assign({},MAN,{goal:"recomp"}),r2=v2TargetsOf(rc,[],null),b2=blob(rc,r2,[],{formulaV:2}),rr=retarget(b2);
   t.eq([rr.changed,b2.goals.p,b2.formulaV],[true,192,FORMULA_V],"recomposition's 2.2 g/kg targets are rebuilt at 2.4");
