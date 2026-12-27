@@ -502,7 +502,9 @@ function body(a){
      +'<p class="as-err" id="as_err" aria-live="polite">'+esc(a.err||"")+'</p>';}
   else if(s==="goal"){
     /* The main goal, one tap; others, if any, on the next screen (js/data/goals.js). */
-    h+=q(t("What's your main goal?"));
+    /* What the picked one means, in plain words (owner, 27 Dec: "not all the
+       people understand everything"). One line, always there, so nothing moves. */
+    h+=q(t("What's your main goal?"),t(GOALS[a.goal]?GOALS[a.goal].desc:"Tap one to see what it means."),1);
     h+='<div class="ascards asgoals asgrid">'+(doesTrain(a)?GOAL_ORDER:FOODGOALS).map(function(k){
       return card("goal",k,t(GOALS[k].label),t(GOALS[k].desc),a.goal===k,goalArt(k));}).join("")+'</div>';}
   else if(s==="goal2"){

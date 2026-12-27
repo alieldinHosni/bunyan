@@ -1,3 +1,14 @@
+# BUNYAN 4.75 — Android and Arabic — 27 December 2026
+
+- **Light mode was dark, colours dull:** some phones' browsers lay their own dark over pages. The app now says `color-scheme: only light` / `only dark` for its own mode (CSS and the meta, `theme.js`, and before the first paint). Reproduced and fixed with Chromium's forced dark. Samsung's own switch may still ignore it (developers' reports disagree), so on that browser the Theme sheet says where to turn it off. **Not tried on a real Samsung phone.**
+- **Opening screen:** a white frame round the icon is Samsung's treatment of a maskable icon. That browser gets `manifest-samsung.webmanifest`, without one; the name is "Bunyan" and the ground the icon's own. A phone keeps what it was given, so the app has to be added again.
+- **Height in Arabic:** the head line had no width (left and inline-end were the same side), the number sat on the tape, the figure stood against it; now the mirror of English, in سم.
+- **The ruler:** its figure counts to where the ruler is instead of jumping, with steady decimals; light ticks at most every 60 ms (`tap`), everywhere.
+- **Plain words:** تنشيف and تضخيم are gone from what the app says (the chat still understands them): خسارة الوزن والدهون, بناء العضلات; حديد is أوزان. The goal question explains the picked goal in one line.
+- **Foods in English in Arabic:** the names are in the food list, which loads on demand, and a planned meal opened from a cold start never asked for it. `foodName` notes what it could not name and the render asks (`namesMissed`).
+- **The plate of a planned meal** shows that meal's own foods (`served`), not one drawing for every meal; it goes by the foods, so a meal can be called anything.
+- Seen, not changed yet: for an older beginner the protein and step targets look high, and a week without equipment opens with full push-ups. To be looked at next.
+
 # BUNYAN 4.74 — the time you give is the time a workout takes — 27 December 2026
 
 The assessment asks for a session length, "Warm-up included", and it was not: the lifting never got less than 25 minutes, plus five of slack, plus the warm-up. Thirty minutes came to 35–38; twenty was the same workout as thirty.

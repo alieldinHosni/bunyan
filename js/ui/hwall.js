@@ -8,6 +8,7 @@
    Nothing here re-renders: the field's value is set and an input event sent, as typing
    would (handlers/fields.js keeps the draft, in centimetres); the drawing moves by
    style alone. */
+import {t} from "../i18n/dict.js";
 import {tap} from "./view.js";
 
 var MIN=120,MAX=230,drag=null;
@@ -25,8 +26,8 @@ function draw(w,cm){
   w.style.setProperty("--hpx",h.toFixed(1)+"px");
   /* The badge on the head line says it, in the unit picked. */
   var b=w.querySelector(".ashw-b");if(b){var c=Math.round(Math.max(MIN,Math.min(MAX,cm)));
-    var txt=inches(w)?(function(i){return Math.floor(i/12)+"\u2032 "+(i%12)+"\u2033";})(Math.round(c/2.54)):c+" cm";
-    if(b.textContent!==txt)b.textContent=txt;}}
+    var txt=inches(w)?(function(i){return Math.floor(i/12)+"\u2032 "+(i%12)+"\u2033";})(Math.round(c/2.54)):c+" "+t("cm");
+    if(b.textContent!==txt)b.innerHTML=inches(w)?'<span class="num">'+txt+'</span>':'<span class="num">'+c+'</span> '+t("cm");}}
 function setCm(w,cm,quiet){
   cm=Math.max(MIN,Math.min(MAX,cm));
   var f=field();if(!f)return;
@@ -66,7 +67,7 @@ function wallHtml(o){
   return '<div class="ashw" data-unit="'+(o.inches?"in":"cm")+'" data-def="'+(o.def||170)+'">'
    +'<div class="ashw-wall" aria-hidden="true"><div class="ashw-tape">'+marks+'</div>'
    +'<div class="ashw-fig">'+o.fig+'</div>'
-   +'<div class="ashw-shadow"></div><div class="ashw-head"><span></span><b class="ashw-b num" dir="ltr"></b></div><div class="ashw-floor"></div></div>'
+   +'<div class="ashw-shadow"></div><div class="ashw-head"><span></span><b class="ashw-b"></b></div><div class="ashw-floor"></div></div>'
    +'<div class="ashw-steps"><button type="button" class="btn g" data-hstep="-1" aria-label="'+o.less+'">−</button>'
    +'<button type="button" class="btn g" data-hstep="1" aria-label="'+o.more+'">+</button></div></div>';}
 

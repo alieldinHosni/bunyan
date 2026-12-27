@@ -49,6 +49,8 @@ function applyLook(){
   if(de.getAttribute("data-theme")!==mode)de.setAttribute("data-theme",mode);
   if(look===last)return;
   last=look;
+  /* "only": this mode as it is, no browser's own dark laid over it (index.html color-scheme). */
+  var cs=document.querySelector('meta[name="color-scheme"]');if(cs)cs.setAttribute("content","only "+mode);
   try{localStorage.setItem("bunyan:look",look);}catch(e){}
   var meta=document.querySelector('meta[name="theme-color"]');
   /* Not while the intro shows: it keeps the status bar dark (js/app.js liftSplash). */
@@ -66,4 +68,8 @@ function changeLook(fn){
     try{document.startViewTransition(fn);return;}catch(e){}}
   fn();}
 
-export {applyLook, changeLook, iconOf, iconPal, modeOf, themeName, themeOf, THEMES};
+/* Samsung's browser can lay its own dark over every page whatever the page says; nothing tells the
+   app that it does, so the Look sheet says where to turn it off, on that browser only. */
+function recolours(){return /SamsungBrowser/.test((typeof navigator!=="undefined"&&navigator.userAgent)||"");}
+
+export {applyLook, recolours, changeLook, iconOf, iconPal, modeOf, themeName, themeOf, THEMES};

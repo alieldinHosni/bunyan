@@ -317,7 +317,7 @@ var PLAN_AR={
   "Upper / Lower":"علوي / سفلي","Strength 5×5":"قوة 5×5","Push / Pull / Legs":"دفع / سحب / أرجل",
   "Push / Pull / Legs × 3":"دفع / سحب / أرجل × 3","Home Dumbbells":"دمبل في البيت",
   "Glutes & Legs Focus":"تركيز جلوتس وأرجل","Full Body":"فول بودي",
-  "Footballer: Strength & Conditioning":"لاعب كورة: قوة ولياقة","Fat Loss: Lift + Cardio":"تنشيف: حديد + كارديو",
+  "Footballer: Strength & Conditioning":"لاعب كورة: قوة ولياقة","Fat Loss: Lift + Cardio":"خسارة الدهون: أوزان + كارديو",
   "Bro Split":"كل يوم عضلة","Bodyweight":"وزن الجسم","Arnold Split":"نظام أرنولد","Anterior / Posterior":"أمامي / خلفي",
   "Rest":"راحة","Legs":"أرجل","Push":"دفع","Pull":"سحب","Upper":"علوي","Lower":"سفلي",
   "Shoulders & Arms":"أكتاف وذراع","Chest & Back":"صدر وظهر","Cardio":"كارديو","Workout":"تمرين",

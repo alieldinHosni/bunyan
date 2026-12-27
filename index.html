@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bunyan">
 <meta name="theme-color" content="#070B1A">
+<meta name="color-scheme" content="dark light">
 <title>Bunyan — Train · Fuel · Progress</title>
 <!-- preload: tools/preload.mjs -->
 <link rel="modulepreload" href="./js/app.js">
@@ -225,6 +226,9 @@
    ("red|dark|red"), kept small for exactly this read (js/ui/theme.js writes it). The tab's
    icon and the one a phone puts on its Home Screen are the theme's own, or the one chosen
    in Settings (icon-180.png is Blue's). */
+/* Samsung's browser builds the opening screen from the maskable icon and sets it in a white frame
+   (owner, 27 Dec); without one it uses the whole icon. Every other browser keeps it. */
+try{if(/SamsungBrowser/.test(navigator.userAgent))document.querySelector('link[rel="manifest"]').setAttribute("href","manifest-samsung.webmanifest");}catch(e){}
 try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.documentElement;
   /* Pink was replaced by Blue: a phone that last showed Pink opens in Blue. */
   if(l[0]==="pink")l[0]="blue";
@@ -233,7 +237,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   var ic=/^(red|blue|mono)$/.test(l[2])?l[2]:l[0];
   if(/^(red|mono)$/.test(ic))[].forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'),
     function(k){k.setAttribute("href","icon-"+ic+"-180.png");});
-  if(/^(dark|light)$/.test(l[1]))d.setAttribute("data-theme",l[1]);
+  if(/^(dark|light)$/.test(l[1])){d.setAttribute("data-theme",l[1]);document.querySelector('meta[name="color-scheme"]').setAttribute("content","only "+l[1]);}
   /* The intro, decided before its first frame (owner, 25 Nov: "the intro sometimes
      glitch"): it was chosen by js/app.js once the modules had run, and a profile with
      the intro short or off switched its animations mid-way. The fourth part of the key:
@@ -683,6 +687,11 @@ html,body{margin:0;color:var(--text);
    body stays clear so the layer shows between the cards. */
 /* The app keeps what is tapped in place itself (js/ui/steady.js); Safari has no anchoring
    of its own and the others' would add a second correction to ours. */
+/* The app has its own dark and light: said here, so a phone's browser does not recolour it on top
+   (owner, 27 Dec, Android: dull buttons, a ruler with black marks). */
+:root{color-scheme:dark light}
+:root[data-theme="dark"]{color-scheme:only dark}
+:root[data-theme="light"]{color-scheme:only light}
 html{background:var(--bg);overflow-anchor:none}
 body{background:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--ground)}
@@ -6913,7 +6922,7 @@ html[data-palette] .as-in{display:flex;flex-direction:column;gap:var(--s4);margi
 .asnum{position:relative;background:var(--raised);border-radius:var(--r4);padding:var(--s3) var(--s4) var(--s4)}
 .asnum label{gap:var(--s1)}
 html[data-palette] .asnum label>span{font-size:13px;font-weight:600;color:var(--dim)}
-html[data-palette] .asnum input{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-.02em;min-height:52px;background:none;border:none;box-shadow:none;padding:0}
+html[data-palette] .asnum input{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;min-height:52px;background:none;border:none;box-shadow:none;padding:0}
 .asnum-u{position:absolute;top:var(--s2);inset-inline-end:var(--s2);display:flex;gap:var(--s1);z-index:1}
 html[data-palette] .asnum-u .aschip{min-height:32px;padding:0 var(--s3);font-size:13px}
 .asrul{position:relative;margin:var(--s2) calc(-1*var(--s4)) 0;height:52px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
@@ -6930,8 +6939,8 @@ html[data-palette] .asnum-u .aschip{min-height:32px;padding:0 var(--s3);font-siz
 /* The drawing's own margin (head top at 7.5, feet at 157.5 of its 164): scaled so the head meets the line and the feet the floor. */
 .ashw-fig{position:absolute;bottom:calc(var(--hpx) * -0.0433);left:calc(50% - 64px);height:calc(var(--hpx) * 1.0933);transform:translateX(-50%);transition:height var(--m-micro) var(--e-standard),bottom var(--m-micro) var(--e-standard)}
 .ashw-fig .art{height:100%;width:auto}
-.ashw-head{position:absolute;left:var(--s3);inset-inline-end:0;bottom:var(--hpx);height:0;border-top:2px solid var(--accent);transition:bottom var(--m-micro) var(--e-standard)}
-.ashw-head span{position:absolute;inset-inline-end:4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.ashw-head{position:absolute;inset-inline-start:var(--s3);inset-inline-end:0;bottom:var(--hpx);height:0;border-top:2px solid var(--accent);transition:bottom var(--m-micro) var(--e-standard)}
+.ashw-head>span{position:absolute;inset-inline-end:4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .ashw-floor{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--border)}
 /* A tape you would hang on a wall: a raised strip, its marks and figures on it; the wall a
    soft light from above; the figure's shadow on the floor; dragging lights the line. */
@@ -6940,11 +6949,14 @@ html[data-palette] .asnum-u .aschip{min-height:32px;padding:0 var(--s3);font-siz
   background:linear-gradient(90deg,rgba(var(--accent-rgb),.10),rgba(var(--accent-rgb),.18));box-shadow:inset 0 0 0 1px rgba(var(--accent-rgb),.22)}
 .ashw-shadow{position:absolute;bottom:-6px;left:calc(50% - 64px);width:calc(var(--hpx) * .42);height:14px;transform:translateX(-50%);border-radius:50%;
   background:radial-gradient(closest-side,rgba(0,0,0,.35),transparent);transition:width var(--m-micro) var(--e-standard)}
-.ashw-b{position:absolute;left:var(--s1);top:-30px;padding:3px var(--s2);border-radius:var(--rpill);background:var(--accent);color:var(--onAccent);font-size:13px;font-weight:700;
+.ashw-b{position:absolute;inset-inline-start:var(--s1);top:-30px;padding:3px var(--s2);border-radius:var(--rpill);background:var(--accent);color:var(--onAccent);font-size:13px;font-weight:700;
   white-space:nowrap;transition:transform var(--m-micro) var(--e-standard)}
 .ashw.drag .ashw-b{transform:scale(1.12)}
 .ashw.drag .ashw-head{border-top-width:3px}
 .ashw.drag .ashw-fig,.ashw.drag .ashw-head,.ashw.drag .ashw-shadow{transition:none}
+/* In Arabic the tape hangs on the left and the figure stands to its right, the same distance off
+   (owner, 27 Dec: the line was gone and the figure stood against the tape). */
+[dir="rtl"] :is(.ashw-fig,.ashw-shadow){left:calc(50% + 64px)}
 .ashw-steps{display:flex;gap:var(--s2);margin-top:var(--s2)}
 .ashw-steps .btn{flex:1;font-size:22px;min-height:44px}
 @media (prefers-reduced-motion:reduce){.ashw-fig,.ashw-head{transition:none}}
@@ -7518,8 +7530,10 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-left b{font-family:var(--display);font-size:calc(var(--fs-p) * .268);font-weight:700;line-height:1.1;letter-spacing:-.025em}
 .fs-left.long b{font-size:calc(var(--fs-p) * .213)}
 .fs-left small{font-size:clamp(12px,calc(var(--fs-p) * .07),15px);font-weight:500;color:var(--sub)}
-.fs-none{position:absolute;inset:0;display:grid;place-items:center}
-.fs-none .art{width:calc(var(--fs-p) * .52);height:auto}
+/* A planned meal's foods on its plate, one to four (views/food.js served). */
+.fs-srv{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:calc(var(--fs-p) * .02);width:calc(var(--fs-p) * .8);margin:auto}
+.fs-srv img{width:calc(var(--fs-p) * .36);height:calc(var(--fs-p) * .36);border-radius:50%;object-fit:cover}
+.fs-srv.n1 img{width:calc(var(--fs-p) * .62);height:calc(var(--fs-p) * .62)}
 .fs-fp{position:absolute;inset:0;display:grid;place-items:center;color:var(--text)}
 .fs-fp .fpic{width:calc(var(--fs-p) * .2);height:calc(var(--fs-p) * .2);margin:0;border:0;background:none;color:inherit}
 .fs-fp .fpic svg{width:100%;height:100%;stroke-width:1.5}

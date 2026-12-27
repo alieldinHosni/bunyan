@@ -6,7 +6,7 @@ import {arabicReady, loadArabic, t} from "../i18n/dict.js";
 import {setFigure} from "../data/bodymap.js";
 import {vFood} from "./views/food.js";
 import {vCoach} from "./views/coach.js";
-import {FOODDB, loadFoods} from "../engine/nutrition.js";
+import {FOODDB, loadFoods, namesMissed} from "../engine/nutrition.js";
 import {vAssess} from "./views/assess.js";
 import {headFresh} from "../engine/head.js";
 import {adviceCount} from "./views/pcheck.js";
@@ -411,6 +411,8 @@ function render(){
   bindMore(render);
   syncFigs();
   syncRulers();syncWall();
+  /* A food named in Arabic before the food list was in: drawn again when it is. */
+  if(namesMissed()&&!foodsAsked){foodsAsked=true;loadFoods(function(){foodsAsked=false;render();});}
   syncStuck();
   /* The drawings: each draws in once a screen, carried on through re-renders (js/ui/art.js). */
   startArts(asNow<0?view:view+asNow,swipedIn);
