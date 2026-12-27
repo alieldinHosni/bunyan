@@ -1,3 +1,7 @@
+# BUNYAN 4.56 — more of Bunyan's own exercise photographs — 27 December 2026
+
+Split squat with dumbbells, standing military press, EZ-bar curl, preacher curl, barbell deadlift, push-ups, Bulgarian split squat (PR #352; 32 of 939 done). Each looked at for the man, clothes, hands, equipment and technique.
+
 # BUNYAN 4.55 — more of Bunyan's own exercise photographs — 27 December 2026
 
 Hammer curls, leg extensions, seated cable rows, barbell bench press, standing biceps cable curl, machine shoulder press, butterfly (PR #352; 25 of 939 done). Each looked at for the man, clothes, hands, equipment and technique.

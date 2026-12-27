@@ -295,7 +295,7 @@ function exFigs(n){
   var m=exMedia(n); return (m&&m.own&&!m.ph&&m.i&&(isChecked(n)||STILLS_KEPT[n]===1)&&FIGS[m.i])||0;}
 /* Bunyan's own photographs (owner, 26 Dec: one man, start and finish, in place of the library's), put in by
    tools/exercise-photos.py once each has been looked at: by exercise id, img/exp/<id>-0.webp, -1.webp and -s.webp. */
-var SHOTS="Barbell_Bench_Press_-_Medium_Grip Barbell_Incline_Bench_Press_-_Medium_Grip Barbell_Squat Bent_Over_Barbell_Row Butterfly Hack_Squat Hammer_Curls Hanging_Leg_Raise Incline_Dumbbell_Press Leg_Extensions Leg_Press Machine_Bench_Press Machine_Shoulder_Military_Press Plank Pullups Reverse_Flyes Romanian_Deadlift Seated_Cable_Rows Seated_Dumbbell_Press Seated_Leg_Curl Side_Lateral_Raise Standing_Biceps_Cable_Curl Standing_Calf_Raises Triceps_Pushdown_-_Rope_Attachment Wide-Grip_Lat_Pulldown";
+var SHOTS="Barbell_Bench_Press_-_Medium_Grip Barbell_Deadlift Barbell_Incline_Bench_Press_-_Medium_Grip Barbell_Squat Bent_Over_Barbell_Row Butterfly EZ-Bar_Curl Hack_Squat Hammer_Curls Hanging_Leg_Raise Incline_Dumbbell_Press Leg_Extensions Leg_Press Machine_Bench_Press Machine_Shoulder_Military_Press Plank Preacher_Curl Pullups Pushups Reverse_Flyes Romanian_Deadlift Seated_Cable_Rows Seated_Dumbbell_Press Seated_Leg_Curl Side_Lateral_Raise Split_Squat_with_Dumbbells Standing_Biceps_Cable_Curl Standing_Calf_Raises Standing_Military_Press Triceps_Pushdown_-_Rope_Attachment Wide-Grip_Lat_Pulldown bn_bulgarian_split_squat";
 var SHOTSET={};SHOTS.split(" ").forEach(function(i){if(i)SHOTSET[i]=1;});
 function ownShots(n){var i=MINE[n]?null:exIdOf(n);return i&&SHOTSET[i]?i:"";}
 /* For the browser tests of the live figure only: an exercise as it is before its photographs are made. */
