@@ -729,7 +729,7 @@ PRE_WORKOUT,
 
 /* ================================================================ the app */
 {id:"app-team",group:"app",title:["Sharing with a coach","المشاركة مع مدرب"],glyph:"people",
- ex:["how do i share my account with my coach","can my trainer see my progress","share my progress with a coach","how do i follow my mother","follow my trainee","can i help someone with their plan","send my workouts to my trainer",
+ ex:["how do i share my account with my coach","can my trainer see my progress","share my progress with a coach","how do i follow a family member","follow my trainee","can i help someone with their plan","send my workouts to my trainer",
    "ازاي اشارك حسابي مع المدرب","عايز المدرب يشوف تقدمي","ازاي اتابع حد","اتابع متدرب عندي","ابعت تقدمي للكوتش"],
  need:/share|coach|trainer|trainee|follow|send|help|مدرب|كوتش|اشارك|شارك|اتابع|متدرب|ابعت/, beats:["goal","plan","help","track","weights","today"],
  a:[["Profile, then Share with a coach: choose what they can see, and send it to them on WhatsApp. They paste it into People I help, on their own Bunyan.",
