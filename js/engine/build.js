@@ -45,8 +45,7 @@
 import {needsOf, onOwn} from "../data/gearart.js";
 import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
-import {liftMins} from "./clock.js";
-import {RANGE, recoverOf, statusOf} from "../coach/landmarks.js";
+import {liftMins, RANGE, recoverOf, statusOf} from "../coach/landmarks.js";
 import {focusMuscles, focusParts, works} from "../data/parts.js";
 
 var BIG=["Chest","Back","Quads","Shoulders","Hamstrings","Glutes"];

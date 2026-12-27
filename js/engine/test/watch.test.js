@@ -3,7 +3,7 @@
    edges: when each speaks, and when it must not. */
 import {watch} from "../watch.js";
 import {fitToTime, buildPlan, dayMinutes, HOW} from "../plan.js";
-import {liftMins, warmMins} from "../clock.js";
+import {liftMins, warmMins} from "../../coach/landmarks.js";
 import {dayMins} from "../blocks.js";
 import {isCompound, muscleOf} from "../../data/exercises.js";
 import {changeSays, evenSays, coachLog, outcomeOf, traced, untrace} from "../drift.js";

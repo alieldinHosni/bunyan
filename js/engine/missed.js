@@ -17,7 +17,7 @@ import {programSince, S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {dayLift} from "./blocks.js";
-import {liftMins} from "./clock.js";
+import {liftMins} from "../coach/landmarks.js";
 import {doseFor} from "./plan.js";
 import {pinnedOn, weekDates} from "./schedule.js";
 

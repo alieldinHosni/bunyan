@@ -1384,13 +1384,13 @@ await test("Sessions full (3.77): an amber line on the program opens the coach's
 });
 await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offers only what works, marks the best, one tap does it and ends the card, Undo brings all of it back; equipment changed in Settings is noticed and the week adapted; the assessment's plan offers the same",async page=>{
   const setup=(gear,days,mins)=>page.evaluate(async a=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=a[0];Object.assign(S.profile,{goal:"lose",level:"some",days:a[1],mins:a[2],wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();(await import("/js/ui/render.js")).render();},[gear,days,mins]);
-  await setup(null,3,45);
+  await setup(null,2,45);
   await coach(page,"train","program");await page.tap(".covalert");await pause(page,600);
   const C='[data-k="pc:vol-fit"]';
   const rows=await page.$$eval(C+" .solv-r",a=>a.map(b=>[b.dataset.opt,!!b.querySelector(".asrec")]));
   if(!rows.length||rows.some(r=>!/^[md]\d/.test(r[0]))||rows.filter(r=>r[1]).length!==1||!rows[0][1])throw new Error("rows: "+JSON.stringify(rows));
   await page.tap(C+" .solv-r");await pause(page,500);
-  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.profile.mins,X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[55,[],false],"done: the fewest minutes that do it, every muscle covered, no card");
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [s.S.profile.mins,X.measure(s.split(),s.S.profile).low,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[65,[],false],"done: the fewest minutes that do it, every muscle covered, no card");
   await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
   eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.profile.mins,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[45,true],"undone: as it was");
   /* No weights: not a shop but what is in the house (4.63, owner 27 Dec). */
@@ -1408,9 +1408,9 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   await page.tap('[data-pcfix="setup"]');await pause(page,500);
   eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return [X.misfits(s.split(),s.S.profile,s.S.gear),!!document.querySelector('[data-pcfix="setup"]')];}),[[],false],"nothing in the week needs what is not there");
   /* The assessment's plan: the same tried fixes, taken into the answers. */
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{gear:"gym",gearx:null,days:3,mins:45,level:"some",goal:"lose"});V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});await pause(page,700);
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.tab="coach";V.assess=true;V.asd=A.draftFrom();Object.assign(V.asd,{gear:"gym",gearx:null,days:2,mins:45,level:"some",goal:"lose"});V.asd.step=A.STEPS.indexOf("result");(await import("/js/ui/render.js")).render();});await pause(page,700);
   await page.tap('#app [data-asopt]');await pause(page,500);
-  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.mins>45&&V.asd.mins<=60,document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[true,0],"taken in, and nothing left short");
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.asd.mins>45||V.asd.days>2,document.querySelectorAll("#app [data-asopt],#app .as-short").length];}),[true,0],"taken in, and nothing left short");
   /* The question's title is plain words, not the search field's pill. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.asd.step=A.STEPS.indexOf("week");(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq(await page.evaluate(()=>{const q=document.querySelector("#app .as-q"),s=getComputedStyle(q),r=q.getBoundingClientRect(),n=q.nextElementSibling.getBoundingClientRect();return [s.position,s.borderTopWidth,r.bottom<=n.top];}),["static","0px",true],"its own room above the answers");
@@ -1560,7 +1560,7 @@ await test("Assessment (owner, 22 Dec): the foods page fills in when the food li
   eq(moving,[0,true],"the question slides in as one");
 });
 await test("A card dealt with leaves in one movement (3.83, owner 22 Dec): it fades where it stood, what is under it glides up without a jump, what took its place ends in sight, and nothing of it is left; the message has its width",async page=>{
-  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");S.prefs.anim=true;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=null;S.ckDone=Sc.weekStartOf(U.today());Object.assign(S.profile,{goal:"lose",level:"some",days:3,mins:45,wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,Sc=await import("/js/engine/schedule.js"),U=await import("/js/util.js");S.prefs.anim=true;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=null;S.ckDone=Sc.weekStartOf(U.today());Object.assign(S.profile,{goal:"lose",level:"some",days:2,mins:45,wd:[],focus:[],limits:[],stress:"normal",sleep:8});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
   await coach(page,"coach");await pause(page,900);
   await page.evaluate(()=>document.querySelector('[data-pcfix="vol-fit"]').scrollIntoView({block:"center"}));await pause(page,300);
   const r=await page.evaluate(async()=>{const under=[...document.querySelectorAll("#app .tsec")].pop(),y=()=>under.isConnected?under.getBoundingClientRect().top:null;

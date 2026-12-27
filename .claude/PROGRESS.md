@@ -1,7 +1,7 @@
 # BUNYAN 4.74 — the time you give is the time a workout takes — 27 December 2026
 
 The assessment asks for a session length, "Warm-up included", and it was not: the lifting never got less than 25 minutes, plus five of slack, plus the warm-up. Thirty minutes came to 35–38; twenty was the same workout as thirty.
-- **One place for the time** (`engine/clock.js`): the length less the warm-up engine's own minutes (5 at thirty or less, else 8; three more from 65 or with a heart condition). It is a ceiling, for the builder, the balance, the trimming, the phases and days moved after a miss. Over 3,240 weeks (6 goals, 3 kits, 3 lengths, 4 day counts, 3 levels, 5 people): 5,358 days ran over before, none now.
+- **One place for the time** (`coach/landmarks.js` liftMins): the length less the warm-up engine's own minutes (5 at thirty or less, else 8; three more from 65 or with a heart condition). It is a ceiling, for the builder, the balance, the trimming, the phases and days moved after a miss. Over 3,240 weeks (6 goals, 3 kits, 3 lengths, 4 day counts, 3 levels, 5 people): 5,358 days ran over before, none now.
 - **Rest before work:** sessions of 45 minutes or less rest 60–90 s on accessories and two minutes on the main lift, from the book's own range for muscle (`acute-variables.js`). Strength keeps its three minutes on the main lift; from 65 or with a condition, 90 s at least after a big lift.
 - **Legs, a push and a pull** are not dropped from a day while anything else can go.
 - **A change of method, recorded:** a day's minutes now have the warm-up in them wherever they are shown, and the coach's reckoning of long workouts uses the same warm-up. No logged history depends on it.

@@ -13,7 +13,7 @@
    time. Ending a lighter week early starts the next block that day; an unplanned
    lighter week (started from the card) starts the next block the day after it ends. */
 import {blockAt, LIGHT_RIR, planVolume, setShift, shiftDay} from "../coach/block.js";
-import {liftMins, warmMins} from "./clock.js";
+import {liftMins, warmMins} from "../coach/landmarks.js";
 import {featOn} from "./feat.js";
 import {estMinutes} from "./dayplan.js";
 import {isActivity} from "../data/activities.js";

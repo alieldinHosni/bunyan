@@ -1,7 +1,7 @@
 /* Bunyan — the coach's answers: answers that take what the sentence names (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
 import {dayMins, blockDay} from "../../engine/blocks.js";
-import {warmMins} from "../../engine/clock.js";
+import {warmMins} from "../../coach/landmarks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, foods, l, n, p, rd, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";

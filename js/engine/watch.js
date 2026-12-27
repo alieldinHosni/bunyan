@@ -29,7 +29,7 @@ import {birthDays, goalOf, goalsOf, isPreg, pregWeeks} from "../data/goals.js";
 import {birthStage} from "./conditions.js";
 import {S, split} from "../state.js";
 import {fmtN, num, today} from "../util.js";
-import {liftMins, warmMins} from "./clock.js";
+import {liftMins, warmMins} from "../coach/landmarks.js";
 import {t} from "../i18n/dict.js";
 import {cardioWeek, coveredOn, eqMin} from "./cardio.js";
 import {planOn} from "./dayplan.js";
@@ -104,7 +104,7 @@ function training(add,p,ss,now,ws){
           {id:"more",say:fill(t("I can take up to {a} minutes"),{a:room}),give:t("Your plan stays as it is.")}],
         fix:{label:fill(t("Fit it into {b} minutes"),{b:have}),act:"pace",mins:room,pace:Math.round(Math.min(1.6,pace)*100)/100},sig:[Math.round(pace*10),have]});}
   /* ---- built longer than they asked ----
-     Weeks the coach built before 4.74 left the warm-up out of the time (js/engine/clock.js). Offered,
+     Weeks the coach built before 4.74 left the warm-up out of the time (js/coach/landmarks.js). Offered,
      never done by itself, and only for those: a day made longer by hand is their choice. */
   var ms=sp.meta&&sp.meta.setup;
   if(have&&!overs&&ms&&sp.from===BUILT&&(ms.how||1)<HOW){
