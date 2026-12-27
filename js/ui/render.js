@@ -313,7 +313,6 @@ function render(){
   else if(moved&&!V.tswiped&&!V.osBack){ void appEl.offsetWidth; appEl.classList.add("pagein"); }
   V.tswiped=false;V.osBack=false;
   bindExSwipe();
-  bindMore(render);
 
   /* The live workout owns the screen, so the dock leaves while it is up. Its own ✕ is
      the way out: Save and exit lands on Train with the Resume card, where the dock is
@@ -406,6 +405,7 @@ function render(){
   paintMotion(sheetEl,"sheet:"+(V.sheet||""));
   /* The live 3D figures: new ones start, kept ones carry on, gone ones let go of the
      graphics card (js/ui/mannequin.js). */
+  bindMore(render);
   syncFigs();
   syncRulers();syncWall();
   syncStuck();

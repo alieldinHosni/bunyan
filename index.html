@@ -7550,7 +7550,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 #app .fs-water{display:flex;align-items:center;justify-content:space-between;margin:var(--s3) 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .fs-wb{display:flex;align-items:center;gap:var(--s4);min-width:0;padding:0 var(--s2);border:0;background:none;color:var(--text);text-align:start}
 .fs-wb .fwg{flex:none;width:37px;height:56px}
-.fs-wb .fwg-rim{stroke-width:3;fill:none}.fwg-foot{fill:none;stroke:var(--sub);stroke-width:3;stroke-linecap:round}
+.fs-wb .fwg-rim{stroke-width:3;fill:none}
 .fs-wb .fwg-w{fill:var(--fs-water)}
 .fs-wb b,.fs-ws b{display:block;font-family:var(--display);font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.02em}
 .fs-wb small{display:block;font-size:14px;line-height:18px;font-weight:500;color:var(--sub)}
@@ -7626,6 +7626,15 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .sheetbox .fs-add .afres-n{font-size:17px;font-weight:600;color:var(--text)}
 .sheetbox .fs-add :is(.afadd,label.hap){flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--fs-well);color:var(--text)}
 .fs-add .afadd .fs-ic{width:22px;height:22px;stroke-width:2.4}
+/* Every food, under their own lists: its kinds stay in sight while it is scrolled. */
+.fs-lib{position:relative;margin-top:var(--s4)}
+.fs-lib-h{position:sticky;top:-6px;z-index:2;box-sizing:border-box;width:calc(100% + 2 * var(--s4));max-width:none;margin-inline:calc(-1 * var(--s4));padding:var(--s2) 0;background:var(--bg)}
+.fs-lib-h .aflbl{margin:0 0 var(--s2);padding-inline:var(--s4)}
+.fs-kinds{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-inline:var(--s4)}
+.fs-kinds::-webkit-scrollbar{display:none}
+.sheetbox .fs-kind{flex:none;width:auto;min-height:var(--hit);padding:0 var(--s4);border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--text);font:inherit;font-size:15px;font-weight:600;white-space:nowrap}
+.sheetbox .fs-kind.a{background:var(--accent);color:var(--onAccent)}
+.fs-more{position:absolute;inset-inline:0;bottom:0;height:min(1400px,60%);pointer-events:none;visibility:hidden}
 .sheetbox .fs-add .afadd.on{background:var(--ok);color:var(--onOk)}
 /* The glasses in the water's sheet */
 .fs-wg.fglasses{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s2);margin:0 0 var(--s4)}
