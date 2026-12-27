@@ -1,3 +1,7 @@
+# BUNYAN 4.55 — more of Bunyan's own exercise photographs — 27 December 2026
+
+Hammer curls, leg extensions, seated cable rows, barbell bench press, standing biceps cable curl, machine shoulder press, butterfly (PR #352; 25 of 939 done). Each looked at for the man, clothes, hands, equipment and technique.
+
 # BUNYAN 4.54 — six more of Bunyan's own exercise photographs — 27 December 2026
 
 Hack squat, bent over barbell row, hanging leg raise, seated dumbbell press, barbell incline bench press, machine bench press (PR #352; 18 of 939 done). The first with a tank top:
