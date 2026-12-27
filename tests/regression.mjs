@@ -6415,8 +6415,8 @@ for(const [lang,h] of [["en",844],["en",667],["ar",667]])await test("Toast: a re
   await page.evaluate(async n=>{const st=await import("/js/state.js");
     st.S.sessions=[{id:"wp0",date:"2026-01-05",dayId:"x",entries:[{name:n,sets:[{w:40,r:5}]}]}];st.saveDB();},name);
   await page.setViewportSize({width:390,height:h});await page.evaluate(()=>window.scrollTo(0,0));await pause(page,300);
-  await page.fill('#in_w','40');await page.fill('#in_r','10');await page.tap('[data-logset]');await pause(page,300);
-  if(!(await page.$(".toast.rec")))throw new Error("no record toast for 40 × 10 after 40 × 5");
+  await page.fill('#in_w','40');await page.fill('#in_r','10');await page.tap('[data-logset]');
+  await page.waitForSelector(".toast.rec",{timeout:3000}).catch(()=>{throw new Error("no record toast for 40 × 10 after 40 × 5");});await pause(page,300);
   eq(await toastClear(page,".sess .log"),"clear","the toast and Log set");
   eq(await toastClear(page,".sess .log,.sess .wkdock,.sess .fw-set,.sess .fw-add,.sfoot,.kpad.on"),"clear","the toast and the controls at the bottom");
   /* At 844 the dock sits in the page above the toast's place, so the toast stays where
