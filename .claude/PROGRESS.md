@@ -1,3 +1,12 @@
+# BUNYAN 4.73 — a back swipe you change your mind about leaves the page as it was — 27 December 2026
+
+Owner: "If I swiped the page … then change my mind, the photos flashes … the app needs to be stable and smooth". The page before was drawn into #app under the finger, and a swipe let go of built the page you were on again: new pictures, loaded and decoded after the copy over them had gone.
+- The page is now set aside whole (its own elements) as the swipe begins and put back on a cancel; the render that follows only goes over it (`V.kept` in render.js: not a page change, nothing arrives). Sideways scrolled rows keep their place, in the copy too. The copy stays on top until the pictures on the screen are decoded and drawn (at most 250 ms).
+- A copied picture is no longer lazy (motion.js stillCopy); the page before has its first screen's pictures asked for at once.
+- The faint food photo behind the dragged page is gone: the copy's ground takes a photo only where the theme shows one.
+- New browser test, frame by frame. It fails on 4.72. Checked in Chromium only; not on a real iPhone.
+- Bunyan's own photographs for Bodyweight Squat, Split Squats, Bodyweight Walking Lunge and Butt-Ups (PR #352; 65 of 939 done).
+
 # BUNYAN 4.72 — more of Bunyan's own exercise photographs — 27 December 2026
 
 Photos 52 to 63 (PR #352; 61 of 939 done). Each looked at for the man, clothes, hands, equipment and technique.

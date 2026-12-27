@@ -235,14 +235,17 @@ function render(){
   var view=V.assess?"assess":V.tab+"/"+(V.tab==="train"?(S.active?"session":S.run?"run":V.train)
     :V.tab==="food"?(V.smeal?"smeal":V.pslot?"pslot":V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":"")
     :V.tab==="coach"?"hub":"");
-  var moved=view!==lastView;lastView=view;
+  /* A back swipe let go of: the page itself is back in place, and this render only goes over it
+     (js/ui/edgeback.js). It has not moved, and nothing on it arrives. */
+  var kept=!!V.kept;V.kept=false;
+  var moved=view!==lastView&&!kept;lastView=view;
   /* A page just opened starts at its top, however far down the one it was opened from was
      (owner, 26 Dec: "I need to scroll down a little bit, so when I click on it the next page
      is scrolled down as well"). Here, once, for every page: each tap used to have to ask for
      it. Going back puts the page where it was left, after this (nav.js). */
   var fresh=(moved||navDepth()>lastDepth)&&!V.osBack&&!V.tswiped;
   /* Came in by a swipe: its drawings were already drawn on the copy that brought it. */
-  var swipedIn=!!(V.tswiped||V.pswiped);
+  var swipedIn=!!(V.tswiped||V.pswiped||kept);
   /* Note what has focus and where the caret sits before the rebuild destroys it.
      Restoring the caret to the end of the value, which is what this used to do,
      threw the cursor to the end of the word on every debounced keystroke. */
@@ -291,15 +294,15 @@ function render(){
      Not when the exercise itself changes: that is the pane's slide (exswipe.js), and
      the cards it brings are new ones, not the old ones moved. */
   var exNow=S.active?V.logIdx:-1,sameEx=exNow===lastEx||(!!S.active&&S.active.view==="list");lastEx=exNow;
-  var before=moved||!sameEx?null:snapCards(appEl);
-  var pm=pageMoveOf(moved,view),sc=sectionCopy(appEl,moved);
+  var before=moved||kept||!sameEx?null:snapCards(appEl);
+  var pm=pageMoveOf(moved,view),sc=sectionCopy(appEl,moved||kept);
   /* What was tapped stays where it is (js/ui/steady.js), and the page never snaps up
      because it got shorter. */
   /* The next question of the assessment is a new page, not this one with things moved in it:
      its buttons do not travel from the last one's (owner, 22 Dec). */
   var asNow=V.assess&&V.asd?V.asd.step:-1,sameAs=asNow===lastAs;lastAs=asNow;
   /* The workout's list keeps its own place as it opens and closes (motion.js glideRows). */
-  var keep=!moved&&sameEx&&sameAs&&!(before&&S.active&&appEl.querySelector(".sess .wkl-x")),st0=keep?beforePage(appEl):null;
+  var keep=!moved&&!kept&&sameEx&&sameAs&&!(before&&S.active&&appEl.querySelector(".sess .wkl-x")),st0=keep?beforePage(appEl):null;
   if(moved)replace(appEl,h); else patch(appEl,h);
   /* The assessment's foods and meals need the food list: asked for as it opens, and the
      page drawn again when it is in. */

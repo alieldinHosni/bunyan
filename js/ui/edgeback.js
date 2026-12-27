@@ -13,7 +13,9 @@
      in and shaded, and comes to rest as the finger goes, as iOS draws its own;
    - let go past COMMIT of the width, or flicked faster than FLICK, it lands on the page
      before; otherwise it springs back and the page you were on is drawn again
-     (cancelPeek). A live workout has no back arrow, so it is never taken.
+     (cancelPeek): the page itself, set aside whole while the finger was down and put back as
+     it was, never built again, so no picture on it goes and comes (owner, 27 Dec: "If I swiped
+     the page … then change my mind, the photos flashes"). A live workout has no back arrow, so it is never taken.
 
    In Arabic all of it is mirrored (owner, 30 Nov: "it still gets back from the left
    side, while it should work from the right side"): pages open in from the left there
@@ -51,7 +53,9 @@ function place(p){
    framed to the screen as they were. */
 function ground(copy){
   var top=-(parseFloat(copy.style.top)||0),h=window.innerHeight||800;
-  var pic=document.querySelector("#bgart .photo:last-child"),layer="";
+  /* Only where the ground shows one: the colour themes have none (index.html), and a faint one
+     came up behind the page as it was dragged (owner, 27 Dec). */
+  var art=document.getElementById("bgart"),pic=art&&art.getClientRects().length?art.querySelector(".photo:last-child"):null,layer="";
   /* With the light of the sky the picture is under now (js/ui/sky.js): its filter, the
      night's blue over it and the veil and glow from its sky, as the ground shows them. */
   if(pic){var cs=getComputedStyle(pic),bf=getComputedStyle(pic,"::before"),af=getComputedStyle(pic,"::after");
@@ -64,18 +68,39 @@ function ground(copy){
   copy.style.background="var(--ground,var(--bg))";copy.style.backgroundAttachment="scroll";
   copy.style.minHeight=(top+h)+"px";copy.style.isolation="isolate";
   if(layer)copy.insertAdjacentHTML("afterbegin",layer);}
+/* What is scrolled sideways inside the page (a row of days, of foods): an element loses its
+   place when it is copied or taken out, so it is noted and given again. */
+function scrolled(root){
+  var out=[];[].forEach.call(root.querySelectorAll("*"),function(e,i){if(e.scrollLeft||e.scrollTop)out.push([i,e,e.scrollLeft,e.scrollTop]);});
+  return out;}
+function rescroll(list,root){
+  var all=root&&list.length?root.querySelectorAll("*"):null;
+  list.forEach(function(s){var e=all?all[s[0]]:s[1];if(e){e.scrollLeft=s[2];e.scrollTop=s[3];}});}
+/* The pictures on the screen, drawn with the page and not a moment after it. */
+function onScreen(root){
+  var h=window.innerHeight||800;
+  return [].filter.call(root.querySelectorAll("img"),function(i){var r=i.getBoundingClientRect();return r.bottom>0&&r.top<h;});}
+function drawNow(root){var l=onScreen(root);l.forEach(function(i){i.loading="eager";i.decoding="sync";});return l;}
+/* The copy goes once the page under it has its pictures, and a frame has shown them. */
+var HOLD=250;
+function uncover(copy,root){
+  var gone=false,go=function(){if(gone)return;gone=true;copy.remove();};
+  setTimeout(go,HOLD);
+  Promise.all(drawNow(root).map(function(i){return i.decode?i.decode().catch(function(){}):null;})).then(function(){
+    requestAnimationFrame(function(){requestAnimationFrame(go);});});}
 function begin(){
   var app=document.getElementById("app");if(!app)return false;
   /* The page you are on, frozen, above everything the page before will draw. */
-  var copy=stillCopy(app,6);
-  ground(copy);
+  var at=scrolled(app),copy=stillCopy(app,6),page=document.createDocumentFragment();
+  rescroll(at,copy);ground(copy);
   /* The page before is drawn under the finger: its picture waits for the finger, and its
      entrance (the drawing, the bars, the figures) waits at its start for the landing. */
   holdBg(true);
-  var cur=peekBack();
+  var cur=peekBack(function(){while(app.firstChild)page.appendChild(app.firstChild);});
   if(!cur){holdBg(false);copy.remove();return false;}
   g.bg=bgWanted();holdBg(false);
-  entranceHold(app);
+  entranceHold(app);drawNow(app);
+  g.put=function(){app.textContent="";app.appendChild(page);rescroll(at);};
   var shade=document.createElement("div");
   shade.className="ebshade";shade.setAttribute("aria-hidden","true");
   document.body.appendChild(shade);
@@ -94,9 +119,10 @@ function finish(keep){
     x.app.style.transform="translateX("+(keep?0:Math.round(-s*PARALLAX*w))+"px)";
     x.shade.style.opacity=String(keep?0:SHADE);});
   var done=false,end=function(){if(done)return;done=true;
-    if(keep){commitPeek();entranceGo(x.app);}else cancelPeek(x.cur);
-    x.copy.remove();x.shade.remove();
-    x.app.style.transition="";x.app.style.transform="";
+    if(keep){commitPeek();entranceGo(x.app);}else cancelPeek(x.cur,x.put);
+    x.shade.remove();x.app.style.transition="";x.app.style.transform="";
+    /* Landed, the copy is off the screen; sprung back, it covers the page until that is drawn. */
+    if(keep)x.copy.remove();else uncover(x.copy,x.app);
     document.documentElement.classList.remove("pgmoving","ebmoving");};
   x.copy.addEventListener("transitionend",end);setTimeout(end,ms+80);}
 

@@ -794,7 +794,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions prescribed in your program.
 
 ### 64. Bodyweight Squat
-- File: `Bodyweight_Squat.webp`
+- File: `Bodyweight_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -805,7 +805,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Continue down to full depth if you are able,and quickly reverse the motion until you return to the starting position. As you squat, keep your head and chest up and push your knees out.
 
 ### 65. Split Squats
-- File: `Split_Squats.webp`
+- File: `Split_Squats.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -815,7 +815,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. As you descend, immediately reverse direction, standing back up and jumping, reversing the position of your legs. Repeat 5-10 times on each leg.
 
 ### 66. Bodyweight Walking Lunge
-- File: `Bodyweight_Walking_Lunge.webp`
+- File: `Bodyweight_Walking_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -827,7 +827,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Step forward with your rear foot, repeating the lunge on the opposite leg.
 
 ### 67. Butt-Ups
-- File: `Butt-Ups.webp`
+- File: `Butt-Ups.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: side
