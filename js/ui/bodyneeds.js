@@ -75,8 +75,10 @@ function bodyNeeds(eaten){
         +esc(t("Log")+" "+t(FOOD[x.art])+", "+t(x.label)+", "+t(BRINGS[focus]).replace("{n}",Math.round(x.amount)))+'">'
         +foodPic({id:x.id,n:FOOD[x.art]},"fsug-pic",true)
         +'<span class="fsug-n">'+esc(t(FOOD[x.art]))+'</span>'
-        +'<span class="fsug-v">'+esc(t(BRINGS[focus]).replace("{n}",Math.round(x.amount)))+'</span>'
-        +'<span class="fsug-s">'+esc(t(x.label)+" · "+t("{n} kcal").replace("{n}",fmtN(x.kcal)))+'</span></button>';}).join("")
+        +'<span class="fsug-s">'+nums(t(x.label))+'</span>'
+        /* Of what is needed, which the headline names; in full in the button's label. */
+        +'<span class="fsug-v">'+nums("+"+Math.round(x.amount)+" "+t("g"))+'</span>'
+        +'<span class="fsug-s">'+nums(t("{n} kcal").replace("{n}",fmtN(x.kcal)))+'</span></button>';}).join("")
      +'</div>';}
   h+='</section>';
   return h+noticed(week);}

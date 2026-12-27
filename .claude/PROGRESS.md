@@ -1,3 +1,10 @@
+# BUNYAN 4.69 — room in the "Your body needs" card — 27 December 2026
+
+Owner: "the space between words and pictures in this card need to be better". The rule that kept it was broken in 4.66 (`.fneed .fneed .fsug`), which no test measured.
+- Room above the pictures and under them. Each food: its name, its portion, then what it brings and its calories, a line each and level across the three; measured at 320, 375 and 430.
+- Exercise photos 44, 49, 50 and 51 (PR #352; 49 of 939).
+- Not tried on a real iPhone.
+
 # BUNYAN 4.68 — what the coach changed, readable — 27 December 2026
 
 Owner, on that page: "I am still having a hard time to understand the page content". The bold line was the finding, not the change; under it was the message shown at the time ("1 sets moved, 0 exercises
