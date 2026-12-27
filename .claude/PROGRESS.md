@@ -1,3 +1,8 @@
+# BUNYAN 4.53 — four more of Bunyan's own exercise photographs — 27 December 2026
+
+Romanian deadlift, barbell squat, leg press, wide-grip lat pulldown (PR #352, 12 of the 939 done). Looked at for the man, underarms, hands, equipment and technique: nothing to
+touch up. Put in with tools/exercise-photos.py. The same man as the first eight; the owner may still change him (new MASTER picture, about 165 cm).
+
 # BUNYAN 4.52 — a lift that climbs slowly is no longer called stuck — 27 December 2026
 
 Found by running the engine tests on other dates (one was going to fail from 29 December). The stall rule (js/coach/strength.js) compared each week with the best of

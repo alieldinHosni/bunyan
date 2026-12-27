@@ -295,9 +295,11 @@ function exFigs(n){
   var m=exMedia(n); return (m&&m.own&&!m.ph&&m.i&&(isChecked(n)||STILLS_KEPT[n]===1)&&FIGS[m.i])||0;}
 /* Bunyan's own photographs (owner, 26 Dec: one man, start and finish, in place of the library's), put in by
    tools/exercise-photos.py once each has been looked at: by exercise id, img/exp/<id>-0.webp, -1.webp and -s.webp. */
-var SHOTS="Incline_Dumbbell_Press Plank Pullups Reverse_Flyes Seated_Leg_Curl Side_Lateral_Raise Standing_Calf_Raises Triceps_Pushdown_-_Rope_Attachment";
+var SHOTS="Barbell_Squat Incline_Dumbbell_Press Leg_Press Plank Pullups Reverse_Flyes Romanian_Deadlift Seated_Leg_Curl Side_Lateral_Raise Standing_Calf_Raises Triceps_Pushdown_-_Rope_Attachment Wide-Grip_Lat_Pulldown";
 var SHOTSET={};SHOTS.split(" ").forEach(function(i){if(i)SHOTSET[i]=1;});
 function ownShots(n){var i=MINE[n]?null:exIdOf(n);return i&&SHOTSET[i]?i:"";}
+/* For the browser tests of the live figure only: an exercise as it is before its photographs are made. */
+function noShotsForTest(n){delete SHOTSET[exIdOf(n)];}
 function exImg(n,idx){
   if(MINE[n])return minePhoto(n);
   var o=ownShots(n);if(o)return "img/exp/"+o+"-"+(idx?1:0)+".webp";
@@ -461,7 +463,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {onImg, HEART, ownShots, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.
