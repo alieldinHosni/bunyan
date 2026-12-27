@@ -1480,6 +1480,14 @@ await test("Closing a sheet (4.63, owner 27 Dec, iPhone): the page that slides a
     const o=[im.length>0,!!g&&im.every(i=>g.contains(i)),g&&g.querySelector(".sheetbox").scrollTop===at,!document.querySelector("#sheet .sheet")];await new Promise(r=>setTimeout(r,600));return o.concat(!document.querySelector(".sheetghost"));});
   eq(r,[true,true,true,true,true]);
 });
+await test("Equipment drawn (4.70, owner 27 Dec): every item its own drawing, no two alike, all inside its square, in the theme's colour only",async page=>{
+  const r=await page.evaluate(async()=>{const A=await import("/js/data/gearart.js"),by={},bad=[],box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:480px";document.body.append(box);
+    A.ITEMS.forEach(x=>{const h=A.itemArt(x[0]);(by[h]=by[h]||[]).push(x[0]);box.innerHTML=h;const g=box.firstChild,b=g.getBBox();
+      if(b.x<0||b.y<0||b.x+b.width>48||b.y+b.height>48||!g.children.length||/NaN|undefined|#[0-9a-f]{3}/i.test(h))bad.push(x[0]);
+      if([...g.querySelectorAll(".f")].some(e=>getComputedStyle(e).fill==="none"))bad.push(x[0]+" not solid");});
+    box.remove();return [Object.values(by).filter(l=>l.length>1),bad];});
+  eq(r,[[],[]],"no two alike, none out of its square, none broken");
+});
 await test("Equipment library (4.63, owner 27 Dec): My equipment is searched and picked from, exactly what is chosen is what the plan uses; no weights at home, and the coach offers bags or jugs; the assessment picks from the same list",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;S.programs=[];S.activeProgram=null;S.sessions=[];S.pcDismiss={};S.gear=["Bodyweight"];delete S.kit;Object.assign(S.profile,{goal:"gain",level:"some",days:4,mins:60,wd:[],focus:[],limits:[],stress:"normal",sleep:8,bar:"no"});(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
   await coach(page,"coach");await pause(page,700);

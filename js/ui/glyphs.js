@@ -1,14 +1,14 @@
 import {tabler} from "../data/tabler.js";
 /* Bunyan — glyphs
    The line icons the Coach chat, Profile and the top of Training use, drawn for them on the 24px grid the
-   rest of the icon set uses: a 1.75 stroke in the current text colour, square caps and
-   mitred joins, nothing filled. Inline SVG rather than the CSS-mask icons in
+   rest of the icon set uses: a 1.75 stroke in the current text colour, round caps and
+   joins, as the Food pages' icons (4.66: the app had both), nothing filled. Inline SVG rather than the CSS-mask icons in
    index.html, because these sit inside tinted tiles and take their colour from them.
 
    glyph(name) is the markup, aria-hidden: every one sits next to words that say what
    it means. An unknown name draws nothing. */
 var P={
-  dumbbell:"M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11",
+  dumbbell:"M5.5 6h2.5v12H5.5zM16 6h2.5v12H16zM3 9.5v5M21 9.5v5M8 12h8",
   pen:"M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16zM13.5 6.5l4 4",
   bowl:"M3 11h18a9 9 0 0 1-18 0zM9.5 3.5c-1 1.2-1 2.3 0 3.5M14.5 3.5c-1 1.2-1 2.3 0 3.5",
   bars:"M3 20h18M5 20v-6h3.5v6M10.25 20V9h3.5v11M15.5 20V4H19v16",
@@ -23,12 +23,12 @@ var P={
   target:"M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM12 11.25v1.5",
   clipboard:"M8.5 3.5h7v3h-7zM8.5 5H5v16h14V5h-3.5M8.5 11h7M8.5 15h4.5",
   drop:"M12 3.5l5.6 8.2a6.6 6.6 0 1 1-11.2 0z",
-  route:"M6 19.5h4a3.25 3.25 0 0 0 0-6.5H8a3.25 3.25 0 0 1 0-6.5h10M4 19.5h1M19 6.5h1",
+  route:"M8 19h7.5a3.25 3.25 0 0 0 0-6.5h-7a3.25 3.25 0 0 1 0-6.5H16M5.5 16.75a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5zM18.5 3.75a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5z",
   question:"M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.2.9-1.2 1.8v.6M12 16.6v.9",
   home:"M4 11.5 12 5l8 6.5M6.5 10v9.5h11V10M10 19.5v-5h4v5",
   person:"M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 21c.9-4.4 3.9-6.5 7.5-6.5s6.6 2.1 7.5 6.5",
   people:"M9 5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM2.5 20c.8-3.8 3.3-5.5 6.5-5.5s5.7 1.7 6.5 5.5M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 14.8c2.1.6 3.5 2.3 4 5.2",
-  sliders:"M4 7h9M18 7h2M4 17h2M11 17h9M15.5 4.5v5M8.5 14.5v5",
+  sliders:"M4 7h8.75M17.25 7H20M4 17h2.75M11.25 17H20M15 4.75a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5zM9 14.75a2.25 2.25 0 1 1 0 4.5 2.25 2.25 0 0 1 0-4.5z",
   gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z",
   share:"M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v8h14v-8",
   download:"M12 3v11M7.5 9.5 12 14l4.5-4.5M5 13v8h14v-8",

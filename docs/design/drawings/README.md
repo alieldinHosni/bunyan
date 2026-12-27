@@ -11,6 +11,10 @@ The owner, 27 December 2026: every drawing in the app better, made with ChatGPT,
 - Read at 36 px on a phone. No two may be mistaken for each other.
 - One file each, named as the list says. No second versions.
 
+## Where it stands
+
+Parts 1 and 2 are done (4.70, 27 December 2026): the owner left the choice to Claude, who used its own set with three of ChatGPT's eight. Parts 3 to 5 are as they were.
+
 ## The order
 
 | Part | What | Grid | How many |
