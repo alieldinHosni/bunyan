@@ -14,14 +14,16 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 6. **Before each new batch, read the newest comments on the pull request.** Claude writes corrections there. Remake those first, under the same file name.
 7. When a session ends or a limit is reached, stop after a push. "Continue" starts again at the next missing photo.
 
-8. An exercise marked **done** in the list is in the app already: skip it. **Always read this list on `main`**; copies on other branches are old. In the first nine only number 4, Romanian Deadlift, is still to make.
+8. An exercise marked **done** in the list is in the app already: skip it. **Always read this list on `main`**; copies on other branches are old. 1 to 12 are done; the next is 13, Seated Cable Rows.
 
 ## Corrections so far (Claude, 27 December)
 
 - A dumbbell has two heads. In the reverse flye a third one showed behind each hand.
 - Underarm hair still showed in three photos: look at every raised arm before saving.
 - On a cable or stack machine the lifted plates move between start and finish, as they did in the leg curl.
-- One version of each exercise is enough: do not make a second one unless the first is wrong.
+- **No duplicates.** One exercise, one picture, one file. No options, no second version, never an exercise that is on the branch or marked done. Only a wrong picture is made again, and
+  it replaces the wrong one.
+- Start and finish are two clearly different positions, never the same photo twice.
 
 ## The man
 
@@ -30,8 +32,8 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 - He is **about 165 cm tall: compact and still an athlete**, with the same muscle as the MASTER. The height shows only against benches, bars and machines, which are full size. He
   still fills the picture as before; never draw him thin, small or far away.
 - Real skin with pores and natural chest, arm and leg hair. **Underarms clean and smooth, no underarm hair, in every arm position.**
-- **Shirtless** when the chest, back, shoulders or stomach does the work. For **legs, arms, cardio, warm-up and stretching a plain tank top is fine too**, loose or a little tight:
-  black or dark grey, no logo, no text. The same clothes in start and finish, and the muscle being trained stays in view.
+- **Clothes are decided for each exercise, on its "Clothes" line: follow it, never choose.** Shirtless; or a plain black fitted tank top (arms); or a plain dark grey loose tank top
+  (legs, glutes, cardio, warm-up, stretching). No logo, no text. The same clothes in start and finish.
 - Plain black shorts to just above the knee, white socks, plain white trainers. No logos, no watch. Lying and floor work: the shorts stay in place, neutral sports pose.
 
 ## The picture

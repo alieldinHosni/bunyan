@@ -5,6 +5,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 633. Plate Twist
 - File: `Plate_Twist.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Plate_Twist/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Plate_Twist/1.jpg)
   1. Lie down on the floor or an exercise mat with your legs fully extended and your upper body upright. Grab the plate by its sides with both hands out in front of your abdominals with your arms slightly bent.
   2. Slowly cross your legs near your ankles and lift them up off the ground. Your knees should also be bent slightly. Note: Move your upper body back slightly to help keep you balanced turning this exercise. This is the starting position.
@@ -15,6 +16,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 634. Russian Twist
 - File: `Russian_Twist.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Russian_Twist/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Russian_Twist/1.jpg)
   1. Lie down on the floor placing your feet either under something that will not move or by having a partner hold them. Your legs should be bent at the knees.
   2. Elevate your upper body so that it creates an imaginary V-shape with your thighs. Your arms should be fully extended in front of you perpendicular to your torso and with the hands clasped. This is the starting position.
@@ -25,6 +27,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 635. Suspended Fallout
 - File: `Suspended_Fallout.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Suspended_Fallout/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Suspended_Fallout/1.jpg)
   1. Adjust the straps so the handles are at an appropriate height, below waist level.
   2. Begin standing and grasping the handles. Lean into the straps, moving to an incline push-up position. This will be your starting position.
@@ -35,6 +38,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 636. Weighted Ball Side Bend
 - File: `Weighted_Ball_Side_Bend.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Weighted_Ball_Side_Bend/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Weighted_Ball_Side_Bend/1.jpg)
   1. To begin, lie down on an exercise ball with your left side of the torso (waist, hips and shoulder) pressed against the ball.
   2. Your feet should be on the floor while your legs are crossed and hanging from the ball. Hold a weighted plate with your right hand directly to the right side of your head. Tip: Make sure the smooth side of the plate is resting against your head.
@@ -46,6 +50,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 637. Calf Raise On A Dumbbell
 - File: `Calf_Raise_On_A_Dumbbell.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf_Raise_On_A_Dumbbell/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf_Raise_On_A_Dumbbell/1.jpg)
   1. Hang on to a sturdy object for balance and stand on a dumbbell handle, preferably one with round plates so that it rolls as in this manner you have to work harder to stabilize yourself; thus increasing the effectiveness of the exercise.
   2. Now roll your foot slightly forward so that you can get a nice stretch of the calf. This will be your starting position.
@@ -56,6 +61,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 638. Donkey Calf Raises
 - File: `Donkey_Calf_Raises.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Donkey_Calf_Raises/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Donkey_Calf_Raises/1.jpg)
   1. For this exercise you will need access to a donkey calf raise machine. Start by positioning your lower back and hips under the padded lever provided. The tailbone area should be the one making contact with the pad.
   2. Place both of your arms on the side handles and place the balls of your feet on the calf block with the heels extending off. Align the toes forward, inward or outward, depending on the area you wish to target, and straighten the knees without locking them. This will be your starting position.
@@ -66,6 +72,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 639. Standing Dumbbell Calf Raise
 - File: `Standing_Dumbbell_Calf_Raise.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Dumbbell_Calf_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Dumbbell_Calf_Raise/1.jpg)
   1. Stand with your torso upright holding two dumbbells in your hands by your sides. Place the ball of the foot on a sturdy and stable wooden board (that is around 2-3 inches tall) while your heels extend off and touch the floor. This will be your starting position.
   2. With the toes pointing either straight (to hit all parts equally), inwards (for emphasis on the outer head) or outwards (for emphasis on the inner head), raise the heels off the floor as you exhale by contracting the calves. Hold the top contraction for a second.
@@ -75,6 +82,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 640. Cossack Squat
 - File: `bn_cossack_squat.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: from the steps
   1. Stand with the feet wide, toes turned out slightly.
   2. Shift your weight and sit down over one leg, keeping the other straight, toes up.
@@ -83,6 +91,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 641. Dumbbell Lying Pronation
 - File: `Dumbbell_Lying_Pronation.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, black, fitted**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Lying_Pronation/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Lying_Pronation/1.jpg)
   1. Lie on a flat bench face down with one arm holding a dumbbell and the other hand on top of the bench folded so that you can rest your head on it.
   2. Bend the elbows of the arm holding the dumbbell so that it creates a 90-degree angle between the upper arm and the forearm.
@@ -94,6 +103,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 642. Dumbbell Lying Supination
 - File: `Dumbbell_Lying_Supination.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, black, fitted**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Lying_Supination/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Lying_Supination/1.jpg)
   1. Lie sideways on a flat bench with one arm holding a dumbbell and the other hand on top of the bench folded so that you can rest your head on it.
   2. Bend the elbows of the arm holding the dumbbell so that it creates a 90-degree angle between the upper arm and the forearm.
@@ -105,6 +115,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 643. Plate Pinch
 - File: `Plate_Pinch.webp`
 - Equipment: Other
+- Clothes: **tank top, black, fitted**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Plate_Pinch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Plate_Pinch/1.jpg)
   1. Grab two wide-rimmed plates and put them together with the smooth sides facing outward
   2. Use your fingers to grip the outside part of the plate and your thumb for the other side thus holding both plates together. This is the starting position.
@@ -115,6 +126,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 644. Seated One-Arm Dumbbell Palms-Down Wrist Curl
 - File: `Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, black, fitted**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl/1.jpg)
   1. Sit on a flat bench with a dumbbell in your right hand.
   2. Place your feet flat on the floor, at a distance that is slightly wider than shoulder width apart.
@@ -126,6 +138,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 645. Lying Face Down Plate Neck Resistance
 - File: `Lying_Face_Down_Plate_Neck_Resistance.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Face_Down_Plate_Neck_Resistance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Face_Down_Plate_Neck_Resistance/1.jpg)
   1. Lie face down with your whole body straight on a flat bench while holding a weight plate behind your head. Tip: You will need to position yourself so that your shoulders are slightly above the end of a flat bench in order for the upper chest, neck and face to be off the bench. This will be your starting position.
   2. While keeping the plate secure on the back of your head slowly lower your head (as in saying "yes") as you breathe in.
@@ -135,6 +148,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 646. Lying Face Up Plate Neck Resistance
 - File: `Lying_Face_Up_Plate_Neck_Resistance.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Face_Up_Plate_Neck_Resistance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Face_Up_Plate_Neck_Resistance/1.jpg)
   1. Lie face up with your whole body straight on a flat bench while holding a weight plate on top of your forehead. Tip: You will need to position yourself so that your shoulders are slightly above the end of a flat bench in order for the traps, neck and head to be off the bench. This will be your starting position.
   2. While keeping the plate secure on your forehead slowly lower your head back in a semi-circular motion as you breathe in.
@@ -144,6 +158,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 647. Seated Head Harness Neck Resistance
 - File: `Seated_Head_Harness_Neck_Resistance.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Head_Harness_Neck_Resistance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Head_Harness_Neck_Resistance/1.jpg)
   1. Place a neck strap on the floor at the end of a flat bench. Once you have selected the weights, sit at the end of the flat bench with your feet wider than shoulder width apart from each other. Your toes should be pointed out.
   2. Slowly move your torso forward until it is almost parallel with the floor. Using both hands, securely position the neck strap around your head. Tip: Make sure the weights are still lying on the floor to prevent any strain on the neck. Now grab the weight with both hands while elevating your torso back until it is almost perpendicular to the floor. Note: Your head and torso needs to be slightly tilted forward to perform this exercise.
@@ -155,6 +170,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 648. Alternating Renegade Row
 - File: `Alternating_Renegade_Row.webp`
 - Equipment: Kettlebell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternating_Renegade_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternating_Renegade_Row/1.jpg)
   1. Place two kettlebells on the floor about shoulder width apart. Position yourself on your toes and your hands as though you were doing a pushup, with the body straight and extended. Use the handles of the kettlebells to support your upper body. You may need to position your feet wide for support.
   2. Push one kettlebell into the floor and row the other kettlebell, retracting the shoulder blade of the working side as you flex the elbow, pulling it to your side.
@@ -163,6 +179,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 649. Mixed Grip Chin
 - File: `Mixed_Grip_Chin.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Mixed_Grip_Chin/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Mixed_Grip_Chin/1.jpg)
   1. Using a spacing that is just about 1 inch wider than shoulder width, grab a pull-up bar with the palms of one hand facing forward and the palms of the other hand facing towards you. This will be your starting position.
   2. Now start to pull yourself up as you exhale. Tip: With the arm that has the palms facing up concentrate on using the back muscles in order to perform the movement. The elbow of that arm should remain close to the torso. With the other arm that has the palms facing forward, the elbows will be away but in line with the torso. You will concentrate on using the lats to pull your body up.
@@ -173,6 +190,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 650. One Arm Chin-Up
 - File: `One_Arm_Chin-Up.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Chin-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Chin-Up/1.jpg)
   1. For this exercise, start out by placing a towel around a chin up bar.
   2. Grab the chin-up bar with your palm facing you. One hand will be grabbing the chin-up bar and the other will be grabbing the towel.
@@ -184,6 +202,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 651. Reverse Band Deadlift
 - File: `Reverse_Band_Deadlift.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Band_Deadlift/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Band_Deadlift/1.jpg)
   1. Set the bar up in a power rack. Attach bands to the top of the rack, using either bands pegs or the frame itself. Attach the other end of the bands to the bar.
   2. Approach the bar so that it is centered over your feet. You feet should be about hip width apart. Bend at the hip to grip the bar at shoulder width, allowing your shoulder blades to protract. Typically, you would use an overhand grip or an over/under grip on heavier sets.
@@ -194,6 +213,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 652. Handstand Push-Ups
 - File: `Handstand_Push-Ups.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Handstand_Push-Ups/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Handstand_Push-Ups/1.jpg)
   1. With your back to the wall bend at the waist and place both hands on the floor at shoulder width.
   2. Kick yourself up against the wall with your arms straight. Your body should be upside down with the arms and legs fully extended. Keep your whole body as straight as possible. Tip: If doing this for the first time, have a spotter help you. Also, make sure that you keep facing the wall with your head, rather than looking down.
@@ -204,12 +224,14 @@ Rules: [README.md](README.md). Work from the top down.
 ### 653. Push Press
 - File: `Push_Press.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Push_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Push_Press/1.jpg)
 
 
 ### 654. Barbell Squat To A Bench
 - File: `Barbell_Squat_To_A_Bench.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Squat_To_A_Bench/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Squat_To_A_Bench/1.jpg)
   1. This exercise is best performed inside a squat rack for safety purposes. To begin, first place a flat bench or a box behind you. The flat bench is used to teach you to set your hips back and to hit depth.
   2. 
@@ -221,6 +243,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 655. Front Barbell Squat
 - File: `Front_Barbell_Squat.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Barbell_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Barbell_Squat/1.jpg)
   1. This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack that best matches your height. Once the correct height is chosen and the bar is loaded, bring your arms up under the bar while keeping the elbows high and the upper arm slightly above parallel to the floor. Rest the bar on top of the deltoids and cross your arms while grasping the bar for total control.
   2. Lift the bar off the rack by first pushing with your legs and at the same time straightening your torso.
@@ -232,6 +255,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 656. Front Barbell Squat To A Bench
 - File: `Front_Barbell_Squat_To_A_Bench.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Barbell_Squat_To_A_Bench/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Barbell_Squat_To_A_Bench/1.jpg)
   1. This exercise is best performed inside a squat rack for safety purposes. To begin, first set a flat bench behind you and set the bar on a rack that best matches your height. Once the correct height is chosen and the bar is loaded, bring your arms up under the bar while keeping the elbows high and the upper arm slightly above parallel to the floor. Rest the bar on top of the deltoids and cross your arms while grasping the bar for total control.
   2. Lift the bar off the rack by first pushing with your legs and at the same time straightening your torso.
@@ -243,6 +267,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 657. One Leg Barbell Squat
 - File: `One_Leg_Barbell_Squat.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Leg_Barbell_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Leg_Barbell_Squat/1.jpg)
   1. Start by standing about 2 to 3 feet in front of a flat bench with your back facing the bench. Have a barbell in front of you on the floor. Tip: Your feet should be shoulder width apart from each other.
   2. Bend the knees and use a pronated grip with your hands being wider than shoulder width apart from each other to lift the barbell up until you can rest it on your chest.
@@ -254,6 +279,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 658. One-Arm Side Deadlift
 - File: `One-Arm_Side_Deadlift.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Side_Deadlift/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Side_Deadlift/1.jpg)
   1. Stand to the side of a barbell next to its center. Bend your knees and lower your body until you are able to reach the barbell.
   2. Grasp the bar as if you were grabbing a briefcase (palms facing you since the bar is sideways). You may need a wrist wrap if you are using a significant amount of weight. This is your starting position.
@@ -265,6 +291,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 659. Overhead Squat
 - File: `Overhead_Squat.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Squat/1.jpg)
   1. Start out by having a barbell in front of you on the floor. Your feet should be wider than shoulder width apart from each other.
   2. Bend the knees and use a pronated grip (palms facing you) to grab the barbell. Your hands should be at a wider than shoulder width apart from each other before lifting. Once you are positioned, lift the barbell up until you can rest it on your chest.
@@ -276,6 +303,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 660. Reverse Band Power Squat
 - File: `Reverse_Band_Power_Squat.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Band_Power_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Band_Power_Squat/1.jpg)
   1. Begin in a power rack with the pins and bar set at the appropriate height. After loading the bar, attach bands to the top of the rack, using either pegs or the frame itself. Attach the other end of the bands to the bar.
   2. Begin by stepping under the bar and placing it across the back of the shoulders. Squeeze your shoulder blades together and rotate your elbows forward, attempting to bend the bar across your shoulders. Remove the bar from the rack, creating a tight arch in your lower back, and step back into position. Place your feet wide for more emphasis on the back, glutes, adductors, and hamstrings.
@@ -285,6 +313,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 661. Speed Squats
 - File: `Speed_Squats.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Speed_Squats/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Speed_Squats/1.jpg)
   1. This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack that best matches your height. Once the correct height is chosen and the bar is loaded, step under the bar and place the back of your shoulders (slightly below the neck) across it.
   2. Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.
@@ -296,6 +325,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 662. Zercher Squats
 - File: `Zercher_Squats.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Zercher_Squats/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Zercher_Squats/1.jpg)
   1. This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack that best matches your height. The correct height should be anywhere above the waist but below the chest. Once the correct height is chosen and the bar is loaded, lock your hands together and place the bar on top of your arms in between the forearm and upper arm.
   2. Lift the bar up so that it is resting on top of your forearms. If you are holding the bar properly, it should look as if you have your arms crossed but with a bar running across them.
@@ -307,6 +337,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 663. Reverse Band Sumo Deadlift
 - File: `Reverse_Band_Sumo_Deadlift.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Band_Sumo_Deadlift/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Band_Sumo_Deadlift/1.jpg)
   1. Begin with a bar loaded on the floor inside of a power rack. Attach bands to the top of the rack, using either pegs or the frame itself. Attach the other end to the barbell.
   2. Approach the bar so that the bar intersects the middle of the feet. The feet should be set very wide, near the collars. Bend at the hips to grip the bar. The arms should be directly below the shoulders, inside the legs, and you can use a pronated grip, a mixed grip, or hook grip. Relax the shoulders, which in effect lengthens your arms.
@@ -317,6 +348,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 664. Barbell Ab Rollout - On Knees
 - File: `Barbell_Ab_Rollout_-_On_Knees.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Ab_Rollout_-_On_Knees/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Ab_Rollout_-_On_Knees/1.jpg)
   1. Hold an Olympic barbell loaded with 5-10lbs on each side and kneel on the floor.
   2. Now place the barbell on the floor in front of you so that you are on all your hands and knees (as in a kneeling push up position). This will be your starting position.
@@ -326,6 +358,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 665. Hanging Pike
 - File: `Hanging_Pike.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hanging_Pike/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hanging_Pike/1.jpg)
   1. Hang from a chin-up bar with your legs and feet together using an overhand grip (palms facing away from you) that is slightly wider than shoulder width. Tip: You may use wrist wraps in order to facilitate holding on to the bar.
   2. Now bend your knees at a 90 degree angle and bring the upper legs forward so that the calves are perpendicular to the floor while the thighs remain parallel to it. This will be your starting position.
@@ -336,6 +369,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 666. Press Sit-Up
 - File: `Press_Sit-Up.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Press_Sit-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Press_Sit-Up/1.jpg)
   1. To begin, lie down on a bench with a barbell resting on your chest. Position your legs so they are secure on the extension of the abdominal bench. This is the starting position.
   2. While inhaling, tighten your abdominals and glutes. Simultaneously curl your torso as you do when performing a sit-up and press the barbell to an overhead position while exhaling. Tip: Use your arms to push the barbell out as you perform this exercise while still focusing on the abdominal muscles.
@@ -345,6 +379,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 667. Bench Press - With Bands
 - File: `Bench_Press_-_With_Bands.webp`
 - Equipment: Band
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bench_Press_-_With_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bench_Press_-_With_Bands/1.jpg)
   1. Using a flat bench secure a band under the leg of the bench that is nearest to your head.
   2. Once the band is secure, grab it by both handles and lie down on the bench.
@@ -356,6 +391,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 668. Cross Over - With Bands
 - File: `Cross_Over_-_With_Bands.webp`
 - Equipment: Band
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cross_Over_-_With_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cross_Over_-_With_Bands/1.jpg)
   1. Secure an exercise band around a stationary post.
   2. While facing away from the post, grab the handles on both ends of the band and step forward enough to create tension on the band.
@@ -367,6 +403,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 669. Extended Range One-Arm Kettlebell Floor Press
 - File: `Extended_Range_One-Arm_Kettlebell_Floor_Press.webp`
 - Equipment: Kettlebell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Extended_Range_One-Arm_Kettlebell_Floor_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Extended_Range_One-Arm_Kettlebell_Floor_Press/1.jpg)
   1. Lie on the floor and position a kettlebell for one arm to press. The kettlebell should be held by the handle. The leg on the same side that you are pressing should be bent, with the knee crossing over the midline of the body.
   2. Press the kettlebell by extending the elbow and adducting the arm, pressing it above your body. Return to the starting position.
@@ -374,6 +411,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 670. Incline Push-Up Depth Jump
 - File: `Incline_Push-Up_Depth_Jump.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Depth_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Depth_Jump/1.jpg)
   1. For this drill you will need a box about 12 inches high, and two thick mats or aerobics steps.
   2. Place the steps just outside of your shoulders, and place your feet on top of the box so that you are in an incline pushup position, your hands just inside the steps. This will be your starting position.
@@ -383,6 +421,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 671. Medicine Ball Chest Pass
 - File: `Medicine_Ball_Chest_Pass.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Medicine_Ball_Chest_Pass/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Medicine_Ball_Chest_Pass/1.jpg)
   1. You will need a partner for this exercise. Lacking one, this movement can be performed against a wall.
   2. Begin facing your partner holding the medicine ball at your torso with both hands.
@@ -393,6 +432,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 672. Catch and Overhead Throw
 - File: `Catch_and_Overhead_Throw.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Catch_and_Overhead_Throw/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Catch_and_Overhead_Throw/1.jpg)
   1. Begin standing while facing a wall or a partner.
   2. Using both hands, position the ball behind your head, stretching as much as possible, and forcefully throw the ball forward.
@@ -401,6 +441,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 673. Clean Shrug
 - File: `Clean_Shrug.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Clean_Shrug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Clean_Shrug/1.jpg)
   1. Begin with a shoulder width, double overhand or hook grip, with the bar hanging at the mid thigh position. Your back should be straight and inclined slightly forward.
   2. Shrug your shoulders towards your ears. While this exercise can usually by loaded with heavier weight than a clean, avoid overloading to the point that the execution slows down.
@@ -408,6 +449,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 674. Sled Row
 - File: `Sled_Row.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Row/1.jpg)
   1. Attach dual handles to a sled connected by a rope or chain. Load the sled to an appropriate weight. Face the sled, backing up until there is some tension in the line.
   2. With a handle in each hand, bend the knees slightly, keep your head and chest up, and begin with your arms extended.
@@ -417,6 +459,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 675. Upright Row - With Bands
 - File: `Upright_Row_-_With_Bands.webp`
 - Equipment: Band
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Upright_Row_-_With_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Upright_Row_-_With_Bands/1.jpg)
   1. To begin, stand on an exercise band so that tension begins at arm's length. Grasp the handles using a pronated (palms facing your thighs) grip that is slightly less than shoulder width. The handles should be resting on top of your thighs. Your arms should be extended with a slight bend at the elbows and your back should be straight. This will be your starting position.
   2. Use your side shoulders to lift the handles as you exhale. The handles should be close to the body as you move them up. Continue to lift the handles until they nearly touches your chin. Tip: Your elbows should drive the motion. As you lift the handles, your elbows should always be higher than your forearms. Also, keep your torso stationary and pause for a second at the top of the movement.
@@ -426,6 +469,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 676. Back Flyes - With Bands
 - File: `Back_Flyes_-_With_Bands.webp`
 - Equipment: Band
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Back_Flyes_-_With_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Back_Flyes_-_With_Bands/1.jpg)
   1. Run a band around a stationary post like that of a squat rack.
   2. Grab the band by the handles and stand back so that the tension in the band rises.
@@ -437,6 +481,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 677. Backward Medicine Ball Throw
 - File: `Backward_Medicine_Ball_Throw.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Backward_Medicine_Ball_Throw/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Backward_Medicine_Ball_Throw/1.jpg)
   1. This exercise is best done with a partner. If you lack a partner, the ball can be thrown and retrieved or thrown against a wall.
   2. Begin standing a few meters in front of your partner, both facing the same direction. Begin holding the ball between your legs.
@@ -446,6 +491,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 678. Car Drivers
 - File: `Car_Drivers.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Car_Drivers/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Car_Drivers/1.jpg)
   1. While standing upright, hold a barbell plate in both hands at the 3 and 9 o'clock positions. Your palms should be facing each other and your arms should be extended straight out in front of you. This will be your starting position.
   2. Initiate the movement by rotating the plate as far to one side as possible. Use the same type of movement you would use to turn a steering wheel to one side.
@@ -455,6 +501,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 679. Kettlebell Pirate Ships
 - File: `Kettlebell_Pirate_Ships.webp`
 - Equipment: Kettlebell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kettlebell_Pirate_Ships/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kettlebell_Pirate_Ships/1.jpg)
   1. With a wide stance, hold a kettlebell with both hands. Allow it to hang at waist level with your arms extended. This will be your starting position.
   2. Initiate the movement by turning to one side, swinging the kettlebell to head height. Briefly pause at the top of the motion.
@@ -464,6 +511,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 680. Lateral Raise - With Bands
 - File: `Lateral_Raise_-_With_Bands.webp`
 - Equipment: Band
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lateral_Raise_-_With_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lateral_Raise_-_With_Bands/1.jpg)
   1. To begin, stand on an exercise band so that tension begins at arm's length. Grasp the handles using a pronated (palms facing your thighs) grip that is slightly less than shoulder width. The handles should be resting on the sides of your thighs. Your arms should be extended with a slight bend at the elbows and your back should be straight. This will be your starting position.
   2. Use your side shoulders to lift the handles to the sides as you exhale. Continue to lift the handles until they are slightly above parallel. Tip: As you lift the handles, slightly tilt the hand as if you were pouring water and keep your arms extended. Also, keep your torso stationary and pause for a second at the top of the movement.
@@ -473,6 +521,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 681. Medicine Ball Scoop Throw
 - File: `Medicine_Ball_Scoop_Throw.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Medicine_Ball_Scoop_Throw/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Medicine_Ball_Scoop_Throw/1.jpg)
   1. Assume a semisquat stance with a medicine ball in your hands. Your arms should hang so the ball is near your feet.
   2. Begin by thrusting the hips forward as you extend through the legs, jumping up.
@@ -481,6 +530,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 682. Shoulder Press - With Bands
 - File: `Shoulder_Press_-_With_Bands.webp`
 - Equipment: Band
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Shoulder_Press_-_With_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Shoulder_Press_-_With_Bands/1.jpg)
   1. To begin, stand on an exercise band so that tension begins at arm's length. Grasp the handles and lift them so that the hands are at shoulder height at each side.
   2. Rotate the wrists so that the palms of your hands are facing forward. Your elbows should be bent, with the upper arms and forearms in line to the torso. This is your starting position.
@@ -489,6 +539,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 683. Sled Overhead Backward Walk
 - File: `Sled_Overhead_Backward_Walk.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Overhead_Backward_Walk/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Overhead_Backward_Walk/1.jpg)
   1. Attach dual handles to a sled connected by a rope or chain. Load the sled to a light weight.
   2. Face the sled, backing up until there is some tension in the line. Hold your hands directly above your head with your elbows extended. This will be your starting position.
@@ -497,6 +548,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 684. Sled Reverse Flye
 - File: `Sled_Reverse_Flye.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Reverse_Flye/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Reverse_Flye/1.jpg)
   1. Attach dual handles to a sled connected by a rope or chain. Load the sled to a light weight.
   2. Face the sled, backing up until there is some tension in the line. Take both handles at arms length at about waist level. Bend the knees slightly and keep your chest and head up. This will be your starting position.
@@ -506,6 +558,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 685. Standing Two-Arm Overhead Throw
 - File: `Standing_Two-Arm_Overhead_Throw.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Two-Arm_Overhead_Throw/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Two-Arm_Overhead_Throw/1.jpg)
   1. Stand with your feet shoulder width apart holding a medicine ball in both hands. To begin, reach the medicine ball deep behind your head as you bend the knees slightly and lean back.
   2. Violently throw the ball forward, flexing at the hip and using your whole body to complete the movement.
@@ -514,6 +567,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 686. Alternate Leg Diagonal Bound
 - File: `Alternate_Leg_Diagonal_Bound.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternate_Leg_Diagonal_Bound/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternate_Leg_Diagonal_Bound/1.jpg)
   1. Assume a comfortable stance with one foot slightly in front of the other.
   2. Begin by pushing off with the front leg, driving the opposite knee forward and as high as possible before landing. Attempt to cover as much distance to each side with each bound.
@@ -523,6 +577,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 687. Bear Crawl Sled Drags
 - File: `Bear_Crawl_Sled_Drags.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bear_Crawl_Sled_Drags/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bear_Crawl_Sled_Drags/1.jpg)
   1. Wearing either a harness or a loose weight belt, attach the chain to the back so that you will be facing away from the sled. Bend down so that your hands are on the ground. Your back should be flat and knees bent. This is your starting position.
   2. Begin by driving with legs, alternating left and right. Use your hands to maintain balance and to help pull. Try to keep your back flat as you move over a given distance.
@@ -530,6 +585,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 688. Depth Jump Leap
 - File: `Depth_Jump_Leap.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Depth_Jump_Leap/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Depth_Jump_Leap/1.jpg)
   1. For this drill you will need two boxes or benches, one 12 to 16 inches high and the other 22 to 26 inches high.
   2. Stand on one of the two boxes with arms at the sides; feet should be together and slightly off the edge as in the depth jump. Place the other box approximately two or three feet in front of and facing the performer.
@@ -539,6 +595,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 689. Front Cone Hops (or hurdle hops)
 - File: `Front_Cone_Hops_or_hurdle_hops.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Cone_Hops_or_hurdle_hops/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Cone_Hops_or_hurdle_hops/1.jpg)
   1. Set up a row of cones or other small barriers, placing them a few feet apart.
   2. Stand in front of the first cone with your feet shoulder width apart. This will be your starting position.
@@ -549,6 +606,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 690. Rocket Jump
 - File: `Rocket_Jump.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Rocket_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Rocket_Jump/1.jpg)
   1. Begin in a relaxed stance with your feet shoulder width apart and hold your arms close to the body.
   2. To initiate the move, squat down halfway and explode back up as high as possible.
@@ -557,6 +615,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 691. Sandbag Load
 - File: `Sandbag_Load.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sandbag_Load/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sandbag_Load/1.jpg)
   1. To load sandbags or other objects, begin with the implements placed a distance from the loading platform, typically 50 feet.
   2. Begin by lifting the sandbag. Sandbags are extremely awkward, and the manner of lifting them can vary depending on the particular sandbag used. Reach as far around it as possible, extending through the hips and knees to pull it up high. Shouldering is usually not allowed.
@@ -566,6 +625,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 692. Scissors Jump
 - File: `Scissors_Jump.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Scissors_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Scissors_Jump/1.jpg)
   1. Assume a lunge stance position with one foot forward with the knee bent, and the rear knee nearly touching the ground.
   2. Ensure that the front knee is over the midline of the foot. Extending through both legs, jump as high as possible, swinging your arms to gain lift.
@@ -575,6 +635,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 693. Side Hop-Sprint
 - File: `Side_Hop-Sprint.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Hop-Sprint/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Hop-Sprint/1.jpg)
   1. Stand to the side of a cone or hurdle.
   2. Begin this drill by hopping sideways over the obstacle, rebounding out of your landing to hop back to where you started.
@@ -583,6 +644,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 694. Side Standing Long Jump
 - File: `Side_Standing_Long_Jump.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Standing_Long_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Standing_Long_Jump/1.jpg)
   1. Begin standing with your feet hip width apart in an athletic stance. Your head and chest should be up, knees and hips slightly bent. This will be your starting position.
   2. Leaning to your right, extend through your hips, knees, and ankles to jump into the air. Block with the arms to lead the movement, jumping as far to your right as you can.
@@ -591,6 +653,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 695. Single-Leg Hop Progression
 - File: `Single-Leg_Hop_Progression.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Leg_Hop_Progression/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Leg_Hop_Progression/1.jpg)
   1. Arrange a line of cones in front of you. Assume a relaxed standing position, balanced on one leg. Raise the knee of your opposite leg. This will be your starting position.
   2. Hop forward, jumping and landing with the same leg over the cone.
@@ -600,6 +663,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 696. Single-Leg Lateral Hop
 - File: `Single-Leg_Lateral_Hop.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Leg_Lateral_Hop/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Leg_Lateral_Hop/1.jpg)
   1. Stand to the side of a cone or hurdle. To get into the start position, stand on one leg with your knee slightly bent.
   2. To begin, execute a counterjump to hop sideways over the cone.
@@ -609,6 +673,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 697. Single-Leg Stride Jump
 - File: `Single-Leg_Stride_Jump.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Leg_Stride_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Leg_Stride_Jump/1.jpg)
   1. Stand to the side of a box with your inside foot on top of it, close to the edge.
   2. Begin by swinging the arms upward as you push through the top leg, jumping upward as high as possible. Attempt to drive the opposite knee upward.
@@ -617,6 +682,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 698. Sled Drag - Harness
 - File: `Sled_Drag_-_Harness.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Drag_-_Harness/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Drag_-_Harness/1.jpg)
   1. To begin, load the sled with the desired weight and attach the pulling strap. You can pull with handles, use a harness, or attach the pulling strap to a weight belt.
   2. Whether pulling forwards or backwards, lean in the direction of travel and progress by extending through the hips and knees.
@@ -624,6 +690,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 699. Sled Push
 - File: `Sled_Push.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Push/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Push/1.jpg)
   1. Load your pushing sled with the desired weight.
   2. Take an athletic posture, leaning into the sled with your arms fully extended, grasping the handles. Push the sled as fast as possible, focusing on extending your hips and knees to strengthen your posterior chain.
@@ -631,6 +698,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 700. Split Jump
 - File: `Split_Jump.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Split_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Split_Jump/1.jpg)
   1. Assume a lunge stance position with one foot forward with the knee bent, and the rear knee nearly touching the ground.
   2. Ensure that the front knee is over the midline of the foot.
@@ -641,6 +709,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 701. Squats - With Bands
 - File: `Squats_-_With_Bands.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Squats_-_With_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Squats_-_With_Bands/1.jpg)
   1. To start out, make sure that the exercise band is at an even split between both the left and right side of the body. To do this, use your hands to grab both sides of the band and place both feet in the middle of the band. Your feet should be shoulder width apart from each other.
   2. When holding the bands, they should be the same height on each side. You should be using a pronated grip (palms facing forward) and have the handles of the bands next to your face for this exercise. This is the starting position.
@@ -651,6 +720,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 702. Standing Long Jump
 - File: `Standing_Long_Jump.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Long_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Long_Jump/1.jpg)
   1. This drill is best done in sand or other soft landing surface. Ensure that you are able to measure distance. Stand in a partial squat stance with feet shoulder width apart.
   2. Utilizing a big arm swing and a countermovement of the legs, jump forward as far as you can.
@@ -660,6 +730,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 703. Star Jump
 - File: `Star_Jump.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Star_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Star_Jump/1.jpg)
   1. Begin in a relaxed stance with your feet shoulder width apart and hold your arms close to the body.
   2. To initiate the move, squat down halfway and explode back up as high as possible. Fully extend your entire body, spreading your legs and arms away from the body.
@@ -668,6 +739,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 704. Stride Jump Crossover
 - File: `Stride_Jump_Crossover.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Stride_Jump_Crossover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Stride_Jump_Crossover/1.jpg)
   1. Stand to the side of a box with your inside foot on top of it, close to the edge.
   2. Begin by swinging the arms upward as you push through the top leg, jumping upward as high as possible. Attempt to drive the opposite knee upward.
@@ -677,6 +749,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 705. Box Jump (Multiple Response)
 - File: `Box_Jump_Multiple_Response.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Box_Jump_Multiple_Response/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Box_Jump_Multiple_Response/1.jpg)
   1. Assume a relaxed stance facing the box or platform approximately an arm's length away. Arms should be down at the sides and legs slightly bent.
   2. Using the arms to aid in the initial burst, jump upward and forward, landing with feet simultaneously on top of the box or platform.
@@ -685,6 +758,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 706. Clean Deadlift
 - File: `Clean_Deadlift.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Clean_Deadlift/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Clean_Deadlift/1.jpg)
   1. Begin standing with a barbell close to your shins. Your feet should be directly under your hips with your feet turned out slightly. Grip the bar with a double overhand grip or hook grip, about shoulder width apart. Squat down to the bar. Your spine should be in full extension, with a back angle that places your shoulders in front of the bar and your back as vertical as possible.
   2. Begin by driving through the floor through the front of your heels. As the bar travels upward, maintain a constant back angle. Flare your knees out to the side to help keep them out of the bar's path.
@@ -693,6 +767,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 707. Hurdle Hops
 - File: `Hurdle_Hops.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hurdle_Hops/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hurdle_Hops/1.jpg)
   1. Set up a row of hurdles or other small barriers, placing them a few feet apart.
   2. Stand in front of the first hurdle with your feet shoulder width apart. This will be your starting position.
@@ -702,6 +777,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 708. Knee Tuck Jump
 - File: `Knee_Tuck_Jump.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Knee_Tuck_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Knee_Tuck_Jump/1.jpg)
   1. Begin in a comfortable standing position with your knees slightly bent. Hold your hands in front of you, palms down with your fingertips together at chest height. This will be your starting position.
   2. Rapidly dip down into a quarter squat and immediately explode upward. Drive the knees towards the chest, attempting to touch them to the palms of the hands.
@@ -710,6 +786,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 709. Hip Extension with Bands
 - File: `Hip_Extension_with_Bands.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hip_Extension_with_Bands/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hip_Extension_with_Bands/1.jpg)
   1. Secure one end of the band to the lower portion of a post and attach the other to one ankle.
   2. Facing the attachment point of the band, hold on to the column to stabilize yourself.
@@ -719,6 +796,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 710. Kettlebell Overhead Triceps Extension
 - File: `Kettlebell_Overhead_Triceps_Extension.webp`
 - Equipment: Kettlebell
+- Clothes: **tank top, black, fitted**
 - Pose: from the steps
   1. Stand with your feet hip-width apart, holding a kettlebell by the horns with both hands. Press it overhead until your arms are extended, with the bell hanging behind your hands.
   2. Brace your abdominals and keep your upper arms vertical and close to your head. This is your starting position.
@@ -729,6 +807,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 711. Sled Overhead Triceps Extension
 - File: `Sled_Overhead_Triceps_Extension.webp`
 - Equipment: Other
+- Clothes: **tank top, black, fitted**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Overhead_Triceps_Extension/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Sled_Overhead_Triceps_Extension/1.jpg)
   1. Attach dual handles to a sled using a chain or rope. Load the sled to an appropriate load.
   2. Facing away from the sled, step away until there is tension in the line. Raise your hands above your head, keeping them together, palms facing each other. Your elbows should be pointed upward with the elbows flexed. This will be your starting position.
@@ -738,6 +817,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 712. Supine Chest Throw
 - File: `Supine_Chest_Throw.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Supine_Chest_Throw/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Supine_Chest_Throw/1.jpg)
   1. This drill is great for chest passes when you lack a partner or a wall of sufficient strength. Lay on the ground on your back with your knees bent.
   2. Begin with the ball on your chest, held with both hands on the bottom.

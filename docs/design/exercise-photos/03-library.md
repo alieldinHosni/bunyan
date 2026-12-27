@@ -5,6 +5,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 153. Alternating Floor Press
 - File: `Alternating_Floor_Press.webp`
 - Equipment: Kettlebell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternating_Floor_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternating_Floor_Press/1.jpg)
   1. Lie on the floor with two kettlebells next to your shoulders.
   2. Position one in place on your chest and then the other, gripping the kettlebells on the handle with the palms facing forward.
@@ -14,6 +15,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 154. Cable Chest Press
 - File: `Cable_Chest_Press.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Chest_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Chest_Press/1.jpg)
   1. Adjust the weight to an appropriate amount and be seated, grasping the handles. Your upper arms should be about 45 degrees to the body, with your head and chest up. The elbows should be bent to about 90 degrees. This will be your starting position.
   2. Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.
@@ -23,6 +25,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 155. Cable Crossover
 - File: `Cable_Crossover.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Crossover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Crossover/1.jpg)
   1. To get yourself into the starting position, place the pulleys on a high position (above your head), select the resistance to be used and hold the pulleys in each hand.
   2. Step forward in front of an imaginary straight line between both pulleys while pulling your arms together in front of you. Your torso should have a small forward bend from the waist. This will be your starting position.
@@ -33,6 +36,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 156. Cable Iron Cross
 - File: `Cable_Iron_Cross.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Iron_Cross/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Iron_Cross/1.jpg)
   1. Begin by moving the pulleys to the high position, select the resistance to be used, and take a handle in each hand.
   2. Stand directly between both pulleys with your arms extended out to your sides. Your head and chest should be up while your arms form a "T". This will be your starting position.
@@ -43,6 +47,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 157. Chest Push (multiple response)
 - File: `Chest_Push_multiple_response.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_multiple_response/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_multiple_response/1.jpg)
   1. Begin in a kneeling position facing a wall or utilize a partner. Hold the ball with both hands tight into the chest.
   2. Execute the pass by exploding forward and outward with the hips while pushing the ball as hard as possible.
@@ -52,6 +57,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 158. Chest Push (single response)
 - File: `Chest_Push_single_response.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_single_response/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_single_response/1.jpg)
   1. Begin in a kneeling position holding the medicine ball with both hands tightly into the chest.
   2. Execute the pass by exploding forward and outward with the hips while pushing the ball as far as possible.
@@ -60,6 +66,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 159. Chest Push from 3 point stance
 - File: `Chest_Push_from_3_point_stance.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_from_3_point_stance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_from_3_point_stance/1.jpg)
   1. Begin in a three point stance, squatted down with your back flat and one hand on the ground. Place the medicine ball directly in front of you.
   2. To begin, take your first step as you pull the ball to your chest, positioning both hands to prepare for the throw.
@@ -68,6 +75,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 160. Chest Push with Run Release
 - File: `Chest_Push_with_Run_Release.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_with_Run_Release/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_with_Run_Release/1.jpg)
   1. Begin in an athletic stance with the knees bent, hips back, and back flat. Hold the medicine ball near your legs. This will be your starting position.
   2. While taking your first step draw the medicine ball into your chest.
@@ -76,6 +84,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 161. Decline Barbell Bench Press
 - File: `Decline_Barbell_Bench_Press.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Barbell_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Barbell_Bench_Press/1.jpg)
   1. Secure your legs at the end of the decline bench and slowly lay down on the bench.
   2. Using a medium width grip (a grip that creates a 90-degree angle in the middle of the movement between the forearms and the upper arms), lift the bar from the rack and hold it straight over you with your arms locked. The arms should be perpendicular to the floor. This will be your starting position. Tip: In order to protect your rotator cuff, it is best if you have a spotter help you lift the barbell off the rack.
@@ -87,6 +96,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 162. Decline Dumbbell Bench Press
 - File: `Decline_Dumbbell_Bench_Press.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Bench_Press/1.jpg)
   1. Secure your legs at the end of the decline bench and lie down with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.
   2. Once you are laying down, move the dumbbells in front of you at shoulder width.
@@ -98,6 +108,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 163. Decline Dumbbell Flyes
 - File: `Decline_Dumbbell_Flyes.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Flyes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Flyes/1.jpg)
   1. Secure your legs at the end of the decline bench and lie down with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.
   2. Once you are laying down, move the dumbbells in front of you at shoulder width. The palms of the hands should be facing each other and the arms should be perpendicular to the floor and fully extended. This will be your starting position.
@@ -108,6 +119,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 164. Decline Push-Up
 - File: `Decline_Push-Up.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Push-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Push-Up/1.jpg)
   1. Lie on the floor face down and place your hands about 36 inches apart while holding your torso up at arms length. Move your feet up to a box or bench. This will be your starting position.
   2. Next, lower yourself downward until your chest almost touches the floor as you inhale.
@@ -117,6 +129,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 165. Decline Smith Press
 - File: `Decline_Smith_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Smith_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Smith_Press/1.jpg)
   1. Place a decline bench underneath the Smith machine. Now place the barbell at a height that you can reach when lying down and your arms are almost fully extended. Using a pronated grip that is wider than shoulder width, unlock the bar from the rack and hold it straight over you with your arms extended. This will be your starting position.
   2. As you inhale, lower the bar under control by allowing the elbows to flex, lightly contacting the torso.
@@ -127,6 +140,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 166. Dumbbell Bench Press with Neutral Grip
 - File: `Dumbbell_Bench_Press_with_Neutral_Grip.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg)
   1. Take a dumbbell in each hand and lay back onto a flat bench. Your feet should be flat on the floor and your shoulder blades retracted.
   2. Maintaining a neutral grip, palms facing each other, begin with your arms extended directly above you, perpendicular to the floor. This will be your starting position.
@@ -136,6 +150,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 167. Dumbbell Flyes
 - File: `Dumbbell_Flyes.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Flyes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Flyes/1.jpg)
   1. Lie down on a flat bench with a dumbbell on each hand resting on top of your thighs. The palms of your hand will be facing each other.
   2. Then using your thighs to help raise the dumbbells, lift the dumbbells one at a time so you can hold them in front of you at shoulder width with the palms of your hands facing each other. Raise the dumbbells up like you're pressing them, but stop and hold just before you lock out. This will be your starting position.
@@ -146,6 +161,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 168. Front Raise And Pullover
 - File: `Front_Raise_And_Pullover.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Raise_And_Pullover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Raise_And_Pullover/1.jpg)
   1. Lie on a flat bench while holding a barbell using a palms down grip that is about 15 inches apart.
   2. Place the bar on your upper thighs, extend your arms and lock them while keeping a slight bend on the elbows. This will be your starting position.
@@ -156,6 +172,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 169. Hammer Grip Incline DB Bench Press
 - File: `Hammer_Grip_Incline_DB_Bench_Press.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hammer_Grip_Incline_DB_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hammer_Grip_Incline_DB_Bench_Press/1.jpg)
   1. Lie back on an incline bench with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.
   2. By using your thighs to help you get the dumbbells up, clean the dumbbells one arm at a time so that you can hold them at shoulder width.
@@ -167,6 +184,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 170. Heavy Bag Thrust
 - File: `Heavy_Bag_Thrust.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Heavy_Bag_Thrust/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Heavy_Bag_Thrust/1.jpg)
   1. Utilize a heavy bag for this exercise. Assume an upright stance next to the bag, with your feet staggered, fairly wide apart. Place your hand on the bag at about chest height. This will be your starting position.
   2. Begin by twisting at the waist, pushing the bag forward as hard as possible. Perform this move quickly, pushing the bag away from your body.
@@ -175,6 +193,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 171. Incline Cable Chest Press
 - File: `Incline_Cable_Chest_Press.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Cable_Chest_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Cable_Chest_Press/1.jpg)
   1. Adjust the weight to an appropriate amount and be seated, grasping the handles. Your upper arms should be about 45 degrees to the body, with your head and chest up. The elbows should be bent to about 90 degrees. This will be your starting position.
   2. Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.
@@ -183,6 +202,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 172. Incline Dumbbell Bench With Palms Facing In
 - File: `Incline_Dumbbell_Bench_With_Palms_Facing_In.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Bench_With_Palms_Facing_In/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Bench_With_Palms_Facing_In/1.jpg)
   1. Lie back on an incline bench with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.
   2. By using your thighs to help you get the dumbbells up, clean the dumbbells one arm at a time so that you can hold them at shoulder width.
@@ -194,6 +214,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 173. Incline Dumbbell Flyes
 - File: `Incline_Dumbbell_Flyes.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Flyes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Flyes/1.jpg)
   1. Hold a dumbbell on each hand and lie on an incline bench that is set to an incline angle of no more than 30 degrees.
   2. Extend your arms above you with a slight bend at the elbows.
@@ -205,6 +226,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 174. Incline Dumbbell Flyes - With A Twist
 - File: `Incline_Dumbbell_Flyes_-_With_A_Twist.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Flyes_-_With_A_Twist/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Flyes_-_With_A_Twist/1.jpg)
   1. Hold a dumbbell in each hand and lie on an incline bench that is set to an incline angle of no more than 30 degrees.
   2. Extend your arms above you with a slight bend at the elbows.
@@ -216,6 +238,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 175. Incline Machine Chest Press
 - File: `bn_incline_machine_chest_press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: from the steps
   1. Sit with the handles at upper-chest height and your back flat on the pad.
   2. Press up and forward until the arms are nearly straight.
@@ -224,6 +247,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 176. Incline Push-Up Medium
 - File: `Incline_Push-Up_Medium.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Medium/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Medium/1.jpg)
   1. Stand facing a Smith machine bar or sturdy elevated platform at an appropriate height.
   2. Place your hands on the bar, with your hands about shoulder width apart.
@@ -234,6 +258,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 177. Incline Push-Up Reverse Grip
 - File: `Incline_Push-Up_Reverse_Grip.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Reverse_Grip/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Reverse_Grip/1.jpg)
   1. Stand facing a Smith machine bar or sturdy elevated platform at an appropriate height.
   2. Place your hands on the bar palms up, with your hands about shoulder width apart.
@@ -244,6 +269,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 178. Incline Push-Up Wide
 - File: `Incline_Push-Up_Wide.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Wide/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Wide/1.jpg)
   1. Stand facing a Smith machine bar or sturdy elevated platform at an appropriate height.
   2. Place your hands on the bar, with your hands wider than shoulder width.
@@ -254,6 +280,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 179. Isometric Chest Squeezes
 - File: `Isometric_Chest_Squeezes.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Isometric_Chest_Squeezes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Isometric_Chest_Squeezes/1.jpg)
   1. While either seating or standing, bend your arms at a 90-degree angle and place the palms of your hands together in front of your chest. Tip: Your hands should be open with the palms together and fingers facing forward (perpendicular to your torso).
   2. Push both hands against each other as you contract your chest. Start with slow tension and increase slowly. Keep breathing normally as you execute this contraction.
@@ -264,6 +291,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 180. Isometric Wipers
 - File: `Isometric_Wipers.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Isometric_Wipers/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Isometric_Wipers/1.jpg)
   1. Assume a push-up position, supporting your weight on your hands and toes while keeping your body straight. Your hands should be just outside of shoulder width. This will be your starting position.
   2. Begin by shifting your body weight as far to one side as possible, allowing the elbow on that side to flex as you lower your body.
@@ -273,6 +301,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 181. Leverage Chest Press
 - File: `Leverage_Chest_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Chest_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Chest_Press/1.jpg)
   1. Load an appropriate weight onto the pins and adjust the seat for your height. The handles should be near the bottom or middle of the pectorals at the beginning of the motion.
   2. Your chest and head should be up and your shoulder blades retracted. This will be your starting position.
@@ -282,6 +311,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 182. Leverage Decline Chest Press
 - File: `Leverage_Decline_Chest_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Decline_Chest_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Decline_Chest_Press/1.jpg)
   1. Load an appropriate weight onto the pins and adjust the seat for your height. The handles should be near the bottom of the pectorals at the beginning of the motion. Your chest and head should be up and your shoulder blades retracted. This will be your starting position.
   2. Press the handles forward by extending through the elbow.
@@ -290,6 +320,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 183. Leverage Incline Chest Press
 - File: `Leverage_Incline_Chest_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Incline_Chest_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Incline_Chest_Press/1.jpg)
   1. Load an appropriate weight onto the pins and adjust the seat for your height. The handles should be near the top of the pectorals at the beginning of the motion. Your chest and head should be up and your shoulder blades retracted. This will be your starting position.
   2. Press the handles forward by extending through the elbow.
@@ -298,6 +329,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 184. Low Cable Crossover
 - File: `Low_Cable_Crossover.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Low_Cable_Crossover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Low_Cable_Crossover/1.jpg)
   1. To move into the starting position, place the pulleys at the low position, select the resistance to be used and grasp a handle in each hand.
   2. Step forward, gaining tension in the pulleys. Your palms should be facing forward, hands below the waist, and your arms straight. This will be your starting position.
@@ -307,6 +339,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 185. One Arm Dumbbell Bench Press
 - File: `One_Arm_Dumbbell_Bench_Press.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Dumbbell_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Dumbbell_Bench_Press/1.jpg)
   1. Lie down on a flat bench with a dumbbell in one hand on top of your thigh.
   2. By using your thigh to help you get the dumbbell up, clean the dumbbell up so that you can hold it in front of you at shoulder width. Use the hand you are not lifting with to help position the dumbbell over you properly.
@@ -318,6 +351,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 186. One-Arm Flat Bench Dumbbell Flye
 - File: `One-Arm_Flat_Bench_Dumbbell_Flye.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Flat_Bench_Dumbbell_Flye/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Flat_Bench_Dumbbell_Flye/1.jpg)
   1. Lie down on a flat bench with a dumbbell in one hand resting on top of your thigh. The palm of your hand with the dumbbell in it should be at a neutral grip.
   2. By using your thighs to help you get the dumbbell up, clean the dumbbell so that you can hold it in front of you with your lifting arm being fully extended. Remember to maintain a neutral grip with this exercise. Your non lifting hand should be to the side holding the flat bench for better support. This will be your starting position.
@@ -329,6 +363,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 187. Pec Deck Fly
 - File: `bn_pec_deck_fly.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: from the steps
   1. Sit with your back flat on the pad and the handles at chest height.
   2. Bring the handles together in front of your chest with a slight bend in the elbows.
@@ -337,6 +372,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 188. Plyo Push-up
 - File: `Plyo_Push-up.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Plyo_Push-up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Plyo_Push-up/1.jpg)
   1. Move into a prone position on the floor, supporting your weight on your hands and toes.
   2. Your arms should be fully extended with the hands around shoulder width. Keep your body straight throughout the movement. This will be your starting position.
@@ -348,6 +384,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 189. Push-Up Wide
 - File: `Push-Up_Wide.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Push-Up_Wide/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Push-Up_Wide/1.jpg)
   1. With your hands wide apart, support your body on your toes and hands in a plank position. Your elbows should be extended and your body straight. Do not allow your hips to sag. This will be your starting position.
   2. To begin, allow the elbows to flex, lowering your chest to the floor as you inhale.
@@ -357,6 +394,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 190. Push-Ups With Feet Elevated
 - File: `Push-Ups_With_Feet_Elevated.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Push-Ups_With_Feet_Elevated/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Push-Ups_With_Feet_Elevated/1.jpg)
   1. Lie on the floor face down and place your hands about 36 inches apart from each other holding your torso up at arms length.
   2. Place your toes on top of a flat bench. This will allow your body to be elevated. Note: The higher the elevation of the flat bench, the higher the resistance of the exercise is.
@@ -367,6 +405,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 191. Pushups (Close and Wide Hand Positions)
 - File: `Pushups_Close_and_Wide_Hand_Positions.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pushups_Close_and_Wide_Hand_Positions/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pushups_Close_and_Wide_Hand_Positions/1.jpg)
   1. Lie on the floor face down and body straight with your toes on the floor and the hands wider than shoulder width for a wide hand position and closer than shoulder width for a close hand position. Make sure you are holding your torso up at arms length.
   2. Lower yourself until your chest almost touches the floor as you inhale.
@@ -376,6 +415,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 192. Single-Arm Cable Crossover
 - File: `Single-Arm_Cable_Crossover.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Arm_Cable_Crossover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single-Arm_Cable_Crossover/1.jpg)
   1. Begin by moving the pulleys to the high position, select the resistance to be used, and take a handle in each hand.
   2. Step forward in front of both pulleys with your arms extended in front of you, bringing your hands together. Your head and chest should be up as you lean forward, while your feet should be staggered. This will be your starting position.
@@ -386,6 +426,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 193. Smith Machine Bench Press
 - File: `Smith_Machine_Bench_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Bench_Press/1.jpg)
   1. Place a flat bench underneath the smith machine. Now place the barbell at a height that you can reach when lying down and your arms are almost fully extended. Once the weight you need is selected, lie down on the flat bench. Using a pronated grip that is wider than shoulder width, unlock the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.
   2. As you breathe in, come down slowly until you feel the bar on your middle chest.
@@ -396,6 +437,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 194. Smith Machine Decline Press
 - File: `Smith_Machine_Decline_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Decline_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Decline_Press/1.jpg)
   1. Position a decline bench in the rack so that the bar will be above your chest. Load an appropriate weight and take your place on the bench.
   2. Rotate the bar to unhook it from the rack and fully extend your arms. Your back should be slightly arched and your shoulder blades retracted. This will be your starting position.
@@ -406,6 +448,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 195. Smith Machine Incline Bench Press
 - File: `Smith_Machine_Incline_Bench_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Incline_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Incline_Bench_Press/1.jpg)
   1. Place an incline bench underneath the smith machine. Place the barbell at a height that you can reach when lying down and your arms are almost fully extended. Once the weight you need is selected, lie down on the incline bench and make sure your upper chest is aligned with the barbell. Using a pronated grip (palms facing forward) that is wider than shoulder width, unlock the bar from the rack and hold it straight over you with your arms locked. This will be your starting position.
   2. As you breathe in, come down slowly until you feel the bar on your upper chest.
@@ -416,6 +459,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 196. Standing Cable Chest Press
 - File: `Standing_Cable_Chest_Press.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Cable_Chest_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Cable_Chest_Press/1.jpg)
   1. Position dual pulleys to chest height and select an appropriate weight. Stand a foot or two in front of the cables, holding one in each hand. You can stagger your stance for better stability.
   2. Position the upper arm at a 90 degree angle with the shoulder blades together. This will be your starting position.
@@ -425,6 +469,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 197. Suspended Push-Up
 - File: `Suspended_Push-Up.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Suspended_Push-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Suspended_Push-Up/1.jpg)
   1. Anchor your suspension straps securely to the top of a rack or other object.
   2. Leaning into the straps, take a handle in each hand and move into a push-up plank position. You should be as close to parallel to the ground as you can manage with your arms fully extended, maintaining good posture.
@@ -434,6 +479,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 198. Svend Press
 - File: `Svend_Press.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Svend_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Svend_Press/1.jpg)
   1. Begin in a standing position.
   2. Press two lightweight plates together with your hands. Hold the plates together close to your chest to create an isometric contraction in your chest muscles. Your fingers should be pointed forward. This is your starting position.
@@ -443,6 +489,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 199. Assisted Pull-Up Machine
 - File: `bn_assisted_pull_up_machine.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: from the steps
   1. Kneel on the pad and take the handles slightly wider than your shoulders. More weight means more help.
   2. Pull your chest toward the bar, driving the elbows down.
@@ -451,6 +498,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 200. Band Assisted Pull-Up
 - File: `Band_Assisted_Pull-Up.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Band_Assisted_Pull-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Band_Assisted_Pull-Up/1.jpg)
   1. Choke the band around the center of the pullup bar. You can use different bands to provide varying levels of assistance.
   2. Pull the end of the band down, and place one bent knee into the loop, ensuring it won't slip out. Take a medium to wide grip on the bar. This will be your starting position.
@@ -460,6 +508,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 201. Barbell Shrug
 - File: `Barbell_Shrug.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Shrug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Shrug/1.jpg)
   1. Stand up straight with your feet at shoulder width as you hold a barbell with both hands in front of you using a pronated grip (palms facing the thighs). Tip: Your hands should be a little wider than shoulder width apart. You can use wrist wraps for this exercise for a better grip. This will be your starting position.
   2. Raise your shoulders up as far as you can go as you breathe out and hold the contraction for a second. Tip: Refrain from trying to lift the barbell by using your biceps.
@@ -469,6 +518,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 202. Barbell Shrug Behind The Back
 - File: `Barbell_Shrug_Behind_The_Back.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Shrug_Behind_The_Back/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Shrug_Behind_The_Back/1.jpg)
   1. Stand up straight with your feet at shoulder width as you hold a barbell with both hands behind your back using a pronated grip (palms facing back). Tip: Your hands should be a little wider than shoulder width apart. You can use wrist wraps for this exercise for better grip. This will be your starting position.
   2. Raise your shoulders up as far as you can go as you breathe out and hold the contraction for a second. Tip: Refrain from trying to lift the barbell by using your biceps. The arms should remain stretched out at all times.
@@ -478,6 +528,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 203. Bent Over One-Arm Long Bar Row
 - File: `Bent_Over_One-Arm_Long_Bar_Row.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_One-Arm_Long_Bar_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_One-Arm_Long_Bar_Row/1.jpg)
   1. Put weight on one of the ends of an Olympic barbell. Make sure that you either place the other end of the barbell in the corner of two walls; or put a heavy object on the ground so the barbell cannot slide backward.
   2. Bend forward until your torso is as close to parallel with the floor as you can and keep your knees slightly bent.
@@ -489,6 +540,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 204. Bent Over Two-Dumbbell Row
 - File: `Bent_Over_Two-Dumbbell_Row.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_Two-Dumbbell_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_Two-Dumbbell_Row/1.jpg)
   1. With a dumbbell in each hand (palms facing your torso), bend your knees slightly and bring your torso forward by bending at the waist; as you bend make sure to keep your back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The weights should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.
   2. While keeping the torso stationary, lift the dumbbells to your side (as you breathe out), keeping the elbows close to the body (do not exert any force with the forearm other than holding the weights). On the top contracted position, squeeze the back muscles and hold for a second.
@@ -498,6 +550,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 205. Bent Over Two-Dumbbell Row With Palms In
 - File: `Bent_Over_Two-Dumbbell_Row_With_Palms_In.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_Two-Dumbbell_Row_With_Palms_In/1.jpg)
   1. With a dumbbell in each hand (palms facing each other), bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up. The weights should hang directly in front of you as your arms hang perpendicular to the floor and your torso. This is your starting position.
   2. While keeping the torso stationary, lift the dumbbells to your side as you breathe out, squeezing your shoulder blades together. On the top contracted position, squeeze the back muscles and hold for a second.
@@ -507,6 +560,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 206. Cable Incline Pushdown
 - File: `Cable_Incline_Pushdown.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Incline_Pushdown/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Incline_Pushdown/1.jpg)
   1. Lie on incline an bench facing away from a high pulley machine that has a straight bar attachment on it.
   2. Grasp the straight bar attachment overhead with a pronated (overhand; palms down) shoulder width grip and extend your arms in front of you. The bar should be around 2 inches away from your upper thighs. This will be your starting position.
@@ -517,6 +571,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 207. Cable Shrugs
 - File: `Cable_Shrugs.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Shrugs/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Shrugs/1.jpg)
   1. Grasp a cable bar attachment that is attached to a low pulley with a shoulder width or slightly wider overhand (palms facing down) grip.
   2. Stand erect close to the pulley with your arms extended in front of you holding the bar. This will be your starting position.
@@ -527,6 +582,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 208. Calf-Machine Shoulder Shrug
 - File: `Calf-Machine_Shoulder_Shrug.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf-Machine_Shoulder_Shrug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf-Machine_Shoulder_Shrug/1.jpg)
   1. Position yourself on the calf machine so that the shoulder pads are above your shoulders. Your torso should be straight with the arms extended normally by your side. This will be your starting position.
   2. Raise your shoulders up towards your ears as you exhale and hold the contraction for a full second.
@@ -536,6 +592,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 209. Close-Grip Front Lat Pulldown
 - File: `Close-Grip_Front_Lat_Pulldown.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Close-Grip_Front_Lat_Pulldown/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Close-Grip_Front_Lat_Pulldown/1.jpg)
   1. Sit down on a pull-down machine with a wide bar attached to the top pulley. Make sure that you adjust the knee pad of the machine to fit your height. These pads will prevent your body from being raised by the resistance attached to the bar.
   2. Grab the bar with the palms facing forward using the prescribed grip. Note on grips: For a wide grip, your hands need to be spaced out at a distance wider than your shoulder width. For a medium grip, your hands need to be spaced out at a distance equal to your shoulder width and for a close grip at a distance smaller than your shoulder width.
@@ -547,6 +604,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 210. Dumbbell Incline Row
 - File: `Dumbbell_Incline_Row.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Incline_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Incline_Row/1.jpg)
   1. Using a neutral grip, lean into an incline bench.
   2. Take a dumbbell in each hand with a neutral grip, beginning with the arms straight. This will be your starting position.
@@ -556,6 +614,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 211. Hyperextensions (Back Extensions)
 - File: `Hyperextensions_Back_Extensions.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hyperextensions_Back_Extensions/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hyperextensions_Back_Extensions/1.jpg)
   1. Lie face down on a hyperextension bench, tucking your ankles securely under the footpads.
   2. Adjust the upper pad if possible so your upper thighs lie flat across the wide pad, leaving enough room for you to bend at the waist without any restriction.
@@ -567,6 +626,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 212. Incline Bench Pull
 - File: `Incline_Bench_Pull.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Bench_Pull/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Bench_Pull/1.jpg)
   1. Grab a dumbbell in each hand and lie face down on an incline bench that is set to an incline that is approximately 30 degrees.
   2. Let the arms hang to your sides fully extended as they point to the floor.
@@ -578,6 +638,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 213. Inverted Row with Straps
 - File: `Inverted_Row_with_Straps.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Inverted_Row_with_Straps/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Inverted_Row_with_Straps/1.jpg)
   1. Hang a rope or suspension straps from a rack or other stable object. Grasp the ends and position yourself in a supine position hanging from the ropes. Your body should be straight with your heels on the ground with your arms fully extended. This will be your starting position.
   2. Begin by flexing the elbow, pulling your chest to your hands. Retract your shoulder blades as you perform the movement.
@@ -587,6 +648,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 214. Kneeling High Pulley Row
 - File: `Kneeling_High_Pulley_Row.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kneeling_High_Pulley_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kneeling_High_Pulley_Row/1.jpg)
   1. Select the appropriate weight using a pulley that is above your head. Attach a rope to the cable and kneel a couple of feet away, holding the rope out in front of you with both arms extended. This will be your starting position.
   2. Initiate the movement by flexing the elbows and fully retracting your shoulders, pulling the rope toward your upper chest with your elbows out.
@@ -595,6 +657,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 215. Kneeling Single-Arm High Pulley Row
 - File: `Kneeling_Single-Arm_High_Pulley_Row.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kneeling_Single-Arm_High_Pulley_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kneeling_Single-Arm_High_Pulley_Row/1.jpg)
   1. Attach a single handle to a high pulley and make your weight selection.
   2. Kneel in front of the cable tower, taking the cable with one hand with your arm extended. This will be your starting position.
@@ -604,6 +667,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 216. Leverage High Row
 - File: `Leverage_High_Row.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_High_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_High_Row/1.jpg)
   1. Load an appropriate weight onto the pins and adjust the seat height so that you can just reach the handles above you. Adjust the knee pad to help keep you down. Grasp the handles with a pronated grip. This will be your starting position.
   2. Pull the handles towards your torso, retracting your shoulder blades as you flex the elbow.
@@ -613,6 +677,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 217. Leverage Iso Row
 - File: `Leverage_Iso_Row.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Iso_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Iso_Row/1.jpg)
   1. Load an appropriate weight onto the pins and adjust the seat height so that the handles are at chest level. Grasp the handles with either a neutral or pronated grip. This will be your starting position.
   2. Pull the handles towards your torso, retracting your shoulder blades as you flex the elbow.
@@ -621,6 +686,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 218. Leverage Shrug
 - File: `Leverage_Shrug.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Shrug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leverage_Shrug/1.jpg)
   1. Load the pins to an appropriate weight. Position yourself directly between the handles.
   2. Grasp the top handles with a comfortable grip, and then lower your hips as you take a breath. Look forward with your head and keep your chest up.
@@ -631,6 +697,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 219. Lying Cambered Barbell Row
 - File: `Lying_Cambered_Barbell_Row.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Cambered_Barbell_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Cambered_Barbell_Row/1.jpg)
   1. Place a cambered bar underneath an exercise bench.
   2. Lie face down on the exercise bench and grab the bar using a palms down (pronated grip) that is wider than shoulder width. This will be your starting position.
@@ -640,6 +707,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 220. One Arm Lat Pulldown
 - File: `One_Arm_Lat_Pulldown.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Lat_Pulldown/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Lat_Pulldown/1.jpg)
   1. Select an appropriate weight and adjust the knee pad to help keep you down. Grasp the handle with a pronated grip. This will be your starting position.
   2. Pull the handle down, squeezing your elbow to your side as you flex the elbow.
@@ -649,6 +717,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 221. One-Arm Long Bar Row
 - File: `One-Arm_Long_Bar_Row.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Long_Bar_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Long_Bar_Row/1.jpg)
   1. Position a bar into a landmine or in a corner to keep it from moving. Load an appropriate weight onto your end.
   2. Stand next to the bar, and take a grip with one hand close to the collar. Using your hips and legs, rise to a standing position.
@@ -659,6 +728,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 222. Overhead Slam
 - File: `Overhead_Slam.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Slam/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Slam/1.jpg)
   1. Hold a medine ball with both hands and stand with your feet at shoulder width. This will be your starting position.
   2. Initiate the countermovement by raising the ball above your head and fully extending your body.
@@ -668,6 +738,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 223. Rope Straight-Arm Pulldown
 - File: `Rope_Straight-Arm_Pulldown.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Rope_Straight-Arm_Pulldown/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Rope_Straight-Arm_Pulldown/1.jpg)
   1. Attach a rope to a high pulley and make your weight selection. Stand a couple feet back from the pulley with your feet staggered and take the rope with both hands. Lean forward from the hip, keeping your back straight, with your arms extended up in front of you. This will be your starting position.
   2. Keeping your arms straight, extend the shoulder to pull the rope down to your thighs.
@@ -677,6 +748,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 224. Shotgun Row
 - File: `Shotgun_Row.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Shotgun_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Shotgun_Row/1.jpg)
   1. Attach a single handle to a low cable.
   2. After selecting the correct weight, stand a couple feet back with a wide-split stance. Your arm should be extended and your shoulder forward. This will be your starting position.
@@ -686,6 +758,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 225. Single-Arm Cable Row
 - File: `bn_single_arm_cable_row.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Pose: from the steps
   1. Sit or kneel facing a pulley at chest height and take the handle in one hand.
   2. Row the handle to your side, elbow close to the body, without twisting.
@@ -694,6 +767,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 226. Smith Machine Behind the Back Shrug
 - File: `Smith_Machine_Behind_the_Back_Shrug.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Behind_the_Back_Shrug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Behind_the_Back_Shrug/1.jpg)
   1. With the bar at thigh level, load an appropriate weight.
   2. Stand with the bar behind you, taking a shoulder-width, pronated grip on the bar and unhook the weight. You should be standing up straight with your head and chest up and your arms extended. This will be your starting position.
@@ -704,6 +778,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 227. Smith Machine Bent Over Row
 - File: `Smith_Machine_Bent_Over_Row.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Bent_Over_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Bent_Over_Row/1.jpg)
   1. Set the barbell attached to the smith machine to a height that is about 2 inches below your knees.
   2. Bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up.
@@ -715,6 +790,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 228. Smith Machine Upright Row
 - File: `Smith_Machine_Upright_Row.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Upright_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Smith_Machine_Upright_Row/1.jpg)
   1. To begin, set the bar on the smith machine to a height that is around the middle of your thighs. Once the correct height is chosen and the bar is loaded, grasp the bar using a pronated (palms forward) grip that is shoulder width apart. You may need some wrist wraps if using a significant amount of weight.
   2. Lift the barbell up and fully extend your arms with your back straight. There should be a slight bend at the elbows. This is the starting position.
@@ -725,6 +801,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 229. Standing Dumbbell Upright Row
 - File: `Standing_Dumbbell_Upright_Row.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Dumbbell_Upright_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Dumbbell_Upright_Row/1.jpg)
   1. Grasp a dumbbell in each hand with a pronated (palms forward) grip that is slightly less than shoulder width. The dumbbells should be resting on top of your thighs. Your arms should be extended with a slight bend at the elbows and your back should be straight. This will be your starting position.
   2. Use your side shoulders to lift the dumbbells as you exhale. The dumbbells should be close to the body as you move it up and the elbows should drive the motion. Continue to lift them until they nearly touch your chin. Tip: Your elbows should drive the motion. As you lift the dumbbells, your elbows should always be higher than your forearms. Also, keep your torso stationary and pause for a second at the top of the movement.
@@ -734,6 +811,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 230. Stiff Leg Barbell Good Morning
 - File: `Stiff_Leg_Barbell_Good_Morning.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Stiff_Leg_Barbell_Good_Morning/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Stiff_Leg_Barbell_Good_Morning/1.jpg)
   1. This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack that best matches your height. Once the correct height is chosen and the bar is loaded, step under the bar and place the back of your shoulders (slightly below the neck) across it.
   2. Hold on to the bar using both arms at each side and lift it off the rack by first pushing with your legs and at the same time straightening your torso.
@@ -745,6 +823,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 231. Straight Bar Bench Mid Rows
 - File: `Straight_Bar_Bench_Mid_Rows.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Straight_Bar_Bench_Mid_Rows/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Straight_Bar_Bench_Mid_Rows/1.jpg)
   1. Place a loaded barbell on the end of a bench. Standing on the bench behind the bar, take a medium, pronated grip. Stand with your hips back and chest up, maintaining a neutral spine. This will be your starting position.
   2. Row the bar to your torso by retracting the shoulder blades and flexing the elbows. Use a controlled movement with no jerking.
@@ -753,6 +832,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 232. Suspended Row
 - File: `Suspended_Row.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Suspended_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Suspended_Row/1.jpg)
   1. Suspend your straps at around chest height. Take a handle in each hand and lean back. Keep your body erect and your head and chest up. Your arms should be fully extended. This will be your starting position.
   2. Begin by flexing the elbow to initiate the movement. Protract your shoulder blades as you do so.

@@ -5,6 +5,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 91. Thoracic Rotation
 - File: `bn_thoracic_rotation.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: only the upper back turns, hips still
 - Pose: from the steps
@@ -15,6 +16,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 92. Knee-to-Wall Ankle Mobilisation
 - File: `bn_knee_to_wall_ankle_mobilisation.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: heel stays flat, knee touches the wall
 - Pose: from the steps
@@ -25,6 +27,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 93. Ankle Circles
 - File: `Ankle_Circles.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side, close on the lower legs but whole body visible
 - Must be right: one foot off the floor, ankle turning
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Ankle_Circles/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Ankle_Circles/1.jpg)
@@ -35,6 +38,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 94. Upper Back Stretch
 - File: `Upper_Back_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: hands clasped in front, upper back rounded
 - Held position: start = just before it, finish = the hold
@@ -44,6 +48,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 95. Standing Pelvic Tilt
 - File: `Standing_Pelvic_Tilt.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: small movement of the hips only
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Pelvic_Tilt/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Pelvic_Tilt/1.jpg)
@@ -54,6 +59,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 96. Arm Circles
 - File: `Arm_Circles.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: straight arms out to the sides
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Arm_Circles/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Arm_Circles/1.jpg)
@@ -64,6 +70,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 97. Shoulder Circles
 - File: `Shoulder_Circles.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: arms relaxed, shoulders up and back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Shoulder_Circles/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Shoulder_Circles/1.jpg)
@@ -73,6 +80,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 98. Elbow Circles
 - File: `Elbow_Circles.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: upper arms still at shoulder height, forearms turning
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Elbow_Circles/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Elbow_Circles/1.jpg)
@@ -83,6 +91,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 99. Wrist Circles
 - File: `Wrist_Circles.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: forearms in front, only the wrists turn
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Wrist_Circles/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Wrist_Circles/1.jpg)
@@ -93,6 +102,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 100. Standing Hip Circles
 - File: `Standing_Hip_Circles.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: one knee lifted and turned outward
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Hip_Circles/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Hip_Circles/1.jpg)
@@ -104,6 +114,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 101. Cat Stretch
 - File: `Cat_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: on hands and knees, start: flat back, finish: back rounded up
 - Held position: start = just before it, finish = the hold
@@ -115,6 +126,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 102. Shoulder Pass-Through
 - File: `bn_shoulder_pass_through.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: wide grip on a stick, start: stick at the thighs, finish: stick overhead with straight arms
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_And_Front_Of_Shoulder_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_And_Front_Of_Shoulder_Stretch/1.jpg)
@@ -125,6 +137,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 103. Spiderman Lunge
 - File: `bn_spiderman_lunge.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: push-up position, one foot placed outside the hand
 - Pose: from the steps
@@ -135,6 +148,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 104. Scapular Push-Up
 - File: `bn_scapular_push_up.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: arms stay straight, only the shoulder blades move
 - Pose: from the steps
@@ -145,6 +159,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 105. Scapular Pull-Up
 - File: `Scapular_Pull-Up.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: behind
 - Must be right: arms stay straight, only the shoulders pull down
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Scapular_Pull-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Scapular_Pull-Up/1.jpg)
@@ -155,6 +170,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 106. Band Pull Apart
 - File: `Band_Pull_Apart.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: band at chest height, arms straight, opened out to the sides
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Band_Pull_Apart/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Band_Pull_Apart/1.jpg)
@@ -166,6 +182,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 107. Glute Bridge Hold
 - File: `bn_glute_bridge_hold.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: hips up in one line with knees and shoulders
 - Held position: start = just before it, finish = the hold
@@ -177,6 +194,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 108. Bird Dog
 - File: `bn_bird_dog.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: on hands and knees, opposite arm and leg straight out, back flat
 - Pose: from the steps
@@ -187,6 +205,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 109. External Rotation with Band
 - File: `External_Rotation_with_Band.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: elbow bent 90 degrees and fixed at the side, forearm turns outward
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/External_Rotation_with_Band/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/External_Rotation_with_Band/1.jpg)
@@ -199,6 +218,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 110. Monster Walk
 - File: `Monster_Walk.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: band around the legs, knees slightly bent, wide step to the side
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Monster_Walk/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Monster_Walk/1.jpg)
@@ -209,6 +229,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 111. Single-Leg Balance
 - File: `bn_single_leg_balance.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: standing on one leg, hips level
 - Held position: start = just before it, finish = the hold
@@ -220,6 +241,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 112. Incline Push-Up
 - File: `Incline_Push-Up.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: hands on a bench, straight body
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up/1.jpg)
@@ -230,6 +252,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 113. Carioca Quick Step
 - File: `Carioca_Quick_Step.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: one leg crossing in front of the other, arms out for balance
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Carioca_Quick_Step/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Carioca_Quick_Step/1.jpg)
@@ -240,6 +263,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 114. Fast Skipping
 - File: `Fast_Skipping.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one knee high, opposite arm forward
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Fast_Skipping/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Fast_Skipping/1.jpg)
@@ -250,6 +274,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 115. Linear Acceleration Wall Drill
 - File: `Linear_Acceleration_Wall_Drill.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: hands on a wall, body leaning in one straight line, one knee up
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Linear_Acceleration_Wall_Drill/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Linear_Acceleration_Wall_Drill/1.jpg)
@@ -261,6 +286,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 116. Dynamic Chest Stretch
 - File: `Dynamic_Chest_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: arms together in front, then open wide
 - Held position: start = just before it, finish = the hold
@@ -271,6 +297,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 117. Dynamic Back Stretch
 - File: `Dynamic_Back_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: arms forward, then swung back past the hips
 - Held position: start = just before it, finish = the hold
@@ -281,6 +308,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 118. Front-to-Back Leg Swings
 - File: `bn_front_to_back_leg_swings.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one hand on a wall, leg swinging back, then forward
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Leg_Raises/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Leg_Raises/1.jpg)
@@ -291,6 +319,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 119. Side-to-Side Leg Swings
 - File: `bn_side_to_side_leg_swings.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: hands on a wall or post, leg swinging across, then out
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Leg_Raises/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Leg_Raises/1.jpg)
@@ -301,6 +330,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 120. Walking Knee Hug
 - File: `bn_walking_knee_hug.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one knee pulled to the chest, standing tall
 - Pose: from the steps
@@ -311,6 +341,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 121. Walking Quad Pull
 - File: `bn_walking_quad_pull.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one heel pulled to the buttock, knees together, standing tall
 - Pose: from the steps
@@ -321,6 +352,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 122. Lateral Lunge
 - File: `bn_lateral_lunge.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: wide step to one side, that knee bent, the other leg straight, both feet flat
 - Pose: from the steps
@@ -331,6 +363,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 123. Groiners
 - File: `Groiners.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: push-up position, both feet jumped to the outside of the hands
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Groiners/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Groiners/1.jpg)
@@ -341,6 +374,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 124. Band Good Morning
 - File: `Band_Good_Morning.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: band under the feet and behind the neck and shoulders, hips back, flat back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Band_Good_Morning/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Band_Good_Morning/1.jpg)
@@ -351,6 +385,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 125. Arm Swings
 - File: `bn_arm_swings.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: arms crossed in front, then open wide
 - Pose: from the steps
@@ -361,6 +396,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 126. Inchworm
 - File: `Inchworm.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: start: bent forward with hands on the floor, finish: hands walked out to a plank
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Inchworm/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Inchworm/1.jpg)
@@ -373,6 +409,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 127. High Knees
 - File: `bn_high_knees.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one knee at hip height, opposite arm forward
 - Pose: from the steps
@@ -383,6 +420,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 128. Pogo Hops
 - File: `bn_pogo_hops.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: small hop from the ankles, knees almost straight
 - Pose: from the steps
@@ -393,6 +431,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 129. Doorway Chest Stretch
 - File: `bn_doorway_chest_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: forearm on a plain door frame or wall edge, chest turned forward
 - Held position: start = just before it, finish = the hold
@@ -404,6 +443,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 130. Elbows Back
 - File: `Elbows_Back.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: hands on the lower back, elbows drawn back toward each other
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Elbows_Back/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Elbows_Back/1.jpg)
@@ -414,6 +454,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 131. Cross-Body Shoulder Stretch
 - File: `bn_cross_body_shoulder_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: one arm across the chest, held by the other forearm
 - Held position: start = just before it, finish = the hold
@@ -425,6 +466,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 132. Shoulder Stretch
 - File: `Shoulder_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: one arm across the body, shoulder low
 - Held position: start = just before it, finish = the hold
@@ -434,6 +476,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 133. Triceps Stretch
 - File: `Triceps_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: one hand behind the head, the other hand holding the elbow
 - Held position: start = just before it, finish = the hold
@@ -443,6 +486,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 134. Tricep Side Stretch
 - File: `Tricep_Side_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: elbow behind the head, body leaning slightly to the side
 - Held position: start = just before it, finish = the hold
@@ -452,6 +496,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 135. Overhead Lat Stretch
 - File: `bn_overhead_lat_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: one arm overhead, body bending to the side
 - Held position: start = just before it, finish = the hold
@@ -463,6 +508,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 136. One Arm Against Wall
 - File: `One_Arm_Against_Wall.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one hand high on the wall, body leaning forward
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Against_Wall/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Arm_Against_Wall/1.jpg)
@@ -472,6 +518,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 137. Child's Pose
 - File: `Childs_Pose.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: kneeling, hips to the heels, arms long in front
 - Held position: start = just before it, finish = the hold
@@ -483,6 +530,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 138. Standing Biceps Stretch
 - File: `Standing_Biceps_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: arms straight behind him, hands clasped
 - Held position: start = just before it, finish = the hold
@@ -493,6 +541,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 139. Kneeling Forearm Stretch
 - File: `Kneeling_Forearm_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: kneeling, palms on the floor with fingers pointing to the knees
 - Held position: start = just before it, finish = the hold
@@ -503,6 +552,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 140. Standing Quad Stretch
 - File: `bn_standing_quad_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one heel to the buttock, knees together, one hand on a wall
 - Held position: start = just before it, finish = the hold
@@ -514,6 +564,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 141. Standing Hip Flexors
 - File: `Standing_Hip_Flexors.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: long stance, back heel up, hips pushed forward, body tall
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Hip_Flexors/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Hip_Flexors/1.jpg)
@@ -523,6 +574,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 142. Hamstring Stretch
 - File: `Hamstring_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one leg straight in front, bend from the hips, back flat
 - Held position: start = just before it, finish = the hold
@@ -534,6 +586,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 143. Seated Floor Hamstring Stretch
 - File: `Seated_Floor_Hamstring_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: seated, legs straight, reaching forward from the hips
 - Held position: start = just before it, finish = the hold
@@ -544,6 +597,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 144. Figure-Four Stretch
 - File: `bn_figure_four_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: lying on his back, one ankle on the other knee, thigh pulled in
 - Held position: start = just before it, finish = the hold
@@ -555,6 +609,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 145. Pigeon Stretch
 - File: `bn_pigeon_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: front shin across in front, back leg straight behind
 - Held position: start = just before it, finish = the hold
@@ -566,6 +621,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 146. One Knee To Chest
 - File: `One_Knee_To_Chest.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: lying on his back, one knee held to the chest, other leg straight
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Knee_To_Chest/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One_Knee_To_Chest/1.jpg)
@@ -577,6 +633,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 147. Butterfly Stretch
 - File: `bn_butterfly_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: seated, soles of the feet together, back tall
 - Held position: start = just before it, finish = the hold
@@ -588,6 +645,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 148. Calf Stretch Hands Against Wall
 - File: `Calf_Stretch_Hands_Against_Wall.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back leg straight, back heel flat
 - Held position: start = just before it, finish = the hold
@@ -599,6 +657,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 149. Standing Soleus And Achilles Stretch
 - File: `Standing_Soleus_And_Achilles_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back knee slightly bent, back heel flat
 - Held position: start = just before it, finish = the hold
@@ -609,6 +668,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 150. Standing Lateral Stretch
 - File: `Standing_Lateral_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: one arm overhead, bending to the side
 - Held position: start = just before it, finish = the hold
@@ -621,6 +681,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 151. Kneeling Hip Flexor
 - File: `Kneeling_Hip_Flexor.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: one knee on the floor, hips forward, body tall
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kneeling_Hip_Flexor/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Kneeling_Hip_Flexor/1.jpg)
@@ -630,6 +691,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 152. Middle Back Stretch
 - File: `Middle_Back_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: as the steps say
 - Held position: start = just before it, finish = the hold

@@ -5,6 +5,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 1. Pullups
 - File: `Pullups.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: behind
 - Must be right: overhand grip, chin above the bar, no swinging
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pullups/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pullups/1.jpg)
@@ -17,6 +18,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 2. Incline Dumbbell Press
 - File: `Incline_Dumbbell_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: bench at about 30 degrees, wrists above the elbows
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Dumbbell_Press/1.jpg)
@@ -30,6 +32,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 3. Triceps Pushdown - Rope Attachment
 - File: `Triceps_Pushdown_-_Rope_Attachment.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: elbows fixed at the ribs, rope ends apart at the bottom
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg)
@@ -42,6 +45,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 4. Romanian Deadlift
 - File: `Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: hips back, flat back, bar close to the legs just below the knees, knees only slightly bent
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Romanian_Deadlift/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Romanian_Deadlift/1.jpg)
@@ -54,6 +58,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 5. Seated Leg Curl
 - File: `Seated_Leg_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: roller behind the lower calves, thigh pad above the knees, heels pulled under the seat
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Leg_Curl/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Leg_Curl/1.jpg)
@@ -66,6 +71,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 6. Standing Calf Raises
 - File: `Standing_Calf_Raises.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: balls of the feet on the block, heels low at the start, high at the finish, shoulder pads on the shoulders
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Calf_Raises/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Calf_Raises/1.jpg)
@@ -78,6 +84,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 7. Side Lateral Raise
 - File: `Side_Lateral_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: arms to shoulder height, not higher, elbows slightly bent, no shrug
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Lateral_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Lateral_Raise/1.jpg)
@@ -89,6 +96,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 8. Reverse Flyes
 - File: `Reverse_Flyes.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: as the steps say: face down on an incline bench, arms open out to the sides in line with the shoulders
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Flyes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Reverse_Flyes/1.jpg)
@@ -102,6 +110,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 9. Plank
 - File: `Plank.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: elbows under the shoulders, one straight line from head to heels, hips neither high nor low
 - Held position: start = just before it, finish = the hold
@@ -112,6 +121,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 10. Barbell Squat
 - File: `Barbell_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: thighs parallel to the floor, heels flat, knees in line with the toes
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Squat/1.jpg)
@@ -125,6 +135,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 11. Leg Press
 - File: `Leg_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: 45-degree leg press, whole feet on the plate, lower back stays on the pad, knees not locked
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leg_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leg_Press/1.jpg)
@@ -137,6 +148,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 12. Wide-Grip Lat Pulldown
 - File: `Wide-Grip_Lat_Pulldown.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: behind
 - Must be right: bar to the upper chest, never behind the neck, elbows down, slight lean back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Wide-Grip_Lat_Pulldown/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Wide-Grip_Lat_Pulldown/1.jpg)
@@ -150,6 +162,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 13. Seated Cable Rows
 - File: `Seated_Cable_Rows.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: V-handle to the stomach, chest tall, elbows close, no leaning back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Cable_Rows/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Cable_Rows/1.jpg)
@@ -162,6 +175,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 14. Hack Squat
 - File: `Hack_Squat.webp`
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: back flat on the pad, thighs at least parallel to the plate, heels down
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hack_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hack_Squat/1.jpg)
@@ -175,6 +189,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 15. Bent Over Barbell Row
 - File: `Bent_Over_Barbell_Row.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: torso about 45 degrees or lower, flat back, bar to the lower ribs
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_Barbell_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Over_Barbell_Row/1.jpg)
@@ -186,6 +201,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 16. Hammer Curls
 - File: `Hammer_Curls.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, black, fitted**
 - Camera: front three-quarter
 - Must be right: palms facing each other the whole way, elbows at the sides
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hammer_Curls/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hammer_Curls/1.jpg)
@@ -198,6 +214,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 17. Face Pull
 - File: `Face_Pull.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: rope to the face, elbows high, hands beside the ears
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Face_Pull/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Face_Pull/1.jpg)
@@ -206,6 +223,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 18. Leg Extensions
 - File: `Leg_Extensions.webp`
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back on the pad, roller on the front of the ankles, knees almost straight at the finish
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leg_Extensions/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Leg_Extensions/1.jpg)
@@ -217,6 +235,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 19. Barbell Bench Press - Medium Grip
 - File: `Barbell_Bench_Press_-_Medium_Grip.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Camera: side, slightly above
 - Must be right: feet flat, bar touches the middle of the chest, elbows 45 to 60 degrees from the body
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Bench_Press_-_Medium_Grip/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Bench_Press_-_Medium_Grip/1.jpg)
@@ -229,6 +248,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 20. Standing Biceps Cable Curl
 - File: `Standing_Biceps_Cable_Curl.webp`
 - Equipment: Cable
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: straight bar on the low pulley, elbows still at the sides
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Biceps_Cable_Curl/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Biceps_Cable_Curl/1.jpg)
@@ -240,6 +260,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 21. Hanging Leg Raise
 - File: `Hanging_Leg_Raise.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: legs raised to at least hip height, no swinging
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hanging_Leg_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hanging_Leg_Raise/1.jpg)
@@ -251,6 +272,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 22. Machine Shoulder (Military) Press
 - File: `Machine_Shoulder_Military_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: back on the pad, handles from shoulder height to arms almost straight
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Machine_Shoulder_Military_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Machine_Shoulder_Military_Press/1.jpg)
@@ -263,6 +285,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 23. Seated Dumbbell Press
 - File: `Seated_Dumbbell_Press.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: bench almost upright, dumbbells at ear height at the start, above the shoulders at the finish
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Dumbbell_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Dumbbell_Press/1.jpg)
@@ -276,6 +299,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 24. Barbell Incline Bench Press - Medium Grip
 - File: `Barbell_Incline_Bench_Press_-_Medium_Grip.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: bench at about 30 degrees, bar to the upper chest
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Incline_Bench_Press_-_Medium_Grip/1.jpg)
@@ -288,6 +312,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 25. Butterfly
 - File: `Butterfly.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: pec deck machine, elbows slightly bent, hands meet in front of the chest
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Butterfly/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Butterfly/1.jpg)
@@ -300,6 +325,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 26. Machine Bench Press
 - File: `Machine_Bench_Press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: handles level with the middle of the chest, back on the pad
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Machine_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Machine_Bench_Press/1.jpg)
@@ -313,6 +339,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 27. Split Squat with Dumbbells
 - File: `Split_Squat_with_Dumbbells.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: both feet on the floor in a long stride, back knee just above the floor, body upright
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Split_Squat_with_Dumbbells/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Split_Squat_with_Dumbbells/1.jpg)
@@ -324,6 +351,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 28. Standing Military Press
 - File: `Standing_Military_Press.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: bar from the collarbones to straight overhead, ribs down, no leaning back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Military_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Military_Press/1.jpg)
@@ -337,6 +365,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 29. EZ-Bar Curl
 - File: `EZ-Bar_Curl.webp`
 - Equipment: Barbell
+- Clothes: **tank top, black, fitted**
 - Camera: front three-quarter
 - Must be right: EZ bar with its bent grip, elbows still at the sides
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/EZ-Bar_Curl/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/EZ-Bar_Curl/1.jpg)
@@ -349,6 +378,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 30. Preacher Curl
 - File: `Preacher_Curl.webp`
 - Equipment: Barbell
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: upper arms flat on the preacher pad the whole time, EZ or straight bar as the steps say
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Preacher_Curl/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Preacher_Curl/1.jpg)
@@ -361,6 +391,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 31. Cable Rope Overhead Triceps Extension
 - File: `Cable_Rope_Overhead_Triceps_Extension.webp`
 - Equipment: Cable
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: facing away from the pulley, elbows pointing forward beside the head
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Rope_Overhead_Triceps_Extension/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Rope_Overhead_Triceps_Extension/1.jpg)
@@ -373,6 +404,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 32. Barbell Deadlift
 - File: `Barbell_Deadlift.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: flat back, bar touching the shins at the start, standing tall at the finish without leaning back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Deadlift/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Deadlift/1.jpg)
@@ -385,6 +417,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 33. Pushups
 - File: `Pushups.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: hands under the shoulders, straight body, chest just above the floor at the bottom
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pushups/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pushups/1.jpg)
@@ -396,6 +429,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 34. Bulgarian Split Squat
 - File: `bn_bulgarian_split_squat.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back foot's top on the bench behind him, front thigh parallel, body slightly forward
 - Pose: from the steps
@@ -406,6 +440,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 35. Butt Lift (Bridge)
 - File: `Butt_Lift_Bridge.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: shoulders and feet on the floor, hips up until knees, hips and shoulders are in one line
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Butt_Lift_Bridge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Butt_Lift_Bridge/1.jpg)
@@ -416,6 +451,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 36. Dumbbell Bench Press
 - File: `Dumbbell_Bench_Press.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: side, slightly above
 - Must be right: flat bench, dumbbells beside the chest at the bottom, above it at the top
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press/1.jpg)
@@ -428,6 +464,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 37. Lying Triceps Press
 - File: `Lying_Triceps_Press.webp`
 - Equipment: Barbell
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: lying on a flat bench, upper arms still, bar to just above the forehead
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Triceps_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Triceps_Press/1.jpg)
@@ -440,6 +477,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 38. Lying Leg Curls
 - File: `Lying_Leg_Curls.webp`
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: face down, roller above the heels, hips stay on the pad
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Leg_Curls/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Leg_Curls/1.jpg)
@@ -451,6 +489,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 39. Cable Seated Lateral Raise
 - File: `Cable_Seated_Lateral_Raise.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: cable from the low pulley, arm to shoulder height
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Seated_Lateral_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Seated_Lateral_Raise/1.jpg)
@@ -464,6 +503,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 40. Seated Calf Raise
 - File: `Seated_Calf_Raise.webp`
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: pad on the thighs just above the knees, balls of the feet on the block
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Calf_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Calf_Raise/1.jpg)
@@ -477,6 +517,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 41. Calf Press On The Leg Press Machine
 - File: `Calf_Press_On_The_Leg_Press_Machine.webp`
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: only the balls of the feet on the lower edge of the plate, knees almost straight, only the ankles move
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf_Press_On_The_Leg_Press_Machine/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf_Press_On_The_Leg_Press_Machine/1.jpg)
@@ -489,6 +530,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 42. Close-Grip Barbell Bench Press
 - File: `Close-Grip_Barbell_Bench_Press.webp`
 - Equipment: Barbell
+- Clothes: **tank top, black, fitted**
 - Camera: front three-quarter, slightly above
 - Must be right: hands shoulder-width, not closer, elbows close to the body
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Close-Grip_Barbell_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Close-Grip_Barbell_Bench_Press/1.jpg)
@@ -501,6 +543,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 43. Bench Dips
 - File: `Bench_Dips.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: hands on the bench edge behind him, elbows to about 90 degrees, shoulders not lower than the elbows
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bench_Dips/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bench_Dips/1.jpg)
@@ -512,6 +555,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 44. Barbell Hip Thrust
 - File: `Barbell_Hip_Thrust.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: upper back on the bench, padded bar on the hips, hips level with the shoulders at the top, shins upright
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Hip_Thrust/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Hip_Thrust/1.jpg)
@@ -522,6 +566,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 45. Mountain Climbers
 - File: `Mountain_Climbers.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: push-up position, one knee drawn to the chest, hips level. Start: both legs back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Mountain_Climbers/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Mountain_Climbers/1.jpg)
@@ -531,6 +576,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 46. Barbell Curl
 - File: `Barbell_Curl.webp`
 - Equipment: Barbell
+- Clothes: **tank top, black, fitted**
 - Camera: front three-quarter
 - Must be right: straight bar, elbows still at the sides, no leaning back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Curl/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Curl/1.jpg)
@@ -543,6 +589,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 47. Goblet Squat
 - File: `Goblet_Squat.webp`
 - Equipment: Kettlebell
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: one kettlebell held by its sides at the chest, elbows inside the knees
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Goblet_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Goblet_Squat/1.jpg)
@@ -553,6 +600,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 48. One-Arm Dumbbell Row
 - File: `One-Arm_Dumbbell_Row.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: one knee and one hand on the bench, flat back, elbow past the ribs
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Dumbbell_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/One-Arm_Dumbbell_Row/1.jpg)
@@ -566,6 +614,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 49. Dumbbell Romanian Deadlift
 - File: `bn_dumbbell_romanian_deadlift.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: dumbbells close to the front of the legs, flat back
 - Pose: from the steps
@@ -576,6 +625,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 50. Dumbbell Hip Thrust
 - File: `bn_dumbbell_hip_thrust.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: upper back on the bench, one dumbbell on the hips held by both hands
 - Pose: from the steps
@@ -586,6 +636,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 51. Dumbbell Arnold Press
 - File: `bn_dumbbell_arnold_press.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: start with palms facing him in front of the shoulders, finish overhead with palms forward
 - Pose: from the steps
@@ -596,6 +647,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 52. Machine Chest Press
 - File: `bn_machine_chest_press.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: seated, handles at mid-chest height
 - Pose: from the steps
@@ -606,6 +658,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 53. Seated Machine Row
 - File: `bn_seated_machine_row.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: chest on the pad, handles to the ribs
 - Pose: from the steps
@@ -616,6 +669,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 54. Weighted Sissy Squat
 - File: `Weighted_Sissy_Squat.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: knees travel forward, body leans back in one straight line from knees to shoulders, plate held at the chest, one hand on a support
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Weighted_Sissy_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Weighted_Sissy_Squat/1.jpg)
@@ -627,6 +681,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 55. V-Bar Pulldown
 - File: `V-Bar_Pulldown.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: V-handle to the upper chest, slight lean back
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/V-Bar_Pulldown/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/V-Bar_Pulldown/1.jpg)
@@ -640,6 +695,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 56. Lying T-Bar Row
 - File: `Lying_T-Bar_Row.webp`
 - Equipment: Machine
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: chest on the angled pad, handles to the ribs
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_T-Bar_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_T-Bar_Row/1.jpg)
@@ -653,6 +709,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 57. Straight-Arm Pulldown
 - File: `Straight-Arm_Pulldown.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: arms almost straight the whole way, bar from eye height to the thighs
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Straight-Arm_Pulldown/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Straight-Arm_Pulldown/1.jpg)
@@ -665,6 +722,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 58. Barbell Walking Lunge
 - File: `Barbell_Walking_Lunge.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back knee just above the floor, front shin upright, body tall
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Walking_Lunge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Walking_Lunge/1.jpg)
@@ -676,6 +734,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 59. Bent Press
 - File: `Bent_Press.webp`
 - Equipment: Kettlebell
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: follow the steps exactly; the arm with the kettlebell stays straight up while he bends sideways under it
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bent_Press/1.jpg)
@@ -686,6 +745,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 60. Incline Push-Up Close-Grip
 - File: `Incline_Push-Up_Close-Grip.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: hands close together on the edge of a bench, straight body
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Close-Grip/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Incline_Push-Up_Close-Grip/1.jpg)
@@ -698,6 +758,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 61. Inverted Row
 - File: `Inverted_Row.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: body straight under a fixed bar, chest to the bar
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Inverted_Row/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Inverted_Row/1.jpg)
@@ -710,6 +771,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 62. Chin-Up
 - File: `Chin-Up.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: palms facing him, hands shoulder-width, chin above the bar
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chin-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chin-Up/1.jpg)
@@ -722,6 +784,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 63. Superman
 - File: `Superman.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: face down, arms and legs lifted together, neck in line
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Superman/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Superman/1.jpg)
@@ -733,6 +796,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 64. Bodyweight Squat
 - File: `Bodyweight_Squat.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: thighs parallel, heels flat, arms forward for balance
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bodyweight_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bodyweight_Squat/1.jpg)
@@ -743,6 +807,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 65. Split Squats
 - File: `Split_Squats.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: both feet on the floor in a long stride, no weight, body upright
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Split_Squats/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Split_Squats/1.jpg)
@@ -752,6 +817,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 66. Bodyweight Walking Lunge
 - File: `Bodyweight_Walking_Lunge.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back knee just above the floor, hands at the sides
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bodyweight_Walking_Lunge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Bodyweight_Walking_Lunge/1.jpg)
@@ -763,6 +829,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 67. Butt-Ups
 - File: `Butt-Ups.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: forearm plank, hips raised high at the finish
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Butt-Ups/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Butt-Ups/1.jpg)
@@ -775,6 +842,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 68. Freehand Jump Squat
 - File: `Freehand_Jump_Squat.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: start low in the squat, finish in the air with straight legs
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Freehand_Jump_Squat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Freehand_Jump_Squat/1.jpg)
@@ -788,6 +856,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 69. Side Bridge
 - File: `Side_Bridge.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: on one forearm, elbow under the shoulder, hips lifted, straight line
 - Held position: start = just before it, finish = the hold
@@ -797,6 +866,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 70. Dips - Chest Version
 - File: `Dips_-_Chest_Version.webp`
 - Equipment: Other
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: parallel bars, body leaning forward, elbows to about 90 degrees
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dips_-_Chest_Version/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dips_-_Chest_Version/1.jpg)
@@ -808,6 +878,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 71. Dumbbell Shrug
 - File: `Dumbbell_Shrug.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: arms straight, only the shoulders rise, straight up
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Shrug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Shrug/1.jpg)
@@ -819,6 +890,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 72. Front Cable Raise
 - File: `Front_Cable_Raise.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: back to the pulley, arm almost straight, to shoulder height
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Cable_Raise/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Cable_Raise/1.jpg)
@@ -831,6 +903,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 73. Hanging Knee Raise
 - File: `bn_hanging_knee_raise.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: knees to at least hip height, no swinging
 - Pose: from the steps
@@ -841,6 +914,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 74. Chest-Supported Dumbbell Row
 - File: `bn_chest_supported_dumbbell_row.webp`
 - Equipment: Dumbbell
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: chest on an incline bench, dumbbells to the hips
 - Pose: from the steps
@@ -851,6 +925,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 75. Tricep Dumbbell Kickback
 - File: `Tricep_Dumbbell_Kickback.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, black, fitted**
 - Camera: side
 - Must be right: upper arm level with the body and still, forearm straight back at the finish
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Tricep_Dumbbell_Kickback/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Tricep_Dumbbell_Kickback/1.jpg)
@@ -862,6 +937,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 76. Dumbbell Reverse Lunge
 - File: `bn_dumbbell_reverse_lunge.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: step back from standing, back knee just above the floor
 - Pose: from the steps
@@ -872,6 +948,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 77. Thigh Abductor
 - File: `Thigh_Abductor.webp`
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: seated, pads outside the knees, legs together at the start, open at the finish
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Thigh_Abductor/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Thigh_Abductor/1.jpg)
@@ -883,6 +960,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 78. Cable Lateral Raise
 - File: `bn_cable_lateral_raise.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: side-on to the low pulley, far hand holds the handle, arm to shoulder height
 - Pose: from the steps
@@ -893,6 +971,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 79. Hip Thrust Machine
 - File: `bn_hip_thrust_machine.webp`
 - Equipment: Machine
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: back on the pad, belt or pad across the hips, hips fully up at the finish
 - Pose: from the steps
@@ -903,6 +982,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 80. Dumbbell Walking Lunge
 - File: `bn_dumbbell_walking_lunge.webp`
 - Equipment: Dumbbell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: dumbbells at the sides, back knee just above the floor
 - Pose: from the steps
@@ -913,6 +993,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 81. Trap Bar Deadlift
 - File: `Trap_Bar_Deadlift.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: standing inside the hexagonal bar, flat back, hips lower than in a normal deadlift
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Trap_Bar_Deadlift/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Trap_Bar_Deadlift/1.jpg)
@@ -924,6 +1005,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 82. Nordic Hamstring Curl
 - File: `bn_nordic_hamstring_curl.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: kneeling, ankles held under a pad, body one straight line from knees to head, leaning forward at the finish
 - Pose: from the steps
@@ -934,6 +1016,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 83. Pallof Press
 - File: `Pallof_Press.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: front three-quarter
 - Must be right: side-on to the cable, handle at the chest, then pressed straight forward, body does not turn
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pallof_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pallof_Press/1.jpg)
@@ -947,6 +1030,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 84. Copenhagen Plank
 - File: `bn_copenhagen_plank.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front
 - Must be right: side plank, top leg's inner knee or foot on the bench, bottom leg hanging free, hips up
 - Held position: start = just before it, finish = the hold
@@ -958,6 +1042,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 85. Front Box Jump
 - File: `Front_Box_Jump.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: start with knees bent and arms back, finish standing on the box with soft knees
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Box_Jump/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Box_Jump/1.jpg)
@@ -969,6 +1054,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 86. Kettlebell Swing
 - File: `bn_kettlebell_swing.webp`
 - Equipment: Kettlebell
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: hinge at the hips, not a squat; kettlebell between the legs, then at chest height with straight arms
 - Pose: from the steps
@@ -979,6 +1065,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 87. Dead Bug
 - File: `Dead_Bug.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Camera: side
 - Must be right: lying on his back, opposite arm and leg lowered, lower back flat on the floor
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dead_Bug/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dead_Bug/1.jpg)
@@ -992,6 +1079,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 88. Burpee
 - File: `bn_burpee.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: side
 - Must be right: start: push-up position; finish: small jump with arms overhead
 - Pose: from the steps
@@ -1002,6 +1090,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 89. World's Greatest Stretch
 - File: `Worlds_Greatest_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
 - Must be right: long lunge, one hand on the floor, the other arm turned up to the ceiling
 - Held position: start = just before it, finish = the hold
@@ -1013,6 +1102,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 90. Cable Woodchopper
 - File: `bn_cable_woodchopper.webp`
 - Equipment: Cable
+- Clothes: **shirtless**
 - Camera: front
 - Must be right: handle high on one side, then down across the body, arms almost straight
 - Pose: from the steps
