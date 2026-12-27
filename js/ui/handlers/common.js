@@ -268,7 +268,7 @@ function retargetNow(){
   var s0=S,before=r.before;
   setTimeout(function(){
     if(S!==s0)return;
-    toast(t("Your targets now follow the guidelines: 500 kcal under maintenance to lose fat, 350 over to build muscle, 2.4 g of protein per kg while losing."),
+    toast(t("Your daily targets now fit you better: your age, your weight and whether you train."),
       function(){if(S!==s0)return;Object.assign(S.goals,before);saveDB();render();});},1200);}
 /* Reconcile only once both the real library and the current profile are available.
    Shared by boot and the library's explicit retry. */

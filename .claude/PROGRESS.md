@@ -1,3 +1,17 @@
+# BUNYAN 4.76 — food and first workouts that fit the person's age — 27 December 2026
+
+An audit by age and by use (owner: does the app understand older people, and who uses it for food only?), read by another model as dietitian and coach. What could do harm is fixed here.
+- **FORMULA CHANGE, protein** (`goals.js proteinRule`). Was the goal's g/kg for everybody: 2.4 while losing, so a 72-year-old who does not lift got 168 g on 1,200 kcal and 50 g of carbs. Now: not lifting 1.0, losing 1.2; from 65 1.2, lifting 1.5 (ESPEN geriatrics, at least 1.0); under 18 1.0, lifting 1.4; kidney disease 0.8 (KDIGO 2024). **Adults who lift keep the textbook's figures.** Held to a share of the energy (35%; 30% from 65 and under 18, ours; 40% for lifters, ours) and leaving 130 g of carbs (IOM). Weight is taken at a BMI of 27 above 27 (was only above 30: one kilo more took 17 g off).
+- **FORMULA CHANGE, energy.** From 65 a tenth under, 250 at most (was 500), and none below a BMI of 27 (ours, from ESPEN's advice against diets for overweight older people). None for anyone light already: BMI under 18.5, under 22 from 70.
+- **Steps** start at 6,000 from 60 and 4,000 from 70, not 10,000 (levels off at 6–8,000, Paluch 2022; the starts are ours).
+- Stored targets made by the old formula are rebuilt once, with Undo (`retarget.js`, version 4). A number someone chose, or a doctor's, is left.
+- **Never told to eat less:** pregnant, under 18, light already, 65+ and light. The weekly check-in and the road to a goal weight could offer it. A goal weight under today's is refused for them.
+- **Allergy:** a food of their own named in Arabic was read in English letters only, so عجة بالبيض passed "no eggs". It is read in Arabic now, and one whose contents are not known is not suggested to anyone who leaves something out.
+- **Kidney disease** is in the health list, and nothing asks for more protein with it.
+- **New to it from 60:** no full push-ups, lunges, step-ups, dips or Superman; raised push-ups, squats, bridges, machines. Two sets, three reps left, and nothing asks for more volume (`plan.js AVOID.easy`). A week already in use is offered the change, not given it.
+- Guideline figures were checked by search or from memory, not in full text. **A dietitian should look at the 65+, kidney and diabetes rules.**
+- Left: wall push-up, knee push-up and sit-to-stand (they need photographs), balance work in the plan, insulin in the health list, a shorter assessment for food only, larger text.
+
 # BUNYAN 4.75 — Android and Arabic — 27 December 2026
 
 - **Light mode was dark, colours dull:** some phones' browsers lay their own dark over pages. The app now says `color-scheme: only light` / `only dark` for its own mode (CSS and the meta, `theme.js`, and before the first paint). Reproduced and fixed with Chromium's forced dark. Samsung's own switch may still ignore it (developers' reports disagree), so on that browser the Theme sheet says where to turn it off. **Not tried on a real Samsung phone.**

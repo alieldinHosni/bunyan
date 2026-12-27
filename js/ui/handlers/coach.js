@@ -94,6 +94,7 @@ function useAssessment(){
      side alone. What each side was asked is kept, so adding one asks only what is missing. */
   var tr=doesTrain(A),fo=doesFood(A),P=profileOf(A),was=S.profile.asked||(S.profile.assessedAt?"both":"");
   if(A.add==="food")P={job:P.job,activity:P.activity};
+  /* asked: said below, once it is known what was asked before. */
   else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds","birth","preg"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
   else if(!fo){delete P.job;delete P.activity;}
   if(A.add==="train")["sex","age","height","weight","goal","health","conds","birth","preg"].forEach(function(k){delete P[k];});

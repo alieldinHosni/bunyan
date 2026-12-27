@@ -6,7 +6,7 @@
    gives one date. It changes nothing in S; the date is set when the goal is (roadStart). */
 import {road, walk} from "../coach/forecast.js";
 import {dayNo} from "../coach/util.js";
-import {kcalFloor, lastWeight, tdee} from "./formulas.js";
+import {kcalFloor, lastWeight, leastKcal, tdee} from "./formulas.js";
 import {weightTrend} from "./stats.js";
 import {smoothWeightsIn} from "./figures.js";
 import {intakeDays} from "./energy.js";
@@ -41,7 +41,7 @@ function facts(){
       fresh=!!last&&dayNo(today())-dayNo(last)<=FRESH,sm=tr&&fresh?smoothWeightsIn(S.body,0,today()):[];
   var w=sm.length?sm[sm.length-1].v:raw;
   return {today:today(),w:w,w0:num(p.goalW0),goalW:num(p.goalW),gap:m>0&&k>0?k-m:0,maint:m||0,perKg:10*num(p.activity,1.4),
-    floor:kcalFloor()||0,minFloor:p.sex==="f"?1200:1500,minW:minWeight(p),target:k,slope:tr&&fresh?tr.perWk:null,se:tr&&fresh?paceError(S.body):null,
+    floor:kcalFloor()||0,least:leastKcal()||0,minFloor:p.sex==="f"?1200:1500,minW:minWeight(p),target:k,slope:tr&&fresh?tr.perWk:null,se:tr&&fresh?paceError(S.body):null,
     eaten:eatenLately(),known:m>0&&k>0&&w>0,fresh:fresh,last:last};}
 /* The first date: kept when the goal was set (goalEta), or, for a goal set before 3.81, what
    the plan would have given from the weight and day it was set at. */

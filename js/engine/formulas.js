@@ -6,13 +6,14 @@ import {FOODDB, sumNutrition} from "./nutrition.js";
 import {dayRec, S, saveDB, split} from "../state.js";
 import {num, r1, today} from "../util.js";
 import {t} from "../i18n/dict.js";
+import {usesTrain} from "./feat.js";
 import {fmtEst, fmtW} from "../units.js";
 import {blockNow, plannedLight} from "./blocks.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {avgRPE, bestE1RMIn, bodyAtIn, bwShare, consistencyIn, daysSinceIn, deloadDueIn, deloadSets, e1RM, incrementOf,
         lighterOn, loadIn, nextTimeIn, plateauIn, prevPerfIn, prIn, progressionHintOf, recommendIn, recordIn, recordsOfEntry, repsAtIn,
         sessionVolumeIn, snapDown, volumeIn, weeklySetsIn} from "./lifts.js";
-import {avg7Of, bmrOf, daysBetween, kcalFloorOf, lastWeightOf, macroTargetsOf, missingOf, proteinFor, sessionKcalOf, targetKcalOf,
+import {avg7Of, bmrOf, daysBetween, kcalFloorOf, lastWeightOf, macroTargetsOf, missingOf, leastKcalOf, proteinFor, sessionKcalOf, targetKcalOf,
         tdeeFormulaOf, tdeeOf} from "./body.js";
 
 /* ============================================================ formulas */
@@ -38,9 +39,12 @@ function tdeeFormula(){return tdeeFormulaOf(S.profile,S.body);}
 /* Maintenance in use: what the log measured, once the person chose to build their
    targets on it (S.energy, set from js/engine/energy.js); otherwise the formula. */
 function tdee(){return tdeeOf(S.profile,S.body,S.energy);}
-function targetKcal(){return targetKcalOf(S.profile,S.body,S.energy);}
-function proteinTarget(w){return proteinFor(S.profile,w);}
-function macroTargets(){return macroTargetsOf(S.profile,S.body,S.energy);}
+/* What they use Bunyan for now decides whether they lift, whatever the assessment was for. */
+function who(){return Object.assign({},S.profile,{asked:usesTrain()?"both":"food",weight:lastWeight()||(S.profile||{}).weight});}
+function targetKcal(){return targetKcalOf(who(),S.body,S.energy);}
+function proteinTarget(w){return proteinFor(who(),w);}
+function macroTargets(){return macroTargetsOf(who(),S.body,S.energy);}
+function leastKcal(){return leastKcalOf(who(),S.body,S.energy);}
 /* Clearing Safari's data wipes everything and there is no server copy, so losing a
    history is the most likely real harm this app can do. Once there is enough logged to
    be worth protecting, ask — quietly, and only every so often. */
@@ -150,4 +154,4 @@ function addItems(meal,items,d){
 
 
 
-export {bmr, energyMissing, kcalFloor, bodyAt, barKg, bwShare, loadOf, loadText, recordText, dbTotal, deloadDue, deloadSets, inDeload, recordOf, recordsIn, snapDown, proteinTarget, incrementFor, plateauOf, addItems, avg7, avgRPE, BACKUP_SNOOZE, backupAgeDays, backupDue, bestE1RM, consistency, e1RM, daysSince, eatenToday, frequentFoods, lastWeight, macroKcal, nextTime, prevPerf, recordsOfSession, prFor, progressionHint, recommend, sessionKcal, sessionVolume, targetKcal, tdee, tdeeFormula, volume, weeklySets, macroTargets, weighInDue};
+export {bmr, leastKcal, energyMissing, kcalFloor, bodyAt, barKg, bwShare, loadOf, loadText, recordText, dbTotal, deloadDue, deloadSets, inDeload, recordOf, recordsIn, snapDown, proteinTarget, incrementFor, plateauOf, addItems, avg7, avgRPE, BACKUP_SNOOZE, backupAgeDays, backupDue, bestE1RM, consistency, e1RM, daysSince, eatenToday, frequentFoods, lastWeight, macroKcal, nextTime, prevPerf, recordsOfSession, prFor, progressionHint, recommend, sessionKcal, sessionVolume, targetKcal, tdee, tdeeFormula, volume, weeklySets, macroTargets, weighInDue};

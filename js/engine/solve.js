@@ -258,7 +258,7 @@ function weekBack(prog,p){
 function setupChange(){
   var prog=split(),p=S.profile||{};if(!prog||!(prog.days||[]).some(function(d){return d.ex.length;}))return null;
   var was=prog.meta&&prog.meta.setup,now=setupOf(p,S.gear),what=[],bad=was?misfits(prog,p,S.gear):[];
-  if(bad.length)what.push(bad.some(function(n){return !usable(n,S.gear);})?"gear":bad.every(function(n){return avoids(n,["skip"]);})?"skip":"limits");
+  if(bad.length)what.push(bad.some(function(n){return !usable(n,S.gear);})?"gear":bad.every(function(n){return avoids(n,["skip"]);})?"skip":bad.every(function(n){return avoids(n,["easy"]);})&&limitsOf(p).indexOf("easy")>=0?"easy":"limits");
   if(was&&!bad.length){
     if(weekBack(prog,p))what.push("back0");
     else if(ownWeek(prog)&&newUse(prog,p))what.push("kit");}

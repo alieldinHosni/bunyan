@@ -139,6 +139,11 @@ export function run(T){
     t.ok("an empty training day: filled in one tap, and what is light waits for it",fe.some(function(f){return f.id==="empty-day"&&f.fix.act==="fillday";})&&!fe.some(function(f){return /^vol-(low|fit)/.test(f.id);}),fe.map(function(f){return f.id;}).join());}
   else t.ok("the week is by weekday",false,split().schedule);
 
+  /* Starting at sixty or later (4.76): nothing that asks for a strength not built yet, two sets, and no asking for more. */
+  [["Bodyweight"],["Bodyweight","Dumbbell"],null].forEach(function(g){[62,74].forEach(function(age){
+    person({p:{goal:"lose",level:"new",age:age,days:3,mins:45,weight:80},gear:g});var bad=[],ds=split().days;
+    ds.forEach(function(d){d.ex.forEach(function(e){if(/^Pushups|Superman|Lunge|Split Squat|Step-up|Dips|Single-Leg|Body-Up/i.test(e.name)||e.sets>2)bad.push(e.name+" "+e.sets);});});
+    t.ok(age+", new, "+(g?g.join("/"):"gym")+": an easy start, every day with something, no asking for more",!bad.length&&ds.every(function(d){return d.ex.length>=3;})&&!checkPlansAll().some(function(f){return /^vol-(low|fit)/.test(f.id);}),bad.join()+" "+checkPlansAll().map(function(f){return f.id;}).join());});});
   /* The answers move on. */
   person({p:{},gear:null});
   t.ok("nothing changed: nothing to say",setupChange()===null);

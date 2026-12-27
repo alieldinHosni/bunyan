@@ -56,6 +56,16 @@ function run(t){
   t.eq(proteinFor({goal:"gain"},80),144,"1.8 g/kg building muscle");
   t.eq(proteinFor({goal:"recomp",height:180},80),192,"2.4 g/kg for recomposition, a deficit");
   t.eq(proteinFor({goal:"lose",height:170},120),187,"above a BMI of 30, from the weight at a BMI of 27");
+  /* Who it is for (4.76). */
+  var T=function(o){return macroTargetsOf(Object.assign({age:30,height:165,weight:70,sex:"f",activity:1.4,goal:"lose"},o),[],null);},gk=function(o){var x=T(o);return x.p/(o.weight||70);};
+  t.ok(gk({asked:"food"})<=1.25&&gk({})>1.6,"losing weight: 1.2 g/kg for who does not lift, the book's for who does");
+  [55,65,75,85].forEach(function(a){["food","both"].forEach(function(u){[50,62,75,95].forEach(function(w){["lose","recomp","maintain"].forEach(function(g){
+    var x=T({age:a,weight:w,asked:u,goal:g});t.ok(x.c>=115&&x.p*4<=x.kcal*.41&&(a<65||x.p*4<=x.kcal*.31)&&(!x.steps||x.steps<=(a>=70?4000:a>=60?6000:10000)),a+" "+u+" "+w+"kg "+g+": carbs, protein and steps that can be lived with "+JSON.stringify(x));});});});});
+  t.ok(T({age:72,weight:62}).kcal>=T({age:72,weight:62,goal:"maintain"}).kcal,"72 and a BMI of 23: nothing taken off");
+  t.ok(T({age:72,weight:80,goal:"maintain"}).kcal-T({age:72,weight:80}).kcal<=250,"72 and heavier: a gentle deficit");
+  t.eq(T({weight:48}).kcal,T({weight:48,goal:"maintain"}).kcal,"light already: no cut, whatever the goal");
+  t.ok(gk({age:15,goal:"gain"})<=1.45,"15: what growing needs, not a lifter's");
+  t.ok(gk({conds:["kidney_disease"],goal:"gain"})<=.85,"kidney disease: 0.8");
   t.eq(proteinFor({goal:"lose"},0),0,"no weight: nothing, not NaN");
 
   /* ---- the day's targets ---- */

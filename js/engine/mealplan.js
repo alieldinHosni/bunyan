@@ -83,6 +83,21 @@ var NOTIN={fried:"kunafa_nabulsieh",
 var BASE={dairy:DAIRYID,eggs:EGG,fish:FISH,nuts:NUT,gluten:GLUTEN,redmeat:REDMEAT,poultry:POULTRY,shellfish:SHELL,peanuts:PEANUT,sesame:SESAME,soy:SOY,organ:ORGAN,legumes:LEGUME,fried:FRIED,meat:MEAT};
 function setOf(m){var o={};Object.keys(m).forEach(function(k){o[k]={};m[k].split(/\s+/).forEach(function(id){o[k][id]=1;});});return o;}
 var ALSOS=setOf(ALSO),NOTINS=setOf(NOTIN),HOLDS={},DBOF=null,DBID={};
+/* The same, in Arabic, for a food of the person's own (4.76): its name was read in English letters
+   only, so an omelette called عجة بالبيض was offered to someone who leaves out eggs. Written as
+   plain() leaves a name: one alef, ه for ة, ي for ى. */
+var ARAB={dairy:/لبن|حليب|جبن|زبادي|زبد|قشط|كريم|سمن|لبنه|رايب|موزاريلا|شيدر|فيتا|بشاميل|ايس كريم/,eggs:/بيض|عجه|اومليت|شكشوك|مايونيز|كيك|بان ?كيك/,
+  gluten:/خبز|عيش|مكرون|معكرون|دقيق|طحين(?!ه|ي)|قمح|برغل|كسكس|بسكو|كيك|توست|فينو|فطير|بيتزا|فريك|شعير|سميد|بقسماط|كنافه|بسبوس|ساندو|سندوت/,
+  nuts:/لوز(?!ي)|(^| )جوز(?! ?هند)|عين جمل|كاجو|فستق|بندق|مكسرات|بيكان/,peanuts:/سوداني/,sesame:/سمسم|طحين[هي]|حلاوه/,soy:/صويا|توفو/,
+  fish:/سمك|اسماك|تون[هات]|سلمون|سردين|رنجه|فسيخ|ماكريل|بلطي|بوري|انشوج/,shellfish:/جمبري|روبيان|كابوريا|سبيط|كاليماري|محار|استاكوزا|قريدس/,
+  redmeat:/لحم|لحوم|كفته|كباب|بقري|ضاني|غنم|برجر|بسطرم|سجق|حواوشي/,organ:/كبد|كلاوي|قلوب|كرش|ممبار|مخ( |$)/,poultry:/دجاج|فراخ|فرخه|ديك رومي|شيش طاووق|حمام|(^| )بط( |$)/,
+  legumes:/(^| )فول|عدس|حمص|فاصول|لوبي|بسل[هة]|طعمي|فلافل|كشري|ترمس/,fried:/مقلي|طعمي|فلافل|بانيه|محمر/};
+function plain(n){return String(n||"").replace(/[\u064b-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");}
+/* A food of their own whose name is in Arabic says only so much: what else is in it is not known.
+   It is not put forward to someone with a diet or something to leave out; they can still log it. */
+function unsure(f,pref){
+  if(!f||!/[\u0600-\u06ff]/.test(f.n||"")||!((pref.avoid||[]).length||pref.diet&&pref.diet!=="any"))return false;
+  if(DBOF!==FOODDB)holds(f);return !DBID[f.id];}
 /* → {dairy:1, eggs:1, …} for one food. A food of the person's own (or scanned) is read by
    its name, the only thing known of it. */
 function holds(f){
@@ -92,6 +107,7 @@ function holds(f){
   var o={},s=own?String(f.n||"").toLowerCase().replace(/[^a-z]+/g,"_"):f.id;
   Object.keys(BASE).forEach(function(k){
     if((BASE[k].test(s)||(ALSOS[k]&&ALSOS[k][f.id]))&&!(NOTINS[k]&&NOTINS[k][f.id]))o[k]=1;});
+  if(own)Object.keys(ARAB).forEach(function(k){if(ARAB[k].test(plain(f.n)))o[k]=1;});
   if(f.cat==="Dairy")o.dairy=1;
   if(o.redmeat||o.poultry||o.organ)o.meat=1;
   if(o.shellfish)o.fish=1;
@@ -371,7 +387,7 @@ function buildMealPlan(targets,pref){
      ahead of the app's own choice, behind what the log shows they eat most. */
   var me=Object.assign({},(H&&H.eaten)||{});(pref.likes||[]).forEach(function(id){me[id]=(me[id]||0)+2;});
   pref=Object.assign({},pref,{mine_eaten:me});
-  MINE={};(pref.mine||[]).forEach(function(f){if(f&&f.id)MINE[f.id]=f;});
+  MINE={};(pref.mine||[]).forEach(function(f){if(f&&f.id&&!unsure(f,pref))MINE[f.id]=f;});
   /* What is on the day already, and the foods they said they like that are not: a plate
      that serves one is tried before the rest (3.88: a food liked was served only when the
      plate that came up happened to have it, one in five). */
@@ -571,7 +587,7 @@ function similarFoods(it,pref,n){
   var share=function(p,c,f){var k=p*4+c*4+f*9||1;return [p*4/k,c*4/k,f*9/k];};
   var s0=share(+it.p||0,+it.c||0,+it.f||0),seen={},out=[];
   pool.forEach(function(f){
-    if(!f||f.id===it.fid||!(f.kcal>0)||!allowed(f,pref))return;
+    if(!f||f.id===it.fid||!(f.kcal>0)||!allowed(f,pref)||unsure(f,pref))return;
     if(f.cat==="Supplements"&&!(f0&&f0.cat==="Supplements"))return;
     var per=f.per||100,g=k0/(f.kcal/per);
     var u=(f.s||[]).filter(function(x){return x[1]>0&&!/^\d/.test(x[0]);})[0];

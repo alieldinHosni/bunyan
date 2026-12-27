@@ -172,7 +172,7 @@ function cardioOf(a){var was=(S.profile||{}).cardio||{};
   return {mode:a.cardio||"none",name:(!was.name||was.name==="Walking")&&own?own[0]:was.name||"Walking"};}
 /* The profile the draft describes. */
 function profileOf(a){
-  return {sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,
+  return {asked:doesTrain(a)?"both":"food",sex:a.sex,age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal,level:a.level,
     days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),cardio:cardioOf(a),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
     health:(a.health||[]).slice(),lapse:a.lapse||"steady",back:a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return a.sex==="f"||WOMEN.indexOf(c)<0;}),preg:a.sex==="f"&&isPreg(a)?{due:(a.preg||{}).due||"",ok:(a.preg||{}).ok==null?0:+a.preg.ok,asked:today()}:null,birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */

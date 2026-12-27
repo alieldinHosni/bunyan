@@ -88,7 +88,7 @@ function road(o){
   out.why="target";
   STEPS.forEach(function(st){
     var by=dir*st,to=num(o.target)+by;
-    if(dir<0&&o.floor&&to<Math.max(o.floor,num(o.minFloor)))return;
+    if(dir<0&&o.floor&&to<Math.max(o.floor,num(o.minFloor),num(o.least)))return;
     /* No faster than a hundredth of the body a week: past that, muscle goes too. */
     if(dir<0&&Math.abs(g0+by)*7/KCAL_PER_KG>w*FAST)return;
     var x=cap(daysAt(g0+by,d,k));
