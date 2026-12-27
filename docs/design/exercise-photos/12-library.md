@@ -5,6 +5,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 873. Knee Across The Body
 - File: `Knee_Across_The_Body.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Knee_Across_The_Body/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Knee_Across_The_Body/1.jpg)
   1. Lie down on the floor with your right leg straight. Bend your left leg and lower it across your body, holding the knee down toward the floor with your right hand. (The knee doesn't need to touch the floor if you're tight.)
   2. Place your left arm comfortably beside you and turn your head to the left. Imagine you have a weight tied to your tailbone. let your tailbone fall back toward the floor as your chest reaches in the opposite direction to stretch your lower back. Switch sides.
@@ -12,6 +13,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 874. Physioball Hip Bridge
 - File: `Physioball_Hip_Bridge.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Physioball_Hip_Bridge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Physioball_Hip_Bridge/1.jpg)
   1. Lay on a ball so that your upper back is on the ball with your hips unsupported. Both feet should be flat on the floor, hip width apart or wider. This will be your starting position.
@@ -21,6 +23,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 875. Single Leg Glute Bridge
 - File: `Single_Leg_Glute_Bridge.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single_Leg_Glute_Bridge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Single_Leg_Glute_Bridge/1.jpg)
   1. Lay on the floor with your feet flat and knees bent.
@@ -31,6 +34,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 876. Cobra Stretch
 - File: `bn_cobra_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: from the steps
   1. Lie face down with hands under the shoulders.
@@ -40,6 +44,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 877. Lower Back Curl
 - File: `Lower_Back_Curl.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lower_Back_Curl/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lower_Back_Curl/1.jpg)
   1. Lie on your stomach with your arms out to your sides. This will be your starting position.
   2. Using your lower back muscles, extend your spine lifting your chest off of the ground. Do not use your arms to push yourself up. Keep your head up during the movement. Repeat for 10-20 repetitions.
@@ -47,6 +52,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 878. Overhead Stretch
 - File: `Overhead_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Stretch/1.jpg)
   1. Standing straight up, lace your fingers together and open your palms to the ceiling. Keep your shoulders down as you extend your arms up.
@@ -55,6 +61,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 879. Scissor Kick
 - File: `Scissor_Kick.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Scissor_Kick/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Scissor_Kick/1.jpg)
   1. To begin, lie down with your back pressed against the floor or on an exercise mat (optional). Your arms should be fully extended to the sides with your palms facing down. Note: The arms should be stationary the entire time.
   2. With a slight bend at the knees, lift your legs up so that your heels are about 6 inches off the ground. This is the starting position.
@@ -65,6 +72,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 880. Seated Overhead Stretch
 - File: `Seated_Overhead_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Overhead_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Overhead_Stretch/1.jpg)
   1. Sit up straight on an exercise mat.
@@ -75,6 +83,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 881. Stomach Vacuum
 - File: `Stomach_Vacuum.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Stomach_Vacuum/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Stomach_Vacuum/1.jpg)
   1. To begin, stand straight with your feet shoulder width apart from each other. Place your hands on your hips. This is the starting position.
   2. Now slowly inhale as much air as possible and then start to exhale as much as possible while bringing your stomach in as much as possible and hold this position. Try to visualize your navel touching your backbone.
@@ -85,6 +94,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 882. Toe Touchers
 - File: `Toe_Touchers.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Toe_Touchers/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Toe_Touchers/1.jpg)
   1. To begin, lie down on the floor or an exercise mat with your back pressed against the floor. Your arms should be lying across your sides with the palms facing down.
   2. Your legs should be touching each other. Slowly elevate your legs up in the air until they are almost perpendicular to the floor with a slight bend at the knees. Your feet should be parallel to the floor.
@@ -96,6 +106,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 883. Torso Rotation
 - File: `Torso_Rotation.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Torso_Rotation/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Torso_Rotation/1.jpg)
   1. Stand upright holding an exercise ball with both hands. Extend your arms so the ball is straight out in front of you. This will be your starting position.
   2. Rotate your torso to one side, keeping your eyes on the ball as you move. Now, rotate back to the opposite direction. Repeat for 10-20 repetitions.
@@ -103,6 +114,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 884. Balance Board
 - File: `Balance_Board.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Balance_Board/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Balance_Board/1.jpg)
   1. Place a balance board in front of you.
@@ -112,6 +124,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 885. Calf Raise Hold
 - File: `bn_calf_raise_hold.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: from the steps
   1. Rise onto the balls of the feet, or one foot.
@@ -121,6 +134,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 886. Calf Stretch Elbows Against Wall
 - File: `Calf_Stretch_Elbows_Against_Wall.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf_Stretch_Elbows_Against_Wall/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calf_Stretch_Elbows_Against_Wall/1.jpg)
   1. Stand facing a wall from a couple feet away.
@@ -130,6 +144,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 887. Knee Circles
 - File: `Knee_Circles.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Knee_Circles/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Knee_Circles/1.jpg)
   1. Stand with your legs together and hands by your waist.
   2. Now move your knees in a circular motion as you breathe normally.
@@ -138,6 +153,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 888. Seated Calf Stretch
 - File: `Seated_Calf_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Calf_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Calf_Stretch/1.jpg)
   1. Sit up straight on an exercise mat.
@@ -148,6 +164,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 889. Standing Gastrocnemius Calf Stretch
 - File: `Standing_Gastrocnemius_Calf_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Gastrocnemius_Calf_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Standing_Gastrocnemius_Calf_Stretch/1.jpg)
   1. Place your right heel on a step with your knee extended and lean forward to grab your right toe with your right hand. Your left knee should be slightly bent and your back should be straight.
@@ -157,6 +174,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 890. Side Leg Raises
 - File: `Side_Leg_Raises.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Leg_Raises/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Leg_Raises/1.jpg)
   1. Stand next to a chair, which you may hold onto as a support. Stand on one leg. This will be your starting position.
   2. Keeping your leg straight, raise it as far out to the side as possible, and swing it back down, allowing it to cross the opposite leg.
@@ -165,6 +183,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 891. Side Lying Groin Stretch
 - File: `Side_Lying_Groin_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Lying_Groin_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Lying_Groin_Stretch/1.jpg)
   1. Start off by lying on your right side and bend your right knee in front of you to stabilize the torso.
@@ -174,6 +193,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 892. Chin To Chest Stretch
 - File: `Chin_To_Chest_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chin_To_Chest_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chin_To_Chest_Stretch/1.jpg)
   1. Get into a seated position on the floor.
@@ -182,6 +202,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 893. Side Neck Stretch
 - File: `Side_Neck_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Neck_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Side_Neck_Stretch/1.jpg)
   1. Start with your shoulders relaxed, gently tilt your head towards your shoulder.
@@ -190,6 +211,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 894. Crossover Reverse Lunge
 - File: `Crossover_Reverse_Lunge.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Crossover_Reverse_Lunge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Crossover_Reverse_Lunge/1.jpg)
   1. Stand with your feet shoulder width apart. This will be your starting position.
   2. Perform a rear lunge by stepping back with one foot and flexing the hips and front knee. As you do so, rotate your torso across the front leg.
@@ -198,6 +220,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 895. Pelvic Tilt Into Bridge
 - File: `Pelvic_Tilt_Into_Bridge.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pelvic_Tilt_Into_Bridge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Pelvic_Tilt_Into_Bridge/1.jpg)
   1. Lie down with your feet on the floor, heels directly under your knees.
@@ -207,6 +230,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 896. Rhomboids-SMR
 - File: `Rhomboids-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Rhomboids-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Rhomboids-SMR/1.jpg)
   1. Lay down with your back on the floor. Place a foam roll underneath your upper back, and cross your arms in front of you, protracting your shoulders. This will be your starting position.
@@ -215,6 +239,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 897. Jerk Balance
 - File: `Jerk_Balance.webp`
 - Equipment: Barbell
+- Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Jerk_Balance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Jerk_Balance/1.jpg)
   1. This drill helps you learn to drive yourself low enough during the jerk and corrects those who move backward during the movement. Begin with the bar racked in the jerk position, with the shoulders forward, torso upright, and the feet split slightly apart.
@@ -224,6 +249,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 898. All Fours Quad Stretch
 - File: `All_Fours_Quad_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/All_Fours_Quad_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/All_Fours_Quad_Stretch/1.jpg)
   1. Start off on your hands and knees, then lift your leg off the floor and hold the foot with your hand.
@@ -233,6 +259,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 899. Frog Hops
 - File: `Frog_Hops.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Frog_Hops/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Frog_Hops/1.jpg)
   1. Stand with your hands behind your head, and squat down keeping your torso upright and your head up. This will be your starting position.
   2. Jump forward several feet, avoiding jumping unnecessarily high. As your feet contact the ground, absorb the impact through your legs, and jump again. Repeat this action 5-10 times.
@@ -240,6 +267,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 900. Heaving Snatch Balance
 - File: `Heaving_Snatch_Balance.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Heaving_Snatch_Balance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Heaving_Snatch_Balance/1.jpg)
   1. This drill helps you learn the snatch. Begin by holding a light weight across the back of the shoulders. Your feet should be slightly wider than hip width apart with the feet turned out, the same position that you would perform a squat with.
@@ -249,6 +277,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 901. Intermediate Hip Flexor and Quad Stretch
 - File: `Intermediate_Hip_Flexor_and_Quad_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Intermediate_Hip_Flexor_and_Quad_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Intermediate_Hip_Flexor_and_Quad_Stretch/1.jpg)
   1. Lie face down on the floor, with a rope, belt, or band looped around one foot.
@@ -257,6 +286,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 902. Iron Crosses (stretch)
 - File: `Iron_Crosses_stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Iron_Crosses_stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Iron_Crosses_stretch/1.jpg)
   1. Lie face down on the floor, with your arms extended out to your side, palms pressed to the floor. This will be your starting position.
   2. To begin, flex one knee and bring that leg across the back of your body, attempting to touch it to the ground near the opposite hand.
@@ -265,6 +295,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 903. Quad Stretch
 - File: `Quad_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Quad_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Quad_Stretch/1.jpg)
   1. Lay on your side. Loop a belt, rope, or band around your top foot. Flex the knee and extend your hip, attempting to touch your glutes with your foot, and holding the belt with your hands. This will be your starting position.
@@ -273,6 +304,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 904. Quadriceps-SMR
 - File: `Quadriceps-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Quadriceps-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Quadriceps-SMR/1.jpg)
   1. Lay facedown on the floor with your weight supported by your hands or forearms. Place a foam roll underneath one leg on the quadriceps, and keep the foot off of the ground. Make sure to relax the leg as much as possible. This will be your starting position.
@@ -281,6 +313,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 905. Snatch Balance
 - File: `Snatch_Balance.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Snatch_Balance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Snatch_Balance/1.jpg)
   1. Begin with the feet in the pulling position, the bar racked across the back of the shoulders, and the hands placed in a wide snatch grip.
@@ -291,6 +324,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 906. Spanish Squat Hold
 - File: `bn_spanish_squat_hold.webp`
 - Equipment: Band
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: from the steps
   1. Loop a heavy band around a post and behind both knees, and step back until it is tight.
@@ -300,6 +334,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 907. Intermediate Groin Stretch
 - File: `Intermediate_Groin_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Intermediate_Groin_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Intermediate_Groin_Stretch/1.jpg)
   1. Lie on your back with your legs extended. Loop a belt, rope, or band around one of your feet, and swing that leg as far to the side as you can. This will be your starting position.
@@ -308,6 +343,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 908. Seated Hamstring and Calf Stretch
 - File: `Seated_Hamstring_and_Calf_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Hamstring_and_Calf_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Hamstring_and_Calf_Stretch/1.jpg)
   1. Loop a belt, rope, or band around one foot. Sit down with both legs extended . This will be your starting position.
@@ -316,6 +352,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 909. Barbell Glute Bridge
 - File: `Barbell_Glute_Bridge.webp`
 - Equipment: Barbell
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Glute_Bridge/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Barbell_Glute_Bridge/1.jpg)
   1. Begin seated on the ground with a loaded barbell over your legs. Using a fat bar or having a pad on the bar can greatly reduce the discomfort caused by this exercise. Roll the bar so that it is directly above your hips, and lay down flat on the floor.
@@ -325,6 +362,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 910. Downward Facing Balance
 - File: `Downward_Facing_Balance.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Downward_Facing_Balance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Downward_Facing_Balance/1.jpg)
   1. Lie facedown on top of an exercise ball.
@@ -333,6 +371,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 911. Iliotibial Tract-SMR
 - File: `Iliotibial_Tract-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Iliotibial_Tract-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Iliotibial_Tract-SMR/1.jpg)
   1. Lay on your side, with the bottom leg placed onto a foam roller between the hip and the knee. The other leg can be crossed in front of you.
@@ -342,6 +381,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 912. IT Band and Glute Stretch
 - File: `IT_Band_and_Glute_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/IT_Band_and_Glute_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/IT_Band_and_Glute_Stretch/1.jpg)
   1. Loop a belt, rope, or band around one of your feet, and swing that leg across your body to the opposite side, keeping the leg extended as you lay on the ground. This will be your starting position.
@@ -350,6 +390,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 913. Piriformis-SMR
 - File: `Piriformis-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Piriformis-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Piriformis-SMR/1.jpg)
   1. Sit with your buttocks on top of a foam roll. Bend your knees, and then cross one leg so that the ankle is over the knee. This will be your starting position.
@@ -358,6 +399,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 914. Windmills
 - File: `Windmills.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Windmills/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Windmills/1.jpg)
   1. Lie on your back with your arms extended out to the sides and your legs straight. This will be your starting position.
   2. Lift one leg and quickly cross it over your body, attempting to touch the ground near the opposite hand.
@@ -366,6 +408,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 915. Brachialis-SMR
 - File: `Brachialis-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Brachialis-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Brachialis-SMR/1.jpg)
   1. Lie on your side, with your upper arm against the foam roller. The upper arm should be more or less aligned with your body, with the outside of the bicep pressed against the foam roller.
@@ -374,6 +417,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 916. Hollow Body Hold
 - File: `bn_hollow_body_hold.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
 - Pose: from the steps
   1. Lie on your back and press the lower back into the floor.
@@ -383,6 +427,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 917. Anterior Tibialis-SMR
 - File: `Anterior_Tibialis-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Anterior_Tibialis-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Anterior_Tibialis-SMR/1.jpg)
   1. Begin seated on the ground with your legs bent and your feet on the floor.
@@ -391,6 +436,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 918. Calves-SMR
 - File: `Calves-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calves-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Calves-SMR/1.jpg)
   1. Begin seated on the floor. Place a foam roller underneath your lower leg. Your other leg can either be crossed over the opposite or be placed on the floor, supporting some of your weight. This will be your starting position.
@@ -399,6 +445,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 919. Foot-SMR
 - File: `Foot-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Foot-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Foot-SMR/1.jpg)
   1. This exercise stretches the fascia of the muscles in the feet. Start off seated with your shoes removed. Using a foot roller or a similar object, such as a small section of pvc pipe, place your foot against the roller across the arch of your foot. This will be your starting position.
@@ -407,6 +454,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 920. Peroneals Stretch
 - File: `Peroneals_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Peroneals_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Peroneals_Stretch/1.jpg)
   1. In a seated position, loop a belt, rope, or band around one foot. This will be your starting position.
@@ -415,6 +463,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 921. Peroneals-SMR
 - File: `Peroneals-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Peroneals-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Peroneals-SMR/1.jpg)
   1. Lay on your side, supporting your weight on your forearm and on a foam roller placed on the outside of your lower leg. Your upper leg can either be on top of your lower leg, or you can cross it in front of you. This will be your starting position.
@@ -423,6 +472,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 922. Posterior Tibialis Stretch
 - File: `Posterior_Tibialis_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Posterior_Tibialis_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Posterior_Tibialis_Stretch/1.jpg)
   1. In a seated position, loop a belt, rope, or band around one foot. This will be your starting position.
@@ -431,6 +481,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 923. Adductor
 - File: `Adductor.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Adductor/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Adductor/1.jpg)
   1. Lie face down with one leg on a foam roll.
   2. Rotate the leg so that the foam roll contacts against your inner thigh. Shift as much weight onto the foam roll as can be tolerated.
@@ -439,6 +490,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 924. Adductor/Groin
 - File: `Adductor_Groin.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Adductor_Groin/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Adductor_Groin/1.jpg)
   1. Lie on your back with your feet raised towards the ceiling.
   2. Have your partner hold your feet or ankles. Abduct your legs as far as you can. This will be your starting position.
@@ -448,6 +500,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 925. Groin and Back Stretch
 - File: `Groin_and_Back_Stretch.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Groin_and_Back_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Groin_and_Back_Stretch/1.jpg)
   1. Sit on the floor with your knees bent and feet together.
@@ -457,6 +510,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 926. Neck-SMR
 - File: `Neck-SMR.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Neck-SMR/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Neck-SMR/1.jpg)
   1. Using a muscle roller or a rolling pin, place the roller behind your head and against your neck. Make sure that you do not place the roller directly against the spine, but turned slightly so that the roller is pressed against the muscles to either side of the spine. This will be your starting position.
@@ -465,6 +519,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 927. Behind Head Chest Stretch
 - File: `Behind_Head_Chest_Stretch.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Behind_Head_Chest_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Behind_Head_Chest_Stretch/1.jpg)
   1. Sit upright on the floor with your partner behind you.
@@ -475,6 +530,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 928. Overhead Lat
 - File: `Overhead_Lat.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Lat/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Lat/1.jpg)
   1. Sit upright on the floor with your partner behind you. Raise one arm straight up, and flex the elbow, attempting to touch your hand to your back. Your parner should hold your tricep and wrist. This will be your starting position.
   2. Attempt to pull your upper arm to your side as your partner prevents you from doing actually doing so.
@@ -483,6 +539,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 929. Seated Front Deltoid
 - File: `Seated_Front_Deltoid.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Front_Deltoid/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Front_Deltoid/1.jpg)
   1. Sit upright on the floor with your legs bent, your partner standing behind you. Stick your arms straight out to your sides, with your palms facing the ground. Attempt to move them as far behind you as possible, as your assistant holds your wrists. This will be your starting position.
   2. Keeping your elbows straight, attempt to move your arms to the front, with your partner gently restraining you to prevent any actual movement for 10-20 seconds.
@@ -491,6 +548,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 930. Lying Prone Quadriceps
 - File: `Lying_Prone_Quadriceps.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Prone_Quadriceps/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Prone_Quadriceps/1.jpg)
   1. Lay face down on the floor with your partner kneeling beside you. Flex one knee and raise that leg off the ground, attempting to touch your glutes with your foot. Your partner should hold the knee and ankle. This will be your starting position.
   2. Attempt to extend your knee while your partner prevents any actual movement.
@@ -500,6 +558,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 931. Lying Hamstring
 - File: `Lying_Hamstring.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Hamstring/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Hamstring/1.jpg)
   1. Lie on your back with your legs extended. Your partner should be kneeling beside you. Raise one leg up towards the ceiling and have your partner hold the ankle. Your partner can use their shoulder to brace your leg if necessary. This will be your starting position.
   2. With your partner holding your leg in place, attempt to flex the knee, contracting the hamstrings for 10-20 seconds.
@@ -508,6 +567,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 932. Seated Hamstring
 - File: `Seated_Hamstring.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Hamstring/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Hamstring/1.jpg)
   1. In a seated position with your legs extended, have your partner stand behind you. Now, lean forward as your partner braces your shoulders with their hands. This will be your starting position.
   2. Attempt to push your torso back for 10-20 seconds, as your partner prevents any actual movement of your torso.
@@ -516,6 +576,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 933. Lying Crossover
 - File: `Lying_Crossover.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Crossover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Crossover/1.jpg)
   1. Lie on your back with your legs extended.
   2. Cross one leg over your body with the knee bent, attempting to touch the knee to the ground. Your partner should kneel beside you, holding your shoulder down with one hand and controlling the crossed leg with the other. this will be your starting position.
@@ -525,6 +586,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 934. Lying Glute
 - File: `Lying_Glute.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Glute/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Glute/1.jpg)
   1. Lie on your back with your partner kneeling beside you.
   2. Flex the hip of one leg, raising it off of the floor. Rotate the leg so the foot is over the opposite hip, the lower leg perpendicular to your body. Your partner should hold the knee and ankle in place. This will be your starting position.
@@ -534,6 +596,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 935. Seated Glute
 - File: `Seated_Glute.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Glute/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Glute/1.jpg)
   1. In a seated position with your knees bent, cross one ankle over the opposite knee. Your partner will stand behind you. Now, lean forward as your partner braces your shoulders with their hands. This will be your starting position.
   2. Attempt to push your torso back for 10-20 seconds, as your partner prevents any actual movement of your torso.
@@ -542,6 +605,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 936. Seated Biceps
 - File: `Seated_Biceps.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Biceps/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Biceps/1.jpg)
   1. Sit on the floor with your knees bent and your partner standing behind you. Extend your arms straight behind you with your palms facing each other. Your partner will hold your wrists for you. This will be the starting position.
   2. Attempt to flex your elbows, while your partner prevents any actual movement.
@@ -550,6 +614,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 937. Overhead Triceps
 - File: `Overhead_Triceps.webp`
 - Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Triceps/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Overhead_Triceps/1.jpg)
   1. Sit upright on the floor with your partner behind you. Raise one arm straight up, and flex the elbow, attempting to touch your hand to your back. Your parner should hold your elbow and wrist. This will be your starting position.
   2. Attempt to extend the arm straight into the air as your partner prevents you from doing actually doing so.
@@ -558,6 +623,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 938. L-Sit Hold
 - File: `bn_l_sit_hold.webp`
 - Equipment: Bodyweight
+- Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
 - Pose: from the steps
   1. Sit between parallel bars or on two blocks with straight arms.
@@ -567,6 +633,7 @@ Rules: [README.md](README.md). Work from the top down.
 ### 939. Lying Bent Leg Groin
 - File: `Lying_Bent_Leg_Groin.webp`
 - Equipment: Other
+- Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Bent_Leg_Groin/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Lying_Bent_Leg_Groin/1.jpg)
   1. Lie on your back with your knees bent and the soles of the feet pressed together. Have your partner hold your knees. This will be your starting position.
   2. Attempt to squeeze your knees together, while your partner prevents any movement from occurring.

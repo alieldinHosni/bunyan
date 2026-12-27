@@ -1,3 +1,8 @@
+# Exercise photo list: clothes decided for every exercise — 27 December 2026 (no version, nothing in the app changed)
+
+"May sometimes wear a tank top" was never followed, and ChatGPT repeated exercises. Each of the 939 now has a "Clothes" line, by its main muscle: shirtless for the trunk and
+shoulders, a black fitted tank top for the arms, a dark grey loose one for the legs, warm-up and stretching. README.md: no duplicates, no options, 13 is next.
+
 # BUNYAN 4.53 — four more of Bunyan's own exercise photographs — 27 December 2026
 
 Romanian deadlift, barbell squat, leg press, wide-grip lat pulldown (PR #352, 12 of the 939 done). Looked at for the man, underarms, hands, equipment and technique: nothing to
