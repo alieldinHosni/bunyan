@@ -10,11 +10,11 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 3. Add only `img/photos/exercises/<File>`, with exactly the file name given. Touch no other file.
 4. Make each picture on its own. Look at it against "Check each one" and make it again if it fails, at most three times. Still wrong: leave it out and name it in the
    comment, then go on.
-5. Commit and push after every 12 photos, with one short comment on the pull request: the numbers done, and any left out and why.
+5. Commit and push after every 4 photos, with one short comment on the pull request: the numbers done, and any left out and why.
 6. **Before each new batch, read the newest comments on the pull request.** Claude writes corrections there. Remake those first, under the same file name.
 7. When a session ends or a limit is reached, stop after a push. "Continue" starts again at the next missing photo.
 
-8. An exercise marked **done** in the list is in the app already: skip it. In the first nine only number 4, Romanian Deadlift, is still to make.
+8. An exercise marked **done** in the list is in the app already: skip it. **Always read this list on `main`**; copies on other branches are old. In the first nine only number 4, Romanian Deadlift, is still to make.
 
 ## Corrections so far (Claude, 27 December)
 
@@ -27,8 +27,12 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 
 - Exactly the man in the MASTER picture the owner attached in the chat, in every photo: same face, curly hair, beard, glasses, skin, body size and
   muscle. Never smaller, bigger, softer or leaner. Compare with the MASTER each time, not with the last photo. Do not upload the MASTER.
+- He is **about 165 cm tall: compact and still an athlete**, with the same muscle as the MASTER. The height shows only against benches, bars and machines, which are full size. He
+  still fills the picture as before; never draw him thin, small or far away.
 - Real skin with pores and natural chest, arm and leg hair. **Underarms clean and smooth, no underarm hair, in every arm position.**
-- Shirtless, plain black shorts to just above the knee, white socks, plain white trainers. No logos. Lying and floor work: the shorts stay in place, neutral sports pose.
+- **Shirtless** when the chest, back, shoulders or stomach does the work. For **legs, arms, cardio, warm-up and stretching a plain tank top is fine too**, loose or a little tight:
+  black or dark grey, no logo, no text. The same clothes in start and finish, and the muscle being trained stays in view.
+- Plain black shorts to just above the knee, white socks, plain white trainers. No logos, no watch. Lying and floor work: the shorts stay in place, neutral sports pose.
 
 ## The picture
 

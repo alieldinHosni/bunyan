@@ -1,3 +1,10 @@
+# Exercise photo rules, and a test that depended on the date — 27 December 2026 (no version, nothing in the app changed)
+
+- Owner: the man is about 165 cm, still an athlete; a plain tank top is fine in some photos (rule set here: legs, arms, cardio, warm-up; shirtless where the trunk or
+  shoulders work). He is making a new MASTER picture; the eight photos in the app stay until it is seen whether they match it.
+- `learn: the week it builds is really on those days` failed on every branch from 27 December: its made-up person had by chance skipped most Tuesdays, so the app was
+  right not to call Tuesday a habit. The test now takes a person who kept all three days.
+
 # BUNYAN 4.51 — the first eight of Bunyan's own exercise photographs — 27 December 2026
 
 The owner's photos by ChatGPT (one man, start and finish): pull-ups, incline dumbbell press, rope pushdown, seated leg curl, standing calf raise,

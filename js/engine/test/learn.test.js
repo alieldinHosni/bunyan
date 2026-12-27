@@ -9,6 +9,8 @@ import {today} from "../../util.js";
 /* The tests of what is seen look at everything; those of what is decided say yes first. */
 function learned(){return allLearned().filter(function(x){return x.state!=="no";});}
 function trait(id){return learned().filter(function(x){return x.id===id;})[0]||null;}
+/* A made-up life can, by chance, skip most of one of its days (27 Dec): then that day is rightly not a habit. Take one that kept all three. */
+function kept(){var x=trait("days");return !!x&&x.days.join()==="2,4,6";}
 function yes(){allLearned().forEach(function(x){accept(x.id);});}
 var seed=5;function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;}
 function nz(s){return (rnd()+rnd()+rnd()-1.5)/1.5*s;}
@@ -31,7 +33,7 @@ export function run(t){
   t.ok(hit.d>=16&&hit.s>=14&&hit.b>=16&&hit.m>=18,"planted habits are found: "+JSON.stringify(hit)+" of "+N);
   for(i=0;i<40;i++){life({random:1});ids().forEach(function(x){var z=trait(x);if(x!=="sleepfx"||z.pct>0)wrong.push(x);});}
   t.ok(wrong.length<=2,"a life with no habit in it: "+wrong.length+" of 40 seen where there is none ("+wrong.join(", ")+")");
-  for(i=0;i<6;i++){life({days:[2,4,6]});if(trait("days"))break;}t.ok(weekdaysOf(S.profile).join()!=="2,4,6"&&!usedTrait("days")&&toAsk()&&toAsk().id==="days","seen, asked about, and not used before a yes");yes();t.eq(weekdaysOf(S.profile),[2,4,6],"a new plan goes on the days they really train");
+  for(i=0;i<6;i++){life({days:[2,4,6]});if(kept())break;}t.ok(weekdaysOf(S.profile).join()!=="2,4,6"&&!usedTrait("days")&&toAsk()&&toAsk().id==="days","seen, asked about, and not used before a yes");yes();t.eq(weekdaysOf(S.profile),[2,4,6],"a new plan goes on the days they really train");
   S.profile.wd=[1,3,5];t.eq(weekdaysOf(S.profile),[1,3,5],"the days they fixed come first");S.profile.wd=[];
   S.profile.days=4;t.eq(weekdaysOf(S.profile).length,4,"another number of days: spread as before");S.profile.days=3;
   deny("days");t.ok(ids().indexOf("days")<0&&weekdaysOf(S.profile).join()!=="2,4,6","not true: gone, and the plan stops going by it");
@@ -45,8 +47,8 @@ export function run(t){
   life({swap:["Barbell Squat","Leg Press"]});S.sessions.slice(-2).forEach(function(s){s.entries.forEach(function(e){if(e.swapFor){e.name=e.swapFor;delete e.swapFor;}});});saved();t.ok(!ids().some(function(x){return /^swap/.test(x);}),"done again since: not a preference any more");
   life({});var steady=S.sessions;steady.forEach(function(s){s.entries.forEach(function(e){e.sets.forEach(function(x){x.w=100;});});});saved();t.ok(ids().indexOf("sleepfx")<0,"the same weight every time says nothing of sleep");
   life({});Object.keys(S.days).forEach(function(d){if(wd(d)!==5&&S.days[d].meals.Dinner)delete S.days[d].meals.Dinner;});saved();t.ok(ids().indexOf("bigday")<0,"dinner logged only on Fridays is not a big Friday");
-  for(i=0;i<6;i++){life({days:[2,4,6]});if(trait("days"))break;}yes();t.eq(generatePlan("built",S.profile,null).days.filter(function(d){return d.ex.length;}).map(function(d){return (d.wd||[]).join();}).sort().join(),"2,4,6","the week it builds is really on those days");
-  for(i=0;i<6;i++){life({days:[2,4,6]});if(trait("days"))break;}accept("days");t.eq([used().map(function(x){return x.id;}).indexOf("days")>=0,toAsk()],[true,null],"a yes: used, and nothing else asked for three days");
+  for(i=0;i<6;i++){life({days:[2,4,6]});if(kept())break;}yes();t.eq(generatePlan("built",S.profile,null).days.filter(function(d){return d.ex.length;}).map(function(d){return (d.wd||[]).join();}).sort().join(),"2,4,6","the week it builds is really on those days");
+  for(i=0;i<6;i++){life({days:[2,4,6]});if(kept())break;}accept("days");t.eq([used().map(function(x){return x.id;}).indexOf("days")>=0,toAsk()],[true,null],"a yes: used, and nothing else asked for three days");
   S.learnOk.days="1,3,5///";S.learnAt=null;saved();t.ok(!usedTrait("days")&&toAsk().id==="days","a yes was to those days: other days are asked about again");
   life({});learned().forEach(function(x){t.ok(x.say&&x.seen&&x.use,"says what, where from and what for: "+x.id);});
 }
