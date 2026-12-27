@@ -9296,6 +9296,30 @@ function lowProtein(){
   db.days[iso(0)]={water:2800,meals:{Breakfast:{done:true,items:[it("Bread and jam",900,20,170,15)]},Lunch:{done:true,items:[it("Pasta",1000,30,140,40)]}}};
   for(let i=1;i<=4;i++)db.days[iso(i)]={meals:{Lunch:{items:[it("Rice",2200,70,300,60)]}}};
   return db;}
+await test("The whole food library (4.67, owner 27 Dec): under their own lists, every food A to Z, more as it is scrolled and none twice; one kind at a time, its kinds in sight; the + logs from it and the list stays put; in Arabic too",async page=>{
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;await new Promise(r=>N.loadFoods(r));
+    Object.assign(V,{tab:"food",fplan:null,meal:null,assess:false});(await import("/js/ui/render.js")).render();});await pause(page,400);
+  const ok=(v,m)=>eq(!!v,true,m);
+  await page.tap(".fadd");await pause(page,700);
+  const L=()=>page.evaluate(()=>[...document.querySelectorAll("#sheet .fs-lib .fs-add")].map(e=>e.dataset.k));
+  const all=await page.evaluate(async()=>(await import("/js/engine/nutrition.js")).FOODDB.length);
+  ok((await L()).length>=40&&(await L()).length<all,"its first rows only");
+  for(let i=0;i<60&&(await L()).length<all;i++){await page.evaluate(()=>{const b=document.querySelector("#sheet .srch-body");b.scrollTop=b.scrollHeight;});await pause(page,120);}
+  const rows=await L();eq([rows.length,new Set(rows).size],[all,all],"every food, once");
+  const at=()=>page.evaluate(()=>{const b=document.querySelector("#sheet .srch-body").getBoundingClientRect(),k=document.querySelector("#sheet .fs-kinds").getBoundingClientRect();return k.top>=b.top-1&&k.bottom<b.top+110;});
+  ok(await at(),"the kinds stay in sight at the end");
+  ok(await page.evaluate(()=>{const b=document.querySelector("#sheet .srch-body").getBoundingClientRect(),h=document.querySelector("#sheet .fs-lib-h").getBoundingClientRect();return h.left<=b.left+1&&h.right>=b.right-1;}),"from edge to edge, so no row shows beside them");
+  const x=await page.evaluate(()=>{const k=document.querySelector("#sheet .fs-kinds"),b=k.querySelector('[data-foodkind="Fruits"]');k.scrollLeft=b.offsetLeft-60;const at=k.scrollLeft;b.click();return at;});await pause(page,500);
+  ok(x>0&&Math.abs(await page.$eval("#sheet .fs-kinds",e=>e.scrollLeft)-x)<2,"the kind tapped stays where it was tapped");
+  eq(await page.evaluate(async()=>{const D=(await import("/js/engine/nutrition.js")).FOODDB,r=[...document.querySelectorAll("#sheet .fs-lib .fs-add")].map(e=>D.find(f=>"af:"+f.id===e.dataset.k).cat);return [r.length>=40,[...new Set(r)]];}),[true,["Fruits"]],"fruits only");
+  ok(await at(),"from their first");
+  const y=await page.evaluate(()=>{const b=document.querySelector("#sheet .srch-body");b.scrollTop+=300;return b.scrollTop;});await pause(page,300);
+  const id=await page.evaluate(()=>{const b=document.querySelector("#sheet .srch-body").getBoundingClientRect(),e=[...document.querySelectorAll("#sheet .fs-lib .fs-add")].find(e=>e.getBoundingClientRect().top>b.top+150);e.querySelector(".afadd").click();return e.dataset.k.slice(3);});await pause(page,500);
+  eq(await page.evaluate(async id=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),m=S.days[U.today()].meals;return [Object.values(m).some(x=>x.items.some(i=>i.fid===id)),!!document.querySelector('#sheet .fs-lib [data-unadd="'+id+'"]')];},id),[true,true],"logged, and it can be taken back");
+  ok(Math.abs(await page.$eval("#sheet .srch-body",e=>e.scrollTop)-y)<90,"the list stays put");
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";(await import("/js/ui/render.js")).render();});await pause(page,900);
+  ok(await page.evaluate(()=>/[\u0600-\u06ff]/.test(document.querySelector("#sheet .fs-lib-h").textContent)&&!/[A-Za-z]/.test(document.querySelector("#sheet .fs-lib-h").textContent)),"the kinds in Arabic");
+});
 await test("Food polished (4.66, owner 27 Dec): a meal is its own food on a plate, faint while planned and full once eaten; a meal with no photograph shows its macros, an empty one a plus; My foods, a saved meal and a planned one share the page's head and its one button",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;
     const it=(fid,n,kcal)=>({fid,n,label:"100 g",kcal,p:10,c:10,f:5});

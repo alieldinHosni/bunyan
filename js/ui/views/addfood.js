@@ -7,6 +7,7 @@
      Quick Add — describe a whole meal in words; it is parsed into items, all added
                  at once. This is the flow the app has always had.
    One sheet, three modes (V.food.mode): "search", "detail" and "quick". */
+import {shown} from "../more.js";
 import {hb} from "../haptic.js";
 import {dish, fi, goBtn, macros} from "../plate.js";
 import {t, tl, tu} from "../../i18n/dict.js";
@@ -126,8 +127,31 @@ function searchHome(){
   var sec=function(l,b){return b?'<div class="aflbl">'+esc(t(l))+'</div>'+b:'';};
   var often=take(frequentFoods(7),7),mine=take((S.myFoods||[]).slice().reverse(),50),rec=take(recentFoods(),12);
   h+=sec("Often eaten",often.length?localCards(often):'')+sec("Your meals",mealsList())
-   +sec("Your foods",mine.length?localCards(mine):'')+sec("Recent",rec.length?localCards(rec):'');
+   +sec("Your foods",mine.length?localCards(mine):'')+sec("Recent",rec.length?localCards(rec):'')+library();
   return h;}
+
+/* Every food there is, under their own lists (4.67, owner 27 Dec: "I could scroll and see the full food
+   library"): one kind at a time or all, A to Z, forty rows and more as they are scrolled to. */
+var KINDS=[["All","All"],["Egyptian","Egyptian"],["Middle Eastern","Middle Eastern"],["Protein","Protein"],["Grains","Grains"],["Vegetables","Vegetables"],
+  ["Fruits","Fruits"],["Dairy","Dairy"],["Fats","Fats"],["Sweets","Sweets"],["Fast Food","Fast food"],["Beverages","Drinks"],["Condiments","Sauces"],["Supplements","Supplements"]];
+var SORTED={db:null,key:"",list:[]};
+/* Sorted once for a kind and a language, not on every redraw. */
+function kindOf(k){
+  var key=k+"|"+S.prefs.lang;
+  if(SORTED.db!==FOODDB||SORTED.key!==key){
+    var by=new Intl.Collator(S.prefs.lang==="ar"?"ar":"en");
+    SORTED={db:FOODDB,key:key,list:FOODDB.filter(function(f){return k==="All"||f.cat===k;}).map(function(f){return [foodName(f),f];})
+      .sort(function(a,b){return by.compare(a[0],b[0]);}).map(function(x){return x[1];})};}
+  return SORTED.list;}
+function library(){
+  if(!FOODDB||!FOODDB.length)return '';
+  var k=(V.food||{}).kind||"All",list=kindOf(k),n=shown("foods",k,40);
+  return '<section class="fs-lib" data-k="foodlib"><div class="fs-lib-h"><h2 class="aflbl">'+esc(t("All foods"))+'</h2>'
+   +'<div class="fs-kinds" role="group" aria-label="'+esc(t("Food types"))+'">'+KINDS.map(function(x){var on=x[0]===k;
+      return '<button class="fs-kind'+(on?' a':'')+'" data-foodkind="'+x[0]+'" aria-pressed="'+on+'">'+esc(t(x[1]))+'</button>';}).join("")+'</div></div>'
+   +localCards(list.slice(0,n))
+   /* It reaches up over the last rows, so more are there before the end is. */
+   +(list.length>n?'<i class="fs-more" data-more="foods" data-step="40" data-k="more:'+n+'" aria-hidden="true"></i>':'')+'</section>';}
 
 function results(q){
   var st=V.food||{},hits=searchFoods(q,20).map(function(x){return x.f;});

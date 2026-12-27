@@ -449,7 +449,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Slowly go back to the starting position as you breathe in.
 
 ### 36. Dumbbell Bench Press
-- File: `Dumbbell_Bench_Press.webp`
+- File: `Dumbbell_Bench_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Camera: side, slightly above
@@ -475,7 +475,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 38. Lying Leg Curls
-- File: `Lying_Leg_Curls.webp`
+- File: `Lying_Leg_Curls.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -501,7 +501,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Slowly lower your arms to the starting position as you inhale.
 
 ### 40. Seated Calf Raise
-- File: `Seated_Calf_Raise.webp`
+- File: `Seated_Calf_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -541,7 +541,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. When you are done, place the bar back in the rack.
 
 ### 43. Bench Dips
-- File: `Bench_Dips.webp`
+- File: `Bench_Dips.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, black, fitted**
 - Camera: side
@@ -564,7 +564,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Begin the movement by driving through your feet, extending your hips vertically through the bar. Your weight should be supported by your shoulder blades and your feet. Extend as far as possible, then reverse the motion to return to the starting position.
 
 ### 45. Mountain Climbers
-- File: `Mountain_Climbers.webp`
+- File: `Mountain_Climbers.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -574,7 +574,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Explosively reverse the positions of your legs, extending the bent leg until the leg is straight and supported by the toe, and bringing the other foot up with the hip and knee flexed. Repeat in an alternating fashion for 20-30 seconds.
 
 ### 46. Barbell Curl
-- File: `Barbell_Curl.webp`
+- File: `Barbell_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, black, fitted**
 - Camera: front three-quarter

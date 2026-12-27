@@ -1,3 +1,12 @@
+# BUNYAN 4.67 — the whole food library, by scrolling — 27 December 2026
+
+Owner: "I could scroll and see the full food library?"
+- Adding a food: under Often eaten, Your meals, Your foods and Recent, **All foods** (853), A to Z, with one row of kinds that stays in sight. Forty rows, more as they are scrolled to (js/ui/more.js, now in
+  a sheet too); the kind's list is sorted once, not on every redraw. Search and the + are as they were.
+- The glass has no line at its foot: it ran through the water when there was little of it.
+- Exercise photos 36, 38, 40, 43, 45 and 46 (PR #352; 41 of 939).
+- Not tried on a real iPhone.
+
 # BUNYAN 4.66 — Food, polished — 27 December 2026
 
 Owner: "I really like this page … enhance it a little bit", its subpages too. The layout and the dock that hides on scroll are as they were. Figma's free limit was reached after one call, so this was

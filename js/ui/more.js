@@ -32,7 +32,7 @@ function bindMore(fn){
   render=fn;
   if(typeof IntersectionObserver==="undefined")return;
   if(!io)io=new IntersectionObserver(onSeen,{rootMargin:"0px 0px 100% 0px"});
-  var els=document.querySelectorAll("#app [data-more]");
+  var els=document.querySelectorAll("#app [data-more],#sheet [data-more]");
   for(var i=0;i<els.length;i++)if(!els[i]._moreSeen){els[i]._moreSeen=true;io.observe(els[i]);}}
 
 export {bindMore, grow, shown};

@@ -198,6 +198,12 @@ function register(){
     V.food.q=q6;V.food.items=parseFoodInput(q6).map(resolveItem);V.food.mode="quick";
     V.food.edit=-1;V.food.busy=false;V.food.offline=false;V.food.noresult=false;
     render();return;});
+  /* A kind of food in the library: its first rows, under the kinds. */
+  key("foodkind",function(D){
+    if(!V.food)return;
+    V.food.kind=D.foodkind;render();
+    var sb=document.querySelector("#sheet .srch-body"),l=sb&&sb.querySelector(".fs-lib");if(!l)return;
+    var y=sb.scrollTop+l.getBoundingClientRect().top-sb.getBoundingClientRect().top;if(sb.scrollTop>y)sb.scrollTop=y;return;});
   key("fmode",function(D){V.food.mode=D.fmode;render();return;});
   has("fback",function(){V.food.mode=(V.food.pick&&V.food.pick.from)||"search";render();return;});
   key("ftab",function(D){V.food.tab=D.ftab;render();return;});
