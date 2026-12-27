@@ -1,3 +1,14 @@
+# BUNYAN 4.63 — the equipment library, and a way round having none — 27 December 2026
+
+Owner: a searchable library of equipment instead of another assessment; "does that mean there are no alternatives or workarounds? This is the problem Bunyan should solve".
+- **My equipment is a library**: 58 items, searched by any name in English or Arabic, or picked by group; the assessment's "Something else" is the same list. S.kit holds the items, S.gear
+  (the broad kinds) and profile.bar follow it. What each of the 953 exercises needs is tools/kit/needs.tsv, judged line by line by a second model and spot-checked, built into exercises.json "k".
+- **Bags or jugs to fill** stand in for dumbbells in 29 exercises (arms down: rows, curls, squats, lunges, light raises; nothing overhead or above the face). With no weights the coach offers it first:
+  no kit and no bar went from 0 biceps sets a week to 8-12.
+- **Closing a page no longer flashes its pictures** (iPhone): the sheet itself slides away, not a copy whose pictures are decoded again. Not seen on a phone here.
+- **An exercise's history** is the date and each set in words ("30 kg 12 reps"); totals, effort codes and the estimated max are gone from it (Progress has the last).
+- Next (owner): the coach as a problem solver that combines several situations; after the exercise photographs, ChatGPT redraws all the app's drawings, the equipment first.
+
 # BUNYAN 4.62 — a week for what you have — 27 December 2026
 
 Owner, with no equipment: "I always get this notification … some day I might train in a gym or add equipment, but at the moment there is none, so what should the smart coach do?"

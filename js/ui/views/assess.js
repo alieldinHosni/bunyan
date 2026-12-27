@@ -14,7 +14,7 @@ import {t, tm, tl, tu} from "../../i18n/dict.js";
 import {noCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
-import {barless, BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
+import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
 import {partCandidates} from "../../engine/build.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
@@ -31,6 +31,8 @@ import {importName} from "../../engine/meals.js";
 import {ceilingFor, recoverOf, statusOf} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {alsoKnown, exAlias, EXDB, exThumb, LIB, muscleOf, thumb} from "../../data/exercises.js";
+import {kindsOf, kitFrom} from "../../data/gearart.js";
+import {kitPicker} from "../exfilters.js";
 import {isActivity} from "../../data/activities.js";
 import {doseText} from "../dose.js";
 import {cal, glyph, goalArt, grow, job, mind} from "../glyphs.js";
@@ -43,24 +45,19 @@ import {wallHtml} from "../hwall.js";
 
 /* Equipment as a choice of three, and what each means in the equipment list. */
 var GEARS={gym:null,home:["Dumbbell","Band","Kettlebell"],bw:["Bodyweight"]};
-/* Or exactly what someone has (owner, 10 Nov: "are those the only options?"): the
-   library's own equipment kinds, each a chip; bodyweight is always in. The builder and
-   the swaps match on these (js/engine/plan.js usable). */
-var KIT=["Barbell","Dumbbell","Kettlebell","Band","Cable","Machine"];
+/* Or exactly what someone has (owner, 10 Nov: "are those the only options?"; 27 Dec: searched for in
+   the equipment library, js/data/gearart.js), the same list as My equipment. */
+function kitOf(a){return a.gear==="custom"&&(a.kit||[]).length?a.kit.slice():null;}
 function gearOf(a){
-  if(a.gear==="custom"&&a.gearx&&a.gearx.length)return a.gearx.concat(["Bodyweight"]);
-  return GEARS[a.gear]?GEARS[a.gear].slice():null;}
-/* What a saved equipment list is: one of the three, or a list of its own. */
-function gearDraft(g){
-  var k=gearKind(g);if(!g||!g.length)return {gear:"gym",gearx:null};
-  var own=KIT.filter(function(x){return g.indexOf(x)>=0;});
-  var same=function(p){return p&&p.filter(function(x){return x!=="Bodyweight";}).sort().join()===own.slice().sort().join();};
-  if(k==="gym"&&own.length===KIT.length)return {gear:"gym",gearx:null};
-  if(same(GEARS[k]))return {gear:k,gearx:null};
-  return own.length?{gear:"custom",gearx:own}:{gear:"bw",gearx:null};}
-function gearKind(g){
-  if(!g||!g.length||g.indexOf("Machine")>=0||g.indexOf("Barbell")>=0)return "gym";
-  return g.indexOf("Dumbbell")>=0?"home":"bw";}
+  var k=kitOf(a);if(k)return kindsOf(k);
+  return a.gear==="custom"?["Bodyweight"]:GEARS[a.gear]?GEARS[a.gear].slice():null;}
+/* What was saved, as the question's answer: one of the three, or the list. */
+function gearDraft(g,kit,bar){
+  if(!g||!g.length)return {gear:"gym",kit:null};
+  if(kit&&kit.length)return {gear:"custom",kit:kit.slice()};
+  var same=function(p){return p.filter(function(x){return x!=="Bodyweight";}).sort().join()===g.filter(function(x){return x!=="Bodyweight";}).sort().join();};
+  if(same(GEARS.bw))return {gear:"bw",kit:null};if(same(GEARS.home))return {gear:"home",kit:null};
+  return {gear:"custom",kit:kitFrom(g,bar)};}
 /* Daily life, as the base of the energy multiplier; training days add to it. A desk
    job and three sessions comes to about 1.35, a physical job and five to 1.75 —
    the usual sedentary-to-very-active scale, built from two answers instead of one
@@ -118,7 +115,7 @@ function shown(s,a){
   if(s==="preg")return !a.add&&a.sex==="f"&&isPreg(a);
   if(/^birth/.test(s))return !a.add&&hadBaby(a)&&(s!=="birthrun"||/^(jump|ready)$/.test(birthStage(profileOf(a))||""));
   if(s==="gearx"&&!a.gx)return false;
-  if(s==="bar")return doesTrain(a)&&barless(gearOf(a));
+  if(s==="bar")return doesTrain(a)&&(a.gear==="home"||a.gear==="bw");
   if(s==="xweek")return !a.add&&a.use==="food";
   if(TRAINQ.indexOf(s)>=0)return doesTrain(a);
   if(FOODQ.indexOf(s)>=0)return doesFood(a);
@@ -162,7 +159,7 @@ function draftFrom(){
   var p=S.profile||{},pr=S.prefs||{};
   return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,sex:p.sex||"m",age:num(p.age)||"",height:num(p.height)||"",
     weight:lastWeight()||num(p.weight)||"",goal:GOALS[p.goal]?p.goal:"lose",level:LEVELS[p.level]?p.level:"some",
-    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear).gear,gearx:gearDraft(S.gear).gearx,gx:gearDraft(S.gear).gear==="custom",bar:p.bar||null,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
+    days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear,S.kit,p.bar).gear,kit:gearDraft(S.gear,S.kit,p.bar).kit,kq:"",gx:gearDraft(S.gear,S.kit,p.bar).gear==="custom",bar:p.bar||null,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
     meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
     nolift:(S.skip||[]).slice(),split:null,done:false};}
@@ -179,7 +176,7 @@ function profileOf(a){
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
     wd:(a.wd||[]).length>=2?a.wd.map(Number).sort(function(x,y){return x-y;}):[],focus:(a.focus||[]).slice(),
-    goals2:goalsOf({goal:a.goal,goals2:a.goals2}).slice(1),bar:a.bar||null};}
+    goals2:goalsOf({goal:a.goal,goals2:a.goals2}).slice(1),bar:kitOf(a)?(a.kit.indexOf("bar")>=0?"yes":"no"):a.gear==="gym"?null:a.bar||null};}
 /* What "Never suggest" holds once the answers are used: the lifts they ticked, and none
    of the ones they unticked. */
 function skipOf(a){return (a.nolift||[]).slice();}
@@ -268,16 +265,16 @@ var STYLES=[["egy","Egyptian home food"],["lev","Levantine (Syrian, Lebanese)"],
 /* Everything "Use this plan" would set, worked out with the draft in place of what
    is saved, then put back. Cached on the answers. */
 var CACHE={k:null,v:null};
-function previewKey(a){return JSON.stringify([a.use,a.add,profileOf(a),a.gear,a.gearx,a.split,foodPrefs(a),skipOf(a),!!FOODDB]);}
+function previewKey(a){return JSON.stringify([a.use,a.add,profileOf(a),a.gear,a.kit,a.bar,a.split,foodPrefs(a),skipOf(a),!!FOODDB]);}
 /* fn run with the draft in place of what is saved, then everything put back. */
 function withDraft(a,fn){
-  var keep={profile:S.profile,gear:S.gear,body:S.body,skip:S.skip};
+  var keep={profile:S.profile,gear:S.gear,kit:S.kit,body:S.body,skip:S.skip};
   try{
     S.profile=Object.assign({},S.profile,profileOf(a));
-    S.gear=gearOf(a);
+    S.gear=gearOf(a);S.kit=kitOf(a)||undefined;
     S.body=[{date:today(),weight:num(a.weight)}];S.skip=skipOf(a);
     return fn();
-  }finally{S.profile=keep.profile;S.gear=keep.gear;S.body=keep.body;S.skip=keep.skip;}}
+  }finally{S.profile=keep.profile;S.gear=keep.gear;if(keep.kit)S.kit=keep.kit;else delete S.kit;S.body=keep.body;S.skip=keep.skip;}}
 /* Which of them this plan needs: the training, the food, or both. */
 function stagesFor(a){return STAGES.map(function(x,i){return i;}).filter(function(i){return STAGES[i][3]==="food"?doesFood(a):doesTrain(a);});}
 /* The work "Use this plan" stands on, one engine call at a time, so the first run's build
@@ -311,9 +308,8 @@ function takeOption(a,id){
   var c=o.change;
   if(c.mins)a.mins=c.mins;
   if(c.days){a.days=c.days;a.wd=[];}
+  if(c.home){a.kit=o.kit.slice();a.gear="custom";a.gx=true;}
   if(c.focus)a.focus=(o.p.focus||[]).slice();
-  if(c.gym){a.gear="gym";a.gearx=null;}
-  if(c.kit){var d=gearDraft(o.gear);a.gear=d.gear;a.gearx=d.gearx;}
   return o;}
 
 function fill(x,o){Object.keys(o).forEach(function(k){x=x.split("{"+k+"}").join(o[k]);});return x;}
@@ -354,7 +350,7 @@ function card(field,val,title,desc,on,lead){
 var PARTOK={};
 function partOk(pid,a){
   if(!EXDB||!Object.keys(EXDB).length)return true;
-  var gear=gearOf(a),k=[pid,(gear||[]).join(","),a.level,(a.limits||[]).join(",")].join("|");
+  var gear=gearOf(a),k=[pid,(gear||[]).join(","),(a.kit||[]).join(","),a.level,(a.limits||[]).join(",")].join("|");
   if(PARTOK[k]!=null)return PARTOK[k];
   var p=profileOf(a);
   return (PARTOK[k]=partCandidates(pid,gear,p,helpersFor(p)).length>0);}
@@ -574,8 +570,7 @@ function body(a){
      +pic("gear","custom",t("Something else"),t("Pick exactly what you have"),a.gear==="custom","kit")+'</div>';}
   else if(s==="gearx"){
     h+=q(t("What do you have?"));
-    var have=a.gear==="custom"?(a.gearx||[]):a.gear==="gym"?KIT:(GEARS[a.gear]||[]);
-    h+='<div class="aschips">'+KIT.map(function(k){return chip("gearx",k,t(k),have.indexOf(k)>=0,true);}).join("")+'</div>';}
+    h+=kitPicker(a.kit||[],a.kq,"as_kq");}
   /* Body weight has two weeks in it: with something to hang from there are chin-ups for the back and
      biceps, without there are not (4.62, engine/plan.js needsBar). */
   else if(s==="bar"){
@@ -983,4 +978,4 @@ function vAssess(){
      +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":(a.only?onlyLast(a):lastStep(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
   return h;}
 
-export {doesFood, doesTrain, stagesFor, liftFind, liftsFilter, takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, KIT, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+export {doesFood, doesTrain, stagesFor, liftFind, liftsFilter, takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, kitOf, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

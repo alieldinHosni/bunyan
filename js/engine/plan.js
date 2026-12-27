@@ -1,6 +1,7 @@
 /* Bunyan — plan
    Split recommendation and plan generation. */
 import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, secondaryOf} from "../data/exercises.js";
+import {meets, needsOf} from "../data/gearart.js";
 import {isActivity} from "../data/activities.js";
 import {place, stepMin} from "./cardio.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
@@ -210,10 +211,13 @@ function avoids(name,limits){
    a no. Where they train with machines or a barbell there is one. */
 var BARRED=/^(Chin-Up|Pullups|V-Bar Pullup|Wide-Grip Rear Pull-Up|Scapular Pull-Up|Dead Hang|Hanging (Knee Raise|Leg Raise|Pike)|Gorilla Chin\/Crunch|Wind Sprints|Inverted Row|Body Tricep Press|Dips - Triceps Version)$/;
 function needsBar(name){return BARRED.test(name);}
-function barless(gear){return !!(gear&&gear.length)&&gear.indexOf("Machine")<0&&gear.indexOf("Barbell")<0;}
+function barless(gear){return !S.kit&&!!(gear&&gear.length)&&gear.indexOf("Machine")<0&&gear.indexOf("Barbell")<0;}
 function usable(name,gear){
-  if(barless(gear)&&(S.profile||{}).bar==="no"&&needsBar(name))return false;
   var v=exRec(name);if(!v)return true;
+  /* Exactly what they have (js/data/gearart.js), when they have chosen it from the list. */
+  if(S.kit&&gear&&gear.length&&!v.mine){var k=needsOf(name,v),own=S.gear||[];
+    if(k!==undefined)return meets(k,S.kit,gear,gear.length===own.length&&gear.every(function(g){return own.indexOf(g)>=0;}));}
+  if(barless(gear)&&(S.profile||{}).bar==="no"&&needsBar(name))return false;
   if(!gear||!gear.length||!v.e||v.e==="Bodyweight"||v.mine&&v.e==="Other")return true;
   return gear.indexOf(v.e)>=0;}
 /* The closest stand-in: same muscle, same movement pattern (js/data/movement.js: a
@@ -230,7 +234,7 @@ function familiar(){
   if(!FAMILIAR){FAMILIAR={};PRESETS().forEach(function(p){p.days.forEach(function(d){d.ex.forEach(function(e){FAMILIAR[e.name]=(FAMILIAR[e.name]||0)+1;});});});}
   return FAMILIAR;}
 function standIn(name,gear,limits,taken){
-  var key=name+"|"+(gear||[]).join(",")+"|"+(limits||[]).join(",")+"|"+((S.profile||{}).bar||"");
+  var key=name+"|"+(gear||[]).join(",")+"|"+(limits||[]).join(",")+"|"+((S.profile||{}).bar||"")+"|"+(S.kit||[]).join(",");
   if(!taken&&SUBS[key]!==undefined)return SUBS[key];
   var m=muscleOf(name),pt=patternOf(name),c=isCompound(name),e0=(exRec(name)||{}).e,mv=moveOf(name),mo=movementOfEx(name),
       fam=familiar(),best=null,bs=-1,tk=taken||{};
@@ -769,7 +773,7 @@ function bringUp(plan,p,gear){
    build.js suit, 4.31). A week with no such note was built the old way. */
 var HOW=2;
 function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {how:HOW,status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds).concat(birthStage(p)?["birth:"+birthStage(p)]:[]).concat(isPreg(p)?["preg:"+(gentle(p)?"wait":pregLate(p)?"late":"early")]:[]),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
-  limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null,bar:p.bar||null};}
+  limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null,bar:p.bar||null,kit:S.kit?S.kit.slice().sort():null};}
 /* gear: the equipment to build for, when not the saved one (engine/solve.js tries others). */
 function generatePlan(id,p0,gear){
   gear=gear===undefined?S.gear:gear;

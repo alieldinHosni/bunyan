@@ -25,6 +25,7 @@
    Nothing here writes to S except applySolution and adaptWeek. */
 import {statusOf} from "../coach/landmarks.js";
 import {t, tm} from "../i18n/dict.js";
+import {BUILDS, kitFrom} from "../data/gearart.js";
 import {isActivity} from "../data/activities.js";
 import {goalOf} from "../data/goals.js";
 import {focusMuscles} from "../data/parts.js";
@@ -64,7 +65,10 @@ function withChange(p,gear,c){
 /* A week the coach built and nobody has rearranged is built again; any other program keeps
    its days and exercises, with sets moved and what is missing added where there is room. */
 function ownWeek(prog){return !!(prog&&(prog.built||prog.from===BUILT||prog.id===BUILT));}
+/* The list of what they have with the everyday things in it (js/data/gearart.js "bags"). */
+function homeKit(p,gear){return (S.kit||kitFrom(gear,p.bar)).concat("bags").filter(function(x,i,a){return a.indexOf(x)===i;});}
 function tryOut(prog,p,gear,c){
+  if(c.home){var k0=S.kit;S.kit=homeKit(p,gear);try{var h=tryOut(prog,p,gear,{});return h&&Object.assign(h,{kit:S.kit});}finally{if(k0)S.kit=k0;else delete S.kit;}}
   var w=withChange(p,gear,c),best=null;
   if(!c.days&&!c.focus&&!c.build){var a=copy(prog);
     try{rebalance(a,w.p,w.gear);best={prog:a,how:"balance",r:measure(a,w.p)};}catch(e){}}
@@ -76,7 +80,7 @@ function tryOut(prog,p,gear,c){
 var KITS=["Band","Dumbbell","Kettlebell","Barbell"],MINS=[45,60,75,90];
 /* What each change asks of the person, least first: nothing, a few minutes, a thing to
    have, a day, somewhere else to train. */
-function cost(c){return (c.focus?1:0)+(c.build?2.5:0)+(c.mins?2+c.more/30:0)+(c.kit?3+KITS.indexOf(c.kit)/10:0)+(c.days?3.5*c.moreD:0)+(c.gym?6:0);}
+function cost(c){return (c.home?0.5:0)+(c.focus?1:0)+(c.build?2.5:0)+(c.mins?2+c.more/30:0)+(c.kit?3+KITS.indexOf(c.kit)/10:0)+(c.days?3.5*c.moreD:0)+(c.gym?6:0);}
 var MEMO={k:null,v:null};
 /* → null when nothing is short, else {low, cause, options:[…]}; an option is {id, change,
    low (what is still short), gain:[{m,a,b}], all}. The first is the recommended one.
@@ -85,7 +89,7 @@ var MEMO={k:null,v:null};
    would give, for the words only. */
 function solve(prog,p,gear){
   if(!prog||!(prog.days||[]).length)return null;
-  var k=JSON.stringify([prog.id,prog.schedule,prog.days.map(function(d){return [d.wd,d.ex.map(function(e){return [e.name,e.sets,e.rest];})];}),p.goal,p.goals2,p.level,p.days,p.mins,p.wd,p.focus,p.limits,p.health,p.conds,p.sleep,p.stress,p.cardio,gear,p.bar,S.skip,S.favs]);
+  var k=JSON.stringify([prog.id,prog.schedule,prog.days.map(function(d){return [d.wd,d.ex.map(function(e){return [e.name,e.sets,e.rest];})];}),p.goal,p.goals2,p.level,p.days,p.mins,p.wd,p.focus,p.limits,p.health,p.conds,p.sleep,p.stress,p.cardio,gear,p.bar,S.kit,S.skip,S.favs]);
   if(MEMO.k===k)return MEMO.v;
   var v=work(prog,p,gear);MEMO={k:k,v:v};return v;}
 function work(prog,p,gear){
@@ -93,8 +97,8 @@ function work(prog,p,gear){
   var has=function(e){return !gear||!gear.length||gear.indexOf(e)>=0;},mins=num(p.mins)||60,days=num(p.days)||3,out=[];
   var add=function(c){var x=tryOut(prog,p,gear,c);
     if(!x||!better(x.r,now))return null;
-    var o={id:[c.build?"new":"",c.focus?"focus":"",c.mins?"m"+c.mins:"",c.days?"d"+c.days:"",c.kit||"",c.gym?"gym":""].filter(Boolean).join("+")||"again",change:c,low:x.r.low,all:!x.r.low.length,r:x.r,cost:cost(c),
-      gain:now.low.map(function(m){return {m:m,a:now.by[m]||0,b:x.r.by[m]||0};}),prog:x.prog,how:x.how,p:x.p,gear:x.gear};
+    var o={id:[c.home?"home":"",c.build?"new":"",c.focus?"focus":"",c.mins?"m"+c.mins:"",c.days?"d"+c.days:"",c.kit||"",c.gym?"gym":""].filter(Boolean).join("+")||"again",change:c,low:x.r.low,all:!x.r.low.length,r:x.r,cost:cost(c),
+      gain:now.low.map(function(m){return {m:m,a:now.by[m]||0,b:x.r.by[m]||0};}),prog:x.prog,how:x.how,p:x.p,gear:x.gear,kit:x.kit};
     out.push(o);return o;};
   /* No more days than the book asks of this much experience (acute-variables). */
   var fr=frequency(levelOf(p)),pw=fr&&fr.per||{},top=pw.max!=null?pw.max:Math.max(num(pw.totalBody),num(pw.split))||6;
@@ -108,6 +112,9 @@ function work(prog,p,gear){
       kitC=KITS.filter(function(e){return !has(e);}).map(function(e){return {kit:e};});
   var again=add({}),focus=ownWeek(prog)?add({focus:now.low.slice()}):null;
   if(again&&focus&&!better(focus.r,again.r))out.splice(out.indexOf(focus),1);
+  /* No weights at all: what is in every home, before anything else is asked
+     (once it is known whether there is a bar: engine/plancheck.js "bar"). */
+  if(p.bar&&gear&&gear.length&&!gear.some(function(g){return /^(Dumbbell|Barbell|Cable|Machine)$/.test(g);})&&(S.kit||[]).indexOf("bags")<0)add({home:1});
   /* A program of their own that what they have cannot fill: a week built for it, beside theirs. */
   if(!ownWeek(prog)&&gear&&gear.length)add({build:1});
   firstOf(timeC);firstOf(dayC);
@@ -123,7 +130,7 @@ function work(prog,p,gear){
   if(!out.length&&kitC.length){kit=firstOf(kitC);out.length=0;
     if(!(kit&&kit.all)&&!(has("Machine")&&has("Barbell")&&has("Cable"))){var g=add({gym:1});out.length=0;if(g&&(!kit||better(g.r,kit.r)))kit=g;}}
   var asks=function(o){return o.change.mins||o.change.days;},free=out.filter(function(o){return !asks(o);});
-  return {low:now.low,now:now,kit:kit,cause:!out.length?(kit?"kit":"none"):free.some(function(o){return o.all;})?"arrange":out.some(asks)?"time":"closer",
+  return {low:now.low,now:now,kit:kit,cause:!out.length?(kit?"kit":"none"):out[0].change.home?"home":free.some(function(o){return o.all;})?"arrange":out.some(asks)?"time":"closer",
     options:out.slice(0,3)};}
 
 /* ---- in words ------------------------------------------------------------------------- */
@@ -135,6 +142,7 @@ function optionSays(o){
   if(c.focus)l.push(t("Same days and time, short muscles first"));
   if(c.mins)l.push(fill(t("{n}-minute sessions"),{n:c.mins}));
   if(c.days)l.push(fill(t("Train {n} days a week"),{n:c.days}));
+  if(c.home)l.push(t("Use two bags or jugs you can fill"));
   if(c.build)l.push(t("A new week for what you have"));
   return l.length?l.join(" + "):t("Rearrange the week you have");}
 function optionGives(o){
@@ -144,19 +152,20 @@ function causeSays(sol,p){
   if(sol.cause==="kit")return t("That is as far as your equipment goes.")+(sol.kit?" "+fill(t("If you ever get {k}, turn it on in My equipment and I'll build it in."),{k:t(sol.kit.change.gym?"a gym":KITSAY[sol.kit.change.kit])}):"");
   if(sol.cause==="time")return fill(t("{d} days of {n} minutes can't hold it all."),{d:num(p.days)||3,n:num(p.mins)||60});
   if(sol.cause==="arrange")return t("Your days and equipment can cover it, arranged differently.");
+  if(sol.cause==="home")return t("Rows and curls need something to hold, not a gym. Two bags with handles or two water jugs do it: a litre of water is a kilo.");
   if(sol.cause==="closer")return t("Arranged differently, your week gets closer.");
   return t("This is as far as your time and equipment go.");}
 
 /* The change made: the answers, and the very week that was counted. */
-function install(prog,how,p,gear){
-  S.profile=p;S.gear=gear;
+function install(prog,how,p,gear,kit){
+  S.profile=p;S.gear=gear;if(kit)S.kit=kit;
   prog.meta=Object.assign({},prog.meta,{setup:setupOf(p,gear)});
   if(how==="build"){addProgram(prog,true);rebase("train",true);S.plannedWeekly=(LEVELS[statusOf(p)]).weekly;}
   else{var cur=split();cur.days=prog.days;cur.meta=prog.meta;rebase("train");}}
 function applySolution(id){
   var sol=solve(split(),S.profile||{},S.gear),o=sol&&(sol.options.filter(function(x){return x.id===id;})[0]||(!id&&sol.options[0]));
   if(!o)return null;
-  targetsFollow(function(){install(copy(o.prog),o.how,copy(o.p),o.gear?o.gear.slice():null);});
+  targetsFollow(function(){install(copy(o.prog),o.how,copy(o.p),o.gear?o.gear.slice():null,o.kit);});
   rebase("food");
   MEMO={k:null,v:null};return o;}
 
@@ -172,6 +181,8 @@ function misfits(prog,p,gear){
 function newKit(was,gear,bar){
   if(!was||!was.gear)return [];
   if(!gear||!gear.length)return ["gym"];
+  /* By the item, where the week was built for a list too: only what a week can be built with. */
+  if(was.kit&&S.kit)return S.kit.filter(function(x){return BUILDS.test(x)&&was.kit.indexOf(x)<0;});
   return gear.filter(function(g){return was.gear.indexOf(g)<0&&g!=="Bodyweight";}).concat(was.bar==="no"&&bar==="yes"?["bar"]:[]);}
 /* The week put away when the equipment went (adaptWeek), when all of it can be done again. */
 function weekBack(prog,p){
@@ -221,7 +232,7 @@ function patchy(prog,r){var all=prog.days.reduce(function(a,d){return a+d.ex.fil
 /* The same, asked before anything is changed: does it call for a week of its own? */
 var BIG={k:null,v:false};
 function bigSwap(prog,ch){
-  var k=JSON.stringify([prog.id,prog.days.map(function(d){return d.ex.map(function(e){return e.name;});}),ch.out,S.gear,(S.profile||{}).bar]);
+  var k=JSON.stringify([prog.id,prog.days.map(function(d){return d.ex.map(function(e){return e.name;});}),ch.out,S.gear,S.kit,(S.profile||{}).bar]);
   if(BIG.k!==k){var c=copy(prog);BIG={k:k,v:patchy(prog,swapIn(c,S.profile||{},ch.out))};}
   return BIG.v;}
 /* The week for how things are now. Only exercises that no longer fit: each swapped for its

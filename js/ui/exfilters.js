@@ -13,7 +13,8 @@ import {t, tm} from "../i18n/dict.js";
 import {EQUIP, HEART, LIB_KINDS, MUSCLES} from "../data/exercises.js";
 import {bodyView} from "../data/bodymap.js";
 import {tabler} from "../data/tabler.js";
-import {gearArt} from "../data/gearart.js";
+import {gearArt, itemArt, ITEMS, KITGROUPS} from "../data/gearart.js";
+import {glyph} from "./glyphs.js";
 import {muscleStatus} from "../engine/recovery.js";
 import {S, split} from "../state.js";
 import {esc, today} from "../util.js";
@@ -85,3 +86,29 @@ function muscleRoleRail(){
     value:V.exrole,attr:"exrole",label:t("Muscle role"),soft:true,cls:"exrole"});
 }
 export {exBar, kindRail, muscleFig, muscleRail, muscleRoleRail, readyMap, MFRAME};
+
+/* ---- the equipment library, to choose from (4.63; js/data/gearart.js) ----
+   One list for My equipment and for the assessment: a search field, then the items by group, each a
+   tile with its drawing. A tap turns it on or off where it is, so nothing moves under the finger.
+   Searching shows what matches, by its name or by what else people call it, in English or Arabic. */
+function kitNorm(x){return String(x||"").toLowerCase().replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/-/g," ").replace(/\s+/g," ").trim();}
+/* Every word typed is in its name or its other names. */
+function kitFind(q){
+  var ws=kitNorm(q).split(" ").filter(Boolean).map(function(w){return w.length>3?w.replace(/s$/,""):w;});
+  return ITEMS.filter(function(x){var h=kitNorm([x[1],t(x[1]),x[4],x[2]].join(" "));return ws.every(function(w){return h.indexOf(w)>=0;});});}
+function kitTile(x,have){
+  var on=have.indexOf(x[0])>=0;
+  return '<button class="extray-t kit-t'+(on?" a":"")+'" data-k="kit:'+x[0]+'" data-kit="'+x[0]+'" aria-pressed="'+on+'">'+itemArt(x[0])+'<span>'+esc(t(x[1]))+'</span>'
+   +(on?'<i class="kit-on" aria-hidden="true">'+glyph("check")+'</i>':'')+'</button>';}
+function kitField(q,id){
+  return '<div class="libq kit-q"><span class="ico ico-search" aria-hidden="true"></span><input id="'+id+'" type="search" value="'+esc(q||"")+'" placeholder="'+esc(t("Search equipment"))+'" aria-label="'+esc(t("Search equipment"))+'" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search"></div>';}
+function kitList(have,q){
+  if(kitNorm(q)){var f=kitFind(q);
+    return f.length?'<div class="extray">'+f.map(function(x){return kitTile(x,have);}).join("")+'</div>'
+      :'<p class="tiny">'+esc(t("Nothing by that name. Try another word, or the closest thing to it."))+'</p>';}
+  return KITGROUPS.map(function(g){return '<h3 class="kit-g">'+esc(t(g))+'</h3><div class="extray">'+ITEMS.filter(function(x){return x[2]===g;}).map(function(x){return kitTile(x,have);}).join("")+'</div>';}).join("");}
+/* have: the ids chosen; q: what is typed in the field, whose id is given. */
+function kitPicker(have,q,id){return kitField(q,id)+'<div class="kit-l" data-k="kitl">'+kitList(have,q)+'</div>';}
+/* Typed: only the list is drawn again (CLAUDE.md, no whole screen for a small change). */
+function kitFilter(root,have,q){var l=root&&root.querySelector(".kit-l");if(l)l.innerHTML=kitList(have,q);}
+export {kitField, kitFilter, kitFind, kitList, kitPicker};

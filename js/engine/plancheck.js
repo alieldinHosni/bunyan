@@ -18,6 +18,7 @@ import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {eatGoalOf, noCut, goalOf, goalsOf, proteinOf} from "../data/goals.js";
+import {BUILDS, kitName} from "../data/gearart.js";
 import {gentle} from "./conditions.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots} from "./meals.js";
@@ -208,7 +209,7 @@ function checkPlansAll(){
     /* Where only equipment would add more there is nothing to decide, and nothing is said here:
        the program's own page has the line (ui/planfig.js; owner, 27 Dec, solve.js). */
     if(sol&&sol.options.length)
-      out.push({id:"vol-fit",area:"train",sev:2,title:t({time:"Your week is too short for it all",arrange:"Your week can do more",closer:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
+      out.push({id:"vol-fit",area:"train",sev:2,home:sol.cause==="home",title:sol.cause==="home"?fill(t("You can train your {m} at home"),{m:sol.options[0].gain.filter(function(g){return g.b>g.a;}).slice(0,2).map(function(g){return tm(g.m).trim();}).join(t(" and "))}):t({time:"Your week is too short for it all",arrange:"Your week can do more",closer:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
         why:causeSays(sol,p)+" "+fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
         options:sol.options,
         fix:{label:optionSays(sol.options[0]),act:"solve",opt:sol.options[0].id},sig:tight.concat(sol.options.map(function(o){return o.id;}))});
@@ -301,8 +302,8 @@ function checkPlansAll(){
       fix:{label:t("Bring my week back"),act:"adapt"},sig:["back0",S.gear]});
   else if(sc&&sc.what[0]==="kit")
     out.push({id:"setup",area:"train",sev:2,title:t("You have more to train with"),
-      why:t("Your week was built without it. Building it again uses it; everything you logged stays."),
-      fix:{label:t("Build it in"),act:"adapt"},sig:["kit",S.gear,p.bar]});
+      why:(S.kit&&prog.meta.setup.kit?S.kit.filter(function(x){return BUILDS.test(x)&&prog.meta.setup.kit.indexOf(x)<0;}).slice(0,3).map(function(x){return t(kitName(x));}).join(S.prefs.lang==="ar"?"، ":", ")+". ":"")+t("Your week was built without it. Building it again uses it; everything you logged stays."),
+      fix:{label:t("Build it in"),act:"adapt"},sig:["kit",S.gear,p.bar,S.kit]});
   else if(sc&&sc.what[0]==="method")
     out.push({id:"setup",area:"train",sev:2,title:t("Your week can fit you better"),
       why:t("The coach now chooses each exercise for your goal, experience, age and equipment, and pairs lifts when time is short. Building it again replaces this week's exercises; everything you logged stays."),

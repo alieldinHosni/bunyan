@@ -33,7 +33,7 @@ import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast as sayToast, V} from "../view.js";
 import {VERSION} from "../../version.js";
-import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, KIT, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
+import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, kitOf, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
 import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
 import {rebase, traced, untrace} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
@@ -87,7 +87,7 @@ function lastAsked(){var c=S.chat||[];return c[c.length-1]||null;}
    plan, all at once and all with one Undo. */
 function useAssessment(){
   var A=V.asd;if(!A)return;
-  var keys=["profile","prefs","gear","skip","goals","programs","activeProgram","progSince","onboarded","plannedWeekly","body","mealSlots","block"];
+  var keys=["profile","prefs","gear","skip","goals","programs","activeProgram","progSince","onboarded","plannedWeekly","body","mealSlots","block","kit"];
   var before=JSON.parse(JSON.stringify(keys.reduce(function(o,k){o[k]=S[k];return o;},{})));
   /* Only the side the answers were for is set (3.92): training only leaves the food targets
      and the meals as they were, food only the program; turning a side on later touches that
@@ -104,7 +104,7 @@ function useAssessment(){
      while (js/coach/monthly.js REASSESS_DAYS). */
   S.profile.assessedAt=today();
   if(fo){S.prefs.meals=num(A.meals);S.prefs.diet=A.diet;S.prefs.avoid=A.avoid.slice();S.prefs.powder=!!A.powder;S.prefs.fstyle=A.style;S.prefs.likes=(A.likes||[]).slice();}
-  if(tr){S.gear=gearOf(A);S.skip=skipOf(A);}
+  if(tr){S.gear=gearOf(A);var kk=kitOf(A);if(kk)S.kit=kk;else delete S.kit;S.skip=skipOf(A);}
   if(!A.add){var bt=S.body.filter(function(b){return b.date===today();})[0];
     if(bt)bt.weight=S.profile.weight;else S.body.push({date:today(),weight:S.profile.weight});}
   /* The assessment asks for a weight (youOk), so there are targets; if not, none are set. */
@@ -259,7 +259,7 @@ function pcFix(id,opt){
     var base0=JSON.parse(JSON.stringify(S.coachBase||null));rebase("train");saveDB();render();
     toast(t("{n} exercises added to {d}.").replace("{n}",g0.plan.length).replace("{d}",planName(fd.name)),function(){fd.ex=[];if(base0)S.coachBase=base0;saveDB();render();});return;}
   if(act==="solve"||act==="adapt"||act==="levelup"||act==="bar"){
-    var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss","block"],
+    var K=["profile","gear","programs","activeProgram","progSince","goals","coachBase","plannedWeekly","pcDismiss","block","kit"],
       was=JSON.parse(JSON.stringify(K.reduce(function(o,k){o[k]=S[k]===undefined?null:S[k];return o;},{})));
     if(act==="levelup"){noteSetup();S.profile.level=f.fix.level;}
     /* The answer, and with it whatever the week needs for it, in the one tap. */
@@ -436,7 +436,7 @@ function register(){
     /* A different goal, level, week or kit can change which splits are on offer. */
     if(/^(goal|level|days|gear)$/.test(af))V.asd.split=null;
     /* "Something else": what you have is picked on the next screen, from nothing. */
-    if(af==="gear"){V.asd.gx=av==="custom";V.asd.gearx=av==="custom"?(V.asd.gearx||[]):null;}
+    if(af==="gear"){V.asd.gx=av==="custom";V.asd.kit=av==="custom"?(V.asd.kit||[]):null;V.asd.kq="";}
     /* The main goal is not also one of the others. */
     if(af==="goal"&&V.asd.goals2)V.asd.goals2=V.asd.goals2.filter(function(k){return k!==av;});
     render();
@@ -475,13 +475,6 @@ function register(){
       if(mi<0&&focusMuscles(ml).indexOf(mu)<0&&focusMuscles(ml).length>=FOCUS_MAX){toast(t("Up to three muscles. Take one off first."));return;}
       if(mi<0)for(var fi=ml.length-1;fi>=0;fi--){var fx=ml[fi];if(v===mu?fx.indexOf(mu+".")===0:fx===mu)ml.splice(fi,1);}
       mi=ml.indexOf(v);}
-    /* Equipment chips: from a preset, the list starts as that preset's; empty is
-       bodyweight only. */
-    if(f==="gearx"){var A2=V.asd,cur=A2.gear==="custom"?(A2.gearx||[]).slice():A2.gear==="gym"?KIT.slice():A2.gear==="home"?["Dumbbell","Band","Kettlebell"]:[];
-      var ci=cur.indexOf(v);if(ci>=0)cur.splice(ci,1);else cur.push(v);
-      if(cur.length){A2.gear="custom";A2.gearx=KIT.filter(function(x){return cur.indexOf(x)>=0;});}else{A2.gear="bw";A2.gearx=null;}
-      if(A2.gear==="custom"&&A2.gearx.length===KIT.length){A2.gear="gym";A2.gearx=null;}
-      A2.split=null;render();return;}
     if(f==="goals2"&&mi<0&&ml.length>=EXTRA_MAX){toast(t("Up to two more goals. Take one off first."));return;}
     if(mi>=0)ml.splice(mi,1);else ml.push(v);
     /* One of the three at a time: expecting, further on, or already had the baby. */
@@ -505,7 +498,7 @@ function register(){
     if(bad){a.err=bad;a.bad=[cur==="sex"?"age":cur];render();return;}
     a.err="";a.bad=[];
     /* "Something else" with nothing picked is bodyweight only. */
-    if(cur==="gearx"&&a.gear==="custom"&&!(a.gearx||[]).length){a.gear="bw";a.gearx=null;a.gx=false;}
+    if(cur==="gearx"&&a.gear==="custom"&&!(a.kit||[]).length){a.gear="bw";a.kit=null;a.bar="no";a.gx=false;}
     /* One question on its own (a coach card's button, setupstep): its screens, then the plan. */
     a.step=a.only&&onlyLast(a)?STEPS.indexOf("result"):nextStep(a,1);
     if(STEPS[a.step]==="result"&&!S.onboarded&&!a.done){firstBuild(a);return;}

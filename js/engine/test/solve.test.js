@@ -3,7 +3,8 @@
    card is never left asking with nothing behind it. */
 import {applySolution, causeSays, measure, setupChange, adaptWeek, solve, misfits, optionSays} from "../solve.js";
 import {checkPlansAll} from "../plancheck.js";
-import {buildPlan, needsBar} from "../plan.js";
+import {kindsOf} from "../../data/gearart.js";
+import {buildPlan, needsBar, usable} from "../plan.js";
 import {exRec} from "../../data/exercises.js";
 import {rebase} from "../drift.js";
 import {S, saveDB, setS, split} from "../../state.js";
@@ -18,7 +19,7 @@ function vol(){return checkPlansAll().filter(function(f){return f.id==="vol-fit"
 
 export function run(T){
   var t={ok:function(label,c,more){T.ok(!!c,label+(c||!more?"":": "+more));}};
-  var n=0,offered=0,broken=[],stuck=[],hollow=[],mis=[];
+  var n=0,offered=0,broken=[],stuck=[],hollow=[],mis=[],shop=[];
   ["lose","gain","strength","fit"].forEach(function(goal){["new","some","experienced","advanced"].forEach(function(level){
     Object.keys(GEAR).forEach(function(g){[2,3,4,5].forEach(function(days){[30,45,60,90].forEach(function(mins){
       var o={p:{goal:goal,level:level,days:days,mins:mins},gear:GEAR[g]},who=[goal,level,g,days,mins].join(" ");
@@ -27,6 +28,7 @@ export function run(T){
       var f=vol();if(!f)return;
       if(!f.options.length||f.fix.opt!==f.options[0].id)hollow.push(who);
       f.options.forEach(function(op,i){
+        if(op.change.kit||op.change.gym)shop.push(who);
         offered++;
         if(i)person(o);
         var want=op.r.by,did=applySolution(op.id);
@@ -34,6 +36,7 @@ export function run(T){
         if(op.all&&vol())stuck.push(who+": "+op.id);
         if(setupChange())stuck.push(who+": setup "+op.id);});});});});});});
   t.ok("over "+n+" people a new week never holds what they cannot do",!mis.length,mis.slice(0,4).join("; "));
+  t.ok("equipment is never what is offered",!shop.length,shop.slice(0,4).join("; "));
   t.ok("a card always has a fix that was tried",!hollow.length,hollow.slice(0,4).join("; "));
   t.ok("each of "+offered+" fixes gives exactly the sets it promised",offered>100&&!broken.length,broken.slice(0,4).join("; "));
   t.ok("a fix that covers every muscle ends the card",!stuck.length,stuck.slice(0,4).join("; "));
@@ -42,8 +45,10 @@ export function run(T){
   person({p:{level:"some",days:4,mins:60},gear:["Bodyweight"]});
   t.ok("body weight, four days of an hour: the week covers every muscle by itself",!measure(split(),S.profile).low.length,JSON.stringify(measure(split(),S.profile)));
   person({p:{level:"some",days:4,mins:60},gear:["Bodyweight","Band"]});
-  var s=solve(split(),S.profile,S.gear);
-  t.ok("where only equipment helps, nothing is offered and there is no card: the page has a line (owner, 27 Dec)",s&&s.cause==="kit"&&!s.options.length&&s.kit&&!vol()&&/turn it on in My equipment/.test(causeSays(s,S.profile)),s&&JSON.stringify([s.cause,s.options.map(optionSays)]));
+  S.profile.bar="yes";buildPlan();
+  var hm=vol();t.ok("no weights: what is in the house comes first, not a shop (owner, 27 Dec)",hm&&hm.options[0].change.home&&hm.options[0].gain.some(function(g){return g.b>g.a;}),hm&&hm.title);
+  t.ok("where only equipment would add more, one line says so and where to turn it on",/turn it on in My equipment/.test(causeSays({cause:"kit",kit:{change:{kit:"Dumbbell"}}},S.profile)));
+  delete S.kit;
   /* The owner's case, 27 Dec: no equipment, a gym week behind them. */
   [["some",5],["experienced",4],["new",3]].forEach(function(c0){
     person({p:{goal:"gain",level:c0[0],days:c0[1]},gear:null});var gym=JSON.stringify(split().days.map(function(d){return d.ex.map(function(e){return e.name;});}));
@@ -56,6 +61,16 @@ export function run(T){
     adaptWeek();t.ok(c0+": and used",split().days.some(function(d){return d.ex.some(function(e){return needsBar(e.name);});})&&!setupChange());
     S.gear=null;c1=setupChange();t.ok(c0+": the gym again: the week from before is offered",c1&&c1.what[0]==="back0",JSON.stringify(c1));
     var bk=adaptWeek();t.ok(c0+": and comes back as it was",bk&&bk.back&&JSON.stringify(split().days.map(function(d){return d.ex.map(function(e){return e.name;});}))===gym&&!setupChange(),JSON.stringify(setupChange()));});
+  /* No bar either: rows and curls with two bags, the back and biceps trained again. */
+  person({p:{goal:"gain",days:4,level:"some"},gear:["Bodyweight"]});S.profile.bar="no";buildPlan();
+  var b0=measure(split(),S.profile).by,op=vol();applySolution("home");var b1=measure(split(),S.profile).by;
+  t.ok("no kit, no bar: two bags or jugs train the back and the biceps",op&&op.fix.opt==="home"&&b1.Back>=b0.Back+3&&b1.Biceps>=b0.Biceps+4&&S.kit.join()==="bags"&&S.gear.join()==="Bodyweight",JSON.stringify([op&&op.fix.opt,b0,b1]));
+  t.ok("done with what is there, and the card is not back for it",!misfits(split(),S.profile,S.gear).length&&!setupChange()&&!(vol()&&vol().fix.opt==="home"),JSON.stringify(setupChange()));
+  /* The library: exact items. */
+  S.kit=["db"];S.gear=kindsOf(S.kit);
+  t.ok("dumbbells and no bench: no bench press, a floor press yes",!usable("Dumbbell Bench Press",S.gear)&&usable("Dumbbell Floor Press",S.gear)&&!usable("Chin-Up",S.gear));
+  S.kit=["db","inc","bar"];t.ok("an adjustable bench lies flat too",usable("Dumbbell Bench Press",S.gear)&&usable("Incline Dumbbell Press",S.gear)&&usable("Chin-Up",S.gear)&&!usable("Leg Press",S.gear));
+  delete S.kit;
   person({p:{goal:"gain",days:4},gear:["Bodyweight"]});S.profile.bar="no";S.gear=["Bodyweight","Dumbbell"];
   t.ok("dumbbells bought: the coach offers to build them in",checkPlansAll().some(function(f){return f.id==="setup"&&f.fix.act==="adapt";})&&adaptWeek().built&&split().days.some(function(d){return d.ex.some(function(e){return (exRec(e.name)||{}).e==="Dumbbell";});}));
   person({p:{goal:"gain",days:4,wd:[1,2,4,5]},gear:["Bodyweight"]});S.profile.bar="yes";
