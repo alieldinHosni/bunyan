@@ -15,6 +15,7 @@
    program has, a food is one the database (or My Foods) has; when none is close, the
    answer says so and points to where it can be found. The change itself is run by
    js/ui/handlers/actions.js, the same way the screens' own buttons run it. */
+import {busyHere} from "./sheets.js";
 import {actKcal, actRate, isActivity} from "../data/activities.js";
 import {exRec, difficultyOf, exSteps, EXDB, isCompound as isCompoundName, isFav, LIB, movementOfEx, muscleOf as muscleOfName, MUSCLES, patternOf, pickable} from "../data/exercises.js";
 import {planOn} from "../engine/dayplan.js";
@@ -774,21 +775,14 @@ function planPlates(c){
   return say(fill(t("For {w} on a {b} bar: {list} {u} on each side."),{w:fmtW(kg),b:fmtW(bar),list:list||"0",u:u})
     +(pp.left>0?" "+fill(t("{l} {u} a side can't be made with standard plates."),{l:pp.left,u:u}):""));}
 
-/* ---- the machine is taken: the same muscles, another way, for today -------------------
-   The picker's own like-for-like ranking (same muscle, same movement), with other
-   equipment first, what the person has and nothing near a sore spot; never one already
-   in today's workout. */
+/* ---- the machine is taken: the same three the workout's own Busy? offers (sheets.js busyHere). ---- */
 function planBusy(){
   var a=S.active;
   if(!a)return say(t("That's for a workout in progress. Start it and tell me when a machine is taken."));
   var i=a.idx||0,e=a.entries[i];
   if(!e||isActivity(e.name))return say(t("Nothing to swap on this one."));
-  if(e.sets.length)return say(fill(t("You've logged sets on {ex}, so it stays. Tell me when you're on the next one."),{ex:exName(e.name)}));
-  var p=S.profile||{},mus=muscleOfName(e.name),mv=movementOfEx(e.name),te=(exRec(e.name)||{}).e,inToday={};
-  a.entries.forEach(function(x){inToday[x.name]=1;});
-  var alts=LIB.filter(function(l){var n=l[0];return l[1]===mus&&!inToday[n]&&pickable(n)&&!isActivity(n)&&usable(n,S.gear)&&!avoids(n,limitsOf(p));})
-    .map(function(l){var s=(movementOfEx(l[0])===mv?3:0)+(l[2]!==te?2:0)+(isCompoundName(l[0])===isCompoundName(e.name)?1:0)+(isFav(l[0])?1:0);return {n:l[0],s:s,eq:l[2]};})
-    .sort(function(x,y){return y.s-x.s||x.n.length-y.n.length;}).slice(0,4);
+  if(e.sets.length)return say(fill(t("You've logged sets on {ex}. Tap Busy? on its page: your sets are kept, and another exercise takes the rest."),{ex:exName(e.name)}));
+  var mus=muscleOfName(e.name),alts=busyHere(e).map(function(x){return {n:x.name,eq:x.e};});
   if(!alts.length)return say(fill(t("Nothing else in the library trains {m} with what you have. Wait it out, or skip {ex} today."),{m:t(mus).toLowerCase(),ex:exName(e.name)}));
   return pick("exercise",fill(t("{ex} taken? These work the same muscles another way. Tap one to swap it in for today:"),{ex:exName(e.name)}),
     alts.map(function(x){return exOpt(x.n,t(x.eq||""));}),"exercise.swapToday",{i:i,from:e.name},"name",false);}
@@ -963,7 +957,7 @@ function holdActs(){return [{l:t("Targets"),a:{"data-csec":"food","data-cfsub":"
 /* A planned meal's item swapped for one of the foods offered (js/ui/views/chat.js
    aSwap): a pick, then a confirmation, then the plan changes, with Undo. */
 function swapPick(meal,idx,it,name,opts){
-  return pick("food",fill(t("Instead of {f} in {m}, the same calories with protein, carbs and fat close to it. Tap one to put it in your plan:"),
+  return pick("food",fill(t("Instead of {f} in {m}, the same calories with protein, carbs and fat close to it. Tap one to have it today:"),
     {f:name+(it.grams?" "+Math.round(it.grams)+tu(" g")+"":""),m:mealName(meal)}),opts,"meal.swap",{meal:meal,idx:idx,from:it.fid||"",name:name},"pick",false);}
 function swapNext(p){
   var pr=String(p.pick||"").split("|"),f=foodById(pr[0]),g=+pr[1];
@@ -971,8 +965,8 @@ function swapNext(p){
   var lbl=foodShown(f)+" "+g+tu(" g")+"";
   return confirm("meal.swap",{meal:p.meal,idx:p.idx,from:p.from,fid:f.id,g:g},{
     lead:fill(t("Swap {a} for {b} in {m}?"),{a:p.name,b:lbl,m:mealName(p.meal)}),item:lbl,
-    detail:t("Only the plan changes; anything you've logged stays as it is."),cta:t("Swap it"),
-    done:fill(t("{b} is in {m} now."),{b:lbl,m:mealName(p.meal)}),undone:fill(t("Undone. {m} is as it was."),{m:mealName(p.meal)})});}
+    detail:t("Today only: your plan stays as it is."),cta:t("Swap it"),
+    done:fill(t("{b} is in {m} today."),{b:lbl,m:mealName(p.meal)}),undone:fill(t("Undone. {m} is as it was."),{m:mealName(p.meal)})});}
 /* A choice made from a pick: the same request, with that piece filled in. */
 function proceed(ag,v){
   var p=Object.assign({},ag.p);p[ag.slot]=v;

@@ -606,4 +606,80 @@ function similarFoods(it,pref,n){
     res.push({food:out[i].food,grams:out[i].grams,item:itemOf({f:out[i].food,g:out[i].grams})});}
   return res;}
 
-export {AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+/* ---- instead of a planned food, today (4.78) -----------------------------------------------
+   owner: "an alternative within the same nutrition facts that fit my plan ... almost the same calories,
+   protein, fats, and all the macros". Three questions, in this order:
+   1. What is eaten in its place? The plates above answer it: foods of the same slot stand in for each
+      other at a table (bread for bread, areesh for cottage cheese). Then what the person likes, eats
+      or has made, and last the plates' other foods of the same role.
+   2. May they have it? Diet and what they leave out (allowed), nothing uncertain, nothing raw, a
+      powder or a condiment, nothing already in the meal.
+   3. Is it the same food to the plan? Sized to the same energy in a serving someone would eat, and
+      kept only inside these bands: energy 40 kcal or 10%, protein 5 g or 15%, carbs 8 g or 20%,
+      fat 4 g or 20%, and not much less fibre. The bands are ours, about what a kitchen scale misses.
+   Where no one food fits, two that do it together. Where even that fails, the closest, marked near:
+   what it is short of is said (views/food.js), never hidden.
+   it: {fid,kcal,p,c,f,fib,grams}. o: {pref, liked:{id:1}, eaten:{id:1}, mine:[foods], not:{id:1}, n}.
+   Returns [{items:[item…], near:bool, d:{kcal,p,c,f}}], the best first. */
+var RAWISH=/raw|powder|dry\b|dried|flour|starch|uncooked/i,NEVERFOR=/^(Condiments|Supplements|Sweets)$/;
+function peersOf(fid){
+  var out={},hit=false;
+  Object.keys(PLATES).forEach(function(k){PLATES[k].forEach(function(p){p.s.forEach(function(sl){
+    if(sl.ids.indexOf(fid)<0)return;hit=true;
+    sl.ids.forEach(function(id){if(id!==fid)out[id]=Math.max(out[id]||0,sl.max||sl.g||0);});});});});
+  return hit?out:null;}
+function sizedTo(f,k0,most){
+  var per=f.per||100,g=k0/(f.kcal/per),u=(f.s||[]).filter(function(x){return x[1]>0&&!/^\d/.test(x[0]);})[0],hk;
+  if(u){hk=g/u[1];hk=hk>2.75?Math.round(hk):Math.max(0.5,Math.round(hk*2)/2);}
+  if(u&&Math.abs(hk*u[1]-g)<=g*.15&&/×/.test(labelOf(f,hk*u[1])))g=hk*u[1];
+  else g=g<30?Math.round(g):Math.round(g/5)*5;
+  return g>=5&&g<=(u?Math.max(most||0,u[1]*4):Math.max(most||0,150))&&g<=500?g:0;}
+/* The food itself, whatever was done to it: one egg dish is enough among three. */
+function kindOf(f){return EGG.test(f.id)?"egg":/^bread|baladi|pita|toast|aish|fino/.test(f.id)?"bread:"+f.id:String(f.n||"").toLowerCase().split(/[\s,(]/)[0];}
+function band(k0,x){return {kcal:Math.max(40,k0*.1),p:Math.max(5,(+x.p||0)*.15),c:Math.max(8,(+x.c||0)*.2),f:Math.max(4,(+x.f||0)*.2)};}
+function insteadOf(it,o){
+  o=o||{};
+  var pref=o.pref||{},n=o.n||3,k0=+it.kcal||0;if(!(k0>0))return [];
+  var pool=(o.mine||[]).concat(FOODDB||[]),by={},f0;pool.forEach(function(f){if(!by[f.id])by[f.id]=f;});f0=by[it.fid];
+  var peers=f0&&peersOf(it.fid),liked=o.liked||{},eaten=o.eaten||{},not=o.not||{},role0=f0&&roleOf(f0),at0=f0&&eatenAs(f0),veg=f0&&f0.cat==="Vegetables"&&f0.kcal<60,B=band(k0,it),near={},seen={};
+  var ok=function(f){return f&&f.id!==it.fid&&!not[f.id]&&f.kcal>0&&allowed(f,pref)&&!unsure(f,pref)&&!COOKING.test(f.id)&&!RAWISH.test(f.n)&&!(NEVERFOR.test(f.cat||"")&&!(f0&&f0.cat===f.cat));};
+  var ids={},put=function(id,w){if(ids[id]==null||ids[id]>w)ids[id]=w;};
+  if(peers)Object.keys(peers).forEach(function(id){put(id,0);});
+  (o.mine||[]).forEach(function(f){put(f.id,.4);});
+  Object.keys(liked).concat(Object.keys(eaten)).forEach(function(id){put(id,.4);});
+  plateFoods().forEach(function(x){put(x.id,.6);});
+  var err=function(x){var e=function(k,b){return Math.abs((+x[k]||0)-(+it[k]||0))/b;};return {k:Math.abs(x.kcal-k0)/B.kcal,p:e("p",B.p),c:e("c",B.c),f:e("f",B.f)};};
+  var fits=function(e,m){return e.k<=m&&e.p<=m&&e.c<=m&&e.f<=m;};
+  var fibOk=function(x){var a=+it.fib||0,b=+x.fib||0;return a-b<=Math.max(3,a*.4);};
+  var all=[];
+  Object.keys(ids).forEach(function(id){
+    var f=by[id];if(!ok(f))return;
+    /* A vegetable's place is a vegetable's, at the same weight; nobody is fed 18 kcal of bread. */
+    var isV=f.cat==="Vegetables"&&f.kcal<60;if(veg?!isV:isV&&k0>=50)return;
+    /* Not a peer: the same part of a meal, eaten at the same time of day. */
+    var far=ids[id]>0;if(far&&!veg&&(roleOf(f)!==role0||f0&&eatenAs(f)!==at0&&!(liked[id]||eaten[id])))return;
+    var g=veg?Math.round((+it.grams||100)/5)*5:sizedTo(f,k0,peers&&peers[id]);if(!g)return;
+    var x=itemOf({f:f,g:g}),e=err(x);
+    if(veg?Math.abs(x.kcal-k0)>30:!fits(e,2))return;
+    var good=veg||fits(e,1)&&fibOk(x);
+    all.push({items:[x],near:!good,s:(veg?0:e.k+1.5*e.p+e.c+e.f)+ids[id]*2+(good?0:4)-(liked[id]?.4:0)-(eaten[id]?.3:0),w:kindOf(f)});});
+  all.sort(function(a,b){return a.s-b.s;});
+  var out=[],take=function(x){if(out.length>=n||seen[x.w])return;seen[x.w]=1;out.push(x);};
+  all.filter(function(x){return !x.near;}).forEach(take);
+  /* Two together: a protein food of its slot, and bread, rice, fruit, oil or nuts for the rest. */
+  if(out.length<Math.min(3,n)&&f0&&!veg&&k0>=120&&(+it.p||0)>=8){
+    var pairs=[],A=Object.keys(ids).filter(function(id){return ids[id]<=.6&&ok(by[id])&&roleOf(by[id])==="P"&&(eatenAs(by[id])===at0||ids[id]===0);}),
+      C=["baladi_bran","rice_egyptian","potato","banana","bread_wholegrain","olive_oil","almonds"].filter(function(id){return ok(by[id])&&(at0!=="Breakfast"||!/rice|potato/.test(id));});
+    A.forEach(function(a){C.forEach(function(c){
+      var fa=by[a],fb=by[c],pa=fa.p/(fa.per||100),ka=fa.kcal/(fa.per||100),pb=fb.p/(fb.per||100),kb=fb.kcal/(fb.per||100),det=pa*kb-pb*ka;if(!det)return;
+      var ga=(it.p*kb-pb*k0)/det,gb=(pa*k0-ka*it.p)/det;if(ga<20||ga>250||gb<5||gb>200)return;
+      ga=Math.round(ga/5)*5;gb=/oil/.test(c)?Math.min(15,Math.round(gb/5)*5||5):Math.round(gb/5)*5;
+      var x=itemOf({f:fa,g:ga}),y=itemOf({f:fb,g:gb}),z={kcal:x.kcal+y.kcal,p:x.p+y.p,c:x.c+y.c,f:x.f+y.f,fib:(+x.fib||0)+(+y.fib||0)},e=err(z);
+      if(fits(e,1)&&fibOk(z))pairs.push({items:[x,y],near:false,s:e.k+1.5*e.p+e.c+e.f+(ids[a]*2)-(liked[a]?.4:0),w:kindOf(fa)});});});
+    pairs.sort(function(a,b){return a.s-b.s;}).forEach(take);}
+  /* The same kind again, before the ones that only come near. */
+  all.filter(function(x){return !x.near&&out.indexOf(x)<0;}).forEach(function(x){if(out.length<n)out.push(x);});
+  all.filter(function(x){return x.near;}).forEach(take);
+  return out.map(function(x){var z={kcal:-k0,p:-(+it.p||0),c:-(+it.c||0),f:-(+it.f||0)};x.items.forEach(function(y){Object.keys(z).forEach(function(k){z[k]+=+y[k]||0;});});return {items:x.items,near:x.near,d:z};});}
+
+export {insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};

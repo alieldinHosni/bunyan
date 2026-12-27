@@ -14,7 +14,7 @@ import {exThumb} from "../data/exercises.js";
 import {foodPhoto} from "../data/foodicons.js";
 import {isActivity} from "../data/activities.js";
 import {addDaysISO, planOn} from "../engine/dayplan.js";
-import {mealName, mealSlots, nextMeal, planOf} from "../engine/meals.js";
+import {mealName, mealSlots, nextMeal, planFor} from "../engine/meals.js";
 import {eatenToday} from "../engine/formulas.js";
 import {weekDates} from "../engine/schedule.js";
 import {ASK} from "./ask.js";
@@ -32,7 +32,7 @@ function day(iso){
 /* A picture of the meal that comes next, as planned; else of the last food logged. */
 function mealPic(){
   var ids=[nextMeal(today())].concat(mealSlots().map(function(s){return s.id;})),i,k,f;
-  for(i=0;i<ids.length;i++){var pl=planOf(ids[i]);for(k=0;k<pl.length;k++){f=foodPhoto(pl[k]);if(f)return f;}}
+  for(i=0;i<ids.length;i++){var pl=planFor(ids[i],today());for(k=0;k<pl.length;k++){f=foodPhoto(pl[k]);if(f)return f;}}
   var ds=Object.keys(S.days||{}).sort().reverse().slice(0,7);
   for(i=0;i<ds.length;i++){var ms=(S.days[ds[i]]||{}).meals||{},ks=Object.keys(ms);
     for(k=0;k<ks.length;k++){var it=((ms[ks[k]]||{}).items||[]).map(function(x){return foodPhoto(x);}).filter(Boolean)[0];if(it)return it;}}

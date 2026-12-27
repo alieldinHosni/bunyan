@@ -1,13 +1,13 @@
 /* Bunyan — the coach's answers: foods: the rest of today, swaps, what is in one (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
 import {shownLabel} from "./kitfood.js";
-import {allowed} from "../../engine/mealplan.js";
+import {insteadOf, allowed} from "../../engine/mealplan.js";
 import {t} from "../../i18n/dict.js";
 import {act, fill, foods, l, n, p, uiLang} from "./kit.js";
 import {fold} from "../../coach/intent.js";
 import {swapPick} from "../agent.js";
 import {eatenToday} from "../../engine/formulas.js";
-import {mealName, mealSlots} from "../../engine/meals.js";
+import {mealName, mealSlots, leftOn, slotsOn} from "../../engine/meals.js";
 import {editDist} from "../../engine/text.js";
 import {FOODDB, foodName, fuzzyFoods, gramsFor, isDrink, nutritionFor, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {nutrition} from "../../engine/stats.js";
@@ -26,7 +26,7 @@ function itemName(it){var f=foodOf(it);return f&&uiLang()==="ar"&&arName(f)?arNa
 /* The next meal of the plan not yet logged today, or the one the question names. */
 var MEALWORD=[["Breakfast",/breakfast|فطار|فطور/],["Lunch",/lunch|غدا|غداء/],["Dinner",/dinner|supper|tonight|عشا|عشاء/],["Snack",/snack|سناك/]];
 function planMeal(q){
-  var r=S.days[today()]||{meals:{}},fq=fold(q||""),slots=mealSlots().filter(function(x){return (x.plan||[]).length;});
+  var r=S.days[today()]||{meals:{}},fq=fold(q||""),slots=slotsOn(today()).filter(function(x){return (x.plan||[]).length;});
   for(var i=0;i<MEALWORD.length;i++)if(MEALWORD[i][1].test(fq)){
     var named=slots.filter(function(x){return x.id===MEALWORD[i][0];})[0];if(named)return named;}
   return slots.filter(function(x){return !(((r.meals||{})[x.id]||{}).items||[]).length;})[0]||null;}
@@ -37,7 +37,7 @@ function aRest(a){
   if(kl<=0){p(a,fill(t("You're {n} kcal over today. Nothing to make up: tomorrow is a normal day, and a week matters more than one day."),{n:fmtN(-kl)}));
     return act(a,t("Open Food"),{"data-tab":"food"});}
   p(a,fill(t("Left for today: {k} kcal and {p} g protein."),{k:fmtN(kl),p:Math.max(0,pl)}));
-  var open=mealSlots().filter(function(x){return (x.plan||[]).length&&!(((r.meals||{})[x.id]||{}).items||[]).length;});
+  var open=leftOn(today()).filter(function(x){return x.plan.length;});
   if(!open.length){
     p(a,pl>25?t("A meal built around protein closes both gaps: a palm of chicken, fish, meat or eggs, with rice, bread or potatoes, and vegetables.")
       :t("Protein is covered. Fill the rest however suits you, with some vegetables or fruit in it."));
@@ -109,7 +109,7 @@ function planItemNamed(q){
   /* Three letters count where they start a planned food's name ("egg", "بيض"). */
   var fq=fold(q),qw=foodWords(q).split(" ").filter(function(w){return w.length>=3;});
   if(!qw.length)return null;
-  var slots=mealSlots().filter(function(x){return (x.plan||[]).length;}),named=null;
+  var slots=slotsOn(today()).filter(function(x){return (x.plan||[]).length;}),named=null;
   for(var i=0;i<MEALWORD.length;i++)if(MEALWORD[i][1].test(fq)){named=MEALWORD[i][0];break;}
   if(named)slots=slots.filter(function(x){return x.id===named;}).concat(slots.filter(function(x){return x.id!==named;}));
   var best=null;
@@ -118,11 +118,17 @@ function planItemNamed(q){
     var hits=qw.filter(function(w){return nw.some(function(x){return x===w||(w.length>=5&&editDist(w,x)<=2)||x.indexOf(w)===0||(x.length>=4&&w.indexOf(x)===0);});}).length;
     if(hits&&(!best||hits>best.hits||(hits===best.hits&&m.id===named&&best.m.id!==named)))best={m:m,i:i,it:it,hits:hits};});});
   return best;}
+/* What the planned food's own page offers (engine/mealplan.js insteadOf), one food each. */
+function insteadHere(pi){
+  var pr=S.prefs||{},not={},like={};pi.m.plan.forEach(function(x){if(x.fid)not[x.fid]=1;});(pr.likes||[]).forEach(function(x){like[x]=1;});
+  return insteadOf(pi.it,{n:6,pref:{diet:pr.diet,avoid:pr.avoid||[],powder:pr.powder},mine:S.myFoods||[],liked:like,not:not}).filter(function(x){return x.items.length===1&&!x.near;})
+    .map(function(x){var i=x.items[0];return {f:foodOf(i),g:i.grams,n:i};}).filter(function(x){return x.f;});}
 function aSwap(a,q){
   /* One item of a planned meal: three foods that fit its place, each a tap away from
      going into the plan instead (js/ui/agent.js swapPick, with a confirmation). */
   var pi=null,no=FOODNO.test(fold(q||""));try{pi=planItemNamed(q);}catch(e){pi=null;}
-  if(pi){var pf=foodOf(pi.it),sw=pf?swapsFor(pf,num(pi.it.kcal)):[];if(no&&pf)sw=notSame(sw,pf);
+  if(pi){var pf=foodOf(pi.it),sw=pf?insteadHere(pi):[];if(no&&pf)sw=notSame(sw,pf);sw=sw.slice(0,3);
+    if(pf&&sw.length<3){var more=swapsFor(pf,num(pi.it.kcal));if(no)more=notSame(more,pf);sw=sw.concat(more.filter(function(x){return !sw.some(function(y){return y.f.id===x.f.id;});})).slice(0,3);}
     if(sw.length){a.ag=swapPick(pi.m.id,pi.i,pi.it,itemName(pi.it),sw.map(function(x){
       return {v:x.f.id+"|"+x.g,l:foodName(x.f)+" "+fill(t("{n} g"),{n:x.g}),
         sub:fill(t("{k} kcal · {p} g protein · {c} g carbs · {f} g fat"),{k:fmtN(x.n.kcal),p:Math.round(x.n.p),c:Math.round(x.n.c),f:Math.round(x.n.f)})};}));

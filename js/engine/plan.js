@@ -6,7 +6,7 @@ import {isActivity} from "../data/activities.js";
 import {place, stepMin} from "./cardio.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
 import {buildWeek, candidates, paceOf, partCandidates, whyFor} from "./build.js";
-import {focusMuscles, focusParts, works} from "../data/parts.js";
+import {focusMuscles, focusParts, works, partOf} from "../data/parts.js";
 import {spreadWd} from "./schedule.js";
 import {usesFood} from "./feat.js";
 import {addProgram, makeProgram, S, saveDB, split} from "../state.js";
@@ -264,6 +264,34 @@ function standIn(name,gear,limits,taken){
     if(sc>bs){bs=sc;best=n;}});
   if(!taken)SUBS[key]=best;
   return best;}
+
+/* ---- the machine is taken (4.79; owner, 27 Dec: "if I am at the gym, and the device is busy ... choose
+   another similar one that almost does the same") ------------------------------------------------
+   The same main muscle and the same movement, on something else: another kind of kit first, since the
+   one that is taken is a rack as often as a bar; another machine is another machine. Then the same part
+   of the muscle, what they have done before (its weight is known), what the programs use. Never what
+   they left out, what loads a sore spot, or what the workout has already. The reason is given.
+   o: {gear, limits, skip:[names], taken:{name:1}, done:{name:1}, fav:fn, n}. → [{name, e, same, done}] */
+function busyAlts(name,o){
+  o=o||{};
+  var m=muscleOf(name),mo=movementOfEx(name),c=isCompound(name),e0=(exRec(name)||{}).e,pt0=partOf(name,m),d0=RANKD[(exRec(name)||{}).d]||2,mv=moveOf(name),fam=familiar(),skip=o.skip||[],tk=o.taken||{},dn=o.done||{},timed=TIMED.test(name),out=[];
+  LIB.forEach(function(l){
+    var n=l[0],v=exRec(n)||{};
+    if(n===name||tk[n]||isActivity(n)||l[1]!==m||skip.indexOf(n)>=0||!usable(n,o.gear)||avoids(n,o.limits)||TIMED.test(n)!==timed)return;
+    var same=movementOfEx(n)===mo,own=/^(Machine|Cable)$/.test(v.e||"")&&v.e===e0;
+    if(!same&&isCompound(n)!==c)return;
+    var sc=(same?5:0)+(mv&&moveOf(n)===mv?2:0)+(v.e!==e0?3:own?1.5:0)+(partOf(n,m)===pt0?2:0)+(isCompound(n)===c?1.5:0)+(dn[n]?2.5:0)+(fam[n]?1.5:0)+(o.fav&&o.fav(n)?1.5:0)
+      -Math.abs((RANKD[v.d]||2)-d0)*1.5-(v.e==="Bodyweight"&&e0!=="Bodyweight"?2.5:0)-(/^(Bands?|Other|Kettlebells?|Medicine Ball|Exercise Ball)$/.test(v.e||"Other")?3:0)-(/ - |\(/.test(n)?1.5:0)-(v.own?.5:0);
+    out.push({name:n,e:v.e||"",same:same,done:!!dn[n],s:sc});});
+  out.sort(function(a,b){return b.s-a.s||a.name.length-b.name.length;});
+  /* Three places to go, not one rack three times. */
+  var by={},res=[],n=o.n||3;
+  out.forEach(function(x){if(res.length<n&&!by[x.e]){by[x.e]=1;res.push(x);}});
+  if(out[0]&&res.length)out.forEach(function(x){if(res.length<n&&res.indexOf(x)<0)res.push(x);});
+  /* A different kit that is a poor match does not come before a good one. */
+  res=out.filter(function(x){return res.indexOf(x)>=0;});
+  return res.filter(function(x){return x.s>=res[0].s-6;});}
+var RANKD={Beginner:1,Intermediate:2,Advanced:3};
 
 /* ---- what a goal adds to a day ------------------------------------------------------ */
 var LOWERM={Quads:1,Hamstrings:1,Glutes:1,Calves:1,Adductors:1};
@@ -863,4 +891,4 @@ function buildPlan(id){
 }
 
 
-export {barless, needsBar, weekdaysOf, whyIn, fitToTime, HOW, setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {busyAlts, barless, needsBar, weekdaysOf, whyIn, fitToTime, HOW, setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};

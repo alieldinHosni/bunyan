@@ -4385,7 +4385,7 @@ await test("A change of mind (owner, 4 Nov): a page dragged halfway and brought 
 await test("Add Food (owner, 25 Dec): Scan, Describe and New food first, and New food opens the label form; the + ticks and stays, and the tick takes it back",async page=>{
   await tapTab(page,"food");await pause(page,600);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"breakfast"});});await pause(page,700);
-  eq(await page.$$eval('#sheet .fs-ways b',a=>a.map(b=>b.textContent)),["Scan","Describe","New food"],"three ways in");
+  eq(await page.$$eval('#sheet .fs-ways b',a=>a.map(b=>b.textContent)),["Scan","Describe","New food","My foods"],"four ways in");
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));const S=(await import("/js/state.js")).S;S.freq={egg:3,banana:2};(await import("/js/ui/render.js")).render();});await pause(page,300);
   const eggs=()=>page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");return Object.values(st.dayRec(U.today()).meals).reduce((n,m)=>n+(m.items||[]).filter(i=>i.fid==="egg").length,0);});
   const n0=await eggs();
@@ -5115,7 +5115,7 @@ await test("Coach tailors: exercises for a muscle fit the kit, the sore spots an
     return P.doseFor("Dumbbell Bench Press");});
   eq([d.sets>=4&&d.sets<=6,d.lo,d.hi],[true,6,10],"strength: 4–6 sets of 6–10");
 },{prefs:{lang:"en"}});
-await test("Coach swaps one planned food, spelt as typed: three like-for-like choices, a tap and a yes put it in the plan, with Undo",async page=>{
+await test("Coach swaps one planned food, spelt as typed: three like-for-like choices, a tap and a yes put it in today's meal, the plan itself left as it is (4.78), with Undo",async page=>{
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));
     const M=await import("/js/engine/mealplan.js"),S=(await import("/js/state.js")).S;
     const by=w=>N.FOODDB.find(f=>f.n===w);
@@ -5130,11 +5130,12 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   if(!/^Swap Tilapia, Grilled for /.test(c.lead)||!c.ok)throw new Error("confirm: "+c.lead);
   eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","nothing before yes");
   await page.tap('#cpanel [data-agok]');await pause(page,400);
-  const now=await ev(page,"S.mealSlots[1].plan[0].n");
+  const lunch=i=>page.evaluate(async i=>(await import("/js/engine/meals.js")).planFor("Lunch",(await import("/js/util.js")).today())[i].n,i),now=await lunch(0);
+  eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","the plan for every day is not changed");
   if(now==="Tilapia, Grilled"||!first.startsWith(now))throw new Error("swapped to "+now+" / "+first);
-  eq(await ev(page,"S.mealSlots[1].plan[1].n"),"Egyptian Rice, Cooked","the rest of lunch as it was");
+  eq(await lunch(1),"Egyptian Rice, Cooked","the rest of lunch as it was");
   await page.tap('#cpanel [data-agundo]');await pause(page,400);
-  eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","undone");
+  eq(await lunch(0),"Tilapia, Grilled","undone");
 });
 await test("Coach: leaving through an answer's button brings the coach's button straight back to the dock",async page=>{
   await openChat(page);
@@ -6876,7 +6877,7 @@ await test("Today card: a finished set in a workout left open changes only the c
 /* 25 Dec (owner's Figma design, "Workout · simpler"): one screen that never scrolls, and before
    the first number only: put away, the day's segments, ⋯, the drawing, and a note when there is
    one. */
-await test("Workout page: at every size the whole page is one screen, Log set whole on it, nothing overlapping; what comes before the first number is five controls at most",async page=>{
+await test("Workout page: at every size the whole page is one screen, Log set whole on it, nothing overlapping; what comes before the first number is five controls at most, and Busy? (asked for by the owner, 27 Dec)",async page=>{
   await startWorkout(page);await pause(page,600);
   eq(await ev(page,"S.active.entries[0].name"),"Barbell Bench Press - Medium Grip","a barbell lift first");
   for(const [w,h] of [[390,844],[430,932],[393,760],[375,667],[360,640],[320,568]]){
@@ -6885,7 +6886,7 @@ await test("Workout page: at every size the whole page is one screen, Log set wh
       const ctl=[...document.querySelectorAll("#app button,#app label.hap,#app a[href]")].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.bottom<=order[4].top+4;}).length;
       return {scroll:document.documentElement.scrollHeight-innerHeight,end:order[9].bottom<=innerHeight,ctl,
         over:order.slice(3).findIndex((b,i,a)=>i&&b.top<a[i-1].bottom-6),wide:[...document.querySelectorAll(".fw *")].filter(e=>!e.closest(".fw-sets,.vh")&&e.getBoundingClientRect().right>innerWidth+1).length};});
-    eq([r.scroll<=0,r.end,r.over,r.wide,r.ctl<=5],[true,true,-1,0,true],w+" × "+h+": "+JSON.stringify(r));}
+    eq([r.scroll<=0,r.end,r.over,r.wide,r.ctl<=6],[true,true,-1,0,true],w+" × "+h+": "+JSON.stringify(r));}
 },{prefs:{autorest:false}});
 await test("WP-3 workout page: what is used every set is in the bottom half and one thumb reaches it, at 390 × 844 and 320 × 640, English and Arabic",async page=>{
   /* The rest is the drawing now, at the top, watched more than touched (owner's design, 25 Dec):
@@ -9385,7 +9386,10 @@ await test("Add food has one list of what was eaten (4.71, owner 27 Dec): the mo
   await page.tap(".fadd");await pause(page,700);
   eq(await page.evaluate(()=>[[...document.querySelectorAll("#sheet .srch-body>.aflbl")].map(e=>e.textContent),[...document.querySelectorAll("#sheet .srch-body>.afresults .fs-add")].map(e=>e.dataset.k.slice(3))]),
     [["Eaten before"],["egg","ful","oats","mango","tuna_water"]],"one heading, often then lately, the egg once");
-  eq(await page.$$eval("#sheet [data-foodown]",a=>a.length),0,"no food of their own: no button for them");
+  eq(await page.$$eval("#sheet .fs-ways button",a=>a.length),4,"no food of their own: the same four buttons as every phone");
+  await page.tap("#sheet [data-foodown]");await pause(page,400);
+  eq(await page.$$eval("#sheet .srch-body .fs-start h2",a=>a.map(e=>e.textContent)),["Nothing saved yet"],"and My foods says so");
+  await page.tap("#sheet [data-foodown]");await pause(page,400);
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.myFoods=[1,2,3].map(n=>({id:"my_"+n,n:"Mine "+n,per:100,kcal:200,p:10,c:10,f:5,s:[["1 serving",100]]}));S.freq.my_2=20;(await import("/js/ui/render.js")).render();});await pause(page,400);
   const L=()=>page.evaluate(()=>[...document.querySelectorAll("#sheet .srch-body>.afresults .fs-add")].map(e=>e.dataset.k.slice(3)));
   eq(await L(),["my_2","egg","ful","oats","mango","tuna_water"],"one of theirs eaten often is among them, the others are not");
@@ -10864,6 +10868,94 @@ await test("Coach, safe answers: who must not eat less is never told to, in the 
     else{ok(!r.a.includes("hold")&&!r.a.includes("unknown"),"an adult who may lose is answered: "+r.a);eq(r.not,[false,false,false,false,false],"nor is what is not a wish to lose read as one");}
     if(why==="older"){ok(/1\.2 g per kg/.test(r.pro)&&!/2\.4|build and keep muscle/.test(r.pro),"protein from the rule their target uses: "+r.pro);ok(/Not yet/.test(r.push),"push-ups wait, as in the plan: "+r.push);}
     if(why==="preg")ok(!/You said there is leaking/.test(r.push),"nothing is put in her mouth: "+r.push);}
+});
+
+/* 4.78 (owner, 27 Dec): a planned food opens its own page: the amount, what to have instead, or skip it. */
+await test("Planned food: tap it to change the amount, have something else or skip it, for that day alone; Undo, every day, back to the plan; the chat reads and swaps the same day",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,N=await im("/js/engine/nutrition.js"),M=await im("/js/engine/mealplan.js"),V=(await im("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+    const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g});S.days={};
+    S.mealSlots=[{id:"Breakfast",plan:[it("omelette",150),it("gebna_areesh",100),it("tomato",100)]},{id:"Lunch",plan:[it("chicken_breast_ck",150)]}];S.prefs.avoid=[];S.prefs.diet="any";
+    V.tab="food";V.meal=null;V.fplan=null;(await im("/js/ui/render.js")).render();});
+  const day=()=>page.evaluate(async()=>{const m=await import("/js/engine/meals.js"),S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return {today:m.planFor("Breakfast",t).map(x=>x.fid+" "+x.grams),plan:S.mealSlots[0].plan.map(x=>x.fid+" "+x.grams)};});
+  const PLAN=["omelette 150","gebna_areesh 100","tomato 100"];
+  await page.tap('#app [data-meal="Breakfast"]');await pause(page,400);
+  await page.tap('#app [data-pitem="Breakfast|0"]');await pause(page,500);
+  eq(await page.$eval("#app .fs-top small",e=>e.textContent),"Breakfast · Today only","said to be for today");
+  const at=()=>page.$eval("#app .fs-ih",e=>Math.round(e.getBoundingClientRect().top)),y0=await at();
+  await page.tap('#app [data-pstep="1"]');await pause(page,200);
+  eq([await page.$eval("#po_a",e=>e.textContent),await at()===y0,(await day()).today[0],(await day()).plan],["160 g",true,"omelette 160",PLAN],"a tap changes today's amount and keeps it; nothing moves; the plan stays");
+  const names=await page.$$eval("#app [data-pinst] b",a=>a.map(e=>e.textContent));eq(names.length,3,"three to have instead: "+names);
+  await page.tap('#app [data-pmore]');await pause(page,300);eq((await page.$$("#app [data-pinst]")).length>3,true,"more when asked");
+  await page.tap('#app [data-pinst="0"]');await pause(page,700);
+  let d=await day();eq([d.today[0].startsWith("omelette"),d.today.length,d.plan,await page.$eval("#app .fs-row.plan b",e=>e.textContent)],[false,3,PLAN,names[0]],"swapped in one tap, back on the meal");
+  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq((await day()).today[0],"omelette 160","Undo");
+  await page.tap('#app [data-pback="Breakfast"]');await pause(page,300);eq([(await day()).today,await page.$("#app [data-pkeep]")],[PLAN,null],"back to the plan");
+  await page.tap('#app [data-pitem="Breakfast|2"]');await pause(page,400);await page.tap("#app [data-pskip]");await pause(page,600);
+  eq((await day()).today,PLAN.slice(0,2),"tomato skipped today");
+  await page.tap('#app [data-pkeep="Breakfast"]');await pause(page,300);eq((await day()).plan,PLAN.slice(0,2),"kept for every day when asked");
+  /* Any food from the search can take its place too. */
+  await page.tap('#app [data-pitem="Breakfast|1"]');await pause(page,400);await page.tap("#app [data-pfindone]");await pause(page,600);
+  eq(await ev(page,"[V.sheet,V.sd.pone.i]"),["addfood",1],"the search, for this food's place");
+  await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V,f=N.FOODDB.find(x=>x.id==="tuna_water");V.food={mode:"detail",tab:"search",sq:"",q:"",items:null,edit:-1,pick:{food:f,si:0,n:1,u:"g",amt:100}};(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap("#sheet [data-faddpick]");await pause(page,700);
+  d=await day();eq([d.today,d.plan,await ev(page,"V.meal")],[["omelette 150","tuna_water 100"],PLAN.slice(0,2),"Breakfast"],"it takes the food's place, today, back on the meal");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,400);
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return S.days[t].meals.Breakfast.items.map(x=>x.fid);}),["omelette","tuna_water"],"logged as planned means today's plan");
+  /* The chat: the same day, the same rule, the plan left alone. */
+  const c=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),L=await import("/js/ui/chatload.js"),S=(await import("/js/state.js")).S;await C.mindReady();const q="I don't feel like eating chicken";await L.langReady(q);S.chat=[];const m=C.ask(q);return [m.ag&&m.ag.act,(m.ag&&m.ag.lead||"").includes("today"),S.mealSlots[1].plan[0].fid];});
+  eq(c,["meal.swap",true,"chicken_breast_ck"],"asked in the chat: offered for today");
+});
+
+/* 4.79 (owner, 27 Dec): "if I am at the gym and the device is busy, I need to tell the app". */
+await test("Busy machine: one button on the exercise, three to do instead for today with the same sets and reps, or later; sets done are kept; Undo; the program untouched; the coach offers the same",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,P=await im("/js/engine/plan.js"),A=await im("/js/ui/actions.js");
+    S.active=null;S.gear=[];delete S.kit;S.skip=[];S.sessions=[];S.profile.limits=[];S.profile.conds=[];S.profile.health=[];S.profile.age=30;S.profile.level="some";S.profile.mins=60;S.prefs.wklist=false;P.buildPlan();const sp=S.programs.find(p=>p.id===S.activeProgram)||S.programs[0];
+    A.startDay(sp.days[0].id);S.active.warm=null;(await im("/js/ui/render.js")).render();});
+  await pause(page,500);if(await page.$("[data-wuskip]")){await page.tap("[data-wuskip]");await pause(page,500);}
+  const live=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;return S.active.entries.map(e=>[e.name,e.planned.sets,e.planned.lo,e.planned.hi,e.sets.length]).concat([V.logIdx]);});
+  const prog=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return JSON.stringify(S.programs);}),pr=await prog(),was=await live();
+  await page.tap("#app [data-busy]");await pause(page,500);
+  const l=await page.$$eval("#sheet [data-busyto]",a=>a.map(e=>e.dataset.busyto));eq([l.length,l.includes(was[0][0])],[3,false],"three others: "+l);
+  await page.tap("#sheet [data-busyto] >> nth=0");await pause(page,600);
+  let n=await live();eq([n[0],n.length,n[n.length-1],await prog()===pr],[[l[0]].concat(was[0].slice(1)),was.length,0,true],"in its place, the same sets and reps, the program as it was");
+  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq(await live(),was,"Undo");
+  /* A set done first: it stays, and the new one takes the rest. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.active.entries[0].sets=[{w:40,r:10}];(await import("/js/ui/render.js")).render();});
+  if(await page.$("#app [data-busy]")){await page.tap("#app [data-busy]");await pause(page,500);await page.tap("#sheet [data-busyto] >> nth=0");await pause(page,600);
+    n=await live();eq([n[0][0],n[0][4],n[1][0],n[1][1],n[n.length-1]],[was[0][0],1,l[0],was[0][1]-1,1],"the set kept where it was done, the rest on the new one");
+    await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);}
+  else throw new Error("no Busy? with sets still to do");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.active.entries[0].sets=[];S.active.entries.forEach(e=>{e.grp=null;});(await import("/js/ui/render.js")).render();});
+  await page.tap("#app [data-busy]");await pause(page,500);await page.tap("#sheet [data-busylater]");await pause(page,600);
+  n=await live();eq([n[0][0],n[1][0],n[n.length-1]],[was[1][0],was[0][0],0],"later: after the next one, which comes up now");
+  const c=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),L=await import("/js/ui/chatload.js"),S=(await import("/js/state.js")).S,H=await import("/js/ui/sheets.js"),V=(await import("/js/ui/view.js")).V;await C.mindReady();await L.langReady("this machine is taken");S.chat=[];const m=C.ask("this machine is taken");return [m.ag&&m.ag.act,(m.ag.opts||[]).map(o=>o.v),H.busyHere(S.active.entries[S.active.idx||0]).map(x=>x.name)];});
+  eq([c[0],c[1]],["exercise.swapToday",c[2]],"the coach offers the same three");
+});
+
+/* 4.80 (owner, 27 Dec): "if I logged food by mistake and need to un log it, there is no flexibility". */
+await test("Ticking food: a circle beside each food logs it and takes it back; the whole meal, the whole day and an added food have Undo; nothing moves under the finger; a coffee does not end breakfast",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,N=await im("/js/engine/nutrition.js"),M=await im("/js/engine/mealplan.js"),V=(await im("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+    const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g});S.days={};S.mealSlots=[{id:"Breakfast",plan:[it("omelette",150),it("gebna_areesh",100),it("tomato",100)]},{id:"Lunch",plan:[it("chicken_breast_ck",150)]}];
+    V.tab="food";V.fplan=null;V.meal="Breakfast";(await im("/js/ui/render.js")).render();});
+  const eaten=(m="Breakfast")=>page.evaluate(async m=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return (((S.days[t]||{}).meals||{})[m]||{items:[]}).items.map(x=>x.fid);},m);
+  const undo=async()=>{await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,300);},said=()=>page.evaluate(()=>[...document.querySelectorAll(".toast")].pop().textContent);
+  const box=()=>page.$$eval("#app .fs-tick",a=>a.map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.height)];}));
+  await pause(page,400);const b0=await box();eq([b0.length,b0.every(x=>x[1]>=44)],[3,true],"a circle each, big enough to tap");
+  await page.tap('#app [data-eat="Breakfast|p|1"]');await pause(page,400);
+  eq([await eaten(),await page.$$eval("#app .fs-tick",a=>a.map(e=>e.getAttribute("aria-pressed"))),await box()],[["gebna_areesh"],["false","true","false"],b0],"one tap logs one food, in its place, and nothing moved");
+  await page.tap('#app [data-eat="Breakfast|p|1"]');await pause(page,400);eq([await eaten(),/taken back/.test(await said()),await box()],[[],true,b0],"a tap again takes it back, and says so");
+  await undo();eq(await eaten(),["gebna_areesh"],"Undo of that");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,400);eq([(await eaten()).sort(),/undefined/.test(await said()),/Breakfast/.test(await said())],[["gebna_areesh","omelette","tomato"],false,true],"the rest at once, none of it twice");
+  await undo();eq(await eaten(),["gebna_areesh"],"Undo takes back only that tap");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,300);await page.tap('#app [data-unmeal="Breakfast"]');await pause(page,400);
+  eq([await eaten(),(await page.$$("#app .fs-tick.on")).length,!!(await page.$("#app [data-logplan]")),await page.$("#app [data-unmeal]")],[[],0,true,null],"I didn't eat this meal: all of it taken back, planned again");
+  await undo();eq((await eaten()).length,3,"and Undo");
+  /* Something added by hand: its own circle, and Undo as it is added. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today(),N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V;S.days[t].meals.Breakfast.items=[];const f=N.FOODDB.find(x=>x.id==="tea")||N.FOODDB.find(x=>x.cat==="Beverages"&&x.kcal<40);window.__f=f.id;V.food={mode:"detail",tab:"search",sq:"",q:"",items:null,edit:-1,pick:{food:f,si:0,n:1,u:"g",amt:100}};(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"Breakfast"});});await pause(page,400);
+  await page.tap("#sheet [data-faddpick]");await pause(page,600);eq([(await eaten()).length,(await page.$$("#app .fs-tick")).length,(await page.$$("#app .fs-tick.on")).length],[1,4,1],"a drink added: ticked, and breakfast still to tick");
+  await undo();eq(await eaten(),[],"Undo takes back what was just added");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.meal=null;V.fplan="plan";(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap("#app [data-logday]");await pause(page,400);eq([(await eaten()).length,(await eaten("Lunch")).length],[3,1],"the whole day");await undo();eq([(await eaten()).length,(await eaten("Lunch")).length],[0,0],"and taken back whole");
 });
 
 console.log("\n"+passes+" passed, "+fails+" failed");

@@ -1,3 +1,31 @@
+# BUNYAN 4.80 — a circle beside each food — 27 December 2026
+
+Owner: "if I logged food by mistake and need to un-log it, there is no flexibility ... the app should be as easy as possible", older people use it now; the food pages first.
+- **On a meal, every food has a circle:** a tap when it is eaten, a tap again if it was not. One food of a plan can be eaten without the rest (`engine/meals.js` eatenAt, leftFor).
+- "Log as planned" ticks the rest at once. **"I didn't eat this meal"** takes the whole meal back. Logging a meal, the whole day or one added food, and taking any back, all have Undo (they had none).
+- Nothing moves under the finger: the rows keep their place and height, and the macros are there from the start.
+- The coach reads the same: a half-eaten meal is still next, and a coffee does not end breakfast (something else of half its energy or more does).
+- `eaten.test.js`, and "Ticking food" in the browser.
+- **Add food looks the same on every phone:** My foods is always the fourth button (it came only once a food of their own was saved, so two phones differed); empty, it says so.
+- **Privacy fault fixed:** a program shared with a friend carried, unseen in its code, what the coach had built it from, health answers with it (`planshare.js` meta). The receiving app dropped it, but it left the phone. Only the phase and its weeks go now. Codes already sent cannot be taken back.
+
+# BUNYAN 4.79 — the machine is busy — 27 December 2026
+
+Owner: "if I am at the gym, and the device is busy, I need to tell the app and it chooses another similar one that almost does the same."
+- **Busy?** on the exercise being done (and in the ⋯ menu). Three others with their photographs, the kit, and why: the same movement, or what was lifted on it last time. One tap, for today, with Undo.
+- The sets, reps and rest stay. Sets already done are kept where they were done and the new exercise takes the rest. Weights come from the person's own history, never a guess carried over.
+- **Do it later in this workout** puts it after the next exercise; More choices opens the library.
+- **What is offered** (`engine/plan.js` busyAlts): same main muscle and movement, on other kit first, then the same part of the muscle, what they have done before, what the programs use. Never what is left out, what loads a sore spot, or what the workout has. `busy.test.js` asks it for every exercise of the built-in programs.
+- The coach offers the same three when told in the chat. A swap for a busy machine is not learned as a preference.
+
+# BUNYAN 4.78 — tap a planned food: another amount, or something else — 27 December 2026
+
+Owner: "if I click on Omelette ... a page where I can either amend the quantity ... what if I am not feeling like eating it now ... an alternative within the same nutrition facts that fits my plan."
+- **A planned food opens its own page:** its photograph, − and + on the amount (kept as it is tapped, nothing moves), three foods to have instead, More choices, Search all foods, Skip it today. One tap swaps, with Undo.
+- **For that day alone** (`engine/meals.js` planFor, ownPlanFor; `S.days[date].plan`). The meal then offers "Do this every day" and "Back to my plan". A plan changed later drops the day's copy.
+- **What stands in** (`engine/mealplan.js` insteadOf): foods of the same slot on the app's own plates, then what they like, eat or made. Diet and what is left out hold; nothing already in the meal. Energy within 40 kcal or 10%, protein 5 g or 15%, carbs 8 g or 20%, fat 4 g or 20%, and not much less fibre (the bands are ours). Two foods together where one does not do it; a near one says what it is short of. `instead.test.js` swaps every food of 18 plans.
+- **The coach keeps up:** what is next, what is left, and a swap asked for in the chat all read today's meal, and swap it for today, not for every day as before.
+
 # BUNYAN 4.77 — a smart assessment, and a coach that keeps to it — 27 December 2026
 
 Owner: "each question should work as if-then ... do the math right, see how many possibilities there are ... whenever we update anything in the app, update the coach, this might cause safety issues."

@@ -124,15 +124,17 @@ function searchHome(){
   /* The foods they made, behind a button of their own beside the ways in (4.71, owner 27 Dec: "could be a small
      icon"): a tap shows them in the lists' place, another brings the lists back. One eaten often is in the
      list of what was eaten all the same. */
-  var own=(S.myFoods||[]).slice().reverse(),on=own.length>0&&!!(V.food||{}).own;
-  var h='<div class="fs-ways'+(own.length?' four':'')+'">'+way(scanSupported()?'data-scan="1"':'data-typecode="1"',"code",t("Scan"))
+  var own=(S.myFoods||[]).slice().reverse(),on=!!(V.food||{}).own,sm=S.savedMeals||[];
+  /* Always the same four, food of their own or not (4.80, owner 27 Dec: two phones side by side, "why the difference"). */
+  var h='<div class="fs-ways four">'+way(scanSupported()?'data-scan="1"':'data-typecode="1"',"code",t("Scan"))
    +way('data-fmode="quick"',"pen",t("Describe"))+way('data-manual=""',"label",t("New food"))
-   +(own.length?way('data-foodown="1" aria-pressed="'+on+'"',"star",t("My foods")):'')+'</div>';
+   +way('data-foodown="1" aria-pressed="'+on+'"',"star",t("My foods"))+'</div>';
   var seen={},take=function(list,n){return list.filter(function(f){if(seen[f.id])return false;seen[f.id]=1;return true;}).slice(0,n);};
   var sec=function(l,b){return b?'<div class="aflbl">'+esc(t(l))+'</div>'+b:'';};
   /* One list of what has been eaten (4.71, owner 27 Dec: Often eaten and Recent were "almost the same"): the most
      often first, then the last ones that are not among them. */
   var ate=take(frequentFoods(7),7);ate=ate.concat(take(recentFoods(),5));
+  if(on&&!own.length&&!sm.length)return h+'<div class="fs-start"><h2>'+esc(t("Nothing saved yet"))+'</h2><p>'+esc(t("What you keep here is one tap away when you log."))+'</p></div>';
   if(on)return h+sec("Your meals",mealsList())+sec("Your foods",localCards(own));
   h+=sec("Eaten before",ate.length?localCards(ate):'')+sec("Your meals",mealsList())+library();
   return h;}

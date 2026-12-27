@@ -16,7 +16,7 @@
 import {FOODDB, nutritionFor} from "../../engine/nutrition.js";
 import {addItems} from "../../engine/formulas.js";
 import {itemOf} from "../../engine/mealplan.js";
-import {ownSlot} from "../../engine/meals.js";
+import {ownPlanFor, planFor} from "../../engine/meals.js";
 import {dayOf, dayRec, recordSession, removeSession, S, saveDB, saveSession} from "../../state.js";
 import {toDisp} from "../../units.js";
 import {today, uid} from "../../util.js";
@@ -262,12 +262,12 @@ var ACTIONS={
   /* The plan's item replaced in place, as the plan screen's remove-and-add would leave
      it, the new food at the amount offered; only while the item is still the one
      the swap was offered for. */
-  "meal.swap":{desc:"Swap one food in a meal of the plan for another",params:{meal:"meal id",idx:"its place in the meal",from:"the food it was",fid:"the new food",g:"grams"},
-    confirm:true,snap:"meals",
-    run:function(p){var sl=ownSlot(p.meal),it=sl&&(sl.plan||[])[p.idx];
+  "meal.swap":{desc:"Swap one food in today's planned meal for another; the plan itself stays",params:{meal:"meal id",idx:"its place in the meal",from:"the food it was",fid:"the new food",g:"grams"},
+    confirm:true,snap:"day",
+    run:function(p){var it=planFor(p.meal,today())[p.idx];
       var f=(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===p.fid;})[0];
       if(!it||!f||(p.from&&it.fid&&it.fid!==p.from))return false;
-      sl.plan[p.idx]=itemOf({f:f,g:p.g});saveDB();render();return true;}},
+      ownPlanFor(p.meal,today(),dayRec(today())).items[p.idx]=itemOf({f:f,g:p.g});saveDB();render();return true;}},
   "app.go":{desc:"Open a place in the app",params:{to:"one of "+Object.keys(PLACE).join(", ")},confirm:false,
     run:function(p){var g=PLACE[p.to];if(!g)return false;g.forEach(function(D){tap(D);});return true;}},
   "water.add":{desc:"Add water to today",params:{ml:"millilitres"},confirm:true,snap:"day",
