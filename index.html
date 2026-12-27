@@ -7984,6 +7984,12 @@ html .sheet .sheetbox.sheetbox.exdb{background:var(--bg)}
 .exdb .exd-uni{margin:0;padding:var(--s3) var(--s1) var(--s4);border-top:1px solid var(--border)}
 .exdb .exd-yt{min-height:40px;padding:0 var(--s3);font-size:14px;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .exdb .exd-steps{list-style:none;margin:0;padding:0;gap:var(--s4)}
+/* The setup: a name and its words, a line each. */
+.exd-sub{margin:0 0 var(--s3);font-size:13px;font-weight:600;color:var(--sub)}
+.exd-set{display:grid;gap:var(--s3);margin:0 0 var(--s5)}
+.exd-set>div{display:grid;grid-template-columns:88px 1fr;gap:var(--s3);align-items:baseline}
+.exd-set dt{font-size:15px;font-weight:600;color:var(--text)}
+.exd-set dd{margin:0;font-size:16px;line-height:1.45;color:var(--text)}
 /* The steps on their way: their places, in a still tone. */
 .exd-step.wait .skelbar{display:block;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .exd-step.wait .skelbar+.skelbar{width:60%}

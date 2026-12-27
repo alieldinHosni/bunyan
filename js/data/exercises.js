@@ -227,11 +227,13 @@ function loadExDB(cb){
   return EXDB_PENDING.then(function(){if(cb)cb();});
 }
 /* Asked for once however many ask; a failure is not kept, so the next exercise opened tries again. */
-var EXINS_P=null;
+var EXINS_P=null,EXSET={};
 function loadInstructions(cb){
   if(EXINS){cb();return;}
-  var p=EXINS_P=EXINS_P||fetch("instructions.json").then(function(r){if(!r.ok)throw r.status;return r.json();})
-    .then(function(j){EXINS=j;}).catch(function(){}).then(function(){EXINS_P=null;});
+  var get=function(f){return fetch(f).then(function(r){if(!r.ok)throw r.status;return r.json();});};
+  /* setup.json: Bunyan's own words, with the setup; without it the library's steps still show. */
+  var p=EXINS_P=EXINS_P||Promise.all([get("instructions.json"),get("setup.json").catch(function(){return null;})])
+    .then(function(j){EXSET=j[1]||{};EXINS=j[0];}).catch(function(){}).then(function(){EXINS_P=null;});
   p.then(cb);
 }
 /* The steps are still to come: the page opens at once and holds their place (js/ui/sheets.js). */
@@ -249,7 +251,6 @@ function exMedia(n){return (EXDB&&EXDB[n])||null;}
    not have. Trimming and collapsing is what can honestly be done here. */
 var FILLER=[
   /repeat for the recommended amount/i,
-  /this will be your starting position/i,
   /return to the starting position/i,
   /^\s*repeat\.?\s*$/i,
   /for the desired (number|amount) of repet/i,
@@ -265,14 +266,23 @@ var PAD=[
   [/\s{2,}/g," "],
   [/\s+([,.])/g,"$1"]
 ];
+/* "This will be your starting position" is dropped, not the step it ends: that step is the setup (27 Dec: 449
+   exercises had lost theirs, an incline press began with the bar on its way down). */
+var STARTS=/(^|[.!?)]\s*)(?:this|that|it) (?:will be|is) (?:your|the) starting position(?: (?:of|for) (?:the|this) (?:exercise|movement))?\.?/gi;
 function trimStep(s){
-  s=String(s||"");
+  s=String(s||"").replace(STARTS,"$1");
   for(var i=0;i<PAD.length;i++)s=s.replace(PAD[i][0],PAD[i][1]);
   s=s.replace(/^[\s,;.]+/,"").trim();
-  if(s)s=s.charAt(0).toUpperCase()+s.slice(1);
+  /* What was cut out ("Tip:") leaves sentences that begin small. */
+  if(s)s=(s.charAt(0).toUpperCase()+s.slice(1)).replace(/([.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});
   return s;
 }
+/* How it is set up: the bench's angle, the pulley's height, the grip, what stays still. [[label, words]…] or null.
+   Written for the exercises the programs use, English and Arabic side by side in setup.json. */
+function inAr(){return ((user().prefs||{}).lang)==="ar";}
+function exSetup(n){var v=EXSET[n];return v?(inAr()?v.U:v.u):null;}
 function exSteps(n){
+  if(EXSET[n])return inAr()?EXSET[n].H:EXSET[n].h;
   var raw=(EXINS&&EXINS[n])||(EXDB&&EXDB[n]&&EXDB[n].s)||null;
   if(!raw)return null;
   var out=[];
@@ -476,7 +486,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {exSetup, stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

@@ -12,7 +12,7 @@ import {chat, wanted} from "./chatload.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {hb} from "./haptic.js";
 import {t, tm, tl, tu} from "../i18n/dict.js";
-import {HEART, loadInstructions, stepsToCome, ownShots, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
+import {HEART, exSetup, loadInstructions, stepsToCome, ownShots, customOf, exRec, isUnilateral, difficultyOf, empty, EQUIP, EXDB, exFigs, exImg, exShot, shotHtml, exMedia, exSteps, exVariant, isFav, LIB, libFind, loadable, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb} from "../data/exercises.js";
 import {hasPose, poseSvg} from "../data/poses.js";
 import {bodySvg, onMap, pelvisSvg} from "../data/bodymap.js";
 import {movementLabel} from "../data/movement.js";
@@ -214,7 +214,11 @@ function tempoRows(tp){
 function howHtml(n,yt,wait){
   var words=wordsOf(patternOf(n),muscleOf(n));
   var steps=exSteps(n)||CUES[words]||CUES.Isolation,allSteps=!!V.exsteps,few=steps.length<=4;
-  var b='<div class="pn-h"><h3>'+t("How to do it")+'</h3>'+yt+'</div><ol class="exd-steps"'+(wait?' aria-busy="true"':'')+'>';
+  /* The setup first, as short lines with their name: it decides the exercise as much as the movement does (owner, 27 Dec). */
+  var set=!wait&&exSetup(n);
+  var b='<div class="pn-h"><h3>'+t("How to do it")+'</h3>'+yt+'</div>'+(set?'<h4 class="exd-sub">'+t("Set up")+'</h4><dl class="exd-set">'
+    +set.map(function(x){return '<div><dt>'+esc(t(x[0]))+'</dt><dd dir="auto">'+esc(x[1])+'</dd></div>';}).join("")+'</dl><h4 class="exd-sub">'+t("Technique")+'</h4>':'')
+    +'<ol class="exd-steps"'+(wait?' aria-busy="true"':'')+'>';
   if(wait)for(var w=0;w<4;w++)b+='<li class="exd-step wait" aria-hidden="true"><span class="exd-num"></span><p><i class="skelbar"></i><i class="skelbar"></i></p></li>';
   else (few||allSteps?steps:steps.slice(0,3)).forEach(function(c,i){
     b+='<li class="exd-step"><span class="exd-num num" aria-hidden="true">'+(i+1)+'</span><p dir="auto">'+esc(t(c))+'</p></li>';});
