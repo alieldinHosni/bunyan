@@ -1,3 +1,10 @@
+# BUNYAN 4.61 — the setup of 158 free-weight and bodyweight exercises — 27 December 2026
+
+tools/setup/e-free-weights.txt; 402 of 939 have a setup of ours. Read against each exercise's own steps by a second model: 38 corrected.
+- **Unsafe text taken out**: the library's Neck Press lowered the bar "until you feel the bar on your neck"; it and the guillotine press now have steps of ours that stop above the upper
+  chest, safety bars above the neck and a spotter. Cable crunches no longer tell anyone to let the weight overextend the lower back.
+- Next: warm-up moves and stretches, the rest of bodyweight, bands and strongman; then the library's long steps, shortened and in Arabic.
+
 # BUNYAN 4.60 — the setup of 154 more exercises — 27 December 2026
 
 Cables, machines, Smith machine, benches: tools/setup/d-cable-machine-bench.txt, one setup shared by the exercises that have it; their steps are still the library's (English). 244 of

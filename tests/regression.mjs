@@ -10135,6 +10135,8 @@ await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pul
     const inc=E.exSetup("Barbell Incline Bench Press - Medium Grip")[0];S.prefs.lang="ar";const ar=E.exSetup("Triceps Pushdown - Rope Attachment").length;S.prefs.lang="en";
     return [none,odd,inc[0],/30 degrees/.test(inc[1]),ar>=3,/^Secure your legs/.test(E.exSteps("Decline Barbell Bench Press")[0]),(E.exSetup("Triceps Pushdown")||[])[0][0]==="Pulley"&&E.exSteps("Triceps Pushdown").length>0,E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/this will be your starting position/i.test(x))).length];});
   eq(r,[[],[],"Bench",true,true,true,true,0]);
+  /* Two things the library said that could hurt: a bar lowered onto the neck, a back overextended by the weight. */
+  eq(await page.evaluate(async()=>{const E=await import("/js/data/exercises.js");return E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/on your neck\.|hyperextend the lower back/i.test(x))).map(l=>l[0]);}),[]);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Triceps Pushdown - Rope Attachment"});});await pause(page,500);
   eq(await page.$$eval("#sheet .exd-set dt",a=>a.map(e=>e.textContent)),["Pulley","Stance","Keep still"]);
   eq(await page.evaluate(()=>{const a=document.querySelector("#sheet .exd-set").getBoundingClientRect(),b=document.querySelector("#sheet .exd-steps").getBoundingClientRect();return a.bottom<b.top;}),true,"the setup before the technique");

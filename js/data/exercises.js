@@ -257,6 +257,8 @@ var FILLER=[
   /^\s*(and )?repeat (the movement|this)\b/i
 ];
 var PAD=[
+  /* Unsafe advice in the library's text (27 Dec). */
+  [/(?:Tip:\s*)?Allow the weight to hyperextend the lower back[^.]*\.\s*/gi,""],
   [/\bslowly and (?:carefully|under control)\b/gi,"slowly"],
   [/\b(?:make|be) sure (?:that )?(?:you|to)\b/gi,""],
   [/\bas you (?:breathe|exhale|inhale)[^,.]*/gi,""],
