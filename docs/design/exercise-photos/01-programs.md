@@ -40,7 +40,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 4. Romanian Deadlift
-- File: `Romanian_Deadlift.webp`
+- File: `Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Camera: side
 - Must be right: hips back, flat back, bar close to the legs just below the knees, knees only slightly bent
@@ -110,7 +110,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Keep your body straight at all times, and hold this position as long as possible. To increase difficulty, an arm or leg can be raised.
 
 ### 10. Barbell Squat
-- File: `Barbell_Squat.webp`
+- File: `Barbell_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Camera: front three-quarter
 - Must be right: thighs parallel to the floor, heels flat, knees in line with the toes
@@ -123,7 +123,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the recommended amount of repetitions.
 
 ### 11. Leg Press
-- File: `Leg_Press.webp`
+- File: `Leg_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Camera: side
 - Must be right: 45-degree leg press, whole feet on the plate, lower back stays on the pad, knees not locked
@@ -135,7 +135,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions and ensure to lock the safety pins properly once you are done. You do not want that platform falling on you fully loaded.
 
 ### 12. Wide-Grip Lat Pulldown
-- File: `Wide-Grip_Lat_Pulldown.webp`
+- File: `Wide-Grip_Lat_Pulldown.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Camera: behind
 - Must be right: bar to the upper chest, never behind the neck, elbows down, slight lean back

@@ -9725,7 +9725,8 @@ const probe=page=>page.evaluate(async()=>(await import("/js/ui/mannequin.js")).m
 /* The safety gate (docs/FIGURE-V3.md 2.6): the app shows no figure that has not been
    reviewed, and none has yet. The renderer is still tested, on a figure marked checked
    for the length of one test through the records' test hook. */
-function checkFig(page,name){return page.evaluate(async n=>{(await import("/js/data/mannequin/records.js")).markCheckedForTest(n);},name);}
+/* As an exercise with a checked figure and no photographs of Bunyan's own yet, which would come first (4.51). */
+function checkFig(page,name){return page.evaluate(async n=>{const E=await import("/js/data/exercises.js");await E.loadExDB();E.noShotsForTest(n);(await import("/js/data/mannequin/records.js")).markCheckedForTest(n);},name);}
 async function waitLive(page){
   for(let i=0;i<40;i++){const s=await mq(page);if(s.length&&s[0].frames>0)return s;await pause(page,250);}
   throw new Error("the figure never drew: "+JSON.stringify(await mq(page)));}
@@ -10129,8 +10130,8 @@ await test("Bunyan's own exercise photographs (owner, 26 Dec: one man, start and
   const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js");await E.loadExDB();
     const src=await (await fetch("/js/data/exercises.js")).text(),ids=/var SHOTS="([^"]*)"/.exec(src)[1].split(" "),miss=[];
     for(const i of ids)for(const k of ["-0","-1","-s"]){const x=await fetch("img/exp/"+i+k+".webp");if(!x.ok)miss.push(i+k);if(k==="-s"&&!E.nameOfExId(i))miss.push("name "+i);}
-    return [ids.length>=8,miss,E.exThumb("Pullups"),E.exImg("Pullups",1),E.exThumb("Leg Press")];});
-  eq(r,[true,[],"img/exp/Pullups-s.webp","img/exp/Pullups-1.webp","img/ex/Leg_Press.webp"]);
+    return [ids.length>=8,miss,E.exThumb("Pullups"),E.exImg("Pullups",1),E.exThumb(E.LIB.map(l=>l[0]).find(n=>E.exIdOf(n)&&!E.ownShots(n)))];});
+  eq([...r.slice(0,4),/^img\/ex\//.test(r[4])],[true,[],"img/exp/Pullups-s.webp","img/exp/Pullups-1.webp",true]);
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Pullups"});});await pause(page,900);
   eq(await page.$$eval(".exd-form2.own figure",a=>a.map(f=>[f.querySelector("img").getAttribute("src"),Math.abs(f.offsetWidth-f.offsetHeight)<=1])),
     [["img/exp/Pullups-0.webp",true],["img/exp/Pullups-1.webp",true]],"start and finish, square, not the figure");
