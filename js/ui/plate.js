@@ -14,7 +14,7 @@ export {plateSvg};
 /* ---- the Food pages' own parts (owner, 25 Dec; Figma "Food · simpler") ------------------
    One set of parts for Food, a meal, adding food, an amount and the meal plan: the top
    row, the large plate, the three macros and the one main button. */
-var FI={star:'<path d="M12 3.8l2.5 5.1 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.6 1-5.6-4.1-4 5.7-.8z"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9.5l6 6 6-6"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',download:'<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+var FI={star:'<path d="M12 3.8l2.5 5.1 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.6 1-5.6-4.1-4 5.7-.8z"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9.5l6 6 6-6"/>',back:'<path d="M9 7L4.500 11.500 9 16M5 11.500h9a5 5 0 0 1 0 10h-3"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',download:'<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
   pause:'<path d="M8.500 6v12M15.500 6v12"/>',play:'<path d="M8 5.5v13l10.500-6.500z"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plan:'<path d="M5 4h14v17H5zM9 2.5v3M15 2.5v3M8.5 10h7M8.5 14h7M8.5 18h4"/>',
   dots:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',code:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 8v8M11 8v8M14 8v8M16.5 8v8"/>',

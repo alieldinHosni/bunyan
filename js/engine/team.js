@@ -15,16 +15,17 @@
 
    Kept on the profile: S.helpers, those who may see mine ({id,key,to,see,may,at,sentAt,hist});
    S.people, those I help ({id,key,name,at,up,sent}). Loaded only when their pages open. */
-import {S, curProfile, split} from "../state.js";
+import {S, curProfile, programSince, split} from "../state.js";
 import {num, today} from "../util.js";
 import {addDays} from "./schedule.js";
-import {leastKcal, lastWeight, who} from "./formulas.js";
-import {goalOf, GOALS, kidneys, setProtein, whyNoCut} from "../data/goals.js";
+import {lastWeight, who} from "./formulas.js";
+import {leastKcalOf, macroTargetsOf, proteinFor} from "./body.js";
+import {energyExtra, goalOf, GOALS, isPreg, kidneys, stepsOf, whyNoCut} from "../data/goals.js";
 import {plannedWeek} from "./checkin.js";
 import {cleanPlan, packPlan} from "./planshare.js";
 import {sumNutrition, FOODDB} from "./nutrition.js";
 import {mealSlots} from "./meals.js";
-import {allowed, unsure} from "./mealplan.js";
+import {allowed} from "./mealplan.js";
 import {avoids, limitsOf} from "./plan.js";
 
 var TAG=/BNT([01])\.([A-Za-z0-9_-]{8,24})\.(?:([A-Za-z0-9_-]{22})\.)?([A-Za-z0-9_-]{24,})/,MAXLEN=60000;
@@ -62,20 +63,21 @@ function unseal(text,find){
 
 /* ---- what is shown ------------------------------------------------------------------------ */
 function itemsOn(d){var r=S.days[d]||{},o=[];Object.keys(r.meals||{}).forEach(function(k){((r.meals[k]||{}).items||[]).forEach(function(i){o.push(i);});});return o;}
+/* Notes are the person's own, on a program, a day or an exercise: never sent. */
+function quiet(p){if(!p)return p;delete p.notes;(p.days||[]).forEach(function(d){delete d.notes;(d.ex||[]).forEach(function(e){delete e.note;});});return p;}
 function packUpdate(see,may){
-  var now=today(),g=S.goals||{},p=S.profile||{},o={k:"up",v:1,name:String(curProfile().name||"").slice(0,40),at:Date.now(),day:now,see:see.slice(),may:!!may,ar:S.prefs&&S.prefs.lang==="ar"?1:0,lb:S.prefs&&S.prefs.unit==="lb"?1:0,goal:p.goal};
+  var now=today(),g=S.goals||{},p=S.profile||{},o={k:"up",v:1,name:String(curProfile().name||"").slice(0,40),at:Date.now(),day:now,see:see.slice(),may:!!may,ar:S.prefs&&S.prefs.lang==="ar"?1:0,goal:see.indexOf("train")>=0||see.indexOf("food")>=0?p.goal:""};
   if(see.indexOf("train")>=0){
     var from=addDays(now,-27),sp=split();
     o.week=plannedWeek(sp);
     o.sess=(S.sessions||[]).filter(function(s){return s.date>=from&&s.date<=now;}).slice(0,40).map(function(s){
       return {d:s.date,n:s.dayName||"",m:Math.round((+s.activeMs||0)/6e4),e:(s.entries||[]).filter(function(e){return (e.sets||[]).length;}).map(function(e){
         return [e.name,e.sets.map(function(x){return [num(x.w),num(x.r)];})];})};});
-    if(sp)o.prog=packPlan({program:sp,own:S.myEx||[]});
+    if(sp){o.prog=packPlan({program:sp,own:S.myEx||[]});quiet(o.prog.program);}
+    var since=programSince&&programSince();if(typeof since==="string"&&/^\d{4}-/.test(since))o.since=since.slice(0,10);
     o.steps=num(g.steps);o.walk=[];for(var w=6;w>=0;w--){var sd=addDays(now,-w),sv=num((S.days[sd]||{}).steps);if(sv)o.walk.push([sd,sv]);}}
   if(see.indexOf("food")>=0){
     o.t={kcal:num(g.kcal),p:num(g.p),c:num(g.c),f:num(g.f),water:num(g.water)};
-    /* The least their own Bunyan would set, so nothing under it is suggested. The reason stays here. */
-    var lk=leastKcal();if(lk)o.least=Math.round(lk/10)*10;
     o.food=[];for(var i=13;i>=0;i--){var d=addDays(now,-i),it=itemsOn(d);if(it.length){var x=sumNutrition(it),r=[d,Math.round(x.kcal),Math.round(x.p)];if(i<5)r.push(it.slice(0,25).map(function(y){return String(y.n||"").slice(0,40);}));o.food.push(r);}}
     var ml=packPlan({slots:mealSlots()});if(ml.meals)o.meals=ml;}
   if(see.indexOf("weight")>=0){
@@ -88,18 +90,20 @@ function str(x,n){return typeof x==="string"?x.slice(0,n||80):"";}
 function nn(x,lo,hi){x=+x;return isFinite(x)?Math.max(lo,Math.min(hi,x)):0;}
 function dayOk(x){return /^\d{4}-\d\d-\d\d$/.test(x)?x:"";}
 function arr(x,n){return Array.isArray(x)?x.slice(0,n):[];}
+/* A goal by its own name: "constructor" is in every object, and no goal. */
+function goalKey(x){return typeof x==="string"&&Object.prototype.hasOwnProperty.call(GOALS,x)?x:"";}
 function cleanUpdate(o){
   if(!o||o.k!=="up"||o.v!==1||!dayOk(o.day))return null;
-  var u={name:str(o.name,40),at:nn(o.at,0,4e12),day:o.day,see:arr(o.see,3).filter(function(x){return SEE.indexOf(x)>=0;}),may:o.may===true,ar:o.ar?1:0,goal:GOALS[o.goal]?o.goal:""};
+  var u={name:str(o.name,40),at:nn(o.at,0,4e12),day:o.day,see:arr(o.see,3).filter(function(x){return SEE.indexOf(x)>=0;}),may:o.may===true,ar:o.ar?1:0,goal:goalKey(o.goal)};
   if(u.see.indexOf("train")>=0){
     u.week=Math.round(nn(o.week,0,14));
     u.sess=arr(o.sess,40).filter(function(s){return s&&dayOk(s.d);}).map(function(s){return {d:s.d,n:str(s.n,60),m:Math.round(nn(s.m,0,600)),e:arr(s.e,30).filter(function(e){return Array.isArray(e)&&str(e[0]);}).map(function(e){
       return [str(e[0],120),arr(e[1],30).filter(Array.isArray).map(function(x){return [nn(x[0],0,1000),Math.round(nn(x[1],0,3600))];})];})};});
-    var pg=o.prog&&cleanPlan(o.prog);if(pg&&pg.program)u.prog=pg;
+    var pg=o.prog&&cleanPlan(o.prog);if(pg&&pg.program){quiet(pg.program);u.prog=pg;}
+    u.since=dayOk(o.since);
     u.steps=Math.round(nn(o.steps,0,60000));u.walk=arr(o.walk,7).filter(function(x){return Array.isArray(x)&&dayOk(x[0]);}).map(function(x){return [x[0],Math.round(nn(x[1],0,2e5))];});}
   if(u.see.indexOf("food")>=0){
     var g=o.t||{};u.t={kcal:Math.round(nn(g.kcal,0,9000)),p:Math.round(nn(g.p,0,500)),c:Math.round(nn(g.c,0,1200)),f:Math.round(nn(g.f,0,400)),water:Math.round(nn(g.water,0,8000))};
-    u.least=Math.round(nn(o.least,0,6000));
     u.food=arr(o.food,14).filter(function(x){return Array.isArray(x)&&dayOk(x[0]);}).map(function(x){return [x[0],Math.round(nn(x[1],0,20000)),Math.round(nn(x[2],0,1500)),arr(x[3],25).map(function(y){return str(y,40);}).filter(Boolean)];});
     var ml=o.meals&&cleanPlan(o.meals);if(ml&&ml.meals)u.meals=ml;}
   if(u.see.indexOf("weight")>=0){
@@ -110,26 +114,32 @@ function cleanUpdate(o){
 function daysApart(a,b){return Math.round((Date.parse(b)-Date.parse(a))/864e5);}
 function weekOf(u,now){
   now=now||today();
-  var o={old:daysApart(u.day,now),flags:[]},f=function(k,sev,v){o.flags.push({k:k,sev:sev,v:v||{}});},last=function(x){var n=daysApart(x,u.day);return n>=0&&n<7;};
+  var o={old:daysApart(u.day,now),flags:[]},f=function(k,sev,v){o.flags.push({k:k,sev:sev,v:v||{}});},sees=0,
+    /* Seven days: today with them once something is logged in it, else the seven before it. */
+    week=function(l){var t0=l.some(function(x){return x===u.day;})?0:1;return function(x){var n=daysApart(x,u.day);return n>=t0&&n<t0+7;};};
   if(u.sess){
-    o.done=u.sess.filter(function(s){return last(s.d);}).length;o.plan=u.week;
-    var ls=u.sess.map(function(s){return s.d;}).sort().pop();o.lastSess=ls||"";
-    if(u.week&&!u.sess.length)f("none",2);else if(ls&&daysApart(ls,u.day)>=7)f("gap",2,{n:daysApart(ls,u.day)});else if(u.week&&u.week-o.done>=2)f("missed",1,{n:u.week-o.done});}
+    var ds=u.sess.map(function(s){return s.d;}),inw=week(ds);o.done=ds.filter(inw).length;o.plan=u.week;if(u.week&&!(u.since&&daysApart(u.since,u.day)<7))sees++;
+    var ls=ds.slice().sort().pop(),young=u.since&&daysApart(u.since,u.day)<7;o.lastSess=ls||"";
+    if(young){}else if(u.week&&!u.sess.length)f("none",2);else if(ls&&daysApart(ls,u.day)>=7)f("gap",2,{n:daysApart(ls,u.day)});else if(u.week&&u.week-o.done>=2)f("missed",1,{n:u.week-o.done});}
   if(u.food){
     /* Today is not over: averages are of the days before it. */
     var w=u.food.filter(function(x){var n=daysApart(x[0],u.day);return n>=1&&n<=7;});
-    o.logged=u.food.filter(function(x){return last(x[0]);}).length;
+    var inf=week(u.food.map(function(x){return x[0];}));o.logged=u.food.filter(function(x){return inf(x[0]);}).length;if(o.logged>=3)sees++;
     if(w.length){o.kcal=Math.round(w.reduce(function(a,x){return a+x[1];},0)/w.length);o.p=Math.round(w.reduce(function(a,x){return a+x[2];},0)/w.length);}
     if(o.logged<3)f("nolog",1,{n:o.logged});
     else if(w.length>=3&&u.t.kcal){
-      if(u.least&&o.kcal<u.least*.8)f("low",3,{n:o.kcal,k:u.least});
+      if(o.kcal<Math.max(900,u.t.kcal*.6))f("low",3,{n:o.kcal,k:u.t.kcal});
       else if(o.kcal>u.t.kcal*1.15)f("over",1,{n:o.kcal-u.t.kcal});else if(o.kcal<u.t.kcal*.8)f("under",1,{n:u.t.kcal-o.kcal});
       if(u.t.p&&o.p<u.t.p*.75)f("protein",1,{n:o.p,k:u.t.p});}}
   if(u.body){
     var b=u.body;o.w=b.length?b[b.length-1][1]:0;
-    var bk=b.filter(function(x){var n=daysApart(x[0],u.day);return n>=21&&n<=42;}),fr=b.filter(function(x){return daysApart(x[0],u.day)<=7;}),av=function(l){return l.reduce(function(a,x){return a+x[1];},0)/l.length;};
-    if(bk.length&&fr.length){var wk=(daysApart(bk[0][0],fr[fr.length-1][0])+daysApart(bk[bk.length-1][0],fr[0][0]))/14;if(wk>1){o.rate=(av(fr)-av(bk))/wk;if(o.rate<-.01*av(bk))f("fast",3,{w:-o.rate});}}
+    /* Against four weeks ago, or as far back as there is, ten days at the least. */
+    var bk=b.filter(function(x){var n=daysApart(x[0],u.day);return n>=21&&n<=42;});if(!bk.length)bk=b.filter(function(x){var n=daysApart(x[0],u.day);return n>=10&&n<21;}).slice(0,3);if(bk.length&&b.length>2)sees++;
+    var fr=b.filter(function(x){return daysApart(x[0],u.day)<=7;}),av=function(l){return l.reduce(function(a,x){return a+x[1];},0)/l.length;};
+    if(bk.length&&fr.length){var wk=(daysApart(bk[0][0],fr[fr.length-1][0])+daysApart(bk[bk.length-1][0],fr[0][0]))/14;if(wk>=1){o.rate=(av(fr)-av(bk))/wk;if(o.rate<-.01*av(bk))f("fast",3,{w:-o.rate});}}
     if(b.length&&daysApart(b[b.length-1][0],u.day)>21)f("noweigh",1,{n:daysApart(b[b.length-1][0],u.day)});}
+  /* Enough to say all is well, and not only that nothing was seen. */
+  o.sees=sees;
   o.flags.sort(function(a,b){return b.sev-a.sev;});
   return o;}
 
@@ -140,32 +150,49 @@ function packChanges(list,note,from){return {k:"ch",v:1,at:Date.now(),from:Strin
 function cleanChanges(o){
   if(!o||o.k!=="ch"||o.v!==1)return null;
   var ch=arr(o.ch,10).map(function(c){
-    if(!c)return null;
-    if(FIELDS[c.f]){var v=Math.round(+c.now);return v>=FIELDS[c.f][0]&&v<=FIELDS[c.f][1]?{f:c.f,was:Math.round(nn(c.was,0,60000)),now:v}:null;}
-    if(c.f==="goal")return GOALS[c.now]?{f:"goal",was:GOALS[c.was]?c.was:"",now:c.now}:null;
+    if(!c||typeof c.f!=="string")return null;
+    if(Object.prototype.hasOwnProperty.call(FIELDS,c.f)){var v=Math.round(+c.now);return v>=FIELDS[c.f][0]&&v<=FIELDS[c.f][1]?{f:c.f,was:Math.round(nn(c.was,0,60000)),now:v}:null;}
+    if(c.f==="goal")return goalKey(c.now)?{f:"goal",was:goalKey(c.was),now:c.now}:null;
     if(c.f==="program"||c.f==="meals"){var pl=cleanPlan(c.now);return pl&&pl[c.f]?{f:c.f,was:str(c.was,80),now:pl}:null;}
     return null;}).filter(Boolean),seen={};
   ch=ch.filter(function(c){if(seen[c.f])return false;seen[c.f]=1;return true;});
   return {at:nn(o.at,0,4e12),from:str(o.from,40),note:str(o.note,400),ch:ch};}
 /* What it is on this phone now. */
 function nowOf(f){var g=S.goals||{};return f==="goal"?(S.profile||{}).goal:f==="program"?((split()||{}).name||""):f==="meals"?"":num(g[f]);}
-/* One suggestion against the person it is for. → {ok, why, args, moved}: why, where it is refused,
-   is said in their words (ui/team.js); moved: they have changed it themselves since. */
-function judge(c){
-  var me=who(),kg=lastWeight()||num((S.profile||{}).weight),o={ok:true},no=function(w,a){o.ok=false;o.why=w;o.args=a||{};};
-  if(c.f==="kcal"){var lk=leastKcal();if(!lk)no("noweight");else if(c.now<Math.floor(lk/10)*10)no(whyNoCut(me)?"hold":"least",{k:Math.round(lk/10)*10});}
-  else if(c.f==="p"){var sp=setProtein(me);
-    if(kidneys(me)&&c.now>(sp||kg*.8)*1.05)no("kidney",{k:sp||Math.round(kg*.8)});
-    else if(kg&&c.now>kg*3)no("protein",{k:Math.round(kg*2.4)});}
+/* One suggestion against the person it is for. goal: the goal that will be in force with it, when it
+   comes with another. → {ok, why, args, moved}: why, where it is refused, is said in their words
+   (ui/team.js); moved: they have changed it themselves since. The limits are their own Bunyan's: who may
+   not eat less and the least (goals.js, body.js), protein by age, lifting and kidneys (proteinRule). */
+function judge(c,goal){
+  var me=Object.assign({},who(),goal?{goal:goal}:{}),kg=lastWeight()||num((S.profile||{}).weight),age=num(me.age),sick=kidneys(me),o={ok:true},no=function(w,a){o.ok=false;o.why=w;o.args=a||{};};
+  var least=function(){return leastKcalOf(me,S.body,S.energy);},prot=function(v){
+    var b=proteinFor(me,kg),hi=sick?b*1.05:age<18||age>=65?b*1.3:Math.max(b*1.3,Math.min(kg*2.6,260)),lo=b*.6;
+    if(v>hi)no(sick?"kidney":"protein",{k:sick?b:Math.round(hi/5)*5});else if(v<lo)no("little",{k:Math.round(lo/5)*5});};
+  if(c.f==="kcal"){var lk=least();if(!lk)no("noweight");else if(c.now<Math.floor(lk/10)*10)no(whyNoCut(me)?"hold":"least",{k:Math.round(lk/10)*10});}
+  else if(c.f==="p"){if(!kg)no("noweight");else prot(c.now);}
+  else if(c.f==="water"){var wl=isPreg(me)||energyExtra(me)>0?2000:1500,wh=sick?Math.max(num((S.goals||{}).water),1500):5000;if(c.now<wl)no("waterlow",{k:wl});else if(c.now>wh)no(sick?"kidneywater":"waterhigh",{k:wh});}
+  else if(c.f==="steps"){var was=num((S.goals||{}).steps),sh=isPreg(me)||age>=60||age<18?Math.max(was,stepsOf(me)||6000)*1.3:20000;if(c.now>sh)no("steps",{k:Math.round(sh/500)*500});}
   else if(c.f==="goal"&&goalOf(c.now).kcal<0&&whyNoCut(me))no("hold",{});
   else if(c.f==="meals"){
-    /* What they leave out is often an allergy: a meal with it is not taken in, whoever sent it. */
-    var pr=S.prefs||{},pref={diet:pr.diet,avoid:pr.avoid||[]},by={};(FOODDB||[]).forEach(function(f){by[f.id]=f;});
-    var bad=[];c.now.meals.forEach(function(m){m.plan.forEach(function(i){var f=by[i.fid]||{id:i.fid||"x",n:i.n};if((!allowed(f,pref)||unsure(f,pref))&&bad.indexOf(i.n)<0)bad.push(i.n);});});
-    if(bad.length)no("avoid",{l:bad.slice(0,4)});}
+    /* What they leave out is often an allergy: a meal with it is not taken in, whoever sent it. A food is
+       the list's own only when its name is too; one the list does not know is not taken on trust. */
+    var pr=S.prefs||{},pref={diet:pr.diet,avoid:pr.avoid||[]},strict=pref.avoid.length>0||pref.diet&&pref.diet!=="any",by=Object.create(null),nm=Object.create(null);(FOODDB||[]).forEach(function(f){by[f.id]=f;nm[f.n.toLowerCase()]=f;});
+    var bad=[],odd=[],k=0,p=0;c.now.meals.forEach(function(m){m.plan.forEach(function(i){k+=num(i.kcal);p+=num(i.p);
+      var d=by[i.fid];if(!d||d.n!==i.n)d=nm[String(i.n).toLowerCase()];var f=d||{id:"x",n:i.n};
+      if(!allowed(f,pref)){if(bad.indexOf(i.n)<0)bad.push(i.n);}else if(strict&&f!==d&&odd.indexOf(i.n)<0)odd.push(i.n);});});
+    var ml=least();
+    if(bad.length)no("avoid",{l:bad.slice(0,4)});else if(odd.length)no("unknown",{l:odd.slice(0,4)});
+    else if(ml&&k<ml*.9)no("mealslow",{k:Math.round(ml/10)*10,n:Math.round(k)});else if(kg&&sick)prot(p);}
   else if(c.f==="program"){var L=limitsOf(me),n=0;c.now.program.days.forEach(function(d){d.ex.forEach(function(e){if(avoids(e.name,L))n++;});});if(n)o.warn=n;}
   if(c.f!=="program"&&c.f!=="meals"&&c.was&&String(nowOf(c.f))!==String(c.was))o.moved=true;
   if(FIELDS[c.f]&&num(nowOf(c.f))===c.now||c.f==="goal"&&nowOf("goal")===c.now)o.same=true;
   return o;}
+/* The changes that would be taken with these ticks, each judged with the goal that would then be theirs;
+   and what a new goal brings to the day's food where no number came with it. */
+function weigh(ch,off){
+  var g=ch.filter(function(c,i){return c.f==="goal"&&!off[i]&&judge(c).ok;})[0],goal=g?g.now:"",r=ch.map(function(c,i){var j=judge(c,goal);return {c:c,j:j,on:j.ok&&!j.same&&!off[i]};}),
+    has=function(f){return r.some(function(x){return x.on&&x.c.f===f;});};
+  var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
+  return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}
 
-export {cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+export {weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};

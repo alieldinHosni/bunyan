@@ -8,7 +8,7 @@
      changes  what my coach suggests, was and now, taken or not
    Loaded when one of them opens (views/profile.js), with its taps. */
 import {t, tl} from "../i18n/dict.js";
-import {S, addProgram, curProfile, makeProgram, saveDB, split} from "../state.js";
+import {CUR, S, addProgram, curProfile, dataRev, makeProgram, saveDB} from "../state.js";
 import {esc, fmtN, num, r1, shortd, today, uid} from "../util.js";
 import {fmtW} from "../units.js";
 import {exName, planName} from "../i18n/exnames.js";
@@ -18,7 +18,7 @@ import {EXDB, LIB, addMine, exIdOf} from "../data/exercises.js";
 import {packPlan, planSummary} from "../engine/planshare.js";
 import {mealSlots} from "../engine/meals.js";
 import {rebase} from "../engine/drift.js";
-import {cleanChanges, cleanUpdate, daysApart, judge, newPair, nowOf, packChanges, packUpdate, seal, unseal, weekOf} from "../engine/team.js";
+import {cleanChanges, cleanUpdate, daysApart, newPair, nowOf, packChanges, packUpdate, seal, unseal, weekOf, weigh} from "../engine/team.js";
 import {whyNoCut} from "../data/goals.js";
 import {who} from "../engine/formulas.js";
 import {WHOCUT} from "../engine/conditions.js";
@@ -30,7 +30,6 @@ import {toast, V} from "./view.js";
 import {render} from "./render.js";
 import {askConfirm, ACT} from "./actions.js";
 import {has, key} from "./handlers/registry.js";
-import {shareText} from "./handlers/common.js";
 
 function helpers(){return Array.isArray(S.helpers)?S.helpers:(S.helpers=[]);}
 function people(){return Array.isArray(S.people)?S.people:(S.people=[]);}
@@ -44,20 +43,26 @@ function dayOfAt(at){var d=new Date(at);return d.getFullYear()+"-"+("0"+(d.getMo
 function top(title,sub){return '<div class="dhead fs-top">'+backArrow()+'<div class="fs-top-t"><h1 class="dhead-t">'+esc(title)+'</h1>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div><i></i></div>';}
 function sw(attr,on,name,sub){return '<button class="srow" '+attr+' role="switch" aria-checked="'+on+'"><span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'+(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span><span class="tgl'+(on?' on':'')+'" aria-hidden="true"><i></i></span></button>';}
 function face(name){return '<span class="tm-f" aria-hidden="true">'+esc((String(name||"?").trim().charAt(0)||"?").toUpperCase())+'</span>';}
-var SEEN={train:["Workouts","Your program and the last four weeks"],food:["Food","What you ate, your targets and your meal plan"],weight:["Weight","Your weigh-ins of the last three months"]};
+var SEEN={train:["Workouts","Your goal, your program and the last four weeks"],food:["Food","What you ate, your goal, targets and meal plan"],weight:["Weight","Your weigh-ins of the last three months"]};
 
-/* The message is sealed before the button is tapped: the phone's share sheet only opens inside the tap. */
+/* The message is sealed before the button is tapped: the phone's share sheet only opens inside the tap.
+   One made before something was logged, a switch was changed or the day turned is made again. */
 var READY={};
-function prepare(k,make){
-  if(READY[k])return;READY[k]={text:""};
-  make().then(function(x){READY[k]={text:x};},function(){delete READY[k];});}
-function send(k,make,done){
-  var go=function(x){shareText(x);if(done)done();};
-  if(READY[k]&&READY[k].text){var x=READY[k].text;delete READY[k];go(x);return;}
-  make().then(go,function(){toast(t("That didn't work on this phone. Update the phone's software and try again."));});}
+function stamp(h){return [dataRev(),today(),h.see.join(),!!h.may].join("|");}
+function prepare(h){
+  var k=stamp(h),r=READY[h.id];if(r&&r.k===k)return;r=READY[h.id]={k:k,text:""};
+  updateText(h).then(function(x){r.text=x;},function(){if(READY[h.id]===r)delete READY[h.id];});}
+var FAILED="That didn't work on this phone. Update the phone's software and try again.";
+/* → Promise of whether it went: closing the share sheet is not sending. Where the phone has none, or
+   refuses, it is copied. */
+function shareIt(x){
+  var copy=function(){return navigator.clipboard.writeText(x).then(function(){toast(t("Copied. Paste it in WhatsApp."));return true;},function(){toast(t(FAILED));return false;});};
+  if(!navigator.share)try{return copy();}catch(e){return Promise.resolve(false);}
+  return navigator.share({text:x}).then(function(){return true;},function(e){if(e&&e.name==="AbortError")return false;try{return copy();}catch(z){return false;}});}
+/* The pair goes with every update, so a coach with a new phone, or who let them go, is not locked out. */
 function updateText(h){
-  return seal(packUpdate(h.see,h.may),h,!h.sentAt||h.again).then(function(c){
-    return t("My Bunyan update.")+" "+fill(t("In Bunyan: Profile, People I help, Paste their message."),{})+"\n\n"+c;});}
+  return seal(packUpdate(h.see,h.may),h,true).then(function(c){
+    return t("My Bunyan update.")+" "+t("In Bunyan: Profile, People I help, Paste their message.")+"\n\n"+c;});}
 
 /* ---- mine ---------------------------------------------------------------------------------- */
 function unnamed(){var x=curProfile().name;return !x||x==="Me";}
@@ -66,7 +71,7 @@ function vMine(){
   if(l.length&&!d.add){
     var h='<div class="fs tm">'+top(t("My coach"));
     l.forEach(function(x){
-      prepare("up:"+x.id,function(){return updateText(x);});
+      prepare(x);
       h+='<section class="tm-c"><div class="tm-h">'+face(x.to)+'<span><b>'+esc(x.to||t("My coach"))+'</b><small>'+esc(x.sentAt?fill(t("Last sent {d}"),{d:ago(dayOfAt(x.sentAt))}):t("Nothing sent yet"))+'</small></span></div>'
        +goBtn('data-tmsend="'+esc(x.id)+'"',esc(t("Send an update")),"up")
        +'<button class="btn g tm-b" data-tmpaste="1">'+esc(t("Read what they sent"))+'</button>'
@@ -95,7 +100,7 @@ function vPeople(){
   if(!l.length)h+='<div class="tm-hero" aria-hidden="true">'+glyph("people")+'</div><p class="tm-lead">'+esc(t("Follow someone's training, food and weight, and adjust their plan."))+'</p>'
     +'<ol class="tm-ol"><li>'+esc(t("They open Bunyan: Profile, then Share with a coach, and send you the message."))+'</li><li>'+esc(t("Copy the whole message in WhatsApp."))+'</li><li>'+esc(t("Come back here and tap Paste their message."))+'</li></ol>';
   else h+='<div class="fs-rows">'+l.slice().sort(function(a,b){return sevOf(b)-sevOf(a)||b.at-a.at;}).map(function(x){
-      var w=weekOf(x.up),s=w.flags[0],line=w.old>7?fill(t("No update for {n} days"),{n:w.old}):s?flagSays(s,x,true):t("On track");
+      var w=weekOf(x.up),s=w.flags[0],line=w.old>7?esc(fill(t("No update for {n} days"),{n:w.old})):s?flagSays(s,x,true):esc(t(w.sees?"On track":"Not enough logged yet to tell"));
       return '<button class="fs-row tm-p" data-k="tp:'+esc(x.id)+'" data-tmperson="'+esc(x.id)+'">'+face(x.name)+'<span class="fs-rt"><b>'+esc(x.name||t("Someone"))+'</b><small>'+line+'</small></span>'
        +(s&&s.sev>1||w.old>7?'<i class="tm-dot'+(s&&s.sev>2?' bad':'')+'" aria-hidden="true"></i>':'')+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")+'</div>';
   return h+goBtn('data-tmpaste="1"',esc(t("Paste their message")),"download")+'</div>';}
@@ -130,7 +135,7 @@ function vPerson(){
   if(u.food)T.push(tile(w.kcal?fmtN(w.kcal):"—",t("kcal a day"),u.t.kcal?esc(t("target"))+' '+n(fmtN(u.t.kcal)):""));
   if(u.body)T.push(tile(w.w?esc(fmtW(w.w).replace(/ .*/,"")):"—",fmtW(1).replace(/^[\d.,]+\s*/,""),w.rate!=null&&Math.abs(w.rate)>=.05?(w.rate>0?"↑ ":"↓ ")+esc(fmtW(Math.round(Math.abs(w.rate)*10)/10))+' '+esc(t("a week")):w.rate!=null?esc(t("steady")):esc(t("Weight"))));
   if(T.length)h+='<div class="tm-t">'+T.join("")+'</div>';
-  h+='<h2 class="fs-ih">'+esc(t("Worth a look"))+'</h2>'+(w.flags.length?'<ul class="tm-fl">'+w.flags.slice(0,3).map(function(f){return '<li class="s'+f.sev+'">'+flagSays(f,x)+'</li>';}).join("")+'</ul>':'<p class="tm-ok">'+fi("check")+esc(t("Everything is on track. Tell them so."))+'</p>');
+  h+='<h2 class="fs-ih">'+esc(t("Worth a look"))+'</h2>'+(w.flags.length?'<ul class="tm-fl">'+w.flags.slice(0,3).map(function(f){return '<li class="s'+f.sev+'">'+flagSays(f,x)+'</li>';}).join("")+'</ul>':w.sees?'<p class="tm-ok">'+fi("check")+esc(t("Everything is on track. Tell them so."))+'</p>':'<p class="tm-n">'+esc(t("Not enough logged yet to tell"))+'</p>');
   if(u.may)h+=goBtn('data-tmadjust="'+esc(x.id)+'"',esc(t("Adjust their plan")),"right");
   else h+='<p class="tm-n">'+esc(t("They share this to look at only."))+'</p>';
   if(x.sent)h+='<p class="tm-n">'+esc(fill(t("You sent changes {d}."),{d:ago(dayOfAt(x.sent.at))}))+' '+esc(t(tookAll(x)?"They are in place.":"Not seen in their last update yet."))+'</p>';
@@ -160,14 +165,14 @@ function vAdjust(){
   var u=x.up,d=draftOf(x),h='<div class="fs tm">'+top(t("Adjust their plan"),x.name);
   var row=function(f,base){return base?'<div class="tm-s"><span><b>'+esc(t(LBL[f]))+'</b><small id="tm_w_'+f+'">'+was(f,base,d[f])+'</small></span>'
     +hb('<button data-tmstep="'+f+'|-1" aria-label="'+esc(t("Less")+": "+t(LBL[f]))+'">'+fi("minus")+'</button>')+'<b class="tm-v" id="tm_v_'+f+'">'+amt(f,d[f])+'</b>'+hb('<button data-tmstep="'+f+'|1" aria-label="'+esc(t("More")+": "+t(LBL[f]))+'">'+fi("plus")+'</button>')+'</div>':"";};
-  if(u.t)h+=row("kcal",u.t.kcal)+(u.least?'<p class="tm-n">'+esc(t("Their Bunyan sets no less than"))+' '+amt("kcal",u.least)+'.</p>':'')+row("p",u.t.p)+row("water",u.t.water);
+  if(u.t)h+=row("kcal",u.t.kcal)+row("p",u.t.p)+row("water",u.t.water);
   h+=row("steps",u.steps);
   h+='<label class="tm-in"><span>'+esc(t("Goal"))+'</span><select id="tm_goal">'+GOAL_ORDER.map(function(g){return '<option value="'+g+'"'+(d.goal===g?' selected':'')+'>'+esc(t(GOALS[g].label))+'</option>';}).join("")+'</select></label>';
   if(u.sess)h+='<label class="tm-in"><span>'+esc(t("Program"))+'</span><select id="tm_prog"><option value="">'+esc(t("Keep theirs"))+'</option>'+(S.programs||[]).map(function(p){return '<option value="'+esc(p.id)+'"'+(d.program===p.id?' selected':'')+'>'+esc(fill(t("Send mine: {x}"),{x:planName(p.name)}))+'</option>';}).join("")+'</select></label>'
     +(u.prog?'<button class="tlink tm-cp" data-tmcopy="'+esc(x.id)+'">'+esc(t("Copy theirs to my programs, to edit it"))+'</button>':'');
   if(u.food&&mealSlots().some(function(s){return (s.plan||[]).length;}))h+='<div class="sg-list tm-l">'+sw('data-tmmeals="1"',!!d.meals,t("Send my meal plan"),t("It replaces theirs, if they accept"))+'</div>';
   return h+'<label class="tm-in"><span>'+esc(t("A note to them"))+'</span><textarea id="tm_note" rows="3" maxlength="400" placeholder="'+esc(t("Well done this week. Try…"))+'">'+esc(d.note||"")+'</textarea></label>'
-   +'<p class="as-err" id="tm_err" aria-live="polite"></p>'+goBtn('data-tmgo="'+esc(x.id)+'"',esc(fill(t("Send to {x}"),{x:x.name||t("them")})),"up")+'<p class="tm-n">'+esc(t("They see what it was and what it becomes, and choose."))+'</p></div>';}
+   +'<p class="as-err" id="tm_err" aria-live="polite"></p>'+goBtn('data-tmgo="'+esc(x.id)+'"',esc(fill(t("Send to {x}"),{x:x.name||t("them")})),"up")+'<p class="tm-n">'+esc(t("They see what it was and what it becomes, and choose. Their Bunyan refuses what is not safe for them."))+'</p></div>';}
 function was(f,a,b){return a===b?esc(t("as it is")):esc(t("was"))+' '+amt(f,a);}
 function changesOf(x){
   var u=x.up,d=draftOf(x),l=[],base={kcal:u.t&&u.t.kcal,p:u.t&&u.t.p,water:u.t&&u.t.water,steps:u.steps};
@@ -188,7 +193,7 @@ function vPaste(){
    +'<p class="as-err" id="tm_err" role="alert">'+(d.err?esc(t(ERR[d.err]||ERR.bad)):"")+'</p><button class="btn g tm-b" data-tmread="1">'+esc(t("Read it"))+'</button></div>';}
 function keyFor(id){var x=byId(people(),id)||byId(helpers(),id);return x?x.key:"";}
 function readTeam(text){
-  var bad=function(e){V.team={p:"paste",err:e,text:String(text||"").slice(0,300)};render();};
+  var bad=function(e){V.team={p:"paste",err:e};render();var b=document.getElementById("tm_txt");if(b)b.value="";};
   return unseal(text,keyFor).then(function(r){
     if(r.err){bad(r.err);return;}
     if(r.msg&&r.msg.k==="up"){
@@ -209,19 +214,24 @@ function readTeam(text){
 function valSays(f,v){return f==="goal"?esc(GOALS[v]?t(GOALS[v].label):"—"):f==="program"?esc(planName(v||"")||"—"):amt(f,v);}
 function lineSaid(l){return l.f==="meals"?esc(t("A new meal plan")):esc(t(LBL[l.f]))+': '+valSays(l.f,l.was)+ARR()+valSays(l.f,l.now);}
 function whyNot(j){
-  var w=whyNoCut(who()),a=j.args||{};
-  return j.why==="hold"?esc(t(WHOCUT[w]||""))+' '+esc(t("Eating less is not safe for you now, so this stays as it is.")):j.why==="least"?esc(t("Under the least that is safe for you:"))+' '+amt("kcal",a.k)
-    :j.why==="kidney"?esc(t("Too much protein with kidney disease. Your limit here is"))+' '+amt("p",a.k):j.why==="protein"?esc(t("More protein than your body can use. The most is about"))+' '+amt("p",a.k)
-    :j.why==="avoid"?esc(t("It has food you leave out:"))+' '+esc((a.l||[]).map(function(x){return foodName({n:x});}).join(", ")):j.why==="noweight"?esc(t("Log your weight first, so it can be checked.")):"";}
+  var w=whyNoCut(who()),a=j.args||{},names=function(){return esc((a.l||[]).map(function(x){return foodName({n:x});}).join(", "));};
+  var M={least:["Under the least that is safe for you:","kcal"],kidney:["Too much protein with kidney disease. Your limit here is","p"],protein:["More protein than is right for you. The most is about","p"],little:["Too little protein for you. The least is about","p"],
+    waterlow:["Too little water for you. The least is","water"],waterhigh:["Too much water in a day. The most is","water"],kidneywater:["With kidney disease, how much you drink is your doctor's to say. Yours stays at","water"],steps:["Too big a jump for you now. The most is about","steps"],
+    mealslow:["Too little food for a day. You need at least","kcal"]}[j.why];
+  return j.why==="hold"?esc(t(WHOCUT[w]||""))+' '+esc(t("Eating less is not safe for you now, so this stays as it is."))
+    :j.why==="avoid"?esc(t("It has food you leave out:"))+' '+names():j.why==="unknown"?esc(t("What is in these is not known, and you leave some foods out:"))+' '+names()
+    :j.why==="noweight"?esc(t("Log your weight first, so it can be checked.")):M?esc(t(M[0]))+' '+amt(M[1],a.k)+'.':"";}
 function vChanges(){
   var d=V.team,h0=byId(helpers(),d.id),c=d.c;if(!h0||!c){V.team={p:"mine"};return vMine();}
-  var nm=h0.to||c.from||t("Your coach"),can=0,h='<div class="fs tm">'+top(fill(t("From {x}"),{x:nm}),shortd(dayOfAt(c.at)));
+  var nm=h0.to||c.from||t("Your coach"),W=weigh(c.ch,d.off),can=0,h='<div class="fs tm">'+top(fill(t("From {x}"),{x:nm}),shortd(dayOfAt(c.at)));
   if(c.note)h+='<blockquote class="tm-q" dir="auto">'+esc(c.note)+'</blockquote>';
-  if(c.ch.length)h+='<h2 class="fs-ih">'+esc(t("What would change"))+'</h2><div class="tm-ch">'+c.ch.map(function(x,i){
-    var j=judge(x),on=j.ok&&!j.same&&!d.off[i];if(on)can++;
+  if(c.ch.length)h+='<h2 class="fs-ih">'+esc(t("What would change"))+'</h2><div class="tm-ch">'+W.list.map(function(r,i){
+    var x=r.c,j=r.j,on=r.on;if(on)can++;
     var body=x.f==="program"?'<small>'+valSays("program",nowOf("program"))+ARR()+'<b>'+esc(planName(x.now.program.name))+'</b> · '+n(planSummary(x.now).days)+' '+esc(t("days"))+'</small>'
       :x.f==="meals"?'<small>'+n(planSummary(x.now).meals)+' '+esc(t("meals"))+' · '+n(fmtN(Math.round(planSummary(x.now).kcal)))+' '+esc(t("kcal"))+'</small>'
       :'<small>'+valSays(x.f,nowOf(x.f))+ARR()+'<b>'+valSays(x.f,x.now)+'</b></small>';
+    /* A new goal changes the day's food with it, as choosing it oneself does: said before the yes. */
+    if(x.f==="goal"&&on&&W.food)body+=["kcal","p"].filter(function(f){return W.food[f]&&W.food[f]!==num(S.goals[f]);}).map(function(f){return '<small>'+esc(t(LBL[f]))+': '+amt(f,S.goals[f])+ARR()+'<b>'+amt(f,W.food[f])+'</b></small>';}).join("");
     var nt=!j.ok?'<small class="bad">'+whyNot(j)+'</small>':j.same?'<small>'+esc(t("You have it already"))+'</small>':j.moved?'<small class="warn">'+esc(t("You changed this yourself since your last update."))+'</small>'
       :j.warn?'<small class="warn">'+esc(fill(t("{n} exercises in it are ones your plan avoids. The coach will offer to change them."),{n:j.warn}))+'</small>':"";
     return '<button class="tm-cr'+(on?' on':'')+'" data-tmtick="'+i+'" role="checkbox" aria-checked="'+on+'"'+(j.ok&&!j.same?'':' disabled')+'><span><b>'+esc(t(LBL[x.f]))+'</b>'+body+nt+'</span><i aria-hidden="true">'+(on?fi("check"):'')+'</i></button>';}).join("")+'</div>';
@@ -234,24 +244,30 @@ function takeProgram(pk){
   var src=JSON.parse(JSON.stringify(pk.program));src.id="shared";src.from=null;src.days.forEach(function(d){d.id="x";d.ex.forEach(function(e){e.id="x";});});
   var p=makeProgram(src);p.days.forEach(function(d){d.ex.forEach(function(e){var id=exIdOf(e.name);if(id)e.exId=id;});});return p;}
 function take(){
-  var d=V.team,h=byId(helpers(),d.id),l=[],lib=LIB.length;if(!h)return;
-  var keep=JSON.stringify({goals:S.goals,goal:S.profile.goal,programs:S.programs,act:S.activeProgram,ms:S.mealSlots||null,myEx:S.myEx||null,base:S.coachBase||null,hist:h.hist||null});
-  var ok=d.c.ch.filter(function(c,i){var j=judge(c);return j.ok&&!j.same&&!d.off[i];}),food=false,train=false;
+  var d=V.team,h=byId(helpers(),d.id),l=[],lib=LIB.length,mine=CUR;if(!h)return;
+  var keep=JSON.stringify({goals:S.goals,goal:S.profile.goal,programs:S.programs,act:S.activeProgram,since:S.progSince,ms:S.mealSlots||null,myEx:S.myEx||null,base:S.coachBase||null,hist:h.hist||null});
+  var W=weigh(d.c.ch,d.off),ok=W.list.filter(function(r){return r.on;}).map(function(r){return r.c;}),got=function(f){return ok.some(function(c){return c.f===f;});};
+  if(!ok.length)return;
+  /* The goal first: the food is worked out for it. The program last, over what is kept of the old one. */
+  ok.sort(function(a,b){var o={goal:0,program:2};return (o[a.f]==null?1:o[a.f])-(o[b.f]==null?1:o[b.f]);});
   ok.forEach(function(c){
     l.push({f:c.f,was:nowOf(c.f),now:c.f==="program"?c.now.program.name:c.f==="meals"?"":c.now});
-    if(c.f==="goal")S.profile.goal=c.now;
-    else if(c.f==="program"){addProgram(takeProgram(c.now),true);train=true;}
+    if(c.f==="goal"){S.profile.goal=c.now;if(W.food)["kcal","p"].forEach(function(f){if(W.food[f]&&W.food[f]!==num(S.goals[f])){l.push({f:f,was:num(S.goals[f]),now:W.food[f]});S.goals[f]=W.food[f];}});}
+    else if(c.f==="program")addProgram(takeProgram(c.now),true);
     else if(c.f==="meals")S.mealSlots=c.now.meals.map(function(m){var s={id:m.id,plan:JSON.parse(JSON.stringify(m.plan))};if(m.name)s.name=m.name;return s;});
-    else S.goals[c.f]=c.now;
-    if(/^(kcal|p|goal)$/.test(c.f))food=true;});
-  if(ok.some(function(c){return c.f==="kcal"||c.f==="p";})){var g=S.goals,fat=goalOf(S.profile.goal).fat||.28;g.f=Math.round(num(g.kcal)*fat/9);g.c=Math.max(50,Math.round((num(g.kcal)-num(g.p)*4-g.f*9)/4));}
-  /* The coach's own plan is these now: the plan check does not offer to undo a person's yes. */
-  if(food)rebase("food");if(train)rebase("train");
-  h.hist=[{d:today(),l:l}].concat(h.hist||[]).slice(0,30);delete READY["up:"+h.id];
+    else S.goals[c.f]=c.now;});
+  if(got("kcal")||got("p")||got("goal")){var g=S.goals,fat=goalOf(S.profile.goal).fat||.28;g.f=Math.round(num(g.kcal)*fat/9);g.c=Math.max(50,Math.round((num(g.kcal)-num(g.p)*4-g.f*9)/4));
+    /* These are the coach's own targets now, whichever program is on: the plan check does not offer to undo a yes. */
+    if(S.coachBase){S.coachBase.kcal=num(g.kcal);S.coachBase.p=num(g.p);}rebase("food");}
+  if(got("program"))rebase("train");
+  h.hist=[{d:today(),l:l}].concat(h.hist||[]).slice(0,30);
   saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);
-  toast(t(l.length===1?"Changed. Send an update so they see it.":"{n} changes made. Send an update so they see them.").replace("{n}",l.length),function(){
-    var k=JSON.parse(keep);S.goals=k.goals;S.profile.goal=k.goal;S.programs=k.programs;S.activeProgram=k.act;if(k.ms)S.mealSlots=k.ms;else delete S.mealSlots;if(k.myEx)S.myEx=k.myEx;LIB.length=lib;
-    if(k.base)S.coachBase=k.base;var h2=byId(helpers(),h.id);if(h2){if(k.hist)h2.hist=k.hist;else delete h2.hist;}delete READY["up:"+h.id];saveDB();render();});}
+  toast(t(ok.length===1?"Changed. Send an update so they see it.":"{n} changes made. Send an update so they see them.").replace("{n}",ok.length),function(){
+    /* Another profile opened meanwhile is another person. */
+    if(CUR!==mine)return;
+    var k=JSON.parse(keep);S.goals=k.goals;S.profile.goal=k.goal;S.programs=k.programs;S.activeProgram=k.act;if(k.since!==undefined)S.progSince=k.since;else delete S.progSince;
+    if(k.ms)S.mealSlots=k.ms;else delete S.mealSlots;if(k.myEx)S.myEx=k.myEx;else delete S.myEx;LIB.length=lib;
+    if(k.base)S.coachBase=k.base;else delete S.coachBase;var h2=byId(helpers(),h.id);if(h2){if(k.hist)h2.hist=k.hist;else delete h2.hist;}saveDB();render();});}
 
 function page(){var p=(V.team||{}).p;return p==="people"?vPeople():p==="person"?vPerson():p==="adjust"?vAdjust():p==="paste"?vPaste():p==="changes"?vChanges():vMine();}
 function go(o){pushNav();V.team=o;render();window.scrollTo(0,0);}
@@ -261,8 +277,8 @@ ACT.tmdrop=function(_,id){S.people=people().filter(function(x){return x.id!==id;
 var ON=false;
 function register(){
   if(ON)return;ON=true;
-  key("tmsee",function(D){var a=D.tmsee.split("|"),h=byId(helpers(),a[0]);if(!h)return;var i=h.see.indexOf(a[1]);if(i>=0)h.see.splice(i,1);else h.see.push(a[1]);delete READY["up:"+h.id];saveDB();render();return;});
-  key("tmmay",function(D){var h=byId(helpers(),D.tmmay);if(!h)return;h.may=!h.may;delete READY["up:"+h.id];saveDB();render();return;});
+  key("tmsee",function(D){var a=D.tmsee.split("|"),h=byId(helpers(),a[0]);if(!h)return;var i=h.see.indexOf(a[1]);if(i>=0)h.see.splice(i,1);else h.see.push(a[1]);saveDB();render();return;});
+  key("tmmay",function(D){var h=byId(helpers(),D.tmmay);if(!h)return;h.may=!h.may;saveDB();render();return;});
   key("tmf",function(D){var f=V.team.f,o=document.getElementById("tm_to"),m=document.getElementById("tm_me");if(o)f.to=o.value;if(m)f.me=m.value;if(D.tmf==="may")f.may=!f.may;else{var i=f.see.indexOf(D.tmf);if(i>=0)f.see.splice(i,1);else f.see.push(D.tmf);}render();return;});
   key("tmnew",function(){var f=V.team.f,o=document.getElementById("tm_to"),nm=String(o&&o.value||"").trim();
     if(!nm){toast(t("Write their name first."));if(o)o.focus();return;}
@@ -272,20 +288,20 @@ function register(){
     if(mn&&ACT.renameprofile)ACT.renameprofile(mn);
     var p=newPair();helpers().push({id:p.id,key:p.key,to:nm.slice(0,40),see:f.see.slice(),may:!!f.may,at:Date.now(),sentAt:0});saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);return;});
   key("tmadd",function(){go({p:"mine",add:1});return;});
-  key("tmsend",function(D){var h=byId(helpers(),D.tmsend);if(!h)return;
-    /* The first message makes the pair, and is sent whole again until something has come back from them. */
-    send("up:"+h.id,function(){return updateText(h);},function(){h.sentAt=Date.now();h.again=!(h.hist&&h.hist.length);saveDB();render();});return;});
+  key("tmsend",function(D){var h=byId(helpers(),D.tmsend);if(!h)return;prepare(h);var r=READY[h.id];
+    var go=function(x){shareIt(x).then(function(ok){if(!ok)return;h.sentAt=Date.now();saveDB();render();});};
+    if(r&&r.text)go(r.text);else updateText(h).then(go,function(){toast(t(FAILED));});return;});
   key("tmstop",function(D){var h=byId(helpers(),D.tmstop);if(!h)return;askConfirm({title:fill(t("Stop sharing with {x}?"),{x:h.to}),icon:"leave",body:t("Nothing more is sent, and what they suggest no longer opens. They keep what you already sent."),cta:t("Stop sharing"),act:"tmstop",data:h.id});return;});
   key("tmdrop",function(D){var x=byId(people(),D.tmdrop);if(!x)return;askConfirm({title:fill(t("Stop following {x}?"),{x:x.name||t("them")}),icon:"leave",body:t("Their updates are deleted from this phone. Theirs is not touched."),cta:t("Stop following"),act:"tmdrop",data:x.id});return;});
   key("tmperson",function(D){go({p:"person",id:D.tmperson});return;});
   key("tmadjust",function(D){go({p:"adjust",id:D.tmadjust});return;});
-  key("tmask",function(){shareText(t("Could you send me an update? In Bunyan: Profile, My coach, Send an update."));return;});
+  key("tmask",function(){shareIt(t("Could you send me an update? In Bunyan: Profile, My coach, Send an update."));return;});
   key("tmpaste",function(){go({p:"paste"});return;});
   key("tmclip",function(){var f=document.getElementById("tm_txt"),hand=function(){toast(t("Paste it into the box, then Read it."));if(f)f.focus();};
     try{navigator.clipboard.readText().then(function(x){if(f)f.value=x;readTeam(x);},hand);}catch(e){hand();}return;});
   key("tmread",function(){readTeam((document.getElementById("tm_txt")||{}).value||"");return;});
   /* One step on one figure: its own line, nothing else drawn. */
-  key("tmstep",function(D){var a=D.tmstep.split("|"),f=a[0],x=byId(people(),V.team.id);if(!x)return;var d=draftOf(x),u=x.up,lo=f==="kcal"?Math.max(800,u.least||0):STEP[f],base=f==="steps"?u.steps:u.t[f];
+  key("tmstep",function(D){var a=D.tmstep.split("|"),f=a[0],x=byId(people(),V.team.id);if(!x)return;var d=draftOf(x),u=x.up,lo=f==="kcal"?800:STEP[f],base=f==="steps"?u.steps:u.t[f];
     d[f]=Math.max(lo,Math.round((d[f]+(+a[1])*STEP[f])/STEP[f])*STEP[f]);
     var v=document.getElementById("tm_v_"+f),w=document.getElementById("tm_w_"+f);if(v)v.innerHTML=amt(f,d[f]);if(w)w.innerHTML=was(f,base,d[f]);return;});
   key("tmmeals",function(){keepForm();V.team.d.meals=!V.team.d.meals;render();return;});
@@ -295,8 +311,9 @@ function register(){
     if(!l.length&&!nt){if(e)e.textContent=t("Change something, or write a note first.");return;}
     var msg=packChanges(l,nt,curProfile().name==="Me"?"":curProfile().name);
     seal(msg,x,false).then(function(c){
-      shareText(t("From your coach, in Bunyan.")+" "+t("Open Bunyan: Profile, My coach, Read what they sent.")+"\n\n"+c);
-      x.sent={at:msg.at,ch:l.map(function(y){return {f:y.f,now:typeof y.now==="object"?"":y.now,n:y.n||""};})};saveDB();goBack();},function(){toast(t("That didn't work on this phone. Update the phone's software and try again."));});return;});
+      return shareIt(t("From your coach, in Bunyan.")+" "+t("Open Bunyan: Profile, My coach, Read what they sent.")+"\n\n"+c).then(function(ok){
+        /* Not sent: what was chosen stays on the page. */
+        if(!ok)return;x.sent={at:msg.at,ch:l.map(function(y){return {f:y.f,now:typeof y.now==="object"?"":y.now,n:y.n||""};})};saveDB();goBack();});}).catch(function(){toast(t(FAILED));});return;});
   has("tmtick",function(D){V.team.off[D.tmtick]=!V.team.off[D.tmtick];render();return;});
   key("tmtake",function(){take();return;});
   key("tmno",function(){V.team={p:"mine"};render();return;});}

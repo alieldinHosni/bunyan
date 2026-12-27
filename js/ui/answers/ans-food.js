@@ -7,7 +7,7 @@ import {act, fill, foods, l, n, p, uiLang} from "./kit.js";
 import {fold} from "../../coach/intent.js";
 import {swapPick} from "../agent.js";
 import {eatenToday} from "../../engine/formulas.js";
-import {mealName, mealSlots, slotsOn} from "../../engine/meals.js";
+import {mealName, mealSlots, leftOn, slotsOn} from "../../engine/meals.js";
 import {editDist} from "../../engine/text.js";
 import {FOODDB, foodName, fuzzyFoods, gramsFor, isDrink, nutritionFor, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {nutrition} from "../../engine/stats.js";
@@ -37,7 +37,7 @@ function aRest(a){
   if(kl<=0){p(a,fill(t("You're {n} kcal over today. Nothing to make up: tomorrow is a normal day, and a week matters more than one day."),{n:fmtN(-kl)}));
     return act(a,t("Open Food"),{"data-tab":"food"});}
   p(a,fill(t("Left for today: {k} kcal and {p} g protein."),{k:fmtN(kl),p:Math.max(0,pl)}));
-  var open=slotsOn(today()).filter(function(x){return (x.plan||[]).length&&!(((r.meals||{})[x.id]||{}).items||[]).length;});
+  var open=leftOn(today()).filter(function(x){return x.plan.length;});
   if(!open.length){
     p(a,pl>25?t("A meal built around protein closes both gaps: a palm of chicken, fish, meat or eggs, with rice, bread or potatoes, and vegetables.")
       :t("Protein is covered. Fill the rest however suits you, with some vegetables or fruit in it."));
@@ -127,7 +127,7 @@ function aSwap(a,q){
   /* One item of a planned meal: three foods that fit its place, each a tap away from
      going into the plan instead (js/ui/agent.js swapPick, with a confirmation). */
   var pi=null,no=FOODNO.test(fold(q||""));try{pi=planItemNamed(q);}catch(e){pi=null;}
-  if(pi){var pf=foodOf(pi.it),sw=pf?insteadHere(pi):[];if(no&&pf)sw=notSame(sw,pf);
+  if(pi){var pf=foodOf(pi.it),sw=pf?insteadHere(pi):[];if(no&&pf)sw=notSame(sw,pf);sw=sw.slice(0,3);
     if(pf&&sw.length<3){var more=swapsFor(pf,num(pi.it.kcal));if(no)more=notSame(more,pf);sw=sw.concat(more.filter(function(x){return !sw.some(function(y){return y.f.id===x.f.id;});})).slice(0,3);}
     if(sw.length){a.ag=swapPick(pi.m.id,pi.i,pi.it,itemName(pi.it),sw.map(function(x){
       return {v:x.f.id+"|"+x.g,l:foodName(x.f)+" "+fill(t("{n} g"),{n:x.g}),

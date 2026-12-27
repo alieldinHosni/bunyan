@@ -5115,7 +5115,7 @@ await test("Coach tailors: exercises for a muscle fit the kit, the sore spots an
     return P.doseFor("Dumbbell Bench Press");});
   eq([d.sets>=4&&d.sets<=6,d.lo,d.hi],[true,6,10],"strength: 4–6 sets of 6–10");
 },{prefs:{lang:"en"}});
-await test("Coach swaps one planned food, spelt as typed: three like-for-like choices, a tap and a yes put it in the plan, with Undo",async page=>{
+await test("Coach swaps one planned food, spelt as typed: three like-for-like choices, a tap and a yes put it in today's meal, the plan itself left as it is (4.78), with Undo",async page=>{
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));
     const M=await import("/js/engine/mealplan.js"),S=(await import("/js/state.js")).S;
     const by=w=>N.FOODDB.find(f=>f.n===w);
@@ -5130,11 +5130,12 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   if(!/^Swap Tilapia, Grilled for /.test(c.lead)||!c.ok)throw new Error("confirm: "+c.lead);
   eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","nothing before yes");
   await page.tap('#cpanel [data-agok]');await pause(page,400);
-  const now=await ev(page,"S.mealSlots[1].plan[0].n");
+  const lunch=i=>page.evaluate(async i=>(await import("/js/engine/meals.js")).planFor("Lunch",(await import("/js/util.js")).today())[i].n,i),now=await lunch(0);
+  eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","the plan for every day is not changed");
   if(now==="Tilapia, Grilled"||!first.startsWith(now))throw new Error("swapped to "+now+" / "+first);
-  eq(await ev(page,"S.mealSlots[1].plan[1].n"),"Egyptian Rice, Cooked","the rest of lunch as it was");
+  eq(await lunch(1),"Egyptian Rice, Cooked","the rest of lunch as it was");
   await page.tap('#cpanel [data-agundo]');await pause(page,400);
-  eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","undone");
+  eq(await lunch(0),"Tilapia, Grilled","undone");
 });
 await test("Coach: leaving through an answer's button brings the coach's button straight back to the dock",async page=>{
   await openChat(page);
@@ -6876,7 +6877,7 @@ await test("Today card: a finished set in a workout left open changes only the c
 /* 25 Dec (owner's Figma design, "Workout · simpler"): one screen that never scrolls, and before
    the first number only: put away, the day's segments, ⋯, the drawing, and a note when there is
    one. */
-await test("Workout page: at every size the whole page is one screen, Log set whole on it, nothing overlapping; what comes before the first number is five controls at most",async page=>{
+await test("Workout page: at every size the whole page is one screen, Log set whole on it, nothing overlapping; what comes before the first number is five controls at most, and Busy? (asked for by the owner, 27 Dec)",async page=>{
   await startWorkout(page);await pause(page,600);
   eq(await ev(page,"S.active.entries[0].name"),"Barbell Bench Press - Medium Grip","a barbell lift first");
   for(const [w,h] of [[390,844],[430,932],[393,760],[375,667],[360,640],[320,568]]){
@@ -6885,7 +6886,7 @@ await test("Workout page: at every size the whole page is one screen, Log set wh
       const ctl=[...document.querySelectorAll("#app button,#app label.hap,#app a[href]")].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.bottom<=order[4].top+4;}).length;
       return {scroll:document.documentElement.scrollHeight-innerHeight,end:order[9].bottom<=innerHeight,ctl,
         over:order.slice(3).findIndex((b,i,a)=>i&&b.top<a[i-1].bottom-6),wide:[...document.querySelectorAll(".fw *")].filter(e=>!e.closest(".fw-sets,.vh")&&e.getBoundingClientRect().right>innerWidth+1).length};});
-    eq([r.scroll<=0,r.end,r.over,r.wide,r.ctl<=5],[true,true,-1,0,true],w+" × "+h+": "+JSON.stringify(r));}
+    eq([r.scroll<=0,r.end,r.over,r.wide,r.ctl<=6],[true,true,-1,0,true],w+" × "+h+": "+JSON.stringify(r));}
 },{prefs:{autorest:false}});
 await test("WP-3 workout page: what is used every set is in the bottom half and one thumb reaches it, at 390 × 844 and 320 × 640, English and Arabic",async page=>{
   /* The rest is the drawing now, at the top, watched more than touched (owner's design, 25 Dec):
@@ -10928,6 +10929,32 @@ await test("Busy machine: one button on the exercise, three to do instead for to
   eq([c[0],c[1]],["exercise.swapToday",c[2]],"the coach offers the same three");
 });
 
+/* 4.80 (owner, 27 Dec): "if I logged food by mistake and need to un log it, there is no flexibility". */
+await test("Ticking food: a circle beside each food logs it and takes it back; the whole meal, the whole day and an added food have Undo; nothing moves under the finger; a coffee does not end breakfast",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,N=await im("/js/engine/nutrition.js"),M=await im("/js/engine/mealplan.js"),V=(await im("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+    const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g});S.days={};S.mealSlots=[{id:"Breakfast",plan:[it("omelette",150),it("gebna_areesh",100),it("tomato",100)]},{id:"Lunch",plan:[it("chicken_breast_ck",150)]}];
+    V.tab="food";V.fplan=null;V.meal="Breakfast";(await im("/js/ui/render.js")).render();});
+  const eaten=(m="Breakfast")=>page.evaluate(async m=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return (((S.days[t]||{}).meals||{})[m]||{items:[]}).items.map(x=>x.fid);},m);
+  const undo=async()=>{await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,300);},said=()=>page.evaluate(()=>[...document.querySelectorAll(".toast")].pop().textContent);
+  const box=()=>page.$$eval("#app .fs-tick",a=>a.map(e=>{const r=e.getBoundingClientRect();return [Math.round(r.top),Math.round(r.height)];}));
+  await pause(page,400);const b0=await box();eq([b0.length,b0.every(x=>x[1]>=44)],[3,true],"a circle each, big enough to tap");
+  await page.tap('#app [data-eat="Breakfast|p|1"]');await pause(page,400);
+  eq([await eaten(),await page.$$eval("#app .fs-tick",a=>a.map(e=>e.getAttribute("aria-pressed"))),await box()],[["gebna_areesh"],["false","true","false"],b0],"one tap logs one food, in its place, and nothing moved");
+  await page.tap('#app [data-eat="Breakfast|p|1"]');await pause(page,400);eq([await eaten(),/taken back/.test(await said()),await box()],[[],true,b0],"a tap again takes it back, and says so");
+  await undo();eq(await eaten(),["gebna_areesh"],"Undo of that");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,400);eq([(await eaten()).sort(),/undefined/.test(await said()),/Breakfast/.test(await said())],[["gebna_areesh","omelette","tomato"],false,true],"the rest at once, none of it twice");
+  await undo();eq(await eaten(),["gebna_areesh"],"Undo takes back only that tap");
+  await page.tap('#app [data-logplan="Breakfast"]');await pause(page,300);await page.tap('#app [data-unmeal="Breakfast"]');await pause(page,400);
+  eq([await eaten(),(await page.$$("#app .fs-tick.on")).length,!!(await page.$("#app [data-logplan]")),await page.$("#app [data-unmeal]")],[[],0,true,null],"I didn't eat this meal: all of it taken back, planned again");
+  await undo();eq((await eaten()).length,3,"and Undo");
+  /* Something added by hand: its own circle, and Undo as it is added. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today(),N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V;S.days[t].meals.Breakfast.items=[];const f=N.FOODDB.find(x=>x.id==="tea")||N.FOODDB.find(x=>x.cat==="Beverages"&&x.kcal<40);window.__f=f.id;V.food={mode:"detail",tab:"search",sq:"",q:"",items:null,edit:-1,pick:{food:f,si:0,n:1,u:"g",amt:100}};(await import("/js/ui/actions.js")).openSheet("addfood",{meal:"Breakfast"});});await pause(page,400);
+  await page.tap("#sheet [data-faddpick]");await pause(page,600);eq([(await eaten()).length,(await page.$$("#app .fs-tick")).length,(await page.$$("#app .fs-tick.on")).length],[1,4,1],"a drink added: ticked, and breakfast still to tick");
+  await undo();eq(await eaten(),[],"Undo takes back what was just added");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.meal=null;V.fplan="plan";(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.tap("#app [data-logday]");await pause(page,400);eq([(await eaten()).length,(await eaten("Lunch")).length],[3,1],"the whole day");await undo();eq([(await eaten()).length,(await eaten("Lunch")).length],[0,0],"and taken back whole");
+});
+
 /* 4.80 (owner, 27 Dec): "share my account with a coach ... track progress ... amend and adjust". */
 await test("My coach and People I help: one message shows the week, the coach adjusts, nothing changes until yes, an unsafe change is refused, Undo; stopping ends it; Arabic",async page=>{
   await page.evaluate(()=>{window.__sent="";navigator.share=async o=>{window.__sent=o.text;};});
@@ -10955,7 +10982,7 @@ await test("My coach and People I help: one message shows the week, the coach ad
   await be("Sara",{conds:["pregnancy_late"],preg:{ok:1}});await page.tap('#app [data-team="mine"]');await read(m2);
   eq(await page.$$eval("#app .tm-cr",a=>a.map(e=>[e.disabled,!!e.querySelector(".bad")])),[[true,true],[false,false]],"pregnant: the calories are refused with the reason, the steps are hers to choose");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.prefs.lang="ar";V.team={p:"mine"};(await import("/js/ui/render.js")).render();});await pause(page,900);
-  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent)&&!/^(Ali|Sara)$/.test(e.textContent.trim())).map(e=>e.textContent)),[],"Arabic has no English left in it");
+  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Ali|Sara/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
   await page.tap("#app [data-tmstop]");await pause(page,400);await page.tap("#sheet .cf-ok, #sheet .btn >> nth=0");await pause(page,400);
   eq(await ev(page,"S.helpers.length"),0,"stopped");await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team={p:"paste"};(await import("/js/ui/render.js")).render();});await page.fill("#tm_txt",m2);await page.tap("#app [data-tmread]");await pause(page,700);
   eq(await page.$eval("#tm_err",e=>e.textContent.length>10),true,"and what they send no longer opens");
