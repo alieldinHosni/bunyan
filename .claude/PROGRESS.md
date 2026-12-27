@@ -1,3 +1,13 @@
+# BUNYAN 4.70 — the equipment, drawn again — 27 December 2026
+
+Owner: "use ur best judgement in the icons and drawings, use whatever you think is better whether that's yours or ChatGPT".
+- **All 81 pieces of equipment** (js/data/gearart.js ITEMART): the frame in line, what the body or hand touches and the weight in solid, on one floor. The library's kinds use the same drawings.
+- Eight were drawn by ChatGPT as a test (PR #370) and set beside these, large and at 36 px, light and dark. Its squat rack, pec deck and lat pulldown are the better ones and are in, fitted to the set; its cable
+  machine, leg press, leg curl and bike crowd at 36 px. The dumbbells stay as one, calmer.
+- The small icons have round ends and corners, as the Food pages' have; the app had both. Route, sliders and dumbbell redrawn.
+- Not touched: the dock (the owner's own Figma icons), the large line scenes, cardio and sports.
+- Not tried on a real iPhone.
+
 # BUNYAN 4.69 — room in the "Your body needs" card — 27 December 2026
 
 Owner: "the space between words and pictures in this card need to be better". The rule that kept it was broken in 4.66 (`.fneed .fneed .fsug`), which no test measured.
