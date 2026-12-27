@@ -4,8 +4,8 @@
    shows of a friend's snapshot. Moved out of state.js, which is storage and nothing
    else, so it no longer reaches up into the engine for session volume. */
 import {sessionVolume} from "./formulas.js";
-import {curProfile, S} from "../state.js";
-import {num, r1, rd, today, wr} from "../util.js";
+import {curProfile, isOwner, S, saveDB} from "../state.js";
+import {num, r1, rd, today} from "../util.js";
 
 function buildSnapshot(){
   return {v:1,name:curProfile().name,at:today(),
@@ -16,8 +16,10 @@ function buildSnapshot(){
       return {d:x.date,n:x.dayName,v:Math.round(sessionVolume(x)),
         e:x.entries.map(function(e){
           return {n:e.name,s:e.sets.map(function(st){return [st.w,st.r];})};})};})};}
-function friends(){return rd("bunyan:friends",{});}
-function saveFriends(f){wr("bunyan:friends",f);}
+/* Each profile's own (4.80): they were one list for the phone, so a second profile saw the first
+   one's friends. The old list stays with the profile that could open it, the phone's owner. */
+function friends(){return S.friends&&typeof S.friends==="object"?S.friends:isOwner()?rd("bunyan:friends",{}):{};}
+function saveFriends(f){S.friends=f;saveDB();}
 function snapStats(sn){
   var vol=0,prs={},last=null;
   sn.sessions.forEach(function(x){

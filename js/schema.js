@@ -234,6 +234,8 @@ function normalize(o){
   if(o.block!=null&&!(o.block&&typeof o.block.start==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(o.block.start)))delete o.block;
   /* The day's meals (js/engine/meals.js): a list of {id, name?, plan?, todo?}, or
      absent for the usual four. Anything else is dropped rather than half-trusted. */
+  /* Who may see mine, and whom I help (js/engine/team.js). */
+  ["helpers","people"].forEach(function(k){if(o[k]!=null){if(!Array.isArray(o[k]))delete o[k];else o[k]=o[k].filter(function(x){return x&&typeof x.id==="string"&&typeof x.key==="string"&&(k==="people"?x.up&&typeof x.up==="object":Array.isArray(x.see));});}});
   if(o.mealSlots!=null){
     if(!Array.isArray(o.mealSlots))delete o.mealSlots;
     else{

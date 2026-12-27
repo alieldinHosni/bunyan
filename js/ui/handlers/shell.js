@@ -41,7 +41,7 @@ function register(){
     /* The plan pages included: a tab lands on its own page (owner, 3 Nov). */
     /* With a workout running, Training is its page with the workout bar, as the ⌄ leaves it
        (owner, 21 Dec); the bar or Resume goes back in. */
-    V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;V.assess=false;V.pcheck=false;
+    V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;V.assess=false;V.pcheck=false;
     /* Tapping a tab while already at its top goes back to its first view. */
     if(tb==="train"&&top)V.tdate=null;
     if(tb==="food"&&top)V.fdate=null;
@@ -52,16 +52,16 @@ function register(){
      on the Train tab still showing whatever sub-view was open, with an empty stack
      behind it — a day view whose back arrow now correctly hides, and nothing to
      return to but the tab bar. */
-  key("go",function(D){resetNav();V.tab=D.go;V.train="days";V.fplan=null;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.phist=false;V.assess=false;V.pcheck=false;render();return;});
+  key("go",function(D){resetNav();V.tab=D.go;V.train="days";V.fplan=null;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.phist=false;V.assess=false;V.pcheck=false;render();return;});
   /* Profile is a step into Training, not a place of its own: it opens from the person
      at the top right, and back returns there. */
   /* Settings → Test haptics: the press has already ticked (app.js); nothing else to do. */
   key("hapttest",function(){return;});
-  key("prof",function(){if(V.tab==="profile")return;pushNav();V.pset=false;V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
+  key("prof",function(){if(V.tab==="profile"&&!V.team)return;pushNav();V.pset=false;V.team=null;V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
   /* Food's old sections: today is the Food page; the plan, targets and foods of your
      own are planned in Coach → Nutrition. */
   key("fsec",function(D){if(D.fsec==="today"){if(V.sheet)closeSheet();resetNav();V.tab="food";V.fdate=null;V.train="days";
-      V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.assess=false;V.pcheck=false;render();window.scrollTo(0,0);return;}
+      V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.assess=false;V.pcheck=false;render();window.scrollTo(0,0);return;}
     toPlan("food",D.fsec==="foods"?"foods":D.fsec==="targets"?"targets":"plan");return;});
   /* Links into planning from elsewhere (a coach's answer, a finding): the old section
      names still arrive and land on the new places (toPlan). */
@@ -81,7 +81,7 @@ function register(){
   /* Train's old sections: today is the Training page; the program and the others are
      planned in Coach → Training. */
   key("tsec",function(D){if(D.tsec==="today"){if(V.sheet)closeSheet();resetNav();V.tab="train";V.train="days";V.tdate=null;
-      V.meal=null;V.smeal=null;V.assess=false;V.pcheck=false;render();window.scrollTo(0,0);return;}
+      V.meal=null;V.team=null;V.smeal=null;V.assess=false;V.pcheck=false;render();window.scrollTo(0,0);return;}
     toPlan("train",D.tsec==="explore"?"programs":"program");return;});
   /* Every back affordance in the app comes through here, so none of them can drift
      to a destination of its own. Discarding a session is now part of going back

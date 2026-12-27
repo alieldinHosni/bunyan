@@ -682,4 +682,4 @@ function insteadOf(it,o){
   all.filter(function(x){return x.near;}).forEach(take);
   return out.map(function(x){var z={kcal:-k0,p:-(+it.p||0),c:-(+it.c||0),f:-(+it.f||0)};x.items.forEach(function(y){Object.keys(z).forEach(function(k){z[k]+=+y[k]||0;});});return {items:x.items,near:x.near,d:z};});}
 
-export {insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+export {unsure, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};

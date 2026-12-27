@@ -64,7 +64,13 @@ function group(title,rows){
 /* The days with any food logged. */
 function foodDays(){return Object.keys(S.days||{}).filter(function(d){var m=(S.days[d]||{}).meals||{};
   return Object.keys(m).some(function(k){return ((m[k]||{}).items||[]).length;});}).length;}
+/* The pages of a coach and of the people one helps (js/ui/team.js), loaded when one is opened. */
+var TM=null;
+function teamLib(then){if(TM){if(then)then(TM);return;}import("../team.js").then(function(m){TM=m;m.register();if(then)then(m);});}
+function teamLine(){var l=S.helpers||[],h=l[0];if(!h)return t("Send your progress on WhatsApp, for free");
+  return t("Shared with {x}").replace("{x}",l.map(function(x){return x.to;}).join(", "));}
 function vProfile(){
+  if(V.team){if(TM)return TM.page();return '<div class="fs tm" data-k="tmwait"><div class="dhead">'+backArrow()+'</div></div>';}
   if(V.pset)return vSettings();
   var p=S.profile,pf=curProfile();
   /* The name every profile starts with is a word, not a name: said in the language on
@@ -121,7 +127,9 @@ function vProfile(){
     +(featOn("progress")?prow('data-go="progress"',"bars",t("Statistics"),!tr?t("Calories, protein and your weight"):t("This year: {h} h {m} min").replace("{h}",Math.floor(ym/60)).replace("{m}",ym%60)):'')
     +prow('data-sheet="measure"',"person",t("Body measurements"),t("Waist, chest, arms and more"))
     +(tr?prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?((S.kit?!S.kit.length:S.gear.join()==="Bodyweight")?t("Body weight only"):(S.kit||S.gear).length+" "+t("selected")):t("Full gym")):'')
-    +(isOwner()&&tr&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
+    +prow('data-team="mine"',"people",t((S.helpers||[]).length?"My coach":"Share with a coach"),teamLine())
+    +prow('data-team="people"',"eye",t("People I help"),(S.people||[]).length?(S.people||[]).map(function(x){return x.name||t("Someone");}).slice(0,4).join(", "):t("Follow someone and adjust their plan"))
+    +(tr&&Object.keys(friends()).length?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
     /* On this page, not deep in Settings (owner, 26 Dec, who marked the place). */
     +(tr?prow('data-sheet="set_remind"',"bell",t("Workout reminders"),remindSet()||t("Not set yet")):'')
     +'</div></section></div>';
@@ -175,4 +183,4 @@ function vSettings(){
   h+='<p class="pver">'+esc(t("Bunyan · version {n}")).replace("{n}",'<span class="num">'+versionName()+'</span>')+'</p></div>';
   return h;}
 
-export {vProfile};
+export {teamLib, vProfile};
