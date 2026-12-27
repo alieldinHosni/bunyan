@@ -315,10 +315,16 @@ Feet: Balls of the feet on a plate or block, heels free. = مقدمة القدم
 Pulley: At the top, with a rope held beside your head. = في الأعلى مع حبل تمسكه بجانب رأسك.
 Body: Kneel facing the machine, one step away. = على ركبتيك أمام الجهاز على بُعد خطوة.
 Keep still: Hips do not move. Do not let the weight arch your lower back. = الورك لا يتحرك، ولا تدع الوزن يقوّس أسفل ظهرك.
+- Breathe out and curl your ribs towards your hips. = أخرج النفس وقرّب أضلاعك نحو وركيك.
+- Squeeze your stomach for a second. = اعصر بطنك لمدة ثانية.
+- Come up slowly, only until your back is flat again. = اصعد ببطء حتى يعود ظهرك مستقيمًا فقط.
 # Rope Crunch
 Pulley: At the top, with a rope. Start with your arms reaching up. = في الأعلى مع حبل، وابدأ والذراعان ممدودتان لأعلى.
 Body: Kneel facing the machine, one step away. = على ركبتيك أمام الجهاز على بُعد خطوة.
 Keep still: Hips do not move. Do not let the weight arch your lower back. = الورك لا يتحرك، ولا تدع الوزن يقوّس أسفل ظهرك.
+- Breathe out and curl your ribs towards your hips. = أخرج النفس وقرّب أضلاعك نحو وركيك.
+- Squeeze your stomach for a second. = اعصر بطنك لمدة ثانية.
+- Come up slowly, only until your back is flat again. = اصعد ببطء حتى يعود ظهرك مستقيمًا فقط.
 # Ab Crunch Machine
 Seat: The pivot level with your lower ribs. = المحور بمستوى أسفل الأضلاع.
 Keep still: Hips stay on the seat. Do not pull with your arms. = يبقى الورك على المقعد، ولا تسحب بذراعيك.
