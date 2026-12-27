@@ -23,7 +23,7 @@ import {dayCover, exHay, programOptions, scheduleEditor} from "./views/train.js"
 import {dayPicsOf} from "../data/gearart.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
-import {familiar, avoids, limitsOf, whyIn} from "../engine/plan.js";
+import {barless, familiar, avoids, limitsOf, whyIn} from "../engine/plan.js";
 import {coachLog, outcomeOf} from "../engine/drift.js";
 import {addDays, pinnedOn} from "../engine/schedule.js";
 import {stageFor, zonesFor} from "../engine/zones.js";
@@ -1114,6 +1114,9 @@ function vSheet(){
       var on=!S.gear||S.gear.indexOf(q3)>=0;
       b+='<button class="item" data-gear="'+q3+'" aria-pressed="'+on+'"><span>'+esc(t(q3))+'</span>'
        +'<span class="'+(on?"pill ok":"dim")+'">'+esc(t(on?"Have it":"Not here"))+'</span></button>';});
+    if(barless(S.gear)){var pole=(S.profile||{}).bar;
+      b+='<button class="item" data-hangbar="'+(pole==="yes"?"no":"yes")+'" aria-pressed="'+(pole==="yes")+'"><span>'+esc(t("A bar to hang from"))+'</span>'
+       +'<span class="'+(pole==="yes"?"pill ok":"dim")+'">'+esc(t(pole==="yes"?"Have it":pole==="no"?"Not here":"Not said yet"))+'</span></button>';}
     b+='</div><p class="tiny">'+t("Leave everything on if you train in a full gym.")+'</p>';
   }
   else if(V.sheet==="likes"){

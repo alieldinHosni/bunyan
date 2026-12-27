@@ -1,3 +1,13 @@
+# BUNYAN 4.62 — a week for what you have — 27 December 2026
+
+Owner, with no equipment: "I always get this notification … some day I might train in a gym or add equipment, but at the moment there is none, so what should the smart coach do?"
+- **The coach never recommends buying equipment.** solve() offers only days, minutes and another arrangement; what kit would add is one quiet line on the program's page.
+- **A bar or not is asked once** (profile.bar; card, assessment, My equipment). "Bodyweight" in the library held chin-ups, hanging raises and inverted rows. Not asked is not a no.
+- **When the equipment goes the week is built again, not patched** (a day left empty, more than 10% without a stand-in, 30% swapped: our own thresholds). The week before is kept in meta.before
+  and offered back when the equipment is; after three weeks away the blocks start at phase 1. More equipment turned on: "You have more to train with".
+- **No kit and no bar**: no pull day with one plank any more; the back keeps the floor work it can have, biceps are said to be light. An empty training day has a card that fills it.
+- Next (owner): a searchable equipment library in My equipment (bench, bar, rings...), the coach following it.
+
 # BUNYAN 4.61 — the setup of 158 free-weight and bodyweight exercises — 27 December 2026
 
 tools/setup/e-free-weights.txt; 402 of 939 have a setup of ours. Read against each exercise's own steps by a second model: 38 corrected.

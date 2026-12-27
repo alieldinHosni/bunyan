@@ -105,6 +105,8 @@ function place(T,pos,p){
     /* Three days or fewer, each a rest day apart: every muscle every session, the whole
        body each time, as the rest rule allows. */
     if(n<=3)f=n;
+    /* Nothing to pull on: pressing and legs take the days between them. */
+    if(n>3&&!UNITS.pull.some(function(m){return T[m];}))f=Math.max(f,Math.ceil(n/2));
     f=Math.min(f,3,n);
     var c=[];while(f>=1&&!(c=spaced(pos,f)).length)f--;
     /* Fixed days next to each other (3.88: Wed, Thu, Fri left Thursday empty): fewer
@@ -324,10 +326,21 @@ function buildWeek(p,gear,h){
   var n=Math.max(1,Math.min(6,+p.days||3));
   var pos=(p.wd&&p.wd.length?p.wd.slice(0,7).map(Number):h.weekdays(n)).slice().sort(function(a,b){return a-b;});
   n=pos.length;
-  var train=h.train(p.goal),T=targets(p,train),pl=place(T,pos,p),focus=focusMuscles(p.focus);
-  var CANDS={},used={},usedMv={},credit={},ex=pos.map(function(){return [];}),mins=pos.map(function(){return 0;});
+  var train=h.train(p.goal),T=targets(p,train),CANDS={},focus=focusMuscles(p.focus);
+  Object.keys(T).forEach(function(m){CANDS[m]=candidates(m,gear,p,h);});
+  /* A muscle nothing they have can train gets no day of its own (4.62: with no kit and no bar, a
+     "pull" day held one plank). The back keeps its lower half, from the floor. */
+  var SUP="Superman";
+  if(T.Back&&!CANDS.Back.length&&(h.skip||[]).indexOf(SUP)<0&&!h.avoids(SUP,h.limits||p.limits||[])&&exRec(SUP)){
+    CANDS.Back=[{n:SUP,sc:0,c:false,i:true,mv:movementOfEx(SUP),x:[],eq:"Bodyweight",k:0}];var floor=1;delete T.Back;}
+  Object.keys(T).forEach(function(m){if(!CANDS[m].length)delete T[m];});
+  var pl=place(T,pos,p);
+  /* Not a day of its own: with the days that press, two or three a week. */
+  if(floor){var fd=pos.map(function(x,i){return i;}).filter(function(i){return n<=3||!pl.on[i].Quads;}).slice(0,3);if(!fd.length)fd=[0];
+    T.Back=3*fd.length;fd.forEach(function(i){pl.on[i].Back=3;});pl.plan.splice(Math.max(0,pl.plan.length-1),0,{muscle:"Back",days:fd,sets:3});}
+  var used={},usedMv={},credit={},ex=pos.map(function(){return [];}),mins=pos.map(function(){return 0;});
   var budget=Math.max(25,(+p.mins||60)-8)/paceOf(p)*(h.pairs?1.25:1),T0=statusOf(p);
-  Object.keys(T).forEach(function(m){CANDS[m]=candidates(m,gear,p,h);usedMv[m]={};credit[m]=0;});
+  Object.keys(T).forEach(function(m){usedMv[m]={};credit[m]=0;});
   /* Muscle by muscle, in the order they were placed (the priority first, then the big
      ones), each gets the exercises its weekly sets still need after what the earlier
      ones gave it: a press already gives the triceps half a set for each of its sets, a
@@ -405,6 +418,11 @@ function buildWeek(p,gear,h){
   if(weakHip(p)&&!ex.some(function(l){return l.some(function(e){return e.mv==="hip";});})){
     var hp=(CANDS.Glutes||[]).filter(function(c){return c.mv==="hip"&&!used[c.n];})[0],hd=pos.map(function(_,i){return i;}).filter(function(i){return onDay[i].Quads||onDay[i].Hamstrings;}).sort(function(a,b){return mins[a]-mins[b];})[0];
     if(hp&&hd!=null){var hs=h.dose(hp.n);used[hp.n]=1;ex[hd].push({name:hp.n,muscle:"Glutes",sets:Math.min(3,hs.sets),c:false,mv:"hip",f:false});}}
+  /* With nothing to pull on, five days leave some with a lunge and little else: at least three
+     exercises each, from what that day trains already, the least trained first. */
+  if(floor)ex.forEach(function(l,d){for(var k=0;l.length<3&&k<3;k++){
+    var ms=pl.plan.map(function(x){return x.muscle;}).filter(function(m,i,all){return all.indexOf(m)===i&&pl.on[d][m]&&(credit[m]||0)<=T[m]*1.3;}).sort(function(a,b){return credit[a]/T[a]-credit[b]/T[b];});
+    if(!ms.some(function(m){return add(m,d,false);}))return;}});
   var days=pos.map(function(wd,i){
     var e=ex[i];
     /* The priority first, then multi-joint before single-joint (the textbook's order). */

@@ -1,9 +1,11 @@
 /* The coach's tried fixes (js/engine/solve.js, 3.80): whatever the level, the goal, the
    days, the time and the equipment, what is offered does what it says once applied, and a
    card is never left asking with nothing behind it. */
-import {applySolution, measure, setupChange, adaptWeek, solve, misfits, optionSays} from "../solve.js";
+import {applySolution, causeSays, measure, setupChange, adaptWeek, solve, misfits, optionSays} from "../solve.js";
 import {checkPlansAll} from "../plancheck.js";
-import {buildPlan} from "../plan.js";
+import {buildPlan, needsBar} from "../plan.js";
+import {exRec} from "../../data/exercises.js";
+import {rebase} from "../drift.js";
 import {S, saveDB, setS, split} from "../../state.js";
 import {DEF, normalize} from "../../schema.js";
 
@@ -41,12 +43,30 @@ export function run(T){
   t.ok("body weight, four days of an hour: the week covers every muscle by itself",!measure(split(),S.profile).low.length,JSON.stringify(measure(split(),S.profile)));
   person({p:{level:"some",days:4,mins:60},gear:["Bodyweight","Band"]});
   var s=solve(split(),S.profile,S.gear);
-  t.ok("where only equipment helps, no day or minute is offered",s&&s.cause==="kit"&&s.options.every(function(o){return !o.change.days&&!o.change.mins;}),s&&s.options.map(optionSays).join("; "));
+  t.ok("where only equipment helps, nothing is offered and there is no card: the page has a line (owner, 27 Dec)",s&&s.cause==="kit"&&!s.options.length&&s.kit&&!vol()&&/turn it on in My equipment/.test(causeSays(s,S.profile)),s&&JSON.stringify([s.cause,s.options.map(optionSays)]));
+  /* The owner's case, 27 Dec: no equipment, a gym week behind them. */
+  [["some",5],["experienced",4],["new",3]].forEach(function(c0){
+    person({p:{goal:"gain",level:c0[0],days:c0[1]},gear:null});var gym=JSON.stringify(split().days.map(function(d){return d.ex.map(function(e){return e.name;});}));
+    S.gear=["Bodyweight"];var q=checkPlansAll(),b=q.filter(function(f){return f.id==="bar";})[0];
+    t.ok(c0+": one question first, a bar or not, and no other card about the week",b&&b.options.length===2&&!q.some(function(f){return /^(setup|vol-|empty-day)/.test(f.id);}),q.map(function(f){return f.id;}).join());
+    S.profile.bar="no";var did=adaptWeek(),all=split().days.reduce(function(a,d){return a.concat(d.ex.map(function(e){return e.name;}));},[]);
+    t.ok(c0+": a week built for it, every day with something in it",did&&did.built&&split().days.every(function(d){return d.ex.length>=3;}),JSON.stringify(split().days.map(function(d){return d.ex.length;})));
+    t.ok(c0+": nothing that needs a bar, nothing to buy, nothing asked again",!all.some(needsBar)&&!checkPlansAll().some(function(f){return /^(bar|setup|empty-day)$/.test(f.id)||(f.options||[]).some(function(o){return o.change&&(o.change.kit||o.change.gym);});}),all.filter(needsBar).join());
+    S.profile.bar="yes";var c1=setupChange();t.ok(c0+": a bar later is noticed",c1&&c1.what[0]==="kit",JSON.stringify(c1));
+    adaptWeek();t.ok(c0+": and used",split().days.some(function(d){return d.ex.some(function(e){return needsBar(e.name);});})&&!setupChange());
+    S.gear=null;c1=setupChange();t.ok(c0+": the gym again: the week from before is offered",c1&&c1.what[0]==="back0",JSON.stringify(c1));
+    var bk=adaptWeek();t.ok(c0+": and comes back as it was",bk&&bk.back&&JSON.stringify(split().days.map(function(d){return d.ex.map(function(e){return e.name;});}))===gym&&!setupChange(),JSON.stringify(setupChange()));});
+  person({p:{goal:"gain",days:4},gear:["Bodyweight"]});S.profile.bar="no";S.gear=["Bodyweight","Dumbbell"];
+  t.ok("dumbbells bought: the coach offers to build them in",checkPlansAll().some(function(f){return f.id==="setup"&&f.fix.act==="adapt";})&&adaptWeek().built&&split().days.some(function(d){return d.ex.some(function(e){return (exRec(e.name)||{}).e==="Dumbbell";});}));
+  person({p:{goal:"gain",days:4,wd:[1,2,4,5]},gear:["Bodyweight"]});S.profile.bar="yes";
+  if(split().schedule==="week"){split().days.filter(function(d){return (d.wd||[]).length;})[1].ex=[];rebase("train");var fe=checkPlansAll();
+    t.ok("an empty training day: filled in one tap, and what is light waits for it",fe.some(function(f){return f.id==="empty-day"&&f.fix.act==="fillday";})&&!fe.some(function(f){return /^vol-(low|fit)/.test(f.id);}),fe.map(function(f){return f.id;}).join());}
+  else t.ok("the week is by weekday",false,split().schedule);
 
   /* The answers move on. */
   person({p:{},gear:null});
   t.ok("nothing changed: nothing to say",setupChange()===null);
-  S.gear=["Bodyweight","Dumbbell"];
+  S.gear=["Bodyweight","Dumbbell"];S.profile.bar="yes";
   var c=setupChange();t.ok("the gym left behind is noticed",c&&c.what[0]==="gear"&&c.out.length>0,JSON.stringify(c));
   t.ok("one card for it, and no count of a week about to change",checkPlansAll().filter(function(f){return f.id==="setup";}).length===1&&!vol());
   adaptWeek();t.ok("adapted: every exercise can be done, and the card is gone",!misfits(split(),S.profile,S.gear).length&&!setupChange()&&split().days.every(function(d){return d.ex.length>0;}),JSON.stringify(setupChange()));

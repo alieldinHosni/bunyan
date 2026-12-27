@@ -120,7 +120,7 @@ function vProfile(){
     +(tr?prow('data-phist="1"',"clock",t("Workout history"),fmtN(S.sessions.length)+" "+t(S.sessions.length===1?"workout":"workouts")):'')
     +(featOn("progress")?prow('data-go="progress"',"bars",t("Statistics"),!tr?t("Calories, protein and your weight"):t("This year: {h} h {m} min").replace("{h}",Math.floor(ym/60)).replace("{m}",ym%60)):'')
     +prow('data-sheet="measure"',"person",t("Body measurements"),t("Waist, chest, arms and more"))
-    +(tr?prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?S.gear.length+" "+t("selected"):t("Everything")):'')
+    +(tr?prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?(S.gear.join()==="Bodyweight"?t("Body weight only"):S.gear.length+" "+t("selected")):t("Everything")):'')
     +(isOwner()&&tr&&featOn("coach")?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
     /* On this page, not deep in Settings (owner, 26 Dec, who marked the place). */
     +(tr?prow('data-sheet="set_remind"',"bell",t("Workout reminders"),remindSet()||t("Not set yet")):'')

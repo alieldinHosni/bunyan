@@ -205,7 +205,14 @@ AVOID.skip={test:function(n){return (S.skip||[]).indexOf(n)>=0;}};
 function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");return l;}
 function avoids(name,limits){
   return (limits||[]).some(function(k){return AVOID[k]&&AVOID[k].test(name);});}
+/* "Bodyweight" in the library, yet hung from or pulled on a bar (4.62, owner 27 Dec: "I have no
+   equipment"). Asked once (S.profile.bar "yes" | "no", engine/plancheck.js); not asked yet is not
+   a no. Where they train with machines or a barbell there is one. */
+var BARRED=/^(Chin-Up|Pullups|V-Bar Pullup|Wide-Grip Rear Pull-Up|Scapular Pull-Up|Dead Hang|Hanging (Knee Raise|Leg Raise|Pike)|Gorilla Chin\/Crunch|Wind Sprints|Inverted Row|Body Tricep Press|Dips - Triceps Version)$/;
+function needsBar(name){return BARRED.test(name);}
+function barless(gear){return !!(gear&&gear.length)&&gear.indexOf("Machine")<0&&gear.indexOf("Barbell")<0;}
 function usable(name,gear){
+  if(barless(gear)&&(S.profile||{}).bar==="no"&&needsBar(name))return false;
   var v=exRec(name);if(!v)return true;
   if(!gear||!gear.length||!v.e||v.e==="Bodyweight"||v.mine&&v.e==="Other")return true;
   return gear.indexOf(v.e)>=0;}
@@ -223,7 +230,7 @@ function familiar(){
   if(!FAMILIAR){FAMILIAR={};PRESETS().forEach(function(p){p.days.forEach(function(d){d.ex.forEach(function(e){FAMILIAR[e.name]=(FAMILIAR[e.name]||0)+1;});});});}
   return FAMILIAR;}
 function standIn(name,gear,limits,taken){
-  var key=name+"|"+(gear||[]).join(",")+"|"+(limits||[]).join(",");
+  var key=name+"|"+(gear||[]).join(",")+"|"+(limits||[]).join(",")+"|"+((S.profile||{}).bar||"");
   if(!taken&&SUBS[key]!==undefined)return SUBS[key];
   var m=muscleOf(name),pt=patternOf(name),c=isCompound(name),e0=(exRec(name)||{}).e,mv=moveOf(name),mo=movementOfEx(name),
       fam=familiar(),best=null,bs=-1,tk=taken||{};
@@ -762,7 +769,7 @@ function bringUp(plan,p,gear){
    build.js suit, 4.31). A week with no such note was built the old way. */
 var HOW=2;
 function setupOf(p,gear){var srt=function(l){return (l||[]).slice().sort();};return {how:HOW,status:statusOf(p),focus:srt(p.focus),wd:srt(p.wd),health:srt(p.health),conds:srt(p.conds).concat(birthStage(p)?["birth:"+birthStage(p)]:[]).concat(isPreg(p)?["preg:"+(gentle(p)?"wait":pregLate(p)?"late":"early")]:[]),goal:p.goal||"",train:goalsOf(p).map(function(k){return goalOf(k).train;}).join("+"),level:p.level||"",days:num(p.days)||0,mins:num(p.mins)||0,
-  limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null};}
+  limits:(p.limits||[]).slice().sort(),gear:gear&&gear.length?gear.slice().sort():null,bar:p.bar||null};}
 /* gear: the equipment to build for, when not the saved one (engine/solve.js tries others). */
 function generatePlan(id,p0,gear){
   gear=gear===undefined?S.gear:gear;
@@ -811,4 +818,4 @@ function buildPlan(id){
 }
 
 
-export {weekdaysOf, whyIn, fitToTime, HOW, setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
+export {barless, needsBar, weekdaysOf, whyIn, fitToTime, HOW, setupOf, liked, placeCardio, familiar, adaptOf, addPartExercise, helpersFor, AVOID, avoids, conformProgram, limitsOf, BUILT, buildPlan, dayMinutes, doseFor, generatePlan, GOALS, LEVELS, rebalance, shapePlan, splitCandidates, SPLIT_LEVEL, standIn, usable};
