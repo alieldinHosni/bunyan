@@ -16,7 +16,7 @@ import {muscleOf} from "../../data/exercises.js";
 import {coolOf, warmFor} from "../../engine/warmup.js";
 import {faqRank} from "../../engine/faq.js";
 import {guardNums} from "../../coach/guard.js";
-import {LANDMARKS, statusOf} from "../../coach/landmarks.js";
+import {LANDMARKS, statusOf, warmMins} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
 import {lookup} from "../../engine/kbsearch.js";
 import {weeklySets} from "../../engine/volume.js";
@@ -403,7 +403,7 @@ function aMissed(a,q){
   if(d){
     var full=dayMins(d),have=mins||(missed?0:Math.round(full/2/5)*5);
     if(have&&have<full){
-      var keep=[],used=0;
+      var keep=[],used=warmMins(S.profile);
       blockDay(d.ex).forEach(function(e){var m=isActivity(e.name)?(e.min||30):e.sets*((e.rest||75)+35)/60;
         if(used+m<=have||!keep.length){keep.push(e);used+=m;}});
       p(a,fill(t("Today's workout takes about {f} min. In {h}, do these, in order, and skip the rest:"),{f:full,h:have+" "+t("min")}));

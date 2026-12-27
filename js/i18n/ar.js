@@ -4205,6 +4205,8 @@ Object.assign(AR,{
 "{n} short nights this week": "{n} ليالٍ قصيرة هذا الأسبوع",
 "Under six hours, you recover more slowly from the same work. A lighter week now costs nothing; seven to nine hours a night is worth more than another set.": "بأقل من ست ساعات يصبح تعافيك أبطأ من المجهود نفسه. أسبوع أخف الآن لا يكلفك شيئًا، والنوم من سبع إلى تسع ساعات أفيد من مجموعة إضافية.",
 "Your workouts take about {a} minutes": "تمارينك تستغرق حوالي {a} دقيقة",
+"Some workouts are planned longer than {b} minutes": "بعض التمارين مخططة لأكثر من {b} دقيقة",
+"With the warm-up, the longest takes about {a}. Fitting them shortens the rests, then takes off the least important sets. Your main lifts stay.": "مع الإحماء، يستغرق أطولها حوالي {a} دقيقة. ضبطها يقصّر الراحة أولًا، ثم يزيل المجموعات الأقل أهمية. تمارينك الأساسية تبقى.",
 "You said you have {b}. Either is fine: the week can fit that, or your plan can count on the time you really take.": "قلت إن لديك {b} دقيقة. كلاهما مناسب: إما أن يتسع الأسبوع لذلك، أو تعتمد خطتك على الوقت الذي تستغرقه فعلًا.",
 "Which one is it?": "أيهما الصحيح؟",
 "I only have {b} minutes": "لدي {b} دقيقة فقط",

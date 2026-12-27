@@ -9,7 +9,7 @@ import {addDaysISO} from "../../engine/dayplan.js";
 import {kcalFloor, lastWeight, macroTargets} from "../../engine/formulas.js";
 import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
 import {FOODDB, loadFoods, ownFood} from "../../engine/nutrition.js";
-import {addPartExercise, buildPlan, fitToTime, rebalance} from "../../engine/plan.js";
+import {addPartExercise, buildPlan, fitToTime, HOW, rebalance} from "../../engine/plan.js";
 import {generateWorkout} from "../../engine/generate.js";
 import {exIdOf} from "../../data/exercises.js";
 import {ex} from "../../data/splits.js";
@@ -243,9 +243,9 @@ function pcFix(id,opt){
     if(opt==="more"){var m0=S.profile.mins,mt=JSON.parse(JSON.stringify(pt.meta||null));noteSetup();S.profile.mins=f.fix.mins;S.profile.pace=f.fix.pace;
       if(pt.meta&&pt.meta.setup)pt.meta.setup.mins=f.fix.mins;saveDB();render();
       toast(t("Your plan counts on {a} minutes now.").replace("{a}",f.fix.mins),function(){S.profile.mins=m0;if(mt)pt.meta=mt;else delete pt.meta;if(p0)S.profile.pace=p0;else delete S.profile.pace;saveDB();render();});return;}
-    S.profile.pace=f.fix.pace;var cut=fitToTime(pt,S.profile);rebase("train");saveDB();render();
+    var how0=pt.meta&&pt.meta.setup&&pt.meta.setup.how;S.profile.pace=f.fix.pace;var cut=fitToTime(pt,S.profile);if(how0)pt.meta.setup.how=HOW;rebase("train");saveDB();render();
     toast((cut.sets?t("{n} sets fewer over the week.").replace("{n}",cut.sets):t("No sets had to go."))+(cut.paired?" "+t("Some lifts are done in pairs now."):""),
-      function(){pt.days=dT;if(p0)S.profile.pace=p0;else delete S.profile.pace;if(bT)S.coachBase=bT;saveDB();render();});return;}
+      function(){pt.days=dT;if(how0)pt.meta.setup.how=how0;if(p0)S.profile.pace=p0;else delete S.profile.pace;if(bT)S.coachBase=bT;saveDB();render();});return;}
   if(act==="lighter"){var d0=JSON.parse(JSON.stringify(S.deload||null)),b0=S.block?JSON.parse(JSON.stringify(S.block)):null;
     var dz=S.deload=S.deload||{};dz.until=addDaysISO(today(),6);dz.last=today();delete dz.snooze;if(S.block)restartAfter(dz.until);saveDB();render();
     toast(t("Lighter week on. Your next workouts have fewer sets and lighter suggestions."),function(){if(d0)S.deload=d0;else delete S.deload;if(b0)S.block=b0;saveDB();render();});return;}

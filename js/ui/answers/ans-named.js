@@ -1,6 +1,7 @@
 /* Bunyan — the coach's answers: answers that take what the sentence names (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
 import {dayMins, blockDay} from "../../engine/blocks.js";
+import {warmMins} from "../../coach/landmarks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, foods, l, n, p, rd, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
@@ -210,7 +211,7 @@ function aFit(a,q,it){
   var gear=null;E.equipment.forEach(function(k){if(KITOF[k]){gear=(gear||["Bodyweight"]).concat(KITOF[k]);}});
   var full=dayMins(d),have=E.minutes||0,keep=d.ex.slice();
   if(have&&have<full){
-    var used=0;keep=[];
+    var used=warmMins(S.profile);keep=[];
     blockDay(d.ex).forEach(function(e){var m=isActivity(e.name)?(e.min||30):e.sets*((e.rest||75)+35)/60;if(used+m<=have||!keep.length){keep.push(e);used+=m;}});
     p(a,fill(t("Today's workout takes about {f} min. In {h}, do these, in order, and skip the rest:"),{f:full,h:have+" "+t("min")}));}
   else if(have)p(a,fill(t("Today's workout takes about {f} min, so it fits in {h}."),{f:full,h:have+" "+t("min")}));
