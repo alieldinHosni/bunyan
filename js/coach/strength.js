@@ -2,9 +2,9 @@
    Per exercise, the best estimated one-rep max of each week (Epley, sets of 12 reps or
    fewer, warm-ups left out), and where it is heading.
 
-     rising        the latest week beats every earlier one by more than 1%
-     flat          no week has beaten the best before it by more than 1% for
-                   `flatWeeks` weeks in a row (3 or more is a stall on a main lift)
+     rising        the latest week is more than 1% over the last such step
+     flat          for `flatWeeks` weeks in a row, none was more than 1% over the best
+                   those weeks began with (3 or more is a stall on a main lift)
      falling       down by more than 1% week on week, `fallingWeeks` times running
                    (2 or more is worth a warning); or both of the last two weeks more
                    than LOST under the best: plates round a slow fall into steps, and it
@@ -37,9 +37,10 @@ function e1rmTrend(sessions,name,info,opts){
   var ws=Object.keys(best).sort().map(function(k){return {start:k,best:r1(best[k])};}).filter(function(w){return w.best>0;});
   var out={weeks:ws,direction:"insufficient",flatWeeks:0,fallingWeeks:0,latest:ws.length?ws[ws.length-1].best:0,peak:0};
   if(ws.length<3)return out;
-  /* How many of the most recent weeks failed to set a new best. */
-  var peak=0,flat=0;
-  ws.forEach(function(w){if(w.best>peak*1.01){peak=Math.max(peak,w.best);flat=0;}else{flat++;peak=Math.max(peak,w.best);}});
+  /* How many of the most recent weeks failed to set a new best. Each is held against the best the stretch
+     began with, not the week before it: half a kilo a week is under 1% every time and still going up. */
+  var peak=0,from=0,flat=0;
+  ws.forEach(function(w){peak=Math.max(peak,w.best);if(w.best>from*1.01){from=w.best;flat=0;}else flat++;});
   var fall=0;
   for(var i=ws.length-1;i>0;i--){if(ws[i].best<ws[i-1].best*0.99)fall++;else break;}
   var under=0;for(var j=ws.length-1;j>0&&ws[j].best<peak*(1-LOST);j--)under++;

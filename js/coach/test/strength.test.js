@@ -22,6 +22,10 @@ function run(t){
   var flat=e1rmTrend(weekly([[100,5],[110,5],[110,5],[110,5],[109,5]]),"Squat",INFO,{today:TODAY});
   t.eq([flat.direction,flat.flatWeeks],["flat",3],"three weeks with no new best: flat for three");
 
+  /* Half a kilo a week is under 1% each time and is still going up (27 Dec: it was called a stall). */
+  var slow=e1rmTrend(weekly([[63,8],[63.5,8],[64.5,8],[65,8],[66,8],[66.5,8]]),"Squat",INFO,{today:TODAY});
+  t.ok(slow.flatWeeks<3&&slow.fallingWeeks===0,"small steps every week are not a stall");
+  t.eq(e1rmTrend(weekly([[63,8],[66,8],[66,8],[66.5,8],[66,8]]),"Squat",INFO,{today:TODAY}).flatWeeks,3,"half a kilo in three weeks is");
   var down=e1rmTrend(weekly([[110,5],[115,5],[112.5,5],[107.5,5]]),"Squat",INFO,{today:TODAY});
   t.eq([down.direction,down.fallingWeeks],["falling",2],"down two weeks running: falling for two");
   t.clean(down,"falling result: no NaN or undefined");
