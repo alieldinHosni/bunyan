@@ -6,6 +6,7 @@ Owner: "if I logged food by mistake and need to un-log it, there is no flexibili
 - Nothing moves under the finger: the rows keep their place and height, and the macros are there from the start.
 - The coach reads the same: a half-eaten meal is still next, and a coffee does not end breakfast (something else of half its energy or more does).
 - `eaten.test.js`, and "Ticking food" in the browser.
+- **Add food looks the same on every phone:** My foods is always the fourth button (it came only once a food of their own was saved, so two phones differed); empty, it says so.
 - **Privacy fault fixed:** a program shared with a friend carried, unseen in its code, what the coach had built it from, health answers with it (`planshare.js` meta). The receiving app dropped it, but it left the phone. Only the phase and its weeks go now. Codes already sent cannot be taken back.
 
 # BUNYAN 4.79 — the machine is busy — 27 December 2026
