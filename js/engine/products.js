@@ -40,7 +40,7 @@ var FILE={near:"./products.json",far:"./products-world.json"},GOT={},WAIT={},HAY
 function load(k){
   if(GOT[k])return Promise.resolve(GOT[k]);
   if(!WAIT[k])WAIT[k]=fetch(FILE[k]).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}).then(function(j){
-      var by={};(j.rows||[]).forEach(function(r){by[r[0]]=r;});return GOT[k]={rows:j.rows||[],by:by};})
+      var by={};(j.rows||[]).forEach(function(r){by[r[0]]=r;});(j.wrong||[]).forEach(function(c){by[c]={wrong:true};});return GOT[k]={rows:j.rows||[],by:by};})
     .catch(function(){WAIT[k]=null;return null;});
   return WAIT[k];}
 /* The food the rest of the app knows. Grams as on the label; what one is, first. */
@@ -51,7 +51,7 @@ function foodOf(r){
   return {id:"off_"+r[0],n:r[1],brand:r[2],cat:"Branded",per:100,kcal:r[3],p:r[4],c:r[5],f:r[6],fib:r[7]==null?undefined:r[7],s:s,a:[],src:"off",bc:r[0],pk:lookOf(r)};}
 /* → Promise of the product with this barcode (13 digits or 8, as nutrition.js normBarcode leaves it), or null. */
 function byCode(code){
-  return load("near").then(function(g){return g&&g.by[code]||load("far").then(function(w){return w&&w.by[code]||null;});}).then(function(r){return r?foodOf(r):null;});}
+  return load("near").then(function(g){return g&&g.by[code]||load("far").then(function(w){return w&&w.by[code]||null;});}).then(function(r){return r?r.wrong?r:foodOf(r):null;});}
 /* Each product as it is searched: made a slice at a time, so that typing never waits for it. */
 function plain(x){return norm(String(x||"").replace(/['’`]/g,""));}
 function hay(rows){

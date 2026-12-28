@@ -305,6 +305,15 @@ function resolveItem(parsed){
   };
 }
 
+/* A label typed in by somebody, taken only when it can be trusted as far as it goes (28 Dec): calories, protein, carbs and
+   fat all given per 100 g, and calories that are what the three come to. What is missing is never filled in with 0, which
+   is what this did; the person types it from the pack. Fibre and sweeteners count for less than 4 a gram, so carbs go down to 2. */
+function figuresOn(nu){
+  var v=["energy-kcal_100g","proteins_100g","carbohydrates_100g","fat_100g"].map(function(k){var x=nu&&nu[k];return x==null||x===""||!isFinite(x)||+x<0?null:+x;});
+  if(v.indexOf(null)>=0)return null;
+  var k=v[0],hi=4*v[1]+4*v[2]+9*v[3]+2*(+nu.fiber_100g||0),lo=4*v[1]+2*v[2]+9*v[3],off=Math.max(12,.12*k);
+  if(k>905||v[1]+v[2]+v[3]>103||k>hi+off||k<lo-off)return null;
+  return {kcal:Math.round(k),p:v[1],c:v[2],f:v[3],fib:nu.fiber_100g==null||nu.fiber_100g===""?undefined:+nu.fiber_100g};}
 /* ---- Open Food Facts: keyless, CORS-enabled, optional ----------------- */
 /* cb(results, failed). "No such food" and "no connection" are different problems and
    the user needs to be told which one they have. */
@@ -317,14 +326,9 @@ function offSearch(q,cb){
   fetch(url).then(function(r){return r.json();}).then(function(j){
     if(done)return; done=true; clearTimeout(timer);
     var out=(j.products||[]).map(function(p){
-      var nu=p.nutriments||{};
-      if(!nu["energy-kcal_100g"])return null;
-      return {id:"off_"+(p.code||uid()),n:p.product_name||q,brand:p.brands||"",
-        cat:"Branded",per:100,
-        kcal:Math.round(nu["energy-kcal_100g"]),
-        p:+(nu.proteins_100g||0),c:+(nu.carbohydrates_100g||0),
-        f:+(nu.fat_100g||0),fib:+(nu.fiber_100g||0),
-        s:[["100 g",100]],a:[],src:"off"};
+      var v=figuresOn(p.nutriments);if(!v)return null;
+      return Object.assign({id:"off_"+(p.code||uid()),n:p.product_name||q,brand:p.brands||"",
+        cat:"Branded",per:100},v,{s:[["100 g",100]],a:[],src:"off"});
     }).filter(Boolean);
     cb(out,false);
   }).catch(function(){if(!done){done=true;clearTimeout(timer);cb([],true);}});
@@ -372,14 +376,10 @@ function offBarcode(code,cb){
   var timer=setTimeout(function(){if(!done){done=true;cb(null,true);}},6000);
   fetch(url).then(function(r){return r.json();}).then(function(j){
     if(done)return; done=true; clearTimeout(timer);
-    var p=j&&j.product, nu=(p&&p.nutriments)||{};
-    if(!p||j.status!==1||nu["energy-kcal_100g"]==null){cb(null,false);return;}
-    cb({id:"off_"+(p.code||code),n:p.product_name||("Barcode "+code),brand:p.brands||"",
-      cat:"Branded",per:100,
-      kcal:Math.round(nu["energy-kcal_100g"]),
-      p:+(nu.proteins_100g||0),c:+(nu.carbohydrates_100g||0),
-      f:+(nu.fat_100g||0),fib:+(nu.fiber_100g||0),
-      s:[["100 g",100]],a:[],src:"off",bc:code},false);
+    var p=j&&j.product,v=p&&j.status===1?figuresOn(p.nutriments):null;
+    if(!v){cb(null,false);return;}
+    cb(Object.assign({id:"off_"+(p.code||code),n:p.product_name||("Barcode "+code),brand:p.brands||"",
+      cat:"Branded",per:100},v,{s:[["100 g",100]],a:[],src:"off",bc:code}),false);
   }).catch(function(){if(!done){done=true;clearTimeout(timer);cb(null,true);}});
 }
 /* Local first: a packet scanned before resolves with no network. */
@@ -388,6 +388,8 @@ function lookupBarcode(code,cb){
   if(local)return cb(local,false,true);
   /* Then the products the app came with (engine/products.js, 4.93), with no network either; then online. */
   import("./products.js").then(function(m){return m.byCode(code);}).catch(function(){return null;}).then(function(known){
+    /* A label known to be wrong (honey at 60 kcal): not asked for online, where the same one is. */
+    if(known&&known.wrong){cb(null,false,false);return;}
     if(known){rememberBarcode(code,known);cb(known,false,false);return;}
     offBarcode(code,function(food,failed){
       if(food)rememberBarcode(code,food);
@@ -489,4 +491,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {refigure, findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {figuresOn, refigure, findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
