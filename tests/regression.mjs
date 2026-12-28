@@ -5151,7 +5151,7 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));
     const M=await import("/js/engine/mealplan.js"),S=(await import("/js/state.js")).S;
     const by=w=>N.FOODDB.find(f=>f.n===w);
-    S.mealSlots=[{id:"Breakfast"},{id:"Lunch",plan:[M.itemOf({f:by("Tilapia, Grilled"),g:120}),M.itemOf({f:by("Egyptian Rice, Cooked"),g:350})]},{id:"Snack"},{id:"Dinner"}];});
+    S.mealSlots=[{id:"Breakfast"},{id:"Lunch",plan:[M.itemOf({f:by("Tilapia, Grilled"),g:120}),M.itemOf({f:by("Egyptian Rice, Cooked, No Ghee"),g:350})]},{id:"Snack"},{id:"Dinner"}];});
   await openChat(page);
   const r=await agSay(page,"Replace the talibia grill in my lunch, with something similar.");
   if(!/Instead of Tilapia, Grilled 120 g in Lunch/.test(r.lead))throw new Error("lead: "+r.lead);
@@ -5164,8 +5164,8 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   await page.tap('#cpanel [data-agok]');await pause(page,400);
   const lunch=i=>page.evaluate(async i=>(await import("/js/engine/meals.js")).planFor("Lunch",(await import("/js/util.js")).today())[i].n,i),now=await lunch(0);
   eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","the plan for every day is not changed");
-  if(now==="Tilapia, Grilled"||!first.startsWith(now))throw new Error("swapped to "+now+" / "+first);
-  eq(await lunch(1),"Egyptian Rice, Cooked","the rest of lunch as it was");
+  if(now==="Tilapia, Grilled"||!first.replace(/ \([^)]*\)/,"").startsWith(now.replace(/ \([^)]*\)/,"")))throw new Error("swapped to "+now+" / "+first);
+  eq(await lunch(1),"Egyptian Rice, Cooked, No Ghee","the rest of lunch as it was");
   await page.tap('#cpanel [data-agundo]');await pause(page,400);
   eq(await lunch(0),"Tilapia, Grilled","undone");
 });
@@ -9054,7 +9054,7 @@ await test("Meal plan (owner, 25 Dec): with nothing planned, how to start comes 
 });
 await test("My foods and the meal plan together (owner, 4 Nov): a meal you built comes into a plan made from your goals, sized to its meal and named; and from its own page it goes into a meal of the plan, with Undo",async page=>{
   const ids=await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));
-    const by=n=>N.FOODDB.find(f=>f.n===n);const a=[by("Boiled Egg"),by("Ful Medames"),by("Baladi Bread")].filter(Boolean);
+    const by=n=>N.FOODDB.find(f=>f.n===n);const a=[by("Boiled Egg"),by("Ful Medames, No Oil"),by("Baladi Bread")].filter(Boolean);
     const st=await import("/js/state.js");
     st.S.savedMeals=[{id:"smx",name:"Ful breakfast",items:a.map(f=>{const g=f.id===a[0].id?100:150;return {fid:f.id,n:f.n,grams:g,kcal:Math.round(f.kcal*g/(f.per||100)),p:f.p*g/(f.per||100),c:f.c*g/(f.per||100),f:f.f*g/(f.per||100)};})}];
     st.S.myFoods=st.S.myFoods||[];st.saveDB();return a.map(f=>f.id);});

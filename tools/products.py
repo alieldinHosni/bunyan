@@ -98,6 +98,56 @@ ARAB=("528","607","608","611","613","619","621","624","625","627","628","629","6
 PORK=re.compile(r"\bporcs?\b|\bcerdo\b|schwein|prosciutto|pancetta|prosecco|\bvin (blanc|rouge)|champagne|\brhum\b|\brum\b|خنزير",re.I)
 CURED=re.compile(r"chorizo|pepperoni|salami|salchich|saucisson|jamon|mortadell",re.I)
 BAD=re.compile(r"alcoholic|beers?|wines?|vodka|whisk|spirits|liqueur|pork|bacon|jambon|\bham\b|lard|cigar|tobacco|سجائر|pet.food|cat.food|dog.food|cosmetic|shampoo",re.I)
+# Labels read one by one and found wrong (honey at 60 kcal: a spoon's worth, typed as 100 g): never offered, nor asked for online.
+WRONG=set(json.load(open(os.path.join(R,"tools/products-wrong.json"))))
+# kcal per 100 g that kind of thing can have. Outside it the figures are of something else (ketchup-flavoured crisps), so the kind,
+# which is only the picture, is dropped.
+LIM=dict(honey=(240,350),oil=(600,905),nuts=(330,760),chocolate=(300,680),
+  darkchoc=(350,680),
+  crisps=(350,640),
+  cornsnack=(330,660),
+  biscuit=(300,620),
+  wafer=(350,620),
+  creambiscuit=(350,600),
+  chocbar=(280,660),
+  spread=(300,680),
+  peanutbutter=(330,700),
+  tahini=(450,730),
+  halawa=(350,640),
+  dates=(200,450),
+  flour=(250,520),
+  oats=(300,520),
+  cereal=(250,560),
+  popcorn=(300,620),
+  pretzel=(280,600),
+  ricecake=(300,540),
+  ketchup=(15,190),
+  cola=(0,60),
+  soda=(0,65),
+  lemonsoda=(0,65),
+  orangesoda=(0,65),
+  diet=(0,15),
+  energy=(0,80),
+  malt=(0,70),
+  water=(0,35),
+  icedtea=(0,55),
+  yogurt=(25,230),
+  yogurtdrink=(20,130),
+  greek=(35,240),
+  tuna=(60,360),
+  mayo=(80,760),
+  butter=(250,905),
+  jam=(20,330),
+  tomatosauce=(10,230),
+  cheese=(50,560),
+  whitecheese=(60,420),
+  spreadcheese=(40,450),
+  icecream=(40,420),
+  chocomilk=(30,160))
+def kindfits(r):
+    l=LIM.get(r[9])
+    if l and not l[0]*.9<=r[3]<=l[1]*1.05 and r[9] not in("tuna","cheese","yogurtdrink","butter","jam"):r[9]="crisps" if r[9]=="ketchup" else ""
+    return r
 def check(c):
     if not re.fullmatch(r"\d{8}|\d{12}|\d{13}",c) or c.startswith("2") and len(c)==13:return False
     d=[int(x) for x in c];return (10-sum(x*(3 if i%2==0 else 1) for i,x in enumerate(d[:-1][::-1]))%10)%10==d[-1]
@@ -198,7 +248,9 @@ if __name__=="__main__":
     egypt={c for c,p in seen.items() if "egypt" in p.get("countries",[])}
     rows=[]
     for c,p in seen.items():
+        if c in WRONG:continue
         r=pack(p,why)
+        if r:kindfits(r)
         # Egypt's own first (622 is Egypt's barcode), then the other Arab countries' (theirs begin as in ARAB), then the
         # rest of the world's, which can be scanned but are not in the search; each by how often it is scanned.
         if r:rows.append(((0 if c in egypt or r[0].startswith("622") else 1 if p.get("countries") or r[0].startswith(ARAB) else 2,-(p.get("unique_scans_n") or 0)),r))
@@ -206,7 +258,7 @@ if __name__=="__main__":
     print(total,"read,",len(seen),"products,",len(rows),"kept;","left out:",why)
     import collections;print(collections.Counter(r[9] or "?" for r in rows).most_common())
     for name,part in (("products.json",[r for r in rows if r[0] not in far]),("products-world.json",[r for r in rows if r[0] in far])):
-        j=json.dumps({"v":1,"source":"Open Food Facts, openfoodfacts.org, ODbL 1.0","rows":part},ensure_ascii=False,separators=(",",":"))
+        j=json.dumps({"v":1,"source":"Open Food Facts, openfoodfacts.org, ODbL 1.0","wrong":sorted(WRONG) if name=="products.json" else [],"rows":part},ensure_ascii=False,separators=(",",":"))
         print(name,len(part),len(j.encode())//1024,"KB")
         if "--write" in sys.argv:open(os.path.join(R,name),"w",encoding="utf-8").write(j)
     if "--show" in sys.argv:[print(r) for r in rows[:int(sys.argv[-1])]]

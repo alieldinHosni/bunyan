@@ -21,11 +21,11 @@ ING={"flour":169761,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":1
 "mushroom":169251,"olives":169096,"basil":172232,"peas":170419,"kidney":175194,"lentil":172420,"splitlentil":174284,"chickpea":173756,"chickpeac":173757,"mungo":174259,
 "peanut":173806,"almond":170567,"walnut":170187,"pine":170591,"pist":170184,"cashew":170162,"sesame":170150,"tahini":170189,"dates":168191,"prunes":168162,"raisin":168165,
 "sugar":169655,"honey":169640,"molasses":168820,"mango":169910,"soy":174277,"fenugreek":171324,"yeast":175043,"tea":173227,
-"barleyf":169739,"ricefl":169714,"chard":169991,"beet":169145,"dandelion":169226,"broadb":170377,"favad":175205,"coconut":170170,"figsd":174665,"apridry":173941,"navy":175202,"crumbs":174928,"banana":173944,"halva":167996,"jam":169641,"chliver":171060,"tilapia":175176,"grouper":171962,"turnip":170465,"shank":169441,"dill":172233,
+"barleyf":169739,"ricefl":169714,"chard":169991,"beet":169145,"dandelion":169226,"dandelionck":169227,"roastchk":171450,"broadb":170377,"favad":175205,"coconut":170170,"figsd":174665,"apridry":173941,"navy":175202,"crumbs":174928,"banana":173944,"halva":167996,"jam":169641,"chliver":171060,"tilapia":175176,"grouper":171962,"turnip":170465,"shank":169441,"dill":172233,
 "whey":173180,"soyp":173181,"skim":171269,"yogg":170894,"oatsd":169705,"pb":172470,"cocoa":169593,"coffee":171893,"chia":170554,"avocado":171705,"straw":167762,"blueb":171711,"pineapple":169124,"kiwi":168153,"guava":173044,"apple":171688,"orangej":169098,"carrotj":170491,"watermelon":167765,"cantaloupe":169092,"figs":173021,"prickly":167750,"icecream":167575,"cookie":172718,"condensed":171275,"coconutm":170173,"soymilk":175215,"almondm":174832,"ginger":169231,"mint":173475,"grenadine":168088,"hazelspread":168000,"beetr":169146}
 HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm whey skim yogg icecream condensed hazelspread","eggs":"egg yolk icecream","gluten":"flour wwflour semolina bulgur pasta couscous phyllo pita wheat soy barleyf crumbs cookie oatsd",
 "nuts":"almond walnut pine pist cashew almondm hazelspread halva","peanuts":"peanut pb hazelspread","sesame":"sesame tahini halva","soy":"soy soyp soymilk cookie hazelspread whey","shellfish":"shrimp squid","fish":"mullet bass cod carp tunaoil tilapia grouper",
-"honey":"honey","redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc shank","poultry":"chicken thigh wholechk tbacon chliver","legumes":"kidney lentil splitlentil chickpea chickpeac mungo broadb favad navy"}
+"honey":"honey","redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc shank","poultry":"chicken thigh wholechk roastchk tbacon chliver","legumes":"kidney lentil splitlentil chickpea chickpeac mungo broadb favad navy"}
 FRIED="chebakia fish_and_chips brik gulab_jamun batata_harra znoud_elsit khanfaroosh mbattan kafteji briouat makroudh"
 # Kinds of food the coach can be told to leave out (mealplan.js FAMILY), by ingredient.
 KIND={"banana":"banana","mango":"mango","apple":"apple","orange":"orangej","dates":"dates","strawberry":"straw","yogurt":"yog yogg","oats":"oatsd"}
@@ -77,7 +77,7 @@ if __name__=="__main__":
         for j in J:
             for f in j["foods"]:
                 if f["id"] in by and f.get("h"):by[f["id"]]["h"]=sorted(set(f["h"])|set(by[f["id"]].get("h",[])))
-        for j in J:j["foods"]=[by.pop(f["id"],None) if f.get("src")=="est" else f for f in j["foods"]];j["foods"]=[f for f in j["foods"] if f]
+        for j in J:j["foods"]=[{**f,**by.pop(f["id"])} if f["id"] in by else f for f in j["foods"]];j["foods"]=[f for f in j["foods"] if f]
         J[1]["foods"]+=by.values()
         for p,j in zip(P,J):open(p,"w",encoding="utf-8").write(json.dumps(j,ensure_ascii=False,separators=(",",":")))
         o=["# How the estimated dishes were worked out","","No official table has these dishes, so each was worked out from one usual home recipe: the USDA FoodData Central figures of every ingredient, for the weight below, added up and divided by the weight of the dish as served. Your cook's recipe will differ, mostly in its fat. The app marks them Estimated. Made by `tools/dishes.py` from `tools/dishes.txt`.",""]

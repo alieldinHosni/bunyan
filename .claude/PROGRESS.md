@@ -1,3 +1,20 @@
+# BUNYAN 5.04 — every food and drink, one by one — 28 December 2026
+
+Owner: "Could you please make sure all the macros of food or drinks in my food library are right. I need no issue in that because this will cost a lot of effort from the trainee."
+- **All 1,099 foods and drinks (143 of them waiting for a photo) held against USDA's own files**, one by one, by nine readers; each correction then compared again by program with the entry it cites, or its recipe added up again. `docs/FOOD-CHECK.md` lists every food, what it was held against, and what it was before.
+- **About 140 foods' figures corrected.** The usual faults: a cooked food with raw figures or the other way round (mackerel, pigeon, taro, lean beef, thigh); home rice and meat dishes with a third too much protein (kabsa, mandi, machboos, mansaf); hummus with half its fat; fried pastries and tiramisu too low; dry oats with the whole grain's protein.
+- **About 80 portion weights** (a tilapia fillet 87 g, not 150; a spoon of cream 15 g). Where the only official portion is an American restaurant's, ours stays, and theirs is offered as the large one.
+- **Names say what the figure is of**: raw or cooked, with its skin, with oil or without, sweetened. Cottage cheese was called جبن قريش in Arabic: that is areesh, another cheese.
+- **130 more home dishes say Estimated**: no table has them, they are worked out from a usual recipe.
+- A plan takes the new figures and weights; **what was logged stays as logged**.
+- **Products**: of 42,296 labels 23 could not be true and are out; a label found online is taken only with calories, protein, carbs and fat all there and adding up (a missing one used to count as 0).
+- Left as they were, the sources disagreeing: BCAA (0 on labels; amino acids do hold energy), whey (labels differ), doner, halawa, mish, basterma, areesh. No dietitian has read it.
+
+# BUNYAN 5.02 and 5.03 — exercises by the names people know — 28 December 2026
+
+- 5.02: exercises found by their famous names (`js/data/exalso.js`), 230 new ones written (`tools/exercises-waiting.json`, each comes in with its photo), a quarter of a grilled chicken put right.
+- 5.03: 65 cards say the common name; `exercises.json` a quarter smaller (`fillLib`); four more new exercises. `docs/EXERCISES.md`.
+
 # BUNYAN 5.01 — Arabic that is written, not translated — 28 December 2026
 
 Owner: "Make sure you use the right Arabic, not just translation from English, also a rule to save, Arabic style could be a little tweaked from English, because the language font, structure and shape has different characteristics."

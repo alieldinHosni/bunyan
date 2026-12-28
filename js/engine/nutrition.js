@@ -34,7 +34,10 @@ function refigure(l){
   var fix=function(p){(p||[]).forEach(function(it){var f=by[it&&it.fid],g=it&&+it.grams;if(!f||!(g>0)||Math.abs(it.kcal-f.was[0]*g/100)>1.5||Math.abs((+it.p||0)-f.was[1]*g/100)>1)return;
     /* Said by its measure ("1 × quarter chicken"), it stays that many, at what one weighs now. */
     var m=/^(\d+)(½)? × (.+)$/.exec(it.label||""),u=m&&(f.s||[]).filter(function(x){return x[0]===m[3];})[0];
-    if(u)it.grams=g=(+m[1]+(m[2]?.5:0))*u[1];
+    if(u)g=(+m[1]+(m[2]?.5:0))*u[1];
+    /* Only what a measure weighs was put right, and it already says so: nothing to do. */
+    if(g===+it.grams&&it.kcal===nutritionFor(f,g).kcal&&f.was[0]===f.kcal&&f.was[1]===f.p)return;
+    it.grams=g;
     Object.assign(it,nutritionFor(f,g));n++;});};
   ((S&&S.mealSlots)||[]).forEach(function(s){fix(s.plan);Object.keys(s.week||{}).forEach(function(w){fix(s.week[w]);});});
   if(n)saveDB();return n;}
@@ -305,6 +308,15 @@ function resolveItem(parsed){
   };
 }
 
+/* A label typed in by somebody, taken only when it can be trusted as far as it goes (28 Dec): calories, protein, carbs and
+   fat all given per 100 g, and calories that are what the three come to. What is missing is never filled in with 0, which
+   is what this did; the person types it from the pack. Fibre and sweeteners count for less than 4 a gram, so carbs go down to 2. */
+function figuresOn(nu){
+  var v=["energy-kcal_100g","proteins_100g","carbohydrates_100g","fat_100g"].map(function(k){var x=nu&&nu[k];return x==null||x===""||!isFinite(x)||+x<0?null:+x;});
+  if(v.indexOf(null)>=0)return null;
+  var k=v[0],hi=4*v[1]+4*v[2]+9*v[3]+2*(+nu.fiber_100g||0),lo=4*v[1]+2*v[2]+9*v[3],off=Math.max(12,.12*k);
+  if(k>905||v[1]+v[2]+v[3]>103||k>hi+off||k<lo-off)return null;
+  return {kcal:Math.round(k),p:v[1],c:v[2],f:v[3],fib:nu.fiber_100g==null||nu.fiber_100g===""?undefined:+nu.fiber_100g};}
 /* ---- Open Food Facts: keyless, CORS-enabled, optional ----------------- */
 /* cb(results, failed). "No such food" and "no connection" are different problems and
    the user needs to be told which one they have. */
@@ -317,14 +329,9 @@ function offSearch(q,cb){
   fetch(url).then(function(r){return r.json();}).then(function(j){
     if(done)return; done=true; clearTimeout(timer);
     var out=(j.products||[]).map(function(p){
-      var nu=p.nutriments||{};
-      if(!nu["energy-kcal_100g"])return null;
-      return {id:"off_"+(p.code||uid()),n:p.product_name||q,brand:p.brands||"",
-        cat:"Branded",per:100,
-        kcal:Math.round(nu["energy-kcal_100g"]),
-        p:+(nu.proteins_100g||0),c:+(nu.carbohydrates_100g||0),
-        f:+(nu.fat_100g||0),fib:+(nu.fiber_100g||0),
-        s:[["100 g",100]],a:[],src:"off"};
+      var v=figuresOn(p.nutriments);if(!v)return null;
+      return Object.assign({id:"off_"+(p.code||uid()),n:p.product_name||q,brand:p.brands||"",
+        cat:"Branded",per:100},v,{s:[["100 g",100]],a:[],src:"off"});
     }).filter(Boolean);
     cb(out,false);
   }).catch(function(){if(!done){done=true;clearTimeout(timer);cb([],true);}});
@@ -372,14 +379,10 @@ function offBarcode(code,cb){
   var timer=setTimeout(function(){if(!done){done=true;cb(null,true);}},6000);
   fetch(url).then(function(r){return r.json();}).then(function(j){
     if(done)return; done=true; clearTimeout(timer);
-    var p=j&&j.product, nu=(p&&p.nutriments)||{};
-    if(!p||j.status!==1||nu["energy-kcal_100g"]==null){cb(null,false);return;}
-    cb({id:"off_"+(p.code||code),n:p.product_name||("Barcode "+code),brand:p.brands||"",
-      cat:"Branded",per:100,
-      kcal:Math.round(nu["energy-kcal_100g"]),
-      p:+(nu.proteins_100g||0),c:+(nu.carbohydrates_100g||0),
-      f:+(nu.fat_100g||0),fib:+(nu.fiber_100g||0),
-      s:[["100 g",100]],a:[],src:"off",bc:code},false);
+    var p=j&&j.product,v=p&&j.status===1?figuresOn(p.nutriments):null;
+    if(!v){cb(null,false);return;}
+    cb(Object.assign({id:"off_"+(p.code||code),n:p.product_name||("Barcode "+code),brand:p.brands||"",
+      cat:"Branded",per:100},v,{s:[["100 g",100]],a:[],src:"off",bc:code}),false);
   }).catch(function(){if(!done){done=true;clearTimeout(timer);cb(null,true);}});
 }
 /* Local first: a packet scanned before resolves with no network. */
@@ -388,6 +391,8 @@ function lookupBarcode(code,cb){
   if(local)return cb(local,false,true);
   /* Then the products the app came with (engine/products.js, 4.93), with no network either; then online. */
   import("./products.js").then(function(m){return m.byCode(code);}).catch(function(){return null;}).then(function(known){
+    /* A label known to be wrong (honey at 60 kcal): not asked for online, where the same one is. */
+    if(known&&known.wrong){cb(null,false,false);return;}
     if(known){rememberBarcode(code,known);cb(known,false,false);return;}
     offBarcode(code,function(food,failed){
       if(food)rememberBarcode(code,food);
@@ -407,10 +412,10 @@ function lookupBarcode(code,cb){
    name as logged, so changing a name here changes it everywhere at once. */
 var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",seabass:"سمك قاروص",mullet:"سمك بوري مطهو",salmon:"سمك سلمون",
   salmon_ck:"سمك سلمون مشوي",cod:"سمك قد",cod_ck:"سمك قد مشوي",shrimp:"جمبري",shrimp_ck:"جمبري مطبوخ",chicken_breast:"صدر دجاج",
-  beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج بالجلد",
-  chicken_thigh:"فخذ دجاج",chicken_thigh_ck:"فخذ دجاج مطبوخ",chicken_drumstick:"دبوس دجاج",chicken_whole_roast:"دجاجة مشوية في الفرن",
-  milk:"حليب كامل الدسم",cottage:"جبن قريش",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
-  pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور البطيخ",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
+  beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري مطبوخ بدون سمن",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج بالجلد",
+  chicken_thigh:"فخذ دجاج مطبوخ بدون جلد",chicken_thigh_ck:"فخذ دجاج مطبوخ بالجلد",chicken_drumstick:"دبوس دجاج مطبوخ بالجلد",chicken_whole_roast:"دجاجة مشوية في الفرن بالجلد",
+  milk:"حليب كامل الدسم",cottage:"جبنة كوتج",cottage_low:"جبنة كوتج قليلة الدسم",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
+  pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور بطيخ مقشرة",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
   cabbage_red:"ملفوف أحمر",chili:"فلفل حار",water:"ماء",ginger:"زنجبيل",breakfast_plate:"فطور تقليدي",
   baladi:"خبز بلدي",fino:"خبز فينو",baguette:"خبز فرنسي",shami_bread:"خبز شامي",
   rice_raw:"أرز غير مطبوخ",fava_dry:"فول مجفف",molokhia_dry:"ملوخية مجففة",crisps:"رقائق بطاطس",noodles_instant:"نودلز سريعة التحضير (الوزن جافًا)",
@@ -419,7 +424,17 @@ var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapi
   butter_ghee_mix:"زبدة مملحة",brown_toast:"توست أسمر",baladi_bran:"خبز بلدي أسمر",fasolia_stew:"فاصوليا بيضاء بالصلصة",qolqas_stew:"قلقاس مطبوخ",
   potato_fried:"بطاطس مقلية في البيت",croissant_pack:"كرواسون مغلف",couscous_sweet:"كسكسي بالحليب",buttermilk:"حليب خض",
   /* Sugar or none, dry or cooked: said, since the figure turns on it (5.00). */
-  turkish_coffee:"قهوة تركية بدون سكر",kishk:"كشك جاف",karkade:"كركديه بالسكر",cinnamon_drink:"قرفة بالسكر",fenugreek:"حلبة بالسكر",anise_tea:"ينسون بدون سكر",camel_meat:"لحم جمل مطبوخ"};
+  turkish_coffee:"قهوة تركية بدون سكر",kishk:"كشك جاف",karkade:"كركديه بالسكر",cinnamon_drink:"قرفة بالسكر",fenugreek:"حلبة بالسكر",anise_tea:"ينسون بدون سكر",camel_meat:"لحم جمل مطبوخ",
+  /* Raw or cooked, with its skin or oil or without: said (5.04). */
+  ful:"فول مدمس بدون زيت",salata_baladi:"سلطة بلدي بدون زيت",pigeon:"حمام مطبوخ",quail:"سمان مطبوخ",rabbit:"أرنب مطبوخ",duck_ck:"بط بالجلد في الفرن",
+  chicken_liver:"كبدة دجاج مطبوخة",chicken_gizzard:"قوانص مطبوخة",beef_liver:"كبدة بقري مطبوخة",turkey_breast:"صدر ديك رومي في الفرن",beef_ribs:"ريش بقري مطبوخة",
+  lamb_chop:"ريش ضأن مطبوخة",sausage_beef:"سجق بقري مطبوخ",crab:"كابوريا مطبوخة",mackerel:"ماكريل مطبوخ",sardine:"سردين معلب",
+  beef_mince_lean:"لحم مفروم قليل الدهن (10% دهن)",beef_mince_reg:"لحم مفروم عادي (20% دهن)",lamb_mince:"ضأن مفروم مطبوخ",lamb_raw:"لحم ضأن مفروم قليل الدهن (13% دهن)",
+  taro:"قلقاس مسلوق",banana_green:"موز الطبخ مسلوق",sugar_cane:"قصب مقشر",popcorn:"فشار بدون زيت",chocolate_dark:"شوكولاتة داكنة 70–85%",caesar_salad:"سلطة سيزر بدون دجاج",
+  salad_chicken:"سلطة دجاج بصوص خفيف",salad_tuna:"سلطة تونة بصوص خفيف",pickled_aubergine:"باذنجان مخلل بالزيت",tea_milk:"شاي بحليب وملعقة سكر",tea_sugar:"شاي بملعقتي سكر",
+  strawberry_juice:"عصير فراولة بالسكر",kiwi_juice:"عصير كيوي بالسكر",cantaloupe_juice:"عصير كنتالوب بالسكر",prickly_juice:"عصير تين شوكي بالسكر",electrolytes:"مشروب إلكتروليتات",
+  soy_yogurt:"زبادي صويا محلى",tandoori_chicken:"دجاج تندوري بدون جلد",samke_harra:"سمكة حرة بصوص الطحينة",mechouia:"سلطة مشوية تونسية بالتونة والبيض",kaware3:"كوارع، اللحم فقط",
+  doner_kebab:"لحم دونر على الطريقة البريطانية",shatta_oil:"شطة، صوص حار",buffalo_sauce:"صوص بافلو جاهز"};
 /* Display only: the everyday Egyptian words in the database's Arabic aliases, said in
    standard Arabic ("فراخ" is دجاج, "عيش" is خبز). Owner, 29 Nov: "no need to be Egyptian
    Arabic, just arabic and use the right terms". The aliases stay as they are for search,
@@ -489,4 +504,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {refigure, findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {figuresOn, refigure, findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};

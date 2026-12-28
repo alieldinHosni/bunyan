@@ -164,7 +164,7 @@ var KNOWN={
     {k:"tepsi",cu:"gulf lev",w:.2,s:[P(["tepsi"],200,450),P(["rice_basmati","samoon"],30,250),P(["salad"],100,200),P(["laban_rayeb","greek_yog_0"],80,300,1)]},
     {k:"qeema",cu:"gulf",w:.25,s:[P(["qeema","fahsa"],150,350),P(["rice_basmati","khubz_tannour"],30,300),P(["salad"],100,200)]},
     {k:"tagine",cu:"med",w:.2,s:[P(["kefta_tagine","chicken_tagine","tanjia","loubia_moroccan"],120,350),P(["khubz_tannour","pita"],30,300),P(["taktouka","salad","zaalouk"],80,200)]},
-    {k:"hawawshi",cu:"egy",w:.05,s:[P(["hawawshi"],100,280),P(SD.slice(0,1),100,250),P(["salata_zabady","greek_yog_0"],80,250,1)]},
+    {k:"hawawshi",cu:"egy",w:0,s:[P(["hawawshi"],100,280),P(SD.slice(0,1),100,250),P(["salata_zabady","greek_yog_0"],80,250,1)]},
     {k:"kebda",cu:"egy",w:.1,s:[P(["kebda_eskandarani"],80,250),P(BR,30,180),P(SD.slice(0,1),100,200),P(TAH,10,30,1)]},
     {k:"bamia",cu:"egy",w:.05,s:[P(["bamia_meat"],200,400),P(["rice_egyptian","rice_with_vermicelli","baladi"],30,300),P(["beef_lean_ck"],50,180,1)]},
     {k:"moussaka",cu:"egy",w:.15,s:[P(["moussaka_eg"],150,350),P(BR.concat(["rice_egyptian"]),30,250),P(["beef_lean_ck","chicken_breast_ck"],50,200,1)]},

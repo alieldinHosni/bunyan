@@ -316,3 +316,13 @@ A **light** one is the same sauce as its regular one, a shade paler and thinner,
 - `burger_sauce`: burger sauce
 - `toum_light`: garlic dip, light
 - `amba`: amba, pickled mango sauce: thick orange-yellow sauce with small mango pieces
+
+## Part 10: the photo shows it raw, the figures are of it cooked (5)
+
+Each has a photo in the app now; these replace it, under the same id.
+
+- `chicken_thigh`: chicken thighs without skin or bone, cooked: two browned, grilled boneless skinless thighs
+- `chicken_liver`: chicken livers, cooked: browned pan-fried chicken livers
+- `beef_liver`: beef liver, cooked: browned slices of pan-fried beef liver, one cut to show it done
+- `taro`: taro, boiled: peeled boiled pale taro cubes
+- `banana_green`: plantain, boiled: peeled boiled plantain pieces, pale yellow

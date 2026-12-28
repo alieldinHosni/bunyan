@@ -31,8 +31,7 @@ moghrabieh|Moghrabieh with Chicken|Middle Eastern|مغربية بالدجاج|mo
 kunafa_nabulsieh|Kunafa Nabulsieh|Sweets|كنافة نابلسية|knafeh nabulsi,cheese kunafa|piece 150|1450|phyllo400 mozz500 ghee150 sugar300 pist20
 halawet_jibn|Halawet El Jibn|Sweets|حلاوة الجبن|halawet el jeben|2 pieces 100|1450|mozz400 semolina150 sugar350 cream300 pist30
 osmalieh|Osmalieh|Sweets|عثملية|othmalieh|piece 120|1400|phyllo400 ghee150 cream400 milk200 cornstarch30 sugar250 pist30
-barazek|Barazek|Sweets|برازق|barazeq|piece 20|1020|flour400 ghee200 sugar200 sesame200 pist50 egg50 honey50
-madhbi_chicken|Madhbi Chicken with Rice|Middle Eastern|مظبي دجاج بالرز|madhbi,mathbi|plate 450|2150|wholechk1000 basmati500 oil40 onion150
+madhbi_chicken|Madhbi Chicken with Rice|Middle Eastern|مظبي دجاج بالرز|madhbi,mathbi|plate 450|2150|roastchk680 basmati500 oil40 onion150
 madfoon_lamb|Lamb Madfoon|Middle Eastern|مدفون لحم|madfoon|plate 450|2150|lamb1000 basmati500 oil40 onion150 tomato100
 bukhari_rice|Bukhari Rice with Chicken|Middle Eastern|رز بخاري بالدجاج|bukhari|plate 450|2450|wholechk900 basmati500 carrot200 tomato200 paste30 onion150 oil70 chickpeac100 raisin30
 zurbian|Lamb Zurbian|Middle Eastern|زربيان لحم|zorbian|plate 450|2750|lamb900 basmati600 yog250 potato300 onion250 ghee80
@@ -43,7 +42,7 @@ margoog|Margoog|Middle Eastern|مرقوق|margoug,marqooq|bowl 400|2150|flour300
 mutabbaq|Meat Mutabbaq|Middle Eastern|مطبق لحم|motabbaq,murtabak|piece 200|1080|flour400 oil100 mince85_300 egg150 leek100 tomato80
 quzi|Quzi, Lamb with Rice|Middle Eastern|قوزي|qoozi,ghuzi,ouzi|plate 450|2800|lamb1200 basmati600 ghee70 almond50 raisin50 onion150 peas100
 tashreeb|Tashreeb|Middle Eastern|تشريب|tashrib|bowl 400|2000|lamb700 pita400 onion200 tomato250 chickpeac150 paste30 oil30
-masgouf|Masgouf|Middle Eastern|مسكوف|masguf|fish 350|900|carp1000 olive30 lemonj50 tomato100 paste20
+masgouf|Masgouf|Middle Eastern|مسكوف|masguf|portion 250|900|carp1000 olive30 lemonj50 tomato100 paste20
 dolma_iraqi|Iraqi Dolma|Middle Eastern|دولمة عراقية|dolma|plate 350|2600|rice400 lambgr300 onion400 grapel150 zucchini300 eggplant300 tomato300 paste60 oil80 lemonj60
 kleicha|Kleicha with Dates|Sweets|كليجة بالتمر|kleja|piece 40|1230|flour500 butter250 sugar50 dates400 egg50 milk100 yeast5
 saltah|Saltah|Middle Eastern|سلتة|salta|bowl 350|1250|lambgr250 potato250 tomato200 onion100 egg100 fenugreek20 oil30 okra100
@@ -60,11 +59,10 @@ harira|Harira|Middle Eastern|حريرة|harira soup|bowl 300|2000|lamb150 chickp
 pastilla|Chicken Pastilla|Middle Eastern|بسطيلة دجاج|bastilla,b'stilla|slice 180|1500|phyllo300 wholechk700 egg250 almond150 butter120 onion300 sugar40
 msemen|Msemen|Middle Eastern|مسمن|msemmen,rghaif|piece 80|860|flour400 semolina150 butter60 oil60
 baghrir|Baghrir|Middle Eastern|بغرير|beghrir|piece 50|790|semolina300 flour100 yeast5
-merguez|Merguez|Middle Eastern|مرقاز|mergez|sausage 50|740|lambgr700 mince85_300 garlic15|80
+merguez|Merguez|Middle Eastern|مرقاز|mergez|sausage 50|750|lambgr700 mince80_300 garlic15|60
 brik|Tuna and Egg Brik|Middle Eastern|بريك بالتونة والبيض|brick,burek tunisian|piece 150|150|phyllo40 egg50 tunaoil50 oil15 parsley5
 lablabi|Lablabi|Middle Eastern|لبلابي|lablebi|bowl 350|1400|chickpeac600 pita200 olive50 garlic15 egg100
 zaalouk|Zaalouk|Middle Eastern|زعلوك|zalouk|bowl 150|850|eggplant800 tomato500 olive70 garlic15
-harissa|Harissa Paste|Condiments|هريسة تونسية|harissa|tsp 5|230|chile100 olive40 garlic20
 chebakia|Chebakia|Sweets|شباكية|chebbakia|piece 30|1150|flour400 sesame100 almond50 honey400 oil120 butter50 egg50
 kisra|Kisra|Middle Eastern|كسرة سودانية|kissra|sheet 60|900|sorghum500
 iskender|Iskender Kebab|Middle Eastern|إسكندر كباب|iskandar|plate 350|1080|lambgr300 beeflean200 pita250 yog250 butter60 tomato250 paste20|40
@@ -77,20 +75,18 @@ gozleme|Spinach and Cheese Gozleme|Middle Eastern|جوزليمة سبانخ وج
 simit|Simit|Middle Eastern|سميط تركي|turkish bagel|piece 110|860|flour500 sesame120 molasses40 sugar15 yeast7 oil20
 manti|Manti with Yogurt|Middle Eastern|مانتي باللبن الزبادي|turkish dumplings|bowl 300|1450|flour350 mince85_300 onion100 egg50 yog350 butter50 paste15 garlic8
 pilaf_turkish|Turkish Pilaf|Middle Eastern|رز تركي بالشعرية|pilav|cup 160|1250|rice400 pasta40 butter60
-souvlaki|Chicken Souvlaki|Middle Eastern|سوفلاكي فراخ|souvlaki|skewer 80|620|chicken800 olive40 lemonj40 garlic10
+souvlaki|Chicken Souvlaki|Middle Eastern|سوفلاكي فراخ|souvlaki|skewer 80|610|chicken800 olive20 lemonj30 garlic10
 moussaka_greek|Greek Moussaka|Middle Eastern|مسقعة يوناني بالبشاميل|moussaka|piece 300|2400|eggplant1000 lambgr500 potato300 onion150 tomato350 milk500 flour50 butter50 parm60 egg60 olive80
 ghormeh_sabzi|Ghormeh Sabzi|Middle Eastern|قرمه سبزي|ghormeh sabzi|bowl 300|1700|lamb600 kidney300 parsley300 coriander150 spinach150 leek150 onion150 oil90
 joojeh|Joojeh Kebab|Middle Eastern|كباب دجاج إيراني|joojeh,jujeh|skewer 130|650|chicken800 yog100 onion50 olive40 lemonj40
 butter_chicken|Butter Chicken|Protein|باتر تشيكن|murgh makhani|bowl 300|1450|thigh800 yog100 tomato500 butter70 cream150 cashew40 onion150 garlic15 oil20 sugar8
-tandoori_chicken|Tandoori Chicken|Protein|دجاج تندوري|tandoori|piece 120|680|thigh900 yog150 lemonj30 oil20
+tandoori_chicken|Tandoori Chicken, No Skin|Protein|دجاج تندوري|tandoori,Tandoori Chicken|piece 120|680|thigh900 yog150 lemonj30 oil20
 chicken_korma|Chicken Korma|Protein|دجاج كورما|korma|bowl 300|1150|thigh700 yog200 onion200 cream100 cashew60 oil50
 chana_masala|Chana Masala|Protein|حمص ماسالا هندي|chole|bowl 250|1050|chickpeac600 onion200 tomato300 oil45 garlic12
 aloo_gobi|Aloo Gobi|Vegetables|بطاطس وقرنبيط هندي|aloo gobi|bowl 250|1000|potato400 caul500 onion150 tomato150 oil45
 raita|Raita|Dairy|رايتا، زبادي بالخيار هندي|raita|tbsp 15|650|yog500 cucumber150
 mango_lassi|Mango Lassi|Beverages|لاسي مانجو|lassi|glass 250|890|yog400 mango300 milk150 sugar40
 lamb_biryani|Lamb Biryani|Grains|برياني لحم|biryani lahm|plate 400|2650|lamb800 basmati600 yog200 onion300 ghee90
-masala_dosa|Masala Dosa|Grains|دوسا ماسالا|dosa|piece 200|1000|basmati200 mungo70 potato400 onion100 oil40
-idli|Idli|Grains|إدلي|idly|piece 40|640|basmati200 mungo80
 gulab_jamun|Gulab Jamun|Sweets|جلاب جامون|gulab jamun|piece 50|780|milkp200 flour60 ghee70 sugar250 milk50
 teriyaki_chicken|Teriyaki Chicken|Protein|دجاج ترياكي|teriyaki|100 g 100|560|thigh700 soy60 sugar45 oil15
 carbonara|Spaghetti Carbonara with Turkey Bacon|Grains|سباجيتي كاربونارا بالديك الرومي|carbonara|plate 300|1250|pasta400 egg150 yolk40 parm100 tbacon150
@@ -124,11 +120,11 @@ msabbaha|Msabbaha|Middle Eastern|مسبحة|musabaha,mashausha|bowl 250|760|chic
 balila_hummus|Balila, Warm Chickpeas|Middle Eastern|بليلة حمص|balila|bowl 200|630|chickpeac500 olive40 lemonj40 garlic10
 maghmour|Maghmour|Middle Eastern|مغمور|lebanese moussaka,مسقعة لبنانية|bowl 250|1500|eggplant800 chickpeac300 tomato500 onion200 olive100 garlic15
 riz_djej|Riz A Jej, Rice with Chicken|Middle Eastern|رز على دجاج|riz a djej,hashweh,رز بدجاج|plate 400|2050|rice400 wholechk900 mince85_250 ghee40 almond60 pine30
-samke_harra|Samke Harra|Middle Eastern|سمكة حرة|samakeh harra,spicy fish|plate 250|1370|bass900 tahini200 lemonj120 garlic20 coriander60 walnut60 olive60 chilli10
+samke_harra|Samke Harra with Tahini Sauce|Middle Eastern|سمكة حرة|samakeh harra,spicy fish,Samke Harra|plate 250|1370|bass900 tahini200 lemonj120 garlic20 coriander60 walnut60 olive60 chilli10
 sfouf|Sfouf|Sweets|صفوف|turmeric cake|piece 50|1080|semolina300 flour150 sugar300 oil150 milk300 pine15
-adas_hamod|Lentil Soup with Chard and Lemon|Middle Eastern|عدس بحامض|adas bi hamod|bowl 300|1700|lentil250 chard300 potato200 lemonj80 onion150 olive50 garlic20
-fattet_makdous|Aubergine Fatteh with Mince|Middle Eastern|فتة باذنجان|fattet makdous,fattet batenjan|plate 300|1650|eggplant600 mince85_300 pita150 yog500 tahini60 tomato300 paste30 ghee30 pine30
-hindbeh|Hindbeh in Oil|Middle Eastern|هندباء بالزيت|hindbeh bi zeit|plate 150|900|dandelion1000 onion400 olive100 lemonj40
+adas_hamod|Lentil Soup with Chard and Lemon|Middle Eastern|عدس بحامض|adas bi hamod|bowl 300|2050|lentil250 chard300 potato200 lemonj80 onion150 olive50 garlic20
+fattet_makdous|Aubergine Fatteh with Mince|Middle Eastern|فتة باذنجان|fattet makdous,fattet batenjan|plate 300|1690|eggplant600 mince85_300 pita150 yog500 tahini60 tomato300 paste30 ghee30 pine30 oil50
+hindbeh|Hindbeh in Oil|Middle Eastern|هندباء بالزيت|hindbeh bi zeit|plate 150|920|dandelionck750 onion400 olive100 lemonj40
 mtabbal_beet|Beetroot Mutabbal|Middle Eastern|متبل شمندر|mutabbal shawandar,متبل بنجر|portion 100|720|beet500 tahini100 yog100 lemonj40 garlic10
 burghul_bdfeen|Bulgur with Lamb and Chickpeas|Middle Eastern|برغل بدفين|burghul bdfin|plate 350|1900|bulgur400 lamb500 chickpeac200 onion150 ghee50
 burghul_tomato|Bulgur with Tomato|Middle Eastern|برغل ببندورة|burghul bi banadoura|plate 250|1250|bulgur300 tomato500 onion150 olive50
@@ -192,12 +188,12 @@ seffa|Seffa|Middle Eastern|سفة بالشعرية|sweet vermicelli|plate 250|11
 chorba_frik|Chorba Frik|Middle Eastern|شربة فريك جزائرية|chorba frik,jari|bowl 300|1600|wheat100 lamb200 tomato300 chickpeac100 onion100 oil30 paste30
 chakhchoukha|Chakhchoukha|Middle Eastern|شخشوخة|chekhchoukha|plate 400|2200|semolina400 lamb500 chickpeac200 onion200 paste80 tomato200 ghee50
 rechta|Rechta with Chicken|Middle Eastern|رشتة بالدجاج|rishta|plate 400|2400|flour400 wholechk800 turnip250 zucchini250 chickpeac150 onion200 ghee40
-mechouia|Mechouia Salad|Middle Eastern|سلطة مشوية تونسية|slata mechouia,grilled salad|plate 200|950|pepper500 tomato400 onion100 garlic15 olive50 tunaoil80 egg100
+mechouia|Mechouia Salad with Tuna and Egg|Middle Eastern|سلطة مشوية تونسية|slata mechouia,grilled salad,Mechouia Salad|plate 200|950|pepper500 tomato400 onion100 garlic15 olive50 tunaoil80 egg100
 kafteji|Kafteji|Middle Eastern|كفتاجي|kaftaji|plate 250|1000|pumpkin300 potato300 pepper200 tomato200 egg150 oil90
 # Drinks: water, tea and ice weigh in the glass and count for nothing.
 pshake_water|Protein Shake with Water|Beverages|بروتين شيك بالمية|بروتين بالماء|glass 330|330|whey30
 pshake_skim|Protein Shake with Skimmed Milk|Beverages|بروتين شيك بلبن خالي الدسم||glass 330|330|whey30 skim300
-pshake_milk|Protein Shake with Milk|Beverages|بروتين شيك باللبن||glass 330|330|whey30 milk300
+pshake_milk|Protein Shake with Milk|Beverages|بروتين شيك باللبن|protein shake,whey shake|glass 330|330|whey30 milk300
 pshake_banana|Banana Protein Shake|Beverages|بروتين شيك بالموز|whey banana shake|glass 400|400|whey30 milk250 banana120
 pshake_choc|Chocolate Protein Shake|Beverages|بروتين شيك بالشوكولاتة|chocolate whey shake|glass 350|350|whey30 milk250 cocoa10 banana60
 pshake_straw|Strawberry Protein Shake|Beverages|بروتين شيك بالفراولة|strawberry whey shake|glass 430|430|whey30 skim250 straw150
@@ -235,11 +231,11 @@ cantaloupe_milk|Cantaloupe with Milk|Beverages|كنتالوب باللبن|canta
 dates_nuts_milk|Dates with Milk and Nuts|Beverages|بلح باللبن والمكسرات|date shake|glass 350|350|dates80 milk250 almond10 walnut10
 fruit_cocktail|Fruit Cocktail Juice|Beverages|كوكتيل فواكه|cocktail juice,كوكتيل عصير|glass 390|390|mango100 straw70 banana80 guava50 milk80 sugar10
 fakhfakhina|Fakhfakhina|Beverages|فخفخينا|fakhfakhina,fruit salad with ice cream|glass 450|450|mango70 banana60 straw60 apple60 guava50 icecream60 orangej90
-kiwi_juice|Kiwi Juice|Beverages|عصير كيوي||glass 320|320|kiwi200 sugar20
+kiwi_juice|Kiwi Juice, Sweetened|Beverages|عصير كيوي|Kiwi Juice|glass 320|320|kiwi200 sugar20
 pineapple_coconut|Pineapple and Coconut Drink|Beverages|عصير أناناس بجوز الهند|virgin pina colada,بينا كولادا|glass 300|300|pineapple150 coconutm60 sugar10
 orange_carrot|Orange and Carrot Juice|Beverages|عصير برتقال بالجزر|carrot orange|glass 300|300|orangej150 carrotj150
-cantaloupe_juice|Cantaloupe Juice|Beverages|عصير كنتالوب|عصير شمام,melon juice|glass 310|310|cantaloupe200 sugar10
-prickly_juice|Prickly Pear Juice|Beverages|عصير تين شوكي|teen shoky,cactus fruit juice|glass 300|300|prickly200 sugar10
+cantaloupe_juice|Cantaloupe Juice, Sweetened|Beverages|عصير كنتالوب|عصير شمام,melon juice,Cantaloupe Juice|glass 310|310|cantaloupe200 sugar10
+prickly_juice|Prickly Pear Juice, Sweetened|Beverages|عصير تين شوكي|teen shoky,cactus fruit juice,Prickly Pear Juice|glass 300|300|prickly200 sugar10
 zabady_khalat|Zabady in the Blender|Beverages|زبادي خلاط|zabadi khalat|glass 320|320|yog250 milk50 sugar20
 zabady_honey|Zabady Shake with Honey|Beverages|زبادي خلاط بالعسل|zabadi bel asal|glass 320|320|yog250 milk50 honey20
 zabady_fruit|Zabady Shake with Strawberry|Beverages|زبادي خلاط بالفراولة|zabadi fruit|glass 330|330|yog200 straw100 sugar20

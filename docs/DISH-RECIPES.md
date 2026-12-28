@@ -64,9 +64,9 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Osmalieh** (عثملية), 1400 g as served: Phyllo dough 400 g [172791]; Butter oil, anhydrous 150 g [173412]; Cream, fluid, heavy whipping 400 g [170859]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Cornstarch 30 g [169698]; Sugars, granulated 250 g [169655]; Nuts, pistachio nuts, raw 30 g [170184]. Per 100 g: 380 kcal, protein 3.8, carbs 36.9, fat 24.1.
 
-**Barazek** (برازق), 1020 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Butter oil, anhydrous 200 g [173412]; Sugars, granulated 200 g [169655]; Seeds, sesame seeds, whole, dried 200 g [170150]; Nuts, pistachio nuts, raw 50 g [170184]; Egg, whole, raw, fresh 50 g [171287]; Honey 50 g [169640]. Per 100 g: 566 kcal, protein 9.2, carbs 59.5, fat 32.3.
+**Barazek** (برازق), 1124 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Butter oil, anhydrous 200 g [173412]; Sugars, granulated 200 g [169655]; Seeds, sesame seeds, whole, dried 200 g [170150]; Nuts, pistachio nuts, raw 50 g [170184]; Egg, whole, raw, fresh 50 g [171287]; Honey 50 g [169640]. Per 100 g: 513 kcal, protein 8.3, carbs 54, fat 29.3.
 
-**Madhbi Chicken with Rice** (مظبي دجاج بالرز), 2150 g as served: Chicken, broilers or fryers, meat and skin, raw 1000 g [171447]; Rice, white, long-grain, regular, raw, unenriched 500 g [169756]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]; Onions, raw 150 g [170000]. Per 100 g: 200 kcal, protein 10.4, carbs 19.3, fat 9.
+**Madhbi Chicken with Rice** (مظبي دجاج بالرز), 2150 g as served: Chicken, broilers or fryers, meat and skin, cooked, roasted 680 g [171450]; Rice, white, long-grain, regular, raw, unenriched 500 g [169756]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]; Onions, raw 150 g [170000]. Per 100 g: 175 kcal, protein 10.4, carbs 19.3, fat 6.3.
 
 **Lamb Madfoon** (مدفون لحم), 2150 g as served: Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 1000 g [172496]; Rice, white, long-grain, regular, raw, unenriched 500 g [169756]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]; Onions, raw 150 g [170000]; Tomatoes, red, ripe, raw, year round average 100 g [170457]. Per 100 g: 224 kcal, protein 9.5, carbs 19.4, fat 12.
 
@@ -122,7 +122,7 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Baghrir** (بغرير), 790 g as served: Semolina, unenriched 300 g [168933]; Wheat flour, white, all-purpose, unenriched 100 g [169761]; Leavening agents, yeast, baker's, active dry 5 g [175043]. Per 100 g: 181 kcal, protein 6.4, carbs 37.6, fat 0.6.
 
-**Merguez** (مرقاز), 740 g as served: Lamb, ground, raw 700 g [174370]; Beef, ground, 85% lean meat / 15% fat, raw 300 g [171796]; Garlic, raw 15 g [169230]; 80 g of fat left in the pan. Per 100 g: 253 kcal, protein 23.4, carbs 0.7, fat 17.4.
+**Merguez** (مرقاز), 750 g as served: Lamb, ground, raw 700 g [174370]; Beef, ground, 80% lean meat / 20% fat, raw 300 g [174036]; Garlic, raw 15 g [169230]; 60 g of fat left in the pan. Per 100 g: 289 kcal, protein 22.5, carbs 0.7, fat 21.8.
 
 **Tuna and Egg Brik** (بريك بالتونة والبيض), 150 g as served: Phyllo dough 40 g [172791]; Egg, whole, raw, fresh 50 g [171287]; Fish, tuna, light, canned in oil, drained solids 50 g [173708]; Oil, sunflower, linoleic, (approx. 65%) 15 g [171025]; Parsley, fresh 5 g [170416]. Per 100 g: 279 kcal, protein 15.9, carbs 14.5, fat 17.5.
 
@@ -130,7 +130,7 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Zaalouk** (زعلوك), 850 g as served: Eggplant, raw 800 g [169228]; Tomatoes, red, ripe, raw, year round average 500 g [170457]; Oil, olive, salad or cooking 70 g [171413]; Garlic, raw 15 g [169230]. Per 100 g: 117 kcal, protein 1.6, carbs 8.4, fat 8.5.
 
-**Harissa Paste** (هريسة تونسية), 230 g as served: Peppers, hot chile, sun-dried 100 g [168570]; Oil, olive, salad or cooking 40 g [171413]; Garlic, raw 20 g [169230]. Per 100 g: 333 kcal, protein 5.2, carbs 33.3, fat 20.
+**Harissa Paste** (هريسة تونسية), 365 g as served: Peppers, hot chile, sun-dried 100 g [168570]; Oil, olive, salad or cooking 40 g [171413]; Garlic, raw 20 g [169230]. Per 100 g: 210 kcal, protein 3.3, carbs 21, fat 12.6.
 
 **Chebakia** (شباكية), 1150 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Seeds, sesame seeds, whole, dried 100 g [170150]; Nuts, almonds 50 g [170567]; Honey 400 g [169640]; Oil, sunflower, linoleic, (approx. 65%) 120 g [171025]; Butter, without salt 50 g [173430]; Egg, whole, raw, fresh 50 g [171287]. Per 100 g: 451 kcal, protein 6.7, carbs 58.2, fat 21.2.
 
@@ -156,7 +156,7 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Turkish Pilaf** (رز تركي بالشعرية), 1250 g as served: Rice, white, medium-grain, raw, unenriched 400 g [169760]; Pasta, dry, unenriched 40 g [168927]; Butter, without salt 60 g [173430]. Per 100 g: 159 kcal, protein 2.6, carbs 27.8, fat 4.1.
 
-**Chicken Souvlaki** (سوفلاكي فراخ), 620 g as served: Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw 800 g [171077]; Oil, olive, salad or cooking 40 g [171413]; Lemon juice, raw 40 g [167747]; Garlic, raw 10 g [169230]. Per 100 g: 209 kcal, protein 29.2, carbs 1, fat 9.9.
+**Chicken Souvlaki** (سوفلاكي فراخ), 610 g as served: Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw 800 g [171077]; Oil, olive, salad or cooking 20 g [171413]; Lemon juice, raw 30 g [167747]; Garlic, raw 10 g [169230]. Per 100 g: 183 kcal, protein 29.6, carbs 0.9, fat 6.7.
 
 **Greek Moussaka** (مسقعة يوناني بالبشاميل), 2400 g as served: Eggplant, raw 1000 g [169228]; Lamb, ground, raw 500 g [174370]; Potatoes, flesh and skin, raw 300 g [170026]; Onions, raw 150 g [170000]; Tomatoes, red, ripe, raw, year round average 350 g [170457]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 500 g [172217]; Wheat flour, white, all-purpose, unenriched 50 g [169761]; Butter, without salt 50 g [173430]; Cheese, parmesan, hard 60 g [170848]; Egg, whole, raw, fresh 60 g [171287]; Oil, olive, salad or cooking 80 g [171413]. Per 100 g: 164 kcal, protein 6.4, carbs 8.5, fat 11.6.
 
@@ -166,7 +166,7 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Butter Chicken** (باتر تشيكن), 1450 g as served: Chicken, broilers or fryers, dark meat, thigh, meat only, raw 800 g [173627]; Yogurt, plain, whole milk 100 g [171284]; Tomatoes, red, ripe, raw, year round average 500 g [170457]; Butter, without salt 70 g [173430]; Cream, fluid, heavy whipping 150 g [170859]; Nuts, cashew nuts, raw 40 g [170162]; Onions, raw 150 g [170000]; Garlic, raw 15 g [169230]; Oil, sunflower, linoleic, (approx. 65%) 20 g [171025]; Sugars, granulated 8 g [169655]. Per 100 g: 184 kcal, protein 12.4, carbs 4.7, fat 12.8.
 
-**Tandoori Chicken** (دجاج تندوري), 680 g as served: Chicken, broilers or fryers, dark meat, thigh, meat only, raw 900 g [173627]; Yogurt, plain, whole milk 150 g [171284]; Lemon juice, raw 30 g [167747]; Oil, sunflower, linoleic, (approx. 65%) 20 g [171025]. Per 100 g: 195 kcal, protein 26.9, carbs 1.3, fat 9.1.
+**Tandoori Chicken, No Skin** (دجاج تندوري), 680 g as served: Chicken, broilers or fryers, dark meat, thigh, meat only, raw 900 g [173627]; Yogurt, plain, whole milk 150 g [171284]; Lemon juice, raw 30 g [167747]; Oil, sunflower, linoleic, (approx. 65%) 20 g [171025]. Per 100 g: 195 kcal, protein 26.9, carbs 1.3, fat 9.1.
 
 **Chicken Korma** (دجاج كورما), 1150 g as served: Chicken, broilers or fryers, dark meat, thigh, meat only, raw 700 g [173627]; Yogurt, plain, whole milk 200 g [171284]; Onions, raw 200 g [170000]; Cream, fluid, heavy whipping 100 g [170859]; Nuts, cashew nuts, raw 60 g [170162]; Oil, sunflower, linoleic, (approx. 65%) 50 g [171025]. Per 100 g: 189 kcal, protein 14, carbs 4.3, fat 12.9.
 
@@ -179,10 +179,6 @@ No official table has these dishes, so each was worked out from one usual home r
 **Mango Lassi** (لاسي مانجو), 890 g as served: Yogurt, plain, whole milk 400 g [171284]; Mangos, raw 300 g [169910]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 150 g [172217]; Sugars, granulated 40 g [169655]. Per 100 g: 79 kcal, protein 2.4, carbs 12.5, fat 2.1.
 
 **Lamb Biryani** (برياني لحم), 2650 g as served: Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 800 g [172496]; Rice, white, long-grain, regular, raw, unenriched 600 g [169756]; Yogurt, plain, whole milk 200 g [171284]; Onions, raw 300 g [170000]; Butter oil, anhydrous 90 g [173412]. Per 100 g: 198 kcal, protein 7, carbs 19.5, fat 10.2.
-
-**Masala Dosa** (دوسا ماسالا), 1000 g as served: Rice, white, long-grain, regular, raw, unenriched 200 g [169756]; Mungo beans, mature seeds, raw 70 g [174259]; Potatoes, flesh and skin, raw 400 g [170026]; Onions, raw 100 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]. Per 100 g: 167 kcal, protein 4.1, carbs 28.1, fat 4.3.
-
-**Idli** (إدلي), 640 g as served: Rice, white, long-grain, regular, raw, unenriched 200 g [169756]; Mungo beans, mature seeds, raw 80 g [174259]. Per 100 g: 155 kcal, protein 5.4, carbs 32.4, fat 0.4.
 
 **Gulab Jamun** (جلاب جامون), 780 g as served: Milk, dry, whole, without added vitamin D 200 g [173454]; Wheat flour, white, all-purpose, unenriched 60 g [169761]; Butter oil, anhydrous 70 g [173412]; Sugars, granulated 250 g [169655]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 50 g [172217]. Per 100 g: 368 kcal, protein 7.8, carbs 48.1, fat 16.1.
 
@@ -250,15 +246,15 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Riz A Jej, Rice with Chicken** (رز على دجاج), 2050 g as served: Rice, white, medium-grain, raw, unenriched 400 g [169760]; Chicken, broilers or fryers, meat and skin, raw 900 g [171447]; Beef, ground, 85% lean meat / 15% fat, raw 250 g [171796]; Butter oil, anhydrous 40 g [173412]; Nuts, almonds 60 g [170567]; Nuts, pine nuts, dried 30 g [170591]. Per 100 g: 232 kcal, protein 12.6, carbs 16.3, fat 13.
 
-**Samke Harra** (سمكة حرة), 1370 g as served: Fish, sea bass, mixed species, raw 900 g [175142]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 200 g [170189]; Lemon juice, raw 120 g [167747]; Garlic, raw 20 g [169230]; Coriander (cilantro) leaves, raw 60 g [169997]; Nuts, walnuts, english 60 g [170187]; Oil, olive, salad or cooking 60 g [171413]; Peppers, hot chili, red, raw 10 g [170106]. Per 100 g: 230 kcal, protein 15.5, carbs 5, fat 16.5.
+**Samke Harra with Tahini Sauce** (سمكة حرة), 1370 g as served: Fish, sea bass, mixed species, raw 900 g [175142]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 200 g [170189]; Lemon juice, raw 120 g [167747]; Garlic, raw 20 g [169230]; Coriander (cilantro) leaves, raw 60 g [169997]; Nuts, walnuts, english 60 g [170187]; Oil, olive, salad or cooking 60 g [171413]; Peppers, hot chili, red, raw 10 g [170106]. Per 100 g: 230 kcal, protein 15.5, carbs 5, fat 16.5.
 
 **Sfouf** (صفوف), 1080 g as served: Semolina, unenriched 300 g [168933]; Wheat flour, white, all-purpose, unenriched 150 g [169761]; Sugars, granulated 300 g [169655]; Oil, sunflower, linoleic, (approx. 65%) 150 g [171025]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 300 g [172217]; Nuts, pine nuts, dried 15 g [170591]. Per 100 g: 410 kcal, protein 6, carbs 60.1, fat 16.2.
 
-**Lentil Soup with Chard and Lemon** (عدس بحامض), 1700 g as served: Lentils, raw 250 g [172420]; Chard, swiss, raw 300 g [169991]; Potatoes, flesh and skin, raw 200 g [170026]; Lemon juice, raw 80 g [167747]; Onions, raw 150 g [170000]; Oil, olive, salad or cooking 50 g [171413]; Garlic, raw 20 g [169230]. Per 100 g: 100 kcal, protein 4.4, carbs 13.6, fat 3.2.
+**Lentil Soup with Chard and Lemon** (عدس بحامض), 2050 g as served: Lentils, raw 250 g [172420]; Chard, swiss, raw 300 g [169991]; Potatoes, flesh and skin, raw 200 g [170026]; Lemon juice, raw 80 g [167747]; Onions, raw 150 g [170000]; Oil, olive, salad or cooking 50 g [171413]; Garlic, raw 20 g [169230]. Per 100 g: 83 kcal, protein 3.6, carbs 11.3, fat 2.6.
 
-**Aubergine Fatteh with Mince** (فتة باذنجان), 1650 g as served: Eggplant, raw 600 g [169228]; Beef, ground, 85% lean meat / 15% fat, raw 300 g [171796]; Bread, pita, white, unenriched 150 g [172816]; Yogurt, plain, whole milk 500 g [171284]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 60 g [170189]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Tomato products, canned, paste, without salt added 30 g [170459]; Butter oil, anhydrous 30 g [173412]; Nuts, pine nuts, dried 30 g [170591]. Per 100 g: 150 kcal, protein 6.7, carbs 10.7, fat 8.9.
+**Aubergine Fatteh with Mince** (فتة باذنجان), 1690 g as served: Eggplant, raw 600 g [169228]; Beef, ground, 85% lean meat / 15% fat, raw 300 g [171796]; Bread, pita, white, unenriched 150 g [172816]; Yogurt, plain, whole milk 500 g [171284]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 60 g [170189]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Tomato products, canned, paste, without salt added 30 g [170459]; Butter oil, anhydrous 30 g [173412]; Nuts, pine nuts, dried 30 g [170591]; Oil, sunflower, linoleic, (approx. 65%) 50 g [171025]. Per 100 g: 173 kcal, protein 6.6, carbs 10.4, fat 11.7.
 
-**Hindbeh in Oil** (هندباء بالزيت), 900 g as served: Dandelion greens, raw 1000 g [169226]; Onions, raw 400 g [170000]; Oil, olive, salad or cooking 100 g [171413]; Lemon juice, raw 40 g [167747]. Per 100 g: 180 kcal, protein 3.5, carbs 14.7, fat 11.9.
+**Hindbeh in Oil** (هندباء بالزيت), 920 g as served: Dandelion greens, cooked, boiled, drained, without salt 750 g [169227]; Onions, raw 400 g [170000]; Oil, olive, salad or cooking 100 g [171413]; Lemon juice, raw 40 g [167747]. Per 100 g: 150 kcal, protein 2.1, carbs 9.6, fat 11.4.
 
 **Beetroot Mutabbal** (متبل شمندر), 720 g as served: Beets, raw 500 g [169145]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 100 g [170189]; Yogurt, plain, whole milk 100 g [171284]; Lemon juice, raw 40 g [167747]; Garlic, raw 10 g [169230]. Per 100 g: 133 kcal, protein 4.1, carbs 11.1, fat 8.1.
 
@@ -386,7 +382,7 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Rechta with Chicken** (رشتة بالدجاج), 2400 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Chicken, broilers or fryers, meat and skin, raw 800 g [171447]; Turnips, raw 250 g [170465]; Squash, summer, zucchini, includes skin, raw 250 g [169291]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 150 g [173757]; Onions, raw 200 g [170000]; Butter oil, anhydrous 40 g [173412]. Per 100 g: 164 kcal, protein 8.8, carbs 16.2, fat 7.1.
 
-**Mechouia Salad** (سلطة مشوية تونسية), 950 g as served: Peppers, sweet, green, raw 500 g [170427]; Tomatoes, red, ripe, raw, year round average 400 g [170457]; Onions, raw 100 g [170000]; Garlic, raw 15 g [169230]; Oil, olive, salad or cooking 50 g [171413]; Fish, tuna, light, canned in oil, drained solids 80 g [173708]; Egg, whole, raw, fresh 100 g [171287]. Per 100 g: 106 kcal, protein 4.8, carbs 5.7, fat 7.1.
+**Mechouia Salad with Tuna and Egg** (سلطة مشوية تونسية), 950 g as served: Peppers, sweet, green, raw 500 g [170427]; Tomatoes, red, ripe, raw, year round average 400 g [170457]; Onions, raw 100 g [170000]; Garlic, raw 15 g [169230]; Oil, olive, salad or cooking 50 g [171413]; Fish, tuna, light, canned in oil, drained solids 80 g [173708]; Egg, whole, raw, fresh 100 g [171287]. Per 100 g: 106 kcal, protein 4.8, carbs 5.7, fat 7.1.
 
 **Kafteji** (كفتاجي), 1000 g as served: Pumpkin, raw 300 g [168448]; Potatoes, flesh and skin, raw 300 g [170026]; Peppers, sweet, green, raw 200 g [170427]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Egg, whole, raw, fresh 150 g [171287]; Oil, sunflower, linoleic, (approx. 65%) 90 g [171025]. Per 100 g: 144 kcal, protein 3.2, carbs 9, fat 10.6.
 
@@ -470,15 +466,15 @@ No official table has these dishes, so each was worked out from one usual home r
 
 **Fakhfakhina** (فخفخينا), 450 g as served: Mangos, raw 70 g [169910]; Bananas, raw 60 g [173944]; Strawberries, raw 60 g [167762]; Apples, raw, with skin 60 g [171688]; Guavas, common, raw 50 g [173044]; Ice creams, vanilla 60 g [167575]; Orange juice, raw 90 g [169098]. Per 100 g: 81 kcal, protein 1.3, carbs 15.1, fat 1.8.
 
-**Kiwi Juice** (عصير كيوي), 320 g as served: Kiwifruit, green, raw 200 g [168153]; Sugars, granulated 20 g [169655]. Per 100 g: 68 kcal, protein 0.7, carbs 15.4, fat 0.3.
+**Kiwi Juice, Sweetened** (عصير كيوي), 320 g as served: Kiwifruit, green, raw 200 g [168153]; Sugars, granulated 20 g [169655]. Per 100 g: 68 kcal, protein 0.7, carbs 15.4, fat 0.3.
 
 **Pineapple and Coconut Drink** (عصير أناناس بجوز الهند), 300 g as served: Pineapple, raw, all varieties 150 g [169124]; Nuts, coconut milk, canned (liquid expressed from grated meat and water) 60 g [170173]; Sugars, granulated 10 g [169655]. Per 100 g: 83 kcal, protein 0.7, carbs 10.4, fat 4.3.
 
 **Orange and Carrot Juice** (عصير برتقال بالجزر), 300 g as served: Orange juice, raw 150 g [169098]; Carrot juice, canned 150 g [170491]. Per 100 g: 44 kcal, protein 0.8, carbs 9.8, fat 0.2.
 
-**Cantaloupe Juice** (عصير كنتالوب), 310 g as served: Melons, cantaloupe, raw 200 g [169092]; Sugars, granulated 10 g [169655]. Per 100 g: 37 kcal, protein 0.5, carbs 8.5, fat 0.1.
+**Cantaloupe Juice, Sweetened** (عصير كنتالوب), 310 g as served: Melons, cantaloupe, raw 200 g [169092]; Sugars, granulated 10 g [169655]. Per 100 g: 37 kcal, protein 0.5, carbs 8.5, fat 0.1.
 
-**Prickly Pear Juice** (عصير تين شوكي), 300 g as served: Prickly pears, raw 200 g [167750]; Sugars, granulated 10 g [169655]. Per 100 g: 44 kcal, protein 0.5, carbs 9.7, fat 0.3.
+**Prickly Pear Juice, Sweetened** (عصير تين شوكي), 300 g as served: Prickly pears, raw 200 g [167750]; Sugars, granulated 10 g [169655]. Per 100 g: 44 kcal, protein 0.5, carbs 9.7, fat 0.3.
 
 **Zabady in the Blender** (زبادي خلاط), 320 g as served: Yogurt, plain, whole milk 250 g [171284]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 50 g [172217]; Sugars, granulated 20 g [169655]. Per 100 g: 83 kcal, protein 3.2, carbs 10.6, fat 3.
 
