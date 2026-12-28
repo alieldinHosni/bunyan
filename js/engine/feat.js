@@ -13,13 +13,13 @@ var FEATS={
   cool:function(p){return !p.nocool;},
   blocks:function(p){return !p.noblocks;},
   suggest:function(){return true;},
-  ready:function(){return true;},
-  /* Coach (its tab, its floating button, Ask Coach) and Progress: always there outside
-     Simple mode; in it, each can be turned back on alone (owner, 25 Nov road map). */
-  coach:function(){return true;},
-  progress:function(){return true;}};
+  ready:function(){return true;}};
 function featOn(k){
   var p=S.prefs||{};
+  /* The coach (the bell, the chat, what it notices and suggests, the smart coach) is what Simple mode turns off: one switch,
+     and no second one to turn it back on inside it (5.08; owner, 28 Dec: "only the chat, and … deactivate the smart
+     automation in the app, or ai"). Profile and its charts are the person's own log: they stay. */
+  if(k==="coach")return !p.simple;
   if(!Object.prototype.hasOwnProperty.call(FEATS,k))return true;
   if(!p.simple)return FEATS[k](p);
   return !!(p.simpleOn&&p.simpleOn[k]);}
@@ -33,16 +33,14 @@ function useOf(){var u=(S.prefs||{}).use;return u==="train"||u==="food"?u:"both"
 function usesTrain(){return useOf()!=="food";}
 function usesFood(){return useOf()!=="train";}
 /* The dock's tabs that are on, and the one the app opens on. */
-function tabOn(id){return id==="train"?usesTrain():id==="food"?usesFood():id==="coach"||id==="progress"?featOn(id):true;}
+function tabOn(id){return id==="train"?usesTrain():id==="food"?usesFood():id==="coach"?featOn(id):true;}
 function homeTab(){return usesTrain()?"train":"food";}
-/* Progress's views: with training off, eating and the body are the whole of it. */
-function progTabs(){return usesTrain()?["overview","strength","body","habits"]:["habits","body"];}
 /* Simple mode (owner, 25 Nov: "no automation at all … a simple logging app").
    One switch, per profile (S.prefs.simple), in Profile → Settings. On, the app keeps
-   what you log and drops what it works out or suggests on its own: Coach and its
-   floating button, Progress, the Today card's advice and notes, and the reminders.
+   what you log and drops what it works out or suggests on its own: the coach, its bell and
+   chat, the smart coach's model, advice and notes on every page, and the reminders.
    The rest timer stays (owner, 25 Nov).
    The look and the motion stay as they were (owner, 25 Nov). Nothing is deleted: off
    again, all of it is back as it was. */
 function simple(){return !!(S.prefs&&S.prefs.simple);}
-export {simple, FEATS, featOn, homeTab, progTabs, tabOn, useOf, usesFood, usesTrain};
+export {simple, FEATS, featOn, homeTab, tabOn, useOf, usesFood, usesTrain};

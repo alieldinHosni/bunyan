@@ -1,6 +1,7 @@
 /* Bunyan — profile and data
    Profile: settings, profiles on this phone, sharing and friends, backup, restore and
    reset. */
+import {boot as smartBoot, sleep as smartSleep} from "../smartcoach.js";
 import {teamLib} from "../views/profile.js";
 import {noteSetup} from "../../engine/solve.js";
 import {BACKUP_SNOOZE} from "../../engine/formulas.js";
@@ -160,7 +161,7 @@ function register(){
     var l=S.prefs.avoid=(S.prefs.avoid||[]).slice(),i=l.indexOf(D.navoid);
     if(i>=0)l.splice(i,1);else l.push(D.navoid);saveDB();render();return;});
   /* A feature turned on or off for Simple mode only (js/engine/feat.js). */
-  key("sfeat",function(D){if(!/^(warm|cool|blocks|suggest|ready|coach|progress)$/.test(D.sfeat))return;
+  key("sfeat",function(D){if(!/^(warm|cool|blocks|suggest|ready)$/.test(D.sfeat))return;
     var o=Object.assign({},S.prefs.simpleOn||{});o[D.sfeat]=!o[D.sfeat];S.prefs.simpleOn=o;
     if(D.sfeat==="blocks"&&!o.blocks)delete S.block;
     saveDB();render();return;});
@@ -171,6 +172,8 @@ function register(){
        fresh one rather than landing mid-block on old dates. */
     if(D.toggle==="noblocks"&&S.prefs.noblocks)delete S.block;
     if(D.toggle==="nosky")applySky(true);
+    /* The smart coach's model sleeps in Simple mode and comes back after it, its download kept. */
+    if(D.toggle==="simple"){if(S.prefs.simple)smartSleep();else smartBoot();}
     saveDB();render();return;});
   /* Settings → App → Background: the sky from the phone's location, or back to the time zone. */
   key("skyloc",function(D){

@@ -29,7 +29,7 @@ import {chat, idleChat, loadChat} from "./chatload.js";
 
 /* What to offer first, by where it was opened. Only questions the coach answers. */
 var SUGGEST={train:["today","weights","tomorrow"],workout:["busy","weights","sore"],food:["rest","eat","protein"],
-  progress:["track","strong","weight"],coach:["balance","track","plan"]};
+  profile:["track","strong","weight"],coach:["balance","track","plan"]};
 /* In the first two days of a new week, last week's check-in comes first until read. */
 function suggestFor(w){
   var n=today(),ws=weekStartOf(n),fresh=n<=addDays(ws,1)&&S.ckSeen!==ws&&(S.sessions||[]).length;

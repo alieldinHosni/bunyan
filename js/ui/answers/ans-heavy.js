@@ -45,7 +45,7 @@ function aHeavy(a,q,it){
   if(k==="ops"){
     p(a,t("Whether to have it is for you and your doctor to decide. What I can do is help you before it and after it."));
     n(a,t("After an operation, eat as your team tells you, not by the targets here, and train when they say you can."));
-    return act(a,t("Open Progress"),{"data-tab":"progress"});}
+    return act(a,t("Open Profile"),{"data-prof":"1"});}
   if(k==="fit"){
     p(a,t("Then the machine is the wrong one, not you. Cables, dumbbells and bands train the same muscles, standing or on a bench."));
     n(a,t("Tell me its name, like “swap leg press”, and I'll put something else in its place."));

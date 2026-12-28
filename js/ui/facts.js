@@ -58,7 +58,7 @@ function simpleFacts(){
     if(p.kind==="past"||p.kind==="none"||p.rest)return;
     plan++;if(iso<=now)due++;});
   var month=S.sessions.filter(function(x){return daysBetween(x.date,now)<28&&x.date<=now;}).length;
-  if(!plan)scard(t("Training"),"none",esc(t("Nothing planned this week")),t("Plan your week in Coach, and it shows here."),
+  if(!plan)scard(t("Training"),"none",esc(t("Nothing planned this week")),t("Plan your week in My program, and it shows here."),
     '<button class="btn g sm" data-csec="train">'+t("Plan my training")+'</button>');
   else scard(t("Training"),done>=due?"ok":"warn",
     '<b>'+done+'</b> '+esc(t("of"))+' <b>'+plan+'</b> '+esc(t("workouts this week")),

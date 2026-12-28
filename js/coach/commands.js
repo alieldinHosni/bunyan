@@ -38,6 +38,10 @@ var PLACES=[
   ["profile",/(profile|my account|البروفايل|الحساب|بروفايلي)/],
   ["food",/(food|nutrition|diary|meals|الاكل|اكلي|التغذيه|الوجبات)/],
   ["train",/(training|train|workouts|workout|gym|التمرين|التمارين|الجيم)/],
+  ["strength",/(my strength|strength page|my lifts|القوه|اوزاني)/],
+  ["body",/(body page|my measurements|body fat page|progress photos|صفحة الجسم|قياساتي|صور التقدم)/],
+  ["eating",/(eating page|my average calories|متوسط الاكل)/],
+  ["awards",/(awards|my stars|my badges|الجوايز|الانجازات|نجومي)/],
   ["progress",/(progress|stats|charts|التقدم|الاحصائيات)/],
   ["coach",/(coach page|coach tab|الكوتش)/]];
 var OPEN=/^(please |pls |can you |could you |)(open|go to|goto|show me|show|take me to|bring up|navigate to|افتح|افتحلي|روح|روحني|وريني|ورينى|اعرض|خدني|خدني علي|ودي|وديني)( |$)/;

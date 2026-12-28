@@ -146,7 +146,7 @@ function aThread(a,q,it){
   if((k==="why"||k==="since")&&/^(weight|week|month|eta)$/.test(m.id||"")){var s3=null;try{s3=whyScale();}catch(e){}if(s3&&s3.top){it.th={k:k,prev:{rz:{about:"scale"}}};return aThread(a,q,it);}}
   if((k==="why"||k==="since"||k==="todo")&&/^(strong|stronger|record|plateau)$/.test(m.id||"")){var s4=null;try{s4=whyLifts();}catch(e){}if(s4&&s4.top){it.th={k:k,prev:{rz:{about:"lifts",name:s4.main}}};return aThread(a,q,it);}}
   return null;}
-function done(a,c){p(a,t("Good. I'll keep an eye on it in your log, and tell you on Coach if it changes."));return c?doIt(a,c):a;}
+function done(a,c){p(a,t("Good. I'll keep an eye on it in your log, and tell you if it changes."));return c?doIt(a,c):a;}
 /* Why each cause does what it does, in one line: general knowledge, not a figure. */
 var CAUSEWHY={sleep:"Muscle is repaired and strength is learned mostly while you sleep, so short nights hold every lift back at once.",
   underfed:"With less fuel than the work needs, the body repairs less and lifts less.",protein:"Protein is what new muscle is made of: without enough, the work has nothing to build with.",

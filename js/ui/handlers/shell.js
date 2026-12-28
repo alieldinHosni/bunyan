@@ -37,27 +37,30 @@ function register(){
   /* A tab is a change of place, not a step deeper, so it starts a fresh trail. */
   /* A tab tap is a fresh start: the top of the page, and Food on today — a past
      date left selected from earlier was where a meal logged later could land. */
-  key("tab",function(D){resetNav();var tb=D.tab==="home"?"train":D.tab,same=V.tab===tb,top=same&&V.train==="days"&&!V.fplan&&!V.meal&&!V.smeal&&!V.phist&&!V.pslot&&!V.pimport&&!V.chat;
+  /* The bell: the coach's page, one step in from wherever it is asked for; back returns. An old button that opened the
+     Coach tab (a chat message kept from before, an answer) opens it the same way. */
+  function bell(){if(V.sheet)closeSheet();V.coach=false;if(V.tab==="coach"){V.advall=false;render();return;}
+    pushNav();V.assess=false;V.pcheck=false;V.chat=false;V.advall=false;V.tab="coach";render();window.scrollTo(0,0);}
+  key("bell",bell);
+  key("tab",function(D){if(D.tab==="coach"){bell();return;}resetNav();var tb=D.tab==="home"?"train":D.tab==="progress"?"profile":D.tab,same=V.tab===tb,top=same&&V.train==="days"&&!V.fplan&&!V.meal&&!V.smeal&&!V.phist&&!V.pslot&&!V.pimport&&!V.chat;
     /* The plan pages included: a tab lands on its own page (owner, 3 Nov). */
     /* With a workout running, Training is its page with the workout bar, as the ⌄ leaves it
        (owner, 21 Dec); the bar or Resume goes back in. */
-    V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;V.assess=false;V.pcheck=false;
+    V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.pset=false;V.ptab="overview";V.dnavDir=0;V.assess=false;V.pcheck=false;
     /* Tapping a tab while already at its top goes back to its first view. */
     if(tb==="train"&&top)V.tdate=null;
     if(tb==="food"&&top)V.fdate=null;
-    if(tb==="progress"&&top)V.ptab="overview";
     if(tb==="food"&&!same)V.fdate=null;
     render();if(!same)window.scrollTo(0,0);return;});
   /* Same reset as a tab tap: it is the same kind of move. Without V.train it landed
      on the Train tab still showing whatever sub-view was open, with an empty stack
      behind it — a day view whose back arrow now correctly hides, and nothing to
      return to but the tab bar. */
-  key("go",function(D){resetNav();V.tab=D.go;V.train="days";V.fplan=null;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.phist=false;V.assess=false;V.pcheck=false;render();return;});
-  /* Profile is a step into Training, not a place of its own: it opens from the person
-     at the top right, and back returns there. */
+  key("go",function(D){resetNav();V.tab=D.go;V.train="days";V.fplan=null;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.phist=false;V.pset=false;V.ptab="overview";V.assess=false;V.pcheck=false;render();return;});
   /* Settings → Test haptics: the press has already ticked (app.js); nothing else to do. */
   key("hapttest",function(){return;});
-  key("prof",function(){if(V.tab==="profile"&&!V.team)return;pushNav();V.pset=false;V.team=null;V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
+  /* The person at the top of a page: the same place as the dock's Profile. */
+  key("prof",function(){resetNav();V.pset=V.phist=false;V.ptab="overview";V.team=null;V.tab="profile";V.train="days";render();window.scrollTo(0,0);return;});
   /* Food's old sections: today is the Food page; the plan, targets and foods of your
      own are planned in Coach → Nutrition. */
   key("fsec",function(D){if(D.fsec==="today"){if(V.sheet)closeSheet();resetNav();V.tab="food";V.fdate=null;V.train="days";

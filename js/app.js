@@ -14,7 +14,7 @@ import {initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, s
 import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkoutState, setBeeped, setLastTick, syncViewport, syncWorkoutState, settleTabs, tap, toast, V} from "./ui/view.js";
 import {closeSheet, openSheet, syncDraft} from "./ui/actions.js";
 import {decodePlan} from "./engine/planshare.js";
-import {homeTab, progTabs, tabOn} from "./engine/feat.js";
+import {homeTab, tabOn} from "./engine/feat.js";
 import {boot as smartBoot, onChange as smartChanged} from "./ui/smartcoach.js";
 import {dispatchTap} from "./ui/handlers/registry.js";
 import {draftFrom} from "./ui/views/assess.js";
@@ -38,8 +38,7 @@ import {onChange, onInput, onKeydown} from "./ui/handlers/fields.js";
 import {render, syncKeyboard} from "./ui/render.js";
 import {vTrain} from "./ui/views/train.js";
 import {vFood} from "./ui/views/food.js";
-import {vCoach} from "./ui/views/coach.js";
-import {vProgress} from "./ui/views/progress.js";
+import {vProfile} from "./ui/views/profile.js";
 import {initScrub} from "./ui/scrub.js";
 import {bindRulers} from "./ui/ruler.js";
 import {bindPanes} from "./ui/paneswipe.js";
@@ -279,30 +278,29 @@ bindPanes();
 initScrub();
 /* A swipe on the exercise moves through the workout (js/ui/exswipe.js). */
 /* The plan pages' tabs, in the order they sit (views/train.js TPLAN, views/food.js FPLAN). */
-var PTABS={tplan:["program","programs","exercises"],fplan:["plan"],get ptab(){return progTabs();}};
-/* Each kind's tab, as V holds it; Progress's starts on Overview. */
-function ptabOf(k){return k==="tplan"?V.tplan:k==="fplan"?V.fplan:(progTabs().indexOf(V.ptab)>=0?V.ptab:progTabs()[0]);}
-function ptabSet(k,v){if(k==="tplan")V.tplan=v;else if(k==="fplan")V.fplan=v;else V.ptab=v;}
+var PTABS={tplan:["program","programs","exercises"],fplan:["plan"]};
+/* Each kind's tab, as V holds it. */
+function ptabOf(k){return k==="tplan"?V.tplan:V.fplan;}
+function ptabSet(k,v){if(k==="tplan")V.tplan=v;else V.fplan=v;}
 /* The dock's tabs, swiped between on their own pages (owner, 4 Nov): four, or in Simple
    mode the two it shows (owner, 25 Nov: swiped from Food the page went to Coach, which
    Simple mode sends back to Training, and the pages jumped). */
-var ALLTABS=["train","food","coach","progress"];
+var ALLTABS=["train","food","profile"];
 function mtabs(){return ALLTABS.filter(tabOn);}
 /* Each main tab's own page's picture (js/ui/render.js groundOf, at a tab's root). */
-var GROUND={train:"home",food:"food",coach:"coach",progress:"progress"};
+var GROUND={train:"home",food:"food",profile:"progress"};
 /* A main tab's own page: what a tap on its dock button opens. */
 function atRoot(){
   if(V.sheet||V.coach||V.assess||V.pcheck)return false;
   /* A workout put away (V.train "hub") leaves Training's page swipeable (owner, 21 Dec). */
   if(V.tab==="train")return !S.run&&(S.active?V.train==="hub":(V.train==="days"||V.train==="hub"));
   if(V.tab==="food")return !V.fplan&&!V.meal&&!V.smeal&&!V.pslot&&!V.pimport;
-  if(V.tab==="coach")return !V.chat;
-  if(V.tab==="progress")return !V.phist;
+  if(V.tab==="profile")return !V.phist&&!V.pset&&!V.team&&(!V.ptab||V.ptab==="overview");
   return false;}
 /* Where a tab's own page starts, as the dock's tap leaves it (handlers/shell.js "tab"). */
-var ROOTV=["tab","train","fplan","tgedit","meal","smeal","pslot","pimport","chat","advall","phist","dnavDir","fdate"];
+var ROOTV=["tab","train","fplan","tgedit","meal","smeal","pslot","pimport","chat","advall","phist","pset","team","ptab","dnavDir","fdate"];
 function asRoot(tb){V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
-  V.chat=false;V.advall=false;V.phist=false;V.dnavDir=0;if(tb==="food")V.fdate=null;}
+  V.chat=false;V.advall=false;V.phist=false;V.pset=false;V.team=null;V.ptab="overview";V.dnavDir=0;if(tb==="food")V.fdate=null;}
 function ptabNow(k){var l=PTABS[k],v=ptabOf(k);return Math.max(0,l.indexOf(v));}
 initExSwipe({
   root:atRoot,
@@ -317,14 +315,14 @@ initExSwipe({
       var nt=mtabs()[mtabs().indexOf(V.tab)+step];if(!nt)return null;
       var keep={},hm="";ROOTV.forEach(function(f){keep[f]=V[f];});
       asRoot(nt);
-      try{hm=nt==="train"?vTrain():nt==="food"?vFood():nt==="coach"?vCoach():vProgress();}catch(e){hm="";}
+      try{hm=nt==="train"?vTrain():nt==="food"?vFood():vProfile();}catch(e){hm="";}
       ROOTV.forEach(function(f){V[f]=keep[f];});
       if(S.prefs&&S.prefs.lang==="ar")hm=isolateNums(hm);
       return hm||null;}
     var l=PTABS[k],i=ptabNow(k)+step;if(!l||i<0||i>=l.length)return null;
     var was=ptabOf(k),h="",lf=V.libFav;
     ptabSet(k,l[i]);
-    try{h=k==="tplan"?vTrain():k==="fplan"?vFood():vProgress();}catch(e){h="";}
+    try{h=k==="tplan"?vTrain():vFood();}catch(e){h="";}
     ptabSet(k,was);
     /* Drawing the page beside leaves the library's order as it is: a starred card stays put (3.93). */
     V.libFav=lf;

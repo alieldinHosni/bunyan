@@ -46,7 +46,7 @@ import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
 import {mealIdeasSheet, mealMenu, planMenu, slotMenu, vImportSheet, vPlanFood, vPutMeal, waterSheet} from "./views/food.js";
-import {est, lineChart, vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
+import {est, lineChart, stepsPast, vLiftSheet, vPhotoCompare, vRecapSheet, vWeighIns} from "./views/progress.js";
 import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
 import {warmOf, warmShown, wuSheet} from "./views/warmup.js";
@@ -129,7 +129,7 @@ function histRows(nm3){
   return b;}
 
 /* ============================================================ sheets */
-var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",newprog:"Training",covpick:"Training",addto:"Exercise",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
+var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",weighins:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",newprog:"Training",covpick:"Training",addto:"Exercise",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
   backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",set_units:"Settings",set_lang:"Settings",set_week:"Settings",set_remind:"Settings",
   set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",set_learned:"Settings",set_knows:"Settings",set_use:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
@@ -728,7 +728,7 @@ function vSheet(){
     b='<h2>'+t("Steps today")+'</h2><p class="tiny" style="margin:2px 0 14px">'
      +esc(t("Target")+" ")+'<bdi class="num">'+fmtN(S.goals.steps)+'</bdi></p>'
      +'<div class="stfield">'+stepperInput("st",V.draft.st!=null?V.draft.st:(dayRec().steps||0),500,t("steps"),true)+'</div>'
-     +hb('<button class="btn" data-savesteps="1">'+esc(t("Save"))+'</button>');
+     +hb('<button class="btn" data-savesteps="1">'+esc(t("Save"))+'</button>')+stepsPast();
   }
   else if(V.sheet==="recovery"){
     var r=dayRec();
@@ -790,6 +790,7 @@ function vSheet(){
        .replace("4-2-1-1",'<bdi class="num" dir="ltr">4-2-1-1</bdi>')+'</p>'
      +'<button class="btn" data-close="1">'+t("Got it")+'</button>';}
   else if(V.sheet==="lift")b=vLiftSheet(V.sd&&V.sd.name);
+  else if(V.sheet==="weighins")b=vWeighIns();
   else if(V.sheet==="recap")b=vRecapSheet(V.sd&&V.sd.mo);
   else if(V.sheet==="phcmp")b=vPhotoCompare(V.sd||{});
   else if(V.sheet==="photo"){

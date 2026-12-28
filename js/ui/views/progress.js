@@ -1,62 +1,46 @@
-/* Bunyan — progress
-   Progress tab: the Progress frames from the user's export (Overview, Strength,
-   Body), with the segmented control from frame 2:484 as the way between them. The
-   fourth frame, Nutrition Trends, is drawn here (vNutrition) but shown in Food →
-   Targets, next to the targets it measures.
-
-   The four frames each draw a back chevron, as pushed screens, and none shows how
-   they are reached. 2:484 answers that: they are views of one tab, switched in
-   place. So there is no chevron — a back arrow on a tab's own root would lead
-   nowhere — and "See All" under the records is the one link into another view.
-
-   Every figure is computed in js/engine/stats.js from what was logged. Where a
-   frame's sample number has no source in the app, the tile or line is left out or
-   says what is missing, rather than showing a plausible invention.
-
-   Departures from the frames, each for a reason:
-   - Overview's second row of stats was hidden under the chart in the frame; it is
-     laid out here (average duration, streak). 2:484's "Discipline Timeline"
-     heading overlapped its measurement cards the same way. Neither is reproduced.
-   - The gear is gone: settings are the Profile tab.
-   - The range chips drive every span on every view, not only Overview's, so no
-     chart is scoped by a control that is off screen.
-   - The date navigator and its "that day" card, which the app already had, open
-     Overview, above the range, as Food has them; they scope only that card. */
-import {progTabs, usesFood, usesTrain} from "../../engine/feat.js";
+/* Bunyan — the pages behind Profile's round buttons (5.08; it was the Progress tab)
+   Owner, 28 Dec: "not everything in progress pages is actually useful, so this part needs a restructure, not just redesign".
+   Four tabs of some twenty cards became three pages, each one question, and the awards:
+     Strength  are my lifts going up, and where does my training go
+     Body      the weight against the goal, photos, measurements, body fat
+     Eating    what I eat on average, and how often I reach my protein
+     Awards    stars, this month's challenges, the months
+   Training and Food show today and this week, these the long run: nothing here is said there too. The muscles' recovery
+   and this week's sets went to My program (musclesCard), cardio and past workouts to History, steps to their own sheet.
+   Every figure is computed in js/engine/stats.js from what was logged. Where one has no source, it is left out or says what
+   is missing. */
+import {simple, usesFood, usesTrain} from "../../engine/feat.js";
 import {roadLine} from "../road.js";
 import {habitsCommit} from "../cloudsheets.js";
-import {t, tm, tl, tu} from "../../i18n/dict.js";
+import {t, tm, tu} from "../../i18n/dict.js";
 import {empty, muscleOf, thumb} from "../../data/exercises.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {cardioWeek} from "../../engine/cardio.js";
-import {rateOf, weeklyVolume, bodyFat, daysBetween, e1rmSeries, liftHalf, liftProgress, measurements, nutrition, overview, streaks, strengthIndex, TOL, topLifts, weighIns, weightChange, cardio, challenges, liftHistory, milestones, monthCal, monthRecap, weightChanges, repsOnly, repsSeries, smoothWeights, steps, weekRun, weeklySetsAvg} from "../../engine/stats.js";
+import {rateOf, weeklyVolume, bodyFat, daysBetween, e1rmSeries, liftHalf, liftProgress, measurements, nutrition, overview, strengthIndex, TOL, topLifts, weighIns, weightChange, cardio, challenges, liftHistory, milestones, monthRecap, repsOnly, repsSeries, smoothWeights, steps, weeklySetsAvg} from "../../engine/stats.js";
 import {goalTrend} from "../../engine/forecast.js";
-import {standingNow} from "../../engine/coachinfo.js";
+import {foodName} from "../../engine/nutrition.js";
 import {ensureSessionIds, S} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../../util.js";
-import {inDays, seg, streak, V} from "../view.js";
+import {inDays, seg, V} from "../view.js";
 import {art} from "../art.js";
 import {glyph} from "../glyphs.js";
 import {tabler} from "../../data/tabler.js";
 import {bodySvg, bodyView, figureIs} from "../../data/bodymap.js";
 import {backArrow} from "../nav.js";
-import {phead} from "../phead.js";
-import {isoWeekday, wdName, weekDates, weekOrder, weekStart, weekStartOf, addDays} from "../../engine/schedule.js";
+import {weekOrder, weekStart} from "../../engine/schedule.js";
 import {lastWork, muscleStatus, nextWorkout} from "../../engine/recovery.js";
 import {split} from "../../state.js";
-import {OPL_NAME, trendSays, trendWord} from "../facts.js";
+import {trendSays, trendWord} from "../facts.js";
 import {photoList} from "../photos.js";
 import {render} from "../render.js";
 import {goBtn, macros} from "../plate.js";
 import {actIcon, isActivity} from "../../data/activities.js";
 
 /* ---- shared pieces ----------------------------------------------------------- */
-var RANGES=[[7,"1W"],[30,"1M"],[90,"3M"],[180,"6M"],[365,"1Y"]];
+var RANGES=[[30,"1 month"],[90,"3 months"],[365,"1 year"]];
 var PAST={7:"Past 7 days",30:"Past 30 days",90:"Past 90 days",180:"Past 6 months",365:"Past year"};
-var VS={7:"vs the week before",30:"vs the 30 days before",90:"vs the 90 days before",
-        180:"vs the 6 months before",365:"vs the year before"};
-function range(){var r=+V.range;return PAST[r]?r:30;}
+function range(){var r=+V.range;return r===30||r===365?r:90;}
 
 function lbl(text,aside){
   return '<div class="pglbl"><h2>'+esc(text)+'</h2>'+(aside||'')+'</div>';}
@@ -179,7 +163,6 @@ function capsChart(pts,o){
 /* ---- the tab ------------------------------------------------------------------- */
 /* Four views (owner, 5 Nov): what the goal is doing, the lifts, the body, and the
    habits that feed them (eating, steps, cardio), which had no place of their own. */
-var TABS=[["overview","Overview"],["strength","Strength"],["body","Body"],["habits","Habits"]];
 /* The controls' icons (owner's mock, 27 Oct), on the 24 grid in the metric badges'
    stroke: a chart for Overview, the dumbbell for Strength, a person for Body, a pulse
    for Habits. The halves are one athlete's figure, drawn solid (owner, 27 Oct: the line
@@ -216,7 +199,7 @@ function vHistory(){
   var list=S.sessions.filter(function(s){return s.date.slice(0,7)===mo;});
   var on={};list.forEach(function(s){on[s.date]=1;});
   var first=((new Date(y,m,1).getDay()||7)-weekStart()+7)%7,days=new Date(y,m+1,0).getDate(),now=today();
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("History"))+'</h1></div>'
+  var h='<div class="phead mid" data-k="phead-history">'+(backArrow()||'<span></span>')+'<h1 class="phead-t">'+esc(t("History"))+'</h1><span class="phead-acts"></span></div>'
    +'<p class="dsub">'+esc(S.sessions.length+" "+t(S.sessions.length===1?"workout":"workouts"))+'</p>';
   h+='<div class="dbcal phcal"><div class="dbcal-h">'
    +'<button class="dnav-arrow sm" data-hmonth="-1" aria-label="'+esc(t("Previous month"))+'">‹</button>'
@@ -231,52 +214,29 @@ function vHistory(){
      +' aria-label="'+esc(pretty(iso)+(on[iso]?", "+t("trained"):""))+'">'+d
      +(on[iso]?'<span class="dbdot t" aria-hidden="true"></span>':'')+'</button>';}
   h+='</div></div>';
-  if(!list.length)return h+artEmpty("calendar",t("No workouts this month"),t("Train and each session lands on its day here."),"");
+  if(!list.length)return h+artEmpty("calendar",t("No workouts this month"),t("Train and each session lands on its day here."),"")+cardioPast();
   h+=lbl(t("Workouts"),'<span class="pgaside">'+list.length+'</span>');
   list.forEach(function(s){
     var n=s.entries.filter(function(e){return (e.sets||[]).length;}).length;
     var mins=s.activeMs>0?Math.round(s.activeMs/60000):null;
-    h+='<button class="pgrow" data-sessview="'+esc(s.id)+'" aria-label="'+esc(t("View workout")+": "+(planName(s.dayName)||t("Workout")))+'"><span class="pgrow-t">'
+    h+='<button class="pgrow pgrow2" data-sessview="'+esc(s.id)+'" aria-label="'+esc(t("View workout")+": "+(planName(s.dayName)||t("Workout")))+'">'+sessFig(s)+'<span class="pgrow-t">'
      +'<span class="pgrow-n"><span>'+esc(planName(s.dayName)||t("Workout"))+'</span></span>'
      +'<span class="pgrow-s">'+(mins!=null?mins+' '+esc(t("min"))+' · ':'')+n+' '+esc(t(n===1?"exercise":"exercises"))+'</span></span>'
      +'<span class="pgrow-e">'+esc(shortd(s.date))+'</span>'
      +'<span class="ico ico-chev" aria-hidden="true"></span></button>';});
-  return h;}
+  return h+cardioPast();}
 
-function vProgress(){
-  if(V.phist)return vHistory();
-  /* The page's header (js/ui/phead.js): the month in review a tap away, and the profile. */
-  var h=phead(t("Progress"),usesTrain()?[['data-recap="'+recapMonth()+'"',t("Month in review"),"calendar"]]:[],{k:"phead-progress",cls:"mid"});
-  /* A wall of zeroes tells a new user nothing. Show the two things that start
-     filling this screen instead. */
-  if(!anything())
-    return h+artEmpty("mane",t("Nothing to chart yet"),
-      t(usesTrain()?"Finish one workout or log your weight, and volume, records, streaks and trends all start here.":"Log a day of food or your weight, and your calories, protein and trends all start here."),
-      (usesTrain()?'<button class="btn" data-go="train">'+t("Start a workout")+'</button>':'<button class="btn" data-go="food">'+t("Log food")+'</button>')
-      +'<button class="btn g" data-sheet="weigh">'+t("Log weight")+'</button>');
-  var tab=ptabNow();
-  /* psecs: the tabs a swipe moves between (js/ui/exswipe.js), as on the plan pages. */
-  /* Words alone: four with their icons did not fit a phone's width (each was cut short). */
-  /* The views and the range held at the top of the screen as the page scrolls (owner, 19
-     Dec: "the upper part of the page keeps going up or down when I swipe between the four
-     tabs"): the views change under them, and they never move (view.js settleTabs). */
-  h+='<i class="pgstick" aria-hidden="true"></i><div class="pghead" data-k="pghead">';
-  h+=seg({items:progTabs().map(function(k){return TABS.filter(function(x){return x[0]===k;})[0];}).map(function(x){return [x[0],t(x[0]==="habits"&&!usesTrain()?"Eating":x[1])];}),value:tab,attr:"ptab",row:true,
-    tabs:true,cls:"pgtabs2 psecs uline",label:t("Progress views"),key:"pgtabs"});
-  var r=range();
-  /* The range drives every chart and every figure that says "past …" on every view;
-     a card about this week or all time says so in its own heading. */
-  var rg=seg({items:RANGES.map(function(x){return [x[0],t(x[1]),t(PAST[x[0]])];}),value:r,attr:"range",
-    cls:"pgrange",label:t("Time range"),key:"pgrange"});
-  /* The same row under the views on every tab (owner, 19 Dec: the bar "jumps up and down
-     between the swipe of these four buttons and their sub buttons"): the range alone;
-     Strength's halves are its own first row, inside the view. */
-  h+=rg+'</div>';
-  h+='<div class="psec calm" data-pswipe="ptab" data-k="psec-'+tab+'">'+ptabBody(tab,r)+'</div>';
-  return h;}
-function ptabNow(){var l=progTabs();return l.indexOf(V.ptab)>=0?V.ptab:l[0];}
-function ptabBody(tab,r){
-  return panels(tab==="strength"?vStrength(r):tab==="body"?vBody(r):tab==="habits"?vHabits(r):vOverview(r));}
+/* The pages, and what each says large at its top. */
+/* Said after the rate, so in its own words. */
+var PACE={ok:"right on pace",slow:"slower than your goal asks",fast:"faster than your goal asks",ahead:"ahead of your goal"};
+var DOORS={strength:"Strength",body:"Body",eating:"Eating",awards:"Awards"};
+function doorOf(){var d=V.ptab==="habits"?"eating":V.ptab;return DOORS[d]&&(d!=="strength"||usesTrain())&&(d!=="eating"||usesFood())?d:null;}
+function big(v,unit,sub,cls){return '<div class="pv-big'+(cls?' '+cls:'')+'"><b class="num" dir="ltr">'+v+'</b>'+(unit?'<span>'+esc(unit)+'</span>':'')+'</div><p class="pv-sub">'+sub+'</p>';}
+function rangeSeg(){return seg({items:RANGES.map(function(x){return [x[0],t(x[1]),t(PAST[x[0]])];}),value:range(),attr:"range",cls:"pgrange",label:t("Time range"),key:"pgrange"});}
+function vDoor(){
+  var d=doorOf(),r=range(),b=d==="strength"?vStrength(r):d==="body"?vBody(r):d==="eating"?vEating(r):vAwards();
+  return '<div class="phead mid" data-k="phead-'+d+'">'+(backArrow()||'<span></span>')+'<h1 class="phead-t">'+esc(t(DOORS[d]))+'</h1><span class="phead-acts"></span></div>'
+   +b.top+(b.range?rangeSeg():'')+'<div class="calm pv-door" data-k="door-'+d+'">'+panels(b.h)+'</div>';}
 /* Each subject on a panel of its own, its name at the top (owner, 26 Dec: "I see all parts
    mixed together, I can't seem to understand the page easily"). A subject begins at its
    heading (lbl), or where SEC marks one that has none. */
@@ -319,34 +279,6 @@ function perWk(){return wUnit()+" / "+t("week");}
 /* ---- 3.64 Overview (owner, 22 Dec: the reference app's "You", in Bunyan's own way) ---- */
 /* Activity by week, over the range: minutes trained, volume (Σ weight × reps of each
    working set, CLAUDE.md) or workouts, one bar a week, this week's figure on top. */
-var PMET=[["n","Workouts"],["dur","Duration"],["vol","Volume"]];
-function weekVal(ss,m){
-  if(m==="n")return ss.length;
-  if(m==="dur")return ss.reduce(function(a,s){return a+(num(s.activeMs)>0?num(s.activeMs)/60000:0);},0);
-  return ss.reduce(function(a,s){return a+s.entries.reduce(function(b,e){return b+(e.sets||[]).reduce(function(c,x){return c+(x.wu?0:num(x.w)*num(x.r));},0);},0);},0);}
-function metFmt(v,m){
-  if(m==="n")return {v:fmtN(Math.round(v)),u:t(Math.round(v)===1?"workout":"workouts")};
-  if(m==="dur"){var mn=Math.round(v);return mn>=60?{v:Math.floor(mn/60)+":"+String(mn%60).padStart(2,"0"),u:t("h")}:{v:String(mn),u:t("min")};}
-  return {v:fmtN(Math.round(toDisp(v))),u:wUnit()};}
-function activityCard(r){
-  var m=V.pmet||"dur",n=Math.max(4,Math.min(52,Math.round(r/7))),ws=weekStartOf(today()),weeks=[];
-  for(var i=n-1;i>=0;i--)weeks.push(addDays(ws,-7*i));
-  var vals=weeks.map(function(w0){var w1=addDays(w0,7);return weekVal(S.sessions.filter(function(s){return s.date>=w0&&s.date<w1;}),m);});
-  var mx=Math.max.apply(null,vals.concat([m==="n"?3:1])),W=320,H=110,bw=W/n;
-  var bars=vals.map(function(v,i){var hh=v>0?Math.max(3,Math.round(v/mx*(H-8))):2;
-    return '<rect x="'+r1(i*bw+bw*.18)+'" y="'+(H-hh)+'" width="'+r1(bw*.64)+'" height="'+hh+'" rx="'+Math.min(4,r1(bw*.3))+'"'+(i===n-1?' class="now"':v>0?'':' class="z"')+'/>';}).join("");
-  /* The three figures are the range's, and choose what the bars count (owner, 26 Dec: calm
-     pages): one row, in place of this week's figure over it and three buttons under it. */
-  var top=metFmt(mx,m),any=vals.some(function(v){return v>0;});
-  var figs=PMET.map(function(x){var on=x[0]===m,f=metFmt(x[0]===m?vals.reduce(function(a,v){return a+v;},0)
-      :weekVal(S.sessions.filter(function(s){return s.date>=weeks[0];}),x[0]),x[0]);
-    return '<button class="pgact-b'+(on?' on':'')+'" data-pmet="'+x[0]+'" aria-pressed="'+on+'" aria-label="'+esc(t(x[1])+": "+f.v+" "+f.u)+'"><b class="num">'+esc(f.v)+'</b><span>'+esc(x[0]==="vol"?t("{u} lifted").replace("{u}",f.u):f.u===t("h")?t("hours"):f.u)+'</span><i aria-hidden="true"></i></button>';}).join("");
-  return lbl(t("Activity"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>')
-   +'<div class="pgact" data-k="act:'+r+'"><div class="pgact-m" role="group" aria-label="'+esc(t("Show"))+'">'+figs+'</div>'
-   +(any?'<figure class="pgact-c" dir="ltr" role="img" aria-label="'+esc(t("Activity")+": "+t(PMET.filter(function(x){return x[0]===m;})[0][1]))+'">'
-   +'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+bars+'</svg>'
-   +'<span class="pgact-y num">'+esc(top.v+" "+top.u)+'</span>'
-   +'<figcaption class="pgaxis"><span>'+esc(shortd(weeks[0]))+'</span><span>'+esc(t("This week"))+'</span></figcaption></figure>':'')+'</div>';}
 
 /* Muscle recovery, from the coach's own model (engine/recovery.js, coach/recovery.js):
    the sets logged and a day of rest between sessions on the same muscles, in steps of
@@ -395,8 +327,7 @@ function recoveryCard(){
   else if(off>=IDLE){h1=t("Rested, and ready to go again");sub=t("{n} days since your last workout.").replace("{n}",off)+(nx?" "+t("{w} is next, {d}.").replace("{w}",nm).replace("{d}",dayWord(nx.date)):"");}
   else if(nx){h1=t("Ready for {w}").replace("{w}",nm);var w=dayWord(nx.date);sub=w.charAt(0).toUpperCase()+w.slice(1)+(nx.ready<100?" · "+t("≈{p}% ready").replace("{p}",nx.ready):"")+(nx.tired.length||nx.ready<100?" · "+t("not every muscle is fully back, but it has had its day of rest"):"");}
   else h1=t(rec.length?"{n} muscles recovering":"Every muscle is ready").replace("{n}",rec.length);
-  var h=lbl(t("Muscle recovery"))
-   +'<div class="pgrc"><div class="pgrc-h"><b class="pgrc-t1">'+esc(h1)+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'
+  var h='<div class="pgrc"><div class="pgrc-h"><b class="pgrc-t1">'+esc(h1)+'</b>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div>'
    +(nx&&nx.soon?'<button class="btn g" data-swapday="'+nx.date+'">'+esc(t("See a better day"))+'</button>':'')
    +recMap(R.all)
    +'<ul class="pgrc-key">'+[["rec","Recovering"],["ok","Ready"],["idle","Not trained for 2 weeks"]].map(function(k){var n=R.all.filter(function(x){return x.st===k[0];}).length;
@@ -409,54 +340,8 @@ function recoveryCard(){
   return h;}
 
 /* Where the sets went over the range, muscle by muscle, as a web: a balanced program is round. */
-function splitCard(r){
-  var w=win(r),c={},ms=["Chest","Shoulders","Triceps","Back","Biceps","Forearms","Core","Quads","Hamstrings","Glutes","Calves"],mx=0;
-  S.sessions.forEach(function(s){if(s.date<w.from)return;s.entries.forEach(function(e){var k=(e.sets||[]).filter(function(x){return !x.wu;}).length;if(k&&e.muscle)c[e.muscle]=(c[e.muscle]||0)+k;});});
-  ms.forEach(function(m){mx=Math.max(mx,c[m]||0);});
-  if(!mx)return "";
-  var n=ms.length,R=78,cx=130,cy=120,pt=function(i,f){var a=-Math.PI/2+i*2*Math.PI/n;return [r1(cx+Math.cos(a)*R*f),r1(cy+Math.sin(a)*R*f)];};
-  var grid=[.25,.5,.75,1].map(function(f){return '<polygon class="g" points="'+ms.map(function(m,i){return pt(i,f).join(",");}).join(" ")+'"/>';}).join("")
-   +ms.map(function(m,i){var p=pt(i,1);return '<line class="g" x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'"/>';}).join("");
-  var poly='<polygon class="v" points="'+ms.map(function(m,i){return pt(i,Math.max(.04,(c[m]||0)/mx)).join(",");}).join(" ")+'"/>';
-  /* At each corner the muscle itself, lit by its share of the sets, and its count. */
-  var figs=ms.map(function(m,i){var p=pt(i,1.28),lit={};lit[m]=Math.max(.15,(c[m]||0)/mx);var f=RFRAME[m]||["f","upper"];
-    return '<span class="pgsp-v" style="left:'+r1(p[0]/260*100)+'%;top:'+r1(p[1]/240*100)+'%" aria-label="'+esc(tm(m).trim()+": "+(c[m]||0))+'">'
-     +bodyView(lit,f[0],f[1],"","pgsp-f")+'<b class="num">'+(c[m]||0)+'</b></span>';}).join("");
-  return lbl(t("Muscle split"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>')
-   +'<div class="pgsp"><div class="pgsp-w"><svg viewBox="0 0 260 240" role="img" aria-label="'+esc(t("Working sets by muscle"))+'">'+grid+poly+'</svg>'+figs+'</div>'
-   +'<p class="pgnote">'+esc(t("Working sets by muscle. A balanced program is round."))+'</p></div>';}
 
 /* ---- Overview: is the goal moving, this week, the range's highlights ------------- */
-function heroCard(r){
-  var tr=goalTrend(),wc=weightChange(),sw=smoothWeights(r);
-  /* The question, and its answer in a word beside it. */
-  var h=lbl(t("Is it working?"),tr?'<span class="pgchip '+(tr.status==="ahead"?"ok":tr.status)+'">'+esc(t(trendWord(tr)))+'</span>':'')+'<div class="pghero'+(tr?' '+tr.status:'')+'">';
-  if(!tr){
-    /* Until there is a trend, the change since a weigh-in a week or more before, said as Body says it. */
-    h+=(wc?'<div class="pgbig w">'+cnt(toDisp(wc.cur.weight),1)+'<span>'+esc(wUnit())+'</span></div>'
-      +(wc.ref?'<div class="pgsub"><span class="pgd">'+esc(sgn(wc.cur.weight-wc.ref.weight)+" "+wUnit()+" "+inDays(wc.days))+'</span></div>':''):'')
-     +weighRoad()+goBtn('data-sheet="weigh"',esc(t("Log weight")),"plus")+'</div>';
-    return h;}
-  /* The answer first, then the pace it was read from, against the goal's. */
-  var key=tr.kind;
-  h+='<div class="pgbig">'+esc(sgn(tr.perWk))+'<span>'+esc(perWk())+'</span></div>'
-   +'<div class="pgsub pgtrend-g">'+esc(t("Goal"))+' <b>'
-   +esc(tr.road?sgn(tr.plan):key==="hold"?"±"+toDisp(Math.abs(tr.hi)):sgn(key==="lose"?tr.hi:tr.lo)+" "+t("to")+" "+sgn(key==="lose"?tr.lo:tr.hi))+'</b> · '
-   +esc(t("Trend over the last {n} weeks").replace("{n}",tr.weeks))+'</div>';
-  /* The goal's lane (3.60, owner 22 Dec: the redesign): from where the trend is measured
-     (its last four weeks), the pace the goal asks for, so the line is seen inside it,
-     above it or below it, the same verdict as the chip. */
-  var bf=-1,last=sw.length?sw[sw.length-1].d:"";
-  for(var bi=0;bi<sw.length;bi++)if((Date.parse(last)-Date.parse(sw[bi].d))/864e5<=tr.weeks*7){bf=bi;break;}
-  var lane=bf>=0&&bf<sw.length-1?{from:bf,lo:toDisp(key==="hold"?-Math.abs(tr.hi):tr.lo),hi:toDisp(key==="hold"?Math.abs(tr.hi):tr.hi)}:null;
-  if(lane&&lane.lo>lane.hi){var sw2=lane.lo;lane.lo=lane.hi;lane.hi=sw2;}
-  if(sw.length>=2)h+=lineChart(sw.map(function(p){return {d:p.d,v:toDisp(p.v)};}),{key:"hero"+r,band:lane,raw:sw.map(function(p){return toDisp(p.raw);}),
-    fmt:function(v){return t("Trend")+" "+v+" "+wUnit();},rawFmt:function(v){return t("Weighed")+" "+v;},
-    aria:t("Body weight trend")+", "+toDisp(sw[0].v)+" → "+toDisp(sw[sw.length-1].v)+" "+wUnit()});
-  if(lane)h+='<p class="pglane"><i aria-hidden="true"></i>'+esc(t("The lane: your goal's pace"))+'</p>';
-  /* On the road the word above says it; off it, what to do. */
-  h+=(usesFood()&&tr.status!=="ok"&&tr.status!=="ahead"?'<p class="pgnote">'+esc(t(trendSays(tr)))+'</p>':'')+adjustBtn(tr)+'</div>';
-  return h;}
 /* The road to an answer (owner, 21 Dec: the redesign): the trend needs four weigh-ins over
    at least two weeks (engine/body.js weightTrendOf), so the last fourteen days are drawn
    as dots, filled on a day weighed, with how many of the four there are. */
@@ -471,43 +356,6 @@ function weighRoad(){
 /* What moved in the range, said in words, one line each, only where there is a figure. */
 /* Each highlight drawn as what it counts, over the range (3.60): the week-by-week bars
    behind a count, the line behind a lift's change. Weeks end today, oldest first. */
-function weekly(r,fn){
-  var n=Math.max(1,Math.min(26,Math.round(r/7))),out=[],now=Date.parse(today()+"T00:00:00Z");
-  for(var i=n-1;i>=0;i--)out.push(0);
-  S.sessions.forEach(function(s){var a=Math.floor((now-Date.parse(s.date+"T00:00:00Z"))/(7*864e5));if(a>=0&&a<n)out[n-1-a]+=fn(s);});
-  return out;}
-function bars(vals){
-  if(vals.length<2)return "";
-  var mx=Math.max.apply(null,vals.concat([1])),W=vals.length*6-2;
-  return '<svg class="pghl-b" viewBox="0 0 '+W+' 24" width="'+W+'" height="24" aria-hidden="true" focusable="false">'+vals.map(function(v,i){
-    var hh=v?Math.max(2,Math.round(22*v/mx)):1;return '<rect x="'+i*6+'" y="'+(24-hh)+'" width="4" height="'+hh+'" rx="1"'+(i===vals.length-1?' class="now"':'')+'/>';}).join("")+'</svg>';}
-function hardSets(s){var n=0;s.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu&&(num(x.r)>0||num(x.w)>0))n++;});});return n;}
-function highlights(r){
-  var rows=[];
-  /* The lift that moved most, by its estimate; or the most reps gained on one scored by reps. */
-  var bp=null,br=null;
-  topLifts().slice(0,6).forEach(function(L){
-    if(repsOnly(L.name,r)){var rs=repsSeries(L.name,r);if(rs.length>=2){var dr=rs[rs.length-1].v-rs[0].v;if(!br||dr>br.reps)br={name:L.name,reps:dr};}return;}
-    var lp=liftProgress(L.name,r);if(lp.pct!=null&&(!bp||lp.pct>bp.pct))bp={name:L.name,pct:lp.pct};});
-  var best=bp||br;
-  if(best)rows.push({i:"strength",k:exName(best.name),
-    v:best.pct!=null?'<b class="num">'+(best.pct>0?"+":best.pct<0?"−":"±")+Math.abs(Math.round(best.pct))+'%</b>':'<b class="num">'+(best.reps>0?"+":"")+best.reps+'</b>',
-    d:'<span class="pgd">'+esc(best.pct!=null?t("estimated max"):t("reps"))+'</span>',
-    f:(function(){var se=best.pct!=null?liftProgress(best.name,r).series:repsSeries(best.name,r);
-      return se&&se.length>=2?spark(se.map(function(p){return p.v;}),true).replace('class="pgspark','class="pghl-s pgspark'):"";})()});
-  var w=win(r),recs=topLifts().filter(function(L){return L.date&&L.date>=w.from;}).length;
-  if(recs)rows.push({i:"medal",k:t("Records"),v:'<b class="num">'+recs+'</b>',d:'<span class="pgd">'+esc(t(recs===1?"lift at its best":"lifts at their best"))+'</span>'});
-  var ws=(S.body||[]).filter(function(b){return num(b.waist)>0&&b.date>=w.from;});
-  if(ws.length>=2){var dw=r1(num(ws[ws.length-1].waist)-num(ws[0].waist));
-    rows.push({i:"ruler",k:t("Waist"),v:'<b class="num">'+(dw>0?"+":dw<0?"−":"±")+Math.abs(dw)+'</b><small>'+esc(t("cm"))+'</small>',d:""});}
-  var sets=0;S.sessions.forEach(function(s){if(s.date>=w.from)s.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu&&(num(x.r)>0||num(x.w)>0))sets++;});});});
-  if(sets)rows.push({i:"sets",k:t("Hard sets a week"),v:'<b class="num">'+Math.round(sets/Math.max(1,r/7))+'</b>',d:'<span class="pgd">'+esc(t("on average"))+'</span>',
-    f:bars(weekly(r,hardSets))});
-  if(!rows.length)return "";
-  return lbl(t("Highlights"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>')
-   +'<div class="pghl">'+rows.map(function(x){
-     return '<div class="pghl-r">'+kicon(x.i)+'<span class="pghl-k">'+esc(x.k)+'</span>'+(x.f?'<span class="pghl-f">'+x.f+'</span>':'')
-      +'<span class="pghl-v">'+x.v+'</span>'+(x.d?'<span class="pghl-d">'+x.d+'</span>':'')+'</div>';}).join("")+'</div>';}
 function win(r){var n=today(),f=new Date(n+"T00:00:00Z");f.setUTCDate(f.getUTCDate()-(r-1));return {from:f.toISOString().slice(0,10),to:n};}
 
 /* Milestones, drawn as eight-pointed stars (the khatam of the old geometric patterns),
@@ -540,38 +388,12 @@ function milestoneCard(){
 /* The month in one card: this month so far, or last month in its first week. */
 function recapMonth(){var n=today(),d=new Date(n+"T00:00:00");if(d.getDate()<=7){d.setDate(0);}return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
 function monthName(mo){return dfmt(new Date(mo+"-01T00:00:00"),{month:"long"});}
-function recapCard(){
-  var mo=recapMonth(),rc=monthRecap(mo);
-  if(!rc.workouts&&!rc.weight)return "";
-return SEC+'<button class="pgrecap" data-recap="'+mo+'">'+art("star",{cls:"pgrecap-art",still:true})
-   +'<span class="pgrecap-t"><b>'+esc(t("Your {m}").replace("{m}",monthName(mo)))+'</b>'
-   +'<span>'+esc(t("{n} workouts").replace("{n}",rc.workouts)+(rc.prs?" · "+t(rc.prs===1?"1 record":"{n} records").replace("{n}",rc.prs):"")+" · "+t("See your month"))+'</span></span>'
-   +'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 
 /* The month as a calendar (owner, 19 Dec, from the screens of another app he showed):
    the days trained filled, today ringed, and beside each week whether it was kept (as
    many workouts as the plan has days), the run of weeks kept below. ‹ › step back
    through the months trained and forward to this one; the card alone changes. */
-var WK_ICON={kept:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 function moShift(mo,k){var y=+mo.slice(0,4),m=+mo.slice(5,7)-1+k;y+=Math.floor(m/12);m=(m%12+12)%12;return y+"-"+String(m+1).padStart(2,"0");}
-function calCard(){
-  var now=today(),cur=now.slice(0,7),mo=V.calMo&&V.calMo<=cur?V.calMo:cur,mc=monthCal(mo),wr=weekRun();
-  var first=(S.sessions||[]).reduce(function(a,s){return !a||s.date<a?s.date:a;},null),oldest=first?first.slice(0,7):cur;
-  var ttl=dfmt(new Date(mo+"-01T00:00:00"),{month:"long",year:"numeric"});
-  var nav=function(k,dis,lab,ch){return '<button class="pgcal-nav" data-calmo="'+(dis?"":moShift(mo,k))+'"'+(dis?' disabled':'')+' aria-label="'+esc(lab)+'">'+ch+'</button>';};
-  var h=SEC+'<div class="pgcal" data-k="pgcal"><div class="pgcal-h">'+nav(-1,mo<=oldest,t("Previous month"),'<span class="ico ico-chev pgcal-l" aria-hidden="true"></span>')
-   +'<h2>'+esc(ttl)+'</h2>'+nav(1,mo>=cur,t("Next month"),'<span class="ico ico-chev" aria-hidden="true"></span>')+'</div>';
-  var heads=mc.weeks[0].days.map(function(x){return '<span class="pgcal-wd">'+esc(dfmt(new Date(x.d+"T00:00:00"),{weekday:"narrow"}))+'</span>';}).join("");
-  h+='<div class="pgcal-g" role="grid" aria-label="'+esc(ttl)+'"><div class="pgcal-r pgcal-hr" role="row">'+heads+'<span class="pgcal-wd pgcal-wk" aria-hidden="true"></span></div>';
-  mc.weeks.forEach(function(w){
-    h+='<div class="pgcal-r" role="row">'+w.days.map(function(x){
-      var cls=(x.in?'':' out')+(x.on?' on':'')+(x.now?' now':'')+(x.ahead?' ahead':'');
-      return '<span class="pgcal-d'+cls+'" role="gridcell"'+(x.on?' aria-label="'+esc(dateStr(x.d)+": "+t("trained"))+'"':'')+'><b class="num">'+(+x.d.slice(8))+'</b></span>';}).join("")
-     +'<span class="pgcal-k '+(w.kept?'kept':w.open?'open':w.ahead?'ahead':'miss')+'" role="gridcell" aria-label="'
-     +esc(t(w.kept?"Week kept":w.open?"This week, so far":w.ahead?"Week ahead":"Week not kept")+": "+w.n+"/"+mc.need)+'">'+(w.kept?WK_ICON.kept:'')+'</span></div>';});
-  h+='</div><div class="pgcal-f"><span><b class="num">'+mc.days+'</b><small>'+esc(t("Days trained"))+'</small></span>'
-   +'<span><b class="num">'+wr.weeks+'</b><small>'+esc(t(wr.weeks===1?"week kept":"weeks kept"))+'</small></span></div></div>';
-  return h;}
 
 /* The month's lifting challenges: targets to aim at, from the volume logged (Σ weight ×
    reps) in the month and in its best workout. Round targets in the unit read, never a
@@ -594,18 +416,6 @@ function challengeCard(){
 
 /* The scale over set spans: 3, 7, 14, 30 and 90 days, and since the first weigh-in. A
    span with no weigh-in that far back says so instead of showing a 0. */
-var SPAN={3:"3 days",7:"7 days",14:"14 days",30:"30 days",90:"90 days",0:"All time"};
-function changesCard(){
-  var rows=weightChanges();
-  if(rows.filter(function(x){return x.d!=null;}).length<1)return "";
-  var lean={lose:-1,gain:1}[rateOf((S.profile||{}).goal)[0]]||0;
-  return lbl(t("Weight changes"))+'<div class="pgrows pgwc" data-k="pgwc">'+rows.map(function(x){
-    var v=x.d==null?null:toDisp(Math.abs(x.d))*(x.d<0?-1:1);
-    return '<div class="pgm"><span>'+esc(t(SPAN[x.n]))+'</span>'
-     +(v==null?'<b class="dim">—</b><span class="pgm-d"><span class="pgd">'+esc(t("Not enough weigh-ins"))+'</span></span>'
-       :'<b class="num">'+(v>0?"+":v<0?"−":"±")+Math.abs(v).toFixed(1)+' '+esc(wUnit())+'</b>'
-        +'<span class="pgm-d">'+(v===0?'<span class="pgd">→ '+esc(t("No change"))+'</span>'
-          :'<span class="pgd'+((lean>0&&v>0)||(lean<0&&v<0)?' ok':'')+'">'+(v>0?"↑ "+esc(t("Up")):"↓ "+esc(t("Down")))+'</span>')+'</span>')+'</div>';}).join("")+'</div>';}
 
 /* What a workout was, in a circle: the sport's own mark, or the muscles it worked, on the
    side and the half of the body where most of them are. */
@@ -617,40 +427,8 @@ function sessFig(s){
   Object.keys(c).forEach(function(m){var k=RFRAME[m].join();by[k]=(by[k]||0)+c[m];c[m]=c[m]>=mx*.6?"p":"s";});
   var f=Object.keys(by).sort(function(a,b){return by[b]-by[a];})[0].split(",");
   return '<span class="pgrow-f" aria-hidden="true">'+bodyView(c,f[0],f[1],"","pgrow-b")+'</span>';}
-function vOverview(r){
-  var h=heroCard(r)+activityCard(r)+recoveryCard()+calCard()+highlights(r)+milestoneCard()+recapCard();
-  ensureSessionIds();
-  var recent=S.sessions.slice(0,3);
-  if(recent.length){
-    h+=lbl(t("Recent workouts"),'<button class="pglink" data-phist="1">'+esc(t("See all"))+'</button>');
-    recent.forEach(function(s){
-      var n=s.entries.filter(function(e){return (e.sets||[]).length;}).length;
-      var mins=s.activeMs>0?Math.round(s.activeMs/60000):null;
-      h+='<button class="pgrow pgrow2" data-sessview="'+esc(s.id)+'" aria-label="'+esc(t("View workout")+": "+(planName(s.dayName)||t("Workout")))+'">'+sessFig(s)+'<span class="pgrow-t">'
-       +'<span class="pgrow-n"><span>'+esc(planName(s.dayName)||t("Workout"))+'</span></span>'
-       +'<span class="pgrow-s">'+[mins!=null?'<span class="num">'+mins+'</span> '+esc(t("min")):"",sport(s)?"":'<span class="num">'+n+'</span> '+esc(t(n===1?"exercise":"exercises"))].filter(Boolean).join(" · ")+'</span></span>'
-       +'<span class="pgrow-e">'+esc(ago(s.date))+'</span></button>';});}
-  return h;}
 
 /* ---- Strength: the lifts, each opening its own page; the muscles this week -------- */
-function oplCard(){
-  var st=standingNow(),ok=(st.lifts||[]).filter(function(x){return x.kind==="ok";});
-  /* All three judged lifts, trained lately: otherwise a percentile of one lift reads as a verdict on the person. */
-  if(ok.length<3)return "";
-  var h=lbl(t("Among powerlifters"),'<span class="pgaside">'+esc(t("raw · {c} kg class").replace("{c}",ok[0].cls))+'</span>');
-  h+='<div class="pgshare pgopl">'+ok.map(function(x){
-    var name=t(OPL_NAME[x.lift]),shown=x.edge==="below"?"<10":x.edge==="above"?">90":String(x.pct);
-    var say=x.edge==="below"?t("{lift}: ahead of fewer than 10 in 100"):x.edge==="above"?t("{lift}: ahead of more than 90 in 100")
-      :t("{lift}: ahead of about {n} in 100");
-    return '<div class="pgshare-r" aria-label="'+esc(say.replace("{lift}",name).replace("{n}",x.pct))+'">'
-     +'<span>'+esc(name)+'</span>'
-     +'<div class="bar" aria-hidden="true"><i style="width:'+Math.max(2,Math.min(100,x.pct))+'%"></i></div>'
-     +'<b class="num"><bdi dir="ltr">'+esc(shown)+'</bdi></b></div>';}).join("")
-   +'<p class="pgnote">'+esc(t("How many in 100 raw powerlifting competitors in your class you are ahead of: people who train for these three lifts and enter meets. Anywhere on this scale is strong."))+'</p>'
-   +'<p class="pgnote">'+esc(t("From your best estimated max in the last 12 weeks: {list}. A meet lift is a judged single, so take this as a rough guide.")
-      .replace("{list}",ok.map(function(x){return t(OPL_NAME[x.lift])+" "+fmtW(x.kg);}).join(S.prefs.lang==="ar"?"، ":", ")))
-   +' '+esc(t("Data: OpenPowerlifting."))+'</p></div>';
-  return h;}
 /* All / Upper / Lower, the frame's filter (drawn beside the range by vProgress). */
 function halfSeg(){
   return seg({items:[["all",t("All"),t("Whole body"),SEGI.all],["upper",t("Upper"),t("Upper body"),SEGI.upper],
@@ -663,30 +441,20 @@ function liftFig(name,r){
     return {reps:true,now:all.length?all[all.length-1].v:0,dv:rs.length>=2?rs[rs.length-1].v-rs[0].v:null,series:rs};}
   var lp=liftProgress(name,r),full=e1rmSeries(name,0);
   return {reps:false,now:full.length?full[full.length-1].v:0,pct:lp.pct,series:lp.series};}
+/* ---- Strength -------------------------------------------------------------------- */
 function vStrength(r){
   var all=topLifts();
-  return vStrength2(r,all);}
-function vStrength2(r,all){
-  if(!all.length)return artEmpty("barbell",t("No strength history"),
+  if(!all.length)return {top:"",h:artEmpty("barbell",t("No strength history"),
     t("Log the same lift twice and Bunyan starts plotting your estimated one-rep max."),
-    '<button class="btn" data-go="train">'+t("Start a workout")+'</button>');
-  var half=V.phalf||"all";
-  var lifts=half==="all"?all:all.filter(function(L){return liftHalf(L.name)===half;});
-  var h="";
-  var filt='<div class="pgfilt">'+halfSeg()+'</div>';
-  if(!lifts.length)return h+lbl(t("Your lifts"))+filt+noneCard(t("Nothing logged for this half of the body yet."));
+    '<button class="btn" data-go="train">'+t("Start a workout")+'</button>')};
+  var half=V.phalf||"all",lifts=half==="all"?all:all.filter(function(L){return liftHalf(L.name)===half;});
   /* One line on the whole: the most-trained lifts' estimates across the range. */
-  var si=strengthIndex(r);
-  if(si.pct!=null){var up=si.pct>=0.5,down=si.pct<=-0.5;
-    var pc=Math.abs(Math.round(si.pct));
-    h+=lbl(t("Your top lifts"))+'<div class="pghero"><div class="pgbig"><b class="num" dir="ltr">'+(up?"+":down?"−":"±")+pc+'%</b></div><p class="pgsay'+(up?' ok':'')+'">'+esc(up?t("Your top lifts are up {n}% across this range.").replace("{n}",pc)
-      :down?t("Your top lifts are down {n}% across this range. A lighter week can be the point.").replace("{n}",pc)
-      :t("Your top lifts are holding steady across this range."))+'</p></div>';}
-  /* ---- every lift once: its figure, its shape, how far it moved; a tap opens its page */
-  var shown=V.pall?lifts:lifts.slice(0,6);
-  /* The halves choose among these lifts, so they are in their panel (owner, 26 Dec: with no
-     change to show yet they stood alone at the top, belonging to nothing). */
-  h+=lbl(t("Your lifts"),'<span class="pgaside">'+esc(t("Estimated max"))+'</span>')+filt;
+  var si=strengthIndex(r),top="";
+  if(si.pct!=null){var up=si.pct>=0.5,down=si.pct<=-0.5,pc=Math.abs(Math.round(si.pct));
+    top=big((up?"+":down?"\u2212":"\u00b1")+pc+"%","",esc(t(down?"your main lifts: a lighter stretch can be the point":"your main lifts, by estimated max")),up?"ok":"");}
+  var h=lbl(t("Your lifts"),'<span class="pgaside">'+esc(t("Estimated max"))+'</span>')+(all.length>4?'<div class="pgfilt">'+halfSeg()+'</div>':'');
+  if(!lifts.length)h+=noneCard(t("Nothing logged for this half of the body yet."));
+  var shown=V.pall?lifts:lifts.slice(0,5);
   h+='<div class="pglifts">'+shown.map(function(L){
     var f=liftFig(L.name,r),pr=L.date&&L.date>=win(r).from;
     var val=f.reps?f.now+'<small>'+esc(t("reps"))+'</small>':(f.now?'≈'+est(f.now)+'<small>'+esc(wUnit())+'</small>':esc(tm(muscleOf(L.name)||"")));
@@ -698,35 +466,36 @@ function vStrength2(r,all){
      +'<span class="pgex-s">'+val+(pr?' <b class="pgbadge">'+esc(t("PR"))+'</b>':'')+'</span></span>'
      +spark(f.series.map(function(p){return p.v;}),good)
      +(chg==="—"?'':'<span class="pgex-p'+(good?' ok':'')+'">'+esc(chg)+'</span>')+'</button>';}).join("")+'</div>';
-  if(lifts.length>6)h+='<button class="btn g" data-pall="1">'+esc(V.pall?t("Show fewer"):t("Show all")+" "+lifts.length)+'</button>';
+  if(lifts.length>5)h+='<button class="btn g" data-pall="1">'+esc(V.pall?t("Show fewer"):t("Show all")+" "+lifts.length)+'</button>';
+  /* Where the training goes over the range: hard sets a week, muscle by muscle, the most first. */
+  var avg=weeklySetsAvg(r),rows=weeklyVolume().rows.map(function(x){return {g:x.g,n:avg[x.g]||0};}).sort(function(a,b){return b.n-a.n;}),mx=rows.length?rows[0].n:0;
+  if(mx>0){var lit={};rows.forEach(function(x){lit[x.g]=x.n/mx;});
+    h+=lbl(t("Where your training goes"),'<span class="pgaside">'+esc(t("sets a week"))+'</span>')
+     +'<div class="pgbody">'+bodySvg(lit,"","wkmap")+'</div><div class="pv-bars">'+rows.map(function(x){
+       return '<div class="pv-bar" aria-label="'+esc(tm(x.g).trim()+": "+t("{n} sets a week").replace("{n}",x.n))+'"><span>'+esc(tm(x.g).trim())+'</span><div class="bar" aria-hidden="true"><i style="width:'+Math.round(x.n/mx*100)+'%"></i></div><b class="num">'+x.n+'</b></div>';}).join("")+'</div>';}
+  return {top:top,range:true,h:h};}
+/* This week's sets against the plan's target, for My program (musclesCard). */
+function setsWeek(){
+  var wv=weeklyVolume(),lit={};wv.rows.forEach(function(x){lit[x.g]=Math.min(1,x.sets/wv.target);});
+  return '<div class="pgbody">'+bodySvg(lit,"","wkmap")+'</div><div class="pv-bars">'+wv.rows.map(function(x){
+    return '<div class="pv-bar'+(x.sets>=wv.target?' ok':'')+'" aria-label="'+esc(tm(x.g).trim()+": "+x.sets+" "+t("of")+" "+wv.target+" "+t("sets"))+'"><span>'+esc(tm(x.g).trim())+'</span><div class="bar" aria-hidden="true"><i style="width:'+Math.min(100,x.sets/wv.target*100)+'%"></i></div><b class="num">'+x.sets+'/'+wv.target+'</b></div>';}).join("")+'</div>';}
+/* The muscles, on Training's My program (5.08): which are back, and what they have had this week. */
+function musclesCard(){
+  /* Simple mode: what was done, not what the coach's model makes of it. */
+  var plain=simple(),w=plain||V.pmus==="sets";
+  return '<section class="pnl" data-k="pmus">'+lbl(t("Your muscles"),plain?'<span class="pgaside">'+esc(t("Sets this week"))+'</span>':"")
+   +(plain?"":seg({items:[["rec",t("Ready to train")],["sets",t("Sets this week")]],value:w?"sets":"rec",attr:"pmus",cls:"pv-mus",label:t("Your muscles"),key:"pmus"}))
+   +(w?setsWeek():recoveryCard())+'</section>';}
 
-  /* ---- the muscles: this week on the body and in numbers, beside the range's weekly average */
-  var wv=weeklyVolume(),avg=weeklySetsAvg(r);
-  h+=lbl(t("Sets per muscle"),'<span class="pgaside">'+esc(t("this week · target"))+' '+wv.target+'</span>');
-  var wlit={};wv.rows.forEach(function(x){wlit[x.g]=Math.min(1,x.sets/wv.target);});
-  h+='<div class="pgshare">'
-   +'<div class="pgbody">'+bodySvg(wlit,"","wkmap")
-   +'<div class="pgbody-k" aria-hidden="true"><span>0</span><i></i><span>'+wv.target+' '+esc(t("sets"))+'</span></div></div>'
-   +'<div class="pgshare-h" aria-hidden="true"><span></span><span>'+esc(t("Now"))+'</span><span>'+esc(t("Avg"))+'</span></div>'
-   +wv.rows.map(function(x){
-    var pct=Math.min(100,x.sets/wv.target*100),cls=x.sets>=wv.target?' ok':x.sets>=wv.target/2?'':' low',a=avg[x.g]||0;
-    return '<div class="pgshare-r wv'+cls+'" aria-label="'+esc(tm(x.g).trim()+": "+x.sets+" "+t("of")+" "+wv.target+" "+t("sets")+", "+a+" "+t("a week, avg"))+'">'
-     +'<span>'+esc(tm(x.g).trim())+'</span>'
-     +'<div class="bar" aria-hidden="true"><i style="width:'+Math.max(2,pct)+'%"></i></div>'
-     +'<b>'+x.sets+'</b><em class="num">'+a+'</em></div>';}).join("")
-   +'</div>';
-  if(half==="all")h+=splitCard(r)+oplCard();
-  return h;}
-
-/* ---- the weight trend against the goal ------------------------------------------ */
-/* The step the trend's advice names, ready to apply: the middle of the book's 100–200
-   kcal, on or off carbohydrate, protein and fat unchanged (as the weekly check-in does). */
+/* ---- Body ------------------------------------------------------------------------ */
+/* The step the trend's advice names, ready to apply: the middle of the book's 100–200 kcal, on or off carbohydrate,
+   protein and fat unchanged (as the weekly check-in does). */
 var ADJ={lose:{slow:-150,fast:150},gain:{slow:150,fast:-150,wrong:200},hold:{down:100,up:-100}};
 /* Behind on the road, Coach's card offers the changes it has worked out: one place, one answer. */
 function adjustBy(tr){return tr&&!(tr.road&&tr.status!=="fast")&&(ADJ[tr.kind]||{})[tr.status]||0;}
 function adjustBtn(tr){
   var by=adjustBy(tr),k=num((S.goals||{}).kcal);
-  if(!by||!k||!usesFood())return "";
+  if(!by||!k||!usesFood()||simple())return "";
   return '<button class="btn g pgadj" data-tradj="'+by+'">'+esc(t("Apply: {k} kcal a day").replace("{k}",fmtN(k+by)))+'</button>';}
 /* bare: without its own heading, for a screen that heads it in its own style. */
 function trendCard(bare){
@@ -772,51 +541,31 @@ function goalRef(sw){
    a calendar, each day weighed filled, each week ticked once it holds the two weigh-ins
    the coach asks for (js/ui/checkin.js). Under it, what the trend still needs: one is
    read from four weigh-ins spanning two weeks of the last 28 days (js/engine/body.js). */
-function weighCal(tr){
-  var now=today(),on={},list=weighIns();
-  if(!list.length)return "";
-  list.forEach(function(b){on[b.date]=b.weight;});
-  var from=addDays(now,-29),n30=0,n28=0,first28=null;
-  list.forEach(function(b){if(b.date>=from&&b.date<=now)n30++;if(b.date>addDays(now,-28)&&b.date<=now){n28++;if(!first28)first28=b.date;}});
-  var ws=weekStartOf(addDays(now,-28)),rows="";
-  for(var w=0;w<5;w++){var cnt0=0,cells="",wend=addDays(ws,w*7+6);
-    for(var d=0;d<7;d++){var iso=addDays(ws,w*7+d),x=on[iso];if(x)cnt0++;
-      cells+='<span class="pgwg-c'+(x?' on':'')+(iso===now?' now':'')+(iso>now?' fut':'')+'"><span class="num">'+(+iso.slice(8,10))+'</span></span>';}
-    var ok=cnt0>=2;
-    rows+=cells+'<span class="pgwg-k'+(ok?' on':'')+(wend>now&&!ok?' fut':'')+'">'+(ok?'<svg viewBox="0 0 24 24">'+tabler("check")+'</svg>':'')+'</span>';}
-  var need=tr?"":n28<4?fill2(t(4-n28===1?"One more weigh-in to read your trend.":"{n} more weigh-ins to read your trend."),4-n28)
-    :t("Your trend reads once your weigh-ins span two weeks.");
-  var hd=weekOrder().map(function(k){return '<span class="pgwg-d">'+esc(wdName(k))+'</span>';}).join("")+'<span class="pgwg-d"></span>';
-  return lbl(t("Weigh-ins"),'<span class="pgwg-n"><b class="num">'+n30+'</b> '+esc(t("of the last 30 days"))+'</span>')
-   +'<button class="pgwg" data-sheet="weigh" aria-label="'+esc(n30+" "+t("weigh-ins in the last 30 days")+(need?". "+need:""))+'">'
-   +'<span class="pgwg-g" aria-hidden="true">'+hd+rows+'</span>'
-   +'<span class="pgwg-s">'+(tr?'<svg viewBox="0 0 24 24" aria-hidden="true">'+tabler("check")+'</svg>'+esc(t("Enough weigh-ins to read your trend.")):esc(need))+'</span></button>';}
 function fill2(s,n){return s.replace("{n}",n);}
 
 function vBody(r){
-  var h="",wc=weightChange(),tr=goalTrend();
-  h+=lbl(t("Body weight"))+'<div class="pghero">';
-  if(!wc)h+=art("body",{cls:"pgbody-art"})
-    +tooFew(t("No weigh-ins yet."));
+  var wc=weightChange(),tr=goalTrend(),top="",h='<!--sec--><div class="pghero'+(tr?' '+tr.status:'')+'">';
+  if(!wc)h+=art("body",{cls:"pgbody-art"})+tooFew(t("No weigh-ins yet."));
   else{
-    /* One rate everywhere (owner, 5 Nov: three different changes on one screen): the
-       trend's, per week; until there is one, the change since the weigh-in a week or more before. */
-    h+='<div class="pgbig w">'+cnt(toDisp(wc.cur.weight),1)+'<span>'+esc(wUnit())+'</span></div>'
-     +'<div class="pgsub pgwd">'+(tr?'<span class="pgd">'+esc(sgn(tr.perWk)+" "+perWk())+'</span>'
-       :wc.ref?'<span class="pgd">'+esc(sgn(wc.cur.weight-wc.ref.weight)+" "+wUnit()+" "+inDays(wc.days))+'</span>':'')+'</div>';
+    /* One rate everywhere (owner, 5 Nov): the trend's, a week; until there is one, the change since a week or more before. */
+    top=big(cnt(toDisp(wc.cur.weight),1),wUnit(),tr?'<b><bdi class="num" dir="ltr">'+esc(sgn(tr.perWk))+'</bdi> '+esc(perWk())+'</b> · '+esc(t(simple()?"in the last weeks":PACE[tr.status]||trendWord(tr)))
+      :wc.ref?'<b><bdi class="num" dir="ltr">'+esc(sgn(wc.cur.weight-wc.ref.weight))+'</bdi> '+esc(wUnit())+'</b> '+esc(inDays(wc.days)):esc(dateStr(wc.cur.date)));
     var sw=smoothWeights(r);
     if(sw.length>=2){
-      h+=lineChart(sw.map(function(p){return {d:p.d,v:toDisp(p.v)};}),{key:"body"+r,raw:sw.map(function(p){return toDisp(p.raw);}),
-        ref:goalRef(sw),
+      /* The goal's lane (3.60): the pace the goal asks for, from where the trend is measured, so the line is seen in it or out of it. */
+      var lane=null;
+      if(tr){var bf=-1,last=sw[sw.length-1].d,key=tr.kind;
+        for(var bi=0;bi<sw.length;bi++)if((Date.parse(last)-Date.parse(sw[bi].d))/864e5<=tr.weeks*7){bf=bi;break;}
+        lane=bf>=0&&bf<sw.length-1?{from:bf,lo:toDisp(key==="hold"?-Math.abs(tr.hi):tr.lo),hi:toDisp(key==="hold"?Math.abs(tr.hi):tr.hi)}:null;
+        if(lane&&lane.lo>lane.hi){var sw2=lane.lo;lane.lo=lane.hi;lane.hi=sw2;}}
+      h+=lineChart(sw.map(function(p){return {d:p.d,v:toDisp(p.v)};}),{key:"body"+r,band:lane,raw:sw.map(function(p){return toDisp(p.raw);}),ref:goalRef(sw),
         fmt:function(v){return t("Trend")+" "+v+" "+wUnit();},rawFmt:function(v){return t("Weighed")+" "+v;},
-        aria:t("Body weight trend")+", "+toDisp(sw[0].v)+" → "+toDisp(sw[sw.length-1].v)+" "+wUnit()})
-       +'<p class="pgnote pglegend"><span class="pglg-l" aria-hidden="true"></span>'+esc(t("Trend"))
-       +' <span class="pglg-d" aria-hidden="true"></span>'+esc(t("Weigh-ins"))+'</p>';}
-    else h+=tooFew(t("Not enough weigh-ins yet."));}
-  h+=goalRow(wc,tr);
-  h+=goBtn('data-sheet="weigh"',esc(t("Log weight")),"plus")+'</div>';
-  h+=weighCal(tr);
-  h+=changesCard();
+        aria:t("Body weight trend")+", "+toDisp(sw[0].v)+" → "+toDisp(sw[sw.length-1].v)+" "+wUnit()});
+      if(lane)h+='<p class="pglane"><i aria-hidden="true"></i>'+esc(t("The lane: your goal's pace"))+'</p>';}
+    if(!tr)h+=weighRoad();
+    else if(!simple()&&usesFood()&&tr.status!=="ok"&&tr.status!=="ahead")h+='<p class="pgnote">'+esc(t(trendSays(tr)))+'</p>'+adjustBtn(tr);}
+  h+=goalRow(wc,tr)+goBtn('data-sheet="weigh"',esc(t("Log weight")),"plus")+'</div>';
+  if(wc)h+='<button class="pv-more" data-sheet="weighins"><span>'+esc(t("All weigh-ins"))+'</span><b class="num">'+weighIns().length+'</b><span class="ico ico-chev" aria-hidden="true"></span></button>';
 
   var ms=measurements();
   h+=lbl(t("Measurements"),'<button class="pglink" data-sheet="measure">'+esc(t(ms.length?"Update":"Add"))+'</button>');
@@ -843,7 +592,7 @@ function vBody(r){
       .map(function(f){return '<div class="pgm"><span>'+esc(t(f[1]))+'</span><b class="num">'+(f[2]?toDisp(ibE[f[0]])+' '+esc(wUnit()):ibE[f[0]])+'</b><span></span></div>';}).join("");}
   h+='<button class="btn g" data-sheet="inbody">'+esc(t("Add an InBody result"))+'</button></div>';
 
-  var ph=photoList(function(){if(V.tab==="progress"&&V.ptab==="body")render();});
+  var ph=photoList(function(){if(V.tab==="profile"&&V.ptab==="body")render();});
   h+=lbl(t("Progress photos"),ph&&ph.length>=2?'<button class="pglink" data-phcmp="1">'+esc(t("Compare"))+'</button>':'');
   if(ph===false)h+=noneCard(t("This browser will not store photos. Open Bunyan from the home screen or in Safari or Chrome."));
   else if(ph===null)h+='<div class="pgphotos"><div class="skel pgph-sk"></div></div>';
@@ -857,7 +606,7 @@ function vBody(r){
        +'<img src="'+p.url+'" alt="" width="'+(p.w||300)+'" height="'+(p.h||400)+'" decoding="async">'
        +'<span>'+esc(dateStr(p.d))+'</span></button>';}).join("")+'</div>';
     h+='<p class="pgnote">'+esc(t("Kept on this phone only. Backups do not include photos."))+'</p>';}
-  return h;}
+  return {top:top,range:!!wc,h:h};}
 
 /* ---- Habits: eating, steps and cardio, which feed the rest ------------------------ */
 function pace(minPerKm){var m=Math.floor(minPerKm),s=Math.round((minPerKm-m)*60);if(s===60){m++;s=0;}return m+":"+String(s).padStart(2,"0");}
@@ -866,25 +615,61 @@ function pace(minPerKm){var m=Math.floor(minPerKm),s=Math.round((minPerKm-m)*60)
 function habitEmpty(ico,title,cta){
   return '<div class="pgnone2"><svg class="pgnone2-i" viewBox="0 0 24 24" aria-hidden="true">'+tabler(ico)+'</svg>'
    +'<p>'+esc(title)+'</p>'+(cta||'')+'</div>';}
-function vHabits(r){
-  /* Commitment, and the way to the board, first (owner, 17 Dec): js/ui/cloudsheets.js. */
-  /* Training only: no eating; food only: no challenges, no cardio, no board of workouts (3.92). */
-  var tr=usesTrain(),h=(tr?habitsCommit()+challengeCard():'')+(usesFood()?vNutrition(r,t("How you have been eating")):'');
+/* ---- Eating: the average, how often the protein is reached, and what is eaten most --------- */
+function vEating(r){
+  var g=S.goals||{},n=nutrition(r),top="",h="";
+  if(!n.count)return {top:"",range:true,h:lbl(t("Calories"))+habitEmpty("tools-kitchen-2",t("No finished days logged in this range"),'<button class="btn g sm" data-tab="food">'+esc(t("Log food"))+'</button>')};
+  top=big(fmtN(n.avg.kcal),"",nw(t("kcal a day · target {n}").replace("{n}",fmtN(g.kcal))));
+  var pts=n.days.map(function(x){return {d:x.d,v:x.kcal};});
+  h+=lbl(t("Day by day"),'<span class="pgaside">'+nw(t(n.count===1?"1 day logged":"{n} days logged").replace("{n}",n.count))+'</span>')
+   +(pts.length>=2?lineChart(pts,{ref:g.kcal,key:"kcal"+r,aria:t("Daily calories")+", "+t("Target")+" "+g.kcal}):tooFew(t("One day logged so far")+"."))
+   +lbl(t("On average"))+macros({p:fmtN(n.avg.p),c:fmtN(n.avg.c),f:fmtN(n.avg.f)},{p:g.p,c:g.c,f:g.f},{p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});
+  var hit=n.days.filter(function(x){return num(g.p)>0&&num(x.p)>=num(g.p)*.9;}).length,most=eatenMost(r),row=function(k,sub,v){return '<div class="pv-row"><span><b>'+esc(k)+'</b><small>'+sub+'</small></span>'+(v?'<b class="num">'+v+'</b>':'')+'</div>';};
+  h+='<!--sec-->'+(num(g.p)>0?row(t("Protein reached"),nw(t("{a} of {b} days").replace("{a}",hit).replace("{b}",n.count)),Math.round(hit/n.count*100)+"%"):'')
+   +row(t("On target"),nw(t("{a} of {b} days, all three within {n}%").replace("{a}",n.met).replace("{b}",n.count).replace("{n}",Math.round(TOL*100))),"")
+   +(most?row(t("What you eat most"),esc(most),""):'');
+  return {top:top,range:true,h:h};}
+/* The foods on the most days of the range, three of them, in the language read now. */
+function eatenMost(r){
+  var w=win(r),c={};
+  Object.keys(S.days||{}).forEach(function(d){if(d<w.from||d>w.to)return;var seen={},m=(S.days[d]||{}).meals||{};
+    Object.keys(m).forEach(function(k){((m[k]||{}).items||[]).forEach(function(it){var id=it.fid||it.n;if(!id||seen[id])return;seen[id]=1;(c[id]=c[id]||{n:0,it:it}).n++;});});});
+  var l=Object.keys(c).filter(function(k){return c[k].n>1;}).sort(function(a,b){return c[b].n-c[a].n;}).slice(0,3);
+  return l.map(function(k){return foodName(c[k].it);}).join(S.prefs.lang==="ar"?"، ":", ");}
+
+/* ---- Awards: the stars, this month's challenges, the board, and each month to look back on --- */
+function vAwards(){
+  var h=milestoneCard()+(usesTrain()?habitsCommit()+challengeCard():''),mo=today().slice(0,7),rows="";
+  for(var i=0;i<12;i++){var m=moShift(mo,-i),rc=monthRecap(m);if(!rc.workouts&&!rc.weight)continue;
+    rows+='<button class="pv-more" data-recap="'+m+'"><span>'+esc(dfmt(new Date(m+"-01T00:00:00"),{month:"long",year:m.slice(0,4)===mo.slice(0,4)?undefined:"numeric"}))+'<small>'
+     +esc(t(rc.workouts===1?"1 workout":"{n} workouts").replace("{n}",rc.workouts)+(rc.prs?" · "+t(rc.prs===1?"1 record":"{n} records").replace("{n}",rc.prs):""))+'</small></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
+  if(rows)h+=lbl(t("Your months"))+'<div class="pv-months">'+rows+'</div>';
+  return {top:"",h:h||artEmpty("star",t("Your first star is close"),t("Finish a workout, or log your weight as you near your goal, and it shows here."),"")};}
+/* Every weigh-in, the newest first: any one changed where it stands, or taken off with Undo (5.08). */
+function vWeighIns(){
+  var l=weighIns().slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  return '<h2>'+esc(t("All weigh-ins"))+'</h2>'+(l.length?'<div class="pv-wl">'+l.map(function(b){var d=dateStr(b.date);
+    return '<div class="pv-w" data-k="w'+b.date+'"><span>'+esc(d)+'</span><label><input class="num" type="number" inputmode="decimal" step="any" data-wat="'+b.date+'" value="'+toDisp(b.weight)+'" aria-label="'+esc(t("Weight")+", "+d)+'"><small>'+esc(wUnit())+'</small></label>'
+     +'<button class="icobtn" data-wdel="'+b.date+'" aria-label="'+esc(t("Delete")+": "+d)+'">'+glyph("trash")+'</button></div>';}).join("")+'</div>':'<p class="tiny">'+esc(t("No weigh-ins yet."))+'</p>');}
+/* Steps over the last month, under the count typed in (sheets.js "steps"). */
+function stepsPast(){
+  var h="",r=30;
   /* Steps, on the days they were logged, against the goal. */
   var g=S.goals||{},st=steps(r);
-  h+=lbl(t("Steps"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');
-  if(!st.days.length)h+=habitEmpty("footsteps",t("No steps logged yet."),'<button class="btn g sm" data-sheet="steps">'+esc(t("Log steps"))+'</button>');
-  else h+='<div class="pghero"><div class="pgbig"><b class="num">'+fmtN(st.avg)+'</b></div><p class="pgsub">'+nw(g.steps?t("of {n} a day, on average").replace("{n}",fmtN(g.steps)):t("a day, on average"))+'</p>'
+  if(st.days.length)h+='<div class="pghero"><div class="pgbig"><b class="num">'+fmtN(st.avg)+'</b></div><p class="pgsub">'+nw(g.steps?t("of {n} a day, on average").replace("{n}",fmtN(g.steps)):t("a day, on average"))+'</p>'
    +(st.days.length>=2?lineChart(st.days,{key:"steps"+r,ref:g.steps||null,fmt:function(v){return fmtN(v)+" "+t("steps");},
        aria:t("Steps")+", "+t("Daily average")+" "+fmtN(st.avg)}):'')+'</div>';
-  if(!tr)return h;
+  return h;}
+/* Cardio and sport over three months, on History. */
+function cardioPast(){
+  var h="",r=90;
   /* Cardio and sport: minutes a week, this week's against the plan's own aim
      (js/engine/cardio.js, as My program and Coach say it), the distance,
      and the best running pace. */
   var cd=cardio(r),cw=cardioWeek();
   h+=lbl(t("Cardio & Sports"),'<span class="pgaside">'+esc(t(PAST[r]))+'</span>');
-  if(!cd.min)h+=habitEmpty("run",t("No cardio or sport in this range."),'<button class="btn g sm" data-actsheet="1">'+esc(t("Log cardio or a sport"))+'</button>');
-  else{h+='<div class="pgcd">';
+  if(!cd.min)return "";
+  {h+='<div class="pgcd">';
     h+='<div class="pgstats3"><div><b class="num">'+fmtN(cd.min)+'</b><small>'+esc(t("min"))+'</small></div>'
      +(cd.km?'<div><b class="num">'+cd.km+'</b><small>km</small></div>':'')
      +(cd.best?'<div><b class="num">'+pace(cd.best.pace)+'</b><small>'+esc(t("best pace /km"))+'</small></div>':'')+'</div>';
@@ -892,7 +677,6 @@ function vHabits(r){
     h+='<p class="pgnote">'+[["d",cw.done],["s",cw.aim],["g",cw.goal]].reduce(function(s,x){return s.replace("{"+x[0]+"}",'<span class="num">'+x[1]+'</span>');},esc(t("This week: {d} of {s} minutes. Building up to {g} a week.")+" "+t("A hard minute counts for two.")))+'</p></div>';}
   return h;}
 
-/* ---- sheets opened from Progress ------------------------------------------------- */
 /* One lift's page: its figure, its trend to read with a finger, its records, its sessions. */
 function vLiftSheet(name){
   var r=range(),f=liftFig(name,r),L=topLifts().filter(function(x){return x.name===name;})[0]||{};
@@ -951,25 +735,7 @@ function vPhotoCompare(sd){
 
 /* ---- Nutrition ----------------------------------------------------------------- */
 /* head: the section's own name, in place of "Calorie trend", where it opens a section. */
-function vNutrition(r,head){
-  var g=S.goals||{},n=nutrition(r),h="";
-  var tol=Math.round(TOL*100);
-  h+=lbl(head||t("Calorie trend"));
-  if(!n.count){
-    h+=habitEmpty("tools-kitchen-2",t("No finished days logged in this range"),'<button class="btn g sm" data-tab="food">'+esc(t("Log food"))+'</button>');
-  }else{
-    var pts=n.days.map(function(x){return {d:x.d,v:x.kcal};});
-    h+='<div class="pghero"><div class="pgbig"><b class="num">'+fmtN(n.avg.kcal)+'</b></div><p class="pgsub">'+nw(t("of {n} kcal a day, on average").replace("{n}",fmtN(g.kcal)))+'</p>'
-     +(pts.length>=2?lineChart(pts,{ref:g.kcal,key:"kcal"+r,aria:t("Daily calories")+", "+t("Target")+" "+g.kcal}):tooFew(t("One day logged so far")+"."))+'</div>'
-     +macros({p:fmtN(n.avg.p),c:fmtN(n.avg.c),f:fmtN(n.avg.f)},{p:g.p,c:g.c,f:g.f},{p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});}
-  /* How often, in a row of three: the days on target, and the two runs of them. */
-  var sk=streaks(),fig=function(v,k,w){return '<div aria-label="'+esc(w)+'"><b class="num">'+v+'</b><small>'+esc(k)+'</small></div>';};
-  h+='<div class="pgstats3 pgadh">'+(n.count?fig(n.met+"/"+n.count,t("days on target"),t("Days within {n}% of all three macro targets").replace("{n}",tol)+": "+n.met+" "+t("of")+" "+n.count):'')
-   +fig(sk.protein,t("protein streak"),t("Protein target met")+": "+sk.protein)
-   +fig(sk.kcal,t("calorie streak"),t("Calorie goal adhered")+": "+sk.kcal)+'</div>'
-   +'<p class="pgnote">'+nw(t("On target: within {n}% of protein, carbs and fat. Today is not counted.").replace("{n}",tol))+'</p>';
-  return h;}
 /* Words with their figures kept whole beside Arabic. */
 function nw(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*%?/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
 
-export {adjustBy, est, lineChart, ptabBody, ptabNow, trendCard, vLiftSheet, vNutrition, vPhotoCompare, vProgress, vRecapSheet};
+export {adjustBy, doorOf, est, lineChart, musclesCard, range, recapMonth, stepsPast, vDoor, vHistory, vLiftSheet, vPhotoCompare, vRecapSheet, vWeighIns};

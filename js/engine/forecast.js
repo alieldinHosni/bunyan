@@ -6,8 +6,10 @@
    gives one date. It changes nothing in S; the date is set when the goal is (roadStart). */
 import {road, walk} from "../coach/forecast.js";
 import {dayNo} from "../coach/util.js";
-import {kcalFloor, lastWeight, leastKcal, tdee} from "./formulas.js";
-import {weightTrend} from "./stats.js";
+import {kcalFloor, lastWeight, leastKcal, tdee, who} from "./formulas.js";
+import {streaks, weekRun, weightTrend} from "./stats.js";
+import {usesFood, usesTrain} from "./feat.js";
+import {whyNoCut} from "../data/goals.js";
 import {smoothWeightsIn} from "./figures.js";
 import {intakeDays} from "./energy.js";
 import {addDays} from "./schedule.js";
@@ -106,4 +108,31 @@ function roadOptions(f){
     if(l.id==="eat")return {id:l.id,say:t("Eat to the target you have"),give:give};
     return {id:l.id,by:l.by,to:l.to,say:t(l.by<0?"{n} kcal less a day":"{n} kcal more a day").replace("{n}",Math.abs(l.by)),give:give};});}
 
-export {goalTrend, monthOf, roadOptions, when, aboutWeight, forecast, roadDue, roadStart};
+/* ---- the ring round the person on Profile (5.08) ----
+   One measure, the one their goal is about, and always named in the line under it:
+     goal      a goal weight: from where they set it to there, by the weight today
+     there     that weight reached
+     away      the scale is the wrong side of where they started: an empty ring, how far, no date
+     setgoal   the goal is about the scale and no weight is set: the ring waits, the line offers it
+     weeks     every other goal (muscle at the same weight, strength, health), and anybody not to be
+               weighed against a target (pregnancy, after birth, under 18 …): the weeks kept, towards
+               the next star
+     days      food only: the days in a row protein was reached, the same way
+   A date is given only when the scale's own pace gives one (forecast.js), never from a plan alone.
+   Pure: ringOf takes it all; goalRing hands it this profile's. */
+var WEEKS=[2,4,8,12,26,52,104,156,208,260],DAYS=[3,7,14,30,60,100,200,365];
+function towards(n,list){for(var i=0;i<list.length;i++)if(n<list[i])return list[i];return Math.ceil((n+1)/100)*100;}
+/* o: {f: forecast(), w: the last weigh-in, about: the goal is the scale's, quiet: not to be weighed against a target, weeks, days, train} */
+function ringOf(o){
+  var f=o.f||{},x=f.o||{},n=f.now,w=o.w>0?o.w:x.w;
+  if(!o.quiet&&f.kind==="reached")return {k:"there",pct:1,goal:x.goalW};
+  if(!o.quiet&&/^(road|against)$/.test(f.kind)&&x.goalW>0&&x.w>0){
+    var w0=x.w0>0?x.w0:w,span=w0-x.goalW,done=w0-w,left=Math.abs(w-x.goalW);
+    if(Math.abs(span)>.05&&done/span<-.02&&Math.abs(done)>=.3)return {k:"away",pct:0,by:Math.abs(done),up:w>w0,left:left};
+    return {k:"goal",pct:Math.abs(span)>.05?Math.max(0,Math.min(1,done/span)):0,done:Math.abs(done),down:span>0,left:left,
+      date:n&&!n.away&&!n.flat&&n.level==null&&n.days!=null&&f.date?f.date(n.days):null};}
+  if(!o.quiet&&o.about&&f.kind==="nogoal")return {k:"setgoal",pct:0};
+  if(!o.train){var d=towards(o.days||0,DAYS);return {k:"days",pct:(o.days||0)/d,n:o.days||0,next:d};}
+  var w=towards(o.weeks||0,WEEKS);return {k:"weeks",pct:(o.weeks||0)/w,n:o.weeks||0,next:w};}
+function goalRing(){return ringOf({w:lastWeight(),f:usesFood()||usesTrain()?forecast():null,about:aboutWeight(),quiet:!!whyNoCut(who()),weeks:weekRun().weeks,days:streaks().protein,train:usesTrain()});}
+export {goalRing, ringOf, goalTrend, monthOf, roadOptions, when, aboutWeight, forecast, roadDue, roadStart};

@@ -83,7 +83,7 @@ function aRecord(a,q,it){
     var hv=all.slice().sort(function(x,y){return num(y.w)-num(x.w)||num(y.r)-num(x.r);})[0];
     if(num(hv.w)>b.w)n(a,fill(t("Heaviest set: {s}."),{s:setText(name,hv)}));
     if(b.e)n(a,t("The one-rep max is worked out from the set (Epley), not lifted."));}
-  return act(a,t("Open Progress"),{"data-tab":"progress"});}
+  return act(a,t("Open Strength"),{"data-ptab":"strength"});}
 function aTechnique(a,q,it){
   var name=rdEx(it)||(S.active&&S.active.entries[S.active.idx||0]||{}).name||"";
   if(!name){p(a,t("Which exercise? Say its name, like “how do I do a squat”."));return a;}
@@ -122,7 +122,7 @@ function aVolume(a,q,it){
   var span=t(ws.last?"last week":"this week");
   p(a,n2?fill(t(k===1?"{n} working sets of {m} {w}, in 1 session.":"{n} working sets of {m} {w}, in {k} sessions."),{n:n2,m:tm(mus),w:span,k:k})
     :fill(t("No working sets of {m} logged {w}."),{m:tm(mus),w:span}));
-  return act(a,t("Open Progress"),{"data-tab":"progress"});}
+  return act(a,t("Open Strength"),{"data-ptab":"strength"});}
 /* Tired most of the time: what the log says about sleep and food this week, and the
    referral when it does not lift (js/knowledge/scope.js, refer_undiagnosed). */
 function aTired(a){
@@ -278,7 +278,7 @@ function aAway(a,q,it){
   return a;}
 /* Outside what the coach does: said plainly, with what it can do instead. */
 var OUTLINE={who:"I'm the app's coach: I answer from your own log and plan and the textbooks in the app, on this phone.",
-  remind:"The app doesn't set reminders. Your weigh-ins are under Progress.",joke:"That's outside what I do.",news:"That's outside what I do."};
+  remind:"The app doesn't set reminders. Your weigh-ins are in Profile, under Body.",joke:"That's outside what I do.",news:"That's outside what I do."};
 function aOut(a,q,it){
   var R=rd(it);p(a,t(OUTLINE[R.mode]||"That's outside what I do."));
   return act(a,t("What can I ask?"),{"data-chatq":"help","data-chatl":uiLang()});}

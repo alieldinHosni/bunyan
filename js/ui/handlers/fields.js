@@ -14,7 +14,7 @@ import {loadFoods, recalcItem, roundUnit, UNIT_STEP, unitGrams} from "../../engi
 import {parsePlan} from "../../engine/planparse.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {dayOf, editSplit, S, saveDB} from "../../state.js";
-import {toKg} from "../../units.js";
+import {toDisp, toKg} from "../../units.js";
 import {fmtN, num} from "../../util.js";
 import {ftIn, hInches, liftsFilter, likesFilter} from "../views/assess.js";
 import {fold} from "../../coach/intent.js";
@@ -329,6 +329,11 @@ function onChange(ev){
     if(go)go.textContent=t(ev.target.checked?"Save and add to":"Add to")+" "
       +mealName((V.sd&&V.sd.meal)||mealNow());
     return;}
+  /* All weigh-ins: a figure changed where it stands. One no body has is put back as it was. */
+  if(ev.target.dataset&&ev.target.dataset.wat){var we=S.body.filter(function(b){return b.date===ev.target.dataset.wat;})[0],wv=toKg(ev.target.value);
+    if(!we)return;if(!(wv>=30&&wv<=300)){ev.target.value=toDisp(we.weight);toast(t("That does not look like a body weight. Check it and save again."));return;}
+    if(Math.abs(wv-we.weight)<.01)return;var ww=we.weight;we.weight=wv;saveDB();render();
+    toast(t("Weight saved."),function(){we.weight=ww;saveDB();render();});return;}
   if(ev.target.dataset&&ev.target.dataset.remat){remindAt(+ev.target.dataset.remat,ev.target.value);return;}
   var pi=ev.target.dataset?ev.target.dataset.prei:undefined;
   if(pi!==undefined&&S.active){W.planRow(+pi,ev.target.dataset.pk,ev.target.value,ev.target);return;}

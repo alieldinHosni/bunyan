@@ -3,10 +3,11 @@
    dashboard, node 13:12, and one meal's detail, node 13:118), My Foods (the meals you
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
+import {coachPart, urgentPart} from "./pcheck.js";
 import {drinksOut, offerTo} from "../../engine/conditions.js";
 import {shown as shownOf} from "../more.js";
 import {featOn, usesTrain} from "../../engine/feat.js";
-import {bodyTiles, houseCard, topAvatar} from "./home.js";
+import {bodyTiles, houseCard, topBell, setupCard} from "./home.js";
 import {dish, fi, goBtn, macros, pastOf, plateSvg, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
 import {simple} from "../../engine/feat.js";
@@ -14,13 +15,13 @@ import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, frequentFoods, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {learnedDiffers, learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {headNow, headOn, todayPlan} from "../../engine/head.js";
-import {foodById, FOODDB, sumNutrition, foodName, UNIT_STEP} from "../../engine/nutrition.js";
+import {foodById, sumNutrition, foodName, UNIT_STEP} from "../../engine/nutrition.js";
 import {foodPhoto, foodPic} from "../../data/foodicons.js";
 import {dayRec, S} from "../../state.js";
 import {dfmt, esc, fmtN, num, r1, today} from "../../util.js";
-import {curDate, GRIPSVG, mealNow, progressBar, reorderBtn, seg, V} from "../view.js";
+import {curDate, GRIPSVG, mealNow, reorderBtn, seg, V} from "../view.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
-import {hasPlan, isWeek, planOf, wdOf, dayMeals, importName, mealName, mealSlots, mealStyle, eatenAt, leftFor, nextMeal, planChanged, planFor, slotOf} from "../../engine/meals.js";
+import {hasPlan, isWeek, planOf, wdOf, dayMeals, importName, mealName, mealSlots, eatenAt, leftFor, nextMeal, planChanged, planFor, slotOf} from "../../engine/meals.js";
 import {dayBar} from "../datebar.js";
 import {backArrow} from "../nav.js";
 import {art} from "../art.js";
@@ -177,12 +178,12 @@ function foodSub(){
 var RINGSIG={"kcal-up":"Too much to lose fat","kcal-down":"Too little to build muscle","kcal-steep":"Too steep a deficit",
   "kcal-off":"Far from your maintenance","deficit-volume":"Eat a little more for this much training","phase":"Goal and program disagree",
   "surplus-low":"Surplus, but too little training"};
+function ringOne(){return headNow().queue.filter(function(x){return RINGSIG[x.id]&&x.pri>=60&&x.source==="plancheck"&&x.src&&x.src.fix;})[0]||null;}
+function ringId(){var s=simple()?null:ringOne();return s&&s.id;}
 function ringSig(){
   /* Simple mode: the day's numbers, no advice on them. */
   if(simple())return "";
-  var h=headNow(),all=(h.lead?[h.lead]:[]).concat(h.queue);
-  var s=all.filter(function(x){return RINGSIG[x.id]&&x.pri>=60&&x.source==="plancheck"&&x.src&&x.src.fix;})[0];
-  if(!s)return "";
+  var s=ringOne();if(!s)return "";
   return '<p class="fring-sig" data-k="ring:'+esc(s.id)+'"><span class="fring-sig-t">'+esc(t(RINGSIG[s.id]))+'</span>'
    +'<button class="fring-sig-b" data-pcfix="'+esc(s.id)+'">'+numsIn(s.src.fix.label)+'</button></p>';}
 /* A meal went over: a card under the day, with the others that come and go there (5.00; owner: "this could be in the
@@ -202,8 +203,9 @@ function numsIn(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){re
 function vFoodToday(dsel){
   var g=S.goals,e=eatenToday(dsel),r=dayRec(dsel),plain=simple(),now=dsel===today();
   var over=e.kcal>g.kcal,left=fmtN(Math.abs(Math.round(g.kcal-e.kcal))),word=t(over?"kcal over":"kcal left");
-  var h='<div class="fs fs-home">'+dayBar({date:dsel,open:V.fcal,monthOffset:V.cal,lead:topAvatar(),
+  var h='<div class="fs fs-home">'+dayBar({date:dsel,open:V.fcal,monthOffset:V.cal,lead:topBell(),
     end:'<button class="icobtn fs-planb" data-fplan="plan" aria-label="'+esc(t("Meal plan"))+'">'+fi("plan")+'</button>'});
+  if(now)h+=urgentPart("food");
   h+='<button class="fs-plate" data-k="plate" data-openday="'+dsel+'" aria-label="'+esc(left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+". "+t("Day details"))+'">'
    +dish(e,{ring:g.kcal?e.kcal/g.kcal:0})
    +'<span class="fs-left'+(left.length>4?' long':'')+(g.kcal&&pastOf(e.kcal/g.kcal)?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'">'+left+'</b><small>'+esc(word)+'</small></span></button>'
@@ -229,6 +231,10 @@ function vFoodToday(dsel){
   /* What is only sometimes there comes after the day itself: what is behind for the hour,
      and for a person using Food alone, weight, steps and the day's reminder. */
   if(now&&!plain)h+=refitCard(e)+bodyNeeds(e);
+  /* What the coach asks about food, all but what the ring above already says with its fix. */
+  if(now)h+=coachPart("food",ringId()?[ringId()]:[]);
+  /* Food only, not set up yet: the way to it (Training has it on its card). */
+  if(!usesTrain()&&now&&!S.onboarded)h+=setupCard();
   if(!usesTrain()&&now)h+=bodyTiles();
   if(!usesTrain()&&now&&!plain)h+=houseCard(todayPlan().house);
   return h;}

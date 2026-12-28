@@ -5,28 +5,28 @@
    Every row opens a sheet (js/ui/settings.js) and says what is set there now, so the
    page reads as a summary before anything is opened. */
 import {cloudOn, me, signedIn} from "../../engine/cloud.js";
-import {t, tl, tu} from "../../i18n/dict.js";
+import {t, tu} from "../../i18n/dict.js";
 import {goalOf} from "../../data/goals.js";
 import {lastWeight} from "../../engine/formulas.js";
-import {curProfile, isOwner, PROFILES, S, split} from "../../state.js";
+import {curProfile, PROFILES, S, split} from "../../state.js";
 import {friends} from "../../engine/share.js";
 import {fmtW, wUnit} from "../../units.js";
-import {esc, fmtN, today} from "../../util.js";
-import {remindSet, setupCard, weeksCard} from "../youpage.js";
+import {esc, fmtN, num} from "../../util.js";
+import {remindSet, setupCard} from "../youpage.js";
 import {seg, V} from "../view.js";
-import {weekRun} from "../../engine/stats.js";
+import {milestones, nutrition, plannedDays, rateOf, streaks, strengthIndex, weekRun} from "../../engine/stats.js";
+import {paceSays} from "../road.js";
+import {forecast, goalRing} from "../../engine/forecast.js";
+import {doorOf, range, vDoor, vHistory} from "./progress.js";
 import {wdName, weekOrder, weekStart} from "../../engine/schedule.js";
 import {versionName} from "../../version.js";
 import {themeName, themeOf} from "../theme.js";
-import {planName} from "../../i18n/exnames.js";
-import {glyph, goalArt} from "../glyphs.js";
+import {glyph} from "../glyphs.js";
 import {state as smartState} from "../smartcoach.js";
 import {avatar, backupState, learnState, memCount} from "../settings.js";
-import {art} from "../art.js";
 import {backArrow} from "../nav.js";
 import {simple} from "../../engine/feat.js";
 import {featOn, useOf, usesFood, usesTrain} from "../../engine/feat.js";
-import {streaks} from "../../engine/stats.js";
 
 /* One row: its glyph in a tile, its name, what is set there now, and a chevron. */
 function smartLabel(){var st=smartState().st,on=S.prefs.smart&&S.prefs.smart.on;
@@ -69,67 +69,63 @@ var TM=null;
 function teamLib(then){if(TM){if(then)then(TM);return;}import("../team.js").then(function(m){TM=m;m.register();if(then)then(m);});}
 function teamLine(){var l=S.helpers||[],h=l[0];if(!h)return t("Send your progress on WhatsApp, for free");
   return t("Shared with {x}").replace("{x}",l.map(function(x){return x.to;}).join(", "));}
+/* ---- Profile --------------------------------------------------------------------------
+   5.08, owner, 28 Dec: Progress and Profile in one, in the dock. Built as Food's page is: one picture at the centre (the
+   person, their goal the ring round them: engine/goalring.js), three figures since they began, and round doors, one page
+   each (views/progress.js). Training and Food say today and this week; this page the long run, so nothing is said twice.
+   Then what is theirs alone: the assessment, their details, the awards, who they share with. Settings behind the gear. */
+function kgs(w){return fmtW(w);}
+function ringLine(r){
+  var b=function(x){return '<b>'+esc(x)+'</b>';},f=function(s,o){return esc(t(s)).replace(/\{(\w)\}/g,function(m,k){return o[k]!=null?o[k]:m;});};
+  if(r.k==="there")return f("You reached {w}",{w:b(kgs(r.goal))});
+  if(r.k==="away")return f(r.up?"{w} above where you started":"{w} below where you started",{w:b(kgs(r.by))});
+  if(r.k==="setgoal")return b(t("Set a goal weight"));
+  if(r.k==="goal"){var l=[];if(r.done>=.1)l.push(f(r.down?"{w} down":"{w} up",{w:b(kgs(r.done))}));l.push(f("{w} to go",{w:b(kgs(r.left))}));
+    if(r.says)l.push(esc(r.says));return l.join(" · ");}
+  if(r.k==="days")return r.n?f(r.n===1?"{n} day of protein in a row, {m} is next":"{n} days of protein in a row, {m} is next",{n:b(fmtN(r.n)),m:b(fmtN(r.next))}):f("Reach your protein {m} days in a row",{m:b(fmtN(r.next))});
+  return r.n?f(r.n===1?"{n} week kept, {m} is next":"{n} weeks kept, {m} is next",{n:b(fmtN(r.n)),m:b(fmtN(r.next))}):f("Keep your plan {m} weeks in a row",{m:b(fmtN(r.next))});}
+function doors(){
+  var l=[],si=usesTrain()?strengthIndex(range()):null,kg=lastWeight()||num((S.profile||{}).weight),nu=usesFood()?nutrition(range()):null;
+  if(usesTrain())l.push(["strength","dumbbell",t("Strength"),si&&si.pct!=null?(si.pct>0?"+":si.pct<0?"\u2212":"\u00b1")+Math.abs(Math.round(si.pct))+"%":t("Your lifts"),si&&si.pct>=.5]);
+  l.push(["body","scale",t("Body"),kg?fmtW(kg):t("Weight, photos")]);
+  if(usesFood())l.push(["eating","bowl",t("Eating"),nu&&nu.count?fmtN(nu.avg.kcal)+tu(" kcal"):t("Your average")]);
+  return '<div class="pv-doors n'+l.length+'">'+l.map(function(d){
+    return '<button class="pv-door-b" data-ptab="'+d[0]+'"><span class="pv-door-c" aria-hidden="true">'+glyph(d[1])+'</span><b>'+esc(d[2])+'</b><small'+(d[4]?' class="ok"':'')+'><bdi>'+esc(d[3])+'</bdi></small></button>';}).join("")+'</div>';}
 function vProfile(){
   if(V.team){if(TM)return TM.page();return '<div class="fs tm" data-k="tmwait"><div class="dhead">'+backArrow()+'</div></div>';}
   if(V.pset)return vSettings();
-  var p=S.profile,pf=curProfile();
+  if(V.phist)return vHistory();
+  if(doorOf())return vDoor();
+  var p=S.profile,pf=curProfile(),tr=usesTrain();
   /* The name every profile starts with is a word, not a name: said in the language on
      screen, and the card offers to set a real one. */
   var unnamed=!pf.name||pf.name==="Me",name=unnamed?t("Me"):pf.name,kg=lastWeight()||p.weight;
-
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Profile"))+'</h1>'
-   +(usesTrain()?'<button class="icobtn dhead-a" data-share="1" aria-label="'+esc(t("Share my progress"))+'">'+glyph("share")+'</button>':'')
-   +'<button class="icobtn dhead-a" data-pset="1" aria-label="'+esc(t("Settings"))+'">'+glyph("gear")+'</button></div>';
-
-  /* Who: the picture in its orbit (tap it for the photo or the initial), the name, the
-     goal and the program, and what of the body has been entered: one door to You, where
-     all of it is set (owner, 9 Nov: the card and a You row both opened it). Then three
-     plain figures, over contour lines drawn still behind it all. Only what has been
-     entered is said: these fields default to null. */
-  var you=[];
-  if(p.age)you.push(p.age+" "+t("yrs"));
-  if(p.height)you.push(p.height+" "+t("cm"));
-  var wr=weekRun();
-  /* Each subject on its own panel, as Progress's (owner, 26 Dec). */
-  h+='<div class="pnls prof"><section class="pnl pid">'+art("topo",{still:true,cls:"pid-bg"})
-   +'<div class="pid-hero">'
-   +'<button class="pid-av" data-sheet="set_avatar" aria-label="'+esc(t("Profile picture")+": "+t(S.profile.photo?"your photo. Change it":"your initial. Add a photo"))+'">'
-   +art("orbit",{cls:"pid-orbit"})
-   +'<span class="pmono xl">'+avatar(name)+'</span>'
-   +'<span class="pid-cam" aria-hidden="true">'+glyph("camera")+'</span></button>'
-   /* The name is its own tap, set or not (owner, 21 Dec: "I thought if I clicked on my name
-      again I'll be able to change it"). */
-   +(unnamed?'<button class="pid-name" data-renameprofile="1">'+esc(t("Add your name"))+'</button>'
-     :'<button class="pid-name named" data-renameprofile="1" aria-label="'+esc(t("Change your name")+": "+name)+'"><span class="pid-n">'+esc(name)+'</span><span class="pid-pen" aria-hidden="true">'+glyph("pen")+'</span></button>')
-   +'<button class="pid-top" data-sheet="set_you">'
-   +'<span class="pid-t">'
-   +'<span class="pid-s pid-g">'+(p.goal?'<span class="pid-gi" aria-hidden="true">'+goalArt(p.goal)+'</span>':'')+esc([t(goalOf(p.goal).label),usesTrain()?planName(split().name):""].filter(Boolean).join(" · "))+'</span>'
-   +'<span class="pid-s">'+esc(you.length?you.join(" · "):t("Add your age, height and weight"))+'</span></span>'
-   +'<span class="pid-edit">'+esc(t("Your details"))+'<span class="ico ico-chev" aria-hidden="true"></span></span></button></div>'
-   /* Weeks kept, as Progress counts them (a day-by-day streak is nearly always 0 on a
-      plan that trains three days a week). The two counts run up as the page opens. */
-   +'<div class="pid-stats">'
-   +(usesTrain()?'<div><b data-count-to="'+S.sessions.length+'">'+fmtN(S.sessions.length)+'</b><span>'+t("Workouts")+'</span></div>'
-   +'<div><b data-count-to="'+wr.weeks+'">'+wr.weeks+'</b><span>'+t("Weeks kept")+'</span></div>'
-   /* Food only: the days logged, and the days in a row protein was reached (3.92). */
-   :'<div><b data-count-to="'+foodDays()+'">'+fmtN(foodDays())+'</b><span>'+t("Days logged")+'</span></div>'
-   +'<div><b data-count-to="'+streaks().protein+'">'+streaks().protein+'</b><span>'+t("Protein streak")+'</span></div>')
-   +'<div><b>'+(kg?esc(fmtW(kg)):"—")+'</b><span>'+t("Weight")+'</span></div>'
-   +'</div></section>';
-
-  /* What is still missing, one thing at a time; then twelve weeks of training; then the
-     ways into what is kept (3.75; owner, 22 Dec). Settings have their own page, the gear. */
-  var yr=today().slice(0,4),ym=0;S.sessions.forEach(function(s){if(s.date.slice(0,4)===yr)ym+=(+s.activeMs||0)/6e4;});ym=Math.round(ym);
-  var tr=usesTrain();
-  h+=setupCard()+(tr?weeksCard():'');
-  h+='<section class="pnl sg"><div class="sg-list">'
-    +(tr?prow('data-phist="1"',"clock",t("Workout history"),fmtN(S.sessions.length)+" "+t(S.sessions.length===1?"workout":"workouts")):'')
-    +(featOn("progress")?prow('data-go="progress"',"bars",t("Statistics"),!tr?t("Calories, protein and your weight"):t("This year: {h} h {m} min").replace("{h}",Math.floor(ym/60)).replace("{m}",ym%60)):'')
-    +prow('data-sheet="measure"',"person",t("Body measurements"),t("Waist, chest, arms and more"))
-    +prow('data-team="mine"',"people",t((S.helpers||[]).length?"My coach":"Share with a coach"),teamLine())
-    +prow('data-team="people"',"eye",t("People I help"),(S.people||[]).length?(S.people||[]).map(function(x){return x.name||t("Someone");}).slice(0,4).join(", "):t("Follow someone and adjust their plan"))
-    +(tr&&Object.keys(friends()).length?prow('data-coach="1"',"eye",t("Friends I follow"),Object.keys(friends()).length+" "+t("shared with you")):"")
-    +'</div></section></div>';
+  var h='<div class="phead mid" data-k="phead-profile"><button class="phead-ic" '+(tr?'data-share="1"':'data-team="mine"')+' aria-label="'+esc(t(tr?"Share my progress":"Share with a coach"))+'">'+glyph("share")+'</button>'
+   +'<h1 class="phead-t">'+esc(t("Profile"))+'</h1><span class="phead-acts"><button class="phead-ic" data-pset="1" aria-label="'+esc(t("Settings"))+'">'+glyph("gear")+'</button></span></div>';
+  /* The person, the ring, the name, and the one line that says what the ring is. */
+  var r=goalRing(),C=2*Math.PI*100;
+  h+='<section class="pv"><button class="pv-ring" data-sheet="set_avatar" aria-label="'+esc(t("Profile picture")+": "+t(p.photo?"your photo. Change it":"your initial. Add a photo"))+'">'
+   +'<svg viewBox="0 0 216 216" aria-hidden="true" focusable="false"><circle cx="108" cy="108" r="100"/>'+(r.pct>.005?'<circle class="v" cx="108" cy="108" r="100" stroke-dasharray="'+(C*r.pct).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+'</svg>'
+   +'<span class="pv-pic pmono">'+avatar(name,"",true)+'</span>'+(p.photo?'':'<span class="pv-cam" aria-hidden="true">'+glyph("camera")+'</span>')+'</button>'
+   +'<button class="pv-name" data-renameprofile="1" aria-label="'+esc(unnamed?t("Add your name"):t("Change your name")+": "+name)+'">'+esc(unnamed?t("Add your name"):name)+'</button>';
+  /* When, in the same words as Body and the coach's road. */
+  if(r.date&&!simple())r.says=paceSays(forecast(),1);
+  h+=/^(goal|away|there|setgoal)$/.test(r.k)?'<button class="pv-line" '+(r.k==="setgoal"?'data-sheet="wgoal"':'data-ptab="body"')+'>'+ringLine(r)+'</button>':'<p class="pv-line">'+ringLine(r)+'</p>';
+  /* Since they began. */
+  var AW='data-ptab="awards"',ms=milestones({lose:-1,gain:1}[rateOf(p.goal)[0]]||0).earned.length,wk=weekRun().weeks,fig=function(n,l,to){var x='<b class="num" data-count-to="'+n+'">'+fmtN(n)+'</b><span>'+esc(l)+'</span>';return to?'<button '+to+'>'+x+'</button>':'<div>'+x+'</div>';};
+  h+='<div class="pv-figs">'+(tr?fig(S.sessions.length,t(S.sessions.length===1?"Workout":"Workouts"),'data-phist="1"')+fig(wk,t(wk===1?"Week kept":"Weeks kept"),AW):fig(foodDays(),t("Days logged"))+fig(streaks().protein,t("Protein streak")))+fig(ms,t(ms===1?"Star":"Stars"),AW)+'</div>'
+   +doors()+'</section>';
+  /* What is still missing, one thing at a time, only until it is there. */
+  var you=[];if(p.age)you.push(p.age+" "+t("yrs"));if(p.height)you.push(p.height+" "+t("cm"));if(kg)you.push(fmtW(kg));
+  var mine=(S.helpers||[]).length,ppl=S.people||[],fr=tr?Object.keys(friends()).length:0;
+  h+='<div class="pnls prof"><section class="pnl sg"><div class="sg-list">'
+   +prow('data-setup="1"',"clipboard",t("My assessment"),S.onboarded?[t(goalOf(p.goal).label),tr&&split()?t("{n} days a week").replace("{n}",plannedDays()):""].filter(Boolean).join(" · "):t("Your goal, body, week and food"))
+   +prow('data-sheet="set_you"',"person",t("Your details"),you.length?you.join(" · "):t("Add your age, height and weight"))
+   +(prow('data-ptab="awards"',"medal",t("Awards and months"),ms?t(ms===1?"1 star so far":"{n} stars so far").replace("{n}",ms):t("Your first star is close")))
+   +prow('data-team="mine"',"people",t(mine?"My coach":"Share with a coach"),teamLine())
+   +prow('data-team="people"',"eye",t("People I help"),ppl.length?ppl.map(function(x){return x.name||t("Someone");}).slice(0,4).join(", "):t("Follow someone and adjust their plan"))
+   +(fr?prow('data-coach="1"',"eye",t("Friends I follow"),fr+" "+t("shared with you")):"")
+   +'</div></section>'+setupCard()+'</div>';
   return h;}
 
 /* ---- Settings ------------------------------------------------------------------------
@@ -142,13 +138,13 @@ function prowc(gl,name,sub,ctl){
    +(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>'+ctl+'</div>';}
 function vSettings(){
   var tr=usesTrain(),fo=usesFood(),g=S.goals,pref=S.prefs,plain=simple(),bk=backupState(),pf=curProfile(),dark=S.theme!=="light";
-  var h='<div class="dhead">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Settings"))+'</h1></div><div class="pnls prof">';
+  var h='<div class="phead mid" data-k="phead-settings">'+(backArrow()||'<span></span>')+'<h1 class="phead-t">'+esc(t("Settings"))+'</h1><span class="phead-acts"></span></div><div class="pnls prof">';
   h+=group(t(tr&&fo?"Training and food":tr?"Training":"Food"),
      prow('data-sheet="set_use"',"sliders",t("What I use Bunyan for"),t({both:"Training and food",train:"Training only",food:"Food only"}[useOf()])+(plain?" · "+t("Simple mode"):""))
     +(tr?prow('data-sheet="set_training"',"clock",t("Workout settings"),t("Rest timer, warm-up, effort"))
       +prow('data-sheet="gear"',"dumbbell",t("My equipment"),S.gear&&S.gear.length?((S.kit?!S.kit.length:S.gear.join()==="Bodyweight")?t("Body weight only"):(S.kit||S.gear).length+" "+t("selected")):t("Full gym")):'')
     +(fo?prow('data-sheet="set_food"',"bowl",t("Food"),fmtN(g.kcal)+tu(" kcal")+" · "+t((pref.meals||4)===1?"1 meal":"{n} meals").replace("{n}",pref.meals||4),"",macroRing(g)):'')
-    +(tr?prow('data-sheet="set_remind"',"bell",t("Workout reminders"),remindSet()||t("Not set yet")):''));
+    +(tr?prow('data-sheet="set_remind"',"calendar",t("Workout reminders"),remindSet()||t("Not set yet")):''));
   h+=group(t("App"),
      prowc("letter",t("Language"),"",seg({items:[["en","English"],["ar","العربية"]],value:pref.lang==="ar"?"ar":"en",attr:"setlang",label:t("Language"),key:"rowlang",soft:true}))
     +'<button class="srow" data-lookmode="'+(dark?"light":"dark")+'" role="switch" aria-checked="'+dark+'"><span class="gtile">'+glyph("moon")+'</span><span class="srow-t"><span class="srow-n">'+esc(t("Dark mode"))+'</span></span>'

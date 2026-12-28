@@ -1,3 +1,16 @@
+# BUNYAN 5.08 — three tabs, the coach's bell, Profile with the progress in it — 28 December 2026
+
+The rest of the owner's restructure, published in one piece. The rule behind it: **Training and Food show today and this week, Profile shows the long run, and each thing is said once.**
+- **The dock is three tabs**, Training, Food and Profile, in one piece, with the chat a button of its own beside it. The open tab is a soft shape with its icon filled; the person's photo is Profile's icon. Held, the shape lifts and follows the finger; let go, it opens that tab.
+- **The coach is a bell** at the top of Training and Food (its number is what waits for an answer): Now, then Earlier, what was changed and what came of it. The Coach tab, its week strip and its question box are gone.
+- **What the coach asks about food is under Add food; about training, under Training's round buttons** (`pcheck.js` coachPart, three at most, the rest behind the bell). What is about health stays at the top of its page (`head.js` urgent). Training's card itself asks nothing any more; a missed workout that fits today is offered on it by name.
+- **Profile**: the person in the ring of their goal, three figures, and a door each to Strength, Body and Eating, with awards and months. The Progress tab is gone; this week's sets are on My program, past workouts and cardio in History, weigh-ins behind one row on Body. A goal weight the food target does not lead to still shows how far it is, with no date.
+- **Simple mode is one switch**: no coach, bell, chat or anything worked out by the app; the three tabs stay. Its own two sub-switches are gone, and an old choice in them is let go.
+- The guide, the common questions, the coach's answers and its commands say the new places, in both languages.
+- **Three functions were called without being brought in**, two of them already published: a kind of food left out broke the page that lists it, and one choice in the chat did nothing. Fixed, and `tests/architecture.mjs` now fails on any such call.
+- A second model's review, each point checked in the code: the bell stays while a workout is put away; every health warning is on its page, not only the first; a slow tap on the open tab is a tap, not a hold; a card with nothing to say no longer takes a place; the guide in Simple mode does not speak of a bell.
+- Checked in light, dark and Arabic, food only, training only, Simple mode and a new person, on a computer; not yet held on a real iPhone or Samsung.
+
 # BUNYAN 5.07 — Settings put in order — 28 December 2026
 
 First part of the owner's restructure (three tabs, the coach's bell, Profile with Progress in it: agreed 28 Dec, the pictures are in the conversation). Owner: "authority to add whatever makes sense … remove whatever you think has no use, and make it as organized as you did."

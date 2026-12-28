@@ -1,5 +1,6 @@
 /* Bunyan — nutrition
    Food database, natural-language parsing and macro maths. */
+import {t} from "../i18n/dict.js";
 import {S, saveDB} from "../state.js";
 import {num, today, uid} from "../util.js";
 import {habits} from "./habits.js";

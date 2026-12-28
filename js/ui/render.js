@@ -11,7 +11,7 @@ import {vAssess} from "./views/assess.js";
 import {headFresh} from "../engine/head.js";
 import {adviceCount} from "./views/pcheck.js";
 import {vProfile} from "./views/profile.js";
-import {vProgress} from "./views/progress.js";
+import {doorOf} from "./views/progress.js";
 import {vSheet} from "./sheets.js";
 import {S, saveDB, storeWarning} from "../state.js";
 import {vTrain} from "./views/train.js";
@@ -166,7 +166,7 @@ function groundOf(){
   if(V.tab==="train")return V.train==="day"||V.train==="preview"?"workout":V.train==="days"?"home":"training";
   /* The Coach page stands on Coach's own ground. */
   if(V.tab==="coach")return "coach";
-  return V.tab;}
+  return V.tab==="profile"&&!V.pset&&!V.team?"progress":V.tab;}
 /* Two pages with one picture between them: where it is on each (transit.js zoomFrom). */
 var lastPlace=null;
 function zoomPair(a,b){
@@ -233,6 +233,8 @@ function render(){
   /* Home is gone (Training opens the app) and the plan check lives in Coach AI; an old
      route to either lands on its new place. */
   if(V.tab==="home"||!V.tab)V.tab=homeTab();
+  /* Progress is inside Profile (5.08): an old route to it, a saved chat message's button too, lands there. */
+  if(V.tab==="progress"){V.tab="profile";V.pset=false;V.team=null;}
   /* A tab that is off, Training or Food (3.92), Coach or Progress (Simple mode): a route to it
      lands on the tab the app opens on (js/engine/feat.js). */
   if(!tabOn(V.tab)&&!(V.pcheck&&featOn("coach"))){V.tab=homeTab();V.train=V.train==="hub"&&S.active?"hub":"days";V.fplan=V.meal=V.smeal=V.pslot=null;V.pimport=false;}
@@ -251,7 +253,7 @@ function render(){
      builders under train/, Food's plan page and its meal screens under food/. */
   var view=V.assess?"assess":V.tab+"/"+(V.tab==="train"?(S.active?"session":S.run?"run":V.train)
     :V.tab==="food"?(V.smeal?"smeal":V.pslot?(V.pitem&&V.pitem.every?"pslotfood":"pslot"):V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":V.meal?(V.pitem&&V.pitem.id===V.meal?"planned":"meal"):"")
-    :V.tab==="coach"?"hub":"");
+    :V.tab==="coach"?"hub":V.tab==="profile"?(V.team?"team":V.pset?"settings":V.phist?"history":doorOf()||""):"");
   /* A back swipe let go of: the page itself is back in place, and this render only goes over it
      (js/ui/edgeback.js). It has not moved, and nothing on it arrives. */
   if(V.reorder==="ms"&&view!=="food/plan")V.reorder=null;   /* editing the list ends with leaving it */
@@ -273,8 +275,7 @@ function render(){
     try{selS=was.selectionStart;selE=was.selectionEnd;}catch(e){selS=null;}
   }
   /* The head (js/engine/head.js) asked afresh once a screen; how many things the coach
-     has noticed, counted once from it: the dock's dot on Coach shows it. */
-  /* The dot on the Coach tab: worked out only when there is a Coach tab. */
+     has noticed, counted once from it: the bell shows it. Worked out only when there is a coach. */
   headFresh();V.advice=featOn("coach")?adviceCount():0;
   var h="";
   if(V.assess)h=vAssess();
@@ -282,7 +283,6 @@ function render(){
   else if(V.tab==="train"&&S.run&&!S.active)h=vRun();
   else if(V.tab==="train")h=vTrain();
   else if(V.tab==="coach")h=vCoach();
-  else if(V.tab==="progress")h=vProgress();
   else if(V.tab==="food")h=vFood();
   else h=vProfile();
   if(!PERSIST)h='<div class="card" style="border-color:var(--accent)"><p class="tiny" style="margin:0">'
@@ -351,7 +351,7 @@ function render(){
   /* The workout itself is flat: no ground, no drawing behind it (workout-spec.md). */
   document.body.classList.toggle("wkflat",focus&&!!(S.active||S.run)&&!V.assess);
   /* The dock is built once and only its state changes after that — see dock.js. */
-  syncDock(document.getElementById("nav"),V.tab,V.advice);
+  syncDock(document.getElementById("nav"),V.tab);
   /* The place's picture on the ground (js/ui/bgart.js); the assessment is Coach's. */
   syncBgArt(groundOf());
   ensureRunWatch();paintCardMap();
@@ -361,7 +361,7 @@ function render(){
   syncWbar();
   /* A new screen opens with the dock in view (see dock.js). */
   checkDock([V.tab,V.tab==="train"?(S.active?"session":V.train):"",V.previewId,V.dayId,V.meal,V.smeal,V.pslot,
-    V.pimport,V.phist,V.chat].join("|"));
+    V.pimport,V.phist,V.tab==="profile"?V.ptab+"/"+!!V.pset+"/"+!!V.team:"",V.chat].join("|"));
 
   /* The sheet animates in when it opens and never again. Replaying sheetIn on every
      render is what made tapping the favourite star look like the sheet was being

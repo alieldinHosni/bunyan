@@ -15,7 +15,7 @@ import {weeklyVolume} from "../coach/volume.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {swapAdvice} from "./recovery.js";
 import {dayNo} from "../coach/util.js";
-import {homeTab, usesFood, usesTrain} from "./feat.js";
+import {featOn, homeTab, usesFood, usesTrain} from "./feat.js";
 import {kindOfAdvice, trait} from "./learn.js";
 import {EXDB, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
@@ -392,6 +392,18 @@ function headNow(){
 /* all: whatever it holds (the tests, to compare with). */
 function headFresh(all){if(!all&&MEMO.v&&MEMO.s===S&&MEMO.f===stateSig())return;MEMO={k:null,s:null,v:null,f:null};}
 export {stateSig};
+/* ---- whose page (5.08; owner, 28 Dec: "all the notifications from coach that needs action that is food related" under
+   Add food, "and need similar one … in the training page"; the bell has them all) ----
+   What asks something of the person and has a card, by page: food for food, the rest for training; what is about both
+   (the reviews, the weigh-ins, the set-up) on the page the app opens on. */
+var CARDS={plancheck:1,coach:1,checkin:1,monthly:1,stress:1,missed:1};
+/* About their health or safety: at the top of its page until it is dealt with, never below the fold. */
+var URGENT=/^(pain|no-cut|weight-lost|ask-medicine|meals-not|meals-protein|birth-signs|preg-date|preg-over)$/;
+function urgent(s){return URGENT.test(s.id);}
+function sideOf(s){
+  if(s.domain==="nutrition")return usesFood()?"food":"train";
+  return s.domain==="training"||s.domain==="recovery"?"train":homeTab();}
+function coachAsks(side){return headNow().queue.filter(function(s){return (CARDS[s.source]||s.id==="deload-due")&&(!side||sideOf(s)===side);});}
 function headFor(page){return headNow().byPage[page]||[];}
 function headOn(page){
   var h=headNow(),l=h.lead&&h.lead.page===page?[h.lead]:[];
@@ -483,7 +495,7 @@ function todayPlan(iso){
   /* Simple mode (S.prefs.simple) draws none of what the head says on Training (its lead,
      its status lines, its other cards: js/ui/views/train.js): it is not worked out, which
      is most of the first screen's work (road map step 3, 25 Nov). */
-  var quiet=!!(S.prefs&&S.prefs.simple),h=quiet?NONE:headNow(),train=quiet?[]:headOn("train");
+  var quiet=!!(S.prefs&&S.prefs.simple)&&!featOn("coach"),h=quiet?NONE:headNow(),train=quiet?[]:headOn("train");
   r.house=(quiet||usesTrain()?train:headOn(homeTab())).filter(function(s){return s.source==="housekeeping";})[0]||null;
   var p=sp?planOn(sp,iso):{kind:"none"};r.plan=p;
   if(isNow&&S.active)r.state="resume";
@@ -507,16 +519,15 @@ function todayPlan(iso){
   /* Not set up leads the day (a new profile has no history for anything else to stand on)
      unless it was set aside with its Not now, for a week (S.setupLater); Coach keeps it. */
   if(isNow&&setup&&!(S.setupLater&&now<S.setupLater))says.push({kind:"setup",id:"setup"});
-  if(isNow&&r.lead)says.push({kind:"lead",id:r.lead.id,sig:r.lead});
+  /* Of what the coach asks, only their health and safety is said in the card; the rest is under it (coachAsks). */
+  var ur=isNow&&!quiet?coachAsks("train").filter(urgent)[0]:null;
+  if(ur)says.push({kind:"lead",id:ur.id,sig:ur});
   var sw=sp&&(r.state==="train"||r.state==="light"||r.state==="plan")?swapAdvice(sp,iso,p):null;
   if(sw)says.push({kind:"swap",id:"reco"+iso,swap:sw,date:iso});
-  if(isNow)train.forEach(function(s){
-    if(s===r.lead||s.source==="housekeeping"||s.id==="deload-on")return;
-    says.push({kind:"sig",id:s.id,sig:s});});
   if(isNow&&sp){var a=aheadOf(sp,iso);if(a)says.push(a);}
   if(isNow&&r.state!=="setup"){r.line=says[0]||null;r.other=says[1]||null;}
   else r.other=says[0]||null;
   return r;}
 
-export {COACH, CHECKIN, decide, fuelLine, headFor, headFresh, headNow, headOn, headWhy, isLighter, MONTHLY, pickLead, PLAN, planMapping, rank, ruleCalories,
-  ruleDeficit, ruleHousekeeping, ruleLighter, ruleMissed, ruleRecovery, ruleSaidOnce, todayPlan};
+export {COACH, CHECKIN, coachAsks, decide, fuelLine, headFor, headFresh, headNow, headOn, headWhy, isLighter, MONTHLY, pickLead, PLAN, planMapping, rank, ruleCalories,
+  ruleDeficit, ruleHousekeeping, ruleLighter, ruleMissed, ruleRecovery, ruleSaidOnce, todayPlan, urgent};
