@@ -96,7 +96,7 @@ function plain(n){return String(n||"").replace(/[\u064b-\u0652\u0640]/g,"").repl
 /* A food of their own whose name is in Arabic says only so much: what else is in it is not known.
    It is not put forward to someone with a diet or something to leave out; they can still log it. */
 function unsure(f,pref){
-  if(!f||!/[\u0600-\u06ff]/.test(f.n||"")||!((pref.avoid||[]).length||pref.diet&&pref.diet!=="any"))return false;
+  if(!f||!/[\u0600-\u06ff]/.test(f.n||"")||!((pref.avoid||[]).some(function(x){return x.slice(0,2)!=="x:";})||pref.diet&&pref.diet!=="any"))return false;
   if(DBOF!==FOODDB)holds(f);return !DBID[f.id];}
 /* → {dairy:1, eggs:1, …} for one food. A food of the person's own (or scanned) is read by
    its name, the only thing known of it. */
@@ -121,7 +121,8 @@ function allowed(f,pref){
   if((diet==="veg"||diet==="vegan"||diet==="pesc")&&h.meat)return false;
   if((diet==="veg"||diet==="vegan")&&h.fish)return false;
   if(diet==="vegan"&&(h.eggs||h.dairy||h.honey))return false;
-  for(var i=0;i<no.length;i++)if(h[no[i]])return false;
+  /* A kind of food, or one food alone ("x:" and its id: 4.84, "I hate broccoli"). */
+  for(var i=0;i<no.length;i++)if(h[no[i]]||no[i]==="x:"+f.id)return false;
   if(pref.powder===false&&f.cat==="Supplements")return false;
   return true;}
 
@@ -795,8 +796,8 @@ function mealOptions(kind,tg,pref,o){
     var items=got.map(itemOf),sum=function(q){return items.reduce(function(a,x){return a+(+x[q]||0);},0);},p=sum("p"),e=Math.abs(sum("kcal")-tg.kcal)/tg.kcal,ps=Math.max(0,(tg.p-p)/Math.max(10,tg.p));
     var lk=items.filter(function(x){return likes[x.fid];}).length,same=items.filter(function(x){return was[x.fid];}).length;
     if(!must.length&&(was[lead(items)]||same>=items.length-1))continue;
-    out.push({items:items,liked:lk,miss:{kcal:Math.round(sum("kcal")-tg.kcal),p:Math.round(p-tg.p)},near:e>.15||ps>(must.length?.55:.35),
-      s:e*8+ps*6-Math.min(3,lk)*2+(!lk&&!must.length&&(pref.likes||[]).length>3?3:0)+(/^with/.test(pl.k)?.8:0)+(home.length&&home.indexOf(kitchen(pl))<0&&pl.cu!=="any"?1:0)+ix*.02+same*.4,w:lead(items)});}});
+    out.push({items:items,liked:lk,miss:{kcal:Math.round(sum("kcal")-tg.kcal),p:Math.round(p-tg.p)},near:e>(tg.kcal>750?.22:.15)||ps>(must.length?.55:.35),
+      s:e*8+ps*6-Math.min(3,lk)*2+(!lk&&!must.length&&(pref.likes||[]).length>3?3:0)+(/^with/.test(pl.k)?.8:0)+(home.length&&home.indexOf(kitchen(pl))<0&&pl.cu!=="any"?1:0)+ix*.02+same*.4,w:items.slice().sort(function(a,b){return b.p-a.p;})[0].fid});}});
   out.sort(function(a,b){return (a.near?1:0)-(b.near?1:0)||a.s-b.s;});
   var res=[],seen={};
   [false,true].forEach(function(again){out.forEach(function(x){
@@ -804,4 +805,9 @@ function mealOptions(kind,tg,pref,o){
     if(res.length>=n||seen[sig]||!again&&seen[x.w]||x.near&&res.length>=(must.length?1:0)||again&&!must.length)return;seen[sig]=seen[x.w]=1;res.push(x);});});
   return res.map(function(x){return {items:x.items,liked:x.liked,near:x.near,miss:x.miss};});}
 
-export {mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+/* What kind of meal a slot of the day is: by its name, else by its place in a day of that many. */
+function slotKind(id,all){
+  if(id==="Breakfast"||id==="Snack")return id;if(id==="Lunch"||id==="Dinner")return "Main";
+  var i=all.map(function(x){return x.id;}).indexOf(id),sh=SHAPE[Math.max(2,Math.min(6,all.length))][Math.min(Math.max(i,0),5)];return sh?sh[0]:"Main";}
+
+export {slotKind, mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
