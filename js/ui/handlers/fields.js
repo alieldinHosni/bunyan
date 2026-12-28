@@ -103,7 +103,12 @@ function onInput(ev){
   if(id==="fq"&&V.food){
     V.food.sq=ev.target.value;V.food.tab="search";
     clearTimeout(exqTimer);
-    exqTimer=setTimeout(function(){exqTimer=null;render();topOfResults();},140);
+    exqTimer=setTimeout(function(){exqTimer=null;render();topOfResults();
+      /* Products by name or brand, under the foods (4.93). Drawn only while it is still what is typed. */
+      var bq=(V.food.sq||"").trim();if(bq.length<3)return;
+      var brand=false;import("../../engine/products.js").then(function(m){brand=m.isBrand(bq);return m.find(bq,brand?20:8);}).then(function(l){
+        if(!V.food||(V.food.sq||"").trim()!==bq||!l.length&&!(V.food.br&&V.food.br.list.length))return;
+        V.food.br={q:bq,list:l,first:brand};render();}).catch(function(){});},140);
     return;}
   /* Chat history search: each exchange shown or hidden in place, a day with none left
      hidden with it. */

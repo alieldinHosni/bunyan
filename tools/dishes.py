@@ -29,6 +29,9 @@ HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm whey skim yogg i
 FRIED="chebakia fish_and_chips brik gulab_jamun batata_harra znoud_elsit khanfaroosh mbattan kafteji briouat makroudh"
 # Kinds of food the coach can be told to leave out (mealplan.js FAMILY), by ingredient.
 KIND={"banana":"banana","mango":"mango","apple":"apple","orange":"orangej","dates":"dates","strawberry":"straw","yogurt":"yog yogg","oats":"oatsd"}
+# What a person would make for themselves in a few minutes says how, on its own page (js/ui/howto.js): every drink, and
+# these. Not the rest: everybody's molokhia is their own, and the app is not a cookbook.
+QUICK="talbina eggs_dates gebna_tomato msabbaha balila_hummus masoob makhlama khoshaf".split()
 def rd(v):v=round(v,1);return int(v) if v==int(v) else v
 def dishes(G):
     out=[];drinks=False
@@ -36,9 +39,9 @@ def dishes(G):
         l=l.rstrip("\n");drinks=drinks or l.startswith("# Drinks")
         if not l or l[0]=="#":continue
         c=l.split("|");i,n,cat,ar,al,sv,w,ing=c[:8];lost=float(c[8]) if len(c)>8 else 0;w=float(w)
-        t=dict.fromkeys(("p","c","f","fib"),0.0);raw=0;parts=[];holds=set();kinds=set()
+        t=dict.fromkeys(("p","c","f","fib"),0.0);raw=0;parts=[];holds=set();kinds=set();made=[]
         for x in ing.split():
-            k=max((k for k in ING if x.startswith(k) and re.fullmatch(r"\d+",x[len(k):])),key=len);g=float(x[len(k):]);u=G[str(ING[k])];raw+=g
+            k=max((k for k in ING if x.startswith(k) and re.fullmatch(r"\d+",x[len(k):])),key=len);g=float(x[len(k):]);u=G[str(ING[k])];raw+=g;made.append((k,g))
             for a,b in(("p","203"),("c","205"),("f","204"),("fib","291")):t[a]+=g*(u.get(b) or 0)/100
             parts.append((u["d"],int(g),ING[k]))
             for h,ks in HOLDS.items():
@@ -57,9 +60,9 @@ def dishes(G):
             m=re.match(r"(.*) (\d+)$",y);s.append([m.group(1),int(m.group(2))])
         if s[-1][0]!="100 g":s.append(["100 g",100])
         if i in FRIED.split():holds.add("fried")
-        # What a drink holds goes with it in foods.json ("h"); a dish's is in mealplan.js (ALSO).
-        h={"h":sorted(holds)+sorted(kinds)} if drinks and (holds or kinds) else {}
-        out.append(({"id":i,"n":n,"cat":cat,"per":100,"kcal":int(round(kcal)),**{a:rd(b) for a,b in v.items()},"s":s,"a":[ar]+[z for z in al.split(",") if z and z.lower()!=n.lower()],"src":"est",**h},parts,int(w),int(raw),holds,int(lost)))
+        # What it holds goes with it in foods.json ("h"), the kinds for drinks.
+        h={"h":sorted(holds)+(sorted(kinds) if drinks else [])} if holds or drinks and kinds else {}
+        out.append(({"id":i,"n":n,"cat":cat,"per":100,"kcal":int(round(kcal)),**{a:rd(b) for a,b in v.items()},"s":s,"a":[ar]+[z for z in al.split(",") if z and z.lower()!=n.lower()],"src":"est",**h,**({"r":[[k,rd(round(g*float(s[0][1])/w,1))] for k,g in made]} if drinks or i in QUICK else {})},parts,int(w),int(raw),holds,int(lost)))
     return out
 if __name__=="__main__":
     G=json.load(open(sys.argv[1]));D=dishes(G);P=[os.path.join(R,x) for x in ("foods.json","tools/foods-waiting.json")];J=[json.load(open(p,encoding="utf-8")) for p in P]
@@ -70,6 +73,10 @@ if __name__=="__main__":
     if "--write" in sys.argv:
         # A dish in the app stays in its place; one with no photo yet waits (tools/food-photos.py).
         by={d[0]["id"]:d[0] for d in D}
+        # What was marked by hand (a usual topping, something fried) stays marked.
+        for j in J:
+            for f in j["foods"]:
+                if f["id"] in by and f.get("h"):by[f["id"]]["h"]=sorted(set(f["h"])|set(by[f["id"]].get("h",[])))
         for j in J:j["foods"]=[by.pop(f["id"],None) if f.get("src")=="est" else f for f in j["foods"]];j["foods"]=[f for f in j["foods"] if f]
         J[1]["foods"]+=by.values()
         for p,j in zip(P,J):open(p,"w",encoding="utf-8").write(json.dumps(j,ensure_ascii=False,separators=(",",":")))

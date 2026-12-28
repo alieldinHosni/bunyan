@@ -714,7 +714,9 @@ decode one. Both run the same lookup, in this order:
 
 1. **Your own foods**, matched on the barcode you saved with them.
 2. **Products you have scanned before**, cached in `S.barcodes`. No network.
-3. **Open Food Facts**, by barcode — the same keyless, CORS-enabled service the online
+3. **Products the app comes with** (`products.json`, then `products-world.json`; `js/engine/products.js`): about
+   42,000 labels, kept on the phone a few seconds after the first opening. No network.
+4. **Open Food Facts**, by barcode — the same keyless, CORS-enabled service the online
    name search already used, with the same six-second timeout and the same distinction
    between "not in the database" and "could not reach it".
 

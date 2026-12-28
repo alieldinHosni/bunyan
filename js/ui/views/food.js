@@ -14,7 +14,7 @@ import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, frequentFoods, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {learnedDiffers, learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {headNow, headOn, todayPlan} from "../../engine/head.js";
-import {FOODDB, sumNutrition, foodName, UNIT_STEP} from "../../engine/nutrition.js";
+import {foodById, FOODDB, sumNutrition, foodName, UNIT_STEP} from "../../engine/nutrition.js";
 import {foodPhoto, foodPic} from "../../data/foodicons.js";
 import {dayRec, S} from "../../state.js";
 import {dfmt, esc, fmtN, num, r1, today} from "../../util.js";
@@ -224,9 +224,7 @@ function vFoodToday(dsel){
 /* What a logged item was, for its picture: the food it came from when there is one,
    else just its name (a quick add, or a food since deleted). */
 function foodOfItem(it){
-  var p=(S.myFoods||[]).concat(FOODDB||[]);
-  for(var i=0;it.fid&&i<p.length;i++)if(p[i].id===it.fid)return p[i];
-  return {id:it.fid,n:it.n};}
+  return it.fid&&foodById(it.fid)||{id:it.fid,n:it.n,pk:it.pk};}
 /* Where a food's figures come from, said only where it matters. A product is one found by its
    barcode or on Open Food Facts ("off"), and nothing else: the plan's own foods ("plan") were
    all called branded, a tomato too (owner, 26 Dec: "why is it saying Branded here?"). Those
@@ -317,7 +315,8 @@ function vPlanned(d){
    +'<div class="fs-one">'+(pk?step(-1,pk.u?pk.amt<=UNIT_STEP[pk.u]:pk.n<=0.5):'')
    +'<button class="fs-one-a" data-editfood="'+esc((onPlan(d)?"plan|":"pday|")+o.id+"|"+o.i)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it))+'"><b id="po_a">'+nums(tl(it.label||""))+'</b><small id="po_n">'+oneSays(n)+'</small></button>'
    +(pk?step(1):'')+'</div>';
-  h+='<button class="fs-skip" data-pskip="1">'+fi("skip")+'<span>'+esc(t(onPlan(d)?"Take it out of my plan":d===today()?"Skip it today":"Skip it this day"))+'</span></button>';
+  h+='<button class="fs-skip" data-pskip="1">'+fi("skip")+'<span>'+esc(t(onPlan(d)?"Take it out of my plan":d===today()?"Skip it today":"Skip it this day"))+'</span></button>'
+   +(f.r?'<button class="fs-skip" data-phow="1" aria-expanded="'+!!o.how+'">'+fi("pen")+'<span>'+esc(t(o.how?"Hide how to make it":"How to make it"))+'</span></button>'+(o.how?o.how(f,num(it.grams)||f.s[0][1]):''):'');
   /* Sized to the food as it was when the page opened: they stay put while the amount is changed. What
      they like first, then the closest, then the rest of the library a few at a time (4.83). */
   var l=pswaps(o.base||it,o.id,d),shown=shownOf("swaps",o.id+o.i+d+(o.base||it).fid,12),any=l.yours.length+l.close.length+l.more.length;

@@ -19,6 +19,18 @@ function run(t){
   Object.keys(IS).forEach(function(d){IS[d].split(" ").forEach(function(id){if(!by[id]||allowed(by[id],{diet:d}))slip.push(d+" "+id);});});
   Object.keys(NO).forEach(function(k){NO[k].split(" ").forEach(function(id){if(!by[id]||allowed(by[id],{avoid:[k]}))slip.push("no "+k+" "+id);});});
   t.eq(slip,[],"a dish is kept from whoever does not eat what is in it");
+  /* What a dish holds, for an allergy or a diet: by the dish, not its id. */
+  var no=function(id,k){return !allowed(by[id],{avoid:[k]});},diet=function(id,d){return allowed(by[id],{diet:d});};
+  t.eq([["shakshuka","eggs"],["mayonnaise","eggs"],["ayran","dairy"],["butter","dairy"],["harees","gluten"],["fattoush","gluten"],["tabbouleh","gluten"],["hummus_dip","sesame"],["baba_ganoush","sesame"],["tameya","sesame"],["tempeh","soy"],["granola","nuts"],["kabsa","poultry"],["mince_cooked","redmeat"],["calamari","fish"]]
+    .filter(function(x){return !no(x[0],x[1]);}),[],"an allergy or a food left out catches the dishes that hold it");
+  t.eq(["ayran","harees","maqluba","grilled_platter","shakshuka","honey","butter"].filter(function(id){return diet(id,"vegan");}),[],"none of these for a vegan");
+  t.eq(["soy_milk","almond_milk","tofu_firm","lentils","salata_baladi"].filter(function(id){return !diet(id,"vegan");}),[],"and these are");
+  t.eq([no("salata_baladi","gluten"),no("mandi","redmeat"),no("duck_egg","poultry")],[false,false,false],"nothing ruled out by the accident of its name");
+  /* What a food's own name says is in it, it holds (4.93: a burrito with cheese, a borek and a peanut brittle did not). */
+  var SAYS={dairy:[/chees|\bmilk|cream|yog|(^|[^a-z])butter\b|labneh|\blatte|paneer/i,/^(peanut_butter|almond_butter|cashew_butter|soy_|oat_milk|almond_milk|rice_milk|coconut_|burger$)/],peanuts:[/peanut|foleya/i,/^$/],eggs:[/\begg|omelet|mayon/i,/^(aubergine)/],nuts:[/almond|walnut|pistach|cashew|hazel|pecan/i,/^$/],
+    sesame:[/sesame|tahin/i,/^$/],shellfish:[/shrimp|prawn|crab|lobster|squid|calamari|clam|mussel|oyster|octopus|seafood/i,/^$/],fish:[/\bfish|tuna|salmon|sardine|mackerel/i,/^$/],gluten:[/bread|pasta|noodle|spaghetti|biscuit|cookie|croissant|pizza|bulgur|freekeh|barley|sandwich/i,/^rice_/]},mute=[];
+  FOODDB.forEach(function(f){Object.keys(SAYS).forEach(function(k){if(SAYS[k][0].test(f.n)&&!SAYS[k][1].test(f.id)&&allowed(f,{avoid:[k]}))mute.push(f.id+" "+k);});});
+  t.eq(mute,[],"what its name says is in it, it holds");
   var tot=0,none=[],wrong=[],three=0;
   [{},{avoid:["dairy"]},{avoid:["eggs"]},{avoid:["gluten"]},{diet:"veg"},{diet:"vegan"}].forEach(function(pref){[3,4,5].forEach(function(mm){
     buildMealPlan({kcal:2000,p:140,c:210,f:65},Object.assign({meals:mm,style:"egy"},pref)).forEach(function(m){m.items.forEach(function(it){

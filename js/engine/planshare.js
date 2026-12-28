@@ -39,7 +39,7 @@ function packPlan(o){
     var mine=(o.own||[]).filter(function(m){return used[m.n]&&!(EXDB&&EXDB[m.n]);});
     if(mine.length)out.ex=mine.map(function(m){var r={n:m.n,m:m.m||"Other"};if(m.k)r.k=m.k;if(m.e)r.e=m.e;if(m.x&&m.x.length)r.x=m.x.slice();return r;});}
   if(o.slots){
-    var it1=function(it){return {n:it.n,label:it.label,grams:it.grams,kcal:it.kcal,p:it.p,c:it.c,f:it.f,fib:it.fib,fid:it.fid};};
+    var it1=function(it){return {n:it.n,label:it.label,grams:it.grams,kcal:it.kcal,p:it.p,c:it.c,f:it.f,fib:it.fib,fid:it.fid,pk:it.pk||undefined};};
     /* Different meals through the week (4.87): each weekday's beside the one an older app reads. */
     out.meals=o.slots.filter(function(s){return s&&((s.plan||[]).length||Object.keys(s.week||{}).some(function(w){return s.week[w].length;}));}).map(function(s){
       var w={};if(s.week)for(var k=1;k<=7;k++)w[k]=(s.week[k]||s.plan||[]).map(it1);

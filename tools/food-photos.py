@@ -20,7 +20,8 @@ src = sys.argv[1]
 new = sorted(f[:-5] for f in os.listdir(src) if f.endswith(".webp"))
 foods, wait = json.loads(read("foods.json")), json.loads(read("tools/foods-waiting.json"))
 known = {f["id"] for f in foods["foods"] + wait["foods"]}
-strange = [i for i in new if i not in known]
+# A pack (part 8 of the list) is a picture of a kind of product, not of a food: js/engine/products.js asks for it by name.
+strange = [i for i in new if i not in known and not i.startswith("pack_")]
 if strange: sys.exit("not a food: " + " ".join(strange))
 
 with tempfile.TemporaryDirectory() as tmp:

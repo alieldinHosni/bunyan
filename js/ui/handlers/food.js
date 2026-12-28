@@ -8,7 +8,7 @@ import {day} from "../../data/splits.js";
 import {addItems, macroKcal, macroTargets} from "../../engine/formulas.js";
 import {wdName} from "../../engine/schedule.js";
 import {daysKept, isWeek, ownPlanOf, sameDaily, wdOf, importName, mealName, mealSlots, mealStyle, eatenAt, leftFor, leftOn, newSlot, ownPlanFor, ownSlot, ownSlots, planFor, planOf, setStyle, slotOf} from "../../engine/meals.js";
-import {FOODDB, foodName, gramsFor, isMeasure, loadFoods, lookupBarcode, normBarcode, nutritionFor, offSearch, parseFoodInput, recalcItem, resolveItem, roundUnit, toLogItem, UNIT_STEP, unitKey, unitLabel} from "../../engine/nutrition.js";
+import {FOODDB, foodById, foodName, gramsFor, isMeasure, loadFoods, lookupBarcode, normBarcode, nutritionFor, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, toLogItem, UNIT_STEP, unitKey, unitLabel} from "../../engine/nutrition.js";
 import {parsePlan} from "../../engine/planparse.js";
 import {t, tl} from "../../i18n/dict.js";
 import {startScan} from "../../scan.js";
@@ -32,8 +32,9 @@ import {has, key, on} from "./registry.js";
    sheet open (the dashboard's pills) the meal is the time of day's. */
 function logFood(food,grams,label,stay){
   var meal=(V.sheet==="addfood"&&V.sd&&V.sd.meal)||mealNow(),n=nutritionFor(food,grams);
-  var dd=curDate(),put={fid:food.id,n:food.n,label:label,grams:grams,src:food.src||"db",
-    kcal:n.kcal,p:n.p,c:n.c,f:n.f,fib:n.fib},day=!intoPlan(),sd=V.sd||{},un=day?null:sd.pone?putBack(sd.pone.id,sd.pone.d):sd.plan?putBack(sd.plan,planKey()):null,where=addTo(meal,[put]);
+  if(food.pk&&food.bc)rememberBarcode(food.bc,food);
+  var dd=curDate(),put=Object.assign({fid:food.id,n:food.n,label:label,grams:grams,src:food.src||"db",
+    kcal:n.kcal,p:n.p,c:n.c,f:n.f,fib:n.fib},food.pk?{pk:food.pk}:null),day=!intoPlan(),sd=V.sd||{},un=day?null:sd.pone?putBack(sd.pone.id,sd.pone.d):sd.plan?putBack(sd.plan,planKey()):null,where=addTo(meal,[put]);
   /* From the list's +, the list stays open with a tick on the food, so several take one
      tap each; the tick takes it back (key "unadd"). */
   if(stay&&day&&V.sheet==="addfood"){V.food=V.food||{mode:"search",tab:"search",sq:"",q:"",items:null,edit:-1};(V.food.added=V.food.added||{})[food.id]=meal;V.tab="food";render();play("set");return;}
@@ -119,7 +120,7 @@ function pickFor(food,it){
 function editAmount(w){
   var it=itemAt(w);if(!it)return;
   loadFoods(function(){
-    var f=it.fid?(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===it.fid;})[0]:null;
+    var f=it.fid?foodById(it.fid):null;
     /* Nothing to measure it through (a food typed in by hand, or one no longer in the
        database): the amount in grams, scaled from what was stored. */
     if(!f){
@@ -207,7 +208,7 @@ function register(){
      own copy of the meal (engine/meals.js ownPlanFor), with Undo. */
   key("pitem",function(D){var p=D.pitem.split("|"),i=+p.pop(),id=p.join("|");
     loadFoods(function(){var ev=!!V.pslot,it=planFor(id,ev?planKey():curDate())[i];if(!it)return;
-      var f=it.fid?(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===it.fid;})[0]:null;
+      var f=it.fid?foodById(it.fid):null;
       pushNav();V.pitem={id:id,i:i,every:ev,base:Object.assign({},it),pk:f&&num(it.grams)>0?pickFor(f,it):null};render();window.scrollTo(0,0);});return;});
   function dayPlanDo(fn,msg){
     var o=V.pitem,d=whenOf(o),un=putBack(o.id,d);
@@ -290,9 +291,9 @@ function register(){
   key("fmode",function(D){V.food.mode=D.fmode;render();return;});
   has("fback",function(){V.food.mode=(V.food.pick&&V.food.pick.from)||"search";render();return;});
   key("ftab",function(D){V.food.tab=D.ftab;render();return;});
-  on(function(D){return D.fpick||D.fpickoff!==undefined;},function(D){
-    var fp=D.fpick?(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===D.fpick;})[0]
-                  :(V.food.off&&V.food.off.list[+D.fpickoff]);
+  on(function(D){return D.fpick||D.fpickoff!==undefined||D.fpickbr!==undefined;},function(D){
+    var fp=D.fpick?foodById(D.fpick)
+                  :D.fpickbr!==undefined?(V.food.br&&V.food.br.list[+D.fpickbr]):(V.food.off&&V.food.off.list[+D.fpickoff]);
     if(!fp)return;
     /* u/amt: a measure picked from the chooser (ml, L, oz…) and the amount in it.
        Null means the amount is a count of the serving at si. */
@@ -317,7 +318,12 @@ function register(){
       if(fa){fa.value=String(pk.amt);fa.style.width=fitCh(pk.amt,"0")+"ch";}
     }else pk.n=up?(pk.n<1?1:pk.n+1):(pk.n>1?pk.n-1:0.5);
     render();return;});
-  has("fmore",function(){V.food.pick.more=!V.food.pick.more;render();return;});
+  has("fmore",function(){var pm=V.food.pick;pm.more=!pm.more;pm.how=null;render();return;});
+  has("fhow",function(){var ph=V.food.pick;if(ph.how){ph.how=null;render();return;}
+    import("../howto.js").then(function(m){if(V.food&&V.food.pick===ph){ph.how=m.howHtml;ph.more=false;render();}}).catch(function(){toast(t("That could not be opened. Try again."));});return;});
+  /* The same on a planned one's page. */
+  key("phow",function(){var po=V.pitem;if(!po)return;if(po.how){po.how=null;render();return;}
+    import("../howto.js").then(function(m){if(V.pitem===po){po.how=m.howHtml;render();}}).catch(function(){toast(t("That could not be opened. Try again."));});return;});
   key("editfood",function(D){editAmount(whereOf(D.editfood));return;});
   has("fupdate",function(){
     var pk=V.food&&V.food.pick,w=pk&&pk.edit;if(!w)return;
@@ -333,6 +339,9 @@ function register(){
     var pk2=V.food.pick,am2=pickAmount(pk2);
     if(!(am2.g>0)){toast(t("Enter an amount first."));return;}
     logFood(pk2.food,am2.g,am2.label);return;});
+  has("faddbr",function(D){
+    var fb=V.food.br&&V.food.br.list[+D.faddbr];if(!fb)return;
+    var sb=servs(fb)[0];logFood(fb,sb[1],"1 × "+sb[0],true);return;});
   has("fadd1off",function(D){
     var fo=V.food.off&&V.food.off.list[+D.fadd1off];if(!fo)return;
     var so=servs(fo)[0];logFood(fo,so[1],"1 × "+so[0],true);return;});
@@ -678,7 +687,7 @@ function register(){
       if(f)logFood(f,+fs[1],fs.slice(2).join("|"));});
     return;});
   key("quickfood",function(D){
-    var f10=(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===D.quickfood;})[0];
+    var f10=foodById(D.quickfood);
     if(!f10)return;
     var po=V.sheet==="addfood"&&V.sd&&V.sd.pone&&V.sd.pone.it,mq=po&&matching(f10,po);
     if(mq){logFood(f10,mq.grams,mq.label,true);return;}

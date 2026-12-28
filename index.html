@@ -7896,6 +7896,19 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 @media (max-width:350px){.fs-mac b{font-size:22px}.fs-meal .fs-mac.four span:not(.num){font-size:13px}}
 .sheetbox .fs-foot .tlink{margin:0;padding:0 var(--s2);min-height:var(--hit);width:auto;border:0;background:none;font-size:15px}
 .fs-foot .d{color:var(--danger)}
+/* A product's name is long, and what tells it from the next is at its end: two lines, not one cut short. */
+.afresults.two .afres-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden}
+/* How to make it (4.93): what goes in, a line each, then the steps numbered. */
+.fs-how{margin-top:var(--s3);text-align:start}
+.fs-how ul,.fs-how ol{margin:0;padding:0;list-style:none}
+.fs-how ul li{display:flex;align-items:baseline;gap:var(--s2);padding:var(--s3) 0;border-top:1px solid var(--border);font-size:17px;color:var(--text)}
+.fs-how ul li:first-child{border-top:0}
+.fs-how li span:first-child{flex:1;min-width:0}
+.fs-how li b{font-weight:700}
+.fs-how li small{min-width:56px;text-align:end;font-size:15px;color:var(--sub)}
+.fs-how ol{margin-top:var(--s2);counter-reset:how}
+.fs-how ol li{position:relative;padding-block:var(--s2);padding-inline-start:44px;font-size:17px;line-height:1.45;color:var(--text);counter-increment:how}
+.fs-how ol li::before{content:counter(how);position:absolute;inset-inline-start:0;top:var(--s2);width:28px;height:28px;border-radius:var(--rpill);display:grid;place-items:center;background:var(--fs-well);font-size:15px;font-weight:700;line-height:1}
 /* ---- a photo for each workout day (owner, 25 Dec) ----------------------------------------
    One set of photos for the six looks, in their own colours everywhere (owner, 25 Dec: "no
    need to make them mono"); a touch lighter on light. */

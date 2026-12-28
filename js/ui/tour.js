@@ -51,7 +51,7 @@ var GUIDES={
     {sel:".dnav-card",v:3,h:"The day",p:"Food opens on today. Swipe or use the arrows to look at or fill in another day."},
     {sel:".fsum",v:3,h:"Today's numbers",p:"Calories eaten and left, with protein, carbs and fat against your targets."},
     {sel:".fmt",v:3,h:"Meals",p:"Tap a meal to log it as planned, change an amount or remove a food."},
-    {sel:"[data-addfood]",v:3,h:"Add food",p:"Search the food list, scan a barcode, or type what you ate in words."},
+    {sel:"[data-addfood]",v:3,h:"Add food",p:"Search foods and brands, scan a barcode, or type what you ate in words."},
     {sel:".fbody",v:3,h:"What you are short of",p:"What is behind for this time of day, and foods that cover it. Tap one to log it."},
     {sel:".fwater",v:3,h:"Water",p:"Tap + for each glass you drink. Tap the glass to change the count."},
     {use:"food",sel:".htiles",v:3,h:"Weight and steps",p:"Tap Weight to log today's weight, and Steps to type today's count. Your coach reads both."},
