@@ -323,7 +323,7 @@ function register(){
   function howTo(then){import("../howto.js").then(function(m){then(m.howHtml);}).catch(function(){toast(t("That could not be opened. Try again."));});}
   key("fhow",function(D){var ph=V.food.pick;if(D.fhow==="0"){ph.how=null;render();return;}
     howTo(function(view){if(V.food&&V.food.pick===ph){ph.how={view:view,step:0};render();var sh=document.getElementById("sheet");if(sh)sh.scrollTop=0;}});return;});
-  key("phow",function(){var po=V.pitem,it=po&&planFor(po.id,whenOf(po))[po.i],f=it&&foodById(it.fid);if(!f||!f.r)return;
+  key("pmake",function(){var po=V.pitem,it=po&&planFor(po.id,whenOf(po))[po.i],f=it&&foodById(it.fid);if(!f||!f.r)return;
     howTo(function(view){if(V.pitem===po)openSheet("howto",{view:view,f:f,g:num(it.grams)||f.s[0][1],step:0});});return;});
   /* From the coach: a food by its name. */
   key("makeit",function(D){loadFoods(function(){var f=foodById(D.makeit);if(f&&f.r)howTo(function(view){openSheet("howto",{view:view,f:f,g:f.s[0][1],step:0});});});return;});
