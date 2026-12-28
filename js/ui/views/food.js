@@ -625,7 +625,8 @@ function planReview(pp){
      +m.todo.map(function(raw,j){return '<div class="pmrow miss"><span class="pmrow-t"><b>'+esc(raw)+'</b><span>'+esc(t("Not matched yet"))+'</span></span>'
        +'<button class="btn sm g" data-pifind="'+i+'|'+j+'">'+esc(t("Find"))+'</button>'
        +'<button class="pmeal-x" data-pidrop="'+i+'|'+j+'" aria-label="'+esc(t("Remove")+" "+raw)+'">'+XSVG+'</button></div>';}).join("")+'</section>';});
-  return h+'<div class="prcta">'+goBtn('data-puse="1"',esc(t("Use this plan")),"check")+'</div>';}
+  /* A plan with no food in it is not one to use: it would take the place of theirs. */
+  return h+(all.length||nTodo?'<div class="prcta">'+goBtn('data-puse="1"',esc(t("Use this plan")),"check")+'</div>':'');}
 /* One food of the plan under review, in a sheet: its numbers; change the amount or take
    it out; and foods that could take its place — the same calories, closest in protein,
    carbs and fat, within the diet and the foods left out (engine/mealplan.js
