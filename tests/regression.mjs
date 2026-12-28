@@ -9591,7 +9591,7 @@ await test("The coach on shakes (4.94): asked for, three that suit the goal and 
   const har=await ask("شربت بروتين شيك بالموز");eq([har.id,/بالموز/.test(har.text),/glass/.test(har.text)],["foodlog",true,false],"the same in Arabic, its measure too");
   for(const q of ["why do my legs shake after squats","my hands shake when i skip meals","calories in a banana protein shake"])eq((await ask(q)).id==="shake",false,q);
   eq((await ask("i had a shake and felt chest pain")).id,"safety","danger first");
-  await page.evaluate(()=>{const b=document.createElement("button");b.dataset.makeit="pshake_banana";document.querySelector("#app").append(b);b.click();});await page.waitForSelector("#sheet .fs-how");eq(await page.evaluate(()=>document.querySelectorAll("#sheet .fs-how li img").length),3,"its page opens");
+  await page.evaluate(()=>{const b=document.createElement("button");b.dataset.makeit="pshake_banana";document.querySelector("#app").append(b);b.click();});await page.waitForSelector("#sheet .fs-make");eq(await page.evaluate(()=>document.querySelectorAll("#sheet .fs-make li img").length),3,"its page opens");
 });
 await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);
