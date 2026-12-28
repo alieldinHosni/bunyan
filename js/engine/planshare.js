@@ -39,9 +39,11 @@ function packPlan(o){
     var mine=(o.own||[]).filter(function(m){return used[m.n]&&!(EXDB&&EXDB[m.n]);});
     if(mine.length)out.ex=mine.map(function(m){var r={n:m.n,m:m.m||"Other"};if(m.k)r.k=m.k;if(m.e)r.e=m.e;if(m.x&&m.x.length)r.x=m.x.slice();return r;});}
   if(o.slots){
-    out.meals=o.slots.filter(function(s){return s&&(s.plan||[]).length;}).map(function(s){
-      return {id:s.id,name:s.name||undefined,plan:s.plan.map(function(it){
-        return {n:it.n,label:it.label,grams:it.grams,kcal:it.kcal,p:it.p,c:it.c,f:it.f,fib:it.fib,fid:it.fid};})};});
+    var it1=function(it){return {n:it.n,label:it.label,grams:it.grams,kcal:it.kcal,p:it.p,c:it.c,f:it.f,fib:it.fib,fid:it.fid};};
+    /* Different meals through the week (4.87): each weekday's beside the one an older app reads. */
+    out.meals=o.slots.filter(function(s){return s&&((s.plan||[]).length||Object.keys(s.week||{}).some(function(w){return s.week[w].length;}));}).map(function(s){
+      var w={};if(s.week)for(var k=1;k<=7;k++)w[k]=(s.week[k]||s.plan||[]).map(it1);
+      return {id:s.id,name:s.name||undefined,plan:s.week?w[1]:(s.plan||[]).map(it1),week:s.week?w:undefined};});
     if(!out.meals.length)delete out.meals;}
   return out;}
 
@@ -107,20 +109,23 @@ function cleanPlan(o){
       if(Array.isArray(m.x))r.x=m.x.filter(function(x){return MUSCLES.indexOf(x)>=0&&x!==r.m;}).slice(0,6);return r;});
   if(Array.isArray(o.meals)){
     var meals=o.meals.slice(0,10).map(function(s){
-      var plan=(Array.isArray(s&&s.plan)?s.plan:[]).slice(0,40).filter(function(it){return it&&str(it.n);}).map(function(it){
+      var foods=function(l){return (Array.isArray(l)?l:[]).slice(0,40).filter(function(it){return it&&str(it.n);}).map(function(it){
         var x={n:str(it.n,120),label:str(it.label,60)||((int(it.grams,0,5000)||0)+" g"),grams:numIn(it.grams,0,5000)||0,src:"plan",
           kcal:Math.round(numIn(it.kcal,0,5000)||0),p:numIn(it.p,0,500)||0,c:numIn(it.c,0,800)||0,f:numIn(it.f,0,400)||0,fib:numIn(it.fib,0,200)||0};
-        if(str(it.fid))x.fid=str(it.fid,80);return x;});
-      return {id:str(s&&s.id,40)||"",name:str(s&&s.name,60)||undefined,plan:plan};}).filter(function(s){return s.id&&s.plan.length;});
+        if(str(it.fid))x.fid=str(it.fid,80);return x;});},plan=foods(s&&s.plan),week;
+      if(s&&s.week&&typeof s.week==="object"&&!Array.isArray(s.week)){week={};for(var w=1;w<=7;w++)if(Array.isArray(s.week[w]))week[w]=foods(s.week[w]);}
+      return {id:str(s&&s.id,40)||"",name:str(s&&s.name,60)||undefined,plan:plan,week:week};}).filter(function(s){return s.id&&(s.plan.length||s.week&&Object.keys(s.week).some(function(k){return s.week[k].length;}));});
     if(meals.length)out.meals=meals;}
   return out.program||out.meals?out:null;}
 
+/* The meals received, as this app's own slots. */
+function slotsOf(meals){return meals.map(function(m){var s=JSON.parse(JSON.stringify({id:m.id,name:m.name,plan:m.plan,week:m.week}));return s;});}
 /* A plan's size, said before it is added. */
 function planSummary(p){
   var s={};
   if(p.program){s.program=p.program.name;s.days=p.program.days.filter(function(d){return d.ex.length;}).length;
     s.ex=p.program.days.reduce(function(n,d){return n+d.ex.length;},0);}
-  if(p.meals){s.meals=p.meals.length;s.kcal=p.meals.reduce(function(n,m){return n+m.plan.reduce(function(k,it){return k+(it.kcal||0);},0);},0);}
+  if(p.meals){s.meals=p.meals.length;s.kcal=p.meals.reduce(function(n,m){var l=m.week?[1,2,3,4,5,6,7].map(function(w){return m.week[w]||m.plan;}):[m.plan];return n+Math.round(l.reduce(function(a,d){return a+d.reduce(function(k,it){return k+(it.kcal||0);},0);},0)/Math.max(1,l.length));},0);}
   return s;}
 
-export {cleanPlan, decodePlan, encodePlan, packPlan, planSummary};
+export {slotsOf, cleanPlan, decodePlan, encodePlan, packPlan, planSummary};

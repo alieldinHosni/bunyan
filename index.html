@@ -159,7 +159,6 @@
 <link rel="modulepreload" href="./js/engine/inbody.js">
 <link rel="modulepreload" href="./js/engine/retarget.js">
 <link rel="modulepreload" href="./js/engine/logfix.js">
-<link rel="modulepreload" href="./js/engine/splitparse.js">
 <link rel="modulepreload" href="./js/ui/sheets.js">
 <link rel="modulepreload" href="./js/ui/steady.js">
 <link rel="modulepreload" href="./js/ui/fig3d.js">
@@ -184,6 +183,7 @@
 <link rel="modulepreload" href="./js/knowledge/acute-variables.js">
 <link rel="modulepreload" href="./js/coach/block.js">
 <link rel="modulepreload" href="./js/i18n/exwhole.js">
+<link rel="modulepreload" href="./js/engine/exmatch.js">
 <link rel="modulepreload" href="./js/engine/body.js">
 <link rel="modulepreload" href="./js/data/acticons.js">
 <link rel="modulepreload" href="./js/engine/habits.js">
@@ -6558,15 +6558,6 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 .plsum{text-align:start;padding:var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
 /* The label, then what the plan comes to on a line of its own: side by side, a sentence
    such as "The plan is 2,200 kcal under your goal" squeezed the label onto two lines. */
-.plsum-h{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);margin-bottom:var(--s3)}
-.plsum-v{font-size:14px;font-weight:700;color:var(--sub);text-align:start}
-.plsum-v.ok{color:var(--ok)}
-.plsum-r{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:var(--s3);margin-top:var(--s2);font-size:13px;color:var(--sub)}
-.plsum-r b{font-weight:700;color:var(--text);white-space:nowrap}
-.plbar{display:block;height:8px;border-radius:var(--rpill);background:var(--hair);overflow:hidden}
-.plbar i{display:block;height:100%;border-radius:4px;transition:width var(--m-data) var(--e-standard)}
-.plbar.k i{background:linear-gradient(90deg,var(--accent-deep),var(--accent))}
-.plbar.p i{background:var(--mac-p)}
 /* A meal plan with nothing in it: how to start, first (views/food.js vPlan). */
 
 /* Two ways in, side by side: a mark, a name, one line. */
@@ -6604,42 +6595,24 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 /* The eating history, folded under one row. */
 
 /* ---- the plan under review (views/food.js planReview, vPlanFood) ------------------------ */
-.prsum{margin-top:var(--s3)}
-.prfoot{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
-.prown{padding:2px var(--s2);border-radius:var(--rpill);background:var(--okSoft);color:var(--ok);font-size:12px;font-weight:700}
-.prmore{display:inline-flex;align-items:center;gap:var(--s2);margin-top:0;padding:var(--s2) var(--s3);border-radius:var(--rpill);
-  border:1px solid var(--card-edge);background:none;color:var(--accentHi);font:inherit;font-size:13px;font-weight:700}
-.prmore .gl{width:16px;height:16px}
 .prtodo{margin:var(--s3) 0 0;font-size:12.5px;color:var(--warning)}
-.pmeal{margin-top:var(--s3);padding:var(--s2) var(--s3) var(--s3);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card);text-align:start}
-.pmeal-h{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) 0 var(--s2);border-bottom:1px solid var(--hair)}
-.pmeal-n{flex:1;min-width:0;margin:0;padding:var(--s1) 0;border:0;background:none;color:var(--text);
-  font-family:var(--display);font-size:17px;font-weight:800;box-shadow:none}
-.pmeal-n:focus{outline:none;border-bottom:1px solid var(--accentHi)}
-.pmeal-k{flex:none;font-size:12.5px;color:var(--sub);white-space:nowrap}
-.pmeal-x{flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:none;color:var(--dim)}
+#app .pmeal{margin-top:var(--s4);padding:var(--s3) var(--s3) var(--s4);box-shadow:none;text-align:start}
+.pmeal-h{display:flex;align-items:center;gap:var(--s2);padding-inline:var(--s1)}
+#app .pmeal-n{box-shadow:none;border-radius:0;flex:1;min-width:0;min-height:40px;margin:0;padding:0;border:0;background:none;color:var(--text);font:700 19px/24px var(--display)}
+#app .pmeal-n:focus{outline:none;box-shadow:0 1px 0 var(--text)}
+.pmeal-k{flex:none;font-size:18px;font-weight:700}
+.pmeal-own{flex:none;display:grid;color:var(--sub)}.pmeal-own .fs-ic{width:18px;height:18px}
+.pmeal-x{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-inline-end:-12px;padding:0;border:0;border-radius:50%;background:none;color:var(--sub)}
 .pmeal-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.pmeal-own{display:inline-block;margin-top:var(--s2);padding:2px var(--s2);border-radius:var(--rpill);background:var(--okSoft);color:var(--ok);font-size:11.5px;font-weight:700}
-.pmrow{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:52px;margin:0;padding:var(--s2) 0;border:0;border-bottom:1px solid var(--hair);
-  background:none;color:var(--text);font:inherit;text-align:start}
-.pmrow:last-of-type{border-bottom:0}
-.pmrow-t{display:grid;gap:2px;flex:1;min-width:0}
-.pmrow-t b{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pmrow-t span{font-size:12.5px;color:var(--dim)}
-.pmrow-k{display:grid;justify-items:end;flex:none;font-weight:700;font-size:15px}
-.pmrow-k small{font-size:11px;font-weight:500;color:var(--dim)}
-.pmrow .ico-chev{flex:none;width:16px;height:16px;color:var(--dim)}
-[dir="rtl"] .pmrow .ico-chev{transform:scaleX(-1)}
-.pmrow.miss .pmrow-t span{color:var(--warning)}
-.pmadd{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;min-height:44px;margin-top:var(--s2);
-  border:1px dashed var(--border);border-radius:var(--r3);background:none;color:var(--sub);font:inherit;font-size:14px;font-weight:700}
-.pmadd span{color:var(--accentHi)}
-/* Use this plan closes the review, in the page. It used to ride above the dock, and the
-   meals scrolling through its glass read as a glitch (owner, 3 Nov). */
-.prcta{margin-top:var(--s4);padding:var(--s3);border-radius:var(--r4);
-  background:var(--raised);border:1px solid var(--card-edge);text-align:center}
-.prcta .btn{width:100%}
-.prcta p{margin:var(--s2) 0 0;font-size:12px;color:var(--dim)}
+.pmfs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3) var(--s1);margin-top:var(--s1)}
+.pmfs .pmrow{display:flex;flex-direction:column;align-items:center;min-width:0;padding:0;border:0;background:none;color:var(--text);text-align:center}
+.pmfs .fpic{width:68px;height:68px;margin:0;border:0;border-radius:50%;background:var(--fs-well);object-fit:cover}
+.pmfs .fpic svg{width:32px;height:32px}
+.pmfs b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:6px;font-size:14px;line-height:18px;font-weight:600}
+.pmfs small{white-space:nowrap;font-size:13px;line-height:18px;color:var(--sub)}
+.pmrow.miss{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:52px}
+.pmrow-t{display:grid;gap:2px;flex:1;min-width:0;text-align:start}.pmrow-t b{font-size:15px;font-weight:600}.pmrow-t span{font-size:14px;color:var(--warning)}
+.prcta{margin-top:var(--s5)}
 .pf-n{margin:0 0 var(--s3);font-size:13.5px;color:var(--sub)}
 .pf-acts{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .pf-s{margin:-4px 0 var(--s2);font-size:12.5px;color:var(--dim)}
@@ -7560,9 +7533,9 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mac .p{--mc:var(--accent)}.fs-mac .c{--mc:var(--fs-c)}.fs-mac .f{--mc:var(--fs-f)}
 /* What is only sometimes there comes right under the button. The dock stands over that
    place until the page is scrolled, so it fades in with the scroll (view.js syncMore). */
-.fs-home+*,.fs-pl>:is(.fs-go,.fs-done)+*{margin-top:var(--s5)}
-.fs-home~*,.fs-pl>:is(.fs-go,.fs-done)~*{transition:opacity var(--m-comp) var(--e-standard)}
-:root:not(.moved) :is(.fs-home~*,.fs-pl>:is(.fs-go,.fs-done)~*),.stillcopy.peek :is(.fs-home~*,.fs-pl>:is(.fs-go,.fs-done)~*){opacity:0;pointer-events:none}
+.fs-home+*,.fs-pl>.fs-go+*{margin-top:var(--s5)}
+#app.fades :is(.fs-home~*,.fs-pl>.fs-go~*){transition:opacity var(--m-comp) var(--e-standard)}
+#app:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*),.stillcopy:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*),.stillcopy.peek :is(.fs-home~*,.fs-pl>.fs-go~*){opacity:0;pointer-events:none}
 /* Said on the page itself now, not on a card. */
 .fs-home .fring-sig .fring-sig-t{color:var(--text)}
 /* The day's meals */
@@ -7639,14 +7612,15 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* A meal is its foods: its plate and calories side by side, so the button is in sight above the
    dock, on an iPhone's Home Screen too (4.82). */
 /* As large as the screen has room for with the meal's rows, its button and the links under it. */
-.fs-mt{--fs-p:clamp(108px,calc(var(--scr) - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px) - 412px - var(--n,3) * 60px),160px);margin-top:var(--s3)}
+.fs-mt{--fs-p:clamp(108px,calc(var(--scr) - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px) - 440px - var(--n,3) * 60px),160px);margin-top:var(--s3)}
 .fs-mt .fs-plate{margin-top:0}
-.fs-meal .fs-mac.four{grid-template-columns:1.3fr repeat(3,minmax(0,1fr));margin:var(--s4) calc(-1 * var(--s2)) 0;padding:0;border:0}
+.fs-meal .fs-mac.four{grid-template-columns:1.3fr repeat(3,minmax(0,1fr));margin:var(--s3) 0 0;padding:var(--s3) var(--s2)}
 .fs-meal .fs-mac.four b{font-size:clamp(20px,6.4vw,26px)}
 .fs-meal .fs-mac.four span:not(.num){font-size:15px}
 .fs-meal .fs-mac.four small{font-size:13px}
-.fs-meal .fs-mac.four .k i{background:var(--fs-line)}.fs-meal .fs-mac.key.four .k i{background:var(--text)}.fs-mac.four .k u{background:var(--text)}
-.fs-meal .fs-rows{margin-top:var(--s4)}
+.fs-meal .fs-mac.four .k i{background:var(--fs-line)}.fs-mac.four .k u{background:var(--text)}
+.fs-meal .fs-mac.key.four i{display:none}
+.fs-meal .fs-rows{margin-top:var(--s3);padding:var(--s1) var(--s4)}
 .fs-meal .fs-rw :is(.fs-row,.fs-row.plan){min-height:60px;padding-block:var(--s1)}
 .fs-kcal b{display:block;font-family:var(--display);font-size:58px;line-height:62px;font-weight:700;letter-spacing:-.025em}
 .fs-kcal small{font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
@@ -7768,35 +7742,82 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* The drawing gives way, so four meals and the button are on one screen, clear of the dock. */
 .fs-pa .art{width:clamp(76px,calc((var(--scr) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 694px) * 1.43),176px);height:auto}
 .fs-pl .fs-kcal{margin-top:0}
+/* The seven days of the plan (4.87). */
+.fs-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s1);margin:var(--s2) calc(-1 * var(--s1)) var(--s2)}
+.fs-days button{position:relative;display:grid;place-items:center;min-height:48px;padding:0;border:0;border-radius:var(--rpill);background:none;color:var(--sub);font-size:15px;font-weight:600}
+.fs-days button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+.fs-days .now::after{content:"";position:absolute;bottom:6px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.seg.fs-how{margin:var(--s2) 0 var(--s2)}
+/* Arabic is set for itself: larger, as it reads small at the size of Latin, never drawn tight, and the
+   days round, a letter in each. */
+[dir=rtl] .fs-days button{justify-self:center;width:48px;font-size:19px;line-height:1}
+/* A bar, as a dot would be read as part of the letter. */
+[dir=rtl] .fs-days .now::after{bottom:7px;width:14px;height:3px;border-radius:var(--rpill)}
+[dir=rtl] .fs-ring-l li{font-size:clamp(15px,4.5vw,18px)}
+[dir=rtl] :is(.fs-pl .drow-n,.fs-new){font-size:18px}
+[dir=rtl] :is(.fs-ring-l small,.fs-ring-t small){font-size:clamp(13px,3.8vw,15px)}
+[dir=rtl] .fs-ring-l li{align-items:center}
+[dir=rtl] :is(.fs-meal,.fs-home) .fs-mac span:not(.num){font-size:16px}
+[dir=rtl] .fs-rt b{line-height:26px}
+[dir=rtl] .pmfs b{font-size:15px;line-height:20px}
+[dir=rtl] .pmfs small{font-size:14px}
+[dir=rtl] :is(.pmeal-n,.fs-top .dhead-t,.fs-go,.tsec-h){letter-spacing:0}
+.asrow.two{min-height:96px}
+.aswk{display:flex;gap:var(--s4);margin-top:var(--s2)}.aswk>span{display:flex}
+.aswk img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--fs-well)}.aswk img+img{margin-inline-start:-8px;box-shadow:0 0 0 2px var(--raised)}
+/* A meal's foods side by side. */
+.fs-pics{display:flex;align-items:center;margin-top:6px}
+#app .fs-pl .fs-pics :is(.fs-mp,.fs-mph){width:var(--ph);height:var(--ph)}.fs-pics{--ph:clamp(40px,12vw,47px)}.fs-pics>img,.fs-pics .fs-mph img{flex:none;width:var(--ph);height:var(--ph);border-radius:50%;object-fit:cover;background:var(--fs-well)}
+.fs-pics>img{margin-inline-start:-10px;box-shadow:0 0 0 2px var(--raised)}
+.fs-pics em{margin-inline-start:var(--s2);font-style:normal;font-size:15px;font-weight:600;color:var(--sub)}
+.drow-n small{font-size:14px;font-weight:500;color:var(--sub)}
+#app .fs-pl .droutine.fs-mh{margin:0;padding:0;min-height:0}
+#app .fs-mh .tsec-h{font-size:18px;line-height:24px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
 /* The meal plan (4.86): its goal a tap away, one more meal at the foot of the list, and what to do with the whole of it. */
-.fs-pl>.fs-kcal{display:flex;align-items:baseline;justify-content:center;gap:var(--s2)}
-.fs-pl>.fs-kcal b{font-size:44px;line-height:48px}
-.fs-goal{display:flex;align-items:center;justify-content:center;gap:var(--s1);min-height:44px;margin:0 auto;padding:0 var(--s3);border:0;background:none;color:var(--sub);font-size:16px}
-.fs-goal .ico{width:16px;height:16px}
-.fs-goal+.fs-mac{margin-top:0}
-#app .fs-pl .dmain:is([data-pslot],[data-row]){padding-block:var(--s2)}
-#app .fs-pl .dmain:is([data-pslot],[data-row]) .drow-s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;line-height:19px}
-.fs-addm{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:62px;padding:0;border:0;background:none;color:var(--text);font-size:17px;font-weight:600}
-.fs-addm i{display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;border:2px solid var(--fs-line);border-radius:50%;color:var(--sub)}
-.fs-addm .fs-ic{width:20px;height:20px}
+.fs-goal{display:inline-flex;align-items:center;gap:var(--s1);min-height:44px;padding:0;border:0;background:none;color:var(--sub);font-size:18px;font-weight:500}
+.fs-start .fs-goal{display:flex;margin:0 auto}
+.fs-goal .ico{width:16px;height:16px;margin-inline-start:2px}
+#app .fs-pl .dmain:is([data-pslot],[data-row]){padding-block:10px}
+.as-q+.aslist{margin-top:var(--s4)}
+.fs-cft{display:flex;justify-content:space-between;gap:var(--s2);border-top:1px solid var(--border)}
+.fs-addm{display:flex;align-items:center;gap:var(--s2);min-width:0;min-height:56px;padding:0;border:0;background:none;color:var(--text);font-size:clamp(15px,4.3vw,17px);font-weight:600;white-space:nowrap}
+.fs-addm .fs-ic{width:20px;height:20px;stroke-width:2.4}
+.fs-pl .drows:empty+.fs-cft{border-top:0}
 .fs-new{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;min-height:56px;margin-top:var(--s3);border:1.5px solid var(--fs-line);border-radius:var(--rpill);background:none;color:var(--text);font-size:17px;font-weight:600}
 .fs-row .ico-chev{flex:none;color:var(--sub)}
 .fs-none{margin:var(--s4) 0;text-align:center;font-size:16px;color:var(--sub)}
-#app .fs-pl .drows{display:block;margin:var(--s4) 0 0}
-#app .fs-pl .drow{border:0;border-radius:0;background:var(--bg);box-shadow:none;margin:0}
+/* Each part on its own card (4.87, owner, of the training page's: "by card I mean something like that, like this border"):
+   the same edge, corners and room inside as .pnl; what is alike is parted by space, and adding one more by a line. */
+.fs-sum,.fs-card,.fs-meal .fs-mac.four,.fs-meal .fs-rows,#app .pmeal{border:1px solid var(--card-edge);border-radius:var(--r5);background:var(--card)}
+.fs-sum{display:flex;align-items:center;gap:clamp(10px,7vw - 14px,24px);margin-top:var(--s3);padding:var(--s3) var(--s4)}
+.fs-ring{position:relative;flex:none;display:grid;place-items:center;width:clamp(96px,30vw,128px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;color:var(--text)}
+.fs-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:var(--fs-line);stroke-width:9}
+.fs-ring .p{stroke:var(--accent)}.fs-ring .c{stroke:var(--fs-c)}.fs-ring .f{stroke:var(--fs-f)}
+.fs-ring-t b{display:block;font-family:var(--display);font-size:clamp(22px,7vw,28px);line-height:32px;font-weight:700;letter-spacing:-.02em}
+.fs-ring-t small{display:flex;align-items:center;justify-content:center;gap:var(--s1);font-size:14px;line-height:18px;color:var(--sub)}
+.fs-ring-t .ico{width:14px;height:14px}
+.fs-ring-l{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);margin:0;padding:0;list-style:none}
+.fs-ring-l li{display:flex;align-items:baseline;gap:var(--s1);font-size:clamp(15px,4.2vw,16px);line-height:24px}
+.fs-ring-l i{align-self:center;flex:none;width:10px;height:10px;margin-inline-end:var(--s1);border-radius:50%;background:var(--accent)}
+.fs-ring-l .c i{background:var(--fs-c)}.fs-ring-l .f i{background:var(--fs-f)}
+.fs-ring-l span{flex:1;min-width:0;color:var(--sub)}
+.fs-ring-l b{font-size:clamp(16px,4.7vw,18px);font-weight:700}
+.fs-ring-l small{font-size:clamp(13px,3.7vw,14px);color:var(--sub)}
+.fs-card{margin-top:var(--s3);padding:var(--s2) var(--s4) 0}
+.fs-meal .fs-rows:empty{display:none}
+#app .fs-pl .drows{display:block;margin:0 0 var(--s1)}
+#app .fs-pl .drow{border-width:0;border-radius:0;background:var(--card);box-shadow:none;margin:0}
 #app .fs-pl .dmain{display:flex;align-items:center;gap:var(--s3);min-height:62px;padding:var(--s1) 0;border:0;background:none}
 .fs-pl .fs-mp{flex:none;width:60px;height:44px}
 .fs-pl .fs-mp svg{width:59px;height:44px}.fs-pl .fs-mp :is(i,.fs-mph){width:44px;height:44px}.fs-pl .fs-mp .fs-mph{padding:0;background:none}.fs-pl .fs-mp:has(.fs-mph,i){width:44px}.fs-pl .fs-mp i .fs-ic{width:18px;height:18px}
 .fs-pl .dtext{flex:1;min-width:0}
 #app .fs-pl .drow-n{font-size:17px;font-weight:600}
 #app .fs-pl .drow-s{display:block;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fs-done{display:flex;align-items:center;justify-content:center;gap:var(--s2);min-height:68px;margin:var(--s4) 0 0;font-size:17px;font-weight:600;color:var(--sub)}
 .fs-pl .droutine{margin-top:var(--s5)}
 .fs-start{text-align:center}
 /* A meal or a food of their own: the plan's rows, its ✕ and its photograph. */
 .fs-pl .dmain .fpic{flex:none;width:44px;height:44px;margin:0;border:0;border-radius:50%}
 .fs-pl .drow-s .ddot{display:inline-block;vertical-align:middle;margin-inline:var(--s1)}
-.fs-top+.fs-pl>.fs-kcal:first-child{margin-top:var(--s3)}
 .fs-pl .dempty{text-align:center;color:var(--sub)}
 .fs-pl .dcta{border:0}
 .fs-top .dname{justify-content:center;max-width:100%;margin:0 auto}
@@ -7872,7 +7893,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-am .fs-ic{width:26px;height:26px;stroke-width:2.5}
 .fs-foot{display:flex;align-items:center;justify-content:center;gap:var(--s5);margin-top:var(--s1)}
 @media (max-height:720px){.fs-amt .fs-plate{--fs-p:92px;margin-top:0}.fs-big{height:64px;margin-top:0}.fs-big :is(b,input),.sheetbox .fs-big input{height:64px;font-size:58px;line-height:64px}.sheetbox .fs-am :is(button,label.hap){height:50px}.sheetbox .fs-fn{margin-top:var(--s1);font-size:24px;line-height:30px}}
-@media (max-width:350px){.fs-mac b{font-size:22px}}
+@media (max-width:350px){.fs-mac b{font-size:22px}.fs-meal .fs-mac.four span:not(.num){font-size:13px}}
 .sheetbox .fs-foot .tlink{margin:0;padding:0 var(--s2);min-height:var(--hit);width:auto;border:0;background:none;font-size:15px}
 .fs-foot .d{color:var(--danger)}
 /* ---- a photo for each workout day (owner, 25 Dec) ----------------------------------------

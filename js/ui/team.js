@@ -15,7 +15,7 @@ import {exName, planName} from "../i18n/exnames.js";
 import {foodName, loadFoods} from "../engine/nutrition.js";
 import {GOALS, GOAL_ORDER, goalOf} from "../data/goals.js";
 import {EXDB, LIB, addMine, exIdOf} from "../data/exercises.js";
-import {packPlan, planSummary} from "../engine/planshare.js";
+import {slotsOf, packPlan, planSummary} from "../engine/planshare.js";
 import {mealSlots} from "../engine/meals.js";
 import {rebase} from "../engine/drift.js";
 import {cleanChanges, cleanUpdate, daysApart, newPair, nowOf, packChanges, packUpdate, seal, unseal, weekOf, weigh} from "../engine/team.js";
@@ -254,7 +254,7 @@ function take(){
     l.push({f:c.f,was:nowOf(c.f),now:c.f==="program"?c.now.program.name:c.f==="meals"?"":c.now});
     if(c.f==="goal"){S.profile.goal=c.now;if(W.food)["kcal","p"].forEach(function(f){if(W.food[f]&&W.food[f]!==num(S.goals[f])){l.push({f:f,was:num(S.goals[f]),now:W.food[f]});S.goals[f]=W.food[f];}});}
     else if(c.f==="program")addProgram(takeProgram(c.now),true);
-    else if(c.f==="meals")S.mealSlots=c.now.meals.map(function(m){var s={id:m.id,plan:JSON.parse(JSON.stringify(m.plan))};if(m.name)s.name=m.name;return s;});
+    else if(c.f==="meals")S.mealSlots=slotsOf(c.now.meals);
     else S.goals[c.f]=c.now;});
   if(got("kcal")||got("p")||got("goal")){var g=S.goals,fat=goalOf(S.profile.goal).fat||.28;g.f=Math.round(num(g.kcal)*fat/9);g.c=Math.max(50,Math.round((num(g.kcal)-num(g.p)*4-g.f*9)/4));
     /* These are the coach's own targets now, whichever program is on: the plan check does not offer to undo a yes. */

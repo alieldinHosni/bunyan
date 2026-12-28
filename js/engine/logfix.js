@@ -14,7 +14,7 @@
    way to put them back (returning the sessions to save again). The
    version is set either way (db.logFixV), so this runs once. */
 import {exRec, EXDB, exerciseLibraryReady, exIdOf, LIB, muscleOf, pairOfDumbbells} from "../data/exercises.js";
-import {matchExercise} from "./splitparse.js";
+import {matchExercise} from "./exmatch.js";
 import {bodyAtIn} from "./lifts.js";
 import {num} from "../util.js";
 

@@ -24,7 +24,7 @@ import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
 import {goalOf, whyNoCut} from "../data/goals.js";
 import {FOODDB, foodName, fuzzyFoods, gramsFor, nutritionFor, parseFoodInput, searchFoods} from "../engine/nutrition.js";
 import {mealName} from "../engine/meals.js";
-import {matchExercise} from "../engine/splitparse.js";
+import {matchExercise} from "../engine/exmatch.js";
 import {editDist, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch} from "../engine/text.js";
 import {fold, spell} from "../coach/intent.js";
 import {t, tl, tu} from "../i18n/dict.js";

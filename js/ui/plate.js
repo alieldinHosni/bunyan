@@ -42,12 +42,12 @@ var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.
  +'<path class="fd-cut" d="M331.4 48.900c1.8-1.3 3.6-.4 3.6 1.900v110.800a5.7 5.7 0 0 1-11.4 0l1.1-41.100c.1-1.7-.7-2.5-2.4-2.500h-7.600c-2.2 0-3.3-1.1-3.3-3.3 0-27 5.2-53.6 20-65.800z"/>';
 /* The three macros. goals: each against its target, with a bar; without, a short key. */
 /* k: the calories first, in the same row (the amount sheet: all that an amount comes to, together). */
-/* With goals.k (4.86, a meal): the four as one row, each eaten of planned over its own bar. */
+/* With goals.k (a meal): the four as one row, what the whole meal is, and under each how much of it is eaten. */
 function macros(v,goals,w){
   var four=v.k!=null,of=function(a,b){return '<bdi dir="ltr"><b class="num">'+a+'</b><small class="num">/'+b+'</small></bdi>';},bar=function(a,b){return '<i aria-hidden="true">'+(goals?'<u style="width:'+(b?Math.min(100,Math.round(a/b*100)):0)+'%"></u>':'')+'</i>';};
-  return '<div class="fs-mac'+(goals?'':' key')+(four?' four':'')+'">'+(four?'<div class="k"><p>'+(goals?of(v.k,goals.k):'<b class="num" dir="ltr">'+v.k+'</b>')+'</p><span>'+w.k+'</span>'+(goals?bar(goals.kq,100):'<i aria-hidden="true"></i>')+'</div>':'')
+  return '<div class="fs-mac'+(goals?'':' key')+(four?' four':'')+'">'+(four?'<div class="k"><p>'+'<b class="num" dir="ltr">'+(goals?goals.k:v.k)+'</b>'+'</p><span>'+w.k+'</span>'+(goals?bar(goals.kq,100):'<i aria-hidden="true"></i>')+'</div>':'')
     +[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
-    return '<div class="'+m[0]+'"><p>'+(goals&&(m[2]||four)?of(m[1],m[2])+(four?'':' <small>'+w.g+'</small>'):'<b class="num">'+m[1]+'</b> <small>'+w.g+'</small>')+'</p><span>'+w[m[0]]+'</span>'+bar(m[1],m[2])+'</div>';}).join("")+'</div>';}
+    return '<div class="'+m[0]+'"><p>'+(goals&&m[2]&&!four?of(m[1],m[2])+' <small>'+w.g+'</small>':'<b class="num">'+(four&&goals?m[2]:m[1])+'</b> <small>'+w.g+'</small>')+'</p><span>'+w[m[0]]+'</span>'+bar(m[1],m[2])+'</div>';}).join("")+'</div>';}
 /* The page's one main button: its words, and what it does in a ring at the end. */
 function goBtn(attrs,label,icon,cls){
   return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}

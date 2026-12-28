@@ -7,7 +7,7 @@ import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, fold} from "../../coach/intent.js";
 import {addDays as addDaysW} from "../../engine/schedule.js";
 import {LIB, muscleOf} from "../../data/exercises.js";
-import {matchExercise} from "../../engine/splitparse.js";
+import {matchExercise} from "../../engine/exmatch.js";
 import {changeOf, gloss, retell, understand} from "../../coach/understand.js";
 import {faqById} from "../../engine/faq.js";
 import {lookup, ownTerms} from "../../engine/kbsearch.js";

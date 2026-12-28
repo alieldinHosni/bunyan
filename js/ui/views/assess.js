@@ -16,10 +16,10 @@ import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
 import {partCandidates} from "../../engine/build.js";
-import {wdName, weekOrder} from "../../engine/schedule.js";
+import {isoWeekday, wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
 import {volumeCheck} from "../../engine/volume.js";
-import {AVOID_OPTS, allowed, buildMealPlan, likeable, plateFoods} from "../../engine/mealplan.js";
+import {AVOID_OPTS, allowed, buildMealWeek, likeable, plateFoods} from "../../engine/mealplan.js";
 import {leftName, FOODDB, foodById, foodName, ownFood, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {S} from "../../state.js";
@@ -92,13 +92,13 @@ var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told
 import {causeSays, solve} from "../../engine/solve.js";
 import {solutions} from "../solutions.js";
 import {plateSvg} from "../plate.js";
-import {foodPic} from "../../data/foodicons.js";
+import {foodPhoto, foodPic} from "../../data/foodicons.js";
 /* A birth in the last year: its own few questions (js/engine/conditions.js birthStage). */
 function hadBaby(a){return asked("birth",Object.assign({},a,{add:null}));}
 /* Every woman is asked, on a screen of its own, early (owner, 26 Dec: "make sure the post pregnancy and
    pelvic floor shows in the assessment when the user choose female … this is very crucial"). */
 var WOMEN=["pregnancy_early","pregnancy_late","postpartum","pelvic_symptoms"];
-var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,bar:1,job:1,diet:1,sleep:1,stress:1};
+var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,bar:1,job:1,diet:1,mweek:1,sleep:1,stress:1};
 /* Optional: the list a screen fills; empty, Next says Skip. */
 var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
 /* Asked at all: the table of who is asked what is the engine's (js/engine/conditions.js WHEN), so the
@@ -145,7 +145,7 @@ function draftFrom(){
     sex:S.onboarded||num(p.age)?p.sex||"m":"",age:num(p.age)||"",height:num(p.height)||"",
     weight:lastWeight()||num(p.weight)||"",goal:!(S.onboarded||num(p.age))?"":GOALS[p.goal]?p.goal:"lose",steady:JSON.parse(JSON.stringify(p.steady||{})),medi:JSON.parse(JSON.stringify(p.medi||{})),level:LEVELS[p.level]?p.level:"some",
     days:num(p.days)||3,mins:num(p.mins)||60,cardio:(p.cardio&&p.cardio.mode)||"none",gear:gearDraft(S.gear,S.kit,p.bar).gear,kit:gearDraft(S.gear,S.kit,p.bar).kit,kq:"",gx:gearDraft(S.gear,S.kit,p.bar).gear==="custom",bar:p.bar||null,job:p.job||"desk",limits:(p.limits||[]).slice(),health:(p.health||[]).slice(),conds:(p.conds||[]).slice(),birth:JSON.parse(JSON.stringify(p.birth||{})),preg:JSON.parse(JSON.stringify(p.preg||{})),bsigns:((p.birth||{}).signs||[]).slice(),bchecks:((p.birth||{}).checks||[]).slice(),faults:(p.faults||[]).slice(),lapse:p.lapse||"steady",
-    meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),
+    meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",mweek:/^(vary|mix|same)$/.test(pr.mweek)?pr.mweek:"vary",likes:(pr.likes||[]).slice(),
     sleep:num(p.sleep)||7.5,stress:p.stress||"normal",wd:(p.wd||[]).map(Number),focus:(p.focus||[]).slice(),goals2:goalsOf(p).slice(1),
     nolift:(S.skip||[]).slice(),split:null,done:false};}
 
@@ -196,7 +196,7 @@ function liftsFilter(a){
   var r=document.querySelector("#app .asnl-r"),c=document.querySelector("#app .asnl-c");if(!r||!c)return;
   r.innerHTML=liftHits(a);c.hidden=!!lqNorm(a.nq);}
 function foodPrefs(a,variant){
-  return Object.assign({meals:num(a.meals)||4,diet:a.diet,avoid:a.avoid.slice(),powder:!!a.powder,style:a.style,likes:(a.likes||[]).slice(),sex:a.sex,variant:variant||0},FOODDB?ownFood():{});}
+  return Object.assign({meals:num(a.meals)||4,diet:a.diet,avoid:a.avoid.concat(isPreg(a)?["p:"]:[]),powder:!!a.powder,style:a.style,likes:(a.likes||[]).slice(),sex:a.sex,variant:variant||0,how:a.mweek||"vary"},FOODDB?ownFood():{});}
 /* The kitchens a meal plan can be written from (js/engine/mealplan.js). */
 /* A food name made searchable: lower case, Arabic without its marks and with one alef,
    ya and ta marbuta each. */
@@ -277,7 +277,7 @@ var STAGES=[
   ["kcal","Working out your calories…",function(a,o){o.tg=macroTargets();o.td=tdee();},"food"],
   /* The meals need the food database, which loads on the way to this screen. */
   ["meals","Putting your meals together…",function(a,o){o.meals=null;
-    if(o.tg&&FOODDB)try{o.meals=buildMealPlan(o.tg,foodPrefs(a));}catch(e){o.meals=null;}},"food"]];
+    if(o.tg&&FOODDB)try{var wd=isoWeekday(today()),fp=foodPrefs(a);o.meals=buildMealWeek(o.tg,fp,"vary",[wd])[wd];}catch(e){o.meals=null;}},"food"]];
 function stageRun(a,i,o){withDraft(a,function(){STAGES[i][2](a,o);});
   /* The assessment asks for a weight before this step (youOk); without one there are no targets. */
   var l=stagesFor(a);
@@ -407,7 +407,7 @@ function welcome(){
    +'<div class="wel-dots" aria-hidden="true">'+WELCOME.map(function(c,i){return '<i'+(i===(V.welAt||0)?' class="on"':'')+'></i>';}).join("")+'</div></div>';}
 /* The eleven questions in three named steps, shown in the header so the assessment reads as
    three short parts; the bar still fills per question. */
-var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","older","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life"]],["Your body",["limits","health","medicine","meals","diet","avoid","style","likes","sleep","stress"]]];
+var GROUPS=[["You",["use","sex","women","preg","birth","birthfeed","birthnow","birthrun","height","weight","older","goal","goal2","level","lapse"]],["Your week",["week","xweek","mins","cardio","gear","gearx","bar","focus","nolift","life"]],["Your body",["limits","health","medicine","meals","diet","avoid","style","likes","mweek","sleep","stress"]]];
 function groupOf(s){for(var i=0;i<GROUPS.length;i++)if(GROUPS[i][1].indexOf(s)>=0)return i;return -1;}
 /* The progress is a course of stones being laid (3.85; bunyan is a structure): one for each
    question, over the name of its part; Next sets the next one down, Back lifts it off. */
@@ -696,6 +696,15 @@ function body(a){
     h+='<div class="aslist" role="radiogroup">'+[3,4,5,6].map(function(m){var on=String(a.meals)===String(m);
       return '<button class="asrow radio'+(on?' on':'')+'" role="radio" data-as="meals|'+m+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span class="num">'+m+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';
     h+=lbl(t("Protein powder"))+'<div class="ascards as2">'+card("powder","1",t("I use it"),"",!!a.powder)+card("powder","0",t("No powder"),"",!a.powder)+'</div>';}
+  /* 4.87 (owner, 28 Dec: "it can also be a question in the assessment, if the user prefers which option"). */
+  else if(s==="mweek"){
+    /* Three days of each, a breakfast and a dinner: seen, not explained. */
+    var fits=function(ids){return ids.map(function(id){return (FOODDB||[]).filter(function(f){return f.id===id;})[0];}).filter(function(f){return f&&foodPhoto(f)&&allowed(f,{diet:a.diet,avoid:a.avoid||[]});}).slice(0,3);},
+      am=fits(["egg_boiled","ful","mango","oats","banana","apple"]),pm=fits(["salmon_ck","koshari","kofta","lentils","rice_egyptian","potato_baked"]),
+      ph=function(f){return '<img src="'+foodPhoto(f)+'" alt="" decoding="async">';},days=function(x,y){return am.length<3||pm.length<3?'':'<span class="aswk" aria-hidden="true">'+[0,1,2].map(function(n){return '<span>'+ph(am[x?n:0])+ph(pm[y?n:0])+'</span>';}).join("")+'</span>';};
+    h+=q(t("Your week of meals"));
+    h+='<div class="aslist" role="radiogroup">'+[["vary","Different every day",1,1],["mix","Same breakfast",0,1],["same","Same every day",0,0]].map(function(x){var on=a.mweek===x[0];
+      return '<button class="asrow radio two'+(on?' on':'')+'" role="radio" data-as="mweek|'+x[0]+'" aria-checked="'+on+'" aria-pressed="'+on+'"><span>'+esc(t(x[1]))+days(x[2],x[3])+'</span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>';}
   else if(s==="diet"){
     h+=q(t("How do you eat?"));
     h+='<div class="ascards">'+[["any","Everything"],["veg","Vegetarian"],["pesc","Pescatarian"],["vegan","Vegan"]].map(function(x){
@@ -936,6 +945,7 @@ function mealsResult(a,r){
          +'<ul class="as-dex">'+m.items.map(function(x){return '<li><span>'+esc(foodLabel(x))+'</span><span class="num">'+esc(tl(x.label||""))+'</span></li>';}).join("")+'</ul></details></div>';}).join("")+'</div>'
      /* What the diet and the foods left out cost, said in sight, not folded (3.88). */
      +(mt.p<r.tg.p*.9?'<p class="as-note">'+esc(t("With what you leave out, these meals reach {a} g of your {b} g of protein.").replace("{a}",mt.p).replace("{b}",r.tg.p))+'</p>':'')
+     +(a.mweek!=="same"?'<p class="as-note">'+esc(t(a.mweek==="mix"?"These are today's meals. Lunch and dinner change through the week.":"These are today's meals. Each day of the week has its own."))+'</p>':'')
      +whyFold([["as-why",esc(mealsWhy(a,r.meals))],["as-note",esc(t("The day comes to {k} kcal and {p} g of protein. Every food and amount can be changed in Food → Plan.").replace("{k}",fmtN(mt.kcal)).replace("{p}",mt.p))]]);}
   h+='</section>';
   return h;}

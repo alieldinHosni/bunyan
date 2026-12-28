@@ -436,6 +436,8 @@ function foodSheet(){
       pick(t("Meals a day"),"",{items:[3,4,5,6].map(function(n){return ["meals|"+n,String(n)];}),value:"meals|"+(num(pr.meals)||4),attr:"nset",label:t("Meals a day")})
      +pick(t("Meal names"),t(mealStyle()==="named"?"Breakfast, lunch, dinner, snacks":"Meal 1, Meal 2, Meal 3…"),
         {items:[["named",t("Named")],["numbered",t("Numbered")]],value:mealStyle(),attr:"mstyle",label:t("Meal names")})
+     +'<div class="srow srow-pick">'+words(t("Through the week"),"")
+     +'<div class="aschips">'+[["vary","Different meals"],["mix","Same breakfast"],["same","Same every day"]].map(function(d){return nchip("nset","mweek|"+d[0],t(d[1]),(pr.mweek||"vary")===d[0]);}).join("")+'</div></div>'
      /* The six kitchens the meal plan is written from (js/engine/mealplan.js), as chips:
         six segments would not fit a phone's width. */
      +'<div class="srow srow-pick">'+words(t("Food style"),t("The kitchen your meal plan comes from first"))

@@ -391,6 +391,9 @@ function buildMealPlan(targets,pref){
   /* The foods they said they like (the assessment) count as eaten on a couple of days:
      ahead of the app's own choice, behind what the log shows they eat most. */
   var me=Object.assign({},(H&&H.eaten)||{});(pref.likes||[]).forEach(function(id){me[id]=(me[id]||0)+2;});
+  /* A day of a week (buildMealWeek): what the days before it had comes after what they did not. */
+  var had=pref.had||null,W=had?function(id){return 1/(1+2*(had.f[id]||0));}:null;
+  if(W)Object.keys(me).forEach(function(id){me[id]*=W(id);});
   pref=Object.assign({},pref,{mine_eaten:me});
   MINE={};(pref.mine||[]).forEach(function(f){if(f&&f.id&&!unsure(f,pref))MINE[f.id]=f;});
   /* What is on the day already, and the foods they said they like that are not: a plate
@@ -401,7 +404,7 @@ function buildMealPlan(targets,pref){
      answer only ever took it out). */
   if(pref.powder&&shape.some(function(x){return x[0]==="Snack";}))likes.whey=1;
   /* A slot that is always filled counts whole; an optional one can come out empty. */
-  var brings=function(pl){var c=0;pl.s.forEach(function(sl){if(sl.ids.some(function(id){return likes[id]&&!(id==="whey"&&pl.k!=="shake")&&!pref.done[id]&&allowed(food(id),pref);}))c+=sl.g!=null||sl.min>0?1:0.4;});return c;};
+  var brings=function(pl){var c=0;pl.s.forEach(function(sl){var b=0;sl.ids.forEach(function(id){if(likes[id]&&!(id==="whey"&&pl.k!=="shake")&&!pref.done[id]&&allowed(food(id),pref))b=Math.max(b,W?W(id):1);});c+=b*(sl.g!=null||sl.min>0?1:0.4);});return c-(had?.7*(had.k[pl.k]||0):0);};
   /* The liked foods no plate holds, each with its own plate, tried first where they belong; a
      day with no snack has them at breakfast. Another version starts further down the list. */
   var extra=turn((pref.likes||[]).filter(function(id){return !isPlated(id,shape);}).map(food).filter(function(f){return likeable(f)&&allowed(f,pref);}).map(plateFor),v),
@@ -412,40 +415,40 @@ function buildMealPlan(targets,pref){
     /* Protein is spread more evenly than energy: half by the meal's share, half equally. */
     var tg={kcal:targets.kcal*share,p:targets.p*(share+1/n)/2,c:targets.c*share,f:targets.f*share};
     var plates=forMeal(kind).concat(ordered(PLATES[kind],pref.style,v+i));
-    if(Object.keys(likes).length)plates=plates.map(function(pl,ix){return {pl:pl,ix:ix,b:used[pl.k]?-1:brings(pl)};}).sort(function(a,b){return b.b-a.b||a.ix-b.ix;}).map(function(x){return x.pl;});
-    var meal=null,usual=null;
+    if(had||Object.keys(likes).length)plates=plates.map(function(pl,ix){return {pl:pl,ix:ix,b:used[pl.k]?-9:brings(pl)};}).sort(function(a,b){return b.b-a.b||a.ix-b.ix;}).map(function(x){return x.pl;});
+    var meal=null,usual=null,key="";
     /* Their own meal for this kind first, the one usually eaten at this meal before
        another; each once a day. */
     var own=H&&H.usual&&H.usual[kind]?H.usual[kind].slice():[];
     if(names)own.sort(function(a,b){return (b.slot===names[i]?1:0)-(a.slot===names[i]?1:0);});
     for(var q=0;q<own.length&&!meal;q++){
       var up=usualPlate(own[q],pref);
-      if(!up||usedUsual[up.k])continue;
+      if(!up||usedUsual[up.k]||had&&(had.k[up.k]||0)>1)continue;
       var it=solve(up,tg,pref,0);
       if(!it||!it.length)continue;
       var e=0;it.forEach(function(x){e+=x.f.kcal*x.g/(x.f.per||100);});
-      if(Math.abs(e-tg.kcal)<=tg.kcal*USUAL_FIT){usedUsual[up.k]=1;meal=it;usual=own[q];}}
+      if(Math.abs(e-tg.kcal)<=tg.kcal*USUAL_FIT){usedUsual[up.k]=1;key=up.k;meal=it;usual=own[q];}}
     /* Then a meal they built themselves (pref.saved, from My foods), sized the same way
        and each once a day; Another version starts the list somewhere else. */
     var sv=pref.saved||[],saved=null;
     for(var q2=0;q2<sv.length&&!meal;q2++){
       var sm=sv[(q2+v+i)%sv.length],up2=usualPlate(sm,pref);
-      if(!up2||usedUsual[up2.k])continue;
+      if(!up2||usedUsual[up2.k]||had&&(had.k[up2.k]||0)>1)continue;
       var it2=solve(up2,tg,pref,0);
       if(!it2||!it2.length)continue;
       var e2=0;it2.forEach(function(x){e2+=x.f.kcal*x.g/(x.f.per||100);});
-      if(Math.abs(e2-tg.kcal)<=tg.kcal*USUAL_FIT){usedUsual[up2.k]=1;meal=it2;saved=sm;}}
+      if(Math.abs(e2-tg.kcal)<=tg.kcal*USUAL_FIT){usedUsual[up2.k]=1;key=up2.k;meal=it2;saved=sm;}}
     for(var k=0;k<plates.length&&!meal;k++){
       var pl=plates[k];
       if(used[pl.k]&&k<plates.length-1)continue;
       var items=solve(pl,tg,pref,v);
-      if(items&&items.length){used[pl.k]=1;meal=items;}}
+      if(items&&items.length){used[pl.k]=1;key=pl.k;meal=items;}}
     if(!meal)meal=solve(FALLBACK,tg,pref,v+i);
     /* Every protein on the list ruled out (a vegan without soy or beans): the plate without
        one, never an empty meal; the result says what the day is short of. */
     if(!meal||!meal.length)meal=solve({k:"plain",s:FALLBACK.s.slice(1)},tg,pref,v+i);
     (meal||[]).forEach(function(x){if(x.g>0)pref.done[x.f.id]=1;});
-    out.push({named:names?names[i]:null,n:names?null:i+1,name:"",solved:meal||[],items:[],todo:[],usual:usual?usual.days:0,saved:saved?saved.name:""});});
+    out.push({named:names?names[i]:null,n:names?null:i+1,name:"",solved:meal||[],items:[],todo:[],key:key,usual:usual?usual.days:0,saved:saved?saved.name:""});});
   /* The day as a whole: rounding to servings drifts. Carbs in the meals take up the
      difference, a serving step at a time, within their bounds: the app's plates first,
      a meal of their own (usual or saved) only when nothing else can move, so it stays
@@ -835,4 +838,57 @@ function slotKind(id,all){
   if(id==="Breakfast"||id==="Snack")return id;if(id==="Lunch"||id==="Dinner")return "Main";
   var i=all.map(function(x){return x.id;}).indexOf(id),sh=SHAPE[Math.max(2,Math.min(6,all.length))][Math.min(Math.max(i,0),5)];return sh?sh[0]:"Main";}
 
-export {FAMILY, slotKind, mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+
+/* ---- a week of days (4.87) --------------------------------------------------------------
+   Owner, 28 Dec: "it will be better to have different options for different days, that will show
+   flexibility … specially if the user selected his preference". One day repeated had room for a quarter
+   to a half of twenty foods liked. Seven days built one after the other, each a whole day for the same
+   targets, by the same rules: what the days before had gives its place to what they did not, so the
+   foods they like go round. A usual or saved meal comes twice in the week at most.
+   how: "vary" every meal; "mix" one breakfast, the rest changing. days: the seven weekdays (1 Monday),
+   the first of them the day it is built on: that one is the plan a single day would be. */
+function buildMealWeek(targets,pref,how,days){
+  var had={f:{},k:{}},out={},first=null;
+  days.forEach(function(wd,i){
+    var p=oneDay(targets,pref,i?had:null,i,how==="mix"?first:null);if(!i)first=p;
+    hasHad(had,p);out[wd]=p;});
+  return out;}
+function hasHad(had,p){p.forEach(function(m){if(m.key)had.k[m.key]=(had.k[m.key]||0)+1;m.items.forEach(function(x){had.f[x.fid]=(had.f[x.fid]||0)+1;});});return had;}
+/* One day of the week made again, another way; the other six stay. n: how many times it was asked for. */
+function buildMealDay(targets,pref,how,week,wd,n){
+  var had={f:{},k:{}},first=null;
+  Object.keys(week).forEach(function(d){hasHad(had,week[d]);if(+d!==+wd&&!first)first=week[d];});
+  return oneDay(targets,pref,had,n*3,how==="mix"?first:null);}
+/* A day is made a few ways, and kept when it comes to its targets: energy within 5%, protein not short, nor
+   over where the target is small (kidney disease). Among those that do, the one whose meals are the size they
+   should be, with more of what they like that the week has not had. same: a day whose breakfast this one has. */
+function oneDay(targets,pref,had,i,same){
+  var best=null,likes={},small=targets.p*4/targets.kcal<.15,sum=function(l,k){return l.reduce(function(a,x){return a+(+x[k]||0);},0);};
+  (pref.likes||[]).forEach(function(id){likes[id]=1;});
+  for(var t=0;t<60&&!(best&&best.ok&&t>=7);t++){
+    var p=buildMealPlan(targets,Object.assign({},pref,{variant:(+pref.variant||0)+i+t*7,had:had,likes:t<40?pref.likes:[]}));
+    if(same&&t<50)p.forEach(function(m,j){if(slotKindOf(p.length,j)==="Breakfast"&&same[j]&&same[j].items.length)
+      p[j]=Object.assign({},m,JSON.parse(JSON.stringify({items:same[j].items,key:same[j].key,usual:same[j].usual,saved:same[j].saved})));});
+    if(small||same)settle(p,targets,small,same&&t<50);
+    var all=[];p.forEach(function(m){all=all.concat(m.items);});
+    var k=Math.abs(sum(all,"kcal")/targets.kcal-1),pr=sum(all,"p")/targets.p-1,bad=Math.max(0,k-.05)*2+Math.max(0,-pr-.08)*2+Math.max(0,pr-(small?.1:.6))*(small?4:1),gain=0;
+    all.forEach(function(x){if(likes[x.fid]&&!(had&&had.f[x.fid]))gain++;});
+    /* Meals of the size they should be: not a yogurt for breakfast and half the day at lunch. */
+    var lop=0,sh=SHAPE[Math.max(2,Math.min(6,p.length))];p.forEach(function(m,j){lop+=Math.max(0,Math.abs(sum(m.items,"kcal")/targets.kcal-sh[j][1])-.07);});
+    var one={p:p,ok:bad===0,v:-bad*100-lop*12+gain-t*.05};if(!best||one.ok&&!best.ok||one.ok===best.ok&&one.v>best.v)best=one;}
+  return best.p;}
+/* A day brought to its numbers by its amounts: where little protein is asked for, less of what is mostly protein,
+   down to half; then more or less of its bread, rice and fruit. keep: the breakfast stays as it is every day. */
+function settle(p,targets,small,keep){
+  var l=[],sum=function(k){return p.reduce(function(a,m){return a+m.items.reduce(function(b,x){return b+(+x[k]||0);},0);},0);};
+  p.forEach(function(m,j){if(!(keep&&slotKindOf(p.length,j)==="Breakfast")&&!m.usual&&!m.saved)m.items.forEach(function(x,i){var f=food(x.fid);if(f&&x.grams>0)l.push({m:m,i:i,f:f,g:x.grams,r:f.p*4/(f.kcal||1)});});});
+  var at=function(x){return x.m.items[x.i];},put=function(x,g){x.m.items[x.i]=Object.assign({},at(x),itemOf({f:x.f,g:g}));};
+  for(var n=0;n<80;n++){
+    var over=small&&sum("p")>targets.p*1.05,k=sum("kcal")/targets.kcal-1,x;
+    if(over){x=l.filter(function(y){var g=at(y).grams;return y.r>=.18&&g-10>=Math.max(15,y.g*.5);}).sort(function(a,b){return at(b).p-at(a).p;})[0];if(x){put(x,at(x).grams-10);continue;}}
+    if(Math.abs(k)<=.04)break;
+    x=l.filter(function(y){var st=stepOf(y.f,y.g,"C"),g=at(y).grams+(k<0?st:-st);return roleOf(y.f)==="C"&&y.r<.18&&g<=y.g*1.75&&g>=y.g*.5&&y.f.kcal*st/(y.f.per||100)<targets.kcal*.1;}).sort(function(a,b){return (at(a).grams/a.g-at(b).grams/b.g)*(k<0?1:-1);})[0];
+    if(!x)break;put(x,at(x).grams+(k<0?1:-1)*stepOf(x.f,x.g,"C"));}
+  return p;}
+function slotKindOf(n,i){return ((SHAPE[Math.max(2,Math.min(6,n))]||[])[i]||[])[0];}
+export {buildMealDay, buildMealWeek, FAMILY, slotKind, mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};

@@ -61,12 +61,18 @@ function settleTabs(){
   if(window.scrollY>y)window.scrollTo(0,y);}
 /* The held header gets its ground only while it is held, so above that the page's picture shows. */
 /* The page has been scrolled, or has nothing to scroll: what Food keeps under its first
-   screen shows (index.html .fs-home~*). */
-function syncMore(){
-  var r=document.documentElement;
-  r.classList.toggle("moved",window.scrollY>12||r.scrollHeight-window.innerHeight<=40);}
-function syncStuck(){
-  syncMore();
+   screen shows (index.html .fs-home~*). Said on the page itself, not on the whole app (4.87, owner:
+   "it keeps flashing when I open any of the meals pages, and when I get back"): one switch for all
+   of them turned as the next page came, too short to scroll, and what the page left behind keeps
+   hidden showed on its way out, and again on the way back. A page moved aside or copied keeps its
+   own. It fades only under a scroll: a page drawn is as it is from its first frame. */
+function syncMore(scroll){
+  var r=document.documentElement,a=document.getElementById("app");if(!a)return;
+  var on=window.scrollY>12||r.scrollHeight-window.innerHeight<=40;
+  if(scroll!==true)a.classList.remove("fades");
+  if(on!==a.classList.contains("moved")){a.classList.toggle("fades",scroll===true);a.classList.toggle("moved",on);}}
+function syncStuck(e){
+  syncMore(!!(e&&e.type==="scroll"));
   var st=document.querySelector("#app .pgstick"),hd=document.querySelector("#app .pghead");if(!st||!hd)return;
   var top=parseFloat(getComputedStyle(hd).top)||0;
   hd.classList.toggle("stuck",st.getBoundingClientRect().top<top-0.5);}
@@ -585,4 +591,4 @@ function curDate(){return V.fdate||today();}
 /* The meal a quick add goes into: the next one not yet logged on that date. */
 function mealNow(d){return nextMeal(d||curDate());}
 
-export {settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, wordsOf, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};
+export {syncMore, settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, wordsOf, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};

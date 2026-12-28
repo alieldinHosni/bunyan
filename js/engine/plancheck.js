@@ -20,9 +20,9 @@ import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {usesFood, usesTrain} from "./feat.js";
 import {eatGoalOf, kidneys, noCut, whyNoCut, goalOf, goalsOf} from "../data/goals.js";
 import {kitName} from "../data/gearart.js";
-import {gentle, WHOCUT} from "./conditions.js";
+import {gentle, leaveOut, WHOCUT} from "./conditions.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
-import {hasPlan, mealSlots} from "./meals.js";
+import {hasPlan, mealSlots, plansOf} from "./meals.js";
 import {allowed} from "./mealplan.js";
 import {foodById, foodName} from "./nutrition.js";
 import {lastWeight, macroTargets, tdee, who} from "./formulas.js";
@@ -49,11 +49,14 @@ function list(ms){var s=ms.map(function(m){return tm(m).trim().toLowerCase();}).
   return s.charAt(0).toUpperCase()+s.slice(1);}
 function fill(s,o){Object.keys(o).forEach(function(k){s=s.split("{"+k+"}").join(o[k]);});return s;}
 
-/* What the meal plan adds up to, across every meal that has one. */
+/* What a day of the meal plan adds up to, across every meal that has one: over a week of different days, the
+   average, and the most protein any of them has. */
 function planTotals(){
-  var t0={kcal:0,p:0,c:0,f:0};
-  mealSlots().forEach(function(s){(s.plan||[]).forEach(function(i){
-    t0.kcal+=num(i.kcal);t0.p+=num(i.p);t0.c+=num(i.c);t0.f+=num(i.f);});});
+  var days=[0,1,2,3,4,5,6].map(function(){return {kcal:0,p:0,c:0,f:0};});
+  mealSlots().forEach(function(s){var l=plansOf(s);days.forEach(function(d,n){(l[n]||l[0]).forEach(function(i){
+    d.kcal+=num(i.kcal);d.p+=num(i.p);d.c+=num(i.c);d.f+=num(i.f);});});});
+  var t0={kcal:0,p:0,c:0,f:0};days.forEach(function(d){Object.keys(t0).forEach(function(k){t0[k]+=d[k]/7;});});
+  t0.pMax=Math.max.apply(null,days.map(function(d){return d.p;}));
   return t0;}
 
 /* The active program's lifting, as the checks need it. */
@@ -171,21 +174,21 @@ function checkPlansAll(){
 
   /* ---- the meal plan against what they don't eat (3.88): a plan made before an answer
      changed, or before the food list knew what a dish holds. ---- */
-  var pfx=S.prefs||{},rule={diet:pfx.diet,avoid:pfx.avoid||[]},wrong=[];
-  if(hasPlan()&&(rule.avoid.length||(rule.diet&&rule.diet!=="any")))mealSlots().forEach(function(s){(s.plan||[]).forEach(function(i){
+  var pfx=S.prefs||{},rule={diet:pfx.diet,avoid:leaveOut(pfx,who())},wrong=[];
+  if(hasPlan()&&(rule.avoid.length||(rule.diet&&rule.diet!=="any")))mealSlots().forEach(function(s){[].concat.apply([],plansOf(s)).forEach(function(i){
     var fd=i.fid&&foodById(i.fid);if(fd&&!allowed(fd,rule)&&wrong.indexOf(foodName(fd))<0)wrong.push(foodName(fd));});});
   if(wrong.length)out.push({id:"meals-not",area:"food",sev:3,title:t("Your meal plan has food you leave out"),
-    why:fill(t("{x}: outside your diet or the foods you said to leave out. Rebuild the plan and it is gone."),{x:wrong.slice(0,4).join(S.prefs.lang==="ar"?"، ":", ")+(wrong.length>4?" …":"")}),
+    why:fill(t("{x}: outside your diet, the foods you leave out, or what is safe in pregnancy. Rebuild the plan and it is gone."),{x:wrong.slice(0,4).join(S.prefs.lang==="ar"?"، ":", ")+(wrong.length>4?" …":"")}),
     fix:{label:t("Rebuild my meals"),act:"meals"},sig:[wrong.slice().sort(),rule.diet,rule.avoid.slice().sort()]});
   /* ---- the meal plan against the targets ---- */
   if(hasPlan()&&cur){
     var pt=planTotals(),off=pt.kcal-cur,poff=num(g.p)?pt.p-num(g.p):0;
     /* Kidney disease: protein far over the target is the thing to say, first (4.84: plans built before it
        came to about twice what was asked). */
-    if(kidneys(who())&&num(g.p)&&poff>Math.max(15,num(g.p)*0.5))
+    if(kidneys(who())&&num(g.p)&&pt.pMax-num(g.p)>Math.max(15,num(g.p)*0.5))
       out.push({id:"meals-protein",area:"food",sev:3,title:t("Your meal plan has too much protein for you"),
-        why:fill(t("The plan comes to about {p} g of protein a day and your target is {g} g. With kidney disease that matters. Rebuild it now, and check the amount with your doctor or dietitian."),{p:Math.round(pt.p),g:g.p}),
-        fix:{label:t("Rebuild my meals"),act:"meals"},sig:[Math.round(pt.p),g.p]});
+        why:fill(t("The plan comes to about {p} g of protein a day and your target is {g} g. With kidney disease that matters. Rebuild it now, and check the amount with your doctor or dietitian."),{p:Math.round(pt.pMax),g:g.p}),
+        fix:{label:t("Rebuild my meals"),act:"meals"},sig:[Math.round(pt.pMax),g.p]});
     else if(Math.abs(off)>cur*0.1||(num(g.p)&&poff<-num(g.p)*0.15))
       out.push({id:"meals-off",area:"food",sev:2,title:t("Your meal plan and your targets disagree"),
         why:fill(t("The plan adds up to {k} kcal and {p} g of protein a day; your targets are {ck} kcal and {cp} g. Eat the plan and you {dir}."),

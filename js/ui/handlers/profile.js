@@ -7,7 +7,7 @@ import {BACKUP_SNOOZE} from "../../engine/formulas.js";
 import {AVOID_OPTS, styleToggle} from "../../engine/mealplan.js";
 import {weekStart} from "../../engine/schedule.js";
 import {friends, saveFriends} from "../../engine/share.js";
-import {decodePlan, encodePlan, packPlan} from "../../engine/planshare.js";
+import {slotsOf, decodePlan, encodePlan, packPlan} from "../../engine/planshare.js";
 import {addMine, EXDB, exIdOf, LIB} from "../../data/exercises.js";
 import {EXTRA_MAX, goalsOf} from "../../data/goals.js";
 import {t} from "../../i18n/dict.js";
@@ -152,6 +152,7 @@ function register(){
     if(k[0]==="meals"&&/^[3-6]$/.test(k[1]))S.prefs.meals=+k[1];
     else if(k[0]==="style"&&/^(egy|lev|gulf|med|intl|mixed)$/.test(k[1]))S.prefs.fstyle=styleToggle(S.prefs.fstyle||"egy",k[1]);
     else if(k[0]==="diet"&&/^(any|veg|pesc|vegan)$/.test(k[1]))S.prefs.diet=k[1];
+    else if(k[0]==="mweek"&&/^(vary|mix|same)$/.test(k[1]))S.prefs.mweek=k[1];
     else return;
     saveDB();render();return;});
   /* Every kind the list shows (3.88: only the first five were taken, the rest did nothing). */
@@ -272,7 +273,7 @@ function register(){
     return;});
   key("rplanmeals",function(){var d=V.sd,g=d&&d.got;if(!g||!g.meals||(d.done&&d.done.meals))return;
     var before=S.mealSlots?JSON.parse(JSON.stringify(S.mealSlots)):null;
-    S.mealSlots=g.meals.map(function(m){var s={id:m.id,plan:JSON.parse(JSON.stringify(m.plan))};if(m.name)s.name=m.name;return s;});
+    S.mealSlots=slotsOf(g.meals);
     d.done=Object.assign({},d.done,{meals:1});saveDB();render();
     toast(t("Your meal plan is this one now."),function(){if(before)S.mealSlots=before;else delete S.mealSlots;saveDB();render();});
     return;});
