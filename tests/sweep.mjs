@@ -89,9 +89,10 @@ const freeY=()=>page.evaluate(()=>{const free=(px,y)=>{const e=document.elementF
 const SIMPLE=process.env.MODE==="simple";
 const MOVES_ALL=[
   ["dock: Training → Food",async()=>tapEl('nav [data-tab="food"]')],
-  ["dock: Food → Coach",async()=>tapEl('nav [data-tab="coach"]')],
-  ["dock: Coach → Progress",async()=>tapEl('nav [data-tab="progress"]')],
-  ["dock: Progress → Training",async()=>tapEl('nav [data-tab="train"]')],
+  ["dock: Food → Profile",async()=>tapEl('nav [data-tab="profile"]')],
+  ["open: Body, from Profile",async()=>tapEl('#app .pv-door-b[data-ptab="body"]')],
+  ["back: Body → Profile",async()=>tapEl('#app .phead [data-back]')],
+  ["dock: Profile → Training",async()=>tapEl('nav [data-tab="train"]')],
   ["swipe: Training → Food",async()=>{const y=await freeY();await drag(330,y,60,y+4);}],
   ["swipe: Food → Training",async()=>{const y=await freeY();await drag(60,y,330,y+4);}],
   ["open: the training plan",async()=>{await page.evaluate(()=>window.scrollTo(0,9999));await page.waitForTimeout(300);await tapEl('#app .pgc [data-tplan],#app [data-tplan="program"]');}],
@@ -105,15 +106,18 @@ const MOVES_ALL=[
   ["sheet: an exercise opened",async()=>page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Squat"});})],
   ["sheet: closed",async()=>page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();})],
   ["dock: Food → Training (again)",async()=>tapEl('nav [data-tab="train"]')],
-  ["open: Profile",async()=>{await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(200);await tapEl('.hacts .havatar');}],
-  ["back: Profile → Training",async()=>tapEl('#app [data-back]')]];
+  ["bell: Training → the coach",async()=>{await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(200);await tapEl('.hacts .hbell');}],
+  ["bell: back → Training",async()=>tapEl('#app .phead [data-back]')],
+  ["picture: Training → Profile",async()=>{await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(200);await tapEl('.hacts .havatar');}],
+  /* Profile is a tab of the dock, so it has no back arrow of its own. */
+  ["picture: back → Training",async()=>tapEl('nav [data-tab="train"]')]];
 /* where each move must leave the app: a move that did not happen is a problem too */
-const WANT={"dock: Training → Food":"food","dock: Food → Coach":"coach","dock: Coach → Progress":"progress","dock: Progress → Training":"train",
+const WANT={"dock: Training → Food":"food","dock: Food → Profile":"profile","open: Body, from Profile":"profile","back: Body → Profile":"profile","dock: Profile → Training":"train",
   "swipe: Training → Food":"food","swipe: Food → Training":"train","open: the training plan":"train/plan/program",
   "plan tab tapped: Programs & exercises":"train/plan/programs","plan tab swiped: back to My program":"train/plan/program",
-  "plan tab swiped: to Programs & exercises":"train/plan/programs","back: plan → Training":"train","open: Profile":"profile","back: Profile → Training":"train"};
-/* Simple mode has no Coach or Progress (js/engine/feat.js) */
-const MOVES=SIMPLE?MOVES_ALL.filter(m=>!/Coach|Progress/.test(m[0])).map(m=>m[0]==="dock: Training → Food"?m:m):MOVES_ALL;
+  "plan tab swiped: to Programs & exercises":"train/plan/programs","back: plan → Training":"train","bell: Training → the coach":"coach","bell: back → Training":"train","picture: Training → Profile":"profile","picture: back → Training":"train"};
+/* Simple mode has the person's picture where the coach's bell is (js/ui/views/home.js topBell) */
+const MOVES=MOVES_ALL.filter(m=>!(SIMPLE?/^bell:/:/^picture:/).test(m[0]));
 if(SIMPLE)await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.simple=true;st.saveDB();(await import("/js/ui/render.js")).render();});
 let bad=0;
 for(const [name,go] of MOVES){

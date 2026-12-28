@@ -141,7 +141,8 @@ function syncCoach(){
   if(V.coach&&lastMode&&!held&&(V.sheet||V.assess||routeKey()!==openKey))V.coach=null;
   var show=fabShown();
   if(show!==lastFab){fab.innerHTML=show?fabHtml():"";lastFab=show;}
-  document.body.classList.toggle("cfab-on",show);
+  /* Its place beside the dock is kept while a sheet or the chat is over the page: giving it back moved the dock under it. */
+  document.body.classList.toggle("cfab-on",show||(featOn("coach")&&!!(V.sheet||V.coach)));
   var mode=V.coach||null;
   if(!mode){if(pan.firstChild&&!pan.classList.contains("closing"))pan.textContent="";lastMode=null;pan.hidden=true;return;}
   /* The chat loads on demand (js/ui/chatload.js): opened before it is in, the panel

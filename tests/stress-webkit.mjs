@@ -75,7 +75,7 @@ const weigh=async where=>{await page.waitForTimeout(900);
   for(const k in BUDGET)if(w[k]>BUDGET[k])heavy.push(where+" "+k+" "+w[k]+" > "+BUDGET[k]);};
 for(let r=0;r<ROUNDS&&!crashed;r++){
   try{
-    for(const n of ["train","food","train","coach","progress","train"]){const ms=await tab(n);if(ms>1500)slow.push(n+" "+ms+"ms");if(r<2)await weigh(n);}
+    for(const n of ["train","food","profile","train","food","train"]){const ms=await tab(n);if(ms>1500)slow.push(n+" "+ms+"ms");if(r<2)await weigh(n);}
     /* The plan tabs (the swipe's landing code, through slideTab), and back. */
     await page.evaluate(async()=>{const m=await import("/js/ui/exswipe.js");const V=(await import("/js/ui/view.js")).V;
       V.tab="train";V.train="hub";(await import("/js/ui/render.js")).render();});
@@ -205,7 +205,7 @@ if(!crashed){try{
       const g=b.closest(".seg"),gr=g.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(b.querySelector(".seg-l")||b.firstChild);
       const t=r.getBoundingClientRect();return [(g.className+" "+b.textContent.trim()).slice(0,60),Math.round((t.top+t.height/2)-(gr.top+gr.height/2))];}));};
   let n=0;const off=[];
-  for(const w of [{tab:"progress",ptab:"overview"},{tab:"progress",ptab:"strength"},{tab:"progress",ptab:"body"},{tab:"train",train:"plan",tplan:"program"}]){
+  for(const w of [{tab:"profile",ptab:"strength"},{tab:"profile",ptab:"body"},{tab:"profile",ptab:"eating"},{tab:"train",train:"plan",tplan:"program"}]){
     const r=await rows(w);n+=r.length;r.filter(x=>Math.abs(x[1])>3&&!/uline/.test(x[0])).forEach(x=>off.push((w.ptab||w.tplan)+": "+x.join(" ")+" px"));}
   console.log("  CHOICES",n,"checked, off the middle:",off.length);
   if(n<10)ev.push("CHOICES only "+n+" found");

@@ -52,7 +52,7 @@ for(const simple of [false,true]){
     start.push(r[0]);mods=r[1];kb=Math.round(r[2]/1024);
     await page.waitForFunction(()=>performance.now()>5000,null,{timeout:20000});
     blocked.push(await page.evaluate(()=>window.__lt.filter(x=>x[0]<5000).reduce((s,x)=>s+Math.max(0,x[1]-50),0)));
-    for(const tab of simple?["food","train","food","train"]:["food","coach","progress","train"]){
+    for(const tab of simple?["food","train","food","train"]:["food","profile","train"]){
       const ms=await page.evaluate(async tab=>{const t0=performance.now();document.querySelector('nav [data-tab="'+tab+'"]').click();
         await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return performance.now()-t0;},tab);
       (tabs[tab]=tabs[tab]||[]).push(ms);await page.waitForTimeout(900);}
