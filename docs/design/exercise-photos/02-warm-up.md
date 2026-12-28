@@ -464,7 +464,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold, then switch sides.
 
 ### 132. Shoulder Stretch
-- File: `Shoulder_Stretch.webp`
+- File: `Shoulder_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -474,7 +474,7 @@ Rules: [README.md](README.md). Work from the top down.
   1. Reach your left arm across your body and hold it straight.
 
 ### 133. Triceps Stretch
-- File: `Triceps_Stretch.webp`
+- File: `Triceps_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -488,7 +488,7 @@ Rules: [README.md](README.md). Work from the top down.
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
-- Must be right: elbow behind the head, body leaning slightly to the side
+- Must be right: finish = one arm across the body, its hand over the opposite shoulder, the other hand pushing that elbow in; start = standing, arms down
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Tricep_Side_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Tricep_Side_Stretch/1.jpg)
   1. Bring right arm across your body and over your left shoulder, holding your elbow with your left hand, until you feel a stretch in your tricep. Then repeat for your other arm.
@@ -497,8 +497,8 @@ Rules: [README.md](README.md). Work from the top down.
 - File: `bn_overhead_lat_stretch.webp`
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
-- Camera: front
-- Must be right: one arm overhead, body bending to the side
+- Camera: side
+- Must be right: hands on a post at head height, hips sat back away from it, chest sunk between long straight arms
 - Held position: start = just before it, finish = the hold
 - Pose: from the steps
   1. Hold a post or door frame at head height with one or both hands.

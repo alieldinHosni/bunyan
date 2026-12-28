@@ -8910,6 +8910,26 @@ await test("The ruler's number counts, it does not jump (owner, 27 Dec: \"the nu
     const u=[...new Set(seen)].map(Number);return {kept,end:f.value,steps:u.length>=5,up:u.every((v,i)=>!i||v>u[i-1]),dec:seen.every(x=>/\.\d$/.test(x)),vib:_vib<=3};});
   eq(r,{kept:90,end:"90.0",steps:true,up:true,dec:true,vib:true});
 });
+await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the extra part of the calories represent as red in that circle\"): the day's and a planned meal's, as long as the extra is of what was eaten, with how much; none when within them or a rounding past",async page=>{
+  const set=async a=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/meals.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));  const mk=(id,g)=>{const f=N.FOODDB.find(f=>f.id===id),u=f.u||[["100 g",100]];return {fid:f.id,n:f.n,label:g+" g",grams:g,kcal:a.k,p:20,c:30,f:8,fib:1,src:"plan"};};  const id=M.mealSlots()[1].id,pl=["chicken_breast_ck","rice_egyptian"].map(i=>mk(i,200));S.prefs.lang=a.lang;S.theme=a.mode;S.prefs.palette=a.pal;S.goals.kcal=a.goal;M.ownSlot(id).plan=pl;  const r=st.dayRec();r.meals[id]={items:pl.concat(a.extra?[Object.assign(mk("banana",200),{kcal:a.extra,src:""})]:[]).map(x=>({...x}))};  if(a.lang==="ar")await (await import("/js/i18n/dict.js")).loadArabic();document.documentElement.dir=a.lang==="ar"?"rtl":"ltr";V.tab="food";V.meal=a.meal?id:null;(await import("/js/ui/render.js")).render();};
+  const see=async a=>{await page.evaluate(set,Object.assign({lang:"en",mode:"light",pal:"mono",goal:1000,k:400,extra:0,meal:false},a));await pause(page,700);
+    return page.evaluate(()=>{const q=s=>document.querySelector("#app "+s),o=q(".fd-arc.over"),x=[...document.querySelectorAll("#app .fd-arc:not(.over)")].reduce((n,e)=>n+parseFloat(e.getAttribute("stroke-dasharray")),0),w=q(".fs-left.over small")||q(".fs-mac .past");
+      const rgb=o&&getComputedStyle(o).stroke;return {red:o?Math.round(parseFloat(o.getAttribute("stroke-dasharray"))+1.6):0,all:Math.round(x+(o?parseFloat(o.getAttribute("stroke-dasharray")):0))>=95,say:w?w.textContent:"",same:!w||getComputedStyle(w).color===rgb};});};
+  eq(await see({}),{red:0,all:false,say:"",same:true},"800 of 1,000: no red");
+  eq(await see({extra:450}),{red:20,all:true,say:"kcal over",same:true},"1,250 of 1,000: a fifth");
+  eq((await see({extra:205})).red,0,"5 past 1,000 is a rounding");
+  eq(await see({meal:true}),{red:0,all:true,say:"",same:true},"the meal as planned: whole, no red");
+  eq(await see({meal:true,extra:200}),{red:20,all:true,say:"200 over",same:true},"200 more than its plan");
+  eq((await see({meal:true,extra:200,lang:"ar"})).say,"200 زيادة","in Arabic");
+});
+await test("Search finds every food with the word in it (owner, 28 Dec: \"when I type in Chicken it didn't get me all the foods that has Chicken in it whether that was first, second, third word\"): all of them by scrolling, in English, Arabic or Franco, misspelled too",async page=>{
+  await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));});
+  const b=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="food";(await import("/js/ui/render.js")).render();const e=document.querySelector("#app [data-addfood]");e.click();return !!e;});eq(b,true,"Add food");await pause(page,900);
+  const F=await page.evaluate(async()=>(await import("/js/engine/nutrition.js")).FOODDB.filter(f=>/chicken/i.test(f.n)).map(f=>f.id));
+  const look=async q=>{await page.fill("#fq",q);await pause(page,700);let n=-1;for(let i=0;i<30;i++){const c=await page.evaluate(()=>{const l=[...document.querySelectorAll(".srch [data-fpick]")];const m=document.querySelector("[data-more]");(m||l[l.length-1]||document.body).scrollIntoView();return l.length;});await pause(page,120);if(c===n)break;n=c;}
+    return page.evaluate(()=>[...document.querySelectorAll(".srch [data-fpick]")].map(e=>e.getAttribute("data-fpick")));};
+  for(const q of ["chicken","فرخة","ferakh","chiken"]){const got=await look(q),miss=F.filter(x=>!got.some(g=>g===x||g.endsWith("|"+x)));eq(miss,[],q+" ("+got.length+" found)");}
+});
 await test("Arabic foods are in Arabic from a cold start, and the plate is the meal's own (owner, 27 Dec: \"why the food is English when the app is arabic also why the circled icon is the same for any meal?\"): the food list is asked for when a name needs it; the planned foods are on the plate, whatever the meal is called; eaten, the plate counts",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/meals.js");await new Promise(r=>N.loadFoods(r));S.prefs.lang="ar";
     const it=["omelette","areesh","baladi","cucumber"].map(q=>N.FOODDB.find(f=>f.n.toLowerCase().startsWith(q))).map((f,i)=>({fid:f.id,n:f.n,label:"100 g",grams:100,kcal:100+i,p:5,c:5,f:5,fib:1,src:"plan"}));M.mealSlots().forEach((s,i)=>M.ownSlot(s.id).plan=it.slice(0,4-i%4));st.saveDB();});

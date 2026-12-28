@@ -16,7 +16,7 @@ import {empty} from "../../data/exercises.js";
 import {foodPic, foodPhoto} from "../../data/foodicons.js";
 import {camBtn, foodName1} from "../newex.js";
 import {frequentFoods} from "../../engine/formulas.js";
-import {density, foodById, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, unitGrams, unitKey,
+import {density, findFoods, foodById, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, unitGrams, unitKey,
         unitLabel, UNIT_STEP, unitsFor, foodName} from "../../engine/nutrition.js";
 import {scanSupported} from "../../scan.js";
 import {S} from "../../state.js";
@@ -161,17 +161,23 @@ function library(){
    /* It reaches up over the last rows, so more are there before the end is. */
    +(list.length>n?'<i class="fs-more" data-more="foods" data-step="40" data-k="more:'+n+'" aria-hidden="true"></i>':'')+'</section>';}
 
+/* In the list twice, by two spellings: both stay for what was logged with them, one is shown. */
+var TWIN={corn_flakes:1,mahalabia:1};
 function results(q){
-  var st=V.food||{},hits=searchFoods(q,20).map(function(x){return x.f;});
+  var st=V.food||{},hits=findFoods(q).map(function(x){return x.f;}).filter(function(f){return !TWIN[f.id];});
   var off=(st.off&&st.off.q===q)?st.off.list:null;
   var h='<div class="aflbl">'+esc(t("Results for"))+' <span class="afq-echo">“'+esc(q)+'”</span></div>';
   /* What is sold under a name, after what is eaten: a short list, never offered, only found (4.93). */
   var br=st.br&&st.br.q===q?st.br.list:[];
   /* A brand typed: its products, then the foods. */
-  var foods=hits.length?localCards(br.length?hits.slice(0,8):hits):'',first=br.length&&st.br.first;
+  /* All of them, a screenful at a time (4.96, owner: "it didn't get me all the foods that have Chicken in them"). With
+     products to show, the first ones come before those and the rest after. */
+  var n=shown("fhits",q,br.length?12:30),head=br.length?Math.min(12,n):n,foods=hits.length?localCards(hits.slice(0,head)):'',first=br.length&&st.br.first,
+    more=hits.length>head||hits.length>n?(head<hits.length&&br.length?'<div class="aflbl">'+esc(t("More foods"))+'</div>'+localCards(hits.slice(head,Math.max(n,head+18))):''):'',upto=br.length?Math.max(n,head+18):n;
   if(!first)h+=foods;
   if(br.length)h+=(first?'':'<div class="aflbl">'+esc(t("Products"))+'</div>')+'<div class="afresults two">'+br.map(function(f,i){return card(f,'data-fpickbr="'+i+'"','data-faddbr="'+i+'"');}).join("")+'</div>';
   if(first&&foods)h+='<div class="aflbl">'+esc(t("Foods"))+'</div>'+foods;
+  h+=more+(hits.length>upto?'<i class="fs-more" data-more="fhits" data-step="30" data-k="hmore:'+upto+'" aria-hidden="true"></i>':'');
   if(st.offBusy)h+=shimmer(t("Checking Open Food Facts…"));
   else if(st.offFail)h+=errCard(t("Unable to load nutrition data"),
     t("Open Food Facts could not be reached. The built-in database still works."),'data-offq="1"');

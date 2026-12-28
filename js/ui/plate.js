@@ -20,8 +20,12 @@ var FI={swap:'<path d="M4 8h14.5l-3.5-3.5M20 16H5.500L9 19.500"/>',search:'<path
   dots:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',code:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 8v8M11 8v8M14 8v8M16.5 8v8"/>',
   pen:'<path d="M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3"/>',label:'<path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h3"/>'};
 function fi(k,cls){return '<svg class="fs-ic'+(cls?' '+cls:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+FI[k]+'</svg>';}
+/* How far past the goal, as a share of it; a hair past it (a rounding) is not past it. */
+function pastOf(ring){return ring>1.01?ring-1:0;}
 /* The large plate, a fork and a knife beside it. ring: the day so far as an arc of the
-   rim (frac of the goal), cut by what it came from; pie: the food on it, by its macros. */
+   rim (frac of the goal), cut by what it came from. Past the goal the rim is all that was eaten
+   and its last part, what went past, is red (4.96, owner, 28 Dec: "should the extra part of the
+   calories represent as red in that circle"); pie: the food on it, by its macros. */
 function dish(tot,o){
   tot=tot||{};o=o||{};
   var m=[["p",(+tot.p||0)*4],["c",(+tot.c||0)*4],["f",(+tot.f||0)*9]],all=m.reduce(function(a,x){return a+x[1];},0),h='',at=0;
@@ -30,8 +34,10 @@ function dish(tot,o){
     var f=Math.max(0,Math.min(1,o.ring)),arc=function(k,from,len){var gap=len>=99.9?0:Math.min(.6,len/3);
       return '<circle class="fd-arc '+k+'" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+Math.max(0,len-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-from-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';};
     h+='<circle class="fd-track" cx="174" cy="108" r="102.6"/>';
-    if(f>0&&all>0&&!o.over)m.forEach(function(x){var l=f*100*x[1]/all;if(l>0)h+=arc(x[0],at,l);at+=l;});
-    else if(f>0)h+=arc("p",0,f*100);}
+    var ov=pastOf(o.ring),red=ov?Math.max(4,ov/o.ring*100):0,full=f*100-red;
+    if(f>0&&all>0)m.forEach(function(x){var l=full*x[1]/all;if(l>0)h+=arc(x[0],at,l);at+=l;});
+    else if(f>0)h+=arc("p",0,full);
+    if(red)h+='<circle class="fd-arc over" cx="174" cy="108" r="100.4" pathLength="100" stroke-dasharray="'+(red-1.6).toFixed(2)+' 200" stroke-dashoffset="'+(-(100-red)-.8).toFixed(2)+'" transform="rotate(-90 174 108)"/>';}
   else if(all>0)m.forEach(function(x){var l=x[1]/all*100;if(l<=0)return;
     var gap=l>=99.9?0:Math.min(1.6,l/3);
     h+='<circle class="fd-pie '+x[0]+'" cx="174" cy="108" r="'+(o.hole?47:32.4)+'" stroke-width="'+(o.hole?36:64.8)+'" pathLength="100" stroke-dasharray="'+(l-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-at-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';at+=l;});
@@ -45,7 +51,7 @@ var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.
 /* With goals.k (a meal): the four as one row, what the whole meal is, and under each how much of it is eaten. */
 function macros(v,goals,w){
   var four=v.k!=null,of=function(a,b){return '<bdi dir="ltr"><b class="num">'+a+'</b><small class="num">/'+b+'</small></bdi>';},bar=function(a,b){return '<i aria-hidden="true">'+(goals?'<u style="width:'+(b?Math.min(100,Math.round(a/b*100)):0)+'%"></u>':'')+'</i>';};
-  return '<div class="fs-mac'+(goals?'':' key')+(four?' four':'')+'">'+(four?'<div class="k"><p>'+'<b class="num" dir="ltr">'+(goals?goals.k:v.k)+'</b>'+'</p><span>'+w.k+'</span>'+(goals?bar(goals.kq,100):'<i aria-hidden="true"></i>')+'</div>':'')
+  return '<div class="fs-mac'+(goals?'':' key')+(four?' four':'')+'">'+(four?'<div class="k"><p>'+'<b class="num" dir="ltr">'+(goals?goals.k:v.k)+'</b>'+'</p>'+(goals&&goals.past?'<span class="past">'+goals.past+'</span>':'<span>'+w.k+'</span>')+(goals?bar(goals.kq,100):'<i aria-hidden="true"></i>')+'</div>':'')
     +[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
     return '<div class="'+m[0]+'"><p>'+(goals&&m[2]&&!four?of(m[1],m[2])+' <small>'+w.g+'</small>':'<b class="num">'+(four&&goals?m[2]:m[1])+'</b> <small>'+w.g+'</small>')+'</p><span>'+w[m[0]]+'</span>'+bar(m[1],m[2])+'</div>';}).join("")+'</div>';}
 /* The page's one main button: its words, and what it does in a ring at the end. */
@@ -53,4 +59,4 @@ function goBtn(attrs,label,icon,cls){
   return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}
 /* One tumbler: a solid foot, straight sides; the water is drawn over it where it is measured. */
 var TUMBLER="M5 4h20l-2.3 24.500a3 3 0 0 1-3 2.700h-9.400a3 3 0 0 1-3-2.700z";
-export {TUMBLER, dish, fi, goBtn, macros};
+export {TUMBLER, dish, pastOf, fi, goBtn, macros};

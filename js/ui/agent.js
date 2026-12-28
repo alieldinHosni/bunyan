@@ -22,7 +22,7 @@ import {exRec, difficultyOf, exSteps, EXDB, isCompound as isCompoundName, isFav,
 import {planOn} from "../engine/dayplan.js";
 import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
 import {goalOf, whyNoCut} from "../data/goals.js";
-import {FOODDB, foodName, fuzzyFoods, gramsFor, nutritionFor, parseFoodInput, searchFoods} from "../engine/nutrition.js";
+import {FOODDB, foodName, fuzzyFoods, findFoods, gramsFor, nutritionFor, parseFoodInput, searchFoods} from "../engine/nutrition.js";
 import {mealName} from "../engine/meals.js";
 import {matchExercise} from "../engine/exmatch.js";
 import {editDist, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch} from "../engine/text.js";
@@ -371,7 +371,7 @@ function foodShown(f){return foodName(f);}
    from, or none (with the nearest names, if any). */
 function foodFor(query){
   var hits=searchFoods(query,6).filter(function(h){return h.score>=60;});
-  if(!hits.length)return {kind:"none",opts:fuzzyFoods(query,4).map(function(x){return x.f;})};
+  if(!hits.length){var nr=findFoods(query,4);return {kind:"none",opts:(nr.length?nr:fuzzyFoods(query,4)).map(function(x){return x.f;})};}
   /* As people eat it, as the food answers read it: "chicken breast" is the cooked
      entry, not the raw one, when both match about as well. */
   var eaten=hits.filter(function(h){return h.score>=hits[0].score-12&&!INGREDIENT.test(h.f.n);});

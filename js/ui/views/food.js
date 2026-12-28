@@ -7,7 +7,7 @@ import {drinksOut, offerTo} from "../../engine/conditions.js";
 import {shown as shownOf} from "../more.js";
 import {featOn, usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topAvatar} from "./home.js";
-import {dish, fi, goBtn, macros, plateSvg, TUMBLER} from "../plate.js";
+import {dish, fi, goBtn, macros, pastOf, plateSvg, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
@@ -105,9 +105,10 @@ function served(plan){
 /* A meal's four numbers in one row (owner, 28 Dec, of a line of words here: "looks like ai form not like an actual
    app, no actual design shown"; and "too much font and words in a very small space"): what the foods listed under it
    come to, over a bar each that fills as they are eaten; the plan's own meal has no bars. */
-function mealMacros(v,of){
+/* goal: the plan's calories, so what goes past them is said in red under the number (4.96). */
+function mealMacros(v,of,goal){
   var n=function(x){return {p:Math.round(x.p),c:Math.round(x.c),f:Math.round(x.f)};},w=mw();w.k=esc(t("kcal"));
-  return macros(Object.assign({k:fmtN(v.kcal)},n(v)),of?Object.assign({k:fmtN(of.kcal),kq:of.kcal?v.kcal/of.kcal*100:0},n(of)):null,w);}
+  return macros(Object.assign({k:fmtN(v.kcal)},n(v)),of?Object.assign({k:fmtN(of.kcal),kq:of.kcal?v.kcal/of.kcal*100:0,past:goal&&pastOf(v.kcal/goal)?t("{n} over").replace("{n}",'<span class="num">'+fmtN(Math.round(v.kcal-goal))+'</span>'):""},n(of)):null,w);}
 /* What a meal being built comes to: its calories, then its macros. */
 function sumHead(tot){return '<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div>'+macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());}
 /* A plan's day in numbers (4.87, owner, of "1,986/1,970 kcal" over "139/140 g": "too much font and words in a very
@@ -192,8 +193,8 @@ function vFoodToday(dsel){
   var h='<div class="fs fs-home">'+dayBar({date:dsel,open:V.fcal,monthOffset:V.cal,lead:topAvatar(),
     end:'<button class="icobtn fs-planb" data-fplan="plan" aria-label="'+esc(t("Meal plan"))+'">'+fi("plan")+'</button>'});
   h+='<button class="fs-plate" data-k="plate" data-openday="'+dsel+'" aria-label="'+esc(left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+". "+t("Day details"))+'">'
-   +dish(e,{ring:g.kcal?e.kcal/g.kcal:0,over:over})
-   +'<span class="fs-left'+(left.length>4?' long':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'">'+left+'</b><small>'+esc(word)+'</small></span></button>'
+   +dish(e,{ring:g.kcal?e.kcal/g.kcal:0})
+   +'<span class="fs-left'+(left.length>4?' long':'')+(g.kcal&&pastOf(e.kcal/g.kcal)?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'">'+left+'</b><small>'+esc(word)+'</small></span></button>'
    +macros(e,g,mw())+ringSig();
   /* A meal with food opens it, one with a plan too, so the plan is one tap away; an empty
      one adds to it. */
@@ -237,7 +238,7 @@ function vMeal(dsel,name){
      better"), its foods on it, and the rim filling as they are eaten. */
   var all=plan.concat(items),pics=served(all),at0=eatenAt(plan,items),took=at0.filter(function(j){return j>=0;}),left=leftFor(name,dsel),show=dsel===today()||!items.length||took.length>0;
   h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,plan.length+items.length-eatenAt(plan,items).filter(function(j){return j>=0;}).length))+'"><div class="fs-plate" data-k="plate">'+dish(pics&&!pt?{}:tot,pt&&pt.kcal?{ring:tot.kcal/pt.kcal}:null)+pics+'</div>'
-   +(items.length||plan.length?mealMacros(tot,pt&&pt.kcal?sumNutrition(items.concat(show?plan.filter(function(_,i){return at0[i]<0;}):[])):null):'')+'</div>';
+   +(items.length||plan.length?mealMacros(tot,pt&&pt.kcal?sumNutrition(items.concat(show?plan.filter(function(_,i){return at0[i]<0;}):[])):null,pt&&pt.kcal):'')+'</div>';
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is
      eaten, a tap again if it was not. */
   var tick=function(it,k,on){return hb('<button class="fs-tick'+(on?' on':'')+'" data-eat="'+esc(name+"|"+k)+'" aria-pressed="'+on+'" aria-label="'+esc((on?t("Eaten. Tap to take it back"):t("Tap when eaten"))+": "+foodName(it))+'"><i>'+(on?fi("check"):'')+'</i></button>');};

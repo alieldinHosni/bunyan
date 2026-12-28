@@ -1,3 +1,14 @@
+# BUNYAN 4.96 — a search that finds, and red past the calories — 28 December 2026
+
+Owner: "The search isn't accurate, when I type in Chicken it didn't get me all the foods that has Chicken in it whether that was first, second, third word … in both Arabic and English, I need a very smart and powerful search engine."
+- **`js/engine/foodsearch.js`**, new. Any word of a name, in either language, whichever language is typed, and Arabic in English letters (ferakh, ta3meya); the dialects' words for a thing (`SAME`), its kinds (`KINDS`: fish finds salmon), whole shelves (`SHELF`), plurals and attached "ال/ب/و", misspellings, a word half typed. Every word typed must be met; the plain food comes before its dishes; what the person eats comes up. All results, more as the page is scrolled, where it stopped at 20 before.
+- **Examined by three models** that wrote searches without seeing the code, 519 in all: the old search met 328, the new one 516 after being worked on against them (116 of the last list's 120 at first sight, 97 before). The three left were the lists' own: "okra" wanted under "okra with meat", "sugar cane" under its juice, and "ملو" for molokhia alone, which malawah begins with too; their expectations were changed. Those are `tests/food-search.json` (482 once doubles are out), in `foodsearch.test.js`. Every one of the 2,092 names finds its own food first. About 1.4 ms a search on this machine, not measured on a phone.
+- Also in the assessment's likes, the coach when it does not know a food, and the products by another way to say the word. `searchFoods` stays for the coach's own scoring.
+- Arabic names: "بري ورك أوت" was shown as "بري وفخذ أوت"; eleven pairs of different foods had one name between them (the escalope and its sandwich both "بانيه"), each has its own now, and a test holds it. Corn flakes and mahalabia, in the list twice, are shown once.
+- **Past the calories, the ring's end is red** (owner: "should the extra part of the calories represent as red in that circle"): the day's, and a planned meal's, the red as long as the extra is of all that was eaten, with how much in the same colour. Before, the day's whole ring went one colour. Up to 1% past is a rounding and is not shown. In the red look it is amber (`--over`), as red is that look's own colour. A meal with no plan has no calories of its own to pass, so nothing is shown there.
+- Two more exercise photos (#132, #133: 128 of 939); #134 and #135 asked for again.
+- The coach's "Logging food" answer tells both.
+
 # BUNYAN 4.95 — a superset looks like one — 28 December 2026
 
 Owner, of "A1" and "A2": "This could be S1, S2 … or SS", then of the pictures: "looks better but how would the user understand they're supersets?"
