@@ -5164,7 +5164,7 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   await page.tap('#cpanel [data-agok]');await pause(page,400);
   const lunch=i=>page.evaluate(async i=>(await import("/js/engine/meals.js")).planFor("Lunch",(await import("/js/util.js")).today())[i].n,i),now=await lunch(0);
   eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","the plan for every day is not changed");
-  if(now==="Tilapia, Grilled"||!first.startsWith(now))throw new Error("swapped to "+now+" / "+first);
+  if(now==="Tilapia, Grilled"||!first.replace(/ \([^)]*\)/,"").startsWith(now.replace(/ \([^)]*\)/,"")))throw new Error("swapped to "+now+" / "+first);
   eq(await lunch(1),"Egyptian Rice, Cooked, No Ghee","the rest of lunch as it was");
   await page.tap('#cpanel [data-agundo]');await pause(page,400);
   eq(await lunch(0),"Tilapia, Grilled","undone");

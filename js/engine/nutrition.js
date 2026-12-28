@@ -429,7 +429,7 @@ var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapi
   ful:"فول مدمس بدون زيت",salata_baladi:"سلطة بلدي بدون زيت",pigeon:"حمام مطبوخ",quail:"سمان مطبوخ",rabbit:"أرنب مطبوخ",duck_ck:"بط بالجلد في الفرن",
   chicken_liver:"كبدة دجاج مطبوخة",chicken_gizzard:"قوانص مطبوخة",beef_liver:"كبدة بقري مطبوخة",turkey_breast:"صدر ديك رومي في الفرن",beef_ribs:"ريش بقري مطبوخة",
   lamb_chop:"ريش ضأن مطبوخة",sausage_beef:"سجق بقري مطبوخ",crab:"كابوريا مطبوخة",mackerel:"ماكريل مطبوخ",sardine:"سردين معلب",
-  beef_mince_lean:"لحم مفروم قليل الدهن (10% دهن)",beef_mince_reg:"لحم مفروم عادي (20% دهن)",lamb_mince:"لحم ضأن مفروم (23% دهن)",lamb_raw:"لحم ضأن مفروم قليل الدهن (13% دهن)",
+  beef_mince_lean:"لحم مفروم قليل الدهن (10% دهن)",beef_mince_reg:"لحم مفروم عادي (20% دهن)",lamb_mince:"ضأن مفروم مطبوخ",lamb_raw:"لحم ضأن مفروم قليل الدهن (13% دهن)",
   taro:"قلقاس مسلوق",banana_green:"موز الطبخ مسلوق",sugar_cane:"قصب مقشر",popcorn:"فشار بدون زيت",chocolate_dark:"شوكولاتة داكنة 70–85%",caesar_salad:"سلطة سيزر بدون دجاج",
   salad_chicken:"سلطة دجاج بصوص خفيف",salad_tuna:"سلطة تونة بصوص خفيف",pickled_aubergine:"باذنجان مخلل بالزيت",tea_milk:"شاي بحليب وملعقة سكر",tea_sugar:"شاي بملعقتي سكر",
   strawberry_juice:"عصير فراولة بالسكر",kiwi_juice:"عصير كيوي بالسكر",cantaloupe_juice:"عصير كنتالوب بالسكر",prickly_juice:"عصير تين شوكي بالسكر",electrolytes:"مشروب إلكتروليتات",

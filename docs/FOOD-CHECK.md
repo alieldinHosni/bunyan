@@ -572,7 +572,7 @@ Every food and drink, one by one, against USDA FoodData Central's own files (SR 
 | Lamb, Cooked (`lamb_ck`) | 294 / 25 / 0 / 21 / 0 |  | SR172480 | lean and fat |
 | Lamb Leg, Roasted (`lamb_leg`) | 251 / 25.6 / 0 / 16.5 / 0 |  | SR174312 | lean and fat |
 | Lamb Liver, Fried (`lamb_liver`) | 238 / 25.5 / 3.8 / 12.6 / 0 |  | SR172533 | pan-fried |
-| Minced Lamb, Raw, 23% Fat (`lamb_mince`) | 282 / 17 / 0 / 23 / 0 |  | SR174370 | figures are raw; cooked 283 kcal P24.8 F19.6; clashes with lamb_raw |
+| Minced Lamb, Cooked (`lamb_mince`) | 283 / 24.8 / 0 / 19.6 / 0 | 282 / 17 / 0 / 23 / 0 | SR172544 | the photo shows it cooked: the cooked entry (it had the raw one) |
 | Lean Minced Lamb, Raw, 13% Fat (`lamb_raw`) | 196 / 19.1 / 0 / 13.3 / 0 |  | SR172617 | right for lean mince; clashes with lamb_mince unless named |
 | Lamb Tagine with Prunes (`lamb_tagine_prunes`) | 310 / 13.7 / 17.2 / 20.8 / 2.2 |  | mix: SR172496:1000, SR170000:300, SR168162:250, SR170567:50, SR169640:40, SR171413:40; 1350 g cooked | Recipe normal; sauce fat eaten; shoulder with its fat |
 | Lasagne with Meat (`lasagne`) | 139 / 7.5 / 16.2 / 5 / 1.6 |  | FN2708750 | same entry, state and portion checked |
