@@ -247,7 +247,7 @@ var WHOLE={
   "Doorway Chest Stretch":"إطالة الصدر عند الباب",
   "Figure-Four Stretch":"إطالة الأرداف بوضع رقم 4",
   "Pigeon Stretch":"إطالة الحمامة",
-  "Monster Walk":"مشي جانبي بالحبل المطاط",
+  "Monster Walk":"مشي للأمام والخلف بالحبل المطاط",
   "Moving Claw Series":"تمرين الجري بحركة المخلب",
   "Muscle Snatch":"ماسل سناتش",
   "Muscle Up":"ماسل أب",

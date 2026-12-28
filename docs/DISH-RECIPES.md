@@ -199,3 +199,193 @@ No official table has these dishes, so each was worked out from one usual home r
 **Mushroom Risotto** (ريزوتو بالمشروم), 1350 g as served: Rice, white, short-grain, raw, unenriched 350 g [168931]; Butter, without salt 50 g [173430]; Cheese, parmesan, hard 80 g [170848]; Onions, raw 100 g [170000]; Mushrooms, white, raw 250 g [169251]; Oil, olive, salad or cooking 30 g [171413]. Per 100 g: 168 kcal, protein 4.5, carbs 22, fat 6.9.
 
 **Fish and Chips** (سمك وبطاطس), 1230 g as served: Fish, cod, Atlantic, raw 500 g [171955]; Wheat flour, white, all-purpose, unenriched 120 g [169761]; Potatoes, flesh and skin, raw 900 g [170026]; Oil, sunflower, linoleic, (approx. 65%) 130 g [171025]. Per 100 g: 219 kcal, protein 9.7, carbs 20.2, fat 11.
+
+**Sharkaseya, Chicken in Walnut Sauce** (شركسية بالفراخ), 2250 g as served: Chicken, broilers or fryers, meat and skin, raw 900 g [171447]; Rice, white, medium-grain, raw, unenriched 300 g [169760]; Nuts, walnuts, english 200 g [170187]; Bread, pita, white, unenriched 100 g [172816]; Onions, raw 100 g [170000]; Butter, without salt 20 g [173430]; Garlic, raw 10 g [169230]. Per 100 g: 214 kcal, protein 10.2, carbs 14.8, fat 12.7.
+
+**Kobeba in the Oven** (صينية كبيبة), 1350 g as served: Bulgur, dry 300 g [170688]; Beef, ground, 85% lean meat / 15% fat, raw 700 g [171796]; Onions, raw 200 g [170000]; Butter oil, anhydrous 60 g [173412]; Nuts, pine nuts, dried 30 g [170591]. Per 100 g: 252 kcal, protein 12.9, carbs 18.5, fat 14.
+
+**Merahrah Bread** (عيش مرحرح), 940 g as served: Cornmeal, whole-grain, yellow 500 g [169697]; Wheat flour, white, all-purpose, unenriched 200 g [169761]; Spices, fenugreek seed 15 g [171324]. Per 100 g: 280 kcal, protein 6.9, carbs 58.1, fat 2.2.
+
+**Sakalans** (سكلانس إسكندراني), 850 g as served: Candies, halavah, plain 200 g [167996]; Cream, fluid, heavy whipping 250 g [170859]; Jams and preserves 150 g [169641]; Honey 80 g [169640]; Bananas, raw 100 g [173944]; Nuts, pistachio nuts, raw 40 g [170184]; Nuts, almonds 40 g [170567]. Per 100 g: 366 kcal, protein 5.9, carbs 40, fat 20.2.
+
+**Ashoura** (عاشوراء), 1500 g as served: Wheat, hard white 200 g [169719]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 1000 g [172217]; Sugars, granulated 150 g [169655]; Cornstarch 30 g [169698]; Raisins, dark, seedless 50 g [168165]; Nuts, almonds 30 g [170567]. Per 100 g: 160 kcal, protein 4.1, carbs 28.2, fat 3.4.
+
+**Talbina** (تلبينة), 560 g as served: Barley flour or meal 60 g [169739]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 600 g [172217]; Honey 40 g [169640]. Per 100 g: 127 kcal, protein 4.5, carbs 19, fat 3.7.
+
+**Stuffed Potatoes** (بطاطس محشية), 1500 g as served: Potatoes, flesh and skin, raw 1000 g [170026]; Beef, ground, 85% lean meat / 15% fat, raw 300 g [171796]; Onions, raw 150 g [170000]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]; Tomato products, canned, paste, without salt added 30 g [170459]. Per 100 g: 129 kcal, protein 5.5, carbs 13.8, fat 5.8.
+
+**Eggs with Dates** (بيض بالعجوة), 320 g as served: Egg, whole, raw, fresh 200 g [171287]; Dates, medjool 120 g [168191]; Butter oil, anhydrous 20 g [173412]. Per 100 g: 259 kcal, protein 8.6, carbs 28.6, fat 12.2.
+
+**Fish and Potato Tray** (صينية سمك بالبطاطس), 1650 g as served: Fish, tilapia, raw 800 g [175176]; Potatoes, flesh and skin, raw 500 g [170026]; Tomatoes, red, ripe, raw, year round average 400 g [170457]; Onions, raw 150 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]; Garlic, raw 15 g [169230]. Per 100 g: 103 kcal, protein 10.7, carbs 7.4, fat 3.3.
+
+**Red Rice** (رز أحمر), 1280 g as served: Rice, white, medium-grain, raw, unenriched 400 g [169760]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Onions, raw 100 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]; Tomato products, canned, paste, without salt added 30 g [170459]. Per 100 g: 148 kcal, protein 2.5, carbs 26.9, fat 3.4.
+
+**Freekeh Soup with Chicken** (شوربة فريك بالفراخ), 1400 g as served: Wheat, hard white 150 g [169719]; Chicken, broilers or fryers, meat and skin, raw 300 g [171447]; Onions, raw 100 g [170000]; Butter oil, anhydrous 15 g [173412]. Per 100 g: 97 kcal, protein 5.3, carbs 8.8, fat 4.5.
+
+**Brown Lentils with Tomato** (عدس بجبة), 900 g as served: Lentils, raw 300 g [172420]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]; Garlic, raw 15 g [169230]; Tomato products, canned, paste, without salt added 20 g [170459]. Per 100 g: 160 kcal, protein 8.6, carbs 23, fat 3.7.
+
+**White Cheese with Tomato** (جبنة بيضا بالطماطم), 365 g as served: Cheese, feta 200 g [173420]; Tomatoes, red, ripe, raw, year round average 150 g [170457]; Oil, olive, salad or cooking 15 g [171413]. Per 100 g: 191 kcal, protein 8.1, carbs 3.7, fat 16.
+
+**Khoshaf** (خشاف), 1100 g as served: Dates, medjool 150 g [168191]; Plums, dried (prunes), uncooked 100 g [168162]; Apricots, dried, sulfured, uncooked 100 g [173941]; Figs, dried, uncooked 100 g [174665]; Raisins, dark, seedless 75 g [168165]; Sugars, granulated 50 g [169655]; Nuts, almonds 25 g [170567]. Per 100 g: 171 kcal, protein 1.8, carbs 38, fat 1.3.
+
+**Kunafa with Cream** (كنافة بالقشطة), 1500 g as served: Phyllo dough 400 g [172791]; Butter oil, anhydrous 150 g [173412]; Cream, fluid, heavy whipping 300 g [170859]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Cornstarch 35 g [169698]; Sugars, granulated 300 g [169655]. Per 100 g: 336 kcal, protein 3, carbs 37.5, fat 19.3.
+
+**Semolina Halawa** (حلاوة سميد), 950 g as served: Semolina, unenriched 200 g [168933]; Butter oil, anhydrous 80 g [173412]; Sugars, granulated 200 g [169655]; Nuts, almonds 30 g [170567]. Per 100 g: 253 kcal, protein 3.4, carbs 37.1, fat 10.2.
+
+**Sad El Hanak** (سد الحنك), 650 g as served: Wheat flour, white, all-purpose, unenriched 150 g [169761]; Butter oil, anhydrous 80 g [173412]; Sugars, granulated 120 g [169655]. Per 100 g: 266 kcal, protein 2.4, carbs 36.1, fat 12.5.
+
+**Black Honey with Tahina** (عسل أسود بالطحينة), 100 g as served: Molasses 60 g [168820]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 40 g [170189]. Per 100 g: 435 kcal, protein 6.8, carbs 53.3, fat 21.6.
+
+**Kofta and Potato Tray** (صينية كفتة بالبطاطس), 1600 g as served: Beef, ground, 85% lean meat / 15% fat, raw 500 g [171796]; Potatoes, flesh and skin, raw 700 g [170026]; Tomatoes, red, ripe, raw, year round average 400 g [170457]; Onions, raw 150 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]; Parsley, fresh 30 g [170416]. Per 100 g: 127 kcal, protein 7.1, carbs 9.6, fat 6.7.
+
+**Qamar El Din Juice** (عصير قمر الدين), 1250 g as served: Apricots, dried, sulfured, uncooked 250 g [173941]; Sugars, granulated 60 g [169655]. Per 100 g: 73 kcal, protein 0.7, carbs 17.3, fat 0.1.
+
+**Vine Leaves in Oil, Yalanji** (ورق عنب بالزيت), 1950 g as served: Grape leaves, canned 300 g [169393]; Rice, white, medium-grain, raw, unenriched 300 g [169760]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Onions, raw 150 g [170000]; Parsley, fresh 100 g [170416]; Oil, olive, salad or cooking 150 g [171413]; Lemon juice, raw 80 g [167747]. Per 100 g: 146 kcal, protein 2.1, carbs 15.9, fat 8.2.
+
+**Msabbaha** (مسبحة), 760 g as served: Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 500 g [173757]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 100 g [170189]; Lemon juice, raw 50 g [167747]; Garlic, raw 10 g [169230]; Oil, olive, salad or cooking 30 g [171413]. Per 100 g: 234 kcal, protein 8.2, carbs 21.7, fat 12.8.
+
+**Balila, Warm Chickpeas** (بليلة حمص), 630 g as served: Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 500 g [173757]; Oil, olive, salad or cooking 40 g [171413]; Lemon juice, raw 40 g [167747]; Garlic, raw 10 g [169230]. Per 100 g: 195 kcal, protein 7.2, carbs 22.7, fat 8.4.
+
+**Maghmour** (مغمور), 1500 g as served: Eggplant, raw 800 g [169228]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 300 g [173757]; Tomatoes, red, ripe, raw, year round average 500 g [170457]; Onions, raw 200 g [170000]; Oil, olive, salad or cooking 100 g [171413]; Garlic, raw 15 g [169230]. Per 100 g: 123 kcal, protein 2.8, carbs 11.5, fat 7.4.
+
+**Riz A Jej, Rice with Chicken** (رز على دجاج), 2050 g as served: Rice, white, medium-grain, raw, unenriched 400 g [169760]; Chicken, broilers or fryers, meat and skin, raw 900 g [171447]; Beef, ground, 85% lean meat / 15% fat, raw 250 g [171796]; Butter oil, anhydrous 40 g [173412]; Nuts, almonds 60 g [170567]; Nuts, pine nuts, dried 30 g [170591]. Per 100 g: 232 kcal, protein 12.6, carbs 16.3, fat 13.
+
+**Samke Harra** (سمكة حرة), 1370 g as served: Fish, sea bass, mixed species, raw 900 g [175142]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 200 g [170189]; Lemon juice, raw 120 g [167747]; Garlic, raw 20 g [169230]; Coriander (cilantro) leaves, raw 60 g [169997]; Nuts, walnuts, english 60 g [170187]; Oil, olive, salad or cooking 60 g [171413]; Peppers, hot chili, red, raw 10 g [170106]. Per 100 g: 230 kcal, protein 15.5, carbs 5, fat 16.5.
+
+**Sfouf** (صفوف), 1080 g as served: Semolina, unenriched 300 g [168933]; Wheat flour, white, all-purpose, unenriched 150 g [169761]; Sugars, granulated 300 g [169655]; Oil, sunflower, linoleic, (approx. 65%) 150 g [171025]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 300 g [172217]; Nuts, pine nuts, dried 15 g [170591]. Per 100 g: 410 kcal, protein 6, carbs 60.1, fat 16.2.
+
+**Lentil Soup with Chard and Lemon** (عدس بحامض), 1700 g as served: Lentils, raw 250 g [172420]; Chard, swiss, raw 300 g [169991]; Potatoes, flesh and skin, raw 200 g [170026]; Lemon juice, raw 80 g [167747]; Onions, raw 150 g [170000]; Oil, olive, salad or cooking 50 g [171413]; Garlic, raw 20 g [169230]. Per 100 g: 100 kcal, protein 4.4, carbs 13.6, fat 3.2.
+
+**Aubergine Fatteh with Mince** (فتة باذنجان), 1650 g as served: Eggplant, raw 600 g [169228]; Beef, ground, 85% lean meat / 15% fat, raw 300 g [171796]; Bread, pita, white, unenriched 150 g [172816]; Yogurt, plain, whole milk 500 g [171284]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 60 g [170189]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Tomato products, canned, paste, without salt added 30 g [170459]; Butter oil, anhydrous 30 g [173412]; Nuts, pine nuts, dried 30 g [170591]. Per 100 g: 150 kcal, protein 6.7, carbs 10.7, fat 8.9.
+
+**Hindbeh in Oil** (هندباء بالزيت), 900 g as served: Dandelion greens, raw 1000 g [169226]; Onions, raw 400 g [170000]; Oil, olive, salad or cooking 100 g [171413]; Lemon juice, raw 40 g [167747]. Per 100 g: 180 kcal, protein 3.5, carbs 14.7, fat 11.9.
+
+**Beetroot Mutabbal** (متبل شمندر), 720 g as served: Beets, raw 500 g [169145]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 100 g [170189]; Yogurt, plain, whole milk 100 g [171284]; Lemon juice, raw 40 g [167747]; Garlic, raw 10 g [169230]. Per 100 g: 133 kcal, protein 4.1, carbs 11.1, fat 8.1.
+
+**Bulgur with Lamb and Chickpeas** (برغل بدفين), 1900 g as served: Bulgur, dry 400 g [170688]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 500 g [172496]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 200 g [173757]; Onions, raw 150 g [170000]; Butter oil, anhydrous 50 g [173412]. Per 100 g: 190 kcal, protein 8, carbs 19.6, fat 8.8.
+
+**Bulgur with Tomato** (برغل ببندورة), 1250 g as served: Bulgur, dry 300 g [170688]; Tomatoes, red, ripe, raw, year round average 500 g [170457]; Onions, raw 150 g [170000]; Oil, olive, salad or cooking 50 g [171413]. Per 100 g: 137 kcal, protein 3.4, carbs 20.9, fat 4.4.
+
+**Laban Immo, Lamb in Yogurt** (لبن أمه), 1650 g as served: Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 700 g [172496]; Yogurt, plain, whole milk 1000 g [171284]; Cornstarch 25 g [169698]; Onions, raw 200 g [170000]. Per 100 g: 158 kcal, protein 9.3, carbs 5.3, fat 11.1.
+
+**Cheese Fatayer** (فطاير جبنة), 1150 g as served: Wheat flour, white, all-purpose, unenriched 500 g [169761]; Cheese, feta 350 g [173420]; Parsley, fresh 30 g [170416]; Oil, olive, salad or cooking 60 g [171413]; Egg, whole, raw, fresh 50 g [171287]. Per 100 g: 289 kcal, protein 9.4, carbs 34.6, fat 12.6.
+
+**Cheese Manakish** (مناقيش جبنة), 1120 g as served: Wheat flour, white, all-purpose, unenriched 500 g [169761]; Cheese, mozzarella, whole milk 400 g [170845]; Oil, olive, salad or cooking 30 g [171413]. Per 100 g: 289 kcal, protein 12.5, carbs 34.9, fat 11.
+
+**Jerusalem Kaak** (كعك القدس), 820 g as served: Wheat flour, white, all-purpose, unenriched 500 g [169761]; Seeds, sesame seeds, whole, dried 70 g [170150]; Milk, dry, whole, without added vitamin D 20 g [173454]; Sugars, granulated 20 g [169655]; Oil, sunflower, linoleic, (approx. 65%) 20 g [171025]; Leavening agents, yeast, baker's, active dry 5 g [175043]. Per 100 g: 315 kcal, protein 8.7, carbs 52.1, fat 8.
+
+**Aish El Saraya** (عيش السرايا), 1050 g as served: Bread, pita, white, unenriched 250 g [172816]; Sugars, granulated 250 g [169655]; Cream, fluid, heavy whipping 300 g [170859]; Nuts, pistachio nuts, raw 30 g [170184]. Per 100 g: 276 kcal, protein 3.6, carbs 38.7, fat 11.9.
+
+**Layali Lubnan** (ليالي لبنان), 1500 g as served: Semolina, unenriched 120 g [168933]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 1000 g [172217]; Sugars, granulated 80 g [169655]; Cream, fluid, heavy whipping 300 g [170859]; Nuts, pistachio nuts, raw 40 g [170184]; Honey 60 g [169640]. Per 100 g: 189 kcal, protein 4.2, carbs 18.9, fat 10.7.
+
+**Znoud El Sit** (زنود الست), 930 g as served: Phyllo dough 250 g [172791]; Cream, fluid, heavy whipping 300 g [170859]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Cornstarch 30 g [169698]; Oil, sunflower, linoleic, (approx. 65%) 80 g [171025]; Sugars, granulated 200 g [169655]; Nuts, pistachio nuts, raw 20 g [170184]. Per 100 g: 392 kcal, protein 3.9, carbs 41.1, fat 23.5.
+
+**Mafroukeh** (مفروكة), 870 g as served: Semolina, unenriched 250 g [168933]; Butter oil, anhydrous 100 g [173412]; Sugars, granulated 100 g [169655]; Nuts, pistachio nuts, raw 150 g [170184]; Cream, fluid, heavy whipping 250 g [170859]. Per 100 g: 453 kcal, protein 8, carbs 37.9, fat 29.9.
+
+**Meghli** (مغلي), 1600 g as served: Rice flour, white, unenriched 150 g [169714]; Sugars, granulated 200 g [169655]; Nuts, coconut meat, dried (desiccated), not sweetened 40 g [170170]; Nuts, almonds 30 g [170567]; Nuts, walnuts, english 30 g [170187]. Per 100 g: 126 kcal, protein 1.4, carbs 21.3, fat 3.9.
+
+**Burma, Pistachio Kunafa Rolls** (كنافة مبرومة), 1000 g as served: Phyllo dough 300 g [172791]; Nuts, pistachio nuts, raw 300 g [170184]; Butter oil, anhydrous 180 g [173412]; Sugars, granulated 250 g [169655]. Per 100 g: 528 kcal, protein 8.2, carbs 48.9, fat 33.3.
+
+**Samoon Bread** (صمون), 720 g as served: Wheat flour, white, all-purpose, unenriched 500 g [169761]; Leavening agents, yeast, baker's, active dry 5 g [175043]; Oil, sunflower, linoleic, (approx. 65%) 10 g [171025]; Sugars, granulated 5 g [169655]. Per 100 g: 265 kcal, protein 7.4, carbs 54, fat 2.1.
+
+**Tannour Bread** (خبز تنور), 690 g as served: Wheat flour, white, all-purpose, unenriched 500 g [169761]; Leavening agents, yeast, baker's, active dry 5 g [175043]. Per 100 g: 260 kcal, protein 7.8, carbs 55.6, fat 0.8.
+
+**Tepsi, Aubergine and Meat Tray** (تبسي باذنجان), 1950 g as served: Eggplant, raw 800 g [169228]; Potatoes, flesh and skin, raw 400 g [170026]; Beef, ground, 85% lean meat / 15% fat, raw 400 g [171796]; Tomatoes, red, ripe, raw, year round average 500 g [170457]; Peppers, sweet, green, raw 150 g [170427]; Onions, raw 150 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 90 g [171025]; Tomato products, canned, paste, without salt added 30 g [170459]. Per 100 g: 125 kcal, protein 5.1, carbs 8.4, fat 7.9.
+
+**Rice with Broad Beans and Dill** (تمن باقلاء), 1800 g as served: Rice, white, long-grain, regular, raw, unenriched 500 g [169756]; Broadbeans, immature seeds, raw 400 g [170377]; Dill weed, fresh 100 g [172233]; Oil, sunflower, linoleic, (approx. 65%) 60 g [171025]. Per 100 g: 148 kcal, protein 3.4, carbs 25.2, fat 3.7.
+
+**Mosul Kubba** (كبة موصلية), 1500 g as served: Bulgur, dry 400 g [170688]; Lamb, ground, raw 400 g [174370]; Onions, raw 150 g [170000]; Nuts, almonds 30 g [170567]; Raisins, dark, seedless 30 g [168165]. Per 100 g: 194 kcal, protein 8.3, carbs 23.2, fat 7.6.
+
+**Kubba in Beetroot Soup** (كبة شوندر), 2200 g as served: Semolina, unenriched 300 g [168933]; Beef, ground, 85% lean meat / 15% fat, raw 350 g [171796]; Beets, raw 500 g [169145]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Onions, raw 200 g [170000]; Tomato products, canned, paste, without salt added 30 g [170459]; Lemon juice, raw 40 g [167747]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]. Per 100 g: 112 kcal, protein 5.3, carbs 13.7, fat 4.
+
+**Makhlama** (مخلمة), 720 g as served: Egg, whole, raw, fresh 300 g [171287]; Beef, ground, 85% lean meat / 15% fat, raw 200 g [171796]; Tomatoes, red, ripe, raw, year round average 250 g [170457]; Onions, raw 120 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 25 g [171025]. Per 100 g: 162 kcal, protein 10.9, carbs 3.2, fat 11.7.
+
+**Iraqi Qeema** (قيمة عراقية), 1450 g as served: Chickpeas (garbanzo beans, bengal gram), mature seeds, raw 200 g [173756]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 500 g [172496]; Onions, raw 200 g [170000]; Tomato products, canned, paste, without salt added 80 g [170459]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]. Per 100 g: 179 kcal, protein 8.9, carbs 11, fat 11.
+
+**Iraqi Biryani** (برياني عراقي), 2350 g as served: Rice, white, long-grain, regular, raw, unenriched 500 g [169756]; Chicken, broilers or fryers, meat and skin, raw 500 g [171447]; Potatoes, flesh and skin, raw 250 g [170026]; Pasta, dry, unenriched 50 g [168927]; Peas, green, raw 100 g [170419]; Nuts, almonds 40 g [170567]; Raisins, dark, seedless 40 g [168165]; Oil, sunflower, linoleic, (approx. 65%) 80 g [171025]. Per 100 g: 187 kcal, protein 6.6, carbs 22.8, fat 7.7.
+
+**Bagilla Bil Dihin** (باقلاء بالدهن), 1300 g as served: Broadbeans (fava beans), mature seeds, raw 300 g [175205]; Bread, pita, white, unenriched 250 g [172816]; Egg, whole, raw, fresh 200 g [171287]; Butter oil, anhydrous 40 g [173412]; Onions, raw 50 g [170000]. Per 100 g: 184 kcal, protein 9.8, carbs 24.6, fat 5.1.
+
+**Madrouba** (مضروبة), 2100 g as served: Rice, white, medium-grain, raw, unenriched 300 g [169760]; Chicken, broilers or fryers, meat and skin, raw 600 g [171447]; Onions, raw 150 g [170000]; Tomatoes, red, ripe, raw, year round average 150 g [170457]; Butter oil, anhydrous 60 g [173412]. Per 100 g: 140 kcal, protein 6.4, carbs 12.3, fat 7.3.
+
+**Matazeez** (مطازيز), 2150 g as served: Wheat flour, whole-grain 300 g [168893]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 500 g [172496]; Squash, summer, zucchini, includes skin, raw 250 g [169291]; Eggplant, raw 200 g [169228]; Tomatoes, red, ripe, raw, year round average 250 g [170457]; Onions, raw 150 g [170000]; Pumpkin, raw 200 g [168448]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]. Per 100 g: 137 kcal, protein 6.2, carbs 12.7, fat 6.8.
+
+**Qursan** (قرصان), 2000 g as served: Wheat flour, whole-grain 300 g [168893]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 500 g [172496]; Squash, summer, zucchini, includes skin, raw 250 g [169291]; Carrots, raw 150 g [170393]; Onions, raw 200 g [170000]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]; Tomato products, canned, paste, without salt added 20 g [170459]. Per 100 g: 150 kcal, protein 6.6, carbs 13.4, fat 7.8.
+
+**Batheeth** (بثيث), 790 g as served: Wheat flour, whole-grain 300 g [168893]; Dates, medjool 400 g [168191]; Butter oil, anhydrous 120 g [173412]. Per 100 g: 430 kcal, protein 6, carbs 65.3, fat 16.1.
+
+**Ranginak** (رنقينة), 730 g as served: Dates, medjool 400 g [168191]; Wheat flour, white, all-purpose, unenriched 150 g [169761]; Butter oil, anhydrous 120 g [173412]; Nuts, walnuts, english 80 g [170187]. Per 100 g: 466 kcal, protein 4.8, carbs 58.3, fat 23.8.
+
+**Date Aseeda** (عصيدة تمر), 1000 g as served: Wheat flour, whole-grain 200 g [168893]; Dates, medjool 300 g [168191]; Butter oil, anhydrous 50 g [173412]. Per 100 g: 210 kcal, protein 3.2, carbs 36.9, fat 5.5.
+
+**Khanfaroosh** (خنفروش), 700 g as served: Rice flour, white, unenriched 200 g [169714]; Wheat flour, white, all-purpose, unenriched 100 g [169761]; Egg, whole, raw, fresh 150 g [171287]; Sugars, granulated 120 g [169655]; Oil, sunflower, linoleic, (approx. 65%) 90 g [171025]; Leavening agents, yeast, baker's, active dry 3 g [175043]. Per 100 g: 368 kcal, protein 6, carbs 51.3, fat 15.5.
+
+**Masoob** (معصوب), 520 g as served: Bread, pita, white, unenriched 200 g [172816]; Bananas, raw 200 g [173944]; Cream, fluid, heavy whipping 60 g [170859]; Honey 40 g [169640]. Per 100 g: 207 kcal, protein 4.3, carbs 36.9, fat 4.8.
+
+**Areeka** (عريكة), 850 g as served: Wheat flour, whole-grain 300 g [168893]; Butter oil, anhydrous 60 g [173412]; Honey 60 g [169640]; Dates, medjool 100 g [168191]; Cream, fluid, heavy whipping 60 g [170859]. Per 100 g: 276 kcal, protein 5.1, carbs 40.3, fat 10.5.
+
+**Aish Bil Laham** (عيش باللحم), 1350 g as served: Wheat flour, white, all-purpose, unenriched 500 g [169761]; Beef, ground, 85% lean meat / 15% fat, raw 500 g [171796]; Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type) 80 g [170189]; Egg, whole, raw, fresh 150 g [171287]; Leeks, (bulb and lower leaf-portion), raw 200 g [169246]; Tomatoes, red, ripe, raw, year round average 100 g [170457]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]. Per 100 g: 294 kcal, protein 13.4, carbs 32, fat 12.4.
+
+**Lamb Kabsa** (كبسة لحم), 2650 g as served: Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 900 g [172496]; Rice, white, long-grain, regular, raw, unenriched 600 g [169756]; Onions, raw 200 g [170000]; Tomatoes, red, ripe, raw, year round average 250 g [170457]; Oil, sunflower, linoleic, (approx. 65%) 50 g [171025]; Carrots, raw 100 g [170393]; Raisins, dark, seedless 30 g [168165]; Nuts, almonds 30 g [170567]. Per 100 g: 203 kcal, protein 7.7, carbs 20.7, fat 9.9.
+
+**Lamb Mandi** (مندي لحم), 2450 g as served: Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 1000 g [172496]; Rice, white, long-grain, regular, raw, unenriched 600 g [169756]; Butter oil, anhydrous 50 g [173412]; Onions, raw 100 g [170000]; Raisins, dark, seedless 30 g [168165]. Per 100 g: 217 kcal, protein 8.6, carbs 20.9, fat 10.9.
+
+**Fish Machboos** (مجبوس سمك), 2250 g as served: Fish, grouper, mixed species, raw 800 g [171962]; Rice, white, long-grain, regular, raw, unenriched 500 g [169756]; Onions, raw 200 g [170000]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Oil, sunflower, linoleic, (approx. 65%) 60 g [171025]. Per 100 g: 139 kcal, protein 8.7, carbs 19, fat 3.2.
+
+**Gers Ogaily** (قرص عقيلي), 780 g as served: Wheat flour, white, all-purpose, unenriched 300 g [169761]; Sugars, granulated 200 g [169655]; Egg, whole, raw, fresh 250 g [171287]; Oil, sunflower, linoleic, (approx. 65%) 80 g [171025]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 80 g [172217]; Seeds, sesame seeds, whole, dried 15 g [170150]. Per 100 g: 394 kcal, protein 8.7, carbs 56.2, fat 15.
+
+**Fahsa** (فحسة), 1050 g as served: Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 500 g [172496]; Spices, fenugreek seed 25 g [171324]; Tomatoes, red, ripe, raw, year round average 250 g [170457]; Potatoes, flesh and skin, raw 150 g [170026]; Onions, raw 120 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]. Per 100 g: 179 kcal, protein 9.1, carbs 5.9, fat 13.3.
+
+**Shafoot** (شفوت), 900 g as served: Sorghum flour, whole-grain 150 g [168943]; Yogurt, plain, whole milk 500 g [171284]; Cucumber, with peel, raw 100 g [168409]; Coriander (cilantro) leaves, raw 30 g [169997]; Garlic, raw 5 g [169230]. Per 100 g: 100 kcal, protein 3.5, carbs 16.1, fat 2.4.
+
+**Malawah Bread** (ملوح), 820 g as served: Wheat flour, white, all-purpose, unenriched 500 g [169761]; Butter oil, anhydrous 150 g [173412]. Per 100 g: 381 kcal, protein 6.3, carbs 46.5, fat 18.8.
+
+**Sahawiq, Yemeni Salsa** (سحاوق), 340 g as served: Tomatoes, red, ripe, raw, year round average 200 g [170457]; Peppers, hot chili, red, raw 60 g [170106]; Coriander (cilantro) leaves, raw 60 g [169997]; Garlic, raw 15 g [169230]; Oil, olive, salad or cooking 15 g [171413]. Per 100 g: 72 kcal, protein 1.5, carbs 6, fat 4.7.
+
+**Gurasa Bread** (قراصة سودانية), 690 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Leavening agents, yeast, baker's, active dry 5 g [175043]. Per 100 g: 209 kcal, protein 6.3, carbs 44.5, fat 0.6.
+
+**Mullah Tagalia** (ملاح تقلية), 1000 g as served: Beef, ground, 85% lean meat / 15% fat, raw 300 g [171796]; Onions, raw 300 g [170000]; Okra, raw 100 g [169260]; Tomato products, canned, paste, without salt added 60 g [170459]; Oil, sunflower, linoleic, (approx. 65%) 70 g [171025]. Per 100 g: 148 kcal, protein 6.4, carbs 4.7, fat 11.6.
+
+**Agashe Skewers** (أقاشي), 650 g as served: Beef, round, tip round, roast, separable lean and fat, trimmed to 0" fat, choice, raw 800 g [168646]; Peanuts, all types, dry-roasted, without salt 100 g [173806]; Oil, sunflower, linoleic, (approx. 65%) 40 g [171025]. Per 100 g: 337 kcal, protein 28.6, carbs 3.3, fat 23.3.
+
+**Bazeen with Lamb** (بازين), 2250 g as served: Barley flour or meal 400 g [169739]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 500 g [172496]; Potatoes, flesh and skin, raw 300 g [170026]; Egg, whole, raw, fresh 150 g [171287]; Tomato products, canned, paste, without salt added 80 g [170459]; Onions, raw 150 g [170000]; Oil, olive, salad or cooking 60 g [171413]. Per 100 g: 171 kcal, protein 6.9, carbs 16.9, fat 8.4.
+
+**Mbakbaka** (مبكبكة), 2300 g as served: Pasta, dry, unenriched 400 g [168927]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 400 g [172496]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Tomato products, canned, paste, without salt added 80 g [170459]; Onions, raw 150 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 60 g [171025]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 150 g [173757]. Per 100 g: 151 kcal, protein 6, carbs 16.4, fat 6.8.
+
+**Libyan Soup** (شربة ليبية), 1600 g as served: Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 250 g [172496]; Pasta, dry, unenriched 80 g [168927]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Tomato products, canned, paste, without salt added 40 g [170459]; Onions, raw 120 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 100 g [173757]; Lemon juice, raw 20 g [167747]. Per 100 g: 95 kcal, protein 4.1, carbs 7.2, fat 5.5.
+
+**Mbattan, Stuffed Fried Potato** (مبطن بطاطا), 1250 g as served: Potatoes, flesh and skin, raw 800 g [170026]; Beef, ground, 85% lean meat / 15% fat, raw 300 g [171796]; Egg, whole, raw, fresh 150 g [171287]; Bread, crumbs, dry, grated, plain 80 g [174928]; Oil, sunflower, linoleic, (approx. 65%) 100 g [171025]; Parsley, fresh 40 g [170416]; Onions, raw 100 g [170000]. Per 100 g: 219 kcal, protein 8.3, carbs 16.8, fat 13.2.
+
+**Rfissa** (رفيسة), 2700 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Chicken, broilers or fryers, meat and skin, raw 900 g [171447]; Lentils, raw 200 g [172420]; Onions, raw 600 g [170000]; Spices, fenugreek seed 20 g [171324]; Oil, sunflower, linoleic, (approx. 65%) 70 g [171025]. Per 100 g: 185 kcal, protein 10, carbs 18.5, fat 7.9.
+
+**Tanjia** (طنجية مراكشية), 780 g as served: Beef, shank crosscuts, separable lean only, trimmed to 1/4" fat, choice, raw 1000 g [169441]; Garlic, raw 30 g [169230]; Butter oil, anhydrous 40 g [173412]; Lemon juice, raw 20 g [167747]; Oil, olive, salad or cooking 30 g [171413]. Per 100 g: 244 kcal, protein 28.2, carbs 1.4, fat 13.9.
+
+**Harcha** (حرشة), 750 g as served: Semolina, unenriched 400 g [168933]; Butter, without salt 120 g [173430]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Sugars, granulated 20 g [169655]. Per 100 g: 336 kcal, protein 8, carbs 43.1, fat 14.6.
+
+**Kefta Tagine with Eggs** (طاجين كفتة بالبيض), 1250 g as served: Beef, ground, 85% lean meat / 15% fat, raw 500 g [171796]; Tomatoes, red, ripe, raw, year round average 600 g [170457]; Egg, whole, raw, fresh 200 g [171287]; Onions, raw 150 g [170000]; Oil, olive, salad or cooking 40 g [171413]. Per 100 g: 150 kcal, protein 10, carbs 3.1, fat 10.8.
+
+**Taktouka** (تكتوكة), 800 g as served: Peppers, sweet, green, raw 500 g [170427]; Tomatoes, red, ripe, raw, year round average 600 g [170457]; Oil, olive, salad or cooking 60 g [171413]; Garlic, raw 15 g [169230]. Per 100 g: 101 kcal, protein 1.3, carbs 6.4, fat 7.8.
+
+**Moroccan White Beans** (لوبيا مغربية), 1300 g as served: Beans, white, mature seeds, raw 300 g [175202]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Onions, raw 150 g [170000]; Oil, olive, salad or cooking 50 g [171413]; Garlic, raw 15 g [169230]. Per 100 g: 125 kcal, protein 5.8, carbs 16.3, fat 4.1.
+
+**Sellou** (سلو), 1230 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Nuts, almonds 250 g [170567]; Seeds, sesame seeds, whole, dried 200 g [170150]; Butter, without salt 200 g [173430]; Honey 150 g [169640]; Sugars, granulated 80 g [169655]. Per 100 g: 527 kcal, protein 10.7, carbs 49.6, fat 31.7.
+
+**Almond Briouat** (بريوات باللوز), 850 g as served: Phyllo dough 200 g [172791]; Nuts, almonds 300 g [170567]; Honey 200 g [169640]; Sugars, granulated 80 g [169655]; Butter, without salt 80 g [173430]. Per 100 g: 472 kcal, protein 9.3, carbs 48.8, fat 26.7.
+
+**Kaab El Ghazal** (كعب الغزال), 880 g as served: Wheat flour, white, all-purpose, unenriched 250 g [169761]; Nuts, almonds 400 g [170567]; Sugars, granulated 150 g [169655]; Butter, without salt 70 g [173430]; Egg, whole, raw, fresh 50 g [171287]. Per 100 g: 517 kcal, protein 13.3, carbs 48.6, fat 30.
+
+**Makroudh with Dates** (مقروض), 1300 g as served: Semolina, unenriched 500 g [168933]; Dates, medjool 400 g [168191]; Oil, sunflower, linoleic, (approx. 65%) 150 g [171025]; Honey 150 g [169640]. Per 100 g: 372 kcal, protein 5.5, carbs 60.6, fat 12.
+
+**Couscous Tfaya** (كسكسي بالتفاية), 2700 g as served: Couscous, dry 500 g [169699]; Chicken, broilers or fryers, meat and skin, raw 800 g [171447]; Onions, raw 800 g [170000]; Raisins, dark, seedless 150 g [168165]; Honey 50 g [169640]; Nuts, almonds 50 g [170567]; Butter, without salt 50 g [173430]. Per 100 g: 193 kcal, protein 8.8, carbs 23.4, fat 7.1.
+
+**Seffa** (سفة بالشعرية), 1150 g as served: Pasta, dry, unenriched 400 g [168927]; Butter, without salt 100 g [173430]; Sugars, granulated 80 g [169655]; Nuts, almonds 80 g [170567]. Per 100 g: 262 kcal, protein 6.1, carbs 34.4, fat 11.
+
+**Chorba Frik** (شربة فريك جزائرية), 1600 g as served: Wheat, hard white 100 g [169719]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 200 g [172496]; Tomatoes, red, ripe, raw, year round average 300 g [170457]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 100 g [173757]; Onions, raw 100 g [170000]; Oil, sunflower, linoleic, (approx. 65%) 30 g [171025]; Tomato products, canned, paste, without salt added 30 g [170459]. Per 100 g: 91 kcal, protein 3.6, carbs 8.1, fat 4.9.
+
+**Chakhchoukha** (شخشوخة), 2200 g as served: Semolina, unenriched 400 g [168933]; Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/4" fat, choice, raw 500 g [172496]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 200 g [173757]; Onions, raw 200 g [170000]; Tomato products, canned, paste, without salt added 80 g [170459]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Butter oil, anhydrous 50 g [173412]. Per 100 g: 168 kcal, protein 7.2, carbs 17.6, fat 7.6.
+
+**Rechta with Chicken** (رشتة بالدجاج), 2400 g as served: Wheat flour, white, all-purpose, unenriched 400 g [169761]; Chicken, broilers or fryers, meat and skin, raw 800 g [171447]; Turnips, raw 250 g [170465]; Squash, summer, zucchini, includes skin, raw 250 g [169291]; Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt 150 g [173757]; Onions, raw 200 g [170000]; Butter oil, anhydrous 40 g [173412]. Per 100 g: 164 kcal, protein 8.8, carbs 16.2, fat 7.1.
+
+**Mechouia Salad** (سلطة مشوية تونسية), 950 g as served: Peppers, sweet, green, raw 500 g [170427]; Tomatoes, red, ripe, raw, year round average 400 g [170457]; Onions, raw 100 g [170000]; Garlic, raw 15 g [169230]; Oil, olive, salad or cooking 50 g [171413]; Fish, tuna, light, canned in oil, drained solids 80 g [173708]; Egg, whole, raw, fresh 100 g [171287]. Per 100 g: 106 kcal, protein 4.8, carbs 5.7, fat 7.1.
+
+**Kafteji** (كفتاجي), 1000 g as served: Pumpkin, raw 300 g [168448]; Potatoes, flesh and skin, raw 300 g [170026]; Peppers, sweet, green, raw 200 g [170427]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Egg, whole, raw, fresh 150 g [171287]; Oil, sunflower, linoleic, (approx. 65%) 90 g [171025]. Per 100 g: 144 kcal, protein 3.2, carbs 9, fat 10.6.

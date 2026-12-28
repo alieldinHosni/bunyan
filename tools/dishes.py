@@ -20,11 +20,12 @@ ING={"flour":169761,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":1
 "coriander":169997,"lemonj":167747,"celery":169988,"cabbage":169975,"caul":169986,"cucumber":168409,"greenbean":169961,"pumpkin":168448,"grapel":169393,"leek":169246,
 "mushroom":169251,"olives":169096,"basil":172232,"peas":170419,"kidney":175194,"lentil":172420,"splitlentil":174284,"chickpea":173756,"chickpeac":173757,"mungo":174259,
 "peanut":173806,"almond":170567,"walnut":170187,"pine":170591,"pist":170184,"cashew":170162,"sesame":170150,"tahini":170189,"dates":168191,"prunes":168162,"raisin":168165,
-"sugar":169655,"honey":169640,"molasses":168820,"mango":169910,"soy":174277,"fenugreek":171324,"yeast":175043,"tea":173227}
-HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm","eggs":"egg yolk","gluten":"flour wwflour semolina bulgur pasta couscous phyllo pita wheat soy",
-"nuts":"almond walnut pine pist cashew","peanuts":"peanut","sesame":"sesame tahini","soy":"soy","shellfish":"shrimp squid","fish":"mullet bass cod carp tunaoil",
-"redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc","poultry":"chicken thigh wholechk tbacon","legumes":"kidney lentil splitlentil chickpea chickpeac mungo"}
-FRIED="chebakia fish_and_chips brik gulab_jamun batata_harra"
+"sugar":169655,"honey":169640,"molasses":168820,"mango":169910,"soy":174277,"fenugreek":171324,"yeast":175043,"tea":173227,
+"barleyf":169739,"ricefl":169714,"chard":169991,"beet":169145,"dandelion":169226,"broadb":170377,"favad":175205,"coconut":170170,"figsd":174665,"apridry":173941,"navy":175202,"crumbs":174928,"banana":173944,"halva":167996,"jam":169641,"chliver":171060,"tilapia":175176,"grouper":171962,"turnip":170465,"shank":169441,"dill":172233}
+HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm","eggs":"egg yolk","gluten":"flour wwflour semolina bulgur pasta couscous phyllo pita wheat soy barleyf crumbs",
+"nuts":"almond walnut pine pist cashew","peanuts":"peanut","sesame":"sesame tahini halva","soy":"soy","shellfish":"shrimp squid","fish":"mullet bass cod carp tunaoil tilapia grouper",
+"redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc shank","poultry":"chicken thigh wholechk tbacon chliver","legumes":"kidney lentil splitlentil chickpea chickpeac mungo broadb favad navy"}
+FRIED="chebakia fish_and_chips brik gulab_jamun batata_harra znoud_elsit khanfaroosh mbattan kafteji briouat makroudh"
 def rd(v):v=round(v,1);return int(v) if v==int(v) else v
 def dishes(G):
     out=[]
