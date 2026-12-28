@@ -4384,7 +4384,8 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .wkl-pic{flex:none;width:56px;height:56px;padding:0;border:0;border-radius:var(--r3);overflow:hidden;background:var(--surface)}
 .wkl-go{flex:1;min-width:0;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:var(--s1);padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:start}
 .wkl-go b{font-family:var(--display);font-size:18px;font-weight:700;line-height:22px;letter-spacing:-.015em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-[dir=rtl] .wkl-go b{letter-spacing:0}
+/* Arabic letters join: no space is put between them, nor taken away (docs/ARABIC.md). Figures keep theirs. */
+[dir=rtl] body :not(.num,.num *){letter-spacing:0!important}
 .wkl-go small{display:flex;align-items:center;gap:var(--s2);font-size:14px;line-height:18px;font-weight:500;color:var(--sub)}
 .wkl-x.open .wkl-go small{display:block}
 .wkl-x.fin:not(.open) .wkl-go b{color:var(--sub)}
@@ -4451,7 +4452,6 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .wkl-0{display:flex;flex-direction:column;align-items:center;gap:0;padding:var(--s5) 0;text-align:center}
 .fw .wkl-0 .fw-fig{flex:none;height:min(264px,32vh)}
 .wkl-0 h2{margin:var(--s5) 0 var(--s2);font-family:var(--display);font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.025em}
-[dir=rtl] .wkl-0 h2{letter-spacing:0}
 .wkl-0 p{margin:0 0 var(--s6);font-size:16px;color:var(--sub);text-wrap:balance}
 .wkl-0 .fs-go{width:100%}
 .wkl-0 .tlink{margin-top:var(--s3)}
@@ -5032,7 +5032,6 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .covalert-t{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
 .covalert-t small{font-size:14px;color:var(--warning);font-weight:600}
 .covalert-t b{font-size:20px;line-height:25px;letter-spacing:-.02em}
-[dir=rtl] .covalert-t b{letter-spacing:0}
 .covalert-t b.l{font-size:16px;line-height:1.3;letter-spacing:0}
 .covalert-t>span{font-size:14px;color:var(--sub)}
 #app .calm .pnl>.covalert{margin:0;padding:0;border:0;border-radius:0;background:none}
@@ -5254,6 +5253,7 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .tdc-fuelw>.tdc-fuel{flex:1;min-width:0}
 .tdc-fuelw>.tdc-fuel-x{margin-top:var(--s3)}
 .fneed .ffuel-l{padding-bottom:var(--s3);margin-bottom:var(--s3);border-bottom:1px solid var(--hair-hi)}
+[dir=rtl] .ffuel-l .ffuel-h{line-height:1.5}[dir=rtl] .ffuel-l .ffuel-p{font-size:14px;line-height:1.6}
 .ffuel-h{margin:0;font-family:var(--display);font-size:16px;line-height:1.3;color:var(--text)}
 .ffuel-p{margin:var(--s1) 0 0;font-size:13px;line-height:1.45;color:var(--sub)}
 /* The ring's caption when the plan is wrong for the goal: five words and the fix. */
@@ -6389,7 +6389,6 @@ body.kb:not(.kbdown) #cpanel{padding-bottom:10px}
 .cp-mark .gl{width:20px;height:20px;stroke-width:2}
 .cp-ht{flex:1;min-width:0}
 .cp-ht h2{margin:0;font-family:var(--display);font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.02em}
-[dir=rtl] .cp-ht h2{letter-spacing:0}
 .cp-ib{width:var(--hit);height:var(--hit);flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;
   background:none;color:var(--sub)}
 .cp-ib .gl{width:20px;height:20px}
@@ -7255,7 +7254,6 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 .fw-wu .fw-nb::after{inset:0}
 .sess .fw-n.two{margin-top:0;min-height:60px;display:grid;align-content:center;font-size:24px;line-height:30px}
 .sess .fw-n.xl{font-size:20px;line-height:26px}
-[dir=rtl] .fw-n{letter-spacing:0}
 .sess .fw-s{flex:none;margin:6px 0 0;height:20px;padding:0;border:0;background:none;font-size:16px;font-weight:500;line-height:20px;color:var(--sub);white-space:nowrap;display:flex;align-items:center;gap:.3em}
 .sess .fw-n.two+.fw-s{margin-top:var(--s1)}
 button.fw-s{position:relative}
@@ -7328,7 +7326,6 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fw-nx{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s4);border:0;background:none;color:var(--text)}
 .fw-nx small{font-size:15px;font-weight:500;color:var(--sub)}
 .fw-nx b{font-family:var(--display);font-size:22px;line-height:26px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
-[dir=rtl] .fw-nx b{letter-spacing:0}
 .fw-nxa{height:120px;display:flex;align-items:center;justify-content:center}
 .fw-nxa .fw-art{height:132px;width:132px}
 .fw-nxa .fw-acti svg{width:96px;height:96px}
@@ -7423,7 +7420,6 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .pday-b{padding:var(--s3) var(--s4) var(--s1)}
 .pday-k{display:block;font-size:13px;font-weight:600;color:var(--strong)}
 #app .pday-n{margin:2px 0;font-family:var(--display);font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em;text-transform:none;text-wrap:balance;color:var(--text);overflow-wrap:anywhere}
-[dir=rtl] #app .pday-n{letter-spacing:0}
 .pday .thero2-m{margin:0;font-size:15px;color:var(--sub)}
 #app .pday-b>.btn{margin:var(--s3) 0 0;min-height:56px}
 [data-theme=light] #app .pday{margin:var(--s4) calc(-1 * var(--s2)) 0;border-color:transparent;border-radius:var(--r5)}
