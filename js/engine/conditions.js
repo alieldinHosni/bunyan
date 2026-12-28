@@ -21,7 +21,7 @@
      notes[] {id, text} what changed and why, by condition, for the screens
    }
    Pure apart from reading the profile passed in. */
-import {birthDays, energyExtra, goalOf, isPreg, kidneys, noCut, whyNoCut, pregLate} from "../data/goals.js";
+import {birthDays, energyExtra, goalOf, isPreg, kidneys, noCut, whyNoCut, pregLate, bmiOf, veryHeavy} from "../data/goals.js";
 import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 import {num, today} from "../util.js";
 
@@ -73,13 +73,17 @@ function birthStage(p){
   return (b.checks||[]).length>=6?"ready":"jump";}
 /* Only the gentlest: the first weeks after a birth, or a pregnancy whose doctor or midwife has not said
    training is fine (js/knowledge/conditions.js pregnancy.contraindications). */
+/* Lifts that are the whole body (4.97): a pull-up, a row under a bar, a split squat are one weight for everyone, their own,
+   and at 160 kg no first plan is. Left out for whoever ticks a higher body weight, and by load alone from a BMI of 35 when
+   new to lifting, of 40 at any level. */
+function ownHard(p){p=p||{};return (p.conds||[]).indexOf("obesity")>=0||veryHeavy(p)&&(p.level==="new"||!p.level||bmiOf(p)>=40);}
 function gentle(p){return birthStage(p)==="first"?"birth":isPreg(p)&&(p.preg||{}).ok===0?"preg":"";}
 function rulesFor(p){
   /* A health question ticked and not cleared yet (the PAR-Q+ topics): low and moderate
      effort. It said so and changed only the jumps and intervals (3.88): now the reps are
      moderate and every set stops well short, whatever the goal, in everything that asks
      these rules. RPE 5 to 6 out of 10 is moderate (ACSM): four reps left or more. */
-  var ids=idsFor(p),scr=((p||{}).health||[]).length>0,fell=num((p||{}).age)>=60&&String(((p||{}).steady||{}).fall)==="1";if(!ids.length&&!scr&&!fell)return null;
+  var ids=idsFor(p),scr=((p||{}).health||[]).length>0,fell=num((p||{}).age)>=60&&String(((p||{}).steady||{}).fall)==="1",bm=bmiOf(p),thin=num((p||{}).age)>=18&&bm>0&&bm<16;if(!ids.length&&!scr&&!fell&&!thin)return null;
   var R={ids:ids,screen:scr,strain:false,birth:null,rir:scr?4:0,reps:null,sets:null,days:null,noPlyo:false,noFloor:false,steady:false,talkTest:false,slowStand:false,notes:[]};
   var BS=birthStage(p);R.birth=BS;
   if(BS==="first"||BS==="build"){R.strain=true;R.steady=true;R.noPlyo=true;R.rir=Math.max(R.rir,BS==="first"?4:3);R.sets={max:BS==="first"?2:3};}
@@ -120,6 +124,10 @@ function rulesFor(p){
     if(/talk test|no predicted-hrmax|prediction equations become invalid/.test(all)){R.talkTest=true;why.push("talk");}
     if(/stand up slowly/.test(sp)){R.slowStand=true;}
     R.notes.push({id:id,why:why});});
+  /* 4.98. Pain in the chest, fainting, or "only supervised", not cleared: easy walking first, and little of the rest. */
+  if(((p||{}).health||[]).some(function(x){return /^(chest|dizzy|supervised)$/.test(x);})){R.wait=true;R.steady=true;R.noPlyo=true;R.sets={max:Math.min(2,R.sets?R.sets.max:2)};}
+  /* Very light for the height (a BMI under 16, the WHO's severe thinness): two sets, and a doctor. */
+  if(thin){R.thin=true;R.noPlyo=true;R.sets={max:Math.min(2,R.sets?R.sets.max:2)};R.rir=Math.max(R.rir,3);}
   if(fell){R.noPlyo=true;R.fell=true;}
   if(scr){R.noPlyo=true;if(!R.reps)R.reps={min:10,max:15};}
   return R;}
@@ -146,6 +154,9 @@ function ispreg(p){return isPreg(p);}
 function lines(R,p){
   if(!R)return [];
   var out=[];
+  if(R.wait)out.push(["See your doctor before you train. Until then, easy walking, and stop if it comes back.",{}]);
+  if(R.thin)out.push(["You are very light for your height: see your doctor first. The plan stays short and light, and your food is not cut.",{}]);
+  if(p&&(kidneys(p)||ids0(R,"coronary_heart_disease")))out.push(["If your doctor limits how much you drink, keep to their number, not the one here.",{}]);
   if(R.birth==="first")out.push([p.birth&&p.birth.how==="c"&&!p.birth.ok?"After a caesarean, ask your doctor before you start. Then this gentle start: pelvic floor, deep stomach muscles, bridges and walking."
     :"A gentle start: pelvic floor, deep stomach muscles, bridges and walking. More comes from six weeks, once your doctor says yes.",{}]);
   if(gentle(p)==="preg")out.push(["Until your doctor or midwife says yes: pelvic floor squeezes and walking only.",{}]);
@@ -161,6 +172,8 @@ function lines(R,p){
   if(p&&kidneys(p))out.push(["Protein is kept low for your kidneys. If your doctor or dietitian gave you a number, use theirs.",{}]);
   if(R.noFloor)out.push(["No lying on your back or front: those lifts are swapped for seated, standing or incline ones.",{}]);
   if(p&&noCut(p)&&goalOf(p.goal).kcal<0)out.push(["No calorie cut: your food target is what you burn in a day. Talk to your doctor before trying to lose weight.",{}]);
+  if(ids0(R,"osteoporosis"))out.push(["No crunches, sit-ups or bending the back under load: they press on the spine.",{}]);
+  if(ids0(R,"obesity"))out.push(["Nothing hung from a bar, on one leg or jumped: your own weight is the load there.",{}]);
   if(R.noPlyo&&!R.birth)out.push([R.preg?"No jumps, and no sport with contact or a risk of falling.":"No jumps.",{}]);
   if(R.rir&&R.screen)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
   if(R.steady)out.push(["Breathe out on the effort and never hold your breath.",{}]);
@@ -200,7 +213,9 @@ function drinksOut(p){p=p||{};var o=[];if(!/^(lose|recomp)$/.test(p.goal)||noCut
   if((p.conds||[]).indexOf("diabetes")>=0)o.push("n:sugar");return o;}
 /* What a food offered in another's place must keep to. Powder only for who said they use it, and not with kidney disease. */
 function offerTo(pr,p){pr=pr||{};return {diet:pr.diet,avoid:leaveOut(pr,p).concat(drinksOut(p)),powder:!!pr.powder&&!kidneys(p)};}
-function smallOnPurpose(p){return lightOnPurpose(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
+/* Two sets an exercise at most, by the guidelines for who they are (4.97: a 15-year-old's plan was told off for it). */
+function fewSets(p){var R=rulesFor(p);return !!(R&&R.sets&&R.sets.max<=2);}
+function smallOnPurpose(p){return lightOnPurpose(p)||fewSets(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
 function lightOnPurpose(p){p=p||{};return p.stress==="high"||(num(p.sleep)>0&&num(p.sleep)<6);}
 function addDays(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 /* The day the coach asks again, or "". */
@@ -255,7 +270,7 @@ function tidy(a,p){
   if(a.goal&&!goalOpen(a.goal,p||a))a.goal="maintain";
   return a;}
 /* Why nothing is taken off the food, said to the person (goals.js whyNoCut). */
-var WHOCUT={age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing.",
+var WHOCUT={cancer:"With cancer, keeping your weight and muscle matters more than losing.",age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing.",
   lost:"You lost weight without trying: see your doctor about it first.",sugar:"With medicine that lowers your sugar, eating less can take it too low. Ask your doctor first."};
 /* What their food does meanwhile: growing, expecting and healing are not "holding a weight". */
 function holdFood(w){return /^(age|preg|birth)$/.test(w)?"Nothing is taken off your food.":"Your food will hold your weight for now.";}
@@ -263,4 +278,4 @@ function holdFood(w){return /^(age|preg|birth)$/.test(w)?"Nothing is taken off y
    takes the hands, or after a fall. */
 function easyStart(p){p=p||{};var s=p.steady||{};return num(p.age)>=OLDER&&(p.level==="new"||String(s.chair)==="0"||String(s.fall)==="1");}
 
-export {drinksOut, leaveOut, offerTo, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+export {drinksOut, leaveOut, offerTo, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, ownHard, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};

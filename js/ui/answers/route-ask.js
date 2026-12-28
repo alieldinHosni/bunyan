@@ -1,6 +1,7 @@
 /* Bunyan — the coach's routing: a day told in one message, and the asking itself (js/ui/answers/route.js gathers them;
    road map step 4, 25 Nov: split by topic as it was, no answer's words or figures changed). */
 import {mealAnswer, mealAsk} from "./ans-meal.js";
+import {heavyAsk} from "./ans-heavy.js";
 import {shakeAsk} from "./ans-shake.js";
 import {t, tm} from "../../i18n/dict.js";
 import {A, act, fill, l, list, n, p, src, uiLang, withLang} from "./kit.js";
@@ -551,7 +552,7 @@ function askOne(q,id,lang){
   var R=null,dz=null;
   if(!id&&S.onboarded){R=readOf(String(q).trim().slice(0,300),prev);try{dz=decide(R,String(q));}catch(e){dz=null;}it.reading=R;}
   var me=null;if(!id){try{me=aboutMe(String(q).trim().slice(0,300),R);}catch(e){me=null;}}
-  if(me||!id&&S.onboarded&&FOODDB&&(mealAsk(q)||shakeAsk(q)))dz=null;
+  if(me||!id&&S.onboarded&&(heavyAsk(q)||FOODDB&&(mealAsk(q)||shakeAsk(q))))dz=null;
   if(dz&&dz.redo&&REDO<2){REDO++;var mr,fl=FORCEL;if(dz.lang)FORCEL=dz.lang;try{mr=askOne(dz.redo,null,L);}finally{REDO--;FORCEL=fl;}
     /* Read in English, a question is answered only by a written answer or a rule: a
        textbook passage found for the English words is not offered for the Arabic. */
@@ -567,9 +568,11 @@ function askOne(q,id,lang){
     if(!id){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
-      var rcp=null,wf=womenFaq(text),cq=null,mk=null,sk=null;
+      var rcp=null,wf=womenFaq(text),cq=null,mk=null,sk=null,hv=null;
       VIA="firm";
       if(wf){iid="faq";it.faq=wf;byR=true;}
+      /* A lot of weight to carry (4.97, ans-heavy.js): before the food, for whom السمنة is ghee. */
+      else if(hv=heavyAsk(text)){iid="heavy";byR=true;it.hv=hv;}
       /* A shake asked for, or had (4.94, ans-shake.js). */
       else if(S.onboarded&&FOODDB&&!offSide("eat")&&(sk=shakeAsk(text))&&!scopeOf(text)){byR=true;if(sk.log){iid="foodlog";ptext=sk.log;}else{iid="shake";it.sk=sk;}}
       else if(me&&me.id==="day2"&&me.dy.k==="q"&&!(S.onboarded&&FOODDB&&mealAsk(text))){iid="day2";byR=true;it.dy=me.dy;}

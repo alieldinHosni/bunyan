@@ -11,7 +11,7 @@
    it came from. */
 import {useOf} from "../../engine/feat.js";
 import {t, tm, tl, tu} from "../../i18n/dict.js";
-import {noCut, whyNoCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg} from "../../data/goals.js";
+import {noCut, whyNoCut, EXTRA_MAX, EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalOf, goalsOf, trainOf, isPreg, veryHeavy} from "../../data/goals.js";
 import {focusMuscles, partLabel, partsOf} from "../../data/parts.js";
 import {bodySvg, bodyView, classes, pelvisSvg, shapeOwner} from "../../data/bodymap.js";
 import {BUILT, dayMinutes, generatePlan, helpersFor, LEVELS, splitCandidates} from "../../engine/plan.js";
@@ -318,7 +318,9 @@ function mlist(field,list,cur,short,none){
    stays as the row's description. */
 var HEALTH_SHORT={heart:"Heart condition or high blood pressure",chest:"Chest pain",dizzy:"Dizziness or fainting this year",
   chronic:"Another long-term condition",meds:"Long-term medication",joint:"Bone, joint or muscle problem",supervised:"Told to exercise only supervised"};
-var COND_SHORT={peripheral_arterial_disease:"Poor leg circulation (PAD)",cancer:"Cancer, during or after treatment",obesity:"Higher body weight",chronic_lung_disease:"Asthma or a lung condition"};
+/* Theirs to tick, and first where it may be wanted (4.97); nothing is ticked for them. */
+function condsFor(a){var o=CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])<0;}),big=function(x){return veryHeavy(a)&&x[0]==="obesity"?0:1;};return o.slice().sort(function(x,y){return big(x)-big(y);});}
+var COND_SHORT={peripheral_arterial_disease:"Poor leg circulation (PAD)",cancer:"Cancer, during or after treatment",obesity:"Higher body weight: gentler on the joints",chronic_lung_disease:"Asthma or a lung condition"};
 function mchips(field,list,cur){
   return '<div class="aschips">'+list.map(function(x){return chip(field,x[0],t(x[1]),cur.indexOf(x[0])>=0,true);}).join("")+'</div>';}
 /* A choice that needs a line of explanation: a goal, a level, where you train. */
@@ -667,7 +669,7 @@ function body(a){
     /* Which condition, so the plan can follow the book's guidelines for it (engine/
        conditions.js), not only stay easy. */
     h+=lbl(t("Conditions a doctor told you about"))
-     +mlist("conds",CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])<0;}),a.conds||[],COND_SHORT);
+     +mlist("conds",condsFor(a),a.conds||[],COND_SHORT);
     var cl=condLines(rulesFor(profileOf(a)),profileOf(a));
     if(cl.length&&doesTrain(a))h+='<p class="as-note">'+esc(t("Your plan follows the training guidelines for these. Your doctor's advice comes first."))+'</p>';}
   /* From sixty (4.77): what they can do today, and weight that went by itself. */

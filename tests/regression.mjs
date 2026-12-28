@@ -3064,16 +3064,16 @@ await test("One floor: the coach's step down stops at BMR",async page=>{
 function v1Lose(){const d=seed();d.profile.goal="lose";d.goals={kcal:2040,p:168,c:200,f:63,water:3000,steps:9000};return d;}
 await test("Formula change: targets the old formula made are rebuilt once on the textbook's values, with Undo",async page=>{
   await pause(page,900);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.f,S.goals.c,S.formulaV]"),[2050,202,64,167,5],"500 under, 2.4 g/kg");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.goals.f,S.goals.c,S.formulaV]"),[2050,202,64,167,7],"500 under, 2.4 g/kg");
   if(!(await page.$('.toast-undo')))throw new Error("the change was not said");
   await page.tap('.toast-undo');await pause(page);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2040,168,5],"Undo puts the old ones back, and it does not run again");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2040,168,7],"Undo puts the old ones back, and it does not run again");
   await page.reload();await pause(page,2400);
   eq(await ev(page,"[S.goals.kcal,S.goals.p]"),[2040,168],"after a reload: still the person's choice");
 },{db:v1Lose()});
 await test("Formula change: targets the person set are kept",async page=>{
   await pause(page,900);
-  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2500,150,5],"kept, and marked done");
+  eq(await ev(page,"[S.goals.kcal,S.goals.p,S.formulaV]"),[2500,150,7],"kept, and marked done");
   if(await page.$('.toast-undo'))throw new Error("a change was announced that did not happen");
 });
 await test("Workout generator: kit and sore spots swapped, volume in range, effort set, goal extras, time kept",async page=>{
@@ -8909,6 +8909,20 @@ await test("The ruler's number counts, it does not jump (owner, 27 Dec: \"the nu
     await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame);const kept=V.asd.weight;for(let i=0;i<30;i++){seen.push(f.value);await new Promise(requestAnimationFrame);}
     const u=[...new Set(seen)].map(Number);return {kept,end:f.value,steps:u.length>=5,up:u.every((v,i)=>!i||v>u[i-1]),dec:seen.every(x=>/\.\d$/.test(x)),vib:_vib<=3};});
   eq(r,{kept:90,end:"90.0",steps:true,up:true,dec:true,vib:true});
+});
+await test("Someone carrying a lot of weight (owner, 28 Dec: \"if someone is excessive over weight would the app be able to help him?\"): a plan with nothing that lifts the whole body, at any kit; the box to tick comes first; the coach answers, in both languages, and never takes سمنة for ghee",async page=>{
+  const plans=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,P=await import("/js/engine/plan.js"),bad=/pull-?up|chin-?up|dip|inverted row|hanging|split squat|lunge|single-leg|jump|step-up|^pushups/i,out=[];
+    for(const o of [{sex:"m",age:35,height:175,weight:160},{sex:"f",age:45,height:160,weight:130,conds:["obesity"]},{sex:"f",age:62,height:158,weight:140,conds:["obesity"]}])for(const gear of [null,["Bodyweight"],["Dumbbell","Band","Bodyweight"]])for(const goal of ["lose","gain","strength"])for(const days of [2,4]){
+      Object.assign(S.profile,{conds:[],goals2:[],limits:[],focus:[],health:[],faults:[],level:"new",mins:45,goal,days,wd:[],cardio:null,lapse:"steady"},o);S.gear=gear;S.body=[{date:"2026-12-28",weight:o.weight}];
+      const pl=P.buildPlan();for(const d of pl.days){if(!d.ex.length)out.push("empty");for(const e of d.ex)if(bad.test(e.name)&&!/incline push|machine|assisted/i.test(e.name))out.push(e.name+" "+(gear||"gym"));}}
+    Object.assign(S.profile,{conds:[],age:35,height:175,weight:88,level:"some",goal:"gain",days:4});S.gear=null;S.body=[{date:"2026-12-28",weight:88}];return [...new Set(out)];});
+  eq(plans,[],"the plans");
+  const c=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),R=await import("/js/ui/render.js"),o=[];
+    for(const w of [160,88]){V.asd=A.draftFrom();Object.assign(V.asd,{sex:"m",age:35,height:175,weight:w,conds:[]});V.asd.step=A.STEPS.indexOf("health");V.assess=true;R.render();const l=[...document.querySelectorAll("#app button")].filter(b=>/high blood pressure$|gentler on the joints/i.test(b.textContent.trim()));o.push(l.length?l.findIndex(b=>/gentler/.test(b.textContent))<l.findIndex(b=>/^High blood pressure/i.test(b.textContent.trim())):"none");}V.assess=false;V.asd=null;R.render();return o;});
+  eq(c,[true,false],"first for whom it may be wanted, last for the rest; nothing ticked");
+  const says=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));S.profile.weight=160;S.profile.goal="lose";const h=await(await import("/js/ui/chatload.js")).loadChat(),o={};
+    for(const q of ["I am very overweight, can this app help me","is it safe for me to exercise I am obese","I weigh 160 kg where do I start","I'm embarrassed to go to the gym because of my weight","the machine doesn't fit me","عندي سمنة مفرطة","انا وزني زايد جدا ابدأ منين","عايز اعمل عملية تكميم","عندي سمنة بلدي وفراخ","chest pain and I am obese"]){S.chat=[];o[q]=h.ask(q).id;}return Object.values(o);});
+  eq(says,["heavy","heavy","heavy","heavy","heavy","heavy","heavy","heavy","app","safety"],"what the coach takes it for");
 });
 await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the extra part of the calories represent as red in that circle\"): the day's and a planned meal's, as long as the extra is of what was eaten, with how much; none when within them or a rounding past",async page=>{
   const set=async a=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/meals.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));  const mk=(id,g)=>{const f=N.FOODDB.find(f=>f.id===id),u=f.u||[["100 g",100]];return {fid:f.id,n:f.n,label:g+" g",grams:g,kcal:a.k,p:20,c:30,f:8,fib:1,src:"plan"};};  const id=M.mealSlots()[1].id,pl=["chicken_breast_ck","rice_egyptian"].map(i=>mk(i,200));S.prefs.lang=a.lang;S.theme=a.mode;S.prefs.palette=a.pal;S.goals.kcal=a.goal;M.ownSlot(id).plan=pl;  const r=st.dayRec();r.meals[id]={items:pl.concat(a.extra?[Object.assign(mk("banana",200),{kcal:a.extra,src:""})]:[]).map(x=>({...x}))};  if(a.lang==="ar")await (await import("/js/i18n/dict.js")).loadArabic();document.documentElement.dir=a.lang==="ar"?"rtl":"ltr";V.tab="food";V.meal=a.meal?id:null;(await import("/js/ui/render.js")).render();};

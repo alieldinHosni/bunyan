@@ -335,7 +335,8 @@ function aWeight(a){
 
 /* Whoever is not to be cut asks to lose, or to eat less (4.77): why not now, what holds instead, and
    who to ask. The same rule their targets are set by (js/data/goals.js whyNoCut). */
-var HOLDNEXT={age:"Regular meals, protein with each one and moving every day do more for you now than eating less. If your weight worries you, see a doctor together with a parent.",
+var HOLDNEXT={cancer:"Protein at every meal and light strength work help most now. If you want to lose weight, plan it with your care team.",
+  age:"Regular meals, protein with each one and moving every day do more for you now than eating less. If your weight worries you, see a doctor together with a parent.",
   preg:"This is not the time to lose. Ask your doctor or midwife how much weight is right for you to gain.",
   birth:"Your body is still healing. From 12 weeks after the birth I can set a gentle cut, if you still want one.",
   light:"Losing more would cost you muscle and strength. If you feel you still need to lose, or eating feels hard to control, please talk to a doctor.",
@@ -521,8 +522,9 @@ function aPlan(a){
 
 function aWater(a){
   var g=S.goals||{},r=S.days[today()]||{},w=lastWeight()||num(S.profile.weight);
-  p(a,fill(t("Your target is {g} ml a day, about 35 ml per kg of body weight. Today so far: {d} ml."),{g:fmtN(g.water||0),d:fmtN(r.water||0)}));
-  p(a,t("Drink more on training days and in the heat. Pale yellow is the sign you're drinking enough."));
+  p(a,fill(t(Math.abs(num(g.water)-Math.max(2000,w*35))<=250?"Your target is {g} ml a day, about 35 ml per kg of body weight. Today so far: {d} ml.":"Your target is {g} ml a day. Today so far: {d} ml."),{g:fmtN(g.water||0),d:fmtN(r.water||0)}));
+  if(/kidney|coronary/.test(((S.profile||{}).conds||[]).join()))p(a,t("If your doctor limits how much you drink, keep to their number, not the one here."));
+  else p(a,t("Drink more on training days and in the heat. Pale yellow is the sign you're drinking enough."));
   /* Done here, not by going to Food: the glass the Food page adds. */
   return act(a,t("Add a glass"),{"data-water":"250","data-wdate":today()});}
 

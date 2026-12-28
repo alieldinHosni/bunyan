@@ -104,13 +104,14 @@ function leastKcalOf(profile,body,energy){
 /* Protein, g/day, from the g/kg that suits them (js/data/goals.js proteinRule). Above a BMI of 27 it is
    worked from the weight at 27, since protein needs follow lean mass, not total mass. (It was
    only above 30, so the target fell by 17 g for one more kilo.) */
+function at27(profile,kg){var h=num((profile||{}).height)/100;kg=num(kg);return h>1&&kg/(h*h)>27?27*h*h:kg;}
 function proteinFor(profile,kg){
-  var h=num((profile||{}).height)/100;kg=num(kg);
-  if(h>1&&kg/(h*h)>27)kg=27*h*h;
+  kg=at27(profile,kg);
   return setProtein(profile||{})||Math.round(kg*proteinRule(profile).g);}
 /* The whole day's targets: energy, then protein, then fat as the goal's share of the
    energy, carbs with what is left. Protein stays inside its share of the energy, and gives way
-   down to its least where carbs would be under 130 g (the Institute of Medicine's daily need). Water is 35 ml per kg, rounded
+   down to its least where carbs would be under 130 g (the Institute of Medicine's daily need). Water is 35 ml per kg, above a
+   BMI of 27 of the weight at 27, as protein is (4.97: 230 kg came to 8 L, more than is safe to aim at; fat holds little water), rounded
    to a glass. Steps only where the goal leans on them. null when targetKcalOf is:
    the caller asks for what missingOf names. */
 function macroTargetsOf(profile,body,energy){
@@ -121,7 +122,7 @@ function macroTargetsOf(profile,body,energy){
   var short=130-(kc-p*4-f*9)/4;if(short>0)p=Math.max(Math.min(p,Math.round(each*R.least)),Math.round(p-short));
   if(setProtein(pr))p=setProtein(pr);
   var out={kcal:kc,p:p,f:f,c:Math.max(50,Math.round((kc-p*4-f*9)/4))};
-  out.water=Math.max(2000,Math.round(w*35/250)*250);
+  out.water=Math.max(2000,Math.round(at27(pr,w)*35/250)*250);
   var st=stepsOf(pr);if(st)out.steps=st;
   return out;}
 /* Calories burned by a resistance session, the standard MET equation at 5.0 METs:

@@ -4,6 +4,7 @@ import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, patternOf, seconda
 import {cardioOn, condOn, meets, needsOf} from "../data/gearart.js";
 import {isActivity} from "../data/activities.js";
 import {place, stepMin} from "./cardio.js";
+import {lastWeightOf} from "./body.js";
 import {day as dayOfList, ex as exOfList, PRESETS} from "../data/splits.js";
 import {buildWeek, candidates, paceOf, partCandidates, whyFor} from "./build.js";
 import {focusMuscles, focusParts, works, partOf} from "../data/parts.js";
@@ -18,7 +19,7 @@ import {ceilingFor, liftMins, recoverOf, statusOf} from "../coach/landmarks.js";
 import {rebase} from "./drift.js";
 import {BY_ADAPTATION} from "../knowledge/acute-variables.js";
 import {learned, trait} from "./learn.js";
-import {birthStage, easyStart, fitDose, gentle, pelvicDaily, rulesFor} from "./conditions.js";
+import {birthStage, easyStart, ownHard, fitDose, gentle, pelvicDaily, rulesFor} from "./conditions.js";
 
 /* ============================================================ plan engine */
 /* sets and rest are [compound, isolation]. Compounds always get more of both. */
@@ -151,7 +152,8 @@ function round30(v){return Math.max(30,Math.round(v/30)*30);}
    the same way without it. These are cautious defaults, not a diagnosis: anything
    that hurts should be seen by a physio, and the swap can always be undone. */
 var AVOID={
-  knee:/Jump|Hop|Bound|Pistol|Sissy|Plyo|Lunge Sprint|Skater|Mountain Climber/i,
+  /* Lunges and split squats too (4.98): the front knee takes most of it, and the squat and the press stay. */
+  knee:/Jump|Hop|Bound|Pistol|Sissy|Lunge(?!.*Stretch)|Split Squat|Step-up|Plyo|Lunge Sprint|Skater|Mountain Climber/i,
   /* Every heavy pull off the floor, by any name: the plain deadlift's own stand-in was the one done from a step, which bends
      the back further (26 Dec). */
   back:/Barbell Deadlift|^Deadlift|(Deficit|Sumo|Axle|Car|Band|Chains?) Deadlift|Deadlift with (Bands|Chains)|Rack Pull|\bCleans?\b|Snatch|Good Morning|Bent Over|Stiff[- ]Leg|^Barbell (Full |Back )?Squat|Hyperextension/i,
@@ -184,18 +186,24 @@ AVOID.shoulder={test:function(n){
    bench, a seat, standing or kneeling keeps the head above the heart; a decline or a
    handstand puts it below, which the book singles out. Rolling on the floor too (high
    blood pressure: "floor foam rolling may be contraindicated"). */
-var FLOOR_ON=/-SMR|Child's Pose|Ball Leg Curl|Bench Press|Lying|Floor Press|Crunch|Sit-Up|Leg Raise|Bridge|Hip Thrust|Skull|Pullover|Dead Bug|Hollow|Flye|Decline|Prone|Plank|Push-?Up|Superman|Hyperextension|Back Extension|Mountain Climber|Supine|Handstand/i,
+var FLOOR_ON=/-SMR|Child's Pose|Ball Leg Curl|Bench Press|Lying|Floor Press|Crunch|Sit-Up|Leg Raise|Bridge|Hip Thrust|Skull|Pullover|Dead Bug|Hollow|Flye|Decline|Prone|Plank|Push-?Up|Superman|Hyperextension|Back Extension|Mountain Climber|Supine|Handstand|Bottoms Up|Hip Raise/i,
     FLOOR_OFF=/Incline|Seated|Standing|Hanging|Kneeling|Cable|Machine|Captain|Vertical|Wall|Back Flyes - With Bands|Reverse Flyes|Front Leg Raises|Rear Leg Raises|Side Leg Raises|Gorilla|Sled/i;
-AVOID.floor={test:function(n){return FLOOR_ON.test(n)&&(!FLOOR_OFF.test(n)||/Decline|Handstand/i.test(n));}};
+/* On the floor by what they are, though no word in the name says it (4.97). */
+var FLOOR_BY=/^(Cocoons|Air Bike|Alternate Heel Touchers|Butt-Ups|Elbow to Knee|(Seated )?(Flat Bench )?Leg Pull-In|Seated Leg Tucks|Exercise Ball Pull-In|Lower Back Curl|Scissor Kick|Side Jackknife|Spider Crawl|Toe Touchers|Cable Reverse Crunch|Floor Glute-Ham Raise|Nordic Hamstring Curl|Flutter Kicks|One Half Locust|90\/90 Hamstring|Ankle On The Knee|Knee Across The Body|One Knee To Chest|Hug Knees To Chest|Russian Twist|Cable Russian Twists|Board Press|Cable Lying Triceps Extension|Close-Grip (Dumbbell|EZ-Bar) Press|Dumbbell Tricep Extension -Pronated Grip|Flat Bench Cable Flyes|Hip Lift with Band|JM Press|Kettlebell Turkish Get-Up.*|Low Cable Triceps Extension|Lying Cable Curl|Neck Press|Pin Presses|One Arm (Pronated|Supinated) Dumbbell Triceps Extension|Otis-Up|Plate Twist|Platform Hamstring Slides|Smith Machine (Close-Grip )?Bench Press|Smith Machine Hip Raise|Tate Press|Windmills|Around The Worlds|Weighted Ball Side Bend|Bosu Ball Cable Crunch.*|(Hamstring|Leg-Up Hamstring|Quad|On-Your-Back Quad|On Your Side Quad|Intermediate Groin|Intermediate Hip Flexor and Quad) Stretch|Iron Crosses \(stretch\)|Adductor(\/Groin)?)$/;
+AVOID.floor={test:function(n){return FLOOR_BY.test(n)||FLOOR_ON.test(n)&&(!FLOOR_OFF.test(n)||/Decline|Handstand/i.test(n));}};
 /* What pushes on the stomach wall and the pelvic floor in the first months after a birth
    (js/knowledge/conditions.js POSTPARTUM.firstWeeks: sit-ups, planks, straining). A press-up
    against a wall or a bench is not held on the stomach the way one on the floor is. */
 AVOID.strain={test:function(n){return /wood ?chop|\bdips?\b|pull-?ups?\b|chin-?ups?\b|muscle.?up|hanging|hip lift|barbell (hip thrust|glute bridge)|nordic|twist|rotation(?!al)|sit-?up|crunch|plank|bridge.*side|side bridge|leg raise|knee raise|v-?up|jack ?knife|roll-?out|ab (wheel|roll)|hollow|l-sit|russian|bicycle|flutter|scissor|windshield|toe ?touch|heel touch|mountain climber|burpee|copenhagen|snatch|jerk|\bclean\b|good morning|atlas|tire|barbell (full |back |hack )?squat|barbell deadlift/i.test(n)
   ||/deadlift/i.test(n)&&!/romanian|dumbbell|kettlebell|cable/i.test(n)
   ||/push[- ]?up/i.test(n)&&!/incline|wall/i.test(n);}};
+/* Thin bones (4.97; js/knowledge/conditions.js osteoporosis: "avoid dynamic spinal flexion", crunches a caution): nothing that
+   curls the back, bends it over a load or folds it to the floor. Turning while standing stays: the book has it. */
+AVOID.bones={test:function(n){return /crunch|sit-?up|v-?up|jack ?knife|cocoon|elbow to knee|toe touch|roll-?up|russian|air bike|butt-ups|knees? to chest|heel touch|otis|good morning|side bend|windmill|roll-?out|ab roller|leg tuck|leg pull-in|pull-in|hanging (leg|pike)|l-sit|spider crawl|bent press|judo|hanging|bottoms up|lower back curl|(barbell|plate|full|torso) (twist|rotation)|landmine 180|spell caster|bent over|nordic/i.test(n)
+  ||/^(barbell|smith machine|trap bar|sumo|deficit).*(squat|deadlift)|^barbell (full |back )?squat|^deadlift|rack pull/i.test(n);}};
 /* Past the first 12 weeks of a pregnancy (js/knowledge/conditions.js after12Weeks): what the strain and
    the floor lists leave, the machines that push the hips apart or together under load. */
-AVOID.preg={test:function(n){return /abductor|adductor|(ab|ad)duction/i.test(n)&&!/band|stretch/i.test(n)||/ball leg curl|slide curl/i.test(n);}};
+AVOID.preg={test:function(n){return /reverse fly|chest-supported|incline bench pull|anti-gravity|raises on incline|prone|side bend/i.test(n)||/abductor|adductor|(ab|ad)duction/i.test(n)&&!/band|stretch/i.test(n)||/ball leg curl|slide curl/i.test(n);}};
 /* The lifts they said they won't do (S.skip: the assessment, the coach's "never suggest").
    A limit like the others (3.88, owner 22 Dec: "highly accurate … if the user doesn't want
    to do one of the exercises"), so whatever keeps off a sore spot keeps off these too:
@@ -204,11 +212,21 @@ AVOID.skip={test:function(n){return (S.skip||[]).indexOf(n)>=0;}};
 /* New to it, from 60 (4.76): the moves that ask for a strength or a balance not built yet, each with an
    easier one in the library: a push-up with the hands raised, a squat, a bridge. Theirs again once
    they have trained half a year. A list of ours, from the regressions the book starts older adults on. */
-AVOID.easy={test:function(n){return /push[- ]?ups?\b/i.test(n)&&!/^incline push-up( medium)?$|wall/i.test(n)||/superman|lunge|split squat|step[- ]?up|\bdips?\b|single-leg (calf|squat|high|deadlift|glute|hip)|single leg|one-leg|pull-?ups?\b|chin-?ups?\b|jump|hop\b|body-up|handstand|pistol/i.test(n)&&!/assisted|machine|band/i.test(n);}};
+AVOID.easy={test:function(n){return /push[- ]?ups?\b/i.test(n)&&!/^incline push-up( medium)?$|wall/i.test(n)||/superman|lunge|split squat|step[- ]?up|\bdips?\b|single-leg (calf|squat|high|deadlift|glute|hip)|single leg|one-leg|pull-?ups?\b|chin-?ups?\b|jump|hop\b|body-up|handstand|pistol|hanging|nordic/i.test(n)&&!/assisted|machine|band/i.test(n);}};
+/* After a fall, or when rising from a chair takes the hands: nothing hung from or pulled up under a bar either (4.98). */
+AVOID.fell={test:function(n){return /inverted row|hang\b|body tricep/i.test(n);}};
+/* Chest pain, fainting, or told to train only supervised, and no doctor's word yet (4.98): nothing with a bar on the back or
+   over the face, nothing of the whole body. */
+AVOID.wait={test:function(n){return AVOID.own.test(n)||/barbell|deadlift|military|smith|clean|snatch|jerk|kettlebell|sled|burpee/i.test(n);}};
+/* Their own weight as the load (4.97, conditions.js ownHard): hung, on one leg, jumped, pushed up from the floor. */
+AVOID.own={test:function(n){return /pull-?ups?\b|chin-?ups?\b|\bdips?\b|inverted row|hanging|dead hang|body[- ]?(up|tricep)|handstand|push[- ]?ups?\b|lunge|split squat|step[- ]?ups?\b|pistol|sissy|(single|one)[- ]leg|jump|\bhops?\b|bound|skater|burpee|mountain climber|sprint|muscle.?up|rope climb|l-sit|toes to bar|captain|gorilla|superman|nordic|glute.?ham/i.test(n)
+  &&!/assisted|machine|stretch|seated|(^| )cable|balance|leg (press|curl|extension)|incline push-?up|wall push|push-?up.*wall|pulldown/i.test(n);}};
+/* At the latest weigh-in, as the food targets are. */
+function carries(p){return ownHard(p===S.profile?Object.assign({},p,{weight:lastWeightOf(S.body)||p.weight}):p);}
 function startsEasy(p){return easyStart(p);}
 /* What the plan works around: the sore spots they named, what a condition rules out, and
    the lifts they left out. */
-function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");return l;}
+function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");if(carries(p))l.push("own");if(R&&R.wait)l.push("wait");if(num((p||{}).age)>=60&&(String(((p||{}).steady||{}).fall)==="1"||String(((p||{}).steady||{}).chair)==="0"))l.push("fell");if(((p&&p.conds)||[]).indexOf("osteoporosis")>=0)l.push("bones");return l;}
 function avoids(name,limits){
   return (limits||[]).some(function(k){return AVOID[k]&&AVOID[k].test(name);});}
 /* "Bodyweight" in the library, yet hung from or pulled on a bar (4.62, owner 27 Dec: "I have no

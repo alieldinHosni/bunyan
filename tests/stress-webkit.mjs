@@ -59,8 +59,8 @@ const t0=Date.now();
 await page.goto(URL_);await page.waitForTimeout(3500);
 const tab=async n=>{const t=Date.now();await page.evaluate(()=>{window.__offDecodes=0;const nv=document.getElementById("nav");if(nv)nv.classList.remove("dhid");});
   /* A tap that does not land says which tab, and what was at that place. */
-  await page.tap('nav [data-tab="'+n+'"]',{timeout:5000}).catch(async()=>{const at=await page.evaluate(n=>{const b=document.querySelector('nav [data-tab="'+n+'"]'),r=b&&b.getBoundingClientRect(),e=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-    return JSON.stringify({nav:document.getElementById("nav").className,at:r&&[r.left,r.top,r.width,r.height].map(Math.round),top:e&&(e.tagName+"."+e.className),y:scrollY,body:document.body.className});},n).catch(x=>x.message);throw new Error("tab "+n+" not tapped: "+at);});
+  await page.tap('nav [data-tab="'+n+'"]',{timeout:5000}).catch(async err=>{const why=String(err&&err.message||"").split("\n").filter(x=>/stable|intercept|visible|enabled|viewport/.test(x)).slice(-2).join(" / ").slice(0,300);const at=await page.evaluate(n=>{const b=document.querySelector('nav [data-tab="'+n+'"]'),r=b&&b.getBoundingClientRect(),e=r&&document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return JSON.stringify({nav:document.getElementById("nav").className,at:r&&[r.left,r.top,r.width,r.height].map(Math.round),top:e&&(e.tagName+"."+e.className),y:scrollY,body:document.body.className});},n).catch(x=>x.message);throw new Error("tab "+n+" not tapped: "+at+" "+why);});
   await page.waitForTimeout(450);return Date.now()-t;};
 const slow=[],heavy=[],seen={};
 /* What the settled page costs: live blur layers that are drawn, pictures decoded for a
