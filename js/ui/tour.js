@@ -12,7 +12,7 @@
 
    New things later: a step can carry v (the guide's version it arrived in). Someone
    who has seen the page's guide sees only the steps newer than what they saw. */
-import {useOf} from "../engine/feat.js";
+import {featOn, useOf} from "../engine/feat.js";
 import {t} from "../i18n/dict.js";
 import {S, saveDB} from "../state.js";
 import {esc} from "../util.js";
@@ -24,17 +24,17 @@ import {V} from "./view.js";
    the card in the middle). The plan pages have guides of their own. */
 var GUIDES={
   train:{name:"Training",steps:[
-    {use:"train",center:true,v:3,h:"How Bunyan works",p:"Three tabs at the bottom. Training: today's workout and your program. Coach: what to change this week. Progress: your results. Tap anywhere to walk through this page."},
-    {use:"both",center:true,v:3,h:"How Bunyan works",p:"Four tabs at the bottom. Training: today's workout and your program. Food: what you eat against your targets. Coach: what to change this week. Progress: your results. Tap anywhere to walk through this page."},
+    {use:"train",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Training: today's workout and your program. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
+    {use:"both",center:true,v:3,h:"How Bunyan works",p:"Three tabs at the bottom. Training: today's workout and your program. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
     {sel:".wkr",v:3,h:"Your week",p:"Every day of this week with what is planned on it. Tap a day to see its workout below; tap it again to open it. The calendar button opens the whole month."},
     {sel:".tdc",v:3,h:"Today",p:"Start begins today's workout and logs your sets as you go. Change trains another day of your program instead. On a rest day you can add a session."},
     {sel:".pgc",v:3,h:"My program",p:"Tap My program to edit your days, switch programs or browse exercises."},
     {sel:".htiles",v:3,h:"Weight and steps",p:"Tap Weight to log today's weight, and Steps to type today's count. Your coach reads both."},
     {sel:"[data-actsheet]",v:3,h:"Cardio and sports",p:"Log a game, a class or a swim by minutes and effort. A run, walk, ride or hike can be tracked live with your phone's GPS."},
-    {sel:".hacts .havatar",v:3,h:"Profile",p:"Your details and targets, the app's settings, and your backups."},
+    {sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, and what it changed before. The number is how many things are waiting. What is about training also shows under your buttons below."},
     {sel:"#cfab .cfab",fixed:true,v:3,h:"Ask the coach",p:"On every page. Tap it to chat: ask anything, or tell the coach what to change, in English or Arabic."},
-    {use:"train",sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training, Coach and Progress."},
-    {use:"both",sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training, Food, Coach and Progress."}]},
+    {use:"train",sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training and Profile, or hold it and slide."},
+    {use:"both",sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training, Food and Profile, or hold it and slide."}]},
   /* Training's plan page (views/train.js vTrainPlan). */
   tplan:{name:"Training plan",steps:[
     {sel:".psecs",v:4,h:"Three tabs",p:"My program is what you follow now. Programs has your other programs and the templates. Exercises is the library. Swipe left or right to switch."},
@@ -47,7 +47,8 @@ var GUIDES={
     {sel:".blk",v:3,h:"Training block",p:"Where you are in this block, and the reps and effort it asks for. Tap it to see why, and what comes next."}]},
 
   food:{name:"Food",steps:[
-    {use:"food",center:true,v:3,h:"How Bunyan works",p:"Three tabs at the bottom. Food: what you eat against your targets. Coach: what to change this week. Progress: your results. Tap anywhere to walk through this page."},
+    {use:"food",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
+    {use:"food",sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, and what it changed before. The number is how many things are waiting. What is about food also shows under Add food."},
     {sel:".dnav-card",v:3,h:"The day",p:"Food opens on today. Swipe or use the arrows to look at or fill in another day."},
     {sel:".fsum",v:3,h:"Today's numbers",p:"Calories eaten and left, with protein, carbs and fat against your targets."},
     {sel:".fmt",v:3,h:"Meals",p:"Tap a meal to log it as planned, change an amount or remove a food."},
@@ -61,23 +62,13 @@ var GUIDES={
     {sel:".fs-pl .drows",v:8,h:"Your meals",p:"What you eat, day by day. Tap a day, then a meal, to change its foods."},
     {sel:".fs-dots",fixed:true,v:9,h:"More",p:"Sharing your plan, copying one in, and the foods you saved."}]},
   coach:{name:"Coach",steps:[
-    {sel:".cask",v:4,h:"Ask your coach",p:"Tap a question and the coach answers it from your own log, plan and targets. To ask anything else, use the chat button beside the tabs."},
-    {use:"train",sel:".cweek2",v:3,h:"This week",p:"Workouts done out of those planned, and the weeks you have kept."},
-    {use:"food",sel:".cweek2",v:3,h:"This week",p:"The days you logged your food, and the days you reached your protein."},
-    {use:"both",sel:".cweek2",v:3,h:"This week",p:"Workouts done out of those planned, the days you reached your protein, and your streak."},
-    {sel:".cfor",v:3,h:"For you",p:"What the coach wants you to decide, most important first. Nothing changes until you tap, and most changes can be undone."},
-    {sel:".cmore",v:4,h:"Your coach",p:"A lighter week, advice you set aside, the assessment, and how the coach works. Each row says what a tap does."}]},
-  progress:{name:"Progress",steps:[
-    {use:"train",sel:".pgtabs2",v:2,h:"Four views",p:"Overview: is it working. Strength: your lifts. Body: weight, measurements and photos. Habits: steps and cardio. Swipe between them."},
-    {use:"food",sel:".pgtabs2",v:2,h:"Two views",p:"Eating: your calories, protein and steps. Body: weight, measurements and photos. Swipe between them."},
-    {use:"both",sel:".pgtabs2",v:2,h:"Four views",p:"Overview: is it working. Strength: your lifts. Body: weight, measurements and photos. Habits: eating, steps and cardio. Swipe between them."},
-    {sel:".pgrange",h:"How far back",p:"From the last week to the last year. Every chart on the page follows it."},
-    {sel:".pghero",v:2,h:"Is it working?",p:"Your weight's trend against your goal, and what to change if it is off. Press and hold any chart to read it."}]},
+    {sel:".cfor",v:5,h:"Now",p:"What waits for your answer, most important first. Nothing changes until you tap, and most changes can be undone."},
+    {sel:".cmore:not(.clast)",v:5,h:"Earlier",p:"What the coach changed before. Tap one to see what came of it."}]},
   profile:{name:"Profile",steps:[
-    {sel:".pid-av",h:"Your picture",p:"Tap it to upload a photo from your phone, or keep your initial."},
-    {sel:".pid-top",h:"Your details",p:"Age, height, weight, goal and activity. Your plan is worked out from them."},
-    {sel:".sg",h:"Settings",p:"Each row says what is set now. Tap one to change it."},
-    {sel:'[data-sheet="set_data"]',h:"Your data",p:"Everything stays on this phone. Save a backup now and then, so nothing can be lost."}]},
+    {sel:".pv-ring",v:5,h:"You, and your goal",p:"The ring fills as you get closer to your goal; the line under your name says how far. Tap your picture to change it."},
+    {sel:".pv-doors",v:5,h:"Your results",p:"Tap a circle for the whole story: your lifts, your body, what you eat."},
+    {sel:"[data-setup]",v:5,h:"My assessment",p:"Your goal, your body, your week and your food. Change an answer and your plan follows."},
+    {sel:".phead [data-pset]",v:5,h:"Settings",p:"Everything about the app: units, language, the coach, and saving a backup."}]},
   chat:{name:"Ask the coach",steps:[
     {sel:".chat-topics",h:"Tap a question",p:"Pick one, and the coach answers from your own log, plan and targets."},
     {sel:".chat-form",fixed:true,h:"Or type your own",p:"In English or Arabic. Nothing you type leaves your phone."}]},
@@ -98,8 +89,7 @@ function pageKey(){
   if(V.tab==="train")return V.train==="days"?"train":V.train==="plan"?"tplan":null;
   if(V.tab==="coach")return !V.pcheck?"coach":null;
   if(V.tab==="food")return V.smeal||V.pslot||V.pimport||V.meal?null:V.fplan?"fplan":"food";
-  if(V.tab==="progress")return !V.phist?"progress":null;
-  if(V.tab==="profile")return "profile";
+  if(V.tab==="profile")return V.phist||V.pset||V.team||(V.ptab&&V.ptab!=="overview")?null:"profile";
   return null;}
 function seen(key){var s=(S.prefs&&S.prefs.toured)||{};return +s[key]||0;}
 function stepsFor(key){
@@ -210,7 +200,7 @@ function show(){
   card.classList.remove("in");
   card.querySelector(".tour-k").textContent=t(GUIDES[T.key].name)+" · "+t("{i} of {n}").replace("{i}",T.i+1).replace("{n}",T.steps.length);
   card.querySelector(".tour-h").textContent=t(st.h);
-  card.querySelector(".tour-p").textContent=t(st.p);
+  card.querySelector(".tour-p").textContent=featOn("coach")?t(st.p):t(st.p).replace(t("The bell at the top is your coach.")+" ","");
   card.querySelector(".tour-tap").textContent=t(T.i===T.steps.length-1?"Tap anywhere to finish":"Tap anywhere for the next tip");
   if(st.center)window.scrollTo(0,0);
   else if(!st.fixed)tgt.scrollIntoView({block:"center",inline:"nearest"});

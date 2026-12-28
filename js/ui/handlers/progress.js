@@ -17,7 +17,7 @@ import {sessWords} from "../daylog.js";
 import {pushNav} from "../nav.js";
 import {removePhoto} from "../photos.js";
 import {render} from "../render.js";
-import {settleTabs, toast, V} from "../view.js";
+import {toast, V} from "../view.js";
 import {has, key} from "./registry.js";
 import {ibRead, shareText} from "./common.js";
 
@@ -83,19 +83,19 @@ function register(){
   ACT.delsess=function(_,id){if(removeSession(id))toast(t("Workout deleted"));render();};
   /* Progress: the Simple slide or the Detailed one. */
   /* Progress → History, level two; its month steps back from this one. */
-  key("phist",function(){V.sheet=null;V.sd=null;pushNav();V.tab="progress";V.train="days";V.phist=true;V.hmonth=0;render();window.scrollTo(0,0);return;});
+  key("phist",function(){V.sheet=null;V.sd=null;pushNav();V.tab="profile";V.pset=false;V.team=null;V.ptab="overview";V.train="days";V.phist=true;V.hmonth=0;render();window.scrollTo(0,0);return;});
   key("hmonth",function(D){V.hmonth=Math.min(0,(+V.hmonth||0)+ +D.hmonth);render();return;});
   key("range",function(D){V.range=+D.range;render();return;});
-  /* The activity chart's measure (3.64). */
-  key("pmet",function(D){V.pmet=D.pmet;render();return;});
-  /* The calendar's month (‹ ›): only the card changes, by the patcher. */
-  key("calmo",function(D){if(!D.calmo)return;V.calMo=D.calmo;render();return;});
-  /* ---- Progress. The view rendered these controls with nothing listening, so its
-     tabs never switched and Strength, Body and Nutrition could not be reached. */
-  key("ptab",function(D){V.ptab=D.ptab;render();settleTabs();
-    var pt=document.querySelector('[data-ptab="'+D.ptab+'"]');if(pt)pt.focus();
-    return;});
-  key("seeall",function(){V.ptab="strength";render();window.scrollTo(0,0);return;});
+  /* A page of Profile: Strength, Body, Eating, Awards (5.08). One step in, and back returns. */
+  key("ptab",function(D){V.sheet=null;V.sd=null;pushNav();V.coach=false;V.tab="profile";V.train="days";V.pset=V.phist=false;V.team=null;V.pall=false;V.ptab=D.ptab;render();window.scrollTo(0,0);return;});
+  /* My program's muscles: ready to train, or this week's sets. */
+  key("pmus",function(D){V.pmus=D.pmus;render();return;});
+  /* All weigh-ins: one taken off its day, with Undo; what was measured that day stays. */
+  key("wdel",function(D){var e=S.body.filter(function(b){return b.date===D.wdel;})[0];if(!e)return;
+    var was=JSON.parse(JSON.stringify(e)),only=!Object.keys(e).some(function(k){return k!=="date"&&k!=="weight"&&k!=="src";});
+    if(only)S.body.splice(S.body.indexOf(e),1);else delete e.weight;saveDB();render();
+    toast(t("Weigh-in deleted."),function(){var x=S.body.filter(function(b){return b.date===was.date;})[0];if(x)x.weight=was.weight;else S.body.push(was);
+      S.body.sort(function(a,b){return a.date<b.date?-1:1;});saveDB();render();});return;});
   key("pall",function(){V.pall=!V.pall;render();return;});
   key("phalf",function(D){V.phalf=D.phalf;V.pall=false;render();return;});
   /* A lift opens its own page: its trend, its records, its sessions. */

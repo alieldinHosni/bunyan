@@ -469,7 +469,7 @@ function plan(id,text,it){
    A command (js/coach/commands.js) as what the chat shows. Going somewhere, a setting,
    and the workout's own buttons run at once (run:true): the chat says what was done,
    and a setting can be undone. Anything that writes to the log waits for a tap. */
-var PLACENAME={food:"Food",train:"Training",progress:"Progress",coach:"Coach",profile:"Profile",mealplan:"your meal plan",
+var PLACENAME={food:"Food",train:"Training",progress:"Profile",strength:"Strength",body:"Body",eating:"Eating",awards:"your awards",coach:"Coach",profile:"Profile",mealplan:"your meal plan",
   targets:"your targets",program:"your program",programs:"the programs",history:"your workout history",weigh:"the weigh-in",
   steps:"steps",recovery:"sleep and recovery",activities:"the activities",assessment:"the assessment",settings:"settings",
   you:"your details",backup:"backup",newmeals:"a new meal plan"};
@@ -864,7 +864,7 @@ function planCommand(c){
   if(c.cmd==="sched.skip")return planSkip(c);
   if(c.cmd==="sched.move")return planMove(c);
   if(c.cmd==="go"){
-    if(!c.to)return say(t("Where to? I can open Food, Training, Progress, your program, meal plan, targets, history, settings, or the weigh-in, steps and sleep logs."));
+    if(!c.to)return say(t("Where to? I can open Food, Training, Profile, your program, meal plan, targets, history, settings, or the weigh-in, steps and sleep logs."));
     var nm=t(PLACENAME[c.to]||c.to);
     return now("app.go",{to:c.to},fill(t("Opening {p}."),{p:nm}),fill(t("Opened {p}."),{p:nm}));}
   /* Rebuilding the program is a big step: said first, shown on a tap. */

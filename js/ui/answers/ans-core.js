@@ -149,6 +149,6 @@ function aTrack(a){
   /* What Coach lists, as the head keeps it (js/engine/head.js). */
   var c=headOn("coach").length;
   if(c)n(a,fill(t(c===1?"There is 1 thing in Coach worth a look.":"There are {n} things in Coach worth a look."),{n:c}));
-  return act(a,t("Open Progress"),{"data-tab":"progress"});}
+  return act(a,t("Open Profile"),{"data-prof":"1"});}
 
 export {SWEET, aCrave, aEat, aLighter, aToday, aTrack, aWeights, liveLearned};

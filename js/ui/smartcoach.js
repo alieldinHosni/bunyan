@@ -12,8 +12,9 @@
    a change. Its words are grounded on a snapshot of the person's own log and the textbook
    notes the question reaches (js/engine/smart.js), shown as written by the model, and a
    change it suggests is a button that sends the request through the app's own parser. */
-import {ask as llmAsk, installed, load, modelId, MODELS, ready, remove, support} from "../engine/llm.js";
+import {ask as llmAsk, free, installed, load, modelId, MODELS, ready, remove, support} from "../engine/llm.js";
 import {goalOf} from "../data/goals.js";
+import {featOn} from "../engine/feat.js";
 import {lastWeight, avg7} from "../engine/formulas.js";
 import {bodyFat} from "../engine/stats.js";
 import {planOn} from "../engine/dayplan.js";
@@ -31,7 +32,7 @@ import {V} from "./view.js";
    "ready", "error". */
 function state(){if(!V.smart)V.smart={st:"off",p:0,why:"",size:(S.prefs.smart&&S.prefs.smart.size)||"small",f16:false};return V.smart;}
 function on(){return !!(S.prefs&&S.prefs.smart&&S.prefs.smart.on);}
-function isReady(){return on()&&ready()&&state().st==="ready";}
+function isReady(){return on()&&featOn("coach")&&ready()&&state().st==="ready";}
 
 /* ---- the crash guard (owner, 19 Nov: "How are you?", and the app kept restarting) -----
    The model needs a lot of memory. When the phone runs short it closes the app, and the
@@ -55,6 +56,7 @@ function start(size,fromBoot){
   if(S.prefs.smart&&S.prefs.smart.paused){S.prefs.smart.paused=false;saveDB();}
   changed();
   return support().then(function(s){
+    if(!featOn("coach")){st.st="off";changed();return false;}
     if(!s.ok){st.st="unsupported";st.why=s.why;changed();return false;}
     st.f16=s.f16;var id=modelId(st.size,s.f16);
     return (fromBoot?installed(id):Promise.resolve(true)).then(function(have){
@@ -68,8 +70,10 @@ function stop(){
   var st=state();
   return remove().then(function(){S.prefs.smart={on:false,size:st.size};st.st="off";st.p=0;saveDB();changed();});}
 /* At boot: a coach switched on before loads quietly from what is already downloaded. */
+/* Simple mode: out of memory, the download and the choice kept. */
+function sleep(){if(on()){free();state().st="off";changed();}}
 function boot(){
-  if(!on())return;
+  if(!on()||!featOn("coach"))return;
   if(S.prefs.smart.busy){
     S.prefs.smart.paused=true;S.prefs.smart.busy=null;
     (S.chat||[]).forEach(function(m){if(m&&m.pending){m.pending=false;
@@ -186,4 +190,4 @@ function sheet(){
     +'<button class="btn" data-smarton="1">'+esc(t("Download and turn on"))+'</button>';
   return h;}
 
-export {boot, isReady, onChange, proseOf, run, sheet, snapshot, start, state, stop};
+export {boot, sleep, isReady, onChange, proseOf, run, sheet, snapshot, start, state, stop};

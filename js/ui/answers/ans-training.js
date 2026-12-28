@@ -410,7 +410,7 @@ function aCalories(a){
   /* The floor held it up: say so, rather than let the sum look wrong. */
   if(!held&&targetKcal()<=kcalFloor())n(a,fill(t("That is as low as Bunyan sets a target: your resting energy of {b} kcal, and never under 1,200 kcal for women or 1,500 for men."),{b:fmtN(b)}));
   p(a,fill(t("Then protein {p} g, fat {f} g, and carbs take the rest: {c} g."),{p:g.p,f:g.f,c:g.c}));
-  if(Math.abs(num(g.kcal)-tk)>=50)n(a,fill(t("Your target now is {k} kcal, set by hand or by a plan you used. Targets in Coach can put it back."),{k:fmtN(g.kcal)}));
+  if(Math.abs(num(g.kcal)-tk)>=50)n(a,fill(t("Your target now is {k} kcal, set by hand or by a plan you used. The daily goal in your meal plan can put it back."),{k:fmtN(g.kcal)}));
   /* What the log measures: the honest check on any formula. */
   var L=learnedNow(),ld=liveLearned();
   if(ld){
@@ -486,7 +486,7 @@ function aStrong(a){
       return (x.edge==="below"?t("{lift}: ahead of fewer than 10 in 100"):x.edge==="above"?t("{lift}: ahead of more than 90 in 100")
         :t("{lift}: ahead of about {n} in 100")).replace("{lift}",nm).replace("{n}",x.pct);}));
     n(a,t("These are people who train for these three lifts and enter meets. Anywhere on this scale is strong; take it as a rough guide."));}
-  return act(a,t("Open Progress"),{"data-tab":"progress"});}
+  return act(a,t("Open Strength"),{"data-ptab":"strength"});}
 
 var GOALWORD=[["lose",/(cut|cutting|lose fat|lean|shred|انشف|تنشيف|اخس|خساره)/],["gain",/(bulk|build muscle|mass|size|تضخيم|اضخم|تضخم|عضل)/],
   ["strength",/(stronger|strength|powerlift|اقوي|قوه)/],["recomp",/(recomp)/],["maintain",/(maintain|maintenance|ثبات|احافظ)/]];
@@ -515,7 +515,7 @@ function aPlan(a){
     act(a,t("Retake the assessment"),{"data-setup":"1"});
     return usesTrain()?act(a,t("Plan my training"),{"data-csec":"train","data-ctsub":"programs"}):act(a,t("New meal plan from my targets"),{"data-pgen":"1"});}
   p(a,t("The assessment builds your training and your meals together, from your goal, your week, your equipment and how you eat, and puts them on the Training and Food pages. Nothing changes until you use it."));
-  p(a,t("Or plan by hand in Coach: Training for programs and exercises, Nutrition for meals and targets."));
+  p(a,t("Or plan by hand: My program on Training for your days and exercises, the meal plan on Food for meals and targets."));
   act(a,t("Retake the assessment"),{"data-setup":"1"});
   act(a,t("New meal plan from my targets"),{"data-pgen":"1"});
   return act(a,t("Plan my training"),{"data-csec":"train","data-ctsub":"programs"});}

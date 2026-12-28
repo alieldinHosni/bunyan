@@ -29,7 +29,7 @@ import {chat, idleChat, loadChat} from "./chatload.js";
 
 /* What to offer first, by where it was opened. Only questions the coach answers. */
 var SUGGEST={train:["today","weights","tomorrow"],workout:["busy","weights","sore"],food:["rest","eat","protein"],
-  progress:["track","strong","weight"],coach:["balance","track","plan"]};
+  profile:["track","strong","weight"],coach:["balance","track","plan"]};
 /* In the first two days of a new week, last week's check-in comes first until read. */
 function suggestFor(w){
   var n=today(),ws=weekStartOf(n),fresh=n<=addDays(ws,1)&&S.ckSeen!==ws&&(S.sessions||[]).length;
@@ -141,7 +141,8 @@ function syncCoach(){
   if(V.coach&&lastMode&&!held&&(V.sheet||V.assess||routeKey()!==openKey))V.coach=null;
   var show=fabShown();
   if(show!==lastFab){fab.innerHTML=show?fabHtml():"";lastFab=show;}
-  document.body.classList.toggle("cfab-on",show);
+  /* Its place beside the dock is kept while a sheet or the chat is over the page: giving it back moved the dock under it. */
+  document.body.classList.toggle("cfab-on",show||(featOn("coach")&&!!(V.sheet||V.coach)));
   var mode=V.coach||null;
   if(!mode){if(pan.firstChild&&!pan.classList.contains("closing"))pan.textContent="";lastMode=null;pan.hidden=true;return;}
   /* The chat loads on demand (js/ui/chatload.js): opened before it is in, the panel

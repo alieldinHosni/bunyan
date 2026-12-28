@@ -51,7 +51,7 @@ import {chatSend, sendText, slotsFrom, slotsFromWeek, toPlan} from "./common.js"
 import {closeCoach, holdCoach, toEnd} from "../coachfab.js";
 import {perform, tapKey, undo} from "./actions.js";
 import {addFact, removeFact} from "../../coach/context.js";
-import {has, key, on} from "./registry.js";
+import {dispatchTap, has, key, on} from "./registry.js";
 
 /* What the coach changes is written down as it is made (engine/drift.js traced): what it said,
    what was done, in the words of the message shown, and taken out again by its own Undo. */
@@ -533,7 +533,7 @@ function register(){
     render();window.scrollTo(0,0);V.tp=null;V.tierr="";V.tibusy=false;openSheet("timport");return;});
   /* Not set up, on the Today card: set aside for a week (todayPlan); Coach keeps it. */
   key("setuplater",function(){var b=S.setupLater;S.setupLater=addDaysISO(today(),7);saveDB();render();
-    toast(t("Set aside for a week. The assessment is in Coach any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
+    toast(t("Set aside for a week. The assessment is in Profile any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
   on(function(D){return D.asback&&V.asd;},function(){clearTimeout(autoT);var a=V.asd;
     /* One question on its own: back from the plan is the question; back from the question is out. */
     if(a.add&&nextStep(a,-1)<=0){goBack();return;}

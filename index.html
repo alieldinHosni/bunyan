@@ -49,8 +49,7 @@
 <link rel="modulepreload" href="./js/ui/render.js">
 <link rel="modulepreload" href="./js/ui/views/train.js">
 <link rel="modulepreload" href="./js/ui/views/food.js">
-<link rel="modulepreload" href="./js/ui/views/coach.js">
-<link rel="modulepreload" href="./js/ui/views/progress.js">
+<link rel="modulepreload" href="./js/ui/views/profile.js">
 <link rel="modulepreload" href="./js/ui/scrub.js">
 <link rel="modulepreload" href="./js/ui/ruler.js">
 <link rel="modulepreload" href="./js/ui/paneswipe.js">
@@ -115,7 +114,6 @@
 <link rel="modulepreload" href="./js/engine/stats.js">
 <link rel="modulepreload" href="./js/ui/daylog.js">
 <link rel="modulepreload" href="./js/ui/photos.js">
-<link rel="modulepreload" href="./js/ui/views/profile.js">
 <link rel="modulepreload" href="./js/engine/share.js">
 <link rel="modulepreload" href="./js/schema.js">
 <link rel="modulepreload" href="./js/ui/youpage.js">
@@ -159,6 +157,8 @@
 <link rel="modulepreload" href="./js/engine/inbody.js">
 <link rel="modulepreload" href="./js/engine/retarget.js">
 <link rel="modulepreload" href="./js/engine/logfix.js">
+<link rel="modulepreload" href="./js/ui/views/coach.js">
+<link rel="modulepreload" href="./js/ui/views/progress.js">
 <link rel="modulepreload" href="./js/ui/sheets.js">
 <link rel="modulepreload" href="./js/ui/steady.js">
 <link rel="modulepreload" href="./js/ui/fig3d.js">
@@ -170,14 +170,12 @@
 <link rel="modulepreload" href="./js/ui/views/home.js">
 <link rel="modulepreload" href="./js/engine/energy.js">
 <link rel="modulepreload" href="./js/ui/bodyneeds.js">
-<link rel="modulepreload" href="./js/ui/settings.js">
-<link rel="modulepreload" href="./js/ui/phead.js">
 <link rel="modulepreload" href="./js/ui/road.js">
-<link rel="modulepreload" href="./js/engine/cardio.js">
-<link rel="modulepreload" href="./js/ui/facts.js">
+<link rel="modulepreload" href="./js/ui/settings.js">
 <link rel="modulepreload" href="./js/engine/zones.js">
 <link rel="modulepreload" href="./js/engine/sun.js">
 <link rel="modulepreload" href="./js/data/tzplaces.js">
+<link rel="modulepreload" href="./js/engine/cardio.js">
 <link rel="modulepreload" href="./js/coach/missed.js">
 <link rel="modulepreload" href="./js/coach/recovery.js">
 <link rel="modulepreload" href="./js/engine/body.js">
@@ -208,6 +206,7 @@
 <link rel="modulepreload" href="./js/engine/dayfuel.js">
 <link rel="modulepreload" href="./js/coach/volume.js">
 <link rel="modulepreload" href="./js/coach/autoreg.js">
+<link rel="modulepreload" href="./js/ui/facts.js">
 <link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/coach/energy.js">
 <link rel="modulepreload" href="./js/knowledge/cardio.js">
@@ -297,19 +296,20 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
 :root{
   /* The sky over the pictures (js/ui/sky.js): night's blue, and the glow before sky.js sets it. */
   --sky-night:#0A1230; --sky-glow:255,160,80;
-  
+
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
   --r1:8px; --r2:12px; --r3:14px;
-  
+
   --r4:18px; --r5:28px; --rpill:999px;
   --dock-hair:rgba(255,255,255,.08);     
   --shadow-float:0 18px 48px rgba(0,0,0,.45),0 4px 14px rgba(0,0,0,.28);
+  --shadow-dock:0 10px 28px -8px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.06);
   --ico-size:24px; --hit:44px;
-  
+
   --dock-h:64px; --dock-mx:16px;
   --dock-lift:max(12px, env(safe-area-inset-bottom));
   --navh:calc(var(--dock-h) + var(--dock-lift));
-  
+
   --wbar-h:48px; --wbar-gap:8px;
 
   /* The design system's four speeds (WP-7, docs/DESIGN-SYSTEM.md): press for touch
@@ -319,7 +319,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --m-quick:200ms; --m-move:380ms; --m-page:300ms;
   --m-press:110ms; --m-micro:190ms; --m-pop:260ms; --m-comp:320ms;
   --m-sheet:380ms; --m-screen:380ms; --m-data:480ms; --m-reveal:600ms; --m-fade:260ms;
-  
+
   --sp-ink:#040406; /* the intro artwork's own black (#splash) */
   --m-tab:300ms; --m-panel:420ms; --m-kb:440ms; --m-close:340ms; --m-cal:420ms; --e-cal:cubic-bezier(.33,.1,.25,1);
   --e-standard:cubic-bezier(0.2, 0, 0, 1); --e-decel:cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -521,39 +521,39 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    - card, card-edge: the in-page cards are frosted glass over that ground, so the blend
      and the drawings show through them, softened. */
 :root,[data-palette="blue"],[data-theme="dark"]:not([data-palette]),[data-palette="blue"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
 }
 [data-theme="light"],[data-palette="blue"][data-theme="light"],[data-palette="blue"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
 }
 [data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
 }
 [data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
 }
 [data-palette="mono"][data-theme="light"],[data-palette="mono"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:var(--raised); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
+  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:var(--color-action-fill); --dock-pill-ink:var(--onAccent); --dock-flag:var(--ok);
+  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
 }
 /* ---- labels never sit on Machine Red (docs/design/token-requests.md §4, owner 20 Oct) --
@@ -774,7 +774,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    than a slab over it, with a lighter edge. Only the fill colour changes: a card's own
    glow or gradient stays on top of it. Sheets, toasts and bars that float over the page
    keep their solid fills. */
-:is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,
+:is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.sg-list,.pid,
   .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready){background-color:var(--card);border-color:var(--card-edge)}
 :is(.sheetbox,#sheet,.sheet) :is(.card,.list,.sg-list,.drow){background-color:var(--raised);border-color:var(--border)}
 /* Reserve the dock's height plus breathing room, so the last card never sits under it.
@@ -836,7 +836,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 /* Arabic letters are drawn smaller than Latin ones at the same size, with marks above and below: the small print a tenth
    larger, and headings that wrap with room between their lines (docs/ARABIC.md). --ar is 1 in English. */
 :root{--ar:1}[dir=rtl]{--ar:1.1}
-[dir=rtl] :is(#app,#sheet,#cpanel) :is(h1,h2,h3,.dhead-t,.road-t,.fbody-h){line-height:1.4;text-wrap:balance}
+[dir=rtl] :is(#app,#sheet,#cpanel) :is(h1,h2,h3,.dhead-t,.fbody-h){line-height:1.4;text-wrap:balance}
 .nb{white-space:nowrap}
 :root{--display:"Outfit",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
 h1{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0;
@@ -976,7 +976,7 @@ body.focus nav{opacity:0;visibility:hidden;pointer-events:none;
   max-width:420px;height:var(--dock-h);margin:0 auto;padding:0 7px;
   border-radius:var(--rpill);background:var(--dock-bar-solid);
   border:1px solid var(--dock-hair);border-top-color:var(--hair-hi);
-  box-shadow:var(--shadow-float);pointer-events:auto;isolation:isolate;
+  box-shadow:var(--shadow-dock);pointer-events:auto;isolation:isolate;
   --dot:clamp(40px, 12vw, 48px)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   .dock{background:var(--dock-bar);-webkit-backdrop-filter:saturate(160%) blur(22px);backdrop-filter:saturate(160%) blur(22px)}}
@@ -1028,6 +1028,23 @@ nav .dock :is(.dock-b,.dock-b.on){flex:1 1 0;flex-direction:column;gap:2px;min-w
 nav .dock .dock-b svg{width:20px;height:20px}
 nav .dock :is(.dock-l,.dock-b.on .dock-l){max-width:100%;opacity:1;margin:0;font-size:10.5px;font-weight:700;transition:none}
 [dir="rtl"] nav .dock .dock-l{font-size:11px}
+/* 5.08 (owner, 28 Dec: of three docks, the quiet one in one piece, the chat on its own beside it): the open tab is a soft
+   shape and a filled icon, not a dark pill in a white one; chat is the one dark button, an action and not a place. */
+nav .dock .dock-b{gap:3px;font-weight:600}
+nav .dock .dock-b svg{width:22px;height:22px;stroke-width:1.7}
+nav :is(.dock:not(.dkslide) .dock-b.on,.dock.dkslide .near):not([data-tab="coach"]) svg{fill:currentColor}
+/* Held and slid (js/ui/dock.js initDockHold): the shape lifts off the bar and follows the finger, the tab under it lit. */
+nav .dock{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+nav .dock-ph{pointer-events:none}
+.dock-hl{transition:scale var(--m-micro) var(--e-spring)}
+.dock.dkslide .dock-hl{scale:1 1.14}
+nav .dock.dkslide .dock-b.on:not(.near){color:var(--dock-dot-ink)}
+nav .dock.dkslide .dock-b.near{color:var(--dock-pill-ink)}
+nav .dock.dkslide .dock-b.tapd{transform:none}
+nav .dock .dock-b>:is(svg,img){transition:scale var(--m-micro) var(--e-spring)}
+nav .dock.dkslide .near>:is(svg,img){scale:1.12}
+nav .dock :is(.dock-l,.dock-b.on .dock-l){font-size:11px;font-weight:600}
+nav .dock .dock-b.on .dock-l{font-weight:700}
 /* In Arabic the open pill reads from the right: the icon first, at the right, then its
    name. The buttons themselves keep their places (the dock is left to right). */
 [dir="rtl"] .dock-b{flex-direction:row-reverse}
@@ -1230,7 +1247,7 @@ html.kpad-over .sheetbox[data-kpfix]{padding-bottom:calc(var(--kbh,0px) + 28px)}
 .sheetbox{overflow-x:hidden;background:var(--bg);width:100%;max-width:560px;margin:0 auto;
   border-radius:22px 22px 0 0;padding:20px 16px calc(28px + env(safe-area-inset-bottom));
   max-height:88vh;max-height:min(88dvh,calc(var(--vvh,100dvh) - 10px));overflow-y:auto;border:1px solid var(--border);
-  
+
   overscroll-behavior:contain}
 /* A sheet of tabs stands at its full height, so switching tabs never moves it (3.46). */
 .sheetbox.tabbed{height:88vh;height:min(88dvh,calc(var(--vvh,100dvh) - 10px))}
@@ -1296,7 +1313,7 @@ html.kpad-over .sheetbox[data-kpfix]{padding-bottom:calc(var(--kbh,0px) + 28px)}
 .thpv-dock{position:absolute;left:7px;right:7px;bottom:7px;height:18px;display:flex;align-items:center;justify-content:space-between;
   padding:0 3px;border-radius:var(--rpill);background:var(--glass-solid);box-shadow:inset 0 0 0 1px var(--dock-hair)}
 .thpv-dock i{width:12px;height:12px;border-radius:50%;background:var(--dock-dot);box-shadow:inset 0 0 0 1px var(--dock-dot-edge)}
-.thpv-dock i.on{width:26px;border-radius:var(--rpill);background:var(--dock-pill);box-shadow:none}
+.thpv-dock i.on{width:26px;border-radius:var(--rpill);background:var(--dock-pill-ink);box-shadow:none}
 .thpick-n{font-size:calc(12.5px*var(--ar));font-weight:700;line-height:1.2;text-align:center}
 .thpick-sw{display:flex;gap:4px}
 .thpick-sw i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}
@@ -1858,7 +1875,7 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 .dnav-card .dbcal{margin:0 var(--s2);padding:var(--s3) var(--s1) var(--s3);border:0;border-top:1px solid var(--hair);border-radius:0;background:none}
 .dbcal-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dbgrid{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px;
-  
+
   gap:max(0px,min(5px,calc((100% - 7 * 44px) / 6)))}/* As wide as 5px where there is room, and never so wide that a day falls under the
      44px hit-area minimum. */
 .dbwk{text-align:center;font-size:calc(11px*var(--ar));font-weight:700;color:var(--dim);padding-bottom:4px}
@@ -3111,8 +3128,6 @@ body.focus:has(.wu-foot){padding-bottom:0}
    and star, in the one place a long exercise name cannot shove them around. */
 .ico-cdown{--ico:url("data:image/svg+xml,%3Csvg preserveAspectRatio='none' overflow='visible' width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg%3E%3Cpath d='M4 6L8 10L12 6' stroke='%238E8E93' stroke-width='2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E")}
 
-
-
 /* The frame's two 130px panels. It draws a bar-and-arm diagram inside each; the app
    has the library's own photograph of that position, which is what the diagram stands
    in for, so the photograph fills the panel and the label sits under it. */
@@ -3190,7 +3205,7 @@ body.focus:has(.wu-foot){padding-bottom:0}
    Scoped here so the filled pill everywhere else is untouched. */
 .libfilters .pill{flex-shrink:0;border:1px solid var(--border);min-height:44px;
   padding:0 16px;display:flex;align-items:center;border-radius:22px;
-  
+
   font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}/* The base pill is an 11px uppercase tag. These are filter controls meant to be
      read, which is how the frame draws them — sentence case, legible size. */
 .libfilters .pill.a{background:transparent;border-color:var(--accent);color:var(--accentHi)}
@@ -3230,17 +3245,7 @@ body.focus:has(.wu-foot){padding-bottom:0}
 .srow-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 /* 3.60: what a row has set, drawn beside it. */
 .srow-f{flex:none;display:flex;align-items:center;margin-inline-start:var(--s2)}
-.pf-wk rect{fill:var(--bar-track)}
-.pf-wk rect.on{fill:var(--accent)}
-[dir="rtl"] .pf-wk{transform:scaleX(-1)}
-.pf-ring{transform:rotate(-90deg);width:28px;height:28px}
-.pf-ring circle{fill:none;stroke-width:4.5}
-.pf-ring .p{stroke:var(--mac-p)}.pf-ring .c{stroke:var(--mac-c)}.pf-ring .f{stroke:var(--mac-f)}
-.pf-sw{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:grid;place-items:center}
-.pf-sw i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
-.pid-g{display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.pid-gi{display:inline-flex;width:16px;height:16px;color:var(--accent)}
-.pid-gi svg{width:16px;height:16px}
+
 .srow-n{font-size:15px;font-weight:600;line-height:1.3}
 .srow-s{font-size:calc(12.5px*var(--ar));line-height:1.4;color:var(--dim)}
 .srow-v{flex:none;max-width:45%;font-size:14px;color:var(--dim);text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3280,62 +3285,27 @@ body.focus:has(.wu-foot){padding-bottom:0}
 /* Who this is: a monogram, the name, the goal and the program, and three figures. */
 .pid{position:relative;isolation:isolate;border-radius:var(--r5);border:1px solid var(--border);background:var(--raised);box-shadow:var(--shadow-card);overflow:hidden}
 /* Contour lines behind the whole card, still and faint: texture, never read. */
-.pid-bg{position:absolute;z-index:-1;top:-74px;right:-130px;width:540px;height:auto;opacity:.13;pointer-events:none;stroke-width:1.1}
-.pid-bg .a{opacity:.7}
-[dir="rtl"] .pid-bg{right:auto;left:-130px;transform:scaleX(-1)}
-.pid-hero{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 16px 14px;text-align:center}
+
 /* The picture in its orbit. The orbit draws itself in, then turns slowly; its embers
    travel round faster. Still when animations are off. */
-.pid-av{position:relative;display:grid;place-items:center;width:156px;height:156px;margin:0;padding:0;border:0;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(var(--glow-rgb),.20),transparent 72%);cursor:pointer;
-  transition:transform var(--m-press) var(--e-standard)}
-:root:not(.tch) .pid-av:active,.pid-av.tapd{transform:scale(.96)}
-.pid-av:focus-visible{outline:2px solid var(--accentHi);outline-offset:2px}
-.pid-orbit{position:absolute;inset:0;width:100%;height:100%;stroke-width:1.2;animation:pidTurn 80s linear infinite}
-.pid-orbit .a{opacity:.85}
-.pid-orbit .e{transform-box:view-box;transform-origin:80px 80px}
-.pid-orbit.draw .e{animation:artEmber .9s var(--e-standard) .9s forwards,pidTurn 14s linear .9s infinite}
+
 @keyframes pidTurn{to{transform:rotate(360deg)}}
 .pmono.xl{width:84px;height:84px;border-radius:50%;font-size:30px;overflow:hidden;
   background:linear-gradient(150deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.62));color:var(--onAccent);
   box-shadow:0 0 0 3px rgba(var(--bg-rgb),.85),0 0 0 4px var(--card-edge),0 10px 28px -8px rgba(var(--accent-rgb),.6)}
 .pmono.xl .avimg{width:100%;height:100%;object-fit:cover;display:block}
-.pid-cam{position:absolute;bottom:30px;inset-inline-end:32px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
-  background:rgba(var(--bg-rgb),.72);color:var(--text);box-shadow:inset 0 0 0 1px var(--card-edge);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.pid-cam .gl{width:16px;height:16px}
-@media (prefers-reduced-motion:reduce){.pid-orbit,.pid-orbit .e{animation:none!important}.pid-orbit .e{opacity:.8}}
-body.noanim .pid-orbit,body.noanim .pid-orbit .e{animation:none!important}
-body.noanim .pid-orbit .e{opacity:.8}
-.pid-top{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;margin:0;padding:2px 8px;border:0;background:none;color:var(--text);
-  font:inherit;text-align:center;cursor:pointer}
-.pid-t{min-width:0;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:3px}
-.pid-n{max-width:100%;font-family:var(--display);font-weight:800;font-size:24px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pid-s{font-size:13px;color:var(--dim);line-height:1.4}
+
+@media (prefers-reduced-motion:reduce){}
+
 /* The name still the default: a plain offer to set one, where the name stands. */
-.pid-name{margin:0;padding:var(--s1) var(--s3);border:0;background:none;font:inherit;font-family:var(--display);font-weight:800;font-size:20px;
-  color:var(--accentHi);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer}
-.pid-name.named{display:inline-flex;align-items:center;gap:var(--s2);max-width:100%;color:var(--text)}
-.pid-pen{display:inline-flex;width:18px;height:18px;color:var(--sub)}
-.pid-pen svg{width:100%;height:100%}
+
 /* Which release this is, quiet, at the foot of Profile. */
 .pver{margin:var(--s5) 0 var(--s2);text-align:center;font-size:calc(12px*var(--ar));color:var(--dim)}
-.pid-edit{display:inline-flex;align-items:center;gap:2px;margin-top:8px;padding:6px 8px 6px 14px;border-radius:var(--rpill);
-  font-size:calc(12.5px*var(--ar));font-weight:700;color:var(--text);background:rgba(var(--accent-rgb),.10);box-shadow:inset 0 0 0 1px var(--card-edge)}
-[dir="rtl"] .pid-edit{padding:6px 14px 6px 8px}
-.pid-edit .ico-chev{width:16px;height:16px;color:var(--dim)}
-:root:not(.tch) .pid-top:active .pid-edit,.pid-top.tapd .pid-edit{background:rgba(var(--accent-rgb),.2)}
-.pid-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--border)}
-.pid-stats>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px}
-.pid-stats>div+div{border-inline-start:1px solid var(--border)}
-.pid-stats b{font-family:var(--display);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+
 /* "84 كجم": in Arabic the figure leads and the unit follows it, right to left; a
    left-to-right run put the unit first. The digits keep their own order regardless. */
-[dir="rtl"] .pid-stats b{direction:rtl}
-/* A set's name and last time wrap to two lines in Arabic: room between them and the rows. */
 
-.pid-stats span{font-size:calc(11px*var(--ar));letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-[dir="rtl"] .pid-stats span{letter-spacing:0;font-size:12px}
+/* A set's name and last time wrap to two lines in Arabic: room between them and the rows. */
 
 /* Backup: how old the last one is, and what a backup holds, counted. */
 .bk-card{margin:16px 0 0;padding:14px;border-radius:var(--r4);border:1px solid var(--border);background:var(--raised)}
@@ -3527,7 +3497,6 @@ details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
   color:var(--text);font-weight:700;font-size:14px}
 .afmore>span:nth-child(2){flex:1}
 
-
 /* The frames' 56px call to action. Scoped through .sheetbox because .btn's own height
    rule is .btn:not(.sm):not(.d), which outranks a bare .btn.afcta. */
 .sheetbox .btn.afcta{min-height:56px;border-radius:var(--rpill);font-size:16px;margin-top:20px}
@@ -3693,7 +3662,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgsub{font-size:13px;color:var(--dim);margin-top:6px}
 .pgnote{font-size:calc(12.5px*var(--ar));color:var(--sub);margin:10px 0 0}
 .pgnone{font-size:13.5px;color:var(--dim);margin:10px 0 0;line-height:1.45}
-.pgdash{display:inline-block;width:18px;border-top:1.5px dashed var(--dim);vertical-align:middle;margin-inline-end:6px}
+
 /* The chart. Its box is stretched to the card, so strokes do not scale with it. */
 .pgchart{margin:14px 0 0}
 .pgchart svg{display:block;width:100%;height:120px;overflow:visible}
@@ -3702,16 +3671,6 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgchart-band{fill:rgba(var(--accent-rgb),.14);stroke:none}
 /* 3.64 Overview: activity by week, muscle recovery, this week's muscles, the split. */
 
-.pgact-c{position:relative;margin:var(--s3) 0 0}
-.pgact-c svg{display:block;width:100%;height:110px}
-.pgact-c rect{fill:rgba(var(--accent-rgb),.45)}
-.pgact-c rect.z{fill:var(--bar-track)}
-.pgact-c rect.now{fill:var(--accent)}
-.pgact-y{position:absolute;top:-4px;inset-inline-end:0;font-size:calc(11px*var(--ar));color:var(--dim)}
-.pgact-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s3)}
-.pgact-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:36px;padding:0 var(--s2);white-space:nowrap;border-radius:var(--rpill);border:1px solid var(--border);background:none;color:var(--sub);font:inherit;font-size:13px;font-weight:600}
-.pgact-b .gl{width:16px;height:16px}
-.pgact-b.on{border-color:var(--accent-edge);background:var(--accent-tint);color:var(--accentHi)}
 .pgrc-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
 .pgrc-h .pgnote{margin:var(--s1) 0 0}
 .pgrc-t1{display:block;font-family:var(--display);font-size:18px;font-weight:800;line-height:1.25}
@@ -3732,8 +3691,6 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgrc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pgrc-t small{font-size:calc(12px*var(--ar));color:var(--dim)}
 
-.pgsp-w{position:relative;width:100%;max-width:340px;margin:var(--s2) auto}
-.pgsp-w svg{display:block;width:100%}
 /* 3.65 Body: the goal weight and the month's weigh-ins */
 .pggoal{display:block;width:100%;text-align:start;background:none;border:0;padding:0;margin-top:var(--s3);color:var(--text);font:inherit}
 .pggoal-h{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);font-size:13.5px;color:var(--sub)}
@@ -3743,22 +3700,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pggoal-e{display:block;margin-top:var(--s2);font-size:calc(12.5px*var(--ar));color:var(--dim)}
 .pggoal-set{display:inline-flex;align-items:center;gap:var(--s2);margin-top:var(--s3);padding:var(--s2) var(--s3);border-radius:var(--rpill);border:1px dashed var(--border);background:none;color:var(--sub);font:inherit;font-size:13px}
 .pggoal-set svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
-.pgwg{display:block;width:100%;text-align:start;font:inherit;color:var(--text)}
-.pgwg-n{font-size:calc(12.5px*var(--ar));color:var(--sub)}
-.pgwg-n b{color:var(--text)}
-.pgwg-g{display:grid;grid-template-columns:repeat(7,1fr) 22px;gap:var(--s1);align-items:center}
-.pgwg-d{font-size:calc(10.5px*var(--ar));color:var(--dim);text-align:center;overflow:hidden;white-space:nowrap;text-overflow:clip}
-.pgwg-c{aspect-ratio:1;border-radius:var(--r1);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:calc(11px*var(--ar));color:var(--dim)}
-.pgwg-c.on{background:var(--accent);color:var(--onAccent)}
-.pgwg-c.now{box-shadow:inset 0 0 0 2px var(--text)}
-.pgwg-c.fut{background:none;opacity:.45}
-.pgwg-k{display:flex;justify-content:center;color:var(--accent)}
-.pgwg-k svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4}
-.pgwg-s{display:flex;align-items:center;gap:var(--s1);margin-top:var(--s3);font-size:calc(12.5px*var(--ar));color:var(--sub)}
-.pgwg-s svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--accent);stroke-width:2.4}
-.pgsp-v{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none}
-.pgsp-v .bmap.pgsp-f{width:34px;height:34px}
-.pgsp-v b{font-size:calc(10.5px*var(--ar));color:var(--sub);line-height:1}
+
 .pgrc-map{display:flex;justify-content:center;gap:var(--s4);margin-top:var(--s3)}
 .pgrc-map .bmap.pgrc-mb{width:72px;height:144px}
 /* Fatigue in the warning colour: the further from recovered, the stronger. */
@@ -3782,9 +3724,6 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgrc-m.low .bmap .p,.pgrc-all li.low .bmap .p{fill:var(--warning)}
 .pgrc-m small{font-size:calc(10.5px*var(--ar));color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 
-.pgsp .g{fill:none;stroke:var(--hair);stroke-width:1}
-.pgsp .v{fill:rgba(var(--accent-rgb),.28);stroke:var(--accent);stroke-width:2;stroke-linejoin:round}
-.pgsp text{font-size:9.5px;fill:var(--sub);font-weight:600}
 .pglane{display:flex;align-items:center;gap:var(--s2);margin:var(--s1) 0 0;font-size:calc(12px*var(--ar));color:var(--sub)}
 .pglane i{width:18px;height:10px;border-radius:var(--r1);background:rgba(var(--accent-rgb),.22);flex:none}
 .pgchart-r{stroke:var(--dim);stroke-width:1.2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
@@ -3811,14 +3750,9 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
   font-size:calc(10.5px*var(--ar));font-weight:800;letter-spacing:.06em}
 
 /* Share of working sets by muscle group. */
-.pgshare-r{display:grid;grid-template-columns:minmax(0,7.5em) 1fr 3em;align-items:center;gap:12px;min-height:32px}
-.pgshare-r>span{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pgshare-r .bar{height:8px;margin:0;background:var(--surface);border-radius:var(--rpill)}
-.pgshare-r .bar i{height:8px;border-radius:var(--rpill);background:var(--accent)}
-.pgshare-r b{text-align:end;font-size:13.5px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums}
+
 /* Body. */
 
-.pgwd{font-size:13.5px;text-align:end;padding-top:2px}
 .pgm{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 16px;margin-bottom:8px;
   background:var(--raised);border:1px solid var(--border);border-radius:var(--r2)}
 .pgm>span:first-child{flex:1;min-width:0;font-size:15.5px}
@@ -3856,7 +3790,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgbf-need{display:flex;flex-wrap:wrap;gap:var(--s2);margin-bottom:var(--s3)}
 .pgbf-need .btn{width:auto}
 .pgmf-u{position:absolute;bottom:var(--s2);inset-inline-end:var(--s3);font-size:calc(11px*var(--ar));color:var(--dim)}
-.pgcard.pgrows{padding-block:4px}
+
 .pgcard.pgempty>.pgnone:first-child{margin-top:0}
 .pgcomp{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .pgcomp-e{text-align:end}
@@ -3883,8 +3817,6 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 .pgphoto-img{display:block;width:100%;height:auto;border-radius:var(--r2);margin:4px 0 12px}
 /* Nutrition. */
 
-.pgadh{display:flex;align-items:center;justify-content:space-between;gap:16px}
-
 [dir="rtl"] .pglbl h2,[dir="rtl"] .pgstat-k,[dir="rtl"] .pgbadge{letter-spacing:0}
 @media (max-width:360px){
 
@@ -3898,7 +3830,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
    Key metrics, exercise progress and the rest share one card surface (a faint top
    light over --raised, the card shadow) and one badge: an accent disc with a glyph,
    the dock's active state made solid. */
-.pgcard,.pgstat,.pgex,.pgm,.pgrow{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 40%),var(--raised);
+.pgcard,.pgex,.pgm,.pgrow{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 40%),var(--raised);
   box-shadow:var(--shadow-card)}
 .pgki{flex:0 0 36px;width:36px;height:36px;border-radius:var(--rpill);display:inline-flex;align-items:center;justify-content:center;
   color:var(--sub);background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
@@ -4087,7 +4019,6 @@ body.wkflat #app{--gutter:20px}
 
 /* The line is as tall for a long figure (62.5) as for a short one, so the steppers under
    it never move as it changes. */
-
 
 .sc-rpe{display:grid;gap:var(--s2);text-align:center}
 .sc-rpe-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-width:0}
@@ -4793,13 +4724,7 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .tdc-la{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2)}
 .tdc-la .btn{flex:1 1 auto;width:auto}
 /* The day's food at the foot of the Today card (WP-5): the head's sentence, a tap to Food. */
-.tdc-fuel{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:var(--hit);margin:0;padding:var(--s3) 0 0;
-  border:0;border-top:1px solid var(--hair-hi);background:none;color:var(--sub);font:inherit;font-size:14px;line-height:1.4;text-align:start}
-.tdc-fuel-i{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(var(--accent-rgb),.16);color:var(--accentHi)}
-.tdc-fuel-i .gl{width:18px;height:18px}
-.tdc-fuel-t{flex:1;min-width:0;color:var(--text);font-weight:600}
-.tdc-fuel-p{flex:none;white-space:nowrap;padding:4px 10px;border-radius:var(--rpill);background:var(--accent-tint);font-size:13px;font-weight:700;color:var(--text)}
-.tdc-fuel>.ico-chev{flex:none;width:14px;height:14px;color:var(--dim)}
+
 .tdc-later{min-height:var(--hit);padding:0 var(--s4);background:var(--seg-track);border:none;border-radius:var(--rpill);color:var(--text);font-size:15px;font-weight:600}
 .tdc-lead.in .reco{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .tdc-lead.in .reco p{color:var(--sub)}
@@ -5220,7 +5145,6 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 
 .fbn.on b{color:var(--accentHi)}
 
-
 .fsug{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fsug-t{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;margin:0;padding:8px 8px 10px;
   border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card);color:var(--text);font:inherit;text-align:start;
@@ -5252,12 +5176,10 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .ffuel-l{display:flex;align-items:flex-start;gap:var(--s3)}
 /* The timed note's ×, hide for today (owner, 24 Nov): Food's card, and beside Training's
    line, each a button of its own. */
-.ffuel-x,.tdc-fuel-x{flex:none;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;background:transparent;
+.ffuel-x{flex:none;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;background:transparent;
   color:var(--dim);font-size:22px;line-height:1;margin-inline-start:auto}
 .ffuel-l .fneed-t{flex:1;min-width:0}
-.tdc-fuelw{display:flex;align-items:center}
-.tdc-fuelw>.tdc-fuel{flex:1;min-width:0}
-.tdc-fuelw>.tdc-fuel-x{margin-top:var(--s3)}
+
 .fneed .ffuel-l{padding-bottom:var(--s3);margin-bottom:var(--s3);border-bottom:1px solid var(--hair-hi)}
 [dir=rtl] .ffuel-l .ffuel-h{line-height:1.5}[dir=rtl] .ffuel-l .ffuel-p{font-size:14px;line-height:1.6}
 .ffuel-h{margin:0;font-family:var(--display);font-size:16px;line-height:1.3;color:var(--text)}
@@ -5499,9 +5421,7 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 /* This week on the body, above the bars (Progress, Strength). */
 .pgbody{display:grid;justify-items:center;gap:8px;margin:2px 0 14px}
 .pgbody .bmap{max-width:240px}
-.pgbody-k{display:flex;align-items:center;gap:8px;font-size:calc(11.5px*var(--ar));color:var(--dim);font-variant-numeric:tabular-nums}
-.pgbody-k i{width:96px;height:6px;border-radius:var(--rpill);background:linear-gradient(90deg,var(--bar-track),rgba(var(--accent-rgb),.38),var(--accent))}
-[dir="rtl"] .pgbody-k i{transform:scaleX(-1)}
+
 .exd-facts{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:var(--r4);background:var(--raised);overflow:hidden;margin-bottom:20px}
 .exd-facts>div{display:flex;flex-direction:column;gap:3px;padding:12px 14px;min-width:0}
 .exd-facts>div:nth-child(even){border-inline-start:1px solid var(--border)}
@@ -5570,11 +5490,9 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 .thumb.ph.act{display:grid;place-items:center;border-radius:var(--r2);background:rgba(var(--accent-rgb),.12);color:var(--accentHi)}
 
 /* ---- Progress: this week's sets per muscle ------------------------------------------ */
-.pgshare-r.wv.ok .bar i{background:var(--ok)}
-.pgshare-r.wv.low .bar i{opacity:.55}
+
 /* ---- Progress, second redesign (owner, 5 Nov) ------------------------------------- */
-.pgtabs2.psecs{margin:4px 0 10px}
-.pgtabs2 .seg-l{font-size:13px}
+
 /* A chart is read with the finger (js/ui/scrub.js): a sideways press reads it, an up or down drag still scrolls. */
 .pgchart{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .pgchart-raw{fill:none;stroke:var(--sub);stroke-width:5;stroke-linecap:round;opacity:.45;vector-effect:non-scaling-stroke}
@@ -5587,21 +5505,18 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
   padding:var(--s1) var(--s3);border-radius:var(--r2);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-card)}
 .pgscrub-b b{font-size:13px;font-variant-numeric:tabular-nums}
 .pgscrub-b small{font-size:calc(11px*var(--ar));color:var(--dim)}
-.pglegend{display:flex;align-items:center;gap:var(--s2)}
-.pglg-l{display:inline-block;width:16px;height:3px;border-radius:var(--rpill);background:var(--accent)}
-.pglg-d{display:inline-block;width:7px;height:7px;border-radius:var(--rpill);background:var(--sub);opacity:.6;margin-inline-start:var(--s3)}
+
 /* Is it working: the goal's verdict first, its rate large, the trend under it. */
 .pghero{background:var(--raised);border:1px solid var(--border);border-radius:var(--r4);padding:var(--s4) var(--s4) var(--s3);margin:var(--s2) 0 var(--s3)}
-.pghero-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s2)}
-.pghero-k{font-size:calc(11px*var(--ar));font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+
 .pgchip{font-size:calc(12px*var(--ar));font-weight:700;padding:var(--s1) var(--s3);border-radius:var(--rpill);background:rgba(var(--warning-rgb),.14);color:var(--warning)}
 .pgchip.ok{background:var(--okSoft);color:var(--ok)}
 .pgchip.wrong{background:rgba(var(--danger-rgb),.14);color:var(--danger)}
-.pghero-r{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s3)}
+
 .pghero .pgbig{font-size:34px;white-space:nowrap}
 .pghero .pgbig span,.pgtrend .pgbig span{font-size:14px;margin-inline-start:var(--s1);color:var(--dim);font-weight:600}
 .pghero.ok .pgnote{color:var(--ok)}
-.pghero-go{display:inline-flex;align-items:center;gap:var(--s1);margin-top:var(--s2);min-height:var(--hit)}
+
 .pgadj{margin-top:var(--s3)}
 /* This week: a dot a day, ticked when trained; the weeks kept under it. */
 
@@ -5642,32 +5557,7 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 .smsum b i{font-style:normal;font-size:calc(12px*var(--ar));color:var(--dim)}
 /* The month as a calendar (Overview): seven day columns and the week's mark beside
    them, the days trained filled in the accent, today ringed. */
-.pgcal-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
 
-.pgcal-nav{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--rpill);background:var(--surface);border:1px solid var(--border);color:var(--text)}
-.pgcal-nav:disabled{opacity:.35}
-.pgcal-l{transform:scaleX(-1)}
-[dir="rtl"] .pgcal-nav .pgcal-l{transform:none}
-.pgcal-g{display:flex;flex-direction:column;gap:var(--s1);margin-top:var(--s3)}
-.pgcal-r{display:grid;grid-template-columns:repeat(7,1fr) 30px;align-items:center;gap:var(--s1)}
-.pgcal-wd{text-align:center;font-size:calc(11px*var(--ar));color:var(--dim)}
-.pgcal-d{display:grid;place-items:center;height:36px}
-.pgcal-d b{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--rpill);font-size:13.5px;font-weight:600;color:var(--text)}
-.pgcal-d.out b{color:var(--dim);font-weight:400}
-.pgcal-d.ahead b{color:var(--dim)}
-.pgcal-d.on b{background:var(--accent);color:var(--onAccent)}
-.pgcal-d.now b{box-shadow:inset 0 0 0 1.5px var(--accentHi)}
-.pgcal-d.on.now b{box-shadow:inset 0 0 0 2px var(--onAccent)}
-.pgcal-d.out.on b{background:none;color:var(--text);box-shadow:inset 0 0 0 1.5px var(--accent)}
-.pgcal-k{justify-self:center;display:grid;place-items:center;width:24px;height:24px;border-radius:var(--rpill);border:1.5px solid var(--border)}
-.pgcal-k svg{width:13px;height:13px;fill:none;stroke:var(--onAccent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.pgcal-k.kept{background:var(--warning);border-color:var(--warning)}
-.pgcal-k.open{border-style:dashed;border-color:var(--accentHi)}
-.pgcal-k.ahead{opacity:.4}
-.pgcal-f{display:flex;gap:var(--s5);margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--border)}
-.pgcal-f span{display:flex;flex-direction:column;gap:2px}
-.pgcal-f small{font-size:calc(12px*var(--ar));color:var(--dim)}
-.pgcal-f b{font-size:16px;font-family:var(--display)}
 /* The month's challenges (Habits): what is lifted against the next round target. */
 .pgch{display:flex;flex-direction:column;gap:var(--s4)}
 .pgch-r{display:flex;gap:var(--s3);align-items:flex-start}
@@ -5679,27 +5569,14 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 .pgch-got{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
 .pgch-got i{font-style:normal;font-size:calc(11.5px*var(--ar));font-weight:700;padding:2px var(--s2);border-radius:var(--rpill);background:var(--warning);color:var(--onAccent)}
 .pgch .pgnote{margin:0}
-.pgwc .dim{color:var(--dim)}
+
 /* Highlights: one line each, what moved and by how much. */
-.pghl{padding:var(--s2) var(--s4)}
-.pghl-r{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"i k v" "i d v";align-items:center;column-gap:var(--s3);
-  min-height:56px;padding:var(--s2) 0;border-bottom:1px solid var(--border)}
-.pghl-r:last-child{border-bottom:none}
-.pghl-r .pgki{grid-area:i}
-.pghl-k{grid-area:k;font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pghl-v{grid-area:v;font-family:var(--display);font-size:20px;font-weight:700;text-align:end}
-.pghl-v small{font-size:calc(12px*var(--ar));color:var(--dim);margin-inline-start:2px}
-.pghl-d{grid-area:d;font-size:calc(12.5px*var(--ar))}
+
 .pgrow-f{display:flex;gap:1px;flex:none;margin-inline-end:var(--s2)}
 .pgrow-f .bmap{width:27px;height:54px}
 /* 3.60: what each highlight counts, drawn over the range beside its figure. */
-.pghl-r:has(.pghl-f){grid-template-columns:auto 1fr auto auto;grid-template-areas:"i k f v" "i d f v"}
-.pghl-f{grid-area:f;display:flex;align-items:center;justify-content:flex-end;width:64px;height:24px}
-.pghl-b{display:block;max-width:64px;height:24px}
-.pghl-b rect{fill:var(--bar-track)}
-.pghl-b rect.now{fill:var(--accent)}
-.pghl-f .pghl-s{width:56px;height:22px;margin:0}
-@media (max-width:340px){.pghl-f{display:none}}
+
+@media (max-width:340px){}
 /* Milestones: eight-pointed stars, the khatam of the old patterns. */
 .pgms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2);padding:var(--s3)}
 .pgms-c{display:flex;flex-direction:column;align-items:center;gap:var(--s1);text-align:center}
@@ -5716,26 +5593,14 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 @keyframes msShine{0%{transform:scale(.6) rotate(-20deg);opacity:0}60%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:none}}
 .pgms-c.fresh .pgms-s{animation:msShine var(--m-reveal) var(--e-spring) both}
 /* The month in review, a way in and the page itself. */
-.pgrecap{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:var(--s3);width:100%;min-height:76px;
-  padding:var(--s3) var(--s4);margin:var(--s3) 0;border-radius:var(--r3);border:1px solid rgba(var(--gold-rgb),.35);
-  background:linear-gradient(120deg,rgba(var(--gold-rgb),.14),transparent 60%),var(--raised);color:var(--text);text-align:start}
-.pgrecap-art{flex:0 0 52px;width:52px;height:48px;color:var(--gold)}
-.pgrecap-t{flex:1;display:flex;flex-direction:column;gap:2px}
-.pgrecap-t b{font-family:var(--display);font-size:16px}
-.pgrecap-t span{font-size:calc(12.5px*var(--ar));color:var(--sub)}
-.pgsay{margin:var(--s2) 0 0;font-size:14px;color:var(--sub)}
-.pgsay.ok{color:var(--ok)}
+
 .pgex .pgex-n{overflow-wrap:normal;hyphens:auto}
 .pgex-s .pgbadge{margin-inline-start:var(--s1);white-space:nowrap;display:inline-block}
 .pgbig .pgcnt{font:inherit;color:inherit}
 .pgex-s i{font-style:normal;color:var(--dim);margin-inline-start:2px}
 .pgex-s small{font-size:calc(11px*var(--ar));margin-inline-start:1px}
 .pgex .pgspark{flex:0 0 56px;width:56px}
-.pgshare-h{display:grid;grid-template-columns:minmax(0,7.5em) 1fr 3em 3.5em;gap:12px;font-size:calc(11px*var(--ar));color:var(--dim);margin:var(--s3) 0 var(--s1)}
-.pgshare-h span:nth-child(2){text-align:end;grid-column:3}
-.pgshare-h span:nth-child(3){text-align:end;grid-column:4}
-.pgshare-r.wv{grid-template-columns:minmax(0,7.5em) 1fr 3em 3.5em}
-.pgshare-r em{font-style:normal;text-align:end;font-size:calc(12.5px*var(--ar));color:var(--dim)}
+
 .pgstats3{display:flex;gap:var(--s5);flex-wrap:wrap}
 /* ---- the commitment board (js/ui/cloudsheets.js, owner 17 Dec) ---------------------
    Habits' card, the board sheet's tabs and rows, the invite code. Each row: place,
@@ -5825,7 +5690,7 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 /* Coach has something to say: a dot on its tab, its count in the accessible name. */
 .dock-b.advice::after{content:"";position:absolute;top:7px;right:8px;width:8px;height:8px;
   border-radius:50%;background:var(--dock-flag);box-shadow:0 0 0 2px var(--dock-dot-solid);pointer-events:none}
-.dock-b.on.advice::after{box-shadow:0 0 0 2px var(--dock-pill);background:var(--dock-pill-ink)}
+.dock-b.on.advice::after{background:var(--dock-pill-ink)}
 
 .coachhero{position:relative;isolation:isolate;overflow:hidden;margin:0 0 var(--s4);padding:18px 16px 16px;border-radius:var(--r5);
   border:1px solid var(--accent-edge);background:linear-gradient(160deg,var(--accent-tint),rgba(255,255,255,0) 60%),var(--raised);box-shadow:var(--shadow-card)}
@@ -5842,7 +5707,6 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 .as-meals div{flex-wrap:wrap}
 .as-meals small{flex-basis:100%;margin-top:2px;font-size:calc(12.5px*var(--ar));line-height:1.45;color:var(--sub)}
 /* Progress's three views. */
-.pgtabs2{margin:4px 0 10px}
 
 /* ---- glyphs (js/ui/glyphs.js) --------------------------------------------------
    Line icons on the 24px grid: a 1.75 stroke in the text colour, square caps, mitred
@@ -6178,60 +6042,13 @@ body.noanim .tour-hole,body.noanim .tour-hole::after,body.noanim .tour-card.in{t
 /* ---- the Coach page (views/coach.js): the mark and title, the ask box, this week in one
    strip, one numbered list, the assessment row. */
 
-.cask{margin:0 0 var(--s4);display:grid;gap:var(--s2)}
-
-.cask-q{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;margin:0 calc(var(--s4) * -1);padding:0 var(--s4)}
-.cask-q::-webkit-scrollbar{display:none}
-.cask-q .cp-chip{flex:none}
 /* The road to the goal weight (js/ui/road.js). */
-.road{margin:0 0 var(--s4);padding:var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
-.road-h{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:26px}
-.road-t{margin:2px 0 0;font-size:20px;line-height:1.25}
-.road-s{margin:var(--s1) 0 0;font-size:14px;line-height:1.45;color:var(--sub)}
-.road .road-b{margin:var(--s3) 0 0;width:auto}
-.road-g{display:block;width:100%;height:auto;margin:var(--s3) 0 var(--s2);direction:ltr}
-.road-g path,.road-g line{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.road-goal{stroke:var(--border);stroke-width:1.5}
-.road-g .road-cone{fill:var(--text);opacity:.09}
-.road-plan{stroke:var(--dim);stroke-width:2;stroke-dasharray:1 6}
-.road-now,.road-past{stroke:var(--text);stroke-width:2.5}
-.road-now{opacity:.55}
-.road-here{fill:var(--text);stroke:var(--card);stroke-width:2}
-.road-there{fill:var(--card);stroke:var(--dim);stroke-width:2}
-.road-m{fill:var(--dim);font-size:calc(11px*var(--ar))}
-.road-l{list-style:none;margin:0 0 var(--s2);padding:0;display:grid;gap:var(--s1)}
-.road-l li{display:flex;align-items:center;gap:var(--s2);font-size:14px}
-.road-l span{flex:none;color:var(--sub)}
-.road-l b{flex:1;text-align:end;font-weight:700}
-.road-l i{flex:none;width:18px;border-top:2.5px solid var(--text)}
-.road-l .rp i{border-top-style:dotted;border-color:var(--dim)}
-.road-l .ro b{font-weight:500;color:var(--dim)}
+
 .pgchip.fast{background:var(--okSoft);color:var(--ok)}
-.cweek2{margin:0 0 var(--s4);padding:var(--s3) var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
-.cweek2-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2)}
-.cweek2-w{font-size:14px;color:var(--sub)}
-.cweek2-w b{color:var(--text);font-weight:800}
+
 /* 3.62: the week day by day: the workout (filled done, ring to come, red-edged missed,
    a dash rest) over the protein (a dot reached, a hollow dot short). */
-.cweek2-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s1);margin:var(--s3) 0 var(--s2)}
-.cwd{display:flex;flex-direction:column;align-items:center;gap:5px;padding:var(--s1) 0;border-radius:var(--r2)}
-.cwd.cwd-now{background:var(--accent-tint)}
-.cwd small{font-size:calc(11px*var(--ar));color:var(--dim)}
-.cwd.cwd-now small{color:var(--accentHi);font-weight:700}
-.cwd-t{display:block;flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box}
-.cwd-t.cwd-done{background:var(--accent)}
-.cwd-t.cwd-plan{border:2px solid var(--accent)}
-.cwd-t.cwd-missed{border:2px solid var(--warning)}
-.cwd-t.cwd-rest{width:10px;height:2px;margin:8px 0;border-radius:var(--rpill);background:var(--border)}
-.cwd-p{display:block;flex:none;width:7px;height:7px;border-radius:50%;box-sizing:border-box}
-.cwd-p.cwd-hit{background:var(--color-data-protein)}
-.cwd-p.cwd-low{border:1.5px solid var(--color-data-protein)}
-.cwd-p.cwd-none{background:transparent}
-.cwd.cwd-fut{opacity:.75}
-.cweek2-s{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s4);font-size:13px;color:var(--sub)}
-.cweek2-s span{display:inline-flex;align-items:center;gap:6px}
-.cweek2-s .gl{width:16px;height:16px;color:var(--accentHi)}
-.cweek2-s b{color:var(--text);font-weight:800}
+
 .cfor{list-style:none;margin:0;padding:0}
 .cfor>li{position:relative}
 .cfor-n{position:absolute;z-index:2;top:-8px;inset-inline-start:-6px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;
@@ -6239,7 +6056,7 @@ body.noanim .tour-hole,body.noanim .tour-hole::after,body.noanim .tour-card.in{t
 /* The Coach page stands on a photograph with words in it (a coach's tablet): its cards
    blur what is behind them, so no word of the picture reads through as if it were the
    page's own (owner, 3 Nov: it looked like a glitch). */
-.cweek2,.cfor>li>section,.cfor>li>div{-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
+.cfor>li>section,.cfor>li>div{-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1)}
 /* The check-in's "what got in the way" answers, in the Coach page's list: compact, two
    to a line where they fit, so one question does not take the screen. */
 .cfor .ckcard .aschips{gap:6px}
@@ -6336,15 +6153,13 @@ button.pgc{padding:var(--s3) var(--s4)}
    dock does not, and the page already ends above the dock. The dock never mirrors, so the
    launcher stays at the right in Arabic too. */
 #cfab{position:fixed;z-index:52;right:var(--dock-mx);bottom:var(--dock-lift);pointer-events:none}
-body.cfab-on nav .dock{margin-right:calc(var(--dock-h) + var(--s2));gap:calc(var(--s1) / 2);--dot:clamp(38px, 10.5vw, 48px)}
+body.cfab-on nav .dock{margin-right:calc(var(--dock-h) + var(--s2));gap:calc(var(--s1) / 2);--dot:50px}
 .cfab{pointer-events:auto;width:var(--dock-h);height:var(--dock-h);display:grid;place-items:center;padding:0;border-radius:50%;
-  border:1.5px solid var(--accent);color:var(--accentHi);background:rgba(var(--bg-rgb),.78);
-  box-shadow:0 10px 26px -10px rgba(var(--accent-rgb),.55),var(--shadow-float);
-  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  border:0;color:var(--onAccent);background:var(--color-action-fill);box-shadow:var(--shadow-dock);
   animation:cfabIn var(--m-comp) var(--e-decel);
   transition:transform var(--m-press) var(--e-standard),background-color var(--m-micro) var(--e-standard)}
 .cfab .gl{width:26px;height:26px;stroke-width:2}
-:root:not(.tch) .cfab:active,.cfab.tapd{transform:scale(.93);background:var(--accent-tint)}
+:root:not(.tch) .cfab:active,.cfab.tapd{transform:scale(.93)}
 .cfab:focus-visible{outline:3px solid var(--accentHi);outline-offset:3px}
 @keyframes cfabIn{from{opacity:0;transform:scale(.6)}}
 /* Out of the way while reading, with the dock (js/ui/dock.js adds .dhid). */
@@ -6355,7 +6170,7 @@ body.cfab-on nav .dock{margin-right:calc(var(--dock-h) + var(--s2));gap:calc(var
 
 #cpanel{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:95;display:flex;flex-direction:column;
   justify-content:flex-end;align-items:flex-end;padding:0 12px calc(var(--navh) + 10px);
-  
+
   transition:top var(--m-kb) var(--e-ios),height var(--m-kb) var(--e-ios),padding-bottom var(--m-kb) var(--e-ios)}/* It follows the keyboard: the visible part shrinks when the keyboard rises and the
      panel glides with it, at the keyboard's own pace, instead of jumping. */
 #cpanel[hidden]{display:none}
@@ -6369,7 +6184,7 @@ body.kb:not(.kbdown) #cpanel{padding-bottom:10px}
   border-radius:var(--r5);border:1px solid var(--card-edge);color:var(--text);
   background:var(--raised);box-shadow:var(--shadow-float);outline:none;overflow:hidden;
   transform-origin:calc(100% - 32px) calc(100% + var(--navh));
-  
+
   transition:max-height var(--m-kb) var(--e-ios)}/* Its height is held to what the keyboard leaves, so it eases with the keyboard too,
      not just the panel around it (owner, 28 Oct: compact, the box snapped). */
 .cp.full{position:fixed;left:8px;right:8px;width:auto;max-width:none;max-height:none;
@@ -6519,7 +6334,7 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
   /* Each at the weight of its own base rule (:where adds none), so a state that has its
      own look (a chosen day, an open card, a selected pill) still wins over the glass. */
-  :where(#app) :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,
+  :where(#app) :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.sg-list,.pid,
     .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero){
     -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
     backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
@@ -6530,11 +6345,11 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
     -webkit-backdrop-filter:blur(14px) saturate(var(--glass-sat));backdrop-filter:blur(14px) saturate(var(--glass-sat));
     box-shadow:inset 0 1px 0 var(--glass-hi)}
   .seg{background-image:none}
-  #app :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,
+  #app :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.sg-list,.pid,
     .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero)
     :is(.card,.list,.drow,.ttile,.htile,.pill,.seg,.btn.g,.hbtn,.iconbtn,input,select,textarea){
     -webkit-backdrop-filter:none;backdrop-filter:none}
-  .dock{box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow-float)}
+  .dock{box-shadow:var(--shadow-dock)}
 }
 /* ---- No live blur on the page itself (owner, 17 Nov: Safari's "A problem repeatedly
    occurred", the app restarting on Training and while swiping) ------------------------
@@ -6547,8 +6362,8 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
    the page (the dock, the coach's button, sheets, toasts) keep theirs. */
 :root{--card-fill:color-mix(in srgb,var(--card),var(--raised) 45%)}
 #app *,.stillcopy *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-:where(#app,.stillcopy) :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.pgstat,.pgmac,.sg-list,.pid,
-  .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero,.cweek2,.cask-in){background-color:var(--card-fill)}
+:where(#app,.stillcopy) :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.sg-list,.pid,
+  .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero){background-color:var(--card-fill)}
 :where(#app,.stillcopy) :is(.btn.g,.seg,.hbtn:not(.havatar),.iconbtn){background-color:color-mix(in srgb,var(--glass-btn),var(--raised) 40%)}
 /* In the light looks a secondary button on a card is white on white, its white rim lost:
    it read as plain text (seen 17 Nov, Progress's Apply). The accent's own edge shows it. */
@@ -6672,10 +6487,7 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 .nx small,
 .overline,
 .pcf-k,
-.pghero-k,
-.pgrow-k,
 .pgstat-k,
-.pid-stats span,
 .psimple-k,
 .rb-k,
 .rbtn.main,
@@ -6718,15 +6530,13 @@ th){text-transform:none;letter-spacing:normal}
 
 /* ---- A page's header (js/ui/phead.js): the person, the name large, line icons ---------- */
 .phead{display:flex;align-items:center;gap:var(--s3);margin:var(--s1) 0 var(--s4);min-height:48px}
-.phead-av{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--rpill);border:none;padding:0;overflow:hidden;background:var(--surface);color:var(--sub)}
-.phead-av img,.phead-av .avimg{width:100%;height:100%;object-fit:cover}
-.phead-av svg{width:22px;height:22px}
+
 .phead-t{flex:1;min-width:0;margin:0;font-family:var(--display);font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .phead-acts{flex:none;display:flex;gap:var(--s1)}
 .phead-ic{display:grid;place-items:center;width:44px;height:44px;border:none;border-radius:var(--rpill);background:none;color:var(--text)}
 .phead-ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.phead-sub{margin:calc(-1 * var(--s3)) 0 var(--s4);font-size:14px;color:var(--sub)}
+
 /* Training's greeting reads like the other pages' headers: the person first. */
 html[data-palette] .hgreet{justify-content:flex-start}
 html[data-palette] .hgreet .hacts{order:-1}
@@ -6776,11 +6586,11 @@ html[data-palette] :is(h1,h2,h3){letter-spacing:-.02em}
 html[data-palette] nav .dock svg{stroke-width:1.6}
 /* The phone's type is a little wider than Manrope at 10.5 px bold: the names keep their
    room on a small phone (the dock test measures 360 px). */
-html[data-palette] nav .dock :is(.dock-l,.dock-b.on .dock-l){font-weight:600;letter-spacing:-.01em}
+html[data-palette] nav .dock .dock-l{letter-spacing:-.01em}
 /* Blue and Red keep their photographs, so a list or the person's card that reads on the
    page keeps a card under it there; Black, on plain black, is a plain list. */
 html[data-palette]:not([data-palette="mono"]) #app .sg-list,html[data-palette]:not([data-palette="mono"]) .pid{background:color-mix(in srgb,var(--raised) 94%,transparent);border-radius:var(--r4);padding-inline:var(--s4)}
-html[data-palette]:not([data-palette="mono"]) :is(.srow-s,.pid-s,.pid-stats span){color:var(--sub)}
+html[data-palette]:not([data-palette="mono"]) :is(.srow-s){color:var(--sub)}
 html[data-palette]:not([data-palette="mono"]) .seg.uline .seg-b{color:var(--sub)}
 /* Profile and Settings as one list (the other app's settings): bold section titles, rows
    straight on the page with a line icon and no tile, a hairline between them; the person
@@ -6799,7 +6609,7 @@ html[data-palette] .srow-n{font-size:17px;font-weight:500}
 html[data-palette] .srow-s{font-size:14px;color:var(--dim)}
 html[data-palette] .pid{background:none;border:none;box-shadow:none}
 /* The orbit and the contour drawing around the picture stay (owner, 19 Dec: "it was cool, get it back"). */
-html[data-palette] .pid-stats{border-top:1px solid var(--hair)}
+
 /* Light mode, every theme (owner, 19 Dec, with the other app's light screens): a white
    page, flat pale grey cards and controls with no edge or shadow, the theme's colour on
    its actions. */
@@ -7975,19 +7785,18 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-ind{top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 6px) / var(--n));border-radius:var(--rpill);box-shadow:none}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-b{min-height:0;height:auto;align-self:stretch;border-radius:var(--rpill);font-size:15px;font-weight:600}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-b:not(.on){color:color-mix(in srgb,var(--sub) 78%,var(--text))}
-#app .pgtabs2.uline{margin:0;border:0}
-#app .pgtabs2.uline .seg-b{font-size:16px}
+
 #app .pgfilt{margin:var(--s3) 0 0}
 #app .pgfilt>.pghalf{flex:1;max-width:none}
 /* A section: its name, and what it covers. */
 .calm .pglbl{margin:calc(var(--s5) + var(--s4)) 0 var(--s3);align-items:baseline}
-.calm .pglbl h2,.calm .pgcal-h h2,.calm .tsec-h{font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.02em}
+.calm .pglbl h2,.calm .tsec-h{font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.02em}
 .calm .pgaside{white-space:nowrap}
-.calm .pgaside,.calm .pgwg-n{font-size:14px;font-weight:500;color:var(--sub)}
+.calm .pgaside{font-size:14px;font-weight:500;color:var(--sub)}
 .calm .pglink{min-height:var(--hit);font-size:15px}
 .calm .pgnote{margin:var(--s3) 0 0;font-size:14px;line-height:20px;color:var(--sub)}
 .calm .pgnone{font-size:15px;color:var(--sub);text-align:center}
-[dir=rtl] .calm :is(.pglbl h2,.pgcal-h h2,.tsec-h,.pgbig){letter-spacing:0}
+[dir=rtl] .calm :is(.pglbl h2,.tsec-h,.pgbig){letter-spacing:0}
 /* The large figure. */
 #app .calm[data-pswipe=ptab]{padding-top:var(--s4)}
 .calm>.pglbl:first-child{min-height:0;padding-top:0}
@@ -7999,31 +7808,23 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .pghero .pgbig span{font-size:17px;line-height:1;font-weight:500;letter-spacing:0;color:var(--sub)}
 .calm .pgchip{display:inline-block;margin-bottom:var(--s2);font-size:14px;font-weight:600}
 .calm .pgsub{margin:var(--s1) 0 0;font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
-#app .calm .pghero :is(.pgtrend-g,.pgwd){display:block;text-align:center;padding:0;font-size:15px}
+#app .calm .pghero :is(.pgtrend-g){display:block;text-align:center;padding:0;font-size:15px}
 #app .calm .pghero .pgtrend-g b{display:inline;font-size:inherit}
 .calm .pgsub b{color:var(--text)}
 .calm .pgchart{margin-top:var(--s5)}
 .calm .pgchart-l{stroke-width:3}
 .calm .pgaxis{font-size:13px;color:var(--sub)}
-.calm :is(.pglane,.pglegend){justify-content:center;font-size:13px}
-.calm .pgsay{margin:var(--s1) 0 0;font-size:15px;color:var(--sub)}
+.calm :is(.pglane){justify-content:center;font-size:13px}
+
 .calm .pgbig .pgcnt{font:inherit}
 /* Figures in a row, each over its words; as buttons they choose what is drawn under them. */
-.calm :is(.pgact-m,.pgstats3,.pgcal-f,.pgcomp){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:var(--s2);margin:0;padding:0;border:0;text-align:center}
-.calm .pgact-b{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;height:auto;min-height:64px;padding:0 0 var(--s3);border:0;border-radius:0;background:none;color:var(--text)}
-.calm :is(.pgact-b,.pgstats3>div,.pgcal-f>span)>b,.calm .pgcomp-v{display:block;margin:0;font-family:var(--display);font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+.calm :is(.pgstats3,.pgcomp){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:var(--s2);margin:0;padding:0;border:0;text-align:center}
+
+.calm :is(.pgstats3>div)>b,.calm .pgcomp-v{display:block;margin:0;font-family:var(--display);font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
 .calm .pgcomp-v b{font:inherit}
 .calm .pgcomp-e{text-align:center}
-.calm :is(.pgact-b>span,.pgstats3 small,.pgcal-f small,.pgcomp .pgstat-k){display:block;margin:0;font-size:14px;line-height:18px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--sub)}
-.calm .pgact-b>i{position:absolute;bottom:0;width:28px;height:4px;border-radius:var(--rpill);background:none}
-.calm .pgact-b.on>i{background:var(--accent)}
-.calm .pgact-b:not(.on)>b{color:var(--sub)}
-.calm .pgact-c{margin-top:var(--s4)}
-.calm .pgact-c rect{fill:var(--fs-line)}
-.calm .pgact-c rect.z{fill:var(--fs-well)}
-.calm .pgact-c rect.now{fill:var(--accent)}
-.calm .pgact-y{top:-18px;font-size:13px;color:var(--sub)}
-.calm .pgadh{margin-top:var(--s5)}
+.calm :is(.pgstats3 small,.pgcomp .pgstat-k){display:block;margin:0;font-size:14px;line-height:18px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--sub)}
+
 /* The body: ready, recovering, resting. */
 #app .calm .pgrc{padding:0;border:0;border-radius:0;background:none;text-align:center;overflow:visible}
 .calm .pgrc-h{display:block}
@@ -8044,30 +7845,13 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .pgrc-t b{font-size:17px;font-weight:600}
 .calm .pgrc-t small{font-size:14px;color:var(--sub)}
 /* The month. */
-.calm .pgcal{margin-top:calc(var(--s5) + var(--s4))}
-.calm .pgcal-h{display:grid;grid-template-columns:var(--hit) minmax(0,1fr) var(--hit);text-align:center}
-.calm .pgcal-h h2{margin:0;font-family:var(--display)}
-.calm .pgcal-nav{width:var(--hit);height:var(--hit);border:0;background:none}
-.calm .pgcal-g{margin-top:var(--s2)}
-.calm .pgcal-wd{font-size:13px;color:var(--sub)}
-.calm .pgcal-d{height:42px}
-.calm .pgcal-d b{width:38px;height:38px;font-size:16px}
-.calm .pgcal-d:is(.out,.ahead) b{color:var(--sub)}
-.calm .pgcal-k{width:22px;height:22px;border-color:transparent}
-.calm .pgcal-k.kept{background:var(--ok);border-color:var(--ok)}
-.calm .pgcal-k svg{stroke:var(--onOk)}
-.calm .pgcal-k.open{border-color:var(--fs-line)}
-.calm .pgcal-f{margin-top:var(--s4)}
-.calm .pgcal-f span{gap:0}
+
 /* Rows. */
-#app .calm :is(.pghl-r,.pgrow,.pgex,.pgm,.pgrecap,.pgch-r){border:0;border-radius:0;background:none;box-shadow:none}
-.calm .pghl{padding:0}
-.calm .pghl-r{min-height:64px;padding:var(--s2) 0}
+#app .calm :is(.pgrow,.pgex,.pgm,.pgch-r){border:0;border-radius:0;background:none;box-shadow:none}
+
 .calm .pgki{width:var(--hit);height:var(--hit);flex-basis:var(--hit);border:0;background:var(--fs-well);color:var(--strong)}
 .calm .pgki svg{width:22px;height:22px;stroke-width:1.8}
-.calm .pghl-k{font-size:17px;font-weight:600}
-.calm .pghl-d{font-size:14px}
-.calm .pghl-v{font-size:22px}
+
 #app .calm .pgrow{gap:14px;min-height:72px;margin:0;padding:var(--s2) 0}
 .calm .pgrow-f{flex:none;margin:0;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:var(--r3);background:var(--fs-well);color:var(--strong);overflow:hidden}
 .calm .pgrow-f .bmap.pgrow-b{width:48px;height:48px}
@@ -8084,11 +7868,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .pgm>span:first-child{font-size:16px}
 .calm .pgm b{font-size:17px}
 .calm .pgm-d{font-size:14px;color:var(--sub)}
-#app .calm .pgrecap{min-height:72px;margin:var(--s5) 0 0;padding:0}
-.calm .pgrecap-art{flex-basis:56px}
-#app .calm .pgrecap::before,#app .calm .pgrecap::after{display:none}
-.calm .pgrecap-t b{font-size:17px;font-weight:600}
-.calm .pgrecap-t span{font-size:14px}
+
 .calm .pgms{padding:0}
 .calm .pgms-s{width:66px;height:66px}
 .calm .pgms-s circle{fill:var(--bg)}
@@ -8099,24 +7879,11 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .pgch-t small,.calm .pgch-v{font-size:14px;color:var(--sub)}
 .calm .pgtrack{background:var(--fs-line)}
 /* Strength and Body. */
-.calm .pgshare-r{min-height:40px}
-.calm .pgshare-r>span{font-size:16px}
-.calm .pgshare-r .bar{background:var(--fs-line)}
-.calm .pgshare-r b{font-size:16px;font-weight:700;color:var(--text)}
-.calm .pgshare-r em,.calm .pgshare-h{font-size:14px;color:var(--sub)}
+
 .calm .pggoal{margin-top:var(--s5)}
 .calm .pggoal-h{font-size:15px}
 .calm .pggoal-e{font-size:14px;color:var(--sub);text-align:center}
-#app .calm .pgwg{padding:0;border:0;background:none;box-shadow:none}
-.calm .pgwg-g{gap:var(--s1) 0}
-.calm .pgwg-d{font-size:13px;color:var(--sub)}
-.calm .pgwg-c{justify-self:center;width:38px;aspect-ratio:auto;height:38px;border-radius:50%;background:none;font-size:16px;font-weight:600;color:var(--text)}
-.calm .pgwg-c.on{background:var(--accent);color:var(--onAccent)}
-.calm .pgwg-c.now{box-shadow:inset 0 0 0 2px var(--accentHi)}
-.calm .pgwg-c.fut{opacity:1;color:var(--sub)}
-.calm .pgwg-k{width:22px;height:22px;align-items:center;justify-self:center;border-radius:50%}
-.calm .pgwg-k.on{background:var(--ok);color:var(--onOk)}
-.calm .pgwg-s{justify-content:center;font-size:14px}
+
 #app .calm .pgmf{height:380px;padding:0;border:0;background:none;box-shadow:none}
 .calm .pgmf svg{top:0;bottom:0;height:100%}
 .calm .pgmf-l{font-size:14px;color:var(--sub)}
@@ -8129,31 +7896,11 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .pgnone2-i{width:56px;height:56px}
 /* Coach. */
 .cch{text-align:center}
-.cch .phead-sub{justify-content:center;margin:0 0 var(--s4)}
-.cch :is(.cask,.cweek2){margin-bottom:var(--s5)}
-#app .cch :is(.cweek2,.road){padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+
 .cch .cp-chip{border:0;background:var(--fs-well);font-size:15px;font-weight:500}
-.cch .cweek2-h{flex-direction:column;align-items:center;gap:0}
+
 .cch :is(.shk,.pcf-k){margin:0;font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--sub)}
-.cch .cweek2-w{font-size:17px}
-.cch .cweek2-w b{font-family:var(--display);font-size:44px;line-height:50px;font-weight:700;letter-spacing:-.025em}
-.cch .cweek2-days{margin:var(--s4) 0}
-.cch .cwd{gap:var(--s2)}
-.cch .cwd.cwd-now{background:none}
-.cch .cwd small{font-size:13px;color:var(--sub)}
-.cch .cwd.cwd-now small{color:var(--text)}
-.cch .cwd-t{width:34px;height:34px}
-.cch .cwd-t.cwd-plan{border-color:var(--fs-line)}
-.cch .cwd-now .cwd-t.cwd-plan{border:3px solid var(--accent)}
-.cch .cwd-t.cwd-rest{width:10px;height:3px;margin:15px 0;background:var(--fs-line)}
-.cch .cwd.cwd-fut{opacity:1}
-.cch .cweek2-s{justify-content:center;font-size:15px}
-#app .cch .road{margin:calc(var(--s5) + var(--s4)) 0 0}
-.cch .road-h{flex-direction:column;gap:var(--s2)}
-.cch .road-t{font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.025em}
-.cch .road-l li{font-size:15px}
-.cch .road .road-b{margin-inline:auto}
-.cch .road-m{font-size:calc(11px*var(--ar))}
+
 .cch .pcf-why summary{min-height:var(--hit);font-size:15px;color:var(--sub)}
 .cch .tsec{margin:calc(var(--s5) + var(--s4)) 0 var(--s2)}
 .cch .cfor{text-align:start}
@@ -8335,21 +8082,20 @@ html .sheet .sheetbox.sheetbox.exdb{background:var(--bg)}
 /* Panels (owner, 26 Dec: "I see all parts mixed together, I can't seem to understand the page
    easily"). Where a page holds many subjects, each has its own quiet surface, its name at the
    top left, one gap between them: what belongs together is seen before it is read. */
-#app :is(.calm,.pnls) :is(.pnl,.cweek2,.road,.cfor>li,.cmore .sg-list,.pcquiet){--fs-well:color-mix(in srgb,var(--border) 62%,var(--raised));--pbg:var(--raised);
+#app :is(.calm,.pnls) :is(.pnl,.cfor>li,.cmore .sg-list,.pcquiet){--fs-well:color-mix(in srgb,var(--border) 62%,var(--raised));--pbg:var(--raised);
   margin:0 0 var(--s4);padding:20px var(--s4);border:1px solid var(--border);border-radius:var(--r5);background:var(--raised);box-shadow:none}
 #app .calm[data-pswipe=ptab]{padding-top:var(--s2)}
 #app :is(.calm,.pnls) .pnl>.pglbl:first-child{margin:0 0 var(--s4);min-height:0;padding:0}
 #app :is(.calm,.pnls) .pnl>.pglbl:first-child h2{line-height:24px}
-#app :is(.calm,.pnls) .pnl :is(.pglbl h2,.pgcal-h h2,.tsec-h),.cch :is(.cweek2-h,.road-h) .shk{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
-.calm .pnl>:is(.pgcal,.pghero,.pgrecap){margin-top:0}
-#app .calm .pnl>.pgrecap{margin:0;min-height:56px}
+#app :is(.calm,.pnls) .pnl :is(.pglbl h2,.tsec-h){font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.calm .pnl>:is(.pghero){margin-top:0}
+
 #app .calm .pnl>.pgfilt{margin:0 0 var(--s4)}
 #app .calm .pnl>.pgfilt .pghalf{margin:0}
 .calm .pgms-s circle{fill:var(--pbg,var(--bg))}
 .calm .pglbl .pgchip{margin:0}
-.calm .pnl :is(.pglbl,.pglbl *,.pgcal-h h2){text-shadow:none}
-.calm .pghl-k{white-space:normal}
-.calm .pghl-f{width:48px}.calm .pghl-f .pghl-s{width:44px}
+.calm .pnl :is(.pglbl,.pglbl *){text-shadow:none}
+
 .calm .pnl .pgex{gap:var(--s3)}
 .calm .pnl .pgex .pgspark{flex-basis:44px;width:44px}
 .calm .pgcard{padding:0;border:0;background:none;box-shadow:none;margin:0}
@@ -8394,12 +8140,7 @@ html[data-palette] #app .prof .pnl .sg-list{margin:0;padding-inline:0}
 #app .cday .pnl .droutine{margin:0 0 var(--s2)}
 #app .cday .pnl .dadd-r{margin:var(--s2) 0 0}
 /* Coach's: the name at the start, the figure under it. */
-.cch .cweek2-h{align-items:stretch;text-align:start}
-.cch .cweek2-w{margin-top:var(--s2);text-align:center}
-.cch .cweek2-days{margin:var(--s4) 0 var(--s4)}
-#app .cch .road{margin:0 0 var(--s4)}
-.cch .road-h{flex-direction:row;justify-content:space-between}
-.cch .road-t{margin-top:var(--s3)}
+
 .cch .tsec{margin:var(--s5) var(--s1) var(--s3)}
 .cch .cfor>li+li{border-top:0}
 #app .cch .cfor>li+li{margin-top:0;padding-top:20px}
@@ -8407,6 +8148,68 @@ html[data-palette] #app .prof .pnl .sg-list{margin:0;padding-inline:0}
 .cch .pcmore{margin-top:0}
 #app .cch .cmore .sg-list{padding-block:var(--s2)}
 .calm .artempty{border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pf-ring{transform:rotate(-90deg);width:28px;height:28px}
+.pf-ring circle{fill:none;stroke-width:4.5}
+.pf-ring .p{stroke:var(--mac-p)}.pf-ring .c{stroke:var(--mac-c)}.pf-ring .f{stroke:var(--mac-f)}
+.pf-sw{width:22px;height:22px;border-radius:50%;background:var(--bg);border:1px solid var(--border);display:grid;place-items:center}
+.pf-sw i{width:12px;height:12px;border-radius:50%;background:var(--accent)}
+/* ---- The bell and the coach's part of a page (5.08; js/ui/views/home.js topBell, pcheck.js coachPart) */
+.hbell{overflow:visible;background:var(--raised);border:1px solid var(--border);color:var(--text)}
+.wkr2 .hbell{width:40px;height:40px}
+.hbell-n{position:absolute;top:-4px;inset-inline-end:-4px;min-width:19px;height:19px;padding:0 var(--s1);border-radius:var(--rpill);background:var(--danger);color:var(--bg);font-size:11.5px;line-height:19px;font-weight:700;text-align:center;box-shadow:0 0 0 2px var(--bg)}
+#app .cpart{margin:var(--s4) 0 0}
+#app .cpart.curg{margin:0 0 var(--s4)}
+/* ---- Profile (5.08): the person in the ring of their goal, what they have done, and a door to each page (js/ui/views/profile.js) */
+#app .pv{display:grid;justify-items:center;text-align:center;padding-bottom:var(--s5)}
+.pv-ring{position:relative;display:grid;place-items:center;width:var(--pv);height:var(--pv);margin:var(--s2) 0 var(--s3);padding:0;border:0;border-radius:50%;background:none;--pv:clamp(168px,25svh,212px)}
+.pv-ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke:var(--fs-well);stroke-width:12;stroke-linecap:round}
+.pv-ring>svg .v{stroke:var(--accent)}
+.pv-pic{display:grid;width:78%;height:78%;border-radius:50%;overflow:hidden}
+#app .pv-pic :is(.avimg,.avini){display:grid;place-items:center;width:100%;height:100%;font-size:64px;border-radius:50%}
+.pv-cam{position:absolute;inset-inline-end:12%;bottom:6%;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--raised);border:1px solid var(--border);color:var(--text)}
+.pv-cam .gl{width:18px;height:18px}
+.pv-name{min-height:var(--hit);padding:0 var(--s3);border:0;background:none;color:var(--text);font:inherit;font-size:24px;font-weight:700;letter-spacing:-.02em}
+[dir=rtl] .pv-name{letter-spacing:0}
+.pv-line{margin:0;padding:0 var(--s2) var(--s2);border:0;background:none;color:var(--sub);font:inherit;font-size:15px;line-height:1.45}
+.pv-line{text-wrap:balance}
+#app .pv-mus{margin:0 0 var(--s4)}
+[dir=rtl] .pv-door .fs-mac b{font-size:19px}
+.pv-line b{white-space:nowrap;color:var(--text);font-weight:650}
+.pv-figs{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:var(--s3)}
+.pv-figs button{min-width:0;min-height:var(--hit);padding:0;border:0;background:none;color:var(--text);font:inherit}
+.pv-figs b{display:block;font-size:24px;line-height:1.2;font-weight:700}
+.pv-figs span,.pv-door-b small{font-size:calc(13.5px*var(--ar));color:var(--sub)}
+.pv-doors{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:var(--s5)}
+.pv-doors.n2{grid-template-columns:repeat(2,minmax(0,132px));justify-content:center}
+.pv-door-b{display:grid;justify-items:center;gap:2px;min-width:0;padding:0;border:0;background:none;color:var(--text);font:inherit}
+.pv-door-c{display:grid;place-items:center;width:76px;height:76px;margin-bottom:var(--s1);border-radius:50%;background:var(--raised);border:1px solid var(--border);transition:transform var(--m-press) var(--e-standard)}
+:root:not(.tch) .pv-door-b:active .pv-door-c,.pv-door-b.tapd .pv-door-c{transform:scale(.94)}
+.pv-door-c .gl{width:28px;height:28px}
+.pv-door-b b{font-size:15px;font-weight:650}
+.pv-door-b small.ok,.pv-big.ok b{color:var(--ok)}
+/* its pages: the figure large at the top, then a panel to each subject (js/ui/views/progress.js) */
+.pv-big{display:flex;align-items:baseline;justify-content:center;gap:var(--s2);margin-top:var(--s2)}
+.pv-big b{font-size:clamp(52px,16vw,64px);line-height:1.05;font-weight:750;letter-spacing:-.03em}
+.pv-big span{font-size:18px;color:var(--sub)}
+.pv-sub{margin:var(--s1) 0 var(--s4);text-align:center;color:var(--sub);font-size:15px}
+.pv-sub b{color:var(--text)}
+#app .pv-door{margin-top:var(--s4)}
+.pv-bars{display:grid;gap:var(--s3);margin-top:var(--s4)}
+.pv-bar{display:grid;grid-template-columns:104px 1fr 44px;align-items:center;gap:var(--s3);font-size:14px}
+.pv-bar .bar{margin:0;background:var(--fs-well)}
+.pv-bar .bar i{height:6px;background:var(--accent)}
+.pv-bar.ok .bar i{background:var(--ok)}
+.pv-bar b{text-align:end;font-weight:650}
+.pv-more,.pv-row{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;padding:var(--s2) 0;border:0;border-top:1px solid var(--border);background:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;text-align:start}
+:is(.pv-more,.pv-row)>span:first-child{flex:1;min-width:0}
+:is(.pv-more,.pv-row) small{display:block;font-size:calc(13px*var(--ar));font-weight:400;color:var(--sub)}
+:is(.pv-row,.pv-months .pv-more):first-child{border-top:0}
+.pghero+.pv-more{margin-top:var(--s3)}
+.pv-w{display:grid;grid-template-columns:1fr auto var(--hit);align-items:center;gap:var(--s2);min-height:56px;border-bottom:1px solid var(--border)}
+.pv-w label{display:flex;align-items:baseline;gap:var(--s1);color:var(--sub)}
+.pv-w input{width:84px;min-height:var(--hit);padding:0 var(--s2);border:0;border-radius:var(--r2);background:var(--fs-well);color:var(--text);font:inherit;font-size:16px;font-weight:650;text-align:center}
+nav .dock .dock-ph{width:22px;height:22px;border-radius:50%;object-fit:cover}
+nav .dock .on .dock-ph{box-shadow:0 0 0 1.5px var(--raised),0 0 0 3px var(--dock-pill-ink)}
 </style>
 </head>
 <body>

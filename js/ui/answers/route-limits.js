@@ -46,7 +46,7 @@ function scopeAnswer(a,q,force){
   if(sc[0]==="medical"){
     p(a,t("That needs a doctor or a pharmacist, not me: I don't give medical advice."));
     p(a,t("I can show you what your training and food have looked like, to take with you."));
-    act(a,t("Open Progress"),{"data-tab":"progress"});
+    act(a,t("Open Profile"),{"data-prof":"1"});
     return src(a,rule&&rule.src);}
   if(sc[0]==="supplement"){
     p(a,t("Supplement advice needs a doctor or a registered dietitian, not me. I can show you your protein for the week against your target."));

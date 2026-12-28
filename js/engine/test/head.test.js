@@ -2,7 +2,7 @@
    it over a seeded profile. head.js reads the state, so the profile is put in S
    (state.js setS) the way the app's own boot leaves it: DEF, filled in by normalize. */
 import {decide, fuelLine, headFor, headFresh, headNow, headOn, headWhy, todayPlan, isLighter, pickLead, ruleLighter, planMapping, COACH, CHECKIN, MONTHLY, rank, ruleCalories, ruleDeficit,
-  ruleHousekeeping, ruleMissed, ruleRecovery, ruleSaidOnce} from "../head.js";
+  ruleHousekeeping, ruleMissed, ruleRecovery, ruleSaidOnce, coachAsks, urgent} from "../head.js";
 import {checkPlansAll} from "../plancheck.js";
 import {insights} from "../../coach/insights.js";
 import {checkin} from "../../coach/checkin.js";
@@ -164,12 +164,17 @@ function run(t){
   seeded();
   var tp=todayPlan();
   t.ok(tp.state==="train"||tp.state==="rest","today: a training day or a rest day in the seeded program ("+tp.state+")");
-  t.eq([tp.lead&&tp.lead.id,tp.line&&tp.line.kind,tp.line&&tp.line.id],["deload-due","lead","deload-due"],"today: the lighter week due leads, as the card's one line");
+  t.ok(tp.lead&&tp.lead.id==="deload-due"&&!(tp.line&&tp.line.sig),"today: the lighter week due leads, but is asked under the day and in the bell, not in the card (5.08)");
+  t.ok(coachAsks("train").some(function(x){return x.id==="deload-due";})&&!coachAsks("food").some(function(x){return x.id==="deload-due";}),"asks: a lighter week is Training's to ask, never Food's");
   t.eq(tp.house&&tp.house.id,"backup","today: the backup reminder is the housekeeping card, never the line");
   t.ok(!tp.other||tp.other.id!=="deload-due","today: what the line says is not a second card");
   S.deload={snooze:"2099-01-01"};saveDB();
   var tk=todayPlan();
-  t.eq([tk.lead&&tk.lead.id,tk.line&&tk.line.id],["kcal-down","kcal-down"],"today: the lighter week put off, the next lead (pri >= 60) takes the line, wherever it belongs");
+  t.ok(tk.lead&&tk.lead.id==="kcal-down"&&!(tk.line&&tk.line.sig),"today: a food finding is never said on Training's card");
+  t.ok(coachAsks("food").some(function(x){return x.id==="kcal-down";})&&!coachAsks("train").some(function(x){return x.id==="kcal-down";}),"asks: calories are under Add food, not on Training");
+  var all=coachAsks().map(function(x){return x.id;}),two=coachAsks("train").concat(coachAsks("food")).map(function(x){return x.id;});
+  t.eq(two.slice().sort(),all.slice().sort(),"asks: the bell has everything both pages have, and nothing is on two pages");
+  t.eq(["pain","weight-lost","ask-medicine","meals-not","birth-signs","protein","deload-due"].map(function(id){return urgent({id:id});}),[true,true,true,true,true,false,false],"health and safety stay at the top of their page; the rest does not");
   S.deload={until:addDays(6),last:today()};saveDB();
   var tl=todayPlan();
   t.ok(tl.light&&tl.light.until===addDays(6)&&(tl.state==="light"||tl.state==="rest"),"today: a lighter week running is the card's status (light), not a lead");

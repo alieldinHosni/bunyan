@@ -2,12 +2,13 @@
    There is no Home tab any more: Training is where the app opens. What Home had that
    belongs to the day lives on: the greeting, one reminder at most (now at the foot), the weigh-in
    and steps tiles here; calories and water on Food; the coach's advice in Coach. */
+import {featOn} from "../../engine/feat.js";
 import {t} from "../../i18n/dict.js";
 import {lastWeight} from "../../engine/formulas.js";
 import {weightChange} from "../../engine/stats.js";
 import {curProfile, dayRec, S} from "../../state.js";
 import {toDisp, wUnit} from "../../units.js";
-import {dfmt, esc, fmtN, today} from "../../util.js";
+import {dfmt, esc, fmtN, today, num} from "../../util.js";
 import {art} from "../art.js";
 import {glyph} from "../glyphs.js";
 import {avatar} from "../settings.js";
@@ -71,16 +72,23 @@ var HI={
   steps:'<path d="M8 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6 16h4v2a2 2 0 0 1-4 0zM16 7c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM14 20h4"/>',
   weight:'<path d="M5 20h14l-2-12H7zM9 8a3 3 0 0 1 6 0M12 12v3"/>'};
 /* The greeting and the date under a drawing for the time of day. At the top right, the
-   person, which opens Profile. Nothing else: the Today card comes next (WP-2). */
+   coach's bell. Nothing else: the Today card comes next (WP-2). */
 function trainTop(){
   var name=ownName();
   return '<div class="hgreet hgreet2">'+topSky()+'<div class="hgreet-t">'
    +'<h1 class="hdate">'+esc(dfmt(new Date(),{weekday:"long",day:"numeric",month:"short"}))+'</h1></div>'
-   +'<div class="hacts">'+topAvatar()+'</div></div>';}
+   +'<div class="hacts">'+topBell()+'</div></div>';}
 /* Training's top (3.63, owner 22 Dec: "used the space better", "I don't really care about
    the greeting"): the drawing for the time of day behind the row, and the person, which
    opens Profile. The week rail carries the date and the calendar (views/train.js). */
 function topSky(){var hr=new Date().getHours();return art(hr<12?"sunrise":hr<17?"sun":"moon",{cls:"hgreet-art top-sky"});}
+/* The coach's bell (5.08), where the person was (their picture is the dock's Profile now): how many things want an answer,
+   and the way to all the coach has said. Coach off: the person, as before. */
+function topBell(){
+  if(!featOn("coach"))return topAvatar();
+  var n=num(V.advice);
+  return '<button class="hbtn hbell" data-bell="1" aria-label="'+esc(t("Coach")+(n?", "+t(n===1?"1 thing to look at":"{n} things to look at").replace("{n}",n):""))+'">'+glyph("bell")
+   +(n?'<span class="hbell-n num" aria-hidden="true">'+(n>9?"9+":n)+'</span>':'')+'</button>';}
 function topAvatar(){var name=ownName();
   return '<button class="hbtn havatar" data-prof="1" aria-label="'+esc(t("Profile"))+'">'
    +(S.profile.photo||name?avatar(name,"",true):glyph("person"))+'</button>';}
@@ -101,4 +109,4 @@ function bodyTiles(){
       g.steps?(r.steps||0)/g.steps:null,g.steps>0&&(r.steps||0)>=g.steps)
    +'</div>';}
 
-export {weightTrend, bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop};
+export {weightTrend, bodyTiles, houseCard, setupCard, topBell, topSky, trainTop};

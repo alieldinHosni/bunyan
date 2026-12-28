@@ -89,12 +89,12 @@ const over=await B.page.evaluate(()=>[...document.querySelectorAll(".sheetbox [c
 eq(over,[],"nothing overflows in Arabic");
 if(SHOTS)await B.page.screenshot({path:SHOTS+"/board-ar.png"});
 
-/* Ali's Habits card says the place. */
-await A.page.evaluate(async()=>{const a=await import("/js/ui/actions.js");a.closeSheet();const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="habits";(await import("/js/ui/render.js")).render();});
+/* Ali's Awards page says the place. */
+await A.page.evaluate(async()=>{const a=await import("/js/ui/actions.js");a.closeSheet();const V=(await import("/js/ui/view.js")).V;V.pset=false;V.tab="profile";V.ptab="awards";(await import("/js/ui/render.js")).render();});
 await A.page.waitForTimeout(300);
 await A.page.evaluate(async()=>{await (await import("/js/engine/cloud.js")).loadBoard((await import("/js/ui/cloudsheets.js")).boardKey());(await import("/js/ui/render.js")).render();});
 await A.page.waitForTimeout(200);
-eq(/You are \d of 2 on Gym crew\./.test(await A.page.$eval(".cbcard",e=>e.innerText.replace(/\s+/g," "))),true,"Habits: his place on the group's board");
+eq(/You are \d of 2 on Gym crew\./.test(await A.page.$eval(".cbcard",e=>e.innerText.replace(/\s+/g," "))),true,"Awards: his place on the group's board");
 if(SHOTS){await A.page.evaluate(()=>window.scrollTo(0,0));await A.page.screenshot({path:SHOTS+"/habits-en.png"});}
 
 /* ---- the public board: by choice only --------------------------------------------- */

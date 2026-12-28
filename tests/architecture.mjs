@@ -69,9 +69,10 @@ const CORE_MAY = {
   "js/units.js": ["js/util.js", "js/state.js", "i18n"]};
 /* A view showing another view: the whole list. */
 const EMBEDS = {
-  "coach.js":   ["train.js", "food.js", "pcheck.js", "chat.js"],
-  "train.js":   ["session.js", "finish.js", "timport.js", "home.js"],
-  "food.js":    ["addfood.js", "progress.js", "home.js"],
+  "coach.js":   ["pcheck.js"],
+  "train.js":   ["session.js", "finish.js", "timport.js", "home.js", "progress.js", "pcheck.js"],
+  "food.js":    ["addfood.js", "home.js", "pcheck.js"],
+  "profile.js": ["progress.js"],
   "session.js": ["warmup.js"],
   "finish.js":  ["warmup.js"]};
 
@@ -194,6 +195,18 @@ if (reach.has("js/data/mannequin/collide.js")) bad.push("js/data/mannequin/colli
   if(why.length<7)bad.push("whyNoCut's reasons could not be read from js/data/goals.js");
   const says=(/var WHOCUT=\{[\s\S]*?\};/.exec(cond)||[""])[0],next=(/var HOLDNEXT=\{[\s\S]*?\};/.exec(rd("js/ui/answers/ans-training.js"))||[""])[0];
   for(const w of why)for(const [n,x] of [["WHOCUT",says],["HOLDNEXT",next]])if(!new RegExp("[{,\\s]"+w+":").test(x))bad.push(`no words in ${n} for the reason "${w}"`);}
+/* A name called where it is neither made nor brought in stops the page the moment that line runs, and nothing says so
+   until then (28 Dec 2026: three of them, two already published). Every function another module gives, called here,
+   must be imported or made here. Read without a parser: comments and strings out, "(?" is a pattern's, not a call's. */
+{const src=new Map(files.map(f=>[f,fs.readFileSync(path.join(ROOT,f),"utf8")])),given=new Set();
+  for(const s of src.values())for(const m of s.matchAll(/^export \{([^}]*)\}/gm))for(const x of m[1].split(","))given.add(x.trim().split(" as ").pop().trim());
+  for(const [f,s] of src){
+    const body=s.replace(/\/\*[\s\S]*?\*\//g," ").replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g,'""').replace(/(^|[^:"\\])\/\/.*$/gm,"$1"),seen=new Set();
+    if(/(?<![.\w$ ])t\((?!\?)/.test(body)&&!/import \{[^}]*\bt\b[^}]*\}|function t\(/.test(body))bad.push(`${f} calls t(), which it neither imports nor makes`);seen.add("t");
+    for(const [,n] of body.matchAll(/(?<![.\w$'"\u0600-\u06ff ])([A-Za-z_$][\w$]*)(?=\((?!\?))|(?<=\b(?:return|case|else|typeof|in|of) )([A-Za-z_$][\w$]*)(?=\((?!\?))/g)){
+      if(!n||!given.has(n)||seen.has(n))continue;seen.add(n);const e=n.replace(/\$/g,"\\$");
+      const made=new RegExp("(?:\\b(?:function|var|let|const|class)\\s+"+e+"\\b)|import[^;]*[{,\\s]"+e+"\\s*[},]|[(,;\\s{]"+e+"\\s*(?:=(?!=)|,[^;(){}]*\\)\\s*(?:=>|\\{)|\\)\\s*(?:=>|\\{))");
+      if(!made.test(body)&&!made.test(s))bad.push(`${f} calls ${n}(), which it neither imports nor makes`);}}}
 const edges = Object.values(graph).reduce((a, x) => a + x.length, 0);
 for (const b of bad) console.log("FAIL " + b);
 /* The launch list in index.html (tools/preload.mjs) names exactly the modules the first

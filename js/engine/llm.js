@@ -69,6 +69,8 @@ function ask(messages,onText){
         return next();});}
       return next();});}
 
+/* Out of memory, its files kept (Simple mode: js/ui/smartcoach.js sleep). */
+function free(){if(ENG&&ENG.unload){try{ENG.unload();}catch(e){}}ENG=null;ENGID="";if(WORKER){try{WORKER.terminate();}catch(e){}WORKER=null;}}
 /* Take the model off the phone: every file of both sizes, both builds. */
 function remove(){
   if(globalThis.__bunyanFakeLLM){globalThis.__bunyanFakeLLM.installed=false;ENG=null;ENGID="";return Promise.resolve();}
@@ -78,4 +80,4 @@ function remove(){
     var ids=[];Object.keys(MODELS).forEach(function(k){ids.push(MODELS[k].f16,MODELS[k].f32);});
     return Promise.all(ids.map(function(id){return Promise.resolve(L.deleteModelAllInfoInCache(id)).catch(function(){});}));});}
 
-export {ask, installed, load, modelId, MODELS, ready, remove, support};
+export {ask, free, installed, load, modelId, MODELS, ready, remove, support};

@@ -135,13 +135,13 @@ function aWeek(a){
   /* Last week's check-in: the changes it proposes, one tap each (js/engine/checkin.js). */
   var ck=checkinOpen();
   if(ck&&ck.changes.length){if(!w.last)p(a,t("From last week's check-in:"));ck.changes.forEach(function(x){var c=ckChange(x);p(a,c.text);act(a,c.btn,{"data-ckdo":x.kind});});return a;}
-  return act(a,t("Open Progress"),{"data-tab":"progress"});}
+  return act(a,t("Open Profile"),{"data-prof":"1"});}
 
 /* The month that ended (js/engine/monthly.js), said as the Coach page's card says it:
    the facts, then each change with its one tap. */
 function aMonth(a){
   var r=monthlyNow(lastMonth(today()));
-  if(!r){p(a,t("Not enough was logged last month to review it yet. A few workouts and weigh-ins, and the next one has something to read."));return act(a,t("Open Progress"),{"data-tab":"progress"});}
+  if(!r){p(a,t("Not enough was logged last month to review it yet. A few workouts and weigh-ins, and the next one has something to read."));return act(a,t("Open Profile"),{"data-prof":"1"});}
   l(a,moFacts(r));
   var did=S.moDid&&S.moDid.m===r.month?S.moDid.k||[]:[],ch=r.changes.filter(function(x){return did.indexOf(x.kind)<0;});
   if(!ch.length){p(a,t("A good month: nothing to change. Keep going as you are."));return a;}

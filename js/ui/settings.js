@@ -226,8 +226,7 @@ function useSheet(){var cur=useOf();
    +'<p class="sg-f">'+t("Turning a side off hides it. Nothing you logged is deleted, and you can turn it on again here.")+'</p>'
    /* How much it helps, beside what it is for (5.07): Simple mode (js/engine/feat.js), and what it can leave on. */
    +group(t("How much help"),
-      sw('data-toggle="simple"',t("Simple mode"),t("Logging only, no suggestions"),!!S.prefs.simple)
-     +(S.prefs.simple?sw('data-sfeat="coach"',t("Coach"),t("Its tab and the chat button"),featOn("coach"))+sw('data-sfeat="progress"',t("Progress"),t("Charts, records and trends"),featOn("progress")):''));}
+      sw('data-toggle="simple"',t("Simple mode"),t("No coach, no chat, nothing automatic"),!!S.prefs.simple));}
 function unitsSheet(){
   return '<h2>'+t("Units and week")+'</h2><section class="sg"><h3 class="sg-h">'+t("Weight")+'</h3>'+radios("setunit",S.prefs.unit==="lb"?"lb":"kg",[["kg",t("Kilograms (kg)")],["lb",t("Pounds (lb)")]])
    +'<p class="sg-f">'+t("Display only. Your history is never rewritten.")+'</p></section>'
@@ -251,7 +250,7 @@ function avatarSheet(){
   /* A photo just chosen: placed in its circle first, then saved (js/ui/avcrop.js). */
   if(cropping())return '<h2>'+t("Place your photo")+'</h2>'+cropHtml();
   var has=!!(S.profile&&S.profile.photo),nm=ownName(),tick='<span class="avopt-c" aria-hidden="true">'+glyph("check")+'</span>';
-  return '<h2>'+t("Profile picture")+'</h2><p class="tiny">'+t("Shown at the top of Training and on Profile. It stays on this phone.")+'</p>'
+  return '<h2>'+t("Profile picture")+'</h2><p class="tiny">'+t("Shown on Profile and in the bar at the bottom. It stays on this phone.")+'</p>'
    +'<div class="avprev">'+avatar(nm,"xl")+'</div>'
    +'<div class="avopts" role="group" aria-label="'+esc(t("Profile picture"))+'">'
    +'<label class="avopt'+(has?' on':'')+'"><input type="file" accept="image/*" id="av_file" class="pgfile" aria-label="'+esc(t(has?"Choose another photo":"Upload a photo"))+'">'

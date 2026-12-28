@@ -14,36 +14,30 @@
    "out of the way while reading" below). */
 import {t} from "../i18n/dict.js";
 import {homeTab, tabOn} from "../engine/feat.js";
+import {S} from "../state.js";
+import {esc} from "../util.js";
+import {tap} from "./view.js";
 
 /* Icons on one grid (22), one stroke, one cut: square ends and mitred corners, the
    structural style of the brand. Training is a dumbbell, plates and bar, which says
-   lifting where the old heartbeat line said cardio; Coach is a whistle, the coach's
-   own tool, where a speech bubble said only "chat". Food is the pie chart with a leaf
-   set into the open quarter; Progress three rising bars. Profile is not here: it
-   opens from the person at the top of each page. Inline rather than masks, so the stroke takes the colour of the circle
+   lifting where the old heartbeat line said cardio. Food is the pie chart with a leaf
+   set into the open quarter; Profile a person, or the photo they chose (owner, 28 Dec). Inline rather than masks, so the stroke takes the colour of the circle
    or the pill it sits in. */
 var ICON={
   home:'<path d="M13.75 19.25v-7.33a.92.92 0 0 0-.92-.92H9.17a.92.92 0 0 0-.92.92v7.33M2.75 9.17a1.83 1.83 0 0 1 .65-1.4l6.42-5.5a1.83 1.83 0 0 1 2.36 0l6.42 5.5a1.83 1.83 0 0 1 .65 1.4v8.25a1.83 1.83 0 0 1-1.83 1.83H4.58a1.83 1.83 0 0 1-1.83-1.83z"/>',
   train:'<path d="M7.25 11h7.5M4.25 6h3v10h-3zM14.75 6h3v10h-3zM1.75 8.5h2.5v5h-2.5zM17.75 8.5h2.5v5h-2.5z"/>',
   food:'<path d="M11 2.4a8.6 8.6 0 1 0 8.6 8.6H11z"/><path d="M13.4 8.6c0-3.6 2.4-6 6.2-6 0 3.7-2.5 6-6.2 6z"/><path d="M13.4 8.6l3.2-3.2"/>',
-  progress:'<path d="M3.5 19V13.5h4V19zM9 19V8.5h4V19zM14.5 19V3h4v16z"/>',
-  /* The planning tab (programs, the library, meals, targets): a brain seen from the
-     side (owner, 27 Oct; drawn for Bunyan): the cerebrum's dome with its main fissure and
-     folds, the cerebellum tucked under the back, the stem. Drawn on the 24 grid and
-     scaled to the dock's 22, round-capped where the others are cut square (a brain has
-     no corners; index.html, the dock). The coach itself is the floating button now
-     (js/ui/coachfab.js). */
-  coach:'<g transform="scale(.9167)"><path d="M6.2 15.2C4 14.4 2.8 12.2 3.2 9.8C3.6 6.6 6.4 4.1 10 3.6C13.8 3.1 17.6 4.4 19.6 7.2C21.2 9.4 21.2 12.4 19.8 14.2"/><path d="M6.2 15.2C8 15.9 10.6 16 12.6 15.4C13.6 15.1 14.4 15 15.2 15.1"/><path d="M15.2 15.1C15.2 17.3 16.9 18.9 18.8 18.5C20.5 18.1 21.2 16.2 20.2 14.6C19.6 13.8 18.6 13.6 17.6 13.9"/><path d="M13.1 15.6C13.4 17.4 13.8 19 14.4 20.6"/><path d="M6.4 12.6C8.6 11.4 11.4 11.2 13.8 12.4"/><path d="M12.6 3.5C11.8 5.2 13 6.6 12 8.6"/><path d="M6.2 6.6C7.6 7 8.2 8.2 7.6 9.6"/><path d="M16.4 5.2C15.8 6.6 16.8 7.8 18.4 8"/><path d="M15.2 10.2C16.6 10 17.8 10.8 18.4 12"/></g>'
+  profile:'<circle cx="11" cy="7" r="4"/><path d="M3.5 19.5c.5-4 3.3-6 7.500-6s7 2 7.500 6"/>',
 };
 /* id, what a screen reader announces, and the word beside the icon when its tab is on.
    The names are the sections', not the icons'; each label is the start of its
    accessible name, so what is read aloud matches what is seen. Short enough for the
    open pill on a small phone, in either language. */
 function items(){
-  /* Training or Food off (3.92), Coach and Progress off in Simple mode: js/engine/feat.js. */
+  /* Training or Food off (3.92), Coach off in Simple mode: js/engine/feat.js. */
   return [
-  ["train",t("Training"),t("Train")],["food",t("Food"),t("Food")],["coach",t("Coach"),t("Coach")],
-  ["progress",t("Progress"),t("Progress")]].filter(function(it){return tabOn(it[0]);});}
+  ["train",t("Training"),t("Train")],["food",t("Food"),t("Food")],
+  ["profile",t("Profile"),t("Profile")]].filter(function(it){return tabOn(it[0]);});}
 
 var built=null;   /* the label set the markup was written with */
 
@@ -54,8 +48,8 @@ function build(el){
   el.innerHTML='<div class="dock'+(list.length<4?' n'+list.length:'')+'">'
    +list.map(function(it){
      return '<button type="button" class="dock-b" data-tab="'+it[0]+'" aria-label="'+it[1]+'">'
-      +'<svg viewBox="0 0 22 22" width="24" height="24" aria-hidden="true" focusable="false">'
-      +ICON[it[0]]+'</svg><span class="dock-l" aria-hidden="true">'+it[2]+'</span></button>';}).join("")
+      +(it[0]==="profile"&&photo()?'<img class="dock-ph" src="'+esc(photo())+'" alt="" decoding="async">':'<svg viewBox="0 0 22 22" width="24" height="24" aria-hidden="true" focusable="false">'
+      +ICON[it[0]]+'</svg>')+'<span class="dock-l" aria-hidden="true">'+it[2]+'</span></button>';}).join("")
    +'<span class="dock-hl" aria-hidden="true"></span></div>';
   built=key(list);hlOn=null;
   if(ro){ro.disconnect();ro=null;}
@@ -113,7 +107,8 @@ function watchHl(el){
   ro=new ResizeObserver(function(){settleHl(el);});
   el.querySelectorAll(".dock,.dock-b").forEach(function(x){ro.observe(x);});
   window.addEventListener("resize",function(){settleHl(el);});}
-function key(list){return list.map(function(it){return it[1]+"/"+it[2];}).join("|");}
+function key(list){return list.map(function(it){return it[1]+"/"+it[2];}).join("|")+"|"+photo();}
+function photo(){return (S.profile&&S.profile.photo)||"";}
 
 /* ---- out of the way while reading ------------------------------------------------
    Scrolling down slides the dock away and scrolling up brings it back.
@@ -208,6 +203,7 @@ function onScroll(){
   if(!away&&acc>=AWAY)setAway(true,paceFor(speed()));
   else if(away&&acc<=-BACK)setAway(false,paceFor(speed()));}
 function initDockScroll(){
+  initDockHold();
   navEl=document.getElementById("nav");wbEl=document.getElementById("wbar");
   window.addEventListener("scroll",onScroll,{passive:true});
   /* Only re-measured: Safari fires resize as its toolbar collapses mid-scroll, and
@@ -232,13 +228,10 @@ function checkDock(screen){
 
 var under="train";   /* the last page of the dock's own */
 /* The whole of what changes when the tab does. */
-/* advice: how many things Coach AI has to say. A dot on Coach says there is
-   something; the number is in its accessible name. */
-function syncDock(el,tab,advice){
+function syncDock(el,tab){
   if(!el)return;
-  /* Profile opens from the person on every page, so the page it was opened from stays lit
-     under it (owner, 22 Dec: from Progress, the highlight went to Training). */
-  if(tab==="profile")tab=items().some(function(it){return it[0]===under;})?under:homeTab();else under=tab;
+  /* The coach's page opens from the bell on a page, which stays lit under it. */
+  if(tab==="coach")tab=items().some(function(it){return it[0]===under;})?under:homeTab();else under=tab;
   if(built!==key(items())||!el.firstChild)build(el);
   var btns=el.querySelectorAll(".dock-b");
   for(var i=0;i<btns.length;i++){
@@ -246,11 +239,6 @@ function syncDock(el,tab,advice){
     btns[i].classList.toggle("on",on);
     if(on){if(btns[i].getAttribute("aria-current")!=="page")btns[i].setAttribute("aria-current","page");if(hlOn!==id)moveHl(el,btns[i]);}
     else btns[i].removeAttribute("aria-current");
-    if(id==="coach"){
-      var dot=!!advice;
-      if(btns[i].classList.contains("advice")!==dot)btns[i].classList.toggle("advice",dot);
-      var lbl=t("Coach")+(dot?", "+t(advice===1?"1 thing to look at":"{n} things to look at").replace("{n}",advice):"");
-      if(btns[i].getAttribute("aria-label")!==lbl)btns[i].setAttribute("aria-label",lbl);}
   }
   settleHl(el);
 }
@@ -281,5 +269,56 @@ function dockBack(ms){
   var el=navOf();dragFrom=null;if(!el)return;
   var on=el.querySelector(".dock-b.on");if(!on){traveling=false;return;}
   moveHl(el,on,ms||320,true);}
+
+/* ---- held and slid ----------------------------------------------------------------
+   Owner, 28 Dec, of another app's dock: "if clicked and hold … be able to move left and
+   right". Held for HOLD ms, or slid at once, the soft shape lifts and follows the finger;
+   the tab under it lights and says so with a tick where the phone can; letting go opens it.
+   A short tap is a tap as before, and going off the dock and letting go changes nothing. The
+   page under it stays still until then. With reduced motion the shape steps, not slides. */
+var HOLD=180,SLIP=8,OFF=70,g=null;
+function centre(b){return b.offsetLeft+b.offsetWidth/2;}
+function grab(){
+  if(!g||g.on)return;g.on=true;clearTimeout(g.t);
+  cancelAnimationFrame(hlAnim);traveling=true;g.dock.classList.add("dkslide");follow(g.x);}
+function follow(x){
+  g.x=x;if(!g.on)return;
+  var bs=[].slice.call(g.dock.querySelectorAll(".dock-b")),hl=g.dock.querySelector(".dock-hl"),r=g.dock.getBoundingClientRect(),px=x-r.left,
+    lo=centre(bs[0]),hi=centre(bs[bs.length-1]),c=Math.max(lo,Math.min(hi,px)),near=bs[0],w;
+  bs.forEach(function(b){if(Math.abs(centre(b)-c)<Math.abs(centre(near)-c))near=b;});
+  if(near!==g.near){if(g.near)tap("light");g.near=near;bs.forEach(function(b){b.classList.toggle("near",b===near);});}
+  if(!hl)return;w=near.offsetWidth;if(reducedMotion())c=centre(near);
+  /* It comes to the finger over a few frames, never in a jump. */
+  var from=hlNow(hl)||rectOf(near),t0=performance.now(),to={x:c-w/2,w:w};
+  cancelAnimationFrame(hlAnim);
+  (function step(now){var k=reducedMotion()?1:Math.min(1,(now-t0)/90),e=1-Math.pow(1-k,2);
+    place(hl,{x:from.x+(to.x-from.x)*e,w:from.w+(to.w-from.w)*e});if(k<1)hlAnim=requestAnimationFrame(step);})(t0);}
+function letGo(open){
+  if(!g)return;var o=g;g=null;clearTimeout(o.t);
+  if(!o.on)return;
+  cancelAnimationFrame(hlAnim);traveling=false;o.dock.classList.remove("dkslide");
+  o.dock.querySelectorAll(".near").forEach(function(b){b.classList.remove("near");});
+  /* The click the browser sends after this belongs to the slide, not to a button. */
+  var eat=function(ev){if(!ev.isTrusted)return;ev.preventDefault();ev.stopPropagation();};
+  document.addEventListener("click",eat,true);setTimeout(function(){document.removeEventListener("click",eat,true);},60);
+  /* A slow tap that never moved is still a tap: on the open tab it goes back to the top of its page. */
+  if(open&&o.near&&(!o.moved||!o.near.classList.contains("on"))){var on=o.near.classList.contains("on");o.near.click();if(!on)return;}
+  dockBack(220);}
+function initDockHold(){
+  var nav=document.getElementById("nav");if(!nav)return;
+  nav.addEventListener("pointerdown",function(ev){
+    var b=ev.target.closest&&ev.target.closest(".dock-b");if(!b||ev.button||g||nav.classList.contains("dhid"))return;
+    g={id:ev.pointerId,dock:b.parentElement,x0:ev.clientX,y0:ev.clientY,x:ev.clientX,on:false,moved:false,near:null,t:setTimeout(grab,HOLD)};
+    try{b.setPointerCapture(ev.pointerId);}catch(e){}});
+  nav.addEventListener("pointermove",function(ev){
+    if(!g||ev.pointerId!==g.id)return;
+    if(Math.abs(ev.clientX-g.x0)>SLIP)g.moved=true;
+    if(!g.on){if(Math.abs(ev.clientX-g.x0)>SLIP&&Math.abs(ev.clientX-g.x0)>Math.abs(ev.clientY-g.y0))grab();
+      else if(Math.abs(ev.clientY-g.y0)>SLIP*2){letGo(false);return;}}
+    if(g)follow(ev.clientX);});
+  nav.addEventListener("pointerup",function(ev){if(!g||ev.pointerId!==g.id)return;
+    var r=g.dock.getBoundingClientRect();letGo(ev.clientY>r.top-OFF);});
+  nav.addEventListener("pointercancel",function(ev){if(g&&ev.pointerId===g.id)letGo(false);});
+  nav.addEventListener("contextmenu",function(ev){if(ev.target.closest(".dock"))ev.preventDefault();});}
 
 export {checkDock, dockBack, dockFollow, dockLand, initDockScroll, syncDock};

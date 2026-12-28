@@ -3,7 +3,8 @@
    run or a match, weigh in. Everything that is planning (the program's days, other
    programs, templates, imports, the library) is drawn here too but shown in Coach →
    Training (js/ui/views/coach.js), which calls the pieces exported at the foot. */
-import {usesFood} from "../../engine/feat.js";
+import {FEATHER, coachPart, urgentPart} from "./pcheck.js";
+import {usesFood, featOn} from "../../engine/feat.js";
 import {cardioPlanCard} from "../cardioplan.js";
 import {figs, sessFacts, sessRow, sessStrip} from "../daylog.js";
 import {exBar, kindRail, muscleRail, muscleRoleRail} from "../exfilters.js";
@@ -13,21 +14,20 @@ import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
 import {simple} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
-import {HEART, warmSteps, alsoKnown, empty, EQUIP, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, MUSCLES, secondaryOf, thumb} from "../../data/exercises.js";
-import {bodySvg, bodyView, onMap} from "../../data/bodymap.js";
+import {HEART, warmSteps, alsoKnown, empty, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, thumb} from "../../data/exercises.js";
+import {bodyView} from "../../data/bodymap.js";
 import {GOALS} from "../../data/goals.js";
 import {exName, exSaid, planName} from "../../i18n/exnames.js";
 import {groupLabel, vLogger} from "./session.js";
 import {vFinish} from "./finish.js";
-import {CUR, programSince, allSplits, dayOf, dayRec, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
+import {CUR, programSince, allSplits, dayOf, editSplit, ownerOf, S, sessionById, split} from "../../state.js";
 import {conformProgram, familiar, SPLIT_LEVEL, splitCandidates} from "../../engine/plan.js";
 import {rulesFor} from "../../engine/conditions.js";
 import {gaps} from "../../engine/coverage.js";
 import {canSkipStab} from "../../engine/phase.js";
-import {headOn, fuelLine, todayPlan} from "../../engine/head.js";
-import {words} from "../coachwords.js";
+import {headOn, todayPlan, coachAsks} from "../../engine/head.js";
 import {asStarted, blockDay, blockNow, dayMins, offPlanLight, phaseNow, shiftNow} from "../../engine/blocks.js";
-import {addDays, isoWeekday, nextPinned, pinnedOn, suggestWd, wdName, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
+import {isoWeekday, pinnedOn, suggestWd, wdName, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
 import {dfmt, esc, fmtN, pretty, shortd, today} from "../../util.js";
 import {found, nameFit} from "../../engine/exmatch.js";
 import {actIcon, actInfo, intensityOf, isActivity, outdoorOf} from "../../data/activities.js";
@@ -44,7 +44,8 @@ import {tooSoon} from "../../engine/recovery.js";
 import {owed, addsOn} from "../../engine/missed.js";
 import {monthGrid} from "../datebar.js";
 import {paceOf, routePath, speedOf} from "../../engine/run.js";
-import {bodyTiles, houseCard, setupCard, topAvatar, topSky, trainTop} from "./home.js";
+import {bodyTiles, houseCard, setupCard, topBell, topSky, trainTop} from "./home.js";
+import {musclesCard} from "./progress.js";
 
 /* ============================================================ TRAIN */
 
@@ -120,35 +121,6 @@ function recoCard(s,iso,ahead){
 function aheadNote(a,iso){
   return '<div class="reco" data-k="ahead'+iso+'"><div class="reco-h">'+glyph("whistle")+'<b>'+esc(t("Coach · tomorrow"))+'</b></div>'
    +'<p>'+esc(t("Your rotation follows on from {a}: tomorrow is {b}.").replace("{a}",planName(a.from)).replace("{b}",planName(a.to)))+'</p></div>';}
-/* A day missed this week (js/engine/missed.js): moved to a free day, its key lifts carried
-   into the days left, or let go, said plainly. Shown on today only, once, until dealt with,
-   and while the head (js/engine/head.js) keeps it. */
-function missedCard(iso,m){
-  var r=m&&m.src;if(!r)return "";
-  var ar=S.prefs&&S.prefs.lang==="ar",tm1=addDaysISO(iso,1),name=function(d){return dfmt(new Date(d+"T00:00:00"),{weekday:"long"});};
-  /* Today and tomorrow by those words; another day by its name. */
-  var wd=function(d){return d===iso?t("today"):d===tm1?t("tomorrow"):name(d);};
-  var when=function(d){return d===iso?t("today"):d===tm1?t("tomorrow"):t("on {d}").replace("{d}",name(d));};
-  var head=t("You missed {a} on {d}.").replace("{a}",planName(r.missed.name)).replace("{d}",name(r.missed.date)),body="",acts="";
-  if(r.kind==="move"){
-    body=t(r.to===iso?"Today is free, with a rest day either side for those muscles: train it today.":"{d} is free, with a rest day either side for those muscles: train it then.").replace("{d}",wd(r.to));
-    acts='<button class="btn" data-missdo="move">'+esc(t("Move it to {d}").replace("{d}",wd(r.to)))+'</button>';}
-  else if(r.kind==="fold"){
-    var L=r.adds.map(function(a){return t("{x}, {n} sets, {w}").replace("{x}",exName(a.name)).replace("{n}",a.sets).replace("{w}",when(a.date));});
-    body=t("No free day keeps a rest day either side, so its key lifts go into the days left:")+" "+L.join(ar?"؛ ":"; ")+".";
-    if(r.left.length)body+=" "+t("{m} can't fit without breaking a rest day.").replace("{m}",r.left.map(function(m){return tm(m).trim();}).join(ar?"، ":", "));
-    acts='<button class="btn" data-missdo="fold">'+esc(t(r.adds.length===1?"Add it":"Add them"))+'</button>';}
-  else if(r.kind==="covered")body=t("The days left train the same muscles, so nothing needs carrying.");
-  else body=r.adjust?t("Nothing fits this week without breaking a rest day or making a session too long. You can still make it up, or skip it.")
-    :t("Nothing fits this week without breaking a rest day or making a session too long. Let it go: the plan carries on.");
-  /* Make it up anyway, the cost said (owner, 9 Nov): the main choice when nothing fits. */
-  if(r.adjust)acts+='<button class="btn'+(acts?' g':'')+'" data-missadj="open">'+esc(t("Adjust the week"))+'</button>';
-  /* Trained, just not logged (owner, 5 Nov: "I trained it but forgot to log it"): the
-     workout screen for that day, saved under its date. */
-  acts+='<button class="btn g" data-pastday="'+esc(r.missed.date)+'|'+esc(r.missed.dayId)+'">'+esc(t("I trained it: log it"))+'</button>';
-  acts+='<button class="btn g" data-missok="1">'+esc(t("Skip"))+'</button>';
-  return '<div class="reco" data-k="miss'+r.missed.date+'"><div class="reco-h">'+glyph("whistle")+'<b>'+esc(t("Coach"))+'</b></div>'
-   +'<p>'+esc(head+" "+body).replace(/&#?\w+;|\d+/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';})+'</p><div class="reco-a">'+acts+'</div></div>';}
 /* ---- the Today card (docs/NEXT-PHASE.md WP-2) ------------------------------------
    The top of Training answers "what do I do now?" in one card, from the head and the
    day's plan (js/engine/head.js todayPlan): the session, its exercises and minutes and
@@ -201,22 +173,10 @@ function leadLine(c,iso){
     '<button class="btn sm" data-setup="1">'+esc(t("Start the assessment"))+'</button>',
     '<button class="tdc-later" data-setuplater="1">'+esc(t("Not now"))+'</button>');
   var s=c.sig;
-  if(s.id==="deload-due"){var due=s.src||{};
-    return compact(s.id,'<b>'+esc(t("Time for a lighter week"))+'</b> '+esc(t(due.why==="plateau"?"Several of your lifts have stalled for three sessions in a row."
-      :"Your sets have been close to failure for two weeks running.")),
-      '<button class="btn sm" data-deload="start">'+esc(t("Start a lighter week"))+'</button>',
-      '<button class="tdc-later" data-deload="later">'+esc(t("Not now"))+'</button>');}
-  if(s.source==="missed")return flat(missedCard(iso,s));
   if(s.source==="plancheck"){var f=s.src;
     return compact(s.id,'<b>'+nums(f.title)+'</b>','<button class="btn sm" data-pcfix="'+esc(f.id)+'">'+nums(f.fix.label)+'</button>',
       '<button class="tdc-later" data-pckeep="'+esc(f.id)+'">'+esc(t(f.later?"Not now":"Keep it as it is"))+'</button>');}
-  if(s.source==="coach"){var w=words(s.src);if(!w)return "";
-    return compact(s.id,'<b>'+nums(w[0])+'</b>','<button class="btn sm" data-cofix="'+esc(s.src.id)+'">'+nums(w[2])+'</button>',
-      w[3]!=="ok"?'<button class="tdc-later" data-cokeep="'+esc(s.src.id)+'">'+esc(t("Not now"))+'</button>':'');}
-  /* The rest are drawn on Coach in full (the stress card): the line names it and goes there. */
-  var title=s.source==="stress"?t(s.id==="stress-follow"?"How are you now?":"Kept light on purpose"):s.title;
-  if(!title)return "";
-  return compact(s.id,'<b>'+nums(title)+'</b>','<button class="btn sm" data-tab="coach">'+esc(t("Open in Coach"))+'</button>');}
+  return "";}
 /* The one other prompt the page may draw, below the day: the next thing the head or the
    day's plan has, in its own card. */
 function prompt(h){return h?h.replace(/^<(\w+)/,'<$1 data-prompt="1"'):"";}
@@ -224,8 +184,6 @@ function otherCard(c,iso){
   if(!c)return "";
   if(c.kind==="swap")return prompt(recoCard(c.swap,c.date,c.ahead));
   if(c.kind==="note")return prompt(aheadNote(c,iso));
-  if(c.sig.id==="deload-due")return prompt(deloadCard(c.sig.src));
-  if(c.sig.source==="missed")return prompt(missedCard(iso,c.sig));
   return "";}
 /* The workout the plan had on a day only a sport was logged for (engine/missed.js owed):
    said, with the way to log it, or the sport would hide that it was missed (3.78). */
@@ -271,7 +229,7 @@ function todayCard(sp,tp){
     rest=tp.state==="past";badge=rest?MOON:DUMBBELL;
     label=rest?t("No session"):t("Nothing planned");
     name=rest?t("Rest or unlogged"):t(planName(sp?sp.name:""));
-    meta=esc(rest?t("Nothing was logged on this day."):t("Your program has no training days yet. Plan them in Coach."));
+    meta=esc(rest?t("Nothing was logged on this day."):t("Your program has no training days yet."));
     if(!rest)cta='<button class="btn" data-csec="train">'+esc(t("Plan your training"))+'</button>';
     /* Trained without the app: log it now, under this day (owner, 4 Nov). */
     else cta='<button class="btn g" data-logpast="'+iso+'"><span aria-hidden="true">+</span> '+esc(t("Log what you did"))+'</button>';}
@@ -283,12 +241,13 @@ function todayCard(sp,tp){
     meta=tp.next?esc(t("Next"))+' <b>'+esc(planName(tp.next.name))+'</b> · '+esc(whenNext(tp.next.date,iso)):"";
     /* The cardio planned here was already given by something else (engine/cardio.js coveredOn). */
     if(p&&p.covered)meta=esc(t("Cardio covered: {x}, {n} min this week").replace("{x}",p.covered.by.map(function(x){return exName(x);}).join(S.prefs.lang==="ar"?"، ":", ")).replace("{n}",p.covered.done))+(meta?'<br>'+meta:'');
-    /* A rest day is advice, not a lock: someone who feels good can train anyway. Not while
-       the line offers a missed day for today: two different workouts offered at once. */
-    var missing=now&&tp.line&&tp.line.kind==="sig"&&tp.line.sig.source==="missed";
-    if(now&&p.next&&!missing)cta=hb('<button class="btn g" data-startday="'+p.next.id+'" aria-label="'+esc(t("Train anyway")+" · "+planName(p.next.name))+'">'+esc(t("Train today"))+'</button>');
+    /* A rest day is advice, not a lock: someone who feels good can train anyway. When a workout was missed and fits
+       today, that is the one offered, by its name; the coach's part below says why (5.08). */
+    var ms=now&&featOn("coach")&&coachAsks("train").filter(function(s){return s.source==="missed"&&s.src&&s.src.kind==="move"&&s.src.to===iso;})[0],mn=ms&&planName(ms.src.missed.name);
+    if(ms)cta=hb('<button class="btn g" data-missdo="move" aria-label="'+esc(t("Train today")+" · "+mn)+'">'+esc(t("{w} today").replace("{w}",mn))+'</button>');
+    else if(now&&p.next)cta=hb('<button class="btn g" data-startday="'+p.next.id+'" aria-label="'+esc(t("Train anyway")+" · "+planName(p.next.name))+'">'+esc(t("Train today"))+'</button>');
     /* Another session is offered only where Train anyway is not (it would be the same thing). */
-    else if(now&&!missing)more=ANOTHER();}
+    else if(now)more=ANOTHER();}
   else{
     live=now;name=planName(p.name);
     label=now?(p.again?t("Session {n} today").replace("{n}",p.again):t("Today")):t("Planned");
@@ -314,13 +273,13 @@ function todayCard(sp,tp){
       +'<button class="pday-c" data-day="'+esc(p.day.id)+'" aria-label="'+esc(t(now?"Preview workout":"Preview the day")+": "+name)+'">'+picSpan(frontPic(own,p.day),function(){return frontPic(own,p.day,true);},"",true)+'</button>'
       +'<div class="pday-b"><span class="pday-k">'+k.join(" · ")+'</span><h2 class="pday-n thero2-n">'+esc(name)+'</h2><p class="thero2-m">'+meta+'</p>'
       +cta+((preview||swap)?'<div class="training-tools">'+preview+swap+'</div>':'')
-      +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso)):'')+'</div></div>';
+      +(now&&!simple()?statusLines(tp)+leadLine(tp.line,iso):'')+'</div></div>';
   }
   /* A rest day wears the same card as a day to train (owner, 26 Dec): its photo, its name, what is next. */
   if(rest)return '<div class="tdc pday prest" data-k="today" data-state="'+tp.state+'"><span class="pcv"><img class="ph" src="'+dayPicSrc(restPic(iso))+'" alt="" width="720" height="480" fetchpriority="high" decoding="async"></span>'
     +'<div class="pday-b">'+(label?'<span class="pday-k">'+esc(label)+'</span>':'')+'<h2 class="pday-n thero2-n">'+esc(name)+'</h2><p class="thero2-m">'+meta+'</p>'
     +cta+((swap||more)?'<div class="training-tools">'+swap+more+'</div>':'')
-    +(now&&!simple()?statusLines(tp)+(foodSig(tp.line)?'':leadLine(tp.line,iso))+foodNote(tp):'')+'</div></div>';
+    +(now&&!simple()?statusLines(tp)+leadLine(tp.line,iso):'')+'</div></div>';
   return '<div class="thero2 tdc'+(live?' live':'')+(tp.state==="done"?' done':'')+'" data-k="today" data-state="'+tp.state+'">'
    +'<img class="thero2-art" src="intro.jpg" alt="" aria-hidden="true" width="902" height="897" decoding="async">'
    /* On a day to train, the body it trains stands where the dumbbell was. */
@@ -332,39 +291,7 @@ function todayCard(sp,tp){
    +'<div class="thero2-m">'+meta+'</div>'+ex+'</div></div>'+body
    +(now&&!simple()?statusLines(tp):'')
    +(tp.state==="done"?nextLine(tp.next,iso):'')
-   +cta+more+(now&&!simple()?(foodSig(tp.line)?'':leadLine(tp.line,iso))+foodNote(tp):'')+'</div>';}
-/* Food on Training is one line that opens Food (owner, 21 Dec: "a simple notification that
-   directs me to food, then disappears from the training page"): the head's food finding
-   (the calories, with its fix, are on Food's ring), else what is behind or a timed note.
-   Opened once, it is not shown again that day (S.prefs.foodSeen, handlers/train.js). */
-function foodSig(c){return c&&c.kind!=="setup"&&c.sig&&c.sig.source==="plancheck"&&c.sig.src&&c.sig.src.area==="food"?c.sig:null;}
-function foodNote(tp){
-  var seen=S.prefs.foodSeen&&S.prefs.foodSeen.d===today()?S.prefs.foodSeen.k||[]:[];
-  /* What is for now (a timed note, what is behind) first; the calorie finding, which Food's
-     ring says too, when there is nothing for now. */
-  var fr=fuelRow(tp,seen);if(fr)return fr;
-  var sig=foodSig(tp.line);
-  if(sig&&seen.indexOf("pc:"+sig.id)<0)
-    return '<div class="tdc-fuelw" data-k="fuel:pc"><button class="tdc-fuel" data-foodnote="pc:'+esc(sig.id)+'"><span class="tdc-fuel-i" aria-hidden="true">'+glyph("bowl")+'</span>'
-     +'<span class="tdc-fuel-t">'+nums(sig.title||sig.src.title)+'</span><span class="ico ico-chev" aria-hidden="true"></span></button></div>';
-  return "";}
-/* The day's food, in one line at the foot of the card (WP-5): the head's sentence for it
-   (todayPlan().food.line), the one Food leads with; a tap opens Food. Not while a workout
-   is open, nor on a day with nothing planned. */
-var FUELGL={before:"clock",after:"clock",rest:"moon",behind:"bowl"};
-function fuelRow(tp,seen){
-  /* The rest note stays on Food: the card already says "Rest day" (review of #158). */
-  var f=tp.food,n=f&&(f.notes||[]).filter(function(x){return x.kind!=="rest";})[0];
-  if(!n||!/^(train|light|done|rest)$/.test(tp.state))return "";
-  if((seen||[]).indexOf("fuel:"+n.kind)>=0)return "";
-  var pill=n.kind==="behind"?'<span class="tdc-fuel-p">'+nums(t("+{n} "+n.unit+" to go").replace("{n}",fmtN(n.left)).replace(/^\+/,""))+'</span>':'';
-  /* What is behind is named in a word, the figure beside it (owner, 21 Dec: no sentence). */
-  var FUELW={p:"Protein",c:"Carbs",f:"Fat",w:"Water"};
-  /* The line opens Food; its × (a button of its own, beside it) hides the timed note for
-     today (owner, 24 Nov). Not for what is behind: that is today's food, not a note. */
-  var x=n.kind==="behind"?'':'<button class="tdc-fuel-x" data-fuelhide="1" aria-label="'+esc(t("Hide for today"))+'"><span aria-hidden="true">\u00d7</span></button>';
-  return '<div class="tdc-fuelw" data-k="fuel:'+n.kind+'"><button class="tdc-fuel" data-foodnote="fuel:'+n.kind+'"><span class="tdc-fuel-i" aria-hidden="true">'+glyph(FUELGL[n.kind]||"bowl")+'</span>'
-   +'<span class="tdc-fuel-t">'+(n.kind==="behind"&&FUELW[n.focus]?esc(t(FUELW[n.focus])):nums(fuelLine(n)))+'</span>'+pill+'<span class="ico ico-chev" aria-hidden="true"></span></button>'+x+'</div>';}
+   +cta+more+(now&&!simple()?leadLine(tp.line,iso):'')+'</div>';}
 function vTrain(){
   /* "hub": a workout left for later, seen from its Resume card. */
   if(S.active&&V.train!=="hub")return vLogger();
@@ -427,15 +354,18 @@ function vTrainHome(){
      top of the page, one row with the person and the date, no greeting (owner, 22 Dec). */
   if(!S.active)h+=weekRail(sp,sel);else h+=trainTop();
   h+=todayCard(sp,tp);
+  /* A second health warning is not left for the bell: the card says one, the others follow it. */
+  var said=tp.line&&tp.line.sig?[tp.line.sig.id]:[];if(sel===today())h+=urgentPart("train",said);
   if(!S.active)h+=programCard();
   var extra=!S.active&&tp.state!=="done"&&tp.state!=="rest";
   h+='<div data-k="training-actions" class="training-actions'+(extra?'':' three')+'">'+bodyTiles()
     +shortcut('data-actsheet="1"',ACTIVITY,t("Cardio"),t("Log cardio or a sport"))
     +(extra?shortcut('data-another="1"','<svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg>',t("Add session"),t("Add another session today")):'')+'</div>';
-  if((tp.state==="train"||tp.state==="light")&&sel===today()&&!simple()&&usesFood())h+=foodNote(tp);
   /* Simple mode: no prompts, no reminders, nothing the app brings up on its own. */
   var plain=simple();
   if(!plain)h+=otherCard(tp.other,sel);
+  /* What the coach asks about training (js/ui/views/pcheck.js coachPart), below the day as Food's is below Add food. */
+  if(sel===today()&&!S.active)h+=coachPart("train",said);
   /* The last outdoor session of the fortnight (a run, a walk, a ride, a hike), as the
      reference's run card: its route, how far, how fast. Opens that day. */
   if(!plain)h+=lastRunCard();
@@ -587,7 +517,7 @@ function weekRail(sp,sel){
   /* This week, today chosen: the date is the title; another week says which, with its dates. */
   var dateT=!open&&off===0,ttl=open?t("Training calendar"):dateT?dfmt(new Date(sel+"T00:00:00"),{weekday:"long",day:"numeric",month:"short"}):title;
   return '<section class="wkr wkr2'+(open?' open':'')+(peek?' peek':'')+'" data-k="wkr">'+topSky()
-   +'<div class="wkr-h"><span class="hacts">'+topAvatar()+'</span><div class="wkr-ti'+dir+'" data-k="wkt'+(open?'cal':ws)+'" aria-live="polite"><b'+(dateT?' class="hdate"':'')+'>'+esc(ttl)+'</b>'
+   +'<div class="wkr-h"><span class="hacts">'+topBell()+'</span><div class="wkr-ti'+dir+'" data-k="wkt'+(open?'cal':ws)+'" aria-live="polite"><b'+(dateT?' class="hdate"':'')+'>'+esc(ttl)+'</b>'
    +(open?'':'<span class="wkr-p">'+(dateT?'':esc(range)+' · ')+'<span class="num">'+done+'</span> '+esc(t("of"))+' <span class="num">'+plan+'</span> '+esc(t("done"))+'</span>')+'</div>'
    +'<div class="wkr-ha">'
    /* Each keyed (owner, 3 Nov: the calendar flashed on Today): without a key the patcher
@@ -671,18 +601,6 @@ function programsList(){
 /* A suggestion with its reason and two answers, or — during the week — a quiet line
    saying it is on and until when, with a way out. Never shown mid-workout. */
 /* Travel mode on: a quiet line saying so, until when, and a way out (the coach turns it on). */
-/* A lighter week due, as its own card: drawn only when something else leads the day (the
-   head's lead is the Today card's line). It is the one card that offers a lighter week,
-   whichever source saw the need first. */
-function deloadCard(due){
-  if(!due)return "";
-  return '<div class="dlcard" data-k="deload-due"><div class="dlcard-h"><span class="dlcard-i" aria-hidden="true">'+FEATHER+'</span>'
-   +'<b>'+t("Time for a lighter week")+'</b></div>'
-   +'<p>'+t(due.why==="plateau"?"Several of your lifts have stalled for three sessions in a row."
-      :"Your sets have been close to failure for two weeks running.")+' '
-   +t("One lighter week — fewer sets, about 10% less weight — usually brings progress back.")+'</p>'
-   +'<div class="dlcard-a"><button class="btn" data-deload="start">'+t("Start a lighter week")+'</button>'
-   +'<button class="dlcard-later" data-deload="later">'+t("Not now")+'</button></div></div>';}
 /* What each phase is for, in a line (js/knowledge/phases.js PHASES, paraphrased). */
 var PHASE_NAME={1:"Stabilisation endurance",2:"Strength endurance",3:"Muscular development",4:"Maximal strength",5:"Power"};
 var PHASE_WHY={1:"Lighter loads, slow and controlled: movement quality, joint stability and endurance first. Progress by control, not weight.",
@@ -792,7 +710,6 @@ function weekOffer(sp){
    +'<div class="dlcard-a"><button class="btn" data-wdoffer="yes">'+t("Switch to weekdays")+'</button>'
    +'<button class="dlcard-later" data-wdoffer="no">'+t("Keep rotation")+'</button></div></div>';}
 var CAL='<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
-var FEATHER='<svg viewBox="0 0 24 24"><path d="M20 4c-7 0-13 5-13 12v4M7 16c3 0 8-1 11-6M4 20l3-4"/></svg>';
 
 /* Every day of the plan, for the My Training sheet. The only way to open, edit or
    reorder any day but today's. */
@@ -1157,7 +1074,8 @@ function builderBody(sp,id,inline){
   if(!tr&&!inline)h+=board;
   if(inline&&tr){
     h+=(covOn?pnl(covAlert(sp,covOn)):'')+'<section class="pnl pnl-l">'+(covOn?'':'<details class="program-detail"><summary>'+esc(t("Muscle coverage"))+'</summary>'+covCard(sp,{fix:true})+'</details>')
-     +'<details class="program-detail"><summary>'+esc(t("Cardio"))+'</summary>'+cardioPlanCard(sp)+'</details></section>'+pnl(weekOffer(sp));}
+     +'<details class="program-detail"><summary>'+esc(t("Cardio"))+'</summary>'+cardioPlanCard(sp)+'</details></section>'+pnl(weekOffer(sp));
+    h+=musclesCard();}
   /* What an imported program came with: its phase and length, and the coach's notes —
      the rules, the reasons, the warnings — kept with it rather than thrown away. */
   /* The goal a program was built for is not a phase: it stood alone at the foot, untranslated. */
