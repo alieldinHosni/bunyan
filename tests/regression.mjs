@@ -5187,7 +5187,7 @@ await test("Coach agent: an unknown exercise gets real close matches, then a day
   let r=await agSay(page,"add tricep extention machine to push day");
   if(!/^No exercise called “tricep extention machine”\. Closest:/.test(r.lead))throw new Error("lead: "+r.lead);
   /* Every choice is a library entry; None of these is last. */
-  const lib=await page.evaluate(async names=>{const L=(await import("/js/data/exercises.js")).LIB;return names.slice(0,-1).every(n=>L.some(l=>l[0]===n));},r.opts);
+  const lib=await page.evaluate(async names=>{const X=await import("/js/data/exercises.js");return names.slice(0,-1).every(n=>X.LIB.some(l=>l[0]===n||X.shownAs(l[0])===n));},r.opts);
   eq([lib,r.opts[r.opts.length-1],r.opts.length>=4],[true,"None of these",true],"real entries, and None of these");
   if(!r.opts.some(o=>/Triceps/.test(o)))throw new Error("no triceps exercise offered: "+r.opts);
   await page.tap('#cpanel .ag-opt');await pause(page,450);

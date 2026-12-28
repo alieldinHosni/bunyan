@@ -36,7 +36,7 @@ export var ALSO={
   "Jackknife Sit-Up":"v-up;v-ups;v sit-up",
   "Hanging Pike":"toes to bar;ttb",
   "Knee/Hip Raise On Parallel Bars":"captain's chair leg raise;captain's chair knee raise;vertical knee raise;roman chair leg raise",
-  "Flat Bench Lying Leg Raise":"lying leg raise;رفع رجل بطن",
+  "Flat Bench Lying Leg Raise":"bench leg raise",
   "Scissors Jump":"jumping lunge;jump lunge;split jump lunge",
   "Vertical Swing":"dumbbell swing",
   "Overhead Slam":"medicine ball slam;ball slam",

@@ -36,7 +36,7 @@ The app shows each one only when its photo is approved.
   3. Change sides slowly, lower back on the floor.
 
 ### 944. Lying Leg Raise
-- File: `Lying_Leg_Raise.webp`
+- File: `Lying_Leg_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Lie on your back with the legs straight and the hands beside the hips.
@@ -44,7 +44,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly and stop before the back lifts.
 
 ### 945. Single-Leg Leg Press
-- File: `Single_Leg_Leg_Press.webp`
+- File: `Single_Leg_Leg_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Sit back in the leg press with one foot in the middle of the plate and the other foot on the floor.
@@ -52,7 +52,7 @@ The app shows each one only when its photo is approved.
   3. Press back up without locking the knee. Finish, then switch.
 
 ### 946. Fire Hydrant
-- File: `Fire_Hydrant.webp`
+- File: `Fire_Hydrant.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Start on hands and knees, back flat.
@@ -60,7 +60,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly. Finish, then switch.
 
 ### 947. Clamshell
-- File: `Clamshell.webp`
+- File: `Clamshell.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your side with the knees bent and the feet together.
