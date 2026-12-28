@@ -1,3 +1,13 @@
+# BUNYAN 4.88 — Swap meal has its meals from the first tap — 28 December 2026
+
+Owner: "something happened, now I can't see any meals to swap with". Tapped before anything had asked for the food list, Swap meal looked in an empty one, and `mealplan.js` kept that empty lookup until the app was closed.
+- Swap meal waits for the list (`handlers/food.js`), and the lookup is made again once the list is in.
+- For the same reason a new plan came out empty, 0 kcal. An empty plan can no longer be used in place of theirs, and where the list cannot be opened at all, that is said.
+- **The chat broke with it**: `answers/ans-meal.js` fetched before the chat had loaded set the chat's modules up in the wrong order, and the swap and the chat were dead until the app was closed. It comes after the chat now (loadChat).
+- **Dishes that did not say what is in them** (`mealplan.js` ALSO, the whole list gone through again): adana, singari, batates ferakh, moghrabieh, quesadilla and others passed for vegan, for no fish or no meat; soba, eggah, negresco and regag for no gluten; greek salad and goat cheese while pregnant.
+- A meal round foods it has to have is `mealwith.js`, fetched with the chat: the start is within its budget again.
+- "Swap meal, first thing" in the browser: a phone opened on a saved plan.
+
 # BUNYAN 4.87 — different meals on different days — 28 December 2026
 
 Owner: "it will be better to have different options for different days, that will show flexibility … specially if the user selected his preference … either way the user still have the option to choose alternatives"; and "it can also be a question in the assessment".

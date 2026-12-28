@@ -9,7 +9,8 @@
    mealAsk(text) → {k, meal, foods, groups} or null: read only from words that ask for it, so a question
    about a food ("how much protein in fish?") goes where it did. */
 import {fold} from "../../coach/intent.js";
-import {allowed, eatenAs, FAMILY, likeable, mealOptions, slotKind} from "../../engine/mealplan.js";
+import {allowed, eatenAs, FAMILY, likeable, slotKind} from "../../engine/mealplan.js";
+import {mealOptions} from "../../engine/mealwith.js";
 import {eatenToday, who} from "../../engine/formulas.js";
 import {isPreg, kidneys} from "../../data/goals.js";
 import {addDays, isoWeekday, wdName} from "../../engine/schedule.js";

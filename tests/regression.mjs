@@ -9471,6 +9471,23 @@ await test("Food coach, flexible (4.85): another meal, a food they feel like, ha
     return [st.S.prefs.avoid,l.some(i=>i.fid&&!M.allowed(f(i.fid),{avoid:["k:rice"]})),M.allowed(f("rice_basmati"),{avoid:st.S.prefs.avoid}),l.length>8];});
   eq(gone,[["k:rice"],false,false,true],"left out everywhere");
 });
+await test("Swap meal, first thing (4.88, owner 28 Dec: \"I can't see any meals to swap with\"): the app opened on a saved plan and the button tapped before anything asked for the food list; there are meals, and again the next time",async page=>{
+  const n0=await page.evaluate(async()=>{const st=await import("/js/state.js"),{DEF,normalize}=await import("/js/schema.js"),U=await import("/js/util.js"),N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js"),V=(await import("/js/ui/view.js")).V,had=N.FOODDB&&N.FOODDB.length;window.__e=[];window.addEventListener("error",e=>window.__e.push(e.message));window.addEventListener("unhandledrejection",e=>window.__e.push(String(e.reason&&e.reason.stack)));
+    const d=normalize(JSON.parse(JSON.stringify(DEF)));d.onboarded=true;d.prefs.toured={train:99,food:99,coach:99,progress:99,profile:99,fplan:99,tplan:99};const it=(fid,n,grams,kcal,p,c,f)=>({fid,n,grams,label:grams+" g",kcal,p,c,f,src:"plan"});
+    d.mealSlots=[{id:"Breakfast",plan:[it("egg_boiled","Boiled Egg",200,310,26,2,21),it("gebna_areesh","Areesh Cheese",100,98,15,3,3),it("baladi_bran","Baladi Bran Bread",60,150,5,31,1),it("tomato","Tomato",100,18,1,4,0)]}];st.setS(d);
+    Object.assign(st.S.profile,{sex:"m",age:32,height:172,weight:75,goal:"maintain",activity:1.4,assessedAt:U.today()});Object.assign(st.S.goals,{kcal:1970,p:174,c:181,f:61});
+    M.buildMealPlan({kcal:2000,p:120,c:220,f:65},{meals:3});/* looked up too early */Object.assign(V,{tab:"food",meal:"Breakfast",assess:false,sheet:null});(await import("/js/ui/render.js")).render();return had;});await pause(page,500);
+  eq(n0,null,"the list is not in yet");
+  for(const k of ["first","second"]){await page.evaluate(()=>document.querySelector("#app [data-mealideas]").click());await page.waitForSelector("#sheet [data-mealpick]",{timeout:8000}).catch(()=>{});
+    const n=(await page.$$("#sheet [data-mealpick]")).length;if(n<3)throw new Error("no meals on the "+k+" tap: "+n+" "+await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,N=await import("/js/engine/nutrition.js");return JSON.stringify([window.__e,N.FOODDB===null,document.querySelectorAll("#app [data-mealideas]").length,V.sheet,V.meal,(N.FOODDB||[]).length,(document.querySelector(".toast")||{}).textContent,(document.querySelector("#sheet")||{}).innerText]);}));
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.sheet=null;(await import("/js/ui/render.js")).render();});await pause(page,500);}
+  /* A new plan the same, after a look too early; and one with nothing in it is not to be used. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;Object.assign(V,{meal:null,fplan:null});(await import("/js/ui/render.js")).render();});await pause(page,400);
+  await page.tap("#app .fs-planb");await pause(page,700);await page.tap('#app [data-pgen="1"]');await pause(page,1500);
+  eq([(await page.$$("#app .pmrow")).length>=6,(await page.$$("#app [data-puse]")).length],[true,1],"a new plan has its foods");
+  const kept=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S,b=JSON.stringify(S.mealSlots),go=document.querySelector("#app [data-puse]");V.pparse.forEach(m=>{m.items=[];});go.click();const same=JSON.stringify(S.mealSlots)===b;(await import("/js/ui/render.js")).render();return [same,document.querySelectorAll("#app [data-puse]").length];});
+  eq(kept,[true,0],"an empty one takes no plan's place");
+});
 /* 4.85 (owner, 28 Dec, the meals on Food): "need the animation while it transitions to the next page to be better and smoother
    same when I am getting back". What was tapped is what opens, and what closes. */
 await test("A meal opens out of its circle and closes back into it (4.85), a planned food from its row; no picture blank on the way, nothing left behind, the place kept; none of it with motion off; Arabic too",async page=>{

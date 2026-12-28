@@ -4163,6 +4163,7 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "What you eat, day by day. Tap a day, then a meal, to change its foods.": "ما تأكله يومًا بيوم. اضغط على يوم ثم على وجبة لتغيير أطعمتها.",
 "Sharing your plan, copying one in, and the foods you saved.": "مشاركة خطتك، واستيراد خطة، والأطعمة التي حفظتها.",
 "New plan": "خطة جديدة",
+"The food list did not open. Check the connection and try again.": "لم تُفتح قائمة الأطعمة. تحقق من الاتصال وحاول مرة أخرى.",
 "Goal {n} kcal": "الهدف {n} سعرة",
 "Your plan, every day": "خطتك، كل يوم",
 "Swap it for": "بدّله بطعام آخر",

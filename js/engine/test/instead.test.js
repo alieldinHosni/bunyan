@@ -10,6 +10,15 @@ import {dayRec, S, setS} from "../../state.js";
 function run(t){
   if(!FOODDB){t.ok(false,"the food list is needed");return;}
   var by={};FOODDB.forEach(function(f){by[f.id]=f;});
+  /* What a dish is made of, by name: written here apart from the rules that are being tested (4.88: a grilled fish, a
+     kebab and a tray of potatoes with chicken were given to vegans, as nothing in their ids says so). */
+  var IS={vegan:"adana singari batates_ferakh moghrabieh bukhari_rice brik gozleme quesadilla souvlaki mahshi_basal kofta tilapia_ck egg_boiled honey",
+    veg:"adana singari batates_ferakh macarona_ferakh moghrabieh saleeg zurbian quzi iskender pide general_tso chow_mein carbonara pastilla quiche"},
+    NO={fish:"singari brik tilapia_ck masgouf shrimp_ck thai_green_curry",poultry:"batates_ferakh macarona_ferakh moghrabieh thai_green_curry souvlaki pastilla general_tso chow_mein",
+      redmeat:"adana iskender zurbian quzi carbonara kofta tarb",gluten:"soba lo_mein negresco regag bataw eggah baladi",dairy:"quesadilla gozleme labneh","p:":"feta greek_salad goat_cheese fesikh kebda_eskandarani"},slip=[];
+  Object.keys(IS).forEach(function(d){IS[d].split(" ").forEach(function(id){if(!by[id]||allowed(by[id],{diet:d}))slip.push(d+" "+id);});});
+  Object.keys(NO).forEach(function(k){NO[k].split(" ").forEach(function(id){if(!by[id]||allowed(by[id],{avoid:[k]}))slip.push("no "+k+" "+id);});});
+  t.eq(slip,[],"a dish is kept from whoever does not eat what is in it");
   var tot=0,none=[],wrong=[],three=0;
   [{},{avoid:["dairy"]},{avoid:["eggs"]},{avoid:["gluten"]},{diet:"veg"},{diet:"vegan"}].forEach(function(pref){[3,4,5].forEach(function(mm){
     buildMealPlan({kcal:2000,p:140,c:210,f:65},Object.assign({meals:mm,style:"egy"},pref)).forEach(function(m){m.items.forEach(function(it){
