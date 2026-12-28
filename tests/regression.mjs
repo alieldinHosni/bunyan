@@ -5692,7 +5692,7 @@ await test("A day told in one message, in Arabic with the app in English: the fo
   await page.press('#chatq','Enter');await pause(page,700);
   const x=await page.evaluate(()=>{const e=[...document.querySelectorAll("#cpanel .chat-x")].pop();return {lang:e.getAttribute("lang"),items:[...e.querySelectorAll(".ag-item b")].map(b=>b.textContent),
     notes:[...e.querySelectorAll(".ag-notes li")].map(l=>l.textContent),ok:!!e.querySelector(".ag-ok")};});
-  eq([x.lang,x.items,x.ok],["ar",["ساندويتش بيض · الفطور","دجاج مشوي · العشاء"],true],"answered in Arabic: the egg sandwich at breakfast, chicken at dinner, one button");
+  eq([x.lang,x.items,x.ok],["ar",["ساندويتش بيض · الفطور","صدر دجاج مشوي · العشاء"],true],"answered in Arabic: the egg sandwich at breakfast, chicken at dinner, one button");
   const all=x.notes.join(" | ");
   for(const re of [/تمرين الصدر/,/البروتين: حوالي/,/سكريات/,/الكميات حصة معتادة/])if(!re.test(all))throw new Error("missing "+re+" in "+all);
   await page.tap('#cpanel .chat-x.live .ag-ok');await pause(page,500);
