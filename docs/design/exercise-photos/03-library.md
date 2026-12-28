@@ -127,7 +127,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed.
 
 ### 165. Decline Smith Press
-- File: `Decline_Smith_Press.webp`
+- File: `Decline_Smith_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Smith_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Smith_Press/1.jpg)
@@ -138,7 +138,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. When the set is complete, lock the bar back in the rack.
 
 ### 166. Dumbbell Bench Press with Neutral Grip
-- File: `Dumbbell_Bench_Press_with_Neutral_Grip.webp`
+- File: `Dumbbell_Bench_Press_with_Neutral_Grip.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg)
@@ -148,7 +148,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Pause, then extend the elbow and return to the starting position.
 
 ### 167. Dumbbell Flyes
-- File: `Dumbbell_Flyes.webp`
+- File: `Dumbbell_Flyes.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Flyes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Flyes/1.jpg)
@@ -159,7 +159,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Hold for a second at the contracted position and repeat the movement for the prescribed amount of repetitions.
 
 ### 168. Front Raise And Pullover
-- File: `Front_Raise_And_Pullover.webp`
+- File: `Front_Raise_And_Pullover.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Raise_And_Pullover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Raise_And_Pullover/1.jpg)

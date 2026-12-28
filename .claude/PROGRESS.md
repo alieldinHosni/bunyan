@@ -1146,7 +1146,7 @@ Owner: "if you think there are missing exercises and you can extend the library 
   the photos: `docs/design/exercise-photos/13-new.md`, 940 to 1169, to be made first.
 - An exercise can now say itself who it does not suit (`no`, `ok`), that it is timed (`l`), one side at a time (`u`) or needs a bar (`bar`): the rules that read names missed a Shrimp Squat for a sore knee.
 - Tried on a copy with all 230 in: every suite passes. A plan at home with no kit had been given Rack Chins; fixed.
-- Seven more photos of the library (156 of 939 now).
+- Eleven more photos of the library (160 of 939 now).
 - **Grilled chicken put right** (owner's own lunch, 28 Dec: three quarters came to 162 g of protein). It had the figures of chicken without its skin and 200 g to a quarter. USDA, roasted with the skin:
   239 kcal, 27.3 g protein, 13.6 g fat per 100 g; half a chicken without the bones is 299 g. A quarter is now 150 g: 359 kcal, 41 g, 20 g. Roast Chicken's quarter too. The audit of 5.00 had let both through.
   A plan that says "1 × quarter chicken" stays one quarter (`refigure`). What was logged stays as it was logged.
