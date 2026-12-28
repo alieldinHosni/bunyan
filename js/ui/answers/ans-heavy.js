@@ -21,7 +21,7 @@ var BIG=/(^| )(obese|obesity|(im|i am|am|being|how) ((a bit|very|really|extremel
   SAFE=/safe|danger|risk|allowed|can i (train|exercise|work ?out|lift|run)|ينفع|امان|امن|خطر|مسموح/,
   START=/where (do|should|can|to) (i )?(start|begin)|where to (start|begin)|how (do|should|can) i (start|begin)|what (do|should) i do|ابدا|ابتدي|منين|اعمل ايه|ماذا افعل|من اين/,
   /* A pace, a figure, a definition, somebody's body mass index, or their knees: answered elsewhere. */
-  NOT=/how (fast|quick|quickly|much|many|long)|bmi|calori|kcal|protein|body ?fat|بسرعه|كام|كم |سعر|بروتين|knee|back pain|hurt|pain|ركب|بيوجع|توجع|الم |lift(s|ed)? too heavy|too heavy (for me|to lift)|heavy (weights?|lifting|sets?|days?)|تنفع في الاكل|بالسمنه البلدي/,
+  NOT=/(^| )(reps?|sets?|push ?ups?|squats?|lunges?|pull ?ups?|adjust|swap|easier|ضغط|عده|عدات|مجموعات|بدل|عدل)( |$)|how (fast|quick|quickly|much|many|long)|bmi|calori|kcal|protein|body ?fat|بسرعه|كام|كم |سعر|بروتين|knee|back pain|hurt|pain|ركب|بيوجع|توجع|الم |lift(s|ed)? too heavy|too heavy (for me|to lift)|heavy (weights?|lifting|sets?|days?)|تنفع في الاكل|بالسمنه البلدي/,
   /* Someone else, something else, or not so: "my dog is overweight", "I'm not overweight". */
   OTHER=/^(am i|هل انا)(?!.*(train|work ?out|gym|exercise|اتمرن))|(^| )my (?!weight|body|bmi|doctor)\S+ (is|are|was)( |$)|(^| )(not|isnt|never|مش|مو|لست) (\S+ )?(over ?weight|obese|fat|heavy|big|تخين|تخينه|سمين|سمينه)|baggage|luggage|big into|(^| )(ابني|بنتي|جوزي|مراتي|اخويا|اختي|صاحبي|صاحبتي)( |$)/;
 function heavyAsk(q){
