@@ -5151,7 +5151,7 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));
     const M=await import("/js/engine/mealplan.js"),S=(await import("/js/state.js")).S;
     const by=w=>N.FOODDB.find(f=>f.n===w);
-    S.mealSlots=[{id:"Breakfast"},{id:"Lunch",plan:[M.itemOf({f:by("Tilapia, Grilled"),g:120}),M.itemOf({f:by("Egyptian Rice, Cooked"),g:350})]},{id:"Snack"},{id:"Dinner"}];});
+    S.mealSlots=[{id:"Breakfast"},{id:"Lunch",plan:[M.itemOf({f:by("Tilapia, Grilled"),g:120}),M.itemOf({f:by("Egyptian Rice, Cooked, No Ghee"),g:350})]},{id:"Snack"},{id:"Dinner"}];});
   await openChat(page);
   const r=await agSay(page,"Replace the talibia grill in my lunch, with something similar.");
   if(!/Instead of Tilapia, Grilled 120 g in Lunch/.test(r.lead))throw new Error("lead: "+r.lead);
@@ -5165,7 +5165,7 @@ await test("Coach swaps one planned food, spelt as typed: three like-for-like ch
   const lunch=i=>page.evaluate(async i=>(await import("/js/engine/meals.js")).planFor("Lunch",(await import("/js/util.js")).today())[i].n,i),now=await lunch(0);
   eq(await ev(page,"S.mealSlots[1].plan[0].n"),"Tilapia, Grilled","the plan for every day is not changed");
   if(now==="Tilapia, Grilled"||!first.startsWith(now))throw new Error("swapped to "+now+" / "+first);
-  eq(await lunch(1),"Egyptian Rice, Cooked","the rest of lunch as it was");
+  eq(await lunch(1),"Egyptian Rice, Cooked, No Ghee","the rest of lunch as it was");
   await page.tap('#cpanel [data-agundo]');await pause(page,400);
   eq(await lunch(0),"Tilapia, Grilled","undone");
 });
