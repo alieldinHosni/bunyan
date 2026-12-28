@@ -20,6 +20,16 @@ function run(t,lib){
   t.eq(both.focus,"p","two behind: the one further behind (protein at 27%, carbs at 33%)");
   t.eq(needsNow({p:0,c:0,f:0},{p:0,c:0,f:0,water:0},0,22).focus,null,"no targets, nothing behind");
 
+  /* ---- the calories first (owner's screen, 28 Dec) ---- */
+  var O={kcal:1970,p:174,c:181,f:61,water:2500},over={kcal:2250,p:228,c:56,f:117};
+  t.eq([needsNow(over,O,1300,22).focus,needsNow(over,O,2400,19).focus],[null,null],"280 kcal over, carbs at a third: no more fuel is asked for");
+  t.eq(needsNow({kcal:2100,p:90,c:200,f:80},O,2400,19).focus,null,"over with protein short: tomorrow is a normal day");
+  t.eq(needsNow(over,O,1000,19).focus,"w","water still counts, over or not");
+  t.eq(needsNow({kcal:1500,p:174,c:180,f:60},O,1000,22).focus,null,"at ten at night no litre of water");
+  t.eq([needsNow({kcal:1900,p:170,c:90,f:100},O,2400,20).focus,needsNow({kcal:1900,p:120,c:180,f:60},O,2400,20).focus],[null,"p"],"70 kcal left: not for carbs, still for protein");
+  var cn=needsNow({kcal:1670,p:170,c:60,f:80},O,2400,20);
+  t.eq([cn.focus,toGo(cn.nodes[1])],["c",75],"300 kcal left hold 75 g of carbs, not the 121 the target lacks");
+
   /* ---- what is left ---- */
   t.eq(toGo({id:"p",have:122,want:150}),30,"protein to the nearest 5 g");
   t.eq(toGo({id:"w",have:1900,want:3000}),1000,"water to the nearest 250 ml");
@@ -37,7 +47,7 @@ function run(t,lib){
   t.eq(suggestFor("w",500),[],"water: none, a glass instead");
   t.ok(suggestFor("c",-50).length===3,"over the calories already: still three, none ruled out");
   /* Every pick is a real food, and its figures are the database's for that portion. */
-  t.ok(PICKS.every(function(r){return r.length===9&&r[5]>0;}),"every pick has its portion's figures");
+  t.ok(PICKS.every(function(r){return r.length===9&&r[5]>0;}),"every pick has its portion's figures (the food list's: foodfacts.test.js)");
 
   /* ---- the week ---- */
   var NOW="2026-10-13",days={},tr={};

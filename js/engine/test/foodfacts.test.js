@@ -2,6 +2,7 @@
    is accurate cause this might affect reaching the goal"). What can be held without a table: that a food's calories are what
    its protein, carbs and fat come to, that nothing holds more than itself, and that every measure adds up. */
 import {FOODDB, figuresOn, foodName, gramsFor, nutritionFor, refigure, sumNutrition} from "../nutrition.js";
+import {PICKS} from "../needs.js";
 import {DEF, normalize} from "../../schema.js";
 import {S, setS} from "../../state.js";
 function run(t){
@@ -35,7 +36,11 @@ function run(t){
 var OFFICIAL={pasta_ck:[158,5.8,30.9,.9],oats:[379,13.2,67.7,6.5],hummus_dip:[243,7.3,14.9,17.1],beef_lean_ck:[203,29.9,0,8.4],chicken_breast_ck:[165,31,0,3.6],chicken_thigh:[179,24.8,0,8.2],
   mackerel:[262,23.8,0,17.8],shrimp_ck:[90,17.2,1.2,1.3],pigeon:[213,23.9,0,13],rice_egyptian:[130,2.4,28.6,.2],taro:[142,.5,34.6,.1],protein_bar:[412,30.3,38.4,15.2],egg:[143,12.6,.7,9.5],kabsa:[198,9.9,19.8,8.5],koshari:[162,4.9,25.5,4.6]};
 function checked(t){
-  var by={},off=[];FOODDB.forEach(function(f){by[f.id]=f;});
+  /* What Food's card offers (needs.js) says the list's own figures. */
+  var off=PICKS.filter(function(r){var f=(FOODDB||[]).filter(function(x){return x.id===r[1];})[0];
+    return !f||[f.kcal,f.p,f.c,f.f].some(function(v,i){return Math.abs(v*r[2]/100-r[5+i])>Math.max(.6,r[5+i]*.03);});}).map(function(r){return r[1];});
+  t.eq(off,[],"every pick has the food list's figures for its portion");
+  var by={};off=[];FOODDB.forEach(function(f){by[f.id]=f;});
   Object.keys(OFFICIAL).forEach(function(id){var f=by[id],o=OFFICIAL[id];if([f.kcal,f.p,f.c,f.f].some(function(x,i){return Math.abs(x-o[i])>Math.max(.6,o[i]*.03);}))off.push(id+" "+[f.kcal,f.p,f.c,f.f]);});
   t.eq(off,[],"the foods eaten most, as their official entries have them");
   var ar=function(id){var k=S;setS(normalize(JSON.parse(JSON.stringify(DEF))));S.prefs.lang="ar";var n=foodName(by[id]);setS(k);return n;};

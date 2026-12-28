@@ -68,7 +68,7 @@ The app shows each one only when its photo is approved.
   3. Close slowly. Finish, then switch.
 
 ### 948. Side-Lying Hip Abduction
-- File: `Side_Lying_Hip_Abduction.webp`
+- File: `Side_Lying_Hip_Abduction.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your side with the legs straight, the bottom knee bent if you like.
@@ -76,7 +76,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly. Finish, then switch.
 
 ### 949. Sit-to-Stand
-- File: `Sit_to_Stand.webp`
+- File: `Sit_to_Stand.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Sit near the front of a sturdy chair, feet flat and under the knees.
@@ -84,7 +84,7 @@ The app shows each one only when its photo is approved.
   3. Sit back down slowly, without dropping.
 
 ### 950. Bodyweight Step-Up
-- File: `Bodyweight_Step_Up.webp`
+- File: `Bodyweight_Step_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Put one whole foot on a sturdy step below knee height.
@@ -92,7 +92,7 @@ The app shows each one only when its photo is approved.
   3. Step down slowly. Finish, then switch.
 
 ### 951. Bodyweight Calf Raise
-- File: `Bodyweight_Calf_Raise.webp`
+- File: `Bodyweight_Calf_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand on the edge of a step on the balls of the feet, a hand on the wall.
@@ -100,7 +100,7 @@ The app shows each one only when its photo is approved.
   3. Rise as high as you can, pause and lower slowly.
 
 ### 952. Bodyweight Bulgarian Split Squat
-- File: `Bodyweight_Bulgarian_Split_Squat.webp`
+- File: `Bodyweight_Bulgarian_Split_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand a stride in front of a chair or bench, the top of one foot on it.
@@ -108,7 +108,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the front heel. Finish, then switch.
 
 ### 953. Dumbbell Deadlift
-- File: `Dumbbell_Deadlift.webp`
+- File: `Dumbbell_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand with a dumbbell beside each foot, hinge and bend the knees to take them.
@@ -116,7 +116,7 @@ The app shows each one only when its photo is approved.
   3. Lower with the hips back until the dumbbells are near the floor.
 
 ### 954. Single-Leg Dumbbell Romanian Deadlift
-- File: `Single_Leg_Dumbbell_Romanian_Deadlift.webp`
+- File: `Single_Leg_Dumbbell_Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand on one leg with the knee soft and the dumbbells in front of the thighs.
@@ -124,7 +124,7 @@ The app shows each one only when its photo is approved.
   3. Stand up by squeezing the glute. Finish, then switch.
 
 ### 955. B-Stance Romanian Deadlift
-- File: `B_Stance_Romanian_Deadlift.webp`
+- File: `B_Stance_Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Put most of your weight on the front foot, the toes of the other foot level with its heel.

@@ -1,7 +1,7 @@
 /* Bunyan — what the body needs today
    The Food page's diagram, worked out from the day's log and the targets: how far each
    of four things has come (protein, carbs, fat, water), which one is furthest behind
-   for the time of day, what to eat for it, and what the last week shows.
+   for the time of day (never one the day's calories have no room for), what to eat for it, and what the last week shows.
 
    Pure: everything comes in as arguments (the day's totals, the targets, the hour, the
    log of days), nothing reads the app's state. tests/architecture.mjs holds it to that,
@@ -26,9 +26,14 @@ function expected(hour){return Math.max(0,Math.min(1,(hour-7)/13));}
 function needsNow(eaten,goals,water,hour){
   var e=expected(hour),want={p:+goals.p||0,c:+goals.c||0,f:+goals.f||0,w:+goals.water||0};
   var have={p:+eaten.p||0,c:+eaten.c||0,f:+eaten.f||0,w:+water||0};
+  /* The calories first (owner's screen, 28 Dec: 280 kcal over, and "Your body needs more fuel. 125 g to go"): with the day's
+     used up nothing more is to be eaten for a figure, and under 100 left are not filled with carbs or fat. From 21:00 a
+     litre of water still to go is not asked for either: drinking it then costs the night's sleep. */
+  var room=+goals.kcal>0&&eaten.kcal!=null?goals.kcal-eaten.kcal:Infinity,late=hour>=21;
+  var asked=function(id){return id==="w"?!late:room>0&&(id==="p"||room>=100);};
   var nodes=IDS.map(function(id){
     var pct=want[id]?have[id]/want[id]:1;
-    return {id:id,have:Math.round(have[id]),want:want[id],pct:pct,gap:e-pct,behind:want[id]>0&&e>=0.25&&pct<e-SLACK};});
+    return {id:id,have:Math.round(have[id]),want:want[id],pct:pct,gap:e-pct,behind:want[id]>0&&e>=0.25&&pct<e-SLACK&&asked(id),fits:id==="c"?room/4:id==="f"?room/9:Infinity};});
   var focus=null;
   nodes.forEach(function(n){if(n.behind&&(!focus||n.gap>focus.gap))focus=n;});
   return {nodes:nodes,focus:focus?focus.id:null,expected:e};}
@@ -37,6 +42,7 @@ function needsNow(eaten,goals,water,hour){
    than the target itself (174 g said "175 g to go", owner's screen, 26 Dec). */
 function toGo(n){
   var left=Math.max(0,n.want-n.have);
+  if(n.fits<left)left=n.fits;   /* carbs and fat: no more than the calories left hold */
   return Math.min(n.want,n.id==="w"?Math.round(left/250)*250:Math.round(left/5)*5);}
 
 /* Foods to eat for a nutrient, from a short list of everyday portions (values per
@@ -54,11 +60,11 @@ var PICKS=[
   ["c","rice_ck",158,"cup","rice",205,4.3,44.2,0.5],
   ["c","baladi",45,"half loaf","bread",124,4.0,24.8,0.7],
   ["c","dates",40,"5 dates","dates",113,1.0,30.0,0.2],
-  ["c","sweet_potato",150,"medium","potato",129,2.4,30.0,0.2],
+  ["c","sweet_potato_baked",150,"medium","potato",135,3.0,31.5,0.2],
   ["f","almonds",30,"handful","almonds",174,6.3,6.6,15.0],
   ["f","avocado",100,"half","avocado",160,2.0,9.0,15.0],
   ["f","peanut_butter",32,"2 tbsp","pb",188,8.0,6.4,16.0],
-  ["f","labneh",60,"2 tbsp","labneh",104,4.8,3.6,7.8]];
+  ["f","labneh",60,"portion","labneh",104,4.8,3.6,7.8]];
 var COL={p:6,c:7,f:8};
 
 /* Three to suggest for a nutrient: those whose portion fits in the calories left (when
