@@ -1146,6 +1146,7 @@ Owner: "if you think there are missing exercises and you can extend the library 
   the photos: `docs/design/exercise-photos/13-new.md`, 940 to 1169, to be made first.
 - An exercise can now say itself who it does not suit (`no`, `ok`), that it is timed (`l`), one side at a time (`u`) or needs a bar (`bar`): the rules that read names missed a Shrimp Squat for a sore knee.
 - Tried on a copy with all 230 in: every suite passes. A plan at home with no kit had been given Rack Chins; fixed.
+- Seven more photos of the library (156 of 939 now).
 - Not done: no trainer or Arabic reader has checked the new texts. A dumbbell held in both hands (Dumbbell Hip Thrust, already in) still counts as two in the volume.
 
 ## How to run and test it
