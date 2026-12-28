@@ -3152,7 +3152,7 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   if(!/مبني على الأيام التي حددتها/.test(await page.textContent('.as')))throw new Error("no Arabic reason");
   await go("focus");
   const txt=await page.textContent(".as");
-  if(!/ما الذي تريد تطويره/.test(txt)||/[A-Za-z]{4,}/.test(txt.replace(/\s+/g," ")))throw new Error("focus step not all Arabic: "+txt.slice(0,300));
+  if(!/أي عضلات تريد تقويتها/.test(txt)||/[A-Za-z]{4,}/.test(txt.replace(/\s+/g," ")))throw new Error("focus step not all Arabic: "+txt.slice(0,300));
   eq(await ev(page,"getComputedStyle(document.querySelector('.as')).direction"),"rtl","right to left");
 });
 await test("Assessment health questions: a ticked one keeps the plan to low and moderate effort and says to check first; the week and sleep steps show the textbook's figures",async page=>{
@@ -8950,7 +8950,7 @@ await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the
   eq((await see({extra:205})).red,0,"5 past 1,000 is a rounding");
   eq(await see({meal:true}),{red:0,all:true,say:"",same:true},"the meal as planned: whole, no red");
   eq(await see({meal:true,extra:200}),{red:20,all:true,say:"200 over",same:true},"200 more than its plan");
-  eq((await see({meal:true,extra:200,lang:"ar"})).say,"200 زيادة","in Arabic");
+  eq((await see({meal:true,extra:200,lang:"ar"})).say,"200 فوق الهدف","in Arabic");
 });
 await test("Search finds every food with the word in it (owner, 28 Dec: \"when I type in Chicken it didn't get me all the foods that has Chicken in it whether that was first, second, third word\"): all of them by scrolling, in English, Arabic or Franco, misspelled too",async page=>{
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));});

@@ -18,8 +18,8 @@ Owner, 28 Dec 2026: "Make sure you use the right Arabic, not just translation fr
 ## The shapes
 
 1. **No letter-spacing on Arabic**, tight or wide: the letters join. Latin and figures keep theirs.
-2. **More height, not more width**: dots and marks need a line height of about 1.5 for text, 1.3 for headings; a size up for the smallest text (never under 13 px).
+2. **More height, not more width**: dots and marks need a line height of about 1.5 for text, 1.3 for headings; a size up for the smallest text: write a font size under 13 px as `calc(12px*var(--ar))`, which is a tenth larger in Arabic.
 3. **Weight reads heavier** in Arabic: 600 to 700 is a heading, 400 to 500 the rest.
 4. Arabic is often a shorter line of bigger words: let a button or label wrap or grow rather than shrink its letters. Lay the row out for the Arabic words, with its own rule in `[dir=rtl]` when the English one does not suit.
-5. Figures stay 0-9 in `.num`. In a button that lays its parts out in a row, the sentence is one part, so a figure is not pushed away from its brackets or unit.
+5. A word and its figure stay together (`.nb`): "باقي 3" is never split over two lines. Figures stay 0-9 in `.num`. In a button that lays its parts out in a row, the sentence is one part, so a figure is not pushed away from its brackets or unit.
 6. Look at every new screen in Arabic on its own, not next to the English.

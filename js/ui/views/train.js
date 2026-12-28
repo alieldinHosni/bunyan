@@ -1240,7 +1240,7 @@ function vDay(){
     rir1=rirs.length&&rirs[0]!=null&&rirs.every(function(x){return x===rirs[0];})?rirs[0]:null;
   if(bk&&d.ex.length){var tmpD=phD&&phD.tempo?(String(phD.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/)||[""])[0]:"";
     h+='<p class="dweek">'+esc(t("Block {b} · Week {w} of {n}").replace("{b}",bk.block).replace("{w}",bk.week).replace("{n}",bk.of))
-     +(phD?' · '+esc(t(phD.name)):'')+(rir1!=null?' · '+esc(t("{n} in reserve")).replace("{n}",'<span class="num">'+rir1+'</span>'):'')+(tmpD?' · '+esc(t("tempo {t}")).replace("{t}",'<span class="num" dir="ltr">'+tmpD+'</span>'):'')+'</p>';}
+     +(phD?' · '+esc(t(phD.name)):'')+(rir1!=null?' · <span class="nb">'+esc(t("{n} in reserve")).replace("{n}",'<span class="num">'+rir1+'</span>')+'</span>':'')+(tmpD?' · <span class="nb">'+esc(t("tempo {t}")).replace("{t}",'<span class="num" dir="ltr">'+tmpD+'</span>')+'</span>':'')+'</p>';}
   h+='<div class="drows'+(roX?' ro ed':'')+'">';
   d.ex.forEach(function(e,i){
     var gl=groupLabel(d.ex,i),nm=exName(e.name),w=bd[i]&&bd[i].name===e.name?bd[i]:e;
