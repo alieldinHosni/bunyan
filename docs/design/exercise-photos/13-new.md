@@ -4,7 +4,7 @@ Rules: [README.md](README.md). Work from the top down. There is no old photo to 
 The app shows each one only when its photo is approved.
 
 ### 940. Knee Push-Up
-- File: `Knee_Push_Up.webp`
+- File: `Knee_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Start on hands and knees, hands a little wider than the shoulders, body straight from knees to head.
@@ -12,7 +12,7 @@ The app shows each one only when its photo is approved.
   3. Push up without letting the hips sag.
 
 ### 941. Wall Push-Up
-- File: `Wall_Push_Up.webp`
+- File: `Wall_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Stand an arm's length from a wall with the hands on it at chest height.
@@ -20,7 +20,7 @@ The app shows each one only when its photo is approved.
   3. Push back until the arms are straight.
 
 ### 942. Bodyweight Reverse Lunge
-- File: `Bodyweight_Reverse_Lunge.webp`
+- File: `Bodyweight_Reverse_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall, hands on the hips or on a wall for balance.

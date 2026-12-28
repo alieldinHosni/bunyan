@@ -56,3 +56,24 @@ same movement and belongs in the alias list.
 The full name stays the key. Nothing stored is rewritten, so saved splits, logged
 sessions, favourites and records all keep resolving with no migration and no risk
 of an existing day failing to find its exercises. This is display only.
+
+## Thumbnails
+A thumbnail is a file of the app's own (exThumb), fetched the first time it is
+seen and cached after, so a first view can still be a network round trip. Hold the
+space with a shimmer instead of letting the layout jump, and fall back to the
+dumbbell glyph when the image never arrives.
+What each photo did is remembered (IMG), and the markup says so: a photo that has
+loaded is written without the shimmer, one that failed is written as the glyph with
+no <img> at all. The markup used to say "loading" every time, and the patcher, which
+makes the page match the markup, put the shimmer back behind every loaded photo on
+each render — to run there for good — and put every failed photo back to be fetched
+and fail again: offline, the glyphs blinked on every tap. A failed photo is tried
+again when the phone comes back online.
+
+## Stable identity
+---- stable identity --------------------------------------------------------
+History and plans used to know an exercise only by its display name, so renaming
+one in exercises.json would have orphaned every set ever logged on it. Each
+library entry carries a unique slug (v.i); custom exercises get one when created;
+a pure activity's id is its name behind a prefix. New records store exId next to
+name, and reconcileExercises() heals names from ids on load.

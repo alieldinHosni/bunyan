@@ -55,7 +55,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Immediately return to an upright position. Repeat for the desired number of repetitions.
 
 ### 158. Chest Push (single response)
-- File: `Chest_Push_single_response.webp`
+- File: `Chest_Push_single_response.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_single_response/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_single_response/1.jpg)
