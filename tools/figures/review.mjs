@@ -46,6 +46,6 @@ for(const [k,n] of NAMES.entries()){
   res.frames.forEach((f,u)=>fs.writeFileSync(OUT+"/"+k+"-"+u+".png",Buffer.from(f.split(",")[1],"base64")));
   done.push({k,name:n});console.log(n);}
 const lib=JSON.parse(fs.readFileSync(new URL("../../exercises.json",import.meta.url),"utf8"));
-fs.writeFileSync(OUT+"/names.json",JSON.stringify(done.map(d=>({k:d.k,name:d.name,id:lib[d.name]?lib[d.name].i:null}))));
+fs.writeFileSync(OUT+"/names.json",JSON.stringify(done.map(d=>({k:d.k,name:d.name,id:lib[d.name]?lib[d.name].i||d.name.replace(/ /g,"_").replace(/[^\w-]/g,""):null}))));
 if(errs.length)console.log("page errors:",errs.slice(0,5).join("\n"));
 await b.close();

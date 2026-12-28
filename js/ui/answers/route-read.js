@@ -6,7 +6,7 @@ import {exName, exSpoken} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, fold} from "../../coach/intent.js";
 import {addDays as addDaysW} from "../../engine/schedule.js";
-import {alsoNames, LIB, muscleOf, setAlso} from "../../data/exercises.js";
+import {alsoNames, LIB, muscleOf, setAlso, shownAs} from "../../data/exercises.js";
 import {matchExercise} from "../../engine/exmatch.js";
 import {ALSO} from "../../data/exalso.js";
 import {changeOf, gloss, retell, understand} from "../../coach/understand.js";
@@ -45,7 +45,7 @@ function fullName(f){
       if(sh!==en&&sh.split(" ").length>=2)list.push([n,sh]);
       var gy=fold(exSpoken(n));if(gy&&gy!==sh&&gy.split(" ").length>=2)list.push([n,gy]);});
     /* The names people use (js/data/exalso.js): two words or more, one or many, and the two single words every gym says. */
-    var also=alsoNames();Object.keys(also).forEach(function(n){if(!isActivity(n))also[n].split(";").forEach(function(a){var k=fold(a);
+    var also=alsoNames();LIB.forEach(function(l){var n=l[0];if(!isActivity(n))(shownAs(n)+";"+(also[n]||"")).split(";").filter(Boolean).forEach(function(a){var k=fold(a);
       if(k.indexOf(" ")<0&&!/^(منشار|شاكوش)$/.test(a))return;
       [k,k.replace(/-/g," "),k.replace(/\b(push|pull|sit|chin|v)[- ]up\b/,"$1up"),k.replace(/\b(push|pull|sit|chin|v) up\b/,"$1-up")].forEach(function(x){if(/^step[- ]?up$/.test(x))return;list.push([n,x,1]);if(/[a-z]$/.test(x)&&!/s$/.test(x))list.push([n,x+"s",1]);});});});
     list.sort(function(a,b){return b[1].length-a[1].length;});}

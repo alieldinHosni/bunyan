@@ -3,7 +3,7 @@
 import {actInfo, outdoorOf} from "../data/activities.js";
 import {t} from "./dict.js";
 import {S} from "../state.js";
-import {customOf, EXDB, exShort} from "../data/exercises.js";
+import {customOf, EXDB, exShort, shownAs} from "../data/exercises.js";
 import {setLang} from "../util.js";
 import {WHOLE} from "./exwhole.js";
 
@@ -297,7 +297,7 @@ function exName(n){
   /* Their own exercise keeps the name they gave it (3.77). */
   if(ar&&customOf(n))return n;
   if(ar&&WHOLE[n])return WHOLE[n];
-  var s=exShort(n);return ar?exAr(s,true):s;}
+  var s=exShort(n);return ar?exAr(s,true):shownAs(n)||s;}
 /* The standard name (EX_TERMS alone), for matching what is typed: "قرفصاء" finds
    "هاك سكوات". Arabic only; "" where it is the shown name already. Never displayed. */
 function exSpoken(n){

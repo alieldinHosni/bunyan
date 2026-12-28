@@ -1135,6 +1135,13 @@ old version.
 **29 app modules** under `js/` (plus `js/vendor/zxing.min.js`, which is not
 precached on purpose).
 
+## 28 December 2026 — 5.03: exercise cards say the name people know; a smaller library file
+
+- 65 exercises show a clearer name in English (`n` in exercises.json): "Side Plank" for "Side Bridge", "Rope Triceps Pushdown" where three cards said "Triceps Pushdown", "Hip Abduction Machine" for "Thigh Abductor". Fifteen
+  groups had the same words on their cards; none has now (tested). Names in history, plans and ids are untouched; the Arabic names too. The search and the coach know both.
+- Corrected, from their own steps: "Crossover Reverse Lunge" is a lunge with a turn, not a curtsy lunge (5.02 said so in the search). Curtsy Lunge joins the exercises waiting for a photo (four of those are in with this release: Lying Leg Raise, Single-Leg Leg Press, Fire Hydrant, Clamshell; 224 wait). Four other loose pairings removed.
+- exercises.json 133 → 98 KB: what follows from the name or is usual is left out and put back on loading (`fillLib`). All 879 records read back the same. Room for the rest to come without a slower start.
+
 ## 28 December 2026 — 5.02: exercises found by their famous names; 230 new ones wait for photos
 
 Owner: "if you think there are missing exercises and you can extend the library please do", "a lot of other famous exercises are missing … gym, machines, old school".
