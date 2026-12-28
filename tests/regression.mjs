@@ -8964,6 +8964,11 @@ await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the
   eq(await see({meal:true}),{red:0,all:true,say:"",same:true},"the meal as planned: whole, no red");
   eq(await see({meal:true,extra:200}),{red:20,all:true,say:"200 over",same:true},"200 more than its plan");
   eq((await see({meal:true,extra:200,lang:"ar"})).say,"200 فوق الهدف","in Arabic");
+  /* His lunch: three planned foods not eaten, something else eaten instead. The number is what was eaten, not all that is listed (1,804). */
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,M=await import("/js/engine/meals.js"),V=(await import("/js/ui/view.js")).V,id=M.mealSlots()[1].id,mk=(fid,n,k)=>({fid,n,label:"100 g",grams:100,kcal:k,p:20,c:0,f:8,src:"plan"});
+    S.prefs.lang="en";document.documentElement.dir="ltr";S.goals.kcal=1970;M.ownSlot(id).plan=[mk("chicken_breast_ck","Chicken Breast",330),mk("rice_egyptian","Rice",236),mk("mixed_veg","Mixed Vegetables",98)];
+    st.dayRec().meals[id]={items:[Object.assign(mk("charcoal_chicken","Charcoal Grilled Chicken",1140),{src:""})]};V.meal=id;(await import("/js/ui/render.js")).render();});await pause(page,700);
+  eq(await page.evaluate(()=>[document.querySelector("#app .fs-mac .k b").textContent,document.querySelector("#app .fs-mac .past").textContent]),["1,140","476 over"],"what was eaten, and how far past the plan");
 });
 await test("Search finds every food with the word in it (owner, 28 Dec: \"when I type in Chicken it didn't get me all the foods that has Chicken in it whether that was first, second, third word\"): all of them by scrolling, in English, Arabic or Franco, misspelled too",async page=>{
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));});

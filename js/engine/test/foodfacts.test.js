@@ -21,5 +21,8 @@ function run(t){
   /* A plan made on the old figures takes the new; one with figures of its own keeps them. */
   var keep=S,b=by("beef_lean");setS(normalize(JSON.parse(JSON.stringify(DEF))));
   S.mealSlots=[{id:"Lunch",plan:[{fid:"beef_lean",n:b.n,grams:200,kcal:374,p:52,c:0,f:18,src:"plan"},{fid:"beef_lean",n:b.n,grams:200,kcal:300,p:50,c:0,f:10,src:"plan"}]}];
-  t.eq([refigure(FOODDB),S.mealSlots[0].plan.map(function(x){return x.kcal;}),refigure(FOODDB)],[1,[260,300],0],"raw lean beef: 187 kcal was a cooked figure");setS(keep);}
+  t.eq([refigure(FOODDB),S.mealSlots[0].plan.map(function(x){return x.kcal;}),refigure(FOODDB)],[1,[260,300],0],"raw lean beef: 187 kcal was a cooked figure");
+  /* Owner, 28 Dec: three quarters of a grilled chicken were 162 g of protein. With its skin, roasted: USDA 239 kcal, 27.3 and 13.6 g; half a chicken without the bones 299 g. */
+  S.mealSlots=[{id:"Lunch",plan:[{fid:"charcoal_chicken",label:"1 × quarter chicken",grams:200,kcal:380,p:54,c:0,f:18,src:"plan"}]}];refigure(FOODDB);var q=S.mealSlots[0].plan[0];
+  t.eq([q.grams,q.label,q.kcal,Math.round(q.p),Math.round(q.f)],[150,"1 × quarter chicken",359,41,20],"a quarter of a grilled chicken, with its skin, off the bone");setS(keep);}
 export {run};

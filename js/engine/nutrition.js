@@ -32,6 +32,9 @@ function loadFoods(cb){
 function refigure(l){
   var by={},n=0;l.forEach(function(f){if(f.was)by[f.id]=f;});
   var fix=function(p){(p||[]).forEach(function(it){var f=by[it&&it.fid],g=it&&+it.grams;if(!f||!(g>0)||Math.abs(it.kcal-f.was[0]*g/100)>1.5||Math.abs((+it.p||0)-f.was[1]*g/100)>1)return;
+    /* Said by its measure ("1 × quarter chicken"), it stays that many, at what one weighs now. */
+    var m=/^(\d+)(½)? × (.+)$/.exec(it.label||""),u=m&&(f.s||[]).filter(function(x){return x[0]===m[3];})[0];
+    if(u)it.grams=g=(+m[1]+(m[2]?.5:0))*u[1];
     Object.assign(it,nutritionFor(f,g));n++;});};
   ((S&&S.mealSlots)||[]).forEach(function(s){fix(s.plan);Object.keys(s.week||{}).forEach(function(w){fix(s.week[w]);});});
   if(n)saveDB();return n;}
