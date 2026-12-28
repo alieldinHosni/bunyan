@@ -4130,7 +4130,7 @@ await test("Food photos (owner, 25 Dec): a food with one shows it in Add food, o
     const own=Object.keys(g.FOOD_PHOTOS),files=[...new Set(own.map(k=>g.FOOD_PHOTOS[k]))].flatMap(k=>["./img/food/"+k+"-s.webp","./img/food/"+k+"-l.webp"]);
     /* Every file, two dozen at a time: some 1,400 at once is more than the test server takes. */
     const gone=[];for(let i=0;i<files.length;i+=24)gone.push(...(await Promise.all(files.slice(i,i+24).map(f=>fetch(f).then(r=>r.ok?"":f)))).filter(Boolean));
-    return {n:own.length>=352,strange:own.filter(k=>!ids.includes(k)),uncached:files.filter(f=>!sw.includes('"'+f+'"')),gone};});
+    return {n:own.length>=352,strange:own.filter(k=>!ids.includes(k)&&!/^pack_/.test(k)),uncached:files.filter(f=>!sw.includes('"'+f+'"')),gone};});
   eq(G,{n:true,strange:[],uncached:[],gone:[]},"each photo is a food's, is there and is precached");
   await page.evaluate(async()=>{const st=await import("/js/state.js"),d=(await import("/js/util.js")).today(),it=(fid,n,k)=>({fid,n,label:"100 g",grams:100,kcal:k,p:9,c:9,f:9,src:"db"});
     st.S.days[d]=Object.assign({},st.S.days[d],{meals:{Breakfast:{items:[it("egg","Eggs",140),it("no_photo","A food without a photo",200)]}}});st.saveDB();
@@ -9525,6 +9525,59 @@ await test("A meal opens out of its circle and closes back into it (4.85), a pla
   eq(await page.evaluate(async()=>[(await import("/js/ui/view.js")).V.meal,document.querySelectorAll(".stillcopy").length]),["Dinner",0],"quick taps");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.prefs.anim=false;V.meal=null;(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await page.evaluate(()=>{document.querySelector('#app [data-meal="Lunch"]').click();return [document.querySelectorAll(".stillcopy").length,!!document.querySelector("#app .fs-meal")];}),[0,true],"still, with motion off");
+});
+await test("Products (owner, 28 Dec: \"save these barcodes … so when a client scans the app already knows it\"): scanned with no network, by either of the two lists; a brand typed in English or Arabic brings its products first; taken, it is in the log with its picture and still known; its figures add up, and nothing else in the app offers one",async(page,env)=>{
+  await eater(page,{lang:"en"});await pause(page,500);
+  const sum=await page.evaluate(async()=>{const o=[];for(const f of ["/products.json","/products-world.json"]){const j=await (await fetch(f)).json(),R=j.rows,codes=new Set(R.map(r=>r[0]));
+      o.push([/Open Food Facts/.test(j.source),R.length>5000,codes.size===R.length,R.filter(r=>r.length!==11||!/^\d{8}$|^\d{13}$/.test(r[0])||!r[1]||!(r[3]>=0&&r[3]<=905)||r[4]+r[5]+r[6]>102.5).length,
+        /* Fibre is counted in the carbs or beside them, by country. */
+        R.filter(r=>{const a=4*r[4]+4*r[5]+9*r[6];return Math.min(...[a,a+2*r[7],4*r[4]+4*Math.max(0,r[5]-r[7])+9*r[6]+2*r[7]].map(x=>Math.abs(x-r[3])))>Math.max(14,.125*r[3]);}).length]);}return o;});
+  eq(sum,[[true,true,true,0,0],[true,true,true,0,0]],"both lists: said where from, each barcode once, whole rows, calories what the rest comes to");
+  let asked=0;await env.ctx.route("**openfoodfacts.org/**",r=>{asked++;return r.abort();});
+  const got=await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),P=await import("/js/engine/products.js"),one=c=>new Promise(r=>N.lookupBarcode(c,(f,fail)=>r([f&&f.n,f&&f.kcal,fail])));
+    return [await one("6221031490309"),await one("0000000000000"),(await P.find("شيبسي",8)).length,(await P.find("chipsy",8)).length,P.isBrand("بيبسي"),P.isBrand("rice")];});
+  eq([got[0],got[1][0],got[1][2],asked],[["Doritos Chips",492,false],null,true,1],"known with no network; one that is not says it could not be looked up");eq(got.slice(2),[8,8,true,false],"by its brand, either way it is written");
+  await page.click("#app [data-addfood]");await pause(page,600);await page.fill("#fq","شيبسي");await page.waitForSelector("#sheet [data-fpickbr]");
+  eq(await page.evaluate(()=>{const a=[...document.querySelectorAll("#sheet .afres-b")];return [a[0].hasAttribute("data-fpickbr"),/crisps/.test(a[0].querySelector("img").src)];}),[true,true],"its products before the foods, with a picture");
+  await page.click("#sheet [data-faddbr]");await pause(page,500);
+  const log=await page.evaluate(async()=>{const {S}=await import("/js/state.js"),N=await import("/js/engine/nutrition.js"),d=(await import("/js/util.js")).today(),it=[].concat(...Object.values(S.days[d].meals).map(m=>m.items)).find(x=>/^off_/.test(x.fid));return [it.src,!!it.pk,!!N.foodById(it.fid)];});
+  eq(log,["off",true,true],"in the log, and known again");
+  /* From Recent it opens and is added like any food, and its amount is changed in what it is sold by. */
+  const again=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,w=()=>new Promise(k=>setTimeout(k,500));V.food={mode:"search",tab:"recent",sq:"",q:"",items:null,edit:-1};R();await w();
+    const b=document.querySelector('#sheet [data-fpick^="off_"]');if(!b)return "not in Recent";b.click();await w();return !!(V.food.pick&&/^off_/.test(V.food.pick.food.id))&&!!document.querySelector("#sheet [data-faddpick]");});
+  eq(again,true,"opened again from Recent");
+  /* What it is called and drawn as: a drink's picture on no sweet, a "pack" only where the size is the pack's. */
+  eq(await page.evaluate(async()=>{const P=await import("/js/engine/products.js"),j=(await (await fetch("/products.json")).json()).rows,soft=/^(water|energy|icedtea|malt|diet|cola|lemonsoda|orangesoda|soda|juice|drink)$/;
+    return [j.filter(r=>soft.test(r[9])&&r[3]>80).length,j.filter(r=>r[9]==="cola"&&r[3]<5&&!/diet|z[eé]ro|max|light|free|sans|دايت|زيرو|لايت|خالي|بدون/i.test(r[1]+r[2])).length,j.filter(r=>/\bporcs?\b|prosecco|pancetta/i.test(r[1])).length,
+      P.foodOf(["1","Chipsy","Chipsy",490,8,52,29,null,10,"crisps",0]).s[0][0],P.foodOf(["1","Chipsy","Chipsy",490,8,52,29,5,47,"crisps",1]).s[0][0],P.foodOf(["1","Cola","",42,0,10,0,null,500,"cola",1]).s[0][0],P.foodOf(["1","Chipsy","",490,8,52,29,null,10,"crisps",0]).fib===undefined];}),[0,0,0,"serving","pack","bottle",true],"what it is");
+});
+await test("How to make it (owner, 28 Dec: \"make sure the steps are easy and clear, and don't make the app overwhelmed\"): only on what is made in minutes; a page of its own, its photos and the amount under each, one short step at a time with what it takes lit, for the amount chosen, back to where it was; in Arabic too; not on a dish",async page=>{
+  for(const lang of ["en","ar"]){
+    await eater(page,{lang});await pause(page,500);
+    const see=async id=>{await page.evaluate(async id=>{const N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));const D=N.FOODDB.concat((await (await fetch("/tools/foods-waiting.json")).json()).foods);
+        V.sheet="addfood";V.sd={meal:"Lunch"};V.food={mode:"detail",tab:"search",sq:"",pick:{food:D.find(f=>f.id===id),si:0,n:1,u:null,amt:null,more:false,from:"search"}};(await import("/js/ui/render.js")).render();},id);await pause(page,400);};
+    await see("koshari");eq(await page.$("#sheet [data-fhow]"),null,"not on a dish");
+    await see("bulk_oats");eq([!!(await page.$("#sheet [data-fhow]")),await page.$("#sheet .fs-make")],[true,null],"there, and closed");
+    const read=()=>page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#sheet .fs-make "+s)];return {a:q("li b").map(e=>e.textContent),pics:q("li img").length,lit:q("li").map(e=>+e.classList.contains("on")).join(""),at:q("s.on").length,say:q("p").length,en:/[A-Za-z]{3}/.test(document.querySelector("#sheet .fs-make").textContent),wide:document.querySelector("#sheet").scrollWidth>innerWidth,cta:!!document.querySelector("#sheet [data-faddpick]"),long:q("p")[0].textContent.length};});
+    await page.click("#sheet [data-fhow]");await page.waitForSelector("#sheet .fs-make");
+    const one=await read();eq([one.a.length,one.pics,one.lit,one.at,one.say,one.en,one.wide,one.cta,one.long<60],[5,5,"01000",1,1,lang==="en",false,false,true],"photos, one step, the milk lit, nothing of the food's page under it, "+lang);
+    if(lang==="en")eq(one.a,["1¼ scoops","400 ml","8 tbsp","1","2 tbsp"],"by the scoop, the spoon and the piece");
+    await page.click('#sheet [data-hownext="1"]');await pause(page,200);const two=await read();eq([two.lit,two.at,await page.evaluate(()=>[...document.querySelectorAll("#sheet .fs-hb button")].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}))],["10111",2,true],"then the rest");
+    await page.click('#sheet [data-hownext="2"]');await pause(page,200);await page.click('#sheet [data-hownext="1"]');await pause(page,200);eq((await read()).at,2,"and back a step");
+    await page.click('#sheet [data-hownext="2"]');await pause(page,200);await page.click('#sheet [data-hownext="end"]');await pause(page,300);eq([await page.$("#sheet .fs-make"),!!(await page.$("#sheet [data-faddpick]"))],[null,true],"done: the amount again");
+    await page.click('#sheet [data-fcount="1"]');await pause(page,200);await page.click("#sheet [data-fhow]");await page.waitForSelector("#sheet .fs-make");eq((await read()).a[1]!==one.a[1],true,"it goes with the amount");
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.sheet=null;V.food=null;(await import("/js/ui/render.js")).render();});}
+  /* From a planned food too, on a sheet of its own. */
+  await page.evaluate(async()=>{const {S}=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V;S.prefs.lang="en";S.mealSlots=[{id:"Breakfast",plan:[{fid:"talbina",n:"Talbina",label:"250 g",grams:250,kcal:318,p:11,c:47,f:9,src:"plan"}]}];Object.assign(V,{tab:"food",meal:"Breakfast",sheet:null});(await import("/js/ui/render.js")).render();});await pause(page,500);
+  await page.evaluate(()=>document.querySelector("#app [data-pitem]").click());await page.waitForSelector("#app [data-pmake]");await page.evaluate(()=>document.querySelector("#app [data-pmake]").click());await page.waitForSelector("#sheet .fs-make");
+  eq(await page.$$eval("#sheet .fs-make li",a=>a.length),3,"talbina's three");await page.evaluate(()=>document.querySelector("#sheet [data-close],.sheet [data-close]").click());await pause(page,300);
+  const all=await page.evaluate(async()=>{const H=await import("/js/ui/howto.js"),D=(await (await fetch("/foods.json")).json()).foods.concat((await (await fetch("/tools/foods-waiting.json")).json()).foods).filter(f=>f.r),AR=(await import("/js/i18n/ar.js")).AR;
+    const said=[].concat(...Object.values(H.STEPS).map(x=>x.map(y=>y[0])),Object.values(H.ING).map(x=>x[0]),Object.values(H.THE),...Object.values(H.PINCH));
+    const pic=(await import("/js/data/foodicons.js")).FOOD_PHOTOS,box=document.createElement("div");
+    /* Every step says something and lights something, and everything that goes in is lit at some step. */
+    const bad=D.filter(f=>{const lit=new Set();let n=0;for(let i=0;i<4;i++){box.innerHTML=H.howHtml(f,f.s[0][1],i);const on=[...box.querySelectorAll("li")].map((e,j)=>e.classList.contains("on")?j:-1).filter(j=>j>=0);on.forEach(j=>lit.add(j));if(!on.length||!box.querySelector("p").textContent||/\{/.test(box.textContent))return true;n=box.querySelectorAll("li").length;}return lit.size!==n;}).map(f=>f.id);
+    return [D.length>70,D.filter(f=>f.r.some(x=>!H.ING[x[0]]||x[0]!=="pine"&&!pic[H.PIC[x[0]]||x[0]])).map(f=>f.id),bad,said.filter(k=>!AR[k])];});
+  eq(all,[true,[],[],[]],"every recipe has its ingredients with their photos, its steps and its Arabic");
 });
 await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);

@@ -1,3 +1,16 @@
+# BUNYAN 4.93 — products known by their barcode with no network, and how to make it — 28 December 2026
+
+Owner: "would you be able to save these barcodes … so when a client scans the app already knows it, if yes, add as many as you can … at least to have the names, and a picture", and of shakes' preparation: "use your best judgement … make sure the steps are easy and clear, and don't make the app overwhelmed".
+- **About 42,300 products** from Open Food Facts' own download (ODbL, CREDITS.md): `products.json`, 36,728 sold in Egypt and the Arab countries, Egypt's first, scanned and searched; `products-world.json`, 5,568 the rest of the world scans most, scanned only. Made by `tools/products-pick.py` and `tools/products.py`. The first is asked before the internet (`lookupBarcode`).
+- **Only labels that hold together**: a barcode with the right check digit, a name, all four figures, calories that are what the three come to; no serving's figures given as 100 g's, no sugared cola at 0, no pork or alcohol. Fibre a label does not give stays unknown. "Pack" only where the size is the pack's; else "serving".
+- **Kept once**: the two files are fetched a few seconds after the app opens and outlive updates (sw.js `later`), so an update does not download them again.
+- **Search** shows them under Products, a brand's before the foods when a brand is typed, in English or Arabic; the plain one before its flavours, one row for its sizes. They are never offered, only found.
+- **Pictures**: by kind, from the food photos there are, no brand's name or logo. 91 packs are asked for in part 8 of docs/design/food-photo-list.md (`pack_…`).
+- **How to make it** (`js/ui/howto.js`): a page of its own, from a food's page and a planned food's. What goes in it as photos, the amount for the portion chosen under each, and one short step at a time with what it takes lit. First built as a table and paragraphs under the food; the owner, of its picture: "like poor design, AI forms, PDF, not an app, and too much for the eye". On eight quick foods now, and on every drink with a recipe when its photo is in. Not on dishes: everybody cooks those their own way.
+- What a food holds moved from `mealplan.js` ALSO into foods.json `h`. Found on the way: borek, pide, manti, seafood soup, burrito and chicken tacos hold dairy, foleya peanuts, hommoseya honey.
+- A second model went through it: products that did nothing when tapped in Recent, kinds and sizes named wrong, "Water and ice" in hot drinks, Arabic plurals of spoons. All mended.
+- Not tried on a real phone's camera.
+
 # BUNYAN 4.92 — shakes and drinks, waiting for their photos; 71 more dishes — 28 December 2026
 
 Owner: "Does the food library include drinks? … shakes, protein shakes, bulking, cutting shakes, juices or any kind of drinks", then "Yes do it, and the more the merrier".

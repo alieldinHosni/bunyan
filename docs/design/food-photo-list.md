@@ -168,3 +168,99 @@ Sweets
 - `rice_milk`: Rice Milk (لبن الأرز): thin white milk in a glass, a few rice grains beside it
 - `coconut_drink`: Coconut Milk Drink (مشروب لبن جوز الهند): white milk in a glass, a small piece of coconut beside it
 - `energy_zero`: Energy Drink, Sugar-free (مشروب طاقة من غير سكر): plain silver can with no label
+
+## 8. Packs, December 2026
+
+91 pictures for the products found by their barcode: the pack as it is sold, in its colours. **No name, no logo, no letters or numbers of any kind, and no brand's own symbol, character or bottle shape**: those belong to the makers. One pack, standing or lying, whole in the frame, on the warm cream background of the other food photos, soft daylight, a little of what is in it where it says so. It is shown small and round, so the pack fills most of the picture.
+
+- `pack_cola_red`: a red drinks can, a soft white wave, no letters
+- `pack_cola_blue`: a deep blue drinks can, a soft red and white curve, no letters
+- `pack_cola_black`: a black drinks can, a thin red line, no letters
+- `pack_soda_orange`: a bright orange drinks can, orange slices drawn on it
+- `pack_soda_green`: a green drinks can, a lemon and lime slice drawn on it
+- `pack_energy_silver`: a slim silver and blue drinks can
+- `pack_crisps_red`: a red shiny crisps bag, crisps drawn on it
+- `pack_crisps_yellow`: a yellow shiny crisps bag, crisps drawn on it
+- `pack_crisps_tube`: a tall green cardboard tube of stacked crisps
+- `pack_corn_orange`: an orange and black shiny bag, triangle corn chips drawn on it
+- `pack_corn_puffs`: an orange shiny bag, cheese puffs drawn on it
+- `pack_choc_brown`: a dark brown chocolate bar wrapper, a silky wave, one end open
+- `pack_choc_purple`: a purple chocolate bar wrapper, one end open
+- `pack_choc_lilac`: a lilac chocolate bar wrapper, one end open
+- `pack_choc_white`: a white and orange small chocolate bar wrapper, one end open
+- `pack_choc_triangle`: a long cream triangular chocolate box
+- `pack_chocbar`: a brown and blue filled chocolate bar wrapper, caramel seen at the bitten end
+- `pack_wafer_red`: a red wafer bar wrapper, two wafer fingers beside it
+- `pack_biscuit_blue`: a blue biscuit pack, dark sandwich biscuits with white cream beside it
+- `pack_spread`: a glass jar of chocolate hazelnut spread, white lid, blank label
+- `pack_noodles`: a red and yellow square pack of instant noodles
+- `pack_croissant`: a blue and yellow filled croissant pack
+- `pack_water`: a clear plastic water bottle, blank pale blue label
+- `pack_energy`: a slim black and green drinks can
+- `pack_icedtea`: a clear bottle of amber iced tea, blank yellow label
+- `pack_malt`: a green glass bottle of golden malt drink, blank gold label
+- `pack_diet`: a silver drinks can
+- `pack_cola`: a dark brown and red drinks can
+- `pack_lemonsoda`: a green and yellow drinks can
+- `pack_orangesoda`: an orange drinks can
+- `pack_soda`: a plain bright turquoise drinks can
+- `pack_juice`: a juice carton with a straw hole, oranges and mango drawn on it
+- `pack_milk`: a white and blue one litre milk carton
+- `pack_chocomilk`: a small brown milk carton with a straw
+- `pack_yogurtdrink`: a small white bottle of drinking yogurt, blank blue label
+- `pack_yogurt`: a white pot of yogurt, foil lid half open
+- `pack_greek`: a white pot of thick yogurt, blue foil lid half open
+- `pack_cream`: a small carton of cream, white and red
+- `pack_butter`: a butter pack in gold foil, one corner open
+- `pack_cheese`: a block of yellow cheese in clear wrap, a slice cut
+- `pack_whitecheese`: a white and green carton of white cheese, a white cheese block beside it
+- `pack_spreadcheese`: a round box of cheese triangles, one triangle out
+- `pack_icecream`: a tub of ice cream, lid off, one scoop
+- `pack_crisps`: a plain green shiny crisps bag, crisps drawn on it
+- `pack_cornsnack`: a purple shiny snack bag, corn snacks drawn on it
+- `pack_popcorn`: a red and white striped popcorn bag
+- `pack_pretzel`: a yellow pack of salted crackers, three crackers beside it
+- `pack_nuts`: a clear bag of roasted peanuts and cashews, blank label
+- `pack_chocolate`: a plain red chocolate bar wrapper, one end open
+- `pack_darkchoc`: a black and gold chocolate bar wrapper, one end open
+- `pack_wafer`: an orange wafer pack, one wafer beside it
+- `pack_cake`: a small wrapped sponge cake, yellow wrapper, one end open
+- `pack_biscuit`: a red round biscuit pack, two plain biscuits beside it
+- `pack_creambiscuit`: a green sandwich biscuit pack, two biscuits beside it
+- `pack_gum`: a small blue pack of chewing gum, two sticks out
+- `pack_candy`: a bright bag of fruit sweets, a few beside it
+- `pack_protein`: a dark blue protein bar wrapper, the bar seen at the open end
+- `pack_cereal`: a yellow cereal box, corn flakes beside it
+- `pack_oats`: a round cardboard tub of oats, a few oats beside it
+- `pack_pasta`: a clear bag of dry pasta, blank blue label
+- `pack_rice`: a clear bag of white rice, blank green label
+- `pack_ricecake`: a clear bag of round rice cakes, blank label
+- `pack_bread`: a clear bag of sliced toast bread, blank label
+- `pack_flour`: a white paper bag of flour
+- `pack_ful`: an open tin of cooked fava beans, blank red label
+- `pack_legumes`: an open tin of chickpeas, blank green label
+- `pack_tuna`: a round tin of tuna, the lid half open, blank blue label
+- `pack_fish`: a flat tin of sardines, the lid half open
+- `pack_nuggets`: a red frozen chicken pack, two crumbed pieces beside it
+- `pack_meat`: a pack of sliced cold meat, clear front, blank label
+- `pack_meal`: a pizza box, open, a pizza in it
+- `pack_ketchup`: a red squeeze bottle of ketchup, blank label
+- `pack_mayo`: a white squeeze bottle of mayonnaise, blank blue label
+- `pack_tomatosauce`: a small tin of tomato paste, open, blank label
+- `pack_sauce`: a glass bottle of dark sauce, blank label
+- `pack_tahini`: a glass jar of tahini, blank label
+- `pack_halawa`: a round plastic tub of halawa, lid off
+- `pack_honey`: a glass jar of honey, blank label
+- `pack_jam`: a glass jar of strawberry jam, blank label
+- `pack_dates`: a clear box of dates, blank gold label
+- `pack_oil`: a clear bottle of golden cooking oil, blank label
+- `pack_coffee`: a glass jar of instant coffee, blank label
+- `pack_tea`: a yellow box of tea bags, one tea bag beside it
+- `pack_sugar`: a white paper bag of sugar, a little sugar beside it
+- `pack_dessert`: a small clear pot of caramel pudding
+- `pack_soup`: a yellow soup sachet, a small bowl of soup beside it
+- `pack_vegetables`: a green frozen vegetable bag, peas and carrots beside it
+- `pack_fruit`: a bag of frozen berries, a few berries beside it
+- `pack_drink`: a clear plastic bottle of a pink fruit drink, blank label
+- `pack_peanutbutter`: a glass jar of peanut butter, blank label
+- `pack_snack`: a plain green snack bar wrapper, one end open

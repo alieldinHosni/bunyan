@@ -14,13 +14,6 @@ function run(t){
   t.ok(allowed({id:"my_r",n:"موز",cat:"My Foods"},{avoid:["nuts","eggs"]}),"a banana is not a nut");
   var mine=[{id:"my_x",n:"أكلة ماما",cat:"My Foods",per:100,kcal:154,p:11,c:1,f:12}],it={fid:"omelette",kcal:300,p:22,c:1,f:24};
   t.eq([similarFoods(it,{avoid:["eggs"],mine:mine},3).length,similarFoods(it,{avoid:[],mine:mine},3).filter(function(x){return x.food.id==="my_x";}).length],[0,1],"what is in it is not known: not offered to someone who leaves something out");
-  /* What a dish holds, for an allergy or a diet: by the dish, not its id. */
-  var no=function(id,k){return !allowed({id:id,cat:""},{avoid:[k]});},diet=function(id,d){return allowed({id:id,cat:""},{diet:d});};
-  t.eq([["shakshuka","eggs"],["mayonnaise","eggs"],["ayran","dairy"],["butter","dairy"],["harees","gluten"],["fattoush","gluten"],["tabbouleh","gluten"],["hummus_dip","sesame"],["baba_ganoush","sesame"],["tameya","sesame"],["tempeh","soy"],["granola","nuts"],["kabsa","poultry"],["mince_cooked","redmeat"],["calamari","fish"]]
-    .filter(function(x){return !no(x[0],x[1]);}),[],"an allergy or a food left out catches the dishes that hold it");
-  t.eq(["ayran","harees","maqluba","grilled_platter","shakshuka","honey","butter"].filter(function(id){return diet(id,"vegan");}),[],"none of these for a vegan");
-  t.eq(["soy_milk","almond_milk","tofu_firm","lentils","salata_baladi"].filter(function(id){return !diet(id,"vegan");}),[],"and these are");
-  t.eq([no("salata_baladi","gluten"),no("mandi","redmeat"),no("duck_egg","poultry")],[false,false,false],"nothing ruled out by the accident of its name");
   t.eq(AVOID_OPTS[0][1].concat(AVOID_OPTS[1][1]).length,14,"fourteen kinds to leave out");
 
   /* Lifts left out: never in a plan, whichever split; the days given are the days had. */

@@ -253,8 +253,8 @@ function recalcItem(it){
   it.grams=g.g; it.label=g.label; it.n=nutritionFor(it.food,g.g);
   return it;}
 function toLogItem(it){
-  return {fid:it.food.id,n:it.name,label:it.label,grams:it.grams,src:it.src,
-          kcal:it.n.kcal,p:it.n.p,c:it.n.c,f:it.n.f,fib:it.n.fib};}
+  return Object.assign({fid:it.food.id,n:it.name,label:it.label,grams:it.grams,src:it.src,
+          kcal:it.n.kcal,p:it.n.p,c:it.n.c,f:it.n.f,fib:it.n.fib},it.food.pk?{pk:it.food.pk}:null);}
 function resolveItem(parsed){
   var hits=searchFoods(parsed.query,5);
   if(!hits.length){
@@ -359,9 +359,13 @@ function offBarcode(code,cb){
 function lookupBarcode(code,cb){
   var local=findByBarcode(code);
   if(local)return cb(local,false,true);
-  offBarcode(code,function(food,failed){
-    if(food)rememberBarcode(code,food);
-    cb(food,failed,false);
+  /* Then the products the app came with (engine/products.js, 4.93), with no network either; then online. */
+  import("./products.js").then(function(m){return m.byCode(code);}).catch(function(){return null;}).then(function(known){
+    if(known){rememberBarcode(code,known);cb(known,false,false);return;}
+    offBarcode(code,function(food,failed){
+      if(food)rememberBarcode(code,food);
+      cb(food,failed,false);
+    });
   });
 }
 
@@ -405,6 +409,8 @@ var BYID={n:-1,m:{}};
 function foodById(id){
   var my=S.myFoods||[],n=(FOODDB||[]).length+my.length;
   if(BYID.n!==n){BYID={n:n,m:{}};(FOODDB||[]).forEach(function(f){BYID.m[f.id]=f;});my.forEach(function(f){BYID.m[f.id]=f;});}
+  /* A product, by the barcode in its id: kept when it was scanned or taken from the list. */
+  if(!BYID.m[id]&&/^off_/.test(id||"")){var pr=(S.barcodes||{})[normBarcode(id.slice(4))];if(pr)return pr.f;}
   return BYID.m[id]||null;}
 /* Arabic names are in the food list, which loads on demand: a page that shows a planned or a logged
    food before anything asked for it had them in English, for good (owner, 27 Dec). What was wanted

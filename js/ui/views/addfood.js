@@ -16,7 +16,7 @@ import {empty} from "../../data/exercises.js";
 import {foodPic, foodPhoto} from "../../data/foodicons.js";
 import {camBtn, foodName1} from "../newex.js";
 import {frequentFoods} from "../../engine/formulas.js";
-import {density, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, unitGrams, unitKey,
+import {density, foodById, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, unitGrams, unitKey,
         unitLabel, UNIT_STEP, unitsFor, foodName} from "../../engine/nutrition.js";
 import {scanSupported} from "../../scan.js";
 import {S} from "../../state.js";
@@ -25,11 +25,6 @@ import {curDate, mealNow, V} from "../view.js";
 import {dayMeals, mealName, slotOf} from "../../engine/meals.js";
 
 /* ---- shared pieces --------------------------------------------------------- */
-function pool(){return (S.myFoods||[]).concat(FOODDB||[]);}
-function foodById(id){
-  var p=pool();
-  for(var i=0;i<p.length;i++)if(p[i].id===id)return p[i];
-  return null;}
 /* The servings a food offers, from its own data, with 100 g always among them so
    anything can be weighed. Exported: app.js reads it when the servings screen adds. */
 function isHundred(label){return /^100\s*g$/i.test(String(label||"").trim());}
@@ -170,7 +165,13 @@ function results(q){
   var st=V.food||{},hits=searchFoods(q,20).map(function(x){return x.f;});
   var off=(st.off&&st.off.q===q)?st.off.list:null;
   var h='<div class="aflbl">'+esc(t("Results for"))+' <span class="afq-echo">“'+esc(q)+'”</span></div>';
-  if(hits.length)h+=localCards(hits);
+  /* What is sold under a name, after what is eaten: a short list, never offered, only found (4.93). */
+  var br=st.br&&st.br.q===q?st.br.list:[];
+  /* A brand typed: its products, then the foods. */
+  var foods=hits.length?localCards(br.length?hits.slice(0,8):hits):'',first=br.length&&st.br.first;
+  if(!first)h+=foods;
+  if(br.length)h+=(first?'':'<div class="aflbl">'+esc(t("Products"))+'</div>')+'<div class="afresults two">'+br.map(function(f,i){return card(f,'data-fpickbr="'+i+'"','data-faddbr="'+i+'"');}).join("")+'</div>';
+  if(first&&foods)h+='<div class="aflbl">'+esc(t("Foods"))+'</div>'+foods;
   if(st.offBusy)h+=shimmer(t("Checking Open Food Facts…"));
   else if(st.offFail)h+=errCard(t("Unable to load nutrition data"),
     t("Open Food Facts could not be reached. The built-in database still works."),'data-offq="1"');
@@ -179,7 +180,7 @@ function results(q){
       +off.map(function(f,i){return card(f,'data-fpickoff="'+i+'"','data-fadd1off="'+i+'"');}).join("")
       +'</div>';
     else h+='<p class="afnote">'+esc(t("Nothing on Open Food Facts for that either."))+'</p>';}
-  if(!hits.length&&!off&&!st.offBusy&&!st.offFail)
+  if(!hits.length&&!br.length&&!off&&!st.offBusy&&!st.offFail)
     h+=empty("search",t("Nothing matches")+" “"+q+"”",
       t("It may be under another name, or not in the built-in database."),"");
   /* After a failed attempt the error card's own Retry is the way to try again, so the
@@ -278,6 +279,7 @@ function vDetail(){
   h+=macros({k:about(f,n.kcal),p:r1(n.p),c:r1(n.c),f:r1(n.f)},null,{k:esc(t("Calories")),p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});
   h+=ed?goBtn('data-fupdate="1"',esc(t("Update")),"check","afcta"):goBtn('data-faddpick="1"',esc(V.sd&&V.sd.pone?t("Have this instead"):t("Add to {x}").replace("{x}",intoName())),"check","afcta");
   h+='<div class="fs-foot">'+(w?'<button class="tlink d" data-dropfood="'+esc(w.id+"|"+w.i)+'">'+esc(t("Remove"))+'</button>':'')
+   +(f.r?'<button class="tlink" data-fhow="1">'+esc(t("How to make it"))+'</button>':'')
    +'<button class="tlink afmore" data-fmore="1" aria-expanded="'+(p.more?"true":"false")+'">'+esc(t(p.more?"Hide nutrition facts":"Nutrition facts"))+'</button></div>';
   if(p.more){
     var per=nutritionFor(f,100);
@@ -287,7 +289,7 @@ function vDetail(){
       gr=function(v){return '<bdi><span class="num">'+r1(v)+'</span>'+tu(" g")+'</bdi>';},kc=function(v){return '<span class="num">'+fmtN(v)+'</span>';};
     h+='<table class="fs-nt"><thead><tr><td></td><th scope="col">'+esc(t("This amount"))+'<small><bdi><span class="num">'+Math.round(g)+'</span>'+tu(" g")+'</bdi></small></th>'
      +(two?'<th scope="col">'+esc(t("To compare"))+'<small><bdi>'+esc(t("{n} g").replace("{n}","100"))+'</bdi></small></th>':'')+'</tr></thead><tbody>'
-     +rowN("Calories",kc(n.kcal),kc(per.kcal),"k")+rowN("Protein",gr(n.p),gr(per.p))+rowN("Carbs",gr(n.c),gr(per.c))+rowN("Fat",gr(n.f),gr(per.f))+rowN("Fibre",gr(n.fib),gr(per.fib))+'</tbody></table>'
+     +rowN("Calories",kc(n.kcal),kc(per.kcal),"k")+rowN("Protein",gr(n.p),gr(per.p))+rowN("Carbs",gr(n.c),gr(per.c))+rowN("Fat",gr(n.f),gr(per.f))+(f.fib==null?"":rowN("Fibre",gr(n.fib),gr(per.fib)))+'</tbody></table>'
      +(p.u&&VOLUME[p.u]?'<p class="fs-ns">'+esc(tl(am.label))+' ≈ '+Math.round(g)+tu(" g")+'</p>':'')
      +(f.src==="off"||f.src==="you"?'<p class="fs-ns">'+esc(t("Source"))+': '+(f.src==="off"?'Open Food Facts':esc(t("Your food")))+'</p>':'');}
   return h+'</div>';}
@@ -405,6 +407,9 @@ function vQuick(){
 function vAddFood(){
   var st=V.food||{};
   var mode=st.mode||((st.items&&st.items.length)?"quick":"search");
+  /* How to make it, for the amount chosen (4.93, ui/howto.js): a page of its own, back to the amount. */
+  var hw=st.pick&&st.pick.how;
+  if(mode==="detail"&&hw)return '<div class="fs fs-amt">'+afHead("",{back:'data-fhow="0"',sub:'<span class="afsub"><b>'+esc(foodName(st.pick.food))+'</b></span>'})+hw.view(st.pick.food,pickAmount(st.pick).g,hw.step)+'</div>';
   if(mode==="detail"&&st.pick)return vDetail();
   if(mode==="quick")return vQuick();
   return vSearch();}
