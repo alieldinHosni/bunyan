@@ -54,6 +54,8 @@ function vFood(){
   var sub=foodSub();if(sub!=null)return sub;
   if(V.fplan)return vFoodPlan();
   if(V.meal&&V.pitem&&V.pitem.id===V.meal){var one=vPlanned(dsel);if(one)return one;}
+  /* A meal since taken off the day, with nothing eaten at it, is no page to come back to. */
+  if(V.meal&&dayMeals(dsel).indexOf(V.meal)<0)V.meal=null;
   if(V.meal)return vMeal(dsel,V.meal);
   return vFoodToday(dsel);}
 /* ---- Food's plan page ---------------------------------------------------------------
@@ -99,6 +101,7 @@ function mitem(a,g,l,cls){return '<button class="item'+(cls||'')+'" '+a+'>'+glyp
 /* What the plan page's dots open: what is seldom wanted. The rest is on the page, where it is about. */
 function planMenu(){
   return '<h2>'+esc(t("Meal plan"))+'</h2><div class="list icl">'
+   +(mealSlots().some(function(x){return (x.plan||[]).length;})?mitem('data-shareplan="meals"',"share",t("Share my meal plan")):'')
    +mitem('data-pimport="1"',"download",t("Copy in a plan"))
    +mitem('data-myfoods="1"',"star",t("My foods"))+'</div>';}
 /* What the dots of a meal of the plan open. */
@@ -233,7 +236,7 @@ chg='<div class="fs-cc"><p>'+fi("swap")+'<span>'+esc(t(dsel===today()?"Changed f
      logged by mistake. */
   var links=(left.length&&show?'<button class="tlink" data-addfood="'+esc(name)+'">'+esc(t("Add food"))+'</button>':'')
     /* The whole meal another way, before anything is eaten (4.85). */
-    +(!items.length&&plan.length?'<button class="tlink fs-undo" data-mealideas="'+esc(name)+'">'+fi("swap")+'<span>'+esc(t("Another meal"))+'</span></button>':'')
+    +(!items.length&&plan.length?'<button class="tlink fs-undo" data-mealideas="'+esc(name)+'">'+fi("swap")+'<span>'+esc(t("Swap the whole meal"))+'</span></button>':'')
     +(items.length?'<button class="tlink fs-undo" data-unmeal="'+esc(name)+'">'+fi("back")+'<span>'+esc(t("I didn't eat this meal"))+'</span></button>':'');
   h+=chg;
   if(links)h+='<div class="fs-chga fs-links">'+links+'</div>';
@@ -281,10 +284,10 @@ function vPlanned(d){
     return '<button class="fs-row" data-k="in:'+esc(swapKey(x))+'" data-pinst="'+esc(swapKey(x))+'" aria-label="'+esc(t("Have {x} instead").replace("{x}",nm))+'">'+foodPic(foodOfItem(x.items[0]))
      +'<span class="fs-rt"><b>'+esc(nm)+'</b><small>'+nums(x.items.map(function(y){return tl(y.label);}).join(" + "))+(say?' · '+nums(say):'')+'</small></span><span class="fs-rk num">'+fmtN(kc)+'</span></button>';}).join("")+'</div>';};
   var sec=function(ttl,a){return a.length?'<h3 class="fs-sh">'+esc(t(ttl))+'</h3>'+rows(a):'';};
-  h+='<h2 class="fs-ih">'+esc(t("Have something else"))+'</h2>'
+  h+='<h2 class="fs-ih">'+esc(t(d===EVERY?"Swap it for":"Have something else"))+'</h2>'
    +'<button class="fs-srch" data-pfindone="1">'+fi("search")+'<span>'+esc(t("Search all foods"))+'</span></button>'
    +(any?'':'<p class="fs-chg">'+esc(t("Nothing in the food list is close enough."))+'</p>')
-   +sec("Foods you like",l.yours)+sec("Closest to your plan",l.close)+(l.more.length?'<section class="fs-lib">'+sec("More ideas",l.more.slice(0,shown))
+   +sec("Foods you like",l.yours)+sec(d===EVERY?"Similar foods":"Closest to your plan",l.close)+(l.more.length?'<section class="fs-lib">'+sec("More ideas",l.more.slice(0,shown))
      /* More arrive as the list is scrolled, as in the food library (js/ui/more.js). */
      +(l.more.length>shown?'<i class="fs-more" data-more="swaps" data-step="16" data-k="swmore:'+shown+'" aria-hidden="true"></i>':'')+'</section>':'');
   return h+'</div>';}
@@ -451,16 +454,16 @@ function goalCard(){
 
 /* The meal plan (owner, 28 Dec: "why would I log this whole plan from here … redesign this better, to be
    more making sense, more familiar and easy to predict"): what a normal day is made of. Its goal, changed
-   by a tap on it; its meals, each opening; one more meal at their foot; then a new plan, or sharing this
-   one. Eating is logged on Food, where the day is. */
+   by a tap on it; its meals, each opening; one more meal at their foot; then a new plan. Eating is logged on Food, where the day is. */
 function vPlan(){
   var sl=mealSlots(),g=S.goals,all=[],ro=sl.length>0&&V.reorder==="ms",names=S.prefs.lang==="ar"?"، ":", ";
   sl.forEach(function(x){all=all.concat(x.plan||[]);});
   var tot=sumNutrition(all),h=V.tgedit?goalCard():'';
-  if(all.length&&!V.tgedit)h+='<button class="fs-kcal fs-goal" data-tgedit="1" aria-label="'+esc(fmtN(tot.kcal)+tu(" kcal")+". "+t("Edit my daily goal"))+'"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+nums(t("kcal a day. Your goal is {n}").replace("{n}",fmtN(num(g.kcal))))+'<span class="ico ico-edit" aria-hidden="true"></span></small></button>'
+  var goal='<button class="fs-goal" data-tgedit="1" aria-label="'+esc(t("Edit my daily goal"))+'">'+nums(t("Goal {n} kcal").replace("{n}",fmtN(num(g.kcal))))+'<span class="ico ico-edit" aria-hidden="true"></span></button>';
+  if(all.length&&!V.tgedit)h+='<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal a day"))+'</small></div>'+goal
     +macros({p:Math.round(tot.p),c:Math.round(tot.c),f:Math.round(tot.f)},g,mw());
   /* Nothing planned: how to start. */
-  else if(!all.length)h+='<div class="fs-start"><h2>'+esc(t("No meal plan yet"))+'</h2><p>'+nums(t("Your goal is {n} kcal a day").replace("{n}",fmtN(num(g.kcal))))+'</p>'
+  else if(!all.length)h+='<div class="fs-start"><h2>'+esc(t("No meal plan yet"))+'</h2>'+goal
     +goBtn('data-pgen="1"',esc(t("Make it from my goals")),"right")+'<button class="tlink fs-alt" data-pimport="1">'+esc(t("Copy in a plan"))+'</button></div>';
   h+='<div class="tsec droutine"><h2 class="tsec-h">'+esc(t("Meals"))+'</h2>'+reorderBtn("ms",ro,true)+'</div>';
   h+='<div class="drows'+(ro?' ro ed':'')+'">';
@@ -469,14 +472,14 @@ function vPlan(){
     var sub=[pl.map(foodName).join(names),td?td+' '+t("to find"):""].filter(Boolean).join(" · ")||t("Nothing planned");
     h+='<div class="drow" data-k="ms:'+esc(x.id)+'" data-rowid="'+esc(x.id)+'">'
      +(ro?'<button class="drm" data-rmslot="'+esc(x.id)+'" aria-label="'+esc(t("Remove")+" "+mealName(x.id))+'"><i>'+XSVG+'</i></button>':'')
-     +'<button class="dmain" data-pslot="'+esc(x.id)+'"'+(pl.length?'':' aria-label="'+esc(mealName(x.id)+", "+t("Add food"))+'"')+'>'
+     +'<button class="dmain" '+(ro?'data-row':'data-pslot')+'="'+esc(x.id)+'"'+(pl.length?'':' aria-label="'+esc(mealName(x.id)+", "+t("Add food"))+'"')+'>'
      +'<span class="fs-mp" aria-hidden="true">'+(pl.length?mealPic(pl):'<i>'+fi("plus")+'</i>')+'</span>'
      +'<span class="dtext"><span class="drow-n">'+esc(mealName(x.id))+'</span><span class="drow-s">'+esc(sub)+'</span></span>'
      +(pl.length&&!ro?'<span class="fs-rk num">'+fmtN(pt.kcal)+'</span>':'')+(ro?'':'<span class="ico ico-chev" aria-hidden="true"></span>')+'</button>'
      +(ro?'<button class="dgrip" data-grip="'+esc(x.id)+'" aria-label="'+esc(t("Move")+" "+mealName(x.id))+'">'+GRIPSVG+'</button>':'')
      +'</div>';});
   h+='</div>'+(ro?'':'<button class="fs-addm" data-paddslot="1"><i aria-hidden="true">'+fi("plus")+'</i><span>'+esc(t("Add a meal"))+'</span></button>');
-  if(all.length&&!ro)h+='<div class="fs-two"><button data-pgen="1">'+fi("swap")+'<span>'+esc(t("New plan"))+'</span></button><button data-shareplan="meals">'+fi("share")+'<span>'+esc(t("Share"))+'</span></button></div>';
+  if(all.length&&!ro)h+='<button class="fs-new" data-pgen="1">'+fi("swap")+'<span>'+esc(t("Make a new plan"))+'</span></button>';
   if(!V.tgedit&&!ro)h+=goalCard();
   return h;}
 
@@ -487,7 +490,7 @@ function vPlanSlot(id){
   var x=slotOf(id);if(!x){V.pslot=null;return null;}
   if(V.pitem&&V.pitem.every&&V.pitem.id===id){var one=vPlanned(EVERY);if(one)return one;}
   var pl=x.plan||[],todo=x.todo||[],tot=sumNutrition(pl),pics=served(pl);
-  var h='<div class="fs fs-meal">'+fsTop(mealName(id),{menu:"pslotm",sub:t("Every day")})
+  var h='<div class="fs fs-meal">'+fsTop(mealName(id),{menu:"pslotm",sub:t("Your plan, every day")})
    +'<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,pl.length+todo.length))+'"><div class="fs-plate" data-k="plate">'+dish(pics?{}:tot)+pics+'</div>'
    +(pl.length?'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div></div><p class="fs-mline">'+macroLine(tot)+'</p>':'</div>');
   h+='<div class="fs-rows">'+pl.map(function(it,i){
@@ -504,7 +507,7 @@ function vPlanSlot(id){
        +'<button class="btn sm g ptodo-b" data-pfind="'+esc(id)+'|'+i+'">'+esc(t("Find"))+'</button></div>';});
     h+='</div></div>';}
   h+=goBtn('data-padd="'+esc(id)+'"',esc(t("Add food")));
-  return h+'<div class="fs-chga fs-links"><button class="tlink fs-undo" data-mealideas="'+esc(id)+'">'+fi("swap")+'<span>'+esc(t(pl.length?"Another meal":"Give me ideas"))+'</span></button></div></div>';}
+  return h+'<div class="fs-chga fs-links"><button class="tlink fs-undo" data-mealideas="'+esc(id)+'">'+fi("swap")+'<span>'+esc(t(pl.length?"Swap the whole meal":"Give me ideas"))+'</span></button></div></div>';}
 
 /* Import: the plan as text, read into meals before anything changes. What it found is
    shown meal by meal — matched foods with their amounts, and what matched nothing —

@@ -1,3 +1,13 @@
+# BUNYAN 4.86 — the meal plan is what you eat every day — 28 December 2026
+
+Owner, of the plan's three pages: "why would I log this whole plan from here … redesign this better, to be more making sense, more familiar and easy to predict the feature and every button in where it makes the most sense. Still be simple, and smart."
+- **The plan** (`views/food.js vPlan`): what a normal day comes to, its goal changed by a tap on it, its meals, Add a meal at their foot, then Make a new plan. Nothing is logged there: eating is ticked on Food, where the day is. The menu had eight rows; it has three (Share, Copy in a plan, My foods). Meal names are in Settings, Nutrition, where they also were.
+- **A meal of the plan** is the day's own meal page, saying Every day in place of the circles, and a food of it the day's own food page (V.pitem.every): amount, another food, Take it out of my plan, Swap the whole meal, each with Undo; a day already changed keeps its own (engine/meals.js daysKept). Rename and remove are behind its dots. One set of pages to learn, for one day or for every day.
+- They open out of their pictures as the day's do.
+- The guide and the coach's answer on sharing say where things are now.
+- A second model read it before it went out: a planned food found by the search now goes back to its meal (the first Back did nothing), and the plan keeps its back arrow after a new plan is looked at.
+- "The meal plan is for every day" in the browser.
+
 # BUNYAN 4.85 — the coach plans food with the person — 28 December 2026
 
 Owner: "make sure the coach shows a lot of flexibility in the food planning, and if the user selected a lot of food preference the coach should take this into consideration".

@@ -82,6 +82,11 @@ function planChanged(id,d){var c=dayCopy(id,d);return !!c&&sigOf(c.items)!==c.of
 function ownPlanFor(id,d,r){
   var c=dayCopy(id,d);if(c)return c;
   r.plan=r.plan||{};return r.plan[id]={of:sigOf(planOf(id)),items:JSON.parse(JSON.stringify(planOf(id)))};}
+/* The plan about to be changed for every day: a day from today on that has its own meal in this one's place
+   keeps it. Called before the change; what it returns, after. */
+function daysKept(id,from){
+  var l=Object.keys(S.days||{}).filter(function(d){return d>=from&&planChanged(id,d);}).map(function(d){return dayCopy(id,d);});
+  return function(){var s=sigOf(planOf(id));l.forEach(function(c){c.of=s;});};}
 /* The day's meals, each with what is planned for it on that date: what the coach reads. */
 function slotsOn(d){return mealSlots().map(function(s){return dayCopy(s.id,d)?Object.assign({},s,{plan:planFor(s.id,d)}):s;});}
 /* ---- ticked one by one (4.80, owner 27 Dec: "if I logged food by mistake and need to un-log it, there is
@@ -131,4 +136,4 @@ function importName(m,i){
   if(!m.name)return t("Meal {n}").replace("{n}",i+1);
   return m.name;}
 
-export {dayCopy, sigOf, eatenAt, leftFor, leftOn, ownPlanFor, planChanged, planFor, slotsOn, importName, dayMeals, hasPlan, isNamedId, mealName, mealSlots, mealStyle, NAMED, newSlot, nextMeal, numberedName, ownSlot, ownSlots, planOf, setStyle, slotOf};
+export {dayCopy, daysKept, sigOf, eatenAt, leftFor, leftOn, ownPlanFor, planChanged, planFor, slotsOn, importName, dayMeals, hasPlan, isNamedId, mealName, mealSlots, mealStyle, NAMED, newSlot, nextMeal, numberedName, ownSlot, ownSlots, planOf, setStyle, slotOf};

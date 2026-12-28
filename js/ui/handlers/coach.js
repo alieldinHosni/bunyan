@@ -390,7 +390,9 @@ function coachFix(id){
    plan gets: every food and amount can be changed before it is used. */
 function openMealPlan(prefs){
   loadFoods(function(){
-    V.assess=false;V.pcheck=false;resetNav();V.tab="food";V.fplan="plan";pushNav();
+    V.assess=false;V.pcheck=false;resetNav();V.tab="food";
+    /* Food, the plan, the review: back from each is the one before. */
+    V.fplan=V.meal=V.pitem=V.smeal=V.pslot=null;V.pimport=false;pushNav();V.fplan="plan";pushNav();
     /* Read once the food database is in: the log's foods are looked up in it. */
     Object.assign(prefs,ownFood());
     V.pimport=true;V.pgen=prefs;V.pitext="";V.ptargets=null;

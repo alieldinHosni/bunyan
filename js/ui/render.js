@@ -254,6 +254,7 @@ function render(){
     :V.tab==="coach"?"hub":"");
   /* A back swipe let go of: the page itself is back in place, and this render only goes over it
      (js/ui/edgeback.js). It has not moved, and nothing on it arrives. */
+  if(V.reorder==="ms"&&view!=="food/plan")V.reorder=null;   /* editing the list ends with leaving it */
   var kept=!!V.kept;V.kept=false;
   var moved=view!==lastView&&!kept;lastView=view;
   /* A page just opened starts at its top, however far down the one it was opened from was
