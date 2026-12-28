@@ -183,7 +183,7 @@ harcha|Harcha|Middle Eastern|حرشة|harsha,semolina flatbread|piece 70|750|sem
 kefta_tagine|Kefta Tagine with Eggs|Middle Eastern|طاجين كفتة بالبيض|kefta mkaouara|plate 300|1250|mince85_500 tomato600 egg200 onion150 olive40
 taktouka|Taktouka|Middle Eastern|تكتوكة|taktuka|bowl 150|800|pepper500 tomato600 olive60 garlic15
 loubia_moroccan|Moroccan White Beans|Middle Eastern|لوبيا مغربية|loubia|bowl 250|1300|navy300 tomato300 onion150 olive50 garlic15
-sellou|Sellou|Sweets|سلو|sfouf moroccan,zmita,سفوف مغربي|3 tbsp 45|1230|flour400 almond250 sesame200 butter200 honey150 sugar80
+sellou|Sellou|Sweets|سلو|sfouf moroccan,zmita,سفوف مغربي|2 tbsp 30|1230|flour400 almond250 sesame200 butter200 honey150 sugar80
 briouat|Almond Briouat|Sweets|بريوات باللوز|briwat|piece 30|850|phyllo200 almond300 honey200 sugar80 butter80
 kaab_ghzal|Kaab El Ghazal|Sweets|كعب الغزال|gazelle horns,cornes de gazelle|piece 25|880|flour250 almond400 sugar150 butter70 egg50
 makroudh|Makroudh with Dates|Sweets|مقروض|makroud,maqrout|piece 40|1300|semolina500 dates400 oil150 honey150
@@ -194,3 +194,68 @@ chakhchoukha|Chakhchoukha|Middle Eastern|شخشوخة|chekhchoukha|plate 400|220
 rechta|Rechta with Chicken|Middle Eastern|رشتة بالدجاج|rishta|plate 400|2400|flour400 wholechk800 turnip250 zucchini250 chickpeac150 onion200 ghee40
 mechouia|Mechouia Salad|Middle Eastern|سلطة مشوية تونسية|slata mechouia,grilled salad|plate 200|950|pepper500 tomato400 onion100 garlic15 olive50 tunaoil80 egg100
 kafteji|Kafteji|Middle Eastern|كفتاجي|kaftaji|plate 250|1000|pumpkin300 potato300 pepper200 tomato200 egg150 oil90
+# Drinks: water, tea and ice weigh in the glass and count for nothing.
+pshake_water|Protein Shake with Water|Beverages|بروتين شيك بالمية|بروتين بالماء|glass 330|330|whey30
+pshake_skim|Protein Shake with Skimmed Milk|Beverages|بروتين شيك بلبن خالي الدسم||glass 330|330|whey30 skim300
+pshake_milk|Protein Shake with Milk|Beverages|بروتين شيك باللبن||glass 330|330|whey30 milk300
+pshake_banana|Banana Protein Shake|Beverages|بروتين شيك بالموز|whey banana shake|glass 400|400|whey30 milk250 banana120
+pshake_choc|Chocolate Protein Shake|Beverages|بروتين شيك بالشوكولاتة|chocolate whey shake|glass 350|350|whey30 milk250 cocoa10 banana60
+pshake_straw|Strawberry Protein Shake|Beverages|بروتين شيك بالفراولة|strawberry whey shake|glass 430|430|whey30 skim250 straw150
+pshake_mango|Mango Protein Shake|Beverages|بروتين شيك بالمانجو|mango whey shake|glass 380|380|whey30 skim200 mango150
+pshake_blueb|Blueberry Yogurt Protein Shake|Beverages|بروتين شيك بالتوت والزبادي|berry whey shake|glass 430|430|whey30 skim200 blueb100 yogg100
+pshake_dates|Date Protein Shake|Beverages|بروتين شيك بالبلح|بروتين شيك بالتمر|glass 320|320|whey30 milk250 dates40
+pshake_coffee|Coffee Protein Shake|Beverages|بروتين شيك بالقهوة|proffee,mocha whey shake|glass 335|335|whey30 skim200 coffee3
+pshake_pb|Peanut Butter Protein Shake|Beverages|بروتين شيك بزبدة الفول السوداني|peanut whey shake|glass 400|400|whey30 skim250 pb20 banana100
+pshake_oats|Oat Protein Shake|Beverages|بروتين شيك بالشوفان|oats whey shake|glass 370|370|whey30 skim300 oatsd40
+pshake_avocado|Avocado Protein Shake|Beverages|بروتين شيك بالأفوكادو|avocado whey shake|glass 360|360|whey30 skim250 avocado70 honey10
+pshake_vegan|Vegan Protein Shake|Beverages|بروتين شيك نباتي|soy protein shake,plant protein shake|glass 380|380|soyp30 soymilk250 banana100
+yogurt_shake|Greek Yogurt and Banana Shake|Beverages|شيك زبادي يوناني بالموز|protein shake no powder,بروتين شيك من غير باودر|glass 460|460|yogg200 skim150 banana100 honey10
+bulk_oats|Bulking Shake, Oats and Banana|Beverages|شيك تضخيم بالشوفان والموز|mass shake,weight gain shake,شيك زيادة وزن|glass 660|660|whey40 milk400 oatsd80 banana110 pb30
+bulk_choc|Bulking Shake, Chocolate and Peanut|Beverages|شيك تضخيم بالشوكولاتة والفول السوداني|chocolate mass shake,weight gain shake|glass 650|650|whey40 milk400 oatsd50 cocoa15 pb30 banana100 honey15
+bulk_dates|Bulking Shake, Dates and Almonds|Beverages|شيك تضخيم بالبلح واللوز|date mass shake,شيك زيادة وزن بالتمر|glass 600|600|whey40 milk400 dates80 almond30 oatsd50
+bulk_avocado|Bulking Shake, Avocado and Honey|Beverages|شيك تضخيم بالأفوكادو والعسل|avocado mass shake|glass 640|640|whey40 milk400 avocado100 honey30 banana70
+bulk_icecream|Bulking Shake, Ice Cream and Banana|Beverages|شيك تضخيم بالآيس كريم والموز|ice cream mass shake|glass 600|600|whey40 milk300 icecream130 pb30 banana100
+bulk_mango|Bulking Shake, Mango and Yogurt|Beverages|شيك تضخيم بالمانجو والزبادي|mango mass shake|glass 650|650|whey40 yog250 milk150 mango150 oatsd45 honey15
+gain_halawa|Halawa and Banana Shake|Beverages|شيك حلاوة بالموز|halawa shake,شيك زيادة وزن من غير بروتين|glass 580|580|milk350 halva50 banana110 dates30 oatsd40
+gain_milk|High-calorie Shake without Powder|Beverages|شيك سعرات عالية من غير باودر|homemade mass gainer,weight gain shake no powder,جينر بيتي|glass 640|640|milk380 milkp40 oatsd60 pb35 banana110 honey15
+cut_berries|Cutting Shake, Berries|Beverages|شيك تنشيف بالتوت والفراولة|low calorie protein shake,شيك تخسيس|glass 480|480|whey30 skim200 straw100 blueb50
+cut_yogurt|Cutting Shake, Greek Yogurt and Strawberry|Beverages|شيك تنشيف بالزبادي والفراولة|low calorie protein shake|glass 470|470|whey15 yogg200 skim100 straw100
+cut_green|Cutting Shake, Green|Beverages|شيك تنشيف أخضر|green protein shake|glass 430|430|whey30 spinach50 cucumber100 apple80 lemonj10
+cut_coffee|Cutting Shake, Iced Coffee|Beverages|شيك تنشيف بالقهوة المثلجة|iced protein coffee,low calorie protein shake|glass 335|335|whey30 skim150 coffee3
+cut_choc|Cutting Shake, Chocolate|Beverages|شيك تنشيف بالشوكولاتة|low calorie chocolate protein shake|glass 340|340|whey30 skim200 cocoa10
+cut_pineapple|Cutting Shake, Pineapple|Beverages|شيك تنشيف بالأناناس|low calorie protein shake|glass 340|340|whey30 pineapple100
+cut_chia|Cutting Shake, Almond Milk and Chia|Beverages|شيك تنشيف بلبن اللوز والشيا|low calorie protein shake|glass 370|370|whey30 almondm250 chia10 straw80
+avocado_juice|Avocado with Milk and Honey|Beverages|عصير أفوكادو باللبن والعسل|avocado juice,avocado shake|glass 390|390|avocado120 milk250 honey20
+guava_milk|Guava with Milk|Beverages|جوافة باللبن|guava shake|glass 420|420|guava200 milk200 sugar20
+banana_milk|Banana with Milk|Beverages|موز باللبن|banana shake,banana milk|glass 410|410|banana150 milk250 sugar10
+mango_milk|Mango with Milk|Beverages|مانجو باللبن|mango shake|glass 380|380|mango150 milk220 sugar10
+straw_milk|Strawberry with Milk|Beverages|فراولة باللبن|strawberry shake,strawberry milk|glass 370|370|straw150 milk200 sugar20
+fig_milk|Figs with Milk|Beverages|تين باللبن|fig shake|glass 360|360|figs150 milk200 honey10
+cantaloupe_milk|Cantaloupe with Milk|Beverages|كنتالوب باللبن|cantaloupe shake,شمام باللبن|glass 390|390|cantaloupe200 milk180 sugar10
+dates_nuts_milk|Dates with Milk and Nuts|Beverages|بلح باللبن والمكسرات|date shake|glass 350|350|dates80 milk250 almond10 walnut10
+fruit_cocktail|Fruit Cocktail Juice|Beverages|كوكتيل فواكه|cocktail juice,كوكتيل عصير|glass 390|390|mango100 straw70 banana80 guava50 milk80 sugar10
+fakhfakhina|Fakhfakhina|Beverages|فخفخينا|fakhfakhina,fruit salad with ice cream|glass 450|450|mango70 banana60 straw60 apple60 guava50 icecream60 orangej90
+kiwi_juice|Kiwi Juice|Beverages|عصير كيوي||glass 320|320|kiwi200 sugar20
+pineapple_coconut|Pineapple and Coconut Drink|Beverages|عصير أناناس بجوز الهند|virgin pina colada,بينا كولادا|glass 300|300|pineapple150 coconutm60 sugar10
+orange_carrot|Orange and Carrot Juice|Beverages|عصير برتقال بالجزر|carrot orange|glass 300|300|orangej150 carrotj150
+cantaloupe_juice|Cantaloupe Juice|Beverages|عصير كنتالوب|عصير شمام,melon juice|glass 310|310|cantaloupe200 sugar10
+prickly_juice|Prickly Pear Juice|Beverages|عصير تين شوكي|teen shoky,cactus fruit juice|glass 300|300|prickly200 sugar10
+zabady_khalat|Zabady in the Blender|Beverages|زبادي خلاط|zabadi khalat|glass 320|320|yog250 milk50 sugar20
+zabady_honey|Zabady Shake with Honey|Beverages|زبادي خلاط بالعسل|zabadi bel asal|glass 320|320|yog250 milk50 honey20
+zabady_fruit|Zabady Shake with Strawberry|Beverages|زبادي خلاط بالفراولة|zabadi fruit|glass 330|330|yog200 straw100 sugar20
+cinnamon_milk|Cinnamon with Milk|Beverages|قرفة باللبن|erfa bel laban|glass 230|230|milk220 sugar10
+turmeric_milk|Golden Milk, Turmeric|Beverages|لبن بالكركم|golden milk,turmeric latte|glass 250|250|milk235 honey10
+ginger_lemon|Ginger, Lemon and Honey|Beverages|زنجبيل بالليمون والعسل|ginger lemon tea|glass 250|250|ginger5 lemonj15 honey15
+mint_tea|Moroccan Mint Tea|Beverages|شاي مغربي بالنعناع|atay,maghrebi tea,شاي بالنعناع|glass 200|200|sugar15 mint5
+jallab|Jallab|Beverages|جلاب|jallab juice|glass 290|290|grenadine45 raisin10 pine5
+spanish_latte|Spanish Latte|Beverages|سبانيش لاتيه|spanish latte|glass 265|265|milk200 condensed30 coffee3
+matcha_latte|Matcha Latte|Beverages|ماتشا لاتيه|matcha,green tea latte|glass 250|250|milk200 sugar8
+nutella_shake|Chocolate Hazelnut Milkshake|Beverages|ميلك شيك شوكولاتة بالبندق|nutella milkshake,ميلك شيك نوتيلا|glass 360|360|milk200 hazelspread40 icecream120
+oreo_shake|Cookies Milkshake|Beverages|ميلك شيك بسكويت شوكولاتة|oreo milkshake,cookies and cream,ميلك شيك أوريو|glass 370|370|milk190 icecream140 cookie40
+smoothie_green|Green Smoothie|Beverages|سموذي أخضر|spinach smoothie|glass 400|400|spinach60 banana100 mango80 lemonj10
+smoothie_berry|Berry Yogurt Smoothie|Beverages|سموذي توت بالزبادي|berry smoothie|glass 370|370|straw100 blueb80 banana80 yog110
+smoothie_tropical|Tropical Smoothie|Beverages|سموذي استوائي|mango pineapple smoothie|glass 350|350|mango100 pineapple100 orangej150
+smoothie_oats|Breakfast Oat Smoothie|Beverages|سموذي الشوفان|oat smoothie,oats and banana smoothie|glass 440|440|oatsd40 skim250 banana100 straw50
+smoothie_pb|Banana and Peanut Butter Smoothie|Beverages|سموذي الموز وزبدة الفول السوداني|peanut butter smoothie|glass 390|390|skim250 banana120 pb20
+smoothie_avocado|Avocado and Spinach Smoothie|Beverages|سموذي أفوكادو وسبانخ|avocado smoothie|glass 400|400|avocado70 spinach40 banana100 almondm190
+beet_juice_mix|Beetroot, Carrot and Orange Juice|Beverages|عصير بنجر وجزر وبرتقال|abc juice|glass 330|330|beetr80 carrotj120 orangej130

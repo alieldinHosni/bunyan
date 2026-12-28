@@ -3,7 +3,7 @@
    dashboard, node 13:12, and one meal's detail, node 13:118), My Foods (the meals you
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
-import {leaveOut} from "../../engine/conditions.js";
+import {drinksOut, offerTo} from "../../engine/conditions.js";
 import {shown as shownOf} from "../more.js";
 import {featOn, usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topAvatar} from "./home.js";
@@ -286,7 +286,7 @@ function mealIdeasSheet(){
 function pswaps(it,id,d){
   var ids=function(l){return l.reduce(function(o,x){o[x]=1;return o;},{});},pr=S.prefs||{},not={};
   planFor(id,d).forEach(function(x){if(x.fid)not[x.fid]=1;});
-  return insteadGroups(it,{pref:{diet:pr.diet,avoid:leaveOut(pr,S.profile),powder:pr.powder},home:stylesOf(pr.fstyle).indexOf("egy")>=0,mine:S.myFoods||[],liked:ids(pr.likes||[]),eaten:ids(frequentFoods(30).map(function(f){return f.id;})),not:not});}
+  return insteadGroups(it,{pref:offerTo(pr,S.profile),home:stylesOf(pr.fstyle).indexOf("egy")>=0,mine:S.myFoods||[],liked:ids(pr.likes||[]),eaten:ids(frequentFoods(30).map(function(f){return f.id;})),not:not});}
 function swapKey(x){return x.items.map(function(y){return y.fid;}).join("+");}
 /* What it is over or short by, in the words of whoever eats it; nothing where it is as good as the same. */
 function nearSays(x){
@@ -638,7 +638,7 @@ function vPlanFood(){
   var a=V.sd||{},m=V.pparse&&V.pparse[a.i],it=m&&m.items[a.j];
   if(!it)return '<p class="tiny">'+esc(t("This food is no longer in the plan."))+'</p>';
   var fig=function(x){return '<span class="num">'+x+'</span>';};
-  var pref=Object.assign({},V.pgen||{diet:(S.prefs||{}).diet,avoid:leaveOut(S.prefs,S.profile),powder:(S.prefs||{}).powder},{mine:S.myFoods||[]});
+  var pref=Object.assign({},V.pgen||offerTo(S.prefs,S.profile),{mine:S.myFoods||[]});if(V.pgen)pref.avoid=(pref.avoid||[]).concat(drinksOut(S.profile));
   var alts=similarFoods(it,pref,6);
   var h='<h2>'+esc(foodName(it))+'</h2>'
    +'<p class="pf-n">'+esc(tl(it.label||""))+' · '+fig(fmtN(it.kcal)+tu(" kcal")+'')+' · '+esc(t("P"))+' '+fig(r1(it.p)+tu("g")+'')+' · '+esc(t("C"))+' '+fig(r1(it.c)+tu("g")+'')+' · '+esc(t("F"))+' '+fig(r1(it.f)+tu("g")+'')+'</p>'

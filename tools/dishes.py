@@ -21,25 +21,34 @@ ING={"flour":169761,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":1
 "mushroom":169251,"olives":169096,"basil":172232,"peas":170419,"kidney":175194,"lentil":172420,"splitlentil":174284,"chickpea":173756,"chickpeac":173757,"mungo":174259,
 "peanut":173806,"almond":170567,"walnut":170187,"pine":170591,"pist":170184,"cashew":170162,"sesame":170150,"tahini":170189,"dates":168191,"prunes":168162,"raisin":168165,
 "sugar":169655,"honey":169640,"molasses":168820,"mango":169910,"soy":174277,"fenugreek":171324,"yeast":175043,"tea":173227,
-"barleyf":169739,"ricefl":169714,"chard":169991,"beet":169145,"dandelion":169226,"broadb":170377,"favad":175205,"coconut":170170,"figsd":174665,"apridry":173941,"navy":175202,"crumbs":174928,"banana":173944,"halva":167996,"jam":169641,"chliver":171060,"tilapia":175176,"grouper":171962,"turnip":170465,"shank":169441,"dill":172233}
-HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm","eggs":"egg yolk","gluten":"flour wwflour semolina bulgur pasta couscous phyllo pita wheat soy barleyf crumbs",
-"nuts":"almond walnut pine pist cashew","peanuts":"peanut","sesame":"sesame tahini halva","soy":"soy","shellfish":"shrimp squid","fish":"mullet bass cod carp tunaoil tilapia grouper",
-"redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc shank","poultry":"chicken thigh wholechk tbacon chliver","legumes":"kidney lentil splitlentil chickpea chickpeac mungo broadb favad navy"}
+"barleyf":169739,"ricefl":169714,"chard":169991,"beet":169145,"dandelion":169226,"broadb":170377,"favad":175205,"coconut":170170,"figsd":174665,"apridry":173941,"navy":175202,"crumbs":174928,"banana":173944,"halva":167996,"jam":169641,"chliver":171060,"tilapia":175176,"grouper":171962,"turnip":170465,"shank":169441,"dill":172233,
+"whey":173180,"soyp":173181,"skim":171269,"yogg":170894,"oatsd":169705,"pb":172470,"cocoa":169593,"coffee":171893,"chia":170554,"avocado":171705,"straw":167762,"blueb":171711,"pineapple":169124,"kiwi":168153,"guava":173044,"apple":171688,"orangej":169098,"carrotj":170491,"watermelon":167765,"cantaloupe":169092,"figs":173021,"prickly":167750,"icecream":167575,"cookie":172718,"condensed":171275,"coconutm":170173,"soymilk":175215,"almondm":174832,"ginger":169231,"mint":173475,"grenadine":168088,"hazelspread":168000,"beetr":169146}
+HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm whey skim yogg icecream condensed hazelspread","eggs":"egg yolk icecream","gluten":"flour wwflour semolina bulgur pasta couscous phyllo pita wheat soy barleyf crumbs cookie oatsd",
+"nuts":"almond walnut pine pist cashew almondm hazelspread halva","peanuts":"peanut pb hazelspread","sesame":"sesame tahini halva","soy":"soy soyp soymilk cookie hazelspread whey","shellfish":"shrimp squid","fish":"mullet bass cod carp tunaoil tilapia grouper",
+"honey":"honey","redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc shank","poultry":"chicken thigh wholechk tbacon chliver","legumes":"kidney lentil splitlentil chickpea chickpeac mungo broadb favad navy"}
 FRIED="chebakia fish_and_chips brik gulab_jamun batata_harra znoud_elsit khanfaroosh mbattan kafteji briouat makroudh"
+# Kinds of food the coach can be told to leave out (mealplan.js FAMILY), by ingredient.
+KIND={"banana":"banana","mango":"mango","apple":"apple","orange":"orangej","dates":"dates","strawberry":"straw","yogurt":"yog yogg","oats":"oatsd"}
 def rd(v):v=round(v,1);return int(v) if v==int(v) else v
 def dishes(G):
-    out=[]
+    out=[];drinks=False
     for l in open(os.path.join(R,"tools/dishes.txt"),encoding="utf-8"):
-        l=l.rstrip("\n")
+        l=l.rstrip("\n");drinks=drinks or l.startswith("# Drinks")
         if not l or l[0]=="#":continue
         c=l.split("|");i,n,cat,ar,al,sv,w,ing=c[:8];lost=float(c[8]) if len(c)>8 else 0;w=float(w)
-        t=dict.fromkeys(("p","c","f","fib"),0.0);raw=0;parts=[];holds=set()
+        t=dict.fromkeys(("p","c","f","fib"),0.0);raw=0;parts=[];holds=set();kinds=set()
         for x in ing.split():
             k=max((k for k in ING if x.startswith(k) and re.fullmatch(r"\d+",x[len(k):])),key=len);g=float(x[len(k):]);u=G[str(ING[k])];raw+=g
             for a,b in(("p","203"),("c","205"),("f","204"),("fib","291")):t[a]+=g*(u.get(b) or 0)/100
             parts.append((u["d"],int(g),ING[k]))
             for h,ks in HOLDS.items():
                 if k in ks.split():holds.add(h)
+            for h,ks in KIND.items():
+                if k in ks.split():kinds.add("k:"+h)
+            if k in("whey","soyp"):kinds.add("powder")
+            if k in("sugar","honey","condensed","grenadine","icecream","hazelspread"):kinds.add("n:sugar")
+        if i.startswith("cut_"):kinds.add("n:cut")
+        if re.match("bulk_|gain_",i):kinds.add("n:bulk")
         t["f"]-=lost
         v={a:b/w*100 for a,b in t.items()}
         kcal=4*v["p"]+4*v["c"]+9*v["f"]
@@ -48,7 +57,9 @@ def dishes(G):
             m=re.match(r"(.*) (\d+)$",y);s.append([m.group(1),int(m.group(2))])
         if s[-1][0]!="100 g":s.append(["100 g",100])
         if i in FRIED.split():holds.add("fried")
-        out.append(({"id":i,"n":n,"cat":cat,"per":100,"kcal":int(round(kcal)),**{a:rd(b) for a,b in v.items()},"s":s,"a":[ar]+[z for z in al.split(",") if z.lower()!=n.lower()],"src":"est"},parts,int(w),int(raw),holds,int(lost)))
+        # What a drink holds goes with it in foods.json ("h"); a dish's is in mealplan.js (ALSO).
+        h={"h":sorted(holds)+sorted(kinds)} if drinks and (holds or kinds) else {}
+        out.append(({"id":i,"n":n,"cat":cat,"per":100,"kcal":int(round(kcal)),**{a:rd(b) for a,b in v.items()},"s":s,"a":[ar]+[z for z in al.split(",") if z and z.lower()!=n.lower()],"src":"est",**h},parts,int(w),int(raw),holds,int(lost)))
     return out
 if __name__=="__main__":
     G=json.load(open(sys.argv[1]));D=dishes(G);P=[os.path.join(R,x) for x in ("foods.json","tools/foods-waiting.json")];J=[json.load(open(p,encoding="utf-8")) for p in P]

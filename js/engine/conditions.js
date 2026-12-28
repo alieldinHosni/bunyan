@@ -194,6 +194,12 @@ var FOLLOW_DAYS=28;
    expecting or have not long had a baby: nothing asks for more of it. */
 /* What is left out of any food offered or planned: what they said, and what pregnancy rules out. The one place that says so. */
 function leaveOut(pr,p){return ((pr||{}).avoid||[]).concat(isPreg(p||{})?["p:"]:[]);}
+/* Drinks not offered to them (4.92): a cutting shake only to who is losing weight and may, a bulking one only to who
+   is gaining, sugared ones not with diabetes. All can still be found and logged. "n:" goes with a drink's own "h". */
+function drinksOut(p){p=p||{};var o=[];if(!/^(lose|recomp)$/.test(p.goal)||noCut(p))o.push("n:cut");if(p.goal!=="gain")o.push("n:bulk");
+  if((p.conds||[]).indexOf("diabetes")>=0)o.push("n:sugar");return o;}
+/* What a food offered in another's place must keep to. Powder only for who said they use it, and not with kidney disease. */
+function offerTo(pr,p){pr=pr||{};return {diet:pr.diet,avoid:leaveOut(pr,p).concat(drinksOut(p)),powder:!!pr.powder&&!kidneys(p)};}
 function smallOnPurpose(p){return lightOnPurpose(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
 function lightOnPurpose(p){p=p||{};return p.stress==="high"||(num(p.sleep)>0&&num(p.sleep)<6);}
 function addDays(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
@@ -257,4 +263,4 @@ function holdFood(w){return /^(age|preg|birth)$/.test(w)?"Nothing is taken off y
    takes the hands, or after a fall. */
 function easyStart(p){p=p||{};var s=p.steady||{};return num(p.age)>=OLDER&&(p.level==="new"||String(s.chair)==="0"||String(s.fall)==="1");}
 
-export {leaveOut, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+export {drinksOut, leaveOut, offerTo, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};

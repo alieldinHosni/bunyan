@@ -14,6 +14,7 @@ import {mealOptions} from "../../engine/mealwith.js";
 import {moreMeals} from "../../engine/mealmore.js";
 import {eatenToday, who} from "../../engine/formulas.js";
 import {isPreg, kidneys} from "../../data/goals.js";
+import {offerTo} from "../../engine/conditions.js";
 import {addDays, isoWeekday, wdName} from "../../engine/schedule.js";
 import {isWeek, plansOf, leftOn, mealName, planFor, slotsOn} from "../../engine/meals.js";
 import {FOODDB, foodName, sumNutrition} from "../../engine/nutrition.js";
@@ -190,7 +191,7 @@ function mealAsk(text){
 /* ---- answered ------------------------------------------------------------------------------ */
 function byId(id){return (S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===id;})[0];}
 /* While pregnant: nothing raw or cured, no liver, no soft cheese that may not be pasteurised. */
-function prefOf(){var pr=S.prefs||{};return {diet:pr.diet,avoid:(pr.avoid||[]).concat(isPreg(who())?["p:"]:[]),powder:!!pr.powder,style:pr.fstyle||"egy",likes:pr.likes||[],mine:S.myFoods||[]};}
+function prefOf(){var pr=S.prefs||{};return Object.assign(offerTo(pr,who()),{style:pr.fstyle||"egy",likes:pr.likes||[],mine:S.myFoods||[]});}
 /* The meal it is about: the one named, else the next one not eaten, else the last. fit: a food that has
    its own time of day (eggs for breakfast) goes there while it is still to come. */
 function slotFor(name,kind,d0){

@@ -126,6 +126,7 @@ var KNOWN={
     {k:"bagilla",cu:"gulf",w:.35,s:[P(["bagilla_dihin"],150,400),P(TC.slice(0,2),80,150),P(["egg_boiled"],50,150,1)]},
     {k:"masoob",cu:"gulf",w:.35,s:[P(["masoob","areeka","aseeda_dates"],80,250),P(["greek_yog_0","laban_rayeb"],50,300)]},
     {k:"harcha",cu:"med",w:.4,s:[P(["harcha","msemen"],50,150),P(["gebna_areesh","egg_boiled","greek_yog_0"],50,300),P(["honey","olive_oil"],5,20,1)]},
+    {k:"smoothie+egg",cu:"intl",w:.3,s:[P(L("smoothie_oats smoothie_berry smoothie_pb smoothie_green"),250,440),P(["egg_boiled","egg_scrambled"],50,200),P(TOAST,30,100,1)]},
     {k:"besara",cu:"egy",w:.2,s:[P(["besara"],150,350),P(BR,30,150),P(TC,80,150),P(["egg_boiled","gebna_areesh"],50,200,1)]},
     {k:"egg+basterma",cu:"egy",w:.1,s:[P(["eggs_basterma"],80,220),P(BR,30,150),P(TC,80,150),P(["gebna_areesh","labneh"],30,150,1)]},
     {k:"fteer",cu:"egy",w:.3,s:[P(["fteer"],50,130),P(["gebna_areesh","gebna_talaga"],50,250),P(["honey"],5,20,1),P(TC.slice(0,2),80,150,1),P(["egg_boiled"],50,150,1)]},
@@ -209,6 +210,11 @@ var KNOWN={
     {k:"tofu+rice",cu:"intl",w:.5,s:[P(["tofu_firm"],100,300),P(["rice_basmati","brown_rice"],80,350),P(["broccoli_ck","mixed_veg"],100,200),P(["sesame","olive_oil"],5,20,1)]}
   ],
   Snack:[
+    {k:"pshake",cu:"",w:.15,s:[P(L("pshake_banana pshake_milk pshake_skim pshake_straw pshake_choc pshake_mango pshake_dates pshake_coffee pshake_pb pshake_oats pshake_blueb pshake_vegan yogurt_shake"),250,450),P(L("apple dates almonds"),16,180,1)]},
+    {k:"cutshake",cu:"",w:.3,s:[P(L("cut_berries cut_yogurt cut_coffee cut_choc cut_green cut_pineapple cut_chia"),250,450),P(L("apple orange almonds"),16,180,1)]},
+    {k:"bulkshake",cu:"",w:.4,s:[P(L("bulk_oats bulk_choc bulk_dates bulk_mango bulk_avocado bulk_icecream gain_milk gain_halawa"),250,450),P(L("almonds walnuts"),8,30,1)]},
+    {k:"zabady",cu:"egy",w:.25,s:[P(L("zabady_khalat zabady_honey zabady_fruit"),200,350),P(L("dates apple almonds"),16,180,1)]},
+    {k:"milkjuice",cu:"egy gulf",w:.4,s:[P(L("banana_milk avocado_juice mango_milk guava_milk straw_milk dates_nuts_milk"),200,400),P(L("almonds walnuts"),8,30,1)]},
     {k:"khoshaf",cu:"egy",w:.35,s:[P(["khoshaf"],60,200),P(["greek_yog_0","milk_skim","laban_rayeb"],100,300)]},
     {k:"hummus_sham",cu:"egy",w:.15,s:[P(["hummus_sham"],100,300),P(["orange","guava","apple"],80,200),P(["greek_yog_0"],80,250,1)]},
     {k:"belila",cu:"egy",w:.25,s:[P(["belila"],60,220),P(["milk_skim","milk_semi","greek_yog_0"],100,300)]},
@@ -250,6 +256,8 @@ function combos(lists){
 
 /* A serving someone counts by, else grams. */
 function stepFor(f,lo,hi){
+  /* A big shake is half a glass or a glass. */
+  if(/^(bulk|gain)_/.test(f.id))return Math.round(f.s[0][1]/2);
   var u=(f.s||[]).filter(function(x){return x[1]>=8&&!/^\d/.test(x[0])&&!/^(cup|bowl|plate|glass|pot|serving|tbsp|tsp)/i.test(x[0]);})[0];
   /* A loaf comes in halves. */
   if(u&&u[1]<=hi&&u[1]<=130)return u[1]>=60&&/loaf|pita|roll|bread|wrap|naan/i.test(u[0])?Math.round(u[1]/2):u[1];

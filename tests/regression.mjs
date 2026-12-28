@@ -4109,8 +4109,21 @@ await test("New foods (owner, 26 Dec: Egypt, Arab countries, other kitchens): fo
     return {n:D.length,bare:L.slice(568).filter(f=>!P[f.id]).map(f=>f.id),once:new Set(D.map(f=>f.id)).size===D.length,est:nw.filter(f=>f.src==="est").length,off:nw.filter(f=>Math.abs(f.kcal-4*f.p-4*f.c-9*f.f)>Math.max(15,.2*f.kcal)).map(f=>f.id),
       whole:nw.filter(f=>!f.s.length||f.s.some(s=>!(s[1]>0))||!f.a.some(a=>/[\u0600-\u06FF]/.test(a))||f.p+f.c+f.f>101).map(f=>f.id),
       q:[find("كنافة"),find("tiramisu"),find("tzatziki"),find("كرشة")],
-      holds:Object.keys(want).filter(id=>JSON.stringify(al.filter(k=>!M.allowed(D.find(f=>f.id===id),{avoid:[k]})))!==JSON.stringify(al.filter(k=>want[id].includes(k))))};},{"pad_thai": ["eggs", "gluten", "peanuts", "shellfish", "soy"], "clams_gandofli": ["shellfish"], "tiramisu": ["dairy", "eggs", "gluten", "nuts"], "mixed_nuts": ["nuts", "peanuts"], "tzatziki": ["dairy"], "white_chocolate": ["dairy", "nuts", "soy"], "paneer": ["dairy"], "lentils_dry": [], "sharkaseya": ["dairy","gluten","nuts"], "asal_tahina": ["sesame"], "agashe": ["peanuts"], "makhlama": ["eggs"], "roz_ahmar": [], "mandi_lamb": ["dairy","nuts"], "gers_ogaily": ["dairy","eggs","gluten","sesame"]});
-  eq(r,{n:948,bare:[],once:true,est:194,off:[],whole:[],q:["konafa","tiramisu","tzatziki","tripe_kersha"],holds:[]});
+      holds:Object.keys(want).filter(id=>JSON.stringify(al.filter(k=>!M.allowed(D.find(f=>f.id===id),{avoid:[k]})))!==JSON.stringify(al.filter(k=>want[id].includes(k))))};},{"pad_thai": ["eggs", "gluten", "peanuts", "shellfish", "soy"], "clams_gandofli": ["shellfish"], "tiramisu": ["dairy", "eggs", "gluten", "nuts"], "mixed_nuts": ["nuts", "peanuts"], "tzatziki": ["dairy"], "white_chocolate": ["dairy", "nuts", "soy"], "paneer": ["dairy"], "lentils_dry": [], "sharkaseya": ["dairy","gluten","nuts"], "asal_tahina": ["sesame"], "agashe": ["peanuts"], "makhlama": ["eggs"], "roz_ahmar": [], "bulk_oats": ["dairy","gluten","peanuts","soy"], "oreo_shake": ["dairy","eggs","gluten","soy"], "bulk_dates": ["dairy","gluten","nuts","soy"], "pshake_vegan": ["soy"], "rice_milk": [], "mandi_lamb": ["dairy","nuts"], "gers_ogaily": ["dairy","eggs","gluten","sesame"]});
+  eq(r,{n:1046,bare:[],once:true,est:258,off:[],whole:[],q:["konafa","tiramisu","tzatziki","tripe_kersha"],holds:[]});
+});
+await test("Drinks (owner, 28 Dec: \"shakes, protein shakes, bulking, cutting shakes, juices\"): nothing made with protein powder for whoever has said no powder, no honey for a vegan, and a shake's calories are what it is called; a cutting shake is offered only to who is losing weight and may, a bulking one to who is gaining, a sugared one not with diabetes, powder not with kidney disease or before they say they use it",async page=>{
+  const r=await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js");await new Promise(r=>N.loadFoods(r));
+    const D=N.FOODDB.concat((await (await fetch("/tools/foods-waiting.json")).json()).foods),ids=q=>D.filter(f=>q.test(f.id)),glass=f=>f.kcal*f.s[0][1]/100,pro=f=>f.p*f.s[0][1]/100;
+    return {powder:ids(/^(pshake|bulk|cut)_|^protein_drink/).filter(f=>M.allowed(f,{powder:false})||!M.allowed(f,{powder:true})).map(f=>f.id),none:ids(/^(gain_|yogurt_shake|avocado_juice)/).filter(f=>!M.allowed(f,{powder:false})).map(f=>f.id),
+      vegan:D.filter(f=>f.cat==="Beverages"&&/honey/i.test(f.n)&&M.allowed(f,{diet:"vegan"})).map(f=>f.id),
+      big:ids(/^(bulk|gain)_/).filter(f=>glass(f)<600).map(f=>f.id),small:ids(/^cut_/).filter(f=>glass(f)>260||pro(f)<20).map(f=>f.id),n:ids(/^(pshake|bulk|gain|cut)_/).length};});
+  eq(r,{powder:[],none:[],vegan:[],big:[],small:[],n:29},"every shake");
+  const who=await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js"),C=await import("/js/engine/conditions.js");
+    const D=N.FOODDB.concat((await (await fetch("/tools/foods-waiting.json")).json()).foods),A=["pshake_milk","cut_berries","bulk_oats","banana_milk"].map(id=>D.find(f=>f.id===id));
+    return [[{powder:true},{goal:"lose",age:30}],[{powder:true},{goal:"gain",age:30}],[{powder:true},{goal:"lose",age:16}],[{powder:true},{goal:"lose",age:30,sex:"f",conds:["pregnancy_late"]}],[{},{goal:"lose",age:30}],[{powder:true},{goal:"maintain",age:50,conds:["diabetes"]}],[{powder:true},{goal:"maintain",age:50,conds:["kidney_disease"]}]]
+      .map(([pr,p])=>A.map(f=>+M.allowed(f,C.offerTo(pr,p))).join(""));});
+  eq(who,["1101","1011","1001","1001","0001","1000","0001"],"who is offered which: a protein shake, a cutting one, a bulking one, banana with milk");
 });
 await test("Food photos (owner, 25 Dec): a food with one shows it in Add food, on the plate and in its meal, before the food list is read too; the rest keep an icon; every photo is there and saved for offline",async page=>{
   const G=await page.evaluate(async()=>{const g=await import("/js/data/foodicons.js"),sw=await (await fetch("/sw.js")).text(),ids=(await (await fetch("/foods.json")).json()).foods.map(f=>f.id);
@@ -9515,7 +9528,8 @@ await test("A meal opens out of its circle and closes back into it (4.85), a pla
 });
 await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);
-  eq(await page.evaluate(()=>[...document.querySelectorAll("#app .fs-home~*")].map(e=>getComputedStyle(e).opacity).join()),"0","there is something under the first screen, and it is hidden");
+  /* One thing or two: from midday what the body still needs is there as well. */
+  eq(await page.evaluate(()=>[...new Set([...document.querySelectorAll("#app .fs-home~*")].map(e=>getComputedStyle(e).opacity))].join()),"0","there is something under the first screen, and all of it is hidden");
   const go=sel=>page.evaluate(async sel=>{
     const eff=e=>{let o=1;for(let x=e;x&&x!==document.documentElement;x=x.parentElement)o*=+getComputedStyle(x).opacity;return o;},
       /* An empty card: its ground is seen and nothing in it is. Told by what is in it, not by the clock: on a busy computer a page still going, whole, was taken for one. */
