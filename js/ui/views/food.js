@@ -9,7 +9,6 @@ import {featOn, usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topAvatar} from "./home.js";
 import {dish, fi, goBtn, macros, pastOf, plateSvg, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
-import {refitLabel, refitToday} from "../refitday.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, frequentFoods, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
@@ -184,11 +183,16 @@ function ringSig(){
   if(!s)return "";
   return '<p class="fring-sig" data-k="ring:'+esc(s.id)+'"><span class="fring-sig-t">'+esc(t(RINGSIG[s.id]))+'</span>'
    +'<button class="fring-sig-b" data-pcfix="'+esc(s.id)+'">'+numsIn(s.src.fix.label)+'</button></p>';}
-/* A meal went over: what is still planned can take some of it back (5.00). */
-function refitSig(){
-  var r=refitToday();if(!r)return "";
-  return '<p class="fring-sig" data-k="refit"><span class="fring-sig-t">'+numsIn(t("{n} kcal over your plan today").replace("{n}",fmtN(r.over)))+'</span>'
-   +'<button class="fring-sig-b" data-refit="1">'+numsIn(refitLabel(r))+'</button></p>';}
+/* A meal went over: a card under the day, with the others that come and go there (5.00; owner: "this could be in the
+   disappearing part of this page"). Its module comes the first time a day is over, not at the start. */
+var RF=null;
+function refitCard(e){
+  var g=num((S.goals||{}).kcal),d=today(),left=0;if(!g||!e.kcal||S.refitHide===d)return "";
+  mealSlots().forEach(function(x){leftFor(x.id,d).forEach(function(i){left+=num(i.kcal);});});
+  if(!left||e.kcal+left<g+100)return "";
+  if(RF)return RF.refitCard();
+  import("../refitday.js").then(function(m){RF=m;return import("../render.js");}).then(function(r){if(V.tab==="food"&&!V.meal)r.render();}).catch(function(){});
+  return "";}
 function numsIn(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
 /* The day (owner, 25 Dec; Figma "Food · simpler"): one plate with what is left of the day
    on it, the three macros, the meals as plates, the water, and one button. The plate
@@ -201,7 +205,7 @@ function vFoodToday(dsel){
   h+='<button class="fs-plate" data-k="plate" data-openday="'+dsel+'" aria-label="'+esc(left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+". "+t("Day details"))+'">'
    +dish(e,{ring:g.kcal?e.kcal/g.kcal:0})
    +'<span class="fs-left'+(left.length>4?' long':'')+(g.kcal&&pastOf(e.kcal/g.kcal)?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'">'+left+'</b><small>'+esc(word)+'</small></span></button>'
-   +macros(e,g,mw())+(now&&!plain&&refitSig()||ringSig());
+   +macros(e,g,mw())+ringSig();
   /* A meal with food opens it, one with a plan too, so the plan is one tap away; an empty
      one adds to it. */
   var ids=dayMeals(dsel),n=ids.length;
@@ -222,7 +226,7 @@ function vFoodToday(dsel){
    +goBtn('data-addfood="'+esc(nextMeal(dsel))+'"',esc(t("Add food")),"plus","fadd")+'</div>';
   /* What is only sometimes there comes after the day itself: what is behind for the hour,
      and for a person using Food alone, weight, steps and the day's reminder. */
-  if(now&&!plain)h+=bodyNeeds(e);
+  if(now&&!plain)h+=refitCard(e)+bodyNeeds(e);
   if(!usesTrain()&&now)h+=bodyTiles();
   if(!usesTrain()&&now&&!plain)h+=houseCard(todayPlan().house);
   return h;}

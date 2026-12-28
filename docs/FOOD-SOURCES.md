@@ -236,3 +236,52 @@ Straight from USDA's own published file (FNDDS 2024-10). The shakes and juice-sh
 | rice_milk | USDA FoodData Central FNDDS 2021–2023 | 2705411 |
 | coconut_drink | USDA FoodData Central FNDDS 2021–2023 | 2705413 |
 | energy_zero | USDA FoodData Central FNDDS 2021–2023 | 2710758 |
+
+## Sauces (5.00)
+
+Figures copied from USDA by program. The other eleven are worked out from their ingredients (tools/foods-waiting.json, src est).
+
+| food | table | code |
+| --- | --- | --- |
+| mayo_light | USDA FoodData Central | 168112 |
+| ranch | USDA FoodData Central | 173592 |
+| ranch_light | USDA FoodData Central | 173593 |
+| thousand_island | USDA FoodData Central | 171402 |
+| thousand_island_light | USDA FoodData Central | 171008 |
+| caesar_light | USDA FoodData Central | 169877 |
+| honey_mustard | USDA FoodData Central | 171043 |
+| honey_mustard_light | USDA FoodData Central | 171034 |
+| italian_dressing | USDA FoodData Central | 171019 |
+| italian_dressing_light | USDA FoodData Central | 171405 |
+| french_dressing | USDA FoodData Central | 171020 |
+| green_goddess | USDA FoodData Central | 169057 |
+| coleslaw_dressing | USDA FoodData Central | 2710200 |
+| sesame_dressing | USDA FoodData Central | 2710211 |
+| sriracha | USDA FoodData Central | 171186 |
+| buffalo_sauce | USDA FoodData Central | 2709751 |
+| chili_sauce | USDA FoodData Central | 2709735 |
+| sweet_sour_sauce | USDA FoodData Central | 174066 |
+| teriyaki_sauce | USDA FoodData Central | 2707445 |
+| hoisin_sauce | USDA FoodData Central | 172886 |
+| oyster_sauce | USDA FoodData Central | 174529 |
+| fish_sauce | USDA FoodData Central | 2706457 |
+| soy_sauce_light | USDA FoodData Central | 172473 |
+| peanut_sauce | USDA FoodData Central | 2707546 |
+| curry_sauce | USDA FoodData Central | 2710178 |
+| worcestershire | USDA FoodData Central | 171610 |
+| steak_sauce | USDA FoodData Central | 2709752 |
+| tartar_sauce | USDA FoodData Central | 171826 |
+| cocktail_sauce | USDA FoodData Central | 2709753 |
+| hollandaise | USDA FoodData Central | 2710171 |
+| white_sauce | USDA FoodData Central | 2705703 |
+| alfredo_sauce | USDA FoodData Central | 2705809 |
+| cheese_sauce | USDA FoodData Central | 172200 |
+| pesto_sauce | USDA FoodData Central | 171579 |
+| marinara_sauce | USDA FoodData Central | 171192 |
+| enchilada_sauce | USDA FoodData Central | 174074 |
+| salsa_verde | USDA FoodData Central | 171824 |
+| horseradish_sauce | USDA FoodData Central | 171833 |
+| mango_chutney | USDA FoodData Central | 2709309 |
+| pickle_relish | USDA FoodData Central | 168561 |
+| chocolate_syrup | USDA FoodData Central | 2710276 |
+| chocolate_syrup_light | USDA FoodData Central | 2710277 |

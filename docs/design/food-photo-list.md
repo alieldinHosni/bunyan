@@ -256,3 +256,63 @@ Sweets
 - `pack_drink`: a clear plastic bottle of a pink fruit drink, blank label
 - `pack_peanutbutter`: a glass jar of peanut butter, blank label
 - `pack_snack`: a plain green snack bar wrapper, one end open
+
+## Part 9: Sauces (53)
+
+Owner, 28 Dec: "I think more sauces should be added to the app, whether that's diet or not, whether it's a product or not." The same plate, light, background and size as the condiments already done (ketchup, mayonnaise, BBQ sauce, tomeya): a small plain white bowl of the sauce, seen from the same angle, filled to just under the rim, one small spoon mark in it. No bottle, no brand, no writing, nothing dipped in it.
+
+A **light** one is the same sauce as its regular one, a shade paler and thinner, so the two can be told apart side by side. Do each pair together.
+
+- `mayo_light`: mayonnaise, light
+- `ranch`: ranch dressing
+- `ranch_light`: ranch dressing, light
+- `thousand_island`: thousand island dressing
+- `thousand_island_light`: thousand island dressing, light
+- `caesar_light`: caesar dressing, light
+- `honey_mustard`: honey mustard sauce
+- `honey_mustard_light`: honey mustard sauce, light
+- `italian_dressing`: italian dressing
+- `italian_dressing_light`: italian dressing, light
+- `french_dressing`: french dressing
+- `green_goddess`: green goddess dressing
+- `coleslaw_dressing`: coleslaw dressing
+- `sesame_dressing`: sesame dressing
+- `sriracha`: sriracha sauce
+- `buffalo_sauce`: buffalo sauce
+- `chili_sauce`: tomato chilli sauce
+- `sweet_sour_sauce`: sweet and sour sauce
+- `teriyaki_sauce`: teriyaki sauce
+- `hoisin_sauce`: hoisin sauce
+- `oyster_sauce`: oyster sauce
+- `fish_sauce`: fish sauce: clear amber liquid
+- `soy_sauce_light`: soy sauce, low salt: dark brown liquid
+- `peanut_sauce`: peanut sauce
+- `curry_sauce`: curry sauce
+- `worcestershire`: worcestershire sauce
+- `steak_sauce`: steak sauce
+- `tartar_sauce`: tartar sauce
+- `cocktail_sauce`: cocktail sauce
+- `hollandaise`: hollandaise sauce: smooth pale yellow
+- `white_sauce`: white sauce, bechamel: smooth thick white bechamel, a little nutmeg on top
+- `alfredo_sauce`: alfredo sauce
+- `cheese_sauce`: cheese sauce: smooth orange-yellow
+- `pesto_sauce`: pesto sauce: green basil pesto, pine nuts on top
+- `marinara_sauce`: marinara sauce
+- `enchilada_sauce`: enchilada sauce
+- `salsa_verde`: salsa verde, green salsa: green, coarse
+- `horseradish_sauce`: horseradish sauce
+- `mango_chutney`: chutney: amber chutney with fruit pieces
+- `pickle_relish`: pickle relish: chopped green pickle
+- `chocolate_syrup`: chocolate syrup: glossy dark chocolate, a drip on the spoon
+- `chocolate_syrup_light`: chocolate syrup, light: glossy chocolate, a little lighter and thinner
+- `daqqa_koshary`: daqqa, koshary garlic vinegar: thin golden garlic vinegar with cumin specks
+- `shatta_oil`: shatta, chilli oil: dark red chilli oil with seeds
+- `koshary_sauce`: koshary tomato sauce: smooth thick red tomato sauce
+- `garlic_yogurt_sauce`: garlic yogurt sauce
+- `garlic_yogurt_light`: garlic yogurt sauce, light
+- `lemon_oil_dressing`: lemon and olive oil dressing: olive oil and lemon, half mixed, a lemon wedge beside
+- `balsamic_vinaigrette`: balsamic vinaigrette
+- `dynamite_sauce`: dynamite sauce
+- `burger_sauce`: burger sauce
+- `toum_light`: garlic dip, light
+- `amba`: amba, pickled mango sauce: thick orange-yellow sauce with small mango pieces
