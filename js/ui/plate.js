@@ -14,7 +14,7 @@ export {plateSvg};
 /* ---- the Food pages' own parts (owner, 25 Dec; Figma "Food · simpler") ------------------
    One set of parts for Food, a meal, adding food, an amount and the meal plan: the top
    row, the large plate, the three macros and the one main button. */
-var FI={star:'<path d="M12 3.8l2.5 5.1 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.6 1-5.6-4.1-4 5.7-.8z"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9.5l6 6 6-6"/>',back:'<path d="M9 7L4.500 11.500 9 16M5 11.500h9a5 5 0 0 1 0 10h-3"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',download:'<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+var FI={swap:'<path d="M4 8h14.5l-3.5-3.5M20 16H5.500L9 19.500"/>',search:'<path d="M11 4.500a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM16 16l4 4"/>',skip:'<path d="M6 6l12 12M18 6L6 18"/>',star:'<path d="M12 3.8l2.5 5.1 5.7.8-4.1 4 1 5.6L12 16.7l-5.1 2.6 1-5.6-4.1-4 5.7-.8z"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',down:'<path d="M6 9.5l6 6 6-6"/>',back:'<path d="M9 7L4.500 11.500 9 16M5 11.500h9a5 5 0 0 1 0 10h-3"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>',download:'<path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
   pause:'<path d="M8.500 6v12M15.500 6v12"/>',play:'<path d="M8 5.5v13l10.500-6.500z"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',plan:'<path d="M5 4h14v17H5zM9 2.5v3M15 2.5v3M8.5 10h7M8.5 14h7M8.5 18h4"/>',
   dots:'<path d="M5 12h.01M12 12h.01M19 12h.01"/>',code:'<path d="M4 7V5h3M17 5h3v2M20 17v2h-3M7 19H4v-2M8 8v8M11 8v8M14 8v8M16.5 8v8"/>',
@@ -41,10 +41,12 @@ function dish(tot,o){
 var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.600l.6-23.500a2.2 2.2 0 0 1 4.4 0L24.8 74h4.400l.6-23.500a2.2 2.2 0 0 1 4.4 0L34.8 74h3.600l.8-23.500a2.2 2.2 0 0 1 4.4 0L44.6 78c.4 10-4.6 15.6-11.8 18.4-1.6.6-2.2 1.6-2.1 3.200l2 62.900a5.7 5.7 0 0 1-11.4 0l2-62.900c.1-1.6-.5-2.6-2.1-3.200C14 93.6 9 88 9.4 78z"/>'
  +'<path class="fd-cut" d="M331.4 48.900c1.8-1.3 3.6-.4 3.6 1.900v110.800a5.7 5.7 0 0 1-11.4 0l1.1-41.100c.1-1.7-.7-2.5-2.4-2.500h-7.600c-2.2 0-3.3-1.1-3.3-3.3 0-27 5.2-53.6 20-65.800z"/>';
 /* The three macros. goals: each against its target, with a bar; without, a short key. */
+/* k: the calories first, in the same row (the amount sheet: all that an amount comes to, together). */
 function macros(v,goals,w){
-  return '<div class="fs-mac'+(goals?'':' key')+'">'+[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
+  return '<div class="fs-mac'+(goals?'':' key')+(v.k!=null?' four':'')+'">'+(v.k!=null?'<div class="k"><p><b class="num" dir="ltr">'+v.k+'</b></p><span>'+w.k+'</span><i aria-hidden="true"></i></div>':'')
+    +[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
     var q=m[2]?Math.min(100,Math.round(m[1]/m[2]*100)):0;
-    return '<div class="'+m[0]+'">'+(m[2]?'<p><bdi dir="ltr"><b class="num">'+m[1]+'</b><small class="num">/'+m[2]+'</small></bdi> <small>'+w.g+'</small></p>':'<b class="num">'+m[1]+'</b>')+'<span>'+w[m[0]]+'</span><i aria-hidden="true">'+(goals?'<u style="width:'+q+'%"></u>':'')+'</i></div>';}).join("")+'</div>';}
+    return '<div class="'+m[0]+'">'+(m[2]?'<p><bdi dir="ltr"><b class="num">'+m[1]+'</b><small class="num">/'+m[2]+'</small></bdi> <small>'+w.g+'</small></p>':'<p><b class="num">'+m[1]+'</b> <small>'+w.g+'</small></p>')+'<span>'+w[m[0]]+'</span><i aria-hidden="true">'+(goals?'<u style="width:'+q+'%"></u>':'')+'</i></div>';}).join("")+'</div>';}
 /* The page's one main button: its words, and what it does in a ring at the end. */
 function goBtn(attrs,label,icon,cls){
   return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}

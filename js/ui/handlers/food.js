@@ -18,9 +18,9 @@ import {leave} from "../motion.js";
 import {goBack, pushNav} from "../nav.js";
 import {render} from "../render.js";
 import {curDate, mealNow, play, tap, toast, V} from "../view.js";
-import {itemOf} from "../../engine/mealplan.js";
+import {itemOf, matching} from "../../engine/mealplan.js";
 import {fitCh, pickAmount, servs} from "../views/addfood.js";
-import {oneSays, pswaps, savedById} from "../views/food.js";
+import {oneSays, pswaps, savedById, swapKey} from "../views/food.js";
 import {isShared, LENT, pcAfter, readPlan, slotsFrom, toReview, topOfResults, withNotes} from "./common.js";
 import {has, key, on} from "./registry.js";
 
@@ -203,14 +203,13 @@ function register(){
     if(!a||!b){render();return;}
     a.textContent=tl(am.label);b.innerHTML=oneSays(it);
     var m=document.querySelector('[data-pstep="-1"]');if(m)m.disabled=pk.u?pk.amt<=UNIT_STEP[pk.u]:pk.n<=.5;return;});
-  key("pinst",function(D){var o=V.pitem,d=curDate(),it=o&&planFor(o.id,d)[o.i];if(!it)return;var x=pswaps(o.base||it,o.id,d,o.more?8:3)[+D.pinst];if(!x)return;
+  key("pinst",function(D){var o=V.pitem,d=curDate(),it=o&&planFor(o.id,d)[o.i];if(!it)return;var g=pswaps(o.base||it,o.id,d),x=g.yours.concat(g.close,g.more).filter(function(y){return swapKey(y)===D.pinst;})[0];if(!x)return;
     dayPlanDo(function(l,i){l.splice.apply(l,[i,1].concat(x.items));},t("{b} instead of {a}.").replace("{b}",x.items.map(foodName).join(" + ")).replace("{a}",foodName(it)));return;});
   key("pskip",function(){var o=V.pitem,it=o&&planFor(o.id,curDate())[o.i];if(!it)return;
     dayPlanDo(function(l,i){l.splice(i,1);},t("{f} skipped.").replace("{f}",foodName(it)));return;});
-  key("pmore",function(){if(V.pitem){V.pitem.more=true;render();}return;});
   /* Any food at all, from the search every add uses: it takes this one's place (addTo). */
   key("pfindone",function(){var o=V.pitem;if(!o)return;
-    V.food={mode:"search",tab:"search",sq:"",q:"",items:null,edit:-1};openSheet("addfood",{meal:o.id,pone:{id:o.id,i:o.i,d:curDate()}});return;});
+    V.food={mode:"search",tab:"search",sq:"",q:"",items:null,edit:-1};openSheet("addfood",{meal:o.id,pone:{id:o.id,i:o.i,d:curDate(),it:o.base||planFor(o.id,curDate())[o.i]}});return;});
   /* The day's meal made the plan's, or let go. */
   key("pkeep",function(D){var d=curDate(),r=dayRec(d),sl=ownSlot(D.pkeep);if(!sl)return;
     var was=JSON.parse(JSON.stringify(sl.plan||[])),wp=JSON.parse(JSON.stringify(r.plan||{}));
@@ -257,6 +256,10 @@ function register(){
        Null means the amount is a count of the serving at si. */
     V.food.pick={food:fp,si:0,n:1,u:null,amt:null,more:false,
                  from:V.food.mode==="detail"?"search":V.food.mode};
+    /* In a planned food's place it opens at the amount that matches it. */
+    var pw=V.sheet==="addfood"&&V.sd&&V.sd.pone&&V.sd.pone.it,pm=pw&&matching(fp,pw);
+    if(pm){var pk=V.food.pick,sv=servs(fp),hit=-1;sv.forEach(function(x,i){var k=pm.grams/x[1];if(hit<0&&x[1]>0&&!/^\d/.test(x[0])&&Math.abs(k*2-Math.round(k*2))<.04)hit=i;});
+      if(hit>=0){pk.si=hit;pk.n=Math.round(pm.grams/sv[hit][1]*2)/2;}else{pk.u="g";pk.amt=pm.grams;}}
     V.food.mode="detail";render();return;});
   /* Whole servings, with a half below one — "3 eggs" is two taps, not five. A
      measure steps by its own unit's step instead: 50 ml, a quarter litre. */
@@ -628,6 +631,8 @@ function register(){
   key("quickfood",function(D){
     var f10=(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===D.quickfood;})[0];
     if(!f10)return;
+    var po=V.sheet==="addfood"&&V.sd&&V.sd.pone&&V.sd.pone.it,mq=po&&matching(f10,po);
+    if(mq){logFood(f10,mq.grams,mq.label,true);return;}
     var gq=gramsFor(f10,1,null);
     logFood(f10,gq.g,gq.label,true);return;});
   key("unadd",function(D){

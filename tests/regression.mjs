@@ -9405,6 +9405,26 @@ await test("The food pages are easy to read and reach (4.82, owner 27 Dec: older
   const a={small:0,wrap:0,glass:true,kinds:[true,true],wide:false},b={back:true,side:true,tick:true,reach:true,wide:false};
   eq(see,[a,b,a,b,a,b,a,b],"easy to read, easy to reach");
 });
+await test("Another food in a planned one's place (4.83, owner 28 Dec): liked first; the search is for this place, each amount matched to it, in Arabic too; the amount sheet has all its numbers in one row and the facts in a table; every serving name has Arabic",async page=>{
+  for(const lang of ["en","ar"]){
+    await page.evaluate(async lang=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+      S.onboarded=true;S.prefs.lang=lang;S.prefs.likes=["shakshuka"];S.freq={};const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g});S.mealSlots=[{id:"Breakfast",plan:[it("egg_boiled",200),it("tomato",100)]}];S.days={};
+      Object.assign(V,{tab:"food",fplan:null,meal:"Breakfast",pitem:null,assess:false});(await import("/js/ui/render.js")).render();},lang);await pause(page,1200);
+    await page.tap('#app [data-pitem="Breakfast|0"]');await pause(page,500);
+    eq([await page.$eval("#app [data-pinst]",e=>e.dataset.pinst),(await page.$$("#app .fs-sh")).length,(await page.$$("#app [data-pinst]")).length>=12],["shakshuka",3,true],"liked first, three lists: "+lang);
+    await page.tap("#app [data-pfindone]");await pause(page,600);await page.fill("#fq",lang==="en"?"halloumi":"حلومي");await pause(page,600);
+    eq(await page.$eval("#sheet .fs-add small",e=>{const a=e.querySelectorAll(".num");return Math.abs(parseFloat(a[a.length-1].textContent)-310)<80;}),true,"set to what it stands in for");
+    await page.tap("#sheet [data-fpick]");await pause(page,500);
+    const d=await page.evaluate(()=>{const c=[...document.querySelectorAll("#sheet .fs-mac.four>div")],q=x=>document.querySelector("#sheet "+x),top=x=>q(x).getBoundingClientRect().top,bx=q(".sheetbox");
+      return {n:c.length,row:new Set(c.map(e=>Math.round(e.getBoundingClientRect().top))).size,step:Math.abs(top(".afstep-m")-top(".afstep-p"))<2,k:Math.abs(parseFloat(c[0].querySelector(".num").textContent)-310)<80,wide:bx.scrollWidth>bx.clientWidth+1,opts:[...document.querySelectorAll("#afsrv option,#afsrv optgroup")].map(e=>e.label||e.textContent)};});
+    eq([d.n,d.row,d.step,d.k,d.wide],[4,1,true,true,false],"one row of four, less and more beside the amount: "+lang);
+    if(lang==="ar")eq(d.opts.filter(x=>/[A-Za-z]/.test(x)),[],"the choices are in Arabic");
+    await page.tap("#sheet [data-fmore]");await pause(page,400);
+    eq(await page.$$eval("#sheet .fs-nt tbody tr",a=>[a.length,a.every(r=>r.children.length===3&&parseFloat(getComputedStyle(r.children[0]).fontSize)>=15)]),[5,true],"five lines, this amount beside 100 g");
+    await page.tap("#sheet [data-faddpick]");await pause(page,600);
+    eq(await page.$$eval("#app .fs-cc button",a=>a.map(e=>e.offsetHeight>=44)),[true,true],"changed for today: a card with two buttons");}
+  eq(await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),D=await import("/js/i18n/dict.js"),bad=new Set();N.FOODDB.forEach(f=>(f.s||[]).forEach(x=>{if(/[A-Za-z]/.test(D.tl(x[0])))bad.add(x[0]);}));return [...bad];}),[],"every serving in the library has an Arabic name");
+});
 await test("Add food has one list of what was eaten (4.71, owner 27 Dec): the most often first, then the last ones, none twice; no Recent beside it",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;await new Promise(r=>N.loadFoods(r));
     S.freq={egg:9,ful:7,oats:3};const i=f=>({fid:f,n:f,label:"100 g",kcal:100,p:1,c:1,f:1});st.dayRec(U.today()).meals={Breakfast:{items:[i("mango"),i("egg"),i("tuna_water")]}};
@@ -10910,9 +10930,10 @@ await test("Planned food: tap it to change the amount, have something else or sk
   const at=()=>page.$eval("#app .fs-ih",e=>Math.round(e.getBoundingClientRect().top)),y0=await at();
   await page.tap('#app [data-pstep="1"]');await pause(page,200);
   eq([await page.$eval("#po_a",e=>e.textContent),await at()===y0,(await day()).today[0],(await day()).plan],["160 g",true,"omelette 160",PLAN],"a tap changes today's amount and keeps it; nothing moves; the plan stays");
-  const names=await page.$$eval("#app [data-pinst] b",a=>a.map(e=>e.textContent));eq(names.length,3,"three to have instead: "+names);
-  await page.tap('#app [data-pmore]');await pause(page,300);eq((await page.$$("#app [data-pinst]")).length>3,true,"more when asked");
-  await page.tap('#app [data-pinst="0"]');await pause(page,700);
+  const names=await page.$$eval("#app [data-pinst] b",a=>a.map(e=>e.textContent));eq(names.length>=8,true,"many to have instead: "+names);
+  const y1=await page.evaluate(async()=>{const r=()=>document.querySelectorAll("#app [data-pinst]")[4].getBoundingClientRect().top+scrollY,a=r();window.scrollTo(0,document.documentElement.scrollHeight);await new Promise(k=>setTimeout(k,700));return Math.abs(r()-a)<1;});
+  eq([y1,(await page.$$("#app [data-pinst]")).length>=names.length],[true,true],"scrolled, what is there stays in its place");await page.evaluate(()=>window.scrollTo(0,0));await pause(page,200);
+  await page.tap('#app [data-pinst]');await pause(page,700);
   let d=await day();eq([d.today[0].startsWith("omelette"),d.today.length,d.plan,await page.$eval("#app .fs-row.plan b",e=>e.textContent)],[false,3,PLAN,names[0]],"swapped in one tap, back on the meal");
   await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq((await day()).today[0],"omelette 160","Undo");
   await page.tap('#app [data-pback="Breakfast"]');await pause(page,300);eq([(await day()).today,await page.$("#app [data-pkeep]")],[PLAN,null],"back to the plan");
