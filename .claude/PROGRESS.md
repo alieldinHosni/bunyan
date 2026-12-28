@@ -1,3 +1,11 @@
+# BUNYAN 5.05 — nothing more to eat once the day is full — 28 December 2026
+
+Owner's screen, 22:05, 280 kcal over: "Your body needs more fuel. 125 g to go", with dates and bananas to tap. The card looked at the carbs alone.
+- **The calories come first** (`engine/needs.js` needsNow): over the day's, no food is asked for, protein included (what the coach's chat already said: tomorrow is a normal day); with under 100 kcal left, not for carbs or fat; and never more grams of them than the calories left hold. Food's card, Today's line and the head read the same rule.
+- From 21:00 a litre of water still to go is not asked for. The limits are ours.
+- The foods on that card are held to the food list's figures by a test (sweet potato had the raw one's under a medium potato's old weight).
+- **Eight new exercises with their photos** (#948 to #955).
+
 # BUNYAN 5.04 — every food and drink, one by one — 28 December 2026
 
 Owner: "Could you please make sure all the macros of food or drinks in my food library are right. I need no issue in that because this will cost a lot of effort from the trainee."
