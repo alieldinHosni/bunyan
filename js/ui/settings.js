@@ -160,9 +160,8 @@ function trainingSheet(){
         the app: iOS applies the hardware switch to all web audio and suspends the page
         when it is not in front. */
      figs(t("On iPhone the side switch silences this alarm, and it cannot play while the app is in the background or the phone is locked. The screen turns red when the rest is over, so you can see it with the sound off.")))
-   +group(t("Equipment"),
-      nav('data-sheet="gear"',t("My equipment"),"",S.gear&&S.gear.length?((S.kit?!S.kit.length:S.gear.join()==="Bodyweight")?t("Body weight only"):(S.kit||S.gear).length+" "+t("selected")):t("Full gym"))
-     +nav('data-sheet="likes"',t("Favourites"),"",S.favs.length+" \u2665\uFE0E")
+   +group(t("Exercises"),
+      nav('data-sheet="likes"',t("Favourites"),"",S.favs.length+" \u2665\uFE0E")
      +pick(t("Dumbbell weights"),t("How you enter them"),{items:[["hand",t("Per hand")],["total",t("Both together")]],
         value:tp.dbLoad==="total"?"total":"hand",attr:"setdb",label:t("Dumbbell weights")}));}
 
@@ -195,18 +194,14 @@ function appSheet(){
        +'<span class="icpick-i'+(o[0]==="auto"?' auto':'')+'" aria-hidden="true"><img src="'+iconOf(o[0]==="auto"?thCur:o[0])+'" alt="" width="52" height="52" decoding="async">'
        +(o[0]==="auto"?'<i style="background:conic-gradient(#8AB0EC 0 33.3%,#E7172E 0 66.6%,#FFFFFF 0)"></i>':'')+'</span>'
        +'<span class="icpick-n">'+esc(o[1])+'</span></button>';}).join("")+'</div>';
-  return '<h2>'+t("Theme")+'</h2>'
+  return '<h2>'+t("Look")+'</h2>'
    +'<section class="sg">'+picks
-   +seg({items:[["dark",t("Dark")],["light",t("Light")]],value:thMode,attr:"lookmode",cls:"thmode",label:t("Mode"),key:"lookmode",soft:true})
    +(recolours()?'<p class="sg-f">'+esc(t("Colours dull, or Light looks dark? Samsung's browser is darkening Bunyan. In that browser's settings, turn off dark mode for web pages."))+'</p>':"")
    +'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("App icon")+'</h3>'+icons
-   +'<p class="sg-f">'+esc(icCur==="auto"?t("The icon changes with the theme."):t("The icon stays this colour whatever the theme."))+'</p>'
-   /* Said plainly, because it is the phone's rule and not something the app can change:
-      a Home Screen app keeps the icon it was added with. Adding it again may start it
-      empty, so the backup goes first. Folded: five lines most people never need. */
-   +'<details class="adv sg-more"><summary>'+esc(t("Changing it on the Home Screen"))+'</summary><p class="sg-f">'
-   +esc(t("On iPhone, the Home Screen keeps the icon BUNYAN had when it was added. To change it there, make a backup first (Profile → Backup and reset), add BUNYAN to the Home Screen again from Safari (Share → Add to Home Screen), and restore the backup in it if it opens empty."))+'</p></details>'
+   /* One line, not a box to open (owner, 28 Dec: "does this message make sense?"): a Home Screen app keeps the icon it was
+      added with, the phone's rule. How to change it, backup first, is the coach's answer (faq.js "theme"). */
+   +'<p class="sg-f">'+esc(t("If Bunyan is already on your Home Screen, the icon there stays as it is."))+'</p>'
    +'</section>'
    /* Background follows the sun: gone with the themes, which draw no sky (owner, 21 Dec: "we no longer have sun"). */
    /* Interface density and Test haptics are gone (3.75; owner, 22 Dec: "remove anything … not
@@ -228,17 +223,19 @@ var USE=[["both","Training and food","Your workouts and your meals, working toge
 function useSheet(){var cur=useOf();
   return '<h2>'+t("What I use Bunyan for")+'</h2><div class="sg"><div class="sg-list" role="radiogroup">'+USE.map(function(o){var on=o[0]===cur;
     return '<button class="srow srow-opt'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-setuse="'+o[0]+'">'+words(t(o[1]),t(o[2]))+'<span class="srow-tick" aria-hidden="true"></span></button>';}).join("")+'</div></div>'
-   +'<p class="sg-f">'+t("Turning a side off hides it. Nothing you logged is deleted, and you can turn it on again here.")+'</p>';}
+   +'<p class="sg-f">'+t("Turning a side off hides it. Nothing you logged is deleted, and you can turn it on again here.")+'</p>'
+   /* How much it helps, beside what it is for (5.07): Simple mode (js/engine/feat.js), and what it can leave on. */
+   +group(t("How much help"),
+      sw('data-toggle="simple"',t("Simple mode"),t("Logging only, no suggestions"),!!S.prefs.simple)
+     +(S.prefs.simple?sw('data-sfeat="coach"',t("Coach"),t("Its tab and the chat button"),featOn("coach"))+sw('data-sfeat="progress"',t("Progress"),t("Charts, records and trends"),featOn("progress")):''));}
 function unitsSheet(){
-  return '<h2>'+t("Units")+'</h2><section class="sg"><h3 class="sg-h">'+t("Weight")+'</h3>'+radios("setunit",S.prefs.unit==="lb"?"lb":"kg",[["kg",t("Kilograms (kg)")],["lb",t("Pounds (lb)")]])
+  return '<h2>'+t("Units and week")+'</h2><section class="sg"><h3 class="sg-h">'+t("Weight")+'</h3>'+radios("setunit",S.prefs.unit==="lb"?"lb":"kg",[["kg",t("Kilograms (kg)")],["lb",t("Pounds (lb)")]])
    +'<p class="sg-f">'+t("Display only. Your history is never rewritten.")+'</p></section>'
    +'<section class="sg"><h3 class="sg-h">'+t("Height")+'</h3>'+radios("sethunit",S.prefs.hunit==="in"?"in":"cm",[["cm",t("Centimetres (cm)")],["in",t("Feet and inches")]])
-   +'<p class="sg-f">'+t("Used when you enter your height in the assessment.")+'</p></section>';}
+   +'</section>'
+   +'<section class="sg"><h3 class="sg-h">'+t("First day of the week")+'</h3>'+radios("wkstart",weekStart(),[6,7,1].map(function(d){return [d,wdName(d,true)];}))+'</section>';}
 function langSheet(){
   return '<h2>'+t("Language")+'</h2><div class="sg">'+radios("setlang",S.prefs.lang==="ar"?"ar":"en",[["en","English","en"],["ar","العربية","ar"]])+'</div>';}
-function weekSheet(){
-  return '<h2>'+t("First day of the week")+'</h2><div class="sg">'+radios("wkstart",weekStart(),[6,7,1].map(function(d){return [d,wdName(d,true)];}))+'</div><p class="sg-f">'+t("Where \"this week\" begins, on every screen.")+'</p>';}
-
 /* ---- Profiles on this phone -------------------------------------------------------- */
 /* The person as a picture: the photo they chose, else their initials (one letter
    with one:true, as Training's top right has it). */
@@ -355,7 +352,7 @@ function planLines(sm){
 function sendPlanSheet(){
   var d=V.sd||{};if(!d.code)return '<h2>'+t("Share")+'</h2>';
   return '<h2>'+esc(t(d.plan.program?"Share my program":"Share my meal plan"))+'</h2>'
-   +'<p class="tiny">'+esc(t("Anyone with Bunyan can add it as you have it: they open Profile, then Add a shared plan, and paste your message. Your history, weight and targets stay with you."))+'</p>'
+   +'<p class="tiny">'+esc(t("Anyone with Bunyan can add it as you have it: they open Settings, then Add a shared plan, and paste your message. Your history, weight and targets stay with you."))+'</p>'
    +'<div class="bk-card shc">'+planLines(planSummary(d.plan))+'</div>'
    +'<button class="btn" data-sendplan="1">'+esc(t("Share…"))+'</button>'
    +'<button class="btn g" data-copyplan="1">'+esc(t("Copy the message"))+'</button>'
@@ -384,7 +381,8 @@ function recvPlanSheet(){
 
 /* ---- About -------------------------------------------------------------------------- */
 function aboutSheet(){
-  return '<h2>'+t("About and privacy")+'</h2>'
+  return '<h2>'+t("Help and about")+'</h2>'
+   +'<div class="sg"><div class="sg-list">'+nav('data-tourreset="1"',t("Show the guide again"),t("The tips that point out what each button does"),"","question")+'</div></div>'
    +'<section class="sg"><h3 class="sg-h">'+t("Privacy")+'</h3><div class="sg-card"><span class="gtile">'+glyph("lock")+'</span><p>'
    +t("Everything lives on this phone only. Nothing is uploaded anywhere. Export a backup every few weeks so a cleared browser cannot cost you your history.")
    /* Signed in for the commitment board (js/engine/cloud.js), the line above is no longer
@@ -499,7 +497,14 @@ function learnSheet(){
    +part("yes","In use",function(x){return btn(x,false,"Stop using it");})
    +part("no","Not in use",function(x){return btn(x,true,"Use it after all");});}
 
-var SHEETS={set_learned:learnSheet,set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
+/* All it keeps about the person, on one page (5.07): what it asks them to confirm, what it was told, and the chats. */
+function knowsSheet(){
+  var strip=function(h){return h.replace(/^<h2>[^]*?<\/h2>/,"");},n=memCount(),l=allLearned().length;
+  return '<h2>'+esc(t("What the coach knows"))+'</h2>'
+   +'<div class="sg"><div class="sg-list">'+nav('data-sheet="set_chat"',t("Chat history"),t("The last 30 days, to read"),"","clock")+'</div></div>'
+   +(n?'<h3 class="mem-h">'+esc(t("What you told it"))+'</h3>'+strip(memSheet()):'')
+   +(l||!n?'<h3 class="mem-h">'+esc(t("What it noticed"))+'</h3>'+strip(learnSheet()):'');}
+var SHEETS={set_knows:knowsSheet,set_learned:learnSheet,set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:unitsSheet,set_remind:remindSheet,set_food:foodSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
   set_data:dataSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
 /* The inside of a settings sheet, or null when the name is not one of these. */
 function settingsSheet(name){return SHEETS[name]?SHEETS[name]():null;}

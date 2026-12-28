@@ -80,7 +80,7 @@ function coachList(){
   if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you turned down"),down.length?down[0].title+(kept>1?" · "+t("{n} more").replace("{n}",kept-1):""):t(kept===1?"1 card":"{n} cards").replace("{n}",kept))
      +'<button class="btn g sm" data-pcreset="1">'+esc(t("Bring back"))+'</button></div>';
   /* The newest thing it learned, and the page with all of them (engine/learn.js). */
-  var ln=allLearned().filter(function(x){return x.state!=="no";});if(ln.length)rows+='<button class="srow" data-sheet="set_learned">'+row("mind",t("What I have learned about you"),learnState())+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
+  var ln=allLearned().filter(function(x){return x.state!=="no";});if(ln.length)rows+='<button class="srow" data-sheet="set_learned">'+row("spark",t("What I have learned about you"),learnState())+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   var log=coachLog();
   if(log.length)rows+='<button class="srow" data-sheet="coachlog">'+row("clipboard",t("What the coach changed"),pretty(log[log.length-1].at)+": "+changeSays(log[log.length-1]).head)+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   rows+='<button class="srow" data-setup="1">'+row("restore",t("Take the assessment again"),t(!usesFood()?"Rebuilds your training. You see it first.":!usesTrain()?"Rebuilds your targets and meals. You see them first.":"Rebuilds your training and meals. You see both first."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>'

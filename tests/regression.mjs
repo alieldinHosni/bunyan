@@ -1792,7 +1792,7 @@ await test("the week starts on Saturday everywhere, and the setting moves it",as
   await tapTab(page,"train");await pause(page);
   eq(await page.evaluate(()=>{const g=document.querySelector('.wkr .dbgrid'),kids=[...g.children].filter(e=>!e.classList.contains("dbwk"));
     const lead=kids.findIndex(e=>e.classList.contains("dbday")),d1=new Date(new Date().getFullYear(),new Date().getMonth(),1).getDay()||7;return (d1-lead+7)%7||7;}),6,"the month opens on Saturday");
-  await tapTab(page,"settings");await pause(page);await page.tap('[data-sheet="set_week"]');await pause(page);
+  await tapTab(page,"settings");await pause(page);await page.tap('[data-sheet="set_units"]');await pause(page);
   await page.tap('[data-wkstart="7"]');await pause(page);
   eq(await ev(page,"S.prefs.wkstart"),7,"then Sunday");
   eq(await page.evaluate(async()=>{const sc=await import("/js/engine/schedule.js");const u=await import("/js/util.js");return sc.isoWeekday(sc.weekStartOf(u.today()));}),7);
@@ -2199,7 +2199,10 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   eq(await ev(page,"S.prefs.palette"),"red","saved to the profile");
   eq(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--accent").trim().toUpperCase()),"#D9102D","Red's accent (the owner's colour system, 20 Dec: #D9102D in dark too, for a white label at 5.2:1)");
   eq(await page.$$eval('link[rel="icon"],link[rel="apple-touch-icon"]',a=>a.map(l=>l.getAttribute("href"))),["icon-red-180.png","icon-red-180.png"],"the icon takes the theme");
-  await page.tap('[data-lookmode="light"]');await pause(page,500);
+  eq(await page.$$eval('#sheet [data-lookmode]',a=>a.length),0,"dark and light in one place: the switch on Settings itself (5.07)");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,600);
+  eq(await page.$eval('#app [data-lookmode]',e=>e.getAttribute("aria-checked")),"true","dark is on");
+  await page.tap('#app [data-lookmode="light"]');await pause(page,500);
   eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-theme"),localStorage.getItem("bunyan:look")]),["light","red|light|red|0"],"mode and the early copy (the fourth part: this profile has the intro off)");
   await page.reload();await page.waitForTimeout(60);
   eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-palette"),document.documentElement.getAttribute("data-theme"),
@@ -2231,8 +2234,8 @@ await test("Themes: the app icon follows the theme, or stays the colour chosen i
   await page.tap('[data-sheet="set_app"]');await pause(page,400);
   await page.tap('[data-seticon="auto"]');await pause(page,400);
   eq([await ev(page,"S.prefs.icon"),await icons()],["auto",["icon-red-180.png","icon-red-180.png"]],"back to the theme's");
-  /* Folded under the icons since the 9 Nov review: there, a tap away. */
-  if(!/Home Screen/.test(await page.$eval('.icpicks~details.sg-more',e=>e.textContent)))throw new Error("the Home Screen note is missing");
+  /* One line under the icons (owner, 28 Dec: "does this message make sense?"); how to change it is the coach's answer. */
+  eq(await page.$eval('.icpicks~.sg-f',e=>e.textContent),"If Bunyan is already on your Home Screen, the icon there stays as it is.","the phone's rule, in a line");
 });
 await test("Themes: every theme and mode uses its reference colours exactly",async page=>{
   const r=await page.evaluate(()=>{
@@ -3434,8 +3437,8 @@ await test("It learns the person (4.41, owner 26 Dec: in Settings, with accept a
   const days=()=>page.evaluate(async()=>(await import("/js/engine/plan.js")).weekdaysOf((await import("/js/state.js")).S.profile).join());
   eq(await page.evaluate(async()=>(await import("/js/engine/plancheck.js")).checkPlansAll().filter(f=>f.id==="learn-ask").map(f=>[f.head,f.options.length])),[["You train on Tuesday, Thursday, Saturday.",2]],"asked on the Coach page, yes or no");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="profile";V.pset=true;(await import("/js/ui/render.js")).render();});await pause(page,400);
-  eq(/1 to confirm/.test(await page.$eval('#app [data-sheet="set_learned"]',e=>e.innerText)),true,"a row of its own in Settings");
-  await page.evaluate(()=>document.querySelector('#app [data-sheet="set_learned"]').click());await pause(page,500);
+  eq(/1 to confirm/.test(await page.$eval('#app [data-sheet="set_knows"]',e=>e.innerText)),true,"What the coach knows, in Settings, says it waits");
+  await page.evaluate(()=>document.querySelector('#app [data-sheet="set_knows"]').click());await pause(page,500);
   const row=()=>page.$eval('#sheet [data-learnrow="days"]',e=>[e.closest("section").querySelector("h3").textContent,[...e.querySelectorAll("button")].map(b=>b.textContent)]);
   eq([await row(),await days()==="2,4,6"],[["Is this right?",["Yes, use it","No, that's not me"]],false],"waiting, and not used");
   await page.tap('#sheet [data-learnyes="days"]');await pause(page,400);eq([(await row())[0],await days()],["In use","2,4,6"],"yes: in use, and a new plan goes by it");
@@ -4894,15 +4897,15 @@ await test("Profile: a summary page; every row opens its sheet; the backup row w
   const nm=await ev(page,"(Object.assign({},JSON.parse(localStorage.getItem('bunyan:profiles'))[0])).name");
   if(!nm||nm==="Me")eq(await page.$eval('.pid .pid-name',e=>e.textContent),"Add your name","the default name: an offer to set one");
   else eq(await page.$eval('.pid .pid-n',e=>e.textContent),nm,"the name");
+  eq(await page.$$eval("#app .pnls>section",a=>a.every(e=>e.matches(".pnl")&&getComputedStyle(e).borderTopWidth==="1px")),true,"each subject on its panel");
+  await page.tap('.dhead [data-pset]');await pause(page,400);
   const rem=()=>page.$eval('#app [data-sheet="set_remind"] .srow-s',e=>e.textContent);
-  eq(await rem(),"Not set yet","reminders are on this page (owner, 26 Dec), and claim nothing before they are in the calendar");
+  eq(await rem(),"Not set yet","reminders are in Settings (5.07), and claim nothing before they are in the calendar");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.remind={3:{on:true,at:"18:30"}};(await import("/js/ui/render.js")).render();});eq(await rem(),"Not set yet","a day chosen, not yet added");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,r={};for(let i=1;i<8;i++)r[i]={on:i===1||i===4,at:"18:30"};S.prefs.remind=r;(await import("/js/ui/render.js")).render();});
   eq((await rem()).split(", ").sort(),["Mon","Thu"],"added: its days");
-  eq(await page.$$eval("#app .pnls>section",a=>a.every(e=>e.matches(".pnl")&&getComputedStyle(e).borderTopWidth==="1px")),true,"each subject on its panel");
-  await page.tap('.dhead [data-pset]');await pause(page,400);
-  eq([await page.$('#app [data-sheet="set_remind"]'),await page.$$eval("#app .pnls>.pnl .sg-h",a=>a.length)],[null,5],"in one place only; Settings' five groups, each on its panel");
-  for(const s of ["set_you","set_training","set_app","set_units","set_lang","set_week","set_profiles","set_data","about"])
+  eq(await page.$$eval("#app .pnls>.pnl .sg-h",a=>a.length),4,"Settings' four groups, each on its panel");
+  for(const s of ["set_use","set_training","gear","set_food","set_app","set_units","set_knows","set_profiles","set_data","recvplan","about"])
     if(!(await page.$('#app [data-sheet="'+s+'"]')))throw new Error("no way to "+s);
   if(!(await page.$('#app [data-sheet="set_data"] .gtile.warn')))throw new Error("never backed up, and no warning");
   await page.tap('#app [data-sheet="about"]');await pause(page);
@@ -5920,7 +5923,7 @@ await test("Profile (owner, 9 Nov review): one door to You, weeks kept as Progre
   if(!/yrs/.test(await page.$eval('#app .pid-top',e=>e.textContent)))throw new Error("age and height not on the card");
   await page.tap('.dhead [data-pset]');await pause(page,400);
   eq(await page.$$eval('#app .sg',a=>a.map(g=>[g.querySelector(".sg-h").textContent,g.querySelectorAll(".srow").length])),
-    [["Account",3],["Preferences",7],["Coach",5],["Your data",3],["Help",2]],"the groups");
+    [["Training and food",5],["App",4],["Coach",2],["Your data and help",4]],"the groups");
   const v=await page.evaluate(async()=>(await import("/js/version.js")).VERSION);
   /* shown as major.minor (owner, 25 Nov: "3.14, next V3.15"): 320 reads 3.20 */
   eq(await page.$eval('#app .pver',e=>e.textContent),"Bunyan · version "+Math.floor(v/100)+"."+String(v%100).padStart(2,"0"),"the version at the foot, as major.minor");
@@ -5938,7 +5941,7 @@ await test("Settings (owner, 9 Nov review): You keeps Save in reach while it scr
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_training");});await pause(page,600);
   if(!/out of 10/.test(await page.textContent("#sheet")))throw new Error("RPE not explained");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_app");});await pause(page,600);
-  eq(await page.$eval("#sheet details.sg-more",d=>d.open),false,"the Home Screen note folded");
+  eq(await page.$$eval("#sheet details.sg-more",a=>a.length),0,"no box to open for the Home Screen note: a line (5.07)");
   if(!(await page.$('#sheet [data-hapttest] .srow-play'))&&await page.$('#sheet [data-hapttest]'))throw new Error("Test haptics has no Try");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("about");});await pause(page,600);
   if(!/version \d+/.test(await page.textContent("#sheet")))throw new Error("no version in About");
@@ -8453,7 +8456,8 @@ await test("Chat history: the chat shows a day, the history thirty read-only day
   eq(await ev(page,"S.chat.length"),2,"forty days ago is gone");
   /* Profile's row opens the same. */
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,600);
-  const row=await page.$('[data-sheet="set_chat"]');
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="profile";V.pset=true;(await import("/js/ui/actions.js")).openSheet("set_knows");});await pause(page,600);
+  const row=await page.$('#sheet [data-sheet="set_chat"]');
   eq(await row.evaluate(e=>e.textContent.indexOf("Chat history")>=0),true,"the row is named Chat history");
   /* Deleting it is one button, with Undo. */
   await row.tap();await pause(page,700);
@@ -8537,6 +8541,7 @@ await test("Guide: the first time Training opens, glass tips point at each thing
   await page.evaluate(()=>localStorage.setItem("bunyan:notour","1"));
   await tapTab(page,"settings");await pause(page,400);
   await page.evaluate(()=>localStorage.removeItem("bunyan:notour"));
+  await page.$eval('[data-sheet="about"]',e=>e.click());await pause(page,600);
   await page.$eval('[data-tourreset]',e=>e.click());await pause(page,1800);
   c=await card();
   eq([await ev(page,"V.tab"),c&&c.k],["train","Training · 1 of 9"],"back from the start");
@@ -10523,12 +10528,13 @@ await test("Live figure: when the drawing itself cannot load, the photos say why
     [false,true,true,"visible"],"the photos, and why");
 });
 await test("Simple mode (owner, 25 Nov): one switch in Profile turns the app into a plain log — Training and Food only, no coach, no suggestions, no question before a workout, last time's numbers; off again, everything is back",async page=>{
-  await tapTab(page,"settings");await pause(page);
-  await page.tap('[data-toggle="simple"]');await pause(page,400);
+  await tapTab(page,"settings");await pause(page);await page.tap('#app [data-sheet="set_use"]');await pause(page,500);
+  await page.tap('#sheet [data-toggle="simple"]');await pause(page,400);
   eq(await ev(page,"S.prefs.simple"),true,"on, saved in the profile");
   eq(await page.$eval('[data-toggle="simple"]',e=>e.getAttribute("aria-checked")),"true","said as a switch");
   eq(await page.$$eval('nav .dock-b',a=>a.map(x=>x.dataset.tab)),["train","food"],"the dock: Training and Food");
-  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_chat"],#app [data-sheet="coachmem"],#app [data-sheet="set_learned"]',a=>a.length),0,"the coach's settings are gone from Profile");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
+  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_knows"]',a=>a.length),0,"the coach's settings are gone from Profile");
   /* an old way into Coach or Progress lands on Training */
   for(const tab of ["coach","progress"]){
     await page.evaluate(async x=>{(await import("/js/ui/view.js")).V.tab=x;(await import("/js/ui/render.js")).render();},tab);await pause(page,300);
@@ -10550,7 +10556,7 @@ await test("Simple mode (owner, 25 Nov): one switch in Profile turns the app int
   eq(await page.$$eval("#app .fs-planb[data-fplan]",a=>a.length),1,"the way to the meal plan stays: the person's own plan (owner, 25 Nov)");
   /* off again (the workout is still open, saved for later: Profile from its own route) */
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.tab="profile";(await import("/js/ui/render.js")).render();});await pause(page,400);
-  await page.tap('[data-toggle="simple"]');await pause(page,400);
+  await page.tap('#app [data-sheet="set_use"]');await pause(page,500);await page.tap('#sheet [data-toggle="simple"]');await pause(page,400);
   eq(await page.$$eval('nav .dock-b',a=>a.map(x=>x.dataset.tab)),["train","food","coach","progress"],"all four back");
   eq(await ev(page,"document.documentElement.classList.contains('simple')"),false);
 });
@@ -10633,23 +10639,24 @@ await test("Simple mode's settings (owner, 25 Nov): what it turns off shows as o
 });
 await test("Simple mode, Coach and Progress back one at a time (road map, 25 Nov): each its own switch under Simple mode in Profile; on, its tab, its button and its settings are back, the other stays off; leaving Simple mode, both are there",async page=>{
   await tapTab(page,"settings");await pause(page);
-  await page.tap('[data-toggle="simple"]');await pause(page,400);
-  const sw=k=>page.$eval('#app [data-sfeat="'+k+'"]',e=>e.getAttribute("aria-checked"));
+  await page.tap('#app [data-sheet="set_use"]');await pause(page,500);await page.tap('#sheet [data-toggle="simple"]');await pause(page,400);
+  const sw=k=>page.$eval('#sheet [data-sfeat="'+k+'"]',e=>e.getAttribute("aria-checked"));
   const dock=()=>page.$$eval('nav .dock-b',a=>a.map(x=>x.dataset.tab));
   eq([await sw("coach"),await sw("progress"),await dock()],["false","false",["train","food"]],"in Simple mode both off, and said so");
-  await page.tap('#app [data-sfeat="coach"]');await pause(page,400);
+  await page.tap('#sheet [data-sfeat="coach"]');await pause(page,400);
   eq([await sw("coach"),await sw("progress"),await dock()],["true","false",["train","food","coach"]],"the coach on: its tab back, Progress still off");
-  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_chat"],#app [data-sheet="coachmem"],#app [data-sheet="set_learned"]',a=>a.length),4,"the coach's settings back in Profile");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
+  eq(await page.$$eval('#app [data-sheet="set_smart"],#app [data-sheet="set_knows"]',a=>a.length),2,"the coach's settings back in Profile");
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.tab="progress";(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await ev(page,"V.tab"),"train","Progress, still off, lands on Training");
   eq(await page.$$eval(".cfab",a=>a.length),1,"the coach's button back");
   await page.tap('[data-startday]');await pause(page,500);
   await page.tap('[data-sessmore]');await pause(page,400);
   eq(await page.$$eval('#sheet [data-coachopen]',a=>a.length),1,"Ask Coach in the workout, tappable");
-  await page.evaluate(async()=>{const a=await import("/js/ui/actions.js");a.closeSheet();const st=await import("/js/state.js");st.S.active=null;st.saveDB();(await import("/js/ui/view.js")).V.tab="profile";(await import("/js/ui/render.js")).render();});await pause(page,400);
-  await page.tap('#app [data-sfeat="progress"]');await pause(page,400);
+  await page.evaluate(async()=>{const a=await import("/js/ui/actions.js");a.closeSheet();const st=await import("/js/state.js");st.S.active=null;st.saveDB();(await import("/js/ui/view.js")).V.tab="profile";(await import("/js/ui/view.js")).V.pset=true;(await import("/js/ui/actions.js")).openSheet("set_use");});await pause(page,600);
+  await page.tap('#sheet [data-sfeat="progress"]');await pause(page,400);
   eq(await dock(),["train","food","coach","progress"],"Progress on too: all four");
-  await page.tap('#app [data-sfeat="coach"]');await pause(page,400);
+  await page.tap('#sheet [data-sfeat="coach"]');await pause(page,400);
   eq([await dock(),await page.$$eval(".cfab",a=>a.length)],[["train","food","progress"],0],"the coach off again, alone");
   /* leaving Simple mode: both there, and its switches gone */
   await page.tap('[data-toggle="simple"]');await pause(page,400);

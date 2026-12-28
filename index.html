@@ -1303,8 +1303,6 @@ html.kpad-over .sheetbox[data-kpfix]{padding-bottom:calc(var(--kbh,0px) + 28px)}
 .thpick-ok{position:absolute;top:14px;inset-inline-end:14px;display:grid;place-items:center;width:20px;height:20px;
   border-radius:50%;background:var(--accent);color:var(--onAccent);box-shadow:0 0 0 2px var(--raised)}
 .thpick-ok svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.seg.thmode{margin:0}
-.thpicks+.seg.thmode{margin-top:12px}
 /* App icon: the icons themselves, the chosen one ringed. "Theme" shows the current
    theme's icon with a small badge of the three, as it changes with them. */
 .icpicks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -3254,6 +3252,9 @@ body.focus:has(.wu-foot){padding-bottom:0}
 /* A choice among a few: the name over a full-width segmented control. */
 .srow-pick{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px 14px;cursor:default}
 .srow-pick .seg{margin:0}
+/* A row whose choice is on the row itself (5.07): the control keeps its words, the name takes the rest. */
+.srow-c{cursor:default}
+.srow-c .seg{flex:none;margin:0;grid-template-columns:repeat(var(--n),minmax(76px,1fr))}
 /* A longer choice: the chosen row ticked in the accent. */
 .srow-opt .srow-n{font-weight:500}
 .srow-opt.on .srow-n{font-weight:700}

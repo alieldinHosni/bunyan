@@ -299,7 +299,7 @@ function mealAnswer(r){
     if(tokens(lv).every(function(x){return pr.avoid.indexOf(x)>=0;}))return sayOf(fill(t(al2?"{f} is already left out of your meals. Recipes and packets differ, so check the label too.":"{f} is already left out of your meals."),{f:n2}));
     return {s:"confirm",act:"food.leave",p:lv,lead:fill(t(al2?"An allergy to {f}: leave it out of every meal I plan?":"Leave {f} out of your meals from now on?"),{f:n2}),item:n2,
       detail:t(al2?"I go by how a dish is usually made. Recipes and packets differ, so check the label, and follow your doctor for a serious allergy.":"I'll stop offering it, and swap it where your plan has it."),
-      cta:t("Leave it out"),done:fill(t("{f}: left out. I won't plan with it. You can change it in Settings, Nutrition."),{f:n2}),undone:t("Undone. It can be in your meals again.")};}
+      cta:t("Leave it out"),done:fill(t("{f}: left out. I won't plan with it. You can change it in Settings, Food."),{f:n2}),undone:t("Undone. It can be in your meals again.")};}
   if(r.k==="out"){
     /* Out of it: the meal that has it today, without it. */
     var lo=leaves(groups,foods),bad=Object.assign({},pr,{avoid:tokens(lo),diet:"any",powder:true}),gone=function(id){var f=byId(id);return !!f&&!allowed(f,bad);};
@@ -313,7 +313,7 @@ function mealAnswer(r){
     var own={avoid:(S.prefs||{}).avoid||[],diet:(S.prefs||{}).diet,powder:true};
     if(isPreg(who())&&(groups.some(function(g,i){return !may[i].length&&g.ids.some(function(id){return allowed(byId(id),own);});})||foods.some(function(id){return allowed(byId(id),own)&&!allowed(byId(id),pr);})))return sayOf(t("Not while you're pregnant: raw or cured fish and meat, liver, and soft cheese that may not be pasteurised can harm the baby. Cooked fish, chicken or eggs are fine: ask me for one. Your doctor has the last word."));
     if(foods.length===1&&!groups.length&&num(byId(foods[0]).kcal)<10)return null;
-    if(groups.length&&may.some(function(l){return !l.length;})||foods.some(function(id){return !allowed(byId(id),pr);}))return sayOf(t("That doesn't fit what you've told me you leave out, so I won't plan with it. Change it in Settings, Nutrition, if it's no longer true."));
+    if(groups.length&&may.some(function(l){return !l.length;})||foods.some(function(id){return !allowed(byId(id),pr);}))return sayOf(t("That doesn't fit what you've told me you leave out, so I won't plan with it. Change it in Settings, Food, if it's no longer true."));
     var first=may.map(function(l){return l[0];}).concat(foods);
     if(first.length===1&&first[0]==="burger_bun"&&allowed(byId("mince_cooked"),pr))first.push("mince_cooked");
     var kd=first.map(kindOfFood),snk=kd.length&&kd.every(function(k){return k==="Snack";}),sl=slotFor(snk&&r.meal!=="Breakfast"?"Snack":r.meal,snk?"Snack":r.meal?"":kd.filter(function(k){return k!=="Snack";})[0]||"Main",D),l=[];

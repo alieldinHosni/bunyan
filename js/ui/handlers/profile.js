@@ -69,7 +69,7 @@ function copyText(tx,fieldId){
 function register(){
   /* Back to the initial: the photo is let go. */
   /* The page guides from the start: Training first, where the app opens. */
-  key("tourreset",function(){tourReset();resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);return;});
+  key("tourreset",function(){V.sheet=null;V.sd=null;tourReset();resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);return;});
   /* The photo placed in its circle: kept as the square the circle shows (256 px, as
      photos.js avatarFrom made it), or let go. */
   key("avsave",function(){var url=cropTo(256);clearCrop();
@@ -246,7 +246,7 @@ function register(){
       var what=pk.program?planName(pk.program.name):t("a meal plan");
       var link=location.origin+location.pathname+"#plan="+code;
       var text=t("{name} shared a Bunyan plan with you: {what}.").replace("{name}",pk.from||t("Someone")).replace("{what}",what)+"\n"
-        +t("In Bunyan: Profile, then Add a shared plan, and paste this whole message.")+"\n\n"+link;
+        +t("In Bunyan: Profile, Settings, then Add a shared plan, and paste this whole message.")+"\n\n"+link;
       openSheet("sendplan",{code:code,plan:pk,text:text});});
     return;});
   key("sendplan",function(){var d=V.sd;if(!d||!d.text)return;

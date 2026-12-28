@@ -68,7 +68,7 @@ function aLoadLog(a){
     t("Body-weight exercises: only what you add, like a belt or a vest. Your body weight is counted for you.")]);
   p(a,t(tot?"Volume is weight × reps for every set, added up, warm-ups left out. It counts the bar, and both dumbbells as you log them."
     :"Volume is weight × reps for every set, added up, warm-ups left out. It counts the bar, and both dumbbells: logged per hand, a pair counts twice."));
-  n(a,t("You can switch dumbbells between per hand and both together in Settings → Training. What you've already logged is converted to match."));
+  n(a,t("You can switch dumbbells between per hand and both together in Settings → Workout settings. What you've already logged is converted to match."));
   return act(a,t("Dumbbell setting"),{"data-sheet":"set_training"});}
 /* An InBody result, read (owner, 27 Oct; js/engine/inbody.js): the latest test, against
    the textbook's body-fat ranges (11.4, varying with age), what changed since the test
