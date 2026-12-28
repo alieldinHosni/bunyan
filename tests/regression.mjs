@@ -9575,6 +9575,20 @@ await test("How to make it (owner, 28 Dec: \"make sure the steps are easy and cl
     return [D.length>70,D.filter(f=>f.r.some(x=>!H.ING[x[0]]||x[0]!=="pine"&&!pic[H.PIC[x[0]]||x[0]])).map(f=>f.id),bad,said.filter(k=>!AR[k])];});
   eq(all,[true,[],[],[]],"every recipe has its ingredients with their photos, its steps and its Arabic");
 });
+await test("The coach on shakes (4.94): asked for, three that suit the goal and the first one's steps a tap away; had, it is a log; with kidney disease none; trembling is still trembling; Arabic too",async page=>{
+  await eater(page,{lang:"en"});await pause(page,500);
+  const ask=(q,p)=>page.evaluate(async([q,p])=>{const c=await (await import("/js/ui/chatload.js")).loadChat(),{S}=await import("/js/state.js"),N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));Object.assign(S.profile,{goal:"maintain",conds:[]},p||{});S.chat=[];
+    const m=c.ask(q),d=document.createElement("div");d.innerHTML=c.bubble(m,true);return {id:m.id,make:(d.querySelector("[data-makeit]")||{dataset:{}}).dataset.makeit||"",n:d.querySelectorAll("li").length,text:d.textContent.replace(/\s+/g," ")};},[q,p]);
+  for(const q of ["suggest a protein shake","how do i make a protein shake","what shake can i have after training","عايز بروتين شيك","ازاي اعمل بروتين شيك"]){const r=await ask(q);eq([r.id,/^pshake_/.test(r.make),r.n],["shake",true,3],q);}
+  eq((await ask("strawberry protein shake")).make,"pshake_straw","the one named");eq((await ask("عايز شيك بروتين بالمانجو")).make,"pshake_mango","named in Arabic");
+  const lose=await ask("shake for weight loss",{goal:"lose"});eq([lose.id,/few calories/.test(lose.text)],["shake",true],"to lose");
+  const kid=await ask("suggest a protein shake",{conds:["kidney_disease"]});eq([kid.make,/doctor/.test(kid.text)],["",true],"kidneys: "+kid.text);
+  const had=await ask("i had a chocolate protein shake");eq([had.id,/Log Chocolate Protein Shake/.test(had.text)],["foodlog",true],"had, so logged");
+  const har=await ask("شربت بروتين شيك بالموز");eq([har.id,/بالموز/.test(har.text),/glass/.test(har.text)],["foodlog",true,false],"the same in Arabic, its measure too");
+  for(const q of ["why do my legs shake after squats","my hands shake when i skip meals","calories in a banana protein shake"])eq((await ask(q)).id==="shake",false,q);
+  eq((await ask("i had a shake and felt chest pain")).id,"safety","danger first");
+  await page.evaluate(()=>{const b=document.createElement("button");b.dataset.makeit="pshake_banana";document.querySelector("#app").append(b);b.click();});await page.waitForSelector("#sheet .fs-how");eq(await page.evaluate(()=>document.querySelectorAll("#sheet .fs-how li img").length),3,"its page opens");
+});
 await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);
   /* One thing or two: from midday what the body still needs is there as well. */

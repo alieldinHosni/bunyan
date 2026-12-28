@@ -1,3 +1,11 @@
+# BUNYAN 4.94 — the first shakes, 61 exercise photos, and a coach that knows shakes — 28 December 2026
+
+- **8 protein shakes** have their photos (#313, batch 1 of part 7) and are in the app, with How to make it. 90 drinks wait.
+- **61 exercise photos** (#352, up to 130; 126 of 939 done). 48 of them had been approved since 4.73 and never put in; each was looked at again first.
+- **The coach on shakes** (`ans-shake.js`): asked for, three that suit the goal, what they leave out and their conditions, the first one's steps a tap away; "I had a protein shake" is a log. Before, it answered with the protein target, the weight trend or why muscles tremble. With kidney disease it suggests none and says why.
+- The coach's food log says the measure in Arabic ("كوب", not "glass").
+- "protein shake" finds the shake now, not the powder.
+
 # BUNYAN 4.93 — products known by their barcode with no network, and how to make it — 28 December 2026
 
 Owner: "would you be able to save these barcodes … so when a client scans the app already knows it, if yes, add as many as you can … at least to have the names, and a picture", and of shakes' preparation: "use your best judgement … make sure the steps are easy and clear, and don't make the app overwhelmed".

@@ -840,7 +840,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Repeat for the recommended amount of repetitions.
 
 ### 68. Freehand Jump Squat
-- File: `Freehand_Jump_Squat.webp`
+- File: `Freehand_Jump_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -854,7 +854,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat for the recommended amount of repetitions.
 
 ### 69. Side Bridge
-- File: `Side_Bridge.webp`
+- File: `Side_Bridge.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: front
@@ -864,7 +864,7 @@ Rules: [README.md](README.md). Work from the top down.
 
 
 ### 70. Dips - Chest Version
-- File: `Dips_-_Chest_Version.webp`
+- File: `Dips_-_Chest_Version.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **shirtless**
 - Camera: front three-quarter
@@ -876,7 +876,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat the movement for the prescribed amount of repetitions.
 
 ### 71. Dumbbell Shrug
-- File: `Dumbbell_Shrug.webp`
+- File: `Dumbbell_Shrug.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -888,7 +888,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions.
 
 ### 72. Front Cable Raise
-- File: `Front_Cable_Raise.webp`
+- File: `Front_Cable_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -901,7 +901,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Once all of the recommended amount of repetitions have been performed for this arm, switch arms and perform the exercise with the right one.
 
 ### 73. Hanging Knee Raise
-- File: `bn_hanging_knee_raise.webp`
+- File: `bn_hanging_knee_raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: side
@@ -912,7 +912,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Lower slowly without swinging.
 
 ### 74. Chest-Supported Dumbbell Row
-- File: `bn_chest_supported_dumbbell_row.webp`
+- File: `bn_chest_supported_dumbbell_row.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Camera: side
@@ -923,7 +923,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Lower all the way down for a full stretch.
 
 ### 75. Tricep Dumbbell Kickback
-- File: `Tricep_Dumbbell_Kickback.webp`
+- File: `Tricep_Dumbbell_Kickback.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, black, fitted**
 - Camera: side
@@ -935,7 +935,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat the movement for the prescribed amount of repetitions.
 
 ### 76. Dumbbell Reverse Lunge
-- File: `bn_dumbbell_reverse_lunge.webp`
+- File: `bn_dumbbell_reverse_lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -946,7 +946,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Drive through the front heel to return. Alternate legs.
 
 ### 77. Thigh Abductor
-- File: `Thigh_Abductor.webp`
+- File: `Thigh_Abductor.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -958,7 +958,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat for the recommended amount of repetitions.
 
 ### 78. Cable Lateral Raise
-- File: `bn_cable_lateral_raise.webp`
+- File: `bn_cable_lateral_raise.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -969,7 +969,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Lower under control. Finish the set, then switch sides.
 
 ### 79. Hip Thrust Machine
-- File: `bn_hip_thrust_machine.webp`
+- File: `bn_hip_thrust_machine.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -980,7 +980,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold the squeeze for a moment, then lower slowly.
 
 ### 80. Dumbbell Walking Lunge
-- File: `bn_dumbbell_walking_lunge.webp`
+- File: `bn_dumbbell_walking_lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -991,7 +991,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Push through the front foot and step straight into the next lunge.
 
 ### 81. Trap Bar Deadlift
-- File: `Trap_Bar_Deadlift.webp`
+- File: `Trap_Bar_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -1003,7 +1003,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. At the completion of the movement, lower the weight back to the ground under control.
 
 ### 82. Nordic Hamstring Curl
-- File: `bn_nordic_hamstring_curl.webp`
+- File: `bn_nordic_hamstring_curl.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -1014,7 +1014,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Catch yourself with your hands, push back up lightly and use the hamstrings to finish.
 
 ### 83. Pallof Press
-- File: `Pallof_Press.webp`
+- File: `Pallof_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -1028,7 +1028,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. At the conclusion of the set, repeat facing the other direction.
 
 ### 84. Copenhagen Plank
-- File: `bn_copenhagen_plank.webp`
+- File: `bn_copenhagen_plank.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -1040,7 +1040,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold, then switch sides. Rest the knee on the bench to make it easier.
 
 ### 85. Front Box Jump
-- File: `Front_Box_Jump.webp`
+- File: `Front_Box_Jump.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -1052,7 +1052,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Land on the box with the knees bent, absorbing the impact through the legs. You can jump from the box back to the ground, or preferably step down one leg at a time.
 
 ### 86. Kettlebell Swing
-- File: `bn_kettlebell_swing.webp`
+- File: `bn_kettlebell_swing.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -1063,7 +1063,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Let it fall back into the hinge and repeat. The hips do the work, not the arms.
 
 ### 87. Dead Bug
-- File: `Dead_Bug.webp`
+- File: `Dead_Bug.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Camera: side
@@ -1077,7 +1077,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Stay tight and return the working leg to the starting position.
 
 ### 88. Burpee
-- File: `bn_burpee.webp`
+- File: `bn_burpee.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -1088,7 +1088,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Stand up and jump, reaching overhead.
 
 ### 89. World's Greatest Stretch
-- File: `Worlds_Greatest_Stretch.webp`
+- File: `Worlds_Greatest_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -1100,7 +1100,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. After 10-20 seconds, place your hands on either side of your front foot. Raise the toes of the front foot off of the ground, and straighten your leg. You may need to reposition your rear leg to do so. Hold for 10-20 seconds, and then repeat the entire sequence for the other side.
 
 ### 90. Cable Woodchopper
-- File: `bn_cable_woodchopper.webp`
+- File: `bn_cable_woodchopper.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
 - Camera: front

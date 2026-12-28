@@ -325,6 +325,8 @@ function register(){
     howTo(function(view){if(V.food&&V.food.pick===ph){ph.how={view:view,step:0};render();var sh=document.getElementById("sheet");if(sh)sh.scrollTop=0;}});return;});
   key("phow",function(){var po=V.pitem,it=po&&planFor(po.id,whenOf(po))[po.i],f=it&&foodById(it.fid);if(!f||!f.r)return;
     howTo(function(view){if(V.pitem===po)openSheet("howto",{view:view,f:f,g:num(it.grams)||f.s[0][1],step:0});});return;});
+  /* From the coach: a food by its name. */
+  key("makeit",function(D){loadFoods(function(){var f=foodById(D.makeit);if(f&&f.r)howTo(function(view){openSheet("howto",{view:view,f:f,g:f.s[0][1],step:0});});});return;});
   key("hownext",function(D){var own=V.sheet==="howto",o=own?V.sd:V.food&&V.food.pick&&V.food.pick.how;if(!o)return;
     if(D.hownext!=="end"){o.step=+D.hownext;render();tap("light");return;}
     if(own)closeSheet();else{V.food.pick.how=null;render();}return;});

@@ -28,6 +28,7 @@ import {matchExercise} from "../engine/exmatch.js";
 import {editDist, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch} from "../engine/text.js";
 import {fold, spell} from "../coach/intent.js";
 import {t, tl, tu} from "../i18n/dict.js";
+import {shownLabel} from "./answers/kitfood.js";
 import {exName, exSaid, exSpoken, planName} from "../i18n/exnames.js";
 import {barKg, deloadDue, incrementFor, inDeload, kcalFloor, lastWeight, leastKcal, who} from "../engine/formulas.js";
 import {macroTargetsOf} from "../engine/body.js";
@@ -405,7 +406,7 @@ function planLog(text,p,it){
   var f=foodById(p.fid);if(!f)return say(t("That food isn't in the food list any more."));
   var gq=gramsFor(f,p.qty==null?1:p.qty,p.unit||null),n=nutritionFor(f,gq.g),m=p.meal||mealNow();
   return confirm("food.log",{fid:f.id,g:gq.g,label:gq.label,meal:p.meal||""},{
-    lead:fill(t("Log {food}, {amount}, to {meal}?"),{food:foodShown(f),amount:gq.label,meal:mealName(m)}),
+    lead:fill(t("Log {food}, {amount}, to {meal}?"),{food:foodShown(f),amount:shownLabel(gq.label),meal:mealName(m)}),
     item:foodShown(f),detail:fill(t("{k} kcal · {p} g protein"),{k:fmtN(n.kcal),p:Math.round(n.p)}),
     cta:t("Log it"),done:fill(t("Logged {food} to {meal}."),{food:foodShown(f),meal:mealName(m)}),
     undone:fill(t("Undone. {meal} is as it was."),{meal:mealName(m)})});}
@@ -421,7 +422,7 @@ function planMany(p){
     var c=p.todo[0],r=foodFor(c.q);
     if(r.kind==="one"){p.done.push({fid:r.f.id,qty:c.qty,unit:c.unit});p.todo.shift();continue;}
     if(!r.opts.length){p.miss.push(c.raw||c.q);p.todo.shift();continue;}
-    var got=p.done.map(function(d){var f=foodById(d.fid);return f?foodShown(f)+" "+gramsFor(f,d.qty==null?1:d.qty,d.unit||null).label:"";}).filter(Boolean);
+    var got=p.done.map(function(d){var f=foodById(d.fid);return f?foodShown(f)+" "+shownLabel(gramsFor(f,d.qty==null?1:d.qty,d.unit||null).label):"";}).filter(Boolean);
     var lead=(got.length?fill(t("So far: {list}."),{list:got.join(" + ")})+" ":"")
       +fill(t(r.kind==="some"?"Which food is “{q}”?":"No food called “{q}”. Closest:"),{q:c.raw||c.q});
     return pick("food",lead,r.opts.map(foodOpt),"food.logMany",p,"fid",true);}
@@ -431,7 +432,7 @@ function planMany(p){
     if(d.qty==null)one=true;
     var gq=gramsFor(f,d.qty==null?1:d.qty,d.unit||null),n=nutritionFor(f,gq.g);
     items.push({fid:f.id,g:gq.g,label:gq.label,meal:m});
-    rows.push({item:foodShown(f),detail:gq.label+" · "+fill(t("{k} kcal · {p} g protein"),{k:fmtN(n.kcal),p:Math.round(n.p)})});});
+    rows.push({item:foodShown(f),detail:shownLabel(gq.label)+" · "+fill(t("{k} kcal · {p} g protein"),{k:fmtN(n.kcal),p:Math.round(n.p)})});});
   var notes=[];
   if(p.miss.length)notes.push(fill(t("“{q}” isn't in the food list, so it isn't in this. Add it on Food as one of your own foods."),{q:p.miss.join(sep)}));
   if(one)notes.push(t("Where no amount was said, it is one serving: change it on Food if you had more or less."));
