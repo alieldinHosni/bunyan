@@ -20,7 +20,7 @@ import {wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
 import {volumeCheck} from "../../engine/volume.js";
 import {AVOID_OPTS, allowed, buildMealPlan, likeable, plateFoods} from "../../engine/mealplan.js";
-import {FOODDB, foodById, foodName, ownFood, searchFoods, sumNutrition} from "../../engine/nutrition.js";
+import {leftName, FOODDB, foodById, foodName, ownFood, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {S} from "../../state.js";
 import {fmtW, toDisp, toKg, wUnit} from "../../units.js";
@@ -777,7 +777,7 @@ function mealsWhy(a,meals){
   meals.forEach(function(m){if(m.usual)usual++;m.items.forEach(function(it){if((likes.indexOf(it.fid)>=0||eat[it.fid])&&mine.indexOf(it.fid)<0)mine.push(it.fid);});});
   var x=fill(t("Built for {n} meals a day, {s}"),{n:num(a.meals)||4,s:String(a.style||"egy").split(",").map(function(k){return t({intl:"international food first",mixed:"a mix of every kitchen",lev:"Levantine food first",gulf:"Gulf food first",med:"Mediterranean food first"}[k]||"Egyptian home food first");}).join(ar?" و":", ")});
   if(a.diet&&a.diet!=="any")x+=", "+t({veg:"vegetarian",pesc:"pescatarian",vegan:"vegan"}[a.diet]||a.diet);
-  if((a.avoid||[]).length)x+=", "+t("without")+" "+a.avoid.map(function(v){return t((AVOIDS.filter(function(z){return z[0]===v;})[0]||[v,v])[1]).toLowerCase();}).join(ar?" و":", ");
+  if((a.avoid||[]).length)x+=", "+t("without")+" "+a.avoid.map(function(v){return v.charAt(1)===":"?leftName(v):t((AVOIDS.filter(function(z){return z[0]===v;})[0]||[v,v])[1]).toLowerCase();}).join(ar?" و":", ");
   x+=".";
   if(mine.length)x+=" "+t("With your foods:")+" "+mine.slice(0,6).map(function(id){return foodName({fid:id});}).join(ar?"، ":", ")+".";
   if(usual)x+=" "+t(usual===1?"One of them is a meal you eat often, sized for your targets.":"{n} are meals you eat often, sized for your targets.").replace("{n}",usual);

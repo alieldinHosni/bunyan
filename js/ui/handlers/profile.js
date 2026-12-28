@@ -155,7 +155,7 @@ function register(){
     else return;
     saveDB();render();return;});
   /* Every kind the list shows (3.88: only the first five were taken, the rest did nothing). */
-  key("navoid",function(D){if(!AVOID_OPTS.some(function(g){return g[1].some(function(x){return x[0]===D.navoid;});}))return;
+  key("navoid",function(D){if(!/^[xk]:/.test(D.navoid)&&!AVOID_OPTS.some(function(g){return g[1].some(function(x){return x[0]===D.navoid;});}))return;
     var l=S.prefs.avoid=(S.prefs.avoid||[]).slice(),i=l.indexOf(D.navoid);
     if(i>=0)l.splice(i,1);else l.push(D.navoid);saveDB();render();return;});
   /* A feature turned on or off for Simple mode only (js/engine/feat.js). */

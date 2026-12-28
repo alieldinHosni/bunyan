@@ -96,7 +96,7 @@ function plain(n){return String(n||"").replace(/[\u064b-\u0652\u0640]/g,"").repl
 /* A food of their own whose name is in Arabic says only so much: what else is in it is not known.
    It is not put forward to someone with a diet or something to leave out; they can still log it. */
 function unsure(f,pref){
-  if(!f||!/[\u0600-\u06ff]/.test(f.n||"")||!((pref.avoid||[]).some(function(x){return x.slice(0,2)!=="x:";})||pref.diet&&pref.diet!=="any"))return false;
+  if(!f||!/[\u0600-\u06ff]/.test(f.n||"")||!((pref.avoid||[]).some(function(x){return x.charAt(1)!==":";})||pref.diet&&pref.diet!=="any"))return false;
   if(DBOF!==FOODDB)holds(f);return !DBID[f.id];}
 /* → {dairy:1, eggs:1, …} for one food. A food of the person's own (or scanned) is read by
    its name, the only thing known of it. */
@@ -113,6 +113,8 @@ function holds(f){
   if(o.shellfish)o.fish=1;
   if(f.id==="honey"||f.id==="feteer_honey")o.honey=1;
   return HOLDS[key]=o;}
+/* Kinds of food the leave-out list has no word for, said to the coach ("I don't eat rice"): kept as "k:rice". */
+var FAMILY={pasta:/pasta|macarona|spaghetti|noodle|lasagne|carbonara|bolognese|negresco/,rice:/rice|^roz|_roz|kabsa|mandi|biryani|risotto|sayadeya/,potato:/potato|batates|fries|chips/,bread:/bread|baladi$|baladi_bran|pita|toast|fino|aish|bagel|baguette/,tuna:/tuna/,salmon:/salmon/,beans:/^ful|^fava|besara/,lentils:/lentil|mujadara|^adas/,cheese:/cheese|gebna|feta|halloumi|cottage|mozzarella|cheddar|rumi$|istanbouli|labneh|gouda|edam|parmesan|ricotta|brie|provolone/,yogurt:/yog|zabad|skyr|laban/,oats:/oat|porridge/,tomato:/tomato/,burger:/burger/};
 /* Whether a food fits the person's diet and what they leave out. */
 function allowed(f,pref){
   var diet=pref.diet||"any",no=pref.avoid||[];
@@ -122,7 +124,7 @@ function allowed(f,pref){
   if((diet==="veg"||diet==="vegan")&&h.fish)return false;
   if(diet==="vegan"&&(h.eggs||h.dairy||h.honey))return false;
   /* A kind of food, or one food alone ("x:" and its id: 4.84, "I hate broccoli"). */
-  for(var i=0;i<no.length;i++)if(h[no[i]]||no[i]==="x:"+f.id)return false;
+  for(var i=0;i<no.length;i++)if(h[no[i]]||no[i]==="x:"+f.id||no[i].slice(0,2)==="k:"&&FAMILY[no[i].slice(2)]&&FAMILY[no[i].slice(2)].test(f.id))return false;
   if(pref.powder===false&&f.cat==="Supplements")return false;
   return true;}
 
@@ -810,4 +812,4 @@ function slotKind(id,all){
   if(id==="Breakfast"||id==="Snack")return id;if(id==="Lunch"||id==="Dinner")return "Main";
   var i=all.map(function(x){return x.id;}).indexOf(id),sh=SHAPE[Math.max(2,Math.min(6,all.length))][Math.min(Math.max(i,0),5)];return sh?sh[0]:"Main";}
 
-export {slotKind, mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+export {FAMILY, slotKind, mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
