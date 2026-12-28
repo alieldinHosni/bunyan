@@ -7837,7 +7837,13 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* Adding food */
 #sheet .sheetbox:has(.fs-find,.fs-amt,.fs-mi){background:var(--bg)}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead{position:absolute;inset-inline:16px;top:20px;margin:0;padding:0;border:0;background:none;min-height:0;z-index:6}
+/* It lies over the title's row: only its handle and its ✕ take a touch, so the meal's name and the way back under it can
+   be tapped (owner, 28 Dec: "it keeps mis touch and click on the top bar"). The handle's strip is the space above them;
+   a pull that starts on the row's empty space still closes the sheet (sheetdrag.js). */
+.sheetbox:has(.fs-find,.fs-amt) .sheethead{pointer-events:none}
+.sheetbox:has(.fs-find,.fs-amt) .sheethead :is(.x,.grab,label){pointer-events:auto}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead .grab{top:-13px}
+.sheetbox:has(.fs-find,.fs-amt) .sheethead .grab::before{content:"";position:absolute;inset:-7px -140px -8px}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead .x{border:0;background:none}
 .afhead.solo{display:grid;grid-template-columns:var(--hit) minmax(0,1fr) var(--hit);align-items:center;min-height:var(--hit)}
 .afhead.solo .afhead-t{grid-column:2;align-items:center}
@@ -7847,6 +7853,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .afhead.solo .back{margin-inline-start:-10px}
 .afhead.solo .back{grid-column:1;grid-row:1}
 .afhead.solo :is(.afmeal,.afsub){justify-content:center;margin:0;font-size:19px;line-height:24px;color:var(--text)}
+.afhead.solo .afmeal{padding-inline:var(--s5)}
 .afhead.solo b{font-size:19px;font-weight:700;color:var(--text)}
 .fs-find .afq{height:60px;border:0;border-radius:var(--rpill);background:var(--fs-well)}
 .fs-find .afq input{font-size:18px}

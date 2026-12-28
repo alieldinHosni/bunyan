@@ -32,8 +32,8 @@ document.addEventListener("touchstart",function(ev){
   if(!ev.touches||ev.touches.length!==1)return;
   var el=ev.target;
   if(!el||!el.closest)return;
-  var head=el.closest(".sheethead");
-  if(!head)return;
+  var row=el.closest(".afhead.solo"),head=el.closest(".sheethead")||row&&row.closest(".sheetbox")&&row.closest(".sheetbox").querySelector(".sheethead");
+  if(!head||row&&el.closest(".afmeal"))return;
   /* The close button is a control, not a grip. */
   if(el.closest("button,label.hap"))return;
   /* No handle, no drag. A destructive confirmation omits the grab handle precisely

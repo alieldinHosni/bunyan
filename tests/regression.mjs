@@ -9587,6 +9587,18 @@ await test("How to make it (owner, 28 Dec: \"make sure the steps are easy and cl
     return [D.length>70,D.filter(f=>f.r.some(x=>!H.ING[x[0]]||x[0]!=="pine"&&!pic[H.PIC[x[0]]||x[0]])).map(f=>f.id),bad,said.filter(k=>!AR[k])];});
   eq(all,[true,[],[],[]],"every recipe has its ingredients with their photos, its steps and its Arabic");
 });
+await test("Nothing lies over a food sheet's title (owner, 28 Dec: \"trying to click on Breakfast to change the meal but it keeps mis touch and click on the top bar\"): the meal, the way back and the close take a touch anywhere on them; the handle above still pulls the sheet away",async page=>{
+  for(const lang of ["en","ar"]){await eater(page,{lang});await pause(page,400);
+    await page.click("#app [data-addfood]");await pause(page,900);
+    const own=sel=>page.evaluate(sel=>{const t=document.querySelector("#sheet "+sel),r=t.getBoundingClientRect(),bad=[];for(let y=r.top+2;y<r.bottom-1;y+=4)for(const x of [r.left+3,(r.left+r.right)/2,r.right-3]){const e=document.elementFromPoint(x,y);if(!e||!t.contains(e))bad.push([Math.round(x),Math.round(y),e&&e.className]);}return [bad,r.height>=44&&r.width>=44];},sel);
+    eq(await own(".afmeal"),[[],true],"the meal's name, "+lang);
+    await page.fill("#fq",lang==="ar"?"تلبينة":"talbina");await page.waitForSelector("#sheet [data-fpick=talbina]");await page.click("#sheet [data-fpick=talbina]");await page.waitForSelector("#sheet .fs-amt .back");await pause(page,300);
+    eq([(await own(".afmeal"))[0],(await own(".back"))[0],(await own(".sheethead .x"))[0]],[[],[],[]],"the amount: the meal, back, close, "+lang);
+    await page.click("#sheet [data-fhow]");await page.waitForSelector("#sheet .fs-make");eq((await own(".back"))[0],[],"how to make it: back, "+lang);
+    await page.evaluate(async()=>{const g=document.querySelector("#sheet .grab"),r=g.getBoundingClientRect(),x=r.left+r.width/2,y0=r.top+2,t=y=>new Touch({identifier:1,target:g,clientX:x,clientY:y}),f=(n,y)=>g.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==="touchend"?[]:[t(y)],changedTouches:[t(y)]}));
+      f("touchstart",y0);for(let y=y0;y<y0+420;y+=30){f("touchmove",y);await new Promise(r=>setTimeout(r,16));}f("touchend",y0+420);});await pause(page,900);
+    eq(await page.$("#sheet .sheetbox"),null,"pulled down by the handle, it closes, "+lang);}
+});
 await test("The coach on shakes (4.94): asked for, three that suit the goal and the first one's steps a tap away; had, it is a log; with kidney disease none; trembling is still trembling; Arabic too",async page=>{
   await eater(page,{lang:"en"});await pause(page,500);
   const ask=(q,p)=>page.evaluate(async([q,p])=>{const c=await (await import("/js/ui/chatload.js")).loadChat(),{S}=await import("/js/state.js"),N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));Object.assign(S.profile,{goal:"maintain",conds:[]},p||{});S.chat=[];
