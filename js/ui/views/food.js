@@ -239,7 +239,7 @@ chg='<div class="fs-cc"><p>'+fi("swap")+'<span>'+esc(t(dsel===today()?"Changed f
 function pswaps(it,id,d){
   var ids=function(l){return l.reduce(function(o,x){o[x]=1;return o;},{});},pr=S.prefs||{},not={};
   planFor(id,d).forEach(function(x){if(x.fid)not[x.fid]=1;});
-  return insteadGroups(it,{pref:{diet:pr.diet,avoid:pr.avoid||[],powder:pr.powder},home:stylesOf(pr.style).indexOf("egy")>=0,mine:S.myFoods||[],liked:ids(pr.likes||[]),eaten:ids(frequentFoods(30).map(function(f){return f.id;})),not:not});}
+  return insteadGroups(it,{pref:{diet:pr.diet,avoid:pr.avoid||[],powder:pr.powder},home:stylesOf(pr.fstyle).indexOf("egy")>=0,mine:S.myFoods||[],liked:ids(pr.likes||[]),eaten:ids(frequentFoods(30).map(function(f){return f.id;})),not:not});}
 function swapKey(x){return x.items.map(function(y){return y.fid;}).join("+");}
 /* What it is over or short by, in the words of whoever eats it; nothing where it is as good as the same. */
 function nearSays(x){
