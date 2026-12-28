@@ -206,7 +206,7 @@ function vMeal(dsel,name){
   /* In the middle, as the day's plate is (owner, 28 Dec: "the old design when this was centered was way
      better"), its foods on it, and the rim filling as they are eaten. */
   var all=plan.concat(items),pics=served(all);
-  h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,plan.length+items.length-eatenAt(plan,items).filter(function(j){return j>=0;}).length))+'"><div class="fs-plate" data-k="plate">'+dish(tot,pt&&pt.kcal?{ring:tot.kcal/pt.kcal}:pics?{hole:1}:null)+pics+'</div>'
+  h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,plan.length+items.length-eatenAt(plan,items).filter(function(j){return j>=0;}).length))+'"><div class="fs-plate" data-k="plate">'+dish(pics&&!pt?{}:tot,pt&&pt.kcal?{ring:tot.kcal/pt.kcal}:null)+pics+'</div>'
    +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div></div>';
   /* What the whole meal comes to, in one line that stays as it is ticked (4.85): three zeros said nothing. */
   var whole=plan.length?sumNutrition(items.concat(leftFor(name,dsel))):tot;
