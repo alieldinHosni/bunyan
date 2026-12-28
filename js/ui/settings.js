@@ -451,12 +451,6 @@ function foodSheet(){
    +'<p class="sg-f">'+esc(t("These shape your meal plan. Rebuild it to use them now; you see it before anything changes."))+'</p>'
    +'<button class="btn" data-pgen="1">'+esc(t("Rebuild my meal plan"))+'</button>';}
 
-/* Food's plan page gear: how meals are named (views/food.js). */
-function mealsSheet(){
-  var st=mealStyle();
-  return '<h2>'+t("Meal plan settings")+'</h2>'
-   +group(t("Meals"),pick(t("Meal names"),t(st==="named"?"Breakfast, lunch, dinner, snacks":"Meal 1, Meal 2, Meal 3…"),
-      {items:[["named",t("Named")],["numbered",t("Numbered")]],value:st,attr:"mstyle",label:t("Meal names")}));}
 
 /* ---- what the coach remembers (C-7, docs/COACH-AGENT.md 2.7) --------------------------
    Everything the coach keeps about the person, in one place, each line removable: what
@@ -503,7 +497,7 @@ function learnSheet(){
    +part("yes","In use",function(x){return btn(x,false,"Stop using it");})
    +part("no","Not in use",function(x){return btn(x,true,"Use it after all");});}
 
-var SHEETS={set_learned:learnSheet,set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_meals:mealsSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
+var SHEETS={set_learned:learnSheet,set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:weekSheet,set_remind:remindSheet,set_food:foodSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
   set_data:dataSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
 /* The inside of a settings sheet, or null when the name is not one of these. */
 function settingsSheet(name){return SHEETS[name]?SHEETS[name]():null;}

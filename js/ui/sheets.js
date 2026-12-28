@@ -44,7 +44,7 @@ import {CUES, ex_isTimed, GRIPSVG, mistakesFor, wordsOf, progressBar, seg, spark
 import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
-import {mealIdeasSheet, mealMenu, planMenu, vImportSheet, vPlanFood, vPutMeal, waterSheet} from "./views/food.js";
+import {mealIdeasSheet, mealMenu, planMenu, slotMenu, vImportSheet, vPlanFood, vPutMeal, waterSheet} from "./views/food.js";
 import {est, lineChart, vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
 import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
@@ -130,7 +130,7 @@ function histRows(nm3){
 /* ============================================================ sheets */
 var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",newprog:"Training",covpick:"Training",addto:"Exercise",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
-  backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",set_meals:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",set_units:"Settings",set_lang:"Settings",set_week:"Settings",set_remind:"Settings",
+  backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",set_units:"Settings",set_lang:"Settings",set_week:"Settings",set_remind:"Settings",
   set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",set_learned:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
 var CFICON={
   leave:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/>',
@@ -809,6 +809,7 @@ function vSheet(){
   else if(V.sheet==="fwater"){b=waterSheet();}
   else if(V.sheet==="fplanm"){b=planMenu();}
   else if(V.sheet==="fmealm"){b=mealMenu();}
+  else if(V.sheet==="pslotm"){b=slotMenu();}
   else if(V.sheet==="mealideas"){b=mealIdeasSheet();}
   else if(V.sheet==="manual"){b=vManual();}
   else if(V.sheet==="pickfood"){

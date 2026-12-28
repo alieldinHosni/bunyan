@@ -177,6 +177,12 @@ function zoomPair(a,b){
   if(a.view==="food/meal"&&b.view==="food/")return [P,tile(a)];
   if(a.view==="food/meal"&&b.view==="food/planned")return [row(b),H];
   if(a.view==="food/planned"&&b.view==="food/meal")return [H,row(a)];
+  /* The plan's own, the same (4.86). */
+  var ptile=function(p){return q("data-pslot",p.pslot)+".fs-mp";},prow=function(p){return q("data-pitem",p.pslot+"|"+p.pitem.i)+".fpic";};
+  if(a.view==="food/plan"&&b.view==="food/pslot")return [ptile(b),P];
+  if(a.view==="food/pslot"&&b.view==="food/plan")return [P,ptile(a)];
+  if(a.view==="food/pslot"&&b.view==="food/pslotfood")return [prow(b),H];
+  if(a.view==="food/pslotfood"&&b.view==="food/pslot")return [H,prow(a)];
   return null;}
 function dropSheetGhosts(){
   document.querySelectorAll(".sheetghost").forEach(function(g){g.remove();});}
@@ -244,7 +250,7 @@ function render(){
   /* Planning lives in its own tab now (owner, 3 Nov): Training's plan page and its
      builders under train/, Food's plan page and its meal screens under food/. */
   var view=V.assess?"assess":V.tab+"/"+(V.tab==="train"?(S.active?"session":S.run?"run":V.train)
-    :V.tab==="food"?(V.smeal?"smeal":V.pslot?"pslot":V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":V.meal?(V.pitem&&V.pitem.id===V.meal?"planned":"meal"):"")
+    :V.tab==="food"?(V.smeal?"smeal":V.pslot?(V.pitem&&V.pitem.every?"pslotfood":"pslot"):V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":V.meal?(V.pitem&&V.pitem.id===V.meal?"planned":"meal"):"")
     :V.tab==="coach"?"hub":"");
   /* A back swipe let go of: the page itself is back in place, and this render only goes over it
      (js/ui/edgeback.js). It has not moved, and nothing on it arrives. */
@@ -256,7 +262,7 @@ function render(){
      it. Going back puts the page where it was left, after this (nav.js). */
   var fresh=(moved||navDepth()>lastDepth)&&!V.osBack&&!V.tswiped;
   /* Came in by a swipe: its drawings were already drawn on the copy that brought it. */
-  var place={view:view,meal:V.meal,pitem:V.pitem},zm=moved&&!V.osBack&&!V.tswiped?zoomPair(lastPlace,place):null;lastPlace=place;
+  var place={view:view,meal:V.meal,pitem:V.pitem,pslot:V.pslot},zm=moved&&!V.osBack&&!V.tswiped?zoomPair(lastPlace,place):null;lastPlace=place;
   var swipedIn=!!(V.tswiped||V.pswiped||kept||zm);
   /* Note what has focus and where the caret sits before the rebuild destroys it.
      Restoring the caret to the end of the value, which is what this used to do,
