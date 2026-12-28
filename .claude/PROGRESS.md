@@ -1,3 +1,11 @@
+# BUNYAN 4.88 — as many meals as there are — 28 December 2026
+
+Owner, of "Breakfast, another way": "I really love this feature … I can click generate more and the coach generates other combinations (meals) that fit my needs and macros for this meal … starting with the preference first, giving all the possibilities"; and "it needs to be the famous and known combinations first, then later the relatively uncommon ones".
+- **`engine/mealmore.js`**, in place of ten plates with three tries each: KNOWN, the meals everyone knows (56 of them: ful and eggs, koshari, molokhia with chicken, oats with milk), then FORMS, everything else of the library that is eaten together. Each form's foods are priced (liked, eaten often, of their kitchen, the usual before the rare) and its combinations come out of a heap cheapest first, so none is listed in advance and none is missed. Amounts are solved part by part to the meal's calories, protein, carbs and fat; one that cannot come near is not shown. Each six are the ones least like what was just seen.
+- For the owner's breakfast (576 kcal, 47 g) there are 809 meals, a 700 kcal lunch 1,874, a vegan breakfast 371; a page of six takes under 20 ms on a computer.
+- Six at a time under **More meals**, to the last one, which says so. The title is Swap breakfast; the sentence under it is gone; foods by their short names; cards as on the plan. The chat's own ideas come from the same place.
+- `engine/test/mealmore.test.js`: every meal of six people, thousands: near its numbers, nothing left out, none twice, known before the rest.
+
 # BUNYAN 4.87 — different meals on different days — 28 December 2026
 
 Owner: "it will be better to have different options for different days, that will show flexibility … specially if the user selected his preference … either way the user still have the option to choose alternatives"; and "it can also be a question in the assessment".

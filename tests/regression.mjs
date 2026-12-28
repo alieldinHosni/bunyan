@@ -9464,6 +9464,10 @@ await test("Food coach, flexible (4.85): another meal, a food they feel like, ha
   await tapTab(page,"food");await pause(page,300);await page.tap('#app [data-meal="Lunch"]');await pause(page,500);await page.tap("#app [data-mealideas]");await pause(page,1500);
   const plan=()=>page.evaluate(async()=>{const M=await import("/js/engine/meals.js"),U=await import("/js/util.js");return M.planFor("Lunch",U.today()).map(x=>x.fid).join();}),p0=await plan();
   const n=(await page.$$("#sheet [data-mealpick]")).length;if(n<3)throw new Error("too few whole meals: "+n);
+  /* More, under the ones there: those stay as they are, none comes twice (4.88). */
+  const said=()=>page.$$eval("#sheet .fs-mic b",a=>a.map(e=>e.textContent)),s0=await said();await page.evaluate(()=>{document.querySelector("#sheet .fs-mic").dataset.stays="1";document.querySelector("#sheet [data-mealmore]").click();});await pause(page,500);
+  await page.evaluate(()=>document.querySelector("#sheet [data-mealmore]").click());await pause(page,500);const s2=await said();
+  eq([s0.length,s2.length,s2.slice(0,6).join()===s0.join(),await page.$eval("#sheet .fs-mic",e=>e.dataset.stays),await page.evaluate(()=>[...document.querySelectorAll("#sheet .fs-mic")].every(e=>e.scrollWidth<=e.clientWidth))],[6,18,true,"1",true],"six more each time, under the same six");
   await page.tap('#sheet [data-mealpick="0"]');await pause(page,700);if(await plan()===p0)throw new Error("the meal did not change");
   await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq(await plan(),p0,"Undo");
   /* Left out: gone from the plan and the ideas, a chip in Settings that puts it back. */

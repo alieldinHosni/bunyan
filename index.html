@@ -7591,9 +7591,9 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-cc button{min-height:48px;padding:0 var(--s2);border:0;border-radius:var(--rpill);background:var(--bg);color:var(--text);font-size:15px;font-weight:600}
 /* Whole meals to choose from. */
 .fs-mi{display:grid;gap:var(--s3);margin-top:var(--s4)}
-.fs-mic{display:block;width:100%;padding:var(--s4);border:0;border-radius:var(--r5);background:var(--fs-well);color:var(--text);text-align:start}
+.fs-mic{display:block;width:100%;padding:var(--s4);border:1px solid var(--card-edge);border-radius:var(--r5);background:var(--card);color:var(--text);text-align:start}
 .fs-mip{display:flex;margin-bottom:var(--s2)}
-.fs-mip img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--fs-well)}
+.fs-mip img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:var(--fs-well);box-shadow:0 0 0 3px var(--card)}
 .fs-mip img+img{margin-inline-start:-10px}
 .fs-mic b{display:block;font-size:17px;line-height:23px;font-weight:600}
 .fs-mic small{display:flex;align-items:center;gap:var(--s1);margin-top:2px;font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
@@ -7825,7 +7825,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-start h2{margin:var(--s3) 0 var(--s1);font-size:26px;letter-spacing:-.02em;text-transform:none}
 .fs-start p{margin:0;color:var(--sub)}
 /* Adding food */
-#sheet .sheetbox:has(.fs-find,.fs-amt){background:var(--bg)}
+#sheet .sheetbox:has(.fs-find,.fs-amt,.fs-mi){background:var(--bg)}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead{position:absolute;inset-inline:16px;top:20px;margin:0;padding:0;border:0;background:none;min-height:0;z-index:6}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead .grab{top:-13px}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead .x{border:0;background:none}

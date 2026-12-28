@@ -891,4 +891,4 @@ function settle(p,targets,small,keep){
     if(!x)break;put(x,at(x).grams+(k<0?1:-1)*stepOf(x.f,x.g,"C"));}
   return p;}
 function slotKindOf(n,i){return ((SHAPE[Math.max(2,Math.min(6,n))]||[])[i]||[])[0];}
-export {buildMealDay, buildMealWeek, FAMILY, slotKind, mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+export {plateFor, buildMealDay, buildMealWeek, FAMILY, slotKind, mealOptions, matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};

@@ -227,7 +227,9 @@ function register(){
   key("pinst",function(D){var o=V.pitem,d=whenOf(o),it=o&&planFor(o.id,d)[o.i];if(!it)return;var g=pswaps(o.base||it,o.id,d),x=g.yours.concat(g.close,g.more).filter(function(y){return swapKey(y)===D.pinst;})[0];if(!x)return;
     dayPlanDo(function(l,i){l.splice.apply(l,[i,1].concat(x.items));},t("{b} instead of {a}.").replace("{b}",x.items.map(foodName).join(" + ")).replace("{a}",foodName(it)));return;});
   key("mealideas",function(D){var id=D.mealideas,d=V.pslot===id?planKey():curDate();
-    import("../answers/ans-meal.js").then(function(m){if((onPlan(d)?V.pslot:V.meal)!==id||V.sheet)return;openSheet("mealideas",{meal:id,d:d,l:m.ideasFor(id,[],6,null,d)});}).catch(function(){});return;});
+    import("../answers/ans-meal.js").then(function(m){if((onPlan(d)?V.pslot:V.meal)!==id||V.sheet)return;var g=m.mealsFor(id,d);openSheet("mealideas",{meal:id,d:d,g:g,l:g?g.next(6):[]});}).catch(function(){});return;});
+  /* The next six under them, for as long as there are any. */
+  key("mealmore",function(){var q=V.sd||{};if(!q.g)return;q.l=(q.l||[]).concat(q.g.next(6));render();return;});
   key("mealpick",function(D){var q=V.sd||{},x=(q.l||[])[+D.mealpick];if(!x)return;
     var un=putBack(q.meal,q.d);change(q.meal,q.d,function(){holdAt(q.meal,q.d,x.items);});closeSheet();render();play("set");
     toast(t(onPlan(q.d)?"{m} changed in your plan.":"{m} changed for this day.").replace("{m}",mealName(q.meal)),un);return;});

@@ -10,6 +10,7 @@
    about a food ("how much protein in fish?") goes where it did. */
 import {fold} from "../../coach/intent.js";
 import {allowed, eatenAs, FAMILY, likeable, mealOptions, slotKind} from "../../engine/mealplan.js";
+import {moreMeals} from "../../engine/mealmore.js";
 import {eatenToday, who} from "../../engine/formulas.js";
 import {isPreg, kidneys} from "../../data/goals.js";
 import {addDays, isoWeekday, wdName} from "../../engine/schedule.js";
@@ -207,15 +208,22 @@ function targetOf(sl,all,d){
   if(pl.length){var s=sumNutrition(pl);return {kcal:s.kcal,p:s.p,c:s.c,f:s.f};}
   var g=S.goals||{},w=all.map(function(x){var k=slotKind(x.id,all);return k==="Snack"?.5:k==="Breakfast"?.9:1.2;}),i=all.indexOf(sl),u=w.reduce(function(a,b){return a+b;},0),sh=(w[i]||1)/u;
   return {kcal:num(g.kcal)*sh,p:num(g.p)*sh,c:num(g.c)*sh,f:num(g.f)*sh};}
-/* Whole meals for one slot of today. must: foods they have to hold. */
-function ideasFor(id,must,n,not,d0){
-  var d=d0||today(),all=slotsOn(d),sl=all.filter(function(x){return x.id===id;})[0];if(!sl)return [];
-  var tg=targetOf(sl,all,d),kid=kidneys(who())&&num((S.goals||{}).p)>0;if(!(tg.kcal>0))return [];
+/* What a meal in this one's place has to be: its kind, its numbers, what they eat, what is there now. */
+function askFor(id,not,d0){
+  var d=d0||today(),all=slotsOn(d),sl=all.filter(function(x){return x.id===id;})[0];if(!sl)return null;
+  var tg=targetOf(sl,all,d),kid=kidneys(who())&&num((S.goals||{}).p)>0;if(!(tg.kcal>0))return null;
   /* Kidney disease: no one meal takes more than its share of the day's protein. */
   if(kid){var w=all.map(function(x){return slotKind(x.id,all)==="Snack"?.5:1;}),sm=w.reduce(function(a,b){return a+b;},0),cap=num(S.goals.p)*w[all.indexOf(sl)]/sm*1.15;tg=Object.assign({},tg,{p:Math.min(tg.p,cap),maxP:Math.min(tg.p*1.1,cap*1.1)});}
   var day={};all.forEach(function(x){if(x.id!==id)planFor(x.id,d).forEach(function(i){if(i.fid)day[i.fid]=1;});});
   var pr=prefOf();if(not)pr=Object.assign({},pr,{avoid:pr.avoid.concat(tokens(not)),likes:pr.likes});
-  return mealOptions(slotKind(id,all),tg,pr,{must:must||[],now:planFor(id,d).map(function(x){return x.fid;}),day:day,n:n||3});}
+  return {kind:slotKind(id,all),tg:tg,pr:pr,now:planFor(id,d).map(function(x){return x.fid;}),day:day,eaten:S.freq||{}};}
+/* Meal after meal for one slot, for as long as there are (engine/mealmore.js): {next(n), done()}. */
+function mealsFor(id,d,not,ok){var a=askFor(id,not,d);return a?moreMeals(a.kind,a.tg,a.pr,{now:a.now,day:a.day,eaten:a.eaten,ok:ok}):null;}
+/* Whole meals for one slot of today. must: foods they have to hold. */
+function ideasFor(id,must,n,not,d0){
+  if(!(must||[]).length){var g=mealsFor(id,d0,not);return g?g.next(n||3):[];}
+  var a=askFor(id,not,d0);if(!a)return [];
+  return mealOptions(a.kind,a.tg,a.pr,{must:must,now:a.now,day:a.day,n:n||3});}
 function pack(items){return items.map(function(x){return x.fid+":"+x.grams;}).join(",");}
 function namesOf(items){return items.map(function(x){return foodName(x);});}
 function optsOf(l){return l.map(function(x){var s=sumNutrition(x.items);
@@ -265,7 +273,7 @@ function mealAnswer(r){
     if(r.k==="skipped")return sayOf(t("That's all right, one meal changes little. Have it now if you're hungry, or carry on.")+(nx?" "+fill(t("Next is {m}, about {k} kcal: no need to squeeze both into one."),{m:mealName(nx.id),k:fmtN(kn)}):""),OPENFOOD());
     return sayOf(t("It happens, and one meal won't undo your work. Don't skip the next one to make up for it.")+(kl>0&&e.kcal>0?" "+fill(t("By what you've logged, {k} kcal are left today."),{k:fmtN(kl)}):" "+t("Eat normally from here; the week matters more than one meal."))+(nx&&e.kcal>0&&kl>0&&kn>kl+100?" "+fill(t("{m} is planned at {k} kcal, so a lighter one fits better: ask me for one."),{m:mealName(nx.id),k:fmtN(kn)}):""),OPENFOOD());}
   if(r.k==="quick"){
-    var qs=slotFor(r.meal,"",D),ql=ideasFor(qs.id,[],40,null,D).filter(function(x){return x.items.every(function(i){return NOCOOK.test(i.fid);});}).slice(0,3);
+    var qs=slotFor(r.meal,"",D),qg=mealsFor(qs.id,D,null,function(id){return NOCOOK.test(id);}),ql=qg?qg.next(3):[];
     return ql.length?pickOf(fill(t("{m} with little or no cooking, for about the calories in your plan."),{m:mealName(qs.id)}),qs,ql,D):sayOf(t("I have nothing quick that fits that meal. Tuna, eggs, yogurt or areesh with bread and salad are the fastest: tell me what you have."));}
   if(r.k==="love"){
     /* Loving a food left out by its own name puts it back; one of a kind left out (an allergy, a diet) does not. */
@@ -316,4 +324,4 @@ function mealChosen(p){
   var nm=String(p.items||"").split(",").map(function(x){var f=byId(x.split(":")[0]);return f?foodName(f):"";}).filter(Boolean).join(" + "),m=mealName(p.meal);
   return {s:"confirm",act:"meal.set",p:{meal:p.meal,items:p.items,d:p.d},lead:"",run:true,done:fill(t("{m} {d}: {b}. Your plan for other days stays as it is."),{m:m,d:dayWord(p.d),b:nm}),undone:fill(t("Undone. {m} is as it was."),{m:m})};}
 
-export {ideasFor, mealAnswer, mealAsk, mealChosen, pack};
+export {ideasFor, mealsFor, mealAnswer, mealAsk, mealChosen, pack};
