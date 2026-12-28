@@ -4,6 +4,8 @@ Owner, of the plan's three pages: "why would I log this whole plan from here …
 - **The plan** (`views/food.js vPlan`): what a normal day comes to, its goal changed by a tap on it, its meals, Add a meal at their foot, then Make a new plan. Nothing is logged there: eating is ticked on Food, where the day is. The menu had eight rows; it has three (Share, Copy in a plan, My foods). Meal names are in Settings, Nutrition, where they also were.
 - **A meal of the plan** is the day's own meal page, saying Every day in place of the circles, and a food of it the day's own food page (V.pitem.every): amount, another food, Take it out of my plan, Swap the whole meal, each with Undo; a day already changed keeps its own (engine/meals.js daysKept). Rename and remove are behind its dots. One set of pages to learn, for one day or for every day.
 - They open out of their pictures as the day's do.
+- A meal's calories, protein, carbs and fat are one row, eaten of planned over a bar each, as on the day (owner, 28 Dec, of the line of words 4.85 had there: "like an AI form").
+- A meal's page no longer says "Tap the circle when eaten" (owner, 28 Dec), and a title with a second line stands clear of the soft edge at the top of the screen.
 - The guide and the coach's answer on sharing say where things are now.
 - A second model read it before it went out: a planned food found by the search now goes back to its meal (the first Back did nothing), and the plan keeps its back arrow after a new plan is looked at.
 - "The meal plan is for every day" in the browser.

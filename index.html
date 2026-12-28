@@ -7501,6 +7501,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-top>:last-child{justify-self:end}
 .fs-top>.fs-top-t:first-child{grid-column:2}
 .fs-top .dhead-t{margin:0;font-size:19px;line-height:24px;font-weight:700;text-align:center;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Two lines stand higher than one: kept clear of the soft edge under the status bar (4.86). */
+.fs-top.fs-top:has(.fs-top-t small){padding-top:calc(env(safe-area-inset-top,0px) * .2)}
 .fs-top-t small{display:block;text-align:center;font-size:15px;color:var(--sub)}
 #app .fs-top .icobtn{width:var(--hit);height:var(--hit);border:0;background:none;box-shadow:none;color:var(--text)}
 #app .fs-top .icobtn.back{margin-inline-start:-10px}
@@ -7637,14 +7639,14 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* A meal is its foods: its plate and calories side by side, so the button is in sight above the
    dock, on an iPhone's Home Screen too (4.82). */
 /* As large as the screen has room for with the meal's rows, its button and the links under it. */
-.fs-mt{--fs-p:clamp(108px,calc(var(--scr) - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px) - 404px - var(--n,3) * 60px),160px);margin-top:var(--s3)}
+.fs-mt{--fs-p:clamp(108px,calc(var(--scr) - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px) - 412px - var(--n,3) * 60px),160px);margin-top:var(--s3)}
 .fs-mt .fs-plate{margin-top:0}
-.fs-meal .fs-kcal{display:flex;align-items:baseline;justify-content:center;gap:var(--s2);margin-top:var(--s2)}
-.fs-meal .fs-kcal b{font-size:36px;line-height:40px}
-.fs-meal .fs-kcal small{font-size:16px}
-.fs-mline{margin:2px 0 0;text-align:center;font-size:15px;line-height:22px;color:var(--sub)}
-.fs-mline>span{white-space:nowrap}.fs-mline .num{font-weight:600;color:var(--text)}
-.fs-meal .fs-rows{margin-top:var(--s3)}
+.fs-meal .fs-mac.four{grid-template-columns:1.3fr repeat(3,minmax(0,1fr));margin:var(--s4) calc(-1 * var(--s2)) 0;padding:0;border:0}
+.fs-meal .fs-mac.four b{font-size:clamp(20px,6.4vw,26px)}
+.fs-meal .fs-mac.four span:not(.num){font-size:15px}
+.fs-meal .fs-mac.four small{font-size:13px}
+.fs-meal .fs-mac.four .k i{background:var(--fs-line)}.fs-meal .fs-mac.key.four .k i{background:var(--text)}.fs-mac.four .k u{background:var(--text)}
+.fs-meal .fs-rows{margin-top:var(--s4)}
 .fs-meal .fs-rw :is(.fs-row,.fs-row.plan){min-height:60px;padding-block:var(--s1)}
 .fs-kcal b{display:block;font-family:var(--display);font-size:58px;line-height:62px;font-weight:700;letter-spacing:-.025em}
 .fs-kcal small{font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}

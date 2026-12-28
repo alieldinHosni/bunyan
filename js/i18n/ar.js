@@ -4063,7 +4063,6 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "Your name": "اسمك",
 "So they know it is you": "ليعرف أن الرسالة منك",
 "Write your name, so they know it is you.": "اكتب اسمك ليعرف أن الرسالة منك.",
-"Tap the circle when eaten": "اضغط على الدائرة بعد الأكل",
 "Eaten. Tap to take it back": "أكلته. اضغط للتراجع",
 "Tap when eaten": "اضغط عندما تأكله",
 "Log the rest": "سجّل الباقي",

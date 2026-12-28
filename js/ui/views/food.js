@@ -90,7 +90,12 @@ function served(plan){
   var seen={},ph=plan.map(function(it){return {ph:foodPhoto(foodOfItem(it)),k:+it.kcal||0};}).filter(function(x){return x.ph&&!seen[x.ph]&&(seen[x.ph]=1);})
     .sort(function(a,b){return b.k-a.k;}).slice(0,4);
   return ph.length?'<span class="fs-srv n'+ph.length+'" aria-hidden="true">'+ph.map(function(x){return '<img src="'+x.ph+'" alt="" decoding="sync">';}).join("")+'</span>':"";}
-function macroLine(v){return [["p","g protein"],["c","g carbs"],["f","g fat"]].map(function(m){return '<span><span class="num">'+Math.round(v[m[0]])+'</span> '+esc(t(m[1]))+'</span>';}).join(' · ');}
+/* A meal's four numbers in one row (owner, 28 Dec, of a line of words here: "looks like ai form not like an actual
+   app, no actual design shown"): eaten of planned over a bar each, as on the day; with nothing planned, or for the
+   plan itself, what it comes to. */
+function mealMacros(v,of){
+  var n=function(x){return {p:Math.round(x.p),c:Math.round(x.c),f:Math.round(x.f)};},w=mw();w.k=esc(t("kcal"));
+  return macros(Object.assign({k:fmtN(v.kcal)},n(v)),of?Object.assign({k:fmtN(of.kcal),kq:v.kcal/of.kcal*100},n(of)):null,w);}
 /* What a meal being built comes to: its calories, then its macros. */
 function sumHead(tot){return '<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div>'+macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());}
 /* The top row of a meal of their own: its name, which a tap changes. */
@@ -204,15 +209,12 @@ function foodOfItem(it){
 var SRCW={est:"Estimated",you:"Yours",off:"Branded"};
 function vMeal(dsel,name){
   var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planFor(name,dsel),pt=plan.length?sumNutrition(plan):null;
-  var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?(plan.length?t("Tap the circle when eaten"):""):dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
+  var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?"":dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
   /* In the middle, as the day's plate is (owner, 28 Dec: "the old design when this was centered was way
      better"), its foods on it, and the rim filling as they are eaten. */
   var all=plan.concat(items),pics=served(all);
   h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,plan.length+items.length-eatenAt(plan,items).filter(function(j){return j>=0;}).length))+'"><div class="fs-plate" data-k="plate">'+dish(pics&&!pt?{}:tot,pt&&pt.kcal?{ring:tot.kcal/pt.kcal}:null)+pics+'</div>'
-   +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div></div>';
-  /* What the whole meal comes to, in one line that stays as it is ticked (4.85): three zeros said nothing. */
-  var whole=plan.length?sumNutrition(items.concat(leftFor(name,dsel))):tot;
-  if(items.length||plan.length)h+='<p class="fs-mline">'+macroLine(whole)+'</p>';
+   +(items.length||plan.length?mealMacros(tot,pt&&pt.kcal?pt:null):'')+'</div>';
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is
      eaten, a tap again if it was not. */
   var at0=eatenAt(plan,items),took=at0.filter(function(j){return j>=0;}),left=leftFor(name,dsel),show=dsel===today()||!items.length||took.length>0;
@@ -492,7 +494,7 @@ function vPlanSlot(id){
   var pl=x.plan||[],todo=x.todo||[],tot=sumNutrition(pl),pics=served(pl);
   var h='<div class="fs fs-meal">'+fsTop(mealName(id),{menu:"pslotm",sub:t("Your plan, every day")})
    +'<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,pl.length+todo.length))+'"><div class="fs-plate" data-k="plate">'+dish(pics?{}:tot)+pics+'</div>'
-   +(pl.length?'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div></div><p class="fs-mline">'+macroLine(tot)+'</p>':'</div>');
+   +(pl.length?mealMacros(tot):'')+'</div>';
   h+='<div class="fs-rows">'+pl.map(function(it,i){
     return '<div class="fs-rw" data-k="pi:'+i+':'+esc(foodName(it))+'"><button class="fs-row" data-pitem="'+esc(id+"|"+i)+'" aria-label="'+esc(foodName(it)+", "+fmtN(it.kcal)+tu(" kcal")+", "+t("Change or swap it"))+'">'+foodPic(foodOfItem(it))
      +'<span class="fs-rt"><b>'+esc(foodName(it))+'</b><small>'+nums(tl(it.label||""))+'</small></span><span class="fs-rk num">'+fmtN(it.kcal)+'</span><span class="ico ico-chev" aria-hidden="true"></span></button></div>';}).join("")+'</div>';
