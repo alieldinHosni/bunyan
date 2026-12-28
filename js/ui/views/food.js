@@ -183,6 +183,16 @@ function ringSig(){
   if(!s)return "";
   return '<p class="fring-sig" data-k="ring:'+esc(s.id)+'"><span class="fring-sig-t">'+esc(t(RINGSIG[s.id]))+'</span>'
    +'<button class="fring-sig-b" data-pcfix="'+esc(s.id)+'">'+numsIn(s.src.fix.label)+'</button></p>';}
+/* A meal went over: a card under the day, with the others that come and go there (5.00; owner: "this could be in the
+   disappearing part of this page"). Its module comes the first time a day is over, not at the start. */
+var RF=null;
+function refitCard(e){
+  var g=num((S.goals||{}).kcal),d=today(),left=0;if(!g||!e.kcal||S.refitHide===d)return "";
+  mealSlots().forEach(function(x){leftFor(x.id,d).forEach(function(i){left+=num(i.kcal);});});
+  if(!left||e.kcal+left<g+100)return "";
+  if(RF)return RF.refitCard();
+  import("../refitday.js").then(function(m){RF=m;return import("../render.js");}).then(function(r){if(V.tab==="food"&&!V.meal)r.render();}).catch(function(){});
+  return "";}
 function numsIn(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
 /* The day (owner, 25 Dec; Figma "Food · simpler"): one plate with what is left of the day
    on it, the three macros, the meals as plates, the water, and one button. The plate
@@ -216,7 +226,7 @@ function vFoodToday(dsel){
    +goBtn('data-addfood="'+esc(nextMeal(dsel))+'"',esc(t("Add food")),"plus","fadd")+'</div>';
   /* What is only sometimes there comes after the day itself: what is behind for the hour,
      and for a person using Food alone, weight, steps and the day's reminder. */
-  if(now&&!plain)h+=bodyNeeds(e);
+  if(now&&!plain)h+=refitCard(e)+bodyNeeds(e);
   if(!usesTrain()&&now)h+=bodyTiles();
   if(!usesTrain()&&now&&!plain)h+=houseCard(todayPlan().house);
   return h;}

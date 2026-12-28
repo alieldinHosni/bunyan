@@ -154,6 +154,11 @@ const reach = new Set(), todo = ["js/app.js"];
 while (todo.length){const f = todo.pop(); if (reach.has(f) || !(f in graph)) continue; reach.add(f); todo.push(...graph[f]);}
 for (const f of [...reach].sort()) if (!cached.has(f)) bad.push(`${f} is loaded by the app but not precached in sw.js: the app would not start offline`);
 
+/* GitHub's page builder reads every document outside a dot folder, and takes "{{" and "{%" for code: one of them in a
+   document stopped 4.98 from being published (28 Dec 2026). */
+const docs = (d) => fs.readdirSync(path.join(ROOT, d), {withFileTypes: true}).flatMap(e => /^(\.|node_modules$|source$)/.test(e.name) ? [] : e.isDirectory() ? docs(path.join(d, e.name)) : /\.(md|markdown)$/i.test(e.name) ? [path.join(d, e.name)] : []);
+for (const f of docs(".")) if (/\{\{|\{%/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))) bad.push(`${f} has "{{" or "{%" in it: GitHub Pages would not publish the app`);
+
 /* The version shown in the app is the cache's (js/version.js): bumped together. */
 {const cv=(/bunyan-v(\d+)/.exec(sw)||[])[1],vv=(/VERSION=(\d+)/.exec(fs.readFileSync(path.join(ROOT,"js/version.js"),"utf8"))||[])[1];
   if(cv!==vv)bad.push(`js/version.js says ${vv} but sw.js caches bunyan-v${cv}: bump both together`);}

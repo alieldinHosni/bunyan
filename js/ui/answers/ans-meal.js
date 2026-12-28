@@ -21,6 +21,7 @@ import {FOODDB, foodName, sumNutrition} from "../../engine/nutrition.js";
 import {t} from "../../i18n/dict.js";
 import {S} from "../../state.js";
 import {fmtN, num, today} from "../../util.js";
+import {refitLabel, refitToday} from "../refitday.js";
 import {fill} from "./kit.js";
 import {namedFood} from "./route-core.js";
 
@@ -107,7 +108,7 @@ var ALLERGY=/allerg|intoleran|coeliac|celiac|حساسي|سيلياك/,SWEET=W(["
   NEG=/^(.*?)(?:^| )(without(?: any)?|with no|no|not|(?:i )?(?:dont|do not) (?:want|feel like|fancy)(?: to (?:eat|have))?(?: any)?|(?:i )?have no|من غير|بدون|مش عايزه?(?: اكل)?|مش عاوزه?(?: اكل)?|مش نفسي في|something other than|anything but|other than|حاجه غير|اي حاجه غير) (.+)$/;
 var CAN=W(["(?:can|could|may|should) i (?:have|eat|get)"]);
 var SKIPPED=W(["i (?:just )?(?:skipped|missed) (?:my |the )?(?:breakfast|lunch|dinner|meal|snack)","(?:didnt|did not|havent) (?:eat|have|had|eaten) (?:my |any )?(?:breakfast|lunch|dinner)","(?:فوت|فاتني|نسيت) (?:الفطار|الغدا|العشا|وجبه|الوجبه)","(?:مفطرتش|متغدتش|متعشتش|ما فطرتش|ما اتغدتش|ما اتعشتش)"]);
-var TOOMUCH=W(["(?:ate|eaten|had) (?:way |a bit |far |so )?too much","i overate","i over ate","i went over","(?:كلت|اكلت) (?:كتير|كتير اوي|زياده)"]);
+var TOOMUCH=W(["(?:ate|eaten|had) (?:way |a bit |far |so )?too much","i overate","i over ate","i(?: have|ve)? (?:went|gone|go) (?:way |a bit |far )?over","i(?: have|ve)? (?:exceeded|passed|blew|broke) (?:my )?(?:the )?(?:calories|calorie|macros|carbs|fat|target|goal|limit|lunch|breakfast|dinner|plan)","(?:my |the )?(?:lunch|breakfast|dinner|meal|calories|macros) (?:was|were|is|are|went) (?:too much|too big|over)","(?:عديت|تخطيت|تجاوزت|زودت) (?:ال)?(?:سعرات|سعرات|كالوريز|ماكروز|هدف|حد|اكل)","(?:كلت|اكلت) (?:كتير|كتير اوي|زياده)"]);
 var FLIP=W(["swap","switch","exchange","flip","بدل","بدلي","اعكس"]),QUICK=W(["(?:quick|fast|easy|simple) (?:to (?:make|cook|prepare|eat)|meals?|breakfast|lunch|dinner|snacks?|food|recipe)","something (?:quick|fast|easy|simple)","no cooking","without cooking","no time to cook","dont (?:want|feel like) (?:to )?cook(?:ing)?","(?:حاجه|اكله|وجبه) (?:سريعه|سهله|خفيفه)","من غير طبخ","مش عايز اطبخ","مش عايزه اطبخ","مفيش وقت اطبخ"]);
 /* The whole week: different meals from day to day, or one day for all of them. */
 var SAMEDAY=/same (?:meals?|food|thing|breakfast|lunch|dinner)s? (?:every ?day|each day|all week|daily)|نفس (?:الاكل|الوجبات|الوجبه|اكل) كل يوم/,
@@ -277,6 +278,9 @@ function mealAnswer(r){
   if(r.k==="skipped"||r.k==="toomuch"){
     var g=S.goals||{},e=eatenToday(today()),kl=Math.round(num(g.kcal)-e.kcal),ord=leftOn(today()),at=ord.map(function(x){return x.id;}).indexOf(r.meal),nx=ord.filter(function(x,i){return (x.plan||[]).length&&i>at;})[0],kn=nx?Math.round(sumNutrition(nx.plan).kcal):0;
     if(r.k==="skipped")return sayOf(t("That's all right, one meal changes little. Have it now if you're hungry, or carry on.")+(nx?" "+fill(t("Next is {m}, about {k} kcal: no need to squeeze both into one."),{m:mealName(nx.id),k:fmtN(kn)}):""),OPENFOOD());
+    /* What is still planned, made to fit in one tap (5.00). */
+    var rf=refitToday();
+    if(rf)return sayOf(fill(t("It happens. With what is still planned, today comes to {n} kcal over. I can make the rest of it a little smaller, protein last."),{n:fmtN(rf.over)})+(rf.short>=100?" "+t("The rest of it, let go: the week matters more than one day."):""),[{l:refitLabel(rf),a:{"data-refit":"1"}}].concat(OPENFOOD()));
     return sayOf(t("It happens, and one meal won't undo your work. Don't skip the next one to make up for it.")+(kl>0&&e.kcal>0?" "+fill(t("By what you've logged, {k} kcal are left today."),{k:fmtN(kl)}):" "+t("Eat normally from here; the week matters more than one meal."))+(nx&&e.kcal>0&&kl>0&&kn>kl+100?" "+fill(t("{m} is planned at {k} kcal, so a lighter one fits better: ask me for one."),{m:mealName(nx.id),k:fmtN(kn)}):""),OPENFOOD());}
   if(r.k==="quick"){
     var qs=slotFor(r.meal,"",D),qg=mealsFor(qs.id,D,null,function(id){return NOCOOK.test(id);}),ql=qg?qg.next(3):[];

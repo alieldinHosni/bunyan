@@ -1,3 +1,13 @@
+# BUNYAN 5.00 — figures to rely on, and a coach that evens out the day — 28 December 2026
+
+Owner: "Please make sure all the calories and macros in the app is accurate cause this might affect reaching the goal", and "If I exceeded the expected macros and calories in a meal should the coach notice this and suggest change in the remaining meals for the day?"
+- **All 956 foods checked.** Their arithmetic by program; 302 against a USDA food of the same name (SR Legacy, FNDDS) and 221 that came from named tables already; the other 433, mostly dishes, read by three reviewers, each flag looked at again against the USDA. 17 foods' figures changed (raw lean beef had a cooked cut's, wings had skinless meat's, a scoop of pre-workout counted 2 kcal), 14 names now say raw, dry, sweetened or not, 27 portion weights changed (a zabadi pot is 105 g, a cucumber 100 g, a club sandwich 280 g). **Not proven**: a home dish is a usual recipe's figure, marked an estimate.
+- Left as they were, the sources disagreeing or the reviewer unsure: basbousa (ours 380, USDA's 282), mesh, chewed sugar cane.
+- **Two sums were wrong**: "2 pancakes" or "2 egg whites" typed counted as six (the first measure with the word in it was "3 pancakes"), and a food's own spoon weight lost to a general one. Every measure of every food is now held by `foodfacts.test.js` (6,000 amounts).
+- A plan made with an old figure takes the new one when the food list loads (`nutrition.js` refigure), unless it has figures of its own. **What was logged stays as logged.**
+- **A meal over, the rest of the day** (`engine/refit.js`, `ui/refitday.js`): what is eaten and still planned against the goal; from 120 kcal or 7% over, a card under the day says "On course for 453 kcal over" with "Trim the rest" and a way to hide it for today (first drawn under the ring; owner: "this could be in the disappearing part of this page"); the chat offers the same. Carbs and fats first, to half at most; protein only with some to spare; vegetables never; at most about a third of what was still planned, the rest let go. Today only, with Undo. Never for who is not to eat less, nor in the simple view.
+- **53 sauces** (42 from the USDA, 11 worked out from their ingredients), regular and light, wait for their photos (part 9 of the photo list) with the 90 drinks.
+
 # BUNYAN 4.98 — a second model's reading of the plans — 28 December 2026
 
 A second model tried other people on 4.97. Checked one by one; what was real:

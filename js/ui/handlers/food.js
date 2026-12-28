@@ -564,6 +564,10 @@ function register(){
   /* What a day's meals were, to put back by Undo. */
   function mealBack(d){var was=JSON.stringify(dayRec(d).meals||{});return function(){dayRec(d).meals=JSON.parse(was);saveDB();render();};}
   function fromPlan(l){return JSON.parse(JSON.stringify(l)).map(function(x){x.pl=1;return x;});}
+  /* What is still planned today, smaller, after a meal went over (ui/refitday.js). */
+  key("refit",function(){import("../refitday.js").then(function(m){var x=m.doRefit();if(!x)return;if(V.sheet)closeSheet();render();play("set");
+    toast(t("{m} is a little smaller today. Your plan stays as it was.").replace("{m}",x.names),function(){x.undo();render();});});return;});
+  key("refithide",function(){S.refitHide=today();saveDB();render();toast(t("Hidden for today. It's back tomorrow."),function(){delete S.refitHide;saveDB();render();});return;});
   /* The circle beside a food (views/food.js vMeal): eaten, or taken back. */
   key("eat",function(D){
     var a=D.eat.split("|"),i=+a.pop(),k=a.pop(),id=a.join("|"),d=curDate(),m=dayRec(d).meals[id],it=(m&&m.items)||[],j=k==="x"?i:eatenAt(planFor(id,d),it)[i];

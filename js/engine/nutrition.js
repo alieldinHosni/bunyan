@@ -1,6 +1,6 @@
 /* Bunyan — nutrition
    Food database, natural-language parsing and macro maths. */
-import {S} from "../state.js";
+import {S, saveDB} from "../state.js";
 import {num, today, uid} from "../util.js";
 import {habits} from "./habits.js";
 import {fuzzyRank, matchScore, norm, tokenMatch} from "./text.js";
@@ -21,12 +21,20 @@ function loadFoods(cb){
   if(cb)FOOD_WAIT.push(cb);
   if(FOODDB_TRIED)return;
   FOODDB_TRIED=true;
-  var done=function(l){FOODDB=l;FOODDB_TRIED=false;if(!l.length)FOOD_FAILED=Date.now();FOOD_WAIT.splice(0).forEach(function(f){f();});};
+  var done=function(l){FOODDB=l;refigure(l);FOODDB_TRIED=false;if(!l.length)FOOD_FAILED=Date.now();FOOD_WAIT.splice(0).forEach(function(f){f();});};
   /* The search comes with the list (engine/foodsearch.js, 4.96), and is made ready before anything is typed. */
   var tool=import("./foodsearch.js").then(function(m){FINDER=m.findFood;}).catch(function(){});
   fetch("foods.json").then(function(r){return r.json();}).then(function(j){return j.foods||[];},function(){return [];}).then(function(l){return tool.then(function(){done(l);if(FINDER&&l.length)setTimeout(function(){findFoods("a",1);},600);});});
 }
 
+/* A food whose figures were put right (its old ones in "was"): what is planned with it takes the new ones, unless the
+   person or their coach gave it figures of its own (5.00). What was eaten stays as it was logged. */
+function refigure(l){
+  var by={},n=0;l.forEach(function(f){if(f.was)by[f.id]=f;});
+  var fix=function(p){(p||[]).forEach(function(it){var f=by[it&&it.fid],g=it&&+it.grams;if(!f||!(g>0)||Math.abs(it.kcal-f.was[0]*g/100)>1.5||Math.abs((+it.p||0)-f.was[1]*g/100)>1)return;
+    Object.assign(it,nutritionFor(f,g));n++;});};
+  ((S&&S.mealSlots)||[]).forEach(function(s){fix(s.plan);Object.keys(s.week||{}).forEach(function(w){fix(s.week[w]);});});
+  if(n)saveDB();return n;}
 /* ---- unit handling -------------------------------------------------- */
 var UNITS={
   g:1,gram:1,grams:1,gm:1,gr:1,
@@ -230,11 +238,17 @@ function gramsFor(food,qty,unit){
        volume. Typed volume of a food with no density is taken as water, which is
        what this did for every food before. */
     var k=unitKey(unit);
+    /* Its own spoon or cup, weighed, before one worked out from another measure (5.00). */
+    var mine=(food.s||[]).filter(function(s){return s[1]>0&&String(s[0]).toLowerCase().replace(/^1 /,"")===k;})[0];
+    if(mine&&VOL[k])return {g:Math.round(qty*mine[1]*10)/10,label:qty+" "+unitLabel(k,qty)};
     if(isMeasure(k))return {g:Math.round(qty*unitGrams(food,k)*10)/10,label:qty+" "+unitLabel(k,qty)};
     /* A countable unit is the food's own serving of that name, where it has one:
        a scoop of this powder, not a generic 30 g. */
-    var own=(food.s||[]).filter(function(s){
-      return s[1]>0&&normFood(s[0]).indexOf(normFood(unit).replace(/s$/,""))>-1;})[0];
+    var w=normFood(unit).replace(/s$/,""),fits=(food.s||[]).filter(function(s){return s[1]>0&&normFood(s[0]).indexOf(w)>-1;}),
+      own=fits.filter(function(s){return normFood(s[0]).replace(/s$/,"")===w;})[0]||fits[0],
+      /* "3 pancakes" is three of them: two pancakes were counted as six (5.00). */
+      lot=own&&normFood(unit)!==normFood(own[0])?/^(\d+) \D/.exec(normFood(own[0])):null;
+    if(own&&lot&&+lot[1]>1)return {g:Math.round(qty*own[1]/lot[1]*10)/10,label:qty+" "+unit};
     if(own)return {g:qty*own[1],label:qty+" × "+own[0]};
     var u=UNITS[unit]||UNITS[unit.replace(/s$/,"")];
     if(u&&u>0)return {g:qty*u,label:qty+" "+unit};
@@ -388,19 +402,21 @@ function lookupBarcode(code,cb){
    calls the food something else (EN_LOCAL). A food the person added, or one not in the
    list, keeps its own name. Shown, never stored: the log keeps the food id and its
    name as logged, so changing a name here changes it everywhere at once. */
-var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",seabass:"سمك قاروص",mullet:"سمك بوري",salmon:"سمك سلمون",
+var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",seabass:"سمك قاروص",mullet:"سمك بوري مطهو",salmon:"سمك سلمون",
   salmon_ck:"سمك سلمون مشوي",cod:"سمك قد",cod_ck:"سمك قد مشوي",shrimp:"جمبري",shrimp_ck:"جمبري مطبوخ",chicken_breast:"صدر دجاج",
-  beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج",
+  beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج بالجلد",
   chicken_thigh:"فخذ دجاج",chicken_thigh_ck:"فخذ دجاج مطبوخ",chicken_drumstick:"دبوس دجاج",chicken_whole_roast:"دجاجة مشوية في الفرن",
   milk:"حليب كامل الدسم",cottage:"جبن قريش",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
   pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور البطيخ",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
   cabbage_red:"ملفوف أحمر",chili:"فلفل حار",water:"ماء",ginger:"زنجبيل",breakfast_plate:"فطور تقليدي",
   baladi:"خبز بلدي",fino:"خبز فينو",baguette:"خبز فرنسي",shami_bread:"خبز شامي",
-  rice_raw:"أرز غير مطبوخ",fava_dry:"فول مجفف",molokhia_dry:"ملوخية مجففة",crisps:"رقائق بطاطس",noodles_instant:"نودلز سريعة التحضير",
+  rice_raw:"أرز غير مطبوخ",fava_dry:"فول مجفف",molokhia_dry:"ملوخية مجففة",crisps:"رقائق بطاطس",noodles_instant:"نودلز سريعة التحضير (الوزن جافًا)",
   /* Two foods were called the same (4.96): what tells them apart is in the name. */
   chicken_breast_ck:"صدر دجاج مشوي",charcoal_chicken:"دجاج مشوي على الفحم",pane_sandwich:"ساندويتش بانيه",sausage_sandwich:"ساندويتش سجق",
   butter_ghee_mix:"زبدة مملحة",brown_toast:"توست أسمر",baladi_bran:"خبز بلدي أسمر",fasolia_stew:"فاصوليا بيضاء بالصلصة",qolqas_stew:"قلقاس مطبوخ",
-  potato_fried:"بطاطس مقلية في البيت",croissant_pack:"كرواسون مغلف",couscous_sweet:"كسكسي بالحليب",buttermilk:"حليب خض"};
+  potato_fried:"بطاطس مقلية في البيت",croissant_pack:"كرواسون مغلف",couscous_sweet:"كسكسي بالحليب",buttermilk:"حليب خض",
+  /* Sugar or none, dry or cooked: said, since the figure turns on it (5.00). */
+  turkish_coffee:"قهوة تركية بدون سكر",kishk:"كشك جاف",karkade:"كركديه بالسكر",cinnamon_drink:"قرفة بالسكر",fenugreek:"حلبة بالسكر",anise_tea:"ينسون بدون سكر",camel_meat:"لحم جمل مطبوخ"};
 /* Display only: the everyday Egyptian words in the database's Arabic aliases, said in
    standard Arabic ("فراخ" is دجاج, "عيش" is خبز). Owner, 29 Nov: "no need to be Egyptian
    Arabic, just arabic and use the right terms". The aliases stay as they are for search,
@@ -470,4 +486,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {refigure, findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};

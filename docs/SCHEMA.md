@@ -46,7 +46,7 @@ Bunyan — what is stored, and how it changes shape
    @property {number=}  logFixV        the one-time log corrections done (js/engine/logfix.js)
    @property {Slot[]=}  mealSlots      the day's meals, when not the usual four
    @property {string=}  ckDone         the week (its first day) the weekly check-in was closed
-   @property {{w:string,k:string[]}=} ckDid  the check-in's changes made that week
+   @property { {w:string,k:string[]}=} ckDid  the check-in's changes made that week
    @property {Object<string,number>=} missedDone  a missed day dealt with (date → 1)
    @property {Object<string,Object[]>=} dayAdd  lifts carried onto a date from a missed day
    @property {Object[]=} chat          the coach chat's kept conversation (30 days)
@@ -75,7 +75,7 @@ Bunyan — what is stored, and how it changes shape
    @property {number=} pace  how long their workouts take beside what was reckoned, 1 to 1.6
    @property {"new"|"some"|"experienced"|"advanced"} level  @property {number} days  a week
    @property {string[]=} limits  sore areas: knee, back, shoulder, wrist, ankle
-   @property {{at:string,how:"v"|"c",feed:"full"|"part"|"no",ok:number,signs:string[],checks:string[],asked:string}=} birth
+   @property { {at:string,how:"v"|"c",feed:"full"|"part"|"no",ok:number,signs:string[],checks:string[],asked:string}=} birth
      a birth in the last year (js/engine/conditions.js birthStage); missing for anyone else
    @property {string=} photo  the profile picture, a JPEG data URL of about 256 px a
      side, or missing for the initial
@@ -113,7 +113,7 @@ Bunyan — what is stored, and how it changes shape
    @property {string} dayName  @property {Entry[]} entries  @property {number=} activeMs
    @property {number=} srpe  how hard, 1–10  @property {"easy"|"right"|"much"=} feel  the amount of work
    @property {number=} ready  how they felt starting, 1–5
-   @property {{n:number,week:number,light:boolean}=} block  the training block it fell in
+   @property { {n:number,week:number,light:boolean}=} block  the training block it fell in
 
    @typedef {Object} Entry
    @property {string} name  @property {string=} exId  @property {string=} muscle
@@ -138,7 +138,7 @@ Bunyan — what is stored, and how it changes shape
    @typedef {Object} Item  @property {number} kcal @property {number} p @property {number} c
      @property {number} f @property {number=} fib @property {string=} fid  the food it came from
 
-   @typedef {{until:string=,last:string=,snooze:string=}} Deload
-   @typedef {{start:string}} Block
-   @typedef {{kcal:number,at:string}} Energy
+   @typedef { {until:string=,last:string=,snooze:string=}} Deload
+   @typedef { {start:string}} Block
+   @typedef { {kcal:number,at:string}} Energy
 ```
