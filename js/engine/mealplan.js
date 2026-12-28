@@ -493,6 +493,23 @@ function buildMealPlan(targets,pref){
     var wx=worst.x,pg=wx.f.p*wx.g/(wx.f.per||100);wx.f=worst.alt;
     wx.g=Math.max(wx.sl.min||wx.sl.step,Math.min(wx.sl.max,roundTo(pg/(wx.f.p/(wx.f.per||100)),wx.sl.step)));
     even();}
+  /* Far more protein than asked for (4.84): a plate's least protein is a normal person's, and a day of
+     them came to 115 g for a kidney patient held to 60. The protein foods come down, under their usual
+     least where they must, the biggest first; starch and fat take the energy back. */
+  var scant=targets.p*4/targets.kcal<.15;
+  for(var hp=0;hp<600&&tot("p")>targets.p*1.08;hp++){
+    var big=null;out.forEach(function(m){if(m.usual||m.saved)return;m.solved.forEach(function(x){
+      /* Beans in the starch's place are protein food too. */
+      if(x.sl.g!=null||!(x.g>0)||!(x.f.p>0)||x.sl.r!=="P"&&lean(x.f)<.18)return;
+      var prot=x.f.p*x.g/(x.f.per||100),first=x.sl.r!=="P"?m.solved.filter(function(y){return y.sl.r==="C"&&y.g>0;}).length<2:m.solved.filter(function(y){return y.sl.r==="P"&&y.g>0;}).length<2,st=Math.min(x.sl.step,10),low=!first||x.sl.r==="P"&&scant&&m.solved.some(function(y){return y.sl.r==="C"&&y.g>0;})&&m.solved.length<4?0:Math.max(st,x.sl.min*(scant?.2:.3));
+      if(x.g-st<low-.01&&!(low===0&&x.g>0))return;
+      if(!big||prot>big.prot)big={x:x,prot:prot,st:st,low:low};});});
+    if(!big)break;big.x.g=Math.max(big.low,big.x.g-big.st);}
+  if(hp)for(var he=0;he<200&&targets.kcal-tot("kcal")>targets.kcal*0.04;he++){
+    var room=null;out.forEach(function(m){if(m.usual||m.saved)return;m.solved.forEach(function(x){
+      if(!/^[CF]$/.test(x.sl.r)||x.sl.g!=null||!(x.f.kcal>0)||x.g+x.sl.step>x.sl.max*1.5)return;
+      if(lean(x.f)>=.18)return;var d=lean(x.f)*2+x.g/x.sl.max*.3;if(!room||d<room.d)room={x:x,d:d};});});
+    if(!room)break;room.x.g+=room.x.sl.step;}
   var TOPUP={P:[["greek_yog_0",100,400,50],["skyr",100,400,50],["laban_rayeb",200,500,100],["lupini",50,150,25],["whey",25,50,25],["tofu_firm",50,200,25],["egg_boiled",50,100,50],["tuna_water",50,150,25],["lentils",100,250,50]],
     C:[["dates",24,96,8],["banana",100,240,20],["oats",40,100,10],["rice_basmati",50,250,25],["potato_baked",100,300,50]],F:[["peanut_butter",16,48,8],["almonds",15,45,5],["walnuts",15,45,5],["avocado",50,150,25],["pumpkin_seeds",15,45,5],["olive_oil",5,20,5]]};
   var hosts=byOwn.filter(function(m){return !m.usual&&!m.saved;});

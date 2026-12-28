@@ -1,3 +1,10 @@
+# BUNYAN 4.84 — a meal plan keeps to a small protein target — 28 December 2026
+
+Found while the food coach was being tried: **a safety fault in the live app.** Someone with kidney disease had the right target (about 55 to 66 g of protein) and a built plan of 103 to 133 g, because each plate's least protein is a normal person's.
+- `engine/mealplan.js`: protein foods, beans in the starch's place included, come down under their usual least when the day is more than 8% over its protein; starch and fat take the energy back. Now 58 to 81 g for those targets. Over 768 ordinary plans, protein over by a fifth went from 356 to 155, and energy off by 8% from 97 to 71.
+- `engine/plancheck.js` "meals-protein": a plan already made that is half over the target is said first, for kidney disease, with Rebuild.
+- `instead.test.js` holds it. Still to do: a dietitian's review of the kidney and diabetes rules.
+
 # BUNYAN 4.83 — another food instead: many more, and yours first — 28 December 2026
 
 Owner: "the alternative could be way more and more relevant and first based on preference then later in the last show others, the food library is already huge"; "seems like scattered"; "I seem not to very understand these numbers"; "these options could be in Arabic".

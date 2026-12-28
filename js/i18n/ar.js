@@ -4083,6 +4083,8 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "teaspoons (5 ml)": "ملعقة صغيرة (5 مل)", "fluid ounces (fl oz)": "أونصة سائلة",
 "2 eggs": "بيضتان",
 "Have this instead": "كُل هذا بدلًا منه",
+"Your meal plan has too much protein for you": "خطة وجباتك فيها بروتين أكثر مما يناسبك",
+"The plan comes to about {p} g of protein a day and your target is {g} g. With kidney disease that matters. Rebuild it now, and check the amount with your doctor or dietitian.": "الخطة فيها حوالي {p} جم بروتين يوميًا وهدفك {g} جم. مع مرض الكلى هذا مهم. أعد بناءها الآن، وراجع الكمية مع طبيبك أو أخصائي التغذية.",
 "I ate this": "أكلت هذه الوجبة",
 "Glass": "كوب",
 "I ate the rest too": "أكلت الباقي أيضًا",
