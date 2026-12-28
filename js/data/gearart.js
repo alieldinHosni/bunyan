@@ -419,4 +419,12 @@ var ITEMART={
   strong:Q(18,20.5,12,7)+O(11,24,8.5)+O(37,24,8.5)
 };
 function itemArt(id){return '<svg class="gart" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(ITEMART[id]||ITEMART.otherm)+'</svg>';}
-export {cardioOn, condOn, onOwn, kitGrown, ITEMS, itemArt, KITGROUPS, kindsOf, kitFrom, kitName, meets, needsOf};
+/* Whether someone else can be on it (owner, 28 Dec: "right exercises that could be busy at the gym … if I am training at
+   home, why would it be busy?"). Only at a gym: everything there, or a list with machines in it. And only what there is
+   one or two of: a machine, a cable, a rack, a bench, a bar, a pull-up or dip station. Dumbbells come in many pairs. */
+var ONEOF=/^(bb|ez|trap|bench|inc|dec|preach|rack|bar|dip|capt)$/;
+function atGym(gear,kit){return !gear||!gear.length||gear.indexOf("Machine")>=0||ITEMS.filter(function(x){return x[2]==="Machines"&&(kit||[]).indexOf(x[0])>=0;}).length>1;}
+function isShared(name,rec){
+  var k=needsOf(name,rec);if(!k)return /^(Machine|Cable|Barbell)$/.test((rec||{}).e||"");
+  return k!=="-"&&k.split(" ").some(function(p){return p.split("/").every(function(id){return ONEOF.test(id)||ITEMS.some(function(x){return x[0]===id&&x[2]==="Machines";});});});}
+export {atGym, isShared, cardioOn, condOn, onOwn, kitGrown, ITEMS, itemArt, KITGROUPS, kindsOf, kitFrom, kitName, meets, needsOf};

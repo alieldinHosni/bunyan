@@ -127,7 +127,7 @@ function vList(a,H){
     if(!fin)left++;
     h+='<section class="wkl-x'+(open?' open':'')+(fin?' fin':'')+'" data-k="lvx:'+i+':'+esc(e.name)+'">'
      +'<div class="wkl-xh"><button class="wkl-pic" data-exdetail="'+esc(e.name)+'"'+H.tempo(e)+' aria-label="'+esc(t("About {ex}").replace("{ex}",nm))+'">'+thumb(e.name,56,true)+'</button>'
-     +'<button class="wkl-go" data-lvopen="'+i+'" aria-expanded="'+open+'"><b>'+(gl?'<span class="wkl-g">'+esc(gl)+'</span> ':'')+esc(nm)+'</b>'
+     +'<button class="wkl-go" data-lvopen="'+i+'" aria-expanded="'+open+'"><b>'+(gl?'<span class="wkl-g'+(gl==="+"?'':' w')+'">'+esc(gl)+'</span> ':'')+esc(nm)+'</b>'
      +'<small>'+(open?H.ask(e):esc(tm(muscleOfEntry(e)).trim())+(fin?'':dots(dn,rows)))+'</small></button>'
      /* Beside what is asked, under the name: the name has the same room open and folded. */
      +(open?'<span class="wkl-ms">':'')+(n&&n.html?'<button class="wkl-m'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')

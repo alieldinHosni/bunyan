@@ -1,3 +1,10 @@
+# BUNYAN 4.95 — a superset looks like one — 28 December 2026
+
+Owner, of "A1" and "A2": "This could be S1, S2 … or SS", then of the pictures: "looks better but how would the user understand they're supersets?"
+- In the workout, the exercises done together are their pictures with a plus between them, the one being done ringed, and **Superset** under them; the word opens what it means in two lines. The button says "Log set 1", as everywhere else.
+- In the lists the first of them has the word over its name, the next a plus. No letters anywhere.
+- **Busy? only where it can be** (owner: "right exercises that could be busy at the gym … if I am training at home, why would it be busy?"). At a gym (all kit, or a list with machines in it), and only what there is one or two of: machines, cables, bars, racks, benches, pull-up and dip stations (`gearart.js` atGym, isShared). Before, it was on everything but bodyweight and bands, at home too. Never while away with a travel kit.
+
 # BUNYAN 4.94 — the first shakes, 61 exercise photos, and a coach that knows shakes — 28 December 2026
 
 - **8 protein shakes** have their photos (#313, batch 1 of part 7) and are in the app, with How to make it. 90 drinks wait.

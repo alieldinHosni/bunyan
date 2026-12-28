@@ -3,7 +3,7 @@
 import {rulesFor} from "../../engine/conditions.js";
 import {featOn} from "../../engine/feat.js";
 import {t, tm, tu} from "../../i18n/dict.js";
-import {exMedia, isBarbell, isUnilateral, muscleOfEntry, secondaryOf, exRec} from "../../data/exercises.js";
+import {exMedia, exThumb, isBarbell, isUnilateral, muscleOfEntry, secondaryOf, exRec} from "../../data/exercises.js";
 import {bodyView} from "../../data/bodymap.js";
 import {partOf} from "../../data/parts.js";
 import {holdState} from "../hold.js";
@@ -11,14 +11,14 @@ import {exName, planName} from "../../i18n/exnames.js";
 import {barKg, bwShare, dbTotal, incrementFor, inDeload, lastWeight, prevPerf, recommend} from "../../engine/formulas.js";
 import {incrementOf} from "../../engine/lifts.js";
 import {actIcon, actInfo, actKcal, actRate, INTENSITY, intensityOf, isActivity} from "../../data/activities.js";
-import {S} from "../../state.js";
+import {S, travelGear} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {esc, fmtN, num, shortd} from "../../util.js";
 import {ex_isTimed, V} from "../view.js";
 import {vWarm, warmShown} from "./warmup.js";
 import {glyph} from "../glyphs.js";
 import {hapOn, hb} from "../haptic.js";
-import {visualOf} from "../../data/gearart.js";
+import {atGym, isShared, visualOf} from "../../data/gearart.js";
 import {listOn, vList} from "../worklist.js";
 
 /* ============================================================ SESSION
@@ -65,14 +65,10 @@ function groupNext(list,i){
     j=run[k];
     if(list[j].sets.length<rowsFor(list[j]))return j;}
   return null;}
-/* A1, A2, A3 … the label a lifter expects to see on the card. */
+/* In a list: the first of a superset says so, and those done with it have a plus (owner, 28 Dec, of "A1" and "A2":
+   nobody knew them). */
 function groupLabel(list,i){
-  var run=groupRun(list,i);
-  if(run.length<2)return "";
-  var letters="ABCDEFGH",n=0;
-  for(var k=0;k<run[0];k++)
-    if(groupRun(list,k)[0]===k&&groupRun(list,k).length>1)n++;
-  return (letters[n]||"?")+(run.indexOf(i)+1);}
+  var run=groupRun(list,i);return run.length<2?"":run[0]===i?t("Superset"):"+";}
 /* prefs.rpe: "every" asks on all sets, "last" only on the final one, "off" never. */
 function rpeWanted(i,rows){
   if(S.prefs.rpe==="off")return false;
@@ -292,7 +288,7 @@ function vLogControl(e,row,secs,pair){
     return hb('<button class="log" data-k="log" id="holdGo" data-holdgo="1" aria-label="'+esc(t("Start {n} s").replace("{n}",num(V.draft.r)))+'">'
       +'<span>'+(list1()?fill(t("Start {n} s"),num(V.draft.r)):t("Start ").trim())+'</span>'
       +'<span class="log-c" aria-hidden="true">'+IC.play+'</span></button>');}
-  var lbl=row.wu?t("Log warm-up"):t("Complete set")+' '+row.n,txt=row.wu?t("Log warm-up"):pair?esc(t("Log"))+" "+esc(pair):fill(t("Log set {n}"),row.n);
+  var lbl=row.wu?t("Log warm-up"):t("Complete set")+' '+row.n,txt=row.wu?t("Log warm-up"):fill(t("Log set {n}"),row.n);
   /* The tick in the hand (owner, 3 Nov; tested on the iPhone with tests/haptics.html):
      Safari has no vibration API, but a native switch ticks the Taptic Engine when a tap
      toggles it, through its label too. So the control is a label around a visually hidden
@@ -536,8 +532,8 @@ function askedLine(e,row){
 function actLine(onPage){
   if(onPage&&!num(V.draft.hr)&&!num(V.draft.ivn))return esc(t("Intervals, heart rate"));
   return esc(t(intensityOf(V.draft.rpe||6)[1]))+(num(V.draft.km)?' · <span class="num">'+V.draft.km+'</span> km':'')+(num(V.draft.hr)?' · <span class="num">'+num(V.draft.hr)+'</span> bpm':'');}
-/* Kit that someone else can be on, with sets of it still to do. */
-function canBusy(e,act,resting){return !act&&!resting&&!!e&&!isActivity(e.name)&&e.sets.length<rowsFor(e)&&!/^(Bodyweight|Bands?|)$/.test((exRec(e.name)||{}).e||"");}
+/* Kit that someone else can be on (data/gearart.js), at a gym, with sets of it still to do. */
+function canBusy(e,act,resting){var tv=travelGear();return !act&&!resting&&!!e&&!isActivity(e.name)&&e.sets.length<rowsFor(e)&&atGym(tv||S.gear,tv?null:S.kit)&&isShared(e.name,exRec(e.name));}
 function vFocus(a,e,o){
   var act=o.act,plan=act?null:rowPlan(e),row=!act&&o.active>=0?plan[o.active]:null;
   var pair=o.run.length>1,name=exName(e.name),p=e.planned||{},resting=!act&&restOn(),todo=act?o.active>=0:!!row;
@@ -552,8 +548,9 @@ function vFocus(a,e,o){
   var rpe=act?"":vRpeAsk(e,plan?workCount(plan):0);
   return '<div class="ex-pane wb fw-pane" data-exswipe="1">'
    +'<div class="fw-hero'+(two?' two':'')+(pair?' pair':'')+'" data-k="hero">'
-   +(pair?'<div class="fw-pair" role="group" aria-label="'+t("Superset")+'">'+o.run.map(function(i){var on=i===V.logIdx;
-      return '<button'+(on?' class="on" aria-current="true"':'')+' data-jump="'+i+'" aria-label="'+esc(groupLabel(a.entries,i)+": "+exName(a.entries[i].name))+'">'+esc(groupLabel(a.entries,i))+'</button>';}).join("")+'</div>':'')
+   /* The exercises done together, as their pictures with a plus between them, and the word under them. */
+   +(pair?'<div class="fw-pair'+(o.run.length>2?' many':'')+'" role="group" aria-label="'+esc(t("Superset"))+'"><div>'+o.run.map(function(i,k){var on=i===V.logIdx,nm=a.entries[i].name,im=exThumb(nm);
+      return (k?'<i aria-hidden="true">+</i>':'')+'<button'+(on?' class="on" aria-current="true"':'')+' data-jump="'+i+'" aria-label="'+esc(exName(nm)+", "+(k+1)+"/"+o.run.length)+'">'+(im?'<img src="'+im+'" alt="" decoding="sync">':'<b>'+esc(exName(nm).charAt(0))+'</b>')+'</button>';}).join("")+'</div><button class="fw-ss" data-explain="superset">'+esc(t("Superset"))+'</button></div>':'')
    +(resting?focusRest():'<button class="fw-pic" data-k="pic" '+opens+' aria-label="'+esc(t(act?"More":"How to do it")+": "+name)+'">'+focusArt(e,act,pair)+'</button>')
    +(canBusy(e,act,resting)?'<button class="fw-busy" data-k="busy" data-busy="1" aria-label="'+esc(t("The machine is busy: have another exercise instead"))+'">'+glyph("swap")+'<span>'+esc(t("Busy?"))+'</span></button>':'')
    +(n.html?'<button class="fw-note'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')+'</div>'

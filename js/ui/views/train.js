@@ -1250,7 +1250,7 @@ function vDay(){
      /* Its picture, as a library row has it, its place in the day on the corner. */
      +'<span class="dpic">'+thumb(e.name,60)+'</span>'
      +'<span class="dtext"><span class="drow-n">'
-     +(gl?'<span class="glabel">'+gl+'</span> ':'')+esc(nm)+'</span>'
+     +(gl?'<span class="glabel'+(gl==="+"?'':' w')+'">'+esc(gl)+'</span> ':'')+esc(nm)+'</span>'
      +'<span class="drow-s">'+(isActivity(e.name)
         ?(e.min||(actInfo(e.name).grp==="Sports"?60:30))+' '+t("min")+(e.km?' · '+e.km+' km':'')+'<i class="ddot"></i>'+esc(t(intensityOf(e.rpe||6)[1]))
         :'<span class="num">'+esc(doseText(bk&&rir1!=null?Object.assign({},w,{rir:null}):w))+'</span><i class="ddot"></i><span class="num">'+(w.rest||0)+'s</span>')

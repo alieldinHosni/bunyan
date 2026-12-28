@@ -779,8 +779,8 @@ function vSheet(){
      +[[1,"Drained"],[2,"Low "],[3,"OK"],[4,"Good"],[5,"Great"]].map(function(x){return hb('<button data-readygo="'+x[0]+'">'+mood(x[0])+'<span>'+t(x[1]).trim()+'</span></button>');}).join("")
      +'</div><button class="btn g rdy-skip" data-readygo="0">'+t("Skip")+'</button>';}
   else if(V.sheet==="explain"){var xk=V.sd&&V.sd.k;
-    b='<div class="se-top"><span class="se-k">'+t("What it means")+'</span><h2>'+esc(t(xk==="tempo"?"Tempo":"Reps in reserve"))+'</h2></div>'
-     +'<p class="shsub">'+esc(t(xk==="tempo"
+    b='<div class="se-top"><span class="se-k">'+t("What it means")+'</span><h2>'+esc(t(xk==="tempo"?"Tempo":xk==="superset"?"Superset":"Reps in reserve"))+'</h2></div>'
+     +'<p class="shsub">'+esc(t(xk==="superset"?"Do one set of each exercise, one straight after the other. Then rest, and go again.":xk==="tempo"
        ?"Seconds for each part of a rep: lowering, the pause at the bottom, lifting, the pause at the top. 4-2-1-1 is four seconds down, two held, one up, one at the top. Slow lowering builds control."
        :"How many more good reps you could still have done when you stop the set. 3 in reserve means you stop with about three left in you: hard, but not to failure."))
        /* Left to right in Arabic too, as on the chip (views/session.js doseChips). */
