@@ -2610,7 +2610,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "Greek yogurt": "زبادي يوناني",
 "Chicken breast": "صدر دجاج",
 "Tuna": "تونة",
-"Cottage cheese": "جبن قريش",
+"Cottage cheese": "جبنة كوتج",
 "Ful medames": "فول مدمس",
 "Lentils": "عدس",
 "Oats": "شوفان",

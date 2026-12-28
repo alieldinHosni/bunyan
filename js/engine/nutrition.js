@@ -34,7 +34,10 @@ function refigure(l){
   var fix=function(p){(p||[]).forEach(function(it){var f=by[it&&it.fid],g=it&&+it.grams;if(!f||!(g>0)||Math.abs(it.kcal-f.was[0]*g/100)>1.5||Math.abs((+it.p||0)-f.was[1]*g/100)>1)return;
     /* Said by its measure ("1 × quarter chicken"), it stays that many, at what one weighs now. */
     var m=/^(\d+)(½)? × (.+)$/.exec(it.label||""),u=m&&(f.s||[]).filter(function(x){return x[0]===m[3];})[0];
-    if(u)it.grams=g=(+m[1]+(m[2]?.5:0))*u[1];
+    if(u)g=(+m[1]+(m[2]?.5:0))*u[1];
+    /* Only what a measure weighs was put right, and it already says so: nothing to do. */
+    if(g===+it.grams&&it.kcal===nutritionFor(f,g).kcal&&f.was[0]===f.kcal&&f.was[1]===f.p)return;
+    it.grams=g;
     Object.assign(it,nutritionFor(f,g));n++;});};
   ((S&&S.mealSlots)||[]).forEach(function(s){fix(s.plan);Object.keys(s.week||{}).forEach(function(w){fix(s.week[w]);});});
   if(n)saveDB();return n;}
@@ -409,10 +412,10 @@ function lookupBarcode(code,cb){
    name as logged, so changing a name here changes it everywhere at once. */
 var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",seabass:"سمك قاروص",mullet:"سمك بوري مطهو",salmon:"سمك سلمون",
   salmon_ck:"سمك سلمون مشوي",cod:"سمك قد",cod_ck:"سمك قد مشوي",shrimp:"جمبري",shrimp_ck:"جمبري مطبوخ",chicken_breast:"صدر دجاج",
-  beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج بالجلد",
-  chicken_thigh:"فخذ دجاج",chicken_thigh_ck:"فخذ دجاج مطبوخ",chicken_drumstick:"دبوس دجاج",chicken_whole_roast:"دجاجة مشوية في الفرن",
-  milk:"حليب كامل الدسم",cottage:"جبن قريش",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
-  pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور البطيخ",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
+  beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري مطبوخ بدون سمن",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج بالجلد",
+  chicken_thigh:"فخذ دجاج مطبوخ بدون جلد",chicken_thigh_ck:"فخذ دجاج مطبوخ بالجلد",chicken_drumstick:"دبوس دجاج مطبوخ بالجلد",chicken_whole_roast:"دجاجة مشوية في الفرن بالجلد",
+  milk:"حليب كامل الدسم",cottage:"جبنة كوتج",cottage_low:"جبنة كوتج قليلة الدسم",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
+  pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور بطيخ مقشرة",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
   cabbage_red:"ملفوف أحمر",chili:"فلفل حار",water:"ماء",ginger:"زنجبيل",breakfast_plate:"فطور تقليدي",
   baladi:"خبز بلدي",fino:"خبز فينو",baguette:"خبز فرنسي",shami_bread:"خبز شامي",
   rice_raw:"أرز غير مطبوخ",fava_dry:"فول مجفف",molokhia_dry:"ملوخية مجففة",crisps:"رقائق بطاطس",noodles_instant:"نودلز سريعة التحضير (الوزن جافًا)",
@@ -421,7 +424,17 @@ var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapi
   butter_ghee_mix:"زبدة مملحة",brown_toast:"توست أسمر",baladi_bran:"خبز بلدي أسمر",fasolia_stew:"فاصوليا بيضاء بالصلصة",qolqas_stew:"قلقاس مطبوخ",
   potato_fried:"بطاطس مقلية في البيت",croissant_pack:"كرواسون مغلف",couscous_sweet:"كسكسي بالحليب",buttermilk:"حليب خض",
   /* Sugar or none, dry or cooked: said, since the figure turns on it (5.00). */
-  turkish_coffee:"قهوة تركية بدون سكر",kishk:"كشك جاف",karkade:"كركديه بالسكر",cinnamon_drink:"قرفة بالسكر",fenugreek:"حلبة بالسكر",anise_tea:"ينسون بدون سكر",camel_meat:"لحم جمل مطبوخ"};
+  turkish_coffee:"قهوة تركية بدون سكر",kishk:"كشك جاف",karkade:"كركديه بالسكر",cinnamon_drink:"قرفة بالسكر",fenugreek:"حلبة بالسكر",anise_tea:"ينسون بدون سكر",camel_meat:"لحم جمل مطبوخ",
+  /* Raw or cooked, with its skin or oil or without: said (5.04). */
+  ful:"فول مدمس بدون زيت",salata_baladi:"سلطة بلدي بدون زيت",pigeon:"حمام مطبوخ",quail:"سمان مطبوخ",rabbit:"أرنب مطبوخ",duck_ck:"بط بالجلد في الفرن",
+  chicken_liver:"كبدة دجاج مطبوخة",chicken_gizzard:"قوانص مطبوخة",beef_liver:"كبدة بقري مطبوخة",turkey_breast:"صدر ديك رومي في الفرن",beef_ribs:"ريش بقري مطبوخة",
+  lamb_chop:"ريش ضأن مطبوخة",sausage_beef:"سجق بقري مطبوخ",crab:"كابوريا مطبوخة",mackerel:"ماكريل مطبوخ",sardine:"سردين معلب",
+  beef_mince_lean:"لحم مفروم قليل الدهن (10% دهن)",beef_mince_reg:"لحم مفروم عادي (20% دهن)",lamb_mince:"لحم ضأن مفروم (23% دهن)",lamb_raw:"لحم ضأن مفروم قليل الدهن (13% دهن)",
+  taro:"قلقاس مسلوق",banana_green:"موز الطبخ مسلوق",sugar_cane:"قصب مقشر",popcorn:"فشار بدون زيت",chocolate_dark:"شوكولاتة داكنة 70–85%",caesar_salad:"سلطة سيزر بدون دجاج",
+  salad_chicken:"سلطة دجاج بصوص خفيف",salad_tuna:"سلطة تونة بصوص خفيف",pickled_aubergine:"باذنجان مخلل بالزيت",tea_milk:"شاي بحليب وملعقة سكر",tea_sugar:"شاي بملعقتي سكر",
+  strawberry_juice:"عصير فراولة بالسكر",kiwi_juice:"عصير كيوي بالسكر",cantaloupe_juice:"عصير كنتالوب بالسكر",prickly_juice:"عصير تين شوكي بالسكر",electrolytes:"مشروب إلكتروليتات",
+  soy_yogurt:"زبادي صويا محلى",tandoori_chicken:"دجاج تندوري بدون جلد",samke_harra:"سمكة حرة بصوص الطحينة",mechouia:"سلطة مشوية تونسية بالتونة والبيض",kaware3:"كوارع، اللحم فقط",
+  doner_kebab:"لحم دونر على الطريقة البريطانية",shatta_oil:"شطة، صوص حار",buffalo_sauce:"صوص بافلو جاهز"};
 /* Display only: the everyday Egyptian words in the database's Arabic aliases, said in
    standard Arabic ("فراخ" is دجاج, "عيش" is خبز). Owner, 29 Nov: "no need to be Egyptian
    Arabic, just arabic and use the right terms". The aliases stay as they are for search,

@@ -33,7 +33,7 @@ var KINDS={fish:"tuna salmon tilapia mullet seabass bream sardine mackerel herri
 /* A kind asked for by its shelf: "fruit", "مشروبات". */
 var SHELF={Fruits:"fruit fruits فاكهه فواكه",Vegetables:"vegetable vegetables veggies خضار خضروات خضروات",Beverages:"drink drinks beverage beverages مشروب مشروبات",Sweets:"sweets dessert desserts حلويات حلو",Dairy:"dairy البان",Supplements:"supplement supplements مكمل مكملات",Egyptian:"egyptian مصري مصريه",Condiments:"sauces صوصات"};
 /* Said of a food without making it another: left out when a name is weighed. */
-var PLAIN={};"raw cooked dry fresh plain full fat boiled grilled roast roasted white regular whole نيء ني كامل الدسم مطبوخ مطبوخه مشوي مشويه مسلوق ابيض ساده مجفف".split(" ").forEach(function(w){PLAIN[fold(w)]=1;});
+var PLAIN={};"no skin raw cooked dry fresh plain full fat boiled grilled roast roasted white regular whole نيء ني كامل الدسم مطبوخ مطبوخه مشوي مشويه مسلوق ابيض ساده مجفف".split(" ").forEach(function(w){PLAIN[fold(w)]=1;});
 /* What a kind is not, unless it is said: "potato" is not first of all the sweet one. */
 var NOTBY={potato:/\bsweet\b/i,cream:/\bice\b/i,butter:/\bpeanut|almond|cashew\b/i};
 /* Not needed for a match: small words, and measures. */
@@ -149,7 +149,7 @@ function findFood(text,foods,key,o){
     var have=0,m=0;qs.forEach(function(q,i){var a=any[i];if(!a&&shelf[i]===f.cat&&shelf[i])a=any[i]=.55;if(a){have++;m+=a;}});
     if(!have)return;
     /* A plain food before a dish of it; as eaten before raw, unless raw was asked for; what they eat often, sooner. */
-    var kind=/^(Protein|Fruits|Vegetables|Dairy|Grains|Fats|Beverages)$/.test(f.cat)?2.5:f.cat==="Egyptian"?1:0,raw=/\b(raw|dry)\b/i.test(f.n)&&!qs.some(function(q){return /^(raw|dried)$/.test(q.c[0]);})?-4:0,not=qs.some(function(q){var n=NOTBY[q.c[0]];return n&&n.test(f.n)&&!n.test(full);})?-7:0,ate=o.eaten?Math.min(6,o.eaten(f)*1.5):0;
+    var kind=/^(Protein|Fruits|Vegetables|Dairy|Grains|Fats|Beverages)$/.test(f.cat)?2.5:f.cat==="Egyptian"?1:0,raw=/\b(raw|dry)\b/i.test(f.n)&&(f.cat!=="Vegetables"||f.id==="potato_raw")&&!qs.some(function(q){return /^(raw|dried)$/.test(q.c[0]);})?-4:0,not=qs.some(function(q){var n=NOTBY[q.c[0]];return n&&n.test(f.n)&&!n.test(full);})?-7:0,ate=o.eaten?Math.min(6,o.eaten(f)*1.5):0;
     out.push({f:f,have:have,score:m/need*60+bestN+kind+raw+not+ate-fi/ix.foods.length*2});});
   /* All the words, else the most of them. */
   var most=out.reduce(function(a,x){return Math.max(a,x.have);},0);

@@ -9054,7 +9054,7 @@ await test("Meal plan (owner, 25 Dec): with nothing planned, how to start comes 
 });
 await test("My foods and the meal plan together (owner, 4 Nov): a meal you built comes into a plan made from your goals, sized to its meal and named; and from its own page it goes into a meal of the plan, with Undo",async page=>{
   const ids=await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));
-    const by=n=>N.FOODDB.find(f=>f.n===n);const a=[by("Boiled Egg"),by("Ful Medames"),by("Baladi Bread")].filter(Boolean);
+    const by=n=>N.FOODDB.find(f=>f.n===n);const a=[by("Boiled Egg"),by("Ful Medames, No Oil"),by("Baladi Bread")].filter(Boolean);
     const st=await import("/js/state.js");
     st.S.savedMeals=[{id:"smx",name:"Ful breakfast",items:a.map(f=>{const g=f.id===a[0].id?100:150;return {fid:f.id,n:f.n,grams:g,kcal:Math.round(f.kcal*g/(f.per||100)),p:f.p*g/(f.per||100),c:f.c*g/(f.per||100),f:f.f*g/(f.per||100)};})}];
     st.S.myFoods=st.S.myFoods||[];st.saveDB();return a.map(f=>f.id);});
