@@ -3484,6 +3484,27 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "To change the whole plan with it, retake the assessment: it rebuilds your targets, training and meals together, and nothing changes until you use it.": "لتغيير الخطة كلها معه، أعد التقييم: يعيد بناء أهدافك وتدريبك ووجباتك معًا، ولا يتغير شيء حتى تستخدمه.",
 "The assessment builds your training and your meals together, from your goal, your week, your equipment and how you eat, and puts them on the Training and Food pages. Nothing changes until you use it.": "يبني التقييم تدريبك ووجباتك معًا من هدفك وأسبوعك وأدواتك وطريقة أكلك، ويضعها في صفحتي التدريب والتغذية. لا يتغير شيء حتى تستخدمه.",
 "Or plan by hand in Coach: Training for programs and exercises, Nutrition for meals and targets.": "أو خطط يدويًا في الكوتش: التدريب للبرامج والتمارين، والتغذية للوجبات والأهداف.",
+"Higher body weight: gentler on the joints": "وزن أعلى: تمرين ألطف على المفاصل",
+"No crunches, sit-ups or bending the back under load: they press on the spine.": "لا تمارين طي البطن ولا ثني الظهر تحت حمل: فهي تضغط على العمود الفقري.",
+"Nothing hung from a bar, on one leg or jumped: your own weight is the load there.": "لا تعلّق على بار ولا تمارين على ساق واحدة ولا قفز: فوزن جسمك هو الحِمل فيها.",
+"See your doctor first if you have a heart, sugar or blood pressure problem, or get chest pain, dizzy or breathless at rest.": "راجع طبيبك أولًا إن كانت لديك مشكلة في القلب أو السكر أو الضغط، أو كنت تشعر بألم في الصدر أو دوخة أو ضيق نفس وأنت مرتاح.",
+"Make my plan gentler on my body": "اجعل خطتي ألطف على جسمي",
+"Whether to have it is for you and your doctor to decide. What I can do is help you before it and after it.": "قرار إجرائها لك ولطبيبك. أما أنا فأساعدك قبلها وبعدها.",
+"After an operation, eat as your team tells you, not by the targets here, and train when they say you can.": "بعد العملية كُل كما يقول فريقك الطبي لا حسب الأهداف هنا، وتمرّن حين يسمحون لك.",
+"Then the machine is the wrong one, not you. Cables, dumbbells and bands train the same muscles, standing or on a bench.": "إذن العيب في الجهاز لا فيك. الكابل والدمبل والأحزمة المطاطية تدرّب العضلات نفسها، وقوفًا أو على بنش.",
+"Tell me its name, like “swap leg press”, and I'll put something else in its place.": "اكتب لي اسمه، مثل «بدّل ليج برس»، وأضع لك تمرينًا آخر مكانه.",
+"Many people feel that, and it gets easier after the first few visits. The gym is yours as much as anyone's.": "كثيرون يشعرون بذلك، ويخفّ بعد الزيارات الأولى. النادي لك كما هو لغيرك.",
+"Go at a quiet hour, or start at home: tell me what you have and the plan is made for it.": "اذهب في ساعة هادئة، أو ابدأ من البيت: أخبرني بما عندك فأبني الخطة عليه.",
+"Train at home": "التمرين في البيت",
+"Yes, for most people. See your doctor first if you have a heart, sugar or blood pressure problem, chest pain or dizziness.": "نعم لمعظم الناس. راجع طبيبك أولًا إن كانت لديك مشكلة في القلب أو السكر أو الضغط، أو ألم في الصدر أو دوخة.",
+"Moving more helps your heart and joints even before your weight changes.": "الحركة تفيد قلبك ومفاصلك حتى قبل أن يتغير وزنك.",
+"Start so gently that you can talk the whole time.": "ابدأ بهدوء يسمح لك بالكلام طوال الوقت.",
+"Yes, I can help. Start with walks of five or ten minutes, and light weights two or three days a week, sitting or standing.": "نعم، أساعدك. ابدأ بالمشي خمس أو عشر دقائق، وبأوزان خفيفة يومين أو ثلاثة في الأسبوع، جالسًا أو واقفًا.",
+"Walk a little more each week. A bike or a pool is kinder to the knees.": "زد المشي قليلًا كل أسبوع. الدراجة أو المسبح أرحم بالركبتين.",
+"Your plan leaves out what hangs from a bar, stands on one leg or jumps.": "خطتك تستبعد التعلّق على البار والوقوف على ساق واحدة والقفز.",
+"Eat a little less, never a crash diet: {k} kcal a day is your target.": "قلّل طعامك قليلًا، دون حمية قاسية: هدفك {k} سعرة في اليوم.",
+"Eat regular meals with protein in each. No crash diets.": "تناول وجبات منتظمة في كل منها بروتين، دون حميات قاسية.",
+"Losing 5% of your weight and keeping it off already helps your blood sugar.": "إنقاص 5٪ من وزنك والحفاظ على ذلك يفيد سكر الدم.",
 "Your target is {g} ml a day, about 35 ml per kg of body weight. Today so far: {d} ml.": "هدفك {g} مل يوميًا، حوالي 35 مل لكل كجم من وزن الجسم. اليوم حتى الآن: {d} مل.",
 "Drink more on training days and in the heat. Pale yellow is the sign you're drinking enough.": "اشرب أكثر في أيام التدريب وفي الحر. اللون الأصفر الفاتح علامة على كفاية شربك.",
 "Steps today: {s} of {g}.": "خطوات اليوم: {s} من {g}.",
@@ -4607,7 +4628,7 @@ if(!("{n} days" in AR))AR["{n} days"]="{n} أيام";if(!("How" in AR))AR["How"]
 AR["None of these"]="لا شيء من هذه";AR["Any of these apply to you?"]="هل عندك شيء من هذه؟";AR["Conditions a doctor told you about"]="حالات أخبرك بها طبيب";
 AR["Heart condition or high blood pressure"]="مرض في القلب أو ارتفاع ضغط الدم";AR["Chest pain"]="ألم في الصدر";AR["Dizziness or fainting this year"]="دوار أو إغماء هذا العام";
 AR["Another long-term condition"]="حالة مزمنة أخرى";AR["Long-term medication"]="دواء لحالة مزمنة";AR["Bone, joint or muscle problem"]="مشكلة في العظام أو المفاصل أو العضلات";
-AR["Told to exercise only supervised"]="نُصحت بالتمرين تحت إشراف فقط";AR["Poor leg circulation (PAD)"]="ضعف الدورة الدموية في الأرجل (PAD)";AR["Higher body weight"]="وزن أعلى";AR["Asthma or a lung condition"]="الربو أو مرض رئوي";
+AR["Told to exercise only supervised"]="نُصحت بالتمرين تحت إشراف فقط";AR["Poor leg circulation (PAD)"]="ضعف الدورة الدموية في الأرجل (PAD)";AR["Asthma or a lung condition"]="الربو أو مرض رئوي";
 /* 3.36: the workout's live stats. */
 AR["Live stats"]="إحصائيات مباشرة";AR["In this workout"]="في هذا التمرين";
 /* 4.32: the coach over the whole life of the plan, and its record. */

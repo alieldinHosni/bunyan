@@ -521,7 +521,7 @@ function aPlan(a){
 
 function aWater(a){
   var g=S.goals||{},r=S.days[today()]||{},w=lastWeight()||num(S.profile.weight);
-  p(a,fill(t("Your target is {g} ml a day, about 35 ml per kg of body weight. Today so far: {d} ml."),{g:fmtN(g.water||0),d:fmtN(r.water||0)}));
+  p(a,fill(t(Math.abs(num(g.water)-Math.max(2000,w*35))<=250?"Your target is {g} ml a day, about 35 ml per kg of body weight. Today so far: {d} ml.":"Your target is {g} ml a day. Today so far: {d} ml."),{g:fmtN(g.water||0),d:fmtN(r.water||0)}));
   p(a,t("Drink more on training days and in the heat. Pale yellow is the sign you're drinking enough."));
   /* Done here, not by going to Food: the glass the Food page adds. */
   return act(a,t("Add a glass"),{"data-water":"250","data-wdate":today()});}

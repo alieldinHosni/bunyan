@@ -21,7 +21,7 @@
      notes[] {id, text} what changed and why, by condition, for the screens
    }
    Pure apart from reading the profile passed in. */
-import {birthDays, energyExtra, goalOf, isPreg, kidneys, noCut, whyNoCut, pregLate} from "../data/goals.js";
+import {birthDays, energyExtra, goalOf, isPreg, kidneys, noCut, whyNoCut, pregLate, bmiOf, veryHeavy} from "../data/goals.js";
 import {CONDITIONS, POPULATIONS} from "../knowledge/conditions.js";
 import {num, today} from "../util.js";
 
@@ -73,6 +73,10 @@ function birthStage(p){
   return (b.checks||[]).length>=6?"ready":"jump";}
 /* Only the gentlest: the first weeks after a birth, or a pregnancy whose doctor or midwife has not said
    training is fine (js/knowledge/conditions.js pregnancy.contraindications). */
+/* Lifts that are the whole body (4.97): a pull-up, a row under a bar, a split squat are one weight for everyone, their own,
+   and at 160 kg no first plan is. Left out for whoever ticks a higher body weight, and by load alone from a BMI of 35 when
+   new to lifting, of 40 at any level. */
+function ownHard(p){p=p||{};return (p.conds||[]).indexOf("obesity")>=0||veryHeavy(p)&&(p.level==="new"||!p.level||bmiOf(p)>=40);}
 function gentle(p){return birthStage(p)==="first"?"birth":isPreg(p)&&(p.preg||{}).ok===0?"preg":"";}
 function rulesFor(p){
   /* A health question ticked and not cleared yet (the PAR-Q+ topics): low and moderate
@@ -161,6 +165,8 @@ function lines(R,p){
   if(p&&kidneys(p))out.push(["Protein is kept low for your kidneys. If your doctor or dietitian gave you a number, use theirs.",{}]);
   if(R.noFloor)out.push(["No lying on your back or front: those lifts are swapped for seated, standing or incline ones.",{}]);
   if(p&&noCut(p)&&goalOf(p.goal).kcal<0)out.push(["No calorie cut: your food target is what you burn in a day. Talk to your doctor before trying to lose weight.",{}]);
+  if(ids0(R,"osteoporosis"))out.push(["No crunches, sit-ups or bending the back under load: they press on the spine.",{}]);
+  if(ids0(R,"obesity"))out.push(["Nothing hung from a bar, on one leg or jumped: your own weight is the load there.",{}]);
   if(R.noPlyo&&!R.birth)out.push([R.preg?"No jumps, and no sport with contact or a risk of falling.":"No jumps.",{}]);
   if(R.rir&&R.screen)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
   if(R.steady)out.push(["Breathe out on the effort and never hold your breath.",{}]);
@@ -200,7 +206,9 @@ function drinksOut(p){p=p||{};var o=[];if(!/^(lose|recomp)$/.test(p.goal)||noCut
   if((p.conds||[]).indexOf("diabetes")>=0)o.push("n:sugar");return o;}
 /* What a food offered in another's place must keep to. Powder only for who said they use it, and not with kidney disease. */
 function offerTo(pr,p){pr=pr||{};return {diet:pr.diet,avoid:leaveOut(pr,p).concat(drinksOut(p)),powder:!!pr.powder&&!kidneys(p)};}
-function smallOnPurpose(p){return lightOnPurpose(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
+/* Two sets an exercise at most, by the guidelines for who they are (4.97: a 15-year-old's plan was told off for it). */
+function fewSets(p){var R=rulesFor(p);return !!(R&&R.sets&&R.sets.max<=2);}
+function smallOnPurpose(p){return lightOnPurpose(p)||fewSets(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
 function lightOnPurpose(p){p=p||{};return p.stress==="high"||(num(p.sleep)>0&&num(p.sleep)<6);}
 function addDays(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 /* The day the coach asks again, or "". */
@@ -263,4 +271,4 @@ function holdFood(w){return /^(age|preg|birth)$/.test(w)?"Nothing is taken off y
    takes the hands, or after a fall. */
 function easyStart(p){p=p||{};var s=p.steady||{};return num(p.age)>=OLDER&&(p.level==="new"||String(s.chair)==="0"||String(s.fall)==="1");}
 
-export {drinksOut, leaveOut, offerTo, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+export {drinksOut, leaveOut, offerTo, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, ownHard, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};

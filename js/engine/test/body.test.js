@@ -73,6 +73,10 @@ function run(t){
     "losing fat at 80 kg: 1,990 kcal, 192 g protein, 28% fat, carbs the rest, 2.75 L, 10,000 steps");
   var mw=macroTargetsOf(WOMAN,[{date:day(0),weight:64}],null);
   t.eq([mw.p,mw.water,mw.steps],[115,2250,undefined],"from the latest weigh-in; no step target for building muscle");
+  /* A lot of weight (4.97): 230 kg asked for 8 L and 10,000 steps on the first day. */
+  var big=macroTargetsOf({age:30,height:185,weight:230,sex:"m",activity:1.2,goal:"lose"},[],null);
+  t.eq([big.water,big.steps,big.kcal<3500],[3250,6000,true],"230 kg: water for the lean of them, steps to begin with, a small cut");
+  t.eq([84,92,120].map(function(w){return macroTargetsOf({age:30,height:180,weight:w,sex:"m",activity:1.4,goal:"lose"},[],null).steps;}),[10000,10000,6000],"steps: from a BMI of 35, not before");
   var lean=macroTargetsOf({age:30,height:180,weight:60,sex:"m",activity:1.2,goal:"lose"},[],null);
   t.clean(lean,"a light body losing fat: no NaN or undefined");
   t.ok(lean.c>=50,"carbs never under 50 g");

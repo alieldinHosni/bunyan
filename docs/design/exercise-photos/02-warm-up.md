@@ -484,7 +484,7 @@ Rules: [README.md](README.md). Work from the top down.
   1. Reach your hand behind your head, grasp your elbow and gently pull. Hold for 10 to 20 seconds, then switch sides.
 
 ### 134. Tricep Side Stretch
-- File: `Tricep_Side_Stretch.webp`
+- File: `Tricep_Side_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -494,7 +494,7 @@ Rules: [README.md](README.md). Work from the top down.
   1. Bring right arm across your body and over your left shoulder, holding your elbow with your left hand, until you feel a stretch in your tricep. Then repeat for your other arm.
 
 ### 135. Overhead Lat Stretch
-- File: `bn_overhead_lat_stretch.webp`
+- File: `bn_overhead_lat_stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -506,7 +506,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold, breathing into the stretch.
 
 ### 136. One Arm Against Wall
-- File: `One_Arm_Against_Wall.webp`
+- File: `One_Arm_Against_Wall.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -516,7 +516,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Slowly lean toward your arm until you feel a stretch in your lats.
 
 ### 137. Child's Pose
-- File: `Childs_Pose.webp`
+- File: `Childs_Pose.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -528,7 +528,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Once you settle onto your heels, bring your hands next to your feet and relax. "breathe" into your back. Rest your forehead on the floor. Avoid this position if you have knee problems.
 
 ### 138. Standing Biceps Stretch
-- File: `Standing_Biceps_Stretch.webp`
+- File: `Standing_Biceps_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -550,7 +550,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Slowly lean back keeping your palms flat on the floor until you feel a stretch in your wrists and forearms. Hold for 20-30 seconds.
 
 ### 140. Standing Quad Stretch
-- File: `bn_standing_quad_stretch.webp`
+- File: `bn_standing_quad_stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -562,7 +562,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold, then switch sides. Use a wall for balance.
 
 ### 141. Standing Hip Flexors
-- File: `Standing_Hip_Flexors.webp`
+- File: `Standing_Hip_Flexors.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side

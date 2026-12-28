@@ -20,12 +20,13 @@
      4  27 Dec 2026 (4.76): protein by age and by whether they lift, inside a share of the
         energy and leaving 130 g of carbs; from 65 a gentle deficit or none; none for
         whoever is light already; steps from 60 (goals.js proteinRule, whyNoCut, stepsOf).
-     5  27 Dec 2026 (4.77): the start for steps from 60 holds for a goal with no steps of its own too. */
+     5  27 Dec 2026 (4.77): the start for steps from 60 holds for a goal with no steps of its own too.
+     6  28 Dec 2026 (4.97): water from the weight at a BMI of 27 above it, as protein; steps start at 6,000 from a BMI of 35. */
 import {bmrOf, kcalFloorOf, macroTargetsOf, tdeeOf} from "./body.js";
 import {birthDays, goalOf, proteinOf} from "../data/goals.js";
 import {num} from "../util.js";
 
-var FORMULA_V=5;
+var FORMULA_V=6;
 /* What each old version had that goals.js no longer does: version 1 the caps on the
    shares and the protein for fat loss and recomposition, version 2 recomposition's
    protein. Every other goal's numbers are the same throughout. */
@@ -101,6 +102,11 @@ function resteps(db,now,out){
   var old=goalOf(v3Goal(db.profile||{})).steps||(now.steps?9000:0);
   if(!old||num((db.goals||{}).steps)!==old||(now.steps||0)===old)return;
   if(now.steps)db.goals.steps=now.steps;else delete db.goals.steps;out.changed=true;}
+/* The water, only where it is the old 35 ml for each kilo of a weight they have had. */
+function rewater(db,now,out){
+  var w0=num((db.goals||{}).water);if(!now.water||w0<=now.water)return;
+  var had=(Array.isArray(db.body)?db.body:[]).map(function(b){return num(b&&b.weight);}).concat([num((db.profile||{}).weight)]).some(function(w){return w>0&&Math.max(2000,Math.round(w*35/250)*250)===w0;});
+  if(had){db.goals.water=now.water;out.changed=true;}}
 function retarget(db){
   if(!db||num(db.formulaV)>=FORMULA_V)return null;
   var out={changed:false,before:JSON.parse(JSON.stringify(db.goals||{}))};
@@ -110,7 +116,8 @@ function retarget(db){
   var use=(db.prefs||{}).use,me=Object.assign({},db.profile,use==="food"||use==="train"?{asked:use==="food"?"food":"both"}:{});
   var now=macroTargetsOf(me,db.body,db.energy);
   if(now)resteps(db,now,out);
-  /* Version 5 is steps alone. */
+  if(now)rewater(db,now,out);
+  /* Versions 5 and 6 leave the food alone. */
   if(v>=4)return out;
   var third=v>=3||!fromV1(db.goals,db.profile,db.body,v>=2?V2:V1);
   if(third&&!fromV3(db.goals,db.profile,db.body))return out;

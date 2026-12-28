@@ -54,6 +54,9 @@ function run(t){
   var st5=blob({age:72,height:158,weight:70,sex:"f",activity:1.4,goal:"maintain"},{kcal:1500,p:80,f:50,c:180,steps:9000},[],{formulaV:4}),r5=retarget(st5);
   t.eq([r5.changed,st5.goals.steps,st5.goals.kcal],[true,4000,1500],"72 and maintaining: the steps are hers, the food untouched");
   var y5=blob(Object.assign({},MAN,{goal:"maintain"}),{kcal:2500,p:140,f:80,c:300,steps:9000},[],{formulaV:4});retarget(y5);t.eq(y5.goals.steps,9000,"30 and maintaining: as they were");
+  /* Version 6 (4.97): water, by the weight at a BMI of 27 above it; a number of their own is left. */
+  var W6=function(w,m){var P={age:35,height:175,weight:160,sex:"m",activity:1.2,goal:"lose"},b=blob(P,{kcal:2222,p:150,f:70,c:240,water:m,steps:10000},[{date:"2026-12-01",weight:w}],{formulaV:5});retarget(b);return [b.goals.water,b.goals.steps,b.goals.kcal];};
+  t.eq([W6(160,5500),W6(158,5500),W6(160,4000)],[[3000,6000,2222],[3000,6000,2222],[4000,6000,2222]],"5.5 L was the formula's: 3 L; 4 L they chose: kept; the food untouched");
   /* Version 2 to 3: only recomposition's protein moved. */
   var rc=Object.assign({},MAN,{goal:"recomp"}),r2=v2TargetsOf(rc,[],null),b2=blob(rc,r2,[],{formulaV:2}),rr=retarget(b2);
   t.eq([rr.changed,b2.goals.p,b2.formulaV],[true,192,FORMULA_V],"recomposition's 2.2 g/kg targets are rebuilt at 2.4");

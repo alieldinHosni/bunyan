@@ -1,3 +1,17 @@
+# BUNYAN 4.97 — a plan for a body that is not the usual one — 28 December 2026
+
+Owner: "if someone is excessive over weight would the app be able to help him? The app need to be very helpful for different people and smart to assess their situation", and "should the knowledge base understand different types of bodies, people, special cases and normal cases".
+- Eighteen kinds of people were put through the assessment's end and their food and training read. Right already: no cut for the thin, the growing and the pregnant, protein from the lean weight, seated work from 65, the conditions' reps and breathing. Wrong, and mended:
+- **A lot of weight.** Water was 35 ml for every kilo (8 L at 230 kg): above a BMI of 27 it is the weight at 27, as protein is. The first step target was 10,000: 6,000 from a BMI of 35. Pull-ups, rows under a bar, split squats, lunges, hanging raises and jumps lift the whole body: left out for whoever ticks "Higher body weight", and **by load alone** from a BMI of 35 when new, 40 at any level (`conditions.js` ownHard, `plan.js` AVOID.own). A condition is still never taken from a weight (3 Nov): the box is only shown first to them.
+- **Formula version 6**: the water and steps the old rule made are remade once for each profile; the person's own numbers and the food are left (`retarget.js`).
+- **Someone new, at home, was given five sets of pull-ups**, with heart disease too: rows under the bar now.
+- **Lying down** for those told not to (blood pressure, higher weight, late pregnancy): some twenty floor moves had no word in the name that said so (Cocoons, Elbow to Knee …).
+- **Thin bones**: no crunches, sit-ups or loaded bending (the book's "avoid dynamic spinal flexion"). Turning while standing stays, as the book has it.
+- **The coach** (`ans-heavy.js`): where to start, is it safe, being looked at in the gym, a machine that does not fit, the operations (a doctor's). It had read weigh-ins or said it did not know, and took "عندي سمنة مفرطة" (severe obesity) for ghee and planned lunch with it.
+- 15-year-olds' plans keep to two sets by the guidelines; the plan check no longer calls that too little.
+- `routes.test.js` builds 405 plans for fifteen kinds of people and holds all this.
+- Seven more exercise photos (135 of 939).
+
 # BUNYAN 4.96 — a search that finds, and red past the calories — 28 December 2026
 
 Owner: "The search isn't accurate, when I type in Chicken it didn't get me all the foods that has Chicken in it whether that was first, second, third word … in both Arabic and English, I need a very smart and powerful search engine."

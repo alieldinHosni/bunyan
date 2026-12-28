@@ -180,6 +180,7 @@ function place(T,pos,p){
    read into their weight: only the box they tick themselves (conditions.js in this folder). */
 /* Knees that cave in or feet that turn out: the outer hip (gluteus medius) is named weak in both. */
 function weakHip(p){return ((p&&p.faults)||[]).some(function(x){return x==="ohsa_knees_in"||x==="ohsa_feet_turn_out";});}
+var HUNG=/pull-?up|chin-?up|\bdips?\b/i,NOT_HUNG=/machine|assisted|bench dip/i;
 var SEATED=/seated|machine|leg press|leg curl|leg extension|pulldown|chest-supported|lying t-bar/i,ONE_LEG=/lunge|split squat|step[- ]?up|single-leg/i;
 function suit(c,m,p,h){
   var eq=c.eq,mv=c.mv,lv=statusOf(p),train=h.train?h.train(p.goal):"hyp",g=p.goal,age=+p.age||0,cond=p.conds||[],fl=p.faults||[],
@@ -201,7 +202,7 @@ function suit(c,m,p,h){
   if(train==="hyp"&&band)sc-=1;
   /* Your own weight held up by the arms is a load that cannot be made lighter: not where the
      first pull-up or dip may be months away. A decline needs a bench of its own. */
-  var hung=/pull-?up|chin-?up|\bdips?\b/i.test(c.n)&&!/machine|assisted|bench dip/i.test(c.n);
+  var hung=HUNG.test(c.n)&&!NOT_HUNG.test(c.n);
   if(hung&&(lv==="new"||old||big||g==="endurance"))sc-=4;
   if(/decline/i.test(c.n))sc-=1;
   /* Who they are. */
@@ -239,6 +240,9 @@ function candidates(m,gear,p,h){
     /* A shrug is the traps' exercise, not a back exercise. */
     if(mv==="shrug"&&!fav)return;
     if(ODD.test(n)&&!fav&&!fam[n])return;
+    /* A first pull-up is months away for most (4.97: at home, someone new was given five sets of them, with heart disease
+       too): the row under the bar until then, unless they do them already or starred them. */
+    if(HUNG.test(n)&&!NOT_HUNG.test(n)&&!fav&&!fam[n]&&(statusOf(p)==="new"||(+p.age||0)>=65))return;
     if((v.d==="Advanced"||/nordic|glute.?ham|pistol/i.test(n))&&!h.skilled&&!fav)return;
     var sc=0;
     if(fav)sc+=8;
@@ -429,6 +433,13 @@ function buildWeek(p,gear,h){
   if(floor)ex.forEach(function(l,d){for(var k=0;l.length<3&&k<3;k++){
     var ms=pl.plan.map(function(x){return x.muscle;}).filter(function(m,i,all){return all.indexOf(m)===i&&pl.on[d][m]&&(credit[m]||0)<=T[m]*1.3;}).sort(function(a,b){return credit[a]/T[a]-credit[b]/T[b];});
     if(!ms.some(function(m){return add(m,d,false);}))return;}});
+  /* Still under two: the few moves there are, done again on that day (4.97: strength with no equipment had a day of
+     nothing). What the day trains first, the fewest sets before the most, and no exercise twice in a day. */
+  ex.forEach(function(l,d){if(l.length>1)return;
+    var all={};ex.forEach(function(o){o.forEach(function(e){var a=all[e.name]=all[e.name]||{e:e,n:0};a.n++;});});
+    Object.keys(all).map(function(k){return all[k];}).filter(function(a){return !l.some(function(e){return e.name===a.e.name;});})
+      .sort(function(a,b){return (pl.on[d][b.e.muscle]?1:0)-(pl.on[d][a.e.muscle]?1:0)||a.n-b.n;}).slice(0,3-l.length)
+      .forEach(function(a){l.push(Object.assign({},a.e,{sets:Math.min(3,a.e.sets)}));});});
   var days=pos.map(function(wd,i){
     var e=ex[i];
     /* The priority first, then multi-joint before single-joint (the textbook's order). */

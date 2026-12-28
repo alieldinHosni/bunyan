@@ -139,7 +139,11 @@ function proteinRule(p){
 /* The daily steps a goal starts from: 10,000 on the first day was for everybody. From 60 the
    benefit levels off at 6,000 to 8,000 (Paluch 2022); the starts are ours, and stand for a goal that
    names no steps of its own too (4.77: maintaining kept the 9,000 every profile opens with). */
-function stepsOf(p){var s=goalOf(eatGoalOf(p)).steps||0,a=+(p||{}).age||0,m=a>=70?4000:a>=60?6000:0;return m?Math.min(s||m,m):s;}
+function stepsOf(p){var s=goalOf(eatGoalOf(p)).steps||0,a=+(p||{}).age||0,m=a>=70?4000:a>=60?6000:0;return m?Math.min(s||m,m):veryHeavy(p)?Math.min(s,6000):s;}
+/* A lot of weight to carry (4.97): a BMI of 35 or more, in an adult. For what is a matter of load, never of health: how
+   far the first walks are (the book starts them low and adds time first), and what lifts the whole body (engine/conditions.js
+   ownHard). A condition is still only what they tick (owner, 3 Nov). */
+function veryHeavy(p){var a=+(p||{}).age||0;return !(a>0&&a<18)&&!isPreg(p)&&bmiOf(p)>=35;}
 /* Days since the birth they told us of, within its first year; null for anyone else. Food is not
    cut for the first twelve weeks: ours, to go with the training, which is not hard before then. */
 function birthDays(p){
@@ -166,4 +170,4 @@ function trainOf(k){return TRAIN[goalOf(k).train]||TRAIN.hyp;}
 
 /* Each goal's icon (js/ui/glyphs.js), where a goal is a choice: the assessment, Profile. */
 var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
-export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, setProtein, whyNoCut, bmiOf, lifts, kidneys, proteinRule, stepsOf, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
+export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, setProtein, whyNoCut, bmiOf, veryHeavy, lifts, kidneys, proteinRule, stepsOf, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
