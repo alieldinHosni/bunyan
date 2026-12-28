@@ -414,7 +414,7 @@ var MISSED=false;
 function namesMissed(){var m=MISSED&&!FOODDB;MISSED=false;return m;}
 /* x: a food, or a logged item ({fid, n}). */
 /* One thing left out by its own name: "x:" and a food's id, "k:" and a kind of food (mealplan.js FAMILY). */
-var KINDNAME={pasta:"Pasta",rice:"Rice",potato:"Potato",bread:"Bread",tuna:"Tuna",salmon:"Salmon",beans:"Ful",lentils:"Lentils",cheese:"Cheese",yogurt:"Yogurt",oats:"Oats",tomato:"Tomato",burger:"Burger"};
+var KINDNAME={mango:"Mango",banana:"Banana",apple:"Apple",orange:"Orange",dates:"Dates",strawberry:"Strawberries",pasta:"Pasta",rice:"Rice",potato:"Potato",bread:"Bread",tuna:"Tuna",salmon:"Salmon",beans:"Ful",lentils:"Lentils",cheese:"Cheese",yogurt:"Yogurt",oats:"Oats",tomato:"Tomato",burger:"Burger"};
 function leftName(v){return v.charAt(0)==="k"?t(KINDNAME[v.slice(2)]||v.slice(2)):foodName({fid:v.slice(2)});}
 function foodName(x){
   if(!x)return "";

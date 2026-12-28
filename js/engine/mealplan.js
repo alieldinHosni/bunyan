@@ -114,7 +114,9 @@ function holds(f){
   if(f.id==="honey"||f.id==="feteer_honey")o.honey=1;
   return HOLDS[key]=o;}
 /* Kinds of food the leave-out list has no word for, said to the coach ("I don't eat rice"): kept as "k:rice". */
-var FAMILY={pasta:/pasta|macarona|spaghetti|noodle|lasagne|carbonara|bolognese|negresco/,rice:/rice|^roz|_roz|kabsa|mandi|biryani|risotto|sayadeya/,potato:/potato|batates|fries|chips/,bread:/bread|baladi$|baladi_bran|pita|toast|fino|aish|bagel|baguette/,tuna:/tuna/,salmon:/salmon/,beans:/^ful|^fava|besara/,lentils:/lentil|mujadara|^adas/,cheese:/cheese|gebna|feta|halloumi|cottage|mozzarella|cheddar|rumi$|istanbouli|labneh|gouda|edam|parmesan|ricotta|brie|provolone/,yogurt:/yog|zabad|skyr|laban/,oats:/oat|porridge/,tomato:/tomato/,burger:/burger/};
+/* Not while pregnant (NHS and ACOG): raw or cured fish and meat, liver, soft cheese that may not be pasteurised. */
+var PREGNO=/sushi|fesikh|renga|nayy|california_roll|liver|kebda|^blue_cheese|^brie|gebna_2adima|istanbouli|^mesh$|^feta|clams|mussels|tiramisu|kunafa_nabulsieh/;
+var FAMILY={mango:/^mango/,banana:/^banana/,apple:/^apple/,orange:/^orange/,dates:/^dates|tamr/,strawberry:/^strawberr/,pasta:/pasta|macarona|spaghetti|noodle|lasagne|carbonara|bolognese|negresco/,rice:/rice|^roz|_roz|kabsa|mandi|biryani|risotto|sayadeya/,potato:/potato|batates|fries|chips/,bread:/bread|baladi$|baladi_bran|pita|toast|fino|aish|bagel|baguette/,tuna:/tuna/,salmon:/salmon/,beans:/^ful|^fava|besara/,lentils:/lentil|mujadara|^adas/,cheese:/cheese|gebna|feta|halloumi|cottage|mozzarella|cheddar|rumi$|istanbouli|labneh|gouda|edam|parmesan|ricotta|brie|provolone/,yogurt:/yog|zabad|skyr|laban/,oats:/oat|porridge/,tomato:/tomato/,burger:/burger/};
 /* Whether a food fits the person's diet and what they leave out. */
 function allowed(f,pref){
   var diet=pref.diet||"any",no=pref.avoid||[];
@@ -124,7 +126,7 @@ function allowed(f,pref){
   if((diet==="veg"||diet==="vegan")&&h.fish)return false;
   if(diet==="vegan"&&(h.eggs||h.dairy||h.honey))return false;
   /* A kind of food, or one food alone ("x:" and its id: 4.84, "I hate broccoli"). */
-  for(var i=0;i<no.length;i++)if(h[no[i]]||no[i]==="x:"+f.id||no[i].slice(0,2)==="k:"&&FAMILY[no[i].slice(2)]&&FAMILY[no[i].slice(2)].test(f.id))return false;
+  for(var i=0;i<no.length;i++)if(h[no[i]]||no[i]==="x:"+f.id||no[i].slice(0,2)==="k:"&&FAMILY[no[i].slice(2)]&&FAMILY[no[i].slice(2)].test(f.id)||no[i]==="p:"&&PREGNO.test(f.id))return false;
   if(pref.powder===false&&f.cat==="Supplements")return false;
   return true;}
 
@@ -812,11 +814,15 @@ function mealOptions(kind,tg,pref,o){
     for(var r=0;r<60&&Math.abs(tg.kcal-k)>tg.kcal*.05;r++){
       var up=tg.kcal>k,mv=["C","F","P"].map(function(role){return got.filter(function(x){return x.sl.r===role&&x.sl.g==null&&(up?x.g+x.sl.step<=x.sl.max:x.g-x.sl.step>=Math.max(x.sl.min,x.sl.step));})[0];}).filter(Boolean)[0];
       if(!mv)break;mv.g+=(up?1:-1)*mv.sl.step;k+=(up?1:-1)*mv.sl.step*mv.f.kcal/(mv.f.per||100);}
-    var items=got.map(itemOf),sum=function(q){return items.reduce(function(a,x){return a+(+x[q]||0);},0);},p=sum("p"),e=Math.abs(sum("kcal")-tg.kcal)/tg.kcal,ps=Math.max(0,(tg.p-p)/Math.max(10,tg.p));
+    if(tg.maxP){var pt=function(){return got.reduce(function(a,x){return a+x.f.p*x.g/(x.f.per||100);},0);};
+      for(var kp=0;kp<80&&pt()>tg.maxP;kp++){var pb=got.filter(function(x){return x.sl.g==null&&x.f.p*4/(x.f.kcal||1)>=.18&&x.g>15;}).sort(function(a,b){return b.f.p*b.g/(b.f.per||100)-a.f.p*a.g/(a.f.per||100);})[0];if(!pb)break;var dg=Math.min(10,pb.g-10);pb.g-=dg;
+        var cf=got.filter(function(x){return x.sl.r==="C"&&x.sl.g==null&&x.f.p*4/(x.f.kcal||1)<.18&&x.g<x.sl.max*1.4;})[0];if(cf)cf.g+=roundTo(dg*pb.f.kcal/cf.f.kcal,5);}
+      if(pt()>tg.maxP*1.1)continue;}
+    var items=got.map(itemOf),sum=function(q){return items.reduce(function(a,x){return a+(+x[q]||0);},0);},p=sum("p"),e=Math.abs(sum("kcal")-tg.kcal)/tg.kcal,ps=Math.max(0,(tg.p-p)/Math.max(10,tg.p)),po=Math.max(0,(p-tg.p*1.35)/Math.max(10,tg.p));
     var lk=items.filter(function(x){return likes[x.fid];}).length,same=items.filter(function(x){return was[x.fid];}).length;
     if(!must.length&&(was[lead(items)]||same>=items.length-1))continue;
     out.push({items:items,liked:lk,miss:{kcal:Math.round(sum("kcal")-tg.kcal),p:Math.round(p-tg.p)},near:e>(tg.kcal>750?.22:.15)||ps>(must.length?.55:.35),
-      s:e*8+ps*6-Math.min(3,lk)*2+(!lk&&!must.length&&(pref.likes||[]).length>3?3:0)+(/^with/.test(pl.k)?.8:0)+(home.length&&home.indexOf(kitchen(pl))<0&&pl.cu!=="any"?1:0)+ix*.02+same*.4,w:items.slice().sort(function(a,b){return b.p-a.p;})[0].fid});}});
+      s:e*8+ps*6+po*3-Math.min(3,lk)*2+(!lk&&!must.length&&(pref.likes||[]).length>3?3:0)+(/^with/.test(pl.k)?.8:0)+(home.length&&home.indexOf(kitchen(pl))<0&&pl.cu!=="any"?1:0)+ix*.02+same*.4,w:items.slice().sort(function(a,b){return b.p-a.p;})[0].fid});}});
   out.sort(function(a,b){return (a.near?1:0)-(b.near?1:0)||a.s-b.s;});
   var res=[],seen={};
   [false,true].forEach(function(again){out.forEach(function(x){

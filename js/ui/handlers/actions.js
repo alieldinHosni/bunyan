@@ -62,7 +62,8 @@ var SNAP={
   /* What they like and leave out, with the plan it changed. */
   foods:function(){var p=copy(S.prefs),m=copy(S.mealSlots),back=SNAP.dayplan();return function(){S.prefs.likes=p.likes||[];S.prefs.avoid=p.avoid||[];S.mealSlots=m;back();};},
   /* Only what is planned for today: food and water logged since stay. */
-  dayplan:function(){var d=today(),x=copy((S.days[d]||{}).plan);return function(){var r=S.days[d];if(!r)return;if(x)r.plan=x;else delete r.plan;};},
+  dayplan:function(){var x={};Object.keys(S.days||{}).forEach(function(d){if(d>=today())x[d]=copy(S.days[d].plan);});
+    return function(){Object.keys(S.days).forEach(function(d){if(d<today())return;if(x[d])S.days[d].plan=x[d];else delete S.days[d].plan;});};},
   meals:function(){var m=copy(S.mealSlots);return function(){S.mealSlots=m;};},
   /* The week's dates moved by hand (S.daySwap), and the lighter week with its block. */
   /* Workouts added to the history: Undo takes out any it didn't have. */
@@ -288,9 +289,9 @@ var ACTIONS={
     confirm:false,snap:"dayplan",
     run:function(p){var by=(S.myFoods||[]).concat(FOODDB||[]),l=String(p.items||"").split(",").map(function(x){var q=x.split(":"),f=by.filter(function(y){return y.id===q[0];})[0];return f&&+q[1]>0?itemOf({f:f,g:+q[1]}):null;});
       if(!l.length||l.some(function(x){return !x;})||!slotOf(p.meal))return false;
-      ownPlanFor(p.meal,today(),dayRec(today())).items=l;saveDB();render();return true;}},
+      var d=/^\d{4}-\d\d-\d\d$/.test(p.d)&&p.d>=today()?p.d:today();ownPlanFor(p.meal,d,dayRec(d)).items=l;saveDB();render();return true;}},
   "meal.flip":{desc:"Swap two of today's planned meals with each other",params:{a:"meal id",b:"meal id"},confirm:false,snap:"dayplan",
-    run:function(p){var d=today(),x=copy(planFor(p.a,d)),y=copy(planFor(p.b,d));if(!x.length||!y.length)return false;
+    run:function(p){var d=/^\d{4}-\d\d-\d\d$/.test(p.d)&&p.d>=today()?p.d:today(),x=copy(planFor(p.a,d)),y=copy(planFor(p.b,d));if(!x.length||!y.length)return false;
       ownPlanFor(p.a,d,dayRec(d)).items=y;ownPlanFor(p.b,d,dayRec(d)).items=x;saveDB();render();return true;}},
   "food.like":{desc:"Add foods to the ones they like: planned first",params:{ids:"food ids"},confirm:false,snap:"foods",
     run:function(p){var l=(S.prefs.likes||[]).slice();(p.ids||[]).forEach(function(id){if(l.indexOf(id)<0)l.push(id);});S.prefs.likes=l;
