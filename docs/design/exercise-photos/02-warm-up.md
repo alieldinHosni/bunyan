@@ -619,7 +619,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold, breathing slowly, then switch sides.
 
 ### 146. One Knee To Chest
-- File: `One_Knee_To_Chest.webp`
+- File: `One_Knee_To_Chest.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -631,7 +631,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Switch sides. This stretches the buttocks and lower back of the bent leg and the hip flexor of the straight leg.
 
 ### 147. Butterfly Stretch
-- File: `bn_butterfly_stretch.webp`
+- File: `bn_butterfly_stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -643,7 +643,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold. Lean forward a little for more.
 
 ### 148. Calf Stretch Hands Against Wall
-- File: `Calf_Stretch_Hands_Against_Wall.webp`
+- File: `Calf_Stretch_Hands_Against_Wall.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -655,7 +655,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Attempt to keep your heel on the ground. Hold for 10-20 seconds and then switch sides.
 
 ### 149. Standing Soleus And Achilles Stretch
-- File: `Standing_Soleus_And_Achilles_Stretch.webp`
+- File: `Standing_Soleus_And_Achilles_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -666,7 +666,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Bend both knees, keeping your back heel on the floor. Switch sides.
 
 ### 150. Standing Lateral Stretch
-- File: `Standing_Lateral_Stretch.webp`
+- File: `Standing_Lateral_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -679,7 +679,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Keep your weight evenly distributed between both legs (don't lean into your left hip). Switch sides.
 
 ### 151. Kneeling Hip Flexor
-- File: `Kneeling_Hip_Flexor.webp`
+- File: `Kneeling_Hip_Flexor.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -689,7 +689,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Shift your weight forward until you feel a stretch in your hip. Hold for 15 seconds, then repeat for your other side.
 
 ### 152. Middle Back Stretch
-- File: `Middle_Back_Stretch.webp`
+- File: `Middle_Back_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front

@@ -1253,7 +1253,7 @@ function vDay(){
      +(gl?'<span class="glabel'+(gl==="+"?'':' w')+'">'+esc(gl)+'</span> ':'')+esc(nm)+'</span>'
      +'<span class="drow-s">'+(isActivity(e.name)
         ?(e.min||(actInfo(e.name).grp==="Sports"?60:30))+' '+t("min")+(e.km?' · '+e.km+' km':'')+'<i class="ddot"></i>'+esc(t(intensityOf(e.rpe||6)[1]))
-        :'<span class="num">'+esc(doseText(bk&&rir1!=null?Object.assign({},w,{rir:null}):w))+'</span><i class="ddot"></i><span class="num">'+(w.rest||0)+'s</span>')
+        :'<span class="num">'+esc(doseText(bk&&rir1!=null?Object.assign({},w,{rir:null}):w))+'</span><i class="ddot"></i><span class="num">'+(w.rest||0)+'</span>'+(t("s")==="s"?"s":" "+esc(t("s"))))
      +'<i class="ddot"></i>'+esc(tm(muscleOfEntry(e)))+'</span>'
      /* What the plan says about it, and the weeks it belongs to. */
      +(e.note?'<small class="drow-note">'+esc(e.note)+'</small>':'')

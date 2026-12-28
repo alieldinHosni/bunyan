@@ -3,7 +3,7 @@
 Rules: [README.md](README.md). Work from the top down.
 
 ### 153. Alternating Floor Press
-- File: `Alternating_Floor_Press.webp`
+- File: `Alternating_Floor_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternating_Floor_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Alternating_Floor_Press/1.jpg)
@@ -13,7 +13,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Raise the kettlebell and repeat on the opposite side.
 
 ### 154. Cable Chest Press
-- File: `Cable_Chest_Press.webp`
+- File: `Cable_Chest_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Chest_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Chest_Press/1.jpg)
@@ -23,7 +23,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. You can also execute this movement with your back off the pad, at an incline or decline, or alternate hands.
 
 ### 155. Cable Crossover
-- File: `Cable_Crossover.webp`
+- File: `Cable_Crossover.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Crossover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Crossover/1.jpg)

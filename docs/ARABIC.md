@@ -11,7 +11,7 @@ Owner, 28 Dec 2026: "Make sure you use the right Arabic, not just translation fr
 5. **Read the number with its words**: "تتجاوز هدف اليوم بـ453 سعرة". One, two, three to ten and more change the noun; where the number varies, choose a wording that is right for all of them ("المتبقي: 3 أيام" → "بقي من الأيام: 3").
 6. **Idioms are replaced, not carried over.** "On course for", "back on track", "one big day is no disaster" have their own Arabic.
 7. **Punctuation is Arabic**: ، ؛ ؟ and «». No dash where Arabic would use a full stop or و. No bracket round a short measure: "أضف كوبًا · 250 مل".
-8. **One word for one thing**: تمرين (exercise, workout), مجموعة (set), عدّة/عدّات (rep), راحة, إحماء, سعرة/سعرات, بروتين، نشويات، دهون, خطة (meal plan), برنامج (training program), الكوتش, سجّل (log), عدّل (edit), تراجع (undo), الوزن, هدف, سناك (the meal), النادي (gym).
+8. **One word for one thing**: تمرين (exercise, workout), مجموعة (set), عدّة/عدّات (rep), راحة, إحماء, سعرة/سعرات, بروتين، نشويات، دهون, خطة (meal plan), برنامج (training program), الكوتش, التعافي (recovery), الإيقاع (tempo), بدّل (swap), سجّل (log), عدّل (edit), تراجع (undo), الوزن, هدف, سناك (the meal), النادي (gym).
 9. Masculine by default, and wordings that suit everyone where there is one as short ("جاهز للتمرين؟" → "نبدأ التمرين؟").
 10. Never change the meaning, a number, a unit, a warning or a placeholder ({n}, {d}, tags).
 

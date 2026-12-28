@@ -128,7 +128,7 @@ function weekStrip(){
    /* The week day by day (3.62, owner 22 Dec: the redesign): each day's workout, done, to
       come or missed, and its protein, reached or short, so the week shows where it slipped. */
    +'<div class="cweek2-days" aria-hidden="true">'+days.map(function(d){
-      return '<span class="cwd'+(d.now?' cwd-now':'')+(d.future?' cwd-fut':'')+'"><small>'+esc(wdName(isoWeekday(d.iso)))+'</small>'
+      return '<span class="cwd'+(d.now?' cwd-now':'')+(d.future?' cwd-fut':'')+'"><small>'+esc(wdName(isoWeekday(d.iso)).replace(/^ال/,""))+'</small>'
        +(tr?'<i class="cwd-t cwd-'+(d.train||"rest")+'"></i>':'')+(fo?'<i class="cwd-p cwd-'+(d.prot||"none")+'"></i>':'')+'</span>';}).join("")+'</div>'
    +'<div class="cweek2-s">'
    +(fo?'<span>'+glyph("shaker")+fig(pdays+"/"+sofar)+' '+esc(t("protein days"))+'</span>':'')
