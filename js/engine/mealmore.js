@@ -63,6 +63,7 @@ var P=part;
 /* k; cu: its kitchens ("" any); w: how far from everyday it is; s: its parts, the one it is built on first. */
 var FORMS={
   Breakfast:[
+    {k:"eggs_potato",nobread:1,cu:"",w:.6,s:[P(EGG.concat(["tofu_firm","ful"]),50,250),P(["potato","sweet_potato_baked","corn_tortilla","rice_cake"],20,250),P(RAW.slice(0,5),80,150),P(["avocado","olive_oil","gebna_areesh","hummus_dip"],5,100,1),P(["turkey_breast","lupini","tuna_water"],40,150,1)]},
     {k:"eggs_cheese",cu:"egy lev",w:0,s:[P(EGG,50,200),P(SOFT,20,150,1),P(BALADI,30,180),P(RAW,80,150)]},
     {k:"eggs_ful",cu:"egy",w:0,s:[P(L("ful ful_tomato ful_zeit"),100,300),P(EGG,50,200),P(BALADI,30,150),P(RAW,80,150)]},
     {k:"ful",cu:"egy lev",w:.2,s:[P(L("ful ful_tomato ful_zeit besara"),150,350),P(SOFT,30,150),P(BALADI,30,150),P(RAW,80,150)]},
@@ -117,7 +118,14 @@ var YG=YOG.slice(0,4),MK=MILK.slice(0,3),BR=BALADI.slice(0,3),TC=["tomato","cucu
   CH=["chicken_breast_ck","charcoal_chicken","chicken_thigh_ck"],FI=["tilapia_ck","fish_grilled_generic","seabass","grilled_mullet_bouri"];
 var KNOWN={
   Breakfast:[
-    {k:"ful+egg",cu:"egy",w:0,s:[P(["ful","ful_tomato","ful_zeit"],100,300),P(["egg_boiled","omelette","egg_fried"],50,200),P(BR,30,150),P(TC,80,150),P(["gebna_areesh"],50,150,1)]},
+    {k:"besara",cu:"egy",w:.2,s:[P(["besara"],150,350),P(BR,30,150),P(TC,80,150),P(["egg_boiled","gebna_areesh"],50,200,1)]},
+    {k:"egg+basterma",cu:"egy",w:.1,s:[P(["eggs_basterma"],80,220),P(BR,30,150),P(TC,80,150),P(["gebna_areesh","labneh"],30,150,1)]},
+    {k:"fteer",cu:"egy",w:.3,s:[P(["fteer"],50,130),P(["gebna_areesh","gebna_talaga"],50,250),P(["honey"],5,20,1),P(TC.slice(0,2),80,150,1),P(["egg_boiled"],50,150,1)]},
+    {k:"manakish",cu:"lev",w:.15,s:[P(["manakish"],60,180),P(["labneh","halloumi"],30,150),P(TC.slice(0,2),80,150),P(["egg_boiled"],50,150,1)]},
+    {k:"fatteh",cu:"lev",w:.2,s:[P(["fatteh_hummus"],150,350),P(["egg_boiled","greek_yog_0"],50,250,1),P(TC.slice(0,2),80,150)]},
+    {k:"balaleet",cu:"gulf",w:.15,s:[P(["balaleet"],80,250),P(["egg_boiled","omelette"],50,200),P(["laban_rayeb","greek_yog_0"],100,300,1)]},
+    {k:"chebab",cu:"gulf",w:.2,s:[P(["chebab"],50,160),P(["labneh","greek_yog_0"],30,250),P(["honey","dates"],5,30,1),P(["egg_boiled"],50,150,1)]},
+    {k:"ful+egg",cu:"egy",w:0,s:[P(["ful","ful_tomato","ful_zeit"],100,300),P(["egg_boiled","omelette","egg_fried"],50,200),P(BR,30,150),P(TC,80,150),P(["gebna_areesh","cottage_low"],50,200,1)]},
     {k:"egg+cheese",cu:"egy lev",w:0,s:[P(["egg_boiled","omelette","egg_scrambled","egg_fried"],50,200),P(["gebna_areesh","feta","cottage_low","labneh"],20,200),P(BR,30,150),P(TC,80,150)]},
     {k:"ful+tameya",cu:"egy",w:.05,s:[P(["ful","ful_tomato"],100,300),P(["tameya"],40,120),P(BR,30,150),P(TC,80,150),P(["egg_boiled","gebna_areesh","greek_yog_0"],50,250,1)]},
     {k:"shakshuka+bread",cu:"egy lev gulf",w:.05,s:[P(["shakshuka"],200,450),P(BR.concat(["pita"]),30,150),P(["feta","gebna_areesh","labneh","greek_yog_0"],20,200,1)]},
@@ -137,6 +145,23 @@ var KNOWN={
     {k:"tofu+toast",cu:"intl",w:.5,s:[P(["tofu_firm"],80,250),P(TOAST,30,120),P(["tomato","spinach_ck","mushroom"],80,150),P(["avocado"],20,80,1)]}
   ],
   Main:[
+    {k:"hawawshi",cu:"egy",w:.05,s:[P(["hawawshi"],100,280),P(SD.slice(0,1),100,250),P(["salata_zabady","greek_yog_0"],80,250,1)]},
+    {k:"kebda",cu:"egy",w:.1,s:[P(["kebda_eskandarani"],80,250),P(BR,30,180),P(SD.slice(0,1),100,200),P(TAH,10,30,1)]},
+    {k:"bamia",cu:"egy",w:.05,s:[P(["bamia_meat"],200,400),P(["rice_egyptian","rice_with_vermicelli","baladi"],30,300),P(["beef_lean_ck"],50,180,1)]},
+    {k:"moussaka",cu:"egy",w:.15,s:[P(["moussaka_eg"],150,350),P(BR.concat(["rice_egyptian"]),30,250),P(["beef_lean_ck","chicken_breast_ck"],50,200,1)]},
+    {k:"pigeon",cu:"egy",w:.25,s:[P(["stuffed_pigeon"],150,350),P(SD.slice(0,1),100,200),P(["lentil_soup"],150,300,1)]},
+    {k:"duck",cu:"egy",w:.25,s:[P(["duck_ck"],70,200),P(["molokhia_plain","mahshi_mix"],150,300),P(["rice_egyptian"],80,300,1),P(SD.slice(0,1),100,200,1)]},
+    {k:"pane",cu:"egy intl",w:.1,s:[P(["ferakh_pane"],80,220),P(["pasta_ck","potato_baked","rice_egyptian"],80,350),P(SD,100,200)]},
+    {k:"fried_fish",cu:"egy gulf",w:.15,s:[P(["fish_fried"],100,250),P(["rice_egyptian","fish_sayadeya","baladi"],30,300),P(SD.slice(0,1),100,200),P(TAH,10,30,1)]},
+    {k:"tray",cu:"egy",w:.15,s:[P(["batates_ferakh","batates_forn","negresco","macarona_sauce"],200,450),P(SD,100,200),P(["chicken_breast_ck","greek_yog_0"],50,220,1)]},
+    {k:"qolqas",cu:"egy",w:.25,s:[P(["qolqas_stew"],150,300),P(["beef_lean_ck"],70,220),P(["rice_egyptian","baladi"],30,300)]},
+    {k:"musakhan",cu:"lev",w:.05,s:[P(["musakhan"],120,300),P(["salata_zabady","greek_yog_0"],80,250),P(["fattoush","salad"],100,200)]},
+    {k:"mansaf",cu:"lev",w:.1,s:[P(["mansaf"],200,450),P(["salad","tabbouleh"],100,200)]},
+    {k:"freekeh+chicken",cu:"lev",w:.05,s:[P(["freekeh_chicken"],150,350),P(["greek_yog_0","salata_zabady"],80,250,1),P(["salad","fattoush"],100,200)]},
+    {k:"kibbeh",cu:"lev",w:.15,s:[P(["kibbeh"],60,200),P(["fattoush","tabbouleh","salad"],100,200),P(["greek_yog_0","labneh"],80,250,1)]},
+    {k:"shish_barak",cu:"lev",w:.25,s:[P(["shish_barak","kibbeh_labanieh"],200,400),P(["salad","fattoush"],100,200),P(["rice_with_vermicelli"],80,200,1)]},
+    {k:"gulf_rice",cu:"gulf",w:.05,s:[P(["madhbi_chicken","madfoon_lamb","zurbian","quzi","machboos_shrimp","bukhari_rice"],150,400),P(SD,100,200),P(["salata_zabady","laban_rayeb","chicken_breast_ck"],50,250,1)]},
+    {k:"harees",cu:"gulf",w:.15,s:[P(["harees","jareesh","thareed","margoog"],250,450),P(["salad"],100,200),P(["chicken_breast_ck","laban_rayeb"],50,250,1)]},
     {k:"chicken+rice",cu:"egy lev gulf",w:0,s:[P(CH,80,280),P(RC,80,380),P(SD.concat(["mixed_veg","green_beans"]),100,200),P(["olive_oil"],5,15,1)]},
     {k:"molokhia",cu:"egy",w:0,s:[P(["molokhia_plain"],150,300),P(CH.slice(0,2).concat(["rabbit","beef_lean_ck"]),80,250),P(["rice_egyptian","rice_with_vermicelli","baladi"],30,320)]},
     {k:"koshari",cu:"egy",w:0,s:[P(["koshari"],200,450),P(SD.slice(0,1),100,200),P(["chicken_breast_ck","egg_boiled","greek_yog_0","lentils"],50,250,1),P(["salata_zabady","laban_rayeb"],80,250,1)]},
@@ -166,6 +191,9 @@ var KNOWN={
     {k:"tofu+rice",cu:"intl",w:.5,s:[P(["tofu_firm"],100,300),P(["rice_basmati","brown_rice"],80,350),P(["broccoli_ck","mixed_veg"],100,200),P(["sesame","olive_oil"],5,20,1)]}
   ],
   Snack:[
+    {k:"hummus_sham",cu:"egy",w:.15,s:[P(["hummus_sham"],100,300),P(["orange","guava","apple"],80,200),P(["greek_yog_0"],80,250,1)]},
+    {k:"belila",cu:"egy",w:.25,s:[P(["belila"],60,220),P(["milk_skim","milk_semi","greek_yog_0"],100,300)]},
+    {k:"corn",cu:"egy",w:.25,s:[P(["corn_boiled"],80,250),P(["greek_yog_0","egg_boiled","laban_rayeb"],50,300)]},
     {k:"yogurt+fruit",cu:"",w:0,s:[P(YG,100,350),P(BERRY.concat(["mango","apple"]),80,220),P(["honey","almonds","walnuts"],5,30,1)]},
     {k:"apple+peanut",cu:"",w:.05,s:[P(["apple","banana"],80,220),P(["peanut_butter"],10,40),P(MK.concat(YG.slice(0,2)),100,350,1)]},
     {k:"fruit+nuts",cu:"",w:.05,s:[P(["banana","apple","orange","dates"],20,220),P(["almonds","walnuts","peanuts","cashews"],10,30),P(YG.slice(0,2).concat(["milk_skim"]),100,350,1)]},
@@ -204,14 +232,15 @@ function combos(lists){
 /* A serving someone counts by, else grams. */
 function stepFor(f,lo,hi){
   var u=(f.s||[]).filter(function(x){return x[1]>=8&&!/^\d/.test(x[0])&&!/^(cup|bowl|plate|glass|pot|serving|tbsp|tsp)/i.test(x[0]);})[0];
-  if(u&&u[1]<=hi&&u[1]<=130)return u[1];
+  /* A loaf comes in halves. */
+  if(u&&u[1]<=hi&&u[1]<=130)return u[1]>=60&&/loaf|pita|roll|bread|wrap|naan/i.test(u[0])?Math.round(u[1]/2):u[1];
   return hi<=50?5:hi<=130?10:25;}
 /* The amounts. Moves one part at a time to its best amount, until none is better. */
 /* Whatever the part allows: a piece of fruit, not a bite of one; bread, yogurt and nuts no more than someone would sit down to. */
 function boundsOf(f,p){
   var lo=p.lo,hi=p.hi,fresh=f.cat==="Fruits"&&f.kcal<130&&f.id.indexOf("dates")<0;
   if(fresh)lo=Math.min(hi,Math.max(lo,80));
-  if(MOSTBREAD[f.id])hi=Math.min(hi,120);if(YOGURT[f.id])hi=Math.min(hi,350);if(/nut|almond|cashew|pistachio|pecan|seeds/.test(f.id)&&f.kcal>500)hi=Math.min(hi,30);
+  if(MOSTBREAD[f.id])hi=Math.min(hi,120);if(YOGURT[f.id])hi=Math.min(hi,350);if(f.id==="halloumi")hi=Math.min(hi,90);if(/nut|almond|cashew|pistachio|pecan|seeds/.test(f.id)&&f.kcal>500)hi=Math.min(hi,30);
   return [Math.min(lo,hi),hi];}
 function fit(foods,parts,tg){
   var it=foods.map(function(f,i){
@@ -220,10 +249,10 @@ function fit(foods,parts,tg){
     if(p.opt)g.push(0);for(var x=lo;x<=hi;x+=st)g.push(x);
     var mid=(lo+hi)/2;
     return {f:f,g:g,v:g[Math.floor(g.length/2)],mid:mid,k:(+f.kcal||0)/per,p:(+f.p||0)/per,c:(+f.c||0)/per,z:(+f.f||0)/per};}).filter(Boolean);
-  var C=Math.max(20,tg.c),F=Math.max(10,tg.f),PR=Math.max(10,tg.p),sums=function(){var s={k:0,p:0,c:0,z:0};it.forEach(function(x){s.k+=x.k*x.v;s.p+=x.p*x.v;s.c+=x.c*x.v;s.z+=x.z*x.v;});return s;},
+  var cw=tg.c>0?1.1:0,fw=tg.f>0?.9:0,C=Math.max(20,tg.c),F=Math.max(10,tg.f),PR=Math.max(10,tg.p),sums=function(){var s={k:0,p:0,c:0,z:0};it.forEach(function(x){s.k+=x.k*x.v;s.p+=x.p*x.v;s.c+=x.c*x.v;s.z+=x.z*x.v;});return s;},
     err=function(s){var ps=(tg.p-s.p)/PR,po=-ps;
       return 10*Math.max(0,Math.abs(s.k-tg.kcal)/tg.kcal-.015)+5*Math.max(0,ps-.02)+2.5*Math.max(0,po-.08)+(tg.maxP&&s.p>tg.maxP?20*(s.p/tg.maxP-1)+1:0)
-        +1.1*Math.abs(s.c-tg.c)/C+.9*Math.abs(s.z-tg.f)/F+it.reduce(function(a,x){return a+(x.v?.06*Math.abs(x.v-x.mid)/x.mid:.04);},0);};
+        +(cw&&cw*Math.abs(s.c-tg.c)/C)+(fw&&fw*Math.abs(s.z-tg.f)/F)+it.reduce(function(a,x){return a+(x.v?.06*Math.abs(x.v-x.mid)/x.mid:.04);},0);};
   var s=sums(),e=err(s);
   for(var r=0;r<8;r++){
     var moved=false;
@@ -236,12 +265,17 @@ function fit(foods,parts,tg){
 function near(s,tg,wide){
   var w=wide?2:1;if(tg.maxP&&s.p>tg.maxP*1.02)return false;
   return Math.abs(s.k-tg.kcal)<=tg.kcal*.07*w&&tg.p-s.p<=Math.max(4,tg.p*.12)*w&&s.p-tg.p<=Math.max(14,tg.p*.35)*w
-    &&Math.abs(s.c-tg.c)<=Math.max(16,tg.c*.4)*w&&Math.abs(s.z-tg.f)<=Math.max(8,tg.f*.45)*w;}
+    &&(!(tg.c>0)||Math.abs(s.c-tg.c)<=Math.max(16,tg.c*.4)*w)&&(!(tg.f>0)||Math.abs(s.z-tg.f)<=Math.max(8,tg.f*.45)*w);}
+/* Whether any amounts of these could: the least and the most they come to. Most that cannot are told here, at once. */
+function could(foods,parts,tg,wide){
+  var w=wide?2:1,lo={k:0,p:0,c:0,z:0},hi={k:0,p:0,c:0,z:0};
+  foods.forEach(function(f,i){if(!f)return;var b=boundsOf(f,parts[i]),per=f.per||100,a=parts[i].opt?0:b[0]*.5,z=b[1]*1.1;[["k",f.kcal],["p",f.p],["c",f.c],["z",f.f]].forEach(function(q){lo[q[0]]+=(+q[1]||0)*a/per;hi[q[0]]+=(+q[1]||0)*z/per;});});
+  return hi.k>=tg.kcal*(1-.07*w)&&lo.k<=tg.kcal*(1+.07*w)&&hi.p>=tg.p-Math.max(4,tg.p*.12)*w&&!(tg.maxP&&lo.p>tg.maxP*1.02)&&(!(tg.c>0)||lo.c<=tg.c+Math.max(16,tg.c*.4)*w&&hi.c>=tg.c-Math.max(16,tg.c*.4)*w)&&(!(tg.f>0)||lo.z<=tg.f+Math.max(8,tg.f*.45)*w);}
 
 /* kind: Breakfast, Main or Snack. tg: {kcal,p,c,f,maxP}. pref: diet, avoid, powder, style, likes, mine.
    o: now [ids] what is planned there; day {id:1} what else the day has; eaten {id:times}; ok(id): only these. */
 function moreMeals(kind,tg,pref,o){
-  o=o||{};pref=pref||{};
+  o=o||{};pref=pref||{};tg=Object.assign({},tg,{kcal:+tg.kcal||0,p:+tg.p||0,c:+tg.c||0,f:+tg.f||0});if(!(tg.kcal>0))return {next:function(){return [];},done:function(){return true;}};
   var by={},likes={},eaten=o.eaten||{},day=o.day||{},home=stylesOf(pref.style),now=(o.now||[]).slice().sort().join();
   (FOODDB||[]).forEach(function(f){by[f.id]=f;});
   (pref.mine||[]).forEach(function(f){if(f&&f.id&&!unsure(f,pref))by[f.id]=f;});
@@ -249,16 +283,22 @@ function moreMeals(kind,tg,pref,o){
   var can=function(id){var f=by[id];return !!f&&allowed(f,pref)&&(!o.ok||o.ok(id));},memo={},okd=function(id){return memo[id]==null?(memo[id]=can(id)):memo[id];};
   var priceOf=function(id,i){return (likes[id]?-1.6:0)-Math.min(.8,(eaten[id]||0)*.1)+Math.min(1.2,i*.09)+(day[id]?.5:0);};
   /* A food they like that no form holds has one of its own, as the plan gives it. */
-  var forms=(FORMS[kind]||FORMS.Main).slice(),held={};forms.forEach(function(x){x.s.forEach(function(p){p.ids.forEach(function(id){held[id]=1;});});});
+  /* Potato or a rice cake in bread's place only for whoever leaves bread out. */
+  var bread=okd("baladi")||okd("bread_wholegrain"),forms=(FORMS[kind]||FORMS.Main).filter(function(x){return !x.nobread||!bread;}),held={};forms.forEach(function(x){x.s.forEach(function(p){p.ids.forEach(function(id){held[id]=1;});});});
   Object.keys(likes).forEach(function(id){var f=by[id];if(!f||held[id]||!likeable(f)||!okd(id))return;var pl=plateFor(f);
     if(pl.at===kind||kind==="Snack"&&pl.at==="Drink")forms.push({k:"like:"+id,cu:"",w:.2,s:pl.s.map(function(sl){return sl.g!=null?part(sl.ids,sl.g,sl.g):part(sl.ids,Math.max(sl.min,sl.step),sl.max,!sl.min);})});});
+  /* What they like and no known meal holds: its own meals come in with those, each round that food. */
+  var inKnown={},mine=[];(KNOWN[kind]||KNOWN.Main).forEach(function(x){x.s.forEach(function(p){p.ids.forEach(function(id){inKnown[id]=1;});});});
+  Object.keys(likes).slice(0,60).forEach(function(id){if(!okd(id))return;
+    forms.forEach(function(fm){var j=fm.s.map(function(p){return p.ids.indexOf(id)>=0;}).indexOf(true);if(j<0)return;
+      mine.push({k:"mine:"+id,cu:fm.cu,w:fm.w+(inKnown[id]?.5:0),s:fm.s.map(function(p,i){return i===j?part([id],p.lo,p.hi):part(p.ids.slice(0,4),p.lo,p.hi,p.opt);})});});});
   function drawn(list){return list.map(function(fm){
     var lists=fm.s.map(function(p,j){var l=p.ids.map(function(id,i){return okd(id)?{f:by[id],c:priceOf(id,i)}:null;}).filter(Boolean).sort(function(a,b){return a.c-b.c;});
       return p.opt?l.concat([{f:null,c:.25}]).sort(function(a,b){return a.c-b.c;}):l;});
     if(lists.some(function(l){return !l.length;}))return null;
     var far=fm.cu&&home.length&&!fm.cu.split(" ").some(function(c){return home.indexOf(c)>=0;})?.9:0;
     return {fm:fm,base:fm.w+far,c:combos(lists),n:0};}).filter(Boolean);}
-  var known=KNOWN[kind]||KNOWN.Main,rare=false,gens=drawn(known),pool=[],told={},shown={},forms_={},wide=false,count=0,dry=false;
+  var known=(KNOWN[kind]||KNOWN.Main).concat(mine),rare=false,gens=drawn(known),pool=[],told={},shown={},forms_={},wide=false,count=0,dry=false;
   /* The signature of a meal: what it is made of, but its salad and its oil. */
   var sigOf=function(ids){var m=ids.filter(function(id){return !SIDE[id];});return (m.length?m:ids).slice().sort().join();};
   function pull(){
@@ -267,16 +307,16 @@ function moreMeals(kind,tg,pref,o){
     if(!g||b===Infinity){if(rare)return false;rare=true;gens=drawn(forms);return !pool.length;}g.n++;
     var fs=g.c.next(),ids=fs.filter(Boolean).map(function(f){return f.id;});
     if(ids.some(function(id,i){return ids.indexOf(id)!==i;})||SAME.some(function(re){return ids.filter(function(id){return re.test(id);}).length>1;}))return true;
-    var r=fit(fs,g.fm.s,tg);if(!near(r.s,tg,wide))return true;
+    if(!could(fs,g.fm.s,tg,wide))return true;var r=fit(fs,g.fm.s,tg);if(!near(r.s,tg,wide))return true;
     ids=r.it.map(function(x){return x.f.id;});if(ids.length<2)return true;
     var sig=sigOf(ids);if(told[sig]||ids.slice().sort().join()===now)return true;told[sig]=1;
     var lk=ids.filter(function(id){return likes[id];}).length;
     /* What they like leads, then how near it is, then how usual. */
-    pool.push({rare:rare,r:r,ids:ids,k:g.fm.k,liked:lk,v:r.e*1.1-Math.min(3,lk)*.9+g.base+ids.reduce(function(a,id){return a-Math.min(.5,(eaten[id]||0)*.06)+(day[id]?.25:0)+(OILS.test(id)?.15:0);},0)
+    pool.push({rare:rare,r:r,ids:ids,k:g.fm.k,liked:lk,v:r.e*(rare?1.1:.6)-Math.min(3,lk)*.9+g.base*1.6+(rare||!home.length||g.fm.cu?0:.45)+ids.reduce(function(a,id){return a-Math.min(.5,(eaten[id]||0)*.06)+(day[id]?.25:0)+(OILS.test(id)?.15:0);},0)
       +fs.reduce(function(a,f,j){return a+(f&&!likes[f.id]?Math.min(.6,g.fm.s[j].ids.indexOf(f.id)*.04):0);},0)});
     return true;}
   /* A hundred or so to choose from; where few fit, on until there is one, or until there are no more. */
-  function fill(){if(dry)return;var t=0;while(pool.length<140&&(t<700||pool.length<6&&t<20000)){if(!pull()){dry=rare&&!gens.some(function(x){return x.c.peek()<Infinity;});break;}t++;}}
+  function fill(){if(dry)return;var t=0,t0=Date.now();while(pool.length<140&&(t<700||pool.length<6&&(!pool.length||Date.now()-t0<60))){if(!pull()){dry=rare&&!gens.some(function(x){return x.c.peek()<Infinity;});break;}t++;}}
   function next(n){
     var out=[];n=n||6;if(!rare||!pool.length||pool.some(function(x){return x.rare;}))fill();
     /* Nothing near: the nearest there are. */

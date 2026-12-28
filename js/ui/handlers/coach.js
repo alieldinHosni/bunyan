@@ -397,6 +397,7 @@ function coachFix(id){
    plan gets: every food and amount can be changed before it is used. */
 function openMealPlan(prefs){
   loadFoods(function(){
+    if(!FOODDB||!FOODDB.length){toast(t("The food list did not open. Check the connection and try again."));return;}
     V.assess=false;V.pcheck=false;resetNav();V.tab="food";
     /* Food, the plan, the review: back from each is the one before. */
     V.fplan=V.meal=V.pitem=V.smeal=V.pslot=null;V.pimport=false;pushNav();V.fplan="plan";pushNav();

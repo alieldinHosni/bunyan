@@ -2,6 +2,7 @@
    Food: the day, its meals and water, adding food every way (search, scan, typing a
    meal, by hand), the meal plan and a plan brought in, saved meals and your own foods,
    and the targets. */
+import {loadChat} from "../chatload.js";
 import {foodCam} from "../newex.js";
 import {day} from "../../data/splits.js";
 import {addItems, macroKcal, macroTargets} from "../../engine/formulas.js";
@@ -227,7 +228,10 @@ function register(){
   key("pinst",function(D){var o=V.pitem,d=whenOf(o),it=o&&planFor(o.id,d)[o.i];if(!it)return;var g=pswaps(o.base||it,o.id,d),x=g.yours.concat(g.close,g.more).filter(function(y){return swapKey(y)===D.pinst;})[0];if(!x)return;
     dayPlanDo(function(l,i){l.splice.apply(l,[i,1].concat(x.items));},t("{b} instead of {a}.").replace("{b}",x.items.map(foodName).join(" + ")).replace("{a}",foodName(it)));return;});
   key("mealideas",function(D){var id=D.mealideas,d=V.pslot===id?planKey():curDate();
-    import("../answers/ans-meal.js").then(function(m){if((onPlan(d)?V.pslot:V.meal)!==id||V.sheet)return;var g=m.mealsFor(id,d);openSheet("mealideas",{meal:id,d:d,g:g,l:g?g.next(6):[]});}).catch(function(){});return;});
+    /* With the food list in: opened first thing, there was none, and nothing to swap with (4.88, owner). */
+    /* The chat first: its parts lean on each other, and one of them fetched on its own set them up in the wrong
+       order, which left the swap and the chat itself broken until the app was closed. */
+    loadChat().then(function(){return import("../answers/ans-meal.js");}).then(function(m){loadFoods(function(){if((onPlan(d)?V.pslot:V.meal)!==id||V.sheet)return;if(!FOODDB||!FOODDB.length){toast(t("The food list did not open. Check the connection and try again."));return;}var g=m.mealsFor(id,d);openSheet("mealideas",{meal:id,d:d,g:g,l:g?g.next(6):[]});});}).catch(function(){});return;});
   /* The next six under them, for as long as there are any. */
   key("mealmore",function(){var q=V.sd||{};if(!q.g)return;q.l=(q.l||[]).concat(q.g.next(6));render();return;});
   key("mealpick",function(D){var q=V.sd||{},x=(q.l||[])[+D.mealpick];if(!x)return;
@@ -599,7 +603,7 @@ function register(){
     loadFoods(function(){V.pparse=withNotes(parsePlan(txt));toReview();});
     return;});
   key("puse",function(){
-    var pp=V.pparse;if(!pp||!pp.length)return;
+    var pp=V.pparse;if(!pp||!pp.length||!pp.some(function(m){return m.items.length||(m.todo||[]).length;}))return;
     var before=JSON.parse(JSON.stringify(mealSlots()));
     var goalsBefore=JSON.parse(JSON.stringify(S.goals||{})),tg=V.ptargets;
     var wk=V.pgen&&V.pweek,wasW=S.prefs.mweek;

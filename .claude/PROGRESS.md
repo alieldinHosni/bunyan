@@ -1,10 +1,21 @@
-# BUNYAN 4.88 — as many meals as there are — 28 December 2026
+# BUNYAN 4.89 — as many meals as there are — 28 December 2026
 
 Owner, of "Breakfast, another way": "I really love this feature … I can click generate more and the coach generates other combinations (meals) that fit my needs and macros for this meal … starting with the preference first, giving all the possibilities"; and "it needs to be the famous and known combinations first, then later the relatively uncommon ones".
-- **`engine/mealmore.js`**, in place of ten plates with three tries each: KNOWN, the meals everyone knows (56 of them: ful and eggs, koshari, molokhia with chicken, oats with milk), then FORMS, everything else of the library that is eaten together. Each form's foods are priced (liked, eaten often, of their kitchen, the usual before the rare) and its combinations come out of a heap cheapest first, so none is listed in advance and none is missed. Amounts are solved part by part to the meal's calories, protein, carbs and fat; one that cannot come near is not shown. Each six are the ones least like what was just seen.
-- For the owner's breakfast (576 kcal, 47 g) there are 809 meals, a 700 kcal lunch 1,874, a vegan breakfast 371; a page of six takes under 20 ms on a computer.
+- **`engine/mealmore.js`**, in place of ten plates with three tries each: KNOWN, the meals everyone knows (some 85: ful and eggs, koshari, molokhia with chicken, oats with milk), then FORMS, everything else of the library that is eaten together. Each form's foods are priced (liked, eaten often, of their kitchen, the usual before the rare) and its combinations come out of a heap cheapest first, so none is listed in advance and none is missed. Amounts are solved part by part to the meal's calories, protein, carbs and fat; one that cannot come near is not shown. Each six are the ones least like what was just seen.
+- For the owner's breakfast (576 kcal, 47 g) there are 1,147 meals, a 700 kcal lunch 1,960, a vegan breakfast 400; a page of six takes under 20 ms on a computer.
 - Six at a time under **More meals**, to the last one, which says so. The title is Swap breakfast; the sentence under it is gone; foods by their short names; cards as on the plan. The chat's own ideas come from the same place.
+- A second model tried to break it: famous Egyptian meals came late or not at all (their kitchen's known meals now lead, and a loaf comes in halves, which let ful in), a liked food no known meal holds was dozens of pages down, no answer without gluten, eggs and dairy or with no carbs and fat set, and the dishes with hidden meat of 4.88.
 - `engine/test/mealmore.test.js`: every meal of six people, thousands: near its numbers, nothing left out, none twice, known before the rest.
+
+# BUNYAN 4.88 — Swap meal has its meals from the first tap — 28 December 2026
+
+Owner: "something happened, now I can't see any meals to swap with". Tapped before anything had asked for the food list, Swap meal looked in an empty one, and `mealplan.js` kept that empty lookup until the app was closed.
+- Swap meal waits for the list (`handlers/food.js`), and the lookup is made again once the list is in.
+- For the same reason a new plan came out empty, 0 kcal. An empty plan can no longer be used in place of theirs, and where the list cannot be opened at all, that is said.
+- **The chat broke with it**: `answers/ans-meal.js` fetched before the chat had loaded set the chat's modules up in the wrong order, and the swap and the chat were dead until the app was closed. It comes after the chat now (loadChat).
+- **Dishes that did not say what is in them** (`mealplan.js` ALSO, the whole list gone through again): adana, singari, batates ferakh, moghrabieh, quesadilla and others passed for vegan, for no fish or no meat; soba, eggah, negresco and regag for no gluten; greek salad and goat cheese while pregnant.
+- A meal round foods it has to have is `mealwith.js`, fetched with the chat: the start is within its budget again.
+- "Swap meal, first thing" in the browser: a phone opened on a saved plan.
 
 # BUNYAN 4.87 — different meals on different days — 28 December 2026
 

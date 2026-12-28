@@ -277,7 +277,7 @@ function mealIdeasSheet(){
    +l.map(function(x,i){var s=sumNutrition(x.items),ph=x.items.map(function(it){return foodPhoto(foodOfItem(it));}).filter(Boolean).slice(0,5);
      return '<button class="fs-mic" data-k="mi:'+i+'" data-mealpick="'+i+'"><span class="fs-mip" aria-hidden="true">'+ph.map(function(p){return '<img src="'+p+'" alt="" decoding="async">';}).join("")+'</span><b>'+esc(x.items.map(plainName).join(S.prefs.lang==="ar"?"، ":", "))+'</b>'
       +'<small>'+nums(fmtN(Math.round(s.kcal))+" "+t("kcal"))+' · '+nums(Math.round(s.p)+" "+t("g protein"))+(x.liked?' · <i>'+fi("star")+'<span class="num">'+x.liked+'</span></i>':'')+'</small></button>';}).join("")+'</div>'
-   +(more?'<button class="fs-new" data-mealmore="1">'+fi("plus")+'<span>'+esc(t("More meals"))+'</span></button>':l.length>6?'<p class="fs-none">'+esc(t("That is every meal that fits."))+'</p>':'')
+   +(more?'<button class="fs-new" data-mealmore="1">'+fi("plus")+'<span>'+esc(t("More meals"))+'</span></button>':l.length?'<p class="fs-none">'+esc(t("That is every meal that fits."))+'</p>':'')
    +(featOn("coach")?'<button class="tlink fs-alt" data-coachopen="1">'+esc(t("Ask the coach for a food you feel like"))+'</button>':'');}
 /* ---- one planned food (4.78; owner, 27 Dec: "a page where I can either amend the quantity ... what if
    I am not feeling like eating Omelette now ... an alternative within the same nutrition facts") ----
@@ -628,7 +628,8 @@ function planReview(pp){
      +m.todo.map(function(raw,j){return '<div class="pmrow miss"><span class="pmrow-t"><b>'+esc(raw)+'</b><span>'+esc(t("Not matched yet"))+'</span></span>'
        +'<button class="btn sm g" data-pifind="'+i+'|'+j+'">'+esc(t("Find"))+'</button>'
        +'<button class="pmeal-x" data-pidrop="'+i+'|'+j+'" aria-label="'+esc(t("Remove")+" "+raw)+'">'+XSVG+'</button></div>';}).join("")+'</section>';});
-  return h+'<div class="prcta">'+goBtn('data-puse="1"',esc(t("Use this plan")),"check")+'</div>';}
+  /* A plan with no food in it is not one to use: it would take the place of theirs. */
+  return h+(all.length||nTodo?'<div class="prcta">'+goBtn('data-puse="1"',esc(t("Use this plan")),"check")+'</div>':'');}
 /* One food of the plan under review, in a sheet: its numbers; change the amount or take
    it out; and foods that could take its place — the same calories, closest in protein,
    carbs and fat, within the diet and the foods left out (engine/mealplan.js

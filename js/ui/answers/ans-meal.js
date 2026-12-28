@@ -9,7 +9,8 @@
    mealAsk(text) → {k, meal, foods, groups} or null: read only from words that ask for it, so a question
    about a food ("how much protein in fish?") goes where it did. */
 import {fold} from "../../coach/intent.js";
-import {allowed, eatenAs, FAMILY, likeable, mealOptions, slotKind} from "../../engine/mealplan.js";
+import {allowed, eatenAs, FAMILY, likeable, slotKind} from "../../engine/mealplan.js";
+import {mealOptions} from "../../engine/mealwith.js";
 import {moreMeals} from "../../engine/mealmore.js";
 import {eatenToday, who} from "../../engine/formulas.js";
 import {isPreg, kidneys} from "../../data/goals.js";
@@ -218,7 +219,11 @@ function askFor(id,not,d0){
   var pr=prefOf();if(not)pr=Object.assign({},pr,{avoid:pr.avoid.concat(tokens(not)),likes:pr.likes});
   return {kind:slotKind(id,all),tg:tg,pr:pr,now:planFor(id,d).map(function(x){return x.fid;}),day:day,eaten:S.freq||{}};}
 /* Meal after meal for one slot, for as long as there are (engine/mealmore.js): {next(n), done()}. */
-function mealsFor(id,d,not,ok){var a=askFor(id,not,d);return a?moreMeals(a.kind,a.tg,a.pr,{now:a.now,day:a.day,eaten:a.eaten,ok:ok}):null;}
+function mealsFor(id,d,not,ok){
+  var a=askFor(id,not,d);if(!a)return null;
+  var g=moreMeals(a.kind,a.tg,a.pr,{now:a.now,day:a.day,eaten:a.eaten,ok:ok});if(ok||!g.done())return g;
+  /* None that way: the plainest there are, as the plan is made. */
+  var l=mealOptions(a.kind,a.tg,a.pr,{now:a.now,day:a.day,n:6});return {next:function(n){return l.splice(0,n||6);},done:function(){return !l.length;}};}
 /* Whole meals for one slot of today. must: foods they have to hold. */
 function ideasFor(id,must,n,not,d0){
   if(!(must||[]).length){var g=mealsFor(id,d0,not);return g?g.next(n||3):[];}
