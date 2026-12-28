@@ -23,6 +23,7 @@ var UNIT = "(?:kcal|cal|kg|lb|ml|km|cm|min|sec|reps?|g|L|l|m|s|h|%)";
 var FIG = "(?:[+\\-−±~↑↓≈]\\s?){0,2}\\d+(?:[.,]\\d+)*(?:\\s?" + UNIT + "(?![A-Za-z]))?";
 var JOIN = "\\s?[/×x–\\-:]\\s?";
 var RUN = new RegExp(FIG + "(?:" + JOIN + FIG + ")*", "g");
+var VOID = /^(br|img|input|hr|meta|link|source|path|circle|rect|line|use|wbr)$/i;
 var SKIP = /^<(\/?)(svg|option|textarea|script|style)\b/i;
 
 function wrapText(txt){
@@ -66,15 +67,23 @@ function countForms(html){
 
 function isolateNums(html){
   html = countForms(String(html));
-  var out = "", depth = 0, parts = String(html).split(/(<[^>]*>)/);
+  var out = "", depth = 0, open = [], parts = String(html).split(/(<[^>]*>)/);
   for (var i = 0; i < parts.length; i++){
     var p = parts[i];
     if (i % 2){
       var m = SKIP.exec(p);
       if (m && !/\/>$/.test(p)) depth += m[1] ? -1 : 1;
       if (depth < 0) depth = 0;
+      var tag = /^<(\/?)(\w+)/.exec(p);
+      if (tag && !VOID.test(tag[2]) && !/\/>$/.test(p)){if (tag[1]) open.pop(); else open.push(tag[2].toLowerCase());}
       out += p;
-    } else out += depth ? p : wrapText(p);
+    } else if (depth) out += p;
+    else {
+      /* A button lays its parts out in a row, with a gap: a figure set apart in it was pushed away from its
+         words, "( 250 مل)" (owner, 28 Dec). The sentence stays one part. */
+      var w = wrapText(p);
+      out += w !== p && /^(button|label)$/.test(open[open.length - 1]) && /[\u0621-\u064a]/.test(p) ? '<bdi dir="rtl">' + w + "</bdi>" : w;
+    }
   }
   return out;
 }

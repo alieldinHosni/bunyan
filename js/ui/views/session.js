@@ -566,7 +566,7 @@ function vFocus(a,e,o){
    Logged as what they are: how long, how far where that means anything, how hard.
    Calories come from the activity's MET and the latest weigh-in. */
 /* "8 × 30s / 90s" */
-function ivText(iv){return iv&&iv.n?iv.n+' \u00d7 '+iv.on+'s'+(iv.off?' / '+iv.off+'s':''):"";}
+function ivText(iv){var u=t("s")==="s"?"s":" "+t("s");return iv&&iv.n?iv.n+' \u00d7 '+iv.on+u+(iv.off?' / '+iv.off+u:''):"";}
 /* Everything about a bout but its minutes, in a sheet from either view (actSheet). onPage:
    the distance and the effort are on the page under it (actMain), so they are not asked twice. */
 function actFields(e,mins,onPage){

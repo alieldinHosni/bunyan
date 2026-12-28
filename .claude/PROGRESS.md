@@ -1,3 +1,15 @@
+# BUNYAN 5.01 — Arabic that is written, not translated — 28 December 2026
+
+Owner: "Make sure you use the right Arabic, not just translation from English, also a rule to save, Arabic style could be a little tweaked from English, because the language font, structure and shape has different characteristics."
+- **The rule** is in `CLAUDE.md`, the guide in `docs/ARABIC.md`: how it is said, one word for each thing, how it is laid out.
+- **All 7,825 Arabic texts read** by four editors against the guide; about 2,900 rewritten (app, form cues, the coach's knowledge answers), each held to the same figures, tags and placeholders by program, a sample read by hand. One word each now: الإحماء, التعافي, الإيقاع, في الخطة, بدّل.
+- **The coach still understands its own buttons**: every phrase a button sends was asked in the old Arabic and the new; four that it took otherwise kept their old words.
+- **Letters are not spaced** in Arabic anywhere (150 rules of the English design had spaced or tightened them). **A figure in a button** stays with its words (`bidi.js`): "( 250 مل)" was pushed apart in every button with a number in it.
+- **Its own look on every page** (owner, the same day: "every language has its own style and characteristics"): the small print is a tenth larger in Arabic (`--ar`, 263 rules), headings that wrap have more room between their lines and break evenly, a word and its figure stay on one line.
+- Weekday names in the coach's week lose their "ال" and no longer touch; minutes are "دقيقة", not "د"; seconds of rest are "ث", not "s". The cards under Food's day are taller and larger in Arabic.
+- Ten more exercise photos (149 of 939).
+- Still to do: the exercises' long instructions (exnames, exwhole), which were not part of this reading. Read by models, not by a person yet.
+
 # BUNYAN 5.00 — figures to rely on, and a coach that evens out the day — 28 December 2026
 
 Owner: "Please make sure all the calories and macros in the app is accurate cause this might affect reaching the goal", and "If I exceeded the expected macros and calories in a meal should the coach notice this and suggest change in the remaining meals for the day?"

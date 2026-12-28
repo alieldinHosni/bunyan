@@ -32,6 +32,10 @@ for which directories this session may edit.
 
 - Every user-facing string goes through `t()` with an Arabic entry. No exceptions, not even
   temporary ones.
+- **Arabic is written, not translated** (owner, 28 Dec): what an Arab coach would say, in simple standard Arabic,
+  judged without the English beside it. Its look is its own too: the font, structure and shape of the language may ask
+  for a different size, height or layout than the English. Follow `docs/ARABIC.md` for every new or changed string and
+  screen.
 - Verify in RTL, not just LTR.
 - Numbers go in `.num` / `.metric` / `.stat` so bidi does not mangle them.
 

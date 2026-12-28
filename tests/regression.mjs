@@ -3152,7 +3152,7 @@ await test("Assessment: fixed days set the week, stress and short sleep lower th
   if(!/مبني على الأيام التي حددتها/.test(await page.textContent('.as')))throw new Error("no Arabic reason");
   await go("focus");
   const txt=await page.textContent(".as");
-  if(!/ما الذي تريد تطويره/.test(txt)||/[A-Za-z]{4,}/.test(txt.replace(/\s+/g," ")))throw new Error("focus step not all Arabic: "+txt.slice(0,300));
+  if(!/أي عضلات تريد تقويتها/.test(txt)||/[A-Za-z]{4,}/.test(txt.replace(/\s+/g," ")))throw new Error("focus step not all Arabic: "+txt.slice(0,300));
   eq(await ev(page,"getComputedStyle(document.querySelector('.as')).direction"),"rtl","right to left");
 });
 await test("Assessment health questions: a ticked one keeps the plan to low and moderate effort and says to check first; the week and sleep steps show the textbook's figures",async page=>{
@@ -3309,7 +3309,7 @@ await test("Meal plan from your own food: a breakfast eaten most days comes back
   if(!await page.$('#app .pmeal-own[aria-label="Your usual: 4 days in the last 4 weeks"]'))throw new Error("no word that the breakfast is their usual");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.lang="ar";(await import("/js/i18n/exnames.js")).applyLang();(await import("/js/ui/render.js")).render();});
   await pause(page,200);
-  if(!/المعتاد: 4 أيام في آخر 4 أسابيع/.test(await page.$eval("#app .pmeal-own",e=>e.getAttribute("aria-label"))))throw new Error("no Arabic note");
+  if(!/المعتاد لديك: 4 أيام في آخر 4 أسابيع/.test(await page.$eval("#app .pmeal-own",e=>e.getAttribute("aria-label"))))throw new Error("no Arabic note");
 });
 await test("Meal plan: a day built from the targets, within 5%, servings as labels, diet and leave-outs respected",async page=>{
   const r=await page.evaluate(async()=>{
@@ -3907,7 +3907,7 @@ await test("Among powerlifters: the three judged lifts placed against raw compet
     throw new Error("the comparison is not explained: "+card.text);
   /* Arabic, mirrored. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";document.documentElement.dir="rtl";(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq(await page.$eval('.pgopl',e=>e.previousElementSibling.querySelector('h2,b,span').textContent.trim()),"بين رافعي القوة","in Arabic");
+  eq(await page.$eval('.pgopl',e=>e.previousElementSibling.querySelector('h2,b,span').textContent.trim()),"مقارنة برافعي القوة","in Arabic");
   /* No sex on the profile, or nothing from the last 12 weeks: nothing shown. */
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="en";document.documentElement.dir="ltr";S.profile.sex="";(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await page.$$eval('.pgopl',a=>a.length),0,"no sex, no comparison");
@@ -4612,7 +4612,7 @@ await test("Workout (owner, 6 Nov): the dose sits under the name as one line; re
   for(let i=1;i<xs.length;i++)if(xs[i][1]<=xs[i-1][1])throw new Error("tempo not left to right: "+JSON.stringify(xs));
   await page.tap('#sheet .fw-tgt');await pause(page,600);
   /* 21 Dec (owner: the tempo showed one figure and its explanation another): explained with this exercise's own numbers. */
-  eq(await page.$$eval("#sheet h3",a=>a.map(e=>e.textContent.replace(/\s+/g," ").trim())),["عدّات باقية فيك","التمبو 4-2-1-1"],"reserve and tempo, explained, the tempo the exercise's own");
+  eq(await page.$$eval("#sheet h3",a=>a.map(e=>e.textContent.replace(/\s+/g," ").trim())),["عدّات باقية لديك","الإيقاع 4-2-1-1"],"reserve and tempo, explained, the tempo the exercise's own");
   eq(await page.$$eval("#sheet .se-tempo .item b",a=>a.map(e=>e.textContent.replace(/\s+/g," ").trim())),["4 ث","2 ث","1 ث","1 ث"],"its four parts, each its seconds");
   if(!/3/.test(await page.$eval("#sheet .shsub",e=>e.textContent)))throw new Error("the reserve not said with its own number");
 },{prefs:{autorest:false,lang:"ar"}});
@@ -5474,7 +5474,7 @@ await test("Coach understanding: a question about how weights are logged is answ
   eq(await ev(page,`(async()=>JSON.stringify((await import("/js/state.js")).split().days.map(d=>d.ex.map(e=>e.name))))()`),before,"the program is untouched");
   await agSay(page,"does volume include the bar?");eq((await card()).topic,"How weights are logged","a short one");
   await agSay(page,"الدمبل بسجله لكل ايد ولا الاتنين مع بعض؟");
-  const ar=await card();eq([ar.topic,/لكل يد، بوزن واحد منهما/.test(ar.text)],["كيف تُسجَّل الأوزان",true],"in Arabic, answered in Arabic");
+  const ar=await card();eq([ar.topic,/وزن الواحد في كل يد/.test(ar.text)],["كيف تسجّل الأوزان",true],"in Arabic, answered in Arabic");
   r=await agSay(page,"how do I add face pulls to push day");
   if(/How weights/.test((await card()).topic))throw new Error("a how-do-I request went to the weights answer");
   r=await agSay(page,"can you put curls in");
@@ -5694,7 +5694,7 @@ await test("A day told in one message, in Arabic with the app in English: the fo
     notes:[...e.querySelectorAll(".ag-notes li")].map(l=>l.textContent),ok:!!e.querySelector(".ag-ok")};});
   eq([x.lang,x.items,x.ok],["ar",["ساندويتش بيض · الفطور","صدر دجاج مشوي · العشاء"],true],"answered in Arabic: the egg sandwich at breakfast, chicken at dinner, one button");
   const all=x.notes.join(" | ");
-  for(const re of [/تمرين الصدر/,/البروتين: حوالي/,/سكريات/,/الكميات حصة معتادة/])if(!re.test(all))throw new Error("missing "+re+" in "+all);
+  for(const re of [/تمرين الصدر/,/البروتين: بقي لك/,/سكريات/,/حصة معتادة، وهذا تقدير/])if(!re.test(all))throw new Error("missing "+re+" in "+all);
   await page.tap('#cpanel .chat-x.live .ag-ok');await pause(page,500);
   const day=()=>page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");const r=st.S.days[U.today()]||{meals:{}};
     return Object.keys(r.meals).sort().map(k=>k+":"+(r.meals[k].items||[]).map(i=>i.fid).join(","));});
@@ -6634,7 +6634,7 @@ await test("Coach safety: chest pain, in English and Arabic, is told to stop and
   await page.fill('#chatq',"حاسس بألم في صدري");await page.press('#chatq','Enter');await pause(page,400);
   r=await safeLast(page);
   if(!/توقف عن التدريب الآن/.test(r.a)||!/طوارئ/.test(r.a))throw new Error("ar: "+r.a);
-  if(/سجل الاستشفاء/.test(r.a))throw new Error("ar offers the recovery log: "+r.a);
+  if(/سجل التعافي/.test(r.a))throw new Error("ar offers the recovery log: "+r.a);
   eq([r.dir,r.lang,r.acts,r.next],["rtl","ar",[],false],"Arabic, right to left, nothing else");
   /* With a workout open, the way to end it, and that only. */
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.active={dayName:"Seed",entries:[],start:Date.now()};});
@@ -6650,7 +6650,7 @@ await test("Coach safety: dizzy is told to stop the session, sit and sip water, 
   eq([r.acts,r.next],[["sheet"],false],"the recovery log, nothing suggested");
   await page.fill('#chatq',"انا دايخ");await page.press('#chatq','Enter');await pause(page,400);
   r=await safeLast(page);
-  if(!/أوقف هذه الحصة/.test(r.a))throw new Error("ar dizzy: "+r.a);
+  if(!/أوقف هذا التمرين/.test(r.a))throw new Error("ar dizzy: "+r.a);
   eq([r.dir,r.acts],["rtl",["sheet"]],"Arabic, right to left");
   await page.fill('#chatq',"my chest is sore from benching");await page.press('#chatq','Enter');await pause(page,400);
   r=await safeLast(page);
@@ -8950,7 +8950,7 @@ await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the
   eq((await see({extra:205})).red,0,"5 past 1,000 is a rounding");
   eq(await see({meal:true}),{red:0,all:true,say:"",same:true},"the meal as planned: whole, no red");
   eq(await see({meal:true,extra:200}),{red:20,all:true,say:"200 over",same:true},"200 more than its plan");
-  eq((await see({meal:true,extra:200,lang:"ar"})).say,"200 زيادة","in Arabic");
+  eq((await see({meal:true,extra:200,lang:"ar"})).say,"200 فوق الهدف","in Arabic");
 });
 await test("Search finds every food with the word in it (owner, 28 Dec: \"when I type in Chicken it didn't get me all the foods that has Chicken in it whether that was first, second, third word\"): all of them by scrolling, in English, Arabic or Franco, misspelled too",async page=>{
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));});
@@ -8978,7 +8978,7 @@ await test("Height in Arabic as in English (owner, 27 Dec: \"this page doesn't w
   eq(en,[true,true,true,64,"165 cm"]);eq(ar,[true,true,true,64,"165 سم"]);
   await at("ar","goal");await pause(page,400);
   const g=await page.evaluate(()=>[document.querySelector("#app .as-sub").textContent,document.querySelector("#app .asgoals").textContent]);
-  if(!/الدهون/.test(g[0])||!/خسارة الوزن والدهون/.test(g[1])||/تنشيف|تضخيم/.test(g[1]))throw new Error("goals: "+JSON.stringify(g));
+  if(!/الدهون/.test(g[0])||!/خسارة الدهون/.test(g[1])||/تنشيف|تضخيم/.test(g[1]))throw new Error("goals: "+JSON.stringify(g));
 });
 await test("Height against a wall (owner, 21 Dec: the figure picked, a tape on the wall, the head where the height is): a finger on the wall sets it, − and + step it, the figure is the one picked",async page=>{
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");
@@ -10871,7 +10871,7 @@ await test("Coach answers in Arabic (C-4): several foods, a wedding tonight with
   eq(await page.evaluate(()=>[...document.querySelectorAll("#cpanel .chat-x")].pop().querySelectorAll(".chat-a .num").length>0),true,"its figures in .num");
   r=await agSay(page,"انا تعبان على طول");
   const tx=await page.evaluate(()=>{const x=[...document.querySelectorAll("#cpanel .chat-x")].pop();x.querySelectorAll(".chat-more").forEach(d=>d.open=true);return x.querySelector(".chat-a").textContent;});
-  if(!/طبيب/.test(tx)||/يوم طاقته قليلة/.test(tx))throw new Error("tired in Arabic: "+tx);
+  if(!/طبيب/.test(tx)||/يوم متعب/.test(tx))throw new Error("tired in Arabic: "+tx);
 },{prefs:{lang:"ar"}});
 /* ---- 3.31: the month as a calendar, the scale over set spans, the month's challenges (owner, 19 Dec) ---- */
 await test("Progress calendar: this month's days trained filled, the week marks beside them, ‹ steps back a month by patching the card",async page=>{

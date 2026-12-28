@@ -1240,7 +1240,7 @@ function vDay(){
     rir1=rirs.length&&rirs[0]!=null&&rirs.every(function(x){return x===rirs[0];})?rirs[0]:null;
   if(bk&&d.ex.length){var tmpD=phD&&phD.tempo?(String(phD.tempo).match(/[\dX]-[\dX]-[\dX]-[\dX]/)||[""])[0]:"";
     h+='<p class="dweek">'+esc(t("Block {b} · Week {w} of {n}").replace("{b}",bk.block).replace("{w}",bk.week).replace("{n}",bk.of))
-     +(phD?' · '+esc(t(phD.name)):'')+(rir1!=null?' · '+esc(t("{n} in reserve")).replace("{n}",'<span class="num">'+rir1+'</span>'):'')+(tmpD?' · '+esc(t("tempo {t}")).replace("{t}",'<span class="num" dir="ltr">'+tmpD+'</span>'):'')+'</p>';}
+     +(phD?' · '+esc(t(phD.name)):'')+(rir1!=null?' · <span class="nb">'+esc(t("{n} in reserve")).replace("{n}",'<span class="num">'+rir1+'</span>')+'</span>':'')+(tmpD?' · <span class="nb">'+esc(t("tempo {t}")).replace("{t}",'<span class="num" dir="ltr">'+tmpD+'</span>')+'</span>':'')+'</p>';}
   h+='<div class="drows'+(roX?' ro ed':'')+'">';
   d.ex.forEach(function(e,i){
     var gl=groupLabel(d.ex,i),nm=exName(e.name),w=bd[i]&&bd[i].name===e.name?bd[i]:e;
@@ -1253,7 +1253,7 @@ function vDay(){
      +(gl?'<span class="glabel'+(gl==="+"?'':' w')+'">'+esc(gl)+'</span> ':'')+esc(nm)+'</span>'
      +'<span class="drow-s">'+(isActivity(e.name)
         ?(e.min||(actInfo(e.name).grp==="Sports"?60:30))+' '+t("min")+(e.km?' · '+e.km+' km':'')+'<i class="ddot"></i>'+esc(t(intensityOf(e.rpe||6)[1]))
-        :'<span class="num">'+esc(doseText(bk&&rir1!=null?Object.assign({},w,{rir:null}):w))+'</span><i class="ddot"></i><span class="num">'+(w.rest||0)+'s</span>')
+        :'<span class="num">'+esc(doseText(bk&&rir1!=null?Object.assign({},w,{rir:null}):w))+'</span><i class="ddot"></i><span class="num">'+(w.rest||0)+'</span>'+(t("s")==="s"?"s":" "+esc(t("s"))))
      +'<i class="ddot"></i>'+esc(tm(muscleOfEntry(e)))+'</span>'
      /* What the plan says about it, and the weeks it belongs to. */
      +(e.note?'<small class="drow-note">'+esc(e.note)+'</small>':'')
