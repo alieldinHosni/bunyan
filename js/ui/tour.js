@@ -58,8 +58,8 @@ var GUIDES={
     {sel:".fs-planb",v:3,h:"Meal plan",p:"What you plan to eat in a day, your daily goal and the foods you saved."}]},
   /* Food's plan page (views/food.js vFoodPlan). */
   fplan:{name:"Meal plan",steps:[
-    {sel:".fs-pl .drows",v:8,h:"Your meals",p:"Tap a meal to choose its foods. One button logs the whole day."},
-    {sel:".fs-dots",fixed:true,v:9,h:"Change the plan",p:"Your daily goal, a new plan from it, copying a plan in, sharing yours, and the foods you saved."}]},
+    {sel:".fs-pl .drows",v:8,h:"Your meals",p:"What you eat on a normal day. Tap a meal to change its foods, for every day."},
+    {sel:".fs-dots",fixed:true,v:9,h:"More",p:"Sharing your plan, copying one in, and the foods you saved."}]},
   coach:{name:"Coach",steps:[
     {sel:".cask",v:4,h:"Ask your coach",p:"Tap a question and the coach answers it from your own log, plan and targets. To ask anything else, use the chat button beside the tabs."},
     {use:"train",sel:".cweek2",v:3,h:"This week",p:"Workouts done out of those planned, and the weeks you have kept."},
