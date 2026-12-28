@@ -862,6 +862,19 @@ await test("picker: search finds by muscle, and no row ever sits above the field
 /* ---- coaching --------------------------------------------------------------------- */
 const F=(page,fn)=>page.evaluate(async src=>{const F=await import("/js/engine/formulas.js");const {S}=await import("/js/state.js");
   const mk=(d,name,sets)=>({id:"x"+d+name,date:d,dayId:"x",entries:[{name,sets}]});return eval(src);},fn);
+await test("Exercises are found by the names people use (owner, 28 Dec: \"a lot of other famous exercises are missing\"): plural, joined or in Arabic gym words, the one they mean first; on the page and when adding",async page=>{
+  await page.evaluate(async()=>{await new Promise(r=>import("/js/data/exercises.js").then(X=>X.loadExDB(r)));const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="library";V.exm="All";V.exe="All";V.exkind="All";V.exd=null;V.exw="all";V.exq="";(await import("/js/ui/render.js")).render();});
+  await page.waitForSelector("#exq");await page.evaluate(async()=>(await import("/js/data/exercises.js")).setAlso((await import("/js/data/exalso.js")).ALSO));
+  const top=()=>page.evaluate(()=>{const e=document.querySelector("#app [data-k=exgrid] [data-exdetail],#app [data-k=exrows] [data-exdetail]");return e&&e.dataset.exdetail;});
+  for(const [q,n] of [["diamond pushups","Push-Ups - Close Triceps Position"],["donkey kicks","Glute Kickback"],["bench press","Barbell Bench Press - Medium Grip"],["منشار","One-Arm Dumbbell Row"]]){
+    await page.fill("#exq",q);await pause(page,500);eq(await top(),n,q);}
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.exq="yates row";(await import("/js/ui/actions.js")).openSheet("exercise",{});});await pause(page,600);
+  if(!/Reverse Grip Bent/.test(await page.textContent("#sheet")))throw new Error("not found when adding: "+(await page.textContent("#sheet")).slice(0,200));
+  /* And the coach knows them: how it is done, what it works. */
+  const said=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),D=await import("/js/i18n/dict.js"),c=await (await import("/js/ui/chatload.js")).loadChat();await new Promise(r=>X.loadInstructions(r));await D.loadArabic();
+    return ["how do I do diamond push ups","show me donkey kicks","what muscles does the yates row work","ازاي العب منشار","التمرين شاكوش بيشغل ايه"].map(q=>{const m=c.ask(q),d=document.createElement("div");d.innerHTML=c.bubble(m,true);const b=d.querySelector("[data-exdetail]");return [m.id,b&&b.dataset.exdetail,/Works: |يعمل على: /.test(d.textContent)];});});
+  eq(said,[["technique","Push-Ups - Close Triceps Position",true],["technique","Glute Kickback",true],["technique","Reverse Grip Bent-Over Rows",true],["technique","One-Arm Dumbbell Row",true],["technique","Hammer Curls",true]],"the coach, asked by those names");
+});
 await test("missing the range twice holds the weight; a third miss suggests about 10% lighter",async page=>{
   const r=await F(page,`(S.sessions=[mk("2099-01-05","Barbell Squat",[{w:100,r:6},{w:100,r:5}]),mk("2099-01-02","Barbell Squat",[{w:100,r:7}])],
     F.recommend({name:"Barbell Squat",planned:{sets:3,lo:8,hi:10}}).w)`);
@@ -1613,7 +1626,7 @@ await test("Lifts you won't do, searched (3.87, owner 22 Dec: maybe another exer
   await open("en",["Hammer Curls"]);await pause(page,400);
   eq(await page.$$eval("#app .asnl-c .aschip.on",a=>a.map(e=>e.textContent)),["Hammer Curls"],"one left out before, not among the eight, is shown");
   await page.evaluate(()=>{window.__q=document.querySelector("#as_nq");});await page.fill("#as_nq","lunges");await pause(page,250);
-  const f=await page.evaluate(()=>[document.querySelectorAll(".asnl-r .asrow").length>5,[...document.querySelectorAll(".asnl-r .asrow")].every(e=>/lunge/i.test(e.dataset.asm)),document.querySelector(".asnl-c").hidden,window.__q===document.querySelector("#as_nq")]);
+  const f=await page.evaluate(async()=>{const X=await import("/js/data/exercises.js");return [document.querySelectorAll(".asnl-r .asrow").length>5,[...document.querySelectorAll(".asnl-r .asrow")].every(e=>/lunge/i.test(e.dataset.asm+(X.alsoNames()[e.dataset.asm]||""))),document.querySelector(".asnl-c").hidden,window.__q===document.querySelector("#as_nq")];});
   eq(f,[true,true,true,true],"typed: lunges only, the field never redrawn");
   await page.tap("[data-asnlall]");await pause(page,250);
   eq(await page.evaluate(()=>[...document.querySelectorAll(".asnl-r .asrow")].every(e=>e.classList.contains("on"))),true,"all of them at once");
@@ -8951,6 +8964,11 @@ await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the
   eq(await see({meal:true}),{red:0,all:true,say:"",same:true},"the meal as planned: whole, no red");
   eq(await see({meal:true,extra:200}),{red:20,all:true,say:"200 over",same:true},"200 more than its plan");
   eq((await see({meal:true,extra:200,lang:"ar"})).say,"200 فوق الهدف","in Arabic");
+  /* His lunch: three planned foods not eaten, something else eaten instead. The number is what was eaten, not all that is listed (1,804). */
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,M=await import("/js/engine/meals.js"),V=(await import("/js/ui/view.js")).V,id=M.mealSlots()[1].id,mk=(fid,n,k)=>({fid,n,label:"100 g",grams:100,kcal:k,p:20,c:0,f:8,src:"plan"});
+    S.prefs.lang="en";document.documentElement.dir="ltr";S.goals.kcal=1970;M.ownSlot(id).plan=[mk("chicken_breast_ck","Chicken Breast",330),mk("rice_egyptian","Rice",236),mk("mixed_veg","Mixed Vegetables",98)];
+    st.dayRec().meals[id]={items:[Object.assign(mk("charcoal_chicken","Charcoal Grilled Chicken",1140),{src:""})]};V.meal=id;(await import("/js/ui/render.js")).render();});await pause(page,700);
+  eq(await page.evaluate(()=>[document.querySelector("#app .fs-mac .k b").textContent,document.querySelector("#app .fs-mac .past").textContent]),["1,140","476 over"],"what was eaten, and how far past the plan");
 });
 await test("Search finds every food with the word in it (owner, 28 Dec: \"when I type in Chicken it didn't get me all the foods that has Chicken in it whether that was first, second, third word\"): all of them by scrolling, in English, Arabic or Franco, misspelled too",async page=>{
   await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));});
@@ -10745,8 +10763,10 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
 await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pulley, the fixed elbows are as important as the technique): every exercise the programs use has its setup and steps, in both languages; the page shows it first; the library's own setup step is no longer cut",async page=>{
   const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));
     const P=(await import("/js/data/splits.js")).PRESETS(),names=[...new Set(P.flatMap(p=>p.days.flatMap(d=>d.ex.map(e=>e.name))))].filter(n=>!A.isActivity(n)&&E.EXDB[n]);
-    const D=await (await fetch("setup.json")).json(),none=names.filter(n=>!D[n]);
-    const odd=Object.keys(D).filter(n=>!E.EXDB[n]||D[n].u.length<1||D[n].u.length!==D[n].U.length||D[n].h.length!==D[n].H.length||(names.includes(n)&&D[n].h.length<3)||D[n].U.concat(D[n].H).flat().filter((x,i)=>/[\u0600-\u06ff]/.test(x)).length!==D[n].U.length+D[n].H.length);
+    const D=await (await fetch("setup.json")).json(),none=names.filter(n=>!D[n]||!D[n].u);
+    /* One written by us since 28 Dec has its set-up in its first step (tools/exercises-waiting.json): three steps, both languages. */
+    const own=n=>!D[n].u&&!D[n].U&&D[n].h.length===3;
+    const odd=Object.keys(D).filter(n=>!E.EXDB[n]||!own(n)&&(D[n].u.length<1||D[n].u.length!==D[n].U.length)||D[n].h.length!==D[n].H.length||(names.includes(n)&&D[n].h.length<3)||(D[n].U||[]).concat(D[n].H).flat().filter((x,i)=>/[\u0600-\u06ff]/.test(x)).length!==(D[n].U||[]).length+D[n].H.length);
     const inc=E.exSetup("Barbell Incline Bench Press - Medium Grip")[0];S.prefs.lang="ar";const ar=E.exSetup("Triceps Pushdown - Rope Attachment").length;S.prefs.lang="en";
     return [none,odd,inc[0],/30 degrees/.test(inc[1]),ar>=3,/^Secure your legs/.test(E.exSteps("Decline Barbell Bench Press")[0]),(E.exSetup("Triceps Pushdown")||[])[0][0]==="Pulley"&&E.exSteps("Triceps Pushdown").length>0,E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/this will be your starting position/i.test(x))).length];});
   eq(r,[[],[],"Bench",true,true,true,true,0]);
@@ -11128,10 +11148,10 @@ await test("BUNYAN 4.01 library: muscle role, grid/list, back and reset use the 
   await page.fill('#app #exq',"Pullups");await pause(page,350);
   eq(await page.$$eval('#app .libtrow',a=>a.map(e=>e.dataset.exdetail)),[],"primary Biceps excludes Pullups");
   await page.tap('#app [data-exrole="secondary"]');await pause(page,300);
-  eq(await page.$$eval('#app .libtrow',a=>a.map(e=>e.dataset.exdetail)),["Pullups"],"secondary Biceps finds Pullups");
+  eq(await page.$$eval('#app .libtrow',a=>a.map(e=>e.dataset.exdetail)[0]),"Pullups","secondary Biceps finds Pullups, first of the pull-ups");
   eq((await page.$eval('#app .libtrow .trow-s',e=>e.textContent)).includes("Back · Secondary: Biceps"),true,"the card explains why");
   await page.tap('#app [data-exgrid]');await pause(page,300);
-  eq(await page.$$eval('#app .excard-m',a=>a.map(e=>e.dataset.exdetail)),["Pullups"],"grid agrees");
+  eq(await page.$$eval('#app .excard-m',a=>a.map(e=>e.dataset.exdetail)[0]),"Pullups","grid agrees");
   await page.tap('#app .libhead [data-train="favs"]');await pause(page,300);
   await page.evaluate(()=>history.back());await pause(page,500);
   eq(await ev(page,"[V.train,V.exm,V.exrole,V.exq]"),["library","Biceps","secondary","Pullups"],"back restores filter context");

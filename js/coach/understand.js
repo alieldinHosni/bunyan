@@ -247,7 +247,9 @@ var BEST=/(^| )(best|max|maximum|pr|prs|1rm|one rep max|record|heaviest|stronges
 var LASTW=/(how much did i|what did i (lift|do|get)|شلت كام|رفعت كام|عملت كام|شلت|رفعت)/;
 var TREND=/(how (was|is|has|did)|progress|progressed|progressing|going|moving|improved|went up|went down|dropped|gone down|got worse|got better|stalled|عامل ازاي|كان عامل|اتطور|اتطورت|بيتطور|ماشي ازاي|نزل|نزلت|طلع|طلعت|وقف|اتحسن)/;
 var DOWN=/(went down|dropped|gone down|got worse|weaker|decreased|(^| )(نزل|نزلت|قل|قلت|ضعف|ضعفت|بقي اضعف)( |$))/;
-var HOWDO=/(how (do|should|can|would) i (do|perform|make|execute)|how to (do|perform)|how is .* done|proper form|correct form|good form|form (for|on|tips)|technique (for|on)|teach me|show me how|ازاي اعمل|ازاي العب|ازاي بيتعمل|ازاي اعمله|طريقه|طريقة|شرح|الفورم|فورم)/;
+var HOWDO=/(how (do|should|can|would) i (do|perform|make|execute)|how to (do|perform)|how is .* done|proper form|correct form|good form|form (for|on|tips)|technique (for|on)|teach me|show me how|ازاي اعمل|ازاي العب|ازاي بيتعمل|ازاي اعمله|طريقه|طريقة|شرح|الفورم|فورم)/,
+  /* What it trains, or simply shown: the same answer, with the muscles named (28 Dec). */
+  WHATWORKS=/((what|which) muscles?|what does .* (work|target|train|hit)$|^show me |بيشغل (ايه|اي|انهي)|بيشتغل (ايه|على ايه)|ورني |وريني |يستهدف|(ما|ايه|اي) (هي )?العضلات)/;
 var WHY=/(^| )(why|explain why|how come|ليه|ليش|ايه السبب|اشمعني)(?= |$)/;
 var WHYCHANGE=/(go up|went up|goes up|go down|went down|gone up|jumped|طلع|طلعت|نزل|نزلت|increas|raise|raised|higher|heavier|lower|lowered|reduc|decreas|chang|lighter|زودت|زودتلي|زود|رفعت|رفعتلي|نزلت|نزلتلي|قللت|قللتلي|غيرت|غيرتلي|خففت)/;
 var EATQ=/(what did i eat|what have i eaten|what i ate|what i have eaten|what did i have|اكلت ايه|كلت ايه|اكلت كام|كلت كام|اكلي|اكلت اي)/;
@@ -369,7 +371,7 @@ function readings(f,E,ctx,neg,asked){
   /* ---- knowledge ---- */
   /* The same muscle on days in a row: how often to train it (the frequency rule). */
   if(/(two days in a row|days in a row|back to back|consecutive days|every day|2 days in a row|يومين ورا بعض|ورا بعض|يومين متتاليين|كل يوم)/.test(f)&&/(train|work|hit|do|امرن|اتمرن|العب|اشتغل)/.test(f)&&(E.muscle.length||ex)&&q)add("kfreq","knowledge","",9);
-  if(HOWDO.test(f)&&(ex||ctx&&ctx.current))add("technique","knowledge","",9);
+  if(HOWDO.test(f)&&(ex||ctx&&ctx.current)||ex&&WHATWORKS.test(f))add("technique","knowledge","",9);
   if(WHY.test(" "+f+" ")&&WHYCHANGE.test(f)&&/(weight|load|kg|calorie|kcal|reps|sets|الوزن|وزن|السعرات|العدات|الحمل|زودتلي|نزلتلي)/.test(f))add("why","knowledge","",10);
   /* An exercise named and nothing else: what is wanted is not said. */
   if(ex&&!out.length&&f.split(" ").length<=3&&!q&&!neg&&!MOREW.test(f))
@@ -386,6 +388,8 @@ function entitiesOf(f,ctx,order){
   exPhrases(f).forEach(function(p,i){var r=resolveEx(p.k,ctx,order),said=p.said;
     if(i===0&&full&&full.said.indexOf(p.said)>=0){r={name:full.name,from:"library"};said=full.said;}
     E.exercise.push({name:r.name,said:said,key:p.k,from:r.from});});
+  /* A name with no word of ours in it: "donkey kicks", "منشار" (js/data/exalso.js). */
+  if(!E.exercise.length&&full&&full.also)E.exercise.push({name:full.name,said:full.said,key:full.said,from:"library"});
   if(!E.exercise.length&&ctx&&typeof ctx.named==="function"){(ctx.named(f)||[]).forEach(function(n){E.exercise.push({name:n.name||n,said:n.said||"",key:"",from:"library"});});}
   MUSCLES.forEach(function(m){if(m[1].test(" "+f+" "))E.muscle.push(m[0]);});
   /* "Leg press" is an exercise, not legs; "chest press" the same. */

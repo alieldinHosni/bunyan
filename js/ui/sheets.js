@@ -32,7 +32,8 @@ import {stageFor, zonesFor} from "../engine/zones.js";
 import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, isActivity, outdoorOf} from "../data/activities.js";
 import {barKg, bwShare, incrementFor, bestE1RM, eatenToday, lastWeight, macroKcal, prevPerf, prFor, sessionVolume, targetKcal, tdee, volume} from "../engine/formulas.js";
 import {sumNutrition, foodName} from "../engine/nutrition.js";
-import {fuzzyRank, tokenMatch} from "../engine/text.js";
+import {fuzzyRank} from "../engine/text.js";
+import {found, nameFit} from "../engine/exmatch.js";
 import {actSheet, groupLabel, groupRun, ivText, mmss, notesSheet, platePlan, rowsFor, sessionClock, setSheet, canBusy} from "./views/session.js";
 import {listOn} from "./worklist.js";
 import {ensureSessionIds, sessionById, dayOf, dayRec, S, split} from "../state.js";
@@ -340,7 +341,7 @@ function vSheet(){
       if(V.sd&&(V.sd.replace||V.sd.swaplive)&&l[0]===target)return false;
       if(V.exm!=="All"&&l[1]!==V.exm)return false;
       if(V.exe&&V.exe!=="All"&&l[2]!==V.exe)return false;
-      if(q&&!tokenMatch(q,exHay(l)))return false;
+      if(q&&!found(q,exHay(l)))return false;
       if(!V.showAll&&!pickable(l[0]))return false;
       return true;});
     /* Zero hits only, exactly as in the food search: a near miss is offered under
@@ -376,6 +377,8 @@ function vSheet(){
       var rk=function(n){return (isFav(n)?8:0)+(did[n]?4:0)+(inP[n]?3:0)+(fam[n]?2:0);};
       list.sort(function(a,b){return rk(b[0])-rk(a[0]);});}
     else list.sort(function(a,b){return (isFav(b[0])?1:0)-(isFav(a[0])?1:0);});
+    /* Asked for by name, the name comes first, as on the library page. */
+    if(q){var fit={};list.forEach(function(l){fit[l[0]]=nameFit(q,l[0],exName(l[0]));});list.sort(function(a,b){return fit[b[0]]-fit[a[0]];});}
     /* What the plan keeps away from comes last in what is offered, never hidden (3.88). */
     if(!q&&LIMS.length)list=list.filter(function(l){return !avoids(l[0],LIMS);}).concat(list.filter(function(l){return avoids(l[0],LIMS);}));
     if(same.length)list=list.filter(function(l){return same.indexOf(l)<0;});

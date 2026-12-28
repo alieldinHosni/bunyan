@@ -105,8 +105,10 @@ function served(plan){
 /* A meal's four numbers in one row (owner, 28 Dec, of a line of words here: "looks like ai form not like an actual
    app, no actual design shown"; and "too much font and words in a very small space"): what the foods listed under it
    come to, over a bar each that fills as they are eaten; the plan's own meal has no bars. */
-/* goal: the plan's calories, so what goes past them is said in red under the number (4.96). */
+/* goal: the plan's calories, so what goes past them is said in red under the number (4.96). Past them, the numbers are
+   what was eaten, not everything listed (owner, 28 Dec: 1,804 with "476 over" on 1,140 eaten of 664). */
 function mealMacros(v,of,goal){
+  if(of&&goal&&pastOf(v.kcal/goal))of=v;
   var n=function(x){return {p:Math.round(x.p),c:Math.round(x.c),f:Math.round(x.f)};},w=mw();w.k=esc(t("kcal"));
   return macros(Object.assign({k:fmtN(v.kcal)},n(v)),of?Object.assign({k:fmtN(of.kcal),kq:of.kcal?v.kcal/of.kcal*100:0,past:goal&&pastOf(v.kcal/goal)?t("{n} over").replace("{n}",'<span class="num">'+fmtN(Math.round(v.kcal-goal))+'</span>'):""},n(of)):null,w);}
 /* What a meal being built comes to: its calories, then its macros. */

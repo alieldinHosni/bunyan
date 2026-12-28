@@ -34,7 +34,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Hold for a second at the starting position and repeat the movement for the prescribed amount of repetitions.
 
 ### 156. Cable Iron Cross
-- File: `Cable_Iron_Cross.webp`
+- File: `Cable_Iron_Cross.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Iron_Cross/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Cable_Iron_Cross/1.jpg)
@@ -45,7 +45,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Continue the movement for the prescribed number of repetitions.
 
 ### 157. Chest Push (multiple response)
-- File: `Chest_Push_multiple_response.webp`
+- File: `Chest_Push_multiple_response.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_multiple_response/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_multiple_response/1.jpg)
@@ -55,7 +55,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Immediately return to an upright position. Repeat for the desired number of repetitions.
 
 ### 158. Chest Push (single response)
-- File: `Chest_Push_single_response.webp`
+- File: `Chest_Push_single_response.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_single_response/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_single_response/1.jpg)
@@ -64,7 +64,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Follow through by falling forward, catching yourself with your hands.
 
 ### 159. Chest Push from 3 point stance
-- File: `Chest_Push_from_3_point_stance.webp`
+- File: `Chest_Push_from_3_point_stance.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_from_3_point_stance/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_from_3_point_stance/1.jpg)
@@ -73,7 +73,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. As you execute the second step, explosively release the ball forward as hard as possible.
 
 ### 160. Chest Push with Run Release
-- File: `Chest_Push_with_Run_Release.webp`
+- File: `Chest_Push_with_Run_Release.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_with_Run_Release/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Chest_Push_with_Run_Release/1.jpg)
@@ -94,7 +94,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. When you are done, place the bar back in the rack.
 
 ### 162. Decline Dumbbell Bench Press
-- File: `Decline_Dumbbell_Bench_Press.webp`
+- File: `Decline_Dumbbell_Bench_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Bench_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Bench_Press/1.jpg)
@@ -106,7 +106,7 @@ Rules: [README.md](README.md). Work from the top down.
   6. Repeat the movement for the prescribed amount of repetitions of your training program.
 
 ### 163. Decline Dumbbell Flyes
-- File: `Decline_Dumbbell_Flyes.webp`
+- File: `Decline_Dumbbell_Flyes.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Flyes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Dumbbell_Flyes/1.jpg)
@@ -117,7 +117,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Hold for a second at the contracted position and repeat the movement for the prescribed amount of repetitions.
 
 ### 164. Decline Push-Up
-- File: `Decline_Push-Up.webp`
+- File: `Decline_Push-Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Push-Up/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Push-Up/1.jpg)
@@ -127,7 +127,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed.
 
 ### 165. Decline Smith Press
-- File: `Decline_Smith_Press.webp`
+- File: `Decline_Smith_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Smith_Press/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Decline_Smith_Press/1.jpg)
@@ -138,7 +138,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. When the set is complete, lock the bar back in the rack.
 
 ### 166. Dumbbell Bench Press with Neutral Grip
-- File: `Dumbbell_Bench_Press_with_Neutral_Grip.webp`
+- File: `Dumbbell_Bench_Press_with_Neutral_Grip.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Bench_Press_with_Neutral_Grip/1.jpg)
@@ -148,7 +148,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Pause, then extend the elbow and return to the starting position.
 
 ### 167. Dumbbell Flyes
-- File: `Dumbbell_Flyes.webp`
+- File: `Dumbbell_Flyes.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Flyes/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Dumbbell_Flyes/1.jpg)
@@ -159,7 +159,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Hold for a second at the contracted position and repeat the movement for the prescribed amount of repetitions.
 
 ### 168. Front Raise And Pullover
-- File: `Front_Raise_And_Pullover.webp`
+- File: `Front_Raise_And_Pullover.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Raise_And_Pullover/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Front_Raise_And_Pullover/1.jpg)

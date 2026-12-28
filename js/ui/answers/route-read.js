@@ -6,8 +6,9 @@ import {exName, exSpoken} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, fold} from "../../coach/intent.js";
 import {addDays as addDaysW} from "../../engine/schedule.js";
-import {LIB, muscleOf} from "../../data/exercises.js";
+import {alsoNames, LIB, muscleOf, setAlso} from "../../data/exercises.js";
 import {matchExercise} from "../../engine/exmatch.js";
+import {ALSO} from "../../data/exalso.js";
 import {changeOf, gloss, retell, understand} from "../../coach/understand.js";
 import {faqById} from "../../engine/faq.js";
 import {lookup, ownTerms} from "../../engine/kbsearch.js";
@@ -34,6 +35,7 @@ import {MUSCLEOF, ask, follow} from "./route-ask.js";
 /* The longest library name that the words contain, written out: the English name (three
    words or more), or the name as the app shows it in Arabic (exName, two or more). With
    the words it was written as, so a correction replaces all of them. */
+setAlso(ALSO);
 var FULL={};
 function fullName(f){
   var L=uiLang()+":"+LIB.length,list=FULL[L];
@@ -42,8 +44,12 @@ function fullName(f){
       if(en.split(" ").length>=3)list.push([n,en]);
       if(sh!==en&&sh.split(" ").length>=2)list.push([n,sh]);
       var gy=fold(exSpoken(n));if(gy&&gy!==sh&&gy.split(" ").length>=2)list.push([n,gy]);});
+    /* The names people use (js/data/exalso.js): two words or more, one or many, and the two single words every gym says. */
+    var also=alsoNames();Object.keys(also).forEach(function(n){if(!isActivity(n))also[n].split(";").forEach(function(a){var k=fold(a);
+      if(k.indexOf(" ")<0&&!/^(منشار|شاكوش)$/.test(a))return;
+      [k,k.replace(/-/g," "),k.replace(/\b(push|pull|sit|chin|v)[- ]up\b/,"$1up"),k.replace(/\b(push|pull|sit|chin|v) up\b/,"$1-up")].forEach(function(x){if(/^step[- ]?up$/.test(x))return;list.push([n,x,1]);if(/[a-z]$/.test(x)&&!/s$/.test(x))list.push([n,x+"s",1]);});});});
     list.sort(function(a,b){return b[1].length-a[1].length;});}
-  var s=" "+f+" ";for(var i=0;i<list.length;i++)if(s.indexOf(" "+list[i][1]+" ")>=0)return {name:list[i][0],said:list[i][1]};
+  var s=" "+f+" ";for(var i=0;i<list.length;i++)if(s.indexOf(" "+list[i][1]+" ")>=0)return {name:list[i][0],said:list[i][1],also:!!list[i][2]};
   return null;}
 function readCtx(prevMsg){
   var prog=[],log=[],put=function(a,n){if(n&&a.indexOf(n)<0&&!isActivity(n))a.push(n);};

@@ -227,13 +227,15 @@ function startsEasy(p){return easyStart(p);}
 /* What the plan works around: the sore spots they named, what a condition rules out, and
    the lifts they left out. */
 function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");if(carries(p))l.push("own");if(R&&R.wait)l.push("wait");if(num((p||{}).age)>=60&&(String(((p||{}).steady||{}).fall)==="1"||String(((p||{}).steady||{}).chair)==="0"))l.push("fell");if(((p&&p.conds)||[]).indexOf("osteoporosis")>=0)l.push("bones");return l;}
-function avoids(name,limits){
-  return (limits||[]).some(function(k){return AVOID[k]&&AVOID[k].test(name);});}
+/* What an exercise says of itself comes before what its name says (28 Dec): "no" the limits that keep it
+   away ("bar" 1: no weights, but a bar, a rack or a plate a home may not have), "ok" those a word in its name would wrongly set (a towel scrunch is no crunch). tools/exercises-waiting.json. */
+function avoids(name,limits){var r=exRec(name)||{};
+  return (limits||[]).some(function(k){return r.no&&r.no.indexOf(k)>=0||AVOID[k]&&AVOID[k].test(name)&&!(r.ok&&r.ok.indexOf(k)>=0);});}
 /* "Bodyweight" in the library, yet hung from or pulled on a bar (4.62, owner 27 Dec: "I have no
    equipment"). Asked once (S.profile.bar "yes" | "no", engine/plancheck.js); not asked yet is not
    a no. Where they train with machines or a barbell there is one. */
 var BARRED=/^(Chin-Up|Pullups|V-Bar Pullup|Wide-Grip Rear Pull-Up|Scapular Pull-Up|Dead Hang|Hanging (Knee Raise|Leg Raise|Pike)|Gorilla Chin\/Crunch|Wind Sprints|Inverted Row|Body Tricep Press|Dips - Triceps Version)$/;
-function needsBar(name){return BARRED.test(name);}
+function needsBar(name){return BARRED.test(name)||!!(exRec(name)||{}).bar;}
 function barless(gear){return !S.kit&&!!(gear&&gear.length)&&gear.indexOf("Machine")<0&&gear.indexOf("Barbell")<0;}
 function usable(name,gear){
   var v=exRec(name);if(!v)return true;
