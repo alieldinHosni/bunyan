@@ -9517,12 +9517,15 @@ await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);
   eq(await page.evaluate(()=>[...document.querySelectorAll("#app .fs-home~*")].map(e=>getComputedStyle(e).opacity).join()),"0","there is something under the first screen, and it is hidden");
   const go=sel=>page.evaluate(async sel=>{
-    const eff=e=>{let o=1;for(let x=e;x&&x!==document.documentElement;x=x.parentElement)o*=+getComputedStyle(x).opacity;return o;},clear=c=>/, 0\)$|transparent/.test(c)&&c!=="rgb(0, 0, 0)";
+    const eff=e=>{let o=1;for(let x=e;x&&x!==document.documentElement;x=x.parentElement)o*=+getComputedStyle(x).opacity;return o;},
+      /* An empty card: its ground is seen and nothing in it is. Told by what is in it, not by the clock: on a busy computer a page still going, whole, was taken for one. */
+      ground=c=>{const m=/(?:rgba\(.*,|\/)\s*([\d.]+%?)\s*\)$/.exec(c);return c==="transparent"?0:m?parseFloat(m[1])/(m[1].endsWith("%")?100:1):1;},
+      bare=e=>eff(e)*ground(getComputedStyle(e).backgroundColor)>.08&&![...e.querySelectorAll("*")].some(x=>!x.firstElementChild&&x.getClientRects().length&&eff(x)>.02);
     document.querySelector("#app "+sel).click();let under=0,pale=9,box=0,num=0;const t0=performance.now();
-    while(performance.now()-t0<700){await new Promise(requestAnimationFrame);const t=performance.now()-t0,g=document.querySelector("body>.stillcopy"),head=[...document.querySelectorAll(".fs-top,.dayb,.fs-home>:first-child")];
+    while(performance.now()-t0<700){await new Promise(requestAnimationFrame);const g=document.querySelector("body>.stillcopy"),head=[...document.querySelectorAll(".fs-top,.dayb,.fs-home>:first-child")];
       document.querySelectorAll(".fs-home~*").forEach(e=>{under=Math.max(under,eff(e));});
       if(head.length)pale=Math.min(pale,head.reduce((a,e)=>a+eff(e),0));
-      if(g&&t>330)g.querySelectorAll(".fs-card,.fs-rows,.fs-sum").forEach(e=>{if(eff(e)>.05&&!clear(getComputedStyle(e).backgroundColor))box++;});
+      if(g)g.querySelectorAll(".fs-card,.fs-rows,.fs-sum").forEach(e=>{if(bare(e))box++;});
       const n=document.querySelector("#app:not(.stillcopy) .fs-left b");if(n&&n.textContent!==new Intl.NumberFormat("en").format(+n.dataset.countTo))num++;}
     return [+under.toFixed(2),pale>.7,box,num];},sel);
   for(const [sel,n] of [['[data-meal="Lunch"]',"a meal"],['[data-pitem="Lunch|0"]',"its food"],["[data-back]","back"],["[data-back]","home"],[".fs-planb","the plan"],['[data-pslot="Lunch"]',"its meal"],["[data-back]","back to the plan"],["[data-back]","home from it"]])

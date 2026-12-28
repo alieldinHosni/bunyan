@@ -1,3 +1,8 @@
+# BUNYAN 4.91 — the first 24 of the new Egyptian and Arab dishes — 28 December 2026
+
+- 24 of the 95 dishes of 4.90 have their photos (ChatGPT, #313; each looked at) and are in the app: search, logging, plans, Swap meal and the coach. 71 wait for theirs.
+- The test "Nothing flashes between Food's pages" failed once in CI with nothing wrong in the app: it took a whole page still fading, on a busy computer, for an empty card, as it went by the clock. It looks now for a card whose ground is seen and nothing in it is, at every moment; with 4.87's fault put back it still fails, and it passes with every processor busy.
+
 # BUNYAN 4.90 — 95 more Egyptian and Arab dishes, waiting for their photos — 28 December 2026
 
 Owner: "the more the merrier, especially Egyptian and Arabic foods", and "Yes add the Egyptian and Arabic foods".

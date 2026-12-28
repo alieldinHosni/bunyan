@@ -65,30 +65,6 @@ Sweets
 
 95 dishes that wait for their photo before the app shows them. What each looks like is after its name; how it is made is in `docs/DISH-RECIPES.md`. In this order, eight or so at a time.
 
-- `sharkaseya`: Sharkaseya, Chicken in Walnut Sauce (شركسية بالفراخ): chicken pieces over white rice, thick beige walnut sauce on top, a little red oil
-- `kobeba_tray`: Kobeba in the Oven (صينية كبيبة): flat baked bulgur and meat, scored in diamonds, one piece cut out, pine nuts
-- `aish_merahrah`: Merahrah Bread (عيش مرحرح): very wide, thin, pale yellow maize flatbread, folded
-- `sakalans`: Sakalans (سكلانس إسكندراني): layers of crumbled tahini halawa, white cream, red jam, banana, honey and nuts
-- `ashoura`: Ashoura (عاشوراء): thick creamy white wheat pudding, raisins and almonds on top
-- `talbina`: Talbina (تلبينة): smooth pale beige barley porridge, a thread of honey
-- `mahshi_batates`: Stuffed Potatoes (بطاطس محشية): whole potatoes hollowed and filled with mince, in red sauce
-- `eggs_dates`: Eggs with Dates (بيض بالعجوة): scrambled eggs with soft brown date pieces
-- `fish_potato_tray`: Fish and Potato Tray (صينية سمك بالبطاطس): whole fish baked on potato and tomato slices
-- `roz_ahmar`: Red Rice (رز أحمر): orange-red tomato rice
-- `shorbet_fereek`: Freekeh Soup with Chicken (شوربة فريك بالفراخ): clear light soup with green cracked wheat and shredded chicken
-- `adas_gebba`: Brown Lentils with Tomato (عدس بجبة): whole brown lentils in a little tomato sauce
-- `gebna_tomato`: White Cheese with Tomato (جبنة بيضا بالطماطم): white cheese mashed with chopped tomato and olive oil
-- `khoshaf`: Khoshaf (خشاف): dates, prunes, apricots, figs and raisins in light syrup, in a glass bowl
-- `kunafa_eshta`: Kunafa with Cream (كنافة بالقشطة): golden shredded pastry with a thick white cream layer, one square piece
-- `halawet_semid`: Semolina Halawa (حلاوة سميد): soft golden semolina sweet, shaped with a spoon, almonds
-- `sad_elhanak`: Sad El Hanak (سد الحنك): smooth, shiny, toffee-brown flour sweet on a plate
-- `asal_tahina`: Black Honey with Tahina (عسل أسود بالطحينة): dark molasses swirled into pale tahini, small bowl
-- `kofta_batates`: Kofta and Potato Tray (صينية كفتة بالبطاطس): finger kofta and potato slices in tomato sauce, baked
-- `qamar_eldin`: Qamar El Din Juice (عصير قمر الدين): thick orange apricot drink in a glass
-- `yalanji`: Vine Leaves in Oil, Yalanji (ورق عنب بالزيت): small glossy vine leaf rolls, no meat, a lemon slice
-- `msabbaha`: Msabbaha (مسبحة): whole warm chickpeas in tahini sauce, olive oil and paprika
-- `balila_hummus`: Balila, Warm Chickpeas (بليلة حمص): whole chickpeas with cumin, lemon and olive oil, no tahini
-- `maghmour`: Maghmour (مغمور): chunks of aubergine and chickpeas in tomato
 - `riz_djej`: Riz A Jej, Rice with Chicken (رز على دجاج): brown spiced rice with mince, chicken pieces, fried almonds and pine nuts
 - `samke_harra`: Samke Harra (سمكة حرة): baked white fish under tahini, coriander and walnut sauce
 - `sfouf`: Sfouf (صفوف): flat yellow turmeric cake, one square piece with a pine nut, no icing
