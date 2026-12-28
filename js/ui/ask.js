@@ -15,7 +15,7 @@ var ASK={
 /* Which side of the app a question, or an answer, belongs to; not here: both. One turned off
    (js/engine/feat.js) is not suggested, and asked anyway, the coach says it is off
    (js/ui/answers/route-ask.js). */
-var SIDE={food:"eat rest swap foodinfo water protein calories weekfood logfood foodday foodlog crave".split(" "),
+var SIDE={food:"eat rest swap foodinfo shake water protein calories weekfood logfood foodday foodlog crave".split(" "),
   train:("today tomorrow weights sore missed balance strong plateau twice warmplan loadlog last weektrain letgo lowday tired lighter record technique day volume fit days avoid away "
     +"exadd exremove exswap exsuggest busy live phase zones kreps ksets krest kfreq kvolume ktempo kwarm kdur k1rm").split(" ")};
 function sideOf(id){return SIDE.food.indexOf(id)>=0?"food":SIDE.train.indexOf(id)>=0?"train":null;}

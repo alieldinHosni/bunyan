@@ -3,7 +3,7 @@
 Rules: [README.md](README.md). Work from the top down.
 
 ### 91. Thoracic Rotation
-- File: `bn_thoracic_rotation.webp`
+- File: `bn_thoracic_rotation.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -14,7 +14,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Return slowly. Finish the reps, then switch sides.
 
 ### 92. Knee-to-Wall Ankle Mobilisation
-- File: `bn_knee_to_wall_ankle_mobilisation.webp`
+- File: `bn_knee_to_wall_ankle_mobilisation.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -25,7 +25,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Return and repeat. Move the foot back a little as the ankle loosens.
 
 ### 93. Ankle Circles
-- File: `Ankle_Circles.webp`
+- File: `Ankle_Circles.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side, close on the lower legs but whole body visible
@@ -36,7 +36,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. When you are done with the right foot, then repeat with the left leg.
 
 ### 94. Upper Back Stretch
-- File: `Upper_Back_Stretch.webp`
+- File: `Upper_Back_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -46,7 +46,7 @@ Rules: [README.md](README.md). Work from the top down.
   1. Clasp fingers together with your thumbs pointing down, round your shoulders as you reach your hands forward.
 
 ### 95. Standing Pelvic Tilt
-- File: `Standing_Pelvic_Tilt.webp`
+- File: `Standing_Pelvic_Tilt.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -57,7 +57,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. You may want to move your pelvis forward and backward and back few times before holding the tailbone forward in this stretch.
 
 ### 96. Arm Circles
-- File: `Arm_Circles.webp`
+- File: `Arm_Circles.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -68,7 +68,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Continue the circular motion of the outstretched arms for about ten seconds. Then reverse the movement, going the opposite direction.
 
 ### 97. Shoulder Circles
-- File: `Shoulder_Circles.webp`
+- File: `Shoulder_Circles.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -78,7 +78,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Reverse direction. You can do this exercise alternating shoulders or both at the same time.
 
 ### 98. Elbow Circles
-- File: `Elbow_Circles.webp`
+- File: `Elbow_Circles.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -89,7 +89,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Slowly make a circle with your elbows. Breathe out as you start the circle and breathe in as you complete the circle.
 
 ### 99. Wrist Circles
-- File: `Wrist_Circles.webp`
+- File: `Wrist_Circles.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -100,7 +100,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Repeat for the recommended amount of repetitions.
 
 ### 100. Standing Hip Circles
-- File: `Standing_Hip_Circles.webp`
+- File: `Standing_Hip_Circles.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -112,7 +112,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Perform this movement slowly for a number of repetitions, and repeat on the other side.
 
 ### 101. Cat Stretch
-- File: `Cat_Stretch.webp`
+- File: `Cat_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -124,7 +124,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold for 15 seconds.
 
 ### 102. Shoulder Pass-Through
-- File: `bn_shoulder_pass_through.webp`
+- File: `bn_shoulder_pass_through.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -135,7 +135,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Bring it back the same way. Narrow the grip as the shoulders loosen.
 
 ### 103. Spiderman Lunge
-- File: `bn_spiderman_lunge.webp`
+- File: `bn_spiderman_lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -146,7 +146,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Step back and switch sides.
 
 ### 104. Scapular Push-Up
-- File: `bn_scapular_push_up.webp`
+- File: `bn_scapular_push_up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -157,7 +157,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Then push the floor away, spreading the shoulder blades apart.
 
 ### 105. Scapular Pull-Up
-- File: `Scapular_Pull-Up.webp`
+- File: `Scapular_Pull-Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: behind
@@ -168,7 +168,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Pause at the completion of the movement, and then slowly return to the starting position before performing more repetitions.
 
 ### 106. Band Pull Apart
-- File: `Band_Pull_Apart.webp`
+- File: `Band_Pull_Apart.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -180,7 +180,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Pause as you complete the movement, returning to the starting position under control.
 
 ### 107. Glute Bridge Hold
-- File: `bn_glute_bridge_hold.webp`
+- File: `bn_glute_bridge_hold.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -192,7 +192,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Squeeze the glutes and hold at the top with the ribs down, not arching the lower back.
 
 ### 108. Bird Dog
-- File: `bn_bird_dog.webp`
+- File: `bn_bird_dog.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -203,7 +203,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Pause, return, and switch sides without letting the hips rotate.
 
 ### 109. External Rotation with Band
-- File: `External_Rotation_with_Band.webp`
+- File: `External_Rotation_with_Band.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -216,7 +216,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Continue as far as you are able, pause, and then return to the starting position.
 
 ### 110. Monster Walk
-- File: `Monster_Walk.webp`
+- File: `Monster_Walk.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -227,7 +227,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. After several steps, do just the opposite and walk backward to where you started.
 
 ### 111. Single-Leg Balance
-- File: `bn_single_leg_balance.webp`
+- File: `bn_single_leg_balance.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -239,7 +239,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Make it harder by closing the eyes or standing on a folded towel.
 
 ### 112. Incline Push-Up
-- File: `Incline_Push-Up.webp`
+- File: `Incline_Push-Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -250,7 +250,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Push body up until arms are extended. Repeat.
 
 ### 113. Carioca Quick Step
-- File: `Carioca_Quick_Step.webp`
+- File: `Carioca_Quick_Step.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -261,7 +261,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Fire your arms back up when you pull the right knee, being sure that your knee goes straight up and down. Avoid turning your feet as you move and continue to look forward as you move to the side.
 
 ### 114. Fast Skipping
-- File: `Fast_Skipping.webp`
+- File: `Fast_Skipping.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -272,7 +272,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Perform fast skips by maintaining close contact with the ground and reduce air time, moving as quickly as possible.
 
 ### 115. Linear Acceleration Wall Drill
-- File: `Linear_Acceleration_Wall_Drill.webp`
+- File: `Linear_Acceleration_Wall_Drill.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -284,7 +284,7 @@ Rules: [README.md](README.md). Work from the top down.
   4. Repeat once more with your right leg, and as soon as the right foot strikes the ground hammer them out rapidly, alternating left and right as fast as you can.
 
 ### 116. Dynamic Chest Stretch
-- File: `Dynamic_Chest_Stretch.webp`
+- File: `Dynamic_Chest_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -295,7 +295,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Keeping your arms straight, quickly move your arms back as far as possible and back in again, similar to an exaggerated clapping motion. Repeat 5-10 times, increasing speed as you do so.
 
 ### 117. Dynamic Back Stretch
-- File: `Dynamic_Back_Stretch.webp`
+- File: `Dynamic_Back_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -306,7 +306,7 @@ Rules: [README.md](README.md). Work from the top down.
   2. Keeping your arms straight, swing them straight up in front of you 5-10 times, increasing the range of motion each time until your arms are above your head.
 
 ### 118. Front-to-Back Leg Swings
-- File: `bn_front_to_back_leg_swings.webp`
+- File: `bn_front_to_back_leg_swings.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -317,7 +317,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Keep the trunk tall. Finish the side, then switch.
 
 ### 119. Side-to-Side Leg Swings
-- File: `bn_side_to_side_leg_swings.webp`
+- File: `bn_side_to_side_leg_swings.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -328,7 +328,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Keep the hips facing the wall. Finish the side, then switch.
 
 ### 120. Walking Knee Hug
-- File: `bn_walking_knee_hug.webp`
+- File: `bn_walking_knee_hug.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -339,7 +339,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Release, step through and repeat on the other side.
 
 ### 121. Walking Quad Pull
-- File: `bn_walking_quad_pull.webp`
+- File: `bn_walking_quad_pull.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -350,7 +350,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Release, step through and repeat on the other side.
 
 ### 122. Lateral Lunge
-- File: `bn_lateral_lunge.webp`
+- File: `bn_lateral_lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -372,7 +372,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Return to the starting position and immediately repeat the movement, continuing for 10-20 repetitions.
 
 ### 124. Band Good Morning
-- File: `Band_Good_Morning.webp`
+- File: `Band_Good_Morning.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -383,7 +383,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Ensure that you do not round your back as you go down back to the starting position.
 
 ### 125. Arm Swings
-- File: `bn_arm_swings.webp`
+- File: `bn_arm_swings.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front
@@ -407,7 +407,7 @@ Rules: [README.md](README.md). Work from the top down.
   5. Continue walking until your feet are by hour hands, keeping your legs straight as you do so.
 
 ### 127. High Knees
-- File: `bn_high_knees.webp`
+- File: `bn_high_knees.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -418,7 +418,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Keep the chest up and the pace quick.
 
 ### 128. Pogo Hops
-- File: `bn_pogo_hops.webp`
+- File: `bn_pogo_hops.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -429,7 +429,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Keep the heels just off the floor and the hops small and fast.
 
 ### 129. Doorway Chest Stretch
-- File: `bn_doorway_chest_stretch.webp`
+- File: `bn_doorway_chest_stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter
@@ -441,7 +441,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold, then switch sides.
 
 ### 130. Elbows Back
-- File: `Elbows_Back.webp`
+- File: `Elbows_Back.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side

@@ -6098,15 +6098,17 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   eq([await page.$$eval('#app .aslk-r',a=>a.some(r=>/\|milk$/.test(r.dataset.asm))),(await find("zzzz")).length,await page.$$eval('#app .aslk-none',a=>a.length)],[false,0,1],"dairy left out: no milk; nothing found is said");
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.asd.avoid=[];});await find("");
   /* Every group opens in place, and together they hold every food but supplements and what is only cooked with. */
-  const total=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");
-    const c=[...document.querySelectorAll('#app .aslk-c:not(.aslk-all1)')].map(b=>b.dataset.aslo);V.asd.lo={};c.forEach(x=>V.asd.lo[x]=1);R();const got=new Set([...document.querySelectorAll('#app .aslk-in .aslk-r')].map(r=>r.dataset.asm.split("|")[1]));
-    const miss=N.FOODDB.filter(f=>M.likeable(f)&&!got.has(f.id)).map(f=>f.id);V.asd.lo={};R();return [c.length,miss,got.size>800,document.querySelectorAll('#app .aslk-in').length];});
-  eq(total,[12,[],true,0],"twelve groups hold every food");
+  const groups=powder=>page.evaluate(async powder=>{const V=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");
+    const c=[...document.querySelectorAll('#app .aslk-c:not(.aslk-all1)')].map(b=>b.dataset.aslo),was=V.asd.powder;V.asd.powder=powder;V.asd.lo={};c.forEach(x=>V.asd.lo[x]=1);R();const got=new Set([...document.querySelectorAll('#app .aslk-in .aslk-r')].map(r=>r.dataset.asm.split("|")[1]));
+    const miss=N.FOODDB.filter(f=>M.likeable(f)&&!got.has(f.id)),odd=miss.filter(f=>powder||(f.h||[]).indexOf("powder")<0).map(f=>f.id);V.asd.lo={};V.asd.powder=was;R();return [c.length,odd,got.size>800,document.querySelectorAll('#app .aslk-in').length,miss.length>0];},powder);
+  eq(await groups(true),[12,[],true,0,false],"twelve groups hold every food");
+  /* A shake made with protein powder is not among them for who has not said they use it (4.92). */
+  eq(await groups(false),[12,[],true,0,true],"without powder, every food but its shakes");
   await page.tap('#app [data-aslo="Dairy"]');await pause(page,200);
   eq(await page.$$eval('#app .aslk-in .aslk-r',a=>a.length>30),true,"a group opens where it is");
   /* A pick always has a place in the plan, whatever it is; and once a day, not at every meal. */
-  eq(await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js"),t={kcal:2200,p:160,c:240,f:65},b=(l,n)=>M.buildMealPlan(t,{meals:n,diet:"any",avoid:[],style:"egy",likes:l,powder:false}).map(m=>m.items);
-    const out=[];for(const n of [3,4])N.FOODDB.filter(M.likeable).forEach(f=>{if(!b([f.id],n).some(m=>m.some(i=>i.fid===f.id)))out.push(f.id+n);});
+  eq(await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js"),t={kcal:2200,p:160,c:240,f:65},b=(l,n,powder)=>M.buildMealPlan(t,{meals:n,diet:"any",avoid:[],style:"egy",likes:l,powder:!!powder}).map(m=>m.items);
+    const out=[];for(const n of [3,4])N.FOODDB.filter(M.likeable).forEach(f=>{/* a shake with powder: for who uses it */const pw=(f.h||[]).indexOf("powder")>=0;if(!b([f.id],n,pw).some(m=>m.some(i=>i.fid===f.id)))out.push(f.id+n);});
     return [out,b(["egg_boiled"],4).filter(m=>m.some(i=>i.fid==="egg_boiled")).length,b(["banana"],4).every(m=>new Set(m.map(i=>i.fid)).size===m.length)];}),[[],1,true],"every food liked is served; eggs at one meal; nothing twice in a meal");
   /* More to leave out, each a rule on the food list. */
   const lo=await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");const f=id=>N.FOODDB.filter(x=>x.id===id)[0];
@@ -9578,6 +9580,20 @@ await test("How to make it (owner, 28 Dec: \"make sure the steps are easy and cl
     const bad=D.filter(f=>{const lit=new Set();let n=0;for(let i=0;i<4;i++){box.innerHTML=H.howHtml(f,f.s[0][1],i);const on=[...box.querySelectorAll("li")].map((e,j)=>e.classList.contains("on")?j:-1).filter(j=>j>=0);on.forEach(j=>lit.add(j));if(!on.length||!box.querySelector("p").textContent||/\{/.test(box.textContent))return true;n=box.querySelectorAll("li").length;}return lit.size!==n;}).map(f=>f.id);
     return [D.length>70,D.filter(f=>f.r.some(x=>!H.ING[x[0]]||x[0]!=="pine"&&!pic[H.PIC[x[0]]||x[0]])).map(f=>f.id),bad,said.filter(k=>!AR[k])];});
   eq(all,[true,[],[],[]],"every recipe has its ingredients with their photos, its steps and its Arabic");
+});
+await test("The coach on shakes (4.94): asked for, three that suit the goal and the first one's steps a tap away; had, it is a log; with kidney disease none; trembling is still trembling; Arabic too",async page=>{
+  await eater(page,{lang:"en"});await pause(page,500);
+  const ask=(q,p)=>page.evaluate(async([q,p])=>{const c=await (await import("/js/ui/chatload.js")).loadChat(),{S}=await import("/js/state.js"),N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));Object.assign(S.profile,{goal:"maintain",conds:[]},p||{});S.chat=[];
+    const m=c.ask(q),d=document.createElement("div");d.innerHTML=c.bubble(m,true);return {id:m.id,make:(d.querySelector("[data-makeit]")||{dataset:{}}).dataset.makeit||"",n:d.querySelectorAll("li").length,text:d.textContent.replace(/\s+/g," ")};},[q,p]);
+  for(const q of ["suggest a protein shake","how do i make a protein shake","what shake can i have after training","عايز بروتين شيك","ازاي اعمل بروتين شيك"]){const r=await ask(q);eq([r.id,/^pshake_/.test(r.make),r.n],["shake",true,3],q);}
+  eq((await ask("strawberry protein shake")).make,"pshake_straw","the one named");eq((await ask("عايز شيك بروتين بالمانجو")).make,"pshake_mango","named in Arabic");
+  const lose=await ask("shake for weight loss",{goal:"lose"});eq([lose.id,/few calories/.test(lose.text)],["shake",true],"to lose");
+  const kid=await ask("suggest a protein shake",{conds:["kidney_disease"]});eq([kid.make,/doctor/.test(kid.text)],["",true],"kidneys: "+kid.text);
+  const had=await ask("i had a chocolate protein shake");eq([had.id,/Log Chocolate Protein Shake/.test(had.text)],["foodlog",true],"had, so logged");
+  const har=await ask("شربت بروتين شيك بالموز");eq([har.id,/بالموز/.test(har.text),/glass/.test(har.text)],["foodlog",true,false],"the same in Arabic, its measure too");
+  for(const q of ["why do my legs shake after squats","my hands shake when i skip meals","calories in a banana protein shake"])eq((await ask(q)).id==="shake",false,q);
+  eq((await ask("i had a shake and felt chest pain")).id,"safety","danger first");
+  await page.evaluate(()=>{const b=document.createElement("button");b.dataset.makeit="pshake_banana";document.querySelector("#app").append(b);b.click();});await page.waitForSelector("#sheet .fs-make");eq(await page.evaluate(()=>document.querySelectorAll("#sheet .fs-make li img").length),3,"its page opens");
 });
 await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);

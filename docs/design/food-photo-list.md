@@ -70,14 +70,6 @@ Sweets
 
 98 drinks that wait for their photo. One clear plain glass (a cup where it says so) on the warm cream background of the other food photos, the whole glass in the frame, no straw, no logo, no brand. What each looks like is after its name; the recipes are in `docs/DISH-RECIPES.md`. Shakes made with protein powder show no powder tub.
 
-- `pshake_water`: Protein Shake with Water (بروتين شيك بالمية): thin pale cream shake, light froth
-- `pshake_skim`: Protein Shake with Skimmed Milk (بروتين شيك بلبن خالي الدسم): smooth white-cream shake, froth on top
-- `pshake_milk`: Protein Shake with Milk (بروتين شيك باللبن): thicker cream vanilla shake
-- `pshake_banana`: Banana Protein Shake (بروتين شيك بالموز): pale yellow shake, two banana slices on the rim
-- `pshake_choc`: Chocolate Protein Shake (بروتين شيك بالشوكولاتة): light brown chocolate shake, cocoa dust
-- `pshake_straw`: Strawberry Protein Shake (بروتين شيك بالفراولة): soft pink shake, a strawberry on the rim
-- `pshake_mango`: Mango Protein Shake (بروتين شيك بالمانجو): bright yellow-orange creamy shake, small mango cubes on top
-- `pshake_blueb`: Blueberry Yogurt Protein Shake (بروتين شيك بالتوت والزبادي): lilac shake, a few blueberries on top
 - `pshake_dates`: Date Protein Shake (بروتين شيك بالبلح): light caramel-brown shake, one date beside the glass
 - `pshake_coffee`: Coffee Protein Shake (بروتين شيك بالقهوة): creamy light coffee colour, froth, two coffee beans
 - `pshake_pb`: Peanut Butter Protein Shake (بروتين شيك بزبدة الفول السوداني): beige shake, a small swirl of peanut butter on top
