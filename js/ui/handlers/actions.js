@@ -13,7 +13,7 @@
    no history behind it (SESSION-AGENT.md §4). Before an action runs, the part of the
    state it touches is copied (snap); Undo puts that copy back. A reload ends the session,
    and the Undo with it. */
-import {leaveOut} from "../../engine/conditions.js";
+import {offerTo} from "../../engine/conditions.js";
 import {FOODDB, nutritionFor} from "../../engine/nutrition.js";
 import {addItems} from "../../engine/formulas.js";
 import {allowed, insteadOf, itemOf} from "../../engine/mealplan.js";
@@ -42,7 +42,7 @@ function copy(x){return x==null?x:JSON.parse(JSON.stringify(x));}
 /* Foods left out for good: each one in the plan, and in today's own copy of it, gives its place to the
    closest thing they do eat, or goes. */
 function dropFrom(ids){
-  var pr=S.prefs||{},pref={diet:pr.diet,avoid:leaveOut(pr,S.profile),powder:pr.powder},like={};(pr.likes||[]).forEach(function(x){like[x]=1;});
+  var pr=S.prefs||{},pref=offerTo(pr,S.profile),like={};(pr.likes||[]).forEach(function(x){like[x]=1;});
   var fix=function(l){return l.reduce(function(out,it){if(ids.indexOf(it.fid)<0)return out.concat([it]);
     var not={};l.concat(out).forEach(function(x){not[x.fid]=1;});var x=insteadOf(it,{n:1,pref:pref,mine:S.myFoods||[],liked:like,not:not})[0];return out.concat(x?x.items:[]);},[]);};
   /* Today's own copies that still stand are kept standing: they are of the plan as it is about to be. */

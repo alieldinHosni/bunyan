@@ -195,3 +195,44 @@ Per 100 g. The 74 from USDA FoodData Central were compared with its own publishe
 | iced_tea | 2710494 | Tea, iced, instant, black, pre-sweetened with sugar |
 | kombucha | 2710509 | Tea, kombucha |
 | bagel_wheat | 167533 | Bagels, wheat |
+
+## Drinks added in 4.92
+
+Straight from USDA's own published file (FNDDS 2024-10). The shakes and juice-shop drinks are in DISH-RECIPES.md.
+
+| food | table | code |
+| --- | --- | --- |
+| chocolate_milk | USDA FoodData Central FNDDS 2021–2023 | 2705466 |
+| malted_milk | USDA FoodData Central FNDDS 2021–2023 | 2705501 |
+| chocolate_milkshake | USDA FoodData Central FNDDS 2021–2023 | 2705503 |
+| protein_drink | USDA FoodData Central FNDDS 2021–2023 | 2710720 |
+| protein_drink_light | USDA FoodData Central FNDDS 2021–2023 | 2710721 |
+| nutrition_drink | USDA FoodData Central FNDDS 2021–2023 | 2710717 |
+| nutrition_drink_plus | USDA FoodData Central FNDDS 2021–2023 | 2710718 |
+| iced_latte | USDA FoodData Central FNDDS 2021–2023 | 2710431 |
+| iced_latte_skim | USDA FoodData Central FNDDS 2021–2023 | 2710432 |
+| mocha | USDA FoodData Central FNDDS 2021–2023 | 2710410 |
+| macchiato | USDA FoodData Central FNDDS 2021–2023 | 2710382 |
+| frappe | USDA FoodData Central FNDDS 2021–2023 | 2710398 |
+| frappe_cream | USDA FoodData Central FNDDS 2021–2023 | 2710401 |
+| bubble_tea | USDA FoodData Central FNDDS 2021–2023 | 2710508 |
+| ginger_tea | USDA FoodData Central FNDDS 2021–2023 | 2710507 |
+| chamomile_tea | USDA FoodData Central FNDDS 2021–2023 | 2710505 |
+| beetroot_juice | USDA FoodData Central FNDDS 2021–2023 | 2709682 |
+| watermelon_juice | USDA FoodData Central FNDDS 2021–2023 | 2709333 |
+| grapefruit_juice | USDA FoodData Central FNDDS 2021–2023 | 2709176 |
+| cranberry_juice | USDA FoodData Central FNDDS 2021–2023 | 2709324 |
+| prune_juice | USDA FoodData Central FNDDS 2021–2023 | 2709331 |
+| passion_juice | USDA FoodData Central FNDDS 2021–2023 | 2709328 |
+| papaya_juice | USDA FoodData Central FNDDS 2021–2023 | 2709327 |
+| peach_nectar | USDA FoodData Central FNDDS 2021–2023 | 2709346 |
+| pear_nectar | USDA FoodData Central FNDDS 2021–2023 | 2709349 |
+| vegetable_juice | USDA FoodData Central FNDDS 2021–2023 | 2709731 |
+| fruit_soda | USDA FoodData Central FNDDS 2021–2023 | 2710551 |
+| ginger_ale | USDA FoodData Central FNDDS 2021–2023 | 2710555 |
+| sparkling_water | USDA FoodData Central FNDDS 2021–2023 | 2710539 |
+| tonic_water | USDA FoodData Central FNDDS 2021–2023 | 2710538 |
+| malt_drink | USDA FoodData Central FNDDS 2021–2023 | 2710610 |
+| rice_milk | USDA FoodData Central FNDDS 2021–2023 | 2705411 |
+| coconut_drink | USDA FoodData Central FNDDS 2021–2023 | 2705413 |
+| energy_zero | USDA FoodData Central FNDDS 2021–2023 | 2710758 |

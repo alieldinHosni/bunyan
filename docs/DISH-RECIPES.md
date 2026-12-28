@@ -389,3 +389,131 @@ No official table has these dishes, so each was worked out from one usual home r
 **Mechouia Salad** (سلطة مشوية تونسية), 950 g as served: Peppers, sweet, green, raw 500 g [170427]; Tomatoes, red, ripe, raw, year round average 400 g [170457]; Onions, raw 100 g [170000]; Garlic, raw 15 g [169230]; Oil, olive, salad or cooking 50 g [171413]; Fish, tuna, light, canned in oil, drained solids 80 g [173708]; Egg, whole, raw, fresh 100 g [171287]. Per 100 g: 106 kcal, protein 4.8, carbs 5.7, fat 7.1.
 
 **Kafteji** (كفتاجي), 1000 g as served: Pumpkin, raw 300 g [168448]; Potatoes, flesh and skin, raw 300 g [170026]; Peppers, sweet, green, raw 200 g [170427]; Tomatoes, red, ripe, raw, year round average 200 g [170457]; Egg, whole, raw, fresh 150 g [171287]; Oil, sunflower, linoleic, (approx. 65%) 90 g [171025]. Per 100 g: 144 kcal, protein 3.2, carbs 9, fat 10.6.
+
+**Protein Shake with Water** (بروتين شيك بالمية), 330 g as served: Beverages, Protein powder whey based 30 g [173180]. Per 100 g: 32 kcal, protein 7.1, carbs 0.6, fat 0.1.
+
+**Protein Shake with Skimmed Milk** (بروتين شيك بلبن خالي الدسم), 330 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 300 g [171269]. Per 100 g: 63 kcal, protein 10.2, carbs 5.1, fat 0.2.
+
+**Protein Shake with Milk** (بروتين شيك باللبن), 330 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 300 g [172217]. Per 100 g: 88 kcal, protein 10, carbs 4.9, fat 3.1.
+
+**Banana Protein Shake** (بروتين شيك بالموز), 400 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Bananas, raw 120 g [173944]. Per 100 g: 94 kcal, protein 8.2, carbs 10.3, fat 2.3.
+
+**Chocolate Protein Shake** (بروتين شيك بالشوكولاتة), 350 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Cocoa, dry powder, unsweetened 10 g [169593]; Bananas, raw 60 g [173944]. Per 100 g: 103 kcal, protein 9.7, carbs 9.5, fat 2.9.
+
+**Strawberry Protein Shake** (بروتين شيك بالفراولة), 430 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 250 g [171269]; Strawberries, raw 150 g [167762]. Per 100 g: 57 kcal, protein 7.6, carbs 6, fat 0.3.
+
+**Mango Protein Shake** (بروتين شيك بالمانجو), 380 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 200 g [171269]; Mangos, raw 150 g [169910]. Per 100 g: 72 kcal, protein 8.3, carbs 9, fat 0.3.
+
+**Blueberry Yogurt Protein Shake** (بروتين شيك بالتوت والزبادي), 430 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 200 g [171269]; Blueberries, raw 100 g [171711]; Yogurt, Greek, plain, nonfat 100 g [170894]. Per 100 g: 69 kcal, protein 9.6, carbs 7, fat 0.3.
+
+**Date Protein Shake** (بروتين شيك بالبلح), 320 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Dates, medjool 40 g [168191]. Per 100 g: 119 kcal, protein 10, carbs 13.7, fat 2.7.
+
+**Coffee Protein Shake** (بروتين شيك بالقهوة), 335 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 200 g [171269]; Beverages, coffee, instant, regular, powder 3 g [171893]. Per 100 g: 55 kcal, protein 9.1, carbs 4.2, fat 0.2.
+
+**Peanut Butter Protein Shake** (بروتين شيك بزبدة الفول السوداني), 400 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 250 g [171269]; Peanut butter, smooth style, without salt 20 g [172470]; Bananas, raw 100 g [173944]. Per 100 g: 104 kcal, protein 9.3, carbs 10.4, fat 2.8.
+
+**Oat Protein Shake** (بروتين شيك بالشوفان), 370 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 300 g [171269]; Oats 40 g [169705]. Per 100 g: 99 kcal, protein 10.9, carbs 11.7, fat 0.9.
+
+**Avocado Protein Shake** (بروتين شيك بالأفوكادو), 360 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 250 g [171269]; Avocados, raw, all commercial varieties 70 g [171705]; Honey 10 g [169640]. Per 100 g: 96 kcal, protein 9.2, carbs 7.9, fat 3.
+
+**Vegan Protein Shake** (بروتين شيك نباتي), 380 g as served: Beverages, Protein powder soy based 30 g [173181]; Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D 250 g [175215]; Bananas, raw 100 g [173944]. Per 100 g: 78 kcal, protein 6.6, carbs 9.4, fat 1.6.
+
+**Greek Yogurt and Banana Shake** (شيك زبادي يوناني بالموز), 460 g as served: Yogurt, Greek, plain, nonfat 200 g [170894]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 150 g [171269]; Bananas, raw 100 g [173944]; Honey 10 g [169640]. Per 100 g: 65 kcal, protein 5.8, carbs 9.9, fat 0.3.
+
+**Bulking Shake, Oats and Banana** (شيك تضخيم بالشوفان والموز), 660 g as served: Beverages, Protein powder whey based 40 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 400 g [172217]; Oats 80 g [169705]; Bananas, raw 110 g [173944]; Peanut butter, smooth style, without salt 30 g [172470]. Per 100 g: 152 kcal, protein 9.9, carbs 16.1, fat 5.3.
+
+**Bulking Shake, Chocolate and Peanut** (شيك تضخيم بالشوكولاتة والفول السوداني), 650 g as served: Beverages, Protein powder whey based 40 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 400 g [172217]; Oats 50 g [169705]; Cocoa, dry powder, unsweetened 15 g [169593]; Peanut butter, smooth style, without salt 30 g [172470]; Bananas, raw 100 g [173944]; Honey 15 g [169640]. Per 100 g: 152 kcal, protein 9.7, carbs 16.2, fat 5.4.
+
+**Bulking Shake, Dates and Almonds** (شيك تضخيم بالبلح واللوز), 600 g as served: Beverages, Protein powder whey based 40 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 400 g [172217]; Dates, medjool 80 g [168191]; Nuts, almonds 30 g [170567]; Oats 50 g [169705]. Per 100 g: 169 kcal, protein 10, carbs 20.2, fat 5.4.
+
+**Bulking Shake, Avocado and Honey** (شيك تضخيم بالأفوكادو والعسل), 640 g as served: Beverages, Protein powder whey based 40 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 400 g [172217]; Avocados, raw, all commercial varieties 100 g [171705]; Honey 30 g [169640]; Bananas, raw 70 g [173944]. Per 100 g: 114 kcal, protein 7.3, carbs 11.1, fat 4.5.
+
+**Bulking Shake, Ice Cream and Banana** (شيك تضخيم بالآيس كريم والموز), 600 g as served: Beverages, Protein powder whey based 40 g [173180]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 300 g [172217]; Ice creams, vanilla 130 g [167575]; Peanut butter, smooth style, without salt 30 g [172470]; Bananas, raw 100 g [173944]. Per 100 g: 147 kcal, protein 8.8, carbs 12.8, fat 6.7.
+
+**Bulking Shake, Mango and Yogurt** (شيك تضخيم بالمانجو والزبادي), 650 g as served: Beverages, Protein powder whey based 40 g [173180]; Yogurt, plain, whole milk 250 g [171284]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 150 g [172217]; Mangos, raw 150 g [169910]; Oats 45 g [169705]; Honey 15 g [169640]. Per 100 g: 110 kcal, protein 8.2, carbs 13.2, fat 2.7.
+
+**Halawa and Banana Shake** (شيك حلاوة بالموز), 580 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 350 g [172217]; Candies, halavah, plain 50 g [167996]; Bananas, raw 110 g [173944]; Dates, medjool 30 g [168191]; Oats 40 g [169705]. Per 100 g: 141 kcal, protein 4.4, carbs 20.9, fat 4.4.
+
+**High-calorie Shake without Powder** (شيك سعرات عالية من غير باودر), 640 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 380 g [172217]; Milk, dry, whole, without added vitamin D 40 g [173454]; Oats 60 g [169705]; Peanut butter, smooth style, without salt 35 g [172470]; Bananas, raw 110 g [173944]; Honey 15 g [169640]. Per 100 g: 164 kcal, protein 6.5, carbs 18.5, fat 7.1.
+
+**Cutting Shake, Berries** (شيك تنشيف بالتوت والفراولة), 480 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 200 g [171269]; Strawberries, raw 100 g [167762]; Blueberries, raw 50 g [171711]. Per 100 g: 50 kcal, protein 6.5, carbs 5.6, fat 0.2.
+
+**Cutting Shake, Greek Yogurt and Strawberry** (شيك تنشيف بالزبادي والفراولة), 470 g as served: Beverages, Protein powder whey based 15 g [173180]; Yogurt, Greek, plain, nonfat 200 g [170894]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 100 g [171269]; Strawberries, raw 100 g [167762]. Per 100 g: 51 kcal, protein 7.7, carbs 4.4, fat 0.3.
+
+**Cutting Shake, Green** (شيك تنشيف أخضر), 430 g as served: Beverages, Protein powder whey based 30 g [173180]; Spinach, raw 50 g [168462]; Cucumber, with peel, raw 100 g [168409]; Apples, raw, with skin 80 g [171688]; Lemon juice, raw 10 g [167747]. Per 100 g: 44 kcal, protein 6, carbs 4.4, fat 0.2.
+
+**Cutting Shake, Iced Coffee** (شيك تنشيف بالقهوة المثلجة), 335 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 150 g [171269]; Beverages, coffee, instant, regular, powder 3 g [171893]. Per 100 g: 50 kcal, protein 8.6, carbs 3.5, fat 0.2.
+
+**Cutting Shake, Chocolate** (شيك تنشيف بالشوكولاتة), 340 g as served: Beverages, Protein powder whey based 30 g [173180]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 200 g [171269]; Cocoa, dry powder, unsweetened 10 g [169593]. Per 100 g: 64 kcal, protein 9.4, carbs 5.2, fat 0.6.
+
+**Cutting Shake, Pineapple** (شيك تنشيف بالأناناس), 340 g as served: Beverages, Protein powder whey based 30 g [173180]; Pineapple, raw, all varieties 100 g [169124]. Per 100 g: 47 kcal, protein 7, carbs 4.4, fat 0.2.
+
+**Cutting Shake, Almond Milk and Chia** (شيك تنشيف بلبن اللوز والشيا), 370 g as served: Beverages, Protein powder whey based 30 g [173180]; Beverages, almond milk, unsweetened, shelf stable 250 g [174832]; Seeds, chia seeds, dried 10 g [170554]; Strawberries, raw 80 g [167762]. Per 100 g: 61 kcal, protein 7.2, carbs 4.2, fat 1.7.
+
+**Avocado with Milk and Honey** (عصير أفوكادو باللبن والعسل), 390 g as served: Avocados, raw, all commercial varieties 120 g [171705]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Honey 20 g [169640]. Per 100 g: 110 kcal, protein 2.7, carbs 9.9, fat 6.6.
+
+**Guava with Milk** (جوافة باللبن), 420 g as served: Guavas, common, raw 200 g [173044]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Sugars, granulated 20 g [169655]. Per 100 g: 84 kcal, protein 2.7, carbs 13.8, fat 2.
+
+**Banana with Milk** (موز باللبن), 410 g as served: Bananas, raw 150 g [173944]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Sugars, granulated 10 g [169655]. Per 100 g: 83 kcal, protein 2.3, carbs 13.7, fat 2.1.
+
+**Mango with Milk** (مانجو باللبن), 380 g as served: Mangos, raw 150 g [169910]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 220 g [172217]; Sugars, granulated 10 g [169655]. Per 100 g: 72 kcal, protein 2.1, carbs 11.3, fat 2.
+
+**Strawberry with Milk** (فراولة باللبن), 370 g as served: Strawberries, raw 150 g [167762]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Sugars, granulated 20 g [169655]. Per 100 g: 69 kcal, protein 2, carbs 11.1, fat 1.9.
+
+**Figs with Milk** (تين باللبن), 360 g as served: Figs, raw 150 g [173021]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Honey 10 g [169640]. Per 100 g: 78 kcal, protein 2.1, carbs 12.9, fat 1.9.
+
+**Cantaloupe with Milk** (كنتالوب باللبن), 390 g as served: Melons, cantaloupe, raw 200 g [169092]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 180 g [172217]; Sugars, granulated 10 g [169655]. Per 100 g: 58 kcal, protein 1.9, carbs 9, fat 1.6.
+
+**Dates with Milk and Nuts** (بلح باللبن والمكسرات), 350 g as served: Dates, medjool 80 g [168191]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 250 g [172217]; Nuts, almonds 10 g [170567]; Nuts, walnuts, english 10 g [170187]. Per 100 g: 152 kcal, protein 3.7, carbs 21.6, fat 5.7.
+
+**Fruit Cocktail Juice** (كوكتيل فواكه), 390 g as served: Mangos, raw 100 g [169910]; Strawberries, raw 70 g [167762]; Bananas, raw 80 g [173944]; Guavas, common, raw 50 g [173044]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 80 g [172217]; Sugars, granulated 10 g [169655]. Per 100 g: 76 kcal, protein 1.5, carbs 15.3, fat 1.
+
+**Fakhfakhina** (فخفخينا), 450 g as served: Mangos, raw 70 g [169910]; Bananas, raw 60 g [173944]; Strawberries, raw 60 g [167762]; Apples, raw, with skin 60 g [171688]; Guavas, common, raw 50 g [173044]; Ice creams, vanilla 60 g [167575]; Orange juice, raw 90 g [169098]. Per 100 g: 81 kcal, protein 1.3, carbs 15.1, fat 1.8.
+
+**Kiwi Juice** (عصير كيوي), 320 g as served: Kiwifruit, green, raw 200 g [168153]; Sugars, granulated 20 g [169655]. Per 100 g: 68 kcal, protein 0.7, carbs 15.4, fat 0.3.
+
+**Pineapple and Coconut Drink** (عصير أناناس بجوز الهند), 300 g as served: Pineapple, raw, all varieties 150 g [169124]; Nuts, coconut milk, canned (liquid expressed from grated meat and water) 60 g [170173]; Sugars, granulated 10 g [169655]. Per 100 g: 83 kcal, protein 0.7, carbs 10.4, fat 4.3.
+
+**Orange and Carrot Juice** (عصير برتقال بالجزر), 300 g as served: Orange juice, raw 150 g [169098]; Carrot juice, canned 150 g [170491]. Per 100 g: 44 kcal, protein 0.8, carbs 9.8, fat 0.2.
+
+**Cantaloupe Juice** (عصير كنتالوب), 310 g as served: Melons, cantaloupe, raw 200 g [169092]; Sugars, granulated 10 g [169655]. Per 100 g: 37 kcal, protein 0.5, carbs 8.5, fat 0.1.
+
+**Prickly Pear Juice** (عصير تين شوكي), 300 g as served: Prickly pears, raw 200 g [167750]; Sugars, granulated 10 g [169655]. Per 100 g: 44 kcal, protein 0.5, carbs 9.7, fat 0.3.
+
+**Zabady in the Blender** (زبادي خلاط), 320 g as served: Yogurt, plain, whole milk 250 g [171284]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 50 g [172217]; Sugars, granulated 20 g [169655]. Per 100 g: 83 kcal, protein 3.2, carbs 10.6, fat 3.
+
+**Zabady Shake with Honey** (زبادي خلاط بالعسل), 320 g as served: Yogurt, plain, whole milk 250 g [171284]; Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 50 g [172217]; Honey 20 g [169640]. Per 100 g: 78 kcal, protein 3.2, carbs 9.5, fat 3.
+
+**Zabady Shake with Strawberry** (زبادي خلاط بالفراولة), 330 g as served: Yogurt, plain, whole milk 200 g [171284]; Strawberries, raw 100 g [167762]; Sugars, granulated 20 g [169655]. Per 100 g: 73 kcal, protein 2.3, carbs 11.2, fat 2.1.
+
+**Cinnamon with Milk** (قرفة باللبن), 230 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 220 g [172217]; Sugars, granulated 10 g [169655]. Per 100 g: 76 kcal, protein 3, carbs 8.9, fat 3.1.
+
+**Golden Milk, Turmeric** (لبن بالكركم), 250 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 235 g [172217]; Honey 10 g [169640]. Per 100 g: 71 kcal, protein 3, carbs 7.8, fat 3.1.
+
+**Ginger, Lemon and Honey** (زنجبيل بالليمون والعسل), 250 g as served: Ginger root, raw 5 g [169231]; Lemon juice, raw 15 g [167747]; Honey 15 g [169640]. Per 100 g: 23 kcal, protein 0.1, carbs 5.7, fat 0.
+
+**Moroccan Mint Tea** (شاي مغربي بالنعناع), 200 g as served: Sugars, granulated 15 g [169655]; Spearmint, fresh 5 g [173475]. Per 100 g: 31 kcal, protein 0.1, carbs 7.7, fat 0.
+
+**Jallab** (جلاب), 290 g as served: Syrups, grenadine 45 g [168088]; Raisins, dark, seedless 10 g [168165]; Nuts, pine nuts, dried 5 g [170591]. Per 100 g: 65 kcal, protein 0.4, carbs 13.3, fat 1.2.
+
+**Spanish Latte** (سبانيش لاتيه), 265 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Milk, canned, condensed, sweetened 30 g [171275]; Beverages, coffee, instant, regular, powder 3 g [171893]. Per 100 g: 87 kcal, protein 3.4, carbs 10.6, fat 3.5.
+
+**Matcha Latte** (ماتشا لاتيه), 250 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Sugars, granulated 8 g [169655]. Per 100 g: 62 kcal, protein 2.5, carbs 7, fat 2.6.
+
+**Chocolate Hazelnut Milkshake** (ميلك شيك شوكولاتة بالبندق), 360 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 200 g [172217]; Chocolate-flavored hazelnut spread 40 g [168000]; Ice creams, vanilla 120 g [167575]. Per 100 g: 163 kcal, protein 3.5, carbs 17.5, fat 8.8.
+
+**Cookies Milkshake** (ميلك شيك بسكويت شوكولاتة), 370 g as served: Milk, whole, 3.25% milkfat, without added vitamin A and vitamin D 190 g [172217]; Ice creams, vanilla 140 g [167575]; Cookies, chocolate sandwich, with creme filling, regular 40 g [172718]. Per 100 g: 161 kcal, protein 3.5, carbs 19.1, fat 7.9.
+
+**Green Smoothie** (سموذي أخضر), 400 g as served: Spinach, raw 60 g [168462]; Bananas, raw 100 g [173944]; Mangos, raw 80 g [169910]; Lemon juice, raw 10 g [167747]. Per 100 g: 43 kcal, protein 0.9, carbs 9.4, fat 0.2.
+
+**Berry Yogurt Smoothie** (سموذي توت بالزبادي), 370 g as served: Strawberries, raw 100 g [167762]; Blueberries, raw 80 g [171711]; Bananas, raw 80 g [173944]; Yogurt, plain, whole milk 110 g [171284]. Per 100 g: 63 kcal, protein 1.6, carbs 11.5, fat 1.2.
+
+**Tropical Smoothie** (سموذي استوائي), 350 g as served: Mangos, raw 100 g [169910]; Pineapple, raw, all varieties 100 g [169124]; Orange juice, raw 150 g [169098]. Per 100 g: 55 kcal, protein 0.7, carbs 12.5, fat 0.2.
+
+**Breakfast Oat Smoothie** (سموذي الشوفان), 440 g as served: Oats 40 g [169705]; Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 250 g [171269]; Bananas, raw 100 g [173944]; Strawberries, raw 50 g [167762]. Per 100 g: 82 kcal, protein 3.8, carbs 14.9, fat 0.8.
+
+**Banana and Peanut Butter Smoothie** (سموذي الموز وزبدة الفول السوداني), 390 g as served: Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) 250 g [171269]; Bananas, raw 120 g [173944]; Peanut butter, smooth style, without salt 20 g [172470]. Per 100 g: 85 kcal, protein 3.6, carbs 11.3, fat 2.8.
+
+**Avocado and Spinach Smoothie** (سموذي أفوكادو وسبانخ), 400 g as served: Avocados, raw, all commercial varieties 70 g [171705]; Spinach, raw 40 g [168462]; Bananas, raw 100 g [173944]; Beverages, almond milk, unsweetened, shelf stable 190 g [174832]. Per 100 g: 65 kcal, protein 1.1, carbs 8.2, fat 3.1.
+
+**Beetroot, Carrot and Orange Juice** (عصير بنجر وجزر وبرتقال), 330 g as served: Beets, cooked, boiled, drained 80 g [169146]; Carrot juice, canned 120 g [170491]; Orange juice, raw 130 g [169098]. Per 100 g: 45 kcal, protein 1, carbs 9.9, fat 0.2.

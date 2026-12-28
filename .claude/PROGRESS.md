@@ -1,3 +1,15 @@
+# BUNYAN 4.92 — shakes and drinks, waiting for their photos; 63 more dishes — 28 December 2026
+
+Owner: "Does the food library include drinks? … shakes, protein shakes, bulking, cutting shakes, juices or any kind of drinks", then "Yes do it, and the more the merrier".
+- **98 drinks**, waiting for their photos like the dishes (`tools/foods-waiting.json`; part 7 of docs/design/food-photo-list.md): 14 protein shakes and a yogurt one without powder, 6 bulking shakes and 2 big ones without powder, 7 cutting shakes, the juice shop's (avocado, guava, fakhfakhina, zabady in the blender), smoothies, coffees, teas, juices, soft drinks. 34 are straight from USDA's own file (docs/FOOD-SOURCES.md); 64 are worked out from their ingredients (docs/DISH-RECIPES.md) and say Estimated.
+- **Bulking and cutting are what the glass comes to**: over 600 kcal, or under 260 with 20 g of protein or more; a test holds them to it.
+- **A drink says what it holds itself** ("h" in foods.json, written by tools/dishes.py), for allergies, honey for a vegan, kinds left out, powder.
+- **Who is offered what** (`conditions.js` offerTo, drinksOut, the one place): powder only once they say they use it (it was offered in a food's place to whoever had not been asked) and never with kidney disease; a cutting shake only to who is losing weight and may; a bulking one only to who is gaining; sugared ones not with diabetes. All can be found and logged by anyone.
+- Their places in Swap meal's snacks and breakfasts are in `mealmore.js`; a bulking shake comes as half a glass or a glass.
+- A second model went through them: egg in ice cream, soy in whey (marked now on whey too), the powder rule above, search names that hid an older food.
+- **63 dishes more in the app** (#313, batches 4 to 11, each looked at): 87 of the 95. Tanjia is made again (its jar left the food small in a corner), seven are still to come.
+- To do when the first shakes are in: the coach's answer to "a protein shake", "a bulking shake"; "protein shake" off the whey powder's names.
+
 # BUNYAN 4.91 — the first 24 of the new Egyptian and Arab dishes — 28 December 2026
 
 - 24 of the 95 dishes of 4.90 have their photos (ChatGPT, #313; each looked at) and are in the app: search, logging, plans, Swap meal and the coach. 71 wait for theirs.
