@@ -35,7 +35,7 @@ import {syncRulers} from "./ruler.js";
 import {syncWall} from "./hwall.js";
 import {syncBgArt} from "./bgart.js";
 import {startArts} from "./art.js";
-import {PAGE, settle} from "./transit.js";
+import {PAGE, settle, zoomFrom, zoomTo} from "./transit.js";
 import {syncCoach} from "./coachfab.js";
 import {keepRead} from "./liveread.js";
 import {simple} from "../engine/feat.js";
@@ -167,6 +167,17 @@ function groundOf(){
   /* The Coach page stands on Coach's own ground. */
   if(V.tab==="coach")return "coach";
   return V.tab;}
+/* Two pages with one picture between them: where it is on each (transit.js zoomFrom). */
+var lastPlace=null;
+function zoomPair(a,b){
+  if(!a||!b)return null;
+  var q=function(k,v){return '['+k+'="'+CSS.escape(v)+'"] ';},tile=function(p){return q("data-meal",p.meal)+".fs-mp";},row=function(p){return q("data-pitem",p.meal+"|"+p.pitem.i)+".fpic";},
+    P=".fs-meal .fs-plate",H=".fs-pone .fs-hero";
+  if(a.view==="food/"&&b.view==="food/meal")return [tile(b),P];
+  if(a.view==="food/meal"&&b.view==="food/")return [P,tile(a)];
+  if(a.view==="food/meal"&&b.view==="food/planned")return [row(b),H];
+  if(a.view==="food/planned"&&b.view==="food/meal")return [H,row(a)];
+  return null;}
 function dropSheetGhosts(){
   document.querySelectorAll(".sheetghost").forEach(function(g){g.remove();});}
 function sheetLeave(sheetEl){
@@ -233,7 +244,7 @@ function render(){
   /* Planning lives in its own tab now (owner, 3 Nov): Training's plan page and its
      builders under train/, Food's plan page and its meal screens under food/. */
   var view=V.assess?"assess":V.tab+"/"+(V.tab==="train"?(S.active?"session":S.run?"run":V.train)
-    :V.tab==="food"?(V.smeal?"smeal":V.pslot?"pslot":V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":"")
+    :V.tab==="food"?(V.smeal?"smeal":V.pslot?"pslot":V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":V.meal?(V.pitem&&V.pitem.id===V.meal?"planned":"meal"):"")
     :V.tab==="coach"?"hub":"");
   /* A back swipe let go of: the page itself is back in place, and this render only goes over it
      (js/ui/edgeback.js). It has not moved, and nothing on it arrives. */
@@ -245,7 +256,8 @@ function render(){
      it. Going back puts the page where it was left, after this (nav.js). */
   var fresh=(moved||navDepth()>lastDepth)&&!V.osBack&&!V.tswiped;
   /* Came in by a swipe: its drawings were already drawn on the copy that brought it. */
-  var swipedIn=!!(V.tswiped||V.pswiped||kept);
+  var place={view:view,meal:V.meal,pitem:V.pitem},zm=moved&&!V.osBack&&!V.tswiped?zoomPair(lastPlace,place):null;lastPlace=place;
+  var swipedIn=!!(V.tswiped||V.pswiped||kept||zm);
   /* Note what has focus and where the caret sits before the rebuild destroys it.
      Restoring the caret to the end of the value, which is what this used to do,
      threw the cursor to the end of the word on every debounced keystroke. */
@@ -303,6 +315,7 @@ function render(){
   var asNow=V.assess&&V.asd?V.asd.step:-1,sameAs=asNow===lastAs;lastAs=asNow;
   /* The workout's list keeps its own place as it opens and closes (motion.js glideRows). */
   var keep=!moved&&!kept&&sameEx&&sameAs&&!(before&&S.active&&appEl.querySelector(".sess .wkl-x")),st0=keep?beforePage(appEl):null;
+  if(zm)zm=lastSheet||V.sheet?null:zoomFrom(appEl,zm[0],zm[1]);
   if(moved)replace(appEl,h); else patch(appEl,h);
   /* The assessment's foods and meals need the food list: asked for as it opens, and the
      page drawn again when it is in. */
@@ -311,7 +324,8 @@ function render(){
   if(keep)afterPage(appEl,st0);else clearHold();
   glideCards(appEl,before);
   slideSection(appEl,moved,sc);
-  if(pm)pageMove(appEl,pm);
+  if(zm)zoomTo(appEl,zm);
+  else if(pm)pageMove(appEl,pm);
   /* A swipe between the dock's tabs brought the page in itself (exswipe.js). */
   else if(moved&&!V.tswiped&&!V.osBack){ void appEl.offsetWidth; appEl.classList.add("pagein"); }
   V.tswiped=false;V.osBack=false;

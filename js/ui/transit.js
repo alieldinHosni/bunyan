@@ -71,4 +71,67 @@ function settle(el){
     var tm=a.effect&&a.effect.getTiming?a.effect.getTiming():null;
     if(tm&&tm.iterations===Infinity)return;
     try{a.finish();}catch(e){}});}
-export {entranceAtStart, entranceGo, entranceHold, gestureMs, PAGE, settle};
+
+/* ---- a picture that opens into its page, and closes back into it (4.85) ----------------
+   Owner, 28 Dec, of the meals on Food: "need the animation while it transitions to the next page
+   to be better and smoother, same when I am getting back". The two pages were one to the app, so
+   a meal's page was patched together out of the day's, piece by piece. Now what was tapped is what
+   opens: the meal's circle grows into the plate at the top of its page as the rest of the day
+   fades and the meal comes up; back, the plate goes home into its circle. A planned food the
+   same, from its row to its picture.
+   from, to: a selector on the page left and on the one opened, of the same thing. zoomFrom
+   before the page is redrawn, zoomTo after it. Opacity and transform only; nothing is left. */
+var ZOOM={ms:380,out:120,late:90,rest:240,ease:"cubic-bezier(0.32, 0.72, 0, 1)"},_zoom=null;
+/* The round part of it: a plate's rim without its fork and knife. */
+function roundOf(el){return (el.querySelector(".fd-rim")||el.querySelector(".fs-mph,i")||el).getBoundingClientRect();}
+/* All of the page but what carries el. */
+function aside(root,el){
+  var out=[];for(var e=el;e&&e!==root;e=e.parentElement)[].forEach.call(e.parentElement.children,function(k){if(k!==e)out.push(k);});
+  return out;}
+/* The transform that puts el's round part on the rect r. */
+function onto(el,r){
+  var b=el.getBoundingClientRect(),c=roundOf(el),k=r.width/(c.width||1);
+  return "translate("+(r.left-b.left-(c.left-b.left)*k)+"px,"+(r.top-b.top-(c.top-b.top)*k)+"px) scale("+k+")";}
+function zoomFrom(app,from,to){
+  if(isReduced()||!app.animate)return null;
+  if(_zoom)_zoom();
+  var el=app.querySelector(from);if(!el)return null;
+  var r=roundOf(el);if(r.bottom<0||r.top>(window.innerHeight||800)||!r.width)return null;
+  return {g:setAside(app),el:el,r:r,to:to};}
+/* The page being left, itself, not a copy: a copied picture is decoded again, and every one on the
+   page went blank for a frame. The page is written anew after this (render.js, replace). */
+function setAside(app){
+  var b=app.getBoundingClientRect(),g=app.cloneNode(false),held=[];
+  app.querySelectorAll("*").forEach(function(x){if(x.scrollLeft||x.scrollTop)held.push([x,x.scrollLeft,x.scrollTop]);});
+  g.classList.remove("tapd","pagein");g.classList.add("stillcopy");g.setAttribute("aria-hidden","true");g.inert=true;
+  g.style.cssText="position:fixed;left:"+b.left+"px;top:"+b.top+"px;width:"+b.width+"px;margin:0;box-sizing:border-box;pointer-events:none;z-index:1";
+  document.body.appendChild(g);while(app.firstChild)g.appendChild(app.firstChild);
+  g.querySelectorAll("[id]").forEach(function(x){x.removeAttribute("id");});
+  g.querySelectorAll("[data-count-to]").forEach(function(x){x.removeAttribute("data-count-to");});
+  held.forEach(function(h){h[0].scrollLeft=h[1];h[0].scrollTop=h[2];});
+  return g;}
+function zoomTo(app,z){
+  var el=app.querySelector(z.to);if(!el){z.g.remove();return;}
+  var rest=aside(app,el).filter(function(e){return e.getClientRects().length;}),full=rest.map(function(e){return getComputedStyle(e).opacity;}),as=[],done=false;
+  /* Held at the start by their own style: WebKit draws a frame before an animation has begun. */
+  rest.forEach(function(e){e.style.opacity="0";});el.style.opacity="0";
+  var end=function(){if(done)return;done=true;if(_zoom===end)_zoom=null;
+    rest.concat([el]).forEach(function(e){e.style.opacity="";});el.style.transform=el.style.transformOrigin="";
+    as.forEach(function(a){try{a.cancel();}catch(e){}});z.g.remove();};
+  _zoom=end;
+  /* Once the page is where it will be (nav.js puts it back to its scroll after the render), and
+     still before it is seen. */
+  Promise.resolve().then(function(){
+    if(done)return;if(!el.isConnected){end();return;}
+    var r=roundOf(el),run=function(e,f,o){o.fill="both";var a=e.animate(f,o);a.id="zoom";as.push(a);return a;};
+    var a=onto(z.el,r),b=onto(el,z.r);
+    el.style.transformOrigin=z.el.style.transformOrigin="0 0";el.style.transform=b;
+    aside(z.g,z.el).forEach(function(e){run(e,[{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:ZOOM.out,easing:"linear"});});
+    run(z.el,[{transform:"none"},{transform:a}],{duration:ZOOM.ms,easing:ZOOM.ease});
+    run(z.el,[{opacity:1},{opacity:0}],{duration:ZOOM.ms*.42,delay:ZOOM.ms*.12,easing:"linear"});
+    /* Under the other from the start, so the two never make a paler one between them. */
+    run(el,[{opacity:0},{opacity:1}],{duration:ZOOM.ms*.2,easing:"linear"});
+    rest.forEach(function(e,i){run(e,[{opacity:0},{opacity:full[i]}],{duration:ZOOM.rest,delay:ZOOM.late,easing:"ease-out"});});
+    run(el,[{transform:b},{transform:"none"}],{duration:ZOOM.ms,easing:ZOOM.ease}).onfinish=end;
+    setTimeout(end,ZOOM.ms+200);});}
+export {entranceAtStart, entranceGo, entranceHold, gestureMs, PAGE, settle, zoomFrom, zoomTo};

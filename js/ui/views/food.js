@@ -4,7 +4,7 @@
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
 import {shown as shownOf} from "../more.js";
-import {usesTrain} from "../../engine/feat.js";
+import {featOn, usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topAvatar} from "./home.js";
 import {dish, fi, goBtn, macros, plateSvg, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
@@ -202,10 +202,13 @@ var SRCW={est:"Estimated",you:"Yours",off:"Branded"};
 function vMeal(dsel,name){
   var r=dayRec(dsel),items=(r.meals[name]||{}).items||[],tot=sumNutrition(items),plan=planFor(name,dsel),pt=plan.length?sumNutrition(plan):null;
   var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?(plan.length?t("Tap the circle when eaten"):""):dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
-  h+='<div class="fs-mt"><div class="fs-plate" data-k="plate">'+dish(tot)+(items.length?'':served(plan))+'</div>'
+  /* In the middle, as the day's plate is (owner, 28 Dec: "the old design when this was centered was way
+     better"), its foods on it, and the rim filling as they are eaten. */
+  var all=plan.concat(items),pics=served(all);
+  h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,plan.length||items.length))+'"><div class="fs-plate" data-k="plate">'+dish(tot,pt&&pt.kcal?{ring:tot.kcal/pt.kcal}:pics?{hole:1}:null)+pics+'</div>'
    +'<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+(pt&&pt.kcal?nums(t("of {n} kcal planned").replace("{n}",fmtN(pt.kcal))):esc(t("kcal")))+'</small></div></div>';
   /* There from the start where there is a plan: the first tick moves nothing under the finger. */
-  if(items.length||plan.length)h+=macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());
+  if(items.length||plan.length)h+=macros(pt?{p:Math.round(tot.p),c:Math.round(tot.c),f:Math.round(tot.f)}:{p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},pt?{p:Math.round(pt.p),c:Math.round(pt.c),f:Math.round(pt.f)}:null,mw());
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is
      eaten, a tap again if it was not. */
   var at0=eatenAt(plan,items),took=at0.filter(function(j){return j>=0;}),left=leftFor(name,dsel),show=dsel===today()||!items.length||took.length>0;
@@ -228,10 +231,21 @@ chg='<div class="fs-cc"><p>'+fi("swap")+'<span>'+esc(t(dsel===today()?"Changed f
   /* Side by side, above the dock: something else eaten too, and the whole meal taken back when it was
      logged by mistake. */
   var links=(left.length&&show?'<button class="tlink" data-addfood="'+esc(name)+'">'+esc(t("Add food"))+'</button>':'')
+    /* The whole meal another way, before anything is eaten (4.85). */
+    +(!items.length&&plan.length?'<button class="tlink fs-undo" data-mealideas="'+esc(name)+'">'+fi("swap")+'<span>'+esc(t("Another meal"))+'</span></button>':'')
     +(items.length?'<button class="tlink fs-undo" data-unmeal="'+esc(name)+'">'+fi("back")+'<span>'+esc(t("I didn't eat this meal"))+'</span></button>':'');
   h+=chg;
   if(links)h+='<div class="fs-chga fs-links">'+links+'</div>';
   return h+'</div>';}
+/* The whole meal, another way: the coach's own ideas (ui/answers/ans-meal.js ideasFor), those with what
+   they like first. One tap is that day's meal, with Undo. */
+function mealIdeasSheet(){
+  var d=V.sd||{},l=d.l||[],m=mealName(d.meal);
+  return '<h2>'+esc(t("{m}, another way").replace("{m}",m))+'</h2><p class="fs-ns">'+esc(t(l.length?"Whole meals close to your plan's calories. What you like comes first.":"Nothing else fits this meal's numbers. Tap a food to change it."))+'</p><div class="fs-mi">'
+   +l.map(function(x,i){var s=sumNutrition(x.items),ph=x.items.map(function(it){return foodPhoto(foodOfItem(it));}).filter(Boolean).slice(0,4);
+     return '<button class="fs-mic" data-mealpick="'+i+'"><span class="fs-mip" aria-hidden="true">'+ph.map(function(p){return '<img src="'+p+'" alt="" decoding="async">';}).join("")+'</span><b>'+esc(x.items.map(function(it){return foodName(it);}).join(S.prefs.lang==="ar"?"، ":", "))+'</b>'
+      +'<small>'+nums(fmtN(Math.round(s.kcal))+" "+t("kcal"))+' · '+nums(Math.round(s.p)+" "+t("g protein"))+(x.liked?' · <i>'+fi("star")+'<span class="num">'+x.liked+'</span></i>':'')+'</small></button>';}).join("")+'</div>'
+   +(featOn("coach")?'<button class="tlink fs-alt" data-coachopen="1">'+esc(t("Ask the coach for a food you feel like"))+'</button>':'');}
 /* ---- one planned food (4.78; owner, 27 Dec: "a page where I can either amend the quantity ... what if
    I am not feeling like eating Omelette now ... an alternative within the same nutrition facts") ----
    The food and its amount, then what could be eaten instead (engine/mealplan.js insteadOf), one tap
@@ -605,4 +619,4 @@ function vPlanFood(){
 /* A meal the plan numbered keeps its number: a plan's Meal 3 after its snack is still
    Meal 3, not the fourth meal of the day. */
 
-export {oneSays, pswaps, swapKey, foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};
+export {oneSays, pswaps, mealIdeasSheet, swapKey, foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};

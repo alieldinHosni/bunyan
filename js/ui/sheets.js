@@ -44,7 +44,7 @@ import {CUES, ex_isTimed, GRIPSVG, mistakesFor, wordsOf, progressBar, seg, spark
 import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
-import {mealMenu, planMenu, vImportSheet, vPlanFood, vPutMeal, waterSheet} from "./views/food.js";
+import {mealIdeasSheet, mealMenu, planMenu, vImportSheet, vPlanFood, vPutMeal, waterSheet} from "./views/food.js";
 import {est, lineChart, vLiftSheet, vPhotoCompare, vRecapSheet} from "./views/progress.js";
 import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
@@ -809,6 +809,7 @@ function vSheet(){
   else if(V.sheet==="fwater"){b=waterSheet();}
   else if(V.sheet==="fplanm"){b=planMenu();}
   else if(V.sheet==="fmealm"){b=mealMenu();}
+  else if(V.sheet==="mealideas"){b=mealIdeasSheet();}
   else if(V.sheet==="manual"){b=vManual();}
   else if(V.sheet==="pickfood"){
     var pi=V.sd.idx, cur=V.food.items[pi];
