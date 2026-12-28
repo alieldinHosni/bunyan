@@ -22,7 +22,9 @@ function loadFoods(cb){
   if(FOODDB_TRIED)return;
   FOODDB_TRIED=true;
   var done=function(l){FOODDB=l;FOODDB_TRIED=false;if(!l.length)FOOD_FAILED=Date.now();FOOD_WAIT.splice(0).forEach(function(f){f();});};
-  fetch("foods.json").then(function(r){return r.json();}).then(function(j){return j.foods||[];},function(){return [];}).then(done);
+  /* The search comes with the list (engine/foodsearch.js, 4.96), and is made ready before anything is typed. */
+  var tool=import("./foodsearch.js").then(function(m){FINDER=m.findFood;}).catch(function(){});
+  fetch("foods.json").then(function(r){return r.json();}).then(function(j){return j.foods||[];},function(){return [];}).then(function(l){return tool.then(function(){done(l);if(FINDER&&l.length)setTimeout(function(){findFoods("a",1);},600);});});
 }
 
 /* ---- unit handling -------------------------------------------------- */
@@ -209,6 +211,14 @@ function searchFoods(q,limit){
   return out.slice(0,limit||20);
 }
 
+/* The search box's: every word, in either language, wherever it stands in a name (engine/foodsearch.js). The coach's own
+   reading of a sentence keeps searchFoods, whose scores it knows. */
+var FINDER=null;
+function findFoods(q,limit){
+  if(!FINDER||!FOODDB)return searchFoods(q,limit||60);
+  var my=S.myFoods||[],fr=S.freq||{};
+  return FINDER(q,my.concat(FOODDB),my.length+"|"+((my[my.length-1]||{}).id||"")+"|"+((my[my.length-1]||{}).n||""),{limit:limit,arOf:function(f){var a=arabicName(f);return a?[a]:[];},eaten:function(f){var n=fr[f.id];return +((n&&n.n)||n)||0;}});}
+
 /* ---- serving resolution --------------------------------------------- */
 function gramsFor(food,qty,unit){
   if(qty==null)qty=1;
@@ -378,15 +388,19 @@ function lookupBarcode(code,cb){
    calls the food something else (EN_LOCAL). A food the person added, or one not in the
    list, keeps its own name. Shown, never stored: the log keeps the food id and its
    name as logged, so changing a name here changes it everywhere at once. */
-var AR_NAME={tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",seabass:"سمك قاروص",mullet:"سمك بوري",salmon:"سمك سلمون",
+var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapia_ck:"سمك بلطي مشوي",seabass:"سمك قاروص",mullet:"سمك بوري",salmon:"سمك سلمون",
   salmon_ck:"سمك سلمون مشوي",cod:"سمك قد",cod_ck:"سمك قد مشوي",shrimp:"جمبري",shrimp_ck:"جمبري مطبوخ",chicken_breast:"صدر دجاج",
   beef_lean:"لحم أحمر قليل الدهن",rice_egyptian:"أرز مصري",shawarma_ch:"شاورما دجاج",chicken_wing:"أجنحة دجاج",
-  chicken_thigh:"فخذ دجاج",chicken_thigh_ck:"فخذ دجاج مطبوخ",chicken_drumstick:"دبوس دجاج",chicken_whole_roast:"دجاجة مشوية",
+  chicken_thigh:"فخذ دجاج",chicken_thigh_ck:"فخذ دجاج مطبوخ",chicken_drumstick:"دبوس دجاج",chicken_whole_roast:"دجاجة مشوية في الفرن",
   milk:"حليب كامل الدسم",cottage:"جبن قريش",feta:"جبن أبيض",fries:"بطاطس مقلية",sunflower_seeds:"بذور عباد الشمس",
   pumpkin_seeds:"بذور القرع",watermelon_seeds:"بذور البطيخ",walnuts:"جوز",green_peas:"بازلاء",cabbage:"ملفوف",
   cabbage_red:"ملفوف أحمر",chili:"فلفل حار",water:"ماء",ginger:"زنجبيل",breakfast_plate:"فطور تقليدي",
-  baladi:"خبز بلدي",brown_toast:"خبز أسمر",baladi_bran:"خبز أسمر",fino:"خبز فينو",baguette:"خبز فرنسي",shami_bread:"خبز شامي",
-  rice_raw:"أرز غير مطبوخ",fava_dry:"فول مجفف",molokhia_dry:"ملوخية مجففة",crisps:"رقائق بطاطس",noodles_instant:"نودلز سريعة التحضير"};
+  baladi:"خبز بلدي",fino:"خبز فينو",baguette:"خبز فرنسي",shami_bread:"خبز شامي",
+  rice_raw:"أرز غير مطبوخ",fava_dry:"فول مجفف",molokhia_dry:"ملوخية مجففة",crisps:"رقائق بطاطس",noodles_instant:"نودلز سريعة التحضير",
+  /* Two foods were called the same (4.96): what tells them apart is in the name. */
+  chicken_breast_ck:"صدر دجاج مشوي",charcoal_chicken:"دجاج مشوي على الفحم",pane_sandwich:"ساندويتش بانيه",sausage_sandwich:"ساندويتش سجق",
+  butter_ghee_mix:"زبدة مملحة",brown_toast:"توست أسمر",baladi_bran:"خبز بلدي أسمر",fasolia_stew:"فاصوليا بيضاء بالصلصة",qolqas_stew:"قلقاس مطبوخ",
+  potato_fried:"بطاطس مقلية في البيت",croissant_pack:"كرواسون مغلف",couscous_sweet:"كسكسي بالحليب",buttermilk:"حليب خض"};
 /* Display only: the everyday Egyptian words in the database's Arabic aliases, said in
    standard Arabic ("فراخ" is دجاج, "عيش" is خبز). Owner, 29 Nov: "no need to be Egyptian
    Arabic, just arabic and use the right terms". The aliases stay as they are for search,
@@ -422,17 +436,20 @@ function namesMissed(){var m=MISSED&&!FOODDB;MISSED=false;return m;}
 /* One thing left out by its own name: "x:" and a food's id, "k:" and a kind of food (mealplan.js FAMILY). */
 var KINDNAME={mango:"Mango",banana:"Banana",apple:"Apple",orange:"Orange",dates:"Dates",strawberry:"Strawberries",pasta:"Pasta",rice:"Rice",potato:"Potato",bread:"Bread",tuna:"Tuna",salmon:"Salmon",beans:"Ful",lentils:"Lentils",cheese:"Cheese",yogurt:"Yogurt",oats:"Oats",tomato:"Tomato",burger:"Burger"};
 function leftName(v){return v.charAt(0)==="k"?t(KINDNAME[v.slice(2)]||v.slice(2)):foodName({fid:v.slice(2)});}
+/* What it is called in Arabic, or "". */
+function arabicName(f){
+  var a=AR_NAME[f.id]||(f.a||[]).filter(function(z){return /[؀-ۿ]/.test(z);})[0];
+  if(!a)return "";
+  if(!AR_NAME[f.id])a=msaFood(a);
+  if(/, Raw$/.test(f.n)&&!/(ني|ناشف|مجفف|غير مطبوخ)/.test(a))a+=" (نيء)";
+  return a;}
 function foodName(x){
   if(!x)return "";
   var f=x.kcal!=null&&x.per!=null&&x.id?x:foodById(x.fid||x.id),own=x.n||(f&&f.n)||"";
   if(!f&&!FOODDB&&(x.fid||x.id)&&S.prefs&&S.prefs.lang==="ar")MISSED=true;
   if(!f||f.src==="you"||f.cat==="My Foods")return own;
   if(S.prefs&&S.prefs.lang==="ar"){
-    var a=AR_NAME[f.id]||(f.a||[]).filter(function(z){return /[؀-ۿ]/.test(z);})[0];
-    if(!a)return own;
-    if(!AR_NAME[f.id])a=msaFood(a);
-    if(/, Raw$/.test(f.n)&&!/(ني|ناشف|مجفف|غير مطبوخ)/.test(a))a+=" (نيء)";
-    return a;}
+    return arabicName(f)||own;}
   var loc=EN_LOCAL[f.id];
   return loc&&f.n.toLowerCase().indexOf(loc.toLowerCase())<0?f.n.replace(/^([^,]+)/,"$1 ("+loc+")"):f.n;}
 
@@ -453,4 +470,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};

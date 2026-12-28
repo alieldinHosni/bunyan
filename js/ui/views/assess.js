@@ -20,7 +20,7 @@ import {isoWeekday, wdName, weekOrder} from "../../engine/schedule.js";
 import {lastWeight, macroTargets, tdee} from "../../engine/formulas.js";
 import {volumeCheck} from "../../engine/volume.js";
 import {AVOID_OPTS, allowed, buildMealWeek, likeable, plateFoods} from "../../engine/mealplan.js";
-import {leftName, FOODDB, foodById, foodName, ownFood, searchFoods, sumNutrition} from "../../engine/nutrition.js";
+import {leftName, FOODDB, foodById, foodName, ownFood, findFoods, sumNutrition} from "../../engine/nutrition.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {S} from "../../state.js";
 import {fmtW, toDisp, toKg, wUnit} from "../../units.js";
@@ -214,11 +214,9 @@ function likeRow(f,on){
 function likesList(a){
   var pr={diet:a.diet,avoid:a.avoid,powder:!!a.powder},lk=a.likes||[],ok=function(f){return likeable(f)&&allowed(f,pr);},row=function(f){return likeRow(f,lk.indexOf(f.id)>=0);};
   if(lqNorm(a.lq)){
-    /* As close as the best one, near enough: "full fat milk" is the milks, not all that has milk. */
-    var hits=searchFoods(a.lq,80),top=hits.length?hits[0].score:0;
-    hits=hits.filter(function(x){return x.score>=Math.max(50,top-35);}).map(function(x){return x.f;});
+    var hits=findFoods(a.lq).map(function(x){return x.f;});
     var can=hits.filter(ok);
-    if(can.length)return '<section class="aslk"><div class="aslist">'+can.slice(0,40).map(row).join("")+'</div></section>';
+    if(can.length)return '<section class="aslk"><div class="aslist">'+can.slice(0,80).map(row).join("")+'</div></section>';
     return '<p class="aslk-none">'+esc(t(hits.length?"Your diet or what you leave out rules it out.":"No food by that name here."))+'</p>';}
   var stl=String(a.style||"egy").split(","),pf=plateFoods();
   pf.sort(function(x,y){return (stl.indexOf(y.cu)>=0?1:0)-(stl.indexOf(x.cu)>=0?1:0);});

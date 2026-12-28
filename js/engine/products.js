@@ -68,11 +68,13 @@ function hay(rows){
 function find(q,n){
   var w=plain(q).split(" ").filter(Boolean);
   if(!w.length||w.join("").length<3)return Promise.resolve([]);
-  return load("near").then(function(g){
-    if(!g)return [];
+  return Promise.all([load("near"),import("./foodsearch.js").catch(function(){return null;})]).then(function(r){
+    var g=r[0];if(!g)return [];
+    /* Each word, or another way to say it: "زبادي" finds Yogurt (foodsearch.js). */
+    var ways=w.map(function(x){return (r[1]?r[1].waysOf(x):[x]).map(function(y){return " "+y;});});
     return hay(g.rows).then(function(h){
       var out=[],seen={},ar=!!(S.prefs&&S.prefs.lang==="ar"),said=Object.keys(SAID);
-      for(var i=0;i<g.rows.length&&out.length<240;i++)if(w.every(function(x){return h[i].indexOf(" "+x)>=0;})){
+      for(var i=0;i<g.rows.length&&out.length<240;i++)if(ways.every(function(l){for(var j=0;j<l.length;j++)if(h[i].indexOf(l[j])>=0)return true;return false;})){
         /* What its name says beside the brand and what was typed: nothing for the plain one, "zero" for Coca-Cola Zero.
            The plain one comes first, and names in the person's own letters. The same thing in other sizes is one. */
         var r=g.rows[i],b=" "+plain(r[2]||r[1])+" ",made=said.filter(function(k){return b.indexOf(" "+k+" ")>=0;}),known=plain(r[2]).split(" ").concat(w,made.join(" ").split(" "),made.map(function(k){return plain(SAID[k]);}).join(" ").split(" "));

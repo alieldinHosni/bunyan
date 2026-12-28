@@ -7512,6 +7512,9 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 [data-theme=light]{--fs-c:color-mix(in srgb,var(--accent) 60%,white);--fs-f:color-mix(in srgb,var(--sub) 48%,var(--bg))}
 [data-palette=mono][data-theme=dark]{--fs-c:color-mix(in srgb,var(--accent) 68%,black)}
 [data-palette=mono]{--fs-f:color-mix(in srgb,var(--sub) 66%,var(--bg))}
+/* What is past the calories: red, and amber where the app itself is red (4.96). */
+:root{--over:var(--danger)}[data-palette=red]{--over:var(--warning)}
+.fd-arc.over{stroke:var(--over);stroke-width:15.2}.fs-left.over small,.fs-mac span.past:not(.num),.fs-mac .past .num{color:var(--over)}
 .fs-left{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .fs-left b{font-family:var(--display);font-size:calc(var(--fs-p) * .268);font-weight:700;line-height:1.1;letter-spacing:-.025em}
 .fs-left.long b{font-size:calc(var(--fs-p) * .213)}
