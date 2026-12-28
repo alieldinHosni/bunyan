@@ -9528,7 +9528,8 @@ await test("A meal opens out of its circle and closes back into it (4.85), a pla
 });
 await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);
-  eq(await page.evaluate(()=>[...document.querySelectorAll("#app .fs-home~*")].map(e=>getComputedStyle(e).opacity).join()),"0","there is something under the first screen, and it is hidden");
+  /* One thing or two: from midday what the body still needs is there as well. */
+  eq(await page.evaluate(()=>[...new Set([...document.querySelectorAll("#app .fs-home~*")].map(e=>getComputedStyle(e).opacity))].join()),"0","there is something under the first screen, and all of it is hidden");
   const go=sel=>page.evaluate(async sel=>{
     const eff=e=>{let o=1;for(let x=e;x&&x!==document.documentElement;x=x.parentElement)o*=+getComputedStyle(x).opacity;return o;},
       /* An empty card: its ground is seen and nothing in it is. Told by what is in it, not by the clock: on a busy computer a page still going, whole, was taken for one. */

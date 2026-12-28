@@ -65,14 +65,6 @@ Sweets
 
 95 dishes that wait for their photo before the app shows them. What each looks like is after its name; how it is made is in `docs/DISH-RECIPES.md`. In this order, eight or so at a time.
 
-- `tanjia`: Tanjia (طنجية مراكشية): very soft beef pieces in golden sauce, preserved lemon, one plate filling the frame, no jar
-- `couscous_tfaya`: Couscous Tfaya (كسكسي بالتفاية): couscous with chicken, brown caramelised onions, raisins and almonds
-- `seffa`: Seffa (سفة بالشعرية): dome of fine steamed vermicelli, cinnamon and sugar lines, almonds
-- `chorba_frik`: Chorba Frik (شربة فريك جزائرية): red soup with green cracked wheat and lamb
-- `chakhchoukha`: Chakhchoukha (شخشوخة): torn thin flatbread in red lamb and chickpea sauce
-- `rechta`: Rechta with Chicken (رشتة بالدجاج): thin flat white noodles, chicken, turnip and chickpeas in pale broth
-- `mechouia`: Mechouia Salad (سلطة مشوية تونسية): chopped grilled pepper and tomato, tuna and egg on top
-- `kafteji`: Kafteji (كفتاجي): chopped fried pumpkin, potato, pepper and tomato with egg
 
 ## 7. Drinks and shakes, December 2026
 
