@@ -64,6 +64,7 @@ for(const f of files){
   /* The food list, which the app fetches when Food is opened: for the one test that needs it, last, so
      the others still run without it. */
   if(f==="engine/test/instead"){
+    globalThis.FOODS_WAITING=JSON.parse(fs.readFileSync(new URL("../tools/foods-waiting.json",import.meta.url),"utf8")).foods.map(f=>f.id);
     globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL("../foods.json",import.meta.url),"utf8"))});
     const N=await import("../js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));}
   const n=f.split("/").pop();

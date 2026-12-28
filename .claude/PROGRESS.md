@@ -1,3 +1,13 @@
+# BUNYAN 4.90 — 95 more Egyptian and Arab dishes, waiting for their photos — 28 December 2026
+
+Owner: "the more the merrier, especially Egyptian and Arabic foods", and "Yes add the Egyptian and Arabic foods".
+- **95 dishes** (`tools/dishes.txt`), from sharkaseya, talbina, ashoura and merahrah bread to msabbaha, tepsi, madrouba, fahsa, bazeen and rfissa. No table that could be opened has them, so each is worked out from a usual recipe with USDA's ingredient figures (docs/DISH-RECIPES.md) and shown as Estimated. The Saudi and Bahrain tables turn automated readers away.
+- **Left out**: akkawi, nabulsi and shanklish cheese. A cheese cannot be worked out from a recipe, and the studies found disagree.
+- They wait in `tools/foods-waiting.json` until their photos are in (owner, 26 Dec: "Wait for their photos"). The list, with what each looks like, is part 6 of docs/design/food-photo-list.md; `tools/food-photos.py DIR` lets them in.
+- What each holds is marked already (`mealplan.js` ALSO, FAMILY, PREGNO), a usual topping counted: nuts on mandi, ghee in kabsa. Their places in Swap meal's meals are in `mealmore.js`, passed over until the food is there. The engine's tests were run with all 95 in as well.
+- A second model went through them: the topping allergies above, fish beside yogurt or chicken, gurasa too wet, names that found two foods.
+- Now: kibbeh is found by kobeba, basbousa by namoura, pita by khubz, baba ganoush by mutabbal. Monster Walk's Arabic name said sideways; the exercise walks forward and back.
+
 # BUNYAN 4.89 — as many meals as there are — 28 December 2026
 
 Owner, of "Breakfast, another way": "I really love this feature … I can click generate more and the coach generates other combinations (meals) that fit my needs and macros for this meal … starting with the preference first, giving all the possibilities"; and "it needs to be the famous and known combinations first, then later the relatively uncommon ones".
