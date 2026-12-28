@@ -318,12 +318,16 @@ function register(){
       if(fa){fa.value=String(pk.amt);fa.style.width=fitCh(pk.amt,"0")+"ch";}
     }else pk.n=up?(pk.n<1?1:pk.n+1):(pk.n>1?pk.n-1:0.5);
     render();return;});
-  has("fmore",function(){var pm=V.food.pick;pm.more=!pm.more;pm.how=null;render();return;});
-  has("fhow",function(){var ph=V.food.pick;if(ph.how){ph.how=null;render();return;}
-    import("../howto.js").then(function(m){if(V.food&&V.food.pick===ph){ph.how=m.howHtml;ph.more=false;render();}}).catch(function(){toast(t("That could not be opened. Try again."));});return;});
-  /* The same on a planned one's page. */
-  key("phow",function(){var po=V.pitem;if(!po)return;if(po.how){po.how=null;render();return;}
-    import("../howto.js").then(function(m){if(V.pitem===po){po.how=m.howHtml;render();}}).catch(function(){toast(t("That could not be opened. Try again."));});return;});
+  has("fmore",function(){V.food.pick.more=!V.food.pick.more;render();return;});
+  /* How to make it: its own page over the amount's (0: back), or a sheet over a planned food's. */
+  function howTo(then){import("../howto.js").then(function(m){then(m.howHtml);}).catch(function(){toast(t("That could not be opened. Try again."));});}
+  key("fhow",function(D){var ph=V.food.pick;if(D.fhow==="0"){ph.how=null;render();return;}
+    howTo(function(view){if(V.food&&V.food.pick===ph){ph.how={view:view,step:0};render();var sh=document.getElementById("sheet");if(sh)sh.scrollTop=0;}});return;});
+  key("phow",function(){var po=V.pitem,it=po&&planFor(po.id,whenOf(po))[po.i],f=it&&foodById(it.fid);if(!f||!f.r)return;
+    howTo(function(view){if(V.pitem===po)openSheet("howto",{view:view,f:f,g:num(it.grams)||f.s[0][1],step:0});});return;});
+  key("hownext",function(D){var own=V.sheet==="howto",o=own?V.sd:V.food&&V.food.pick&&V.food.pick.how;if(!o)return;
+    if(D.hownext!=="end"){o.step=+D.hownext;render();tap("light");return;}
+    if(own)closeSheet();else{V.food.pick.how=null;render();}return;});
   key("editfood",function(D){editAmount(whereOf(D.editfood));return;});
   has("fupdate",function(){
     var pk=V.food&&V.food.pick,w=pk&&pk.edit;if(!w)return;

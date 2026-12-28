@@ -9551,23 +9551,29 @@ await test("Products (owner, 28 Dec: \"save these barcodes … so when a client 
     return [j.filter(r=>soft.test(r[9])&&r[3]>80).length,j.filter(r=>r[9]==="cola"&&r[3]<5&&!/diet|z[eé]ro|max|light|free|sans|دايت|زيرو|لايت|خالي|بدون/i.test(r[1]+r[2])).length,j.filter(r=>/\bporcs?\b|prosecco|pancetta/i.test(r[1])).length,
       P.foodOf(["1","Chipsy","Chipsy",490,8,52,29,null,10,"crisps",0]).s[0][0],P.foodOf(["1","Chipsy","Chipsy",490,8,52,29,5,47,"crisps",1]).s[0][0],P.foodOf(["1","Cola","",42,0,10,0,null,500,"cola",1]).s[0][0],P.foodOf(["1","Chipsy","",490,8,52,29,null,10,"crisps",0]).fib===undefined];}),[0,0,0,"serving","pack","bottle",true],"what it is");
 });
-await test("How to make it (owner, 28 Dec: \"make sure the steps are easy and clear, and don't make the app overwhelmed\"): only on what is made in minutes, closed until asked for, for the amount chosen, three steps, in Arabic too; not on a dish",async page=>{
+await test("How to make it (owner, 28 Dec: \"make sure the steps are easy and clear, and don't make the app overwhelmed\"): only on what is made in minutes; a page of its own, its photos and the amount under each, one short step at a time with what it takes lit, for the amount chosen, back to where it was; in Arabic too; not on a dish",async page=>{
   for(const lang of ["en","ar"]){
     await eater(page,{lang});await pause(page,500);
     const see=async id=>{await page.evaluate(async id=>{const N=await import("/js/engine/nutrition.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));const D=N.FOODDB.concat((await (await fetch("/tools/foods-waiting.json")).json()).foods);
         V.sheet="addfood";V.sd={meal:"Lunch"};V.food={mode:"detail",tab:"search",sq:"",pick:{food:D.find(f=>f.id===id),si:0,n:1,u:null,amt:null,more:false,from:"search"}};(await import("/js/ui/render.js")).render();},id);await pause(page,400);};
     await see("koshari");eq(await page.$("#sheet [data-fhow]"),null,"not on a dish");
     await see("bulk_oats");eq([!!(await page.$("#sheet [data-fhow]")),await page.$("#sheet .fs-how")],[true,null],"there, and closed");
+    const read=()=>page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#sheet .fs-how "+s)];return {a:q("li b").map(e=>e.textContent),pics:q("li img").length,lit:q("li").map(e=>+e.classList.contains("on")).join(""),at:q("s.on").length,say:q("p").length,en:/[A-Za-z]{3}/.test(document.querySelector("#sheet .fs-how").textContent),wide:document.querySelector("#sheet").scrollWidth>innerWidth,cta:!!document.querySelector("#sheet [data-faddpick]"),long:q("p")[0].textContent.length};});
     await page.click("#sheet [data-fhow]");await page.waitForSelector("#sheet .fs-how");
-    const read=()=>page.evaluate(()=>({n:document.querySelectorAll("#sheet .fs-how ul li").length,st:document.querySelectorAll("#sheet .fs-how ol li").length,a:[...document.querySelectorAll("#sheet .fs-how ul li b")].map(e=>e.textContent),en:/[A-Za-z]{3}/.test(document.querySelector("#sheet .fs-how").textContent),wide:document.querySelector("#sheet").scrollWidth>innerWidth}));
-    const one=await read();eq([one.n,one.st,one.en,one.wide],[5,3,lang==="en",false],"what goes in it and three steps, "+lang);if(lang==="en")eq(one.a,["1¼ scoop","400 ml","8 tbsp","1","2 tbsp"],"by the scoop, the spoon and the piece");
-    await page.click('#sheet [data-fcount="1"]');await pause(page,300);const more=await read();eq(more.a[1]!==one.a[1],true,"it goes with the amount: "+more.a[1]);
-    await page.click("#sheet [data-fmore]");await pause(page,300);eq(await page.$("#sheet .fs-how"),null,"one of the two open at a time");
+    const one=await read();eq([one.a.length,one.pics,one.lit,one.at,one.say,one.en,one.wide,one.cta,one.long<60],[5,5,"01000",1,1,lang==="en",false,false,true],"photos, one step, the milk lit, nothing of the food's page under it, "+lang);
+    if(lang==="en")eq(one.a,["1¼ scoops","400 ml","8 tbsp","1","2 tbsp"],"by the scoop, the spoon and the piece");
+    await page.click('#sheet [data-hownext="1"]');await pause(page,200);const two=await read();eq([two.lit,two.at,await page.evaluate(()=>[...document.querySelectorAll("#sheet .fs-hb button")].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;}))],["10111",2,true],"then the rest");
+    await page.click('#sheet [data-hownext="2"]');await pause(page,200);await page.click('#sheet [data-hownext="1"]');await pause(page,200);eq((await read()).at,2,"and back a step");
+    await page.click('#sheet [data-hownext="2"]');await pause(page,200);await page.click('#sheet [data-hownext="end"]');await pause(page,300);eq([await page.$("#sheet .fs-how"),!!(await page.$("#sheet [data-faddpick]"))],[null,true],"done: the amount again");
+    await page.click('#sheet [data-fcount="1"]');await pause(page,200);await page.click("#sheet [data-fhow]");await page.waitForSelector("#sheet .fs-how");eq((await read()).a[1]!==one.a[1],true,"it goes with the amount");
     await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.sheet=null;V.food=null;(await import("/js/ui/render.js")).render();});}
   const all=await page.evaluate(async()=>{const H=await import("/js/ui/howto.js"),D=(await (await fetch("/foods.json")).json()).foods.concat((await (await fetch("/tools/foods-waiting.json")).json()).foods).filter(f=>f.r),AR=(await import("/js/i18n/ar.js")).AR;
-    const said=[].concat(...Object.values(H.STEPS),Object.values(H.ING).map(x=>x[0]),Object.values(H.THE),...Object.values(H.PINCH));
-    return [D.length>70,D.filter(f=>f.r.some(x=>!H.ING[x[0]])||!/<ol>(<li>[^<{]+<\/li>){2,3}<\/ol>/.test(H.howHtml(f,f.s[0][1]))).map(f=>f.id),said.filter(k=>!AR[k])];});
-  eq(all,[true,[],[]],"every recipe has its ingredients, its steps and its Arabic");
+    const said=[].concat(...Object.values(H.STEPS).map(x=>x.map(y=>y[0])),Object.values(H.ING).map(x=>x[0]),Object.values(H.THE),...Object.values(H.PINCH));
+    const pic=(await import("/js/data/foodicons.js")).FOOD_PHOTOS,box=document.createElement("div");
+    /* Every step says something and lights something, and everything that goes in is lit at some step. */
+    const bad=D.filter(f=>{const lit=new Set();let n=0;for(let i=0;i<4;i++){box.innerHTML=H.howHtml(f,f.s[0][1],i);const on=[...box.querySelectorAll("li")].map((e,j)=>e.classList.contains("on")?j:-1).filter(j=>j>=0);on.forEach(j=>lit.add(j));if(!on.length||!box.querySelector("p").textContent||/\{/.test(box.textContent))return true;n=box.querySelectorAll("li").length;}return lit.size!==n;}).map(f=>f.id);
+    return [D.length>70,D.filter(f=>f.r.some(x=>!H.ING[x[0]]||x[0]!=="pine"&&!pic[H.PIC[x[0]]||x[0]])).map(f=>f.id),bad,said.filter(k=>!AR[k])];});
+  eq(all,[true,[],[],[]],"every recipe has its ingredients with their photos, its steps and its Arabic");
 });
 await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
   await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);

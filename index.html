@@ -7899,16 +7899,33 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 /* A product's name is long, and what tells it from the next is at its end: two lines, not one cut short. */
 .afresults.two .afres-n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden}
 /* How to make it (4.93): what goes in, a line each, then the steps numbered. */
-.fs-how{margin-top:var(--s3);text-align:start}
-.fs-how ul,.fs-how ol{margin:0;padding:0;list-style:none}
-.fs-how ul li{display:flex;align-items:baseline;gap:var(--s2);padding:var(--s3) 0;border-top:1px solid var(--border);font-size:17px;color:var(--text)}
-.fs-how ul li:first-child{border-top:0}
-.fs-how li span:first-child{flex:1;min-width:0}
-.fs-how li b{font-weight:700}
-.fs-how li small{min-width:56px;text-align:end;font-size:15px;color:var(--sub)}
-.fs-how ol{margin-top:var(--s2);counter-reset:how}
-.fs-how ol li{position:relative;padding-block:var(--s2);padding-inline-start:44px;font-size:17px;line-height:1.45;color:var(--text);counter-increment:how}
-.fs-how ol li::before{content:counter(how);position:absolute;inset-inline-start:0;top:var(--s2);width:28px;height:28px;border-radius:var(--rpill);display:grid;place-items:center;background:var(--fs-well);font-size:15px;font-weight:700;line-height:1}
+.fs-two{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s2);margin-top:var(--s4)}
+.fs-two .fs-skip{margin:0}
+/* What goes in it, as photos; the step's own are lit, the rest wait. */
+.fs-how{padding:var(--s4) 0 var(--s2);text-align:center}
+.fs-how ul{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s5) 0;margin:0;padding:0;list-style:none}
+.fs-how li{display:flex;flex-direction:column;align-items:center;width:33.33%;padding:0 var(--s1);opacity:.32;transition:opacity var(--m-flow) var(--e-standard)}
+.fs-how li.on{opacity:1}
+.fs-how li .fpic{width:84px;height:84px;margin-bottom:var(--s2);border-radius:50%;overflow:hidden}
+.fs-how li .fpic img{width:100%;height:100%;object-fit:cover}
+.fs-how li b{font-size:17px;line-height:24px;font-weight:700;color:var(--text)}
+.fs-how li small{font-size:15px;line-height:20px;color:var(--sub)}
+.fs-amt .afhead-t{text-align:center}
+.fs-how .many li{width:25%}
+.fs-how .many .fpic{width:64px;height:64px}
+.fs-how .many b{font-size:15px;line-height:20px}
+.fs-how .many small{font-size:13px;line-height:18px}
+[dir=rtl] .fs-how li b{font-size:15px}
+.fs-hs{margin-top:var(--s6)}
+.fs-hs i{display:flex;justify-content:center;gap:var(--s2)}
+.fs-hs s{width:28px;height:4px;border-radius:var(--rpill);background:var(--fs-line);transition:background var(--m-flow) var(--e-standard)}
+.fs-hs s.on{background:var(--accent)}
+.fs-hs p{display:grid;place-items:center;min-height:68px;margin:var(--s4) 0;font-size:22px;line-height:32px;font-weight:600;color:var(--text);text-wrap:balance}
+.fs-hb{display:flex;align-items:center;gap:var(--s3)}
+#sheet .fs-hb .fs-go{flex:1;width:auto;min-width:0;margin:0}
+.fs-hp{flex:none;width:56px;height:56px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--fs-well);color:var(--text)}
+[dir=rtl] .fs-hp .fs-ic,[dir=rtl] .fs-hb [data-hownext]:not([data-hownext=end]) .fs-ic{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.fs-how li,.fs-hs s{transition:none}}
 /* ---- a photo for each workout day (owner, 25 Dec) ----------------------------------------
    One set of photos for the six looks, in their own colours everywhere (owner, 25 Dec: "no
    need to make them mono"); a touch lighter on light. */

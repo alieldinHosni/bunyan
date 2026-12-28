@@ -279,10 +279,8 @@ function vDetail(){
   h+=macros({k:about(f,n.kcal),p:r1(n.p),c:r1(n.c),f:r1(n.f)},null,{k:esc(t("Calories")),p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});
   h+=ed?goBtn('data-fupdate="1"',esc(t("Update")),"check","afcta"):goBtn('data-faddpick="1"',esc(V.sd&&V.sd.pone?t("Have this instead"):t("Add to {x}").replace("{x}",intoName())),"check","afcta");
   h+='<div class="fs-foot">'+(w?'<button class="tlink d" data-dropfood="'+esc(w.id+"|"+w.i)+'">'+esc(t("Remove"))+'</button>':'')
-   +(f.r?'<button class="tlink" data-fhow="1" aria-expanded="'+!!p.how+'">'+esc(t(p.how?"Hide how to make it":"How to make it"))+'</button>':'')
+   +(f.r?'<button class="tlink" data-fhow="1">'+esc(t("How to make it"))+'</button>':'')
    +'<button class="tlink afmore" data-fmore="1" aria-expanded="'+(p.more?"true":"false")+'">'+esc(t(p.more?"Hide nutrition facts":"Nutrition facts"))+'</button></div>';
-  /* What goes in it for this amount, and three steps (4.93, ui/howto.js). One of the two is open at a time. */
-  if(p.how)h+=p.how(f,g);
   if(p.more){
     var per=nutritionFor(f,100);
     /* What it all adds up to, a line each, in words: this amount beside 100 g, to compare foods with
@@ -409,6 +407,9 @@ function vQuick(){
 function vAddFood(){
   var st=V.food||{};
   var mode=st.mode||((st.items&&st.items.length)?"quick":"search");
+  /* How to make it, for the amount chosen (4.93, ui/howto.js): a page of its own, back to the amount. */
+  var hw=st.pick&&st.pick.how;
+  if(mode==="detail"&&hw)return '<div class="fs fs-amt">'+afHead("",{back:'data-fhow="0"',sub:'<span class="afsub"><b>'+esc(foodName(st.pick.food))+'</b></span>'})+hw.view(st.pick.food,pickAmount(st.pick).g,hw.step)+'</div>';
   if(mode==="detail"&&st.pick)return vDetail();
   if(mode==="quick")return vQuick();
   return vSearch();}

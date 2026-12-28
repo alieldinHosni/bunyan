@@ -806,6 +806,7 @@ function vSheet(){
   /* The food group's sheets live in views/addfood.js — three modes and the manual
      entry are more than belongs inline among twenty others. */
   else if(V.sheet==="addfood"){b=vAddFood();}
+  else if(V.sheet==="howto"){b='<div class="fs fs-amt">'+afHead("",{sub:'<span class="afsub"><b>'+esc(foodName(V.sd.f))+'</b></span>'})+V.sd.view(V.sd.f,V.sd.g,V.sd.step)+'</div>';}
   else if(V.sheet==="fwater"){b=waterSheet();}
   else if(V.sheet==="fplanm"){b=planMenu();}
   else if(V.sheet==="fmealm"){b=mealMenu();}
