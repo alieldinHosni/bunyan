@@ -6,7 +6,8 @@ First part of the owner's restructure (three tabs, the coach's bell, Profile wit
 - Equipment and workout reminders moved here from Profile. The guide is in Help and about.
 - Gone: dark and light a second time inside Look; "Changing it on the Home Screen", a box whose title said nothing (owner): one line now, the how is the coach's answer.
 - The coach's answers say the new paths, in both languages.
-- Next: the bell (all the coach says: what needs action, then the history), Profile with Strength, Body and Eating inside, the dock at three with the person's photo in it.
+- "Show the guide again" closes its panel first: from inside Help and about the guide had stayed hidden behind it (found by its test).
+- Next: Profile with Strength, Body and Eating inside; the dock at three with the person's photo in it; then the bell (all the coach says: what needs action, then the history). Owner, 28 Dec: food messages that need an action stay in the part under Add food, and Training gets a matching part under its main button for training ones.
 
 # BUNYAN 5.06 — seven more exercises — 28 December 2026
 

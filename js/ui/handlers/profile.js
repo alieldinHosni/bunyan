@@ -69,7 +69,7 @@ function copyText(tx,fieldId){
 function register(){
   /* Back to the initial: the photo is let go. */
   /* The page guides from the start: Training first, where the app opens. */
-  key("tourreset",function(){tourReset();resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);return;});
+  key("tourreset",function(){V.sheet=null;V.sd=null;tourReset();resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);return;});
   /* The photo placed in its circle: kept as the square the circle shows (256 px, as
      photos.js avatarFrom made it), or let go. */
   key("avsave",function(){var url=cropTo(256);clearCrop();
