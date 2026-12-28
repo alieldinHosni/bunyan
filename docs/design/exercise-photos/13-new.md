@@ -132,7 +132,7 @@ The app shows each one only when its photo is approved.
   3. Drive through the front heel to stand. Finish, then switch.
 
 ### 956. Smith Machine Romanian Deadlift
-- File: `Smith_Machine_Romanian_Deadlift.webp`
+- File: `Smith_Machine_Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall holding the bar in front of the thighs, knees soft.
@@ -140,7 +140,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze the glutes and stand up.
 
 ### 957. Smith Machine Reverse Lunge
-- File: `Smith_Machine_Reverse_Lunge.webp`
+- File: `Smith_Machine_Reverse_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Stand under the bar with it across the upper back, feet hip-width apart.
@@ -148,7 +148,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the front heel. Finish, then switch.
 
 ### 958. Barbell Reverse Lunge
-- File: `Barbell_Reverse_Lunge.webp`
+- File: `Barbell_Reverse_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall with the bar across the upper back.
@@ -156,7 +156,7 @@ The app shows each one only when its photo is approved.
   3. Drive through the front heel to return. Alternate legs.
 
 ### 959. Glute Kickback Machine
-- File: `Glute_Kickback_Machine.webp`
+- File: `Glute_Kickback_Machine.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Hold the handles and place one foot on the plate behind you, hips square.
@@ -164,7 +164,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Finish, then switch.
 
 ### 960. Machine Lat Pulldown
-- File: `Machine_Lat_Pulldown.webp`
+- File: `Machine_Lat_Pulldown.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Sit with the thighs under the pads and hold the handles overhead.
@@ -172,7 +172,7 @@ The app shows each one only when its photo is approved.
   3. Let the handles rise slowly until the arms are straight.
 
 ### 961. Machine Low Row
-- File: `Machine_Low_Row.webp`
+- File: `Machine_Low_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Sit with the chest on the pad and hold the low handles, arms straight.
@@ -180,7 +180,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze the shoulder blades, then return slowly.
 
 ### 962. Machine Pullover
-- File: `Machine_Pullover.webp`
+- File: `Machine_Pullover.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Sit with the back on the pad and the elbows on the arm pads, arms overhead.

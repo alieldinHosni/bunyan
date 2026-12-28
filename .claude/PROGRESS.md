@@ -1,3 +1,7 @@
+# BUNYAN 5.06 — seven more exercises — 28 December 2026
+
+With their photos (#956 to #962): Smith Machine Romanian Deadlift, Smith Machine Reverse Lunge, Barbell Reverse Lunge, Glute Kickback Machine, Machine Lat Pulldown, Machine Low Row, Machine Pullover. #943 and #963 are made again at the end.
+
 # BUNYAN 5.05 — nothing more to eat once the day is full — 28 December 2026
 
 Owner's screen, 22:05, 280 kcal over: "Your body needs more fuel. 125 g to go", with dates and bananas to tap. The card looked at the carbs alone.
