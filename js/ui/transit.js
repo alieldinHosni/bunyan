@@ -17,6 +17,7 @@
    - The ground's picture changes with the page, over the same time and curve
      (js/ui/bgart.js reads PAGE; under a finger it follows the finger: bgFollow). */
 import {countTo, isReduced} from "./motion.js";
+import {syncMore} from "./view.js";
 
 /* 300 ms (owner, 18 Dec: "as fast as the one in Claude"): the same curve, sooner done;
    it was 520. */
@@ -81,12 +82,21 @@ function settle(el){
    same, from its row to its picture.
    from, to: a selector on the page left and on the one opened, of the same thing. zoomFrom
    before the page is redrawn, zoomTo after it. Opacity and transform only; nothing is left. */
-var ZOOM={ms:380,out:120,late:90,rest:240,ease:"cubic-bezier(0.32, 0.72, 0, 1)"},_zoom=null;
+/* The page left and the one coming in change over the same time, one going as the other comes: faded one
+   after the other, the whole screen went pale between them, a flash (owner, 28 Dec: "make sure nothing is
+   flashing in these pages"). */
+var ZOOM={ms:380,out:160,late:10,rest:190,ease:"cubic-bezier(0.32, 0.72, 0, 1)"},_zoom=null;
 /* The round part of it: a plate's rim without its fork and knife. */
 function roundOf(el){return (el.querySelector(".fd-rim")||el.querySelector(".fs-mph,i")||el).getBoundingClientRect();}
 /* All of the page but what carries el. */
 function aside(root,el){
   var out=[];for(var e=el;e&&e!==root;e=e.parentElement)[].forEach.call(e.parentElement.children,function(k){if(k!==e)out.push(k);});
+  return out;}
+/* The cards el stands in: they are of its page, so their ground and edge go and come with the rest of it. Left
+   as they were, an empty white box lay over the page coming in until it had landed. */
+function cardsOf(root,el){
+  var out=[];for(var e=el.parentElement;e&&e!==root;e=e.parentElement){var c=getComputedStyle(e);
+    if(c.backgroundColor!=="rgba(0, 0, 0, 0)"||parseFloat(c.borderTopWidth)||c.boxShadow!=="none")out.push([e,{backgroundColor:c.backgroundColor,borderColor:c.borderTopColor,boxShadow:c.boxShadow},{backgroundColor:"transparent",borderColor:"transparent",boxShadow:"none"}]);}
   return out;}
 /* The transform that puts el's round part on the rect r. */
 function onto(el,r){
@@ -103,7 +113,7 @@ function zoomFrom(app,from,to){
 function setAside(app){
   var b=app.getBoundingClientRect(),g=app.cloneNode(false),held=[];
   app.querySelectorAll("*").forEach(function(x){if(x.scrollLeft||x.scrollTop)held.push([x,x.scrollLeft,x.scrollTop]);});
-  g.classList.remove("tapd","pagein");g.classList.add("stillcopy");g.setAttribute("aria-hidden","true");g.inert=true;
+  g.classList.remove("tapd","pagein","fades");g.classList.add("stillcopy");g.setAttribute("aria-hidden","true");g.inert=true;
   g.style.cssText="position:fixed;left:"+b.left+"px;top:"+b.top+"px;width:"+b.width+"px;margin:0;box-sizing:border-box;pointer-events:none;z-index:1";
   document.body.appendChild(g);while(app.firstChild)g.appendChild(app.firstChild);
   g.querySelectorAll("[id]").forEach(function(x){x.removeAttribute("id");});
@@ -112,7 +122,7 @@ function setAside(app){
   return g;}
 function zoomTo(app,z){
   var el=app.querySelector(z.to);if(!el){z.g.remove();return;}
-  var rest=aside(app,el).filter(function(e){return e.getClientRects().length;}),full=rest.map(function(e){return getComputedStyle(e).opacity;}),as=[],done=false;
+  var rest=aside(app,el).filter(function(e){return e.getClientRects().length;}),full=[],as=[],done=false;
   /* Held at the start by their own style: WebKit draws a frame before an animation has begun. */
   rest.forEach(function(e){e.style.opacity="0";});el.style.opacity="0";
   var end=function(){if(done)return;done=true;if(_zoom===end)_zoom=null;
@@ -123,15 +133,35 @@ function zoomTo(app,z){
      still before it is seen. */
   Promise.resolve().then(function(){
     if(done)return;if(!el.isConnected){end();return;}
+    /* What each comes in to, now that the page knows whether it is scrolled: what it keeps hidden stays so. */
+    syncMore();
+    rest.forEach(function(e,i){e.style.opacity="";full[i]=getComputedStyle(e).opacity;e.style.opacity="0";});
     var r=roundOf(el),run=function(e,f,o){o.fill="both";var a=e.animate(f,o);a.id="zoom";as.push(a);return a;};
     var a=onto(z.el,r),b=onto(el,z.r);
     el.style.transformOrigin=z.el.style.transformOrigin="0 0";el.style.transform=b;
     aside(z.g,z.el).forEach(function(e){run(e,[{opacity:getComputedStyle(e).opacity},{opacity:0}],{duration:ZOOM.out,easing:"linear"});});
+    cardsOf(z.g,z.el).forEach(function(x){run(x[0],[x[1],x[2]],{duration:ZOOM.out,easing:"linear"});});
+    cardsOf(app,el).forEach(function(x){run(x[0],[x[2],x[1]],{duration:ZOOM.rest,delay:ZOOM.late,easing:"linear"});});
     run(z.el,[{transform:"none"},{transform:a}],{duration:ZOOM.ms,easing:ZOOM.ease});
     run(z.el,[{opacity:1},{opacity:0}],{duration:ZOOM.ms*.42,delay:ZOOM.ms*.12,easing:"linear"});
     /* Under the other from the start, so the two never make a paler one between them. */
     run(el,[{opacity:0},{opacity:1}],{duration:ZOOM.ms*.2,easing:"linear"});
-    rest.forEach(function(e,i){run(e,[{opacity:0},{opacity:full[i]}],{duration:ZOOM.rest,delay:ZOOM.late,easing:"ease-out"});});
+    rest.forEach(function(e,i){run(e,[{opacity:0},{opacity:full[i]}],{duration:ZOOM.rest,delay:ZOOM.late,easing:"linear"});});
     run(el,[{transform:b},{transform:"none"}],{duration:ZOOM.ms,easing:ZOOM.ease}).onfinish=end;
     setTimeout(end,ZOOM.ms+200);});}
-export {entranceAtStart, entranceGo, entranceHold, gestureMs, PAGE, settle, zoomFrom, zoomTo};
+/* Two of Food's pages with no picture between them (the day and its meal plan): the one goes as the other comes,
+   over the same time, in place. A page drawn part seen over nothing was a pale frame on every way in and out. */
+function fadeFrom(app){
+  if(isReduced()||!app.animate)return null;
+  if(_zoom)_zoom();
+  return {g:setAside(app),fade:true};}
+function fadeTo(app,z){
+  var as=[],done=false;app.style.opacity="0";
+  var end=function(){if(done)return;done=true;if(_zoom===end)_zoom=null;app.style.opacity="";
+    as.forEach(function(a){try{a.cancel();}catch(e){}});z.g.remove();};
+  _zoom=end;
+  Promise.resolve().then(function(){
+    if(done)return;
+    [[z.g,1,0,ZOOM.out],[app,0,1,ZOOM.rest]].forEach(function(x){var a=x[0].animate([{opacity:x[1]},{opacity:x[2]}],{duration:x[3],easing:"linear",fill:"both"});a.id="zoom";as.push(a);});
+    as[1].onfinish=end;setTimeout(end,ZOOM.rest+200);});}
+export {entranceAtStart, entranceGo, entranceHold, fadeFrom, fadeTo, gestureMs, PAGE, settle, zoomFrom, zoomTo};

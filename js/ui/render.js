@@ -35,7 +35,7 @@ import {syncRulers} from "./ruler.js";
 import {syncWall} from "./hwall.js";
 import {syncBgArt} from "./bgart.js";
 import {startArts} from "./art.js";
-import {PAGE, settle, zoomFrom, zoomTo} from "./transit.js";
+import {fadeFrom, fadeTo, PAGE, settle, zoomFrom, zoomTo} from "./transit.js";
 import {syncCoach} from "./coachfab.js";
 import {keepRead} from "./liveread.js";
 import {simple} from "../engine/feat.js";
@@ -263,7 +263,7 @@ function render(){
      it. Going back puts the page where it was left, after this (nav.js). */
   var fresh=(moved||navDepth()>lastDepth)&&!V.osBack&&!V.tswiped;
   /* Came in by a swipe: its drawings were already drawn on the copy that brought it. */
-  var place={view:view,meal:V.meal,pitem:V.pitem,pslot:V.pslot},zm=moved&&!V.osBack&&!V.tswiped?zoomPair(lastPlace,place):null;lastPlace=place;
+  var place={view:view,meal:V.meal,pitem:V.pitem,pslot:V.pslot},zm=moved&&!V.osBack&&!V.tswiped&&!lastSheet&&!V.sheet?zoomPair(lastPlace,place)||(lastPlace&&/^food\//.test(lastPlace.view)&&/^food\//.test(view)?[]:null):null;lastPlace=place;
   var swipedIn=!!(V.tswiped||V.pswiped||kept||zm);
   /* Note what has focus and where the caret sits before the rebuild destroys it.
      Restoring the caret to the end of the value, which is what this used to do,
@@ -322,7 +322,7 @@ function render(){
   var asNow=V.assess&&V.asd?V.asd.step:-1,sameAs=asNow===lastAs;lastAs=asNow;
   /* The workout's list keeps its own place as it opens and closes (motion.js glideRows). */
   var keep=!moved&&!kept&&sameEx&&sameAs&&!(before&&S.active&&appEl.querySelector(".sess .wkl-x")),st0=keep?beforePage(appEl):null;
-  if(zm)zm=lastSheet||V.sheet?null:zoomFrom(appEl,zm[0],zm[1]);
+  if(zm)zm=zm[0]&&zoomFrom(appEl,zm[0],zm[1])||fadeFrom(appEl);
   if(moved)replace(appEl,h); else patch(appEl,h);
   /* The assessment's foods and meals need the food list: asked for as it opens, and the
      page drawn again when it is in. */
@@ -331,7 +331,7 @@ function render(){
   if(keep)afterPage(appEl,st0);else clearHold();
   glideCards(appEl,before);
   slideSection(appEl,moved,sc);
-  if(zm)zoomTo(appEl,zm);
+  if(zm)(zm.fade?fadeTo:zoomTo)(appEl,zm);
   else if(pm)pageMove(appEl,pm);
   /* A swipe between the dock's tabs brought the page in itself (exswipe.js). */
   else if(moved&&!V.tswiped&&!V.osBack){ void appEl.offsetWidth; appEl.classList.add("pagein"); }

@@ -4406,10 +4406,11 @@ await test("Back (owner, 4 Nov): the phone's own back swipe has already slid the
   eq(await ev(page,"V.fplan"),"plan","back on the meal plan");
   await planMenu(page,'[data-myfoods]');await pause(page,500);
   /* The arrow (3.36, owner 19 Dec: "the pages bounce left and right"): no copy of the old page;
-     the new one comes in from a little to the side and from clear, held clear until it does. */
+     the new one comes in from a little to the side and from clear, held clear until it does. In Food (4.87) the page
+     left stays under it and goes as it comes, both in place: nothing pale between them. */
   const ar=await page.evaluate(()=>new Promise(res=>{window.addEventListener("popstate",()=>setTimeout(()=>{const a=document.getElementById("app"),an=a.getAnimations()[0],k=an&&an.effect.getKeyframes();
-    res([!!document.querySelector(".stillcopy"),a.style.opacity,!!k&&+k[0].opacity===0.55&&!k[0].transform]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
-  eq(ar,[false,"0.55",true],"the arrow: the page alone, up from part seen, in place (20 Dec: from clear it flashed)");
+    res([!!document.querySelector(".stillcopy"),!!k&&+k[0].opacity===0&&+k[1].opacity===1&&!k[0].transform]);},0),{once:true});document.querySelector('#app [data-back]').click();}));
+  eq(ar,[true,true],"the arrow: one page for the other, in place");
   await pause(page,900);
   eq(await ev(page,"[V.fplan,document.getElementById('app').style.transform||'',document.getElementById('app').style.opacity||'',document.getElementById('app').getAnimations().length,!!document.querySelector('.stillcopy')]"),["plan","","",0,false],"landed, nothing left held");
 });
@@ -9490,6 +9491,22 @@ await test("A meal opens out of its circle and closes back into it (4.85), a pla
   eq(await page.evaluate(async()=>[(await import("/js/ui/view.js")).V.meal,document.querySelectorAll(".stillcopy").length]),["Dinner",0],"quick taps");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.prefs.anim=false;V.meal=null;(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await page.evaluate(()=>{document.querySelector('#app [data-meal="Lunch"]').click();return [document.querySelectorAll(".stillcopy").length,!!document.querySelector("#app .fs-meal")];}),[0,true],"still, with motion off");
+});
+await test("Nothing flashes between Food's pages (4.87, owner 28 Dec: \"it keeps flashing when I open any of the meals pages, and when I get back\"): what the day keeps under its first screen stays hidden all the way there and back, the page left is there until the next one is, no empty card is left over it, and the calories do not count again; shown still under a scroll",async page=>{
+  await eater(page,{lang:"en"});await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.use="food";(await import("/js/ui/render.js")).render();});await pause(page,700);
+  eq(await page.evaluate(()=>[...document.querySelectorAll("#app .fs-home~*")].map(e=>getComputedStyle(e).opacity).join()),"0","there is something under the first screen, and it is hidden");
+  const go=sel=>page.evaluate(async sel=>{
+    const eff=e=>{let o=1;for(let x=e;x&&x!==document.documentElement;x=x.parentElement)o*=+getComputedStyle(x).opacity;return o;},clear=c=>/, 0\)$|transparent/.test(c)&&c!=="rgb(0, 0, 0)";
+    document.querySelector("#app "+sel).click();let under=0,pale=9,box=0,num=0;const t0=performance.now();
+    while(performance.now()-t0<700){await new Promise(requestAnimationFrame);const t=performance.now()-t0,g=document.querySelector("body>.stillcopy"),head=[...document.querySelectorAll(".fs-top,.dayb,.fs-home>:first-child")];
+      document.querySelectorAll(".fs-home~*").forEach(e=>{under=Math.max(under,eff(e));});
+      if(head.length)pale=Math.min(pale,head.reduce((a,e)=>a+eff(e),0));
+      if(g&&t>330)g.querySelectorAll(".fs-card,.fs-rows,.fs-sum").forEach(e=>{if(eff(e)>.05&&!clear(getComputedStyle(e).backgroundColor))box++;});
+      const n=document.querySelector("#app:not(.stillcopy) .fs-left b");if(n&&n.textContent!==new Intl.NumberFormat("en").format(+n.dataset.countTo))num++;}
+    return [+under.toFixed(2),pale>.7,box,num];},sel);
+  for(const [sel,n] of [['[data-meal="Lunch"]',"a meal"],['[data-pitem="Lunch|0"]',"its food"],["[data-back]","back"],["[data-back]","home"],[".fs-planb","the plan"],['[data-pslot="Lunch"]',"its meal"],["[data-back]","back to the plan"],["[data-back]","home from it"]])
+    eq(await go(sel),[0,true,0,0],n+": hidden stays hidden, never pale, no empty card, no counting");
+  await page.evaluate(()=>window.scrollTo(0,200));await pause(page,600);eq(await page.$eval("#app .fs-home+*",e=>getComputedStyle(e).opacity),"1","and comes in with a scroll");
 });
 /* 4.86 (owner, 28 Dec, the plan's three pages): "why would I log this whole plan from here … redesign this better, to be more
    making sense, more familiar and easy to predict the feature and every button in where it makes the most sense". */

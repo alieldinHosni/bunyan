@@ -7534,8 +7534,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* What is only sometimes there comes right under the button. The dock stands over that
    place until the page is scrolled, so it fades in with the scroll (view.js syncMore). */
 .fs-home+*,.fs-pl>.fs-go+*{margin-top:var(--s5)}
-.fs-home~*,.fs-pl>.fs-go~*{transition:opacity var(--m-comp) var(--e-standard)}
-:root:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*),.stillcopy.peek :is(.fs-home~*,.fs-pl>.fs-go~*){opacity:0;pointer-events:none}
+#app.fades :is(.fs-home~*,.fs-pl>.fs-go~*){transition:opacity var(--m-comp) var(--e-standard)}
+#app:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*),.stillcopy:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*),.stillcopy.peek :is(.fs-home~*,.fs-pl>.fs-go~*){opacity:0;pointer-events:none}
 /* Said on the page itself now, not on a card. */
 .fs-home .fring-sig .fring-sig-t{color:var(--text)}
 /* The day's meals */
