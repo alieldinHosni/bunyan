@@ -1,5 +1,6 @@
 /* Bunyan — the coach's routing: a day told in one message, and the asking itself (js/ui/answers/route.js gathers them;
    road map step 4, 25 Nov: split by topic as it was, no answer's words or figures changed). */
+import {mealAnswer, mealAsk} from "./ans-meal.js";
 import {t, tm} from "../../i18n/dict.js";
 import {A, act, fill, l, list, n, p, src, uiLang, withLang} from "./kit.js";
 import {dayAsk} from "./ans-day.js";
@@ -453,6 +454,8 @@ function refigure(q,last){
   var was=String(last.qq||last.q||"");if(m&&/a glass|كوبايه/.test(was)&&!/\d/.test(was)&&+m[1]<20)return "add "+m[1]+" glasses of water";return m&&/\d/.test(was)?normalize(was).f.replace(/\d+(?:[.,]\d+)?( ?k\b)?/,m[1]+(m[2]==="k"?"k":"")):"";}
 var JOINED=0,EXHOW=0;
 function askRead(q,id,lang){
+  /* What to eat, planned with them, is read as said (ans-meal.js), not rewritten first. */
+  if(!id&&S.onboarded&&FOODDB&&!isSafety(q)&&mealAsk(q))return askOne(q,null,lang);
   if(!id&&S.onboarded&&!isSafety(q)&&!JOINED){
     var c0=S.chat,lx=lastExchange(),pq=plainer(q),as=refigure(q,lx)||(/^(how many calories in|كام سعره في) /.test(pq)?pq:"")||(lx&&lx.ag&&/^(confirm|pick)$/.test(lx.ag.s)||commandOf(q,S.prefs.unit)&&!/^(steps|sleep)/i.test(q)?"":plainer(q)),mp=null;
     if(as){JOINED=1;try{mp=withLangOf(lang||(/[\u0600-\u06FF]/.test(q)?"ar":""),function(L){var fl=FORCEL;if(L)FORCEL=L;try{return askRead(as,null,L||lang);}finally{FORCEL=fl;}});}finally{JOINED=0;}
@@ -547,7 +550,7 @@ function askOne(q,id,lang){
   var R=null,dz=null;
   if(!id&&S.onboarded){R=readOf(String(q).trim().slice(0,300),prev);try{dz=decide(R,String(q));}catch(e){dz=null;}it.reading=R;}
   var me=null;if(!id){try{me=aboutMe(String(q).trim().slice(0,300),R);}catch(e){me=null;}}
-  if(me)dz=null;
+  if(me||!id&&S.onboarded&&FOODDB&&mealAsk(q))dz=null;
   if(dz&&dz.redo&&REDO<2){REDO++;var mr,fl=FORCEL;if(dz.lang)FORCEL=dz.lang;try{mr=askOne(dz.redo,null,L);}finally{REDO--;FORCEL=fl;}
     /* Read in English, a question is answered only by a written answer or a rule: a
        textbook passage found for the English words is not offered for the Arabic. */
@@ -563,12 +566,16 @@ function askOne(q,id,lang){
     if(!id){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
-      var rcp=null,wf=womenFaq(text),cq=null;
+      var rcp=null,wf=womenFaq(text),cq=null,mk=null;
       VIA="firm";
       if(wf){iid="faq";it.faq=wf;byR=true;}
-      else if(me&&me.id==="day2"&&me.dy.k==="q"){iid="day2";byR=true;it.dy=me.dy;}
+      else if(me&&me.id==="day2"&&me.dy.k==="q"&&!(S.onboarded&&FOODDB&&mealAsk(text))){iid="day2";byR=true;it.dy=me.dy;}
       else if(scopeOf(text))iid="scope";
       else if(S.onboarded&&(losesWorry(text)||asksLess(text)&&!SETKCAL.test(fold(text))&&whyNoCut(who()))){iid="hold";byR=true;}
+      /* What to eat, planned with them: another meal, a food they feel like or have, love or leave out
+         (ans-meal.js). It comes after the limits above, and before the readings that only know names. */
+      else if(S.onboarded&&FOODDB&&!offSide("eat")&&(mk=mealAsk(text))){VIA="meal";var ma=null;try{ma=mealAnswer(mk);}catch(e){ma=null;}
+        if(ma)return {q:text,id:/^(skipped|toomuch)$/.test(mk.k)?"quick":"app",at:Date.now(),b:[],acts:ma.s==="pick"?[]:ma.acts||[],ag:ma,lang:L};}
       else if(me){iid=me.id;byR=true;it.th=me.th;it.self=me.self;it.lq=me.lq;it.only=me.only;it.rq=me.rq;it.an=me.an;it.talk=me.talk;it.fo=me.fo;it.sm=me.sm;it.dy=me.dy;it.nx=me.nx;}
       else if(WHYQ.test(fold(text))&&!namedFood(text,true)){iid=WHYSC.test(fold(text))?"weight":"plateau";byR=true;}
       else if(cq=canAsk(text)){iid="cando";it.ex=cq;byR=true;}
@@ -697,7 +704,7 @@ function askOne(q,id,lang){
   /* A thread with nothing to say to it is read again, on its own. */
   if(!id&&!NOTHREAD&&me&&me.id==="thread"&&msg.id==="unknown"){NOTHREAD=1;var c1=S.chat,m1=null;try{m1=askOne(q,null,L);}catch(e){}finally{NOTHREAD=0;S.chat=c1;}
     if(m1&&!m1.tap&&m1.id!=="unknown")msg=m1;}
-  if(!id&&!MEANT&&S.onboarded){var mm=null,lost=/^(unknown|smart|clarify)$/.test(msg.id)||/^(thanks|hello)$/.test(msg.id)&&fold(q).split(" ").length>3&&!(me&&me.id)
+  if(!id&&!MEANT&&S.onboarded&&VIA!=="meal"){var mm=null,lost=/^(unknown|smart|clarify)$/.test(msg.id)||/^(thanks|hello)$/.test(msg.id)&&fold(q).split(" ").length>3&&!(me&&me.id)
       ||msg.id==="faq"&&VIA==="rule"&&!backed("faq:"+msg.faq,text0(q))
       ||msg.id==="foodlog"&&msg.ag&&msg.ag.s==="say"&&isQuestion(text0(q));
     try{mm=lost?ELSEWHERE.some(function(x){return x[1].test(fold(q));})||/^remind|^فكرني/.test(fold(q))?null:meantBy(text0(q),R,L):better(text0(q),R,L,msg,VIA);}catch(e){mm=null;}if(mm)msg=mm;}

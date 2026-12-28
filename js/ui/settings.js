@@ -13,6 +13,7 @@
      - a row that opens somewhere else has a chevron.
    Nothing here is a native drop-down, and no raw backup text is on screen unless
    asked for. */
+import {leftName} from "../engine/nutrition.js";
 import {signedIn} from "../engine/cloud.js";
 import {crashNotes} from "./crashnote.js";
 import {cropHtml, cropping} from "./avcrop.js";
@@ -442,7 +443,9 @@ function foodSheet(){
    +'<section class="sg"><h3 class="sg-h">'+t("What you eat")+'</h3><div class="sg-list"><div class="srow srow-pick">'+words(t("Diet"),"")
    +'<div class="aschips">'+NDIET.map(function(d){return nchip("nset","diet|"+d[0],t(d[1]),diet===d[0]);}).join("")+'</div></div>'
    +'<div class="srow srow-pick">'+words(t("Leave out"),t("Never put in your meal plan"))
-   +'<div class="aschips">'+NAVOID.map(function(d){return nchip("navoid",d[0],t(d[1]),av.indexOf(d[0])>=0);}).join("")+'</div></div>'
+   +'<div class="aschips">'+NAVOID.map(function(d){return nchip("navoid",d[0],t(d[1]),av.indexOf(d[0])>=0);}).join("")
+     /* Foods left out one by one (the coach: "I hate broccoli"): each a chip, a tap puts it back. */
+     +av.filter(function(x){return x.charAt(1)===":";}).map(function(x){return nchip("navoid",x,leftName(x),true);}).join("")+'</div></div>'
    +sw('data-toggle="powder"',t("Protein powder"),t("A shake can close the protein gap in the plan"),!!pr.powder)
    +'</div></section>'
    +'<p class="sg-f">'+esc(t("These shape your meal plan. Rebuild it to use them now; you see it before anything changes."))+'</p>'

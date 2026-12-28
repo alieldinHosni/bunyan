@@ -710,7 +710,9 @@ function register(){
     if(holdCoach(function(){return undo(m.at);})){m.ag.s="undone";saveDB();render();}return;});
   /* A choice on a pick, or None of these: one more exchange, as if typed. */
   key("agpick",function(D,el){var pr=String(D.agpick).split("|"),from=fromEl(el);
-    loadFoods(function(){if(follow(pr[0],+pr[1])){saveDB();render();land(from);toEnd();}});return;});
+    loadFoods(function(){var m=follow(pr[0],+pr[1]);if(!m)return;saveDB();render();land(from);toEnd();
+      /* Chosen is done, where the choice is one that Undo takes back (a meal for today). */
+      if(m.ag&&m.ag.run&&m.ag.s==="confirm")dispatchTap({agrun:String(m.at)},document.createElement("button"),{},{typingAsk:false});});return;});
   /* What the person said, kept in their words under the kind they picked
      (js/coach/context.js), or not kept; and deleted when they ask. */
   key("ctxadd",function(D,el){var m=lastAsked(el);if(!m)return;
@@ -778,7 +780,9 @@ function register(){
   key("cokeep",function(D){var ck=D.cokeep,cb=JSON.parse(JSON.stringify(S.coachDismiss||{}));coachSetAside(ck,14);saveDB();render();
     toast(t("Set aside for two weeks."),function(){S.coachDismiss=cb;saveDB();render();});return;});
   /* A meal plan from the targets, from Food's plan section, and another version of it. */
-  key("pgen",function(){if(V.sheet){V.sheet=null;V.sd=null;}openMealPlan(mealPrefs());return;});
+  key("pgen",function(D){if(V.sheet){V.sheet=null;V.sd=null;}
+    /* "m3": the same plan in three meals a day (the coach's answer to "I want 3 meals"). */
+    var mp=mealPrefs(),mn=/^m([2-6])$/.exec(D.pgen);if(mn)mp.meals=+mn[1];openMealPlan(mp);return;});
   on(function(D){return D.pgenmore&&V.pgen;},function(){V.pgen.variant=(V.pgen.variant||0)+1;V.pparse=buildMealPlan(S.goals,V.pgen);render();return;});}
 
 export {register};

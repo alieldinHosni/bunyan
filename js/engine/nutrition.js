@@ -413,6 +413,9 @@ function foodById(id){
 var MISSED=false;
 function namesMissed(){var m=MISSED&&!FOODDB;MISSED=false;return m;}
 /* x: a food, or a logged item ({fid, n}). */
+/* One thing left out by its own name: "x:" and a food's id, "k:" and a kind of food (mealplan.js FAMILY). */
+var KINDNAME={mango:"Mango",banana:"Banana",apple:"Apple",orange:"Orange",dates:"Dates",strawberry:"Strawberries",pasta:"Pasta",rice:"Rice",potato:"Potato",bread:"Bread",tuna:"Tuna",salmon:"Salmon",beans:"Ful",lentils:"Lentils",cheese:"Cheese",yogurt:"Yogurt",oats:"Oats",tomato:"Tomato",burger:"Burger"};
+function leftName(v){return v.charAt(0)==="k"?t(KINDNAME[v.slice(2)]||v.slice(2)):foodName({fid:v.slice(2)});}
 function foodName(x){
   if(!x)return "";
   var f=x.kcal!=null&&x.per!=null&&x.id?x:foodById(x.fid||x.id),own=x.n||(f&&f.n)||"";
@@ -444,4 +447,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};

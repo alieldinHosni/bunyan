@@ -15,6 +15,7 @@
    program has, a food is one the database (or My Foods) has; when none is close, the
    answer says so and points to where it can be found. The change itself is run by
    js/ui/handlers/actions.js, the same way the screens' own buttons run it. */
+import {mealChosen} from "./answers/ans-meal.js";
 import {busyHere} from "./sheets.js";
 import {actKcal, actRate, isActivity} from "../data/activities.js";
 import {exRec, difficultyOf, exSteps, EXDB, isCompound as isCompoundName, isFav, LIB, movementOfEx, muscleOf as muscleOfName, MUSCLES, patternOf, pickable} from "../data/exercises.js";
@@ -1000,6 +1001,7 @@ function proceed(ag,v){
     if(v2)p.done=(p.done||[]).concat([{fid:v2,qty:c.qty,unit:c.unit}]);else p.miss=(p.miss||[]).concat([c.raw||c.q]);
     p.todo=p.todo.slice(1);return planMany(p);}
   if(ag.act==="meal.swap")return swapNext(p);
+  if(ag.act==="meal.set")return mealChosen(p);
   return null;}
 
 

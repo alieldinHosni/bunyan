@@ -131,4 +131,4 @@ function importName(m,i){
   if(!m.name)return t("Meal {n}").replace("{n}",i+1);
   return m.name;}
 
-export {eatenAt, leftFor, leftOn, ownPlanFor, planChanged, planFor, slotsOn, importName, dayMeals, hasPlan, isNamedId, mealName, mealSlots, mealStyle, NAMED, newSlot, nextMeal, numberedName, ownSlot, ownSlots, planOf, setStyle, slotOf};
+export {dayCopy, sigOf, eatenAt, leftFor, leftOn, ownPlanFor, planChanged, planFor, slotsOn, importName, dayMeals, hasPlan, isNamedId, mealName, mealSlots, mealStyle, NAMED, newSlot, nextMeal, numberedName, ownSlot, ownSlots, planOf, setStyle, slotOf};

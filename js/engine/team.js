@@ -176,7 +176,7 @@ function judge(c,goal){
   else if(c.f==="meals"){
     /* What they leave out is often an allergy: a meal with it is not taken in, whoever sent it. A food is
        the list's own only when its name is too; one the list does not know is not taken on trust. */
-    var pr=S.prefs||{},pref={diet:pr.diet,avoid:pr.avoid||[]},strict=pref.avoid.length>0||pref.diet&&pref.diet!=="any",by=Object.create(null),nm=Object.create(null);(FOODDB||[]).forEach(function(f){by[f.id]=f;nm[f.n.toLowerCase()]=f;});
+    var pr=S.prefs||{},pref={diet:pr.diet,avoid:pr.avoid||[]},strict=pref.avoid.some(function(x){return x.charAt(1)!==":";})||pref.diet&&pref.diet!=="any",by=Object.create(null),nm=Object.create(null);(FOODDB||[]).forEach(function(f){by[f.id]=f;nm[f.n.toLowerCase()]=f;});
     var bad=[],odd=[],k=0,p=0;c.now.meals.forEach(function(m){m.plan.forEach(function(i){k+=num(i.kcal);p+=num(i.p);
       var d=by[i.fid];if(!d||d.n!==i.n)d=nm[String(i.n).toLowerCase()];var f=d||{id:"x",n:i.n};
       if(!allowed(f,pref)){if(bad.indexOf(i.n)<0)bad.push(i.n);}else if(strict&&f!==d&&odd.indexOf(i.n)<0)odd.push(i.n);});});

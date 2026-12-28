@@ -7614,6 +7614,16 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-cc p .fs-ic{width:18px;height:18px}
 .fs-cc>div{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
 .fs-cc button{min-height:48px;padding:0 var(--s2);border:0;border-radius:var(--rpill);background:var(--bg);color:var(--text);font-size:15px;font-weight:600}
+/* Whole meals to choose from. */
+.fs-mi{display:grid;gap:var(--s3);margin-top:var(--s4)}
+.fs-mic{display:block;width:100%;padding:var(--s4);border:0;border-radius:var(--r5);background:var(--fs-well);color:var(--text);text-align:start}
+.fs-mip{display:flex;margin-bottom:var(--s2)}
+.fs-mip img{width:52px;height:52px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--fs-well)}
+.fs-mip img+img{margin-inline-start:-10px}
+.fs-mic b{display:block;font-size:17px;line-height:23px;font-weight:600}
+.fs-mic small{display:flex;align-items:center;gap:var(--s1);margin-top:2px;font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
+.fs-mic i{display:inline-flex;align-items:center;gap:2px;font-style:normal}
+.fs-mic .fs-ic{width:15px;height:15px}
 /* A food's nutrition, a line each. */
 .fs-nt{width:100%;margin-top:var(--s3);border-collapse:collapse;font-size:17px;color:var(--text)}
 .fs-nt.fs-nt :is(th,td){padding:var(--s3) 0;border:0;font-size:17px;font-weight:500;letter-spacing:0;text-transform:none;color:inherit;text-align:end;white-space:nowrap}
@@ -7626,12 +7636,16 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-ns{margin:var(--s2) 0 0;font-size:14px;color:var(--sub)}
 /* A meal is its foods: its plate and calories side by side, so the button is in sight above the
    dock, on an iPhone's Home Screen too (4.82). */
-.fs-meal{--fs-p:104px}
-.fs-mt{display:flex;align-items:center;justify-content:center;gap:var(--s4);margin-top:var(--s3)}
-.fs-mt .fs-plate{flex:none;margin:0}
-.fs-mt .fs-kcal{min-width:0;margin:0;text-align:start}
-.fs-mt .fs-kcal b{width:fit-content}
-.fs-meal .fs-kcal b{font-size:44px;line-height:48px}
+/* As large as the screen has room for with the meal's rows, its button and the links under it. */
+.fs-mt{--fs-p:clamp(108px,calc(var(--scr) - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px) - 404px - var(--n,3) * 60px),160px);margin-top:var(--s3)}
+.fs-mt .fs-plate{margin-top:0}
+.fs-meal .fs-kcal{display:flex;align-items:baseline;justify-content:center;gap:var(--s2);margin-top:var(--s2)}
+.fs-meal .fs-kcal b{font-size:36px;line-height:40px}
+.fs-meal .fs-kcal small{font-size:16px}
+.fs-mline{margin:2px 0 0;text-align:center;font-size:15px;line-height:22px;color:var(--sub)}
+.fs-mline>span{white-space:nowrap}.fs-mline .num{font-weight:600;color:var(--text)}
+.fs-meal .fs-rows{margin-top:var(--s3)}
+.fs-meal .fs-rw :is(.fs-row,.fs-row.plan){min-height:60px;padding-block:var(--s1)}
 .fs-kcal b{display:block;font-family:var(--display);font-size:58px;line-height:62px;font-weight:700;letter-spacing:-.025em}
 .fs-kcal small{font-size:15px;line-height:20px;font-weight:500;color:var(--sub)}
 .fs-rows{margin-top:var(--s4)}

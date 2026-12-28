@@ -205,6 +205,11 @@ function register(){
     var m=document.querySelector('[data-pstep="-1"]');if(m)m.disabled=pk.u?pk.amt<=UNIT_STEP[pk.u]:pk.n<=.5;return;});
   key("pinst",function(D){var o=V.pitem,d=curDate(),it=o&&planFor(o.id,d)[o.i];if(!it)return;var g=pswaps(o.base||it,o.id,d),x=g.yours.concat(g.close,g.more).filter(function(y){return swapKey(y)===D.pinst;})[0];if(!x)return;
     dayPlanDo(function(l,i){l.splice.apply(l,[i,1].concat(x.items));},t("{b} instead of {a}.").replace("{b}",x.items.map(foodName).join(" + ")).replace("{a}",foodName(it)));return;});
+  key("mealideas",function(D){var id=D.mealideas,d=curDate();
+    import("../answers/ans-meal.js").then(function(m){if(V.meal!==id||V.sheet)return;openSheet("mealideas",{meal:id,d:d,l:m.ideasFor(id,[],6,null,d)});}).catch(function(){});return;});
+  key("mealpick",function(D){var q=V.sd||{},x=(q.l||[])[+D.mealpick];if(!x)return;
+    var r=dayRec(q.d),was=r.plan?JSON.parse(JSON.stringify(r.plan)):null;ownPlanFor(q.meal,q.d,r).items=x.items;saveDB();closeSheet();render();play("set");
+    toast(t("{m} changed for this day.").replace("{m}",mealName(q.meal)),function(){var z=dayRec(q.d);if(was)z.plan=was;else delete z.plan;saveDB();render();});return;});
   key("pskip",function(){var o=V.pitem,it=o&&planFor(o.id,curDate())[o.i];if(!it)return;
     dayPlanDo(function(l,i){l.splice(i,1);},t("{f} skipped.").replace("{f}",foodName(it)));return;});
   /* Any food at all, from the search every add uses: it takes this one's place (addTo). */

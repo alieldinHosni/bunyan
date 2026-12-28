@@ -15,8 +15,8 @@
    and the Undo with it. */
 import {FOODDB, nutritionFor} from "../../engine/nutrition.js";
 import {addItems} from "../../engine/formulas.js";
-import {itemOf} from "../../engine/mealplan.js";
-import {ownPlanFor, planFor} from "../../engine/meals.js";
+import {allowed, insteadOf, itemOf} from "../../engine/mealplan.js";
+import {dayCopy, ownPlanFor, planFor, planOf, sigOf, slotOf} from "../../engine/meals.js";
 import {dayOf, dayRec, recordSession, removeSession, S, saveDB, saveSession} from "../../state.js";
 import {toDisp} from "../../units.js";
 import {today, uid} from "../../util.js";
@@ -38,6 +38,17 @@ function tap(D){
   return dispatchTap(D,b,{target:b},{typingAsk:false});}
 function copy(x){return x==null?x:JSON.parse(JSON.stringify(x));}
 
+/* Foods left out for good: each one in the plan, and in today's own copy of it, gives its place to the
+   closest thing they do eat, or goes. */
+function dropFrom(ids){
+  var pr=S.prefs||{},pref={diet:pr.diet,avoid:pr.avoid||[],powder:pr.powder},like={};(pr.likes||[]).forEach(function(x){like[x]=1;});
+  var fix=function(l){return l.reduce(function(out,it){if(ids.indexOf(it.fid)<0)return out.concat([it]);
+    var not={};l.concat(out).forEach(function(x){not[x.fid]=1;});var x=insteadOf(it,{n:1,pref:pref,mine:S.myFoods||[],liked:like,not:not})[0];return out.concat(x?x.items:[]);},[]);};
+  /* Today's own copies that still stand are kept standing: they are of the plan as it is about to be. */
+  var d=today(),r=S.days[d],live=r&&r.plan?Object.keys(r.plan).filter(function(k){return dayCopy(k,d);}):[];
+  (S.mealSlots||[]).forEach(function(s){if(s.plan&&s.plan.some(function(i){return ids.indexOf(i.fid)>=0;}))s.plan=fix(s.plan);});
+  live.forEach(function(k){var c=r.plan[k];c.of=sigOf(planOf(k));if(c.items.some(function(i){return ids.indexOf(i.fid)>=0;}))c.items=fix(c.items);});}
+
 /* What each kind of action touches, copied before it runs and put back by Undo. */
 var SNAP={
   program:function(){var p=copy(S.programs);return function(){S.programs=p;};},
@@ -48,6 +59,11 @@ var SNAP={
   day:function(){var d=today(),r=copy(S.days[d]);return function(){if(r)S.days[d]=r;else delete S.days[d];};},
   body:function(){var b=copy(S.body);return function(){S.body=b;};},
   goals:function(){var g=copy(S.goals),k=S.profile.goal;return function(){S.goals=g;S.profile.goal=k;};},
+  /* What they like and leave out, with the plan it changed. */
+  foods:function(){var p=copy(S.prefs),m=copy(S.mealSlots),back=SNAP.dayplan();return function(){S.prefs.likes=p.likes||[];S.prefs.avoid=p.avoid||[];S.mealSlots=m;back();};},
+  /* Only what is planned for today: food and water logged since stay. */
+  dayplan:function(){var x={};Object.keys(S.days||{}).forEach(function(d){if(d>=today())x[d]=copy(S.days[d].plan);});
+    return function(){Object.keys(S.days).forEach(function(d){if(d<today())return;if(x[d])S.days[d].plan=x[d];else delete S.days[d].plan;});};},
   meals:function(){var m=copy(S.mealSlots);return function(){S.mealSlots=m;};},
   /* The week's dates moved by hand (S.daySwap), and the lighter week with its block. */
   /* Workouts added to the history: Undo takes out any it didn't have. */
@@ -268,6 +284,23 @@ var ACTIONS={
       var f=(S.myFoods||[]).concat(FOODDB||[]).filter(function(x){return x.id===p.fid;})[0];
       if(!it||!f||(p.from&&it.fid&&it.fid!==p.from))return false;
       ownPlanFor(p.meal,today(),dayRec(today())).items[p.idx]=itemOf({f:f,g:p.g});saveDB();render();return true;}},
+  /* A whole meal for today, from the coach's ideas or the meal's own page (ui/answers/ans-meal.js). */
+  "meal.set":{desc:"Have these foods as today's planned meal; the plan for other days stays",params:{meal:"meal id",items:"food:grams, joined by commas"},
+    confirm:false,snap:"dayplan",
+    run:function(p){var by=(S.myFoods||[]).concat(FOODDB||[]),l=String(p.items||"").split(",").map(function(x){var q=x.split(":"),f=by.filter(function(y){return y.id===q[0];})[0];return f&&+q[1]>0?itemOf({f:f,g:+q[1]}):null;});
+      if(!l.length||l.some(function(x){return !x;})||!slotOf(p.meal))return false;
+      var d=/^\d{4}-\d\d-\d\d$/.test(p.d)&&p.d>=today()?p.d:today();ownPlanFor(p.meal,d,dayRec(d)).items=l;saveDB();render();return true;}},
+  "meal.flip":{desc:"Swap two of today's planned meals with each other",params:{a:"meal id",b:"meal id"},confirm:false,snap:"dayplan",
+    run:function(p){var d=/^\d{4}-\d\d-\d\d$/.test(p.d)&&p.d>=today()?p.d:today(),x=copy(planFor(p.a,d)),y=copy(planFor(p.b,d));if(!x.length||!y.length)return false;
+      ownPlanFor(p.a,d,dayRec(d)).items=y;ownPlanFor(p.b,d,dayRec(d)).items=x;saveDB();render();return true;}},
+  "food.like":{desc:"Add foods to the ones they like: planned first",params:{ids:"food ids"},confirm:false,snap:"foods",
+    run:function(p){var l=(S.prefs.likes||[]).slice();(p.ids||[]).forEach(function(id){if(l.indexOf(id)<0)l.push(id);});S.prefs.likes=l;
+      var bk=p.back||[];S.prefs.avoid=(S.prefs.avoid||[]).filter(function(x){return bk.indexOf(x)<0;});saveDB();render();return true;}},
+  "food.leave":{desc:"Leave foods out of every meal from now on, and out of today's plan",params:{keys:"kinds of food, as the plan's leave-out list has them",ids:"food ids"},confirm:true,snap:"foods",
+    run:function(p){var a=(S.prefs.avoid||[]).slice(),add=(p.keys||[]).concat((p.ids||[]).map(function(id){return "x:"+id;}));if(!add.length)return false;
+      add.forEach(function(x){if(a.indexOf(x)<0)a.push(x);});S.prefs.avoid=a;
+      var ids=(FOODDB||[]).concat(S.myFoods||[]).filter(function(f){return !allowed(f,{avoid:add});}).map(function(f){return f.id;});
+      S.prefs.likes=(S.prefs.likes||[]).filter(function(id){return ids.indexOf(id)<0;});dropFrom(ids);saveDB();render();return true;}},
   "app.go":{desc:"Open a place in the app",params:{to:"one of "+Object.keys(PLACE).join(", ")},confirm:false,
     run:function(p){var g=PLACE[p.to];if(!g)return false;g.forEach(function(D){tap(D);});return true;}},
   "water.add":{desc:"Add water to today",params:{ml:"millilitres"},confirm:true,snap:"day",

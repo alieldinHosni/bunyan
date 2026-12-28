@@ -1,3 +1,15 @@
+# BUNYAN 4.85 — the coach plans food with the person — 28 December 2026
+
+Owner: "make sure the coach shows a lot of flexibility in the food planning, and if the user selected a lot of food preference the coach should take this into consideration".
+- **In the chat** (`ui/answers/ans-meal.js`): another meal, bored of it, a food they feel like, what they have at home, quick, sweet, without something, three meals a day, two meals swapped, tomorrow or a weekday. Whole meals to tap at the plan's calories (`engine/mealplan.js` mealOptions), foods they like first, with Undo. "I love X" is planned first; "I hate X" is left out: a kind by the leave-out list, a food or family as `x:` / `k:` in prefs.avoid, each a chip in Settings that puts it back. "Which of my foods are in my plan?" is answered.
+- **On a meal's page:** Another meal, the same whole meals as cards.
+- **What two models found by trying to break it, all fixed and kept as tests:** a menu is never the answer to an allergy, a reaction, a condition or a doctor's word, food that may have gone off, or eating to punish or shrink (sent to the safety answer, safety.js). Kidney disease: no meal takes more than its share of the day's protein. Pregnancy: nothing raw or cured, no liver, no soft cheese that may not be pasteurised. Medicine that lowers sugar: a missed meal is not "all right".
+- Read before the old rules, and only where the words ask for it; the exam is as it was.
+- Not done: the everyday plan is still one day repeated, so with many liked foods most wait for another day (measured: of 20 liked, 24 to 51% are in it). Next.
+- "Food coach, safe" and "Food coach, flexible" in the browser.
+- **A meal opens out of its circle and closes back into it** (owner, 28 Dec: "need the animation … better and smoother, same when I am getting back"): Food and a meal were one page to render.js, so one was patched into the other piece by piece. They are two now, and the picture they share travels (transit.js zoomFrom, zoomTo), a planned food from its row the same. The page left is moved aside, not copied: copied pictures went blank for a frame.
+- **The meal's plate is back in the middle** (owner, 28 Dec), as large as the screen has room for with its rows and links; its rim fills as the foods are eaten, the foods stay on it, and one line says what the whole meal comes to.
+
 # BUNYAN 4.84 — a meal plan keeps to a small protein target — 28 December 2026
 
 Found while the food coach was being tried: **a safety fault in the live app.** Someone with kidney disease had the right target (about 55 to 66 g of protein) and a built plan of 103 to 133 g, because each plate's least protein is a normal person's.
