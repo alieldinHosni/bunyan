@@ -1450,7 +1450,9 @@ await test("The coach tries the fixes first (3.80, owner 22 Dec): the card offer
   await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);
   eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [S.profile.mins,!!document.querySelector('[data-k="pc:vol-fit"]')];}),[45,true],"undone: as it was");
   /* No weights: not a shop but what is in the house (4.63, owner 27 Dec). */
-  await setup(["Bodyweight","Band"],4,60);await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.profile.bar="yes";(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
+  await setup(["Bodyweight","Band"],4,60);
+  eq(await page.evaluate(async()=>{const s=await import("/js/state.js"),X=await import("/js/engine/solve.js");return X.measure(s.split(),s.S.profile).low;}),[],"a band alone covers every muscle (5.09)");
+  await setup(["Bodyweight"],4,60);await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.profile.bar="no";(await import("/js/engine/plan.js")).buildPlan();st.saveDB();});
   await coach(page,"train","program");await page.tap(".covalert");await pause(page,600);
   eq(await page.$$eval(C+" .solv-r",a=>a[0].dataset.opt),"home");
   /* Equipment changed in Settings: one off leaves the rest on, and the coach sees it. */

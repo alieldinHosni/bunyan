@@ -204,7 +204,7 @@ The app shows each one only when its photo is approved.
   3. Push up to straight arms.
 
 ### 965. Machine Back Extension
-- File: `Machine_Back_Extension.webp`
+- File: `Machine_Back_Extension.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Sit with the pad across the upper back and the feet braced.
@@ -220,7 +220,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze the shoulder blades, then reach forward slowly.
 
 ### 967. Cable Triceps Kickback
-- File: `Cable_Triceps_Kickback.webp`
+- File: `Cable_Triceps_Kickback.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, black, fitted**
   1. Lean forward facing a low pulley, the upper arm level with the body.
@@ -228,7 +228,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly to a 90-degree bend. Finish, then switch.
 
 ### 968. Cable Hip Abduction
-- File: `Cable_Hip_Abduction.webp`
+- File: `Cable_Hip_Abduction.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
   1. Stand side-on to a low pulley with the cuff on the far ankle, holding the frame.
@@ -236,7 +236,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Finish, then switch.
 
 ### 969. Cable Romanian Deadlift
-- File: `Cable_Romanian_Deadlift.webp`
+- File: `Cable_Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
   1. Face a low pulley holding the bar, and step back until the cable is tight.
@@ -244,7 +244,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze the glutes and stand up.
 
 ### 970. Smith Machine Shrug
-- File: `Smith_Machine_Shrug.webp`
+- File: `Smith_Machine_Shrug.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Hold the bar in front of the thighs, arms straight.
@@ -252,7 +252,7 @@ The app shows each one only when its photo is approved.
   3. Pause, then lower slowly.
 
 ### 971. Dumbbell Thruster
-- File: `Dumbbell_Thruster.webp`
+- File: `Dumbbell_Thruster.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Hold the dumbbells at the shoulders and squat down.
@@ -260,7 +260,7 @@ The app shows each one only when its photo is approved.
   3. Lower to the shoulders as you go into the next squat.
 
 ### 972. Barbell Thruster
-- File: `Barbell_Thruster.webp`
+- File: `Barbell_Thruster.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Hold the bar across the front of the shoulders and squat down.
@@ -268,7 +268,7 @@ The app shows each one only when its photo is approved.
   3. Lower to the shoulders as you go into the next squat.
 
 ### 973. Dumbbell Glute Bridge
-- File: `Dumbbell_Glute_Bridge.webp`
+- File: `Dumbbell_Glute_Bridge.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your back with the knees bent and a dumbbell held on the hips.
@@ -276,7 +276,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze, then lower slowly.
 
 ### 974. Dumbbell Front Squat
-- File: `Dumbbell_Front_Squat.webp`
+- File: `Dumbbell_Front_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Rest one end of each dumbbell on the shoulders, elbows up.
@@ -284,7 +284,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the whole foot.
 
 ### 975. Heel-Elevated Goblet Squat
-- File: `Heel_Elevated_Goblet_Squat.webp`
+- File: `Heel_Elevated_Goblet_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand with the heels on a small plate or wedge, a weight held at the chest.
@@ -292,7 +292,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the whole foot.
 
 ### 976. Single-Leg Hip Thrust
-- File: `Single_Leg_Hip_Thrust.webp`
+- File: `Single_Leg_Hip_Thrust.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Rest the upper back on a bench with one foot flat and the other leg lifted.
@@ -300,7 +300,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly. Finish, then switch.
 
 ### 977. Banded Glute Bridge
-- File: `Banded_Glute_Bridge.webp`
+- File: `Banded_Glute_Bridge.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your back, knees bent, with a band round the thighs above the knees.
@@ -308,7 +308,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze for a second, then lower slowly.
 
 ### 978. Banded Lateral Walk
-- File: `Banded_Lateral_Walk.webp`
+- File: `Banded_Lateral_Walk.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
   1. Put a band round the thighs or ankles and bend the knees a little.
@@ -316,7 +316,7 @@ The app shows each one only when its photo is approved.
   3. Follow with the other foot. Go one way, then back.
 
 ### 979. Band Lat Pulldown
-- File: `Band_Lat_Pulldown.webp`
+- File: `Band_Lat_Pulldown.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **shirtless**
   1. Fix the band above you and kneel or sit under it, one end in each hand.
@@ -324,7 +324,7 @@ The app shows each one only when its photo is approved.
   3. Let the hands rise slowly until the arms are straight.
 
 ### 980. Band Seated Row
-- File: `Band_Seated_Row.webp`
+- File: `Band_Seated_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **shirtless**
   1. Sit with the legs out, the band round the feet and an end in each hand.
@@ -332,7 +332,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze the shoulder blades, then reach forward slowly.
 
 ### 981. Band Curl
-- File: `Band_Curl.webp`
+- File: `Band_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, black, fitted**
   1. Stand on the band and hold an end in each hand, palms forward.
@@ -340,7 +340,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to straight arms.
 
 ### 982. Band Triceps Pushdown
-- File: `Band_Triceps_Pushdown.webp`
+- File: `Band_Triceps_Pushdown.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, black, fitted**
   1. Fix the band above head height and hold an end in each hand.
@@ -348,7 +348,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly to a 90-degree bend.
 
 ### 983. Band Chest Press
-- File: `Band_Chest_Press.webp`
+- File: `Band_Chest_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **shirtless**
   1. Fix the band behind you at chest height and hold an end in each hand.
@@ -356,7 +356,7 @@ The app shows each one only when its photo is approved.
   3. Let the hands come back slowly beside the chest.
 
 ### 984. Band Face Pull
-- File: `Band_Face_Pull.webp`
+- File: `Band_Face_Pull.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **shirtless**
   1. Fix the band at face height and hold an end in each hand, arms straight.
@@ -364,7 +364,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly.
 
 ### 985. Neck Machine
-- File: `Neck_Machine.webp`
+- File: `Neck_Machine.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Sit with the pad against the head and choose a very light weight.
@@ -372,7 +372,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Do each direction the seat allows.
 
 ### 986. Pistol Squat
-- File: `Pistol_Squat.webp`
+- File: `Pistol_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand on one leg with the other held straight in front.
@@ -380,7 +380,7 @@ The app shows each one only when its photo is approved.
   3. Drive up without touching the other foot down. Finish, then switch.
 
 ### 987. Sissy Squat
-- File: `Sissy_Squat.webp`
+- File: `Sissy_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Hold a post with one hand and rise onto the toes.
@@ -388,7 +388,7 @@ The app shows each one only when its photo is approved.
   3. Come up by straightening the knees.
 
 ### 988. Pike Push-Up
-- File: `Pike_Push_Up.webp`
+- File: `Pike_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. From a push-up, walk the feet in until the hips are high.
@@ -396,7 +396,7 @@ The app shows each one only when its photo is approved.
   3. Push back up to straight arms.
 
 ### 989. Hindu Push-Up
-- File: `Hindu_Push_Up.webp`
+- File: `Hindu_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Start with the hips high, hands and feet on the floor.
@@ -404,7 +404,7 @@ The app shows each one only when its photo is approved.
   3. Finish with the chest up and arms straight, then push the hips back up.
 
 ### 990. Hindu Squat
-- File: `Hindu_Squat.webp`
+- File: `Hindu_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand with the feet shoulder-width apart, arms in front.
@@ -412,7 +412,7 @@ The app shows each one only when its photo is approved.
   3. Stand up as the arms swing forward, in one smooth rhythm.
 
 ### 991. Negative Pull-Up
-- File: `Negative_Pull_Up.webp`
+- File: `Negative_Pull_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Step on a box so that the chin starts over the bar.
@@ -420,7 +420,7 @@ The app shows each one only when its photo is approved.
   3. Lower all the way to straight arms, then step back up.
 
 ### 992. Plank Shoulder Tap
-- File: `Plank_Shoulder_Tap.webp`
+- File: `Plank_Shoulder_Tap.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -429,7 +429,7 @@ The app shows each one only when its photo is approved.
   3. Put it down and change hands.
 
 ### 993. Kneeling Side Plank
-- File: `Kneeling_Side_Plank.webp`
+- File: `Kneeling_Side_Plank.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold

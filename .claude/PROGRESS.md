@@ -1,3 +1,7 @@
+# BUNYAN 5.09 — 28 more exercises — 28 December 2026
+
+With their photos (#965, #967 to #993, but #966): Machine Back Extension, Cable Triceps Kickback, Cable Hip Abduction, Cable Romanian Deadlift, Smith Machine Shrug, Dumbbell and Barbell Thruster, Dumbbell Glute Bridge, Dumbbell Front Squat, Heel-Elevated Goblet Squat, Single-Leg Hip Thrust, Banded Glute Bridge, Banded Lateral Walk, Neck Machine, Pistol Squat, Sissy Squat, Pike and Hindu Push-Up, Hindu Squat, Negative Pull-Up, Plank Shoulder Tap, Kneeling Side Plank, and six with a band (chest press, row, pulldown, face pull, curl, triceps pushdown). #943, #963, #964 and #966 are made again at the end. With a band and nothing else, the week the app builds now rows, pulls down and curls, and leaves no muscle short (biceps were); a gym's week is as it was.
+
 # BUNYAN 5.08 — three tabs, the coach's bell, Profile with the progress in it — 28 December 2026
 
 The rest of the owner's restructure, published in one piece. The rule behind it: **Training and Food show today and this week, Profile shows the long run, and each thing is said once.**
