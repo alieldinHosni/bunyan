@@ -18,7 +18,7 @@ import {backArrow} from "../nav.js";
 import {wdName, weekOrder} from "../../engine/schedule.js";
 import {fmtW, toDisp, wUnit} from "../../units.js";
 import {doseText, weeksText} from "../dose.js";
-import {saysMore} from "../../engine/splitparse.js";
+import {saysMore} from "../../engine/exmatch.js";
 
 /* Ids for everything in the draft, so rows keep their identity while it is edited. */
 function withIds(tp){

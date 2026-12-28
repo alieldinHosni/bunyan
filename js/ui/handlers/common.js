@@ -11,7 +11,6 @@ import {headNow} from "../../engine/head.js";
 import {readInBody} from "../../engine/inbody.js";
 import {retarget} from "../../engine/retarget.js";
 import {adoptLibrary, convertDbLoads, fixBodyweightLogs} from "../../engine/logfix.js";
-import {readSplit} from "../../engine/splitparse.js";
 import {decodePlan} from "../../engine/planshare.js";
 import {t} from "../../i18n/dict.js";
 import {exName} from "../../i18n/exnames.js";
@@ -136,16 +135,18 @@ function withNotes(pp){
 /* Pages from a PDF, or pasted text, into the draft the import screen shows. */
 function readTraining(src){
   V.tierr="";V.tibusy=false;
-  loadExDB(function(){
+  /* The reader comes when a program does (4.87): it is no part of the start. */
+  var lib=import("../../engine/splitparse.js").catch(function(){return null;});
+  loadExDB(function(){lib.then(function(m){
     var r=null;
-    try{r=readSplit(src);}catch(e){r=null;}
+    try{r=m.readSplit(src);}catch(e){r=null;}
     if(!r||!r.days.length){V.tp=null;
       V.tierr="No training days or exercises were found in that file. If it is a meal plan, import it under Food.";
       render();return;}
     /* Read: the sheet goes and the draft opens one step in from the plan page. */
     V.tp=withIds(r);V.sheet=null;V.sd=null;
     if(V.tab!=="train"||V.train!=="import"){pushNav();V.tab="train";V.train="import";}
-    render();window.scrollTo(0,0);});}
+    render();window.scrollTo(0,0);});});}
 /* The question typed into the chat, asked; and the newest question brought into view
    with its answer under it. */
 function chatSend(){
