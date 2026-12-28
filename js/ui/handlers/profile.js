@@ -246,7 +246,7 @@ function register(){
       var what=pk.program?planName(pk.program.name):t("a meal plan");
       var link=location.origin+location.pathname+"#plan="+code;
       var text=t("{name} shared a Bunyan plan with you: {what}.").replace("{name}",pk.from||t("Someone")).replace("{what}",what)+"\n"
-        +t("In Bunyan: Profile, then Add a shared plan, and paste this whole message.")+"\n\n"+link;
+        +t("In Bunyan: Profile, Settings, then Add a shared plan, and paste this whole message.")+"\n\n"+link;
       openSheet("sendplan",{code:code,plan:pk,text:text});});
     return;});
   key("sendplan",function(){var d=V.sd;if(!d||!d.text)return;

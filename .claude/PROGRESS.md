@@ -1,3 +1,13 @@
+# BUNYAN 5.07 — Settings put in order — 28 December 2026
+
+First part of the owner's restructure (three tabs, the coach's bell, Profile with Progress in it: agreed 28 Dec, the pictures are in the conversation). Owner: "authority to add whatever makes sense … remove whatever you think has no use, and make it as organized as you did."
+- **20 rows are 15, in four groups**: training and food, the app, the coach, your data and help. One place for one thing: name, picture, details and sharing are Profile's alone.
+- **Changed on the row itself**: language and dark mode. **Together**: units, height and the first day of the week; what the app is for and Simple mode; what the coach was told, what it noticed and the chats (`set_knows`; the old sheets still open from the chat).
+- Equipment and workout reminders moved here from Profile. The guide is in Help and about.
+- Gone: dark and light a second time inside Look; "Changing it on the Home Screen", a box whose title said nothing (owner): one line now, the how is the coach's answer.
+- The coach's answers say the new paths, in both languages.
+- Next: the bell (all the coach says: what needs action, then the history), Profile with Strength, Body and Eating inside, the dock at three with the person's photo in it.
+
 # BUNYAN 5.06 — seven more exercises — 28 December 2026
 
 With their photos (#956 to #962): Smith Machine Romanian Deadlift, Smith Machine Reverse Lunge, Barbell Reverse Lunge, Glute Kickback Machine, Machine Lat Pulldown, Machine Low Row, Machine Pullover. #943 and #963 are made again at the end.
