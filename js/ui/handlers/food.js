@@ -4,6 +4,7 @@
    and the targets. */
 import {loadChat} from "../chatload.js";
 import {foodCam} from "../newex.js";
+import {doRefit} from "../refitday.js";
 import {day} from "../../data/splits.js";
 import {addItems, macroKcal, macroTargets} from "../../engine/formulas.js";
 import {wdName} from "../../engine/schedule.js";
@@ -564,6 +565,9 @@ function register(){
   /* What a day's meals were, to put back by Undo. */
   function mealBack(d){var was=JSON.stringify(dayRec(d).meals||{});return function(){dayRec(d).meals=JSON.parse(was);saveDB();render();};}
   function fromPlan(l){return JSON.parse(JSON.stringify(l)).map(function(x){x.pl=1;return x;});}
+  /* What is still planned today, smaller, after a meal went over (ui/refitday.js). */
+  key("refit",function(){var x=doRefit();if(!x)return;if(V.sheet)closeSheet();render();play("set");
+    toast(t("{m} is a little smaller today. Your plan stays as it was.").replace("{m}",x.names),function(){x.undo();render();});return;});
   /* The circle beside a food (views/food.js vMeal): eaten, or taken back. */
   key("eat",function(D){
     var a=D.eat.split("|"),i=+a.pop(),k=a.pop(),id=a.join("|"),d=curDate(),m=dayRec(d).meals[id],it=(m&&m.items)||[],j=k==="x"?i:eatenAt(planFor(id,d),it)[i];
