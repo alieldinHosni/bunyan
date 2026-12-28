@@ -88,7 +88,7 @@ function howHtml(f,g,n){
     num=function(x){return esc(x).replace(/[0-9½¼¾][0-9½¼¾.,]*/g,'<span class="num">$&</span>');},
     on=function(key){var w=st[n][1];return w==="all"||(w==="wet"?wet&&key===wet[0]:w==="rest"?!wet||key!==wet[0]:w.split(" ").indexOf(key)>=0);},
     one=function(key,food,name,much){return '<li'+(on(key)?' class="on"':'')+'>'+foodPic(food)+'<b>'+num(much)+'</b><small>'+esc(name)+'</small></li>';};
-  return '<section class="fs-how" aria-label="'+esc(t("How to make it"))+'">'
+  return '<section class="fs-make" aria-label="'+esc(t("How to make it"))+'">'
    +'<ul'+(l.length>6?' class="many"':'')+'>'+l.map(function(x){return one(x[0],{id:PIC[x[0]]||x[0],n:(ING[x[0]]||x)[0]},t(x[0]==="water"&&hot?"Hot water":(ING[x[0]]||x)[0]),amount(x[0],x[1]*k));}).join("")
    +(pinch?one("pinch",{id:pinch[0]==="Green tea"?"green_tea":"",n:pinch[0]},t(pinch[0]),t(pinch[1])):'')+'</ul>'
    +'<div class="fs-hs" role="group" aria-live="polite"><i aria-hidden="true">'+st.map(function(x,i){return '<s'+(i<=n?' class="on"':'')+'></s>';}).join("")+'</i>'
