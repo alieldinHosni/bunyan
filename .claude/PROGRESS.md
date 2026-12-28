@@ -8,7 +8,7 @@ Owner: "make sure the coach shows a lot of flexibility in the food planning, and
 - Not done: the everyday plan is still one day repeated, so with many liked foods most wait for another day (measured: of 20 liked, 24 to 51% are in it). Next.
 - "Food coach, safe" and "Food coach, flexible" in the browser.
 - **A meal opens out of its circle and closes back into it** (owner, 28 Dec: "need the animation … better and smoother, same when I am getting back"): Food and a meal were one page to render.js, so one was patched into the other piece by piece. They are two now, and the picture they share travels (transit.js zoomFrom, zoomTo), a planned food from its row the same. The page left is moved aside, not copied: copied pictures went blank for a frame.
-- **The meal's plate is back in the middle** (owner, 28 Dec), as large as the screen has room for with its rows and links; its rim fills as the foods are eaten, the foods stay on it, and protein, carbs and fat are against what the meal plans.
+- **The meal's plate is back in the middle** (owner, 28 Dec), as large as the screen has room for with its rows and links; its rim fills as the foods are eaten, the foods stay on it, and one line says what the whole meal comes to.
 
 # BUNYAN 4.84 — a meal plan keeps to a small protein target — 28 December 2026
 

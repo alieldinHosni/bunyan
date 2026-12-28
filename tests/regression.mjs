@@ -6296,11 +6296,12 @@ await test("Food on an iPhone's Home Screen: one screen with its safe areas, the
   /* Scrolled, the note is there, close under the button (owner, 25 Dec: an awkward gap). */
   await page.evaluate(()=>window.scrollTo(0,200));await pause(page,700);
   eq(await page.$eval(".fs-home+*",e=>getComputedStyle(e).opacity),"1","shown once scrolled");
-  /* A meal of three foods: its button, and the way to take it back, above the dock (4.82). */
-  await page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V,it=n=>({n,kcal:200,p:14,c:2,f:10,grams:100,label:"100 g"});
-    window.scrollTo(0,0);st.S.mealSlots=[{id:"Lunch",plan:["Eggs","Bread","Cheese"].map(it)}];st.dayRec(U.today()).meals={Lunch:{done:true,items:[it("Eggs")]}};V.meal="Lunch";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  /* A meal of three foods, and of four (4.85): its button, and the way to take it back, above the dock (4.82). */
+  for(const foods of [["Eggs","Bread","Cheese"],["Eggs","Bread","Cheese","Tomato"]]){
+  await page.evaluate(async foods=>{const st=await import("/js/state.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V,it=n=>({n,kcal:200,p:14,c:2,f:10,grams:100,label:"100 g"});
+    window.scrollTo(0,0);st.S.mealSlots=[{id:"Lunch",plan:foods.map(it)}];st.dayRec(U.today()).meals={Lunch:{done:true,items:[Object.assign(it("Eggs"),foods.length>3?{pl:1}:{})]}};V.meal="Lunch";(await import("/js/ui/render.js")).render();},foods);await pause(page,500);
   const m=await page.evaluate(()=>{const d=document.querySelector("#nav .dock-b").getBoundingClientRect().top;return ["[data-logplan]","[data-unmeal]"].map(q=>Math.round(d-document.querySelector("#app "+q).getBoundingClientRect().bottom));});
-  if(m.some(v=>v<0))throw new Error("the meal's buttons are behind the dock: "+m);
+  if(m.some(v=>v<0))throw new Error("the meal's buttons are behind the dock: "+m+" with "+foods.length);}
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;V.meal=null;S.mealSlots=["Breakfast","Lunch","Dinner","Snacks"].map(id=>({id,plan:[]}));(await import("/js/ui/render.js")).render();});await pause(page,300);
   /* The meal plan too: four meals, and its button above the dock. */
   await page.evaluate(async()=>{const st=await import("/js/state.js"),M=await import("/js/engine/meals.js");

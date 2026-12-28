@@ -367,6 +367,8 @@ var AR={"Day moved":"تم نقل اليوم","Program options":"خيارات ا�
 "{n} day a week": "{n} يوم أسبوعيًا",
 "Now: {n} days.": "الآن: {n} أيام.",
 "g": "جم",
+"g carbs": "جم نشويات",
+"g fat": "جم دهون",
 "g protein": "جم بروتين",
 "Carbs {c}, fat {f}.": "النشويات {c}، الدهون {f}.",
 "Your day becomes about {k} kcal and {p} g of protein.": "يصبح يومك حوالي {k} سعرة و{p} جم بروتين.",
