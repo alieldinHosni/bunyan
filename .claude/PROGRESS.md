@@ -1,3 +1,14 @@
+# BUNYAN 4.83 — another food instead: many more, and yours first — 28 December 2026
+
+Owner: "the alternative could be way more and more relevant and first based on preference then later in the last show others, the food library is already huge"; "seems like scattered"; "I seem not to very understand these numbers"; "these options could be in Arabic".
+- **What could be eaten instead** (`engine/mealplan.js` insteadGroups): Foods you like (likes, eaten often, own foods), Closest to your plan, More ideas (the whole library, eaten at that time of day, 60 at most, a few at a time, what it is over or short by said beside it). No more than two of a kind near the top.
+- **A serving someone would eat** (`mostOf`): it offered 14 tablespoons of parmesan. Two foods together only where they go together; unusual foods after everyday ones unless liked. The chat's swaps keep the same rules, and what is liked comes first there too.
+- **The search there is for this place:** headed "Instead of ...", each amount already set to the calories it stands in for (`matching`).
+- **The page:** Skip it today is a button under the amount, the search looks like one, and a changed day is a card with its two choices.
+- **The amount sheet:** the food, how much (less, the amount, more, in one line), then calories, protein, carbs and fat in one row. "More nutrients" is a table: this amount beside 100 g, a line each.
+- **Arabic:** the ten weights and volumes in the chooser had none, and "Volume" there was the lifting one.
+- `instead.test.js`, "Another food in a planned one's place" in the browser.
+
 # BUNYAN 4.82 — food pages easier to read and reach — 27 December 2026
 
 Owner: "the app should be as easy as possible but lets just start with the food pages for now" (older people use it). The layout he approved stays.

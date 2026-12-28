@@ -3522,12 +3522,6 @@ details.adv>.btn{margin:0 14px 14px;width:calc(100% - 28px)}
   color:var(--text);font-weight:700;font-size:14px}
 .afmore>span:nth-child(2){flex:1}
 
-.afmore-b{padding:4px 16px 0}
-.afmore-b div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:13px;
-  border-bottom:1px solid var(--border)}
-.afmore-b div:last-child{border-bottom:none}
-.afmore-b span{color:var(--dim)}
-.afmore-b b{font-weight:600;text-align:end;font-variant-numeric:tabular-nums}
 
 /* The frames' 56px call to action. Scoped through .sheetbox because .btn's own height
    rule is .btn:not(.sm):not(.d), which outranks a bare .btn.afcta. */
@@ -7556,6 +7550,11 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mac i{display:block;width:min(84px,80%);height:4px;margin-top:var(--s2);border-radius:var(--rpill);background:var(--fs-line);overflow:hidden}
 .fs-mac.key i{width:28px;background:var(--mc)}
 .fs-mac u{display:block;height:100%;border-radius:var(--rpill);background:var(--mc);transition:width var(--m-data) var(--e-ios)}
+/* Four in a row: the calories, a hairline, and what they are made of. */
+.fs-mac.four{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:var(--s4);padding-top:var(--s4);border-top:1px solid var(--border)}
+.fs-mac.four .k i{background:none}
+.fs-mac.four b{font-size:clamp(21px,6.2vw,26px)}
+.fs-mac.four span:not(.num){font-size:14px}
 .fs-mac .p{--mc:var(--accent)}.fs-mac .c{--mc:var(--fs-c)}.fs-mac .f{--mc:var(--fs-f)}
 /* What is only sometimes there comes right under the button. The dock stands over that
    place until the page is scrolled, so it fades in with the scroll (view.js syncMore). */
@@ -7602,6 +7601,29 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-alt{display:block;min-height:var(--hit);margin:var(--s1) auto 0;font-size:16px}
 /* One meal, and the meal plan */
 .fs-kcal{margin-top:var(--s4);text-align:center}
+/* Another food in a planned one's place (4.83, owner 28 Dec: "this could be designed better"): the search as
+   a search, skipping it a button under the amount, and what was changed on a card with its two choices. */
+.fs-skip{display:flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--hit);margin:var(--s4) auto 0;padding:0 var(--s5);border:1.5px solid var(--fs-line);border-radius:var(--rpill);background:none;color:var(--text);font-size:16px;font-weight:600}
+.fs-skip .fs-ic{width:16px;height:16px;stroke-width:2.6}
+.fs-srch{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:56px;margin-top:var(--s3);padding:0 var(--s5);border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--sub);font-size:17px;text-align:start}
+.fs-srch .fs-ic{width:20px;height:20px;color:var(--text)}
+.fs-sh{margin:var(--s5) 0 0;font-size:15px;line-height:20px;font-weight:700;color:var(--sub);text-transform:none;letter-spacing:0}
+.fs-sh+.fs-rows{margin-top:var(--s1)}
+.fs-cc{margin-top:var(--s4);padding:var(--s4);border-radius:var(--r5);background:var(--fs-well)}
+.fs-cc p{display:flex;align-items:center;justify-content:center;gap:var(--s2);margin:0 0 var(--s3);font-size:16px;font-weight:600;color:var(--text)}
+.fs-cc p .fs-ic{width:18px;height:18px}
+.fs-cc>div{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.fs-cc button{min-height:48px;padding:0 var(--s2);border:0;border-radius:var(--rpill);background:var(--bg);color:var(--text);font-size:15px;font-weight:600}
+/* A food's nutrition, a line each. */
+.fs-nt{width:100%;margin-top:var(--s3);border-collapse:collapse;font-size:17px;color:var(--text)}
+.fs-nt.fs-nt :is(th,td){padding:var(--s3) 0;border:0;font-size:17px;font-weight:500;letter-spacing:0;text-transform:none;color:inherit;text-align:end;white-space:nowrap}
+.fs-nt.fs-nt th[scope=row]{text-align:start}
+.fs-nt tbody tr{border-top:1px solid var(--border)}
+.fs-nt.fs-nt td:nth-child(2){font-weight:700}
+.fs-nt.fs-nt td:nth-child(3){color:var(--sub)}
+.fs-nt.fs-nt thead th{padding-top:0;font-size:15px;line-height:20px;font-weight:600;vertical-align:bottom}
+.fs-nt thead small{display:block;font-size:14px;font-weight:500;color:var(--sub)}
+.fs-ns{margin:var(--s2) 0 0;font-size:14px;color:var(--sub)}
 /* A meal is its foods: its plate and calories side by side, so the button is in sight above the
    dock, on an iPhone's Home Screen too (4.82). */
 .fs-meal{--fs-p:104px}
@@ -7718,8 +7740,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-one-a b{display:block;font-size:22px;line-height:28px;font-weight:700;letter-spacing:-.02em}
 .fs-one-a small{display:block;margin-top:2px;font-size:15px;color:var(--sub)}
 .fs-ih{margin:var(--s5) 0 0;font-size:17px;line-height:24px;font-weight:700}
-.fs-is{margin:2px 0 0;font-size:15px;line-height:20px;color:var(--sub)}
-:is(.fs-ih,.fs-is)+.fs-rows{margin-top:var(--s1)}
+.fs-ih+.fs-rows{margin-top:var(--s1)}
 .fs-row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:var(--s2) 0;border:0;background:none;color:var(--text);text-align:start}
 :is(.fs-row,.fs-add) .fpic{flex:none;width:44px;height:44px;margin:0;border:0;border-radius:50%;background:var(--fs-well);color:var(--strong)}
 :is(.fs-row,.fs-add) .fpic svg{width:24px;height:24px}
@@ -7786,6 +7807,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-add .afadd .fs-ic{width:22px;height:22px;stroke-width:2.4}
 /* Every food, under their own lists: its kinds stay in sight while it is scrolled. */
 .fs-lib{position:relative;margin-top:var(--s4)}
+.fs-pone .fs-lib{margin-top:0}
 .fs-lib-h{position:sticky;top:-6px;z-index:2;box-sizing:border-box;width:calc(100% + 2 * var(--s4));max-width:none;margin-inline:calc(-1 * var(--s4));padding:var(--s2) 0;background:var(--bg)}
 .fs-lib-h .aflbl{margin:0 0 var(--s2);padding-inline:var(--s4)}
 .fs-kinds{display:flex;gap:var(--s2);overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-inline:var(--s4)}
@@ -7805,19 +7827,21 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-fk{margin:var(--s1) 0 0;text-align:center;font-size:16px;color:var(--sub)}
 .fs-fk b{font-weight:500}
 .fs-big{display:flex;justify-content:center;height:88px;margin-top:var(--s2)}
-.fs-big :is(b,input){font-family:var(--display);font-size:80px;line-height:88px;font-weight:700;letter-spacing:-.03em;color:var(--text)}
+.fs-big :is(b,input){font-family:var(--display);font-size:72px;line-height:88px;font-weight:700;letter-spacing:-.03em;color:var(--text)}
 .fs-big .afamt{display:flex;justify-content:center;width:100%}
 .sheetbox .fs-big input{height:88px;max-width:100%;padding:0;border:0;background:none;box-shadow:none;text-align:center}
 .sheetbox .fs-unit{display:flex;align-items:center;justify-content:center;gap:var(--s1);width:auto;min-height:var(--hit);margin:0 auto;padding:0 var(--s3);border:0;background:none;color:var(--sub)}
 .fs-unit .afsel-v{font-size:16px;font-weight:500;color:var(--sub)}
 .fs-unit .fs-ic{width:16px;height:16px}
-.fs-stp{display:flex;justify-content:center;gap:14px}
-.sheetbox .fs-stp :is(button,label.hap){display:grid;place-items:center;width:66px;height:58px;padding:0;border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--text)}
-.sheetbox .fs-stp label.hap button{background:none}
-.fs-stp button:disabled{opacity:.4}
-.fs-stp .fs-ic{width:26px;height:26px;stroke-width:2.5}
+/* How much: less, the amount, more, in one line; what it is counted in under it. */
+.fs-am{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s3)}
+.fs-am .fs-big{flex:1;min-width:0;margin:0}
+.sheetbox .fs-am :is(button,label.hap){display:grid;place-items:center;width:66px;height:58px;padding:0;border:0;border-radius:var(--rpill);background:var(--fs-well);color:var(--text)}
+.sheetbox .fs-am label.hap button{background:none}
+.fs-am button:disabled{opacity:.4}
+.fs-am .fs-ic{width:26px;height:26px;stroke-width:2.5}
 .fs-foot{display:flex;align-items:center;justify-content:center;gap:var(--s5);margin-top:var(--s1)}
-@media (max-height:720px){.fs-amt .fs-plate{--fs-p:92px;margin-top:0}.fs-big{height:64px;margin-top:0}.fs-big :is(b,input),.sheetbox .fs-big input{height:64px;font-size:58px;line-height:64px}.sheetbox .fs-stp :is(button,label.hap){height:50px}.sheetbox .fs-fn{margin-top:var(--s1);font-size:24px;line-height:30px}}
+@media (max-height:720px){.fs-amt .fs-plate{--fs-p:92px;margin-top:0}.fs-big{height:64px;margin-top:0}.fs-big :is(b,input),.sheetbox .fs-big input{height:64px;font-size:58px;line-height:64px}.sheetbox .fs-am :is(button,label.hap){height:50px}.sheetbox .fs-fn{margin-top:var(--s1);font-size:24px;line-height:30px}}
 @media (max-width:350px){.fs-mac b{font-size:22px}}
 .sheetbox .fs-foot .tlink{margin:0;padding:0 var(--s2);min-height:var(--hit);width:auto;border:0;background:none;font-size:15px}
 .fs-foot .d{color:var(--danger)}

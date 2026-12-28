@@ -1,7 +1,7 @@
 /* A planned food's stand-ins (engine/mealplan.js insteadOf, 4.78), and a day's own copy of its plan
    (engine/meals.js). Every food of plans built for six ways of eating is swapped, and each stand-in is
    allowed, close, and a serving someone would eat. */
-import {allowed, buildMealPlan, insteadOf, itemOf} from "../mealplan.js";
+import {allowed, buildMealPlan, insteadGroups, insteadOf, itemOf, matching} from "../mealplan.js";
 import {ownPlanFor, planChanged, planFor, slotsOn} from "../meals.js";
 import {FOODDB} from "../nutrition.js";
 import {DEF, normalize} from "../../schema.js";
@@ -28,6 +28,18 @@ function run(t){
   t.ok(om.filter(function(id){return /egg|omelette/.test(id);}).length<=1,"not an egg for an egg three times: "+om);
   t.ok(insteadOf(itemOf({f:by.tomato,g:100}),{n:3}).every(function(x){return by[x.items[0].fid].cat==="Vegetables";}),"a vegetable for a vegetable");
   t.eq(insteadOf({fid:"x",kcal:0},{}),[],"nothing to stand in for: nothing");
+  /* The page's three lists (4.83, owner 28 Dec: "way more and more relevant and first based on preference"). */
+  var egg=itemOf({f:by.egg_boiled,g:200}),G=insteadGroups(egg,{liked:{omelette:1,shakshuka:1},eaten:{ful:1},home:true}),ids=function(l){return l.map(function(x){return x.items[0].fid;});},all=G.yours.concat(G.close,G.more);
+  t.eq(ids(G.yours).sort(),["ful","omelette","shakshuka"],"what they like and eat comes first");
+  t.ok(all.length>=25&&["menemen","halloumi","egg_fried"].every(function(id){return ids(all).indexOf(id)>=0;}),"many, from the whole library: "+all.length);
+  t.ok(!/tofu|skyr|parmesan/.test(ids(G.close).join()),"everyday food before the unusual: "+ids(G.close));
+  t.eq(ids(insteadGroups(egg,{liked:{omelette:1},pref:{avoid:["eggs"]}}).yours),[],"liked but left out: not offered");
+  var odd=[],n=0;[{},{avoid:["dairy"]},{diet:"vegan"}].forEach(function(pref){buildMealPlan({kcal:2000,p:140,c:210,f:65},Object.assign({meals:4,style:"egy"},pref)).forEach(function(m){m.items.forEach(function(it){
+    var g=insteadGroups(it,{pref:pref}),seen={};g.yours.concat(g.close,g.more).forEach(function(x){n++;
+      var k=x.items.map(function(y){return y.fid;}).join("+");if(seen[k])odd.push("twice "+k);seen[k]=1;
+      x.items.forEach(function(y){if(!allowed(by[y.fid],pref))odd.push("not allowed "+y.fid);var s=/^([\d.]+)½? × (tbsp|tsp)/.exec(y.label);if(s&&+s[1]>6||y.grams>500)odd.push(y.label+" "+y.fid+" for "+it.fid);});});});});});
+  t.eq(odd.slice(0,6),[],n+" choices: each allowed, once, and a serving someone would eat ("+odd.length+" wrong)");
+  t.ok(FOODDB.every(function(f){var m=f.kcal>0&&matching(f,egg);return !m||m.kcal<=egg.kcal*1.25&&m.grams>0;}),"any food searched for in its place comes in an amount that matches, or less");
 
   var keep=S,db=normalize(JSON.parse(JSON.stringify(DEF)));setS(db);
   S.mealSlots=[{id:"Breakfast",plan:[itemOf({f:by.omelette,g:150}),itemOf({f:by.tomato,g:100})]}];

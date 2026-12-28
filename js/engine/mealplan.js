@@ -633,9 +633,24 @@ function sizedTo(f,k0,most){
   if(u){hk=g/u[1];hk=hk>2.75?Math.round(hk):Math.max(0.5,Math.round(hk*2)/2);}
   if(u&&Math.abs(hk*u[1]-g)<=g*.15&&/×/.test(labelOf(f,hk*u[1])))g=hk*u[1];
   else g=g<30?Math.round(g):Math.round(g/5)*5;
-  return g>=5&&g<=(u?Math.max(most||0,u[1]*4):Math.max(most||0,150))&&g<=500?g:0;}
+  return g>=5&&g<=(u?Math.max(most||0,u[1]*4):Math.max(most||0,150))&&g<=Math.max(most||0,mostOf(f))&&g<=500?g:0;}
+/* The most of a food anybody sits down to, in grams (4.83, owner 28 Dec: "14 × tbsp" of parmesan in
+   place of an egg). Counted by the spoon, three spoons; a hard cheese, nuts, oil by what they are. */
+function mostOf(f){
+  var k=(+f.kcal||0)/(f.per||100)*100,u=(f.s||[]).filter(function(x){return x[1]>0&&!/^\d/.test(x[0]);})[0];
+  if(/_oil$|^oil|butter|ghee|mayo|tahina$/.test(f.id))return 20;
+  if(/parmesan|cream_cheese|kiri|processed|blue_cheese|condensed|whipped|sour_cream|^cream$|eshta/.test(f.id))return 40;
+  if(NUT.test(f.id)||/seeds|pecans|macadamia|trail_mix/.test(f.id))return 45;
+  if(f.cat==="Dairy"&&k>=230)return 100;
+  if(u&&/tbsp|tsp|spoon/i.test(u[0]))return u[1]*3;
+  return f.cat==="Beverages"?500:k>=250||f.cat==="Dairy"&&!/yog|milk|kefir|laban/.test(f.id)?250:400;}
+/* Nobody has one of these as the food itself; and what a salad is made of. */
+var NOTALONE=/^(parsley|coriander|dill|mint|chili|spring_onion|onion|garlic|ginger|tomato_sauce|tomato_paste|molasses|honey|jam|dukkah|pizza_dough|phyllo|puff_pastry|condensed_milk|evaporated_milk|coconut_milk|margarine|vegetable_oil|butter_ghee_mix|cream|whipped_cream|watercress|zaatar.*)$/,
+  FRESH=/^(salad|salata|tomato|cucumber|snake_cucumber|lettuce|rocket|peppers|carrot|radish|fattoush|tabbouleh|cabbage|celery|avocado)/;
 /* The food itself, whatever was done to it: one egg dish is enough among three. */
-function kindOf(f){return EGG.test(f.id)?"egg":/^bread|baladi|pita|toast|aish|fino/.test(f.id)?"bread:"+f.id:String(f.n||"").toLowerCase().split(/[\s,(]/)[0];}
+function kindOf(f){return EGG.test(f.id)?"egg":f.cat==="Dairy"&&f.kcal>=240||/^gebna_(2adima|talaga)|istanbouli|^rumi|halloumi/.test(f.id)?"cheese":/^bread|baladi|pita|toast|aish|fino/.test(f.id)?"bread:"+f.id:String(f.n||"").toLowerCase().split(/[\s,(]/)[0];}
+/* Good food few tables here have: never before the everyday ones unless it is liked or eaten. */
+function rare(f){return /tofu|tempeh|skyr|duck|quail|octopus|squid|lobster|anchov|jerky|rabbit|goat|heart|gizzard|brain|tripe|mombar|kaware3|camel|paneer|edamame|mung|pinto|fesikh|lupini|sushi|injera|idli|kisra/.test(f.id);}
 function band(k0,x){return {kcal:Math.max(40,k0*.1),p:Math.max(5,(+x.p||0)*.15),c:Math.max(8,(+x.c||0)*.2),f:Math.max(4,(+x.f||0)*.2)};}
 function insteadOf(it,o){
   o=o||{};
@@ -657,24 +672,28 @@ function insteadOf(it,o){
     /* A vegetable's place is a vegetable's, at the same weight; nobody is fed 18 kcal of bread. */
     var isV=f.cat==="Vegetables"&&f.kcal<60;if(veg?!isV:isV&&k0>=50)return;
     /* Not a peer: the same part of a meal, eaten at the same time of day. */
-    var far=ids[id]>0;if(far&&!veg&&(roleOf(f)!==role0||f0&&eatenAs(f)!==at0&&!(liked[id]||eaten[id])))return;
+    var far=ids[id]>0;if(far&&!veg&&(roleOf(f)!==role0||f0&&eatenAs(f)!==at0))return;
     var g=veg?Math.round((+it.grams||100)/5)*5:sizedTo(f,k0,peers&&peers[id]);if(!g)return;
     var x=itemOf({f:f,g:g}),e=err(x);
     if(veg?Math.abs(x.kcal-k0)>30:!fits(e,2))return;
     var good=veg||fits(e,1)&&fibOk(x);
-    all.push({items:[x],near:!good,s:(veg?0:e.k+1.5*e.p+e.c+e.f)+ids[id]*2+(good?0:4)-(liked[id]?.4:0)-(eaten[id]?.3:0),w:kindOf(f)});});
+    all.push({items:[x],near:!good,s:(veg?0:e.k+1.5*e.p+e.c+e.f)+ids[id]*2+(good?0:4)+(rare(f)&&!(liked[id]||eaten[id])&&(pref.diet||"any")==="any"?6:0)-(liked[id]?3:0)-(eaten[id]?2:0),w:kindOf(f)});});
   all.sort(function(a,b){return a.s-b.s;});
   var out=[],take=function(x){if(out.length>=n||seen[x.w])return;seen[x.w]=1;out.push(x);};
   all.filter(function(x){return !x.near;}).forEach(take);
   /* Two together: a protein food of its slot, and bread, rice, fruit, oil or nuts for the rest. */
   if(out.length<Math.min(3,n)&&f0&&!veg&&k0>=120&&(+it.p||0)>=8){
     var pairs=[],A=Object.keys(ids).filter(function(id){return ids[id]<=.6&&ok(by[id])&&roleOf(by[id])==="P"&&(eatenAs(by[id])===at0||ids[id]===0);}),
-      C=["baladi_bran","rice_egyptian","potato","banana","bread_wholegrain","olive_oil","almonds"].filter(function(id){return ok(by[id])&&(at0!=="Breakfast"||!/rice|potato/.test(id));});
-    A.forEach(function(a){C.forEach(function(c){
+      C=["baladi_bran","rice_egyptian","potato","banana","bread_wholegrain","olive_oil","almonds"].filter(function(id){return ok(by[id])&&(at0!=="Breakfast"||!/rice|potato/.test(id));}),
+      /* Said together at a table: fruit and nuts with yogurt, oil on a soft white cheese or beans, rice and
+         potato with meat and fish, bread with all but yogurt. */
+      goes=function(a,c){var yog=/yog|skyr|kefir|laban/.test(a),soft=/areesh|cottage|labneh|ricotta|gebna|^ful|lentil|chickpea|beans|lupini/.test(a);
+        return /banana|almonds/.test(c)?yog:/oil/.test(c)?soft&&!yog:/rice|potato/.test(c)?!yog&&!DAIRYID.test(a):!yog;};
+    A.forEach(function(a){C.forEach(function(c){if(!goes(a,c)||rare(by[a])&&!(liked[a]||eaten[a]))return;
       var fa=by[a],fb=by[c],pa=fa.p/(fa.per||100),ka=fa.kcal/(fa.per||100),pb=fb.p/(fb.per||100),kb=fb.kcal/(fb.per||100),det=pa*kb-pb*ka;if(!det)return;
       var ga=(it.p*kb-pb*k0)/det,gb=(pa*k0-ka*it.p)/det;if(ga<20||ga>250||gb<5||gb>200)return;
       ga=Math.round(ga/5)*5;gb=/oil/.test(c)?Math.min(15,Math.round(gb/5)*5||5):Math.round(gb/5)*5;
-      var x=itemOf({f:fa,g:ga}),y=itemOf({f:fb,g:gb}),z={kcal:x.kcal+y.kcal,p:x.p+y.p,c:x.c+y.c,f:x.f+y.f,fib:(+x.fib||0)+(+y.fib||0)},e=err(z);
+      if(ga>mostOf(fa)||gb>mostOf(fb))return;var x=itemOf({f:fa,g:ga}),y=itemOf({f:fb,g:gb}),z={kcal:x.kcal+y.kcal,p:x.p+y.p,c:x.c+y.c,f:x.f+y.f,fib:(+x.fib||0)+(+y.fib||0)},e=err(z);
       if(fits(e,1)&&fibOk(z))pairs.push({items:[x,y],near:false,s:e.k+1.5*e.p+e.c+e.f+(ids[a]*2)-(liked[a]?.4:0),w:kindOf(fa)});});});
     pairs.sort(function(a,b){return a.s-b.s;}).forEach(take);}
   /* The same kind again, before the ones that only come near. */
@@ -682,4 +701,57 @@ function insteadOf(it,o){
   all.filter(function(x){return x.near;}).forEach(take);
   return out.map(function(x){var z={kcal:-k0,p:-(+it.p||0),c:-(+it.c||0),f:-(+it.f||0)};x.items.forEach(function(y){Object.keys(z).forEach(function(k){z[k]+=+y[k]||0;});});return {items:x.items,near:x.near,d:z};});}
 
-export {unsure, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};
+/* ---- every food that could take its place, in three lists (4.83) -----------------------------
+   owner, 28 Dec: "the alternative could be way more and more relevant and first based on preference then
+   later in the last show others, the food library is already huge".
+   yours: what they like, eat often or made, for the same part of the meal. close: the closest to it in
+   energy, protein, carbs and fat, two foods together where one will not do. more: the rest of the library
+   that is eaten at that time of day, in that part of the meal, at the same energy; what it is over or
+   short by is said beside it. Same rules for all as above: allowed, nothing uncertain, a serving someone
+   would eat, not already in the meal. o: insteadOf's, and home:true to put Egyptian food first.
+   → {yours,close,more}, each [{items,near,d}], none in two lists. */
+function insteadGroups(it,o){
+  o=o||{};var k0=+it.kcal||0,out={yours:[],close:[],more:[]};if(!(k0>0))return out;
+  var pref=o.pref||{},by={},pool=(o.mine||[]).concat(FOODDB||[]);pool.forEach(function(f){if(!by[f.id])by[f.id]=f;});
+  var f0=by[it.fid],role0=f0&&roleOf(f0),at0=f0&&eatenAs(f0),veg=f0&&f0.cat==="Vegetables"&&f0.kcal<60,peers=f0&&peersOf(it.fid)||{},B=band(k0,it),
+    liked=o.liked||{},eaten=o.eaten||{},not=o.not||{},made={},used={},main=!veg&&(+it.p||0)>=8,pure=(+it.f||0)*9/k0>=.85,
+    sameTime=function(f){if(!f0)return roleOf(f)===role0;var a=eatenAs(f);return a===at0||(f.cat==="Dairy"||f0.cat==="Dairy")&&/Snack|Breakfast/.test(a)&&/Snack|Breakfast/.test(at0);},have=function(id){return liked[id]||eaten[id]||made[id];};
+  (o.mine||[]).forEach(function(f){made[f.id]=1;});
+  var e1=function(x){return Math.abs(x.d.kcal)/B.kcal+1.5*Math.abs(x.d.p)/B.p+Math.abs(x.d.c)/B.c+Math.abs(x.d.f)/B.f;};
+  var mark=function(x){x.items.forEach(function(y){if(x.items.length===1)used[y.fid]=1;});return x;};
+  var all=[];
+  Object.keys(by).forEach(function(id){
+    var f=by[id];if(id===it.fid||not[id]||!(f.kcal>0)||!allowed(f,pref)||unsure(f,pref)||COOKING.test(id)||RAWISH.test(f.n)||/_dry$|_raw$/.test(id)||NOTALONE.test(id)&&!have(id)&&peers[id]==null)return;
+    if(NEVERFOR.test(f.cat||"")&&!(f0&&f0.cat===f.cat))return;
+    var isV=f.cat==="Vegetables"&&f.kcal<60;if(veg?!isV:isV&&k0>=50)return;
+    /* The same part of the meal at the same time of day; a table's own stand-in always is. */
+    if(!veg&&peers[id]==null&&!(sameTime(f)&&(main?true:roleOf(f)===role0)))return;
+    var g=veg?Math.round((+it.grams||100)/5)*5:sizedTo(f,k0,peers[id]);if(!g||g>Math.max(peers[id]||0,mostOf(f)))return;
+    var x=itemOf({f:f,g:g});if(!veg&&Math.abs(x.kcal-k0)>B.kcal*1.5)return;
+    /* What is there for its protein is not answered with a bowl of cereal; pure fat with fat; and a
+       dish is not a spoonful of it. */
+    if(main&&x.p<(+it.p||0)*.5||pure&&x.f*9/x.kcal<.75)return;
+    var sv=(f.s||[]).filter(function(u){return u[1]>=100;})[0];if(!veg&&sv&&!/^\d/.test(sv[0])&&g<sv[1]*.5)return;
+    var z={items:[x],d:{kcal:x.kcal-k0,p:x.p-(+it.p||0),c:x.c-(+it.c||0),f:x.f-(+it.f||0)}};
+    z.e=veg?(FRESH.test(id)===FRESH.test(it.fid)?0:3):e1(z);z.near=!veg&&(Math.abs(z.d.p)>B.p||Math.abs(z.d.c)>B.c||Math.abs(z.d.f)>B.f);
+    z.s=z.e+(peers[id]!=null?0:1)+(rare(f)?5:0)-(o.home&&f.cat==="Egyptian"?1.5:0);z.w=kindOf(f);all.push(z);});
+  all.sort(function(a,b){return a.s-b.s;});
+  var mineScore=function(x){var id=x.items[0].fid;return x.e-(liked[id]?3:0)-(eaten[id]?2:0)-(made[id]?1:0);};
+  out.yours=all.filter(function(x){return have(x.items[0].fid);}).sort(function(a,b){return mineScore(a)-mineScore(b);}).slice(0,8).map(mark);
+  /* The closest, no kind of food more than twice. */
+  var kinds={},withs={};
+  out.close=(veg?[]:insteadOf(it,Object.assign({},o,{n:8}))).filter(function(x){return !x.near&&!(x.items.length===1&&used[x.items[0].fid]);}).filter(function(x){var w=kindOf(by[x.items[0].fid]);if((kinds[w]||0)>=2||NOTALONE.test(x.items[0].fid)||x.items[1]&&withs[x.items[1].fid])return false;if(x.items[1])withs[x.items[1].fid]=1;kinds[w]=(kinds[w]||0)+1;return true;}).map(mark);
+  all.forEach(function(x){if(out.close.length>=8||x.near||used[x.items[0].fid]||rare(by[x.items[0].fid])||(kinds[x.w]||0)>=2)return;kinds[x.w]=(kinds[x.w]||0)+1;out.close.push(mark(x));});
+  /* The rest in turn: the next of a kind already shown waits behind other foods. */
+  var n={};out.more=all.filter(function(x){return !used[x.items[0].fid];}).map(function(x){n[x.w]=(n[x.w]||0)+1;return {x:x,s:x.s+1.5*(n[x.w]-1)};}).sort(function(a,b){return a.s-b.s;}).slice(0,60).map(function(y){return y.x;});
+  return out;}
+
+/* Any food at all, in the amount that has another's energy: what the search offers in a planned food's
+   place (owner, 28 Dec). Never more than a person has of it: then it is less, and its calories say so. */
+function matching(f,it){
+  var k0=+it.kcal||0,veg=f.cat==="Vegetables"&&f.kcal<60;if(!(k0>0)||!(f.kcal>0))return null;
+  var g=sizedTo(f,k0,mostOf(f));
+  if(!g)g=Math.max(5,Math.round(Math.min(veg?150:mostOf(f),k0/(f.kcal/(f.per||100)))/5)*5);
+  return itemOf({f:f,g:g});}
+
+export {matching, unsure, insteadGroups, insteadOf, AVOID_OPTS, allowed, buildMealPlan, eatenAs, likeable, itemOf, plateFoods, similarFoods, styleToggle, stylesOf};

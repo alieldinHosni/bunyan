@@ -7,6 +7,7 @@
      Quick Add — describe a whole meal in words; it is parsed into items, all added
                  at once. This is the flow the app has always had.
    One sheet, three modes (V.food.mode): "search", "detail" and "quick". */
+import {matching} from "../../engine/mealplan.js";
 import {shown} from "../more.js";
 import {hb} from "../haptic.js";
 import {dish, fi, goBtn, macros} from "../plate.js";
@@ -58,6 +59,7 @@ function afHead(title,opts){
   if(sub===undefined&&plan)sub='<span class="afsub">'+esc(t("Into the plan for"))+' <b>'+esc(mealName(plan.id))+'</b></span>';
   /* Opened from a plan still being imported: into that meal of the draft. */
   if(sub===undefined&&V.sd&&V.sd.pname)sub='<span class="afsub">'+esc(t("Into the plan for"))+' <b>'+esc(V.sd.pname)+'</b></span>';
+  if(sub===undefined&&V.sd&&V.sd.pone&&V.sd.pone.it)sub='<span class="afsub"><b>'+esc(t("Instead of {x}").replace("{x}",foodName(V.sd.pone.it)))+'</b></span>';
   if(sub===undefined){
     var meal=curMeal(),ids=dayMeals(curDate());
     if(ids.indexOf(meal)<0)ids.push(meal);
@@ -92,7 +94,9 @@ function about(f,k){return f.src==="est"&&k>=20?"~"+fmtN(Math.round(k/10)*10):fm
 /* One food: its name, its usual amount and calories. The row opens the amount; the + logs
    that amount at once and turns into a tick, which takes it back. */
 function card(f,pick,add){
-  var s=servs(f)[0],n=nutritionFor(f,s[1]),on=add&&((V.food||{}).added||{})[f.id];
+  /* In a planned food's place: the amount that has its calories, not the usual serving. */
+  var po=add&&V.sd&&V.sd.pone&&V.sd.pone.it,mt=po&&matching(f,po);
+  var s=mt?[mt.label,mt.grams]:servs(f)[0],n=nutritionFor(f,s[1]),on=add&&((V.food||{}).added||{})[f.id];
   return '<div class="afres fs-add" data-k="af:'+esc(f.id||f.n)+'">'
    +'<button class="afres-b" '+pick+'>'+foodPic(f)+'<span class="fs-rt"><b class="afres-n">'+esc(foodName(f))+'</b>'
    +'<small>'+numsOf(tl(s[0])+" · "+about(f,n.kcal)+tu(" kcal")+(f.src==="est"?" · "+t("Estimated"):""))+'</small></span></button>'
@@ -195,6 +199,7 @@ function vSearch(){
    +'<input id="fq" type="search" placeholder="'+esc(t("Search food"))+'" value="'+esc(st.sq||"")+'"'
    +' autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="'+esc(t("Search food"))+'">'
    +(st.sq?'<button class="libq-x" data-clearfq="1" aria-label="'+esc(t("Clear"))+'">\u2715</button>':'')+'</div>';
+  if(V.sd&&V.sd.pone&&V.sd.pone.it)h+='<p class="fs-ns">'+numsOf(t("Each amount is set to about {k} kcal, like your plan").replace("{k}",fmtN(V.sd.pone.it.kcal)))+'</p>';
   h+='</div></div><div class="srch-body">';
   /* A barcode lookup runs from this screen, so its states show here. */
   if(st.busy)h+=shimmer(t("Checking the online food database…"));
@@ -237,7 +242,7 @@ function vDetail(){
   h+='<div class="fs-plate" data-k="plate">'+(foodPhoto(f)?dish(n,{ring:1}):dish(n,{hole:1}))+'<span class="fs-fp">'+foodPic(f,"",true)+'</span>'
      /* Their own food: its photo is theirs to add or change. The app's foods have no such button. */
      +((S.myFoods||[]).some(function(x){return x.id===f.id;})?'<span class="fs-cam">'+camBtn("fd_ph","",f.id)+'</span>':'')+'</div>'
-   +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2><p class="fs-fk"><b class="num" dir="ltr">'+about(f,n.kcal)+'</b> '+esc(t("kcal"))+(f.src==="est"?' · '+esc(t("Estimated from a usual recipe")):'')+'</p>';
+   +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2>'+(f.src==="est"?'<p class="fs-fk">'+esc(t("Estimated from a usual recipe"))+'</p>':'');
   /* The amount, large; under it what it is counted in, one chooser for the food's own
      servings, weights, and volumes where the food has a density. */
   var dens=density(f),unitPick='<label class="afsel fs-unit"><b class="afsel-v">'
@@ -252,7 +257,7 @@ function vDetail(){
    +us.mass.map(function(k){
       return '<option value="u'+k+'"'+(p.u===k?' selected':'')+'>'+esc(t(UNAME[k]))+'</option>';}).join("")
    +'</optgroup>'
-   +(us.vol.length?'<optgroup label="'+esc(t("Volume"))+'">'
+   +(us.vol.length?'<optgroup label="'+esc(t("By volume"))+'">'
      +us.vol.map(function(k){
         return '<option value="u'+k+'"'+(p.u===k?' selected':'')+'>'+esc(t(UNAME[k]))+'</option>';}).join("")
      +'</optgroup>':'')
@@ -261,29 +266,30 @@ function vDetail(){
   if(p.u){
     /* An amount in the chosen unit, typed or stepped. The patcher leaves a focused
        field's value alone, so a redraw never overwrites what is being typed. */
-    h+='<div class="fs-big"><span class="afamt"><input id="afamt" type="number" inputmode="decimal" min="0" step="any" aria-label="'+esc(t("Amount"))+'"'
-     +' value="'+p.amt+'" style="width:'+fitCh(p.amt,"0")+'ch" autocomplete="off"></span></div>'+unitPick
-     +'<div class="fs-stp">'+step(-1,p.amt<=UNIT_STEP[p.u])+step(1)+'</div>';
+    h+='<div class="fs-am">'+step(-1,p.amt<=UNIT_STEP[p.u])+'<div class="fs-big"><span class="afamt"><input id="afamt" type="number" inputmode="decimal" min="0" step="any" aria-label="'+esc(t("Amount"))+'"'
+     +' value="'+p.amt+'" style="width:'+fitCh(p.amt,"0")+'ch" autocomplete="off"></span></div>'+step(1)+'</div>'+unitPick;
     /* Say what a volume was taken as, so a litre of oil does not quietly log as a
        kilogram. */
     if(VOLUME[p.u])h+='<p class="afnote afconv">≈ '+fmtN(g)+tu(" g")+' · '
       +(Math.abs(dens-1)>0.02?(Math.round(dens*100)/100)+' '+esc(t("g per ml"))
         :esc(t("taken as water, 1 g per ml")))+'</p>';
-  }else h+='<div class="fs-big"><b class="num" aria-live="polite">'+fmtCount(p.n)+'</b></div>'+unitPick
-     +'<div class="fs-stp">'+step(-1,p.n<=0.5)+step(1)+'</div>';
-  h+=macros({p:r1(n.p),c:r1(n.c),f:r1(n.f)},null,{p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});
-  h+=ed?goBtn('data-fupdate="1"',esc(t("Update")),"check","afcta"):goBtn('data-faddpick="1"',esc(t("Add to {x}").replace("{x}",intoName())),"check","afcta");
+  }else h+='<div class="fs-am">'+step(-1,p.n<=0.5)+'<div class="fs-big"><b class="num" aria-live="polite">'+fmtCount(p.n)+'</b></div>'+step(1)+'</div>'+unitPick;
+  /* All that this amount comes to, in one row (owner, 28 Dec: the calories were above it and the rest under). */
+  h+=macros({k:about(f,n.kcal),p:r1(n.p),c:r1(n.c),f:r1(n.f)},null,{k:esc(t("Calories")),p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});
+  h+=ed?goBtn('data-fupdate="1"',esc(t("Update")),"check","afcta"):goBtn('data-faddpick="1"',esc(V.sd&&V.sd.pone?t("Have this instead"):t("Add to {x}").replace("{x}",intoName())),"check","afcta");
   h+='<div class="fs-foot">'+(w?'<button class="tlink d" data-dropfood="'+esc(w.id+"|"+w.i)+'">'+esc(t("Remove"))+'</button>':'')
-   +'<button class="tlink afmore" data-fmore="1" aria-expanded="'+(p.more?"true":"false")+'">'+esc(t("More nutrients"))+'</button></div>';
+   +'<button class="tlink afmore" data-fmore="1" aria-expanded="'+(p.more?"true":"false")+'">'+esc(t(p.more?"Hide nutrition facts":"Nutrition facts"))+'</button></div>';
   if(p.more){
-    var per=nutritionFor(f,f.per||100);
-    h+='<div class="afmore-b">'
-     +'<div><span>'+esc(t("Fibre"))+'</span><b>'+r1(n.fib)+tu(" g")+'</b></div>'
-     +'<div><span>'+esc(t("Weight"))+'</span><b>'+(p.u&&VOLUME[p.u]?esc(tl(am.label))+' ≈ ':'')+Math.round(g)+tu(" g")+'</b></div>'
-     +'<div><span>'+esc(t("Per 100 g"))+'</span><b>'+fmtN(per.kcal)+tu(" kcal")+' · '+macroLine(per,true)+'</b></div>'
-     +(f.src==="off"?'<div><span>'+esc(t("Source"))+'</span><b>Open Food Facts</b></div>'
-      :f.src==="you"?'<div><span>'+esc(t("Source"))+'</span><b>'+esc(t("Your food"))+'</b></div>':'')
-     +'</div>';}
+    var per=nutritionFor(f,100);
+    /* What it all adds up to, a line each, in words: this amount beside 100 g, to compare foods with
+       (owner, 28 Dec: "I seem not to very understand these numbers"). */
+    var two=Math.round(g)!==100,rowN=function(l,a,b,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><th scope="row">'+esc(t(l))+'</th><td>'+a+'</td>'+(two?'<td>'+b+'</td>':'')+'</tr>';},
+      gr=function(v){return '<bdi><span class="num">'+r1(v)+'</span>'+tu(" g")+'</bdi>';},kc=function(v){return '<span class="num">'+fmtN(v)+'</span>';};
+    h+='<table class="fs-nt"><thead><tr><td></td><th scope="col">'+esc(t("This amount"))+'<small><bdi><span class="num">'+Math.round(g)+'</span>'+tu(" g")+'</bdi></small></th>'
+     +(two?'<th scope="col">'+esc(t("To compare"))+'<small><bdi>'+esc(t("{n} g").replace("{n}","100"))+'</bdi></small></th>':'')+'</tr></thead><tbody>'
+     +rowN("Calories",kc(n.kcal),kc(per.kcal),"k")+rowN("Protein",gr(n.p),gr(per.p))+rowN("Carbs",gr(n.c),gr(per.c))+rowN("Fat",gr(n.f),gr(per.f))+rowN("Fibre",gr(n.fib),gr(per.fib))+'</tbody></table>'
+     +(p.u&&VOLUME[p.u]?'<p class="fs-ns">'+esc(tl(am.label))+' ≈ '+Math.round(g)+tu(" g")+'</p>':'')
+     +(f.src==="off"||f.src==="you"?'<p class="fs-ns">'+esc(t("Source"))+': '+(f.src==="off"?'Open Food Facts':esc(t("Your food")))+'</p>':'');}
   return h+'</div>';}
 
 /* ---- Quick Add (13:337, 13:403) --------------------------------------------- */
@@ -324,7 +330,7 @@ function itemCard(it,idx){
      +'<optgroup label="'+esc(t("Weight"))+'">'
      +us.mass.map(function(k){return '<option value="'+k+'"'+(uk===k?' selected':'')+'>'+esc(t(UNAME[k]))+'</option>';}).join("")
      +'</optgroup>'
-     +(vl.length?'<optgroup label="'+esc(t("Volume"))+'">'
+     +(vl.length?'<optgroup label="'+esc(t("By volume"))+'">'
        +vl.map(function(k){return '<option value="'+k+'"'+(uk===k?' selected':'')+'>'+esc(t(UNAME[k]))+'</option>';}).join("")
        +'</optgroup>':'')
      +'</select></label>'

@@ -3,6 +3,7 @@
    dashboard, node 13:12, and one meal's detail, node 13:118), My Foods (the meals you
    saved and the foods you made, kept and edited here) and Targets (what the day is
    measured against, with the evidence for whether it is working beside it). */
+import {shown as shownOf} from "../more.js";
 import {usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topAvatar} from "./home.js";
 import {dish, fi, goBtn, macros, plateSvg, TUMBLER} from "../plate.js";
@@ -22,7 +23,7 @@ import {dayBar} from "../datebar.js";
 import {backArrow} from "../nav.js";
 import {art} from "../art.js";
 import {bodyNeeds} from "../bodyneeds.js";
-import {insteadOf, similarFoods} from "../../engine/mealplan.js";
+import {insteadGroups, similarFoods, stylesOf} from "../../engine/mealplan.js";
 import {glyph} from "../glyphs.js";
 import {fitCh, afTile} from "./addfood.js";
 
@@ -217,8 +218,9 @@ function vMeal(dsel,name){
       :'<button class="fs-row plan" data-k="pl:'+i+'" data-pitem="'+esc(name+"|"+i)+'" aria-label="'+esc(foodName(it)+", "+fmtN(it.kcal)+tu(" kcal")+", "+t("Change or swap it"))+'">'+b+'</button>')+tick(it,k,!!at)+'</div>';};
   h+='<div class="fs-rows">'+(plan.map(function(it,i){return at0[i]>=0?row(items[at0[i]],"day|"+name+"|",at0[i],"p|"+i):show?row(it,"",i,"p|"+i):"";}).join("")+items.map(function(it,j){return took.indexOf(j)<0?row(it,"day|"+name+"|",j,"x|"+j):"";}).join(""))+'</div>';
   /* Not the plan's meal today: said, and how to keep it or go back. */
+  var chg='';
   if(!items.length&&planChanged(name,dsel))
-    h+='<p class="fs-chg">'+esc(t(dsel===today()?"Changed for today only.":"Changed for this day only."))+'</p><div class="fs-chga"><button class="tlink" data-pkeep="'+esc(name)+'">'+esc(t("Do this every day"))+'</button><button class="tlink" data-pback="'+esc(name)+'">'+esc(t("Back to my plan"))+'</button></div>';
+chg='<div class="fs-cc"><p>'+fi("swap")+'<span>'+esc(t(dsel===today()?"Changed for today only":"Changed for this day only"))+'</span></p><div><button data-pback="'+esc(name)+'">'+esc(t("Back to my plan"))+'</button><button data-pkeep="'+esc(name)+'">'+esc(t("Do this every day"))+'</button></div></div>';
   /* Planned and not eaten yet: the button ticks the rest at once, and food can still be added. */
   if(left.length&&show)
     h+=goBtn('data-logplan="'+esc(name)+'"',esc(t(took.length?"I ate the rest too":"I ate this")),"check");
@@ -227,16 +229,18 @@ function vMeal(dsel,name){
      logged by mistake. */
   var links=(left.length&&show?'<button class="tlink" data-addfood="'+esc(name)+'">'+esc(t("Add food"))+'</button>':'')
     +(items.length?'<button class="tlink fs-undo" data-unmeal="'+esc(name)+'">'+fi("back")+'<span>'+esc(t("I didn't eat this meal"))+'</span></button>':'');
+  h+=chg;
   if(links)h+='<div class="fs-chga fs-links">'+links+'</div>';
   return h+'</div>';}
 /* ---- one planned food (4.78; owner, 27 Dec: "a page where I can either amend the quantity ... what if
    I am not feeling like eating Omelette now ... an alternative within the same nutrition facts") ----
    The food and its amount, then what could be eaten instead (engine/mealplan.js insteadOf), one tap
    each. All of it for this day alone; the meal's page offers to keep it for every day. */
-function pswaps(it,id,d,n){
+function pswaps(it,id,d){
   var ids=function(l){return l.reduce(function(o,x){o[x]=1;return o;},{});},pr=S.prefs||{},not={};
   planFor(id,d).forEach(function(x){if(x.fid)not[x.fid]=1;});
-  return insteadOf(it,{n:n,pref:{diet:pr.diet,avoid:pr.avoid||[],powder:pr.powder},mine:S.myFoods||[],liked:ids(pr.likes||[]),eaten:ids(frequentFoods(30).map(function(f){return f.id;})),not:not});}
+  return insteadGroups(it,{pref:{diet:pr.diet,avoid:pr.avoid||[],powder:pr.powder},home:stylesOf(pr.style).indexOf("egy")>=0,mine:S.myFoods||[],liked:ids(pr.likes||[]),eaten:ids(frequentFoods(30).map(function(f){return f.id;})),not:not});}
+function swapKey(x){return x.items.map(function(y){return y.fid;}).join("+");}
 /* What it is over or short by, in the words of whoever eats it; nothing where it is as good as the same. */
 function nearSays(x){
   var w=[["p","{n} g more protein","{n} g less protein",3],["c","{n} g more carbs","{n} g less carbs",x.near?6:99],["f","{n} g more fat","{n} g less fat",x.near?3:99]]
@@ -251,16 +255,21 @@ function vPlanned(d){
    +'<div class="fs-one">'+(pk?step(-1,pk.u?pk.amt<=UNIT_STEP[pk.u]:pk.n<=0.5):'')
    +'<button class="fs-one-a" data-editfood="'+esc("pday|"+o.id+"|"+o.i)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it))+'"><b id="po_a">'+nums(tl(it.label||""))+'</b><small id="po_n">'+oneSays(n)+'</small></button>'
    +(pk?step(1):'')+'</div>';
-  /* Sized to the food as it was when the page opened: they stay put while the amount is changed. */
-  var l=pswaps(o.base||it,o.id,d,o.more?8:3);
-  h+='<h2 class="fs-ih">'+esc(t("Don't feel like it? Have instead"))+'</h2>'+(l.length&&!l[0].near?'<p class="fs-is">'+esc(t("Nearly the same calories, protein, carbs and fat"))+'</p>':'');
-  h+=l.length?'<div class="fs-rows">'+l.map(function(x,k){
-    var a=x.items[0],kc=x.items.reduce(function(s,y){return s+num(y.kcal);},0),nm=x.items.map(foodName).join(" + ");
-    return '<button class="fs-row" data-k="in:'+esc(x.items.map(function(y){return y.fid;}).join("+"))+'" data-pinst="'+k+'" aria-label="'+esc(t("Have {x} instead").replace("{x}",nm))+'">'+foodPic(foodOfItem(a))
-     +'<span class="fs-rt"><b>'+esc(nm)+'</b><small>'+nums(x.items.map(function(y){return tl(y.label);}).join(" + "))+(nearSays(x)?' · '+nums(nearSays(x)):'')+'</small></span><span class="fs-rk num">'+fmtN(kc)+'</span></button>';}).join("")+'</div>'
-    :'<p class="fs-chg">'+esc(t("Nothing in the food list is close enough."))+'</p>';
-  h+='<div class="fs-chga">'+(!o.more&&l.length===3?'<button class="tlink" data-pmore="1">'+esc(t("More choices"))+'</button>':'')+'<button class="tlink" data-pfindone="1">'+esc(t("Search all foods"))+'</button></div>'
-   +'<button class="tlink d fs-alt" data-pskip="1">'+esc(t(d===today()?"Skip it today":"Skip it this day"))+'</button>';
+  h+='<button class="fs-skip" data-pskip="1">'+fi("skip")+'<span>'+esc(t(d===today()?"Skip it today":"Skip it this day"))+'</span></button>';
+  /* Sized to the food as it was when the page opened: they stay put while the amount is changed. What
+     they like first, then the closest, then the rest of the library a few at a time (4.83). */
+  var l=pswaps(o.base||it,o.id,d),shown=shownOf("swaps",o.id+o.i+d+(o.base||it).fid,12),any=l.yours.length+l.close.length+l.more.length;
+  var rows=function(a){return '<div class="fs-rows">'+a.map(function(x){
+    var kc=x.items.reduce(function(s,y){return s+num(y.kcal);},0),nm=x.items.map(foodName).join(" + "),say=nearSays(x);
+    return '<button class="fs-row" data-k="in:'+esc(swapKey(x))+'" data-pinst="'+esc(swapKey(x))+'" aria-label="'+esc(t("Have {x} instead").replace("{x}",nm))+'">'+foodPic(foodOfItem(x.items[0]))
+     +'<span class="fs-rt"><b>'+esc(nm)+'</b><small>'+nums(x.items.map(function(y){return tl(y.label);}).join(" + "))+(say?' · '+nums(say):'')+'</small></span><span class="fs-rk num">'+fmtN(kc)+'</span></button>';}).join("")+'</div>';};
+  var sec=function(ttl,a){return a.length?'<h3 class="fs-sh">'+esc(t(ttl))+'</h3>'+rows(a):'';};
+  h+='<h2 class="fs-ih">'+esc(t("Have something else"))+'</h2>'
+   +'<button class="fs-srch" data-pfindone="1">'+fi("search")+'<span>'+esc(t("Search all foods"))+'</span></button>'
+   +(any?'':'<p class="fs-chg">'+esc(t("Nothing in the food list is close enough."))+'</p>')
+   +sec("Foods you like",l.yours)+sec("Closest to your plan",l.close)+(l.more.length?'<section class="fs-lib">'+sec("More ideas",l.more.slice(0,shown))
+     /* More arrive as the list is scrolled, as in the food library (js/ui/more.js). */
+     +(l.more.length>shown?'<i class="fs-more" data-more="swaps" data-step="16" data-k="swmore:'+shown+'" aria-hidden="true"></i>':'')+'</section>':'');
   return h+'</div>';}
 function oneSays(n){return '<span class="num">'+fmtN(n.kcal)+'</span> '+esc(t("kcal"))+' · <span class="num">'+r1(n.p)+'</span> '+esc(t("g protein"));}
 function nums(x){return numsIn(x);}
@@ -596,4 +605,4 @@ function vPlanFood(){
 /* A meal the plan numbered keeps its number: a plan's Meal 3 after its snack is still
    Meal 3, not the fourth meal of the day. */
 
-export {oneSays, pswaps, foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};
+export {oneSays, pswaps, swapKey, foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};
