@@ -8891,7 +8891,7 @@ await test("Arabic foods are in Arabic from a cold start, and the plate is the m
   const see=()=>page.evaluate(()=>[document.querySelectorAll("#app .fs-srv img").length,[...document.querySelectorAll("#app .fs-row b")].every(e=>/[\u0600-\u06ff]/.test(e.textContent)),!!document.querySelector("#app .fs-plate .art")]);
   await at(0);await pause(page,1500);eq(await see(),[4,true,false],"four foods, their names in Arabic");
   await at(2);await pause(page,300);eq(await see(),[2,true,false],"another meal, its own two");
-  await page.click("#app [data-logplan]");await pause(page,500);eq((await see())[0],0,"eaten: the plate counts it");
+  await page.click("#app [data-logplan]");await pause(page,500);eq([(await see())[0],await page.evaluate(()=>document.querySelectorAll("#app .fs-plate .fd-arc").length>0)],[2,true],"eaten: they stay on it, and its rim counts it");
 });
 await test("Height in Arabic as in English (owner, 27 Dec: \"this page doesn't work the same in Arabic\"): the line runs from the figure's side to the tape, the figure stands clear of the tape, its number is not over it and says سم; the goals are in plain words and the picked one is explained",async page=>{
   const at=(lang,step)=>page.evaluate(async a=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");S.prefs.lang=a[0];S.prefs.anim=false;V.asd=A.draftFrom();Object.assign(V.asd,{sex:"f",age:60,height:165,weight:70,goal:"lose"});V.asd.step=A.STEPS.indexOf(a[1]);V.assess=true;(await import("/js/ui/render.js")).render();},[lang,step]);
@@ -11016,9 +11016,8 @@ await test("Planned food: tap it to change the amount, have something else or sk
   await page.tap('#app [data-logplan="Breakfast"]');await pause(page,400);
   eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,t=(await import("/js/util.js")).today();return S.days[t].meals.Breakfast.items.map(x=>x.fid);}),["omelette","tuna_water"],"logged as planned means today's plan");
   /* The chat: the same day, the same rule, the plan left alone. */
-  const c=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),L=await import("/js/ui/chatload.js"),S=(await import("/js/state.js")).S;await C.mindReady();const q="I don't feel like eating chicken";await L.langReady(q);S.chat=[];const m=C.ask(q);return [m.ag&&m.ag.act,(m.ag&&m.ag.lead||"").includes("today"),(m.ag&&m.ag.opts||[]).length>1&&m.ag.opts.every(o=>!/chicken/.test(o.v)),S.mealSlots[1].plan[0].fid];});
-  /* Whole meals without it since 4.85. */
-  eq(c,["meal.set",true,true,"chicken_breast_ck"],"asked in the chat: offered for today, none with it");
+  const c=await page.evaluate(async()=>{const C=await import("/js/ui/views/chat.js"),L=await import("/js/ui/chatload.js"),S=(await import("/js/state.js")).S;await C.mindReady();const q="I don't feel like eating chicken";await L.langReady(q);S.chat=[];const m=C.ask(q);return [m.ag&&m.ag.act,(m.ag&&m.ag.lead||"").includes("today"),S.mealSlots[1].plan[0].fid];});
+  eq(c,["meal.swap",true,"chicken_breast_ck"],"asked in the chat: offered for today");
 });
 
 /* 4.79 (owner, 27 Dec): "if I am at the gym and the device is busy, I need to tell the app". */

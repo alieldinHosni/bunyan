@@ -149,11 +149,16 @@ function mealAsk(text){
   if(any&&CANT.test(q))return {k:"hate",groups:x.groups,foods:x.foods};
   var d=dayIn(q);if(!d)return null;
   var out=function(o){o.d=d;return o;};
+  /* "I don't feel like egg now": that one food changed for another in its place (agent.js meal.swap), the rest
+     of the meal kept. "Something else", said bare after an answer, is about that answer. */
+  if(any&&!m&&d===today()&&/(?:dont|not|no longer|didnt) (?:really |much )?feel(?:ing)? like|(?:مش عايز|مش عاوز|ماليش نفس|مليش نفس).* دلوقتي$/.test(q))return null;
+  if((S.chat||[]).length&&/^(?:something else|anything else|another one|حاجه تانيه|حاجه غيرها|غيرها)$/.test(q))return null;
   /* A meal missed, or too much of one: what the day asks for now. */
   if(d===today()&&SKIPPED.test(q)&&!/ and (?:lunch|dinner|breakfast)|again/.test(q))return {k:"skipped",meal:m,d:d};
   if(TOOMUCH.test(q))return {k:"toomuch",meal:m,d:d};
   if(!any&&TRAIN.test(q))return null;
-  if(SWEET.test(q))return out({k:"sweet",meal:"Snack"});
+  /* A craving is answered as one (ans-food.js crave): what is left today and a fruit that fits, not a whole snack. */
+  if(SWEET.test(q))return /crav|نفسي/.test(q)?null:out({k:"sweet",meal:"Snack"});
   var two=MEALS.filter(function(y){return y[1].test(q);}).map(function(y){return y[0];}),cnt=COUNT.exec(q);
   if(two.length===2&&FLIP.test(q))return out({k:"flip",a:two[0],b:two[1]});
   if(cnt&&MEALSWANT.test(q)){var cn={two:2,three:3,four:4,five:5,six:6,"وجبتين":2,"تلات":3,"اربع":4,"خمس":5,"ست":6}[cnt[1]||cnt[2]]||+cnt[1];if(cn>=2&&cn<=6)return {k:"count",n:cn};}
@@ -163,6 +168,9 @@ function mealAsk(text){
   /* "Without", "no", "don't want", "other than": what follows is not wanted, what comes before may be. */
   var ng=NEG.exec(q);
   if(ng&&!HATE.test(q)&&!OUT.test(q)){var no=named(ng[3]||""),yes=named(ng[1]||"");
+    /* Two or three words after an answer ("a good breakfast", "without eggs") are about that answer: the
+       thread has them (chat.js). */
+    if(!m&&!(yes.groups.length+yes.foods.length)&&(S.chat||[]).length&&/^ ?(?:without|no|بدون|من غير) /.test(q)&&q.trim().split(" ").length<=3)return null;
     if(no.groups.length+no.foods.length)return out(yes.groups.length+yes.foods.length?{k:"with",meal:m,groups:yes.groups,foods:yes.foods,not:no}:{k:"out",meal:m,groups:no.groups,foods:no.foods,soft:1});}
   if(any&&OUT.test(q)&&!/ energy/.test(q))return out({k:"out",meal:m,groups:x.groups,foods:x.foods});
   /* "No meat today", "no rice at dinner": that day or that meal, not for good. */
