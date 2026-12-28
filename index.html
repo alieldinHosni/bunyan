@@ -1628,8 +1628,7 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 /* Superset members share one continuous bar so the pair reads as a unit. */
 
 .pill.sup{background:var(--accentSoft);color:var(--gold);border-color:transparent}
-.glabel{display:inline-block;min-width:22px;color:var(--gold);font-weight:800;
-  font-size:12px;letter-spacing:.04em}
+.glabel,.wkl-g{color:var(--sub);font-weight:700}
 .item.grouped{border-left:2px solid var(--gold)}
 [dir="rtl"] .item.grouped{border-left:none;border-right:2px solid var(--gold)}
 
@@ -7207,10 +7206,21 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 .fw .fw-fig{width:auto;height:100%;aspect-ratio:724/842;-webkit-mask-image:linear-gradient(black 70%,transparent);mask-image:linear-gradient(black 70%,transparent)}
 .fw .fw-fig.low{-webkit-mask-image:linear-gradient(transparent,black 30%);mask-image:linear-gradient(transparent,black 30%)}
 .fw .bmap :is(.m,.b):not(.p,.s){fill:var(--fw-body)}
-.fw-pair{position:relative;z-index:1;flex:none;display:flex;margin:-2px 0 10px;padding:3px;border-radius:var(--rpill);background:var(--fw-well)}
-.fw-pair button{position:relative;min-width:51px;height:28px;padding:0 var(--s2);border:0;border-radius:var(--rpill);background:none;color:var(--sub);font-size:14px;font-weight:700}
-.fw-pair button::after{content:"";position:absolute;inset:-10px 0}
-.fw-pair .on{background:var(--accent);color:var(--onAccent)}
+.fw-pair{position:relative;z-index:1;flex:none;margin:-6px 0 var(--s2);text-align:center}
+.fw-pair>div{display:flex;align-items:center;justify-content:center;gap:var(--s2)}
+.fw-pair>div button{position:relative;width:54px;height:54px;padding:0;border:0;border-radius:50%;background:var(--fw-well);color:var(--text);opacity:.45}
+.fw-pair>div button::after{content:"";position:absolute;inset:0;border-radius:50%}
+.fw-pair>div .on{opacity:1}
+.fw-pair>div .on::after{inset:-4px;border:2.5px solid var(--accent)}
+.fw-pair img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.fw-pair i{font-style:normal;font-size:20px;line-height:1;font-weight:600;color:var(--sub)}
+.fw-ss{position:relative;display:block;margin:var(--s2) auto 0;padding:0 var(--s3);border:0;background:none;font-size:14px;line-height:18px;font-weight:600;color:var(--sub)}
+.fw-ss::after{content:"";position:absolute;inset:-6px 0 -20px}
+.fw-pair.many>div button{width:42px;height:42px}
+.fw-pair.many>div{gap:6px}
+@media (max-width:360px){.fw-pair>div button{width:42px;height:42px}.fw-pair>div{gap:6px}.fw-pair.many>div button{width:34px;height:34px}.fw-pair~.fw-busy span{display:none}}
+/* The word over the first one's name, in the lists. */
+.glabel.w,.wkl-g.w{display:block;font-size:13px;line-height:18px;font-weight:700;letter-spacing:0;color:var(--sub)}
 .fw-note{position:absolute;top:-6px;inset-inline-end:-9px;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--sub)}
 .fw-busy{position:absolute;top:0;inset-inline-start:-4px;display:flex;align-items:center;gap:var(--s1);min-height:36px;padding:0 var(--s3);border:0;border-radius:var(--rpill);background:var(--fs-well,var(--s-raise,rgba(var(--accent-rgb),.12)));color:var(--text);font-size:14px;font-weight:600}
 .fw-busy::after{content:"";position:absolute;inset:-6px}
@@ -7827,7 +7837,13 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* Adding food */
 #sheet .sheetbox:has(.fs-find,.fs-amt,.fs-mi){background:var(--bg)}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead{position:absolute;inset-inline:16px;top:20px;margin:0;padding:0;border:0;background:none;min-height:0;z-index:6}
+/* It lies over the title's row: only its handle and its ✕ take a touch, so the meal's name and the way back under it can
+   be tapped (owner, 28 Dec: "it keeps mis touch and click on the top bar"). The handle's strip is the space above them;
+   a pull that starts on the row's empty space still closes the sheet (sheetdrag.js). */
+.sheetbox:has(.fs-find,.fs-amt) .sheethead{pointer-events:none}
+.sheetbox:has(.fs-find,.fs-amt) .sheethead :is(.x,.grab,label){pointer-events:auto}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead .grab{top:-13px}
+.sheetbox:has(.fs-find,.fs-amt) .sheethead .grab::before{content:"";position:absolute;inset:-7px -140px -8px}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead .x{border:0;background:none}
 .afhead.solo{display:grid;grid-template-columns:var(--hit) minmax(0,1fr) var(--hit);align-items:center;min-height:var(--hit)}
 .afhead.solo .afhead-t{grid-column:2;align-items:center}
@@ -7837,6 +7853,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .afhead.solo .back{margin-inline-start:-10px}
 .afhead.solo .back{grid-column:1;grid-row:1}
 .afhead.solo :is(.afmeal,.afsub){justify-content:center;margin:0;font-size:19px;line-height:24px;color:var(--text)}
+.afhead.solo .afmeal{padding-inline:var(--s5)}
 .afhead.solo b{font-size:19px;font-weight:700;color:var(--text)}
 .fs-find .afq{height:60px;border:0;border-radius:var(--rpill);background:var(--fs-well)}
 .fs-find .afq input{font-size:18px}

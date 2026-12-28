@@ -2352,11 +2352,17 @@ await test("A superset in Arabic (owner, 26 Dec: \"make sure the swiping works r
     await page.evaluate(async lang=>{const st=await import("/js/state.js"),S=st.S,P=await import("/js/engine/plan.js");S.active=null;S.prefs.lang=lang;await (await import("/js/i18n/dict.js")).loadArabic();
       Object.assign(S.profile,{mins:45,days:4,wd:[],level:"some",goal:"gain",goals2:[],health:[],conds:[],age:30,limits:[]});S.gear=null;const pl=P.buildPlan(),d=pl.days.find(d=>d.ex.some(e=>e.grp));
       (await import("/js/ui/actions.js")).startDay(d.id);S.active.warm="done";const V=(await import("/js/ui/view.js")).V;V.logIdx=S.active.idx=S.active.entries.findIndex(e=>e.grp);(await import("/js/ui/render.js")).render();},lang);await pause(page,500);
-    const on=()=>page.evaluate(()=>{const b=[...document.querySelectorAll(".fw-pair button")],o=b.findIndex(x=>x.classList.contains("on"));return [b[o].textContent,b[0].getBoundingClientRect().left<b[1].getBoundingClientRect().left];});
+    const on=()=>page.evaluate(()=>{const b=[...document.querySelectorAll(".fw-pair>div button")],o=b.findIndex(x=>x.classList.contains("on"));return ["A"+(o+1),b[0].getBoundingClientRect().left<b[1].getBoundingClientRect().left];});
     eq(await on(),["A1",true],lang+": A1 first, at the left, as the strip above it");
     await page.evaluate(async()=>{const el=document.querySelector("[data-exswipe]"),t=x=>new Touch({identifier:1,target:el,clientX:x,clientY:320}),f=(n,x)=>el.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==="touchend"?[]:[t(x)],changedTouches:[t(x)]}));
       f("touchstart",300);for(let x=280;x>=80;x-=20){f("touchmove",x);await new Promise(r=>setTimeout(r,16));}f("touchend",80);});await pause(page,900);
-    eq(await on(),["A2",true],lang+": swiped left, A2");}
+    eq(await on(),["A2",true],lang+": swiped left, A2");
+    /* As two pictures and the word, not "A1" and "A2" (owner, 28 Dec: "how would the user understand they're supersets?"). */
+    for(const w of [390,320]){await page.setViewportSize({width:w,height:w===320?640:844});await pause(page,400);
+      eq(await page.evaluate(()=>{const q=s=>[...document.querySelectorAll(s)],r=e=>e.getBoundingClientRect(),hit=(a,b)=>a&&b&&r(a).left<r(b).right&&r(b).left<r(a).right&&r(a).top<r(b).bottom&&r(b).top<r(a).bottom,p=q(".fw-pair>div button");
+        return [q(".fw-pair img").length,q(".fw-pair i").length,/\bA[12]\b/.test(document.querySelector("#app").textContent),p.some(b=>q(".fw-busy,.fw-note").some(o=>hit(b,o)))];}),[2,1,false,false],lang+": two pictures, a plus, no letters, clear of its neighbours at "+w);}
+    await page.setViewportSize({width:390,height:844});await page.click(".fw-ss");await page.waitForSelector("#sheet .shsub");eq(/one straight after the other|مباشرة/.test(await page.textContent("#sheet .shsub")),true,lang+": the word says what it is");
+    await page.evaluate(()=>document.querySelector("#sheet [data-close]").click());await pause(page,300);}
 });
 await test("Back returns to where you were on the screen before; a tab tap always opens at the top",async page=>{
   await tapTab(page,"progress");await pause(page);
@@ -9581,6 +9587,18 @@ await test("How to make it (owner, 28 Dec: \"make sure the steps are easy and cl
     return [D.length>70,D.filter(f=>f.r.some(x=>!H.ING[x[0]]||x[0]!=="pine"&&!pic[H.PIC[x[0]]||x[0]])).map(f=>f.id),bad,said.filter(k=>!AR[k])];});
   eq(all,[true,[],[],[]],"every recipe has its ingredients with their photos, its steps and its Arabic");
 });
+await test("Nothing lies over a food sheet's title (owner, 28 Dec: \"trying to click on Breakfast to change the meal but it keeps mis touch and click on the top bar\"): the meal, the way back and the close take a touch anywhere on them; the handle above still pulls the sheet away",async page=>{
+  for(const lang of ["en","ar"]){await eater(page,{lang});await pause(page,400);
+    await page.click("#app [data-addfood]");await pause(page,900);
+    const own=sel=>page.evaluate(sel=>{const t=document.querySelector("#sheet "+sel),r=t.getBoundingClientRect(),bad=[];for(let y=r.top+2;y<r.bottom-1;y+=4)for(const x of [r.left+3,(r.left+r.right)/2,r.right-3]){const e=document.elementFromPoint(x,y);if(!e||!t.contains(e))bad.push([Math.round(x),Math.round(y),e&&e.className]);}return [bad,r.height>=44&&r.width>=44];},sel);
+    eq(await own(".afmeal"),[[],true],"the meal's name, "+lang);
+    await page.fill("#fq",lang==="ar"?"تلبينة":"talbina");await page.waitForSelector("#sheet [data-fpick=talbina]");await page.click("#sheet [data-fpick=talbina]");await page.waitForSelector("#sheet .fs-amt .back");await pause(page,300);
+    eq([(await own(".afmeal"))[0],(await own(".back"))[0],(await own(".sheethead .x"))[0]],[[],[],[]],"the amount: the meal, back, close, "+lang);
+    await page.click("#sheet [data-fhow]");await page.waitForSelector("#sheet .fs-make");eq((await own(".back"))[0],[],"how to make it: back, "+lang);
+    await page.evaluate(async()=>{const g=document.querySelector("#sheet .grab"),r=g.getBoundingClientRect(),x=r.left+r.width/2,y0=r.top+2,t=y=>new Touch({identifier:1,target:g,clientX:x,clientY:y}),f=(n,y)=>g.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==="touchend"?[]:[t(y)],changedTouches:[t(y)]}));
+      f("touchstart",y0);for(let y=y0;y<y0+420;y+=30){f("touchmove",y);await new Promise(r=>setTimeout(r,16));}f("touchend",y0+420);});await pause(page,900);
+    eq(await page.$("#sheet .sheetbox"),null,"pulled down by the handle, it closes, "+lang);}
+});
 await test("The coach on shakes (4.94): asked for, three that suit the goal and the first one's steps a tap away; had, it is a log; with kidney disease none; trembling is still trembling; Arabic too",async page=>{
   await eater(page,{lang:"en"});await pause(page,500);
   const ask=(q,p)=>page.evaluate(async([q,p])=>{const c=await (await import("/js/ui/chatload.js")).loadChat(),{S}=await import("/js/state.js"),N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));Object.assign(S.profile,{goal:"maintain",conds:[]},p||{});S.chat=[];
@@ -11221,6 +11239,17 @@ await test("Planned food: tap it to change the amount, have something else or sk
 });
 
 /* 4.79 (owner, 27 Dec): "if I am at the gym and the device is busy, I need to tell the app". */
+await test("Busy? only where it can be (owner, 28 Dec: \"right exercises that could be busy at the gym … if I am training at home, why would it be busy?\"): at a gym, on what there is one of; never at home or away with their own kit",async page=>{
+  const r=await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,E=await im("/js/data/exercises.js"),V=await im("/js/ui/views/session.js"),U=await im("/js/util.js");await E.loadExDB();
+    const e=n=>({name:n,planned:{sets:3,lo:8,hi:12},sets:[]}),on=n=>V.canBusy(e(n),false,false),at=(gear,kit)=>{S.gear=gear;if(kit)S.kit=kit;else delete S.kit;};
+    const taken=["Barbell Squat","Barbell Bench Press - Medium Grip","Leg Press","Seated Cable Rows","Wide-Grip Lat Pulldown","Dumbbell Bench Press","Pullups","Butterfly"],free=["Hammer Curls","Side Lateral Raise","Pushups","Plank","Goblet Squat","Bodyweight Squat"],all=taken.concat(free),out={};
+    delete S.travel;at(null);out.gym=[taken.filter(n=>!on(n)),free.filter(on)];
+    at(["Dumbbell","Band","Kettlebell"]);out.home=all.filter(on);at(["Bodyweight"]);out.body=all.filter(on);
+    at(["Dumbbell","Barbell"],["db","bb","rack","bench","bar"]);out.rack=all.filter(on);
+    at(["Dumbbell","Barbell","Cable","Machine"],["db","bb","rack","bench","cable","legpress","legext"]);out.smallgym=on("Leg Press");
+    at(null);S.travel={from:U.today(),until:U.today(),gear:["Bodyweight","Band"]};out.away=all.filter(on);delete S.travel;return out;});
+  eq(r,{gym:[[],[]],home:[],body:[],rack:[],smallgym:true,away:[]},"where, and on what");
+});
 await test("Busy machine: one button on the exercise, three to do instead for today with the same sets and reps, or later; sets done are kept; Undo; the program untouched; the coach offers the same",async page=>{
   await page.evaluate(async()=>{const im=p=>import(p),S=(await im("/js/state.js")).S,P=await im("/js/engine/plan.js"),A=await im("/js/ui/actions.js");
     S.active=null;S.gear=[];delete S.kit;S.skip=[];S.sessions=[];S.profile.limits=[];S.profile.conds=[];S.profile.health=[];S.profile.age=30;S.profile.level="some";S.profile.mins=60;S.prefs.wklist=false;P.buildPlan();const sp=S.programs.find(p=>p.id===S.activeProgram)||S.programs[0];
