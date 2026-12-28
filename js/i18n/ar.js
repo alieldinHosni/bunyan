@@ -2107,7 +2107,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "How fast Bunyan adds weight": "سرعة زيادة الأوزان",
 "in use now": "مستخدم الآن",
 "Kilograms (kg)": "كيلوجرام (كجم)",
-"Last set only": "آخر مجموعة فقط",
+"Last set only": "آخر مجموعة",
 "Light": "فاتح",
 "Light, 1-3 days": "خفيف، 1-3 أيام",
 "Maintenance estimate": "تقدير سعرات ثبات الوزن",
@@ -4393,7 +4393,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "Start counts the seconds in this button and logs the set at zero. Tap it while it counts to log the seconds you held. Press and hold it to log the set without the timer, if you timed it on the gym's clock.": "«ابدأ» يعدّ الثواني في هذا الزر ويسجّل المجموعة عند الصفر. اضغطه أثناء العد لتسجيل ثواني ثباتك. وإن حسبت الوقت بساعة النادي، فاضغط مطولًا لتسجيل المجموعة دون المؤقت.",
 /* The day's fuel (js/engine/dayfuel.js, WP-5): one sentence on Food, the Today card, the
    finish page and the coach; and the ring's caption when the plan is wrong for the goal. */
-"Training at about {t}\u00a0— water before it; carbs if it's long or hard.": "تمرينك حوالي {t}. اشرب ماءً قبله، وكُل نشويات إن كان طويلًا أو شاقًا.",
+"Training at about {t}\u00a0— water before it; carbs if it's long or hard.": "تمرينك الساعة {t} تقريبًا. اشرب ماءً قبله، وكُل نشويات إن كان طويلًا أو شاقًا.",
 "You trained\u00a0— {n}\u00a0g of protein left today.": "تمرّنت اليوم، وبقي لك {n} جم بروتين.",
 "You trained\u00a0— today's protein target is met.": "تمرّنت اليوم وحققت هدف البروتين.",
 "Rest day\u00a0— the same targets: {k}\u00a0kcal and {p}\u00a0g of protein.": "يوم راحة، بالأهداف نفسها: {k} سعرة و{p} جم بروتين.",

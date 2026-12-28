@@ -5474,7 +5474,7 @@ await test("Coach understanding: a question about how weights are logged is answ
   eq(await ev(page,`(async()=>JSON.stringify((await import("/js/state.js")).split().days.map(d=>d.ex.map(e=>e.name))))()`),before,"the program is untouched");
   await agSay(page,"does volume include the bar?");eq((await card()).topic,"How weights are logged","a short one");
   await agSay(page,"الدمبل بسجله لكل ايد ولا الاتنين مع بعض؟");
-  const ar=await card();eq([ar.topic,/لكل يد، بوزن واحد منهما/.test(ar.text)],["كيف تسجّل الأوزان",true],"in Arabic, answered in Arabic");
+  const ar=await card();eq([ar.topic,/وزن الواحد في كل يد/.test(ar.text)],["كيف تسجّل الأوزان",true],"in Arabic, answered in Arabic");
   r=await agSay(page,"how do I add face pulls to push day");
   if(/How weights/.test((await card()).topic))throw new Error("a how-do-I request went to the weights answer");
   r=await agSay(page,"can you put curls in");
@@ -5694,7 +5694,7 @@ await test("A day told in one message, in Arabic with the app in English: the fo
     notes:[...e.querySelectorAll(".ag-notes li")].map(l=>l.textContent),ok:!!e.querySelector(".ag-ok")};});
   eq([x.lang,x.items,x.ok],["ar",["ساندويتش بيض · الفطور","صدر دجاج مشوي · العشاء"],true],"answered in Arabic: the egg sandwich at breakfast, chicken at dinner, one button");
   const all=x.notes.join(" | ");
-  for(const re of [/تمرين الصدر/,/البروتين: بقي لك/,/سكريات/,/الكميات حصة معتادة/])if(!re.test(all))throw new Error("missing "+re+" in "+all);
+  for(const re of [/تمرين الصدر/,/البروتين: بقي لك/,/سكريات/,/حصة معتادة، وهذا تقدير/])if(!re.test(all))throw new Error("missing "+re+" in "+all);
   await page.tap('#cpanel .chat-x.live .ag-ok');await pause(page,500);
   const day=()=>page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");const r=st.S.days[U.today()]||{meals:{}};
     return Object.keys(r.meals).sort().map(k=>k+":"+(r.meals[k].items||[]).map(i=>i.fid).join(","));});
@@ -8266,7 +8266,7 @@ await test("Coach agent in Arabic: requests in Egyptian Arabic, answered in Arab
   let r=await agSay(page,"شيل السكوات");
   eq([/^تحذف هاك سكوات من /.test(r.lead),r.lang,r.dir,r.ok],[true,"ar","rtl",true],"remove, in Arabic");
   r=await agSay(page,"بدل الهاك سكوات بالليج بريس");
-  eq(/^هل تضع ليج برس بدلًا من هاك سكوات في /.test(r.lead),true,"swap, in Arabic");
+  eq(/^تستبدل هاك سكوات بـليج برس في /.test(r.lead),true,"swap, in Arabic");
   r=await agSay(page,"وزني النهارده ٨٢");
   eq(/^تحفظ 82 كجم وزنًا لليوم؟$/.test(r.lead.replace(/[⁦-⁩]/g,"")),true,"a weigh-in in Arabic digits: "+r.lead);
   await page.tap('#cpanel [data-agok]');await pause(page,400);
