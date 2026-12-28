@@ -267,14 +267,17 @@ chg='<div class="fs-cc"><p>'+fi("swap")+'<span>'+esc(t(dsel===today()?"Changed f
   h+=chg;
   if(links)h+='<div class="fs-chga fs-links">'+links+'</div>';
   return h+'</div>';}
-/* The whole meal, another way: the coach's own ideas (ui/answers/ans-meal.js ideasFor), those with what
-   they like first. One tap is that day's meal, with Undo. */
+/* The whole meal, another way: the coach's own (ui/answers/ans-meal.js mealsFor), those with what they like
+   first, six at a time for as long as there are any (4.88, owner: "I can click generate more and the coach
+   generates other combinations"). One tap is that day's meal, with Undo. */
+function plainName(it){return dishName(it).split(/[,،]/)[0].trim();}
 function mealIdeasSheet(){
-  var d=V.sd||{},l=d.l||[],m=mealName(d.meal);
-  return '<h2>'+esc(t("{m}, another way").replace("{m}",m))+'</h2><p class="fs-ns">'+esc(t(l.length?"Whole meals close to your plan's calories. What you like comes first.":"Nothing else fits this meal's numbers. Tap a food to change it."))+'</p><div class="fs-mi">'
-   +l.map(function(x,i){var s=sumNutrition(x.items),ph=x.items.map(function(it){return foodPhoto(foodOfItem(it));}).filter(Boolean).slice(0,4);
-     return '<button class="fs-mic" data-mealpick="'+i+'"><span class="fs-mip" aria-hidden="true">'+ph.map(function(p){return '<img src="'+p+'" alt="" decoding="async">';}).join("")+'</span><b>'+esc(x.items.map(function(it){return foodName(it);}).join(S.prefs.lang==="ar"?"، ":", "))+'</b>'
+  var d=V.sd||{},l=d.l||[],more=!!d.g&&!d.g.done();
+  return '<h2>'+esc(t("Swap {m}").replace("{m}",mealName(d.meal).toLowerCase()))+'</h2>'+(l.length?'':'<p class="fs-ns">'+esc(t("Nothing else fits this meal's numbers. Tap a food to change it."))+'</p>')+'<div class="fs-mi">'
+   +l.map(function(x,i){var s=sumNutrition(x.items),ph=x.items.map(function(it){return foodPhoto(foodOfItem(it));}).filter(Boolean).slice(0,5);
+     return '<button class="fs-mic" data-k="mi:'+i+'" data-mealpick="'+i+'"><span class="fs-mip" aria-hidden="true">'+ph.map(function(p){return '<img src="'+p+'" alt="" decoding="async">';}).join("")+'</span><b>'+esc(x.items.map(plainName).join(S.prefs.lang==="ar"?"، ":", "))+'</b>'
       +'<small>'+nums(fmtN(Math.round(s.kcal))+" "+t("kcal"))+' · '+nums(Math.round(s.p)+" "+t("g protein"))+(x.liked?' · <i>'+fi("star")+'<span class="num">'+x.liked+'</span></i>':'')+'</small></button>';}).join("")+'</div>'
+   +(more?'<button class="fs-new" data-mealmore="1">'+fi("plus")+'<span>'+esc(t("More meals"))+'</span></button>':l.length?'<p class="fs-none">'+esc(t("That is every meal that fits."))+'</p>':'')
    +(featOn("coach")?'<button class="tlink fs-alt" data-coachopen="1">'+esc(t("Ask the coach for a food you feel like"))+'</button>':'');}
 /* ---- one planned food (4.78; owner, 27 Dec: "a page where I can either amend the quantity ... what if
    I am not feeling like eating Omelette now ... an alternative within the same nutrition facts") ----

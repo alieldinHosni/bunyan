@@ -231,7 +231,9 @@ function register(){
     /* With the food list in: opened first thing, there was none, and nothing to swap with (4.88, owner). */
     /* The chat first: its parts lean on each other, and one of them fetched on its own set them up in the wrong
        order, which left the swap and the chat itself broken until the app was closed. */
-    loadChat().then(function(){return import("../answers/ans-meal.js");}).then(function(m){loadFoods(function(){if((onPlan(d)?V.pslot:V.meal)!==id||V.sheet)return;if(!FOODDB||!FOODDB.length){toast(t("The food list did not open. Check the connection and try again."));return;}openSheet("mealideas",{meal:id,d:d,l:m.ideasFor(id,[],6,null,d)});});}).catch(function(){});return;});
+    loadChat().then(function(){return import("../answers/ans-meal.js");}).then(function(m){loadFoods(function(){if((onPlan(d)?V.pslot:V.meal)!==id||V.sheet)return;if(!FOODDB||!FOODDB.length){toast(t("The food list did not open. Check the connection and try again."));return;}var g=m.mealsFor(id,d);openSheet("mealideas",{meal:id,d:d,g:g,l:g?g.next(6):[]});});}).catch(function(){});return;});
+  /* The next six under them, for as long as there are any. */
+  key("mealmore",function(){var q=V.sd||{};if(!q.g)return;q.l=(q.l||[]).concat(q.g.next(6));render();return;});
   key("mealpick",function(D){var q=V.sd||{},x=(q.l||[])[+D.mealpick];if(!x)return;
     var un=putBack(q.meal,q.d);change(q.meal,q.d,function(){holdAt(q.meal,q.d,x.items);});closeSheet();render();play("set");
     toast(t(onPlan(q.d)?"{m} changed in your plan.":"{m} changed for this day.").replace("{m}",mealName(q.meal)),un);return;});
