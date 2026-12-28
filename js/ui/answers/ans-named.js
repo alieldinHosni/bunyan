@@ -8,7 +8,7 @@ import {exName, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {fold} from "../../coach/intent.js";
 import {addDays as addDaysW, wdName} from "../../engine/schedule.js";
-import {EXDB, exSetup, exSteps, movementOfEx, muscleOf} from "../../data/exercises.js";
+import {EXDB, exSetup, exSteps, movementOfEx, muscleOf, secondaryOf} from "../../data/exercises.js";
 import * as KB from "../../engine/kb.js";
 import {canUndo} from "../handlers/actions.js";
 import {bwShare, e1RM, inDeload, loadText, recommend} from "../../engine/formulas.js";
@@ -90,6 +90,8 @@ function aTechnique(a,q,it){
   var st=exSteps(name)||[],su=(exSetup(name)||[]).map(function(x){return t(x[0])+": "+x[1];});
   if(st.length){p(a,fill(t("{ex}:"),{ex:exName(name)}));l(a,su.concat(st.slice(0,5)));}
   else p(a,fill(t("The guide for {ex} has the steps and the common mistakes."),{ex:exName(name)}));
+  var ms=[muscleOf(name)].concat(secondaryOf(name)).filter(function(m,i,all){return m&&m!=="Other"&&all.indexOf(m)===i;});
+  if(ms.length)n(a,fill(t("Works: {m}"),{m:ms.map(function(m){return tm(m).trim();}).join(uiLang()==="ar"?"، ":", ")})+".");
   return act(a,t("How to do it"),{"data-exdetail":name});}
 function aFoodDay(a,q,it){
   var iso=rdDate(rd(it).entities.day),r=S.days[iso],all=[],lines=[];

@@ -29,7 +29,7 @@ import {words} from "../coachwords.js";
 import {asStarted, blockDay, blockNow, dayMins, offPlanLight, phaseNow, shiftNow} from "../../engine/blocks.js";
 import {addDays, isoWeekday, nextPinned, pinnedOn, suggestWd, wdName, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
 import {dfmt, esc, fmtN, pretty, shortd, today} from "../../util.js";
-import {tokenMatch} from "../../engine/text.js";
+import {found, nameFit} from "../../engine/exmatch.js";
 import {actIcon, actInfo, intensityOf, isActivity, outdoorOf} from "../../data/activities.js";
 import {head, reorderBtn, seg, V} from "../view.js";
 import {backArrow, backBar} from "../nav.js";
@@ -943,7 +943,7 @@ function libBody(){
         && (V.exe==="All"||l[2]===V.exe)
         && (V.exkind==="All"||libraryKind(l)===V.exkind)
         && (!V.exd||l[4]===V.exd)
-        && (!q||tokenMatch(q,exHay(l)));});
+        && (!q||found(q,exHay(l)));});
   /* Not the alphabet's order (3.69: the page opened on "3/4 Sit-Up"): the favourites, then
      what the person has done, then the lifts the built-in programs use, then the rest. */
   var plain=exw==="all"&&V.exm==="All"&&V.exe==="All"&&V.exkind==="All"&&!V.exd&&!q,fam=familiar(),did={},inP=[],SP=split();
@@ -954,7 +954,8 @@ function libBody(){
   var lk=[exw,V.exm,V.exrole,V.exe,V.exkind,V.exd||"",V.exq||""].join("|");if(!V.libFav||V.libFav.k!==lk)V.libFav={k:lk,f:S.favs.slice()};var fav0=V.libFav.f;
   var starred=new Set(fav0),planned=new Set(inP);
   var rk=function(n){return (starred.has(n)?8:0)+(did[n]?4:0)+(planned.has(n)?3:0)+(fam[n]?2:0);};
-  list=list.map(function(l,i){return [l,rk(l[0]),i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).map(function(x){return x[0];});
+  /* Asked for by name, the name comes first (28 Dec): "squat" opened on whatever was starred. */
+  list=list.map(function(l,i){return [l,rk(l[0])+(q?nameFit(q,l[0],exName(l[0]))*20:0),i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).map(function(x){return x[0];});
   var h='';
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';

@@ -25,6 +25,12 @@ var MOVES={
 /* Name rules, first match wins. A rule may name the muscles it applies to (only) or
    the ones it never applies to (not). */
 var RULES=[
+  /* Names whose words belong to another pattern: a hip dip is no dip, a march no squat (28 Dec). */
+  ["core",/hip dip|shoulder tap|rotation machine|roman chair sit/i],
+  ["cardio",/\bmarch in place|seated march|step jack|shadow box|bear crawl(?! sled)|crab walk|duck walk|squat thrust|man maker|devil'?s press/i],
+  ["hinge",/snatch[- ]grip (romanian )?deadlift/i],["vpush",/^wall walk$/i],["calf",/towel scrunch/i],
+  ["thrust",/bridge walkout|hip machine extension/i],
+  ["kneeext",/reverse nordic|quad set|short arc quad|^straight-leg raise$/i],
   ["mobility",/stretch|\bsmr\b|-smr|mobility|cat cow|90\/90|dislocat|\bcircles?\b|\bchild'?s pose|\bcobra\b|world'?s greatest|thoracic rotation|\bopener\b|\btorso rotation|\bwindmills\b|hip flexor$|^on your|^lying (hamstring|crossover)|^knee across|\bspinal twist|\bdown(ward)? dog/i],
   ["core",/get[- ]?up\b/i],
   ["grip",/dead hang/i],

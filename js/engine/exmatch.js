@@ -1,7 +1,7 @@
 /* Bunyan — an exercise named as people write it, found in the library.
    Its own file (4.87) because the log and the chat need it from the start, and the rest of
    reading a program (splitparse.js) only when one is copied in. */
-import {EXDB, LIB} from "../data/exercises.js";
+import {alsoNames, EXDB, LIB} from "../data/exercises.js";
 import {norm} from "./text.js";
 
 /* ---- names ----------------------------------------------------------------------
@@ -97,12 +97,15 @@ function key(s){
       if(w==="tricep")return "triceps";if(w==="bicep")return "biceps";
       return w.length>=3&&/s$/.test(w)&&!/(ss|us|is|ceps|abs)$/.test(w)?w.slice(0,-1):w;})
     .join(" ").replace(/\s+/g," ").trim();}
-var LIBKEYS=null,KN=null,BYKEY=null;
+var LIBKEYS=null,KN=null,BYKEY=null,SEEN=null;
 function libKeys(){
-  if(LIBKEYS)return LIBKEYS;
+  if(LIBKEYS&&SEEN===alsoNames())return LIBKEYS;
   LIBKEYS=[];BYKEY={};KN={};
   (LIB||[]).forEach(function(l){var k=key(l[0]);LIBKEYS.push({n:l[0],k:k.split(" ")});if(!BYKEY[k])BYKEY[k]=l[0];});
   Object.keys(KNOWN).forEach(function(k){KN[key(k)]=KNOWN[k];});
+  /* The famous names the search knows, whole: the library's own names and the list above come first. */
+  var also=SEEN=alsoNames();
+  Object.keys(also).forEach(function(n){also[n].split(";").forEach(function(a){var k=key(a);if(k.indexOf(" ")>0&&!KN[k]&&!BYKEY[k])KN[k]=n;});});
   return LIBKEYS;}
 /* The longest run of words, from either end, that is a name we know. */
 function knownIn(k){
@@ -152,4 +155,24 @@ function saysMore(raw,name){
   var have={};key(name).split(" ").forEach(function(w){have[w]=1;});
   return key(raw).split(" ").some(function(w){return w&&!have[w]&&!/^(and|or|the|a|with|of)$/.test(w);});}
 
-export {matchExercise, saysMore};
+/* ---- the search box ---------------------------------------------------------------
+   Every word typed is in what is known of the exercise, in any order; "push-ups", "pushups" and
+   "push up" are one word, a plural finds the singular, and "الصدر" finds "صدر". */
+function said(s){
+  return norm(String(s||"").replace(/[-–—]/g," ")).replace(/\b(push|pull|chin|sit|step|v|get|press) (ups?)\b/g,"$1$2").replace(/\b(pull|push) (downs?)\b/g,"$1$2")
+    .replace(/\bdead lift/g,"deadlift").replace(/\bskull crusher/g,"skullcrusher").replace(/\bkick back/g,"kickback").replace(/\bt bar\b/g,"tbar")
+    .split(" ").map(function(w){return w.length>=4&&/[^s]s$/.test(w)&&!/(us|is|ceps)$/.test(w)?w.slice(0,-1):w;}).join(" ");}
+var SAID=new Map();
+function found(q,hay){
+  var h=SAID.get(hay);if(h===undefined){if(SAID.size>4000)SAID.clear();SAID.set(hay,h=said(hay));}
+  /* Two or three letters only where a word starts: "rdl" is not in "hurdle". */
+  return said(q).split(" ").every(function(w){return !w||(w.length<4?(" "+h).indexOf(" "+w)>=0:h.indexOf(w)>=0)||(w.length>4&&/^ال/.test(w)&&h.indexOf(w.slice(2))>=0);});}
+/* How well the name itself answers: the one people mean by it, then its own name or another name for it
+   whole, then the words side by side. shown: the name on the screen (Arabic, or shortened). */
+function nameFit(q,n,shown){
+  var k=said(q);if(!k)return 0;
+  libKeys();if(KNOWN[k]===n||KN[key(q)]===n)return 4;
+  var names=[n,shown].concat((alsoNames()[n]||"").split(";")).map(said).filter(Boolean);
+  return names.indexOf(k)>=0?3:names.some(function(x){return x.indexOf(k)===0;})?2:names.some(function(x){return (" "+x+" ").indexOf(" "+k+" ")>=0;})?1:0;}
+
+export {found, matchExercise, nameFit, saysMore};

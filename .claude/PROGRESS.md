@@ -1135,6 +1135,19 @@ old version.
 **29 app modules** under `js/` (plus `js/vendor/zxing.min.js`, which is not
 precached on purpose).
 
+## 28 December 2026 — 5.02: exercises found by their famous names; 230 new ones wait for photos
+
+Owner: "if you think there are missing exercises and you can extend the library please do", "a lot of other famous exercises are missing … gym, machines, old school".
+- **Many were there under another name.** The library says "Push-Ups - Close Triceps Position"; people type "diamond push-ups". `ALSO` (js/data/exercises.js) went from 5 to 140 exercises, with
+  the names gyms use in English and Arabic (منشار، شاكوش، قطنية). The search (`found`, `nameFit`, engine/exmatch.js), the chat and a pasted program read the same list.
+- The search takes plurals and "pushups / push-ups / push up" as one, "الصدر" for "صدر", and puts the exercise meant first. "rdl" no longer finds "hurdle".
+- **230 new exercises** written in our own words, English and Arabic: machines, bands, no equipment, older people and rehab, callisthenics, old school, stretches. Two other models read them: 28 were already in
+  the library under another name and became search names; 183 lines corrected. **None shows until its photo is approved** (`tools/exercises-waiting.json`; `tools/exercise-photos.py` lets each in with its steps). List for
+  the photos: `docs/design/exercise-photos/13-new.md`, 940 to 1169, to be made first.
+- An exercise can now say itself who it does not suit (`no`, `ok`), that it is timed (`l`), one side at a time (`u`) or needs a bar (`bar`): the rules that read names missed a Shrimp Squat for a sore knee.
+- Tried on a copy with all 230 in: every suite passes. A plan at home with no kit had been given Rack Chins; fixed.
+- Not done: no trainer or Arabic reader has checked the new texts. A dumbbell held in both hands (Dumbbell Hip Thrust, already in) still counts as two in the volume.
+
 ## How to run and test it
 
 There is no test suite and no npm. Verification is done by driving the real app in

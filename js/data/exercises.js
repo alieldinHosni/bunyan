@@ -218,7 +218,7 @@ function loadExDB(cb){
           Object.keys(j).some(function(n){var v=j[n];return !v||typeof v.m!=="string"||typeof v.e!=="string";}))
           throw Error("Invalid exercise library");
         EXDB=j;Object.keys(EXTRA).forEach(function(n){if(!EXDB[n])EXDB[n]=EXTRA[n];});
-        buildLIB();EXDB_READY=true;
+        buildLIB();EXDB_READY=true;loadAlso();
       }).catch(function(){EXDB=Object.assign({},EXTRA);buildLIB();})
       .finally(function(){EXDB_PENDING=null;});
   }
@@ -242,13 +242,7 @@ function stepsToCome(n){return !EXINS&&!isActivity(n)&&!MINE[n]&&!(EXDB&&EXDB[n]
 var WARMED=false;
 function warmSteps(){if(WARMED||typeof window==="undefined")return;WARMED=true;setTimeout(function(){loadInstructions(function(){});},2500);}
 function exMedia(n){return (EXDB&&EXDB[n])||null;}
-/* The shipped instructions are reference documentation, not gym cues. These are the
-   phrases that carry no information at all — step 5 on most exercises is "Repeat for
-   the recommended amount of repetitions", the same sentence on hundreds of entries.
-
-   This makes the text shorter, not better. Rewriting 868 sets by hand is content
-   work, and doing it with a model would need a keyed API this app deliberately does
-   not have. Trimming and collapsing is what can honestly be done here. */
+/* The phrases that say nothing, cut from the library's steps (docs/EXERCISES.md). */
 var FILLER=[
   /repeat for the recommended amount/i,
   /return to the starting position/i,
@@ -282,7 +276,7 @@ function trimStep(s){
 /* How it is set up: the bench's angle, the pulley's height, the grip, what stays still. [[label, words]…] or null.
    Written for the exercises the programs use, English and Arabic side by side in setup.json. */
 function inAr(){return ((user().prefs||{}).lang)==="ar";}
-function exSetup(n){var v=EXSET[n];return v?(inAr()?v.U:v.u):null;}
+function exSetup(n){var v=EXSET[n];return v&&v.u?(inAr()?v.U:v.u):null;}
 function exSteps(n){
   var own=EXSET[n]&&(inAr()?EXSET[n].H:EXSET[n].h);if(own&&own.length)return own;
   var raw=(EXINS&&EXINS[n])||(EXDB&&EXDB[n]&&EXDB[n].s)||null;
@@ -297,19 +291,8 @@ function exSteps(n){
   }
   return out.length?out:null;
 }
-/* An exercise the library has no photographs of, drawn instead as the instructional
-   figure (js/data/figures.js): how many frames it has, 2 (a start and an end) or 1 (a
-   hold); 0 when it is photographed or not drawn. The frames are stills of the 3D
-   figure, so they pass the same gate as the figure itself (mannequin/records.js
-   isChecked): a still of a figure nobody has reviewed is not shown either, in the
-   exercise sheet or as a list thumbnail. */
-/* The two exercises the library has no photographs of keep their two still pictures
-   (start and end) while their figure is unreviewed: the project's rule is that no
-   exercise is shown without an image. The stills were looked at for this on 11 Nov
-   2026 (a seated press and a seated row, positions correct; the audit's one fault for
-   each is the hips sitting a few centimetres into the seat cushion). Pictures only:
-   the moving figure stays behind the gate. Nothing else may be added here; an exercise
-   with photographs shows its photographs. */
+/* How many drawn frames stand in for photographs (docs/EXERCISES.md). */
+/* Two keep their stills while their figure is unreviewed; nothing else may be added (docs/EXERCISES.md). */
 var STILLS_KEPT={"Machine Chest Press":1,"Seated Machine Row":1};
 function exFigs(n){
   var m=exMedia(n); return (m&&m.own&&!m.ph&&m.i&&(isChecked(n)||STILLS_KEPT[n]===1)&&FIGS[m.i])||0;}
@@ -448,30 +431,21 @@ function isFav(n){return (user().favs||[]).indexOf(n)>=0;}
 function pickable(n){return hasGear(n);}
 /* What kind of record an exercise produces, stored on every new workout entry so
    later readers do not have to infer it from the name: sets of load × reps, timed
-   holds (seconds), or an activity (minutes, distance, effort). */
+   holds (seconds), or an activity (minutes, distance, effort). An exercise can say it itself: l "timed" or
+   "strength", u 1 or 0 (one side at a time), one 1 (one dumbbell, held in both hands). */
 var TIMED_RE=/Hold|Plank|Wall Sit|Balance|Isometric|Stretch|Dead Hang|L-Sit|Carry|Farmer/i;
 /* One side at a time: the reps logged are per side, and a dumbbell's weight is the one
    in that hand. Read from the name, which is where the library says it. */
 var UNI_RE=/\b(single|one)[- ]?(arm|leg|hand|legged|armed)\b|\balternat|\bunilateral|split squat|bulgarian|lunge|step[- ]?up|pistol|kickback|concentration curl|side plank|suitcase/i;
-function isUnilateral(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="side";return !isActivity(n)&&UNI_RE.test(String(n||""));}
+function isUnilateral(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="side";var r=EXDB&&EXDB[n];if(r&&r.u!==undefined)return !!r.u;return !isActivity(n)&&UNI_RE.test(String(n||""));}
 /* Two dumbbells at once: a dumbbell exercise that is not one side at a time. Logged
    per hand, its weight is one of the two it moves. */
 /* A barbell exercise: its weight is the total, the bar in it (the plates sheet's bar). */
 function isBarbell(n){var v=exRec(n);return !!(v&&v.e==="Barbell");}
-function pairOfDumbbells(n){var v=exRec(n);return !!(v&&v.e==="Dumbbell")&&!isUnilateral(n);}
-function kindOf(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="timed"?"timed":"strength";return isActivity(n)?"activity":TIMED_RE.test(n||"")?"timed":"strength";}
+function pairOfDumbbells(n){var v=exRec(n);return !!(v&&v.e==="Dumbbell")&&!v.one&&!isUnilateral(n);}
+function kindOf(n){if(MINE[n]&&MINE[n].k)return MINE[n].k==="timed"?"timed":"strength";var r=EXDB&&EXDB[n];return isActivity(n)?"activity":r&&r.l?r.l:TIMED_RE.test(n||"")?"timed":"strength";}
 function muscleOf(n){var a=actMuscle(n);if(a)return a;var v=EXDB&&EXDB[n];return v?v.m:MINE[n]&&MINE[n].m||"Other";}
-/* The muscle of a planned or logged exercise, resolved from the library first.
-
-   The copy stored on the exercise is a cache written when it was added to a plan, and
-   it can be wrong: the library loads asynchronously, so a plan built during that first
-   moment stored "Other" for every movement. Real plans have this — the one in this
-   profile has it for all seven exercises of every day. The library is the authority, so
-   read from it and fall back to the cache only for something the library does not know,
-   such as a custom exercise.
-
-   This is not cosmetic. Weekly sets by muscle and "days since" both group on it, so
-   with the cache alone an entire programme is attributed to "Other". */
+/* The library first: the copy a plan stored can be wrong ("Other"), and weekly sets group on it (docs/EXERCISES.md). */
 function muscleOfEntry(e){
   if(!e)return "Other";
   var m=muscleOf(e.name);
@@ -488,7 +462,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {exSetup, stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {alsoNames, setAlso, exSetup, stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.
@@ -500,17 +474,7 @@ function loadable(n){
   return /barbell|\bez\b|e-?z bar|smith/i.test(String(n));
 }
 
-/* ---- names -------------------------------------------------------------
-   free-exercise-db packs two different things into the name field, and they are
-   not the same thing:
-     dash     usually a real variant  — "Triceps Pushdown - Rope Attachment"
-     brackets usually an alternate name — "Hyperextensions (Back Extensions)"
-   One belongs in a pill beside the muscle; the other is just another word for the
-   same movement and belongs in the alias list.
-
-   The full name stays the key. Nothing stored is rewritten, so saved splits, logged
-   sessions, favourites and records all keep resolving with no migration and no risk
-   of an existing day failing to find its exercises. This is display only. */
+/* ---- names: a dash is a variant, brackets another name; display only, the full name stays the key (docs/EXERCISES.md) ---- */
 var NPARTS={};
 function nameParts(full){
   var k=String(full);
@@ -522,15 +486,12 @@ function nameParts(full){
   n=n.replace(/\s+/g," ").trim();
   return (NPARTS[k]={name:n||k,variant:variant,alias:alias});
 }
-/* What else people call a library exercise, for search only: a coach's sheet says
-   "broad jump", the library has free-exercise-db's "Standing Long Jump". */
-var ALSO={
-  "Standing Long Jump":"broad jump",
-  "Lateral Bound":"skater jumps skaters",
-  "Freehand Jump Squat":"squat jump",
-  "Lateral Cone Hops":"lateral hurdle hops",
-  "Rope Jumping":"skipping jump rope"};
-function alsoKnown(n){return ALSO[n]||"";}
+/* What else people call a library exercise (js/data/exalso.js): handed in a moment after the start. */
+var ALSO={};
+function setAlso(a){ALSO=a;}
+function loadAlso(){if(typeof window!=="undefined")setTimeout(function(){import("./exalso.js").then(function(m){setAlso(m.ALSO);}).catch(function(){});},1500);}
+function alsoKnown(n){return (ALSO[n]||"").replace(/;/g,", ");}
+function alsoNames(){return ALSO;}
 function exShort(n){return nameParts(n).name;}
 function exVariant(n){return nameParts(n).variant;}
 function exAlias(n){return nameParts(n).alias;}

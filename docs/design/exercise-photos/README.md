@@ -5,7 +5,7 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 
 ## How to work
 
-1. **Do not wait for approval.** Work from file 01 to 12, top to bottom. The next exercise is the first one whose photo is not yet on the branch.
+1. **Do not wait for approval.** File 13 first (28 December: new exercises, wanted in the app soonest), then on from where you were in files 01 to 12, top to bottom. The next exercise is the first one whose photo is not yet on the branch.
 2. Branch `design/294-exercise-photos`, from `main`, with one draft pull request. Never push to `main`, never merge.
 3. Add only `img/photos/exercises/<File>`, with exactly the file name given. Touch no other file.
 4. Make each picture on its own. Look at it against "Check each one" and make it again if it fails, at most three times. Still wrong: leave it out and name it in the
@@ -63,7 +63,7 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 - The right exercise: the grip, the bench angle and the equipment named, not a similar one.
 - Start on the left, finish on the right, the same camera in both.
 
-## The list: 939, in order of priority
+## The list: 1,169, in order of priority (13 first)
 
 | File | What | Numbers |
 |---|---|---|
@@ -79,3 +79,4 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 | `10-library.md` | The rest of the library, part 8 | 713 to 792 |
 | `11-library.md` | The rest of the library, part 9 | 793 to 872 |
 | `12-library.md` | The rest of the library, part 10 | 873 to 939 |
+| `13-new.md` | **New exercises, not in the app yet: next** | 940 to 1169 |

@@ -14,6 +14,9 @@
    weight, whatever order the coach laid them out in. Pasted text has no columns, so
    it is read line by line instead. */
 import {matchExercise, saysMore} from "./exmatch.js";
+import {ALSO} from "../data/exalso.js";
+import {setAlso} from "../data/exercises.js";
+setAlso(ALSO);
 
 /* ---- doses ---------------------------------------------------------------------
    "3 × 6-8", "3x8-10", "3 × 40-60s", "3 × max", "3 × 10-12 / leg", "2 × 10 / side",

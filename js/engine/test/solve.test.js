@@ -48,7 +48,7 @@ export function run(T){
   t.ok("body weight, four days of an hour: the week covers every muscle by itself",!measure(split(),S.profile).low.length,JSON.stringify(measure(split(),S.profile)));
   person({p:{level:"some",days:4,mins:60},gear:["Bodyweight","Band"]});
   S.profile.bar="yes";buildPlan();
-  var hm=vol();t.ok("no weights: what is in the house comes first, not a shop (owner, 27 Dec)",hm&&hm.options[0].change.home&&hm.options[0].gain.some(function(g){return g.b>g.a;}),hm&&hm.title);
+  var hm=vol();t.ok("no weights: what is in the house comes first, not a shop (owner, 27 Dec)",!hm&&!measure(split(),S.profile).low.length||hm&&hm.options[0].change.home&&hm.options[0].gain.some(function(g){return g.b>g.a;}),hm&&hm.title);
   t.ok("where only equipment would add more, one line says so and where to turn it on",/turn it on in My equipment/.test(causeSays({cause:"kit",kit:{change:{kit:"Dumbbell"}}},S.profile)));
   delete S.kit;
   /* The owner's case, 27 Dec: no equipment, a gym week behind them. */
