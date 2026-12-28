@@ -572,11 +572,11 @@ Rules: [README.md](README.md). Work from the top down.
   2. Bend both knees and lift the back heel off the floor as you press the right hip forward. You can't get a thorough, deep stretch in this position, however, because it's hard to relax the hip flexor and stand on it at the same time. Switch sides.
 
 ### 142. Hamstring Stretch
-- File: `Hamstring_Stretch.webp`
+- File: `Hamstring_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
-- Must be right: one leg straight in front, bend from the hips, back flat
+- Must be right: lying on his back, a strap round one raised foot, the other leg flat
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hamstring_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Hamstring_Stretch/1.jpg)
   1. Lie on your back with one leg extended above you, with the hip at ninety degrees. Keep the other leg flat on the floor.
@@ -584,18 +584,18 @@ Rules: [README.md](README.md). Work from the top down.
   3. Pull on the belt to create tension in the calves and hamstrings. Hold this stretch for 10-30 seconds, and repeat with the other leg.
 
 ### 143. Seated Floor Hamstring Stretch
-- File: `Seated_Floor_Hamstring_Stretch.webp`
+- File: `Seated_Floor_Hamstring_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
-- Must be right: seated, legs straight, reaching forward from the hips
+- Must be right: seated, one leg long, the other foot at the inner thigh, reaching from the hips
 - Held position: start = just before it, finish = the hold
 - Pose: [start](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Floor_Hamstring_Stretch/0.jpg), [finish](https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/Seated_Floor_Hamstring_Stretch/1.jpg)
   1. Sit on a mat with your right leg extended in front of you and your left leg bent with your foot against your right inner thigh.
   2. Lean forward from your hips and reach for your ankle until you feel a stretch in your hamstring. Hold for 15 seconds, then repeat for your other side.
 
 ### 144. Figure-Four Stretch
-- File: `bn_figure_four_stretch.webp`
+- File: `bn_figure_four_stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: side
@@ -607,7 +607,7 @@ Rules: [README.md](README.md). Work from the top down.
   3. Hold, then switch sides.
 
 ### 145. Pigeon Stretch
-- File: `bn_pigeon_stretch.webp`
+- File: `bn_pigeon_stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Camera: front three-quarter

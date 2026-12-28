@@ -21,12 +21,14 @@
         energy and leaving 130 g of carbs; from 65 a gentle deficit or none; none for
         whoever is light already; steps from 60 (goals.js proteinRule, whyNoCut, stepsOf).
      5  27 Dec 2026 (4.77): the start for steps from 60 holds for a goal with no steps of its own too.
-     6  28 Dec 2026 (4.97): water from the weight at a BMI of 27 above it, as protein; steps start at 6,000 from a BMI of 35. */
+     6  28 Dec 2026 (4.97): water from the weight at a BMI of 27 above it, as protein; steps start at 6,000 from a BMI of 35.
+     7  28 Dec 2026 (4.98): that start holds for every goal, for the very light, and with heart, vessel, lung disease or cancer;
+        no cut with cancer. */
 import {bmrOf, kcalFloorOf, macroTargetsOf, tdeeOf} from "./body.js";
 import {birthDays, goalOf, proteinOf} from "../data/goals.js";
 import {num} from "../util.js";
 
-var FORMULA_V=6;
+var FORMULA_V=7;
 /* What each old version had that goals.js no longer does: version 1 the caps on the
    shares and the protein for fat loss and recomposition, version 2 recomposition's
    protein. Every other goal's numbers are the same throughout. */
@@ -117,7 +119,7 @@ function retarget(db){
   var now=macroTargetsOf(me,db.body,db.energy);
   if(now)resteps(db,now,out);
   if(now)rewater(db,now,out);
-  /* Versions 5 and 6 leave the food alone. */
+  /* Versions 5 to 7 leave the food alone, but for a cut with cancer: the coach says that one. */
   if(v>=4)return out;
   var third=v>=3||!fromV1(db.goals,db.profile,db.body,v>=2?V2:V1);
   if(third&&!fromV3(db.goals,db.profile,db.body))return out;

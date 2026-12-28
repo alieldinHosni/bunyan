@@ -59,20 +59,31 @@ function run(t){
   var keepP=S,fault=[],plans=0;
   [["new to it",{}],["thin",{weight:52}],["15",{age:15,weight:85}],["72",{age:72}],["a fall at 82",{age:82,weight:62,steady:{chair:"0",fall:"1"}}],["very heavy",{weight:160}],["very heavy, trained",{weight:150,level:"some"}],
    ["heavy, ticked",{weight:120,conds:["obesity"]}],["heavy, blood pressure and sugar, sore knee",{weight:150,conds:["obesity","hypertension","diabetes"],limits:["knee"]}],["blood pressure",{conds:["hypertension"]}],["heart",{age:58,conds:["coronary_heart_disease"]}],
-   ["thin bones",{sex:"f",age:64,weight:55,conds:["osteoporosis"]}],["lung",{conds:["chronic_lung_disease"]}],["cancer",{conds:["cancer"]}],["pregnant",{sex:"f",age:30,weight:70,conds:["pregnancy_late"],preg:{ok:1}}]].forEach(function(w){
+   ["thin bones",{sex:"f",age:64,weight:55,conds:["osteoporosis"]}],["lung",{conds:["chronic_lung_disease"]}],["cancer",{conds:["cancer"]}],["pregnant",{sex:"f",age:30,weight:70,conds:["pregnancy_late"],preg:{ok:1}}],
+   ["pregnant and heavy, blood pressure",{sex:"f",age:35,height:165,weight:100,conds:["pregnancy_late","hypertension"],preg:{ok:1}}],["82, a fall, thin bones, blood pressure",{sex:"f",age:82,height:155,weight:58,steady:{chair:"0",fall:"1"},conds:["osteoporosis","hypertension"]}],
+   ["chest pain, trained",{age:50,level:"experienced",health:["chest"]}],["thin bones, trained",{sex:"f",age:58,weight:62,level:"experienced",conds:["osteoporosis"]}],["a very heavy boy",{age:13,height:160,weight:95}],["very light",{sex:"f",age:20,height:170,weight:38}],
+   ["knees, wrists, shoulders",{limits:["knee","wrist","shoulder"]}]].forEach(function(w){
     [null,["Bodyweight"],["Bodyweight","Dumbbell","Band"]].forEach(function(g){[2,3,4].forEach(function(days){["lose","gain","strength"].forEach(function(goal){
       setS(normalize(JSON.parse(JSON.stringify(DEF))));S.onboarded=true;Object.assign(S.profile,{sex:"m",age:35,height:174,weight:75,level:"new",asked:"both",mins:45,activity:1.4,wd:[],limits:[],focus:[],health:[],conds:[],faults:[],assessedAt:today()},JSON.parse(JSON.stringify(w[1])),{goal:goal,days:days});
-      S.gear=g;S.body=[{date:today(),weight:S.profile.weight}];var p=S.profile,has=function(c){return p.conds.indexOf(c)>=0;},pl=buildPlan(),m=macroTargets(),bmi=p.weight/3.0276;plans++;
+      S.gear=g;S.body=[{date:today(),weight:S.profile.weight}];var p=S.profile,has=function(c){return p.conds.indexOf(c)>=0;},pl=buildPlan(),m=macroTargets(),bmi=p.weight/(p.height*p.height/1e4);plans++;
       var say=function(x){fault.push(w[0]+", "+(g||"gym")+", "+days+" days, "+goal+": "+x);};
       pl.days.forEach(function(d){if(d.ex.length<2)say("a day of "+d.ex.length);d.ex.forEach(function(e){var n=e.name;
         if((p.level==="new"||p.age>=65)&&/pull-?up|chin-?up|^dips/i.test(n)&&!/assisted|scapular/i.test(n))say(n+" for someone new");
         if((bmi>=40||has("obesity"))&&/pull-?up|chin-?up|inverted row|hanging|split squat|lunge|step-up|jump|single-leg/i.test(n))say(n+" is their whole weight");
         if((has("hypertension")||has("obesity"))&&/cocoons|elbow to knee|leg pull-in|air bike|sit-?up|dead bug|^plank|butt lift|lying (leg|t-bar)/i.test(n))say(n+" is on the floor");
         if(has("osteoporosis")&&/crunch|sit-?up|russian|cocoons|elbow to knee|toe touch/i.test(n))say(n+" curls the spine");
-        if(p.age>=65&&/jump|lunge|split squat/i.test(n))say(n);});});
+        if(p.age>=65&&/jump|lunge|split squat/i.test(n))say(n);
+        if(p.steady&&p.steady.fall==="1"&&/hanging|inverted row|nordic/i.test(n))say(n+" after a fall");
+        if(has("pregnancy_late")&&/reverse fly|chest-supported|side bend|lying|russian/i.test(n))say(n+" while pregnant");
+        if(has("osteoporosis")&&/^barbell.*(squat|deadlift)|bent over|nordic|hanging/i.test(n))say(n+" loads the spine");
+        if(p.health.length&&/barbell|pull-?up|chin-?up/i.test(n))say(n+" before a doctor has said yes");
+        if(p.limits.indexOf("knee")>=0&&/lunge|split squat|jump/i.test(n))say(n+" on a sore knee");});});
+      if((p.health.length||bmi<16&&p.age>17)&&pl.days.some(function(d){return d.ex.some(function(e){return e.sets>2;});}))say("more than two sets");
+      if((has("coronary_heart_disease")||has("chronic_lung_disease")||has("cancer"))&&m.steps>6000)say("steps "+m.steps);
+      if(has("cancer")&&m.kcal<Math.round(tdee()/10)*10-10)say("a cut with cancer");
       if(m.water>4000||bmi>=35&&m.steps>6000)say("water "+m.water+", steps "+m.steps);
       if(m.kcal<(p.sex==="f"?1200:1500))say(m.kcal+" kcal");});});});});
-  setS(keepP);t.eq(fault.slice(0,8),[],plans+" plans for fifteen kinds of people: nothing in them that is not for that person ("+fault.length+" wrong)");
+  setS(keepP);t.eq(fault.slice(0,8),[],plans+" plans for twenty-two kinds of people: nothing in them that is not for that person ("+fault.length+" wrong)");
   var keep=S,wrong=[],seen=0,cuts={};
   [["f",15,50],["m",16,75],["f",28,46],["f",30,62],["f",34,95],["m",40,85],["f",57,70],["m",62,82],["f",66,60],["f",68,78],["m",74,92],["f",83,52]].forEach(function(P){
     [["both","new"],["both","some"],["food","some"]].forEach(function(u){["lose","gain","maintain"].forEach(function(goal){

@@ -83,7 +83,7 @@ function rulesFor(p){
      effort. It said so and changed only the jumps and intervals (3.88): now the reps are
      moderate and every set stops well short, whatever the goal, in everything that asks
      these rules. RPE 5 to 6 out of 10 is moderate (ACSM): four reps left or more. */
-  var ids=idsFor(p),scr=((p||{}).health||[]).length>0,fell=num((p||{}).age)>=60&&String(((p||{}).steady||{}).fall)==="1";if(!ids.length&&!scr&&!fell)return null;
+  var ids=idsFor(p),scr=((p||{}).health||[]).length>0,fell=num((p||{}).age)>=60&&String(((p||{}).steady||{}).fall)==="1",bm=bmiOf(p),thin=num((p||{}).age)>=18&&bm>0&&bm<16;if(!ids.length&&!scr&&!fell&&!thin)return null;
   var R={ids:ids,screen:scr,strain:false,birth:null,rir:scr?4:0,reps:null,sets:null,days:null,noPlyo:false,noFloor:false,steady:false,talkTest:false,slowStand:false,notes:[]};
   var BS=birthStage(p);R.birth=BS;
   if(BS==="first"||BS==="build"){R.strain=true;R.steady=true;R.noPlyo=true;R.rir=Math.max(R.rir,BS==="first"?4:3);R.sets={max:BS==="first"?2:3};}
@@ -124,6 +124,10 @@ function rulesFor(p){
     if(/talk test|no predicted-hrmax|prediction equations become invalid/.test(all)){R.talkTest=true;why.push("talk");}
     if(/stand up slowly/.test(sp)){R.slowStand=true;}
     R.notes.push({id:id,why:why});});
+  /* 4.98. Pain in the chest, fainting, or "only supervised", not cleared: easy walking first, and little of the rest. */
+  if(((p||{}).health||[]).some(function(x){return /^(chest|dizzy|supervised)$/.test(x);})){R.wait=true;R.steady=true;R.noPlyo=true;R.sets={max:Math.min(2,R.sets?R.sets.max:2)};}
+  /* Very light for the height (a BMI under 16, the WHO's severe thinness): two sets, and a doctor. */
+  if(thin){R.thin=true;R.noPlyo=true;R.sets={max:Math.min(2,R.sets?R.sets.max:2)};R.rir=Math.max(R.rir,3);}
   if(fell){R.noPlyo=true;R.fell=true;}
   if(scr){R.noPlyo=true;if(!R.reps)R.reps={min:10,max:15};}
   return R;}
@@ -150,6 +154,9 @@ function ispreg(p){return isPreg(p);}
 function lines(R,p){
   if(!R)return [];
   var out=[];
+  if(R.wait)out.push(["See your doctor before you train. Until then, easy walking, and stop if it comes back.",{}]);
+  if(R.thin)out.push(["You are very light for your height: see your doctor first. The plan stays short and light, and your food is not cut.",{}]);
+  if(p&&(kidneys(p)||ids0(R,"coronary_heart_disease")))out.push(["If your doctor limits how much you drink, keep to their number, not the one here.",{}]);
   if(R.birth==="first")out.push([p.birth&&p.birth.how==="c"&&!p.birth.ok?"After a caesarean, ask your doctor before you start. Then this gentle start: pelvic floor, deep stomach muscles, bridges and walking."
     :"A gentle start: pelvic floor, deep stomach muscles, bridges and walking. More comes from six weeks, once your doctor says yes.",{}]);
   if(gentle(p)==="preg")out.push(["Until your doctor or midwife says yes: pelvic floor squeezes and walking only.",{}]);
@@ -263,7 +270,7 @@ function tidy(a,p){
   if(a.goal&&!goalOpen(a.goal,p||a))a.goal="maintain";
   return a;}
 /* Why nothing is taken off the food, said to the person (goals.js whyNoCut). */
-var WHOCUT={age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing.",
+var WHOCUT={cancer:"With cancer, keeping your weight and muscle matters more than losing.",age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing.",
   lost:"You lost weight without trying: see your doctor about it first.",sugar:"With medicine that lowers your sugar, eating less can take it too low. Ask your doctor first."};
 /* What their food does meanwhile: growing, expecting and healing are not "holding a weight". */
 function holdFood(w){return /^(age|preg|birth)$/.test(w)?"Nothing is taken off your food.":"Your food will hold your weight for now.";}

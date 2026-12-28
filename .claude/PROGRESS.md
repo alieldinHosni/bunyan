@@ -1,3 +1,16 @@
+# BUNYAN 4.98 — a second model's reading of the plans — 28 December 2026
+
+A second model tried other people on 4.97. Checked one by one; what was real:
+- **Uncleared chest pain, fainting or "only supervised"**: a trained person kept barbell squats. Two sets at most, no barbell, nothing of the whole body, and "See your doctor before you train" first (`conditions.js` R.wait, `plan.js` AVOID.wait).
+- **After a fall**, or when rising takes the hands: no hanging, no row under a bar. **Past 12 weeks of pregnancy**: nothing chest-down on a bench. **Thin bones**: no barbell squat or deadlift, bent-over row, Nordic curl or loaded twisting machine. **Sore knee**: no lunge or split squat.
+- Forty more names that are done lying down, read from their instructions, now count as such (Russian Twist, Neck Press, Tate Press …).
+- **First steps** of 6,000 for every goal (4.97 did it only for the goals with steps of their own), and with heart, leg-vessel, lung disease or cancer; formula version 7. The load rule covers heavy teenagers and pregnant women too.
+- **Cancer**: no calorie cut (ESPEN 2021). **A BMI under 16**: a short light plan and a doctor. **Kidney or heart**: a doctor's limit on drinking comes before the figure here.
+- **The coach** took "my dog is overweight" and "I'm not overweight" for the person, and missed pounds, Arabic digits and "am I too fat to work out".
+- Left, and why: an adult whose burn is under the 1,200/1,500 floor is asked to eat the floor; the floor is the book's and very few are that small. With no equipment a very heavy person has no pulling exercise: the coach suggests a band.
+- Never asked yet (next): eating disorder, a body part that cannot be used, a recent operation, seizures.
+- `routes.test.js`: 594 plans, twenty-two kinds of people. Four more exercise photos (139 of 939).
+
 # BUNYAN 4.97 — a plan for a body that is not the usual one — 28 December 2026
 
 Owner: "if someone is excessive over weight would the app be able to help him? The app need to be very helpful for different people and smart to assess their situation", and "should the knowledge base understand different types of bodies, people, special cases and normal cases".
