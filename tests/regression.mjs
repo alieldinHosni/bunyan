@@ -6098,15 +6098,17 @@ await test("Body and food round (owner, 10 Nov): muscles by region with their pa
   eq([await page.$$eval('#app .aslk-r',a=>a.some(r=>/\|milk$/.test(r.dataset.asm))),(await find("zzzz")).length,await page.$$eval('#app .aslk-none',a=>a.length)],[false,0,1],"dairy left out: no milk; nothing found is said");
   await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.asd.avoid=[];});await find("");
   /* Every group opens in place, and together they hold every food but supplements and what is only cooked with. */
-  const total=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");
-    const c=[...document.querySelectorAll('#app .aslk-c:not(.aslk-all1)')].map(b=>b.dataset.aslo);V.asd.lo={};c.forEach(x=>V.asd.lo[x]=1);R();const got=new Set([...document.querySelectorAll('#app .aslk-in .aslk-r')].map(r=>r.dataset.asm.split("|")[1]));
-    const miss=N.FOODDB.filter(f=>M.likeable(f)&&!got.has(f.id)).map(f=>f.id);V.asd.lo={};R();return [c.length,miss,got.size>800,document.querySelectorAll('#app .aslk-in').length];});
-  eq(total,[12,[],true,0],"twelve groups hold every food");
+  const groups=powder=>page.evaluate(async powder=>{const V=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");
+    const c=[...document.querySelectorAll('#app .aslk-c:not(.aslk-all1)')].map(b=>b.dataset.aslo),was=V.asd.powder;V.asd.powder=powder;V.asd.lo={};c.forEach(x=>V.asd.lo[x]=1);R();const got=new Set([...document.querySelectorAll('#app .aslk-in .aslk-r')].map(r=>r.dataset.asm.split("|")[1]));
+    const miss=N.FOODDB.filter(f=>M.likeable(f)&&!got.has(f.id)),odd=miss.filter(f=>powder||(f.h||[]).indexOf("powder")<0).map(f=>f.id);V.asd.lo={};V.asd.powder=was;R();return [c.length,odd,got.size>800,document.querySelectorAll('#app .aslk-in').length,miss.length>0];},powder);
+  eq(await groups(true),[12,[],true,0,false],"twelve groups hold every food");
+  /* A shake made with protein powder is not among them for who has not said they use it (4.92). */
+  eq(await groups(false),[12,[],true,0,true],"without powder, every food but its shakes");
   await page.tap('#app [data-aslo="Dairy"]');await pause(page,200);
   eq(await page.$$eval('#app .aslk-in .aslk-r',a=>a.length>30),true,"a group opens where it is");
   /* A pick always has a place in the plan, whatever it is; and once a day, not at every meal. */
-  eq(await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js"),t={kcal:2200,p:160,c:240,f:65},b=(l,n)=>M.buildMealPlan(t,{meals:n,diet:"any",avoid:[],style:"egy",likes:l,powder:false}).map(m=>m.items);
-    const out=[];for(const n of [3,4])N.FOODDB.filter(M.likeable).forEach(f=>{if(!b([f.id],n).some(m=>m.some(i=>i.fid===f.id)))out.push(f.id+n);});
+  eq(await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js"),t={kcal:2200,p:160,c:240,f:65},b=(l,n,powder)=>M.buildMealPlan(t,{meals:n,diet:"any",avoid:[],style:"egy",likes:l,powder:!!powder}).map(m=>m.items);
+    const out=[];for(const n of [3,4])N.FOODDB.filter(M.likeable).forEach(f=>{/* a shake with powder: for who uses it */const pw=(f.h||[]).indexOf("powder")>=0;if(!b([f.id],n,pw).some(m=>m.some(i=>i.fid===f.id)))out.push(f.id+n);});
     return [out,b(["egg_boiled"],4).filter(m=>m.some(i=>i.fid==="egg_boiled")).length,b(["banana"],4).every(m=>new Set(m.map(i=>i.fid)).size===m.length)];}),[[],1,true],"every food liked is served; eggs at one meal; nothing twice in a meal");
   /* More to leave out, each a rule on the food list. */
   const lo=await page.evaluate(async()=>{const M=await import("/js/engine/mealplan.js"),N=await import("/js/engine/nutrition.js");const f=id=>N.FOODDB.filter(x=>x.id===id)[0];
