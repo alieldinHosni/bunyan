@@ -3,6 +3,7 @@
    "What's a good breakfast", "without eggs", "something cheap", "should I train chest today", "I did it yesterday",
    "how heavy", "show me", "is my target too low". Read from the plan, the log and the food list; no figure of its own.
    dayAsk(g, log) → {k, …} or null; aDay2 answers it, or returns null and the chat goes on as before. */
+import {leaveOut} from "../../engine/conditions.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, n, p, uiLang} from "./kit.js";
 import {S, split} from "../../state.js";
@@ -31,7 +32,7 @@ var MEALS2={
   cheap:[["egg_boiled",2],["ful",1],["lentils",1],["gebna_areesh",1],["yogurt",1],["tuna_water",1],["beans_white",1],["chicken_thigh_ck",1]]};
 var NOFOOD=[["eggs",/eggs?|بيض/,/egg/],["dairy",/dairy|milk|yogh?urt|cheese|لبن|زبادي|جبن\S*/,/yog|milk|gebna|labneh|cottage/],["bread",/bread|toast|عيش|خبز/,/baladi|toast|pita/],["fish",/fish|tuna|سمك|تونه/,/fish|tuna|tilapia/],["chicken",/chicken|فراخ/,/chicken/],["beans",/beans?|foul|ful|lentils?|فول|عدس/,/^ful|beans|lentil/],["rice",/rice|رز/,/rice/],["nuts",/nuts?|peanuts?|almonds?|مكسرات|سوداني/,/almond|peanut/]];
 function byId(id){return (FOODDB||[]).filter(function(y){return y.id===id;})[0];}
-function ok(f){return !!f&&allowed(f,{diet:S.prefs.diet,avoid:S.prefs.avoid||[],powder:true});}
+function ok(f){return !!f&&allowed(f,{diet:S.prefs.diet,avoid:leaveOut(S.prefs,S.profile),powder:true});}
 function ideas2(kind,no){
   var out=[];MEALS2[kind].forEach(function(m){var ps=[],kc=0,pr=0,bad=false;
     for(var i=0;i<m.length;i+=2){var f=byId(m[i]);if(!ok(f)||(no||[]).some(function(k){var z=NOFOOD.filter(function(x){return x[0]===k;})[0];return z&&z[2].test(m[i]);})){bad=true;break;}

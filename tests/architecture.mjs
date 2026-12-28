@@ -178,7 +178,7 @@ if (reach.has("js/data/mannequin/collide.js")) bad.push("js/data/mannequin/colli
   const SAVES={intro:[],result:[],use:["use"],sex:["sex"],women:["conds"],preg:["preg"],birth:["birth"],birthfeed:["feed"],birthnow:["signs"],birthrun:["run"],
     height:["height"],weight:["weight","age"],older:["steady","chair","fall","lost"],medicine:["medi","sugar","ok","protein"],goal:["goal"],goal2:["goals2"],level:["level"],lapse:["lapse"],
     week:["days","wd"],xweek:["activity"],mins:["mins"],cardio:["cardio"],gear:["gear"],gearx:["kit"],bar:["bar"],focus:["focus"],nolift:["skip"],life:["job","activity"],limits:["limits"],
-    health:["health","conds"],meals:["meals"],diet:["diet"],avoid:["avoid"],style:["style"],likes:["likes"],sleep:["sleep"],stress:["stress"]};
+    health:["health","conds"],meals:["meals"],diet:["diet"],avoid:["avoid"],style:["style"],likes:["likes"],mweek:["mweek"],sleep:["sleep"],stress:["stress"]};
   const cond=rd("js/engine/conditions.js"),steps=(/var STEPS=\[([\s\S]*?)\]/.exec(cond)||[,""])[1].match(/\w+/g)||[];
   if(steps.length<20)bad.push("the assessment's steps could not be read from js/engine/conditions.js");
   for(const s of steps){if(!SAVES[s]){bad.push(`the assessment asks "${s}" but tests/architecture.mjs does not say what the coach reads of it`);continue;}

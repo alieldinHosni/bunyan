@@ -18,6 +18,7 @@
 import {t} from "../i18n/dict.js";
 import {S} from "../state.js";
 import {uid} from "../util.js";
+import {isoWeekday} from "./schedule.js";
 
 var NAMED=["Breakfast","Lunch","Dinner","Snack"];
 
@@ -64,7 +65,25 @@ function nextMeal(d){
   ids.forEach(function(id,i){if(itemsOf(r,id).length)last=i;});
   return ids[Math.min(last+1,ids.length-1)];}
 
-function planOf(id){var s=slotOf(id);return (s&&s.plan)||[];}
+/* ---- a plan for each day of the week (4.87, owner 28 Dec: "different options for different days") ----
+   A slot has its foods (plan), and may have them for each weekday (week: {1..7: foods}, 1 Monday). All of a
+   day's meals are read through here with a date, a weekday's number, or nothing for the one plan. */
+function wdOf(k){return typeof k==="number"?k:/^\d{4}-\d\d-\d\d$/.test(k||"")?isoWeekday(k):0;}
+function isWeek(){return mealSlots().some(function(s){return !!s.week;});}
+function planOf(id,k){var s=slotOf(id),w=wdOf(k);return s&&(w&&s.week&&s.week[w]||s.plan)||[];}
+/* The same made real, for a change to land in: that weekday's where the week has days of its own. */
+function ownPlanOf(id,k){
+  var s=ownSlot(id),w=wdOf(k);if(!s)return [];
+  if(!w||!isWeek())return s.plan=s.plan||[];
+  s.week=s.week||{};return s.week[w]=s.week[w]||JSON.parse(JSON.stringify(s.plan||[]));}
+/* Every list of foods a slot holds: what is checked for something they leave out. */
+function plansOf(s){return s.week?[1,2,3,4,5,6,7].map(function(w){return s.week[w]||s.plan||[];}):[s.plan||[]];}
+/* One weekday's meals for every day: a meal (id), or all of them. */
+function sameDaily(w,id){
+  ownSlots().forEach(function(s){if(id&&s.id!==id)return;
+    var p=JSON.parse(JSON.stringify(planOf(s.id,w)));s.plan=p;
+    if(!id)delete s.week;else if(s.week)s.week={};});
+  if(!ownSlots().some(function(s){return s.week&&Object.keys(s.week).length;}))ownSlots().forEach(function(s){delete s.week;});}
 /* ---- today is not every day (4.78, owner 27 Dec: "what if I am not feeling like eating it now") ----
    A planned food changed, swapped or skipped is changed for that date alone: S.days[date].plan holds
    the meal's foods as they are that day, {mealId:{of, items}}, and the plan itself stays. "of" is the
@@ -73,22 +92,22 @@ function sigOf(pl){
   var s=(pl||[]).map(function(x){return [x.fid||x.n,x.grams,x.kcal].join();}).join("|"),h=7;
   for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
   return (pl||[]).length+":"+h;}
-function dayCopy(id,d){var r=S.days[d],c=r&&r.plan&&r.plan[id];return c&&Array.isArray(c.items)&&c.of===sigOf(planOf(id))?c:null;}
+function dayCopy(id,d){var r=S.days[d],c=r&&r.plan&&r.plan[id];return c&&Array.isArray(c.items)&&c.of===sigOf(planOf(id,d))?c:null;}
 /* What is planned for a meal on a date. */
-function planFor(id,d){var c=dayCopy(id,d);return c?c.items:planOf(id);}
+function planFor(id,d){var c=dayCopy(id,d);return c?c.items:planOf(id,d);}
 /* Whether that date's meal is not the plan's. */
 function planChanged(id,d){var c=dayCopy(id,d);return !!c&&sigOf(c.items)!==c.of;}
 /* The day's copy made real, for a change to land in. r: the day's record (state.js dayRec). */
 function ownPlanFor(id,d,r){
   var c=dayCopy(id,d);if(c)return c;
-  r.plan=r.plan||{};return r.plan[id]={of:sigOf(planOf(id)),items:JSON.parse(JSON.stringify(planOf(id)))};}
-/* The plan about to be changed for every day: a day from today on that has its own meal in this one's place
+  r.plan=r.plan||{};return r.plan[id]={of:sigOf(planOf(id,d)),items:JSON.parse(JSON.stringify(planOf(id,d)))};}
+/* The plan about to be changed: a day from today on that has its own meal in this one's place
    keeps it. Called before the change; what it returns, after. */
 function daysKept(id,from){
-  var l=Object.keys(S.days||{}).filter(function(d){return d>=from&&planChanged(id,d);}).map(function(d){return dayCopy(id,d);});
-  return function(){var s=sigOf(planOf(id));l.forEach(function(c){c.of=s;});};}
+  var l=Object.keys(S.days||{}).filter(function(d){return d>=from&&planChanged(id,d);}).map(function(d){return [d,dayCopy(id,d)];});
+  return function(){l.forEach(function(x){x[1].of=sigOf(planOf(id,x[0]));});};}
 /* The day's meals, each with what is planned for it on that date: what the coach reads. */
-function slotsOn(d){return mealSlots().map(function(s){return dayCopy(s.id,d)?Object.assign({},s,{plan:planFor(s.id,d)}):s;});}
+function slotsOn(d){return mealSlots().map(function(s){return s.week||dayCopy(s.id,d)?Object.assign({},s,{plan:planFor(s.id,d)}):s;});}
 /* ---- ticked one by one (4.80, owner 27 Dec: "if I logged food by mistake and need to un-log it, there is
    no flexibility") ---- For each planned food, where it is among what was eaten, or -1. A logged food
    belongs to the plan when it was logged from it (pl, or src "plan" before 4.80) and is the same food,
@@ -105,7 +124,7 @@ function leftFor(id,d){
   return pl.filter(function(_,i){return at[i]<0;});}
 /* The day's meals with what is left of each plan: what the coach says is next. */
 function leftOn(d){return mealSlots().map(function(s){return Object.assign({},s,{plan:leftFor(s.id,d)});});}
-function hasPlan(){return mealSlots().some(function(s){return (s.plan||[]).length;});}
+function hasPlan(){return mealSlots().some(function(s){return plansOf(s).some(function(p){return p.length;});});}
 
 /* Switching between the four named meals and a numbered day. Plans follow their meal by
    place, so the third meal's plan is still the third meal's; the count is kept. */
@@ -116,11 +135,11 @@ function setStyle(style){
   for(var i=0;i<(style==="named"?4:n);i++){
     var was=old[i]||{};
     out.push({id:ids?ids[i]:(isNamedId(was.id)||!was.id?"m_"+uid():was.id),
-      plan:was.plan,todo:was.todo});}
+      plan:was.plan,week:was.week,todo:was.todo});}
   /* Named meals beyond the four keep going as numbered ones, plan and all. */
   if(style==="named")for(var j=4;j<old.length;j++)
-    out.push({id:isNamedId(old[j].id)?"m_"+uid():old[j].id,name:old[j].name,plan:old[j].plan,todo:old[j].todo});
-  out.forEach(function(s){if(!s.plan)delete s.plan;if(!s.todo)delete s.todo;if(!s.name)delete s.name;});
+    out.push({id:isNamedId(old[j].id)?"m_"+uid():old[j].id,name:old[j].name,plan:old[j].plan,week:old[j].week,todo:old[j].todo});
+  out.forEach(function(s){if(!s.plan)delete s.plan;if(!s.week)delete s.week;if(!s.todo)delete s.todo;if(!s.name)delete s.name;});
   S.mealSlots=out;}
 function newSlot(name){
   var s={id:"m_"+uid()};name=String(name||"").trim();if(name)s.name=name;
@@ -136,4 +155,4 @@ function importName(m,i){
   if(!m.name)return t("Meal {n}").replace("{n}",i+1);
   return m.name;}
 
-export {dayCopy, daysKept, sigOf, eatenAt, leftFor, leftOn, ownPlanFor, planChanged, planFor, slotsOn, importName, dayMeals, hasPlan, isNamedId, mealName, mealSlots, mealStyle, NAMED, newSlot, nextMeal, numberedName, ownSlot, ownSlots, planOf, setStyle, slotOf};
+export {isWeek, ownPlanOf, plansOf, sameDaily, wdOf, dayCopy, daysKept, sigOf, eatenAt, leftFor, leftOn, ownPlanFor, planChanged, planFor, slotsOn, importName, dayMeals, hasPlan, isNamedId, mealName, mealSlots, mealStyle, NAMED, newSlot, nextMeal, numberedName, ownSlot, ownSlots, planOf, setStyle, slotOf};

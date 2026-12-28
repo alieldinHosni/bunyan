@@ -15,6 +15,7 @@
 
    Kept on the profile: S.helpers, those who may see mine ({id,key,to,see,may,at,sentAt,hist});
    S.people, those I help ({id,key,name,at,up,sent}). Loaded only when their pages open. */
+import {leaveOut} from "./conditions.js";
 import {S, curProfile, programSince, split} from "../state.js";
 import {num, today} from "../util.js";
 import {addDays} from "./schedule.js";
@@ -24,7 +25,7 @@ import {energyExtra, goalOf, GOALS, isPreg, kidneys, stepsOf, whyNoCut} from "..
 import {plannedWeek} from "./checkin.js";
 import {cleanPlan, packPlan} from "./planshare.js";
 import {sumNutrition, FOODDB} from "./nutrition.js";
-import {mealSlots} from "./meals.js";
+import {mealSlots, plansOf} from "./meals.js";
 import {allowed} from "./mealplan.js";
 import {avoids, limitsOf} from "./plan.js";
 
@@ -176,11 +177,12 @@ function judge(c,goal){
   else if(c.f==="meals"){
     /* What they leave out is often an allergy: a meal with it is not taken in, whoever sent it. A food is
        the list's own only when its name is too; one the list does not know is not taken on trust. */
-    var pr=S.prefs||{},pref={diet:pr.diet,avoid:pr.avoid||[]},strict=pref.avoid.some(function(x){return x.charAt(1)!==":";})||pref.diet&&pref.diet!=="any",by=Object.create(null),nm=Object.create(null);(FOODDB||[]).forEach(function(f){by[f.id]=f;nm[f.n.toLowerCase()]=f;});
-    var bad=[],odd=[],k=0,p=0;c.now.meals.forEach(function(m){m.plan.forEach(function(i){k+=num(i.kcal);p+=num(i.p);
+    var pr=S.prefs||{},pref={diet:pr.diet,avoid:leaveOut(pr,me)},strict=pref.avoid.some(function(x){return x.charAt(1)!==":";})||pref.diet&&pref.diet!=="any",by=Object.create(null),nm=Object.create(null);(FOODDB||[]).forEach(function(f){by[f.id]=f;nm[f.n.toLowerCase()]=f;});
+    /* Every day of it: the one with the least energy, and the one with the most protein. */
+    var bad=[],odd=[],kd=[0,0,0,0,0,0,0],pd=[0,0,0,0,0,0,0];c.now.meals.forEach(function(m){var l=plansOf(m);kd.forEach(function(_,n){(l[n]||l[0]).forEach(function(i){kd[n]+=num(i.kcal);pd[n]+=num(i.p);});});[].concat.apply([],l).forEach(function(i){
       var d=by[i.fid];if(!d||d.n!==i.n)d=nm[String(i.n).toLowerCase()];var f=d||{id:"x",n:i.n};
       if(!allowed(f,pref)){if(bad.indexOf(i.n)<0)bad.push(i.n);}else if(strict&&f!==d&&odd.indexOf(i.n)<0)odd.push(i.n);});});
-    var ml=least();
+    var ml=least(),k=Math.min.apply(null,kd),p=Math.max.apply(null,pd);
     if(bad.length)no("avoid",{l:bad.slice(0,4)});else if(odd.length)no("unknown",{l:odd.slice(0,4)});
     else if(ml&&k<ml*.9)no("mealslow",{k:Math.round(ml/10)*10,n:Math.round(k)});else if(kg&&sick)prot(p);}
   else if(c.f==="program"){var L=limitsOf(me),n=0;c.now.program.days.forEach(function(d){d.ex.forEach(function(e){if(avoids(e.name,L))n++;});});if(n)o.warn=n;}

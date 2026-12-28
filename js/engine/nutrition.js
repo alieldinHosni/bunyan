@@ -398,7 +398,7 @@ function msaFood(a){
   var o=FOOD_MSA.reduce(function(s,r){
     return s.replace(new RegExp("(^|[\\s(])(و|ب|بال|ال)?"+r[0]+"(?=$|[\\s)])","g"),function(m,pre,art){return pre+(art||"")+r[1];});},a);
   /* "فراخ مشوية" is feminine; "دجاج" takes the masculine: "دجاج مشوي". */
-  return o.replace(/(دجاج|لحم|أرز|خبز) (مشوي|مقلي|مفروم|مسلوق|مطبوخ|محمر|بلدي)ة(?=$|\s)/g,"$1 $2");}
+  return o.replace(/(دجاج|لحم|أرز|خبز|زبادي) (مشوي|مقلي|مفروم|مسلوق|مطبوخ|محمر|بلدي|يوناني)ة(?=$|\s)/g,"$1 $2");}
 var EN_LOCAL={tilapia:"Bolti",tilapia_ck:"Bolti",mullet:"Bouri",seabass:"Karous",shrimp:"Gambari",shrimp_ck:"Gambari",crab:"Kaboria",
   lupini:"Termes"};
 var BYID={n:-1,m:{}};

@@ -62,7 +62,7 @@ function onInput(ev){
   var ptk=/^pt_(kcal|p|c|f|water|steps)$/.exec(id);
   if(ptk&&V.ptargets){var pv=num(ev.target.value,0);V.ptargets[ptk[1]]=ptk[1]==="water"?Math.round(pv*1000):Math.round(pv);return;}
   var pmn=/^pm_n_(\d+)$/.exec(id);
-  if(pmn&&V.pparse&&V.pparse[+pmn[1]]){var nmv=ev.target.value.trim();V.pparse[+pmn[1]].custom=nmv||null;return;}
+  if(pmn&&V.pparse&&V.pparse[+pmn[1]]){var nmv=ev.target.value.trim();(V.pweek&&V.pgen?Object.keys(V.pweek).map(function(w){return V.pweek[w];}):[V.pparse]).forEach(function(l){if(l[+pmn[1]])l[+pmn[1]].custom=nmv||null;});return;}
   if(id==="ti_name"&&V.tp){V.tp.name=ev.target.value;return;}
   /* The assessment's numbers, kept as typed; weight in kilograms whatever is shown. */
   /* Height in inches is kept in centimetres, to the centimetre; its feet-and-inches readout follows. */

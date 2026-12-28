@@ -243,6 +243,8 @@ function normalize(o){
       o.mealSlots.forEach(function(x){
         if(x.name!=null&&typeof x.name!=="string")delete x.name;
         if(x.plan!=null&&!Array.isArray(x.plan))delete x.plan;
+        if(x.week!=null){if(typeof x.week!=="object"||Array.isArray(x.week))delete x.week;
+          else Object.keys(x.week).forEach(function(k){if(!/^[1-7]$/.test(k)||!Array.isArray(x.week[k]))delete x.week[k];});}
         if(x.todo!=null&&!Array.isArray(x.todo))delete x.todo;});
       if(!o.mealSlots.length)delete o.mealSlots;}}
   if(o.active){

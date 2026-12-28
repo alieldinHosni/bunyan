@@ -13,7 +13,7 @@ import {allowed, eatenAs, FAMILY, likeable, mealOptions, slotKind} from "../../e
 import {eatenToday, who} from "../../engine/formulas.js";
 import {isPreg, kidneys} from "../../data/goals.js";
 import {addDays, isoWeekday, wdName} from "../../engine/schedule.js";
-import {leftOn, mealName, planFor, slotsOn} from "../../engine/meals.js";
+import {isWeek, plansOf, leftOn, mealName, planFor, slotsOn} from "../../engine/meals.js";
 import {FOODDB, foodName, sumNutrition} from "../../engine/nutrition.js";
 import {t} from "../../i18n/dict.js";
 import {S} from "../../state.js";
@@ -106,6 +106,9 @@ var CAN=W(["(?:can|could|may|should) i (?:have|eat|get)"]);
 var SKIPPED=W(["i (?:just )?(?:skipped|missed) (?:my |the )?(?:breakfast|lunch|dinner|meal|snack)","(?:didnt|did not|havent) (?:eat|have|had|eaten) (?:my |any )?(?:breakfast|lunch|dinner)","(?:فوت|فاتني|نسيت) (?:الفطار|الغدا|العشا|وجبه|الوجبه)","(?:مفطرتش|متغدتش|متعشتش|ما فطرتش|ما اتغدتش|ما اتعشتش)"]);
 var TOOMUCH=W(["(?:ate|eaten|had) (?:way |a bit |far |so )?too much","i overate","i over ate","i went over","(?:كلت|اكلت) (?:كتير|كتير اوي|زياده)"]);
 var FLIP=W(["swap","switch","exchange","flip","بدل","بدلي","اعكس"]),QUICK=W(["(?:quick|fast|easy|simple) (?:to (?:make|cook|prepare|eat)|meals?|breakfast|lunch|dinner|snacks?|food|recipe)","something (?:quick|fast|easy|simple)","no cooking","without cooking","no time to cook","dont (?:want|feel like) (?:to )?cook(?:ing)?","(?:حاجه|اكله|وجبه) (?:سريعه|سهله|خفيفه)","من غير طبخ","مش عايز اطبخ","مش عايزه اطبخ","مفيش وقت اطبخ"]);
+/* The whole week: different meals from day to day, or one day for all of them. */
+var SAMEDAY=/same (?:meals?|food|thing|breakfast|lunch|dinner)s? (?:every ?day|each day|all week|daily)|نفس (?:الاكل|الوجبات|الوجبه|اكل) كل يوم/,
+  WEEKLY=/(?:different|new|other|varied|change (?:my |the )?)(?: ?(?:meals?|food|menu|plan))* (?:every ?day|each day|for each day|on different days|through(?:out)? the week|during the week|daily)|(?:more )?variety|vary my|(?:bored|tired|sick) of (?:eating )?(?:the )?same|same (?:meals?|food|thing) (?:every ?day|each day|all week|daily)|(?:اكل|وجبات|الوجبات) مختلفه?|مختلف كل يوم|تنويع|انوع|نوعلي|نوع لي|زهقت من نفس|نفس (?:الاكل|الوجبات|الوجبه|اكل) كل يوم/;
 var COUNT=/(?:^| )(two|three|four|five|six|[2-6]|تلات|اربع|خمس|ست) (?:meals?|وجبات)(?: |$)|(?:^| )(وجبتين)(?: |$)/,MEALSWANT=W(["i want","make it","give me","i(?:d| would)? prefer","split","instead","can i (?:have|eat)","only","just","a day","per day","عايز","عايزه","عاوز","عاوزه","خليهم","خليها","بس","بدل","في اليوم"]);
 /* Ready with no pan or oven, or a few minutes in one. */
 var NOCOOK=/^(tuna_water|gebna_|cottage|greek_yog|skyr|labneh|halloumi|feta|laban|milk|soy_milk|egg_boiled|egg_scrambled|omelette|egg_fried|ful|lupini|baladi|pita|aish|bread|toast|bagel|tortilla|oats$|muesli|granola|bran_flakes|banana|apple|orange|mango|guava|strawberry|blueberries|dates|tomato$|cucumber|salad|salata|avocado|olive_oil|tahina|hummus|almonds|walnuts|peanut|pistachios|pumpkin_seeds|parmesan|turkey_breast|chickpea|black_beans|kidney_beans|whey|rice_cake|crackers|honey|cream_cheese)/;
@@ -145,6 +148,8 @@ function mealAsk(text){
   /* Shaking with a meal missed: something to eat, before anything else. */
   if(SHAKES.test(q)&&SKIPPED.test(q))return {k:"skipped",shaky:1,d:today()};
   if(any&&COND.test(q)&&!OUT.test(q))return {k:"cond"};
+  /* The week's way, before "every day" is read as a habit told. */
+  if(WEEKLY.test(q)&&!any)return {k:"weekly",how:SAMEDAY.test(q)?"same":"vary",bored:/bored|tired|sick|dont|not |زهقت|مش /.test(q)?1:0};
   if(BODY.test(q)||HABIT.test(q))return null;
   if(any&&CANT.test(q))return {k:"hate",groups:x.groups,foods:x.foods};
   var d=dayIn(q);if(!d)return null;
@@ -234,7 +239,7 @@ function mealAnswer(r){
     sw.forEach(function(id){so=so.concat(ideasFor(ss.id,[id],1,null,D));});
     return so.length?pickOf(fill(t("Something sweet that fits {m}, for about the calories in your plan."),{m:mealName(ss.id)}),ss,so.slice(0,3),D):sayOf(t("Fruit with yogurt, or a few dates, is the sweet that fits most days."),OPENFOOD());}
   if(r.k==="which"){
-    var have=[],no=[],pl={};slotsOn(today()).forEach(function(s){(s.plan||[]).forEach(function(i){pl[i.fid]=1;});});
+    var have=[],no=[],pl={};slotsOn(today()).forEach(function(s){[].concat.apply([],s.week?plansOf(s):[s.plan||[]]).forEach(function(i){pl[i.fid]=1;});});
     pr.likes.forEach(function(id){var f=byId(id);if(f)(pl[id]?have:no).push(foodName(f));});
     if(!liked)return sayOf(t("You haven't picked any foods you like yet. Tell me, like “I love shrimp”, and I'll plan with them."));
     return sayOf((have.length?fill(t("In today's plan: {a}."),{a:have.join(", ")}):t("None of them is in today's plan."))+(no.length?" "+fill(t("Not today: {b}. Ask for any of them and I'll build a meal around it."),{b:no.slice(0,12).join(", ")}):""),OPENFOOD());}
@@ -246,6 +251,11 @@ function mealAnswer(r){
   if(r.shaky)return sayOf(t("Eat or drink something now, sitting down: juice, a few dates or bread. If it doesn't pass in about fifteen minutes, or it keeps happening, see a doctor."));
   if(r.k==="spoil")return sayOf(t("If it's past its use-by date, smells off, or was cooked and left out for more than two hours, don't eat it. Tell me what else you have and I'll build a meal from that."));
   if(r.k==="cond")return sayOf(t("What's right to eat with that is for your doctor or a dietitian to say, and I won't guess. Tell me what they want you to leave out, and I'll plan every meal without it."));
+  if(r.k==="weekly"){
+    /* "Bored of the same food every day" asks for the other thing. */
+    var wants=r.how==="same"&&!r.bored?"same":"vary";
+    return wants==="same"?sayOf(t("Fine: one day's meals for every day, the simplest to shop and cook for. You'll see the plan first; nothing changes until you use it."),[{l:t("Same meals every day"),a:{"data-pgen":"same"}},{l:t("Only the same breakfast"),a:{"data-pgen":"mix"}}])
+      :sayOf(t(isWeek()?"Your plan already changes from day to day. I can make you a new week, or tell me the day and the meal you want changed.":"Yes. Each day of the week with its own meals, the foods you like spread over it, and the same calories and protein. You'll see the plan first; nothing changes until you use it."),[{l:t(isWeek()?"Make a new week":"Different meals each day"),a:{"data-pgen":"vary"}},{l:t("Only the same breakfast"),a:{"data-pgen":"mix"}}]);}
   if(r.k==="count")return sayOf(fill(t("Yes. The same calories and protein in {n} meals a day, built from what you like. You'll see the whole plan first; nothing changes until you use it."),{n:r.n}),[{l:fill(t("Show me {n} meals a day"),{n:r.n}),a:{"data-pgen":"m"+r.n}}]);
   if(r.k==="flip"){var al=slotsOn(D),sa=slotNamed(r.a,al),sb=slotNamed(r.b,al);r=Object.assign({},r,{a:sa?sa.id:r.a,b:sb?sb.id:r.b});var fa=planFor(r.a,D),fb=planFor(r.b,D);
     if(!fa.length||!fb.length)return sayOf(t("One of those meals has nothing planned today, so there is nothing to swap."),OPENFOOD());

@@ -188,6 +188,11 @@ function slotsFrom(pp){
     if(m.items.length)x.plan=m.items;
     if(m.todo&&m.todo.length)x.todo=m.todo;
     return x;});}
+/* A week of days (engine/mealplan.js buildMealWeek): the slots by the day it was looked at on, each with every
+   weekday's foods; the one plan an older app reads is that day's. */
+function slotsFromWeek(week,wd){
+  return slotsFrom(week[wd]).map(function(x,i){x.week={};x.plan=x.plan||[];
+    Object.keys(week).forEach(function(w){x.week[w]=JSON.parse(JSON.stringify((week[w][i]||{items:[]}).items));});return x;});}
 /* Coach, at a section and the view inside it: a change of place, so a fresh trail. */
 /* The places planning lives (owner, 3 Nov: the Coach hub restructured). area:
      "train"  Training's plan page: sub "program" (default), "programs" or "exercises"
@@ -229,7 +234,7 @@ function toReview(){
   if(!(V.pparse&&V.pparse.length)&&!(V.ptargets&&Object.keys(V.ptargets).length)){
     render();toast(t("No meals or foods were found in that text."));return;}
   V.sheet=null;V.sd=null;
-  if(!V.pimport){pushNav();V.tab="food";V.pimport=true;V.pgen=null;}
+  if(!V.pimport){pushNav();V.tab="food";V.pimport=true;V.pgen=null;V.pweek=null;}
   render();window.scrollTo(0,0);}
 function readPlan(text){
   if(/BNT[01]\./.test(String(text||""))){import("../team.js").then(function(m){m.register();if(V.sheet)closeSheet();pushNav();V.pset=false;V.tab="profile";V.team={p:"mine"};teamLib(function(){m.readTeam(text);});});return;}
@@ -361,4 +366,4 @@ function ibPhoto(file){
   },function(){if(my===OCR&&V.sheet==="inbody"){ibStatus(t("The photo couldn't be read on this phone. Copy its text and paste it below."));ibOpenPaste();}});}
 /* The folded paste box, opened when the photo could not give the figures. */
 function ibOpenPaste(){var d=document.getElementById("ibPaste");if(d)d.open=true;}
-export {applyExReconcile, keepRemind, remindAt, shareText, toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, tidyGroups, toPlan, topOfResults, withNotes};
+export {applyExReconcile, keepRemind, remindAt, shareText, toReview, builderId, chatEnd, chatSend, editedEx, fixLogsNow, ibPhoto, ibRead, isShared, LENT, MF, moveDayEx, moveRow, pcAfter, readPlan, readTraining, requestCloseSheet, retargetNow, sendText, setDbLoad, setExField, sheetDirty, slotsFrom, slotsFromWeek, tidyGroups, toPlan, topOfResults, withNotes};

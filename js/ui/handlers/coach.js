@@ -7,7 +7,7 @@ import {tell} from "../../engine/reason.js";
 import {accept, deny, heard} from "../../engine/learn.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {lastWeight, leastKcal, macroTargets} from "../../engine/formulas.js";
-import {buildMealPlan, styleToggle} from "../../engine/mealplan.js";
+import {buildMealDay, buildMealWeek, styleToggle} from "../../engine/mealplan.js";
 import {FOODDB, loadFoods, ownFood} from "../../engine/nutrition.js";
 import {addPartExercise, buildPlan, fitToTime, HOW, rebalance} from "../../engine/plan.js";
 import {generateWorkout} from "../../engine/generate.js";
@@ -16,7 +16,7 @@ import {ex} from "../../data/splits.js";
 import {exName, planName} from "../../i18n/exnames.js";
 import {checkinOpen} from "../../engine/checkin.js";
 import {followOn, forFood, forTrain, lightOnPurpose, tidy} from "../../engine/conditions.js";
-import {addDays, weekStartOf} from "../../engine/schedule.js";
+import {isoWeekday, addDays, weekStartOf} from "../../engine/schedule.js";
 import {forecast, roadStart, when} from "../../engine/forecast.js";
 import {adaptWeek, applySolution, noteSetup, optionSays, setDays, targetsFollow} from "../../engine/solve.js";
 import {checkPlans, heavyMains, shortRests} from "../../engine/plancheck.js";
@@ -34,7 +34,7 @@ import {render} from "../render.js";
 import {toast as sayToast, V} from "../view.js";
 import {VERSION} from "../../version.js";
 import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, kitOf, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
-import {EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
+import {isPreg, EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
 import {evenSays, rebase, traced, untrace} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
 import {focusMuscles} from "../../data/parts.js";
@@ -47,7 +47,7 @@ function follow(a,b){var c=chat();return c?c.follow(a,b):false;}
 function isSafety(q){var c=chat();return c?c.isSafety(q):false;}
 import {coachAct} from "../views/pcheck.js";
 import {words} from "../coachwords.js";
-import {chatSend, sendText, slotsFrom, toPlan} from "./common.js";
+import {chatSend, sendText, slotsFrom, slotsFromWeek, toPlan} from "./common.js";
 import {closeCoach, holdCoach, toEnd} from "../coachfab.js";
 import {perform, tapKey, undo} from "./actions.js";
 import {addFact, removeFact} from "../../coach/context.js";
@@ -65,7 +65,14 @@ function made(id,say,fn){var M=MADE={};
 /* The meal plan's preferences as saved (diet, foods left out, style, likes). */
 function mealPrefs(){
   var pr=S.prefs||{};
-  return {meals:num(pr.meals)||4,diet:pr.diet||"any",avoid:(pr.avoid||[]).slice(),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),sex:(S.profile||{}).sex,variant:0};}
+  return {meals:num(pr.meals)||4,diet:pr.diet||"any",/* While pregnant: nothing raw or cured, no liver (engine/mealplan.js PREGNO), as the coach's own ideas. */
+    avoid:(pr.avoid||[]).concat(isPreg(S.profile||{})?["p:"]:[]),powder:!!pr.powder,style:pr.fstyle||"egy",likes:(pr.likes||[]).slice(),sex:(S.profile||{}).sex,variant:0,how:/^(vary|mix|same)$/.test(pr.mweek)?pr.mweek:"vary"};}
+/* The seven weekdays, today first. */
+function daysFrom(wd){return [0,1,2,3,4,5,6].map(function(i){return (wd-1+i)%7+1;});}
+function makeReview(){
+  var p=V.pgen,wd=isoWeekday(today());V.pwd=wd;p.variant=0;
+  V.pweek=p.how==="same"?null:buildMealWeek(S.goals,p,p.how,daysFrom(wd));
+  V.pparse=V.pweek?V.pweek[wd]:buildMealWeek(S.goals,p,"vary",[wd])[wd];}
 import {closeMenu, msgText} from "../chatgest.js";
 import {clearRead, openChip, pickAlt} from "../liveread.js";
 /* Where the clipboard API is missing or refused: a hidden field, selected and copied. */
@@ -104,7 +111,7 @@ function useAssessment(){
   /* When the plan was last built from answers: the monthly review asks again after a
      while (js/coach/monthly.js REASSESS_DAYS). */
   S.profile.assessedAt=today();
-  if(fo){S.prefs.meals=num(A.meals);S.prefs.diet=A.diet;S.prefs.avoid=A.avoid.slice();S.prefs.powder=!!A.powder;S.prefs.fstyle=A.style;S.prefs.likes=(A.likes||[]).slice();}
+  if(fo){S.prefs.meals=num(A.meals);S.prefs.diet=A.diet;S.prefs.avoid=A.avoid.slice();S.prefs.powder=!!A.powder;S.prefs.fstyle=A.style;S.prefs.likes=(A.likes||[]).slice();S.prefs.mweek=A.mweek;}
   if(tr){S.gear=gearOf(A);var kk=kitOf(A);if(kk)S.kit=kk;else delete S.kit;S.skip=skipOf(A);}
   if(!A.add){var bt=S.body.filter(function(b){return b.date===today();})[0];
     if(bt)bt.weight=S.profile.weight;else S.body.push({date:today(),weight:S.profile.weight});}
@@ -120,7 +127,7 @@ function useAssessment(){
      everyone starts there; it returns between harder phases for recovery). */
   if(tr&&(A.lapse==="off"||A.lapse==="patchy"))S.block={start:weekStartOf(today())};
   /* The meals the result showed, worked out again from the targets just set. */
-  if(fo&&FOODDB){var mp=buildMealPlan(S.goals,foodPrefs(A));if(mp&&mp.length)S.mealSlots=slotsFrom(mp);}
+  if(fo&&FOODDB){var wd0=isoWeekday(today()),fp=foodPrefs(A),mw=buildMealWeek(S.goals,fp,fp.how,fp.how==="same"?[wd0]:daysFrom(wd0));if(mw[wd0].length)S.mealSlots=fp.how==="same"?slotsFrom(mw[wd0]):slotsFromWeek(mw,wd0);}
   S.onboarded=true;A.done=true;saveDB();render();window.scrollTo(0,0);
   toast(t(tr&&fo?"Your plan is in: training and meals.":tr?"Your training plan is in.":"Your food plan is in."),function(){
     keys.forEach(function(k){S[k]=before[k];});A.done=false;saveDB();render();});}
@@ -396,7 +403,7 @@ function openMealPlan(prefs){
     /* Read once the food database is in: the log's foods are looked up in it. */
     Object.assign(prefs,ownFood());
     V.pimport=true;V.pgen=prefs;V.pitext="";V.ptargets=null;
-    V.pparse=buildMealPlan(S.goals,prefs);
+    makeReview();
     render();window.scrollTo(0,0);});}
 
 /* What this module answers. app.js calls register() once, at boot, in the order
@@ -784,7 +791,14 @@ function register(){
   /* A meal plan from the targets, from Food's plan section, and another version of it. */
   key("pgen",function(D){if(V.sheet){V.sheet=null;V.sd=null;}
     /* "m3": the same plan in three meals a day (the coach's answer to "I want 3 meals"). */
-    var mp=mealPrefs(),mn=/^m([2-6])$/.exec(D.pgen);if(mn)mp.meals=+mn[1];openMealPlan(mp);return;});
-  on(function(D){return D.pgenmore&&V.pgen;},function(){V.pgen.variant=(V.pgen.variant||0)+1;V.pparse=buildMealPlan(S.goals,V.pgen);render();return;});}
+    var mp=mealPrefs(),mn=/^m([2-6])$/.exec(D.pgen);if(mn)mp.meals=+mn[1];if(/^(vary|mix|same)$/.test(D.pgen))mp.how=D.pgen;openMealPlan(mp);return;});
+  /* The review: how the week goes, and the day of it on show. */
+  key("phow",function(D){if(!V.pgen||V.pgen.how===D.phow)return;V.pgen.how=D.phow;makeReview();render();return;});
+  key("pwd",function(D){if(!V.pweek)return;V.pwd=+D.pwd;V.pparse=V.pweek[V.pwd];render();return;});
+  on(function(D){return D.pgenmore&&V.pgen;},function(){V.pgen.again=(V.pgen.again||0)+1;
+    /* The day on show made another way; the rest of the week stays. Meals taken off or renamed stay so. */
+    var was=V.pparse,base=Object.assign({},V.pgen,{variant:0}),nw=V.pweek?buildMealDay(S.goals,base,V.pgen.how,V.pweek,V.pwd,V.pgen.again):buildMealDay(S.goals,base,"vary",{},V.pwd,V.pgen.again);
+    nw=nw.filter(function(m){return was.some(function(w){return w.named===m.named&&w.n===m.n;});});nw.forEach(function(m){was.forEach(function(w){if(w.named===m.named&&w.n===m.n&&w.custom)m.custom=w.custom;});});
+    V.pparse=nw;if(V.pweek)V.pweek[V.pwd]=nw;render();return;});}
 
 export {register};

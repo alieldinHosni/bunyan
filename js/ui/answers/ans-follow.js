@@ -11,7 +11,7 @@ import {fmtN, num, today} from "../../util.js";
 import {fmtW} from "../../units.js";
 import {exName} from "../../i18n/exnames.js";
 import {birthDays} from "../../data/goals.js";
-import {birthStage} from "../../engine/conditions.js";
+import {birthStage, leaveOut} from "../../engine/conditions.js";
 import {canDo, canSay} from "../../engine/cando.js";
 import {planOn} from "../../engine/dayplan.js";
 import {dayMins} from "../../engine/blocks.js";
@@ -130,7 +130,7 @@ function scale(a,k,m){
   return null;}
 function proteinFoods(){
   return ["chicken_breast_ck","egg_boiled","greek_yog_0","tuna_water","lentil_soup","ful","gebna_areesh"].map(function(id){return (FOODDB||[]).filter(function(y){return y.id===id;})[0];}).filter(Boolean)
-    .filter(function(y){return allowed(y,{diet:S.prefs.diet,avoid:S.prefs.avoid||[],powder:true});}).slice(0,4)
+    .filter(function(y){return allowed(y,{diet:S.prefs.diet,avoid:leaveOut(S.prefs,S.profile),powder:true});}).slice(0,4)
     .map(function(f){var g=gramsFor(f,1,null);return foodName(f)+", "+shownLabel(g.label)+": "+fill(t("{n} g of protein"),{n:Math.round(nutritionFor(f,g.g).p)});});}
 function protein(a,k){
   var g=num((S.goals||{}).p),w=lastWeight()||num((S.profile||{}).weight);if(!g||!w)return null;

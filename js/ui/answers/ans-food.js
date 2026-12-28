@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: foods: the rest of today, swaps, what is in one (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {leaveOut} from "../../engine/conditions.js";
 import {shownLabel} from "./kitfood.js";
 import {insteadOf, allowed} from "../../engine/mealplan.js";
 import {t} from "../../i18n/dict.js";
@@ -69,7 +70,7 @@ var NOSWAP=/^(Beverages|Supplements|Condiments|Sweets)$/,INGREDIENT=/raw|powder|
 var HOW=/^(cooked|raw|boiled|grilled|fried|baked|roasted|steamed|plain|white|brown|whole|fresh|canned|dried|lean|low|fat|full|skimmed|skim|medium|large|small|with|and|without|egyptian|homemade)$/;
 function keyWords(n){return fold(n).replace(/[^a-z ]/g," ").split(" ").filter(function(w){return w.length>=4&&!HOW.test(w);});}
 /* Within their diet and what they leave out (3.88). */
-function fits(x){var pr=S.prefs||{};return allowed(x,{diet:pr.diet,avoid:pr.avoid||[],powder:true});}
+function fits(x){var pr=S.prefs||{};return allowed(x,{diet:pr.diet,avoid:leaveOut(pr,S.profile),powder:true});}
 function swapsFor(f,kcal){
   var mine=keyWords(f.n),r=role(f),pool=(FOODDB||[]).filter(function(x){
     return x.id!==f.id&&num(x.kcal)>0&&fits(x)&&!NOSWAP.test(x.cat||"")&&!isDrink(x)&&!INGREDIENT.test(x.n)&&role(x)===r
@@ -121,7 +122,7 @@ function planItemNamed(q){
 /* What the planned food's own page offers (engine/mealplan.js insteadOf), one food each. */
 function insteadHere(pi){
   var pr=S.prefs||{},not={},like={};pi.m.plan.forEach(function(x){if(x.fid)not[x.fid]=1;});(pr.likes||[]).forEach(function(x){like[x]=1;});
-  return insteadOf(pi.it,{n:6,pref:{diet:pr.diet,avoid:pr.avoid||[],powder:pr.powder},mine:S.myFoods||[],liked:like,not:not}).filter(function(x){return x.items.length===1&&!x.near;})
+  return insteadOf(pi.it,{n:6,pref:{diet:pr.diet,avoid:leaveOut(pr,S.profile),powder:pr.powder},mine:S.myFoods||[],liked:like,not:not}).filter(function(x){return x.items.length===1&&!x.near;})
     .map(function(x){var i=x.items[0];return {f:foodOf(i),g:i.grams,n:i};}).filter(function(x){return x.f;});}
 function aSwap(a,q){
   /* One item of a planned meal: three foods that fit its place, each a tap away from

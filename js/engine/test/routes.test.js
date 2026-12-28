@@ -35,7 +35,8 @@ function run(t){
     if((a.sex==="m"||a.age>BIRTH_AGE)&&(on("preg")||on("birth")||a.conds.some(function(c){return /preg|postpartum/.test(c);})))say("asked about a pregnancy or a birth");
     if(a.sex==="m"&&on("women"))say("a man is asked the women's questions");
     if(!forTrain(a)&&["goal2","level","week","mins","gear","bar","focus","nolift","limits","sleep","stress","cardio"].some(on))say("training questions for food alone");
-    if(!forFood(a)&&["meals","diet","avoid","style","likes","life"].some(on))say("food questions for training alone");
+    if(forFood(a)&&!on("mweek"))say("not asked how their meals go through the week");
+    if(!forFood(a)&&["meals","diet","avoid","style","likes","mweek","life"].some(on))say("food questions for training alone");
     if(a.age>=60!==on("older"))say("the questions from sixty");
     if(!a.add&&(a.conds.indexOf("diabetes")>=0||a.conds.indexOf("kidney_disease")>=0)!==on("medicine"))say("the medicine question");
     if(a.level==="new"&&(on("nolift")||on("lapse")))say("someone new is asked what they cannot know");

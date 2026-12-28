@@ -114,6 +114,8 @@ async function tapTab(page,tab){
 /* Coach, at a section ("train", "food", "ai") and the view inside it. */
 /* Planning lives in Training and Food now (3 Nov): sec "train" is Training's plan page,
    "food" Food's, anything else the Coach page. The way in is the tab's own card. */
+/* The goal opened to edit: where it says what it is worked out from (4.87). */
+async function editGoal(page){await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tgedit=true;(await import("/js/ui/render.js")).render();});await page.waitForTimeout(300);}
 async function coach(page,sec,sub){
   if(sec==="train"||sec==="food"){
     await tapTab(page,sec);await page.waitForTimeout(200);
@@ -2130,7 +2132,7 @@ await test("Plan: numbered meals, add and rename a meal, reorder them, and every
   eq(await page.$eval('.dhead-t',e=>e.textContent),"Lunch at work","renamed");
   await page.evaluate(()=>history.back());await pause(page,500);
   eq(await page.$$eval('.dgrip',a=>a.length),0,"no grips before Reorder");
-  await page.tap('#app [data-reorder="ms"]');await pause(page,450);
+  await planMenu(page,'[data-reorder="ms"]');
   await page.focus('.drow:nth-child(5) .dgrip');await page.keyboard.press("ArrowUp");await pause(page);
   eq(await page.$$eval('.drows .drow-n',a=>a.map(x=>x.textContent)),["Meal 1","Lunch at work","Meal 3","Pre-workout","Meal 5"],"moved up; a numbered meal is called by its place");
   await tapTab(page,"food");await pause(page);
@@ -2151,7 +2153,7 @@ await test("Plan import: pasted text becomes meals with foods; an unmatched line
   await page.tap('[data-pread]');await pause(page,1200);
   await page.tap('[data-puse]');await pause(page,500);
   eq(await ev(page,"S.mealSlots.map(x=>[x.id.startsWith('m_')?'m':x.id,(x.plan||[]).length,(x.todo||[]).length])"),[["m",2,0],["m",2,0],["Snack",1,1]],"slots with plans");
-  eq(await page.$$eval('.drows .drow-n',a=>a.map(x=>x.textContent)),["Meal 1","Meal 2","Snacks"],"named as the app names them");
+  eq(await page.$$eval('.drows .drow-n',a=>a.map(x=>x.textContent)),["Meal 1","Meal 2","Snacks · 1 to find"],"named as the app names them");
   await page.$$eval('.drows [data-pslot]',a=>a[2].click());await pause(page);
   await page.tap('[data-pfind]');await pause(page,600);
   eq(await ev(page,"[V.sheet,V.food.sq,V.sd.plan!=null]"),["addfood","1 cup zorblax",true],"Find opens search with the line typed");
@@ -3298,12 +3300,10 @@ await test("Meal plan from your own food: a breakfast eaten most days comes back
     return [b.items.map(i=>i.fid).sort(),b.usual,Math.abs(kc-2400)/2400<0.06,Math.abs(bk-2400*0.25)/(2400*0.25)<=0.2,
       pp.some(m=>m.items.some(i=>i.fid==="rice_basmati")),pp.some(m=>m.items.some(i=>i.fid==="rice_egyptian"))];});
   eq(r,[["baladi","egg_boiled","ful"],4,true,true,true,false],"their breakfast, scaled; their rice");
-  const txt=await page.textContent("body");
-  if(!/Your usual: 4 days in the last 4 weeks/.test(txt))throw new Error("no word that the breakfast is their usual");
-  if(!/\d+ of \d+ foods are ones you eat/.test(await page.textContent('.prown')))throw new Error("no count of their own foods");
+  if(!await page.$('#app .pmeal-own[aria-label="Your usual: 4 days in the last 4 weeks"]'))throw new Error("no word that the breakfast is their usual");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.lang="ar";(await import("/js/i18n/exnames.js")).applyLang();(await import("/js/ui/render.js")).render();});
   await pause(page,200);
-  if(!/المعتاد: 4 أيام في آخر 4 أسابيع/.test(await page.textContent("body")))throw new Error("no Arabic note");
+  if(!/المعتاد: 4 أيام في آخر 4 أسابيع/.test(await page.$eval("#app .pmeal-own",e=>e.getAttribute("aria-label"))))throw new Error("no Arabic note");
 });
 await test("Meal plan: a day built from the targets, within 5%, servings as labels, diet and leave-outs respected",async page=>{
   const r=await page.evaluate(async()=>{
@@ -3769,7 +3769,7 @@ await test("Maintenance learned: four weeks at 2,000 kcal and a steady weight me
   const after=await ev(page,"[S.energy&&S.energy.kcal,S.goals.kcal,document.querySelectorAll('[data-k=\"pc:maint-learned\"]').length]");
   eq([after[0]===L.kcal,after[1]===L.kcal,after[2]],[true,true,0],"targets built on it (holding weight: the target is the measured maintenance), card gone");
   /* Targets says where maintenance now comes from. */
-  await coach(page,"food","targets");
+  await coach(page,"food","targets");await editGoal(page);
   if(!/Maintenance measured from your own log \(the formula says 2,548\)/.test(await page.$eval('.tgsrc',e=>e.textContent)))
     throw new Error("Targets: "+await page.$eval('.tgsrc',e=>e.textContent));
   await page.tap('.toast-undo').catch(()=>{});await pause(page,300);
@@ -3789,7 +3789,7 @@ await test("Maintenance learned: too little logged says how much more is needed,
   const L=await page.evaluate(async()=>(await import("/js/engine/energy.js")).learnedNow());
   eq([L.kind,L.why],["insufficient","food"],"a few days are not enough");
   eq(await page.evaluate(async()=>(await import("/js/engine/plancheck.js")).checkPlans().some(f=>f.id==="maint-learned")),false,"no card");
-  await coach(page,"food","targets");
+  await coach(page,"food","targets");await editGoal(page);
   if(!/after two weeks/.test(await page.$eval('.tgsrc',e=>e.textContent)))throw new Error("Targets does not say what it needs");
 },{db:Object.assign(seed(),{days:Object.fromEntries([1,2,3].map(d=>[iso(d),{meals:{Lunch:{done:true,items:[{n:"x",kcal:2000,p:150,c:200,f:67}]}}}]))})});
 /* ---- readiness that acts (roadmap B3) ------------------------------------------------ */
@@ -6312,7 +6312,7 @@ await test("Food on an iPhone's Home Screen: one screen with its safe areas, the
   await page.evaluate(async()=>{const st=await import("/js/state.js"),M=await import("/js/engine/meals.js");
     M.ownSlots().forEach(x=>{x.plan=[{n:"Eggs",kcal:300,p:24,c:2,f:20,grams:150,label:"3 eggs"}];});st.saveDB();window.scrollTo(0,0);});
   await page.tap(".fs-planb");await pause(page,600);
-  const g=await page.evaluate(()=>[document.querySelectorAll(".fs-pl .drow").length,Math.round(document.querySelector("#nav .dock-b").getBoundingClientRect().top-document.querySelector(".fs-pl .fs-new").getBoundingClientRect().bottom)]);
+  const g=await page.evaluate(()=>[document.querySelectorAll(".fs-pl .drow").length,Math.round(document.querySelector("#nav .dock-b").getBoundingClientRect().top-document.querySelector('.fs-pl [data-pgen="1"]').getBoundingClientRect().bottom)]);
   if(g[0]!==4||g[1]<8)throw new Error("the plan's button is behind the dock: "+g);
 });
 await test("Drawings (owner, 10 Nov: they flashed then started, or stopped half way and restarted): a page's drawing draws in once, carried on through renders, and by a swipe as by a tap",async(page,env)=>{
@@ -6673,7 +6673,7 @@ await test("Coach and Food: one calorie suggestion across both pages (the plan c
   await coach(page,"food","plan");await pause(page,400);
   const onFood=await page.$$eval('#app [data-usesug], #app .tgwarn [data-fitmacros], #app .tgsrc-b',l=>l.length);
   eq([onCoach,onFood],[1,0],"one on Coach, none on Food");
-  if(!/kcal/.test(await page.textContent('#app .fs-pl :is(.fs-kcal,.fs-start)')))throw new Error("the daily goal is gone");
+  if(!/kcal/.test(await page.textContent('#app .fs-pl :is(.fs-ring,.fs-start)')))throw new Error("the daily goal is gone");
   const h=await headOf(page);
   eq(h.gone.filter(x=>x.id==="tg-suggest"||x.id==="macro-gap").map(x=>x.why),["calories","calories"],"Food's two wait behind the one calorie voice");
 },{db:seedNov5(),init:clockAt(2026,11,5)});
@@ -8943,13 +8943,13 @@ await test("Guide: Training's plan page has its own, which says what the tabs, E
 await test("Meal plan (owner, 25 Dec): with nothing planned, how to start comes first; once planned, what it comes to against the goal, its meals and one button; the rest behind three dots",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js");(st.S.mealSlots||[]).forEach(x=>{x.plan=[];});st.saveDB();});
   await coach(page,"food","plan");
-  eq(await page.evaluate(()=>[!!document.querySelector('.fs-start [data-pgen]'),!!document.querySelector('.fs-start [data-pimport]'),!document.querySelector('.fs-pl .fs-kcal'),!document.querySelector('[data-logday]')]),[true,true,true,true],"empty: its two ways, and nothing to log");
+  eq(await page.evaluate(()=>[!!document.querySelector('.fs-start [data-pgen]'),!!document.querySelector('.fs-start [data-pimport]'),!document.querySelector('.fs-pl .fs-ring'),!document.querySelector('[data-logday]')]),[true,true,true,true],"empty: its two ways, and nothing to log");
   await page.tap('#app .fs-start [data-tgedit="1"]');await pause(page,300);eq(await ev(page,"[V.tgedit,!!document.querySelector('#g_kcal')]"),[true,true],"the goal can be changed before there is a plan");await page.tap('[data-tgedit="0"]');await pause(page,300);
   await page.evaluate(async()=>{const st=await import("/js/state.js"),M=await import("/js/engine/meals.js");const x=M.ownSlots()[0];
     x.plan=[{n:"Eggs",kcal:300,p:24,c:2,f:20,grams:150,label:"3 eggs"}];st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq(await page.evaluate(()=>[document.querySelector('.fs-pl .fs-kcal b').textContent,document.querySelectorAll('.fs-pl .fs-mac u').length,!document.querySelector('.fs-start'),!!document.querySelector('[data-logday]'),!!document.querySelector('.fs-new[data-pgen]'),!!document.querySelector('.fs-goal[data-tgedit]'),!!document.querySelector('.fs-pl [data-paddslot]')]),["300",3,true,false,true,true,true],"planned: its calories, the three macros, one more meal, a new plan, its goal; nothing is logged here");
+  eq(await page.evaluate(()=>[document.querySelector('.fs-pl .fs-ring b').textContent,document.querySelectorAll('.fs-pl .fs-ring-l li').length,!document.querySelector('.fs-start'),!!document.querySelector('[data-logday]'),!!document.querySelector('.fs-new[data-pgen]'),!!document.querySelector('.fs-ring[data-tgedit]'),!!document.querySelector('.fs-pl [data-paddslot]')]),["300",3,true,false,true,true,true],"planned: its calories, the three macros, one more meal, a new plan, its goal; nothing is logged here");
   await planMenu(page);
-  eq(await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0])),["shareplan","pimport","myfoods"],"what is seldom wanted");
+  eq(await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0])),["reorder","shareplan","pimport","myfoods"],"what is seldom wanted");
   await page.tap('#sheet .x[data-close]');await pause(page,600);
   eq(await page.evaluate(()=>[!!document.querySelector('#sheet .sheet'),!!document.querySelector('.sheetghost')]),[false,false],"the sheet slides away and is gone");
   /* Owner, 4 Nov: no tabs; My foods is the star beside the gear, a page one step in. */
@@ -8973,7 +8973,7 @@ await test("My foods and the meal plan together (owner, 4 Nov): a meal you built
   await page.evaluate(()=>{const b=document.querySelector('.fs-start [data-pgen]');b?b.click():document.querySelector('#app .fs-dots').click();});await pause(page,500);if(await page.$('#sheet [data-pgen]'))await page.tap('#sheet [data-pgen]');await pause(page,1500);
   const got=await ev(page,"(V.pparse||[]).filter(m=>m.saved==='Ful breakfast').map(m=>m.items.map(i=>i.fid).sort().join())");
   eq(got,[ids.slice().sort().join()],"the built meal is one of the day's meals, with its own foods");
-  eq(await page.$$eval('.pmeal-own',a=>a.some(e=>e.textContent==="Your meal: Ful breakfast")),true,"and it says so");
+  eq(await page.$$eval('.pmeal-own',a=>a.some(e=>e.getAttribute("aria-label")==="Your meal: Ful breakfast")),true,"and it says so");
   /* From the meal's own page, into the plan. */
   await page.evaluate(async()=>{const v=await import("/js/ui/view.js");v.V.pimport=false;v.V.pgen=null;v.V.pparse=null;v.V.smeal="smx";(await import("/js/ui/render.js")).render();});await pause(page,500);
   await page.tap('[data-putmeal="smx"]');await pause(page,500);
@@ -9101,12 +9101,12 @@ await test("Main tabs (owner, 4 Nov): a swipe on a tab's own page moves along th
   eq(await page.evaluate(()=>document.getElementById("app").hasAttribute("data-tswipe")),false,"the plan page is not a main tab's own page");
 });
 await test("The note under the goal (owner, 4 Nov): Got it puts it away, it stays away after a reload, and it comes back only when what it says changes",async page=>{
-  await coach(page,"food","plan");
+  await coach(page,"food","plan");await editGoal(page);
   if(!(await page.$('.tgsrc-w .tgsrc-ok')))throw new Error("no Got it on the note");
   await page.tap('.tgsrc-ok');await pause(page,300);
   eq(await page.evaluate(()=>!!document.querySelector('.tgsrc-w')),false,"gone at once");
   await page.reload();await pause(page,1500);
-  await coach(page,"food","plan");
+  await coach(page,"food","plan");await editGoal(page);
   eq(await page.evaluate(()=>!!document.querySelector('.tgsrc-w')),false,"still gone after a reload");
   /* What it says changes (here: the key it was put away under no longer matches). */
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.tgsrcSeen="same|formula|insufficient|offer";st.saveDB();(await import("/js/ui/render.js")).render();});await pause(page,300);
@@ -9267,7 +9267,7 @@ await test("Your meal plan: cards with what the day comes to; a food is one tap 
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.diet="veg";st.saveDB();});
   await coach(page,"food","plan");
   await page.tap('[data-pgen]');for(let i=0;i<30&&!(await page.$('.pmeal'));i++)await pause(page,200);
-  eq(await page.evaluate(()=>[!!document.querySelector('.prsum [data-pgenmore]'),document.querySelectorAll('.prsum .plsum-r').length,!!document.querySelector('.prcta [data-puse]'),document.querySelectorAll('#app p.dsub').length]),[true,2,true,1],"one summary with Another version, Use this plan in reach, one line of words");
+  eq(await page.evaluate(()=>[!!document.querySelector('.fs-top [data-pgenmore]'),document.querySelectorAll('.prsum .fs-ring-l li').length,!!document.querySelector('.prcta [data-puse]'),document.querySelectorAll('#app p:not(.fs-mac p)').length,document.querySelectorAll('.pmfs .pmrow').length>=6]),[true,3,true,0,true],"the day's numbers, each food its photograph, Another version, Use this plan, and not a sentence");
   const it=await ev(page,"V.pparse[0].items[0]");
   await page.tap('.pmrow[data-pfood="0|0"]');await pause(page,600);
   const alts=await page.$$eval('#sheet .pf-alt',a=>a.map(b=>b.getAttribute("data-pswapto")));
@@ -9518,6 +9518,56 @@ await test("The meal plan is for every day (4.86): its meal and its food are the
     await planMenu(page,"[data-prename]");await page.fill("#askv","Early");await page.tap("[data-askok]");await pause(page,500);eq(await page.$eval("#app .dhead-t",e=>e.textContent),"Early","renamed");
     await planMenu(page,"[data-rmslot]");await pause(page,900);eq(await ev(page,"[S.mealSlots.some(x=>x.id==='Breakfast'),V.pslot,V.fplan]"),[false,null,"plan"],"removed, back on the plan");await undo();eq(await ev(page,"S.mealSlots[0].id"),"Breakfast","Undo");}
 });
+/* 4.87 (owner, 28 Dec): "it will be better to have different options for different days, that will show flexibility … specially if
+   the user selected his preference"; "it can also be a question in the assessment". */
+await test("Different meals on different days (4.87): made and looked over day by day, one day made again, a choice of the same breakfast or the same day; Food shows each date its own; a change is that weekday's, with Undo; one meal or one day for all; asked in the assessment, in Settings and of the coach; Arabic, 320 too",async page=>{
+  const LIKES=["shakshuka","salmon_ck","mango","koshari","ful","kofta","shrimp_ck","oats"];
+  for(const [lang,w] of [["en",390],["ar",320]]){
+    await page.setViewportSize({width:w,height:w===320?640:844});await eater(page,{lang,likes:LIKES,g:{kcal:2000,p:135,c:220,f:62}});await pause(page,700);
+    await page.tap("#app .fs-planb");await pause(page,700);await page.tap('#app [data-pgen="vary"]');await pause(page,1200);
+    const day=()=>page.$$eval("#app .pmrow b",a=>a.map(e=>e.textContent).join()),wide=()=>page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
+    eq([(await page.$$("#app [data-pwd]")).length,(await page.$$('#app [data-phow="vary"].on')).length,await wide()],[7,1,false],"the review: seven days");
+    const d0=await day(),seen=new Set();for(let i=0;i<7;i++){await page.evaluate(i=>document.querySelectorAll("#app [data-pwd]")[i].click(),i);await pause(page,80);seen.add(await day());}eq(seen.size,7,"each its own");
+    const others=()=>page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return JSON.stringify(Object.keys(V.pweek).filter(k=>+k!==V.pwd).map(k=>V.pweek[k]));}),o0=await others(),x0=await day();
+    await page.evaluate(()=>document.querySelector("#app [data-pgenmore]").click());await pause(page,300);eq([await day()!==x0,await others()===o0],[true,true],"another version of the day on show, the rest kept");
+    await page.evaluate(()=>document.querySelector('#app [data-phow="same"]').click());await pause(page,300);eq((await page.$$("#app [data-pwd]")).length,0,"the same every day: one day to look over");
+    await page.evaluate(()=>document.querySelector('#app [data-phow="mix"]').click());await pause(page,300);
+    const bf=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;const l=Object.values(V.pweek).map(p=>p[0].items.map(i=>i.fid).join());return Math.max(...l.map(x=>l.filter(y=>y===x).length));});eq(bf>=6,true,"the same breakfast: "+bf);
+    await page.evaluate(()=>document.querySelector('#app [data-phow="vary"]').click());await pause(page,300);await page.evaluate(()=>document.querySelector("#app [data-puse]").click());await pause(page,900);
+    const st=()=>page.evaluate(async()=>{const S=(await import("/js/state.js")).S,M=await import("/js/engine/meals.js"),D=await import("/js/engine/schedule.js"),t=(await import("/js/util.js")).today();const o={};for(let i=0;i<7;i++)o[i]=M.slotsOn(D.addDays(t,i)).map(s=>s.plan.map(x=>x.fid+x.grams).join("+")).join("|");return {o,how:S.prefs.mweek,week:M.isWeek()};});
+    const s0=await st();eq([s0.how,s0.week,new Set(Object.values(s0.o)).size],["vary",true,7],"in use: each date its own");
+    const got=await page.evaluate(async l=>{const S=(await import("/js/state.js")).S,h=new Set(S.mealSlots.flatMap(s=>Object.values(s.week).flat().map(i=>i.fid)));return l.filter(x=>h.has(x)).length;},LIKES);eq(got>=6,true,"what they like is in it: "+got+" of 8");
+    /* The plan: today's day first, another a tap away; nothing moves but the meals. */
+    eq([(await page.$$("#app [data-pday]")).length,(await page.$$('#app [data-pday][aria-pressed="true"].now')).length,await wide()],[7,1,false],"the plan opens on today");
+    /* Its parts on cards of one kind, the numbers apart and inside theirs, the goal a tap on the ring. */
+    eq(await page.evaluate(()=>{const cs=[...document.querySelectorAll("#app :is(.fs-sum,.fs-card)")].map(e=>getComputedStyle(e)),box=document.querySelector("#app .fs-sum").getBoundingClientRect();
+      const li=[...document.querySelectorAll("#app .fs-ring-l li")],over=li.some(l=>{const k=[...l.children].map(c=>c.getBoundingClientRect()).sort((a,b)=>a.left-b.left);return k.some((r,i)=>i&&r.left<k[i-1].right-1)||k[0].left<box.left+8||k[k.length-1].right>box.right-8||[...l.children].some(c=>c.scrollWidth>c.clientWidth+1&&c.clientWidth);});
+      return [cs.length,new Set(cs.map(c=>c.borderTopWidth+c.borderTopColor+c.borderRadius)).size,li.length,over,!!document.querySelector("#app button.fs-ring[data-tgedit]")];}),[2,1,3,false,true],"cards, and numbers with room");
+    const now=await page.evaluate(()=>+document.querySelector("#app .fs-days .now").dataset.pday),nx=now%7+1;
+    await page.tap('#app [data-pday="'+nx+'"]');await pause(page,300);await page.tap('#app [data-pslot="Lunch"]');await pause(page,900);
+    const dn=await page.evaluate(async n=>(await import("/js/engine/schedule.js")).wdName(n,true),nx);eq((await page.$eval("#app .fs-top-t small",e=>e.textContent)).includes(dn),true,"says which day");
+    await page.tap('#app [data-pitem="Lunch|0"]');await pause(page,900);await page.tap("#app [data-pinst]");await pause(page,900);
+    const s1=await st(),df=Object.keys(s1.o).filter(i=>s1.o[i]!==s0.o[i]);eq(df,["1"],"changed for that weekday only");
+    await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq((await st()).o,s0.o,"Undo");
+    await planMenu(page,'[data-psame="Lunch"]');const l1=await page.evaluate(async()=>{const M=await import("/js/engine/meals.js");return [new Set([1,2,3,4,5,6,7].map(d=>JSON.stringify(M.planOf("Lunch",d)))).size,new Set([1,2,3,4,5,6,7].map(d=>JSON.stringify(M.planOf("Dinner",d)))).size];});eq([l1[0],l1[1]>4],[1,true],"one meal for every day, the others as they were");
+    await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq((await st()).o,s0.o,"Undo");
+    await page.evaluate(()=>document.querySelector("#app [data-back]").click());await pause(page,900);await planMenu(page,'[data-psame="all"]');const s2=await st();eq([s2.week,new Set(Object.values(s2.o)).size,(await page.$$("#app [data-pday]")).length],[false,1,0],"one day for all");
+    await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq((await st()).o,s0.o,"Undo");
+    /* Food, tomorrow: its own meals, and "do this every" that day. */
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,D=await import("/js/engine/schedule.js"),t=(await import("/js/util.js")).today(),st=await import("/js/state.js"),M=await import("/js/engine/meals.js");V.fplan=null;V.fdate=D.addDays(t,1);V.meal="Dinner";M.ownPlanFor("Dinner",V.fdate,st.dayRec(V.fdate)).items.pop();(await import("/js/ui/render.js")).render();});await pause(page,500);
+    await page.tap("#app [data-pkeep]");await pause(page,400);const s3=await st();eq(Object.keys(s3.o).filter(i=>s3.o[i]!==s0.o[i]),["1"],"kept for that weekday");
+    /* From a date's meal, "change it for every" that day opens that weekday, wherever the plan was last. */
+    eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,F=await import("/js/ui/views/food.js"),R=await import("/js/ui/render.js"),D=await import("/js/engine/schedule.js"),t=(await import("/js/util.js")).today();
+      const o=[];for(const n of [2,4]){Object.assign(V,{fplan:null,pslot:null,pday:D.isoWeekday(D.addDays(t,n+1)),fdate:D.addDays(t,n),meal:"Lunch"});R.render();const b=document.createElement("button");b.dataset.pslot="Lunch";document.querySelector("#app").append(b);b.click();await new Promise(r=>setTimeout(r,300));o.push(V.pday===D.isoWeekday(V.fdate));V.pslot=null;}return o;}),[true,true],"that date's weekday");
+    /* The assessment and Settings. */
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.fdate=null;V.meal=null;V.asd=A.draftFrom();V.asd.step=A.STEPS.indexOf("mweek");V.assess=true;(await import("/js/ui/render.js")).render();});await pause(page,500);
+    eq([(await page.$$('#app [data-as^="mweek|"]')).length,await page.$eval('#app [data-as="mweek|vary"]',e=>e.getAttribute("aria-checked")),await wide()],[3,"true",false],"asked in the assessment");
+    await page.tap('#app [data-as="mweek|mix"]');await pause(page,300);eq(await ev(page,"V.asd.mweek"),"mix","answered");
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.assess=false;(await import("/js/ui/actions.js")).openSheet("set_food");});await pause(page,500);await page.evaluate(()=>document.querySelector('#sheet [data-nset="mweek|same"]').click());await pause(page,200);eq(await ev(page,"S.prefs.mweek"),"same","and in Settings");
+    await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.sheet=null;(await import("/js/ui/render.js")).render();});}
+  const a=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,C=await import("/js/ui/views/chat.js"),L=await import("/js/ui/chatload.js");await C.mindReady();const o=[];for(const q of ["I want different meals every day","I'm bored of eating the same food every day","I want the same meals every day","عايز وجبات مختلفه كل يوم"]){await L.langReady(q);S.chat=[];const m=C.ask(q);o.push(JSON.stringify(m).match(/data-pgen":"(\w+)/)?.[1]||m.id);}return o;});
+  eq(a,["vary","vary","same","vary"],"the coach");
+});
 await test("Add food has one list of what was eaten (4.71, owner 27 Dec): the most often first, then the last ones, none twice; no Recent beside it",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.onboarded=true;await new Promise(r=>N.loadFoods(r));
     S.freq={egg:9,ful:7,oats:3};const i=f=>({fid:f,n:f,label:"100 g",kcal:100,p:1,c:1,f:1});st.dayRec(U.today()).meals={Breakfast:{items:[i("mango"),i("egg"),i("tuna_water")]}};
@@ -9571,7 +9621,7 @@ await test("Food polished (4.66, owner 27 Dec): a meal is its own food on a plat
   const m=await page.$$eval(".fs-meals .fmt-c",a=>a.map(e=>{const i=e.querySelector(".fs-mph img");return [i?i.getAttribute("src").split("/").pop():e.querySelector(".fpl-rim")?"macros":"plus",i?+getComputedStyle(i).opacity<1:null];}));
   eq(m,[["egg-s.webp",false],["egg-s.webp",true],["plus",null],["macros",null]],"the most of each meal, eaten in full and planned faint");
   const go=async o=>{await page.evaluate(async o=>{const V=(await import("/js/ui/view.js")).V;Object.assign(V,{fplan:null,smeal:null,pslot:null},o);(await import("/js/ui/render.js")).render();},o);await pause(page,400);
-    return page.evaluate(()=>[document.querySelector("#app .fs-top .dhead-t").textContent,(document.querySelector("#app :is(.fs-kcal,.fs-mac.four .k) b")||{}).textContent||"",document.querySelectorAll("#app .fs-go").length,document.documentElement.scrollWidth<=innerWidth]);};
+    return page.evaluate(()=>[document.querySelector("#app .fs-top .dhead-t").textContent,(document.querySelector("#app :is(.fs-kcal,.fs-ring,.fs-mac.four .k) b")||{}).textContent||"",document.querySelectorAll("#app .fs-go").length,document.documentElement.scrollWidth<=innerWidth]);};
   eq(await go({fplan:"foods"}),["My foods","",1,true],"My foods");
   eq(await go({smeal:"sm1"}),["Work lunch","150",1,true],"a saved meal");
   eq(await go({pslot:"Breakfast"}),["Breakfast","398",1,true],"a planned meal");
@@ -10398,8 +10448,8 @@ await test("Simple mode, Coach and Progress back one at a time (road map, 25 Nov
 await test("Simple mode, plainer pages (road map, 25 Nov): nothing offered on the app's own initiative — no fixed-weekdays offer on the training plan, no coach's target offer, no promise of a check on Food's plan; outside Simple mode they are there",async page=>{
   const look=()=>page.evaluate(async()=>{const v=(await import("/js/ui/view.js")).V,R=(await import("/js/ui/render.js")).render,w=ms=>new Promise(r=>setTimeout(r,ms));
     v.fplan=null;v.tab="train";v.train="plan";R();await w(600);const wk=document.querySelectorAll("#app .wkoffer").length;
-    v.tab="food";v.train="hub";v.fplan="plan";R();await w(800);
-    return [wk,document.querySelectorAll("#app .tgoffer,#app .tgwarn,#app .tgsrc-b,#app .tgsame").length,(document.querySelector("#app .tgsrc")||{}).textContent||""];});
+    v.tab="food";v.train="hub";v.fplan="plan";v.tgedit=false;R();await w(800);const of=document.querySelectorAll("#app .tgoffer,#app .tgwarn").length;v.tgedit=true;R();await w(300);
+    return [wk,of+document.querySelectorAll("#app .tgsrc-b,#app .tgsame").length,(document.querySelector("#app .tgsrc")||{}).textContent||""];});
   const out=await look();
   /* 3.46: the source is said in four words in both modes; the promise of a check went with the other long lines. */
   eq([out[0],out[1]>0,out[2]],[1,true,"Estimated from your profile. Checked against your log after two weeks."],"outside Simple mode: the offers, and the estimate said as one, with when it is checked");

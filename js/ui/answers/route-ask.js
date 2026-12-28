@@ -30,7 +30,7 @@ import {words} from "../coachwords.js";
 import {ASK, offAct, offSide} from "../ask.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
 import {kcalFloor, leastKcal, who} from "../../engine/formulas.js";
-import {birthStage} from "../../engine/conditions.js";
+import {birthStage, leaveOut} from "../../engine/conditions.js";
 import {whyNoCut} from "../../data/goals.js";
 import {INGREDIENT, holdLine, losesWorry, aKnow, aLive, aLog, aSelf, aThread, aUnknown, anchorOf, answerOf, talkOf, selfOf, threadOf} from "./answers.js";
 import {read as readLog} from "../../engine/logq.js";
@@ -123,7 +123,7 @@ function recapMsg(text,rc,L){
       {m:mm,d:pd&&pd.day?planName(pd.day.name):""}));}
   if(num(G.p)){var pl=Math.round(num(G.p)-tot.p);
     if(pl>=15){var pf=["tuna_water","greek_yog_0","gebna_areesh","chicken_breast_ck","egg_boiled"].map(function(id){return (FOODDB||[]).filter(function(y){return y.id===id;})[0];}).filter(Boolean)
-        .filter(function(y){return allowed(y,{diet:S.prefs.diet,avoid:S.prefs.avoid||[],powder:true});})[0];
+        .filter(function(y){return allowed(y,{diet:S.prefs.diet,avoid:leaveOut(S.prefs,S.profile),powder:true});})[0];
       if(pf){var pg=gramsFor(pf,1,null),pn=nutritionFor(pf,pg.g);
         notes.push(fill(t("Protein: about {p} g still to go today. {f}, {a}, adds {x} g."),{p:pl,f:shownFood(pf),a:shownLabel(pg.label),x:Math.round(pn.p)}));}
       else notes.push(fill(t("Protein: about {p} g still to go today."),{p:pl}));}
