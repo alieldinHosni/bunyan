@@ -41,6 +41,11 @@ function run(t){
   t.eq(odd.slice(0,6),[],n+" choices: each allowed, once, and a serving someone would eat ("+odd.length+" wrong)");
   t.ok(FOODDB.every(function(f){var m=f.kcal>0&&matching(f,egg);return !m||m.kcal<=egg.kcal*1.25&&m.grams>0;}),"any food searched for in its place comes in an amount that matches, or less");
 
+  /* A plan held to little protein (4.84, kidney disease): it came to twice what was asked. */
+  var hi=[];[[1800,55,250,64],[1800,66,240,64],[2200,60,320,75],[1600,50,220,58]].forEach(function(x){[3,4,5].forEach(function(mm){
+    var pl=buildMealPlan({kcal:x[0],p:x[1],c:x[2],f:x[3]},{meals:mm,style:"egy"}),sum=function(k){return pl.reduce(function(a,m){return a+m.items.reduce(function(b,i){return b+i[k];},0);},0);};
+    if(sum("p")>x[1]*1.4||Math.abs(sum("kcal")-x[0])>x[0]*.1)hi.push(x[1]+" g in "+mm+" meals: "+Math.round(sum("p"))+" g, "+Math.round(sum("kcal"))+" of "+x[0]);});});
+  t.eq(hi,[],"a small protein target is kept to, and the energy still met");
   var keep=S,db=normalize(JSON.parse(JSON.stringify(DEF)));setS(db);
   S.mealSlots=[{id:"Breakfast",plan:[itemOf({f:by.omelette,g:150}),itemOf({f:by.tomato,g:100})]}];
   var d="2026-12-20",c=ownPlanFor("Breakfast",d,dayRec(d));

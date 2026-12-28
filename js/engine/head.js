@@ -115,6 +115,8 @@ var PLAN={
   "protein":{domain:"nutrition",pri:66,effect:{protein:1}},
   /* Food they leave out, an allergy it may be, on the plan: above every figure (3.88). */
   "meals-not":{domain:"nutrition",pri:88,effect:function(){return {};}},
+  /* Kidney disease, and a plan with far more protein than the target (4.84). */
+  "meals-protein":{domain:"nutrition",pri:89,effect:{}},
   "meals-off":{domain:"nutrition",pri:60,effect:function(){
     var pt=planTotals(),g=S.goals||{},cur=num(g.kcal),off=pt.kcal-cur;
     return {kcal:Math.abs(off)>cur*0.1?-off:0,protein:num(g.p)&&pt.p-num(g.p)<-num(g.p)*0.15?1:0};}},

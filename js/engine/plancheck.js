@@ -180,7 +180,13 @@ function checkPlansAll(){
   /* ---- the meal plan against the targets ---- */
   if(hasPlan()&&cur){
     var pt=planTotals(),off=pt.kcal-cur,poff=num(g.p)?pt.p-num(g.p):0;
-    if(Math.abs(off)>cur*0.1||(num(g.p)&&poff<-num(g.p)*0.15))
+    /* Kidney disease: protein far over the target is the thing to say, first (4.84: plans built before it
+       came to about twice what was asked). */
+    if(kidneys(who())&&num(g.p)&&poff>Math.max(15,num(g.p)*0.5))
+      out.push({id:"meals-protein",area:"food",sev:3,title:t("Your meal plan has too much protein for you"),
+        why:fill(t("The plan comes to about {p} g of protein a day and your target is {g} g. With kidney disease that matters. Rebuild it now, and check the amount with your doctor or dietitian."),{p:Math.round(pt.p),g:g.p}),
+        fix:{label:t("Rebuild my meals"),act:"meals"},sig:[Math.round(pt.p),g.p]});
+    else if(Math.abs(off)>cur*0.1||(num(g.p)&&poff<-num(g.p)*0.15))
       out.push({id:"meals-off",area:"food",sev:2,title:t("Your meal plan and your targets disagree"),
         why:fill(t("The plan adds up to {k} kcal and {p} g of protein a day; your targets are {ck} kcal and {cp} g. Eat the plan and you {dir}."),
           {k:k50(pt.kcal),p:Math.round(pt.p),ck:k50(cur),cp:g.p,dir:t(off>cur*0.1?"eat more than your target":off<-cur*0.1?"eat less than your target":"come up short on protein")}),
