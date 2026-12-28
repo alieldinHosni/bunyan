@@ -30,7 +30,7 @@ import {backArrow} from "../nav.js";
 import {importName} from "../../engine/meals.js";
 import {ceilingFor, recoverOf, statusOf} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
-import {alsoKnown, exAlias, EXDB, exThumb, LIB, muscleOf, thumb} from "../../data/exercises.js";
+import {alsoKnown, alsoNames, exAlias, EXDB, exThumb, LIB, muscleOf, thumb} from "../../data/exercises.js";
 import {cardioOn, kindsOf, kitFrom} from "../../data/gearart.js";
 import {kitPicker} from "../exfilters.js";
 import {isActivity} from "../../data/activities.js";
@@ -174,7 +174,7 @@ function skipOf(a){return (a.nolift||[]).slice();}
 var NL_MAX=20,NL_ALL=100,NLK={ar:null,db:null,l:[]};
 function liftFind(qs){
   var qn=lqNorm(qs);if(!qn||!EXDB)return [];
-  if(NLK.db!==EXDB||NLK.ar!==S.prefs.lang||NLK.mine!==(S.myEx||[]).length)NLK={db:EXDB,ar:S.prefs.lang,mine:(S.myEx||[]).length,
+  if(NLK.db!==EXDB||NLK.al!==alsoNames()||NLK.ar!==S.prefs.lang||NLK.mine!==(S.myEx||[]).length)NLK={db:EXDB,al:alsoNames(),ar:S.prefs.lang,mine:(S.myEx||[]).length,
     l:LIB.filter(function(x){return !isActivity(x[0]);}).map(function(x){return {n:x[0],k:lqNorm([x[0],exName(x[0]),exAlias(x[0]),alsoKnown(x[0])].join(" "))};})};
   /* "push-up", "push up" and "pushups" are one word to a person: read with the gaps closed
      too, or "leave out all" left the plain Pushups in (3.88). */

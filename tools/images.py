@@ -70,7 +70,8 @@ def fit_width(im, w):
 
 def exercise_ids():
     lib = json.load(open(os.path.join(ROOT, "exercises.json"), encoding="utf8"))
-    ids = {v["i"] for v in lib.values() if v.get("i")}
+    # an id left out is the name's own (js/data/exercises.js fillLib)
+    ids = {v.get("i") or re.sub(r"[^\w-]", "", n.replace(" ", "_"), flags=re.A) for n, v in lib.items()}
     extra = open(os.path.join(ROOT, "js/data/extra.js"), encoding="utf8").read()
     m = re.search(r"var PH=\{(.*?)\};", extra, re.S)
     if m:

@@ -1,6 +1,6 @@
 /* The famous names (js/data/exercises.js ALSO) and the exercises waiting for their photos
    (tools/exercises-waiting.json), 28 Dec: as good as those already in, before they are. */
-import {EXDB, LIB, alsoNames, setAlso, isUnilateral, kindOf} from "../../data/exercises.js";
+import {EXDB, LIB, alsoNames, exShort, fillLib, setAlso, shownAs, isUnilateral, kindOf} from "../../data/exercises.js";
 import {ALSO} from "../../data/exalso.js";
 import {ITEMS} from "../../data/gearart.js";
 import {movementOf} from "../../data/movement.js";
@@ -13,8 +13,13 @@ function run(t){
   [["diamond pushups","Push-Ups - Close Triceps Position"],["Donkey Kicks","Glute Kickback"],["yates row","Reverse Grip Bent-Over Rows"],["skull crushers","EZ-Bar Skullcrusher"],["squat","Barbell Squat"],
     ["pull ups","Pullups"],["toes to bar","Hanging Pike"],["ab wheel","Ab Roller"],["منشار","One-Arm Dumbbell Row"],["شاكوش","Hammer Curls"],["قطنية","Hyperextensions (Back Extensions)"]].forEach(function(x){t.eq(first(x[0]),x[1],"searched by its famous name: "+x[0]);});
   t.eq([found("rdl","Front Cone Hops (or hurdle hops)"),found("push-ups","Pushups"),found("الصدر","تجميع صدر")],[false,true,true],"rdl is not in hurdle; one word however written; with ال or without");
-  t.eq(["curtsy lunge","v-ups","sumo squat"].map(function(q){return matchExercise(q).name;}),["Crossover Reverse Lunge","Jackknife Sit-Up","Plie Dumbbell Squat"],"the chat and a pasted program know them too");
+  t.eq(["seal row","v-ups","sumo squat"].map(function(q){return matchExercise(q).name;}),["Lying Cambered Barbell Row","Jackknife Sit-Up","Plie Dumbbell Squat"],"the chat and a pasted program know them too");
 
+  /* On a card (5.03): no two the same, and what an entry leaves out is put back. */
+  var card={};Object.keys(EXDB).forEach(function(n){var k=(shownAs(n)||exShort(n)).toLowerCase().replace(/s$/,"");(card[k]=card[k]||[]).push(n);});
+  t.eq(Object.keys(card).filter(function(k){return card[k].length>1;}),[],"no two cards say the same name");
+  t.eq(fillLib({"Knee/Hip Raise (Bent)":{m:"Core",e:"Machine"}})["Knee/Hip Raise (Bent)"],{m:"Core",e:"Machine",i:"KneeHip_Raise_Bent",x:[],c:0,d:"Beginner"},"what is left out of exercises.json");
+  t.eq([matchExercise("side plank").name,matchExercise("plate-loaded row").name,matchExercise("captain's chair knee raise").name],["Side Bridge","Leverage Iso Row","Knee/Hip Raise On Parallel Bars"],"a shown name is understood");
   var W=globalThis.EXERCISES_WAITING||{},N=Object.keys(W),kit=ITEMS.map(function(x){return x[0];}),bad=[],ar={},ids={};
   var MUS="Chest Back Shoulders Biceps Triceps Forearms Quads Hamstrings Glutes Adductors Calves Core Neck".split(" ");
   Object.keys(EXDB).forEach(function(n){ids[EXDB[n].i.toLowerCase()]=1;});
@@ -26,7 +31,7 @@ function run(t){
     if(v.e==="Bodyweight"&&v.k!=="-"&&!v.bar)no("needs "+v.k+" and does not say so");
     if(v.h.length!==3||v.H.length!==3||v.H.some(function(s){return /[A-Za-z]{2}/.test(s)||!/[.؟]$/.test(s);}))no("steps");
     if(!v.ar||/[A-Za-z]/.test(v.ar)||ar[v.ar])no("Arabic name");ar[v.ar]=1;
-    if(!movementOf(n,v.m,v.p))no("no movement");});
+    if(!movementOf(n,v.m,v.p))no("no movement");if(card[n.toLowerCase().replace(/s$/,"")])no("a card says that already");});
   t.eq(bad,[],N.length+" waiting: names, muscles, kit, steps and Arabic");
   /* Let in for a moment, as their photo will: who is kept from what does not hang on a word in the name. */
   var had=N.filter(function(n){if(EXDB[n])return false;EXDB[n]=W[n];return true;}),is=function(lim,l){return l.filter(function(n){return W[n]&&!avoids(n,[lim]);});};

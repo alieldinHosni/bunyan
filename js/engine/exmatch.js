@@ -1,7 +1,7 @@
 /* Bunyan — an exercise named as people write it, found in the library.
    Its own file (4.87) because the log and the chat need it from the start, and the rest of
    reading a program (splitparse.js) only when one is copied in. */
-import {alsoNames, EXDB, LIB} from "../data/exercises.js";
+import {alsoNames, EXDB, LIB, shownAs} from "../data/exercises.js";
 import {norm} from "./text.js";
 
 /* ---- names ----------------------------------------------------------------------
@@ -104,6 +104,7 @@ function libKeys(){
   (LIB||[]).forEach(function(l){var k=key(l[0]);LIBKEYS.push({n:l[0],k:k.split(" ")});if(!BYKEY[k])BYKEY[k]=l[0];});
   Object.keys(KNOWN).forEach(function(k){KN[key(k)]=KNOWN[k];});
   /* The famous names the search knows, whole: the library's own names and the list above come first. */
+  (LIB||[]).forEach(function(l){var s=shownAs(l[0]),k=s&&key(s);if(k&&!KN[k]&&!BYKEY[k])KN[k]=l[0];});
   var also=SEEN=alsoNames();
   Object.keys(also).forEach(function(n){also[n].split(";").forEach(function(a){var k=key(a);if(k.indexOf(" ")>0&&!KN[k]&&!BYKEY[k])KN[k]=n;});});
   return LIBKEYS;}
@@ -172,7 +173,7 @@ function found(q,hay){
 function nameFit(q,n,shown){
   var k=said(q);if(!k)return 0;
   libKeys();if(KNOWN[k]===n||KN[key(q)]===n)return 4;
-  var names=[n,shown].concat((alsoNames()[n]||"").split(";")).map(said).filter(Boolean);
+  var names=[n,shown,shownAs(n)].concat((alsoNames()[n]||"").split(";")).map(said).filter(Boolean);
   return names.indexOf(k)>=0?3:names.some(function(x){return x.indexOf(k)===0;})?2:names.some(function(x){return (" "+x+" ").indexOf(" "+k+" ")>=0;})?1:0;}
 
 export {found, matchExercise, nameFit, saysMore};

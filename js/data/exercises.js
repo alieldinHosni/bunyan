@@ -199,6 +199,12 @@ var EXDB=null, EXDB_READY=false, EXDB_PENDING=null;
    remove a picture here. All 1,756 photos the app uses were checked to exist at it. */
 var IMG_BASE="https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2d2e89db658431f2a1ae52b5ebf1/exercises/";
 var EXINS=null;
+/* exercises.json leaves out what follows from the name or is usual, so the first download stays small: the id, no helping
+   muscles, not a compound, Beginner. n: the name shown, where the library's own is one nobody says ("Side Bridge"). */
+function fillLib(j){
+  Object.keys(j).forEach(function(k){var v=j[k];if(!v||typeof v!=="object")return;
+    if(!v.i)v.i=k.replace(/ /g,"_").replace(/[^\w-]/g,"");if(!v.x)v.x=[];if(!v.c)v.c=0;if(!v.d)v.d="Beginner";});
+  return j;}
 function exerciseLibraryReady(){return EXDB_READY;}
 function loadExDB(cb){
   if(EXDB_READY){cb&&cb();return;}
@@ -212,7 +218,7 @@ function loadExDB(cb){
         if(!j||Array.isArray(j)||typeof j!=="object"||!Object.keys(j).length||
           Object.keys(j).some(function(n){var v=j[n];return !v||typeof v.m!=="string"||typeof v.e!=="string";}))
           throw Error("Invalid exercise library");
-        EXDB=j;Object.keys(EXTRA).forEach(function(n){if(!EXDB[n])EXDB[n]=EXTRA[n];});
+        EXDB=fillLib(j);Object.keys(EXTRA).forEach(function(n){if(!EXDB[n])EXDB[n]=EXTRA[n];});
         buildLIB();EXDB_READY=true;loadAlso();
       }).catch(function(){EXDB=Object.assign({},EXTRA);buildLIB();})
       .finally(function(){EXDB_PENDING=null;});
@@ -446,7 +452,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {alsoNames, setAlso, exSetup, stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {alsoNames, fillLib, shownAs, setAlso, exSetup, stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.
@@ -474,8 +480,9 @@ function nameParts(full){
 var ALSO={};
 function setAlso(a){ALSO=a;}
 function loadAlso(){if(typeof window!=="undefined")setTimeout(function(){import("./exalso.js").then(function(m){setAlso(m.ALSO);}).catch(function(){});},1500);}
-function alsoKnown(n){return (ALSO[n]||"").replace(/;/g,", ");}
+function shownAs(n){return EXDB&&EXDB[n]&&EXDB[n].n||"";}
+function alsoKnown(n){return (shownAs(n)+";"+(ALSO[n]||"")).replace(/;/g,", ");}
 function alsoNames(){return ALSO;}
 function exShort(n){return nameParts(n).name;}
-function exVariant(n){return nameParts(n).variant;}
+function exVariant(n){return shownAs(n)?"":nameParts(n).variant;}
 function exAlias(n){return nameParts(n).alias;}

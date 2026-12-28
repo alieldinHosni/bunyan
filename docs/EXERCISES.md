@@ -8,6 +8,7 @@ js/data/exalso.js. The search, the chat and a pasted program read it. A famous n
 ## New exercises
 Written in tools/exercises-waiting.json; each goes in with its photo (tools/exercise-photos.py). Beside the usual fields a record can say `no` / `ok` (limits that keep it away, or that a word in its
 name would wrongly set: js/engine/plan.js AVOID), `l` ("timed" or "strength"), `u` (one side at a time), `one` (one dumbbell in both hands), `bar` (needs a bar, a rack or a plate a home may not have).
+exercises.json leaves out `i` when it is the name's own, `x` when empty, `c` when 0 and `d` when Beginner (`fillLib` puts them back). `n` is the name shown in English, where the library's own is one nobody says.
 
 ## Drawn frames
 An exercise the library has no photographs of, drawn instead as the instructional

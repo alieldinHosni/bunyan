@@ -1880,3 +1880,11 @@ The app shows each one only when its photo is approved.
   1. Lie on your back with a light dumbbell pressed over one shoulder.
   2. Rise to the elbow, the hand, the knee, then stand, eyes on the weight.
   3. Go back down the same steps slowly. Then change sides.
+
+### 1170. Curtsy Lunge
+- File: `Curtsy_Lunge.webp`
+- Equipment: Bodyweight
+- Clothes: **tank top, dark grey, loose**
+  1. Stand tall with the feet hip-width apart.
+  2. Step one foot behind and across the other and lower, hips facing forward.
+  3. Drive through the front heel to return. Alternate legs.

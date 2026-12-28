@@ -21,7 +21,7 @@
 import fs from "node:fs";
 const root=new URL("../",import.meta.url),im=p=>import(new URL(p,root));
 const {EXTRA}=await im("js/data/extra.js"),X=await im("js/data/exercises.js");
-const lib=JSON.parse(fs.readFileSync(new URL("exercises.json",root),"utf8"));for(const n in EXTRA)if(!lib[n])lib[n]=EXTRA[n];
+const lib=X.fillLib(JSON.parse(fs.readFileSync(new URL("exercises.json",root),"utf8")));for(const n in EXTRA)if(!lib[n])lib[n]=EXTRA[n];
 globalThis.fetch=async u=>({ok:true,json:async()=>/foods/.test(String(u))?JSON.parse(fs.readFileSync(new URL("foods.json",root))):lib});
 await new Promise(r=>X.loadExDB(r));
 

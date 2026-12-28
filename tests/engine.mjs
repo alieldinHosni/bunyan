@@ -11,10 +11,10 @@
 import fs from "node:fs";
 import {makeT} from "../js/coach/test/assert.js";
 import {EXTRA} from "../js/data/extra.js";
-import {EXDB, LIB, exerciseLibraryReady, exIdOf, nameOfExId, loadExDB, useUserData} from "../js/data/exercises.js";
+import {EXDB, LIB, exerciseLibraryReady, fillLib, exIdOf, nameOfExId, loadExDB, useUserData} from "../js/data/exercises.js";
 import {fixBodyweightLogs, adoptLibrary} from "../js/engine/logfix.js";
 
-const lib=JSON.parse(fs.readFileSync(new URL("../exercises.json",import.meta.url),"utf8"));
+const lib=fillLib(JSON.parse(fs.readFileSync(new URL("../exercises.json",import.meta.url),"utf8")));
 for(const n of Object.keys(EXTRA))if(!lib[n])lib[n]=EXTRA[n];
 /* The engine reads what an exercise is (its equipment, whether it is bodyweight) from
    the library, which the app fetches at boot: here it is handed the same file. */

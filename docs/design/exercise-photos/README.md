@@ -63,7 +63,7 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 - The right exercise: the grip, the bench angle and the equipment named, not a similar one.
 - Start on the left, finish on the right, the same camera in both.
 
-## The list: 1,169, in order of priority (13 first)
+## The list: 1,170, in order of priority (13 first)
 
 | File | What | Numbers |
 |---|---|---|
@@ -79,4 +79,4 @@ them and puts the approved ones in the app, in place of the photos there now. Th
 | `10-library.md` | The rest of the library, part 8 | 713 to 792 |
 | `11-library.md` | The rest of the library, part 9 | 793 to 872 |
 | `12-library.md` | The rest of the library, part 10 | 873 to 939 |
-| `13-new.md` | **New exercises, not in the app yet: next** | 940 to 1169 |
+| `13-new.md` | **New exercises, not in the app yet: next** | 940 to 1170 |
