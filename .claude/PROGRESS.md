@@ -1,3 +1,7 @@
+# BUNYAN 5.19 — 15 more exercises — 29 December 2026
+
+With their photos (#1066 to #1082, but #1077 and #1078, made again at the end): Frog Pump, Banded Clamshell, Standing Banded Hip Abduction, Glute Bridge Walkout, 45-Degree Glute Hyperextension, Seated Dumbbell Calf Raise, Hanging Oblique Knee Raise, Dragon Flag, Plank Up-Down, Bear Plank, Reverse Plank, Stir the Pot, Hanging and Lying Windshield Wiper, Roman Chair Sit-Up. In the library, a swap or a search; the plans people are given do not change (`build.js` ODD).
+
 # BUNYAN 5.18 — a card closes smoothly at the end of a page; 4 more exercises — 29 December 2026
 
 Owner, with pictures of Body: "if it's open and I am scrolled down and tap on it to collapse, it animates very bad … many collapsible cards in the app".

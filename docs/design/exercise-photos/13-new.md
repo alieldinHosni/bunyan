@@ -1020,7 +1020,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze, then lower slowly.
 
 ### 1066. Frog Pump
-- File: `Frog_Pump.webp`
+- File: `Frog_Pump.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your back with the soles of the feet together and the knees out.
@@ -1028,7 +1028,7 @@ The app shows each one only when its photo is approved.
   3. Lower and repeat with short, steady reps.
 
 ### 1067. Banded Clamshell
-- File: `Banded_Clamshell.webp`
+- File: `Banded_Clamshell.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your side, knees bent, with a band round the thighs above the knees.
@@ -1036,7 +1036,7 @@ The app shows each one only when its photo is approved.
   3. Close slowly. Finish, then switch.
 
 ### 1068. Standing Banded Hip Abduction
-- File: `Standing_Banded_Hip_Abduction.webp`
+- File: `Standing_Banded_Hip_Abduction.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall holding a wall, a band round the ankles.
@@ -1044,7 +1044,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Finish, then switch.
 
 ### 1069. Glute Bridge Walkout
-- File: `Glute_Bridge_Walkout.webp`
+- File: `Glute_Bridge_Walkout.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your back with the knees bent and lift the hips.
@@ -1052,7 +1052,7 @@ The app shows each one only when its photo is approved.
   3. Walk them back, hips up the whole time.
 
 ### 1070. 45-Degree Glute Hyperextension
-- File: `45_Degree_Glute_Hyperextension.webp`
+- File: `45_Degree_Glute_Hyperextension.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Set the pad below the hips, turn the toes out a little and round the upper back.
@@ -1060,7 +1060,7 @@ The app shows each one only when its photo is approved.
   3. Come up by squeezing the glutes and stop when the body is straight.
 
 ### 1071. Seated Dumbbell Calf Raise
-- File: `Seated_Dumbbell_Calf_Raise.webp`
+- File: `Seated_Dumbbell_Calf_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Sit on a bench with the balls of the feet on a low step and the dumbbells on the knees.
@@ -1068,7 +1068,7 @@ The app shows each one only when its photo is approved.
   3. Rise as high as you can, pause and lower slowly.
 
 ### 1072. Hanging Oblique Knee Raise
-- File: `Hanging_Oblique_Knee_Raise.webp`
+- File: `Hanging_Oblique_Knee_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Hang from a bar with straight arms.
@@ -1076,7 +1076,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly, then go to the other side.
 
 ### 1073. Dragon Flag
-- File: `Dragon_Flag.webp`
+- File: `Dragon_Flag.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -1085,7 +1085,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly without bending at the hips.
 
 ### 1074. Plank Up-Down
-- File: `Plank_Up_Down.webp`
+- File: `Plank_Up_Down.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -1094,7 +1094,7 @@ The app shows each one only when its photo is approved.
   3. Go back down one forearm at a time. Change the leading arm.
 
 ### 1075. Bear Plank
-- File: `Bear_Plank.webp`
+- File: `Bear_Plank.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -1103,7 +1103,7 @@ The app shows each one only when its photo is approved.
   3. Hold and breathe without the back rounding.
 
 ### 1076. Reverse Plank
-- File: `Reverse_Plank.webp`
+- File: `Reverse_Plank.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
@@ -1129,7 +1129,7 @@ The app shows each one only when its photo is approved.
   3. Hold ten seconds, then rest. Change legs halfway.
 
 ### 1079. Stir the Pot
-- File: `Stir_the_Pot.webp`
+- File: `Stir_the_Pot.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -1138,7 +1138,7 @@ The app shows each one only when its photo is approved.
   3. Go one way, then the other.
 
 ### 1080. Hanging Windshield Wiper
-- File: `Hanging_Windshield_Wiper.webp`
+- File: `Hanging_Windshield_Wiper.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Hang from a bar and lift the legs until the feet are near it.
@@ -1146,7 +1146,7 @@ The app shows each one only when its photo is approved.
   3. Return to the middle and go to the other side.
 
 ### 1081. Lying Windshield Wiper
-- File: `Lying_Windshield_Wiper.webp`
+- File: `Lying_Windshield_Wiper.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Lie on your back with the arms out and the legs up.
@@ -1154,7 +1154,7 @@ The app shows each one only when its photo is approved.
   3. Bring them back up and go to the other side. Bend the knees to make it easier.
 
 ### 1082. Roman Chair Sit-Up
-- File: `Roman_Chair_Sit_Up.webp`
+- File: `Roman_Chair_Sit_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Sit on the roman chair with the feet hooked under the pad.
