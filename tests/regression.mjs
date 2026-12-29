@@ -11490,8 +11490,9 @@ await test("A coach's workspace: a send let go of stays unsent; an update of the
     S.people=[{id:k.id,key:k.key,name:"Omar",at:1,up:window.__up(Date.now()-9e5)}];st.saveDB();const V=(await im("/js/ui/view.js")).V;V.assess=false;V.pset=false;V.tab="profile";await new Promise(async r=>(await im("/js/ui/views/profile.js")).teamLib(r));V.team={p:"person",id:k.id};(await im("/js/ui/render.js")).render();});
   await page.waitForSelector("#app button[data-tmopen]",{timeout:8000}).catch(()=>{});await click('#app [data-tmopen]');await page.waitForSelector('#app [data-k="studio"]');
   const n=()=>page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().map(c=>c.f)),kcal=()=>ev(page,"S.goals.kcal");
-  await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal=2150;st.saveDB();(await import("/js/ui/render.js")).render();});
+  await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal=2150;st.S.goals.c+=20;st.saveDB();(await import("/js/ui/render.js")).render();});
   await click("#app [data-stsend]");await page.waitForSelector("#sheet [data-tmout]");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
+  eq(await page.$$eval('#app [data-k="pl:c"] s,#app [data-k="pl:kcal"] s',a=>a.length),2,"the carbs changed are on their plan too, as the calories are");
   /* Let go of, and a newer update of theirs comes meanwhile. */
   await page.evaluate(async()=>{const st=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V;st.S.people[0].up=Object.assign(JSON.parse(JSON.stringify(st.S.people[0].up)),{at:Date.now()});V.team={p:"person",id:st.S.people[0].id};(await import("/js/ui/render.js")).render();});
   await click("#app [data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');eq([await kcal(),(await n()).indexOf("kcal")>=0,(await page.$$("#app [data-stsend]")).length],[2150,true,1],"still there, and still to be sent");

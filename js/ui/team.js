@@ -255,6 +255,8 @@ function vPlan(x){
   var R="";
   if(u.goal)R+=row("goal",valSays("goal",u.goal));
   if(u.t)["kcal","p","water"].forEach(function(f){if(u.t[f])R+=row(f,amt(f,u.t[f]));});
+  /* Carbs and fat are changed in the full plan, so they are a line only once changed. */
+  ["c","f"].forEach(function(f){if(by[f])R+=row(f,amt(f,u.t&&u.t[f]||0)).replace('data-tmed="'+esc(x.id+"|"+f)+'"','data-tmopen="'+esc(x.id)+'"');});
   if(u.steps)R+=row("steps",amt("steps",u.steps));
   if(u.sess&&(u.prog||d))R+=row("program",u.prog?esc(planName(u.prog.program.name)):"—");
   if(d&&u.food&&mealSlots().some(function(s){return (s.plan||[]).length;}))R+=row("meals",esc(t("Theirs")));
