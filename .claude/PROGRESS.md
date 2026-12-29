@@ -1,3 +1,12 @@
+# BUNYAN 5.18 — a card closes smoothly at the end of a page; 4 more exercises — 29 December 2026
+
+Owner, with pictures of Body: "if it's open and I am scrolled down and tap on it to collapse, it animates very bad … many collapsible cards in the app".
+- **Why**: measuring the closed card shortened the page for a moment, and the browser pulled the scroll to the new end at once: 460 px in one frame, then the card closed.
+- **Now** (`motion.js` travel, used by every `<details>` and every fold with a button, on a page or in a sheet): the page is put where it will end from the first frame and everything in it travels there from where it was seen, by a margin, on the same curve as the card. No frame moves more than 36 px of the 460. A second tap on the way opens it from there. "Common mistakes" on an exercise folds so too (it was a redraw).
+- A card whose last part has a margin slipped by that margin as it began and ended (16 px on muscle coverage): `tallOf`.
+- **Body**: "4 of 4 weigh-ins: the answer comes once there are four" was shown to someone with four weigh-ins inside ten days. It now names the day: "Weigh in on Jan 2 or later and your trend shows".
+- **Exercises**, with their photos: Terminal Knee Extension, Quad Set, B-Stance Hip Thrust, Banded Hip Thrust.
+
 # BUNYAN 5.17 — the main button clear of the dock on every phone; 7 more exercises — 29 December 2026
 
 Owner, with a picture of a meal of five foods: "I ate this" was half under the dock; "you promised to fix, but it is still there", and "it should be flexible, people have phones of different sizes".

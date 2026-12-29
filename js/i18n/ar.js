@@ -3854,6 +3854,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "Larger": "أكبر",
 "{n}% fat": "{n}% دهون",
 "Medium Grip": "قبضة متوسطة",
+"Weigh in on {d} or later and your trend shows.": "سجّل وزنك يوم {d} أو بعده ليظهر اتجاه وزنك.",
 "Kidney disease": "مرض في الكلى",
 "Protein is kept low for your kidneys. If your doctor or dietitian gave you a number, use theirs.": "البروتين منخفض مراعاةً لكليتيك. إن أعطاك طبيبك أو أخصائي التغذية رقمًا، فالتزم به.",
 "Hard to start with: your plan has an easier one": "صعب كبداية: في خطتك تمرين أسهل منه",

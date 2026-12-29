@@ -344,8 +344,11 @@ function register(){
   key("exeopen",function(){V.exeOpen=!V.exeOpen;render();return;});
   key("exgrid",function(){S.prefs.exgrid=S.prefs.exgrid===false;saveDB();render();return;});
   key("cleardiff",function(){V.exd=null;render();return;});
-  key("exsteps",function(){V.exsteps=!V.exsteps;render();return;});
-  key("exmiss",function(){V.exmiss=!V.exmiss;render();return;});
+  /* Their panel opens and closes over them, as every other fold does (5.18). */
+  function howFold(el,k,sel){var box=el.closest(".exd-how");
+    if(box)foldBox(box,function(){return box.querySelector(sel);},function(){V[k]=!V[k];render();});else{V[k]=!V[k];render();}}
+  key("exsteps",function(D,el){howFold(el,"exsteps",".exd-steps");return;});
+  key("exmiss",function(D,el){howFold(el,"exmiss",".exd-miss");return;});
   key("showall",function(){V.showAll=!V.showAll;render();return;});
   /* The exercise's YouTube link is a plain link; offline it says so rather than opening an error. */
   document.addEventListener("click",function(ev){var a=ev.target&&ev.target.closest&&ev.target.closest("a[data-yt]");

@@ -11463,6 +11463,44 @@ await test("The main button is never under the dock: the Train, Food, meal and B
     return [document.querySelector("#app [data-logplan]").textContent.trim(),arc>10&&arc<21,Math.round(parseFloat(u.style.width))];}),["I ate the rest too",true,20]);
 });
 
+/* 5.18 (owner, 29 Dec, an iPhone): "if it's open and I am scrolled down still and tap on it to collapse, it animates very
+   bad … many collapsible cards in the app". The page was pulled up to 460 px in one frame. */
+await test("A card closed at the very end of the page: it closes and the page travels as one movement, no jump, no way back; a sheet's too; tapped again on the way it opens from there; both languages",async(page,env)=>{
+  const cdp=await env.ctx.newCDPSession(page);await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:59,topMax:59,bottom:34,bottomMax:34}});await page.setViewportSize({width:393,height:852});
+  const show=(o,sheet)=>page.evaluate(async([o,sheet])=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/actions.js");A.closeSheet();Object.assign(V,{sheet:null,pset:false},o);(await import("/js/ui/render.js")).render();if(sheet)A.openSheet(sheet);},[o,sheet||null]);
+  /* Where its heading is on every frame of the closing, scrolled to the end. */
+  const shut=(sel,box,twice)=>page.evaluate(async([sel,box,twice])=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),e=()=>document.querySelector(sel),open=()=>e().parentNode.open!=null?e().parentNode.open:e().getAttribute("aria-expanded")==="true";
+    if(!open()){e().click();await wait(1000);}
+    const b=box&&document.querySelector(box);if(b)b.scrollTop=1e6;else scrollTo(0,1e6);await wait(350);
+    const y=()=>e().getBoundingClientRect().top,ys=[y()],t0=performance.now();e().click();let again=false;
+    while(performance.now()-t0<1100){await new Promise(r=>requestAnimationFrame(r));ys.push(y());if(twice&&!again&&performance.now()-t0>170){again=true;e().click();}}
+    let step=0,back=0;for(let i=1;i<ys.length;i++){const d=ys[i]-ys[i-1];step=Math.max(step,Math.abs(d));back=Math.min(back,d);}
+    const all=Math.abs(ys[ys.length-1]-ys[0]),end=b?b.scrollHeight-b.clientHeight-b.scrollTop:document.documentElement.scrollHeight-innerHeight-scrollY,el=document.getElementById("app");
+    return {open:open(),moved:all>40,step:Math.round(step),all:Math.round(all),smooth:step<=Math.max(24,(twice?300:all)*.25),back:back<-1,end:Math.abs(end)<2,left:el.getAnimations().length};},[sel,box||null,!!twice]);
+  const ok=r=>[r.open,r.moved,r.smooth,r.back,r.end,r.left].join();
+  for(const lang of ["en","ar"]){
+    await page.evaluate(async l=>{const S=(await import("/js/state.js")).S,U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;S.prefs.lang=l;await (await import("/js/i18n/dict.js")).arabicReady();V.pgo={};V.fold={};},lang);
+    await show({tab:"profile",ptab:"body"});await pause(page,700);
+    for(const k of ["meas","comp"]){const r=await shut('#app [data-pgf="'+k+'"]>summary');eq(ok(r),"false,true,true,false,true,0",lang+" "+k+" "+JSON.stringify(r));}
+    await show({tab:"train",train:"plan",tplan:"program"});await pause(page,700);
+    const c=await shut("#app .program-detail>summary");eq(ok(c),"false,true,true,false,true,0",lang+" coverage "+JSON.stringify(c));
+    await show({tab:"profile",ptab:"body"},"set_training");await pause(page,800);
+    const s=await shut("#sheet .sg-more>summary","#sheet .sheetbox");eq([s.open,s.moved,s.smooth,s.back,s.left],[false,true,true,false,0],lang+" in a sheet "+JSON.stringify(s));
+    await page.evaluate(async()=>{const A=await import("/js/ui/actions.js");A.closeSheet();A.openSheet("exdetail",{name:"Barbell Squat"});});await pause(page,900);
+    const x=await shut("#sheet [data-exmiss]","#sheet .sheetbox");eq([x.moved,x.smooth,x.back],[true,true,false],lang+" common mistakes "+JSON.stringify(x));}
+  await show({tab:"profile",ptab:"body"});await pause(page,700);
+  const t=await shut('#app [data-pgf="meas"]>summary',null,true);eq([t.open,t.smooth,t.left],[true,true,0],"tapped again on its way: open, from where it was seen "+JSON.stringify(t));
+},{prefs:{anim:true}});
+
+await test("Four weigh-ins less than two weeks apart: the Body page names the day the trend will show, not \"4 of 4\"",async page=>{
+  const say=a=>page.evaluate(async a=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V,d=n=>{const x=new Date(Date.now()-n*864e5);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+    S.body=a.map(n=>({date:d(n),weight:84}));Object.assign(V,{tab:"profile",ptab:"body"});(await import("/js/ui/render.js")).render();const e=document.querySelector("#app .pgroad-t");
+    return [e&&e.textContent,(await import("/js/engine/body.js")).weightTrendOf(S.body,"lose")!==null,new Date(Date.now()+4*864e5).getDate()];},a);
+  const a=await say([10,7,6,0]);eq([/^Weigh in on .* or later/.test(a[0]),a[0].includes(String(a[2])),a[1]],[true,true,false],a[0]);
+  eq(/^2 of 4/.test((await say([5,0]))[0]),true,"two so far");
+  const c=await say([14,7,6,0]);eq([c[0],c[1]],[null,true],"two weeks: the trend");
+});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);

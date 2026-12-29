@@ -987,7 +987,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the whole foot.
 
 ### 1062. Terminal Knee Extension
-- File: `Terminal_Knee_Extension.webp`
+- File: `Terminal_Knee_Extension.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
   1. Loop a band round a post and behind one knee, face the post and step back until it is tight.
@@ -995,7 +995,7 @@ The app shows each one only when its photo is approved.
   3. Straighten the knee against the band and hold for a second. Finish, then switch.
 
 ### 1063. Quad Set
-- File: `Quad_Set.webp`
+- File: `Quad_Set.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
@@ -1004,7 +1004,7 @@ The app shows each one only when its photo is approved.
   3. Hold five seconds, then relax. Finish, then switch.
 
 ### 1064. B-Stance Hip Thrust
-- File: `B_Stance_Hip_Thrust.webp`
+- File: `B_Stance_Hip_Thrust.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Set up for a hip thrust, bar across the hips, one heel under the knee and the other a foot-length ahead.
@@ -1012,7 +1012,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze, then lower slowly. Finish, then switch.
 
 ### 1065. Banded Hip Thrust
-- File: `Banded_Hip_Thrust.webp`
+- File: `Banded_Hip_Thrust.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **tank top, dark grey, loose**
   1. Rest the upper back on a bench with a band round the thighs above the knees.
