@@ -11586,6 +11586,28 @@ await test("The rule of the circles: what is left and what is eaten always come 
   eq([bad.length,bad.slice(0,6)],[0,[]],"every number right");
 });
 
+/* 5.24 (owner, 29 Dec, an iPhone, of a food's "Hide nutrition facts"): "this makes the same bouncing issue we faced before in
+   different tabs. Make sure we don't face this anywhere else". It fell 236 px in one frame. */
+await test("Everything that opens inside a sheet, and the long lists, opens and closes as one movement: a food's nutrition facts, equipment groups (first, middle, last), a quick workout's equipment and muscles; scrolled to the end or not, no jump and no way back; both languages",async(page,env)=>{
+  const cdp=await env.ctx.newCDPSession(page);await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:59,topMax:59,bottom:34,bottomMax:34}});await page.setViewportSize({width:393,height:852});
+  /* Where the control is on every frame, opening and closing, with the sheet scrolled so it is in the middle or to its end. */
+  const run=(sel,k,end)=>page.evaluate(async([sel,k,end])=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),e=()=>[...document.querySelectorAll(sel)].filter(x=>x.getClientRects().length)[k],out=[];if(!e())return [["no "+sel+" "+k+" in "+(document.querySelector("#sheet .sheetbox")||{innerText:"nothing"}).innerText.slice(0,120)]];
+    let sc=e().parentElement;while(!(/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;
+    for(const what of ["open","close"]){if(end&&what==="close")sc.scrollTop=1e6;else e().scrollIntoView({block:"center"});await wait(250);
+      const y=()=>e().getBoundingClientRect().top,ys=[y()],h0=sc.scrollHeight,t0=performance.now();e().click();while(performance.now()-t0<900){await new Promise(requestAnimationFrame);ys.push(y());}
+      let step=0,path=0;for(let i=1;i<ys.length;i++){const d=Math.abs(ys[i]-ys[i-1]);step=Math.max(step,d);path+=d;}const all=Math.abs(ys[ys.length-1]-ys[0]);
+      out.push([what,Math.round(step),Math.round(all),Math.round(path-all),step<=Math.max(28,all*.3)&&path-all<9,e().getAttribute("aria-expanded")===String(what==="open"),document.querySelectorAll("#sheet .ghost").length]);}
+    return out;},[sel,k,end]);
+  const fine=(r,m)=>eq(r.map(x=>[x[4],x[5],x[6]].join()),["true,true,0","true,true,0"],m+" "+JSON.stringify(r));
+  for(const lang of ["en","ar"]){
+    await page.evaluate(async l=>{const S=(await import("/js/state.js")).S,N=await import("/js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));S.prefs.lang=l;await (await import("/js/i18n/dict.js")).loadArabic();Object.assign((await import("/js/ui/view.js")).V,{tab:"food",meal:null,fplan:null});(await import("/js/ui/render.js")).render();},lang);await pause(page,600);
+    await page.evaluate(()=>document.querySelector("[data-addfood]").click());await pause(page,1300);await page.evaluate(()=>document.querySelector("#sheet [data-fpick]").click());await page.waitForSelector("#sheet [data-fmore]");await pause(page,900);
+    fine(await run("#sheet [data-fmore]",0,true),lang+" nutrition facts, at the end");fine(await run("#sheet [data-fmore]",0,false),lang+" nutrition facts");
+    for(const k of [0,1,2]){await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/actions.js");A.closeSheet();V.kitopen={};(await import("/js/ui/render.js")).render();A.openSheet("gear",null);});await pause(page,900);fine(await run("#sheet [data-kitg]",k,false),lang+" equipment group "+k);}
+    await page.evaluate(async()=>{const A=await import("/js/ui/actions.js");A.closeSheet();A.openSheet("gen",(await import("/js/ui/gen.js")).genStart());});await pause(page,900);
+    fine(await run("#sheet [data-genkit]",0,false),lang+" the workout's equipment");fine(await run("#sheet [data-genaddm]",0,true),lang+" its muscles");}
+},{prefs:{anim:true}});
+
 /* 5.23 (owner, 29 Dec): "it glitches when I see the planned but not eating it and add another food … it just needs to be better
    with the numbers". What is still to eat is the number; a food added beside the plan does not change it. */
 await test("A meal's circle: what is still to eat, and under it what is eaten, red only for what was really eaten past the plan; a food added beside the plan leaves the number and the circle where they were; a tap or a swipe goes through the macros, the other way back; all eaten, what was eaten; Arabic",async(page,env)=>{

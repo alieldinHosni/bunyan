@@ -18,11 +18,11 @@
      simply is the new list.
 
    render.js asks around its two patches. */
-import {FOLD_EASE, foldMs, ghostIn, holdBusy, holdScroll, isReduced, ms} from "./motion.js";
+import {FOLD_EASE, folding, foldMs, ghostIn, growBox, holdBusy, holdScroll, isReduced, ms, scrollAt, scrollEnd, scrollerOf, showIn, tallOf, travel} from "./motion.js";
 
 var TAPS="button,label,summary,a,[role=button],[role=switch],[role=radio]";
 /* Its tap adds or takes a row just before it: the control belongs after the rows. */
-var GROWS=["data-more","data-advall","data-addrow","data-exsteps","data-addwu","data-delset"];
+var GROWS=["data-more","data-advall","data-addrow","data-exsteps","data-addwu","data-delset","data-aslo"];
 var WINDOW=700,T=null;
 function noteTap(ev){
   var el=ev.target&&ev.target.closest&&ev.target.closest(TAPS);
@@ -50,6 +50,8 @@ var EASE=FOLD_EASE,SETTLE=340,DEEP=7,MANY=16,FAR=900,TALL=96,ROOM=132;
 function beforePage(root){
   var tapped=T&&Date.now()-T.at<WINDOW&&root.contains(T.el);
   var s={y0:window.scrollY,b:before(root),el:tapped?T.el:null,m:null,big:new Map()};
+  /* A fold with a box of its own (motion.js foldBox) moves everything itself: two at once pulled the page about (5.24). */
+  if(folding()){s.fold=true;s.b=null;return s;}
   if(!tapped||isReduced())return s;
   s.m=new Map();var vh=window.innerHeight;
   (function walk(p,d){
@@ -61,6 +63,7 @@ function beforePage(root){
     kids.forEach(function(c){if(c.nodeType===1&&!(c instanceof SVGElement)&&c.children.length)walk(c,d+1);});})(root,0);
   return s;}
 function afterPage(root,s){
+  if(s.fold)return;
   if(s.m)root.getAnimations&&root.getAnimations({subtree:true}).forEach(function(a){if(a.id==="settle")a.cancel();});
   var d=shifted(s.b,root,s),y=s.y0+d,go=s.m&&leaver(root,s);
   if(go){leave(root,s,go);return;}
@@ -139,14 +142,63 @@ function shifted(b,root,page){
   /* The browser may already have pulled a shorter page down: that is not the control moving. */
   return Math.round(topOf(el)-b.y+(page?window.scrollY-page.y0:0));}
 
+/* ---- a part of a sheet that opens and closes (5.24) ----
+   Owner, 29 Dec, of a food's "Hide nutrition facts": "this makes the same bouncing issue we faced before in different tabs.
+   Make sure we don't face this anywhere else". Closed, it went in one frame, the sheet's scroll ran out under it and
+   everything fell 236 px. So for all of them, in one place: a control that says it opens something (aria-expanded),
+   in a sheet, needs nothing more. What it is in is measured before the redraw, and after it the height goes from one to
+   the other, what left fades as it closes, what stays travels, and the scroll with them, all on the folds' own curve
+   (motion.js foldBox, which those with a box of their own still ask). */
+function foldFrom(sheet,box){
+  var el=T&&Date.now()-T.at<WINDOW&&T.el;
+  if(!el||!el.hasAttribute("aria-expanded")||!sheet.contains(el)||folding()||isReduced()||!box.animate)return null;
+  var up=[],sc=box.contains(scrollerOf(el))||scrollerOf(el)===box?scrollerOf(el):null;
+  for(var p=el.parentElement;p&&sheet.contains(p)&&p!==sheet;p=p.parentElement){
+    if(p._fold)p._fold.cancel();[].slice.call(p.children).forEach(function(c){if(c._fold)c._fold.cancel();if(c.classList.contains("foldghost"))c.remove();});}
+  if(sc&&sc._foldstop){sc._foldstop(false);sc._foldstop=null;}
+  for(p=el.parentElement;p&&sheet.contains(p)&&p!==sheet;p=p.parentElement){
+    var r=p.getBoundingClientRect(),at=new Map();
+    [].slice.call(p.children).forEach(function(c){var q=c.getBoundingClientRect();at.set(c,{top:q.top-r.top,left:q.left-r.left,w:q.width,h:q.height});});
+    up.push({p:p,h:tallOf(p),at:at});if(p===box)break;}
+  return {up:up,sc:sc,y:scrollAt(sc||box)};}
+function foldInto(s,box){
+  var f=s.f,sc=f.sc||box,todo=[],most=0;
+  if(box.offsetHeight<s.h)box.style.minHeight=s.h+"px";
+  f.up.forEach(function(o){
+    if(!o.p.isConnected||o.p===box||o.p===sc)return;
+    var kids=[].slice.call(o.p.children),out=[],now=tallOf(o.p),mixed=kids.length!==o.at.size||kids.some(function(c){return !o.at.has(c);});
+    o.at.forEach(function(r,c){if(!c.isConnected&&r.h)out.push([c,r]);});
+    /* A part beside the control's own that changed inside. */
+    kids.forEach(function(c){var r=o.at.get(c);if(r&&!f.up.some(function(u){return u.p===c;})&&r.h&&Math.abs(tallOf(c)-r.h)>=2)todo.push({p:c,h0:r.h,h1:tallOf(c),kids:[],out:[],at:new Map()});});
+    if(mixed)todo.push({p:o.p,h0:o.h,h1:now,kids:kids,out:out,at:o.at});});
+  /* Straight in the part that scrolls: that is not given a height of its own, only what is in it moves. */
+  var last=f.up.filter(function(o){return o.p===sc;})[0],loose=last&&[].slice.call(sc.children),stay=[];
+  if(last&&loose.some(function(c){return !last.at.has(c);})||last&&loose.length!==last.at.size)stay=[{p:sc,kids:loose,at:last.at,out:[],h0:0,h1:0}],last.at.forEach(function(r,c){if(!c.isConnected&&r.h)stay[0].out.push([c,r]);});
+  todo.concat(stay).forEach(function(x){most=Math.max(most,Math.abs(x.h1-x.h0),x.out.reduce(function(a,o){return a+o[1].h;},0));});
+  if(!todo.length&&!stay.length){grow(box,s.h);return;}
+  var t=foldMs(most),y1=Math.min(f.y,scrollEnd(sc)),stop=y1<f.y-1?travel(sc,f.y,y1,t):null;
+  if(stop){sc._foldstop=stop;setTimeout(function(){if(sc._foldstop===stop){sc._foldstop=null;stop(true);}},t);}
+  holdBusy(t);
+  todo.concat(stay).forEach(function(x){
+    var r=x.p.getBoundingClientRect(),off=x.p===sc?scrollAt(sc)-f.y:0;
+    x.kids.forEach(function(c){var was=x.at.get(c);
+      if(!was){showIn(c,t);return;}
+      var dy=was.top-(c.getBoundingClientRect().top-r.top)-off;if(!stop&&Math.abs(dy)>=1)play(c,[{transform:"translateY("+dy+"px)"},{transform:"none"}],t);});
+    /* In a column that gives way (flex), its parts would be squeezed while it is short: they keep their height. */
+    if(x.p!==sc&&/flex/.test(getComputedStyle(x.p).display)){x.p.setAttribute("data-still","fold");setTimeout(function(){if(x.p.getAttribute("data-still")==="fold")x.p.removeAttribute("data-still");},t+40);}
+    if(x.p!==sc)growBox(x.p,x.h0,t);
+    x.out.forEach(function(o){ghostIn(x.p,o[0],o[1],t);});});
+  if(box.offsetHeight>s.h)grow(box,s.h);}
+
 /* ---- sheets ---- */
 function beforeSheet(sheet){
   var box=sheet.querySelector(".sheetbox");if(!box)return null;
   (box.getAnimations?box.getAnimations():[]).forEach(function(a){if(a.id==="grow")a.cancel();});
-  var b=before(sheet);return {box:box,h:box.offsetHeight,b:b,top:topOf(box)};}
+  var b=folding()?null:before(sheet);return {box:box,h:box.offsetHeight,b:b,top:topOf(box),f:foldFrom(sheet,box)};}
 function afterSheet(sheet,s){
   if(!s||!s.box.isConnected||s.box.classList.contains("dlgbox"))return;
   var box=s.box;
+  if(s.f){foldInto(s,box);return;}
   /* Inside the sheet: the tapped control's place against the sheet's own top. */
   if(s.b){var d=shifted(s.b,sheet)-(topOf(box)-s.top);if(Math.abs(d)>=1&&box.scrollHeight>box.clientHeight)box.scrollTop+=d;}
   if(box.offsetHeight<s.h)box.style.minHeight=s.h+"px";

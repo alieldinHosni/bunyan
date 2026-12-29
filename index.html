@@ -4847,6 +4847,7 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .kit-t{position:relative;justify-content:flex-start;min-height:96px;text-align:center;line-height:1.25}
 .kit-on{position:absolute;top:var(--s1);inset-inline-end:var(--s1);display:flex;color:var(--accent)}
 .kit-on svg{width:18px;height:18px}
+.kit-s{padding-top:var(--s4)}.kit-s>.kit-g.kit-g{margin-top:0}
 .kit-g{margin:var(--s4) 0 var(--s2);font-size:calc(15px*var(--tx));font-weight:700}
 .kit-p{display:flex;gap:var(--s2);margin-top:var(--s3)}
 .kit-q{margin-bottom:var(--s3)}
@@ -7393,6 +7394,9 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mic i{display:inline-flex;align-items:center;gap:2px;font-style:normal}
 .fs-mic .fs-ic{width:15px;height:15px}
 /* A food's nutrition, a line each. */
+[data-still=fold]>*{flex-shrink:0}
+/* A fold moves the scroll itself; the browser keeping its own place (Android) added to it (5.24). */
+#sheet :is(.sheetbox,.srch-body){overflow-anchor:none}
 .fs-nt{width:100%;margin-top:var(--s3);border-collapse:collapse;font-size:calc(17px*var(--tx));color:var(--text)}
 .fs-nt.fs-nt :is(th,td){padding:var(--s3) 0;border:0;font-size:calc(17px*var(--tx));font-weight:500;letter-spacing:0;text-transform:none;color:inherit;text-align:end;white-space:nowrap}
 .fs-nt.fs-nt th[scope=row]{text-align:start}

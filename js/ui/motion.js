@@ -242,11 +242,18 @@ function travel(sc,y0,y1,t){
   if(!el||!el.animate){scrollGo(sc,y1);return null;}
   if(el._trip)el._trip(false);
   var base=parseFloat(getComputedStyle(el).marginTop)||0,a=el.animate([{marginTop:(base-d)+"px"},{marginTop:base+"px"}],{duration:t,easing:FOLD_EASE,fill:"forwards"});a.id="trip";
+  /* What the margin takes off the length is given back at the end while it moves, or the scroll had not that far to go
+     and was pulled up by as much again in one frame (5.24: half of every fold that closed at the very end). */
+  var room=document.createElement("div");room.className="ghost triproom";room.setAttribute("aria-hidden","true");room.style.cssText="flex:none;pointer-events:none;height:0";(sc||document.body).appendChild(room);
+  room.animate([{height:d+"px"},{height:"0px"}],{duration:t,easing:FOLD_EASE,fill:"forwards"});
   scrollGo(sc,y1);
-  var stop=function(end){if(el._trip!==stop)return;el._trip=null;var left=end?0:base-(parseFloat(getComputedStyle(el).marginTop)||0),y=scrollAt(sc);a.onfinish=null;a.cancel();if(left>=1)scrollGo(sc,y+left);};
+  var stop=function(end){if(el._trip!==stop)return;el._trip=null;room.remove();var left=end?0:base-(parseFloat(getComputedStyle(el).marginTop)||0),y=scrollAt(sc);a.onfinish=null;a.cancel();if(left>=1)scrollGo(sc,y+left);};
   el._trip=stop;return stop;}
 /* A row that opens in place: change() opens or closes it. body(): what it opens to. */
-function foldBox(box,body,change){
+var FOLDING=false;
+function folding(){return FOLDING;}
+function foldBox(box,body,change0){
+  var change=function(){FOLDING=true;try{change0();}finally{FOLDING=false;}};
   if(_reduced||!box.animate){change();return;}
   var h0=tallOf(box),b0=body(),vis=b0&&b0.getClientRects().length>0,at=vis?placeIn(box,b0):null,copy=vis?b0.cloneNode(true):null;
   if(box._fold)box._fold.cancel();
@@ -589,4 +596,4 @@ function heartPop(b,on){
   if(b.classList.contains("excard-f"))try{b.animate([{opacity:0,transform:"scale(.45)"},{opacity:.75,transform:"scale(.8)",offset:.3},{opacity:0,transform:"scale(1.55)"}],
     {id:"heart",pseudoElement:"::after",duration:DUR.data,easing:"ease-out"});}catch(e){}}
 
-export {heartPop, FOLD_EASE, foldBox, foldMs, ghostIn, stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};
+export {folding, growBox, scrollAt, scrollEnd, scrollerOf, showIn, tallOf, travel, heartPop, FOLD_EASE, foldBox, foldMs, ghostIn, stepIn, stepTo, applyMotion, clearHold, countTo, DUR, EASE, glideCards, holdBusy, holdScroll, isReduced, leave, motionOff, ms, once, slidePair, snapCards, stillCopy};

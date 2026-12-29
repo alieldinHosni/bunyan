@@ -28,7 +28,7 @@ import {ACT, askConfirm, closeSheet, openSheet} from "../actions.js";
 import {isReady, run as runSmart, start as smartStart, state as smartState, stop as smartStop} from "../smartcoach.js";
 import {goBack, pushNav, resetNav} from "../nav.js";
 import {fromEl, land} from "../chatmotion.js";
-import {stepIn, stepTo} from "../motion.js";
+import {foldBox, isReduced, showIn, stepIn, stepTo} from "../motion.js";
 import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast as sayToast, V} from "../view.js";
@@ -544,11 +544,14 @@ function register(){
     a.step=nextStep(a,-1);slideAs(-1);return;});
   on(function(D){return D.assplit&&V.asd;},function(D){V.asd.split=D.assplit;render();return;});
   key("setuse",function(D){setUse(D.setuse);return;});
-  key("aslo",function(D){var A=V.asd;if(!A)return;A.lo=A.lo||{};var was=A.lo[D.aslo];
-    if(was)delete A.lo[D.aslo];else A.lo[D.aslo]=1;render();
+  key("aslo",function(D,elo){var A=V.asd;if(!A)return;A.lo=A.lo||{};var was=A.lo[D.aslo];
+    var turn=function(){if(was)delete A.lo[D.aslo];else A.lo[D.aslo]=1;render();},lb=elo.parentElement;
+    /* The rest of a long list opens where its button stood; closed, the page is at that list's top again, seen to come in. */
+    if(was||!lb)turn();else foldBox(lb,function(){return null;},turn);
     /* Closed from its end: back to the top of that list, not left somewhere further down the page. */
     if(was){var el=document.querySelector('#app [data-k="lk:'+D.aslo.slice(2)+'"]')||document.querySelector('#app [data-aslo="'+D.aslo+'"]'),sq=document.querySelector("#app .as-sq"),y=el&&el.getBoundingClientRect().top-(sq?sq.offsetHeight+16:16);
-      if(el&&y<0)window.scrollBy(0,y);}
+      if(el&&y<0)window.scrollBy(0,y);
+      if(!isReduced())showIn(document.getElementById("app"),300);}
     return;});
   key("asb",function(D){var A=V.asd,x=D.asb.split("|"),w=x[2]||"birth";if(!A)return;(A[w]=A[w]||{})[x[0]]=x[1];render();return;});
   key("asuse",function(){made("assess",t("Your answers"),useAssessment);return;});
