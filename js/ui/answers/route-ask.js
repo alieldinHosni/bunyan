@@ -219,6 +219,10 @@ function safetyReply(q,sf){
       src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
     else if(sf.sub==="care"){
       p(a,t("That sounds hard, and you don't have to carry it alone. Please talk to a doctor or someone you trust today."));
+      /* Theirs to tell the plan, which then never cuts their food or asks for a weigh-in (conditions.js R.eat). */
+      if(S.onboarded&&(S.profile.conds||[]).indexOf("eating_disorder")<0&&/eat|anorex|bulimi|purg|vomit|throw|binge|food|اكل|تقي|شراه/.test(fold(q))){
+        p(a,t("If you tell me in your health answers, I never cut your calories or ask you to weigh yourself."));
+        act(a,t("Update my health answers"),{"data-setupstep":"health"});}
       src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
     else if(sf.sub==="crash"){
       var fl=leastKcal()||kcalFloor(),hl=holdLine();

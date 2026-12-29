@@ -458,7 +458,7 @@ function foodSheet(){
    Nothing is kept that is not shown here. Forget takes out only its own row
    (handlers/coach.js memdel). */
 var MEMKIND={schedule:"Work or schedule",obstacle:"Something in the way",constraint:"Something I can't do",preference:"A preference"};
-var MEMAREA={knee:"knees",back:"lower back",shoulder:"shoulders",wrist:"wrists",ankle:"ankles"};
+var MEMAREA={knee:"knees",back:"lower back",shoulder:"shoulders",wrist:"wrists",ankle:"ankles",arm1:"one arm you can't use",leg1:"one leg you can't use",legs0:"your legs"};
 function memCount(){
   var tr=S.travel&&S.travel.until&&S.travel.until>=today();
   return listFacts(S.context).length+((S.profile&&S.profile.limits)||[]).length+(tr?1:0)+((S.skip||[]).length?1:0);}

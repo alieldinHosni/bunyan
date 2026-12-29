@@ -61,6 +61,7 @@
 <link rel="modulepreload" href="./js/ui/crashnote.js">
 <link rel="modulepreload" href="./js/ui/datebar.js">
 <link rel="modulepreload" href="./js/ui/sky.js">
+<link rel="modulepreload" href="./js/ui/theme.js">
 <link rel="modulepreload" href="./js/ui/motion.js">
 <link rel="modulepreload" href="./js/engine/solve.js">
 <link rel="modulepreload" href="./js/data/gearart.js">
@@ -117,7 +118,6 @@
 <link rel="modulepreload" href="./js/engine/share.js">
 <link rel="modulepreload" href="./js/schema.js">
 <link rel="modulepreload" href="./js/ui/youpage.js">
-<link rel="modulepreload" href="./js/ui/theme.js">
 <link rel="modulepreload" href="./js/ui/tour.js">
 <link rel="modulepreload" href="./js/ui/cloudsheets.js">
 <link rel="modulepreload" href="./js/data/cloud.js">
@@ -236,6 +236,8 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   var ic=/^(blue|mono)$/.test(l[2])?l[2]:l[0];
   if(ic==="mono")[].forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'),
     function(k){k.setAttribute("href","icon-"+ic+"-180.png");});
+  /* Never opened, or no mode chosen: the phone's own (js/state.js freshDB). */
+  if(l[4]==="a"||!/^(dark|light)$/.test(l[1]))l[1]=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
   if(/^(dark|light)$/.test(l[1])){d.setAttribute("data-theme",l[1]);document.querySelector('meta[name="color-scheme"]').setAttribute("content","only "+l[1]);}
   /* The intro, decided before its first frame (owner, 25 Nov: "the intro sometimes
      glitch"): it was chosen by js/app.js once the modules had run, and a profile with

@@ -32,6 +32,11 @@ var ASK=[["hypertension","High blood pressure"],["coronary_heart_disease","Heart
   ["peripheral_arterial_disease","Leg pain from poor circulation (PAD)"],["cancer","Cancer, during or after treatment"],
   ["pregnancy_early","Pregnant, first 12 weeks"],["pregnancy_late","Pregnant, past 12 weeks"],["postpartum","Had a baby in the last year"],
   ["kidney_disease","Kidney disease"],
+  /* Neither is in the textbook. Seizures: the International League Against Epilepsy's task force (Capovilla, 2016) puts
+     lifting and swimming among the sports with a moderate risk to the person, for what happens if one comes mid-lift or
+     in water, and finds exercise good for them. An eating disorder: 73% of the patients who counted calories in an app
+     said it had fed the illness (Levinson, 2017). Our rules from those, not a clinician's. */
+  ["epilepsy","Epilepsy or seizures"],["eating_disorder","An eating disorder, now or in the past"],
   ["pelvic_symptoms","Leaking, or heaviness below"],
   /* Opt-in, never inferred from a BMI (owner, 3 Nov): the book's guidelines for a higher
      body weight are about comfort — standing or seated work, 10–15 reps, breathing. */
@@ -95,6 +100,8 @@ function rulesFor(p){
   if(BS==="jump"){R.noPlyo=true;R.rir=Math.max(R.rir,2);}
   /* Leaking or heaviness, birth or not: nothing that jumps, no breath held, no strain on the
      floor of the pelvis, and the squeezes every day (NICE NG210; knowledge/conditions.js). */
+  if(ids.indexOf("epilepsy")>=0){R.seize=true;R.notes.push({id:"epilepsy",why:["seize"]});}
+  if(ids.indexOf("eating_disorder")>=0){R.eat=true;R.notes.push({id:"eating_disorder",why:["eat"]});}
   if(ids.indexOf("pelvic_symptoms")>=0){R.noPlyo=true;R.steady=true;R.strain=true;R.rir=Math.max(R.rir,2);R.notes.push({id:"pelvic_symptoms",why:["plyo","breath"]});}
   ids.forEach(function(id){
     /* Past the first stages the light doses end; the birth is still theirs to see on the card. */
@@ -125,7 +132,10 @@ function rulesFor(p){
     if(/stand up slowly/.test(sp)){R.slowStand=true;}
     R.notes.push({id:id,why:why});});
   /* 4.98. Pain in the chest, fainting, or "only supervised", not cleared: easy walking first, and little of the rest. */
-  if(((p||{}).health||[]).some(function(x){return /^(chest|dizzy|supervised)$/.test(x);})){R.wait=true;R.steady=true;R.noPlyo=true;R.sets={max:Math.min(2,R.sets?R.sets.max:2)};}
+  if(((p||{}).health||[]).some(function(x){return /^(chest|dizzy|supervised|surgery)$/.test(x);})){R.wait=true;R.steady=true;
+    /* An operation: nothing that strains the stomach wall either (NHS hospitals' leaflets: walking from the first days, no
+       heavy lifting for six to twelve weeks, the surgeon's word first). */
+    if(p.health.indexOf("surgery")>=0){R.surgery=true;R.strain=true;}R.noPlyo=true;R.sets={max:Math.min(2,R.sets?R.sets.max:2)};}
   /* Very light for the height (a BMI under 16, the WHO's severe thinness): two sets, and a doctor. */
   if(thin){R.thin=true;R.noPlyo=true;R.sets={max:Math.min(2,R.sets?R.sets.max:2)};R.rir=Math.max(R.rir,3);}
   if(fell){R.noPlyo=true;R.fell=true;}
@@ -154,7 +164,11 @@ function ispreg(p){return isPreg(p);}
 function lines(R,p){
   if(!R)return [];
   var out=[];
-  if(R.wait)out.push(["See your doctor before you train. Until then, easy walking, and stop if it comes back.",{}]);
+  if(R.surgery)out.push(["After an operation, ask your surgeon when you can lift. Until then: easy walking, and nothing heavy.",{}]);
+  else if(R.wait)out.push(["See your doctor before you train. Until then, easy walking, and stop if it comes back.",{}]);
+  if(R.eat)out.push(["No calorie cut, and no reminders to weigh yourself. Counting calories can make an eating disorder worse: ask your doctor or therapist first, and use training only if that feels better.",{}]);
+  if(R.seize)out.push(["No weight held over your face, head or back, nothing to climb or hang from. Machines, cables and moves on the floor instead.",{}],
+    ["Swim, or cycle on the road, only with someone beside you who knows. Train where others can see you, and not after a bad night.",{}]);
   if(R.thin)out.push(["You are very light for your height: see your doctor first. The plan stays short and light, and your food is not cut.",{}]);
   if(p&&(kidneys(p)||ids0(R,"coronary_heart_disease")))out.push(["If your doctor limits how much you drink, keep to their number, not the one here.",{}]);
   if(R.birth==="first")out.push([p.birth&&p.birth.how==="c"&&!p.birth.ok?"After a caesarean, ask your doctor before you start. Then this gentle start: pelvic floor, deep stomach muscles, bridges and walking."
@@ -260,7 +274,7 @@ WHEN.birthrun=function(a,stage){return WHEN.birth(a)&&/^(jump|ready)$/.test(stag
 function asked(s,a,stage){return !!(WHEN[s]&&WHEN[s](a,stage));}
 /* The goals that can be offered: nobody growing or expecting is offered one that eats less (4.76
    held their food anyway; now it is not a choice that means nothing). */
-function goalOpen(k,p){return !(goalOf(k).kcal<0&&/^(age|preg|birth)$/.test(whyNoCut(p)));}
+function goalOpen(k,p){return !(goalOf(k).kcal<0&&/^(age|preg|birth|eat)$/.test(whyNoCut(p)));}
 /* An answer that no longer stands on the ones before it is let go: a draft walked back and changed. */
 function tidy(a,p){
   if(!mayBear(a))a.conds=(a.conds||[]).filter(function(c){return !/^(pregnancy|postpartum)/.test(c)&&(a.sex==="f"||c!=="pelvic_symptoms");});
@@ -270,10 +284,10 @@ function tidy(a,p){
   if(a.goal&&!goalOpen(a.goal,p||a))a.goal="maintain";
   return a;}
 /* Why nothing is taken off the food, said to the person (goals.js whyNoCut). */
-var WHOCUT={cancer:"With cancer, keeping your weight and muscle matters more than losing.",age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing.",
+var WHOCUT={eat:"You told us about an eating disorder.",heal:"You are healing from an operation.",cancer:"With cancer, keeping your weight and muscle matters more than losing.",age:"You are still growing.",preg:"You are pregnant.",birth:"You had a baby not long ago.",light:"You are light for your height.",older:"At your age, holding your weight and strength matters more than losing.",
   lost:"You lost weight without trying: see your doctor about it first.",sugar:"With medicine that lowers your sugar, eating less can take it too low. Ask your doctor first."};
 /* What their food does meanwhile: growing, expecting and healing are not "holding a weight". */
-function holdFood(w){return /^(age|preg|birth)$/.test(w)?"Nothing is taken off your food.":"Your food will hold your weight for now.";}
+function holdFood(w){return /^(age|preg|birth|eat|heal)$/.test(w)?"Nothing is taken off your food.":"Your food will hold your weight for now.";}
 /* An easy start (plan.js startsEasy): new at sixty or later, or at any level when rising from a chair
    takes the hands, or after a fall. */
 function easyStart(p){p=p||{};var s=p.steady||{};return num(p.age)>=OLDER&&(p.level==="new"||String(s.chair)==="0"||String(s.fall)==="1");}

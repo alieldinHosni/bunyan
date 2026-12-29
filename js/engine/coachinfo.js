@@ -16,7 +16,7 @@ import {S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {dayNo} from "../coach/util.js";
 import {LANDMARKS} from "../coach/landmarks.js";
-import {weeklySets} from "./volume.js";
+import {cannotTrain, weeklySets} from "./volume.js";
 import {lightOnPurpose} from "./conditions.js";
 import {usesFood} from "./feat.js";
 import {eatGoalOf, goalOf} from "../data/goals.js";
@@ -77,6 +77,7 @@ function coachAll(){
   catch(e){v=[];}
   /* A week kept light on purpose (js/engine/stress.js) is not "under its minimum". */
   if(light)v=v.filter(function(x){return x.kind!=="under";});
+  v=v.filter(function(x){return !(x.kind==="under"&&(x.muscles||[]).length&&x.muscles.every(function(m){return cannotTrain(m.m||m);}));});
   MEMO={k:k,v:v};
   return v;}
 /* Set aside ("Not now"), until the date it was set aside to (js/coach/insights.js). */

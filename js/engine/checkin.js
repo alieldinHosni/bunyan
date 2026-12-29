@@ -13,7 +13,7 @@ import {S, split} from "../state.js";
 import {num, today} from "../util.js";
 import {inDeload, leastKcal, tdee, who} from "./formulas.js";
 import {addDays, weekStartOf} from "./schedule.js";
-import {JUDGED, weeklySets} from "./volume.js";
+import {cannotTrain, JUDGED, weeklySets} from "./volume.js";
 import {smallOnPurpose} from "./conditions.js";
 import {canBalance} from "./plancheck.js";
 import {programFacts} from "./coachinfo.js";
@@ -60,6 +60,8 @@ function checkinOpen(){
   var ws=weekStartOf(today());
   if(S.ckDone===ws)return null;
   var c=checkinNow();
+  /* Legs they cannot use are not short of sets. */
+  c.changes=c.changes.map(function(x){return x.kind==="balance"?Object.assign({},x,{low:x.low.filter(function(m){return !cannotTrain(m);})}):x;}).filter(function(x){return x.kind!=="balance"||x.low.length||x.high.length;});
   /* Kept light on purpose (js/engine/stress.js): no "under your range". */
   /* Nor when the sessions are full: Balance the volume would move nothing, and the coach
      asks for days or time instead (plancheck.js vol-fit, 3.77). */

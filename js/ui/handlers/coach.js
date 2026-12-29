@@ -102,9 +102,9 @@ function useAssessment(){
   var tr=doesTrain(A),fo=doesFood(A),P=profileOf(A),was=S.profile.asked||(S.profile.assessedAt?"both":"");
   if(A.add==="food")P={job:P.job,activity:P.activity,steady:P.steady,medi:P.medi};
   /* asked: said below, once it is known what was asked before. */
-  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","conds","birth","preg","steady","medi"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
+  else if(!tr)P=["sex","age","height","weight","goal","job","activity","health","surgAt","conds","birth","preg","steady","medi"].reduce(function(o,k){o[k]=P[k];return o;},{xdays:num(A.xdays)});
   else if(!fo){delete P.job;delete P.activity;}
-  if(A.add==="train")["sex","age","height","weight","goal","health","conds","birth","preg"].forEach(function(k){delete P[k];});
+  if(A.add==="train")["sex","age","height","weight","goal","health","surgAt","conds","birth","preg"].forEach(function(k){delete P[k];});
   Object.assign(S.profile,P);
   S.profile.asked=tr&&fo||was==="both"||was&&was!==(tr?"train":"food")?"both":tr?"train":"food";
   if(A.use==="train"||A.use==="food")S.prefs.use=A.use;else delete S.prefs.use;

@@ -566,7 +566,7 @@ function planRecovery(c){
    stand-in that doesn't (standIn); one with none is left in and said so. The area joins
    the profile's limits, so new plans and suggestions keep away from it too. Not advice
    about the pain itself: that is a professional's (js/knowledge/scope.js). */
-var AREANAME={knee:"knees",back:"lower back",shoulder:"shoulders",wrist:"wrists",ankle:"ankles"};
+var AREANAME={knee:"knees",back:"lower back",shoulder:"shoulders",wrist:"wrists",ankle:"ankles",arm1:"one arm you can't use",leg1:"one leg you can't use",legs0:"your legs"};
 function planLimit(c){
   var lim=((S.profile||{}).limits||[]).slice();if(lim.indexOf(c.area)<0)lim.push(c.area);
   var sw=[],kept=[],taken={};

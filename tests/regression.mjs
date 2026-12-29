@@ -2218,6 +2218,33 @@ await test("Arabic plan: Arabic digits, the dual and spoons are read",async page
   eq(r,[[null,1,["3 × large egg","2 × large egg","2 tbsp"]],["Dinner",null,["150 g"]]]);
 });
 /* ---- themes: BUNYAN Blue (the default) and Black, each dark and light ------------- */
+await test("The first look (owner, 29 Dec: \"Blue but the light one is the default unless the system is already black\"): a new profile is light Blue, dark where the phone is, and goes with it until a mode is chosen; one from before keeps its own",async(page,env)=>{
+  const see=async p=>p.evaluate(async()=>{const S=(await import("/js/state.js")).S,d=document.documentElement;return [d.getAttribute("data-theme"),S.theme,S.prefs.palette];});
+  eq((await see(page))[0],"dark","the test's own profile, dark and never asked: left as it was, on a light phone");
+  for(const phone of ["light","dark"]){
+    const c=await env.ctx.browser().newContext({viewport:{width:390,height:844},colorScheme:phone}),p=await c.newPage();
+    await p.goto(URL_);await p.waitForTimeout(40);const first=await p.evaluate(()=>document.documentElement.getAttribute("data-theme"));await p.waitForTimeout(1800);
+    eq([first,await see(p)],[phone,[phone,phone,"blue"]],"a first opening on a "+phone+" phone, from the first paint");
+    const other=phone==="dark"?"light":"dark";
+    await p.emulateMedia({colorScheme:other});await p.waitForTimeout(500);eq((await see(p))[0],other,"the phone turns "+other+": so does the app");
+    await p.evaluate(async o=>{const b=document.createElement("button");b.setAttribute("data-lookmode",o);document.querySelector("#app").appendChild(b);b.click();},phone);await p.waitForTimeout(400);
+    await p.emulateMedia({colorScheme:phone});await p.emulateMedia({colorScheme:other});await p.reload();await p.waitForTimeout(1500);
+    eq((await see(p))[0],phone,"chosen: it stays, whatever the phone does");await c.close();}
+});
+await test("Safety questions (5.15): a part they can't use, an operation, seizures and an eating disorder are asked, kept, and change the plan and the food; the coach's answers lead to them",async page=>{
+  const on=n=>page.evaluate(async n=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),C=await import("/js/engine/conditions.js");V.assess=true;V.asd=V.asd||A.draftFrom();V.asd.step=C.STEPS.indexOf(n);(await import("/js/ui/render.js")).render();},n);
+  await on("limits");await pause(page,300);await page.click('#app [data-asm="limits|arm1"]');
+  await on("health");await pause(page,300);for(const x of ["health|surgery","conds|epilepsy","conds|eating_disorder"])await page.click('#app [data-asm="'+x+'"]');
+  const r=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S,A=await import("/js/ui/views/assess.js"),P=await import("/js/engine/plan.js"),F=await import("/js/engine/formulas.js"),G=await import("/js/data/goals.js"),H=await import("/js/engine/head.js");
+    const p=A.profileOf(V.asd);V.assess=false;V.asd=null;Object.assign(S.profile,p,{goal:"lose",assessedAt:"2026-01-01"});S.body=[{date:"2026-01-01",weight:84}];P.buildPlan();
+    const st=await import("/js/state.js"),L=P.limitsOf(S.profile),bad=[];st.split().days.forEach(d=>d.ex.forEach(e=>{if(P.avoids(e.name,L))bad.push(e.name);}));(await import("/js/ui/render.js")).render();
+    return {kept:[p.limits,p.health,p.conds,!!p.surgAt],bad,why:G.whyNoCut(S.profile),cut:F.macroTargets().kcal<F.tdee()-20,scale:Object.values(H.headNow()).flat().filter(s=>s&&/weigh-in|weigh-gap/.test(s.id)).length};});
+  eq(r,{kept:[["arm1"],["surgery"],["epilepsy","eating_disorder"],true],bad:[],why:"eat",cut:false,scale:0},"kept, and the week and the food follow");
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;Object.assign(S.profile,{limits:[],health:[],conds:[]});});
+  for(const [q,to] of [["i use a wheelchair, can i train?","limits"],["i have epilepsy can i lift weights","health"],["i have an eating disorder","health"],["عندي دراع واحده اقدر اتمرن؟","limits"]]){
+    const a=await page.evaluate(async q=>{await (await import("/js/ui/chatload.js")).loadChat();(await import("/js/ui/answers/route-ask.js")).ask(q,"","en");await new Promise(r=>setTimeout(r,500));const S=(await import("/js/state.js")).S;return (S.chat[S.chat.length-1].acts||[]).map(x=>x.a["data-setupstep"]).filter(Boolean);},q);
+    eq(a,[to],q);}
+});
 await test("Themes: the picker switches the whole app, and the choice outlives a reload",async page=>{
   await tapTab(page,"settings");await pause(page);
   await page.tap('[data-sheet="set_app"]');await pause(page,400);

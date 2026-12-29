@@ -10,7 +10,7 @@ import {register as profileTaps} from "./ui/handlers/profile.js";
 import {register as cloudTaps} from "./ui/handlers/cloud.js";
 import {pushCommit} from "./engine/cloud.js";
 import * as W from "./ui/workout.js";
-import {initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, startupNote, storageKey} from "./state.js";
+import {followPhone, initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, startupNote, storageKey} from "./state.js";
 import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkoutState, setBeeped, setLastTick, syncViewport, syncWorkoutState, settleTabs, tap, toast, V} from "./ui/view.js";
 import {closeSheet, openSheet, syncDraft} from "./ui/actions.js";
 import {decodePlan} from "./engine/planshare.js";
@@ -50,6 +50,7 @@ import {t} from "./i18n/dict.js";
 import {bootCheck} from "./ui/crashnote.js";
 import {setPeek} from "./ui/datebar.js";
 import {applySky, initSky} from "./ui/sky.js";
+import {changeLook} from "./ui/theme.js";
 /* A restart nobody asked for is noted before anything else runs (js/ui/crashnote.js). */
 bootCheck();
 
@@ -231,6 +232,8 @@ initNav({render:render,guard:navGuard,closeSheet:requestCloseSheet,closeCoach:fu
          locked:sessionLocked,onBlocked:backBlocked});
 /* The pictures under the sun of this place and minute (js/ui/sky.js). */
 initSky();
+/* The phone turning dark or light, for whoever has not chosen (state.js followPhone). */
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(followPhone())changeLook(function(){saveDB();render();});});}catch(e){}
 /* The back swipe drawn by the app, on the Home Screen only (js/ui/edgeback.js). */
 initEdgeBack();
 initSheetDrag(requestCloseSheet);

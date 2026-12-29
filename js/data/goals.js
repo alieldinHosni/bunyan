@@ -108,16 +108,21 @@ function dayGoals(p,n){
    advises against weight-loss diets for overweight, and only a gentle one in obesity. 27 is ours. */
 function noCut(p){return !!whyNoCut(p);}
 function bmiOf(p){var h=(+(p||{}).height||0)/100,w=+(p||{}).weight||0;return h>1&&w>0?w/(h*h):0;}
-/* "age" | "preg" | "birth" | "lost" | "light" | "sugar" | "cancer" | "older", or "". */
+/* "age" | "preg" | "birth" | "eat" | "heal" | "lost" | "light" | "sugar" | "cancer" | "older", or "". */
 function whyNoCut(p){
   p=p||{};var a=+p.age||0,b=birthDays(p),m=bmiOf(p);
   return a>0&&a<18?"age":(p.conds||[]).some(function(c){return /^pregnancy/.test(c);})?"preg":b!=null&&b<84?"birth"
+    /* An eating disorder, now or before: no cut from an app, whatever the weight (their team's to decide). Healing from
+       an operation takes energy and protein: nothing is taken off until their doctor has cleared them. */
+    :(p.conds||[]).indexOf("eating_disorder")>=0?"eat":(p.health||[]).indexOf("surgery")>=0?"heal"
     :String((p.steady||{}).lost)==="1"&&a>=60?"lost"
     :m&&m<(a>=70?22:18.5)?"light"
     /* Insulin or sugar-lowering tablets: no cut until their doctor says so (the ADA's caution). */
     :(p.conds||[]).indexOf("diabetes")>=0&&String((p.medi||{}).sugar)==="1"&&String((p.medi||{}).ok)!=="1"?"sugar"
     /* During cancer and its treatment weight and muscle are to be kept (ESPEN, 2021); a cut is their team's to give. */
     :(p.conds||[]).indexOf("cancer")>=0?"cancer":a>=65&&m&&m<27?"older":"";}
+/* Nobody with an eating disorder is told to step on a scale, or that they are off their weight. */
+function noScale(p){return ((p||{}).conds||[]).indexOf("eating_disorder")>=0;}
 /* A number their doctor or dietitian gave for protein, with kidney disease: used as it is. */
 function setProtein(p){var g=kidneys(p)?+((p.medi||{}).protein)||0:0;return g>=20&&g<=200?Math.round(g):0;}
 /* Whether they lift with Bunyan: food only does not (profile.asked, S.prefs.use). */
@@ -174,4 +179,4 @@ function trainOf(k){return TRAIN[goalOf(k).train]||TRAIN.hyp;}
 
 /* Each goal's icon (js/ui/glyphs.js), where a goal is a choice: the assessment, Profile. */
 var GOAL_ICO={lose:"flame",recomp:"balance",gain:"dumbbell",strength:"medal",athletic:"spark",endurance:"route",mobility:"person",maintain:"target"};
-export {isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, setProtein, whyNoCut, bmiOf, veryHeavy, lifts, kidneys, proteinRule, stepsOf, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};
+export {noScale, isPreg, pregLate, pregWeeks, birthDays, energyExtra, GOAL_ICO, dayGoals, eatGoalOf, noCut, setProtein, whyNoCut, bmiOf, veryHeavy, lifts, kidneys, proteinRule, stepsOf, EXTRA_MAX, EXTRA_OK, GOAL_ORDER, GOALS, goalOf, goalsOf, proteinOf, TRAIN, trainOf};

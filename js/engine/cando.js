@@ -20,7 +20,8 @@ var KNEES=/leg press|squat|lunge|step.?up|leg extension|hack|sissy/i;
 var LANDS=/jump|hop|bound|plyo|skater|burpee|sprint|\brun|jog|box (?!squat)|pogo/i;
 /* [what the exercise asks, what they said] for each sore place. */
 var SORE={knee:["It bends the knee hard, or lands on it.","You said your knees are sore."],back:["It loads the lower back.","You said your lower back is sore."],
-  shoulder:["It works the shoulder overhead or at its widest.","You said your shoulders are sore."],wrist:["It bends the wrist under load.","You said your wrists are sore."],ankle:["It lands on the ankle.","You said your ankles are sore."]};
+  shoulder:["It works the shoulder overhead or at its widest.","You said your shoulders are sore."],wrist:["It bends the wrist under load.","You said your wrists are sore."],ankle:["It lands on the ankle.","You said your ankles are sore."],
+  arm1:["It needs both arms.","You said you can't use one arm."],leg1:["It needs both legs, or balance on one.","You said you can't use one leg."],legs0:["It needs your legs.","You said you can't use your legs."]};
 
 /* {ans:"no"|"later"|"care"|"yes", chain:[…], alt: another exercise's name or null, doc: whether a
    doctor is part of it, gear: the equipment is what is missing}. */

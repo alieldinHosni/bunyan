@@ -1,3 +1,12 @@
+# BUNYAN 5.15 — the safety questions that were missing; light Blue first — 29 December 2026
+
+Owner: "No doctor, dietitian or trainer has reviewed its advice … Do your best in this", and "Blue but the light one is the default unless the system is already black".
+- **Four things nobody was asked.** *A part you can't use* (one arm, one leg, both legs; on the "Anything to work around?" screen, kept in `profile.limits` as arm1, leg1, legs0): the plan is made from what is left in, not from what is taken out (`plan.js` AVOID.arm1, leg1, legs0), and legs that cannot be used are never "short of sets" (`volume.js` cannotTrain). *An operation in the last three months* (`profile.health` "surgery", with the day in `surgAt`): walking first, two light sets, no straining, no calorie cut; asked about again after twelve weeks (`ask-surgery`). *Epilepsy or seizures* (`profile.conds`): no free weight over the face, head or back, nothing hung from or climbed; swimming and road cycling only with someone. *An eating disorder, now or before*: never a calorie cut, no weigh-in or food-log reminders, and told that counting may not be for them.
+- **Sources**, for the rules that are not the textbook's: ILAE Task Force on Sports and Epilepsy (Capovilla, 2016; lifting and swimming in the group with a moderate risk); Levinson, 2017 (73% of the patients who used a calorie app said it fed the illness); NHS hospitals' leaflets after abdominal surgery (walking at once, heavy lifting after 6 to 12 weeks, the surgeon's word first). The lists of exercises kept off are ours, cautious on purpose. **No clinician has reviewed any of it.**
+- 756 plans for 28 kinds of people are built in a test, and none holds a move that is not for that person.
+- The chat answers "I have one arm", "I use a wheelchair", and leads epilepsy, an operation and an eating disorder to the health answers, after "ask your doctor".
+- **First look**: a new profile is light Blue, dark where the phone is, and goes with the phone until a mode is chosen (`prefs.autoLook`, set only by `state.js` freshDB). Everyone who was here before keeps what they had.
+
 # BUNYAN 5.14 — smoother workout, a clearer coach, two themes — 29 December 2026
 
 Owner, with pictures: "the transition between these pages is very slow" (a workout's exercises), and "no bouncing" (the last exercise in the list). Also his yes to "Coach: say less, more clearly" and "everything performance like we did to the dock", and "removing Bunyan red theme at all".

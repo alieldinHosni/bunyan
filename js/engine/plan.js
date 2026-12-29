@@ -221,12 +221,37 @@ AVOID.wait={test:function(n){return AVOID.own.test(n)||/barbell|deadlift|militar
 /* Their own weight as the load (4.97, conditions.js ownHard): hung, on one leg, jumped, pushed up from the floor. */
 AVOID.own={test:function(n){return /pull-?ups?\b|chin-?ups?\b|\bdips?\b|inverted row|hanging|dead hang|body[- ]?(up|tricep)|handstand|push[- ]?ups?\b|lunge|split squat|step[- ]?ups?\b|pistol|sissy|(single|one)[- ]leg|jump|\bhops?\b|bound|skater|burpee|mountain climber|sprint|muscle.?up|rope climb|l-sit|toes to bar|captain|gorilla|superman|nordic|glute.?ham/i.test(n)
   &&!/assisted|machine|stretch|seated|(^| )cable|balance|leg (press|curl|extension)|incline push-?up|wall push|push-?up.*wall|pulldown/i.test(n);}};
+/* Epilepsy or seizures (5.15, conditions.js): no free weight over the face, the head or the back, nothing hung from,
+   climbed or stood upside down on, no jumping onto things. A machine's weight stays on its rails and a cable's in its stack. */
+AVOID.seize={test:function(n){return FREE_OVER(n)||/pull-?ups?\b|chin-?ups?\b|\bdips?\b|hanging|dead hang|muscle.?up|rope climb|handstand|(box|depth|step) jump|jump.*box|good morning|turkish|snatch|jerk|clean|thruster/i.test(n)
+  &&!/assisted|machine|bench dip/i.test(n);}};
+function FREE_OVER(n){var e=(exRec(n)||{}).e;if(!/^(Barbell|Dumbbell|Kettlebell|E-Z Curl Bar|Other)$/.test(e||""))return false;
+  return /bench press|incline.*press|decline.*press|floor press|chest press|board press|pin press|neck press|skull|lying.*(extension|press)|pullover|fly(e|es)?\b|svend/i.test(n)||movementOfEx(n)==="vpush"||/overhead|above head|military/i.test(n)
+    ||e==="Barbell"&&/squat|lunge|split|step[- ]?up|calf raise/i.test(n)&&!/hack|landmine|zercher/i.test(n);}
+/* One arm, one leg or both legs they cannot use (5.15). By what is left in, not by what goes: a move that no word here
+   knows is not offered. One arm: the moves made for one, whatever the legs do with no hands needed, the trunk on its
+   back. One leg: the arms and back seated, lying or in a machine, the leg moves made for one that do not balance on it. Both: seated or lying, arms, back and chest. */
+var ONE_ARM=/(single|one)[- ]arm|^(standing )?concentration curls?$/i,ONE_ARM_NO=/barbell|smith|jammer|push-?up|chin-?up|snatch|clean|jerk|against wall|side plank|floor press|dead ?lift|swing|plank|landmine/i,
+    CORE_FREE=/crunch|sit-?up|reverse crunch|dead ?bug|leg raise|bicycle|air bike|heel touch|glute bridge|pelvic tilt|flutter|scissor|knee (raise|tuck)/i,CORE_NO=/hanging|cable|weighted|barbell|plate|ball|machine|captain|decline|plank|dumbbell|kettlebell|medicine/i,
+    LEGS=/^(Quads|Hamstrings|Glutes|Calves|Adductors)$/,SAT=/seated|sitting|lying|machine|bench press|incline|preacher|pulldown|chest-supported|pec deck|butterfly|concentration/i,SAT_NO=/stand|bent.?over|squat|dead ?lift|kneeling|clean|snatch|smith.*(row|upright)|leg|good morning|stairs|lunge|carry|push-?up|decline/i;
+function trunk(n){return CORE_FREE.test(n)&&!CORE_NO.test(n);}
+AVOID.arm1={test:function(n){var r=exRec(n)||{},m=r.m;if(/stretch|-smr/i.test(n)||isActivity(n))return false;
+  if(m==="Core")return !trunk(n);
+  if(LEGS.test(m))return !(r.e==="Machine"||r.e==="Bodyweight")||/smith|barbell|push-?up|bear|mountain|burpee|plank|crawl|hyperextension|nordic|glute[- ]ham/i.test(n);
+  return !ONE_ARM.test(n)||ONE_ARM_NO.test(n);}};
+AVOID.legs0={test:function(n){var r=exRec(n)||{},m=r.m;if(/stretch|-smr/i.test(n))return LEGS.test(m);if(isActivity(n))return !/hand ?bike|arm (bike|ergometer|crank)|swim|ski ?erg/i.test(n);
+  if(LEGS.test(m))return true;if(m==="Core")return !/crunch|dead ?bug|russian twist/i.test(n)||CORE_NO.test(n)&&!/cable/i.test(n)||/bicycle|reverse|leg|ball/i.test(n);
+  return !SAT.test(n)||SAT_NO.test(n);}};
+AVOID.leg1={test:function(n){var r=exRec(n)||{},m=r.m;if(/stretch|-smr/i.test(n))return false;if(isActivity(n))return !/hand ?bike|arm (bike|ergometer|crank)|swim|ski ?erg|cycl|bike/i.test(n);
+  if(LEGS.test(m))return !(/(single|one)[- ]leg/i.test(n)&&/press|extension|curl|bridge|thrust|seated/i.test(n));
+  if(m==="Core")return !trunk(n);
+  return !SAT.test(n)||SAT_NO.test(n);}};
 /* At the latest weigh-in, as the food targets are. */
 function carries(p){return ownHard(p===S.profile?Object.assign({},p,{weight:lastWeightOf(S.body)||p.weight}):p);}
 function startsEasy(p){return easyStart(p);}
 /* What the plan works around: the sore spots they named, what a condition rules out, and
    the lifts they left out. */
-function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");if(carries(p))l.push("own");if(R&&R.wait)l.push("wait");if(num((p||{}).age)>=60&&(String(((p||{}).steady||{}).fall)==="1"||String(((p||{}).steady||{}).chair)==="0"))l.push("fell");if(((p&&p.conds)||[]).indexOf("osteoporosis")>=0)l.push("bones");return l;}
+function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");if(carries(p))l.push("own");if(R&&R.wait)l.push("wait");if(R&&R.seize)l.push("seize");if(num((p||{}).age)>=60&&(String(((p||{}).steady||{}).fall)==="1"||String(((p||{}).steady||{}).chair)==="0"))l.push("fell");if(((p&&p.conds)||[]).indexOf("osteoporosis")>=0)l.push("bones");return l;}
 /* What an exercise says of itself comes before what its name says (28 Dec): "no" the limits that keep it
    away ("bar" 1: no weights, but a bar, a rack or a plate a home may not have), "ok" those a word in its name would wrongly set (a towel scrunch is no crunch). tools/exercises-waiting.json. */
 function avoids(name,limits){var r=exRec(name)||{};

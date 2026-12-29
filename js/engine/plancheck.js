@@ -123,6 +123,12 @@ function checkPlansAll(){
       why:t("About getting up from a chair, falls and weight lost without trying. Your exercises and food are set by the answers."),
       fix:{label:t("Answer them"),act:"step",step:"older"},sig:[1]});
 
+  /* ---- an operation, three months on (5.15): the light start does not end by itself, nor without their doctor ---- */
+  if(known&&(p.health||[]).indexOf("surgery")>=0&&p.surgAt&&(Date.parse(today())-Date.parse(p.surgAt))/864e5>=84)
+    out.push({id:"ask-surgery",area:usesTrain()?"train":"food",sev:2,title:t("Has your surgeon cleared you to train?"),
+      why:t("It is about three months since your operation. If they said yes, take it off your health answers and your plan grows again. If you have not asked yet, ask first."),
+      fix:{label:t("Update my answer"),act:"step",step:"health"},sig:[p.surgAt]});
+
   /* ---- the targets against the goal ---- */
   if(known&&cur){
     if(noCut(who())&&cur<td*0.95)

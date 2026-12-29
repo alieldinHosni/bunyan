@@ -14,6 +14,7 @@
    "landmarks" some coaches publish are useful starting points with wide individual
    differences, and the app says so where it shows them. */
 import {isActivity} from "../data/activities.js";
+import {S} from "../state.js";
 import {muscleOf, secondaryOf} from "../data/exercises.js";
 import {ceilingFor, RANGE, rangeFor} from "../coach/landmarks.js";
 
@@ -42,6 +43,9 @@ function weeklySets(prog){
   Object.keys(out).forEach(function(m){out[m]=Math.round(out[m]*2)/2;});
   return out;}
 
+/* The muscles nobody can ask them for: legs they cannot use (5.15). Judged as they are, never short. */
+var LEG_M=["Quads","Hamstrings","Glutes","Calves","Adductors"];
+function cannotTrain(m){return LEG_M.indexOf(m)>=0&&((S.profile||{}).limits||[]).indexOf("legs0")>=0;}
 /* Each judged muscle against the range for the goal's training style (train, from
    js/data/goals.js): low, ok or high. A goal with no weekly floor is never "low";
    lo and hi are then null, and only well past the ceiling is "high". */
@@ -50,6 +54,6 @@ function volumeCheck(prog,level,train){
   return JUDGED.map(function(m){
     var s=w[m]||0;
     return {m:m,sets:s,lo:r?r[0]:null,hi:r?r[1]:null,
-      status:r&&s<r[0]*0.7?"low":s>top*1.3?"high":"ok"};});}
+      status:r&&s<r[0]*0.7&&!cannotTrain(m)?"low":s>top*1.3?"high":"ok"};});}
 
-export {JUDGED, perWeek, RANGE, rangeFor, volumeCheck, weeklySets};
+export {cannotTrain, JUDGED, perWeek, RANGE, rangeFor, volumeCheck, weeklySets};
