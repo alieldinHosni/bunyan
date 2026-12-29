@@ -27,11 +27,12 @@ function setupLeft(){
     [num(S.lastBackup)>0,"Save your first backup","Your log is only on this phone until you do.",'data-export="1"',"Back up"]];
   var left=l.filter(function(x){return !x[0];});
   return left.length?{pct:Math.round((l.length-left.length)/l.length*100),next:left[0]}:null;}
+/* The one next step, by its name: "0% complete" on a first day read as a failing mark (owner agreed, 29 Dec). */
 function setupCard(){
   var s=setupLeft();if(!s)return "";
   var C=2*Math.PI*22,n=s.next;
   return '<section class="pnl ypc" data-k="ypc"><svg class="ypc-r" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><circle class="v" cx="26" cy="26" r="22" stroke-dasharray="'+(C*s.pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 26 26)"/></svg>'
-   +'<div><b>'+esc(t("Your profile is {n}% complete")).replace("{n}",'<span class="num">'+s.pct+'</span>')+'</b><p>'+esc(t(n[1]))+'. '+esc(t(n[2]))+'</p><button class="btn sm" '+n[3]+'>'+esc(t(n[4]))+'</button></div></section>';}
+   +'<div><b>'+esc(t(n[1]))+'</b><p>'+esc(t(n[2]))+'</p><button class="btn sm" '+n[3]+'>'+esc(t(n[4]))+'</button></div></section>';}
 
 /* ---- twelve weeks ------------------------------------------------------------------- */
 var KINDS=[["mins","Duration","clock"],["vol","Volume","dumbbell"],["n","Workouts","bars"]];

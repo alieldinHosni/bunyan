@@ -806,7 +806,7 @@ stone-monolith splash. Neither is used anywhere. If you find a gold arch SVG or 
 | --- | --- |
 | `mark.png` | The horse and sword on transparent. Only its shape is used: in the app it is a mask filled with the theme's own colours (`.mk`, `markArt()` in `ui/art.js`) |
 | `icon-180.png`, `icon-512.png`, `icon-maskable-512.png` | The mark in Blue's colours on Blue's ground, for the Home Screen, the tab and the manifest (the maskable one keeps the mark inside Android's safe circle) |
-| `icon-red-180.png`, `icon-mono-180.png` | The same in Red and in Sage. The tab's icon and the Home Screen's follow the theme (`applyLook()` in `ui/theme.js`, and the head of `index.html` before the first paint). Profile → App → **App icon** keeps one of the three whatever the theme instead. A phone keeps the icon it was given when the app was added to its Home Screen: make a backup, add it again, and restore the backup if it opens empty |
+| `icon-mono-180.png` | The same in Black. The tab's icon and the Home Screen's follow the theme (`applyLook()` in `ui/theme.js`, and the head of `index.html` before the first paint). Profile → App → **App icon** keeps one of the two whatever the theme instead. A phone keeps the icon it was given when the app was added to its Home Screen: make a backup, add it again, and restore the backup if it opens empty |
 
 The icons are made by `python3 tools/images.py icons` from `mark.png` and the theme
 colours, so a change of colour is a re-run, not a drawing.
@@ -818,18 +818,17 @@ the ember glow alone, so a missing file never shows a broken screen.
 ### Themes
 
 The theme blocks at the top of `index.html` are the source of truth; nothing else in
-the stylesheet names a colour. Three themes, each in dark and light, chosen in
+the stylesheet names a colour. Two themes, each in dark and light, chosen in
 Profile → App:
 
 | Theme | Built from | Action colour |
 | --- | --- | --- |
 | BUNYAN Blue (default) | Night Navy `#070B1A`, Steel Blue `#5C7FB5`, Sky Blue `#8AB0EC`, Signal Green `#82FC4F` | Sky Blue with navy labels (dark), a deeper steel blue with white (light) |
-| BUNYAN Red | Machine Red `#FF2E3A`, Glacier Blue `#DBF6FF`, on a wine-black ground (dark) | Machine Red, Glacier labels |
 | Sage (stored as `mono`, once Monochrome) | The owner's sage glass reference: deep teal `#142E33`, sage `#53696A`–`#7C8F90`, pale grey `#E0E4E5` | Sage-white with slate labels (dark); deep slate with white labels, white type on the ground and slate type on the glass (light) |
 
 Blue replaced Pink; a profile that had chosen Pink opens in Blue. A profile that never
-chose opens in Blue; one that chose Red or Monochrome keeps it (Monochrome is now Sage).
-Red uses its brand colours exactly. In every theme:
+chose opens in Blue, and so does one that chose Red (taken out in 5.14); one that chose Monochrome
+keeps it. In every theme:
 
 - **The ground** is a blend of two or three of the theme's tones (`--ground`, a layer
   fixed behind the page), not one flat colour.

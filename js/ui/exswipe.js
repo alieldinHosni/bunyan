@@ -1,7 +1,9 @@
 /* Bunyan — moving between a workout's exercises by swipe
-   The exercise follows the finger left and right; let go past a quarter of the screen,
-   or with a quick flick, and the next (or previous) one slides in. Short of that it
-   springs back, so a nudge never changes the exercise.
+   The exercise follows the finger left and right with the next one beside it, edge to
+   edge; let go past a quarter of the screen, or with a quick flick, and the two travel on
+   together. Short of that they go back, so a nudge never changes the exercise. (Until 5.14
+   the old one left on its own, the screen stood empty, and only then did the next one
+   come; owner, 29 Dec: "the transition between these pages is very slow".)
 
    The rules that keep it from firing by mistake:
    - Direction is decided once per touch, after 10px of movement: more across than down is
@@ -21,9 +23,7 @@
 
    The plan pages' tabs move the same way (owner, 3 Nov: "navigate through these pages by
    swiping left and right as I am doing in the workout page"): a pane marked data-pswipe
-   ("tplan" Training, "fplan" Food) is one tab; swiped, the next tab comes in. Those panes
-   hold frosted cards, which lose their blur under a fading parent, so they travel the
-   whole width instead of fading. A touch that starts in something that scrolls sideways
+   ("tplan" Training, "fplan" Food) is one tab; swiped, the next tab comes in. A touch that starts in something that scrolls sideways
    (templates, pills) or on a grip is that thing's, not a swipe. */
 import {isReduced} from "./motion.js";
 import {gestureMs, PAGE, settle} from "./transit.js";
@@ -68,7 +68,8 @@ function holdsTouch(el,p){
   return !!f&&!(kindOf(p)==="ex"&&f.matches("input")&&f!==document.activeElement);}
 
 function onStart(ev){
-  st=null;
+  /* A second finger, or an end never heard: what was being dragged goes back, and its neighbour with it. */
+  cancel();
   if(!H||ev.touches.length!==1||Date.now()<lockUntil)return;
   var t0=ev.target,p=t0&&t0.closest&&t0.closest(SEL);
   /* Below a short page (owner, 21 Dec: Training with a workout put away ends at its
@@ -85,7 +86,7 @@ function onStart(ev){
      beside it was still on screen when the slide ended, and the old tab showed there for
      a moment before it went (owner, 4 Nov). */
   var k0=kindOf(p);
-  st={p:p,k:k0,x:tt.clientX,y:tt.clientY,mode:null,dx:0,w:k0!=="ex"?(document.documentElement.clientWidth||window.innerWidth):(p.offsetWidth||window.innerWidth),
+  st={p:p,k:k0,x:tt.clientX,y:tt.clientY,mode:null,dx:0,w:document.documentElement.clientWidth||window.innerWidth,
       samples:[[Date.now(),tt.clientX]],sy:window.scrollY||0};}
 
 function onMove(ev){
@@ -124,12 +125,12 @@ function onMove(ev){
   var x=H.can(stepOf(st.dir),st.k)?dx:dx*0.3;
   /* A plan page: the highlight over its tabs moves with the finger, the same share of a
      tab as the page has moved of its width (owner, 3 Nov: it lagged behind the page). */
-  if(st.k!=="ex"){if(st.k!=="tab")segFollow(st,x);peekFollow(st,x,stepOf(st.dir));}
+  if(st.k!=="ex"&&st.k!=="tab")segFollow(st,x);
+  peekFollow(st,x,stepOf(st.dir));
   /* A main tab's page: the dock's highlight goes with it (js/ui/dock.js dockFollow). */
   if(st.k==="tab"&&H.follow&&H.can(stepOf(st.dir),"tab"))H.follow(stepOf(st.dir),Math.abs(x)/st.w);
   st.p.style.transition="none";
-  st.p.style.transform="translateX("+Math.round(x)+"px)";
-  if(st.k==="ex")st.p.style.opacity=String(1-Math.min(.35,Math.abs(x)/st.w*.5));}
+  st.p.style.transform="translateX("+Math.round(x)+"px)";}
 
 /* The tabs' highlight: where it was when the drag began, and where the drag has it now. */
 function tabsOf(){return document.querySelector(LIVE+" .psecs");}
@@ -155,6 +156,7 @@ function peekFollow(s,x,toStep){
   if(!s.nb||s.nbStep!==step){
     peekDrop(s);
     var w=takePeek(step,s.k);if(!w)return;
+    if(s.k==="ex"){besideEx(s,w,x);s.nb=w;s.nbStep=step;return;}
     if(!s.base){var t0=s.p.style.transform;s.p.style.transform="";s.base=s.p.getBoundingClientRect();s.p.style.transform=t0;
       /* Scrolled down this tab, the next one comes in from its own top, at the top of the
          screen, not from as far down it as this one was; landing puts the page there. */
@@ -194,6 +196,19 @@ function peekFollow(s,x,toStep){
     if(!tabk)w.style.top=(s.top+Math.max(mb,mn)-Math.max(mb,mc))+"px";
     s.nb=w;s.nbStep=step;}
   s.nb.style.transform="translateX("+Math.round(x+((x||s.dir)<0?s.w:-s.w))+"px)";}
+/* The exercise next door, level with this one, a screen's width away. */
+function besideEx(s,w,x){
+  var r=s.p.getBoundingClientRect(),left=r.left-(new DOMMatrix(getComputedStyle(s.p).transform)).m41;
+  overPage(w,left,r.top,r.width);
+  w.style.transform="translateX("+Math.round(x+((x||s.dir)<0?s.w:-s.w))+"px)";
+  settle(w);}
+/* A copy of an exercise laid over the page where the exercise itself stands. */
+function overPage(w,left,top,width){
+  w.style.cssText="position:fixed;left:"+left+"px;top:"+top+"px;width:"+width+"px;margin:0;padding:0;max-width:none;pointer-events:none;z-index:0";
+  document.body.appendChild(w);
+  var d=top-w.querySelector("[data-exswipe]").getBoundingClientRect().top;
+  if(Math.abs(d)>.5)w.style.top=(top+d)+"px";}
+
 /* The tabs next door, drawn ahead while nothing is happening (owner, 3 Nov: the swipe
    still caught). Drawing one meant laying out the whole page as it would be, and doing
    that as the finger began to move was the hitch at the start of every swipe. Made
@@ -228,6 +243,7 @@ function takePeek(step,k){
 function prepPeeks(){
   pre={};clearTimeout(preT);
   var p=pane();if(!p||!H||!H.peek)return;
+  /* An exercise is drawn as the finger sets out: it is small, and a rest's clock runs on it. */
   var k=kindOf(p);if(k==="ex")return;
   var idle=window.requestIdleCallback||function(f){return setTimeout(f,120);};
   /* One neighbour at a time, each its own task (owner, 30 Nov: "needs to be faster in
@@ -290,24 +306,28 @@ function onEnd(){
      the right; dragged right, the other way round. */
   var from=s.dx<0?1:-1;
   if(isReduced()){peekDrop(s);s.p.style.transition="";s.p.style.transform="";s.p.style.opacity="";H.go(step,s.k);return;}
-  if(s.k!=="ex"){slidePlan(s,step);return;}
-  /* Unhurried both ways (owner, 3 Nov): out over 220 ms, in over 380 ms. */
-  s.p.style.transition="transform 220ms cubic-bezier(0.4,0,1,1),opacity 220ms ease";
-  s.p.style.transform="translateX("+(s.dx<0?-s.w:s.w)+"px)";
-  s.p.style.opacity="0";
-  setTimeout(function(){H.go(step);enter(from);},220);}
+  slidePlan(s,step);}
 
-/* The new exercise arriving: from +1 the right, -1 the left. */
-function enter(from){
-  var p=pane();if(!p)return;
-  if(isReduced()||!from){p.style.transition="";p.style.transform="";p.style.opacity="";return;}
-  var w=p.offsetWidth||window.innerWidth;
-  p.style.transition="none";
-  p.style.transform="translateX("+Math.round(from*w*0.35)+"px)";
-  p.style.opacity="0";
-  void p.offsetWidth;
-  p.style.transition="transform 380ms cubic-bezier(0.2,0.7,0.2,1),opacity 300ms ease";
-  p.style.transform="";p.style.opacity="";}
+/* An exercise changed by a tap (a superset's other picture, Next, ⋯): the one leaving is
+   copied before the change (leave), and the two travel across together after it (enter),
+   as a swipe let go moves them. from: +1 the new one comes from the right, -1 the left. */
+function leave(){
+  var p=pane();if(!p||kindOf(p)!=="ex"||isReduced()||!p.animate||st||document.documentElement.classList.contains("pgmoving"))return null;
+  var r=p.getBoundingClientRect(),w=document.createElement("div"),o=document.createElement("div"),c=p.cloneNode(true);
+  w.id="app";w.className="stillcopy peek";w.setAttribute("aria-hidden","true");w.inert=true;o.className="sess fw";
+  c.querySelectorAll("[id]").forEach(function(e){e.removeAttribute("id");});
+  c.querySelectorAll("img").forEach(function(e){e.decoding="sync";});
+  o.appendChild(c);w.appendChild(o);
+  return {w:w,r:r};}
+function enter(from,old){
+  var p=pane();if(!p||!old||!from||kindOf(p)!=="ex")return;
+  var W=document.documentElement.clientWidth||window.innerWidth,o={duration:PAGE.ms,easing:SE};
+  overPage(old.w,old.r.left,old.r.top,old.r.width);settle(old.w);settle(p);
+  lockUntil=Date.now()+PAGE.ms;
+  var done=function(){old.w.remove();};
+  p.animate([{transform:"translateX("+from*W+"px)"},{transform:"none"}],o);
+  var a=old.w.animate([{transform:"none"},{transform:"translateX("+(-from*W)+"px)"}],Object.assign({fill:"forwards"},o));
+  a.onfinish=a.oncancel=done;setTimeout(done,PAGE.ms+250);}
 
 /* A plan tab let go: the tab you dragged and the next one travel on together, edge to
    edge, from where the finger left them (a still copy of the old one goes out as the new
@@ -333,6 +353,7 @@ function slidePlan(s,step){
        and lining that up with the top of the page that came in scrolled the page down by
        its height (owner, 10 Nov: "opens then shifts the whole page upwards"). */
     var np=s.k==="tab"?document.getElementById("app"):pane();
+    if(s.k==="ex")settle(np);
     [p,np].forEach(function(e){if(e){e.style.transition="none";e.style.transform="";e.style.opacity="";
       if(e.getAnimations)e.getAnimations().forEach(function(x){x.cancel();});}});
     /* The real tab exactly where the one that came in stands: if the page had been
@@ -422,4 +443,4 @@ function initExSwipe(hooks){
   document.addEventListener("click",function(ev){
     if(swallowUntil&&Date.now()<swallowUntil){swallowUntil=0;ev.preventDefault();ev.stopPropagation();}},true);}
 
-export {bindExSwipe, enter, fromOf, initExSwipe, slideTab};
+export {bindExSwipe, enter, fromOf, initExSwipe, leave, slideTab};

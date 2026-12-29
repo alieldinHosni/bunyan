@@ -331,18 +331,26 @@ function glideCards(root,before){
    around and bouncing") ------------------------------------------------------------------
    One movement and nothing else. Only heights move: the row that closes and the one that
    opens change height together over one time and one curve, and the page's own layout carries
-   the rows between and below. The page is not scrolled to make up for it (that, against the
-   rows' own glide, was the jump). It scrolls only when the open exercise would not fit where
-   it lands, no further than it must, in step with the heights: read from the same animation,
-   in the same frame. A finger on the screen takes the scroll back. */
-var ROWS=" rows",_rowScroll=0;
+   the rows between and below. The page moves only when the open exercise would not fit where
+   it lands, no further than it must. It is not scrolled there step by step (until 5.14: the page
+   was still too short to be scrolled that far while the last exercise opened, so it stood and
+   then ran after it, and a scroll goes in whole pixels while heights do not; owner, 29 Dec: "the
+   last exercise at the bottom"). It is put where it will end at once, and the list's own top
+   margin takes up the difference and lets it go in the same layout as the heights: one movement,
+   and a finger on the screen can scroll it meanwhile. */
+var ROWS=" rows";
+/* How far the list stands from its place while it is still moving. */
+function rowsOff(ls){return ls._off?(parseFloat(getComputedStyle(ls).marginTop)||0)-ls._off.base:0;}
+function rowsRest(ls){var o=ls._off;if(!o)return;ls._off=null;o.a.onfinish=o.a.oncancel=null;o.a.cancel();document.documentElement.style.minHeight="";}
 function rowName(x){return String(x.getAttribute("data-k")).replace(/^lvx:\d+:/,"");}
 function snapRows(ls){
-  return {y:window.scrollY,l:[].slice.call(ls.querySelectorAll(":scope>.wkl-x")).map(function(x){
+  return {y:window.scrollY-rowsOff(ls),l:[].slice.call(ls.querySelectorAll(":scope>.wkl-x")).map(function(x){
     var b=x.querySelector(":scope>.wkl-b");
     return {n:rowName(x),el:x,h:x.getBoundingClientRect().height,open:x.classList.contains("open"),body:b,at:b?placeIn(x,b):null};})};}
 function glideRows(ls,was){
-  clearHold();cancelAnimationFrame(_rowScroll);
+  /* Drawn again on its way: it is already at the place it is going to. */
+  var going=!!ls._off;
+  clearHold();rowsRest(ls);
   var rows=[].slice.call(ls.querySelectorAll(":scope>.wkl-x")),by={};was.l.forEach(function(b){by[b.n]=b;});
   rows.forEach(function(x){(x.getAnimations?x.getAnimations():[]).forEach(function(a){if(a.id==="glide")a.cancel();});
     [].slice.call(x.querySelectorAll(":scope>.foldghost")).forEach(function(g){g.remove();});});
@@ -350,7 +358,7 @@ function glideRows(ls,was){
   var y=window.scrollY,vh=window.innerHeight,end=Math.max(0,document.documentElement.scrollHeight-vh),far=0,aim=null;
   var mv=rows.map(function(x){var b=by[rowName(x)],r=x.getBoundingClientRect(),m={x:x,b:b,h0:b?b.h:0,h1:r.height,top:r.top+y};
     far=Math.max(far,Math.abs(m.h1-m.h0));if(x.classList.contains("open")&&!(b&&b.open))aim=m;return m;}).filter(function(m){return Math.abs(m.h1-m.h0)>=1;});
-  var y1=was.y;
+  var y1=going&&!aim?y:was.y;
   if(aim){var hd=document.querySelector("#app .ss-top"),dk=ls.querySelector(".wkdock"),top=(hd?hd.getBoundingClientRect().height:0)+8,foot=vh-(dk?dk.offsetHeight+16:16);
     if(aim.top+aim.h1-y1>foot)y1=aim.top+aim.h1-foot;
     if(aim.top-y1<top)y1=aim.top-top;}
@@ -360,20 +368,20 @@ function glideRows(ls,was){
     var nx=null;was.l.slice(i+1).some(function(c){nx=rows.filter(function(x){return rowName(x)===c.n;})[0]||null;return !!nx;});
     if(b.el.isConnected)b.el.remove();foldAway(b.el,ls,nx||ls.querySelector(".wkl-end"),b.h);far=Math.max(far,b.h);});
   if(!mv.length&&y1===was.y){if(window.scrollY!==y1)window.scrollTo(0,y1);return;}
-  var T=foldMs(Math.max(far,Math.abs(y1-was.y))),lead=null;holdBusy(T);
+  var T=foldMs(Math.max(far,Math.abs(y1-was.y)));holdBusy(T);
   mv.forEach(function(m){var x=m.x,b=m.b,body=x.querySelector(":scope>.wkl-b");
     x.style.overflow="clip";
-    var a=x.animate([{height:m.h0+"px"},{height:m.h1+"px"}],{duration:T,easing:FOLD_EASE});a.id="glide";lead=lead||a;
+    var a=x.animate([{height:m.h0+"px"},{height:m.h1+"px"}],{duration:T,easing:FOLD_EASE});a.id="glide";
     var off=function(){x.style.overflow="";};a.onfinish=off;a.oncancel=off;
     if(b&&b.body&&!body)ghostIn(x,b.body,b.at,T);else if(body&&!(b&&b.body))showIn(body,T);});
-  if(window.scrollY!==was.y)window.scrollTo(0,was.y);
-  if(y1===was.y)return;
-  if(!lead)lead=ls.animate([{opacity:1},{opacity:1}],{duration:T,easing:FOLD_EASE});
-  var free=function(){cancelAnimationFrame(_rowScroll);window.removeEventListener("touchstart",free);window.removeEventListener("wheel",free);};
-  var step=function(){var p=lead.playState==="idle"||lead.playState==="finished"?1:lead.effect.getComputedTiming().progress;if(p==null)p=1;
-    window.scrollTo(0,was.y+(y1-was.y)*p);if(p<1)_rowScroll=requestAnimationFrame(step);else free();};
-  window.addEventListener("touchstart",free,{passive:true});window.addEventListener("wheel",free,{passive:true});
-  _rowScroll=requestAnimationFrame(step);}
+  var d=y1-was.y;
+  if(Math.abs(d)>=.5){
+    var base=parseFloat(getComputedStyle(ls).marginTop)||0,
+        m=ls.animate([{marginTop:(base+d)+"px"},{marginTop:base+"px"}],{duration:T,easing:FOLD_EASE});m.id="glide";
+    ls._off={a:m,base:base};m.onfinish=m.oncancel=function(){rowsRest(ls);};
+    /* Room to stand there from the first frame, on a list shorter than the screen. */
+    document.documentElement.style.minHeight=(y1+vh)+"px";}
+  if(window.scrollY!==y1)window.scrollTo(0,y1);}
 
 function foldAway(g,up,next,h){
   g.removeAttribute("data-k");g.removeAttribute("id");g.querySelectorAll("[id]").forEach(function(x){x.removeAttribute("id");});

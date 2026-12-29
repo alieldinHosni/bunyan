@@ -23,19 +23,19 @@ function ckFacts(c){
   var L=[];
   if(c.planned)L.push(fill(t("Workouts: {n} of {p} planned"),{n:c.done,p:c.planned}));
   else if(c.done)L.push(fill(t("Workouts: {n}"),{n:c.done}));
-  if(c.rpe)L.push(fill(t(c.rpe.target?"Effort: RPE {r} on average over {n} sets, against about {t} planned":"Effort: RPE {r} on average over {n} sets"),
-    {r:c.rpe.avg,n:c.rpe.n,t:c.rpe.target}));
+  if(c.rpe)L.push(/* In words: harder or easier than the plan asked, by more than half a step of the ten (ours). */
+    c.rpe.target?t(c.rpe.avg-c.rpe.target>.5?"Effort: harder than planned":c.rpe.target-c.rpe.avg>.5?"Effort: easier than planned":"Effort: as planned"):fill(t("Effort: about {r} out of 10"),{r:c.rpe.avg}));
   if(c.sore)L.push(fill(t("Soreness: {s} out of 10 on average, on the {n} days you logged it"),{s:c.sore.avg,n:c.sore.n}));
-  if(c.food)L.push(fill(t(c.food.target?"Food: logged on {n} days, {k} kcal a day on average against {t}":"Food: logged on {n} days, {k} kcal a day on average"),
+  if(c.food)L.push(fill(t(c.food.target?"Food: about {k} kcal a day, your target is {t} ({n} days logged)":"Food: about {k} kcal a day ({n} days logged)"),
     {n:c.food.n,k:fmtN(c.food.avg),t:fmtN(c.food.target||0)}));
-  if(c.food&&c.food.pTarget)L.push(fill(t("Protein: {p} g a day on average against {t} g"),{p:c.food.p,t:c.food.pTarget}));
-  if(c.steps)L.push(fill(t(c.steps.target?"Steps: {s} a day on average against {t}, on the {n} days you logged them":"Steps: {s} a day on average, on the {n} days you logged them"),
+  if(c.food&&c.food.pTarget)L.push(fill(t("Protein: about {p} g a day, your target is {t} g"),{p:c.food.p,t:c.food.pTarget}));
+  if(c.steps)L.push(fill(t(c.steps.target?"Steps: about {s} a day, your goal is {t}":"Steps: about {s} a day"),
     {s:fmtN(c.steps.avg),t:fmtN(c.steps.target||0),n:c.steps.n}));
   /* The main lifts over the last six weeks: said when it is good news too. */
   if(c.lifts)L.push([c.lifts.up?fill(t(c.lifts.up===1?"1 main lift rising":"{n} main lifts rising"),{n:c.lifts.up}):"",
     c.lifts.flat?fill(t(c.lifts.flat===1?"1 holding":"{n} holding"),{n:c.lifts.flat}):"",
     c.lifts.down?fill(t(c.lifts.down===1?"1 slipping":"{n} slipping"),{n:c.lifts.down}):""].filter(Boolean).join(" · "));
-  if(c.weight)L.push(fill(t(c.weight.pace!=null?"Weight: {r} a week, an estimate from {n} weigh-ins over three weeks; your goal's pace is {p}":"Weight: {r} a week, an estimate from {n} weigh-ins over three weeks"),
+  if(c.weight)L.push(fill(t(c.weight.pace!=null?"Weight: about {r} a week, and your goal needs {p}":"Weight: about {r} a week"),
     {r:signed(c.weight.perWeek),n:c.weight.n,p:signed(c.weight.pace||0)}));
   return L;}
 
@@ -43,15 +43,15 @@ function ckFacts(c){
 function ckChange(x){
   if(x.kind==="days")return {text:fill(t("You trained {a} times last week and {b} the week before, against {p} planned. A {n}-day week, built for you, fits the weeks you have."),
     {a:x.done,b:x.donePrev,p:x.planned,n:x.to}),btn:fill(t("Build a {n}-day week"),{n:x.to})};
-  if(x.kind==="kcal")return {text:t(x.why==="slow"?(x.by<0?"Weight is coming off at under half your goal's pace, on a week you ate to target. A little less: {k} kcal a day.":"Weight is going on at under half your goal's pace, on a week you ate to target. A little more: {k} kcal a day.")
+  if(x.kind==="kcal")return {text:t(x.why==="slow"?(x.by<0?"You are losing weight slower than you planned, though you ate to your target. A little less: {k} kcal a day.":"You are gaining weight slower than you planned, though you ate to your target. A little more: {k} kcal a day.")
       :x.why==="fast"?(x.by>0?"Weight is coming off faster than your goal's pace, which costs muscle. A little more: {k} kcal a day.":"Weight is going on faster than your goal's pace, most of it fat. A little less: {k} kcal a day.")
       :(x.by>0?"Your weight is drifting down while the goal is to hold it. A little more: {k} kcal a day.":"Your weight is drifting up while the goal is to hold it. A little less: {k} kcal a day."))
       .replace("{k}",fmtN(x.to))+" "+t("Then another week to see."),btn:fill(t("Set {k} kcal"),{k:fmtN(x.to)})};
   if(x.kind==="deload")return {text:t(x.sore&&x.hard?"Sore most days and the sets harder than planned: a lighter week, then build back up."
       :x.sore?"Sore on three days or more: a lighter week lets it settle, then build back up."
       :"Your sets were well harder than planned: a lighter week, then build back up."),btn:t("Start a lighter week")};
-  if(x.kind==="balance")return {text:[x.low.length?fill(t("Under your range of {lo} sets a week: {m}."),{lo:x.lo,m:list(x.low)}):"",
-      x.high.length?fill(t("Well over {hi} sets a week: {m}."),{hi:x.hi,m:list(x.high)}):""].filter(Boolean).join(" "),btn:t("Balance the volume")};
+  if(x.kind==="balance")return {text:[x.low.length?fill(t("Too few sets a week (under {lo}): {m}."),{lo:x.lo,m:list(x.low)}):"",
+      x.high.length?fill(t("Too many sets a week (well over {hi}): {m}."),{hi:x.hi,m:list(x.high)}):""].filter(Boolean).join(" "),btn:t("Even out my week")};
   /* The target is right; the eating is what moved the scale (or held it). */
   if(x.kind==="eat")return {text:fill(t(x.over>0?"You ate about {d} kcal a day over your target of {t}, so the target itself is not what slowed you down. Keep it, and bring the eating back to it: the meal plan is built to it."
       :"You ate about {d} kcal a day under your target of {t}, so the target itself is not what held you back. Keep it, and eat up to it: the meal plan is built to it."),

@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v513";
+const CACHE = "bunyan-v514";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -19,7 +19,7 @@ const isThumb = u => u.origin === self.location.origin && /\/img\/exp?\/[^/]+\.w
    by its handler below, so it no longer blocks first install. */
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-samsung.webmanifest", "./icon-square-512.png",
                "./exercises.json", "./foods.json",
-               "./icon-180.png", "./icon-512.png", "./icon-maskable-512.png", "./icon-red-180.png", "./icon-mono-180.png",
+               "./icon-180.png", "./icon-512.png", "./icon-maskable-512.png", "./icon-mono-180.png",
                "./img/visuals/barbell-light.webp",
                "./img/visuals/bench-light.webp",
                "./img/visuals/calendar-light.webp",
@@ -522,25 +522,25 @@ const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-samsu
                "./img/food/zurbian-s.webp", "./img/food/zurbian-l.webp",
                /* A picture for each program in each of the six looks: a change of theme works offline. */
                "./img/covers/ap-blue-dark.webp", "./img/covers/ap-blue-light.webp", "./img/covers/ap-mono-dark.webp", "./img/covers/ap-mono-light.webp",
-               "./img/covers/ap-red-dark.webp", "./img/covers/ap-red-light.webp", "./img/covers/arnold-blue-dark.webp", "./img/covers/arnold-blue-light.webp",
-               "./img/covers/arnold-mono-dark.webp", "./img/covers/arnold-mono-light.webp", "./img/covers/arnold-red-dark.webp", "./img/covers/arnold-red-light.webp",
+               "./img/covers/arnold-blue-dark.webp", "./img/covers/arnold-blue-light.webp",
+               "./img/covers/arnold-mono-dark.webp", "./img/covers/arnold-mono-light.webp",
                "./img/covers/bro-blue-dark.webp", "./img/covers/bro-blue-light.webp", "./img/covers/bro-mono-dark.webp", "./img/covers/bro-mono-light.webp",
-               "./img/covers/bro-red-dark.webp", "./img/covers/bro-red-light.webp", "./img/covers/bw-blue-dark.webp", "./img/covers/bw-blue-light.webp",
-               "./img/covers/bw-mono-dark.webp", "./img/covers/bw-mono-light.webp", "./img/covers/bw-red-dark.webp", "./img/covers/bw-red-light.webp",
+               "./img/covers/bw-blue-dark.webp", "./img/covers/bw-blue-light.webp",
+               "./img/covers/bw-mono-dark.webp", "./img/covers/bw-mono-light.webp",
                "./img/covers/db-blue-dark.webp", "./img/covers/db-blue-light.webp", "./img/covers/db-mono-dark.webp", "./img/covers/db-mono-light.webp",
-               "./img/covers/db-red-dark.webp", "./img/covers/db-red-light.webp", "./img/covers/fb-blue-dark.webp", "./img/covers/fb-blue-light.webp",
-               "./img/covers/fb-mono-dark.webp", "./img/covers/fb-mono-light.webp", "./img/covers/fb-red-dark.webp", "./img/covers/fb-red-light.webp",
+               "./img/covers/fb-blue-dark.webp", "./img/covers/fb-blue-light.webp",
+               "./img/covers/fb-mono-dark.webp", "./img/covers/fb-mono-light.webp",
                "./img/covers/fl-blue-dark.webp", "./img/covers/fl-blue-light.webp", "./img/covers/fl-mono-dark.webp", "./img/covers/fl-mono-light.webp",
-               "./img/covers/fl-red-dark.webp", "./img/covers/fl-red-light.webp", "./img/covers/foot-blue-dark.webp", "./img/covers/foot-blue-light.webp",
-               "./img/covers/foot-mono-dark.webp", "./img/covers/foot-mono-light.webp", "./img/covers/foot-red-dark.webp", "./img/covers/foot-red-light.webp",
+               "./img/covers/foot-blue-dark.webp", "./img/covers/foot-blue-light.webp",
+               "./img/covers/foot-mono-dark.webp", "./img/covers/foot-mono-light.webp",
                "./img/covers/glute-blue-dark.webp", "./img/covers/glute-blue-light.webp", "./img/covers/glute-mono-dark.webp", "./img/covers/glute-mono-light.webp",
-               "./img/covers/glute-red-dark.webp", "./img/covers/glute-red-light.webp", "./img/covers/ppl-blue-dark.webp", "./img/covers/ppl-blue-light.webp",
-               "./img/covers/ppl-mono-dark.webp", "./img/covers/ppl-mono-light.webp", "./img/covers/ppl-red-dark.webp", "./img/covers/ppl-red-light.webp",
+               "./img/covers/ppl-blue-dark.webp", "./img/covers/ppl-blue-light.webp",
+               "./img/covers/ppl-mono-dark.webp", "./img/covers/ppl-mono-light.webp",
                "./img/covers/ppl3-blue-dark.webp", "./img/covers/ppl3-blue-light.webp", "./img/covers/ppl3-mono-dark.webp", "./img/covers/ppl3-mono-light.webp",
-               "./img/covers/ppl3-red-dark.webp", "./img/covers/ppl3-red-light.webp", "./img/covers/sl5-blue-dark.webp", "./img/covers/sl5-blue-light.webp",
-               "./img/covers/sl5-mono-dark.webp", "./img/covers/sl5-mono-light.webp", "./img/covers/sl5-red-dark.webp", "./img/covers/sl5-red-light.webp",
+               "./img/covers/sl5-blue-dark.webp", "./img/covers/sl5-blue-light.webp",
+               "./img/covers/sl5-mono-dark.webp", "./img/covers/sl5-mono-light.webp",
                "./img/covers/ul-blue-dark.webp", "./img/covers/ul-blue-light.webp", "./img/covers/ul-mono-dark.webp", "./img/covers/ul-mono-light.webp",
-               "./img/covers/ul-red-dark.webp", "./img/covers/ul-red-light.webp",
+              
                /* Every module is required for the app to run at all, unlike an
                   image, so all of them are precached. */
                "./js/util.js", "./js/units.js", "./js/db.js", "./js/scan.js", "./js/data/exercises.js", "./js/data/splits.js", "./js/engine/plan.js", "./js/state.js", "./js/engine/formulas.js", "./js/engine/nutrition.js", "./js/i18n/dict.js", "./js/knowledge/cues.js", "./js/knowledge/acute-variables.js", "./js/knowledge/nutrition-principles.js", "./js/knowledge/scope.js", "./js/engine/kb.js", "./js/engine/logfix.js", "./js/engine/kbsearch.js", "./js/engine/recovery.js", "./js/coach/recovery.js", "./js/engine/missed.js", "./js/coach/missed.js", "./js/coach/recap.js", "./js/engine/build.js", "./js/engine/conditions.js", "./js/engine/corrective.js", "./js/engine/phase.js", "./js/engine/zones.js", "./js/engine/barriers.js", "./js/knowledge/conditions.js", "./js/engine/habits.js", "./js/engine/checkin.js", "./js/coach/checkin.js", "./js/ui/checkin.js", "./js/engine/faq.js", "./js/data/faq.js", "./js/data/faq-fuel.js", "./js/coach/commands.js", "./js/coach/safety.js", "./js/coach/understand.js", "./js/knowledge/adherence.js", "./js/knowledge/anatomy.js", "./js/knowledge/assessments.js", "./js/knowledge/balance.js", "./js/knowledge/cardio.js", "./js/knowledge/core.js", "./js/knowledge/corrective.js", "./js/knowledge/epidemiology.js", "./js/knowledge/glossary.js", "./js/knowledge/general.js", "./js/coach/guard.js", "./js/knowledge/imbalances.js", "./js/knowledge/modalities.js", "./js/knowledge/phases.js", "./js/knowledge/plyometrics.js", "./js/knowledge/saq.js", "./js/coach/context.js", "./js/coach/reconcile.js", "./js/ui/agent.js", "./js/ui/handlers/actions.js", "./js/i18n/exnames.js", "./js/i18n/exwhole.js", "./js/ui/view.js", "./js/ui/views/home.js", "./js/ui/views/train.js", "./js/ui/views/session.js", "./js/ui/views/finish.js", "./js/ui/views/progress.js", "./js/ui/views/food.js", "./js/ui/views/profile.js", "./js/ui/sheets.js", "./js/ui/render.js", "./js/ui/steady.js", "./js/ui/solutions.js", "./js/ui/road.js", "./js/ui/nav.js", "./js/ui/sheetdrag.js", "./js/ui/patch.js", "./js/ui/motion.js", "./js/ui/datebar.js", "./js/engine/text.js", "./js/ui/actions.js", "./js/app.js",

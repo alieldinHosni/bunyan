@@ -229,12 +229,12 @@
    (owner, 27 Dec); without one it uses the whole icon. Every other browser keeps it. */
 try{if(/SamsungBrowser/.test(navigator.userAgent))document.querySelector('link[rel="manifest"]').setAttribute("href","manifest-samsung.webmanifest");}catch(e){}
 try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.documentElement;
-  /* Pink was replaced by Blue: a phone that last showed Pink opens in Blue. */
-  if(l[0]==="pink")l[0]="blue";
-  if(/^(red|blue|mono)$/.test(l[0]))d.setAttribute("data-palette",l[0]);
+  /* Pink and Red were replaced by Blue: a phone that last showed one opens in Blue. */
+  if(/^(pink|red)$/.test(l[0]))l[0]="blue";
+  if(/^(blue|mono)$/.test(l[0]))d.setAttribute("data-palette",l[0]);
   /* The icon chosen in Settings, else the theme's. */
-  var ic=/^(red|blue|mono)$/.test(l[2])?l[2]:l[0];
-  if(/^(red|mono)$/.test(ic))[].forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'),
+  var ic=/^(blue|mono)$/.test(l[2])?l[2]:l[0];
+  if(ic==="mono")[].forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'),
     function(k){k.setAttribute("href","icon-"+ic+"-180.png");});
   if(/^(dark|light)$/.test(l[1])){d.setAttribute("data-theme",l[1]);document.querySelector('meta[name="color-scheme"]').setAttribute("content","only "+l[1]);}
   /* The intro, decided before its first frame (owner, 25 Nov: "the intro sometimes
@@ -353,11 +353,11 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
      a press stays quick, since it answers a finger. *//* A change of tab and the coach panel: a touch slower than a screen, with a little
      spring at the end so they land rather than stop. --m-kb follows the iPhone keyboard. */
 /* ---- themes ---------------------------------------------------------------------
-   Three BUNYAN themes — Blue (the default), Red and Sage (stored as "mono", once
-   Monochrome) — each in dark and light,
+   Two BUNYAN themes — Blue (the default) and Black (stored as "mono", once Monochrome,
+   then Sage) — each in dark and light,
    chosen in App settings (Theme, and Mode). A theme is a block of the same tokens below;
    nothing else in this stylesheet names a colour, so every surface, control, chart,
-   drawing and photo follows the one that is on. html carries data-palette (red, blue,
+   drawing and photo follows the one that is on. html carries data-palette (blue,
    mono) and data-theme (dark, light); any element can carry them too, which is how the
    theme picker draws each theme's preview inside whichever theme is on.
 
@@ -369,13 +369,11 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    destructive and error · gold earned · scrim the overlay · glow-rgb coloured light ·
    img-tone how photos are recoloured · mac-p/c/f the macro series, validated as a set.
 
-   Red uses the brand's Machine Red and Glacier Blue exactly as the reference swatches
-   give them. Blue is built from the night-blue reference the owner chose to replace
-   Pink with: its navy ground, its steel blue and its signal green. Sage is the owner's
-   sage glass reference. All three are glass on a blended ground (the cards, the dock
+   Blue is built from the night-blue reference the owner chose to replace
+   Pink with: its navy ground, its steel blue and its signal green. Both are glass on a blended ground (the cards, the dock
    and the controls frost what lies behind them), saturated in their own colours. */
 :root{
-  --machine-red:#FF2E3A; --glacier-blue:#DBF6FF; --signal-red:#E7172E; --red-navy:#03060F;
+  --machine-red:#FF2E3A; --glacier-blue:#DBF6FF;
   --zero-black:#050505; --ghost-green:#D7FFE0;
   --night-navy:#070B1A; --steel-blue:#5C7FB5; --sky-blue:#8AB0EC; --signal-green:#82FC4F;
 }
@@ -439,40 +437,6 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --scrim:rgba(0,0,0,.32); --img-tone:saturate(.9); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
   --bg-rgb:245,248,253; --accent-rgb:62,111,175; --accentHi-rgb:41,79,130; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
 }
-[data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --bg:#080A15; --raised:#171421; --tertiary:color-mix(in srgb,var(--raised) 55%,var(--border)); --surface:var(--tertiary); --border:#302330;
-  --text:#F8F5F7; --sub:#B6AAB0; --dim:#B6AAB0; --disabled:color-mix(in srgb,var(--sub) 55%,var(--bg)); --faint:var(--sub);
-  --input:var(--raised); --selected:#351722; --hover:#461A28;
-  --accent:#D9102D; --strong:#FF6579; --accentHi:#FF6579; --onAccent:#FFFFFF; --accent-deep:var(--accent);
-  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(217,16,45,.34); --accent-dark:var(--selected);
-  --secondary:var(--text); --figure:var(--text);
-  --ok:#16A34A; --okSoft:color-mix(in srgb,#16A34A 16%,var(--raised)); --onOk:var(--bg);
-  --warning:#D97706; --gold:var(--warning); --danger:color-mix(in srgb,#DC2626 75%,#FFFFFF);
-  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:color-mix(in srgb,#496A9F 75%,#FFFFFF);
-  --glow:transparent; --glow-rgb:217,16,45; --accent-glow:transparent;
-  --mac-p:var(--accent); --mac-c:var(--strong); --mac-f:var(--sub);
-  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
-  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
-  --scrim:rgba(0,0,0,.6); --img-tone:saturate(.6); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
-  --bg-rgb:8,10,21; --accent-rgb:217,16,45; --accentHi-rgb:255,101,121; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
-}
-[data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --bg:#FAF7F8; --raised:#FFFFFF; --tertiary:color-mix(in srgb,var(--raised) 55%,var(--border)); --surface:var(--tertiary); --border:#E9E1E4;
-  --text:#21151A; --sub:color-mix(in srgb,#796D73 88%,var(--text)); --dim:var(--sub); --disabled:color-mix(in srgb,var(--sub) 55%,var(--bg)); --faint:var(--sub);
-  --input:var(--raised); --selected:#FCE8EC; --hover:#F8E0E5;
-  --accent:#D9102D; --strong:#A20D24; --accentHi:#A20D24; --onAccent:#FFFFFF; --accent-deep:var(--accent);
-  --accentSoft:var(--selected); --accent-tint:var(--selected); --accent-edge:rgba(217,16,45,.34); --accent-dark:var(--selected);
-  --secondary:var(--text); --figure:var(--text);
-  --ok:color-mix(in srgb,#16A34A 80%,#000000); --okSoft:color-mix(in srgb,#16A34A 16%,var(--raised)); --onOk:#FFFFFF;
-  --warning:color-mix(in srgb,#D97706 80%,#000000); --gold:var(--warning); --danger:#DC2626;
-  --danger-fill:#DC2626; --danger-deep:#DC2626; --onDanger:#FFFFFF; --info:#496A9F;
-  --glow:transparent; --glow-rgb:217,16,45; --accent-glow:transparent;
-  --mac-p:var(--accent); --mac-c:var(--strong); --mac-f:var(--sub);
-  --glass:var(--raised); --glass-solid:var(--raised); --glass-hi:var(--border); --glass-btn:var(--tertiary); --glass-btn-edge:var(--border);
-  --hair:var(--border); --hair-hi:var(--border); --seg-track:var(--tertiary); --bar-track:var(--border);
-  --scrim:rgba(0,0,0,.32); --img-tone:saturate(.9); --shadow-card:none; --well:var(--bg); --card-fill:var(--raised);
-  --bg-rgb:250,247,248; --accent-rgb:217,16,45; --accentHi-rgb:162,13,36; --danger-rgb:220,38,38; --warning-rgb:217,119,6; --gold-rgb:217,119,6;
-}
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
   --bg:#121212; --raised:#1E1E1E; --tertiary:#292929; --surface:var(--tertiary); --border:#333333;
   --text:#FFFFFF; --sub:#A3A3A3; --dim:#A3A3A3; --disabled:#666666; --faint:var(--sub);
@@ -532,18 +496,6 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
   --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
 }
-[data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
-  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
-  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-}
-[data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
-  --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
-  --dock-pill:color-mix(in srgb,var(--accentHi) 10%,transparent); --dock-pill-ink:var(--accentHi); --dock-flag:var(--ok);
-  --ground:var(--bg); --card:var(--raised); --card-edge:var(--border);
-}
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
   --dock-bar:color-mix(in srgb,var(--raised) 93%,transparent); --dock-bar-solid:var(--raised); --dock-hair:var(--border);
   --dock-dot:transparent; --dock-dot-solid:var(--raised); --dock-dot-edge:transparent; --dock-dot-ink:var(--sub);
@@ -565,12 +517,10 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
 :root,[data-palette],[data-theme]{--color-action-fill:var(--accent);--color-action-edge:transparent;
   --color-danger-action-fill:var(--danger-deep)}
 
-/* Since 26 Oct Red's accent is Signal Red (#E7172E), which carries a white label at 4.6:1,
-   so Red's action fill is its accent like the other themes. */
 /* ---- the workout's surfaces (owner's mockup, 26 Oct; values sampled from it) ----------
    Deep navy cards with a luminous blue rim, brighter along the top, and a soft glow; blue-
    tinted secondary type; the check as a light gradient with a glow under it. Exact in Blue
-   dark; Red dark keeps the same navy with Signal Red for the action (red on navy); Sage and
+   dark; Black and
    the light modes keep their own card glass. */
 :root,[data-palette],[data-theme]{
   --wk-page:var(--bg); --wk-card:var(--card); --wk-rim:var(--card-edge); --wk-rim-hi:var(--glass-hi); --wk-glow:transparent;
@@ -602,18 +552,6 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --mq-skin:#949DA9; --mq-metal:#4B5568; --mq-pad:#3A4254; --mq-steel:#C9D0DA; --mq-mark:#3D6AA8;
   --mq-rim:#E9F0F7; --mq-bounce:#9DB7D8; --mq-deep:#1F4FA8; --mq-hot:#3D7CF0; --mq-shade:.9;
   --mq-arrow:#177530; --mq-arrow-glow:#7CC79A;
-}
-[data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#050A13; --mq-pool:#2068C4; --mq-pool-k:1;
-  --mq-skin:#656A73; --mq-metal:#373E49; --mq-pad:#343942; --mq-steel:#949CAC; --mq-mark:#C2474C;
-  --mq-rim:#B1D6FF; --mq-bounce:#6198E4; --mq-deep:#E44C3B; --mq-hot:#FFAC7B; --mq-shade:1;
-  --mq-arrow:#84BAFF; --mq-arrow-glow:#468CFF;
-}
-[data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#C9DCE6; --mq-pool:#A6875B; --mq-pool-k:-.3;
-  --mq-skin:#949DA9; --mq-metal:#4E5866; --mq-pad:#3B434F; --mq-steel:#C9D0DA; --mq-mark:#D9303B;
-  --mq-rim:#E9F0F7; --mq-bounce:#9DB7D8; --mq-deep:#E0202E; --mq-hot:#FF6A4D; --mq-shade:.9;
-  --mq-arrow:#1F6FE0; --mq-arrow-glow:#7FB0F5;
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
   --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#000000; --mq-pool:#5A5A5E; --mq-pool-k:.8;
@@ -657,9 +595,8 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --color-data-protein:var(--mac-p); --color-data-carbs:var(--mac-c); --color-data-fat:var(--mac-f);
   --color-set-target:var(--dim); --color-set-active:var(--accent); --color-set-done:var(--ok);
 }
-/* Photos are drawn in Bunyan red. A theme that is not red recolours them on the way to
-   the screen with --img-tone: Blue turns their red to its blue, Sage to its teal, Red
-   leaves them alone. :where() keeps this at no specificity, so a rule that gives
+/* Photos are drawn in Bunyan red. Each theme recolours them on the way to
+   the screen with --img-tone: Blue turns their red to its blue, Black takes the colour out. :where() keeps this at no specificity, so a rule that gives
    one of them its own filter (a glow) still applies — and every such rule starts its
    filter with var(--img-tone) too. */
 :where(img[src$="intro.jpg"],img[src$="rest-swirl.jpg"],#splash .sp-art){filter:var(--img-tone)}
@@ -5296,8 +5233,8 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .fw-acti{display:grid;place-items:center;color:var(--accent)}
 .fw-acti svg{width:132px;height:132px}
 /* With a distance to type as well, a smaller mark: the button stays on the screen. */
-.sess.fw .fw-pane:has(#in_km) .fw-acti svg{width:72px;height:72px}
-.sess.fw .fw-pane:has(#in_km) .fw-hero{height:96px}
+.sess.fw .fw-pane:has(.act-km) .fw-acti svg{width:72px;height:72px}
+.sess.fw .fw-pane:has(.act-km) .fw-hero{height:96px}
 .sess.fw .fw-pane:has(.fw-actx) .fw-mid{height:auto;margin-bottom:var(--s4)}
 .run-ctl{display:flex;gap:var(--s2)}
 #app .run-ctl .btn{flex:1 1 0;width:auto;min-width:0;height:68px;margin:0;border-radius:var(--rpill)}
@@ -5368,6 +5305,7 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
    long list costs what is in view. The size it held last stands in for it meanwhile,
    so the scrollbar does not jump. */
 .libtrow,.pkrow{content-visibility:auto;contain-intrinsic-size:auto 76px}
+.exgrid>.excard{content-visibility:auto;contain-intrinsic-size:auto 221px}
 .libmore{display:block;margin:14px auto 0}
 .libtrow .trow-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .exd-form2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
@@ -6912,9 +6850,7 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 
 /* Training's shortcuts and tools. The day's card is .pday (program covers). */
 [data-theme=light] .day-object{mix-blend-mode:multiply}
-[data-palette=red] .day-object{filter:hue-rotate(127deg)}
 [data-palette=mono] .day-object{filter:grayscale(1)}
-[data-theme=dark][data-palette=red] .day-object{filter:hue-rotate(127deg) contrast(1.42);mix-blend-mode:screen}
 [data-theme=dark] .day-object{mask-image:radial-gradient(ellipse,black 55%,transparent 76%)}
 .training-tools{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
 #app .prest .training-tools .thero2-add{margin:0}
@@ -6966,8 +6902,6 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .plan-empty{text-align:center;display:grid;gap:var(--s3);padding-bottom:var(--s6)}
 .plan-empty img{display:block;width:100%;height:auto;mask-image:radial-gradient(ellipse,black 54%,transparent 72%)}
 [data-theme=light] .plan-empty img{mix-blend-mode:multiply}
-[data-palette=red] .plan-empty img{filter:hue-rotate(127deg)}
-[data-theme=dark][data-palette=red] .plan-empty img{filter:hue-rotate(127deg) contrast(1.32);mix-blend-mode:screen}
 [data-palette=mono] .plan-empty img{filter:grayscale(1)}
 [dir=rtl] .plan-empty img{transform:scaleX(-1)}
 .plan-empty button:not(.btn){min-height:var(--hit);color:var(--strong);background:none;border:0;font-size:16px;font-weight:600}
@@ -7016,7 +6950,6 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 /* On its own patch of the page, so the drawing's black or white ground blends into it. */
 .fw :is(.fw-pic,.fw-nxa):has(.fw-art){background:var(--wk-page);isolation:isolate}
 [data-theme=dark] .fw .fw-art{mix-blend-mode:screen}
-[data-palette=red] .fw .fw-art{filter:url(#inkRed)}
 [data-palette=mono] .fw .fw-art{filter:url(#inkMono)}
 .fw .fw-fig{width:auto;height:100%;aspect-ratio:724/842;-webkit-mask-image:linear-gradient(black 70%,transparent);mask-image:linear-gradient(black 70%,transparent)}
 .fw .fw-fig.low{-webkit-mask-image:linear-gradient(transparent,black 30%);mask-image:linear-gradient(transparent,black 30%)}
@@ -7287,7 +7220,6 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 :root{--fs-line:color-mix(in srgb,var(--border) 92%,var(--sub));--fs-well:color-mix(in srgb,var(--border) 45%,var(--bg));--fs-water:var(--accent);
   --fs-p:clamp(136px,calc(var(--scr) - env(safe-area-inset-top) - 628px),216px)}
 [data-theme=light]{--fs-well:color-mix(in srgb,var(--border) 72%,var(--bg))}
-[data-palette=red]{--fs-water:color-mix(in srgb,royalblue 62%,var(--sub))}
 .fs{display:flex;flex-direction:column}
 .fs-ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 [dir=rtl] .fs-go-c .fs-ic:has(path[d^="M9 5l7"]){transform:scaleX(-1)}
@@ -7325,7 +7257,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 [data-palette=mono][data-theme=dark]{--fs-c:color-mix(in srgb,var(--accent) 68%,black)}
 [data-palette=mono]{--fs-f:color-mix(in srgb,var(--sub) 66%,var(--bg))}
 /* What is past the calories: red, and amber where the app itself is red (4.96). */
-:root{--over:var(--danger)}[data-palette=red]{--over:var(--warning)}
+:root{--over:var(--danger)}
 .fd-arc.over{stroke:var(--over);stroke-width:15.2}.fs-left.over small,.fs-mac span.past:not(.num),.fs-mac .past .num{color:var(--over)}
 .fs-left{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .fs-left b{font-family:var(--display);font-size:calc(var(--fs-p) * .268);font-weight:700;line-height:1.1;letter-spacing:-.025em}
@@ -8252,7 +8184,7 @@ nav .dock .on .dock-ph{box-shadow:0 0 0 1.5px var(--raised),0 0 0 3px var(--dock
 <div id="bgart" aria-hidden="true"></div>
 <!-- The equipment drawings are blue; these make that blue red, or white, and leave greys as they
      are (index.html .fw-art). Not display:none: WebKit drops filters inside it. -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="inkRed" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1.08 0 -.06 1.08 0 0 0 -.06 .86 .22 0 0 -.06 0 0 0 1 0"/></filter>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
 <filter id="inkMono" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1.08 0 -.06 0 0 1.08 0 -.06 0 0 1.08 0 -.06 0 0 0 1 0"/></filter></svg>
 <div id="app"></div>
 <nav id="nav"></nav>

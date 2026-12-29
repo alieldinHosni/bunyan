@@ -266,7 +266,7 @@ function commandOf(text,unit){
     var lookw=/(mode|theme|look|appearance|screen|colou?rs?|ثيم|مود|الوضع|شكل|الشاشه|الالوان)/.test(fq)||/^(switch|change|go|turn|put|make|حول|غير|خلي)( it| the app| to| it to| into| الى| ل)* (dark|light|غامق|فاتح|دارك|لايت)$/.test(fq);
     if(lookw&&/(^| )(dark|night|غامق|دارك|ليلي)( |$)/.test(fq))return {cmd:"app.look",look:"dark"};
     if(lookw&&/(^| )(light|bright|فاتح|لايت|نهاري)( |$)/.test(fq))return {cmd:"app.look",look:"light"};
-    var pal=/(^| )(red|احمر)( |$)/.test(q)?"red":/(^| )(blue|ازرق)( |$)/.test(q)?"blue":/(^| )(mono|black and white|grey|gray|ابيض واسود|رمادي)( |$)/.test(q)?"mono":"";
+    var pal=/(^| )(blue|ازرق)( |$)/.test(q)?"blue":/(^| )(mono|black|black and white|اسود|grey|gray|ابيض واسود|رمادي)( |$)/.test(q)?"mono":"";
     if(pal&&/(theme|colou?r|palette|ثيم|لون|الوان)/.test(fq))return {cmd:"app.palette",palette:pal};}
 
   /* ---- take back what was logged to eat today: the last thing, a meal, or one food ---- */

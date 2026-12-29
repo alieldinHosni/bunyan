@@ -30,7 +30,7 @@ kind has the same size, crop and compression, and adding more is a re-run.
       theme's colours on the theme's ground, as the app draws them. icon-180.png (the
       Home Screen icon and the tab's, full-bleed: the phone rounds it), icon-512.png
       (rounded) and icon-maskable-512.png (full-bleed, the mark inside the safe circle)
-      in Blue, the default theme, which the manifest names; icon-red-180.png and
+      in Blue, the default theme, which the manifest names; and
       icon-mono-180.png for the other two, which js/ui/theme.js swaps in.
 
 Needs Pillow with WebP (python3 -c "from PIL import features; print(features.check('webp'))").
@@ -182,7 +182,6 @@ def rendered(args):
 # strokes) for detail. No gradient, no glow. From the theme blocks in index.html.
 ICONS = {
     "blue": dict(ground=(8, 15, 32), mark=(101, 149, 215)),     # #080F20, #6595D7
-    "red": dict(ground=(8, 10, 21), mark=(237, 23, 53)),        # #080A15, #ED1735
     "mono": dict(ground=(18, 18, 18), mark=(242, 242, 242)),    # #121212, #F2F2F2
 }
 
@@ -215,7 +214,7 @@ def icon(theme, size, fill=0.654, rounded=False):
 def icons(args):
     out = [("icon-180.png", "blue", 180, {}), ("icon-512.png", "blue", 512, {"rounded": True}),
            ("icon-maskable-512.png", "blue", 512, {"fill": 0.5}),
-           ("icon-red-180.png", "red", 180, {}), ("icon-mono-180.png", "mono", 180, {})]
+           ("icon-mono-180.png", "mono", 180, {})]
     for name, theme, size, kw in out:
         path = os.path.join(ROOT, name)
         icon(theme, size, **kw).save(path, "PNG", optimize=True)

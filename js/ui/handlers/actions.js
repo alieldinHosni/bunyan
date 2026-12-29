@@ -317,8 +317,8 @@ var ACTIONS={
     run:function(p){if(!/^(en|ar)$/.test(p.lang))return false;tap({setlang:p.lang});return true;}},
   "app.look":{desc:"Light or dark mode",params:{look:"light or dark"},confirm:false,snap:"prefs",
     run:function(p){if(!/^(light|dark)$/.test(p.look))return false;tap({lookmode:p.look});return true;}},
-  "app.palette":{desc:"The app's colour theme",params:{palette:"red, blue or mono"},confirm:false,snap:"prefs",
-    run:function(p){if(!/^(red|blue|mono)$/.test(p.palette))return false;tap({settheme:p.palette});return true;}},
+  "app.palette":{desc:"The app's colour theme",params:{palette:"blue or mono"},confirm:false,snap:"prefs",
+    run:function(p){if(!/^(blue|mono)$/.test(p.palette))return false;tap({settheme:p.palette});return true;}},
   "workout.start":{desc:"Start a day of the program",params:{day:"day id"},confirm:false,
     run:function(p){if(S.active||!dayOf(p.day))return false;tap({startday:p.day});return true;}},
   /* The workout's own buttons: next, finish (its own confirmation), and the rest timer's. */

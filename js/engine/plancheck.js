@@ -130,26 +130,26 @@ function checkPlansAll(){
         why:fill(t("Your target is {cur} kcal and you burn about {td}. {who} Eat what you burn: {sug} kcal. Talk to your doctor before trying to lose weight."),{who:t(WHOCUT[whyNoCut(who())]||""),cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
     else if(GE.kcal<0&&cur>=td-50)
-      out.push({id:"kcal-up",area:"food",sev:3,title:t("Your calories will not lose fat"),
-        why:fill(t("Your target is {cur} kcal and maintenance is about {td}. Fat loss needs less than maintenance: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
+      out.push({id:"kcal-up",area:"food",sev:3,title:t("Your calorie target is too high to lose fat"),
+        why:fill(t("Your target is {cur} kcal and you burn about {td}. To lose fat you need less than you burn: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
     /* Only building muscle needs a surplus. Strength, sport and the rest grow on
        maintenance, so they get the "far from maintenance" check below instead. */
     else if(GE.kcal>=0.08&&cur<=td)
-      out.push({id:"kcal-down",area:"food",sev:3,title:t("Your calories will not build muscle"),
-        why:fill(t("Your target is {cur} kcal and maintenance is about {td}. Building needs a little more than maintenance: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
+      out.push({id:"kcal-down",area:"food",sev:3,title:t("Your calorie target is too low to build muscle"),
+        why:fill(t("Your target is {cur} kcal and you burn about {td}. To build muscle you need a little more than you burn: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
     else if(cur<td*0.7)
-      out.push({id:"kcal-steep",area:"food",sev:3,title:t("That deficit is steep"),
-        why:fill(t("{cur} kcal is more than 30% under your maintenance of about {td}. Muscle, energy and training go with the fat that fast. {sug} kcal still loses fat."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
+      out.push({id:"kcal-steep",area:"food",sev:3,title:t("Your calorie target is too low"),
+        why:fill(t("{cur} kcal is far under the {td} or so you burn. Eating that little costs you muscle and energy too. {sug} kcal still loses fat."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
     else if(GE.kcal>-0.08&&GE.kcal<0.08&&Math.abs(cur-td)>td*0.15)
-      out.push({id:"kcal-off",area:"food",sev:2,title:t("Your calories are far from maintenance"),
-        why:fill(t("Your goal holds your weight, but {cur} kcal is {d} kcal from your maintenance of about {td}."),{cur:k50(cur),td:k50(td),d:k50(Math.abs(cur-td))}),
+      out.push({id:"kcal-off",area:"food",sev:2,title:t("Your calories do not fit your goal"),
+        why:fill(t("You want to keep your weight, but {cur} kcal is {d} kcal away from the {td} or so you burn."),{cur:k50(cur),td:k50(td),d:k50(Math.abs(cur-td))}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
     if(num(g.p)&&num(g.p)<sug.p*0.85&&!kidneys(p))
-      out.push({id:"protein",area:"food",sev:2,title:t("Protein is low for your goal"),
-        why:fill(t(usesTrain()?"{p} g a day is {k} g per kg. For your goal about {s} g ({gk} g per kg) keeps and builds muscle.":"{p} g a day is low for your weight. About {s} g a day keeps you strong."),{p:g.p,k:(g.p/w).toFixed(1),s:sug.p,gk:(sug.p/w).toFixed(1)}),
+      out.push({id:"protein",area:"food",sev:2,title:t("You need more protein"),
+        why:fill(t(usesTrain()?"Your target is {p} g a day. For your goal, about {s} g a day keeps and builds muscle.":"{p} g a day is low for your weight. About {s} g a day keeps you strong."),{p:g.p,k:(g.p/w).toFixed(1),s:sug.p,gk:(sug.p/w).toFixed(1)}),
         fix:{label:fill(t("Use {s} g"),{s:sug.p}),act:"protein"},sig:[g.p,sug.p]});}
 
   /* ---- the road to the goal weight (engine/forecast.js, 3.81) ---- */
@@ -161,12 +161,12 @@ function checkPlansAll(){
   /* An old goal weight under today's is nothing to act on while no weight is to be lost. */
   if(fr&&fr.kind==="against"&&!(fr.down&&noCut(who()))){
     var wayG=fr.down?"lose":"gain";
-    out.push({id:"goal-way",area:"food",sev:2,title:t("Your goal weight and your food point different ways"),
+    out.push({id:"goal-way",area:"food",sev:2,title:t("Your food does not match your goal weight"),
       why:fill(t("{w} is {way} where you are now, but {k} kcal a day does not take you there. Either the goal or the goal weight has to give."),{w:fmtW(num(p.goalW)),way:t(fr.down?"below":"above"),k:fmtN(cur)}),
       fix:{label:fill(t("Set my goal to {g}"),{g:t(goalOf(wayG).label).toLowerCase()}),act:"phasegoal",goal:wayG},sig:[p.goalW,p.goal]});}
   if(fr&&fr.kind==="road"&&fr.behind&&roadDue()&&fr.levers.length){
     var ro=roadOptions(fr),nw=fr.now,late=nw.days!=null?Math.round(fr.slip/7):0;
-    out.push({id:"road",area:"food",sev:2,title:nw.away?t("Your weight is moving away from your goal"):nw.days==null?t("At this pace you stop short of your goal"):fill(t("About {n} weeks behind your goal's road"),{n:late}),
+    out.push({id:"road",area:"food",sev:2,title:nw.away?t("Your weight is moving away from your goal"):nw.days==null?t("You will not reach your goal at this pace"):fill(t("About {n} weeks behind your plan"),{n:late}),
       why:(nw.level!=null?fill(t("On what you eat now your weight levels off near {w}: a lighter body uses less."),{w:fmtW(nw.level)})+" ":"")
         +t(fr.why==="floor"?"Your target is already as low as is safe and sensible, so the date moves, not the food.":fr.why==="target"?"You eat close to your target, so the target is what has to move.":fr.why==="eat"?"You eat well off your target, so the target can stay: the eating is what is off.":"Too few days are logged to tell whether the target or the eating is off."),
       options:ro,head:t(fr.why==="target"?"What brings it closer":"Start here"),
@@ -190,7 +190,7 @@ function checkPlansAll(){
         why:fill(t("The plan comes to about {p} g of protein a day and your target is {g} g. With kidney disease that matters. Rebuild it now, and check the amount with your doctor or dietitian."),{p:Math.round(pt.pMax),g:g.p}),
         fix:{label:t("Rebuild my meals"),act:"meals"},sig:[Math.round(pt.pMax),g.p]});
     else if(Math.abs(off)>cur*0.1||(num(g.p)&&poff<-num(g.p)*0.15))
-      out.push({id:"meals-off",area:"food",sev:2,title:t("Your meal plan and your targets disagree"),
+      out.push({id:"meals-off",area:"food",sev:2,title:t("Your meal plan does not match your targets"),
         why:fill(t("The plan adds up to {k} kcal and {p} g of protein a day; your targets are {ck} kcal and {cp} g. Eat the plan and you {dir}."),
           {k:k50(pt.kcal),p:Math.round(pt.p),ck:k50(cur),cp:g.p,dir:t(off>cur*0.1?"eat more than your target":off<-cur*0.1?"eat less than your target":"come up short on protein")}),
         fix:{label:t("Rebuild the plan from my targets"),act:"meals"},sig:[r50(pt.kcal),Math.round(pt.p),r50(cur),g.p]});}
@@ -235,8 +235,8 @@ function checkPlansAll(){
     var high=vc.filter(function(v){return v.status==="high";}).map(function(v){return v.m;});
     if(low.length)
       out.push({id:"vol-low",area:"train",sev:G.train==="hyp"?2:1,title:t("Some muscles get little training"),
-        why:fill(t("{m}: fewer than {lo} hard sets a week. For your experience {lo}–{hi} is a typical range. A starting point, not a rule."),{m:list(low),lo:r[0],hi:r[1]}),
-        fix:{label:t("Balance the volume"),act:"balance"},sig:low});
+        why:fill(t("{m}: fewer than {lo} sets a week. For your experience, {lo} to {hi} is usual. A guide, not a rule."),{m:list(low),lo:r[0],hi:r[1]}),
+        fix:{label:t("Even out my week"),act:"balance"},sig:low});
     /* The sessions are full: no button moves sets into them, so the person decides, more
        days or longer ones, or keep it (3.77, owner 22 Dec: "action is needed here"). */
     /* Since 3.80 every fix offered has been tried on the week first (engine/solve.js), and
@@ -246,13 +246,13 @@ function checkPlansAll(){
        the program's own page has the line (ui/planfig.js; owner, 27 Dec, solve.js). */
     if(sol&&sol.options.length)
       out.push({id:"vol-fit",area:"train",sev:2,home:sol.cause==="home",title:sol.cause==="home"?homeSays(sol).title:t({time:"Your week is too short for it all",arrange:"Your week can do more",closer:"Your week can do more"}[sol.cause]||"Some muscles come up short"),
-        why:(sol.cause==="home"?"":causeSays(sol,p)+" ")+fill(t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
+        why:(sol.cause==="home"?"":causeSays(sol,p)+" ")+fill(t("Sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule."),{a:r[0],b:r[1]}),
         options:sol.options,
         fix:{label:optionSays(sol.options[0]),act:"solve",opt:sol.options[0].id},sig:tight.concat(sol.options.map(function(o){return o.id;}))});
     if(high.length)
-      out.push({id:"vol-high",area:"train",sev:1,title:t("A lot of volume for some muscles"),
-        why:fill(t("{m}: well over {hi} hard sets a week. More is not always better: past what you recover from, it stops paying."),{m:list(high),hi:r[1]}),
-        fix:{label:t("Balance the volume"),act:"balance"},sig:high});
+      out.push({id:"vol-high",area:"train",sev:1,title:t("Too much work for some muscles"),
+        why:fill(t("{m}: well over {hi} sets a week. Past what you can recover from, more does not help."),{m:list(high),hi:r[1]}),
+        fix:{label:t("Even out my week"),act:"balance"},sig:high});
     /* With more than one goal, each check reads the days of its own goal (js/engine/plan.js
        d.goal): a size day's 8 reps are not a strength day that is too light. */
     var GS=goalsOf(p),multi=prog.days.some(function(d){return d.goal;});
@@ -292,7 +292,7 @@ function checkPlansAll(){
       /* The coach's program is the plan being followed, so the fix is the goal (and the
          targets with it), not a new program. */
       var pg=cutPh?"lose":"gain";
-      out.push({id:"phase",area:"both",sev:2,title:t("Your program and your goal point different ways"),
+      out.push({id:"phase",area:"both",sev:2,title:t("Your program does not match your goal"),
         why:fill(t("The program says “{ph}”; your goal is {g}. Training like that while eating for the other works against both."),{ph:ph,g:t(G.label).toLowerCase()}),
         fix:{label:fill(t("Set my goal to {g}"),{g:t(goalOf(pg).label).toLowerCase()}),act:"phasegoal",goal:pg},sig:[ph,p.goal]});}
 
@@ -304,12 +304,12 @@ function checkPlansAll(){
          told "a big deficit", with a button for the figure they already had). */
       if(cur<td*0.8&&sug.kcal-cur>=75&&sets>r[1]*vc.length*0.9)
         out.push({id:"deficit-volume",area:"both",sev:2,title:t("Eat a little more for this much training"),
-          why:fill(t("{cur} kcal is {d}% under what you burn, with about {n} hard sets a week to recover from. {sug} kcal fits your goal and your training."),{cur:fmtN(cur),sug:fmtN(sug.kcal),d:Math.round((1-cur/td)*100),n:Math.round(sets)}),
+          why:fill(t("{cur} kcal is {d}% under what you burn, and you train a lot: about {n} sets a week. {sug} kcal fits both."),{cur:fmtN(cur),sug:fmtN(sug.kcal),d:Math.round((1-cur/td)*100),n:Math.round(sets)}),
           fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),Math.round(sets/5)]});
       if(G.kcal>0&&low.length>=vc.length/2)
-        out.push({id:"surplus-low",area:"both",sev:2,title:t("Eating to grow, training too little to use it"),
-          why:t("A surplus builds muscle only where training asks for it. With this little volume, more of it is stored as fat."),
-          fix:{label:t("Balance the volume"),act:"balance"},sig:low});
+        out.push({id:"surplus-low",area:"both",sev:2,title:t("Train a little more to use what you eat"),
+          why:t("Extra food builds muscle only when you train enough. With this little training, more of it is stored as fat."),
+          fix:{label:t("Even out my week"),act:"balance"},sig:low});
       /* The minutes planned, or done a week lately where that is more (engine/cardio.js). */
       var ck=num(g.c)/w;f.sport=Math.max(f.sport,lately().raw);
       if(f.sport>=150&&ck<3)

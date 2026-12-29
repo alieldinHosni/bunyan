@@ -596,7 +596,7 @@ await test("A hard match counts on the legs: the reason is said on Progress, and
 /* 3.75: Profile's own figures and the reminders (js/ui/youpage.js). */
 await test("Profile: what is left to set, one at a time, under the page's rows and gone when done; back from Settings lands on it",async page=>{
   await tapTab(page,"profile");await pause(page,500);
-  if(!/\d+% complete/.test(await page.textContent(".ypc")))throw new Error("nothing left to set?");
+  eq([!!(await page.textContent(".ypc b")).trim(),/%/.test(await page.textContent(".ypc"))],[true,false],"the next step by its name, no percentage");
   eq(await page.evaluate(()=>document.querySelector(".ypc").getBoundingClientRect().top>document.querySelector("#app .sg-list").getBoundingClientRect().bottom),true,"after what the page is for");
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S;st.curProfile().name="Sam";S.profile.photo="data:image/gif;base64,R0lGODlhAQABAAAAACw=";S.profile.assessedAt="2026-01-01";S.lastBackup=1;(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await page.$(".ypc"),null,"all set: gone");
@@ -1507,7 +1507,7 @@ await test("Advice taken is not advice turned down (4.64, owner 27 Dec): a yes l
     (await import("/js/engine/plan.js")).buildPlan();const m=F.macroTargets();Object.assign(S.goals,{kcal:m.kcal-600,p:m.p,c:m.c,f:m.f});(await import("/js/engine/drift.js")).rebase("food");st.saveDB();});
   await coach(page,"coach");await pause(page,600);
   await page.tap('[data-pckeep="kcal-down"]');await pause(page,600);
-  const row=await page.$eval("#app .pcagain",e=>e.innerText.replace(/\s+/g," "));if(!/Advice you turned down/.test(row)||!/calories/i.test(row))throw new Error(row);
+  const row=await page.$eval("#app .pcagain",e=>e.innerText.replace(/\s+/g," "));if(!/Advice you turned down/.test(row)||!/calorie/i.test(row))throw new Error(row);
   await page.tap("[data-pcreset]");await pause(page,600);
   await page.tap('[data-pcfix="kcal-down"]');await pause(page,700);
   eq([!!(await page.$("#app .pcagain")),/kcal now/.test(await page.$eval(".toast",e=>e.innerText)),!/The rest is kept/.test(await page.$eval(".toast",e=>e.innerText))],[false,true,true]);
@@ -2116,15 +2116,13 @@ await test("Arabic: template program and day names are shown in Arabic, fraction
   if(r.frac.indexOf("3/4")<0)throw new Error("fraction lost its slash: "+r.frac);
   eq(r.own,"My Monday","a name the user typed passes through");
 },{prefs:{lang:"ar"}});
-/* On accent-deep since token-requests.md §3 (owner, 20 Oct): Glacier Blue on Machine Red was 3.27:1. */
-/* Red is red on navy since 26 Oct: white on Signal Red (#E7172E), 4.6:1. */
-await test("Light: the open tab reads: a soft shape in the palette's red, its name and icon in the red",async page=>{
-  /* The red is the shape that travels between tabs (js/ui/dock.js), under the open tab. */
+await test("Light: the open tab reads: a soft shape in the theme's accent, its name and icon in the accent",async page=>{
+  /* The shape that travels between tabs (js/ui/dock.js), under the open tab. */
   await pause(page,600);
   const c=await page.evaluate(()=>{const b=document.querySelector('nav .dock-b.on'),h=document.querySelector('nav .dock-hl'),rb=b.getBoundingClientRect(),rh=h.getBoundingClientRect();
     return [getComputedStyle(b).color,Math.abs(rb.left-rh.left)<1.5&&Math.abs(rb.width-rh.width)<1.5?getComputedStyle(h).backgroundColor:"not under the tab"];});
-  eq(c,["rgb(162, 13, 36)","color(srgb 0.635294 0.0509804 0.141176 / 0.1)"]);
-},{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"red"}});
+  eq(c,["rgb(41, 79, 130)","color(srgb 0.160784 0.309804 0.509804 / 0.1)"]);
+},{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"blue"}});
 await test("One place for each thing: the assessment on Profile only, how you feel asked when a workout starts",async page=>{
   await tapTab(page,"train");await pause(page);
   eq(await page.$$eval('#app .rchk,#app [data-rchk]',a=>a.length),0,"no recovery check-in on Training");
@@ -2219,30 +2217,30 @@ await test("Arabic plan: Arabic digits, the dual and spoons are read",async page
     return pp.parsePlan("الوجبة الأولى:\n٣ بيض\nبيضتين\nمعلقتين زبدة فول سوداني\nالعشا: ١٥٠ جم فراخ").map(m=>[m.named,m.n,m.items.map(i=>i.label)]);});
   eq(r,[[null,1,["3 × large egg","2 × large egg","2 tbsp"]],["Dinner",null,["150 g"]]]);
 });
-/* ---- themes: BUNYAN Blue (the default), BUNYAN Red, Sage, each dark and light ------------- */
+/* ---- themes: BUNYAN Blue (the default) and Black, each dark and light ------------- */
 await test("Themes: the picker switches the whole app, and the choice outlives a reload",async page=>{
   await tapTab(page,"settings");await pause(page);
   await page.tap('[data-sheet="set_app"]');await pause(page,400);
-  eq(await page.$$eval('.thpick',a=>a.map(b=>b.getAttribute("data-settheme"))),["blue","red","mono"],"three themes, Blue first");
+  eq(await page.$$eval('.thpick',a=>a.map(b=>b.getAttribute("data-settheme"))),["blue","mono"],"two themes, Blue first (Red went, 29 Dec)");
   eq(await page.$eval('.thpick.on',e=>e.getAttribute("data-settheme")),"blue","blue by default");
   eq(await page.$$eval('link[rel="icon"],link[rel="apple-touch-icon"]',a=>a.map(l=>l.getAttribute("href"))),["icon-180.png","icon-180.png"],"Blue's icon");
-  await page.tap('[data-settheme="red"]');await pause(page,500);
-  eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"red","html is red");
-  eq(await ev(page,"S.prefs.palette"),"red","saved to the profile");
-  eq(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--accent").trim().toUpperCase()),"#D9102D","Red's accent (the owner's colour system, 20 Dec: #D9102D in dark too, for a white label at 5.2:1)");
-  eq(await page.$$eval('link[rel="icon"],link[rel="apple-touch-icon"]',a=>a.map(l=>l.getAttribute("href"))),["icon-red-180.png","icon-red-180.png"],"the icon takes the theme");
+  await page.tap('[data-settheme="mono"]');await pause(page,500);
+  eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"mono","html is mono");
+  eq(await ev(page,"S.prefs.palette"),"mono","saved to the profile");
+  eq(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--accent").trim().toUpperCase()),"#F2F2F2","Black's accent");
+  eq(await page.$$eval('link[rel="icon"],link[rel="apple-touch-icon"]',a=>a.map(l=>l.getAttribute("href"))),["icon-mono-180.png","icon-mono-180.png"],"the icon takes the theme");
   eq(await page.$$eval('#sheet [data-lookmode]',a=>a.length),0,"dark and light in one place: the switch on Settings itself (5.07)");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,600);
   eq(await page.$eval('#app [data-lookmode]',e=>e.getAttribute("aria-checked")),"true","dark is on");
   await page.tap('#app [data-lookmode="light"]');await pause(page,500);
-  eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-theme"),localStorage.getItem("bunyan:look")]),["light","red|light|red|0"],"mode and the early copy (the fourth part: this profile has the intro off)");
+  eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-theme"),localStorage.getItem("bunyan:look")]),["light","mono|light|mono|0"],"mode and the early copy (the fourth part: this profile has the intro off)");
   await page.reload();await page.waitForTimeout(60);
   eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-palette"),document.documentElement.getAttribute("data-theme"),
-    document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href")]),["red","light","icon-red-180.png"],"applied before the app runs, the icon too");
+    document.querySelector('link[rel="apple-touch-icon"]').getAttribute("href")]),["mono","light","icon-mono-180.png"],"applied before the app runs, the icon too");
   await pause(page,1000);
   await tapTab(page,"settings");await pause(page);
-  if(!(await page.$eval('[data-sheet="set_app"]',e=>e.textContent)).includes("BUNYAN Red"))throw new Error("the Profile row does not name the theme");
-  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#FAF7F8","the status bar takes the theme's ground: Red light #FAF7F8 (the colour system, 20 Dec)");
+  if(!(await page.$eval('[data-sheet="set_app"]',e=>e.textContent)).includes("Black"))throw new Error("the Profile row does not name the theme");
+  eq(await page.$eval('meta[name="theme-color"]',e=>e.content.toUpperCase()),"#F7F7F7","the status bar takes the theme's ground: Black light (the colour system, 20 Dec)");
 });
 /* The icon follows the theme unless one is chosen; a chosen one stays through a change
    of theme and a reload (it is applied before the app runs, with the theme). */
@@ -2250,48 +2248,45 @@ await test("Themes: the app icon follows the theme, or stays the colour chosen i
   const icons=()=>page.$$eval('link[rel="icon"],link[rel="apple-touch-icon"]',a=>a.map(l=>l.getAttribute("href")));
   await tapTab(page,"settings");await pause(page);
   await page.tap('[data-sheet="set_app"]');await pause(page,400);
-  eq(await page.$$eval('.icpick',a=>a.map(b=>b.getAttribute("data-seticon"))),["auto","blue","red","mono"],"the theme's, then the three");
+  eq(await page.$$eval('.icpick',a=>a.map(b=>b.getAttribute("data-seticon"))),["auto","blue","mono"],"the theme's, then the two");
   eq(await page.$eval('.icpick.on',e=>e.getAttribute("data-seticon")),"auto","follows the theme by default");
-  eq(await page.$$eval('.icpick img',a=>a.map(i=>i.getAttribute("src"))),["icon-180.png","icon-180.png","icon-red-180.png","icon-mono-180.png"]);
+  eq(await page.$$eval('.icpick img',a=>a.map(i=>i.getAttribute("src"))),["icon-180.png","icon-180.png","icon-mono-180.png"]);
   if(!await page.$$eval('.icpick img',a=>a.every(i=>i.complete&&i.naturalWidth===180)))throw new Error("an icon did not load");
-  await page.tap('[data-seticon="mono"]');await pause(page,400);
-  eq([await ev(page,"S.prefs.icon"),await icons()],["mono",["icon-mono-180.png","icon-mono-180.png"]],"Sage's icon in the Blue theme");
-  await page.tap('[data-settheme="red"]');await pause(page,500);
-  eq(await icons(),["icon-mono-180.png","icon-mono-180.png"],"kept when the theme changes");
-  eq(await page.evaluate(()=>localStorage.getItem("bunyan:look")),"red|dark|mono|0");
+  await page.tap('[data-seticon="blue"]');await pause(page,400);
+  eq([await ev(page,"S.prefs.icon"),await icons()],["blue",["icon-180.png","icon-180.png"]],"Blue's icon chosen");
+  await page.tap('[data-settheme="mono"]');await pause(page,500);
+  eq(await icons(),["icon-180.png","icon-180.png"],"kept when the theme changes");
+  eq(await page.evaluate(()=>localStorage.getItem("bunyan:look")),"mono|dark|blue|0");
   await page.reload();await page.waitForTimeout(60);
-  eq(await icons(),["icon-mono-180.png","icon-mono-180.png"],"before the app runs, after a reload");
+  eq(await icons(),["icon-180.png","icon-180.png"],"before the app runs, after a reload");
   await pause(page,1000);
   await tapTab(page,"settings");await pause(page);
   await page.tap('[data-sheet="set_app"]');await pause(page,400);
   await page.tap('[data-seticon="auto"]');await pause(page,400);
-  eq([await ev(page,"S.prefs.icon"),await icons()],["auto",["icon-red-180.png","icon-red-180.png"]],"back to the theme's");
+  eq([await ev(page,"S.prefs.icon"),await icons()],["auto",["icon-mono-180.png","icon-mono-180.png"]],"back to the theme's");
   /* One line under the icons (owner, 28 Dec: "does this message make sense?"); how to change it is the coach's answer. */
   eq(await page.$eval('.icpicks~.sg-f',e=>e.textContent),"If Bunyan is already on your Home Screen, the icon there stays as it is.","the phone's rule, in a line");
 });
 await test("Themes: every theme and mode uses its reference colours exactly",async page=>{
   const r=await page.evaluate(()=>{
     const de=document.documentElement,out={};
-    for(const p of ["red","blue","mono"])for(const m of ["dark","light"]){
+    for(const p of ["blue","mono"])for(const m of ["dark","light"]){
       de.setAttribute("data-palette",p);de.setAttribute("data-theme",m);
       const cs=getComputedStyle(de);out[p+"-"+m]=["--accent","--bg","--onAccent","--raised"].map(k=>cs.getPropertyValue(k).trim().toUpperCase());}
     return out;});
-  /* Red is red on night navy since 26 Oct (the owner's reference): Signal Red, white labels. */
   /* The owner's colour system (20 Dec): accent, background, label on the accent, raised surface. */
-  eq(r["red-dark"],["#D9102D","#080A15","#FFFFFF","#171421"],"Red dark");
-  eq(r["red-light"],["#D9102D","#FAF7F8","#FFFFFF","#FFFFFF"],"Red light");
   eq(r["blue-dark"],["#6595D7","#080F20","#080F20","#111D35"],"Blue dark: its background as the label on the accent");
   eq(r["blue-light"],["#3E6FAF","#F5F8FD","#FFFFFF","#FFFFFF"],"Blue light");
   eq(r["mono-dark"],["#F2F2F2","#121212","#121212","#1E1E1E"],"Black dark: no pure black");
   eq(r["mono-light"],["#292929","#F7F7F7","#FFFFFF","#FFFFFF"],"Black light");
 });
-await test("Themes: Pink became Blue; a profile that chose Pink opens in Blue, from the first paint",async page=>{
+for(const old of ["pink","red"])await test("Themes: "+old+" became Blue; a profile that chose it opens in Blue, from the first paint",async page=>{
   eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"blue","the app shows Blue");
   eq(await ev(page,"S.prefs.palette"),"blue","the stored choice is Blue");
-  await page.evaluate(()=>localStorage.setItem("bunyan:look","pink|dark"));
+  await page.evaluate(o=>localStorage.setItem("bunyan:look",o+"|dark|"+o),old);
   await page.reload();await page.waitForTimeout(60);
   eq(await page.evaluate(()=>document.documentElement.getAttribute("data-palette")),"blue","the early copy too");
-},{prefs:{palette:"pink"}});
+},{prefs:{palette:old,icon:old}});
 await test("Themes: a delete asks in red whatever the theme",async page=>{
   await coach(page,"train","program");
   await page.$$eval('.drows [data-day]',a=>a[0].click());await pause(page,400);
@@ -2308,8 +2303,8 @@ await test("Themes: the rest band takes the theme in light mode, with readable f
     return v?[getComputedStyle(v).color,getComputedStyle(document.documentElement).backgroundColor,!document.getElementById("rest").firstChild]:null;});
   eq(r,["rgb(23, 23, 23)","rgb(247, 247, 247)",true],"Black light's #171717 type on its own page; no full-screen rest");
 },{db:Object.assign(seed(),{theme:"light"}),prefs:{palette:"mono"}});
-await test("Themes: every page is its background colour (owner, 20 Dec: the HEX codes are the source of truth) — no photograph, no gradient, in all six",async page=>{
-  for(const p of ["blue","red","mono"])for(const m of ["dark","light"]){
+await test("Themes: every page is its background colour (owner, 20 Dec: the HEX codes are the source of truth) — no photograph, no gradient, in all four",async page=>{
+  for(const p of ["blue","mono"])for(const m of ["dark","light"]){
     const r=await page.evaluate(async([p,m])=>{const S=(await import("/js/state.js")).S;S.prefs.palette=p;S.theme=m;(await import("/js/ui/render.js")).render();
       await new Promise(x=>setTimeout(x,150));const g=document.getElementById("bgart"),cs=getComputedStyle(document.documentElement);
       return [g?getComputedStyle(g).display:"none",getComputedStyle(document.body,"::before").backgroundImage,cs.getPropertyValue("--ground").trim()===cs.getPropertyValue("--bg").trim()||cs.getPropertyValue("--ground").trim()==="var(--bg)"];},[p,m]);
@@ -2329,7 +2324,7 @@ await test("Themes: the mark is the theme's own colour, and so is the icon",asyn
   if(!/242, 242, 242/.test(r[0]))throw new Error("the mark is not Black's accent #F2F2F2: "+r[0]);
   eq(r[1],"icon-mono-180.png","Black's icon");
   /* The icons are real files, the size the phone asks for. */
-  for(const f of ["icon-180.png","icon-red-180.png","icon-mono-180.png"]){
+  for(const f of ["icon-180.png","icon-mono-180.png"]){
     const png=fs.readFileSync(new URL("../"+f,import.meta.url));
     eq([png.readUInt32BE(16),png.readUInt32BE(20)],[180,180],f);}
 });
@@ -2615,6 +2610,44 @@ await test("Exercises: a sideways swipe moves between them; a nudge or a vertica
   await drag(300,Y,80,Y+5);
   eq(await ev(page,"[V.logIdx,V.restEnd>Date.now()]"),[4,true],"the rest keeps running");
 },{prefs:{autorest:true,anim:true}});
+/* Owner, 29 Dec, with pictures of the old exercise leaving an empty screen behind it: "the transition between
+   these pages is very slow". */
+await test("Workout pages (owner, 29 Dec): the next exercise comes in beside the one leaving, by a swipe or a tap, and no frame has an empty screen; let go early, both go back",async(page,env)=>{
+  await startWorkout(page);const cdp=await env.ctx.newCDPSession(page);
+  const T=(t,x)=>cdp.send("Input.dispatchTouchEvent",{type:t,touchPoints:t==="touchEnd"?[]:[{x,y:330}]});
+  const film=ms=>page.evaluate(ms=>{window.F=[];const t0=performance.now(),w=innerWidth;(function f(t){
+    F.push([...document.querySelectorAll("[data-exswipe]")].reduce((a,e)=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return a+(c.visibility==="hidden"?0:Math.max(0,Math.min(w,r.right)-Math.max(0,r.left))*c.opacity);},0)/w);
+    if(performance.now()-t0<ms)requestAnimationFrame(f);})(t0);},ms);
+  const least=()=>page.evaluate(()=>[F.length>8,Math.min(...F)>.8,document.querySelectorAll(".stillcopy").length,Math.round(document.querySelector("#app [data-exswipe]").getBoundingClientRect().left)]);
+  const x0=await page.$eval("#app [data-exswipe]",e=>Math.round(e.getBoundingClientRect().left)),good=[true,true,0,x0];
+  const drag=async to=>{await T("touchStart",300);for(let i=1;i<=10;i++){await T("touchMove",300+(to-300)*i/10);await page.waitForTimeout(16);}};
+  await film(1300);await drag(120);
+  /* Beside it, and as it will be: the same name, the same numbers. */
+  const nb=await page.evaluate(()=>{const a=document.querySelector("#app:not(.stillcopy) [data-exswipe]").getBoundingClientRect(),n=document.querySelector(".stillcopy [data-exswipe]"),b=n.getBoundingClientRect();
+    return {gap:Math.round(b.left-a.left-document.documentElement.clientWidth),top:Math.round(b.top-a.top),says:n.querySelector(".fw-n").textContent+"|"+[...n.querySelectorAll("input.val-n")].map(e=>e.value)};});
+  await T("touchEnd");await page.waitForTimeout(1250);
+  eq(await least(),good,"a swipe");
+  eq([nb.gap,nb.top,nb.says],[0,0,await page.evaluate(()=>document.querySelector("#app .fw-n").textContent+"|"+[...document.querySelectorAll("#app input.val-n")].map(e=>e.value))],"level, a screen away, and what then stands there");
+  const said=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.logIdx,JSON.stringify(V.draft)];});
+  /* A second finger in the middle of it: nothing left on the screen. */
+  await T("touchStart",300);for(let i=1;i<=6;i++){await T("touchMove",300-i*15);await page.waitForTimeout(16);}
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:210,y:330},{x:100,y:500}]});await page.waitForTimeout(60);await T("touchEnd");await page.waitForTimeout(900);
+  eq(await page.evaluate(x=>[document.querySelectorAll(".stillcopy").length,Math.round(document.querySelector("#app [data-exswipe]").getBoundingClientRect().left)===x],x0),[0,true],"two fingers: put back whole");
+  await film(1000);await drag(250);await page.waitForTimeout(200);await T("touchEnd");await page.waitForTimeout(1000);
+  eq([await least(),await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.logIdx,JSON.stringify(V.draft)];})],[good,said],"a nudge: back, its numbers untouched");
+  await menu(page,"[data-nextex]").catch(()=>{});await page.waitForTimeout(1000);eq(await ev(page,"V.logIdx"),2,"Next");
+  await page.evaluate(()=>{const b=document.createElement("button");b.setAttribute("data-exnav","-1");document.querySelector("#app").appendChild(b);b.click();});
+  await film(700);await page.waitForTimeout(900);eq([await least(),await ev(page,"V.logIdx")],[good,1],"a tap");
+},{prefs:{autorest:false,anim:true}});
+await test("List view, the last exercise (owner, 29 Dec: \"no bouncing\"): on a list shorter than the screen it opens and closes in one movement, the page in step with the row at every frame",async page=>{
+  await startWorkout(page);await page.setViewportSize({width:393,height:640});
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.active.entries=S.active.entries.slice(0,5);S.active.view="list";V.lvShut=true;V.logIdx=4;(await import("/js/ui/actions.js")).syncDraft();(await import("/js/ui/render.js")).render();window.scrollTo(0,0);});await pause(page,900);
+  for(const what of ["opens","closes"]){
+    const F=await page.evaluate(()=>new Promise(done=>{const X=[...document.querySelectorAll("#app .wkl-x")],F=[],t0=performance.now();
+      const see=()=>{const l=X[X.length-1].getBoundingClientRect();F.push([X[0].getBoundingClientRect().top,l.height]);if(performance.now()-t0<900)requestAnimationFrame(see);else done(F);};see();X[X.length-1].querySelector(".wkl-go").click();}));
+    const a=F[0],z=F[F.length-1],off=F.map(f=>Math.abs((f[0]-a[0])/(z[0]-a[0])-(f[1]-a[1])/(z[1]-a[1])));
+    eq([Math.abs(z[0]-a[0])>20,Math.max(...off)<.06,F.filter(f=>f[1]>Math.min(a[1],z[1])+3&&f[1]<Math.max(a[1],z[1])-3).length>2,await page.evaluate(()=>document.documentElement.style.minHeight)],[true,true,true,""],what+": "+Math.max(...off).toFixed(2));}
+},{prefs:{autorest:false,anim:true}});
 await test("Rest over (owner, 26 Dec: the time ran into its ring): counting up or long, the time stays clear inside the ring and centred, tall phone, short phone and superset",async page=>{
   await startWorkout(page);
   const see=async()=>page.evaluate(()=>{const c=document.querySelector("#app .fw-ring"),d=c.querySelector(".fw-t"),a=c.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(d);const b=r.getBoundingClientRect();
@@ -3310,7 +3343,7 @@ await test("Weekly check-in: last week read on Coach — two short weeks and slo
   await setUp();await pause(page,300);
   if(!(await page.$('.ckcard:not(.mocard)')))throw new Error("no check-in card on Coach");
   const txt=await page.textContent('.ckcard:not(.mocard)');
-  for(const re of [/Workouts: 2 of 4 planned/,/Food: logged on 7 days/,/an estimate from 7 weigh-ins/,/Build a 2-day week/,/Set 1,900 kcal/])
+  for(const re of [/Workouts: 2 of 4 planned/,/your target is 2,000 \(7 days logged\)/,/Weight: about −0\.1 kg a week/,/Build a 2-day week/,/Set 1,900 kcal/])
     if(!re.test(txt))throw new Error("check-in missing "+re+": "+txt.slice(0,500));
   await page.tap('[data-ckdo="kcal"]');await pause(page,300);
   eq(await ev(page,"[S.goals.kcal,S.goals.c]"),[1900,175],"100 kcal less, off the carbs");
@@ -3689,7 +3722,7 @@ await test("Plan check: targets that work against the goal are found on the coac
   if(!(await page.$('#app .hbell .hbell-n')))throw new Error("no number on the bell");
   await coach(page,"ai");
   const card=await page.$eval('#app .pcf h3',e=>e.textContent);
-  eq(card,"Your calories will not build muscle");
+  eq(card,"Your calorie target is too low to build muscle");
   eq(await ev(page,"S.goals.kcal"),2500);
   await page.tap('[data-k="pc:kcal-down"] [data-pcfix]');await pause(page,300);
   const fixed=await ev(page,"[S.goals.kcal>2550,S.goals.p>=145]");
@@ -3698,9 +3731,9 @@ await test("Plan check: targets that work against the goal are found on the coac
   eq(await ev(page,"[S.goals.kcal,S.goals.p]"),[2500,110],"Undo");
   /* Kept as it is: gone, and back once the numbers behind it change. */
   await page.tap('[data-k="pc:kcal-down"] [data-pckeep]');await pause(page,300);
-  eq(await page.$$eval('#app .pcf h3',a=>a.map(e=>e.textContent).includes("Your calories will not build muscle")),false,"kept");
+  eq(await page.$$eval('#app .pcf h3',a=>a.map(e=>e.textContent).includes("Your calorie target is too low to build muscle")),false,"kept");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.goals.kcal=2400;(await import("/js/ui/render.js")).render();});await pause(page,200);
-  eq(await page.$eval('#app .pcf h3',e=>e.textContent),"Your calories will not build muscle","back when the numbers change");
+  eq(await page.$eval('#app .pcf h3',e=>e.textContent),"Your calorie target is too low to build muscle","back when the numbers change");
 },{db:Object.assign(seed(),{goals:{kcal:2500,p:110,c:300,f:70,water:3000,steps:9000}})});
 await test("Plan check: a meal plan off its targets and a thin program are found; the screen fixes both; a used plan is checked",async page=>{
   await page.evaluate(async()=>{
@@ -3780,7 +3813,7 @@ await test("Coach: a lift getting harder at the same weight is raised with its r
   /* 3.46: the reason is folded under Why?, a tap away. */
   await page.tap('#app .coach .pcf-why summary');await pause(page,200);
   const card=await page.$eval('#app .coach',e=>e.innerText);
-  if(!/feeling harder/.test(card)||!/RPE 7 to 9/.test(card))throw new Error("card: "+card);
+  if(!/feeling harder/.test(card)||!/from 7 to 9 out of 10/.test(card))throw new Error("card: "+card);
   await page.tap('#app .coach [data-cofix]');await pause(page,300);
   eq(await ev(page,"[!!(S.deload&&S.deload.until),Object.keys(S.coachDismiss||{}).length]"),[true,1],"lighter week on, insight quiet");
   await page.tap('.toast-undo');await pause(page,300);
@@ -3876,7 +3909,7 @@ await test("Phase 4: the Coach page lists the most important thing first, three 
   const n=await page.evaluate(async()=>(await import("/js/ui/views/pcheck.js")).adviceCount());
   if(n<2)throw new Error("the seed should give at least two findings, got "+n);
   await coach(page,"ai");
-  eq(await page.$eval('#app .cfor>li .pcf h3',e=>e.textContent),"Your calories will not build muscle","the most important one first");
+  eq(await page.$eval('#app .cfor>li .pcf h3',e=>e.textContent),"Your calorie target is too low to build muscle","the most important one first");
   const shown=await page.$$eval('#app .cfor>li',a=>a.length);
   if(shown>3)throw new Error("more than three before asking: "+shown);
   eq(await ev(page,"V.advice"),n,"the bell still counts all of them");
@@ -4100,7 +4133,7 @@ await test("Covers: a program wears its own picture on Programs, its preview and
   await coach(page,"train","programs");
   const src=s=>page.$$eval(s+" .pcv img",a=>a.map(i=>i.src.split("/").pop()));
   const mine=await src(".bsp"),all=await src(".pgs-c");
-  eq([mine.length>=2,mine.includes("bw-red-dark.webp"),new Set(all).size===all.length,all.every(x=>/-red-dark\.webp$/.test(x))],[true,true,true,true],"each its own, all in the red look: "+mine);
+  eq([mine.length>=2,mine.includes("bw-blue-dark.webp"),new Set(all).size===all.length,all.every(x=>/-blue-dark\.webp$/.test(x))],[true,true,true,true],"each its own, all in the blue look: "+mine);
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.theme="light";S.prefs.palette="mono";(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq((await src(".pgs-c")).every(x=>/-mono-light\.webp$/.test(x)),true,"another look, its own pictures");
   await page.tap('.pgs-c[data-preview="arnold"]');await pause(page,500);
@@ -4108,7 +4141,7 @@ await test("Covers: a program wears its own picture on Programs, its preview and
   await page.tap('.ppv [data-adopt]');await pause(page,500);if(await page.$('#sheet [data-confirmok]')){await page.tap('#sheet [data-confirmok]');await pause(page,500);}
   await tapTab(page,"train");await pause(page,400);await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.train="days";(await import("/js/ui/render.js")).render();});await pause(page,300);
   if(await page.$(".pday"))eq([(await src(".pday")).length,/^[a-z0-9]+-\d\.webp$/.test((await src(".pday"))[0])],[1,true],"Training shows the day's own photo");
-},{prefs:{palette:"red"}});
+},{prefs:{palette:"blue"}});
 await test("Covers: one of the app's pictures or your own photo, chosen while making a program or later; the draft is kept; a photo stays through a reload and goes when it is replaced",async(page,env)=>{
   const cv=()=>ev(page,"S.programs.map(p=>p.cover||null)");
   await coach(page,"train","programs");await page.tap('[data-newsplit]');await pause(page,500);
@@ -5030,7 +5063,8 @@ await test("The coach's part of a page (5.08): food under Add food, training und
     V.tab="train";V.train="days";R.render();await w(200);const train=ids("#app .cpart>ol>li"),order=(()=>{const p=document.querySelector("#app .cpart"),a=document.querySelector("#app .training-actions");return !p||p.getBoundingClientRect().top>a.getBoundingClientRect().bottom;})();
     V.tab="food";R.render();await w(300);const food=ids("#app .cpart:not(.curg)>ol>li"),ring=[...document.querySelectorAll("#app .fring-sig")].map(e=>e.dataset.k.slice(5)),add=document.querySelector("#app .fadd").getBoundingClientRect().bottom,p=document.querySelector("#app .cpart:not(.curg)");
     return {train,food,ring,order,under:!p||p.getBoundingClientRect().top>add,wantF:H.coachAsks("food").map(s=>s.id),wantT:H.coachAsks("train").filter(s=>!/checkin|monthly/.test(s.source)&&!H.urgent(s)).map(s=>s.id)};});
-  eq(r.train,r.wantT.slice(0,3),"Training has its own");eq(r.food.concat(r.ring).sort(),r.wantF.slice().sort(),"Food has all of its own, the ring saying the calories one");
+  /* One at a time since 5.14 (owner: "say less, more clearly"); the rest are behind the bell. */
+  eq(r.train,r.wantT.slice(0,1),"Training has its first");eq(r.food,r.wantF.filter(x=>r.ring.indexOf(x)<0).slice(0,1),"Food its first, but the calories one, which the ring says");
   eq([r.order,r.under,r.train.filter(x=>r.food.indexOf(x)>=0)],[true,true,[]],"each below its page's own buttons, and nothing twice");
   /* Something about their health goes above the day, and stays there. */
   const u=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),st=await import("/js/state.js"),S=st.S;S.prefs.avoid=["nuts"];S.mealSlots=[{id:"Snack",name:"Snack",plan:[{n:"Almonds",fid:"almonds",grams:30,kcal:174,p:6,c:6,f:15}]}];st.saveDB();
@@ -6066,8 +6100,8 @@ await test("Weekly check-in (owner, 9 Nov review): protein and steps read agains
     st.saveDB();});
   await tapTab(page,"coach");await pause(page,700);
   const ck=await page.textContent('.ckcard:not(.mocard)');
-  if(!/Protein: 90 g a day on average against 160 g/.test(ck))throw new Error("no protein line: "+ck.slice(0,400));
-  if(!/Steps: 4,000 a day/.test(ck))throw new Error("no steps line");
+  if(!/Protein: about 90 g a day, your target is 160 g/.test(ck))throw new Error("no protein line: "+ck.slice(0,400));
+  if(!/Steps: about 4,000 a day/.test(ck))throw new Error("no steps line");
   if(!(await page.$('.ckcard [data-ckdo="protein"]'))||!(await page.$('.ckcard [data-ckdo="steps"]')))throw new Error("protein or steps change missing");
   await page.tap('.ckcard [data-ckdo="steps"]');await pause(page,400);
   eq(await ev(page,"S.goals.steps"),5500,"a step goal that can be met");
@@ -6731,7 +6765,7 @@ await test("Coach and Training: in the seeded profile Training offers the lighte
   if(await page.$('#app [data-k="today"] .tdc-lead[data-k="lead:deload-due"]'))throw new Error("and on the card as well");
   await coach(page);await pause(page,400);await forYouAll(page);
   const txt=await page.textContent('#app');
-  for(const w of [/Under your range/,/Balance the volume/,/Less training than your program has/,/has stalled/])
+  for(const w of [/Under your range/,/Even out my week/,/You trained less than your plan/,/has stopped improving/])
     if(w.test(txt))throw new Error("Coach shows what the head put away: "+w);
   for(const g of h.gone){const sel=g.source==="plancheck"?'[data-k="pc:'+g.id+'"]':g.source==="coach"?'[data-k="co:'+g.id+'"]':null;
     if(sel&&(await page.$('#app '+sel)))throw new Error("drawn though put away: "+g.id);}
@@ -6930,17 +6964,17 @@ await test("Today card: every state — a training day, nothing leading, a light
             :(V.sheet==="ready"&&!s.active)||(!!s.active&&!!document.querySelector(".sess"));},state);
         eq(got,true,state+": one tap reaches what it says");}}}
 },{db:seedNov5(),init:clockAt(2026,11,5)});
-await test("Training asks calmly whatever the data (5.08): nothing asked in the Today card, one housekeeping card, and the rest in the coach's part, three at most; put off, only that one goes",async page=>{
+await test("Training asks calmly whatever the data (5.08): nothing asked in the Today card, one housekeeping card, and one in the coach's part, the most important; put off, the next one takes its place",async page=>{
   await todayState(page,"all");
   const h=await headOf(page);
   if(h.train.indexOf("weigh-in")>=0&&h.train.indexOf("backup")>=0)throw new Error("two housekeeping signals kept");
   const see=()=>page.evaluate(()=>{const app=document.getElementById("app"),c=app.querySelector('[data-k="today"]');
-    return [c.querySelectorAll('[data-k^="lead:"]').length,app.querySelectorAll("[data-prompt]").length,app.querySelectorAll('[data-prompt][data-k="hk:backup"]').length,app.querySelectorAll(".cpart>.cfor>li").length<=3,
+    return [c.querySelectorAll('[data-k^="lead:"]').length,app.querySelectorAll("[data-prompt]").length,app.querySelectorAll('[data-prompt][data-k="hk:backup"]').length,app.querySelectorAll(".cpart>.cfor>li").length===1,
       !!app.querySelector('.cpart [data-k="cp:deload-due"]'),!!app.querySelector('.cpart [data-missdo],.cpart [data-missadj]')];});
-  eq(await see(),[0,1,1,true,true,true],"the backup its one card; the lighter week and the missed day in the coach's part");
+  eq(await see(),[0,1,1,true,true,false],"the backup its one card; the lighter week in the coach's part, the missed day behind the bell");
   await page.evaluate(()=>{window.__kept=[...document.querySelectorAll('#app *')].filter(e=>!e.closest(".cpart")&&!e.querySelector(".cpart")&&!e.closest(".hacts")&&!e.querySelector(".hacts"));});
   await page.tap('#app .cpart [data-k="cp:deload-due"] [data-deload="later"]');await pause(page,700);
-  eq([(await see())[4],await page.evaluate(()=>window.__kept.filter(e=>!e.isConnected).length)],[false,0],"put off: it goes, nothing outside its part re-made");
+  eq([(await see()).slice(3),await page.evaluate(()=>window.__kept.filter(e=>!e.isConnected).length)],[[true,false,true],0],"put off: the missed day in its place, nothing outside its part re-made");
 },{db:seedNov5(),init:clockAt(2026,11,5)});
 await test("Today card: a finished set in a workout left open changes only the card (the next exercise), and it is drawn offline after a reload",async(page,env)=>{
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await pause(page,1200);
@@ -10338,9 +10372,9 @@ await test("Live figure: the Seated Chest Press moves in 3D in the exercise shee
     ["img/fig/bn_machine_chest_press-0.webp","img/fig/bn_machine_chest_press-1.webp"],"the stills it falls back to");
   const pr=await probe(page);
   if(!(pr.lit>.002))throw new Error("no rim light on the figure: "+JSON.stringify(pr));
-  /* The red is the muscles' (the machine's red line is there either way). */
+  /* The theme's colour is the muscles'. */
   const off=await page.evaluate(async()=>{const m=(await import("/js/ui/mannequin.js")).mannequins()[0];m.setHL({});const r=m.probe();return r;});
-  if(!(pr.red>off.red+.001))throw new Error("no lit muscle on the figure: "+JSON.stringify([pr.red,off.red]));
+  if(!(pr.own>off.own+.001))throw new Error("no lit muscle on the figure: "+JSON.stringify([pr.own,off.own]));
   /* A repaint keeps the same figure, at the same size: the patcher leaves the canvas be. */
   const w0=await page.$eval("#sheet .fig3d canvas",c=>[c.width,c.height]);
   await page.evaluate(async()=>{window.__fig=document.querySelector("#sheet .fig3d")._mq;(await import("/js/ui/render.js")).render();});await pause(page,300);
@@ -10359,7 +10393,7 @@ await test("Live figure: the Seated Chest Press moves in 3D in the exercise shee
   /* Closed, it lets go of the graphics card. */
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
   eq((await mq(page)).length,0,"nothing left running");
-},{prefs:{palette:"red"}});
+},{prefs:{palette:"blue"}});
 await test("Live figure, lit by role (FIGURE-V3 F-4): the Romanian deadlift lights its prime mover in full, its helpers at half and the core, which holds it, faintly; nothing else",async page=>{
   await checkFig(page,"Romanian Deadlift");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Romanian Deadlift"});});await pause(page,600);
@@ -10404,22 +10438,22 @@ await test("Live figure: a second exercise is the same figure on other equipment
   eq([s[0].live,s[0].yaw],[true,145],"live, from its own view: behind, where the back works");
   const pr=await probe(page);
   const off=await page.evaluate(async()=>{const m=(await import("/js/ui/mannequin.js")).mannequins()[0];m.setHL({});return m.probe();});
-  if(!(pr.red>off.red+.001))throw new Error("no lit muscle: "+JSON.stringify([pr.red,off.red]));
+  if(!(pr.own>off.own+.001))throw new Error("no lit muscle: "+JSON.stringify([pr.own,off.own]));
   /* What it lights is the library's: the back in full, the biceps at half. */
   eq(await page.evaluate(async()=>{const R=await import("/js/data/mannequin/rig.js"),E=await import("/js/data/exercises.js"),M=await import("/js/data/mannequin/motion.js"),C=await import("/js/data/mannequin/records.js");
     const rec=C.recordFor("Seated Machine Row"),hl=R.highlight(E.muscleOf("Seated Machine Row"),E.secondaryOf("Seated Machine Row"),rec.refine);
     return Object.keys(hl).filter(k=>hl[k]>0).sort();}),["biceps","lats","reardelt","traps"]);
-},{prefs:{palette:"red"}});
-await test("Live figure: it takes the theme — light mode lights the stage, Sage and Blue have no red",async page=>{
+},{prefs:{palette:"blue"}});
+await test("Live figure: it takes the theme — light mode lights the stage, Blue lights the muscles in its own colour, Black in none",async page=>{
   await checkFig(page,"Machine Chest Press");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Machine Chest Press"});});await pause(page,600);
   await waitLive(page);
   const dark=await probe(page);
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.theme="light";(await import("/js/ui/render.js")).render();});await pause(page,400);
-  eq((await mq(page))[0].look,"red|light","it saw the change");
+  eq((await mq(page))[0].look,"blue|light","it saw the change");
   const light=await probe(page);
   if(!(light.mean[0]>dark.mean[0]+80))throw new Error("the stage did not lighten: "+JSON.stringify([dark.mean,light.mean]));
-  if(!(light.red>.001))throw new Error("light mode lost the red: "+JSON.stringify(light));
+  if(!(light.own>.001))throw new Error("light mode lost the muscles: "+JSON.stringify(light));
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.theme="dark";S.prefs.palette="mono";(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq((await mq(page))[0].look,"mono|dark");
   const mono=await probe(page);
@@ -10427,7 +10461,7 @@ await test("Live figure: it takes the theme — light mode lights the stage, Sag
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.palette="blue";(await import("/js/ui/render.js")).render();});await pause(page,400);
   const blue=await probe(page);
   eq(blue.red,0,"Blue lights the muscles in its own colour");
-},{prefs:{palette:"red"}});
+},{prefs:{palette:"blue"}});
 /* The figure is off the workout screen (workout-spec.md): it lives behind ⓘ, in the
    exercise sheet, where it turns under a finger. */
 /* 3.37 (owner, 19 Dec): the figure is in ⓘ only, beside the exercise's name. */
@@ -10450,13 +10484,13 @@ await test("Live figure: the library's exercises are drawn by their movement's f
   eq(await page.$$eval("#sheet .fig3d-still img",a=>a.map(i=>/Barbell_Curl\/[01]\.jpg$/.test(i.getAttribute("src")))),[true,true]);
   const pr=await probe(page);
   const off=await page.evaluate(async()=>{const m=(await import("/js/ui/mannequin.js")).mannequins()[0];m.setHL({});return m.probe();});
-  if(!(pr.red>off.red+.001))throw new Error("no lit muscle: "+JSON.stringify([pr.red,off.red]));
+  if(!(pr.own>off.own+.001))throw new Error("no lit muscle: "+JSON.stringify([pr.own,off.own]));
   eq(await page.evaluate(async()=>{const R=await import("/js/data/mannequin/rig.js"),E=await import("/js/data/exercises.js"),C=await import("/js/data/mannequin/records.js");
     const n="Barbell Curl",hl=R.highlight(E.muscleOf(n),E.secondaryOf(n),C.recordFor(n).refine);return Object.keys(hl).sort();}),["biceps","forearms"],"the library's muscles");
   /* an exercise the families do not draw yet keeps its photographs */
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Atlas Stones"});});await pause(page,500);
   eq([(await mq(page)).length,await page.$$eval("#sheet .exd-form2 img",a=>a.length)],[0,2]);
-},{prefs:{palette:"red"}});
+},{prefs:{palette:"blue"}});
 await test("Live figure: a phone without WebGL2 keeps the start and end stills",async page=>{
   await checkFig(page,"Machine Chest Press");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Machine Chest Press"});});await pause(page,800);
@@ -11116,11 +11150,12 @@ await test("Light Training keeps preset words intact",async page=>{
 },{db:seedNov5(),init:clockAt(2026,11,5)});
 
 /* Optional review board. All captures use the test profile and production CSS. */
+/* Four looks since Red went; the workflow asks for it by this name. */
 if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page=>{
   await page.setViewportSize({width:390,height:844});
   await tapTab(page,"train");await pause(page,400);await todayState(page,"plain");
   const frames=[];
-  for(const theme of ["dark","light"])for(const palette of ["blue","red","mono"]){
+  for(const theme of ["dark","light"])for(const palette of ["blue","mono"]){
     await page.evaluate(async ([mode,pal])=>{
       const {S}=await import("/js/state.js");S.theme=mode;S.prefs.palette=pal;
       (await import("/js/ui/render.js")).render();window.scrollTo(0,0);

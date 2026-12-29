@@ -1,3 +1,13 @@
+# BUNYAN 5.14 — smoother workout, a clearer coach, two themes — 29 December 2026
+
+Owner, with pictures: "the transition between these pages is very slow" (a workout's exercises), and "no bouncing" (the last exercise in the list). Also his yes to "Coach: say less, more clearly" and "everything performance like we did to the dock", and "removing Bunyan red theme at all".
+- **A workout's exercises** (`exswipe.js`): the next one is beside the one leaving, edge to edge, from the first move of the finger, and both land together in 300 ms at most. Before, the old one left alone (220 ms), the screen stood empty while the next was drawn, and that one then came in (380 ms). A tap (Next, a superset's picture) moves the same way. The page next door is drawn with its own numbers (`app.js` peek "ex"); the draft typed on this one is put back.
+- **The workout's list** (`motion.js` glideRows): opening the last exercise, the page was scrolled a frame at a time while it was still too short to scroll, so it stood and then ran. Now it is put at its end place at once and the list's top margin lets go of the difference in the same layout as the rows' heights. In step at every frame, in a test (0.20 out before, under 0.06 now).
+- **Coach**: one card at a time on a page, the rest behind the bell (`pcheck.js` PART). About 45 titles and reasons in everyday words in both languages ("Your calorie target is too low", not "That deficit is steep"); effort in words, no RPE. Profile's first-day card names the next step, no "0% complete".
+- A second model read the change: a second finger mid-swipe left the neighbour on the screen, a run drew taller while it moved, a drawing mid-opening lost its place, a phone last on Red asked for a deleted icon. Fixed.
+- **Red is gone** (theme, icon, 26 covers, its CSS): a profile on Red, or with its icon, opens in Blue (schema `tidy`). Blue and Black stay.
+- **Speed**: exercise cards out of sight are not laid out (`content-visibility`); the food list and its search are made ready in 7 ms slices after the start, not in one block as Add food opens; what was typed is read once per search, not once per exercise. With the processor slowed four times, worst frame: Exercises 314 → about 190 ms, its search 280 → 139, Add food 241 → 123. Measured on this machine, never on a real phone.
+
 # BUNYAN 5.13 — 14 more exercises — 29 December 2026
 
 With their photos (#1026 to #1041, but #1027 and #1028, made again at the end): Dumbbell Floor Flye, Landmine Chest Press, Seated Cable Fly, Landmine Shoulder Press, Half-Kneeling Landmine Press, Z Press, Dumbbell Z Press, Dumbbell Push Press, Lean-Away and Behind-the-Back Cable Lateral Raise, Lu Raise, Incline Y Raise, Prone Y-T-W Raise, Wall Handstand Hold.

@@ -14,7 +14,7 @@ import {toDisp} from "../../units.js";
 import {num, r1} from "../../util.js";
 import {showRow} from "../worklist.js";
 import {ACT, addLive, askConfirm, closeSheet, liveEntry, openSheet, startActivity, startEmpty, startDay, swapAlt, syncDraft, val} from "../actions.js";
-import {enter as enterEx, fromOf} from "../exswipe.js";
+import {enter as enterEx, fromOf, leave as leaveEx} from "../exswipe.js";
 import {holding, startHold, stopHold} from "../hold.js";
 import {pushNav, resetNav} from "../nav.js";
 import {render} from "../render.js";
@@ -253,8 +253,8 @@ function register(){
     return;});
   on(function(D){return (D.jump!==undefined||D.exnav!==undefined||D.jumpl!==undefined)&&S.active&&warmShown(S.active);},function(){
     S.active.warm=S.active.warm==="open"?1:0;stopHold();return NEXT;});
-  has("jump",function(D){var jF=+D.jump-V.logIdx;W.jumpTo(+D.jump);if(jF)enterEx(fromOf(jF));return;});
-  has("exnav",function(D){var nS=+D.exnav,nT=V.logIdx+nS;if(S.active&&nT>=0&&nT<S.active.entries.length){W.jumpTo(nT);enterEx(fromOf(nS));}return;});
+  has("jump",function(D){var jF=+D.jump-V.logIdx,o=jF?leaveEx():null;W.jumpTo(+D.jump);if(jF)enterEx(fromOf(jF),o);return;});
+  has("exnav",function(D){var nS=+D.exnav,nT=V.logIdx+nS;if(S.active&&nT>=0&&nT<S.active.entries.length){var o=leaveEx();W.jumpTo(nT);enterEx(fromOf(nS),o);}return;});
   has("exlist",function(){openSheet("exlist");return;});
   has("jumpl",function(D){closeSheet();if(+D.jumpl===V.logIdx)showRow(V.logIdx);else W.jumpTo(+D.jumpl);return;});
   /* The two views of the workout (js/ui/worklist.js): the one picked is kept for this
@@ -380,7 +380,7 @@ function register(){
     openSheet("exercise",{swaplive:true,like:eS?eS.name:null});return;});
   /* The next exercise slides in as a swipe brings it (owner, 3 Nov: every move animated);
      the workout ending is its own screen. */
-  key("nextex",function(){if(V.sheet==="sessmore")closeSheet();var was=V.logIdx;W.nextExercise();if(S.active&&V.logIdx!==was)enterEx(fromOf(V.logIdx-was));return;});
+  key("nextex",function(){if(V.sheet==="sessmore")closeSheet();var was=V.logIdx,o=leaveEx();W.nextExercise();if(S.active&&V.logIdx!==was)enterEx(fromOf(V.logIdx-was),o);return;});
   /* From ⋯: the menu goes first, so Undo or the question is what is left on screen. */
   key("rmlive",function(){if(V.sheet==="sessmore")closeSheet();W.removeExercise();return;});
   /* Added to this workout only: the picker starts from the whole library. */

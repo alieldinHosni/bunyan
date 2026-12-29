@@ -75,16 +75,26 @@ function edits(a,b,max){
   return p[m];}
 
 /* ---- the index: each name's words, and which foods hold a word ---- */
-function index(foods,arOf){
+/* Built in slices of ms (buildSome, while the phone has nothing to do) or, asked for before
+   that is done, the rest of it at once: whole, it held the page for a fifth of a second just
+   after Add food opened (5.14). */
+var PART=null,IX={};
+function buildSome(foods,key,arOf,ms){
+  if(IX.key===key&&IX.of===foods.length)return true;
   if(!CON)setup();
-  var voc=Object.create(null),list=[];
-  foods.forEach(function(f,fi){
+  if(!PART||PART.key!==key||PART.of!==foods.length)PART={key:key,of:foods.length,voc:Object.create(null),list:[],i:0};
+  var voc=PART.voc,list=PART.list,t0=Date.now();
+  while(PART.i<foods.length){
+    if(ms&&PART.i%8===0&&Date.now()-t0>=ms)return false;
+    one(foods[PART.i],PART.i);PART.i++;}
+  IX={key:key,of:foods.length,ix:{foods:list,voc:Object.keys(voc).map(function(k){return voc[k];}),has:voc}};PART=null;
+  return true;
+  function one(f,fi){
     var names=[f.n].concat(arOf?arOf(f)||[]:[],f.a||[]),seen={};f=list[fi]={names:[],i:fi};
     names.forEach(function(n,ni){var t=clean(n);if(!t||seen[t])return;seen[t]=1;var ws=t.split(" ").map(look);f.names.push({t:t,ws:ws,al:ni>1});
       ws.forEach(function(x){(voc[x.w]=voc[x.w]||{x:x,at:[]}).at.push(fi);});
       /* Two words written as one: "hotdog", "كورنفليكس". */
-      for(var k=1;k<ws.length;k++){var j=ws[k-1].w+ws[k].w;(voc[j]=voc[j]||{x:{w:j,s:j,c:CON[j]||[]},at:[],two:1}).at.push(fi);}});});
-  return {foods:list,voc:Object.keys(voc).map(function(k){return voc[k];}),has:voc};}
+      for(var k=1;k<ws.length;k++){var j=ws[k-1].w+ws[k].w;(voc[j]=voc[j]||{x:{w:j,s:j,c:CON[j]||[]},at:[],two:1}).at.push(fi);}});}}
 
 /* How well a word of a name answers one typed. last: the word still being typed. */
 function meets(q,x,last,two){
@@ -118,9 +128,8 @@ function reach(ix,q,last){
 function shelfOf(q){for(var c in SHELF)if((" "+clean(SHELF[c])+" ").indexOf(" "+q.w+" ")>=0||(" "+clean(SHELF[c])+" ").indexOf(" "+q.s+" ")>=0)return c;return "";}
 
 /* → the foods for what was typed, the best first. o: {arOf(f), eaten(f) → times, limit} */
-var IX={};
 function findFood(text,foods,key,o){
-  o=o||{};if(IX.key!==key||IX.of!==foods.length)IX={key:key,of:foods.length,ix:index(foods,o.arOf)};
+  o=o||{};buildSome(foods,key,o.arOf);
   var ix=IX.ix,ws=clean(text).split(" ").filter(Boolean);if(!ws.length)return [];
   /* "butter milk" is one word in a name. */
   for(var i=1;i<ws.length;i++){var j=ws[i-1]+ws[i];if(CON[j]||ix.has[j]&&!ix.has[j].two&&!(CON[ws[i-1]]&&CON[ws[i]]&&!CON[j]))ws.splice(i-1,2,j);}
@@ -158,4 +167,4 @@ function findFood(text,foods,key,o){
 /* Every way to write a word that is known, for a search of other names (products.js). */
 function waysOf(w){if(!CON)setup();w=clean(w);var k=look(w).c[0],l=k&&SAME.filter(function(x){return x.split(" ")[0]===k;})[0],o=[w];
   (l?clean(l).split(" "):[]).forEach(function(x){x=x.replace(/_/g," ");if(x.length>2&&o.length<7&&!o.some(function(y){return x.indexOf(y)===0;}))o.push(x);});return o;}
-export {findFood, waysOf, SAME, KINDS};
+export {buildSome, findFood, waysOf, SAME, KINDS};

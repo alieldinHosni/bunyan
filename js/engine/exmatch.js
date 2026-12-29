@@ -163,11 +163,13 @@ function said(s){
   return norm(String(s||"").replace(/[-–—]/g," ")).replace(/\b(push|pull|chin|sit|step|v|get|press) (ups?)\b/g,"$1$2").replace(/\b(pull|push) (downs?)\b/g,"$1$2")
     .replace(/\bdead lift/g,"deadlift").replace(/\bskull crusher/g,"skullcrusher").replace(/\bkick back/g,"kickback").replace(/\bt bar\b/g,"tbar")
     .split(" ").map(function(w){return w.length>=4&&/[^s]s$/.test(w)&&!/(us|is|ceps)$/.test(w)?w.slice(0,-1):w;}).join(" ");}
-var SAID=new Map();
+/* What each exercise is known by, and what was typed last: read once, not for each of a thousand names. */
+var SAID=new Map(),ASKED={q:null,w:[]};
 function found(q,hay){
   var h=SAID.get(hay);if(h===undefined){if(SAID.size>4000)SAID.clear();SAID.set(hay,h=said(hay));}
   /* Two or three letters only where a word starts: "rdl" is not in "hurdle". */
-  return said(q).split(" ").every(function(w){return !w||(w.length<4?(" "+h).indexOf(" "+w)>=0:h.indexOf(w)>=0)||(w.length>4&&/^ال/.test(w)&&h.indexOf(w.slice(2))>=0);});}
+  if(q!==ASKED.q)ASKED={q:q,w:said(q).split(" ")};
+  return ASKED.w.every(function(w){return !w||(w.length<4?(" "+h).indexOf(" "+w)>=0:h.indexOf(w)>=0)||(w.length>4&&/^ال/.test(w)&&h.indexOf(w.slice(2))>=0);});}
 /* How well the name itself answers: the one people mean by it, then its own name or another name for it
    whole, then the words side by side. shown: the name on the screen (Arabic, or shortened). */
 function nameFit(q,n,shown){
