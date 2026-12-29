@@ -50,7 +50,7 @@ var GUIDES={
     {use:"food",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
     {use:"food",sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, and what it changed before. The number is how many things are waiting. What is about food also shows under Add food."},
     {sel:".dnav-card",v:3,h:"The day",p:"Food opens on today. Swipe or use the arrows to look at or fill in another day."},
-    {sel:".fs-lft",v:6,h:"What is left today",p:"What is left of your protein, carbs and fat. Tap one to see it on the plate, with how much each meal gives."},
+    {sel:".dp-p",v:6,h:"What is left today",p:"What is left of your protein, carbs and fat. Tap one to see it on the plate, with how much each meal gives."},
     {sel:".fmt",v:3,h:"Meals",p:"Tap a meal to log it as planned, change an amount or remove a food."},
     {sel:"[data-addfood]",v:3,h:"Add food",p:"Search foods and brands, scan a barcode, or type what you ate in words."},
     {sel:".fbody",v:3,h:"What you are short of",p:"What is behind for this time of day, and foods that cover it. Tap one to log it."},

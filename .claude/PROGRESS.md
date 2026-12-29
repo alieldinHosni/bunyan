@@ -1,10 +1,11 @@
 # BUNYAN 5.23 — Food moves with what is eaten — 29 December 2026
 
 Owner, of a plate of dishes tried as a mock-up, with a picture of today's Food page: "I still love this design more cause it's simple, I just need to enhance its dynamic, and the numbers that looked bad". The page stays as it was; the mock-up is not built.
-- **The numbers**: "20/174 g" is "154 g, Protein left", said as the calories above are; reached, a tick; well past, "over". On Progress the average has its target under it, no slash.
-- **A tap on protein, carbs or fat** shows it on the plate: what is eaten of it, faint what is still planned, and under each meal the grams it gives. A tap again puts the calories back.
-- **Each meal's rim** fills as it is eaten; part eaten, it says how much is left.
-- **Back from a meal just eaten** the plate, bars, rims and numbers go on from what they last showed (`plate.js` plateLive), one way, no overshoot. Nothing changed, nothing moves.
+- **The numbers.** "20/174 g" under the plate became "154 g, Protein left" in a row; he: "I hate the way these numbers look, also I liked the animation and the number in the design we cancelled". So as there: an arc round the plate for protein, carbs and fat, thick for what is eaten, and what is left of each in the corner beside it. The row and its bars are gone, the plate is larger. On Progress the average has its target under it, no slash.
+- **A meal eaten**: back on Food its dishes turn in on the plate and go into it, one after another, then the arcs and the numbers go on from what they last showed (`plate.js` fly, plateLive), one way, no overshoot. Nothing changed, nothing moves.
+- **A tap on one of the three** shows it in the middle, a thin line on its arc for what is still planned, and under each meal the grams it gives. A tap again puts the calories back.
+- **Each meal's rim** fills as it is eaten; part eaten, it says how much is left. Past the calories the plate's rim is red for the extra, as before.
+- No water written down reads 0 (a test picture said "NaN").
 - Folding parts (owner: "need no bouncing at all"): all 11 on Food, Coach, Training and Profile measured frame by frame, opening and closing: none goes back on itself, none jumps.
 - The guide pointed at a card that is gone; it now shows the macros. FAQ `app-food` says the taps.
 

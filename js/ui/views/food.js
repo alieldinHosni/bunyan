@@ -8,7 +8,7 @@ import {drinksOut, offerTo} from "../../engine/conditions.js";
 import {shown as shownOf} from "../more.js";
 import {featOn, usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topBell, setupCard} from "./home.js";
-import {dayMacros, dish, fi, goBtn, macroLeft, macros, pastOf, plateSvg, TUMBLER} from "../plate.js";
+import {dayLabels, dayPlate, dish, fi, goBtn, macroLeft, macros, pastOf, plateSvg, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
@@ -170,7 +170,7 @@ function waterSheet(){
     var full=i<=done;
     h+=hb('<button class="fglass'+(full?' full':'')+'" data-wset="'+((full&&i===done?i-1:i)*unit)+'"'
      +' aria-label="'+esc(i+" "+t("glasses"))+'"'+(full?' aria-pressed="true"':'')+'><i><svg viewBox="0 0 30 34" aria-hidden="true"><path d="'+TUMBLER+'"/></svg></i></button>');}
-  return '<h2>'+esc(t("Water"))+'</h2><p class="fs-ws"><b class="num">'+r1(r.water/1000)+'</b> <span>'+esc(ofL(g.water))+'</span></p><div class="fglasses fs-wg">'+h+'</div>'
+  return '<h2>'+esc(t("Water"))+'</h2><p class="fs-ws"><b class="num">'+r1(num(r.water)/1000)+'</b> <span>'+esc(ofL(g.water))+'</span></p><div class="fglasses fs-wg">'+h+'</div>'
    +'<button class="btn" data-close="1">'+esc(t("Done"))+'</button>';}
 function ofL(ml){return t("of {n} L").replace("{n}",r1(ml/1000));}
 /* The foods you created and the meals you saved, one step in from the plan's star: to
@@ -223,12 +223,14 @@ function vFoodToday(dsel){
   var h='<div class="fs fs-home'+(pk?' pick':'')+'" data-day="'+esc(CUR)+" "+dsel+'">'+dayBar({date:dsel,open:V.fcal,monthOffset:V.cal,lead:topBell(),
     end:'<button class="icobtn fs-planb" data-fplan="plan" aria-label="'+esc(t("Meal plan"))+'">'+fi("plan")+'</button>'});
   if(now)h+=urgentPart("food");
-  h+='<button class="fs-plate" data-k="plate" data-openday="'+dsel+'" aria-label="'+esc(left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+". "+t("Day details"))+'">'
-   +dish(e,{ring:g.kcal?e.kcal/g.kcal:0,live:1,pick:pk?{k:pk,f:x.a/x.of,soon:(x.a+soon)/x.of}:null})
-   /* Reached, there is nothing left to say: what was eaten, of how much. */
-   +(pk?'<span class="fs-left"><b class="num" data-k="kcal" data-count-to="'+(x.done?x.a:x.n)+'" data-now="'+(x.done?x.a:x.n)+'">'+(x.done?x.a:x.n)+'</b><small>'+(x.done?nums(t("of {n} g").replace("{n}",x.of)):w.g+' '+w.t(x.w).toLowerCase())+'</small></span></button>'
-     :'<span class="fs-left'+(left.length>4?' long':'')+(g.kcal&&pastOf(e.kcal/g.kcal)?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'" data-now="'+left+'">'+left+'</b><small>'+esc(word)+'</small></span></button>')
-   +dayMacros(e,g,w,pk,function(y){return w.t(y.w)+": "+(y.of?y.n:y.a)+" "+w.g+". "+esc(t("Show it on the plate"));})+ringSig();
+  /* The photographs of what was eaten today: a new one is seen going onto the plate (plate.js fly). */
+  var ate=[];ids.forEach(function(id){((r.meals[id]||{}).items||[]).forEach(function(it){var ph=foodPhoto(foodOfItem(it));if(ph)ate.push(ph);});});
+  /* A macro reached has nothing left to say: what was eaten, of how much. */
+  var mid=pk?{n:x.done?x.a:x.n,s:String(x.done?x.a:x.n),w:x.done?nums(t("of {n} g").replace("{n}",x.of)):w.g+' '+w.t(x.w).toLowerCase()}:{n:Math.abs(Math.round(g.kcal-e.kcal)),s:left,w:esc(word)};
+  h+='<div class="dp-p'+(pk?' pick':'')+'" data-k="dayplate" data-ate="'+esc(ate.join("|"))+'"><button class="fs-plate" data-k="plate" data-openday="'+dsel+'" aria-label="'+esc(left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+". "+t("Day details"))+'">'
+   +dayPlate(e,g,pk,soon)
+   +'<span class="fs-left'+(mid.s.length>4?' long':'')+(!pk&&g.kcal&&pastOf(e.kcal/g.kcal)?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+mid.n+'" data-now="'+mid.s+'">'+mid.s+'</b><small>'+mid.w+'</small></span></button>'
+   +dayLabels(e,g,Object.assign(w,S.prefs.lang==="ar"?null:{p:w.p.toLowerCase(),c:w.c.toLowerCase(),f:w.f.toLowerCase()}),pk,function(y){return w.t(y.w)+": "+(y.of?y.n:y.a)+" "+w.g+". "+esc(t("Show it on the plate"));})+'</div>'+ringSig();
   /* A meal with food opens it, one with a plan too, so the plan is one tap away; an empty
      one adds to it. */
   var n=ids.length;
@@ -246,8 +248,8 @@ function vFoodToday(dsel){
      +'<span class="fmt-k">'+(own!=null?(done&&!rest?'<span class="fmt-ok">'+fi("check")+'</span>':'')+'<span class="num">'+own+'</span> '+w.g:rest?nums(t("{n} left").replace("{n}",fmtN(rest))):done?'<span class="fmt-ok">'+fi("check")+'</span><span class="num">'+fmtN(tot.kcal)+'</span>':plan?esc(t("Planned")):'&nbsp;')+'</span></button>';});
   h+='</div>';
   var unit=glassUnit(g.water);
-  h+='<div class="fwater fs-water"><button class="fs-wb" data-sheet="fwater" aria-label="'+esc(t("Water")+" "+r1(r.water/1000)+" "+ofL(g.water))+'">'
-   +waterGlass(g.water?r.water/g.water:0)+'<span><b class="num">'+r1(r.water/1000)+'</b><small>'+esc(ofL(g.water))+'</small></span></button>'
+  h+='<div class="fwater fs-water"><button class="fs-wb" data-sheet="fwater" aria-label="'+esc(t("Water")+" "+r1(num(r.water)/1000)+" "+ofL(g.water))+'">'
+   +waterGlass(g.water?num(r.water)/g.water:0)+'<span><b class="num">'+r1(num(r.water)/1000)+'</b><small>'+esc(ofL(g.water))+'</small></span></button>'
    +hb('<button class="fwater-add" data-water="'+unit+'" aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'+fi("plus")+'<span>'+esc(t("Glass"))+'</span></button>')+'</div>'
    +goBtn('data-addfood="'+esc(nextMeal(dsel))+'"',esc(t("Add food")),"plus","fadd")+'</div>';
   /* What is only sometimes there comes after the day itself: what is behind for the hour,

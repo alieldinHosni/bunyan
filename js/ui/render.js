@@ -443,7 +443,7 @@ function render(){
      brought: its entrances are taken to their end now, once (transit.js settle). */
   if(swipedIn)settle(appEl);
   /* After settle, which ends every entrance. Brought in by a finger, the copy has shown it as it is now. */
-  if(V.tab==="food")plateLive(appEl,moved&&!copied,isReduced(),countTo);
+  if(V.tab==="food")plateLive(appEl,copied?null:moved,isReduced(),countTo);
 
   /* No search field is focused for you. Opening the picker with the keyboard already
      up hid half the list behind it before anything was typed; browsing by muscle

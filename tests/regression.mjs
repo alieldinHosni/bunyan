@@ -6476,7 +6476,7 @@ await test("Drawings (owner, 10 Nov: they flashed then started, or stopped half 
   const cdp=await env.ctx.newCDPSession(page);
   const T=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
   await tapTab(page,"food");await pause(page,2000);
-  const ty=await page.evaluate(()=>{const r=document.querySelector('#app .fs-mac').getBoundingClientRect();return Math.round(r.top+r.height/2);});
+  const ty=await page.evaluate(()=>{const r=document.querySelector('#app .fs-meals').getBoundingClientRect();return Math.round(r.top+r.height/2);});
   await T("touchStart",60,ty);for(let i=1;i<=12;i++){await T("touchMove",60+i*22,ty);await page.waitForTimeout(16);}
   /* The page coming in (owner, 25 Nov): finished, as the real page will land, except the
      drawing, which is drawing in (and the page carries it on). */
@@ -9035,7 +9035,7 @@ await test("A meal over its plan, and the rest of the day (owner, 28 Dec: \"shou
   const low=await page.evaluate(()=>document.querySelector('#app [data-k="refit"]').getBoundingClientRect().top>document.querySelector("#app .fs-go").getBoundingClientRect().bottom);eq(low,true,"under Add food, the top of the page as it was");
   await page.evaluate(()=>document.querySelector("#app [data-refithide]").click());await pause(page,400);eq(await line(),"","hidden for today");
 });
-await test("Food moves with what is eaten (5.23, owner 29 Dec: \"I still love this design cause it's simple, I just need to enhance its dynamic, and the numbers that looked bad\"): what is left of each macro, said as the calories are; a tap shows one on the plate and on every meal, a tap again puts it back; a meal's rim is as full as the meal; back from a meal just eaten the plate and the numbers go on from what they were, one way, and stand still when nothing changed; both languages, 320 too",async page=>{
+await test("Food moves with what is eaten (5.23, owner 29 Dec: \"I still love this design cause it's simple, I just need to enhance its dynamic, and the numbers that looked bad\"): what is left of each macro in the corner by its arc; a tap shows one on the plate and on every meal, a tap again puts it back; a meal's rim is as full as the meal; back from a meal just eaten its dish goes into the plate, once, and the arcs and the numbers go on from what they were, one way, and stand still when nothing changed; both languages, 320 too",async page=>{
   for(const [lang,w] of [["en",393],["ar",320]]){
     await page.setViewportSize({width:w,height:w>390?852:640});
     await page.evaluate(async lang=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
@@ -9043,8 +9043,8 @@ await test("Food moves with what is eaten (5.23, owner 29 Dec: \"I still love th
       S.mealSlots=[{id:"Breakfast",plan:[it("greek_yogurt_2",100,20),it("baladi_bran",300,10)]},{id:"Lunch",plan:[it("chicken_breast_ck",500,60)]},{id:"Dinner",plan:[it("omelette",400,30)]}];
       st.dayRec(U.today()).meals={Breakfast:{done:true,items:[Object.assign(it("greek_yogurt_2",100,20),{pl:1})]}};Object.assign(V,{tab:"food",meal:null,fplan:null,pitem:null});(await import("/js/ui/render.js")).render();},lang);await pause(page,1300);
     const see=()=>page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#app .fs-home "+s)],dash=e=>Math.round(parseFloat(e.getAttribute("stroke-dasharray")));
-      return {mid:q(".fs-left b")[0].textContent,mac:q("[data-mpick] b").map(e=>e.textContent),on:q("[data-mpick][aria-pressed=true]").length,meals:q(".fmt-k").map(e=>(e.textContent.match(/\d+/)||[""])[0]),rims:q(".fmt-a").map(dash),soon:dash(q(".fd-arc.soon")[0]),
-        fit:q("[data-mpick]").every(e=>e.offsetHeight>=44&&[...e.querySelectorAll("p,span")].every(x=>x.scrollWidth<=x.clientWidth+1))&&document.documentElement.scrollWidth<=innerWidth,slash:/\//.test(q(".fs-mac")[0].textContent)};});
+      return {mid:q(".fs-left b")[0].textContent,mac:q("[data-mpick] b").map(e=>e.textContent),on:q("[data-mpick][aria-pressed=true]").length,meals:q(".fmt-k").map(e=>(e.textContent.match(/\d+/)||[""])[0]),rims:q(".fmt-a").map(dash),soon:q(".dp-a.on .dp-w").map(dash)[0]||0,
+        fit:q("[data-mpick]").every(e=>e.offsetHeight>=36&&e.scrollWidth<=e.clientWidth+1)&&(l=>l[0].right<=l[1].left&&l.every(b=>b.left>=0&&b.right<=innerWidth))(q("[data-mpick]").map(e=>e.getBoundingClientRect()))&&q(".dp-c path")[0].getBoundingClientRect().top>=q(".dp-l.p em")[0].getBoundingClientRect().bottom-1&&document.documentElement.scrollWidth<=innerWidth,slash:/\//.test(q(".dp-p")[0].textContent)};});
     /* Fat is a gram past four: a hair, so it is done, not over. */
     const day={mid:"1,900",mac:["130","190",""],on:0,meals:["300","",""],rims:[25,0,0],soon:0,fit:true,slash:false};
     eq(await see(),day,"the day, "+lang);
@@ -9053,24 +9053,24 @@ await test("Food moves with what is eaten (5.23, owner 29 Dec: \"I still love th
     await page.tap('[data-mpick="p"]');await pause(page,700);eq(await see(),day,"and back, "+lang);
     /* Lunch eaten on its own page, then back: watched frame by frame. */
     await page.evaluate(()=>document.querySelector('#app [data-meal="Lunch"]').click());await pause(page,700);await page.evaluate(()=>document.querySelector("#app [data-logplan]").click());await pause(page,500);
-    const watch=()=>page.evaluate(async()=>{document.querySelector("#app [data-back]").click();const n=[],m=[],u=[],t0=performance.now();while(performance.now()-t0<1300){await new Promise(requestAnimationFrame);const h=document.querySelector("#app:not(.stillcopy) .fs-home");if(!h)continue;
-        n.push(+h.querySelector(".fs-left b").textContent.replace(/\D/g,""));m.push(+h.querySelector('[data-mpick="p"] b').textContent);u.push(h.querySelector('[data-mpick="p"] u').getBoundingClientRect().width);}
-      const one=(l,s)=>l.every((v,i)=>!i||(v-l[i-1])*s>=-.5);return {from:[n[0],m[0]],to:[n[n.length-1],m[m.length-1]],one:one(n,-1)&&one(m,-1)&&one(u,1),steps:new Set(n).size,bar:new Set(u.map(v=>v.toFixed(1))).size};});
-    const a=await watch();eq([a.from,a.to,a.one,a.steps>6,a.bar>6],[[1900,130],[1400,70],true,true,true],"on from what they were, never backwards, "+lang+" "+JSON.stringify(a));
+    const watch=()=>page.evaluate(async()=>{document.querySelector("#app [data-back]").click();const n=[],m=[],u=[],t0=performance.now();let fl=0;while(performance.now()-t0<2100){await new Promise(requestAnimationFrame);const h=document.querySelector("#app:not(.stillcopy) .fs-home");if(!h)continue;
+        n.push(+h.querySelector(".fs-left b").textContent.replace(/\D/g,""));m.push(+h.querySelector('[data-mpick="p"] b').textContent);u.push(parseFloat(getComputedStyle(h.querySelector(".dp-a.p .dp-e")).strokeDasharray));fl=Math.max(fl,h.querySelectorAll(".dp-fly img").length);}
+      const one=(l,s)=>l.every((v,i)=>!i||(v-l[i-1])*s>=-.5);return {from:[n[0],m[0]],to:[n[n.length-1],m[m.length-1]],one:one(n,-1)&&one(m,-1)&&one(u,1),steps:new Set(n).size,bar:new Set(u.map(v=>v.toFixed(1))).size,fl,left:document.querySelectorAll(".dp-fly").length};});
+    const a=await watch();eq([a.from,a.to,a.one,a.steps>6,a.bar>6,a.fl,a.left],[[1900,130],[1400,70],true,true,true,1,0],"on from what they were, never backwards, "+lang+" "+JSON.stringify(a));
     eq((await see()).rims,[25,100,0],"lunch's rim is full");
-    await page.evaluate(()=>document.querySelector('#app [data-meal="Lunch"]').click());await pause(page,700);const b=await watch();eq([b.from,b.to,b.steps,b.bar],[[1400,70],[1400,70],1,1],"nothing eaten, nothing moves, "+lang);
-    /* From another tab, the same; calories with no macros still fill the rim; a day gone by has nothing left to eat. */
+    await page.evaluate(()=>document.querySelector('#app [data-meal="Lunch"]').click());await pause(page,700);const b=await watch();eq([b.from,b.to,b.steps,b.bar,b.fl],[[1400,70],[1400,70],1,1,0],"nothing eaten, nothing moves, "+lang);
+    /* From another tab, the same; no water written down is none, never "NaN" (his picture); a day gone by has nothing left to eat. */
     const c=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),st=await import("/js/state.js"),U=await import("/js/util.js"),n=new Set();V.tab="profile";R.render();await new Promise(r=>setTimeout(r,500));V.tab="food";R.render();
       const t0=performance.now();while(performance.now()-t0<600){n.add(document.querySelector("#app .fs-left b").textContent);await new Promise(requestAnimationFrame);}
-      st.dayRec(U.today()).meals={Lunch:{done:true,items:[{n:"x",kcal:500,p:0,c:0,f:0,grams:1}]}};R.render();const arc=[...document.querySelectorAll("#app .fd-arc.p,#app .fd-arc.c")].map(e=>Math.round(parseFloat(e.getAttribute("stroke-dasharray"))));
+      st.dayRec(U.today()).meals={Lunch:{done:true,items:[{n:"x",kcal:500,p:0,c:0,f:0,grams:1}]}};R.render();delete st.dayRec(U.today()).water;R.render();const arc=document.querySelector("#app .fs-wb b").textContent;
       const y=(await import("/js/engine/schedule.js")).addDays(U.today(),-1);st.dayRec(y).meals={Breakfast:{done:true,items:[{n:"x",kcal:50,p:1,c:1,f:1,grams:1}]}};V.fdate=y;R.render();const left=/\d/.test(document.querySelector("#app .fmt-k").textContent.replace("50",""));V.fdate=null;R.render();return [[...n],arc,left];});
-    eq(c,[["1,400"],[24,0],false],"no count from nothing, "+lang);}
+    eq(c,[["1,400"],"0",false],"no count from nothing, "+lang);}
 },{prefs:{anim:true}});
 await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the extra part of the calories represent as red in that circle\"): the day's and a planned meal's, as long as the extra is of what was eaten, with how much; none when within them or a rounding past",async page=>{
   const set=async a=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/meals.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));  const mk=(id,g)=>{const f=N.FOODDB.find(f=>f.id===id),u=f.u||[["100 g",100]];return {fid:f.id,n:f.n,label:g+" g",grams:g,kcal:a.k,p:20,c:30,f:8,fib:1,src:"plan"};};  const id=M.mealSlots()[1].id,pl=["chicken_breast_ck","rice_egyptian"].map(i=>mk(i,200));S.prefs.lang=a.lang;S.theme=a.mode;S.prefs.palette=a.pal;S.goals.kcal=a.goal;M.ownSlot(id).plan=pl;  const r=st.dayRec();r.meals[id]={items:pl.concat(a.extra?[Object.assign(mk("banana",200),{kcal:a.extra,src:""})]:[]).map(x=>({...x}))};  if(a.lang==="ar")await (await import("/js/i18n/dict.js")).loadArabic();document.documentElement.dir=a.lang==="ar"?"rtl":"ltr";V.tab="food";V.meal=a.meal?id:null;(await import("/js/ui/render.js")).render();};
   const see=async a=>{await page.evaluate(set,Object.assign({lang:"en",mode:"light",pal:"mono",goal:1000,k:400,extra:0,meal:false},a));await pause(page,700);
     return page.evaluate(()=>{const q=s=>document.querySelector("#app "+s),o=q(".fd-arc.over"),x=[...document.querySelectorAll("#app .fd-arc:not(.over)")].reduce((n,e)=>n+parseFloat(e.getAttribute("stroke-dasharray")),0),w=q(".fs-left.over small")||q(".fs-mac .past");
-      const rgb=o&&getComputedStyle(o).stroke;return {red:o?Math.round(parseFloat(o.getAttribute("stroke-dasharray"))+1.6):0,all:Math.round(x+(o?parseFloat(o.getAttribute("stroke-dasharray")):0))>=95,say:w?w.textContent:"",same:!w||getComputedStyle(w).color===rgb};});};
+      const rgb=o&&getComputedStyle(o).stroke;return {red:o?Math.round(parseFloat(o.getAttribute("stroke-dasharray"))+1.6):0,all:q(".dp-p")?!!o:Math.round(x+(o?parseFloat(o.getAttribute("stroke-dasharray")):0))>=95,say:w?w.textContent:"",same:!w||getComputedStyle(w).color===rgb};});};
   eq(await see({}),{red:0,all:false,say:"",same:true},"800 of 1,000: no red");
   eq(await see({extra:450}),{red:20,all:true,say:"kcal over",same:true},"1,250 of 1,000: a fifth");
   eq((await see({extra:205})).red,0,"5 past 1,000 is a rounding");
@@ -9552,7 +9552,7 @@ await test("The food pages are easy to read and reach (4.82, owner 27 Dec: older
       st.dayRec(U.today()).meals={Breakfast:{done:true,items:[it("omelette",120)]},Snack:{done:true,items:[it("chicken_breast_ck",400),it("rice_egyptian",500)]}};
       Object.assign(V,{tab:"food",fplan:null,meal:null,pitem:null,assess:false});(await import("/js/ui/render.js")).render();},lang);await pause(page,500);
     see.push(await page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#app "+s)],fits=e=>e.scrollWidth<=e.clientWidth+1,px=e=>parseFloat(getComputedStyle(e).fontSize);
-      return {small:q(".fs-home :is(.fmt-n,.fs-mac span:not(.num),.fs-wb small)").filter(e=>px(e)<15).length,wrap:q(".fs-home .fs-mac p").filter(e=>e.offsetHeight>40||!fits(e)).length,
+      return {small:q(".fs-home :is(.fmt-n,.dp-l em,.fs-wb small)").filter(e=>px(e)<15).length,wrap:q(".fs-home .dp-l>*").filter(e=>e.offsetHeight>40||!fits(e)).length,
         glass:q(".fwater-add").every(e=>e.textContent.trim().length>1&&fits(e)&&e.offsetHeight>=56),kinds:[!!document.querySelector(".fmt-c.done .fmt-ok"),q(".fmt-c.planned .fmt-k").every(e=>e.textContent.trim().length>2)],wide:document.documentElement.scrollWidth>innerWidth};}));
     await page.tap('#app .fmt-c.done');await pause(page,500);
     see.push(await page.evaluate(()=>{const q=s=>document.querySelector("#app "+s),dock=document.querySelector("nav").getBoundingClientRect().top;
