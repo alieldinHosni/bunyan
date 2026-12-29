@@ -11436,7 +11436,7 @@ await test("My coach and People I help: one message shows the week, the coach ad
   await be("Ali");await page.tap('#app [data-team="people"]');await read(m1);
   eq(await page.$eval("#app .dhead-t",e=>e.textContent),"Sara","the coach sees who it is");
   eq([(await page.$$("#app .tm-wk button")).length,(await page.$$("#app .tm-w")).length],[7,0],"her seven days; the weight was switched off");
-  /* 5.25: each line of the plan is changed where it stands, and one message takes them all. */
+  /* 5.26: each line of the plan is changed where it stands, and one message takes them all. */
   await page.tap('#app [data-tmed$="|kcal"]');await pause(page,400);await page.tap('#sheet [data-tmstep="kcal|1"]');await page.tap("#sheet [data-tmkeep]");await pause(page,400);
   await page.tap('#app [data-tmed$="|steps"]');await pause(page,400);await page.tap('#sheet [data-tmstep="steps|-1"]');await page.fill("#tm_note","Eat a little more");await page.tap("#sheet [data-tmkeep]");await pause(page,400);
   eq([(await page.$$("#app .srow-v s")).length,/2/.test(await page.$eval("#app .tm-stick",e=>e.textContent))],[2,true],"both wait on their lines, one button sends them");
@@ -11624,6 +11624,23 @@ await test("Everything that opens inside a sheet, and the long lists, opens and 
     await page.evaluate(async()=>{const A=await import("/js/ui/actions.js");A.closeSheet();A.openSheet("gen",(await import("/js/ui/gen.js")).genStart());});await pause(page,900);
     fine(await run("#sheet [data-genkit]",0,false),lang+" the workout's equipment");fine(await run("#sheet [data-genaddm]",0,true),lang+" its muscles");}
 },{prefs:{anim:true}});
+
+/* 5.25 (owner, 29 Dec, in a workout): "I logged a set by mistake, now can't remove, or un log it". */
+await test("A set logged by mistake is taken back in one tap beside the circles, long after it was logged, and the rest ends; the circles do not move as the button comes; Undo gives it back; Arabic; the page is drawn afresh after a sheet closes",async page=>{
+  await page.evaluate(async()=>{const im=x=>import(x),st=await im("/js/state.js"),{DEF,normalize}=await im("/js/schema.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+    const d=normalize(JSON.parse(JSON.stringify(DEF)));d.onboarded=true;st.setS(d);const S=st.S;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:4,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();S.prefs.rpe="off";
+    const V=(await im("/js/ui/view.js")).V;V.assess=false;V.sheet=null;V.tab="train";(await im("/js/ui/actions.js")).startDay(S.programs[0].days[0].id);S.active.warm=true;S.active.wuDone=true;(await im("/js/ui/render.js")).render();});await pause(page,500);
+  const at=()=>page.$eval('#app [data-fwset="0"]',e=>Math.round(e.getBoundingClientRect().left)),n=()=>ev(page,"S.active.entries[V.logIdx].sets.length"),x0=await at();
+  eq(await page.$eval("#app [data-undolast]",e=>[e.disabled,getComputedStyle(e).visibility]),[true,"hidden"],"nothing logged: nothing to take back");
+  await page.evaluate(()=>document.querySelector("#app [data-logset]").click());await pause(page,900);eq([await n(),await at()],[1,x0],"logged; the circles stay");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.justLogged=null;(await import("/js/ui/render.js")).render();});
+  await page.tap("#app [data-undolast]");await pause(page,400);eq([await n(),await page.$$eval("#app .fw-rest",a=>a.length)],[0,0],"one tap: gone, and the rest with it");
+  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,300);eq(await n(),1,"Undo gives it back");
+  await page.tap('#app [data-fwset="0"]');await pause(page,400);
+  const seen=await page.evaluate(async()=>{const a=document.getElementById("app"),l=[];new MutationObserver(()=>l.push(a.style.opacity)).observe(a,{attributes:true,attributeFilter:["style"]});(await import("/js/ui/actions.js")).closeSheet();await new Promise(r=>setTimeout(r,900));return [l.indexOf("0.999")>=0,a.style.opacity];});eq(seen,[true,""],"drawn afresh once the sheet has gone, and nothing left on the page");
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();(await import("/js/ui/render.js")).render();});await pause(page,300);
+  eq(await page.$eval("#app [data-undolast]",e=>/[\u0600-\u06ff]/.test(e.getAttribute("aria-label"))),true,"in Arabic");
+});
 
 /* 5.23 (owner, 29 Dec): "it glitches when I see the planned but not eating it and add another food … it just needs to be better
    with the numbers". What is still to eat is the number; a food added beside the plan does not change it. */

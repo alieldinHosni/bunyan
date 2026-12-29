@@ -1,4 +1,4 @@
-# BUNYAN 5.25 — a coach's pages, from the coach's side — 29 December 2026
+# BUNYAN 5.26 — a coach's pages, from the coach's side — 29 December 2026
 
 Owner, of the pages of 4.81: "These pages could be better", "this process needs to be super easy and effective … easy to understand where they're at and amend if needed"; then, of a mock-up on two phones, "Yes build the coach pages with the notifications".
 - **People I help** answers "who needs me": those first, the most serious on top, one line why and one button to mend it; the rest under Doing well. An invitation to send.
@@ -6,7 +6,14 @@ Owner, of the pages of 4.81: "These pages could be better", "this process needs 
 - **Ways to mend** (`engine/team.js` fixesOf): losing too fast: calories up to what brings it to about 0.7% a week (7,700 kcal a kilo, as the coach counts), at most 500; protein low: yogurt added to their own breakfast, or a target halfway; over: words or 1,000 steps, never less food by itself; eating very little: asked first, no figure. The words that go with it are written in their language, to be edited. Their phone still judges every change.
 - **Their plan** is changed where it stands, a line at a time (the page Adjust is gone); several go in one message.
 - **What a coach suggests is kept** until it is answered (`S.helpers[].wait`): before, leaving the page lost it. It is in the bell, at the top of Training and on My coach. The answer goes back with the next update (`ans`), so the coach reads Accepted, Accepted in part or Not accepted.
-- **The messages** say the week, or the coach's words, first; the code is under them. It cannot be shorter without a server: the whole log is in it. Live following and the short link are 5.26.
+- **The messages** say the week, or the coach's words, first; the code is under them. It cannot be shorter without a server: the whole log is in it. Live following and the short link come with the server.
+- **Reviewed by a second model, and mended before release**: words sent after a suggestion no longer take its place (both wait as one, and the coach reads one answer for both); a wait never hides a new or a serious warning; a meal plan is "accepted" only when they say so; ticks belong to one coach; an older message pasted again does not reopen; a meal plan made before they changed their meals says so; asking about protein names no food they may be allergic to.
+
+# BUNYAN 5.25 — a set logged by mistake, and a page half drawn — 29 December 2026
+
+Owner, in the middle of a workout: "I logged a set by mistake, now can't remove it … then the app glitched and showed half drawings".
+- **Undo the last set**: a button at the start of the set circles, across from the plus, for as long as the exercise is open. Until now Undo was offered for a moment, and after it only inside a tap on the green tick, which nothing said. The set comes off, the rest it began ends, and the message has its own Undo.
+- **Half drawn**: on the iPhone, after a sheet over the workout closed, a band of the page from the sheet's top edge down was left blank: numbers and picture cut. Not reproduced in Chromium; the band in the owner's pictures (426 to 511 of 852) begins where that sheet's top stands. The page is drawn afresh once the sheet has gone (`render.js` redraw). To be confirmed on the owner's phone.
 
 # BUNYAN 5.24 — folds inside sheets move too — 29 December 2026
 

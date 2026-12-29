@@ -39,7 +39,7 @@ async function run(t){
   t.eq(flags({sess:ss([1,3,5]),food:fd(1790,98)}),[],"a good week: nothing");
   t.eq(flags({sess:ss([1,3,5]),food:fd(900,98)})[0],"low","eating very little comes first");
 
-  /* ---- what may be done about it (5.25) ---- */
+  /* ---- what may be done about it (5.26) ---- */
   var up=function(o){return cleanUpdate(Object.assign({k:"up",v:1,day:today(),see:["train","food","weight"],may:true,week:3,sess:[],food:[],t:{kcal:1800,p:100},body:[]},o));},ways=function(k,u){return fixesOf(k,u,weekOf(u)).map(function(x){return x.k;});};
   var fast=up({t:{kcal:1700,p:150},body:Array.from({length:9},function(_,i){return [back((8-i)*4),90-i*.8];})}),r1=fixesOf("fast",fast,weekOf(fast))[0];
   t.ok(weekOf(fast).flags[0].k==="fast"&&r1.k==="kcal"&&r1.c.now>1700&&r1.c.now<=2200&&r1.c.now%50===0,"losing too fast: more calories, by at most 500: "+(r1.c||{}).now);

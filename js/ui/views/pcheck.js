@@ -159,7 +159,7 @@ function urgentPart(side,not){
   if(!featOn("coach"))return top;
   var l=coachAsks(side).filter(function(s){return urgent(s)&&(not||[]).indexOf(s.id)<0;});
   return top+(l.length?'<section class="calm cch cpart curg" data-k="curg" aria-label="'+esc(t("From your coach"))+'"><ol class="cfor">'+l.map(function(s){return '<li data-k="cu:'+esc(s.id)+'">'+askCard(s)+'</li>';}).join("")+'</ol></section>':"");}
-/* What a person who helps them suggests, until it is answered (5.25, js/ui/team.js): in the bell, and at the top of the
+/* What a person who helps them suggests, until it is answered (5.26, js/ui/team.js): in the bell, and at the top of the
    first page. Said without what it is: that is on its own page. */
 function teamWaits(){return (S.helpers||[]).filter(function(h){return h.wait;});}
 function teamCard(h){
