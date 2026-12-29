@@ -5749,6 +5749,9 @@ await test("InBody: the photo shown to copy from, the copied text read into fiel
   if(!(await page.$('#sheet .ibread')))throw new Error("the reading does not open where it was saved");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="body";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  /* 5.16: its line says the new figure, and a tap opens the rest. */
+  eq(await page.$eval('#app [data-pgf="comp"] .pgfold-v',e=>e.textContent),"19.6% fat","the line says what was read");
+  await page.tap('#app [data-pgf="comp"]>summary');await pause(page,300);
   const pg=await page.evaluate(()=>document.body.innerText);
   if(!/From your InBody test/.test(pg)||!/Skeletal muscle mass/.test(pg))throw new Error("Progress doesn't show it");
   await openChat(page);
