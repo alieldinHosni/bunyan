@@ -106,12 +106,24 @@ function served(plan){
 /* A meal's four numbers in one row (owner, 28 Dec, of a line of words here: "looks like ai form not like an actual
    app, no actual design shown"; and "too much font and words in a very small space"): what the foods listed under it
    come to, over a bar each that fills as they are eaten; the plan's own meal has no bars. */
-/* goal: the plan's calories, so what goes past them is said in red under the number (4.96). Past them, the numbers are
-   what was eaten, not everything listed (owner, 28 Dec: 1,804 with "476 over" on 1,140 eaten of 664). */
-function mealMacros(v,of,goal){
-  if(of&&goal&&pastOf(v.kcal/goal))of=v;
+/* The card has two sides (5.20, owner, 29 Dec, of 729 with one yogurt eaten: "at first it shows the planned meal macros
+   and if I add any food it shows the updated macros … show that the planned is exceeding … when I tap on it, flip to show
+   the current logged macros"). Front: the whole meal, what is planned with what was added; past the plan, how far is
+   said in red under the calories and the end of each bar is red. Back: only what has been eaten. On each side the number
+   and what is over are of the same thing (owner, 28 Dec: 1,804 with "476 over" on 1,140 eaten of 664). Protein past the
+   plan is not marked: more of it is no fault. v: eaten; of: the whole meal; pt: the plan; left: some of it is still to eat. */
+function mealMacros(v,of,pt,left,id){
   var n=function(x){return {p:Math.round(x.p),c:Math.round(x.c),f:Math.round(x.f)};},w=mw();w.k=esc(t("kcal"));
-  return macros(Object.assign({k:fmtN(v.kcal)},n(v)),of?Object.assign({k:fmtN(of.kcal),kq:of.kcal?v.kcal/of.kcal*100:0,past:goal&&pastOf(v.kcal/goal)?t("{n} over").replace("{n}",'<span class="num">'+fmtN(Math.round(v.kcal-goal))+'</span>'):""},n(of)):null,w);}
+  if(!of||!pt||!pt.kcal)return macros(Object.assign({k:fmtN(v.kcal)},n(v)),null,w);
+  var share=function(a,b,least){return a-b>=least&&a>b*1.03?Math.max(5,Math.round((a-b)/a*100)):0;};
+  var side=function(x){var past=pastOf(x.kcal/pt.kcal);
+    return macros(Object.assign({k:fmtN(v.kcal)},n(v)),Object.assign({k:fmtN(x.kcal),kq:of.kcal?v.kcal/of.kcal*100:0,
+      past:past?t("{n} over").replace("{n}",'<span class="num">'+fmtN(Math.round(x.kcal-pt.kcal))+'</span>'):"",
+      over:past?{k:share(x.kcal,pt.kcal,1),c:share(x.c,pt.c,3),f:share(x.f,pt.f,2)}:null,base:n(of)},n(x)),w);};
+  var cap=function(k,flip){return '<span class="fs-fk">'+esc(t(k))+(flip?fi("swap"):'')+'</span>';},on=left&&V.mflip===id;
+  if(!left)return '<div class="fs-flip"><div class="fs-face">'+cap("Eaten")+side(of)+'</div></div>';
+  return '<button class="fs-flip two'+(on?' on':'')+'" data-mflip="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(t(v.kcal?"Whole meal":"Planned")+": "+fmtN(of.kcal)+tu(" kcal")+". "+t("Eaten so far")+": "+fmtN(v.kcal)+tu(" kcal"))+'">'
+    +'<span class="fs-face">'+cap(v.kcal?"Whole meal":"Planned",true)+side(of)+'</span><span class="fs-face back">'+cap("Eaten so far",true)+side(v)+'</span></button>';}
 /* What a meal being built comes to: its calories, then its macros. */
 function sumHead(tot){return '<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div>'+macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());}
 /* A plan's day in numbers (4.87, owner, of "1,986/1,970 kcal" over "139/140 g": "too much font and words in a very
@@ -257,10 +269,10 @@ function vMeal(dsel,name){
   var all=plan.concat(items),pics=served(all),at0=eatenAt(plan,items),took=at0.filter(function(j){return j>=0;}),left=leftFor(name,dsel),show=dsel===today()||!items.length||took.length>0;
   /* All the page counts: what was eaten, with what is still to eat. The rim and the bars fill towards the same
      figure (owner, 29 Dec: a yogurt beside the plan filled a quarter of the rim and a fifth of the bar). */
-  var of=pt&&pt.kcal?sumNutrition(items.concat(show?plan.filter(function(_,i){return at0[i]<0;}):[])):null,rows=plan.length+items.length-took.length;
+  var of=pt&&pt.kcal?sumNutrition(items.concat(show&&left.length?plan.filter(function(_,i){return at0[i]<0;}):[])):null,rows=plan.length+items.length-took.length;
   if(rows>4)h=h.replace("fs-meal","fs-meal fs-many");
   h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,rows))+'"><div class="fs-plate" data-k="plate">'+dish(pics&&!pt?{}:tot,of?{ring:tot.kcal/(pastOf(tot.kcal/pt.kcal)?pt.kcal:of.kcal||1)}:null)+pics+'</div>'
-   +(items.length||plan.length?mealMacros(tot,of,pt&&pt.kcal):'')+'</div>';
+   +(items.length||plan.length?mealMacros(tot,of,pt,show&&left.length>0,name):'')+'</div>';
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is
      eaten, a tap again if it was not. */
   var tick=function(it,k,on){return hb('<button class="fs-tick'+(on?' on':'')+'" data-eat="'+esc(name+"|"+k)+'" aria-pressed="'+on+'" aria-label="'+esc((on?t("Eaten. Tap to take it back"):t("Tap when eaten"))+": "+foodName(it))+'"><i>'+(on?fi("check"):'')+'</i></button>');};
