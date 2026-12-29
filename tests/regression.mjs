@@ -4506,20 +4506,26 @@ await test("Dock: the coach opens from the bell on Training and Food, that page 
   eq([await old("coach"),await old("progress")],["coach","profile"],"old ways to Coach and Progress");
 });
 /* 5.08, owner, 28 Dec, of another app's dock: "clicked and hold … be able to move left and right". */
-await test("Dock: held, the soft shape lifts and follows the finger, the tab under it lights, letting go opens it; let go far above, nothing changes; a tap is a tap",async(page,env)=>{
+await test("Dock: held, the soft shape lifts and is under the finger on every frame as it moves (owner, 29 Dec: \"very slow, laggy\"), the tab under it lights, letting go opens it; let go far above, nothing changes; a tap is a tap",async(page,env)=>{
   const cdp=await env.ctx.newCDPSession(page),T=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
   const at=t=>page.$eval('nav .dock-b[data-tab="'+t+'"]',e=>{const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});
   const st=()=>page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,n=document.querySelector("nav .near"),h=document.querySelector("nav .dock-hl").getBoundingClientRect();return [V.tab,document.querySelector("nav .dock").classList.contains("dkslide"),n?n.dataset.tab:null,Math.round(h.x+h.width/2)];});
   await tapTab(page,"train");await pause(page,600);const a=await at("train"),f=await at("food"),p=await at("profile");
   await T("touchStart",...a);await page.waitForTimeout(300);eq((await st()).slice(0,3),["train",true,"train"],"held: lifted");
-  for(let x=a[0];x<f[0]+4;x+=6){await T("touchMove",x,a[1]);await page.waitForTimeout(10);}await page.waitForTimeout(160);
+  /* Measured while it moves, not once it has stopped: that is what the first version hid. */
+  await page.evaluate(()=>{window.__gap=[];let x=null;const h=document.querySelector("nav .dock-hl");addEventListener("pointermove",e=>{x=e.clientX;},true);
+    (function see(){requestAnimationFrame(()=>{const at=x;setTimeout(()=>{if(at!=null&&document.querySelector(".dkslide")){const r=h.getBoundingClientRect();window.__gap.push(Math.abs(r.x+r.width/2-at));}see();},0);});})();});
+  for(let k=0;k<2;k++)for(const [m,n] of [[a[0],p[0]],[p[0],a[0]]])for(let i=0;i<=20;i++)await T("touchMove",m+(n-m)*i/20,a[1]);
+  const gap=await page.evaluate(()=>window.__gap.sort((x,y)=>x-y));
+  if(gap.length<20||gap[Math.floor(gap.length*.9)]>24||gap[gap.length-1]>60)throw new Error("it trails the finger: "+[gap.length,gap[gap.length>>1],gap[Math.floor(gap.length*.9)],gap[gap.length-1]].map(Math.round));
+  for(let x=a[0];x<f[0]+4;x+=6)await T("touchMove",x,a[1]);await page.waitForTimeout(60);
   let s=await st();eq(s.slice(0,3),["train",true,"food"],"over Food: lit, the page still");if(Math.abs(s[3]-f[0])>6)throw new Error("the shape is not under the finger: "+s[3]+" vs "+f[0]);
   await T("touchMove",...p);await page.waitForTimeout(160);await T("touchEnd");await page.waitForTimeout(700);
   s=await st();eq(s.slice(0,3),["profile",false,null],"let go: Profile");if(Math.abs(s[3]-p[0])>3)throw new Error("not landed: "+s[3]);
   await T("touchStart",...p);await T("touchMove",p[0]-20,p[1]);await T("touchMove",...f);await page.waitForTimeout(120);await T("touchMove",f[0],f[1]-200);await page.waitForTimeout(60);await T("touchEnd");await page.waitForTimeout(600);
   eq((await st())[0],"profile","let go far above: as it was");
   await T("touchStart",...f);await page.waitForTimeout(40);await T("touchEnd");await page.waitForTimeout(600);eq((await st())[0],"food","a tap");
-});
+},{prefs:{anim:true}});
 await test("What is tapped stays put (3.79, owner 22 Dec: nothing jumps, bounces or flashes): Programs' day pills, a set's steppers, the list view's rows",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.anim=true;(await import("/js/ui/render.js")).render();});
   /* Taps it and follows it for half a second: how far it ever was from where it was, and

@@ -1,3 +1,10 @@
+# BUNYAN 5.10 — the dock's shape stays under the finger — 29 December 2026
+
+Owner, on his iPhone: "grabbing the bubble … is awful, very slow, laggy". Right: its ease towards the finger began again at every move, so it hardly left its place until the finger stopped, and could be thrown off the dock. Its test looked only after a pause, with the animations off.
+- The shape is where the finger is on every frame; what it was off by when picked up goes in 130 ms. Places are measured once, only the transform is written, and it lifts after 150 ms, not 180.
+- Let go, the last stretch is the browser's own animation, and the page is drawn after it has begun.
+- The test now measures the gap on every frame while the finger moves, animations on. With the processor slowed four times: typically 294 px behind before, on the finger now.
+
 # BUNYAN 5.09 — 28 more exercises — 28 December 2026
 
 With their photos (#965, #967 to #993, but #966): Machine Back Extension, Cable Triceps Kickback, Cable Hip Abduction, Cable Romanian Deadlift, Smith Machine Shrug, Dumbbell and Barbell Thruster, Dumbbell Glute Bridge, Dumbbell Front Squat, Heel-Elevated Goblet Squat, Single-Leg Hip Thrust, Banded Glute Bridge, Banded Lateral Walk, Neck Machine, Pistol Squat, Sissy Squat, Pike and Hindu Push-Up, Hindu Squat, Negative Pull-Up, Plank Shoulder Tap, Kneeling Side Plank, and six with a band (chest press, row, pulldown, face pull, curl, triceps pushdown). #943, #963, #964 and #966 are made again at the end. With a band and nothing else, the week the app builds now rows, pulls down and curls, and leaves no muscle short (biceps were); a gym's week is as it was.

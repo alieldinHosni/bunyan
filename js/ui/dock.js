@@ -272,38 +272,59 @@ function dockBack(ms){
 
 /* ---- held and slid ----------------------------------------------------------------
    Owner, 28 Dec, of another app's dock: "if clicked and hold … be able to move left and
-   right". Held for HOLD ms, or slid at once, the soft shape lifts and follows the finger;
+   right". Held for HOLD ms, or slid at once, the soft shape lifts and is under the finger;
    the tab under it lights and says so with a tick where the phone can; letting go opens it.
    A short tap is a tap as before, and going off the dock and letting go changes nothing. The
-   page under it stays still until then. With reduced motion the shape steps, not slides. */
-var HOLD=180,SLIP=8,OFF=70,g=null;
-function centre(b){return b.offsetLeft+b.offsetWidth/2;}
+   page under it stays still until then.
+
+   Owner, 29 Dec, of the first one: "very slow, laggy". It eased towards the finger and
+   started that ease again at every move, so it hardly left its place until the finger
+   stopped. Now it is where the finger is, on every frame: what it was off by when picked up
+   is let go over PICK ms, and nothing else is added. The places are measured once, when it
+   lifts, so no frame asks the page for its layout, and only the transform is written. Let
+   go, the last stretch is the compositor's (an animation, not script), and the page is
+   drawn after that has begun, so drawing it cannot hold the shape up. */
+var HOLD=150,SLIP=6,OFF=70,PICK=130,LAND=220,g=null;
 function grab(){
-  if(!g||g.on)return;g.on=true;clearTimeout(g.t);
-  cancelAnimationFrame(hlAnim);traveling=true;g.dock.classList.add("dkslide");follow(g.x);}
-function follow(x){
-  g.x=x;if(!g.on)return;
-  var bs=[].slice.call(g.dock.querySelectorAll(".dock-b")),hl=g.dock.querySelector(".dock-hl"),r=g.dock.getBoundingClientRect(),px=x-r.left,
-    lo=centre(bs[0]),hi=centre(bs[bs.length-1]),c=Math.max(lo,Math.min(hi,px)),near=bs[0],w;
-  bs.forEach(function(b){if(Math.abs(centre(b)-c)<Math.abs(centre(near)-c))near=b;});
-  if(near!==g.near){if(g.near)tap("light");g.near=near;bs.forEach(function(b){b.classList.toggle("near",b===near);});}
-  if(!hl)return;w=near.offsetWidth;if(reducedMotion())c=centre(near);
-  /* It comes to the finger over a few frames, never in a jump. */
-  var from=hlNow(hl)||rectOf(near),t0=performance.now(),to={x:c-w/2,w:w};
-  cancelAnimationFrame(hlAnim);
-  (function step(now){var k=reducedMotion()?1:Math.min(1,(now-t0)/90),e=1-Math.pow(1-k,2);
-    place(hl,{x:from.x+(to.x-from.x)*e,w:from.w+(to.w-from.w)*e});if(k<1)hlAnim=requestAnimationFrame(step);})(t0);}
+  if(!g||g.on)return;clearTimeout(g.t);
+  var bs=[].slice.call(g.dock.querySelectorAll(".dock-b")),hl=g.dock.querySelector(".dock-hl");if(!hl||!bs.length)return;
+  g.on=true;cancelAnimationFrame(hlAnim);traveling=true;
+  g.bs=bs;g.hl=hl;g.left=g.dock.getBoundingClientRect().left;g.w=bs[0].offsetWidth;
+  g.cs=bs.map(function(b){return b.offsetLeft+b.offsetWidth/2;});
+  var now=hlNow(hl)||rectOf(bs[0]);
+  g.off=now.x+now.w/2-spot();g.t0=performance.now();
+  hl.style.width=g.w.toFixed(1)+"px";g.dock.classList.add("dkslide");
+  light();draw(g.t0);}
+/* Where the finger is, kept between the first tab and the last. */
+function spot(){return Math.max(g.cs[0],Math.min(g.cs[g.cs.length-1],g.x-g.left));}
+/* The tab nearest the finger. */
+function light(){
+  var x=spot(),n=0;g.cs.forEach(function(c,i){if(Math.abs(c-x)<Math.abs(g.cs[n]-x))n=i;});
+  var near=g.bs[n];if(near===g.near)return;
+  if(g.near){g.near.classList.remove("near");tap("light");}
+  g.near=near;near.classList.add("near");}
+function draw(now){
+  if(!g||!g.on)return;
+  var k=Math.min(1,Math.max(0,(now-g.t0)/PICK)),c=reducedMotion()?g.cs[g.bs.indexOf(g.near)]:spot()+g.off*Math.pow(1-k,3);
+  g.at=c-g.w/2;g.hl.style.transform="translate3d("+g.at.toFixed(1)+"px,0,0)";
+  hlAnim=requestAnimationFrame(draw);}
 function letGo(open){
   if(!g)return;var o=g;g=null;clearTimeout(o.t);
   if(!o.on)return;
-  cancelAnimationFrame(hlAnim);traveling=false;o.dock.classList.remove("dkslide");
-  o.dock.querySelectorAll(".near").forEach(function(b){b.classList.remove("near");});
+  cancelAnimationFrame(hlAnim);
   /* The click the browser sends after this belongs to the slide, not to a button. */
   var eat=function(ev){if(!ev.isTrusted)return;ev.preventDefault();ev.stopPropagation();};
   document.addEventListener("click",eat,true);setTimeout(function(){document.removeEventListener("click",eat,true);},60);
+  /* Where it lands: the tab under it, or the open one when let go away from the dock. */
+  var was=o.dock.querySelector(".dock-b.on"),to=open?o.near:was||o.near,go=open&&(!o.moved||to!==was),r=rectOf(to);
+  if(open&&to!==was){o.bs.forEach(function(b){b.classList.toggle("on",b===to);if(b===to)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});hlOn=to.getAttribute("data-tab");}
+  o.near.classList.remove("near");o.dock.classList.remove("dkslide");
+  place(o.hl,r);
+  if(!reducedMotion()&&o.hl.animate&&Math.abs(o.at-r.x)>1)
+    o.hl.animate([{transform:"translate3d("+o.at.toFixed(1)+"px,0,0)"},{transform:"translate3d("+r.x.toFixed(1)+"px,0,0)"}],{duration:LAND,easing:"cubic-bezier(.2,.8,.2,1)"});
+  traveling=false;
   /* A slow tap that never moved is still a tap: on the open tab it goes back to the top of its page. */
-  if(open&&o.near&&(!o.moved||!o.near.classList.contains("on"))){var on=o.near.classList.contains("on");o.near.click();if(!on)return;}
-  dockBack(220);}
+  if(go)requestAnimationFrame(function(){requestAnimationFrame(function(){to.click();});});}
 function initDockHold(){
   var nav=document.getElementById("nav");if(!nav)return;
   nav.addEventListener("pointerdown",function(ev){
@@ -315,7 +336,7 @@ function initDockHold(){
     if(Math.abs(ev.clientX-g.x0)>SLIP)g.moved=true;
     if(!g.on){if(Math.abs(ev.clientX-g.x0)>SLIP&&Math.abs(ev.clientX-g.x0)>Math.abs(ev.clientY-g.y0))grab();
       else if(Math.abs(ev.clientY-g.y0)>SLIP*2){letGo(false);return;}}
-    if(g)follow(ev.clientX);});
+    if(!g)return;g.x=ev.clientX;if(g.on)light();});
   nav.addEventListener("pointerup",function(ev){if(!g||ev.pointerId!==g.id)return;
     var r=g.dock.getBoundingClientRect();letGo(ev.clientY>r.top-OFF);});
   nav.addEventListener("pointercancel",function(ev){if(g&&ev.pointerId===g.id)letGo(false);});
