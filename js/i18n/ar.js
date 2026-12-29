@@ -899,6 +899,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "next session": "في الحصة القادمة", "New personal record": "رقم قياسي شخصي جديد",
 "Rest period": "فترة الراحة", "complete": "مكتمل", "Target RPE": "RPE المستهدف",
 "Skip rest and continue": "تخطَّ الراحة وأكمل", "Enter reps first.": "أدخل العدّات أولًا.",
+"Remove this set": "أزل هذه المجموعة",
 "Set removed.": "حذفنا المجموعة.",
 "Switch to": "انتقل إلى", "Make it my training": "اجعله برنامجي",
 "This replaces your current plan. Every session you have already logged is kept.": "يحل محل برنامجك الحالي. وتبقى كل الحصص التي سجّلتها.",

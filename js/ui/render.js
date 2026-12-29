@@ -187,7 +187,15 @@ function zoomPair(a,b){
   return null;}
 function dropSheetGhosts(){
   document.querySelectorAll(".sheetghost").forEach(function(g){g.remove();});}
+/* The workout, drawn afresh once a sheet over it has gone. On the owner's iPhone (29 Dec) a band of the page behind the
+   sheet's top edge stayed blank after it closed, the numbers and the picture cut in half: Safari had not drawn what the
+   sheet covered and did not draw it again. A hair of transparency for two frames makes it a layer of its own and back,
+   which draws all of it; nothing is seen to change. */
+function redraw(){
+  var a=document.getElementById("app");if(!a||!document.body.classList.contains("focus"))return;
+  a.style.opacity=".999";requestAnimationFrame(function(){requestAnimationFrame(function(){a.style.opacity="";});});}
 function sheetLeave(sheetEl){
+  if(sheetEl.firstElementChild)setTimeout(redraw,isReduced()?60:460);
   var old=sheetEl.firstElementChild;
   if(!old||isReduced()||old.getAttribute("data-flung"))return;
   dropSheetGhosts();

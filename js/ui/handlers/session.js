@@ -350,6 +350,11 @@ function register(){
   key("holdset",function(){W.holdEnd(false);return;});
   has("delset",function(D){var i=+D.delset,e=S.active&&S.active.entries[V.logIdx];if(e&&i>=e.sets.length)offSet();W.removeRow(i);return;});
   has("unlog",function(D){offSet();W.unlogSet(+D.unlog);return;});
+  /* A step on a set's own numbers, in its sheet: one done is corrected, one to come starts from it. */
+  key("setstp",function(D){
+    var a=D.setstp.split("|"),i=+a[0],k=a[1],e=S.active&&S.active.entries[V.logIdx],f=document.getElementById("se_"+k);if(!e||!f)return;
+    var v=Math.max(k==="r"?1:0,Math.round((num(f.value)+(+a[2]))*100)/100);f.value=v;
+    if(i<e.sets.length)W.editLoggedSet(i,k,v);else W.planRow(+f.dataset.prei,k,String(v),f);return;});
   key("addrow",function(){W.addRow();return;});
   key("rest",function(D){W.restControl(D.rest);return;});
   /* The rest wheel's Done (js/ui/lstats.js): this exercise rests what is in the middle of

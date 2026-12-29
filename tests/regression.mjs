@@ -11608,6 +11608,26 @@ await test("Everything that opens inside a sheet, and the long lists, opens and 
     fine(await run("#sheet [data-genkit]",0,false),lang+" the workout's equipment");fine(await run("#sheet [data-genaddm]",0,true),lang+" its muscles");}
 },{prefs:{anim:true}});
 
+/* 5.25 (owner, 29 Dec, in a workout): "I logged a set by mistake, now can't remove, or un log it"; then, of an undo button, "no need … the user
+   can click on the set itself … enhance these pages". */
+await test("A set's own page: its numbers large with − and +, one button to undo it, no second that does the same; one still to come takes its numbers ahead and can be removed; Arabic; the page is drawn afresh after it closes",async page=>{
+  await startWorkout(page);const S0="S.active.entries[V.logIdx]";
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,900);
+  await setSheet(page,0);await pause(page,200);
+  eq(await page.$$eval("#sheet .fw-tools button",a=>a.map(e=>e.textContent.trim())),["Undo set"],"one way back");
+  const w0=await ev(page,S0+".sets[0].w");
+  await page.tap('#sheet [data-setstp^="0|r|1"]');await pause(page,250);await page.tap('#sheet [data-setstp^="0|w|"] >> nth=1');await pause(page,250);
+  eq([await ev(page,S0+".sets[0].r"),await ev(page,S0+".sets[0].w")>w0,await page.inputValue("#se_r")],[9,true,"9"],"corrected by a step, and shown");
+  const seen=page.evaluate(async()=>{const a=document.getElementById("app"),l=[];new MutationObserver(()=>l.push(a.style.opacity)).observe(a,{attributes:true,attributeFilter:["style"]});await new Promise(r=>setTimeout(r,1500));return [l.indexOf("0.999")>=0,a.style.opacity];});
+  await page.tap("#sheet [data-unlog]");eq(await seen,[true,""],"drawn afresh once it has gone, and nothing left on the page");
+  eq([await ev(page,S0+".sets.length"),await page.$("#sheet .sheetbox")],[0,null],"undone in one tap");
+  await setSheet(page,1);await pause(page,200);await page.tap('#sheet [data-setstp^="1|r|1"]');await pause(page,200);const r1=+(await page.inputValue("#se_r"));
+  eq(await ev(page,S0+".pre[2].r"),r1,"the second set will start from it");
+  const n=await page.$$eval("#app .fw-set",a=>a.length);await page.tap("#sheet [data-delset]");await pause(page,700);eq(await page.$$eval("#app .fw-set",a=>a.length),n-1,"and it can be taken out");
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();(await import("/js/ui/render.js")).render();});await setSheet(page,0);await pause(page,300);
+  eq(await page.$eval("#sheet .sheetbox",e=>/remove|undo|reps|last/i.test(e.textContent)),false,"in Arabic");
+});
+
 /* 5.23 (owner, 29 Dec): "it glitches when I see the planned but not eating it and add another food … it just needs to be better
    with the numbers". What is still to eat is the number; a food added beside the plan does not change it. */
 await test("A meal's circle: what is still to eat, and under it what is eaten, red only for what was really eaten past the plan; a food added beside the plan leaves the number and the circle where they were; a tap or a swipe goes through the macros, the other way back; all eaten, what was eaten; Arabic",async(page,env)=>{

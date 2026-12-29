@@ -7168,12 +7168,24 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fw-tgt{display:flex;gap:var(--s5);margin:var(--s3) 0;padding:0;border:0;background:none;color:var(--text);text-align:start;min-height:var(--hit)}
 .fw-tgt small{display:block;font-size:calc(13px*var(--tx));color:var(--sub)}
 .fw-tgt b{font-size:calc(20px*var(--tx));font-weight:700}
-.fw-was{display:flex;flex-direction:column;gap:var(--s1);margin:var(--s4) 0}
+.fw-was{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:var(--s4) 0;padding:var(--s3) var(--s4);border-radius:var(--r4);background:var(--tertiary);font-size:calc(16px*var(--tx))}
 .fw-was>span{color:var(--sub)}
 .smsum+.btn{margin-bottom:var(--s3)}
-.fw-was b{font-size:calc(20px*var(--tx))}
-.fw-edit{display:flex;align-items:center;gap:var(--s2);margin:var(--s4) 0;font-size:calc(20px*var(--tx));font-weight:600}
-.fw-edit .wcell{min-width:72px;height:var(--hit);text-align:center;font-size:22px;font-weight:700}
+.fw-was b{font-size:calc(18px*var(--tx))}
+.fw-sh{text-align:center;margin-top:calc(-1 * var(--s5))}
+.fw-sh h2{margin:0;font-size:calc(24px*var(--tx))}
+.fw-sh p{margin:var(--s1) 0 0;color:var(--sub);font-size:calc(15px*var(--tx))}
+.fw-edit{display:grid;grid-template-columns:1fr 1fr;margin:var(--s4) 0 var(--s5);text-align:center}
+.fw-edit.one{grid-template-columns:1fr}
+#sheet .fw-edit .wcell{display:block;width:100%;height:64px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--text);text-align:center;font-family:var(--display);font-size:54px;font-weight:700;letter-spacing:-.02em}
+.fw-edit>div>span{display:block;color:var(--sub);font-size:calc(15px*var(--tx))}
+.fw-es{display:flex;justify-content:center;gap:var(--s3);margin-top:var(--s3)}
+.fw-es :is(button,label.hap){display:grid;place-items:center;width:58px;height:50px;padding:0;border:0;border-radius:var(--rpill);background:var(--tertiary);color:var(--text)}
+.fw-es label.hap button{background:none}
+.fw-es .gl{width:24px;height:24px;stroke-width:2.5}
+.fw-tools{display:grid;gap:var(--s2);margin-top:var(--s4)}
+.fw-tools .btn{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;margin:0}
+.fw-tools .gl{width:21px;height:21px}
 .fw-notes{display:grid;gap:var(--s3);margin-top:var(--s3)}
 .fw-notes>*{margin:0}
 /* ---- program covers (owner, 25 Dec; ChatGPT's design) ------------------------------------
