@@ -9,7 +9,7 @@ import {vCoach} from "./views/coach.js";
 import {FOODDB, loadFoods, namesMissed} from "../engine/nutrition.js";
 import {vAssess} from "./views/assess.js";
 import {headFresh} from "../engine/head.js";
-import {adviceCount} from "./views/pcheck.js";
+import {adviceCount, notesNew} from "./views/pcheck.js";
 import {vProfile, vWork, workTag} from "./views/profile.js";
 import {doorOf} from "./views/progress.js";
 import {vSheet} from "./sheets.js";
@@ -286,7 +286,7 @@ function render(){
   }
   /* The head (js/engine/head.js) asked afresh once a screen; how many things the coach
      has noticed, counted once from it: the bell shows it. Worked out only when there is a coach. */
-  headFresh();V.advice=featOn("coach")?adviceCount():0;
+  headFresh();V.advice=featOn("coach")?adviceCount():0;V.bellDot=!V.advice&&featOn("coach")&&(V.tab==="food"||V.tab==="train")?notesNew():0;
   var h="",inwork=!!(curProfile()||{}).work;
   /* Someone's plan being built (js/ui/studio.js): Training, Food and Profile have one page there, and every page
      inside says whose plan it is. */

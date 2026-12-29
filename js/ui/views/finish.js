@@ -98,6 +98,7 @@ function details(w,s){
   var m=w.mins||0,dur=m>=60?Math.floor(m/60)+" "+t("h")+" "+(m%60)+" "+t("min"):m+" "+t("min");
   return '<section class="wfin-det" data-k="det"><div class="wfin-sh"><b>'+esc(t("Details"))+'</b></div><div class="list icl">'
    +(w.past?'':'<button class="item" data-sheet="findur">'+ici("clock")+'<span>'+esc(t("Duration"))+'</span><span class="srow-v num">'+esc(dur)+'</span><span class="chev">›</span></button>')
+   +'<button class="item" data-note="1">'+ici("clipboard")+'<span>'+esc(t("Note"))+'</span>'+((s||{}).notes?'<span class="wfin-nt">'+esc(s.notes)+'</span>':'')+'<span class="chev">›</span></button>'
    +'<button class="item d" data-findiscard="1">'+ici("trash")+'<span>'+esc(t("Discard workout"))+'</span><span class="chev">›</span></button>'
    +'</div></section>';}
 function ici(g){return '<span class="ici" aria-hidden="true">'+glyph(g)+'</span>';}

@@ -20,7 +20,7 @@ import {EXDB, LIB, addMine, exIdOf} from "../data/exercises.js";
 import {slotsOf, packPlan, planSummary} from "../engine/planshare.js";
 import {mealSlots} from "../engine/meals.js";
 import {rebase} from "../engine/drift.js";
-import {cleanInvite, packInvite, cleanChanges, cleanUpdate, daysApart, fixesOf, mealSig, newPair, nowOf, packChanges, packUpdate, seal, stripOf, unseal, weekOf, weigh} from "../engine/team.js";
+import {bare, cleanInvite, packInvite, cleanChanges, cleanUpdate, daysApart, fixesOf, mealSig, newPair, nowOf, packChanges, packUpdate, seal, stripOf, unseal, weekOf, weigh} from "../engine/team.js";
 import {whyNoCut} from "../data/goals.js";
 import {who} from "../engine/formulas.js";
 import {WHOCUT} from "../engine/conditions.js";
@@ -241,7 +241,7 @@ function valOf(u,f){return f==="goal"?u.goal:f==="program"?u.prog&&u.prog.progra
 function tookAll(x){return x.up.at>x.sent.at&&x.sent.ch.every(function(c){return c.f!=="meals"&&String(valOf(x.up,c.f))===String(c.f==="program"?c.n:c.now);});}
 
 /* ---- adjusting ------------------------------------------------------------------------------- */
-var STEP={kcal:50,p:5,water:250,steps:500},LBL={kcal:"Calories",p:"Protein",water:"Water",steps:"Steps a day",goal:"Goal",program:"Program",meals:"Meal plan"},UNIT={kcal:"kcal",p:"g",water:"ml",steps:""};
+var STEP={kcal:50,p:5,water:250,steps:500},LBL={kcal:"Calories",p:"Protein",c:"Carbs",f:"Fat",water:"Water",steps:"Steps a day",goal:"Goal",program:"Program",meals:"Meal plan"},UNIT={kcal:"kcal",p:"g",c:"g",f:"g",water:"ml",steps:""};
 function draftOf(x){
   var d=V.team.d;if(d)return d;var u=x.up;
   return V.team.d={kcal:u.t?u.t.kcal:0,p:u.t?u.t.p:0,water:u.t?u.t.water:0,steps:u.steps||0,goal:u.goal||"",program:"",meals:false,note:""};}
@@ -255,6 +255,8 @@ function vPlan(x){
   var R="";
   if(u.goal)R+=row("goal",valSays("goal",u.goal));
   if(u.t)["kcal","p","water"].forEach(function(f){if(u.t[f])R+=row(f,amt(f,u.t[f]));});
+  /* Carbs and fat are changed in the full plan, so they are a line only once changed. */
+  ["c","f"].forEach(function(f){if(by[f])R+=row(f,amt(f,u.t&&u.t[f]||0)).replace('data-tmed="'+esc(x.id+"|"+f)+'"','data-tmopen="'+esc(x.id)+'"');});
   if(u.steps)R+=row("steps",amt("steps",u.steps));
   if(u.sess&&(u.prog||d))R+=row("program",u.prog?esc(planName(u.prog.program.name)):"—");
   if(d&&u.food&&mealSlots().some(function(s){return (s.plan||[]).length;}))R+=row("meals",esc(t("Theirs")));
@@ -330,7 +332,7 @@ function changesOf(x){
   Object.keys(base).forEach(function(f){if(base[f]&&d[f]!==base[f])l.push({f:f,was:base[f],now:d[f]});});
   if(d.goal&&d.goal!==u.goal)l.push({f:"goal",was:u.goal,now:d.goal});
   var p=d.program&&(S.programs||[]).filter(function(y){return y.id===d.program;})[0];
-  if(p)l.push({f:"program",was:u.prog?u.prog.program.name:"",now:packPlan({program:p,own:S.myEx||[],from:curProfile().name}),n:p.name});
+  if(p)l.push({f:"program",was:u.prog?u.prog.program.name:"",now:packPlan({program:bare(JSON.parse(JSON.stringify(p))),own:S.myEx||[],from:curProfile().name}),n:p.name});
   if(d.meals)l.push({f:"meals",was:mealSig(u.meals),now:packPlan({slots:mealSlots(),from:curProfile().name}),n:""});
   /* What was built in their workspace, unless the same thing was changed here since. */
   return (V.team.list||[]).filter(function(c){return !l.some(function(y){return y.f===c.f;});}).concat(l);}
@@ -350,10 +352,10 @@ function vPaste(){
   var d=V.team;return '<div class="fs tm">'+top(t("Paste their message"))+'<p class="tm-lead">'+esc(t("In WhatsApp, hold the message, tap Copy, then come back and tap Paste."))+'</p>'
    +goBtn('data-tmclip="1"',esc(t("Paste")),"download")
    +'<label class="tm-in"><span>'+esc(t("Or paste it here"))+'</span><textarea id="tm_txt" rows="4">'+esc(d.text||"")+'</textarea></label>'
-   +'<p class="as-err" id="tm_err" role="alert">'+(d.err?esc(t(ERR[d.err]||ERR.bad)):"")+'</p><button class="btn g tm-b" data-tmread="1">'+esc(t("Read it"))+'</button></div>';}
+   +'<p class="as-err" id="tm_err" role="alert">'+(d.err?esc(t(ERR[d.err]||ERR.bad)):"")+'</p><button class="btn g tm-b" data-tmread="1">'+esc(t("Read it"))+'</button>'+(d.inv?'<button class="tlink fs-alt" data-tmjoin="0">'+esc(t("Back"))+'</button>':'')+'</div>';}
 function keyFor(id){var x=byId(people(),id)||byId(helpers(),id);return x?x.key:"";}
 function readTeam(text){
-  var bad=function(e){V.team={p:"paste",err:e};render();var b=document.getElementById("tm_txt");if(b)b.value="";};
+  var bad=function(e){V.team={p:"paste",err:e,inv:V.team&&V.team.inv===1?1:undefined};render();var b=document.getElementById("tm_txt");if(b)b.value="";};
   return unseal(text,keyFor).then(function(r){
     if(r.err){bad(r.err);return;}
     if(r.msg&&r.msg.k==="up"){
@@ -367,7 +369,9 @@ function readTeam(text){
       V.team={p:"person",id:x.id};render();window.scrollTo(0,0);toast(fill(t(isNew?"You follow {x} now.":"{x} is up to date."),{x:x.name||t("Someone")}));return;}
     if(r.msg&&r.msg.k==="inv"){
       var iv=cleanInvite(r.msg);if(!iv||byId(people(),r.id)){bad(iv?"stranger":"bad");return;}
-      if(byId(helpers(),r.id)){V.team={p:"mine"};render();toast(t("You accepted that invitation already."));return;}
+      var hv=byId(helpers(),r.id);
+      if(hv){var nw=iv.at>(hv.seen||0)&&!(hv.wait&&hv.wait.at>=iv.at)&&iv.ch.length;if(nw){hv.wait=joined(hv.wait,{at:iv.at,from:iv.from,note:iv.note,ch:iv.ch});saveDB();}
+        V.team={p:"mine"};render();window.scrollTo(0,0);if(!nw)toast(t("You accepted that invitation already."));return;}
       V.assess=false;V.team={p:"join",id:r.id,key:r.key,inv:iv};render();window.scrollTo(0,0);return;}
     if(r.msg&&r.msg.k==="ch"){
       var h=byId(helpers(),r.id),c=h&&cleanChanges(r.msg);if(c&&!h.may)c.ch=[];if(!c||!c.ch.length&&!c.note){bad(h&&!h.may?"stranger":"bad");return;}
@@ -438,7 +442,7 @@ function take(id){
     else if(c.f==="program")addProgram(takeProgram(c.now),true);
     else if(c.f==="meals")S.mealSlots=slotsOf(c.now.meals);
     else S.goals[c.f]=c.now;});
-  if(got("kcal")||got("p")||got("goal")){var g=S.goals,fat=goalOf(S.profile.goal).fat||.28;g.f=Math.round(num(g.kcal)*fat/9);g.c=Math.max(50,Math.round((num(g.kcal)-num(g.p)*4-g.f*9)/4));
+  if(got("kcal")||got("p")||got("goal")){var g=S.goals,fat=goalOf(S.profile.goal).fat||.28;if(!got("f"))g.f=Math.round(num(g.kcal)*fat/9);if(!got("c"))g.c=Math.max(50,Math.round((num(g.kcal)-num(g.p)*4-g.f*9)/4));
     /* These are the coach's own targets now, whichever program is on: the plan check does not offer to undo a yes. */
     if(S.coachBase){S.coachBase.kcal=num(g.kcal);S.coachBase.p=num(g.p);}rebase("food");}
   if(got("program"))rebase("train");
@@ -464,7 +468,7 @@ function register(){
   key("tmadd2",function(){openSheet("tmwho",{});return;});
   has("tmfl",function(D){V.team.fl=D.tmfl;render();return;});
   key("tmgrp",function(D){var e=document.getElementById("tm_wg");if(e)e.value=D.tmgrp;return;});
-  key("tmopen",function(D){var x=byId(people(),D.tmopen);if(x)openStudio(x,mealSig,takeProgram);return;});
+  key("tmopen",function(D){var x=byId(people(),D.tmopen);if(x)openStudio(x,mealSig,takeProgram,x.up&&answerOf(x));return;});
   key("tmwhogo",function(D){
     var g=function(i){return String((document.getElementById(i)||{}).value||"").trim();},nm=g("tm_wn").slice(0,40),m=g("tm_wm"),gr=g("tm_wg").slice(0,24),e=document.getElementById("tm_err");
     if(!nm){e.textContent=t("Write their name first.");return;}
@@ -474,7 +478,7 @@ function register(){
   key("tmgone",function(){askConfirm({title:fill(t("Remove {x}?"),{x:S.work.name}),icon:"trash",danger:true,body:t("The plan you were building for them is deleted from this phone."),cta:t("Remove"),act:"tmgone",data:S.work.pid});return;});
   ACT.tmgone=function(_,id){leave(function(){S.people=people().filter(function(x){return x.id!==id;});saveDB();dropSpace(id);V.team={p:"people"};});};
   key("tminvsend",function(D){
-    var sd=V.sd,x=byId(people(),sd.id);if(!x||!sd.code)return;var w=inviteWords(x,sd),done=function(){x.inv=Date.now();if(sd.ch&&sd.ch.length)x.sent={at:sd.at,fl:[],ch:sd.ch.map(function(c){return {f:c.f,was:"",now:typeof c.now==="object"?"":c.now,n:c.n||""};})};saveDB();if(V.sheet)closeSheet();else render();};
+    var sd=V.sd,x=byId(people(),sd.id);if(!x||!sd.code)return;var w=inviteWords(x,sd),done=function(){x.inv=Date.now();x.sig=sd.sig;if(sd.ch&&sd.ch.length)x.sent={at:sd.at,fl:[],ch:sd.ch.map(function(c){return {f:c.f,was:"",now:typeof c.now==="object"?"":c.now,n:c.n||""};})};saveDB();if(V.sheet)closeSheet();else render();};
     if(D.tminvsend==="copy"){navigator.clipboard.writeText(w).then(function(){toast(t("Copied. Paste it in WhatsApp."));done();},function(){toast(t(FAILED));});return;}
     /* A mail link holds only so much on some phones: a long one goes through the share sheet, which has Mail in it. */
     if(D.tminvsend==="mail"&&w.length<7000){location.href="mailto:"+encodeURIComponent(x.mail||"").replace(/%40/g,"@")+"?subject="+encodeURIComponent(t("Your plan in Bunyan"))+"&body="+encodeURIComponent(w);done();return;}
@@ -515,7 +519,7 @@ function register(){
     if(!D.now){openSheet("tmsend",{id:x.id});return;}
     keepForm();var say=V.sheet==="tmsay",l=say?[]:changesOf(x),nt=((say?V.sd.note:(V.team.d||{}).note)||"").trim();
     if(!l.length&&!nt){document.getElementById("tm_err").textContent=t(say?"Write a few words first.":"Change something, or write a note first.");return;}
-    sendTo(x,l,nt,function(){if(!say&&V.team)V.team.d=V.team.list=null;});return;});
+    var sg=!say&&V.team.sig;sendTo(x,l,nt,function(){if(sg){x.sig=sg;saveDB();}if(!say&&V.team)V.team.d=V.team.list=V.team.sig=null;});return;});
   key("tmask",function(){shareIt(t("Could you send me an update? In Bunyan: Profile, My coach, Send an update."));return;});
   key("tmpaste",function(){go({p:"paste"});return;});
   key("tmclip",function(){var f=document.getElementById("tm_txt"),hand=function(){toast(t("Paste it into the box, then Read it."));if(f)f.focus();};

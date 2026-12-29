@@ -109,7 +109,7 @@ var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
    coach and the tests read the same one. */
 /* Begun from what a coach already answered (5.27, js/ui/team.js join): only what is theirs to say is asked, who they
    are and their health and what they do not eat; the rest is the coach's plan. */
-var OWN=/^(intro|sex|women|preg|birth|birthfeed|birthnow|birthrun|height|weight|older|limits|health|medicine|diet|avoid|food|result)$/;
+var OWN=/^(intro|lapse|sex|women|preg|birth|birthfeed|birthnow|birthrun|height|weight|older|limits|health|medicine|diet|avoid|food|result)$/;
 function shown(s,a){return !(a.known&&!OWN.test(s))&&asked(s,a,s==="birthrun"?birthStage(profileOf(a)):"");}
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}

@@ -71,6 +71,8 @@ function arcPlate(a,o){
   if(all>0)m.forEach(function(x){var l=x[1]/all*100;if(l<=0)return;
     pie+='<circle class="fd-pie '+x[0]+'" cx="170" cy="112" r="27" stroke-width="54" pathLength="100" stroke-dasharray="'+l.toFixed(2)+' 200" stroke-dashoffset="'+(-at).toFixed(2)+'" transform="rotate(-90 170 112)"/>';at+=l;});
   return '<svg class="fd dp" viewBox="57 0 226 226" aria-hidden="true"><circle class="fd-rim" cx="170" cy="112" r="93"/><circle class="fd-in" cx="170" cy="112" r="80"/>'+pie
+   /* The rim fills with the calories eaten (owner's screen, 29 Dec: 1,477 of 1,970 eaten and the circle was empty). */
+   +(o.k!=null?'<circle class="fd-arc k'+(o.k<.5?' no':'')+'" data-k="arc:k" cx="170" cy="112" r="86.5" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100-red,o.k)).toFixed(1)+' 200" transform="rotate(-90 170 112)"/>':'')
    +(red?'<circle class="fd-arc over" cx="170" cy="112" r="86.5" pathLength="100" stroke-dasharray="'+(red-1.6).toFixed(2)+' 200" stroke-dashoffset="'+(-(100-red)-.8).toFixed(2)+'" transform="rotate(-90 170 112)"/>':'')
    +["p","c","f"].map(function(k){var q=Math.max(0,Math.min(100,a[k]||0)),d=arcPath(k),on=o.pick===k,sn=on?Math.min(100,o.soon||0):0;
      return '<g class="dp-a '+k+(on?' on':'')+'"><path class="dp-t" d="'+d+'"/>'
@@ -100,7 +102,7 @@ var SEEN={};
 function plateLive(app,moved,still,countTo){
   var r=app.querySelector(".fs-home,.fs-meal[data-day]"),p=r&&r.querySelector(".dp-p");if(!p)return;
   var now={d:r.getAttribute("data-day"),word:((p.querySelector(".fs-left small")||{}).textContent)||"",a:{},n:{},t:{},f:(p.getAttribute("data-ate")||"").split("|").filter(Boolean)},was=SEEN[r.getAttribute("data-day")],els={};
-  r.querySelectorAll(".dp-e,.fmt-a").forEach(function(x){var k=x.getAttribute("data-k");els[k]=x;now.a[k]=x.getAttribute("stroke-dasharray");});
+  r.querySelectorAll(".dp-e,.fmt-a,.fd-arc.k").forEach(function(x){var k=x.getAttribute("data-k");els[k]=x;now.a[k]=x.getAttribute("stroke-dasharray");});
   r.querySelectorAll("[data-count-to]").forEach(function(x){var k="mid";els["n"+k]=x;now.n[k]=+x.getAttribute("data-count-to");now.t[k]=x.getAttribute("data-now")||x.textContent;});
   SEEN[now.d]=now;
   if(still||!was||!r.animate)return;

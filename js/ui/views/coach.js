@@ -7,6 +7,7 @@
    button beside the dock; the week, the road to the goal and the assessment are on Training, Food and Profile. */
 import {coachAsks} from "../../engine/head.js";
 import {backArrow} from "../nav.js";
+import {dayNotes} from "../bodyneeds.js";
 import {stressCard, stressKept, askCard, teamCard, teamWaits} from "./pcheck.js";
 import {turnedDown} from "../../engine/plancheck.js";
 import {usesTrain} from "../../engine/feat.js";
@@ -33,9 +34,14 @@ function vCoach(){
      +'<p>'+esc(t("Answer a short assessment: your goal, body, week, equipment, sore spots and how you eat. The coach builds your training and your meals, and puts them on the Training and Food pages. Nothing changes until you say so."))+'</p>'
      +'<button class="btn" data-setup="1">'+t("Start the assessment")+'</button></div>';
     return h;}
-  h+=head()+'<div class="calm cch">'+now()+earlier()+coachList();
+  h+=head()+'<div class="calm cch">'+now()+daily()+earlier()+coachList();
   return h+'</div>';}
 function head(){return '<div class="phead mid" data-k="phead-coach">'+(backArrow()||'<span></span>')+'<h1 class="phead-t">'+esc(t("Coach"))+'</h1><span class="phead-acts"></span></div>';}
+/* ---- today: what the coach says about the day that asks for no decision; a tap goes to where it is about ---- */
+function daily(){
+  var l=dayNotes();if(!l.length)return "";
+  return '<div class="tsec"><h2 class="tsec-h">'+esc(t("Today"))+'</h2></div><section class="sg cmore ctoday"><div class="sg-list">'+l.map(function(n){
+    return '<button class="srow" data-k="cd:'+esc(n.id)+'" data-tab="food"><span class="gtile">'+glyph(n.g)+'</span><span class="srow-t"><span class="srow-n">'+esc(n.h)+'</span>'+(n.s?'<span class="srow-s">'+esc(n.s)+'</span>':'')+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")+'</div></section>';}
 /* ---- earlier: the last few changes, each with what the log says since; the whole list a tap away ---- */
 function earlier(){
   var l=coachLog().reverse();if(!l.length)return "";
@@ -70,6 +76,7 @@ function now(){
   if(!st&&V.stressAsk&&usesTrain()){var sc=stressCard();if(sc)items.push(row("stress",sc));}
   sigs.forEach(function(s){var h=askCard(s);if(h)items.push(row(s.source==="stress"?"stress":s.id,h));});
   /* Nothing to decide: one card that says so, where the list would be. */
+  if(!items.length&&dayNotes().length)return "";
   if(!items.length)return '<div class="tsec"><h2 class="tsec-h">'+t("Now")+'</h2></div>'
     +'<div class="pcquiet glass"><span class="pcquiet-i" aria-hidden="true">'+glyph("check")+'</span><span><b>'+esc(t("You're on track"))+'</b>'
     +'<span>'+esc(t(usesTrain()&&(S.sessions||[]).length<3?"Nothing to change. After a few weeks of workouts the coach reads your training too.":"Nothing needs a decision this week."))+'</span></span></div>';

@@ -4,7 +4,9 @@
    date bar Food, Training and Progress share. */
 import {t} from "../../i18n/dict.js";
 import {today} from "../../util.js";
-import {S} from "../../state.js";
+import {S, saveDB} from "../../state.js";
+import {featOn} from "../../engine/feat.js";
+import {seeNotes} from "../views/pcheck.js";
 import {ACT, closeSheet, openSheet, runAct, val} from "../actions.js";
 import {shiftDay} from "../datebar.js";
 import {slideTab} from "../exswipe.js";
@@ -40,7 +42,7 @@ function register(){
   /* The bell: the coach's page, one step in from wherever it is asked for; back returns. An old button that opened the
      Coach tab (a chat message kept from before, an answer) opens it the same way. */
   function bell(){if(V.sheet)closeSheet();V.coach=false;if(V.tab==="coach"){V.advall=false;render();return;}
-    pushNav();V.assess=false;V.pcheck=false;V.chat=false;V.advall=false;V.tab="coach";render();window.scrollTo(0,0);}
+    pushNav();V.assess=false;V.pcheck=false;V.chat=false;V.advall=false;V.tab="coach";if(featOn("coach")&&seeNotes())saveDB();render();window.scrollTo(0,0);}
   key("bell",bell);
   key("tab",function(D){if(D.tab==="coach"){bell();return;}resetNav();var tb=D.tab==="home"?"train":D.tab==="progress"?"profile":D.tab,same=V.tab===tb,top=same&&V.train==="days"&&!V.fplan&&!V.meal&&!V.smeal&&!V.phist&&!V.pslot&&!V.pimport&&!V.chat;
     /* The plan pages included: a tab lands on its own page (owner, 3 Nov). */

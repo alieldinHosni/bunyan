@@ -128,7 +128,7 @@ function aWarmPlan(a){
     p(a,fill(t("For {d}:"),{d:planName(d.name||"")}));
     l(a,w.drills.map(function(x){return exName(x.name);}));
     if(c)n(a,t("Stretches after:")+" "+list(c.stretches.map(function(x){return exName(x.name);})));}
-  n(a,t("It shows before the first exercise; the workout's ⋯ menu brings it back. Both can be switched off in Workout settings."));
+  n(a,t("It shows before the first exercise. Both can be switched off in Workout settings."));
   return a;}
 /* The answer bank (js/data/faq.js, matched by js/engine/faq.js): a written answer,
    in the conversation's language, with this person's own figures where it has a place
