@@ -214,6 +214,21 @@ function cleanChanges(o){
     return null;}).filter(Boolean),seen={};
   ch=ch.filter(function(c){if(seen[c.f])return false;seen[c.f]=1;return true;});
   return {at:nn(o.at,0,4e12),from:str(o.from,40),note:str(o.note,400),ch:ch};}
+/* An invitation from a coach (5.27): who they are to this person, what they would see, what they already know of
+   them for the assessment to begin from, and the plan they built, if any, as changes like any other. Never a word
+   about health in it: that is asked on their own phone, and everything in the plan is judged by the answers. */
+var KNOW={sex:/^[mf]$/,goal:0,level:/^[a-z]{2,12}$/,job:/^[a-z]{2,12}$/,diet:/^[a-z]{2,12}$/,style:/^[a-z]{2,12}$/,gear:/^[a-z]{2,16}$/},KNOWN={age:[13,100],height:[90,250],weight:[25,350],days:[1,7],mins:[10,180],meals:[1,8]},KNOWL=["avoid","focus","kit","limits"];
+function packInvite(o){return {k:"inv",v:1,at:Date.now(),from:String(o.from||"").slice(0,40),name:String(o.name||"").slice(0,40),ar:o.ar?1:0,note:String(o.note||"").slice(0,400),who:o.who||null,ch:(o.ch||[]).map(function(c){return {f:c.f,was:c.was,now:c.now};})};}
+function cleanInvite(o){
+  if(!o||o.k!=="inv"||o.v!==1)return null;
+  var c=cleanChanges({k:"ch",v:1,at:o.at,from:o.from,note:o.note,ch:o.ch}),w=null,s=o.who;
+  if(s&&typeof s==="object"){w={};
+    Object.keys(KNOW).forEach(function(k){if(k==="goal"){if(goalKey(s.goal))w.goal=s.goal;}else if(typeof s[k]==="string"&&KNOW[k].test(s[k]))w[k]=s[k];});
+    Object.keys(KNOWN).forEach(function(k){var v=+s[k];if(v>=KNOWN[k][0]&&v<=KNOWN[k][1])w[k]=v;});
+    KNOWL.forEach(function(k){if(Array.isArray(s[k]))w[k]=s[k].filter(function(x){return typeof x==="string"&&/^[A-Za-z0-9_:. -]{1,40}$/.test(x);}).slice(0,40);});
+    if(Array.isArray(s.wd))w.wd=s.wd.map(Number).filter(function(x){return x>=1&&x<=7&&x%1===0;}).slice(0,7);
+    if(s.powder===true)w.powder=true;}
+  return {at:c.at,from:c.from,name:str(o.name,40),note:c.note,ch:c.ch,who:w};}
 /* What it is on this phone now. */
 function nowOf(f){var g=S.goals||{};return f==="goal"?(S.profile||{}).goal:f==="program"?((split()||{}).name||""):f==="meals"?"":num(g[f]);}
 /* One suggestion against the person it is for. goal: the goal that will be in force with it, when it
@@ -254,4 +269,4 @@ function weigh(ch,off){
   var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
   return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}
 
-export {mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+export {cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};

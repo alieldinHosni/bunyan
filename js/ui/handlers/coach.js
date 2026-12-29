@@ -1,6 +1,7 @@
 /* Bunyan — Coach AI
    Coach AI: the assessment, the plan check and the coach's cards, the chat, and a meal
    plan built from the targets. */
+import {teamLib} from "../views/profile.js";
 import {useOf, usesFood, usesTrain} from "../../engine/feat.js";
 import {coachNow} from "../../engine/coachinfo.js";
 import {tell} from "../../engine/reason.js";
@@ -531,6 +532,8 @@ function register(){
   /* The welcome's other way on: a plan of their own, copied in (views/timport.js). */
   key("welimport",function(){S.prefs.welcomed="import";saveDB();V.assess=false;V.asd=null;resetNav();V.tab="train";V.train="days";V.tdate=null;
     render();window.scrollTo(0,0);V.tp=null;V.tierr="";V.tibusy=false;openSheet("timport");return;});
+  /* Invited by a coach: their message is pasted, and read (js/ui/team.js). */
+  key("welinv",function(){V.assess=false;V.asd=null;resetNav();V.pset=false;V.tab="profile";V.team={p:"paste",inv:1};render();window.scrollTo(0,0);teamLib(function(){render();});return;});
   /* Not set up, on the Today card: set aside for a week (todayPlan); Coach keeps it. */
   key("setuplater",function(){var b=S.setupLater;S.setupLater=addDaysISO(today(),7);saveDB();render();
     toast(t("Set aside for a week. The assessment is in Profile any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
@@ -554,7 +557,10 @@ function register(){
       if(!isReduced())showIn(document.getElementById("app"),300);}
     return;});
   key("asb",function(D){var A=V.asd,x=D.asb.split("|"),w=x[2]||"birth";if(!A)return;(A[w]=A[w]||{})[x[0]]=x[1];render();return;});
-  key("asuse",function(){made("assess",t("Your answers"),useAssessment);return;});
+  key("asuse",function(){made("assess",t("Your answers"),useAssessment);
+    /* The plan their coach built is waiting: it is next, now that there are answers to judge it by. */
+    if(S.invited){delete S.invited;saveDB();if((S.helpers||[]).some(function(h){return h.wait;})){V.assess=false;V.asd=null;resetNav();V.pset=false;V.tab="profile";V.team={p:"mine"};render();window.scrollTo(0,0);teamLib(function(){render();});}}
+    return;});
   key("ckdo",function(D){made("checkin:"+D.ckdo,t("Your weekly check-in"),function(){ckApply(D.ckdo);});return;});
   key("modo",function(D){made("monthly:"+D.modo,t("Your monthly review"),function(){moApply(D.modo);});return;});
   key("mook",function(){var m=lastMonth(today()),before=S.moDone;S.moDone=m;saveDB();render();

@@ -107,7 +107,10 @@ var AUTO={use:1,xdays:1,goal:1,level:1,lapse:1,days:1,cardio:1,gear:1,bar:1,job:
 var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
 /* Asked at all: the table of who is asked what is the engine's (js/engine/conditions.js WHEN), so the
    coach and the tests read the same one. */
-function shown(s,a){return asked(s,a,s==="birthrun"?birthStage(profileOf(a)):"");}
+/* Begun from what a coach already answered (5.27, js/ui/team.js join): only what is theirs to say is asked, who they
+   are and their health and what they do not eat; the rest is the coach's plan. */
+var OWN=/^(intro|sex|women|preg|birth|birthfeed|birthnow|birthrun|height|weight|older|limits|health|medicine|diet|avoid|food|result)$/;
+function shown(s,a){return !(a.known&&!OWN.test(s))&&asked(s,a,s==="birthrun"?birthStage(profileOf(a)):"");}
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
@@ -144,6 +147,9 @@ var NOLIFT=["Barbell Squat","Barbell Deadlift","Barbell Bench Press - Medium Gri
   "Bent Over Barbell Row","Pullups","Leg Press","Barbell Walking Lunge"];
 
 function draftFrom(){
+  var iv=!S.onboarded&&S.invited,d=draft0();if(iv){Object.assign(d,JSON.parse(JSON.stringify(iv)));d.known=!!(iv.level&&iv.age);d.gx=d.gear==="custom";}
+  return d;}
+function draft0(){
   var p=S.profile||{},pr=S.prefs||{};
   return {step:0,use:useOf(),add:null,xdays:p.xdays!=null?num(p.xdays):num(p.days)||3,/* A first time, nothing is answered for them: a sex and a goal picked by nobody set the calories. */
     sex:S.onboarded||num(p.age)?p.sex||"m":"",age:num(p.age)||"",height:num(p.height)||"",
@@ -1002,7 +1008,7 @@ function vAssess(){
   /* Each question is its own (3.82): the one before never turns into it, piece by piece. */
   h+='<div class="as" data-k="as:'+s+'">'+body(a)+'</div>';
   if(wel)h+='<div class="as-nav wel-nav"><button class="btn" data-asnext="1">'+t("Build my plan")+'</button></div>'
-    +'<button class="tlink wel-have" data-welimport="1">'+t("I have a plan already")+'</button>';
+    +'<button class="tlink wel-have" data-welimport="1">'+t("I have a plan already")+'</button><button class="tlink wel-have" data-welinv="1">'+t("I was invited by a coach")+'</button>';
   else if(s!=="result"){
     /* Checked on Next rather than by disabling it: typing must not redraw the screen. */
     h+='<div class="as-nav">'
