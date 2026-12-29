@@ -11,6 +11,10 @@ Owner: "super easy and effective so I can track my trainee live"; "I don't want 
 - **Security review by a second model, all of it mended**: a stop made without a connection, or by deleting a profile or everything, is remembered on the phone until the server is emptied; a suggestion sent while another is on its way is not lost; an invitation not opened yet is called back; carbs and fat are judged against the day; no retry every second; an old note is not "training now"; one address cannot ask for places without end.
 - Tested: `tests/server.mjs`, `tests/live-e2e.mjs` (two phones and the real server, both languages), `tests/backup-e2e.mjs`. Not tested on a real iPhone or Android, nor a real notification delivered: that needs the server on the internet.
 
+# BUNYAN 5.28 — 21 more exercises — 29 December 2026
+
+With their photos (from #1099 to #1123): seven with kettlebells (clean and press, gorilla row, goblet reverse lunge, front rack carry, bottoms-up press among them), Safety Bar Squat, Cable Squat, Cable Reverse Lunge, Dumbbell Clean and Press, Dumbbell Lateral Lunge, Single-Arm Machine Chest Press, Single-Leg Calf Press, Smith Machine Good Morning, Barbell Pullover and Press, Hise Shrug, Wide-Grip Barbell Shrug, Farmer's Hold, Hand Gripper, Indian Club Swing, Deep Squat Hold and Seated Wrist Flexor Stretch. Steps in both languages, and the other names people type.
+
 # BUNYAN 5.27 — a coach builds the whole plan — 29 December 2026
 
 Owner: "the coach can actually build the whole training and food plan for their trainee … full access to the exercises and food library … build their trainee's profile, add the email and invite them … super organized in case the coach has a lot of trainees".

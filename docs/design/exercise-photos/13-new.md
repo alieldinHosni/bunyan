@@ -1301,7 +1301,7 @@ The app shows each one only when its photo is approved.
   3. Hold and breathe where you feel the inner thighs.
 
 ### 1100. Deep Squat Hold
-- File: `Deep_Squat_Hold.webp`
+- File: `Deep_Squat_Hold.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
@@ -1319,7 +1319,7 @@ The app shows each one only when its photo is approved.
   3. Hold and breathe with the neck relaxed.
 
 ### 1102. Seated Wrist Flexor Stretch
-- File: `Seated_Wrist_Flexor_Stretch.webp`
+- File: `Seated_Wrist_Flexor_Stretch.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
@@ -1337,7 +1337,7 @@ The app shows each one only when its photo is approved.
   3. Pull down gently, lower back on the floor, and breathe.
 
 ### 1104. Barbell Pullover and Press
-- File: `Barbell_Pullover_and_Press.webp`
+- File: `Barbell_Pullover_and_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Lie on a bench with the bar on the chest, elbows bent.
@@ -1345,7 +1345,7 @@ The app shows each one only when its photo is approved.
   3. Pull it back over to the chest and press it up.
 
 ### 1105. Hise Shrug
-- File: `Hise_Shrug.webp`
+- File: `Hise_Shrug.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Stand with the bar across the upper back, as in a squat.
@@ -1353,7 +1353,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly as you breathe out.
 
 ### 1106. Wide-Grip Barbell Shrug
-- File: `Wide_Grip_Barbell_Shrug.webp`
+- File: `Wide_Grip_Barbell_Shrug.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Hold the bar with the hands very wide, standing tall.
@@ -1361,7 +1361,7 @@ The app shows each one only when its photo is approved.
   3. Pause, then lower slowly.
 
 ### 1107. Indian Club Swing
-- File: `Indian_Club_Swing.webp`
+- File: `Indian_Club_Swing.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall with a light club in each hand.
@@ -1369,7 +1369,7 @@ The app shows each one only when its photo is approved.
   3. Keep the circles smooth and the grip loose.
 
 ### 1108. Cable Squat
-- File: `Cable_Squat.webp`
+- File: `Cable_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
   1. Face a low pulley and hold the handle at the chest with both hands.
@@ -1377,7 +1377,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the whole foot.
 
 ### 1109. Cable Reverse Lunge
-- File: `Cable_Reverse_Lunge.webp`
+- File: `Cable_Reverse_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, dark grey, loose**
   1. Face a low pulley with the handle in the hand opposite the front leg.
@@ -1385,7 +1385,7 @@ The app shows each one only when its photo is approved.
   3. Drive through the front heel to return. Finish, then switch.
 
 ### 1110. Single-Arm Machine Chest Press
-- File: `Single_Arm_Machine_Chest_Press.webp`
+- File: `Single_Arm_Machine_Chest_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Sit tall with one handle at chest height, the other hand on the seat.
@@ -1393,7 +1393,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Finish, then switch.
 
 ### 1111. Single-Leg Calf Press
-- File: `Single_Leg_Calf_Press.webp`
+- File: `Single_Leg_Calf_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Sit in the leg press with the safety stops on, the ball of one foot on the lower edge, knee nearly straight.
@@ -1401,7 +1401,7 @@ The app shows each one only when its photo is approved.
   3. Push the plate away with the toes, pause, return slowly. Then switch.
 
 ### 1112. Farmer's Hold
-- File: `Farmer_s_Hold.webp`
+- File: `Farmer_s_Hold.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, black, fitted**
 - Held position: start = just before it, finish = the hold
@@ -1410,7 +1410,7 @@ The app shows each one only when its photo is approved.
   3. Hold until the grip starts to tire, then put them down.
 
 ### 1113. Hand Gripper
-- File: `Hand_Gripper.webp`
+- File: `Hand_Gripper.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, black, fitted**
   1. Hold the gripper deep in the palm.
@@ -1418,7 +1418,7 @@ The app shows each one only when its photo is approved.
   3. Open slowly. Finish, then change hands.
 
 ### 1114. Dumbbell Clean and Press
-- File: `Dumbbell_Clean_and_Press.webp`
+- File: `Dumbbell_Clean_and_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Hinge with the dumbbells at the knees, back flat.
@@ -1426,7 +1426,7 @@ The app shows each one only when its photo is approved.
   3. Press overhead, then lower to the shoulders and the thighs.
 
 ### 1115. Dumbbell Lateral Lunge
-- File: `Dumbbell_Lateral_Lunge.webp`
+- File: `Dumbbell_Lateral_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall holding one dumbbell at the chest.
@@ -1434,7 +1434,7 @@ The app shows each one only when its photo is approved.
   3. Push off to return. Finish, then switch.
 
 ### 1116. Kettlebell Clean and Press
-- File: `Kettlebell_Clean_and_Press.webp`
+- File: `Kettlebell_Clean_and_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **shirtless**
   1. Swing the kettlebell back between the legs with a flat back.
@@ -1442,7 +1442,7 @@ The app shows each one only when its photo is approved.
   3. Press overhead, then lower to the shoulder. Finish, then switch.
 
 ### 1117. Kettlebell Gorilla Row
-- File: `Kettlebell_Gorilla_Row.webp`
+- File: `Kettlebell_Gorilla_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **shirtless**
   1. Stand wide over two kettlebells, hips back and back flat, a hand on each.
@@ -1450,7 +1450,7 @@ The app shows each one only when its photo is approved.
   3. Lower it and change sides without turning the body.
 
 ### 1118. Kettlebell Goblet Reverse Lunge
-- File: `Kettlebell_Goblet_Reverse_Lunge.webp`
+- File: `Kettlebell_Goblet_Reverse_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **tank top, dark grey, loose**
   1. Hold the kettlebell close to the chest with both hands.
@@ -1458,7 +1458,7 @@ The app shows each one only when its photo is approved.
   3. Drive through the front heel to return. Alternate legs.
 
 ### 1119. Kettlebell Front Rack Carry
-- File: `Kettlebell_Front_Rack_Carry.webp`
+- File: `Kettlebell_Front_Rack_Carry.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -1467,7 +1467,7 @@ The app shows each one only when its photo is approved.
   3. Breathe as you go, then put them down with the legs.
 
 ### 1120. Kettlebell Bottoms-Up Press
-- File: `Kettlebell_Bottoms_Up_Press.webp`
+- File: `Kettlebell_Bottoms_Up_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Kettlebell
 - Clothes: **shirtless**
   1. Hold a light kettlebell upside down at the shoulder, wrist straight.
@@ -1483,7 +1483,7 @@ The app shows each one only when its photo is approved.
   3. Breathe there, then roll back. Change sides.
 
 ### 1122. Safety Bar Squat
-- File: `Safety_Bar_Squat.webp`
+- File: `Safety_Bar_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Set the padded bar on the upper back and hold its handles in front.
@@ -1491,7 +1491,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the whole foot.
 
 ### 1123. Smith Machine Good Morning
-- File: `Smith_Machine_Good_Morning.webp`
+- File: `Smith_Machine_Good_Morning.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Stand with the bar across the upper back, knees soft.
