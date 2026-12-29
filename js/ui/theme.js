@@ -39,7 +39,15 @@ function iconPal(){var c=S.prefs&&S.prefs.icon;return /^(blue|mono)$/.test(c)?c:
    theme's own, or the one chosen in Settings (the third part of the key). A phone keeps the icon it was given when the app was added to its Home
    Screen; this one is what it is given the next time. */
 var last="";
+/* The size of the words: 0, 1 or 2 (index.html --tx). Kept under a key of its own too, read before the first paint. */
+function textSize(){var n=+(S.prefs||{}).text;return n===1||n===2?n:0;}
+var lastT=null;
+function applyText(){
+  var n=textSize();if(n===lastT)return;lastT=n;
+  if(n)document.documentElement.setAttribute("data-text",n);else document.documentElement.removeAttribute("data-text");
+  try{localStorage.setItem("bunyan:text",n);}catch(e){}}
 function applyLook(){
+  applyText();
   /* the fifth part, "a": the mode goes with the phone's; the fourth: the intro next launch, "0" none, "b" short, "f" full (index.html) */
   var pr=S.prefs||{},intro=pr.splash===false?"0":(pr.anim===false||isReduced())?"b":"f";
   var de=document.documentElement,pal=themeOf(),mode=modeOf(),icon=iconPal(),look=pal+"|"+mode+"|"+icon+"|"+intro+(pr.autoLook?"|a":"");
@@ -70,4 +78,4 @@ function changeLook(fn){
    app that it does, so the Look sheet says where to turn it off, on that browser only. */
 function recolours(){return /SamsungBrowser/.test((typeof navigator!=="undefined"&&navigator.userAgent)||"");}
 
-export {applyLook, recolours, changeLook, iconOf, iconPal, modeOf, themeName, themeOf, THEMES};
+export {textSize, applyLook, recolours, changeLook, iconOf, iconPal, modeOf, themeName, themeOf, THEMES};

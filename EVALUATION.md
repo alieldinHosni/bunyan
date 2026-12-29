@@ -127,7 +127,7 @@ tracker), Flexify (MIT, offline), Unbroken (MIT, Tactical Barbell programming), 
 6. **Warm-up sets are fixed.** `js/engine/warmup.js` `rampFor()` is one scheme for every
    lift; Liftosaur lets a program override it per exercise.
 7. *(Closed.)* The three exercises upstream added since Bunyan's copy are now in
-   `exercises.json` and `instructions.json` (see above).
+   `exercises.json` and `setup.json` (see above).
 
 ## Where Bunyan is better — do not regress these
 

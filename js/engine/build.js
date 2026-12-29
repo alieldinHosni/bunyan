@@ -218,7 +218,7 @@ function suit(c,m,p,h){
   if(fl.some(function(x){return /arms_forward|shoulders_elevate|head_forward/.test(x);})&&mv==="hpull"&&(m==="Shoulders"||m==="Back"))sc+=2;
   return sc;}
 var NOT_MV={cardio:1,jump:1,mobility:1};
-var ODD=/muscle up|keg|log lift|london bridges|power stairs|crucifix|slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|battling|rope (climb|jump|pull)|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber/i;
+var ODD=/muscle up|keg|log lift|london bridges|power stairs|crucifix|slam|throw|clean|snatch|jerk|atlas|stone|sled|drag|battling|rope (climb|jump|pull)|tire|yoke|farmer|carry|swing|balance|reach|around the world|flutter|butt-ups|bent press|superman|pullover|hops|burpee|climber|curtsy|shrimp/i;
 var GENTLE=/pelvic floor|^Lying Pelvic Tilt$|^Heel Slide$/i;
 function candidates(m,gear,p,h){
   var fam=h.familiar(),favs=h.favs||[],skip=h.skip||[],pool=h.pool||{},out=[],wide=[];

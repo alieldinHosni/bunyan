@@ -1,3 +1,13 @@
+# BUNYAN 5.16 — larger text, a shorter Body page, 11 more exercises — 29 December 2026
+
+Owner: "Design. Do ur suggestion".
+- **Text size** (Settings, Look: Normal, Large, Larger; `S.prefs.text`). One number, `--tx`, multiplies every size of 20px and under and its line height, so headings and figures stay and the text people read grows by 14% or 28%. Set on `<html data-text>` by index.html's first script (`localStorage bunyan:text`) before anything is painted, and by `theme.js` applyText. Narrow tiles keep their size. A test opens the main pages at the largest in both languages and finds nothing cut.
+- **Body page**: Measurements, Body composition and Progress photos are one line each with their latest value, open in their place (`progress.js` fold) and stay open through a drawing (`V.pgo`). About two and a half screens before, one and a half now.
+- The coach answers "how do I make the text bigger" (faq `app-textsize`).
+- **Exercises**, with their photos: Dumbbell Hang High Pull, Waiter Curl, Barbell Curl 21s, Cross-Body Cable Triceps Extension, Suitcase, Overhead and Goblet Carry, Seated Incline Cable Curl, Dumbbell Curtsy Lunge, Front-Foot-Elevated Split Squat, Lateral Step-Up.
+- **How to do it, for every exercise**: 856 exercises, 306 of them with a setup of ours, still showed the library's long steps (72 words on average), and in English in the Arabic app. Each now has two or three short steps in our own words in both languages (29 words in English, 22 in Arabic), source `tools/setup/f-library.txt` and `g-steps.txt`. `instructions.json` (595 KB) is gone; `setup.json` (590 KB, 107 KB over the wire) is fetched as `setup.json?2` so that no phone shows its old copy, and comes on its own after an update, for the gym with no signal. A second model checked every line against the original movement: 16 described the wrong one and 14 needed better Arabic, all corrected. No trainer and no human Arabic reader has.
+- A second model tried the largest text on a small phone: cut words in the workout settings, the meals' names, today's exercises and the settings' values fixed; "I can't read my InBody" no longer answers with the text size.
+
 # BUNYAN 5.15 — the safety questions that were missing; light Blue first — 29 December 2026
 
 Owner: "No doctor, dietitian or trainer has reviewed its advice … Do your best in this", and "Blue but the light one is the default unless the system is already black".

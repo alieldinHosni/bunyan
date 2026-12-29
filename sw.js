@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v515";
+const CACHE = "bunyan-v516";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -13,9 +13,9 @@ const MEDIA = "bunyan-media";
 const PHOTOS = 400;
 /* A cache of a release before this one. */
 const older = k => /^bunyan-v\d+$/.test(k) && +k.slice(8) < +CACHE.slice(8);
-const isSteps = u => u.origin === self.location.origin && /\/(instructions|setup|products|products-world)\.json$/.test(u.pathname);
+const isSteps = u => u.origin === self.location.origin && /\/(setup|products|products-world)\.json$/.test(u.pathname);
 const isThumb = u => u.origin === self.location.origin && /\/img\/exp?\/[^/]+\.webp$/.test(u.pathname);
-/* instructions.json (595 KB) is deliberately absent: it is kept on first use, in MEDIA,
+/* setup.json (how every exercise is done, 590 KB) is deliberately absent: it is kept on first use, in MEDIA,
    by its handler below, so it no longer blocks first install. */
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./manifest-samsung.webmanifest", "./icon-square-512.png",
                "./exercises.json", "./foods.json",
@@ -600,12 +600,14 @@ self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });
 let tidied = null;
 /* The products (3.6 MB, about a third of it over the wire) come once, after the app is open, so that a scan knows them
    with no network; an update does not fetch them again (4.93). */
-const LATER = ["./products.json", "./products-world.json"];
+const LATER = ["./setup.json?2", "./products.json", "./products-world.json"];
 function later() {
   return caches.open(MEDIA).then(c => LATER.reduce((p, f) => p.then(() => {
     const u = new URL(f, self.location.href).href;
     return c.match(u).then(hit => hit ? 0 : fetch(u, {cache: "no-cache"}).then(r => r.status === 200 ? c.put(u, r) : 0));
-  }), Promise.resolve())).catch(() => 0);
+  }), Promise.resolve()).then(() =>
+    /* What 5.15 and before kept of the exercises' steps, 850 KB that nothing asks for now. */
+    Promise.all(["./instructions.json", "./setup.json"].map(f => c.delete(new URL(f, self.location.href).href))))).catch(() => 0);
 }
 function tidy() {
   return tidied = tidied || new Promise(r => setTimeout(r, 4000)).then(() => caches.keys())
@@ -700,7 +702,7 @@ self.addEventListener("fetch", e => {
       return res;}))));
     return;
   }
-  /* How every exercise is done (595 KB): kept across releases, so an update does not cost the download again, and
+  /* How every exercise is done (590 KB): kept across releases, so an update does not cost the download again, and
      looked at anew behind the copy in hand (27 Dec: an exercise took seconds to open after each update). */
   if (own && isSteps(url)) {
     const net = () => fetch(new Request(req.url, {cache: "no-cache"})).then(res => {

@@ -32,7 +32,7 @@ import {fmtW, toDisp, wUnit} from "../units.js";
 import {esc, fmtN, num, shortd, today} from "../util.js";
 import {versionName} from "../version.js";
 import {canBuzz, seg, V} from "./view.js";
-import {iconOf, modeOf, themeOf, THEMES, recolours} from "./theme.js";
+import {iconOf, modeOf, themeOf, THEMES, recolours, textSize} from "./theme.js";
 import {glyph, active, goalArt} from "./glyphs.js";
 import {remindSheet} from "./youpage.js";
 import {mealStyle} from "../engine/meals.js";
@@ -187,7 +187,7 @@ function appSheet(){
      whatever the theme. Each is shown as the icon itself. */
   var icCur=/^(blue|mono)$/.test(ap.icon)?ap.icon:"auto";
   var icons='<div class="icpicks" role="radiogroup" aria-label="'+esc(t("App icon"))+'">'
-   +[["auto",t("Automatic")]].concat(THEMES.map(function(th){return [th.id,t(th.id==="mono"?"Black":"Blue")];}))
+   +[["auto",t("Auto")]].concat(THEMES.map(function(th){return [th.id,t(th.id==="mono"?"Black":"Blue")];}))
      .map(function(o){
       var on=o[0]===icCur;
       return '<button class="icpick'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-seticon="'+o[0]+'">'
@@ -206,6 +206,7 @@ function appSheet(){
    /* Background follows the sun: gone with the themes, which draw no sky (owner, 21 Dec: "we no longer have sun"). */
    /* Interface density and Test haptics are gone (3.75; owner, 22 Dec: "remove anything … not
       needed anymore"): one size that fits, and every press already shows what haptics do. */
+   +group("",pick(t("Text size"),"",{items:[["0",t("Normal")],["1",t("Large")],["2",t("Larger")]],value:String(textSize()),attr:"textsize",label:t("Text size")}))
    +group(t("Interface"),
       /* Only where the phone can give it: a vibration, or the iPhone's switch tick
          (js/ui/view.js buzz). */
