@@ -682,13 +682,15 @@ const SAY = {
   msg: ["A message from your coach", "Open Bunyan to read it.", "رسالة من مدربك", "افتح بنيان لتقرأها."],
   ans: ["You have an answer", "Someone you help answered what you sent.", "وصلك رد", "أحد من تساعدهم رد على ما أرسلته."],
   need: ["Someone needs you", "One of the people you help could use a hand.", "هناك من يحتاجك", "أحد من تساعدهم يحتاج إلى مساعدتك."],
+  end: ["Someone stopped sharing with you", "Open Bunyan to see who.", "أوقف أحدهم المشاركة معك", "افتح بنيان لترى من."],
+  left: ["Your coach stopped following you", "Nothing more is sent to them.", "توقف مدربك عن متابعتك", "لن يُرسل إليه شيء بعد الآن."],
   join: ["Your invitation was accepted", "You can follow them now.", "قُبلت دعوتك", "يمكنك متابعته الآن."]
 };
 self.addEventListener("push", e => {
   let d = {}; try { d = e.data.json(); } catch (x) { d = {}; }
   const ar = d.l === "ar", k = SAY[d.k] ? d.k : "msg", w = SAY[k];
   e.waitUntil(self.registration.showNotification(w[ar ? 2 : 0], {body: w[ar ? 3 : 1], tag: "bunyan-" + k, icon: "icon-512.png", badge: "icon-mono-180.png",
-    lang: ar ? "ar" : "en", dir: ar ? "rtl" : "ltr", data: {to: k === "sug" || k === "msg" ? "mine" : "people"}}));
+    lang: ar ? "ar" : "en", dir: ar ? "rtl" : "ltr", data: {to: k === "sug" || k === "msg" || k === "left" ? "mine" : "people"}}));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

@@ -264,11 +264,21 @@ async function roomOf(req,env,id){
   if(r&&r.word!==h)fail("not_found",404);
   if(r&&r.gone)fail("gone",410);
   return {r:r,h:h};}
+/* How many new places one address may ask for in a day: many people can share one, so it is generous. The address is
+   kept only as a hash of it with the day, and goes the next day. */
+var FROM_A_DAY=150;
+async function notTooMany(req,env){
+  var ip=req.headers.get("CF-Connecting-IP")||req.headers.get("X-Bunyan-From");if(!ip)return;
+  var D=env.DB,day=Math.floor(Date.now()/DAY),k=await hashToken(day+"|"+ip+"|"+(await vapid(env)).jwk.d);
+  await D.prepare("DELETE FROM asks WHERE day<?").bind(day).run();
+  await D.prepare("INSERT INTO asks(k,day,n) VALUES(?,?,1) ON CONFLICT(k) DO UPDATE SET n=n+1").bind(k,day).run();
+  if((await D.prepare("SELECT n FROM asks WHERE k=?").bind(k).first()).n>FROM_A_DAY)fail("busy",429);}
 function later(ctx,p){p=p.catch(function(){});return ctx&&ctx.waitUntil?(ctx.waitUntil(p),null):p;}
 async function putSlot(req,env,ctx,id,slot,url){
   if(+(req.headers.get("Content-Length")||0)>R_MAX)fail("too_big",413);
   var x=await roomOf(req,env,id),D=env.DB,now=Date.now(),data=locked(await req.text(),R_MAX),say=url.searchParams.get("say");
   if(!x.r){
+    await notTooMany(req,env);
     if((await D.prepare("SELECT COUNT(*) AS n FROM rooms WHERE made>?").bind(now-DAY).first()).n>=R_NEW_A_DAY)fail("busy",429);
     /* Those nobody has written to for a long time go as new ones come. */
     await D.batch([D.prepare("DELETE FROM slots WHERE id IN (SELECT id FROM rooms WHERE seen<?)").bind(now-R_KEEP),D.prepare("DELETE FROM subs WHERE id IN (SELECT id FROM rooms WHERE seen<?)").bind(now-R_KEEP),
@@ -285,7 +295,9 @@ async function tell(env,id,slot,say){
   var D=env.DB,now=Date.now(),day=Math.floor(now/DAY),l=(await D.prepare("SELECT * FROM subs WHERE id=? AND slot=?").bind(id,slot).all()).results||[];
   await Promise.all(l.map(async function(s){
     var n=s.day===day?s.n:0;if(now-s.last<SAY_GAP||n>=SAY_DAY)return;
-    await D.prepare("UPDATE subs SET last=?,day=?,n=? WHERE id=? AND slot=? AND endpoint=?").bind(now,day,n+1,id,slot,s.endpoint).run();
+    var w=await D.prepare("UPDATE subs SET last=?,day=?,n=? WHERE id=? AND slot=? AND endpoint=? AND last=?").bind(now,day,n+1,id,slot,s.endpoint,s.last).run();
+    /* Two at the same moment: the first tells. */
+    if(!(w.meta&&w.meta.changes))return;
     var st=await sendPush(env,s,{k:say,l:s.lang});
     if(st===404||st===410)await D.prepare("DELETE FROM subs WHERE endpoint=?").bind(s.endpoint).run();}));}
 /* What changed in any of them since each was last read: one question for a coach with many people. */
@@ -296,19 +308,25 @@ async function poll(req,env){
   var q=l.map(function(){return "?";}).join(),ids=l.map(function(x){return x.id;}),
     rs=(await D.prepare("SELECT id,word,gone FROM rooms WHERE id IN ("+q+")").bind(...ids).all()).results||[],
     ss=(await D.prepare("SELECT id,slot,at FROM slots WHERE id IN ("+q+")").bind(...ids).all()).results||[];
+  var want=[];
   for(var i=0;i<l.length;i++){
     var x=l[i],r=rs.filter(function(y){return y.id===x.id;})[0],s=ss.filter(function(y){return y.id===x.id&&y.slot===x.slot;})[0];
     if(!r||r.word!==await hashToken(x.word))continue;
-    if(r.gone){out.push({id:x.id,gone:1});continue;}
-    if(!s||s.at<=(+x.since||0))continue;
-    var d=await D.prepare("SELECT at,data FROM slots WHERE id=? AND slot=?").bind(x.id,x.slot).first();
-    if(d)out.push({id:x.id,at:d.at,data:d.data});}
+    if(r.gone)out.push({id:x.id,gone:1});else if(s&&s.at>(+x.since||0))want.push(x);}
+  /* A few big ones at a time; the rest at the next look. */
+  want=want.slice(0,20);
+  if(want.length){
+    var ds=(await D.prepare("SELECT id,slot,at,data FROM slots WHERE id IN ("+want.map(function(){return "?";}).join()+")").bind(...want.map(function(x){return x.id;})).all()).results||[];
+    ds.forEach(function(d){if(want.some(function(x){return x.id===d.id&&x.slot===d.slot;}))out.push({id:d.id,at:d.at,data:d.data});});}
   return {l:out};}
 /* Stopped by either: emptied at once. */
-async function dropRoom(req,env,id){
-  var h=await wordOf(req),D=env.DB,r=await D.prepare("SELECT word FROM rooms WHERE id=?").bind(id).first();
-  if(!r||r.word!==h)return {ok:true};
+async function dropRoom(req,env,ctx,id,url){
+  var h=await wordOf(req),D=env.DB,r=await D.prepare("SELECT word,gone FROM rooms WHERE id=?").bind(id).first(),by=url.searchParams.get("by");
+  if(!r||r.word!==h||r.gone)return {ok:true};
+  /* The other one is told, as well as seeing it in the app: "t" stopped sharing, or "c" stopped following. */
+  var l=/^[tc]$/.test(by||"")?(await D.prepare("SELECT * FROM subs WHERE id=? AND slot=?").bind(id,by==="t"?"c":"t").all()).results||[]:[];
   await D.batch([D.prepare("DELETE FROM slots WHERE id=?").bind(id),D.prepare("DELETE FROM subs WHERE id=?").bind(id),D.prepare("UPDATE rooms SET gone=1,seen=? WHERE id=?").bind(Date.now(),id)]);
+  if(l.length)await later(ctx,Promise.all(l.map(function(s){return sendPush(env,s,{k:by==="t"?"end":"left",l:s.lang});})));
   return {ok:true};}
 async function putSub(req,env,id,slot){
   var x=await roomOf(req,env,id),b=await body(req),D=env.DB;if(!x.r)fail("not_found",404);
@@ -323,10 +341,11 @@ async function dropSub(req,env,id,slot){
   return {ok:true};}
 
 /* ---- an invitation: a short link, opened by one phone ----------------------------------- */
-var I_MAX=3e5,I_DAYS=14,I_NEW_A_DAY=2000;
+var I_MAX=15e4,I_DAYS=14,I_NEW_A_DAY=2000;
 async function putInvite(req,env,id){
   if(+(req.headers.get("Content-Length")||0)>I_MAX)fail("too_big",413);
   var h=await wordOf(req),D=env.DB,now=Date.now(),data=locked(await req.text(),I_MAX);
+  await notTooMany(req,env);
   await D.prepare("DELETE FROM invites WHERE until<?").bind(now-30*DAY).run();
   await D.prepare("UPDATE invites SET data='' WHERE data<>'' AND (until<? OR claimed<?)").bind(now,now-DAY).run();
   if((await D.prepare("SELECT COUNT(*) AS n FROM invites WHERE made>?").bind(now-DAY).first()).n>=I_NEW_A_DAY)fail("busy",429);
@@ -376,7 +395,7 @@ async function route(req,env,ctx){
   if(rm&&m==="PUT"&&rm[3])return putSub(req,env,rm[1],rm[2]);
   if(rm&&m==="DELETE"&&rm[3])return dropSub(req,env,rm[1],rm[2]);
   if(rm&&m==="PUT"&&rm[2])return putSlot(req,env,ctx,rm[1],rm[2],url);
-  if(rm&&m==="DELETE"&&!rm[2])return dropRoom(req,env,rm[1]);
+  if(rm&&m==="DELETE"&&!rm[2])return dropRoom(req,env,ctx,rm[1],url);
   var iv=/^\/i\/([A-Za-z0-9_-]{22})$/.exec(p);
   if(iv&&m==="PUT")return putInvite(req,env,iv[1]);
   if(iv&&m==="POST")return takeInvite(req,env,iv[1]);

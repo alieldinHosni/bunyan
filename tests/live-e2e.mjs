@@ -73,11 +73,18 @@ await C.p.context().setOffline(false);eq(await until(()=>T.ev("!!S.helpers[0].wa
 const all=rows(),keyT=await T.ev("S.helpers[0].key");
 eq([/Omar|Sara|Well done|kcal|Press|Squat/.test(all),all.includes(keyT),/"data":"[A-Za-z0-9_-]+"/.test(all)],[false,false,true],"no name, no word, no figure, and not the key");
 
-/* ---- paused, stopped ------------------------------------------------------------------------- */
-await T.ev("(V.team={p:'mine'},r.render())");await T.tap("[data-tmpause]");const at=DB.prepare("SELECT at FROM slots WHERE slot='t'").get().at;await T.ev("(S.goals.steps=9999,st.saveDB())");await wait(7000);
-eq(DB.prepare("SELECT at FROM slots WHERE slot='t'").get().at,at,"paused: nothing goes");
-await T.tap("[data-tmstop]");await T.tap("#sheet [data-confirmok]");eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"stopped: the server is empty of them");
-eq(await until(()=>C.ev("!!S.people[0].gone&&!S.people[0].lv")),true,"and the coach is told so on the page");eq(await C.p.$$eval("#app [data-tmed],#app [data-tmfix],#app [data-tmsay]",a=>a.length),0,"with nothing more to send them");await C.shot("c7_stopped");
+/* ---- three sent at once (security review, 29 Dec) ------------------------------------------------ */
+await C.ev("(async()=>{const x=S.people[0],P=(await import('/js/engine/team.js')).packChanges;x.q=[];for(let i=0;i<9;i++)x.q.push({k:'ch',v:1,at:i+1,from:'',note:'old',ch:[]});L.post(x,P([],'first','Sara'));L.post(x,Object.assign(P([],'second','Sara'),{at:Date.now()+5}));L.post(x,Object.assign(P([],'third','Sara'),{at:Date.now()+9}));})()");
+eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.note==='third'")),true,"the last of three sent at once is not lost");await T.ev("(V.team={p:'mine'},r.render())");await T.tap("[data-tmno]");
+/* An old note is not "now". */
+await T.ev("(S.active={id:'a',date:'2026-01-01',dayName:'A',started:Date.now(),entries:[{name:'Pushups',sets:[],planned:{sets:3}}]},V.logIdx=0,L.sendMine(S.helpers[0],true))");await until(()=>C.ev("!!L.nowOf(S.people[0])"));await T.ev("(S.active=null)");
+await C.ev("(S.people[0].tt=0)");DB.exec("UPDATE slots SET at="+(Date.now()-3*36e5)+" WHERE slot='t'");await wait(4600);const nw=await C.ev("[S.people[0].tt>0,!!L.nowOf(S.people[0])]");eq(nw[1],false,"three hours old is not training now");
+
+/* ---- stopped, without a connection ---------------------------------------------------------------- */
+await T.ev("(V.team={p:'mine'},r.render())");eq([await T.p.$$eval("#app .fs.tm [role=switch]",a=>a.length),await T.p.$eval("#app .tm-sees",e=>e.textContent.includes("Sara"))],[1,true],"one line says what the coach sees; the one switch is for notifications");await T.shot("t4_page");
+await T.p.context().setOffline(true);await T.tap("[data-tmstop]");await T.tap("#sheet [data-confirmok]");await wait(700);eq([DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n>0,await T.ev("!!localStorage.getItem('bunyan:stops')")],[true,true],"without a connection it is remembered");await T.p.context().setOffline(false);
+eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"stopped: the server is empty of them");eq(await until(()=>T.ev("!localStorage.getItem('bunyan:stops')")),true,"and that is done");
+eq(await until(()=>C.ev("!!S.people[0].gone&&!S.people[0].lv")),true,"and the coach is told so on the page");eq(told[told.length-1].split("/").pop(),"sara","and by a notification");eq(await C.ev("(V.team=null,V.tab='coach',r.render(),document.querySelectorAll('#app .tm-nw').length)"),1,"and in the bell");await C.shot("c9_bell");await C.tap("#app .tm-nw");eq(await C.ev("S.people[0].gone"),2,"which lets it go once it is read");await C.ev("(V.team={p:'person',id:S.people[0].id},r.render())");eq(await C.p.$$eval("#app [data-tmed],#app [data-tmfix],#app [data-tmsay]",a=>a.length),0,"with nothing more to send them");await C.shot("c7_stopped");
 
 /* ---- invited by a coach, with a plan ----------------------------------------------------------- */
 await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Lina");await C.tap("[data-tmwhogo]");await C.p.waitForSelector("[data-stgo]");await C.tap("[data-stinv]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.shot("c8_invite");await C.tap('[data-tminvsend="share"]');
@@ -87,7 +94,10 @@ const L=await phone("lina",{hash:l2,ua:IOS});eq(await L.p.$$eval("[data-tmlinkco
 await L.tap("[data-tmlinkgo]");await L.p.waitForSelector('[data-tmjoin="1"]');await L.shot("l2_join");await L.tap('[data-tmjoin="1"]');eq(await L.ev("[!!V.assess,S.helpers.length,!!S.helpers[0].lv]"),[true,1,true],"accepted: the questions first");
 /* A link pasted, as a message is. */
 const P=await phone("paste");await P.tap("[data-welinv]");await P.p.fill("#tm_txt",inv);await P.tap("[data-tmread]");eq(await until(()=>P.ev("V.team&&V.team.err==='used'")),true,"pasted, a link is read as a link; this one is used");
-/* Everything deleted: everything. */
-await C.ev("ac.ACT.wipe('DELETE')");eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"Delete everything empties the server too");
+/* Someone removed before they opened their invitation: it opens nothing. */
+await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Nour");await C.tap("[data-tmwhogo]");await C.p.waitForSelector("[data-stgo]");await C.tap("[data-stinv]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.tap('[data-tminvsend="share"]');
+const l3=(/#j=\S+/.exec(await C.sent())||[""])[0];await C.ev("ac.ACT.tmdrop('',S.people.filter(x=>x.name==='Nour')[0].id)");await wait(900);const G=await phone("nour",{hash:l3});eq(await until(()=>G.ev("!!(V.team&&V.team.err)")),true,"an invitation called back opens nothing");
+/* Everything deleted, without a connection: everything, as soon as there is one. */
+await C.p.context().setOffline(true);await C.ev("ac.ACT.wipe('DELETE')");await wait(500);await C.p.context().setOffline(false);eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"Delete everything empties the server too, even one begun without a connection");
 eq(errs,[],"no errors on any phone");
 console.log(pass+" passed, "+fail+" failed");await browser.close();H.srv.close();H.srv.closeAllConnections();process.exit(fail?1:0);

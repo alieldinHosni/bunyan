@@ -43,8 +43,9 @@ function val(id){var el=document.getElementById(id);return el?el.value:"";}
    an action name, and the registry below owns the behaviour. */
 /* Whoever follows this profile, or is followed by it, live: what is kept for them on the server goes with it (js/engine/room.js). */
 function stopPairs(){
-  var l=CLOUD.url?(S.helpers||[]).concat(S.people||[]).filter(function(x){return x.lv;}).map(function(x){return x.key;}).concat(S.stops||[]):[];
-  if(l.length)import("../engine/room.js").then(function(m){l.forEach(function(k){m.stop(k).catch(function(){});});}).catch(function(){});}
+  if(!CLOUD.url)return;var l=(S.helpers||[]).concat(S.people||[]).filter(function(x){return x.lv||x.lk;}).map(function(x){return {key:x.key,lv:x.lv,lk:x.lk,met:x.met,see:!!x.see,up:!!x.up};}),k=CUR;
+  try{localStorage.removeItem("bunyan:tell:"+k);localStorage.removeItem("bunyan:claim");}catch(e){}
+  if(l.length)import("../engine/room.js").then(function(m){m.toStop(l);}).catch(function(){});}
 var ACT={};
 function askText(o){openSheet("ask",o);}
 function askConfirm(o){openSheet("confirm",o);}

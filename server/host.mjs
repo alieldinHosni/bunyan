@@ -23,7 +23,10 @@ export function start(o={}){
       if(base&&(p===base||p.startsWith(base+"/")))p=p.slice(base.length)||"/";
       if(p.startsWith("/api/")){
         const parts=[];let n=0;for await(const c of req){n+=c.length;if(n>9e6){out(413,{},"");req.destroy();return;}parts.push(c);}
-        const r=await worker.fetch(new Request(site.origin+p+u.search,{method:req.method,headers:req.headers,body:/^(GET|HEAD|OPTIONS)$/.test(req.method)||!n?undefined:Buffer.concat(parts)}),env);
+        /* Who asks: as the proxy in front says, when one is on this machine; never as the asker says. */
+        const h={...req.headers},near=/^(::ffff:)?127\.|^::1$/.test(req.socket.remoteAddress||"");delete h["cf-connecting-ip"];
+        h["x-bunyan-from"]=near&&String(h["x-forwarded-for"]||"").split(",").pop().trim()||req.socket.remoteAddress||"";
+        const r=await worker.fetch(new Request(site.origin+p+u.search,{method:req.method,headers:h,body:/^(GET|HEAD|OPTIONS)$/.test(req.method)||!n?undefined:Buffer.concat(parts)}),env);
         out(r.status,Object.fromEntries(r.headers),Buffer.from(await r.arrayBuffer()));return;}
       if(!/^(GET|HEAD)$/.test(req.method)){out(405,{},"");return;}
       if(p==="/")p="/index.html";

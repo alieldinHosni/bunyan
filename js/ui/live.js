@@ -9,7 +9,7 @@
    Kept on the pair: lv (it is live), at the coach's: tt (the last note read), q (what was sent and is not answered),
    qs (not gone yet, and what the other phone is told); at the other's: ct, told, fl (what the coach was told of), met. */
 import {cleanChanges, cleanNow, cleanUpdate, joined, packUpdate, weekOf} from "../engine/team.js";
-import {canLive, leave, look, pushKey, stop, tellMe} from "../engine/room.js";
+import {canLive, flushStops, leave, look, pushKey, tellMe, toStop} from "../engine/room.js";
 import {CUR, S, dataRev, saveDB} from "../state.js";
 import {rd, wr} from "../util.js";
 import {rowsFor} from "./views/session.js";
@@ -50,12 +50,13 @@ function sendMine(h,now){
     function(e){if(CUR!==who)return;if(e&&e.code==="gone")over(h);else m.failed=t;}).then(function(){delete SENDING[h.id];});}
 /* What the coach sent and is not answered yet, all of it, so one that was missed is not lost. */
 function sendTheirs(x){
-  if(!x.qs||SENDING[x.id])return Promise.resolve(!x.qs);var say=x.qs,who=CUR,n=(x.q||[]).length;SENDING[x.id]=1;
-  return leave(x.key,"c",{k:"q",v:1,l:x.q||[]},say==="-"?"":say).then(function(){if(CUR===who&&(x.q||[]).length===n){delete x.qs;saveDB();}return true;},
-    function(e){if(CUR===who&&e&&e.code==="gone")over(x);return false;}).then(function(ok){delete SENDING[x.id];return ok;});}
+  var m=mem(x),q=x.q,say=x.qs,who=CUR;if(!say||SENDING[x.id]||m.failed&&Date.now()-m.failed<FAR/2)return Promise.resolve(!say);SENDING[x.id]=1;
+  /* Gone only if nothing was added or answered while it was on its way: the list is always a new one then. */
+  return leave(x.key,"c",{k:"q",v:1,l:q||[]},say==="-"?"":say).then(function(){m.failed=0;if(CUR===who&&x.q===q&&x.qs===say){delete x.qs;saveDB();}return true;},
+    function(e){if(CUR===who){if(e&&e.code==="gone")over(x);else m.failed=Date.now();}return false;}).then(function(ok){delete SENDING[x.id];return ok;});}
 /* msg: as packChanges makes it. → whether it has gone; if not, it goes by itself later. */
 function post(x,msg){
-  x.q=(x.q||[]).concat(msg).slice(-10);x.qs=msg.ch.length?"sug":"msg";saveDB();return sendTheirs(x);}
+  x.q=(x.q||[]).concat(msg).slice(-10);x.qs=msg.ch.length?"sug":"msg";mem(x).failed=0;saveDB();return sendTheirs(x);}
 /* The place is made, with nothing in it: before an invitation goes, so this phone can be told when it is accepted. */
 function openRoom(x){if(!x.q)x.q=[];if(!x.qs)x.qs="-";return sendTheirs(x);}
 function over(x){delete x.lv;delete x.qs;x.gone=1;saveDB();paint();}
@@ -65,7 +66,9 @@ function paint(){
   var a=document.activeElement,team=V.tab==="profile"&&V.team||V.tab==="coach"||V.tab==="train";
   if(team&&!V.sheet&&!V.assess&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))render();}
 function gotTheirs(x,r){
-  var o=r.o,u=o&&o.k==="st"&&cleanUpdate(o.u),m=mem(x),ch=false;x.tt=r.at;m.at=Date.now();m.now=cleanNow(o&&o.now);
+  var o=r.o,u=o&&o.k==="st"&&cleanUpdate(o.u),m=mem(x),ch=false;x.tt=r.at;
+  /* When it was left there, not when it was read: a workout of yesterday is not now. */
+  m.at=Math.min(Date.now(),r.at);m.now=cleanNow(o&&o.now);
   if(u&&(!x.up||u.at>x.up.at)){x.up=u;x.at=Date.now();if(u.name&&u.name!=="Me")x.name=x.name||u.name;ch=true;}
   if(u&&u.ans&&(x.q||[]).length){var q=x.q.filter(function(y){return u.ans.at.indexOf(y.at)<0&&Date.now()-y.at<14*864e5;});if(q.length!==x.q.length)x.q=q;}
   return ch;}
@@ -118,19 +121,18 @@ function setTell(on){
 /* ---- when -------------------------------------------------------------------------------------------- */
 function tick(now){
   if(!canLive()||!S.onboarded&&!people().length)return;
-  if(S.stops&&(now||Date.now()-LAST>=FAR))endAll();
-  helpers().forEach(function(h){if(h.lv&&!h.off)sendMine(h,now);});
+  if(now||Date.now()-LAST>=FAR)flushStops();
+  helpers().forEach(function(h){if(h.lv)sendMine(h,now);});
   people().forEach(function(x){if(x.lv&&x.qs)sendTheirs(x);});
   var near=V.tab==="profile"&&V.team;if(!document.hidden&&Date.now()-LAST>=(near?NEAR:FAR))lookNow().then(enrol);}
 function initLive(){
   if(ON||!canLive())return;ON=true;
   setInterval(function(){if(!document.hidden)tick();},1000);
   document.addEventListener("visibilitychange",function(){if(document.hidden)tick(true);else{LAST=0;tick();}});
-  window.addEventListener("online",function(){LAST=0;Object.keys(PAIRS).forEach(function(k){PAIRS[k].failed=0;});tick();});
+  window.addEventListener("online",function(){LAST=0;flushStops();Object.keys(PAIRS).forEach(function(k){PAIRS[k].failed=0;});tick();});
   tick();}
 
-/* Stopped here: its place is emptied, tried again until it is. */
-function endPair(x){if(!x||!x.lv)return;S.stops=(S.stops||[]).concat(x.key).slice(-20);endAll();}
-function endAll(){var who=CUR;(S.stops||[]).forEach(function(k){if(SENDING["s"+k])return;SENDING["s"+k]=1;stop(k).then(function(){if(CUR===who){S.stops=(S.stops||[]).filter(function(y){return y!==k;});if(!S.stops.length)delete S.stops;saveDB();}},function(){}).then(function(){delete SENDING["s"+k];});});}
+/* Stopped here: its place is emptied, and an invitation not opened yet called back (js/engine/room.js STOPS). */
+function endPair(x){if(x&&(x.lv||x.lk))toStop([x]);}
 
 export {endPair, canTell, initLive, lookNow, nowOf, openRoom, post, seenAt, sendMine, setTell, telling, trainingNow};

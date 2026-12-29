@@ -11,6 +11,7 @@
    is gone from the server, so a link passed on afterwards opens nothing.
    No state here, and no page: js/ui/live.js says when. */
 import {CLOUD} from "../data/cloud.js";
+import {rd, wr} from "../util.js";
 import {b64, squeeze, unb64} from "./backup.js";
 
 var enc=new TextEncoder(),dec=new TextDecoder(),KEYS={};
@@ -58,7 +59,8 @@ function look(l){
         var y=q.filter(function(z){return z.k.id===r.id;})[0];if(!y)return null;
         if(r.gone)return {key:y.x.key,gone:true};
         return openUp(r.data,y.k,y.k.id+"/"+y.x.slot).then(function(o){return {key:y.x.key,at:r.at,o:o};},function(){return {key:y.x.key,at:r.at,bad:true};});}));}).then(function(a){return a.filter(Boolean);});});}
-function stop(key){return keysOf(key,"room").then(function(k){return call("DELETE","/r/"+k.id,k.word);});}
+/* by: which of the two stopped, so the other is told. */
+function stop(key,by){return keysOf(key,"room").then(function(k){return call("DELETE","/r/"+k.id+(by?"?by="+by:""),k.word);});}
 /* sub: the phone's own {endpoint, p256dh, auth, lang}; off: no more. */
 function tellMe(key,slot,sub,off){return keysOf(key,"room").then(function(k){return call(off?"DELETE":"PUT","/r/"+k.id+"/"+slot+"/sub",k.word,sub,true);});}
 function pushKey(){return call("GET","/push/key").then(function(r){return r.key;});}
@@ -74,4 +76,18 @@ function invite(o){
 function openInvite(tk,claim){return keysOf(tk,"invite").then(function(k){return call("POST","/i/"+k.id,k.word,{claim:claim},true).then(function(r){return openUp(r.data,k,k.id);});});}
 function doneInvite(tk){return keysOf(tk,"invite").then(function(k){return call("DELETE","/i/"+k.id,k.word);});}
 
-export {canLive, doneInvite, invite, leave, look, openInvite, pushKey, rnd, stop, tellMe, tokenIn};
+/* ---- stopped ------------------------------------------------------------------------------------
+   What has to be emptied on the server, kept for the whole phone and not in a profile, so that a profile deleted, or
+   everything, without a connection is still emptied there when there is one. */
+var STOPS="bunyan:stops",GOING={};
+function toStop(l){
+  var s=rd(STOPS,null)||[];l.forEach(function(x){if(x.lv)s.push({k:x.key,by:x.see?"t":"c",at:Date.now()});var tk=x.lk&&tokenIn(x.lk.l);if(tk&&!x.met&&!x.up)s.push({i:tk,at:Date.now()});});
+  if(s.length)wr(STOPS,s.slice(-300));return flushStops();}
+function flushStops(){
+  var s=rd(STOPS,null);if(!canLive()||!s||!s.length)return Promise.resolve();
+  return Promise.all(s.map(function(x){
+    var n=x.k||x.i;if(GOING[n])return;GOING[n]=1;
+    return (x.k?stop(x.k,x.by):doneInvite(x.i)).then(function(){return true;},function(){return Date.now()-x.at>200*864e5;}).then(function(ok){
+      delete GOING[n];if(!ok)return;var l=(rd(STOPS,null)||[]).filter(function(y){return (y.k||y.i)!==n;});if(l.length)wr(STOPS,l);else try{localStorage.removeItem(STOPS);}catch(e){}});}));}
+
+export {flushStops, toStop, canLive, doneInvite, invite, leave, look, openInvite, pushKey, rnd, stop, tellMe, tokenIn};

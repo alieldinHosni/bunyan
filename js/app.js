@@ -227,7 +227,7 @@ onProfileSwitch(function(){
   V.exm="All";V.exe="All";V.exkind="All";V.exrole="primary";V.exq="";V.exd=null;V.exw="all";V.exeOpen=false;V.libFav=null;
   V.fpick=null;V.restEnd=0;V.restPaused=false;V.restDone=false;V.justLogged=null;V.askDel=null;
   restoreWorkoutState();W.resumeHold();
-  retargetNow();});
+  retargetNow();liveStart();});
 initState();
 /* Targets the old formula made are rebuilt on the current one, once per profile. */
 retargetNow();
@@ -383,9 +383,13 @@ loadStored(function(){ smartBoot(); applyExReconcile(); fixLogsNow();
     var jh=/[#&]j=([A-Za-z0-9_-]{22})/.exec(location.hash||""),th=/[#&]t=(mine|people)/.exec(location.hash||"");
     if(jh||th){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
       loadExDB(function(){teamLib(function(m){if(jh)m.fromLink(jh[1],true);else toTeam(th[1]);});});}
-    else if((S.helpers||[]).concat(S.people||[]).some(function(x){return x.lv;})||S.stops)import("./ui/live.js").then(function(m){m.initLive();}).catch(function(){});}
+    liveStart();}
   if(S.active)loadExDB(function(){if(S.active&&bootDraft&&JSON.stringify(V.draft)===bootDraft){bootDraft="";syncDraft();render();}});
   render(); });
+/* Someone to follow or be followed by, in this profile; or something still to be emptied on the server. */
+function liveStart(){
+  var st=null;try{st=localStorage.getItem("bunyan:stops");}catch(e){}
+  if(CLOUD.url&&(st||(S.helpers||[]).concat(S.people||[]).some(function(x){return x.lv;})))import("./ui/live.js").then(function(m){m.initLive();}).catch(function(){});}
 function toTeam(p){if(V.sheet)closeSheet();V.assess=false;V.coach=false;V.pset=false;V.tab="profile";V.team={p:p};teamLib(function(){render();window.scrollTo(0,0);});}
 if(CLOUD.url&&"serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&/^(mine|people)$/.test(e.data.team))toTeam(e.data.team);});
 /* The intro belongs to a cold start, not to every document load. A reload for any

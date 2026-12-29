@@ -239,7 +239,7 @@ function nowOf(f){var g=S.goals||{};return f==="goal"?(S.profile||{}).goal:f==="
    comes with another. → {ok, why, args, moved}: why, where it is refused, is said in their words
    (ui/team.js); moved: they have changed it themselves since. The limits are their own Bunyan's: who may
    not eat less and the least (goals.js, body.js), protein by age, lifting and kidneys (proteinRule). */
-function judge(c,goal){
+function judge(c,goal,all){
   var me=Object.assign({},who(),goal?{goal:goal}:{}),kg=lastWeight()||num((S.profile||{}).weight),age=num(me.age),sick=kidneys(me),o={ok:true},no=function(w,a){o.ok=false;o.why=w;o.args=a||{};};
   var least=function(){return leastKcalOf(me,S.body,S.energy);},prot=function(v){
     var b=proteinFor(me,kg),hi=sick?b*1.05:age<18||age>=65?b*1.3:Math.max(b*1.3,Math.min(kg*2.6,260)),lo=b*.6;
@@ -247,6 +247,14 @@ function judge(c,goal){
   if(c.f==="kcal"){var lk=least();if(!lk)no("noweight");else if(c.now<Math.floor(lk/10)*10)no(whyNoCut(me)?"hold":"least",{k:Math.round(lk/10)*10});}
   else if(c.f==="p"){if(!kg)no("noweight");else prot(c.now);}
   else if(c.f==="water"){var wl=isPreg(me)||energyExtra(me)>0?2000:1500,wh=sick?Math.max(num((S.goals||{}).water),1500):5000;if(c.now<wl)no("waterlow",{k:wl});else if(c.now>wh)no(sick?"kidneywater":"waterhigh",{k:wh});}
+  /* Carbs and fat against the day they are part of: with the calories and protein that would be theirs, they may not come
+     to more than the day, and fat is not under half the share the goal gives it (goals.js fat). */
+  else if(c.f==="c"||c.f==="f"){
+    var G=S.goals||{},v=function(f){var x=(all||[]).filter(function(y){return y.f===f;})[0];return x?x.now:num(G[f]);},K=v("kcal"),room=K*1.1-v("p")*4,gf=goalOf(goal||me.goal).fat||.28;
+    if(!K)no("noweight");
+    else if(c.f==="c"&&c.now*4>room-K*gf/2)no("carbs",{k:Math.max(0,Math.round((room-K*gf/2)/20)*5)});
+    else if(c.f==="f"&&c.now*9>room*.7)no("fat",{k:Math.round(room*.7/45)*5});
+    else if(c.f==="f"&&c.now*9<K*gf/2)no("fatlow",{k:Math.ceil(K*gf/2/45)*5});}
   else if(c.f==="steps"){var was=num((S.goals||{}).steps),sh=isPreg(me)||age>=60||age<18?Math.max(was,stepsOf(me)||6000)*1.3:20000;if(c.now>sh)no("steps",{k:Math.round(sh/500)*500});}
   else if(c.f==="goal"&&goalOf(c.now).kcal<0&&whyNoCut(me))no("hold",{});
   else if(c.f==="meals"){
@@ -268,7 +276,7 @@ function judge(c,goal){
 /* The changes that would be taken with these ticks, each judged with the goal that would then be theirs;
    and what a new goal brings to the day's food where no number came with it. */
 function weigh(ch,off){
-  var g=ch.filter(function(c,i){return c.f==="goal"&&!off[i]&&judge(c).ok;})[0],goal=g?g.now:"",r=ch.map(function(c,i){var j=judge(c,goal);return {c:c,j:j,on:j.ok&&!j.same&&!off[i]};}),
+  var g=ch.filter(function(c,i){return c.f==="goal"&&!off[i]&&judge(c).ok;})[0],goal=g?g.now:"",r=ch.map(function(c,i){var j=judge(c,goal,ch.filter(function(y,n){return !off[n];}));return {c:c,j:j,on:j.ok&&!j.same&&!off[i]};}),
     has=function(f){return r.some(function(x){return x.on&&x.c.f===f;});};
   var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
   return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}

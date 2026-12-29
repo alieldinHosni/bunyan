@@ -126,3 +126,9 @@ CREATE TABLE IF NOT EXISTS settings (
   k          TEXT PRIMARY KEY,
   v          TEXT NOT NULL
 );
+-- How many new places were asked for from one address today: a hash that means nothing the day after.
+CREATE TABLE IF NOT EXISTS asks (
+  k          TEXT PRIMARY KEY,
+  day        INTEGER NOT NULL,
+  n          INTEGER NOT NULL
+);

@@ -213,6 +213,11 @@ eq((await call("GET","/nowhere",null,tokB)).status,404,"an unknown route");
   const J="j".repeat(22);await raw("PUT","/i/"+J,D(),W);env.DB.raw.prepare("UPDATE invites SET until=1 WHERE id=?").run(J);
   eq((await raw("POST","/i/"+J,JSON.stringify({claim:c1}),W,"application/json"))[1].error,"expired","not for ever");}
 
+/* One address asking for places without end. */
+{let st=0,n=0;for(let i=0;i<170&&st!==429;i++){const r=await worker.fetch(new Request("https://api.example/i/"+("x"+i).padEnd(22,"z"),{method:"PUT",headers:{Origin:ORIGIN,Authorization:"Bearer "+"A".repeat(43),"CF-Connecting-IP":"192.0.2.7"},body:"Q".repeat(60)}),env);st=r.status;n=i;}
+  const o=await worker.fetch(new Request("https://api.example/i/"+"o".repeat(22),{method:"PUT",headers:{Origin:ORIGIN,Authorization:"Bearer "+"A".repeat(43),"CF-Connecting-IP":"192.0.2.8"},body:"Q".repeat(60)}),env);
+  eq([st,n,o.status,JSON.stringify(env.DB.raw.prepare("SELECT * FROM asks").all()).includes("192.0.2")],[429,150,200,false],"stopped after a while; another address is not; and neither is kept");}
+
 /* ---- on a server of one's own (server/host.mjs) ------------------------------------------- */
 {const {start}=await import("../server/host.mjs"),h=await start({url:"http://localhost:8797",port:8797,data:""}),U="http://localhost:8797",st=p=>fetch(U+p).then(r=>r.status);
   eq([await st("/"),await st("/js/app.js"),await st("/sw.js"),await st("/foods.json")],[200,200,200,200],"the app is served");

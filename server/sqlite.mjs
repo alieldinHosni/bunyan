@@ -11,6 +11,6 @@ export function open(file){
     bind:(...a)=>stmt(sql,a),
     first:async()=>{const r=db.prepare(sql).get(...args);return r?{...r}:null;},
     all:async()=>({results:db.prepare(sql).all(...args).map(r=>({...r}))}),
-    run:async()=>{db.prepare(sql).run(...args);return {success:true};},
+    run:async()=>{const r=db.prepare(sql).run(...args);return {success:true,meta:{changes:Number(r.changes)}};},
     now:()=>db.prepare(sql).run(...args)});
   return {prepare:sql=>stmt(sql),batch:async l=>{db.exec("BEGIN");try{for(const s of l)s.now();db.exec("COMMIT");}catch(e){db.exec("ROLLBACK");throw e;}},raw:db};}
