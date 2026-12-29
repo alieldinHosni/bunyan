@@ -68,14 +68,14 @@ function keepRemind(wd,f){
 /* A reminder's time, from its field (fields.js onChange). */
 function remindAt(wd,at){if(/^\d\d:\d\d$/.test(at))keepRemind(wd,function(x){x.at=at;});}
 /* Words to the phone's share sheet, or the clipboard where there is none. */
-function shareText(line){
-  if(navigator.share){navigator.share({title:"BUNYAN",text:line}).catch(function(){});return;}
+function shareText(line,done){
+  if(navigator.share){navigator.share({title:"BUNYAN",text:line}).then(function(){if(done)done();},function(){});return;}
   /* writeText rejects asynchronously — a plain try/catch around it catches nothing,
      so a blocked clipboard answered the tap with silence. */
   var wrote=null;
   try{wrote=navigator.clipboard&&navigator.clipboard.writeText(line);}catch(e){}
   if(wrote&&wrote.then)
-    wrote.then(function(){toast(t("Copied. Paste it wherever you like."));},
+    wrote.then(function(){toast(t("Copied. Paste it wherever you like."));if(done)done();},
                function(){toast(t("Sharing is not available here."));});
   else toast(t("Sharing is not available here."));}
 /* The program a builder control acts on: the one open in the builder, or the active

@@ -11406,12 +11406,12 @@ await test("My coach and People I help: one message shows the week, the coach ad
     if(o)Object.assign(st.S.profile,o);st.curProfile().name=who;V.assess=false;V.sheet=null;V.team=null;V.pset=false;V.tab="profile";(await im("/js/ui/render.js")).render();},[who,o||null]);
   const goals=()=>ev(page,"[S.goals.kcal,S.goals.steps]"),sent=()=>page.evaluate(()=>window.__sent),read=async m=>{await page.waitForSelector("#app [data-tmpaste]");await page.tap("#app [data-tmpaste]");await pause(page,300);await page.fill("#tm_txt",m);await page.tap("#app [data-tmread]");await pause(page,900);};
   await be("Sara");await page.tap('#app [data-team="mine"]');await page.waitForSelector("#tm_to");
-  await page.fill("#tm_to","Ali");await page.tap('#app [data-tmf="weight"]');await pause(page,200);eq(await page.inputValue("#tm_to"),"Ali","the name stays as a switch is tapped");
+  await page.fill("#tm_to","Ali");eq([await page.$$eval("#app .fs.tm [role=switch]",a=>a.length),/sees your workouts, food and weight/.test(await page.$eval("#app .tm-sees",e=>e.textContent))],[0,true],"nothing to choose (owner, 29 Dec: a coach sees it all), and it is said");
   await page.tap("#app [data-tmnew]");await pause(page,500);await page.tap("#app [data-tmsend]");await pause(page,400);
   const m1=await sent();eq([/BNT0\./.test(m1),m1.length<9000],[true,true],"one message, small enough to send: "+m1.length);const g0=await goals();
   await be("Ali");await page.tap('#app [data-team="people"]');await read(m1);
   eq(await page.$eval("#app .dhead-t",e=>e.textContent),"Sara","the coach sees who it is");
-  eq([(await page.$$("#app .tm-wk button")).length,(await page.$$("#app .tm-w")).length],[7,0],"her seven days; the weight was switched off");
+  eq([(await page.$$("#app .tm-wk button")).length,(await page.$$("#app .tm-w")).length],[7,0],"her seven days; one weigh-in is no line yet");
   /* 5.26: each line of the plan is changed where it stands, and one message takes them all. */
   await page.tap('#app [data-tmed$="|kcal"]');await pause(page,400);await page.tap('#sheet [data-tmstep="kcal|1"]');await page.tap("#sheet [data-tmkeep]");await pause(page,400);
   await page.tap('#app [data-tmed$="|steps"]');await pause(page,400);await page.tap('#sheet [data-tmstep="steps|-1"]');await page.fill("#tm_note","Eat a little more");await page.tap("#sheet [data-tmkeep]");await pause(page,400);
@@ -11483,6 +11483,14 @@ await test("A coach adds someone, builds their whole plan with the app's own pag
 });
 
 /* 5.27, found in review before it went out. */
+await test("Following live, notifications and the automatic backup are not offered anywhere while there is no server (5.29)",async page=>{
+  const out=[];page.on("request",r=>{if(/\/(r|i|b)\/|\/push\/|\/api\//.test(new URL(r.url()).pathname))out.push(r.url());});
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V,T=await import("/js/engine/team.js");const k=T.newPair(),q=T.newPair();st.S.onboarded=true;
+    st.S.helpers=[{id:k.id,key:k.key,to:"Sara",see:["train"],may:true,at:1,sentAt:0,lv:1}];st.saveDB();V.assess=false;V.tab="profile";V.pset=false;await new Promise(async r=>(await import("/js/ui/views/profile.js")).teamLib(r));
+    delete st.S.helpers[0].lv;V.team={p:"mine"};(await import("/js/ui/render.js")).render();});await pause(page,2500);
+  eq([await page.$$eval("[data-tmsend]",a=>a.length),await page.$$eval("[data-tmtell],[data-tmgolive],[data-tmlink]",a=>a.length)],[1,0],"by message, as it was");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_data");});await pause(page,400);eq([await page.$$eval("[data-bkauto]",a=>a.length),out],[0,[]],"and nothing is asked of any server");
+});
 await test("A coach's workspace: a send let go of stays unsent; an update of theirs never takes the place of it; a copied program leaves its notes behind; a wrong tap on the invitation has a way back; Delete everything takes the workspaces too",async page=>{
   const click=async q=>{await page.waitForSelector(q,{state:"attached",timeout:6000}).catch(async e=>{throw new Error("no "+q+" on "+await page.evaluate(()=>document.querySelector("#app").innerText.slice(0,300)+" || "+document.querySelector("#sheet").innerText.slice(0,200)));});await page.evaluate(q=>document.querySelector(q).click(),q);await pause(page,350);};
   await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js"),T=await im("/js/engine/team.js");await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();

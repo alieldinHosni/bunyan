@@ -135,4 +135,6 @@ eq(await ev(A.page,"C.boardOf(C.myGroups()[0].id).rows.map(r=>r.name)"),["Ali"],
 eq([A.errs,B.errs],[[],[]],"no script errors");
 await browser.close();srv.close();
 console.log(pass+" passed, "+fail+" failed");
-process.exit(fail?1:0);
+/* The automatic backup, on the same server (tests/backup-e2e.mjs): run with this one, so CI runs it too. */
+const more=(await import("node:child_process")).spawnSync(process.execPath,[new URL("./backup-e2e.mjs",import.meta.url).pathname],{stdio:"inherit",env:process.env});
+process.exit(fail||more.status?1:0);

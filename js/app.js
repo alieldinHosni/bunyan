@@ -8,6 +8,10 @@ import {register as coachTaps} from "./ui/handlers/coach.js";
 import {register as progressTaps} from "./ui/handlers/progress.js";
 import {register as profileTaps} from "./ui/handlers/profile.js";
 import {register as cloudTaps} from "./ui/handlers/cloud.js";
+import {register as backupTaps} from "./ui/autobackup.js";
+import {initAutoBackup} from "./engine/backup.js";
+import {CLOUD} from "./data/cloud.js";
+import {teamLib} from "./ui/views/profile.js";
 import {pushCommit} from "./engine/cloud.js";
 import * as W from "./ui/workout.js";
 import {followPhone, initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, startupNote, storageKey} from "./state.js";
@@ -207,7 +211,7 @@ function liftSplash(){var de=document.documentElement;if(!de.classList.contains(
    in (js/ui/handlers/registry.js). No two domains answer the same element, so the
    order only matters inside a module, but it is written here rather than left to
    the import graph. */
-shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();cloudTaps();
+shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();cloudTaps();backupTaps();
 /* The installed app gets the full-screen page height (see "The Home Screen app" in
    index.html). The display-mode query covers current iOS; this covers older ones. */
 try{if(navigator.standalone)document.documentElement.classList.add("standalone");}catch(e){}
@@ -223,7 +227,7 @@ onProfileSwitch(function(){
   V.exm="All";V.exe="All";V.exkind="All";V.exrole="primary";V.exq="";V.exd=null;V.exw="all";V.exeOpen=false;V.libFav=null;
   V.fpick=null;V.restEnd=0;V.restPaused=false;V.restDone=false;V.justLogged=null;V.askDel=null;
   restoreWorkoutState();W.resumeHold();
-  retargetNow();});
+  retargetNow();liveStart();});
 initState();
 /* Targets the old formula made are rebuilt on the current one, once per profile. */
 retargetNow();
@@ -233,6 +237,7 @@ initNav({render:render,guard:navGuard,closeSheet:requestCloseSheet,closeCoach:fu
          locked:sessionLocked,onBlocked:backBlocked});
 /* The pictures under the sun of this place and minute (js/ui/sky.js). */
 initSky();
+initAutoBackup();
 /* The phone turning dark or light, for whoever has not chosen (state.js followPhone). */
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(followPhone())changeLook(function(){saveDB();render();});});}catch(e){}
 /* The back swipe drawn by the app, on the Home Screen only (js/ui/edgeback.js). */
@@ -373,8 +378,20 @@ loadStored(function(){ smartBoot(); applyExReconcile(); fixLogsNow();
   var ph=/[#&]plan=([^&]+)/.exec(location.hash||"");
   if(ph&&S.onboarded){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
     loadExDB(function(){decodePlan(decodeURIComponent(ph[1])).then(function(g){openSheet("recvplan",g?{got:g,done:{}}:{text:ph[1],err:1});});});}
+  /* Following along (js/ui/live.js), only where there is a server: a link tapped, a notification, or a pair that is live. */
+  if(CLOUD.url){
+    var jh=/[#&]j=([A-Za-z0-9_-]{22})/.exec(location.hash||""),th=/[#&]t=(mine|people)/.exec(location.hash||"");
+    if(jh||th){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+      loadExDB(function(){teamLib(function(m){if(jh)m.fromLink(jh[1],true);else toTeam(th[1]);});});}
+    liveStart();}
   if(S.active)loadExDB(function(){if(S.active&&bootDraft&&JSON.stringify(V.draft)===bootDraft){bootDraft="";syncDraft();render();}});
   render(); });
+/* Someone to follow or be followed by, in this profile; or something still to be emptied on the server. */
+function liveStart(){
+  var st=null;try{st=localStorage.getItem("bunyan:stops");}catch(e){}
+  if(CLOUD.url&&(st||(S.helpers||[]).concat(S.people||[]).some(function(x){return x.lv;})))import("./ui/live.js").then(function(m){m.initLive();}).catch(function(){});}
+function toTeam(p){if(V.sheet)closeSheet();V.assess=false;V.coach=false;V.pset=false;V.tab="profile";V.team={p:p};teamLib(function(){render();window.scrollTo(0,0);});}
+if(CLOUD.url&&"serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&/^(mine|people)$/.test(e.data.team))toTeam(e.data.team);});
 /* The intro belongs to a cold start, not to every document load. A reload for any
    reason — a service worker taking over, a crash recovery, the OS reclaiming the
    tab — used to replay it, which reads as the app restarting. */

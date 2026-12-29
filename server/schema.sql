@@ -64,3 +64,71 @@ CREATE TABLE IF NOT EXISTS members (
   PRIMARY KEY (group_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS members_user ON members(user_id);
+
+-- The automatic backup (js/engine/backup.js): locked on the phone, opened only with the person's code.
+CREATE TABLE IF NOT EXISTS backups (
+  id         TEXT PRIMARY KEY,           -- made from the code, one way
+  word       TEXT NOT NULL,              -- SHA-256 of what lets it be read or written
+  made       INTEGER NOT NULL,
+  at         INTEGER NOT NULL,           -- the newest copy's time
+  old_at     INTEGER                     -- the copy from about a week before, if there is one
+);
+CREATE INDEX IF NOT EXISTS backups_made ON backups(made);
+CREATE TABLE IF NOT EXISTS backup_parts (
+  id         TEXT NOT NULL,
+  slot       TEXT NOT NULL,              -- 'now' or 'old'
+  n          INTEGER NOT NULL,
+  data       TEXT NOT NULL,              -- locked, base64url
+  PRIMARY KEY (id, slot, n)
+);
+
+-- Following along (js/engine/room.js): one place for each pair of a person and someone who helps them. Everything in it
+-- is locked on their phones; what is seen here is when something changed, and how much.
+CREATE TABLE IF NOT EXISTS rooms (
+  id         TEXT PRIMARY KEY,           -- made from the pair's key, one way
+  word       TEXT NOT NULL,              -- SHA-256 of what lets it be read or written
+  made       INTEGER NOT NULL,
+  seen       INTEGER NOT NULL,           -- when it was last written to
+  gone       INTEGER NOT NULL DEFAULT 0  -- 1: one of them stopped. Emptied, and kept a while so the other is told
+);
+CREATE INDEX IF NOT EXISTS rooms_made ON rooms(made);
+CREATE TABLE IF NOT EXISTS slots (
+  id         TEXT NOT NULL,
+  slot       TEXT NOT NULL,              -- 't' what the one who trains shows, 'c' what the coach sends
+  at         INTEGER NOT NULL,
+  data       TEXT NOT NULL,              -- locked, base64url
+  PRIMARY KEY (id, slot)
+);
+-- Phones that asked to be told. slot: which of the two they are.
+CREATE TABLE IF NOT EXISTS subs (
+  id         TEXT NOT NULL,
+  slot       TEXT NOT NULL,
+  endpoint   TEXT NOT NULL,              -- the phone maker's own address for it
+  p256dh     TEXT NOT NULL,
+  auth       TEXT NOT NULL,
+  lang       TEXT NOT NULL,
+  last       INTEGER NOT NULL DEFAULT 0, -- when it was last told something
+  day        INTEGER NOT NULL DEFAULT 0, -- and how many times on which day
+  n          INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (id, slot, endpoint)
+);
+-- An invitation, until it is opened once.
+CREATE TABLE IF NOT EXISTS invites (
+  id         TEXT PRIMARY KEY,           -- made from the link, one way
+  word       TEXT NOT NULL,
+  made       INTEGER NOT NULL,
+  until      INTEGER NOT NULL,
+  claim      TEXT,                       -- SHA-256 of what the phone that opened it holds
+  claimed    INTEGER,
+  data       TEXT NOT NULL               -- locked, base64url; emptied once it has been taken
+);
+CREATE TABLE IF NOT EXISTS settings (
+  k          TEXT PRIMARY KEY,
+  v          TEXT NOT NULL
+);
+-- How many new places were asked for from one address today: a hash that means nothing the day after.
+CREATE TABLE IF NOT EXISTS asks (
+  k          TEXT PRIMARY KEY,
+  day        INTEGER NOT NULL,
+  n          INTEGER NOT NULL
+);

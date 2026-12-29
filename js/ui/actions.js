@@ -21,6 +21,8 @@ import {pushNav, resetNav} from "./nav.js";
 import {spreadWd} from "../engine/schedule.js";
 import {addsOn} from "../engine/missed.js";
 import {day, ex} from "../data/splits.js";
+import {autoSave, turnOff} from "../engine/backup.js";
+import {CLOUD} from "../data/cloud.js";
 import {addProgram, trainOn, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, dropProfileData, freshDB, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile, travelGear} from "../state.js";
 import {MEM, num, PERSIST, r1, today, uid, wr} from "../util.js";
 import {audioOn, endRest, ex_isTimed, keepAwake, play, tap, toast, V} from "./view.js";
@@ -39,6 +41,11 @@ function val(id){var el=document.getElementById(id);return el?el.value:"";}
 
 /* Named actions for the ask/confirm sheets. Nothing is eval'd: the sheet carries
    an action name, and the registry below owns the behaviour. */
+/* Whoever follows this profile, or is followed by it, live: what is kept for them on the server goes with it (js/engine/room.js). */
+function stopPairs(){
+  if(!CLOUD.url)return;var l=(S.helpers||[]).concat(S.people||[]).filter(function(x){return x.lv||x.lk;}).map(function(x){return {key:x.key,lv:x.lv,lk:x.lk,met:x.met,see:!!x.see,up:!!x.up};}),k=CUR;
+  try{localStorage.removeItem("bunyan:tell:"+k);localStorage.removeItem("bunyan:claim");}catch(e){}
+  if(l.length)import("../engine/room.js").then(function(m){m.toStop(l);}).catch(function(){});}
 var ACT={};
 function askText(o){openSheet("ask",o);}
 function askConfirm(o){openSheet("confirm",o);}
@@ -148,7 +155,7 @@ ACT.newprofile=function(name){
 ACT.renameprofile=function(name){
   curProfile().name=name;wr("bunyan:profiles",PROFILES);render();};
 ACT.delprofile=function(){
-  var gone=CUR;
+  var gone=CUR;turnOff().catch(function(){});stopPairs();
   /* The workspaces of the people this profile helped go with it (js/ui/studio.js). */
   PROFILES.forEach(function(p){if(p.work&&p.work.by===gone){try{localStorage.removeItem("bunyan:db:"+p.id);}catch(e){}dropProfileData(p.id);}});
   setProfiles(PROFILES.filter(function(p){return p.id!==gone&&!(p.work&&p.work.by===gone);}));
@@ -162,6 +169,8 @@ ACT.wipe=function(word){
   /* The plans of the people they help are on this phone too (js/ui/studio.js). */
   var by=CUR;PROFILES.forEach(function(p){if(p.work&&p.work.by===by){try{localStorage.removeItem("bunyan:db:"+p.id);}catch(e){}dropProfileData(p.id);}});
   setProfiles(PROFILES.filter(function(p){return !(p.work&&p.work.by===by);}));wr("bunyan:profiles",PROFILES);
+  /* Everything is everything: the locked copy online too (engine/backup.js). */
+  turnOff().catch(function(){});stopPairs();
   dropProfileData(CUR);
   setS(freshDB());migrate();saveDB();V.tab="train";render();
   toast(t("Everything was deleted."));};
@@ -482,7 +491,7 @@ function finishSession(home){
   delete a.dayNotes;delete a.warm;delete a.wuDone;
   a.entries.forEach(function(e){delete e.alt;delete e.altWhy;delete e.wuq;delete e.wuRamp;if(e.planned){delete e.planned.note;delete e.planned.w0;}});
   delete a.past;
-  recordSession(a);if(past)S.sessions.sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:0;});
+  recordSession(a);setTimeout(function(){autoSave(true);},4000);if(past)S.sessions.sort(function(x,y){return x.date<y.date?1:x.date>y.date?-1:0;});
   /* Next time, per lift that changes: the next session's suggestion, read now from the
      log with this session in it (lifts.js nextTimeIn), so the two cannot differ. It used
      to be the strict every-set rule with its own step, which the suggestion could beat. */

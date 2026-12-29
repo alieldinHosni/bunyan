@@ -24,7 +24,7 @@ function acct(){return rd(key(),null)||{};}
 function save(a){wr(key(),a);}
 function forget(){try{localStorage.removeItem(key());}catch(e){}}
 /* There is a server to talk to, and this browser can make passkeys. */
-function cloudOn(){return !!CLOUD.url&&typeof window!=="undefined"&&!!window.PublicKeyCredential&&!!(navigator.credentials&&navigator.credentials.create);}
+function cloudOn(){return !!CLOUD.url&&CLOUD.board!==false&&typeof window!=="undefined"&&!!window.PublicKeyCredential&&!!(navigator.credentials&&navigator.credentials.create);}
 function signedIn(){return !!acct().token;}
 function me(){return acct().user||null;}
 function myGroups(){return acct().groups||[];}

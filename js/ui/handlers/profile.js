@@ -79,6 +79,7 @@ function register(){
   key("avcancel",function(){clearCrop();render();return;});
   key("avinit",function(){if(!S.profile.photo)return;delete S.profile.photo;saveDB();render();toast(t("Your initial is back."));return;});
   ACT.restore=function(_,o){
+    V.assess=false;V.asd=null;
     setS(normalize(JSON.parse(JSON.stringify(o))));
     migrate();saveDB();V.tab="train";V.train="days";
     retargetNow();
@@ -282,7 +283,10 @@ function register(){
     toast(t("Your meal plan is this one now."),function(){if(before)S.mealSlots=before;else delete S.mealSlots;saveDB();render();});
     return;});
   /* A coach, and the people one helps: their pages come when asked for (js/ui/team.js). */
-  key("team",function(D){pushNav();V.pset=false;V.tab="profile";V.team={p:D.team==="people"?"people":"mine"};render();window.scrollTo(0,0);
+  key("team",function(D){pushNav();
+    /* Read now: the bell lets it go. */
+    var g=0;(D.team==="people"?S.people||[]:S.helpers||[]).forEach(function(x){if(x.gone===1){x.gone=2;g=1;}});if(g)saveDB();
+    V.pset=false;V.tab="profile";V.team={p:D.team==="people"?"people":"mine"};render();window.scrollTo(0,0);
     teamLib(function(){if(V.team)render();});return;});
   key("coach",function(){openSheet("coach");return;});
   key("addfriend",function(){

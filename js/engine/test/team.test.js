@@ -78,6 +78,10 @@ async function run(t){
   me({conds:["kidney_disease"],medi:{protein:50}});t.eq([J("p",60).why,J("p",50).ok],["kidney",true],"nor past what their doctor said");
   me({});S.prefs.avoid=["nuts"];
   var ml=function(n){return cleanChanges(packChanges([{f:"meals",was:"",now:{k:"bunyan-plan",v:1,meals:[{id:"Lunch",plan:[{n:n,kcal:200,p:5,c:5,f:18,grams:30}]}]}}],"","A")).ch[0];};
+  /* Carbs and fat against the day (security review, 29 Dec: 900 g was taken without a word). */
+  {const g0=Object.assign({},S.goals);Object.assign(S.goals,{kcal:2000,p:150,c:215,f:60});
+    t.eq([J("c",900).why,J("f",300).why,J("f",26).why,J("c",200).ok,J("f",65).ok],["carbs","fat","fatlow",true,true],"carbs and fat no day holds are refused");
+    t.eq(judge({f:"c",now:330},"",[{f:"kcal",now:2600},{f:"c",now:330}]).ok,true,"judged with the calories that come with them");Object.assign(S.goals,g0);}
   t.eq([judge(ml("Almonds")).why,judge(ml("Boiled rice")).ok],["avoid",false],"a meal with what they leave out is refused; so is one of a food not known");
   var meal=function(its){return cleanChanges(packChanges([{f:"meals",was:"",now:{k:"bunyan-plan",v:1,meals:[{id:"Lunch",plan:its}]}}],"","A")).ch[0];},big=function(n,fid){return {n:n,fid:fid,kcal:2400,p:60,c:250,f:90,grams:900};};
   t.eq([judge(meal([big("Peanut Butter","rice_egyptian")])).why,judge(meal([big("Peanut Butter","constructor")])).why,judge(meal([big("Snickers")])).why],["avoid","avoid","unknown"],"a name that is not its number's, or one nobody knows: not on trust");

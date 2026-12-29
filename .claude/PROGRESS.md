@@ -1,3 +1,16 @@
+# BUNYAN 5.29 — following along, built and waiting for its server — 29 December 2026
+
+Owner: "super easy and effective so I can track my trainee live"; "I don't want my data to be used or taken"; "Design them and make them ready until I host this on a server". All of it is hidden until `js/data/cloud.js` has an address.
+- **One link, once** (`js/engine/room.js`): …/#j= and 22 letters. The key of the pair is in the invitation, locked with what stands after the #, which a browser never sends. The first phone to open it has it and it is gone from the server; two weeks at most. On an iPhone, Safari and the app on the home screen keep separate logs, so there the page says to open it in the app first.
+- **Live** (`js/ui/live.js`): what the coach may see goes a second or two after it changes; what is trained now goes set by set. The coach's pages look every four seconds while open, once a minute otherwise. "Training now" leads the list of people. Stopped by either, the server is emptied at once and the other told.
+- **A suggestion** is on the phone by itself, waits as before until it is answered, and the answer goes back by itself. Without a connection it waits and goes later. An update that comes while the coach is changing the plan moves only what was not touched.
+- **A coach sees it all**, with nothing to switch (owner: "I should automatically see all that so I can better help"): one line says what, before the yes and on the page, and "Stop sharing" stays. Someone who had chosen less keeps it until they say otherwise.
+- **Notifications**, asked for with a switch: a suggestion, a message; for a coach, an answer, an accepted invitation, someone who needs them, someone who stopped sharing (also in the bell). Not each set. General words only: no name and no figure on a lock screen, nor through the phone makers' services.
+- **The server** (`server/worker.js`, `push.js`) holds locked notes, times and sizes. It runs on Cloudflare or on any machine (`server/host.mjs`, Node 22+, one command, the app with it).
+- With it goes the automatic backup (5.16), built before and waiting for the same address.
+- **Security review by a second model, all of it mended**: a stop made without a connection, or by deleting a profile or everything, is remembered on the phone until the server is emptied; a suggestion sent while another is on its way is not lost; an invitation not opened yet is called back; carbs and fat are judged against the day; no retry every second; an old note is not "training now"; one address cannot ask for places without end.
+- Tested: `tests/server.mjs`, `tests/live-e2e.mjs` (two phones and the real server, both languages), `tests/backup-e2e.mjs`. Not tested on a real iPhone or Android, nor a real notification delivered: that needs the server on the internet.
+
 # BUNYAN 5.28 — 21 more exercises — 29 December 2026
 
 With their photos (from #1099 to #1123): seven with kettlebells (clean and press, gorilla row, goblet reverse lunge, front rack carry, bottoms-up press among them), Safety Bar Squat, Cable Squat, Cable Reverse Lunge, Dumbbell Clean and Press, Dumbbell Lateral Lunge, Single-Arm Machine Chest Press, Single-Leg Calf Press, Smith Machine Good Morning, Barbell Pullover and Press, Hise Shrug, Wide-Grip Barbell Shrug, Farmer's Hold, Hand Gripper, Indian Club Swing, Deep Squat Hold and Seated Wrist Flexor Stretch. Steps in both languages, and the other names people type.
@@ -111,6 +124,15 @@ Owner: "Design. Do ur suggestion".
 - **Exercises**, with their photos: Dumbbell Hang High Pull, Waiter Curl, Barbell Curl 21s, Cross-Body Cable Triceps Extension, Suitcase, Overhead and Goblet Carry, Seated Incline Cable Curl, Dumbbell Curtsy Lunge, Front-Foot-Elevated Split Squat, Lateral Step-Up.
 - **How to do it, for every exercise**: 856 exercises, 306 of them with a setup of ours, still showed the library's long steps (72 words on average), and in English in the Arabic app. Each now has two or three short steps in our own words in both languages (29 words in English, 22 in Arabic), source `tools/setup/f-library.txt` and `g-steps.txt`. `instructions.json` (595 KB) is gone; `setup.json` (590 KB, 107 KB over the wire) is fetched as `setup.json?2` so that no phone shows its old copy, and comes on its own after an update, for the gym with no signal. A second model checked every line against the original movement: 16 described the wrong one and 14 needed better Arabic, all corrected. No trainer and no human Arabic reader has.
 - A second model tried the largest text on a small phone: cut words in the workout settings, the meals' names, today's exercises and the settings' values fixed; "I can't read my InBody" no longer answers with the text size.
+
+# Built, waiting for the server — the automatic backup — 29 December 2026
+
+Owner: "a lost phone without a backup means losing everything … nearly automatic, while staying private. Do it."
+- **One switch** (Settings, Backup and reset). The phone makes a code (20 letters and figures), and from it, one way: where the copy is kept, the word that lets it be read or written, and the key that opens it (`js/engine/backup.js`: HKDF, gzip, AES-GCM). The server never gets the code or the key, so it holds nothing it can read. No account, name or email.
+- It saves after a workout, when the app is put away or opened, and every few minutes in use, only when something changed. The server keeps the newest copy and one from about a week before.
+- On a new phone, "I have a backup" on the first screen, the code, and everything is back. Two phones on one code never write over each other: the second stops and asks. A log that did not load is never saved over a good copy. Off, or "Delete everything", deletes the copy online.
+- `server/worker.js` /b/…, `schema.sql` backups; `tests/server.mjs` (16 more checks), `tests/backup-e2e.mjs` (two phones, the lost one, damage, offline, Arabic).
+- **Nothing of it shows until `js/data/cloud.js` has the server's address.** Then the FAQ's "Backing up your data" has to say it too. Photos stay on the phone, as with the file.
 
 # BUNYAN 5.15 — the safety questions that were missing; light Blue first — 29 December 2026
 
