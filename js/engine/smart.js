@@ -26,10 +26,10 @@ var MAXCTX=1400,MAXPASS=3;
 var APP=[
   "Training tab: today's card starts the day's workout; Change swaps it for another day of the program; Add another session today adds a second session for today only.",
   "Training tab > My program: Days, their exercises, sets and reps. Schedule By weekday (fixed weekdays) or In rotation (the next day whenever you train). By weekday, giving two days the same weekday makes two sessions that day, every week.",
-  "In a workout: log each set's weight and reps, the rest timer runs between sets, a tap on 6 to 10 says how hard a set was (RPE). The exercise name at the top lists today's exercises, to jump to or reorder. Next exercise, Skip exercise and Add exercise are under the sets; the ⋯ menu has a note, warm-up again, it hurts, and remove this exercise.",
+  "In a workout: log each set's weight and reps, the rest timer runs between sets, a tap on 6 to 10 says how hard a set was (RPE). The line at the very top lists today's exercises, to jump to, reorder or add to. The ⋯ menu has Replace, Skip, Rest, It hurts, List view and Ask coach; Finish workout is at the bottom.",
   "Food tab: today's meals and targets; log a food by name or barcode; the meal plan is built from the targets.",
   "Profile tab: the ring to your goal; Strength has lifts and records, Body has weight, measurements, InBody results (read from the sheet's photo) and photos, Eating has the averages; My assessment, awards and Settings are there too.",
-  "The bell at the top of Training and Food: what the coach asks you to decide now, and what it changed before.",
+  "The bell at the top of Training and Food: what the coach asks you to decide now, what it says about today, and what it changed before.",
   "The coach can change things when asked: add, remove or swap an exercise in a day, log a set or a food, log a weigh-in, change the goal."];
 
 /* The passages a question reaches, as numbered notes the answer can lean on. */

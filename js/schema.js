@@ -69,6 +69,7 @@ function normalize(o){
   if(o.chat!=null&&!Array.isArray(o.chat))delete o.chat;
   /* The day the timed food note was hidden (owner, 24 Nov): a date, or nothing. */
   if(o.refitHide!=null&&!/^\d{4}-\d\d-\d\d$/.test(String(o.refitHide)))delete o.refitHide;
+  if(o.bellSeen!=null&&!(Array.isArray(o.bellSeen)&&o.bellSeen.every(function(x){return typeof x==="string";})))delete o.bellSeen;
   if(o.fuelHide!=null&&!/^\d{4}-\d\d-\d\d$/.test(String(o.fuelHide)))delete o.fuelHide;
   /* The week whose check-in was last read (its first date): the coach offers the next. */
   if(o.ckSeen!=null&&!/^\d{4}-\d\d-\d\d$/.test(String(o.ckSeen)))delete o.ckSeen;
@@ -99,7 +100,7 @@ function normalize(o){
   /* The day's meals (js/engine/meals.js): a list of {id, name?, plan?, todo?}, or
      absent for the usual four. Anything else is dropped rather than half-trusted. */
   /* Who may see mine, and whom I help (js/engine/team.js). */
-  ["helpers","people"].forEach(function(k){if(o[k]!=null){if(!Array.isArray(o[k]))delete o[k];else o[k]=o[k].filter(function(x){return x&&typeof x.id==="string"&&typeof x.key==="string"&&(k==="people"?x.up&&typeof x.up==="object":Array.isArray(x.see));});}});
+  ["helpers","people"].forEach(function(k){if(o[k]!=null){if(!Array.isArray(o[k]))delete o[k];else o[k]=o[k].filter(function(x){return x&&typeof x.id==="string"&&typeof x.key==="string"&&(k==="people"?x.up?typeof x.up==="object":!!x.made:Array.isArray(x.see));});}});
   if(o.mealSlots!=null){
     if(!Array.isArray(o.mealSlots))delete o.mealSlots;
     else{

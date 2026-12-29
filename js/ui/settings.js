@@ -267,7 +267,7 @@ function initials(name){
 function profilesSheet(){
   return '<h2>'+t("Profiles on this phone")+'</h2><p class="tiny">'
    +t("Anyone training on your phone gets their own profile. Nothing crosses over.")+'</p>'
-   +'<div class="sg"><div class="sg-list">'+PROFILES.map(function(pp){
+   +'<div class="sg"><div class="sg-list">'+PROFILES.filter(function(q){return !q.work;}).map(function(pp){
       var cur=pp.id===CUR;
       return '<button class="srow'+(cur?' on':'')+'" data-switch="'+esc(pp.id)+'"'+(cur?' aria-current="true"':'')+'>'
        +'<span class="pmono">'+esc(initials(pp.name))+'</span>'
@@ -276,7 +276,7 @@ function profilesSheet(){
    +'<div class="sacts">'
    +'<button class="btn g" data-addprofile="1">'+t("Add a profile")+'</button>'
    +'<button class="btn g" data-renameprofile="1">'+t("Rename this one")+'</button>'
-   +(PROFILES.length>1&&!(PROFILES.filter(function(p){return p.id===CUR;})[0]||{}).owner
+   +(PROFILES.filter(function(q){return !q.work;}).length>1&&!(PROFILES.filter(function(p){return p.id===CUR;})[0]||{}).owner
       ?'<button class="btn d" data-delprofile="1">'+t("Delete")+'</button>':'')
    +'</div>';}
 

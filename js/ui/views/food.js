@@ -119,7 +119,7 @@ function mealRing(v,rest,pt,items,plan,gone){
     say=function(k,j){return t(k?MACW[k][j]:["kcal left","kcal eaten","kcal"][j]);},all={p:v.p+rest.p,c:v.c+rest.c,f:v.f+rest.f},
     says=function(k){var q=plan?v:some?rest:v;return Math.round(q[k]||0)+" "+say(k,i)+(some&&v[k]>=.5?", "+t("{n} eaten").replace("{n}",Math.round(v[k])):"");};
   return '<div class="fs-mt">'+ring({n:num1,s:fmtN(num1),w:esc(say(pk,i)),x:plan?"":past&&!pk?nums(t("{n} over plan").replace("{n}",fmtN(over))):some&&ate>0?nums(t("{n} eaten").replace("{n}",fmtN(ate))):some&&gone?esc(t("Planned")):"",xred:past&&!pk},
-    {pick:pk,a:plan?{}:shares(v,all),red:past?redOf(v.kcal/pt.kcal):0,ate:plan?[]:photosOf(items),says:says,
+    {pick:pk,a:plan?{}:shares(v,all),k:plan?null:v.kcal+rest.kcal>0?v.kcal/(v.kcal+rest.kcal)*100:0,red:past?redOf(v.kcal/pt.kcal):0,ate:plan?[]:photosOf(items),says:says,
      all:fmtN(Math.round((plan||!some?v:rest).kcal))+" "+say(null,i)+(past?", "+t("{n} over plan").replace("{n}",fmtN(over)):"")+(some&&v.kcal>0?", "+t("{n} eaten").replace("{n}",fmtN(Math.round(v.kcal))):"")})+'</div>';}
 /* What a meal being built comes to: its calories, then its macros. */
 function sumHead(tot){return '<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div>'+macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());}
@@ -227,7 +227,7 @@ function vFoodToday(dsel){
   var had=Math.round(num(e[pk||"kcal"]));if(had>0&&!(x&&x.done))mid.x=nums(t("{n} eaten").replace("{n}",fmtN(had)));
   /* The middle goes on to the next with each tap, calories, protein, carbs, fat; a tap on an arc is that one. */
   var says=function(k){var y=macroLeft(k,e,g);return t(y.w)+": "+(y.of&&!y.done?y.n:y.a)+" "+tu("g");};
-  h+=ring(Object.assign(mid,{red:!pk&&g.kcal&&pastOf(e.kcal/g.kcal)>0}),{pick:pk,a:shares(e,g),soon:pk?(x.a+soon)/x.of*100:0,red:g.kcal?redOf(e.kcal/g.kcal):0,ate:ate,says:says,has:{p:num(g.p),c:num(g.c),f:num(g.f)},
+  h+=ring(Object.assign(mid,{red:!pk&&g.kcal&&pastOf(e.kcal/g.kcal)>0}),{pick:pk,a:shares(e,g),k:num(g.kcal)>0?num(e.kcal)/num(g.kcal)*100:null,soon:pk?(x.a+soon)/x.of*100:0,red:g.kcal?redOf(e.kcal/g.kcal):0,ate:ate,says:says,has:{p:num(g.p),c:num(g.c),f:num(g.f)},
     all:left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")})+ringSig();
   /* A meal with food opens it, one with a plan too, so the plan is one tap away; an empty
      one adds to it. */

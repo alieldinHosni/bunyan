@@ -18,13 +18,12 @@ import {enter as enterEx, fromOf, leave as leaveEx} from "../exswipe.js";
 import {holding, startHold, stopHold} from "../hold.js";
 import {pushNav, resetNav} from "../nav.js";
 import {render} from "../render.js";
-import {endRest, keepAwake, tap, toast, V} from "../view.js";
+import {noteOf, endRest, keepAwake, tap, toast, V} from "../view.js";
 import {warmShown} from "../views/warmup.js";
 import {discardRun, effortRun, finishRun, pauseIt, resumeIt, saveRun, startRun} from "../run.js";
 import {isActivity, outdoorOf} from "../../data/activities.js";
 import {exName, outdoorName} from "../../i18n/exnames.js";
 import {has, key, NEXT, on} from "./registry.js";
-import {timerAdj, timerGo, timerLap, timerMode, timerReset} from "../timer.js";
 
 /* ---- leaving an active workout ------------------------------------------- */
 /* One prompt, reached by every exit. nav.js routes the back arrow, Safari's edge
@@ -180,12 +179,6 @@ function register(){
   /* The finish page's Done: Training, whose Today card now reads Done with the next session. */
   key("findone",function(){V.fin=null;V.cdDone={};resetNav();V.tab="train";V.train="days";render();window.scrollTo(0,0);return;});
   key("hurt",function(){openSheet("hurt");return;});
-  /* The timer sheet (js/ui/timer.js). */
-  key("tmrmode",function(D){timerMode(D.tmrmode);return;});
-  key("tmrgo",function(D){timerGo(D.tmrgo);return;});
-  key("tmradj",function(D){timerAdj(D.tmradj);return;});
-  key("tmrreset",function(D){timerReset(D.tmrreset);return;});
-  key("tmrlap",function(){timerLap();return;});
   /* Where it hurts (sheets.js hurt): the note for that area. */
   key("hurtarea",function(D){V.sd=Object.assign({},V.sd||{},{area:(V.sd||{}).area===D.hurtarea?null:D.hurtarea});render();return;});
   /* The plan steered away from it: the area joins the profile's limits, and each exercise
@@ -232,7 +225,6 @@ function register(){
      and the cool-down's on the complete sheet. */
   on(function(D){return D.wugo||D.wuskip;},function(D){if(S.active){S.active.warm=D.wugo?1:0;stopHold();
     if(D.wugo){W.queueRamp();syncDraft();}saveDB();window.scrollTo(0,0);render();}return;});
-  key("wuopen",function(){if(S.active){S.active.warm="open";closeSheet();window.scrollTo(0,0);}return;});
   has("wutick",function(D){var wa=S.active;if(wa){wa.wuDone=wa.wuDone||{};
     var on=!wa.wuDone[D.wutick];
     if(on)wa.wuDone[D.wutick]=1;else delete wa.wuDone[D.wutick];saveDB();
@@ -401,7 +393,7 @@ function register(){
   has("bar",function(D){S.prefs.bar=+D.bar;saveDB();render();return;});
   key("note",function(){openSheet("note");return;});
   key("savenote",function(){
-    if(S.active){S.active.notes=val("snote");saveDB();}
-    closeSheet();toast(t("Note saved."));return;});}
+    var o=noteOf();if(o){o.notes=val("snote");saveDB();}
+    closeSheet();render();toast(t("Note saved."));return;});}
 
 export {backBlocked, navGuard, register, sessionLocked};

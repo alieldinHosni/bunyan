@@ -9,11 +9,11 @@ import {vCoach} from "./views/coach.js";
 import {FOODDB, loadFoods, namesMissed} from "../engine/nutrition.js";
 import {vAssess} from "./views/assess.js";
 import {headFresh} from "../engine/head.js";
-import {adviceCount} from "./views/pcheck.js";
-import {vProfile} from "./views/profile.js";
+import {adviceCount, notesNew} from "./views/pcheck.js";
+import {vProfile, vWork, workTag} from "./views/profile.js";
 import {doorOf} from "./views/progress.js";
 import {vSheet} from "./sheets.js";
-import {S, saveDB, storeWarning} from "../state.js";
+import {S, saveDB, storeWarning, curProfile} from "../state.js";
 import {vTrain} from "./views/train.js";
 import {ensureRunWatch, paintCardMap, vRun} from "./run.js";
 import {tourCheck} from "./tour.js";
@@ -286,15 +286,19 @@ function render(){
   }
   /* The head (js/engine/head.js) asked afresh once a screen; how many things the coach
      has noticed, counted once from it: the bell shows it. Worked out only when there is a coach. */
-  headFresh();V.advice=featOn("coach")?adviceCount():0;
-  var h="";
+  headFresh();V.advice=featOn("coach")?adviceCount():0;V.bellDot=!V.advice&&featOn("coach")&&(V.tab==="food"||V.tab==="train")?notesNew():0;
+  var h="",inwork=!!(curProfile()||{}).work;
+  /* Someone's plan being built (js/ui/studio.js): Training, Food and Profile have one page there, and every page
+     inside says whose plan it is. */
   if(V.assess)h=vAssess();
+  else if(inwork&&(V.tab!=="train"||V.train==="days"||V.train==="hub")&&(V.tab!=="food"||!V.fplan&&!V.pslot&&!V.pimport))h=vWork(render);
   /* A run in progress is the Training tab, as a workout is (js/ui/run.js). */
   else if(V.tab==="train"&&S.run&&!S.active)h=vRun();
   else if(V.tab==="train")h=vTrain();
   else if(V.tab==="coach")h=vCoach();
   else if(V.tab==="food")h=vFood();
   else h=vProfile();
+  if(inwork)h=workTag(h);
   if(!PERSIST)h='<div class="card" style="border-color:var(--accent)"><p class="tiny" style="margin:0">'
     +'This browser is blocking storage, so nothing will be saved. Open the hosted link in Safari or Chrome.</p></div>'+h;
   /* Not during a workout: that screen has one job, and nothing logged there is at risk. */
@@ -357,7 +361,8 @@ function render(){
   /* From Coach too (owner, 19 Dec: Next went under the dock): the assessment is a flow of
      its own, full screen, its way out the back arrow. */
   if(V.assess&&!(V.asd&&V.asd.done&&S.onboarded))focus=true;
-  document.body.classList.toggle("focus",focus);
+  if(inwork||V.team&&(V.team.p==="join"||V.team.inv===1))focus=true;
+  document.body.classList.toggle("focus",focus);document.body.classList.toggle("inwork",inwork);
   /* The workout itself is flat: no ground, no drawing behind it (workout-spec.md). */
   document.body.classList.toggle("wkflat",focus&&!!(S.active||S.run)&&!V.assess);
   /* The dock is built once and only its state changes after that — see dock.js. */

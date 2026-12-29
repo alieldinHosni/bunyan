@@ -67,6 +67,9 @@ function foodDays(){return Object.keys(S.days||{}).filter(function(d){var m=(S.d
 /* The pages of a coach and of the people one helps (js/ui/team.js), loaded when one is opened. */
 var TM=null;
 function teamLib(then){if(TM){if(then)then(TM);return;}import("../team.js").then(function(m){TM=m;m.register();if(then)then(m);});}
+/* Someone's plan, in their workspace (js/ui/studio.js), loaded with the pages above. */
+function vWork(again){if(TM)return TM.studioHome();teamLib(function(){again();});return '<div class="fs tm" data-k="tmwait"></div>';}
+function workTag(h){return TM&&(V.assess||h.indexOf('data-k="studio"')<0)?TM.studioTag()+h:h;}
 function teamLine(){var l=S.helpers||[],h=l[0];if(!h)return t("Send your progress on WhatsApp, for free");
   var w=l.filter(function(x){return x.wait;})[0];if(w)return t(w.wait.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",w.to);
   return t("Shared with {x}").replace("{x}",l.map(function(x){return x.to;}).join(", "));}
@@ -162,7 +165,7 @@ function vSettings(){
   h+=group(t("Your data and help"),
      prow('data-sheet="set_data"',"archive",t("Backup and reset"),bk.s,bk.k==="warn"?"warn":"")
     +prow('data-sheet="recvplan"',"download",t("Add a shared plan"),t("Paste what someone sent you"))
-    +prow('data-sheet="set_profiles"',"people",t("Profiles on this phone"),(pf.name&&pf.name!=="Me"?pf.name+" · ":"")+PROFILES.length+" "+(PROFILES.length===1?t("profile"):t("profiles")))
+    +prow('data-sheet="set_profiles"',"people",t("Profiles on this phone"),(pf.name&&pf.name!=="Me"?pf.name+" · ":"")+PROFILES.filter(function(q){return !q.work;}).length+" "+(PROFILES.filter(function(q){return !q.work;}).length===1?t("profile"):t("profiles")))
     /* The account, once there is a server for it (js/ui/cloudsheets.js). */
     +(cloudOn()?prow('data-sheet="account"',"lock",t("Account"),signedIn()?(me()||{}).name||"":t("Sign in to compare commitment")):"")
     +prow('data-sheet="about"',"question",t("Help and about"),t("Guide, privacy, version")));
@@ -170,4 +173,4 @@ function vSettings(){
   h+='<p class="pver">'+esc(t("Bunyan · version {n}")).replace("{n}",'<span class="num">'+versionName()+'</span>')+'</p></div>';
   return h;}
 
-export {teamLib, vProfile};
+export {vWork, workTag, teamLib, vProfile};
