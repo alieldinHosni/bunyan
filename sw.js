@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v530";
+const CACHE = "bunyan-v531";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -678,14 +678,14 @@ function appFetch(req) {
 /* A word from the server (server/push.js): one of a few kinds and a language, and the words are here. Nobody's name and
    nothing of anyone's log is on a lock screen. */
 const SAY = {
-  sug: ["Your coach suggests a change", "Open Bunyan to see it. Nothing changes until you accept.", "مدربك يقترح تغييرًا", "افتح بنيان لتراه. لا يتغير شيء حتى توافق."],
-  chg: ["Your coach changed your plan", "Open Bunyan to see what is new. You can undo it.", "مدربك غيّر خطتك", "افتح بنيان لترى الجديد. ويمكنك التراجع."],
-  say: ["A message from someone you help", "Open Bunyan to read it.", "رسالة من أحد من تساعدهم", "افتح بنيان لتقرأها."],
-  msg: ["A message from your coach", "Open Bunyan to read it.", "رسالة من مدربك", "افتح بنيان لتقرأها."],
-  ans: ["You have an answer", "Someone you help answered what you sent.", "وصلك رد", "أحد من تساعدهم رد على ما أرسلته."],
-  need: ["Someone needs you", "One of the people you help could use a hand.", "هناك من يحتاجك", "أحد من تساعدهم يحتاج إلى مساعدتك."],
+  sug: ["Your trainer suggests a change", "Open Bunyan to see it. Nothing changes until you accept.", "مدربك يقترح تغييرًا", "افتح بنيان لتراه. لا يتغير شيء حتى توافق."],
+  chg: ["Your trainer changed your plan", "Open Bunyan to see what is new. You can undo it.", "مدربك غيّر خطتك", "افتح بنيان لترى الجديد. ويمكنك التراجع."],
+  say: ["A message from a trainee", "Open Bunyan to read it.", "رسالة من أحد المتدربين", "افتح بنيان لتقرأها."],
+  msg: ["A message from your trainer", "Open Bunyan to read it.", "رسالة من مدربك", "افتح بنيان لتقرأها."],
+  ans: ["You have an answer", "A trainee answered what you sent.", "وصلك رد", "أحد المتدربين رد على ما أرسلته."],
+  need: ["Someone needs you", "One of your trainees could use a hand.", "هناك من يحتاجك", "أحد المتدربين يحتاج إلى مساعدتك."],
   end: ["Someone stopped sharing with you", "Open Bunyan to see who.", "أوقف أحدهم المشاركة معك", "افتح بنيان لترى من."],
-  left: ["Your coach stopped following you", "Nothing more is sent to them.", "توقف مدربك عن متابعتك", "لن يُرسل إليه شيء بعد الآن."],
+  left: ["Your trainer stopped following you", "Nothing more is sent to them.", "توقف مدربك عن متابعتك", "لن يُرسل إليه شيء بعد الآن."],
   join: ["Your invitation was accepted", "You can follow them now.", "قُبلت دعوتك", "يمكنك متابعته الآن."]
 };
 self.addEventListener("push", e => {

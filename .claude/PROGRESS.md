@@ -1,3 +1,7 @@
+# BUNYAN 5.31 — Personal trainer and Trainee — 30 December 2026
+
+Owner: "Going forward it will be named personal trainer and the first tab will be named the same, the bottom tab will be named Trainee … instead of people I help". "Share with a coach" and "My coach" are **Personal trainer** (المدرب الشخصي); "People I help" is **Trainee** (المتدربون). The person is "your trainer" in every message, notification and answer. "Coach" alone is now only the app's own.
+
 # BUNYAN 5.30 — a coach changes or suggests; exercise photos made safe — 30 December 2026
 
 Owner: "if I am amending it should be changed directly, or if I am suggesting this is up to the trainee to accept or not".

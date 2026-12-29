@@ -156,7 +156,7 @@ function coachPart(side,not){
     +(l.length>PART?'<button class="btn g pcmore" data-bell="1">'+esc(t(l.length-PART===1?"1 more":"{n} more").replace("{n}",l.length-PART))+'</button>':'')+'</section>':"";}
 /* What is about their health, at the top of the page it belongs to; not: what the page's own card already says. */
 function urgentPart(side,not){
-  var tw=side===(usesTrain()?"train":"food")?teamWaits():[],top=tw.length?'<section class="calm cch cpart" data-k="ctm" aria-label="'+esc(t("My coach"))+'">'+tw.map(teamCard).join("")+'</section>':"";
+  var tw=side===(usesTrain()?"train":"food")?teamWaits():[],top=tw.length?'<section class="calm cch cpart" data-k="ctm" aria-label="'+esc(t("Personal trainer"))+'">'+tw.map(teamCard).join("")+'</section>':"";
   if(!featOn("coach"))return top;
   var l=coachAsks(side).filter(function(s){return urgent(s)&&(not||[]).indexOf(s.id)<0;});
   return top+(l.length?'<section class="calm cch cpart curg" data-k="curg" aria-label="'+esc(t("From your coach"))+'"><ol class="cfor">'+l.map(function(s){return '<li data-k="cu:'+esc(s.id)+'">'+askCard(s)+'</li>';}).join("")+'</ol></section>':"");}
@@ -165,9 +165,9 @@ function urgentPart(side,not){
 /* And who stopped (5.29, owner, 29 Dec: "if they stopped sharing the coach gets a notification"), until the page of it is opened. */
 function teamWaits(){return (S.helpers||[]).filter(function(h){return h.wait||h.did&&!h.did.ok||h.gone===1;}).concat((S.people||[]).filter(function(x){return x.gone===1;}));}
 function teamCard(h){
-  if(h.gone===1&&!h.wait)return '<button class="tm-nw" data-team="'+(h.see?"mine":"people")+'"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.see?"{x} stopped following you":"{x} stopped sharing with you").replace("{x}",h.name||h.to||t(h.see?"Your coach":"Someone")))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';
-  if(!h.wait)return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.did.l.length?"{x} changed your plan":"{x} wanted to change your plan").replace("{x}",h.to||t("Your coach")))+'</span><span class="srow-s">'+esc(t("See what is new"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';
-  var c=h.wait,nm=h.to||c.from||t("Your coach");
+  if(h.gone===1&&!h.wait)return '<button class="tm-nw" data-team="'+(h.see?"mine":"people")+'"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.see?"{x} stopped following you":"{x} stopped sharing with you").replace("{x}",h.name||h.to||t(h.see?"Your trainer":"Someone")))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';
+  if(!h.wait)return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.did.l.length?"{x} changed your plan":"{x} wanted to change your plan").replace("{x}",h.to||t("Your trainer")))+'</span><span class="srow-s">'+esc(t("See what is new"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';
+  var c=h.wait,nm=h.to||c.from||t("Your trainer");
   return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.first&&c.ch.length?"{x} has your plan ready":c.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",nm))+'</span><span class="srow-s">'+esc(t(c.ch.length?"See it, then accept or not":"Read it"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
 /* The number on the bell. */
 function adviceCount(){return teamWaits().length+coachAsks().filter(function(s){return askCard(s);}).length;}
