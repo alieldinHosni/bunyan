@@ -1,3 +1,7 @@
+# BUNYAN 5.12 — 13 more exercises — 29 December 2026
+
+With their photos (#1010 to #1024, but #1013 and #1017, made again at the end): Kroc Row, Dumbbell Seal Row, Rack Chins, Single-Arm Straight-Arm Pulldown, Band Standing Row, Dumbbell Sumo Deadlift, Trap Bar Romanian Deadlift, Paused Deadlift, Reeves Deadlift, and Deficit, Archer, Band and Weighted Push-Up.
+
 # BUNYAN 5.11 — 14 more exercises — 29 December 2026
 
 With their photos (#994 to #1009, but #998 and #1004, made again at the end): Heel-to-Toe Walk, Seated Knee Extension, Straight-Leg Raise, Tibialis Raise, Wall Slide, Wide Stance and High Foot Leg Press, Vertical Leg Press, V-Squat Machine, Smith Machine Front Squat and Sumo Squat, Standing Hip Abduction Machine, Single-Leg Lying Leg Curl, Single-Leg Standing Calf Machine Raise.
