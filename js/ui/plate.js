@@ -106,7 +106,8 @@ function plateLive(app,moved,still,countTo){
   if(still||!was||!r.animate)return;
   /* The foods there now and not before, each as often as it is there. */
   var had=was.f.slice(),fresh=now.f.filter(function(u){var i=had.indexOf(u);if(i<0)return true;had.splice(i,1);return false;}).slice(-6),wait=moved!=null?fly(r,fresh):0;
-  if(!moved)return;
+  /* The last food ticked: what was left is now what was eaten, another number, so it changes and does not count up. */
+  if(!moved){if(moved!=null&&was.word!==now.word)slideMid(p,0,still);return;}
   var o={duration:760,delay:140+wait,easing:"cubic-bezier(0.22, 1, 0.36, 1)",fill:"backwards"};
   Object.keys(now.a).forEach(function(k){var w=was.a[k];if(!w||w===now.a[k])return;
     var none=parseFloat(w)<.5?0:1;els[k].animate([{strokeDasharray:w,opacity:none},{strokeDasharray:now.a[k],opacity:1}],o).id="live";});
