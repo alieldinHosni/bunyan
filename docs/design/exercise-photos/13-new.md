@@ -567,7 +567,7 @@ The app shows each one only when its photo is approved.
   3. Rise as high as you can, pause, then lower slowly. Finish, then switch.
 
 ### 1010. Kroc Row
-- File: `Kroc_Row.webp`
+- File: `Kroc_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Support one hand on a bench and hold a heavy dumbbell, arm straight.
@@ -575,7 +575,7 @@ The app shows each one only when its photo is approved.
   3. Lower all the way for many reps, back flat. Then switch.
 
 ### 1011. Dumbbell Seal Row
-- File: `Dumbbell_Seal_Row.webp`
+- File: `Dumbbell_Seal_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Lie face down on a high flat bench with a dumbbell in each hand.
@@ -583,7 +583,7 @@ The app shows each one only when its photo is approved.
   3. Lower until the arms are straight.
 
 ### 1012. Rack Chins
-- File: `Rack_Chins.webp`
+- File: `Rack_Chins.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Hold a bar set at chest height and rest the heels on a bench in front.
@@ -599,7 +599,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to straight arms.
 
 ### 1014. Single-Arm Straight-Arm Pulldown
-- File: `Single_Arm_Straight_Arm_Pulldown.webp`
+- File: `Single_Arm_Straight_Arm_Pulldown.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
   1. Face a high pulley holding the handle in one hand, arm nearly straight.
@@ -607,7 +607,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly until the lat stretches. Finish, then switch.
 
 ### 1015. Band Standing Row
-- File: `Band_Standing_Row.webp`
+- File: `Band_Standing_Row.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **shirtless**
   1. Fix the band at chest height and step back until it is tight.
@@ -615,7 +615,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze, then straighten the arms slowly.
 
 ### 1016. Dumbbell Sumo Deadlift
-- File: `Dumbbell_Sumo_Deadlift.webp`
+- File: `Dumbbell_Sumo_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand wide with the toes out, one dumbbell held in both hands between the legs.
@@ -631,7 +631,7 @@ The app shows each one only when its photo is approved.
   3. Stand tall and squeeze the glutes, then lower it the same way.
 
 ### 1018. Trap Bar Romanian Deadlift
-- File: `Trap_Bar_Romanian_Deadlift.webp`
+- File: `Trap_Bar_Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall inside the trap bar holding the handles, knees soft.
@@ -639,7 +639,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze the glutes and stand up.
 
 ### 1019. Paused Deadlift
-- File: `Paused_Deadlift.webp`
+- File: `Paused_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Pull the bar a few centimetres off the floor and stop for two seconds.
@@ -647,7 +647,7 @@ The app shows each one only when its photo is approved.
   3. Lower under control and set up again.
 
 ### 1020. Reeves Deadlift
-- File: `Reeves_Deadlift.webp`
+- File: `Reeves_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Hold the bar by the plates themselves, arms wide.
@@ -655,7 +655,7 @@ The app shows each one only when its photo is approved.
   3. Lower under control. Start light: the grip gives out first.
 
 ### 1021. Deficit Push-Up
-- File: `Deficit_Push_Up.webp`
+- File: `Deficit_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Put each hand on a block or handle a little wider than the shoulders.
@@ -663,7 +663,7 @@ The app shows each one only when its photo is approved.
   3. Push up to straight arms, body in one line.
 
 ### 1022. Archer Push-Up
-- File: `Archer_Push_Up.webp`
+- File: `Archer_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Start in a push-up with the hands very wide.
@@ -671,7 +671,7 @@ The app shows each one only when its photo is approved.
   3. Push back to the middle and go to the other side.
 
 ### 1023. Band Push-Up
-- File: `Band_Push_Up.webp`
+- File: `Band_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Band
 - Clothes: **shirtless**
   1. Put the band across the upper back and hold an end under each hand.
@@ -679,7 +679,7 @@ The app shows each one only when its photo is approved.
   3. Push up against the band to straight arms.
 
 ### 1024. Weighted Push-Up
-- File: `Weighted_Push_Up.webp`
+- File: `Weighted_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Have a plate placed on the upper back, or wear a weighted vest.
