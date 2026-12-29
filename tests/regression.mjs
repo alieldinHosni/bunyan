@@ -7317,7 +7317,7 @@ await test("Food and training as one plan (WP-5): after finishing, the finish pa
   eq(await page.evaluate(()=>{const l=document.querySelector('#app .ffuel .ffuel-l');return l&&[l.dataset.k,l.querySelector('.ffuel-h').textContent,!!l.querySelector('.ffuel-src')];}),
     ["fuel:after",f2.line,false],"protein on course: Food leads with the after line");
   eq(await ev(page,"JSON.stringify(S.goals)"),g0,"no change to S.goals: targets equal before and after a training day");
-  eq(await ev(page,"S.goals.kcal")+"|"+(await page.$eval('.fs-plate',e=>/of 2,500 kcal/.test(e.getAttribute("aria-label")))),"2500|true","the plate's target is the plan's");
+  eq(await ev(page,"S.goals.kcal")+"|"+(await page.$eval('.dp-m',e=>/of 2,500 kcal/.test(e.getAttribute("aria-label")))),"2500|true","the plate's target is the plan's");
 },{db:seedFuel(),init:clockAtTime(2026,11,17,17,40),prefs:{autorest:false}});
 await test("Food and training as one plan (WP-5): a rest day says so with the plain targets on Food (nothing on the Today card), and no timed note",async page=>{
   const f=await fuelOf(page);
@@ -11602,6 +11602,10 @@ await test("A meal's circle: what is still to eat, and under it what is eaten, r
   /* Two swipes, one straight after the other: both count, and the next tap still goes on. */
   await page.evaluate(async()=>{const e=document.querySelector("#app .dp-m"),b=e.getBoundingClientRect(),y=b.top+b.height/2,x=b.left+b.width/2,T=(t,x)=>{const o=new Touch({identifier:1,target:document.querySelector("#app .dp-m"),clientX:x,clientY:y});o.target.dispatchEvent(new TouchEvent(t,{bubbles:true,cancelable:true,touches:t==="touchend"?[]:[o],changedTouches:[o]}));};for(let i=0;i<2;i++){T("touchstart",x);T("touchmove",x-60);T("touchend",x-100);await new Promise(r=>setTimeout(r,120));}});await pause(page,500);
   eq([(await read())[1],await page.getAttribute("#app .dp-m","data-mpick")],["g carbs left","next"],"two quick swipes: carbs");await swipe(110);await swipe(110);await swipe(110);eq((await read())[1],"g fat left","and round to the last");await page.tap(".dp-m");await pause(page,300);eq((await read())[0],"565","a tap goes on");
+  /* Beside the circle the day's page is swiped to the next tab, as anywhere on it. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.meal=null;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  eq(await page.evaluate(()=>{const c=document.querySelector("#app .dp-m").getBoundingClientRect(),f=(x,y)=>{const e=document.elementFromPoint(x,y).closest("[data-swipe]");return e?e.dataset.swipe:"";};return [f(c.left+c.width/2,c.top+c.height/2),f(8,c.top+c.height/2),f(innerWidth-8,c.top+c.height/2),f(c.left+4,c.top+4)];}),["plate","","",""],"only the circle itself takes the swipe");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.meal="Breakfast";(await import("/js/ui/render.js")).render();});await pause(page,300);
   await page.tap('#app [data-eat="Breakfast|p|0"]');await pause(page,400);eq((await read()).slice(0,2),["255","kcal left"],"the eggs ticked");
   await set([["egg_boiled",200],["gebna_areesh",100],["baladi_bran",60]]);await page.tap("[data-unmeal]");await pause(page,300);await page.tap("[data-logplan]");await pause(page,400);eq(await read(),["565","kcal eaten","",false],"all eaten");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.prefs.anim=true;V.fpick=null;(await import("/js/ui/render.js")).render();});await page.tap("[data-unmeal]");await pause(page,700);await page.tap('#app [data-eat="Breakfast|p|0"]');await pause(page,700);

@@ -100,9 +100,9 @@ function mealPics(pl){
    m: {n, s: the number, as counted and as written, w: its word, x: the line under, red}. says(k): a macro in words. */
 function ring(m,o){
   var pk=o.pick;
-  return '<div class="dp-p'+(pk?' pick':'')+'" data-k="dayplate" data-swipe="plate" data-ate="'+esc((o.ate||[]).join("|"))+'"><div class="fs-plate" data-k="plate">'+arcPlate(o.a,o)+'</div>'
+  return '<div class="dp-p'+(pk?' pick':'')+'" data-k="dayplate" data-ate="'+esc((o.ate||[]).join("|"))+'"><div class="fs-plate" data-k="plate">'+arcPlate(o.a,o)+'</div>'
    +["p","c","f"].filter(function(k){return !o.has||o.has[k]>0;}).map(function(k){return '<button class="dp-h '+k+'" data-mpick="'+k+'" aria-pressed="'+(pk===k)+'" aria-label="'+esc(o.says(k)+". "+t("Show it on the plate"))+'"></button>';}).join("")
-   +'<button class="dp-m" data-mpick="next" aria-label="'+esc((pk?o.says(pk):o.all)+". "+t("Tap for the next number"))+'"><span class="fs-left'+(m.red?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+m.n+'" data-now="'+m.s+'">'+m.s+'</b><small>'+m.w+'</small>'
+   +'<button class="dp-m" data-swipe="plate" data-mpick="next" aria-label="'+esc((pk?o.says(pk):o.all)+". "+t("Tap for the next number"))+'"><span class="fs-left'+(m.red?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+m.n+'" data-now="'+m.s+'">'+m.s+'</b><small>'+m.w+'</small>'
    +(m.x?'<em'+(m.xred?' class="past"':'')+'>'+m.x+'</em>':'')
    +'<i class="dp-d" aria-hidden="true">'+["",'p','c','f'].map(function(k){return '<u'+(k===(pk||"")?' class="on"':'')+'></u>';}).join("")+'</i></span></button></div>';}
 function photosOf(l){return l.map(function(it){return foodPhoto(foodOfItem(it));}).filter(Boolean);}
