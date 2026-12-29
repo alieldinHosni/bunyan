@@ -413,7 +413,7 @@ function vSheet(){
     var NOT={easy:"Hard to start with: your plan has an easier one",floor:"Lies down: not for your health",skip:"You left it out of your plans"};
     function whyNot(n){for(var i=0;i<LIMS.length;i++)if(avoids(n,[LIMS[i]]))return LIMS[i];return "";}
     function exRow(l,k){
-      var meta=[exVariant(l[0])?esc(exVariant(l[0])):"",
+      var meta=[exVariant(l[0])?esc(t(exVariant(l[0]))):"",
                 V.exm==="All"?tm(l[1]):"",
                 t(l[2]),t(difficultyOf(l[0]))].filter(Boolean).join(" \u00b7 ");
       /* What the person's limits or a health condition rule out is still there, marked, and
@@ -1037,7 +1037,7 @@ function vSheet(){
         ?'<button class="exd-back" data-exback="1"><span class="ico ico-chev" aria-hidden="true"></span>'+esc(exName(V.sd.prev[V.sd.prev.length-1]))+'</button>'
         /* Opened from the cool-down: back to the workout's summary. */
         :V.sd.ret?'<button class="exd-back" data-exback="1"><span class="ico ico-chev" aria-hidden="true"></span>'+esc(t(V.sd.ret.s==="exercise"?"Back to the list":"Cool down"))+'</button>':'');
-    if(exVariant(nD))b+='<p class="exd-var">'+esc(exVariant(nD))+'</p>';
+    if(exVariant(nD))b+='<p class="exd-var">'+esc(t(exVariant(nD)))+'</p>';
     /* Why the coach picked it, where a rule of its own did (engine/build.js whyFor). */
     var whD=whyIn(nD);
     if(whD)b+='<p class="exd-why">'+esc(t(whD[0]).replace("{m}",whD[1].m?tm(whD[1].m):""))+'</p>';

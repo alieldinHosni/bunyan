@@ -832,7 +832,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Finish, then switch.
 
 ### 1043. Dumbbell Hang High Pull
-- File: `Dumbbell_Hang_High_Pull.webp`
+- File: `Dumbbell_Hang_High_Pull.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Hold the dumbbells at the thighs, knees soft and hips back a little.
@@ -840,7 +840,7 @@ The app shows each one only when its photo is approved.
   3. Lower under control to the thighs.
 
 ### 1044. Waiter Curl
-- File: `Waiter_Curl.webp`
+- File: `Waiter_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, black, fitted**
   1. Hold one dumbbell upright with both palms flat under its top end.
@@ -848,7 +848,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to straight arms.
 
 ### 1045. Barbell Curl 21s
-- File: `Barbell_Curl_21s.webp`
+- File: `Barbell_Curl_21s.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, black, fitted**
   1. Curl from straight arms to halfway for seven reps.
@@ -856,7 +856,7 @@ The app shows each one only when its photo is approved.
   3. Finish with seven full reps, elbows still.
 
 ### 1046. Seated Incline Cable Curl
-- File: `Seated_Incline_Cable_Curl.webp`
+- File: `Seated_Incline_Cable_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, black, fitted**
   1. Sit back on an incline bench with your back to two low pulleys, a handle in each hand.
@@ -864,7 +864,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly until the biceps stretch.
 
 ### 1047. Cross-Body Cable Triceps Extension
-- File: `Cross_Body_Cable_Triceps_Extension.webp`
+- File: `Cross_Body_Cable_Triceps_Extension.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **tank top, black, fitted**
   1. Set two pulleys at head height and hold each cable with the opposite hand.
@@ -872,7 +872,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly with the upper arms still.
 
 ### 1048. Suitcase Carry
-- File: `Suitcase_Carry.webp`
+- File: `Suitcase_Carry.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -881,7 +881,7 @@ The app shows each one only when its photo is approved.
   3. Put it down, then carry it in the other hand.
 
 ### 1049. Overhead Carry
-- File: `Overhead_Carry.webp`
+- File: `Overhead_Carry.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -890,7 +890,7 @@ The app shows each one only when its photo is approved.
   3. Lower the weights to the shoulders before you tire.
 
 ### 1050. Goblet Carry
-- File: `Goblet_Carry.webp`
+- File: `Goblet_Carry.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -899,7 +899,7 @@ The app shows each one only when its photo is approved.
   3. Breathe as you go, then put it down with the legs.
 
 ### 1051. Dumbbell Curtsy Lunge
-- File: `Dumbbell_Curtsy_Lunge.webp`
+- File: `Dumbbell_Curtsy_Lunge.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall with a dumbbell in each hand.
@@ -907,7 +907,7 @@ The app shows each one only when its photo is approved.
   3. Drive through the front heel to return. Alternate legs.
 
 ### 1052. Front-Foot Elevated Split Squat
-- File: `Front_Foot_Elevated_Split_Squat.webp`
+- File: `Front_Foot_Elevated_Split_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **tank top, dark grey, loose**
   1. Hold a dumbbell in each hand and stand in a long stride, front foot on a low step.
@@ -915,7 +915,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the front foot. Finish, then switch.
 
 ### 1053. Lateral Step-Up
-- File: `Lateral_Step_Up.webp`
+- File: `Lateral_Step_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand beside a low step with the near foot on it.

@@ -16,7 +16,7 @@ deployed and its address set in `js/data/cloud.js`, the app shows no account at 
    never goes near it.
 3. On the repo page choose **Add file → Upload files**, drag in the app files, and
    commit. They are `index.html`, `sw.js`, `manifest.webmanifest`, `exercises.json`,
-   `instructions.json`, `foods.json`, every `icon-*.png`, `mark.png`,
+   `setup.json`, `foods.json`, every `icon-*.png`, `mark.png`,
    `intro.jpg`, **and the whole `js/` folder with its sub-folders intact** — the app is
    ES modules and each one is fetched by its path, so a flattened `js/` will not run.
    That includes `js/vendor/`, which holds the barcode decoder used by iPhones.
@@ -740,7 +740,7 @@ Safari**, which is this app's main target. So there is a second path:
 
 ZXing is **fetched on first use, not precached**. A browser with the native detector never
 downloads it at all, and the service worker's cache-first handler keeps it after the first
-fetch — the same treatment `instructions.json` gets, and for the same reason. The cost of
+fetch — the same treatment `setup.json` gets, and for the same reason. The cost of
 that choice is that the very first scan on a new iPhone needs a connection; every scan
 after it does not.
 

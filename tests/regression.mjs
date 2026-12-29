@@ -5749,6 +5749,9 @@ await test("InBody: the photo shown to copy from, the copied text read into fiel
   if(!(await page.$('#sheet .ibread')))throw new Error("the reading does not open where it was saved");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="progress";V.ptab="body";(await import("/js/ui/render.js")).render();});await pause(page,500);
+  /* 5.16: its line says the new figure, and a tap opens the rest. */
+  eq(await page.$eval('#app [data-pgf="comp"] .pgfold-v',e=>e.textContent),"19.6% fat","the line says what was read");
+  await page.tap('#app [data-pgf="comp"]>summary');await pause(page,300);
   const pg=await page.evaluate(()=>document.body.innerText);
   if(!/From your InBody test/.test(pg)||!/Skeletal muscle mass/.test(pg))throw new Error("Progress doesn't show it");
   await openChat(page);
@@ -10775,7 +10778,7 @@ await test("Main tabs, swiped (owner, 25 Nov): Training's drawings (the greeting
   if(!ms.length)throw new Error("no drawings on Training");
   eq(ms.every(v=>v<=-50&&v>=-1500),true,"on the page, every drawing carries on from its copy: "+ms.join(","));
 },{prefs:{anim:true}});
-await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pulley, the fixed elbows are as important as the technique): every exercise the programs use has its setup and steps, in both languages; the page shows it first; the library's own setup step is no longer cut",async page=>{
+await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pulley, the fixed elbows are as important as the technique): every exercise the programs use has its setup and steps, in both languages; the page shows it first",async page=>{
   const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));
     const P=(await import("/js/data/splits.js")).PRESETS(),names=[...new Set(P.flatMap(p=>p.days.flatMap(d=>d.ex.map(e=>e.name))))].filter(n=>!A.isActivity(n)&&E.EXDB[n]);
     const D=await (await fetch("setup.json")).json(),none=names.filter(n=>!D[n]||!D[n].u);
@@ -10783,7 +10786,7 @@ await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pul
     const own=n=>!D[n].u&&!D[n].U&&D[n].h.length===3;
     const odd=Object.keys(D).filter(n=>!E.EXDB[n]||!own(n)&&(D[n].u.length<1||D[n].u.length!==D[n].U.length)||D[n].h.length!==D[n].H.length||(names.includes(n)&&D[n].h.length<3)||(D[n].U||[]).concat(D[n].H).flat().filter((x,i)=>/[\u0600-\u06ff]/.test(x)).length!==(D[n].U||[]).length+D[n].H.length);
     const inc=E.exSetup("Barbell Incline Bench Press - Medium Grip")[0];S.prefs.lang="ar";const ar=E.exSetup("Triceps Pushdown - Rope Attachment").length;S.prefs.lang="en";
-    return [none,odd,inc[0],/30 degrees/.test(inc[1]),ar>=3,/^Secure your legs/.test(E.exSteps("Decline Barbell Bench Press")[0]),(E.exSetup("Triceps Pushdown")||[])[0][0]==="Pulley"&&E.exSteps("Triceps Pushdown").length>0,E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/this will be your starting position/i.test(x))).length];});
+    return [none,odd,inc[0],/30 degrees/.test(inc[1]),ar>=3,/^Lower the bar slowly/.test(E.exSteps("Decline Barbell Bench Press")[0]),(E.exSetup("Triceps Pushdown")||[])[0][0]==="Pulley"&&E.exSteps("Triceps Pushdown").length>0,E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/this will be your starting position/i.test(x))).length];});
   eq(r,[[],[],"Bench",true,true,true,true,0]);
   /* Two things the library said that could hurt: a bar lowered onto the neck, a back overextended by the weight. */
   eq(await page.evaluate(async()=>{const E=await import("/js/data/exercises.js");return E.LIB.filter(l=>(E.exSteps(l[0])||[]).some(x=>/on your neck\.|hyperextend the lower back/i.test(x))).map(l=>l[0]);}),[]);
@@ -10793,7 +10796,7 @@ await test("How an exercise is set up (owner, 27 Dec: the bench's angle, the pul
 });
 await test("An exercise opens at once on a slow connection (owner, 27 Dec: taps that did nothing): its page does not wait for the steps, holds their place, and draws only their panel when they come",async page=>{
   let go;const held=new Promise(r=>go=r);
-  await page.route("**/instructions.json*",async r=>{await held;await r.continue().catch(()=>0);});
+  await page.route("**/setup.json*",async r=>{await held;await r.continue().catch(()=>0);});
   await page.reload();await pause(page,900);
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="library";await (await import("/js/data/exercises.js")).loadExDB();(await import("/js/ui/render.js")).render();});await pause(page,400);
   await page.tap('#app [data-exdetail]');await page.waitForSelector("#sheet .exd-how",{timeout:1500});
@@ -11390,6 +11393,48 @@ await test("My coach and People I help: one message shows the week, the coach ad
   await page.tap("#app [data-tmstop]");await pause(page,400);await page.tap("#sheet .cf-ok, #sheet .btn >> nth=0");await pause(page,400);
   eq(await ev(page,"S.helpers.length"),0,"stopped");await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team={p:"paste"};(await import("/js/ui/render.js")).render();});await page.fill("#tm_txt",m2);await page.tap("#app [data-tmread]");await pause(page,700);
   eq(await page.$eval("#tm_err",e=>e.textContent.length>10),true,"and what they send no longer opens");
+});
+
+/* 5.16: 856 exercises showed the library's long English steps, in the Arabic app too. */
+await test("Every exercise in the library says how it is done in a few short steps, in Arabic too",async page=>{
+  const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));
+    const all=E.LIB.map(l=>l[0]).filter(n=>!A.isActivity(n)&&n!=="Iron Cross"),bad={none:[],long:[],latin:[],uneven:[]},n=x=>x.join(" ").split(/\s+/).length;
+    for(const x of all){S.prefs.lang="en";const e=E.exSteps(x)||[];S.prefs.lang="ar";const a=E.exSteps(x)||[];if(e.length<2){bad.none.push(x);continue;}
+      if(n(e)>75||n(a)>75)bad.long.push(x+" "+n(e)+" "+n(a));if(a.some(y=>!/[\u0600-\u06ff]/.test(y)||/[a-z]{4}/.test(y)))bad.latin.push(x);if(a.length!==e.length)bad.uneven.push(x);}
+    S.prefs.lang="en";return bad;});
+  eq(r,{none:[],long:[],latin:[],uneven:[]});
+});
+
+/* 5.16 (owner, 29 Dec: "Design. Do ur suggestion"). */
+await test("Text size: in Look, for the whole app at once, there before the first paint, nothing cut at the largest in either language, and Normal takes it back",async page=>{
+  const go=o=>page.evaluate(async o=>{const V=(await import("/js/ui/view.js")).V;V.train="hub";V.pset=false;V.sheet=null;Object.assign(V,o);(await import("/js/ui/render.js")).render();window.scrollTo(0,0);},o);
+  const size=()=>page.$eval("#app .pgfold-n",e=>parseFloat(getComputedStyle(e).fontSize));
+  await go({tab:"profile",ptab:"body"});const s0=await size();
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_app");});await pause(page,400);await page.tap('#sheet [data-textsize="2"]');await pause(page,300);
+  const s2=await size();eq([await page.evaluate(()=>document.documentElement.getAttribute("data-text")),s2/s0>1.2&&s2/s0<1.35,await ev(page,"S.prefs.text")],["2",true,2],"the page behind grows at once: "+s0+" to "+s2);
+  for(const L of ["en","ar"]){
+    await page.evaluate(async L=>{const st=await import("/js/state.js");st.S.prefs.lang=L;st.saveDB();},L);
+    /* Set by index.html, before any module has run. */
+    await page.route("**/js/app.js*",r=>r.abort());await page.reload().catch(()=>{});eq(await page.evaluate(()=>document.documentElement.getAttribute("data-text")),"2","before the app has started, "+L);
+    await page.unroute("**/js/app.js*");await page.reload();await page.waitForSelector("#app *");await pause(page,900);
+    for(const o of [{tab:"train"},{tab:"food"},{tab:"profile",ptab:null},{tab:"profile",ptab:"body"},{tab:"profile",ptab:"strength"},{tab:"profile",pset:true}]){
+      await go(o);await pause(page,250);
+      eq(await page.evaluate(()=>{const o=[];if(document.documentElement.scrollWidth>innerWidth+1)o.push("the page is wider than the screen");
+        document.querySelectorAll("#app h1,#app h2,#app h3,#app button,nav button").forEach(e=>{const c=getComputedStyle(e),r=e.getBoundingClientRect();if(r.width<3||c.overflow==="visible"||c.overflowX==="auto"||c.overflowX==="scroll")return;
+          if(e.scrollWidth>e.clientWidth+2&&c.textOverflow!=="ellipsis"&&e.innerText&&!e.querySelector("img,svg"))o.push(e.className+": "+e.innerText.slice(0,30));});return o;}),[],"nothing cut, "+L+" "+JSON.stringify(o));}}
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_app");});await pause(page,400);await page.tap('#sheet [data-textsize="0"]');await pause(page,300);
+  eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-text"),localStorage.getItem("bunyan:text")]),[null,"0"],"Normal");
+});
+
+await test("Body: Measurements, Body composition and Progress photos are one line each, open in their place, and stay open as the page is drawn again",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="profile";V.ptab="body";(await import("/js/ui/render.js")).render();});await pause(page,400);
+  const f=()=>page.$$eval("#app .pgfold",a=>a.map(e=>[e.dataset.pgf,e.open,Math.round(e.getBoundingClientRect().top+scrollY)]));
+  const a=await f();eq(a.map(x=>x.slice(0,2)),[["meas",false],["comp",false],["photos",false]],"three lines, closed");
+  eq(await page.$$eval("#app .pgfold>summary",a=>a.every(e=>e.getBoundingClientRect().height>=44)),true,"each big enough to tap");
+  await page.tap('#app .pgfold[data-pgf="comp"]>summary');await pause(page,400);await page.evaluate(async()=>(await import("/js/ui/render.js")).render());await pause(page,300);
+  const b=await f();eq([b.map(x=>x[1]),b[0][2]===a[0][2],b[1][2]===a[1][2],b[2][2]>a[2][2]],[[false,true,false],true,true,true],"open in its place, and still open");
+  eq(await page.$eval('#app .pgfold[data-pgf="comp"] [data-sheet="inbody"]',e=>e.getBoundingClientRect().height>0),true,"what it holds is there");
+  await page.tap('#app .pgfold[data-pgf="comp"]>summary');await pause(page,300);eq((await f()).map(x=>x.slice(1)),a.map(x=>x.slice(1)),"and closed again");
 });
 
 console.log("\n"+passes+" passed, "+fails+" failed");

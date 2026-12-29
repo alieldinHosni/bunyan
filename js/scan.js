@@ -8,7 +8,7 @@
 
    ZXing is 328 KB, so it is fetched on first use rather than precached: a browser
    with the native detector never downloads it at all, and the service worker's
-   cache-first handler keeps it after the first fetch. instructions.json is kept out
+   cache-first handler keeps it after the first fetch. setup.json is kept out
    of the precache for the same reason.
 
    The overlay is built and owned here, outside #app and #sheet, because render()

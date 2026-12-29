@@ -19,7 +19,7 @@ import {cardioWeek} from "../../engine/cardio.js";
 import {rateOf, weeklyVolume, bodyFat, daysBetween, e1rmSeries, liftHalf, liftProgress, measurements, nutrition, overview, strengthIndex, TOL, topLifts, weighIns, weightChange, cardio, challenges, liftHistory, milestones, monthRecap, repsOnly, repsSeries, smoothWeights, steps, weeklySetsAvg} from "../../engine/stats.js";
 import {goalTrend} from "../../engine/forecast.js";
 import {foodName} from "../../engine/nutrition.js";
-import {ensureSessionIds, S} from "../../state.js";
+import {CUR, ensureSessionIds, S} from "../../state.js";
 import {fmtW, inLb, toDisp, wUnit} from "../../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../../util.js";
 import {inDays, seg, V} from "../view.js";
@@ -543,6 +543,11 @@ function goalRef(sw){
    read from four weigh-ins spanning two weeks of the last 28 days (js/engine/body.js). */
 function fill2(s,n){return s.replace("{n}",n);}
 
+/* One line until it is opened; which are open is kept while the app is (V.pgo, set as they toggle). */
+function fold(id,name,val,body){
+  return '<details class="pgfold" data-k="pgf:'+id+'" data-pgf="'+id+'"'+((V.pgo||{})[CUR+id]?' open':'')+'><summary><span class="pgfold-n">'+esc(name)+'</span>'+(val?'<span class="pgfold-v">'+val+'</span>':'')
+   +'<span class="ico ico-chev" aria-hidden="true"></span></summary><div class="pgfold-b">'+body+'</div></details>';}
+if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("toggle",function(e){var i=e.target&&e.target.dataset&&e.target.dataset.pgf;if(i&&e.target.closest("#app"))(V.pgo=V.pgo||{})[CUR+i]=e.target.open;},true);
 function vBody(r){
   var wc=weightChange(),tr=goalTrend(),top="",h='<!--sec--><div class="pghero'+(tr?' '+tr.status:'')+'">';
   if(!wc)h+=art("body",{cls:"pgbody-art"})+tooFew(t("No weigh-ins yet."));
@@ -568,12 +573,13 @@ function vBody(r){
   if(wc)h+='<button class="pv-more" data-sheet="weighins"><span>'+esc(t("All weigh-ins"))+'</span><b class="num">'+weighIns().length+'</b><span class="ico ico-chev" aria-hidden="true"></span></button>';
 
   var ms=measurements();
-  h+=lbl(t("Measurements"),'<button class="pglink" data-sheet="measure">'+esc(t(ms.length?"Update":"Add"))+'</button>');
-  h+=measFig(ms);
+  /* The three lesser parts are a line each, with its figure, opened in place (owner's yes, 29 Dec: the page was two and a half screens). */
+  var ws=ms.filter(function(m){return m.k==="waist";})[0]||ms[0];
+  h+='<!--sec--><div class="pgfolds">'+fold("meas",t("Measurements"),ws?t({neck:"Neck",chest:"Chest",arms:"Arms",waist:"Waist",hips:"Hips",thighs:"Thighs",calves:"Calves"}[ws.k])+' <span class="num">'+r1(ws.v)+'</span> '+esc(t("cm")):esc(t("Add")),
+    measFig(ms)+'<button class="btn g" data-sheet="measure">'+esc(t(ms.length?"Update":"Add"))+'</button>');
 
   var bf=bodyFat(),ibE=bf.src==="entered"?(S.body||[]).filter(function(b){return b.date===bf.date&&b.src==="inbody";})[0]:null;
-  h+=lbl(t("Body composition"));
-  h+='<div class="pgbc">';
+  var bc=h;h='<div class="pgbc">';
   if(bf.bf==null){
     var need=bf.need.map(function(k){return t({height:"height",waist:"waist",neck:"neck",hips:"hips"}[k]);});
     /* What is missing, each a tap to where it is entered (owner, 21 Dec: no paragraphs). */
@@ -591,9 +597,10 @@ function vBody(r){
     if(ibE)h+=[["smm","Skeletal muscle mass",1],["vfl","Visceral fat level"],["ibscore","InBody score"]].filter(function(f){return ibE[f[0]]!=null;})
       .map(function(f){return '<div class="pgm"><span>'+esc(t(f[1]))+'</span><b class="num">'+(f[2]?toDisp(ibE[f[0]])+' '+esc(wUnit()):ibE[f[0]])+'</b><span></span></div>';}).join("");}
   h+='<button class="btn g" data-sheet="inbody">'+esc(t("Add an InBody result"))+'</button></div>';
+  h=bc+fold("comp",t("Body composition"),bf.bf!=null?esc(t("{n}% fat")).replace("{n}%",'<span class="num">'+bf.bf+'%</span>'):"",h);
 
   var ph=photoList(function(){if(V.tab==="profile"&&V.ptab==="body")render();});
-  h+=lbl(t("Progress photos"),ph&&ph.length>=2?'<button class="pglink" data-phcmp="1">'+esc(t("Compare"))+'</button>':'');
+  bc=h;h=ph&&ph.length>=2?'<button class="btn g" data-phcmp="1">'+esc(t("Compare"))+'</button>':'';
   if(ph===false)h+=noneCard(t("This browser will not store photos. Open Bunyan from the home screen or in Safari or Chrome."));
   else if(ph===null)h+='<div class="pgphotos"><div class="skel pgph-sk"></div></div>';
   else{
@@ -606,6 +613,7 @@ function vBody(r){
        +'<img src="'+p.url+'" alt="" width="'+(p.w||300)+'" height="'+(p.h||400)+'" decoding="async">'
        +'<span>'+esc(dateStr(p.d))+'</span></button>';}).join("")+'</div>';
     h+='<p class="pgnote">'+esc(t("Kept on this phone only. Backups do not include photos."))+'</p>';}
+  h=bc+fold("photos",t("Progress photos"),ph&&ph.length?'<span class="num">'+ph.length+'</span>':"",h)+'</div>';
   return {top:top,range:!!wc,h:h};}
 
 /* ---- Habits: eating, steps and cardio, which feed the rest ------------------------ */

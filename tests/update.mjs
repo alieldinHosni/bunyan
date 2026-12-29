@@ -80,7 +80,7 @@ p=await reopen();eq(await ver(p),N,"and the app stays on the one it had");
 /* How every exercise is done: read once, it is kept apart from the release, so an update does not cost it again (27 Dec). */
 const steps=p=>p.evaluate(async()=>{const E=await import("/js/data/exercises.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));return (E.exSteps("Leg Press")||[]).length>1;});
 eq(await steps(p),true,"the steps of an exercise load");
-eq((await media(p)).filter(x=>/instructions/.test(x)).length,1,"and are kept, apart from the release");
+eq((await media(p)).filter(x=>/setup\.json/.test(x)).length,1,"and are kept, apart from the release");
 
 /* The next release, whole: it waits, then opens with everything kept. */
 hole=null;release=N+2;
