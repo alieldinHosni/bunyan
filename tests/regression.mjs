@@ -1507,7 +1507,7 @@ await test("Advice taken is not advice turned down (4.64, owner 27 Dec): a yes l
     (await import("/js/engine/plan.js")).buildPlan();const m=F.macroTargets();Object.assign(S.goals,{kcal:m.kcal-600,p:m.p,c:m.c,f:m.f});(await import("/js/engine/drift.js")).rebase("food");st.saveDB();});
   await coach(page,"coach");await pause(page,600);
   await page.tap('[data-pckeep="kcal-down"]');await pause(page,600);
-  const row=await page.$eval("#app .pcagain",e=>e.innerText.replace(/\s+/g," "));if(!/Advice you turned down/.test(row)||!/calories/i.test(row))throw new Error(row);
+  const row=await page.$eval("#app .pcagain",e=>e.innerText.replace(/\s+/g," "));if(!/Advice you turned down/.test(row)||!/calorie/i.test(row))throw new Error(row);
   await page.tap("[data-pcreset]");await pause(page,600);
   await page.tap('[data-pcfix="kcal-down"]');await pause(page,700);
   eq([!!(await page.$("#app .pcagain")),/kcal now/.test(await page.$eval(".toast",e=>e.innerText)),!/The rest is kept/.test(await page.$eval(".toast",e=>e.innerText))],[false,true,true]);
@@ -3813,7 +3813,7 @@ await test("Coach: a lift getting harder at the same weight is raised with its r
   /* 3.46: the reason is folded under Why?, a tap away. */
   await page.tap('#app .coach .pcf-why summary');await pause(page,200);
   const card=await page.$eval('#app .coach',e=>e.innerText);
-  if(!/feeling harder/.test(card)||!/RPE 7 to 9/.test(card))throw new Error("card: "+card);
+  if(!/feeling harder/.test(card)||!/from 7 to 9 out of 10/.test(card))throw new Error("card: "+card);
   await page.tap('#app .coach [data-cofix]');await pause(page,300);
   eq(await ev(page,"[!!(S.deload&&S.deload.until),Object.keys(S.coachDismiss||{}).length]"),[true,1],"lighter week on, insight quiet");
   await page.tap('.toast-undo');await pause(page,300);
@@ -5063,7 +5063,8 @@ await test("The coach's part of a page (5.08): food under Add food, training und
     V.tab="train";V.train="days";R.render();await w(200);const train=ids("#app .cpart>ol>li"),order=(()=>{const p=document.querySelector("#app .cpart"),a=document.querySelector("#app .training-actions");return !p||p.getBoundingClientRect().top>a.getBoundingClientRect().bottom;})();
     V.tab="food";R.render();await w(300);const food=ids("#app .cpart:not(.curg)>ol>li"),ring=[...document.querySelectorAll("#app .fring-sig")].map(e=>e.dataset.k.slice(5)),add=document.querySelector("#app .fadd").getBoundingClientRect().bottom,p=document.querySelector("#app .cpart:not(.curg)");
     return {train,food,ring,order,under:!p||p.getBoundingClientRect().top>add,wantF:H.coachAsks("food").map(s=>s.id),wantT:H.coachAsks("train").filter(s=>!/checkin|monthly/.test(s.source)&&!H.urgent(s)).map(s=>s.id)};});
-  eq(r.train,r.wantT.slice(0,3),"Training has its own");eq(r.food.concat(r.ring).sort(),r.wantF.slice().sort(),"Food has all of its own, the ring saying the calories one");
+  /* One at a time since 5.14 (owner: "say less, more clearly"); the rest are behind the bell. */
+  eq(r.train,r.wantT.slice(0,1),"Training has its first");eq(r.food,r.wantF.filter(x=>r.ring.indexOf(x)<0).slice(0,1),"Food its first, but the calories one, which the ring says");
   eq([r.order,r.under,r.train.filter(x=>r.food.indexOf(x)>=0)],[true,true,[]],"each below its page's own buttons, and nothing twice");
   /* Something about their health goes above the day, and stays there. */
   const u=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),st=await import("/js/state.js"),S=st.S;S.prefs.avoid=["nuts"];S.mealSlots=[{id:"Snack",name:"Snack",plan:[{n:"Almonds",fid:"almonds",grams:30,kcal:174,p:6,c:6,f:15}]}];st.saveDB();
@@ -6963,17 +6964,17 @@ await test("Today card: every state — a training day, nothing leading, a light
             :(V.sheet==="ready"&&!s.active)||(!!s.active&&!!document.querySelector(".sess"));},state);
         eq(got,true,state+": one tap reaches what it says");}}}
 },{db:seedNov5(),init:clockAt(2026,11,5)});
-await test("Training asks calmly whatever the data (5.08): nothing asked in the Today card, one housekeeping card, and the rest in the coach's part, three at most; put off, only that one goes",async page=>{
+await test("Training asks calmly whatever the data (5.08): nothing asked in the Today card, one housekeeping card, and one in the coach's part, the most important; put off, the next one takes its place",async page=>{
   await todayState(page,"all");
   const h=await headOf(page);
   if(h.train.indexOf("weigh-in")>=0&&h.train.indexOf("backup")>=0)throw new Error("two housekeeping signals kept");
   const see=()=>page.evaluate(()=>{const app=document.getElementById("app"),c=app.querySelector('[data-k="today"]');
-    return [c.querySelectorAll('[data-k^="lead:"]').length,app.querySelectorAll("[data-prompt]").length,app.querySelectorAll('[data-prompt][data-k="hk:backup"]').length,app.querySelectorAll(".cpart>.cfor>li").length<=3,
+    return [c.querySelectorAll('[data-k^="lead:"]').length,app.querySelectorAll("[data-prompt]").length,app.querySelectorAll('[data-prompt][data-k="hk:backup"]').length,app.querySelectorAll(".cpart>.cfor>li").length===1,
       !!app.querySelector('.cpart [data-k="cp:deload-due"]'),!!app.querySelector('.cpart [data-missdo],.cpart [data-missadj]')];});
-  eq(await see(),[0,1,1,true,true,true],"the backup its one card; the lighter week and the missed day in the coach's part");
+  eq(await see(),[0,1,1,true,true,false],"the backup its one card; the lighter week in the coach's part, the missed day behind the bell");
   await page.evaluate(()=>{window.__kept=[...document.querySelectorAll('#app *')].filter(e=>!e.closest(".cpart")&&!e.querySelector(".cpart")&&!e.closest(".hacts")&&!e.querySelector(".hacts"));});
   await page.tap('#app .cpart [data-k="cp:deload-due"] [data-deload="later"]');await pause(page,700);
-  eq([(await see())[4],await page.evaluate(()=>window.__kept.filter(e=>!e.isConnected).length)],[false,0],"put off: it goes, nothing outside its part re-made");
+  eq([(await see()).slice(3),await page.evaluate(()=>window.__kept.filter(e=>!e.isConnected).length)],[[true,false,true],0],"put off: the missed day in its place, nothing outside its part re-made");
 },{db:seedNov5(),init:clockAt(2026,11,5)});
 await test("Today card: a finished set in a workout left open changes only the card (the next exercise), and it is drawn offline after a reload",async(page,env)=>{
   await page.evaluate(()=>navigator.serviceWorker.ready);await page.reload();await pause(page,1200);

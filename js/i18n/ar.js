@@ -3392,7 +3392,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "Show me": "أرني",
 "Kept as it is.": "تركناه كما هو.",
 "{ex} is feeling harder": "{ex} أصبح أصعب",
-"The same {w} × {r} went from {a} to {b} out of 10 in effort over your last {n} workouts. You are tired, not weaker. A lighter week usually clears it.": "نفس {w} × {r} ارتفع مجهوده من {a} إلى {b} من 10 في آخر {n} تمارين. أنت متعب ولم تضعف. أسبوع أخف يكفي عادةً.",
+"The same {w} × {r} went from {a} to {b} out of 10 in effort over your last {n} workouts. You are probably tired, not weaker. A lighter week usually clears it.": "نفس {w} × {r} ارتفع مجهوده من {a} إلى {b} من 10 في آخر {n} تمارين. أنت متعب غالبًا ولم تضعف. أسبوع أخف يكفي عادةً.",
 "Take a lighter week": "خذ أسبوعًا خفيفًا",
 "{ex} is going backwards": "مستواك في {ex} يتراجع",
 "{ex} has stopped improving": "توقّف تقدّمك في {ex}",

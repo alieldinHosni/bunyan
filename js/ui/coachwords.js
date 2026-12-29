@@ -15,7 +15,7 @@ function muscleList(ms,key){
 function words(c){
   var ex=c.name?exName(c.name):"";
   if(c.kind==="fatigue")return [fill(t("{ex} is feeling harder"),{ex:ex}),
-    fill(t("The same {w} × {r} went from {a} to {b} out of 10 in effort over your last {n} workouts. You are tired, not weaker. A lighter week usually clears it."),
+    fill(t("The same {w} × {r} went from {a} to {b} out of 10 in effort over your last {n} workouts. You are probably tired, not weaker. A lighter week usually clears it."),
       {w:fmtW(c.w),r:c.r,a:c.from,b:c.to,n:c.points}),t("Take a lighter week"),"deload"];
   if(c.kind==="falling")return [fill(t("{ex} is going backwards"),{ex:ex}),
     c.work?fill(t("Your best set on it has been about {p}% lower for {n} weeks. That usually means you need rest, not that you lost strength. A lighter week usually brings it back."),{p:c.work,n:c.weeks}):
