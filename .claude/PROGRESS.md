@@ -1,3 +1,13 @@
+# BUNYAN 5.27 — a coach builds the whole plan — 29 December 2026
+
+Owner: "the coach can actually build the whole training and food plan for their trainee … full access to the exercises and food library … build their trainee's profile, add the email and invite them … super organized in case the coach has a lot of trainees".
+- **A workspace for each person** (`js/ui/studio.js`): a profile of its own on the coach's phone (PROFILES `work:{by,pid}`), never listed with the profiles, in which the app's own pages work on that person's plan: My program, templates, every exercise, the meal plan, every food, the targets, the assessment. So the coach has all the app has, and there is one builder to keep, not two. Its root page takes the place of Training, Food and Profile; every page inside carries whose plan it is; nothing in it can be trained or logged.
+- **Three ways to begin**: answer the questions for them and Bunyan drafts it; choose or build; copy a program or a meal plan of one's own, or another person's.
+- **The invitation** (`engine/team.js` packInvite, cleanInvite): by WhatsApp, email or copied, the plan in it. In a new app, "I was invited by a coach" on the welcome reads it. What the coach answered is not asked again, except who they are, their health, sore spots and what they do not eat: those are theirs to say, the coach's own answer about health is never sent, and the plan is judged by them before it can be accepted.
+- **What is sent is what differs** from their plan as last seen. Work not sent yet is never overwritten by an update of theirs.
+- **Many people**: Needs you, Setting up and groups as filters, a search past seven, closer rows past four. An answer is shown for a week. Someone who began this week is not said to have logged no food.
+- Sent by message until there is a server: the short link and live following come with it.
+
 # BUNYAN 5.26 — a coach's pages, from the coach's side — 29 December 2026
 
 Owner, of the pages of 4.81: "These pages could be better", "this process needs to be super easy and effective … easy to understand where they're at and amend if needed"; then, of a mock-up on two phones, "Yes build the coach pages with the notifications".

@@ -68,7 +68,7 @@ function foodDays(){return Object.keys(S.days||{}).filter(function(d){var m=(S.d
 var TM=null;
 function teamLib(then){if(TM){if(then)then(TM);return;}import("../team.js").then(function(m){TM=m;m.register();if(then)then(m);});}
 /* Someone's plan, in their workspace (js/ui/studio.js), loaded with the pages above. */
-function vWork(){if(TM)return TM.studioHome();teamLib(function(){render();});return '<div class="fs tm" data-k="tmwait"></div>';}
+function vWork(again){if(TM)return TM.studioHome();teamLib(function(){again();});return '<div class="fs tm" data-k="tmwait"></div>';}
 function workTag(h){return TM&&(V.assess||h.indexOf('data-k="studio"')<0)?TM.studioTag()+h:h;}
 function teamLine(){var l=S.helpers||[],h=l[0];if(!h)return t("Send your progress on WhatsApp, for free");
   var w=l.filter(function(x){return x.wait;})[0];if(w)return t(w.wait.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",w.to);

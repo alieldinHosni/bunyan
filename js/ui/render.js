@@ -291,7 +291,7 @@ function render(){
   /* Someone's plan being built (js/ui/studio.js): Training, Food and Profile have one page there, and every page
      inside says whose plan it is. */
   if(V.assess)h=vAssess();
-  else if(inwork&&(V.tab!=="train"||V.train==="days"||V.train==="hub")&&(V.tab!=="food"||!V.fplan&&!V.pslot&&!V.pimport))h=vWork();
+  else if(inwork&&(V.tab!=="train"||V.train==="days"||V.train==="hub")&&(V.tab!=="food"||!V.fplan&&!V.pslot&&!V.pimport))h=vWork(render);
   /* A run in progress is the Training tab, as a workout is (js/ui/run.js). */
   else if(V.tab==="train"&&S.run&&!S.active)h=vRun();
   else if(V.tab==="train")h=vTrain();

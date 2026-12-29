@@ -4174,6 +4174,8 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "You accepted that invitation already.": "قبلت هذه الدعوة من قبل.",
 "Your plan changes only when you accept.": "لا تتغير خطتك إلا بموافقتك.",
 "Your plan in Bunyan": "خطتك في بنيان",
+"Your plan from {x}": "خطتك من {x}",
+"{x} has your plan ready": "{x} جهّز خطتك",
 "Your plan is ready": "خطتك جاهزة",
 "{n} changes, not sent yet": "{n} تغييرات لم تُرسل بعد",
 "{x} wants to help you train": "{x} يريد مساعدتك في التمرين",

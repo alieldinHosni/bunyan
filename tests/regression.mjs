@@ -11470,6 +11470,42 @@ await test("My coach and People I help: one message shows the week, the coach ad
   eq(await page.$eval("#tm_err",e=>e.textContent.length>10),true,"and what they send no longer opens");
 });
 
+/* 5.27 (owner, 29 Dec): "the coach can actually build the whole training and food plan for their trainee". */
+await test("A coach adds someone, builds their whole plan with the app's own pages, invites them; the new app asks only what is theirs to say, then the plan is accepted; the coach's own plan is untouched; a change made in the workspace is sent; a restart inside it; Arabic",async(page,env)=>{
+  const click=async(p,q)=>{await p.waitForSelector(q,{state:"attached"});await p.evaluate(q=>document.querySelector(q).click(),q);await pause(p,350);},share=p=>p.evaluate(()=>{window.__s="";navigator.share=async o=>{window.__s=o.text;};}),sent=p=>p.evaluate(()=>window.__s);
+  const answer=async(p,fill)=>{const L=[];for(let i=0;i<70;i++){const s=await p.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");return V.asd?A.STEPS[V.asd.step]+(V.asd.building?"*":""):"-";});if(s==="-")break;if(s==="result"){await p.waitForSelector("[data-asuse]",{timeout:20000});break;}if(s!=="result*"){if(L[L.length-1]!==s)L.push(s);await p.evaluate(async f=>{Object.assign((await import("/js/ui/view.js")).V.asd,f);(await import("/js/ui/render.js")).render();document.querySelector("[data-asnext]").click();},fill);}await pause(p,300);}return L;};
+  await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:4,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();st.curProfile().name="Hany";st.saveDB();const V=(await im("/js/ui/view.js")).V;V.assess=false;V.team=null;V.pset=false;V.tab="profile";(await im("/js/ui/render.js")).render();});
+  await share(page);const mine=await ev(page,"JSON.stringify([S.goals,S.programs,S.mealSlots])");
+  await click(page,'#app [data-team="people"]');await click(page,"#app [data-tmadd2]");await page.fill("#tm_wn","Omar");await page.fill("#tm_wm","not an email");await click(page,"#sheet [data-tmwhogo]");eq(await page.$eval("#tm_err",e=>e.textContent.length>5),true,"a wrong email is said");
+  await page.fill("#tm_wm","omar@example.com");await click(page,"#sheet [data-tmwhogo]");await page.waitForSelector("#app [data-stgo]");
+  /* The templates and the whole libraries, for Omar; and nothing to train on. */
+  await click(page,'#app [data-stgo="train"]');eq([await page.$eval("#app .st-tag",e=>e.textContent),(await page.$$("#app .pgs-c")).length>5,(await page.$$("#app [data-startday]")).length],["Omar's plan",true,0],"the templates, under his name");
+  await click(page,"#app [data-back]");await click(page,'#app [data-stgo="about"]');await answer(page,{sex:"m",age:28,height:180,weight:90,goal:"lose",health:["heart"]});await click(page,"[data-asuse]");await click(page,"[data-astrain]");
+  eq(await page.$$eval("#app .st .srow-tick",a=>a.length),4,"all four parts are ready");
+  /* The app closed and opened in the middle of it. */
+  await page.reload();await page.waitForSelector('#app [data-k="studio"]',{timeout:15000});await share(page);
+  await click(page,"#app [data-stinv]");await page.waitForSelector('#sheet [data-tminvsend="share"]:not([disabled])');await click(page,'#sheet [data-tminvsend="share"]');await pause(page,400);const inv=await sent(page);
+  eq([/BNT0\./.test(inv),inv.length<14000,await ev(page,"JSON.stringify([S.goals,S.programs,S.mealSlots])")===mine],[true,true,true],"one message; the coach's own plan is as it was: "+inv.length);
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("set_profiles");});await pause(page,300);eq((await page.$$("#sheet [data-switch]")).length,1,"his workspace is not one of the profiles");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});
+  /* His phone: an app never used. */
+  const c2=await env.ctx.browser().newContext({viewport:{width:393,height:852},hasTouch:true,serviceWorkers:"block"}),him=await c2.newPage();
+  try{
+    await him.addInitScript(()=>localStorage.setItem("bunyan:notour","1"));await him.goto(page.url().split("#")[0]);await him.waitForSelector("[data-welinv]",{timeout:15000});await pause(him,2500);await share(him);await click(him,"[data-welinv]");await him.waitForSelector("#tm_txt");await him.fill("#tm_txt",inv);await click(him,"[data-tmread]");await him.waitForSelector('[data-tmjoin="1"]');
+    eq(await him.evaluate(async()=>/heart|"health"/.test(JSON.stringify((await import("/js/ui/view.js")).V.team.inv.who))),false,"what the coach said of his health is not in it");
+    await click(him,'[data-tmjoin="1"]');const asked=await answer(him,{});eq([asked.filter(x=>/^(use|goal|level|week|gear|mins|cardio|likes)$/.test(x)),["health","limits","avoid"].every(x=>asked.indexOf(x)>=0)],[[],true],"only what is his to say: "+asked);
+    await click(him,"[data-asuse]");await him.waitForSelector("#app [data-tmtake]",{timeout:15000});await click(him,"#app [data-tmtake]");await pause(him,500);
+    eq(await him.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [!!S.helpers[0].wait,S.helpers[0].ans.f.indexOf("program")>=0,S.helpers[0].ans.f.indexOf("meals")>=0,S.programs.length>0];}),[false,true,true,true],"accepted, and his");
+    await pause(him,400);await click(him,"#app [data-tmsend]");await pause(him,700);const up=await sent(him);
+    await click(page,"#app [data-tmpaste]");await page.fill("#tm_txt",up);await click(page,"#app [data-tmread]");await page.waitForSelector("#app .tm-pill.ok");
+    eq((await page.$$('#app [data-k^="tf:"]')).length,0,"on his first day nothing is held against him");
+    await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');eq(await page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().length),0,"opened again: his plan, nothing changed");
+    await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal+=50;st.saveDB();(await import("/js/ui/render.js")).render();});await click(page,"#app [data-stsend]");await click(page,"#sheet [data-tmout]");await pause(page,600);const m=await sent(page);
+    await click(him,"#app [data-tmpaste]");await him.fill("#tm_txt",m);await click(him,"#app [data-tmread]");await him.waitForSelector("#app .tm-new");eq((await him.$$("#app .tm-cr")).length,1,"one change, as one suggestion");
+  }finally{await c2.close();}
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();const V=(await import("/js/ui/view.js")).V;V.team={p:"people"};(await import("/js/ui/render.js")).render();});await pause(page,300);await click(page,"#app .tm-p");await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');
+  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Omar/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
+});
+
 /* 5.16: 856 exercises showed the library's long English steps, in the Arabic app too. */
 await test("Every exercise in the library says how it is done in a few short steps, in Arabic too",async page=>{
   const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));

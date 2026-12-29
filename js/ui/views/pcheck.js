@@ -164,7 +164,7 @@ function urgentPart(side,not){
 function teamWaits(){return (S.helpers||[]).filter(function(h){return h.wait;});}
 function teamCard(h){
   var c=h.wait,nm=h.to||c.from||t("Your coach");
-  return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(c.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",nm))+'</span><span class="srow-s">'+esc(t(c.ch.length?"See it, then accept or not":"Read it"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
+  return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.first&&c.ch.length?"{x} has your plan ready":c.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",nm))+'</span><span class="srow-s">'+esc(t(c.ch.length?"See it, then accept or not":"Read it"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
 /* The number on the bell. */
 function adviceCount(){return teamWaits().length+coachAsks().filter(function(s){return askCard(s);}).length;}
 

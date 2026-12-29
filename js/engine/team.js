@@ -130,7 +130,9 @@ function weekOf(u,now){
     var w=u.food.filter(function(x){var n=daysApart(x[0],u.day);return n>=1&&n<=7;});
     var inf=week(u.food.map(function(x){return x[0];}));o.logged=u.food.filter(function(x){return inf(x[0]);}).length;if(o.logged>=3)sees++;
     if(w.length){o.kcal=Math.round(w.reduce(function(a,x){return a+x[1];},0)/w.length);o.p=Math.round(w.reduce(function(a,x){return a+x[2];},0)/w.length);}
-    if(o.logged<3)f("nolog",1,{n:o.logged});
+    /* Someone who has only just begun has not left anything out yet. */
+    var begun=!u.since||daysApart(u.since,u.day)>=4;
+    if(o.logged<3){if(begun)f("nolog",1,{n:o.logged});}
     else if(w.length>=3&&u.t.kcal){
       if(o.kcal<Math.max(900,u.t.kcal*.6))f("low",3,{n:o.kcal,k:u.t.kcal});
       else if(o.kcal>u.t.kcal*1.15)f("over",1,{n:o.kcal-u.t.kcal});else if(o.kcal<u.t.kcal*.8)f("under",1,{n:u.t.kcal-o.kcal});

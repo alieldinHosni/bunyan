@@ -31,7 +31,7 @@ import {hb} from "./haptic.js";
 import {SHEETS, toast, V} from "./view.js";
 import {render} from "./render.js";
 import {dropSpace, leave, openStudio, register as studioTaps, studioHome, studioTag, working} from "./studio.js";
-import {draftFrom} from "./views/assess.js";
+import {draftFrom, nextStep} from "./views/assess.js";
 import {askConfirm, ACT, closeSheet, openSheet} from "./actions.js";
 import {has, key} from "./handlers/registry.js";
 
@@ -123,11 +123,11 @@ function vJoin(){
    asks its questions first, begun from what the coach already knew. */
 function join(){
   var d=V.team,v=d.inv,f=d.f;if(!v)return;
-  helpers().push({id:d.id,key:d.key,to:v.from||"",see:f.see.slice(),may:true,at:Date.now(),sentAt:0});
+  helpers().push({id:d.id,key:d.key,to:v.from||"",see:f.see.slice(),may:true,at:Date.now(),sentAt:0,first:1});
   var h=helpers()[helpers().length-1];if(v.ch.length||v.note)h.wait=joined(null,{at:v.at,from:v.from,note:v.note,ch:v.ch});
   if(v.name&&unnamed()&&ACT.renameprofile)ACT.renameprofile(v.name);
   S.prefs.welcomed="invite";
-  if(!S.onboarded){S.invited=v.who||{};saveDB();V.team=null;V.assess=true;V.asd=draftFrom();V.asd.step=1;}
+  if(!S.onboarded){S.invited=v.who||{};saveDB();V.team=null;V.assess=true;V.asd=draftFrom();V.asd.step=V.asd.known?nextStep(V.asd,1):1;}
   else{saveDB();V.team={p:"mine"};}
   render();window.scrollTo(0,0);}
 
@@ -221,7 +221,8 @@ function vPerson(){
   var u=x.up,w=weekOf(u),hold=awaits(x),h='<div class="fs tm">'+top(x.name||t("Someone"),fill(t("Updated {d}"),{d:ago(u.day)}),topAct('data-tmsay="'+esc(x.id)+'"',"msg",t("Send a message")))
     +'<p class="tm-gist">'+esc(gist(u,w))+'</p>';
   if(w.old>7)h+=mendBtn(x,{k:"old"},true);
-  if(x.sent&&x.sent.ch.length){var a=answerOf(x);
+  /* An answer is news for a week. */
+  if(x.sent&&x.sent.ch.length&&(!answerOf(x)||daysApart(dayOfAt(x.sent.at),today())<8)){var a=answerOf(x);
     h+='<section class="tm-k" data-k="tmsent"><span class="tm-pill '+(a==="yes"?"ok":a==="no"?"bad":"")+'">'+esc(t(a==="yes"?"Accepted":a==="part"?"Accepted in part":a==="no"?"Not accepted":"Waiting for an answer"))+'</span><p class="tm-kt">'+x.sent.ch.map(sentSays).join("<br>")+'</p>'
      +'<p class="tm-n">'+esc(fill(t("You sent it {d}."),{d:ago(dayOfAt(x.sent.at))}))+(a?'':' '+esc(t("Their next update says whether they took it.")))+'</p></section>';}
   /* Sent already for it: what is worth a look waits for the answer with it. */
@@ -396,14 +397,16 @@ function joined(a,b){
 function offOf(id){var o=V.team.off=V.team.off||{};return o[id]=o[id]||{};}
 /* Answered: what was taken, for their coach to read, and nothing up to it opens again. */
 function answered(h,f){
-  var w=h.wait;h.seen=w.at;h.ans=w.ch.length?{at:w.ats||[w.at],f:f}:h.ans;if(!h.ans)delete h.ans;delete h.wait;}
+  var w=h.wait;delete h.first;h.seen=w.at;h.ans=w.ch.length?{at:w.ats||[w.at],f:f}:h.ans;if(!h.ans)delete h.ans;delete h.wait;}
 function waitCard(h0){
   var c=h0.wait;if(!c)return "";
   if(c.ch.some(function(x){return x.f==="meals";})&&FOODS<2){if(!FOODS){FOODS=1;loadFoods(function(){FOODS=2;render();});}return "";}
-  var off=offOf(h0.id),nm=h0.to||c.from||t("Your coach"),W=weigh(c.ch,off),can=0,one=c.ch.length===1;
-  var h='<section class="tm-k tm-new" data-k="tmw:'+c.at+'"><div class="tm-h">'+face(nm)+'<span><b>'+esc(fill(t(c.ch.length?"{x} suggests":"{x} says"),{x:nm}))+'</b><small>'+esc(ago(dayOfAt(c.at)))+'</small></span></div>';
+  var off=offOf(h0.id),nm=h0.to||c.from||t("Your coach"),W=weigh(c.ch,off),can=0,left=W.list.filter(function(r){return !r.j.same;}).length,one=c.ch.length===1;
+  var h='<section class="tm-k tm-new" data-k="tmw:'+c.at+'"><div class="tm-h">'+face(nm)+'<span><b>'+esc(fill(t(h0.first&&c.ch.length?"Your plan from {x}":c.ch.length?"{x} suggests":"{x} says"),{x:nm}))+'</b><small>'+esc(ago(dayOfAt(c.at)))+'</small></span></div>';
   if(c.note)h+='<blockquote class="tm-q" dir="auto">'+esc(c.note)+'</blockquote>';
   if(c.ch.length)h+='<div class="tm-ch">'+W.list.map(function(r,i){
+    /* What they have already is not a change: said only when there is nothing else. */
+    if(r.j.same&&left)return '';
     var x=r.c,j=r.j,on=r.on;if(on)can++;
     var body=x.f==="program"?'<small>'+valSays("program",nowOf("program"))+ARR()+'<b>'+esc(planName(x.now.program.name))+'</b> · '+n(planSummary(x.now).days)+' '+esc(t("days"))+'</small>'
       :x.f==="meals"?'<small>'+n(planSummary(x.now).meals)+' '+esc(t("meals"))+' · '+n(fmtN(Math.round(planSummary(x.now).kcal)))+' '+esc(t("kcal"))+'</small>'
@@ -415,7 +418,7 @@ function waitCard(h0){
     var inn='<span><b>'+esc(t(LBL[x.f]))+'</b>'+body+nt+'</span>';
     return one?'<div class="tm-cr on">'+inn+'</div>':'<button class="tm-cr'+(on?' on':'')+'" data-tmtick="'+esc(h0.id)+'|'+i+'" role="checkbox" aria-checked="'+on+'"'+(j.ok&&!j.same?'':' disabled')+'>'+inn+'<i aria-hidden="true">'+(on?fi("check"):'')+'</i></button>';}).join("")+'</div>';
   var id=esc(h0.id);
-  return h+(can?'<div class="tm-two"><button class="btn g" data-tmno="'+id+'">'+esc(t("No thanks"))+'</button><button class="btn" data-tmtake="'+id+'">'+esc(t(can===c.ch.length?"Accept":"Accept {n}").replace("{n}",can))+'</button></div>':'<button class="btn tm-b" data-tmno="'+id+'">'+esc(t("Got it"))+'</button>')+'</section>';}
+  return h+(can?'<div class="tm-two"><button class="btn g" data-tmno="'+id+'">'+esc(t("No thanks"))+'</button><button class="btn" data-tmtake="'+id+'">'+esc(t(can===left?"Accept":"Accept {n}").replace("{n}",can))+'</button></div>':'<button class="btn tm-b" data-tmno="'+id+'">'+esc(t("Got it"))+'</button>')+'</section>';}
 
 /* The program a coach sent, as one of mine and in use. */
 function takeProgram(pk){

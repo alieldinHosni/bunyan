@@ -79,7 +79,7 @@ function openStudio(x,sig,take){
       w.at=up.at;w.sent="";w.base=Object.assign(planNow(),{told:1,pname:split().name,msig:sig(up.meals)});}
     else if(!w.base)w.base=planNow();
     saveDB();rootPage();render();window.scrollTo(0,0);});});}
-function rootPage(){V.tab="profile";V.train="days";V.fplan=null;V.meal=null;V.pslot=null;V.team=null;V.assess=false;V.asd=null;V.sheet=null;}
+function rootPage(){document.querySelectorAll(".toast").forEach(function(e){e.remove();});V.tab="profile";V.train="days";V.fplan=null;V.meal=null;V.pslot=null;V.team=null;V.assess=false;V.asd=null;V.sheet=null;}
 /* Back to the coach's own profile. then: on what page, and with what. */
 function leave(then){
   var w=S.work||{},by=w.by,pid=w.pid;saveDB();
