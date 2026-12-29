@@ -5,9 +5,12 @@ import {EXDB, LIB, setAlso} from "../../data/exercises.js";
 import {ALSO} from "../../data/exalso.js";
 import {searchEx, warm} from "../exsearch.js";
 import {exArabic, exName} from "../../i18n/exnames.js";
+import {matchExercise} from "../exmatch.js";
+import {loadWhole} from "../../i18n/dict.js";
 import {DEF, normalize} from "../../schema.js";
 import {S, setS} from "../../state.js";
-function run(t){
+async function run(t){
+  await loadWhole();
   if(!globalThis.EX_EXAM){t.ok(false,"the exam is needed");return;}
   var keep=S;setS(normalize(JSON.parse(JSON.stringify(DEF))));setAlso(ALSO);
   var o={key:"ar",ar:exArabic},ids=function(q){return searchEx(q,o).list.map(function(l){return l[0];});};
@@ -25,5 +28,6 @@ function run(t){
   t.eq(searchEx("press",{key:"ar",ar:exArabic,mine:function(n){return n==="Tate Press"?3:0;}}).score["Tate Press"]>searchEx("press",o).score["Tate Press"],true,"their own, sooner");
   LIB.push(["Zeppelin Raise","Shoulders","Dumbbell",0,"","Strength",[]]);t.eq(ids("zepelin raise")[0],"Zeppelin Raise","one of their own, with a letter wrong");LIB.pop();
   t.eq([ids("zeppelin")[0]==="Zeppelin Raise",warm(o,0)],[false,true],"and gone when it is");
+  t.eq(matchExercise("Tib Raise").name,"Tibialis Raise","a coach's program, read by the same names");
   setS(keep);}
 export {run};

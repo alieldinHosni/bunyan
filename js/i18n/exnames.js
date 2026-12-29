@@ -1,11 +1,10 @@
 /* Bunyan — exnames
    Compositional Arabic exercise names, plus applyLang(). */
 import {actInfo, outdoorOf} from "../data/activities.js";
-import {t} from "./dict.js";
+import {t, WHOLE} from "./dict.js";
 import {S} from "../state.js";
 import {customOf, EXDB, exShort, shownAs} from "../data/exercises.js";
 import {setLang} from "../util.js";
-import {WHOLE} from "./exwhole.js";
 
 /* ============================================================ exercise names
    873 names built from roughly 300 terms, so the terms are translated and the name

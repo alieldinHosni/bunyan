@@ -3,10 +3,11 @@
    moment after the start; until it is in, the plain one answers (engine/exmatch.js found). */
 import {alsoNames, EXDB, LIB, setAlso} from "../data/exercises.js";
 import {exArabic, exName} from "../i18n/exnames.js";
+import {loadWhole} from "../i18n/dict.js";
 import {found, nameFit} from "../engine/exmatch.js";
 
 var X=null,P=null,O={key:"ar",ar:exArabic};
-function load(){return P=P||Promise.all([import("../engine/exsearch.js"),import("../data/exalso.js")]).then(function(m){
+function load(){return P=P||Promise.all([import("../engine/exsearch.js"),import("../data/exalso.js"),loadWhole()]).then(function(m){
   if(!Object.keys(alsoNames()).length)setAlso(m[1].ALSO);X=m[0];ready();}).catch(function(){P=null;});}
 /* Its index is made in short slices, so nothing on the screen waits for it. */
 function ready(){if(!X||!EXDB)return;(function go(){if(!X.warm(O,5))setTimeout(go,24);})();}

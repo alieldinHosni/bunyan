@@ -6,8 +6,11 @@
 import {S} from "../state.js";
 
 var AR={},arIn=false,arWait=null;
+/* The whole Arabic exercise names (exwhole.js) come with it: nothing else needs them, but the exercise search. */
+export var WHOLE={};var whole=null;
+function loadWhole(){return whole=whole||import("./exwhole.js").then(function(m){WHOLE=m.WHOLE;});}
 function loadArabic(){
-  if(!arWait)arWait=import("./ar.js").then(function(m){AR=m.AR;arIn=true;});
+  if(!arWait)arWait=Promise.all([import("./ar.js"),loadWhole()]).then(function(m){AR=m[0].AR;arIn=true;});
   return arWait;}
 function arabicReady(){return arIn;}
 function t(k){
@@ -32,4 +35,4 @@ function tl(l){
   m=/^([\d.,]+½?)\s*(.+)$/.exec(l);if(m)return m[1]+" "+(AR[m[2]]||AR[m[2].replace(/s$/,"")]||m[2]);
   return l;}
 
-export {arabicReady, loadArabic, t, tl, tm, tu};
+export {arabicReady, loadArabic, loadWhole, t, tl, tm, tu};
