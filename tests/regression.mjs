@@ -11437,6 +11437,32 @@ await test("Body: Measurements, Body composition and Progress photos are one lin
   await page.tap('#app .pgfold[data-pgf="comp"]>summary');await pause(page,300);eq((await f()).map(x=>x.slice(1)),a.map(x=>x.slice(1)),"and closed again");
 });
 
+/* 5.17 (owner, 29 Dec, an iPhone: "I ate this" half under the dock again: "it should be flexible, people have phones of
+   different sizes"). The earlier checks had no room for the clock and the home bar, and three foods. */
+await test("The main button is never under the dock: the Train, Food, meal and Body pages on eight phones with their own margins, meals of three to six foods, both languages, the largest text",async(page,env)=>{
+  const cdp=await env.ctx.newCDPSession(page),bad=[];let n=0;
+  for(const [lang,text] of [["en",0],["ar",0],["ar",2]]){
+    await page.evaluate(async([lang,text])=>{const im=p=>import(p),S=(await im("/js/state.js")).S,N=await im("/js/engine/nutrition.js"),M=await im("/js/engine/mealplan.js");await new Promise(r=>N.loadFoods(r));await (await im("/js/i18n/dict.js")).arabicReady();document.documentElement.classList.add("standalone");
+      Object.assign(S.prefs,{lang,text});const it=(id,g)=>M.itemOf({f:N.FOODDB.find(f=>f.id===id),g}),all=[it("egg_boiled",200),it("baladi_bran",60),it("tomato",100),it("gebna_areesh",100),it("banana",100)];
+      S.mealSlots=[3,4,5].map(k=>({id:"M"+k,name:"Meal "+k,plan:all.slice(0,k)}));S.days={};S.days[(await im("/js/util.js")).today()]={meals:{M4:{items:[it("greek_yogurt_2",200)]},M5:{items:[it("greek_yogurt_2",200)]}}};},[lang,text]);
+    for(const [w,h,t,b] of [[320,568,20,0],[360,640,24,0],[360,780,0,24],[375,667,20,0],[375,812,50,34],[393,852,59,34],[412,915,0,24],[430,932,59,34]]){
+      await page.setViewportSize({width:w,height:h});await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{top:t,topMax:t,bottom:b,bottomMax:b}});
+      const r=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),o=[];
+        for(const [k,v] of [["train",{tab:"train",train:"hub"}],["food",{tab:"food"}],["3 foods",{tab:"food",meal:"M3"}],["5 foods",{tab:"food",meal:"M4"}],["6 foods",{tab:"food",meal:"M5"}],["body",{tab:"profile",ptab:"body"}]]){
+          Object.assign(V,{meal:null,fplan:null,pitem:null,pset:false,sheet:null},v);R.render();scrollTo(0,0);await new Promise(r=>setTimeout(r,60));
+          const e=document.querySelector("#app .fs-go,#app .pday-b>.btn"),d=document.querySelector("#nav .dock-b").getBoundingClientRect().top;
+          /* A card further down the page may start below the dock; one cut by it is what is wrong. */
+          const c=e&&e.getBoundingClientRect();o.push([k,!e?"no button":c.bottom>d+1&&(k!=="body"||c.top<d)?Math.round(c.bottom-d):0]);
+          if(k==="train"){const p=document.querySelector("#app .pday"),i=p.querySelector(".pcv").getBoundingClientRect();if(i.width<p.clientWidth-1||i.height<90)o[0][1]="its photo is "+Math.round(i.width)+" by "+Math.round(i.height);}}return o;});
+      n+=r.length;r.forEach(x=>{if(x[1])bad.push([lang,text,w+"x"+h].concat(x).join(" "));});}}
+  eq([bad,n],[[],144]);
+  await cdp.send("Emulation.setSafeAreaInsetsOverride",{insets:{}});
+  /* Something eaten beside the plan: the button says "the rest", and the rim fills as far as the bar. */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;Object.assign(S.prefs,{lang:"en",text:0});Object.assign(V,{tab:"food",meal:"M4"});(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq(await page.evaluate(()=>{const arc=[...document.querySelectorAll("#app .fs-plate .fd-arc")].reduce((a,e)=>a+parseFloat(e.getAttribute("stroke-dasharray")),0),u=document.querySelector("#app .fs-mac.four .k u");
+    return [document.querySelector("#app [data-logplan]").textContent.trim(),arc>10&&arc<21,Math.round(parseFloat(u.style.width))];}),["I ate the rest too",true,20]);
+});
+
 console.log("\n"+passes+" passed, "+fails+" failed");
 await browser.close();
 process.exit(fails?1:0);
