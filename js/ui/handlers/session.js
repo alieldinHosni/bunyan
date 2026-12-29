@@ -350,6 +350,7 @@ function register(){
   key("holdset",function(){W.holdEnd(false);return;});
   has("delset",function(D){var i=+D.delset,e=S.active&&S.active.entries[V.logIdx];if(e&&i>=e.sets.length)offSet();W.removeRow(i);return;});
   has("unlog",function(D){offSet();W.unlogSet(+D.unlog);return;});
+  key("undolast",function(){W.undoLast();return;});
   key("addrow",function(){W.addRow();return;});
   key("rest",function(D){W.restControl(D.rest);return;});
   /* The rest wheel's Done (js/ui/lstats.js): this exercise rests what is in the middle of

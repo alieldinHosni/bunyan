@@ -1,3 +1,9 @@
+# BUNYAN 5.25 — a set logged by mistake, and a page half drawn — 29 December 2026
+
+Owner, in the middle of a workout: "I logged a set by mistake, now can't remove it … then the app glitched and showed half drawings".
+- **Undo the last set**: a button at the start of the set circles, across from the plus, for as long as the exercise is open. Until now Undo was offered for a moment, and after it only inside a tap on the green tick, which nothing said. The set comes off, the rest it began ends, and the message has its own Undo.
+- **Half drawn**: on the iPhone, after a sheet over the workout closed, a band of the page from the sheet's top edge down was left blank: numbers and picture cut. Not reproduced in Chromium; the band in the owner's pictures (426 to 511 of 852) begins where that sheet's top stands. The page is drawn afresh once the sheet has gone (`render.js` redraw). To be confirmed on the owner's phone.
+
 # BUNYAN 5.24 — folds inside sheets move too — 29 December 2026
 
 Owner, of a food's "Hide nutrition facts": "this makes the same bouncing issue we faced before in different tabs. Make sure we don't face this anywhere else". The check of 5.23 had looked at pages and not at sheets.

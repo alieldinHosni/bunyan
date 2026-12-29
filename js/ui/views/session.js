@@ -472,7 +472,11 @@ function focusSets(e,plan,active,act){
   if(act){
     if(!e.sets.length)return '<div class="fw-sets" data-k="sl"></div>';
     plan=e.sets.map(function(x,i){return {i:i,done:true,wu:false,n:i+1};});}
-  return '<div class="fw-sets" data-k="sl"><div role="list" aria-label="'+t("Sets")+'">'+plan.map(function(r){
+  return '<div class="fw-sets" data-k="sl"><div role="list" aria-label="'+t("Sets")+'">'
+   /* The last set taken back in one tap, for as long as the exercise is open (owner, 29 Dec, in a workout: "I logged a set by
+      mistake, now can't remove it"). Its place is kept from the start, across from +, so the circles do not move. */
+   +(act?'':'<button class="fw-add fw-back'+(e.sets.length?'':' off')+'" data-k="undolast" data-undolast="1"'+(e.sets.length?'':' disabled')+' aria-label="'+esc(t("Undo the last set"))+'">'+glyph("restore")+'</button>')
+   +plan.map(function(r){
       var on=r.i===active,nm=r.wu?t("Warm-up"):t("Set")+' '+r.n;
       return '<span role="listitem" data-k="set:'+r.i+'"><button class="fw-set'+(r.done?' did':on?' on':'')+(r.done&&V.fresh===r.i?' fresh':'')+'" data-fwset="'+r.i+'" aria-label="'+esc(nm+(r.done?', '+t("Done"):on?', '+t("now"):''))+'">'
        +(r.done?IC.check:r.wu?'W':'<span class="num">'+r.n+'</span>')+'</button></span>';}).join("")
