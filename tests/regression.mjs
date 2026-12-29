@@ -8129,7 +8129,9 @@ await test("Workout fixes: the chat finishes the exercise on screen; RPE is aske
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page);
   /* The chat: done with this exercise. */
   await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-coachopen]');await pause(page,500);
-  await page.fill('#chatq',"I need to complete the current exercise");await page.press('#chatq','Enter');await pause(page,900);
+  await page.fill('#chatq',"I need to complete the current exercise");await page.press('#chatq','Enter');
+  /* The chat's code and its answer come in their own time: waited for, up to eight seconds. */
+  for(let i=0;i<32&&!(await ev(page,"!!(S.chat&&S.chat.length&&S.chat[S.chat.length-1].ag&&S.chat[S.chat.length-1].ag.done)"));i++)await pause(page,250);
   /* Done at once, and the panel steps aside so the next exercise is in view. */
   const x=await ev(page,"S.chat[S.chat.length-1].ag.done");
   if(!/Done with .+: 1 set logged\. On to the next\./.test(x))throw new Error("chat: "+x);
