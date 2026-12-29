@@ -556,7 +556,8 @@ function register(){
     if(i>=0)l.splice(i,1);else l.push(D.kit);
     if(asd){V.asd.gear="custom";V.asd.kit=l;V.asd.split=null;render();return;}
     setKit(l);return;});
-  key("kitg",function(D){var o=V.kitopen=V.kitopen||{};o[D.kitg]=!o[D.kitg];render();return;});
+  key("kitg",function(D,el){var o=V.kitopen=V.kitopen||{},go=function(){o[D.kitg]=!o[D.kitg];render();},box=el.closest(".kit-s");
+    if(box)foldBox(box,function(){return box.querySelector(":scope>:not(.kit-g)");},go);else go();return;});
   key("kitset",function(D){setKit(D.kitset==="full"?ITEMS.map(function(x){return x[0];}):[]);return;});
   key("exhist",function(D){openSheet("exhist",{name:D.exhist});return;});
   key("delsplit",function(D){

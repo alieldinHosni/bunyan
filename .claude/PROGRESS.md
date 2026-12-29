@@ -1,3 +1,12 @@
+# BUNYAN 5.24 — folds inside sheets move too — 29 December 2026
+
+Owner, of a food's "Hide nutrition facts": "this makes the same bouncing issue we faced before in different tabs. Make sure we don't face this anywhere else". The check of 5.23 had looked at pages and not at sheets.
+- **One way for every sheet** (`steady.js` foldFrom, foldInto): a control that says it opens something (`aria-expanded`) inside a sheet needs nothing more. The height goes from one to the other, what left fades as it closes, what stays travels, and the scroll with them. Nutrition facts fell 236 px in one frame; no step is over 23 now.
+- **Closing at the very end**: the way back (`motion.js` travel) shortened the page while it moved, so in some places the scroll was pulled up by half in one frame. The length is kept until it is done.
+- **Equipment groups** (1,126 px in one frame) fold; a fold with a box of its own is no longer moved a second time by the page's settling. On Android the browser's own scroll keeping added to it: off in sheets.
+- **"Show all" foods** in the assessment opened with the page at the list's end; it opens where the button stood.
+- A test opens and closes them all, both languages, frame by frame.
+
 # BUNYAN 5.23 — Food moves with what is eaten — 29 December 2026
 
 Owner, of a plate of dishes tried as a mock-up, with a picture of today's Food page: "I still love this design more cause it's simple, I just need to enhance its dynamic, and the numbers that looked bad". The page stays as it was; the mock-up is not built.

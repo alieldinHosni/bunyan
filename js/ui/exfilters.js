@@ -132,7 +132,7 @@ function kitList(have,q,mine){
     var l=rest.filter(function(x){return x[2]===g;});if(!l.length)return "";
     if(!SHUT[g])return '<h3 class="kit-g">'+esc(t(g))+'</h3>'+kitGrid(l,have);
     var open=!!(V.kitopen||{})[g],on=l.filter(function(x){return have.indexOf(x[0])>=0;}).length;
-    return '<h3 class="kit-g"><button class="kit-o" data-kitg="'+esc(g)+'" aria-expanded="'+open+'"><span>'+esc(t(g))+'</span><small class="num">'+(on?on+"/":"")+l.length+'</small><span class="ico ico-chev" aria-hidden="true"></span></button></h3>'+(open?kitGrid(l,have):"");}).join("");}
+    return '<section class="kit-s'+(open?' open':'')+'" data-k="ks:'+esc(g)+'"><h3 class="kit-g"><button class="kit-o" data-kitg="'+esc(g)+'" aria-expanded="'+open+'"><span>'+esc(t(g))+'</span><small class="num">'+(on?on+"/":"")+l.length+'</small><span class="ico ico-chev" aria-hidden="true"></span></button></h3>'+(open?kitGrid(l,have):"")+'</section>';}).join("");}
 /* have: the ids chosen; q: what is typed in the field, whose id is given. */
 function kitPicker(have,q,id){return kitField(q,id)+'<div class="kit-l" data-k="kitl">'+kitList(have,q)+'</div>';}
 /* Typed: only the list is drawn again (CLAUDE.md, no whole screen for a small change). */
