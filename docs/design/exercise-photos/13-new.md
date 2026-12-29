@@ -438,7 +438,7 @@ The app shows each one only when its photo is approved.
   3. Hold, then change sides.
 
 ### 994. Heel-to-Toe Walk
-- File: `Heel_to_Toe_Walk.webp`
+- File: `Heel_to_Toe_Walk.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand beside a wall or a counter you can touch.
@@ -446,7 +446,7 @@ The app shows each one only when its photo is approved.
   3. Walk ten steps in a line, looking ahead.
 
 ### 995. Seated Knee Extension
-- File: `Seated_Knee_Extension.webp`
+- File: `Seated_Knee_Extension.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Sit tall on a chair with both feet on the floor.
@@ -454,7 +454,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly. Finish, then switch.
 
 ### 996. Straight-Leg Raise
-- File: `Straight_Leg_Raise.webp`
+- File: `Straight_Leg_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your back with one knee bent and the other leg straight.
@@ -462,7 +462,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly. Finish, then switch.
 
 ### 997. Tibialis Raise
-- File: `Tibialis_Raise.webp`
+- File: `Tibialis_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Lean your back against a wall with the feet a step forward, legs straight.
@@ -479,7 +479,7 @@ The app shows each one only when its photo is approved.
   3. Hold three seconds, then relax.
 
 ### 999. Wall Slide
-- File: `Wall_Slide.webp`
+- File: `Wall_Slide.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand with the back, head and forearms against a wall, elbows bent.
@@ -487,7 +487,7 @@ The app shows each one only when its photo is approved.
   3. Slide down and squeeze the shoulder blades.
 
 ### 1000. Wide Stance Leg Press
-- File: `Wide_Stance_Leg_Press.webp`
+- File: `Wide_Stance_Leg_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Place the feet wide and high on the plate, toes turned out.
@@ -495,7 +495,7 @@ The app shows each one only when its photo is approved.
   3. Press through the whole foot, stopping just short of locked knees.
 
 ### 1001. High Foot Leg Press
-- File: `High_Foot_Leg_Press.webp`
+- File: `High_Foot_Leg_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Place the feet high on the plate, shoulder-width apart.
@@ -503,7 +503,7 @@ The app shows each one only when its photo is approved.
   3. Press through the heels, stopping just short of locked knees.
 
 ### 1002. Vertical Leg Press
-- File: `Vertical_Leg_Press.webp`
+- File: `Vertical_Leg_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Set the safety stops, then lie on your back under the plate, feet on it shoulder-width apart.
@@ -511,7 +511,7 @@ The app shows each one only when its photo is approved.
   3. Press straight up, stopping just short of locked knees.
 
 ### 1003. V-Squat Machine
-- File: `V_Squat_Machine.webp`
+- File: `V_Squat_Machine.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Stand on the platform with the back on the pad and the shoulders under the rests.
@@ -527,7 +527,7 @@ The app shows each one only when its photo is approved.
   3. Drive the hips forward and up.
 
 ### 1005. Smith Machine Front Squat
-- File: `Smith_Machine_Front_Squat.webp`
+- File: `Smith_Machine_Front_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Rest the bar on the front of the shoulders, arms crossed over it, elbows high.
@@ -535,7 +535,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the whole foot.
 
 ### 1006. Smith Machine Sumo Squat
-- File: `Smith_Machine_Sumo_Squat.webp`
+- File: `Smith_Machine_Sumo_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Stand wide under the bar with the toes turned out.
@@ -543,7 +543,7 @@ The app shows each one only when its photo is approved.
   3. Drive up and squeeze the glutes at the top.
 
 ### 1007. Standing Hip Abduction Machine
-- File: `Standing_Hip_Abduction_Machine.webp`
+- File: `Standing_Hip_Abduction_Machine.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall holding the frame, the pad against the outside of one thigh.
@@ -551,7 +551,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Finish, then switch.
 
 ### 1008. Single-Leg Lying Leg Curl
-- File: `Single_Leg_Lying_Leg_Curl.webp`
+- File: `Single_Leg_Lying_Leg_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Lie face down with one heel under the pad, hips pressed into the bench.
@@ -559,7 +559,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to a straight leg. Finish, then switch.
 
 ### 1009. Single-Leg Standing Calf Machine Raise
-- File: `Single_Leg_Standing_Calf_Machine_Raise.webp`
+- File: `Single_Leg_Standing_Calf_Machine_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **tank top, dark grey, loose**
   1. Stand under the pads with the ball of one foot on the edge.
