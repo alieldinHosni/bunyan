@@ -4119,7 +4119,7 @@ await test("Dock (owner, 18 Dec: understood at first sight): every tab shows its
     return {tab:b.dataset.tab,on:b.classList.contains("on"),w:Math.round(r.width),h:Math.round(r.height),shown:getComputedStyle(l).opacity==="1",cut:l.scrollWidth>l.clientWidth+1};}));
   for(const [lang,w] of [["en",390],["ar",390],["en",360],["ar",360]]){
     await page.setViewportSize({width:w,height:780});
-    await page.evaluate(async l=>{(await import("/js/state.js")).S.prefs.lang=l;(await import("/js/ui/render.js")).render();},lang);await pause(page,200);
+    await page.evaluate(async l=>{if(l==="ar")await (await import("/js/i18n/dict.js")).loadArabic();(await import("/js/state.js")).S.prefs.lang=l;(await import("/js/ui/render.js")).render();},lang);await pause(page,200);
     for(const tab of ["profile","food","train"]){
       await tapTab(page,tab);await pause(page,500);
       const s=await st(),on=s.find(x=>x.on),off=s.filter(x=>!x.on);
@@ -5001,7 +5001,10 @@ function planned(){
   return db;}
 const lastX=page=>page.evaluate(()=>{const x=[...document.querySelectorAll(".chat-x")].pop();
   return {lang:x.getAttribute("lang"),dir:x.getAttribute("dir"),a:(x.querySelectorAll(".chat-more").forEach(d=>d.open=true),x.querySelector(".chat-a").innerText)};});
-async function chatAsk(page,q){await page.fill('#chatq',q);await page.press('#chatq','Enter');await pause(page,400);return lastX(page);}
+/* Its answer is waited for: the first in Arabic comes after the Arabic words, a file of their own, which a busy machine
+   brings late (29 Dec). */
+async function chatAsk(page,q){const n=await page.$$eval(".chat-x",a=>a.length);await page.fill('#chatq',q);await page.press('#chatq','Enter');
+  await page.waitForFunction(n=>document.querySelectorAll(".chat-x").length>n,n,{timeout:15000}).catch(()=>{});await pause(page,400);return lastX(page);}
 await test("Coach chat: what to ask next is a list after the first answer, then one slim row that keeps the conversation's room",async page=>{
   await openChat(page);
   await chatAsk(page,"how much protein do I need");
