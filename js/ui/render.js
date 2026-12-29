@@ -267,6 +267,7 @@ function render(){
   var fresh=(moved||navDepth()>lastDepth)&&!V.osBack&&!V.tswiped;
   /* Came in by a swipe: its drawings were already drawn on the copy that brought it. */
   var place={view:view,meal:V.meal,pitem:V.pitem,pslot:V.pslot},zm=moved&&!V.osBack&&!V.tswiped&&!lastSheet&&!V.sheet?zoomPair(lastPlace,place)||(lastPlace&&/^food\//.test(lastPlace.view)&&/^food\//.test(view)?[]:null):null;lastPlace=place;
+  var copied=!!(V.tswiped||V.pswiped||V.osBack||kept);
   var swipedIn=!!(V.tswiped||V.pswiped||kept||zm);
   /* Note what has focus and where the caret sits before the rebuild destroys it.
      Restoring the caret to the end of the value, which is what this used to do,
@@ -427,7 +428,6 @@ function render(){
   /* A page brought in by a swipe arrives finished: no count-up, no entrance (settle,
      below); the copy the finger brought showed it finished. */
   paintMotion(appEl,view,swipedIn);
-  if(V.tab==="food")plateLive(appEl,moved,isReduced(),countTo);
   paintMotion(sheetEl,"sheet:"+(V.sheet||""));
   /* The live 3D figures: new ones start, kept ones carry on, gone ones let go of the
      graphics card (js/ui/mannequin.js). */
@@ -442,6 +442,8 @@ function render(){
   /* A page that came in by a swipe was already on the screen, in the copy the finger
      brought: its entrances are taken to their end now, once (transit.js settle). */
   if(swipedIn)settle(appEl);
+  /* After settle, which ends every entrance. Brought in by a finger, the copy has shown it as it is now. */
+  if(V.tab==="food")plateLive(appEl,moved&&!copied,isReduced(),countTo);
 
   /* No search field is focused for you. Opening the picker with the keyboard already
      up hid half the list behind it before anything was typed; browsing by muscle

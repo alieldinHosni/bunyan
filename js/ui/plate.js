@@ -38,7 +38,8 @@ function dish(tot,o){
     /* One macro alone (Food, a tap on its number): what is eaten of it, and faint, what is still planned. */
     if(o.live){var pk=o.pick;h+='<circle class="fd-arc soon'+(pk?' '+pk.k:'')+'" data-k="arc:soon" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+(pk?Math.min(100,pk.soon*100):0).toFixed(2)+' 200" stroke-dashoffset="0" transform="rotate(-90 174 108)"/>';
       if(pk){ov=red=0;m=m.map(function(x){return [x[0],x[0]===pk.k?1:0];});all=1;full=Math.min(100,pk.f*100);}
-      m.forEach(function(x){var l=all>0?full*x[1]/all:0;h+=arc(x[0],at,l);at+=l;});}
+      if(!all){m[0][1]=all=1;}
+      m.forEach(function(x){var l=full*x[1]/all;h+=arc(x[0],at,l);at+=l;});}
     else if(f>0&&all>0)m.forEach(function(x){var l=full*x[1]/all;if(l>0)h+=arc(x[0],at,l);at+=l;});
     else if(f>0)h+=arc("p",0,full);
     if(red)h+='<circle class="fd-arc over" cx="174" cy="108" r="100.4" pathLength="100" stroke-dasharray="'+(red-1.6).toFixed(2)+' 200" stroke-dashoffset="'+(-(100-red)-.8).toFixed(2)+'" transform="rotate(-90 174 108)"/>';}
@@ -68,7 +69,7 @@ function dayMacros(e,g,w,pick,say){
   return '<div class="fs-mac fs-lft'+(pick?' pick':'')+'">'+["p","c","f"].map(function(k){
     var x=macroLeft(k,e,g),n=x.of?x.n:x.a;
     return '<button class="'+k+(pick===k?' on':'')+'" data-k="mp:'+k+'" data-mpick="'+k+'" aria-pressed="'+(pick===k)+'" aria-label="'+say(x)+'"><p>'
-     +(x.done?'<b class="ok">'+fi("check")+'</b>':'<b class="num" data-k="n" data-count-to="'+n+'">'+n+'</b> <small>'+w.g+'</small>')+'</p><span>'+w.t(x.w)+'</span>'
+     +(x.done?'<b class="ok">'+fi("check")+'</b>':'<b class="num" data-k="n" data-count-to="'+n+'" data-now="'+n+'">'+n+'</b> <small>'+w.g+'</small>')+'</p><span>'+w.t(x.w)+'</span>'
      +'<i aria-hidden="true"><u style="width:'+(x.of?Math.min(100,Math.round(x.a/x.of*100)):0)+'%"></u></i></button>';}).join("")+'</div>';}
 /* A page opened again after a change made on another: Food was left with breakfast to eat and comes back with it
    eaten. The plate, the bars, the meals' rims and the numbers go from what they last showed to what is so now
@@ -80,14 +81,16 @@ function plateLive(app,moved,still,countTo){
   var now={d:r.getAttribute("data-day"),a:{},u:{},n:{},t:{}},was=LAST,els={};
   r.querySelectorAll(".fd-arc[data-k],.fmt-a[data-k]").forEach(function(x){var k=x.getAttribute("data-k");els[k]=x;now.a[k]=[x.getAttribute("stroke-dasharray"),x.getAttribute("stroke-dashoffset")||"0"];});
   r.querySelectorAll("[data-mpick]").forEach(function(x){var k=x.getAttribute("data-mpick"),u=x.querySelector("u");els["u"+k]=u;now.u[k]=u.style.width;});
-  r.querySelectorAll("[data-count-to]").forEach(function(x){var b=x.closest("[data-mpick]"),k=b?b.getAttribute("data-mpick"):"kcal";els["n"+k]=x;now.n[k]=+x.getAttribute("data-count-to");now.t[k]=x._countRaf?String(now.n[k]):x.textContent;});
+  r.querySelectorAll("[data-count-to]").forEach(function(x){var b=x.closest("[data-mpick]"),k=b?b.getAttribute("data-mpick"):"kcal";els["n"+k]=x;now.n[k]=+x.getAttribute("data-count-to");now.t[k]=x.getAttribute("data-now")||x.textContent;});
   LAST=now;
   if(!moved||still||!was||was.d!==now.d||!r.animate)return;
   var o={duration:700,delay:140,easing:"cubic-bezier(0.22, 1, 0.36, 1)",fill:"backwards"};
   Object.keys(now.a).forEach(function(k){var w=was.a[k],n=now.a[k];if(!w||w[0]===n[0]&&w[1]===n[1])return;
     els[k].animate([{strokeDasharray:w[0],strokeDashoffset:w[1]},{strokeDasharray:n[0],strokeDashoffset:n[1]}],o).id="live";});
   Object.keys(now.u).forEach(function(k){if(was.u[k]!=null&&was.u[k]!==now.u[k])els["u"+k].animate([{width:was.u[k]},{width:now.u[k]}],o).id="live";});
-  Object.keys(now.n).forEach(function(k){var w=was.n[k],x=els["n"+k];if(w==null||w===now.n[k])return;
+  Object.keys(now.n).forEach(function(k){var w=was.n[k],x=els["n"+k];if(w==null)return;
+    /* The same as it was: there, not counted up again from nothing. */
+    if(w===now.n[k]){if(x._countRaf){cancelAnimationFrame(x._countRaf);x._countRaf=0;}x.textContent=was.t[k];return;}
     x.setAttribute("data-count",w);x.textContent=was.t[k];countTo(x,now.n[k],{ms:840});});}
 /* The page's one main button: its words, and what it does in a ring at the end. */
 function goBtn(attrs,label,icon,cls){
