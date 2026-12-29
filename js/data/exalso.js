@@ -526,4 +526,13 @@ export var ALSO={
   "Wrist Roller":"forearm roller",
   "Yoke Walk":"yoke carry",
   "Z Press":"floor seated overhead press",
-  "Air Bike":"assault bike;fan bike;echo bike;airdyne;أسولت بايك"};
+  "Air Bike":"assault bike;fan bike;echo bike;airdyne;أسولت بايك",
+  "Wall Ball":"wall ball shot;رمي الكرة على الحائط",
+  "Step Jack":"low impact jumping jack",
+  "Pallof Hold":"anti-rotation hold",
+  "Torso Rotation Machine":"rotary torso;جهاز لف الجذع",
+  "Squat Thrust":"half burpee;up-down",
+  "Seated March":"chair march",
+  "Tandem Stance":"heel-to-toe stand",
+  "Man Maker":"manmaker",
+  "Shadow Boxing":"air boxing"};

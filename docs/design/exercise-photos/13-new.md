@@ -1162,7 +1162,7 @@ The app shows each one only when its photo is approved.
   3. Curl back up with the stomach tight.
 
 ### 1083. Pallof Hold
-- File: `Pallof_Hold.webp`
+- File: `Pallof_Hold.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
@@ -1171,7 +1171,7 @@ The app shows each one only when its photo is approved.
   3. Bring them back. Then change sides.
 
 ### 1084. Torso Rotation Machine
-- File: `Torso_Rotation_Machine.webp`
+- File: `Torso_Rotation_Machine.webp` · **done, in the app: do not make it again**
 - Equipment: Machine
 - Clothes: **shirtless**
   1. Sit tall with the chest or arms against the pads and choose a small range.
@@ -1179,7 +1179,7 @@ The app shows each one only when its photo is approved.
   3. Return slowly. Finish, then switch.
 
 ### 1085. Bear Crawl
-- File: `Bear_Crawl.webp`
+- File: `Bear_Crawl.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Start on hands and feet with the knees just off the floor.
@@ -1187,7 +1187,7 @@ The app shows each one only when its photo is approved.
   3. Keep the steps small and the hips low.
 
 ### 1086. Crab Walk
-- File: `Crab_Walk.webp`
+- File: `Crab_Walk.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, black, fitted**
   1. Sit with the hands behind you and the feet flat, then lift the hips.
@@ -1195,7 +1195,7 @@ The app shows each one only when its photo is approved.
   3. Go forward, then back.
 
 ### 1087. Squat Thrust
-- File: `Squat_Thrust.webp`
+- File: `Squat_Thrust.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Squat down and put the hands on the floor.
@@ -1203,7 +1203,7 @@ The app shows each one only when its photo is approved.
   3. Bring them back in and stand up.
 
 ### 1088. Step Jack
-- File: `Step_Jack.webp`
+- File: `Step_Jack.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall with the arms at the sides.
@@ -1211,7 +1211,7 @@ The app shows each one only when its photo is approved.
   3. Step back in and go to the other side at a steady rhythm.
 
 ### 1089. March in Place
-- File: `March_in_Place.webp`
+- File: `March_in_Place.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand tall, near a wall if you want support.
@@ -1219,7 +1219,7 @@ The app shows each one only when its photo is approved.
   3. Swing the arms and keep a steady rhythm.
 
 ### 1090. Seated March
-- File: `Seated_March.webp`
+- File: `Seated_March.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Sit tall near the front of a sturdy chair.
@@ -1227,7 +1227,7 @@ The app shows each one only when its photo is approved.
   3. Change legs at a steady rhythm.
 
 ### 1091. Shadow Boxing
-- File: `Shadow_Boxing.webp`
+- File: `Shadow_Boxing.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Stand with one foot ahead, knees soft and hands by the chin.
@@ -1235,7 +1235,7 @@ The app shows each one only when its photo is approved.
   3. Bring each hand straight back to the chin and keep moving.
 
 ### 1092. Dumbbell Snatch
-- File: `Dumbbell_Snatch.webp`
+- File: `Dumbbell_Snatch.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Stand over a dumbbell, back flat, one hand on it.
@@ -1243,7 +1243,7 @@ The app shows each one only when its photo is approved.
   3. Lower to the shoulder, then the floor. Finish, then switch.
 
 ### 1093. Man Maker
-- File: `Man_Maker.webp`
+- File: `Man_Maker.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. From a plank on the dumbbells do a push-up, then row each side once.
@@ -1251,7 +1251,7 @@ The app shows each one only when its photo is approved.
   3. Squat, press overhead, then lower and repeat.
 
 ### 1094. Devil's Press
-- File: `Devil_s_Press.webp`
+- File: `Devil_s_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Drop the chest to the floor between two dumbbells.
@@ -1259,7 +1259,7 @@ The app shows each one only when its photo is approved.
   3. Drive the hips and bring them overhead in one move.
 
 ### 1095. Wall Ball
-- File: `Wall_Ball.webp`
+- File: `Wall_Ball.webp` · **done, in the app: do not make it again**
 - Equipment: Other
 - Clothes: **tank top, dark grey, loose**
   1. Stand an arm's length from a wall with the ball at the chest.
@@ -1267,7 +1267,7 @@ The app shows each one only when its photo is approved.
   3. Catch it softly and go into the next squat.
 
 ### 1096. Tandem Stance
-- File: `Tandem_Stance.webp`
+- File: `Tandem_Stance.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
 - Held position: start = just before it, finish = the hold
