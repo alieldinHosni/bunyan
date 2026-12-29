@@ -583,10 +583,10 @@ function Mannequin(el){
     if(dead||!gl||!body)return null;
     draw(clock/1000);
     var px=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);
-    var n=W*H,sum=[0,0,0],red=0,lit=0;
+    var n=W*H,sum=[0,0,0],red=0,own=0,lit=0;
     for(var i=0;i<n;i++){var r=px[i*4],g=px[i*4+1],b=px[i*4+2];sum[0]+=r;sum[1]+=g;sum[2]+=b;
-      if(r>120&&r>g*1.5&&r>b*1.5)red++;if(r+g+b>360)lit++;}
-    return {w:W,h:H,mean:sum.map(function(x){return Math.round(x/n);}),red:red/n,lit:lit/n,corner:[px[0],px[1],px[2]]};};
+      if(r>120&&r>g*1.5&&r>b*1.5)red++;if(b>90&&b>r*1.35)own++;if(r+g+b>360)lit++;}
+    return {w:W,h:H,mean:sum.map(function(x){return Math.round(x/n);}),red:red/n,own:own/n,lit:lit/n,corner:[px[0],px[1],px[2]]};};
   self.setU=function(u){playing=false;stillU=u;stop();syncBtn();draw(0);};
   self.setHL=function(h){setHL(h);if(!playing)draw(clock/1000);};
   /* turn it from code (the preview page and the tests): degrees, eased like a finger */

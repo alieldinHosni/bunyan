@@ -142,10 +142,11 @@ function stressCard(){
 function askCard(s){
   return s.source==="missed"?missedCard(today(),s):s.source==="deload"?deloadCard(s.src):s.source==="stress"?stressCard():signalCard(s);}
 /* The coach's part of a page (5.08): what it asks about food under Add food, about training under Training's round
-   buttons, off the first screen and there when scrolled to. Three at most; the rest are in the bell, and so are the
+   buttons, off the first screen and there when scrolled to. One at a time, the most important (owner, 29 Dec: say less,
+   more clearly): dealt with, the next takes its place; the rest are in the bell, and so are the
    week's and the month's review, which are about both. not: ids the page
    says itself. */
-var PART=3;
+var PART=1;
 function coachPart(side,not){
   if(!featOn("coach"))return "";
   var l=coachAsks(side).filter(function(s){return !urgent(s)&&!/^(checkin|monthly)$/.test(s.source)&&(not||[]).indexOf(s.id)<0;})

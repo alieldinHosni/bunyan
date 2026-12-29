@@ -114,46 +114,10 @@
    primary buttons, the active tab, progress, selection, never a whole surface. The ground
    is a deep wine black lit red from above and wine from below; cards are wine glass;
    Glacier Blue is the controlled highlight — the label on red, and the big figures. */
-[data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --bg:#0D0709; --raised:#1A0E12; --surface:#25131A; --border:#3A2029; --text:#F8EFF1;
-  --sub:#DCC7CB; --dim:#A99096; --faint:#A99096; --accent:var(--machine-red);
-  --accentHi:var(--machine-red); --onAccent:var(--glacier-blue); --accent-deep:#A80E19;
-  --accentSoft:rgba(255,46,58,.13); --secondary:var(--glacier-blue); --figure:var(--glacier-blue);
-  --ok:#22A34B; --okSoft:#0E2415; --onOk:#0D0709; --gold:#D9B13A; --warning:#E8A33A;
-  --danger:var(--machine-red); --danger-fill:var(--machine-red); --danger-deep:#A80E19;
-  --glow:rgba(255,46,58,.22); --glow-rgb:255,46,58; --mac-p:var(--machine-red); --mac-c:#22A6B3;
-  --mac-f:#7F78F2; --glass:rgba(30,12,17,.74); --glass-solid:rgba(30,12,17,.96);
-  --hair:rgba(255,226,230,.08); --hair-hi:rgba(255,226,230,.15); --seg-track:rgba(255,226,230,.05);
-  --bar-track:rgba(255,226,230,.15); --accent-tint:rgba(255,46,58,.17);
-  --accent-edge:rgba(255,46,58,.34); --accent-glow:rgba(255,46,58,.28); --accent-dark:#4A0910;
-  --scrim:rgba(8,3,5,.64); --img-tone:saturate(1);
-  --shadow-card:0 1px 0 rgba(255,226,230,.05) inset,0 10px 30px rgba(10,2,4,.45);
-  --well:rgba(10,3,5,.45); --bg-rgb:13,7,9; --accent-rgb:255,46,58;
-  --accentHi-rgb:255,46,58; --danger-rgb:255,46,58; --warning-rgb:232,163,58; --gold-rgb:217,177,58;
-  --glass-hi:rgba(255,226,230,.16); --glass-btn:rgba(64,20,30,.42); --glass-btn-edge:rgba(255,214,220,.16);
-}
 /* BUNYAN Red, light — the Glacier Blue swatch: Glacier Blue is the page, cards are a
    whiter glacier, Machine Red stays the fill. Red text on glacier would be 3.27:1, so
    accent text (accentHi) and danger use a deeper red; icons and fills keep Machine Red.
    The dock stays dark glass, as chrome. */
-[data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --bg:var(--glacier-blue); --raised:#F5FCFF; --surface:#E4F5FC; --border:#BCDCE8; --text:#0A0B0E;
-  --sub:#334750; --dim:#465B65; --faint:#465B65; --accent:var(--machine-red); --accentHi:#C30F1C;
-  --onAccent:var(--glacier-blue); --accent-deep:#A80E19; --accentSoft:#FFE3E5; --secondary:#0A0B0E;
-  --figure:#0A0B0E; --ok:#177530; --okSoft:#DDF2E5; --onOk:#FFFFFF; --gold:#7A6213;
-  --warning:#8A5600; --danger:#C30F1C; --danger-fill:var(--machine-red); --danger-deep:#A80E19;
-  --glow:transparent;
-  --glow-rgb:255,46,58; --mac-p:#D41E2A; --mac-c:#009AA6; --mac-f:#6D5FE6;
-  --glass:rgba(10,11,14,.86); --glass-solid:rgba(10,11,14,.97); --hair:rgba(10,40,60,.10);
-  --hair-hi:rgba(255,255,255,.14); --seg-track:rgba(10,40,60,.06); --bar-track:rgba(10,40,60,.12);
-  --accent-tint:rgba(255,46,58,.14); --accent-edge:rgba(255,46,58,.32);
-  --accent-glow:rgba(255,46,58,.20); --accent-dark:#5A0B12; --scrim:rgba(6,22,32,.42);
-  --img-tone:saturate(1);
-  --shadow-card:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px rgba(10,40,60,.10);
-  --well:rgba(10,40,60,.07); --bg-rgb:219,246,255; --accent-rgb:255,46,58;
-  --accentHi-rgb:195,15,28; --danger-rgb:255,46,58; --warning-rgb:138,86,0; --gold-rgb:122,98,19;
-  --glass-hi:rgba(255,255,255,.85); --glass-btn:rgba(255,255,255,.56); --glass-btn-edge:rgba(255,255,255,.88);
-}
 /* Sage, dark — the owner's sage reference, at night: a deep sage-teal ground lit by a
    paler sage from above, sage glass cards, a sage-white for the action and the active
    tab with deep slate labels on it. Colour only where it means something: done, a
@@ -234,27 +198,6 @@
   --card:rgba(255,255,255,.62); --card-edge:rgba(255,255,255,.88);
   --map-water:rgba(138,176,236,.40); --map-park:rgba(90,190,60,.16);
 }
-[data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --dock-bar:var(--glass); --dock-bar-solid:var(--glass-solid); --dock-hair:rgba(255,226,230,.14);
-  --dock-dot:rgba(255,226,230,.07); --dock-dot-solid:#2A141A; --dock-dot-edge:rgba(255,226,230,.10);
-  --dock-dot-ink:#D9BEC3; --dock-pill:var(--machine-red); --dock-pill-ink:var(--glacier-blue); --dock-flag:var(--machine-red);
-  --ground:radial-gradient(115% 55% at 85% -8%,rgba(255,46,58,.34) 0%,transparent 60%),
-    radial-gradient(95% 60% at 0% 105%,rgba(150,22,48,.34) 0%,transparent 62%),
-    radial-gradient(70% 40% at 0% 38%,rgba(219,246,255,.05) 0%,transparent 70%),
-    linear-gradient(180deg,#1E0A10 0%,#0D0709 55%);
-  --card:rgba(66,20,31,.46); --card-edge:rgba(255,214,220,.14);
-  --map-water:rgba(219,246,255,.10); --map-park:rgba(219,246,255,.05);
-}
-[data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --dock-bar:rgba(30,12,17,.80); --dock-hair:rgba(255,226,230,.16);
-  --dock-dot:rgba(219,246,255,.10); --dock-dot-solid:#2A141A; --dock-dot-edge:rgba(219,246,255,.12);
-  --dock-dot-ink:#E3CBD0; --dock-pill:var(--machine-red); --dock-pill-ink:var(--glacier-blue); --dock-flag:#FF5C66;
-  --ground:radial-gradient(115% 55% at 85% -8%,rgba(255,46,58,.30) 0%,transparent 60%),
-    radial-gradient(95% 60% at 0% 105%,rgba(110,190,220,.55) 0%,transparent 62%),
-    linear-gradient(180deg,#EEFAFF 0%,#CDE9F4 100%);
-  --card:rgba(255,255,255,.58); --card-edge:rgba(255,255,255,.88);
-  --map-water:rgba(120,190,215,.30); --map-park:rgba(120,190,215,.14);
-}
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
   --dock-bar:var(--glass); --dock-bar-solid:var(--glass-solid); --dock-hair:rgba(220,235,232,.14);
   --dock-dot:rgba(220,235,232,.08); --dock-dot-solid:#1D2F31; --dock-dot-edge:rgba(220,235,232,.12);
@@ -301,18 +244,6 @@
   --mq-skin:#949DA9; --mq-metal:#4B5568; --mq-pad:#3A4254; --mq-steel:#C9D0DA; --mq-mark:#3D6AA8;
   --mq-rim:#E9F0F7; --mq-bounce:#9DB7D8; --mq-deep:#1F4FA8; --mq-hot:#3D7CF0; --mq-shade:.9;
   --mq-arrow:#177530; --mq-arrow-glow:#7CC79A;
-}
-[data-palette="red"],[data-palette="red"] [data-theme="dark"]:not([data-palette]){
-  --mq-top:#09111E; --mq-mid:#0F1B2E; --mq-edge:#050A13; --mq-pool:#2068C4; --mq-pool-k:1;
-  --mq-skin:#656A73; --mq-metal:#373E49; --mq-pad:#343942; --mq-steel:#949CAC; --mq-mark:#C2474C;
-  --mq-rim:#B1D6FF; --mq-bounce:#6198E4; --mq-deep:#E44C3B; --mq-hot:#FFAC7B; --mq-shade:1;
-  --mq-arrow:#84BAFF; --mq-arrow-glow:#468CFF;
-}
-[data-palette="red"][data-theme="light"],[data-palette="red"] [data-theme="light"]:not([data-palette]){
-  --mq-top:#F4FAFD; --mq-mid:#FFFFFF; --mq-edge:#C9DCE6; --mq-pool:#A6875B; --mq-pool-k:-.3;
-  --mq-skin:#949DA9; --mq-metal:#4E5866; --mq-pad:#3B434F; --mq-steel:#C9D0DA; --mq-mark:#D9303B;
-  --mq-rim:#E9F0F7; --mq-bounce:#9DB7D8; --mq-deep:#E0202E; --mq-hot:#FF6A4D; --mq-shade:.9;
-  --mq-arrow:#1F6FE0; --mq-arrow-glow:#7FB0F5;
 }
 [data-palette="mono"],[data-palette="mono"] [data-theme="dark"]:not([data-palette]){
   --mq-top:#0E1B1D; --mq-mid:#18292B; --mq-edge:#071012; --mq-pool:#3E6B67; --mq-pool-k:.9;

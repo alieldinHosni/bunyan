@@ -5,10 +5,10 @@
      stylesheet, so what shows here is what the app shows. Not part of the app: it is
      never cached or linked. Serve the repository's folder and open it:
        python3 -m http.server 8765   →   http://localhost:8765/tools/figures/live.html
-     ?ex=Machine%20Chest%20Press   one exercise      ?themes=red-dark,mono-light   some themes
+     ?ex=Machine%20Chest%20Press   one exercise      ?themes=blue-dark,mono-light   some themes
      Drag a figure to turn it; tap it to pause; the slider holds every figure at one
      moment of the repetition. -->
-<html lang="en" data-palette="red" data-theme="dark">
+<html lang="en" data-palette="blue" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -51,7 +51,7 @@
   const M=await import(new URL("js/ui/mannequin.js",root));
   const qs=new URLSearchParams(location.search);
   const names=qs.get("ex")==="-"?[]:qs.get("ex")?qs.get("ex").split(","):Object.keys(RECORDS);
-  const themes=(qs.get("themes")||"red-dark,red-light,blue-dark,blue-light,mono-dark,mono-light").split(",");
+  const themes=(qs.get("themes")||"blue-dark,blue-light,mono-dark,mono-light").split(",");
   const grid=document.getElementById("grid");
   grid.innerHTML=names.map(n=>themes.map(th=>{const [p,m]=th.split("-");
     return '<div class="pv-cell" data-palette="'+p+'" data-theme="'+m+'"><h2>'+n+' · '+p+' '+m+'</h2>'

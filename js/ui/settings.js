@@ -183,16 +183,16 @@ function appSheet(){
        +'<span class="thpick-sw" aria-hidden="true">'+th.sw.map(function(c){return '<i style="background:'+c+'"></i>';}).join("")+'</span>'
        +(on?'<span class="thpick-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>':'')
        +'</button>';}).join("")+'</div>';
-  /* The app's icon: the theme's own, which changes with it, or one of the three kept
+  /* The app's icon: the theme's own, which changes with it, or one of the two kept
      whatever the theme. Each is shown as the icon itself. */
-  var icCur=/^(red|blue|mono)$/.test(ap.icon)?ap.icon:"auto";
+  var icCur=/^(blue|mono)$/.test(ap.icon)?ap.icon:"auto";
   var icons='<div class="icpicks" role="radiogroup" aria-label="'+esc(t("App icon"))+'">'
-   +[["auto",t("Theme")]].concat(THEMES.map(function(th){return [th.id,t(th.id==="mono"?"Black":th.id==="red"?"Red":"Blue")];}))
+   +[["auto",t("Theme")]].concat(THEMES.map(function(th){return [th.id,t(th.id==="mono"?"Black":"Blue")];}))
      .map(function(o){
       var on=o[0]===icCur;
       return '<button class="icpick'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-seticon="'+o[0]+'">'
        +'<span class="icpick-i'+(o[0]==="auto"?' auto':'')+'" aria-hidden="true"><img src="'+iconOf(o[0]==="auto"?thCur:o[0])+'" alt="" width="52" height="52" decoding="async">'
-       +(o[0]==="auto"?'<i style="background:conic-gradient(#8AB0EC 0 33.3%,#E7172E 0 66.6%,#FFFFFF 0)"></i>':'')+'</span>'
+       +(o[0]==="auto"?'<i style="background:linear-gradient(90deg,#8AB0EC 50%,#FFFFFF 0)"></i>':'')+'</span>'
        +'<span class="icpick-n">'+esc(o[1])+'</span></button>';}).join("")+'</div>';
   return '<h2>'+t("Look")+'</h2>'
    +'<section class="sg">'+picks

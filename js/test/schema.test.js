@@ -27,8 +27,10 @@ function run(t){
   /* ---- every load: Pink, which Blue replaced, becomes Blue ---- */
   var pk={v:3,prefs:{palette:"pink"},programs:[]};migrateDB(pk,env());
   t.eq(pk.prefs.palette,"blue","a stored Pink is Blue");
-  var rd={v:3,prefs:{palette:"red"},programs:[]};migrateDB(rd,env());
-  t.eq(rd.prefs.palette,"red","and no other theme is touched");
+  var rd={v:3,prefs:{palette:"red",icon:"red"},programs:[]};migrateDB(rd,env());
+  t.eq([rd.prefs.palette,rd.prefs.icon],["blue","auto"],"so is a stored Red, and its icon follows the theme");
+  var mo={v:3,prefs:{palette:"mono"},programs:[]};migrateDB(mo,env());
+  t.eq(mo.prefs.palette,"mono","and no other theme is touched");
   t.eq(a.programs[1].custom,undefined,"old flags dropped from programs");
 
   /* ---- v2: an active copy beside the splits saved from it ---- */

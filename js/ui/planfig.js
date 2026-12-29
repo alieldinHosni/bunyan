@@ -65,7 +65,7 @@ function covCard(sp,o){
   return '<section class="bcov st-'+c.state+'" data-k="bcov" aria-label="'+esc(s[0])+'"><div class="bcov-h"><h2 class="tsec-h">'+esc(s[0])+'</h2>'
    +(s[1]?'<p>'+esc(s[1])+'</p>':'')+'</div>'
    +covBody(sp)
-   +'<p class="bcov-n">'+esc(c.range?t("Hard sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule.").replace("{a}",c.range[0]).replace("{b}",c.range[1])
+   +'<p class="bcov-n">'+esc(c.range?t("Sets a week. The mark is where the usual range for you starts, {a} to {b}: a guide, not a rule.").replace("{a}",c.range[0]).replace("{b}",c.range[1])
       :t("Hard sets a week, for each muscle."))+'</p>'
    +(c.state==="fix"&&o.fix?'<button class="btn" data-covfix="'+esc(sp.id)+'">'+esc(t("Balance it"))+'</button>':'')
    +'</section>';}

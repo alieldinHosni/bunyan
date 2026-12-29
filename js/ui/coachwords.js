@@ -15,23 +15,23 @@ function muscleList(ms,key){
 function words(c){
   var ex=c.name?exName(c.name):"";
   if(c.kind==="fatigue")return [fill(t("{ex} is feeling harder"),{ex:ex}),
-    fill(t("The same {w} × {r} went from RPE {a} to {b} over your last {n} sessions. The weight has not changed, so this is fatigue building up, not lost strength. A lighter week usually clears it."),
+    fill(t("The same {w} × {r} went from {a} to {b} out of 10 in effort over your last {n} workouts. You are tired, not weaker. A lighter week usually clears it."),
       {w:fmtW(c.w),r:c.r,a:c.from,b:c.to,n:c.points}),t("Take a lighter week"),"deload"];
   if(c.kind==="falling")return [fill(t("{ex} is going backwards"),{ex:ex}),
-    c.work?fill(t("Your best set on it, weight times reps, has been about {p}% under your best for {n} weeks. That is usually fatigue or too little recovery, not lost strength. A lighter week usually brings it back."),{p:c.work,n:c.weeks}):
-    fill(t("Your best estimated max on it has been down for {n} weeks, from {a} to {b}. That is usually fatigue or too little recovery, not lost strength. A lighter week usually brings it back."),
+    c.work?fill(t("Your best set on it has been about {p}% lower for {n} weeks. That usually means you need rest, not that you lost strength. A lighter week usually brings it back."),{p:c.work,n:c.weeks}):
+    fill(t("The most you could lift once, by our estimate, went from {a} to {b} over {n} weeks. That usually means you need rest, not that you lost strength. A lighter week usually brings it back."),
       {n:c.weeks,a:fmtW(c.peak),b:fmtW(c.latest)}),t("Take a lighter week"),"deload"];
-  if(c.kind==="stall")return [fill(t("{ex} has stalled"),{ex:ex}),
-    fill(t("No new best on it for {n} weeks, around {b}. A lighter week, or a few weeks in a different rep range, usually gets it moving again."),{n:c.weeks,b:fmtW(c.best)}),
+  if(c.kind==="stall")return [fill(t("{ex} has stopped improving"),{ex:ex}),
+    fill(t("No new best for {n} weeks, around {b}. A lighter week usually gets it moving again."),{n:c.weeks,b:fmtW(c.best)}),
     t("Take a lighter week"),"deload"];
-  if(c.kind==="deload")return [fill(t("{ex}: three sessions short of the range"),{ex:ex}),
-    fill(t("Three sessions running you stayed under {lo} reps at {w}. Your next session on it suggests about 10% less for a week, same reps, then building back up."),{lo:c.lo,w:fmtW(c.w)}),
+  if(c.kind==="deload")return [fill(t("{ex}: the weight is too heavy for now"),{ex:ex}),
+    fill(t("Three workouts in a row you did fewer than {lo} reps at {w}. Next time I suggest about 10% less for a week, then we build back up."),{lo:c.lo,w:fmtW(c.w)}),
     t("Got it"),"ok"];
-  if(c.kind==="over")return [t("More volume than most recover from"),
-    fill(t("Hard sets a week over the last {n} weeks: {list}. That is above what most people recover from. It is a rule of thumb, not your limit, but if you feel run down, this is the first place to trim."),
-      {n:c.weeks,list:muscleList(c.muscles,"avg")}),t("Balance the volume"),"balance"];
-  if(c.kind==="under")return [t("Less training than your program has"),
-    fill(t("Hard sets a week logged over the last {n} weeks: {list}. That is under where growth usually starts. Your program has more; skipped sets or exercises are the usual reason."),
+  if(c.kind==="over")return [t("You may be training too much"),
+    fill(t("Sets a week over the last {n} weeks: {list}. That is more than most people recover from. If you feel run down, do a little less here first."),
+      {n:c.weeks,list:muscleList(c.muscles,"avg")}),t("Even out my week"),"balance"];
+  if(c.kind==="under")return [t("You are skipping part of your plan"),
+    fill(t("Sets you logged a week, over the last {n} weeks: {list}. Muscle usually needs more than that to grow, and your plan has more. Skipped sets or exercises are the usual reason."),
       {n:c.weeks,list:muscleList(c.muscles,"avg")}),t("Open my program"),"program"];
   if(c.kind==="weak"){var a=t(LIFT[c.a]),b=t(LIFT[c.b]);
     return [fill(t(c.side==="low"?"Your {a} is behind your {b}":"Your {a} is ahead of your {b}"),{a:a,b:b}),

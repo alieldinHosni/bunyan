@@ -724,7 +724,7 @@ function balance(plan,p,gear,budget,T){
         if(cut.length){cut[0].sets--;changed=true;}}}
     if(!changed)break;}}
 
-/* The plan check's "Balance the volume", on any program, a coach's included: the
+/* The plan check's "Even out my week", on any program, a coach's included: the
    first compound of each day is its main lift and is left alone; sets go where
    there is time; nothing makes a day longer than the longest one already is, or
    the session length, whichever is more. Returns how many sets and exercises moved. */

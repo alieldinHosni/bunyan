@@ -68,7 +68,7 @@ function ownCover(id){
 /* Known at once when it was just chosen. */
 function setOwnCover(id,blob){try{OWN[CUR+"|"+id]=URL.createObjectURL(blob);}catch(e){}}
 function libCover(id){var pal=(S.prefs&&S.prefs.palette)||"blue";
-  return "img/covers/"+id+"-"+(pal==="red"||pal==="mono"?pal:"blue")+"-"+(S.theme==="light"?"light":"dark")+".webp";}
+  return "img/covers/"+id+"-"+(pal==="mono"?pal:"blue")+"-"+(S.theme==="light"?"light":"dark")+".webp";}
 /* A workout day's photo (img/days, 3:2): one for every look, toned to it in index.html. */
 function dayPicSrc(id){return "img/days/"+id+".webp";}
 function picSrc(c){return c.kind==="day"?dayPicSrc(c.id):libCover(c.id);}

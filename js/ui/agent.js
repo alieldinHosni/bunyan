@@ -893,7 +893,7 @@ function planCommand(c){
   if(c.cmd==="app.look"){if(S.theme===c.look)return say(t(c.look==="dark"?"Dark mode is already on.":"Light mode is already on."));
     return now("app.look",{look:c.look},"",t(c.look==="dark"?"Dark mode is on.":"Light mode is on."),{undone:t("Undone. The look is as it was.")});}
   if(c.cmd==="app.palette")
-    return now("app.palette",{palette:c.palette},"",fill(t("The theme is now {p}."),{p:t(c.palette==="red"?"Red":c.palette==="mono"?"Mono":"Blue")}),{undone:t("Undone. The look is as it was.")});
+    return now("app.palette",{palette:c.palette},"",fill(t("The theme is now {p}."),{p:t(c.palette==="mono"?"Black":"Blue")}),{undone:t("Undone. The look is as it was.")});
   if(c.cmd==="workout.start"){
     if(S.active)return say(fill(t("You have a workout in progress: {d}. Pick it up where you left off."),{d:planName(S.active.dayName||"")}),[{l:t("Resume workout"),a:{"data-tab":"train"}}]);
     var pl=planOn(split(),today()),d=pl&&pl.day&&!pl.rest&&pl.kind!=="done"?pl.day:null;

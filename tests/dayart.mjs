@@ -49,7 +49,7 @@ for(const gear of [[],["Dumbbell","Bodyweight"],["Bodyweight"]]){
 console.log("Day art passed for "+presets.length+" presets and "+total+" generated plans.");
 
 /* A picture for each program in each of the six looks, kept offline, and light. */
-for(const id of COVERS)for(const look of ["blue","red","mono"])for(const mode of ["dark","light"]){
+for(const id of COVERS)for(const look of ["blue","mono"])for(const mode of ["dark","light"]){
   const path="img/covers/"+id+"-"+look+"-"+mode+".webp";
   assert.ok(sw.includes('"./'+path+'"'),path+" not precached");
   assert.equal(read(path).toString("ascii",8,12),"WEBP");

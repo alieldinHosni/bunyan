@@ -55,7 +55,7 @@ function programFacts(){
       planned[muscleOf(e.name)]=1;
       if(first&&isCompound(e.name)){if(mains.indexOf(e.name)<0)mains.push(e.name);first=false;}
       if(e.lo&&e.hi&&!ranges[e.name])ranges[e.name]={lo:e.lo,hi:e.hi};});});
-  /* "Less training than your program has" is only true where the program has enough:
+  /* "You are skipping part of your plan" is only true where the program has enough:
      a muscle counts as planned when its weekly sets reach where growth starts (mev). */
   var ws=prog?weeklySets(prog):{};
   return {mains:mains,ranges:ranges,id:prog&&prog.id,

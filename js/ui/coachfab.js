@@ -18,6 +18,7 @@ import {S, saveDB, split} from "../state.js";
 import {esc, num, today} from "../util.js";
 import {headNow} from "../engine/head.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
+import {loadFoods} from "../engine/nutrition.js";
 import {planOn} from "../engine/dayplan.js";
 import {eatenToday} from "../engine/formulas.js";
 import {words} from "./coachwords.js";
@@ -250,6 +251,8 @@ function bindPanel(grow){
   var pan=document.getElementById("cpanel");if(!pan)return;
   /* The coach off (Simple mode): nothing of it loaded ahead of time. */
   if(featOn("coach"))idleChat();
+  /* The food list and its search, for whoever logs food: ready before Add food is opened (5.14). */
+  if(usesFood())setTimeout(function(){(window.requestIdleCallback||setTimeout)(function(){loadFoods(function(){});});},6000);
   /* On the window, so it hears the focus last, in the same moment: by then the keyboard's place is set (keyboard.js), and
      no frame is drawn between that and the panel's own move (it dipped for one on a slow machine). */
   window.addEventListener("focusin",function(e){

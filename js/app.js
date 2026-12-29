@@ -319,6 +319,16 @@ initExSwipe({
       ROOTV.forEach(function(f){V[f]=keep[f];});
       if(S.prefs&&S.prefs.lang==="ar")hm=isolateNums(hm);
       return hm||null;}
+    /* The exercise next door, with its own numbers; V and the workout are as they were after. */
+    if(k==="ex"){
+      var a=S.active,n=V.logIdx+step,o=[V.logIdx,V.draft,V.draftSg,V.fresh,V.actIv],hx="";
+      if(!a||!a.entries[n])return null;
+      V.logIdx=n;V.draft=Object.assign({},V.draft);V.fresh=-1;
+      try{syncDraft();hx=vTrain();}catch(e){hx="";}
+      V.logIdx=o[0];V.draft=o[1];V.draftSg=o[2];V.fresh=o[3];V.actIv=o[4];
+      if(S.prefs&&S.prefs.lang==="ar")hx=isolateNums(hx);
+      var bx=document.createElement("div");bx.innerHTML=hx;
+      var px=bx.querySelector("[data-exswipe]");return px?{h:px.outerHTML,c:"sess fw"}:null;}
     var l=PTABS[k],i=ptabNow(k)+step;if(!l||i<0||i>=l.length)return null;
     var was=ptabOf(k),h="",lf=V.libFav;
     ptabSet(k,l[i]);

@@ -24,8 +24,8 @@ function loadFoods(cb){
   FOODDB_TRIED=true;
   var done=function(l){FOODDB=l;refigure(l);FOODDB_TRIED=false;if(!l.length)FOOD_FAILED=Date.now();FOOD_WAIT.splice(0).forEach(function(f){f();});};
   /* The search comes with the list (engine/foodsearch.js, 4.96), and is made ready before anything is typed. */
-  var tool=import("./foodsearch.js").then(function(m){FINDER=m.findFood;}).catch(function(){});
-  fetch("foods.json").then(function(r){return r.json();}).then(function(j){return j.foods||[];},function(){return [];}).then(function(l){return tool.then(function(){done(l);if(FINDER&&l.length)setTimeout(function(){findFoods("a",1);},600);});});
+  var tool=import("./foodsearch.js").then(function(m){FINDER=m.findFood;SOME=m.buildSome;}).catch(function(){});
+  fetch("foods.json").then(function(r){return r.json();}).then(function(j){return j.foods||[];},function(){return [];}).then(function(l){return tool.then(function(){done(l);if(FINDER&&l.length)setTimeout(warmFoods,600);});});
 }
 
 /* A food whose figures were put right (its old ones in "was"): what is planned with it takes the new ones, unless the
@@ -228,11 +228,18 @@ function searchFoods(q,limit){
 
 /* The search box's: every word, in either language, wherever it stands in a name (engine/foodsearch.js). The coach's own
    reading of a sentence keeps searchFoods, whose scores it knows. */
-var FINDER=null;
+var FINDER=null,SOME=null;
+function ixKey(my){return my.length+"|"+((my[my.length-1]||{}).id||"")+"|"+((my[my.length-1]||{}).n||"");}
+function arOf(f){var a=arabicName(f);return a?[a]:[];}
+/* What the search needs, made ready a few milliseconds at a time while nothing else is going on. */
+function warmFoods(){
+  if(!SOME||!FOODDB||!FOODDB.length)return;
+  var idle=(typeof window!=="undefined"&&window.requestIdleCallback)||function(f){return setTimeout(f,30);};
+  (function go(){var my=S.myFoods||[];if(!SOME(my.concat(FOODDB),ixKey(my),arOf,7))idle(go);})();}
 function findFoods(q,limit){
   if(!FINDER||!FOODDB)return searchFoods(q,limit||60);
   var my=S.myFoods||[],fr=S.freq||{};
-  return FINDER(q,my.concat(FOODDB),my.length+"|"+((my[my.length-1]||{}).id||"")+"|"+((my[my.length-1]||{}).n||""),{limit:limit,arOf:function(f){var a=arabicName(f);return a?[a]:[];},eaten:function(f){var n=fr[f.id];return +((n&&n.n)||n)||0;}});}
+  return FINDER(q,my.concat(FOODDB),ixKey(my),{limit:limit,arOf:arOf,eaten:function(f){var n=fr[f.id];return +((n&&n.n)||n)||0;}});}
 
 /* ---- serving resolution --------------------------------------------- */
 function gramsFor(food,qty,unit){
