@@ -1,3 +1,13 @@
+# BUNYAN 5.21 — an exercise is found however it is typed — 29 December 2026
+
+Owner: "sometimes I search and I don't find the exercise, because the name is different … make the search engine smarter, see how whatever famous search engine operates and replicate that".
+- **The search** (`engine/exsearch.js`, asked through `ui/exfind.js`) works as those do: the words are cleaned and joined ("legpress", "push ups"), short forms opened (db, rdl, ohp), each looked for in every name an exercise has, in English, Arabic and Arabic in Latin letters, by plural, synonym, beginning, and a letter or two wrong. A muscle, a part of one or a gear is read as that ("upper chest", "back cable", "رجل خلفي جهاز"). The best first: how much of a name was said, then how well known the exercise is, then what is this person's. A word nothing answers is let go, and the heading says "Closest matches".
+- **Names** (`data/exalso.js`): 1,252 for 523 exercises, from 318 for 138: other apps', CrossFit, yoga, physiotherapy, gym Arabic. Two models wrote them; about 80 that were another exercise's, or wrong, were left out.
+- **Measured** on 748 searches written by three other models from the names alone: the last 160 were written after it was built. The old search had the right exercise first on 61 of those 160 and nothing at all for 91; the new one 130 of 160 before it was corrected on them, and 3 with nothing. The ones it answers are a test (`tests/exercise-search.json`).
+- **On the screen**: results take the filters' place while a name is typed (with the keyboard up none could be seen). Behind a filter, "Show them". When adding with little gear, what needs more is listed under "Needs gear you don't have" (it looked as if it did not exist). Chat, "never suggest" and the sheet ask the same search.
+- **Air Bike** had the photo and steps of a bicycle crunch and was logged as a cardio machine. Now Bicycle Crunch is an exercise of its own with that photo, and Air Bike is the machine. What was logged as Air Bike stays cardio.
+- 29 Arabic names that two or three exercises shared now say what sets them apart.
+
 # BUNYAN 5.20 — a meal's card with two sides — 29 December 2026
 
 Owner, with a picture of 729 kcal and one yogurt eaten: "this card could be dynamic … at first it shows the planned meal macros and if I add any food it shows the updated macros … show that the planned is exceeding … when I tap on it, flip to show the current logged macros".

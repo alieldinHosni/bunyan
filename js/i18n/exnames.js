@@ -303,6 +303,11 @@ function exName(n){
 function exSpoken(n){
   if(!(S.prefs&&S.prefs.lang==="ar")||!n||actInfo(n)||customOf(n))return "";
   var s=exAr(exShort(n));return s===exName(n)?"":s;}
+/* Its Arabic names whatever the language on the screen: the search reads both (5.21). */
+function exArabic(n){
+  var a=actInfo(n);if(a)return a.ar?[a.ar]:[];if(customOf(n))return [];
+  var rm=/^(.+)-SMR$/.exec(n);if(rm&&ROLL[rm[1]])return ["فوم رولر "+ROLL[rm[1]][1],"Foam roll "+ROLL[rm[1]][0]];
+  var s=exShort(n);return [EXDB&&EXDB[n]&&EXDB[n].ar||WHOLE[n]||exAr(s,true),exAr(s)];}
 /* What a typed name is matched against: the shown name and, in Arabic, the standard one. */
 function exSaid(n){var g=exSpoken(n);return exName(n)+(g?" "+g:"");}
 /* ---- program and day names -------------------------------------------------
@@ -356,4 +361,4 @@ function outdoorName(n,title){
   var o=outdoorOf(n),k=o&&(title?o.title:o.pick);
   return k&&k!==n?t(k):exName(n);}
 
-export {applyLang, exName, exSaid, exSpoken, outdoorName, planName};
+export {exArabic, applyLang, exName, exSaid, exSpoken, outdoorName, planName};

@@ -29,6 +29,7 @@ import {onType} from "../liveread.js";
 import {render} from "../render.js";
 import {mealNow, toast, V} from "../view.js";
 import {fitCh, pickAmount, servs} from "../views/addfood.js";
+import {finderIn, loadFinder} from "../exfind.js";
 import {builderId, chatSend, ibPhoto, editedEx, moveRow, readTraining, requestCloseSheet, setExField, toReview, topOfResults, withNotes} from "./common.js";
 
 /* A field the assessment marked (views/assess.js youBad) is unmarked once typed into; the
@@ -82,7 +83,9 @@ function onInput(ev){
   if(id==="exq"){
     V.exq=ev.target.value;
     clearTimeout(exqTimer);
-    exqTimer=setTimeout(function(){exqTimer=null;render();topOfResults();},140);
+    exqTimer=setTimeout(function(){exqTimer=null;render();topOfResults();
+      /* Typed before the search was in: drawn once more when it is. */
+      if(!finderIn())loadFinder().then(function(){if(V.exq&&document.getElementById("exq"))render();});},140);
     return;}
   /* The number tiles are sized to their content so the unit stays beside the figure;
      this keeps them sized as it changes. */

@@ -25,6 +25,7 @@ import {goalOf, whyNoCut} from "../data/goals.js";
 import {FOODDB, foodName, fuzzyFoods, findFoods, gramsFor, nutritionFor, parseFoodInput, searchFoods} from "../engine/nutrition.js";
 import {mealName} from "../engine/meals.js";
 import {matchExercise} from "../engine/exmatch.js";
+import {findEx} from "./exfind.js";
 import {editDist, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch} from "../engine/text.js";
 import {fold, spell} from "../coach/intent.js";
 import {t, tl, tu} from "../i18n/dict.js";
@@ -132,6 +133,9 @@ function findExercise(q,pool){
   if(hits.length===1)return {kind:"one",name:hits[0].n};
   if(hits.length&&hits[0].s>=85&&(!hits[1]||hits[1].s<hits[0].s))return {kind:"one",name:hits[0].n};
   if(hits.length)return {kind:"some",names:hits.slice(0,4).map(function(h){return h.n;})};
+  /* By another name or with a letter wrong, as the search finds it (js/engine/exsearch.js): offered, not chosen. */
+  var F=findEx(q,{}),fl=F.score&&!F.near?F.list.map(function(l){return l[0];}).filter(inPool):[];
+  if(fl.length)return {kind:"close",names:fl.slice(0,4)};
   /* Near misses: the picker's own ranking first, then the names sharing the most
      words with it, a typo apart at most. */
   var near=fuzzyRank(q,pool,function(n){var g=exSpoken(n);return g?[n,exName(n),g]:[n,exName(n)];},4).map(function(r){return r.item;});

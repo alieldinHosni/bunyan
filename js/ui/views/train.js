@@ -29,7 +29,7 @@ import {headOn, todayPlan, coachAsks} from "../../engine/head.js";
 import {asStarted, blockDay, blockNow, dayMins, offPlanLight, phaseNow, shiftNow} from "../../engine/blocks.js";
 import {isoWeekday, pinnedOn, suggestWd, wdName, weekDates, weekOrder, weekStartOf} from "../../engine/schedule.js";
 import {dfmt, esc, fmtN, pretty, shortd, today} from "../../util.js";
-import {found, nameFit} from "../../engine/exmatch.js";
+import {findEx, foundBy} from "../exfind.js";
 import {actIcon, actInfo, intensityOf, isActivity, outdoorOf} from "../../data/activities.js";
 import {head, reorderBtn, seg, V} from "../view.js";
 import {backArrow, backBar} from "../nav.js";
@@ -830,6 +830,13 @@ function kindWords(l){
   var k=libraryKind(l);
   return KINDWORD[k]?" "+k+" "+t(k):"";}
 function exHay(l){return l[0]+" "+exSaid(l[0])+" "+l[1]+" "+tm(l[1])+" "+l[2]+" "+t(l[2])+kindWords(l)+" "+alsoKnown(l[0]);}
+/* How much an exercise is this person's, for the order of what a search finds: starred, done, in the program. */
+function exMine(){
+  var m=Object.create(null),SP=split();(SP&&SP.days||[]).forEach(function(d){d.ex.forEach(function(e){m[e.name]=1.5;});});
+  (S.sessions||[]).slice(0,60).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)m[e.name]=2;});});
+  S.favs.forEach(function(n){m[n]=3;});return function(n){return m[n]||0;};}
+/* The name people know it by, when that is what found it. */
+function foundLine(R,n,other){var a=foundBy(R,n);return a?esc(t("Also: {n}")).replace("{n}",'<bdi>'+esc(a)+'</bdi>'):other;}
 /* The library's search, filters and list (owner, 19 Dec: one Library, as the other app's):
    on its own page (vLibrary, from a link) and as Training plan's Exercises tab. */
 function libSearch(){
@@ -854,13 +861,14 @@ function libBody(){
   if(exw==="done")(S.sessions||[]).forEach(function(s){(s.entries||[]).forEach(function(e){if((e.sets||[]).length)done[e.name]=1;});});
   /* Token matching, as the picker sheet and the food search do: "incline db" finds
      "Dumbbell Incline Bench Press" in any word order. */
-  var list=LIB.filter(function(l){
+  /* Asked for by name, the search says which and in what order (js/engine/exsearch.js, 5.21). */
+  var R=q?findEx(V.exq,{mine:exMine(),hay:exHay}):null;
+  var list=(R?R.list:LIB).filter(function(l){
     return (exw==="all"||(exw==="done"?done[l[0]]:favs.has(l[0])))
         && libraryMatchesMuscle(l,V.exm,V.exrole)
         && (V.exe==="All"||l[2]===V.exe)
         && (V.exkind==="All"||libraryKind(l)===V.exkind)
-        && (!V.exd||l[4]===V.exd)
-        && (!q||found(q,exHay(l)));});
+        && (!V.exd||l[4]===V.exd);});
   /* Not the alphabet's order (3.69: the page opened on "3/4 Sit-Up"): the favourites, then
      what the person has done, then the lifts the built-in programs use, then the rest. */
   var plain=exw==="all"&&V.exm==="All"&&V.exe==="All"&&V.exkind==="All"&&!V.exd&&!q,fam=familiar(),did={},inP=[],SP=split();
@@ -871,8 +879,7 @@ function libBody(){
   var lk=[exw,V.exm,V.exrole,V.exe,V.exkind,V.exd||"",V.exq||""].join("|");if(!V.libFav||V.libFav.k!==lk)V.libFav={k:lk,f:S.favs.slice()};var fav0=V.libFav.f;
   var starred=new Set(fav0),planned=new Set(inP);
   var rk=function(n){return (starred.has(n)?8:0)+(did[n]?4:0)+(planned.has(n)?3:0)+(fam[n]?2:0);};
-  /* Asked for by name, the name comes first (28 Dec): "squat" opened on whatever was starred. */
-  list=list.map(function(l,i){return [l,rk(l[0])+(q?nameFit(q,l[0],exName(l[0]))*20:0),i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).map(function(x){return x[0];});
+  if(!q)list=list.map(function(l,i){return [l,rk(l[0]),i];}).sort(function(a,b){return b[1]-a[1]||a[2]-b[2];}).map(function(x){return x[0];});
   var h='';
   if(V.exd)h+='<button class="btn d sm" data-cleardiff="1" style="width:auto">'
    +t("Clear difficulty filter")+' \u00b7 '+t(V.exd)+'</button>';
@@ -881,14 +888,17 @@ function libBody(){
   /* On its own page (V.train "library") there is no panel: its heading only pushed the first
      exercise down. */
   var pan=V.train!=="library",find=muscleRail(true)+muscleRoleRail()+exBar(true);
-  h+=kindRail()+(pan?'<section class="pnl pnl-r" data-k="exfind"><div class="pglbl"><h2>'+esc(t("Muscles"))+'</h2></div>'+find+'</section>':find);
+  /* While a name is typed, what it found takes the place of the filters: with the keyboard up they left no room
+     for a single result (5.21). A filter that is on stays, to be seen and taken off. */
+  var typing=!!q&&exw==="all"&&V.exm==="All"&&V.exe==="All"&&V.exkind==="All"&&!V.exd&&!V.exeOpen;
+  if(!typing)h+=kindRail()+(pan?'<section class="pnl pnl-r" data-k="exfind"><div class="pglbl"><h2>'+esc(t("Muscles"))+'</h2></div>'+find+'</section>':find);
   /* Beside the heading, where there is room for it: a row of its own pushed the list down. */
   var reset=plain?'':'<button class="libreset" data-clearexfilters="1" aria-label="'+esc(t("Reset filters"))+'">'+esc(t("Reset"))+'</button>';
   if(plain&&inP.length)h+=(pan?'<section class="pnl pnl-r" data-k="exminep">':'')+'<div class="tsec" data-k="exmineh"><h2 class="tsec-h">'+esc(t("In your program"))+'</h2><span class="libn">'+inP.length+'</span></div>'
     +'<div class="exmine" data-k="exmine">'+inP.map(function(n){return '<button class="exmine-c" data-k="mine:'+esc(n)+'" data-exdetail="'+esc(n)+'">'+thumb(n,96,true)+'<span>'+esc(exName(n))+'</span></button>';}).join("")+'</div>'+(pan?'</section>':'');
   if(list.length){
     h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h">'
-     +(V.exw==="favs"?t("Favourites"):V.exm==="All"?(V.exkind==="All"?t("All Exercises"):t(V.exkind)):esc(t("{m} Exercises").replace("{m}",tm(V.exm).trim())))+'</h2>'
+     +(R&&R.near?t("Closest matches"):V.exw==="favs"?t("Favourites"):typing?t("Results"):V.exm==="All"?(V.exkind==="All"?t("All Exercises"):t(V.exkind)):esc(t("{m} Exercises").replace("{m}",tm(V.exm).trim())))+'</h2>'
      +reset+'<span class="libn">'+fmtN(list.length)+'</span></div><div class="card tdays" data-k="exrows">';
     /* Forty rows, and forty more each time the end comes into view (js/ui/more.js).
        Keyed, so a filter change swaps whole rows rather than rewriting each one in
@@ -902,7 +912,7 @@ function libBody(){
       list.slice(0,n).forEach(function(l,li){var fv=favs.has(l[0]);
         h+='<div class="excard" data-k="lg:'+esc(l[0])+'"><button class="excard-m" data-exdetail="'+esc(l[0])+'">'
          +'<span class="excard-p">'+thumb(l[0],150,li<8)+'</span>'
-         +'<span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+libraryRoleLabel(l)+'</span></button>'
+         +'<span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+foundLine(R,l[0],libraryRoleLabel(l))+'</span></button>'
          +'<button class="excard-f'+(fv?" a":"")+'" data-fav="'+esc(l[0])+'" aria-pressed="'+fv+'" aria-label="'+esc(t(fv?"Remove from favourites":"Add to favourites"))+'">'
          +HEART+'</button></div>';});
     }
@@ -910,10 +920,13 @@ function libBody(){
       /* The first rows' pictures come with the page (a phone shows about ten). */
       h+='<button class="trow libtrow" data-k="lib:'+esc(l[0])+'" data-exdetail="'+esc(l[0])+'">'+thumb(l[0],52,li<12)
        +'<span><span class="trow-n">'+esc(exName(l[0]))+'</span>'
-       +'<span class="trow-s">'+libraryRoleLabel(l)+(l[2]==="Other"&&(l[1]==="Cardio"||l[1]==="Sports")?'':' \u00b7 <b>'+t(l[2])+'</b>')+'</span></span>'
+       +'<span class="trow-s">'+foundLine(R,l[0],libraryRoleLabel(l))+(l[2]==="Other"&&(l[1]==="Cardio"||l[1]==="Sports")?'':' \u00b7 <b>'+t(l[2])+'</b>')+'</span></span>'
        +'<span class="ico ico-chev" aria-hidden="true"></span></button>';});
     h+='</div>';
     if(list.length>n)h+='<button class="btn d sm libmore" data-more="lib" data-step="40">'+t("Show more")+'</button>';}
+  /* There, but behind a filter: one tap shows it. */
+  if(!list.length&&R&&R.list.length)return h+empty("search",t("Nothing matches those filters"),t("{n} in the whole library").replace("{n}",fmtN(R.list.length)),
+    '<button class="btn" data-exall="1">'+esc(t("Show them"))+'</button>');
   if(!list.length&&reset)h+='<div class="tsec" data-k="exlisth"><h2 class="tsec-h"></h2>'+reset+'</div>';
   if(!list.length)h+=empty("search",
     q?t("Nothing matches")+" “"+esc(V.exq)+"”":t("Nothing matches those filters"),
@@ -1191,4 +1204,4 @@ function vDay(){
   h+='<div class="dcta"><button class="ddel" data-delday="'+d.id+'">'+t("Delete this day")+'</button></div>';
   return h+'</div>';}
 
-export {dayCover, dayPicSrc, restPic, libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};
+export {exMine, foundLine, dayCover, dayPicSrc, restPic, libCover, programCover, setOwnCover, programOptions, scheduleEditor, builderBody, exHay, programsPage, trainSub, vTrain, wdName, weekOffer};

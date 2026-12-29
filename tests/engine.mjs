@@ -59,13 +59,14 @@ globalThis.fetch=async()=>({json:async()=>readLibrary()});
 const files=["engine/test/cover","engine/test/solve","engine/test/answers","engine/test/body","engine/test/retarget","engine/test/intake","engine/test/lifts","engine/test/figures","engine/test/needs","engine/test/run","engine/test/tiles","engine/test/planshare","data/test/movement","data/test/parts","data/test/activities","data/test/bodymap","data/test/mannequin","data/test/roles","data/test/collide","data/test/motion","data/test/ex/Romanian_Deadlift","data/test/ex/Pullups","data/test/ex/Incline_Dumbbell_Press","data/test/ex/Seated_Leg_Curl","test/schema", "engine/test/inbody", "engine/test/smart", "engine/test/faq", "engine/test/build", "engine/test/habits", "engine/test/conditions", "engine/test/corrective", "engine/test/warm", "engine/test/phase", "engine/test/zones", "engine/test/sun", "engine/test/head", "engine/test/dayfuel", "engine/test/routes","engine/test/eaten","engine/test/busy", "data/test/approved", "engine/test/mealstyle", "engine/test/watch", "engine/test/birth", "engine/test/reason", "engine/test/cando", "engine/test/learn", "engine/test/goalring"];
 let pass=0,fail=0;
 for(const r of loading.results){if(r.pass)pass++;else fail++;console.log((r.pass?"PASS ":"FAIL ")+"library loading: "+r.label+(r.detail?" — "+r.detail:""));}
-files.push("engine/test/instead","engine/test/team","engine/test/week","engine/test/mealmore","engine/test/foodsearch","engine/test/refit","engine/test/foodfacts","engine/test/exnew");
+files.push("engine/test/instead","engine/test/team","engine/test/week","engine/test/mealmore","engine/test/foodsearch","engine/test/refit","engine/test/foodfacts","engine/test/exnew","engine/test/exsearch");
 for(const f of files){
   /* The food list, which the app fetches when Food is opened: for the one test that needs it, last, so
      the others still run without it. */
   if(f==="engine/test/instead"){
     globalThis.EXERCISES_WAITING=JSON.parse(fs.readFileSync(new URL("../tools/exercises-waiting.json",import.meta.url),"utf8"));
     globalThis.FOODS_WAITING=JSON.parse(fs.readFileSync(new URL("../tools/foods-waiting.json",import.meta.url),"utf8")).foods.map(f=>f.id);
+    globalThis.EX_EXAM=JSON.parse(fs.readFileSync(new URL("exercise-search.json",import.meta.url),"utf8"));
     globalThis.FOOD_EXAM=JSON.parse(fs.readFileSync(new URL("food-search.json",import.meta.url),"utf8"));
     globalThis.fetch=async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(new URL("../foods.json",import.meta.url),"utf8"))});
     const N=await import("../js/engine/nutrition.js");await new Promise(r=>N.loadFoods(r));}

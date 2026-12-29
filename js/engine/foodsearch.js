@@ -4,7 +4,7 @@
    Every word typed is looked for in every word of every name, in either language and any order. A word is met by itself,
    its plural, the same thing said another way (SAME: فرخة · فراخ · دجاج · chicken · ferakh), what is a kind of it (KINDS:
    fish → salmon), a word it begins, and, when it is none of these, one a letter or two away. Loaded with the food list. */
-import {fold} from "./text.js";
+import {ear, edits, fold} from "./text.js";
 
 /* One thing, a line each. A word may be on two lines ("لبن" is milk in Egypt and yogurt elsewhere). */
 var SAME=("chicken فراخ فرخه فرخة دجاج دجاجه جاج فروج فرخ فرايخ ferakh farakh firakh frakh fera5 djaj dajaj jaj chicken hen poultry tawook tawouk joojeh طاووق طاووك تشيكن|pane بانيه pane escalope بانية|"
@@ -64,16 +64,6 @@ function look(w){
   if(!c&&!latin(w)){var d=/^(.{2,}?)(تين|ين)$/.exec(w);if(d&&CON[d[1]]){s=stem(d[1]);c=CON[d[1]];}}
   if(!c&&/\d/.test(w)&&/[a-z]/.test(w)){var f=w.replace(/3/g,"a").replace(/7/g,"h").replace(/2/g,"a").replace(/5/g,"kh");c=CON[f]||CON[stem(f)];if(c)s=stem(f);}
   return SEEN[w]={w:w,s:s,c:c||[]};}
-/* Written by ear: the consonants alone ("mulukhia", "molokheyya"). */
-function ear(w){return w.replace(/[23]/g,"").replace(/7|kh|gh/g,"h").replace(/5/g,"h").replace(/ph/g,"f").replace(/[sc]h/g,"x").replace(/[cq]/g,"k").replace(/z/g,"s").replace(/p/g,"b").replace(/^[aeiou]+/,"a").replace(/(?!^)[aeiouyw]+/g,"").replace(/(.)\1+/g,"$1");}
-/* Edits between two words, two letters swapped counting as one; more than max is max+1. */
-function edits(a,b,max){
-  var n=a.length,m=b.length;if(Math.abs(n-m)>max)return max+1;
-  var p2=[],p=[],q,i,j;for(j=0;j<=m;j++)p[j]=j;
-  for(i=1;i<=n;i++){q=[i];var low=i;for(j=1;j<=m;j++){var c=a[i-1]===b[j-1]?0:1;q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])q[j]=Math.min(q[j],p2[j-2]+1);if(q[j]<low)low=q[j];}
-    if(low>max)return max+1;p2=p;p=q;}
-  return p[m];}
-
 /* ---- the index: each name's words, and which foods hold a word ---- */
 /* Built in slices of ms (buildSome, while the phone has nothing to do) or, asked for before
    that is done, the rest of it at once: whole, it held the page for a fifth of a second just

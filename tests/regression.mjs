@@ -11124,6 +11124,23 @@ await test("Library: Done before shows only the exercises logged, Favourites onl
   eq(await page.$$eval(".libtrow[data-exdetail]",a=>a.map(b=>b.dataset.exdetail)),["Pullups"],"the one favourite");
 },{db:(()=>{const d=seed();d.favs=["Pullups"];return d;})()});
 
+await test("The search finds an exercise however it is typed (owner, 29 Dec: \"sometimes I search and I don't find the exercise … make the search engine smarter\"): a letter wrong, short forms, a muscle and a gear, Arabic in Latin letters; the results take the filters' place; behind a filter or without the gear it is said to be there",async page=>{
+  await page.evaluate(async()=>{await new Promise(r=>import("/js/data/exercises.js").then(X=>X.loadExDB(r)));await (await import("/js/ui/exfind.js")).loadFinder();const V=(await import("/js/ui/view.js")).V;Object.assign(V,{tab:"train",train:"library",exm:"All",exe:"All",exkind:"All",exd:null,exw:"all",exq:"",exrole:"primary"});(await import("/js/ui/render.js")).render();});
+  await page.waitForSelector("#exq");const rail=()=>page.evaluate(()=>!!document.querySelector("#app .mrail"));
+  eq(await rail(),true,"the filters, with nothing typed");
+  const top=()=>page.evaluate(()=>{const e=document.querySelector("#app [data-k=exgrid] [data-exdetail],#app [data-k=exrows] [data-exdetail]");return e&&e.dataset.exdetail;});
+  for(const [q,n] of [["bulgerian","Bulgarian Split Squat"],["legpress","Leg Press"],["db rdl","Dumbbell Romanian Deadlift"],["Bench Press (Barbell)","Barbell Bench Press - Medium Grip"],["back cable","Seated Cable Rows"],["bicycle crunch","Bicycle Crunch"],["3o2la","Pullups"],["ديد لفت روماني","Romanian Deadlift"]]){
+    await page.fill("#exq",q);await pause(page,450);eq(await top(),n,q);}
+  eq(await rail(),false,"what was found, in the filters' place");
+  await page.fill("#exq","flamingo curl");await pause(page,450);eq(await page.textContent('#app [data-k="exlisth"] h2'),"Closest matches","not all of it found, and said");
+  /* Behind a filter: one tap. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.exm="Biceps";V.exq="hip thrust";(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await page.click("#app [data-exall]");await pause(page,400);eq([await top(),await page.inputValue("#exq")],["Barbell Hip Thrust","hip thrust"],"shown, and what was typed is kept");
+  /* Adding one with dumbbells only: there, under its heading. */
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.gear=["Dumbbell","Bodyweight"];const V=(await import("/js/ui/view.js")).V;V.exm="All";V.exq="lat pulldown";(await import("/js/ui/actions.js")).openSheet("exercise",{});});await pause(page,600);
+  const sh=await page.textContent("#sheet");eq([/Needs gear you don't have/.test(sh),/Wide-Grip Lat Pulldown/.test(sh)],[true,true],"found without the gear for it");
+});
+
 await test("Library polish (4.04): the heading reads in the right order in Arabic, the first exercise is on the first screen with a muscle and a role chosen, nothing overlaps or is cut at 360, and strength is not a word the whole library answers to",async page=>{
   const at=async(lang,w)=>{await page.setViewportSize({width:w,height:844});await page.evaluate(async lang=>{const S=(await import("/js/state.js")).S;S.prefs.lang=lang;S.prefs.exgrid=true;await (await import("/js/i18n/dict.js")).loadArabic();
       const V=(await import("/js/ui/view.js")).V;Object.assign(V,{tab:"train",train:"library",exm:"Chest",exrole:"secondary",exq:"",exe:"All",exkind:"All"});(await import("/js/ui/render.js")).render();window.scrollTo(0,0);},lang);await pause(page,350);
