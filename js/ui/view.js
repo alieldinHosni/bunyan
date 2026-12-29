@@ -473,6 +473,8 @@ function stepperInput(id,val,step,unit,whole){
    o.key     a stable data-k, so the patcher keeps the element and the slide can run
    o.row     icons beside their words rather than over them (a low control)
    o.bare    icons alone, the word only in each cell's accessible name (items[i][2]) */
+/* What a note is kept with: the workout open, or the one just finished. */
+function noteOf(){return S.active||V.fin&&V.fin.id&&S.sessions.filter(function(x){return x.id===V.fin.id;})[0]||null;}
 function seg(o){
   var items=o.items||[],idx=0,ic=items.some(function(it){return it[3];});
   items.forEach(function(it,i){if(String(it[0])===String(o.value))idx=i;});
@@ -593,4 +595,4 @@ function mealNow(d){return nextMeal(d||curDate());}
 
 /* Sheets that come with a page loaded on demand (js/ui/team.js): name → what draws it. */
 var SHEETS={};
-export {SHEETS, syncMore, settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, wordsOf, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};
+export {noteOf, SHEETS, syncMore, settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, wordsOf, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};

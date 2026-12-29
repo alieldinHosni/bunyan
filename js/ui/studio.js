@@ -16,11 +16,11 @@ import {addProgram, CUR, curProfile, dropProfileData, makeProgram, PROFILES, pro
 import {esc, fmtN, num, rd, shortd, today, uid, wr} from "../util.js";
 import {fmtW} from "../units.js";
 import {planName} from "../i18n/exnames.js";
-import {GOALS} from "../data/goals.js";
+import {GOALS, goalOf} from "../data/goals.js";
 import {loadExDB} from "../data/exercises.js";
 import {loadFoods} from "../engine/nutrition.js";
 import {packPlan, planSummary, slotsOf} from "../engine/planshare.js";
-import {hasPlan, mealSlots} from "../engine/meals.js";
+import {bare} from "../engine/team.js";
 import {backArrow, pushNav} from "./nav.js";
 import {draftFrom, nextStep} from "./views/assess.js";
 import {glyph} from "./glyphs.js";
@@ -37,7 +37,7 @@ function working(){return !!(curProfile()||{}).work;}
 function spaceOf(pid,by){return PROFILES.filter(function(p){return p.work&&p.work.pid===pid&&p.work.by===(by||CUR);})[0]||null;}
 
 /* ---- what the plan is, and what was changed in it ------------------------------------------- */
-var G=["kcal","p","water","steps"];
+var G=["kcal","p","c","f","water","steps"];
 function planNow(){
   var sp=split(),pr=packPlan({program:sp,own:S.myEx||[]}),ml=packPlan({slots:S.mealSlots||[]}),o={goal:(S.profile||{}).goal||"",program:JSON.stringify(pr.program),meals:JSON.stringify(ml.meals||[])};
   G.forEach(function(k){o[k]=num((S.goals||{})[k]);});return o;}
@@ -45,7 +45,9 @@ function planNow(){
 function changesNow(){
   var b=(S.work||{}).base||{},w=planNow(),l=[];
   if(w.goal&&w.goal!==b.goal)l.push({f:"goal",was:b.told?b.goal:"",now:w.goal});
-  G.forEach(function(k){if(w[k]&&w[k]!==b[k])l.push({f:k,was:b.told?b[k]:0,now:w[k]});});
+  /* What the calories and the protein leave for them is worked out on their phone: said only when it is not that. */
+  var fat=goalOf(w.goal).fat||.28,f0=Math.round(w.kcal*fat/9),c0=Math.max(50,Math.round((w.kcal-w.p*4-f0*9)/4));
+  G.forEach(function(k){if(k==="c"&&Math.abs(w.c-c0)<6||k==="f"&&Math.abs(w.f-f0)<4)return;if(w[k]&&w[k]!==b[k])l.push({f:k,was:b.told?b[k]:0,now:w[k]});});
   if(w.program!==b.program&&split().days.some(function(d){return d.ex.length;}))l.push({f:"program",was:b.told?b.pname||"":"",now:packPlan({program:split(),own:S.myEx||[]}),n:split().name});
   if(w.meals!==b.meals&&w.meals!=="[]")l.push({f:"meals",was:b.told?b.msig||"":"",now:packPlan({slots:S.mealSlots}),n:""});
   return l;}
@@ -56,8 +58,9 @@ function sigOf(l){return JSON.stringify(l.map(function(c){return [c.f,c.now];}))
 var MINE=["lang","unit","hunit","palette","icon","anim","text","sound","haptic","weekStart","toured","maps","simple"];
 function lookOf(){var o={theme:S.theme,p:{}};MINE.forEach(function(k){if(S.prefs[k]!==undefined)o.p[k]=S.prefs[k];});return o;}
 /* x: the person ({id, name, mail, up}); sig: what makes a meal plan recognisable (engine/team.js mealSig);
-   take: a program from outside, as one of this profile's own (team.js takeProgram). */
-function openStudio(x,sig,take){
+   take: a program from outside, as one of this profile's own (team.js takeProgram); said: their answer to what
+   was sent last, "" while there is none. */
+function openStudio(x,sig,take,said){
   var by=CUR,look=lookOf(),p=spaceOf(x.id),made=!p;
   if(made){p={id:"w_"+uid(),name:x.name||"",work:{by:by,pid:x.id}};setProfiles(PROFILES.concat([p]));}
   p.name=x.name||p.name;wr("bunyan:profiles",PROFILES);
@@ -67,17 +70,18 @@ function openStudio(x,sig,take){
     S.theme=look.theme;Object.assign(S.prefs,look.p);S.prefs.welcomed="work";
     var w=S.work,up=x.up,fresh=!w;
     if(fresh)w=S.work={by:by,pid:x.id,at:0};
-    w.name=x.name||"";w.mail=x.mail||"";w.grp=x.grp||"";w.up=!!up;
+    w.name=x.name||"";w.mail=x.mail||"";w.grp=x.grp||"";w.up=!!up;w.sent=x.sig||"";
     /* From their latest update, unless there is work here that was not sent yet. */
-    if(up&&up.at>(w.at||0)&&(fresh||!w.base||!w.base.told||!changesNow().length||w.sent===sigOf(changesNow()))){
+    if(up&&up.at>(w.at||0)&&(fresh||!w.base||!changesNow().length||said&&w.sent===sigOf(changesNow()))){
       if(up.goal)S.profile.goal=up.goal;
       if(up.t)["kcal","p","c","f","water"].forEach(function(k){if(up.t[k])S.goals[k]=up.t[k];});
       if(up.steps)S.goals.steps=up.steps;
       if(up.body&&up.body.length){var b=up.body[up.body.length-1];S.body=[{date:b[0],weight:b[1]}];S.profile.weight=b[1];}
-      if(up.prog){S.programs=[];S.myEx=S.myEx||[];addProgram(take(up.prog),true);}
+      /* Theirs takes the place of the copy of theirs from before; others built here stay. */
+      if(up.prog){S.programs=fresh?[]:(S.programs||[]).filter(function(q){return q.id!==w.theirs&&q.id!==w.auto;});S.myEx=S.myEx||[];w.theirs=addProgram(take(up.prog),true).id;}
       if(up.meals)S.mealSlots=slotsOf(up.meals.meals);
       w.at=up.at;w.sent="";w.base=Object.assign(planNow(),{told:1,pname:split().name,msig:sig(up.meals)});}
-    else if(!w.base)w.base=planNow();
+    else if(!w.base){w.auto=split().id;w.base=planNow();}
     saveDB();rootPage();render();window.scrollTo(0,0);});});}
 function rootPage(){document.querySelectorAll(".toast").forEach(function(e){e.remove();});V.tab="profile";V.train="days";V.fplan=null;V.meal=null;V.pslot=null;V.team=null;V.assess=false;V.asd=null;V.sheet=null;}
 /* Back to the coach's own profile. then: on what page, and with what. */
@@ -142,12 +146,13 @@ function copyFrom(id,what,pid){
     /* Exercises of their maker's own go with it, or it would name some nobody knows. */
     var own=s.myEx.filter(function(m){return q.days.some(function(d){return d.ex.some(function(e){return e.name===m.n;});})&&!(S.myEx||[]).some(function(y){return y.n===m.n;});});
     S.myEx=(S.myEx||[]).concat(JSON.parse(JSON.stringify(own)));
-    var c=makeProgram(JSON.parse(JSON.stringify(q)));c.from=null;c.name=q.name;addProgram(c,true);}
+    /* Notes and starting weights are of whoever it was made for. */
+    var c=makeProgram(bare(JSON.parse(JSON.stringify(q))));c.from=null;c.name=q.name;addProgram(c,true);}
   saveDB();closeSheet();toast(t(what==="m"?"The meal plan is copied.":"The program is copied."));}
 
 /* What they are asked first, as answered here, for their own assessment to begin from. Their health is not
    among it: that is theirs to say, on their phone. */
-var KNOWN=["sex","age","height","weight","goal","level","days","mins","job","meals","diet","avoid","powder","style","wd","focus","gear","kit","limits"];
+var KNOWN=["sex","age","height","weight","goal","level","days","mins","job","meals","diet","avoid","powder","style","wd","focus","gear","kit"];
 function knownNow(){var o={},a;if(!(S.onboarded||num((S.profile||{}).age)))return null;a=draftFrom();KNOWN.forEach(function(k){if(a[k]!==undefined&&a[k]!==""&&a[k]!==null)o[k]=a[k];});return o;}
 
 var ON=false;
@@ -163,10 +168,10 @@ function register(api){
   key("stcopy",function(){openSheet("stcopy");return;});
   key("sttake",function(D){var a=D.sttake.split("|");copyFrom(a[0],a[1],a[2]);return;});
   key("stsend",function(){
-    var l=changesNow();if(!l.length)return;S.work.sent=sigOf(l);
-    leave(function(x){if(x){V.team={p:"person",id:x.id,list:l};V.sheet="tmsend";V.sd={id:x.id};}});return;});
+    var l=changesNow();if(!l.length)return;
+    leave(function(x){if(x){V.team={p:"person",id:x.id,list:l,sig:sigOf(l)};V.sheet="tmsend";V.sd={id:x.id};}});return;});
   key("stinv",function(){
-    var l=changesNow(),who=knownNow();S.work.sent=sigOf(l);saveDB();
-    leave(function(x){if(x){V.sheet="tminvite";V.sd={id:x.id,ch:l,who:who};if(api)api(V.sd);}});return;});}
+    var l=changesNow(),who=knownNow();
+    leave(function(x){if(x){V.sheet="tminvite";V.sd={id:x.id,ch:l,who:who,sig:sigOf(l)};if(api)api(V.sd);}});return;});}
 
 export {changesNow, dropSpace, leave, openStudio, register, spaceOf, studioHome, studioTag, working};

@@ -52,7 +52,6 @@
 <link rel="modulepreload" href="./js/ui/views/profile.js">
 <link rel="modulepreload" href="./js/ui/scrub.js">
 <link rel="modulepreload" href="./js/ui/ruler.js">
-<link rel="modulepreload" href="./js/ui/paneswipe.js">
 <link rel="modulepreload" href="./js/i18n/bidi.js">
 <link rel="modulepreload" href="./js/util.js">
 <link rel="modulepreload" href="./js/ui/wbar.js">
@@ -62,6 +61,7 @@
 <link rel="modulepreload" href="./js/ui/datebar.js">
 <link rel="modulepreload" href="./js/ui/sky.js">
 <link rel="modulepreload" href="./js/ui/theme.js">
+<link rel="modulepreload" href="./js/ui/views/pcheck.js">
 <link rel="modulepreload" href="./js/ui/motion.js">
 <link rel="modulepreload" href="./js/engine/solve.js">
 <link rel="modulepreload" href="./js/data/gearart.js">
@@ -87,7 +87,6 @@
 <link rel="modulepreload" href="./js/ui/hold.js">
 <link rel="modulepreload" href="./js/ui/views/warmup.js">
 <link rel="modulepreload" href="./js/data/activities.js">
-<link rel="modulepreload" href="./js/ui/timer.js">
 <link rel="modulepreload" href="./js/ui/newex.js">
 <link rel="modulepreload" href="./js/engine/meals.js">
 <link rel="modulepreload" href="./js/engine/nutrition.js">
@@ -108,7 +107,6 @@
 <link rel="modulepreload" href="./js/data/goals.js">
 <link rel="modulepreload" href="./js/engine/monthly.js">
 <link rel="modulepreload" href="./js/data/parts.js">
-<link rel="modulepreload" href="./js/ui/views/pcheck.js">
 <link rel="modulepreload" href="./js/ui/coachwords.js">
 <link rel="modulepreload" href="./js/ui/handlers/actions.js">
 <link rel="modulepreload" href="./js/coach/context.js">
@@ -175,6 +173,7 @@
 <link rel="modulepreload" href="./js/engine/zones.js">
 <link rel="modulepreload" href="./js/engine/sun.js">
 <link rel="modulepreload" href="./js/data/tzplaces.js">
+<link rel="modulepreload" href="./js/ui/checkin.js">
 <link rel="modulepreload" href="./js/engine/cardio.js">
 <link rel="modulepreload" href="./js/coach/missed.js">
 <link rel="modulepreload" href="./js/coach/recovery.js">
@@ -198,7 +197,6 @@
 <link rel="modulepreload" href="./js/engine/figures.js">
 <link rel="modulepreload" href="./js/engine/watch.js">
 <link rel="modulepreload" href="./js/coach/monthly.js">
-<link rel="modulepreload" href="./js/ui/checkin.js">
 <link rel="modulepreload" href="./js/knowledge/phases.js">
 <link rel="modulepreload" href="./js/knowledge/imbalances.js">
 <link rel="modulepreload" href="./js/engine/needs.js">
@@ -209,9 +207,9 @@
 <link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/coach/energy.js">
 <link rel="modulepreload" href="./js/knowledge/cardio.js">
+<link rel="modulepreload" href="./js/engine/barriers.js">
 <link rel="modulepreload" href="./js/coach/weakpoints.js">
 <link rel="modulepreload" href="./js/coach/powerlifting.js">
-<link rel="modulepreload" href="./js/engine/barriers.js">
 <link rel="modulepreload" href="./js/data/faq-fuel.js">
 <!-- /preload -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -5469,39 +5467,6 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 
 @keyframes pgPop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:none}}
 
-/* The workout's timer (js/ui/timer.js): one ring and its digits, three round controls. */
-.tmr-seg{margin:var(--s2) 0 var(--s4)}
-.tmr-face{position:relative;display:grid;place-items:center;width:min(72vw,280px);aspect-ratio:1;margin:0 auto}
-.tmr-face>svg{position:absolute;inset:0;width:100%;height:100%}
-.tmr-face .tmr-t{fill:none;stroke:var(--bar-track);stroke-width:8}
-.tmr-face .tmr-v{fill:none;stroke:var(--accent);stroke-width:8;stroke-linecap:round}
-.tmr-face.done .tmr-v{stroke:var(--warning)}
-.tmr-face b{font-family:var(--display);font-size:56px;font-weight:600;letter-spacing:.01em;color:var(--text)}
-.tmr-face.sw{aspect-ratio:auto;height:160px}
-.tmr-face.sw b{font-size:52px}
-.tmr-up{position:absolute;bottom:22%;font-size:calc(13px*var(--tx));font-weight:700;color:var(--warning)}
-.tmr-acts{display:flex;align-items:center;justify-content:center;gap:var(--s5);margin-top:var(--s5)}
-.tmr-acts.sw{justify-content:space-between;padding:0 var(--s4)}
-.tmr-b,.tmr-go{display:grid;place-items:center;width:72px;height:72px;border-radius:var(--rpill);border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:calc(15px*var(--tx))}
-.tmr-b:disabled{opacity:.4}
-.tmr-go{width:88px;height:88px;background:var(--ok);border-color:var(--ok);color:var(--onOk);font-size:calc(17px*var(--tx))}
-.tmr-go.on{background:var(--danger-deep);border-color:var(--danger-deep);color:var(--onDanger)}
-.tmr-b{border:none}
-.tmr-len{position:absolute;top:24%;font-size:calc(16px*var(--tx));color:var(--dim)}
-.tmr-end{position:absolute;bottom:22%;display:flex;align-items:center;gap:var(--s1);font-size:calc(16px*var(--tx));color:var(--dim)}
-.tmr-end svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.tmr-laps{margin-top:var(--s5);border-top:1px solid var(--border)}
-.tmr-lap{display:flex;justify-content:space-between;padding:var(--s3) var(--s2);border-bottom:1px solid var(--hair);font-size:calc(15px*var(--tx))}
-.tmr-lap b{font-weight:500}
-.tmr-rw{display:flex;justify-content:center;margin-top:var(--s4)}
-.tmr-rw .tmr-reset{width:auto;margin:0}
-
-/* The workout so far, at the top of its ⋯ sheet. */
-.smsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-bottom:var(--s4);padding:var(--s3);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
-.smsum>span:not(.smsum-c){display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
-.smsum small{font-size:calc(12px*var(--ar)*var(--tx));color:var(--dim)}
-.smsum b{font-family:var(--display);font-size:calc(19px*var(--tx));color:var(--text)}
-.smsum b i{font-style:normal;font-size:calc(12px*var(--ar)*var(--tx));color:var(--dim)}
 /* The month as a calendar (Overview): seven day columns and the week's mark beside
    them, the days trained filled in the accent, today ringed. */
 
@@ -6738,8 +6703,16 @@ html[data-palette] .as .aschip.rec{display:inline-flex;align-items:center;flex-d
 .as .aschip.on small{color:inherit;opacity:.8}
 .as-warnl{color:var(--warning)}
 /* ---- The workout's live stats and an exercise's rest (3.36, js/ui/lstats.js) ---- */
-button.smsum{width:100%;font:inherit;color:inherit;text-align:inherit;cursor:pointer;position:relative}
-.smsum-c{position:absolute;inset-inline-end:var(--s3);top:50%;transform:translateY(-50%);opacity:.6}
+#sheet .wm-ttl{margin:-38px 0 0;padding-inline-end:52px}
+.wm-s{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s2);padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:calc(15px*var(--tx))}
+.wm-s b{color:var(--text)}
+.wm-i{display:flex;align-items:center;gap:var(--s4);width:100%;min-height:56px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:calc(17px*var(--tx));text-align:start}
+.wm-i>.gl:first-child{flex:none;width:24px;height:24px;color:var(--sub)}
+.wm-i>span:not(.tgl){flex:1;min-width:0}
+.wm-i>.num{font-weight:600;color:var(--sub)}
+.wm-i.on,.wm-i.on>.gl:first-child{color:var(--accentHi)}
+.wfin-nt{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-size:calc(14px*var(--ar)*var(--tx))}
+#sheet .wm-f{margin:var(--s4) 0 0}
 .ls-rings{display:flex;justify-content:space-around;gap:var(--s4);margin:var(--s3) 0 var(--s2)}
 .ls-ring{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s1);width:120px}
 .ls-ring svg{width:96px;height:96px}
@@ -6864,8 +6837,6 @@ details.asparts-d[open]:not([data-shut])>summary .asfm-c{transform:rotate(90deg)
 .wfin-det{margin:var(--s4) 0;width:100%;align-self:stretch}
 .wfin-det .list{margin-top:var(--s2)}
 .wfin-det .srow-v{color:var(--sub);font-weight:600}
-/* A sheet's tabbed pane, swiped (js/ui/paneswipe.js): it moves sideways only. */
-.swpane{touch-action:pan-y;will-change:transform;min-height:55vh}
 
 /* Training's shortcuts and tools. The day's card is .pday (program covers). */
 [data-theme=light] .day-object{mix-blend-mode:multiply}
@@ -7170,7 +7141,6 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fw-tgt b{font-size:calc(20px*var(--tx));font-weight:700}
 .fw-was{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin:var(--s4) 0;padding:var(--s3) var(--s4);border-radius:var(--r4);background:var(--tertiary);font-size:calc(16px*var(--tx))}
 .fw-was>span{color:var(--sub)}
-.smsum+.btn{margin-bottom:var(--s3)}
 .fw-was b{font-size:calc(18px*var(--tx))}
 .fw-sh{text-align:center;margin-top:calc(-1 * var(--s5))}
 .fw-sh h2{margin:0;font-size:calc(24px*var(--tx))}
@@ -7322,6 +7292,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .dp-a{transition:opacity var(--m-comp) var(--e-standard)}
 .dp-a.p :is(.dp-e,.dp-w){stroke:var(--accent)}.dp-a.c :is(.dp-e,.dp-w){stroke:var(--fs-c)}.dp-a.f :is(.dp-e,.dp-w){stroke:var(--fs-f)}
 .dp-p.pick .dp-a:not(.on){opacity:.3}
+.dp .fd-arc.k{stroke:var(--text);stroke-width:13;stroke-linecap:butt}.dp .fd-arc.k.no{opacity:0}
 .dp .fd-arc.over{stroke-width:13}
 .dp-fly{position:absolute;left:0;right:0;top:0;height:calc(var(--dp) * .991);display:block;pointer-events:none}
 .dp-fly img{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;width:calc(var(--dp) * .235);height:calc(var(--dp) * .235);border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--bg)}
@@ -8190,6 +8161,7 @@ html[data-palette] #app .prof .pnl .sg-list{margin:0;padding-inline:0}
 /* ---- The bell and the coach's part of a page (5.08; js/ui/views/home.js topBell, pcheck.js coachPart) */
 .hbell{overflow:visible;background:var(--raised);border:1px solid var(--border);color:var(--text)}
 .wkr2 .hbell{width:40px;height:40px}
+.hbell-n.dot{top:2px;inset-inline-end:2px;min-width:11px;width:11px;height:11px;padding:0;border-radius:50%}
 .hbell-n{position:absolute;top:-4px;inset-inline-end:-4px;min-width:19px;height:19px;padding:0 var(--s1);border-radius:var(--rpill);background:var(--danger);color:var(--bg);font-size:calc(11.5px*var(--tx));line-height:calc(19px*var(--tx));font-weight:700;text-align:center;box-shadow:0 0 0 2px var(--bg)}
 #app .cpart{margin:var(--s4) 0 0}
 #app .cpart.curg{margin:0 0 var(--s4)}

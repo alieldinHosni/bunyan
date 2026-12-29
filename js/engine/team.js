@@ -66,6 +66,8 @@ function unseal(text,find){
 function itemsOn(d){var r=S.days[d]||{},o=[];Object.keys(r.meals||{}).forEach(function(k){((r.meals[k]||{}).items||[]).forEach(function(i){o.push(i);});});return o;}
 /* Notes are the person's own, on a program, a day or an exercise: never sent. */
 function quiet(p){if(!p)return p;delete p.notes;(p.days||[]).forEach(function(d){delete d.notes;(d.ex||[]).forEach(function(e){delete e.note;});});return p;}
+/* A program with nothing in it of the person it was made for. */
+function bare(p){quiet(p);(p.days||[]).forEach(function(d){(d.ex||[]).forEach(function(e){delete e.w0;});});return p;}
 /* ans: what was said to the last thing suggested: {at, f: what was taken}. */
 function packUpdate(see,may,ans){
   var now=today(),g=S.goals||{},p=S.profile||{},o={k:"up",v:1,name:String(curProfile().name||"").slice(0,40),at:Date.now(),day:now,see:see.slice(),may:!!may,ar:S.prefs&&S.prefs.lang==="ar"?1:0,goal:see.indexOf("train")>=0||see.indexOf("food")>=0?p.goal:""};
@@ -204,7 +206,7 @@ function fixesOf(k,u,w){
 
 /* ---- what is suggested -------------------------------------------------------------------------
    One change: {f, was, now}. f: kcal, p, water, steps, goal (values), program, meals (plans). */
-var FIELDS={kcal:[800,6000],p:[20,350],water:[500,6000],steps:[500,30000]};
+var FIELDS={kcal:[800,6000],p:[20,350],c:[50,900],f:[25,300],water:[500,6000],steps:[500,30000]};
 function packChanges(list,note,from){return {k:"ch",v:1,at:Date.now(),from:String(from||"").slice(0,40),note:String(note||"").slice(0,400),ch:list.map(function(c){return {f:c.f,was:c.was,now:c.now};})};}
 function cleanChanges(o){
   if(!o||o.k!=="ch"||o.v!==1)return null;
@@ -219,7 +221,7 @@ function cleanChanges(o){
 /* An invitation from a coach (5.27): who they are to this person, what they would see, what they already know of
    them for the assessment to begin from, and the plan they built, if any, as changes like any other. Never a word
    about health in it: that is asked on their own phone, and everything in the plan is judged by the answers. */
-var KNOW={sex:/^[mf]$/,goal:0,level:/^[a-z]{2,12}$/,job:/^[a-z]{2,12}$/,diet:/^[a-z]{2,12}$/,style:/^[a-z]{2,12}$/,gear:/^[a-z]{2,16}$/},KNOWN={age:[13,100],height:[90,250],weight:[25,350],days:[1,7],mins:[10,180],meals:[1,8]},KNOWL=["avoid","focus","kit","limits"];
+var KNOW={sex:/^[mf]$/,goal:0,level:/^(new|some|experienced|advanced)$/,job:/^(desk|some|feet|physical)$/,diet:/^(any|veg|vegan|pesc)$/,style:/^(egy|lev|gulf|med|intl|mixed)(,(egy|lev|gulf|med|intl))*$/,gear:/^(gym|home|bw|custom)$/},KNOWN={age:[13,100],height:[90,250],weight:[25,350],days:[1,7],mins:[10,180],meals:[1,8]},KNOWL=["avoid","focus","kit"];
 function packInvite(o){return {k:"inv",v:1,at:Date.now(),from:String(o.from||"").slice(0,40),name:String(o.name||"").slice(0,40),ar:o.ar?1:0,note:String(o.note||"").slice(0,400),who:o.who||null,ch:(o.ch||[]).map(function(c){return {f:c.f,was:c.was,now:c.now};})};}
 function cleanInvite(o){
   if(!o||o.k!=="inv"||o.v!==1)return null;
@@ -271,4 +273,4 @@ function weigh(ch,off){
   var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
   return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}
 
-export {cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+export {bare, cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};

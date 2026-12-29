@@ -18,6 +18,7 @@ import {t, tm} from "../../i18n/dict.js";
 import {esc, num, today, dfmt, pretty} from "../../util.js";
 import {words} from "../coachwords.js";
 import {ckCard, moCard} from "../checkin.js";
+import {dayNotes} from "../bodyneeds.js";
 import {covBody, covLine} from "../planfig.js";
 import {split, S} from "../../state.js";
 import {solutions} from "../solutions.js";
@@ -168,4 +169,10 @@ function teamCard(h){
 /* The number on the bell. */
 function adviceCount(){return teamWaits().length+coachAsks().filter(function(s){return askCard(s);}).length;}
 
-export {teamCard, teamWaits, FEATHER, adviceCount, askCard, coachAct, coachPart, signalCard, stressCard, stressKept, urgentPart};
+/* Said today and not seen yet: the bell has a dot, no number, as nothing waits for an answer. */
+function noteSig(n){return today()+"|"+n.id;}
+function notesNew(){var s=S.bellSeen||[];return dayNotes().filter(function(n){return s.indexOf(noteSig(n))<0;}).length;}
+function seeNotes(){var l=dayNotes().map(noteSig),s=(S.bellSeen||[]).filter(function(x){return x.indexOf(today())===0;}),n=l.filter(function(x){return s.indexOf(x)<0;});
+  if(n.length)S.bellSeen=s.concat(n);return n.length;}
+
+export {notesNew, seeNotes, teamCard, teamWaits, FEATHER, adviceCount, askCard, coachAct, coachPart, signalCard, stressCard, stressKept, urgentPart};

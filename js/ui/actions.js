@@ -159,6 +159,9 @@ ACT.delprofile=function(){
 ACT.wipe=function(word){
   if(String(word).trim().toUpperCase()!=="DELETE"){
     toast(t("Nothing was deleted."));return;}
+  /* The plans of the people they help are on this phone too (js/ui/studio.js). */
+  var by=CUR;PROFILES.forEach(function(p){if(p.work&&p.work.by===by){try{localStorage.removeItem("bunyan:db:"+p.id);}catch(e){}dropProfileData(p.id);}});
+  setProfiles(PROFILES.filter(function(p){return !(p.work&&p.work.by===by);}));wr("bunyan:profiles",PROFILES);
   dropProfileData(CUR);
   setS(freshDB());migrate();saveDB();V.tab="train";render();
   toast(t("Everything was deleted."));};

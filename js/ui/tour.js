@@ -31,7 +31,7 @@ var GUIDES={
     {sel:".pgc",v:3,h:"My program",p:"Tap My program to edit your days, switch programs or browse exercises."},
     {sel:".htiles",v:3,h:"Weight and steps",p:"Tap Weight to log today's weight, and Steps to type today's count. Your coach reads both."},
     {sel:"[data-actsheet]",v:3,h:"Cardio and sports",p:"Log a game, a class or a swim by minutes and effort. A run, walk, ride or hike can be tracked live with your phone's GPS."},
-    {sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, and what it changed before. The number is how many things are waiting. What is about training also shows under your buttons below."},
+    {sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, what it says about today, and what it changed before. A number is how many things wait for you; a dot is something to read. What is about training also shows under your buttons below."},
     {sel:"#cfab .cfab",fixed:true,v:3,h:"Ask the coach",p:"On every page. Tap it to chat: ask anything, or tell the coach what to change, in English or Arabic."},
     {use:"train",sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training and Profile, or hold it and slide."},
     {use:"both",sel:"nav .dock",fixed:true,v:3,h:"The tabs",p:"Tap one to switch between Training, Food and Profile, or hold it and slide."}]},
@@ -48,7 +48,7 @@ var GUIDES={
 
   food:{name:"Food",steps:[
     {use:"food",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
-    {use:"food",sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, and what it changed before. The number is how many things are waiting. What is about food also shows under Add food."},
+    {use:"food",sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, what it says about today, and what it changed before. A number is how many things wait for you; a dot is something to read. What is about food also shows under Add food."},
     {sel:".dnav-card",v:3,h:"The day",p:"Food opens on today. Swipe or use the arrows to look at or fill in another day."},
     {sel:".dp-p",v:6,h:"What is left today",p:"The big number is what is left today, and it goes down when you eat. Swipe or tap the circle for protein, carbs and fat."},
     {sel:".fmt",v:3,h:"Meals",p:"Tap a meal to log it as planned, change an amount or remove a food."},

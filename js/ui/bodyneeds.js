@@ -14,6 +14,7 @@ import {suggestFor} from "../engine/needs.js";
 import {fuelLine, headOn, todayPlan} from "../engine/head.js";
 import {HEAD} from "../engine/dayfuel.js";
 import {S} from "../state.js";
+import {usesFood} from "../engine/feat.js";
 import {esc, fmtN} from "../util.js";
 import {foodPic} from "../data/foodicons.js";
 import {glyph} from "./glyphs.js";
@@ -48,6 +49,8 @@ function fuelLead(n){
    +'</div>'
    /* Hide it for today (owner, 24 Nov), with Undo; back tomorrow. */
    +'<button class="ffuel-x" data-fuelhide="1" aria-label="'+esc(t("Hide for today"))+'"><span aria-hidden="true">\u00d7</span></button></div>';}
+/* "can" on its own is no amount: one of it. Arabic says it with the word alone. */
+function oneOf(l){return (S.prefs.lang!=="ar"&&/^(pot|can|plate|cup|bowl|medium|handful|portion)$/.test(l)?"1 ":"")+t(l);}
 function nums(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,:]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
 function bodyNeeds(eaten){
   var g=S.goals||{},sigs=headOn("food"),of=function(id){return (sigs.filter(function(s){return s.id===id;})[0]||{}).src||null;};
@@ -75,7 +78,7 @@ function bodyNeeds(eaten){
         +esc(t("Log")+" "+t(FOOD[x.art])+", "+t(x.label)+", "+t(BRINGS[focus]).replace("{n}",Math.round(x.amount)))+'">'
         +foodPic({id:x.id,n:FOOD[x.art]},"fsug-pic",true)
         +'<span class="fsug-n">'+esc(t(FOOD[x.art]))+'</span>'
-        +'<span class="fsug-s">'+nums(t(x.label))+'</span>'
+        +'<span class="fsug-s">'+nums(oneOf(x.label))+'</span>'
         /* Of what is needed, which the headline names; in full in the button's label. */
         +'<span class="fsug-v">'+nums("+"+Math.round(x.amount)+" "+t("g"))+'</span>'
         +'<span class="fsug-s">'+nums(t("{n} kcal").replace("{n}",fmtN(x.kcal)))+'</span></button>';}).join("")
@@ -86,11 +89,23 @@ function bodyNeeds(eaten){
 /* What the last week shows about protein, in one card, or nothing. */
 function noticed(w){
   if(!w)return "";
-  var s=w.kind==="train"?t(w.shortTrain===w.trainDays?"On each of your last {m} training days, protein stayed under target. Those are the days it matters most."
+  return '<section class="fnoticed" data-k="needs-week"><span class="fnoticed-i" aria-hidden="true">'+glyph("spark")+'</span>'
+   +'<div><b>'+esc(t("Coach noticed"))+'</b><p>'+esc(weekSays(w))+'</p></div></section>';}
+function weekSays(w){
+  return w.kind==="train"?t(w.shortTrain===w.trainDays?"On each of your last {m} training days, protein stayed under target. Those are the days it matters most."
       :"On {n} of your last {m} training days, protein stayed under target. Those are the days it matters most.").replace("{n}",w.shortTrain).replace("{m}",w.trainDays)
     :w.kind==="short"?t("Protein was under target on {n} of the last {m} days you logged.").replace("{n}",w.short).replace("{m}",w.days)
-    :t("Protein reached its target on {n} of the last {m} days you logged. Keep it there.").replace("{n}",w.met).replace("{m}",w.days);
-  return '<section class="fnoticed" data-k="needs-week"><span class="fnoticed-i" aria-hidden="true">'+glyph("spark")+'</span>'
-   +'<div><b>'+esc(t("Coach noticed"))+'</b><p>'+esc(s)+'</p></div></section>';}
+    :t("Protein reached its target on {n} of the last {m} days you logged. Keep it there.").replace("{n}",w.met).replace("{m}",w.days);}
+/* What the coach says about today that asks for no decision, for the page behind the bell (owner, 29 Dec: "I am now not
+   getting any message from the coach to the bell page"): the same words as on Food, each with its id for the day. */
+function dayNotes(){
+  if(!usesFood()||!S.onboarded)return [];
+  var f=todayPlan().food,out=[],week=(headOn("food").filter(function(s){return s.id==="needs-week";})[0]||{}).src;
+  (f&&f.notes||[]).forEach(function(n){
+    var b=n.kind==="behind"&&n.needs;if(b&&!b.focus)return;
+    out.push(b?{id:"b:"+b.focus,g:GL[b.focus],h:t(HEAD[b.focus]),s:t("{n} "+(b.focus==="w"?"ml":"g")+" to go today.").replace("{n}",fmtN(b.left))}
+      :{id:n.kind,g:FGL[n.kind]||"bowl",h:fuelLine(n),s:""});});
+  if(week)out.push({id:"w:"+week.kind,g:"spark",h:t("Coach noticed"),s:weekSays(week)});
+  return out;}
 
-export {bodyNeeds};
+export {bodyNeeds, dayNotes};

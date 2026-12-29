@@ -69,6 +69,7 @@ function normalize(o){
   if(o.chat!=null&&!Array.isArray(o.chat))delete o.chat;
   /* The day the timed food note was hidden (owner, 24 Nov): a date, or nothing. */
   if(o.refitHide!=null&&!/^\d{4}-\d\d-\d\d$/.test(String(o.refitHide)))delete o.refitHide;
+  if(o.bellSeen!=null&&!(Array.isArray(o.bellSeen)&&o.bellSeen.every(function(x){return typeof x==="string";})))delete o.bellSeen;
   if(o.fuelHide!=null&&!/^\d{4}-\d\d-\d\d$/.test(String(o.fuelHide)))delete o.fuelHide;
   /* The week whose check-in was last read (its first date): the coach offers the next. */
   if(o.ckSeen!=null&&!/^\d{4}-\d\d-\d\d$/.test(String(o.ckSeen)))delete o.ckSeen;

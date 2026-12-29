@@ -311,6 +311,7 @@ await test("an exercise leaves today's workout at once with Undo, or after askin
   await startWorkout(page);
   const before=await ev(page,"S.active.entries.map(e=>e.name)");
   const planned=await page.evaluate(async()=>{const m=await import("/js/state.js");return m.dayOf(m.S.active.dayId).ex.length;});
+  await menu(page,'[data-wkview="list"]');await pause(page,500);
   const rm=async()=>{await page.tap('[data-sessmore]');await pause(page);await page.tap('#sheet [data-rmlive]');await pause(page);};
   await rm();
   eq(await ev(page,"S.active.entries.map(e=>e.name)"),before.slice(1),"removed at once");
@@ -410,7 +411,7 @@ await test("List view, one movement (owner, 26 Dec: smooth, not jumping around a
 },{prefs:{autorest:false,anim:true}});
 await test("List view (owner, 26 Dec): the first line of ⋯, named so, and Focus view the way back; the one-exercise view's header; a folded exercise shows its sets as dots; the last set done brings Finish; it stays the choice for the next workout",async page=>{
   await startWorkout(page);await page.tap('#app [data-sessmore]');await pause(page,450);
-  eq(await page.$eval('#sheet .list .item',b=>[b.getAttribute("data-wkview"),b.querySelector("span:nth-child(2)").textContent]),["list","List view"],"first in the menu");
+  eq(await page.$$eval('#sheet [data-wkview]',a=>a.map(b=>[b.getAttribute("data-wkview"),b.getAttribute("aria-checked"),b.querySelector("span").textContent])),[["list","false","List view"]],"a switch in the menu");
   await page.tap('#sheet [data-wkview="list"]');await pause(page,500);
   eq(await page.evaluate(()=>[!!document.querySelector("#app .fw-top .fw-segs"),document.querySelectorAll("#app .ss-title,#app .wkl [data-wkview]").length]),[true,0],"one header for both views");
   await page.tap('#app [data-logset]');await pause(page,900);await page.tap('[data-lvopen="1"]');await pause(page,700);
@@ -2964,7 +2965,7 @@ await test("Warm-up engine: each day warms up for its own lifts: a press, a pull
       W.warmupFor(day(["Lying Leg Curls","Barbell Squat"])).drills.some(d=>/Elbow|Wrist/.test(d.name))];});
   eq(r,[true,true,true,true,"Upper Back Stretch","Overhead Lat Stretch",false,false]);
 });
-await test("Warm-up: shown before the first exercise; ticks and a hold timer; Start goes to the work; ⋯ brings it back",async page=>{
+await test("Warm-up: shown before the first exercise; ticks and a hold timer; Start goes to the work",async page=>{
   await startWorkout(page);
   if(!(await page.$('.wu'))||(await page.$('#app .fw-hero')))throw new Error("the warm-up is not the first screen");
   await page.tap('.fw-body');await pause(page,450);
@@ -2980,10 +2981,6 @@ await test("Warm-up: shown before the first exercise; ticks and a hold timer; St
   eq(await ev(page,"[S.active.wuDone.wp,document.querySelector('.fw-pulse').classList.contains('did')]"),[1,true],"ticked when it ends");
   await page.tap('[data-wugo]');await pause(page);
   eq(await ev(page,"[S.active.warm,!!document.querySelector('.fw-hero'),!!document.querySelector('.wu')]"),[1,true,false],"started");
-  await page.tap('[data-sessmore]');await pause(page);await page.tap('#sheet [data-wuopen]');await pause(page);
-  if(!(await page.$('.wu')))throw new Error("the menu did not bring the warm-up back");
-  await page.tap('[data-wuskip]');await pause(page);
-  eq(await ev(page,"[S.active.warm,!!document.querySelector('.fw-hero')]"),[0,true],"back to the work");
 },{prefs:{nowarm:false}});
 await test("Squat check: what was ticked opens every warm-up with roll, stretch and wake-up work for it, in the book's order; nothing on the floor with high blood pressure",async page=>{
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.profile.faults=["ohsa_knees_in","ohsa_low_back_arch"];(await import("/js/state.js")).saveDB();});
@@ -3042,9 +3039,9 @@ await test("The workout, simpler: ⋯ holds only what is nowhere else; finishing
   await page.fill('#in_w','0');await page.tap('[data-logset]');await pause(page,400);
   eq(await ev(page,"S.active.entries[0].sets.length"),0,"0 on a barbell is not logged");
   await page.tap('[data-sessmore]');await pause(page);
-  const items=await page.$$eval('#sheet .list .item',a=>a.map(b=>Object.keys(b.dataset)[0]));
+  const items=await page.$$eval('#sheet .wm-i,#sheet .btn',a=>a.map(b=>Object.keys(b.dataset)[0]));
   /* WP-3: the coach moved from the header into ⋯. */
-  eq(items,["wkview","swap","nextex","sheet","coachopen","note","wuopen","hurt","rmlive"],"what the page gave up on 25 Dec first: replace, skip, the list (Finish is the button above); then the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove: nothing that has its own button (discarding is Finish's, 20 Dec)");
+  eq(items,["swap","nextex","hurt","wkview","coachopen","sessfinish"],"5.27 (owner, 29 Dec: \"remove what is unnecessary\"): five and Finish; what the page gave up on 25 Dec first: replace, skip, the list (Finish is the button above); then the timer (its own sheet, 19 Dec), the coach, note, the warm-up again, something hurts, remove: nothing that has its own button (discarding is Finish's, 20 Dec)");
   if(await page.$('#sheet [data-finish],#sheet [data-discard],#sheet [data-exdetail],#sheet [data-plates],.sess [data-coachopen]'))throw new Error("a duplicate in ⋯");
   if(await page.$('.sess .quiet'))throw new Error("the quiet links are still under the workout");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page);
@@ -5082,8 +5079,8 @@ await test("The bell (5.08): on Training and Food with how many things wait; the
   eq(await page.$$eval('nav .dock-b[data-tab="profile"] img.dock-ph',a=>a.length),1,"the photo in the dock");
   await page.tap('.hacts .hbell');await pause(page,600);
   const r=await page.evaluate(async()=>{const H=await import("/js/engine/head.js"),rows=[...document.querySelectorAll("#app .tsec-h")].map(e=>e.textContent),more=document.querySelector("[data-advall='1']");if(more){more.click();await new Promise(r=>setTimeout(r,300));}
-    return {rows,cards:document.querySelectorAll("#app .cfor>li").length,asks:H.coachAsks().length,log:document.querySelectorAll("#app .cmore:not(.clast) .srow").length};});
-  eq(r.rows,["Now","Earlier"],"what waits, then the history");eq([r.cards,r.log],[n,2],"every one of them, and both changes");
+    return {rows,cards:document.querySelectorAll("#app .cfor>li").length,asks:H.coachAsks().length,log:document.querySelectorAll("#app .cmore:not(.clast):not(.ctoday) .srow").length};});
+  eq(r.rows,["Now","Today","Earlier"],"what waits, then the history");eq([r.cards,r.log],[n,2],"every one of them, and both changes");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;delete S.profile.photo;(await import("/js/ui/render.js")).render();});await pause(page,200);
   eq(await page.$$eval('nav .dock-b[data-tab="profile"] svg',a=>a.length),1,"no photo: the icon");
 });
@@ -10694,10 +10691,10 @@ await test("Simple mode's settings (owner, 25 Nov): what it turns off shows as o
   /* back in Simple mode, its own choices are remembered */
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.prefs.simple=true;(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
   eq([await feat("blocks"),await feat("warm")],[true,false],"Simple mode's own choices kept");
-  /* the workout's menu: Ask Coach dimmed, not tappable */
+  /* the workout's menu: no Ask coach (5.27; it was there, dimmed) */
   await page.tap('[data-startday]');await pause(page,500);
   await page.tap('[data-sessmore]');await pause(page,400);
-  eq(await page.$eval('#sheet .item[disabled]',e=>[e.textContent.indexOf("Ask Coach")>=0,getComputedStyle(e).opacity,e.hasAttribute("data-coachopen")]),[true,"0.45",false],"Ask Coach dimmed, does nothing");
+  eq(await page.$$eval('#sheet [data-coachopen]',a=>a.length),0,"no coach in it");
 });
 await test("Simple mode is one switch (5.08, owner 28 Dec): the bell, the chat and everything the app works out on its own go; the three tabs and Profile's charts stay, with no advice on them; an old choice to keep the coach in it is let go; off, all of it is back",async page=>{
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);S.profile.goal="lose";S.body=[];for(let i=8;i>=0;i--)S.body.push({date:iso(i*4),weight:+(86-(8-i)*.03).toFixed(2)});
@@ -10978,12 +10975,6 @@ await test("Swiped tabs: the exercise sheet's About, History and Progress go by 
   eq(await page.$$eval("#sheet .swpane",a=>a.length),0,"no swipeable pane in the exercise sheet");
   await page.tap('#sheet [data-exdtab="hist"]');await pause(page,300);
   eq(await ev(page,"V.exdTab"),"hist","a tap on a tab");
-  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
-  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,500);
-  const y2=await page.$eval("#sheet .swpane",p=>Math.round(p.getBoundingClientRect().top+60));
-  eq(await cur(),"cd","Countdown");
-  await swipe(300,80,y2);eq(await cur(),"sw","swiped: Stopwatch");
-  await swipe(110,330,y2);eq(await cur(),"cd","and back");
 });
 /* ---- 3.36: an exercise's rest on a wheel, and the workout's live stats (owner, 19 Dec) ---- */
 await test("Training only, food only (3.92, owner 24 Dec): each asks only its own questions, builds only its own plan and shows only its own tabs; taken with Undo",async page=>{
@@ -11067,7 +11058,7 @@ await test("Rest on a wheel (3.36): the chip shows the exercise's rest; the whee
   const plan=await ev(page,"S.active.entries[V.logIdx].rest||75");
   const m=Math.floor(plan/60),x=plan%60,lbl=(m?m+":"+String(x).padStart(2,"0"):x+"s");
   await page.tap('#app [data-sessmore]');await pause(page,450);
-  eq(await page.$eval('#sheet [data-sheet="rest"] .pill',e=>e.textContent.trim()),lbl,"⋯ shows the plan's rest");
+  eq(await page.$eval('#sheet #wmRest',e=>e.textContent.trim()),lbl,"⋯ shows the plan's rest");
   await page.tap('#sheet [data-sheet="rest"]');await pause(page,500);
   eq(await page.$eval('#sheet .whl .whl-i.on',e=>e.dataset.v),String(plan),"the wheel opens on it");
   /* Two minutes: the item at index 8 (Off, 15 s … 2:00). */
@@ -11076,7 +11067,7 @@ await test("Rest on a wheel (3.36): the chip shows the exercise's rest; the whee
   await page.tap('#sheet [data-restset]');await pause(page,400);
   eq(await ev(page,"[S.active.entries[V.logIdx].restSet,!V.sheet]"),[120,true],"kept for this exercise; the sheet closed");
   await page.tap('#app [data-sessmore]');await pause(page,450);
-  eq(await page.$eval('#sheet [data-sheet="rest"] .pill',e=>e.textContent.trim()),"2:00","⋯ says so");await page.tap('#sheet .x');await pause(page,450);
+  eq(await page.$eval('#sheet #wmRest',e=>e.textContent.trim()),"2:00","⋯ says so");await page.tap('#sheet .x');await pause(page,450);
   await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,500);
   eq(await ev(page,"V.restTotal"),120,"the rest after the set is two minutes");
   /* Off: the rest that would start after a set does not. */
@@ -11088,7 +11079,7 @@ await test("Live stats (3.36): the ⋯ sheet's figures open the sets and exercis
   await startWorkout(page);
   await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,600);
   await page.tap('[data-sessmore]');await pause(page,500);
-  await page.tap('#sheet .smsum');await pause(page,500);
+  await page.tap('#sheet .wm-s');await pause(page,500);
   eq(await ev(page,"V.sheet"),"lstats","the figures open the live stats");
   const want=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,F=await import("/js/engine/figures.js");
     const r=F.sessionMusclesIn(S.active);let d=0,p=0;r.forEach(x=>{d+=x.done;p+=x.planned;});return [d+" / "+p,r.filter(x=>x.planned).length];});
@@ -11101,49 +11092,34 @@ await test("Live stats (3.36): the ⋯ sheet's figures open the sets and exercis
   if(/رجوع/.test(txt)||!/الظهر/.test(txt))throw new Error("Arabic radar: "+txt);
 });
 /* ---- 3.32: the workout's timer and its figures so far, an exercise's estimated max, the library's Done before (owner, 19 Dec) ---- */
-await test("Workout ⋯: the figures so far (duration, volume, sets) and a timer that counts down from timestamps, ±10 s, pause and reset",async page=>{
+await test("The bell has what the coach says today too (5.27, owner 29 Dec: \"not getting any message from the coach to the bell page\"): a dot, no number, when nothing waits for an answer; seen once it is opened; the calorie circle fills with what was eaten, and one can is \"1 can\"",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),r=st.dayRec(U.today());Object.assign(S.goals,{kcal:2000,p:160,c:200,f:60});
+    r.water=3000;r.meals.breakfast={items:[{id:"x",name:"Oats",grams:300,kcal:1500,p:10,c:195,f:58}]};st.saveDB();const F=await import("/js/engine/head.js");F.headFresh(true);});
+  await tapTab(page,"food");await pause(page,500);
+  eq(await page.$eval('#app .fd-arc.k',e=>parseFloat(e.getAttribute("stroke-dasharray"))),75,"three quarters of the circle");
+  const st=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,B=await import("/js/ui/bodyneeds.js");return [V.advice,B.dayNotes().map(n=>n.id),document.querySelectorAll("#app .hbell-n.dot").length];});
+  eq(st[1].length>0,true,"the coach has something to say");if(!st[0])eq(st[2],1,"a dot");else eq(st[2],0,"the number is enough");
+  eq((await page.$$eval("#app .fsug-s",a=>a.map(e=>e.textContent.trim()))).filter(x=>/^(can|pot|cup|plate|bowl)$/.test(x)),[],"an amount has a number");
+  await page.tap("#app .hbell");await pause(page,500);
+  eq(await page.$$eval("#app .ctoday .srow",a=>a.map(e=>e.dataset.k)),st[1].map(x=>"cd:"+x),"the same, on the coach's page");
+  eq(await page.evaluate(async()=>[(await import("/js/ui/views/pcheck.js")).notesNew(),(await import("/js/state.js")).S.bellSeen.length]),[0,st[1].length],"seen");
+  await page.tap("#app .ctoday .srow");await pause(page,500);eq([await ev(page,"V.tab"),(await page.$$("#app .hbell-n.dot")).length],["food",0],"a tap goes to it, and the dot is gone");
+});
+await test("Workout ⋯: the time and the sets done of all; one short list; a note is on the finish page",async page=>{
   await startWorkout(page);
   await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,600);
   await page.tap('[data-sessmore]');await pause(page,500);
-  const sum=await page.$$eval(".smsum b",a=>a.map(b=>b.textContent.trim()));
-  eq(sum.length,3,"three figures");
-  const want=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,f=await import("/js/engine/formulas.js");
-    let n=0;S.active.entries.forEach(e=>e.sets.forEach(x=>{if(!x.wu)n++;}));return [Math.round(f.sessionVolume(S.active)),n];});
-  eq([+sum[1].replace(/[^\d]/g,""),+sum[2]],want,"volume and sets are the workout's");
-  await page.tap('#sheet [data-sheet="tmr"]');await pause(page,500);
-  eq(await page.$eval("#tmrT",e=>e.textContent),"02:00","two minutes to start");
-  await page.tap('[data-tmradj="10"]');await pause(page,200);
-  eq(await page.$eval("#tmrT",e=>e.textContent),"02:10","+10 s");
-  await page.tap('[data-tmrgo="cd"]');await pause(page,1600);
-  const run=await page.$eval("#tmrT",e=>e.textContent);
-  if(!/^02:0[89]$/.test(run))throw new Error("counting down: "+run);
-  await page.$eval("#tmrT",e=>{e.__keep=1;});await pause(page,600);
-  eq(await page.$eval("#tmrT",e=>e.__keep),1,"the digits are repainted in place");
-  await page.tap('[data-tmrgo="cd"]');await pause(page,300);
-  const p1=await page.$eval("#tmrT",e=>e.textContent);await pause(page,1200);
-  eq(await page.$eval("#tmrT",e=>e.textContent),p1,"paused");
-  await page.tap('[data-tmrreset="cd"]');await pause(page,300);
-  eq(await page.$eval("#tmrT",e=>e.textContent),"02:10","reset to what it was set to");
-  await page.tap('[data-tmrmode="sw"]');await pause(page,300);await page.tap('[data-tmrgo="sw"]');await pause(page,1300);
-  const sw=await page.$eval("#tmrT",e=>e.textContent);
-  if(!/^00:01,\d\d$/.test(sw))throw new Error("stopwatch: "+sw);
-  await page.tap('[data-tmrlap]');await pause(page,300);await page.tap('[data-tmrlap]');await pause(page,300);
-  eq(await page.$$eval(".tmr-lap span",a=>a.map(e=>e.textContent)),["Lap 2","Lap 1"],"laps, newest first");
-  await page.tap('[data-tmrgo="sw"]');await pause(page,200);await page.tap('[data-tmrreset="sw"]');await pause(page,200);
-  eq(await page.$$eval(".tmr-lap",a=>a.length),0,"reset clears the laps");
-});
-await test("Timer: a countdown that runs out with the sheet closed says so, and the sheet shows Time is up",async page=>{
-  await startWorkout(page);await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,400);
-  for(let i=0;i<11;i++){await page.tap('[data-tmradj="-10"]');}
-  eq(await page.$eval("#tmrT",e=>e.textContent),"00:10","not below ten seconds");
-  await page.tap('[data-tmrgo="cd"]');await pause(page,300);
-  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});
-  await pause(page,10800);
-  const tst=await page.evaluate(()=>document.body.textContent.indexOf("Time is up")>=0);
-  if(!tst)throw new Error("no word that the time is up");
-  await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-sheet="tmr"]');await pause(page,400);
-  eq(await page.$eval(".tmr-face",e=>e.classList.contains("done")),true,"done");
-  eq(await page.$eval("#tmrT",e=>e.textContent),"00:00","at zero");
+  const [n,tot]=await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,{rowsFor}=await import("/js/ui/views/session.js");return [S.active.entries.reduce((n,e)=>n+e.sets.filter(x=>!x.wu).length,0),S.active.entries.reduce((n,e)=>n+rowsFor(e),0)];});
+  eq(await page.$eval("#sheet .wm-n",e=>e.textContent),n+" of "+tot+" sets","the sets done of all");
+  /* 5.27: one plain list, nothing under the fold. */
+  eq(await page.evaluate(()=>{const s=document.querySelector("#sheet .sheetbox");return s.scrollHeight-s.clientHeight;})<=1,true,"nothing to scroll for");
+  eq(await page.$eval('#sheet [data-sessfinish]',b=>b.classList.contains("g")),true,"Finish is quiet while sets are left");
+  /* What went on 29 Dec: a note is written on the finish page, and kept with the workout. */
+  eq(await page.$$eval('#sheet [data-note],#sheet [data-sheet="tmr"],#sheet [data-busy]',a=>a.length),0,"nothing that is elsewhere");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
+  await finishEarly(page);await page.tap('#sheet [data-confirmok]');await pause(page,900);
+  await page.tap('#app .wfin-det [data-note]');await pause(page,400);await page.fill('#snote',"Left shoulder tight");await page.tap('#sheet [data-savenote]');await pause(page,500);
+  eq([await ev(page,"S.sessions.find(x=>x.id===V.fin.id).notes"),await page.$eval("#app .wfin-nt",e=>e.textContent)],["Left shoulder tight","Left shoulder tight"],"on the workout, and on the page");
 });
 await test("Exercise detail: the lift's estimated max over its sessions, drawn, and the way to its Progress page",async page=>{
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Barbell Squat"});});await pause(page,800);
@@ -11504,6 +11480,27 @@ await test("A coach adds someone, builds their whole plan with the app's own pag
   }finally{await c2.close();}
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();const V=(await import("/js/ui/view.js")).V;V.team={p:"people"};(await import("/js/ui/render.js")).render();});await pause(page,300);await click(page,"#app .tm-p");await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');
   eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Omar/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
+});
+
+/* 5.27, found in review before it went out. */
+await test("A coach's workspace: a send let go of stays unsent; an update of theirs never takes the place of it; a copied program leaves its notes behind; a wrong tap on the invitation has a way back; Delete everything takes the workspaces too",async page=>{
+  const click=async q=>{await page.waitForSelector(q,{state:"attached",timeout:6000}).catch(async e=>{throw new Error("no "+q+" on "+await page.evaluate(()=>document.querySelector("#app").innerText.slice(0,300)+" || "+document.querySelector("#sheet").innerText.slice(0,200)));});await page.evaluate(q=>document.querySelector(q).click(),q);await pause(page,350);};
+  await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js"),T=await im("/js/engine/team.js");await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();
+    const p=st.split();p.days[0].notes=["SECRET"];p.days[0].ex[0].note="SECRET";const k=T.newPair();window.__up=at=>{const u=T.packUpdate(["train","food"],true);u.at=at;u.t.kcal=2000;return T.cleanUpdate(JSON.parse(JSON.stringify(u)));};
+    S.people=[{id:k.id,key:k.key,name:"Omar",at:1,up:window.__up(Date.now()-9e5)}];st.saveDB();const V=(await im("/js/ui/view.js")).V;V.assess=false;V.pset=false;V.tab="profile";await new Promise(async r=>(await im("/js/ui/views/profile.js")).teamLib(r));V.team={p:"person",id:k.id};(await im("/js/ui/render.js")).render();});
+  await page.waitForSelector("#app button[data-tmopen]",{timeout:8000}).catch(()=>{});await click('#app [data-tmopen]');await page.waitForSelector('#app [data-k="studio"]');
+  const n=()=>page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().map(c=>c.f)),kcal=()=>ev(page,"S.goals.kcal");
+  await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal=2150;st.saveDB();(await import("/js/ui/render.js")).render();});
+  await click("#app [data-stsend]");await page.waitForSelector("#sheet [data-tmout]");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
+  /* Let go of, and a newer update of theirs comes meanwhile. */
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V;st.S.people[0].up=Object.assign(JSON.parse(JSON.stringify(st.S.people[0].up)),{at:Date.now()});V.team={p:"person",id:st.S.people[0].id};(await import("/js/ui/render.js")).render();});
+  await click("#app [data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');eq([await kcal(),(await n()).indexOf("kcal")>=0,(await page.$$("#app [data-stsend]")).length],[2150,true,1],"still there, and still to be sent");
+  await click("#app [data-stcopy]");await click('#sheet [data-sttake*="|p|"]');eq(await page.evaluate(async()=>{const c=(await import("/js/ui/studio.js")).changesNow();return [c.some(x=>x.f==="program")||c.length>0,/SECRET/.test(JSON.stringify(c)),/SECRET/.test(JSON.stringify((await import("/js/state.js")).S))];}),[true,false,false],"a copy has none of the notes");
+  await click("#app [data-stout]");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).ACT.wipe("DELETE");});await pause(page,400);
+  eq(await page.evaluate(()=>[Object.keys(localStorage).filter(k=>/^bunyan:db:w_/.test(k)).length,JSON.parse(localStorage.getItem("bunyan:profiles")).length]),[0,1],"nothing of anyone is left");
+  /* A new app: tapped by mistake, and back. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.assess=true;V.asd=A.draftFrom();(await import("/js/ui/render.js")).render();});await click("[data-welinv]");await click('#app [data-tmjoin="0"]');eq((await page.$$("[data-welinv]")).length,1,"back at the welcome");
 });
 
 /* 5.16: 856 exercises showed the library's long English steps, in the Arabic app too. */

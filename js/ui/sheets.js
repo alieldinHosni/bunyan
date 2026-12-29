@@ -40,7 +40,7 @@ import {missedNow} from "../engine/missed.js";
 import {friends, snapStats} from "../engine/share.js";
 import {fmtEst, fmtW, inLb, toDisp, wUnit} from "../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../util.js";
-import {CUES, ex_isTimed, GRIPSVG, mistakesFor, wordsOf, progressBar, seg, sparkline, stepperInput, SHEETS, V} from "./view.js";
+import {CUES, ex_isTimed, GRIPSVG, mistakesFor, wordsOf, progressBar, seg, noteOf, sparkline, stepperInput, SHEETS, V} from "./view.js";
 import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
@@ -48,10 +48,9 @@ import {mealIdeasSheet, mealMenu, planMenu, slotMenu, vImportSheet, vPlanFood, v
 import {est, lineChart, stepsPast, vLiftSheet, vPhotoCompare, vRecapSheet, vWeighIns} from "./views/progress.js";
 import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
-import {warmOf, warmShown, wuSheet} from "./views/warmup.js";
+import {warmShown, wuSheet} from "./views/warmup.js";
 import {settingsSheet} from "./settings.js";
 import {cloudSheet} from "./cloudsheets.js";
-import {timerSheet} from "./timer.js";
 import {durSheet, liveStats, restLabel, restOf, restSheet} from "./lstats.js";
 import {fig3dHtml, hasMannequin} from "./fig3d.js";
 
@@ -513,52 +512,36 @@ function vSheet(){
        +'</div>';});
     b+='</div><button class="btn g" data-addlive="1">'+t("Add an exercise")+'</button>';
   }
+  /* The workout's ⋯ (owner, 29 Dec: "enhance and simplify this page"; "use simple words"; "u never remove anything … see
+     if there is an unnecessary option on this page and remove it"): one plain list, each a word or two, of what is wanted
+     in the middle of a set and is nowhere nearer. Today's list is the bars at the top, a note is on the finish page.
+     Finish last, dark once every set is in. */
   else if(V.sheet==="sessmore"){
     var sm=S.active,smE=sm&&sm.entries[V.logIdx];
     if(!sm)return "";
-    /* Only what is nowhere else on the screen (owner, 27 Oct): how to do it is ⓘ, the
-       plates are under the weight, and finishing or throwing the workout away is the
-       close button's question. The coach is here since WP-3 (the header keeps four
-       controls). */
-    /* "Workout", as Today calls it (the key with the space: the Arabic is the definite
-       «التمرين», where the bare word is «تمرين»). */
-    /* The workout so far, in three figures (owner, 19 Dec): the clock (tickSession keeps
-       it running), the volume (Σ weight × reps, working sets) and the sets logged. */
-    var smSets=0;sm.entries.forEach(function(e){(e.sets||[]).forEach(function(x){if(!x.wu)smSets++;});});
-    b='<h2>'+t("Workout ").trim()+'</h2>'
-     +'<p class="sub" style="margin:2px 0 12px">'+esc(smE?exName(smE.name):planName(sm.dayName))+'</p>'
-     /* A tap on the figures opens the live stats (3.36, js/ui/lstats.js). */
-     +'<button class="smsum" data-k="smsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'"><span><small>'+esc(t("Duration"))+'</small><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b></span>'
-     +'<span><small>'+esc(t("Volume"))+'</small><b class="num">'+fmtN(toDisp(Math.round(sessionVolume(sm))))+' <i>'+esc(wUnit())+'</i></b></span>'
-     +'<span><small>'+esc(t("Sets"))+'</small><b class="num">'+smSets+'</b></span><span class="ico ico-chev smsum-c" aria-hidden="true"></span></button>'
-     /* Finishing first: neither view has a Finish at its top. */
-     +'<button class="btn" data-sessfinish="1">'+t("Finish workout")+'</button>'
-     +'<div class="list icl">'
-     /* The two views of the workout, first (owner, 26 Dec: "name this option list view, and
-        make it in the three dots"). */
-     +(!smE||warmShown(sm)?'':listOn(sm)?'<button class="item" data-wkview="focus">'+ici("target")+'<span>'+t("Focus view")+'</span><span class="pill">'+t("One exercise at a time")+'</span></button>'
-       :'<button class="item" data-wkview="list">'+ici("list")+'<span>'+t("List view")+'</span><span class="pill">'+t("All on one page")+'</span></button>')
-     /* In the list only: the exercise's own page has the button. */
-     +(!smE||warmShown(sm)||!listOn(sm)||!canBusy(smE,false,false)?'':'<button class="item" data-busy="1">'+ici("swap")+'<span>'+t("Machine busy?")+'</span><span class="chev">›</span></button>')
-     +(!smE||warmShown(sm)?'':'<button class="item" data-swap="1">'+ici("swap")+'<span>'+t("Replace this exercise")+'</span><span class="chev">›</span></button>'
-       +(!S.prefs.autorest||sm.past||isActivity(smE.name)?'':'<button class="item" data-sheet="rest">'+ici("clock")+'<span>'+t("Rest timer")+'</span><span class="pill"><bdi class="num" dir="ltr">'+esc(restLabel(restOf(smE)))+'</bdi></span></button>')
-       +(V.logIdx<sm.entries.length-1&&smE.sets.length<rowsFor(smE)?'<button class="item" data-nextex="1">'+ici("skip")+'<span>'+t("Skip exercise")+'</span><span class="chev">›</span></button>':''))
-     +'<button class="item" data-sheet="tmr">'+ici("clock")+'<span>'+t("Timer")+'</span><span class="pill">'+t("Countdown")+' · '+t("Stopwatch")+'</span></button>'
-     /* The coach off (Simple mode, unless turned back on): shown dimmed and not tappable (owner, 25 Nov). */
-     +(!featOn("coach")?'<button class="item" disabled aria-disabled="true">'+ici("spark")+'<span>'+t("Ask Coach")+'</span><span class="pill">'+t("Off in Simple mode")+'</span></button>'
-       :'<button class="item" data-coachopen="1">'+ici("spark")+'<span>'+t("Ask Coach")+'</span><span class="chev">›</span></button>')
-     +'<button class="item" data-note="1">'+ici("clipboard")+'<span>'+t("Session note")+'</span>'
-     +(sm.notes?'<span class="pill a">'+t("Saved")+'</span>':'<span class="chev">›</span>')+'</button>'
-     /* The warm-up again, whenever it is wanted: after skipping it, or before a
-        second heavy lift. */
-     +(smE&&warmOf(sm)?'<button class="item" data-wuopen="1">'+ici("flame")+'<span>'+t("Warm-up again")+'</span><span class="chev">›</span></button>':'')
-     /* Today only, for this exercise: the program keeps its plan. */
-     +(!smE?'':'<button class="item'+(smE.pain?' on':'')+'" data-hurt="1">'+ici("plaster")+'<span>'+t(smE.pain?"Pain noted":"Something hurts?")+'</span>'
-     +(smE.pain?'<span class="pill a">'+t("Noted")+'</span>':'<span class="chev">›</span>')+'</button>')
-     +(sm.entries.length>1||sm.free&&smE?'<button class="item d" data-rmlive="1">'+ici("trash")+'<span>'+t("Remove this exercise")+'</span><span class="chev">›</span></button>':'')
-     /* Discarding the workout is Finish's question now (owner, 20 Dec: workout.js confirmFinish,
-        and the finish page's Discard). */
-     +'</div>';
+    var smWarm=warmShown(sm),smList=listOn(sm),smN=0,smAll=0,smOver=sm.entries.length>0;
+    sm.entries.forEach(function(e){var rw=rowsFor(e),dn=e.sets.filter(function(x){return !x.wu;}).length;smN+=dn;smAll+=Math.max(rw,dn);if(dn<rw)smOver=false;});
+    var row=function(at,ic,w,end,cls){return '<button class="wm-i'+(cls||'')+'" '+at+'>'+glyph(ic)+'<span>'+esc(t(w))+'</span>'+(end||'')+'</button>';},m='';
+    if(!smE)m+=row('data-addlive="1"',"plus","Add exercises");
+    else{
+      if(!smWarm){
+        m+=row('data-swap="1"',"swap","Replace");
+        /* Skipping is nothing where the next one is under it, or there is none: there, one added by mistake is taken off. */
+        if(!smList&&V.logIdx<sm.entries.length-1&&smE.sets.length<rowsFor(smE))m+=row('data-nextex="1"',"skip","Skip");
+        else if(sm.entries.length>1||sm.free)m+=row('data-rmlive="1"',"trash","Remove");
+        if(S.prefs.autorest&&!sm.past&&!isActivity(smE.name))m+=row('data-sheet="rest"',"clock","Rest",'<b class="num" id="wmRest" dir="ltr">'+esc(restLabel(restOf(smE)))+'</b>');}
+      /* Today only, for this exercise: the program keeps its plan. */
+      m+=row('data-hurt="1"',"plaster",smE.pain?"Pain noted":"It hurts","",smE.pain?" on":"");
+      if(!smWarm)m+=row('data-wkview="'+(smList?"focus":"list")+'" role="switch" aria-checked="'+smList+'"',"list","List view",'<span class="tgl'+(smList?' on':'')+'" aria-hidden="true"><i></i></span>');}
+    /* The coach off (Simple mode, unless turned back on): not there. */
+    if(featOn("coach"))m+=row('data-coachopen="1"',"spark","Ask coach");
+    /* What the rows are about: the exercise. Under it the workout so far, which opens the live stats (js/ui/lstats.js). */
+    b='<h2 class="wm-ttl">'+esc(smE?exName(smE.name):planName(sm.dayName)||t("Workout ").trim())+'</h2>'
+     +'<button class="wm-s" data-k="smsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'"><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b>'
+     +(smAll?'<span class="wm-n">'+numsS(t("{n} of {m} sets").replace("{n}",smN).replace("{m}",smAll))+'</span>':'')+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
+     +'<div class="wm-l">'+m+'</div>'
+     /* Discarding the workout is Finish's question (owner, 20 Dec: workout.js confirmFinish). */
+     +'<button class="btn'+(smOver||!smE?'':' g')+' wm-f" data-sessfinish="1">'+t("Finish workout")+'</button>';
   }
   /* The one-exercise view's own sheets (views/session.js, views/warmup.js). */
   else if(V.sheet==="fwset"){b=setSheet(V.sd?V.sd.i:0);}
@@ -566,7 +549,6 @@ function vSheet(){
   else if(V.sheet==="fwnotes"){b=notesSheet();}
   else if(V.sheet==="fwwarm"){b=wuSheet();}
   else if(V.sheet==="tiex"){b=tiexSheet();}
-  else if(V.sheet==="tmr"){b=timerSheet();}
   else if(V.sheet==="lstats"){b=liveStats(S.active);}
   else if(V.sheet==="rest"){b=restSheet(S.active);}
   else if(V.sheet==="findur"){b=durSheet(V.fin?V.fin.mins:0);}
@@ -1265,7 +1247,7 @@ function vSheet(){
      +'<textarea id="snote" rows="5" placeholder="'+t("Left shoulder tight on the second set…")+'" '
      +'style="width:100%;background:var(--raised);color:var(--text);border:1px solid var(--border);'
      +'border-radius:11px;padding:12px;font-size:16px;resize:none">'
-     +esc((S.active&&S.active.notes)||"")+'</textarea>'
+     +esc((noteOf()||{}).notes||"")+'</textarea>'
      +'<button class="btn" data-savenote="1">'+t("Save")+'</button>';
   }
   /* One wrapper, 21 sheets. The close control is sticky so it survives long content —
@@ -1299,7 +1281,7 @@ function vSheet(){
   var srch=b.indexOf('<div class="srch-top">')===0;
   /* A sheet of tabs (the exercise's About · History · Progress, the timer's modes) keeps one
      height whichever tab is open (owner, 21 Dec: History "bounces down", Progress back up). */
-  var tabbed=V.sheet==="exdetail"||b.indexOf('class="swpane')>=0;
+  var tabbed=V.sheet==="exdetail";
   return '<div class="sheet"'+(hard?'':' data-close="1"')+'>'
         +'<div class="sheetbox'+(cf?' cfbox':'')+(srch?' srch':'')+(tabbed?' tabbed':'')+(favName?' exdb':'')+'" data-stop="1" role="dialog" aria-modal="true">'
         +'<div class="sheethead">'
