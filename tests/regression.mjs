@@ -2278,6 +2278,7 @@ await test("Themes: the app icon follows the theme, or stays the colour chosen i
   eq(await page.$$eval('.icpick',a=>a.map(b=>b.getAttribute("data-seticon"))),["auto","blue","mono"],"the theme's, then the two");
   eq(await page.$eval('.icpick.on',e=>e.getAttribute("data-seticon")),"auto","follows the theme by default");
   eq(await page.$$eval('.icpick img',a=>a.map(i=>i.getAttribute("src"))),["icon-180.png","icon-180.png","icon-mono-180.png"]);
+  await page.waitForFunction(()=>[...document.querySelectorAll('.icpick img')].every(i=>i.complete),null,{timeout:8000}).catch(()=>0);
   if(!await page.$$eval('.icpick img',a=>a.every(i=>i.complete&&i.naturalWidth===180)))throw new Error("an icon did not load");
   await page.tap('[data-seticon="blue"]');await pause(page,400);
   eq([await ev(page,"S.prefs.icon"),await icons()],["blue",["icon-180.png","icon-180.png"]],"Blue's icon chosen");
@@ -2884,6 +2885,8 @@ await test("Training import: a coach's PDF becomes a draft — days, week, cues,
   await page.tap('[data-sheet=planmore]');await pause(page,400);
   await page.tap('.plan-options [data-timport]');await pause(page,500);
   eq(await ev(page,"V.sheet"),"timport","a sheet from the icon by the name");
+  /* The sheet's "Tib Raise" is known since 5.21 (tests/engine: it is Tibialis Raise). Its other name is taken away here, for a name nobody knows. */
+  await page.evaluate(async()=>{delete (await import("/js/data/exalso.js")).ALSO["Tibialis Raise"];});
   await page.setInputFiles("#ti_file",new URL("./fixtures/split-sample.pdf",import.meta.url).pathname);
   await page.waitForSelector(".tisum",{timeout:20000});await pause(page,300);
   eq(await ev(page,"[V.sheet,V.train,document.querySelector('#app .dhead-t').textContent]"),[null,"import","Check the program"],"read: the sheet goes, the draft is a page");

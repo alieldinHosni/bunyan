@@ -6,6 +6,7 @@ Owner: "sometimes I search and I don't find the exercise, because the name is di
 - **Measured** on 748 searches written by three other models from the names alone: the last 160 were written after it was built. The old search had the right exercise first on 61 of those 160 and nothing at all for 91; the new one 130 of 160 before it was corrected on them, and 3 with nothing. The ones it answers are a test (`tests/exercise-search.json`).
 - **On the screen**: results take the filters' place while a name is typed (with the keyboard up none could be seen). Behind a filter, "Show them". When adding with little gear, what needs more is listed under "Needs gear you don't have" (it looked as if it did not exist). Chat, "never suggest" and the sheet ask the same search.
 - **Air Bike** had the photo and steps of a bicycle crunch and was logged as a cardio machine. Now Bicycle Crunch is an exercise of its own with that photo, and Air Bike is the machine. What was logged as Air Bike stays cardio.
+- The Arabic whole names (9 KB over the wire) are no longer fetched at an English start: the search and Arabic bring them.
 - 29 Arabic names that two or three exercises shared now say what sets them apart.
 
 # BUNYAN 5.20 — a meal's card with two sides — 29 December 2026
