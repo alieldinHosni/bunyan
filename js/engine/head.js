@@ -21,6 +21,7 @@ import {EXDB, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";
 import {t} from "../i18n/dict.js";
 import {dataRev, S, split} from "../state.js";
+import {noScale} from "../data/goals.js";
 import {fmtN, num, today} from "../util.js";
 
 var PAGES=["train","food","coach","progress"];
@@ -36,7 +37,7 @@ var PLAN={
   "maint-learned":{domain:"nutrition",pri:34,effect:function(f){return {kcal:num(f.sig&&f.sig[0])-num(f.sig&&f.sig[1])};}},
   "no-cut":{domain:"nutrition",pri:88,effect:{kcal:1}},
   "weight-lost":{domain:"nutrition",pri:88,effect:{kcal:1}},
-  "ask-medicine":{domain:"nutrition",pri:89,effect:{}},"ask-older":{domain:"data",pri:70,effect:{}},
+  "ask-medicine":{domain:"nutrition",pri:89,effect:{}},"ask-surgery":{domain:"data",pri:71,effect:{}},"ask-older":{domain:"data",pri:70,effect:{}},
   "kcal-up":{domain:"nutrition",pri:70,effect:{kcal:-1}},
   "kcal-down":{domain:"nutrition",pri:70,effect:{kcal:1}},
   "kcal-steep":{domain:"nutrition",pri:72,effect:{kcal:1}},
@@ -216,7 +217,8 @@ function fromFood(){
 function fromHouse(){
   var out=[];
   if(backupDue())out.push(sig({id:"backup",domain:"data",pri:10,effect:{},page:homeTab(),source:"housekeeping",src:{age:backupAgeDays()}}));
-  var w=weighInDue();
+  /* Nobody with an eating disorder is told to step on a scale (conditions.js R.eat). */
+  var w=noScale(S.profile)?null:weighInDue();
   /* Once the goal cannot be judged without it, the coach says it (weigh-gap), not this line too. */
   if(w&&!checkPlansAll().some(function(f){return f.id==="weigh-gap";}))out.push(sig({id:"weigh-in",domain:"body",kind:"log",pri:8,effect:{},page:homeTab(),source:"housekeeping",src:w}));
   return out;}

@@ -11,7 +11,7 @@ import {wdName} from "../../engine/schedule.js";
 import {work} from "../../engine/logq.js";
 import {allLearned} from "../../engine/learn.js";
 import {listFacts} from "../../coach/context.js";
-import {goalOf} from "../../data/goals.js";
+import {goalOf, noCut} from "../../data/goals.js";
 import {lastWeight} from "../../engine/formulas.js";
 import {headOn} from "../../engine/head.js";
 import {checkPlansAll} from "../../engine/plancheck.js";
@@ -78,7 +78,7 @@ function aLog(a,q,it){
     if(o.flat){p(a,fill(t("{w}: much the same every day of the week, about {v}."),{w:nm,v:val(m,o.avg)}));return rests(a,o);}
     var pk=least?lo:hi,rest=ds.filter(function(x){return x!==pk;}),mr=rest.reduce(function(s,x){return s+x.v;},0)/rest.length;
     p(a,fill(t(least?"{w}: the least on {d}, {v}. Your other days average {o}.":"{w}: the most on {d}, {v}. Your other days average {o}."),{w:nm,d:wdName(pk.w,true),v:val(m,pk.v),o:val(m,mr)}));
-    if(m==="kcal"&&!least&&o.goal&&hi.v>o.goal*1.15)p(a,fill(t("That is {k} over your target for the day, enough to undo {n}% of a week's cut of 500 a day."),{k:val(m,hi.v-o.goal),n:Math.min(100,Math.round((hi.v-o.goal)/35))}));
+    if(m==="kcal"&&!least&&o.goal&&hi.v>o.goal*1.15&&!noCut(S.profile))p(a,fill(t("That is {k} over your target for the day, enough to undo {n}% of a week's cut of 500 a day."),{k:val(m,hi.v-o.goal),n:Math.min(100,Math.round((hi.v-o.goal)/35))}));
     return rests(a,o);}
   if(o.kind==="weekend"){
     var wn=o.we.map(function(w){return wdName(w,true);}).join(t(" and "));
@@ -112,7 +112,7 @@ function aKnow(a,q,it){
     if(ag||P.height||w)li.push([ag?fill(t("{n} years old"),{n:ag}):"",P.height?P.height+" "+t("cm"):"",w?fmtW(w):""].filter(Boolean).join(", ")+".");
     if(P.days)li.push(fill(t("You train {d} days a week, about {m} minutes."),{d:P.days,m:P.mins||60}));
     if(P.birth&&P.birth.at)li.push(fill(t("You had a baby {n} weeks ago."),{n:Math.floor((Date.parse(today())-Date.parse(P.birth.at))/6048e5)}));
-    if((P.limits||[]).length)li.push(fill(t("I work around: {l}."),{l:list((P.limits||[]).map(function(x){return t(x.charAt(0).toUpperCase()+x.slice(1)).toLowerCase();}))}));
+    if((P.limits||[]).length)li.push(fill(t("I work around: {l}."),{l:list((P.limits||[]).map(function(x){return ({arm1:t("one arm you can't use"),leg1:t("one leg you can't use"),legs0:t("your legs")})[x]||t(x.charAt(0).toUpperCase()+x.slice(1)).toLowerCase();}))}));
     p(a,t("What you told me:"));l(a,li.concat(f.map(function(x){return "“"+x.text+"”";})));}
   var on=L.filter(function(x){return x.state==="yes";}),ask=L.filter(function(x){return x.state==="ask";});
   if(on.length){p(a,t("What I learned from your log, and use:"));l(a,on.map(function(x){return x.say;}));}

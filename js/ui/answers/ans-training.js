@@ -8,7 +8,7 @@ import {dayMins, blockDay} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, rd, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
-import {goalOf, kidneys, lifts as liftsOf, proteinRule, setProtein, whyNoCut} from "../../data/goals.js";
+import {goalOf, kidneys, lifts as liftsOf, noCut, proteinRule, setProtein, whyNoCut} from "../../data/goals.js";
 import {holdFood, WHOCUT} from "../../engine/conditions.js";
 import {isActivity} from "../../data/activities.js";
 import {fold, intentOf} from "../../coach/intent.js";
@@ -95,7 +95,7 @@ function aInBody(a){
     var f0=fk(pv),f1=fk(c);if(f0!=null&&f1!=null)ch.push(fill(t("fat {d}"),{d:iso((f1-f0>=0?"+":"−")+fmtW(Math.abs(Math.round((f1-f0)*10)/10)))}));
     if(pv.smm&&c.smm)ch.push(fill(t("skeletal muscle {d}"),{d:iso((c.smm-pv.smm>=0?"+":"−")+fmtW(Math.abs(Math.round((c.smm-pv.smm)*10)/10)))}));
     if(ch.length)p(a,fill(t("Since your test on {d}: {list}."),{d:shortd(pv.date),list:list(ch)}));}
-  if(band==="over"&&goal!=="lose"){p(a,t("With body fat above that range, losing fat first is the better direction. Change the goal and both plans are rebuilt."));
+  if(band==="over"&&goal!=="lose"&&!noCut(who())){p(a,t("With body fat above that range, losing fat first is the better direction. Change the goal and both plans are rebuilt."));
     act(a,t("Change my goal"),{"data-chatq":"goal"});}
   else if(band&&band!=="over"&&goal==="lose"){p(a,t("You're within that range already. Building muscle may suit you better than losing more."));
     act(a,t("Change my goal"),{"data-chatq":"goal"});}
@@ -335,7 +335,8 @@ function aWeight(a){
 
 /* Whoever is not to be cut asks to lose, or to eat less (4.77): why not now, what holds instead, and
    who to ask. The same rule their targets are set by (js/data/goals.js whyNoCut). */
-var HOLDNEXT={cancer:"Protein at every meal and light strength work help most now. If you want to lose weight, plan it with your care team.",
+var HOLDNEXT={eat:"I don't set a calorie cut for anyone with an eating disorder, now or in the past. If food or your weight is on your mind a lot, please talk to your doctor or therapist.",
+  heal:"Your body needs food and protein to heal. When your surgeon says you are clear, update your answer and I can plan it with you.",cancer:"Protein at every meal and light strength work help most now. If you want to lose weight, plan it with your care team.",
   age:"Regular meals, protein with each one and moving every day do more for you now than eating less. If your weight worries you, see a doctor together with a parent.",
   preg:"This is not the time to lose. Ask your doctor or midwife how much weight is right for you to gain.",
   birth:"Your body is still healing. From 12 weeks after the birth I can set a gentle cut, if you still want one.",
@@ -360,6 +361,7 @@ function aHold(a,q){
   var kc=num((S.goals||{}).kcal);
   if(usesFood()&&k&&kc&&kc<k-60)n(a,fill(t("Your target now is {k} kcal, which is too low for you."),{k:fmtN(kc)}));
   if(w==="sugar")return act(a,t("My doctor said it is safe"),{"data-setupstep":"medicine"});
+  if(w==="heal")return act(a,t("Update my answer"),{"data-setupstep":"health"});
   if(w==="lost")return act(a,t("Update my answer"),{"data-setupstep":"older"});
   return usesFood()?act(a,t("Targets"),{"data-csec":"food","data-cfsub":"targets"}):undefined;}
 

@@ -291,6 +291,8 @@ function pulseHow(gear,limits,kit){
   var gym=!gear||!gear.length||gear.indexOf("Machine")>=0;
   /* A leg press is not a treadmill: with a list, a cardio machine is on it, and one that suits. */
   if(kit){var on=function(r){return kit.some(function(x){return r.test(x);});};gym=on(l.indexOf("back")>=0?/^(bike|recb)$/:impact?/^(bike|recb|ellip|rower)$/:/^(tread|bike|recb|ellip|rower|stair)$/);}
+  /* Legs that cannot be used, or one: warmed up sitting (5.15). */
+  if(l.indexOf("legs0")>=0||l.indexOf("leg1")>=0)return "sit";
   if(gym)return l.indexOf("back")>=0?"gymBack":impact?"gymLow":"gym";
   return impact?"homeLow":"home";}
 /* ---- the person ------------------------------------------------------------------------------------------------

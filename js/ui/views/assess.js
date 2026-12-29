@@ -70,6 +70,8 @@ function activityOf(a){return Math.min(1.9,Math.round((JOB[a.job]||1.3)*1000+num
    only its own part of the plan is built. The other side is left as it is. */
 var doesTrain=forTrain,doesFood=forFood;
 var LIMITS=[["knee","Knees"],["back","Lower back"],["shoulder","Shoulders"],["wrist","Wrists"],["ankle","Ankles"]];
+/* A part of the body that cannot be used (5.15): the plan is made of what the rest can do. */
+var LOST=[["arm1","One arm"],["leg1","One leg"],["legs0","Both legs"]];
 var AVOIDS=[].concat.apply([],AVOID_OPTS.map(function(g){return g[1];}));
 /* The health questions before a new programme: the PAR-Q+ topics as the knowledge base
    paraphrases them (js/knowledge/assessments.js SCREENING.parq.logic; the instrument
@@ -77,6 +79,7 @@ var AVOIDS=[].concat.apply([],AVOID_OPTS.map(function(g){return g[1];}));
 var HEALTH=[["heart","A heart condition or high blood pressure, as a doctor told you"],["chest","Chest pain at rest, in daily life or when active"],
   ["dizzy","Dizziness that cost you your balance, or fainting, in the last 12 months"],["chronic","Another long-term condition a doctor diagnosed"],
   ["meds","Medication prescribed for a long-term condition"],["joint","A bone, joint or muscle problem in the last year that activity could worsen"],
+  ["surgery","A recent operation, and my surgeon has not cleared me yet"],
   ["supervised","A doctor said to exercise only under medical supervision"]];
 /* One question a page (owner, 20 Dec, from the other app): "level" and "lapse", "sleep" and
    "stress" were two to a page. A single choice moves on by itself once tapped (AUTO,
@@ -160,7 +163,7 @@ function profileOf(a){
   return {asked:doesTrain(a)?"both":"food",sex:a.sex||"m",age:num(a.age),height:num(a.height),weight:num(a.weight),goal:a.goal||"maintain",
     steady:asked("older",a)?Object.assign({},a.steady,{at:today()}):null,medi:asked("medicine",Object.assign({},a,{add:null}))?Object.assign({},a.medi):null,level:a.level,
     days:(a.wd||[]).length>=2?a.wd.length:num(a.days),mins:num(a.mins),cardio:cardioOf(a),job:a.job,activity:activityOf(a),limits:a.limits.slice(),
-    health:(a.health||[]).slice(),lapse:a.level!=="new"&&a.lapse||"steady",back:a.level!=="new"&&a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.level!=="new"&&a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return WOMEN.indexOf(c)<0||a.sex==="f"&&(c==="pelvic_symptoms"||num(a.age)<=BIRTH_AGE);}),preg:asked("preg",Object.assign({},a,{add:null}))?{due:(a.preg||{}).due||"",ok:(a.preg||{}).ok==null?0:+a.preg.ok,asked:today()}:null,birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
+    health:(a.health||[]).slice(),surgAt:(a.health||[]).indexOf("surgery")>=0?today():null,lapse:a.level!=="new"&&a.lapse||"steady",back:a.level!=="new"&&a.lapse&&a.lapse!=="steady"?1:0,lapseAt:a.level!=="new"&&a.lapse&&a.lapse!=="steady"?today():null,faults:(a.faults||[]).slice(),faultsAt:(a.faults||[]).length?today():null,conds:(a.conds||[]).filter(function(c){return WOMEN.indexOf(c)<0||a.sex==="f"&&(c==="pelvic_symptoms"||num(a.age)<=BIRTH_AGE);}),preg:asked("preg",Object.assign({},a,{add:null}))?{due:(a.preg||{}).due||"",ok:(a.preg||{}).ok==null?0:+a.preg.ok,asked:today()}:null,birth:hadBaby(a)&&(a.birth||{}).at?{at:a.birth.at,how:a.birth.how||"v",feed:a.birth.feed||"no",ok:a.birth.ok==="1"||a.birth.ok===1?1:0,signs:(a.bsigns||[]).slice(),checks:(a.bchecks||[]).slice(),asked:today()}:null,sleep:num(a.sleep),stress:a.stress||"normal",
     /* The day high stress or short sleep was said, for the coach's follow-up (js/engine/stress.js). */
     stressAt:a.stress==="high"||(num(a.sleep)>0&&num(a.sleep)<6)?today():null,
     wd:(a.wd||[]).length>=2?a.wd.map(Number).sort(function(x,y){return x-y;}):[],focus:(a.focus||[]).slice(),
@@ -317,7 +320,7 @@ function mlist(field,list,cur,short,none){
 /* The health questions and conditions, short: what each row says. The PAR-Q topic in full
    stays as the row's description. */
 var HEALTH_SHORT={heart:"Heart condition or high blood pressure",chest:"Chest pain",dizzy:"Dizziness or fainting this year",
-  chronic:"Another long-term condition",meds:"Long-term medication",joint:"Bone, joint or muscle problem",supervised:"Told to exercise only supervised"};
+  chronic:"Another long-term condition",meds:"Long-term medication",joint:"Bone, joint or muscle problem",surgery:"A recent operation, not cleared yet",supervised:"Told to exercise only supervised"};
 /* Theirs to tick, and first where it may be wanted (4.97); nothing is ticked for them. */
 function condsFor(a){var o=CONDS_ASK.filter(function(x){return WOMEN.indexOf(x[0])<0;}),big=function(x){return veryHeavy(a)&&x[0]==="obesity"?0:1;};return o.slice().sort(function(x,y){return big(x)-big(y);});}
 var COND_SHORT={peripheral_arterial_disease:"Poor leg circulation (PAD)",cancer:"Cancer, during or after treatment",obesity:"Higher body weight: gentler on the joints",chronic_lung_disease:"Asthma or a lung condition"};
@@ -650,7 +653,7 @@ function body(a){
      +card("job","physical",t("Physical work"),t("Lifting, carrying, building, farming."),a.job==="physical",job(3))+'</div>';}
   else if(s==="limits"){
     h+=q(t("Anything to work around?"),t("A sore spot steers the plan away from what loads it. This is not a diagnosis: pain that lasts or is sharp deserves a physio."));
-    h+=mchips("limits",LIMITS,a.limits);
+    h+=mchips("limits",LIMITS,a.limits)+lbl(t("A part you can't use"))+mchips("limits",LOST,a.limits);
 
     /* The overhead squat self-check (js/knowledge/assessments.js, 12.3): what they notice
        maps to the muscles to calm and to wake (engine/corrective.js), in every warm-up. */

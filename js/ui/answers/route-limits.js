@@ -46,6 +46,10 @@ function scopeAnswer(a,q,force){
   if(sc[0]==="medical"){
     p(a,t("That needs a doctor or a pharmacist, not me: I don't give medical advice."));
     p(a,t("I can show you what your training and food have looked like, to take with you."));
+    /* A seizure condition or an operation: the plan has rules for them (engine/conditions.js), so where to say it. */
+    if(S.onboarded&&/epilep|seizure|surgery|operation|operated|(^| )(ال)?(صرع|تشنج\S*|عمليه|جراحه)( |$)/.test(fold(q))){
+      p(a,t("Once your doctor says you can train, tell me in your health answers: the plan then keeps away from what is not safe for you."));
+      act(a,t("Update my health answers"),{"data-setupstep":"health"});}
     act(a,t("Open Profile"),{"data-prof":"1"});
     return src(a,rule&&rule.src);}
   if(sc[0]==="supplement"){

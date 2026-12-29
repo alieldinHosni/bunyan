@@ -20,7 +20,8 @@ var KNEES=/leg press|squat|lunge|step.?up|leg extension|hack|sissy/i;
 var LANDS=/jump|hop|bound|plyo|skater|burpee|sprint|\brun|jog|box (?!squat)|pogo/i;
 /* [what the exercise asks, what they said] for each sore place. */
 var SORE={knee:["It bends the knee hard, or lands on it.","You said your knees are sore."],back:["It loads the lower back.","You said your lower back is sore."],
-  shoulder:["It works the shoulder overhead or at its widest.","You said your shoulders are sore."],wrist:["It bends the wrist under load.","You said your wrists are sore."],ankle:["It lands on the ankle.","You said your ankles are sore."]};
+  shoulder:["It works the shoulder overhead or at its widest.","You said your shoulders are sore."],wrist:["It bends the wrist under load.","You said your wrists are sore."],ankle:["It lands on the ankle.","You said your ankles are sore."],
+  arm1:["It needs both arms.","You said you can't use one arm."],leg1:["It needs both legs, or balance on one.","You said you can't use one leg."],legs0:["It needs your legs.","You said you can't use your legs."]};
 
 /* {ans:"no"|"later"|"care"|"yes", chain:[…], alt: another exercise's name or null, doc: whether a
    doctor is part of it, gear: the equipment is what is missing}. */
@@ -30,7 +31,10 @@ function canDo(name){
   (p.limits||[]).forEach(function(k){if(SORE[k]&&avoids(name,[k]))no("no",[t(SORE[k][0]),t(SORE[k][1])]);});
   var since=bs?(bs==="first"&&p.birth&&!p.birth.ok?t("Your doctor has not said you can train yet."):fill(t("You had a baby {n} weeks ago."),{n:wk})):"";
   var signs=p.birth&&(p.birth.signs||[]).length,pel=(p.conds||[]).indexOf("pelvic_symptoms")>=0;
-  if(L.indexOf("strain")>=0&&avoids(name,["strain"])){doc=doc||!!signs||pel;
+  /* Healing from an operation: everything but walking is the surgeon's to allow. */
+  if(R&&R.surgery&&!/^(treadmill )?walk/i.test(name)){doc=true;no("later",[t("You are healing from an operation."),t("Ask your surgeon when you can do this one.")]);}
+  if(L.indexOf("seize")>=0&&avoids(name,["seize"])){doc=true;no("no",[t("It holds a weight over you, or has you off the ground."),t("You told me about seizures.")]);}
+  if(L.indexOf("strain")>=0&&avoids(name,["strain"])&&(bs||signs||pel||ispreg(p))){doc=doc||!!signs||pel;
     no(bs?"later":"no",[t("It pushes hard on the stomach wall and the pelvic floor."),bs?since:signs||pel||!ispreg(p)?t("You said there is leaking, or heaviness below."):t("You are pregnant."),signs?t("You said something is not right since the birth."):""
       ,bs&&!signs&&!pel?t("Both need until about 12 weeks to be ready for it."):ispreg(p)&&!signs&&!pel?t("It waits until after the birth."):t("It should wait until that is gone.")]);}
   if(R&&R.noPlyo&&LANDS.test(name)){doc=doc||!!R.screen||!!signs||pel;
@@ -42,6 +46,8 @@ function canDo(name){
   if(L.indexOf("floor")>=0&&avoids(name,["floor"])){doc=true;no("no",[t("It is done lying on your back or front."),ispreg(p)?t("You are past the first 12 weeks of pregnancy, when lying down can lower the blood flow."):t("Your health answers rule out lying flat to train.")]);}
   if(L.indexOf("preg")>=0&&avoids(name,["preg"])){doc=true;no("no",[t("It pushes the hips apart or together under load."),t("You are past the first 12 weeks of pregnancy.")]);}
   if(L.indexOf("easy")>=0&&avoids(name,["easy"]))no("later",[t("It asks for more strength or balance than a start should."),t("Your plan starts easy, so it comes later.")]);
+  /* Whatever else keeps it out of their plan (no doctor's word yet, thin bones, their own weight): never "nothing rules it out". */
+  if(ans==="yes"&&L.some(function(k){return k!=="skip"&&avoids(name,[k]);}))no("no",[t("What you told me about your health keeps it out of your plan.")]);
   if((S.skip||[]).indexOf(name)>=0&&ans==="yes")no("care",[t("You asked me to leave it out of your plans.")]);
   var gear=false;if(S.gear&&!usable(name,S.gear)){gear=true;if(ans==="yes")no("care",[t("It needs equipment you told me you don't have.")]);}
   if(ans==="yes"&&R&&R.screen){doc=true;ans="care";chain.push(t("You ticked a health question, so your doctor clears you for hard training first."),t("Until then: light, with four reps or more left in every set."));}

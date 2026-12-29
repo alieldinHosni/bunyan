@@ -190,7 +190,7 @@ function register(){
   key("rpemode",function(){
     var rm=["every","last","off"];
     S.prefs.rpe=rm[(rm.indexOf(S.prefs.rpe)+1)%3];saveDB();render();return;});
-  key("theme",function(){changeLook(function(){S.theme=S.theme==="dark"?"light":"dark";saveDB();render();});return;});
+  key("theme",function(){changeLook(function(){S.theme=S.theme==="dark"?"light":"dark";S.prefs.autoLook=false;saveDB();render();});return;});
   /* Settings → Theme and Mode. The whole screen cross-fades into the new look. */
   key("settheme",function(D){if(D.settheme===themeOf())return;
     changeLook(function(){S.prefs.palette=D.settheme;saveDB();render();});return;});
@@ -198,8 +198,8 @@ function register(){
   key("seticon",function(D){var v=/^(blue|mono)$/.test(D.seticon)?D.seticon:"auto";
     if(v===(S.prefs.icon||"auto"))return;
     S.prefs.icon=v;saveDB();render();return;});
-  key("lookmode",function(D){if(D.lookmode===S.theme)return;
-    changeLook(function(){S.theme=D.lookmode;saveDB();render();});return;});
+  key("lookmode",function(D){if(D.lookmode===S.theme){if(S.prefs.autoLook){S.prefs.autoLook=false;saveDB();}return;}
+    changeLook(function(){S.theme=D.lookmode;S.prefs.autoLook=false;saveDB();render();});return;});
   key("progmode",function(){
     var order=["conservative","standard","aggressive"];
     S.profile.prog=order[(order.indexOf(S.profile.prog)+1)%3];saveDB();render();return;});

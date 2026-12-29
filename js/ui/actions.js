@@ -21,7 +21,7 @@ import {pushNav, resetNav} from "./nav.js";
 import {spreadWd} from "../engine/schedule.js";
 import {addsOn} from "../engine/missed.js";
 import {day, ex} from "../data/splits.js";
-import {addProgram, trainOn, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile, travelGear} from "../state.js";
+import {addProgram, trainOn, makeProgram, editSplit, ownerOf, allSplits, CUR, curProfile, dayOf, dayRec, dropProfileData, freshDB, migrate, PROFILES, recordSession, S, saveDB, setProfiles, setS, split, switchProfile, travelGear} from "../state.js";
 import {MEM, num, PERSIST, r1, today, uid, wr} from "../util.js";
 import {audioOn, endRest, ex_isTimed, keepAwake, play, tap, toast, V} from "./view.js";
 
@@ -158,7 +158,7 @@ ACT.wipe=function(word){
   if(String(word).trim().toUpperCase()!=="DELETE"){
     toast(t("Nothing was deleted."));return;}
   dropProfileData(CUR);
-  setS(JSON.parse(JSON.stringify(DEF)));migrate();saveDB();V.tab="train";render();
+  setS(freshDB());migrate();saveDB();V.tab="train";render();
   toast(t("Everything was deleted."));};
 /* Both of these are reached from inside the food sheet, so they hand control back
    to it rather than dropping the user on the screen behind. */

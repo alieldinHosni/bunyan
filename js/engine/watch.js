@@ -25,7 +25,7 @@
    (head.js) ranks it with everything else, keeps the page to one voice, and "Not now" puts
    it away until the thing itself changes. Nothing is said of a person without the log to
    say it from. Reads the state; no DOM. */
-import {birthDays, goalOf, goalsOf, isPreg, pregWeeks} from "../data/goals.js";
+import {birthDays, goalOf, goalsOf, isPreg, noScale, pregWeeks} from "../data/goals.js";
 import {birthStage} from "./conditions.js";
 import {S, split} from "../state.js";
 import {fmtN, num, today} from "../util.js";
@@ -142,14 +142,14 @@ function watch(){
           :"What you built comes back faster than it was built. Your first sessions start from last time's weights or less, and climb again from there."),
         fix:{label:t("See today's workout"),act:"totrain"},sig:[last,n<60?Math.floor(n/7):"m"+Math.floor(n/30)]});}
   /* ---- food logging stopped ---- */
-  if(usesFood()&&!ate(now)&&!ate(addDays(now,-1))&&!ate(addDays(now,-2))&&!ate(addDays(now,-3))){
+  if(usesFood()&&!noScale(S.profile)&&!ate(now)&&!ate(addDays(now,-1))&&!ate(addDays(now,-2))&&!ate(addDays(now,-3))){
     var k=0,l="";for(var i=4;i<=17;i++){var d=addDays(now,-i);if(ate(d)){k++;if(!l)l=d;}}
     if(k>=5)add({id:"food-gap",area:"food",sev:2,title:fill(t("Nothing eaten is logged since {d} days ago"),{d:gap(l,now)}),
       why:t("Your calories and protein are judged from what you log. Even one meal a day keeps the picture true, and your usual foods are one tap."),
       fix:{label:t("Log food"),act:"tofood"},sig:[l]});}
   /* ---- a weight goal with nothing to judge it by ---- */
   var b=(S.body||[]).filter(function(x){return num(x.weight)>0;}).map(function(x){return x.date;}).sort(),lw=b[b.length-1];
-  if(/^(lose|gain|recomp)$/.test(goals[0])&&lw&&gap(lw,now)>=10&&gap(lw,now)<=90)
+  if(!noScale(S.profile)&&/^(lose|gain|recomp)$/.test(goals[0])&&lw&&gap(lw,now)>=10&&gap(lw,now)<=90)
     add({id:"weigh-gap",area:"food",sev:2,title:fill(t("{n} days without a weigh-in"),{n:gap(lw,now)}),
       why:t("Your goal is read from your weight. Four weigh-ins over two weeks show the real trend, and whether your calories are right."),
       fix:{label:t("Log weight"),act:"toweigh"},sig:[lw,Math.floor(gap(lw,now)/7)]});

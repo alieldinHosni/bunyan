@@ -221,12 +221,37 @@ AVOID.wait={test:function(n){return AVOID.own.test(n)||/barbell|deadlift|militar
 /* Their own weight as the load (4.97, conditions.js ownHard): hung, on one leg, jumped, pushed up from the floor. */
 AVOID.own={test:function(n){return /pull-?ups?\b|chin-?ups?\b|\bdips?\b|inverted row|hanging|dead hang|body[- ]?(up|tricep)|handstand|push[- ]?ups?\b|lunge|split squat|step[- ]?ups?\b|pistol|sissy|(single|one)[- ]leg|jump|\bhops?\b|bound|skater|burpee|mountain climber|sprint|muscle.?up|rope climb|l-sit|toes to bar|captain|gorilla|superman|nordic|glute.?ham/i.test(n)
   &&!/assisted|machine|stretch|seated|(^| )cable|balance|leg (press|curl|extension)|incline push-?up|wall push|push-?up.*wall|pulldown/i.test(n);}};
+/* Epilepsy or seizures (5.15, conditions.js): no free weight over the face, the head or the back, nothing hung from,
+   climbed or stood upside down on, no jumping onto things. A machine's weight stays on its rails and a cable's in its stack. */
+AVOID.seize={test:function(n){return FREE_OVER(n)||/pull[- ]?ups?\b|\bchins?\b|chin[- ]?ups?\b|\bdips?\b|hanging|\bhang\b|muscle.?up|climb|yoke|handstand|(box|depth|step) jump|jump.*box|(barbell|seated|stiff.leg).*good morning|^good morning|turkish|snatch|jerk|clean|thruster/i.test(n)
+  &&!/assisted|machine|bench dip/i.test(n);}};
+function FREE_OVER(n){var e=(exRec(n)||{}).e;if(!/^(Barbell|Dumbbell|Kettlebell|E-Z Curl Bar|Other)$/.test(e||""))return false;
+  return /bench press|incline.*press|decline.*press|floor press|chest press|board press|pin press|neck press|skull|lying.*(extension|press)|pullover|fly(e|es)?\b|svend|jm press|tate|close-grip.*press|throw|face up|cuban|triceps? (extension|press)|triceps press/i.test(n)||movementOfEx(n)==="vpush"||/overhead|over ?head|above head|military/i.test(n)
+    ||e==="Barbell"&&/squat|lunge|split|step[- ]?up|calf raise/i.test(n)&&!/hack|landmine|zercher/i.test(n);}
+/* One arm, one leg or both legs they cannot use (5.15). By what is left in, not by what goes: a move that no word here
+   knows is not offered. One arm: the moves made for one, whatever the legs do with no hands needed, the trunk on its
+   back. One leg: the arms and back seated, lying or in a machine, the leg moves made for one that do not balance on it. Both: seated or lying, arms, back and chest. */
+var ONE_ARM=/(single|one)[- ]arm|^(standing )?concentration curls?$/i,ONE_ARM_NO=/barbell|smith|jammer|push-?up|chin-?up|snatch|clean|jerk|against wall|side plank|floor press|dead ?lift|swing|plank|landmine/i,
+    CORE_FREE=/crunch|sit-?up|reverse crunch|dead ?bug|leg raise|bicycle|air bike|heel touch|glute bridge|pelvic tilt|flutter|scissor|knee (raise|tuck)/i,CORE_NO=/hanging|cable|weighted|barbell|plate|ball|machine|captain|decline|plank|rope|press|suspended|gorilla|smith|band|dumbbell|kettlebell|medicine/i,
+    LEGS=/^(Quads|Hamstrings|Glutes|Calves|Adductors)$/,SAT=/seated|sitting|lying|machine|bench press|incline|preacher|pulldown|chest-supported|pec deck|butterfly|concentration/i,SAT_NO=/stand|bent.?over|squat|dead ?lift|kneeling|clean|snatch|smith.*(row|upright)|leg|good morning|stairs|lunge|carry|push-?up|decline/i;
+function trunk(n){return CORE_FREE.test(n)&&!CORE_NO.test(n);}
+AVOID.arm1={test:function(n){var r=exRec(n)||{},m=r.m;if(isActivity(n))return /row|rope|climb|swim|ski ?erg|hiit|box|tennis|golf|crossfit|circuit/i.test(n)&&!/walk/i.test(n);if(/stretch|-smr|circles?$/i.test(n))return false;
+  if(m==="Core")return !trunk(n);
+  if(LEGS.test(m))return !(r.e==="Machine"||r.e==="Bodyweight")||/smith|barbell|push-?up|bear|mountain|burpee|plank|crawl|inchworm|hyperextension|nordic|glute[- ]ham/i.test(n);
+  return !ONE_ARM.test(n)||ONE_ARM_NO.test(n);}};
+AVOID.legs0={test:function(n){var r=exRec(n)||{},m=r.m;if(/^(arm circles|(small )?arm|shoulder circles|wrist circles|elbow circles|thoracic|neck)/i.test(n))return false;if(/stretch|-smr/i.test(n))return LEGS.test(m);if(isActivity(n))return !/hand ?bike|arm (bike|ergometer|crank)|swim|ski ?erg/i.test(n);
+  if(LEGS.test(m))return true;if(m==="Core")return !/crunch|russian twist/i.test(n)||CORE_NO.test(n)&&!/cable/i.test(n)||/bicycle|reverse|leg|ball/i.test(n);
+  return !SAT.test(n)||SAT_NO.test(n);}};
+AVOID.leg1={test:function(n){var r=exRec(n)||{},m=r.m;if(/stretch|-smr|circles?$/i.test(n))return false;if(isActivity(n))return !/hand ?bike|arm (bike|ergometer|crank)|swim|ski ?erg|cycl|bike/i.test(n);
+  if(LEGS.test(m))return !(/(single|one)[- ]leg/i.test(n)&&/press|extension|curl|bridge|thrust|seated/i.test(n));
+  if(m==="Core")return !trunk(n);
+  return !SAT.test(n)||SAT_NO.test(n);}};
 /* At the latest weigh-in, as the food targets are. */
 function carries(p){return ownHard(p===S.profile?Object.assign({},p,{weight:lastWeightOf(S.body)||p.weight}):p);}
 function startsEasy(p){return easyStart(p);}
 /* What the plan works around: the sore spots they named, what a condition rules out, and
    the lifts they left out. */
-function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");if(carries(p))l.push("own");if(R&&R.wait)l.push("wait");if(num((p||{}).age)>=60&&(String(((p||{}).steady||{}).fall)==="1"||String(((p||{}).steady||{}).chair)==="0"))l.push("fell");if(((p&&p.conds)||[]).indexOf("osteoporosis")>=0)l.push("bones");return l;}
+function limitsOf(p){var l=((p&&p.limits)||[]).slice(),R=rulesFor(p);if(R&&R.noFloor)l.push("floor");if(R&&R.strain)l.push("strain");if(R&&R.preg&&R.strain)l.push("preg");if((S.skip||[]).length)l.push("skip");if(startsEasy(p))l.push("easy");if(carries(p))l.push("own");if(R&&R.wait)l.push("wait");if(R&&R.seize)l.push("seize");if(num((p||{}).age)>=60&&(String(((p||{}).steady||{}).fall)==="1"||String(((p||{}).steady||{}).chair)==="0"))l.push("fell");if(((p&&p.conds)||[]).indexOf("osteoporosis")>=0)l.push("bones");return l;}
 /* What an exercise says of itself comes before what its name says (28 Dec): "no" the limits that keep it
    away ("bar" 1: no weights, but a bar, a rack or a plate a home may not have), "ok" those a word in its name would wrongly set (a towel scrunch is no crunch). tools/exercises-waiting.json. */
 function avoids(name,limits){var r=exRec(name)||{};
@@ -354,7 +379,9 @@ function condFor(gear,limits){
     gear=["Bodyweight"];}
   var gym=!gear||!gear.length||gear.indexOf("Machine")>=0,l=limits||[],impact=l.indexOf("knee")>=0||l.indexOf("ankle")>=0;
   var name=gym?(l.indexOf("back")>=0?"Recumbent Bike":impact?"Elliptical Trainer":"Rowing, Stationary"):(impact?"Walking":"HIIT");
-  return [{name:name,muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:12,rpe:7}];}
+  /* None of the usual ones for who cannot do it (5.15): one they can, or nothing. */
+  if(avoids(name,limits))name=(gym?["Recumbent Bike","Walking"]:["Walking"]).filter(function(n){return !avoids(n,limits);})[0];
+  return name?[{name:name,muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:12,rpe:7}]:[];}
 /* Mobility to finish: one moving drill and one hold, for the half of the body the
    day worked. Timed holds are seconds, per side where one-sided. */
 function mobFor(d,limits){
@@ -880,7 +907,9 @@ function generatePlan(id,p0,gear){
   /* After a birth and in pregnancy: the pelvic floor on every training day; the first weeks are
      that and little else, whatever program was picked. */
   var bs=gentle(p);
-  if(bs)plan.days.forEach(function(d,i){if(d.ex.length){d.name=t("Gentle start");delete d.goal;
+  /* An operation their surgeon has not cleared them from: walking, on the days they chose. */
+  if(bs==="surg")plan.days.forEach(function(d){if(d.ex.length){d.name=t("Easy walk");delete d.goal;d.ex=[{name:"Walking",muscle:"Cardio",sets:1,lo:0,hi:0,rest:0,min:15,rpe:3}];}});
+  else if(bs)plan.days.forEach(function(d,i){if(d.ex.length){d.name=t("Gentle start");delete d.goal;
     d.ex=[["Slow Pelvic Floor Squeeze",1,10,10,30],["Quick Pelvic Floor Squeeze",1,10,10,30]].concat(bs==="preg"?[]:[["Lying Pelvic Tilt",2,10,10,45],["Heel Slide",2,8,10,45],["Butt Lift (Bridge)",2,8,10,60]])
       .map(function(x){var e=exOfList(x[0],x[1],x[2],x[3]);e.rest=x[4];e.rir=4;return e;});}});
   else if(pelvicDaily(p))plan.days.forEach(function(d){if(d.ex.length&&!d.ex.some(function(e){return /Pelvic Floor/.test(e.name);}))
@@ -895,7 +924,7 @@ function cardioRoom(p){return {mins:dayMinutes,budget:liftMins(p),top:num(p.mins
    what they chose is itself safe for them. A list of what is allowed, not of what is not, so a sport
    nobody thought of is never let through: contact, falls and landing are out in any pregnancy, and
    the pool waits until the bleeding has stopped and the wound has closed. */
-function softCardio(p,c){var R=rulesFor(p),n=String((c||{}).name||"");if(!n||!R||!(R.birth&&R.noPlyo||pelvicDaily(p)&&R.noPlyo))return {};
+function softCardio(p,c){var R=rulesFor(p),n=String((c||{}).name||"");if(!n||!R||!(R.surgery||R.birth&&R.noPlyo||pelvicDaily(p)&&R.noPlyo))return {};
   var ok=gentle(p)?/^walk|treadmill walk/i:R.preg?/walk|swim|water|ellip|stationary|recumbent|yoga|stretch|pilates/i:/walk|swim|water|ellip|cycl|bike|spin|yoga|stretch|pilates|row/i;
   return ok.test(n)?{}:{name:"Walking"};}
 function placeCardio(sp,c){return place(sp,Object.assign({},c,{min:num(c&&c.min)||stepMin()},softCardio(S.profile,c)),cardioRoom(S.profile));}

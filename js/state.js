@@ -56,6 +56,13 @@ var DIRTY=Object.create(null);
    instead of silently starting over. */
 var STARTUP_NOTE=null;
 function startupNote(){var n=STARTUP_NOTE;STARTUP_NOTE=null;return n;}
+/* A new profile opens light, or dark where the phone itself is (owner, 29 Dec), and goes with the phone
+   until a mode is chosen in Settings (prefs.autoLook). Whoever was here before keeps what they had: the
+   flag is only ever set here. */
+function phoneMode(){try{return window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}catch(e){return "light";}}
+function freshDB(){var d=JSON.parse(JSON.stringify(DEF));d.prefs.autoLook=true;d.theme=phoneMode();return d;}
+/* The phone's mode, taken again: at the start, and when it changes. True when that changed the app's. */
+function followPhone(){var m=phoneMode();if(!S||!S.prefs||!S.prefs.autoLook||S.theme===m)return false;S.theme=m;return true;}
 function hydrate(){
   var raw=rdRaw(dbKey());
   S=rd(dbKey(),null);
@@ -65,8 +72,9 @@ function hydrate(){
     wrRaw(dbKey()+":corrupt:"+Date.now(),raw);
     STARTUP_NOTE="corrupt";
   }
-  if(!S){S=JSON.parse(JSON.stringify(DEF));wr(dbKey(),S);}
+  if(!S){S=freshDB();wr(dbKey(),S);}
   S=normalize(S);
+  followPhone();
   if(!S.prefs)S.prefs=JSON.parse(JSON.stringify(DEF.prefs));
   if(!S.favs)S.favs=[];
   /* The exercises left out of plans (the assessment's "Lifts you won't do", the coach's
@@ -324,4 +332,4 @@ function setProfiles(v){PROFILES=v;}
 
 /* Travel mode's kit while a trip runs (from and until inclusive), else null. */
 function travelGear(){var tv=S.travel,n=today();return tv&&tv.until&&n<=tv.until&&(!tv.from||n>=tv.from)&&Array.isArray(tv.gear)?tv.gear:null;}
-export {programSince, trainOn, travelGear, makeProgram, addProgram, programById, editSplit, ownerOf, dataRev, storeWarning, refreshFromStorage, storageKey, normalize, startupNote, ensureSessionIds, removeSession, saveSession, sessionById, adoptRestored, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, initState, isOwner, loadStored, migrate, PROFILES, onProfileSwitch, recordSession, S, saveDB, setProfiles, setS, split, switchProfile};
+export {followPhone, freshDB, programSince, trainOn, travelGear, makeProgram, addProgram, programById, editSplit, ownerOf, dataRev, storeWarning, refreshFromStorage, storageKey, normalize, startupNote, ensureSessionIds, removeSession, saveSession, sessionById, adoptRestored, allSplits, CUR, curProfile, dayOf, dayRec, DEF, dropProfileData, initState, isOwner, loadStored, migrate, PROFILES, onProfileSwitch, recordSession, S, saveDB, setProfiles, setS, split, switchProfile};
