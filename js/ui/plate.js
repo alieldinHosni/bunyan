@@ -32,10 +32,14 @@ function dish(tot,o){
   h+='<circle class="fd-rim" cx="174" cy="108" r="108"/><circle class="fd-in" cx="174" cy="108" r="82"/>';
   if(o.ring!=null){
     var f=Math.max(0,Math.min(1,o.ring)),arc=function(k,from,len){var gap=len>=99.9?0:Math.min(.6,len/3);
-      return '<circle class="fd-arc '+k+'" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+Math.max(0,len-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-from-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';};
+      return '<circle class="fd-arc '+k+'" data-k="arc:'+k+'" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+Math.max(0,len-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-from-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';};
     h+='<circle class="fd-track" cx="174" cy="108" r="102.6"/>';
     var ov=pastOf(o.ring),red=ov?Math.max(4,ov/o.ring*100):0,full=f*100-red;
-    if(f>0&&all>0)m.forEach(function(x){var l=full*x[1]/all;if(l>0)h+=arc(x[0],at,l);at+=l;});
+    /* One macro alone (Food, a tap on its number): what is eaten of it, and faint, what is still planned. */
+    if(o.live){var pk=o.pick;h+='<circle class="fd-arc soon'+(pk?' '+pk.k:'')+'" data-k="arc:soon" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+(pk?Math.min(100,pk.soon*100):0).toFixed(2)+' 200" stroke-dashoffset="0" transform="rotate(-90 174 108)"/>';
+      if(pk){ov=red=0;m=m.map(function(x){return [x[0],x[0]===pk.k?1:0];});all=1;full=Math.min(100,pk.f*100);}
+      m.forEach(function(x){var l=all>0?full*x[1]/all:0;h+=arc(x[0],at,l);at+=l;});}
+    else if(f>0&&all>0)m.forEach(function(x){var l=full*x[1]/all;if(l>0)h+=arc(x[0],at,l);at+=l;});
     else if(f>0)h+=arc("p",0,full);
     if(red)h+='<circle class="fd-arc over" cx="174" cy="108" r="100.4" pathLength="100" stroke-dasharray="'+(red-1.6).toFixed(2)+' 200" stroke-dashoffset="'+(-(100-red)-.8).toFixed(2)+'" transform="rotate(-90 174 108)"/>';}
   else if(all>0)m.forEach(function(x){var l=x[1]/all*100;if(l<=0)return;
@@ -50,13 +54,44 @@ var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.
 /* k: the calories first, in the same row (the amount sheet: all that an amount comes to, together). */
 /* With goals.k (a meal): the four as one row, what the whole meal is, and under each how much of it is eaten. */
 function macros(v,goals,w){
-  var four=v.k!=null,of=function(a,b){return '<bdi dir="ltr"><b class="num">'+a+'</b><small class="num">/'+b+'</small></bdi>';},bar=function(a,b,x){x=x||0;return '<i aria-hidden="true">'+(goals?'<u style="width:'+(b?Math.min(100-x,Math.round(a/b*100)):0)+'%"></u>'+(x?'<s style="width:'+x+'%"></s>':''):'')+'</i>';},over=(goals&&goals.over)||{};
+  var four=v.k!=null,bar=function(a,b,x){x=x||0;return '<i aria-hidden="true">'+(goals?'<u style="width:'+(b?Math.min(100-x,Math.round(a/b*100)):0)+'%"></u>'+(x?'<s style="width:'+x+'%"></s>':''):'')+'</i>';},over=(goals&&goals.over)||{};
   return '<div class="fs-mac'+(goals?'':' key')+(four?' four':'')+'">'+(four?'<div class="k"><p>'+'<b class="num" dir="ltr">'+(goals?goals.k:v.k)+'</b>'+'</p>'+(goals&&goals.past?'<span class="past">'+goals.past+'</span>':'<span>'+w.k+'</span>')+(goals?bar(goals.kq,100,over.k):'<i aria-hidden="true"></i>')+'</div>':'')
     +[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
-    return '<div class="'+m[0]+'"><p>'+(goals&&m[2]&&!four?of(m[1],m[2])+' <small>'+w.g+'</small>':'<b class="num">'+(four&&goals?m[2]:m[1])+'</b> <small>'+w.g+'</small>')+'</p><span>'+w[m[0]]+'</span>'+bar(m[1],goals&&goals.base?goals.base[m[0]]:m[2],over[m[0]])+'</div>';}).join("")+'</div>';}
+    return '<div class="'+m[0]+'"><p>'+'<b class="num">'+(four&&goals?m[2]:m[1])+'</b> <small>'+w.g+'</small></p><span>'+w[m[0]]+'</span>'+(w.of&&m[2]&&!four?'<small>'+w.of(m[2])+'</small>':'')+bar(m[1],goals&&goals.base?goals.base[m[0]]:m[2],over[m[0]])+'</div>';}).join("")+'</div>';}
+/* The day's three macros as what is left of each, the way the calories above them are said (5.23, owner, 29 Dec,
+   of "20/174 g": "the numbers that looked bad"). A tap on one shows it on the plate and on every meal. */
+var MLEFT={p:["Protein left","Protein over","Protein done"],c:["Carbs left","Carbs over","Carbs done"],f:["Fat left","Fat over","Fat done"]};
+function macroLeft(k,e,g){
+  var a=Math.round(+e[k]||0),of=Math.round(+g[k]||0),d=of-a,past=d<0&&-d>Math.max(5,of*.05);
+  return {a:a,of:of,n:Math.abs(d),done:of>0&&d<=0&&!past,past:past,w:of>0?MLEFT[k][past?1:d<=0?2:0]:{p:"Protein",c:"Carbs",f:"Fat"}[k]};}
+function dayMacros(e,g,w,pick,say){
+  return '<div class="fs-mac fs-lft'+(pick?' pick':'')+'">'+["p","c","f"].map(function(k){
+    var x=macroLeft(k,e,g),n=x.of?x.n:x.a;
+    return '<button class="'+k+(pick===k?' on':'')+'" data-k="mp:'+k+'" data-mpick="'+k+'" aria-pressed="'+(pick===k)+'" aria-label="'+say(x)+'"><p>'
+     +(x.done?'<b class="ok">'+fi("check")+'</b>':'<b class="num" data-k="n" data-count-to="'+n+'">'+n+'</b> <small>'+w.g+'</small>')+'</p><span>'+w.t(x.w)+'</span>'
+     +'<i aria-hidden="true"><u style="width:'+(x.of?Math.min(100,Math.round(x.a/x.of*100)):0)+'%"></u></i></button>';}).join("")+'</div>';}
+/* A page opened again after a change made on another: Food was left with breakfast to eat and comes back with it
+   eaten. The plate, the bars, the meals' rims and the numbers go from what they last showed to what is so now
+   (5.23), rather than being there all at once. Nothing changed: nothing moves. moved: the page was drawn anew; on
+   one already up the styles and the counts do it by themselves. */
+var LAST=null;
+function plateLive(app,moved,still,countTo){
+  var r=app.querySelector(".fs-home");if(!r)return;
+  var now={d:r.getAttribute("data-day"),a:{},u:{},n:{},t:{}},was=LAST,els={};
+  r.querySelectorAll(".fd-arc[data-k],.fmt-a[data-k]").forEach(function(x){var k=x.getAttribute("data-k");els[k]=x;now.a[k]=[x.getAttribute("stroke-dasharray"),x.getAttribute("stroke-dashoffset")||"0"];});
+  r.querySelectorAll("[data-mpick]").forEach(function(x){var k=x.getAttribute("data-mpick"),u=x.querySelector("u");els["u"+k]=u;now.u[k]=u.style.width;});
+  r.querySelectorAll("[data-count-to]").forEach(function(x){var b=x.closest("[data-mpick]"),k=b?b.getAttribute("data-mpick"):"kcal";els["n"+k]=x;now.n[k]=+x.getAttribute("data-count-to");now.t[k]=x._countRaf?String(now.n[k]):x.textContent;});
+  LAST=now;
+  if(!moved||still||!was||was.d!==now.d||!r.animate)return;
+  var o={duration:700,delay:140,easing:"cubic-bezier(0.22, 1, 0.36, 1)",fill:"backwards"};
+  Object.keys(now.a).forEach(function(k){var w=was.a[k],n=now.a[k];if(!w||w[0]===n[0]&&w[1]===n[1])return;
+    els[k].animate([{strokeDasharray:w[0],strokeDashoffset:w[1]},{strokeDasharray:n[0],strokeDashoffset:n[1]}],o).id="live";});
+  Object.keys(now.u).forEach(function(k){if(was.u[k]!=null&&was.u[k]!==now.u[k])els["u"+k].animate([{width:was.u[k]},{width:now.u[k]}],o).id="live";});
+  Object.keys(now.n).forEach(function(k){var w=was.n[k],x=els["n"+k];if(w==null||w===now.n[k])return;
+    x.setAttribute("data-count",w);x.textContent=was.t[k];countTo(x,now.n[k],{ms:840});});}
 /* The page's one main button: its words, and what it does in a ring at the end. */
 function goBtn(attrs,label,icon,cls){
   return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}
 /* One tumbler: a solid foot, straight sides; the water is drawn over it where it is measured. */
 var TUMBLER="M5 4h20l-2.3 24.500a3 3 0 0 1-3 2.700h-9.400a3 3 0 0 1-3-2.700z";
-export {TUMBLER, dish, pastOf, fi, goBtn, macros};
+export {TUMBLER, dayMacros, dish, macroLeft, pastOf, plateLive, fi, goBtn, macros};

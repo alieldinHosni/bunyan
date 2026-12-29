@@ -1,3 +1,13 @@
+# BUNYAN 5.23 — Food moves with what is eaten — 29 December 2026
+
+Owner, of a plate of dishes tried as a mock-up, with a picture of today's Food page: "I still love this design more cause it's simple, I just need to enhance its dynamic, and the numbers that looked bad". The page stays as it was; the mock-up is not built.
+- **The numbers**: "20/174 g" is "154 g, Protein left", said as the calories above are; reached, a tick; well past, "over". On Progress the average has its target under it, no slash.
+- **A tap on protein, carbs or fat** shows it on the plate: what is eaten of it, faint what is still planned, and under each meal the grams it gives. A tap again puts the calories back.
+- **Each meal's rim** fills as it is eaten; part eaten, it says how much is left.
+- **Back from a meal just eaten** the plate, bars, rims and numbers go on from what they last showed (`plate.js` plateLive), one way, no overshoot. Nothing changed, nothing moves.
+- Folding parts (owner: "need no bouncing at all"): all 11 on Food, Coach, Training and Profile measured frame by frame, opening and closing: none goes back on itself, none jumps.
+- The guide pointed at a card that is gone; it now shows the macros. FAQ `app-food` says the taps.
+
 # BUNYAN 5.22 — 14 more exercises — 29 December 2026
 
 With their photos (#1083 to #1096): Pallof Hold, Torso Rotation Machine, Bear Crawl, Crab Walk, Squat Thrust, Step Jack, March in Place, Seated March, Shadow Boxing, Dumbbell Snatch, Man Maker, Devil's Press, Wall Ball and Tandem Stance. In the library, a swap or a search, by their other names too; the plans people are given do not change. Thread the Needle and Hip Switch 90/90 wait for new photos (owner: "more human movement", and not a posed look).

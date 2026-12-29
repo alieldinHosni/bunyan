@@ -9035,6 +9035,31 @@ await test("A meal over its plan, and the rest of the day (owner, 28 Dec: \"shou
   const low=await page.evaluate(()=>document.querySelector('#app [data-k="refit"]').getBoundingClientRect().top>document.querySelector("#app .fs-go").getBoundingClientRect().bottom);eq(low,true,"under Add food, the top of the page as it was");
   await page.evaluate(()=>document.querySelector("#app [data-refithide]").click());await pause(page,400);eq(await line(),"","hidden for today");
 });
+await test("Food moves with what is eaten (5.23, owner 29 Dec: \"I still love this design cause it's simple, I just need to enhance its dynamic, and the numbers that looked bad\"): what is left of each macro, said as the calories are; a tap shows one on the plate and on every meal, a tap again puts it back; a meal's rim is as full as the meal; back from a meal just eaten the plate and the numbers go on from what they were, one way, and stand still when nothing changed; both languages, 320 too",async page=>{
+  for(const [lang,w] of [["en",393],["ar",320]]){
+    await page.setViewportSize({width:w,height:w>390?852:640});
+    await page.evaluate(async lang=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js"),U=await import("/js/util.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));
+      const it=(id,k,p)=>Object.assign(M.itemOf({f:N.FOODDB.find(f=>f.id===id),g:100}),{kcal:k,p,c:10,f:5});S.prefs.lang=lang;S.prefs.text=lang==="ar"?2:0;S.goals=Object.assign({},S.goals,{kcal:2000,p:150,c:200,f:4});S.days={};
+      S.mealSlots=[{id:"Breakfast",plan:[it("greek_yogurt_2",100,20),it("baladi_bran",300,10)]},{id:"Lunch",plan:[it("chicken_breast_ck",500,60)]},{id:"Dinner",plan:[it("omelette",400,30)]}];
+      st.dayRec(U.today()).meals={Breakfast:{done:true,items:[Object.assign(it("greek_yogurt_2",100,20),{pl:1})]}};Object.assign(V,{tab:"food",meal:null,fplan:null,pitem:null});(await import("/js/ui/render.js")).render();},lang);await pause(page,1300);
+    const see=()=>page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#app .fs-home "+s)],dash=e=>Math.round(parseFloat(e.getAttribute("stroke-dasharray")));
+      return {mid:q(".fs-left b")[0].textContent,mac:q("[data-mpick] b").map(e=>e.textContent),on:q("[data-mpick][aria-pressed=true]").length,meals:q(".fmt-k").map(e=>(e.textContent.match(/\d+/)||[""])[0]),rims:q(".fmt-a").map(dash),soon:dash(q(".fd-arc.soon")[0]),
+        fit:q("[data-mpick]").every(e=>e.offsetHeight>=44&&[...e.querySelectorAll("p,span")].every(x=>x.scrollWidth<=x.clientWidth+1))&&document.documentElement.scrollWidth<=innerWidth,slash:/\//.test(q(".fs-mac")[0].textContent)};});
+    /* Fat is a gram past four: a hair, so it is done, not over. */
+    const day={mid:"1,900",mac:["130","190",""],on:0,meals:["300","",""],rims:[25,0,0],soon:0,fit:true,slash:false};
+    eq(await see(),day,"the day, "+lang);
+    await page.tap('[data-mpick="p"]');await pause(page,700);
+    eq(await see(),Object.assign({},day,{mid:"130",on:1,meals:["30","60","30"],soon:80}),"protein on the plate and on each meal, "+lang);
+    await page.tap('[data-mpick="p"]');await pause(page,700);eq(await see(),day,"and back, "+lang);
+    /* Lunch eaten on its own page, then back: watched frame by frame. */
+    await page.evaluate(()=>document.querySelector('#app [data-meal="Lunch"]').click());await pause(page,700);await page.evaluate(()=>document.querySelector("#app [data-logplan]").click());await pause(page,500);
+    const watch=()=>page.evaluate(async()=>{document.querySelector("#app [data-back]").click();const n=[],m=[],u=[],t0=performance.now();while(performance.now()-t0<1300){await new Promise(requestAnimationFrame);const h=document.querySelector("#app:not(.stillcopy) .fs-home");if(!h)continue;
+        n.push(+h.querySelector(".fs-left b").textContent.replace(/\D/g,""));m.push(+h.querySelector('[data-mpick="p"] b').textContent);u.push(h.querySelector('[data-mpick="p"] u').getBoundingClientRect().width);}
+      const one=(l,s)=>l.every((v,i)=>!i||(v-l[i-1])*s>=-.5);return {from:[n[0],m[0]],to:[n[n.length-1],m[m.length-1]],one:one(n,-1)&&one(m,-1)&&one(u,1),steps:new Set(n).size};});
+    const a=await watch();eq([a.from,a.to,a.one,a.steps>6],[[1900,130],[1400,70],true,true],"on from what they were, never backwards, "+lang+" "+JSON.stringify(a));
+    eq((await see()).rims,[25,100,0],"lunch's rim is full");
+    await page.evaluate(()=>document.querySelector('#app [data-meal="Lunch"]').click());await pause(page,700);const b=await watch();eq([b.from,b.to,b.steps],[[1400,70],[1400,70],1],"nothing eaten, nothing moves, "+lang);}
+},{prefs:{anim:true}});
 await test("Past the calories the ring's end is red (owner, 28 Dec: \"should the extra part of the calories represent as red in that circle\"): the day's and a planned meal's, as long as the extra is of what was eaten, with how much; none when within them or a rounding past",async page=>{
   const set=async a=>{const st=await import("/js/state.js"),S=st.S,N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/meals.js"),V=(await import("/js/ui/view.js")).V;await new Promise(r=>N.loadFoods(r));  const mk=(id,g)=>{const f=N.FOODDB.find(f=>f.id===id),u=f.u||[["100 g",100]];return {fid:f.id,n:f.n,label:g+" g",grams:g,kcal:a.k,p:20,c:30,f:8,fib:1,src:"plan"};};  const id=M.mealSlots()[1].id,pl=["chicken_breast_ck","rice_egyptian"].map(i=>mk(i,200));S.prefs.lang=a.lang;S.theme=a.mode;S.prefs.palette=a.pal;S.goals.kcal=a.goal;M.ownSlot(id).plan=pl;  const r=st.dayRec();r.meals[id]={items:pl.concat(a.extra?[Object.assign(mk("banana",200),{kcal:a.extra,src:""})]:[]).map(x=>({...x}))};  if(a.lang==="ar")await (await import("/js/i18n/dict.js")).loadArabic();document.documentElement.dir=a.lang==="ar"?"rtl":"ltr";V.tab="food";V.meal=a.meal?id:null;(await import("/js/ui/render.js")).render();};
   const see=async a=>{await page.evaluate(set,Object.assign({lang:"en",mode:"light",pal:"mono",goal:1000,k:400,extra:0,meal:false},a));await pause(page,700);

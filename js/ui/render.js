@@ -21,6 +21,7 @@ import {syncRest} from "./views/session.js";
 import {warmShown} from "./views/warmup.js";
 import {PERSIST} from "../util.js";
 import {lockScroll, syncStuck, syncWorkoutState, V} from "./view.js";
+import {plateLive} from "./plate.js";
 import {patch, replace} from "./patch.js";
 import {checkDock, syncDock} from "./dock.js";
 import {syncWbar} from "./wbar.js";
@@ -426,6 +427,7 @@ function render(){
   /* A page brought in by a swipe arrives finished: no count-up, no entrance (settle,
      below); the copy the finger brought showed it finished. */
   paintMotion(appEl,view,swipedIn);
+  if(V.tab==="food")plateLive(appEl,moved,isReduced(),countTo);
   paintMotion(sheetEl,"sheet:"+(V.sheet||""));
   /* The live 3D figures: new ones start, kept ones carry on, gone ones let go of the
      graphics card (js/ui/mannequin.js). */

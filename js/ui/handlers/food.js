@@ -260,6 +260,8 @@ function register(){
       var kp=ownSlots().map(function(x){return daysKept(x.id,today());});S.mealSlots=was;kp.forEach(function(f){f();});saveDB();render();});return;});
   key("pback",function(D){var d=curDate(),r=dayRec(d);if(!r.plan)return;var wp=JSON.parse(JSON.stringify(r.plan));delete r.plan[D.pback];saveDB();render();
     toast(t("Back to your plan."),function(){dayRec(d).plan=wp;saveDB();render();});return;});
+  /* A macro on the day's plate and on every meal, and off again (views/food.js vFoodToday). */
+  key("mpick",function(D){V.fpick=V.fpick===D.mpick?null:D.mpick;render();tap("light");return;});
   key("meal",function(D){pushNav();V.pitem=null;V.meal=D.meal;render();return;});
   key("water",function(D){
     /* Home writes to today explicitly; Food writes to the date it is browsing. */

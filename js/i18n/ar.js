@@ -3857,7 +3857,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "Weigh in on {d} or later and your trend shows.": "سجّل وزنك يوم {d} أو بعده ليظهر اتجاه وزنك.",
 "Whole meal": "الوجبة كاملة", "Eaten so far": "أكلت حتى الآن",
 "Results":"النتائج","Closest matches":"أقرب النتائج","{n} in the whole library":"{n} في المكتبة كلها","Show them":"اعرضها","Also: {n}":"يُعرف أيضًا بـ {n}","Needs gear you don't have":"يحتاج أدوات ليست عندك",
-"Kidney disease": "مرض في الكلى",
+"What is left today":"ما بقي لك اليوم","What is left of your protein, carbs and fat. Tap one to see it on the plate, with how much each meal gives.":"ما بقي لك من البروتين والنشويات والدهون. اضغط على واحد منها ليظهر على الطبق، ومعه ما تعطيه كل وجبة.","Protein left":"بروتين متبقٍ","Carbs left":"نشويات متبقية","Fat left":"دهون متبقية","Protein over":"بروتين زيادة","Carbs over":"نشويات زيادة","Fat over":"دهون زيادة","Protein done":"اكتمل البروتين","Carbs done":"اكتملت النشويات","Fat done":"اكتملت الدهون","Show it on the plate":"اعرضه على الطبق","{n} left":"بقيت {n}","of {n} g":"من {n} جم","Kidney disease": "مرض في الكلى",
 "Protein is kept low for your kidneys. If your doctor or dietitian gave you a number, use theirs.": "البروتين منخفض مراعاةً لكليتيك. إن أعطاك طبيبك أو أخصائي التغذية رقمًا، فالتزم به.",
 "Hard to start with: your plan has an easier one": "صعب كبداية: في خطتك تمرين أسهل منه",
 "Your week can start easier": "يمكن أن يبدأ أسبوعك أسهل",

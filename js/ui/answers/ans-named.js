@@ -9,7 +9,7 @@ import {isActivity} from "../../data/activities.js";
 import {fold} from "../../coach/intent.js";
 import {addDays as addDaysW, wdName} from "../../engine/schedule.js";
 import {EXDB, exSetup, exSteps, movementOfEx, muscleOf, secondaryOf} from "../../data/exercises.js";
-import * as KB from "../../engine/kb.js";
+import {scopeRule} from "../../engine/kbscope.js";
 import {canUndo} from "../handlers/actions.js";
 import {bwShare, e1RM, inDeload, loadText, recommend} from "../../engine/formulas.js";
 import {mealName} from "../../engine/meals.js";
@@ -134,7 +134,7 @@ function aTired(a){
   if(days.length&&num(g.kcal))ev.push(fill(t("Food logged on {n} of the last 7 days: about {k} kcal a day, against a target of {t}."),{n:days.length,k:fmtN(Math.round(days.reduce(function(x,y){return x+y;},0)/days.length)),t:fmtN(g.kcal)}));
   if(ev.length)l(a,ev);else p(a,t("Your log has no sleep or food for the last week, so I can't see a cause in it."));
   p(a,t("If it goes on, see a doctor: tiredness that doesn't lift can have a cause I can't check."));
-  src(a,(KB.scopeRule("refer_undiagnosed")||{}).src);
+  src(a,(scopeRule("refer_undiagnosed")||{}).src);
   return act(a,t("Log sleep and energy"),{"data-sheet":"recovery"});}
 /* The program's own of it: that exercise, else the one of its family the program has
    ("squat" asked, the Hack Squat in the program). */

@@ -200,7 +200,6 @@
 <link rel="modulepreload" href="./js/coach/monthly.js">
 <link rel="modulepreload" href="./js/ui/checkin.js">
 <link rel="modulepreload" href="./js/knowledge/phases.js">
-<link rel="modulepreload" href="./js/knowledge/scope.js">
 <link rel="modulepreload" href="./js/knowledge/imbalances.js">
 <link rel="modulepreload" href="./js/engine/needs.js">
 <link rel="modulepreload" href="./js/engine/dayfuel.js">
@@ -2521,14 +2520,10 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
   display:flex;align-items:center;justify-content:center}
 
 /* ---- Food, redesign frame: the day's summary, meal tiles, today's meals --------- */
-.fsum{display:grid;grid-template-columns:136px minmax(0,1fr);align-items:center;gap:18px;padding:18px;
-  margin-bottom:var(--s3);border-radius:var(--r5);border:1px solid var(--border);
-  background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 40%),var(--raised);box-shadow:var(--shadow-card)}
 
 .fmac2-v{font-family:var(--display);font-weight:700;font-size:calc(16px*var(--tx));margin:2px 0 6px;font-variant-numeric:tabular-nums}
 .fmac2-v span{font-family:inherit;font-weight:500;font-size:calc(12px*var(--ar)*var(--tx));color:var(--dim)}
 
-@media (max-width:360px){.fsum{grid-template-columns:1fr;justify-items:center}}
 /* The four meals as tiles. The one for now is lit like the dock's active item. */
 .fmt{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:8px;margin-bottom:var(--s3)}
 .fmt-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;min-height:92px;
@@ -7303,6 +7298,11 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mac small{font-size:calc(14px*var(--tx));font-weight:500;color:var(--sub)}
 .fs-mac span:not(.num){font-size:calc(15px*var(--tx));line-height:calc(20px*var(--tx));font-weight:500;color:var(--sub)}
 .fs-mac i{display:block;width:min(84px,80%);height:4px;margin-top:var(--s2);border-radius:var(--rpill);background:var(--fs-line);overflow:hidden}
+/* What is left of each: a tap shows one on the plate (5.23). */
+.fs-mac>button{display:flex;flex-direction:column;align-items:center;min-width:0;min-height:var(--hit);padding:0 var(--s1);border:0;background:none;color:inherit;font:inherit;transition:opacity var(--m-comp) var(--e-standard)}
+.fs-lft.pick>button:not(.on){opacity:.4}
+.fs-lft .ok .fs-ic{display:block;height:32px;stroke-width:3}
+.fd-arc.soon{opacity:.28}
 .fs-mac.key i{width:28px;background:var(--mc)}
 .fs-mac u{display:block;height:100%;border-radius:var(--rpill);background:var(--mc);transition:width var(--m-data) var(--e-ios)}
 /* Four in a row: the calories, a hairline, and what they are made of. */
@@ -7329,7 +7329,11 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* The meal's own food on its plate (4.66): in full once eaten, faint while it is only planned. */
 .fs-mph{display:grid;place-items:center;width:64px;height:64px;box-sizing:border-box;padding:5px;border-radius:50%;background:var(--fs-well)}
 .fs-mph img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
-.fmt-c.planned .fs-mph{background:none;box-shadow:inset 0 0 0 2px var(--fs-line)}
+.fs-mp:has(.fmt-r){position:relative}
+.fs-mp:has(.fmt-r) .fs-mph{background:none}
+.fs-mp .fmt-r{position:absolute;inset:0;margin:auto;width:64px;height:64px}
+.fmt-r circle{fill:none;stroke:var(--fs-line);stroke-width:2.8}
+.fmt-r .fmt-a{stroke:var(--strong);transition:stroke-dasharray var(--m-data) var(--e-ios)}
 .fmt-c.planned .fs-mph img{opacity:.45}
 .fs-mp .fpl-rim{fill:var(--fs-well);stroke:none;r:24px}.fs-mp .fpl-in{fill:var(--bg);stroke:none;r:18.2px}.fs-mp .fpl-cut{display:none}
 .fs-mp :is(.fpl-p,.fpl-c,.fpl-f){r:7.2px;stroke-width:14.4}

@@ -12,7 +12,6 @@
    reads maximal strength. */
 import {BY_ADAPTATION, ONE_RM, SYSTEMS, VARIABLES} from "../knowledge/acute-variables.js";
 import {PROTEIN, WEIGHT_MANAGEMENT} from "../knowledge/nutrition-principles.js";
-import {RULES} from "../knowledge/scope.js";
 
 function adaptationFor(goal){return goal==="strength"?"maximal_strength":"hypertrophy";}
 function rowFor(goal){
@@ -43,7 +42,5 @@ function protein(){
 /* Hours of sleep a night for adults. */
 function sleep(){var g=WEIGHT_MANAGEMENT.sleep&&WEIGHT_MANAGEMENT.sleep.target;
   return g?{min:g.minHours,max:g.maxHours,src:cite("nutrition-principles",WEIGHT_MANAGEMENT.src||"")}:null;}
-/* A hard limit from scope.js, by id: it overrides every other answer. */
-function scopeRule(id){var r=RULES.filter(function(x){return x.id===id;})[0];return r?{id:r.id,src:cite("scope",r.src)}:null;}
 
-export {adaptationFor, duration, frequency, oneRM, prescription, protein, scopeRule, sleep, tempo, volume, warmup};
+export {adaptationFor, duration, frequency, oneRM, prescription, protein, sleep, tempo, volume, warmup};

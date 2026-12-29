@@ -8,7 +8,7 @@ import {drinksOut, offerTo} from "../../engine/conditions.js";
 import {shown as shownOf} from "../more.js";
 import {featOn, usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topBell, setupCard} from "./home.js";
-import {dish, fi, goBtn, macros, pastOf, plateSvg, TUMBLER} from "../plate.js";
+import {dayMacros, dish, fi, goBtn, macroLeft, macros, pastOf, plateSvg, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
@@ -215,25 +215,35 @@ function numsIn(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){re
 function vFoodToday(dsel){
   var g=S.goals,e=eatenToday(dsel),r=dayRec(dsel),plain=simple(),now=dsel===today();
   var over=e.kcal>g.kcal,left=fmtN(Math.abs(Math.round(g.kcal-e.kcal))),word=t(over?"kcal over":"kcal left");
-  var h='<div class="fs fs-home">'+dayBar({date:dsel,open:V.fcal,monthOffset:V.cal,lead:topBell(),
+  /* One of the macros, tapped: the plate and the meals show it until it is tapped again. */
+  var pk=V.fpick&&num(g[V.fpick])>0?V.fpick:null,x=pk&&macroLeft(pk,e,g),ids=dayMeals(dsel),lf={};
+  ids.forEach(function(id){lf[id]=leftFor(id,dsel);});
+  var soon=pk?ids.reduce(function(a,id){return a+sumNutrition(lf[id])[pk];},0):0;
+  var w=mw();w.t=function(s){return esc(t(s));};
+  var h='<div class="fs fs-home'+(pk?' pick':'')+'" data-day="'+dsel+'">'+dayBar({date:dsel,open:V.fcal,monthOffset:V.cal,lead:topBell(),
     end:'<button class="icobtn fs-planb" data-fplan="plan" aria-label="'+esc(t("Meal plan"))+'">'+fi("plan")+'</button>'});
   if(now)h+=urgentPart("food");
   h+='<button class="fs-plate" data-k="plate" data-openday="'+dsel+'" aria-label="'+esc(left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")+". "+t("Day details"))+'">'
-   +dish(e,{ring:g.kcal?e.kcal/g.kcal:0})
-   +'<span class="fs-left'+(left.length>4?' long':'')+(g.kcal&&pastOf(e.kcal/g.kcal)?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'">'+left+'</b><small>'+esc(word)+'</small></span></button>'
-   +macros(e,g,mw())+ringSig();
+   +dish(e,{ring:g.kcal?e.kcal/g.kcal:0,live:1,pick:pk?{k:pk,f:x.a/x.of,soon:(x.a+soon)/x.of}:null})
+   /* Reached, there is nothing left to say: what was eaten, of how much. */
+   +(pk?'<span class="fs-left"><b class="num" data-k="kcal" data-count-to="'+(x.done?x.a:x.n)+'">'+(x.done?x.a:x.n)+'</b><small>'+(x.done?nums(t("of {n} g").replace("{n}",x.of)):w.g+' '+w.t(x.w).toLowerCase())+'</small></span></button>'
+     :'<span class="fs-left'+(left.length>4?' long':'')+(g.kcal&&pastOf(e.kcal/g.kcal)?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+Math.abs(Math.round(g.kcal-e.kcal))+'">'+left+'</b><small>'+esc(word)+'</small></span></button>')
+   +dayMacros(e,g,w,pk,function(y){return w.t(y.w)+": "+(y.of?y.n:y.a)+" "+w.g+". "+esc(t("Show it on the plate"));})+ringSig();
   /* A meal with food opens it, one with a plan too, so the plan is one tap away; an empty
      one adds to it. */
-  var ids=dayMeals(dsel),n=ids.length;
+  var n=ids.length;
   h+='<div class="fs-meals fmt" style="--cols:'+(n<=4?n:n<=6?3:4)+'">';
   ids.forEach(function(id){
     var items=((r.meals[id]||{}).items)||[],tot=sumNutrition(items),done=items.length>0,pl=planFor(id,dsel),plan=pl.length>0;
+    /* Its rim fills as it is eaten; with some of it still to eat, how much. */
+    var rest=done?Math.round(sumNutrition(lf[id]).kcal):0,full=done?tot.kcal/(tot.kcal+rest||1)*100:0,
+      own=pk&&(done||plan)?Math.round((done?tot[pk]:0)+(done||lf[id].length?sumNutrition(lf[id])[pk]:sumNutrition(pl)[pk])):null;
     h+='<button class="fmt-c'+(done?' done':plan?' planned':'')+'" data-k="m:'+esc(id)+'" '
      +(done||plan?'data-meal="'+esc(id)+'"':'data-addfood="'+esc(id)+'"')
      +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+(done?"":plan?", "+t("planned"):", "+t("Add")))+'">'
-     +'<span class="fs-mp" aria-hidden="true">'+(done||plan?mealPic(done?items:pl):'<i>'+fi("plus")+'</i>')+'</span>'
+     +'<span class="fs-mp" aria-hidden="true">'+(done||plan?mealPic(done?items:pl)+'<svg class="fmt-r" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30.6"/><circle class="fmt-a" data-k="rim:'+esc(id)+'" cx="32" cy="32" r="30.6" pathLength="100" stroke-dasharray="'+full.toFixed(1)+' 200" transform="rotate(-90 32 32)"/></svg>':'<i>'+fi("plus")+'</i>')+'</span>'
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
-     +'<span class="fmt-k">'+(done?'<span class="fmt-ok">'+fi("check")+'</span><span class="num">'+fmtN(tot.kcal)+'</span>':plan?esc(t("Planned")):'&nbsp;')+'</span></button>';});
+     +'<span class="fmt-k">'+(own!=null?(done&&!rest?'<span class="fmt-ok">'+fi("check")+'</span>':'')+'<span class="num">'+own+'</span> '+w.g:rest?nums(t("{n} left").replace("{n}",fmtN(rest))):done?'<span class="fmt-ok">'+fi("check")+'</span><span class="num">'+fmtN(tot.kcal)+'</span>':plan?esc(t("Planned")):'&nbsp;')+'</span></button>';});
   h+='</div>';
   var unit=glassUnit(g.water);
   h+='<div class="fwater fs-water"><button class="fs-wb" data-sheet="fwater" aria-label="'+esc(t("Water")+" "+r1(r.water/1000)+" "+ofL(g.water))+'">'
