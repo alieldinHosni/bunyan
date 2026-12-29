@@ -3,6 +3,7 @@
    how much have I lost, when will I get there, did I train today, which days do I train, what do I usually
    eat, which meal is the weakest, how long is my streak, what do I do most.
    selfOf(f) → {k, …} or null; aSelf answers it from the log. */
+import {noCut} from "../../data/goals.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p} from "./kit.js";
 import {S, split} from "../../state.js";
@@ -179,7 +180,7 @@ function aSelf(a,q,it){
       var dn=wdName(x.d,true),kq=work({m:"kcal",stat:"whichday"}),tq=(S.sessions||[]).filter(function(s){return gap(s.date,now)<=56&&isoWeekday(s.date)===x.d;}).length,hit=(kq.days||[]).filter(function(z){return z.w===x.d;})[0];
       if(hit){var oth=kq.days.filter(function(z){return z.w!==x.d;}),ov=oth.reduce(function(s,z){return s+z.v;},0)/oth.length,df2=hit.v-ov;
         p(a,Math.abs(df2)<ov*.08?fill(t("On {d} you eat about the same as on other days: {k} kcal."),{d:dn,k:fmtN(Math.round(hit.v/10)*10)}):fill(t(df2>0?"On {d} you eat about {k} kcal, {x} more than on your other days.":"On {d} you eat about {k} kcal, {x} less than on your other days."),{d:dn,k:fmtN(Math.round(hit.v/10)*10),x:fmtN(Math.round(Math.abs(df2)/10)*10)}));
-        if(df2>ov*.15)p(a,t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));}
+        if(df2>ov*.15&&!noCut(S.profile))p(a,t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));}
       p(a,tq?fill(t("You trained on {n} of the last eight."),{n:tq}):t("It is a rest day for you."));a.lq={m:"kcal",stat:"whichday"};a.lk="whichday";return a;
     case "rpe":
       var rp=[];(S.sessions||[]).forEach(function(s){if(gap(s.date,now)<=28)(s.entries||[]).forEach(function(e){(e.sets||[]).forEach(function(z){if(!z.wu&&num(z.rpe))rp.push(num(z.rpe));});});});

@@ -6,6 +6,7 @@
    log, never from the words of the last reply.
 
    threadOf(f, prev) → {k, on} what a short message asks of the last answer, or null; aThread answers it. */
+import {noCut} from "../../data/goals.js";
 import {t} from "../../i18n/dict.js";
 import {act, fill, l, n, p} from "./kit.js";
 import {S} from "../../state.js";
@@ -100,7 +101,7 @@ function aThread(a,q,it){
     if(k==="todo"){
       p(a,causeDo(c.id));
       var bd=rz.about==="scale"&&trait("bigday"),th=c.id==="protein"&&trait("thinmeal");
-      if(bd)p(a,bd.say+" "+t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));
+      if(bd&&!noCut(S.profile))p(a,bd.say+" "+t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));
       if(th)p(a,th.say+" "+t("Start there."));
       if(r.also)p(a,fill(t("Then {c}: it plays a part too."),{c:causeName(r.also.id)}));
       n(a,causeTest(c.id));return doIt(a,c.id);}
@@ -124,7 +125,7 @@ function aThread(a,q,it){
   if(m.rq&&k!=="deny")a.rq=m.rq;
   if(rz&&!c&&r&&(k==="todo"||k==="why"||k==="more")){
     keep(a,rz);var b8=rz.about==="scale"&&trait("bigday");
-    if(b8)p(a,b8.say+" "+t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));
+    if(b8&&!noCut(S.profile))p(a,b8.say+" "+t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));
     if(r.ask)return askBack(a,r);if(b8)return a;}
   if(rz&&!c&&k==="since"){var d9=stoppedAt(rz);if(d9){keep(a,rz);p(a,fill(t(rz.about==="scale"?"Since about {d}: the scale has stayed within a few hundred grams for {n} weeks.":"Your last new best on {x} was {d}, {n} weeks ago."),{x:rz.name?exName(rz.name):"",d:pretty(d9),n:Math.max(1,Math.round(gap(d9,today())/7))}));return a;}}
   if(k==="deny"&&(!rz||!c)&&(rz&&rz.about==="scale"||/^(weight|week|month|weekfood)$/.test(m.id||""))&&(it.th.on==="underfed"||it.th.on==="unlogged"||!it.th.on)){
@@ -164,7 +165,7 @@ function aboutLog(a,k,m){
   if(m.lk==="whichday"&&m.lq.m==="kcal"&&/^(good|why|todo|more)$/.test(k)){var w0=work(m.lq),hi=w0.days&&w0.days[0];
     if(hi&&w0.goal&&!w0.flat){var ov=hi.v-w0.goal;
       if(k!=="todo")p(a,ov>w0.goal*.15?fill(t("One big day is no disaster, but every week it counts: {k} over your target on {d}."),{k:val("kcal",ov),d:wdName(hi.w,true)}):t("No: it is close enough to your target."));
-      if(ov>w0.goal*.15)p(a,t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));return a;}}
+      if(ov>w0.goal*.15&&!noCut(S.profile))p(a,t("Keep the meal you enjoy, and make the rest of that day light and high in protein: that alone can start the scale again."));return a;}}
 try{v=verdict(m);}catch(e){}
   if(k==="sure"){p(a,t("Yes: it is counted from what you logged, nothing else. Days you did not log are not in it."));return a;}
   if(k==="good"||k==="why"||k==="todo"||k==="more"){

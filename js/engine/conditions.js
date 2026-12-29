@@ -82,7 +82,7 @@ function birthStage(p){
    and at 160 kg no first plan is. Left out for whoever ticks a higher body weight, and by load alone from a BMI of 35 when
    new to lifting, of 40 at any level. */
 function ownHard(p){p=p||{};return (p.conds||[]).indexOf("obesity")>=0||veryHeavy(p)&&(p.level==="new"||!p.level||bmiOf(p)>=40);}
-function gentle(p){return birthStage(p)==="first"?"birth":isPreg(p)&&(p.preg||{}).ok===0?"preg":"";}
+function gentle(p){return birthStage(p)==="first"?"birth":isPreg(p)&&(p.preg||{}).ok===0?"preg":((p||{}).health||[]).indexOf("surgery")>=0?"surg":"";}
 function rulesFor(p){
   /* A health question ticked and not cleared yet (the PAR-Q+ topics): low and moderate
      effort. It said so and changed only the jumps and intervals (3.88): now the reps are
@@ -164,7 +164,7 @@ function ispreg(p){return isPreg(p);}
 function lines(R,p){
   if(!R)return [];
   var out=[];
-  if(R.surgery)out.push(["After an operation, ask your surgeon when you can lift. Until then: easy walking, and nothing heavy.",{}]);
+  if(R.surgery)out.push(["After an operation, ask your surgeon when you can lift. Until then your plan is easy walking.",{}]);
   else if(R.wait)out.push(["See your doctor before you train. Until then, easy walking, and stop if it comes back.",{}]);
   if(R.eat)out.push(["No calorie cut, and no reminders to weigh yourself. Counting calories can make an eating disorder worse: ask your doctor or therapist first, and use training only if that feels better.",{}]);
   if(R.seize)out.push(["No weight held over your face, head or back, nothing to climb or hang from. Machines, cables and moves on the floor instead.",{}],
@@ -176,7 +176,7 @@ function lines(R,p){
   if(gentle(p)==="preg")out.push(["Until your doctor or midwife says yes: pelvic floor squeezes and walking only.",{}]);
   if(R.preg)out.push(["Stop and call your doctor if you bleed, leak fluid, feel dizzy, have contractions, chest pain or a swollen calf, or the baby moves less.",{}]);
   if((R.birth==="first"||R.birth==="build")&&p.birth&&p.birth.how==="c")out.push(["Your scar: nothing resting on it and no bar across your hips. If it is red, open, wet or more painful, see your doctor.",{}]);
-  if(R.strain)out.push([R.birth?"No sit-ups, planks or heavy straining yet: they push on the stomach wall and the pelvic floor.":"No sit-ups, planks or heavy straining for now: they push on the pelvic floor.",{}]);
+  if(R.strain&&!(R.surgery&&!R.birth&&!R.preg&&!ids0(R,"pelvic_symptoms")))out.push([R.birth?"No sit-ups, planks or heavy straining yet: they push on the stomach wall and the pelvic floor.":"No sit-ups, planks or heavy straining for now: they push on the pelvic floor.",{}]);
   if(R.birth&&p.birth&&(p.birth.signs||[]).length)out.push(["Leaking, heaviness, pain or a ridge down your stomach: see a pelvic health physiotherapist or your doctor. The plan stays gentle until it is gone.",{}]);
   if(R.birth==="first"||R.birth==="build")out.push(["No running or jumping before 12 weeks, and then only with no leaking, heaviness or pain.",{}]);
   if(R.birth==="jump")out.push(["No running or jumping until you pass the six checks.",{}]);
@@ -189,10 +189,10 @@ function lines(R,p){
   if(ids0(R,"osteoporosis"))out.push(["No crunches, sit-ups or bending the back under load: they press on the spine.",{}]);
   if(ids0(R,"obesity"))out.push(["Nothing hung from a bar, on one leg or jumped: your own weight is the load there.",{}]);
   if(R.noPlyo&&!R.birth)out.push([R.preg?"No jumps, and no sport with contact or a risk of falling.":"No jumps.",{}]);
-  if(R.rir&&R.screen)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
+  if(R.rir&&R.screen&&!R.surgery)out.push(["Every set stops with {n} reps or more left, until your doctor clears you for hard training.",{n:R.rir}]);
   if(R.steady)out.push(["Breathe out on the effort and never hold your breath.",{}]);
-  if(R.reps)out.push(["{a}–{b} reps a set, with a load to match.",{a:R.reps.min,b:R.reps.max}]);
-  if(R.sets)out.push([R.sets.max===1?"One set an exercise.":"Up to {n} sets an exercise.",{n:R.sets.max}]);
+  if(R.reps&&!R.surgery)out.push(["{a}–{b} reps a set, with a load to match.",{a:R.reps.min,b:R.reps.max}]);
+  if(R.sets&&!R.surgery)out.push([R.sets.max===1?"One set an exercise.":"Up to {n} sets an exercise.",{n:R.sets.max}]);
   if(R.talkTest)out.push(["Judge effort by the talk test: you should still be able to speak. Medication can change your heart rate, so a heart-rate number may mislead.",{}]);
   if(R.fell)out.push(["After a fall: both feet on the floor to start, and something steady within reach. Tell your doctor about it if you have not.",{}]);
   if(R.slowStand)out.push(["Stand up slowly between exercises.",{}]);

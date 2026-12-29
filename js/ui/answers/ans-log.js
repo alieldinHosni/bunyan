@@ -11,7 +11,7 @@ import {wdName} from "../../engine/schedule.js";
 import {work} from "../../engine/logq.js";
 import {allLearned} from "../../engine/learn.js";
 import {listFacts} from "../../coach/context.js";
-import {goalOf} from "../../data/goals.js";
+import {goalOf, noCut} from "../../data/goals.js";
 import {lastWeight} from "../../engine/formulas.js";
 import {headOn} from "../../engine/head.js";
 import {checkPlansAll} from "../../engine/plancheck.js";
@@ -78,7 +78,7 @@ function aLog(a,q,it){
     if(o.flat){p(a,fill(t("{w}: much the same every day of the week, about {v}."),{w:nm,v:val(m,o.avg)}));return rests(a,o);}
     var pk=least?lo:hi,rest=ds.filter(function(x){return x!==pk;}),mr=rest.reduce(function(s,x){return s+x.v;},0)/rest.length;
     p(a,fill(t(least?"{w}: the least on {d}, {v}. Your other days average {o}.":"{w}: the most on {d}, {v}. Your other days average {o}."),{w:nm,d:wdName(pk.w,true),v:val(m,pk.v),o:val(m,mr)}));
-    if(m==="kcal"&&!least&&o.goal&&hi.v>o.goal*1.15)p(a,fill(t("That is {k} over your target for the day, enough to undo {n}% of a week's cut of 500 a day."),{k:val(m,hi.v-o.goal),n:Math.min(100,Math.round((hi.v-o.goal)/35))}));
+    if(m==="kcal"&&!least&&o.goal&&hi.v>o.goal*1.15&&!noCut(S.profile))p(a,fill(t("That is {k} over your target for the day, enough to undo {n}% of a week's cut of 500 a day."),{k:val(m,hi.v-o.goal),n:Math.min(100,Math.round((hi.v-o.goal)/35))}));
     return rests(a,o);}
   if(o.kind==="weekend"){
     var wn=o.we.map(function(w){return wdName(w,true);}).join(t(" and "));

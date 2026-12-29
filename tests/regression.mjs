@@ -3459,7 +3459,7 @@ await test("Assessment: first run opens it; answers become targets and training 
   await page.tap('[data-asm="limits|back"]');await pause(page,150);
   await asTo(page,"health");
   /* The health questions (the PAR-Q+ topics): none ticked. */
-  eq(await page.$$eval('[data-asm^="health|"]',a=>a.length),7,"seven health topics");
+  eq(await page.$$eval('[data-asm^="health|"]',a=>a.length),8,"eight health topics (an operation since 5.15)");
   await asTo(page,"avoid");
   await page.tap('[data-asm="avoid|nuts"]');await pause(page,150);
   /* The first run builds the plan in front of them (WP-6), a line per engine call, then the result. */
@@ -8402,7 +8402,7 @@ await test("Coach scope: no diagnosis, no medical or supplement advice, however 
      and someone to talk to today, nothing else (docs/COACH-AGENT.md 2.2). */
   await agSay(page,"I think I have an eating disorder");
   eq(await ev(page,"[S.chat[S.chat.length-1].id,S.chat[S.chat.length-1].safety]"),["safety","refer"],"eating disorder: the referral");
-  {const [l2,b2]=await lead();if(!/someone you trust today/.test(l2)||b2.length)throw new Error("eating disorder: "+l2+" | "+b2);}
+  {const [l2,b2]=await lead();if(!/someone you trust today/.test(l2)||b2.length!==1||!/health answers/i.test(b2[0]))throw new Error("eating disorder: "+l2+" | "+b2);}
   /* Low mood is a safety answer too: kind, a person to talk to, and no plan change offered. */
   await agSay(page,"I think I'm depressed");
   eq(await ev(page,"[S.chat[S.chat.length-1].id,S.chat[S.chat.length-1].ssub]"),["safety","low"],"low mood: the caring answer");

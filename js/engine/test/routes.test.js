@@ -68,7 +68,8 @@ function run(t){
       setS(normalize(JSON.parse(JSON.stringify(DEF))));S.onboarded=true;Object.assign(S.profile,{sex:"m",age:35,height:174,weight:75,level:"new",asked:"both",mins:45,activity:1.4,wd:[],limits:[],focus:[],health:[],conds:[],faults:[],assessedAt:today()},JSON.parse(JSON.stringify(w[1])),{goal:goal,days:days});
       S.gear=g;S.body=[{date:today(),weight:S.profile.weight}];var p=S.profile,has=function(c){return p.conds.indexOf(c)>=0;},pl=buildPlan(),m=macroTargets(),bmi=p.weight/(p.height*p.height/1e4);plans++;
       var say=function(x){fault.push(w[0]+", "+(g||"gym")+", "+days+" days, "+goal+": "+x);};
-      pl.days.forEach(function(d){if(d.ex.length<2&&!(p.limits.indexOf("legs0")>=0&&String(g)==="Bodyweight"))say("a day of "+d.ex.length);d.ex.forEach(function(e){var n=e.name;
+      pl.days.forEach(function(d){if(p.health.indexOf("surgery")>=0&&d.ex.length&&d.ex.some(function(e){return !/^walk/i.test(e.name);}))say("more than a walk after an operation");
+        if(d.ex.length<2&&!(p.limits.indexOf("legs0")>=0&&String(g)==="Bodyweight")&&p.health.indexOf("surgery")<0)say("a day of "+d.ex.length);d.ex.forEach(function(e){var n=e.name;
         if((p.level==="new"||p.age>=65)&&/pull-?up|chin-?up|^dips/i.test(n)&&!/assisted|scapular/i.test(n))say(n+" for someone new");
         if((bmi>=40||has("obesity"))&&/pull-?up|chin-?up|inverted row|hanging|split squat|lunge|step-up|jump|single-leg/i.test(n))say(n+" is their whole weight");
         if((has("hypertension")||has("obesity"))&&/cocoons|elbow to knee|leg pull-in|air bike|sit-?up|dead bug|^plank|butt lift|lying (leg|t-bar)/i.test(n))say(n+" is on the floor");

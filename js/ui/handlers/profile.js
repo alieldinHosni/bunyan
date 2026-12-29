@@ -198,7 +198,7 @@ function register(){
   key("seticon",function(D){var v=/^(blue|mono)$/.test(D.seticon)?D.seticon:"auto";
     if(v===(S.prefs.icon||"auto"))return;
     S.prefs.icon=v;saveDB();render();return;});
-  key("lookmode",function(D){if(D.lookmode===S.theme)return;
+  key("lookmode",function(D){if(D.lookmode===S.theme){if(S.prefs.autoLook){S.prefs.autoLook=false;saveDB();}return;}
     changeLook(function(){S.theme=D.lookmode;S.prefs.autoLook=false;saveDB();render();});return;});
   key("progmode",function(){
     var order=["conservative","standard","aggressive"];

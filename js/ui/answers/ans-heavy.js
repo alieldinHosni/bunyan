@@ -26,13 +26,13 @@ var BIG=/(^| )(obese|obesity|(im|i am|am|being|how) ((a bit|very|really|extremel
   OTHER=/^(am i|هل انا)(?!.*(train|work ?out|gym|exercise|اتمرن))|(^| )my (?!weight|body|bmi|doctor)\S+ (is|are|was)( |$)|(^| )(not|isnt|never|مش|مو|لست) (\S+ )?(over ?weight|obese|fat|heavy|big|تخين|تخينه|سمين|سمينه)|baggage|luggage|big into|(^| )(ابني|بنتي|جوزي|مراتي|اخويا|اختي|صاحبي|صاحبتي)( |$)/;
 /* A part of the body they cannot use (5.15): the plan can be made of what the rest does, so that is the answer, not
    "arms: what would you like to know?". Said of themselves; an exercise done one side at a time is another question. */
-var LIMB=/(^| )(i (only )?(have|got)|ive (only )?(got )?|im missing|missing|lost|without|with (only|just)|only|no use of|cant use|cannot use|born with(out)?)( \S+){0,2} (one |1 |my |an? |both )?(arms?|hands?|legs?|foot|feet)( |$)|(^| )(amput\w*|paraly[sz]ed|paraplegic|wheel ?chair|one (armed|handed|legged) (man|woman|person|guy))( |$)|كرسي متحرك|(^| )(مبتور\S*|بتر|مشلول\S*|شلل)( |$)|(عندي|معايا|معي|فقدت|بدون|من غير|ب) ?(دراع|ذراع|ايد|يد|رجل|ساق)(ي)?( |$)(واحده)?/,
+var LIMB=/(^| )(i (only )?(have|got)|ive (only )?got|with|with (only|just)|born with)( only| just)? (one|1|no) (arms?|hands?|legs?|foot|feet)( |$)|(^| )(im missing|missing|lost|no use of|cant use|cannot use|born without)( \S+){0,2} (arms?|hands?|legs?|foot|feet)( |$)|(^| )(amput\w*|paraly[sz]ed|paraplegic|wheel ?chair|one (armed|handed|legged) (man|woman|person|guy))( |$)|كرسي متحرك|(^| )(مبتور\S*|بتر|مشلول\S*|شلل)( |$)|(عندي|معايا|معي|ب) ?(دراع|ذراع|ايد|يد|رجل|ساق) واحده( |$)|(^| )(فقدت|بدون|من غير|خسرت) (دراع|ذراع|ايد|يد|رجل|ساق)(ي)?( |$)/,
   NOLIMB=/(^| )(rows?|curls?|press\w*|raises?|pull ?downs?|flyes?|extensions?|carry|dead ?lifts?|squats?|push ?ups?|pull ?ups?|plank|day|days|size|bigger|stronger|weaker|sore|hurts?|pain|sleeve|tattoo|balance|muscles?|تمرين رجل|يوم|بيوجع\S*|بتوجع\S*|وجع|الم)( |$)/;
 function limbOf(f){if(!LIMB.test(f)||NOLIMB.test(f))return "";
   return /wheel ?chair|paraplegic|both legs|my legs|no legs|متحرك|شلل|مشلول|رجلي الاتنين/.test(f)?"legs0":/legs?|foot|feet|legged|رجل|ساق/.test(f)?"leg1":"arm1";}
 function heavyAsk(q){
   var f=fold(q),lb0=limbOf(f);
-  if(lb0)return {k:"limb",part:lb0};
+  if(lb0&&!/(^| )(his|her|father|mother|brother|sister|friend|son|daughter|husband|wife|ابويا|والدي|امي|اخويا|اختي|صاحبي|ابني|بنتي|جوزي|مراتي)( |$)/.test(f))return {k:"limb",part:lb0};
   if(OPS.test(f))return {k:"ops"};
   if(FIT.test(f))return {k:"fit"};
   if(SHY.test(f)&&BODY.test(f))return {k:"shy"};
@@ -50,7 +50,7 @@ function aHeavy(a,q,it){
   var gentler=function(){return on&&!ticked?act(a,t("Make my plan gentler on my body"),{"data-setupstep":"health"}):act(a,t("What do I train today?"),{"data-chatsay":t("What do I train today?")});};
   var doc=t("See your doctor first if you have a heart, sugar or blood pressure problem, or get chest pain, dizzy or breathless at rest.");
   if(k==="limb"){var on1=(who.limits||[]).indexOf(it.hv.part)>=0;
-    p(a,t(on1?"Yes, and your plan already does: every exercise in it is one you can do.":"Yes. Tell me which part you can't use, and I build your plan from what the rest of you can do."));
+    p(a,t(on1?"Yes, and your plan already works around it. If an exercise in it does not suit you, tell me and I swap it.":"Yes. Tell me which part you can't use, and I build your plan from what the rest of you can do."));
     n(a,t("If it is recent, or you are not sure what is safe, ask your doctor or physiotherapist first."));
     return on&&!on1?act(a,t("Tell my plan"),{"data-setupstep":"limits"}):act(a,t("What do I train today?"),{"data-chatsay":t("What do I train today?")});}
   if(k==="ops"){

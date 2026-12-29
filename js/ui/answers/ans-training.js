@@ -8,7 +8,7 @@ import {dayMins, blockDay} from "../../engine/blocks.js";
 import {t, tm} from "../../i18n/dict.js";
 import {act, fill, l, list, n, p, rd, src, uiLang} from "./kit.js";
 import {exName, planName} from "../../i18n/exnames.js";
-import {goalOf, kidneys, lifts as liftsOf, proteinRule, setProtein, whyNoCut} from "../../data/goals.js";
+import {goalOf, kidneys, lifts as liftsOf, noCut, proteinRule, setProtein, whyNoCut} from "../../data/goals.js";
 import {holdFood, WHOCUT} from "../../engine/conditions.js";
 import {isActivity} from "../../data/activities.js";
 import {fold, intentOf} from "../../coach/intent.js";
@@ -95,7 +95,7 @@ function aInBody(a){
     var f0=fk(pv),f1=fk(c);if(f0!=null&&f1!=null)ch.push(fill(t("fat {d}"),{d:iso((f1-f0>=0?"+":"−")+fmtW(Math.abs(Math.round((f1-f0)*10)/10)))}));
     if(pv.smm&&c.smm)ch.push(fill(t("skeletal muscle {d}"),{d:iso((c.smm-pv.smm>=0?"+":"−")+fmtW(Math.abs(Math.round((c.smm-pv.smm)*10)/10)))}));
     if(ch.length)p(a,fill(t("Since your test on {d}: {list}."),{d:shortd(pv.date),list:list(ch)}));}
-  if(band==="over"&&goal!=="lose"){p(a,t("With body fat above that range, losing fat first is the better direction. Change the goal and both plans are rebuilt."));
+  if(band==="over"&&goal!=="lose"&&!noCut(who())){p(a,t("With body fat above that range, losing fat first is the better direction. Change the goal and both plans are rebuilt."));
     act(a,t("Change my goal"),{"data-chatq":"goal"});}
   else if(band&&band!=="over"&&goal==="lose"){p(a,t("You're within that range already. Building muscle may suit you better than losing more."));
     act(a,t("Change my goal"),{"data-chatq":"goal"});}

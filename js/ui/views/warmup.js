@@ -60,6 +60,7 @@ var PULSE={
   gymBack:"Easy recumbent bike, the seat with a back, or a brisk walk. Breathing harder, still able to talk.",
   gymLow:"Easy bike or elliptical, nothing that lands hard. Breathing harder, still able to talk.",
   home:"March or jog on the spot, then a few jumping jacks. Breathing harder, still able to talk.",
+  sit:"Sitting: easy arm circles, then slow punches in front of you, a little faster each minute.",
   homeLow:"March on the spot, then step side to side, no jumping. Breathing harder, still able to talk.",
   run:"Walk briskly, then jog easily. Breathing harder, still able to talk.",
   jog:"Jog easily, longer than feels needed: fast running asks for warm legs.",

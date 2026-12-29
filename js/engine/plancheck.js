@@ -18,7 +18,7 @@ import {isActivity} from "../data/activities.js";
 import {lately} from "./cardio.js";
 import {exRec, EXDB, isCompound, muscleOf} from "../data/exercises.js";
 import {usesFood, usesTrain} from "./feat.js";
-import {eatGoalOf, kidneys, noCut, whyNoCut, goalOf, goalsOf} from "../data/goals.js";
+import {eatGoalOf, kidneys, noCut, noScale, whyNoCut, goalOf, goalsOf} from "../data/goals.js";
 import {kitName} from "../data/gearart.js";
 import {gentle, leaveOut, WHOCUT} from "./conditions.js";
 import {focusParts, partLabel, works} from "../data/parts.js";
@@ -127,7 +127,7 @@ function checkPlansAll(){
   if(known&&(p.health||[]).indexOf("surgery")>=0&&p.surgAt&&(Date.parse(today())-Date.parse(p.surgAt))/864e5>=84)
     out.push({id:"ask-surgery",area:usesTrain()?"train":"food",sev:2,title:t("Has your surgeon cleared you to train?"),
       why:t("It is about three months since your operation. If they said yes, take it off your health answers and your plan grows again. If you have not asked yet, ask first."),
-      fix:{label:t("Update my answer"),act:"step",step:"health"},sig:[p.surgAt]});
+      fix:{label:t("Update my answer"),act:"step",step:"health"},sig:[p.surgAt,Math.floor((Date.parse(today())-Date.parse(p.surgAt))/2419200000)]});
 
   /* ---- the targets against the goal ---- */
   if(known&&cur){
@@ -159,7 +159,7 @@ function checkPlansAll(){
         fix:{label:fill(t("Use {s} g"),{s:sug.p}),act:"protein"},sig:[g.p,sug.p]});}
 
   /* ---- the road to the goal weight (engine/forecast.js, 3.81) ---- */
-  var fr=known&&cur&&num(p.goalW)?forecast():null;
+  var fr=known&&cur&&num(p.goalW)&&!noScale(p)?forecast():null;
   if(fr&&fr.kind==="reached"&&aboutWeight()&&Math.abs(cur-td)>=150)
     out.push({id:"goal-reached",area:"food",sev:2,up:cur>td,title:fill(t("You reached {w}"),{w:fmtW(num(p.goalW))}),
       why:t("Your weight's trend is there. Eating at maintenance holds it; the training that built it keeps it. Set a new goal weight any time."),
