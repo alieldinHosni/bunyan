@@ -1,3 +1,7 @@
+# BUNYAN 5.22 — 14 more exercises — 29 December 2026
+
+With their photos (#1083 to #1096): Pallof Hold, Torso Rotation Machine, Bear Crawl, Crab Walk, Squat Thrust, Step Jack, March in Place, Seated March, Shadow Boxing, Dumbbell Snatch, Man Maker, Devil's Press, Wall Ball and Tandem Stance. In the library, a swap or a search, by their other names too; the plans people are given do not change. Thread the Needle and Hip Switch 90/90 wait for new photos (owner: "more human movement", and not a posed look).
+
 # BUNYAN 5.21 — an exercise is found however it is typed — 29 December 2026
 
 Owner: "sometimes I search and I don't find the exercise, because the name is different … make the search engine smarter, see how whatever famous search engine operates and replicate that".
