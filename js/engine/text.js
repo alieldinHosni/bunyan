@@ -127,4 +127,14 @@ function fuzzyRank(q,list,namesOf,limit){
   return out.slice(0,limit||5);
 }
 
-export {editDist, fold, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch, tokens};
+/* Written by ear: the consonants alone ("mulukhia", "molokheyya"). */
+function ear(w){return w.replace(/[23]/g,"").replace(/7|kh|gh/g,"h").replace(/5/g,"h").replace(/ph/g,"f").replace(/[sc]h/g,"x").replace(/[cq]/g,"k").replace(/z/g,"s").replace(/p/g,"b").replace(/^[aeiou]+/,"a").replace(/(?!^)[aeiouyw]+/g,"").replace(/(.)\1+/g,"$1");}
+/* Edits between two words, two letters swapped counting as one; more than max is max+1. */
+function edits(a,b,max){
+  var n=a.length,m=b.length;if(Math.abs(n-m)>max)return max+1;
+  var p2=[],p=[],q,i,j;for(j=0;j<=m;j++)p[j]=j;
+  for(i=1;i<=n;i++){q=[i];var low=i;for(j=1;j<=m;j++){var c=a[i-1]===b[j-1]?0:1;q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])q[j]=Math.min(q[j],p2[j-2]+1);if(q[j]<low)low=q[j];}
+    if(low>max)return max+1;p2=p;p=q;}
+  return p[m];}
+
+export {ear, editDist, edits, fold, fuzzTol, fuzzyRank, matchScore, norm, tokenMatch, tokens};

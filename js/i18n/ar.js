@@ -3856,6 +3856,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "Medium Grip": "قبضة متوسطة",
 "Weigh in on {d} or later and your trend shows.": "سجّل وزنك يوم {d} أو بعده ليظهر اتجاه وزنك.",
 "Whole meal": "الوجبة كاملة", "Eaten so far": "أكلت حتى الآن",
+"Results":"النتائج","Closest matches":"أقرب النتائج","{n} in the whole library":"{n} في المكتبة كلها","Show them":"اعرضها","Also: {n}":"يُعرف أيضًا بـ {n}","Needs gear you don't have":"يحتاج أدوات ليست عندك",
 "Kidney disease": "مرض في الكلى",
 "Protein is kept low for your kidneys. If your doctor or dietitian gave you a number, use theirs.": "البروتين منخفض مراعاةً لكليتيك. إن أعطاك طبيبك أو أخصائي التغذية رقمًا، فالتزم به.",
 "Hard to start with: your plan has an easier one": "صعب كبداية: في خطتك تمرين أسهل منه",

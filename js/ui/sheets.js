@@ -21,7 +21,7 @@ import {movementLabel} from "../data/movement.js";
 import {exName, outdoorName, planName} from "../i18n/exnames.js";
 import {dayMeals, mealName} from "../engine/meals.js";
 import {weightTrend} from "./views/home.js";
-import {dayCover, exHay, programOptions, scheduleEditor} from "./views/train.js";
+import {dayCover, exHay, exMine, foundLine, programOptions, scheduleEditor} from "./views/train.js";
 import {dayPicsOf} from "../data/gearart.js";
 import {planOn} from "../engine/dayplan.js";
 import {dayOptions, muscleStatus} from "../engine/recovery.js";
@@ -32,8 +32,7 @@ import {stageFor, zonesFor} from "../engine/zones.js";
 import {ACT_GROUPS, actIcon, actInfo, actRate, actsIn, INTENSITY, intensityOf, isActivity, outdoorOf} from "../data/activities.js";
 import {barKg, bwShare, incrementFor, bestE1RM, eatenToday, lastWeight, macroKcal, prevPerf, prFor, sessionVolume, targetKcal, tdee, volume} from "../engine/formulas.js";
 import {sumNutrition, foodName} from "../engine/nutrition.js";
-import {fuzzyRank} from "../engine/text.js";
-import {found, nameFit} from "../engine/exmatch.js";
+import {findEx} from "./exfind.js";
 import {actSheet, groupLabel, groupRun, ivText, mmss, notesSheet, platePlan, rowsFor, sessionClock, setSheet, canBusy} from "./views/session.js";
 import {listOn} from "./worklist.js";
 import {ensureSessionIds, sessionById, dayOf, dayRec, S, split} from "../state.js";
@@ -335,23 +334,15 @@ function vSheet(){
     /* Token matching, not substring: names carry qualifiers, so "incline bench" has
        to find "Barbell Incline Bench Press - Medium Grip" whichever order the words
        are typed in. Same matcher the food search uses. */
-    var list=LIB.filter(function(l){
+    var R=q.trim()?findEx(V.exq,{mine:exMine(),hay:exHay}):null,lack=[];
+    var list=(R?R.list:LIB).filter(function(l){
       /* The exercise being replaced is not one of its own alternatives. It ranked
          near the top of its own list, because it scores full marks against itself. */
       if(V.sd&&(V.sd.replace||V.sd.swaplive)&&l[0]===target)return false;
       if(V.exm!=="All"&&l[1]!==V.exm)return false;
       if(V.exe&&V.exe!=="All"&&l[2]!==V.exe)return false;
-      if(q&&!found(q,exHay(l)))return false;
-      if(!V.showAll&&!pickable(l[0]))return false;
+      if(!V.showAll&&!pickable(l[0])){if(R)lack.push(l);return false;}
       return true;});
-    /* Zero hits only, exactly as in the food search: a near miss is offered under
-       "Did you mean…", never chosen for you. */
-    var guess=[];
-    if(q&&!list.length){
-      var pool=LIB.filter(function(l){return V.showAll||pickable(l[0]);});
-      guess=fuzzyRank(q,pool,function(l){return [l[0]];},6)
-        .map(function(r){return r.item;});
-    }
     /* Replacing: what trains the same thing comes first — the same movement pattern
        (js/data/movement.js) on the same main muscle — and is set apart above the rest.
        It follows the filters like everything else, so "Dumbbell" with no dumbbell bench
@@ -359,7 +350,7 @@ function vSheet(){
        loaded another way ranks first: other equipment, then the steadier machines and
        cables. */
     var LIMS=limitsOf(S.profile),same=[],tmv=target?movementOfEx(target):"",pain=!!(V.sd&&V.sd.pain);
-    if(target){
+    if(target&&!R){
       var tmus=muscleOf(target),te=(exRec(target)||{}).e;
       list.sort(function(a,b){
         function sc(l){var s2=0;
@@ -371,14 +362,13 @@ function vSheet(){
       if(swapping0&&tmv&&!V.exq)same=list.filter(function(l){return l[1]===tmus&&movementOfEx(l[0])===tmv&&!avoids(l[0],LIMS);}).slice(0,8);}
     /* Into a workout: the favourites, what was done before, the program's own, then the
        lifts the built-in programs use, as the library orders them (not from "3/4 Sit-Up"). */
+    else if(R){}
     else if(V.sd&&V.sd.addlive){var fam=familiar(),did={},inP={},pr=split();
       (S.sessions||[]).slice(0,60).forEach(function(x){(x.entries||[]).forEach(function(e){if((e.sets||[]).length)did[e.name]=1;});});
       (pr&&pr.days||[]).forEach(function(d){d.ex.forEach(function(e){inP[e.name]=1;});});
       var rk=function(n){return (isFav(n)?8:0)+(did[n]?4:0)+(inP[n]?3:0)+(fam[n]?2:0);};
       list.sort(function(a,b){return rk(b[0])-rk(a[0]);});}
     else list.sort(function(a,b){return (isFav(b[0])?1:0)-(isFav(a[0])?1:0);});
-    /* Asked for by name, the name comes first, as on the library page. */
-    if(q){var fit={};list.forEach(function(l){fit[l[0]]=nameFit(q,l[0],exName(l[0]));});list.sort(function(a,b){return fit[b[0]]-fit[a[0]];});}
     /* What the plan keeps away from comes last in what is offered, never hidden (3.88). */
     if(!q&&LIMS.length)list=list.filter(function(l){return !avoids(l[0],LIMS);}).concat(list.filter(function(l){return avoids(l[0],LIMS);}));
     if(same.length)list=list.filter(function(l){return same.indexOf(l)<0;});
@@ -414,14 +404,14 @@ function vSheet(){
     function whyNot(n){for(var i=0;i<LIMS.length;i++)if(avoids(n,[LIMS[i]]))return LIMS[i];return "";}
     function exRow(l,k){
       var meta=[exVariant(l[0])?esc(t(exVariant(l[0]))):"",
-                V.exm==="All"?tm(l[1]):"",
+                foundLine(R,l[0],V.exm==="All"?tm(l[1]):""),
                 t(l[2]),t(difficultyOf(l[0]))].filter(Boolean).join(" \u00b7 ");
       /* What the person's limits or a health condition rule out is still there, marked, and
          asks before it goes in (handlers/train.js pickex). */
       var no=avoids(l[0],LIMS),tk=!!picks&&picks.indexOf(l[0])>=0;
       if(picks&&inW[l[0]])meta=t("In this workout")+" \u00b7 "+meta;
       if(cards)return '<div class="excard pkcard'+(tk?' on':'')+(no?' pkwarn':'')+'" data-k="'+k+':'+esc(l[0])+'"><button class="excard-m" data-pickex="'+esc(l[0])+'" aria-pressed="'+tk+'">'
-       +'<span class="excard-p">'+thumb(l[0],150)+'</span><span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+(inW[l[0]]?esc(t("In this workout")):tm(l[1]))+'</span>'
+       +'<span class="excard-p">'+thumb(l[0],150)+'</span><span class="excard-n">'+esc(exName(l[0]))+'</span><span class="excard-s">'+(inW[l[0]]?esc(t("In this workout")):foundLine(R,l[0],tm(l[1])))+'</span>'
        +(no?'<span class="pk-no">'+esc(t(NOT[whyNot(l[0])]||"Loads an area you're working around"))+'</span>':'')
        +'<span class="pkc-t" aria-hidden="true">'+(tk?glyph("check"):'')+'</span></button>'
        +'<button class="pkinfo" data-pkinfo="'+esc(l[0])+'" aria-label="'+esc(t("About {ex}").replace("{ex}",exName(l[0])))+'">'+glyph("info")+'</button></div>';
@@ -434,7 +424,7 @@ function vSheet(){
           :'<span class="pkadd" aria-hidden="true">'+(tk?glyph("check"):'+')+'</span>')+'</button>'
        +'<button class="pkinfo" data-pkinfo="'+esc(l[0])+'" aria-label="'+esc(t("About {ex}").replace("{ex}",exName(l[0])))+'">'+glyph("info")+'</button></div>';}
     b+='<div class="srch-body"><p class="srch-n srch-hide">'
-     +(target?t("Best alternatives first.")+' ':'')
+     +(target&&!R?t("Best alternatives first.")+' ':R&&R.near?t("Closest matches")+'. ':'')
      +(list.length+same.length)+' '+t("shown")+(S.gear&&S.gear.length&&!V.showAll?', '+t("matched to your equipment"):'')+'.</p>';
     if(same.length){
       b+='<div class="overline pksame-h">'+esc(t(pain?"The same movement, loaded another way":"Trains the same thing"))
@@ -446,12 +436,12 @@ function vSheet(){
       b+='<div class="'+(cards?'exgrid':'card tdays')+'">';
       list.forEach(function(l){b+=exRow(l,"ex");});
       b+='</div>';}
-    if(!list.length&&!same.length&&guess.length){
-      b+='<div class="overline" style="margin-top:var(--s2)">'+t("Did you mean")+'\u2026</div><div class="'+(cards?'exgrid':'card tdays')+'">';
-      guess.forEach(function(l){b+=exRow(l,"gs");});
-      b+='</div>';
-    }
-    if(!list.length&&!same.length&&!guess.length)b+=empty("search",
+    /* Found, but not with the gear they have: said so, and there (5.21; it looked as if it did not exist). */
+    if(lack.length){
+      b+='<div class="overline pksame-h">'+esc(t("Needs gear you don't have"))+'</div><div class="'+(cards?'exgrid':'card tdays')+'">';
+      lack.slice(0,12).forEach(function(l){b+=exRow(l,"lk");});
+      b+='</div>';}
+    if(!list.length&&!same.length&&!lack.length)b+=empty("search",
       V.exq?t("Nothing matches")+" \u201c"+esc(V.exq)+"\u201d":t("Nothing matches those filters"),
       S.gear&&S.gear.length&&!V.showAll
         ?t("You may have filtered it out with your equipment, or it may not be in the library.")

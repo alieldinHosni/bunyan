@@ -30,6 +30,7 @@ import {backArrow} from "../nav.js";
 import {importName} from "../../engine/meals.js";
 import {ceilingFor, recoverOf, statusOf} from "../../coach/landmarks.js";
 import * as KB from "../../engine/kb.js";
+import {findEx} from "../exfind.js";
 import {alsoKnown, alsoNames, exAlias, EXDB, exThumb, LIB, muscleOf, thumb} from "../../data/exercises.js";
 import {cardioOn, kindsOf, kitFrom} from "../../data/gearart.js";
 import {kitPicker} from "../exfilters.js";
@@ -184,12 +185,15 @@ function liftFind(qs){
   var ws=qn.replace(/-/g," ").split(" ").filter(Boolean),tight=function(v){return v.replace(/[-\s]+/g,"");},qt=tight(qn).replace(/s$/,"");
   return NLK.l.filter(function(x){return (qt.length>3&&tight(x.k).indexOf(qt)>=0)||ws.every(function(w){return x.k.indexOf(w)>=0||(w.length>3&&/s$/.test(w)&&x.k.indexOf(w.slice(0,-1))>=0);});})
     .sort(function(x,y){return (x.k.indexOf(qn)===0?0:1)-(y.k.indexOf(qn)===0?0:1)||x.n.length-y.n.length||(x.n<y.n?-1:1);}).map(function(x){return x.n;});}
+/* The same, and by its other names or with a letter wrong when that finds none (js/engine/exsearch.js). */
+function liftsBy(q){var f=liftFind(q);return f.length||!lqNorm(q)||!EXDB?f:findEx(q,{}).list.map(function(l){return l[0];}).filter(function(n){return !isActivity(n);});}
 function liftHits(a){
-  var f=liftFind(a.nq),no=a.nolift||[];
+  var f=liftsBy(a.nq),no=a.nolift||[];
   if(!lqNorm(a.nq))return "";
   if(!f.length)return '<p class="aslk-none">'+esc(t("No exercise by that name here."))+'</p>';
   var all=f.every(function(n){return no.indexOf(n)>=0;});
-  return (f.length>1&&f.length<=NL_ALL?'<button class="btn g sm asnl-all" data-asnlall="1" aria-pressed="'+all+'"><span>'+esc(t(all?"Put all {n} back":"Leave out all {n}")).replace("{n}",'<bdi class="num">'+f.length+'</bdi>')+'</span></button>':'')
+  /* All at once only for what has the word in its name, never for a guess. */
+  return (f.length>1&&f.length<=NL_ALL&&liftFind(a.nq).length?'<button class="btn g sm asnl-all" data-asnlall="1" aria-pressed="'+all+'"><span>'+esc(t(all?"Put all {n} back":"Leave out all {n}")).replace("{n}",'<bdi class="num">'+f.length+'</bdi>')+'</span></button>':'')
    +'<div class="aslist">'+f.slice(0,NL_MAX).map(function(n){var on=no.indexOf(n)>=0;
       return '<button class="asrow aslk-r'+(on?' on':'')+'" data-asm="nolift|'+esc(n)+'" aria-pressed="'+on+'">'+thumb(n)
        +'<span>'+esc(exName(n))+'<small>'+esc(tm(muscleOf(n)).trim())+'</small></span><i class="asrow-k" aria-hidden="true"></i></button>';}).join("")+'</div>'

@@ -19,6 +19,7 @@ var ACTS=[
   ["Swimming","Cardio",7,1,"swim","السباحة"],
   ["Hiking","Cardio",6,1,"hike","هايكنج"],
   ["Cycling","Cardio",7.5,1,"bike","ركوب الدراجة"],
+  ["Air Bike","Cardio",8,0,"bike","إير بايك"],
   ["HIIT","Classes",8,0,"pulse","هيت (HIIT)"],
   ["Spinning Class","Classes",8.5,0,"bike","سبينينج"],
   ["CrossFit","Classes",8,0,"pulse","كروس فت"],
@@ -48,7 +49,7 @@ var ACTS=[
 /* Library exercises that are really cardio: logged the same way, and filed under
    Cardio instead of Quads. [MET, has distance] */
 var LIB_ACTS={
-  "Air Bike":[8,0,"إير بايك"],"Bicycling":[7.5,1,"دراجة"],"Bicycling, Stationary":[7,0,"دراجة ثابتة"],
+  "Bicycling":[7.5,1,"دراجة"],"Bicycling, Stationary":[7,0,"دراجة ثابتة"],
   "Elliptical Trainer":[5,0,"جهاز الإليبتيكال"],"Jogging, Treadmill":[7,1,"هرولة على المشاية"],
   "Recumbent Bike":[5.5,0,"دراجة بمسند ظهر"],"Rope Jumping":[11,0,"نط الحبل"],"Rowing, Stationary":[7,1,"جهاز التجديف"],
   "Running, Treadmill":[9.8,1,"جري على المشاية"],"Skating":[7,0,"التزلج على العجلات"],"Stairmaster":[9,0,"جهاز الدرج"],

@@ -336,6 +336,8 @@ function register(){
   key("exrole",function(D){V.exrole=D.exrole;render();topOfResults();return;});
   key("exretry",function(){var state=S;loadExDB(function(){if(S===state&&exerciseLibraryReady()){applyExReconcile();fixLogsNow(true);}render();});return;});
   key("clearexfilters",function(){V.exrole="primary";V.exkind="All";V.exm="All";V.exe="All";V.exd=null;V.exw="all";V.exq="";V.exeOpen=false;render();topOfResults();return;});
+  /* What was typed, in the whole library. */
+  key("exall",function(){V.exrole="primary";V.exkind="All";V.exm="All";V.exe="All";V.exd=null;V.exw="all";V.exeOpen=false;render();topOfResults();return;});
   key("exw",function(D){V.exw=D.exw;render();topOfResults();return;});
   key("exm",function(D){V.exm=D.exm;if(!V.sheet&&V.exm==="All")V.exrole="primary";render();topOfResults();return;});
   key("exe",function(D){V.exe=D.exe;V.exeOpen=false;render();topOfResults();return;});
