@@ -99,7 +99,7 @@ function fly(r,l){
 var SEEN={};
 function plateLive(app,moved,still,countTo){
   var r=app.querySelector(".fs-home,.fs-meal[data-day]"),p=r&&r.querySelector(".dp-p");if(!p)return;
-  var now={d:r.getAttribute("data-day"),pick:p.classList.contains("pick"),a:{},n:{},t:{},f:(p.getAttribute("data-ate")||"").split("|").filter(Boolean)},was=SEEN[r.getAttribute("data-day")],els={};
+  var now={d:r.getAttribute("data-day"),word:((p.querySelector(".fs-left small")||{}).textContent)||"",a:{},n:{},t:{},f:(p.getAttribute("data-ate")||"").split("|").filter(Boolean)},was=SEEN[r.getAttribute("data-day")],els={};
   r.querySelectorAll(".dp-e,.fmt-a").forEach(function(x){var k=x.getAttribute("data-k");els[k]=x;now.a[k]=x.getAttribute("stroke-dasharray");});
   r.querySelectorAll("[data-count-to]").forEach(function(x){var k="mid";els["n"+k]=x;now.n[k]=+x.getAttribute("data-count-to");now.t[k]=x.getAttribute("data-now")||x.textContent;});
   SEEN[now.d]=now;
@@ -112,8 +112,8 @@ function plateLive(app,moved,still,countTo){
     var none=parseFloat(w)<.5?0:1;els[k].animate([{strokeDasharray:w,opacity:none},{strokeDasharray:now.a[k],opacity:1}],o).id="live";});
   Object.keys(now.n).forEach(function(k){var w=was.n[k],x=els["n"+k];if(w==null)return;
     if(x._countRaf){cancelAnimationFrame(x._countRaf);x._countRaf=0;}
-    /* The same as it was: there, not counted up again from nothing. */
-    if(w===now.n[k]&&was.pick===now.pick){x.textContent=now.t[k];return;}
+    /* The same as it was, or another thing than it was (protein, not calories; eaten, not left): there, not counted. */
+    if(w===now.n[k]||was.word!==now.word){x.textContent=now.t[k];return;}
     x.setAttribute("data-count",w);x.textContent=was.t[k];
     setTimeout(function(){if(x.isConnected&&+x.getAttribute("data-count-to")===now.n[k])countTo(x,now.n[k],{ms:760});},120+wait);});}
 /* The next number comes in from the side it was asked from, in place of counting from one thing to another. */

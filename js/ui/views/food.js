@@ -101,24 +101,26 @@ function mealPics(pl){
 function ring(m,o){
   var pk=o.pick;
   return '<div class="dp-p'+(pk?' pick':'')+'" data-k="dayplate" data-swipe="plate" data-ate="'+esc((o.ate||[]).join("|"))+'"><div class="fs-plate" data-k="plate">'+arcPlate(o.a,o)+'</div>'
-   +["p","c","f"].map(function(k){return '<button class="dp-h '+k+'" data-mpick="'+k+'" aria-pressed="'+(pk===k)+'" aria-label="'+esc(o.says(k)+". "+t("Show it on the plate"))+'"></button>';}).join("")
+   +["p","c","f"].filter(function(k){return !o.has||o.has[k]>0;}).map(function(k){return '<button class="dp-h '+k+'" data-mpick="'+k+'" aria-pressed="'+(pk===k)+'" aria-label="'+esc(o.says(k)+". "+t("Show it on the plate"))+'"></button>';}).join("")
    +'<button class="dp-m" data-mpick="next" aria-label="'+esc((pk?o.says(pk):o.all)+". "+t("Tap for the next number"))+'"><span class="fs-left'+(m.red?' over':'')+'"><b class="num" data-k="kcal" data-count-to="'+m.n+'" data-now="'+m.s+'">'+m.s+'</b><small>'+m.w+'</small>'
    +(m.x?'<em'+(m.xred?' class="past"':'')+'>'+m.x+'</em>':'')
    +'<i class="dp-d" aria-hidden="true">'+["",'p','c','f'].map(function(k){return '<u'+(k===(pk||"")?' class="on"':'')+'></u>';}).join("")+'</i></span></button></div>';}
 function photosOf(l){return l.map(function(it){return foodPhoto(foodOfItem(it));}).filter(Boolean);}
-/* A meal's (owner, 29 Dec: "it glitches when I see the planned but not eating it and add another food": the card there
-   changed what it counted). What is still to eat, said as the day's is; under it what has been eaten, or, past the plan,
-   how far. A food added beside the plan leaves the big number as it was. All eaten, or no plan: what was eaten.
-   v: eaten; rest: still to eat; pt: the plan, or null; plan: the plan's own page, where nothing is eaten. */
+/* One rule for every circle (owner, 29 Dec: "easy to understand … have a clear rule"): the big number is what is left,
+   and goes down when something is eaten; the small line is what has been eaten; red is for what was really eaten
+   past the plan, never for food not eaten yet. So a food added beside the plan ("it glitches when I see the planned but
+   not eating it and add another food") leaves the big number alone and is counted under it. All of a meal eaten, or
+   no plan: what was eaten. v: eaten; rest: still to eat; pt: the plan, or null; plan: the plan's own page; gone: a
+   day gone by, when nothing is left to eat any more. */
 var MACW={p:["g protein left","g protein eaten","g protein"],c:["g carbs left","g carbs eaten","g carbs"],f:["g fat left","g fat eaten","g fat"]};
-function mealRing(v,rest,pt,items,plan){
-  var pk=V.fpick||null,key=pk||"kcal",some=rest.kcal>0,i=plan?2:some?0:1,num1=Math.round((plan?v:some?rest:v)[key]||0),ate=Math.round(v[key]||0),
-    over=pt&&pt.kcal&&!plan?Math.round(v.kcal+rest.kcal-pt.kcal):0,past=over>0&&pastOf((v.kcal+rest.kcal)/pt.kcal)>0,
+function mealRing(v,rest,pt,items,plan,gone){
+  var pk=V.fpick||null,key=pk||"kcal",some=rest.kcal>0,i=plan||some&&gone?2:some?0:1,num1=Math.round((plan?v:some?rest:v)[key]||0),ate=Math.round(v[key]||0),
+    over=pt&&pt.kcal&&!plan?Math.round(v.kcal-pt.kcal):0,past=over>0&&pastOf(v.kcal/pt.kcal)>0,
     say=function(k,j){return t(k?MACW[k][j]:["kcal left","kcal eaten","kcal"][j]);},all={p:v.p+rest.p,c:v.c+rest.c,f:v.f+rest.f},
-    says=function(k){var q=plan?v:some?rest:v;return Math.round(q[k]||0)+" "+say(k,i);};
-  return '<div class="fs-mt">'+ring({n:num1,s:fmtN(num1),w:esc(say(pk,i)),x:plan?"":past&&!pk?nums(t("{n} over").replace("{n}",fmtN(over))):some&&ate>0?nums(t("{n} eaten").replace("{n}",fmtN(ate))):"",xred:past&&!pk},
-    {pick:pk,a:plan?{}:shares(v,all),red:past?redOf((v.kcal+rest.kcal)/pt.kcal):0,ate:plan?[]:photosOf(items),says:says,
-     all:fmtN(Math.round((plan||!some?v:rest).kcal))+" "+say(null,i)+(past?", "+t("{n} over").replace("{n}",fmtN(over)):"")+(some&&v.kcal>0?", "+t("{n} eaten").replace("{n}",fmtN(Math.round(v.kcal))):"")})+'</div>';}
+    says=function(k){var q=plan?v:some?rest:v;return Math.round(q[k]||0)+" "+say(k,i)+(some&&v[k]>=.5?", "+t("{n} eaten").replace("{n}",Math.round(v[k])):"");};
+  return '<div class="fs-mt">'+ring({n:num1,s:fmtN(num1),w:esc(say(pk,i)),x:plan?"":past&&!pk?nums(t("{n} over plan").replace("{n}",fmtN(over))):some&&ate>0?nums(t("{n} eaten").replace("{n}",fmtN(ate))):some&&gone?esc(t("Planned")):"",xred:past&&!pk},
+    {pick:pk,a:plan?{}:shares(v,all),red:past?redOf(v.kcal/pt.kcal):0,ate:plan?[]:photosOf(items),says:says,
+     all:fmtN(Math.round((plan||!some?v:rest).kcal))+" "+say(null,i)+(past?", "+t("{n} over plan").replace("{n}",fmtN(over)):"")+(some&&v.kcal>0?", "+t("{n} eaten").replace("{n}",fmtN(Math.round(v.kcal))):"")})+'</div>';}
 /* What a meal being built comes to: its calories, then its macros. */
 function sumHead(tot){return '<div class="fs-kcal"><b class="num">'+fmtN(tot.kcal)+'</b><small>'+esc(t("kcal"))+'</small></div>'+macros({p:r1(tot.p),c:r1(tot.c),f:r1(tot.f)},null,mw());}
 /* A plan's day in numbers (4.87, owner, of "1,986/1,970 kcal" over "139/140 g": "too much font and words in a very
@@ -209,7 +211,7 @@ function numsIn(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){re
    opens the day's details, the page at the top right the meal plan. */
 function vFoodToday(dsel){
   var g=S.goals,e=eatenToday(dsel),r=dayRec(dsel),plain=simple(),now=dsel===today();
-  var over=e.kcal>g.kcal,left=fmtN(Math.abs(Math.round(g.kcal-e.kcal))),word=t(over?"kcal over":"kcal left");
+  var lk=Math.round(num(g.kcal))-Math.round(num(e.kcal)),over=lk<0,left=fmtN(Math.abs(lk)),word=t(over?"kcal over":"kcal left");
   /* One of the macros, tapped: the plate and the meals show it until it is tapped again. */
   var pk=V.fpick&&num(g[V.fpick])>0?V.fpick:null,x=pk&&macroLeft(pk,e,g),ids=dayMeals(dsel),lf={};
   ids.forEach(function(id){lf[id]=dsel<today()?[]:leftFor(id,dsel);});
@@ -221,10 +223,11 @@ function vFoodToday(dsel){
   /* The photographs of what was eaten today: a new one is seen going onto the plate (plate.js fly). */
   var ate=[];ids.forEach(function(id){ate=ate.concat(photosOf(((r.meals[id]||{}).items)||[]));});
   /* A macro reached has nothing left to say: what was eaten, of how much. */
-  var mid=pk?{n:x.done?x.a:x.n,s:String(x.done?x.a:x.n),w:x.done?nums(t("of {n} g").replace("{n}",x.of)):w.g+' '+w.t(x.w).toLowerCase()}:{n:Math.abs(Math.round(g.kcal-e.kcal)),s:left,w:esc(word)};
+  var mid=pk?{n:x.done?x.a:x.n,s:String(x.done?x.a:x.n),w:x.done?nums(t("of {n} g").replace("{n}",x.of)):w.g+' '+w.t(x.w).toLowerCase()}:{n:Math.abs(lk),s:left,w:esc(word)};
+  var had=Math.round(num(e[pk||"kcal"]));if(had>0&&!(x&&x.done))mid.x=nums(t("{n} eaten").replace("{n}",fmtN(had)));
   /* The middle goes on to the next with each tap, calories, protein, carbs, fat; a tap on an arc is that one. */
   var says=function(k){var y=macroLeft(k,e,g);return t(y.w)+": "+(y.of&&!y.done?y.n:y.a)+" "+tu("g");};
-  h+=ring(Object.assign(mid,{red:!pk&&g.kcal&&pastOf(e.kcal/g.kcal)>0}),{pick:pk,a:shares(e,g),soon:pk?(x.a+soon)/x.of*100:0,red:g.kcal?redOf(e.kcal/g.kcal):0,ate:ate,says:says,
+  h+=ring(Object.assign(mid,{red:!pk&&g.kcal&&pastOf(e.kcal/g.kcal)>0}),{pick:pk,a:shares(e,g),soon:pk?(x.a+soon)/x.of*100:0,red:g.kcal?redOf(e.kcal/g.kcal):0,ate:ate,says:says,has:{p:num(g.p),c:num(g.c),f:num(g.f)},
     all:left+" "+word+". "+fmtN(e.kcal)+" "+t("of")+" "+fmtN(g.kcal)+tu(" kcal")})+ringSig();
   /* A meal with food opens it, one with a plan too, so the plan is one tap away; an empty
      one adds to it. */
@@ -234,13 +237,13 @@ function vFoodToday(dsel){
     var items=((r.meals[id]||{}).items)||[],tot=sumNutrition(items),done=items.length>0,pl=planFor(id,dsel),plan=pl.length>0;
     /* Its rim fills as it is eaten; with some of it still to eat, how much. */
     var rest=done?Math.round(sumNutrition(lf[id]).kcal):0,full=done?tot.kcal/(tot.kcal+rest||1)*100:0,
-      own=pk&&(done||plan)?Math.round((done?tot[pk]:0)+(done||lf[id].length?sumNutrition(lf[id])[pk]:sumNutrition(pl)[pk])):null;
+      own=pk&&(done||plan)?Math.round((rest?sumNutrition(lf[id]):done?tot:sumNutrition(pl))[pk]):null;
     h+='<button class="fmt-c'+(done?' done':plan?' planned':'')+'" data-k="m:'+esc(id)+'" '
      +(done||plan?'data-meal="'+esc(id)+'"':'data-addfood="'+esc(id)+'"')
      +' aria-label="'+esc(mealName(id)+", "+fmtN(tot.kcal)+tu(" kcal")+(done?"":plan?", "+t("planned"):", "+t("Add"))+(rest?", "+t("{n} left").replace("{n}",fmtN(rest)):"")+(own!=null?", "+own+" "+tu("g")+" "+t({p:"Protein",c:"Carbs",f:"Fat"}[pk]):""))+'">'
      +'<span class="fs-mp" aria-hidden="true">'+(done||plan?mealPic(done?items:pl)+'<svg class="fmt-r" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30.6"/><circle class="fmt-a" data-k="rim:'+esc(id)+'" cx="32" cy="32" r="30.6" pathLength="100" stroke-dasharray="'+full.toFixed(1)+' 200" transform="rotate(-90 32 32)"/></svg>':'<i>'+fi("plus")+'</i>')+'</span>'
      +'<span class="fmt-n">'+esc(mealName(id))+'</span>'
-     +'<span class="fmt-k">'+(own!=null?(done&&!rest?'<span class="fmt-ok">'+fi("check")+'</span>':'')+'<span class="num">'+own+'</span> '+w.g:rest?nums(t("{n} left").replace("{n}",fmtN(rest))):done?'<span class="fmt-ok">'+fi("check")+'</span><span class="num">'+fmtN(tot.kcal)+'</span>':plan?esc(t("Planned")):'&nbsp;')+'</span></button>';});
+     +'<span class="fmt-k">'+(own!=null?(done&&!rest?'<span class="fmt-ok">'+fi("check")+'</span>':'')+(rest?nums(t("{n} left").replace("{n}",own+" "+tu("g"))):'<span class="num">'+own+'</span> '+w.g):rest?nums(t("{n} left").replace("{n}",fmtN(rest))):done?'<span class="fmt-ok">'+fi("check")+'</span><span class="num">'+fmtN(tot.kcal)+'</span>':plan?esc(t("Planned")):'&nbsp;')+'</span></button>';});
   h+='</div>';
   var unit=glassUnit(g.water);
   h+='<div class="fwater fs-water"><button class="fs-wb" data-sheet="fwater" aria-label="'+esc(t("Water")+" "+r1(num(r.water)/1000)+" "+ofL(g.water))+'">'
@@ -273,15 +276,18 @@ function vMeal(dsel,name){
   var h='<div class="fs fs-meal">'+fsTop(mealName(name),{menu:"fmealm",sub:dsel===today()?"":dfmt(new Date(dsel+"T00:00"),{weekday:"long",day:"numeric",month:"short"})});
   var at0=eatenAt(plan,items),took=at0.filter(function(j){return j>=0;}),left=leftFor(name,dsel),show=dsel===today()||!items.length||took.length>0,rows=plan.length+items.length-took.length;
   if(rows>4)h=h.replace("fs-meal","fs-meal fs-many");
-  h=h.replace('class="fs fs-meal','data-day="'+esc(CUR+" "+dsel+" "+name)+'" class="fs fs-meal')+mealRing(tot,sumNutrition(show?left:[]),pt,items);
+  h=h.replace('class="fs fs-meal','data-day="'+esc(CUR+" "+dsel+" "+name)+'" class="fs fs-meal')+mealRing(tot,sumNutrition(show?left:[]),pt,items,false,dsel<today());
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is
      eaten, a tap again if it was not. */
   var tick=function(it,k,on){return hb('<button class="fs-tick'+(on?' on':'')+'" data-eat="'+esc(name+"|"+k)+'" aria-pressed="'+on+'" aria-label="'+esc((on?t("Eaten. Tap to take it back"):t("Tap when eaten"))+": "+foodName(it))+'"><i>'+(on?fi("check"):'')+'</i></button>');};
   /* A food: its amount, changed or removed with a tap on it. An estimate says it is one. */
+  /* Something else was eaten in the plan's place (engine/meals.js leftFor): the plan's foods stay to be ticked, faint,
+     for they are not counted as still to eat. */
+  var aside=!left.length&&items.length>0;
   var row=function(it,at,i,k){
     var from=SRCW[it.src==="plan"?foodOfItem(it).src:it.src],s=(it.label?tl(it.label):"")+(from?(it.label?' · ':'')+t(from):'');
     var b=foodPic(foodOfItem(it))+'<span class="fs-rt"><b>'+esc(dishName(it))+'</b><small>'+nums(s)+(it.note?' · '+esc(it.note):'')+'</small></span><span class="fs-rk num">'+fmtN(it.kcal)+'</span>';
-    return '<div class="fs-rw" data-k="rw:'+k+'">'+(at?'<button class="fs-row" data-k="it:'+i+'" data-editfood="'+esc(at+i)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it)+", "+fmtN(it.kcal)+tu(" kcal"))+'">'+b+'</button>'
+    return '<div class="fs-rw'+(!at&&aside?' off':'')+'" data-k="rw:'+k+'">'+(at?'<button class="fs-row" data-k="it:'+i+'" data-editfood="'+esc(at+i)+'" aria-label="'+esc(t("Change the amount of")+" "+foodName(it)+", "+fmtN(it.kcal)+tu(" kcal"))+'">'+b+'</button>'
       :'<button class="fs-row plan" data-k="pl:'+i+'" data-pitem="'+esc(name+"|"+i)+'" aria-label="'+esc(foodName(it)+", "+fmtN(it.kcal)+tu(" kcal")+", "+t("Change or swap it"))+'">'+b+'</button>')+tick(it,k,!!at)+'</div>';};
   h+='<div class="fs-rows">'+(plan.map(function(it,i){return at0[i]>=0?row(items[at0[i]],"day|"+name+"|",at0[i],"p|"+i):show?row(it,"",i,"p|"+i):"";}).join("")+items.map(function(it,j){return took.indexOf(j)<0?row(it,"day|"+name+"|",j,"x|"+j):"";}).join(""))+'</div>';
   /* Not the plan's meal today: said, and how to keep it or go back. */
