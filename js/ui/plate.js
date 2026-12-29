@@ -44,8 +44,8 @@ function dish(tot,o){
   return '<svg class="fd" viewBox="0 0 348 216" aria-hidden="true">'+h
    +CUTLERY+'</svg>';}
 /* The fork and the knife (4.66): the shapes themselves, a tapering handle and rounded ends. */
-var FORK='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.600l.6-23.500a2.2 2.2 0 0 1 4.4 0L24.8 74h4.400l.6-23.500a2.2 2.2 0 0 1 4.4 0L34.8 74h3.600l.8-23.500a2.2 2.2 0 0 1 4.4 0L44.6 78c.4 10-4.6 15.6-11.8 18.4-1.6.6-2.2 1.6-2.1 3.200l2 62.900a5.7 5.7 0 0 1-11.4 0l2-62.900c.1-1.6-.5-2.6-2.1-3.200C14 93.6 9 88 9.4 78z"/>',
- KNIFE='<path class="fd-cut" d="M331.4 48.900c1.8-1.3 3.6-.4 3.6 1.900v110.800a5.7 5.7 0 0 1-11.4 0l1.1-41.100c.1-1.7-.7-2.5-2.4-2.500h-7.600c-2.2 0-3.3-1.1-3.3-3.3 0-27 5.2-53.6 20-65.800z"/>',CUTLERY=FORK+KNIFE;
+var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.600l.6-23.500a2.2 2.2 0 0 1 4.4 0L24.8 74h4.400l.6-23.500a2.2 2.2 0 0 1 4.4 0L34.8 74h3.600l.8-23.500a2.2 2.2 0 0 1 4.4 0L44.6 78c.4 10-4.6 15.6-11.8 18.4-1.6.6-2.2 1.6-2.1 3.200l2 62.900a5.7 5.7 0 0 1-11.4 0l2-62.900c.1-1.6-.5-2.6-2.1-3.200C14 93.6 9 88 9.4 78z"/>'
+ +'<path class="fd-cut" d="M331.4 48.900c1.8-1.3 3.6-.4 3.6 1.900v110.800a5.7 5.7 0 0 1-11.4 0l1.1-41.100c.1-1.7-.7-2.5-2.4-2.500h-7.600c-2.2 0-3.3-1.1-3.3-3.3 0-27 5.2-53.6 20-65.800z"/>';
 /* The three macros. goals: each against its target, with a bar; without, a short key. */
 /* k: the calories first, in the same row (the amount sheet: all that an amount comes to, together). */
 /* With goals.k (a meal): the four as one row, what the whole meal is, and under each how much of it is eaten. */
@@ -63,15 +63,15 @@ function macroLeft(k,e,g){
 /* The day's plate (5.23): the calories on it, and round it an arc for each macro, its number in the corner beside
    it, as in the mock-up he tried ("I liked the animation and the number in the design we cancelled"). Thick is
    eaten; on the one tapped, a thin line on to what is still planned. Past the calories, the plate's own rim is
-   red for what went over (4.96). soon: the grams still planned. */
+   red for what went over (4.96). No fork and knife here: with the numbers in the corners they crowd it (owner,
+   29 Dec, of a picture with them circled). soon: the grams still planned. */
 var ARC={p:[272,338],c:[22,88],f:[211,149]};
 function arcPath(k){
   var at=function(d){d=d*Math.PI/180;return (170+106*Math.sin(d)).toFixed(1)+" "+(112-106*Math.cos(d)).toFixed(1);},a=ARC[k];
   return "M"+at(a[0])+"A106 106 0 0 "+(a[1]>a[0]?1:0)+" "+at(a[1]);}
 function dayPlate(e,g,pick,soon){
   var ov=g.kcal?pastOf(e.kcal/g.kcal):0,red=ov?Math.max(4,ov/(1+ov)*100):0;
-  return '<svg class="fd dp" viewBox="0 0 340 226" aria-hidden="true"><g class="dp-c"><g transform="translate(4 25.6) scale(.8)">'+FORK+'</g><g transform="translate(50 25.6) scale(.8)">'+KNIFE+'</g></g>'
-   +'<circle class="dp-rim" cx="170" cy="112" r="93"/><circle class="fd-in" cx="170" cy="112" r="76"/>'
+  return '<svg class="fd dp" viewBox="0 0 340 226" aria-hidden="true"><circle class="dp-rim" cx="170" cy="112" r="93"/><circle class="fd-in" cx="170" cy="112" r="76"/>'
    +(red?'<circle class="fd-arc over" cx="170" cy="112" r="88" pathLength="100" stroke-dasharray="'+(red-1.6).toFixed(2)+' 200" stroke-dashoffset="'+(-(100-red)-.8).toFixed(2)+'" transform="rotate(-90 170 112)"/>':'')
    +["p","c","f"].map(function(k){var of=+g[k]||0,q=function(v){return of?Math.max(0,Math.min(100,v/of*100)):0;},a=q(+e[k]||0),d=arcPath(k),on=pick===k;
      return '<g class="dp-a '+k+(on?' on':'')+'"><path class="dp-t" d="'+d+'"/>'

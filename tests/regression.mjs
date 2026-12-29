@@ -9044,7 +9044,7 @@ await test("Food moves with what is eaten (5.23, owner 29 Dec: \"I still love th
       st.dayRec(U.today()).meals={Breakfast:{done:true,items:[Object.assign(it("greek_yogurt_2",100,20),{pl:1})]}};Object.assign(V,{tab:"food",meal:null,fplan:null,pitem:null});(await import("/js/ui/render.js")).render();},lang);await pause(page,1300);
     const see=()=>page.evaluate(()=>{const q=s=>[...document.querySelectorAll("#app .fs-home "+s)],dash=e=>Math.round(parseFloat(e.getAttribute("stroke-dasharray")));
       return {mid:q(".fs-left b")[0].textContent,mac:q("[data-mpick] b").map(e=>e.textContent),on:q("[data-mpick][aria-pressed=true]").length,meals:q(".fmt-k").map(e=>(e.textContent.match(/\d+/)||[""])[0]),rims:q(".fmt-a").map(dash),soon:q(".dp-a.on .dp-w").map(dash)[0]||0,
-        fit:q("[data-mpick]").every(e=>e.offsetHeight>=36&&e.scrollWidth<=e.clientWidth+1)&&(l=>l[0].right<=l[1].left&&l.every(b=>b.left>=0&&b.right<=innerWidth))(q("[data-mpick]").map(e=>e.getBoundingClientRect()))&&q(".dp-c path")[0].getBoundingClientRect().top>=q(".dp-l.p em")[0].getBoundingClientRect().bottom-1&&document.documentElement.scrollWidth<=innerWidth,slash:/\//.test(q(".dp-p")[0].textContent)};});
+        fit:q("[data-mpick]").every(e=>e.offsetHeight>=36&&e.scrollWidth<=e.clientWidth+1)&&(l=>l[0].right<=l[1].left&&l.every(b=>b.left>=0&&b.right<=innerWidth))(q("[data-mpick]").map(e=>e.getBoundingClientRect()))&&document.documentElement.scrollWidth<=innerWidth,slash:/\//.test(q(".dp-p")[0].textContent)};});
     /* Fat is a gram past four: a hair, so it is done, not over. */
     const day={mid:"1,900",mac:["130","190",""],on:0,meals:["300","",""],rims:[25,0,0],soon:0,fit:true,slash:false};
     eq(await see(),day,"the day, "+lang);

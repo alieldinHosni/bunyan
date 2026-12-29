@@ -7299,25 +7299,24 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-mac span:not(.num){font-size:calc(15px*var(--tx));line-height:calc(20px*var(--tx));font-weight:500;color:var(--sub)}
 .fs-mac i{display:block;width:min(84px,80%);height:4px;margin-top:var(--s2);border-radius:var(--rpill);background:var(--fs-line);overflow:hidden}
 /* The day's plate: an arc for each macro, its number in the corner beside it (5.23). */
-.dp-p{position:relative;flex:none;height:calc(var(--dp) + 26px);margin:var(--s2) calc(-1 * var(--s2)) 0;--dp:clamp(176px,calc(var(--scr) - env(safe-area-inset-top) - 558px),262px);--fs-p:var(--dp)}
+.dp-p{position:relative;flex:none;height:calc(var(--dp) + 26px);margin:var(--s2) calc(-1 * var(--s2)) 0;--dp:clamp(176px,calc(var(--scr) - env(safe-area-inset-top) - 558px),280px);--fs-p:var(--dp)}
+@media (max-width:350px){.dp-p{--dp:152px}.dp-l{--tx:1.04}}
 .dp-p .fs-plate{width:100%;height:var(--dp);margin:0}
 .dp-p .fs-left{inset:0;height:99%}
 .dp-p .fs-left b{font-size:calc(var(--dp) * .19)}.dp-p .fs-left.long b{font-size:calc(var(--dp) * .175)}
 .fd .dp-rim{fill:var(--fs-well)}
 .dp-a path{fill:none;stroke-linecap:round;stroke-width:8;transition:stroke-dasharray var(--m-data) var(--e-ios),opacity var(--m-comp) var(--e-standard)}
 .dp .dp-t{stroke:var(--fs-line)}.dp-a .dp-w{stroke-width:3}.dp-a .no{opacity:0}
-/* A small plate: the fork and the knife a little lower, clear of the words over them. */
-@media (max-height:740px),(max-width:350px){.dp-c{transform:translateY(20px)}}
 .dp-a{transition:opacity var(--m-comp) var(--e-standard)}
 .dp-a.p :is(.dp-e,.dp-w){stroke:var(--accent)}.dp-a.c :is(.dp-e,.dp-w){stroke:var(--fs-c)}.dp-a.f :is(.dp-e,.dp-w){stroke:var(--fs-f)}
 .dp-p.pick :is(.dp-a,.dp-l):not(.on){opacity:.3}
 .dp-l{position:absolute;display:flex;flex-direction:column;align-items:center;min-width:76px;min-height:var(--hit);padding:var(--s1);border:0;background:none;color:var(--text);font:inherit;text-align:center;transition:opacity var(--m-comp) var(--e-standard)}
 .dp-l.p{left:0;top:0}.dp-l.c{right:0;top:0}
 .dp-l.f{left:0;right:0;bottom:0;width:max-content;min-height:36px;margin:0 auto;flex-direction:row;align-items:baseline;justify-content:center;gap:var(--s1)}
-.dp-l b{font-family:var(--display);font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em}
+.dp-l b{font-family:var(--display);font-size:26px;line-height:30px;font-weight:700;letter-spacing:-.02em}
 .dp-l small{font-size:calc(14px*var(--tx));font-weight:600}
 .dp-l em{font-style:normal;font-size:calc(15px*var(--tx));line-height:calc(19px*var(--tx));font-weight:500;color:var(--sub);white-space:nowrap}
-.dp-l .ok .fs-ic{display:block;height:28px;stroke-width:3}
+.dp-l .ok .fs-ic{display:block;height:30px;stroke-width:3}
 .dp-fly{position:absolute;left:0;right:0;top:0;height:calc(var(--dp) * .991);display:block;pointer-events:none}
 .dp-fly img{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;width:calc(var(--dp) * .235);height:calc(var(--dp) * .235);border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--bg)}
 .fs-mac.key i{width:28px;background:var(--mc)}
