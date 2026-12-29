@@ -51,7 +51,7 @@ async function run(t){
   var tw=packUpdate(["train"],true);tw.since=back(20);var st=stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw))));t.eq([st.length,st[4].st,st[6].st!=="m",st[6].d],[7,"t",true,today()],"seven days, today last and never a missed day before it is over");
   tw.since=today();t.eq(stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw)))).some(function(x){return x.st==="m";}),false,"a program begun today has missed nothing");
   tw.since=back(20);tw.sess=[1,3,5].map(function(n){return {d:back(n),n:"A",m:40,e:[]};});t.eq(stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw)))).filter(function(x){return x.st==="m";}).length,0,"three of three done, on whichever days: none is said to be missed");
-  t.eq(cleanUpdate(Object.assign({},tw,{ans:{at:5,f:["kcal",{},"p"]}})).ans,{at:5,f:["kcal","p"]},"what was answered, read as text only");
+  t.eq(cleanUpdate(Object.assign({},tw,{ans:{at:5,f:["kcal",{},"p"]}})).ans,{at:[5],f:["kcal","p"]},"what was answered, read as text only");
   t.ok(flags({sess:ss([12]),food:fd(1800,40)}).join()==="gap,protein","no workout for twelve days, and little protein");
   t.eq(flags({sess:ss([1,3,5]),food:fd(1800,100,1)}),["nolog"],"one day of food is not a week");
   t.eq(flags({sess:ss([1,3,5]),food:fd(1800,100),body:[[back(35),80],[back(28),80],[back(3),75],[back(0),75]]}),["fast"],"weight going too fast");

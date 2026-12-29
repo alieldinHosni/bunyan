@@ -20,7 +20,7 @@ import {EXDB, LIB, addMine, exIdOf} from "../data/exercises.js";
 import {slotsOf, packPlan, planSummary} from "../engine/planshare.js";
 import {mealSlots} from "../engine/meals.js";
 import {rebase} from "../engine/drift.js";
-import {cleanChanges, cleanUpdate, daysApart, fixesOf, newPair, nowOf, packChanges, packUpdate, seal, stripOf, unseal, weekOf, weigh} from "../engine/team.js";
+import {cleanChanges, cleanUpdate, daysApart, fixesOf, mealSig, newPair, nowOf, packChanges, packUpdate, seal, stripOf, unseal, weekOf, weigh} from "../engine/team.js";
 import {whyNoCut} from "../data/goals.js";
 import {who} from "../engine/formulas.js";
 import {WHOCUT} from "../engine/conditions.js";
@@ -105,15 +105,20 @@ function vMine(){
 var NEVER="Never sent: photos, notes, your chat, health answers and measurements. Send it only to them: whoever has the message can read it.";
 
 /* ---- the people I help ---------------------------------------------------------------------- */
+/* While an answer is waited for, what was already seen when it was sent is not said again; anything new is, and so is
+   a serious one still there in an update that came after. */
 /* Waiting for their answer: sent, and their last update is older than it. */
 function awaits(x){return !!x.sent&&!answerOf(x);}
 /* What they said to the last thing sent: "yes", "part", "no", or "" while it is not known. A Bunyan that
    does not say so yet is read from the figures. */
 function answerOf(x){
   var s=x.sent,u=x.up;if(!s||!s.ch.length)return s?"yes":"";
-  if(u.ans&&Math.abs(u.ans.at-s.at)<2){var y=s.ch.filter(function(c){return u.ans.f.indexOf(c.f)>=0;}).length;return y===s.ch.length?"yes":y?"part":"no";}
+  if(u.ans&&u.ans.at.indexOf(s.at)>=0){var y=s.ch.filter(function(c){return u.ans.f.indexOf(c.f)>=0;}).length;return y===s.ch.length?"yes":y?"part":"no";}
   return tookAll(x)?"yes":"";}
-function needs(x){var w=weekOf(x.up);return w.old>7?{k:"old",sev:2,v:{n:w.old}}:awaits(x)?null:w.flags[0]||null;}
+function flagsOf(x){
+  var s=awaits(x)&&daysApart(dayOfAt(x.sent.at),today())<=7?x.sent:null,l=weekOf(x.up).flags;
+  return s?l.filter(function(f){return (s.fl||[]).indexOf(f.k)<0||f.sev>2&&x.up.at>s.at;}):l;}
+function needs(x){var w=weekOf(x.up);return w.old>7?{k:"old",sev:2,v:{n:w.old}}:flagsOf(x)[0]||null;}
 function lineOf(x){
   var w=weekOf(x.up),f=needs(x);
   if(f)return f.k==="old"?esc(fill(t("No update for {n} days"),{n:w.old})):flagSays(f,x,true);
@@ -184,11 +189,11 @@ function vPerson(){
     h+='<section class="tm-k" data-k="tmsent"><span class="tm-pill '+(a==="yes"?"ok":a==="no"?"bad":"")+'">'+esc(t(a==="yes"?"Accepted":a==="part"?"Accepted in part":a==="no"?"Not accepted":"Waiting for an answer"))+'</span><p class="tm-kt">'+x.sent.ch.map(sentSays).join("<br>")+'</p>'
      +'<p class="tm-n">'+esc(fill(t("You sent it {d}."),{d:ago(dayOfAt(x.sent.at))}))+(a?'':' '+esc(t("Their next update says whether they took it.")))+'</p></section>';}
   /* Sent already for it: what is worth a look waits for the answer with it. */
-  if(!hold&&w.old<=7)h+=w.flags.slice(0,3).map(function(f,i){return '<section class="tm-k" data-k="tf:'+f.k+'"><span class="tm-pill '+tone(f)+'">'+flagSays(f,x,true)+'</span><p class="tm-kt">'+flagSays(f,x)+'</p>'+mendBtn(x,f,!i)+'</section>';}).join("")
-    +(!w.flags.length&&w.sees?'<button class="btn g tm-b" data-tmfix="'+esc(x.id)+'|ok">'+esc(t("Say well done"))+'</button>':'');
+  if(w.old<=7)h+=flagsOf(x).slice(0,3).map(function(f,i){return '<section class="tm-k" data-k="tf:'+f.k+'"><span class="tm-pill '+tone(f)+'">'+flagSays(f,x,true)+'</span><p class="tm-kt">'+flagSays(f,x)+'</p>'+mendBtn(x,f,!i)+'</section>';}).join("")
+    +(!w.flags.length&&w.sees&&!hold?'<button class="btn g tm-b" data-tmfix="'+esc(x.id)+'|ok">'+esc(t("Say well done"))+'</button>':'');
   if(u.sess||u.food){var L=stripOf(u),i=dayAt(L);
     h+='<h2 class="fs-ih">'+esc(t("The last seven days"))+'</h2><section class="tm-k tm-wkc"><div class="tm-wk" role="group">'+L.map(function(d,k){
-      return '<button data-tmday="'+k+'" aria-pressed="'+(k===i)+'" class="'+d.st+(k===i?' on':'')+'" aria-label="'+esc(pretty(d.d)+", "+t(d.st==="t"?"trained":d.st==="m"?"Workout missed":"No workout"))+'"><span>'+esc(S.prefs.lang==="ar"?new Date(d.d+"T00:00:00").toLocaleDateString("ar-EG",{weekday:"narrow"}):wdName(isoWeekday(d.d)))+'</span><i aria-hidden="true">'+(d.st==="t"?fi("check"):d.st==="m"?fi("skip"):'')+'</i></button>';}).join("")+'</div><div class="tm-day" data-k="td:'+i+'">'+vDay(u,L[i])+'</div></section>';}
+      return '<button data-tmday="'+k+'" aria-pressed="'+(k===i)+'" class="'+d.st+(k===i?' on':'')+'" aria-label="'+esc(pretty(d.d)+", "+t(d.st==="t"?"Workout done":d.st==="m"?"Workout missed":"No workout"))+'"><span>'+esc(S.prefs.lang==="ar"?new Date(d.d+"T00:00:00").toLocaleDateString("ar-EG",{weekday:"narrow"}):wdName(isoWeekday(d.d)))+'</span><i aria-hidden="true">'+(d.st==="t"?fi("check"):d.st==="m"?fi("skip"):'')+'</i></button>';}).join("")+'</div><div class="tm-day" data-k="td:'+i+'">'+vDay(u,L[i])+'</div></section>';}
   if(u.body&&w.w)h+='<h2 class="fs-ih">'+esc(t("Weight"))+'</h2><section class="tm-k"><b class="tm-big">'+wt(w.w)+'</b><p class="tm-n">'+weightSays(w)+(u.goalW?' '+esc(t("Goal weight"))+' '+wt(u.goalW):'')+'</p>'+wline(u.body)+'</section>';
   h+=vPlan(x);
   return h+'<button class="tlink d fs-alt" data-tmdrop="'+esc(x.id)+'">'+esc(fill(t("Stop following {x}"),{x:x.name||t("them")}))+'</button></div>';}
@@ -196,7 +201,7 @@ function sentSays(c){return c.f==="meals"?esc(t("A new meal plan")):esc(t(LBL[c.
 
 /* Whether their last update has what was sent. */
 function valOf(u,f){return f==="goal"?u.goal:f==="program"?u.prog&&u.prog.program.name:f==="meals"?"":f==="steps"?u.steps:u.t?u.t[f]:null;}
-function tookAll(x){return x.up.at>x.sent.at&&x.sent.ch.every(function(c){return c.f==="meals"||String(valOf(x.up,c.f))===String(c.f==="program"?c.n:c.now);});}
+function tookAll(x){return x.up.at>x.sent.at&&x.sent.ch.every(function(c){return c.f!=="meals"&&String(valOf(x.up,c.f))===String(c.f==="program"?c.n:c.now);});}
 
 /* ---- adjusting ------------------------------------------------------------------------------- */
 var STEP={kcal:50,p:5,water:250,steps:500},LBL={kcal:"Calories",p:"Protein",water:"Water",steps:"Steps a day",goal:"Goal",program:"Program",meals:"Meal plan"},UNIT={kcal:"kcal",p:"g",water:"ml",steps:""};
@@ -208,7 +213,7 @@ function amt(f,v){return n(fmtN(v))+(UNIT[f]?' '+esc(t(UNIT[f])):"");}
    button at the foot sends all of it. */
 function vPlan(x){
   var u=x.up,d=u.may?draftOf(x):null,ch=d?changesOf(x):[],by={};ch.forEach(function(c){by[c.f]=c;});
-  var row=function(f,now){var c=by[f],v=(c?'<s>'+now+'</s> <b>'+(f==="program"?esc(planName(c.n)):f==="meals"?esc(t("Yours")):valSays(f,c.now))+'</b>':now),in_='<span class="srow-t"><span class="srow-n">'+esc(t(LBL[f]))+'</span></span><span class="srow-v">'+v+'</span>';
+  var row=function(f,now){var c=by[f],v=(c?'<s>'+now+'</s> <b>'+(f==="program"?esc(planName(c.n)):f==="meals"?esc(t("Your meal plan")):valSays(f,c.now))+'</b>':now),in_='<span class="srow-t"><span class="srow-n">'+esc(t(LBL[f]))+'</span></span><span class="srow-v">'+v+'</span>';
     return d?'<button class="srow" data-k="pl:'+f+'" data-tmed="'+esc(x.id+"|"+f)+'">'+in_+'<span class="ico ico-chev" aria-hidden="true"></span></button>':'<div class="srow" data-k="pl:'+f+'">'+in_+'</div>';};
   var R="";
   if(u.goal)R+=row("goal",valSays("goal",u.goal));
@@ -249,7 +254,7 @@ SHEETS.tmed=function(){
   else if(f==="program")h+='<div role="radiogroup" class="tm-ops">'+op('data-tmpick="program|"',!d.program,esc(u.prog?planName(u.prog.program.name):t("Keep theirs")),esc(t("What it is now")))
     +mine.map(function(p){return op('data-tmpick="program|'+esc(p.id)+'"',d.program===p.id,esc(planName(p.name)),n((p.days||[]).filter(function(q){return (q.ex||[]).length;}).length)+' '+esc(t("days")));}).join("")+'</div>'
     +(u.prog?'<button class="tlink tm-cp" data-tmcopy="'+esc(x.id)+'">'+esc(t("Copy theirs to my programs, to edit it"))+'</button>':'');
-  else h+='<div role="radiogroup" class="tm-ops">'+op('data-tmpick="meals|"',!d.meals,esc(t("Keep theirs")),"")+op('data-tmpick="meals|1"',!!d.meals,esc(t("Send my meal plan")),esc(t("It replaces theirs, if they accept")))+'</div>';
+  else h+='<div role="radiogroup" class="tm-ops">'+op('data-tmpick="meals|"',!d.meals,esc(t("Keep their meals")),"")+op('data-tmpick="meals|1"',!!d.meals,esc(t("Send my meal plan")),esc(t("It replaces theirs, if they accept")))+'</div>';
   return h+noteBox(d.note)+sendBtn(x,'data-tmout="'+esc(x.id)+'" data-now="1"')+'<button class="btn g tm-b" data-tmkeep="1">'+esc(t("Change something else too"))+'</button>';};
 SHEETS.tmsend=function(){
   var x=byId(people(),(V.sd||{}).id);if(!x)return "";
@@ -265,7 +270,7 @@ function changesOf(x){
   if(d.goal&&d.goal!==u.goal)l.push({f:"goal",was:u.goal,now:d.goal});
   var p=d.program&&(S.programs||[]).filter(function(y){return y.id===d.program;})[0];
   if(p)l.push({f:"program",was:u.prog?u.prog.program.name:"",now:packPlan({program:p,own:S.myEx||[],from:curProfile().name}),n:p.name});
-  if(d.meals)l.push({f:"meals",was:"",now:packPlan({slots:mealSlots(),from:curProfile().name}),n:""});
+  if(d.meals)l.push({f:"meals",was:mealSig(u.meals),now:packPlan({slots:mealSlots(),from:curProfile().name}),n:""});
   return l;}
 /* What was typed for them, kept as the sheet is drawn again. */
 function keepForm(){var o=document.getElementById("tm_note");if(!o)return;if(V.sheet==="tmfix"||V.sheet==="tmsay"){if(o.value!==o.defaultValue||V.sd.note!=null)V.sd.note=o.value;}else if(V.team&&V.team.d)V.team.d.note=o.value;}
@@ -274,7 +279,8 @@ function sendTo(x,l,note,done){
   var msg=packChanges(l,note,unnamed()?"":curProfile().name),ar=x.up.ar;
   seal(msg,x,false).then(function(c){
     return shareIt((note?note+"\n\n":"")+(ar?"للرد: انسخ هذه الرسالة كاملة، ثم افتح في بنيان: حسابي، مدربي، اقرأ ما أرسله.":"To answer: copy this whole message, then in Bunyan open Profile, My coach, Read what they sent.")+"\n\n"+c).then(function(ok){
-      if(!ok)return;if(l.length)x.sent={at:msg.at,ch:l.map(function(y){return {f:y.f,was:typeof y.was==="object"?"":y.was,now:typeof y.now==="object"?"":y.now,n:y.n||""};})};saveDB();if(done)done();if(V.sheet)closeSheet();else render();});}).catch(function(){toast(t(FAILED));});}
+      if(!ok)return;if(l.length){var old=awaits(x)?x.sent.ch.filter(function(y){return !l.some(function(z){return z.f===y.f;});}):[];
+        x.sent={at:msg.at,fl:weekOf(x.up).flags.map(function(f){return f.k;}),ch:old.concat(l.map(function(y){return {f:y.f,was:typeof y.was==="object"||y.f==="meals"?"":y.was,now:typeof y.now==="object"?"":y.now,n:y.n||""};}))};}saveDB();if(done)done();if(V.sheet)closeSheet();else render();});}).catch(function(){toast(t(FAILED));});}
 
 /* ---- reading a message ------------------------------------------------------------------------- */
 var ERR={no:"There is no Bunyan message in that. Copy the whole WhatsApp message and paste it here.",cut:"That message was cut short or changed on the way. Copy all of it, or ask for it again.",stranger:"That message is for someone else, or sharing with them was stopped. Ask them to share with you again.",bad:"That message could not be read. Both phones may need the latest Bunyan."};
@@ -298,9 +304,9 @@ function readTeam(text){
       if(u.name&&u.name!=="Me")x.name=u.name;x.at=Date.now();x.up=u;saveDB();
       V.team={p:"person",id:x.id};render();window.scrollTo(0,0);toast(fill(t(isNew?"You follow {x} now.":"{x} is up to date."),{x:x.name||t("Someone")}));return;}
     if(r.msg&&r.msg.k==="ch"){
-      var h=byId(helpers(),r.id),c=h&&h.may&&cleanChanges(r.msg);if(!c||!c.ch.length&&!c.note){bad(h&&!h.may?"stranger":"bad");return;}
-      if(h.wait&&h.wait.at>c.at||h.ans&&h.ans.at===c.at){V.team={p:"mine"};render();toast(t("You have answered that one already."));return;}
-      h.wait=c;saveDB();V.team={p:"mine",off:{}};render();window.scrollTo(0,0);return;}
+      var h=byId(helpers(),r.id),c=h&&cleanChanges(r.msg);if(c&&!h.may)c.ch=[];if(!c||!c.ch.length&&!c.note){bad(h&&!h.may?"stranger":"bad");return;}
+      if(c.at<=(h.seen||0)||h.wait&&h.wait.at>=c.at){V.team={p:"mine"};render();toast(t(h.wait?"You have it already. It waits for your answer below.":"You have answered that one already."));return;}
+      h.wait=joined(h.wait,c);saveDB();V.team={p:"mine",off:{}};render();window.scrollTo(0,0);return;}
     bad("bad");});}
 
 /* ---- what my coach suggests ------------------------------------------------------------------------ */
@@ -317,10 +323,19 @@ function whyNot(j){
 /* What a coach suggests, on My coach until it is answered. The food list is needed to judge a meal plan:
    until it is in, the card waits. Kept as it was checked when it came; judged again each time it is drawn. */
 var FOODS=0;
+/* Two that wait are one: the later figure for the same thing, the rest of both, and the latest words. ats: every
+   message in it, so each is known to be answered. */
+function joined(a,b){
+  if(!a)return Object.assign(b,{ats:[b.at]});
+  return {at:b.at,ats:(a.ats||[a.at]).concat(b.at).slice(-10),from:b.from||a.from,note:b.note||a.note,ch:a.ch.filter(function(x){return !b.ch.some(function(y){return y.f===x.f;});}).concat(b.ch)};}
+function offOf(id){var o=V.team.off=V.team.off||{};return o[id]=o[id]||{};}
+/* Answered: what was taken, for their coach to read, and nothing up to it opens again. */
+function answered(h,f){
+  var w=h.wait;h.seen=w.at;h.ans=w.ch.length?{at:w.ats||[w.at],f:f}:h.ans;if(!h.ans)delete h.ans;delete h.wait;}
 function waitCard(h0){
   var c=h0.wait;if(!c)return "";
   if(c.ch.some(function(x){return x.f==="meals";})&&FOODS<2){if(!FOODS){FOODS=1;loadFoods(function(){FOODS=2;render();});}return "";}
-  var off=V.team.off=V.team.off||{},nm=h0.to||c.from||t("Your coach"),W=weigh(c.ch,off),can=0,one=c.ch.length===1;
+  var off=offOf(h0.id),nm=h0.to||c.from||t("Your coach"),W=weigh(c.ch,off),can=0,one=c.ch.length===1;
   var h='<section class="tm-k tm-new" data-k="tmw:'+c.at+'"><div class="tm-h">'+face(nm)+'<span><b>'+esc(fill(t(c.ch.length?"{x} suggests":"{x} says"),{x:nm}))+'</b><small>'+esc(ago(dayOfAt(c.at)))+'</small></span></div>';
   if(c.note)h+='<blockquote class="tm-q" dir="auto">'+esc(c.note)+'</blockquote>';
   if(c.ch.length)h+='<div class="tm-ch">'+W.list.map(function(r,i){
@@ -330,10 +345,10 @@ function waitCard(h0){
       :'<small>'+valSays(x.f,nowOf(x.f))+ARR()+'<b>'+valSays(x.f,x.now)+'</b></small>';
     /* A new goal changes the day's food with it, as choosing it oneself does: said before the yes. */
     if(x.f==="goal"&&on&&W.food)body+=["kcal","p"].filter(function(f){return W.food[f]&&W.food[f]!==num(S.goals[f]);}).map(function(f){return '<small>'+esc(t(LBL[f]))+': '+amt(f,S.goals[f])+ARR()+'<b>'+amt(f,W.food[f])+'</b></small>';}).join("");
-    var nt=!j.ok?'<small class="bad">'+whyNot(j)+'</small>':j.same?'<small>'+esc(t("You have it already"))+'</small>':j.moved?'<small class="warn">'+esc(t("You changed this yourself since your last update."))+'</small>'
+    var nt=!j.ok?'<small class="bad">'+whyNot(j)+'</small>':j.same?'<small>'+esc(t("You have it already"))+'</small>':j.moved?'<small class="warn">'+esc(t(x.f==="meals"?"You changed your meals after this was made. Accepting replaces them.":"You changed this yourself since your last update."))+'</small>'
       :j.warn?'<small class="warn">'+esc(fill(t("{n} exercises in it are ones your plan avoids. The coach will offer to change them."),{n:j.warn}))+'</small>':"";
     var inn='<span><b>'+esc(t(LBL[x.f]))+'</b>'+body+nt+'</span>';
-    return one?'<div class="tm-cr on">'+inn+'</div>':'<button class="tm-cr'+(on?' on':'')+'" data-tmtick="'+i+'" role="checkbox" aria-checked="'+on+'"'+(j.ok&&!j.same?'':' disabled')+'>'+inn+'<i aria-hidden="true">'+(on?fi("check"):'')+'</i></button>';}).join("")+'</div>';
+    return one?'<div class="tm-cr on">'+inn+'</div>':'<button class="tm-cr'+(on?' on':'')+'" data-tmtick="'+esc(h0.id)+'|'+i+'" role="checkbox" aria-checked="'+on+'"'+(j.ok&&!j.same?'':' disabled')+'>'+inn+'<i aria-hidden="true">'+(on?fi("check"):'')+'</i></button>';}).join("")+'</div>';
   var id=esc(h0.id);
   return h+(can?'<div class="tm-two"><button class="btn g" data-tmno="'+id+'">'+esc(t("No thanks"))+'</button><button class="btn" data-tmtake="'+id+'">'+esc(t(can===c.ch.length?"Accept":"Accept {n}").replace("{n}",can))+'</button></div>':'<button class="btn tm-b" data-tmno="'+id+'">'+esc(t("Got it"))+'</button>')+'</section>';}
 
@@ -344,8 +359,8 @@ function takeProgram(pk){
   var p=makeProgram(src);p.days.forEach(function(d){d.ex.forEach(function(e){var id=exIdOf(e.name);if(id)e.exId=id;});});return p;}
 function take(id){
   var d=V.team,h=byId(helpers(),id),l=[],lib=LIB.length,mine=CUR;if(!h||!h.wait)return;
-  var keep=JSON.stringify({goals:S.goals,goal:S.profile.goal,programs:S.programs,act:S.activeProgram,since:S.progSince,ms:S.mealSlots||null,myEx:S.myEx||null,base:S.coachBase||null,hist:h.hist||null,wait:h.wait,ans:h.ans||null});
-  var W=weigh(h.wait.ch,d.off||{}),ok=W.list.filter(function(r){return r.on;}).map(function(r){return r.c;}),got=function(f){return ok.some(function(c){return c.f===f;});};
+  var keep=JSON.stringify({goals:S.goals,goal:S.profile.goal,programs:S.programs,act:S.activeProgram,since:S.progSince,ms:S.mealSlots||null,myEx:S.myEx||null,base:S.coachBase||null,hist:h.hist||null,wait:h.wait,ans:h.ans||null,seen:h.seen||0});
+  var W=weigh(h.wait.ch,offOf(h.id)),ok=W.list.filter(function(r){return r.on;}).map(function(r){return r.c;}),got=function(f){return ok.some(function(c){return c.f===f;});};
   if(!ok.length)return;
   /* The goal first: the food is worked out for it. The program last, over what is kept of the old one. */
   ok.sort(function(a,b){var o={goal:0,program:2};return (o[a.f]==null?1:o[a.f])-(o[b.f]==null?1:o[b.f]);});
@@ -359,7 +374,7 @@ function take(id){
     /* These are the coach's own targets now, whichever program is on: the plan check does not offer to undo a yes. */
     if(S.coachBase){S.coachBase.kcal=num(g.kcal);S.coachBase.p=num(g.p);}rebase("food");}
   if(got("program"))rebase("train");
-  h.ans={at:h.wait.at,f:ok.map(function(c){return c.f;})};delete h.wait;
+  answered(h,W.list.filter(function(r){return r.on||r.j.same;}).map(function(r){return r.c.f;}));
   h.hist=[{d:today(),l:l}].concat(h.hist||[]).slice(0,30);
   saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);
   toast(t(ok.length===1?"Changed. Send an update so they see it.":"{n} changes made. Send an update so they see them.").replace("{n}",ok.length),function(){
@@ -367,7 +382,7 @@ function take(id){
     if(CUR!==mine)return;
     var k=JSON.parse(keep);S.goals=k.goals;S.profile.goal=k.goal;S.programs=k.programs;S.activeProgram=k.act;if(k.since!==undefined)S.progSince=k.since;else delete S.progSince;
     if(k.ms)S.mealSlots=k.ms;else delete S.mealSlots;if(k.myEx)S.myEx=k.myEx;else delete S.myEx;LIB.length=lib;
-    if(k.base)S.coachBase=k.base;else delete S.coachBase;var h2=byId(helpers(),h.id);if(h2){if(k.hist)h2.hist=k.hist;else delete h2.hist;if(k.ans)h2.ans=k.ans;else delete h2.ans;h2.wait=k.wait;}saveDB();render();});}
+    if(k.base)S.coachBase=k.base;else delete S.coachBase;var h2=byId(helpers(),h.id);if(h2){if(k.hist)h2.hist=k.hist;else delete h2.hist;if(k.ans)h2.ans=k.ans;else delete h2.ans;h2.seen=k.seen;h2.wait=k.wait;}saveDB();render();});}
 
 function page(){var p=(V.team||{}).p;return p==="people"?vPeople():p==="person"?vPerson():p==="paste"?vPaste():vMine();}
 function go(o){pushNav();V.team=o;render();window.scrollTo(0,0);}
@@ -424,8 +439,8 @@ function register(){
     var v=document.getElementById("tm_v_"+f),w=document.getElementById("tm_w_"+f);if(v)v.textContent=fmtN(d[f]);if(w)w.innerHTML=was(f,base,d[f]);return;});
   key("tmcopy",function(D){var x=byId(people(),D.tmcopy);if(!x||!x.up.prog)return;keepForm();var p=takeProgram(x.up.prog);p.name=(planName(x.up.prog.program.name)+" · "+(x.name||"")).slice(0,60);addProgram(p,false);V.team.d.program=p.id;saveDB();render();
     toast(fill(t("{x} is in My program, All programs. Edit it there, then come back and send it."),{x:p.name}));return;});
-  has("tmtick",function(D){V.team.off=V.team.off||{};V.team.off[D.tmtick]=!V.team.off[D.tmtick];render();return;});
+  has("tmtick",function(D){var a=D.tmtick.split("|"),o=offOf(a[0]);o[a[1]]=!o[a[1]];render();return;});
   key("tmtake",function(D){take(D.tmtake);return;});
-  key("tmno",function(D){var h=byId(helpers(),D.tmno);if(!h||!h.wait)return;if(h.wait.ch.length)h.ans={at:h.wait.at,f:[]};delete h.wait;saveDB();render();return;});}
+  key("tmno",function(D){var h=byId(helpers(),D.tmno);if(!h||!h.wait)return;answered(h,weigh(h.wait.ch,{}).list.filter(function(r){return r.j.same;}).map(function(r){return r.c.f;}));saveDB();render();return;});}
 
-export {page, readTeam, register};
+export {needs, page, readTeam, register};

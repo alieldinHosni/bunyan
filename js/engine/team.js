@@ -82,7 +82,7 @@ function packUpdate(see,may,ans){
     o.t={kcal:num(g.kcal),p:num(g.p),c:num(g.c),f:num(g.f),water:num(g.water)};
     o.food=[];for(var i=13;i>=0;i--){var d=addDays(now,-i),it=itemsOn(d);if(it.length){var x=sumNutrition(it),r=[d,Math.round(x.kcal),Math.round(x.p)];if(i<5)r.push(it.slice(0,25).map(function(y){return String(y.n||"").slice(0,40);}));o.food.push(r);}}
     var ml=packPlan({slots:mealSlots()});if(ml.meals)o.meals=ml;}
-  if(ans&&ans.at)o.ans={at:ans.at,f:ans.f.slice()};
+  if(ans&&ans.at)o.ans={at:[].concat(ans.at),f:ans.f.slice()};
   if(see.indexOf("weight")>=0){
     var back=addDays(now,-89);o.body=(S.body||[]).filter(function(b){return num(b.weight)>0&&b.date>=back;}).map(function(b){return [b.date,num(b.weight)];}).slice(-60);
     if(num(p.goalW))o.goalW=num(p.goalW);}
@@ -98,7 +98,7 @@ function goalKey(x){return typeof x==="string"&&Object.prototype.hasOwnProperty.
 function cleanUpdate(o){
   if(!o||o.k!=="up"||o.v!==1||!dayOk(o.day))return null;
   var u={name:str(o.name,40),at:nn(o.at,0,4e12),day:o.day,see:arr(o.see,3).filter(function(x){return SEE.indexOf(x)>=0;}),may:o.may===true,ar:o.ar?1:0,goal:goalKey(o.goal)};
-  if(o.ans&&typeof o.ans==="object")u.ans={at:nn(o.ans.at,0,4e12),f:arr(o.ans.f,10).map(function(x){return str(x,10);}).filter(Boolean)};
+  if(o.ans&&typeof o.ans==="object")u.ans={at:arr([].concat(o.ans.at),10).map(function(x){return nn(x,0,4e12);}),f:arr(o.ans.f,10).map(function(x){return str(x,10);}).filter(Boolean)};
   if(u.see.indexOf("train")>=0){
     u.week=Math.round(nn(o.week,0,14));
     u.sess=arr(o.sess,40).filter(function(s){return s&&dayOk(s.d);}).map(function(s){return {d:s.d,n:str(s.n,60),m:Math.round(nn(s.m,0,600)),e:arr(s.e,30).filter(function(e){return Array.isArray(e)&&str(e[0]);}).map(function(e){
@@ -158,6 +158,11 @@ function stripOf(u){
   for(i=6;i>=0;i--)if(out[i].st==="m"&&owed--<=0)out[i].st="";
   return out;}
 
+/* A meal plan in a few letters, to see that it is still the one that was read. */
+function mealSig(p){
+  var s=((p||{}).meals||[]).map(function(m){return m.id+":"+plansOf(m).map(function(l){return l.map(function(i){return i.n+i.grams;}).join();}).join(";");}).join("|"),h=5381;
+  for(var i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s?h.toString(36):"";}
+
 /* ---- what may be done about it -----------------------------------------------------------------
    For one thing worth a look, one to three ways, the likeliest first; each is a message, or one change
    with it. n: the words that go with it, in either language, for whoever sends it to edit. Every change
@@ -170,7 +175,7 @@ var ASK={
   low:["You seem to be eating very little. How do you feel? Was everything logged?","يبدو أن أكلك قليل جدًا. كيف تشعر؟ وهل سجّلت كل شيء؟"],
   over:["You are a little over your calories. Which meal is the hardest to keep?","أكلك أعلى قليلًا من سعراتك. أي وجبة هي الأصعب؟"],
   under:["You are eating less than your target. Was everything logged?","أكلك أقل من هدفك. هل سجّلت كل شيء؟"],
-  protein:["Your protein is a little low. Add eggs, yogurt or cheese at breakfast.","البروتين أقل من المطلوب. أضف بيضًا أو زبادي أو جبنًا في الفطور."],
+  protein:["Your protein is a little low. Which protein foods do you like for breakfast?","البروتين أقل من المطلوب. ما مصادر البروتين التي تحبها في الفطور؟"],
   fast:["Your weight is dropping too fast. Was that on purpose? How do you feel?","وزنك ينزل بسرعة زائدة. هل هذا مقصود؟ وكيف تشعر؟"],
   noweigh:["Could you weigh yourself tomorrow morning, before breakfast?","هل يمكنك قياس وزنك غدًا صباحًا قبل الفطور؟"]};
 var WITH={kcal:["You are losing weight too fast, so eat a little more.","وزنك ينزل بسرعة زائدة، لذلك كُل أكثر قليلًا."],p:["Let's make the protein easier to reach.","لنجعل هدف البروتين أسهل."],
@@ -183,7 +188,7 @@ function withYogurt(u){
   var f=(FOODDB||[]).filter(function(x){return x.id==="greek_yogurt_2";})[0],m=u.meals&&JSON.parse(JSON.stringify(u.meals.meals)),b=m&&m.filter(function(x){return x.id==="Breakfast";})[0];
   if(!f||!b||plansOf(b).some(function(l){return l.some(function(i){return /yogurt|zabadi/i.test(i.n+" "+(i.fid||""));});}))return null;
   var it=itemOf({f:f,g:YOG});b.plan.push(Object.assign({},it));if(b.week)Object.keys(b.week).forEach(function(k){b.week[k].push(Object.assign({},it));});
-  return {f:"meals",was:"",now:packPlan({slots:m}),kcal:Math.round(it.kcal),p:Math.round(it.p)};}
+  return {f:"meals",was:mealSig(u.meals),now:packPlan({slots:m}),kcal:Math.round(it.kcal),p:Math.round(it.p)};}
 function fixesOf(k,u,w){
   var say={k:"say",n:ASK[k]||WITH.ok},o=[],ch=function(f,was,now){now=Math.min(FIELDS[f][1],now);if(was&&now!==was)o.push({k:f,n:WITH[f],c:{f:f,was:was,now:now}});};
   if(!u.may||k==="ok")return [say];
@@ -238,6 +243,7 @@ function judge(c,goal){
     else if(ml&&k<ml*.9)no("mealslow",{k:Math.round(ml/10)*10,n:Math.round(k)});else if(kg&&sick)prot(p);}
   else if(c.f==="program"){var L=limitsOf(me),n=0;c.now.program.days.forEach(function(d){d.ex.forEach(function(e){if(avoids(e.name,L))n++;});});if(n)o.warn=n;}
   if(c.f!=="program"&&c.f!=="meals"&&c.was&&String(nowOf(c.f))!==String(c.was))o.moved=true;
+  if(c.f==="meals"&&c.was&&c.was!==mealSig(cleanPlan(JSON.parse(JSON.stringify(packPlan({slots:mealSlots()}))))))o.moved=true;
   if(FIELDS[c.f]&&num(nowOf(c.f))===c.now||c.f==="goal"&&nowOf("goal")===c.now)o.same=true;
   return o;}
 /* The changes that would be taken with these ticks, each judged with the goal that would then be theirs;
@@ -248,4 +254,4 @@ function weigh(ch,off){
   var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
   return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}
 
-export {fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+export {mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};

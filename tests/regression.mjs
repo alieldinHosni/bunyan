@@ -11444,15 +11444,22 @@ await test("My coach and People I help: one message shows the week, the coach ad
   const m2=await sent();eq([/BNT1\./.test(m2),m2.startsWith("Eat a little more"),(await page.$$("#app .tm-pill")).length>0],[true,true,true],"what is sent back opens for her alone, her words first; the page says it waits");
   await be("Sara");await page.tap('#app [data-team="mine"]');await read(m2);
   eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length,await goals()],["Eat a little more",2,g0],"read, with both ready; nothing has changed yet");
+  /* A word sent after it joins it: the changes still wait (review, 29 Dec: they were lost). */
+  const late=await page.evaluate(async()=>{const T=await import("/js/engine/team.js"),h=(await import("/js/state.js")).S.helpers[0];await new Promise(r=>setTimeout(r,5));return T.seal(T.packChanges([],"Well done",""),h,false);});
+  await read(late);eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length],["Well done",2],"the later words, and both changes still there");
+  await read(m2);eq((await page.$$("#app .tm-cr.on")).length,2,"the first pasted again changes nothing");
   /* Left without an answer: it is in the bell and at the top of Training until there is one. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team=null;V.tab="train";V.train="days";(await import("/js/ui/render.js")).render();});await pause(page,400);
   eq([(await page.$$("#app .tm-nw")).length,+(await page.$eval("#app .hbell-n",e=>e.textContent))>0],[1,true],"on Training and in the bell");
   await page.evaluate(()=>document.querySelector("#app [data-bell]").click());await pause(page,500);await page.tap("#app .tm-nw");await pause(page,500);
-  await page.tap("#app [data-tmtick=\"1\"]");await pause(page,200);await page.tap("#app [data-tmtake]");await pause(page,600);
+  await page.tap("#app [data-tmtick$=\"|1\"]");await pause(page,200);await page.tap("#app [data-tmtake]");await pause(page,600);
   eq((await goals()).map((x,i)=>x===g0[i]),[false,true],"only the one she kept is taken");
   eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,u=(await import("/js/engine/team.js")).packUpdate(["train","food"],true,S.helpers[0].ans);return [!!S.helpers[0].wait,u.ans.f];}),[false,["kcal"]],"answered: out of the bell, and her next update says which");
   await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq([await goals(),(await page.$$("#app .tm-new")).length],[g0,1],"Undo: as it was, and waiting again");
-  await page.tap("#app [data-tmno]");await pause(page,400);eq([(await page.$$("#app .tm-new")).length,await goals()],[0,g0],"No thanks: gone, nothing changed");await page.evaluate(async()=>{(await import("/js/state.js")).S.helpers[0].ans=null;});
+  await page.tap("#app [data-tmno]");await pause(page,400);eq([(await page.$$("#app .tm-new")).length,await goals()],[0,g0],"No thanks: gone, nothing changed");await page.evaluate(async()=>{(await import("/js/state.js")).S.helpers[0].ans=null;(await import("/js/state.js")).S.helpers[0].seen=0;});
+  /* Waiting for an answer hides what was seen when it was sent, never something new or a serious one that stays. */
+  eq(await page.evaluate(async()=>{const T=await import("/js/ui/team.js"),E=await import("/js/engine/team.js"),A=await import("/js/engine/schedule.js"),d=n=>A.addDays((new Date).toISOString().slice(0,10),-n),up=(k,at)=>E.cleanUpdate({k:"up",v:1,at:at,day:d(0),see:["food"],t:{kcal:1800,p:100},food:[1,2,3,4,5].map(n=>[d(n),k,99,[]])}),now=Date.now(),x=(k,at,fl)=>({id:"x",key:"k",name:"X",up:up(k,at),sent:{at:now,fl:fl,ch:[{f:"steps",was:1,now:2}]}});
+    return [T.needs(x(2300,now-9,["over"])),T.needs(x(2300,now+9,["over"])),(T.needs(x(900,now+9,["over"]))||{}).k,(T.needs(x(900,now+9,["low"]))||{}).k];}),[null,null,"low","low"],"a warning is not hidden by a wait");
   /* The same message for someone it would harm. */
   await be("Sara",{conds:["pregnancy_late"],preg:{ok:1}});await page.tap('#app [data-team="mine"]');await read(m2);
   eq(await page.$$eval("#app .tm-cr",a=>a.map(e=>[e.disabled,!!e.querySelector(".bad")])),[[true,true],[false,false]],"pregnant: the calories are refused with the reason, the steps are hers to choose");
