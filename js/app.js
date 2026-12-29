@@ -118,6 +118,8 @@ document.addEventListener("touchend",function(ev){
   if(document.documentElement.getAttribute("dir")==="rtl")step=-step;
   /* A day on Food's bar; a week on Training's rail, whose arrows sit in its card. */
   var wk=sw.el.getAttribute("data-swipe")==="week",scope=wk?(sw.el.closest(".wkr")||sw.el):sw.el;
+  /* The circle's numbers (views/food.js ring): the same tap, the other way for the one before. */
+  if(sw.el.getAttribute("data-swipe")==="plate"){var pm=sw.el.querySelector(".dp-m");if(pm){pm.setAttribute("data-mpick",step>0?"next":"prev");pm.click();swipedAt=Date.now();}return;}
   var btn=scope.querySelector(wk?'[data-wkpage="'+step+'"]':'[data-dday="'+step+'"]');
   if(btn&&!btn.disabled){swipedAt=Date.now();btn.click();tap();}
 },{passive:true});

@@ -16,7 +16,8 @@ import {dayRec, S, saveDB} from "../../state.js";
 import {toDisp, toKg} from "../../units.js";
 import {num, r1, today, uid} from "../../util.js";
 import {ACT, askConfirm, askText, closeSheet, openSheet, scaleItem, val} from "../actions.js";
-import {leave} from "../motion.js";
+import {isReduced, leave} from "../motion.js";
+import {slideMid} from "../plate.js";
 import {goBack, pushNav} from "../nav.js";
 import {render} from "../render.js";
 import {curDate, mealNow, play, tap, toast, V} from "../view.js";
@@ -260,8 +261,11 @@ function register(){
       var kp=ownSlots().map(function(x){return daysKept(x.id,today());});S.mealSlots=was;kp.forEach(function(f){f();});saveDB();render();});return;});
   key("pback",function(D){var d=curDate(),r=dayRec(d);if(!r.plan)return;var wp=JSON.parse(JSON.stringify(r.plan));delete r.plan[D.pback];saveDB();render();
     toast(t("Back to your plan."),function(){dayRec(d).plan=wp;saveDB();render();});return;});
-  /* A macro on the day's plate and on every meal, and off again (views/food.js vFoodToday). */
-  key("mpick",function(D){V.fpick=V.fpick===D.mpick?null:D.mpick;render();tap("light");return;});
+  /* The circle's next number, the one before (a swipe back, app.js), or a macro by its arc, and off again. */
+  key("mpick",function(D){
+    var g=S.goals||{},l=[null].concat(["p","c","f"].filter(function(k){return V.meal||V.pslot||num(g[k])>0;})),i=Math.max(0,l.indexOf(V.fpick||null)),d=D.mpick==="prev"?-1:1;
+    V.fpick=D.mpick==="next"||D.mpick==="prev"?l[(i+d+l.length)%l.length]:V.fpick===D.mpick?null:D.mpick;
+    render();slideMid(document.querySelector("#app .dp-p"),document.documentElement.getAttribute("dir")==="rtl"?-d:d,isReduced());tap("light");return;});
   key("meal",function(D){pushNav();V.pitem=null;V.meal=D.meal;render();return;});
   key("water",function(D){
     /* Home writes to today explicitly; Food writes to the date it is browsing. */
@@ -576,8 +580,6 @@ function register(){
     if(k==="p"&&j<0){var p=planFor(id,d)[i];if(!p)return;addItems(id,fromPlan([p]),d);render();play("set");return;}
     var gone=it[j];if(!gone)return;var un=mealBack(d);it.splice(j,1);if(!it.length)m.done=false;saveDB();render();
     toast(t("{f} is taken back.").replace("{f}",foodName(gone)),un);return;});
-  /* The meal's card turned over: only its class, so it turns in place (views/food.js mealMacros). */
-  key("mflip",function(D,el){V.mflip=V.mflip===D.mflip?null:D.mflip;var on=V.mflip!=null;el.classList.toggle("on",on);el.setAttribute("aria-pressed",String(on));tap("light");return;});
   key("unmeal",function(D){var id=D.unmeal,d=curDate(),m=dayRec(d).meals[id];if(!m||!(m.items||[]).length)return;
     var un=mealBack(d);m.items=[];m.done=false;saveDB();render();toast(t("{m} is not logged any more.").replace("{m}",mealName(id)),un);return;});
   key("logday",function(){
