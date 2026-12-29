@@ -118,4 +118,4 @@ function initAutoBackup(){
   setTimeout(function(){autoSave();},12000);
   setInterval(function(){if(!document.hidden)autoSave();},5*6e4);}
 
-export {autoOn, autoSave, canAuto, fetchBack, goOn, initAutoBackup, keptCode, newCode, readCode, saveNow, showCode, state as autoState, turnOff, turnOn};
+export {b64, squeeze, unb64, autoOn, autoSave, canAuto, fetchBack, goOn, initAutoBackup, keptCode, newCode, readCode, saveNow, showCode, state as autoState, turnOff, turnOn};

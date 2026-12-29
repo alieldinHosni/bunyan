@@ -1,0 +1,93 @@
+/* Bunyan — following along, end to end (5.29): the app and its server as they run on a server of one's own
+   (server/host.mjs), and two phones. A link, opened once; what one trains seen by the other, set by set; a suggestion
+   and its answer with nothing pasted; who is told, and of what; nothing readable on the server; stopped is stopped.
+     node tests/live-e2e.mjs      SHOTS=<dir> also saves screenshots; ONLY_AR=1 in Arabic */
+import {createRequire} from "module";
+import {start} from "../server/host.mjs";
+const require=createRequire(process.env.PW_PATH||import.meta.url);let chromium;try{({chromium}=require("playwright"));}catch(e){({chromium}=createRequire("/")("playwright"));}
+const PORT=+process.env.PORT||8799,U="http://localhost:"+PORT+"/",SHOTS=process.env.SHOTS||"",AR=!!process.env.ONLY_AR,told=[];
+const H=await start({url:U,port:PORT,data:"",env:{PUSH_FETCH:async(u)=>{told.push(u);return {status:201};}}}),DB=H.env.DB.raw;
+let pass=0,fail=0;const eq=(a,b,msg)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x===y)pass++;else{fail++;console.log("FAIL "+msg+"\n  got      "+x+"\n  expected "+y);}};
+const KEY=Buffer.from(await crypto.subtle.exportKey("raw",(await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"])).publicKey)).toString("base64url");
+const browser=await chromium.launch(),errs=[],wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function phone(name,o={}){
+  const c=await browser.newContext({viewport:{width:393,height:852},hasTouch:true,isMobile:true,serviceWorkers:"block",deviceScaleFactor:SHOTS?2:1,userAgent:o.ua}),p=await c.newPage();p.setDefaultTimeout(9000);p.on("pageerror",e=>errs.push(name+": "+e.message));
+  await p.addInitScript(([n,key])=>{localStorage.setItem("bunyan:notour","1");sessionStorage.setItem("x","1");window.__out=[];navigator.share=x=>{window.__out.push(x.text);return Promise.resolve();};
+    /* A phone that can be told, as far as the page sees. */
+    const s={toJSON:()=>({endpoint:"https://fcm.googleapis.com/fcm/send/"+n,keys:{p256dh:key,auth:"AAAAAAAAAAAAAAAAAAAAAA=="}})};let on=null;
+    window.PushManager=window.PushManager||function(){};Object.defineProperty(Notification,"permission",{get:()=>window.__perm||"default"});Notification.requestPermission=async()=>window.__perm="granted";
+    Object.defineProperty(navigator,"serviceWorker",{value:{addEventListener(){},register:async()=>({addEventListener(){}}),getRegistration:async()=>null,ready:Promise.resolve({pushManager:{getSubscription:async()=>on,subscribe:async()=>on=s}})}});},[name,KEY]);
+  await p.goto(U+(o.hash||""));await p.waitForTimeout(1300);
+  return {p,go:async h=>{await p.goto(U+"?again"+(h||""));await p.waitForTimeout(1300);},
+    tap:async q=>{await p.waitForSelector(q,{state:"attached"});await p.evaluate(q=>document.querySelector(q).click(),q);await wait(350);},
+    ev:(s,a)=>p.evaluate(([s,a])=>Promise.all(["/js/state.js","/js/ui/view.js","/js/ui/actions.js","/js/ui/render.js","/js/ui/live.js"].map(m=>import(m))).then(([st,v,ac,r,L])=>Function("S","V","st","ac","r","L","a","return (async()=>("+s+"))()")(st.S,v.V,st,ac,r,L,a)),[s,a]),
+    text:()=>p.evaluate(()=>document.querySelector("#app").innerText.replace(/\s+/g," ")),shot:n=>SHOTS?p.waitForTimeout(500).then(()=>p.screenshot({path:SHOTS+"/lv_"+(AR?"ar_":"")+n+".png"})):null,sent:()=>p.evaluate(()=>window.__out.pop()||"")};}
+const until=async(f,ms=14000)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await f())return true;await wait(150);}return false;};
+const seed=(ph,n)=>ph.p.evaluate(async([n,ar])=>{const im=x=>import(x),st=await im("/js/state.js"),{DEF,normalize}=await im("/js/schema.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
+  const d=normalize(JSON.parse(JSON.stringify(DEF)));d.onboarded=true;st.setS(d);const S=st.S;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();S.prefs.anim=false;S.prefs.autorest=false;S.prefs.warm=false;S.theme="light";
+  if(ar){S.prefs.lang="ar";await (await im("/js/i18n/dict.js")).loadArabic();}
+  (await im("/js/ui/actions.js")).ACT.renameprofile(n);const V=(await im("/js/ui/view.js")).V;V.assess=false;V.tab="profile";V.pset=false;V.team=null;st.saveDB();(await im("/js/ui/render.js")).render();},[n,AR]);
+const rows=()=>JSON.stringify(["rooms","slots","invites","subs"].map(t=>DB.prepare("SELECT * FROM "+t).all()));
+
+/* ---- one link ---------------------------------------------------------------------------- */
+const T=await phone("omar"),C=await phone("sara");await seed(T,"Omar");await seed(C,"Sara");
+eq([DB.prepare("SELECT COUNT(*) AS n FROM rooms").get().n,DB.prepare("SELECT COUNT(*) AS n FROM invites").get().n],[0,0],"nothing leaves a phone until someone is asked to follow");
+await T.p.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;await new Promise(async r=>(await import("/js/ui/views/profile.js")).teamLib(r));V.team={p:"mine"};(await import("/js/ui/render.js")).render();});
+await T.p.fill("#tm_to","Sara");await T.tap("[data-tmnew]");await T.p.waitForSelector("[data-tmlink]:not([disabled])");await T.shot("t1_link");await T.tap("[data-tmlink]");
+const msg=await T.sent(),link=(/https?:\S+/.exec(msg)||[""])[0];eq([/^http:\/\/localhost:\d+\/#j=[A-Za-z0-9_-]{22}$/.test(link),msg.length<120],[true,true],"a short link, and nothing else to copy: "+msg);
+await C.go(link.slice(U.length));await C.ev("0");
+eq(await until(async()=>/Omar/.test(await C.text())&&await C.ev("!!(V.team&&V.team.p==='person')")),true,"tapped: the coach follows them, on their page");await C.shot("c1_person");
+eq(await C.p.evaluate(()=>location.hash),"","the link is out of the address");
+const E=await phone("else",{hash:link.slice(U.length)});eq(await until(async()=>E.ev("!!(V.team&&V.team.err==='used')")),true,"passed on, it opens nothing");await E.shot("e1_used");
+eq(DB.prepare("SELECT data FROM invites").all().map(r=>r.data),[""],"and nothing of it is kept");
+eq(await until(()=>T.ev("!!S.helpers[0].met")),true,"the one who trains sees that it was opened");await T.shot("t2_live");
+
+/* ---- told -------------------------------------------------------------------------------- */
+await C.tap("[data-tmtell]").catch(()=>{});if(!(await C.ev("L.telling()"))){await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmtell]");}
+await T.tap("[data-tmtell]");eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM subs").get().n===2),true,"both phones asked to be told");await C.shot("c2_people");
+
+/* ---- live -------------------------------------------------------------------------------- */
+await T.ev("(V.team=null,V.tab='train',ac.startDay(S.programs[0].days[0].id),S.active.warm=1,r.render())");await wait(300);
+const t0=Date.now();eq(await until(async()=>new RegExp(AR?"يتمرّن الآن":"Training now").test(await C.text())),true,"training now, on the coach's page");const lag=Date.now()-t0;await C.shot("c3_now");
+await T.p.fill("#in_w","40").catch(()=>{});await T.p.fill("#in_r","8");await T.tap("[data-logset]");
+eq(await until(()=>C.ev("(L.nowOf(S.people[0])||{}).d===1")),true,"set by set");console.log("  seen after "+lag+" ms");
+eq(told.length,0,"and nobody is told of a set");
+await C.ev("(V.team={p:'person',id:S.people[0].id},r.render())");await C.shot("c4_set");
+await T.ev("(S.active=null,V.tab='profile',V.team={p:'mine'},st.saveDB(),r.render())");
+eq(await until(()=>C.ev("!L.nowOf(S.people[0])")),true,"finished: no longer training now");
+
+/* ---- a suggestion, and its answer ----------------------------------------------------------- */
+await C.tap('[data-tmed$="|kcal"]');for(let i=0;i<3;i++)await C.tap('[data-tmstep="kcal|1"]');await C.shot("c5_change");const want=await C.ev("V.team.d.kcal");await C.tap('#sheet [data-tmout]');
+eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.ch[0].now")),true,"it is on their phone by itself");await wait(400);await T.shot("t3_suggest");
+eq(told.map(u=>u.split("/").pop()),["omar"],"and they are told");
+await T.tap("[data-tmtake]");eq(await T.ev("S.goals.kcal"),want,"accepted");
+eq(await until(async()=>new RegExp(AR?"قُبل|وافق":"Accepted").test(await C.text())),true,"the coach sees the answer");await C.shot("c6_yes");
+eq([told.length,told[1].split("/").pop(),await C.ev("(S.people[0].q||[]).length")],[2,"sara",0],"and is told; nothing is left waiting");
+eq(await C.p.$$eval("#app .tm-stick",a=>a.length),0,"nor is what was accepted offered to be sent again");
+
+/* ---- no connection ----------------------------------------------------------------------- */
+await C.p.context().setOffline(true);await C.tap("[data-tmsay]");await C.p.fill("#tm_note","Well done");await C.tap("#sheet [data-tmout]");await wait(500);eq(await C.ev("S.people[0].qs"),"msg","without a connection it waits");
+await C.p.context().setOffline(false);eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.note==='Well done'")),true,"and goes by itself");await T.tap("[data-tmno]");
+
+/* ---- what the server knows ------------------------------------------------------------------- */
+const all=rows(),keyT=await T.ev("S.helpers[0].key");
+eq([/Omar|Sara|Well done|kcal|Press|Squat/.test(all),all.includes(keyT),/"data":"[A-Za-z0-9_-]+"/.test(all)],[false,false,true],"no name, no word, no figure, and not the key");
+
+/* ---- paused, stopped ------------------------------------------------------------------------- */
+await T.ev("(V.team={p:'mine'},r.render())");await T.tap("[data-tmpause]");const at=DB.prepare("SELECT at FROM slots WHERE slot='t'").get().at;await T.ev("(S.goals.steps=9999,st.saveDB())");await wait(7000);
+eq(DB.prepare("SELECT at FROM slots WHERE slot='t'").get().at,at,"paused: nothing goes");
+await T.tap("[data-tmstop]");await T.tap("#sheet [data-confirmok]");eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"stopped: the server is empty of them");
+eq(await until(()=>C.ev("!!S.people[0].gone&&!S.people[0].lv")),true,"and the coach is told so on the page");eq(await C.p.$$eval("#app [data-tmed],#app [data-tmfix],#app [data-tmsay]",a=>a.length),0,"with nothing more to send them");await C.shot("c7_stopped");
+
+/* ---- invited by a coach, with a plan ----------------------------------------------------------- */
+await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Lina");await C.tap("[data-tmwhogo]");await C.p.waitForSelector("[data-stgo]");await C.tap("[data-stinv]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.shot("c8_invite");await C.tap('[data-tminvsend="share"]');
+const inv=await C.sent(),l2=(/#j=\S+/.exec(inv)||[""])[0];eq([l2.length,inv.length<160],[25,true],"her invitation is a line and a link: "+inv.replace(/\n/g," / "));
+const IOS="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const L=await phone("lina",{hash:l2,ua:IOS});eq(await L.p.$$eval("[data-tmlinkcopy]",a=>a.length),1,"in an iPhone's Safari: open it in the app, before anything is used up");await L.shot("l1_ios");
+await L.tap("[data-tmlinkgo]");await L.p.waitForSelector('[data-tmjoin="1"]');await L.shot("l2_join");await L.tap('[data-tmjoin="1"]');eq(await L.ev("[!!V.assess,S.helpers.length,!!S.helpers[0].lv]"),[true,1,true],"accepted: the questions first");
+/* A link pasted, as a message is. */
+const P=await phone("paste");await P.tap("[data-welinv]");await P.p.fill("#tm_txt",inv);await P.tap("[data-tmread]");eq(await until(()=>P.ev("V.team&&V.team.err==='used'")),true,"pasted, a link is read as a link; this one is used");
+/* Everything deleted: everything. */
+await C.ev("ac.ACT.wipe('DELETE')");eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"Delete everything empties the server too");
+eq(errs,[],"no errors on any phone");
+console.log(pass+" passed, "+fail+" failed");await browser.close();H.srv.close();H.srv.closeAllConnections();process.exit(fail?1:0);

@@ -124,7 +124,7 @@ jobs:
         if: matrix.shard == 1
         env:
           BUNYAN_URL: http://localhost:8765/index.html
-        run: node --no-warnings tests/cloud-e2e.mjs
+        run: node --no-warnings tests/cloud-e2e.mjs && node --no-warnings tests/backup-e2e.mjs && node --no-warnings tests/live-e2e.mjs
 
   coach-eval:
     name: Coach evaluation

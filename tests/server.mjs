@@ -167,5 +167,58 @@ eq((await call("GET","/nowhere",null,tokB)).status,404,"an unknown route");
   eq((await raw("PUT","/b/"+"B".repeat(22),B,w))[0],429,"a flood of new ones is stopped for the day");env.DB.raw.prepare("DELETE FROM backups").run();
 }
 
+/* ---- following along: rooms, invitations, a word to a phone (5.29) ------------------------------ */
+{const W="A".repeat(43),X="B".repeat(43),R="r".repeat(22),D=(n=60,c="Q")=>c.repeat(n);
+  const raw=async(m,p,b,w,type="text/plain")=>{const r=await worker.fetch(new Request("https://api.example"+p,{method:m,headers:{Origin:ORIGIN,Authorization:"Bearer "+w,"Content-Type":type},body:b}),env);return [r.status,await r.json()];};
+  const poll=l=>call("POST","/r/poll",{l}).then(r=>r.body.l);
+  const [s1,a1]=await raw("PUT","/r/"+R+"/t",D(),W);eq([s1,a1.at>0],[200,true],"a room is made by the first note left in it");
+  eq((await raw("PUT","/r/"+R+"/t",D(),X))[0],404,"another word cannot write in it");
+  eq(await poll([{id:R,word:X,slot:"t",since:0}]),[],"nor read, nor learn that it is there");
+  eq(await poll([{id:R,word:W,slot:"t",since:0}]),[{id:R,at:a1.at,data:D()}],"the other phone reads it");
+  eq(await poll([{id:R,word:W,slot:"t",since:a1.at},{id:R,word:W,slot:"c",since:0}]),[],"nothing new is nothing sent");
+  const [,a2]=await raw("PUT","/r/"+R+"/t",D(70),W);eq(a2.at>a1.at,true,"each note is later than the one before");
+  eq(env.DB.raw.prepare("SELECT word FROM rooms").get().word===W,false,"the word itself is not kept");
+  eq([(await raw("PUT","/r/"+R+"/t","short",W))[0],(await raw("PUT","/r/"+R+"/t","{not: 'locked'}".repeat(5),W))[0],(await raw("PUT","/r/"+R+"/t",D(400001),W))[0]],[400,400,413],"only something locked, and not without end");
+  /* told */
+  const kp=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]),pub=new Uint8Array(await crypto.subtle.exportKey("raw",kp.publicKey)),auth=crypto.getRandomValues(new Uint8Array(16)),sent=[];
+  env.PUSH_FETCH=async(u,o)=>{sent.push([u,o]);return {status:u.includes("dead")?410:201};};
+  const sub=(e,slot="c")=>raw("PUT","/r/"+R+"/"+slot+"/sub",JSON.stringify({endpoint:e,p256dh:b64u(pub),auth:b64u(auth),lang:"ar"}),W,"application/json");
+  eq([(await sub("https://evil.example/x"))[0],(await sub("http://fcm.googleapis.com/x"))[0],(await sub("https://fcm.googleapis.com.evil.example/x"))[0],(await sub("https://fcm.googleapis.com@evil.example/x"))[0]],[400,400,400,400],"only the phones' own services are ever called");
+  eq((await sub("https://fcm.googleapis.com/fcm/send/one"))[0],200,"a phone asks to be told");await sub("https://web.push.apple.com/dead");
+  await raw("PUT","/r/"+R+"/t",D(),W);eq(sent.length,0,"a note alone tells nobody");
+  await raw("PUT","/r/"+R+"/t?say=nonsense",D(),W);eq(sent.length,0,"nor does a kind that does not exist");
+  await raw("PUT","/r/"+R+"/t?say=ans",D(),W);eq(sent.length,2,"one that says so does");
+  eq(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM subs").get().n,1,"a phone no longer there is forgotten");
+  await raw("PUT","/r/"+R+"/t?say=ans",D(),W);eq(sent.length,2,"not twice in a breath");
+  await raw("PUT","/r/"+R+"/c?say=sug",D(),W);eq(sent.length,2,"and never the side that wrote it");
+  /* opened as a phone does (RFC 8291) */
+  {const [u,o]=sent.find(x=>x[0].includes("fcm")),b=o.body,te=new TextEncoder(),hk=async(ikm,salt,info,n)=>new Uint8Array(await crypto.subtle.deriveBits({name:"HKDF",hash:"SHA-256",salt,info},await crypto.subtle.importKey("raw",ikm,"HKDF",false,["deriveBits"]),n*8));
+    const salt=b.slice(0,16),as=b.slice(21,21+b[20]),sh=new Uint8Array(await crypto.subtle.deriveBits({name:"ECDH",public:await crypto.subtle.importKey("raw",as,{name:"ECDH",namedCurve:"P-256"},false,[])},kp.privateKey,256));
+    const ikm=await hk(sh,auth,new Uint8Array([...te.encode("WebPush: info\0"),...pub,...as]),32),key=await crypto.subtle.importKey("raw",await hk(ikm,salt,te.encode("Content-Encoding: aes128gcm\0"),16),"AES-GCM",false,["decrypt"]);
+    const pt=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:await hk(ikm,salt,te.encode("Content-Encoding: nonce\0"),12)},key,b.slice(21+b[20])));
+    eq([new TextDecoder().decode(pt.slice(0,-1)),pt[pt.length-1]],['{"k":"ans","l":"ar"}',2],"the phone opens it: a kind and a language, nothing else");
+    const m=/^vapid t=([^.]+\.([^.]+))\.([^,]+), k=(.+)$/.exec(o.headers.Authorization),vk=await crypto.subtle.importKey("raw",unb64u(m[4]),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+    eq([await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},vk,unb64u(m[3]),te.encode(m[1])),JSON.parse(new TextDecoder().decode(unb64u(m[2]))).aud,(await call("GET","/push/key")).body.key===m[4]],[true,"https://fcm.googleapis.com",true],"signed with the key the phones were given");}
+  await raw("DELETE","/r/"+R+"/c/sub",JSON.stringify({endpoint:"https://fcm.googleapis.com/fcm/send/one"}),W);eq(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM subs").get().n,0,"asked to stop: forgotten");
+  /* stopped */
+  await raw("DELETE","/r/"+R,undefined,X);eq((await poll([{id:R,word:W,slot:"t",since:0}])).length,1,"only one of the two can stop it");
+  await raw("DELETE","/r/"+R,undefined,W);
+  eq([await poll([{id:R,word:W,slot:"t",since:0}]),env.DB.raw.prepare("SELECT COUNT(*) AS n FROM slots").get().n,(await raw("PUT","/r/"+R+"/c",D(),W))[0]],[[{id:R,gone:1}],0,410],"emptied at once, the other told, and nothing more goes in");
+  /* an invitation */
+  const I="i".repeat(22),c1="c".repeat(22),c2="d".repeat(22),take=(c,w=W)=>raw("POST","/i/"+I,JSON.stringify({claim:c}),w,"application/json");
+  eq((await raw("PUT","/i/"+I,D(),W))[0],200,"an invitation left");eq((await raw("PUT","/i/"+I,D(80),X))[0],410,"never written over");
+  eq((await take(c1,X))[0],404,"the wrong word is no invitation");
+  eq([await take(c1),(await take(c2))[0],(await take(c1))[0]],[[200,{data:D()}],410,200],"the first phone has it, again if its connection dropped; no other does");
+  await raw("DELETE","/i/"+I,undefined,W);eq([(await take(c1))[0],env.DB.raw.prepare("SELECT data FROM invites").get().data],[410,""],"kept by that phone: nothing of it is left here");
+  const J="j".repeat(22);await raw("PUT","/i/"+J,D(),W);env.DB.raw.prepare("UPDATE invites SET until=1 WHERE id=?").run(J);
+  eq((await raw("POST","/i/"+J,JSON.stringify({claim:c1}),W,"application/json"))[1].error,"expired","not for ever");}
+
+/* ---- on a server of one's own (server/host.mjs) ------------------------------------------- */
+{const {start}=await import("../server/host.mjs"),h=await start({url:"http://localhost:8797",port:8797,data:""}),U="http://localhost:8797",st=p=>fetch(U+p).then(r=>r.status);
+  eq([await st("/"),await st("/js/app.js"),await st("/sw.js"),await st("/foods.json")],[200,200,200,200],"the app is served");
+  eq([await st("/server/worker.js"),await st("/tests/server.mjs"),await st("/CLAUDE.md"),await st("/.git/config"),await st("/js/%2e%2e/CLAUDE.md"),await st("/js/..%2f..%2fetc/passwd"),await st("/js/engine/test/team.test.js"),await st("/source/x.pdf")],[404,404,404,404,404,404,404,404],"and nothing else");
+  eq(await fetch(U+"/js/data/cloud.js").then(r=>r.text()).then(t=>/url:"http:\/\/localhost:8797\/api"/.test(t)),true,"and it knows its server by itself");
+  eq(await fetch(U+"/api/push/key").then(r=>r.json()).then(o=>o.key.length),87,"which answers beside it");h.srv.close();h.srv.closeAllConnections();}
+
 console.log(pass+" passed, "+fail+" failed");
 process.exit(fail?1:0);

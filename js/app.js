@@ -10,6 +10,8 @@ import {register as profileTaps} from "./ui/handlers/profile.js";
 import {register as cloudTaps} from "./ui/handlers/cloud.js";
 import {register as backupTaps} from "./ui/autobackup.js";
 import {initAutoBackup} from "./engine/backup.js";
+import {CLOUD} from "./data/cloud.js";
+import {teamLib} from "./ui/views/profile.js";
 import {pushCommit} from "./engine/cloud.js";
 import * as W from "./ui/workout.js";
 import {followPhone, initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, startupNote, storageKey} from "./state.js";
@@ -376,8 +378,16 @@ loadStored(function(){ smartBoot(); applyExReconcile(); fixLogsNow();
   var ph=/[#&]plan=([^&]+)/.exec(location.hash||"");
   if(ph&&S.onboarded){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
     loadExDB(function(){decodePlan(decodeURIComponent(ph[1])).then(function(g){openSheet("recvplan",g?{got:g,done:{}}:{text:ph[1],err:1});});});}
+  /* Following along (js/ui/live.js), only where there is a server: a link tapped, a notification, or a pair that is live. */
+  if(CLOUD.url){
+    var jh=/[#&]j=([A-Za-z0-9_-]{22})/.exec(location.hash||""),th=/[#&]t=(mine|people)/.exec(location.hash||"");
+    if(jh||th){try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+      loadExDB(function(){teamLib(function(m){if(jh)m.fromLink(jh[1],true);else toTeam(th[1]);});});}
+    else if((S.helpers||[]).concat(S.people||[]).some(function(x){return x.lv;})||S.stops)import("./ui/live.js").then(function(m){m.initLive();}).catch(function(){});}
   if(S.active)loadExDB(function(){if(S.active&&bootDraft&&JSON.stringify(V.draft)===bootDraft){bootDraft="";syncDraft();render();}});
   render(); });
+function toTeam(p){if(V.sheet)closeSheet();V.assess=false;V.coach=false;V.pset=false;V.tab="profile";V.team={p:p};teamLib(function(){render();window.scrollTo(0,0);});}
+if(CLOUD.url&&"serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&/^(mine|people)$/.test(e.data.team))toTeam(e.data.team);});
 /* The intro belongs to a cold start, not to every document load. A reload for any
    reason — a service worker taking over, a crash recovery, the OS reclaiming the
    tab — used to replay it, which reads as the app restarting. */

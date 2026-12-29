@@ -25,6 +25,41 @@ newest locked copy of its log and one from about a week before. They are locked 
 made from the person's code, which is never sent: nobody here can open them. Turning it off deletes them.
 `js/data/cloud.js` `board` turns the sign-in and the board on; the backup needs only `url`.
 
+For **following along** (`/r/…`, `/i/…`, `js/engine/room.js`) it keeps, for each pair of a person and someone who
+helps them: what each last left for the other, locked on their phones; when it changed; an invitation until it is
+opened, once, or two weeks; and, for a phone that asked for notifications, the address its maker gave it. A
+notification says one of five general things ("Your coach suggests a change") and never a name or a figure. When
+either of them stops, it is emptied at once. `/push/key` is made by the server itself, the first time.
+
+## On a server of your own (no Cloudflare)
+
+Any machine with Node.js 22 or newer. The app and its server run together, and the app finds its server by itself:
+nothing in the app is edited.
+
+1. Put the project on the machine (`git clone`). Never copy `source/` there.
+2. Point a name at it, for example `bunyan.example`, and put something in front that gives it https. With Caddy
+   this is the whole file:
+
+   ```
+   bunyan.example {
+     reverse_proxy 127.0.0.1:8080
+   }
+   ```
+
+3. Run it, and keep it running (systemd, pm2, or the host's own way):
+
+   ```
+   PUBLIC_URL=https://bunyan.example DATA=/var/lib/bunyan/bunyan.db node server/host.mjs
+   ```
+
+4. Copy the `DATA` file somewhere else every day. It is the whole database.
+
+https is needed: without it phones neither install the app nor show notifications. **A new address is a new app to a
+phone**: what people logged at the old address does not move by itself. Each person takes a backup there (Settings,
+Backup and reset) and restores it at the new one. Decide on the address before inviting people.
+
+`node tests/live-e2e.mjs` runs exactly this, with phones, on your own machine.
+
 ## Passkeys and the app's address
 
 The app stays on GitHub Pages (owner, 18 Dec). On the free plan, GitHub Pages

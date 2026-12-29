@@ -273,4 +273,12 @@ function weigh(ch,off){
   var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
   return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}
 
-export {bare, cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+/* What they train now, set by set (5.29, js/ui/live.js). */
+function cleanNow(o){return o&&typeof o==="object"&&str(o.e)?{n:str(o.n,60),e:str(o.e,120),i:Math.round(nn(o.i,0,99)),of:Math.round(nn(o.of,0,99)),d:Math.round(nn(o.d,0,999)),t:Math.round(nn(o.t,0,999)),s:nn(o.s,0,4e12)}:null;}
+/* Two that wait are one: the later figure for the same thing, the rest of both, and the latest words. ats: every
+   message in it, so each is known to be answered. */
+function joined(a,b){
+  if(!a)return Object.assign(b,{ats:[b.at]});
+  return {at:b.at,ats:(a.ats||[a.at]).concat(b.at).slice(-10),from:b.from||a.from,note:b.note||a.note,ch:a.ch.filter(function(x){return !b.ch.some(function(y){return y.f===x.f;});}).concat(b.ch)};}
+
+export {cleanNow, joined, bare, cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};

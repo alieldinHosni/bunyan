@@ -1,12 +1,14 @@
 /* Bunyan server — a Cloudflare Worker, with a D1 database (server/schema.sql).
    The app stays offline-first: everything still lives on the phone. This server is
-   only for two things the owner asked for on 17 Dec:
+   only for what the owner asked for on 17 and 29 Dec:
      1. signing in, with a passkey (Face ID, a fingerprint or the phone's code), so a
         person is the same person on the board from any of their devices;
      2. the commitment board: groups joined by an invite code, and a public board people
         choose to appear on, comparing how well each person keeps their OWN plan.
      3. the automatic backup (29 Dec): a locked copy of the log, left by a phone that turned it on. It is
         locked before it is sent, with a key made from a code only the person has: nothing here can open it.
+     4. following along (29 Dec): a person who trains and someone who helps them each leave the other a locked
+        note, invitations opened once, and a word to a phone that asked for one (push.js).
    It never receives a workout, a weight, a meal or a photo it could read. What it keeps is listed at
    the top of schema.sql.
 
@@ -20,6 +22,7 @@
    Every answer is JSON. A failure is {error: "<code>"} with a 4xx status; the app turns
    the code into words in the person's language (js/engine/cloud.js). */
 import {b64u, randomB64u, sha256, verifyAssertion, verifyRegistration} from "./webauthn.js";
+import {goodEndpoint, sendPush, vapid} from "./push.js";
 
 var DAY=864e5, SESSION_DAYS=180, CHALLENGE_MS=5*60e3;
 var MAX_GROUPS=20, MAX_MEMBERS=100, PUBLIC_TOP=100;
@@ -252,9 +255,102 @@ async function deleteBackup(req,env,id){
   await env.DB.batch([env.DB.prepare("DELETE FROM backup_parts WHERE id=?").bind(id),env.DB.prepare("DELETE FROM backups WHERE id=?").bind(id)]);
   return {ok:true};}
 
+/* ---- following along (js/engine/room.js) -----------------------------------------------
+   /r/<id>/<slot>: id and word come from the key the two phones share, which is never sent here. */
+var R_MAX=4e5,R_NEW_A_DAY=2000,R_KEEP=200*DAY,R_GONE=60*DAY,SAY=/^(sug|msg|ans|need|join)$/,SUBS=4,SAY_GAP=20e3,SAY_DAY=30;
+function locked(data,max){if(data.length>max)fail("too_big",413);if(data.length<30||/[^A-Za-z0-9_-]/.test(data))fail("bad_data");return data;}
+async function roomOf(req,env,id){
+  var h=await wordOf(req),r=await env.DB.prepare("SELECT * FROM rooms WHERE id=?").bind(id).first();
+  if(r&&r.word!==h)fail("not_found",404);
+  if(r&&r.gone)fail("gone",410);
+  return {r:r,h:h};}
+function later(ctx,p){p=p.catch(function(){});return ctx&&ctx.waitUntil?(ctx.waitUntil(p),null):p;}
+async function putSlot(req,env,ctx,id,slot,url){
+  if(+(req.headers.get("Content-Length")||0)>R_MAX)fail("too_big",413);
+  var x=await roomOf(req,env,id),D=env.DB,now=Date.now(),data=locked(await req.text(),R_MAX),say=url.searchParams.get("say");
+  if(!x.r){
+    if((await D.prepare("SELECT COUNT(*) AS n FROM rooms WHERE made>?").bind(now-DAY).first()).n>=R_NEW_A_DAY)fail("busy",429);
+    /* Those nobody has written to for a long time go as new ones come. */
+    await D.batch([D.prepare("DELETE FROM slots WHERE id IN (SELECT id FROM rooms WHERE seen<?)").bind(now-R_KEEP),D.prepare("DELETE FROM subs WHERE id IN (SELECT id FROM rooms WHERE seen<?)").bind(now-R_KEEP),
+      D.prepare("DELETE FROM rooms WHERE seen<? OR gone=1 AND seen<?").bind(now-R_KEEP,now-R_GONE),
+      D.prepare("INSERT INTO rooms(id,word,made,seen) VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING").bind(id,x.h,now,now)]);
+    x=await roomOf(req,env,id);}
+  await D.batch([D.prepare("INSERT INTO slots(id,slot,at,data) VALUES(?,?,?,?) ON CONFLICT(id,slot) DO UPDATE SET at=MAX(excluded.at,slots.at+1),data=excluded.data").bind(id,slot,now,data),
+    D.prepare("UPDATE rooms SET seen=? WHERE id=?").bind(now,id)]);
+  var at=(await D.prepare("SELECT at FROM slots WHERE id=? AND slot=?").bind(id,slot).first()).at;
+  if(say&&SAY.test(say))await later(ctx,tell(env,id,slot==="t"?"c":"t",say));
+  return {at:at};}
+/* The phones on the other side that asked to be told: not twice in a breath, nor all day long. */
+async function tell(env,id,slot,say){
+  var D=env.DB,now=Date.now(),day=Math.floor(now/DAY),l=(await D.prepare("SELECT * FROM subs WHERE id=? AND slot=?").bind(id,slot).all()).results||[];
+  await Promise.all(l.map(async function(s){
+    var n=s.day===day?s.n:0;if(now-s.last<SAY_GAP||n>=SAY_DAY)return;
+    await D.prepare("UPDATE subs SET last=?,day=?,n=? WHERE id=? AND slot=? AND endpoint=?").bind(now,day,n+1,id,slot,s.endpoint).run();
+    var st=await sendPush(env,s,{k:say,l:s.lang});
+    if(st===404||st===410)await D.prepare("DELETE FROM subs WHERE endpoint=?").bind(s.endpoint).run();}));}
+/* What changed in any of them since each was last read: one question for a coach with many people. */
+async function poll(req,env){
+  var b=await body(req),l=Array.isArray(b.l)?b.l.slice(0,60):[],D=env.DB,out=[];
+  l=l.filter(function(x){return x&&/^[A-Za-z0-9_-]{22}$/.test(x.id)&&/^[A-Za-z0-9_-]{43}$/.test(x.word)&&/^[tc]$/.test(x.slot);});
+  if(!l.length)return {l:[]};
+  var q=l.map(function(){return "?";}).join(),ids=l.map(function(x){return x.id;}),
+    rs=(await D.prepare("SELECT id,word,gone FROM rooms WHERE id IN ("+q+")").bind(...ids).all()).results||[],
+    ss=(await D.prepare("SELECT id,slot,at FROM slots WHERE id IN ("+q+")").bind(...ids).all()).results||[];
+  for(var i=0;i<l.length;i++){
+    var x=l[i],r=rs.filter(function(y){return y.id===x.id;})[0],s=ss.filter(function(y){return y.id===x.id&&y.slot===x.slot;})[0];
+    if(!r||r.word!==await hashToken(x.word))continue;
+    if(r.gone){out.push({id:x.id,gone:1});continue;}
+    if(!s||s.at<=(+x.since||0))continue;
+    var d=await D.prepare("SELECT at,data FROM slots WHERE id=? AND slot=?").bind(x.id,x.slot).first();
+    if(d)out.push({id:x.id,at:d.at,data:d.data});}
+  return {l:out};}
+/* Stopped by either: emptied at once. */
+async function dropRoom(req,env,id){
+  var h=await wordOf(req),D=env.DB,r=await D.prepare("SELECT word FROM rooms WHERE id=?").bind(id).first();
+  if(!r||r.word!==h)return {ok:true};
+  await D.batch([D.prepare("DELETE FROM slots WHERE id=?").bind(id),D.prepare("DELETE FROM subs WHERE id=?").bind(id),D.prepare("UPDATE rooms SET gone=1,seen=? WHERE id=?").bind(Date.now(),id)]);
+  return {ok:true};}
+async function putSub(req,env,id,slot){
+  var x=await roomOf(req,env,id),b=await body(req),D=env.DB;if(!x.r)fail("not_found",404);
+  if(!goodEndpoint(String(b.endpoint||""))||!/^[A-Za-z0-9_-]{87}$/.test(b.p256dh)||!/^[A-Za-z0-9_-]{22}$/.test(b.auth))fail("bad_data");
+  await D.prepare("INSERT INTO subs(id,slot,endpoint,p256dh,auth,lang) VALUES(?,?,?,?,?,?) ON CONFLICT(id,slot,endpoint) DO UPDATE SET p256dh=excluded.p256dh,auth=excluded.auth,lang=excluded.lang")
+    .bind(id,slot,b.endpoint,b.p256dh,b.auth,b.lang==="ar"?"ar":"en").run();
+  /* The newest few phones. */
+  await D.prepare("DELETE FROM subs WHERE id=? AND slot=? AND rowid NOT IN (SELECT rowid FROM subs WHERE id=? AND slot=? ORDER BY rowid DESC LIMIT "+SUBS+")").bind(id,slot,id,slot).run();
+  return {ok:true};}
+async function dropSub(req,env,id,slot){
+  var x=await roomOf(req,env,id),b=await body(req);if(x.r)await env.DB.prepare("DELETE FROM subs WHERE id=? AND slot=? AND endpoint=?").bind(id,slot,String(b.endpoint||"")).run();
+  return {ok:true};}
+
+/* ---- an invitation: a short link, opened by one phone ----------------------------------- */
+var I_MAX=3e5,I_DAYS=14,I_NEW_A_DAY=2000;
+async function putInvite(req,env,id){
+  if(+(req.headers.get("Content-Length")||0)>I_MAX)fail("too_big",413);
+  var h=await wordOf(req),D=env.DB,now=Date.now(),data=locked(await req.text(),I_MAX);
+  await D.prepare("DELETE FROM invites WHERE until<?").bind(now-30*DAY).run();
+  await D.prepare("UPDATE invites SET data='' WHERE data<>'' AND (until<? OR claimed<?)").bind(now,now-DAY).run();
+  if((await D.prepare("SELECT COUNT(*) AS n FROM invites WHERE made>?").bind(now-DAY).first()).n>=I_NEW_A_DAY)fail("busy",429);
+  if(await D.prepare("SELECT 1 AS x FROM invites WHERE id=?").bind(id).first())fail("used",410);
+  await D.prepare("INSERT INTO invites(id,word,made,until,data) VALUES(?,?,?,?,?)").bind(id,h,now,now+I_DAYS*DAY,data).run();
+  return {until:now+I_DAYS*DAY};}
+/* The first phone to ask has it, and may ask again for a day (a connection lost on the way); no other can. */
+async function takeInvite(req,env,id){
+  var h=await wordOf(req),b=await body(req),D=env.DB,now=Date.now();if(!/^[A-Za-z0-9_-]{22}$/.test(b.claim||""))fail("bad_data");
+  var c=await hashToken(b.claim);
+  await D.prepare("UPDATE invites SET claim=?,claimed=? WHERE id=? AND word=? AND claim IS NULL AND until>?").bind(c,now,id,h,now).run();
+  var r=await D.prepare("SELECT * FROM invites WHERE id=? AND word=?").bind(id,h).first();
+  if(!r)fail("not_found",404);
+  if(!r.claim)fail("expired",410);
+  if(r.claim!==c||!r.data||r.claimed<now-DAY)fail("used",410);
+  return {data:r.data};}
+/* Taken in and kept by that phone, or called back by whoever sent it. */
+async function dropInvite(req,env,id){
+  var h=await wordOf(req);await env.DB.prepare("UPDATE invites SET data='',until=? WHERE id=? AND word=?").bind(Date.now(),id,h).run();
+  return {ok:true};}
+
 /* ---- the routes ------------------------------------------------------------------- */
-async function route(req,env){
-  var url=new URL(req.url),p=url.pathname.replace(/\/+$/,""),m=req.method;
+async function route(req,env,ctx){
+  var url=new URL(req.url),p=url.pathname.replace(/\/+$/,"").replace(/^\/api(?=\/)/,""),m=req.method;
   if(!env.RP_ID||!origins(env).length)fail("not_configured",500);
   if(m==="POST"&&p==="/auth/register/start")return registerStart(req,env);
   if(m==="POST"&&p==="/auth/register/finish")return registerFinish(req,env);
@@ -274,15 +370,26 @@ async function route(req,env){
   if(bk&&m==="PUT")return putBackup(req,env,bk[1],url);
   if(bk&&m==="GET")return getBackup(req,env,bk[1],url);
   if(bk&&m==="DELETE")return deleteBackup(req,env,bk[1]);
+  if(m==="POST"&&p==="/r/poll")return poll(req,env);
+  if(m==="GET"&&p==="/push/key")return {key:(await vapid(env)).pub};
+  var rm=/^\/r\/([A-Za-z0-9_-]{22})(?:\/([tc])(\/sub)?)?$/.exec(p);
+  if(rm&&m==="PUT"&&rm[3])return putSub(req,env,rm[1],rm[2]);
+  if(rm&&m==="DELETE"&&rm[3])return dropSub(req,env,rm[1],rm[2]);
+  if(rm&&m==="PUT"&&rm[2])return putSlot(req,env,ctx,rm[1],rm[2],url);
+  if(rm&&m==="DELETE"&&!rm[2])return dropRoom(req,env,rm[1]);
+  var iv=/^\/i\/([A-Za-z0-9_-]{22})$/.exec(p);
+  if(iv&&m==="PUT")return putInvite(req,env,iv[1]);
+  if(iv&&m==="POST")return takeInvite(req,env,iv[1]);
+  if(iv&&m==="DELETE")return dropInvite(req,env,iv[1]);
   fail("not_found",404);}
 
 export default {
-  async fetch(req,env){
+  async fetch(req,env,ctx){
     if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors(req,env)});
     /* Only the app may call it from a browser. */
     var o=req.headers.get("Origin");
     if(o&&origins(env).indexOf(o)<0)return json(req,env,{error:"origin"},403);
-    try{return json(req,env,await route(req,env));}
+    try{return json(req,env,await route(req,env,ctx));}
     catch(e){
       if(e instanceof Fail)return json(req,env,{error:e.code},e.status);
       return json(req,env,{error:"server"},500);}}};

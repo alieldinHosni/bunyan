@@ -1,3 +1,14 @@
+# BUNYAN 5.29 — following along, built and waiting for its server — 29 December 2026
+
+Owner: "super easy and effective so I can track my trainee live"; "I don't want my data to be used or taken"; "Design them and make them ready until I host this on a server". All of it is hidden until `js/data/cloud.js` has an address.
+- **One link, once** (`js/engine/room.js`): …/#j= and 22 letters. The key of the pair is in the invitation, locked with what stands after the #, which a browser never sends. The first phone to open it has it and it is gone from the server; two weeks at most. On an iPhone, Safari and the app on the home screen keep separate logs, so there the page says to open it in the app first.
+- **Live** (`js/ui/live.js`): what the coach may see goes a second or two after it changes; what is trained now goes set by set. The coach's pages look every four seconds while open, once a minute otherwise. "Training now" leads the list of people. Paused with a switch; stopped by either, the server is emptied at once and the other told.
+- **A suggestion** is on the phone by itself, waits as before until it is answered, and the answer goes back by itself. Without a connection it waits and goes later. An update that comes while the coach is changing the plan moves only what was not touched.
+- **Notifications**, asked for with a switch: a suggestion, a message; for a coach, an answer, an accepted invitation, someone who needs them. Not each set. General words only: no name and no figure on a lock screen, nor through the phone makers' services.
+- **The server** (`server/worker.js`, `push.js`) holds locked notes, times and sizes. It runs on Cloudflare or on any machine (`server/host.mjs`, Node 22+, one command, the app with it).
+- With it goes the automatic backup (5.16), built before and waiting for the same address.
+- Tested: `tests/server.mjs`, `tests/live-e2e.mjs` (two phones and the real server, both languages), `tests/backup-e2e.mjs`. Not tested on a real iPhone or Android, nor a real notification delivered: that needs the server on the internet.
+
 # BUNYAN 5.27 — a coach builds the whole plan — 29 December 2026
 
 Owner: "the coach can actually build the whole training and food plan for their trainee … full access to the exercises and food library … build their trainee's profile, add the email and invite them … super organized in case the coach has a lot of trainees".

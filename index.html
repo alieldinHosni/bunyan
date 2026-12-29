@@ -21,6 +21,8 @@
 <link rel="modulepreload" href="./js/ui/handlers/cloud.js">
 <link rel="modulepreload" href="./js/ui/autobackup.js">
 <link rel="modulepreload" href="./js/engine/backup.js">
+<link rel="modulepreload" href="./js/data/cloud.js">
+<link rel="modulepreload" href="./js/ui/views/profile.js">
 <link rel="modulepreload" href="./js/engine/cloud.js">
 <link rel="modulepreload" href="./js/ui/workout.js">
 <link rel="modulepreload" href="./js/state.js">
@@ -51,7 +53,6 @@
 <link rel="modulepreload" href="./js/ui/render.js">
 <link rel="modulepreload" href="./js/ui/views/train.js">
 <link rel="modulepreload" href="./js/ui/views/food.js">
-<link rel="modulepreload" href="./js/ui/views/profile.js">
 <link rel="modulepreload" href="./js/ui/scrub.js">
 <link rel="modulepreload" href="./js/ui/ruler.js">
 <link rel="modulepreload" href="./js/i18n/bidi.js">
@@ -121,7 +122,10 @@
 <link rel="modulepreload" href="./js/ui/youpage.js">
 <link rel="modulepreload" href="./js/ui/tour.js">
 <link rel="modulepreload" href="./js/ui/cloudsheets.js">
-<link rel="modulepreload" href="./js/data/cloud.js">
+<link rel="modulepreload" href="./js/ui/road.js">
+<link rel="modulepreload" href="./js/ui/views/progress.js">
+<link rel="modulepreload" href="./js/ui/glyphs.js">
+<link rel="modulepreload" href="./js/ui/settings.js">
 <link rel="modulepreload" href="./js/db.js">
 <link rel="modulepreload" href="./js/ui/haptic.js">
 <link rel="modulepreload" href="./js/engine/phase.js">
@@ -138,7 +142,6 @@
 <link rel="modulepreload" href="./js/ui/exfind.js">
 <link rel="modulepreload" href="./js/ui/exfilters.js">
 <link rel="modulepreload" href="./js/ui/dose.js">
-<link rel="modulepreload" href="./js/ui/glyphs.js">
 <link rel="modulepreload" href="./js/data/tabler.js">
 <link rel="modulepreload" href="./js/engine/corrective.js">
 <link rel="modulepreload" href="./js/ui/art.js">
@@ -159,7 +162,6 @@
 <link rel="modulepreload" href="./js/engine/retarget.js">
 <link rel="modulepreload" href="./js/engine/logfix.js">
 <link rel="modulepreload" href="./js/ui/views/coach.js">
-<link rel="modulepreload" href="./js/ui/views/progress.js">
 <link rel="modulepreload" href="./js/ui/sheets.js">
 <link rel="modulepreload" href="./js/ui/steady.js">
 <link rel="modulepreload" href="./js/ui/fig3d.js">
@@ -170,8 +172,6 @@
 <link rel="modulepreload" href="./js/ui/views/home.js">
 <link rel="modulepreload" href="./js/engine/energy.js">
 <link rel="modulepreload" href="./js/ui/bodyneeds.js">
-<link rel="modulepreload" href="./js/ui/road.js">
-<link rel="modulepreload" href="./js/ui/settings.js">
 <link rel="modulepreload" href="./js/engine/zones.js">
 <link rel="modulepreload" href="./js/engine/sun.js">
 <link rel="modulepreload" href="./js/data/tzplaces.js">
@@ -199,13 +199,13 @@
 <link rel="modulepreload" href="./js/engine/figures.js">
 <link rel="modulepreload" href="./js/engine/watch.js">
 <link rel="modulepreload" href="./js/coach/monthly.js">
+<link rel="modulepreload" href="./js/ui/facts.js">
 <link rel="modulepreload" href="./js/knowledge/phases.js">
 <link rel="modulepreload" href="./js/knowledge/imbalances.js">
 <link rel="modulepreload" href="./js/engine/needs.js">
 <link rel="modulepreload" href="./js/engine/dayfuel.js">
 <link rel="modulepreload" href="./js/coach/volume.js">
 <link rel="modulepreload" href="./js/coach/autoreg.js">
-<link rel="modulepreload" href="./js/ui/facts.js">
 <link rel="modulepreload" href="./js/ui/lstats.js">
 <link rel="modulepreload" href="./js/coach/energy.js">
 <link rel="modulepreload" href="./js/knowledge/cardio.js">
@@ -7497,6 +7497,10 @@ body:has(.tm-jt) #cfab{display:none}
 .tm-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);margin-top:var(--s4)}
 .tm-two .btn{margin:0}
 .tm-new .tm-h{margin-top:0}
+.tm-now{border-color:var(--ok)}
+.tm-now .tm-ln{margin:var(--s1) 0 var(--s3)}
+.tm-p small.ok{color:var(--ok)}
+.tm-ol{margin:var(--s4) 0 var(--s5);padding-inline-start:var(--s5)}.tm-ol li{margin-bottom:var(--s3);font-size:calc(16px*var(--tx));line-height:1.45}
 .tm-nw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:68px;padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised);color:var(--text);text-align:start}
 .tm-nw .ico-chev{flex:none;color:var(--sub)}
 .tm-w{display:block;width:100%;margin-top:var(--s2);overflow:visible}
