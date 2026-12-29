@@ -303,16 +303,6 @@ function vLogControl(e,row,secs,pair){
 /* ---- sets so far ----------------------------------------------------------------
    Delete leads the row (settled), the tick ends it and takes the set back. Delete asks
    inside the row itself, not in a sheet. */
-/* A logged set's numbers stay editable in place: fields.js saves a change through
-   editLoggedSet, as before. */
-function cellIn(i,k,v,label){
-  return '<input class="wcell num" type="number" inputmode="'+(k==="w"?'decimal':'numeric')+'" step="any" min="0" enterkeyhint="done" '
-   +'value="'+v+'" data-setidx="'+i+'" data-k="'+k+'" style="'+chW(v)+'" aria-label="'+esc(label)+'">';}
-function doneVals(e,r,timed,lbl){
-  var x=r.set,bwl=bwShare(e.name)>0;
-  if(timed)return cellIn(r.i,"r",num(x.r),lbl+', '+t("Duration"))+' '+t("s");
-  return (bwl?'+':'')+cellIn(r.i,"w",toDisp(x.w),lbl+', '+(bwl?t("Added weight"):t("Weight"))+' '+wUnit())+' '+wUnit()
-    +' × '+cellIn(r.i,"r",num(x.r),lbl+', '+t("Reps"));}
 /* What is said before the day's first set: a low day, the plan's notes. */
 function dayTop(a,doneAll){
   var h='';
@@ -472,11 +462,7 @@ function focusSets(e,plan,active,act){
   if(act){
     if(!e.sets.length)return '<div class="fw-sets" data-k="sl"></div>';
     plan=e.sets.map(function(x,i){return {i:i,done:true,wu:false,n:i+1};});}
-  return '<div class="fw-sets" data-k="sl"><div role="list" aria-label="'+t("Sets")+'">'
-   /* The last set taken back in one tap, for as long as the exercise is open (owner, 29 Dec, in a workout: "I logged a set by
-      mistake, now can't remove it"). Its place is kept from the start, across from +, so the circles do not move. */
-   +(act?'':'<button class="fw-add fw-back'+(e.sets.length?'':' off')+'" data-k="undolast" data-undolast="1"'+(e.sets.length?'':' disabled')+' aria-label="'+esc(t("Undo the last set"))+'">'+glyph("restore")+'</button>')
-   +plan.map(function(r){
+  return '<div class="fw-sets" data-k="sl"><div role="list" aria-label="'+t("Sets")+'">'+plan.map(function(r){
       var on=r.i===active,nm=r.wu?t("Warm-up"):t("Set")+' '+r.n;
       return '<span role="listitem" data-k="set:'+r.i+'"><button class="fw-set'+(r.done?' did':on?' on':'')+(r.done&&V.fresh===r.i?' fresh':'')+'" data-fwset="'+r.i+'" aria-label="'+esc(nm+(r.done?', '+t("Done"):on?', '+t("now"):''))+'">'
        +(r.done?IC.check:r.wu?'W':'<span class="num">'+r.n+'</span>')+'</button></span>';}).join("")
@@ -500,19 +486,30 @@ function setSheet(i){
   var a=S.active,e=a&&a.entries[V.logIdx];if(!e)return "";
   if(isActivity(e.name)){var x=e.sets[i];if(!x)return "";
     return '<h2>'+esc(exName(e.name))+'</h2><p class="fw-was"><b><span class="num">'+num(x.min)+'</span> '+esc(t("minutes"))+(num(x.km)?' · <span class="num">'+x.km+'</span> km':'')+(actRate(e.name,num(x.min),num(x.km))?' · <bdi dir="ltr">'+actRate(e.name,num(x.min),num(x.km))+'</bdi>':'')+'</b><span>'+esc(t(intensityOf(x.rpe||6)[1]))
-      +(x.iv?' · <bdi dir="ltr">'+ivText(x.iv)+'</bdi>':'')+(num(x.hr)?' · <span class="num">'+num(x.hr)+'</span> bpm':'')+(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal"):'')+'</span></p>'+setTools(i,true);}
+      +(x.iv?' · <bdi dir="ltr">'+ivText(x.iv)+'</bdi>':'')+(num(x.hr)?' · <span class="num">'+num(x.hr)+'</span> bpm':'')+(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal"):'')+'</span></p>'+setTools(i,true,false);}
   var r=rowPlan(e)[i];if(!r)return "";
   var kd=kindOfSet(e),lbl=r.wu?t("Warm-up"):t("Set")+' '+r.n,p=prevPerf(e.name);
   var ps=!r.wu&&p&&p.sets?p.sets.filter(function(x){return !x.wu;})[r.n-1]:null;
-  return '<h2>'+(r.wu?t("Warm-up"):t("Set")+' <span class="num">'+r.n+'</span>')+'</h2><p class="tiny">'+esc(r.wu?t("Not counted in volume or records"):exName(e.name)+(kd.timed?'':' · '+weightLabel(e)))+'</p>'
-   +(r.done?'<div class="fw-edit">'+doneVals(e,r,kd.timed,lbl)+'</div>':'')
+  /* Its numbers, as large as the page's and changed the same way: what was done, or, for a set still to come, what it
+     will start from. The set being done has its own on the page. */
+  var secs=kd.timed||kd.loaded,cur=i===e.sets.length,pre=!r.done&&(e.pre||{})[r.n]||{},own=r.done||!cur&&!r.wu;
+  var w=r.done?num(r.set.w):pre.w!=null?pre.w:num(V.draft.w),rp=r.done?num(r.set.r):pre.r!=null?pre.r:num(V.draft.r),bwl=bwShare(e.name)>0;
+  var cell=function(k,v,unit,say,step){
+    var st=function(d){return hb('<button data-setstp="'+i+'|'+k+'|'+(d*step)+'" aria-label="'+esc(t(d<0?"Less":"More")+' '+step+' '+say)+'">'+(d<0?IC.minus:IC.plus)+'</button>');};
+    return '<div><input class="wcell num" id="se_'+k+'" type="number" inputmode="'+(k==="w"?'decimal':'numeric')+'" step="any" min="0" enterkeyhint="done" value="'+v+'" '
+      +(r.done?'data-setidx="'+i+'" data-k="'+k+'"':'data-prei="'+r.n+'" data-pk="'+k+'"')+' aria-label="'+esc(lbl+', '+say)+'"><span>'+esc(unit)+'</span><div class="fw-es">'+st(-1)+st(1)+'</div></div>';};
+  return '<div class="fw-sh"><h2>'+(r.wu?t("Warm-up"):t("Set")+' <span class="num">'+r.n+'</span>')+'</h2><p>'+esc(r.wu?t("Not counted in volume or records"):exName(e.name))+'</p></div>'
+   +(own?'<div class="fw-edit'+(kd.timed?' one':'')+'">'+(kd.timed?'':cell("w",toDisp(w),(bwl?'+ ':'')+wUnit(),t(bwl?"Added weight":"Weight"),stepOf(e)))+cell("r",rp,t(secs?"seconds":"reps"),t(secs?"Duration":"Reps"),secs?5:1)+'</div>':'')
    +(ps?'<p class="fw-was"><span>'+t("Last time")+' · '+esc(shortd(p.date))+'</span><b>'+setText(e.name,ps,kd.timed)+'</b></p>':'')
-   +setTools(i,r.done);}
-function setTools(i,done){
+   +setTools(i,r.done,r.wu);}
+/* One way back, not two (owner, 29 Dec): a set logged by mistake is undone and is still to do; one still to do can be
+   taken out. A warm-up or a bout goes for good, so it asks. */
+function setTools(i,done,wu){
   if(V.askDel&&V.askDel.x===V.logIdx&&V.askDel.i===i)
     return '<div class="btnrow">'+hb('<button class="btn danger" data-delok="'+i+'">'+t("Delete")+'</button>')+'<button class="btn g" data-delno="1">'+t("Cancel")+'</button></div>';
-  return '<div class="list icl">'+(done&&!isActivity(S.active.entries[V.logIdx].name)?'<button class="item" data-unlog="'+i+'">'+glyph("restore")+'<span>'+t("Undo set")+'</span></button>':'')
-   +'<button class="item d" data-delset="'+i+'">'+glyph("trash")+'<span>'+t(done?"Delete":"Remove a set")+'</span></button></div>';}
+  var act=isActivity(S.active.entries[V.logIdx].name);
+  return '<div class="fw-tools">'+(done&&!act?'<button class="btn g" data-unlog="'+i+'">'+glyph("restore")+'<span>'+t("Undo set")+'</span></button>':'')
+   +(done&&!act&&!wu?'':'<button class="btn g" data-delset="'+i+'">'+glyph("trash")+'<span>'+t(done?"Delete":"Remove this set")+'</span></button>')+'</div>';}
 /* The rest of a cardio bout ("fwact"): how hard, how far, intervals, heart rate. */
 function actSheet(){
   var a=S.active,e=a&&a.entries[V.logIdx];if(!e||!isActivity(e.name))return "";

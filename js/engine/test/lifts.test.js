@@ -47,6 +47,7 @@ function run(t){
   /* ---- records ---- */
   t.eq(recordIn(log,SQ,set(115,1),[],NOW),{k:"w",n:SQ,w:115,r:1},"heavier than ever: a weight record");
   t.eq(recordIn(log,SQ,set(108,6),[],NOW),{k:"e",n:SQ,w:108,r:6,e:129.6},"a better estimated max");
+  t.eq(recordIn({sessions:[{date:NOW,entries:[{name:SQ,sets:[{w:60,r:20}]}]}],body:[]},SQ,Object.assign(set(60,12),{rpe:6}),[],NOW),null,"12 reps after 20 at the same weight: no best, whatever the formula says");
   t.eq(recordIn(log,SQ,set(100,6),[],NOW),{k:"r",n:SQ,w:100,r:6},"more reps at that weight or heavier");
   t.eq(recordIn(log,SQ,set(100,6),[set(100,7)],NOW),null,"not when a set earlier today already did it");
   /* A rep record means something (WP-0): more reps than at that weight or heavier,
