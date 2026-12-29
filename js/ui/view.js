@@ -591,4 +591,6 @@ function curDate(){return V.fdate||today();}
 /* The meal a quick add goes into: the next one not yet logged on that date. */
 function mealNow(d){return nextMeal(d||curDate());}
 
-export {syncMore, settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, wordsOf, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};
+/* Sheets that come with a page loaded on demand (js/ui/team.js): name → what draws it. */
+var SHEETS={};
+export {SHEETS, syncMore, settleTabs, syncStuck, buzz, canBuzz, curDate, inDays, kbPredict, mealNow, GRIPSVG, reorderBtn, mistakesFor, wordsOf, syncViewport, syncWorkoutState, restoreWorkoutState, alarmStart, alarmStop, audioOn, beeped, CUES, endRest, ex_isTimed, head, keepAwake, lastTick, lockScroll, MISTAKES, play, progressBar, recentPR, ring, seg, setBeeped, setLastTick, sparkline, STAR8, startRest, stepperInput, streak, tap, toast, V};

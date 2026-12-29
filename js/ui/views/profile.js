@@ -68,6 +68,7 @@ function foodDays(){return Object.keys(S.days||{}).filter(function(d){var m=(S.d
 var TM=null;
 function teamLib(then){if(TM){if(then)then(TM);return;}import("../team.js").then(function(m){TM=m;m.register();if(then)then(m);});}
 function teamLine(){var l=S.helpers||[],h=l[0];if(!h)return t("Send your progress on WhatsApp, for free");
+  var w=l.filter(function(x){return x.wait;})[0];if(w)return t(w.wait.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",w.to);
   return t("Shared with {x}").replace("{x}",l.map(function(x){return x.to;}).join(", "));}
 /* ---- Profile --------------------------------------------------------------------------
    5.08, owner, 28 Dec: Progress and Profile in one, in the dock. Built as Food's page is: one picture at the centre (the

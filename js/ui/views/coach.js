@@ -7,7 +7,7 @@
    button beside the dock; the week, the road to the goal and the assessment are on Training, Food and Profile. */
 import {coachAsks} from "../../engine/head.js";
 import {backArrow} from "../nav.js";
-import {stressCard, stressKept, askCard} from "./pcheck.js";
+import {stressCard, stressKept, askCard, teamCard, teamWaits} from "./pcheck.js";
 import {turnedDown} from "../../engine/plancheck.js";
 import {usesTrain} from "../../engine/feat.js";
 import {t} from "../../i18n/dict.js";
@@ -66,6 +66,7 @@ function coachList(){
 function now(){
   var items=[],sigs=coachAsks(),st=sigs.some(function(s){return s.source==="stress";});
   var row=function(k,h){return '<li data-k="fy:'+esc(k)+'">'+h+'</li>';};
+  teamWaits().forEach(function(h){items.push(row("team:"+h.id,teamCard(h)));});
   if(!st&&V.stressAsk&&usesTrain()){var sc=stressCard();if(sc)items.push(row("stress",sc));}
   sigs.forEach(function(s){var h=askCard(s);if(h)items.push(row(s.source==="stress"?"stress":s.id,h));});
   /* Nothing to decide: one card that says so, where the list would be. */

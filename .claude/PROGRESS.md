@@ -1,3 +1,13 @@
+# BUNYAN 5.25 — a coach's pages, from the coach's side — 29 December 2026
+
+Owner, of the pages of 4.81: "These pages could be better", "this process needs to be super easy and effective … easy to understand where they're at and amend if needed"; then, of a mock-up on two phones, "Yes build the coach pages with the notifications".
+- **People I help** answers "who needs me": those first, the most serious on top, one line why and one button to mend it; the rest under Doing well. An invitation to send.
+- **A person's page**: how it goes in one line; what is worth a look, each with its button; the last seven days as a strip, a tap opening that day's workout and food; the weight in words over its line. A missed day is only said where the program names its weekdays and was already theirs.
+- **Ways to mend** (`engine/team.js` fixesOf): losing too fast: calories up to what brings it to about 0.7% a week (7,700 kcal a kilo, as the coach counts), at most 500; protein low: yogurt added to their own breakfast, or a target halfway; over: words or 1,000 steps, never less food by itself; eating very little: asked first, no figure. The words that go with it are written in their language, to be edited. Their phone still judges every change.
+- **Their plan** is changed where it stands, a line at a time (the page Adjust is gone); several go in one message.
+- **What a coach suggests is kept** until it is answered (`S.helpers[].wait`): before, leaving the page lost it. It is in the bell, at the top of Training and on My coach. The answer goes back with the next update (`ans`), so the coach reads Accepted, Accepted in part or Not accepted.
+- **The messages** say the week, or the coach's words, first; the code is under them. It cannot be shorter without a server: the whole log is in it. Live following and the short link are 5.26.
+
 # BUNYAN 5.24 — folds inside sheets move too — 29 December 2026
 
 Owner, of a food's "Hide nutrition facts": "this makes the same bouncing issue we faced before in different tabs. Make sure we don't face this anywhere else". The check of 5.23 had looked at pages and not at sheets.

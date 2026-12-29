@@ -18,7 +18,7 @@
 import {leaveOut} from "./conditions.js";
 import {S, curProfile, programSince, split} from "../state.js";
 import {num, today} from "../util.js";
-import {addDays} from "./schedule.js";
+import {addDays, isoWeekday} from "./schedule.js";
 import {lastWeight, who} from "./formulas.js";
 import {leastKcalOf, macroTargetsOf, proteinFor} from "./body.js";
 import {energyExtra, goalOf, GOALS, isPreg, kidneys, stepsOf, whyNoCut} from "../data/goals.js";
@@ -26,7 +26,7 @@ import {plannedWeek} from "./checkin.js";
 import {cleanPlan, packPlan} from "./planshare.js";
 import {sumNutrition, FOODDB} from "./nutrition.js";
 import {mealSlots, plansOf} from "./meals.js";
-import {allowed} from "./mealplan.js";
+import {allowed, itemOf} from "./mealplan.js";
 import {avoids, limitsOf} from "./plan.js";
 
 var TAG=/BNT([01])\.([A-Za-z0-9_-]{8,24})\.(?:([A-Za-z0-9_-]{22})\.)?([A-Za-z0-9_-]{24,})/,MAXLEN=60000;
@@ -66,7 +66,8 @@ function unseal(text,find){
 function itemsOn(d){var r=S.days[d]||{},o=[];Object.keys(r.meals||{}).forEach(function(k){((r.meals[k]||{}).items||[]).forEach(function(i){o.push(i);});});return o;}
 /* Notes are the person's own, on a program, a day or an exercise: never sent. */
 function quiet(p){if(!p)return p;delete p.notes;(p.days||[]).forEach(function(d){delete d.notes;(d.ex||[]).forEach(function(e){delete e.note;});});return p;}
-function packUpdate(see,may){
+/* ans: what was said to the last thing suggested: {at, f: what was taken}. */
+function packUpdate(see,may,ans){
   var now=today(),g=S.goals||{},p=S.profile||{},o={k:"up",v:1,name:String(curProfile().name||"").slice(0,40),at:Date.now(),day:now,see:see.slice(),may:!!may,ar:S.prefs&&S.prefs.lang==="ar"?1:0,goal:see.indexOf("train")>=0||see.indexOf("food")>=0?p.goal:""};
   if(see.indexOf("train")>=0){
     var from=addDays(now,-27),sp=split();
@@ -81,6 +82,7 @@ function packUpdate(see,may){
     o.t={kcal:num(g.kcal),p:num(g.p),c:num(g.c),f:num(g.f),water:num(g.water)};
     o.food=[];for(var i=13;i>=0;i--){var d=addDays(now,-i),it=itemsOn(d);if(it.length){var x=sumNutrition(it),r=[d,Math.round(x.kcal),Math.round(x.p)];if(i<5)r.push(it.slice(0,25).map(function(y){return String(y.n||"").slice(0,40);}));o.food.push(r);}}
     var ml=packPlan({slots:mealSlots()});if(ml.meals)o.meals=ml;}
+  if(ans&&ans.at)o.ans={at:ans.at,f:ans.f.slice()};
   if(see.indexOf("weight")>=0){
     var back=addDays(now,-89);o.body=(S.body||[]).filter(function(b){return num(b.weight)>0&&b.date>=back;}).map(function(b){return [b.date,num(b.weight)];}).slice(-60);
     if(num(p.goalW))o.goalW=num(p.goalW);}
@@ -96,6 +98,7 @@ function goalKey(x){return typeof x==="string"&&Object.prototype.hasOwnProperty.
 function cleanUpdate(o){
   if(!o||o.k!=="up"||o.v!==1||!dayOk(o.day))return null;
   var u={name:str(o.name,40),at:nn(o.at,0,4e12),day:o.day,see:arr(o.see,3).filter(function(x){return SEE.indexOf(x)>=0;}),may:o.may===true,ar:o.ar?1:0,goal:goalKey(o.goal)};
+  if(o.ans&&typeof o.ans==="object")u.ans={at:nn(o.ans.at,0,4e12),f:arr(o.ans.f,10).map(function(x){return str(x,10);}).filter(Boolean)};
   if(u.see.indexOf("train")>=0){
     u.week=Math.round(nn(o.week,0,14));
     u.sess=arr(o.sess,40).filter(function(s){return s&&dayOk(s.d);}).map(function(s){return {d:s.d,n:str(s.n,60),m:Math.round(nn(s.m,0,600)),e:arr(s.e,30).filter(function(e){return Array.isArray(e)&&str(e[0]);}).map(function(e){
@@ -143,6 +146,54 @@ function weekOf(u,now){
   o.sees=sees;
   o.flags.sort(function(a,b){return b.sev-a.sev;});
   return o;}
+
+/* The seven days to their last update, oldest first: trained, missed (only where the program names its
+   weekdays and was already theirs), or neither. */
+function stripOf(u){
+  var out=[],pg=u.prog&&u.prog.program,wd=pg&&pg.schedule==="week"?[].concat.apply([],pg.days.filter(function(d){return d.ex.length;}).map(function(d){return d.wd||[];})):[];
+  for(var i=6;i>=0;i--){var d=addDays(u.day,-i),s=(u.sess||[]).filter(function(x){return x.d===d;}),f=(u.food||[]).filter(function(x){return x[0]===d;})[0]||null;
+    out.push({d:d,sess:s,food:f,st:s.length?"t":u.sess&&i&&u.since&&u.since<=d&&wd.indexOf(isoWeekday(d))>=0?"m":""});}
+  /* A workout done on another day of the week is not one missed: no more are said than are owed. */
+  var owed=(u.week||0)-out.filter(function(x){return x.st==="t";}).length;
+  for(i=6;i>=0;i--)if(out[i].st==="m"&&owed--<=0)out[i].st="";
+  return out;}
+
+/* ---- what may be done about it -----------------------------------------------------------------
+   For one thing worth a look, one to three ways, the likeliest first; each is a message, or one change
+   with it. n: the words that go with it, in either language, for whoever sends it to edit. Every change
+   is still judged on their phone. */
+var ASK={
+  none:["Hi! I haven't seen a workout for a while. Is something in the way? We can make the plan easier.","أهلًا! لم أرَ تمرينًا منذ فترة. هل هناك ما يمنعك؟ يمكننا تسهيل الخطة."],
+  gap:["Hi! No workout for a few days. Does anything hurt, or do the days not suit you?","أهلًا! لا تمرين منذ أيام. هل يؤلمك شيء، أو الأيام غير مناسبة لك؟"],
+  missed:["You missed a few workouts this week. Are the days or the length too much?","فاتتك بعض التمارين هذا الأسبوع. هل الأيام كثيرة أو التمرين طويل؟"],
+  nolog:["Could you log what you eat for the next three days? Then I can help better.","هل يمكنك تسجيل أكلك في الأيام الثلاثة القادمة؟ هكذا أساعدك أفضل."],
+  low:["You seem to be eating very little. How do you feel? Was everything logged?","يبدو أن أكلك قليل جدًا. كيف تشعر؟ وهل سجّلت كل شيء؟"],
+  over:["You are a little over your calories. Which meal is the hardest to keep?","أكلك أعلى قليلًا من سعراتك. أي وجبة هي الأصعب؟"],
+  under:["You are eating less than your target. Was everything logged?","أكلك أقل من هدفك. هل سجّلت كل شيء؟"],
+  protein:["Your protein is a little low. Add eggs, yogurt or cheese at breakfast.","البروتين أقل من المطلوب. أضف بيضًا أو زبادي أو جبنًا في الفطور."],
+  fast:["Your weight is dropping too fast. Was that on purpose? How do you feel?","وزنك ينزل بسرعة زائدة. هل هذا مقصود؟ وكيف تشعر؟"],
+  noweigh:["Could you weigh yourself tomorrow morning, before breakfast?","هل يمكنك قياس وزنك غدًا صباحًا قبل الفطور؟"]};
+var WITH={kcal:["You are losing weight too fast, so eat a little more.","وزنك ينزل بسرعة زائدة، لذلك كُل أكثر قليلًا."],p:["Let's make the protein easier to reach.","لنجعل هدف البروتين أسهل."],
+  steps:["A little more walking, and no change to your food.","مشي أكثر قليلًا، بدون تغيير في الأكل."],meals:["I added yogurt to your breakfast, for the protein.","أضفت الزبادي إلى فطورك لزيادة البروتين."],
+  program:["This program should suit you better now.","هذا البرنامج أنسب لك الآن."],ok:["Great week. Keep going!","أسبوع ممتاز. استمر!"]};
+var YOG=200;
+/* Their own meal plan with a pot of yogurt more at breakfast, every day of it; null where there is no such
+   meal, or yogurt is in it already. */
+function withYogurt(u){
+  var f=(FOODDB||[]).filter(function(x){return x.id==="greek_yogurt_2";})[0],m=u.meals&&JSON.parse(JSON.stringify(u.meals.meals)),b=m&&m.filter(function(x){return x.id==="Breakfast";})[0];
+  if(!f||!b||plansOf(b).some(function(l){return l.some(function(i){return /yogurt|zabadi/i.test(i.n+" "+(i.fid||""));});}))return null;
+  var it=itemOf({f:f,g:YOG});b.plan.push(Object.assign({},it));if(b.week)Object.keys(b.week).forEach(function(k){b.week[k].push(Object.assign({},it));});
+  return {f:"meals",was:"",now:packPlan({slots:m}),kcal:Math.round(it.kcal),p:Math.round(it.p)};}
+function fixesOf(k,u,w){
+  var say={k:"say",n:ASK[k]||WITH.ok},o=[],ch=function(f,was,now){now=Math.min(FIELDS[f][1],now);if(was&&now!==was)o.push({k:f,n:WITH[f],c:{f:f,was:was,now:now}});};
+  if(!u.may||k==="ok")return [say];
+  if(k==="fast"&&u.t){
+    /* What brings it down to about 0.7% of their weight a week, at the 7,700 kcal a kilo the coach counts by. */
+    ch("kcal",u.t.kcal,u.t.kcal+Math.max(100,Math.min(500,Math.round((-w.rate-.007*w.w)*7700/7/50)*50)));}
+  if(k==="protein"){var y=withYogurt(u);if(y)o.push({k:"meals",n:WITH.meals,c:y});ch("p",u.t.p,Math.round((u.t.p+w.p)/10)*5);}
+  if(k==="over"&&u.steps)ch("steps",u.steps,u.steps+1000);
+  if(/^(none|gap|missed)$/.test(k))o.push({k:"program",n:WITH.program});
+  return /^(fast|protein)$/.test(k)&&o.length?o.concat(say):[say].concat(o);}
 
 /* ---- what is suggested -------------------------------------------------------------------------
    One change: {f, was, now}. f: kcal, p, water, steps, goal (values), program, meals (plans). */
@@ -197,4 +248,4 @@ function weigh(ch,off){
   var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
   return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}
 
-export {weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+export {fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};

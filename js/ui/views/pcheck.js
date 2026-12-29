@@ -10,7 +10,7 @@
 import {glyph} from "../glyphs.js";
 import {addDaysISO} from "../../engine/dayplan.js";
 import {V} from "../view.js";
-import {featOn} from "../../engine/feat.js";
+import {featOn, usesTrain} from "../../engine/feat.js";
 import {coachAsks, urgent} from "../../engine/head.js";
 import {followDue, lightOnPurpose, followOn} from "../../engine/conditions.js";
 import {planName, exName} from "../../i18n/exnames.js";
@@ -155,10 +155,17 @@ function coachPart(side,not){
     +(l.length>PART?'<button class="btn g pcmore" data-bell="1">'+esc(t(l.length-PART===1?"1 more":"{n} more").replace("{n}",l.length-PART))+'</button>':'')+'</section>':"";}
 /* What is about their health, at the top of the page it belongs to; not: what the page's own card already says. */
 function urgentPart(side,not){
-  if(!featOn("coach"))return "";
+  var tw=side===(usesTrain()?"train":"food")?teamWaits():[],top=tw.length?'<section class="calm cch cpart" data-k="ctm" aria-label="'+esc(t("My coach"))+'">'+tw.map(teamCard).join("")+'</section>':"";
+  if(!featOn("coach"))return top;
   var l=coachAsks(side).filter(function(s){return urgent(s)&&(not||[]).indexOf(s.id)<0;});
-  return l.length?'<section class="calm cch cpart curg" data-k="curg" aria-label="'+esc(t("From your coach"))+'"><ol class="cfor">'+l.map(function(s){return '<li data-k="cu:'+esc(s.id)+'">'+askCard(s)+'</li>';}).join("")+'</ol></section>':"";}
+  return top+(l.length?'<section class="calm cch cpart curg" data-k="curg" aria-label="'+esc(t("From your coach"))+'"><ol class="cfor">'+l.map(function(s){return '<li data-k="cu:'+esc(s.id)+'">'+askCard(s)+'</li>';}).join("")+'</ol></section>':"");}
+/* What a person who helps them suggests, until it is answered (5.25, js/ui/team.js): in the bell, and at the top of the
+   first page. Said without what it is: that is on its own page. */
+function teamWaits(){return (S.helpers||[]).filter(function(h){return h.wait;});}
+function teamCard(h){
+  var c=h.wait,nm=h.to||c.from||t("Your coach");
+  return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(c.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",nm))+'</span><span class="srow-s">'+esc(t(c.ch.length?"See it, then accept or not":"Read it"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
 /* The number on the bell. */
-function adviceCount(){return coachAsks().filter(function(s){return askCard(s);}).length;}
+function adviceCount(){return teamWaits().length+coachAsks().filter(function(s){return askCard(s);}).length;}
 
-export {FEATHER, adviceCount, askCard, coachAct, coachPart, signalCard, stressCard, stressKept, urgentPart};
+export {teamCard, teamWaits, FEATHER, adviceCount, askCard, coachAct, coachPart, signalCard, stressCard, stressKept, urgentPart};
