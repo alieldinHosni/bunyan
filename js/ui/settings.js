@@ -24,6 +24,8 @@ import {t, tl, tu} from "../i18n/dict.js";
 import {exName, planName} from "../i18n/exnames.js";
 import {EXTRA_OK, GOAL_ICO, GOAL_ORDER, GOALS, goalsOf} from "../data/goals.js";
 import {backupAgeDays, lastWeight} from "../engine/formulas.js";
+import {autoOn} from "../engine/backup.js";
+import {autoRows, codeSheet} from "./autobackup.js";
 import {wdName, weekStart} from "../engine/schedule.js";
 import {buildSnapshot, snapStats} from "../engine/share.js";
 import {planSummary} from "../engine/planshare.js";
@@ -296,13 +298,16 @@ function backupState(){
   return a===null?{k:"warn",s:t("Never backed up")}
     :a===0?{k:"ok",s:t("Backed up today")}
     :{k:a>30?"warn":"ok",s:t("Last backup")+" "+a+" "+t("days ago.")};}
+/* With the automatic backup on, what leaves the phone, said as it is. */
+var ONLINE="Your log is on this phone. A locked copy is kept online, and only your backup code opens it.";
 function dataSheet(){
-  var st=backupState();
+  var st=backupState(),on=autoOn();
   return '<h2>'+t("Backup and reset")+'</h2>'
    +'<div class="bk-card '+st.k+'"><div class="bk-top"><span class="gtile">'+glyph("archive")+'</span>'
    +'<span class="srow-t"><span class="srow-n">'+esc(st.s)+'</span>'
-   +'<span class="srow-s">'+t("Everything lives on this phone only. Nothing is uploaded anywhere. Export a backup every few weeks so a cleared browser cannot cost you your history.")+'</span></span></div>'
+   +'<span class="srow-s">'+t(on?ONLINE:"Everything lives on this phone only. Nothing is uploaded anywhere. Export a backup every few weeks so a cleared browser cannot cost you your history.")+'</span></span></div>'
    +holdsGrid()+'</div>'
+   +autoRows({group:group,sw:sw,nav:nav})
    +group("",nav('data-export="1"',t("Save a backup"),"","","archive")+nav('data-import="1"',t("Restore from a backup"),"","","restore"))
    +'<div class="sg"><div class="sg-list"><button class="srow srow-danger" data-wipe="1"><span class="gtile">'+glyph("trash")+'</span>'
    +words(t("Delete everything"),"")+'</button></div></div>';}
@@ -384,7 +389,7 @@ function aboutSheet(){
   return '<h2>'+t("Help and about")+'</h2>'
    +'<div class="sg"><div class="sg-list">'+nav('data-tourreset="1"',t("Show the guide again"),t("The tips that point out what each button does"),"","question")+'</div></div>'
    +'<section class="sg"><h3 class="sg-h">'+t("Privacy")+'</h3><div class="sg-card"><span class="gtile">'+glyph("lock")+'</span><p>'
-   +t("Everything lives on this phone only. Nothing is uploaded anywhere. Export a backup every few weeks so a cleared browser cannot cost you your history.")
+   +t(autoOn()?ONLINE:"Everything lives on this phone only. Nothing is uploaded anywhere. Export a backup every few weeks so a cleared browser cannot cost you your history.")
    /* Signed in for the commitment board (js/engine/cloud.js), the line above is no longer
       the whole truth: what does leave, said plainly. */
    +(signedIn()?' '+t("Except, since you signed in: your name and your commitment figures are on the commitment board's server. Nothing else of your log is."):"")+'</p></div></section>'
@@ -505,7 +510,7 @@ function knowsSheet(){
    +(n?'<h3 class="mem-h">'+esc(t("What you told it"))+'</h3>'+strip(memSheet()):'')
    +(l||!n?'<h3 class="mem-h">'+esc(t("What it noticed"))+'</h3>'+strip(learnSheet()):'');}
 var SHEETS={set_knows:knowsSheet,set_learned:learnSheet,set_use:useSheet,set_units:unitsSheet,set_lang:langSheet,set_week:unitsSheet,set_remind:remindSheet,set_food:foodSheet,set_you:youSheet,set_avatar:avatarSheet,set_training:trainingSheet,set_app:appSheet,set_profiles:profilesSheet,
-  set_data:dataSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
+  set_data:dataSheet,bkcode:codeSheet,backup:backupSheet,share:shareSheet,about:aboutSheet,set_chat:function(){var c=chat();if(!c){wanted();return '<h2>'+t("Chat history")+'</h2>';}return c.histSheet();},sendplan:sendPlanSheet,recvplan:recvPlanSheet,set_smart:smartSheet,coachmem:memSheet};
 /* The inside of a settings sheet, or null when the name is not one of these. */
 function settingsSheet(name){return SHEETS[name]?SHEETS[name]():null;}
 

@@ -8,6 +8,8 @@ import {register as coachTaps} from "./ui/handlers/coach.js";
 import {register as progressTaps} from "./ui/handlers/progress.js";
 import {register as profileTaps} from "./ui/handlers/profile.js";
 import {register as cloudTaps} from "./ui/handlers/cloud.js";
+import {register as backupTaps} from "./ui/autobackup.js";
+import {initAutoBackup} from "./engine/backup.js";
 import {pushCommit} from "./engine/cloud.js";
 import * as W from "./ui/workout.js";
 import {followPhone, initState, loadStored, onProfileSwitch, refreshFromStorage, S, saveDB, startupNote, storageKey} from "./state.js";
@@ -207,7 +209,7 @@ function liftSplash(){var de=document.documentElement;if(!de.classList.contains(
    in (js/ui/handlers/registry.js). No two domains answer the same element, so the
    order only matters inside a module, but it is written here rather than left to
    the import graph. */
-shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();cloudTaps();
+shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();cloudTaps();backupTaps();
 /* The installed app gets the full-screen page height (see "The Home Screen app" in
    index.html). The display-mode query covers current iOS; this covers older ones. */
 try{if(navigator.standalone)document.documentElement.classList.add("standalone");}catch(e){}
@@ -233,6 +235,7 @@ initNav({render:render,guard:navGuard,closeSheet:requestCloseSheet,closeCoach:fu
          locked:sessionLocked,onBlocked:backBlocked});
 /* The pictures under the sun of this place and minute (js/ui/sky.js). */
 initSky();
+initAutoBackup();
 /* The phone turning dark or light, for whoever has not chosen (state.js followPhone). */
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(followPhone())changeLook(function(){saveDB();render();});});}catch(e){}
 /* The back swipe drawn by the app, on the Home Screen only (js/ui/edgeback.js). */

@@ -108,6 +108,15 @@ Owner: "Design. Do ur suggestion".
 - **How to do it, for every exercise**: 856 exercises, 306 of them with a setup of ours, still showed the library's long steps (72 words on average), and in English in the Arabic app. Each now has two or three short steps in our own words in both languages (29 words in English, 22 in Arabic), source `tools/setup/f-library.txt` and `g-steps.txt`. `instructions.json` (595 KB) is gone; `setup.json` (590 KB, 107 KB over the wire) is fetched as `setup.json?2` so that no phone shows its old copy, and comes on its own after an update, for the gym with no signal. A second model checked every line against the original movement: 16 described the wrong one and 14 needed better Arabic, all corrected. No trainer and no human Arabic reader has.
 - A second model tried the largest text on a small phone: cut words in the workout settings, the meals' names, today's exercises and the settings' values fixed; "I can't read my InBody" no longer answers with the text size.
 
+# Built, waiting for the server — the automatic backup — 29 December 2026
+
+Owner: "a lost phone without a backup means losing everything … nearly automatic, while staying private. Do it."
+- **One switch** (Settings, Backup and reset). The phone makes a code (20 letters and figures), and from it, one way: where the copy is kept, the word that lets it be read or written, and the key that opens it (`js/engine/backup.js`: HKDF, gzip, AES-GCM). The server never gets the code or the key, so it holds nothing it can read. No account, name or email.
+- It saves after a workout, when the app is put away or opened, and every few minutes in use, only when something changed. The server keeps the newest copy and one from about a week before.
+- On a new phone, "I have a backup" on the first screen, the code, and everything is back. Two phones on one code never write over each other: the second stops and asks. A log that did not load is never saved over a good copy. Off, or "Delete everything", deletes the copy online.
+- `server/worker.js` /b/…, `schema.sql` backups; `tests/server.mjs` (16 more checks), `tests/backup-e2e.mjs` (two phones, the lost one, damage, offline, Arabic).
+- **Nothing of it shows until `js/data/cloud.js` has the server's address.** Then the FAQ's "Backing up your data" has to say it too. Photos stay on the phone, as with the file.
+
 # BUNYAN 5.15 — the safety questions that were missing; light Blue first — 29 December 2026
 
 Owner: "No doctor, dietitian or trainer has reviewed its advice … Do your best in this", and "Blue but the light one is the default unless the system is already black".

@@ -20,6 +20,11 @@ The server keeps:
 It keeps no email, weight, workout, meal or photo. **Delete account** removes all of it
 at once.
 
+For the **automatic backup** (`/b/…`, `js/engine/backup.js`) it keeps, for a phone that turned it on, the
+newest locked copy of its log and one from about a week before. They are locked on the phone with a key
+made from the person's code, which is never sent: nobody here can open them. Turning it off deletes them.
+`js/data/cloud.js` `board` turns the sign-in and the board on; the backup needs only `url`.
+
 ## Passkeys and the app's address
 
 The app stays on GitHub Pages (owner, 18 Dec). On the free plan, GitHub Pages

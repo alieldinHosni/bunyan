@@ -5,7 +5,9 @@
         person is the same person on the board from any of their devices;
      2. the commitment board: groups joined by an invite code, and a public board people
         choose to appear on, comparing how well each person keeps their OWN plan.
-   It never receives a workout, a weight, a meal or a photo. What it keeps is listed at
+     3. the automatic backup (29 Dec): a locked copy of the log, left by a phone that turned it on. It is
+        locked before it is sent, with a key made from a code only the person has: nothing here can open it.
+   It never receives a workout, a weight, a meal or a photo it could read. What it keeps is listed at
    the top of schema.sql.
 
    Settings (wrangler.toml [vars], or the dashboard):
@@ -212,6 +214,44 @@ async function leaveGroup(req,env,gid){
   await dropIfEmpty(env,gid);
   return {ok:true};}
 
+/* ---- the automatic backup (js/engine/backup.js) -------------------------------------
+   /b/<id>: id and the word that goes with it both come from the person's code, which never leaves the
+   phone. Kept: the newest copy, and one from about a week before it, in case the newest was saved from
+   a phone that had lost something. A copy is text (base64) in parts small enough for one row. */
+var B_MAX=8e6,B_PART=9e5,B_NEW_A_DAY=500;
+async function wordOf(req){var m=/^Bearer\s+([A-Za-z0-9_-]{43})$/.exec(req.headers.get("Authorization")||"");if(!m)fail("signed_out",401);return hashToken(m[1]);}
+async function bRow(req,env,id){
+  var h=await wordOf(req),r=await env.DB.prepare("SELECT * FROM backups WHERE id=?").bind(id).first();
+  /* The same answer for no copy and the wrong word: which of the two is nobody's to learn. */
+  return r&&r.word===h?{r:r,h:h}:{r:null,h:h,other:!!r};}
+async function putBackup(req,env,id,url){
+  var x=await bRow(req,env,id);if(x.other)fail("not_found",404);
+  if(+(req.headers.get("Content-Length")||0)>B_MAX)fail("too_big",413);
+  var data=await req.text(),now=Date.now(),r=x.r;
+  if(data.length>B_MAX)fail("too_big",413);
+  if(data.length<40||/[^A-Za-z0-9_-]/.test(data.slice(0,200)))fail("bad_data");
+  if(!r){if((await env.DB.prepare("SELECT COUNT(*) AS n FROM backups WHERE made>?").bind(now-DAY).first()).n>=B_NEW_A_DAY)fail("busy",429);}
+  /* Saved since by another phone with the same code: not written over unless it is asked for. */
+  else if(!url.searchParams.get("over")&&+(url.searchParams.get("base")||0)!==r.at)fail("newer",409);
+  if(r&&now<=r.at)now=r.at+1;
+  var q=[],turn=r&&now-(r.old_at||r.made)>=7*DAY;
+  if(turn)q.push(env.DB.prepare("DELETE FROM backup_parts WHERE id=? AND slot='old'").bind(id),env.DB.prepare("UPDATE backup_parts SET slot='old' WHERE id=? AND slot='now'").bind(id));
+  else if(r)q.push(env.DB.prepare("DELETE FROM backup_parts WHERE id=? AND slot='now'").bind(id));
+  for(var i=0,n=0;i<data.length;i+=B_PART,n++)q.push(env.DB.prepare("INSERT INTO backup_parts(id,slot,n,data) VALUES(?,'now',?,?)").bind(id,n,data.slice(i,i+B_PART)));
+  q.unshift(r?env.DB.prepare("UPDATE backups SET at=?,old_at=? WHERE id=?").bind(now,turn?r.at:r.old_at,id)
+    :env.DB.prepare("INSERT INTO backups(id,word,made,at,old_at) VALUES(?,?,?,?,NULL)").bind(id,x.h,now,now));
+  await env.DB.batch(q);
+  return {at:now};}
+async function getBackup(req,env,id,url){
+  var x=await bRow(req,env,id),old=!!url.searchParams.get("old");if(!x.r||old&&!x.r.old_at)fail("not_found",404);
+  var l=(await env.DB.prepare("SELECT data FROM backup_parts WHERE id=? AND slot=? ORDER BY n").bind(id,old?"old":"now").all()).results;
+  if(!l.length)fail("not_found",404);
+  return {at:old?x.r.old_at:x.r.at,base:x.r.at,data:l.map(function(p){return p.data;}).join("")};}
+async function deleteBackup(req,env,id){
+  var x=await bRow(req,env,id);if(!x.r)return {ok:true};
+  await env.DB.batch([env.DB.prepare("DELETE FROM backup_parts WHERE id=?").bind(id),env.DB.prepare("DELETE FROM backups WHERE id=?").bind(id)]);
+  return {ok:true};}
+
 /* ---- the routes ------------------------------------------------------------------- */
 async function route(req,env){
   var url=new URL(req.url),p=url.pathname.replace(/\/+$/,""),m=req.method;
@@ -230,6 +270,10 @@ async function route(req,env){
   if(m==="POST"&&p==="/groups/join")return joinGroup(req,env);
   var lg=/^\/groups\/([A-Za-z0-9_-]+)\/me$/.exec(p);
   if(m==="DELETE"&&lg)return leaveGroup(req,env,lg[1]);
+  var bk=/^\/b\/([A-Za-z0-9_-]{22})$/.exec(p);
+  if(bk&&m==="PUT")return putBackup(req,env,bk[1],url);
+  if(bk&&m==="GET")return getBackup(req,env,bk[1],url);
+  if(bk&&m==="DELETE")return deleteBackup(req,env,bk[1]);
   fail("not_found",404);}
 
 export default {

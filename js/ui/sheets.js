@@ -50,6 +50,7 @@ import {e1rmSeries} from "../engine/stats.js";
 import {tiexSheet, vTImportSheet} from "./views/timport.js";
 import {warmShown, wuSheet} from "./views/warmup.js";
 import {settingsSheet} from "./settings.js";
+import {codeField} from "./autobackup.js";
 import {cloudSheet} from "./cloudsheets.js";
 import {durSheet, liveStats, restLabel, restOf, restSheet} from "./lstats.js";
 import {fig3dHtml, hasMannequin} from "./fig3d.js";
@@ -129,7 +130,7 @@ function histRows(nm3){
 /* ============================================================ sheets */
 var SHEET_KICK={editex:"Exercise",tiex:"Import",recovery:"Recovery",weigh:"Body",weighins:"Body",wgoal:"Body",newex:"Exercise",gen:"Training",newprog:"Training",covpick:"Training",addto:"Exercise",measure:"Body",photo:"Body",steps:"Activity",recovery:"Recovery",
   gear:"Training",likes:"Training",exercise:"Training",exhist:"History",share:"Sharing",coach:"Sharing",
-  backup:"Your data",restore:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",set_units:"Settings",set_lang:"Settings",set_week:"Settings",set_remind:"Settings",
+  backup:"Your data",restore:"Your data",bkcode:"Your data",set_you:"Settings",set_avatar:"Profile",set_training:"Settings",pimport:"Nutrition",putmeal:"Nutrition",timport:"Training",set_app:"Settings",set_units:"Settings",set_lang:"Settings",set_week:"Settings",set_remind:"Settings",
   set_profiles:"Settings",set_data:"Settings",set_chat:"Settings",set_learned:"Settings",set_knows:"Settings",set_use:"Settings",about:"Settings",plates:"Workout",note:"Workout",tmr:"Workout",text:"Nutrition",exdetail:"Exercise"};
 var CFICON={
   leave:'<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l-4-4 4-4M5 12h11"/>',
@@ -1184,7 +1185,7 @@ function vSheet(){
      +'<button class="btn" data-addfriend="1">'+t("Add them")+'</button>';
   }
   else if(V.sheet==="restore"){
-    b='<h2>'+t("Restore")+'</h2><p class="tiny" style="margin:2px 0 12px">'+t("Paste a backup. This replaces everything currently in the app.")+'</p>'
+    b='<h2>'+t("Restore")+'</h2>'+codeField()+'<p class="tiny" style="margin:2px 0 12px">'+t("Paste a backup. This replaces everything currently in the app.")+'</p>'
      +'<label class="btn g" style="cursor:pointer">'+t("Choose backup file")
      +'<input type="file" id="rsfile" accept="application/json,.json,text/plain" style="display:none"></label>'
      +'<textarea id="rs" placeholder="'+esc(t("…or paste the backup text here"))+'" style="width:100%;height:160px;margin-top:10px;background:var(--raised);color:var(--text);'

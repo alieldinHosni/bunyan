@@ -143,5 +143,29 @@ ls=await call("POST","/auth/login/start");
 eq((await call("POST","/auth/login/finish",{challengeId:ls.body.challengeId,credential:await pa.get(ls.body.publicKey)})).body.error,"passkey_unknown","the deleted account's passkey signs nobody in");
 eq((await call("GET","/nowhere",null,tokB)).status,404,"an unknown route");
 
+/* ---- the automatic backup (29 Dec) ------------------------------------------------ */
+{
+  const id="A".repeat(22),w="w".repeat(43),w2="x".repeat(43),raw=async(m,p,b,k,o=ORIGIN)=>{const h={Origin:o};if(k)h.Authorization="Bearer "+k;const r=await worker.fetch(new Request("https://api.example"+p,{method:m,headers:h,body:b}),env);return [r.status,await r.json()];};
+  const A="a".repeat(2.2e6),B="b".repeat(300);
+  eq((await raw("GET","/b/"+id,undefined,w))[0],404,"no copy yet");
+  eq((await raw("PUT","/b/"+id,A))[0],401,"not without the word");
+  const p1=await raw("PUT","/b/"+id+"?base=0",A,w);eq(p1[0],200,"a copy left, in three parts");
+  eq(env.DB.raw.prepare("SELECT COUNT(*) AS n FROM backup_parts").get().n,3,"three rows");
+  const g=await raw("GET","/b/"+id,undefined,w);eq([g[0],g[1].data===A,g[1].at===p1[1].at],[200,true,true],"and read back whole");
+  eq([(await raw("GET","/b/"+id,undefined,w2))[0],(await raw("PUT","/b/"+id+"?over=1",B,w2))[0],(await raw("DELETE","/b/"+id,undefined,w2))[0]],[404,404,200],"the wrong word: the same as none, and it changes nothing");
+  eq((await raw("GET","/b/"+id,undefined,w))[1].data===A,true,"still there");
+  eq((await raw("PUT","/b/"+id+"?base=5",B,w)),[409,{error:"newer"}],"another phone saved since: not written over");
+  const p2=await raw("PUT","/b/"+id+"?base="+p1[1].at,B,w);eq([p2[0],p2[1].at>p1[1].at,(await raw("GET","/b/"+id,undefined,w))[1].data],[200,true,B],"from the copy it knows: saved, the old parts gone");
+  eq((await raw("GET","/b/"+id+"?old=1",undefined,w))[0],404,"no older one yet");
+  env.DB.raw.prepare("UPDATE backups SET made=made-?").run(8*864e5);
+  await raw("PUT","/b/"+id+"?over=1",A,w);eq([(await raw("GET","/b/"+id+"?old=1",undefined,w))[1].data,(await raw("GET","/b/"+id,undefined,w))[1].data===A],[B,true],"after a week the one before is kept too");
+  await raw("PUT","/b/"+id+"?over=1","c".repeat(300),w);eq((await raw("GET","/b/"+id+"?old=1",undefined,w))[1].data,B,"and not replaced until another week has gone");
+  eq([(await raw("PUT","/b/"+id+"?over=1","a".repeat(8.1e6),w))[0],(await raw("PUT","/b/"+id+"?over=1","short",w))[0],(await raw("PUT","/b/"+id+"?over=1","{".repeat(99),w))[0]],[413,400,400],"too big, or not a locked copy");
+  eq((await raw("GET","/b/"+id,undefined,w,"https://evil.example"))[0],403,"only the app may ask");
+  await raw("DELETE","/b/"+id,undefined,w);eq([(await raw("GET","/b/"+id,undefined,w))[0],env.DB.raw.prepare("SELECT COUNT(*) AS n FROM backup_parts").get().n],[404,0],"turned off: nothing is left");
+  env.DB.raw.prepare("DELETE FROM backups").run();const ins=env.DB.raw.prepare("INSERT INTO backups(id,word,made,at) VALUES(?,?,?,?)");for(let i=0;i<500;i++)ins.run("n"+i,"",Date.now(),1);
+  eq((await raw("PUT","/b/"+"B".repeat(22),B,w))[0],429,"a flood of new ones is stopped for the day");env.DB.raw.prepare("DELETE FROM backups").run();
+}
+
 console.log(pass+" passed, "+fail+" failed");
 process.exit(fail?1:0);

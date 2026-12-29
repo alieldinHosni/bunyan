@@ -64,3 +64,20 @@ CREATE TABLE IF NOT EXISTS members (
   PRIMARY KEY (group_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS members_user ON members(user_id);
+
+-- The automatic backup (js/engine/backup.js): locked on the phone, opened only with the person's code.
+CREATE TABLE IF NOT EXISTS backups (
+  id         TEXT PRIMARY KEY,           -- made from the code, one way
+  word       TEXT NOT NULL,              -- SHA-256 of what lets it be read or written
+  made       INTEGER NOT NULL,
+  at         INTEGER NOT NULL,           -- the newest copy's time
+  old_at     INTEGER                     -- the copy from about a week before, if there is one
+);
+CREATE INDEX IF NOT EXISTS backups_made ON backups(made);
+CREATE TABLE IF NOT EXISTS backup_parts (
+  id         TEXT NOT NULL,
+  slot       TEXT NOT NULL,              -- 'now' or 'old'
+  n          INTEGER NOT NULL,
+  data       TEXT NOT NULL,              -- locked, base64url
+  PRIMARY KEY (id, slot, n)
+);

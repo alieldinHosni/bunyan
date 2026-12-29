@@ -79,6 +79,7 @@ function register(){
   key("avcancel",function(){clearCrop();render();return;});
   key("avinit",function(){if(!S.profile.photo)return;delete S.profile.photo;saveDB();render();toast(t("Your initial is back."));return;});
   ACT.restore=function(_,o){
+    V.assess=false;V.asd=null;
     setS(normalize(JSON.parse(JSON.stringify(o))));
     migrate();saveDB();V.tab="train";V.train="days";
     retargetNow();
