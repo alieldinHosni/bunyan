@@ -1,3 +1,7 @@
+# BUNYAN 5.13 — 14 more exercises — 29 December 2026
+
+With their photos (#1026 to #1041, but #1027 and #1028, made again at the end): Dumbbell Floor Flye, Landmine Chest Press, Seated Cable Fly, Landmine Shoulder Press, Half-Kneeling Landmine Press, Z Press, Dumbbell Z Press, Dumbbell Push Press, Lean-Away and Behind-the-Back Cable Lateral Raise, Lu Raise, Incline Y Raise, Prone Y-T-W Raise, Wall Handstand Hold.
+
 # BUNYAN 5.12 — 13 more exercises — 29 December 2026
 
 With their photos (#1010 to #1024, but #1013 and #1017, made again at the end): Kroc Row, Dumbbell Seal Row, Rack Chins, Single-Arm Straight-Arm Pulldown, Band Standing Row, Dumbbell Sumo Deadlift, Trap Bar Romanian Deadlift, Paused Deadlift, Reeves Deadlift, and Deficit, Archer, Band and Weighted Push-Up.

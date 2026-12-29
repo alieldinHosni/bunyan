@@ -695,7 +695,7 @@ The app shows each one only when its photo is approved.
   3. Press up without losing the squeeze.
 
 ### 1026. Dumbbell Floor Flye
-- File: `Dumbbell_Floor_Flye.webp`
+- File: `Dumbbell_Floor_Flye.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Lie on the floor with the dumbbells over the chest, elbows soft.
@@ -719,7 +719,7 @@ The app shows each one only when its photo is approved.
   3. Press up without help from the legs.
 
 ### 1029. Landmine Chest Press
-- File: `Landmine_Chest_Press.webp`
+- File: `Landmine_Chest_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Stand facing the end of a bar fixed in a corner, held in both hands at the chest.
@@ -727,7 +727,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to the chest.
 
 ### 1030. Seated Cable Fly
-- File: `Seated_Cable_Fly.webp`
+- File: `Seated_Cable_Fly.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
   1. Sit on a bench between two pulleys set at chest height.
@@ -735,7 +735,7 @@ The app shows each one only when its photo is approved.
   3. Open slowly until the chest stretches.
 
 ### 1031. Landmine Shoulder Press
-- File: `Landmine_Shoulder_Press.webp`
+- File: `Landmine_Shoulder_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Hold the end of a bar fixed in a corner in one hand at the shoulder.
@@ -743,7 +743,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly. Finish, then switch.
 
 ### 1032. Half-Kneeling Landmine Press
-- File: `Half_Kneeling_Landmine_Press.webp`
+- File: `Half_Kneeling_Landmine_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Kneel on one knee and hold the end of the fixed bar on that same side.
@@ -751,7 +751,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to the shoulder. Finish, then switch.
 
 ### 1033. Z Press
-- File: `Z_Press.webp`
+- File: `Z_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **shirtless**
   1. Sit on the floor in a rack, legs straight out, and take the bar from low pins to the shoulders.
@@ -759,7 +759,7 @@ The app shows each one only when its photo is approved.
   3. Lower to the shoulders under control.
 
 ### 1034. Dumbbell Z Press
-- File: `Dumbbell_Z_Press.webp`
+- File: `Dumbbell_Z_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Sit on the floor with the legs straight out and a dumbbell at each shoulder.
@@ -767,7 +767,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to the shoulders.
 
 ### 1035. Dumbbell Push Press
-- File: `Dumbbell_Push_Press.webp`
+- File: `Dumbbell_Push_Press.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Stand with a dumbbell at each shoulder and dip the knees a little.
@@ -775,7 +775,7 @@ The app shows each one only when its photo is approved.
   3. Lower to the shoulders and reset.
 
 ### 1036. Lean-Away Cable Lateral Raise
-- File: `Lean_Away_Cable_Lateral_Raise.webp`
+- File: `Lean_Away_Cable_Lateral_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
   1. Hold the frame beside a low pulley and lean away, the handle in the far hand.
@@ -783,7 +783,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly across the body. Finish, then switch.
 
 ### 1037. Behind-the-Back Cable Lateral Raise
-- File: `Behind_the_Back_Cable_Lateral_Raise.webp`
+- File: `Behind_the_Back_Cable_Lateral_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Cable
 - Clothes: **shirtless**
   1. Stand side-on to a low pulley with the cable passing behind you to the far hand.
@@ -791,7 +791,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly behind the body. Finish, then switch.
 
 ### 1038. Lu Raise
-- File: `Lu_Raise.webp`
+- File: `Lu_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Stand with a light plate or dumbbell in each hand at the sides.
@@ -799,7 +799,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly along the same path.
 
 ### 1039. Incline Y Raise
-- File: `Incline_Y_Raise.webp`
+- File: `Incline_Y_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Dumbbell
 - Clothes: **shirtless**
   1. Lie chest-down on an incline bench with light dumbbells, thumbs up.
@@ -807,7 +807,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly.
 
 ### 1040. Prone Y-T-W Raise
-- File: `Prone_Y_T_W_Raise.webp`
+- File: `Prone_Y_T_W_Raise.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Lie face down with the arms overhead in a Y, thumbs up.
@@ -815,7 +815,7 @@ The app shows each one only when its photo is approved.
   3. Lower and repeat, keeping the neck relaxed.
 
 ### 1041. Wall Handstand Hold
-- File: `Wall_Handstand_Hold.webp`
+- File: `Wall_Handstand_Hold.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold
