@@ -69,7 +69,7 @@ function quiet(p){if(!p)return p;delete p.notes;(p.days||[]).forEach(function(d)
 /* A program with nothing in it of the person it was made for. */
 function bare(p){quiet(p);(p.days||[]).forEach(function(d){(d.ex||[]).forEach(function(e){delete e.w0;});});return p;}
 /* ans: what was said to the last thing suggested: {at, f: what was taken}. */
-function packUpdate(see,may,ans){
+function packUpdate(see,may,ans,more){
   var now=today(),g=S.goals||{},p=S.profile||{},o={k:"up",v:1,name:String(curProfile().name||"").slice(0,40),at:Date.now(),day:now,see:see.slice(),may:!!may,ar:S.prefs&&S.prefs.lang==="ar"?1:0,goal:see.indexOf("train")>=0||see.indexOf("food")>=0?p.goal:""};
   if(see.indexOf("train")>=0){
     var from=addDays(now,-27),sp=split();
@@ -84,7 +84,13 @@ function packUpdate(see,may,ans){
     o.t={kcal:num(g.kcal),p:num(g.p),c:num(g.c),f:num(g.f),water:num(g.water)};
     o.food=[];for(var i=13;i>=0;i--){var d=addDays(now,-i),it=itemsOn(d);if(it.length){var x=sumNutrition(it),r=[d,Math.round(x.kcal),Math.round(x.p)];if(i<5)r.push(it.slice(0,25).map(function(y){return String(y.n||"").slice(0,40);}));o.food.push(r);}}
     var ml=packPlan({slots:mealSlots()});if(ml.meals)o.meals=ml;}
-  if(ans&&ans.at)o.ans={at:[].concat(ans.at),f:ans.f.slice()};
+  if(ans&&ans.at)o.ans={at:[].concat(ans.at),f:ans.f.slice(),l:(ans.l||[]).slice(-12)};
+  /* dir: this coach's changes go straight in (5.30). With it, what hurts, so that nobody plans over it: the parts set as
+     sore, and where an exercise hurt in the last two weeks. No illness, no medicine. */
+  if(more&&more.dir){o.dir=1;if(more.wait)o.asks=(more.wait.ats||[more.wait.at]).slice(-10);
+    if(see.indexOf("train")>=0){var pf=addDays(now,-14);o.sore=((p.limits)||[]).slice(0,10);
+      o.ache=[].concat.apply([],(S.sessions||[]).filter(function(s){return s.date>=pf&&s.date<=now;}).map(function(s){return (s.entries||[]).filter(function(e){return e.pain;}).map(function(e){return [s.date,e.name,e.painArea||""];});})).slice(-8);}}
+  if(more&&more.say&&more.say.length)o.say=more.say.slice(-5);
   if(see.indexOf("weight")>=0){
     var back=addDays(now,-89);o.body=(S.body||[]).filter(function(b){return num(b.weight)>0&&b.date>=back;}).map(function(b){return [b.date,num(b.weight)];}).slice(-60);
     if(num(p.goalW))o.goalW=num(p.goalW);}
@@ -100,8 +106,12 @@ function goalKey(x){return typeof x==="string"&&Object.prototype.hasOwnProperty.
 function cleanUpdate(o){
   if(!o||o.k!=="up"||o.v!==1||!dayOk(o.day))return null;
   var u={name:str(o.name,40),at:nn(o.at,0,4e12),day:o.day,see:arr(o.see,3).filter(function(x){return SEE.indexOf(x)>=0;}),may:o.may===true,ar:o.ar?1:0,goal:goalKey(o.goal)};
-  if(o.ans&&typeof o.ans==="object")u.ans={at:arr([].concat(o.ans.at),10).map(function(x){return nn(x,0,4e12);}),f:arr(o.ans.f,10).map(function(x){return str(x,10);}).filter(Boolean)};
-  if(u.see.indexOf("train")>=0){
+  if(o.ans&&typeof o.ans==="object")u.ans={at:arr([].concat(o.ans.at),10).map(function(x){return nn(x,0,4e12);}),f:arr(o.ans.f,10).map(function(x){return str(x,10);}).filter(Boolean),l:arr(o.ans.l,12).map(function(y){return y&&typeof y==="object"?{at:nn(y.at,0,4e12),f:arr(y.f,10).map(function(x){return str(x,10);}),no:arr(y.no,10).map(function(x){return str(x,10);}),un:y.un?1:0}:null;}).filter(Boolean)};
+  if(o.dir)u.dir=1;
+  u.asks=arr(o.asks,10).map(function(x){return nn(x,0,4e12);});
+  u.say=arr(o.say,5).map(function(y){return y&&str(y.x,400)?{at:nn(y.at,0,4e12),x:str(y.x,400)}:null;}).filter(Boolean);
+  if(u.see.indexOf("train")>=0){u.sore=arr(o.sore,10).filter(function(x){return /^(knee|back|shoulder|wrist|ankle|arm1|leg1|legs0)$/.test(x);});
+    u.ache=arr(o.ache,8).filter(function(x){return Array.isArray(x)&&dayOk(x[0])&&str(x[1]);}).map(function(x){return [x[0],str(x[1],120),str(x[2],20)];});
     u.week=Math.round(nn(o.week,0,14));
     u.sess=arr(o.sess,40).filter(function(s){return s&&dayOk(s.d);}).map(function(s){return {d:s.d,n:str(s.n,60),m:Math.round(nn(s.m,0,600)),e:arr(s.e,30).filter(function(e){return Array.isArray(e)&&str(e[0]);}).map(function(e){
       return [str(e[0],120),arr(e[1],30).filter(Array.isArray).map(function(x){return [nn(x[0],0,1000),Math.round(nn(x[1],0,3600))];})];})};});
@@ -123,6 +133,8 @@ function weekOf(u,now){
   var o={old:daysApart(u.day,now),flags:[]},f=function(k,sev,v){o.flags.push({k:k,sev:sev,v:v||{}});},sees=0,
     /* Seven days: today with them once something is logged in it, else the seven before it. */
     week=function(l){var t0=l.some(function(x){return x===u.day;})?0:1;return function(x){var n=daysApart(x,u.day);return n>=t0&&n<t0+7;};};
+  /* It hurt: before anything about how much. */
+  if(u.ache&&u.ache.length){var hz=u.ache[u.ache.length-1];if(daysApart(hz[0],u.day)<=7)f("hurt",2,{e:hz[1]});}
   if(u.sess){
     var ds=u.sess.map(function(s){return s.d;}),inw=week(ds);o.done=ds.filter(inw).length;o.plan=u.week;if(u.week&&!(u.since&&daysApart(u.since,u.day)<7))sees++;
     var ls=ds.slice().sort().pop(),young=u.since&&daysApart(u.since,u.day)<7;o.lastSess=ls||"";
@@ -172,6 +184,7 @@ function mealSig(p){
    with it. n: the words that go with it, in either language, for whoever sends it to edit. Every change
    is still judged on their phone. */
 var ASK={
+  hurt:["You marked that something hurt. How is it now? I can change the exercise.","ذكرت أن شيئًا يؤلمك. كيف حاله الآن؟ يمكنني تغيير التمرين."],
   none:["Hi! I haven't seen a workout for a while. Is something in the way? We can make the plan easier.","أهلًا! لم أرَ تمرينًا منذ فترة. هل هناك ما يمنعك؟ يمكننا تسهيل الخطة."],
   gap:["Hi! No workout for a few days. Does anything hurt, or do the days not suit you?","أهلًا! لا تمرين منذ أيام. هل يؤلمك شيء، أو الأيام غير مناسبة لك؟"],
   missed:["You missed a few workouts this week. Are the days or the length too much?","فاتتك بعض التمارين هذا الأسبوع. هل الأيام كثيرة أو التمرين طويل؟"],
@@ -201,13 +214,13 @@ function fixesOf(k,u,w){
     ch("kcal",u.t.kcal,u.t.kcal+Math.max(100,Math.min(500,Math.round((-w.rate-.007*w.w)*7700/7/50)*50)));}
   if(k==="protein"){var y=withYogurt(u);if(y)o.push({k:"meals",n:WITH.meals,c:y});ch("p",u.t.p,Math.round((u.t.p+w.p)/10)*5);}
   if(k==="over"&&u.steps)ch("steps",u.steps,u.steps+1000);
-  if(/^(none|gap|missed)$/.test(k))o.push({k:"program",n:WITH.program});
+  if(/^(none|gap|missed|hurt)$/.test(k))o.push({k:"program",n:WITH.program});
   return /^(fast|protein)$/.test(k)&&o.length?o.concat(say):[say].concat(o);}
 
 /* ---- what is suggested -------------------------------------------------------------------------
    One change: {f, was, now}. f: kcal, p, water, steps, goal (values), program, meals (plans). */
 var FIELDS={kcal:[800,6000],p:[20,350],c:[50,900],f:[25,300],water:[500,6000],steps:[500,30000]};
-function packChanges(list,note,from){return {k:"ch",v:1,at:Date.now(),from:String(from||"").slice(0,40),note:String(note||"").slice(0,400),ch:list.map(function(c){return {f:c.f,was:c.was,now:c.now};})};}
+function packChanges(list,note,from,direct){return {do:direct&&list.length?1:0,k:"ch",v:1,at:Date.now(),from:String(from||"").slice(0,40),note:String(note||"").slice(0,400),ch:list.map(function(c){return {f:c.f,was:c.was,now:c.now};})};}
 function cleanChanges(o){
   if(!o||o.k!=="ch"||o.v!==1)return null;
   var ch=arr(o.ch,10).map(function(c){
@@ -217,7 +230,7 @@ function cleanChanges(o){
     if(c.f==="program"||c.f==="meals"){var pl=cleanPlan(c.now);return pl&&pl[c.f]?{f:c.f,was:str(c.was,80),now:pl}:null;}
     return null;}).filter(Boolean),seen={};
   ch=ch.filter(function(c){if(seen[c.f])return false;seen[c.f]=1;return true;});
-  return {at:nn(o.at,0,4e12),from:str(o.from,40),note:str(o.note,400),ch:ch};}
+  return {at:nn(o.at,0,4e12),from:str(o.from,40),note:str(o.note,400),ch:ch,do:o.do===1&&ch.length?1:0};}
 /* An invitation from a coach (5.27): who they are to this person, what they would see, what they already know of
    them for the assessment to begin from, and the plan they built, if any, as changes like any other. Never a word
    about health in it: that is asked on their own phone, and everything in the plan is judged by the answers. */
@@ -281,6 +294,16 @@ function weigh(ch,off){
   var m=has("goal")?macroTargetsOf(Object.assign({},who(),{goal:goal}),S.body,S.energy):null;
   return {list:r,food:m?{kcal:has("kcal")?0:m.kcal,p:has("p")?0:m.p}:null};}
 
+/* What they changed themselves between two updates (5.30): not what a coach sent meanwhile. mine: {f: when it was sent}. */
+function ownChanges(a,b,mine){
+  var l=[],say=function(f,was,now){if(!mine[f]||mine[f]<a.at)l.push({f:f,was:was,now:now});};
+  if(a.goal&&b.goal&&a.goal!==b.goal)say("goal",a.goal,b.goal);
+  if(a.t&&b.t)["kcal","p","water"].forEach(function(f){if(a.t[f]&&b.t[f]&&Math.abs(a.t[f]-b.t[f])>a.t[f]*.03&&!mine.goal)say(f,a.t[f],b.t[f]);});
+  if(a.steps&&b.steps&&a.steps!==b.steps)say("steps",a.steps,b.steps);
+  var sg=function(u){return u.prog?JSON.stringify(u.prog.program.days.map(function(d){return [d.name,d.ex.map(function(e){return [e.name,e.sets,e.lo,e.hi];})];})):"";};
+  if(a.prog&&b.prog&&sg(a)!==sg(b))say("program",a.prog.program.name,b.prog.program.name);
+  if(a.meals&&b.meals&&mealSig(a.meals)!==mealSig(b.meals))say("meals","","");
+  return l;}
 /* What they train now, set by set (5.29, js/ui/live.js). */
 function cleanNow(o){return o&&typeof o==="object"&&str(o.e)?{n:str(o.n,60),e:str(o.e,120),i:Math.round(nn(o.i,0,99)),of:Math.round(nn(o.of,0,99)),d:Math.round(nn(o.d,0,999)),t:Math.round(nn(o.t,0,999)),s:nn(o.s,0,4e12)}:null;}
 /* Two that wait are one: the later figure for the same thing, the rest of both, and the latest words. ats: every
@@ -289,4 +312,4 @@ function joined(a,b){
   if(!a)return Object.assign(b,{ats:[b.at]});
   return {at:b.at,ats:(a.ats||[a.at]).concat(b.at).slice(-10),from:b.from||a.from,note:b.note||a.note,ch:a.ch.filter(function(x){return !b.ch.some(function(y){return y.f===x.f;});}).concat(b.ch)};}
 
-export {cleanNow, joined, bare, cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+export {ownChanges, cleanNow, joined, bare, cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};

@@ -1,3 +1,18 @@
+# BUNYAN 5.30 — a coach changes or suggests; exercise photos made safe — 30 December 2026
+
+Owner: "if I am amending it should be changed directly, or if I am suggesting this is up to the trainee to accept or not".
+- **Change it / Suggest it** on the coach's sheets and builder. A change goes into the trainee's plan by itself, never in the middle of a workout; the bell and My coach say what changed, with Undo; the coach sees that it is in, or undone. A suggestion waits for yes or no, as before. What is not safe for that person is refused either way, and the coach is told why. Someone who shared before this release accepts the first change themselves, with the reason.
+- **What was missing between the two profiles**: the app's own coach leaves the plan to a human coach and keeps to safety; the coach sees sore spots and what hurt in a workout; the trainee can write to the coach; the coach is told what the trainee changes themselves (an Undo is not taken for one).
+- An open app looks for news every 20 seconds, not every minute.
+- **Undo set and Remove this set are red**, and a set's circle fills and empties smoothly in place, without growing past its size.
+
+- **Review by a second model, mended before it went out**: a changed program with exercises the person's sore spots or health rule out is not put in unasked, it waits for a yes and says why; an old message never goes over a newer change; two changes are one card, and Undo goes back past both; a program the trainee has edited or trained with stays in their list after Undo; a suggestion is overtaken only by what really went in; "your calorie target is too low" and too little sleep are still said when a human coach leads.
+
+Owner: "have a look on all the exercise pictures … this is a safety issue for the trainee". All 324 pairs were looked at twice.
+- 24 go back to ChatGPT (PR #352): eleven that could teach something harmful (locked knees on the leg presses, a knee falling inward on the Step Down), the rest showing another movement or a small fault.
+- Until a remake comes, twelve of them show their correct frame alone: Leg Press, High Foot, Wide Stance, Single-Leg and Vertical Leg Press, Single-Leg Calf Press, Single-Arm Machine Chest Press, Step Down, Inverted Row, Dumbbell Flyes, Wall Handstand Hold, Kettlebell Front Rack Carry. Start and finish were swapped in three and are put right: Band Good Morning, Cable Crossover, Weighted Push-Up.
+- Tested: `tests/live-e2e.mjs` in both languages. Not tried on a real phone; no trainer has checked the pictures.
+
 # BUNYAN 5.29 — following along, built and waiting for its server — 29 December 2026
 
 Owner: "super easy and effective so I can track my trainee live"; "I don't want my data to be used or taken"; "Design them and make them ready until I host this on a server". All of it is hidden until `js/data/cloud.js` has an address.

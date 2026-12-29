@@ -22,7 +22,9 @@ async function phone(name,o={}){
     tap:async q=>{await p.waitForSelector(q,{state:"attached"});await p.evaluate(q=>document.querySelector(q).click(),q);await wait(350);},
     ev:(s,a)=>p.evaluate(([s,a])=>Promise.all(["/js/state.js","/js/ui/view.js","/js/ui/actions.js","/js/ui/render.js","/js/ui/live.js"].map(m=>import(m))).then(([st,v,ac,r,L])=>Function("S","V","st","ac","r","L","a","return (async()=>("+s+"))()")(st.S,v.V,st,ac,r,L,a)),[s,a]),
     text:()=>p.evaluate(()=>document.querySelector("#app").innerText.replace(/\s+/g," ")),shot:n=>SHOTS?p.waitForTimeout(500).then(()=>p.screenshot({path:SHOTS+"/lv_"+(AR?"ar_":"")+n+".png"})):null,sent:()=>p.evaluate(()=>window.__out.pop()||"")};}
-const until=async(f,ms=14000)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await f())return true;await wait(150);}return false;};
+/* each look is asked for at once; the app's own timing (every 20 seconds) is waited for where a change must arrive by itself */
+const look=()=>Promise.all([T,C].map(x=>x.ev("L&&L.lookNow().then(()=>0)").catch(()=>0)));
+const until=async(f,ms=24000,own)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await f())return true;if(!own)await look();await wait(150);}return false;};
 const seed=(ph,n)=>ph.p.evaluate(async([n,ar])=>{const im=x=>import(x),st=await im("/js/state.js"),{DEF,normalize}=await im("/js/schema.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
   const d=normalize(JSON.parse(JSON.stringify(DEF)));d.onboarded=true;st.setS(d);const S=st.S;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();S.prefs.anim=false;S.prefs.autorest=false;S.prefs.warm=false;S.theme="light";
   if(ar){S.prefs.lang="ar";await (await im("/js/i18n/dict.js")).loadArabic();}
@@ -57,13 +59,38 @@ await T.ev("(S.active=null,V.tab='profile',V.team={p:'mine'},st.saveDB(),r.rende
 eq(await until(()=>C.ev("!L.nowOf(S.people[0])")),true,"finished: no longer training now");
 
 /* ---- a suggestion, and its answer ----------------------------------------------------------- */
-await C.tap('[data-tmed$="|kcal"]');for(let i=0;i<3;i++)await C.tap('[data-tmstep="kcal|1"]');await C.shot("c5_change");const want=await C.ev("V.team.d.kcal");await C.tap('#sheet [data-tmout]');
-eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.ch[0].now")),true,"it is on their phone by itself");await wait(400);await T.shot("t3_suggest");
+const more=async(n=3)=>{await C.tap('[data-tmed$="|kcal"]');for(let i=0;i<n;i++)await C.tap('[data-tmstep="kcal|1"]');return C.ev("V.team.d.kcal");};
+let want=await more();eq(await C.p.$$eval("#sheet [data-tmout]",a=>a.map(b=>b.dataset.do||"")),["1",""],"two ways: change it, or suggest it");await C.shot("c5_change");await C.tap('#sheet [data-tmout]:not([data-do])');
+eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.ch[0].now")),true,"suggested: it waits on their phone");const k0=await T.ev("S.goals.kcal");eq(k0<want,true,"and changes nothing");await wait(400);await T.shot("t3_suggest");
 eq(told.map(u=>u.split("/").pop()),["omar"],"and they are told");
 await T.tap("[data-tmtake]");eq(await T.ev("S.goals.kcal"),want,"accepted");
 eq(await until(async()=>new RegExp(AR?"قُبل|وافق":"Accepted").test(await C.text())),true,"the coach sees the answer");await C.shot("c6_yes");
 eq([told.length,told[1].split("/").pop(),await C.ev("(S.people[0].q||[]).length")],[2,"sara",0],"and is told; nothing is left waiting");
 eq(await C.p.$$eval("#app .tm-stick",a=>a.length),0,"nor is what was accepted offered to be sent again");
+
+/* ---- changed, not suggested (5.30) ------------------------------------------------------------------- */
+await T.ev("(V.team=null,V.tab='food',r.render())");const k1=want;want=await more(2);await C.tap('#sheet [data-do="1"]');
+eq(await until(()=>T.ev("S.goals.kcal==="+want),24000,true),true,"changed: it is in their plan by itself");eq(await T.ev("[!!S.helpers[0].wait,S.helpers[0].did.l[0].f]"),[false,"kcal"],"with nothing to answer");
+await T.ev("(V.tab='coach',r.render())");eq(await T.p.$$eval("#app .tm-nw",a=>a.length),1,"it is in the bell");await T.shot("t5_bell");await T.ev("(V.tab='profile',V.team={p:'mine'},r.render())");await T.p.waitForSelector("[data-tmundo]");await T.shot("t6_changed");
+eq(await until(()=>C.ev("(S.people[0].up.t||{}).kcal==="+want+"&&S.people[0].up.ans.l.some(y=>y.at===S.people[0].done.at)")),true,"the coach sees that it is in");eq(await C.ev("!!S.people[0].own"),false,"and it is not taken for a change of their own");await C.shot("c10_done");
+await T.tap("[data-tmundo]");eq(await T.ev("S.goals.kcal"),k1,"undone: as it was");eq(await until(async()=>new RegExp(AR?"تراجع عنه":"They undid it").test(await C.text())),true,"and the coach sees that");
+/* Unsafe: never, whoever says so. */
+await C.ev("(async()=>{const P=(await import('/js/engine/team.js')).packChanges,x=S.people[0],m=P([{f:'kcal',was:2000,now:850}],'','Sara',true);x.done={at:m.at,ch:[{f:'kcal',was:2000,now:850,n:''}]};L.post(x,m);})()");
+eq(await until(()=>T.ev("!!S.helpers[0].did&&S.helpers[0].did.no&&S.helpers[0].did.no.length===1")),true,"850 kcal is refused on their phone");eq(await T.ev("S.goals.kcal"),k1,"and nothing changed");await T.shot("t7_refused");
+eq(await until(async()=>new RegExp(AR?"غير آمن":"Not safe for them").test(await C.text())),true,"the coach is told why");await T.tap("[data-tmdidok]");
+/* Not in the middle of a workout. */
+await T.ev("(V.team=null,V.tab='train',ac.startDay(S.programs[0].days[0].id),r.render())");want=await more(1);await C.tap('#sheet [data-do="1"]');eq(await until(()=>T.ev("!!(S.helpers[0].dos&&S.helpers[0].dos.length)")),true,"it has come");await wait(2500);eq(await T.ev("S.goals.kcal"),k1,"and waits for the workout to end");
+await T.ev("(S.active=null,V.tab='profile',V.team={p:'mine'},st.saveDB(),r.render())");eq(await until(()=>T.ev("S.goals.kcal==="+want)),true,"then it goes in");await T.tap("[data-tmdidok]");
+
+/* ---- what hurts, what they change, what they write ---------------------------------------------------- */
+await until(()=>C.ev("(S.people[0].up.t||{}).kcal==="+want));
+await T.ev("(S.profile.limits=['shoulder'],S.sessions.unshift({id:'p1',date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),dayName:'A',started:1,lastSet:1,entries:[{name:'Barbell Squat',pain:true,painArea:'knee',sets:[{w:60,r:5}]}]}),S.goals.p-=30,st.saveDB())");
+eq(await until(()=>C.ev("!!S.people[0].own&&S.people[0].own.l[0].f==='p'&&S.people[0].up.sore[0]==='shoulder'")),true,"the coach learns what is sore, and what they changed themselves");
+await T.tap("[data-tmtalk]");await T.p.fill("#tm_note","My knee hurt today <b>x</b>");await T.shot("t8_write");await T.tap("[data-tmtalkgo]");
+eq(await until(()=>C.p.$$eval("#app .tm-q",a=>a.map(e=>e.textContent).join())),true,"a word from them");eq(await C.p.$eval("#app .tm-q",e=>[e.textContent,e.children.length]),["My knee hurt today <b>x</b>",0],"as they wrote it");await C.shot("c11_word");
+await C.tap("[data-tmread1]");await C.tap("[data-tmown]");eq(await C.p.$$eval('#app [data-k="tmsays"],#app [data-k="tmown"]',a=>a.length),0,"read, and put away");await C.shot("c12_sore");
+/* The app's own coach does not argue with theirs. */
+eq(await T.ev("(async()=>{const H=await import('/js/engine/head.js');H.headFresh(true);const a=H.headNow().queue.map(s=>s.id),had=!!H.ledBy();const d=S.helpers[0].dir;delete S.helpers[0].dir;H.headFresh(true);const b=H.headNow().queue.filter(s=>s.kind!=='info'&&s.kind!=='log').map(s=>s.id);S.helpers[0].dir=d;H.headFresh(true);return [had,b.length>0,a.filter(x=>/^(kcal|protein|vol|tg-|road|goal-|part:)/.test(x))];})()"),[true,true,[]],"with a coach, the app's own does not offer to change the plan");
 
 /* ---- no connection ----------------------------------------------------------------------- */
 await C.p.context().setOffline(true);await C.tap("[data-tmsay]");await C.p.fill("#tm_note","Well done");await C.tap("#sheet [data-tmout]");await wait(500);eq(await C.ev("S.people[0].qs"),"msg","without a connection it waits");
@@ -71,7 +98,7 @@ await C.p.context().setOffline(false);eq(await until(()=>T.ev("!!S.helpers[0].wa
 
 /* ---- what the server knows ------------------------------------------------------------------- */
 const all=rows(),keyT=await T.ev("S.helpers[0].key");
-eq([/Omar|Sara|Well done|kcal|Press|Squat/.test(all),all.includes(keyT),/"data":"[A-Za-z0-9_-]+"/.test(all)],[false,false,true],"no name, no word, no figure, and not the key");
+eq([/Omar|Sara|Well done|knee|kcal|Press|Squat/.test(all),all.includes(keyT),/"data":"[A-Za-z0-9_-]+"/.test(all)],[false,false,true],"no name, no word, no figure, and not the key");
 
 /* ---- three sent at once (security review, 29 Dec) ------------------------------------------------ */
 await C.ev("(async()=>{const x=S.people[0],P=(await import('/js/engine/team.js')).packChanges;x.q=[];for(let i=0;i<9;i++)x.q.push({k:'ch',v:1,at:i+1,from:'',note:'old',ch:[]});L.post(x,P([],'first','Sara'));L.post(x,Object.assign(P([],'second','Sara'),{at:Date.now()+5}));L.post(x,Object.assign(P([],'third','Sara'),{at:Date.now()+9}));})()");

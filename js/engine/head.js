@@ -355,7 +355,14 @@ function decide(signals,ctx){
    of: the one place its signals are dropped, so no page, card or chat line brings it up.
    Weight, steps, the backup and the reviews belong to both. */
 var CROSS={"deficit-volume":1,"surplus-low":1,"phase":1};
+/* Someone who coaches this person has given them a plan (5.30, js/ui/team.js): it is theirs to change, and the app's own
+   coach does not argue with it. What is about health or safety, what only they can answer, and what is left to do today
+   are still said. → the one who coaches, or null */
+function ledBy(){return (S.helpers||[]).filter(function(h){return h.may&&h.dir&&!h.gone&&h.hist&&h.hist.length;})[0]||null;}
+var STILL=/^(pain|no-cut|weight-lost|fast-loss|ask-|meals-not|meals-protein|birth-|preg-|setup|missed|deload-on|stress-|kcal-steep|sleep-short|overrun)/;
+function steppedBack(s){return s.kind!=="info"&&s.kind!=="log"&&!STILL.test(s.id)&&s.source!=="housekeeping"&&!!ledBy();}
 function inUse(s){
+  if(steppedBack(s))return false;
   if(usesTrain()&&usesFood())return true;
   if(CROSS[s.id])return false;
   return s.domain==="nutrition"?usesFood():s.domain==="training"||s.domain==="recovery"?usesTrain():true;}
@@ -531,5 +538,5 @@ function todayPlan(iso){
   else r.other=says[0]||null;
   return r;}
 
-export {COACH, CHECKIN, coachAsks, decide, fuelLine, headFor, headFresh, headNow, headOn, headWhy, isLighter, MONTHLY, pickLead, PLAN, planMapping, rank, ruleCalories,
+export {ledBy, COACH, CHECKIN, coachAsks, decide, fuelLine, headFor, headFresh, headNow, headOn, headWhy, isLighter, MONTHLY, pickLead, PLAN, planMapping, rank, ruleCalories,
   ruleDeficit, ruleHousekeeping, ruleLighter, ruleMissed, ruleRecovery, ruleSaidOnce, todayPlan, urgent};

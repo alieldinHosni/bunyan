@@ -257,7 +257,7 @@ async function deleteBackup(req,env,id){
 
 /* ---- following along (js/engine/room.js) -----------------------------------------------
    /r/<id>/<slot>: id and word come from the key the two phones share, which is never sent here. */
-var R_MAX=4e5,R_NEW_A_DAY=2000,R_KEEP=200*DAY,R_GONE=60*DAY,SAY=/^(sug|msg|ans|need|join)$/,SUBS=4,SAY_GAP=20e3,SAY_DAY=30;
+var R_MAX=4e5,R_NEW_A_DAY=2000,R_KEEP=200*DAY,R_GONE=60*DAY,SAY=/^(sug|chg|msg|ans|need|join|say)$/,SUBS=4,SAY_GAP=20e3,SAY_DAY=30;
 function locked(data,max){if(data.length>max)fail("too_big",413);if(data.length<30||/[^A-Za-z0-9_-]/.test(data))fail("bad_data");return data;}
 async function roomOf(req,env,id){
   var h=await wordOf(req),r=await env.DB.prepare("SELECT * FROM rooms WHERE id=?").bind(id).first();
