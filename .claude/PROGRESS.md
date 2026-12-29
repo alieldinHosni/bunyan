@@ -1,3 +1,7 @@
+# BUNYAN 5.11 — 14 more exercises — 29 December 2026
+
+With their photos (#994 to #1009, but #998 and #1004, made again at the end): Heel-to-Toe Walk, Seated Knee Extension, Straight-Leg Raise, Tibialis Raise, Wall Slide, Wide Stance and High Foot Leg Press, Vertical Leg Press, V-Squat Machine, Smith Machine Front Squat and Sumo Squat, Standing Hip Abduction Machine, Single-Leg Lying Leg Curl, Single-Leg Standing Calf Machine Raise.
+
 # BUNYAN 5.10 — the dock's shape stays under the finger — 29 December 2026
 
 Owner, on his iPhone: "grabbing the bubble … is awful, very slow, laggy". Right: its ease towards the finger began again at every move, so it hardly left its place until the finger stopped, and could be thrown off the dock. Its test looked only after a pause, with the animations off.
