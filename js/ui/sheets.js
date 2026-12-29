@@ -40,7 +40,7 @@ import {missedNow} from "../engine/missed.js";
 import {friends, snapStats} from "../engine/share.js";
 import {fmtEst, fmtW, inLb, toDisp, wUnit} from "../units.js";
 import {dfmt, esc, fmtN, num, pretty, r1, shortd, today} from "../util.js";
-import {CUES, ex_isTimed, GRIPSVG, mistakesFor, wordsOf, progressBar, seg, sparkline, stepperInput, V} from "./view.js";
+import {CUES, ex_isTimed, GRIPSVG, mistakesFor, wordsOf, progressBar, seg, sparkline, stepperInput, SHEETS, V} from "./view.js";
 import {glyph, mood} from "./glyphs.js";
 import {photoById} from "./photos.js";
 import {afHead, afTile, fitCh, vAddFood, vManual} from "./views/addfood.js";
@@ -659,6 +659,7 @@ function vSheet(){
   /* The goal weight (3.65): the user's own figure, stepped from the one set before or
      the last weigh-in. Removing it is a button here, never a zero. */
   else if(V.sheet==="newex")b=vNewEx();
+  else if(SHEETS[V.sheet])b=SHEETS[V.sheet]();
   else if(V.sheet==="gen")b=vGen();
   else if(V.sheet==="newprog")b=vNewProg();
   else if(V.sheet==="covpick")b=vCoverPick();

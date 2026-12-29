@@ -1,6 +1,6 @@
 /* A coach, and the people one helps (engine/team.js, 4.80): what is shown is only what was chosen, what
    arrives is checked field by field, and nothing unsafe for this person is taken, whoever sent it. */
-import {cleanChanges, cleanUpdate, judge, newPair, packChanges, packUpdate, seal, unseal, weekOf, weigh} from "../team.js";
+import {fixesOf, stripOf, cleanChanges, cleanUpdate, judge, newPair, packChanges, packUpdate, seal, unseal, weekOf, weigh} from "../team.js";
 import {macroTargets, leastKcal, tdee} from "../formulas.js";
 import {buildPlan} from "../plan.js";
 import {DEF, normalize} from "../../schema.js";
@@ -38,6 +38,20 @@ async function run(t){
   var fd=function(k,p,n){return Array.from({length:n||6},function(_,i){return [back(i+1),k,p];});},ss=function(l){return l.map(function(n){return {d:back(n),n:"A",m:40,e:[]};});};
   t.eq(flags({sess:ss([1,3,5]),food:fd(1790,98)}),[],"a good week: nothing");
   t.eq(flags({sess:ss([1,3,5]),food:fd(900,98)})[0],"low","eating very little comes first");
+
+  /* ---- what may be done about it (5.26) ---- */
+  var up=function(o){return cleanUpdate(Object.assign({k:"up",v:1,day:today(),see:["train","food","weight"],may:true,week:3,sess:[],food:[],t:{kcal:1800,p:100},body:[]},o));},ways=function(k,u){return fixesOf(k,u,weekOf(u)).map(function(x){return x.k;});};
+  var fast=up({t:{kcal:1700,p:150},body:Array.from({length:9},function(_,i){return [back((8-i)*4),90-i*.8];})}),r1=fixesOf("fast",fast,weekOf(fast))[0];
+  t.ok(weekOf(fast).flags[0].k==="fast"&&r1.k==="kcal"&&r1.c.now>1700&&r1.c.now<=2200&&r1.c.now%50===0,"losing too fast: more calories, by at most 500: "+(r1.c||{}).now);
+  t.eq(ways("low",up({food:fd(900,98)})),["say"],"eating very little: asked first, no figure changed");
+  t.eq(ways("over",up({steps:6000,food:fd(2300,98)})),["say","steps"],"over: words, or more steps; never less food by itself");
+  t.eq(ways("protein",Object.assign(up({food:fd(1790,60)}),{may:false})),["say"],"to look at only: words and nothing else");
+  var pw=up({food:fd(1790,60)});t.eq(fixesOf("protein",pw,weekOf(pw)).map(function(x){return [x.k,x.c&&x.c.now];}),[["p",80],["say",undefined]],"protein: halfway to what is eaten");
+  t.ok(["none","gap","missed","nolog","low","over","under","protein","fast","noweigh","ok"].every(function(k){return fixesOf(k,pw,weekOf(pw)).every(function(x){return x.n&&x.n[0]&&/[\u0600-\u06ff]/.test(x.n[1]);});}),"each way has its words in both languages");
+  var tw=packUpdate(["train"],true);tw.since=back(20);var st=stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw))));t.eq([st.length,st[4].st,st[6].st!=="m",st[6].d],[7,"t",true,today()],"seven days, today last and never a missed day before it is over");
+  tw.since=today();t.eq(stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw)))).some(function(x){return x.st==="m";}),false,"a program begun today has missed nothing");
+  tw.since=back(20);tw.sess=[1,3,5].map(function(n){return {d:back(n),n:"A",m:40,e:[]};});t.eq(stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw)))).filter(function(x){return x.st==="m";}).length,0,"three of three done, on whichever days: none is said to be missed");
+  t.eq(cleanUpdate(Object.assign({},tw,{ans:{at:5,f:["kcal",{},"p"]}})).ans,{at:[5],f:["kcal","p"]},"what was answered, read as text only");
   t.ok(flags({sess:ss([12]),food:fd(1800,40)}).join()==="gap,protein","no workout for twelve days, and little protein");
   t.eq(flags({sess:ss([1,3,5]),food:fd(1800,100,1)}),["nolog"],"one day of food is not a week");
   t.eq(flags({sess:ss([1,3,5]),food:fd(1800,100),body:[[back(35),80],[back(28),80],[back(3),75],[back(0),75]]}),["fast"],"weight going too fast");

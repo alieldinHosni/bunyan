@@ -11435,19 +11435,36 @@ await test("My coach and People I help: one message shows the week, the coach ad
   const m1=await sent();eq([/BNT0\./.test(m1),m1.length<9000],[true,true],"one message, small enough to send: "+m1.length);const g0=await goals();
   await be("Ali");await page.tap('#app [data-team="people"]');await read(m1);
   eq(await page.$eval("#app .dhead-t",e=>e.textContent),"Sara","the coach sees who it is");
-  eq((await page.$$("#app .tm-t div")).length,2,"workouts and food; the weight was switched off");
-  await page.tap("#app [data-tmadjust]");await pause(page,300);await page.tap('#app [data-tmstep="kcal|1"]');await page.tap('#app [data-tmstep="steps|-1"]');await page.fill("#tm_note","Eat a little more");await page.tap("#app [data-tmgo]");await pause(page,700);
-  const m2=await sent();eq(/BNT1\./.test(m2),true,"what is sent back opens for her alone");
+  eq([(await page.$$("#app .tm-wk button")).length,(await page.$$("#app .tm-w")).length],[7,0],"her seven days; the weight was switched off");
+  /* 5.26: each line of the plan is changed where it stands, and one message takes them all. */
+  await page.tap('#app [data-tmed$="|kcal"]');await pause(page,400);await page.tap('#sheet [data-tmstep="kcal|1"]');await page.tap("#sheet [data-tmkeep]");await pause(page,400);
+  await page.tap('#app [data-tmed$="|steps"]');await pause(page,400);await page.tap('#sheet [data-tmstep="steps|-1"]');await page.fill("#tm_note","Eat a little more");await page.tap("#sheet [data-tmkeep]");await pause(page,400);
+  eq([(await page.$$("#app .srow-v s")).length,/2/.test(await page.$eval("#app .tm-stick",e=>e.textContent))],[2,true],"both wait on their lines, one button sends them");
+  await page.tap("#app .tm-stick");await pause(page,400);eq(await page.inputValue("#tm_note"),"Eat a little more","the words were kept");await page.tap("#sheet [data-tmout]");await pause(page,900);
+  const m2=await sent();eq([/BNT1\./.test(m2),m2.startsWith("Eat a little more"),(await page.$$("#app .tm-pill")).length>0],[true,true,true],"what is sent back opens for her alone, her words first; the page says it waits");
   await be("Sara");await page.tap('#app [data-team="mine"]');await read(m2);
   eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length,await goals()],["Eat a little more",2,g0],"read, with both ready; nothing has changed yet");
-  await page.tap("#app [data-tmtick=\"1\"]");await pause(page,200);await page.tap("#app [data-tmtake]");await pause(page,600);
+  /* A word sent after it joins it: the changes still wait (review, 29 Dec: they were lost). */
+  const late=await page.evaluate(async()=>{const T=await import("/js/engine/team.js"),h=(await import("/js/state.js")).S.helpers[0];await new Promise(r=>setTimeout(r,5));return T.seal(T.packChanges([],"Well done",""),h,false);});
+  await read(late);eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length],["Well done",2],"the later words, and both changes still there");
+  await read(m2);eq((await page.$$("#app .tm-cr.on")).length,2,"the first pasted again changes nothing");
+  /* Left without an answer: it is in the bell and at the top of Training until there is one. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team=null;V.tab="train";V.train="days";(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq([(await page.$$("#app .tm-nw")).length,+(await page.$eval("#app .hbell-n",e=>e.textContent))>0],[1,true],"on Training and in the bell");
+  await page.evaluate(()=>document.querySelector("#app [data-bell]").click());await pause(page,500);await page.tap("#app .tm-nw");await pause(page,500);
+  await page.tap("#app [data-tmtick$=\"|1\"]");await pause(page,200);await page.tap("#app [data-tmtake]");await pause(page,600);
   eq((await goals()).map((x,i)=>x===g0[i]),[false,true],"only the one she kept is taken");
-  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq(await goals(),g0,"Undo");
+  eq(await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,u=(await import("/js/engine/team.js")).packUpdate(["train","food"],true,S.helpers[0].ans);return [!!S.helpers[0].wait,u.ans.f];}),[false,["kcal"]],"answered: out of the bell, and her next update says which");
+  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,400);eq([await goals(),(await page.$$("#app .tm-new")).length],[g0,1],"Undo: as it was, and waiting again");
+  await page.tap("#app [data-tmno]");await pause(page,400);eq([(await page.$$("#app .tm-new")).length,await goals()],[0,g0],"No thanks: gone, nothing changed");await page.evaluate(async()=>{(await import("/js/state.js")).S.helpers[0].ans=null;(await import("/js/state.js")).S.helpers[0].seen=0;});
+  /* Waiting for an answer hides what was seen when it was sent, never something new or a serious one that stays. */
+  eq(await page.evaluate(async()=>{const T=await import("/js/ui/team.js"),E=await import("/js/engine/team.js"),A=await import("/js/engine/schedule.js"),d=n=>A.addDays((new Date).toISOString().slice(0,10),-n),up=(k,at)=>E.cleanUpdate({k:"up",v:1,at:at,day:d(0),see:["food"],t:{kcal:1800,p:100},food:[1,2,3,4,5].map(n=>[d(n),k,99,[]])}),now=Date.now(),x=(k,at,fl)=>({id:"x",key:"k",name:"X",up:up(k,at),sent:{at:now,fl:fl,ch:[{f:"steps",was:1,now:2}]}});
+    return [T.needs(x(2300,now-9,["over"])),T.needs(x(2300,now+9,["over"])),(T.needs(x(900,now+9,["over"]))||{}).k,(T.needs(x(900,now+9,["low"]))||{}).k];}),[null,null,"low","low"],"a warning is not hidden by a wait");
   /* The same message for someone it would harm. */
   await be("Sara",{conds:["pregnancy_late"],preg:{ok:1}});await page.tap('#app [data-team="mine"]');await read(m2);
   eq(await page.$$eval("#app .tm-cr",a=>a.map(e=>[e.disabled,!!e.querySelector(".bad")])),[[true,true],[false,false]],"pregnant: the calories are refused with the reason, the steps are hers to choose");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.prefs.lang="ar";V.team={p:"mine"};(await import("/js/ui/render.js")).render();});await pause(page,900);
-  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Ali|Sara/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
+  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Ali|Sara|Eat a little more/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
   await page.tap("#app [data-tmstop]");await pause(page,400);await page.tap("#sheet .cf-ok, #sheet .btn >> nth=0");await pause(page,400);
   eq(await ev(page,"S.helpers.length"),0,"stopped");await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team={p:"paste"};(await import("/js/ui/render.js")).render();});await page.fill("#tm_txt",m2);await page.tap("#app [data-tmread]");await pause(page,700);
   eq(await page.$eval("#tm_err",e=>e.textContent.length>10),true,"and what they send no longer opens");
