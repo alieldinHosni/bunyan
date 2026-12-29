@@ -197,7 +197,9 @@ function recordIn(log,name,x,earlier,now){
     if(yw===w&&yr>0)seen=true;});
   if(w>pw)return {k:"w",n:name,w:w,r:r};
   var er=e1RM(loadIn(log,name,w,now),r,x.rpe);
-  if(er&&er>pe)return {k:"e",n:name,w:w,r:r,e:er};
+  /* More reps than this were already done at this weight or heavier: fewer is no best, whatever the formula, which stops
+     at 12 reps, makes of it now that the body weighs more (owner, 29 Dec: 12 push-ups after 20 read "New best"). */
+  if(er&&er>pe&&pr<=r)return {k:"e",n:name,w:w,r:r,e:er};
   if(pr>0&&r>pr&&(seen||(er&&er>=pe)))return {k:"r",n:name,w:w,r:r};
   return null;}
 /* Whether a working set at exactly this weight was ever logged for the lift. */

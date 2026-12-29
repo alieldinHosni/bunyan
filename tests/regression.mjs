@@ -11608,21 +11608,24 @@ await test("Everything that opens inside a sheet, and the long lists, opens and 
     fine(await run("#sheet [data-genkit]",0,false),lang+" the workout's equipment");fine(await run("#sheet [data-genaddm]",0,true),lang+" its muscles");}
 },{prefs:{anim:true}});
 
-/* 5.25 (owner, 29 Dec, in a workout): "I logged a set by mistake, now can't remove, or un log it". */
-await test("A set logged by mistake is taken back in one tap beside the circles, long after it was logged, and the rest ends; the circles do not move as the button comes; Undo gives it back; Arabic; the page is drawn afresh after a sheet closes",async page=>{
-  await page.evaluate(async()=>{const im=x=>import(x),st=await im("/js/state.js"),{DEF,normalize}=await im("/js/schema.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));
-    const d=normalize(JSON.parse(JSON.stringify(DEF)));d.onboarded=true;st.setS(d);const S=st.S;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:4,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();S.prefs.rpe="off";
-    const V=(await im("/js/ui/view.js")).V;V.assess=false;V.sheet=null;V.tab="train";(await im("/js/ui/actions.js")).startDay(S.programs[0].days[0].id);S.active.warm=true;S.active.wuDone=true;(await im("/js/ui/render.js")).render();});await pause(page,500);
-  const at=()=>page.$eval('#app [data-fwset="0"]',e=>Math.round(e.getBoundingClientRect().left)),n=()=>ev(page,"S.active.entries[V.logIdx].sets.length"),x0=await at();
-  eq(await page.$eval("#app [data-undolast]",e=>[e.disabled,getComputedStyle(e).visibility]),[true,"hidden"],"nothing logged: nothing to take back");
-  await page.evaluate(()=>document.querySelector("#app [data-logset]").click());await pause(page,900);eq([await n(),await at()],[1,x0],"logged; the circles stay");
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.justLogged=null;(await import("/js/ui/render.js")).render();});
-  await page.tap("#app [data-undolast]");await pause(page,400);eq([await n(),await page.$$eval("#app .fw-rest",a=>a.length)],[0,0],"one tap: gone, and the rest with it");
-  await page.evaluate(()=>[...document.querySelectorAll(".toast button")].pop().click());await pause(page,300);eq(await n(),1,"Undo gives it back");
-  await page.tap('#app [data-fwset="0"]');await pause(page,400);
-  const seen=await page.evaluate(async()=>{const a=document.getElementById("app"),l=[];new MutationObserver(()=>l.push(a.style.opacity)).observe(a,{attributes:true,attributeFilter:["style"]});(await import("/js/ui/actions.js")).closeSheet();await new Promise(r=>setTimeout(r,900));return [l.indexOf("0.999")>=0,a.style.opacity];});eq(seen,[true,""],"drawn afresh once the sheet has gone, and nothing left on the page");
-  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();(await import("/js/ui/render.js")).render();});await pause(page,300);
-  eq(await page.$eval("#app [data-undolast]",e=>/[\u0600-\u06ff]/.test(e.getAttribute("aria-label"))),true,"in Arabic");
+/* 5.25 (owner, 29 Dec, in a workout): "I logged a set by mistake, now can't remove, or un log it"; then, of an undo button, "no need … the user
+   can click on the set itself … enhance these pages". */
+await test("A set's own page: its numbers large with − and +, one button to undo it, no second that does the same; one still to come takes its numbers ahead and can be removed; Arabic; the page is drawn afresh after it closes",async page=>{
+  await startWorkout(page);const S0="S.active.entries[V.logIdx]";
+  await page.fill('#in_r','8');await page.tap('[data-logset]');await pause(page,900);
+  await setSheet(page,0);await pause(page,200);
+  eq(await page.$$eval("#sheet .fw-tools button",a=>a.map(e=>e.textContent.trim())),["Undo set"],"one way back");
+  const w0=await ev(page,S0+".sets[0].w");
+  await page.tap('#sheet [data-setstp^="0|r|1"]');await pause(page,250);await page.tap('#sheet [data-setstp^="0|w|"] >> nth=1');await pause(page,250);
+  eq([await ev(page,S0+".sets[0].r"),await ev(page,S0+".sets[0].w")>w0,await page.inputValue("#se_r")],[9,true,"9"],"corrected by a step, and shown");
+  const seen=page.evaluate(async()=>{const a=document.getElementById("app"),l=[];new MutationObserver(()=>l.push(a.style.opacity)).observe(a,{attributes:true,attributeFilter:["style"]});await new Promise(r=>setTimeout(r,1500));return [l.indexOf("0.999")>=0,a.style.opacity];});
+  await page.tap("#sheet [data-unlog]");eq(await seen,[true,""],"drawn afresh once it has gone, and nothing left on the page");
+  eq([await ev(page,S0+".sets.length"),await page.$("#sheet .sheetbox")],[0,null],"undone in one tap");
+  await setSheet(page,1);await pause(page,200);await page.tap('#sheet [data-setstp^="1|r|1"]');await pause(page,200);const r1=+(await page.inputValue("#se_r"));
+  eq(await ev(page,S0+".pre[2].r"),r1,"the second set will start from it");
+  const n=await page.$$eval("#app .fw-set",a=>a.length);await page.tap("#sheet [data-delset]");await pause(page,700);eq(await page.$$eval("#app .fw-set",a=>a.length),n-1,"and it can be taken out");
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();(await import("/js/ui/render.js")).render();});await setSheet(page,0);await pause(page,300);
+  eq(await page.$eval("#sheet .sheetbox",e=>/remove|undo|reps|last/i.test(e.textContent)),false,"in Arabic");
 });
 
 /* 5.23 (owner, 29 Dec): "it glitches when I see the planned but not eating it and add another food … it just needs to be better

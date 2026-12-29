@@ -270,10 +270,6 @@ function unlogSet(i){
     if(!S.active||S.active.entries.indexOf(e4)<0)return;
     if(gone.wu)e4.wuq=Math.max(0,num(e4.wuq)-1);
     e4.sets.splice(Math.min(i,e4.sets.length),0,gone);saveDB();syncDraft();render();});}
-/* The way back beside the circles: the last set comes off, and the rest it began ends. */
-function undoLast(){
-  var e=current();if(!e||!e.sets.length||V.loggedAt&&Date.now()-V.loggedAt<800)return;
-  endRest();unlogSet(e.sets.length-1);}
 /* Undo on the "Set 2 logged" control: the set comes back off, with the numbers it was
    logged with, and the rest it started ends. Not within a moment of logging, or the
    second tap of a double tap would land here. */
@@ -403,5 +399,5 @@ function askDiscard(){
     body:t("Every set you logged in this workout is thrown away. This cannot be undone."),
     cta:t("Discard it"),act:"discard",hard:true});}
 
-export {undoLast, planRow, holdStart, holdEnd, resumeHold, dropHold, addRow, addWarmup, queueRamp, askDiscard, cancelDelete, confirmFinish, deleteSet, removeExercise, editLoggedSet, flagPain, jumpTo, logBout, logSet, nextExercise,
+export {planRow, holdStart, holdEnd, resumeHold, dropHold, addRow, addWarmup, queueRamp, askDiscard, cancelDelete, confirmFinish, deleteSet, removeExercise, editLoggedSet, flagPain, jumpTo, logBout, logSet, nextExercise,
         lighterDay, persistRest, pickMuscle, removeRow, restControl, resume, setProblem, setReady, stepDraft, undoLogged, unlogSet};

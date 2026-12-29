@@ -1,7 +1,8 @@
 # BUNYAN 5.25 — a set logged by mistake, and a page half drawn — 29 December 2026
 
 Owner, in the middle of a workout: "I logged a set by mistake, now can't remove it … then the app glitched and showed half drawings".
-- **Undo the last set**: a button at the start of the set circles, across from the plus, for as long as the exercise is open. Until now Undo was offered for a moment, and after it only inside a tap on the green tick, which nothing said. The set comes off, the rest it began ends, and the message has its own Undo.
+- **A set's own page**: the tick is still the way back (an undo button beside the circles was made and left: "no need for that button, the user can click on the set itself … just enhance these pages"). Its numbers are as large as the workout's, with − and +; last time in one line; one button. Undo set for one done: "Undo" and "Delete" side by side did the same thing. Remove this set for one still to do, whose numbers can be set there ahead of time.
+- **No best for fewer reps**: 12 push-ups read "New best estimated max" after 20 last time, since the formula stops at 12 and the body weighed more. Fewer reps than were done at that weight or heavier is no longer a best.
 - **Half drawn**: on the iPhone, after a sheet over the workout closed, a band of the page from the sheet's top edge down was left blank: numbers and picture cut. Not reproduced in Chromium; the band in the owner's pictures (426 to 511 of 852) begins where that sheet's top stands. The page is drawn afresh once the sheet has gone (`render.js` redraw). To be confirmed on the owner's phone.
 
 # BUNYAN 5.24 — folds inside sheets move too — 29 December 2026
