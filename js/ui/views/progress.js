@@ -634,7 +634,7 @@ function vEating(r){
   var pts=n.days.map(function(x){return {d:x.d,v:x.kcal};});
   h+=lbl(t("Day by day"),'<span class="pgaside">'+nw(t(n.count===1?"1 day logged":"{n} days logged").replace("{n}",n.count))+'</span>')
    +(pts.length>=2?lineChart(pts,{ref:g.kcal,key:"kcal"+r,aria:t("Daily calories")+", "+t("Target")+" "+g.kcal}):tooFew(t("One day logged so far")+"."))
-   +lbl(t("On average"))+macros({p:fmtN(n.avg.p),c:fmtN(n.avg.c),f:fmtN(n.avg.f)},{p:g.p,c:g.c,f:g.f},{p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g"))});
+   +lbl(t("On average"))+macros({p:fmtN(n.avg.p),c:fmtN(n.avg.c),f:fmtN(n.avg.f)},{p:g.p,c:g.c,f:g.f},{p:esc(t("Protein")),c:esc(t("Carbs")),f:esc(t("Fat")),g:esc(tu("g")),of:function(n){return nw(t("of {n} g").replace("{n}",n));}});
   var hit=n.days.filter(function(x){return num(g.p)>0&&num(x.p)>=num(g.p)*.9;}).length,most=eatenMost(r),row=function(k,sub,v){return '<div class="pv-row"><span><b>'+esc(k)+'</b><small>'+sub+'</small></span>'+(v?'<b class="num">'+v+'</b>':'')+'</div>';};
   h+='<!--sec-->'+(num(g.p)>0?row(t("Protein reached"),nw(t("{a} of {b} days").replace("{a}",hit).replace("{b}",n.count)),Math.round(hit/n.count*100)+"%"):'')
    +row(t("On target"),nw(t("{a} of {b} days, all three within {n}%").replace("{a}",n.met).replace("{b}",n.count).replace("{n}",Math.round(TOL*100))),"")

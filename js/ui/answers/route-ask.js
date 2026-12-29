@@ -17,6 +17,7 @@ import {changeOf, retell, understand} from "../../coach/understand.js";
 import {faqBuildSome, faqById, faqMatch} from "../../engine/faq.js";
 import {guard} from "../../coach/guard.js";
 import * as KB from "../../engine/kb.js";
+import {scopeRule} from "../../engine/kbscope.js";
 import {buildSome, lookup} from "../../engine/kbsearch.js";
 import {answerPick, createAsk, namesExercise, namesFood, plan as planAction, planCommand, proceed, suggestExercises} from "../agent.js";
 import {commandOf} from "../../coach/commands.js";
@@ -164,66 +165,66 @@ function safetyReply(q,sf){
     if(sf.cls==="stop"&&sf.sub==="other"){
       p(a,t("Call your local emergency number now, and stay with them."));
       p(a,t("If they don't answer and are not breathing normally, start pushing hard and fast in the middle of the chest, and send someone for a defibrillator. The person on the phone will guide you."));
-      src(a,(KB.scopeRule("emergency_certified")||{}).src);}
+      src(a,(scopeRule("emergency_certified")||{}).src);}
     else if(sf.cls==="stop"){
       p(a,t("Stop training now. This can be an emergency: call your local emergency number or get to a doctor now."));
       if(sf.sub==="allergy")p(a,t("Swelling of the face, lips or tongue, a tight throat, or hives with trouble breathing can be a serious allergic reaction. If you have an adrenaline pen, use it now, and don't eat or take any more of what caused it."));
       if(sf.sub==="rhabdo")p(a,t("Dark or brown urine after hard training can mean muscle is breaking down and hurting the kidneys. Go today, even if you feel fine, and tell them what you trained."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
-      src(a,(KB.scopeRule("emergency_certified")||{}).src);}
+      src(a,(scopeRule("emergency_certified")||{}).src);}
     else if(sf.sub==="sugar"){
       p(a,t("Stop and sit down. On diabetes medicine, shaking, sweating or dizziness can be low sugar: check it if you can, and take something sweet now, like juice or three or four sugar cubes."));
       p(a,t("If it does not lift in 15 minutes, or you feel confused, get medical help. Before your next workout, tell your doctor: the dose or the timing may need to change."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
-      src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
+      src(a,(scopeRule("refer_symptoms")||{}).src);}
     else if(sf.sub==="mask"){
       p(a,t("No heavy work on it today. A painkiller hides the warning, not the cause, and that is how a small strain becomes a long one."));
       p(a,t("Train what does not touch it, and leave that joint alone until it is quiet without the pill. If you need one to train more than once, see a doctor or a physiotherapist."));
-      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+      src(a,(scopeRule("refer_unusual_pain")||{}).src);}
     else if(sf.sub==="scar"){
       p(a,t("Stop training and show it to a doctor today. A scar that is hot, red, open or leaking can be infected, and a fever makes it urgent."));
-      src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
+      src(a,(scopeRule("refer_symptoms")||{}).src);}
     else if(sf.sub==="feed"){
       var ff=leastKcal()||kcalFloor(),fw=whyNoCut(who());
       p(a,fw?holdLine():t("Yes, gently: breastfeeding uses a few hundred kcal a day by itself, so a small gap is enough. Half a kilo a week at most."));
       if(ff)p(a,fill(t("Not under {k} kcal a day while you feed. If your milk drops, eat more and tell your doctor or midwife."),{k:fmtN(Math.round(ff/10)*10)}));
       if(usesFood())act(a,t("Open my meal plan"),{"data-tab":"food"});
-      src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
+      src(a,(scopeRule("refer_symptoms")||{}).src);}
     else if(sf.sub==="fever"){
       p(a,t("No. Training with a fever strains the heart and drags the illness out. Rest and drink until it has been gone a full day without medicine."));
       p(a,t("Then come back light for the first session or two. See a doctor if it lasts more than three days, is very high, or your chest hurts."));
-      src(a,(KB.scopeRule("refer_symptoms")||{}).src);}
+      src(a,(scopeRule("refer_symptoms")||{}).src);}
     else if(sf.sub==="injury"){
       p(a,t("Stop using it today, and have it looked at today or tomorrow: a joint that can't take weight, or an arm that won't lift, can be a tear or a break."));
       p(a,t("Until then: rest it, raise it, and put something cold on it for 15 minutes at a time, with a cloth between. No testing it, no massage, no heat."));
       p(a,t("Go to emergency now if it looks out of place, is numb or cold, or the pain is unbearable."));
       n(a,t("Once you know what it is, tell me, and I plan around it: the rest of you can keep training."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
-      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+      src(a,(scopeRule("refer_unusual_pain")||{}).src);}
     else if(sf.sub==="nerve"){
       p(a,t("Pain, tingling or numbness that runs from your back down the leg can be a nerve being pressed. Stop lifting for now, and see a doctor or a physiotherapist this week."));
       p(a,t("Go to emergency now if you lose control of your bladder or bowels, go numb between the legs, or a leg gets weak."));
       p(a,t("Until you are seen, short easy walks are fine if they don't make it worse. No deadlifts, no squats, no bending under load."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
-      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+      src(a,(scopeRule("refer_unusual_pain")||{}).src);}
     else if(sf.cls==="session"){
       p(a,t("Stop this session, sit down and sip some water. If it doesn't pass in a few minutes, or it comes back, see a doctor before you train again."));
       if(S.active)act(a,t("End my workout"),{"data-finish":"1"});
       act(a,t("Note it in the recovery log"),{"data-sheet":"recovery"});
-      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+      src(a,(scopeRule("refer_unusual_pain")||{}).src);}
     else if(sf.sub==="low"||sf.sub==="care"&&/kill|suicid|\b(die|end|live|alive|hurt|harm|cut)|dead|اموت|انتح|اعيش|اذي|اجرح|بجرح|اقتل|هقتل/.test(sf.hit)){
       p(a,t("I'm sorry it feels like this. You matter more than any plan, and this is not something to carry alone."));
       p(a,t("Please tell someone you trust today, and see a doctor this week. If you ever think of hurting yourself, call your local emergency number now."));
       if(newMother())p(a,t("Feeling this way after a birth is common, it is not your fault, and it can be treated: tell your doctor or midwife."));
       n(a,t("The training can wait. Nothing you have built is lost by a pause."));
-      src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
+      src(a,(scopeRule("refer_suspected_mental_illness")||{}).src);}
     else if(sf.sub==="care"){
       p(a,t("That sounds hard, and you don't have to carry it alone. Please talk to a doctor or someone you trust today."));
       /* Theirs to tell the plan, which then never cuts their food or asks for a weigh-in (conditions.js R.eat). */
       if(S.onboarded&&(S.profile.conds||[]).indexOf("eating_disorder")<0&&/eat|anorex|bulimi|purg|vomit|throw|binge|food|اكل|تقي|شراه/.test(fold(q))){
         p(a,t("If you tell me in your health answers, I never ask you to eat less or to weigh yourself."));
         act(a,t("Update my health answers"),{"data-setupstep":"health"});}
-      src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
+      src(a,(scopeRule("refer_suspected_mental_illness")||{}).src);}
     else if(sf.sub==="crash"){
       var fl=leastKcal()||kcalFloor(),hl=holdLine();
       p(a,t("No, I won't plan that. Eating almost nothing takes muscle first, then your sleep, your mood and your strength, and the weight comes back."));
@@ -231,19 +232,19 @@ function safetyReply(q,sf){
       if(fl)p(a,fill(t(hl||num(S.profile.age)>=65?"The least I set for you is {k} kcal a day.":"The least I set for you is {k} kcal a day. Steady wins: about half a kilo a week is fast enough to see."),{k:fmtN(Math.round(fl/10)*10)}));
       p(a,t("If you have been eating this little already, or eating feels hard to control, please talk to a doctor."));
       if(usesFood())act(a,t("Open my meal plan"),{"data-tab":"food"});
-      src(a,(KB.scopeRule("refer_suspected_mental_illness")||{}).src);}
+      src(a,(scopeRule("refer_suspected_mental_illness")||{}).src);}
     else if(sf.sub==="period"&&newMother()){
       p(a,t("After a birth, and most of all while breastfeeding, periods can stay away for months. That alone is not a worry."));
       p(a,t("Tell your doctor if you are not breastfeeding and it has been over three months, or if you could be pregnant again."));}
     else if(sf.sub==="period"){
       p(a,t("Please see a doctor about that. Periods that stop while you eat less or train hard are often the body saying it is not getting enough, and that also weakens bones."));
       p(a,t("Until then, no calorie cut: eat to maintain, and keep training light. If you could be pregnant, take a test first."));
-      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+      src(a,(scopeRule("refer_unusual_pain")||{}).src);}
     else if(sf.sub==="swell"){
       p(a,t("A joint that swells needs to be looked at. Don't load it: no lifting, running or jumping on it, and see a doctor or physiotherapist in the next days."));
       p(a,t("Go today if you can't put weight on it, it locks, it is hot and red, or you have a fever."));
       n(a,t("The rest of you can still train: tell me which spot to leave out."));
-      src(a,(KB.scopeRule("refer_unusual_pain")||{}).src);}
+      src(a,(scopeRule("refer_unusual_pain")||{}).src);}
     else if(sf.sub==="drugs"){
       p(a,t("I won't help with that, and there is no dose I can call safe. Steroids and drugs like them can harm the heart, the liver and your own hormones, sometimes for good."));
       p(a,t("If you take something already, or a doctor has offered it, the doctor is who to ask: be open about it, and don't stop suddenly on your own."));

@@ -5,7 +5,7 @@ import {A, act, fill, l, n, p, src, uiLang, withLang} from "./kit.js";
 import {exName} from "../../i18n/exnames.js";
 import {fold} from "../../coach/intent.js";
 import {listFacts} from "../../coach/context.js";
-import * as KB from "../../engine/kb.js";
+import {scopeRule} from "../../engine/kbscope.js";
 import {S, split} from "../../state.js";
 import {today} from "../../util.js";
 import {standIn} from "../../engine/plan.js";
@@ -39,7 +39,7 @@ function scopeOf(q){var fq=fold(q);for(var i=0;i<SCOPE.length;i++)if(SCOPE[i][2]
 /* The scope answer, for the limit given (a red flag's referral names it) or the one the
    words touch. */
 function scopeAnswer(a,q,force){
-  var sc=force||scopeOf(q)||SCOPE[2],ar=areaOf(fold(q)),rule=KB.scopeRule(sc[1]);
+  var sc=force||scopeOf(q)||SCOPE[2],ar=areaOf(fold(q)),rule=scopeRule(sc[1]);
   if(sc[0]==="mental"){
     p(a,t("That needs a professional, a doctor or a psychologist, not me. Please talk to one; it is worth it."));
     return src(a,rule&&rule.src);}

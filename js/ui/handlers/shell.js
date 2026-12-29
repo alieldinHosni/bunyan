@@ -46,7 +46,7 @@ function register(){
     /* The plan pages included: a tab lands on its own page (owner, 3 Nov). */
     /* With a workout running, Training is its page with the workout bar, as the ⌄ leaves it
        (owner, 21 Dec); the bar or Resume goes back in. */
-    V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.pset=false;V.ptab="overview";V.dnavDir=0;V.assess=false;V.pcheck=false;
+    V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=V.fpick=null;V.tgedit=false;V.meal=null;V.team=null;V.smeal=null;V.pslot=null;V.pimport=false;V.chat=false;V.advall=false;V.phist=false;V.pset=false;V.ptab="overview";V.dnavDir=0;V.assess=false;V.pcheck=false;
     /* Tapping a tab while already at its top goes back to its first view. */
     if(tb==="train"&&top)V.tdate=null;
     if(tb==="food"&&top)V.fdate=null;

@@ -1,3 +1,15 @@
+# BUNYAN 5.23 — Food moves with what is eaten — 29 December 2026
+
+Owner, of a plate of dishes tried as a mock-up, with a picture of today's Food page: "I still love this design more cause it's simple, I just need to enhance its dynamic, and the numbers that looked bad". The page stays as it was; the mock-up is not built.
+- **The numbers** take turns in the middle of a larger plate: calories, protein, carbs, fat, by a tap or a swipe, four dots saying which; round it an arc for each macro fills as it is eaten, and a tap on one shows it. Tried and left: a row of what is left ("I hate the way these numbers look"), a number in each corner ("busy page"), tabs in place of the meals' own pages ("this bar is the best, and its subpages"). No fork and knife (he circled both). Each meal gives its grams of the macro on show, and a thin line on its arc is what is still planned. Day details are in a meal's three dots.
+- **One rule** ("easy to understand … a clear rule"), on both pages: the big number is what is left and goes down as food is eaten; the small line is what was eaten; red is only for what was really eaten past the plan. A test works every number out again from the foods, over sixty random days.
+- **A meal's page** has the same circle in place of its card of eight numbers. A food added beside the plan used to turn "Planned 748" into "Whole meal 894" ("it glitches"): now the number and the circle stay as they were. The plan's own meals have it too.
+- **A meal eaten**: back on Food its dishes turn in on the plate and go into it, one after another, then the arcs and the numbers go on from what they last showed (`plate.js` fly, plateLive), one way, no overshoot. Nothing changed, nothing moves.
+- **Each meal's rim** fills as it is eaten; part eaten, it says how much is left. Past the calories the plate's rim is red for the extra, as before.
+- No water written down reads 0 (a test picture said "NaN").
+- Folding parts (owner: "need no bouncing at all"): all 11 on Food, Coach, Training and Profile measured frame by frame, opening and closing: none goes back on itself, none jumps.
+- The guide pointed at a card that is gone; it now shows the macros. FAQ `app-food` says the taps.
+
 # BUNYAN 5.22 — 14 more exercises — 29 December 2026
 
 With their photos (#1083 to #1096): Pallof Hold, Torso Rotation Machine, Bear Crawl, Crab Walk, Squat Thrust, Step Jack, March in Place, Seated March, Shadow Boxing, Dumbbell Snatch, Man Maker, Devil's Press, Wall Ball and Tandem Stance. In the library, a swap or a search, by their other names too; the plans people are given do not change. Thread the Needle and Hip Switch 90/90 wait for new photos (owner: "more human movement", and not a posed look).

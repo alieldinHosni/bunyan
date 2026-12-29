@@ -118,6 +118,8 @@ document.addEventListener("touchend",function(ev){
   if(document.documentElement.getAttribute("dir")==="rtl")step=-step;
   /* A day on Food's bar; a week on Training's rail, whose arrows sit in its card. */
   var wk=sw.el.getAttribute("data-swipe")==="week",scope=wk?(sw.el.closest(".wkr")||sw.el):sw.el;
+  /* The circle's numbers (views/food.js ring): the same tap, the other way for the one before. */
+  if(sw.el.getAttribute("data-swipe")==="plate"){var pm=document.querySelector("#app:not(.stillcopy) .dp-m");if(pm){swipedAt=0;pm.setAttribute("data-mpick",step>0?"next":"prev");pm.click();swipedAt=Date.now();}return;}
   var btn=scope.querySelector(wk?'[data-wkpage="'+step+'"]':'[data-dday="'+step+'"]');
   if(btn&&!btn.disabled){swipedAt=Date.now();btn.click();tap();}
 },{passive:true});
@@ -220,7 +222,7 @@ onProfileSwitch(function(){
   resetNav();
   V.tab=homeTab();V.train="days";V.logIdx=0;
   V.exm="All";V.exe="All";V.exkind="All";V.exrole="primary";V.exq="";V.exd=null;V.exw="all";V.exeOpen=false;V.libFav=null;
-  V.restEnd=0;V.restPaused=false;V.restDone=false;V.justLogged=null;V.askDel=null;
+  V.fpick=null;V.restEnd=0;V.restPaused=false;V.restDone=false;V.justLogged=null;V.askDel=null;
   restoreWorkoutState();W.resumeHold();
   retargetNow();});
 initState();
@@ -301,8 +303,8 @@ function atRoot(){
   if(V.tab==="profile")return !V.phist&&!V.pset&&!V.team&&(!V.ptab||V.ptab==="overview");
   return false;}
 /* Where a tab's own page starts, as the dock's tap leaves it (handlers/shell.js "tab"). */
-var ROOTV=["tab","train","fplan","tgedit","meal","smeal","pslot","pimport","chat","advall","phist","pset","team","ptab","dnavDir","fdate"];
-function asRoot(tb){V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
+var ROOTV=["tab","train","fplan","fpick","tgedit","meal","smeal","pslot","pimport","chat","advall","phist","pset","team","ptab","dnavDir","fdate"];
+function asRoot(tb){V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=V.fpick=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
   V.chat=false;V.advall=false;V.phist=false;V.pset=false;V.team=null;V.ptab="overview";V.dnavDir=0;if(tb==="food")V.fdate=null;}
 function ptabNow(k){var l=PTABS[k],v=ptabOf(k);return Math.max(0,l.indexOf(v));}
 initExSwipe({

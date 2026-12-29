@@ -32,7 +32,7 @@ function dish(tot,o){
   h+='<circle class="fd-rim" cx="174" cy="108" r="108"/><circle class="fd-in" cx="174" cy="108" r="82"/>';
   if(o.ring!=null){
     var f=Math.max(0,Math.min(1,o.ring)),arc=function(k,from,len){var gap=len>=99.9?0:Math.min(.6,len/3);
-      return '<circle class="fd-arc '+k+'" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+Math.max(0,len-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-from-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';};
+      return '<circle class="fd-arc '+k+'" data-k="arc:'+k+'" cx="174" cy="108" r="102.6" pathLength="100" stroke-dasharray="'+Math.max(0,len-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-from-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';};
     h+='<circle class="fd-track" cx="174" cy="108" r="102.6"/>';
     var ov=pastOf(o.ring),red=ov?Math.max(4,ov/o.ring*100):0,full=f*100-red;
     if(f>0&&all>0)m.forEach(function(x){var l=full*x[1]/all;if(l>0)h+=arc(x[0],at,l);at+=l;});
@@ -41,22 +41,90 @@ function dish(tot,o){
   else if(all>0)m.forEach(function(x){var l=x[1]/all*100;if(l<=0)return;
     var gap=l>=99.9?0:Math.min(1.6,l/3);
     h+='<circle class="fd-pie '+x[0]+'" cx="174" cy="108" r="'+(o.hole?47:32.4)+'" stroke-width="'+(o.hole?36:64.8)+'" pathLength="100" stroke-dasharray="'+(l-gap).toFixed(2)+' 200" stroke-dashoffset="'+(-at-gap/2).toFixed(2)+'" transform="rotate(-90 174 108)"/>';at+=l;});
-  return '<svg class="fd" viewBox="0 0 348 216" aria-hidden="true">'+h
-   +CUTLERY+'</svg>';}
-/* The fork and the knife (4.66): the shapes themselves, a tapering handle and rounded ends. */
-var CUTLERY='<path class="fd-cut" d="M10.4 50.500a2.2 2.2 0 0 1 4.4 0L15.6 74h3.600l.6-23.500a2.2 2.2 0 0 1 4.4 0L24.8 74h4.400l.6-23.500a2.2 2.2 0 0 1 4.4 0L34.8 74h3.600l.8-23.500a2.2 2.2 0 0 1 4.4 0L44.6 78c.4 10-4.6 15.6-11.8 18.4-1.6.6-2.2 1.6-2.1 3.200l2 62.900a5.7 5.7 0 0 1-11.4 0l2-62.900c.1-1.6-.5-2.6-2.1-3.200C14 93.6 9 88 9.4 78z"/>'
- +'<path class="fd-cut" d="M331.4 48.900c1.8-1.3 3.6-.4 3.6 1.900v110.800a5.7 5.7 0 0 1-11.4 0l1.1-41.100c.1-1.7-.7-2.5-2.4-2.500h-7.600c-2.2 0-3.3-1.1-3.3-3.3 0-27 5.2-53.6 20-65.800z"/>';
+  return '<svg class="fd" viewBox="0 0 348 216" aria-hidden="true">'+h+'</svg>';}
 /* The three macros. goals: each against its target, with a bar; without, a short key. */
 /* k: the calories first, in the same row (the amount sheet: all that an amount comes to, together). */
 /* With goals.k (a meal): the four as one row, what the whole meal is, and under each how much of it is eaten. */
 function macros(v,goals,w){
-  var four=v.k!=null,of=function(a,b){return '<bdi dir="ltr"><b class="num">'+a+'</b><small class="num">/'+b+'</small></bdi>';},bar=function(a,b,x){x=x||0;return '<i aria-hidden="true">'+(goals?'<u style="width:'+(b?Math.min(100-x,Math.round(a/b*100)):0)+'%"></u>'+(x?'<s style="width:'+x+'%"></s>':''):'')+'</i>';},over=(goals&&goals.over)||{};
+  var four=v.k!=null,bar=function(a,b,x){x=x||0;return '<i aria-hidden="true">'+(goals?'<u style="width:'+(b?Math.min(100-x,Math.round(a/b*100)):0)+'%"></u>'+(x?'<s style="width:'+x+'%"></s>':''):'')+'</i>';},over=(goals&&goals.over)||{};
   return '<div class="fs-mac'+(goals?'':' key')+(four?' four':'')+'">'+(four?'<div class="k"><p>'+'<b class="num" dir="ltr">'+(goals?goals.k:v.k)+'</b>'+'</p>'+(goals&&goals.past?'<span class="past">'+goals.past+'</span>':'<span>'+w.k+'</span>')+(goals?bar(goals.kq,100,over.k):'<i aria-hidden="true"></i>')+'</div>':'')
     +[["p",v.p,goals&&goals.p],["c",v.c,goals&&goals.c],["f",v.f,goals&&goals.f]].map(function(m){
-    return '<div class="'+m[0]+'"><p>'+(goals&&m[2]&&!four?of(m[1],m[2])+' <small>'+w.g+'</small>':'<b class="num">'+(four&&goals?m[2]:m[1])+'</b> <small>'+w.g+'</small>')+'</p><span>'+w[m[0]]+'</span>'+bar(m[1],goals&&goals.base?goals.base[m[0]]:m[2],over[m[0]])+'</div>';}).join("")+'</div>';}
+    return '<div class="'+m[0]+'"><p>'+'<b class="num">'+(four&&goals?m[2]:m[1])+'</b> <small>'+w.g+'</small></p><span>'+w[m[0]]+'</span>'+(w.of&&m[2]&&!four?'<small>'+w.of(m[2])+'</small>':'')+bar(m[1],goals&&goals.base?goals.base[m[0]]:m[2],over[m[0]])+'</div>';}).join("")+'</div>';}
+/* The day's three macros as what is left of each, the way the calories above them are said (5.23, owner, 29 Dec,
+   of "20/174 g": "the numbers that looked bad"). A tap shows one on the plate and on every meal. */
+var MLEFT={p:["Protein left","Protein over","Protein done"],c:["Carbs left","Carbs over","Carbs done"],f:["Fat left","Fat over","Fat done"]};
+function macroLeft(k,e,g){
+  var a=Math.round(+e[k]||0),of=Math.round(+g[k]||0),d=of-a,past=d<0&&-d>Math.max(5,of*.05);
+  return {a:a,of:of,n:Math.abs(d),done:of>0&&d<=0&&!past,past:past,w:of>0?MLEFT[k][past?1:d<=0?2:0]:{p:"Protein",c:"Carbs",f:"Fat"}[k]};}
+/* The plate (5.23): on it the day's calories, or a meal's foods, and round it an arc for each macro, filling as it is
+   eaten, as in the mock-up he tried ("I liked the animation … in the design we cancelled"). No fork, no knife and
+   no numbers round it (he circled each: "busy page"): they take turns in the middle. a: how full each arc is, 0 to 100; o.pick, o.soon: the one tapped, and a thin line on to what is
+   still planned; o.red: past the calories, how much of all that was eaten, on the plate's own rim (4.96); o.pie: foods
+   without a photograph, by their macros. */
+var ARC={p:[272,338],c:[22,88],f:[211,149]};
+function arcPath(k){
+  var at=function(d){d=d*Math.PI/180;return (170+106*Math.sin(d)).toFixed(1)+" "+(112-106*Math.cos(d)).toFixed(1);},a=ARC[k];
+  return "M"+at(a[0])+"A106 106 0 0 "+(a[1]>a[0]?1:0)+" "+at(a[1]);}
+function redOf(q){var ov=pastOf(q||0);return ov?Math.max(4,ov/(1+ov)*100):0;}
+function arcPlate(a,o){
+  o=o||{};var red=o.red||0,pie='',at=0,t=o.pie,m=t?[["p",(+t.p||0)*4],["c",(+t.c||0)*4],["f",(+t.f||0)*9]]:[],all=m.reduce(function(x,y){return x+y[1];},0);
+  if(all>0)m.forEach(function(x){var l=x[1]/all*100;if(l<=0)return;
+    pie+='<circle class="fd-pie '+x[0]+'" cx="170" cy="112" r="27" stroke-width="54" pathLength="100" stroke-dasharray="'+l.toFixed(2)+' 200" stroke-dashoffset="'+(-at).toFixed(2)+'" transform="rotate(-90 170 112)"/>';at+=l;});
+  return '<svg class="fd dp" viewBox="57 0 226 226" aria-hidden="true"><circle class="fd-rim" cx="170" cy="112" r="93"/><circle class="fd-in" cx="170" cy="112" r="80"/>'+pie
+   +(red?'<circle class="fd-arc over" cx="170" cy="112" r="86.5" pathLength="100" stroke-dasharray="'+(red-1.6).toFixed(2)+' 200" stroke-dashoffset="'+(-(100-red)-.8).toFixed(2)+'" transform="rotate(-90 170 112)"/>':'')
+   +["p","c","f"].map(function(k){var q=Math.max(0,Math.min(100,a[k]||0)),d=arcPath(k),on=o.pick===k,sn=on?Math.min(100,o.soon||0):0;
+     return '<g class="dp-a '+k+(on?' on':'')+'"><path class="dp-t" d="'+d+'"/>'
+      +'<path class="dp-w'+(sn>q?'':' no')+'" data-k="soon:'+k+'" pathLength="100" d="'+d+'" stroke-dasharray="'+Math.max(q,sn).toFixed(1)+' 200"/>'
+      +'<path class="dp-e'+(q<.5?' no':'')+'" data-k="arc:'+k+'" pathLength="100" d="'+d+'" stroke-dasharray="'+q.toFixed(1)+' 200"/></g>';}).join("")+'</svg>';}
+/* How full each arc is: what was eaten (a) of the goal, or of the whole meal (of). */
+function shares(a,of){var o={};["p","c","f"].forEach(function(k){var g=of?+of[k]||0:0;o[k]=g?(+a[k]||0)/g*100:0;});return o;}
+/* What was just eaten, on the plate for a moment (from the same mock-up): its dishes turn in round the number and
+   go into it, one after another, and the number counts down as they do. Seen, not touched, and gone by itself. */
+function fly(r,l){
+  var p=r.querySelector(".dp-p"),n=l.length;if(!p||!n)return 0;
+  [].slice.call(p.querySelectorAll(".dp-fly")).forEach(function(x){x.remove();});
+  var h=p.clientHeight/226,late=document.querySelector(".sheetghost")||document.querySelector("#sheet .sheetbox")?320:0,box=document.createElement("span"),ease="cubic-bezier(0.22, 1, 0.36, 1)";box.className="dp-fly ghost";box.setAttribute("aria-hidden","true");
+  l.forEach(function(u,i){
+    var a=(i/n*360-90+(n===2?90:n===4?45:0))*Math.PI/180,x=58*h*Math.cos(a),y=58*h*Math.sin(a),m=document.createElement("img");m.src=u;m.alt="";box.appendChild(m);
+    var at="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px)";
+    m.animate([{transform:at+" scale(.4)",opacity:0},{transform:at,opacity:1,offset:.3,easing:"linear"},{transform:at,opacity:1,offset:.6,easing:"cubic-bezier(0.5, 0, 0.7, 0.5)"},{transform:"translate(0px,0px) scale(.15)",opacity:0}],{duration:1300,delay:late+i*70,easing:ease,fill:"both"});});
+  p.appendChild(box);
+  box.animate([{transform:"rotate(-70deg)"},{transform:"none"}],{duration:420,delay:late,easing:ease,fill:"backwards"});
+  setTimeout(function(){box.remove();},1350+late+n*70);
+  return 780;}
+/* A page opened again after a change made on another: Food was left with breakfast to eat and comes back with it
+   eaten. The plate, the bars, the meals' rims and the numbers go from what they last showed to what is so now
+   (5.23), rather than being there all at once. Nothing changed: nothing moves. moved: the page was drawn anew; on
+   one already up the styles and the counts do it by themselves. */
+var SEEN={};
+function plateLive(app,moved,still,countTo){
+  var r=app.querySelector(".fs-home,.fs-meal[data-day]"),p=r&&r.querySelector(".dp-p");if(!p)return;
+  var now={d:r.getAttribute("data-day"),word:((p.querySelector(".fs-left small")||{}).textContent)||"",a:{},n:{},t:{},f:(p.getAttribute("data-ate")||"").split("|").filter(Boolean)},was=SEEN[r.getAttribute("data-day")],els={};
+  r.querySelectorAll(".dp-e,.fmt-a").forEach(function(x){var k=x.getAttribute("data-k");els[k]=x;now.a[k]=x.getAttribute("stroke-dasharray");});
+  r.querySelectorAll("[data-count-to]").forEach(function(x){var k="mid";els["n"+k]=x;now.n[k]=+x.getAttribute("data-count-to");now.t[k]=x.getAttribute("data-now")||x.textContent;});
+  SEEN[now.d]=now;
+  if(still||!was||!r.animate)return;
+  /* The foods there now and not before, each as often as it is there. */
+  var had=was.f.slice(),fresh=now.f.filter(function(u){var i=had.indexOf(u);if(i<0)return true;had.splice(i,1);return false;}).slice(-6),wait=moved!=null?fly(r,fresh):0;
+  /* The last food ticked: what was left is now what was eaten, another number, so it changes and does not count up. */
+  if(!moved){if(moved!=null&&was.word!==now.word)slideMid(p,0,still);return;}
+  var o={duration:760,delay:140+wait,easing:"cubic-bezier(0.22, 1, 0.36, 1)",fill:"backwards"};
+  Object.keys(now.a).forEach(function(k){var w=was.a[k];if(!w||w===now.a[k])return;
+    var none=parseFloat(w)<.5?0:1;els[k].animate([{strokeDasharray:w,opacity:none},{strokeDasharray:now.a[k],opacity:1}],o).id="live";});
+  Object.keys(now.n).forEach(function(k){var w=was.n[k],x=els["n"+k];if(w==null)return;
+    if(x._countRaf){cancelAnimationFrame(x._countRaf);x._countRaf=0;}
+    /* The same as it was, or another thing than it was (protein, not calories; eaten, not left): there, not counted. */
+    if(w===now.n[k]||was.word!==now.word){x.textContent=now.t[k];return;}
+    x.setAttribute("data-count",w);x.textContent=was.t[k];
+    setTimeout(function(){if(x.isConnected&&+x.getAttribute("data-count-to")===now.n[k])countTo(x,now.n[k],{ms:760});},120+wait);});}
+/* The next number comes in from the side it was asked from, in place of counting from one thing to another. */
+function slideMid(el,dir,still){
+  var l=el&&el.querySelector(".fs-left"),b=l&&l.querySelector("b");if(!b)return;
+  if(b._countRaf){cancelAnimationFrame(b._countRaf);b._countRaf=0;}b.textContent=b.getAttribute("data-now");
+  if(!still&&l.animate)l.animate([{transform:"translateX("+dir*22+"px)",opacity:0},{transform:"none",opacity:1}],{duration:240,easing:"cubic-bezier(0.2, 0.7, 0.2, 1)"});}
 /* The page's one main button: its words, and what it does in a ring at the end. */
 function goBtn(attrs,label,icon,cls){
   return '<button class="btn fs-go'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span><span class="fs-go-c" aria-hidden="true">'+fi(icon||"plus")+'</span></button>';}
 /* One tumbler: a solid foot, straight sides; the water is drawn over it where it is measured. */
 var TUMBLER="M5 4h20l-2.3 24.500a3 3 0 0 1-3 2.700h-9.400a3 3 0 0 1-3-2.700z";
-export {TUMBLER, dish, pastOf, fi, goBtn, macros};
+export {TUMBLER, arcPlate, redOf, shares, dish, macroLeft, pastOf, plateLive, slideMid, fi, goBtn, macros};
