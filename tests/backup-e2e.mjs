@@ -48,7 +48,7 @@ eq(await A.page.evaluate(()=>JSON.stringify(Object.keys(localStorage)).includes(
 /* ---- the phone is lost ------------------------------------------------------------- */
 const want=await has(A.page);
 const B=await phone(null);
-eq(await B.page.$$eval(".wel-have",a=>a.map(e=>e.textContent)),["I have a plan already","I have a backup"],"a new phone: the way back is on the first screen");await shot(B.page,"welcome");
+eq(await B.page.$$eval(".wel-have",a=>a.map(e=>e.textContent)),["I have a plan already","I was invited by a coach","I have a backup"],"a new phone: the way back is on the first screen");await shot(B.page,"welcome");
 await B.page.click('.wel-have[data-import]');await B.page.waitForSelector("#rscode");await shot(B.page,"restore");
 await B.page.fill("#rscode",code.slice(0,-1)+(code.endsWith("A")?"B":"A"));await B.page.click("[data-bkback]");await B.page.waitForTimeout(400);
 eq((await has(B.page))[3],false,"a wrong letter: nothing happens but a word about it");
