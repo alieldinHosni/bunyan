@@ -350,9 +350,12 @@ function weighRoad(){
   var d0=Date.parse(now+"T00:00:00Z"),dots="",n=0;
   for(var i=13;i>=0;i--){var iso=new Date(d0-i*864e5).toISOString().slice(0,10),on=!!seen[iso];if(on)n++;
     dots+='<i class="'+(on?'on':'')+(i===0?' now':'')+'"></i>';}
-  var k=Math.min(4,n);
+  /* Four, but not two weeks apart yet (weightTrendOf: within 28 days of the last): the day that will do, not "4 of 4"
+     beside "once there are four" (owner's phone, 29 Dec). */
+  var l=weighIns().map(function(b){return b.date;}).sort(),end=l[l.length-1],near=l.filter(function(d){return (Date.parse(end)-Date.parse(d))/864e5<=28;}),k=Math.min(4,near.length),
+    day=k>=4?new Date(Date.parse(near[0]+"T00:00:00Z")+14*864e5).toISOString().slice(0,10):"";if(day&&day<now)day=now;
   return '<div class="pgroad"><div class="pgroad-d" role="img" aria-label="'+esc(t("Weigh-ins in the last two weeks")+": "+n)+'">'+dots+'</div>'
-   +'<p class="pgroad-t"><b class="num">'+k+'</b> '+esc(t("of 4 weigh-ins: the answer comes once there are four, over two weeks."))+'</p></div>';}
+   +'<p class="pgroad-t">'+(day?esc(t("Weigh in on {d} or later and your trend shows.")).replace("{d}",esc(dateStr(day))):'<b class="num">'+k+'</b> '+esc(t("of 4 weigh-ins: the answer comes once there are four, over two weeks.")))+'</p></div>';}
 /* What moved in the range, said in words, one line each, only where there is a figure. */
 /* Each highlight drawn as what it counts, over the range (3.60): the week-by-week bars
    behind a count, the line behind a lift's change. Weeks end today, oldest first. */

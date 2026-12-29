@@ -210,39 +210,75 @@ function showIn(c,t){
   if(!c.animate)return;
   (c.getAnimations?c.getAnimations({subtree:true}):[]).forEach(function(a){if(a.animationName==="cardIn"||a.animationName==="wkIn")try{a.finish();}catch(e){}});
   c.animate([{opacity:0},{opacity:1}],{duration:Math.round(t*.6),easing:"linear"});}
+/* A box's height as it is while it moves: with a height set, the margin of its last part is inside it, not after it
+   (a hair of padding measures it so). */
+function tallOf(box){
+  if(parseFloat(getComputedStyle(box).paddingBottom)>0)return box.getBoundingClientRect().height;
+  var pb=box.style.paddingBottom;box.style.paddingBottom=".02px";var h=box.getBoundingClientRect().height;box.style.paddingBottom=pb;return h;}
 /* A box from the height it had to the one it has now, pushing what is below it. */
 function growBox(box,h0,t){
-  var h1=box.getBoundingClientRect().height;if(!box.animate||Math.abs(h1-h0)<1)return null;
+  var h1=tallOf(box);if(!box.animate||Math.abs(h1-h0)<1)return null;
   var of=box.style.overflow;box.style.overflow="clip";
   var a=box.animate([{height:h0+"px"},{height:h1+"px"}],{duration:t,easing:FOLD_EASE});a.id="fold";
   var off=function(){if(box._fold===a){box.style.overflow=of==="clip"?"":of;box._fold=null;}};
   box._fold=a;a.onfinish=off;a.oncancel=off;return a;}
+/* ---- a fold closing near the end of what scrolls (5.18) ----
+   Owner, 29 Dec, on his iPhone: "if it's open and I am scrolled down and tap on it to collapse, it animates very bad".
+   The page got shorter than where it was scrolled to, and the browser pulled it back in its own time, a frame or more
+   behind the fold. Now it is put where it will end from the first frame, and everything in it travels there from where
+   it was seen, in the same layout and on the same curve as the fold: by a margin, so nothing can fall out of step. */
+function scrollerOf(el){
+  for(var p=el.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
+    if(/auto|scroll/.test(getComputedStyle(p).overflowY)&&p.scrollHeight>p.clientHeight+1)return p;}
+  return null;}
+function scrollAt(sc){return sc?sc.scrollTop:window.scrollY;}
+function scrollGo(sc,y){if(Math.abs(scrollAt(sc)-y)<.5)return;if(sc)sc.scrollTop=y;else window.scrollTo(0,y);}
+/* The furthest it can be scrolled, as it is laid out now. */
+function scrollEnd(sc){var e=sc||document.scrollingElement||document.documentElement;return Math.max(0,e.scrollHeight-(sc?sc.clientHeight:window.innerHeight));}
+/* From y0, with an end now at y1: returns what stops it (true: it arrived). */
+function travel(sc,y0,y1,t){
+  var d=y0-y1;if(d<1){scrollGo(sc,y0);return null;}
+  var el=sc?[].slice.call(sc.children).filter(function(c){return /static|relative/.test(getComputedStyle(c).position)&&c.getClientRects().length;})[0]:document.getElementById("app");
+  if(!el||!el.animate){scrollGo(sc,y1);return null;}
+  if(el._trip)el._trip(false);
+  var base=parseFloat(getComputedStyle(el).marginTop)||0,a=el.animate([{marginTop:(base-d)+"px"},{marginTop:base+"px"}],{duration:t,easing:FOLD_EASE,fill:"forwards"});a.id="trip";
+  scrollGo(sc,y1);
+  var stop=function(end){if(el._trip!==stop)return;el._trip=null;var left=end?0:base-(parseFloat(getComputedStyle(el).marginTop)||0),y=scrollAt(sc);a.onfinish=null;a.cancel();if(left>=1)scrollGo(sc,y+left);};
+  el._trip=stop;return stop;}
 /* A row that opens in place: change() opens or closes it. body(): what it opens to. */
 function foldBox(box,body,change){
   if(_reduced||!box.animate){change();return;}
-  var h0=box.getBoundingClientRect().height,b0=body(),vis=b0&&b0.getClientRects().length>0,at=vis?placeIn(box,b0):null,copy=vis?b0.cloneNode(true):null;
+  var h0=tallOf(box),b0=body(),vis=b0&&b0.getClientRects().length>0,at=vis?placeIn(box,b0):null,copy=vis?b0.cloneNode(true):null;
   if(box._fold)box._fold.cancel();
+  if(box._stop){box._stop(false);box._stop=null;}
   [].slice.call(box.querySelectorAll(":scope>.foldghost")).forEach(function(g){g.remove();});
+  var sc=scrollerOf(box),y0=scrollAt(sc);
   change();
-  var h1=box.getBoundingClientRect().height,t=foldMs(h1-h0),b1=body(),now=b1&&b1.getClientRects().length>0;
-  holdBusy(t);growBox(box,h0,t);
+  var h1=tallOf(box),t=foldMs(h1-h0),b1=body(),now=b1&&b1.getClientRects().length>0;
+  if(h1<h0-1&&!sc)clearHold();
+  var trip=h1<h0-1?travel(sc,y0,Math.min(y0,scrollEnd(sc)),t):null;
+  holdBusy(t);var ga=growBox(box,h0,t);
+  if(trip&&ga){box._stop=trip;var of=ga.onfinish,oc=ga.oncancel;ga.onfinish=function(){of();trip(true);};ga.oncancel=function(){oc();trip(false);};}else if(trip)trip(true);
   if(vis&&!now)ghostIn(box,copy,at,t);else if(now&&!vis)showIn(b1,t);}
 /* <details>, wherever they are: they opened and closed in one frame. A closed one shows
    nothing but its summary, so it closes at the end (data-shut turns its arrow at once). */
 function foldDetails(d){
   if(_reduced||!d.animate)return false;
   var sum=d.querySelector(":scope>summary");if(!sum)return false;
-  var h0=d.getBoundingClientRect().height,shut=d.open&&!d.hasAttribute("data-shut");
-  if(d._fold)d._fold.cancel();
+  var h0=tallOf(d),shut=d.open&&!d.hasAttribute("data-shut");
+  /* Tapped on its way: the page stands where it is seen before anything else is measured (oncancel comes later). */
+  if(d._fold){if(d._stop)d._stop(false);else d._fold.cancel();}
   if(!shut){d.removeAttribute("data-shut");d.open=true;
-    var h1=d.getBoundingClientRect().height,t=foldMs(h1-h0);growBox(d,h0,t);
+    var h1=tallOf(d),t=foldMs(h1-h0);growBox(d,h0,t);
     if(h0<h1*.9)[].slice.call(d.children).forEach(function(c){if(c!==sum)showIn(c,t);});return true;}
-  d.open=false;var hc=d.getBoundingClientRect().height;d.open=true;d.setAttribute("data-shut","");
+  var sc=scrollerOf(d),y0=scrollAt(sc);if(!sc)clearHold();
+  d.open=false;var hc=tallOf(d),y1=Math.min(y0,scrollEnd(sc));d.open=true;d.setAttribute("data-shut","");
   var t2=foldMs(hc-h0);d.style.overflow="clip";
   var a=d.animate([{height:h0+"px"},{height:hc+"px"}],{duration:t2,easing:FOLD_EASE,fill:"forwards"});a.id="fold";d._fold=a;
+  var trip=travel(sc,y0,y1,t2);
   [].slice.call(d.children).forEach(function(c){if(c!==sum&&c.animate)c.animate([{opacity:1},{opacity:0}],{duration:Math.round(t2*.8),easing:"linear",fill:"forwards"}).id="shut";});
-  var done=function(end){if(d._fold!==a)return;d._fold=null;d.style.overflow="";d.removeAttribute("data-shut");
-    if(end)d.open=false;a.onfinish=a.oncancel=null;a.cancel();
+  var done=d._stop=function(end){if(d._fold!==a)return;d._fold=d._stop=null;d.style.overflow="";d.removeAttribute("data-shut");
+    if(end)d.open=false;a.onfinish=a.oncancel=null;a.cancel();if(trip)trip(end);
     (d.getAnimations?d.getAnimations({subtree:true}):[]).forEach(function(x){if(x.id==="shut")x.cancel();});};
   a.onfinish=function(){done(true);};a.oncancel=function(){done(false);};
   return true;}
