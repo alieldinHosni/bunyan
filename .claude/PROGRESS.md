@@ -1,3 +1,12 @@
+# BUNYAN 5.20 — a meal's card with two sides — 29 December 2026
+
+Owner, with a picture of 729 kcal and one yogurt eaten: "this card could be dynamic … at first it shows the planned meal macros and if I add any food it shows the updated macros … show that the planned is exceeding … when I tap on it, flip to show the current logged macros".
+- **Front**: "Planned", then "Whole meal" once something is eaten or added. Past the plan, how far is said in red under the calories, and the bars of calories, carbs and fat end in red. Protein past the plan is not marked: more of it is no fault.
+- **Back**, with a tap: "Eaten so far", its bars the share of the whole meal. All eaten, there is one side. The card turns in place (a class, no drawing) and stays turned as foods are ticked.
+- On each side the number and what is over are of the same thing (his note of 28 Dec: 1,804 with "476 over" on 1,140 eaten of 664). A meal eaten in the plan's place shows only what was eaten.
+- The coach's answer on logging food says so (faq `app-food`).
+- Two tests failed now and then on a busy machine: they did not wait for the Arabic words, a file of its own.
+
 # BUNYAN 5.19 — 15 more exercises — 29 December 2026
 
 With their photos (#1066 to #1082, but #1077 and #1078, made again at the end): Frog Pump, Banded Clamshell, Standing Banded Hip Abduction, Glute Bridge Walkout, 45-Degree Glute Hyperextension, Seated Dumbbell Calf Raise, Hanging Oblique Knee Raise, Dragon Flag, Plank Up-Down, Bear Plank, Reverse Plank, Stir the Pot, Hanging and Lying Windshield Wiper, Roman Chair Sit-Up. In the library, a swap or a search; the plans people are given do not change (`build.js` ODD).

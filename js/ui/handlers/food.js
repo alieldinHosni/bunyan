@@ -574,6 +574,8 @@ function register(){
     if(k==="p"&&j<0){var p=planFor(id,d)[i];if(!p)return;addItems(id,fromPlan([p]),d);render();play("set");return;}
     var gone=it[j];if(!gone)return;var un=mealBack(d);it.splice(j,1);if(!it.length)m.done=false;saveDB();render();
     toast(t("{f} is taken back.").replace("{f}",foodName(gone)),un);return;});
+  /* The meal's card turned over: only its class, so it turns in place (views/food.js mealMacros). */
+  key("mflip",function(D,el){V.mflip=V.mflip===D.mflip?null:D.mflip;var on=V.mflip!=null;el.classList.toggle("on",on);el.setAttribute("aria-pressed",String(on));tap("light");return;});
   key("unmeal",function(D){var id=D.unmeal,d=curDate(),m=dayRec(d).meals[id];if(!m||!(m.items||[]).length)return;
     var un=mealBack(d);m.items=[];m.done=false;saveDB();render();toast(t("{m} is not logged any more.").replace("{m}",mealName(id)),un);return;});
   key("logday",function(){
