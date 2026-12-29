@@ -30,7 +30,7 @@ function words(c){
   if(c.kind==="over")return [t("You may be training too much"),
     fill(t("Sets a week over the last {n} weeks: {list}. That is more than most people recover from. If you feel run down, do a little less here first."),
       {n:c.weeks,list:muscleList(c.muscles,"avg")}),t("Even out my week"),"balance"];
-  if(c.kind==="under")return [t("You are skipping part of your plan"),
+  if(c.kind==="under")return [t("You trained less than your plan"),
     fill(t("Sets you logged a week, over the last {n} weeks: {list}. Muscle usually needs more than that to grow, and your plan has more. Skipped sets or exercises are the usual reason."),
       {n:c.weeks,list:muscleList(c.muscles,"avg")}),t("Open my program"),"program"];
   if(c.kind==="weak"){var a=t(LIFT[c.a]),b=t(LIFT[c.b]);

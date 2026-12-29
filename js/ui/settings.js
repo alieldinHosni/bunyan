@@ -187,7 +187,7 @@ function appSheet(){
      whatever the theme. Each is shown as the icon itself. */
   var icCur=/^(blue|mono)$/.test(ap.icon)?ap.icon:"auto";
   var icons='<div class="icpicks" role="radiogroup" aria-label="'+esc(t("App icon"))+'">'
-   +[["auto",t("Theme")]].concat(THEMES.map(function(th){return [th.id,t(th.id==="mono"?"Black":"Blue")];}))
+   +[["auto",t("Automatic")]].concat(THEMES.map(function(th){return [th.id,t(th.id==="mono"?"Black":"Blue")];}))
      .map(function(o){
       var on=o[0]===icCur;
       return '<button class="icpick'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-seticon="'+o[0]+'">'

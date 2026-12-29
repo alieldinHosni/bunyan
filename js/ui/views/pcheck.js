@@ -104,7 +104,7 @@ function deloadCard(due){
   if(!due)return "";
   return '<div class="dlcard" data-k="deload-due"><div class="dlcard-h"><span class="dlcard-i" aria-hidden="true">'+FEATHER+'</span>'
    +'<b>'+t("Time for a lighter week")+'</b></div>'
-   +'<p>'+t(due.why==="plateau"?"Several of your lifts have stalled for three sessions in a row."
+   +'<p>'+t(due.why==="plateau"?"Several of your exercises have not improved for three sessions in a row."
       :"Your sets have been close to failure for two weeks running.")+' '
    +t("One lighter week — fewer sets, about 10% less weight — usually brings progress back.")+'</p>'
    +'<div class="dlcard-a"><button class="btn" data-deload="start">'+t("Start a lighter week")+'</button>'

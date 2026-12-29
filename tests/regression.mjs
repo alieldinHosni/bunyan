@@ -2629,6 +2629,10 @@ await test("Workout pages (owner, 29 Dec): the next exercise comes in beside the
   eq(await least(),good,"a swipe");
   eq([nb.gap,nb.top,nb.says],[0,0,await page.evaluate(()=>document.querySelector("#app .fw-n").textContent+"|"+[...document.querySelectorAll("#app input.val-n")].map(e=>e.value))],"level, a screen away, and what then stands there");
   const said=await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.logIdx,JSON.stringify(V.draft)];});
+  /* A second finger in the middle of it: nothing left on the screen. */
+  await T("touchStart",300);for(let i=1;i<=6;i++){await T("touchMove",300-i*15);await page.waitForTimeout(16);}
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:210,y:330},{x:100,y:500}]});await page.waitForTimeout(60);await T("touchEnd");await page.waitForTimeout(900);
+  eq(await page.evaluate(x=>[document.querySelectorAll(".stillcopy").length,Math.round(document.querySelector("#app [data-exswipe]").getBoundingClientRect().left)===x],x0),[0,true],"two fingers: put back whole");
   await film(1000);await drag(250);await page.waitForTimeout(200);await T("touchEnd");await page.waitForTimeout(1000);
   eq([await least(),await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.logIdx,JSON.stringify(V.draft)];})],[good,said],"a nudge: back, its numbers untouched");
   await menu(page,"[data-nextex]").catch(()=>{});await page.waitForTimeout(1000);eq(await ev(page,"V.logIdx"),2,"Next");
@@ -3339,7 +3343,7 @@ await test("Weekly check-in: last week read on Coach — two short weeks and slo
   await setUp();await pause(page,300);
   if(!(await page.$('.ckcard:not(.mocard)')))throw new Error("no check-in card on Coach");
   const txt=await page.textContent('.ckcard:not(.mocard)');
-  for(const re of [/Workouts: 2 of 4 planned/,/Food: logged on 7 days/,/an estimate from 7 weigh-ins/,/Build a 2-day week/,/Set 1,900 kcal/])
+  for(const re of [/Workouts: 2 of 4 planned/,/your target is 2,000 \(7 days logged\)/,/Weight: about −0\.1 kg a week/,/Build a 2-day week/,/Set 1,900 kcal/])
     if(!re.test(txt))throw new Error("check-in missing "+re+": "+txt.slice(0,500));
   await page.tap('[data-ckdo="kcal"]');await pause(page,300);
   eq(await ev(page,"[S.goals.kcal,S.goals.c]"),[1900,175],"100 kcal less, off the carbs");
@@ -3718,7 +3722,7 @@ await test("Plan check: targets that work against the goal are found on the coac
   if(!(await page.$('#app .hbell .hbell-n')))throw new Error("no number on the bell");
   await coach(page,"ai");
   const card=await page.$eval('#app .pcf h3',e=>e.textContent);
-  eq(card,"You are eating too little to build muscle");
+  eq(card,"Your calorie target is too low to build muscle");
   eq(await ev(page,"S.goals.kcal"),2500);
   await page.tap('[data-k="pc:kcal-down"] [data-pcfix]');await pause(page,300);
   const fixed=await ev(page,"[S.goals.kcal>2550,S.goals.p>=145]");
@@ -3727,9 +3731,9 @@ await test("Plan check: targets that work against the goal are found on the coac
   eq(await ev(page,"[S.goals.kcal,S.goals.p]"),[2500,110],"Undo");
   /* Kept as it is: gone, and back once the numbers behind it change. */
   await page.tap('[data-k="pc:kcal-down"] [data-pckeep]');await pause(page,300);
-  eq(await page.$$eval('#app .pcf h3',a=>a.map(e=>e.textContent).includes("You are eating too little to build muscle")),false,"kept");
+  eq(await page.$$eval('#app .pcf h3',a=>a.map(e=>e.textContent).includes("Your calorie target is too low to build muscle")),false,"kept");
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.goals.kcal=2400;(await import("/js/ui/render.js")).render();});await pause(page,200);
-  eq(await page.$eval('#app .pcf h3',e=>e.textContent),"You are eating too little to build muscle","back when the numbers change");
+  eq(await page.$eval('#app .pcf h3',e=>e.textContent),"Your calorie target is too low to build muscle","back when the numbers change");
 },{db:Object.assign(seed(),{goals:{kcal:2500,p:110,c:300,f:70,water:3000,steps:9000}})});
 await test("Plan check: a meal plan off its targets and a thin program are found; the screen fixes both; a used plan is checked",async page=>{
   await page.evaluate(async()=>{
@@ -3905,7 +3909,7 @@ await test("Phase 4: the Coach page lists the most important thing first, three 
   const n=await page.evaluate(async()=>(await import("/js/ui/views/pcheck.js")).adviceCount());
   if(n<2)throw new Error("the seed should give at least two findings, got "+n);
   await coach(page,"ai");
-  eq(await page.$eval('#app .cfor>li .pcf h3',e=>e.textContent),"You are eating too little to build muscle","the most important one first");
+  eq(await page.$eval('#app .cfor>li .pcf h3',e=>e.textContent),"Your calorie target is too low to build muscle","the most important one first");
   const shown=await page.$$eval('#app .cfor>li',a=>a.length);
   if(shown>3)throw new Error("more than three before asking: "+shown);
   eq(await ev(page,"V.advice"),n,"the bell still counts all of them");
@@ -6095,8 +6099,8 @@ await test("Weekly check-in (owner, 9 Nov review): protein and steps read agains
     st.saveDB();});
   await tapTab(page,"coach");await pause(page,700);
   const ck=await page.textContent('.ckcard:not(.mocard)');
-  if(!/Protein: 90 g a day on average against 160 g/.test(ck))throw new Error("no protein line: "+ck.slice(0,400));
-  if(!/Steps: 4,000 a day/.test(ck))throw new Error("no steps line");
+  if(!/Protein: about 90 g a day, your target is 160 g/.test(ck))throw new Error("no protein line: "+ck.slice(0,400));
+  if(!/Steps: about 4,000 a day/.test(ck))throw new Error("no steps line");
   if(!(await page.$('.ckcard [data-ckdo="protein"]'))||!(await page.$('.ckcard [data-ckdo="steps"]')))throw new Error("protein or steps change missing");
   await page.tap('.ckcard [data-ckdo="steps"]');await pause(page,400);
   eq(await ev(page,"S.goals.steps"),5500,"a step goal that can be met");
@@ -6760,7 +6764,7 @@ await test("Coach and Training: in the seeded profile Training offers the lighte
   if(await page.$('#app [data-k="today"] .tdc-lead[data-k="lead:deload-due"]'))throw new Error("and on the card as well");
   await coach(page);await pause(page,400);await forYouAll(page);
   const txt=await page.textContent('#app');
-  for(const w of [/Under your range/,/Even out my week/,/You are skipping part of your plan/,/has stopped improving/])
+  for(const w of [/Under your range/,/Even out my week/,/You trained less than your plan/,/has stopped improving/])
     if(w.test(txt))throw new Error("Coach shows what the head put away: "+w);
   for(const g of h.gone){const sel=g.source==="plancheck"?'[data-k="pc:'+g.id+'"]':g.source==="coach"?'[data-k="co:'+g.id+'"]':null;
     if(sel&&(await page.$('#app '+sel)))throw new Error("drawn though put away: "+g.id);}
@@ -11145,7 +11149,8 @@ await test("Light Training keeps preset words intact",async page=>{
 },{db:seedNov5(),init:clockAt(2026,11,5)});
 
 /* Optional review board. All captures use the test profile and production CSS. */
-if(process.env.THEME_SHOTS)await test("Training artwork in four looks",async page=>{
+/* Four looks since Red went; the workflow asks for it by this name. */
+if(process.env.THEME_SHOTS)await test("Training artwork in six looks",async page=>{
   await page.setViewportSize({width:390,height:844});
   await tapTab(page,"train");await pause(page,400);await todayState(page,"plain");
   const frames=[];

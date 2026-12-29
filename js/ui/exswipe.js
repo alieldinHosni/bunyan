@@ -68,7 +68,8 @@ function holdsTouch(el,p){
   return !!f&&!(kindOf(p)==="ex"&&f.matches("input")&&f!==document.activeElement);}
 
 function onStart(ev){
-  st=null;
+  /* A second finger, or an end never heard: what was being dragged goes back, and its neighbour with it. */
+  cancel();
   if(!H||ev.touches.length!==1||Date.now()<lockUntil)return;
   var t0=ev.target,p=t0&&t0.closest&&t0.closest(SEL);
   /* Below a short page (owner, 21 Dec: Training with a workout put away ends at its

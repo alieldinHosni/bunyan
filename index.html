@@ -229,12 +229,12 @@
    (owner, 27 Dec); without one it uses the whole icon. Every other browser keeps it. */
 try{if(/SamsungBrowser/.test(navigator.userAgent))document.querySelector('link[rel="manifest"]').setAttribute("href","manifest-samsung.webmanifest");}catch(e){}
 try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.documentElement;
-  /* Pink was replaced by Blue: a phone that last showed Pink opens in Blue. */
-  if(l[0]==="pink")l[0]="blue";
+  /* Pink and Red were replaced by Blue: a phone that last showed one opens in Blue. */
+  if(/^(pink|red)$/.test(l[0]))l[0]="blue";
   if(/^(blue|mono)$/.test(l[0]))d.setAttribute("data-palette",l[0]);
   /* The icon chosen in Settings, else the theme's. */
   var ic=/^(blue|mono)$/.test(l[2])?l[2]:l[0];
-  if(/^(red|mono)$/.test(ic))[].forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'),
+  if(ic==="mono")[].forEach.call(document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]'),
     function(k){k.setAttribute("href","icon-"+ic+"-180.png");});
   if(/^(dark|light)$/.test(l[1])){d.setAttribute("data-theme",l[1]);document.querySelector('meta[name="color-scheme"]').setAttribute("content","only "+l[1]);}
   /* The intro, decided before its first frame (owner, 25 Nov: "the intro sometimes
@@ -5233,8 +5233,8 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .fw-acti{display:grid;place-items:center;color:var(--accent)}
 .fw-acti svg{width:132px;height:132px}
 /* With a distance to type as well, a smaller mark: the button stays on the screen. */
-.sess.fw .fw-pane:has(#in_km) .fw-acti svg{width:72px;height:72px}
-.sess.fw .fw-pane:has(#in_km) .fw-hero{height:96px}
+.sess.fw .fw-pane:has(.act-km) .fw-acti svg{width:72px;height:72px}
+.sess.fw .fw-pane:has(.act-km) .fw-hero{height:96px}
 .sess.fw .fw-pane:has(.fw-actx) .fw-mid{height:auto;margin-bottom:var(--s4)}
 .run-ctl{display:flex;gap:var(--s2)}
 #app .run-ctl .btn{flex:1 1 0;width:auto;min-width:0;height:68px;margin:0;border-radius:var(--rpill)}

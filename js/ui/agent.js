@@ -514,7 +514,7 @@ function planDeload(c){
   if(inDeload())return say(fill(t("Your lighter week is already on, until {d}."),{d:pretty(S.deload.until)}));
   var due=deloadDue();
   return confirm("deload.start",{},{lead:t("Start a lighter week? For the next seven days, fewer sets and about 10% lighter suggestions."),
-    item:t("Lighter week"),detail:due?t(due.why==="plateau"?"Several of your lifts have stalled for three sessions in a row."
+    item:t("Lighter week"),detail:due?t(due.why==="plateau"?"Several of your exercises have not improved for three sessions in a row."
       :"Your sets have been close to failure for two weeks running."):t("Nothing in your log calls for one yet; it's yours to take."),
     cta:t("Start it"),done:fill(t("Lighter week on, until {d}."),{d:pretty(addDays(today(),6))}),undone:t("Undone. Your weeks are as they were.")});}
 

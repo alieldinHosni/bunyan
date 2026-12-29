@@ -348,6 +348,8 @@ function snapRows(ls){
     var b=x.querySelector(":scope>.wkl-b");
     return {n:rowName(x),el:x,h:x.getBoundingClientRect().height,open:x.classList.contains("open"),body:b,at:b?placeIn(x,b):null};})};}
 function glideRows(ls,was){
+  /* Drawn again on its way: it is already at the place it is going to. */
+  var going=!!ls._off;
   clearHold();rowsRest(ls);
   var rows=[].slice.call(ls.querySelectorAll(":scope>.wkl-x")),by={};was.l.forEach(function(b){by[b.n]=b;});
   rows.forEach(function(x){(x.getAnimations?x.getAnimations():[]).forEach(function(a){if(a.id==="glide")a.cancel();});
@@ -356,7 +358,7 @@ function glideRows(ls,was){
   var y=window.scrollY,vh=window.innerHeight,end=Math.max(0,document.documentElement.scrollHeight-vh),far=0,aim=null;
   var mv=rows.map(function(x){var b=by[rowName(x)],r=x.getBoundingClientRect(),m={x:x,b:b,h0:b?b.h:0,h1:r.height,top:r.top+y};
     far=Math.max(far,Math.abs(m.h1-m.h0));if(x.classList.contains("open")&&!(b&&b.open))aim=m;return m;}).filter(function(m){return Math.abs(m.h1-m.h0)>=1;});
-  var y1=was.y;
+  var y1=going&&!aim?y:was.y;
   if(aim){var hd=document.querySelector("#app .ss-top"),dk=ls.querySelector(".wkdock"),top=(hd?hd.getBoundingClientRect().height:0)+8,foot=vh-(dk?dk.offsetHeight+16:16);
     if(aim.top+aim.h1-y1>foot)y1=aim.top+aim.h1-foot;
     if(aim.top-y1<top)y1=aim.top-top;}

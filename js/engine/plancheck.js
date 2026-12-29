@@ -130,17 +130,17 @@ function checkPlansAll(){
         why:fill(t("Your target is {cur} kcal and you burn about {td}. {who} Eat what you burn: {sug} kcal. Talk to your doctor before trying to lose weight."),{who:t(WHOCUT[whyNoCut(who())]||""),cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
     else if(GE.kcal<0&&cur>=td-50)
-      out.push({id:"kcal-up",area:"food",sev:3,title:t("You are eating too much to lose fat"),
+      out.push({id:"kcal-up",area:"food",sev:3,title:t("Your calorie target is too high to lose fat"),
         why:fill(t("Your target is {cur} kcal and you burn about {td}. To lose fat you need less than you burn: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
     /* Only building muscle needs a surplus. Strength, sport and the rest grow on
        maintenance, so they get the "far from maintenance" check below instead. */
     else if(GE.kcal>=0.08&&cur<=td)
-      out.push({id:"kcal-down",area:"food",sev:3,title:t("You are eating too little to build muscle"),
+      out.push({id:"kcal-down",area:"food",sev:3,title:t("Your calorie target is too low to build muscle"),
         why:fill(t("Your target is {cur} kcal and you burn about {td}. To build muscle you need a little more than you burn: {sug} kcal fits your goal."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td),p.goal]});
     else if(cur<td*0.7)
-      out.push({id:"kcal-steep",area:"food",sev:3,title:t("You are eating too little"),
+      out.push({id:"kcal-steep",area:"food",sev:3,title:t("Your calorie target is too low"),
         why:fill(t("{cur} kcal is far under the {td} or so you burn. Eating that little costs you muscle and energy too. {sug} kcal still loses fat."),{cur:k50(cur),td:k50(td),sug:fmtN(sug.kcal)}),
         fix:{label:fill(t("Use {sug} kcal"),{sug:fmtN(sug.kcal)}),act:"targets"},sig:[r50(cur),r50(td)]});
     else if(GE.kcal>-0.08&&GE.kcal<0.08&&Math.abs(cur-td)>td*0.15)
