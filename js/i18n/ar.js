@@ -3839,7 +3839,7 @@ var AR={"Day moved":"نقلنا اليوم","Program options":"خيارات ال
 "Yes. Tell me which part you can't use, and I build your plan from what the rest of you can do.": "نعم. أخبرني بالجزء الذي لا تستطيع استخدامه، وأبني خطتك مما يستطيعه باقي جسمك.",
 "If it is recent, or you are not sure what is safe, ask your doctor or physiotherapist first.": "إن كان ذلك حديثًا أو لم تكن متأكدًا مما هو آمن، فاسأل طبيبك أو أخصائي العلاج الطبيعي أولًا.",
 "Tell my plan": "أخبر خطتي",
-"If you tell me in your health answers, I never cut your calories or ask you to weigh yourself.": "إن أخبرتني بذلك في إجاباتك الصحية، فلن أقلل سعراتك أبدًا ولن أطلب منك وزن نفسك.",
+"If you tell me in your health answers, I never ask you to eat less or to weigh yourself.": "إن أخبرتني بذلك في إجاباتك الصحية، فلن أطلب منك أبدًا أن تأكل أقل أو أن تزن نفسك.",
 "Update my health answers": "حدّث إجاباتي الصحية",
 "Once your doctor says you can train, tell me in your health answers: the plan then keeps away from what is not safe for you.": "عندما يسمح لك طبيبك بالتدريب، أخبرني في إجاباتك الصحية: خطتك عندها تبتعد عما لا يناسبك.",
 "A recent operation, and my surgeon has not cleared me yet": "عملية حديثة، ولم يسمح لي جرّاحي بالتدريب بعد",
