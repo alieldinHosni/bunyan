@@ -7392,7 +7392,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* A meal is its foods: its plate and calories side by side, so the button is in sight above the
    dock, on an iPhone's Home Screen too (4.82). */
 /* As large as the screen has room for with the meal's rows, its button and the links under it. */
-.fs-mt{--fs-p:clamp(108px,calc(var(--scr) - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px) - 440px - var(--n,3) * 60px),160px);margin-top:var(--s3)}
+.fs-mt{--fs-p:clamp(84px,calc(var(--scr) - env(safe-area-inset-top) - max(0px,env(safe-area-inset-bottom) - 24px) - 440px - var(--n,3) * 60px),160px);margin-top:var(--s3)}
 .fs-mt .fs-plate{margin-top:0}
 .fs-meal .fs-mac.four{grid-template-columns:1.3fr repeat(3,minmax(0,1fr));margin:var(--s3) 0 0;padding:var(--s3) var(--s2)}
 .fs-meal .fs-mac.four b{font-size:clamp(20px,6.4vw,26px)}
@@ -7402,6 +7402,13 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-meal .fs-mac.key.four i{display:none}
 .fs-meal .fs-rows{margin-top:var(--s3);padding:var(--s1) var(--s4)}
 .fs-meal .fs-rw :is(.fs-row,.fs-row.plan){min-height:60px;padding-block:var(--s1)}
+/* Five foods or more: closer rows, so that the button still stands clear of the dock. */
+.fs-many .fs-rw :is(.fs-row,.fs-row.plan){min-height:52px;gap:10px;padding-block:2px}
+.fs-many .fs-tick{height:52px}
+.fs-many .fs-links .tlink{min-height:44px}
+/* The page's button is never under the dock: a longer meal or a smaller phone, it stops just above it and the foods
+   pass behind (owner, 29 Dec: "you promised to fix, but it is still there"; until then the page was only made to fit). */
+:is(.fs-meal,.fs-home,.pghero) .fs-go{position:sticky;bottom:calc(var(--navh) + var(--s2));z-index:3}
 .fs-kcal b{display:block;font-family:var(--display);font-size:58px;line-height:62px;font-weight:700;letter-spacing:-.025em}
 .fs-kcal small{font-size:calc(15px*var(--tx));line-height:calc(20px*var(--tx));font-weight:500;color:var(--sub)}
 .fs-rows{margin-top:var(--s4)}
@@ -7717,6 +7724,8 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
    One set of photos for the six looks, in their own colours everywhere (owner, 25 Dec: "no
    need to make them mono"); a touch lighter on light. */
 .pday .pcv:has(.ph){aspect-ratio:3/2}
+/* On a short screen the photo gives up its height, so that Start and the two under it stand clear of the dock. */
+.pday .pcv{width:100%;max-height:max(96px,calc(var(--scr) - env(safe-area-inset-top) - var(--navh) - 404px))}
 .pcv:has(.ph){aspect-ratio:3/2}
 [data-theme=light] img.ph{filter:brightness(1.12) contrast(.96)}
 .dayhero{position:relative;display:block;width:100%;margin:var(--s3) 0 0;padding:0;border:0;border-radius:var(--r4);background:none;overflow:hidden}

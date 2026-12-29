@@ -923,7 +923,7 @@ The app shows each one only when its photo is approved.
   3. Lower the other foot slowly to the floor. Finish, then switch.
 
 ### 1054. Step-Down
-- File: `Step_Down.webp`
+- File: `Step_Down.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand on a low step on one leg, the other foot in front of it.
@@ -931,7 +931,7 @@ The app shows each one only when its photo is approved.
   3. Stand back up, knee in line with the toes. Finish, then switch.
 
 ### 1055. Shrimp Squat
-- File: `Shrimp_Squat.webp`
+- File: `Shrimp_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand on one leg and hold the other foot behind you.
@@ -939,7 +939,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the front foot. Finish, then switch.
 
 ### 1056. Reverse Nordic Curl
-- File: `Reverse_Nordic_Curl.webp`
+- File: `Reverse_Nordic_Curl.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Kneel tall on a soft mat, hips straight.
@@ -947,7 +947,7 @@ The app shows each one only when its photo is approved.
   3. Go as far as you can control, then pull yourself back up.
 
 ### 1057. Prisoner Squat
-- File: `Prisoner_Squat.webp`
+- File: `Prisoner_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand with the hands behind the head, elbows wide.
@@ -955,7 +955,7 @@ The app shows each one only when its photo is approved.
   3. Drive up through the whole foot.
 
 ### 1058. Landmine Squat
-- File: `Landmine_Squat.webp`
+- File: `Landmine_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Hold the end of a bar fixed in a corner at the chest with both hands.
@@ -963,7 +963,7 @@ The app shows each one only when its photo is approved.
   3. Drive up, following the arc of the bar.
 
 ### 1059. Paused Squat
-- File: `Paused_Squat.webp`
+- File: `Paused_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Squat down with the bar on the upper back as usual.
@@ -979,7 +979,7 @@ The app shows each one only when its photo is approved.
   3. Stay tight and drive up from a dead stop.
 
 ### 1061. Heels-Elevated Barbell Squat
-- File: `Heels_Elevated_Barbell_Squat.webp`
+- File: `Heels_Elevated_Barbell_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Stand with the heels on small plates and the bar on the upper back.

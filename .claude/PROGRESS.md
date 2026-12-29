@@ -1,3 +1,13 @@
+# BUNYAN 5.17 — the main button clear of the dock on every phone; 7 more exercises — 29 December 2026
+
+Owner, with a picture of a meal of five foods: "I ate this" was half under the dock; "you promised to fix, but it is still there", and "it should be flexible, people have phones of different sizes".
+- **Why it came back**: the page had been made to fit by its sizes, for three foods, and its test drew a phone with no clock and no home bar (59 and 34 px on his iPhone). With five foods it was 4 px under, with six 64.
+- **Now it does not depend on fitting**: the button of a meal, of the Food page and of Body stops just above the dock (`position:sticky`) and the page goes on behind it. Five foods or more also stand in closer rows (`.fs-many`).
+- **Train**: on a short screen the day's photo gives up height, so Start and the two buttons under it are clear. It was up to 77 px under on the smallest phones.
+- A test does it on eight phones with their margins, meals of three to six foods, both languages, the largest text (144 pages).
+- **The same picture**: with something eaten beside the plan, the button says "I ate the rest too", and the plate's rim fills to the same share as the bar (it was a quarter against a fifth). His numbers were right: 310 + 98 + 157 + 18 + 146 = 729.
+- **Exercises**, with their photos: Step-Down, Shrimp Squat, Reverse Nordic Curl, Prisoner Squat, Landmine Squat, Paused Squat, Heels-Elevated Barbell Squat.
+
 # BUNYAN 5.16 — larger text, a shorter Body page, 11 more exercises — 29 December 2026
 
 Owner: "Design. Do ur suggestion".

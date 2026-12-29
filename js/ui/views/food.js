@@ -255,8 +255,12 @@ function vMeal(dsel,name){
   /* In the middle, as the day's plate is (owner, 28 Dec: "the old design when this was centered was way
      better"), its foods on it, and the rim filling as they are eaten. */
   var all=plan.concat(items),pics=served(all),at0=eatenAt(plan,items),took=at0.filter(function(j){return j>=0;}),left=leftFor(name,dsel),show=dsel===today()||!items.length||took.length>0;
-  h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,plan.length+items.length-eatenAt(plan,items).filter(function(j){return j>=0;}).length))+'"><div class="fs-plate" data-k="plate">'+dish(pics&&!pt?{}:tot,pt&&pt.kcal?{ring:tot.kcal/pt.kcal}:null)+pics+'</div>'
-   +(items.length||plan.length?mealMacros(tot,pt&&pt.kcal?sumNutrition(items.concat(show?plan.filter(function(_,i){return at0[i]<0;}):[])):null,pt&&pt.kcal):'')+'</div>';
+  /* All the page counts: what was eaten, with what is still to eat. The rim and the bars fill towards the same
+     figure (owner, 29 Dec: a yogurt beside the plan filled a quarter of the rim and a fifth of the bar). */
+  var of=pt&&pt.kcal?sumNutrition(items.concat(show?plan.filter(function(_,i){return at0[i]<0;}):[])):null,rows=plan.length+items.length-took.length;
+  if(rows>4)h=h.replace("fs-meal","fs-meal fs-many");
+  h+='<div class="fs-mt" style="--n:'+Math.max(3,Math.min(5,rows))+'"><div class="fs-plate" data-k="plate">'+dish(pics&&!pt?{}:tot,of?{ring:tot.kcal/(pastOf(tot.kcal/pt.kcal)?pt.kcal:of.kcal||1)}:null)+pics+'</div>'
+   +(items.length||plan.length?mealMacros(tot,of,pt&&pt.kcal):'')+'</div>';
   /* What was planned, in the plan's order, then what else was eaten. Each has a circle: a tap when it is
      eaten, a tap again if it was not. */
   var tick=function(it,k,on){return hb('<button class="fs-tick'+(on?' on':'')+'" data-eat="'+esc(name+"|"+k)+'" aria-pressed="'+on+'" aria-label="'+esc((on?t("Eaten. Tap to take it back"):t("Tap when eaten"))+": "+foodName(it))+'"><i>'+(on?fi("check"):'')+'</i></button>');};
@@ -273,7 +277,7 @@ function vMeal(dsel,name){
 chg='<div class="fs-cc"><p>'+fi("swap")+'<span>'+esc(t(dsel===today()?"Changed for today only":"Changed for this day only"))+'</span></p><div><button data-pback="'+esc(name)+'">'+esc(t("Back to my plan"))+'</button><button data-pkeep="'+esc(name)+'">'+esc(isWeek()?t("Do this every {d}").replace("{d}",wdName(wdOf(dsel),true)):t("Do this every day"))+'</button></div></div>';
   /* Planned and not eaten yet: the button ticks the rest at once, and food can still be added. */
   if(left.length&&show)
-    h+=goBtn('data-logplan="'+esc(name)+'"',esc(t(took.length?"I ate the rest too":"I ate this")),"check");
+    h+=goBtn('data-logplan="'+esc(name)+'"',esc(t(items.length?"I ate the rest too":"I ate this")),"check");
   else h+=goBtn('data-addfood="'+esc(name)+'"',esc(t("Add food")));
   /* Side by side, above the dock: something else eaten too, and the whole meal taken back when it was
      logged by mistake. */
