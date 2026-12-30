@@ -193,7 +193,7 @@ function zoomPair(a,b){
   if(a.view==="food/pslotfood"&&b.view==="food/pslot")return [H,prow(a)];
   return null;}
 function dropSheetGhosts(){
-  document.querySelectorAll(".sheetghost").forEach(function(g){g.remove();});}
+  document.querySelectorAll("#sheetgone").forEach(function(g){g.remove();});}
 /* The workout, drawn afresh once a sheet over it has gone. On the owner's iPhone (29 Dec) a band of the page behind the
    sheet's top edge stayed blank after it closed, the numbers and the picture cut in half: Safari had not drawn what the
    sheet covered and did not draw it again. A hair of transparency for two frames makes it a layer of its own and back,
@@ -214,11 +214,16 @@ function sheetLeave(sheetEl){
   g.querySelectorAll("[id]").forEach(function(x){x.removeAttribute("id");});
   /* The parts that scroll inside it, where they were: moving it lets go of them. */
   var held=[];g.querySelectorAll("*").forEach(function(x){if(x.scrollTop||x.scrollLeft)held.push([x,x.scrollTop,x.scrollLeft]);});
-  sheetEl.parentNode.insertBefore(g,sheetEl.nextSibling);
+  /* In a place of its own that the style sheet knows as #sheet's twin (#sheetgone): outside #sheet it lost every rule
+     written for one, and was laid out another way while it went (owner, 30 Dec: "as if its inconsistent app"). */
+  var gone=document.createElement("div");gone.id="sheetgone";gone.appendChild(g);
+  sheetEl.parentNode.insertBefore(gone,sheetEl.nextSibling);
   held.forEach(function(h){h[0].scrollTop=h[1];h[0].scrollLeft=h[2];});
   /* Laid out where the sheet stood, so one lifted by the keypad goes down with it from there. */
   if(b)b.getBoundingClientRect();
-  setTimeout(function(){g.remove();},420);}
+  /* Moved, what came in with a fade would come in again: only the sheet itself moves now. */
+  if(g.getAnimations)g.getAnimations({subtree:true}).forEach(function(x){var e=x.effect&&x.effect.target;if(e!==g&&e!==b)try{x.finish();}catch(_){}});
+  setTimeout(function(){gone.remove();},420);}
 var lastAs=-1,foodsAsked=false;
 function toTop(){if(window.pageYOffset)window.scrollTo(0,0);}
 /* The page held still under a sheet (view.js lockScroll). */
