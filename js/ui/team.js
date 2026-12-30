@@ -166,7 +166,7 @@ function stateOf(x){return x.gone?t("They stopped following you."):x.lv?(!x.met?
 function startCard(x,nm){
   if(x.gone||x.lv&&!x.met||x.app||x.wait||x.did||(x.hist||[]).length||(x.log||[]).some(function(y){return !y.m;}))return "";
   var st=function(on,b,sm){return '<li class="'+(on?'on':'')+'"><i aria-hidden="true">'+(on?fi("check"):'')+'</i><span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></li>';},done=!!(S.profile||{}).assessedAt;
-  return '<ol class="tm-steps">'+st(done,t("You answer a few questions"),"")+st(!!x.sentAt,t(x.sentAt?"Your answers are sent":"Send your answers"),x.sentAt?ago(dayOfAt(x.sentAt)):"")+st(false,fill(t("{x} looks at your plan"),{x:nm}),t("You can start training now."))+'</ol>'
+  return '<ol class="tm-steps">'+st(done,t("You answer a few questions"),"")+st(!!x.sentAt,t(x.sentAt?"Your answers are sent":"Send your answers"),x.sentAt?ago(dayOfAt(x.sentAt)):"")+st(false,fill(t("{x} looks at your plan"),{x:nm}),usesTrain()?t("You can start training now."):"")+'</ol>'
     +(!done?goBtn('data-setup="1"',esc(t("Start the questions")),"right"):x.sentAt||x.lv?"":goBtn('data-tmsend="'+esc(x.id)+'"',esc(t("Send my answers")),"up"));}
 /* The last thing they said, a tap from the answer. Writing is one of the round buttons: not said twice. */
 function sayCard(x,nm){
@@ -181,7 +181,6 @@ function doorsOf(x,nm){
   if(!x.lv)l.push(['data-tmsend="'+esc(x.id)+'"',"up",t("Send my week"),0,x.sentAt?fill(t("Last sent {d}"),{d:ago(dayOfAt(x.sentAt))}):""]);
   if(usesTrain())l.push(['data-tmplan="train"',"dumbbell",t("Workouts"),0,w?t("{n} days a week").replace("{n}",w):""]);
   if(usesFood())l.push(['data-tmplan="food"',"bowl",t("Meals"),0,num((S.goals||{}).kcal)?fmtN(num(S.goals.kcal))+" "+t("kcal"):""]);
-  l=l.slice(0,3);
   return '<div class="pv-doors n'+l.length+'">'+l.map(function(d){return '<button class="pv-door-b" '+d[0]+'><span class="pv-door-c'+(d[3]?' new':'')+'" aria-hidden="true">'+(d[1]==="up"?fi("up"):glyph(d[1]))+'</span><b>'+esc(d[2])+'</b><small>'+esc(d[4]||"")+'</small></button>';}).join("")+'</div>';}
 /* 5.34 (owner: "to match the whole spirit of the app"): as Food's day and Profile's goal, one ring at the centre with the
    figures under it. Round the trainer is the week trained, from the same figures they get; before they have looked, the steps
@@ -204,7 +203,7 @@ function hero(x,nm,st){
 function vMine(){
   var l=helpers(),d=V.team;
   if(l.length&&!d.add){
-    var x=mainOf(),nm=x.to||t("Your trainer"),st=startCard(x,nm),H=(x.hist||[]).slice(0,3);if(!x.lv)prepare(x);
+    var x=mainOf(),nm=x.to||t("Your trainer"),st=startCard(x,nm),H=(x.hist||[]).slice(0,6);if(!x.lv)prepare(x);
     return '<div class="fs tm tt" data-k="tt:'+esc(x.id)+'">'+top(t("Personal trainer"),"",'<button class="icobtn fs-dots" data-sheet="tmopt" aria-label="'+esc(t("More"))+'">'+fi("dots")+'</button>')
       +hero(x,nm,st)+(x.lv&&!x.met?liveCard(x):'')+st
       +didCard(x)+waitCard(x)+sayCard(x,nm)
@@ -577,9 +576,9 @@ function readTeam(text){
       var h=byId(helpers(),r.id),c=h&&cleanChanges(r.msg);if(c&&!h.may)c.ch=[];if(!c||!c.ch.length&&!c.note){bad(h&&!h.may?"stranger":"bad");return;}
       if(c.note)addLog(h,[{at:c.at,x:c.note}],0,!!c.ch.length);
       if(!c.ch.length){seen(h);saveDB();V.team={p:"chat",id:h.id};render();toEnd();return;}
-      if(c.do&&!isDone(h,c.at)){h.dos=(h.dos||[]).filter(function(z){return z.at!==c.at;}).concat(c).slice(-10);saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);applyDos();if(S.active)toast(t("Your plan changes when this workout is finished."));return;}
-      if(isDone(h,c.at)||c.at<=(h.seen||0)||h.wait&&h.wait.at>=c.at){V.team={p:"mine"};render();toast(t(h.wait?"You have it already. It waits for your answer below.":"You have answered that one already."));return;}
-      h.wait=joined(h.wait,c);saveDB();V.team={p:"mine",off:{}};render();window.scrollTo(0,0);return;}
+      if(c.do&&!isDone(h,c.at)){h.dos=(h.dos||[]).filter(function(z){return z.at!==c.at;}).concat(c).slice(-10);saveDB();V.team={p:"mine",id:h.id};render();window.scrollTo(0,0);applyDos();if(S.active)toast(t("Your plan changes when this workout is finished."));return;}
+      if(isDone(h,c.at)||c.at<=(h.seen||0)||h.wait&&h.wait.at>=c.at){V.team={p:"mine",id:h.id};render();toast(t(h.wait?"You have it already. It waits for your answer below.":"You have answered that one already."));return;}
+      h.wait=joined(h.wait,c);saveDB();V.team={p:"mine",id:h.id,off:{}};render();window.scrollTo(0,0);return;}
     bad("bad");});}
 
 /* ---- what my coach suggests ------------------------------------------------------------------------ */
@@ -671,9 +670,9 @@ function take(id){
   if(!W.list.some(function(r){return r.on;}))return;
   var r=putIn(W);if(h.wait.do&&!h.app)h.dir=1;
   answered(h,W.list.filter(function(r){return r.on||r.j.same;}).map(function(r){return r.c.f;}));kept(h,r.l);
-  saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);
+  saveDB();V.team={p:"mine",id:h.id};render();window.scrollTo(0,0);
   var many=r.l.length>1;
-  toast(t(h.lv?"Your plan is changed.":many?"{n} changes made. Send an update so they see them.":"Changed. Send an update so they see it.").replace("{n}",r.l.length),function(){
+  toast(t(h.lv?"Your plan is changed.":many?"{n} changes made. Send your week so they see them.":"Changed. Send your week so they see it.").replace("{n}",r.l.length),function(){
     /* Another profile opened meanwhile is another person. */
     if(CUR!==mine)return;
     putBack(r.un);var k=JSON.parse(keep),h2=byId(helpers(),h.id);if(h2){["hist","ans"].forEach(function(f){if(k[f])h2[f]=k[f];else delete h2[f];});h2.seen=k.seen;h2.wait=k.wait;if(k.dir)h2.dir=1;else delete h2.dir;if(k.first)h2.first=1;h2.an=(h2.an||0)+1;}saveDB();render();});}
@@ -755,7 +754,7 @@ function register(){
     var me=document.getElementById("tm_me"),mn=me?String(me.value||"").trim():"";
     if(me&&!mn){toast(t("Write your name, so they know it is you."));me.focus();return;}
     if(mn&&ACT.renameprofile)ACT.renameprofile(mn);
-    var p=newPair();helpers().push({id:p.id,key:p.key,to:nm.slice(0,40),see:ALL.slice(),may:true,dir:1,at:Date.now(),sentAt:0});if(canLive())helpers()[helpers().length-1].lv=1;saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);return;});
+    var p=newPair();helpers().push({id:p.id,key:p.key,to:nm.slice(0,40),see:ALL.slice(),may:true,dir:1,at:Date.now(),sentAt:0});if(canLive())helpers()[helpers().length-1].lv=1;saveDB();V.team={p:"mine",id:p.id};render();window.scrollTo(0,0);return;});
   /* The plan they look after, on its own page. */
   key("tmplan",function(D){pushNav();V.team=null;V.fplan=null;if(D.tmplan==="train"){V.tab="train";V.train="plan";V.tplan="program";}else{V.tab="food";V.fplan="plan";}render();window.scrollTo(0,0);return;});
   key("tmsel",function(D){go({p:"mine",id:D.tmsel});return;});
@@ -797,7 +796,7 @@ function register(){
     keepForm();var l=changesOf(x),nt=((V.team.d||{}).note||"").trim();
     if(!l.length&&!nt){document.getElementById("tm_err").textContent=t("Change something, or write a note first.");return;}
     var sg=V.team.sig;sendTo(x,l,nt,function(){if(sg){x.sig=sg;saveDB();}if(V.team)V.team.d=V.team.list=V.team.sig=null;},!!D.do);return;});
-  key("tmask",function(){shareIt(t("Could you send me an update? In Bunyan: Profile, Personal trainer, Send an update."));return;});
+  key("tmask",function(){shareIt(t("Could you send me an update? In Bunyan: Trainer, Send my week."));return;});
   key("tmpaste",function(){go({p:"paste"});return;});
   key("tmclip",function(){var f=document.getElementById("tm_txt"),hand=function(){toast(t("Paste it into the box, then Read it."));if(f)f.focus();};
     try{navigator.clipboard.readText().then(function(x){if(f)f.value=x;readTeam(x);},hand);}catch(e){hand();}return;});

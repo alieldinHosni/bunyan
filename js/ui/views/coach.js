@@ -56,7 +56,6 @@ function earlier(){
    assessment are rows of one list, each with its mark, its name, one line and what a tap
    does. The small print is a page of its own, How the coach works. */
 function coachList(){
-  if(ledBy())return "";
   var p=S.profile||{},rows='',down=turnedDown(),kept=down.length+Object.keys(S.coachDismiss||{}).length;
   var row=function(gl,name,sub){return '<span class="gtile">'+glyph(gl)+'</span><span class="srow-t"><span class="srow-n">'+esc(name)+'</span>'+(sub?'<span class="srow-s">'+esc(sub)+'</span>':'')+'</span>';};
   if(usesTrain()&&lightOnPurpose(p)&&stressKept(p)){var on=followOn(p);
@@ -64,8 +63,9 @@ function coachList(){
      +'<button class="btn g sm" data-stressask="1">'+esc(t("Better now?"))+'</button></div>';}
   if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you turned down"),down.length?down[0].title+(kept>1?" · "+t("{n} more").replace("{n}",kept-1):""):t(kept===1?"1 card":"{n} cards").replace("{n}",kept))
      +'<button class="btn g sm" data-pcreset="1">'+esc(t("Bring back"))+'</button></div>';
-  rows+='<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
-  return '<section class="sg cmore clast"><div class="sg-list">'+rows+'</div></section>';}
+  /* What the person said or set aside stays theirs to take back; what the coach is, only while it guides. */
+  if(!ledBy())rows+='<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
+  return !rows?"":'<section class="sg cmore clast"><div class="sg-list">'+rows+'</div></section>';}
 
 /* ---- now ----
    Everything that wants a decision, in one list, in the order the head (js/engine/head.js) puts it, whichever page it is

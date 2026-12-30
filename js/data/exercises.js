@@ -53,6 +53,13 @@ function addMine(m){
   delete MOVE[m.n];
   MINE[m.n]=m;
   LIB.push([m.n,m.m||"Other",m.k==="bw"?"Bodyweight":(m.e||"Other"),mineRec(m).c,"","",m.x||[]]);}
+/* Another profile on this phone (or a workspace: js/ui/studio.js) has its own (owner, 30 Dec: a photo for an exercise that
+   was another profile's was dropped): theirs go out of the library, and these come in. */
+function syncMine(){
+  if(!EXDB)return;
+  for(var i=LIB.length-1;i>=0;i--)if(!EXDB[LIB[i][0]]&&!isActivity(LIB[i][0]))LIB.splice(i,1);
+  MINE={};myEx().forEach(function(m){if(!EXDB[m.n])addMine(m);});
+  buildIds();}
 function customOf(n){return MINE[n]||null;}
 /* Browse categories only: never change logging, muscle data, coaching or exercise IDs.
    Activities are authoritative; explicit library patterns beat name heuristics.
@@ -453,7 +460,7 @@ function movementOfEx(n){
   return MOVE[n];}
 
 
-export {alsoNames, fillLib, shownAs, setAlso, exSetup, stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
+export {syncMine, alsoNames, fillLib, shownAs, setAlso, exSetup, stepsToCome, warmSteps, onImg, HEART, ownShots, noShotsForTest, addMine, exRec, customOf, exFigs, exThumb, useUserData, alsoKnown, isBarbell, isUnilateral, pairOfDumbbells, exIdOf, nameOfExId, reconcileExercises, kindOf, exAlias, exShort, exVariant, loadable, difficultyOf, empty, EQUIP, EXDB, LIB_KINDS, libraryKind, libraryMatchesMuscle, libraryMuscleRole, exerciseLibraryReady, exImg, exShot, shotHtml, exMedia, exSteps, isCompound, isFav, LIB, libFind, loadExDB, loadInstructions, movementOfEx, muscleOf, muscleOfEntry, MUSCLES, patternOf, pickable, secondaryOf, thumb};
 
 /* Plate maths only means something on a loaded bar. On a machine, a cable or your
    own bodyweight the button was there on every exercise and useful on a handful.

@@ -9546,7 +9546,7 @@ await test("The chat opens ready to type from any page and closes back to it; Tr
 await test("The page behind the bell in Arabic: right to left, no English left in it",async page=>{
   await coach(page,"ai");
   const r=await page.evaluate(()=>({dir:getComputedStyle(document.querySelector("#app .cch")).direction,h:document.querySelector("#app .phead-t").innerText,txt:[...document.querySelectorAll("#app .tsec-h,#app .cmore,#app .pcquiet,#app .phead")].map(e=>e.innerText).join(" ")}));
-  eq([r.dir,r.h],["rtl","الكوتش"],"its name, right to left");
+  eq([r.dir,r.h],["rtl","الإشعارات"],"its name, right to left");
   if(/[A-Za-z]{3,}/.test(r.txt))throw new Error("English on the page: "+r.txt);
 },{prefs:{lang:"ar"}});
 /* One Arabic typeface since 30 Nov (owner: "disjointed, not premium"): the phone's own (SF
@@ -11547,6 +11547,25 @@ await test("A coach's workspace: a send let go of stays unsent; an update of the
 });
 
 /* 5.16: 856 exercises showed the library's long English steps, in the Arabic app too. */
+await test("A trainee's workspace (owner, 30 Dec: \"suddenly the app went dark mode\", \"I tried to add photo to an exercise … it didn't upload\"): it looks as the trainer's app does when the phone is dark, and each profile's own exercises stay its own, with their photos",async page=>{
+  await page.emulateMedia({colorScheme:"dark"});
+  await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),X=await im("/js/data/exercises.js"),T=await im("/js/engine/team.js"),V=(await im("/js/ui/view.js")).V,U=await im("/js/util.js"),P=await im("/js/engine/plan.js"),F=await im("/js/engine/formulas.js");await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;S.theme="light";S.prefs.autoLook=false;S.prefs.trainer=1;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"gain",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();
+    const theirs={id:"u_1",n:"Garage Shrug",m:"Back",e:"Dumbbell"};S.myEx=[theirs];X.addMine(theirs);st.split().days.filter(d=>d.ex.length)[0].ex.push({id:"q",name:"Garage Shrug",sets:3,lo:8,hi:12,rest:60});
+    const k=T.newPair(),up=T.cleanUpdate(JSON.parse(JSON.stringify(T.packUpdate(["train","food","weight"],true,null,{id:k.id,key:k.key}))));S.people=[{id:k.id,key:k.key,name:"Omar",at:1,up:up,asmOk:9e13}];
+    st.split().days.filter(d=>d.ex.length)[0].ex.pop();const mine={id:"u_2",n:"Attic Row",m:"Back",e:"Dumbbell"};S.myEx=[mine];X.syncMine();st.saveDB();
+    V.assess=false;V.pset=false;V.tab="profile";await new Promise(async r=>(await im("/js/ui/views/profile.js")).teamLib(r));V.team={p:"person",id:k.id,v:"plan"};(await im("/js/ui/render.js")).render();});
+  const lib=()=>page.evaluate(async()=>{const X=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S;return ["Garage Shrug","Attic Row"].map(n=>[X.LIB.filter(l=>l[0]===n).length,(S.myEx||[]).filter(m=>m.n===n).length]);});
+  eq(await lib(),[[0,0],[1,1]],"what a trainee made is not in the trainer's library");
+  await page.click("#app [data-tmopen]");await pause(page,900);
+  eq(await lib(),[[1,1],[1,1]],"in their workspace both are, theirs and the trainer's");
+  await page.evaluate(async()=>{document.dispatchEvent(new Event("visibilitychange"));});await pause(page,300);
+  eq(await page.evaluate(async()=>[(await import("/js/state.js")).S.theme,(await import("/js/state.js")).followPhone()]),["light",false],"back from the phone's own page (the photo picker): still light");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).openSheet("exdetail",{name:"Attic Row"});});await page.waitForSelector("#ex_ph",{state:"attached"});
+  await page.setInputFiles("#ex_ph",{name:"p.png",mimeType:"image/png",buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==","base64")});await page.waitForSelector("#sheet .exd-own.has");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();(await import("/js/ui/studio.js")).leave();});await pause(page,700);
+  eq([await lib(),await ev(page,"/^data:image/.test(S.myEx[0].ph||'')")],[[[0,0],[1,1]],true],"back: only the trainer's own, with the photo taken there");
+});
+
 await test("Every exercise in the library says how it is done in a few short steps, in Arabic too",async page=>{
   const r=await page.evaluate(async()=>{const E=await import("/js/data/exercises.js"),S=(await import("/js/state.js")).S,A=await import("/js/data/activities.js");await E.loadExDB();await new Promise(r=>E.loadInstructions(r));
     const all=E.LIB.map(l=>l[0]).filter(n=>!A.isActivity(n)&&n!=="Iron Cross"),bad={none:[],long:[],latin:[],uneven:[]},n=x=>x.join(" ").split(/\s+/).length;
@@ -11817,6 +11836,9 @@ await test("Trainer and trainee: the trainees' tab and the assistant only for a 
   await page.evaluate(async()=>{const {dispatchTap}=await import("/js/ui/handlers/registry.js");dispatchTap({coachopen:"1"},document.createElement("button"),{},{typingAsk:false});});await pause(page,400);eq(await ev(page,"[V.coach||null,(V.team||{}).p]"),[null,"chat"],"asked for the coach, it is the trainer who is written to");
   await page.evaluate(async()=>{const h=(await import("/js/state.js")).S.helpers[0];h.rdTo=0;});await go({tab:"profile",team:null,pset:true});eq(await shown('#app [data-sheet="set_knows"]'),0,"no coach in Settings");await go({tab:"train",train:"days",pset:false});
   await click("#app [data-bell]");eq([await page.$eval("#app .phead-t",e=>e.textContent),await shown("#app .tm-nw")],["Notifications",2],"it is in the bell, which is named for what it holds");eq(await shown('#app [data-sheet="coachinfo"]'),0,"and the coach says nothing of itself there");
+  /* Someone else who follows them, with a suggestion: the bell opens theirs, not the trainer's (review, 30 Dec). */
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,T=await import("/js/engine/team.js"),k=T.newPair();S.helpers.push({id:k.id,key:k.key,to:"Mona",see:["train"],at:1,sentAt:1,gone:1});});await go({tab:"coach",team:null});await page.evaluate(()=>[...document.querySelectorAll("#app .tm-nw")].find(e=>/Mona/.test(e.textContent)).click());await pause(page,400);
+  eq(await page.$eval("#app .tt-n",e=>e.textContent),"Mona","the page of who it is about");await page.evaluate(async()=>{(await import("/js/state.js")).S.helpers.length=1;});
   await page.evaluate(async()=>{const h=(await import("/js/state.js")).S.helpers[0];delete h.did;delete h.log;h.sentAt=0;});await go({tab:"train",train:"plan",tplan:"program"});
   const was=await ev(page,"JSON.stringify([S.programs,S.goals])");
   await page.evaluate(async()=>{const {dispatchTap}=await import("/js/ui/handlers/registry.js"),el=document.createElement("button");for(const D of [{bday:"1"},{pgen:"1"},{setup:"1"},{adopt:"ppl"},{tgedit:"1"}])dispatchTap(D,el,{},{typingAsk:false});});await pause(page,300);

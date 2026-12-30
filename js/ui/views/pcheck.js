@@ -178,7 +178,7 @@ function teamCard(w){
   var h=w.h,c=h.wait,k=w.k,mine=!!h.see,nm=h.name||h.to||c&&c.from||t(mine?"Your trainer":"Someone"),last=k==="talk"?h.log.filter(function(y){return !y.m;}).pop():null;
   var L={left:["{x} stopped following you",""],end:["{x} stopped sharing with you",""],did:[k==="did"&&h.did.l.length?"{x} changed your plan":"{x} wanted to change your plan","See what is new"],send:["Send {x} your answers","So they can look at your plan"],asm:["{x} finished the assessment","Review the answers and the plan"],
     talk:["{x} sent you a message",""],wait:[k==="wait"&&h.first&&c.ch.length?"{x} has your plan ready":k==="wait"&&!c.ch.length?"{x} sent you a message":"{x} suggests a change",k==="wait"&&!c.ch.length?"Read it":"See it, then accept or not"]}[k];
-  var to=k==="talk"?"chat:"+h.id:k==="asm"?"asm:"+h.id:mine?"mine":"people",sub=last?String(last.x).slice(0,80):L[1]?t(L[1]):"";
+  var to=k==="talk"?"chat:"+h.id:k==="asm"?"asm:"+h.id:mine?"mine:"+h.id:"people",sub=last?String(last.x).slice(0,80):L[1]?t(L[1]):"";
   return '<button class="tm-nw" data-team="'+esc(to)+'"><span class="gtile">'+glyph(k==="talk"?"msg":k==="asm"?"clipboard":"people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(L[0]).replace("{x}",nm))+'</span>'+(sub?'<span class="srow-s" dir="auto">'+esc(sub)+'</span>':'')+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
 /* The number on the bell. */
 function adviceCount(){return teamWaits().length+coachAsks().filter(function(s){return askCard(s);}).length;}

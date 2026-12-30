@@ -7,6 +7,8 @@ Owner: "you understand that we still didn't design the trainee POV?" and of the 
 - **Their name on the plan**: a plan called "Built for you" is "With Sara". With no meal plan, the page says who makes it and offers Ask Sara for one, with the day's goal, not four empty meals.
 - **The app's coach is quiet while a trainer guides** (owner: "the coach chat should be turned off as well as the other coach features that contradict with the trainer job"): the round button beside the dock writes to the trainer, with a dot when they wrote; no Ask the coach in a workout or in food, no suggestion to swap a day, no Coach in Settings, nothing about itself in Notifications. Safety is still said, and Bunyan's coach comes back whole when chosen as the guide.
 - **The bell**: what a trainer did or said is there and no longer on Training as well (owner: "should not this be at the notifications bell?"); its page is **Notifications**, not Coach.
+- **A trainee's workspace went dark by itself** (owner, 30 Dec): a new profile follows the phone, so it did when the app came back from the photo picker. It now looks as the trainer's does (`studio.js` lookOf, autoLook).
+- **A photo for an exercise did nothing**: exercises people make were kept in one library for every profile on the phone, so one could be shown that the open profile does not have, and its photo was dropped without a word. Each profile has its own now (`exercises.js` syncMine on a switch); a workspace has the trainee's and the trainer's, and a photo taken there comes back to the trainer's.
 - Tested in both languages, `tests/live-e2e.mjs` too. Not tried on a real phone.
 
 # BUNYAN 5.33 — the list view said plainly; the welcome only once — 30 December 2026

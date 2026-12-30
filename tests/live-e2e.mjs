@@ -90,7 +90,7 @@ eq(await until(()=>C.ev("!!S.people[0].own&&S.people[0].own.l[0].f==='p'&&S.peop
 await C.tap("[data-tmown]");eq(await C.p.$$eval('#app [data-k="tmown"]',a=>a.length),0,"seen, and put away");await C.shot("c12_sore");
 /* The chat (5.32): both ways, as it was written, read marks, and nothing typed is lost when words come in. */
 const says=ph=>ph.p.$$eval("#app .tc-m",a=>a.map(e=>(e.classList.contains("me")?"me ":"")+e.querySelector("p").textContent));
-await T.tap("[data-tctalk]");await T.p.fill("#tm_say","My knee hurt today <b>x</b>");await T.tap("[data-tcsend]");eq(await T.p.inputValue("#tm_say"),"","sent, and the box is empty");
+await T.tap('#cfab [data-team^="chat:"]');await T.p.fill("#tm_say","My knee hurt today <b>x</b>");await T.tap("[data-tcsend]");eq(await T.p.inputValue("#tm_say"),"","sent, and the box is empty");
 eq(await until(()=>C.p.$$eval("#app .tc-b.new",a=>a.length===1)),true,"the trainer has a dot on the chat");eq(await C.ev("(V.team=null,V.tab='coach',r.render(),document.querySelectorAll('#app [data-team^=\"chat:\"]').length)"),1,"and it is in the bell");
 await C.tap('#app [data-team^="chat:"]');eq(await says(C),["My knee hurt today <b>x</b>"],"as they wrote it");eq(await C.p.$$eval("#app .tc-m b",a=>a.length),0,"and only as words");
 await T.p.fill("#tm_say","still typ");await C.p.fill("#tm_say","Rest it today");await C.tap("[data-tcsend]");

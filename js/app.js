@@ -37,7 +37,7 @@ import {initSheetDrag} from "./ui/sheetdrag.js";
 import {initChatGest} from "./ui/chatgest.js";
 import {initKeyboard} from "./ui/keyboard.js";
 import {initKeypad} from "./ui/keypad.js";
-import {loadExDB, useUserData} from "./data/exercises.js";
+import {loadExDB, syncMine, useUserData} from "./data/exercises.js";
 import {mmss, paintOver, paintRest, sessionClock} from "./ui/views/session.js";
 import {applyExReconcile, fixLogsNow, moveRow, requestCloseSheet, retargetNow} from "./ui/handlers/common.js";
 import {onChange, onInput, onKeydown} from "./ui/handlers/fields.js";
@@ -223,6 +223,7 @@ useUserData(function(){return S;});
 /* A profile switch leaves the screen, the rest timer and the workout in memory with the
    profile being left (state.js calls this rather than reaching into the view). */
 onProfileSwitch(function(){
+  syncMine();
   applySky(true);
   resetNav();
   V.tab=homeTab();V.train="days";V.logIdx=0;
