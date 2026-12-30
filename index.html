@@ -1623,7 +1623,8 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 .cell.rp{color:var(--accentHi)}
 .cell:disabled{opacity:.6}
 
-@keyframes setpop{0%{transform:scale(.6);opacity:0}55%{transform:scale(1.14)}100%{transform:scale(1);opacity:1}}
+@keyframes setpop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
+@keyframes settick{0%{stroke-dashoffset:20}100%{stroke-dashoffset:0}}
 
 /* Row start. No left/right anywhere: the grid follows the writing direction, so this
    sits on the right in Arabic on its own. */
@@ -7049,8 +7050,12 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fw-sets>div:has(>:nth-child(7)) :is(.fw-set,.fw-add){--sz:42px}
 .fw-set,.fw-add{--sz:46px;flex:none;box-sizing:border-box;width:var(--sz);height:var(--sz);display:grid;place-items:center;padding:0;border-radius:50%;border:1.5px solid var(--fw-line);background:none;color:var(--sub);font-size:calc(17px*var(--tx));font-weight:700}
 .fw-set.on{border:3px solid var(--accent);color:var(--text)}
-.fw-set.did{border-color:var(--ok);background:var(--ok);color:var(--onOk)}
-.fw-set.fresh{animation:setpop var(--m-pop) var(--e-spring)}
+/* Done: the circle fills from its middle and the tick is drawn, and taken back it empties the same way (owner, 29 Dec:
+   "the animation here needs to be smoother"; it popped past its size, over the one beside it). */
+.fw-set{position:relative;isolation:isolate;transition:border-color var(--m-comp) var(--e-ios),color var(--m-comp) var(--e-ios)}
+.fw-set::before{content:"";position:absolute;inset:-1.5px;z-index:-1;border-radius:50%;background:var(--ok);transform:scale(.2);opacity:0;transition:transform var(--m-data) var(--e-ios),opacity var(--m-comp) var(--e-ios)}
+.fw-set.did{border-color:var(--ok);color:var(--onOk)}.fw-set.did::before{transform:none;opacity:1}
+.fw-set.fresh .gl path{stroke-dasharray:20;animation:settick var(--m-data) var(--e-ios) both}
 .fw-set .gl{width:24px;height:24px;stroke-width:3}
 .fw-add{border:0}
 .fw-add .gl{width:22px;height:22px;stroke-width:2}
@@ -7138,8 +7143,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
   .fw-crown{top:-10px;width:18px;height:6px}
   .fw-nxa{height:96px}.fw-nxa .fw-art{height:104px;width:104px}
   .fw-pulse{margin-top:var(--s2)}.fw-mvs{margin-top:var(--s2)}}
-@media (prefers-reduced-motion:reduce){:is(.fw-rest,.fw-set.fresh,.fw-pulse .wu-ecg path){animation:none}}
-:is(body.noanim,:root.reduced) :is(.fw-rest,.fw-set.fresh,.fw-pulse .wu-ecg path){animation:none}
+@media (prefers-reduced-motion:reduce){:is(.fw-rest,.fw-set.fresh .gl path,.fw-pulse .wu-ecg path){animation:none}}
+:is(body.noanim,:root.reduced) :is(.fw-rest,.fw-set.fresh .gl path,.fw-pulse .wu-ecg path){animation:none}
 /* Its sheets. */
 .fw-tgt{display:flex;gap:var(--s5);margin:var(--s3) 0;padding:0;border:0;background:none;color:var(--text);text-align:start;min-height:var(--hit)}
 .fw-tgt small{display:block;font-size:calc(13px*var(--tx));color:var(--sub)}
@@ -7159,6 +7164,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fw-es label.hap button{background:none}
 .fw-es .gl{width:24px;height:24px;stroke-width:2.5}
 .fw-tools{display:grid;gap:var(--s2);margin-top:var(--s4)}
+#sheet .fw-tools .btn.g{color:var(--danger);background-color:rgba(var(--danger-rgb),.1);background-image:none;border-color:transparent}
 .fw-tools .btn{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;margin:0}
 .fw-tools .gl{width:21px;height:21px}
 .fw-notes{display:grid;gap:var(--s3);margin-top:var(--s3)}

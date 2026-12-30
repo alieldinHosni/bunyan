@@ -1,6 +1,6 @@
 /* A coach, and the people one helps (engine/team.js, 4.80): what is shown is only what was chosen, what
    arrives is checked field by field, and nothing unsafe for this person is taken, whoever sent it. */
-import {fixesOf, stripOf, cleanChanges, cleanUpdate, judge, newPair, packChanges, packUpdate, seal, unseal, weekOf, weigh} from "../team.js";
+import {cleanNow, fixesOf, stripOf, cleanChanges, cleanUpdate, judge, ownChanges, newPair, packChanges, packUpdate, seal, unseal, weekOf, weigh} from "../team.js";
 import {macroTargets, leastKcal, tdee} from "../formulas.js";
 import {buildPlan} from "../plan.js";
 import {DEF, normalize} from "../../schema.js";
@@ -51,7 +51,7 @@ async function run(t){
   var tw=packUpdate(["train"],true);tw.since=back(20);var st=stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw))));t.eq([st.length,st[4].st,st[6].st!=="m",st[6].d],[7,"t",true,today()],"seven days, today last and never a missed day before it is over");
   tw.since=today();t.eq(stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw)))).some(function(x){return x.st==="m";}),false,"a program begun today has missed nothing");
   tw.since=back(20);tw.sess=[1,3,5].map(function(n){return {d:back(n),n:"A",m:40,e:[]};});t.eq(stripOf(cleanUpdate(JSON.parse(JSON.stringify(tw)))).filter(function(x){return x.st==="m";}).length,0,"three of three done, on whichever days: none is said to be missed");
-  t.eq(cleanUpdate(Object.assign({},tw,{ans:{at:5,f:["kcal",{},"p"]}})).ans,{at:[5],f:["kcal","p"]},"what was answered, read as text only");
+  t.eq(cleanUpdate(Object.assign({},tw,{ans:{at:5,f:["kcal",{},"p"]}})).ans,{at:[5],f:["kcal","p"],l:[]},"what was answered, read as text only");
   t.ok(flags({sess:ss([12]),food:fd(1800,40)}).join()==="gap,protein","no workout for twelve days, and little protein");
   t.eq(flags({sess:ss([1,3,5]),food:fd(1800,100,1)}),["nolog"],"one day of food is not a week");
   t.eq(flags({sess:ss([1,3,5]),food:fd(1800,100),body:[[back(35),80],[back(28),80],[back(3),75],[back(0),75]]}),["fast"],"weight going too fast");
@@ -89,6 +89,11 @@ async function run(t){
   me({},{steps:6000});t.eq([J("steps",7000,5000).moved,J("steps",6000,5000).same],[true,true],"changed by them since, or theirs already: said");
 
   /* ---- what is not a message of ours ---- */
+  /* A change and a suggestion (5.30). */
+  var one=[{f:"kcal",was:2000,now:2100}];t.eq([!!cleanChanges(packChanges(one,"","A",true)).do,!!cleanChanges(packChanges(one,"","A")).do],[true,false],"a change says it is one; a suggestion does not");
+  var A={at:10,goal:"lose",t:{kcal:2000,p:150,water:2500},steps:6000},B={at:20,goal:"lose",t:{kcal:2200,p:151,water:2500},steps:8000};
+  t.eq([ownChanges(A,B,{}).map(function(x){return x.f;}),ownChanges(A,B,{kcal:15}).map(function(x){return x.f;}),ownChanges(A,B,{kcal:5}).map(function(x){return x.f;}),ownChanges(A,A,{})],[["kcal","steps"],["steps"],["kcal","steps"],[]],"what they changed themselves: not the coach's own change, nor a rounding");
+  var od=cleanUpdate({k:"up",v:1,day:today(),see:["weight"],sore:["knee",{},7],ache:[1,["x"]],say:"x"});t.eq([cleanNow(null),!!od,(od.sore||[]).every(function(x){return typeof x==="string";})],[null,true,true],"sore spots and words are read as text, and rubbish does not stop it");
   t.eq([cleanUpdate(null),cleanUpdate({k:"up",v:2}),cleanChanges({k:"up"})],[null,null,null],"not one of ours");
   var bad=cleanChanges({k:"ch",v:1,ch:[{f:"kcal",now:1e9},{f:"__proto__",now:1},{f:"goal",now:"<img>"},{f:"goal",now:"constructor"},{f:"goal",now:["lose"]},{f:"toString",now:1},{f:"p",now:"120"},{f:"p",now:300},null,{f:"program",now:{k:"x"}}],note:"x".repeat(9999)});
   t.eq([bad.ch.map(function(x){return x.f+x.now;}),bad.note.length],[["p120"],400],"only what is known, in range, once each");

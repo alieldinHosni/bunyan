@@ -11406,7 +11406,7 @@ await test("My coach and People I help: one message shows the week, the coach ad
     if(o)Object.assign(st.S.profile,o);st.curProfile().name=who;V.assess=false;V.sheet=null;V.team=null;V.pset=false;V.tab="profile";(await im("/js/ui/render.js")).render();},[who,o||null]);
   const goals=()=>ev(page,"[S.goals.kcal,S.goals.steps]"),sent=()=>page.evaluate(()=>window.__sent),read=async m=>{await page.waitForSelector("#app [data-tmpaste]");await page.tap("#app [data-tmpaste]");await pause(page,300);await page.fill("#tm_txt",m);await page.tap("#app [data-tmread]");await pause(page,900);};
   await be("Sara");await page.tap('#app [data-team="mine"]');await page.waitForSelector("#tm_to");
-  await page.fill("#tm_to","Ali");eq([await page.$$eval("#app .fs.tm [role=switch]",a=>a.length),/sees your workouts, food and weight/.test(await page.$eval("#app .tm-sees",e=>e.textContent))],[0,true],"nothing to choose (owner, 29 Dec: a coach sees it all), and it is said");
+  await page.fill("#tm_to","Ali");eq([await page.$$eval("#app .fs.tm [role=switch]",a=>a.length),/sees your workouts, food, weight and what hurts/.test(await page.$eval("#app .tm-sees",e=>e.textContent))],[0,true],"nothing to choose (owner, 29 Dec: a coach sees it all), and it is said");
   await page.tap("#app [data-tmnew]");await pause(page,500);await page.tap("#app [data-tmsend]");await pause(page,400);
   const m1=await sent();eq([/BNT0\./.test(m1),m1.length<9000],[true,true],"one message, small enough to send: "+m1.length);const g0=await goals();
   await be("Ali");await page.tap('#app [data-team="people"]');await read(m1);
@@ -11416,7 +11416,7 @@ await test("My coach and People I help: one message shows the week, the coach ad
   await page.tap('#app [data-tmed$="|kcal"]');await pause(page,400);await page.tap('#sheet [data-tmstep="kcal|1"]');await page.tap("#sheet [data-tmkeep]");await pause(page,400);
   await page.tap('#app [data-tmed$="|steps"]');await pause(page,400);await page.tap('#sheet [data-tmstep="steps|-1"]');await page.fill("#tm_note","Eat a little more");await page.tap("#sheet [data-tmkeep]");await pause(page,400);
   eq([(await page.$$("#app .srow-v s")).length,/2/.test(await page.$eval("#app .tm-stick",e=>e.textContent))],[2,true],"both wait on their lines, one button sends them");
-  await page.tap("#app .tm-stick");await pause(page,400);eq(await page.inputValue("#tm_note"),"Eat a little more","the words were kept");await page.tap("#sheet [data-tmout]");await pause(page,900);
+  await page.tap("#app .tm-stick");await pause(page,400);eq(await page.inputValue("#tm_note"),"Eat a little more","the words were kept");await page.tap("#sheet [data-tmout]:not([data-do])");await pause(page,900);
   const m2=await sent();eq([/BNT1\./.test(m2),m2.startsWith("Eat a little more"),(await page.$$("#app .tm-pill")).length>0],[true,true,true],"what is sent back opens for her alone, her words first; the page says it waits");
   await be("Sara");await page.tap('#app [data-team="mine"]');await read(m2);
   eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length,await goals()],["Eat a little more",2,g0],"read, with both ready; nothing has changed yet");
@@ -11475,7 +11475,7 @@ await test("A coach adds someone, builds their whole plan with the app's own pag
     await click(page,"#app [data-tmpaste]");await page.fill("#tm_txt",up);await click(page,"#app [data-tmread]");await page.waitForSelector("#app .tm-pill.ok");
     eq((await page.$$('#app [data-k^="tf:"]')).length,0,"on his first day nothing is held against him");
     await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');eq(await page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().length),0,"opened again: his plan, nothing changed");
-    await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal+=50;st.saveDB();(await import("/js/ui/render.js")).render();});await click(page,"#app [data-stsend]");await click(page,"#sheet [data-tmout]");await pause(page,600);const m=await sent(page);
+    await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal+=50;st.saveDB();(await import("/js/ui/render.js")).render();});await click(page,"#app [data-stsend]");await click(page,"#sheet [data-tmout]:not([data-do])");await pause(page,600);const m=await sent(page);
     await click(him,"#app [data-tmpaste]");await him.fill("#tm_txt",m);await click(him,"#app [data-tmread]");await him.waitForSelector("#app .tm-new");eq((await him.$$("#app .tm-cr")).length,1,"one change, as one suggestion");
   }finally{await c2.close();}
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();const V=(await import("/js/ui/view.js")).V;V.team={p:"people"};(await import("/js/ui/render.js")).render();});await pause(page,300);await click(page,"#app .tm-p");await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');
@@ -11499,7 +11499,7 @@ await test("A coach's workspace: a send let go of stays unsent; an update of the
   await page.waitForSelector("#app button[data-tmopen]",{timeout:8000}).catch(()=>{});await click('#app [data-tmopen]');await page.waitForSelector('#app [data-k="studio"]');
   const n=()=>page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().map(c=>c.f)),kcal=()=>ev(page,"S.goals.kcal");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal=2150;st.S.goals.c+=20;st.saveDB();(await import("/js/ui/render.js")).render();});
-  await click("#app [data-stsend]");await page.waitForSelector("#sheet [data-tmout]");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
+  await click("#app [data-stsend]");await page.waitForSelector("#sheet [data-tmout]:not([data-do])");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
   eq(await page.$$eval('#app [data-k="pl:c"] s,#app [data-k="pl:kcal"] s',a=>a.length),2,"the carbs changed are on their plan too, as the calories are");
   /* Let go of, and a newer update of theirs comes meanwhile. */
   await page.evaluate(async()=>{const st=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V;st.S.people[0].up=Object.assign(JSON.parse(JSON.stringify(st.S.people[0].up)),{at:Date.now()});V.team={p:"person",id:st.S.people[0].id};(await import("/js/ui/render.js")).render();});
@@ -11715,6 +11715,46 @@ await test("A meal's circle: what is still to eat, and under it what is eaten, r
   /* A day gone by: nothing is left to eat. */
   await set([]);await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.fdate=(await import("/js/engine/schedule.js")).addDays((await import("/js/util.js")).today(),-1);(await import("/js/ui/render.js")).render();});await pause(page,300);eq((await read()).slice(0,3),["565","kcal","Planned"],"yesterday");await page.evaluate(()=>import("/js/ui/view.js").then(m=>{m.V.fdate=null;}));
   await set([["greek_yogurt_2",200]],"ar");await pause(page,300);eq(await read(),["565","سعرة متبقية","أكلت 146",false]);await swipe(110);eq((await read())[1],"جم بروتين متبقٍ","in Arabic the next is the other way");
+});
+
+/* Owner, 29 Dec: "need to be red" (Undo set); "the animation here needs to be smoother" (the set's circle). */
+await test("A done set: its circle never grows past its size, logged or undone; Undo set is red",async page=>{
+  await startWorkout(page);
+  /* The circle and its fill, frame by frame. */
+  const watch=()=>page.evaluate(()=>{window.__w=[];const t0=performance.now(),f=()=>{const e=document.querySelector("#app .fw-set");if(e){const r=e.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(e,"::before").transform).a;__w.push([r.width/e.offsetWidth,m]);}if(performance.now()-t0<900)requestAnimationFrame(f);};f();});
+  const worst=()=>page.evaluate(()=>[Math.max(...__w.map(x=>x[0]))<=1.01,Math.max(...__w.map(x=>x[1]))<=1.01,__w.length>5]);
+  await page.fill('#in_r','8');await watch();await page.tap('[data-logset]');await pause(page,1100);
+  eq(await worst(),[true,true,true],"logged: it fills in place");
+  await page.tap('.fw-set.did');await page.waitForSelector('#sheet .fw-tools .btn.g');await pause(page,400);
+  eq(await page.$eval('#sheet .fw-tools .btn.g',e=>{const p=document.createElement("i");p.style.color="var(--danger)";document.body.append(p);const c=getComputedStyle(p).color;p.remove();return getComputedStyle(e).color===c;}),true,"Undo set is in the colour of what takes away");
+  await watch();await page.tap('#sheet .fw-tools .btn.g');await pause(page,1100);
+  eq([await worst(),await page.$$eval('.fw-set.did',a=>a.length)],[[true,true,true],0],"undone: it empties in place");
+},{prefs:{anim:true}});
+
+/* 5.30, found in review before it went out. */
+await test("A coach's changes: two are one card and one Undo; an older one never goes over a newer; a program with what their plan avoids waits for a yes; Undo keeps a program they changed; a suggestion is overtaken only by what went in",async page=>{
+  await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js"),T=await im("/js/engine/team.js"),PS=await im("/js/engine/planshare.js"),V=(await im("/js/ui/view.js")).V;await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();S.goals.steps=6000;
+    const k=T.newPair();S.helpers=[{id:k.id,key:k.key,to:"Sara",see:["train","food","weight"],may:true,dir:1,at:1,sentAt:0}];V.assess=false;V.pset=false;V.tab="profile";await new Promise(async r=>(await im("/js/ui/views/profile.js")).teamLib(r));const TM=await im("/js/ui/team.js");
+    let at=Date.now()-9e6;window.__do=async(ch,o={})=>{const m=T.cleanChanges(JSON.parse(JSON.stringify(T.packChanges(ch,"","Sara",!o.sug))));m.at=o.at||(at+=1000);const h=S.helpers[0];if(o.sug)h.wait=T.joined(h.wait,m);else h.dos=(h.dos||[]).concat(m);TM.applyDos();for(let i=0;i<60&&h.dos;i++)await new Promise(r=>setTimeout(r,50));return m.at;};
+    window.__prog=ex=>({k:"bunyan-plan",v:1,program:{name:"New one",days:[{name:"A",ex:ex.map(n=>({name:n,sets:3,lo:8,hi:10,rest:90}))}]}});
+    V.team={p:"mine"};(await im("/js/ui/render.js")).render();});
+  const g=()=>ev(page,"[S.goals.kcal,S.goals.steps]"),g0=await g(),[k0]=g0,go=(...a)=>page.evaluate(a=>__do(...a),a);
+  const a1=await go([{f:"kcal",was:k0,now:k0+100}]);await go([{f:"kcal",was:k0+100,now:k0+200},{f:"steps",was:6000,now:7000}]);await pause(page,300);
+  eq([await g(),await ev(page,"S.helpers[0].did.l.map(x=>[x.f,x.was,x.now])")],[[k0+200,7000],[["kcal",k0,k0+200],["steps",6000,7000]]],"both in, one card, from what it was to what it is");
+  await go([{f:"kcal",was:k0,now:k0+100}],{at:a1});await ev(page,"(S.helpers[0].ans.l=[],0)");await go([{f:"kcal",was:k0,now:k0+100}],{at:a1});eq(await g(),[k0+200,7000],"the first read again changes nothing, forgotten or not");
+  await page.tap("#app [data-tmundo]");await pause(page,400);eq([await g(),await ev(page,"S.helpers[0].hist.length")],[g0,0],"Undo goes back past both");
+  /* Overtaken only by what went in. */
+  await go([{f:"steps",was:6000,now:6500},{f:"kcal",was:k0,now:k0+50}],{sug:1});await go([{f:"kcal",was:k0,now:900}]);eq(await ev(page,"S.helpers[0].wait.ch.map(c=>c.f)"),["steps","kcal"],"refused: the suggestion still waits");
+  await go([{f:"kcal",was:k0,now:k0+150}]);await go([{f:"steps",was:6000,now:8000}]);eq([await ev(page,"!!S.helpers[0].wait"),await g()],[false,[k0+150,8000]],"both changed since: nothing is left to answer");
+  await ev(page,"(S.helpers[0].did={ok:1},0)");
+  /* A sore knee, and lunges in it. */
+  const act=await ev(page,"S.activeProgram");await ev(page,"(S.profile.limits=['knee'],0)");const pr=await page.evaluate(()=>__prog(["Dumbbell Lunges","Leg Extensions","Barbell Curl"]));
+  await go([{f:"program",was:"",now:pr}]);await pause(page,400);eq([await ev(page,"S.activeProgram")===act,await ev(page,"S.helpers[0].wait.ch.map(c=>c.f)"),/avoids/.test(await page.$eval("#app .tm-new .warn",e=>e.textContent))],[true,["program"],true],"it waits, and says why");
+  await page.tap("#app [data-tmno]");await pause(page,300);await ev(page,"(S.profile.limits=[],0)");
+  /* One they have changed since is theirs to keep. */
+  await go([{f:"program",was:"",now:await page.evaluate(()=>__prog(["Barbell Curl","Pullups"]))}]);const now=await ev(page,"S.activeProgram");eq(now===act,false,"a program that suits them goes in");
+  await ev(page,"(S.programs.find(p=>p.id===S.activeProgram).days[0].ex[0].sets=5,0)");await page.waitForSelector("#app [data-tmundo]");await page.tap("#app [data-tmundo]");await pause(page,400);
+  eq([await ev(page,"S.activeProgram")===act,await page.evaluate(async id=>(await import("/js/state.js")).S.programs.some(p=>p.id===id),now)],[true,true],"back to their own, and the changed one is still in the list");
 });
 
 console.log("\n"+passes+" passed, "+fails+" failed");

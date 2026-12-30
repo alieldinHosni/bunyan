@@ -76,6 +76,8 @@ function openStudio(x,sig,take,said){
       if(up.goal)S.profile.goal=up.goal;
       if(up.t)["kcal","p","c","f","water"].forEach(function(k){if(up.t[k])S.goals[k]=up.t[k];});
       if(up.steps)S.goals.steps=up.steps;
+      /* What is sore there is kept out here too: the library marks it, and a plan is not drafted over it. */
+      if(up.sore)S.profile.limits=up.sore.slice();
       if(up.body&&up.body.length){var b=up.body[up.body.length-1];S.body=[{date:b[0],weight:b[1]}];S.profile.weight=b[1];}
       /* Theirs takes the place of the copy of theirs from before; others built here stay. */
       if(up.prog){S.programs=fresh?[]:(S.programs||[]).filter(function(q){return q.id!==w.theirs&&q.id!==w.auto;});S.myEx=S.myEx||[];w.theirs=addProgram(take(up.prog),true).id;}

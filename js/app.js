@@ -389,7 +389,7 @@ loadStored(function(){ smartBoot(); applyExReconcile(); fixLogsNow();
 /* Someone to follow or be followed by, in this profile; or something still to be emptied on the server. */
 function liveStart(){
   var st=null;try{st=localStorage.getItem("bunyan:stops");}catch(e){}
-  if(CLOUD.url&&(st||(S.helpers||[]).concat(S.people||[]).some(function(x){return x.lv;})))import("./ui/live.js").then(function(m){m.initLive();}).catch(function(){});}
+  if(CLOUD.url&&(st||(S.helpers||[]).concat(S.people||[]).some(function(x){return x.lv||x.dos;})))import("./ui/live.js").then(function(m){m.initLive();}).catch(function(){});}
 function toTeam(p){if(V.sheet)closeSheet();V.assess=false;V.coach=false;V.pset=false;V.tab="profile";V.team={p:p};teamLib(function(){render();window.scrollTo(0,0);});}
 if(CLOUD.url&&"serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&/^(mine|people)$/.test(e.data.team))toTeam(e.data.team);});
 /* The intro belongs to a cold start, not to every document load. A reload for any

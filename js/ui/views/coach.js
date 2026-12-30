@@ -5,7 +5,7 @@
      · advice turned down, a week kept light, and how the coach works
    It is not a tab: the bell at the top of Training and Food opens it and back returns. Asking the coach is the chat
    button beside the dock; the week, the road to the goal and the assessment are on Training, Food and Profile. */
-import {coachAsks} from "../../engine/head.js";
+import {coachAsks, ledBy} from "../../engine/head.js";
 import {backArrow} from "../nav.js";
 import {dayNotes} from "../bodyneeds.js";
 import {stressCard, stressKept, askCard, teamCard, teamWaits} from "./pcheck.js";
@@ -62,6 +62,7 @@ function coachList(){
      +'<button class="btn g sm" data-stressask="1">'+esc(t("Better now?"))+'</button></div>';}
   if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you turned down"),down.length?down[0].title+(kept>1?" · "+t("{n} more").replace("{n}",kept-1):""):t(kept===1?"1 card":"{n} cards").replace("{n}",kept))
      +'<button class="btn g sm" data-pcreset="1">'+esc(t("Bring back"))+'</button></div>';
+  var lb=ledBy();if(lb)rows+='<button class="srow" data-team="mine">'+row("people",t("{x} looks after your plan").replace("{x}",lb.to||t("Your coach")),t("So I do not suggest changes to it. I still speak up about your safety."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   rows+='<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
   return '<section class="sg cmore clast"><div class="sg-list">'+rows+'</div></section>';}
 
