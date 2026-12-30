@@ -8,6 +8,7 @@
    The numbers are js/engine/needs.js's. Nothing here is a judgement the log cannot
    support: behind means behind for the time of day, and the week's pattern needs three
    logged days before it says anything. */
+import {ledBy} from "../engine/role.js";
 import {hb} from "./haptic.js";
 import {t} from "../i18n/dict.js";
 import {suggestFor} from "../engine/needs.js";
@@ -90,7 +91,7 @@ function bodyNeeds(eaten){
 function noticed(w){
   if(!w)return "";
   return '<section class="fnoticed" data-k="needs-week"><span class="fnoticed-i" aria-hidden="true">'+glyph("spark")+'</span>'
-   +'<div><b>'+esc(t("Coach noticed"))+'</b><p>'+esc(weekSays(w))+'</p></div></section>';}
+   +'<div><b>'+esc(t(ledBy()?"Good to know":"Coach noticed"))+'</b><p>'+esc(weekSays(w))+'</p></div></section>';}
 function weekSays(w){
   return w.kind==="train"?t(w.shortTrain===w.trainDays?"On each of your last {m} training days, protein stayed under target. Those are the days it matters most."
       :"On {n} of your last {m} training days, protein stayed under target. Those are the days it matters most.").replace("{n}",w.shortTrain).replace("{m}",w.trainDays)
@@ -105,7 +106,7 @@ function dayNotes(){
     var b=n.kind==="behind"&&n.needs;if(b&&!b.focus)return;
     out.push(b?{id:"b:"+b.focus,g:GL[b.focus],h:t(HEAD[b.focus]),s:t("{n} "+(b.focus==="w"?"ml":"g")+" to go today.").replace("{n}",fmtN(b.left))}
       :{id:n.kind,g:FGL[n.kind]||"bowl",h:fuelLine(n),s:""});});
-  if(week)out.push({id:"w:"+week.kind,g:"spark",h:t("Coach noticed"),s:weekSays(week)});
+  if(week)out.push({id:"w:"+week.kind,g:"spark",h:t(ledBy()?"Good to know":"Coach noticed"),s:weekSays(week)});
   return out;}
 
 export {bodyNeeds, dayNotes};

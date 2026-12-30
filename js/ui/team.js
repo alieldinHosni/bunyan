@@ -13,6 +13,7 @@ import {CUR, S, addProgram, curProfile, dataRev, makeProgram, saveDB} from "../s
 import {esc, fmtN, num, pretty, shortd, today, uid} from "../util.js";
 import {isoWeekday, wdName} from "../engine/schedule.js";
 import {fmtW} from "../units.js";
+import {plannedDays} from "../engine/stats.js";
 import {exName, planName} from "../i18n/exnames.js";
 import {foodName, loadFoods} from "../engine/nutrition.js";
 import {GOALS, GOAL_ORDER, goalOf} from "../data/goals.js";
@@ -35,7 +36,8 @@ import {draftFrom, nextStep} from "./views/assess.js";
 import {askConfirm, ACT, closeSheet, openSheet} from "./actions.js";
 import {has, key} from "./handlers/registry.js";
 import {addLog, freshOf} from "../engine/team.js";
-import {isTrainer} from "../engine/role.js";
+import {isTrainer, ledBy} from "../engine/role.js";
+import {usesFood, usesTrain} from "../engine/feat.js";
 import {register as assistant, weekWords} from "./trainer.js";
 import {clearBox, grow, pairOf, put, seen, toEnd, vAnswers, vChat, wrote} from "./teamtalk.js";
 import {canLive, doneInvite, invite, openInvite, rnd, tokenIn} from "../engine/room.js";
@@ -106,7 +108,7 @@ function ownCard(x){if(!x.own)return "";
 /* On the trainee's page: what their coach changed, with the way back. */
 function didCard(h){
   var d=h.did;if(!d||d.ok)return "";var nm=h.to||t("Your trainer");
-  return '<section class="tm-k tm-new" data-k="tmdid"><div class="tm-h">'+face(nm)+'<span><b>'+esc(fill(t(d.un?"You undid it":d.l.length?"{x} changed your plan":"{x} wanted to change your plan"),{x:nm}))+'</b><small>'+esc(ago(dayOfAt(d.at)))+'</small></span></div>'
+  return '<section class="tm-k tm-new" data-k="tmdid"><div class="tm-h"><span><b>'+esc(fill(t(d.un?"You undid it":d.l.length?"{x} changed your plan":"{x} wanted to change your plan"),{x:nm}))+'</b><small>'+esc(ago(dayOfAt(d.at)))+'</small></span></div>'
     +(d.note?'<blockquote class="tm-q" dir="auto">'+esc(d.note)+'</blockquote>':'')+'<p class="tm-kt">'+d.l.map(lineSaid).join("<br>")+'</p>'
     +(d.no.length?'<p class="tm-n">'+d.no.map(function(y){return esc(t(LBL[y.f]))+': '+whyNot(y.j);}).join("<br>")+'</p>':'')
     +(d.l.length&&!d.un?'<div class="tm-two"><button class="btn g" data-tmundo="'+esc(h.id)+'">'+esc(t("Undo"))+'</button><button class="btn" data-tmdidok="'+esc(h.id)+'">'+esc(t("Got it"))+'</button></div>':'<button class="btn tm-b" data-tmdidok="'+esc(h.id)+'">'+esc(t("Got it"))+'</button>')+'</section>';}
@@ -156,23 +158,59 @@ function fromLink(tk,ask){
 
 /* ---- mine ---------------------------------------------------------------------------------- */
 function unnamed(){var x=curProfile().name;return !x||x==="Me";}
+/* 5.34 (owner, 30 Dec, of the page before: "what a miss, clearly not an app"): a person, not a form. Who they are, what they
+   last said or changed, your week as they see it, and one way to write to them. How it is set up is behind ⋯. */
+function mainOf(){var l=helpers();return byId(l,(V.team||{}).id)||ledBy()||l[0]||null;}
+function stateOf(x){return x.gone?t("They stopped following you."):x.lv?(!x.met?t("Waiting for them to open the link"):x.sentAt?t("Live")+" · "+since(x.sentAt):t("Live")):x.sentAt?fill(t("Last sent {d}"),{d:ago(dayOfAt(x.sentAt))}):t("Nothing sent yet");}
+/* Not looked at yet: where it stands, as their trainer sees it from the other side. */
+function startCard(x,nm){
+  if(x.gone||x.lv&&!x.met||x.app||x.wait||x.did||(x.hist||[]).length||(x.log||[]).some(function(y){return !y.m;}))return "";
+  var st=function(on,b,sm){return '<li class="'+(on?'on':'')+'"><i aria-hidden="true">'+(on?fi("check"):'')+'</i><span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></li>';},done=!!(S.profile||{}).assessedAt;
+  return '<ol class="tm-steps">'+st(done,t("You answer a few questions"),"")+st(!!x.sentAt,t(x.sentAt?"Your answers are sent":"Send your answers"),x.sentAt?ago(dayOfAt(x.sentAt)):"")+st(false,fill(t("{x} looks at your plan"),{x:nm}),usesTrain()?t("You can start training now."):"")+'</ol>'
+    +(!done?goBtn('data-setup="1"',esc(t("Start the questions")),"right")+(S.onboarded&&!x.lv?'<button class="btn g tm-b" data-tmsend="'+esc(x.id)+'">'+esc(t("Send my week"))+'</button>':""):x.sentAt||x.lv?"":goBtn('data-tmsend="'+esc(x.id)+'"',esc(t("Send my answers")),"up"));}
+/* The last thing they said, a tap from the answer. Writing is one of the round buttons: not said twice. */
+function sayCard(x,nm){
+  var l=(x.log||[]),y=l[l.length-1],nw=!!freshOf(x);if(x.gone||!y)return "";
+  return '<button class="tm-k tt-m'+(nw?' new':'')+'" data-k="ttsay" data-tctalk="'+esc(x.id)+'"><small>'+esc(y.m?t("You"):nm)+' · '+esc(ago(dayOfAt(y.a)))+'</small><span dir="auto">'+esc(y.x)+'</span></button>';}
+/* What one does here, as the round buttons on Profile. */
+function doorsOf(x,nm){
+  /* Writing to them is the round button beside the dock (js/ui/coachfab.js), so not here too; it is while Bunyan's coach guides,
+     whose button that is then. */
+  var l=[],w=plannedDays();if(x.gone)return "";
+  if(ledBy()!==x)l.push(['data-tctalk="'+esc(x.id)+'"',"msg",t("Message"),freshOf(x),freshOf(x)?t("New"):""]);
+  if(!x.lv)l.push(['data-tmsend="'+esc(x.id)+'"',"up",t("Send my week"),0,x.sentAt?fill(t("Last sent {d}"),{d:ago(dayOfAt(x.sentAt))}):""]);
+  if(usesTrain())l.push(['data-tmplan="train"',"dumbbell",t("Workouts"),0,w?t("{n} days a week").replace("{n}",w):""]);
+  if(usesFood())l.push(['data-tmplan="food"',"bowl",t("Meals"),0,num((S.goals||{}).kcal)?fmtN(num(S.goals.kcal))+" "+t("kcal"):""]);
+  return '<div class="pv-doors n'+l.length+'">'+l.map(function(d){return '<button class="pv-door-b" '+d[0]+'><span class="pv-door-c'+(d[3]?' new':'')+'" aria-hidden="true">'+(d[1]==="up"?fi("up"):glyph(d[1]))+'</span><b>'+esc(d[2])+'</b><small>'+esc(d[4]||"")+'</small></button>';}).join("")+'</div>';}
+/* 5.34 (owner: "to match the whole spirit of the app"): as Food's day and Profile's goal, one ring at the centre with the
+   figures under it. Round the trainer is the week trained, from the same figures they get; before they have looked, the steps
+   that are done. */
+function hero(x,nm,st){
+  var u=x.gone?null:cleanUpdate(JSON.parse(JSON.stringify(packUpdate(ALL,true,null,x)))),w=u&&weekOf(u),F=[],C=2*Math.PI*100,pc=0,line=t("Your personal trainer"),fresh=!(S.sessions||[]).length&&!(u&&(u.food||[]).length);
+  if(st)pc=((S.profile||{}).assessedAt?1:0)/3+(x.sentAt?1:0)/3;
+  if(w&&!fresh){
+    var fd=(u.food||[]).filter(function(y){return daysApart(y[0],u.day)<7;}).length;
+    if(!st)pc=usesTrain()?(w.plan?w.done/w.plan:0):fd/7;
+    line=t("Your last seven days");
+    if(usesTrain())F.push([n(w.done||0)+(w.plan?'<i>/'+n(w.plan)+'</i>':''),t("Workouts")]);
+    if(usesFood())F.push([n(fd)+'<i>/'+n(7)+'</i>',t("Food days")]);
+    if(w.w)F.push([wt(w.w),t("Weight")]);}
+  pc=Math.min(1,pc);
+  return '<section class="pv" data-k="ttpv"><div class="pv-ring"><svg viewBox="0 0 216 216" aria-hidden="true" focusable="false"><circle cx="108" cy="108" r="100"/>'+(pc>.005?'<circle class="v" cx="108" cy="108" r="100" stroke-dasharray="'+(C*pc).toFixed(1)+' '+C.toFixed(1)+'"/>':'')+'</svg><span class="pv-pic pmono"><span class="avini" aria-hidden="true">'+esc(nm.trim().charAt(0).toUpperCase())+'</span></span></div>'
+    +'<h2 class="tt-n">'+esc(nm)+'</h2><p class="pv-line">'+esc(x.gone||x.lv?stateOf(x):line)+'</p>'
+    +(F.length?'<div class="pv-figs n'+F.length+'">'+F.map(function(f){return '<div><b'+(/<i>/.test(f[0])?' dir="ltr"':'')+'>'+f[0]+'</b><span>'+esc(f[1])+'</span></div>';}).join("")+'</div>':'')
+    +(x.lv&&!x.met||st&&!x.sentAt&&!x.lv?'':doorsOf(x,nm))+'</section>';}
 function vMine(){
   var l=helpers(),d=V.team;
   if(l.length&&!d.add){
-    var h='<div class="fs tm">'+top(t("Personal trainer"));
-    l.forEach(function(x){
-      if(!x.lv)prepare(x);
-      h+='<section class="tm-c" data-k="tmc:'+esc(x.id)+'">'+didCard(x)+waitCard(x)+(x.lv?liveCard(x):'<div class="tm-h">'+face(x.to)+'<span><b>'+esc(x.to||t("Personal trainer"))+'</b><small>'+esc(x.gone?t("They stopped following you."):x.sentAt?fill(t("Last sent {d}"),{d:ago(dayOfAt(x.sentAt))}):t("Nothing sent yet"))+'</small></span></div>'
-       +goBtn('data-tmsend="'+esc(x.id)+'"',esc(t("Send an update")),"up")
-       +'<button class="btn g tm-b" data-tmpaste="1">'+esc(t("Read what they sent"))+'</button>'+(canLive()&&!x.gone?'<button class="btn g tm-b" data-tmgolive="'+esc(x.id)+'">'+esc(t("Let them follow live"))+'</button>':''))
-       /* Who guides the plan: the trainer, or Bunyan's own coach (js/engine/role.js). */
-       +(x.gone||!x.may||!x.dir?'':'<div class="sg-list tm-l tm-gd" role="radiogroup" aria-label="'+esc(t("Who guides your plan"))+'"><p class="tm-n">'+esc(t("Who guides your plan"))+'</p>'+[["",x.to||t("Your trainer"),"Their changes go into your plan"],["app",t("Bunyan's coach"),"Their changes wait for your yes"]].map(function(g){var on=(x.app?"app":"")===g[0];
-          return '<button class="srow" role="radio" aria-checked="'+on+'" data-guide="'+esc(x.id)+'|'+g[0]+'"><span class="srow-t"><span class="srow-n">'+esc(g[1])+'</span><span class="srow-s">'+esc(t(g[2]))+'</span></span><span class="tm-rd'+(on?' on':'')+'" aria-hidden="true"></span></button>';}).join("")+'</div>')
-       +'<p class="tm-sees">'+seesLine(x.to||t("Your trainer"),x)+(seesAll(x)||x.app?'':' <button class="tlink" data-tmall="'+esc(x.id)+'">'+esc(t("Let them change my plan"))+'</button>')+'</p>'
-       +(x.gone?'':'<button class="btn g tm-b" data-tctalk="'+esc(x.id)+'">'+glyph("msg")+'<span>'+esc(freshOf(x)?t("New message"):fill(t("Chat with {x}"),{x:x.to||t("your trainer")}))+'</span></button>')
-       +(x.hist&&x.hist.length?'<h2 class="fs-ih">'+esc(t("What changed in your plan"))+'</h2><div class="tm-r">'+x.hist.slice(0,6).map(function(y){return '<p><b>'+esc(shortd(y.d))+'</b><span>'+y.l.map(lineSaid).join("<br>")+'</span></p>';}).join("")+'</div>':'')
-       +'<button class="tlink d fs-alt" data-tmstop="'+esc(x.id)+'">'+esc(fill(t("Stop sharing with {x}"),{x:x.to||t("your trainer")}))+'</button></section>';});
-    return h+tellRow("When they change or suggest something")+'<p class="tm-n">'+esc(t(l.some(function(x){return !x.lv;})?NEVER:NEVERL))+'</p><button class="tlink fs-alt" data-tmadd="1">'+esc(t("Share with someone else too"))+'</button></div>';}
+    var x=mainOf(),nm=x.to||t("Your trainer"),st=startCard(x,nm),H=(x.hist||[]).slice(0,6);if(!x.lv)prepare(x);
+    return '<div class="fs tm tt" data-k="tt:'+esc(x.id)+'">'+top(t("Personal trainer"),"",'<button class="icobtn fs-dots" data-sheet="tmopt" aria-label="'+esc(t("More"))+'">'+fi("dots")+'</button>')
+      +hero(x,nm,st)+(x.lv&&!x.met?liveCard(x):'')+st
+      +didCard(x)+waitCard(x)+sayCard(x,nm)
+      +(H.length?'<h2 class="fs-ih">'+esc(fill(t("What {x} changed"),{x:nm}))+'</h2><section class="tm-k tm-r">'+H.map(function(y){return '<p><b>'+esc(shortd(y.d))+'</b><span>'+y.l.map(lineSaid).join("<br>")+'</span></p>';}).join("")+'</section>':'')
+      +(x.lv||x.gone?'':'<button class="tlink fs-alt" data-tmpaste="1">'+esc(fill(t("Got a message from {x}? Paste it here"),{x:nm}))+'</button>')
+      +(l.length>1?'<h2 class="fs-ih">'+esc(t("Also follow you"))+'</h2><section class="tm-k tm-kl">'+l.filter(function(y){return y!==x;}).map(function(y){return '<button class="fs-row tm-p" data-tmsel="'+esc(y.id)+'">'+face(y.to)+'<span class="fs-rt"><b>'+esc(y.to||t("Your trainer"))+'</b><small>'+esc(freshOf(y)?t("New message"):y.wait||y.did&&!y.did.ok?t("Something new"):stateOf(y))+'</small></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")+'</section>':'')
+      +'</div>';}
   var f=d.f=d.f||{};
   return '<div class="fs tm">'+top(t("Personal trainer"))
    +'<div class="tm-hero" aria-hidden="true">'+glyph("people")+'</div><p class="tm-lead">'+esc(t(canLive()?"A personal trainer, or someone in your family, can follow how you are doing and help with your plan. Send them a link once, and they see it as it happens.":"A personal trainer, or someone in your family, can follow how you are doing and help with your plan. You send it to them on WhatsApp, whenever you like."))+'</p>'
@@ -185,6 +223,19 @@ function vMine(){
 var NEVERL="Never sent: photos, notes, your chat with the coach, illnesses, medicines and measurements. The rest is locked on your phone, and only theirs can open it.";
 var NEVER="Never sent: photos, notes, your chat with the coach, illnesses, medicines and measurements. Send it only to them: whoever has the message can read it.";
 
+/* How it is set up: who guides, what they see, others, and the way out. */
+SHEETS.tmopt=function(){
+  var x=mainOf();if(!x)return "";var nm=x.to||t("Your trainer");
+  return '<h2>'+esc(nm)+'</h2>'
+    +(x.gone||!x.may||!x.dir?'':'<p class="tm-n">'+esc(t("Who guides your plan"))+'</p><div class="sg-list tm-gd" role="radiogroup" aria-label="'+esc(t("Who guides your plan"))+'">'+[["",nm,"Their changes go into your plan"],["app",t("Bunyan's coach"),"Their changes wait for your yes"]].map(function(g){var on=(x.app?"app":"")===g[0];
+      return '<button class="srow" role="radio" aria-checked="'+on+'" data-guide="'+esc(x.id)+'|'+g[0]+'"><span class="srow-t"><span class="srow-n">'+esc(g[1])+'</span><span class="srow-s">'+esc(t(g[2]))+'</span></span><span class="tm-rd'+(on?' on':'')+'" aria-hidden="true"></span></button>';}).join("")+'</div>')
+    +tellRow("When they change or suggest something")
+    +'<p class="tm-sees">'+seesLine(nm,x)+'</p><p class="tm-n">'+esc(t(x.lv?NEVERL:NEVER))+'</p>'
+    +(seesAll(x)||x.app||x.gone?'':'<button class="btn g tm-b" data-tmall="'+esc(x.id)+'">'+esc(t("Let them change my plan"))+'</button>')
+    +(canLive()&&!x.lv&&!x.gone?'<button class="btn g tm-b" data-tmgolive="'+esc(x.id)+'">'+esc(t("Let them follow live"))+'</button>':'')
+    +'<button class="btn g tm-b" data-tmadd="1">'+esc(t("Share with someone else too"))+'</button>'
+    +'<button class="tlink d fs-alt" data-tmstop="'+esc(x.id)+'">'+esc(fill(t("Stop sharing with {x}"),{x:nm}))+'</button>';};
+
 /* ---- invited (5.27) -------------------------------------------------------------------------- */
 function vJoin(){
   var v=V.team.inv;if(!v){V.team={p:"mine"};return vMine();}
@@ -194,9 +245,8 @@ function vJoin(){
   return '<div class="fs tm">'+top("")+'<div class="tm-hero" aria-hidden="true">'+esc(nm.trim().charAt(0).toUpperCase())+'</div><h2 class="tm-jt">'+esc(fill(t("{x} wants to help you train"),{x:nm}))+'</h2>'
    +(v.note?'<blockquote class="tm-q" dir="auto">'+esc(v.note)+'</blockquote>':'')
    +(P.length?'<section class="tm-k"><span class="tm-pill ok">'+esc(t("Your plan is ready"))+'</span><p class="tm-kt">'+P.join("<br>")+'</p>'+(S.onboarded?'':'<p class="tm-n">'+esc(t("First a few questions about you and your health, so it is checked for you."))+'</p>')+'</section>':'')
-   +(!P.length&&!S.onboarded?'<p class="tm-lead">'+esc(fill(t("Answer a few questions. Bunyan makes your plan from them, and {x} reviews it."),{x:nm}))+'</p>':'')
-   +'<p class="tm-sees">'+seesLine(nm)+'</p>'
-   +'<p class="tm-n">'+esc(t("Never sent: photos, notes, your chat with the coach, illnesses, medicines and measurements."))+'</p>'
+   +'<ul class="tt-l">'+[S.onboarded?null:["clipboard",t("You answer a few questions")],["people",fill(t("{x} looks after your plan"),{x:nm})],["msg",t("You can write to each other")],["eye",fill(t("{x} sees your training, food, weight and what hurts"),{x:nm})]].filter(Boolean).map(function(r){return '<li>'+glyph(r[0])+'<span>'+esc(r[1])+'</span></li>';}).join("")+'</ul>'
+   +'<p class="tm-n">'+esc(t("You can undo any change. Never sent: photos, notes, your chat with the coach, illnesses, medicines and measurements."))+'</p>'
    +goBtn('data-tmjoin="1"',esc(t("Accept the invitation")),"right")+'<button class="tlink fs-alt" data-tmjoin="0">'+esc(t("No thanks"))+'</button></div>';}
 /* Yes: the coach is one who may see and suggest; the plan waits as any suggestion does, and an app never set up
    asks its questions first, begun from what the coach already knew. */
@@ -487,7 +537,7 @@ function sendTo(x,l,note,done,direct){
   /* Live: it is on their phone in seconds, or as soon as this one has a connection. */
   if(x.lv){var g=post(x,msg);keep();g.then(function(ok){toast(t(ok?"Sent.":"It goes as soon as you are online."));});return;}
   seal(msg,x,false).then(function(c){
-    return shareIt((note?note+"\n\n":"")+(ar?"للرد: انسخ هذه الرسالة كاملة، ثم افتح في بنيان: حسابي، المدرب الشخصي، اقرأ ما أرسله.":"To answer: copy this whole message, then in Bunyan open Profile, Personal trainer, Read what they sent.")+"\n\n"+c).then(function(ok){
+    return shareIt((note?note+"\n\n":"")+(ar?"للرد: انسخ هذه الرسالة كاملة، ثم افتح في بنيان تبويب المدرب واضغط «الصقها هنا».":"To answer: copy this whole message, then in Bunyan open Trainer and tap Paste it here.")+"\n\n"+c).then(function(ok){
       if(ok)keep();});}).catch(function(){toast(t(FAILED));});}
 
 /* ---- reading a message ------------------------------------------------------------------------- */
@@ -526,9 +576,9 @@ function readTeam(text){
       var h=byId(helpers(),r.id),c=h&&cleanChanges(r.msg);if(c&&!h.may)c.ch=[];if(!c||!c.ch.length&&!c.note){bad(h&&!h.may?"stranger":"bad");return;}
       if(c.note)addLog(h,[{at:c.at,x:c.note}],0,!!c.ch.length);
       if(!c.ch.length){seen(h);saveDB();V.team={p:"chat",id:h.id};render();toEnd();return;}
-      if(c.do&&!isDone(h,c.at)){h.dos=(h.dos||[]).filter(function(z){return z.at!==c.at;}).concat(c).slice(-10);saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);applyDos();if(S.active)toast(t("Your plan changes when this workout is finished."));return;}
-      if(isDone(h,c.at)||c.at<=(h.seen||0)||h.wait&&h.wait.at>=c.at){V.team={p:"mine"};render();toast(t(h.wait?"You have it already. It waits for your answer below.":"You have answered that one already."));return;}
-      h.wait=joined(h.wait,c);saveDB();V.team={p:"mine",off:{}};render();window.scrollTo(0,0);return;}
+      if(c.do&&!isDone(h,c.at)){h.dos=(h.dos||[]).filter(function(z){return z.at!==c.at;}).concat(c).slice(-10);saveDB();V.team={p:"mine",id:h.id};render();window.scrollTo(0,0);applyDos();if(S.active)toast(t("Your plan changes when this workout is finished."));return;}
+      if(isDone(h,c.at)||c.at<=(h.seen||0)||h.wait&&h.wait.at>=c.at){V.team={p:"mine",id:h.id};render();toast(t(h.wait?"You have it already. It waits for your answer below.":"You have answered that one already."));return;}
+      h.wait=joined(h.wait,c);saveDB();V.team={p:"mine",id:h.id,off:{}};render();window.scrollTo(0,0);return;}
     bad("bad");});}
 
 /* ---- what my coach suggests ------------------------------------------------------------------------ */
@@ -620,9 +670,9 @@ function take(id){
   if(!W.list.some(function(r){return r.on;}))return;
   var r=putIn(W);if(h.wait.do&&!h.app)h.dir=1;
   answered(h,W.list.filter(function(r){return r.on||r.j.same;}).map(function(r){return r.c.f;}));kept(h,r.l);
-  saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);
+  saveDB();V.team={p:"mine",id:h.id};render();window.scrollTo(0,0);
   var many=r.l.length>1;
-  toast(t(h.lv?"Your plan is changed.":many?"{n} changes made. Send an update so they see them.":"Changed. Send an update so they see it.").replace("{n}",r.l.length),function(){
+  toast(t(h.lv?"Your plan is changed.":many?"{n} changes made. Send your week so they see them.":"Changed. Send your week so they see it.").replace("{n}",r.l.length),function(){
     /* Another profile opened meanwhile is another person. */
     if(CUR!==mine)return;
     putBack(r.un);var k=JSON.parse(keep),h2=byId(helpers(),h.id);if(h2){["hist","ans"].forEach(function(f){if(k[f])h2[f]=k[f];else delete h2[f];});h2.seen=k.seen;h2.wait=k.wait;if(k.dir)h2.dir=1;else delete h2.dir;if(k.first)h2.first=1;h2.an=(h2.an||0)+1;}saveDB();render();});}
@@ -672,7 +722,7 @@ function register(){
   key("aswords",function(D){var x=byId(people(),D.aswords);if(!x)return;V.sheet=null;go({p:"chat",id:x.id,txt:weekWords(x)});return;});
   key("tmlink",function(D){var h=byId(helpers(),D.tmlink);if(!h||!h.lk)return;shareIt(fill(t("Follow my training in Bunyan: {l}"),{l:h.lk.l}));return;});
   key("tmall",function(D){var h=byId(helpers(),D.tmall);if(!h)return;h.see=ALL.slice();h.may=true;h.dir=1;saveDB();render();return;});
-  key("tmgolive",function(D){var h=byId(helpers(),D.tmgolive);if(!h)return;h.lv=1;delete h.met;delete h.told;saveDB();render();window.scrollTo(0,0);return;});
+  key("tmgolive",function(D){var h=byId(helpers(),D.tmgolive);if(!h)return;h.lv=1;delete h.met;delete h.told;saveDB();if(V.sheet)closeSheet();render();window.scrollTo(0,0);return;});
   key("tmown",function(D){var x=byId(people(),D.tmown);if(!x)return;delete x.own;saveDB();render();return;});
   key("tmdidok",function(D){var h=byId(helpers(),D.tmdidok);if(!h||!h.did)return;h.did={at:h.did.at,ok:1};saveDB();render();return;});
   key("tmundo",function(D){var h=byId(helpers(),D.tmundo),d=h&&h.did;if(!d||!(d.uns||[]).length)return;d.uns.slice().reverse().forEach(putBack);addAns(h,d.ats,[],[],1);h.hist=(h.hist||[]).filter(function(y){return !y.at||d.ats.indexOf(y.at)<0;});h.did={at:d.at,ok:1};saveDB();render();toast(t("As it was. Your trainer sees that you undid it."));return;});
@@ -704,8 +754,11 @@ function register(){
     var me=document.getElementById("tm_me"),mn=me?String(me.value||"").trim():"";
     if(me&&!mn){toast(t("Write your name, so they know it is you."));me.focus();return;}
     if(mn&&ACT.renameprofile)ACT.renameprofile(mn);
-    var p=newPair();helpers().push({id:p.id,key:p.key,to:nm.slice(0,40),see:ALL.slice(),may:true,dir:1,at:Date.now(),sentAt:0});if(canLive())helpers()[helpers().length-1].lv=1;saveDB();V.team={p:"mine"};render();window.scrollTo(0,0);return;});
-  key("tmadd",function(){go({p:"mine",add:1});return;});
+    var p=newPair();helpers().push({id:p.id,key:p.key,to:nm.slice(0,40),see:ALL.slice(),may:true,dir:1,at:Date.now(),sentAt:0});if(canLive())helpers()[helpers().length-1].lv=1;saveDB();V.team={p:"mine",id:p.id};render();window.scrollTo(0,0);return;});
+  /* The plan they look after, on its own page. */
+  key("tmplan",function(D){pushNav();V.team=null;V.fplan=null;if(D.tmplan==="train"){V.tab="train";V.train="plan";V.tplan="program";}else{V.tab="food";V.fplan="plan";}render();window.scrollTo(0,0);return;});
+  key("tmsel",function(D){go({p:"mine",id:D.tmsel});return;});
+  key("tmadd",function(){if(V.sheet)closeSheet();go({p:"mine",add:1});return;});
   key("tmsend",function(D){var h=byId(helpers(),D.tmsend);if(!h)return;prepare(h);var r=READY[h.id];
     var go=function(x){shareIt(x).then(function(ok){if(!ok)return;h.sentAt=Date.now();saveDB();render();});};
     if(r&&r.text)go(r.text);else updateText(h).then(go,function(){toast(t(FAILED));});return;});
@@ -718,7 +771,7 @@ function register(){
     /* No server: a trainer's words are read by their Bunyan too, so they go locked; a trainee's go as they are, and come in with the next update. */
     var at=Date.now(),ok=function(y){if(y){put(x,v,at);clearBox();}};
     if(x.see||!x.up){shareIt(v).then(ok);return;}
-    seal(Object.assign(packChanges([],v,unnamed()?"":curProfile().name),{at:at}),x,false).then(function(c){return shareIt(v+"\n\n"+t("To keep it in our chat: copy this whole message, then in Bunyan open Profile, Personal trainer, Read what they sent.")+"\n\n"+c);}).then(ok).catch(function(){toast(t(FAILED));});return;});
+    seal(Object.assign(packChanges([],v,unnamed()?"":curProfile().name),{at:at}),x,false).then(function(c){return shareIt(v+"\n\n"+t(x.see?"To keep it in our chat: copy this whole message, then in Bunyan open Trainee, Paste their message.":"To keep it in our chat: copy this whole message, then in Bunyan open Trainer and tap Paste it here.")+"\n\n"+c);}).then(ok).catch(function(){toast(t(FAILED));});return;});
   key("tmask2",function(D){var x=byId(people(),D.tmask2);if(x)askThem(x);return;});
   key("tmedit",function(D){openSheet("tmwho",{id:D.tmedit});return;});
   key("tmreview",function(D){go({p:"person",id:D.tmreview,v:"asm"});return;});
@@ -743,7 +796,7 @@ function register(){
     keepForm();var l=changesOf(x),nt=((V.team.d||{}).note||"").trim();
     if(!l.length&&!nt){document.getElementById("tm_err").textContent=t("Change something, or write a note first.");return;}
     var sg=V.team.sig;sendTo(x,l,nt,function(){if(sg){x.sig=sg;saveDB();}if(V.team)V.team.d=V.team.list=V.team.sig=null;},!!D.do);return;});
-  key("tmask",function(){shareIt(t("Could you send me an update? In Bunyan: Profile, Personal trainer, Send an update."));return;});
+  key("tmask",function(){shareIt(t("Could you send me an update? In Bunyan: Trainer, Send my week."));return;});
   key("tmpaste",function(){go({p:"paste"});return;});
   key("tmclip",function(){var f=document.getElementById("tm_txt"),hand=function(){toast(t("Paste it into the box, then Read it."));if(f)f.focus();};
     try{navigator.clipboard.readText().then(function(x){if(f)f.value=x;readTeam(x);},hand);}catch(e){hand();}return;});

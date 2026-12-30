@@ -101,14 +101,21 @@ function table(e,plan,active,o,H){
   if(!timed&&med&&med.e==="Dumbbell")h+='<p class="wkl-note" data-k="lvdb">'+esc(t("Weight")+" · "+t(dbTotal()&&!isUnilateral(e.name)?"both together":"per hand"))+'</p>';
   return h;}
 
-function openBody(a,e,H){
-  if(isActivity(e.name))return '<div class="wkl-b wb" data-k="lvb">'+H.actBody()+'</div>';
+/* What there is to say before the first set, where it is read: today's weight against last time, then the notes (a pain
+   flag, the plan's own words), opening the rest. */
+function sayRow(e,H,n){
+  /* It hurt: only that is said. */
+  var s=n&&n.pain?"":H.say(e),h=s?'<p class="wkl-say" data-k="lvsay">'+glyph("spark")+'<span>'+s+'</span></p>':"";
+  if(n&&n.html)h+='<button class="wkl-say nt'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes">'+glyph(n.pain?"plaster":"msg")+'<span>'+esc(t(n.pain?"It hurt recently. See what to do":"Notes for today"))+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';
+  return h;}
+function openBody(a,e,H,n){
+  if(isActivity(e.name))return '<div class="wkl-b wb" data-k="lvb">'+sayRow(e,H,n)+H.actBody()+'</div>';
   var o=H.kind(e),plan=H.rowPlan(e),active=e.sets.length<plan.length?e.sets.length:-1,row=active>=0?plan[active]:null;
   o.wuNow=!!(row&&row.wu);
   var work=plan.filter(function(r){return !r.wu;}).length;
   /* How to do it, the reserve and the tempo are behind the picture; replacing it, its rest and
      skipping it are in ⋯; what there is to say about it is behind ⓘ, as in the other view. */
-  return '<div class="wkl-b wb" data-k="lvb">'+H.cue(row)
+  return '<div class="wkl-b wb" data-k="lvb">'+sayRow(e,H,n)+H.cue(row)
    +table(e,plan,active,o,H)
    +(row&&!row.wu?H.plates(e,o.timed):'')
    +(H.rpeAsk(e,work)||(row&&(o.timed||o.loaded)&&!row.wu&&!a.past?H.logControl(e,row,true):''))
@@ -123,17 +130,22 @@ function vList(a,H){
      +'<button class="tlink" data-gen="1">'+esc(t("Make one from what's recovered"))+'</button></div></div>';
   var h='<div class="wkl wb">'+strip(a,H),left=0;
   a.entries.forEach(function(e,i){
-    var rows=H.rowsFor(e),dn=Math.min(rows,e.sets.length),cur=i===V.logIdx,open=cur&&!V.lvShut,fin=dn>=rows,gl=H.groupLabel(a.entries,i),nm=exName(e.name),n=open?H.notes(e):null;
+    var rows=H.rowsFor(e),dn=Math.min(rows,e.sets.length),cur=i===V.logIdx,open=cur&&!V.lvShut,fin=dn>=rows,sp=H.spot(a.entries,i),nm=exName(e.name),n=open?H.notes(e):null;
     if(!fin)left++;
-    h+='<section class="wkl-x'+(open?' open':'')+(fin?' fin':'')+'" data-k="lvx:'+i+':'+esc(e.name)+'">'
-     +'<div class="wkl-xh"><button class="wkl-pic" data-exdetail="'+esc(e.name)+'"'+H.tempo(e)+' aria-label="'+esc(t("About {ex}").replace("{ex}",nm))+'">'+thumb(e.name,56,true)+'</button>'
-     +'<button class="wkl-go" data-lvopen="'+i+'" aria-expanded="'+open+'"><b>'+(gl?'<span class="wkl-g'+(gl==="+"?'':' w')+'">'+esc(gl)+'</span> ':'')+esc(nm)+'</b>'
+    var about='data-exdetail="'+esc(e.name)+'"'+H.tempo(e)+' aria-label="'+esc(t("About {ex}").replace("{ex}",nm))+'"';
+    h+='<section class="wkl-x'+(open?' open':'')+(fin?' fin':'')+[""," ss ss1"," ss ss2"," ss ss3"][sp]+'" data-k="lvx:'+i+':'+esc(e.name)+'">'
+     /* Done together (owner, 30 Dec: "so we can understand they are supersets"): one frame round them, headed once, a link
+        between their pictures. */
+     +(sp===1?'<p class="wkl-ss">'+glyph("swap")+'<b>'+esc(t("Superset"))+'</b><span>'+esc(t("back to back, then rest"))+'</span></p>':'')
+     /* A folded row is one thing to tap, picture and all: it opens. Open, the picture and ⓘ are the exercise's page. */
+     +'<div class="wkl-xh"><button class="wkl-pic" '+(open?about:'data-lvopen="'+i+'" tabindex="-1" aria-hidden="true"')+'>'+thumb(e.name,56,true)+'</button>'
+     +'<button class="wkl-go" data-lvopen="'+i+'" aria-expanded="'+open+'"><b>'+esc(nm)+'</b>'
      +'<small>'+(open?H.ask(e):esc(tm(muscleOfEntry(e)).trim())+(fin?'':dots(dn,rows)))+'</small></button>'
      /* Beside what is asked, under the name: the name has the same room open and folded. */
-     +(open?'<span class="wkl-ms">':'')+(n&&n.html?'<button class="wkl-m'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes" aria-label="'+esc(t("Notes"))+'">'+glyph(n.pain?"plaster":"info")+'</button>':'')
+     +(open?'<span class="wkl-ms">':'')+(open?'<button class="wkl-m" data-k="lvi" '+about+'>'+glyph("info")+'</button>':'')
      +(fin&&!open?'<span class="wkl-ok" role="img" aria-label="'+esc(t("Done"))+'">'+glyph("check")+'</span>':'')
      +(open?'<button class="wkl-m" data-lvmore="'+i+'" aria-label="'+esc(t("More")+": "+nm)+'">'+glyph("more")+'</button></span>':'')+'</div>'
-     +(open?openBody(a,e,H):'')+'</section>';});
+     +(open?openBody(a,e,H,n):'')+'</section>';});
   /* Every set done: finishing is the next thing. Before that it is a quiet line. */
   h+='<div class="wkl-end" data-k="lvend"><button class="tlink wkl-add" data-addlive="1">'+esc(t("Add exercises"))+'</button>'
    +(left?'<button class="tlink" data-sessfinish="1">'+esc(t("Finish workout"))+'</button>':goBtn('data-sessfinish="1"',esc(t("Finish workout")),"check"))+'</div>';

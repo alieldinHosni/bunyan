@@ -25,7 +25,7 @@ import {glyph} from "../glyphs.js";
 import {state as smartState} from "../smartcoach.js";
 import {avatar, backupState, learnState, memCount} from "../settings.js";
 import {backArrow} from "../nav.js";
-import {isTrainer} from "../../engine/role.js";
+import {isTrainer, trainedBy, ledBy} from "../../engine/role.js";
 import {simple} from "../../engine/feat.js";
 import {featOn, useOf, usesFood, usesTrain} from "../../engine/feat.js";
 
@@ -127,7 +127,8 @@ function vProfile(){
    +prow('data-setup="1"',"clipboard",t("My assessment"),S.onboarded?[t(goalOf(p.goal).label),tr&&split()?t("{n} days a week").replace("{n}",plannedDays()):""].filter(Boolean).join(" · "):t("Your goal, body, week and food"))
    +prow('data-sheet="set_you"',"person",t("Your details"),you.length?you.join(" · "):t("Add your age, height and weight"))
    +(prow('data-ptab="awards"',"medal",t("Awards and months"),ms?t(ms===1?"1 star so far":"{n} stars so far").replace("{n}",ms):t("Your first star is close")))
-   +prow('data-team="mine"',"people",t("Personal trainer"),teamLine())
+   /* With a trainer, their page is in the dock. */
+   +(trainedBy()?"":prow('data-team="mine"',"people",t("Personal trainer"),teamLine()))
    /* A trainer has their trainees in the dock; anyone else may become one here. */
    +(isTrainer()?"":prow('data-betrainer="1"',"clipboard",t("I am a trainer"),t("Guide your trainees from here")))
    +(fr?prow('data-coach="1"',"eye",t("Friends I follow"),fr+" "+t("shared with you")):"")
@@ -158,7 +159,7 @@ function vSettings(){
     +prow('data-sheet="set_app"',"drop",t("Look"),t(themeName(themeOf()))+" · "+t("icon and motion"),"",'<span class="pf-sw"><i></i></span>')
     +prow('data-sheet="set_units"',"scale",t("Units and week"),t(wUnit()==="lb"?"Pounds (lb)":"Kilograms (kg)")+" · "+t("from {d}").replace("{d}",wdName(weekStart(),true))));
   /* What it keeps about the person, all of it in one sheet; the model on the phone, off until asked for. */
-  if(featOn("coach")){var n=memCount();
+  if(featOn("coach")&&!ledBy()){var n=memCount();
     h+=group(t("Coach"),
        prow('data-sheet="set_knows"',"whistle",t("What the coach knows"),learnState()!==t("Nothing yet")?learnState():n?t(n===1?"1 thing":"{n} things").replace("{n}",n):t("Your notes, habits and chats"))
       +prow('data-sheet="set_smart"',"spark",t("Smart coach"),t(smartLabel())));}

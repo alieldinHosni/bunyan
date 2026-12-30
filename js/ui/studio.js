@@ -17,7 +17,7 @@ import {esc, fmtN, num, rd, shortd, today, uid, wr} from "../util.js";
 import {fmtW} from "../units.js";
 import {planName} from "../i18n/exnames.js";
 import {GOALS, goalOf} from "../data/goals.js";
-import {loadExDB} from "../data/exercises.js";
+import {EXDB, loadExDB, syncMine} from "../data/exercises.js";
 import {loadFoods} from "../engine/nutrition.js";
 import {packPlan, planSummary, slotsOf} from "../engine/planshare.js";
 import {bare} from "../engine/team.js";
@@ -54,13 +54,25 @@ function sigOf(l){return JSON.stringify(l.map(function(c){return [c.f,c.now];}))
 
 /* ---- opening and leaving ---------------------------------------------------------------------- */
 /* What is the coach's own way of using the app goes with them; what they eat does not. */
-var MINE=["lang","unit","hunit","palette","icon","anim","text","sound","haptic","weekStart","toured","maps","simple"];
-function lookOf(){var o={theme:S.theme,p:{}};MINE.forEach(function(k){if(S.prefs[k]!==undefined)o.p[k]=S.prefs[k];});return o;}
+var MINE=["autoLook","lang","unit","hunit","palette","icon","anim","text","sound","haptic","weekStart","toured","maps","simple"];
+function lookOf(){var o={theme:S.theme,p:{}};MINE.forEach(function(k){if(S.prefs[k]!==undefined)o.p[k]=S.prefs[k];});
+  /* A new profile follows the phone; this one looks as the trainer's does, light or dark (owner, 30 Dec: "suddenly the app went dark"). */
+  o.p.autoLook=!!S.prefs.autoLook;return o;}
+/* Exercises of one's own, into the profile that is open: those it does not have, and a photo it does not have. → whether any */
+function bringOwn(l){
+  var got=false;S.myEx=S.myEx||[];
+  (l||[]).forEach(function(m){
+    if(!m||!m.n||EXDB&&EXDB[m.n])return;
+    var y=S.myEx.filter(function(q){return q.n===m.n;})[0];
+    if(!y){S.myEx.push(Object.assign({id:"u_"+uid()},JSON.parse(JSON.stringify(m))));got=true;}
+    else if(m.ph&&!y.ph){y.ph=m.ph;got=true;}});
+  if(got)syncMine();
+  return got;}
 /* x: the person ({id, name, mail, up}); sig: what makes a meal plan recognisable (engine/team.js mealSig);
    take: a program from outside, as one of this profile's own (team.js takeProgram); said: their answer to what
    was sent last, "" while there is none. */
 function openStudio(x,sig,take,said){
-  var by=CUR,look=lookOf(),p=spaceOf(x.id),made=!p;
+  var by=CUR,look=lookOf(),own=(S.myEx||[]).slice(),p=spaceOf(x.id),made=!p;
   if(made){p={id:"w_"+uid(),name:x.name||"",work:{by:by,pid:x.id}};setProfiles(PROFILES.concat([p]));}
   p.name=x.name||p.name;wr("bunyan:profiles",PROFILES);
   loadExDB(function(){loadFoods(function(){
@@ -83,13 +95,17 @@ function openStudio(x,sig,take,said){
       if(up.meals)S.mealSlots=slotsOf(up.meals.meals);
       w.at=up.at;w.sent="";w.base=Object.assign(planNow(),{told:1,pname:split().name,msig:sig(up.meals)});}
     else if(!w.base){w.auto=split().id;w.base=planNow();}
+    /* What the plan names that this phone does not know, and the trainer's own exercises, to build with. */
+    bringOwn((up&&up.prog&&up.prog.ex||[]).concat(own));
     saveDB();rootPage();render();window.scrollTo(0,0);});});}
 function rootPage(){document.querySelectorAll(".toast").forEach(function(e){e.remove();});V.tab="profile";V.train="days";V.fplan=null;V.meal=null;V.pslot=null;V.team=null;V.assess=false;V.asd=null;V.sheet=null;}
 /* Back to the coach's own profile. then: on what page, and with what. */
 function leave(then){
-  var w=S.work||{},by=w.by,pid=w.pid;saveDB();
+  var w=S.work||{},by=w.by,pid=w.pid,own=(S.myEx||[]).slice();saveDB();
   if(!PROFILES.some(function(p){return p.id===by;}))by=PROFILES.filter(function(p){return !p.work;})[0].id;
   switchProfile(by);rootPage();
+  /* A photo taken there of an exercise that is the trainer's too. */
+  if(bringOwn(own.filter(function(m){return (S.myEx||[]).some(function(y){return y.n===m.n;});})))saveDB();
   var x=(S.people||[]).filter(function(q){return q.id===pid;})[0];
   if(x&&(x.name!==w.name||x.mail!==w.mail||x.grp!==w.grp)){x.name=w.name;x.mail=w.mail||"";x.grp=w.grp||"";saveDB();}
   V.team=x?{p:"person",id:pid,v:x.up?"plan":""}:{p:"people"};
@@ -149,7 +165,7 @@ function copyFrom(id,what,pid){
     S.myEx=(S.myEx||[]).concat(JSON.parse(JSON.stringify(own)));
     /* Notes and starting weights are of whoever it was made for. */
     var c=makeProgram(bare(JSON.parse(JSON.stringify(q))));c.from=null;c.name=q.name;addProgram(c,true);}
-  saveDB();closeSheet();toast(t(what==="m"?"The meal plan is copied.":"The program is copied."));}
+  syncMine();saveDB();closeSheet();toast(t(what==="m"?"The meal plan is copied.":"The program is copied."));}
 
 var ON=false;
 function register(api){

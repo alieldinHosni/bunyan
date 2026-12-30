@@ -11,6 +11,9 @@ function isTrainer(){var p=S.prefs||{};return p.trainer!=null?!!p.trainer:(S.peo
 /* The trainer whose plan it is, or null while Bunyan's own coach guides it. */
 function ledBy(){return (S.helpers||[]).filter(function(h){return h.may&&h.dir&&!h.app&&!h.gone;})[0]||null;}
 
+/* Someone trains them, whoever guides the plan today: their page is in the dock (5.34). A trainer's dock has their trainees. */
+function trainedBy(){return isTrainer()?null:ledBy()||(S.helpers||[]).filter(function(h){return h.may&&h.dir&&!h.gone;})[0]||null;}
+
 /* What changes the plan itself, by the name of the tap (js/ui/handlers): with a trainer, theirs to do. What a day needs stays:
    logging, swapping an exercise that is taken or hurts, a food for one like it, moving a day, the answers about health. */
 var LOCK={adopt:1,bday:1,bdays:1,newsplit:1,sched:1,wdoffer:1,addday:1,renameday:1,delday:1,rmday:1,addex:1,editex:1,saveex:1,delex:1,rmex:1,delsplit:1,editsplit:1,renamesplit:1,ckdo:1,modo:1,puse:1,timport:1,tiuse:1,
@@ -23,4 +26,4 @@ function locked(D){
   /* A first assessment is theirs to answer, and what the trainer waits for. */
   if(D.setup!==undefined&&(S.profile||{}).assessedAt)return true;
   return D.deload==="start"||D.gendo!==undefined&&D.gendo!=="start"||D.sheet==="planschedule"||D.sheet==="planmore"||D.tgedit==="1"||D.tplan==="programs";}
-export {ACTS, isTrainer, ledBy, locked};
+export {ACTS, isTrainer, ledBy, locked, trainedBy};

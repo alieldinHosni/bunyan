@@ -261,7 +261,7 @@ function onChange(ev){
     exPhotoFrom(exf,function(ph){
       if(!ph){toast(t("That photo could not be used. Try another."));return;}
       if(!exn){if(V.sheet==="newex"&&V.sd)V.sd.ph=ph;}
-      else{var mx=(S.myEx||[]).filter(function(x){return x.n===exn;})[0];if(!mx)return;mx.ph=ph;saveDB();toast(t("Photo saved on this phone."));}
+      else{var mx=(S.myEx||[]).filter(function(x){return x.n===exn;})[0];if(!mx){toast(t("That photo could not be used. Try another."));return;}mx.ph=ph;saveDB();toast(t("Photo saved on this phone."));}
       render();});
     return;}
   /* A photo of a food they made: in its form (kept when the form is saved; only the camera is

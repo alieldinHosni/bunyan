@@ -1598,7 +1598,7 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 /* Superset members share one continuous bar so the pair reads as a unit. */
 
 .pill.sup{background:var(--accentSoft);color:var(--gold);border-color:transparent}
-.glabel,.wkl-g{color:var(--sub);font-weight:700}
+.glabel{color:var(--sub);font-weight:700}
 .item.grouped{border-left:2px solid var(--gold)}
 [dir="rtl"] .item.grouped{border-left:none;border-right:2px solid var(--gold)}
 
@@ -4276,13 +4276,24 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .wkl-go small{display:flex;align-items:center;gap:var(--s2);font-size:calc(14px*var(--tx));line-height:calc(18px*var(--tx));font-weight:500;color:var(--sub)}
 .wkl-x.open .wkl-go small{display:block}
 .wkl-x.fin:not(.open) .wkl-go b{color:var(--sub)}
-.wkl-g{color:var(--accentHi)}
 .wkl-dots{display:flex;gap:4px}
 .wkl-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sub) 60%,transparent)}
 .wkl-dots i.did{background:var(--ok);box-shadow:none}
 .wkl-m{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--sub)}
 .wkl-m.pain{color:var(--warning)}
 .wkl-m .gl{width:22px;height:22px}
+/* A superset: one frame round its rows, its name once at the head, and a link between the pictures. */
+.wkl-x.ss::after{content:"";position:absolute;inset:0;z-index:-1;border:1.5px solid var(--border);border-block-width:0;pointer-events:none}
+.wkl-x.ss1::after{border-block-start-width:1.5px;border-start-start-radius:var(--r5);border-start-end-radius:var(--r5)}
+.wkl-x.ss3::after{border-block-end-width:1.5px;border-end-start-radius:var(--r5);border-end-end-radius:var(--r5)}
+.wkl-x.ss1{margin-top:var(--s2)}.wkl-x.ss3{margin-bottom:var(--s2)}
+.wkl-ss{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:32px;margin:0 0 var(--s1);padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:calc(14px*var(--tx));text-align:start}
+.wkl-ss b{color:var(--accentHi);font-weight:700}.wkl-ss .gl{flex:none;width:18px;height:18px;color:var(--accentHi)}
+.wkl-ss span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:is(.wkl-x.ss2,.wkl-x.ss3)>.wkl-xh::before{content:"";position:absolute;top:-20px;inset-inline-start:27px;width:2px;height:20px;background:var(--accent)}
+.wkl-say{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:28px;margin:0 0 var(--s1);padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:calc(15px*var(--tx));line-height:1.35;text-align:start}
+.wkl-say .gl{flex:none;width:18px;height:18px;color:var(--accentHi)}.wkl-say>span:not(.ico){flex:1;min-width:0}.wkl-say b{font-weight:700}
+.wkl-say.nt{min-height:var(--hit)}.wkl-say.pain .gl{color:var(--warning)}.wkl-say .ico-chev{color:var(--sub)}
 .wkl-ok{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:var(--onOk)}
 .wkl-ok .gl{width:16px;height:16px;stroke-width:2.8}
 /* Its sets */
@@ -4312,7 +4323,7 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .sess .wkl-r .wtick.go{width:var(--hit);height:var(--hit);background:var(--accent);border:0;color:var(--onAccent)}
 .wkl-r .wtick.go .gl{width:24px;height:24px}
 .wkl-r .wtick.go::after{inset:-4px}
-.sess .wkl-r.fresh .wtick{animation:setpop var(--m-pop) var(--e-spring)}
+.sess .wkl-r.fresh .wtick{animation:setpop var(--m-pop) var(--e-ios)}
 :root.reduced .sess .wkl-r.fresh .wtick,body.noanim .sess .wkl-r.fresh .wtick{animation:none}
 .wkl-rows{display:flex;justify-content:space-between}
 .wkl-rows button{min-height:var(--hit);display:flex;align-items:center;gap:var(--s2);padding:0 var(--s1);border:0;background:none;color:var(--text);font:inherit;font-size:calc(15px*var(--tx));font-weight:600}
@@ -6074,10 +6085,11 @@ button.pgc{padding:var(--s3) var(--s4)}
    launcher stays at the right in Arabic too. */
 #cfab{position:fixed;z-index:52;right:var(--dock-mx);bottom:var(--dock-lift);pointer-events:none}
 body.cfab-on nav .dock{margin-right:calc(var(--dock-h) + var(--s2));gap:calc(var(--s1) / 2);--dot:50px}
-.cfab{pointer-events:auto;width:var(--dock-h);height:var(--dock-h);display:grid;place-items:center;padding:0;border-radius:50%;
+.cfab{position:relative;pointer-events:auto;width:var(--dock-h);height:var(--dock-h);display:grid;place-items:center;padding:0;border-radius:50%;
   border:0;color:var(--onAccent);background:var(--color-action-fill);box-shadow:var(--shadow-dock);
   animation:cfabIn var(--m-comp) var(--e-decel);
   transition:transform var(--m-press) var(--e-standard),background-color var(--m-micro) var(--e-standard)}
+.cfab.new::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:14px;height:14px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--bg)}
 .cfab .gl{width:26px;height:26px;stroke-width:2}
 :root:not(.tch) .cfab:active,.cfab.tapd{transform:scale(.93)}
 .cfab:focus-visible{outline:3px solid var(--accentHi);outline-offset:3px}
@@ -6966,7 +6978,7 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 .fw-pair.many>div{gap:6px}
 @media (max-width:360px){.fw-pair>div button{width:42px;height:42px}.fw-pair>div{gap:6px}.fw-pair.many>div button{width:34px;height:34px}.fw-pair~.fw-busy span{display:none}}
 /* The word over the first one's name, in the lists. */
-.glabel.w,.wkl-g.w{display:block;font-size:calc(13px*var(--tx));line-height:calc(18px*var(--tx));font-weight:700;letter-spacing:0;color:var(--sub)}
+.glabel.w{display:block;font-size:calc(13px*var(--tx));line-height:calc(18px*var(--tx));font-weight:700;letter-spacing:0;color:var(--sub)}
 .fw-note{position:absolute;top:-6px;inset-inline-end:-9px;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--sub)}
 .fw-busy{position:absolute;top:0;inset-inline-start:-4px;display:flex;align-items:center;gap:var(--s1);min-height:36px;padding:0 var(--s3);border:0;border-radius:var(--rpill);background:var(--fs-well,var(--s-raise,rgba(var(--accent-rgb),.12)));color:var(--text);font-size:calc(14px*var(--tx));font-weight:600}
 .fw-busy::after{content:"";position:absolute;inset:-6px}
@@ -7073,6 +7085,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .sess.fw .log.hold .hold-l{flex:none}
 .sess.fw .rpeask{position:absolute;inset-inline:0;bottom:calc(var(--s2) - min(var(--fw-f),24px));margin:0;padding:var(--s1) 0 0;border:0;border-radius:0;background:var(--wk-page);box-shadow:none}
 .sess.fw .rpeask .sc-rpe-h{padding-inline:var(--s1)}
+/* In the list it is a line of its exercise, with nothing under it to cover. */
+.sess.fw .wkl-b .rpeask{position:static;padding:var(--s2) 0;background:none}
 /* All its sets done: the next exercise; after the last, what the workout came to. */
 .fw-nx{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s4);border:0;background:none;color:var(--text)}
 .fw-nx small{font-size:calc(15px*var(--tx));font-weight:500;color:var(--sub)}
@@ -7440,7 +7454,6 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .tm-h{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4)}
 .tm-h b{display:block;font-size:calc(20px*var(--tx));line-height:calc(26px*var(--tx))}
 .tm-h small{font-size:calc(14px*var(--tx));color:var(--sub)}
-.tm-c+.tm-c{margin-top:var(--s6);border-top:1px solid var(--border)}
 .tm-p{min-height:72px}
 .tm-p .ico-chev{flex:none;color:var(--sub)}
 .tm-k{display:block;margin-top:var(--s3);padding:var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
@@ -7520,7 +7533,7 @@ body.led #app :is([data-bday],[data-bdays],.program-schedule b,[data-renamesplit
 .tm-rd{flex:none;box-sizing:border-box;width:22px;height:22px;border:2px solid var(--fs-line);border-radius:50%}.tm-rd.on{border:7px solid var(--accent)}
 .tm-fl i.ok{background:var(--ok)}.tm-fl .fs-rt small.q{color:var(--sub);font-weight:500}
 .as-q{flex-wrap:wrap}.as-a .tm-ln{padding-block:var(--s2)}.as-a .tm-ln+.tm-ln{border-top:1px solid var(--border)}.as-w{color:var(--warning)}.as-a .tm-q{margin-top:0}
-.wel-tr{width:100%;margin-top:var(--s3)}
+
 .tm-fl i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--warning)}.tm-fl i.bad{background:var(--danger)}
 .tm-fl .fs-rt small{color:var(--accentHi);font-weight:600}
 .tm-kl .tm-fl b{font-size:calc(16px*var(--tx))}
@@ -7545,11 +7558,33 @@ body.led #app :is([data-bday],[data-bdays],.program-schedule b,[data-renamesplit
 .tm-p small.ok{color:var(--ok)}
 .tm-ol{margin:var(--s4) 0 var(--s5);padding-inline-start:var(--s5)}.tm-ol li{margin-bottom:var(--s3);font-size:calc(16px*var(--tx));line-height:1.45}
 .tm-nw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:68px;padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised);color:var(--text);text-align:start}
+/* In the bell each is a row of the list, not a box in a box. */
+.cfor .tm-nw{min-height:44px;padding:0;border:0;background:none}
 .tm-nw .ico-chev{flex:none;color:var(--sub)}
 .tm-w{display:block;width:100%;margin-top:var(--s2);overflow:visible}
 .tm-w polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .tm-w circle{fill:var(--accent)}
 [dir=rtl] .tm-w{direction:ltr}
+/* The trainer's page, for who is trained (5.34) */
+.tm-hero:not(:has(svg)){background:var(--accent);color:var(--onAccent)}
+#app .tt .pv{padding-bottom:var(--s3)}.tt .pv-ring{--pv:clamp(132px,18svh,156px)}#app .tt .pv-pic .avini{font-size:46px}
+.tt-n{margin:0;font-size:calc(24px*var(--tx));line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}[dir=rtl] .tt-n{letter-spacing:0}
+.pv-figs b span{font:inherit;color:inherit}.pv-figs b i span{color:var(--sub)}.pv-figs i{color:var(--sub);font-size:16px;font-style:normal;font-weight:600}.pv-figs.n2{grid-template-columns:repeat(2,1fr)}.pv-figs.n1{grid-template-columns:1fr}
+.tt .pv-doors{margin-top:var(--s4)}.tt .pv-doors.n4{grid-template-columns:repeat(4,1fr)}.tt .pv-door-b{align-content:start}.tt .pv-door-c{position:relative;width:64px;height:64px}.tt .pv-door-c :is(.fs-ic,.gl){width:25px;height:25px}
+.pv-door-c.new::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:12px;height:12px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--bg)}
+.tt-m{width:100%;color:var(--text);font:inherit;text-align:start}.tt-m.new{border-color:var(--accent)}
+.tt-m small{display:block;font-size:calc(14px*var(--tx));color:var(--sub)}
+.tt-m span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:var(--s1);font-size:calc(17px*var(--tx));line-height:1.4;overflow-wrap:anywhere}
+.tt .tm-steps{margin-bottom:0}.tt .tm-steps li:last-child{padding-bottom:var(--s2)}
+.fs-card.tt-f b{font-size:20px}.fs-card.tt-f{margin-top:var(--s4);padding:var(--s4)}
+.tc .tc-f{box-shadow:none}
+.tt-f{display:flex;justify-content:space-around;gap:var(--s2);padding:var(--s2) 0;text-align:center}
+.tt-f b{display:block;white-space:nowrap;font-family:var(--display);font-size:24px;line-height:30px;font-weight:700}.tt-f b i{color:var(--sub);font-size:16px;font-style:normal;font-weight:600}
+.tt-f small{font-size:calc(14px*var(--tx));color:var(--sub)}
+.tt-l{display:grid;gap:var(--s4);margin:var(--s5) auto var(--s4);padding:0;list-style:none}
+.tt-l li{display:flex;align-items:center;gap:var(--s3);font-size:calc(17px*var(--tx));line-height:1.35}.tt-l .gl{flex:none;width:24px;height:24px;color:var(--accentHi)}
+.led-n b{flex:1;min-width:0;font-size:calc(16px*var(--tx));font-weight:600}.led-n .tm-f{width:36px;height:36px;font-size:15px}.led-n .gl{flex:none;width:22px;height:22px;color:var(--accentHi)}.tm-nw.led-n{min-height:56px;padding-block:var(--s2)}
+.dock-b.news::after{content:"";position:absolute;top:7px;inset-inline-end:10px;width:9px;height:9px;border-radius:50%;background:var(--danger)}
 .tm-wl{display:flex;justify-content:space-between;margin:var(--s1) 0 0;font-size:calc(13px*var(--tx));color:var(--sub);direction:ltr}
 [dir=rtl] .tm-wl span{direction:rtl}
 .tm-ds{margin-top:var(--s1)}

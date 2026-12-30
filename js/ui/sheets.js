@@ -1,5 +1,6 @@
 /* Bunyan — sheets
    Every bottom sheet, dispatched by vSheet(). */
+import {ledBy} from "../engine/role.js";
 import {exBar, muscleRail} from "./exfilters.js";
 import {camBtn, foodName1, vNewEx} from "./newex.js";
 import {vCoverPick, vGen, vNewProg} from "./gen.js";
@@ -535,7 +536,8 @@ function vSheet(){
       m+=row('data-hurt="1"',"plaster",smE.pain?"Pain noted":"It hurts","",smE.pain?" on":"");
       if(!smWarm)m+=row('data-wkview="'+(smList?"focus":"list")+'" role="switch" aria-checked="'+smList+'"',"list","List view",'<span class="tgl'+(smList?' on':'')+'" aria-hidden="true"><i></i></span>');}
     /* The coach off (Simple mode, unless turned back on): not there. */
-    if(featOn("coach"))m+=row('data-coachopen="1"',"spark","Ask coach");
+    var ldm=ledBy();if(ldm)m+=row('data-team="chat:'+esc(ldm.id)+'"',"msg",t("Write to {x}").replace("{x}",ldm.to||t("your trainer")));
+    else if(featOn("coach"))m+=row('data-coachopen="1"',"spark","Ask coach");
     /* What the rows are about: the exercise. Under it the workout so far, which opens the live stats (js/ui/lstats.js). */
     b='<h2 class="wm-ttl">'+esc(smE?exName(smE.name):planName(sm.dayName)||t("Workout ").trim())+'</h2>'
      +'<button class="wm-s" data-k="smsum" data-sheet="lstats" aria-label="'+esc(t("Live stats"))+'"><b class="num" id="smDur" dir="ltr">'+mmss(sessionClock(sm).ms/1000)+'</b>'

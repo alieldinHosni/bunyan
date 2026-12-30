@@ -13,7 +13,7 @@ import {coverOf, dayPicsOf, frontPic} from "../../data/gearart.js";
 import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
 import {ledBy} from "../../engine/role.js";
-import {ledNote} from "../ledby.js";
+import {ledNote, planTitle} from "../ledby.js";
 import {simple} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
 import {HEART, warmSteps, alsoKnown, empty, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, thumb} from "../../data/exercises.js";
@@ -107,7 +107,7 @@ function ANOTHER(){return '<button class="thero2-add" data-another="1"><span ari
 /* ahead: the card for tomorrow, shown on today: its muscles are today's, trained or
    planned (js/engine/recovery.js readyOn counts today's plan for a day ahead). */
 function recoCard(s,iso,ahead){
-  if(!s)return "";
+  if(!s||ledBy())return "";
   var names=s.tired.slice(0,3).map(function(m){return tm(m).trim().toLowerCase();}),ar=S.prefs&&S.prefs.lang==="ar";
   var list=names.length>1?names.slice(0,-1).join(ar?"، ":", ")+(ar?" و":" and ")+names[names.length-1]:names[0]||"";
   var when=ahead?t("today"):iso===today()?t("yesterday"):t("the day before");
@@ -121,6 +121,7 @@ function recoCard(s,iso,ahead){
    checked against today's muscles (a fresher one offered); in a rotation, tomorrow follows
    on from today's day, so a day changed by hand is said with what comes after it. */
 function aheadNote(a,iso){
+  if(ledBy())return "";
   return '<div class="reco" data-k="ahead'+iso+'"><div class="reco-h">'+glyph("whistle")+'<b>'+esc(t("Coach · tomorrow"))+'</b></div>'
    +'<p>'+esc(t("Your rotation follows on from {a}: tomorrow is {b}.").replace("{a}",planName(a.from)).replace("{b}",planName(a.to)))+'</p></div>';}
 /* ---- the Today card (docs/NEXT-PHASE.md WP-2) ------------------------------------
@@ -268,7 +269,7 @@ function todayCard(sp,tp){
     /* The day under its own photo (owner, 25 Dec: "different pictures for the different
        workout days"), or the picture the person chose for the program or for this day. The program's name leads; "Today" is said only when it says
        something: a second session, a day still ahead. */
-    var own=ownerOf(p.day.id)||sp,k=[esc(planName(own.name))];
+    var own=ownerOf(p.day.id)||sp,k=[esc(planTitle(own))];
     if(!now||p.again)k.push(esc(label));
     var preview=now?'<button data-day="'+esc(p.day.id)+'">'+esc(t("Preview workout"))+'</button>':'';
     return '<div class="tdc pday'+(live?' live':'')+'" data-k="today" data-state="'+tp.state+'">'
@@ -1009,7 +1010,7 @@ function builderBody(sp,id,inline){
     /* Each subject on its own panel, as Progress's (owner, 26 Dec: "Do the same enhancement
        as the progress page here"): the program and its week, its days, what they cover. */
     h+='<section class="pnl"><div class="bname program-title"><button class="dname" data-renamesplit="'+esc(id)+'" aria-label="'+esc(t("Rename program")+": "+planName(sp.name))+'">'
-      +'<h2 class="bname-t">'+esc(planName(sp.name))+'</h2><span class="ico ico-edit" aria-hidden="true"></span></button>'
+      +'<h2 class="bname-t">'+esc(planTitle(sp))+'</h2><span class="ico ico-edit" aria-hidden="true"></span></button>'
       +'<span class="bname-s">'+esc(t(tr===1?"{n} training day":"{n} training days").replace("{n}",tr))+' · '+exCount(nEx)+'</span></div>';}
   else h+='<div class="libhero bhero">'+HERO_ART
    +'<span class="shk">'+t(active?"Your training":"Program builder")+'</span>'

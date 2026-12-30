@@ -37,7 +37,7 @@ function vCoach(){
     return h;}
   h+=head()+'<div class="calm cch">'+now()+daily()+earlier()+coachList();
   return h+'</div>';}
-function head(){return '<div class="phead mid" data-k="phead-coach">'+(backArrow()||'<span></span>')+'<h1 class="phead-t">'+esc(t("Coach"))+'</h1><span class="phead-acts"></span></div>';}
+function head(){return '<div class="phead mid" data-k="phead-coach">'+(backArrow()||'<span></span>')+'<h1 class="phead-t">'+esc(t("Notifications"))+'</h1><span class="phead-acts"></span></div>';}
 /* ---- today: what the coach says about the day that asks for no decision; a tap goes to where it is about ---- */
 function daily(){
   var l=dayNotes();if(!l.length)return "";
@@ -63,9 +63,9 @@ function coachList(){
      +'<button class="btn g sm" data-stressask="1">'+esc(t("Better now?"))+'</button></div>';}
   if(kept)rows+='<div class="srow pcagain">'+row("archive",t("Advice you turned down"),down.length?down[0].title+(kept>1?" · "+t("{n} more").replace("{n}",kept-1):""):t(kept===1?"1 card":"{n} cards").replace("{n}",kept))
      +'<button class="btn g sm" data-pcreset="1">'+esc(t("Bring back"))+'</button></div>';
-  var lb=ledBy();if(lb)rows+='<button class="srow" data-team="mine">'+row("people",t("{x} looks after your plan").replace("{x}",lb.to||t("Your coach")),t("So I do not suggest changes to it. I still speak up about your safety."))+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
-  rows+='<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
-  return '<section class="sg cmore clast"><div class="sg-list">'+rows+'</div></section>';}
+  /* What the person said or set aside stays theirs to take back; what the coach is, only while it guides. */
+  if(!ledBy())rows+='<button class="srow" data-sheet="coachinfo">'+row("info",t("How the coach works"),"")+'<span class="ico ico-chev" aria-hidden="true"></span></button>';
+  return !rows?"":'<section class="sg cmore clast"><div class="sg-list">'+rows+'</div></section>';}
 
 /* ---- now ----
    Everything that wants a decision, in one list, in the order the head (js/engine/head.js) puts it, whichever page it is
@@ -80,8 +80,8 @@ function now(){
   /* Nothing to decide: one card that says so, where the list would be. */
   if(!items.length&&dayNotes().length)return "";
   if(!items.length)return '<div class="tsec"><h2 class="tsec-h">'+t("Now")+'</h2></div>'
-    +'<div class="pcquiet glass"><span class="pcquiet-i" aria-hidden="true">'+glyph("check")+'</span><span><b>'+esc(t("You're on track"))+'</b>'
-    +'<span>'+esc(t(usesTrain()&&(S.sessions||[]).length<3?"Nothing to change. After a few weeks of workouts the coach reads your training too.":"Nothing needs a decision this week."))+'</span></span></div>';
+    +'<div class="pcquiet glass"><span class="pcquiet-i" aria-hidden="true">'+glyph("check")+'</span><span><b>'+esc(t(ledBy()?"Nothing new":"You're on track"))+'</b>'
+    +'<span>'+esc(t(ledBy()?"Messages and changes from your trainer come here.":usesTrain()&&(S.sessions||[]).length<3?"Nothing to change. After a few weeks of workouts the coach reads your training too.":"Nothing needs a decision this week."))+'</span></span></div>';
   var open=V.advall||items.length<=3;
   var h='<div class="tsec"><h2 class="tsec-h">'+t("Now")+'</h2><span class="libn num">'+items.length+'</span></div>'
    +'<ol class="cfor">'+(open?items:items.slice(0,3)).join("")+'</ol>';

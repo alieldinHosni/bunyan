@@ -369,7 +369,7 @@ function render(){
   /* The workout itself is flat: no ground, no drawing behind it (workout-spec.md). */
   document.body.classList.toggle("wkflat",focus&&!!(S.active||S.run)&&!V.assess);
   /* The dock is built once and only its state changes after that — see dock.js. */
-  syncDock(document.getElementById("nav"),V.tab==="profile"&&V.team&&/^(people|person)$/.test(V.team.p)&&isTrainer()?"team":V.tab);
+  syncDock(document.getElementById("nav"),V.tab==="profile"&&V.team&&(isTrainer()?/^(people|person)$/:/^(mine|paste)$/).test(V.team.p)&&tabOn("team")?"team":V.tab);
   document.body.classList.toggle("led",!!ledBy());
   /* The place's picture on the ground (js/ui/bgart.js); the assessment is Coach's. */
   syncBgArt(groundOf());

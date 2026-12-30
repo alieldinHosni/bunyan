@@ -288,11 +288,11 @@ function register(){
     S.prefs.trainer=D.betrainer==="0"?0:1;S.prefs.welcomed=S.prefs.welcomed||"trainer";saveDB();if(V.sheet)closeSheet();
     if(D.betrainer==="0"){render();return;}
     V.assess=false;V.asd=null;V.pset=false;V.tab="profile";V.team={p:"people"};render();window.scrollTo(0,0);teamLib(function(){render();});return;});
-  key("team",function(D){pushNav();
+  key("team",function(D){if(V.sheet)closeSheet();pushNav();
     /* Read now: the bell lets it go. */
     var g=0;(D.team==="people"?S.people||[]:S.helpers||[]).forEach(function(x){if(x.gone===1){x.gone=2;g=1;}});if(g)saveDB();
     V.pset=false;V.tab="profile";var go=String(D.team).split(":");
-    V.team=go[0]==="chat"?{p:"chat",id:go[1]}:go[0]==="asm"?{p:"person",id:go[1],v:"asm"}:{p:D.team==="people"?"people":"mine"};render();window.scrollTo(0,0);
+    V.team=go[0]==="chat"?{p:"chat",id:go[1]}:go[0]==="asm"?{p:"person",id:go[1],v:"asm"}:go[0]==="mine"?{p:"mine",id:go[1]}:{p:"people"};render();window.scrollTo(0,0);
     teamLib(function(){if(V.team)render();});return;});
   key("coach",function(){openSheet("coach");return;});
   key("addfriend",function(){
