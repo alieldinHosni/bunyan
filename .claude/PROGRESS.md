@@ -1,3 +1,9 @@
+# BUNYAN 5.41 — five exercise photos made right — 30 December 2026
+
+Owner: "Add what is correct." Bodyweight Good Morning and Snatch-Grip Romanian Deadlift (neck in line), Kettlebell Gorilla Row (the bell to the hip), Wall Handstand Hold (head and hands) and Crab Walk (hands, and a step). Each was looked at enlarged, joint by joint, by three checkers, none of whom found a fault, and shown to the owner first. The first three show both ends of the movement again.
+- Still on one right frame: High Foot, Wide Stance and Vertical Leg Press, Single-Arm Machine Chest Press, Single-Leg Calf Press, Inverted Row, Dumbbell Flyes, Kettlebell Swing, Kettlebell Front Rack Carry, Leg Extensions, Fire Hydrant, Dynamic Back Stretch, Straight-Arm Pulldown.
+- Still to be made again: Band Face Pull, Dumbbell Seal Row, Neck Machine, Shoulder Stretch, Stir the Pot, Shoulder Pass-Through, Spiderman Push-Up.
+
 # BUNYAN 5.40 — Mode: Light, Dark, System — 30 December 2026
 
 Owner, of "Light or dark like my phone" and "Dark mode", two switches for one thing: "Wrong wording … a button that has three options Dark, Light, System". One row now, **Mode**, with those three; System goes with the phone. The coach's answer says so. Arabic: الوضع, فاتح / داكن / النظام.
