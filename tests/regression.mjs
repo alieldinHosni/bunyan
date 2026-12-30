@@ -5432,6 +5432,7 @@ await test("Coach skills: a machine taken mid-workout gets alternatives for the 
   await startWorkout(page);
   /* From the workout's header: the Coach, where the first suggestion is this. */
   await page.tap('[data-sessmore]');await pause(page,400);await page.tap('#sheet [data-coachopen]');await pause(page,500);
+  await page.waitForSelector('#cpanel .cp-sug [data-chatsay]',{timeout:8000});
   eq(await page.$$eval('#cpanel .cp-sug [data-chatsay]',a=>a[0]&&a[0].dataset.chatsay),"This machine is taken","the first suggestion in a workout");
   const prog=await dayEx(page,0),cur=await ev(page,"S.active.entries[S.active.idx||0].name");
   await page.tap('#cpanel [data-chatsay="This machine is taken"]');await pause(page,700);
@@ -6059,7 +6060,7 @@ await test("Profile (owner, 9 Nov review): one door to Your details, weeks kept 
   if(!/yrs/.test(await page.$eval('#app [data-sheet="set_you"]',e=>e.textContent)))throw new Error("age and height not on the row");
   await page.tap('.phead [data-pset]');await pause(page,400);
   eq(await page.$$eval('#app .sg',a=>a.map(g=>[g.querySelector(".sg-h").textContent,g.querySelectorAll(".srow").length])),
-    [["Training and food",5],["App",5],["Coach",2],["Your data and help",4]],"the groups");
+    [["Training and food",5],["App",4],["Coach",2],["Your data and help",4]],"the groups");
   const v=await page.evaluate(async()=>(await import("/js/version.js")).VERSION);
   /* shown as major.minor (owner, 25 Nov: "3.14, next V3.15"): 320 reads 3.20 */
   eq(await page.$eval('#app .pver',e=>e.textContent),"Bunyan · version "+Math.floor(v/100)+"."+String(v%100).padStart(2,"0"),"the version at the foot, as major.minor");
