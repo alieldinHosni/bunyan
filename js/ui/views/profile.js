@@ -155,9 +155,8 @@ function vSettings(){
     +(tr?prow('data-sheet="set_remind"',"calendar",t("Workout reminders"),remindSet()||t("Not set yet")):''));
   h+=group(t("App"),
      prowc("letter",t("Language"),"",seg({items:[["en","English"],["ar","العربية"]],value:pref.lang==="ar"?"ar":"en",attr:"setlang",label:t("Language"),key:"rowlang",soft:true}))
-    +'<button class="srow" data-lookauto="1" role="switch" aria-checked="'+!!pref.autoLook+'"><span class="gtile">'+glyph("phone")+'</span><span class="srow-t"><span class="srow-n">'+esc(t("Light or dark like my phone"))+'</span></span><span class="tgl'+(pref.autoLook?' on':'')+'" aria-hidden="true"><i></i></span></button>'
-    +'<button class="srow" data-lookmode="'+(dark?"light":"dark")+'" role="switch" aria-checked="'+dark+'"><span class="gtile">'+glyph("moon")+'</span><span class="srow-t"><span class="srow-n">'+esc(t("Dark mode"))+'</span></span>'
-     +'<span class="tgl'+(dark?' on':'')+'" aria-hidden="true"><i></i></span></button>'
+    /* One choice, as the phone's own (owner, 30 Dec, of two switches for one thing: "a button that has three options, Dark, Light, System"). */
+    +prowc("moon",t("Mode"),"",seg({items:[["light",t("Light")],["dark",t("Dark")],["system",t("System")]],value:pref.autoLook?"system":dark?"dark":"light",attr:"lookmode",label:t("Mode"),key:"rowmode",cls:"seg-3",soft:true}))
     +prow('data-sheet="set_app"',"drop",t("Look"),t(themeName(themeOf()))+" · "+t("icon and motion"),"",'<span class="pf-sw"><i></i></span>')
     /* Only for who has a trainer or trains someone (js/engine/role.js teamInDock). */
     +(hasTeam()?'<button class="srow" data-toggle="teamdock" role="switch" aria-checked="'+teamInDock()+'"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(isTrainer()?"Trainee in the bottom bar":"Trainer in the bottom bar"))+'</span><span class="srow-s">'+esc(t("It is always in Profile too"))+'</span></span><span class="tgl'+(teamInDock()?' on':'')+'" aria-hidden="true"><i></i></span></button>':"")

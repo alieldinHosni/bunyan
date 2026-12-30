@@ -169,36 +169,41 @@ function trainingSheet(){
         value:tp.dbLoad==="total"?"total":"hand",attr:"setdb",label:t("Dumbbell weights")}));}
 
 /* ---- App ------------------------------------------------------------------------------ */
+/* Bunyan's page, small: the ring at its centre, three figures, the one button, the dock and the round button beside it. */
+var MINI=(function(){var r=function(x,y,w,h,c,o){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+h/2+'" style="fill:var(--'+c+')'+(o?';opacity:'+o:'')+'"/>';},
+  c=function(x,y,q,f,o){return '<circle cx="'+x+'" cy="'+y+'" r="'+q+'" style="fill:var(--'+f+')'+(o?';opacity:'+o:'')+'"/>';};
+  return '<svg viewBox="0 0 150 172" focusable="false">'+r(60,11,30,4,"text",.75)
+   +'<circle cx="75" cy="53" r="27" style="fill:none;stroke:var(--bar-track);stroke-width:6"/>'
+   +'<circle cx="75" cy="53" r="27" transform="rotate(-90 75 53)" style="fill:none;stroke:var(--accent);stroke-width:6;stroke-linecap:round;stroke-dasharray:112 170"/>'
+   +r(63,48,24,6,"text")+r(68,58,14,3,"dim")
+   +[30,75,120].map(function(x){return r(x-8,94,16,5,"text")+r(x-11,103,22,3,"dim");}).join("")
+   +r(12,117,126,16,"accent")
+   +'<rect x="12" y="143" width="100" height="19" rx="9.5" style="fill:var(--card);stroke:var(--card-edge)"/>'
+   +r(16,146,28,13,"accent",.22)+c(30,152.5,3,"accentHi")+c(62,152.5,3,"dim")+c(94,152.5,3,"dim")+c(128,152.5,9.5,"accent")+'</svg>';})();
 function appSheet(){
   var ap=S.prefs,thCur=themeOf(),thMode=modeOf();
   /* Each theme is drawn as itself: its preview carries data-palette and data-theme, so
      index.html's theme blocks colour it whichever theme is on. */
-  var picks='<div class="thpicks" role="radiogroup" aria-label="'+esc(t("Theme"))+'">'
+  var mark='<span class="pk-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>';
+  var picks='<div class="thpicks" role="radiogroup" aria-label="'+esc(t("Colour"))+'">'
    +THEMES.map(function(th){
       var on=th.id===thCur;
       return '<button class="thpick'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-settheme="'+th.id+'">'
-       +'<span class="thpv" data-palette="'+th.id+'" data-theme="'+thMode+'" aria-hidden="true">'
-       +'<span class="thpv-card"><span class="thpv-k"></span><b class="thpv-n">1,980</b>'
-       +'<span class="thpv-bar"><i></i></span></span>'
-       +'<span class="thpv-btn"></span>'
-       +'<span class="thpv-dock"><i class="on"></i><i></i><i></i><i></i></span></span>'
-       +'<span class="thpick-n">'+esc(t(th.name))+'</span>'
-       +'<span class="thpick-sw" aria-hidden="true">'+th.sw.map(function(c){return '<i style="background:'+c+'"></i>';}).join("")+'</span>'
-       +(on?'<span class="thpick-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span>':'')
-       +'</button>';}).join("")+'</div>';
-  /* The app's icon: the theme's own, which changes with it, or one of the two kept
-     whatever the theme. Each is shown as the icon itself. */
+       +'<span class="thpv" data-palette="'+th.id+'" data-theme="'+thMode+'" aria-hidden="true">'+MINI+'</span>'
+       +'<span class="thpick-n">'+esc(t(th.name))+'</span>'+mark+'</button>';}).join("")+'</div>';
+  /* The app's icon: the colour's own, which changes with it, or one of the two kept
+     whatever the colour. Each is shown as the icon itself. */
   var icCur=/^(blue|mono)$/.test(ap.icon)?ap.icon:"auto";
   var icons='<div class="icpicks" role="radiogroup" aria-label="'+esc(t("App icon"))+'">'
-   +[["auto",t("Auto")]].concat(THEMES.map(function(th){return [th.id,t(th.id==="mono"?"Black":"Blue")];}))
+   +[["auto",t("Auto")]].concat(THEMES.map(function(th){return [th.id,t(th.name)];}))
      .map(function(o){
       var on=o[0]===icCur;
       return '<button class="icpick'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" data-seticon="'+o[0]+'">'
-       +'<span class="icpick-i'+(o[0]==="auto"?' auto':'')+'" aria-hidden="true"><img src="'+iconOf(o[0]==="auto"?thCur:o[0])+'" alt="" width="52" height="52" decoding="async">'
+       +'<span class="icpick-i'+(o[0]==="auto"?' auto':'')+'" aria-hidden="true"><img src="'+iconOf(o[0]==="auto"?thCur:o[0])+'" alt="" width="64" height="64" decoding="async">'
        +(o[0]==="auto"?'<i style="background:linear-gradient(90deg,#8AB0EC 50%,#FFFFFF 0)"></i>':'')+'</span>'
-       +'<span class="icpick-n">'+esc(o[1])+'</span></button>';}).join("")+'</div>';
+       +'<span class="icpick-n">'+esc(o[1])+'</span>'+mark+'</button>';}).join("")+'</div>';
   return '<h2>'+t("Look")+'</h2>'
-   +'<section class="sg">'+picks
+   +'<section class="sg"><h3 class="sg-h">'+t("Colour")+'</h3>'+picks
    +(recolours()?'<p class="sg-f">'+esc(t("Colours dull, or Light looks dark? Samsung's browser is darkening Bunyan. In that browser's settings, turn off dark mode for web pages."))+'</p>':"")
    +'</section>'
    +'<section class="sg"><h3 class="sg-h">'+t("App icon")+'</h3>'+icons

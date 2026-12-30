@@ -1,3 +1,9 @@
+# BUNYAN 5.40 — Mode: Light, Dark, System — 30 December 2026
+
+Owner, of "Light or dark like my phone" and "Dark mode", two switches for one thing: "Wrong wording … a button that has three options Dark, Light, System". One row now, **Mode**, with those three; System goes with the phone. The coach's answer says so. Arabic: الوضع, فاتح / داكن / النظام.
+
+**Look** (owner: "design this better"): Bunyan's page drawn small in each colour (ring, three figures, button, dock), two across the whole width, and one mark under the one in use; the three icons the same way, without boxes. "BUNYAN Blue" is Blue. A control beside a row's name goes under it where larger text leaves no room (Language was cut off).
+
 # BUNYAN 5.39 — more wrong positions out — 30 December 2026
 
 Owner: "Fix the other photos please, I need nothing wrong."
