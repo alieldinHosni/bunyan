@@ -29,7 +29,7 @@ var APP=[
   "In a workout: log each set's weight and reps, the rest timer runs between sets, a tap on 6 to 10 says how hard a set was (RPE). The line at the very top lists today's exercises, to jump to, reorder or add to. The ⋯ menu has Replace, Skip, Rest, It hurts, List view and Ask coach; Finish workout is at the bottom.",
   "Food tab: today's meals and targets; log a food by name or barcode; the meal plan is built from the targets.",
   "Profile tab: the ring to your goal; Strength has lifts and records, Body has weight, measurements, InBody results (read from the sheet's photo) and photos, Eating has the averages; My assessment, awards and Settings are there too.",
-  "The bell at the top of Training and Food: what the coach asks you to decide now, what it says about today, and what it changed before.",
+  "The bell at the top of Training and Food is the notifications: what a trainer sent, what the coach asks you to decide now, what it says about today, and what it changed before.",
   "The coach can change things when asked: add, remove or swap an exercise in a day, log a set or a food, log a weigh-in, change the goal."];
 
 /* The passages a question reaches, as numbered notes the answer can lean on. */

@@ -6085,10 +6085,11 @@ button.pgc{padding:var(--s3) var(--s4)}
    launcher stays at the right in Arabic too. */
 #cfab{position:fixed;z-index:52;right:var(--dock-mx);bottom:var(--dock-lift);pointer-events:none}
 body.cfab-on nav .dock{margin-right:calc(var(--dock-h) + var(--s2));gap:calc(var(--s1) / 2);--dot:50px}
-.cfab{pointer-events:auto;width:var(--dock-h);height:var(--dock-h);display:grid;place-items:center;padding:0;border-radius:50%;
+.cfab{position:relative;pointer-events:auto;width:var(--dock-h);height:var(--dock-h);display:grid;place-items:center;padding:0;border-radius:50%;
   border:0;color:var(--onAccent);background:var(--color-action-fill);box-shadow:var(--shadow-dock);
   animation:cfabIn var(--m-comp) var(--e-decel);
   transition:transform var(--m-press) var(--e-standard),background-color var(--m-micro) var(--e-standard)}
+.cfab.new::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:14px;height:14px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--bg)}
 .cfab .gl{width:26px;height:26px;stroke-width:2}
 :root:not(.tch) .cfab:active,.cfab.tapd{transform:scale(.93)}
 .cfab:focus-visible{outline:3px solid var(--accentHi);outline-offset:3px}
@@ -7453,7 +7454,6 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .tm-h{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4)}
 .tm-h b{display:block;font-size:calc(20px*var(--tx));line-height:calc(26px*var(--tx))}
 .tm-h small{font-size:calc(14px*var(--tx));color:var(--sub)}
-.tm-c+.tm-c{margin-top:var(--s6);border-top:1px solid var(--border)}
 .tm-p{min-height:72px}
 .tm-p .ico-chev{flex:none;color:var(--sub)}
 .tm-k{display:block;margin-top:var(--s3);padding:var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised)}
@@ -7558,11 +7558,33 @@ body.led #app :is([data-bday],[data-bdays],.program-schedule b,[data-renamesplit
 .tm-p small.ok{color:var(--ok)}
 .tm-ol{margin:var(--s4) 0 var(--s5);padding-inline-start:var(--s5)}.tm-ol li{margin-bottom:var(--s3);font-size:calc(16px*var(--tx));line-height:1.45}
 .tm-nw{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:68px;padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r4);background:var(--raised);color:var(--text);text-align:start}
+/* In the bell each is a row of the list, not a box in a box. */
+.cfor .tm-nw{min-height:44px;padding:0;border:0;background:none}
 .tm-nw .ico-chev{flex:none;color:var(--sub)}
 .tm-w{display:block;width:100%;margin-top:var(--s2);overflow:visible}
 .tm-w polyline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .tm-w circle{fill:var(--accent)}
 [dir=rtl] .tm-w{direction:ltr}
+/* The trainer's page, for who is trained (5.34) */
+.tm-hero:not(:has(svg)){background:var(--accent);color:var(--onAccent)}
+#app .tt .pv{padding-bottom:var(--s3)}.tt .pv-ring{--pv:clamp(132px,18svh,156px)}#app .tt .pv-pic .avini{font-size:46px}
+.tt-n{margin:0;font-size:calc(24px*var(--tx));line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}[dir=rtl] .tt-n{letter-spacing:0}
+.pv-figs b span{font:inherit;color:inherit}.pv-figs b i span{color:var(--sub)}.pv-figs i{color:var(--sub);font-size:16px;font-style:normal;font-weight:600}.pv-figs.n2{grid-template-columns:repeat(2,1fr)}.pv-figs.n1{grid-template-columns:1fr}
+.tt .pv-doors{margin-top:var(--s4)}.tt .pv-door-b{align-content:start}.tt .pv-door-c{position:relative;width:64px;height:64px}.tt .pv-door-c :is(.fs-ic,.gl){width:25px;height:25px}
+.pv-door-c.new::after{content:"";position:absolute;top:3px;inset-inline-end:3px;width:12px;height:12px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--bg)}
+.tt-m{width:100%;color:var(--text);font:inherit;text-align:start}.tt-m.new{border-color:var(--accent)}
+.tt-m small{display:block;font-size:calc(14px*var(--tx));color:var(--sub)}
+.tt-m span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:var(--s1);font-size:calc(17px*var(--tx));line-height:1.4;overflow-wrap:anywhere}
+.tt .tm-steps{margin-bottom:0}.tt .tm-steps li:last-child{padding-bottom:var(--s2)}
+.fs-card.tt-f b{font-size:20px}.fs-card.tt-f{margin-top:var(--s4);padding:var(--s4)}
+.tc .tc-f{box-shadow:none}
+.tt-f{display:flex;justify-content:space-around;gap:var(--s2);padding:var(--s2) 0;text-align:center}
+.tt-f b{display:block;white-space:nowrap;font-family:var(--display);font-size:24px;line-height:30px;font-weight:700}.tt-f b i{color:var(--sub);font-size:16px;font-style:normal;font-weight:600}
+.tt-f small{font-size:calc(14px*var(--tx));color:var(--sub)}
+.tt-l{display:grid;gap:var(--s4);margin:var(--s5) auto var(--s4);padding:0;list-style:none}
+.tt-l li{display:flex;align-items:center;gap:var(--s3);font-size:calc(17px*var(--tx));line-height:1.35}.tt-l .gl{flex:none;width:24px;height:24px;color:var(--accentHi)}
+.led-n b{flex:1;min-width:0;font-size:calc(16px*var(--tx));font-weight:600}.led-n .tm-f{width:36px;height:36px;font-size:15px}.led-n .gl{flex:none;width:22px;height:22px;color:var(--accentHi)}.tm-nw.led-n{min-height:56px;padding-block:var(--s2)}
+.dock-b.news::after{content:"";position:absolute;top:7px;inset-inline-end:10px;width:9px;height:9px;border-radius:50%;background:var(--danger)}
 .tm-wl{display:flex;justify-content:space-between;margin:var(--s1) 0 0;font-size:calc(13px*var(--tx));color:var(--sub);direction:ltr}
 [dir=rtl] .tm-wl span{direction:rtl}
 .tm-ds{margin-top:var(--s1)}

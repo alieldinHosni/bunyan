@@ -6,7 +6,7 @@
    Settings (S.prefs.simpleOn[k]): the person's own settings are left as they were and
    come back when Simple mode is turned off. Pure: reads S, changes nothing. */
 import {S} from "../state.js";
-import {isTrainer} from "./role.js";
+import {isTrainer, trainedBy} from "./role.js";
 /* the features Simple mode turns off that a person can turn back on in it, and each
    one's own setting outside it */
 var FEATS={
@@ -34,7 +34,7 @@ function useOf(){var u=(S.prefs||{}).use;return u==="train"||u==="food"?u:"both"
 function usesTrain(){return useOf()!=="food";}
 function usesFood(){return useOf()!=="train";}
 /* The dock's tabs that are on, and the one the app opens on. */
-function tabOn(id){return id==="train"?usesTrain():id==="food"?usesFood():id==="coach"?featOn(id):id==="team"?isTrainer():true;}
+function tabOn(id){return id==="train"?usesTrain():id==="food"?usesFood():id==="coach"?featOn(id):id==="team"?isTrainer()||!!trainedBy():true;}
 function homeTab(){return usesTrain()?"train":"food";}
 /* Simple mode (owner, 25 Nov: "no automation at all … a simple logging app").
    One switch, per profile (S.prefs.simple), in Profile → Settings. On, the app keeps

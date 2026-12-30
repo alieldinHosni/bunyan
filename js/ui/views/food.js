@@ -11,6 +11,7 @@ import {bodyTiles, houseCard, topBell, setupCard} from "./home.js";
 import {arcPlate, fi, goBtn, macroLeft, macros, pastOf, plateSvg, redOf, shares, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
 import {ledNote} from "../ledby.js";
+import {ledBy} from "../../engine/role.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, frequentFoods, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
@@ -319,7 +320,7 @@ function mealIdeasSheet(){
      return '<button class="fs-mic" data-k="mi:'+i+'" data-mealpick="'+i+'"><span class="fs-mip" aria-hidden="true">'+ph.map(function(p){return '<img src="'+p+'" alt="" decoding="async">';}).join("")+'</span><b>'+esc(x.items.map(plainName).join(S.prefs.lang==="ar"?"، ":", "))+'</b>'
       +'<small>'+nums(fmtN(Math.round(s.kcal))+" "+t("kcal"))+' · '+nums(Math.round(s.p)+" "+t("g protein"))+(x.liked?' · <i>'+fi("star")+'<span class="num">'+x.liked+'</span></i>':'')+'</small></button>';}).join("")+'</div>'
    +(more?'<button class="fs-new" data-mealmore="1">'+fi("plus")+'<span>'+esc(t("More meals"))+'</span></button>':l.length?'<p class="fs-none">'+esc(t("That is every meal that fits."))+'</p>':'')
-   +(featOn("coach")?'<button class="tlink fs-alt" data-coachopen="1">'+esc(t("Ask the coach for a food you feel like"))+'</button>':'');}
+   +(featOn("coach")&&!ledBy()?'<button class="tlink fs-alt" data-coachopen="1">'+esc(t("Ask the coach for a food you feel like"))+'</button>':'');}
 /* ---- one planned food (4.78; owner, 27 Dec: "a page where I can either amend the quantity ... what if
    I am not feeling like eating Omelette now ... an alternative within the same nutrition facts") ----
    The food and its amount, then what could be eaten instead (engine/mealplan.js insteadOf), one tap
@@ -545,6 +546,11 @@ function vPlan(){
   var k=planKey(),wk=k!==EVERY,sl=mealSlots(),g=S.goals,all=[],ro=sl.length>0&&V.reorder==="ms",names=S.prefs.lang==="ar"?"، ":", ";
   sl.forEach(function(x){all=all.concat(planOf(x.id,k));});
   var tot=sumNutrition(all),h=V.tgedit?goalCard():wk?dayStrip(k,"pday"):'';
+  /* A plan their trainer makes, and has not made: what they eat towards, and one way to ask. */
+  var lb=ledBy();
+  if(lb&&!all.length&&!wk&&!V.tgedit){var nm=lb.to||t("Your trainer");
+    return '<div class="fs-start"><h2>'+esc(t("No meal plan yet"))+'</h2><p class="fs-none">'+esc(t("{x} can make one for you. Until then, eat towards your daily goal.").replace("{x}",nm))+'</p>'
+      +goBtn('data-team="chat:'+esc(lb.id)+'"',esc(t("Ask {x} for one").replace("{x}",nm)),"right")+'</div><section class="fs-card tt-f">'+[["kcal","kcal",""],["p","Protein"," g"],["c","Carbs"," g"],["f","Fat"," g"]].map(function(y){return '<div><b>'+'<span class="num">'+fmtN(num(g[y[0]]))+(y[2]?tu(y[2]):"")+'</span>'+'</b><small>'+esc(t(y[1]))+'</small></div>';}).join("")+'</section>';}
   h=ledNote()+h;
   var goal=function(){return '<button class="fs-goal" data-tgedit="1" aria-label="'+esc(t("Edit my daily goal")+", "+fmtN(num(g.kcal))+tu(" kcal"))+'"><span class="num">'+fmtN(num(g.kcal))+'</span> '+esc(t("kcal"))+'<span class="ico ico-edit" aria-hidden="true"></span></button>';};
   if(all.length&&!V.tgedit)h+=daySum(tot,g,true);

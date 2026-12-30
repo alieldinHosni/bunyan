@@ -17,7 +17,7 @@ import {isolateNums} from "../i18n/bidi.js";
 import {S, saveDB, split} from "../state.js";
 import {esc, num, today} from "../util.js";
 import {headNow} from "../engine/head.js";
-import {isTrainer} from "../engine/role.js";
+import {isTrainer, ledBy} from "../engine/role.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {loadFoods} from "../engine/nutrition.js";
 import {planOn} from "../engine/dayplan.js";
@@ -66,7 +66,7 @@ function where(){return S.active&&V.tab==="train"&&V.train!=="hub"?"workout":(SU
 
 /* ---- where the launcher may sit ------------------------------------------------------ */
 function fabShown(){
-  if(!featOn("coach"))return false;
+  if(!featOn("coach")&&!ledBy())return false;
   if(V.coach||V.sheet||V.chat)return false;
   /* The keyboard up hides it, as it hides the dock — but not the panel's own field's:
      closing while typing (a tap in the panel keeps the field's focus, bindPanel), the
@@ -88,9 +88,14 @@ function fabShown(){
 /* The coach's mark: a speech outline with the coach's whistle line, on the dock's grid. */
 var MARK='<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4z"/><path d="M8.5 10.75h7"/></svg>';
 
+/* With a trainer who guides the plan, the app's coach does not talk (owner, 30 Dec: "since they are now a trainee under a
+   personal trainer's watch, the coach chat should be turned off"): the same button writes to the trainer. */
+function talkBtn(h){var nw=(h.log||[]).some(function(y){return !y.m&&!y.n&&y.a>(h.rdTo||0);});
+  return '<button class="cfab'+(nw?' new':'')+'" type="button" data-team="chat:'+esc(h.id)+'" aria-label="'+esc(t(nw?"Chat with {x}, new message":"Chat with {x}").replace("{x}",h.to||t("your trainer")))+'">'+glyph("msg")+'</button>';}
 /* On the trainees' pages it is the trainer's assistant (js/ui/trainer.js). */
 function assists(){return V.tab==="profile"&&!!V.team&&/^(people|person)$/.test(V.team.p)&&isTrainer();}
 function fabHtml(){
+  var lb=!assists()&&ledBy();if(lb)return talkBtn(lb);
   return '<button class="cfab" type="button" '+(assists()?'data-sheet="tmasst" aria-label="'+esc(t("Trainer assistant")):'data-coachopen="1" aria-label="'+esc(t("Open Coach")))+'" aria-haspopup="dialog">'+(assists()?glyph("clipboard"):MARK)+'</button>';}
 
 /* ---- the panel ------------------------------------------------------------------------ */
@@ -144,9 +149,9 @@ function syncCoach(){
      left without it until something else redrew the screen. */
   if(V.coach&&lastMode&&!held&&(V.sheet||V.assess||routeKey()!==openKey))V.coach=null;
   var show=fabShown();
-  var kind=show?assists()?"t":"c":"";if(kind!==lastFab){fab.innerHTML=show?fabHtml():"";lastFab=kind;}
+  var lb=ledBy(),kind=show?assists()?"t":lb?fabHtml():"c":"";if(kind!==lastFab){fab.innerHTML=show?fabHtml():"";lastFab=kind;}
   /* Its place beside the dock is kept while a sheet or the chat is over the page: giving it back moved the dock under it. */
-  document.body.classList.toggle("cfab-on",show||(featOn("coach")&&!!(V.sheet||V.coach)));
+  document.body.classList.toggle("cfab-on",show||((featOn("coach")||!!lb)&&!!(V.sheet||V.coach)));
   var mode=V.coach||null;
   if(!mode){if(pan.firstChild&&!pan.classList.contains("closing"))pan.textContent="";lastMode=null;pan.hidden=true;return;}
   /* The chat loads on demand (js/ui/chatload.js): opened before it is in, the panel

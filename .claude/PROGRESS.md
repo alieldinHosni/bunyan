@@ -1,3 +1,14 @@
+# BUNYAN 5.34 — the trainee's side, designed — 30 December 2026
+
+Owner: "you understand that we still didn't design the trainee POV?" and of the page there was: "what a miss, clearly not an app … keep what should be kept, add what should be added, remove any unnecessary options, smart, simple, cool, very familiar".
+- **Trainer** is a tab in the dock for someone who has one (`role.js` trainedBy), as Trainee is for a trainer, with a dot when something there is new. Its row leaves Profile then.
+- **Their page** (`js/ui/team.js` vMine) is a person: the name, the ring of the last seven days round it with its figures, as Food's and Profile's ("to match the whole spirit of the app"), round buttons (Send my week, Workouts, Meals), what they changed with Undo, what they last said. Before the first look at the plan it says where things stand, with one thing to do: Send my answers. Who guides the plan, what is shared, notifications and stopping are behind ⋯.
+- **The invitation** is four short lines in place of three paragraphs.
+- **Their name on the plan**: a plan called "Built for you" is "With Sara". With no meal plan, the page says who makes it and offers Ask Sara for one, with the day's goal, not four empty meals.
+- **The app's coach is quiet while a trainer guides** (owner: "the coach chat should be turned off as well as the other coach features that contradict with the trainer job"): the round button beside the dock writes to the trainer, with a dot when they wrote; no Ask the coach in a workout or in food, no suggestion to swap a day, no Coach in Settings, nothing about itself in Notifications. Safety is still said, and Bunyan's coach comes back whole when chosen as the guide.
+- **The bell**: what a trainer did or said is there and no longer on Training as well (owner: "should not this be at the notifications bell?"); its page is **Notifications**, not Coach.
+- Tested in both languages, `tests/live-e2e.mjs` too. Not tried on a real phone.
+
 # BUNYAN 5.33 — the list view said plainly; the welcome only once — 30 December 2026
 
 Owner, of the list view: "The superset in the list view could be designed better so we can understand they are supersets … this i should show this next page … First time on this: it's obvious and unnecessary … animate and move smoothly and accurately with no bouncing at all."

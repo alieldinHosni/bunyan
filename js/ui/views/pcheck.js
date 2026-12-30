@@ -156,23 +156,27 @@ function coachPart(side,not){
     +(l.length>PART?'<button class="btn g pcmore" data-bell="1">'+esc(t(l.length-PART===1?"1 more":"{n} more").replace("{n}",l.length-PART))+'</button>':'')+'</section>':"";}
 /* What is about their health, at the top of the page it belongs to; not: what the page's own card already says. */
 function urgentPart(side,not){
-  var tw=side===(usesTrain()?"train":"food")?teamWaits():[],top=tw.length?'<section class="calm cch cpart" data-k="ctm" aria-label="'+esc(t("Personal trainer"))+'">'+tw.map(teamCard).join("")+'</section>':"";
-  if(!featOn("coach"))return top;
+  /* What a trainer did or said is in the bell, with a dot on their tab, and not here too (owner, 30 Dec: "should not this be
+     at the notifications bell?"). */
+  if(!featOn("coach")){var tw=side===(usesTrain()?"train":"food")?teamWaits():[];
+    return tw.length?'<section class="calm cch cpart" data-k="ctm" aria-label="'+esc(t("Personal trainer"))+'">'+tw.map(teamCard).join("")+'</section>':"";}
   var l=coachAsks(side).filter(function(s){return urgent(s)&&(not||[]).indexOf(s.id)<0;});
-  return top+(l.length?'<section class="calm cch cpart curg" data-k="curg" aria-label="'+esc(t("From your coach"))+'"><ol class="cfor">'+l.map(function(s){return '<li data-k="cu:'+esc(s.id)+'">'+askCard(s)+'</li>';}).join("")+'</ol></section>':"");}
+  return (l.length?'<section class="calm cch cpart curg" data-k="curg" aria-label="'+esc(t("From your coach"))+'"><ol class="cfor">'+l.map(function(s){return '<li data-k="cu:'+esc(s.id)+'">'+askCard(s)+'</li>';}).join("")+'</ol></section>':"");}
 /* What a person who helps them suggests, until it is answered (5.26, js/ui/team.js): in the bell, and at the top of the
    first page. Said without what it is: that is on its own page. */
 /* And who stopped (5.29, owner, 29 Dec: "if they stopped sharing the coach gets a notification"), until the page of it is opened. */
 function unread(x){return (x.log||[]).some(function(y){return !y.m&&!y.n&&y.a>(x.rdTo||0);});}
 /* → [{k, h, id}]: for the trainee, what their trainer did; for the trainer, an assessment that is ready; for both, words not read. */
+/* The assessment is answered and has not gone to them: without it there is nothing for them to look at. */
+function unsent(h){return !h.sentAt&&!h.lv&&!h.gone&&h.may&&h.dir&&!!(S.profile||{}).assessedAt;}
 function teamWaits(){
   var l=[],add=function(k,h){l.push({k:k,h:h,id:h.id+k});};
-  (S.helpers||[]).forEach(function(h){if(h.wait)add("wait",h);else if(h.did&&!h.did.ok)add("did",h);else if(h.gone===1)add("left",h);if(unread(h))add("talk",h);});
+  (S.helpers||[]).forEach(function(h){if(h.wait)add("wait",h);else if(h.did&&!h.did.ok)add("did",h);else if(h.gone===1)add("left",h);else if(unsent(h))add("send",h);if(unread(h))add("talk",h);});
   (S.people||[]).forEach(function(x){if(x.gone===1)add("end",x);else if(x.up&&x.up.asm&&x.up.asm.at>(x.asmOk||0))add("asm",x);if(unread(x))add("talk",x);});
   return l;}
 function teamCard(w){
   var h=w.h,c=h.wait,k=w.k,mine=!!h.see,nm=h.name||h.to||c&&c.from||t(mine?"Your trainer":"Someone"),last=k==="talk"?h.log.filter(function(y){return !y.m;}).pop():null;
-  var L={left:["{x} stopped following you",""],end:["{x} stopped sharing with you",""],did:[k==="did"&&h.did.l.length?"{x} changed your plan":"{x} wanted to change your plan","See what is new"],asm:["{x} finished the assessment","Review the answers and the plan"],
+  var L={left:["{x} stopped following you",""],end:["{x} stopped sharing with you",""],did:[k==="did"&&h.did.l.length?"{x} changed your plan":"{x} wanted to change your plan","See what is new"],send:["Send {x} your answers","So they can look at your plan"],asm:["{x} finished the assessment","Review the answers and the plan"],
     talk:["{x} sent you a message",""],wait:[k==="wait"&&h.first&&c.ch.length?"{x} has your plan ready":k==="wait"&&!c.ch.length?"{x} sent you a message":"{x} suggests a change",k==="wait"&&!c.ch.length?"Read it":"See it, then accept or not"]}[k];
   var to=k==="talk"?"chat:"+h.id:k==="asm"?"asm:"+h.id:mine?"mine":"people",sub=last?String(last.x).slice(0,80):L[1]?t(L[1]):"";
   return '<button class="tm-nw" data-team="'+esc(to)+'"><span class="gtile">'+glyph(k==="talk"?"msg":k==="asm"?"clipboard":"people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(L[0]).replace("{x}",nm))+'</span>'+(sub?'<span class="srow-s" dir="auto">'+esc(sub)+'</span>':'')+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';}

@@ -87,7 +87,7 @@ function topSky(){var hr=new Date().getHours();return art(hr<12?"sunrise":hr<17?
 function topBell(){
   if(!featOn("coach"))return topAvatar();
   var n=num(V.advice);
-  return '<button class="hbtn hbell" data-bell="1" aria-label="'+esc(t("Coach")+(n?", "+t(n===1?"1 thing to look at":"{n} things to look at").replace("{n}",n):V.bellDot?", "+t("New message"):""))+'">'+glyph("bell")
+  return '<button class="hbtn hbell" data-bell="1" aria-label="'+esc(t("Notifications")+(n?", "+t(n===1?"1 thing to look at":"{n} things to look at").replace("{n}",n):V.bellDot?", "+t("New message"):""))+'">'+glyph("bell")
    +(n?'<span class="hbell-n num" aria-hidden="true">'+(n>9?"9+":n)+'</span>':V.bellDot?'<span class="hbell-n dot" aria-hidden="true"></span>':'')+'</button>';}
 function topAvatar(){var name=ownName();
   return '<button class="hbtn havatar" data-prof="1" aria-label="'+esc(t("Profile"))+'">'

@@ -646,7 +646,7 @@ function register(){
   key("chat",function(D){V.coach=D.chat==="ask"?"compact":"full";render();
     if(D.chat==="ask"){var q=document.getElementById("chatq");if(q){try{q.focus({preventScroll:true});}catch(e){q.focus();}}}
     return;});
-  key("coachopen",function(){if(V.sheet)closeSheet();V.coach="compact";render();return;});
+  key("coachopen",function(D,el){var lb=ledBy();if(lb){dispatchTap({team:"chat:"+lb.id},el,{},{typingAsk:false});return;}if(V.sheet)closeSheet();V.coach="compact";render();return;});
   key("coachclose",function(){closeCoach(render);return;});
   key("chatsay",function(D,el){if(!V.coach)V.coach="compact";sendText(D.chatsay,fromEl(el),el&&el.textContent||"");return;});
   /* A long press on an exchange (js/ui/chatgest.js): copy it, or delete it with Undo. */

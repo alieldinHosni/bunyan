@@ -24,8 +24,8 @@ import {V} from "./view.js";
    the card in the middle). The plan pages have guides of their own. */
 var GUIDES={
   train:{name:"Training",steps:[
-    {use:"train",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Training: today's workout and your program. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
-    {use:"both",center:true,v:3,h:"How Bunyan works",p:"Three tabs at the bottom. Training: today's workout and your program. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
+    {use:"train",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Training: today's workout and your program. Profile: your results, your details and the settings. The bell at the top is your notifications. Tap anywhere to walk through this page."},
+    {use:"both",center:true,v:3,h:"How Bunyan works",p:"Three tabs at the bottom. Training: today's workout and your program. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your notifications. Tap anywhere to walk through this page."},
     {sel:".wkr",v:3,h:"Your week",p:"Every day of this week with what is planned on it. Tap a day to see its workout below; tap it again to open it. The calendar button opens the whole month."},
     {sel:".tdc",v:3,h:"Today",p:"Start begins today's workout and logs your sets as you go. Change trains another day of your program instead. On a rest day you can add a session."},
     {sel:".pgc",v:3,h:"My program",p:"Tap My program to edit your days, switch programs or browse exercises."},
@@ -47,7 +47,7 @@ var GUIDES={
     {sel:".blk",v:3,h:"Training block",p:"Where you are in this block, and the reps and effort it asks for. Tap it to see why, and what comes next."}]},
 
   food:{name:"Food",steps:[
-    {use:"food",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your coach. Tap anywhere to walk through this page."},
+    {use:"food",center:true,v:3,h:"How Bunyan works",p:"Two tabs at the bottom. Food: what you eat against your targets. Profile: your results, your details and the settings. The bell at the top is your notifications. Tap anywhere to walk through this page."},
     {use:"food",sel:".hbell",v:5,h:"Your coach's bell",p:"What the coach asks you to decide, what it says about today, and what it changed before. A number is how many things wait for you; a dot is something to read. What is about food also shows under Add food."},
     {sel:".dnav-card",v:3,h:"The day",p:"Food opens on today. Swipe or use the arrows to look at or fill in another day."},
     {sel:".dp-p",v:6,h:"What is left today",p:"The big number is what is left today, and it goes down when you eat. Swipe or tap the circle for protein, carbs and fat."},
@@ -61,7 +61,7 @@ var GUIDES={
   fplan:{name:"Meal plan",steps:[
     {sel:".fs-pl .drows",v:8,h:"Your meals",p:"What you eat, day by day. Tap a day, then a meal, to change its foods."},
     {sel:".fs-dots",fixed:true,v:9,h:"More",p:"Sharing your plan, copying one in, and the foods you saved."}]},
-  coach:{name:"Coach",steps:[
+  coach:{name:"Notifications",steps:[
     {sel:".cfor",v:5,h:"Now",p:"What waits for your answer, most important first. Nothing changes until you tap, and most changes can be undone."},
     {sel:".cmore:not(.clast)",v:5,h:"Earlier",p:"What the coach changed before. Tap one to see what came of it."}]},
   profile:{name:"Profile",steps:[
@@ -200,7 +200,7 @@ function show(){
   card.classList.remove("in");
   card.querySelector(".tour-k").textContent=t(GUIDES[T.key].name)+" · "+t("{i} of {n}").replace("{i}",T.i+1).replace("{n}",T.steps.length);
   card.querySelector(".tour-h").textContent=t(st.h);
-  card.querySelector(".tour-p").textContent=featOn("coach")?t(st.p):t(st.p).replace(t("The bell at the top is your coach.")+" ","");
+  card.querySelector(".tour-p").textContent=featOn("coach")?t(st.p):t(st.p).replace(t("The bell at the top is your notifications.")+" ","");
   card.querySelector(".tour-tap").textContent=t(T.i===T.steps.length-1?"Tap anywhere to finish":"Tap anywhere for the next tip");
   if(st.center)window.scrollTo(0,0);
   else if(!st.fixed)tgt.scrollIntoView({block:"center",inline:"nearest"});
