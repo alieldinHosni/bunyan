@@ -1598,7 +1598,7 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 /* Superset members share one continuous bar so the pair reads as a unit. */
 
 .pill.sup{background:var(--accentSoft);color:var(--gold);border-color:transparent}
-.glabel,.wkl-g{color:var(--sub);font-weight:700}
+.glabel{color:var(--sub);font-weight:700}
 .item.grouped{border-left:2px solid var(--gold)}
 [dir="rtl"] .item.grouped{border-left:none;border-right:2px solid var(--gold)}
 
@@ -4276,13 +4276,24 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .wkl-go small{display:flex;align-items:center;gap:var(--s2);font-size:calc(14px*var(--tx));line-height:calc(18px*var(--tx));font-weight:500;color:var(--sub)}
 .wkl-x.open .wkl-go small{display:block}
 .wkl-x.fin:not(.open) .wkl-go b{color:var(--sub)}
-.wkl-g{color:var(--accentHi)}
 .wkl-dots{display:flex;gap:4px}
 .wkl-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sub) 60%,transparent)}
 .wkl-dots i.did{background:var(--ok);box-shadow:none}
 .wkl-m{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--sub)}
 .wkl-m.pain{color:var(--warning)}
 .wkl-m .gl{width:22px;height:22px}
+/* A superset: one frame round its rows, its name once at the head, and a link between the pictures. */
+.wkl-x.ss::after{content:"";position:absolute;inset:0;z-index:-1;border:1.5px solid var(--border);border-block-width:0;pointer-events:none}
+.wkl-x.ss1::after{border-block-start-width:1.5px;border-start-start-radius:var(--r5);border-start-end-radius:var(--r5)}
+.wkl-x.ss3::after{border-block-end-width:1.5px;border-end-start-radius:var(--r5);border-end-end-radius:var(--r5)}
+.wkl-x.ss1{margin-top:var(--s2)}.wkl-x.ss3{margin-bottom:var(--s2)}
+.wkl-ss{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:32px;margin:0 0 var(--s1);padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:calc(14px*var(--tx));text-align:start}
+.wkl-ss b{color:var(--accentHi);font-weight:700}.wkl-ss .gl{flex:none;width:18px;height:18px;color:var(--accentHi)}
+.wkl-ss span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:is(.wkl-x.ss2,.wkl-x.ss3)>.wkl-xh::before{content:"";position:absolute;top:-20px;inset-inline-start:27px;width:2px;height:20px;background:var(--accent)}
+.wkl-say{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:28px;margin:0 0 var(--s1);padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:calc(15px*var(--tx));line-height:1.35;text-align:start}
+.wkl-say .gl{flex:none;width:18px;height:18px;color:var(--accentHi)}.wkl-say>span:not(.ico){flex:1;min-width:0}.wkl-say b{font-weight:700}
+.wkl-say.nt{min-height:var(--hit)}.wkl-say.pain .gl{color:var(--warning)}.wkl-say .ico-chev{color:var(--sub)}
 .wkl-ok{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:var(--onOk)}
 .wkl-ok .gl{width:16px;height:16px;stroke-width:2.8}
 /* Its sets */
@@ -4312,7 +4323,7 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .sess .wkl-r .wtick.go{width:var(--hit);height:var(--hit);background:var(--accent);border:0;color:var(--onAccent)}
 .wkl-r .wtick.go .gl{width:24px;height:24px}
 .wkl-r .wtick.go::after{inset:-4px}
-.sess .wkl-r.fresh .wtick{animation:setpop var(--m-pop) var(--e-spring)}
+.sess .wkl-r.fresh .wtick{animation:setpop var(--m-pop) var(--e-ios)}
 :root.reduced .sess .wkl-r.fresh .wtick,body.noanim .sess .wkl-r.fresh .wtick{animation:none}
 .wkl-rows{display:flex;justify-content:space-between}
 .wkl-rows button{min-height:var(--hit);display:flex;align-items:center;gap:var(--s2);padding:0 var(--s1);border:0;background:none;color:var(--text);font:inherit;font-size:calc(15px*var(--tx));font-weight:600}
@@ -6966,7 +6977,7 @@ body.focus:has(:is(.fw,.run)){padding-bottom:0}
 .fw-pair.many>div{gap:6px}
 @media (max-width:360px){.fw-pair>div button{width:42px;height:42px}.fw-pair>div{gap:6px}.fw-pair.many>div button{width:34px;height:34px}.fw-pair~.fw-busy span{display:none}}
 /* The word over the first one's name, in the lists. */
-.glabel.w,.wkl-g.w{display:block;font-size:calc(13px*var(--tx));line-height:calc(18px*var(--tx));font-weight:700;letter-spacing:0;color:var(--sub)}
+.glabel.w{display:block;font-size:calc(13px*var(--tx));line-height:calc(18px*var(--tx));font-weight:700;letter-spacing:0;color:var(--sub)}
 .fw-note{position:absolute;top:-6px;inset-inline-end:-9px;width:var(--hit);height:var(--hit);display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--sub)}
 .fw-busy{position:absolute;top:0;inset-inline-start:-4px;display:flex;align-items:center;gap:var(--s1);min-height:36px;padding:0 var(--s3);border:0;border-radius:var(--rpill);background:var(--fs-well,var(--s-raise,rgba(var(--accent-rgb),.12)));color:var(--text);font-size:calc(14px*var(--tx));font-weight:600}
 .fw-busy::after{content:"";position:absolute;inset:-6px}
@@ -7073,6 +7084,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .sess.fw .log.hold .hold-l{flex:none}
 .sess.fw .rpeask{position:absolute;inset-inline:0;bottom:calc(var(--s2) - min(var(--fw-f),24px));margin:0;padding:var(--s1) 0 0;border:0;border-radius:0;background:var(--wk-page);box-shadow:none}
 .sess.fw .rpeask .sc-rpe-h{padding-inline:var(--s1)}
+/* In the list it is a line of its exercise, with nothing under it to cover. */
+.sess.fw .wkl-b .rpeask{position:static;padding:var(--s2) 0;background:none}
 /* All its sets done: the next exercise; after the last, what the workout came to. */
 .fw-nx{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);padding:0 var(--s4);border:0;background:none;color:var(--text)}
 .fw-nx small{font-size:calc(15px*var(--tx));font-weight:500;color:var(--sub)}
@@ -7520,7 +7533,7 @@ body.led #app :is([data-bday],[data-bdays],.program-schedule b,[data-renamesplit
 .tm-rd{flex:none;box-sizing:border-box;width:22px;height:22px;border:2px solid var(--fs-line);border-radius:50%}.tm-rd.on{border:7px solid var(--accent)}
 .tm-fl i.ok{background:var(--ok)}.tm-fl .fs-rt small.q{color:var(--sub);font-weight:500}
 .as-q{flex-wrap:wrap}.as-a .tm-ln{padding-block:var(--s2)}.as-a .tm-ln+.tm-ln{border-top:1px solid var(--border)}.as-w{color:var(--warning)}.as-a .tm-q{margin-top:0}
-.wel-tr{width:100%;margin-top:var(--s3)}
+
 .tm-fl i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--warning)}.tm-fl i.bad{background:var(--danger)}
 .tm-fl .fs-rt small{color:var(--accentHi);font-weight:600}
 .tm-kl .tm-fl b{font-size:calc(16px*var(--tx))}

@@ -411,7 +411,8 @@ function glideRows(ls,was){
     var nx=null;was.l.slice(i+1).some(function(c){nx=rows.filter(function(x){return rowName(x)===c.n;})[0]||null;return !!nx;});
     if(b.el.isConnected)b.el.remove();foldAway(b.el,ls,nx||ls.querySelector(".wkl-end"),b.h);far=Math.max(far,b.h);});
   if(!mv.length&&y1===was.y){if(window.scrollY!==y1)window.scrollTo(0,y1);return;}
-  var T=foldMs(Math.max(far,Math.abs(y1-was.y)));holdBusy(T);
+  /* Quicker than a page's own cards (owner, 30 Dec: "faster … smoothly and accurately with no bouncing"): a set waits for it. */
+  var T=_reduced?1:Math.round(Math.min(380,240+Math.max(far,Math.abs(y1-was.y))*.25));holdBusy(T);
   mv.forEach(function(m){var x=m.x,b=m.b,body=x.querySelector(":scope>.wkl-b");
     x.style.overflow="clip";
     var a=x.animate([{height:m.h0+"px"},{height:m.h1+"px"}],{duration:T,easing:FOLD_EASE});a.id="glide";

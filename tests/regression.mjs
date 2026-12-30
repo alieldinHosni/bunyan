@@ -392,6 +392,27 @@ await test("List view: opening another exercise keeps it under the finger, a tap
   await page.evaluate(async()=>{const S=(await import("/js/state.js")).S;S.prefs.lang="ar";(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
   eq(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,"fits in Arabic");
 },{prefs:{autorest:false}});
+await test("List view, said plainly (owner, 30 Dec: supersets understood, ⓘ opens the exercise's page; no \"First time on this one\")",async page=>{
+  await startWorkout(page);
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.active.view="list";S.active.entries[1].grp=S.active.entries[2].grp="g";V.logIdx=0;(await import("/js/ui/render.js")).render();});await pause(page,400);
+  eq(await page.evaluate(()=>[...document.querySelectorAll(".wkl-x")].slice(0,4).map(x=>[1,2,3].filter(k=>x.classList.contains("ss"+k)).join())),["","1","3",""],"the two done together are framed as one");
+  eq(await page.$$eval(".wkl-ss",a=>a.map(e=>e.parentElement===document.querySelectorAll(".wkl-x")[1])),[true],"named once, at the head");
+  eq(/First time/.test(await page.$eval("#app",e=>e.textContent)),false,"not said");
+  eq(await page.$$eval(".wkl-pic",a=>a.map(e=>e.hasAttribute("data-exdetail"))).then(a=>[a[0],a.slice(1).some(x=>x)]),[true,false],"a folded row's picture opens the row, not a page");
+  await page.tap('.wkl-x.open .wkl-m[data-exdetail]');await pause(page,600);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;return [V.sheet,(V.sd||{}).name===S.active.entries[0].name];}),["exdetail",true],"ⓘ is the exercise's page");
+  await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,600);
+  const n=await page.$$eval('.wkl-r:not(.wkl-h)',a=>a.length);for(let i=0;i<n;i++){await page.fill('#in_w','40');await page.fill('#in_r','8');await page.tap('#app [data-logset]');await pause(page,900);}
+  if(await page.evaluate(()=>!document.querySelector(".wkl-x").classList.contains("open"))){await page.tap('[data-lvopen="0"]');await pause(page,500);}
+  eq(await page.evaluate(()=>{const q=document.querySelector(".wkl-b .rpeask"),r=document.querySelector(".wkl-rows"),x=document.querySelector(".wkl-x").getBoundingClientRect();return !q||q.getBoundingClientRect().top>=r.getBoundingClientRect().bottom-1&&q.getBoundingClientRect().bottom<=x.bottom+1;}),true,"how hard it was is asked inside its card, over nothing");
+  eq(await page.evaluate(()=>!!document.querySelector(".wkl-b [data-lvopen]")),false,"the next one is right under it: not said again (owner, 30 Dec)");
+},{prefs:{autorest:false}});
+await test("The assessment again (owner, 30 Dec: \"shouldn't be asked every time\"): no welcome, no trainer question, the first question about them, and back leaves it",async page=>{
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:28,height:180,weight:80,goal:"gain",level:"some",days:3,assessedAt:"2026-11-01"});V.assess=false;V.tab="profile";(await import("/js/ui/render.js")).render();const b=document.createElement("button");b.id="tst";b.setAttribute("data-setup","1");document.getElementById("app").appendChild(b);b.click();});await pause(page,600);
+  eq(await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;return [V.assess,V.asd.step>0,document.querySelectorAll("#app [data-betrainer],#app [data-sheet='welmore'],#app [data-asuse]").length];}),[true,true,0],"straight to the questions");
+  await page.tap('#app .dhead [data-back], #app .dhead [data-asback]');await pause(page,600);
+  eq(await ev(page,"!!V.assess"),false,"back leaves");
+});
 await test("List view, one movement (owner, 26 Dec: smooth, not jumping around and bouncing): opening, closing and going from one to another, no row turns back, none drifts from the next, a name stays in its row, nothing inside moves on its own; the page scrolls only to show what would not fit, and with the heights",async page=>{
   await startWorkout(page);
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.active.view="list";V.lvShut=true;(await import("/js/ui/render.js")).render();window.scrollTo(0,0);});await pause(page,900);
@@ -7361,7 +7382,7 @@ await test("First run (WP-6): three welcome cards that swipe, then Build my plan
     "Food that follows your goal — in Arabic or English, offline".replace(" "," "),"Everything stays on this phone"],"the three cards, one sentence each");
   eq(await page.$$eval('#app .wel-card .art',a=>a.length),3,"each card a drawing in the app's line");
   eq(await navHidden(page),true,"no dock and no coach button on the welcome");
-  eq([await page.$('#app .dhead'),await page.$('#app [data-asnext]')!==null,await page.$('#app [data-welimport]')!==null],[null,true,true],"Build my plan and I have a plan already under the cards, no header to go back by");
+  eq([await page.$('#app .dhead'),await page.$('#app [data-asnext]')!==null,await page.$('#app [data-sheet="welmore"]')!==null],[null,true,true],"I want to train, and what they already have behind one line, no header to go back by");
   /* A sideways swipe moves the cards, not the page or the tab: only the dot changes. */
   const nodes=await page.evaluate(()=>{window.__k=[...document.querySelectorAll("#app .wel-card")];return window.__k.length;});
   const tr=await page.$eval('#app .wel-track',e=>{const r=e.getBoundingClientRect();return [r.x+r.width*0.8,r.y+r.height/2];});
@@ -7438,7 +7459,7 @@ await test("First run in Arabic: the welcome switches language in place, the car
   eq(await latin(),[],"no English on the first question");
 },{db:newbie()});
 await test("First run: I have a plan already opens the copy-in and lands on Training; the Today card's Build my plan line has a quiet Not now that sets it aside for a week, changing only the card; the assessment from Coach skips the welcome",async page=>{
-  await page.tap('#app [data-welimport]');await pause(page,600);
+  await page.tap('#app [data-sheet="welmore"]');await pause(page,400);await page.tap('#sheet [data-welimport]');await pause(page,600);
   eq(await ev(page,"[V.assess,V.tab,V.sheet,S.prefs.welcomed]"),[false,"train","timport","import"],"the copy-in sheet over Training");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,500);
   eq(await page.evaluate(()=>getComputedStyle(document.getElementById("nav")).visibility),"visible","the dock is there on Training");
@@ -11479,7 +11500,7 @@ await test("A coach adds someone, builds their whole plan with the app's own pag
   /* His phone: an app never used. */
   const c2=await env.ctx.browser().newContext({viewport:{width:393,height:852},hasTouch:true,serviceWorkers:"block"}),him=await c2.newPage();
   try{
-    await him.addInitScript(()=>localStorage.setItem("bunyan:notour","1"));await him.goto(page.url().split("#")[0]);await him.waitForSelector("[data-welinv]",{timeout:15000});await pause(him,2500);await share(him);await click(him,"[data-welinv]");await him.waitForSelector("#tm_txt");await him.fill("#tm_txt",inv);await click(him,"[data-tmread]");await him.waitForSelector('[data-tmjoin="1"]');
+    await him.addInitScript(()=>localStorage.setItem("bunyan:notour","1"));await him.goto(page.url().split("#")[0]);await him.waitForSelector('[data-sheet="welmore"]',{timeout:15000});await pause(him,2500);await share(him);await click(him,'[data-sheet="welmore"]');await him.waitForSelector("[data-welinv]");await click(him,"[data-welinv]");await him.waitForSelector("#tm_txt");await him.fill("#tm_txt",inv);await click(him,"[data-tmread]");await him.waitForSelector('[data-tmjoin="1"]');
     eq(await him.evaluate(async()=>/heart|"health"/.test(JSON.stringify((await import("/js/ui/view.js")).V.team.inv.who))),false,"what the coach said of his health is not in it");
     await click(him,'[data-tmjoin="1"]');const asked=await answer(him,{sex:"m",age:28,height:180,weight:90,goal:"lose"});eq(["goal","level","week","health","limits","avoid"].every(x=>asked.indexOf(x)>=0),true,"the whole assessment is his to answer: "+asked);
     await click(him,"[data-asuse]");await him.waitForSelector("#app [data-tmtake]",{timeout:15000});await click(him,"#app [data-tmtake]");await pause(him,500);
@@ -11522,7 +11543,7 @@ await test("A coach's workspace: a send let go of stays unsent; an update of the
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).ACT.wipe("DELETE");});await pause(page,400);
   eq(await page.evaluate(()=>[Object.keys(localStorage).filter(k=>/^bunyan:db:w_/.test(k)).length,JSON.parse(localStorage.getItem("bunyan:profiles")).length]),[0,1],"nothing of anyone is left");
   /* A new app: tapped by mistake, and back. */
-  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.assess=true;V.asd=A.draftFrom();(await import("/js/ui/render.js")).render();});await click("[data-welinv]");await click('#app [data-tmjoin="0"]');eq((await page.$$("[data-welinv]")).length,1,"back at the welcome");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");V.assess=true;V.asd=A.draftFrom();(await import("/js/ui/render.js")).render();});await click('[data-sheet="welmore"]');await click("#sheet [data-welinv]");await click('#app [data-tmjoin="0"]');eq((await page.$$('[data-sheet="welmore"]')).length,1,"back at the welcome");
 });
 
 /* 5.16: 856 exercises showed the library's long English steps, in the Arabic app too. */

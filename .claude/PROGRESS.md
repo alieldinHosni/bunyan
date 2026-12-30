@@ -1,3 +1,13 @@
+# BUNYAN 5.33 — the list view said plainly; the welcome only once — 30 December 2026
+
+Owner, of the list view: "The superset in the list view could be designed better so we can understand they are supersets … this i should show this next page … First time on this: it's obvious and unnecessary … animate and move smoothly and accurately with no bouncing at all."
+- **A superset** is one frame round its rows, named once ("back to back, then rest"), with a link between the pictures.
+- **ⓘ opens the exercise's page.** A folded row is one thing to tap, picture and all.
+- **"First time on this one" is gone**, in both views. Someone new to weights is still told how heavy to pick. Before the first set the open row says today's suggestion in a few words, from the same `recommend`; a pain flag or the plan's own notes are one line that opens the rest.
+- The row opens and closes quicker (240 to 380 ms) and the tick no longer springs past its size. How hard a set was is asked inside the card (it lay over the row under it).
+- A "Next" button at the foot of the card was tried and taken out: "it's a list view, they already see what's next".
+- **The welcome** (owner: "shouldn't be asked every time I take the assessment when I am already logged in"): I want to train, I am a trainer, and one line for an invitation, a plan or a backup. The assessment taken again starts at the first question about the person; back leaves it.
+
 # BUNYAN 5.32 — trainer and trainee — 30 December 2026
 
 Owner: "the app should have two options, to be a trainer, be a trainee. If you are a trainer you could still use the app normally, but still have that extra part … the trainer will have two things: a coach normally, that we have in the app, and a trainer assistant … The trainee could use the app with either the app coach, or the trainer guide … the options that contradict with the trainer job should be automatically turned off".

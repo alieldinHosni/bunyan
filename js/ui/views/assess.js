@@ -25,7 +25,7 @@ import {exName, planName} from "../../i18n/exnames.js";
 import {S} from "../../state.js";
 import {fmtW, toDisp, toKg, wUnit} from "../../units.js";
 import {esc, fmtN, num, today} from "../../util.js";
-import {V} from "../view.js";
+import {SHEETS, V} from "../view.js";
 import {backArrow} from "../nav.js";
 import {importName} from "../../engine/meals.js";
 import {ceilingFor, recoverOf, statusOf} from "../../coach/landmarks.js";
@@ -111,7 +111,10 @@ var OPT={goal2:"goals2",nolift:"nolift",avoid:"avoid",likes:"likes"};
 /* Begun from what a coach already answered (5.27, js/ui/team.js join): only what is theirs to say is asked, who they
    are and their health and what they do not eat; the rest is the coach's plan. */
 var OWN=/^(intro|lapse|sex|women|preg|birth|birthfeed|birthnow|birthrun|height|weight|older|limits|health|medicine|diet|avoid|food|result)$/;
-function shown(s,a){return !(a.known&&!OWN.test(s))&&asked(s,a,s==="birthrun"?birthStage(profileOf(a)):"");}
+/* Again, for someone who has answered before (owner, 30 Dec: "shouldn't be asked every time I take the assessment when I am
+   already in the app"): no welcome and no "what is Bunyan for", straight to the first question about them. */
+function draftAgain(){var a=draftFrom();if(S.onboarded&&(S.profile||{}).assessedAt){a.again=1;a.step=nextStep(a,1);}return a;}
+function shown(s,a){return !(a.again&&s==="use")&&!(a.known&&!OWN.test(s))&&asked(s,a,s==="birthrun"?birthStage(profileOf(a)):"");}
 /* The last question before the plan. */
 function lastStep(a){return nextStep(a,1)===STEPS.length-1;}
 /* A coach card's one question (setupstep) with the screens that belong to it. */
@@ -574,7 +577,7 @@ function body(a){
      +pic("gear","bw",t("Bodyweight only"),t("No equipment: the floor and your own weight."),a.gear==="bw","pushup")
      +pic("gear","custom",t("Something else"),t("Pick exactly what you have"),a.gear==="custom","kit")+'</div>';}
   else if(s==="gearx"){
-    h+=q(t("What do you have?"));
+    h+=q(t("An invitation or a plan"));
     h+=kitPicker(a.kit||[],a.kq,"as_kq");}
   /* Body weight has two weeks in it: with something to hang from there are chin-ups for the back and
      biceps, without there are not (4.62, engine/plan.js needsBar). */
@@ -1008,14 +1011,20 @@ function vAssess(){
     h+=stones(qs,qi)+stepsHead(s,qs);
   /* Each question is its own (3.82): the one before never turns into it, piece by piece. */
   h+='<div class="as" data-k="as:'+s+'">'+body(a)+'</div>';
-  if(wel)h+='<div class="as-nav wel-nav"><button class="btn" data-asnext="1">'+t("Build my plan")+'</button></div>'
-     +'<button class="btn g wel-tr" data-betrainer="new">'+t("I am a trainer")+'</button><button class="tlink wel-have" data-welinv="1">'+t("I was invited by a trainer")+'</button><button class="tlink wel-have" data-welimport="1">'+t("I have a plan already")+'</button>'
-     /* A new phone: the log comes back with its code (engine/backup.js). */
-     +(canAuto()?'<button class="tlink wel-have" data-import="1">'+t("I have a backup")+'</button>':'');
+  if(wel)h+='<div class="as-nav wel-nav"><button class="btn" data-asnext="1">'+t("I want to train")+'</button>'
+     +'<button class="btn g" data-betrainer="new">'+t("I am a trainer")+'</button></div>'
+     /* Everything else someone may come with, behind one line. */
+     +'<button class="tlink wel-have" data-sheet="welmore">'+t("I have an invitation or a plan")+'</button>'
+     ;
   else if(s!=="result"){
     /* Checked on Next rather than by disabling it: typing must not redraw the screen. */
     h+='<div class="as-nav">'
      +'<button class="btn" data-asnext="1">'+t(s==="intro"?"Start":(a.only?onlyLast(a):lastStep(a))?"See my plan":OPT[s]&&!(a[OPT[s]]||[]).length?"Skip":"Next")+'</button></div>';}
   return h;}
 
-export {doesFood, doesTrain, stagesFor, liftFind, liftsFilter, takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, kitOf, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};
+/* What someone already has: an invitation, a plan of their own, or, on a new phone, the log with its code (engine/backup.js). */
+SHEETS.welmore=function(){
+  var r=function(a,ic,nm,sub){return '<button class="srow" '+a+'><span class="gtile">'+glyph(ic)+'</span><span class="srow-t"><span class="srow-n">'+esc(t(nm))+'</span><span class="srow-s">'+esc(t(sub))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';};
+  return '<h2>'+esc(t("An invitation or a plan"))+'</h2><div class="sg-list">'+r('data-welinv="1"',"people","An invitation","From your trainer")+r('data-welimport="1"',"clipboard","A plan","A file or text, copied in")
+    +(canAuto()?r('data-import="1"',"restore","A backup","From another phone"):'')+'</div>';};
+export {draftAgain, doesFood, doesTrain, stagesFor, liftFind, liftsFilter, takeOption, likesFilter, AUTO, GROUP_OF, nextStep, onlyLast, shown, ftIn, hInches, activityOf, buildLine, draftFrom, foodPrefs, FOCUS_MAX, GEARS, gearOf, kitOf, preview, previewKey, profileOf, skipOf, stageRun, STAGES, STEPS, vAssess, youBad, youOk, youWhy};

@@ -128,7 +128,7 @@ const IOS="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/60
 const L=await phone("lina",{hash:l2,ua:IOS});eq(await L.p.$$eval("[data-tmlinkcopy]",a=>a.length),1,"in an iPhone's Safari: open it in the app, before anything is used up");await L.shot("l1_ios");
 await L.tap("[data-tmlinkgo]");await L.p.waitForSelector('[data-tmjoin="1"]');await L.shot("l2_join");await L.tap('[data-tmjoin="1"]');eq(await L.ev("[!!V.assess,S.helpers.length,!!S.helpers[0].lv]"),[true,1,true],"accepted: the questions first");
 /* A link pasted, as a message is. */
-const P=await phone("paste");await P.tap("[data-welinv]");await P.p.fill("#tm_txt",inv);await P.tap("[data-tmread]");eq(await until(()=>P.ev("V.team&&V.team.err==='used'")),true,"pasted, a link is read as a link; this one is used");
+const P=await phone("paste");await P.tap('[data-sheet="welmore"]');await P.tap("[data-welinv]");await P.p.fill("#tm_txt",inv);await P.tap("[data-tmread]");eq(await until(()=>P.ev("V.team&&V.team.err==='used'")),true,"pasted, a link is read as a link; this one is used");
 /* Someone removed before they opened their invitation: it opens nothing. */
 await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Nour");await C.tap("[data-tmwhogo]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.tap('[data-tminvsend="share"]');
 const l3=(/#j=\S+/.exec(await C.sent())||[""])[0];await C.ev("ac.ACT.tmdrop('',S.people.filter(x=>x.name==='Nour')[0].id)");await wait(900);const G=await phone("nour",{hash:l3});eq(await until(()=>G.ev("!!(V.team&&V.team.err)")),true,"an invitation called back opens nothing");

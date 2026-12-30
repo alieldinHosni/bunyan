@@ -35,7 +35,7 @@ import {fmtW} from "../../units.js";
 import {render} from "../render.js";
 import {toast as sayToast, V} from "../view.js";
 import {VERSION} from "../../version.js";
-import {AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, kitOf, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
+import {draftAgain, AUTO, GROUP_OF, hInches, liftFind, nextStep, onlyLast, shown, buildLine, draftFrom, FOCUS_MAX, foodPrefs, gearOf, kitOf, profileOf, skipOf, takeOption, stageRun, stagesFor, STAGES, STEPS, doesFood, doesTrain} from "../views/assess.js";
 import {isPreg, EXTRA_MAX, EXTRA_OK, goalOf, GOALS, goalsOf} from "../../data/goals.js";
 import {evenSays, rebase, traced, untrace} from "../../engine/drift.js";
 import {lastMonth, monthlyNow, monthlyOpen} from "../../engine/monthly.js";
@@ -286,7 +286,7 @@ function pcFix(id,opt){
     saveDB();render();
     toast(say,function(){K.forEach(function(k){if(was[k]===null&&k!=="gear")delete S[k];else S[k]=was[k];});saveDB();render();});return;}
   if(act==="step"){V.pcheck=false;askStep(f.fix.step);return;}
-  if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
+  if(act==="assess"){V.pcheck=false;pushNav();V.assess=true;V.asd=draftAgain();render();window.scrollTo(0,0);return;}
   var prog=split(),before={goals:JSON.parse(JSON.stringify(S.goals)),goal:S.profile.goal,eta:S.profile.goalEta,pace:S.profile.paceAt,
     days:prog?JSON.parse(JSON.stringify(prog.days)):null,dis:JSON.parse(JSON.stringify(S.pcDismiss||{})),took:JSON.parse(JSON.stringify(S.pcTook||{})),
     energy:S.energy?JSON.parse(JSON.stringify(S.energy)):null};
@@ -363,7 +363,7 @@ function moApply(kind){
   var r=monthlyOpen()||monthlyNow(lastMonth(today())),x=r&&r.changes.filter(function(y){return y.kind===kind;})[0];if(!x)return;
   if(kind==="weigh"){moDid(kind);saveDB();openSheet("weigh");return;}
   if(kind==="food"){moDid(kind);saveDB();resetNav();V.tab="food";render();window.scrollTo(0,0);return;}
-  if(kind==="reassess"){moDid(kind);saveDB();pushNav();V.assess=true;V.asd=draftFrom();render();window.scrollTo(0,0);return;}
+  if(kind==="reassess"){moDid(kind);saveDB();pushNav();V.assess=true;V.asd=draftAgain();render();window.scrollTo(0,0);return;}
   var snap=JSON.parse(JSON.stringify({profile:S.profile,goals:S.goals,programs:S.programs,activeProgram:S.activeProgram,moDid:S.moDid||null})),msg="";
   if(kind==="days"){
     targetsFollow(function(){setDays(x.to);});
@@ -438,7 +438,7 @@ function slideAs(dir){stepTo(dir,"#app .as",function(){render();window.scrollTo(
 var autoT=0,AUTO_MS=280;
 function register(){
   /* The assessment, from Explore, Home or Profile: a fresh draft from what is saved. */
-  key("setup",function(){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftFrom();
+  key("setup",function(){if(V.sheet)closeSheet();pushNav();V.assess=true;V.asd=draftAgain();
     /* Not set up, and the welcome already seen: straight to the first question. */
     if(!S.onboarded&&S.prefs.welcomed)V.asd.step=1;
     render();window.scrollTo(0,0);return;});
@@ -538,13 +538,13 @@ function register(){
   key("welimport",function(){S.prefs.welcomed="import";saveDB();V.assess=false;V.asd=null;resetNav();V.tab="train";V.train="days";V.tdate=null;
     render();window.scrollTo(0,0);V.tp=null;V.tierr="";V.tibusy=false;openSheet("timport");return;});
   /* Invited by a coach: their message is pasted, and read (js/ui/team.js). */
-  key("welinv",function(){V.assess=false;V.asd=null;resetNav();V.pset=false;V.tab="profile";V.team={p:"paste",inv:1};render();window.scrollTo(0,0);teamLib(function(){render();});return;});
+  key("welinv",function(){V.sheet=null;V.assess=false;V.asd=null;resetNav();V.pset=false;V.tab="profile";V.team={p:"paste",inv:1};render();window.scrollTo(0,0);teamLib(function(){render();});return;});
   /* Not set up, on the Today card: set aside for a week (todayPlan); Coach keeps it. */
   key("setuplater",function(){var b=S.setupLater;S.setupLater=addDaysISO(today(),7);saveDB();render();
     toast(t("Set aside for a week. The assessment is in Profile any time."),function(){if(b)S.setupLater=b;else delete S.setupLater;saveDB();render();});return;});
   on(function(D){return D.asback&&V.asd;},function(){clearTimeout(autoT);var a=V.asd;
     /* One question on its own: back from the plan is the question; back from the question is out. */
-    if(a.add&&nextStep(a,-1)<=0){goBack();return;}
+    if((a.add||a.again)&&nextStep(a,-1)<=0){goBack();return;}
     if(a.only){var g=(GROUP_OF[a.only]||[a.only]).filter(function(x){return shown(x,a);}),gi=g.indexOf(STEPS[a.step]);
       if(STEPS[a.step]==="result"){a.step=STEPS.indexOf(g[g.length-1]);slideAs(-1);}
       else if(gi>0){a.step=STEPS.indexOf(g[gi-1]);slideAs(-1);}

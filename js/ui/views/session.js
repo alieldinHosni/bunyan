@@ -67,6 +67,8 @@ function groupNext(list,i){
   return null;}
 /* In a list: the first of a superset says so, and those done with it have a plus (owner, 28 Dec, of "A1" and "A2":
    nobody knew them). */
+/* Where it stands among the exercises done with it: 1 the first, 2 between, 3 the last; 0 on its own. */
+function groupSpot(list,i){var run=groupRun(list,i),k=run.indexOf(i);return run.length<2?0:k===0?1:k===run.length-1?3:2;}
 function groupLabel(list,i){
   var run=groupRun(list,i);return run.length<2?"":run[0]===i?t("Superset"):"+";}
 /* prefs.rpe: "every" asks on all sets, "last" only on the final one, "off" never. */
@@ -205,12 +207,9 @@ function exNotes(e,row,p,timed){
   /* Simple mode: only the plan's own cue, nothing the app works out. */
   if(!featOn("suggest"))return e.planned&&e.planned.note?'<p class="sl-note" data-k="slnote"><span class="sc-cue">'+esc(e.planned.note)+'</span></p>':"";
   var rec=recommend(e),out=[];
-  if(!p&&!timed)
-    out.push(num(e.planned.w0)
-      ?esc(t("First time on this one. Your plan starts it at"))+' <b>'+fmtW(e.planned.w0)+'</b>.'
-      :esc(t(S.profile&&S.profile.level==="new"
-        ?"First time on this one. Pick a weight you could lift three or four more times than the reps asked, and learn the movement before adding load."
-        :"First time on this one. Use the first set to find a working weight, then settle in.")));
+  /* That it is the first time is plain from "Last time" being empty (owner, 30 Dec: "obvious and unnecessary"); someone new to
+     weights is still told how heavy. */
+  if(!p&&!timed){if(!num(e.planned.w0)&&S.profile&&S.profile.level==="new"&&!(bwShare(e.name)>0)&&(exMedia(e.name)||{}).e!=="Bodyweight")out.push(esc(t("Pick a weight you could lift three or four more times.")));}
   /* Back on a lift after six weeks or more (engine/lifts.js): today's weight is found,
      not taken from then; last time is in the rows, for reference. */
   else if(rec&&rec.gap)out.push(esc(t("Last time"))+' <b><span class="num">'+esc(rec.last)+'</span></b> · '+esc(shortd(rec.lastDate))+'. '+esc(t(rec.note)));
@@ -218,6 +217,19 @@ function exNotes(e,row,p,timed){
   /* The coach's cue for it, from an imported plan or a note of your own. */
   if(e.planned.note)out.push('<span class="sc-cue">'+esc(e.planned.note)+'</span>');
   return out.length?'<p class="sl-note" data-k="slnote">'+out.join(" ")+'</p>':"";}
+/* Today's suggestion in a few words, for the head of an open row of the list (js/ui/worklist.js): what to lift against last
+   time, before the first set. "" when there is nothing to go by. */
+function todaySay(e,row){
+  if(!row||row.wu||isActivity(e.name)||!featOn("suggest")||e.sets.some(function(x){return !x.wu;}))return "";
+  var r=recommend(e);if(!r)return "";
+  if(r.gap)return esc(t("A long time since the last one: start lighter."));
+  if(r.amrap)return esc(t("As many clean reps as you can. Beat last time."));
+  if(r.hold==="pain")return esc(t("It hurt last time: no heavier, and stop if it comes back."));
+  if(r.est)return esc(t("Estimated from your best set. Adjust after the first."));
+  if(r.bw||!num(r.w))return r.bw?esc(t("One more rep than last time")):"";
+  var d=Math.round((num(r.w)-parseFloat(r.last))*100)/100;
+  return d>0?fill1(t("{w} more than last time"),fmtW(d)):d<0?fill1(t("{w} less than last time"),fmtW(-d)):esc(t("Same weight, one more rep"));}
+function fill1(s,w){return esc(s).replace("{w}",'<b><bdi>'+esc(w)+'</bdi></b>');}
 /* The plates line's words for a total, kg: "" when there is nothing to load. The
    field's typing updates it in place (handlers/fields.js), the rest of the card as it is. */
 function plateLine(w){
@@ -334,6 +346,7 @@ function listKit(a,e){
   var run=e?groupRun(a.entries,V.logIdx):[];
   return {rowPlan:rowPlan,rowsFor:rowsFor,groupLabel:groupLabel,cue:condCue,mmss:mmss,clock:sessionClock(a),
     rpeAsk:vRpeAsk,logControl:vLogControl,tempo:exTempoAttr,kind:kindOfSet,
+    spot:groupSpot,say:function(x){return isActivity(x.name)?"":todaySay(x,curRow(x));},
     ask:function(x){return isActivity(x.name)?esc(tm(muscleOfEntry(x)).trim()):askedLine(x);},
     notes:function(x){return focusNotes(a,x,isActivity(x.name)?null:curRow(x));},
     /* The bar with its plates, as the one-exercise view draws it. */
