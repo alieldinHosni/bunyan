@@ -1,3 +1,7 @@
+# BUNYAN 5.43 — Mode on one line — 30 December 2026
+
+Owner, of the Mode row: "Same line it should be." It was, in the test browser; an iPhone's letters are wider and the three choices went under the name. The control closes up to its words before it does that now, Language's too, and goes under only with large text on a small phone. Tested with letters 14% wider, 360 to 393 px, both languages.
+
 # BUNYAN 5.42 — pictures that lean sideways out — 30 December 2026
 
 Owner, of three of 5.41's pictures: "Those didn't pass for sure?" They should not have. The checks went joint by joint and missed the whole body: in the Snatch-Grip Romanian Deadlift he leans along the bar, not over it; in the Bodyweight Good Morning the hips and knees face us while the back leans to the side.
