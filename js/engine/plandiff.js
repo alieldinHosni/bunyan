@@ -3,22 +3,27 @@
    workout, and what about it; the words are the screen's (js/ui/trainerplan.js sayDiff).
 
    → [{k, d: the workout or the meal, n: what it is about, a: what it was, b: what it is}]. k: swap, add, rm, dose, rest,
-   amt, day+, day-, wd, name. Pure. */
+   amt, ord, day+, day-, wd, name. Pure. */
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
 /* Two lists of things with a name: what went, what came, and one in another's place (da, db: its sets and reps, when those are others too). */
 function lists(A,B,name,d,out,of){
-  var inA={},inB={};A.forEach(function(x){inA[name(x)]=x;});B.forEach(function(x){inB[name(x)]=x;});
-  B.forEach(function(x,i){
-    if(inA[name(x)]){of(inA[name(x)],x);return;}
-    var o=A[i];
-    if(o&&!inB[name(o)]&&!o._t){o._t=1;var z={k:"swap",d:d,a:name(o),b:name(x)};if(o.sets&&(o.sets!==x.sets||o.lo!==x.lo||o.hi!==x.hi)){z.da=[o.sets,o.lo,o.hi];z.db=[x.sets,x.lo,x.hi];}out.push(z);}
-    else out.push({k:"add",d:d,n:name(x),b:x});});
-  A.forEach(function(x){if(x._t)delete x._t;else if(!inB[name(x)])out.push({k:"rm",d:d,n:name(x)});});}
+  /* The same name twice in a list is two things: the first and the second. */
+  var tag=function(l){var n={};return l.map(function(x){var k=name(x);n[k]=(n[k]||0)+1;return {k:k+"|"+n[k],n:k,x:x};});},P=tag(A),Q=tag(B),has=function(l,k){return l.filter(function(y){return y.k===k;})[0];},took=[];
+  Q.forEach(function(y,i){
+    var o=has(P,y.k);if(o){of(o.x,y.x);return;}
+    o=P[i];
+    if(o&&!has(Q,o.k)&&took.indexOf(o)<0){took.push(o);var z={k:"swap",d:d,a:o.n,b:y.n};if(o.x.sets&&(o.x.sets!==y.x.sets||o.x.lo!==y.x.lo||o.x.hi!==y.x.hi)){z.da=[o.x.sets,o.x.lo,o.x.hi];z.db=[y.x.sets,y.x.lo,y.x.hi];}out.push(z);}
+    else out.push({k:"add",d:d,n:y.n});});
+  P.forEach(function(o){if(took.indexOf(o)<0&&!has(Q,o.k))out.push({k:"rm",d:d,n:o.n});});
+  /* Those in both, one after the other as before? */
+  var a=P.filter(function(y){return has(Q,y.k);}).map(function(y){return y.k;}),b=Q.filter(function(y){return has(P,y.k);}).map(function(y){return y.k;});
+  if(!same(a,b))out.push({k:"ord",d:d});}
 function diffProg(p,q){
   var out=[];if(!p||!q)return out;
-  var ex=function(e){return e.name;},gone=p.days.length-q.days.length,at=function(d,i){
-    /* The same workout: by its name, else in the same place when none was added or taken out. */
-    var y=q.days.filter(function(z){return z.name===d.name;});return y.length===1?y[0]:!gone&&q.days[i]&&!p.days.some(function(z){return z.name===q.days[i].name;})?q.days[i]:null;},met=[];
+  var ex=function(e){return e.name;},even=p.days.length===q.days.length,named=function(l,n){return l.filter(function(z){return z.name===n;});},at=function(d,i){
+    /* The same workout: by its name, the first Upper with the first; else in the same place when none was added or taken out. */
+    var A=named(p.days,d.name),B=named(q.days,d.name),k=A.indexOf(d);
+    return A.length===B.length||B[k]?B[k]:even&&q.days[i]&&!named(p.days,q.days[i].name).length?q.days[i]:null;},met=[];
   p.days.forEach(function(d,i){
     var y=at(d,i);if(!y){if(d.ex.length)out.push({k:"day-",n:d.name});return;}
     met.push(y);

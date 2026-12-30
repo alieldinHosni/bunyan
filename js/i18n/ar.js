@@ -6,6 +6,13 @@ import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
 var AR={
+"{x} changed the program after you edited it.":"غيّر {x} البرنامج بعد تعديلك له.",
+"{x} changed the meals after you edited them.":"غيّر {x} الوجبات بعد تعديلك لها.",
+"Yours would replace it.":"إن أرسلت نسختك فستحل محلها.",
+"Keep mine":"أبقِ نسختي",
+"Use theirs":"استخدم نسخته",
+"In a new order":"بترتيب جديد",
+"They":"المتدرب",
 "Light or dark like my phone":"فاتح أو داكن مثل هاتفي",
 "Answers":"الإجابات",
 "They do not share their workouts.":"لا يشارك تمارينه معك.",

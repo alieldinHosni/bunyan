@@ -36,7 +36,7 @@ import {dropSpace, leave, openStudio, spaceOf, register as studioTaps, studioHom
 import {draftFrom, nextStep} from "./views/assess.js";
 import {askConfirm, ACT, closeSheet, openSheet} from "./actions.js";
 import {has, key} from "./handlers/registry.js";
-import {bar as planBar, diffOf, inside, register as planTaps, sayDiff, syncBar, vEating, vTraining} from "./trainerplan.js";
+import {bar as planBar, clashCard, diffOf, inside, register as planTaps, sayDiff, settle, syncBar, vEating, vTraining} from "./trainerplan.js";
 import {addLog, freshOf} from "../engine/team.js";
 import {isTrainer, ledBy} from "../engine/role.js";
 import {usesFood, usesTrain} from "../engine/feat.js";
@@ -362,11 +362,11 @@ function vPerson(){
   var x=byId(people(),V.team.id);if(!x){V.team={p:"people"};return vPeople();}
   if(!x.up)return vSetting(x);
   /* One workout or one meal of theirs, open (js/ui/trainerplan.js). */
-  if(may2(x)){var one=inside(x);if(one)return one;}
+  if(openOne()){var one=inside(x);if(one)return one;}
   var u=x.up,v=V.team.v||(isNewAsm(x)?"asm":"now");if(v==="plan")v="train";var h='<div class="fs tm">'+top(x.name||t("Someone"),x.gone?t("They stopped sharing."):x.lv?t("Live")+" · "+since(x.up.at):fill(t("Updated {d}"),{d:ago(u.day)}),x.gone?'':talkAct(x))
     +seg({items:[["now",t("Overview")],["train",t("Training")],["food",t("Food")],["asm",t("Answers")]],value:v,attr:"tmtab",label:x.name||t("Someone"),tabs:true,soft:true,key:"tmtab",cls:"tm-tabs"});
   return h+'<div class="tm-v2" data-k="tmv:'+v+'">'+(v==="train"?vTraining(x):v==="food"?vEating(x):v==="asm"?vAsm(x):vNow(x))+'</div>'+(/^(train|food)$/.test(v)?planBar(x):'')+'</div>';}
-function may2(x){return V.team.day!=null||V.team.meal!=null;}
+function openOne(){return V.team.wo!=null||V.team.ml!=null;}
 /* Not in Bunyan with this trainer yet: where it stands, and the one thing to do about it. */
 function vSetting(x){
   var st=function(on,b,sm){return '<li class="'+(on?'on':'')+'"><i aria-hidden="true">'+(on?fi("check"):'')+'</i><span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></li>';},sp=spaceOf(x.id);
@@ -420,11 +420,14 @@ function draftOf(x){
   if(!d)d=x.dr=Object.assign({program:"",meals:false,note:"",b:b,at:x.up.at},b);
   if(V.team){V.team.d=d;
     /* Built in their workspace (js/ui/studio.js): kept as the rest is. What has no place of its own here (carbs, fat) beside it. */
-    if(V.team.list){V.team.list.forEach(function(c){
+    if(V.team.list){
+      /* All that is changed is in it: what was here went into the workspace when it was opened. */
+      if(V.team.whole){Object.keys(d).forEach(function(k){if(k!=="note"&&k!=="progB"&&k!=="foodB")delete d[k];});Object.assign(d,{program:"",meals:false,b:b,at:x.up.at},b);V.team.whole=null;}
+      V.team.list.forEach(function(c){
       if(c.f==="program"){d.prog=c.now;d.program="";}else if(c.f==="meals"){d.food=c.now;d.meals=false;}else if(c.f==="goal"||b[c.f]!==undefined)d[c.f]=c.now;
-      else d.more=(d.more||[]).filter(function(y){return y.f!==c.f;}).concat({f:c.f,was:c.was,now:c.now});});V.team.list=null;saveDB();}}
+      else d.more=(d.more||[]).filter(function(y){return y.f!==c.f;}).concat({f:c.f,was:c.was,now:c.now});});V.team.list=null;settle(x,d);saveDB();}}
   /* Theirs moved on while this page is open: what was not touched here moves with it. */
-  if(d.b&&d.at!==x.up.at){Object.keys(b).forEach(function(f){if(d[f]===d.b[f])d[f]=b[f];});d.b=b;d.at=x.up.at;}
+  if(d.b&&d.at!==x.up.at){Object.keys(b).forEach(function(f){if(d[f]===d.b[f])d[f]=b[f];});d.b=b;d.at=x.up.at;settle(x,d);}
   return d;}
 function amt(f,v){return n(fmtN(v))+(UNIT[f]?' '+esc(t(UNIT[f])):"");}
 /* ---- the coach's sheets ---------------------------------------------------------------------- */
@@ -463,7 +466,7 @@ SHEETS.tmed=function(){
   return h+noteBox(d.note)+sendBtn(x,'data-tmout="'+esc(x.id)+'" data-now="1"')+'<button class="btn g tm-b" data-tmkeep="1">'+esc(t("Change something else too"))+'</button>';};
 SHEETS.tmsend=function(){
   var x=byId(people(),(V.sd||{}).id);if(!x)return "";
-  return '<h2>'+esc(fill(t("Send to {x}"),{x:x.name||t("them")}))+'</h2><div class="tp-sy">'+changesOf(x).map(function(c){var l=diffOf(x,c.f);return (l.length?l:[c.f==="meals"?esc(t("A new meal plan")):sentSays(c)]).map(function(y){return '<p>'+y+'</p>';}).join("");}).join("")+'</div>'+noteBox(draftOf(x).note)+sendBtn(x,'data-tmout="'+esc(x.id)+'" data-now="1"')+(changesOf(x).length?'<button class="tlink d fs-alt" data-tpundo="1">'+esc(t("Undo all"))+'</button>':'');};
+  return '<h2>'+esc(fill(t("Send to {x}"),{x:x.name||t("them")}))+'</h2>'+clashCard(x,"prog")+clashCard(x,"food")+'<div class="tp-sy">'+changesOf(x).map(function(c){var l=diffOf(x,c.f);return (l.length?l:[c.f==="meals"?esc(t("A new meal plan")):sentSays(c)]).map(function(y){return '<p>'+y+'</p>';}).join("");}).join("")+'</div>'+noteBox(draftOf(x).note)+sendBtn(x,'data-tmout="'+esc(x.id)+'" data-now="1"')+(changesOf(x).length?'<button class="tlink d fs-alt" data-tpundo="1">'+esc(t("Undo all"))+'</button>':'');};
 /* A person: their name, their email, the group they are in. In a workspace it is that person's (js/ui/studio.js). */
 function whoNow(){return working()?S.work:byId(people(),(V.sd||{}).id)||{};}
 SHEETS.tmwho=function(){
@@ -727,7 +730,7 @@ function register(){
   key("tmadd2",function(){openSheet("tmwho",{});return;});
   has("tmfl",function(D){V.team.fl=D.tmfl;render();return;});
   key("tmgrp",function(D){var e=document.getElementById("tm_wg");if(e)e.value=D.tmgrp;return;});
-  key("tmopen",function(D){var x=byId(people(),D.tmopen);if(x)openStudio(x,mealSig,takeProgram,x.up&&(answerOf(x)||x.done&&ansOf(x,x.done)));return;});
+  key("tmopen",function(D){var x=byId(people(),D.tmopen);if(x)openStudio(x,mealSig,takeProgram,x.up&&(answerOf(x)||x.done&&ansOf(x,x.done)),x.up&&x.up.may?changesOf(x):[]);return;});
   key("tmwhogo",function(D){
     var g=function(i){return String((document.getElementById(i)||{}).value||"").trim();},nm=g("tm_wn").slice(0,40),m=g("tm_wm"),gr=g("tm_wg").slice(0,24),e=document.getElementById("tm_err");
     if(!nm){e.textContent=t("Write their name first.");return;}

@@ -11589,6 +11589,23 @@ await test("A trainee's training and food, for who trains them (5.35, owner, 30 
   await click("#tp_bar .btn");eq(await page.$$eval("#sheet .tp-sy p",a=>[a.length,/3 × |4 × /.test(a[0].textContent),/→/.test(a[1].textContent),/200.*210/.test(a[2].textContent)]),[3,true,true,true],"each said by itself");
   eq(await page.evaluate(()=>window.__mine()===window.__was),true,"the trainer's own plan is as it was");
   await click("#sheet [data-tpundo]");eq(await page.$$eval("#tp_bar .btn",a=>a.length),0,"undone, nothing is left to send");
+  /* From the review of it, 30 Dec. A day of the week strip is a day, not a workout; back from a workout is Training. */
+  const at=o=>page.evaluate(async o=>{const V=(await import("/js/ui/view.js")).V;V.team=Object.assign({p:"person",id:V.team.id},o);(await import("/js/ui/render.js")).render();},o),sel=`#app [data-tpday="${await page.evaluate(()=>window.__d)}"]`;
+  await at({v:"now"});await click('#app [data-tmday="1"]');eq(await page.$$eval("#app .tm-tabs",a=>a.length),1,"a day of the week strip stays on the overview");
+  await at({v:"train"});await click(sel);await click("#app [data-back]");eq(await page.$eval('#app .tm-tabs [aria-selected="true"],#app .tm-tabs .on',e=>e.getAttribute("data-tmtab")),"train","back from a workout: Training");
+  /* Changed here, then another thing in the workspace: both are sent. */
+  await click(sel);await click('#app [data-tpex="0"]');await click('#sheet [data-tpset="sets|1"]');await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
+  await at({v:"train"});await click('#app [data-tmed$="|program"]');await click("#sheet [data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');
+  await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal+=100;st.saveDB();});await click("#app [data-stout]");await pause(page,400);await click("#tp_bar .btn");
+  eq(await page.$$eval("#sheet .tp-sy p",a=>a.map(e=>/→/.test(e.textContent)).length),2,"the sets and the calories");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
+  /* They change it themselves meanwhile: said, and theirs is not lost unasked. The sheet of an exercise follows it, not its place. */
+  await click(sel);const nm=await page.$eval("#app .tp-e b",e=>e.textContent);
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),x=st.S.people[0],u=JSON.parse(JSON.stringify(x.up));u.prog.program.days[window.__d].ex.push({name:"Plank",sets:3,lo:30,hi:45,rest:60});u.at=Date.now()+1e3;x.up=u;});await at({v:"train"});
+  eq(await page.$$eval("#app .tp-cl",a=>a.length),1,"both changed it: which one is asked");await click('#app [data-tpclash="prog|theirs"]');eq([await page.$$eval("#app .tp-cl",a=>a.length),await ev(page,"!!S.people[0].dr.prog")],[0,false],"theirs is kept");
+  await click(sel);await click('#app [data-tpex="0"]');await page.evaluate(async()=>{const x=(await import("/js/state.js")).S.people[0],u=JSON.parse(JSON.stringify(x.up));u.prog.program.days[window.__d].ex.reverse();u.at=Date.now()+2e3;x.up=u;});await click("#sheet [data-tprm]");
+  eq((await page.$$eval("#app .tp-e b",a=>a.map(e=>e.textContent))).indexOf(nm),-1,"the one that was open is the one taken out");
+  eq(await page.evaluate(async()=>{const D=await import("/js/engine/plandiff.js"),e=(n,s)=>({name:n,sets:s||3,lo:8,hi:12,rest:90}),P=(...d)=>({name:"A",days:d.map(([n,...x])=>({name:n,wd:[],ex:x}))}),k=(a,b)=>D.diffProg(a,b).map(y=>y.k).join();
+    return [k(P(["Upper",e("a")],["Lower",e("b")],["Upper",e("c")]),P(["Upper",e("a")],["Lower",e("b")],["Upper",e("c",4)])),k(P(["U",e("a"),e("b")]),P(["U",e("b"),e("a")])),k(P(["U",e("a"),e("b")]),P(["U",e("a")])),k(P(["U",e("a")]),P(["U",e("a")]))];}),["dose","ord","rm",""],"two workouts of a name, a new order, one taken out, nothing");
 });
 
 await test("Every exercise in the library says how it is done in a few short steps, in Arabic too",async page=>{
