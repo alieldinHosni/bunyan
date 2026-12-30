@@ -556,4 +556,15 @@ export var ALSO={
   "Single-Arm Machine Chest Press":"one arm chest press machine;unilateral chest press",
   "Single-Leg Calf Press":"one leg calf press;calf press on leg press",
   "Smith Machine Good Morning":"smith good morning",
-  "Wide-Grip Barbell Shrug":"wide shrug;snatch grip shrug"};
+  "Wide-Grip Barbell Shrug":"wide shrug;snatch grip shrug",
+  "Archer Pull-Up":"archer pullup;side to side pull-up;عقلة أرتشر",
+  "Bodyweight Good Morning":"air good morning;standing hip hinge",
+  "Box Pistol Squat":"single-leg box squat;one leg squat to box;pistol squat to chair;assisted pistol squat;سكوات رجل واحدة",
+  "Chest-to-Bar Pull-Up":"c2b pull-up;chest to bar;c2b",
+  "Commando Pull-Up":"mixed grip side pull-up;parallel grip commando",
+  "L-Sit Pull-Up":"l pull-up;l-sit chin",
+  "Marching Glute Bridge":"glute bridge march;bridge march;جسر مع رفع الركبة",
+  "Reverse Snow Angel":"prone snow angel;floor angel face down",
+  "Snatch-Grip Romanian Deadlift":"snatch grip rdl;wide grip rdl;رومانيان قبضة واسعة",
+  "Spiderman Push-Up":"spider push-up;spiderman pushups;ضغط سبايدرمان",
+  "Tuck L-Sit":"tucked l-sit;knees l-sit"};

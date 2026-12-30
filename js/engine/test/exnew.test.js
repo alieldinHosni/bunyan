@@ -18,7 +18,7 @@ function run(t){
   /* On a card (5.03): no two the same, and what an entry leaves out is put back. */
   var card={};Object.keys(EXDB).forEach(function(n){var k=(shownAs(n)||exShort(n)).toLowerCase().replace(/s$/,"");(card[k]=card[k]||[]).push(n);});
   t.eq(Object.keys(card).filter(function(k){return card[k].length>1;}),[],"no two cards say the same name");
-  t.eq(fillLib({"Knee/Hip Raise (Bent)":{m:"Core",e:"Machine"}})["Knee/Hip Raise (Bent)"],{m:"Core",e:"Machine",i:"KneeHip_Raise_Bent",x:[],c:0,d:"Beginner"},"what is left out of exercises.json");
+  t.eq(fillLib({"Knee/Hip Raise (Bent)":{m:"Core",e:"Machine"}})["Knee/Hip Raise (Bent)"],{m:"Core",e:"Machine",i:"KneeHip_Raise_Bent",x:[],c:0,d:"Beginner",p:"Pull"},"what is left out of exercises.json");
   t.eq([matchExercise("side plank").name,matchExercise("plate-loaded row").name,matchExercise("captain's chair knee raise").name],["Side Bridge","Leverage Iso Row","Knee/Hip Raise On Parallel Bars"],"a shown name is understood");
   var W=globalThis.EXERCISES_WAITING||{},N=Object.keys(W),kit=ITEMS.map(function(x){return x[0];}),bad=[],ar={},ids={};
   var MUS="Chest Back Shoulders Biceps Triceps Forearms Quads Hamstrings Glutes Adductors Calves Core Neck".split(" ");

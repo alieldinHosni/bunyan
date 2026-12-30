@@ -33,12 +33,13 @@ ids = sorted(set(filter(None, m[1].split(" "))) | set(files))
 write(p, s.replace(m[0], 'var SHOTS="%s"' % " ".join(ids)))
 load = lambda p: json.loads(read(p))
 wait, lib, steps = load("tools/exercises-waiting.json"), load("exercises.json"), load("setup.json")
+usual = dict(re.findall(r'(\w+):"([^"]+)"', re.search(r"var USUAL=\{(.*?)\}", read("js/data/exercises.js"))[1]))
 come = [n for n, v in wait.items() if v["i"] in files]
 for n in come:
     v = wait.pop(n); steps[n] = {"h": v.pop("h"), "H": v.pop("H")}
     # what js/data/exercises.js fillLib puts back is left out
     if v["i"] == re.sub(r"[^\w-]", "", n.replace(" ", "_"), flags=re.A): v.pop("i")
-    lib[n] = {k: x for k, x in v.items() if not (k == "x" and not x or k == "c" and not x or k == "d" and x == "Beginner")}
+    lib[n] = {k: x for k, x in v.items() if not (k == "x" and not x or k == "c" and not x or k == "d" and x == "Beginner" or k == "p" and x == usual.get(v["m"]))}
 if come:
     pack = lambda j: json.dumps(j, ensure_ascii=False, separators=(",", ":"))
     write("exercises.json", pack(lib)); write("setup.json", pack(steps))
