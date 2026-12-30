@@ -17,7 +17,7 @@ import {addProgram, adoptRestored, CUR, curProfile, isOwner, makeProgram, migrat
 import {checkBackup} from "../../schema.js";
 import {toDisp, toKg, wUnit} from "../../units.js";
 import {fmtN, num, today, uid} from "../../util.js";
-import {ACT, askConfirm, askText, openSheet, val} from "../actions.js";
+import {closeSheet, ACT, askConfirm, askText, openSheet, val} from "../actions.js";
 import {pushNav, resetNav} from "../nav.js";
 import {remindDays, remindFile} from "../youpage.js";
 import {applySky, forgetLocation, locate} from "../sky.js";
@@ -283,10 +283,16 @@ function register(){
     toast(t("Your meal plan is this one now."),function(){if(before)S.mealSlots=before;else delete S.mealSlots;saveDB();render();});
     return;});
   /* A coach, and the people one helps: their pages come when asked for (js/ui/team.js). */
+  /* Trainer or not (js/engine/role.js). From the welcome, the trainees come first: a plan of one's own can wait. */
+  key("betrainer",function(D){
+    S.prefs.trainer=D.betrainer==="0"?0:1;S.prefs.welcomed=S.prefs.welcomed||"trainer";saveDB();if(V.sheet)closeSheet();
+    if(D.betrainer==="0"){render();return;}
+    V.assess=false;V.asd=null;V.pset=false;V.tab="profile";V.team={p:"people"};render();window.scrollTo(0,0);teamLib(function(){render();});return;});
   key("team",function(D){pushNav();
     /* Read now: the bell lets it go. */
     var g=0;(D.team==="people"?S.people||[]:S.helpers||[]).forEach(function(x){if(x.gone===1){x.gone=2;g=1;}});if(g)saveDB();
-    V.pset=false;V.tab="profile";V.team={p:D.team==="people"?"people":"mine"};render();window.scrollTo(0,0);
+    V.pset=false;V.tab="profile";var go=String(D.team).split(":");
+    V.team=go[0]==="chat"?{p:"chat",id:go[1]}:go[0]==="asm"?{p:"person",id:go[1],v:"asm"}:{p:D.team==="people"?"people":"mine"};render();window.scrollTo(0,0);
     teamLib(function(){if(V.team)render();});return;});
   key("coach",function(){openSheet("coach");return;});
   key("addfriend",function(){

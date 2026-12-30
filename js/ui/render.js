@@ -40,6 +40,7 @@ import {fadeFrom, fadeTo, PAGE, settle, zoomFrom, zoomTo} from "./transit.js";
 import {syncCoach} from "./coachfab.js";
 import {keepRead} from "./liveread.js";
 import {simple} from "../engine/feat.js";
+import {isTrainer, ledBy} from "../engine/role.js";
 import {featOn, homeTab, tabOn} from "../engine/feat.js";
 import {warmSoon} from "./chatload.js";
 
@@ -288,6 +289,8 @@ function render(){
      has noticed, counted once from it: the bell shows it. Worked out only when there is a coach. */
   headFresh();V.advice=featOn("coach")?adviceCount():0;V.bellDot=!V.advice&&featOn("coach")&&(V.tab==="food"||V.tab==="train")?notesNew():0;
   var h="",inwork=!!(curProfile()||{}).work;
+  /* A trainer never answers the assessment for someone: whatever asked for it in their plan's pages leads to the plan's own page. */
+  if(inwork&&V.assess){V.assess=false;V.asd=null;V.tab="profile";V.fplan=null;V.train="days";}
   /* Someone's plan being built (js/ui/studio.js): Training, Food and Profile have one page there, and every page
      inside says whose plan it is. */
   if(V.assess)h=vAssess();
@@ -361,12 +364,13 @@ function render(){
   /* From Coach too (owner, 19 Dec: Next went under the dock): the assessment is a flow of
      its own, full screen, its way out the back arrow. */
   if(V.assess&&!(V.asd&&V.asd.done&&S.onboarded))focus=true;
-  if(inwork||V.team&&(V.team.p==="join"||V.team.inv===1))focus=true;
+  if(inwork||V.team&&(V.team.p==="join"||V.team.p==="chat"||V.team.inv===1))focus=true;
   document.body.classList.toggle("focus",focus);document.body.classList.toggle("inwork",inwork);
   /* The workout itself is flat: no ground, no drawing behind it (workout-spec.md). */
   document.body.classList.toggle("wkflat",focus&&!!(S.active||S.run)&&!V.assess);
   /* The dock is built once and only its state changes after that — see dock.js. */
-  syncDock(document.getElementById("nav"),V.tab);
+  syncDock(document.getElementById("nav"),V.tab==="profile"&&V.team&&/^(people|person)$/.test(V.team.p)&&isTrainer()?"team":V.tab);
+  document.body.classList.toggle("led",!!ledBy());
   /* The place's picture on the ground (js/ui/bgart.js); the assessment is Coach's. */
   syncBgArt(groundOf());
   ensureRunWatch();paintCardMap();

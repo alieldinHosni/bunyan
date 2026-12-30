@@ -8,7 +8,7 @@
 
    Kept on the pair: lv (it is live), at the coach's: tt (the last note read), q (what was sent and is not answered),
    qs (not gone yet, and what the other phone is told); at the other's: ct, told, fl (what the coach was told of), met. */
-import {ownChanges, cleanChanges, cleanNow, cleanUpdate, joined, packUpdate, weekOf} from "../engine/team.js";
+import {addLog, sayOut, words, ownChanges, cleanChanges, cleanNow, cleanUpdate, joined, packUpdate, weekOf} from "../engine/team.js";
 import {canLive, flushStops, leave, look, pushKey, tellMe, toStop} from "../engine/room.js";
 import {CUR, S, dataRev, saveDB} from "../state.js";
 import {rd, wr} from "../util.js";
@@ -42,21 +42,23 @@ function sendMine(h,now){
   var o=mine(h),s=sumOf(o);if(s===m.sum&&!(S.active&&t-m.at>BEAT)){m.done=r;return Promise.resolve();}
   /* What the coach is told of: an answer, or something new worth a look. */
   var fl=weekOf(cleanUpdate(JSON.parse(JSON.stringify(o.u)))||o.u).flags.filter(function(f){return f.sev>1;}).map(function(f){return f.k;}),was=h.fl||[],
-    an=h.an||0,wrote=(h.say||[]).length?h.say[h.say.length-1].at:0,say=!h.told&&h.told!==0?"join":wrote>(h.saidAt||0)?"say":an!==h.told?"ans":fl.some(function(k){return was.indexOf(k)<0;})?"need":"";
+    an=h.an||0,mineL=sayOut(h),wrote=mineL.length?mineL[mineL.length-1].at:0,asm=o.u.asm?o.u.asm.at:0,say=asm&&asm!==h.asmTold?"done":!h.told&&h.told!==0?"join":wrote>(h.saidAt||0)?"say":an!==h.told?"ans":fl.some(function(k){return was.indexOf(k)<0;})?"need":"";
   var who=CUR;SENDING[h.id]=1;
   return leave(h.key,"t",o,say).then(function(){
     if(CUR!==who)return;m.done=r;m.sum=s;m.at=t;m.failed=0;h.sentAt=t;
-    if(h.told!==an||fl.join()!==was.join()||say){h.told=an;h.fl=fl;h.saidAt=wrote;saveDB();m.rev=m.done=dataRev()+"|"+V.logIdx;}},
+    if(h.told!==an||fl.join()!==was.join()||say){h.told=an;h.fl=fl;h.saidAt=wrote;h.asmTold=asm;var still=dataRev()+"|"+V.logIdx===r;saveDB();/* What was written meanwhile still has to go. */if(still)m.rev=m.done=dataRev()+"|"+V.logIdx;}},
     function(e){if(CUR!==who)return;if(e&&e.code==="gone")over(h);else m.failed=t;}).then(function(){delete SENDING[h.id];});}
 /* What the coach sent and is not answered yet, all of it, so one that was missed is not lost. */
 function sendTheirs(x){
-  var m=mem(x),q=x.q,say=x.qs,who=CUR;if(!say||SENDING[x.id]||m.failed&&Date.now()-m.failed<FAR/2)return Promise.resolve(!say);SENDING[x.id]=1;
+  var m=mem(x),q=x.q,say=x.qs,who=CUR;if(!say||SENDING[x.id]||m.failed&&Date.now()-m.failed<FAR/2)return Promise.resolve(!say);SENDING[x.id]=1;var go=m.go;
   /* Gone only if nothing was added or answered while it was on its way: the list is always a new one then. */
-  return leave(x.key,"c",{k:"q",v:1,l:q||[]},say==="-"?"":say).then(function(){m.failed=0;if(CUR===who&&x.q===q&&x.qs===say){delete x.qs;saveDB();}return true;},
+  return leave(x.key,"c",{k:"q",v:1,l:q||[],say:sayOut(x),rd:x.rdTo||0},say==="-"?"":say).then(function(){m.failed=0;if(CUR===who&&x.q===q&&x.qs===say&&m.go===go){delete x.qs;saveDB();}return true;},
     function(e){if(CUR===who){if(e&&e.code==="gone")over(x);else m.failed=Date.now();}return false;}).then(function(ok){delete SENDING[x.id];return ok;});}
 /* msg: as packChanges makes it. → whether it has gone; if not, it goes by itself later. */
 function post(x,msg){
   x.q=(x.q||[]).concat(msg).slice(-10);x.qs=msg.do?"chg":msg.ch.length?"sug":"msg";mem(x).failed=0;saveDB();return sendTheirs(x);}
+/* Words in the chat (js/ui/teamtalk.js), already in its log. */
+function tellTalk(x){if(x.see)return sendMine(x,true);x.qs=x.qs&&x.qs!=="-"?x.qs:"msg";mem(x).failed=0;mem(x).go=(mem(x).go||0)+1;saveDB();return sendTheirs(x);}
 /* The place is made, with nothing in it: before an invitation goes, so this phone can be told when it is accepted. */
 function openRoom(x){if(!x.q)x.q=[];if(!x.qs)x.qs="-";return sendTheirs(x);}
 function over(x){delete x.lv;delete x.qs;x.gone=1;saveDB();paint();}
@@ -73,12 +75,14 @@ function noteOwn(x,u){
   var l=ownChanges(x.up,u,m);if(!l.length)return;
   x.own={at:Date.now(),l:((x.own||{}).l||[]).filter(function(y){return !l.some(function(z){return z.f===y.f;});}).concat(l)};}
 function paint(){
+  if(V.tab==="profile"&&V.team&&V.team.p==="chat"){import("./teamtalk.js").then(function(m){m.freshen();}).catch(function(){});return;}
   var a=document.activeElement,team=V.tab==="profile"&&V.team||V.tab==="coach"||V.tab==="train";
   if(team&&!V.sheet&&!V.assess&&!(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)))render();}
 function gotTheirs(x,r){
   var o=r.o,u=o&&o.k==="st"&&cleanUpdate(o.u),m=mem(x),ch=false;x.tt=r.at;
   /* When it was left there, not when it was read: a workout of yesterday is not now. */
   m.at=Math.min(Date.now(),r.at);m.now=cleanNow(o&&o.now);
+  if(u){addLog(x,u.say);if(u.rd)x.rdBy=u.rd;}
   if(u&&(!x.up||u.at>x.up.at)){noteOwn(x,u);x.up=u;x.at=Date.now();if(u.name&&u.name!=="Me")x.name=x.name||u.name;ch=true;}
   if(u&&u.ans&&(x.q||[]).length){var q=x.q.filter(function(y){return u.ans.at.indexOf(y.at)<0&&!u.ans.l.some(function(z){return z.at===y.at;})&&Date.now()-y.at<14*864e5;});if(q.length!==x.q.length)x.q=q;}
   return ch;}
@@ -86,12 +90,15 @@ function gotMine(h,r){
   var o=r.o,l=o&&o.k==="q"&&Array.isArray(o.l)?o.l.slice(-10):[],n=0;h.ct=r.at;if(!h.met){h.met=1;}
   l.forEach(function(y){
     var c=cleanChanges(y);if(!c)return;if(!h.may)c.ch=[];if(!c.ch.length&&!c.note)return;
+    if(c.note)addLog(h,[{at:c.at,x:c.note}],0,!!c.ch.length);
+    if(!c.ch.length)return;
     if(c.at<=(h.seen||0)||h.wait&&(h.wait.at>=c.at||(h.wait.ats||[]).indexOf(c.at)>=0))return;
     if(isDone(h,c.at))return;
     if(c.do){h.dos=(h.dos||[]).filter(function(z){return z.at!==c.at;}).concat(c).slice(-10);n++;return;}
     /* Suggested before a change of theirs that is in already: overtaken. */
     if(c.ch.length){c.ch=c.ch.filter(function(z){return !((h.dof||{})[z.f]>=c.at);});if(!c.ch.length)return;}
     h.wait=joined(h.wait,c);n++;});
+  if(o&&o.k==="q"){addLog(h,words(o.say));var rdb=+o.rd;if(rdb>0)h.rdBy=rdb;}
   return n;}
 /* → a promise, when what is new is in. */
 function lookNow(){
@@ -150,4 +157,4 @@ function initLive(){
 /* Stopped here: its place is emptied, and an invitation not opened yet called back (js/engine/room.js STOPS). */
 function endPair(x){if(x&&(x.lv||x.lk))toStop([x]);}
 
-export {isDone, noteOwn, endPair, canTell, initLive, lookNow, nowOf, openRoom, post, seenAt, sendMine, setTell, telling, trainingNow};
+export {tellTalk, isDone, noteOwn, endPair, canTell, initLive, lookNow, nowOf, openRoom, post, seenAt, sendMine, setTell, telling, trainingNow};

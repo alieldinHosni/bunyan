@@ -30,6 +30,8 @@
 <link rel="modulepreload" href="./js/ui/actions.js">
 <link rel="modulepreload" href="./js/engine/planshare.js">
 <link rel="modulepreload" href="./js/engine/feat.js">
+<link rel="modulepreload" href="./js/engine/role.js">
+<link rel="modulepreload" href="./js/ui/ledby.js">
 <link rel="modulepreload" href="./js/ui/smartcoach.js">
 <link rel="modulepreload" href="./js/ui/handlers/registry.js">
 <link rel="modulepreload" href="./js/ui/views/assess.js">
@@ -7494,7 +7496,41 @@ body.inwork :is(#cfab,#cpanel,[data-startday],[data-timport]){display:none}
 .tm-f2 button{flex:none;min-height:var(--hit);padding:0 var(--s4);border:1px solid var(--border);border-radius:var(--rpill);background:none;color:var(--sub);font-size:calc(15px*var(--tx));font-weight:600}
 .tm-f2 .on{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
 .tm-q1{margin-top:var(--s3)}
-body:has(.tm-jt) #cfab{display:none}
+body:has(.tm-jt) #cfab,body:has(.tc) #cfab{display:none}
+/* The chat between a trainee and their trainer (5.32). */
+body.focus:has(.tc){padding-bottom:0}
+.tc{display:flex;flex-direction:column;min-height:calc(100dvh - 2*var(--s4) - env(safe-area-inset-top))}
+.tc>.dhead{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--s4));padding-inline:var(--s4);padding-top:env(safe-area-inset-top);background:var(--bg)}
+.tc-l{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:var(--s2);margin-top:var(--s4)}
+.tc-hi{margin:auto;max-width:30ch;text-align:center;font-size:calc(16px*var(--tx));line-height:1.45;color:var(--sub);text-wrap:balance}
+.tc-d{margin:var(--s3) 0 var(--s1);text-align:center;font-size:calc(13px*var(--tx));font-weight:600;color:var(--sub)}
+.tc-m{align-self:flex-start;max-width:82%}.tc-m.me{align-self:flex-end;text-align:end}
+.tc-m p{margin:0;padding:var(--s3) var(--s4);border-radius:var(--r4);border-end-start-radius:var(--r1);background:var(--raised);border:1px solid var(--border);font-size:calc(16px*var(--tx));line-height:1.4;text-align:start;white-space:pre-line;overflow-wrap:anywhere}
+.tc-m.me p{border-end-start-radius:var(--r4);border-end-end-radius:var(--r1);background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
+.tc-m small{display:block;margin:var(--s1) var(--s2) 0;font-size:calc(12px*var(--tx));color:var(--sub)}
+.tc .tc-f{align-items:flex-end;border-radius:var(--r5);bottom:max(var(--s3),env(safe-area-inset-bottom))}
+.tc-f textarea,.tc-f textarea:focus{box-shadow:none}.tc-f textarea{flex:1;min-width:0;min-height:44px;margin:0;padding:var(--s3) 0;border:0;background:none;color:var(--text);font-family:inherit;font-size:calc(16px*var(--tx));line-height:1.25;resize:none}
+.tc-f textarea:focus{outline:0}
+.tc-b{position:relative}.tc-b.new::after{content:"";position:absolute;top:8px;inset-inline-end:8px;width:10px;height:10px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--bg)}
+.tm-tabs{margin-top:var(--s4)}
+/* Guided by a trainer (js/engine/role.js): what would change the plan is not offered. */
+body.led #app :is([data-bday],[data-bdays],.program-schedule b,[data-renamesplit] .ico,[data-renamesplit] svg,[data-newsplit],[data-addday],[data-paddslot],[data-pgen],[data-pimport],[data-timport],[data-deload="start"],[data-usesug],[data-fitmacros],[data-adopt],[data-editsplit],[data-sheet="planmore"],[data-tplan="programs"],.fs-goal .ico-edit){display:none}
+.led-n{margin-bottom:var(--s3)}
+.tm-gd{margin-top:var(--s4)}.tm-gd>p{margin:var(--s2) 0 0}
+.tm-rd{flex:none;box-sizing:border-box;width:22px;height:22px;border:2px solid var(--fs-line);border-radius:50%}.tm-rd.on{border:7px solid var(--accent)}
+.tm-fl i.ok{background:var(--ok)}.tm-fl .fs-rt small.q{color:var(--sub);font-weight:500}
+.as-q{flex-wrap:wrap}.as-a .tm-ln{padding-block:var(--s2)}.as-a .tm-ln+.tm-ln{border-top:1px solid var(--border)}.as-w{color:var(--warning)}.as-a .tm-q{margin-top:0}
+.wel-tr{width:100%;margin-top:var(--s3)}
+.tm-fl i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--warning)}.tm-fl i.bad{background:var(--danger)}
+.tm-fl .fs-rt small{color:var(--accentHi);font-weight:600}
+.tm-kl .tm-fl b{font-size:calc(16px*var(--tx))}
+.tc-a{padding-block:var(--s1)}.tc-a .tm-ln+.tm-ln{border-top:1px solid var(--border)}.tc-a .tm-ln{padding-block:var(--s3)}
+.tm-steps{margin:var(--s5) 0 var(--s4);padding:0;list-style:none}
+.tm-steps li{position:relative;display:flex;gap:var(--s4);padding-bottom:var(--s5)}
+.tm-steps li:not(:last-child)::before{content:"";position:absolute;top:32px;bottom:0;inset-inline-start:15px;width:2px;background:var(--border)}
+.tm-steps i{flex:none;box-sizing:border-box;display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--fs-line);border-radius:50%}
+.tm-steps .on i{border-color:var(--ok);background:var(--ok);color:var(--onOk)}.tm-steps .fs-ic{width:16px;height:16px;stroke-width:3}
+.tm-steps b{display:block;font-size:calc(17px*var(--tx));line-height:32px}.tm-steps small{display:block;font-size:calc(15px*var(--tx));line-height:1.4;color:var(--sub)}
 .tm-jt{margin:var(--s4) 0 0;text-align:center;font-size:calc(24px*var(--tx));line-height:calc(31px*var(--tx));text-wrap:balance}
 .tm-hero:not(:has(svg)){font-size:36px;font-weight:700}
 .tm-cmp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--s3)}

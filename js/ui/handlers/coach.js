@@ -1,6 +1,7 @@
 /* Bunyan — Coach AI
    Coach AI: the assessment, the plan check and the coach's cards, the chat, and a meal
    plan built from the targets. */
+import {ACTS, ledBy} from "../../engine/role.js";
 import {teamLib} from "../views/profile.js";
 import {useOf, usesFood, usesTrain} from "../../engine/feat.js";
 import {coachNow} from "../../engine/coachinfo.js";
@@ -111,12 +112,16 @@ function useAssessment(){
   if(A.use==="train"||A.use==="food")S.prefs.use=A.use;else delete S.prefs.use;
   /* When the plan was last built from answers: the monthly review asks again after a
      while (js/coach/monthly.js REASSESS_DAYS). */
-  S.profile.assessedAt=today();
+  S.profile.assessedAt=today();S.profile.asmAt=Date.now();
   if(fo){S.prefs.meals=num(A.meals);S.prefs.diet=A.diet;S.prefs.avoid=A.avoid.slice();S.prefs.powder=!!A.powder;S.prefs.fstyle=A.style;S.prefs.likes=(A.likes||[]).slice();S.prefs.mweek=A.mweek;}
   if(tr){S.gear=gearOf(A);var kk=kitOf(A);if(kk)S.kit=kk;else delete S.kit;S.skip=skipOf(A);}
   if(!A.add){var bt=S.body.filter(function(b){return b.date===today();})[0];
     if(bt)bt.weight=S.profile.weight;else S.body.push({date:today(),weight:S.profile.weight});}
   /* The assessment asks for a weight (youOk), so there are targets; if not, none are set. */
+  /* Asked again with a trainer who guides the plan (js/engine/role.js): the answers are kept, the plan stays theirs. */
+  var led=before.profile.assessedAt&&!A.add&&ledBy();
+  if(led){S.onboarded=true;A.done=true;V.assess=false;V.asd=null;V.tab="profile";V.team={p:"mine"};saveDB();render();window.scrollTo(0,0);teamLib(function(){render();});
+    toast(t("Your answers are saved. The plan stays as {x} made it.").replace("{x}",led.to||t("Your trainer")),function(){keys.forEach(function(k){S[k]=before[k];});saveDB();render();});return;}
   var m=macroTargets();
   if(m)(fo?["kcal","p","c","f","water","steps"]:A.add?[]:["steps"]).forEach(function(k){if(m[k])S.goals[k]=m[k];});
   /* A new plan gives the goal weight a new date (engine/forecast.js). */
@@ -559,7 +564,10 @@ function register(){
   key("asb",function(D){var A=V.asd,x=D.asb.split("|"),w=x[2]||"birth";if(!A)return;(A[w]=A[w]||{})[x[0]]=x[1];render();return;});
   key("asuse",function(){made("assess",t("Your answers"),useAssessment);
     /* The plan their coach built is waiting: it is next, now that there are answers to judge it by. */
-    if(S.invited){delete S.invited;saveDB();if((S.helpers||[]).some(function(h){return h.wait;})){V.assess=false;V.asd=null;resetNav();V.pset=false;V.tab="profile";V.team={p:"mine"};render();window.scrollTo(0,0);teamLib(function(){render();});}}
+    if(S.invited){delete S.invited;saveDB();var hp=(S.helpers||[]).slice(-1)[0];
+      /* Live: their trainer is told by itself. Else it is theirs to send, on the page that has the button. */
+      if(hp&&hp.lv&&!hp.wait)toast(t("Your plan is ready. {x} gets your answers and can adjust it.").replace("{x}",hp.to||t("Your trainer")));
+      else if(hp){V.assess=false;V.asd=null;resetNav();V.pset=false;V.tab="profile";V.team={p:"mine"};render();window.scrollTo(0,0);teamLib(function(){render();});}}
     return;});
   key("ckdo",function(D){made("checkin:"+D.ckdo,t("Your weekly check-in"),function(){ckApply(D.ckdo);});return;});
   key("modo",function(D){made("monthly:"+D.modo,t("Your monthly review"),function(){moApply(D.modo);});return;});
@@ -706,6 +714,8 @@ function register(){
      does (js/ui/handlers/actions.js) and the row turns to done, with Undo for the
      session; Not now leaves everything as it is. Only that row changes. */
   key("agok",function(D){var m=findMsg(D.agok);if(!m||!m.ag||m.ag.s!=="confirm")return;
+    /* The plan is a trainer's to change (js/engine/role.js). */
+    if(ledBy()&&ACTS.test(m.ag.act)){V.coach=null;openSheet("led",{});return;}
     /* A confirmed move to another screen (the plan rebuilt for other kit): the same
        sequence as one that runs at once. */
     if(/^(app\.go|plan\.gear)$/.test(m.ag.act)){goAfter(m);return;}
@@ -718,6 +728,7 @@ function register(){
      back into its button, and only then does the page move, with its own rise, so the
      change never looks like a jump. */
   key("agrun",function(D){var m=findMsg(D.agrun);if(!m||!m.ag||m.ag.s!=="confirm"||!m.ag.run)return;
+    if(ledBy()&&ACTS.test(m.ag.act)){V.coach=null;openSheet("led",{});return;}
     var go=/^(app\.go|workout\.|rest\.|plan\.gear)/.test(m.ag.act);
     if(go){goAfter(m);return;}
     m.ag.s="applied";saveDB();

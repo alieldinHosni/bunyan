@@ -27,6 +27,7 @@ var ICON={
   home:'<path d="M13.75 19.25v-7.33a.92.92 0 0 0-.92-.92H9.17a.92.92 0 0 0-.92.92v7.33M2.75 9.17a1.83 1.83 0 0 1 .65-1.4l6.42-5.5a1.83 1.83 0 0 1 2.36 0l6.42 5.5a1.83 1.83 0 0 1 .65 1.4v8.25a1.83 1.83 0 0 1-1.83 1.83H4.58a1.83 1.83 0 0 1-1.83-1.83z"/>',
   train:'<path d="M7.25 11h7.5M4.25 6h3v10h-3zM14.75 6h3v10h-3zM1.75 8.5h2.5v5h-2.5zM17.75 8.5h2.5v5h-2.5z"/>',
   food:'<path d="M11 2.4a8.6 8.6 0 1 0 8.6 8.6H11z"/><path d="M13.4 8.6c0-3.6 2.4-6 6.2-6 0 3.7-2.5 6-6.2 6z"/><path d="M13.4 8.6l3.2-3.2"/>',
+  team:'<circle cx="8" cy="7.200" r="3.400"/><path d="M1.900 18.500c.4-3.600 2.700-5.500 6.100-5.500s5.700 1.900 6.100 5.500"/><path d="M14.300 4a3.400 3.400 0 0 1 0 6.400M16.400 13.500c2.200.7 3.500 2.400 3.800 5"/>',
   profile:'<circle cx="11" cy="7" r="4"/><path d="M3.5 19.5c.5-4 3.3-6 7.500-6s7 2 7.500 6"/>',
 };
 /* id, what a screen reader announces, and the word beside the icon when its tab is on.
@@ -37,6 +38,8 @@ function items(){
   /* Training or Food off (3.92), Coach off in Simple mode: js/engine/feat.js. */
   return [
   ["train",t("Training"),t("Train")],["food",t("Food"),t("Food")],
+  /* For a trainer (js/engine/role.js): the people they train, one tap away. */
+  ["team",t("Trainee"),t("Trainee")],
   ["profile",t("Profile"),t("Profile")]].filter(function(it){return tabOn(it[0]);});}
 
 var built=null;   /* the label set the markup was written with */
@@ -45,7 +48,7 @@ function build(el){
   var list=items();
   el.setAttribute("aria-label",t("Main navigation"));
   /* n2, n3: Simple mode's shorter dock, as wide as what it holds (index.html) */
-  el.innerHTML='<div class="dock'+(list.length<4?' n'+list.length:'')+'">'
+  el.innerHTML='<div class="dock'+' n'+list.length+'">'
    +list.map(function(it){
      return '<button type="button" class="dock-b" data-tab="'+it[0]+'" aria-label="'+it[1]+'">'
       +(it[0]==="profile"&&photo()?'<img class="dock-ph" src="'+esc(photo())+'" alt="" decoding="async">':'<svg viewBox="0 0 22 22" width="24" height="24" aria-hidden="true" focusable="false">'

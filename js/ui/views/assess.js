@@ -1009,7 +1009,7 @@ function vAssess(){
   /* Each question is its own (3.82): the one before never turns into it, piece by piece. */
   h+='<div class="as" data-k="as:'+s+'">'+body(a)+'</div>';
   if(wel)h+='<div class="as-nav wel-nav"><button class="btn" data-asnext="1">'+t("Build my plan")+'</button></div>'
-     +'<button class="tlink wel-have" data-welimport="1">'+t("I have a plan already")+'</button><button class="tlink wel-have" data-welinv="1">'+t("I was invited by a trainer")+'</button>'
+     +'<button class="btn g wel-tr" data-betrainer="new">'+t("I am a trainer")+'</button><button class="tlink wel-have" data-welinv="1">'+t("I was invited by a trainer")+'</button><button class="tlink wel-have" data-welimport="1">'+t("I have a plan already")+'</button>'
      /* A new phone: the log comes back with its code (engine/backup.js). */
      +(canAuto()?'<button class="tlink wel-have" data-import="1">'+t("I have a backup")+'</button>':'');
   else if(s!=="result"){

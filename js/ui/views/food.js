@@ -10,6 +10,7 @@ import {featOn, usesTrain} from "../../engine/feat.js";
 import {bodyTiles, houseCard, topBell, setupCard} from "./home.js";
 import {arcPlate, fi, goBtn, macroLeft, macros, pastOf, plateSvg, redOf, shares, TUMBLER} from "../plate.js";
 import {hb} from "../haptic.js";
+import {ledNote} from "../ledby.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
 import {eatenToday, frequentFoods, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
@@ -544,6 +545,7 @@ function vPlan(){
   var k=planKey(),wk=k!==EVERY,sl=mealSlots(),g=S.goals,all=[],ro=sl.length>0&&V.reorder==="ms",names=S.prefs.lang==="ar"?"، ":", ";
   sl.forEach(function(x){all=all.concat(planOf(x.id,k));});
   var tot=sumNutrition(all),h=V.tgedit?goalCard():wk?dayStrip(k,"pday"):'';
+  h=ledNote()+h;
   var goal=function(){return '<button class="fs-goal" data-tgedit="1" aria-label="'+esc(t("Edit my daily goal")+", "+fmtN(num(g.kcal))+tu(" kcal"))+'"><span class="num">'+fmtN(num(g.kcal))+'</span> '+esc(t("kcal"))+'<span class="ico ico-edit" aria-hidden="true"></span></button>';};
   if(all.length&&!V.tgedit)h+=daySum(tot,g,true);
   /* Nothing planned: how to start. */

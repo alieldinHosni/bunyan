@@ -163,12 +163,19 @@ function urgentPart(side,not){
 /* What a person who helps them suggests, until it is answered (5.26, js/ui/team.js): in the bell, and at the top of the
    first page. Said without what it is: that is on its own page. */
 /* And who stopped (5.29, owner, 29 Dec: "if they stopped sharing the coach gets a notification"), until the page of it is opened. */
-function teamWaits(){return (S.helpers||[]).filter(function(h){return h.wait||h.did&&!h.did.ok||h.gone===1;}).concat((S.people||[]).filter(function(x){return x.gone===1;}));}
-function teamCard(h){
-  if(h.gone===1&&!h.wait)return '<button class="tm-nw" data-team="'+(h.see?"mine":"people")+'"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.see?"{x} stopped following you":"{x} stopped sharing with you").replace("{x}",h.name||h.to||t(h.see?"Your trainer":"Someone")))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';
-  if(!h.wait)return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.did.l.length?"{x} changed your plan":"{x} wanted to change your plan").replace("{x}",h.to||t("Your trainer")))+'</span><span class="srow-s">'+esc(t("See what is new"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';
-  var c=h.wait,nm=h.to||c.from||t("Your trainer");
-  return '<button class="tm-nw" data-team="mine"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(h.first&&c.ch.length?"{x} has your plan ready":c.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",nm))+'</span><span class="srow-s">'+esc(t(c.ch.length?"See it, then accept or not":"Read it"))+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
+function unread(x){return (x.log||[]).some(function(y){return !y.m&&!y.n&&y.a>(x.rdTo||0);});}
+/* → [{k, h, id}]: for the trainee, what their trainer did; for the trainer, an assessment that is ready; for both, words not read. */
+function teamWaits(){
+  var l=[],add=function(k,h){l.push({k:k,h:h,id:h.id+k});};
+  (S.helpers||[]).forEach(function(h){if(h.wait)add("wait",h);else if(h.did&&!h.did.ok)add("did",h);else if(h.gone===1)add("left",h);if(unread(h))add("talk",h);});
+  (S.people||[]).forEach(function(x){if(x.gone===1)add("end",x);else if(x.up&&x.up.asm&&x.up.asm.at>(x.asmOk||0))add("asm",x);if(unread(x))add("talk",x);});
+  return l;}
+function teamCard(w){
+  var h=w.h,c=h.wait,k=w.k,mine=!!h.see,nm=h.name||h.to||c&&c.from||t(mine?"Your trainer":"Someone"),last=k==="talk"?h.log.filter(function(y){return !y.m;}).pop():null;
+  var L={left:["{x} stopped following you",""],end:["{x} stopped sharing with you",""],did:[k==="did"&&h.did.l.length?"{x} changed your plan":"{x} wanted to change your plan","See what is new"],asm:["{x} finished the assessment","Review the answers and the plan"],
+    talk:["{x} sent you a message",""],wait:[k==="wait"&&h.first&&c.ch.length?"{x} has your plan ready":k==="wait"&&!c.ch.length?"{x} sent you a message":"{x} suggests a change",k==="wait"&&!c.ch.length?"Read it":"See it, then accept or not"]}[k];
+  var to=k==="talk"?"chat:"+h.id:k==="asm"?"asm:"+h.id:mine?"mine":"people",sub=last?String(last.x).slice(0,80):L[1]?t(L[1]):"";
+  return '<button class="tm-nw" data-team="'+esc(to)+'"><span class="gtile">'+glyph(k==="talk"?"msg":k==="asm"?"clipboard":"people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(L[0]).replace("{x}",nm))+'</span>'+(sub?'<span class="srow-s" dir="auto">'+esc(sub)+'</span>':'')+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';}
 /* The number on the bell. */
 function adviceCount(){return teamWaits().length+coachAsks().filter(function(s){return askCard(s);}).length;}
 

@@ -87,10 +87,13 @@ function packUpdate(see,may,ans,more){
   if(ans&&ans.at)o.ans={at:[].concat(ans.at),f:ans.f.slice(),l:(ans.l||[]).slice(-12)};
   /* dir: this coach's changes go straight in (5.30). With it, what hurts, so that nobody plans over it: the parts set as
      sore, and where an exercise hurt in the last two weeks. No illness, no medicine. */
-  if(more&&more.dir){o.dir=1;if(more.wait)o.asks=(more.wait.ats||[more.wait.at]).slice(-10);
+  if(more&&more.dir){if(!more.app)o.dir=1;if(more.wait)o.asks=(more.wait.ats||[more.wait.at]).slice(-10);
     if(see.indexOf("train")>=0){var pf=addDays(now,-14);o.sore=((p.limits)||[]).slice(0,10);
       o.ache=[].concat.apply([],(S.sessions||[]).filter(function(s){return s.date>=pf&&s.date<=now;}).map(function(s){return (s.entries||[]).filter(function(e){return e.pain;}).map(function(e){return [s.date,e.name,e.painArea||""];});})).slice(-8);}}
-  if(more&&more.say&&more.say.length)o.say=more.say.slice(-5);
+  /* What they wrote in the chat, the last of it each time, so one that was missed is not lost; and how far they have read. */
+  var tk=sayOut(more);if(tk.length)o.say=tk;if(more&&more.rdTo)o.rd=more.rdTo;
+  /* Their answers in the assessment (5.32), for their trainer to review. Never what they said of their health. */
+  if(more&&more.dir&&p.assessedAt)o.asm=answers(p);
   if(see.indexOf("weight")>=0){
     var back=addDays(now,-89);o.body=(S.body||[]).filter(function(b){return num(b.weight)>0&&b.date>=back;}).map(function(b){return [b.date,num(b.weight)];}).slice(-60);
     if(num(p.goalW))o.goalW=num(p.goalW);}
@@ -109,7 +112,7 @@ function cleanUpdate(o){
   if(o.ans&&typeof o.ans==="object")u.ans={at:arr([].concat(o.ans.at),10).map(function(x){return nn(x,0,4e12);}),f:arr(o.ans.f,10).map(function(x){return str(x,10);}).filter(Boolean),l:arr(o.ans.l,12).map(function(y){return y&&typeof y==="object"?{at:nn(y.at,0,4e12),f:arr(y.f,10).map(function(x){return str(x,10);}),no:arr(y.no,10).map(function(x){return str(x,10);}),un:y.un?1:0}:null;}).filter(Boolean)};
   if(o.dir)u.dir=1;
   u.asks=arr(o.asks,10).map(function(x){return nn(x,0,4e12);});
-  u.say=arr(o.say,5).map(function(y){return y&&str(y.x,400)?{at:nn(y.at,0,4e12),x:str(y.x,400)}:null;}).filter(Boolean);
+  u.say=words(o.say);u.rd=nn(o.rd,0,4e12);var as=cleanAnswers(o.asm);if(as)u.asm=as;
   if(u.see.indexOf("train")>=0){u.sore=arr(o.sore,10).filter(function(x){return /^(knee|back|shoulder|wrist|ankle|arm1|leg1|legs0)$/.test(x);});
     u.ache=arr(o.ache,8).filter(function(x){return Array.isArray(x)&&dayOk(x[0])&&str(x[1]);}).map(function(x){return [x[0],str(x[1],120),str(x[2],20)];});
     u.week=Math.round(nn(o.week,0,14));
@@ -220,6 +223,33 @@ function fixesOf(k,u,w){
 /* ---- what is suggested -------------------------------------------------------------------------
    One change: {f, was, now}. f: kcal, p, water, steps, goal (values), program, meals (plans). */
 var FIELDS={kcal:[800,6000],p:[20,350],c:[50,900],f:[25,300],water:[500,6000],steps:[500,30000]};
+/* ---- the chat (5.32, js/ui/teamtalk.js) ------------------------------------------------------- */
+function words(l){return arr(l,30).map(function(y){return y&&str(y.x,400).trim()?{at:nn(y.at,0,4e12),x:str(y.x,400)}:null;}).filter(Boolean);}
+/* What I wrote, as it goes: the last thirty. */
+function sayOut(x){return ((x||{}).log||[]).filter(function(y){return y.m&&!y.n;}).slice(-30).map(function(y){return {at:y.a,x:y.x};});}
+/* Into the chat, once each, in order. mine: written here. note: it came with a change, whose own card says it is new. → how many were new */
+function addLog(x,l,mine,note){
+  var had=x.log||[],n=0,out=had.slice();
+  l.forEach(function(y){if(!y.x||out.some(function(z){return z.a===y.at&&!!z.m===!!mine;}))return;var o={a:y.at,m:mine?1:0,x:y.x};if(note)o.n=1;out.push(o);n++;});
+  if(n)x.log=out.sort(function(a,b){return a.a-b.a;}).slice(-200);return n;}
+/* The last thing they wrote that was not read here, or null. */
+function freshOf(x){var l=(x.log||[]).filter(function(y){return !y.m&&!y.n&&y.a>(x.rdTo||0);});return l.length?l[l.length-1]:null;}
+
+/* ---- the answers of an assessment -------------------------------------------------------------- */
+var KEYS={goal:0,level:0,sex:0,job:0,stress:0,gear:0,diet:0},NUMS={age:[0,120],height:[0,260],weight:[0,500],days:[0,7],mins:[0,300],sleep:[0,16],meals:[0,8]},LISTS={wd:7,focus:14,kit:60,avoid:60,likes:40,skip:30};
+function answers(p){
+  var pr=S.prefs||{},g=S.gear||[],o={at:num(p.asmAt)||Date.parse(p.assessedAt)||1,goal:p.goal,level:p.level,sex:p.sex,job:p.job,stress:p.stress,age:num(p.age),height:num(p.height),weight:num(p.weight),days:num(p.days),mins:num(p.mins),sleep:num(p.sleep),
+    wd:(p.wd||[]).slice(),focus:(p.focus||[]).slice(),skip:(S.skip||[]).slice(),meals:num(pr.meals),diet:pr.diet,avoid:(pr.avoid||[]).slice(),likes:(pr.likes||[]).slice()};
+  if(S.kit&&S.kit.length)o.kit=S.kit.slice();else o.gear=!g.length?"gym":g.length===1&&g[0]==="Bodyweight"?"bw":"home";
+  return o;}
+function cleanAnswers(o){
+  if(!o||typeof o!=="object"||!nn(o.at,0,4e12))return null;var u={at:nn(o.at,0,4e12)};
+  Object.keys(KEYS).forEach(function(k){var v=str(o[k],20);if(/^[a-z0-9]+$/i.test(v))u[k]=v;});
+  Object.keys(NUMS).forEach(function(k){u[k]=Math.round(nn(o[k],NUMS[k][0],NUMS[k][1])*10)/10;});
+  Object.keys(LISTS).forEach(function(k){u[k]=arr(o[k],LISTS[k]).map(function(x){return typeof x==="number"?nn(x,0,7):str(x,60);}).filter(function(x){return x!=="";});});
+  u.goal=goalKey(u.goal);if(!/^(new|some|experienced|advanced)$/.test(u.level||""))delete u.level;
+  return u;}
+
 function packChanges(list,note,from,direct){return {do:direct&&list.length?1:0,k:"ch",v:1,at:Date.now(),from:String(from||"").slice(0,40),note:String(note||"").slice(0,400),ch:list.map(function(c){return {f:c.f,was:c.was,now:c.now};})};}
 function cleanChanges(o){
   if(!o||o.k!=="ch"||o.v!==1)return null;
@@ -312,4 +342,4 @@ function joined(a,b){
   if(!a)return Object.assign(b,{ats:[b.at]});
   return {at:b.at,ats:(a.ats||[a.at]).concat(b.at).slice(-10),from:b.from||a.from,note:b.note||a.note,ch:a.ch.filter(function(x){return !b.ch.some(function(y){return y.f===x.f;});}).concat(b.ch)};}
 
-export {ownChanges, cleanNow, joined, bare, cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
+export {addLog, freshOf, sayOut, words, ownChanges, cleanNow, joined, bare, cleanInvite, packInvite, mealSig, fixesOf, stripOf, weigh, cleanChanges, cleanUpdate, daysApart, FIELDS, isTeam, judge, newPair, nowOf, packChanges, packUpdate, seal, SEE, unseal, weekOf};
