@@ -1507,7 +1507,7 @@ The app shows each one only when its photo is approved.
   3. Press up to straight arms.
 
 ### 1125. Snatch-Grip Romanian Deadlift
-- File: `Snatch_Grip_Romanian_Deadlift.webp`
+- File: `Snatch_Grip_Romanian_Deadlift.webp` · **done, in the app: do not make it again**
 - Equipment: Barbell
 - Clothes: **tank top, dark grey, loose**
   1. Hold the bar with the hands very wide, standing tall, knees soft.
@@ -1531,7 +1531,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to the shoulders.
 
 ### 1128. Bodyweight Good Morning
-- File: `Bodyweight_Good_Morning.webp`
+- File: `Bodyweight_Good_Morning.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand with the hands behind the head, knees soft.
@@ -1539,7 +1539,7 @@ The app shows each one only when its photo is approved.
   3. Squeeze the glutes and stand up.
 
 ### 1129. Marching Glute Bridge
-- File: `Marching_Glute_Bridge.webp`
+- File: `Marching_Glute_Bridge.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Lie on your back with the knees bent and lift the hips.
@@ -1547,7 +1547,7 @@ The app shows each one only when its photo is approved.
   3. Put it down and change legs, hips up the whole time.
 
 ### 1130. Reverse Snow Angel
-- File: `Reverse_Snow_Angel.webp`
+- File: `Reverse_Snow_Angel.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Lie face down with the arms by the sides, hands off the floor.
@@ -1555,7 +1555,7 @@ The app shows each one only when its photo is approved.
   3. Sweep them back to the hips, neck relaxed.
 
 ### 1131. Box Pistol Squat
-- File: `Box_Pistol_Squat.webp`
+- File: `Box_Pistol_Squat.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **tank top, dark grey, loose**
   1. Stand on one leg with your back to a sturdy chair or box, the other leg in front.
@@ -1563,7 +1563,7 @@ The app shows each one only when its photo is approved.
   3. Stand up on the same leg. Finish, then switch.
 
 ### 1132. Spiderman Push-Up
-- File: `Spiderman_Push_Up.webp`
+- File: `Spiderman_Push_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Start in a push-up position, body in one line.
@@ -1571,7 +1571,7 @@ The app shows each one only when its photo is approved.
   3. Push up as the foot goes back. Change sides each rep.
 
 ### 1133. Chest-to-Bar Pull-Up
-- File: `Chest_to_Bar_Pull_Up.webp`
+- File: `Chest_to_Bar_Pull_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Hang with straight arms, hands a little wider than the shoulders.
@@ -1579,7 +1579,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to straight arms.
 
 ### 1134. L-Sit Pull-Up
-- File: `L_Sit_Pull_Up.webp`
+- File: `L_Sit_Pull_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Hang from the bar and lift the legs straight in front of you.
@@ -1587,7 +1587,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly to straight arms.
 
 ### 1135. Archer Pull-Up
-- File: `Archer_Pull_Up.webp`
+- File: `Archer_Pull_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Hang with the hands very wide.
@@ -1595,7 +1595,7 @@ The app shows each one only when its photo is approved.
   3. Lower slowly and go to the other side.
 
 ### 1136. Commando Pull-Up
-- File: `Commando_Pull_Up.webp`
+- File: `Commando_Pull_Up.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
   1. Stand under the bar so that it runs from front to back, and hold it with one hand in front of the other.
@@ -1611,7 +1611,7 @@ The app shows each one only when its photo is approved.
   3. Push up to straight arms.
 
 ### 1138. Tuck L-Sit
-- File: `Tuck_L_Sit.webp`
+- File: `Tuck_L_Sit.webp` · **done, in the app: do not make it again**
 - Equipment: Bodyweight
 - Clothes: **shirtless**
 - Held position: start = just before it, finish = the hold

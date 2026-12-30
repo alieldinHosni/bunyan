@@ -341,8 +341,11 @@ function buildWeek(p,gear,h){
   /* A muscle nothing they have can train gets no day of its own (4.62: with no kit and no bar, a
      "pull" day held one plank). The back keeps its lower half, from the floor. */
   var SUP="Superman";
-  if(T.Back&&!CANDS.Back.length&&(h.skip||[]).indexOf(SUP)<0&&!h.avoids(SUP,h.limits||p.limits||[])&&exRec(SUP)){
-    CANDS.Back=[{n:SUP,sc:0,c:false,i:true,mv:movementOfEx(SUP),x:[],eq:"Bodyweight",k:0}];var floor=1;delete T.Back;}
+  /* Raises done lying down (Reverse Snow Angel, 5.36) are not something to pull on either: they join it. */
+  if(T.Back&&!CANDS.Back.some(function(c){return c.c||c.eq!=="Bodyweight";})){
+    if(CANDS.Back.every(function(c){return c.n!==SUP;})&&(h.skip||[]).indexOf(SUP)<0&&!h.avoids(SUP,h.limits||p.limits||[])&&exRec(SUP))
+      CANDS.Back.push({n:SUP,sc:0,c:false,i:true,mv:movementOfEx(SUP),x:[],eq:"Bodyweight",k:0});
+    if(CANDS.Back.length){var floor=1;delete T.Back;}}
   Object.keys(T).forEach(function(m){if(!CANDS[m].length)delete T[m];});
   var pl=place(T,pos,p);
   /* Not a day of its own: with the days that press, two or three a week. */
@@ -435,7 +438,7 @@ function buildWeek(p,gear,h){
     if(!ms.some(function(m){return add(m,d,false);}))return;}});
   /* Still under two: the few moves there are, done again on that day (4.97: strength with no equipment had a day of
      nothing). What the day trains first, the fewest sets before the most, and no exercise twice in a day. */
-  ex.forEach(function(l,d){if(l.length>1)return;
+  ex.forEach(function(l,d){if(l.length>(floor?2:1))return;
     var all={};ex.forEach(function(o){o.forEach(function(e){var a=all[e.name]=all[e.name]||{e:e,n:0};a.n++;});});
     Object.keys(all).map(function(k){return all[k];}).filter(function(a){return !l.some(function(e){return e.name===a.e.name;});})
       .sort(function(a,b){return (pl.on[d][b.e.muscle]?1:0)-(pl.on[d][a.e.muscle]?1:0)||a.n-b.n;}).slice(0,3-l.length)

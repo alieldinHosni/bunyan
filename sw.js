@@ -4,7 +4,7 @@
    not at all, and waits until the app is opened again.
    Exercise pictures are kept apart, in MEDIA, and outlive releases.
    Bump CACHE whenever you change index.html. */
-const CACHE = "bunyan-v535";
+const CACHE = "bunyan-v536";
 /* Exercise pictures already seen: the thumbnails (img/ex) and the large photos. An update
    used to throw them away with the old release, so a gym with no signal lost them. */
 const MEDIA = "bunyan-media";
@@ -600,14 +600,14 @@ self.addEventListener("activate", e => { e.waitUntil(self.clients.claim()); });
 let tidied = null;
 /* The products (3.6 MB, about a third of it over the wire) come once, after the app is open, so that a scan knows them
    with no network; an update does not fetch them again (4.93). */
-const LATER = ["./setup.json?5", "./products.json", "./products-world.json"];
+const LATER = ["./setup.json?6", "./products.json", "./products-world.json"];
 function later() {
   return caches.open(MEDIA).then(c => LATER.reduce((p, f) => p.then(() => {
     const u = new URL(f, self.location.href).href;
     return c.match(u).then(hit => hit ? 0 : fetch(u, {cache: "no-cache"}).then(r => r.status === 200 ? c.put(u, r) : 0));
   }), Promise.resolve()).then(() =>
     /* What 5.15 and before kept of the exercises' steps, 850 KB that nothing asks for now. */
-    Promise.all(["./instructions.json", "./setup.json", "./setup.json?2", "./setup.json?3", "./setup.json?4"].map(f => c.delete(new URL(f, self.location.href).href))))).catch(() => 0);
+    Promise.all(["./instructions.json", "./setup.json", "./setup.json?2", "./setup.json?3", "./setup.json?4", "./setup.json?5"].map(f => c.delete(new URL(f, self.location.href).href))))).catch(() => 0);
 }
 function tidy() {
   return tidied = tidied || new Promise(r => setTimeout(r, 4000)).then(() => caches.keys())

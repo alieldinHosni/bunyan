@@ -63,10 +63,19 @@ export function run(T){
     adaptWeek();t.ok(c0+": and used",split().days.some(function(d){return d.ex.some(function(e){return needsBar(e.name);});})&&!setupChange());
     S.gear=null;c1=setupChange();t.ok(c0+": the gym again: the week from before is offered",c1&&c1.what[0]==="back0",JSON.stringify(c1));
     var bk=adaptWeek();t.ok(c0+": and comes back as it was",bk&&bk.back&&JSON.stringify(split().days.map(function(d){return d.ex.map(function(e){return e.name;});}))===gym&&!setupChange(),JSON.stringify(setupChange()));});
+  /* With nothing to pull on, no week has a day that is the back from the floor and little else, whatever floor raises the library
+     has (5.36: Reverse Snow Angel brought a "Pull" day of two exercises). Someone new who wants strength is left out: the most sets a beginner's week
+     may hold (plan.js capWeek) are spent on the few moves there are. */
+  var thin=[];["gain","lose","fit","strength"].forEach(function(goal){["new","some","experienced"].forEach(function(level){[3,4,5,6].forEach(function(days){[[],["shoulder"]].forEach(function(lim){
+    person({p:{goal:goal,level:level,days:days,limits:lim},gear:["Bodyweight"]});S.profile.bar="no";buildPlan();
+    split().days.forEach(function(d){if(d.ex.length<3&&!(goal==="strength"&&level==="new"))thin.push([goal,level,days,lim,d.name].join(" "));});});});});});
+  t.ok("no bar and no weights: every day has three exercises or more",!thin.length,thin.length+": "+thin.slice(0,6).join("; "));
   /* No bar either: rows and curls with two bags, the back and biceps trained again. */
   person({p:{goal:"gain",days:4,level:"some"},gear:["Bodyweight"]});S.profile.bar="no";buildPlan();
-  var b0=measure(split(),S.profile).by,op=vol();applySolution("home");var b1=measure(split(),S.profile).by;
-  t.ok("no kit, no bar: two bags or jugs train the back and the biceps",op&&op.fix.opt==="home"&&b1.Back>=b0.Back+3&&b1.Biceps>=b0.Biceps+4&&S.kit.join()==="bags"&&S.gear.join()==="Bodyweight",JSON.stringify([op&&op.fix.opt,b0,b1]));
+  /* Sets that pull a weight, not the raises from the floor that "Back" counts as well (5.36: 8 sets of rows are more than 3 and a Superman). */
+  var pulled=function(){var n=0;split().days.forEach(function(d){d.ex.forEach(function(e){if(muscleOf(e.name)==="Back"&&(exRec(e.name)||{}).e!=="Bodyweight")n+=e.sets;});});return n;};
+  var p0=pulled(),b0=measure(split(),S.profile).by,op=vol();applySolution("home");var m1=measure(split(),S.profile),b1=m1.by,p1=pulled();
+  t.ok("no kit, no bar: two bags or jugs train the back and the biceps",op&&op.fix.opt==="home"&&!p0&&p1>=3&&!m1.low.length&&b1.Biceps>=b0.Biceps+4&&S.kit.join()==="bags"&&S.gear.join()==="Bodyweight",JSON.stringify([op&&op.fix.opt,p0,p1,b0,b1]));
   t.ok("done with what is there, and the card is not back for it",!misfits(split(),S.profile,S.gear).length&&!setupChange()&&!(vol()&&vol().fix.opt==="home"),JSON.stringify(setupChange()));
   /* Its words are this person's (owner, 27 Dec: "not like a template … misused in the wrong situation"): over
      many people the muscles named are short and gain, and the exercises named train them, are in the
