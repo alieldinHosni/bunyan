@@ -169,7 +169,7 @@ function startCard(x,nm){
   if(x.gone||x.lv&&!x.met||x.app||x.wait||x.did||(x.hist||[]).length||(x.log||[]).some(function(y){return !y.m;}))return "";
   var st=function(on,b,sm){return '<li class="'+(on?'on':'')+'"><i aria-hidden="true">'+(on?fi("check"):'')+'</i><span><b>'+esc(b)+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></li>';},done=!!(S.profile||{}).assessedAt;
   return '<ol class="tm-steps">'+st(done,t("You answer a few questions"),"")+st(!!x.sentAt,t(x.sentAt?"Your answers are sent":"Send your answers"),x.sentAt?ago(dayOfAt(x.sentAt)):"")+st(false,fill(t("{x} looks at your plan"),{x:nm}),usesTrain()?t("You can start training now."):"")+'</ol>'
-    +(!done?goBtn('data-setup="1"',esc(t("Start the questions")),"right"):x.sentAt||x.lv?"":goBtn('data-tmsend="'+esc(x.id)+'"',esc(t("Send my answers")),"up"));}
+    +(!done?goBtn('data-setup="1"',esc(t("Start the questions")),"right")+(S.onboarded&&!x.lv?'<button class="btn g tm-b" data-tmsend="'+esc(x.id)+'">'+esc(t("Send my week"))+'</button>':""):x.sentAt||x.lv?"":goBtn('data-tmsend="'+esc(x.id)+'"',esc(t("Send my answers")),"up"));}
 /* The last thing they said, a tap from the answer. Writing is one of the round buttons: not said twice. */
 function sayCard(x,nm){
   var l=(x.log||[]),y=l[l.length-1],nw=!!freshOf(x);if(x.gone||!y)return "";
