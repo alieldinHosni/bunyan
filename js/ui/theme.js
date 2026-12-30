@@ -11,10 +11,10 @@ import {isReduced} from "./motion.js";
 
 /* sw: the reference colours each theme is built from. Blue is the default. */
 var THEMES=[
-  {id:"blue",name:"BUNYAN Blue",sw:["#070B1A","#8AB0EC","#82FC4F"]},
+  {id:"blue",name:"Blue"},
   /* Once Monochrome, then Sage; since 19 Dec black and white (owner: "the colour palette
      … that looks like Uber"). Its id stays "mono", so a stored choice still finds it. */
-  {id:"mono",name:"Black",sw:["#000000","#3A3A3C","#FFFFFF"]}];
+  {id:"mono",name:"Black"}];
 
 /* Pink, and Red (owner, 29 Dec), are gone; a profile that chose one is shown Blue (schema's
    tidy() also rewrites the stored choice on the next load). */

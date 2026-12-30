@@ -2278,13 +2278,18 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   eq(await ev(page,"S.prefs.palette"),"mono","saved to the profile");
   eq(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue("--accent").trim().toUpperCase()),"#F2F2F2","Black's accent");
   eq(await page.$$eval('link[rel="icon"],link[rel="apple-touch-icon"]',a=>a.map(l=>l.getAttribute("href"))),["icon-mono-180.png","icon-mono-180.png"],"the icon takes the theme");
-  eq(await page.$$eval('#sheet [data-lookmode]',a=>a.length),0,"dark and light in one place: the switch on Settings itself (5.07)");
+  eq(await page.$$eval('#sheet [data-lookmode]',a=>a.length),0,"dark and light in one place: on Settings itself (5.07)");
   await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,600);
-  eq(await page.$eval('#app [data-lookmode]',e=>e.getAttribute("aria-checked")),"true","dark is on");
+  const on=()=>page.$eval('#app [data-lookmode].on',e=>e.getAttribute("data-lookmode"));
+  eq([await page.$$eval('#app [data-lookmode]',a=>a.map(e=>e.textContent)),await on()],[["Light","Dark","System"],"dark"],"one choice of three (owner, 30 Dec), dark is on");
+  for(const [w,x] of [[393,0],[340,0],[393,2]]){await page.setViewportSize({width:w,height:844});await page.evaluate(async x=>{(await import("/js/state.js")).S.prefs.text=x;(await import("/js/ui/render.js")).render();},x);await pause(page,200);
+    eq(await page.$$eval('#app .srow-c',a=>a.filter(e=>[...e.querySelectorAll(".seg")].some(g=>g.getBoundingClientRect().right>e.getBoundingClientRect().right+1||g.getBoundingClientRect().left<e.getBoundingClientRect().left-1)).length),0,"no control past its row at "+w+", text "+x);
+    eq(await page.$$eval('#app [data-lookmode]',a=>a.filter(e=>e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>innerWidth).length),0,"every word whole at "+w+", text "+x);}
+  await page.setViewportSize({width:390,height:844});await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.text=0;(await import("/js/ui/render.js")).render();});
   /* As the phone is, and back to one chosen (owner, 30 Dec: "why doesn't the app follow my phone mode"). */
-  await page.emulateMedia({colorScheme:"light"});await page.tap('#app [data-lookauto]');await pause(page,500);eq(await ev(page,"[S.theme,S.prefs.autoLook]"),["light",true],"like the phone: light now");
+  await page.emulateMedia({colorScheme:"light"});await page.tap('#app [data-lookmode="system"]');await pause(page,500);eq([await ev(page,"[S.theme,S.prefs.autoLook]"),await on()],[["light",true],"system"],"System: light, as the phone is, and System stays marked");
   await page.emulateMedia({colorScheme:"dark"});await pause(page,500);await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));await pause(page,500);eq(await ev(page,"S.theme"),"dark","and dark when the phone is");
-  await page.tap('#app [data-lookmode="light"]');await pause(page,500);eq(await ev(page,"!!S.prefs.autoLook"),false,"one chosen by hand stays");
+  await page.tap('#app [data-lookmode="light"]');await pause(page,500);eq([await ev(page,"!!S.prefs.autoLook"),await on()],[false,"light"],"one chosen by hand stays");
   eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-theme"),localStorage.getItem("bunyan:look")]),["light","mono|light|mono|0"],"mode and the early copy (the fourth part: this profile has the intro off)");
   await page.reload();await page.waitForTimeout(60);
   eq(await page.evaluate(()=>[document.documentElement.getAttribute("data-palette"),document.documentElement.getAttribute("data-theme"),

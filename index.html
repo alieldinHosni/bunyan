@@ -1239,49 +1239,29 @@ html.kpad-over .sheetbox[data-kpfix]{padding-bottom:calc(var(--kbh,0px) + 28px)}
 .dlg-acts{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:20px}
 .dlg-acts .btn{margin:0;min-height:50px}
 .dlg-acts .btn.g{background:var(--surface)}
-/* Settings → Theme. Each choice is drawn in its own theme — the preview carries
-   data-palette and data-theme, so the theme blocks colour it whatever theme is on — as a
-   small screen: the ground and its glow, a card with the accent, a figure and a bar, the
-   primary button, and the dock. The chosen one is ringed in the current accent. */
-.thpicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.thpick{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;margin:0;
-  padding:8px 8px 12px;border-radius:var(--r4);border:1.5px solid var(--border);background:var(--raised);color:var(--text);
-  font:inherit;transition:border-color var(--m-micro) var(--e-standard),box-shadow var(--m-micro) var(--e-standard),transform var(--m-press) var(--e-standard)}
-:root:not(.tch) .thpick:active,.thpick.tapd{transform:scale(.97)}
-.thpick.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
-.thpv{position:relative;display:flex;flex-direction:column;gap:7px;width:100%;aspect-ratio:3/4;padding:9px 7px 30px;
-  border-radius:var(--r2);overflow:hidden;background:var(--ground),var(--bg);color:var(--text);
-  box-shadow:inset 0 0 0 1px var(--hair)}
-.thpv-card{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:9px;background:var(--card);
-  border:1px solid var(--card-edge);box-shadow:var(--shadow-card)}
-.thpv-k{width:46%;height:4px;border-radius:var(--rpill);background:var(--accentHi)}
-.thpv-n{font-family:var(--display);font-weight:800;font-size:calc(15px*var(--tx));line-height:1;color:var(--figure);font-variant-numeric:tabular-nums}
-.thpv-bar{height:5px;border-radius:var(--rpill);background:var(--bar-track);overflow:hidden}
-.thpv-bar i{display:block;width:64%;height:100%;border-radius:var(--rpill);background:var(--accent)}
-.thpv-btn{height:16px;border-radius:var(--rpill);background:linear-gradient(180deg,var(--accent),var(--accent-deep));
-  box-shadow:0 6px 14px -8px rgba(var(--glow-rgb),.9)}
-.thpv-dock{position:absolute;left:7px;right:7px;bottom:7px;height:18px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 3px;border-radius:var(--rpill);background:var(--glass-solid);box-shadow:inset 0 0 0 1px var(--dock-hair)}
-.thpv-dock i{width:12px;height:12px;border-radius:50%;background:var(--dock-dot);box-shadow:inset 0 0 0 1px var(--dock-dot-edge)}
-.thpv-dock i.on{width:26px;border-radius:var(--rpill);background:var(--dock-pill-ink);box-shadow:none}
-.thpick-n{font-size:calc(12.5px*var(--ar)*var(--tx));font-weight:700;line-height:1.2;text-align:center}
-.thpick-sw{display:flex;gap:4px}
-.thpick-sw i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(128,128,128,.4)}
-.thpick-ok{position:absolute;top:14px;inset-inline-end:14px;display:grid;place-items:center;width:20px;height:20px;
-  border-radius:50%;background:var(--accent);color:var(--onAccent);box-shadow:0 0 0 2px var(--raised)}
-.thpick-ok svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-/* App icon: the icons themselves, the chosen one ringed. "Theme" shows the current
-   theme's icon with a small badge of the three, as it changes with them. */
-.icpicks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.icpick{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;margin:0;padding:12px 4px 10px;
-  border:1px solid var(--border);border-radius:var(--r4);background:var(--raised);color:var(--text);font:inherit;cursor:pointer;
-  transition:border-color var(--m-micro) var(--e-standard),box-shadow var(--m-micro) var(--e-standard),transform var(--m-press) var(--e-standard)}
-:root:not(.tch) .icpick:active,.icpick.tapd{transform:scale(.97)}
-.icpick.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
-.icpick-i{position:relative;display:block;width:52px;height:52px}
-.icpick-i img{display:block;width:52px;height:52px;border-radius:var(--r2);box-shadow:0 6px 16px -8px rgba(0,0,0,.6),0 0 0 1px var(--card-edge)}
-.icpick-i i{position:absolute;inset-inline-end:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px var(--raised)}
-.icpick-n{font-size:calc(12.5px*var(--ar)*var(--tx));font-weight:700;line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+/* Settings → Look (5.40; owner, 30 Dec: "design this better"). As the phone's own light and dark choice: Bunyan's page
+   drawn small in each colour, side by side over the whole width, its name, and one mark under the one in use. The preview
+   carries data-palette and data-theme, so the theme blocks colour it whatever theme is on. */
+.thpicks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4);max-width:400px;margin-inline:auto;padding-top:var(--s1)}
+:is(.thpick,.icpick){display:flex;flex-direction:column;align-items:center;gap:var(--s2);min-width:0;margin:0;padding:0;border:0;background:none;color:var(--text);
+  font:inherit;cursor:pointer;transition:transform var(--m-press) var(--e-standard)}
+:root:not(.tch) :is(.thpick,.icpick):active,:is(.thpick,.icpick).tapd{transform:scale(.98)}
+.thpv{display:block;width:100%;border-radius:var(--r4);overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--card-edge),0 14px 26px -20px rgba(0,0,0,.6)}
+.thpv svg{display:block;width:100%;height:auto}
+.thpick.on .thpv{outline:2.5px solid var(--accentHi);outline-offset:3px}
+.thpick-n{margin-top:var(--s1)}
+:is(.thpick-n,.icpick-n){max-width:100%;font-size:calc(15px*var(--ar)*var(--tx));font-weight:600;line-height:1.25;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-ok{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--dim);color:transparent}
+.on>.pk-ok{background:var(--accent);box-shadow:none;color:var(--onAccent)}
+.pk-ok svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* App icon: the icons themselves, the same mark under the one in use. "Auto" goes with the colour. */
+.icpicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3);max-width:400px;margin-inline:auto;padding-top:var(--s1)}
+.icpick-i{position:relative;display:block;width:64px;height:64px}
+.icpick-i img{display:block;width:64px;height:64px;border-radius:var(--r3);box-shadow:0 0 0 1px var(--card-edge),0 10px 20px -14px rgba(0,0,0,.6)}
+.icpick-i i{position:absolute;inset-inline-end:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px var(--raised)}
+html[data-palette] .sheetbox:has(.thpicks) .sg-h{margin:0 0 var(--s3);padding:0;font-size:calc(18px*var(--tx));font-weight:700;letter-spacing:-.01em}
+html[data-palette] .sheetbox:has(.thpicks) .sg{margin-top:var(--s5)}
+.icpicks+.sg-f{text-align:center}
 /* The theme change itself: one cross-fade of the whole screen (js/ui/theme.js), quick
    enough to read as a response, not a performance. */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:280ms;animation-timing-function:var(--e-standard)}
@@ -3207,6 +3187,12 @@ body.focus:has(.wu-foot){padding-bottom:0}
 /* A row whose choice is on the row itself (5.07): the control keeps its words, the name takes the rest. */
 .srow-c{cursor:default}
 .srow-c .seg{flex:none;margin:0;grid-template-columns:repeat(var(--n),minmax(76px,1fr))}
+/* Three beside a short name; on a small phone or with larger text the control goes under it. */
+.srow-c{flex-wrap:wrap}
+.srow-c .srow-t{flex:1 0 min-content}
+.srow-c .seg{margin-inline-start:auto}
+.srow-c .seg-3{flex:1 0 auto;max-width:228px;margin-inline-start:auto;grid-template-columns:repeat(3,minmax(max-content,1fr))}
+.seg-3 .seg-b{padding-inline:var(--s2)}
 /* A longer choice: the chosen row ticked in the accent. */
 .srow-opt .srow-n{font-weight:500}
 .srow-opt.on .srow-n{font-weight:700}
