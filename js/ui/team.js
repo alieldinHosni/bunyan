@@ -26,7 +26,7 @@ import {joined, bare, cleanInvite, packInvite, cleanChanges, cleanUpdate, daysAp
 import {whyNoCut} from "../data/goals.js";
 import {who} from "../engine/formulas.js";
 import {WHOCUT} from "../engine/conditions.js";
-import {backArrow, pushNav} from "./nav.js";
+import {backArrow, cameFrom, goBack, pushNav} from "./nav.js";
 import {glyph} from "./glyphs.js";
 import {goBtn, fi} from "./plate.js";
 import {hb} from "./haptic.js";
@@ -365,7 +365,9 @@ function vPerson(){
   if(openOne()){var one=inside(x);if(one)return one;}
   var u=x.up,v=V.team.v||(isNewAsm(x)?"asm":"now");if(v==="plan")v="train";var h='<div class="fs tm">'+top(x.name||t("Someone"),x.gone?t("They stopped sharing."):x.lv?t("Live")+" · "+since(x.up.at):fill(t("Updated {d}"),{d:ago(u.day)}),x.gone?'':talkAct(x))
     +seg({items:[["now",t("Overview")],["train",t("Training")],["food",t("Food")],["asm",t("Answers")]],value:v,attr:"tmtab",label:x.name||t("Someone"),tabs:true,soft:true,key:"tmtab",cls:"tm-tabs"});
-  return h+'<div class="tm-v2" data-k="tmv:'+v+'">'+(v==="train"?vTraining(x):v==="food"?vEating(x):v==="asm"?vAsm(x):vNow(x))+'</div>'+(/^(train|food)$/.test(v)?planBar(x):'')+'</div>';}
+  return h+'<div class="tm-v2" data-k="tmv:'+v+'">'+(v==="train"?vTraining(x):v==="food"?vEating(x):v==="asm"?vAsm(x):vNow(x)+dropLink(x))+'</div>'+(/^(train|food)$/.test(v)?planBar(x):'')+'</div>';}
+/* Last on their first page (it was at the foot of Answers, where nobody looked: owner, 30 Dec, "what if I need to remove a trainee"). */
+function dropLink(x){return '<button class="tlink d fs-alt" data-tmdrop="'+esc(x.id)+'">'+esc(fill(t("Remove {x}"),{x:x.name||t("them")}))+'</button>';}
 function openOne(){return V.team.wo!=null||V.team.ml!=null;}
 /* Not in Bunyan with this trainer yet: where it stands, and the one thing to do about it. */
 function vSetting(x){
@@ -376,12 +378,12 @@ function vSetting(x){
     +(x.inv?'<button class="btn g tm-b" data-tmask2="'+esc(x.id)+'">'+esc(t("Send it again"))+'</button>':goBtn('data-tmask2="'+esc(x.id)+'"',esc(t("Send the assessment")),"up"))
     +(canLive()&&x.lv?'':'<button class="btn g tm-b" data-tmpaste="1">'+esc(t("Paste their message"))+'</button>')
     +'<button class="tlink fs-alt" data-tmopen="'+esc(x.id)+'">'+esc(t(sp?"Open the plan you prepared":"Prepare a plan before they join"))+'</button>'
-    +'<button class="tlink d fs-alt" data-tmdrop="'+esc(x.id)+'">'+esc(t("Remove this person"))+'</button></div>';}
+    +dropLink(x)+'</div>';}
 /* What they answered. New: the plan made from it is a tap away, and one says it has been looked at. */
 function vAsm(x){
   var u=x.up,sore=(u.sore||[]).map(function(k){return esc(t(SORE[k]));}).join(S.prefs.lang==="ar"?"، ":", "),h="";
   if(isNewAsm(x))h='<section class="tm-k tm-new" data-k="tmasm"><b>'+esc(fill(t("{x} finished the assessment"),{x:x.name||t("Someone")}))+'</b><p class="tm-n">'+esc(t("Bunyan made a plan from these answers. Look at it, and change what you like."))+'</p><div class="tm-two"><button class="btn g" data-tmasmok="'+esc(x.id)+'">'+esc(t("Looks right"))+'</button><button class="btn" data-tmasmok="'+esc(x.id)+'|plan">'+esc(t("See the plan"))+'</button></div></section>';
-  return h+vAnswers(u,sore)+'<button class="tlink d fs-alt" data-tmdrop="'+esc(x.id)+'">'+esc(fill(t("Stop following {x}"),{x:x.name||t("them")}))+'</button>';}
+  return h+vAnswers(u,sore);}
 function vNow(x){
   var u=x.up,w=weekOf(u),hold=awaits(x),doing=!!doingNow(x),h=nowCard(x)+ownCard(x)+(x.gone||doing&&!w.sees?'':'<p class="tm-gist">'+esc(gist(u,w))+'</p>');
   if(w.old>7&&!x.gone)h+=mendBtn(x,{k:"old"},true);
@@ -709,7 +711,10 @@ function page(){var p=(V.team||{}).p;return p==="people"?vPeople():p==="person"?
 function go(o){pushNav();V.team=o;render();window.scrollTo(0,0);}
 
 ACT.tmstop=function(_,id){endPair(byId(helpers(),id));S.helpers=helpers().filter(function(x){return x.id!==id;});saveDB();V.team={p:"mine"};render();toast(t("Sharing stopped."));};
-ACT.tmdrop=function(_,id){endPair(byId(people(),id));dropSpace(id);S.people=people().filter(function(x){return x.id!==id;});saveDB();V.team={p:"people"};render();};
+/* The last one gone, a trainer is still a trainer: the page stays, empty. */
+ACT.tmdrop=function(_,id){if(isTrainer())S.prefs.trainer=1;endPair(byId(people(),id));dropSpace(id);S.people=people().filter(function(x){return x.id!==id;});saveDB();
+  /* Back where they were opened from, the step spent: an arrow left behind led to this same list. */
+  var b=cameFrom();if(b&&b.team&&b.team.p==="people"){goBack();return;}V.team={p:"people"};render();};
 var ON=false;
 function register(){
   if(ON)return;ON=true;planTaps({byId:byId,draftOf:draftOf,changesOf:changesOf,top:top,setsOf:setsOf,wt:wt,ago:ago,push:pushNav,goal:function(g){return valSays("goal",g);},mine:function(){return mealSlots();}});
@@ -735,10 +740,10 @@ function register(){
     var g=function(i){return String((document.getElementById(i)||{}).value||"").trim();},nm=g("tm_wn").slice(0,40),m=g("tm_wm"),gr=g("tm_wg").slice(0,24),e=document.getElementById("tm_err");
     if(!nm){e.textContent=t("Write their name first.");return;}
     if(m&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){e.textContent=t("That email doesn't look right.");return;}
-    if(D.tmwhogo==="new"){var p=newPair(),x={id:p.id,key:p.key,name:nm,mail:m,grp:gr,at:Date.now(),made:1};people().unshift(x);saveDB();V.team={p:"person",id:x.id};askThem(x);return;}
+    if(D.tmwhogo==="new"){var p=newPair(),x={id:p.id,key:p.key,name:nm,mail:m,grp:gr,at:Date.now(),made:1};people().unshift(x);saveDB();if(V.team&&V.team.p==="people")pushNav();V.team={p:"person",id:x.id};askThem(x);return;}
     var w=whoNow();w.name=nm;w.mail=m;w.grp=gr;if(working())ACT.renameprofile(nm);saveDB();closeSheet();return;});
   key("tmgone",function(){askConfirm({title:fill(t("Remove {x}?"),{x:S.work.name}),icon:"trash",danger:true,body:t("The plan you were building for them is deleted from this phone."),cta:t("Remove"),act:"tmgone",data:S.work.pid});return;});
-  ACT.tmgone=function(_,id){leave(function(){endPair(byId(people(),id));S.people=people().filter(function(x){return x.id!==id;});saveDB();dropSpace(id);V.team={p:"people"};});};
+  ACT.tmgone=function(_,id){leave(function(){if(isTrainer())S.prefs.trainer=1;endPair(byId(people(),id));S.people=people().filter(function(x){return x.id!==id;});saveDB();dropSpace(id);V.team={p:"people"};});};
   key("tminvsend",function(D){
     var sd=V.sd,x=byId(people(),sd.id);if(!x||!sd.code)return;var w=inviteWords(x,sd),done=function(){x.inv=Date.now();if(sd.link){x.lv=1;x.lk={l:sd.code,at:Date.now()};delete x.gone;openRoom(x);}x.sig=sd.sig;if(sd.ch&&sd.ch.length)x.sent={at:sd.at,fl:[],ch:sd.ch.map(function(c){return {f:c.f,was:"",now:typeof c.now==="object"?"":c.now,n:c.n||""};})};saveDB();if(V.sheet)closeSheet();else render();};
     if(D.tminvsend==="copy"){navigator.clipboard.writeText(w).then(function(){toast(t("Copied. Paste it in WhatsApp."));done();},function(){toast(t(FAILED));});return;}
@@ -760,7 +765,7 @@ function register(){
     var go=function(x){shareIt(x).then(function(ok){if(!ok)return;h.sentAt=Date.now();saveDB();render();});};
     if(r&&r.text)go(r.text);else updateText(h).then(go,function(){toast(t(FAILED));});return;});
   key("tmstop",function(D){var h=byId(helpers(),D.tmstop);if(!h)return;askConfirm({title:fill(t("Stop sharing with {x}?"),{x:h.to}),icon:"leave",body:t("Nothing more is sent, and what they suggest no longer opens. They keep what you already sent."),cta:t("Stop sharing"),act:"tmstop",data:h.id});return;});
-  key("tmdrop",function(D){var x=byId(people(),D.tmdrop);if(!x)return;askConfirm({title:fill(t("Stop following {x}?"),{x:x.name||t("them")}),icon:"leave",body:t("Their updates are deleted from this phone. Theirs is not touched."),cta:t("Stop following"),act:"tmdrop",data:x.id});return;});
+  key("tmdrop",function(D){var x=byId(people(),D.tmdrop);if(!x)return;askConfirm({title:fill(t("Remove {x}?"),{x:x.name||t("them")}),icon:"leave",body:t("Their updates are deleted from this phone. Theirs is not touched."),cta:t("Remove"),act:"tmdrop",data:x.id});return;});
   key("tctalk",function(D){var x=pairOf(D.tctalk);if(!x)return;if(seen(x))saveDB();go({p:"chat",id:x.id});toEnd();return;});
   key("tcsend",function(D){
     var x=pairOf(D.tcsend),v=x&&wrote(x);if(!v)return;

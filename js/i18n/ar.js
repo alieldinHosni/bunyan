@@ -6,6 +6,12 @@ import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
 var AR={
+"Trainee in the bottom bar":"المتدربون في الشريط السفلي",
+"Trainer in the bottom bar":"المدرب في الشريط السفلي",
+"It is always in Profile too":"وتجده دائمًا في حسابي أيضًا",
+"New from {x}":"جديد من {x}",
+"{n} trainees":"عدد المتدربين: {n}",
+"Remove {x}":"إزالة {x}",
 "{x} changed the program after you edited it.":"غيّر {x} البرنامج بعد تعديلك له.",
 "{x} changed the meals after you edited them.":"غيّر {x} الوجبات بعد تعديلك لها.",
 "Yours would replace it.":"إن أرسلت نسختك فستحل محلها.",
@@ -4611,9 +4617,6 @@ var AR={
 "Shared with {x}": "تشارك مع {x}",
 "Sharing stopped.": "أوقفنا المشاركة.",
 "Steps a day": "الخطوات يوميًا",
-"Stop following": "أوقف المتابعة",
-"Stop following {x}": "أوقف متابعة {x}",
-"Stop following {x}?": "هل توقف متابعة {x}؟",
 "Stop sharing": "أوقف المشاركة",
 "Stop sharing with {x}": "أوقف المشاركة مع {x}",
 "Stop sharing with {x}?": "هل توقف المشاركة مع {x}؟",
