@@ -41,7 +41,7 @@ await C.go(link.slice(U.length));await C.ev("0");
 eq(await until(async()=>/Omar/.test(await C.text())&&await C.ev("!!(V.team&&V.team.p==='person')")),true,"tapped: the coach follows them, on their page");await C.shot("c1_person");
 eq(await C.p.evaluate(()=>location.hash),"","the link is out of the address");
 const E=await phone("else",{hash:link.slice(U.length)});eq(await until(async()=>E.ev("!!(V.team&&V.team.err==='used')")),true,"passed on, it opens nothing");await E.shot("e1_used");
-eq(await C.p.$$eval("#app .tc-a",a=>a.length)>=2&&await C.ev("!('health' in S.people[0].up.asm)"),true,"first, what they answered, and never their health");await C.tap("[data-tmasmok$='|plan']");eq(await C.p.$$eval('#app [data-tmed$="|kcal"]',a=>a.length),1,"then the plan made of it");await C.shot("c1_plan");
+eq(await C.p.$$eval("#app .tc-a",a=>a.length)>=2&&await C.ev("!('health' in S.people[0].up.asm)"),true,"first, what they answered, and never their health");await C.tap("[data-tmasmok$='|plan']");eq(await C.p.$$eval('#app .tp-d',a=>a.length)>0,true,"then the plan made of it");await C.shot("c1_plan");
 eq(DB.prepare("SELECT data FROM invites").all().map(r=>r.data),[""],"and nothing of it is kept");
 eq(await until(()=>T.ev("!!S.helpers[0].met")),true,"the one who trains sees that it was opened");await T.shot("t2_live");
 
@@ -60,7 +60,7 @@ await T.ev("(S.active=null,V.tab='profile',V.team={p:'mine'},st.saveDB(),r.rende
 eq(await until(()=>C.ev("!L.nowOf(S.people[0])")),true,"finished: no longer training now");
 
 /* ---- a suggestion, and its answer ----------------------------------------------------------- */
-const more=async(n=3)=>{await C.ev("(S.people[0].asmOk=1e13,V.team={p:'person',id:S.people[0].id,v:'plan'},r.render())");await C.tap('[data-tmed$="|kcal"]');for(let i=0;i<n;i++)await C.tap('[data-tmstep="kcal|1"]');return C.ev("V.team.d.kcal");};
+const more=async(n=3)=>{await C.ev("(S.people[0].asmOk=1e13,V.team={p:'person',id:S.people[0].id,v:'food'},r.render())");for(let i=0;i<n;i++)await C.tap('[data-tmstep="kcal|1"]');await C.tap("#tp_bar .btn");return C.ev("V.team.d.kcal");};
 let want=await more();eq(await C.p.$$eval("#sheet [data-tmout]",a=>a.map(b=>b.dataset.do||"")),["1",""],"two ways: change it, or suggest it");await C.shot("c5_change");await C.tap('#sheet [data-tmout]:not([data-do])');
 eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.ch[0].now")),true,"suggested: it waits on their phone");const k0=await T.ev("S.goals.kcal");eq(k0<want,true,"and changes nothing");await wait(400);await T.shot("t3_suggest");
 eq(told.map(u=>u.split("/").pop()),["omar"],"and they are told");

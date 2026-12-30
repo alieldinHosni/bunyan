@@ -704,4 +704,4 @@ function vPlanFood(){
 /* A meal the plan numbered keeps its number: a plan's Meal 3 after its snack is still
    Meal 3, not the fourth meal of the day. */
 
-export {EVERY, MWEEK, onPlan, planKey, oneSays, slotMenu, pswaps, mealIdeasSheet, swapKey, foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};
+export {mealPics, EVERY, MWEEK, onPlan, planKey, oneSays, slotMenu, pswaps, mealIdeasSheet, swapKey, foodSub, glassUnit, mealMenu, planMenu, waterSheet, savedById, vFood, vImportSheet, vPutMeal, vMyFoods, vPlan, vPlanFood};

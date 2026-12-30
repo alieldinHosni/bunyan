@@ -1,3 +1,15 @@
+# BUNYAN 5.35 — a trainee's training and food, for who trains them — 30 December 2026
+
+Owner, of the trainee's Plan tab and what it opened: "This page looks like AI forms, no really options to do anything useful, even the button edit exercises and meals and its subpages doesn't look tailored and customized to be useful for a trainer."
+- **Four tabs**: Overview, Training, Food, Answers (`js/ui/trainerplan.js`). The tabs are pages in the same place: nothing glides or grows on a switch (owner: "makes the content bounce"; `steady.js`).
+- **Training**: their week, and their workouts with a photo and when each was last done. A workout: its weekdays, and in every exercise what was lifted last, against the time before, and whether it hurt. An exercise: its last three times, sets, reps, rest, one in its place that fits what hurts and what they have, moved, taken out. Workouts and exercises are added there too.
+- **Food**: what they eat a day against the target, the targets with less and more beside them, the meals with what they come to. A meal's foods: another amount, another food of about the same calories, one added; what they leave out is said.
+- **Nothing is another profile's page any more**, so the trainer's own plan is never near it. What is changed and not sent is kept with the person (`S.people[].dr`), and one bar sends all of it.
+- **What changed is said one by one** (`js/engine/plandiff.js`): before it is sent, and on the trainee's phone, in place of "Program: X → X".
+- The workspace stays for a plan prepared before someone joins and for another program altogether (Change program, Build another one).
+- **Light or dark like my phone** in Settings (owner: "why doesn't the app follow my phone mode from the beginning?"): a profile that had once been given a mode by hand had no way back.
+- Tested in both languages, `tests/live-e2e.mjs` too. Not tried on a real phone; no trainer has used it yet.
+
 # BUNYAN 5.34 — the trainee's side, designed — 30 December 2026
 
 Owner: "you understand that we still didn't design the trainee POV?" and of the page there was: "what a miss, clearly not an app … keep what should be kept, add what should be added, remove any unnecessary options, smart, simple, cool, very familiar".

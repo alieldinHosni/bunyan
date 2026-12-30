@@ -70,8 +70,9 @@ function bringOwn(l){
   return got;}
 /* x: the person ({id, name, mail, up}); sig: what makes a meal plan recognisable (engine/team.js mealSig);
    take: a program from outside, as one of this profile's own (team.js takeProgram); said: their answer to what
-   was sent last, "" while there is none. */
-function openStudio(x,sig,take,said){
+   was sent last, "" while there is none; list: what is changed for them and not sent yet (team.js changesOf). It is put in
+   here over their own plan, and all of it goes back to their page on the way out, so it is never in two places. */
+function openStudio(x,sig,take,said,list){
   var by=CUR,look=lookOf(),own=(S.myEx||[]).slice(),p=spaceOf(x.id),made=!p;
   if(made){p={id:"w_"+uid(),name:x.name||"",work:{by:by,pid:x.id}};setProfiles(PROFILES.concat([p]));}
   p.name=x.name||p.name;wr("bunyan:profiles",PROFILES);
@@ -82,8 +83,9 @@ function openStudio(x,sig,take,said){
     var w=S.work,up=x.up,fresh=!w;
     if(fresh)w=S.work={by:by,pid:x.id,at:0};
     w.name=x.name||"";w.mail=x.mail||"";w.grp=x.grp||"";w.up=!!up;w.sent=x.sig||"";
-    /* From their latest update, unless there is work here that was not sent yet. */
-    if(up&&up.at>(w.at||0)&&(fresh||!w.base||!changesNow().length||said&&w.sent===sigOf(changesNow()))){
+    /* Work from before 5.35, when it stayed in here until it was sent. */
+    if(up&&!(list||[]).length&&!fresh&&w.base&&!w.out){var old=changesNow();if(old.length&&!(said&&w.sent===sigOf(old)))list=old;}
+    if(up){
       if(up.goal)S.profile.goal=up.goal;
       if(up.t)["kcal","p","c","f","water"].forEach(function(k){if(up.t[k])S.goals[k]=up.t[k];});
       if(up.steps)S.goals.steps=up.steps;
@@ -91,9 +93,12 @@ function openStudio(x,sig,take,said){
       if(up.sore)S.profile.limits=up.sore.slice();
       if(up.body&&up.body.length){var b=up.body[up.body.length-1];S.body=[{date:b[0],weight:b[1]}];S.profile.weight=b[1];}
       /* Theirs takes the place of the copy of theirs from before; others built here stay. */
-      if(up.prog){S.programs=fresh?[]:(S.programs||[]).filter(function(q){return q.id!==w.theirs&&q.id!==w.auto;});S.myEx=S.myEx||[];w.theirs=addProgram(take(up.prog),true).id;}
+      if(up.prog){S.programs=fresh?[]:(S.programs||[]).filter(function(q){return q.id!==w.theirs&&q.id!==w.auto&&q.id!==w.mine;});S.myEx=S.myEx||[];w.theirs=addProgram(take(up.prog),true).id;}
       if(up.meals)S.mealSlots=slotsOf(up.meals.meals);
-      w.at=up.at;w.sent="";w.base=Object.assign(planNow(),{told:1,pname:split().name,msig:sig(up.meals)});}
+      w.at=up.at;w.sent="";w.base=Object.assign(planNow(),{told:1,pname:split().name,msig:sig(up.meals)});
+      (list||[]).forEach(function(c){
+        if(c.f==="program")w.mine=addProgram(take(c.now),true).id;else if(c.f==="meals")S.mealSlots=slotsOf(c.now.meals);
+        else if(c.f==="goal")S.profile.goal=c.now;else S.goals[c.f]=c.now;});}
     else if(!w.base){w.auto=split().id;w.base=planNow();}
     /* What the plan names that this phone does not know, and the trainer's own exercises, to build with. */
     bringOwn((up&&up.prog&&up.prog.ex||[]).concat(own));
@@ -101,14 +106,14 @@ function openStudio(x,sig,take,said){
 function rootPage(){document.querySelectorAll(".toast").forEach(function(e){e.remove();});V.tab="profile";V.train="days";V.fplan=null;V.meal=null;V.pslot=null;V.team=null;V.assess=false;V.asd=null;V.sheet=null;}
 /* Back to the coach's own profile. then: on what page, and with what. */
 function leave(then){
-  var w=S.work||{},by=w.by,pid=w.pid,own=(S.myEx||[]).slice();saveDB();
+  var w=S.work||{},by=w.by,pid=w.pid,own=(S.myEx||[]).slice(),back=w.up&&w.base?changesNow():null;w.out=1;saveDB();
   if(!PROFILES.some(function(p){return p.id===by;}))by=PROFILES.filter(function(p){return !p.work;})[0].id;
   switchProfile(by);rootPage();
   /* A photo taken there of an exercise that is the trainer's too. */
   if(bringOwn(own.filter(function(m){return (S.myEx||[]).some(function(y){return y.n===m.n;});})))saveDB();
   var x=(S.people||[]).filter(function(q){return q.id===pid;})[0];
   if(x&&(x.name!==w.name||x.mail!==w.mail||x.grp!==w.grp)){x.name=w.name;x.mail=w.mail||"";x.grp=w.grp||"";saveDB();}
-  V.team=x?{p:"person",id:pid,v:x.up?"plan":""}:{p:"people"};
+  V.team=x?{p:"person",id:pid,v:x.up?"plan":""}:{p:"people"};if(x&&x.up&&x.up.may&&back){V.team.list=back;V.team.whole=1;}
   if(then)then(x);
   render();window.scrollTo(0,0);}
 /* A person let go of, or their coach's profile deleted: the workspace goes with them. */
@@ -180,7 +185,7 @@ function register(api){
   key("sttake",function(D){var a=D.sttake.split("|");copyFrom(a[0],a[1],a[2]);return;});
   key("stsend",function(){
     var l=changesNow();if(!l.length)return;
-    leave(function(x){if(x){V.team={p:"person",id:x.id,v:"plan",list:l,sig:sigOf(l)};V.sheet="tmsend";V.sd={id:x.id};}});return;});
+    leave(function(x){if(x){V.team={p:"person",id:x.id,v:"plan",list:l,whole:1,sig:sigOf(l)};V.sheet="tmsend";V.sd={id:x.id};}});return;});
   key("stinv",function(){
     var l=changesNow();
     leave(function(x){if(x){V.sheet="tminvite";V.sd={id:x.id,ch:l,sig:sigOf(l)};if(api)api(V.sd);}});return;});}
