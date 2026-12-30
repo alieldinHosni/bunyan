@@ -3184,15 +3184,14 @@ body.focus:has(.wu-foot){padding-bottom:0}
 /* A choice among a few: the name over a full-width segmented control. */
 .srow-pick{flex-direction:column;align-items:stretch;gap:10px;padding:12px 14px 14px;cursor:default}
 .srow-pick .seg{margin:0}
-/* A row whose choice is on the row itself (5.07): the control keeps its words, the name takes the rest. */
-.srow-c{cursor:default}
-.srow-c .seg{flex:none;margin:0;grid-template-columns:repeat(var(--n),minmax(76px,1fr))}
-/* Three beside a short name; on a small phone or with larger text the control goes under it. */
-.srow-c{flex-wrap:wrap}
+/* A row whose choice is on the row itself (5.07), on the name's line (owner, 30 Dec): the control is as wide as there is
+   room for, and closes up to its words before it goes under the name, which only large text on a small phone needs.
+   An iPhone's letters are wider than the test browser's: leave room. */
+.srow-c{cursor:default;flex-wrap:wrap}
 .srow-c .srow-t{flex:1 0 min-content}
-.srow-c .seg{margin-inline-start:auto}
-.srow-c .seg-3{flex:1 0 auto;max-width:228px;margin-inline-start:auto;grid-template-columns:repeat(3,minmax(max-content,1fr))}
-.seg-3 .seg-b{padding-inline:var(--s2)}
+.srow-c .seg{flex:99 1 0;min-width:min-content;max-width:162px;margin:0;margin-inline-start:auto;grid-template-columns:repeat(var(--n),minmax(max-content,1fr))}
+.srow-c .seg-3{max-width:228px}
+.seg-3 .seg-b{padding-inline:var(--s1)}
 /* A longer choice: the chosen row ticked in the accent. */
 .srow-opt .srow-n{font-weight:500}
 .srow-opt.on .srow-n{font-weight:700}

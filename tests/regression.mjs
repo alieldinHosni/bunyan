@@ -2285,6 +2285,10 @@ await test("Themes: the picker switches the whole app, and the choice outlives a
   for(const [w,x] of [[393,0],[340,0],[393,2]]){await page.setViewportSize({width:w,height:844});await page.evaluate(async x=>{(await import("/js/state.js")).S.prefs.text=x;(await import("/js/ui/render.js")).render();},x);await pause(page,200);
     eq(await page.$$eval('#app .srow-c',a=>a.filter(e=>[...e.querySelectorAll(".seg")].some(g=>g.getBoundingClientRect().right>e.getBoundingClientRect().right+1||g.getBoundingClientRect().left<e.getBoundingClientRect().left-1)).length),0,"no control past its row at "+w+", text "+x);
     eq(await page.$$eval('#app [data-lookmode]',a=>a.filter(e=>e.scrollWidth>e.clientWidth+1||e.getBoundingClientRect().right>innerWidth).length),0,"every word whole at "+w+", text "+x);}
+  /* On the name's line (owner, 30 Dec: "same line it should be"), with letters 14% wider than here, as an iPhone's are. */
+  await page.addStyleTag({content:".srow-c .seg-b{font-size:15.4px!important}.srow-c .srow-n{font-size:17.1px!important}"});
+  for(const l of ["ar","en"])for(const w of [360,375,393]){await page.setViewportSize({width:w,height:844});await page.evaluate(async l=>{const S=(await import("/js/state.js")).S;S.prefs.text=0;S.prefs.lang=l;(await import("/js/ui/render.js")).render();},l);await pause(page,200);
+    eq(await page.$$eval('#app .srow-c',a=>a.map(e=>{const n=e.querySelector(".srow-n").getBoundingClientRect(),g=e.querySelector(".seg").getBoundingClientRect();return Math.abs(n.top+n.height/2-g.top-g.height/2)<8;})),[true,true],"Language and Mode, each on one line at "+w+", "+l);}
   await page.setViewportSize({width:390,height:844});await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.text=0;(await import("/js/ui/render.js")).render();});
   /* As the phone is, and back to one chosen (owner, 30 Dec: "why doesn't the app follow my phone mode"). */
   await page.emulateMedia({colorScheme:"light"});await page.tap('#app [data-lookmode="system"]');await pause(page,500);eq([await ev(page,"[S.theme,S.prefs.autoLook]"),await on()],[["light",true],"system"],"System: light, as the phone is, and System stays marked");
