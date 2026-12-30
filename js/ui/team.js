@@ -538,7 +538,7 @@ function sendTo(x,l,note,done,direct){
   /* Live: it is on their phone in seconds, or as soon as this one has a connection. */
   if(x.lv){var g=post(x,msg);keep();g.then(function(ok){toast(t(ok?"Sent.":"It goes as soon as you are online."));});return;}
   seal(msg,x,false).then(function(c){
-    return shareIt((note?note+"\n\n":"")+(ar?"للرد: انسخ هذه الرسالة كاملة، ثم افتح في بنيان: حسابي، المدرب الشخصي، اقرأ ما أرسله.":"To answer: copy this whole message, then in Bunyan open Profile, Personal trainer, Read what they sent.")+"\n\n"+c).then(function(ok){
+    return shareIt((note?note+"\n\n":"")+(ar?"للرد: انسخ هذه الرسالة كاملة، ثم افتح في بنيان تبويب المدرب واضغط «الصقها هنا».":"To answer: copy this whole message, then in Bunyan open Trainer and tap Paste it here.")+"\n\n"+c).then(function(ok){
       if(ok)keep();});}).catch(function(){toast(t(FAILED));});}
 
 /* ---- reading a message ------------------------------------------------------------------------- */
@@ -772,7 +772,7 @@ function register(){
     /* No server: a trainer's words are read by their Bunyan too, so they go locked; a trainee's go as they are, and come in with the next update. */
     var at=Date.now(),ok=function(y){if(y){put(x,v,at);clearBox();}};
     if(x.see||!x.up){shareIt(v).then(ok);return;}
-    seal(Object.assign(packChanges([],v,unnamed()?"":curProfile().name),{at:at}),x,false).then(function(c){return shareIt(v+"\n\n"+t("To keep it in our chat: copy this whole message, then in Bunyan open Profile, Personal trainer, Read what they sent.")+"\n\n"+c);}).then(ok).catch(function(){toast(t(FAILED));});return;});
+    seal(Object.assign(packChanges([],v,unnamed()?"":curProfile().name),{at:at}),x,false).then(function(c){return shareIt(v+"\n\n"+t(x.see?"To keep it in our chat: copy this whole message, then in Bunyan open Trainee, Paste their message.":"To keep it in our chat: copy this whole message, then in Bunyan open Trainer and tap Paste it here.")+"\n\n"+c);}).then(ok).catch(function(){toast(t(FAILED));});return;});
   key("tmask2",function(D){var x=byId(people(),D.tmask2);if(x)askThem(x);return;});
   key("tmedit",function(D){openSheet("tmwho",{id:D.tmedit});return;});
   key("tmreview",function(D){go({p:"person",id:D.tmreview,v:"asm"});return;});
