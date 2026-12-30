@@ -306,7 +306,9 @@ function render(){
   else if(V.tab==="train")h=vTrain();
   else if(V.tab==="coach")h=vCoach();
   else if(V.tab==="food")h=vFood();
-  else h=vProfile();
+  else{h=vProfile();
+    /* What was open is gone since (a workout of theirs, in a live update): the page now shown is the one to compare the next with. */
+    if(V.team&&!V.assess)lastView="profile/"+teamAt();}
   if(inwork)h=workTag(h);
   if(!PERSIST)h='<div class="card" style="border-color:var(--accent)"><p class="tiny" style="margin:0">'
     +'This browser is blocking storage, so nothing will be saved. Open the hosted link in Safari or Chrome.</p></div>'+h;

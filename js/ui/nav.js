@@ -267,4 +267,6 @@ function cancelPeek(cur,put){
   try{window.scrollTo(0,cur.y||0);}catch(e){}}
 /* How deep the screen on show is: 0 a tab's own page, 1 a page opened from it, and so on. */
 function navDepth(){return DEPTH;}
-export {backArrow, backBar, cancelPeek, canBack, commitPeek, initNav, goBack, navDepth, ownBack, peekBack, pushNav, resetNav};
+/* The page a step back leads to. */
+function cameFrom(){return STACK[STACK.length-1]||null;}
+export {cameFrom, backArrow, backBar, cancelPeek, canBack, commitPeek, initNav, goBack, navDepth, ownBack, peekBack, pushNav, resetNav};

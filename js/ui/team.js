@@ -26,7 +26,7 @@ import {joined, bare, cleanInvite, packInvite, cleanChanges, cleanUpdate, daysAp
 import {whyNoCut} from "../data/goals.js";
 import {who} from "../engine/formulas.js";
 import {WHOCUT} from "../engine/conditions.js";
-import {backArrow, goBack, navDepth, pushNav} from "./nav.js";
+import {backArrow, cameFrom, goBack, pushNav} from "./nav.js";
 import {glyph} from "./glyphs.js";
 import {goBtn, fi} from "./plate.js";
 import {hb} from "./haptic.js";
@@ -714,7 +714,7 @@ ACT.tmstop=function(_,id){endPair(byId(helpers(),id));S.helpers=helpers().filter
 /* The last one gone, a trainer is still a trainer: the page stays, empty. */
 ACT.tmdrop=function(_,id){if(isTrainer())S.prefs.trainer=1;endPair(byId(people(),id));dropSpace(id);S.people=people().filter(function(x){return x.id!==id;});saveDB();
   /* Back where they were opened from, the step spent: an arrow left behind led to this same list. */
-  if(navDepth()>0){goBack();return;}V.team={p:"people"};render();};
+  var b=cameFrom();if(b&&b.team&&b.team.p==="people"){goBack();return;}V.team={p:"people"};render();};
 var ON=false;
 function register(){
   if(ON)return;ON=true;planTaps({byId:byId,draftOf:draftOf,changesOf:changesOf,top:top,setsOf:setsOf,wt:wt,ago:ago,push:pushNav,goal:function(g){return valSays("goal",g);},mine:function(){return mealSlots();}});
@@ -740,10 +740,10 @@ function register(){
     var g=function(i){return String((document.getElementById(i)||{}).value||"").trim();},nm=g("tm_wn").slice(0,40),m=g("tm_wm"),gr=g("tm_wg").slice(0,24),e=document.getElementById("tm_err");
     if(!nm){e.textContent=t("Write their name first.");return;}
     if(m&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){e.textContent=t("That email doesn't look right.");return;}
-    if(D.tmwhogo==="new"){var p=newPair(),x={id:p.id,key:p.key,name:nm,mail:m,grp:gr,at:Date.now(),made:1};people().unshift(x);saveDB();V.team={p:"person",id:x.id};askThem(x);return;}
+    if(D.tmwhogo==="new"){var p=newPair(),x={id:p.id,key:p.key,name:nm,mail:m,grp:gr,at:Date.now(),made:1};people().unshift(x);saveDB();if(V.team&&V.team.p==="people")pushNav();V.team={p:"person",id:x.id};askThem(x);return;}
     var w=whoNow();w.name=nm;w.mail=m;w.grp=gr;if(working())ACT.renameprofile(nm);saveDB();closeSheet();return;});
   key("tmgone",function(){askConfirm({title:fill(t("Remove {x}?"),{x:S.work.name}),icon:"trash",danger:true,body:t("The plan you were building for them is deleted from this phone."),cta:t("Remove"),act:"tmgone",data:S.work.pid});return;});
-  ACT.tmgone=function(_,id){leave(function(){endPair(byId(people(),id));S.people=people().filter(function(x){return x.id!==id;});saveDB();dropSpace(id);V.team={p:"people"};});};
+  ACT.tmgone=function(_,id){leave(function(){if(isTrainer())S.prefs.trainer=1;endPair(byId(people(),id));S.people=people().filter(function(x){return x.id!==id;});saveDB();dropSpace(id);V.team={p:"people"};});};
   key("tminvsend",function(D){
     var sd=V.sd,x=byId(people(),sd.id);if(!x||!sd.code)return;var w=inviteWords(x,sd),done=function(){x.inv=Date.now();if(sd.link){x.lv=1;x.lk={l:sd.code,at:Date.now()};delete x.gone;openRoom(x);}x.sig=sd.sig;if(sd.ch&&sd.ch.length)x.sent={at:sd.at,fl:[],ch:sd.ch.map(function(c){return {f:c.f,was:"",now:typeof c.now==="object"?"":c.now,n:c.n||""};})};saveDB();if(V.sheet)closeSheet();else render();};
     if(D.tminvsend==="copy"){navigator.clipboard.writeText(w).then(function(){toast(t("Copied. Paste it in WhatsApp."));done();},function(){toast(t(FAILED));});return;}

@@ -11874,6 +11874,9 @@ await test("Trainee and Trainer: the last row on Profile, in the bottom bar only
   for(const left of [1,0]){await tap("#app [data-tmperson]");await tap("#app [data-tmdrop]");await tap("#sheet [data-confirmok]");await pause(page,300);eq(await ev(page,"[S.people.length,V.team.p]"),[left,"people"],"removed: "+left+" left, back on the list");}
   eq(await page.$$eval("#app [data-back]",a=>a.length),0,"no arrow that leads to the same list");
   eq([await tabs(),await page.$$eval("#app [data-tmadd2]",a=>a.length>0)],["train,food,team,profile",true],"none left: still a trainer, the page and the button stay");
+  /* Someone just added: opened from the list, and removed back to it. */
+  await tap("#app [data-tmadd2]");await page.fill("#tm_wn","Hoda");await tap("#sheet [data-tmwhogo]");await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.sheet=null;(await import("/js/ui/render.js")).render();});await pause(page,300);
+  await tap("#app [data-tmdrop]");await tap("#sheet [data-confirmok]");eq([await ev(page,"[S.people.length,V.team.p]"),await page.$$eval("#app [data-back]",a=>a.length)],[[0,"people"],0],"one just added, removed: the list again");
   await sw();await tap("#nav [data-tab=profile]");eq([await tabs(),await last()],["train,food,profile","people"],"off again: only in Profile, there with nobody in it too");
   await set("led","ar");eq([await tabs(),await page.$$eval('#app .prof [data-team="mine"]',a=>a.length)],["train,food,profile",1],"a trainee: their trainer on Profile");
   await sw();eq([await tabs(),await page.$eval('#nav [data-tab="team"] .dock-l',e=>e.textContent)],["train,food,team,profile","المدرب"],"and in the bar for who wants it");
