@@ -117,9 +117,15 @@ function slideSection(root,moved,sc){
    new one travel together, edge to edge, the new one in from the side it lies on, the old
    one out the other way — transform only (motion.js stillCopy, slidePair). Back plays it
    the other way round. A tab change keeps its own entrance; reduced motion has neither. */
-var lastDepth=0,lastTab="",PG_MS=PAGE.ms,PG_EASE=PAGE.ease;
+/* The trainer's pages are pages (5.38; owner, 30 Dec: "getting back from this page makes this Trainee word and its surrounding
+   bounce"): all of them were one, so going back moved what the two have in common to its new place instead of showing the list.
+   A person's tabs are places on one page and stay so. */
+function teamAt(){var x=V.team;return "team/"+[x.p,x.id||"",x.wo!=null?"wo":x.ml!=null?"ml":""].join("/");}
+var lastDepth=0,lastTab="",navWas=false,PG_MS=PAGE.ms,PG_EASE=PAGE.ease;
 function pageMoveOf(moved,view){
   var d=navDepth(),dd=d-lastDepth,same=V.tab===lastTab;lastDepth=d;lastTab=V.tab;
+  /* From one of the trainer's pages to another with no step back between (a trainee removed): the same quiet arrival. */
+  if(!dd&&/^profile\/team/.test(view)&&navWas)dd=1;navWas=/^profile\/team/.test(view);
   if(!moved||!same||!dd||isReduced()||V.assess||V.osBack||/\/(session|run)$/.test(view))return 0;
   return dd>0?1:-1;}
 /* A page opened from a page, or back (owner, 19 Dec: "when I click on this plan button,
@@ -263,7 +269,7 @@ function render(){
      builders under train/, Food's plan page and its meal screens under food/. */
   var view=V.assess?"assess":V.tab+"/"+(V.tab==="train"?(S.active?"session":S.run?"run":V.train)
     :V.tab==="food"?(V.smeal?"smeal":V.pslot?(V.pitem&&V.pitem.every?"pslotfood":"pslot"):V.pimport?"pimport":V.fplan==="foods"?"myfoods":V.fplan?"plan":V.meal?(V.pitem&&V.pitem.id===V.meal?"planned":"meal"):"")
-    :V.tab==="coach"?"hub":V.tab==="profile"?(V.team?"team":V.pset?"settings":V.phist?"history":doorOf()||""):"");
+    :V.tab==="coach"?"hub":V.tab==="profile"?(V.team?teamAt():V.pset?"settings":V.phist?"history":doorOf()||""):"");
   /* A back swipe let go of: the page itself is back in place, and this render only goes over it
      (js/ui/edgeback.js). It has not moved, and nothing on it arrives. */
   if(V.reorder==="ms"&&view!=="food/plan")V.reorder=null;   /* editing the list ends with leaving it */
@@ -380,7 +386,7 @@ function render(){
   syncWbar();
   /* A new screen opens with the dock in view (see dock.js). */
   checkDock([V.tab,V.tab==="train"?(S.active?"session":V.train):"",V.previewId,V.dayId,V.meal,V.smeal,V.pslot,
-    V.pimport,V.phist,V.tab==="profile"?V.ptab+"/"+!!V.pset+"/"+!!V.team:"",V.chat].join("|"));
+    V.pimport,V.phist,V.tab==="profile"?V.ptab+"/"+!!V.pset+"/"+(V.team?teamAt():""):"",V.chat].join("|"));
 
   /* The sheet animates in when it opens and never again. Replaying sheetIn on every
      render is what made tapping the favourite star look like the sheet was being

@@ -14,7 +14,7 @@
    "out of the way while reading" below). */
 import {t} from "../i18n/dict.js";
 import {homeTab, tabOn} from "../engine/feat.js";
-import {isTrainer, ledBy} from "../engine/role.js";
+import {isTrainer, teamInDock, teamNews} from "../engine/role.js";
 import {S} from "../state.js";
 import {esc} from "../util.js";
 import {tap} from "./view.js";
@@ -39,7 +39,7 @@ function items(){
   /* Training or Food off (3.92), Coach off in Simple mode: js/engine/feat.js. */
   return [
   ["train",t("Training"),t("Train")],["food",t("Food"),t("Food")],
-  /* For a trainer (js/engine/role.js): the people they train, one tap away. For who is trained: their trainer. */
+  /* Only for who asked for it there (js/engine/role.js teamInDock). For a trainer the people they train; for who is trained, their trainer. */
   isTrainer()?["team",t("Trainee"),t("Trainee")]:["team",t("Personal trainer"),t("Trainer")],
   ["profile",t("Profile"),t("Profile")]].filter(function(it){return tabOn(it[0]);});}
 
@@ -111,8 +111,6 @@ function watchHl(el){
   ro=new ResizeObserver(function(){settleHl(el);});
   el.querySelectorAll(".dock,.dock-b").forEach(function(x){ro.observe(x);});
   window.addEventListener("resize",function(){settleHl(el);});}
-/* Something there waits to be read. A message from who guides the plan is on the round button instead (js/ui/coachfab.js). */
-function teamNews(){return (isTrainer()?S.people||[]:S.helpers||[]).some(function(h){return h.wait||h.did&&!h.did.ok||h!==ledBy()&&(h.log||[]).some(function(y){return !y.m&&!y.n&&y.a>(h.rdTo||0);});});}
 function key(list){return list.map(function(it){return it[1]+"/"+it[2];}).join("|")+"|"+photo();}
 function photo(){return (S.profile&&S.profile.photo)||"";}
 
@@ -243,7 +241,8 @@ function syncDock(el,tab){
   for(var i=0;i<btns.length;i++){
     var id=btns[i].getAttribute("data-tab"),on=id===tab;
     btns[i].classList.toggle("on",on);
-    if(id==="team")btns[i].classList.toggle("news",teamNews());
+    /* Something there not seen yet, on the button it is reached by. */
+    if(id==="team"||id==="profile")btns[i].classList.toggle("news",(id==="team")===teamInDock()&&!!teamNews());
     if(on){if(btns[i].getAttribute("aria-current")!=="page")btns[i].setAttribute("aria-current","page");if(hlOn!==id)moveHl(el,btns[i]);}
     else btns[i].removeAttribute("aria-current");
   }

@@ -289,6 +289,8 @@ function register(){
   key("betrainer",function(D){
     S.prefs.trainer=D.betrainer==="0"?0:1;S.prefs.welcomed=S.prefs.welcomed||"trainer";saveDB();if(V.sheet)closeSheet();
     if(D.betrainer==="0"){render();return;}
+    /* From Profile: a page opened from it, with the way back. */
+    if(S.onboarded&&V.tab==="profile"&&!V.assess)pushNav();
     V.assess=false;V.asd=null;V.pset=false;V.tab="profile";V.team={p:"people"};render();window.scrollTo(0,0);teamLib(function(){render();});return;});
   key("team",function(D){if(V.sheet)closeSheet();pushNav();
     /* Read now: the bell lets it go. */

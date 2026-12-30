@@ -25,7 +25,7 @@ import {glyph} from "../glyphs.js";
 import {state as smartState} from "../smartcoach.js";
 import {avatar, backupState, learnState, memCount} from "../settings.js";
 import {backArrow} from "../nav.js";
-import {isTrainer, trainedBy, ledBy} from "../../engine/role.js";
+import {hasTeam, isTrainer, teamInDock, teamNews, ledBy} from "../../engine/role.js";
 import {simple} from "../../engine/feat.js";
 import {featOn, useOf, usesFood, usesTrain} from "../../engine/feat.js";
 
@@ -74,6 +74,8 @@ function workTag(h){return TM&&(V.assess||h.indexOf('data-k="studio"')<0)?TM.stu
 function teamLine(){var l=S.helpers||[],h=l[0];if(!h)return t("Send your progress on WhatsApp, for free");
   var w=l.filter(function(x){return x.wait;})[0];if(w)return t(w.wait.ch.length?"{x} suggests a change":"{x} sent you a message").replace("{x}",w.to);
   return t("Shared with {x}").replace("{x}",l.map(function(x){return x.to;}).join(", "));}
+function peopleLine(){var l=S.people||[],x=teamNews();
+  return x?t("New from {x}").replace("{x}",x.name||t("Someone")):l.length>1?t("{n} trainees").replace("{n}",l.length):l.length?l[0].name||t("Someone"):t("Add a trainee");}
 /* ---- Profile --------------------------------------------------------------------------
    5.08, owner, 28 Dec: Progress and Profile in one, in the dock. Built as Food's page is: one picture at the centre (the
    person, their goal the ring round them: engine/goalring.js), three figures since they began, and round doors, one page
@@ -127,11 +129,10 @@ function vProfile(){
    +prow('data-setup="1"',"clipboard",t("My assessment"),S.onboarded?[t(goalOf(p.goal).label),tr&&split()?t("{n} days a week").replace("{n}",plannedDays()):""].filter(Boolean).join(" · "):t("Your goal, body, week and food"))
    +prow('data-sheet="set_you"',"person",t("Your details"),you.length?you.join(" · "):t("Add your age, height and weight"))
    +(prow('data-ptab="awards"',"medal",t("Awards and months"),ms?t(ms===1?"1 star so far":"{n} stars so far").replace("{n}",ms):t("Your first star is close")))
-   /* With a trainer, their page is in the dock. */
-   +(trainedBy()?"":prow('data-team="mine"',"people",t("Personal trainer"),teamLine()))
-   /* A trainer has their trainees in the dock; anyone else may become one here. */
-   +(isTrainer()?"":prow('data-betrainer="1"',"clipboard",t("I am a trainer"),t("Guide your trainees from here")))
    +(fr?prow('data-coach="1"',"eye",t("Friends I follow"),fr+" "+t("shared with you")):"")
+   +prow('data-team="mine"',"people",t("Personal trainer"),teamLine())
+   /* Last, and always here (owner, 30 Dec), in the dock or not: their trainees, for who has none yet too; or how to become a trainer. */
+   +(isTrainer()?prow('data-team="people"',"clipboard",t("Trainee"),peopleLine()):prow('data-betrainer="1"',"clipboard",t("I am a trainer"),t("Guide your trainees from here")))
    +'</div></section>'+setupCard()+'</div>';
   return h;}
 
@@ -158,6 +159,8 @@ function vSettings(){
     +'<button class="srow" data-lookmode="'+(dark?"light":"dark")+'" role="switch" aria-checked="'+dark+'"><span class="gtile">'+glyph("moon")+'</span><span class="srow-t"><span class="srow-n">'+esc(t("Dark mode"))+'</span></span>'
      +'<span class="tgl'+(dark?' on':'')+'" aria-hidden="true"><i></i></span></button>'
     +prow('data-sheet="set_app"',"drop",t("Look"),t(themeName(themeOf()))+" · "+t("icon and motion"),"",'<span class="pf-sw"><i></i></span>')
+    /* Only for who has a trainer or trains someone (js/engine/role.js teamInDock). */
+    +(hasTeam()?'<button class="srow" data-toggle="teamdock" role="switch" aria-checked="'+teamInDock()+'"><span class="gtile">'+glyph("people")+'</span><span class="srow-t"><span class="srow-n">'+esc(t(isTrainer()?"Trainee in the bottom bar":"Trainer in the bottom bar"))+'</span><span class="srow-s">'+esc(t("It is always in Profile too"))+'</span></span><span class="tgl'+(teamInDock()?' on':'')+'" aria-hidden="true"><i></i></span></button>':"")
     +prow('data-sheet="set_units"',"scale",t("Units and week"),t(wUnit()==="lb"?"Pounds (lb)":"Kilograms (kg)")+" · "+t("from {d}").replace("{d}",wdName(weekStart(),true))));
   /* What it keeps about the person, all of it in one sheet; the model on the phone, off until asked for. */
   if(featOn("coach")&&!ledBy()){var n=memCount();

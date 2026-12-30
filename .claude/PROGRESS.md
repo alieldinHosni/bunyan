@@ -1,3 +1,12 @@
+# BUNYAN 5.38 — Trainee and Trainer in Profile, in the bar for who wants it — 30 December 2026
+
+Owner: "getting back from this page makes this Trainee word and its surrounding bounce … what if I need to remove a trainee, if I had none would that remove the trainee from the dock? … I just want the flexibility from the settings to add the button to the dock or not … the default for both should be in the profile as usual."
+- **Back from a trainee nothing moves.** All the trainer's pages were one page to `render.js`, so the title, the +, the heading and the cards travelled from one page's places to the other's for 0.4 s. Each is a page now (`teamAt`); a person's tabs are still places on one.
+- **Trainee is the last row on Profile**, with nobody in it too; Personal trainer is there as well. **Settings, App: Trainee (or Trainer) in the bottom bar** puts it in the dock too; off for everyone until asked for (`role.js` teamInDock, `S.prefs.teamdock`). The dot for something new is on whichever button leads there.
+- **Remove a trainee** is at the end of their Overview, in red (it was at the foot of Answers), and goes back to the list. The last one gone, a trainer is still a trainer.
+- "Light or dark like my phone" had no icon.
+- The coach's answers say so. Tested in both languages; not tried on a real phone.
+
 # BUNYAN 5.37 — four wrong positions out — 30 December 2026
 
 Kettlebell Swing (the bell hung below the knees), Fire Hydrant (the leg went straight back), Dynamic Back Stretch (arms behind) and Straight-Arm Pulldown (the cable clipped to the end of the bar) show their one right frame until they are made again, as nine others have since 5.30.

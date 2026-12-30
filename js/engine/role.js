@@ -11,8 +11,16 @@ function isTrainer(){var p=S.prefs||{};return p.trainer!=null?!!p.trainer:(S.peo
 /* The trainer whose plan it is, or null while Bunyan's own coach guides it. */
 function ledBy(){return (S.helpers||[]).filter(function(h){return h.may&&h.dir&&!h.app&&!h.gone;})[0]||null;}
 
-/* Someone trains them, whoever guides the plan today: their page is in the dock (5.34). A trainer's dock has their trainees. */
+/* Someone trains them, whoever guides the plan today. */
 function trainedBy(){return isTrainer()?null:ledBy()||(S.helpers||[]).filter(function(h){return h.may&&h.dir&&!h.gone;})[0]||null;}
+
+/* The trainees' page, or the trainer's, is the last row on Profile; in the dock too for who wants it there (5.38, owner, 30 Dec:
+   "I just want the flexibility from the settings to add the button to the dock or not … the default for both should be in the
+   profile as usual"). Settings, App: S.prefs.teamdock. */
+function hasTeam(){return isTrainer()||!!trainedBy();}
+function teamInDock(){return !!(S.prefs||{}).teamdock&&hasTeam();}
+/* Whoever has something there not seen yet; a message from who guides the plan is on the round button instead (js/ui/coachfab.js). */
+function teamNews(){return (isTrainer()?S.people||[]:S.helpers||[]).filter(function(h){return h.wait||h.did&&!h.did.ok||h!==ledBy()&&(h.log||[]).some(function(y){return !y.m&&!y.n&&y.a>(h.rdTo||0);});})[0]||null;}
 
 /* What changes the plan itself, by the name of the tap (js/ui/handlers): with a trainer, theirs to do. What a day needs stays:
    logging, swapping an exercise that is taken or hurts, a food for one like it, moving a day, the answers about health. */
@@ -26,4 +34,4 @@ function locked(D){
   /* A first assessment is theirs to answer, and what the trainer waits for. */
   if(D.setup!==undefined&&(S.profile||{}).assessedAt)return true;
   return D.deload==="start"||D.gendo!==undefined&&D.gendo!=="start"||D.sheet==="planschedule"||D.sheet==="planmore"||D.tgedit==="1"||D.tplan==="programs";}
-export {ACTS, isTrainer, ledBy, locked, trainedBy};
+export {ACTS, hasTeam, isTrainer, ledBy, locked, teamInDock, teamNews, trainedBy};
