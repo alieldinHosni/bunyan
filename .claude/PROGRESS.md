@@ -1,3 +1,9 @@
+# BUNYAN 5.42 — pictures that lean sideways out — 30 December 2026
+
+Owner, of three of 5.41's pictures: "Those didn't pass for sure?" They should not have. The checks went joint by joint and missed the whole body: in the Snatch-Grip Romanian Deadlift he leans along the bar, not over it; in the Bodyweight Good Morning the hips and knees face us while the back leans to the side.
+- One right frame until they are made again: both of those, Wall Handstand Hold (marked by the owner; the kick-up is back), and **Smith Machine Good Morning**, which had the same fault and was found by looking at 99 bending, squatting, lunging and rowing exercises again. Bodyweight Good Morning shows Prisoner Squat's standing start, which is the same position.
+- The whole body is looked at first now: hips, knees, feet and lean go one way, and across the bar. Then the joints.
+
 # BUNYAN 5.41 — five exercise photos made right — 30 December 2026
 
 Owner: "Add what is correct." Bodyweight Good Morning and Snatch-Grip Romanian Deadlift (neck in line), Kettlebell Gorilla Row (the bell to the hip), Wall Handstand Hold (head and hands) and Crab Walk (hands, and a step). Each was looked at enlarged, joint by joint, by three checkers, none of whom found a fault, and shown to the owner first. The first three show both ends of the movement again.
