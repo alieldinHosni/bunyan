@@ -13,6 +13,7 @@
      - a row that opens somewhere else has a chevron.
    Nothing here is a native drop-down, and no raw backup text is on screen unless
    asked for. */
+import {isTrainer} from "../engine/role.js";
 import {leftName} from "../engine/nutrition.js";
 import {signedIn} from "../engine/cloud.js";
 import {crashNotes} from "./crashnote.js";
@@ -229,6 +230,7 @@ function useSheet(){var cur=useOf();
    +'<p class="sg-f">'+t("Turning a side off hides it. Nothing you logged is deleted, and you can turn it on again here.")+'</p>'
    /* How much it helps, beside what it is for (5.07): Simple mode (js/engine/feat.js), and what it can leave on. */
    +group(t("How much help"),
+      nav(isTrainer()?'data-betrainer="0"':'data-betrainer="1"',t(isTrainer()?"Trainer mode is on":"I am a trainer"),t(isTrainer()?"Tap to turn it off. Nobody is removed.":"Guide your trainees from here"),"","people")+
       sw('data-toggle="simple"',t("Simple mode"),t("No coach, no chat, nothing automatic"),!!S.prefs.simple));}
 function unitsSheet(){
   return '<h2>'+t("Units and week")+'</h2><section class="sg"><h3 class="sg-h">'+t("Weight")+'</h3>'+radios("setunit",S.prefs.unit==="lb"?"lb":"kg",[["kg",t("Kilograms (kg)")],["lb",t("Pounds (lb)")]])

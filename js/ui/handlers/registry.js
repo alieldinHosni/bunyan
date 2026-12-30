@@ -9,7 +9,9 @@
    The branches themselves live by domain in js/ui/handlers/: shell (moving around and
    answering sheets), train, session, food, coach, progress and profile. */
 import {crumb} from "../crashnote.js";
-var LIST=[],NEXT={};
+var LIST=[],NEXT={},GUARD=null;
+/* Asked before any branch: true, it dealt with the tap (js/ui/ledby.js). */
+function guard(f){GUARD=f;}
 function on(when,run){LIST.push([when,run]);}
 function key(k,run){on(function(D){return D[k];},run);}
 function has(k,run){on(function(D){return D[k]!==undefined;},run);}
@@ -17,9 +19,10 @@ function has(k,run){on(function(D){return D[k]!==undefined;},run);}
    (whether the name prompt was being typed in). True when a branch answered it. */
 function dispatchTap(D,el,ev,cx){
   crumb(D);
+  if(GUARD&&GUARD(D,el))return true;
   for(var i=0;i<LIST.length;i++){
     if(!LIST[i][0](D,el,cx))continue;
     if(LIST[i][1](D,el,ev,cx)!==NEXT)return true;}
   return false;}
 
-export {dispatchTap, has, key, NEXT, on};
+export {guard, dispatchTap, has, key, NEXT, on};

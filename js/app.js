@@ -19,6 +19,8 @@ import {alarmStart, beeped, keepAwake, kbPredict, lastTick, play, restoreWorkout
 import {closeSheet, openSheet, syncDraft} from "./ui/actions.js";
 import {decodePlan} from "./engine/planshare.js";
 import {homeTab, tabOn} from "./engine/feat.js";
+import {isTrainer, ledBy} from "./engine/role.js";
+import {register as ledTaps} from "./ui/ledby.js";
 import {boot as smartBoot, onChange as smartChanged} from "./ui/smartcoach.js";
 import {dispatchTap} from "./ui/handlers/registry.js";
 import {draftFrom} from "./ui/views/assess.js";
@@ -211,7 +213,7 @@ function liftSplash(){var de=document.documentElement;if(!de.classList.contains(
    in (js/ui/handlers/registry.js). No two domains answer the same element, so the
    order only matters inside a module, but it is written here rather than left to
    the import graph. */
-shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();cloudTaps();backupTaps();
+shellTaps();trainTaps();sessionTaps();foodTaps();coachTaps();progressTaps();profileTaps();ledTaps();cloudTaps();backupTaps();
 /* The installed app gets the full-screen page height (see "The Home Screen app" in
    index.html). The display-mode query covers current iOS; this covers older ones. */
 try{if(navigator.standalone)document.documentElement.classList.add("standalone");}catch(e){}
@@ -308,7 +310,7 @@ function atRoot(){
 var ROOTV=["tab","train","fplan","fpick","tgedit","meal","smeal","pslot","pimport","chat","advall","phist","pset","team","ptab","dnavDir","fdate"];
 function asRoot(tb){V.tab=tb;V.train=tb==="train"&&S.active?"hub":"days";V.fplan=V.fpick=null;V.tgedit=false;V.meal=null;V.smeal=null;V.pslot=null;V.pimport=false;
   V.chat=false;V.advall=false;V.phist=false;V.pset=false;V.team=null;V.ptab="overview";V.dnavDir=0;if(tb==="food")V.fdate=null;}
-function ptabNow(k){var l=PTABS[k],v=ptabOf(k);return Math.max(0,l.indexOf(v));}
+function ptabNow(k){var l=PTABS[k]=k==="tplan"?ledBy()?["program","exercises"]:["program","programs","exercises"]:PTABS[k],v=ptabOf(k);return Math.max(0,l.indexOf(v));}
 initExSwipe({
   root:atRoot,
   can:function(step,k){
@@ -428,7 +430,7 @@ if(S.active){restoreWorkoutState();W.resumeHold();syncDraft();bootDraft=JSON.str
 /* Not set up: the first run's welcome, or its first question once the welcome has been
    left for it. Someone who chose to copy in a plan of their own opens on Training, where
    the Today card offers the assessment. */
-if(!S.onboarded&&(S.prefs||{}).welcomed!=="import"){V.tab="coach";V.assess=true;V.asd=draftFrom();if(S.prefs.welcomed)V.asd.step=1;}
+if(!S.onboarded&&(S.prefs||{}).welcomed!=="import"&&!isTrainer()){V.tab="coach";V.assess=true;V.asd=draftFrom();if(S.prefs.welcomed)V.asd.step=1;}
 render();
 
 if("serviceWorker" in navigator){

@@ -22,7 +22,6 @@ import {loadFoods} from "../engine/nutrition.js";
 import {packPlan, planSummary, slotsOf} from "../engine/planshare.js";
 import {bare} from "../engine/team.js";
 import {backArrow, pushNav} from "./nav.js";
-import {draftFrom, nextStep} from "./views/assess.js";
 import {glyph} from "./glyphs.js";
 import {goBtn} from "./plate.js";
 import {SHEETS, toast, V} from "./view.js";
@@ -93,7 +92,7 @@ function leave(then){
   switchProfile(by);rootPage();
   var x=(S.people||[]).filter(function(q){return q.id===pid;})[0];
   if(x&&(x.name!==w.name||x.mail!==w.mail||x.grp!==w.grp)){x.name=w.name;x.mail=w.mail||"";x.grp=w.grp||"";saveDB();}
-  V.team=x&&x.up?{p:"person",id:pid}:{p:"people"};
+  V.team=x?{p:"person",id:pid,v:x.up?"plan":""}:{p:"people"};
   if(then)then(x);
   render();window.scrollTo(0,0);}
 /* A person let go of, or their coach's profile deleted: the workspace goes with them. */
@@ -108,21 +107,21 @@ function row(attr,icon,name,sub,done){
   return '<button class="srow" '+attr+'><span class="gtile">'+glyph(icon)+'</span><span class="srow-t"><span class="srow-n">'+esc(name)+'</span><span class="srow-s">'+sub+'</span></span>'
     +(done?'<span class="srow-tick" aria-hidden="true">'+glyph("check")+'</span>':'')+'<span class="ico ico-chev" aria-hidden="true"></span></button>';}
 function studioHome(){
-  var w=S.work||{},p=S.profile||{},g=S.goals||{},b=w.base||{},l=changesNow(),nm=w.name||t("Someone"),sp=split(),by={};l.forEach(function(c){by[c.f]=1;});
-  var has_=b.told||by.program,ms=S.mealSlots?planSummary(packPlan({slots:S.mealSlots})):{},about=S.onboarded||num(p.age)>0;
+  var w=S.work||{},g=S.goals||{},b=w.base||{},l=changesNow(),nm=w.name||t("Someone"),sp=split(),by={};l.forEach(function(c){by[c.f]=1;});
+  var has_=b.told||by.program,ms=S.mealSlots?planSummary(packPlan({slots:S.mealSlots})):{};
   var days=sp.days.filter(function(d){return d.ex.length;}).length;
   var h='<div class="fs tm st" data-k="studio"><div class="dhead fs-top"><button class="icobtn back" data-stout="1" aria-label="'+esc(t("Back"))+'"><span class="ico ico-cleft" aria-hidden="true"></span></button><div class="fs-top-t"><h1 class="dhead-t">'+esc(nm)+'</h1><small>'+esc(t(w.up?"Their plan":"New plan"))+'</small></div><button class="icobtn" data-sheet="tmwho" aria-label="'+esc(t("Name and email"))+'">'+glyph("sliders")+'</button></div>';
-  if(!w.up&&!l.length)h+='<p class="tm-gist">'+esc(t("Build their plan, or let them do it."))+'</p><p class="tm-n">'+esc(t("The quickest: answer the questions for them, and Bunyan drafts the training and the meals. Then change anything."))+'</p>'+goBtn('data-stgo="about"',esc(t("Answer for them")),"right");
+  /* Their answers are theirs to give (owner, 30 Dec: "the trainer should not fill the info for the trainee"): here is only the plan. */
+  if(!w.up)h+='<p class="tm-gist">'+esc(t("Prepare a plan"))+'</p><p class="tm-n">'+esc(t("It goes with the assessment. They answer first, then accept the plan on their phone."))+'</p>';
   h+='<div class="sg-list tm-l">'
-   +row('data-stgo="about"',"clipboard",t("About them"),about?[p.sex==="f"?t("Woman"):t("Man"),num(p.age)?n(p.age)+" "+esc(t("yrs")):"",num(p.weight)?esc(fmtW(p.weight)):"",GOALS[p.goal]?esc(t(GOALS[p.goal].label)):""].filter(Boolean).join(" · "):esc(t(w.up?"Only if you want Bunyan to draft a new plan":"Their goal, body, week and food")),about&&!w.up)
    +row('data-stgo="train"',"calendar",t("Training"),has_?esc(planName(sp.name))+" · "+n(days)+" "+esc(t("days")):esc(t("Choose a program or build one")),by.program)
    +row('data-stgo="food"',"grain",t("Meals"),ms.meals?n(ms.meals)+" "+esc(t("meals"))+" · "+n(fmtN(ms.kcal))+" "+esc(t("kcal")):esc(t("Choose the foods and the amounts")),by.meals)
-   +row('data-stgo="targets"',"target",t("Daily targets"),b.told||by.kcal||about?n(fmtN(num(g.kcal)))+" "+esc(t("kcal"))+" · "+n(num(g.p))+" "+esc(t("g protein")):esc(t("Calories and protein")),by.kcal||by.p)
+   +row('data-stgo="targets"',"target",t("Daily targets"),b.told||by.kcal?n(fmtN(num(g.kcal)))+" "+esc(t("kcal"))+" · "+n(num(g.p))+" "+esc(t("g protein")):esc(t("Calories and protein")),by.kcal||by.p)
    +'</div><button class="btn g tm-b" data-stcopy="1">'+esc(t("Copy from another plan"))+'</button>';
   var same=l.length&&w.sent===sigOf(l);
   if(w.up)h+=same?'<p class="tm-n tm-ctr">'+esc(t("Sent. Waiting for an answer."))+'</p>':l.length?goBtn('data-stsend="1"',esc(fill(t("Send to {x}"),{x:nm})),"up","tm-stick")+'<p class="tm-n tm-ctr">'+esc(t(l.length===1?"1 change, not sent yet":"{n} changes, not sent yet").replace("{n}",l.length))+'</p>'
     :'<p class="tm-n tm-ctr">'+esc(t("Nothing changed yet. What you change here waits until you send it."))+'</p>';
-  else h+=goBtn('data-stinv="1"',esc(fill(t("Invite {x}"),{x:nm})),"up",l.length?"tm-stick":"st-alt")+'<p class="tm-n tm-ctr">'+esc(t(l.length?"The plan goes with the invitation. They accept it on their phone.":"They can also answer the questions on their own phone, and Bunyan builds it with them."))+'</p>';
+  else h+=goBtn('data-stinv="1"',esc(t("Send the assessment")),"up",l.length?"tm-stick":"st-alt")+'<p class="tm-n tm-ctr">'+esc(t(l.length?"The plan goes with the invitation. They accept it on their phone.":"Without a plan of yours, Bunyan makes one from their answers."))+'</p>';
   return h+'</div>';}
 /* The name at the head of every page inside, so it is never taken for one's own plan. */
 function studioTag(){var w=S.work||{};return '<div class="st-tag" data-k="sttag"><span>'+esc(fill(t("{x}'s plan"),{x:w.name||t("Someone")}))+'</span></div>';}
@@ -152,28 +151,22 @@ function copyFrom(id,what,pid){
     var c=makeProgram(bare(JSON.parse(JSON.stringify(q))));c.from=null;c.name=q.name;addProgram(c,true);}
   saveDB();closeSheet();toast(t(what==="m"?"The meal plan is copied.":"The program is copied."));}
 
-/* What they are asked first, as answered here, for their own assessment to begin from. Their health is not
-   among it: that is theirs to say, on their phone. */
-var KNOWN=["sex","age","height","weight","goal","level","days","mins","job","meals","diet","avoid","powder","style","wd","focus","gear","kit"];
-function knownNow(){var o={},a;if(!(S.onboarded||num((S.profile||{}).age)))return null;a=draftFrom();KNOWN.forEach(function(k){if(a[k]!==undefined&&a[k]!==""&&a[k]!==null)o[k]=a[k];});return o;}
-
 var ON=false;
 function register(api){
   if(ON)return;ON=true;
   key("stout",function(){leave();return;});
   key("stgo",function(D){
     pushNav();var k=D.stgo;V.assess=false;
-    if(k==="about"){V.assess=true;V.asd=draftFrom();V.asd.step=1;V.asd.use=V.asd.use||"both";V.asd.step=nextStep(V.asd,1);}
-    else if(k==="train"){V.tab="train";V.train="plan";V.tplan=(S.work.base||{}).told||changesNow().some(function(c){return c.f==="program";})?"program":"programs";}
+    if(k==="train"){V.tab="train";V.train="plan";V.tplan=(S.work.base||{}).told||changesNow().some(function(c){return c.f==="program";})?"program":"programs";}
     else{V.tab="food";V.fplan="plan";V.tgedit=k==="targets";}
     render();window.scrollTo(0,0);return;});
   key("stcopy",function(){openSheet("stcopy");return;});
   key("sttake",function(D){var a=D.sttake.split("|");copyFrom(a[0],a[1],a[2]);return;});
   key("stsend",function(){
     var l=changesNow();if(!l.length)return;
-    leave(function(x){if(x){V.team={p:"person",id:x.id,list:l,sig:sigOf(l)};V.sheet="tmsend";V.sd={id:x.id};}});return;});
+    leave(function(x){if(x){V.team={p:"person",id:x.id,v:"plan",list:l,sig:sigOf(l)};V.sheet="tmsend";V.sd={id:x.id};}});return;});
   key("stinv",function(){
-    var l=changesNow(),who=knownNow();
-    leave(function(x){if(x){V.sheet="tminvite";V.sd={id:x.id,ch:l,who:who,sig:sigOf(l)};if(api)api(V.sd);}});return;});}
+    var l=changesNow();
+    leave(function(x){if(x){V.sheet="tminvite";V.sd={id:x.id,ch:l,sig:sigOf(l)};if(api)api(V.sd);}});return;});}
 
 export {changesNow, dropSpace, leave, openStudio, register, spaceOf, studioHome, studioTag, working};

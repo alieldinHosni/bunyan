@@ -17,6 +17,7 @@ import {isolateNums} from "../i18n/bidi.js";
 import {S, saveDB, split} from "../state.js";
 import {esc, num, today} from "../util.js";
 import {headNow} from "../engine/head.js";
+import {isTrainer} from "../engine/role.js";
 import {featOn, usesFood, usesTrain} from "../engine/feat.js";
 import {loadFoods} from "../engine/nutrition.js";
 import {planOn} from "../engine/dayplan.js";
@@ -87,8 +88,10 @@ function fabShown(){
 /* The coach's mark: a speech outline with the coach's whistle line, on the dock's grid. */
 var MARK='<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h16v10.5H11l-4.5 3.5V16H4z"/><path d="M8.5 10.75h7"/></svg>';
 
+/* On the trainees' pages it is the trainer's assistant (js/ui/trainer.js). */
+function assists(){return V.tab==="profile"&&!!V.team&&/^(people|person)$/.test(V.team.p)&&isTrainer();}
 function fabHtml(){
-  return '<button class="cfab" type="button" data-coachopen="1" aria-label="'+esc(t("Open Coach"))+'" aria-haspopup="dialog">'+MARK+'</button>';}
+  return '<button class="cfab" type="button" '+(assists()?'data-sheet="tmasst" aria-label="'+esc(t("Trainer assistant")):'data-coachopen="1" aria-label="'+esc(t("Open Coach")))+'" aria-haspopup="dialog">'+(assists()?glyph("clipboard"):MARK)+'</button>';}
 
 /* ---- the panel ------------------------------------------------------------------------ */
 function panelHtml(){
@@ -141,7 +144,7 @@ function syncCoach(){
      left without it until something else redrew the screen. */
   if(V.coach&&lastMode&&!held&&(V.sheet||V.assess||routeKey()!==openKey))V.coach=null;
   var show=fabShown();
-  if(show!==lastFab){fab.innerHTML=show?fabHtml():"";lastFab=show;}
+  var kind=show?assists()?"t":"c":"";if(kind!==lastFab){fab.innerHTML=show?fabHtml():"";lastFab=kind;}
   /* Its place beside the dock is kept while a sheet or the chat is over the page: giving it back moved the dock under it. */
   document.body.classList.toggle("cfab-on",show||(featOn("coach")&&!!(V.sheet||V.coach)));
   var mode=V.coach||null;

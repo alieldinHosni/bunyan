@@ -1,3 +1,19 @@
+# BUNYAN 5.32 — trainer and trainee — 30 December 2026
+
+Owner: "the app should have two options, to be a trainer, be a trainee. If you are a trainer you could still use the app normally, but still have that extra part … the trainer will have two things: a coach normally, that we have in the app, and a trainer assistant … The trainee could use the app with either the app coach, or the trainer guide … the options that contradict with the trainer job should be automatically turned off".
+- **Trainer** (`js/engine/role.js`, `S.prefs.trainer`): "I am a trainer" on the welcome, in Profile and in Settings. The whole app stays; the dock gains Trainee. Someone who already followed people is one.
+- **The trainer's assistant** (`js/ui/trainer.js`): the round button on the trainees' pages. Who needs me, who trained, who is not logging, whose weight moves; for one person the week in figures, what to change, and a message for the week put in the chat. Worked out from what is shared, on the phone.
+- **The assessment is the trainee's to answer** (owner: "the trainer should not fill the info for the trainee"): adding someone leads to sending it; the page says where it stands; when it is in, the bell and a notification say so and the answers are shown with the plan made of them. Never what was said of health. A plan may still be prepared before.
+- **The trainee's page for a trainer** in three parts: Overview (one line for each thing worth a look, the week, the weight), Plan (training and food apart), Assessment.
+- **A chat** (`js/ui/teamtalk.js`; owner: "this could be an actual chat"), the same on both phones, with read marks. By itself once there is a server; until then each message goes on WhatsApp and is kept in the chat.
+- **Who guides the plan** (Personal trainer): the trainer, or Bunyan's coach. With a trainer, what changes the plan is not offered (`role.js` LOCK, `index.html` body.led), a tap or a word to the coach that asks for it all the same says whose plan it is, and the app's coach keeps to safety. With Bunyan's coach, the trainer's changes wait for a yes.
+- Tests that depended on the hour or the week's day are mended: the bell, weeks kept.
+- Tested: `tests/live-e2e.mjs` in both languages, new browser tests. Not tried on a real phone; no trainer has used it yet.
+
+# BUNYAN 5.31 — Personal trainer and Trainee — 30 December 2026
+
+Owner: "Going forward it will be named personal trainer and the first tab will be named the same, the bottom tab will be named Trainee … instead of people I help". "Share with a coach" and "My coach" are **Personal trainer** (المدرب الشخصي); "People I help" is **Trainee** (المتدربون). The person is "your trainer" in every message, notification and answer. "Coach" alone is now only the app's own.
+
 # BUNYAN 5.30 — a coach changes or suggests; exercise photos made safe — 30 December 2026
 
 Owner: "if I am amending it should be changed directly, or if I am suggesting this is up to the trainee to accept or not".

@@ -5069,6 +5069,8 @@ await test("Coach chat: tomorrow's workout and how the last one went",async page
 });
 /* ---- the new look: the top of Training, capsule bars (views/home.js, views/progress.js) ---- */
 await test("The bell (5.08): on Training and Food with how many things wait; the page behind it has them all, then what the coach changed before; the person is in the dock, their photo when there is one",async page=>{
+  /* In the afternoon, whenever this runs: what is said of the day depends on the hour. */
+  await page.clock.setFixedTime(new Date(new Date().setHours(14,0,0,0)));
   await tapTab(page,"train");await pause(page);
   const n=await ev(page,"V.advice"),aria=await page.$eval('.hacts .hbell',e=>e.getAttribute("aria-label")),num=await page.$$eval('.hacts .hbell-n',a=>a.map(e=>+e.textContent));
   eq([num,n>0?/\d/.test(aria):aria],[n>0?[n]:[],n>0?true:"Coach"],"the number, and said to a screen reader");
@@ -6024,7 +6026,7 @@ await test("Profile (owner, 9 Nov review): one door to Your details, weeks kept 
   eq(await page.$$eval('#app [data-sheet="set_you"]',a=>a.map(x=>x.className)),["srow"],"one row opens Your details");
   const kept=await page.evaluate(async()=>(await import("/js/engine/stats.js")).weekRun().weeks);
   const st=await page.$$eval('#app .pv-figs>button',a=>a.map(d=>[d.querySelector("b").getAttribute("data-count-to")||d.querySelector("b").textContent,d.querySelector("span").textContent]));
-  eq(st[1],[String(kept),"Weeks kept"],"weeks kept, as the log has them");
+  eq(st[1],[String(kept),kept===1?"Week kept":"Weeks kept"],"weeks kept, as the log has them");
   if(!/yrs/.test(await page.$eval('#app [data-sheet="set_you"]',e=>e.textContent)))throw new Error("age and height not on the row");
   await page.tap('.phead [data-pset]');await pause(page,400);
   eq(await page.$$eval('#app .sg',a=>a.map(g=>[g.querySelector(".sg-h").textContent,g.querySelectorAll(".srow").length])),
@@ -11093,6 +11095,8 @@ await test("Live stats (3.36): the ⋯ sheet's figures open the sets and exercis
 });
 /* ---- 3.32: the workout's timer and its figures so far, an exercise's estimated max, the library's Done before (owner, 19 Dec) ---- */
 await test("The bell has what the coach says today too (5.27, owner 29 Dec: \"not getting any message from the coach to the bell page\"): a dot, no number, when nothing waits for an answer; seen once it is opened; the calorie circle fills with what was eaten, and one can is \"1 can\"",async page=>{
+  /* In the afternoon, whenever this runs: what is said of the day depends on the hour. */
+  await page.clock.setFixedTime(new Date(new Date().setHours(14,0,0,0)));
   await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),r=st.dayRec(U.today());Object.assign(S.goals,{kcal:2000,p:160,c:200,f:60});
     r.water=3000;r.meals.breakfast={items:[{id:"x",name:"Oats",grams:300,kcal:1500,p:10,c:195,f:58}]};st.saveDB();const F=await import("/js/engine/head.js");F.headFresh(true);});
   await tapTab(page,"food");await pause(page,500);
@@ -11406,23 +11410,26 @@ await test("My coach and People I help: one message shows the week, the coach ad
     if(o)Object.assign(st.S.profile,o);st.curProfile().name=who;V.assess=false;V.sheet=null;V.team=null;V.pset=false;V.tab="profile";(await im("/js/ui/render.js")).render();},[who,o||null]);
   const goals=()=>ev(page,"[S.goals.kcal,S.goals.steps]"),sent=()=>page.evaluate(()=>window.__sent),read=async m=>{await page.waitForSelector("#app [data-tmpaste]");await page.tap("#app [data-tmpaste]");await pause(page,300);await page.fill("#tm_txt",m);await page.tap("#app [data-tmread]");await pause(page,900);};
   await be("Sara");await page.tap('#app [data-team="mine"]');await page.waitForSelector("#tm_to");
-  await page.fill("#tm_to","Ali");eq([await page.$$eval("#app .fs.tm [role=switch]",a=>a.length),/sees your workouts, food, weight and what hurts/.test(await page.$eval("#app .tm-sees",e=>e.textContent))],[0,true],"nothing to choose (owner, 29 Dec: a coach sees it all), and it is said");
+  await page.fill("#tm_to","Ali");eq([await page.$$eval("#app .fs.tm [role=switch]",a=>a.length),/sees your assessment, workouts, food, weight and what hurts/.test(await page.$eval("#app .tm-sees",e=>e.textContent))],[0,true],"nothing to choose (owner, 29 Dec: a coach sees it all), and it is said");
   await page.tap("#app [data-tmnew]");await pause(page,500);await page.tap("#app [data-tmsend]");await pause(page,400);
   const m1=await sent();eq([/BNT0\./.test(m1),m1.length<9000],[true,true],"one message, small enough to send: "+m1.length);const g0=await goals();
-  await be("Ali");await page.tap('#app [data-team="people"]');await read(m1);
+  await be("Ali");await page.tap('#app [data-betrainer],#nav [data-tab="team"]');await read(m1);
   eq(await page.$eval("#app .dhead-t",e=>e.textContent),"Sara","the coach sees who it is");
+  const tab=async v=>{await page.tap('#app [data-tmtab="'+v+'"]');await pause(page,300);};
+  eq(await page.$$eval("#app .tc-a .tm-ln",a=>a.length>6),true,"first, what she answered");await page.tap("#app [data-tmasmok]");await pause(page,300);
   eq([(await page.$$("#app .tm-wk button")).length,(await page.$$("#app .tm-w")).length],[7,0],"her seven days; one weigh-in is no line yet");
   /* 5.26: each line of the plan is changed where it stands, and one message takes them all. */
-  await page.tap('#app [data-tmed$="|kcal"]');await pause(page,400);await page.tap('#sheet [data-tmstep="kcal|1"]');await page.tap("#sheet [data-tmkeep]");await pause(page,400);
+  await tab("plan");await page.tap('#app [data-tmed$="|kcal"]');await pause(page,400);await page.tap('#sheet [data-tmstep="kcal|1"]');await page.tap("#sheet [data-tmkeep]");await pause(page,400);
   await page.tap('#app [data-tmed$="|steps"]');await pause(page,400);await page.tap('#sheet [data-tmstep="steps|-1"]');await page.fill("#tm_note","Eat a little more");await page.tap("#sheet [data-tmkeep]");await pause(page,400);
   eq([(await page.$$("#app .srow-v s")).length,/2/.test(await page.$eval("#app .tm-stick",e=>e.textContent))],[2,true],"both wait on their lines, one button sends them");
   await page.tap("#app .tm-stick");await pause(page,400);eq(await page.inputValue("#tm_note"),"Eat a little more","the words were kept");await page.tap("#sheet [data-tmout]:not([data-do])");await pause(page,900);
   const m2=await sent();eq([/BNT1\./.test(m2),m2.startsWith("Eat a little more"),(await page.$$("#app .tm-pill")).length>0],[true,true,true],"what is sent back opens for her alone, her words first; the page says it waits");
   await be("Sara");await page.tap('#app [data-team="mine"]');await read(m2);
   eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length,await goals()],["Eat a little more",2,g0],"read, with both ready; nothing has changed yet");
-  /* A word sent after it joins it: the changes still wait (review, 29 Dec: they were lost). */
+  /* Words sent after it are the chat's: the changes still wait (review, 29 Dec: they were lost). */
   const late=await page.evaluate(async()=>{const T=await import("/js/engine/team.js"),h=(await import("/js/state.js")).S.helpers[0];await new Promise(r=>setTimeout(r,5));return T.seal(T.packChanges([],"Well done",""),h,false);});
-  await read(late);eq([await page.$eval("#app .tm-q",e=>e.textContent),(await page.$$("#app .tm-cr.on")).length],["Well done",2],"the later words, and both changes still there");
+  await read(late);eq([await page.$$eval("#app .tc-m p",a=>a.map(e=>e.textContent)),await ev(page,"S.helpers[0].wait.ch.length")],[["Eat a little more","Well done"],2],"the words are in the chat, and both changes still wait");
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team={p:"mine"};(await import("/js/ui/render.js")).render();});await pause(page,300);
   await read(m2);eq((await page.$$("#app .tm-cr.on")).length,2,"the first pasted again changes nothing");
   /* Left without an answer: it is in the bell and at the top of Training until there is one. */
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team=null;V.tab="train";V.train="days";(await import("/js/ui/render.js")).render();});await pause(page,400);
@@ -11440,7 +11447,7 @@ await test("My coach and People I help: one message shows the week, the coach ad
   await be("Sara",{conds:["pregnancy_late"],preg:{ok:1}});await page.tap('#app [data-team="mine"]');await read(m2);
   eq(await page.$$eval("#app .tm-cr",a=>a.map(e=>[e.disabled,!!e.querySelector(".bad")])),[[true,true],[false,false]],"pregnant: the calories are refused with the reason, the steps are hers to choose");
   await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,S=(await import("/js/state.js")).S;S.prefs.lang="ar";V.team={p:"mine"};(await import("/js/ui/render.js")).render();});await pause(page,900);
-  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Ali|Sara|Eat a little more/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
+  eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Ali|Sara|Eat a little more|Well done/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
   await page.tap("#app [data-tmstop]");await pause(page,400);await page.tap("#sheet .cf-ok, #sheet .btn >> nth=0");await pause(page,400);
   eq(await ev(page,"S.helpers.length"),0,"stopped");await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.team={p:"paste"};(await import("/js/ui/render.js")).render();});await page.fill("#tm_txt",m2);await page.tap("#app [data-tmread]");await pause(page,700);
   eq(await page.$eval("#tm_err",e=>e.textContent.length>10),true,"and what they send no longer opens");
@@ -11452,12 +11459,18 @@ await test("A coach adds someone, builds their whole plan with the app's own pag
   const answer=async(p,fill)=>{const L=[];for(let i=0;i<70;i++){const s=await p.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js");return V.asd?A.STEPS[V.asd.step]+(V.asd.building?"*":""):"-";});if(s==="-")break;if(s==="result"){await p.waitForSelector("[data-asuse]",{timeout:20000});break;}if(s!=="result*"){if(L[L.length-1]!==s)L.push(s);await p.evaluate(async f=>{Object.assign((await import("/js/ui/view.js")).V.asd,f);(await import("/js/ui/render.js")).render();document.querySelector("[data-asnext]").click();},fill);}await pause(p,300);}return L;};
   await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js");await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:4,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();st.curProfile().name="Hany";st.saveDB();const V=(await im("/js/ui/view.js")).V;V.assess=false;V.team=null;V.pset=false;V.tab="profile";(await im("/js/ui/render.js")).render();});
   await share(page);const mine=await ev(page,"JSON.stringify([S.goals,S.programs,S.mealSlots])");
-  await click(page,'#app [data-team="people"]');await click(page,"#app [data-tmadd2]");await page.fill("#tm_wn","Omar");await page.fill("#tm_wm","not an email");await click(page,"#sheet [data-tmwhogo]");eq(await page.$eval("#tm_err",e=>e.textContent.length>5),true,"a wrong email is said");
-  await page.fill("#tm_wm","omar@example.com");await click(page,"#sheet [data-tmwhogo]");await page.waitForSelector("#app [data-stgo]");
+  await click(page,'#app [data-betrainer],#nav [data-tab="team"]');await click(page,"#app [data-tmadd2]");await page.fill("#tm_wn","Omar");await page.fill("#tm_wm","not an email");await click(page,"#sheet [data-tmwhogo]");eq(await page.$eval("#tm_err",e=>e.textContent.length>5),true,"a wrong email is said");
+  await page.fill("#tm_wm","omar@example.com");await click(page,"#sheet [data-tmwhogo]");await page.waitForSelector('#sheet [data-tminvsend="share"]:not([disabled])');
+  /* The assessment is theirs to answer (owner, 30 Dec): it goes first. A plan may be prepared too, never the answers. */
+  eq(/assessment/.test(await page.$eval("#sheet h2",e=>e.textContent)),true,"next is sending the assessment");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
+  eq((await page.$$("#app .tm-steps li")).length,3,"and the page says where it stands");await click(page,"#app .tlink[data-tmopen]");await page.waitForSelector("#app [data-stgo]");eq((await page.$$('#app [data-stgo="about"]')).length,0,"nothing to answer for them");
   /* The templates and the whole libraries, for Omar; and nothing to train on. */
   await click(page,'#app [data-stgo="train"]');eq([await page.$eval("#app .st-tag",e=>e.textContent),(await page.$$("#app .pgs-c")).length>5,(await page.$$("#app [data-startday]")).length],["Omar's plan",true,0],"the templates, under his name");
-  await click(page,"#app [data-back]");await click(page,'#app [data-stgo="about"]');await answer(page,{sex:"m",age:28,height:180,weight:90,goal:"lose",health:["heart"]});await click(page,"[data-asuse]");await click(page,"[data-astrain]");
-  eq(await page.$$eval("#app .st .srow-tick",a=>a.length),4,"all four parts are ready");
+  await click(page,"#app [data-back]");/* What asks for the assessment from inside leads back to their plan, never to a question. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.assess=true;(await import("/js/ui/render.js")).render();});eq([await page.evaluate(async()=>!!(await import("/js/ui/view.js")).V.assess),(await page.$$('#app [data-k="studio"]')).length],[false,1],"no assessment in someone's plan");
+  /* The four parts, made here. */
+  await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),P=await im("/js/engine/plan.js"),S=st.S;Object.assign(S.profile,{level:"some",days:3,mins:60,goal:"lose"});P.buildPlan();Object.assign(S.goals,{kcal:2100,p:160,c:200,f:65,water:2500,steps:8000});S.mealSlots=[{id:"Lunch",plan:[{n:"Rice, white, cooked",fid:"rice",kcal:260,p:5,c:56,f:1,grams:200}]},{id:"Dinner",plan:[{n:"Chicken breast, grilled",fid:"chicken_breast",kcal:1900,p:200,c:0,f:40,grams:900}]}];st.saveDB();(await im("/js/ui/render.js")).render();});
+  eq(await page.$$eval("#app .st .srow-tick",a=>a.length),3,"all three parts are ready");
   /* The app closed and opened in the middle of it. */
   await page.reload();await page.waitForSelector('#app [data-k="studio"]',{timeout:15000});await share(page);
   await click(page,"#app [data-stinv]");await page.waitForSelector('#sheet [data-tminvsend="share"]:not([disabled])');await click(page,'#sheet [data-tminvsend="share"]');await pause(page,400);const inv=await sent(page);
@@ -11468,17 +11481,17 @@ await test("A coach adds someone, builds their whole plan with the app's own pag
   try{
     await him.addInitScript(()=>localStorage.setItem("bunyan:notour","1"));await him.goto(page.url().split("#")[0]);await him.waitForSelector("[data-welinv]",{timeout:15000});await pause(him,2500);await share(him);await click(him,"[data-welinv]");await him.waitForSelector("#tm_txt");await him.fill("#tm_txt",inv);await click(him,"[data-tmread]");await him.waitForSelector('[data-tmjoin="1"]');
     eq(await him.evaluate(async()=>/heart|"health"/.test(JSON.stringify((await import("/js/ui/view.js")).V.team.inv.who))),false,"what the coach said of his health is not in it");
-    await click(him,'[data-tmjoin="1"]');const asked=await answer(him,{});eq([asked.filter(x=>/^(use|goal|level|week|gear|mins|cardio|likes)$/.test(x)),["health","limits","avoid"].every(x=>asked.indexOf(x)>=0)],[[],true],"only what is his to say: "+asked);
+    await click(him,'[data-tmjoin="1"]');const asked=await answer(him,{sex:"m",age:28,height:180,weight:90,goal:"lose"});eq(["goal","level","week","health","limits","avoid"].every(x=>asked.indexOf(x)>=0),true,"the whole assessment is his to answer: "+asked);
     await click(him,"[data-asuse]");await him.waitForSelector("#app [data-tmtake]",{timeout:15000});await click(him,"#app [data-tmtake]");await pause(him,500);
     eq(await him.evaluate(async()=>{const S=(await import("/js/state.js")).S;return [!!S.helpers[0].wait,S.helpers[0].ans.f.indexOf("program")>=0,S.helpers[0].ans.f.indexOf("meals")>=0,S.programs.length>0];}),[false,true,true,true],"accepted, and his");
     await pause(him,400);await click(him,"#app [data-tmsend]");await pause(him,700);const up=await sent(him);
-    await click(page,"#app [data-tmpaste]");await page.fill("#tm_txt",up);await click(page,"#app [data-tmread]");await page.waitForSelector("#app .tm-pill.ok");
+    await click(page,"#app [data-tmpaste]");await page.fill("#tm_txt",up);await click(page,"#app [data-tmread]");await page.waitForSelector("#app [data-tmasmok]");await click(page,"#app [data-tmasmok]");await page.waitForSelector("#app .tm-pill.ok");
     eq((await page.$$('#app [data-k^="tf:"]')).length,0,"on his first day nothing is held against him");
-    await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');eq(await page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().length),0,"opened again: his plan, nothing changed");
+    await click(page,'#app [data-tmtab="plan"]');await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');eq(await page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().length),0,"opened again: his plan, nothing changed");
     await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal+=50;st.saveDB();(await import("/js/ui/render.js")).render();});await click(page,"#app [data-stsend]");await click(page,"#sheet [data-tmout]:not([data-do])");await pause(page,600);const m=await sent(page);
     await click(him,"#app [data-tmpaste]");await him.fill("#tm_txt",m);await click(him,"#app [data-tmread]");await him.waitForSelector("#app .tm-new");eq((await him.$$("#app .tm-cr")).length,1,"one change, as one suggestion");
   }finally{await c2.close();}
-  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();const V=(await import("/js/ui/view.js")).V;V.team={p:"people"};(await import("/js/ui/render.js")).render();});await pause(page,300);await click(page,"#app .tm-p");await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="ar";await (await import("/js/i18n/dict.js")).loadArabic();const V=(await import("/js/ui/view.js")).V;V.team={p:"people"};(await import("/js/ui/render.js")).render();});await pause(page,300);await click(page,"#app .tm-p");await click(page,'#app [data-tmtab="plan"]');await click(page,"#app button[data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');
   eq(await page.$$eval("#app .tm *",a=>a.filter(e=>!e.children.length&&/[A-Za-z]{3,}/.test(e.textContent.replace(/Omar/g,""))).map(e=>e.textContent)),[],"Arabic has no English left in it");
 });
 
@@ -11495,14 +11508,14 @@ await test("A coach's workspace: a send let go of stays unsent; an update of the
   const click=async q=>{await page.waitForSelector(q,{state:"attached",timeout:6000}).catch(async e=>{throw new Error("no "+q+" on "+await page.evaluate(()=>document.querySelector("#app").innerText.slice(0,300)+" || "+document.querySelector("#sheet").innerText.slice(0,200)));});await page.evaluate(q=>document.querySelector(q).click(),q);await pause(page,350);};
   await page.evaluate(async()=>{const im=p=>import(p),st=await im("/js/state.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js"),T=await im("/js/engine/team.js");await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),limits:[],health:[],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());P.buildPlan();
     const p=st.split();p.days[0].notes=["SECRET"];p.days[0].ex[0].note="SECRET";const k=T.newPair();window.__up=at=>{const u=T.packUpdate(["train","food"],true);u.at=at;u.t.kcal=2000;return T.cleanUpdate(JSON.parse(JSON.stringify(u)));};
-    S.people=[{id:k.id,key:k.key,name:"Omar",at:1,up:window.__up(Date.now()-9e5)}];st.saveDB();const V=(await im("/js/ui/view.js")).V;V.assess=false;V.pset=false;V.tab="profile";await new Promise(async r=>(await im("/js/ui/views/profile.js")).teamLib(r));V.team={p:"person",id:k.id};(await im("/js/ui/render.js")).render();});
+    S.people=[{id:k.id,key:k.key,name:"Omar",at:1,up:window.__up(Date.now()-9e5)}];st.saveDB();const V=(await im("/js/ui/view.js")).V;V.assess=false;V.pset=false;V.tab="profile";await new Promise(async r=>(await im("/js/ui/views/profile.js")).teamLib(r));V.team={p:"person",id:k.id,v:"plan"};(await im("/js/ui/render.js")).render();});
   await page.waitForSelector("#app button[data-tmopen]",{timeout:8000}).catch(()=>{});await click('#app [data-tmopen]');await page.waitForSelector('#app [data-k="studio"]');
   const n=()=>page.evaluate(async()=>(await import("/js/ui/studio.js")).changesNow().map(c=>c.f)),kcal=()=>ev(page,"S.goals.kcal");
   await page.evaluate(async()=>{const st=await import("/js/state.js");st.S.goals.kcal=2150;st.S.goals.c+=20;st.saveDB();(await import("/js/ui/render.js")).render();});
   await click("#app [data-stsend]");await page.waitForSelector("#sheet [data-tmout]:not([data-do])");await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,300);
   eq(await page.$$eval('#app [data-k="pl:c"] s,#app [data-k="pl:kcal"] s',a=>a.length),2,"the carbs changed are on their plan too, as the calories are");
   /* Let go of, and a newer update of theirs comes meanwhile. */
-  await page.evaluate(async()=>{const st=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V;st.S.people[0].up=Object.assign(JSON.parse(JSON.stringify(st.S.people[0].up)),{at:Date.now()});V.team={p:"person",id:st.S.people[0].id};(await import("/js/ui/render.js")).render();});
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),V=(await import("/js/ui/view.js")).V;st.S.people[0].up=Object.assign(JSON.parse(JSON.stringify(st.S.people[0].up)),{at:Date.now()});V.team={p:"person",id:st.S.people[0].id,v:"plan"};(await import("/js/ui/render.js")).render();});
   await click("#app [data-tmopen]");await page.waitForSelector('#app [data-k="studio"]');eq([await kcal(),(await n()).indexOf("kcal")>=0,(await page.$$("#app [data-stsend]")).length],[2150,true,1],"still there, and still to be sent");
   await click("#app [data-stcopy]");await click('#sheet [data-sttake*="|p|"]');eq(await page.evaluate(async()=>{const c=(await import("/js/ui/studio.js")).changesNow();return [c.some(x=>x.f==="program")||c.length>0,/SECRET/.test(JSON.stringify(c)),/SECRET/.test(JSON.stringify((await import("/js/state.js")).S))];}),[true,false,false],"a copy has none of the notes");
   await click("#app [data-stout]");
@@ -11755,6 +11768,35 @@ await test("A coach's changes: two are one card and one Undo; an older one never
   await go([{f:"program",was:"",now:await page.evaluate(()=>__prog(["Barbell Curl","Pullups"]))}]);const now=await ev(page,"S.activeProgram");eq(now===act,false,"a program that suits them goes in");
   await ev(page,"(S.programs.find(p=>p.id===S.activeProgram).days[0].ex[0].sets=5,0)");await page.waitForSelector("#app [data-tmundo]");await page.tap("#app [data-tmundo]");await pause(page,400);
   eq([await ev(page,"S.activeProgram")===act,await page.evaluate(async id=>(await import("/js/state.js")).S.programs.some(p=>p.id===id),now)],[true,true],"back to their own, and the changed one is still in the list");
+});
+
+/* Owner, 30 Dec: "the app should have two options, to be a trainer, be a trainee … the options that contradict with the trainer job should be automatically turned off". */
+await test("Trainer and trainee: the trainees' tab and the assistant only for a trainer; a trainee guided by a trainer is offered nothing that changes the plan, and may choose Bunyan's coach instead; the chat",async page=>{
+  const setup=o=>page.evaluate(async o=>{const im=p=>import(p),st=await im("/js/state.js"),F=await im("/js/engine/formulas.js"),P=await im("/js/engine/plan.js"),U=await im("/js/util.js"),X=await im("/js/data/exercises.js"),T=await im("/js/engine/team.js"),V=(await im("/js/ui/view.js")).V;await new Promise(r=>X.loadExDB(r));const S=st.S;S.onboarded=true;Object.assign(S.profile,{sex:"m",age:30,height:178,weight:82,goal:"lose",level:"some",days:3,mins:60,activity:1.4,assessedAt:U.today(),asmAt:5,limits:[],health:["heart"],conds:[],focus:[]});S.body=[{date:U.today(),weight:82}];Object.assign(S.goals,F.macroTargets());if(!S.programs||!S.programs.length||!o)P.buildPlan();
+    const k=T.newPair(),h={id:k.id,key:k.key,to:"Sara",see:["train","food","weight"],may:true,dir:1,at:1,sentAt:0};window.__h=h;
+    S.people=o==="trainer"?[{id:k.id,key:k.key,name:"Omar",at:1,up:T.cleanUpdate(JSON.parse(JSON.stringify(T.packUpdate(h.see,true,null,h))))}]:[];S.helpers=o==="led"?[h]:[];
+    V.assess=false;V.pset=false;V.team=null;V.sheet=null;V.fplan=null;V.train="days";V.tab="train";await new Promise(async r=>(await im("/js/ui/views/profile.js")).teamLib(r));(await im("/js/ui/render.js")).render();},o),
+    go=o=>page.evaluate(async o=>{const V=(await import("/js/ui/view.js")).V;V.sheet=null;Object.assign(V,o);(await import("/js/ui/render.js")).render();},o),tabs=()=>page.$$eval("#nav .dock-b",a=>a.map(b=>b.dataset.tab)),shown=q=>page.$$eval(q,a=>a.filter(e=>e.getClientRects().length).length),click=async q=>{await page.waitForSelector(q,{state:"attached"});await page.evaluate(q=>document.querySelector(q).click(),q);await pause(page,350);};
+  await setup("");eq(await tabs(),["train","food","profile"],"nobody trained, no trainer: as it was");
+  await go({tab:"profile"});await click('#app [data-betrainer="1"]');eq([await tabs(),await page.$$eval("#nav .dock-b.on",a=>a.map(b=>b.dataset.tab))],[["train","food","team","profile"],["team"]],"a trainer: the trainees in the dock, and open");
+  await setup("trainer");await click('#nav [data-tab="team"]');eq(await page.$$eval("#app [data-tmreview]",a=>a.length),1,"an assessment that came in waits to be reviewed");
+  await click("#cfab button");eq([await page.$$eval("#sheet [data-asq]",a=>a.length),await page.$$eval("#sheet [data-asto]",a=>a.length)],[4,1],"the assistant says who needs a look");
+  await click("#sheet [data-asto]");await click("#cfab button");await click('#sheet [data-asq="words"]');const w=await page.$eval("#sheet .tm-q",e=>e.textContent);await click("#sheet [data-aswords]");eq([w.length>20,await page.inputValue("#tm_say")],[true,w],"the week's words are put in the chat, not sent");
+  await click('#nav [data-tab="train"]').catch(()=>{});await go({tab:"train",team:null});eq(await page.$$eval("#cfab [data-coachopen]",a=>a.length),1,"on their own pages it is the coach, as before");
+  /* The trainee. */
+  await setup("led");await go({tab:"train",train:"plan",tplan:"program"});eq([await shown("#app .led-n"),await shown("#app [data-bday],#app [data-gen],#app [data-sheet=planmore],#app [data-tplan=programs]")],[1,0],"whose plan it is, and nothing that changes it");
+  const was=await ev(page,"JSON.stringify([S.programs,S.goals])");
+  await page.evaluate(async()=>{const {dispatchTap}=await import("/js/ui/handlers/registry.js"),el=document.createElement("button");for(const D of [{bday:"1"},{pgen:"1"},{setup:"1"},{adopt:"ppl"},{tgedit:"1"}])dispatchTap(D,el,{},{typingAsk:false});});await pause(page,300);
+  eq([await ev(page,"JSON.stringify([S.programs,S.goals])")===was,await page.$$eval("#sheet [data-guide]",a=>a.length)],[true,1],"asked for all the same, it says whose it is and changes nothing");
+  /* What stays theirs: a one-off workout, the end of a lighter week, a first assessment (review, 30 Dec). */
+  eq(await page.evaluate(async()=>{const {locked}=await import("/js/engine/role.js"),S=(await import("/js/state.js")).S,at=S.profile.assessedAt,o=[{gen:"1"},{gendo:"start"},{deload:"end"},{busy:"1"},{hurt:"1"},{addfood:"Lunch"},{setupstep:"health"}].map(locked);delete S.profile.assessedAt;o.push(locked({setup:"1"}));S.profile.assessedAt=at;o.push(locked({setup:"1"}));return o;}),[false,false,false,false,false,false,false,false,true],"nothing of the day itself is locked");
+  /* Asked again: the answers are kept and the plan is not made anew. */
+  const plan=await ev(page,"JSON.stringify([S.programs,S.goals,S.mealSlots])");await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,A=await import("/js/ui/views/assess.js"),{dispatchTap}=await import("/js/ui/handlers/registry.js");V.sheet=null;V.assess=true;V.asd=A.draftFrom();V.asd.limits=["knee"];V.asd.days=5;dispatchTap({asuse:"1"},document.createElement("button"),{},{typingAsk:false});});await pause(page,400);
+  eq([await ev(page,"S.profile.limits"),await ev(page,"JSON.stringify([S.programs,S.goals,S.mealSlots])")===plan],[["knee"],true],"a sore knee said later is kept, and the trainer's plan with it");
+  await go({tab:"train",train:"plan",tplan:"program",team:null});await page.evaluate(async()=>{const A=await import("/js/ui/actions.js");A.openSheet("led",{});});await pause(page,300);
+  await click("#sheet [data-guide]");eq([await ev(page,"!!S.helpers[0].app"),await page.evaluate(()=>document.body.classList.contains("led"))],[true,false],"Bunyan's coach guides again");eq(await shown("#app [data-bday]"),1,"and all of it is back");
+  eq(await page.evaluate(async()=>{const T=await import("/js/engine/team.js"),S=(await import("/js/state.js")).S,u=T.packUpdate(["train"],true,null,S.helpers[0]);return [u.dir||0,/heart/.test(JSON.stringify(u))];}),[0,false],"the trainer is told changes wait for a yes, and never the health answers");
+  await go({tab:"profile",team:{p:"mine"}});await click('#app [data-guide$="|"]');eq(await page.evaluate(()=>document.body.classList.contains("led")),true,"and back to the trainer");
 });
 
 console.log("\n"+passes+" passed, "+fails+" failed");

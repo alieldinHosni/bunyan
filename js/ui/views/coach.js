@@ -5,7 +5,8 @@
      · advice turned down, a week kept light, and how the coach works
    It is not a tab: the bell at the top of Training and Food opens it and back returns. Asking the coach is the chat
    button beside the dock; the week, the road to the goal and the assessment are on Training, Food and Profile. */
-import {coachAsks, ledBy} from "../../engine/head.js";
+import {ledBy} from "../../engine/role.js";
+import {coachAsks} from "../../engine/head.js";
 import {backArrow} from "../nav.js";
 import {dayNotes} from "../bodyneeds.js";
 import {stressCard, stressKept, askCard, teamCard, teamWaits} from "./pcheck.js";
@@ -73,7 +74,7 @@ function coachList(){
 function now(){
   var items=[],sigs=coachAsks(),st=sigs.some(function(s){return s.source==="stress";});
   var row=function(k,h){return '<li data-k="fy:'+esc(k)+'">'+h+'</li>';};
-  teamWaits().forEach(function(h){items.push(row("team:"+h.id,teamCard(h)));});
+  teamWaits().forEach(function(w){items.push(row("team:"+w.id,teamCard(w)));});
   if(!st&&V.stressAsk&&usesTrain()){var sc=stressCard();if(sc)items.push(row("stress",sc));}
   sigs.forEach(function(s){var h=askCard(s);if(h)items.push(row(s.source==="stress"?"stress":s.id,h));});
   /* Nothing to decide: one card that says so, where the list would be. */

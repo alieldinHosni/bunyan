@@ -25,6 +25,7 @@ import {glyph} from "../glyphs.js";
 import {state as smartState} from "../smartcoach.js";
 import {avatar, backupState, learnState, memCount} from "../settings.js";
 import {backArrow} from "../nav.js";
+import {isTrainer} from "../../engine/role.js";
 import {simple} from "../../engine/feat.js";
 import {featOn, useOf, usesFood, usesTrain} from "../../engine/feat.js";
 
@@ -104,7 +105,7 @@ function vProfile(){
   /* The name every profile starts with is a word, not a name: said in the language on
      screen, and the card offers to set a real one. */
   var unnamed=!pf.name||pf.name==="Me",name=unnamed?t("Me"):pf.name,kg=lastWeight()||p.weight;
-  var h='<div class="phead mid" data-k="phead-profile"><button class="phead-ic" '+(tr?'data-share="1"':'data-team="mine"')+' aria-label="'+esc(t(tr?"Share my progress":"Share with a coach"))+'">'+glyph("share")+'</button>'
+  var h='<div class="phead mid" data-k="phead-profile"><button class="phead-ic" '+(tr?'data-share="1"':'data-team="mine"')+' aria-label="'+esc(t(tr?"Share my progress":"Personal trainer"))+'">'+glyph("share")+'</button>'
    +'<h1 class="phead-t">'+esc(t("Profile"))+'</h1><span class="phead-acts"><button class="phead-ic" data-pset="1" aria-label="'+esc(t("Settings"))+'">'+glyph("gear")+'</button></span></div>';
   /* The person, the ring, the name, and the one line that says what the ring is. */
   var r=goalRing(),C=2*Math.PI*100;
@@ -126,8 +127,9 @@ function vProfile(){
    +prow('data-setup="1"',"clipboard",t("My assessment"),S.onboarded?[t(goalOf(p.goal).label),tr&&split()?t("{n} days a week").replace("{n}",plannedDays()):""].filter(Boolean).join(" · "):t("Your goal, body, week and food"))
    +prow('data-sheet="set_you"',"person",t("Your details"),you.length?you.join(" · "):t("Add your age, height and weight"))
    +(prow('data-ptab="awards"',"medal",t("Awards and months"),ms?t(ms===1?"1 star so far":"{n} stars so far").replace("{n}",ms):t("Your first star is close")))
-   +prow('data-team="mine"',"people",t(mine?"My coach":"Share with a coach"),teamLine())
-   +prow('data-team="people"',"eye",t("People I help"),ppl.length?ppl.map(function(x){return x.name||t("Someone");}).slice(0,4).join(", "):t("Follow someone and adjust their plan"))
+   +prow('data-team="mine"',"people",t("Personal trainer"),teamLine())
+   /* A trainer has their trainees in the dock; anyone else may become one here. */
+   +(isTrainer()?"":prow('data-betrainer="1"',"clipboard",t("I am a trainer"),t("Guide your trainees from here")))
    +(fr?prow('data-coach="1"',"eye",t("Friends I follow"),fr+" "+t("shared with you")):"")
    +'</div></section>'+setupCard()+'</div>';
   return h;}

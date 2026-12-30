@@ -41,6 +41,7 @@ await C.go(link.slice(U.length));await C.ev("0");
 eq(await until(async()=>/Omar/.test(await C.text())&&await C.ev("!!(V.team&&V.team.p==='person')")),true,"tapped: the coach follows them, on their page");await C.shot("c1_person");
 eq(await C.p.evaluate(()=>location.hash),"","the link is out of the address");
 const E=await phone("else",{hash:link.slice(U.length)});eq(await until(async()=>E.ev("!!(V.team&&V.team.err==='used')")),true,"passed on, it opens nothing");await E.shot("e1_used");
+eq(await C.p.$$eval("#app .tc-a",a=>a.length)>=2&&await C.ev("!('health' in S.people[0].up.asm)"),true,"first, what they answered, and never their health");await C.tap("[data-tmasmok$='|plan']");eq(await C.p.$$eval('#app [data-tmed$="|kcal"]',a=>a.length),1,"then the plan made of it");await C.shot("c1_plan");
 eq(DB.prepare("SELECT data FROM invites").all().map(r=>r.data),[""],"and nothing of it is kept");
 eq(await until(()=>T.ev("!!S.helpers[0].met")),true,"the one who trains sees that it was opened");await T.shot("t2_live");
 
@@ -59,7 +60,7 @@ await T.ev("(S.active=null,V.tab='profile',V.team={p:'mine'},st.saveDB(),r.rende
 eq(await until(()=>C.ev("!L.nowOf(S.people[0])")),true,"finished: no longer training now");
 
 /* ---- a suggestion, and its answer ----------------------------------------------------------- */
-const more=async(n=3)=>{await C.tap('[data-tmed$="|kcal"]');for(let i=0;i<n;i++)await C.tap('[data-tmstep="kcal|1"]');return C.ev("V.team.d.kcal");};
+const more=async(n=3)=>{await C.ev("(S.people[0].asmOk=1e13,V.team={p:'person',id:S.people[0].id,v:'plan'},r.render())");await C.tap('[data-tmed$="|kcal"]');for(let i=0;i<n;i++)await C.tap('[data-tmstep="kcal|1"]');return C.ev("V.team.d.kcal");};
 let want=await more();eq(await C.p.$$eval("#sheet [data-tmout]",a=>a.map(b=>b.dataset.do||"")),["1",""],"two ways: change it, or suggest it");await C.shot("c5_change");await C.tap('#sheet [data-tmout]:not([data-do])');
 eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.ch[0].now")),true,"suggested: it waits on their phone");const k0=await T.ev("S.goals.kcal");eq(k0<want,true,"and changes nothing");await wait(400);await T.shot("t3_suggest");
 eq(told.map(u=>u.split("/").pop()),["omar"],"and they are told");
@@ -86,22 +87,29 @@ await T.ev("(S.active=null,V.tab='profile',V.team={p:'mine'},st.saveDB(),r.rende
 await until(()=>C.ev("(S.people[0].up.t||{}).kcal==="+want));
 await T.ev("(S.profile.limits=['shoulder'],S.sessions.unshift({id:'p1',date:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),dayName:'A',started:1,lastSet:1,entries:[{name:'Barbell Squat',pain:true,painArea:'knee',sets:[{w:60,r:5}]}]}),S.goals.p-=30,st.saveDB())");
 eq(await until(()=>C.ev("!!S.people[0].own&&S.people[0].own.l[0].f==='p'&&S.people[0].up.sore[0]==='shoulder'")),true,"the coach learns what is sore, and what they changed themselves");
-await T.tap("[data-tmtalk]");await T.p.fill("#tm_note","My knee hurt today <b>x</b>");await T.shot("t8_write");await T.tap("[data-tmtalkgo]");
-eq(await until(()=>C.p.$$eval("#app .tm-q",a=>a.map(e=>e.textContent).join())),true,"a word from them");eq(await C.p.$eval("#app .tm-q",e=>[e.textContent,e.children.length]),["My knee hurt today <b>x</b>",0],"as they wrote it");await C.shot("c11_word");
-await C.tap("[data-tmread1]");await C.tap("[data-tmown]");eq(await C.p.$$eval('#app [data-k="tmsays"],#app [data-k="tmown"]',a=>a.length),0,"read, and put away");await C.shot("c12_sore");
+await C.tap("[data-tmown]");eq(await C.p.$$eval('#app [data-k="tmown"]',a=>a.length),0,"seen, and put away");await C.shot("c12_sore");
+/* The chat (5.32): both ways, as it was written, read marks, and nothing typed is lost when words come in. */
+const says=ph=>ph.p.$$eval("#app .tc-m",a=>a.map(e=>(e.classList.contains("me")?"me ":"")+e.querySelector("p").textContent));
+await T.tap("[data-tctalk]");await T.p.fill("#tm_say","My knee hurt today <b>x</b>");await T.tap("[data-tcsend]");eq(await T.p.inputValue("#tm_say"),"","sent, and the box is empty");
+eq(await until(()=>C.p.$$eval("#app .tc-b.new",a=>a.length===1)),true,"the trainer has a dot on the chat");eq(await C.ev("(V.team=null,V.tab='coach',r.render(),document.querySelectorAll('#app [data-team^=\"chat:\"]').length)"),1,"and it is in the bell");
+await C.tap('#app [data-team^="chat:"]');eq(await says(C),["My knee hurt today <b>x</b>"],"as they wrote it");eq(await C.p.$$eval("#app .tc-m b",a=>a.length),0,"and only as words");
+await T.p.fill("#tm_say","still typ");await C.p.fill("#tm_say","Rest it today");await C.tap("[data-tcsend]");
+eq(await until(async()=>(await says(T)).length===2),true,"the answer comes into the open chat");eq([await says(T),await T.p.inputValue("#tm_say")],[["me My knee hurt today <b>x</b>","Rest it today"],"still typ"],"beside what was written, and what is being typed stays");
+eq(await until(()=>C.p.$$eval("#app .tc-m.me small",a=>/Seen|قُرئت/.test(a[a.length-1].textContent))),true,"the trainer sees that it was read");await C.shot("c11_chat");await T.shot("t8_chat");
+await T.p.fill("#tm_say","");await C.ev("(V.team={p:'person',id:S.people[0].id,v:'now'},r.render())");await T.ev("(V.team={p:'mine'},r.render())");
 /* The app's own coach does not argue with theirs. */
-eq(await T.ev("(async()=>{const H=await import('/js/engine/head.js');H.headFresh(true);const a=H.headNow().queue.map(s=>s.id),had=!!H.ledBy();const d=S.helpers[0].dir;delete S.helpers[0].dir;H.headFresh(true);const b=H.headNow().queue.filter(s=>s.kind!=='info'&&s.kind!=='log').map(s=>s.id);S.helpers[0].dir=d;H.headFresh(true);return [had,b.length>0,a.filter(x=>/^(kcal|protein|vol|tg-|road|goal-|part:)/.test(x))];})()"),[true,true,[]],"with a coach, the app's own does not offer to change the plan");
+eq(await T.ev("(async()=>{const H=await import('/js/engine/head.js'),R=await import('/js/engine/role.js');H.headFresh(true);const a=H.headNow().queue.map(s=>s.id),had=!!R.ledBy();const d=S.helpers[0].dir;delete S.helpers[0].dir;H.headFresh(true);const b=H.headNow().queue.filter(s=>s.kind!=='info'&&s.kind!=='log').map(s=>s.id);S.helpers[0].dir=d;H.headFresh(true);return [had,b.length>0,a.filter(x=>/^(kcal|protein|vol|tg-|road|goal-|part:)/.test(x))];})()"),[true,true,[]],"with a coach, the app's own does not offer to change the plan");
 
 /* ---- no connection ----------------------------------------------------------------------- */
-await C.p.context().setOffline(true);await C.tap("[data-tmsay]");await C.p.fill("#tm_note","Well done");await C.tap("#sheet [data-tmout]");await wait(500);eq(await C.ev("S.people[0].qs"),"msg","without a connection it waits");
-await C.p.context().setOffline(false);eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.note==='Well done'")),true,"and goes by itself");await T.tap("[data-tmno]");
+await C.p.context().setOffline(true);await C.tap("[data-tctalk]");await C.p.fill("#tm_say","Well done");await C.tap("[data-tcsend]");await wait(500);eq(await C.ev("S.people[0].qs"),"msg","without a connection it waits");
+await C.p.context().setOffline(false);eq(await until(()=>T.ev("S.helpers[0].log.some(y=>!y.m&&y.x==='Well done')")),true,"and goes by itself");
 
 /* ---- what the server knows ------------------------------------------------------------------- */
 const all=rows(),keyT=await T.ev("S.helpers[0].key");
 eq([/Omar|Sara|Well done|knee|kcal|Press|Squat/.test(all),all.includes(keyT),/"data":"[A-Za-z0-9_-]+"/.test(all)],[false,false,true],"no name, no word, no figure, and not the key");
 
 /* ---- three sent at once (security review, 29 Dec) ------------------------------------------------ */
-await C.ev("(async()=>{const x=S.people[0],P=(await import('/js/engine/team.js')).packChanges;x.q=[];for(let i=0;i<9;i++)x.q.push({k:'ch',v:1,at:i+1,from:'',note:'old',ch:[]});L.post(x,P([],'first','Sara'));L.post(x,Object.assign(P([],'second','Sara'),{at:Date.now()+5}));L.post(x,Object.assign(P([],'third','Sara'),{at:Date.now()+9}));})()");
+await C.ev("(async()=>{const x=S.people[0],P=(await import('/js/engine/team.js')).packChanges;x.q=[];const c=[{f:'steps',was:8000,now:9000}];L.post(x,P(c,'first','Sara'));L.post(x,Object.assign(P(c,'second','Sara'),{at:Date.now()+5}));L.post(x,Object.assign(P(c,'third','Sara'),{at:Date.now()+9}));})()");
 eq(await until(()=>T.ev("!!S.helpers[0].wait&&S.helpers[0].wait.note==='third'")),true,"the last of three sent at once is not lost");await T.ev("(V.team={p:'mine'},r.render())");await T.tap("[data-tmno]");
 /* An old note is not "now". */
 await T.ev("(S.active={id:'a',date:'2026-01-01',dayName:'A',started:Date.now(),entries:[{name:'Pushups',sets:[],planned:{sets:3}}]},V.logIdx=0,L.sendMine(S.helpers[0],true))");await until(()=>C.ev("!!L.nowOf(S.people[0])"));await T.ev("(S.active=null)");
@@ -111,10 +119,10 @@ await C.ev("(S.people[0].tt=0)");DB.exec("UPDATE slots SET at="+(Date.now()-3*36
 await T.ev("(V.team={p:'mine'},r.render())");eq([await T.p.$$eval("#app .fs.tm [role=switch]",a=>a.length),await T.p.$eval("#app .tm-sees",e=>e.textContent.includes("Sara"))],[1,true],"one line says what the coach sees; the one switch is for notifications");await T.shot("t4_page");
 await T.p.context().setOffline(true);await T.tap("[data-tmstop]");await T.tap("#sheet [data-confirmok]");await wait(700);eq([DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n>0,await T.ev("!!localStorage.getItem('bunyan:stops')")],[true,true],"without a connection it is remembered");await T.p.context().setOffline(false);
 eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"stopped: the server is empty of them");eq(await until(()=>T.ev("!localStorage.getItem('bunyan:stops')")),true,"and that is done");
-eq(await until(()=>C.ev("!!S.people[0].gone&&!S.people[0].lv")),true,"and the coach is told so on the page");eq(told[told.length-1].split("/").pop(),"sara","and by a notification");eq(await C.ev("(V.team=null,V.tab='coach',r.render(),document.querySelectorAll('#app .tm-nw').length)"),1,"and in the bell");await C.shot("c9_bell");await C.tap("#app .tm-nw");eq(await C.ev("S.people[0].gone"),2,"which lets it go once it is read");await C.ev("(V.team={p:'person',id:S.people[0].id},r.render())");eq(await C.p.$$eval("#app [data-tmed],#app [data-tmfix],#app [data-tmsay]",a=>a.length),0,"with nothing more to send them");await C.shot("c7_stopped");
+eq(await until(()=>C.ev("!!S.people[0].gone&&!S.people[0].lv")),true,"and the coach is told so on the page");eq(told[told.length-1].split("/").pop(),"sara","and by a notification");eq(await C.ev("(V.team=null,V.tab='coach',r.render(),document.querySelectorAll('#app .tm-nw').length)"),1,"and in the bell");await C.shot("c9_bell");await C.tap("#app .tm-nw");eq(await C.ev("S.people[0].gone"),2,"which lets it go once it is read");await C.ev("(V.team={p:'person',id:S.people[0].id},r.render())");eq(await C.p.$$eval("#app [data-tmed],#app [data-tmfix],#app [data-tctalk]",a=>a.length),0,"with nothing more to send them");await C.shot("c7_stopped");
 
 /* ---- invited by a coach, with a plan ----------------------------------------------------------- */
-await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Lina");await C.tap("[data-tmwhogo]");await C.p.waitForSelector("[data-stgo]");await C.tap("[data-stinv]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.shot("c8_invite");await C.tap('[data-tminvsend="share"]');
+await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Lina");await C.tap("[data-tmwhogo]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.shot("c8_invite");await C.tap('[data-tminvsend="share"]');
 const inv=await C.sent(),l2=(/#j=\S+/.exec(inv)||[""])[0];eq([l2.length,inv.length<160],[25,true],"her invitation is a line and a link: "+inv.replace(/\n/g," / "));
 const IOS="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const L=await phone("lina",{hash:l2,ua:IOS});eq(await L.p.$$eval("[data-tmlinkcopy]",a=>a.length),1,"in an iPhone's Safari: open it in the app, before anything is used up");await L.shot("l1_ios");
@@ -122,7 +130,7 @@ await L.tap("[data-tmlinkgo]");await L.p.waitForSelector('[data-tmjoin="1"]');aw
 /* A link pasted, as a message is. */
 const P=await phone("paste");await P.tap("[data-welinv]");await P.p.fill("#tm_txt",inv);await P.tap("[data-tmread]");eq(await until(()=>P.ev("V.team&&V.team.err==='used'")),true,"pasted, a link is read as a link; this one is used");
 /* Someone removed before they opened their invitation: it opens nothing. */
-await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Nour");await C.tap("[data-tmwhogo]");await C.p.waitForSelector("[data-stgo]");await C.tap("[data-stinv]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.tap('[data-tminvsend="share"]');
+await C.ev("(V.team={p:'people'},r.render())");await C.tap("[data-tmadd2]");await C.p.fill("#tm_wn","Nour");await C.tap("[data-tmwhogo]");await C.p.waitForSelector('[data-tminvsend="share"]:not([disabled])');await C.tap('[data-tminvsend="share"]');
 const l3=(/#j=\S+/.exec(await C.sent())||[""])[0];await C.ev("ac.ACT.tmdrop('',S.people.filter(x=>x.name==='Nour')[0].id)");await wait(900);const G=await phone("nour",{hash:l3});eq(await until(()=>G.ev("!!(V.team&&V.team.err)")),true,"an invitation called back opens nothing");
 /* Everything deleted, without a connection: everything, as soon as there is one. */
 await C.p.context().setOffline(true);await C.ev("ac.ACT.wipe('DELETE')");await wait(500);await C.p.context().setOffline(false);eq(await until(()=>DB.prepare("SELECT COUNT(*) AS n FROM slots").get().n===0),true,"Delete everything empties the server too, even one begun without a connection");

@@ -12,6 +12,8 @@ import {covAlert, covCard, dayFig, dayWords} from "../planfig.js";
 import {coverOf, dayPicsOf, frontPic} from "../../data/gearart.js";
 import {coverPid, getPhoto} from "../../photostore.js";
 import {hb} from "../haptic.js";
+import {ledBy} from "../../engine/role.js";
+import {ledNote} from "../ledby.js";
 import {simple} from "../../engine/feat.js";
 import {t, tm} from "../../i18n/dict.js";
 import {HEART, warmSteps, alsoKnown, empty, LIB, libraryKind, libraryMatchesMuscle, libraryMuscleRole, EXDB, exerciseLibraryReady, muscleOf, muscleOfEntry, thumb} from "../../data/exercises.js";
@@ -316,15 +318,17 @@ function vTrain(){
 var TPLAN=[["program","My program"],["programs","Programs"],["exercises","Exercises"]];
 function vTrainPlan(){
   warmSteps();
+  /* With a trainer, the programs to pick from are not offered. */
+  var led=ledBy(),TP=led?TPLAN.filter(function(x){return x[0]!=="programs";}):TPLAN;if(led&&V.tplan==="programs")V.tplan="program";
   var ts=TPLAN.some(function(x){return x[0]===V.tplan;})?V.tplan:"program",sp=split();
   var mine=ts==="program";
   var h='<div class="dhead mid">'+backArrow()+'<h1 class="dhead-t">'+esc(t("Training plan"))+'</h1>'
    /* The same button on all three: it changed under a swipe as the tab landed (owner, 26 Dec). */
    +'<button class="icobtn dhead-a" data-sheet="planmore" aria-label="'+esc(t("Program options"))+'">•••</button></div>';
   if(ts!=="exercises")V.libFav=null;
-  h+=seg({items:TPLAN.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs tplanseg",label:t("Training plan"),key:"tplan"});
+  h+=seg({items:TP.map(function(x){return [x[0],t(x[1])];}),value:ts,attr:"tplan",tabs:true,cls:"psecs tplanseg",label:t("Training plan"),key:"tplan"});
   h+='<div class="psec'+(mine?' calm':' pnls')+'" data-pswipe="tplan" data-k="psec-'+ts+'">'
-   +(ts==="programs"?programsPage():ts==="exercises"?'<div class="libtab">'+libSearch()+'</div>'+libBody():builderBody(sp,S.activeProgram,true))+'</div>';
+   +(ts==="program"?ledNote():"")+(ts==="programs"?programsPage():ts==="exercises"?'<div class="libtab">'+libSearch()+'</div>'+libBody():builderBody(sp,S.activeProgram,true))+'</div>';
   return h;}
 /* The week as seven circles, the days trained filled: what the schedule is at a glance. */
 function wdNames(d){return (d.wd||[]).map(function(n){return wdName(n);}).join(", ");}
