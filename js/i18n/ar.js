@@ -6,6 +6,7 @@ import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
 var AR={
+"Same weight as last time":"الوزن نفسه كالمرة السابقة",
 "An invitation or a plan":"دعوة أو خطة",
 "I want to train":"أريد أن أتمرّن",
 "I have an invitation or a plan":"لديّ دعوة أو خطة",
@@ -17,12 +18,9 @@ var AR={
 "From another phone":"من هاتف آخر",
 "Pick a weight you could lift three or four more times.":"اختر وزنًا تستطيع رفعه ثلاث أو أربع مرات إضافية.",
 "A long time since the last one: start lighter.":"مضى وقت طويل على آخر مرة: ابدأ أخف.",
-"It hurt last time: no heavier, and stop if it comes back.":"آلمك في المرة السابقة: لا تزد الوزن، وتوقف إن عاد الألم.",
 "Estimated from your best set. Adjust after the first.":"مقدَّر من أفضل مجموعة لك. عدّله بعد الأولى.",
-"One more rep than last time":"عدّة واحدة أكثر من المرة السابقة",
 "{w} more than last time":"{w} أكثر من المرة السابقة",
 "{w} less than last time":"{w} أقل من المرة السابقة",
-"Same weight, one more rep":"الوزن نفسه، وعدّة إضافية",
 "back to back, then rest":"تمرين بعد الآخر مباشرة، ثم راحة",
 "It hurt recently. See what to do":"آلمك مؤخرًا. اعرف ماذا تفعل",
 "Your answers are saved. The plan stays as {x} made it.":"حُفظت إجاباتك. وتبقى الخطة كما وضعها {x}.",

@@ -224,11 +224,11 @@ function todaySay(e,row){
   var r=recommend(e);if(!r)return "";
   if(r.gap)return esc(t("A long time since the last one: start lighter."));
   if(r.amrap)return esc(t("As many clean reps as you can. Beat last time."));
-  if(r.hold==="pain")return esc(t("It hurt last time: no heavier, and stop if it comes back."));
   if(r.est)return esc(t("Estimated from your best set. Adjust after the first."));
-  if(r.bw||!num(r.w))return r.bw?esc(t("One more rep than last time")):"";
+  /* A day to go easy, or one with no weight of its own: the figures in the row say it. */
+  if(r.bw||r.ready||r.hold||!num(r.w)||!num(parseFloat(r.last)))return "";
   var d=Math.round((num(r.w)-parseFloat(r.last))*100)/100;
-  return d>0?fill1(t("{w} more than last time"),fmtW(d)):d<0?fill1(t("{w} less than last time"),fmtW(-d)):esc(t("Same weight, one more rep"));}
+  return d>0?fill1(t("{w} more than last time"),fmtW(d)):d<0?fill1(t("{w} less than last time"),fmtW(-d)):esc(t("Same weight as last time"));}
 function fill1(s,w){return esc(s).replace("{w}",'<b><bdi>'+esc(w)+'</bdi></b>');}
 /* The plates line's words for a total, kg: "" when there is nothing to load. The
    field's typing updates it in place (handlers/fields.js), the rest of the card as it is. */
@@ -346,7 +346,7 @@ function listKit(a,e){
   var run=e?groupRun(a.entries,V.logIdx):[];
   return {rowPlan:rowPlan,rowsFor:rowsFor,groupLabel:groupLabel,cue:condCue,mmss:mmss,clock:sessionClock(a),
     rpeAsk:vRpeAsk,logControl:vLogControl,tempo:exTempoAttr,kind:kindOfSet,
-    spot:groupSpot,say:function(x){return isActivity(x.name)?"":todaySay(x,curRow(x));},
+    spot:groupSpot,say:function(x){return a.past||isActivity(x.name)?"":todaySay(x,curRow(x));},
     ask:function(x){return isActivity(x.name)?esc(tm(muscleOfEntry(x)).trim()):askedLine(x);},
     notes:function(x){return focusNotes(a,x,isActivity(x.name)?null:curRow(x));},
     /* The bar with its plates, as the one-exercise view draws it. */

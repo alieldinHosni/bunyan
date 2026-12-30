@@ -577,7 +577,7 @@ function body(a){
      +pic("gear","bw",t("Bodyweight only"),t("No equipment: the floor and your own weight."),a.gear==="bw","pushup")
      +pic("gear","custom",t("Something else"),t("Pick exactly what you have"),a.gear==="custom","kit")+'</div>';}
   else if(s==="gearx"){
-    h+=q(t("An invitation or a plan"));
+    h+=q(t("What do you have?"));
     h+=kitPicker(a.kit||[],a.kq,"as_kq");}
   /* Body weight has two weeks in it: with something to hang from there are chin-ups for the back and
      biceps, without there are not (4.62, engine/plan.js needsBar). */

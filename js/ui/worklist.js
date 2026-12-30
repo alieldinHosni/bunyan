@@ -104,11 +104,12 @@ function table(e,plan,active,o,H){
 /* What there is to say before the first set, where it is read: today's weight against last time, then the notes (a pain
    flag, the plan's own words), opening the rest. */
 function sayRow(e,H,n){
-  var s=H.say(e),h=s?'<p class="wkl-say" data-k="lvsay">'+glyph("spark")+'<span>'+s+'</span></p>':"";
+  /* It hurt: only that is said. */
+  var s=n&&n.pain?"":H.say(e),h=s?'<p class="wkl-say" data-k="lvsay">'+glyph("spark")+'<span>'+s+'</span></p>':"";
   if(n&&n.html)h+='<button class="wkl-say nt'+(n.pain?' pain':'')+'" data-k="fwnote" data-sheet="fwnotes">'+glyph(n.pain?"plaster":"msg")+'<span>'+esc(t(n.pain?"It hurt recently. See what to do":"Notes for today"))+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';
   return h;}
 function openBody(a,e,H,n){
-  if(isActivity(e.name))return '<div class="wkl-b wb" data-k="lvb">'+H.actBody()+'</div>';
+  if(isActivity(e.name))return '<div class="wkl-b wb" data-k="lvb">'+sayRow(e,H,n)+H.actBody()+'</div>';
   var o=H.kind(e),plan=H.rowPlan(e),active=e.sets.length<plan.length?e.sets.length:-1,row=active>=0?plan[active]:null;
   o.wuNow=!!(row&&row.wu);
   var work=plan.filter(function(r){return !r.wu;}).length;
