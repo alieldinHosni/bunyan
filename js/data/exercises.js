@@ -209,9 +209,11 @@ var IMG_BASE="https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@a304abf2afcf2
 var EXINS=null;
 /* exercises.json leaves out what follows from the name or is usual, so the first download stays small: the id, no helping
    muscles, not a compound, Beginner. n: the name shown, where the library's own is one nobody says ("Side Bridge"). */
+/* And how a muscle is usually trained (5.36): only another movement is written. tools/exercise-photos.py reads this line. */
+var USUAL={Core:"Pull",Back:"Pull",Hamstrings:"Hinge",Quads:"Squat",Biceps:"Elbow flexion",Forearms:"Elbow flexion",Triceps:"Elbow extension",Shoulders:"Push",Chest:"Push",Glutes:"Mobility",Calves:"Mobility",Adductors:"Mobility",Neck:"Mobility"};
 function fillLib(j){
   Object.keys(j).forEach(function(k){var v=j[k];if(!v||typeof v!=="object")return;
-    if(!v.i)v.i=k.replace(/ /g,"_").replace(/[^\w-]/g,"");if(!v.x)v.x=[];if(!v.c)v.c=0;if(!v.d)v.d="Beginner";});
+    if(!v.i)v.i=k.replace(/ /g,"_").replace(/[^\w-]/g,"");if(!v.x)v.x=[];if(!v.c)v.c=0;if(!v.d)v.d="Beginner";if(!v.p&&USUAL[v.m])v.p=USUAL[v.m];});
   return j;}
 function exerciseLibraryReady(){return EXDB_READY;}
 function loadExDB(cb){

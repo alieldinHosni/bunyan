@@ -3,6 +3,7 @@
 - With their photos: Archer, Chest-to-Bar, Commando and L-Sit Pull-Up, Tuck L-Sit, Spiderman Push-Up, Box Pistol Squat, Bodyweight Good Morning, Marching Glute Bridge, Reverse Snow Angel, Snatch-Grip Romanian Deadlift. Steps in both languages, and the other names people type.
 - **Leg Press, Single-Leg Leg Press and Step Down** show both ends of the movement again: since 5.30 they showed the one safe frame. The knees stay bent at the top.
 - **No weights and no bar**: Reverse Snow Angel is a back exercise, so the builder thought there was something to pull on and made a "Pull" day of two exercises. Raises from the floor are counted as the floor they are (`build.js`), and shared out over the week. Two bags to fill now give a week with 8 sets of rows, where it had 3. Its test counts sets that pull a weight.
+- **The first start stays within its size**: the movement a muscle is usually trained with is no longer written for every exercise (`exercises.js` USUAL), 8 KB less, room for those still waiting.
 - Still on one safe frame until remade: High Foot, Wide Stance and Vertical Leg Press, Single-Arm Machine Chest Press, Single-Leg Calf Press.
 
 # BUNYAN 5.35 — a trainee's training and food, for who trains them — 30 December 2026
