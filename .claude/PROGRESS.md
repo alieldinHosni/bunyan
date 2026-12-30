@@ -1,3 +1,7 @@
+# BUNYAN 5.37 — four wrong positions out — 30 December 2026
+
+Kettlebell Swing (the bell hung below the knees), Fire Hydrant (the leg went straight back), Dynamic Back Stretch (arms behind) and Straight-Arm Pulldown (the cable clipped to the end of the bar) show their one right frame until they are made again, as nine others have since 5.30.
+
 # BUNYAN 5.36 — 11 more exercises, the leg press right — 30 December 2026
 
 - With their photos: Archer, Chest-to-Bar, Commando and L-Sit Pull-Up, Tuck L-Sit, Spiderman Push-Up, Box Pistol Squat, Bodyweight Good Morning, Marching Glute Bridge, Reverse Snow Angel, Snatch-Grip Romanian Deadlift. Steps in both languages, and the other names people type.
