@@ -1,3 +1,10 @@
+# BUNYAN 5.44 — a sheet keeps its looks while it closes — 30 December 2026
+
+Owner, of Change workout and Cardio & Sports: "When I click X the layout changes while the page is closing … it gives a bad impression as if it's an inconsistent app."
+- **Cause.** To slide away, a sheet is moved out of `#sheet`; every rule written for `#sheet …` stopped at that moment, and what was under it (older looks) showed on the way down. Of 101 sheets opened and compared, 8 changed: Change workout, Log a past workout, Add another session, Cardio & Sports, readiness, Add food, the plan's schedule and the text box.
+- **Fix, for all.** It leaves in a place of its own, `#sheetgone`, and the style sheet writes `:is(#sheet,#sheetgone)` wherever it wrote `#sheet`. **Always write both.** Fades inside it no longer play again on the way out.
+- Compared again: 0 of 101 (a text box still loses its focus ring, as it should). The coach's panel and the food pages that slide away keep theirs. A test holds ten sheets to it.
+
 # BUNYAN 5.43 — Mode on one line — 30 December 2026
 
 Owner, of the Mode row: "Same line it should be." It was, in the test browser; an iPhone's letters are wider and the three choices went under the name. The control closes up to its words before it does that now, Language's too, and goes under only with large text on a small phone. Tested with letters 14% wider, 360 to 393 px, both languages.

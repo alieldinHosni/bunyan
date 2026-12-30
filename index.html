@@ -718,7 +718,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    keep their solid fills. */
 :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.sg-list,.pid,
   .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready){background-color:var(--card);border-color:var(--card-edge)}
-:is(.sheetbox,#sheet,.sheet) :is(.card,.list,.sg-list,.drow){background-color:var(--raised);border-color:var(--border)}
+:is(.sheetbox,:is(#sheet,#sheetgone),.sheet) :is(.card,.list,.sg-list,.drow){background-color:var(--raised);border-color:var(--border)}
 /* Reserve the dock's height plus breathing room, so the last card never sits under it.
    --navh already includes the safe area (through --dock-lift), so adding it again here
    would double-count. This is the only place the reserve is applied. */
@@ -786,7 +786,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 [data-text] :is(.trow-n,.libtrow .trow-n,.exl-t b,.srow-v){white-space:normal}
 [data-text] .srow-t{min-width:min-content}
 :root{--ar:1}[dir=rtl]{--ar:1.1}
-[dir=rtl] :is(#app,#sheet,#cpanel) :is(h1,h2,h3,.dhead-t,.fbody-h){line-height:1.4;text-wrap:balance}
+[dir=rtl] :is(#app,:is(#sheet,#sheetgone),#cpanel) :is(h1,h2,h3,.dhead-t,.fbody-h){line-height:1.4;text-wrap:balance}
 .nb{white-space:nowrap}
 :root{--display:"Outfit",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif}
 h1{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0;
@@ -2077,7 +2077,7 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .avcrop{display:flex;flex-direction:column;align-items:center;gap:var(--s4);margin-top:var(--s3)}
 .avcrop-f{position:relative;width:min(280px,72vw);aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;
   background:var(--tertiary);box-shadow:0 0 0 2px var(--border);-webkit-user-select:none;user-select:none}
-#sheet .avcrop-img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;height:auto;pointer-events:none;will-change:transform}
+:is(#sheet,#sheetgone) .avcrop-img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;height:auto;pointer-events:none;will-change:transform}
 .avcrop-z{width:min(280px,72vw);accent-color:var(--accent)}
 .avcrop .sacts{width:100%}
 .avopt{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:68px;margin:0;padding:12px 14px;
@@ -3891,10 +3891,10 @@ body.wkflat #app{--gutter:20px}
 .sess .log .log-c :is(.i-pause,.i-play){fill:currentColor;stroke:none}
 .sess .log:not(.hold) .log-c .i-pause{display:none}
 /* How you feel, asked on Start (sheets.js "ready"). */
-#sheet .rdy-c{margin:var(--s4) 0 var(--s3)}
-#sheet .rdy-skip{margin-top:var(--s2)}
+:is(#sheet,#sheetgone) .rdy-c{margin:var(--s4) 0 var(--s3)}
+:is(#sheet,#sheetgone) .rdy-skip{margin-top:var(--s2)}
 /* The dose sheet: its second section a section's gap below the first. */
-#sheet .shsub+.se-h{margin-top:var(--s5)}
+:is(#sheet,#sheetgone) .shsub+.se-h{margin-top:var(--s5)}
 
 /* RestBand: compact, above the set. Time up, it fills with the action fill and is the
    alert. */
@@ -4496,7 +4496,7 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .se-tempo{margin:var(--s2) 0 var(--s4)}
 .se-tempo .item{display:flex;justify-content:space-between;align-items:center;min-height:48px}
 .se-tempo .item b{font-weight:700}
-#sheet .shsub+.se-h,#sheet .se-tempo+.se-h{margin-top:var(--s5)}
+:is(#sheet,#sheetgone) .shsub+.se-h,:is(#sheet,#sheetgone) .se-tempo+.se-h{margin-top:var(--s5)}
 .se-k{font-size:calc(11.5px*var(--ar)*var(--tx));font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accentHi)}
 .se-top h2{margin:4px 0 12px;font-size:24px}
 .se-date{display:inline-flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:var(--rpill);
@@ -6708,7 +6708,7 @@ html[data-palette] .as .aschip.rec{display:inline-flex;align-items:center;flex-d
 .as .aschip.on small{color:inherit;opacity:.8}
 .as-warnl{color:var(--warning)}
 /* ---- The workout's live stats and an exercise's rest (3.36, js/ui/lstats.js) ---- */
-#sheet .wm-ttl{margin:-38px 0 0;padding-inline-end:52px}
+:is(#sheet,#sheetgone) .wm-ttl{margin:-38px 0 0;padding-inline-end:52px}
 .wm-s{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s2);padding:0;border:0;background:none;color:var(--sub);font:inherit;font-size:calc(15px*var(--tx))}
 .wm-s b{color:var(--text)}
 .wm-i{display:flex;align-items:center;gap:var(--s4);width:100%;min-height:56px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:calc(17px*var(--tx));text-align:start}
@@ -6717,7 +6717,7 @@ html[data-palette] .as .aschip.rec{display:inline-flex;align-items:center;flex-d
 .wm-i>.num{font-weight:600;color:var(--sub)}
 .wm-i.on,.wm-i.on>.gl:first-child{color:var(--accentHi)}
 .wfin-nt{max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-size:calc(14px*var(--ar)*var(--tx))}
-#sheet .wm-f{margin:var(--s4) 0 0}
+:is(#sheet,#sheetgone) .wm-f{margin:var(--s4) 0 0}
 .ls-rings{display:flex;justify-content:space-around;gap:var(--s4);margin:var(--s3) 0 var(--s2)}
 .ls-ring{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--s1);width:120px}
 .ls-ring svg{width:96px;height:96px}
@@ -7158,14 +7158,14 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fw-sh p{margin:var(--s1) 0 0;color:var(--sub);font-size:calc(15px*var(--tx))}
 .fw-edit{display:grid;grid-template-columns:1fr 1fr;margin:var(--s4) 0 var(--s5);text-align:center}
 .fw-edit.one{grid-template-columns:1fr}
-#sheet .fw-edit .wcell{display:block;width:100%;height:64px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--text);text-align:center;font-family:var(--display);font-size:54px;font-weight:700;letter-spacing:-.02em}
+:is(#sheet,#sheetgone) .fw-edit .wcell{display:block;width:100%;height:64px;margin:0;padding:0;border:0;background:none;box-shadow:none;color:var(--text);text-align:center;font-family:var(--display);font-size:54px;font-weight:700;letter-spacing:-.02em}
 .fw-edit>div>span{display:block;color:var(--sub);font-size:calc(15px*var(--tx))}
 .fw-es{display:flex;justify-content:center;gap:var(--s3);margin-top:var(--s3)}
 .fw-es :is(button,label.hap){display:grid;place-items:center;width:58px;height:50px;padding:0;border:0;border-radius:var(--rpill);background:var(--tertiary);color:var(--text)}
 .fw-es label.hap button{background:none}
 .fw-es .gl{width:24px;height:24px;stroke-width:2.5}
 .fw-tools{display:grid;gap:var(--s2);margin-top:var(--s4)}
-#sheet .fw-tools .btn.g{color:var(--danger);background-color:rgba(var(--danger-rgb),.1);background-image:none;border-color:transparent}
+:is(#sheet,#sheetgone) .fw-tools .btn.g{color:var(--danger);background-color:rgba(var(--danger-rgb),.1);background-image:none;border-color:transparent}
 .fw-tools .btn{display:flex;align-items:center;justify-content:center;gap:var(--s2);width:100%;margin:0}
 .fw-tools .gl{width:21px;height:21px}
 .fw-notes{display:grid;gap:var(--s3);margin-top:var(--s3)}
@@ -7358,10 +7358,10 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fwater-add .fs-ic{width:26px;height:26px;stroke-width:2.5}
 .fs-ws{margin:0 0 var(--s4)}.fs-ws b{display:inline}
 /* The one main button */
-#app .fs-go,#sheet .fs-go{display:flex;align-items:center;justify-content:space-between;flex:none;width:100%;height:68px;margin:var(--s4) 0 0;padding:0;padding-inline:var(--s5) 10px;border-radius:var(--rpill);font-size:21px;font-weight:700;letter-spacing:-.01em;text-align:start;text-transform:none}
+#app .fs-go,:is(#sheet,#sheetgone) .fs-go{display:flex;align-items:center;justify-content:space-between;flex:none;width:100%;height:68px;margin:var(--s4) 0 0;padding:0;padding-inline:var(--s5) 10px;border-radius:var(--rpill);font-size:21px;font-weight:700;letter-spacing:-.01em;text-align:start;text-transform:none}
 .fs-go>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fs-go-c{flex:none;display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;border:2.25px solid currentColor;border-radius:50%}
-#app .fs-go-c .fs-ic,#sheet .fs-go-c .fs-ic{width:26px;height:26px;stroke-width:2.6}
+#app .fs-go-c .fs-ic,:is(#sheet,#sheetgone) .fs-go-c .fs-ic{width:26px;height:26px;stroke-width:2.6}
 .tm [data-tmdrop]{color:var(--danger)}
 .fs-alt{display:block;min-height:var(--hit);margin:var(--s1) auto 0;font-size:calc(16px*var(--tx))}
 /* One meal, and the meal plan */
@@ -7392,7 +7392,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* A food's nutrition, a line each. */
 [data-still=fold]>*{flex-shrink:0}
 /* A fold moves the scroll itself; the browser keeping its own place (Android) added to it (5.24). */
-#sheet :is(.sheetbox,.srch-body){overflow-anchor:none}
+:is(#sheet,#sheetgone) :is(.sheetbox,.srch-body){overflow-anchor:none}
 .fs-nt{width:100%;margin-top:var(--s3);border-collapse:collapse;font-size:calc(17px*var(--tx));color:var(--text)}
 .fs-nt.fs-nt :is(th,td){padding:var(--s3) 0;border:0;font-size:calc(17px*var(--tx));font-weight:500;letter-spacing:0;text-transform:none;color:inherit;text-align:end;white-space:nowrap}
 .fs-nt.fs-nt th[scope=row]{text-align:start}
@@ -7759,7 +7759,7 @@ body.led #app :is([data-bday],[data-bdays],.program-schedule b,[data-renamesplit
 .fs-start h2{margin:var(--s3) 0 var(--s1);font-size:26px;letter-spacing:-.02em;text-transform:none}
 .fs-start p{margin:0;color:var(--sub)}
 /* Adding food */
-#sheet .sheetbox:has(.fs-find,.fs-amt,.fs-mi){background:var(--bg)}
+:is(#sheet,#sheetgone) .sheetbox:has(.fs-find,.fs-amt,.fs-mi){background:var(--bg)}
 .sheetbox:has(.fs-find,.fs-amt) .sheethead{position:absolute;inset-inline:16px;top:20px;margin:0;padding:0;border:0;background:none;min-height:0;z-index:6}
 /* It lies over the title's row: only its handle and its ✕ take a touch, so the meal's name and the way back under it can
    be tapped (owner, 28 Dec: "it keeps mis touch and click on the top bar"). The handle's strip is the space above them;
@@ -7863,7 +7863,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .fs-hs s.on{background:var(--accent)}
 .fs-hs p{display:grid;place-items:center;min-height:68px;margin:var(--s4) 0;font-size:22px;line-height:32px;font-weight:600;color:var(--text);text-wrap:balance}
 .fs-hb{display:flex;align-items:center;gap:var(--s3)}
-#sheet .fs-hb .fs-go{flex:1;width:auto;min-width:0;margin:0}
+:is(#sheet,#sheetgone) .fs-hb .fs-go{flex:1;width:auto;min-width:0;margin:0}
 .fs-hp{flex:none;width:56px;height:56px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--fs-well);color:var(--text)}
 [dir=rtl] .fs-hp .fs-ic,[dir=rtl] .fs-hb [data-hownext]:not([data-hownext=end]) .fs-ic{transform:scaleX(-1)}
 @media (prefers-reduced-motion:reduce){.fs-make li,.fs-hs s{transition:none}}
@@ -8101,41 +8101,41 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #app .cday .dadd-g{align-self:center;flex:none;width:auto;min-height:44px;margin:0;padding:0 var(--s3);gap:var(--s1);border-radius:var(--rpill);background:var(--fs-well);font-size:calc(15px*var(--tx))}#app .cday .dadd-r .dadd:first-child{white-space:nowrap}.gen-more{margin-top:var(--s3)}#app .cday .dadd-g span{font-size:inherit;color:inherit}
 .cday .dcta{border:0}
 /* What to train, as rows: the day's photo, its name, the circle that picks it. */
-#sheet .pick{display:flex;flex-direction:column;gap:0;margin:0 0 var(--s3)}
-#sheet .pick :is(.exl-row,.trow){display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:76px;margin:0;padding:var(--s2) 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text);text-align:start}
+:is(#sheet,#sheetgone) .pick{display:flex;flex-direction:column;gap:0;margin:0 0 var(--s3)}
+:is(#sheet,#sheetgone) .pick :is(.exl-row,.trow){display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:76px;margin:0;padding:var(--s2) 0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text);text-align:start}
 .pickph{flex:none;width:76px;height:60px;border-radius:var(--r3)}
-#sheet .trow>.pickph:first-child{flex:none}
+:is(#sheet,#sheetgone) .trow>.pickph:first-child{flex:none}
 .pickr{display:grid;place-items:center;background:var(--fs-well);color:var(--strong)}
 .pickr .gl{width:24px;height:24px}
 .pick .trow-t{flex:1;min-width:0}
 .pick .trow-n,.pick .exl-t b{font-family:inherit;font-size:calc(18px*var(--tx));line-height:calc(22px*var(--tx));font-weight:600}
-#sheet .pick .trow .trow-n{color:var(--text)}
+:is(#sheet,#sheetgone) .pick .trow .trow-n{color:var(--text)}
 .pick .trow-s,.pick .trow-r,.pick .exl-t small{font-size:calc(14px*var(--tx));line-height:calc(19px*var(--tx));color:var(--sub)}
 .pick .trow-r{display:inline;color:var(--warning)}.pick .trow-t>.trow-r{display:block}
 .pick .trow-r.ok{color:var(--ok)}
-#sheet .pick .exl-n{flex:none;box-sizing:border-box;width:40px;height:40px;border:1.5px solid var(--fs-line);border-radius:50%;background:none;color:var(--text)}
-#sheet .pick .exl-n svg{width:20px;height:20px}
-#sheet .pick .exl-n.on{border-color:var(--accent);background:var(--accent);color:var(--onAccent)}
-#sheet .pick .did .exl-n{border-color:var(--ok);background:var(--ok);color:var(--onOk)}
+:is(#sheet,#sheetgone) .pick .exl-n{flex:none;box-sizing:border-box;width:40px;height:40px;border:1.5px solid var(--fs-line);border-radius:50%;background:none;color:var(--text)}
+:is(#sheet,#sheetgone) .pick .exl-n svg{width:20px;height:20px}
+:is(#sheet,#sheetgone) .pick .exl-n.on{border-color:var(--accent);background:var(--accent);color:var(--onAccent)}
+:is(#sheet,#sheetgone) .pick .did .exl-n{border-color:var(--ok);background:var(--ok);color:var(--onOk)}
 .pick .exl-t b{white-space:normal}
 .pick .exl-ic{flex:none;display:grid;place-items:center;width:76px;height:52px;color:var(--strong)}
 .pick .exl-ic svg{width:26px;height:26px}
-#sheet .pick.more .exl-row{min-height:60px}
-#sheet .pick.more{padding-top:var(--s2);border-top:1px solid var(--hair)}
-#sheet .rcv{padding:0;border:0;background:none}
-#sheet .rcv-t{font-size:calc(15px*var(--tx));font-weight:600;letter-spacing:0;text-transform:none;color:var(--text)}
-#sheet .rcv-s{font-size:calc(14px*var(--tx));color:var(--sub)}
-#sheet .rcv-none{font-size:calc(15px*var(--tx));color:var(--sub)}
+:is(#sheet,#sheetgone) .pick.more .exl-row{min-height:60px}
+:is(#sheet,#sheetgone) .pick.more{padding-top:var(--s2);border-top:1px solid var(--hair)}
+:is(#sheet,#sheetgone) .rcv{padding:0;border:0;background:none}
+:is(#sheet,#sheetgone) .rcv-t{font-size:calc(15px*var(--tx));font-weight:600;letter-spacing:0;text-transform:none;color:var(--text)}
+:is(#sheet,#sheetgone) .rcv-s{font-size:calc(14px*var(--tx));color:var(--sub)}
+:is(#sheet,#sheetgone) .rcv-none{font-size:calc(15px*var(--tx));color:var(--sub)}
 /* Cardio and sports: the mark in a circle, its name under it. */
-#sheet .zcard{padding:0;border:0;background:none}
+:is(#sheet,#sheetgone) .zcard{padding:0;border:0;background:none}
 .zcard .zc-h b{font-size:calc(17px*var(--tx));font-weight:600}
-#sheet .actgrid{gap:var(--s5) var(--s2);margin-bottom:calc(var(--s5) + var(--s2))}
-#sheet .actbtn{position:relative;justify-content:flex-start;gap:var(--s2);min-height:0;padding:0;border:0;border-radius:var(--r3);background:none;box-shadow:none;font-size:calc(15px*var(--tx));font-weight:500}
-#sheet .actbtn .acticon{box-sizing:border-box;width:72px;height:72px;padding:20px;border-radius:50%;background:var(--fs-well);color:var(--text)}
+:is(#sheet,#sheetgone) .actgrid{gap:var(--s5) var(--s2);margin-bottom:calc(var(--s5) + var(--s2))}
+:is(#sheet,#sheetgone) .actbtn{position:relative;justify-content:flex-start;gap:var(--s2);min-height:0;padding:0;border:0;border-radius:var(--r3);background:none;box-shadow:none;font-size:calc(15px*var(--tx));font-weight:500}
+:is(#sheet,#sheetgone) .actbtn .acticon{box-sizing:border-box;width:72px;height:72px;padding:20px;border-radius:50%;background:var(--fs-well);color:var(--text)}
 /* Tracked live by GPS: a filled badge on the drawing's lower edge, seen before the name is
    read (owner, 26 Dec: as small grey words under some of them they were lost). */
-#sheet .actbtn-gps{top:58px;inset-inline:0;width:fit-content;margin-inline:auto;padding:0 var(--s2);border:3px solid var(--sheet-bg,var(--raised));border-radius:var(--rpill);background:var(--accent);background-clip:padding-box;color:var(--onAccent);font-size:calc(12px*var(--ar)*var(--tx));line-height:calc(20px*var(--tx));font-weight:700;letter-spacing:.02em}
-#sheet .actbtn.live .acticon{margin-bottom:var(--s1)}
+:is(#sheet,#sheetgone) .actbtn-gps{top:58px;inset-inline:0;width:fit-content;margin-inline:auto;padding:0 var(--s2);border:3px solid var(--sheet-bg,var(--raised));border-radius:var(--rpill);background:var(--accent);background-clip:padding-box;color:var(--onAccent);font-size:calc(12px*var(--ar)*var(--tx));line-height:calc(20px*var(--tx));font-weight:700;letter-spacing:.02em}
+:is(#sheet,#sheetgone) .actbtn.live .acticon{margin-bottom:var(--s1)}
 .sheetbox .actgrid~.exd-h,.sheetbox .exd-h:has(+.actgrid){margin:var(--s4) 0;font-size:calc(20px*var(--tx));letter-spacing:-.02em;text-transform:none;font-weight:700;color:var(--text)}
 
 /* An exercise's page (4.39, owner 26 Dec: "enhance and redesign this page as we did to the progress

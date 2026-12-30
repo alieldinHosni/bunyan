@@ -1560,6 +1560,18 @@ await test("Closing a sheet (4.63, owner 27 Dec, iPhone): the page that slides a
     const o=[im.length>0,!!g&&im.every(i=>g.contains(i)),g&&g.querySelector(".sheetbox").scrollTop===at,!document.querySelector("#sheet .sheet")];await new Promise(r=>setTimeout(r,600));return o.concat(!document.querySelector(".sheetghost"));});
   eq(r,[true,true,true,true,true]);
 });
+await test("A sheet keeps its looks while it closes (owner, 30 Dec: 'the layout change while the page is closing … as if its inconsistent app'): nothing in it changes size, place, colour or letters on the way down",async page=>{
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.anim=true;});
+  const r=await page.evaluate(async()=>{const A=await import("/js/ui/actions.js"),U=await import("/js/util.js"),w=ms=>new Promise(r=>setTimeout(r,ms)),bad=[],n={};
+    const P=["display","font-size","font-weight","color","background-color","border-top-width","border-top-color","border-top-left-radius","padding-left","padding-top","margin-top","gap","width","height","object-position","opacity"];
+    const shot=els=>els.map(e=>{const s=getComputedStyle(e);return P.map(k=>s.getPropertyValue(k)).join("|");});
+    for(const k of ["swapday","pastlog","another","acts","ready","addfood","planschedule","exdetail","set_training","weigh"]){
+      A.openSheet(k,{date:U.today(),d:U.today(),name:"Pullups"});await w(450);const b=document.querySelector("#sheet .sheetbox");if(!b){bad.push(k+": not open");continue;}
+      document.getAnimations().forEach(a=>{try{a.finish();}catch(e){}});const els=[...b.querySelectorAll("*")],x=shot(els);n[k]=els.length;A.closeSheet();
+      if(!b.closest(".sheetghost"))bad.push(k+": gone at once");const y=shot(els),c=els.filter((e,i)=>e.isConnected&&x[i]!==y[i]&&!e.matches("input"));if(c.length)bad.push(k+": "+c.length+" of "+els.length+", "+c[0].className);await w(440);}
+    return {bad,few:Object.keys(n).filter(k=>n[k]<5),left:document.querySelectorAll("#sheetgone").length};});
+  eq(r,{bad:[],few:[],left:0});
+});
 await test("Equipment drawn (4.70, owner 27 Dec): every item its own drawing, no two alike, all inside its square, in the theme's colour only",async page=>{
   const r=await page.evaluate(async()=>{const A=await import("/js/data/gearart.js"),by={},bad=[],box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:480px";document.body.append(box);
     A.ITEMS.forEach(x=>{const h=A.itemArt(x[0]);(by[h]=by[h]||[]).push(x[0]);box.innerHTML=h;const g=box.firstChild,b=g.getBBox();
