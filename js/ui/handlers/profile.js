@@ -13,7 +13,7 @@ import {addMine, EXDB, exIdOf, LIB} from "../../data/exercises.js";
 import {EXTRA_MAX, goalsOf} from "../../data/goals.js";
 import {t} from "../../i18n/dict.js";
 import {applyLang, planName} from "../../i18n/exnames.js";
-import {addProgram, adoptRestored, CUR, curProfile, isOwner, makeProgram, migrate, normalize, programById, S, saveDB, setS, switchProfile} from "../../state.js";
+import {addProgram, adoptRestored, CUR, curProfile, isOwner, makeProgram, migrate, normalize, programById, S, saveDB, setS, switchProfile, followPhone} from "../../state.js";
 import {checkBackup} from "../../schema.js";
 import {toDisp, toKg, wUnit} from "../../units.js";
 import {fmtN, num, today, uid} from "../../util.js";
@@ -200,6 +200,8 @@ function register(){
     if(v===(S.prefs.icon||"auto"))return;
     S.prefs.icon=v;saveDB();render();return;});
   key("textsize",function(D){S.prefs.text=+D.textsize||0;saveDB();render();return;});
+  /* Light by day and dark by night, as the phone is (owner, 30 Dec: "why doesn't the app follow my phone mode"). */
+  key("lookauto",function(){var on=!S.prefs.autoLook;changeLook(function(){S.prefs.autoLook=on;if(on)followPhone();saveDB();render();});return;});
   key("lookmode",function(D){if(D.lookmode===S.theme){if(S.prefs.autoLook){S.prefs.autoLook=false;saveDB();}return;}
     changeLook(function(){S.theme=D.lookmode;S.prefs.autoLook=false;saveDB();render();});return;});
   key("progmode",function(){

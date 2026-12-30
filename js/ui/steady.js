@@ -63,7 +63,8 @@ function beforePage(root){
     kids.forEach(function(c){if(c.nodeType===1&&!(c instanceof SVGElement)&&c.children.length)walk(c,d+1);});})(root,0);
   return s;}
 function afterPage(root,s){
-  if(s.fold)return;
+  /* A trainee's tabs are pages in the same place, not a card that grew (owner, 30 Dec: "switching between these pages makes the content bounce"). */
+  if(s.fold||s.el&&s.el.closest&&s.el.closest(".tm-tabs"))return;
   if(s.m)root.getAnimations&&root.getAnimations({subtree:true}).forEach(function(a){if(a.id==="settle")a.cancel();});
   var d=shifted(s.b,root,s),y=s.y0+d,go=s.m&&leaver(root,s);
   if(go){leave(root,s,go);return;}

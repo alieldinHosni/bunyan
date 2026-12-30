@@ -154,6 +154,7 @@ function vSettings(){
     +(tr?prow('data-sheet="set_remind"',"calendar",t("Workout reminders"),remindSet()||t("Not set yet")):''));
   h+=group(t("App"),
      prowc("letter",t("Language"),"",seg({items:[["en","English"],["ar","العربية"]],value:pref.lang==="ar"?"ar":"en",attr:"setlang",label:t("Language"),key:"rowlang",soft:true}))
+    +'<button class="srow" data-lookauto="1" role="switch" aria-checked="'+!!pref.autoLook+'"><span class="gtile">'+glyph("phone")+'</span><span class="srow-t"><span class="srow-n">'+esc(t("Light or dark like my phone"))+'</span></span><span class="tgl'+(pref.autoLook?' on':'')+'" aria-hidden="true"><i></i></span></button>'
     +'<button class="srow" data-lookmode="'+(dark?"light":"dark")+'" role="switch" aria-checked="'+dark+'"><span class="gtile">'+glyph("moon")+'</span><span class="srow-t"><span class="srow-n">'+esc(t("Dark mode"))+'</span></span>'
      +'<span class="tgl'+(dark?' on':'')+'" aria-hidden="true"><i></i></span></button>'
     +prow('data-sheet="set_app"',"drop",t("Look"),t(themeName(themeOf()))+" · "+t("icon and motion"),"",'<span class="pf-sw"><i></i></span>')
