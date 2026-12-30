@@ -4625,7 +4625,7 @@ await test("What is tapped stays put (3.79, owner 22 Dec: nothing jumps, bounces
   /* The list: an exercise opened folds the one above it; the row stays, or glides when the
      page has nothing above to scroll away, and never goes one way and then back. */
   await page.evaluate(async()=>{(await import("/js/state.js")).S.active.view="list";(await import("/js/ui/render.js")).render();window.scrollTo(0,0);});await pause(page,700);
-  const n=await page.$$eval('#app [data-lvopen]',a=>a.length),l=await follow('#app [data-lvopen="'+(n-1)+'"]');
+  const n=await page.$$eval('#app .wkl-go[data-lvopen]',a=>a.length),l=await follow('#app .wkl-go[data-lvopen="'+(n-1)+'"]');
   if(l.none||l.gone||l.far>Math.abs(l.end)+2)throw new Error("list row: "+JSON.stringify(l));
 });
 await test("A day gone by (3.78, owner 22 Dec): a run, then a match, then the workout, all on the same past day; each counts in recovery, in the week's cardio and in the coach's record of the day; the planned workout stays missed until it is logged",async page=>{
