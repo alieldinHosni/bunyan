@@ -1,3 +1,10 @@
+# BUNYAN 5.39 — more wrong positions out — 30 December 2026
+
+Owner: "Fix the other photos please, I need nothing wrong."
+- One right frame until they are made again: Kettlebell Gorilla Row (the elbow went out), Leg Extensions (the roller beside the ankle), and two of 5.36's, Bodyweight Good Morning and Snatch-Grip Romanian Deadlift (the head lifted while the back leans).
+- **Cable Seated Lateral Raise**: the picture was right and our words were not. It is done leaning forward between two low pulleys, both arms at once; the set-up and the steps say so now.
+- Photos are looked at joint by joint, enlarged (head, hands, knees, feet), before they are approved, and the owner sees new ones before they go in.
+
 # BUNYAN 5.38 — Trainee and Trainer in Profile, in the bar for who wants it — 30 December 2026
 
 Owner: "getting back from this page makes this Trainee word and its surrounding bounce … what if I need to remove a trainee, if I had none would that remove the trainee from the dock? … I just want the flexibility from the settings to add the button to the dock or not … the default for both should be in the profile as usual."

@@ -244,7 +244,7 @@ function loadInstructions(cb){
   var get=function(f){return fetch(f).then(function(r){if(!r.ok)throw r.status;return r.json();});};
   /* Bunyan's own words for every exercise, both languages (5.16: the library's long English text is gone). The number
      goes up when many change at once: the copy a phone keeps across releases is shown first (sw.js). */
-  var p=EXINS_P=EXINS_P||get("setup.json?6").then(function(j){EXSET=j;EXINS=true;}).catch(function(){}).then(function(){EXINS_P=null;});
+  var p=EXINS_P=EXINS_P||get("setup.json?7").then(function(j){EXSET=j;EXINS=true;}).catch(function(){}).then(function(){EXINS_P=null;});
   p.then(cb);
 }
 /* The steps are still to come: the page opens at once and holds their place (js/ui/sheets.js). */
