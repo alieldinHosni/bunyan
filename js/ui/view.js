@@ -69,14 +69,21 @@ function settleTabs(){
 function syncMore(scroll){
   var r=document.documentElement,a=document.getElementById("app");if(!a)return;
   var on=window.scrollY>12||r.scrollHeight-window.innerHeight<=40;
+  /* Training's first screen has what it has (a taller phone shows more of it), so what lands behind the dock is found by
+     where it is, once per drawing, before the page has moved (owner, 31 Dec: "doesn't disappear under the dock like Food"). */
+  if(scroll!==true&&window.scrollY<=12)underDock(a);
   if(scroll!==true)a.classList.remove("fades");
   if(on!==a.classList.contains("moved")){a.classList.toggle("fades",scroll===true);a.classList.toggle("moved",on);}}
+function underDock(a){
+  var p=a.querySelector(":scope>.training-program"),n=p&&document.getElementById("nav"),top=n?n.getBoundingClientRect().top:0;if(!p||!top)return;
+  var y=window.scrollY,hid=false,l=[];for(var e=p;e;e=e.nextElementSibling)l.push([e,e.getBoundingClientRect()]);
+  l.forEach(function(x){hid=hid||x[1].height>0&&x[1].bottom+y>top;x[0].classList.toggle("under",hid);});}
 function syncStuck(e){
   syncMore(!!(e&&e.type==="scroll"));
   var st=document.querySelector("#app .pgstick"),hd=document.querySelector("#app .pghead");if(!st||!hd)return;
   var top=parseFloat(getComputedStyle(hd).top)||0;
   hd.classList.toggle("stuck",st.getBoundingClientRect().top<top-0.5);}
-if(typeof window!=="undefined")window.addEventListener("scroll",syncStuck,{passive:true});
+if(typeof window!=="undefined"){window.addEventListener("scroll",syncStuck,{passive:true});window.addEventListener("resize",function(){syncMore();},{passive:true});}
 function startRest(e){
   V.restDone=false;V.restOver=0;alarmStop();   /* a new rest replaces the last one's alert */
   audioOn();

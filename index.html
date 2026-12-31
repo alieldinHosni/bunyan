@@ -4583,6 +4583,8 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .dlcard-a .btn{margin:0}
 /* The coach's offer of a fresher day (views/train.js recoCard). */
 .reco{margin-top:14px;padding:16px;border-radius:var(--r4);border:1px solid var(--border);background:var(--raised)}
+/* In a card already (what the coach asks, on the page and in the bell): not a box in a box. */
+.cfor .reco{margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .reco-h{display:flex;align-items:center;gap:8px;color:var(--accent)}
 .reco-h svg{width:18px;height:18px}
 .reco-h b{font-family:var(--display);font-size:calc(15px*var(--tx));color:var(--text)}
@@ -7319,8 +7321,8 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 /* What is only sometimes there comes right under the button. The dock stands over that
    place until the page is scrolled, so it fades in with the scroll (view.js syncMore). */
 .fs-home+*,.fs-pl>.fs-go+*{margin-top:var(--s5)}
-#app.fades :is(.fs-home~*,.fs-pl>.fs-go~*){transition:opacity var(--m-comp) var(--e-standard)}
-#app:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*),.stillcopy:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*),.stillcopy.peek :is(.fs-home~*,.fs-pl>.fs-go~*){opacity:0;pointer-events:none}
+#app.fades :is(.fs-home~*,.fs-pl>.fs-go~*,.under){transition:opacity var(--m-comp) var(--e-standard)}
+#app:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*,.under),.stillcopy:not(.moved) :is(.fs-home~*,.fs-pl>.fs-go~*,.under),.stillcopy.peek :is(.fs-home~*,.fs-pl>.fs-go~*,.under){opacity:0;pointer-events:none}
 /* Said on the page itself now, not on a card. */
 .fs-home .fring-sig .fring-sig-t{color:var(--text)}
 /* The day's meals */
