@@ -15,6 +15,7 @@ var AR={
 "Your target is {k} kcal a day now, from your own log.":"هدفك الآن {k} سعرة يوميًا، من سجلك.",
 "The scale is going up, not down.":"وزنك يزيد بدل أن ينقص.","The scale is going up, and I want to know why":"وزنك يزيد، وأريد أن أعرف السبب",
 "Your fat target is {n} g a day.":"هدفك من الدهون {n} جم يوميًا.","Your carbs target is {n} g a day.":"هدفك من النشويات {n} جم يوميًا.",
+"crepe":"كريب",
 "Core and abs":"وسط الجسم والبطن","Hamstrings and glutes":"الفخذ الخلفي والمؤخرة","Read only. Nothing here touches your own log.":"للاطلاع فقط. لا شيء هنا يغيّر سجلك.",
 "Nobody yet. Ask a friend to tap Share my progress and send you the code.":"لا أحد بعد. اطلب من صديقك أن يضغط «شارك تقدّمي» ويرسل لك الرمز.","Paste the code they sent you":"الصق الرمز الذي وصلك",
 "Added weight":"الوزن المضاف","Delete warm-up?":"تحذف مجموعة الإحماء؟","Foods":"أطعمة","Open Coach":"افتح الكوتش","Smaller":"تصغير","Show the whole conversation":"اعرض المحادثة كاملة"," ml":" مل",

@@ -1,3 +1,13 @@
+# BUNYAN 5.52 — a tap is one tap — 31 December 2026
+
+From the check-up of every button (about 1,900 controls in 290 states of 5.44, English): none dead, none that failed to close, no script error. What it found is two quick taps.
+- **The second tap of a double tap landed on what had just come up under it**: a face in "How do you feel" tapped twice logged a set nobody did. In the same place, within 0.29 s, on another control, it is dropped now (`app.js` strayTap); the same control again, or the next row of its kind, counts as always. A tick tapped twice takes back one set, not two; Next twice does not skip a question; a meal opens once.
+- "Open this day in Food" from History has its way back, and works from inside a meal.
+- **Plans**: 91 of 648 plans had quads and nothing for the back of the leg; 7 now, all two days of 30 minutes (`build.js`). A day moved in the week: the one offered instead is one not trained yet. Reps going up past twelve are not "no gain".
+- **36 Egyptian home dishes** (potato tray without meat, stews with meat, black-eyed peas, courgette with béchamel, keshk with chicken, pasta with liver, fried tilapia …) are in, with a drawn icon until their photos come: owner, 31 Dec, the one exception to "a food waits for its photo" (`foodicons.js` DRAWN). Worked out from recipes, shown as Estimated. "صينية بطاطس" is the one without meat; with meat and with chicken were there. A 37th, pasta with tomato sauce, was in the app already.
+- Red delete words are full strength (they were faded under the contrast wanted).
+- `tests/regression.mjs` "Tapped twice". Not checked: every button in Arabic, a real phone. Small targets (35 to 36 px) are still to do.
+
 # BUNYAN 5.51 — food as it is typed, and a first day on target — 31 December 2026
 
 From the check-up of food.

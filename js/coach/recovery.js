@@ -104,7 +104,7 @@ function tiredOn(dayEx,ready,info){
    is not ready and another training day is clearly fresher, that one, preferring the
    nearest after the planned one in the program's order (the split stays in its order
    as far as it can). Rest days are never suggested: resting is always open. */
-function suggest(days,plannedIdx,ready,info){
+function suggest(days,plannedIdx,ready,info,done){
   var d=days&&days[plannedIdx];
   if(!d||!(d.ex||[]).length)return null;
   var r0=dayReady(d.ex,ready,info);
@@ -114,7 +114,9 @@ function suggest(days,plannedIdx,ready,info){
     var j=(plannedIdx+k)%days.length,c=days[j];
     if(!c||!(c.ex||[]).length||c.id===d.id)continue;
     var r=dayReady(c.ex,ready,info);
-    if(r>=r0+BETTER&&(!best||r>best.r+0.05))best={i:j,r:r};}
+    var was=done&&done[c.id]?1:0;
+    /* One not trained yet this week before one that was (31 Dec: Upper B was offered twice and Upper A never came). */
+    if(r>=r0+BETTER&&(!best||was<best.was||was===best.was&&r>best.r+0.05))best={i:j,r:r,was:was};}
   if(!best)return null;
   return {from:d.id,to:days[best.i].id,ready:r0,toReady:best.r,tired:tiredOn(d.ex,ready,info)};}
 

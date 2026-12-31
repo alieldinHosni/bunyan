@@ -262,10 +262,23 @@ var SAME={greek_yog_0:"greek_yog", cottage_low:"cottage", tuna_oil:"tuna_water",
   casein:"whey", soup_lentil_thick:"lentil_soup", shawarma_sandwich_ck:"shawarma_sand", porridge_milk:"oats_ck"};
 Object.keys(SAME).forEach(function(id){FOOD_PHOTOS[id]=SAME[id];});
 
+/* Home dishes shown before their photos (owner, 31 Dec: added now with a drawn icon, the photo later): the drawing each has,
+   since a name read for its words gave the potato tray without meat a steak. A photo, once in, comes first. */
+var DRAWN={};
+[["bowl","batates_sineya batates_pure kosa_lahma bazella_lahma fasolia_lahma sabanekh_lahma qolqas_lahma torly_lahma bamia_sada tagen_lesan macarona_sogok macarona_gambari macarona_kebda tagen_macarona kosa_bechamel arnabit_salsa rice_nuts couscous_ferakh"],
+  ["bowl-spoon","ful_tahina ful_sogok lobia_salsa keshk_ferakh"],
+  ["soup","molokhia_arnab molokhia_gambari"],
+  ["meat","ferakh_basal waraet_lahma rozbif ferakh_maslooka"],
+  ["fish","bolti_fried gambari_fried"],
+  ["salad","khodar_sote tamatem_daqqa salatet_bangar"],
+  ["cake","goulash_sweet"],
+  ["bread","crepe_ferakh"],
+  ["egg-fried","beid_sogok"]].forEach(function(x){x[1].split(" ").forEach(function(id){DRAWN[id]=x[0];});});
 /* The icon's name for a food ({id, n, cat}); custom and quick-added foods, which
    may have neither id nor category, are matched by name alone. */
 function foodIconOf(f){
   if(!f)return "bowl";
+  if(DRAWN[f.id||f.fid])return DRAWN[f.id||f.fid];
   var hay=(String(f.id||f.fid||"").replace(/_/g," ")+" | "+String(f.n||"")).toLowerCase();
   for(var i=0;i<RULES.length;i++)if(RULES[i][1].test(hay))return RULES[i][0];
   return BYCAT[f.cat]||"bowl";}
@@ -281,4 +294,4 @@ function foodPic(f,cls,large){
   if(ph)return '<span class="fpic ph'+(cls?" "+cls:"")+'"><img src="'+ph+'" alt="" '+(large?'decoding="sync"':'loading="lazy" decoding="async"')+'></span>';
   return '<span class="fpic'+(cls?" "+cls:"")+'" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">'+FOOD_ICONS[foodIconOf(f)]+'</svg></span>';}
 
-export {FOOD_ICONS, FOOD_PHOTOS, foodIconOf, foodPhoto, foodPic};
+export {DRAWN, FOOD_ICONS, FOOD_PHOTOS, foodIconOf, foodPhoto, foodPic};

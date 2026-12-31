@@ -23,7 +23,7 @@ function run(t){
   S.prefs.lang="ar";var seen={},same=[];FOODDB.forEach(function(f){var n=foodName(f);if(seen[n]&&["corn_flakes","mahalabia"].indexOf(seen[n])<0)same.push(n);seen[n]=f.id;});t.eq(same,[],"no two foods with one Arabic name");S.prefs.lang="en";
   /* The famous name of each dish of here, shown beside its English one, finds it first (owner, 31 Dec: "make sure the food has their famous names"). */
   var far=[];FOODDB.forEach(function(f){var q=homeName(f);if(q&&ids(q)[0]!==f.id)far.push(q+" of "+f.n);});t.eq(far,[],"every famous name finds its own dish first");
-  t.eq(["صينية بطاطس","sineyet batates","بطاطس مسبكة","رز بلبن","مسقعة من غير لحمة"].map(function(q){return ids(q)[0];}),["batates_forn","batates_forn","batates_stew","rice_pudding","mesaa3a"],"as they are asked for at home");
+  t.eq(["صينية بطاطس","صينية بطاطس باللحمة","sineyet batates","بطاطس مسبكة","رز بلبن","مسقعة من غير لحمة"].map(function(q){return ids(q)[0];}),["batates_sineya","batates_forn","batates_forn","batates_stew","rice_pudding","mesaa3a"],"as they are asked for at home");
   /* The owner's: a word anywhere in the name finds it, first, second or third. */
   S.prefs.lang="en";var lost=[];FOODDB.forEach(function(f){f.n.toLowerCase().replace(/['’]/g,"").split(/[^a-zà-ÿ]+/).forEach(function(w){if(w.length>3&&!/^(with|only|part|home)$/.test(w)&&ids(w).indexOf(f.id)<0)lost.push(w+" of "+f.n);});});
   t.eq(lost,[],"any word of a name finds it");

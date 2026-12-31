@@ -260,12 +260,13 @@ function unlogSet(i){
   /* The log button turns into this one under the finger, so the second tap of a
      double tap would remove the set it had just logged. Ignored for a moment. */
   if(V.loggedAt&&Date.now()-V.loggedAt<800&&i===V.fresh)return;
+  if(V.takenAt&&Date.now()-V.takenAt<700)return;
   var e4=current();if(!e4)return;
   var gone=e4.sets.splice(i,1)[0];
   if(!gone)return;
   /* A warm-up taken back is the warm-up still to do, not a working set. */
   if(gone.wu)e4.wuq=num(e4.wuq)+1;
-  V.fresh=-1;V.justLogged=null;V.askDel=null;saveDB();syncDraft();render();
+  V.takenAt=Date.now();V.fresh=-1;V.justLogged=null;V.askDel=null;saveDB();syncDraft();render();
   toast(t("Set removed."),function(){
     if(!S.active||S.active.entries.indexOf(e4)<0)return;
     if(gone.wu)e4.wuq=Math.max(0,num(e4.wuq)-1);

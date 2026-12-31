@@ -6,7 +6,7 @@
 SRC_DIR: checked photos named by food id. Each is made at the app's two sizes (img/food,
 at most 480 px wide), its id joins FOOD_PHOTOS (js/data/foodicons.js) and the offline list
 (sw.js), and leaves docs/design/food-photo-list.md. A new food is shown only once it has
-its photo (owner, 26 Dec): until then it waits in tools/foods-waiting.json, and moves from
+its photo (owner, 26 Dec; 36 home dishes came first, 31 Dec, foodicons.js DRAWN): until then it waits in tools/foods-waiting.json, and moves from
 there to foods.json here."""
 import json, os, re, subprocess, sys, tempfile, textwrap
 from PIL import Image

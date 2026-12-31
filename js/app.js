@@ -68,6 +68,15 @@ document.addEventListener("pointerdown",function(){
 /* Taps. Every branch lives by domain in js/ui/handlers/ and is tried in order by
    dispatchTap (js/ui/handlers/registry.js). What is decided here, before any branch:
    the element tapped, the haptic, and whether the name prompt was being typed in. */
+/* The second tap of a double tap lands on whatever has just come up under the finger (the check-up, 31 Dec: a face tapped
+   twice logged a set nobody did). In the same place, within 0.29 s (a double tap, and no slower), on another control: not meant for it.
+   The same control again (+, a key, a tick), or one of its kind (the next row of a list), counts as always, and so does anything tapped elsewhere. */
+var lastTap=null;
+function strayTap(el,ev){
+  var k=Object.keys(el.dataset).filter(function(x){return x!=="k";}).sort().join(),n=ev.timeStamp,x=ev.clientX,y=ev.clientY,l=lastTap;
+  var stray=!!l&&ev.detail>0&&(x||y)&&n-l.t<290&&Math.abs(x-l.x)<24&&Math.abs(y-l.y)<24&&l.k!==k&&l.el!==el;
+  if(!stray)lastTap={k:k,el:el,t:n,x:x,y:y};
+  return stray;}
 document.addEventListener("click",function(ev){
   /* Named el, not t: t() is the translator. */
   /* path[data-asm]: a muscle on the assessment's body figure (views/assess.js). */
@@ -84,9 +93,12 @@ document.addEventListener("click",function(ev){
   /* In the ask dialog a tap that misses the field lowers the keyboard first (see the
      stop and close branches in handlers/shell.js). */
   var typingAsk=askTyping;askTyping=false;
+  if(ev.isTrusted&&strayTap(el,ev))return;
   dispatchTap(el.dataset,el,ev,{typingAsk:typingAsk});
   if(sw)sw.checked=sw.defaultChecked;
 });
+/* Something typed since: the next Next is meant (handlers/coach.js asnext). */
+document.addEventListener("input",function(){V.asAt=0;});
 document.addEventListener("input",onInput);
 document.addEventListener("keydown",onKeydown);
 document.addEventListener("change",onChange);
