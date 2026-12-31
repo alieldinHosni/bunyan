@@ -175,6 +175,8 @@ function arAmount(q){
   var said=q;
   q=q.replace(/(^| )(?:سندوتش|سندويتش|ساندويتش|سندوتشات|ساندوتشات)(?= |$)/g,"$1ساندوتش");
   var w=q.split(" "),n=null,i=0;
+  /* "150 g فراخ": the measure is in Latin letters, and read below. */
+  if(/^\d/.test(w[0])&&/^[a-z]+$/.test(w[1]||""))return q!==said?{q:q,qty:null,unit:null}:null;
   if(/^\d+(\.\d+)?$/.test(w[0])){n=+w[0];i=1;}
   else if(AR_N[w[0]]!=null&&w.length>1){n=AR_N[w[0]];i=1;}
   else if(AR_2[w[0]]){n=2;w[0]=AR_2[w[0]];}
