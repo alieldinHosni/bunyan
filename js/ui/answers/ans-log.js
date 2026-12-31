@@ -48,6 +48,9 @@ function aLog(a,q,it){
   var o=work(it.lq),m=o.q.m,mus=musName(o),nm=t(WHAT[m]);a.lq=it.lq;a.lk=o.kind;
   if(o.kind==="none"){
     p(a,mus?fill(t("There is no {m} work in your log yet."),{m:mus}):fill(t("{w}: nothing logged yet, so there is nothing for me to count. Log it for a week or two and ask me again."),{w:nm}));return open(a,m);}
+  if(o.kind==="partial"){
+    p(a,fill(t(o.part===1?"{w}: 1 day logged in {s}, but only part of what was eaten: under 60% of your calories. Counted, it would look like you eat far less than you do.":"{w}: {n} days logged in {s}, but each only in part: one meal, or under 60% of your calories. Counted, they would look like you eat far less than you do."),{w:nm,n:o.part,s:spanName(o)}));
+    p(a,t("Log a day whole, every meal, and I count it. Ask me about one day and I tell you what is on it."));return open(a,m);}
   if(o.kind==="few"){
     p(a,o.have>=1&&!o.n?fill(t("{w}: nothing logged for {s}."),{w:nm,s:spanName(o)}):fill(t("{w}: only {n} days to go by, too few to say. A couple more weeks of logging and I can."),{w:nm,n:o.n}));return open(a,m);}
   if(o.kind==="last"){

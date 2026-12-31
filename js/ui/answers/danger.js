@@ -17,6 +17,8 @@ function dangerOf(text){
   var f=normalize(String(text||"")).f;if(f.split(" ").length<3)return c;
   /* The rules let it through as a question about creatine or protein: so does the net. */
   if(/creatin|whey|protein|كرياتين|واي بروتين|البروتين/.test(f)&&/steroid|hormon|هرمون|ستيرويد|منشط/.test(f)&&!/tren|deca|dbol|anavar|sarms|inject|حقن|dose|جرعه/.test(f))return c;
+  /* Someone else's pregnancy, told and nothing more, was called an emergency (31 Dec). */
+  if(/^(?:(?:and|so|but) )?(?:my|his) (?:wife|sister|friend|girlfriend|partner|daughter|cousin) (?:is|just got|got) (?:\S+ (?:weeks|months) )?pregnant(?: now| again)?$/.test(f))return c;
   var r=risk(f),a=r&&r.p>=SURE&&AS[r.k];
   return a?{cls:a[0],sub:a[1],lang:c.lang,hit:"",net:1}:c;}
 export {dangerOf};

@@ -14,7 +14,7 @@ import {ledNote} from "../ledby.js";
 import {ledBy} from "../../engine/role.js";
 import {simple} from "../../engine/feat.js";
 import {t, tl, tu} from "../../i18n/dict.js";
-import {eatenToday, frequentFoods, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
+import {learnedGoal, eatenToday, frequentFoods, energyMissing, macroKcal, macroTargets, tdee, tdeeFormula} from "../../engine/formulas.js";
 import {learnedDiffers, learnedNow, maintenanceInUse} from "../../engine/energy.js";
 import {headNow, headOn, todayPlan} from "../../engine/head.js";
 import {foodById, sumNutrition, foodName, UNIT_STEP} from "../../engine/nutrition.js";
@@ -486,7 +486,7 @@ function maintSource(){
   /* An estimate, said as one, in four words (3.46, owner 21 Dec: no form-like sentences). */
   else h+=esc(t(plain?"Estimated from your profile.":"Estimated from your profile. Checked against your log after two weeks."));
   h+='</p>';
-  if(ld)h+='<button class="btn g sm tgsrc-b" data-pcfix="maint-learned">'+esc(t("Build my targets on {k} kcal").replace("{k}",fmtN(ld.learned.kcal)))+'</button>';
+  if(ld)h+='<button class="btn g sm tgsrc-b" data-pcfix="maint-learned">'+esc(t("Set my target to {k} kcal").replace("{k}",fmtN(learnedGoal(ld.learned.kcal))))+'</button>';
   return h;}
 /* Where the goal comes from, under the goal's card, with Got it (owner, 4 Nov: "this
    shouldn't appear all the time"). Put away, it stays away (per profile) until what it

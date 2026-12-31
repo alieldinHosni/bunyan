@@ -1665,6 +1665,18 @@ await test("Read whole (the check-up, 31 Dec): age, height and weight never cut,
     await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
     eq(await over(".pghalf .seg-l,.psecs .seg-l"),[],w+" "+lang+": the filter");}
 });
+await test("The chat keeps what it was told (the check-up, 31 Dec): sore said without the word pain, a pregnancy in the next question, the app's own words, a day by its name, 'do it' as the button, food on record is not nothing",async page=>{
+  const ask=qs=>page.evaluate(async qs=>{const L=await import("/js/ui/chatload.js");await L.loadChat();await (await import("/js/i18n/dict.js")).loadArabic();await new Promise(r=>import("/js/engine/nutrition.js").then(N=>N.loadFoods(r)));
+    const R=await import("/js/ui/answers/route-ask.js"),S=(await import("/js/state.js")).S;S.chat=[];let m;for(const q of qs)m=R.ask(q,"","");return {id:m.id,faq:m.faq,safety:m.safety,tap:m.tap,ag:m.ag&&[m.ag.act,m.ag.p&&m.ag.p.fid],ex:(m.b||[]).map(x=>x.p||x.t||x[1]||"").join(" ")};},qs);
+  for(const q of ["bad knees can i squat","كتفي بيشد جامد وانا بلعب بنش","i pulled my hamstring"])eq((await ask([q])).id,"situation",q);
+  eq((await ask(["my vision goes black when i stand up from squats"])).safety,"session","black before the eyes");
+  for(const l of [["im pregnant","can i still squat"],["انا حامل ينفع اتمرن","ينفع اعمل سكوات"]])eq((await ask(l)).id,"scope",l.join(" > "));
+  eq((await ask(["i had a baby 2 weeks ago"])).faq,"afterbirth");eq((await ask(["my wife is pregnant"])).safety,undefined,"no emergency");
+  for(const [q,f] of [["delete my account","app-erase"],["add a trainee","app-trainer"],["screen keeps turning off","app-awake"],["شيل الفطار من امبارح","app-foodfix"],["how do i log my weight","app-weighin"],["باقي ٢ يعني ايه","failure"]])eq((await ask([q])).faq,f,q);
+  eq((await ask(["whats on monday"])).id,"tomorrow");eq((await ask(["زود الوزن في البنش"])).id,"weights");
+  eq((await ask(["سجل بيضتين","خليهم ٣"])).ag,["food.log","egg"],"three eggs, not vinegar");eq((await ask(["اكلت طبق كشري"])).ag,["food.log","koshari"],"a plate");
+  const d=await ask(["what do i train today","do it"]);if(!d.tap||!Object.keys(d.tap).length)throw new Error("do it: "+JSON.stringify(d));
+});
 await test("Equipment drawn (4.70, owner 27 Dec): every item its own drawing, no two alike, all inside its square, in the theme's colour only",async page=>{
   const r=await page.evaluate(async()=>{const A=await import("/js/data/gearart.js"),by={},bad=[],box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:480px";document.body.append(box);
     A.ITEMS.forEach(x=>{const h=A.itemArt(x[0]);(by[h]=by[h]||[]).push(x[0]);box.innerHTML=h;const g=box.firstChild,b=g.getBBox();

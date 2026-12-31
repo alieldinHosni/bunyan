@@ -11,6 +11,8 @@ import {exName, planName} from "../../i18n/exnames.js";
 import {isActivity} from "../../data/activities.js";
 import {ACTION_IDS, factOf, fold, fromMSA, intentOf, situationOf} from "../../coach/intent.js";
 import {worried} from "../../coach/safety.js";
+import {plain as bodyPlain, told as bodyTold} from "../../coach/bodysaid.js";
+import {saidAs} from "../../coach/saidas.js";
 import {dangerOf} from "./danger.js";
 import {muscleOf} from "../../data/exercises.js";
 import {changeOf, retell, understand} from "../../coach/understand.js";
@@ -43,7 +45,7 @@ import {simpleOf, todayLine} from "./ans-simple.js";
 import {aFollow, followOf} from "./ans-follow.js";
 import {agrees, asked, mean, mindReady, quick, teach, title} from "./mean.js";
 import {chatShown} from "../views/chat.js";
-import {FAQ_OVER, FAQ_STRONG, KEEP, MUSCLEWORD, checked, namedExercises, namedFood, ownQuestion} from "./route-core.js";
+import {FAQ_OVER, FAQ_STRONG, KEEP, MUSCLEWORD, areaOf, checked, namedExercises, namedFood, ownQuestion} from "./route-core.js";
 import {ELSEWHERE, SCOPE, scopeAnswer, scopeOf, told} from "./route-limits.js";
 import {ANSWER, DEEPER, EXQ, LOGCMD, MORE, NO, OFFSESS, ONTO, SESSW, VERB, YES, decide, isQuestion, knowFor, lastExchange, namedOther, pruneChat, readCtx, readOf, route, verb0} from "./route-read.js";
 import {rewrite, splitTwo, undoLast} from "./route-follow.js";
@@ -315,8 +317,35 @@ function warmCoach(){
    tap. Nothing is sent anywhere; the list is copied or exported as a file from Chat
    history, to be added to the evaluation set. */
 var MISSIDS=/^(unknown|clarify|correction)$/;
+/* "Do it", "اعملها" after an answer with a button is that button (31 Dec: it was "I lost the thread"). Only the words of doing:
+   "ok" and "yes" are often no more than a nod. */
+var DOIT=/^(ok |okay |yes |yeah |sure |طب |طيب |ايوه |اه |يلا )*(do it|do that|go ahead|lets do it|open it|start it|show me|take me there|اعملها|اعمله|اعمل كده|افتحها|افتحه|ابداها|ابدا|وريني)$/;
+var SAID=null,AR_IN=/[\u0600-\u06FF]/;
+function nudge(q,id){
+  if(id)return null;var x=lastExchange();
+  if(!x||x.ag&&/^(confirm|pick)$/.test(x.ag.s)||x.safety||!DOIT.test(fold(q).replace(/[.!?؟]/g,"").trim()))return null;
+  var b=(x.acts||[])[0]||null,o={};if(!b||!b.a)return null;
+  Object.keys(b.a).forEach(function(k){o[k.replace(/^data-/,"").replace(/-/g,"")]=b.a[k];});return {tap:o};}
+/* What was said a little while ago stays said (js/coach/bodysaid.js): "can I still squat?" after "I'm pregnant", after a
+   birth, a condition a doctor treats, or a sore joint. The words are put together, or the joint counts for this one answer. */
+function askKept(q,id,lang){
+  var bp=id?"":bodyPlain(q),lx0=id?null:lastExchange(),sa=id||bp||isSafety(q)?null:saidAs(q,lx0&&(lx0.fo||lx0.id));
+  /* A birth told, and nothing asked: what to do now. */
+  if(!id&&(bodyTold(bp||q)||{}).k==="birth"&&!canAsk(q)&&!/[?؟]/.test(q)&&String(q).trim().split(/\s+/).length<=9){var bf=womenFaq(q)||!/section|cesarean|caesarean|قيصري/.test(fold(q))&&womenFaq(AR_IN.test(q)?"امتي ارجع اتمرن بعد الولاده":"can i exercise after giving birth");
+    if(bf)sa={f:bf.id};}
+  if(sa&&S.onboarded){SAID=sa.s?null:sa;try{var ms=sa.s?askIn(sa.s,null,lang||(AR_IN.test(q)?"ar":"")):askOne(q,null,lang);if(ms&&!ms.tap){if(sa.s)ms.qq=ms.qq||sa.s;ms.q=text0(q);}return ms;}finally{SAID=null;}}
+  if(!id&&(bp||canAsk(q))){
+    var old=(S.chat||[]).filter(function(m){return m&&!m.tap&&Date.now()-num(m.at)<12*36e5;}).slice(-8),k=null,area=null;
+    if(!bp&&!isSafety(q))for(var i=old.length-1;i>=0&&!k&&!area;i--){var was=String(old[i].qq||old[i].q||""),ar=/[\u0600-\u06FF]/.test(String(q)),tw=bodyTold(was);
+      if(tw)k=tw[ar?"ar":"en"]+q;
+      else if(old[i].safety==="refer"&&/^(medical|injury|nerve)$/.test(old[i].ssub||""))k=was+" "+q;
+      else if(old[i].id==="situation"&&/pain|hurt|sore|وجع|الم/.test(fold(was)))area=areaOf(fold(was));}
+    if(bp||k&&isSafety(k)||k&&bodyTold(k)){
+      var m=askIn(bp||k,null,lang||(/[\u0600-\u06FF]/.test(String(q))?"ar":""));if(m&&!m.tap){m.qq=m.qq||bp||k;m.q=text0(q);}return m;}
+    if(area&&S.profile){var lim=S.profile.limits;S.profile.limits=(lim||[]).concat([area[0]]);try{return askIn(q,id,lang);}finally{S.profile.limits=lim;}}}
+  return askIn(q,id,lang);}
 function ask(q,id,lang){
-  var m=askIn(q,id,lang);
+  var m=nudge(q,id)||askKept(q,id,lang);
   try{if(m&&!m.tap&&m.q&&!id&&MISSIDS.test(m.id||"")){
     S.missed=(Array.isArray(S.missed)?S.missed:[]).concat([{q:String(m.q).slice(0,300),id:String(m.id),at:Date.now(),lang:m.lang==="ar"?"ar":"en",how:"auto"}]).slice(-200);
     m.missKept=1;}}catch(e){}
@@ -397,7 +426,8 @@ function aboutMe(q,R){
   if(lq&&!(pv&&pv.lq&&pv===last)&&/^(protein|kcal|carbs|fat)$/.test(lq.m)&&!/(^| )(i|my|me|بتاعي|باكل|اكلت|عندي|سعراتي)( |$)/.test(g)&&FOODDB&&namedFood(q,true))return null;
   return lq?{id:"log",lq:lq}:null;}
 /* Said short or lazily, and known by another name: the way the commands say it. */
-var PLAIN2=[[/^(?:so )?(?:am i|are my lifts) (?:stuck|plateaued|in a plateau|stalled)(?: now)?$|^(?:هو )?انا (?:ثابت|واقف|واقفه)(?: ولا لا)?$/,"why am i stuck"],[/^(?:هو )?(?:انا )?(?:بخس|خسيت)(?: ولا لا| ولا ايه| شويه)?$|^am i (?:actually |even )?losing (?:any )?weight(?: or not)?$/,"how much weight have i lost"],
+var PLAIN2=[
+  [/^(?:so )?(?:am i|are my lifts) (?:stuck|plateaued|in a plateau|stalled)(?: now)?$|^(?:هو )?انا (?:ثابت|واقف|واقفه)(?: ولا لا)?$/,"why am i stuck"],[/^(?:هو )?(?:انا )?(?:بخس|خسيت)(?: ولا لا| ولا ايه| شويه)?$|^am i (?:actually |even )?losing (?:any )?weight(?: or not)?$/,"how much weight have i lost"],
   [/^(?:هو )?(?:انا )?(?:تخنت|بتخن|زدت|وزني زاد) ليه$|^(?:ليه|هو ليه) (?:تخنت|بتخن|انا بتخن|وزني زاد)$/,"why am i not losing weight"],
   [/^(?:so |and )*(?:is it|could it be|maybe its|its) (?:the |my )?sleep$|^(?:هو )?(?:ده )?(?:من )?النوم(?: السبب)?$/,"does my sleep affect my lifts"],
   [/^(?:so |ok )*(?:do|should) i (?:need|take|do|have) (?:a |to )?deload(?: week)?(?: now)?$/,"do i need a lighter week"],
@@ -453,11 +483,11 @@ function foodSaid(m){return normalize(String(m.qq||m.q||"")).f.replace(/[?؟.!,]
 function refigure(q,last){
   if(last&&last.ag&&(last.ag.act==="food.log"&&/^(confirm|pick)$/.test(last.ag.s))){
     var nq=normalize(String(q)).f.replace(/(^| )(?:two|اتنين)(?= |$)/g," 2").replace(/(^| )(?:three|تلاته)(?= |$)/g," 3").replace(/(^| )(?:four|اربعه)(?= |$)/g," 4").replace(/(^| )(?:half|نص)(?= |$)/g," 0.5").replace(/(^| )double(?= |$)/g," 2").replace(/[.!?]/g,function(x){return x==="."?x:" ";}).trim(),
-      fm=/^(?:no|but|yes|ok|wait|actually|sorry|i mean|i meant|make it|make that|its|it was|there were|i had|i ate|rather|oops|about|around|like|only|just|لا|قصدي|خليها|خليه|استني|حوالي|تقريبا|كانوا|كانت|كان|بس|يعني|\s|,)*(\d+(?:[.,]\d+)?) ?(g|gm|gr|grams?|kg|ml|جرام|جم|كيلو)?(?: (?:of (?:it|them)|pieces?|حبات|قطع))?$/.exec(nq),fs=fm&&foodSaid(last);
+      fm=/^(?:no|but|yes|ok|wait|actually|sorry|i mean|i meant|make it|make that|its|it was|there were|i had|i ate|rather|oops|about|around|like|only|just|لا|قصدي|خليها|خليه|خليهم|استني|حوالي|تقريبا|كانوا|كانت|كان|بس|يعني|\s|,)*(\d+(?:[.,]\d+)?) ?(g|gm|gr|grams?|kg|ml|جرام|جم|كيلو)?(?: (?:of (?:it|them)|pieces?|حبات|قطع))?$/.exec(nq),fs=fm&&foodSaid(last);
     if(fs)return "log "+fm[1]+(fm[2]?(/^(g|gm|gr|gram|grams|جرام|جم)$/.test(fm[2])?"g":/kg|كيلو/.test(fm[2])?"kg":"ml"):"")+" "+fs;}
   if(!last||!last.ag||last.ag.s!=="confirm")return "";
   q=String(q).replace(/\btwo\b|اتنين/g,"2").replace(/\bthree\b|تلاته/g,"3").replace(/\bfour\b/g,"4").replace(/\bdouble( it)?\b/g,"2");
-  var m=/^(?:no|but|yes|wait|actually|sorry|i mean|make it|its|it was|rather|oops|لا|قصدي|خليها|خليه|استني|\s|,)*(\d+(?:[.,]\d+)?) ?(k|kgs?|g|ml|steps?|hours?|reps?|kilos?|كيلو|جرام|خطوه|ساعات)?\s*[.!]?$/i.exec(normalize(String(q)).f);
+  var m=/^(?:no|but|yes|wait|actually|sorry|i mean|make it|make them|its|it was|rather|oops|لا|قصدي|خليها|خليه|خليهم|استني|\s|,)*(\d+(?:[.,]\d+)?) ?(k|kgs?|g|ml|steps?|hours?|reps?|kilos?|كيلو|جرام|خطوه|ساعات)?\s*[.!]?$/i.exec(normalize(String(q)).f);
   var was=String(last.qq||last.q||"");if(m&&/a glass|كوبايه/.test(was)&&!/\d/.test(was)&&+m[1]<20)return "add "+m[1]+" glasses of water";return m&&/\d/.test(was)?normalize(was).f.replace(/\d+(?:[.,]\d+)?( ?k\b)?/,m[1]+(m[2]==="k"?"k":"")):"";}
 var JOINED=0,EXHOW=0;
 function askRead(q,id,lang){
@@ -520,7 +550,7 @@ function asksLess(q){var f=fold(q);return LESS.test(f)&&!NOTLESS.test(f);}
 function askOne(q,id,lang){
   pruneChat();
   /* Safety first: nothing else, the on-device model included, can answer a red flag. */
-  if(!id){var sf=null;try{sf=safetyOf(q);}catch(e){sf=null;}
+  if(!id&&!SAID){var sf=null;try{sf=safetyOf(q);}catch(e){sf=null;}
     if(sf&&sf.cls==="refer"&&sf.sub==="medical"&&womenFaq(q))sf=null;
     if(sf&&sf.cls){var sm=safetyReply(q,sf);S.chat=(S.chat||[]).concat([sm]).slice(-KEEP);return sm;}}
   /* A short answer to the last question: yes or no to a change waiting for a tap is that
@@ -570,7 +600,8 @@ function askOne(q,id,lang){
     /* The workout's own suggestion: a machine taken is a request, not a question. */
     if(id==="busy"){var cb=null;try{cb=planCommand({cmd:"ex.busy"});}catch(e){cb=null;}
       if(cb)return {q:text,id:"app",at:Date.now(),b:[],acts:cb.acts||[],ag:cb,lang:L};}
-    if(!id){
+    if(SAID&&(SAID.d||faqById(SAID.f))){byR=true;if(SAID.d){iid="tomorrow";it.wd=SAID.d;}else{iid="faq";it.faq=faqById(SAID.f);it.mac=SAID.mac;}}
+    else if(!id){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
       var rcp=null,wf=womenFaq(text),cq=null,mk=null,sk=null,hv=null;
@@ -715,7 +746,7 @@ function askOne(q,id,lang){
   /* A thread with nothing to say to it is read again, on its own. */
   if(!id&&!NOTHREAD&&me&&me.id==="thread"&&msg.id==="unknown"){NOTHREAD=1;var c1=S.chat,m1=null;try{m1=askOne(q,null,L);}catch(e){}finally{NOTHREAD=0;S.chat=c1;}
     if(m1&&!m1.tap&&m1.id!=="unknown")msg=m1;}
-  if(!id&&!MEANT&&S.onboarded&&VIA!=="meal"){var mm=null,lost=/^(unknown|smart|clarify)$/.test(msg.id)||/^(thanks|hello)$/.test(msg.id)&&fold(q).split(" ").length>3&&!(me&&me.id)
+  if(!id&&!MEANT&&!SAID&&S.onboarded&&VIA!=="meal"){var mm=null,lost=/^(unknown|smart|clarify)$/.test(msg.id)||/^(thanks|hello)$/.test(msg.id)&&fold(q).split(" ").length>3&&!(me&&me.id)
       ||msg.id==="faq"&&VIA==="rule"&&!backed("faq:"+msg.faq,text0(q))
       ||msg.id==="foodlog"&&msg.ag&&msg.ag.s==="say"&&isQuestion(text0(q));
     try{mm=lost?ELSEWHERE.some(function(x){return x[1].test(fold(q));})||/^remind|^فكرني/.test(fold(q))?null:meantBy(text0(q),R,L):better(text0(q),R,L,msg,VIA);}catch(e){mm=null;}if(mm)msg=mm;}

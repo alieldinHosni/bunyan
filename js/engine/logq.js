@@ -138,7 +138,9 @@ function goalFor(m){var g=S.goals||{};return m==="kcal"?num(g.kcal):m==="protein
 /* A day that did what was wanted of it: food within a tenth, the rest at the target or over. */
 function good(m,v,g){return m==="kcal"||m==="carbs"||m==="fat"?Math.abs(v-g)<=g*.1:v>=g*(m==="sleep"?1:.95);}
 /* The first day of the log this has. */
-function began(m,mus){var l=series(m,"0000",today(),mus);return l.length?l[0].d:"";}
+function began(m,mus){var l=series(m,"0000",today(),mus);if(l.length||!FOOD[m])return l.length?l[0].d:"";
+  /* Food on record, though no day of it whole: not the same as nothing (31 Dec: "nothing logged yet", after two weeks of logging). */
+  return Object.keys(S.days||{}).filter(function(d){return eaten(S.days[d]||{}).n;}).sort()[0]||"";}
 /* {q, kind, …what the words need}: kind "none" nothing logged; "few" too little to say; else the stat. */
 function work(q){
   var now=today(),y=addDays(now,-1),m=q.m,ev=/^(workouts|mins|volume|sets)$/.test(m),sp=q.span,from=sp?sp.from:addDays(now,ev?-56:-28),to=sp?sp.to:ev?now:y,g=goalFor(m);
@@ -149,7 +151,7 @@ function work(q){
   if(q.stat==="last"){
     var h=series(m,"0000",now,q.mus);if(q.wd)h=h.filter(function(x){return isoWeekday(x.d)===q.wd;});if(!h.length)return {q:q,kind:"none"};
     o.latest=h[h.length-1];o.ago=gap(o.latest.d,now);return o;}
-  if(!l.length&&!(ev&&/^(count|avg|sum|hit)$/.test(q.stat)))return Object.assign(o,{kind:"few",have:series(m,"0000",now,q.mus).length});
+  if(!l.length&&!(ev&&/^(count|avg|sum|hit)$/.test(q.stat)))return Object.assign(o,{kind:l.part?"partial":"few",have:series(m,"0000",now,q.mus).length});
   o.weeks=Math.max(1,(gap(from,to)+1)/7);
   if(q.stat==="count"||m==="workouts"&&/^(avg|sum|trend|max|min|hit)$/.test(q.stat)){
     o.kind="count";o.total=m==="sets"?l.reduce(function(a,x){return a+x.v;},0):l.length;o.perWk=r1(o.total/o.weeks);
