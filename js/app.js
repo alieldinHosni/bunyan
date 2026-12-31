@@ -69,12 +69,12 @@ document.addEventListener("pointerdown",function(){
    dispatchTap (js/ui/handlers/registry.js). What is decided here, before any branch:
    the element tapped, the haptic, and whether the name prompt was being typed in. */
 /* The second tap of a double tap lands on whatever has just come up under the finger (the check-up, 31 Dec: a face tapped
-   twice logged a set nobody did). In the same place, within a third of a second, on another control: not meant for it.
+   twice logged a set nobody did). In the same place, within 0.29 s (a double tap, and no slower), on another control: not meant for it.
    The same control again (+, a key, a tick), or one of its kind (the next row of a list), counts as always, and so does anything tapped elsewhere. */
 var lastTap=null;
 function strayTap(el,ev){
   var k=Object.keys(el.dataset).filter(function(x){return x!=="k";}).sort().join(),n=ev.timeStamp,x=ev.clientX,y=ev.clientY,l=lastTap;
-  var stray=!!l&&ev.detail>0&&(x||y)&&n-l.t<350&&Math.abs(x-l.x)<24&&Math.abs(y-l.y)<24&&l.k!==k&&l.el!==el;
+  var stray=!!l&&ev.detail>0&&(x||y)&&n-l.t<290&&Math.abs(x-l.x)<24&&Math.abs(y-l.y)<24&&l.k!==k&&l.el!==el;
   if(!stray)lastTap={k:k,el:el,t:n,x:x,y:y};
   return stray;}
 document.addEventListener("click",function(ev){
