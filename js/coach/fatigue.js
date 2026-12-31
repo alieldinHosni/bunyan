@@ -33,9 +33,11 @@ function fatigueTrend(sessions,name,info,opts){
         var w=I.load(name,x.w,s.date),r=num(x.r);
         var g=groups.filter(function(G){return Math.abs(G.w-w)<=Math.max(0.5,G.w*0.025)&&Math.abs(G.r-r)<=1;})[0];
         if(!g){g={w:w,r:r,pts:[]};groups.push(g);}
-        var last=g.pts[g.pts.length-1];
-        if(last&&last.date===s.date){last.sum+=rpe;last.n++;}
-        else g.pts.push({date:s.date,sum:rpe,n:1});
+        /* A rep more at the same weight is about a point harder by itself (31 Dec: 15, 16, 17 reps at 7, 8, 9 is the plan
+           working, and was read as tiredness): each is put on the group's reps before they are compared. */
+        var eq=Math.max(1,Math.min(10,rpe-(r-g.r))),last=g.pts[g.pts.length-1];
+        if(last&&last.date===s.date){last.sum+=eq;last.said+=rpe;last.n++;}
+        else g.pts.push({date:s.date,sum:eq,said:rpe,n:1});
         seen[groups.indexOf(g)]=1;});});});
   groups.sort(function(a,b){return b.pts.length-a.pts.length;});
   var g=groups[0];
@@ -43,7 +45,7 @@ function fatigueTrend(sessions,name,info,opts){
   var ys=g.pts.map(function(p){return p.sum/p.n;}),rise=slope(ys)*(ys.length-1);
   var first=ys[0],last=ys[ys.length-1];
   return {status:rise>=1&&last>first?"rising":rise<=-1&&last<first?"falling":"steady",
-    w:r1(g.w),r:g.r,from:r1(first),to:r1(last),points:ys.length,
+    w:r1(g.w),r:g.r,from:r1(g.pts[0].said/g.pts[0].n),to:r1(g.pts[ys.length-1].said/g.pts[ys.length-1].n),points:ys.length,
     dates:[g.pts[0].date,g.pts[g.pts.length-1].date]};}
 
 /* Every exercise in the window with a rising trend. */

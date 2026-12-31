@@ -115,8 +115,8 @@ function normalize(o){
       if(!o.mealSlots.length)delete o.mealSlots;}}
   if(o.active){
     if(typeof o.active!=="object"||!Array.isArray(o.active.entries))o.active=null;
-    else o.active.entries.forEach(function(e){
-      if(!Array.isArray(e.sets))e.sets=[];
+    else o.active.entries=o.active.entries.filter(whole),o.active.entries.forEach(function(e){
+      e.sets=(Array.isArray(e.sets)?e.sets:[]).filter(Boolean);
       if(!e.planned||typeof e.planned!=="object")e.planned={sets:3,lo:8,hi:12};});}
   /* A run in progress (js/ui/run.js, js/engine/run.js): its clock and points, or
      nothing. A run started on another phone's clock or half-written is dropped. */
@@ -135,18 +135,27 @@ function normalize(o){
       if(rn.kmSaid!=null&&!(rn.kmSaid>=0))delete rn.kmSaid;
       ["idle","idle0","heard","slow","fast"].forEach(function(k){if(rn[k]!=null&&!(rn[k]>=0))delete rn[k];});}}
   o.sessions=o.sessions.filter(sessionOk);
+  o.sessions.forEach(function(s){if(!s.entries.every(whole))s.entries=s.entries.filter(whole);s.entries.forEach(function(e){if(!Array.isArray(e.sets))e.sets=[];else if(e.sets.indexOf(null)>=0)e.sets=e.sets.filter(Boolean);});});
   o.body=o.body.filter(function(b){return b&&typeof b.date==="string";});
   /* A weight step per exercise, in kg: only real positive numbers survive. */
   Object.keys(o.incr).forEach(function(n){var v=+o.incr[n];if(!(v>0&&v<=50))delete o.incr[n];});
   return o;
 }
+function whole(e){return !!(e&&typeof e==="object"&&typeof e.name==="string");}
 /* A workout that can be read: a date and a list of exercises. */
 function sessionOk(s){return !!(s&&Array.isArray(s.entries)&&typeof s.date==="string");}
 
 /* ---- programs -------------------------------------------------------------------- */
 /* Every program the same shape: a schedule of "week" or "cycle", and days with
    weekday and exercise lists. Two fields from older versions go. */
+/* What the builder gave a plank until 5.47: 8 to 12, which its page read as seconds. */
+var HOLD=/^((Kneeling |Side |Bear |Reverse )*Plank|Wall Sit|Dead Hang)$/i;
 function normProg(p){
+  /* A hole in a damaged backup goes; the rest of it opens (31 Dec: one empty exercise kept Training shut). */
+  if(!Array.isArray(p.days))p.days=[];
+  p.days=p.days.filter(function(d){return d&&typeof d==="object";});
+  p.days.forEach(function(d){d.ex=(Array.isArray(d.ex)?d.ex:[]).filter(function(e){return e&&typeof e==="object"&&typeof e.name==="string";});
+    d.ex.forEach(function(e){if(HOLD.test(e.name)&&!e.timed&&e.lo===8&&e.hi===12){e.timed=true;e.lo=20;e.hi=40;}});});
   p.schedule=p.schedule==="week"?"week":"cycle";
   (p.days||(p.days=[])).forEach(function(d){
     if(!Array.isArray(d.wd))d.wd=[];if(!Array.isArray(d.ex))d.ex=[];});
@@ -198,6 +207,7 @@ function tidy(db,env){
   if(db.prefs&&/^(pink|red)$/.test(db.prefs.palette))db.prefs.palette="blue";
   if(db.prefs&&db.prefs.icon==="red")db.prefs.icon="auto";
   if(!Array.isArray(db.programs))db.programs=[];
+  db.programs=db.programs.filter(function(p){return p&&typeof p==="object";});
   db.programs.forEach(normProg);
   if(!db.programs.length){var fb=env.template("fb");if(fb){var c=copyProgram(fb,env);db.programs.push(c);}}
   var ids=db.programs.map(function(p){return p.id;});

@@ -1,3 +1,15 @@
+# BUNYAN 5.47 — the training check-up: safety first — 31 December 2026
+
+Owner: "Do a full check up … coach algorithm for training and food works well … use all the models to consult." Eight checkers (Opus, Sonnet, Haiku) went through the running app; about 16,000 plans and 16 to 20 simulated weeks for training alone. Each fault below was reproduced, then held by `engine/test/safer.test.js`.
+- **Effort**: a block's 3, 2, 1 reps left went under what a heart question, a pregnancy, a birth, the pelvic floor or being new from 60 allows. Never less now (`conditions.js` leastLeft), in the workout and in the words. The coach no longer offers longer sessions or more days to someone whose heart question is not cleared.
+- **Weight**: after pain, or two weeks away, a new rep range could suggest more than last time (60 to 77.5 kg). Never more now. A lighter week was cut twice and then became the starting point: the next weight comes from the last session that was not a lighter one (`light` on a workout; planned ones had it). Past 12 reps the estimate is read as 12 instead of as nothing (the cap stays at 12). Every step is one the equipment has (47.5 went to 52.25). An assisted pull-up machine goes down in help, not up.
+- **Tiredness**: more reps at the same weight, as the plan asks, was read as fatigue and offered a lighter week. Effort is compared at the same reps.
+- **Kept away**: step-ups for a knee, by every spelling; windmills and glute-ham raises in pregnancy and after a birth; glute-ham raises with thin bones; the high pull for a shoulder. From 65 no goal brings jumps or intervals.
+- **The plan**: a plank is 20 to 40 seconds, not 8 to 12 (plans already saved are put right); push-ups keep their reps in the heavy phases; a day keeps two lifts while another can give one up.
+- **Missed days**: a workout done on another day of the week is done; a day taken off by hand is not offered as a free one.
+- A backup with a hole in it (an empty exercise) opens without it, where Training stayed shut.
+- Judgement calls of ours, not a rule of the book: the age of 65, 20 to 40 seconds, a rep being worth a point of effort. No trainer or doctor has checked them.
+
 # BUNYAN 5.46 — famous names, and a heads-up that can be put away — 31 December 2026
 
 Owner, of Potato Stew in Tomato: "ديه اللي هي صينية بطاطس؟ … make sure the food has their famous names so we can easily find them."

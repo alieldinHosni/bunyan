@@ -229,8 +229,11 @@ function drinksOut(p){p=p||{};var o=[];if(!/^(lose|recomp)$/.test(p.goal)||noCut
 function offerTo(pr,p){pr=pr||{};return {diet:pr.diet,avoid:leaveOut(pr,p).concat(drinksOut(p)),powder:!!pr.powder&&!kidneys(p)};}
 /* Two sets an exercise at most, by the guidelines for who they are (4.97: a 15-year-old's plan was told off for it). */
 function fewSets(p){var R=rulesFor(p);return !!(R&&R.sets&&R.sets.max<=2);}
-function smallOnPurpose(p){return lightOnPurpose(p)||fewSets(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
+function smallOnPurpose(p){return ((p||{}).health||[]).length>0||lightOnPurpose(p)||fewSets(p)||easyStart(p)||isPreg(p)||/^(first|build)$/.test(birthStage(p)||"");}
 function lightOnPurpose(p){p=p||{};return p.stress==="high"||(num(p.sleep)>0&&num(p.sleep)<6);}
+/* The fewest reps that may be left in a set, whatever the week of the block asks: a heart question not cleared, a
+   pregnancy, a birth, the pelvic floor, or new to it from 60 (31 Dec: the block's 3, 2, 1 went under all of them). */
+function leastLeft(p){var R=rulesFor(p);return Math.max(R&&R.rir||0,easyStart(p)?3:0);}
 function addDays(iso,n){var d=new Date(iso+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 /* The day the coach asks again, or "". */
 function followOn(p){p=p||{};return lightOnPurpose(p)&&p.stressAt?addDays(p.stressAt,FOLLOW_DAYS):"";}
@@ -292,4 +295,4 @@ function holdFood(w){return /^(age|preg|birth|eat|heal)$/.test(w)?"Nothing is ta
    takes the hands, or after a fall. */
 function easyStart(p){p=p||{};var s=p.steady||{};return num(p.age)>=OLDER&&(p.level==="new"||String(s.chair)==="0"||String(s.fall)==="1");}
 
-export {drinksOut, leaveOut, offerTo, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, ownHard, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};
+export {leastLeft, drinksOut, leaveOut, offerTo, STEPS, asked, forFood, forTrain, goalOpen, tidy, WHOCUT, holdFood, easyStart, ownHard, BIRTH_AGE, OLDER, smallOnPurpose, FOLLOW_DAYS, followDue, followOn, lightOnPurpose, birthStage, gentle, ispreg, pelvicDaily, lines as condLines, ASK as CONDS_ASK, LABEL as COND_LABEL, fitDose, idsFor, rulesFor};

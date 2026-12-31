@@ -74,14 +74,19 @@ function bestE1RMIn(log,sets,name,date){var b=0;sets.forEach(function(x){if(x.wu
 /* ---- last time, best ever ---------------------------------------------------------- */
 /* Working sets only. The "last time" column and the recommendation engine would both
    be misled by a warm-up. */
+/* A lighter week's sets are light on purpose: the next weight comes from the last session before it (31 Dec: twice a week,
+   each cut was taken from the cut before it, and the new block began from there). seen: when the lift was last done at all. */
+function lightOne(s){return !!(s.light||s.block&&s.block.light);}
 function prevPerfIn(log,name){
-  var ss=log.sessions||[];
+  var ss=log.sessions||[],seen="",light=null;
   for(var i=0;i<ss.length;i++){
     var e=ss[i].entries.filter(function(x){return x.name===name&&x.sets.length;})[0];
     if(e){
       var work=e.sets.filter(function(x){return !x.wu;});
-      if(work.length){var pf={date:ss[i].date,sets:work};if(e.pain)pf.pain=true;return pf;}}
-  } return null;}
+      if(work.length){if(ss[i].date>seen)seen=ss[i].date;
+        var pf={date:ss[i].date,sets:work};if(seen!==ss[i].date)pf.seen=seen;if(e.pain||light&&light.pain)pf.pain=true;
+        if(!lightOne(ss[i]))return pf;if(!light)light=pf;}}
+  } return light;}
 function prIn(log,name){
   /* mr: the most reps in one working set, at any load (an exercise done at body weight has
      no heaviest, but it has this). */
@@ -122,8 +127,13 @@ function incrementOf(name,top,opts){
   if(eq==="Dumbbell"&&opts.dbTotal&&!isUnilateral(name))base*=2;
   var mode=opts.prog;
   if(mode==="conservative")base=base/2;else if(mode==="aggressive")base=base*2;
-  var cap=Math.max(lb?2.5/2.2046:1,(top||0)*0.1);
-  return Math.round(Math.min(base,cap)*100)/100;}
+  /* A tenth of the load, in steps the equipment has: 47.5 kg went to 52.25, which no plates make (31 Dec). */
+  var real=lb?(eq==="Dumbbell"||eq==="Cable"||eq==="Machine"?2.5:5)/2.2046:eq==="Barbell"?2.5:eq==="Kettlebell"?2:eq==="Dumbbell"?1:1.25;
+  if(real>base)real=base;
+  var tenth=(top||0)*0.1;
+  return Math.round((base<=tenth?base:Math.max(real,Math.floor(tenth/real+1e-9)*real))*100)/100;}
+/* Reps to spare earn two steps, when two are still no more than a tenth. */
+function bigStep(inc,top){return inc*2<=top*0.1?inc*2:inc;}
 /* To the nearest real step, so a suggestion is always a weight that exists. */
 function snapDown(x,step){step=step||1.25;return Math.max(0,Math.round(Math.round(x/step)*step*100)/100);}
 
@@ -236,6 +246,12 @@ function recommendIn(log,e,ctx){
   var hitTop=p.sets.filter(function(x){return num(x.r)>=e.planned.hi;}).length>=Math.max(1,p.sets.length-1);
   var inc=ctx.increment(e.name,top);
   var w=top,note;
+  /* Help from a machine or a band is a load the other way round: getting stronger is less of it (31 Dec: 30 kg went to 33). */
+  if(/^(assisted|band[- ]assisted)\b/i.test(e.name)&&top){
+    var help=p.sets.map(wOf).filter(function(x){return x>0;}).sort(function(a,b){return a-b;})[0]||top,st=inc||2.5,easier=ctx.deload||p.pain||num(ctx.ready)===1;
+    w=easier?Math.round((help+st)*100)/100:hitTop?Math.max(0,Math.round((help-st)*100)/100):help;
+    return {w:w,lo:num(e.planned.lo),hi:num(e.planned.hi),last:help+" × "+topR,ready:num(ctx.ready)||0,
+      note:easier?"A little more help today: the machine takes some of your weight.":hitTop?"You hit the top of the range last time: a little less help.":"The same help, aim for more reps."};}
   /* As many as you can: the target is last time's best, not a range. */
   if(e.planned.amrap)return {w:top,lo:0,hi:0,amrap:true,last:(top?top+" × ":"")+topR};
   if(!top){
@@ -254,17 +270,21 @@ function recommendIn(log,e,ctx){
      figure for detraining): last time's weight is not today's. No number is made up for
      how much was lost; the set asks to start lighter and find it, with last time shown. */
   var lo=num(e.planned.lo),hi=num(e.planned.hi);
-  if(p.date&&ctx.today&&(Date.parse(ctx.today)-Date.parse(p.date))/864e5>=42&&top)
+  var awayNow=(p.seen||p.date)&&ctx.today?(Date.parse(ctx.today)-Date.parse(p.seen||p.date))/864e5:0;
+  if(p.date&&ctx.today&&awayNow>=42&&top)
     return {w:0,lo:lo,hi:hi,gap:true,last:top+" × "+topR,lastDate:p.date,
       note:"Six weeks or more since you last did this: start lighter than last time and use the first set to find today's weight."};
   if(!ctx.deload&&topR&&lo&&hi&&(topR<lo-2||topR>hi+2)){
-    var est=e1RM(top,topR),aim=Math.min(12,Math.round((lo+hi)/2)),nw=snapDown(est/(1+aim/30),inc);
+    /* Past 12 reps the estimate stops: it is read as 12, so it is never too high (it came out as nothing, and the weight with it). */
+    var est=e1RM(top,Math.min(12,topR)),aim=Math.min(12,Math.round((lo+hi)/2)),nw=snapDown(est/(1+aim/30),inc);
+    /* Pain last time, or two weeks away: never more than last time, whatever the reps would say. */
+    if(nw>top&&(p.pain||awayNow>=14))nw=0;
     if(nw>0)return {w:nw,lo:lo,hi:hi,last:top+" × "+topR,est:true,
       note:"A new rep range this block: a weight estimated from your last best set. Adjust after the first set."};}
   /* Two weeks or more away from it: strength mostly holds (knowledge/general.js), so last
      time's weight stands, but a week that never happened earns no step up. Pain flagged last
      time: never more, whatever the reps said (owner's coach audit, 26 Dec). */
-  var away=p.date&&ctx.today?(Date.parse(ctx.today)-Date.parse(p.date))/864e5:0;
+  var away=awayNow;
   if(!ctx.deload&&(p.pain||away>=14))
     return {w:top,lo:lo,hi:hi,last:top+" × "+topR,hold:p.pain?"pain":"away",
       note:p.pain?"You flagged pain on this last time: no more than last time's weight, lighter if you like, and stop if it comes back."
@@ -276,7 +296,7 @@ function recommendIn(log,e,ctx){
   /* Reported effort earns a bigger step only when it was reported: the top of the
      range at RPE 7 or less means reps to spare. Still no more than a tenth. */
   else if(hitTop&&avg&&avg<=7&&inc){
-    w=Math.round((top+Math.min(inc*2,Math.max(inc,top*0.1)))*100)/100;
+    w=Math.round((top+bigStep(inc,top))*100)/100;
     note="Top of the range with reps to spare. A bigger step this time.";}
   /* At the top but close to failure: the step is earned, the recovery is not certain. */
   else if(hitTop&&avg>=9&&inc){w=Math.round((top+inc)*100)/100;note="Top of the range, but close to failure. The weight goes up; if it was a grind, hold it instead.";}
@@ -293,7 +313,7 @@ function recommendIn(log,e,ctx){
     if(rd===1){w=snapDown(top*0.95,inc)||top;note="A drained day: about 5% under last time, same reps. It still counts.";}
     else if(rd===2&&w>top){w=top;note="A low day: last time's weight, not more. The step can wait for next time.";}
     else if(rd===5&&hitTop&&avg&&avg<=8&&inc&&w<=Math.round((top+inc)*100)/100){
-      w=Math.round((top+Math.min(inc*2,Math.max(inc,top*0.1)))*100)/100;note="A great day after reps to spare last time: a bigger step.";}}
+      w=Math.round((top+bigStep(inc,top))*100)/100;note="A great day after reps to spare last time: a bigger step.";}}
   return {w:w,lo:e.planned.lo,hi:e.planned.hi,note:note,last:top+" × "+topR,ready:rd||0};}
 /* When every working set reached the top of the range: the next weight. */
 function progressionHintOf(e,increment){
