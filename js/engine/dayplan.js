@@ -48,7 +48,8 @@ function nextDayOf(sp){
    today is the next day of the rotation (or the one already trained today), and each
    day after takes the next one in order, rest days included. A past day is whatever
    was logged. */
-function daysApart(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);}
+/* Never under nothing: a workout dated after today (a phone clock put right, a flight west) shut Training and Food (31 Dec). */
+function daysApart(a,b){return Math.max(0,Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5));}
 function planOn(sp,iso){
   var now=today();
   var logged=S.sessions.filter(function(x){return x.date===iso&&x.dayId;});

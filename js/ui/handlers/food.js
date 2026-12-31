@@ -41,7 +41,7 @@ function logFood(food,grams,label,stay){
   if(stay&&day&&V.sheet==="addfood"){V.food=V.food||{mode:"search",tab:"search",sq:"",q:"",items:null,edit:-1};(V.food.added=V.food.added||{})[food.id]=meal;V.tab="food";render();play("set");return;}
   if(V.sheet)closeSheet();
   if(day)V.tab="food";render();play("set");
-  toast(food.n+" "+t("added to")+" "+where+".",day?function(){
+  toast(foodName(food)+" "+t("added to")+" "+where+".",day?function(){
     var l=((S.days[dd]||{}).meals||{})[meal],i=l?l.items.lastIndexOf(put):-1;if(i<0&&l)l.items.forEach(function(x,k){if(x.at===put.at&&x.fid===put.fid)i=k;});
     if(i>=0){l.items.splice(i,1);if(!l.items.length)l.done=false;saveDB();render();}}:un);}
 /* Where an add from the sheet lands: the day's meal, or — when the sheet was opened
@@ -125,6 +125,8 @@ function editAmount(w){
     /* Nothing to measure it through (a food typed in by hand, or one no longer in the
        database): the amount in grams, scaled from what was stored. */
     if(!f){
+      /* No weight was given with it either: grams would change the words and not the figures (31 Dec). Its calories are asked. */
+      if(!(it.grams>0)){askText({title:it.n,label:t("Calories"),numeric:true,value:Math.round(it.kcal||0)||"",cta:t("Save"),act:"editkcalw",data:w});return;}
       askText({title:it.n,label:t("Grams"),numeric:true,value:Math.round(it.grams||0)||"",
         body:t("Everything recalculates from the amount."),cta:t("Save"),act:"editgramsw",data:w});
       return;}
@@ -199,6 +201,10 @@ function register(){
     if(name&&name!==mealName(id))x.name=name;
     saveDB();render();};
   ACT.barcode=function(v){ onBarcode(v); };
+  ACT.editkcalw=function(v,w){
+    var k=num(v,0),it=itemAt(w);if(!it||k<=0)return;
+    var by=it.kcal>0?k/it.kcal:1;["p","c","f","fib"].forEach(function(m){it[m]=r1((it[m]||0)*by);});it.kcal=Math.round(k);
+    if(w.k!=="imp")saveDB();render();};
   ACT.editgramsw=function(v,w){
     var g=num(v,0);
     if(g<=0){toast(t("Enter a number of grams."));return;}
@@ -723,7 +729,7 @@ function register(){
     var iF=+prF[1],itF=mF.items[iF];
     if(!itF)return;
     mF.items.splice(iF,1);saveDB();if(V.sheet)closeSheet();render();
-    toast(itF.n+" "+t("removed"),function(){
+    toast(foodName(itF)+" "+t("removed"),function(){
       var m2=dayRec(dF).meals[prF[0]];
       if(!m2)return;
       m2.items.splice(Math.min(iF,m2.items.length),0,itF);

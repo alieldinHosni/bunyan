@@ -95,11 +95,16 @@ function hydrate(){
   /* Assume what the blob said until the loaders prove otherwise, so a save that
      lands before they finish writes the same shape the blob already had. */
   HIST_IDB=BLOB_SAID_IDB; DAYS_IDB=BLOB_SAID_DAYS;
-  DIRTY=Object.create(null);
+  DIRTY=Object.create(null);DAYS_IN=false;
 }
 /* Writes the day records touched since the last save. A failure here drops the food
    log back to the blob rather than losing it. */
+/* False until the food log is in memory. What is logged before that waits in memory, a second at
+   most, and is put together with the stored day (joinDay): written over it, it wiped the day (31 Dec). It is not saved meanwhile:
+   a second tab would read it and add it again. */
+var DAYS_IN=false;
 function flushDays(){
+  if(!DAYS_IN)return;
   var list=[],d;
   for(d in DIRTY)if(S.days[d])list.push({d:d,r:S.days[d]});
   DIRTY=Object.create(null);
@@ -157,25 +162,37 @@ function loadHistory(cb){
   });
 }
 
+/* A day as it is stored, and what was logged while it could not be read: the food of both, the water of both, the rest the later. */
+function joinDay(was,add){
+  var o=Object.assign({},was);Object.keys(add).forEach(function(k){if(k!=="meals"&&k!=="water"&&add[k])o[k]=add[k];});
+  o.water=(+was.water||0)+(+add.water||0);o.meals=Object.assign({},was.meals||{});
+  Object.keys(add.meals||{}).forEach(function(m){var a=o.meals[m],b=add.meals[m];if(!b)return;
+    o.meals[m]=a?Object.assign({},a,b,{items:(a.items||[]).concat(b.items||[])}):b;});
+  return o;}
 /* The same shape for the food log, keyed by date instead of session id. */
+var LOADING=0,WAITING=[];
 function loadFoodLog(cb){
-  var pending=S.days||{}, keys=Object.keys(pending);
-  loadDays(CUR,function(map){
-    if(map===null){ DAYS_IDB=false; if(BLOB_SAID_DAYS)WARN.days=true; cb&&cb(); return; }
+  /* Asked for again before it came (another tab saved twice): only the last answer is taken, once, and everyone who waited hears. */
+  var who=CUR,partial=BLOB_SAID_DAYS,my=++LOADING;if(cb)WAITING.push(cb);
+  cb=function(){if(my===LOADING)WAITING.splice(0).forEach(function(f){f();});};
+  loadDays(who,function(map){
+    if(my!==LOADING)return;
+    if(map===null){ DAYS_IDB=false; if(BLOB_SAID_DAYS)WARN.days=true; cb(); return; }
     DAYS_IDB=true;
+    /* Read now, not when the loading began: a glass of water tapped meanwhile is in it. A blob that never moved its days
+       out holds them whole, and they are the later ones. */
+    var pending=S.days||{},keys=Object.keys(pending).filter(function(d){return pending[d]&&typeof pending[d]==="object";});
+    keys.forEach(function(d){map[d]=partial&&map[d]?joinDay(map[d],pending[d]):pending[d];});
+    S.days=map; DAYS_IN=true; DIRTY=Object.create(null);
     if(keys.length){
-      var list=keys.map(function(d){ return {d:d,r:pending[d]}; });
-      putDays(CUR,list,function(ok){
-        if(!ok){ DAYS_IDB=false; cb&&cb(); return; }
-        loadDays(CUR,function(check){
-          if(!check||Object.keys(check).length<keys.length){ DAYS_IDB=false; cb&&cb(); return; }
-          S.days=check; BLOB_SAID_DAYS=true; DIRTY=Object.create(null); saveDB(); cb&&cb();
-        });
+      putDays(who,keys.map(function(d){ return {d:d,r:map[d]}; }),function(ok){
+        if(my!==LOADING)return;
+        if(!ok){ DAYS_IDB=false; saveDB(); cb(); return; }
+        BLOB_SAID_DAYS=true; saveDB(); cb();
       });
       return;
     }
-    S.days=map; DIRTY=Object.create(null);
-    cb&&cb();
+    cb();
   });
 }
 
@@ -225,7 +242,7 @@ function adoptRestored(cb){
     HIST_IDB=!!a;                         /* on failure the blob keeps the sessions */
     replaceAllDays(CUR,dayList,function(b){
       DAYS_IDB=!!b;
-      DIRTY=Object.create(null);
+      DIRTY=Object.create(null);DAYS_IN=true;
       saveDB(); cb&&cb();
     });
   });
@@ -238,7 +255,9 @@ function dropProfileData(pid,cb){
 /* done runs once the new profile's history and food log are in memory, so callers
    repaint then rather than showing the previous profile's numbers or an empty log. */
 function switchProfile(id,done){
-  saveDB();CUR=id;wr("bunyan:current",id);
+  /* One that was just deleted is not written back (31 Dec: its weight and health answers stayed on the phone). */
+  if(PROFILES.some(function(p){return p.id===CUR;}))saveDB();
+  CUR=id;wr("bunyan:current",id);
   hydrate();
   migrate();
   /* The screen and the workout in memory belong to the profile being left; the UI

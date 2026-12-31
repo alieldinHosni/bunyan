@@ -26,7 +26,8 @@ import {actMuscle, isActivity} from "../../data/activities.js";
 import {t} from "../../i18n/dict.js";
 import {exName} from "../../i18n/exnames.js";
 import {render} from "../render.js";
-import {V} from "../view.js";
+import {setsIn, takeBack} from "../../engine/logfix.js";
+import {toast, V} from "../view.js";
 import {LENT, setExField} from "./common.js";
 import {dispatchTap} from "./registry.js";
 import {liveEntry, startDay, syncDraft} from "../actions.js";
@@ -57,9 +58,16 @@ var SNAP={
   /* The program and the person's own exercises: an exercise made for them leaves the
      library again (it was the last one in). */
   exlib:function(){var p=copy(S.programs),mx=copy(S.myEx||[]),n=LIB.length;return function(){S.programs=p;S.myEx=mx;LIB.length=n;};},
-  live:function(){var a=copy(S.active),i=V.logIdx;return function(){S.active=a;V.logIdx=i;if(a)a.idx=i;};},
-  day:function(){var d=today(),r=copy(S.days[d]);return function(){if(r)S.days[d]=r;else delete S.days[d];};},
-  body:function(){var b=copy(S.body);return function(){S.body=b;};},
+  /* These three change under the person's hands too, so only the action's own change is taken back (engine/logfix.js):
+     done() is called once it has run, to know what it did. */
+  live:function(){var a=copy(S.active),i=V.logIdx,n;
+    var back=function(){if(n!==undefined&&(!S.active||a&&S.active.id!==a.id||setsIn(S.active)!==n))return false;S.active=a;V.logIdx=i;if(a)a.idx=i;};
+    back.done=function(){n=setsIn(S.active);};return back;},
+  day:function(){var d=today(),r=copy(S.days[d]),z;
+    var back=function(){if(z===undefined){if(r)S.days[d]=r;else delete S.days[d];return;}dayRec(d);S.days[d]=takeBack(S.days[d],r||{water:0,meals:{}},z);};
+    back.done=function(){z=copy(S.days[d]);};return back;},
+  body:function(){var b=copy(S.body),z;
+    var back=function(){S.body=z===undefined?b:takeBack(S.body,b,z);};back.done=function(){z=copy(S.body);};return back;},
   goals:function(){var g=copy(S.goals),k=S.profile.goal;return function(){S.goals=g;S.profile.goal=k;};},
   /* What they like and leave out, with the plan it changed. */
   foods:function(){var p=copy(S.prefs),m=copy(S.mealSlots),back=SNAP.dayplan();return function(){S.prefs.likes=p.likes||[];S.prefs.avoid=p.avoid||[];S.mealSlots=m;back();};},
@@ -335,11 +343,14 @@ function perform(id,p,tag){
   var ok=false;V.quietToast=!!A.confirm;
   try{ok=A.run(p||{});}catch(e){ok=false;}finally{V.quietToast=false;}
   if(!ok){if(back)back();return false;}
+  if(back&&back.done)back.done();
   if(back)LAST={tag:tag,back:back};
   return true;}
 function canUndo(tag){return !!LAST&&LAST.tag===tag;}
 function undo(tag){
   if(!canUndo(tag))return false;
-  LAST.back();LAST=null;saveDB();render();return true;}
+  var ok=LAST.back();LAST=null;
+  if(ok===false){toast(t("You have logged sets since, so it stays as it is."));render();return false;}
+  saveDB();render();return true;}
 
 export {ACTIONS, canUndo, perform, PLACE, tap as tapKey, undo};

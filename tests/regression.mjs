@@ -1600,6 +1600,38 @@ await test("A heads-up can be put away (owner, 31 Dec: \"if this is just a notif
   const put=async h=>{await page.evaluate(async h=>{(await import("/js/state.js")).S.weekHide=h;},h);return toFood();},ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),k=await page.evaluate(async()=>(await import("/js/state.js")).S.weekHide.k);
   eq([await put({k,d:ago(5)}),await put({k,d:ago(9)}),await put({k:"kept",d:ago(1)})],[0,1,1],"a week, or another pattern");
 },{db:lowProtein()});
+await test("Nothing logged is lost (the check-up, 31 Dec): Undo in the chat takes back its own change only, two copies open never add up the same water, a deleted profile is gone from the phone, a workout dated tomorrow opens every page, and what is typed without a weight is changed by its calories",async page=>{
+  /* Undo of a glass, with a dinner after it. */
+  const r=await page.evaluate(async()=>{const A=await import("/js/ui/handlers/actions.js"),st=await import("/js/state.js"),U=await import("/js/util.js"),d=st.dayRec();d.water=500;d.meals={};
+    A.perform("water.add",{ml:250},"u1");const w1=st.S.days[U.today()].water;st.dayRec().meals.Dinner={items:[{n:"Ful",kcal:300,p:10,c:40,f:5}]};st.dayRec().water+=250;st.saveDB();const ok=A.undo("u1"),z=st.S.days[U.today()];
+    return [w1,ok,z.water,Object.keys(z.meals)];});
+  eq(r,[750,true,750,["Dinner"]],"its glass goes; the next glass and dinner stay");
+  /* A workout's own change, with a set logged since: it stays. */
+  const w=await page.evaluate(async()=>{const st=await import("/js/state.js"),H=await import("/js/ui/actions.js"),A=await import("/js/ui/handlers/actions.js");H.startDay(st.split().days.find(d=>d.ex.length).id);
+    const id=st.S.active.entries[0].name,ids=Object.keys(A.ACTIONS).filter(k=>A.ACTIONS[k].snap==="live");A.ACTIONS.__t={snap:"live",run:()=>{st.S.active.entries[0].name="Pushups";return true;}};A.perform("__t",{},"u2");
+    st.S.active.entries[0].sets.push({w:10,r:10});const un=A.undo("u2");delete A.ACTIONS.__t;const keep=[un,st.S.active.entries[0].name,st.S.active.entries[0].sets.length,ids.length>0];st.S.active=null;st.saveDB();return keep;});
+  eq(w,[false,"Pushups",1,true],"the set is not taken from under them");
+  /* Two copies of the app: the same water, once. */
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");st.dayRec().water=1000;st.saveDB();await new Promise(r=>setTimeout(r,300));let n=0;for(let i=0;i<4;i++)st.refreshFromStorage(()=>n++);await new Promise(r=>setTimeout(r,900));window.__two=[n,st.S.days[U.today()].water];});
+  eq(await page.evaluate(()=>window.__two),[4,1000],"read again four times at once: everyone hears, and nothing is added");
+  /* A glass while the log is still being read is put with the day, not over it. */
+  eq(await page.evaluate(async()=>{const st=await import("/js/state.js"),U=await import("/js/util.js");const done=new Promise(r=>st.refreshFromStorage(r));st.dayRec().water+=250;st.saveDB();await done;await new Promise(r=>setTimeout(r,300));await new Promise(r=>st.refreshFromStorage(r));const z=st.S.days[U.today()];return [z.water,Object.keys(z.meals)];}),[1250,["Dinner"]],"250 more, dinner still there, and kept");
+  /* A profile deleted leaves nothing; the welcome is there for a new one. */
+  const p=await page.evaluate(async()=>{const st=await import("/js/state.js"),H=await import("/js/ui/actions.js"),V=(await import("/js/ui/view.js")).V,was=st.CUR;V.tdate="2020-01-01";H.ACT.newprofile("Bob");await new Promise(r=>setTimeout(r,500));
+    const bob=st.CUR,wel=[V.assess,V.tdate];st.S.body=[{date:"2026-01-01",weight:99}];st.saveDB();H.ACT.delprofile();await new Promise(r=>setTimeout(r,500));return [wel,localStorage.getItem("bunyan:db:"+bob),st.CUR===was,!!V.assess];});
+  eq(p,[[true,null],null,true,false],"Bob had the welcome, and is gone");
+  /* The last workout dated tomorrow, in a rotation. */
+  const errs=await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,V=(await import("/js/ui/view.js")).V,R=await import("/js/ui/render.js"),tm=new Date(Date.now()+864e5).toISOString().slice(0,10),sp=st.split();sp.schedule="cycle";
+    S.sessions=[{id:"f",date:tm,dayId:sp.days[0].id,dayName:"x",entries:[{name:"Barbell Squat",sets:[{w:50,r:5}]}]}];const bad=[];for(const t of ["train","food","profile"])try{V.tab=t;V.train="days";R.render();}catch(e){bad.push(t+" "+e.message);}return bad;});
+  eq(errs,[],"every page opens");
+});
+await test("Midnight with the app open (31 Dec): Food and Training are today's when the day turns, and not under someone's typing",async page=>{
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V,st=await import("/js/state.js");st.dayRec().water=500;st.saveDB();V.tab="food";(await import("/js/ui/render.js")).render();});await pause(page,300);
+  const water=()=>page.$eval("#app .fs-water",e=>e.textContent.replace(/\s+/g," "));
+  if(!/0\.5/.test(await water()))throw new Error("no water to begin with: "+await water());
+  await page.evaluate(()=>{const R=Date,by=864e5;window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+by);}static now(){return R.now()+by;}};});
+  await pause(page,1600);if(/0\.5/.test(await water()))throw new Error("still yesterday's water under Today: "+await water());
+});
 await test("Equipment drawn (4.70, owner 27 Dec): every item its own drawing, no two alike, all inside its square, in the theme's colour only",async page=>{
   const r=await page.evaluate(async()=>{const A=await import("/js/data/gearart.js"),by={},bad=[],box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:480px";document.body.append(box);
     A.ITEMS.forEach(x=>{const h=A.itemArt(x[0]);(by[h]=by[h]||[]).push(x[0]);box.innerHTML=h;const g=box.firstChild,b=g.getBBox();

@@ -1,3 +1,14 @@
+# BUNYAN 5.48 — nothing logged is lost — 31 December 2026
+
+From the same check-up; each was reproduced first, and is held by two browser tests and `engine/test/takeback.test.js`.
+- **Undo in the coach's chat** put the whole day or workout back as it was: a dinner logged after a glass of water went with it, a set after a swap, and a finished workout opened again, empty. It takes back its own change only (`logfix.js` takeBack); with sets logged since, it stays and says so. "Comes after the next one" the same.
+- **The day's food** was written over by a glass of water tapped in the second before the log had been read, or on a launch where it could not be read. What is logged before then is put together with the stored day (`state.js` joinDay), once, whoever asks and however often.
+- **Midnight** with the app open: Food and Training are today's again, not under someone's typing.
+- A workout dated tomorrow (a phone clock put right, a flight west) shut Training and Food: they open.
+- A deleted profile's weight and health answers stayed on the phone: gone. A new profile, or everything deleted, starts with the welcome, and no page is left on another profile's day.
+- The minutes from the last set to Finish are in the history too. Imported plans keep their week when the clocks change.
+- A food typed in with no weight is changed by its calories; asked for grams, it changed only the words. Three messages named foods in English in Arabic.
+
 # BUNYAN 5.47 — the training check-up: safety first — 31 December 2026
 
 Owner: "Do a full check up … coach algorithm for training and food works well … use all the models to consult." Eight checkers (Opus, Sonnet, Haiku) went through the running app; about 16,000 plans and 16 to 20 simulated weeks for training alone. Each fault below was reproduced, then held by `engine/test/safer.test.js`.
