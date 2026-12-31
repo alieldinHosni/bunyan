@@ -311,7 +311,7 @@ function itemCard(it,idx){
   var ed=V.food.edit===idx,est=it.src==="est",amb=it.status==="ambiguous";
   var h='<div class="afitem'+(est||amb?' warn':'')+'" data-k="fi:'+idx+'">'
    +'<div class="afitem-r"><div class="afitem-t">'
-   +'<div class="afitem-n">'+esc(it.name)+' <span>('+esc(tl(it.label))+')</span></div>'
+   +'<div class="afitem-n">'+esc(it.food?foodName(it.food):it.name)+' <span>('+esc(tl(it.label))+')</span></div>'
    +'<div class="afitem-m">'+macroLine(it.n)+'</div>'
    +(est?'<div class="afwarn tag"><span class="ico ico-warn" aria-hidden="true"></span>'
      +esc(t("Estimated values only"))+'</div>':'')

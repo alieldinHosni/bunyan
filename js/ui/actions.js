@@ -172,7 +172,7 @@ ACT.wipe=function(word){
   /* Everything is everything: the locked copy online too (engine/backup.js). */
   turnOff().catch(function(){});stopPairs();
   dropProfileData(CUR);
-  setS(freshDB());migrate();saveDB();V.tab="train";render();
+  setS(freshDB());migrate();saveDB();switchProfile(CUR,render);render();
   toast(t("Everything was deleted."));};
 /* Both of these are reached from inside the food sheet, so they hand control back
    to it rather than dropping the user on the screen behind. */
@@ -196,7 +196,8 @@ ACT.savemeal=function(name,d){
    with a start: 1 for the first seven days. 0 when the program has no start. */
 function programWeek(sp){
   if(!sp||!sp.start)return 0;
-  var ms=Date.parse(today()+"T00:00:00")-Date.parse(sp.start+"T00:00:00");
+  /* Counted in days, not hours: the week the clocks go forward is an hour short. */
+  var ms=Date.parse(today())-Date.parse(sp.start);
   return ms>=0?Math.floor(ms/6048e5)+1:0;}
 /* An exercise kept for some weeks of a program — balance work in weeks 1–4, hops from
    week 9 — joins a workout only in those weeks. */
@@ -460,6 +461,8 @@ function finishSession(home){
      count timed sessions only), and it is put in its place among the days. */
   var past=!!a.past;
   if(past){a.activeMs=0;a.started=a.lastSet=Date.parse(a.date+"T12:00:00");}
+  /* The stretch from the last set to Finish is part of it: the page said 17 minutes and the history 12. */
+  else{a.activeMs=sessionClock(a).ms;a.lastSet=Date.now();}
   var vol=Math.round(sessionVolume(a));
   var allSets=[];a.entries.forEach(function(e){allSets=allSets.concat(e.sets);});
   if(!a.id)a.id="s"+Date.now().toString(36);

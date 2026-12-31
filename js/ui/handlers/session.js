@@ -11,6 +11,7 @@ import {dayRec, removeSession, S, saveDB, saveSession, sessionById, split} from 
 import {avoids, limitsOf, standIn} from "../../engine/plan.js";
 import {muscleOf} from "../../data/exercises.js";
 import {toDisp} from "../../units.js";
+import {setsIn} from "../../engine/logfix.js";
 import {num, r1} from "../../util.js";
 import {showRow} from "../worklist.js";
 import {ACT, addLive, askConfirm, closeSheet, liveEntry, openSheet, startActivity, startEmpty, startDay, swapAlt, syncDraft, val} from "../actions.js";
@@ -359,7 +360,13 @@ function register(){
   key("busy",function(){if(!S.active)return;openSheet("busy");return;});
   function liveDo(fn,msg){
     var was=JSON.stringify(S.active),i0=V.logIdx;fn(S.active);S.active.idx=V.logIdx;endRest();V.fresh=-1;saveDB();if(V.sheet)closeSheet();syncDraft();render();
-    toast(msg,function(){if(!S.active)return;S.active=JSON.parse(was);V.logIdx=i0;S.active.idx=i0;saveDB();syncDraft();render();});}
+    var id=S.active.id,n=setsIn(S.active);
+    toast(msg,function(){if(!S.active||S.active.id!==id)return;
+      /* A set logged since is kept: only the order goes back, or nothing. */
+      if(setsIn(S.active)!==n){var w=JSON.parse(was).entries.map(function(e){return e.name;}),cur=S.active.entries;
+        if(cur.map(function(e){return e.name;}).sort().join("|")!==w.slice().sort().join("|")){toast(t("You have logged sets since, so it stays as it is."));return;}
+        var at=cur[V.logIdx];cur.sort(function(x,y){return w.indexOf(x.name)-w.indexOf(y.name);});V.logIdx=S.active.idx=Math.max(0,cur.indexOf(at));saveDB();syncDraft();render();return;}
+      S.active=JSON.parse(was);V.logIdx=i0;S.active.idx=i0;saveDB();syncDraft();render();});}
   key("busyto",function(D){
     var a=S.active,cur=a&&a.entries[V.logIdx];if(!cur)return;
     liveDo(function(x){var i=V.logIdx,c=x.entries[i],n=c.sets.length,f=liveEntry(D.busyto,c);

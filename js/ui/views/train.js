@@ -1099,7 +1099,7 @@ function builderBody(sp,id,inline){
   /* The goal a program was built for is not a phase: it stood alone at the foot, untranslated. */
   if(sp.meta&&(sp.meta.weeks||sp.meta.phase&&!sp.meta.goal))
     h+='<p class="bmeta">'+esc([sp.meta.phase,sp.meta.weeks?sp.meta.weeks+" "+t("weeks"):""].filter(Boolean).join(" · "))
-     +(sp.start&&sp.meta.weeks?' · '+t("week")+' '+Math.min(sp.meta.weeks,Math.max(1,Math.floor((Date.parse(today()+"T00:00:00")-Date.parse(sp.start+"T00:00:00"))/6048e5)+1)):'')+'</p>';
+     +(sp.start&&sp.meta.weeks?' · '+t("week")+' '+Math.min(sp.meta.weeks,Math.max(1,Math.floor((Date.parse(today())-Date.parse(sp.start))/6048e5)+1)):'')+'</p>';
   if(sp.notes&&sp.notes.length)
     h+='<details class="tinotes bnotes"><summary>'+t("Coach's notes")+' <span class="num">'+sp.notes.length+'</span></summary>'
      +sp.notes.map(function(n){return (n.h?'<h3>'+esc(n.h)+'</h3>':'')+(n.t||[]).map(function(l){return '<p>'+esc(l)+'</p>';}).join("");}).join("")

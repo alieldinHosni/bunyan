@@ -111,4 +111,29 @@ function adoptLibrary(db){
     return back;};
   return out;}
 
-export {adoptLibrary, convertDbLoads, fixBodyweightLogs, LOGFIX_V};
+/* ---- taking one change back, and nothing after it
+   Undo in the coach's chat put the whole day, or the whole workout, back as it was before the action: a dinner logged since
+   went with the glass of water (31 Dec). takeBack(now, before, after) returns `now` without what the change did, where the
+   change is the difference between before and after. Water is a sum, so its difference is taken off. */
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+function plain(x){return !!x&&typeof x==="object"&&!Array.isArray(x);}
+function clone(x){return x===undefined?undefined:JSON.parse(JSON.stringify(x));}
+function takeBack(now,before,after,key){
+  if(same(before,after))return now;
+  if(same(now,after))return clone(before);
+  if(key==="water")return Math.max(0,(+now||0)-(+after||0)+(+before||0));
+  if(plain(now)&&plain(after)){
+    var b=plain(before)?before:{},ks={};Object.keys(b).concat(Object.keys(after)).forEach(function(k){ks[k]=1;});
+    Object.keys(ks).forEach(function(k){var v=takeBack(now[k],b[k],after[k],k);if(v===undefined)delete now[k];else now[k]=v;});
+    return now;}
+  if(Array.isArray(now)&&Array.isArray(after)){
+    var was=Array.isArray(before)?before:[],out=now.slice(),key1=function(l){return l.map(function(x){return JSON.stringify(x);});},kb=key1(was),ka=key1(after);
+    /* What it added goes; what it took away comes back where it was. */
+    ka.forEach(function(k){if(kb.indexOf(k)>=0)return;var i=key1(out).indexOf(k);if(i>=0)out.splice(i,1);});
+    kb.forEach(function(k,i){if(ka.indexOf(k)<0&&key1(out).indexOf(k)<0)out.splice(Math.min(i,out.length),0,JSON.parse(k));});
+    return out;}
+  return now;}
+/* The sets in a workout, so a swap is not taken back from under those logged since. */
+function setsIn(a){return ((a||{}).entries||[]).reduce(function(n,e){return n+(e.sets||[]).length;},0);}
+
+export {setsIn, takeBack, adoptLibrary, convertDbLoads, fixBodyweightLogs, LOGFIX_V};

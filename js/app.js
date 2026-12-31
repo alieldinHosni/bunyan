@@ -48,7 +48,7 @@ import {vProfile} from "./ui/views/profile.js";
 import {initScrub} from "./ui/scrub.js";
 import {bindRulers} from "./ui/ruler.js";
 import {isolateNums} from "./i18n/bidi.js";
-import {setStorageErrorHandler} from "./util.js";
+import {setStorageErrorHandler, today} from "./util.js";
 import {syncWbar} from "./ui/wbar.js";
 import {paintRun} from "./ui/run.js";
 import {t} from "./i18n/dict.js";
@@ -187,9 +187,17 @@ setInterval(function(){
     if(left<=0){setBeeped(true);if(Date.now()-V.restEnd<5000){alarmStart();tap("ok");}}}
   tickSession();
   if(S.run)paintRun();
-  if(syncWorkoutState())saveDB();},1000);
+  if(syncWorkoutState())saveDB();newDay();},1000);
+/* Midnight has passed with the app open, or behind another one: the pages are today's again (31 Dec: Food said Today over
+   yesterday's meals, and a glass of water went to a day that was not on the screen). Not under someone's typing. */
+var DAY=today();
+function newDay(){
+  if(today()===DAY||document.visibilityState!=="visible")return;
+  var el=document.activeElement;if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||V.assess)return;
+  DAY=today();V.tdate=V.fdate=null;render();}
 document.addEventListener("visibilitychange",function(){
   if(document.visibilityState!=="visible")return;
+  newDay();
   if(S.active)keepAwake(true);
   if(S.run&&S.run.since!=null)keepAwake(true,true);
   /* Catch up at once instead of on the next one-second tick: a rest that ended while
@@ -226,7 +234,9 @@ onProfileSwitch(function(){
   syncMine();
   applySky(true);
   resetNav();
-  V.tab=homeTab();V.train="days";V.logIdx=0;
+  V.tab=homeTab();V.train="days";V.logIdx=0;V.tdate=V.fdate=null;V.assess=false;V.asd=null;
+  /* A new profile, or everything deleted: the welcome, as a first start has it. */
+  if(!S.onboarded)firstRun();
   V.exm="All";V.exe="All";V.exkind="All";V.exrole="primary";V.exq="";V.exd=null;V.exw="all";V.exeOpen=false;V.libFav=null;
   V.fpick=null;V.restEnd=0;V.restPaused=false;V.restDone=false;V.justLogged=null;V.askDel=null;
   restoreWorkoutState();W.resumeHold();
@@ -431,7 +441,8 @@ if(S.active){restoreWorkoutState();W.resumeHold();syncDraft();bootDraft=JSON.str
 /* Not set up: the first run's welcome, or its first question once the welcome has been
    left for it. Someone who chose to copy in a plan of their own opens on Training, where
    the Today card offers the assessment. */
-if(!S.onboarded&&(S.prefs||{}).welcomed!=="import"&&!isTrainer()){V.tab="coach";V.assess=true;V.asd=draftFrom();if(S.prefs.welcomed)V.asd.step=1;}
+function firstRun(){if(!S.onboarded&&(S.prefs||{}).welcomed!=="import"&&!isTrainer()){V.tab="coach";V.assess=true;V.asd=draftFrom();if(S.prefs.welcomed)V.asd.step=1;}}
+firstRun();
 render();
 
 if("serviceWorker" in navigator){
