@@ -106,3 +106,65 @@ into place - 55px by 45%, easing to 65.
 leave() freezes the starting height in px first, because auto does not animate. Every
 box property that adds vertical size has to reach zero or the row floors at its own
 padding and border.
+
+## The dock (js/ui/dock.js)
+
+---- out of the way while reading ------------------------------------------------
+Scrolling down slides the dock away and scrolling up brings it back.
+ Each move is one CSS transition, handed to the compositor whole. It used to be a
+position written from script on every scroll event, and on a phone that lands a
+frame behind the page — the dock judders against the content it is meant to move
+with — and a layer pushed off the screen that way is repainted when it comes back,
+so its icons flicker in. A transition runs off the main thread: it is smooth however
+busy the page is, and the dock is never repainted while it moves.
+ It still keeps the scroll's pace. The move is slower for a slow scroll and quicker
+for a flick (SLOW…QUICK ms), and it always eases out, so it never snaps. A change of
+mind half-way turns it round from where it is.
+ When it moves:
+- Away once the page has gone AWAY px down in one go, past the first TOP px.
+- Back once it has come BACK px up in one go. A small reversal — a thumb adjusting,
+  a flick settling — is not someone asking for the dock.
+ These are short pages, not a feed, so:
+- The rubber band past either end is not scrolling: positions are clamped to the
+  page, so the bounce at the bottom can never read as a scroll up.
+- Reaching the bottom does not bring it back. Only scrolling up does.
+- A page that gets shorter under the reader (a set deleted at the end) carries the
+  position up with it. That is not a scroll up either.
+- A page with less than about a third of a screen to scroll keeps its dock. Hiding
+  it there buys almost nothing and only makes it flicker.
+It is always there at the top of a page, on a new screen, and when focus moves into
+it.
+ Only the dock inside <nav> moves, and the workout bar's pill, which drops into the
+dock's place rather than leaving, so a workout in progress stays one tap away. The
+fixed boxes themselves never move (see "The dock" in index.html).
+
+---- held and slid ----------------------------------------------------------------
+Owner, 28 Dec, of another app's dock: "if clicked and hold … be able to move left and
+right". Held for HOLD ms, or slid at once, the soft shape lifts and is under the finger;
+the tab under it lights and says so with a tick where the phone can; letting go opens it.
+A short tap is a tap as before, and going off the dock and letting go changes nothing. The
+page under it stays still until then.
+ Owner, 29 Dec, of the first one: "very slow, laggy". It eased towards the finger and
+started that ease again at every move, so it hardly left its place until the finger
+stopped. Now it is where the finger is, on every frame: what it was off by when picked up
+is let go over PICK ms, and nothing else is added. The places are measured once, when it
+lifts, so no frame asks the page for its layout, and only the transform is written. Let
+go, the last stretch is the compositor's (an animation, not script), and the page is
+drawn after that has begun, so drawing it cannot hold the shape up.
+
+The highlight put back on the button that is on, where that button is now (owner,
+3 Nov: after the chat opened over a tab change and closed, the red sat half on the
+wrong button). Its place is measured while it travels; if the dock moved or resized
+in the meantime — hidden under a panel, a button still opening into its pill — that
+measure was stale and nothing measured again until the next tab change. Now any
+change of size in the dock, a window resize, and every sync settle it on the button,
+unless it is mid-flight. A hidden dock (no width) is left for when it shows.
+
+---- the highlight that travels --------------------------------------------------
+Owner, 2 Nov: "the red highlight … should be animated as it's moving from training to
+progress". The red is one shape under the buttons, not each button's own fill: on a
+change of tab it leaves the old button and lands on the new one. The new button opens
+into its pill as it arrives (its width is a CSS transition), so each frame the shape
+is eased from where it started towards where the new button is at that frame, and it
+lands exactly on it. Reduced motion: it is simply there.
+
