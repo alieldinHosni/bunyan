@@ -303,12 +303,14 @@ function register(){
     var y=sb.scrollTop+l.getBoundingClientRect().top-sb.getBoundingClientRect().top;if(sb.scrollTop>y)sb.scrollTop=y;return;});
   key("foodown",function(){if(!V.food)return;V.food.own=!V.food.own;render();topOfResults();return;});
   key("fmode",function(D){V.food.mode=D.fmode;render();return;});
-  has("fback",function(){V.food.mode=(V.food.pick&&V.food.pick.from)||"search";render();return;});
+  has("fback",function(){V.food.mode=(V.food.pick&&V.food.pick.from)||"search";render();var sb=document.querySelector("#sheet .srch-body");if(sb&&V.food.y)sb.scrollTop=V.food.y;return;});
   key("ftab",function(D){V.food.tab=D.ftab;render();return;});
   on(function(D){return D.fpick||D.fpickoff!==undefined||D.fpickbr!==undefined;},function(D){
     var fp=D.fpick?foodById(D.fpick)
                   :D.fpickbr!==undefined?(V.food.br&&V.food.br.list[+D.fpickbr]):(V.food.off&&V.food.off.list[+D.fpickoff]);
     if(!fp)return;
+    /* Where the list was, to come back to. */
+    var sb0=document.querySelector("#sheet .srch-body");V.food.y=sb0?sb0.scrollTop:0;
     /* u/amt: a measure picked from the chooser (ml, L, oz…) and the amount in it.
        Null means the amount is a count of the serving at si. */
     V.food.pick={food:fp,si:0,n:1,u:null,amt:null,more:false,

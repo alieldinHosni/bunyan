@@ -499,7 +499,7 @@ function setSheet(i){
   var a=S.active,e=a&&a.entries[V.logIdx];if(!e)return "";
   if(isActivity(e.name)){var x=e.sets[i];if(!x)return "";
     return '<h2>'+esc(exName(e.name))+'</h2><p class="fw-was"><b><span class="num">'+num(x.min)+'</span> '+esc(t("minutes"))+(num(x.km)?' · <span class="num">'+x.km+'</span> km':'')+(actRate(e.name,num(x.min),num(x.km))?' · <bdi dir="ltr">'+actRate(e.name,num(x.min),num(x.km))+'</bdi>':'')+'</b><span>'+esc(t(intensityOf(x.rpe||6)[1]))
-      +(x.iv?' · <bdi dir="ltr">'+ivText(x.iv)+'</bdi>':'')+(num(x.hr)?' · <span class="num">'+num(x.hr)+'</span> bpm':'')+(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal"):'')+'</span></p>'+setTools(i,true,false);}
+      +(x.iv?' · <bdi dir="ltr">'+ivText(x.iv)+'</bdi>':'')+(num(x.hr)?' · <span class="num">'+num(x.hr)+'</span> '+esc(t("bpm")):'')+(x.kcal?' · '+fmtN(x.kcal)+tu(" kcal"):'')+'</span></p>'+setTools(i,true,false);}
   var r=rowPlan(e)[i];if(!r)return "";
   var kd=kindOfSet(e),lbl=r.wu?t("Warm-up"):t("Set")+' '+r.n,p=prevPerf(e.name);
   var ps=!r.wu&&p&&p.sets?p.sets.filter(function(x){return !x.wu;})[r.n-1]:null;
@@ -545,7 +545,7 @@ function askedLine(e,row){
 /* And of a cardio bout, as it will be logged. */
 function actLine(onPage){
   if(onPage&&!num(V.draft.hr)&&!num(V.draft.ivn))return esc(t("Intervals, heart rate"));
-  return esc(t(intensityOf(V.draft.rpe||6)[1]))+(num(V.draft.km)?' · <span class="num">'+V.draft.km+'</span> km':'')+(num(V.draft.hr)?' · <span class="num">'+num(V.draft.hr)+'</span> bpm':'');}
+  return esc(t(intensityOf(V.draft.rpe||6)[1]))+(num(V.draft.km)?' · <span class="num">'+V.draft.km+'</span> '+esc(t("km")):'')+(num(V.draft.hr)?' · <span class="num">'+num(V.draft.hr)+'</span> '+esc(t("bpm")):'');}
 /* Kit that someone else can be on (data/gearart.js), at a gym, with sets of it still to do. */
 function canBusy(e,act,resting){var tv=travelGear();return !act&&!resting&&!!e&&!isActivity(e.name)&&e.sets.length<rowsFor(e)&&atGym(tv||S.gear,tv?null:S.kit)&&isShared(e.name,exRec(e.name));}
 function vFocus(a,e,o){
@@ -597,7 +597,7 @@ function actFields(e,mins,onPage){
        :'<button class="linkbtn act-ivon" data-activ="1">+ '+t("Intervals")+'</button>')
      +'<div class="act-lbl">'+t("Avg heart rate")+' <i>'+t("optional")+'</i></div>'
      +'<div class="act-km"><input id="in_hr" type="number" inputmode="numeric" min="30" max="240" value="'
-     +(num(V.draft.hr)?V.draft.hr:"")+'" placeholder="—" aria-label="'+t("Avg heart rate")+'"><span>bpm</span></div>'
+     +(num(V.draft.hr)?V.draft.hr:"")+'" placeholder="—" aria-label="'+t("Avg heart rate")+'"><span>'+esc(t("bpm"))+'</span></div>'
      +(onPage?'':'<div class="act-lbl">'+t("Intensity")+'</div><div class="act-int" role="group" aria-label="'+t("Intensity")+'">'
      +INTENSITY.map(function(x){
         return hb('<button class="'+(cur===x[0]?'on':'')+'" data-actint="'+x[0]+'" aria-pressed="'+(cur===x[0])+'">'+t(x[1])+'</button>');}).join("")

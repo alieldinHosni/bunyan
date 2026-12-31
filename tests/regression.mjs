@@ -1632,6 +1632,39 @@ await test("Midnight with the app open (31 Dec): Food and Training are today's w
   await page.evaluate(()=>{const R=Date,by=864e5;window.Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+by);}static now(){return R.now()+by;}};});
   await pause(page,1600);if(/0\.5/.test(await water()))throw new Error("still yesterday's water under Today: "+await water());
 });
+await test("After a finger lets go (the check-up, 31 Dec): the next tap counts, a second tab tapped while the first arrives is gone to, the week comes in from the side it was pulled from, and the chat pulled down goes on from the finger",async page=>{
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.anim=true;});const cdp=await page.context().newCDPSession(page),T=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]}),
+    drag=async(x0,y0,x1,y1,n=8)=>{await T("touchStart",x0,y0);for(let i=1;i<=n;i++){await T("touchMove",x0+(x1-x0)*i/n,y0+(y1-y0)*i/n);await pause(page,14);}await T("touchEnd");};
+  const A="#app:not(.stillcopy) ",R=()=>page.evaluate(async()=>(await import("/js/ui/render.js")).render());
+  /* A swipe from Food to Training, and a tap on Profile while it lands. */
+  await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.tab="food";});await R();await pause(page,500);await drag(120,330,330,330);await pause(page,60);
+  const b=await (await page.$('nav [data-tab="profile"]')).boundingBox();await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);await pause(page,900);
+  eq(await ev(page,"V.tab"),"profile","the tap counts");
+  /* The week. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="days";V.tdate=null;});await R();await pause(page,900);
+  const w=await (await page.$(A+'[data-swipe="week"]')).boundingBox();
+  await page.evaluate(()=>{window.__x=[];const was=document.querySelector('#app [data-swipe="week"]').textContent,t0=performance.now();(function f(){const e=document.querySelector('#app [data-swipe="week"]');if(e&&e.textContent!==was)window.__x.push(Math.round(e.firstElementChild.getBoundingClientRect().left));if(performance.now()-t0<1800)requestAnimationFrame(f);})();});
+  await drag(300,w.y+w.height/2,130,w.y+w.height/2);await pause(page,1500);const xs=await page.evaluate(()=>window.__x);
+  if(!(xs.length>3&&xs[0]>=xs[xs.length-1]-1))throw new Error("the new week came in from the wrong side: "+xs.slice(0,12));
+  /* Two tabs, one after the other. */
+  await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.train="plan";V.tplan="program";});await R();await pause(page,900);
+  const at=async k=>{const r=await (await page.$(A+'.psecs [data-tplan="'+k+'"]')).boundingBox();await page.touchscreen.tap(r.x+r.width/2,r.y+r.height/2);};await at("programs");await pause(page,90);await at("exercises");await pause(page,1500);
+  eq(await ev(page,"V.tplan"),"exercises","the last one asked for");
+  /* The chat, pulled down and let go: never back up. */
+  await page.evaluate(async()=>{(await import("/js/ui/view.js")).V.coach="compact";});await R();await pause(page,900);
+  const h=await (await page.$("#cpanel .cp-h")).boundingBox();await page.evaluate(()=>{window.__y=[];const t0=performance.now();(function f(){const c=document.querySelector("#cpanel .cp");if(c)window.__y.push(Math.round(c.getBoundingClientRect().top));if(performance.now()-t0<900)requestAnimationFrame(f);})();});
+  await drag(h.x+h.width/2,h.y+12,h.x+h.width/2,h.y+182,10);await pause(page,900);const ys=await page.evaluate(()=>window.__y);
+  eq([ys.some((y,i)=>i&&y<ys[i-1]-3),await ev(page,"!!V.coach")],[false,false],"down and away: "+ys.filter((y,i)=>i%6===0));
+});
+await test("Read whole (the check-up, 31 Dec): age, height and weight never cut, the filter's words and tabs whole, in Arabic, on a small phone and with large letters",async page=>{
+  const over=(q)=>page.evaluate(q=>[...document.querySelectorAll(q)].filter(e=>e.offsetWidth&&(e.scrollWidth>e.clientWidth+1)).map(e=>e.value||e.textContent),q);
+  for(const [w,lang,text] of [[393,"ar",1],[360,"ar",2],[320,"en",0]]){
+    await page.setViewportSize({width:w,height:740});
+    await page.evaluate(async([lang,text])=>{const S=(await import("/js/state.js")).S;S.prefs.lang=lang;S.prefs.text=text;Object.assign(S.profile,{age:34,height:178,weight:104.5});const V=(await import("/js/ui/view.js")).V;V.tab="profile";V.ptab="strength";(await import("/js/ui/render.js")).render();(await import("/js/ui/actions.js")).openSheet("set_you");},[lang,text]);await pause(page,500);
+    eq(await page.$$eval("#sheet .aftiles.ng3 input",a=>a.map(e=>{if(e===a[2]){e.value="104.5";e.dispatchEvent(new Event("input",{bubbles:true}));}return [e.value,e.scrollWidth-e.clientWidth>0];})),[["34",false],["178",false],["104.5",false]],w+" "+lang+": the whole number");
+    await page.evaluate(async()=>{(await import("/js/ui/actions.js")).closeSheet();});await pause(page,400);
+    eq(await over(".pghalf .seg-l,.psecs .seg-l"),[],w+" "+lang+": the filter");}
+});
 await test("Equipment drawn (4.70, owner 27 Dec): every item its own drawing, no two alike, all inside its square, in the theme's colour only",async page=>{
   const r=await page.evaluate(async()=>{const A=await import("/js/data/gearart.js"),by={},bad=[],box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:480px";document.body.append(box);
     A.ITEMS.forEach(x=>{const h=A.itemArt(x[0]);(by[h]=by[h]||[]).push(x[0]);box.innerHTML=h;const g=box.firstChild,b=g.getBBox();

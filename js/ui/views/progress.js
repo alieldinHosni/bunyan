@@ -705,7 +705,7 @@ function vLiftSheet(name){
   var full=f.reps?[]:e1rmSeries(name,0),bi=null;full.forEach(function(p){if(!bi||p.v>bi.v)bi=p;});
   if(bi)recs.push([t("Best estimate"),"≈"+est(bi.v)+" "+wUnit(),bi.d]);
   if(recs.length)h+=lbl(t("Records"))+'<div class="pgcard">'+recs.map(function(x){
-    return '<div class="pgm"><span>'+esc(x[0])+'</span><b class="num">'+esc(x[1])+'</b><span class="pgm-d">'+esc(x[2]?dateStr(x[2]):"")+'</span></div>';}).join("")+'</div>';
+    return '<div class="pgm"><span>'+esc(x[0])+'</span><b>'+esc(x[1]).replace(/[0-9][0-9.,]*/g,'<span class="num">$&</span>')+'</b><span class="pgm-d">'+esc(x[2]?dateStr(x[2]):"")+'</span></div>';}).join("")+'</div>';
   var hist=liftHistory(name,12);
   if(hist.length)h+=lbl(t("Sessions"))+'<div class="pgcard pghist">'+hist.map(function(x){
     return '<div class="pgm"><span>'+esc(dateStr(x.d))+'</span><b class="num">'+esc(x.sets.map(function(s){return (s.w?toDisp(s.w)+"×":"")+s.r;}).join("  "))+'</b><span></span></div>';}).join("")+'</div>';
@@ -723,7 +723,7 @@ function vRecapSheet(mo){
   var bw=[];
   if(rc.weight)bw.push([t("Weight trend"),toDisp(rc.weight.from)+" → "+toDisp(rc.weight.to)+" "+wUnit()]);
   if(rc.waist)bw.push([t("Waist"),r1(rc.waist.from)+" → "+r1(rc.waist.to)+" "+t("cm")]);
-  if(rc.cardio)bw.push([t("Cardio & Sports"),fmtN(rc.cardio)+" "+t("min")+(rc.km?" · "+rc.km+" km":"")]);
+  if(rc.cardio)bw.push([t("Cardio & Sports"),fmtN(rc.cardio)+" "+t("min")+(rc.km?" · "+rc.km+" "+t("km"):"")]);
   if(bw.length)h+='<div class="pgrc-l">'+bw.map(function(x){return '<div class="pgm"><span>'+esc(x[0])+'</span><b class="num">'+esc(x[1])+'</b><span></span></div>';}).join("")+'</div>';
   h+='</div><div class="cf-acts se-acts"><button class="btn" data-recapsave="'+mo+'">'+esc(t("Save as image"))+'</button></div>';
   return h;}

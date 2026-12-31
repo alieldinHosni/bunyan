@@ -38,8 +38,10 @@ document.addEventListener("touchmove",function(ev){
 },{passive:true});
 function release(){
   var d=drag;drag=null;if(!d)return;
-  var go=d.dy>90||(d.v>0.6&&d.dy>24);
-  if(go&&resize){d.box.style.transition="";d.box.style.transform="";resize();return;}
+  /* Held still before it was let go: no speed left. */
+  var go=d.dy>90||(d.v>0.6&&Date.now()-d.lt<120&&d.dy>24);
+  /* It goes on from where the finger left it (31 Dec: it jumped back up first, then closed). */
+  if(go&&resize){d.box.style.transition="";resize();if(d.box.isConnected&&!d.box.closest(".closing"))d.box.style.transform="";return;}
   d.box.style.transition=isReduced()?"none":"transform var(--m-comp) var(--e-ios)";
   d.box.style.transform="";
   setTimeout(function(){d.box.style.transition="";},400);}

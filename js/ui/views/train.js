@@ -802,7 +802,7 @@ function vBodyweight(){
   var h=backBar();
   h+=head(t("Bodyweight"),t("Nothing but the floor"));
   h+='<button class="card tap" data-preview="bw" style="border-color:var(--accent)">'
-   +'<div class="row"><h3>'+t("Bodyweight program")+'</h3><span class="pill a">4 days</span></div>'
+   +'<div class="row"><h3>'+t("Bodyweight program")+'</h3><span class="pill a">'+t("{n} days").replace("{n}",4)+'</span></div>'
    +'<p class="tiny" style="margin:5px 0 0">'+t("Push, pull, legs and a conditioning day. No equipment at all.")+'</p>'
    +'</button>';
   h+='<div class="sec">'+t("Browse by area")+'</div><div class="list">';
@@ -811,17 +811,17 @@ function vBodyweight(){
    .forEach(function(c){
     var n=bw.filter(function(l){return l[1]===c[0];}).length;
     if(!n)return;
-    h+='<button class="item" data-bwcat="'+c[0]+'"><div><div style="font-weight:600">'+c[1]+'</div>'
-     +'<div class="tiny">'+n+' exercises</div></div><span class="chev">\u203a</span></button>';});
+    h+='<button class="item" data-bwcat="'+c[0]+'"><div><div style="font-weight:600">'+esc(t(c[1]))+'</div>'
+     +'<div class="tiny">'+exCount(n)+'</div></div><span class="chev">\u203a</span></button>';});
   h+='</div>';
   h+='<div class="sec">'+t("By difficulty")+'</div><div class="list">';
   ["Beginner","Intermediate","Advanced"].forEach(function(d){
     var n=bw.filter(function(l){return l[4]===d;}).length;
     if(!n)return;
-    h+='<button class="item" data-bwdiff="'+d+'"><div><div style="font-weight:600">'+d+'</div>'
-     +'<div class="tiny">'+n+' exercises</div></div><span class="chev">\u203a</span></button>';});
+    h+='<button class="item" data-bwdiff="'+d+'"><div><div style="font-weight:600">'+esc(t(d))+'</div>'
+     +'<div class="tiny">'+exCount(n)+'</div></div><span class="chev">\u203a</span></button>';});
   h+='</div>';
-  h+='<button class="btn g" data-bwcat="All">See all '+bw.length+' bodyweight exercises</button>';
+  h+='<button class="btn g" data-bwcat="All">'+esc(t("See all"))+' · '+exCount(bw.length)+'</button>';
   return h;}
 
 /* What a search matches an exercise on: its name in English and in the language on

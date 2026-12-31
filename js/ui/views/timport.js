@@ -71,7 +71,7 @@ function vTImport(){
    What could not be read is said here, where the text can be fixed. */
 function vTImportSheet(){
   return '<h2>'+esc(t("Copy in a program"))+'</h2>'
-   +'<p class="pf-n">'+esc(t("Open the PDF your coach sent, paste the program, or paste the message another Bunyan user sent you. Everything is read on this phone."))+'</p>'
+   +'<p class="pf-n">'+esc(t("Open the PDF your trainer sent, paste the program, or paste the message another Bunyan user sent you. Everything is read on this phone."))+'</p>'
    +'<textarea id="ti_text" class="pitext" rows="7" spellcheck="false" placeholder="'
    +esc(t("Day A — Push\nIncline bench press 3 x 6-8, 90s rest, 40 kg\nLateral raise 3 x 12-15\n\nDay B — Pull\nLat pulldown 3 x 8-10"))+'">'+esc(V.titext||"")+'</textarea>'
    +(V.tibusy?'<p class="pibusy" role="status"><span class="pispin" aria-hidden="true"></span>'+esc(t("Reading the PDF…"))+'</p>':'')

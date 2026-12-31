@@ -373,7 +373,7 @@ function register(){
     var o={name:nm5};if(trail)o.prev=trail;if(ret5)o.ret=ret5;if(D.tempo)o.tempo=D.tempo;openSheet("exdetail",o);return;});
   has("exback",function(){
     var tr=(V.sd&&V.sd.prev||[]).slice(),rt=V.sd&&V.sd.ret;
-    if(!tr.length){if(rt&&!rt.close){openSheet(rt.s,rt.d);return;}requestCloseSheet();return;}
+    if(!tr.length){if(rt&&!rt.close){openSheet(rt.s,rt.d);var lb=document.querySelector("#sheet .srch-body");if(lb&&rt.y)lb.scrollTop=rt.y;return;}requestCloseSheet();return;}
     var back5=tr.pop();V.exsteps=false;V.exmiss=false;
     var o5={name:back5};if(tr.length)o5.prev=tr;if(rt)o5.ret=rt;
     openSheet("exdetail",o5);return;});
@@ -472,7 +472,7 @@ function register(){
   /* Backlog item 5: the picker's ⓘ opens the exercise and adds nothing; the picker as it
      was is kept for Back and for the sheet's own Add or Swap. */
   key("pkinfo",function(D){var keep=V.sd||{},nm=D.pkinfo;V.exsteps=false;V.exmiss=false;
-    openSheet("exdetail",{name:nm,ret:{s:"exercise",d:keep}});return;});
+    var lb0=document.querySelector("#sheet .srch-body");openSheet("exdetail",{name:nm,ret:{s:"exercise",d:keep,y:lb0?lb0.scrollTop:0}});return;});
   key("pkadd",function(D){var rt=V.sd&&V.sd.ret;if(!rt||rt.s!=="exercise")return;
     openSheet("exercise",rt.d||{});pickEx(D.pkadd);return;});
   key("replaceex",function(D){

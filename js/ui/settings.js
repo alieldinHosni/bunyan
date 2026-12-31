@@ -359,7 +359,7 @@ function planLines(sm){
   if(sm.program)l.push('<div><span>'+esc(planName(sm.program))+'</span><b>'+esc(t(sm.days===1?"1 training day":"{n} training days").replace("{n}",sm.days))
     +' · '+esc(t("{n} exercises").replace("{n}",sm.ex))+'</b></div>');
   if(sm.meals)l.push('<div><span>'+esc(t("Meal plan"))+'</span><b>'+esc(t(sm.meals===1?"1 meal":"{n} meals").replace("{n}",sm.meals))
-    +' · <bdi class="num">'+fmtN(Math.round(sm.kcal))+'</bdi> kcal</b></div>');
+    +' · <bdi class="num">'+fmtN(Math.round(sm.kcal))+'</bdi>'+tu(" kcal")+'</b></div>');
   return '<div class="shc-l">'+l.join("")+'</div>';}
 function sendPlanSheet(){
   var d=V.sd||{};if(!d.code)return '<h2>'+t("Share")+'</h2>';

@@ -78,6 +78,7 @@ function begin(){
   document.body.appendChild(shade);
   copy.classList.add("ebcopy");
   document.documentElement.classList.add("pgmoving","ebmoving");
+  app.style.transition="none";
   g.copy=copy;g.app=app;g.shade=shade;g.cur=cur;g.on=true;
   place(0);
   return true;}
@@ -118,7 +119,7 @@ function onEnd(){
   if(!g.on){var x=g;g=null;
     if(!x.moved)passTap(x.x0,x.y0);
     return;}
-  var a=g.t[0],b=g.t[g.t.length-1],v=g.s*(b[0]-a[0])/Math.max(1,b[1]-a[1]);
+  var a=g.t[0],b=g.t[g.t.length-1],v=Date.now()-b[1]>120?0:g.s*(b[0]-a[0])/Math.max(1,b[1]-a[1]);
   finish(g.p>=COMMIT||(v>=FLICK&&g.p>0.08));}
 function onCancel(){if(g&&g.on)finish(false);else g=null;}
 
