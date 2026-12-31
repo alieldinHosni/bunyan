@@ -268,13 +268,13 @@ var FIX={deficit:["Log weight","toweigh"],sport:["Move my days","moveday"],fatig
   unlogged:["Log food","tofood"],over:["Log food","tofood"],burn:["Log food","tofood"],water:["Log weight","toweigh"],recomp:["Log weight","toweigh"]};
 /* The finding of one answer (the shape of engine/plancheck.js), or null. */
 function finding(r,id,area,sev){
-  if(!r)return null;var c=r.top;
+  if(!r)return null;var c=r.top,up=id==="why-scale"&&r.tr&&r.tr.status==="wrong"&&r.tr.perWk>.05;
   if(c)return {id:id,area:area,sev:sev,later:1,title:fill(t("I think it is {c}"),{c:causeName(c.id)}),
-    lead:id==="why-lifts"?(r.stuck.length>1?t("Your lifts have stopped going up."):fill(t("{x} has stopped going up."),{x:exName(r.main)})):t("The scale is not going down."),
+    lead:id==="why-lifts"?(r.stuck.length>1?t("Your lifts have stopped going up."):fill(t("{x} has stopped going up."),{x:exName(r.main)})):t(up?"The scale is going up, not down.":"The scale is not going down."),
     chain:c.facts.slice(0,4).map(function(f){return f.say;}).concat(c.out.length?[ruledOut(c)]:[]).filter(Boolean),why:[causeDo(c.id),r.also?fill(t("It may not be the only thing: {c} plays a part too."),{c:causeName(r.also.id)}):"",sureSay(c)+" "+causeTest(c.id)].filter(Boolean).join(" "),
     cause:c.id,fix:{label:t(FIX[c.id][0]),act:FIX[c.id][1]},sig:[c.id].concat(r.stuck||[])};
   /* Not clear yet: one question, only when more than one lift or a month of scale is at stake. */
-  if(r.ask&&(id==="why-scale"||r.stuck.length>=2))return {id:id,area:area,sev:1,later:1,title:id==="why-lifts"?t("Your lifts have stopped, and I want to know why"):t("The scale has stopped, and I want to know why"),
+  if(r.ask&&(id==="why-scale"||r.stuck.length>=2))return {id:id,area:area,sev:1,later:1,title:id==="why-lifts"?t("Your lifts have stopped, and I want to know why"):t(up?"The scale is going up, and I want to know why":"The scale has stopped, and I want to know why"),
     why:t("What I can see points more than one way. One answer would tell me most."),head:r.ask.say,
     options:r.ask.ans.map(function(a){return {id:a.id,say:a.say,give:""};}),fix:{label:"",act:"reason",q:r.ask.id},sig:["ask",r.ask.id]};
   return null;}

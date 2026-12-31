@@ -1,12 +1,14 @@
 /* The food search (engine/foodsearch.js, 4.96; owner: "a very smart and powerful search engine, in both Arabic and
    English"). The exam in tests/food-search.json was written by three other models from the food list alone; the rest is
    what must hold for every food there is, those waiting for a photo too. */
-import {findFoods, FOODDB, foodName, homeName} from "../nutrition.js";
+import {findFoods, FOODDB as ALL, foodName, homeName} from "../nutrition.js";
 import {findFood, waysOf} from "../foodsearch.js";
 import {DEF, normalize} from "../../schema.js";
 import {S, setS} from "../../state.js";
 
 function run(t){
+  /* All but the twin that is never found (hid; foodsaid.test.js holds it to one). */
+  var FOODDB=ALL&&ALL.filter(function(f){return !f.hid;});
   if(!FOODDB||!globalThis.FOOD_EXAM){t.ok(false,"the food list and the exam are needed");return;}
   var keep=S;setS(normalize(JSON.parse(JSON.stringify(DEF))));
   var ids=function(q){return findFoods(q).map(function(x){return x.f.id;});};

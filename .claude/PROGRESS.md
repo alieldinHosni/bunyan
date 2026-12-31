@@ -1,3 +1,13 @@
+# BUNYAN 5.51 — food as it is typed, and a first day on target — 31 December 2026
+
+From the check-up of food.
+- **Describe and the chat read the amount and the food** (`nutrition.js` arAmount, western, parseChunk): "كيلو لحمة" was a cup of kale, "٣ بيض" one egg, "1/2 cup" one cup or five, "فول و٣ طعمية" lost the taameya, "2 slices cheese" two burgers, "10 almonds" ten times 20 g (1,158 kcal; 69 now). Arabic digits, ½, نص and ربع, pairs in one word, a measure with no number, half and quarter of a chicken. A name of three letters is a whole word or no match.
+- One almond, peanut, pistachio, hazelnut, walnut or pecan half, grape, strawberry and cherry are weighed (USDA SR Legacy portions). Counted, and the weight of one not known (cashews): one serving, not ten.
+- A glass of milk or juice is food; it was logged as water. "How many calories in half a loaf" is answered for half a loaf.
+- **The meal plan's first day** could be up to 23% over a small target in five or six meals (`mealplan.js` trimmed): 1 of 1,568 days made is more than 8% over now, 48 before. No more than four eggs or five taameya in a day: a judgement of ours.
+- Weight going up on a plan to lose was called "stopped". Corn flakes were on the list twice.
+- `engine/test/foodsaid.test.js`. Left: "log 1.5 kg rice" is still read as a weigh-in.
+
 # BUNYAN 5.50 — the chat hears what it was told — 31 December 2026
 
 From the check-up: 461 messages typed by models as two people, English and Egyptian Arabic; 125 answered wrong. This release has the unsafe ones and the ones that sent people the wrong way.

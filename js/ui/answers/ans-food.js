@@ -10,7 +10,7 @@ import {swapPick} from "../agent.js";
 import {eatenToday} from "../../engine/formulas.js";
 import {mealName, mealSlots, leftOn, slotsOn} from "../../engine/meals.js";
 import {editDist} from "../../engine/text.js";
-import {FOODDB, foodName, fuzzyFoods, gramsFor, isDrink, nutritionFor, searchFoods, sumNutrition} from "../../engine/nutrition.js";
+import {FOODDB, foodName, fuzzyFoods, gramsFor, isDrink, nutritionFor, parseFoodInput, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {nutrition} from "../../engine/stats.js";
 import {S, split} from "../../state.js";
 import {fmtN, num, r1, today} from "../../util.js";
@@ -171,6 +171,14 @@ function aSwap(a,q){
 
 function aFoodInfo(a,q,it){
   var f=namedFood(q,true);
+  /* "How many calories in half a loaf": the amount and the food, as the food page reads them (31 Dec). */
+  var rem=/(?:calories|calorie|kcal|protein|carbs|fat|sugar|سعره?|سعرات|كالوري|بروتين|نشويات|كارب|دهون|سكر)(?: \S+){0,2}? (?:in|does|في|ف|فيه|فيها) (.+)$/i.exec(String(q).trim().replace(/[?؟.!]+$/,"").replace(/ (have|has)$/i,"")),
+    ps=rem?parseFoodInput(rem[1]):[],p1=ps.length===1&&(ps[0].qty!=null||ps[0].unit)?ps[0]:null,h1=p1&&searchFoods(p1.query,1)[0];
+  if(p1&&(f&&(f===(h1||{}).f||p1.query)||h1&&h1.score>=85)){
+    var f1=f||h1.f,g1=gramsFor(f1,p1.qty==null?1:p1.qty,p1.unit||null);
+    if(g1.g>0){var n1=nutritionFor(f1,g1.g);a.fd=f1.n;
+      p(a,fill(t("{f}, {s}: {k} kcal, {p} g protein, {c} g carbs, {t} g fat."),{f:foodName(f1),s:/ g$/.test(g1.label)?shownLabel(g1.label):shownLabel(g1.label)+" ("+fill(t("{n} g"),{n:Math.round(g1.g)})+")",k:fmtN(Math.round(n1.kcal)),p:Math.round(n1.p*10)/10,c:Math.round(n1.c*10)/10,t:Math.round(n1.f*10)/10}));
+      return act(a,t("Log it"),{"data-chatsay":fill(t("log {n} {f}"),{n:Math.round(g1.g)+" "+t("g"),f:foodName(f1)})});}}
   /* Misspelt: the closest foods the database has, to pick from; never one chosen
      quietly for the person. */
   var fw=foodWords(q),near=!f&&fw.length>=3?fuzzyFoods(fw,4).filter(function(x){return x.dist<=2;}):[];

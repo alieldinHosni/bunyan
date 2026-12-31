@@ -245,7 +245,7 @@ function commandOf(text,unit){
 
   /* ---- water and steps ---- */
   var water=/(^| )(water|مايه|ميه|مياه|مية)( |$)/.test(q),glass=/(glass|glasses|cup|cups|كوبايه|كوبايتين|كوبايات|كباية)/.test(fq);
-  if((water||glass&&/(drank|drink|had)/.test(fq))&&!asks&&/^(add|log|drank|i drank|i had|had|drink|record|track|ضيف|سجل|شربت|زود|اشرب|حط)( |$)/.test(fq)){
+  if((water||glass&&/(drank|drink|had|شربت|اشرب)/.test(fq)&&!fq.replace(/(^| )(add|log|drank|drink|record|track|have|had|i|ive|just|another|more|a|an|one|two|three|four|five|six|of|today|now|glass|glasses|cup|cups|half|ضيف|سجل|شربت|زود|اشرب|حط|كوبايه|كوبايتين|كوبايات|كباية|كبايه|النهارده|انهارده|دلوقتي|كمان|[\d٠-٩.]+)(?= |$)/g," ").trim())&&!asks&&/^(add|log|drank|i drank|i had|had|drink|record|track|ضيف|سجل|شربت|زود|اشرب|حط)( |$)/.test(fq)){
     var ml=0,nn=numIn(fq);
     if(/(\d)(\s)?(l|liter|litre|liters|litres|لتر)( |$)/.test(fq.replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);})))ml=Math.round(nn*1000);
     else if(/(ml|مل|ملي)( |$)/.test(fq))ml=Math.round(nn);

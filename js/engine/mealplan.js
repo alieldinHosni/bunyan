@@ -811,8 +811,28 @@ function oneDay(targets,pref,had,i,same){
     all.forEach(function(x){if(likes[x.fid]&&!(had&&had.f[x.fid]))gain++;});
     /* Meals of the size they should be: not a yogurt for breakfast and half the day at lunch. */
     var lop=0,sh=SHAPE[Math.max(2,Math.min(6,p.length))];p.forEach(function(m,j){lop+=Math.max(0,Math.abs(sum(m.items,"kcal")/targets.kcal-sh[j][1])-.07);});
+    bad+=tooMuchOf(all);
     var one={p:p,ok:bad===0,v:-bad*100-lop*12+gain-t*.05};if(!best||one.ok&&!best.ok||one.ok===best.ok&&one.v>best.v)best=one;}
-  return best.p;}
+  return best.ok?best.p:trimmed(best.p,targets,same);}
+/* What nobody eats this much of in a day, whatever the numbers say: four eggs, five taameya (the check-up, 31 Dec: eight and
+   ten). A judgement, not a rule of nutrition. How far over, 0 when not. */
+var DAYMOST=[[/^(egg|egg_boiled|boiled_egg|egg_fried|egg_scrambled|omelette)$/,200],[/^(tameya|falafel|falafel_plate)$/,150]];
+function tooMuchOf(all){return DAYMOST.reduce(function(o,c){var g=all.reduce(function(a,x){return a+(c[0].test(x.fid)?+x.grams||0:0);},0);return o+Math.max(0,g/c[1]-1)*.5;},0);}
+/* None of the ways came near the day's energy (small targets in five or six meals: up to 23% over, 31 Dec): the nearest, with
+   a little less of its largest foods, down to half, the protein kept. */
+function trimmed(p,targets,same){
+  var l=[],sum=function(k){return p.reduce(function(a,m){return a+m.items.reduce(function(b,x){return b+(+x[k]||0);},0);},0);};
+  p.forEach(function(m,j){if(!(same&&slotKindOf(p.length,j)==="Breakfast")&&!m.usual&&!m.saved)m.items.forEach(function(x,i){var f=food(x.fid);if(f&&x.grams>0)l.push({m:m,i:i,f:f,g:x.grams});});});
+  DAYMOST.forEach(function(c){var mine=l.filter(function(y){return c[0].test(y.f.id);}),tot=mine.reduce(function(o,y){return o+y.g;},0);if(tot<=c[1])return;
+    mine.sort(function(a,b){return b.g-a.g;});
+    for(var q=0;q<20&&tot>c[1];q++){var y=mine[q%mine.length],st=stepOf(y.f,y.g,"P"),g=y.m.items[y.i].grams-st;if(g<st)continue;y.m.items[y.i]=Object.assign({},y.m.items[y.i],itemOf({f:y.f,g:g}));tot-=st;}});
+  if(sum("kcal")<targets.kcal*.96)settle(p,targets,false,!!same);
+  for(var n=0;n<80&&sum("kcal")>targets.kcal*1.04;n++){
+    var spare=sum("p")-targets.p*.95,x=l.filter(function(y){var it=y.m.items[y.i],st=stepOf(y.f,y.g,roleOf(y.f)),g=it.grams-st;
+      return g>=y.g*.34&&g>=st&&y.f.kcal>=60&&y.f.p*st/(y.f.per||100)<=Math.max(spare,.6);})
+      .sort(function(a,b){return b.m.items[b.i].kcal*(b.m.items[b.i].grams/b.g)-a.m.items[a.i].kcal*(a.m.items[a.i].grams/a.g);})[0];
+    if(!x)break;var it0=x.m.items[x.i];x.m.items[x.i]=Object.assign({},it0,itemOf({f:x.f,g:it0.grams-stepOf(x.f,x.g,roleOf(x.f))}));}
+  return p;}
 /* A day brought to its numbers by its amounts: where little protein is asked for, less of what is mostly protein,
    down to half; then more or less of its bread, rice and fruit. keep: the breakfast stays as it is every day. */
 function settle(p,targets,small,keep){

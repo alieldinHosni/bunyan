@@ -141,36 +141,80 @@ function fuzzyFoods(q,limit){
 }
 
 /* ---- natural language parsing --------------------------------------- */
+/* Amounts the way they are written (the check-up, 31 Dec: "كيلو لحمة" was a cup of kale, "٣ بيض" one egg, "1/2 cup" one):
+   Arabic digits, ½ and 1/2, نص and ربع, counting words, a pair in one word (بيضتين), and a measure with no number. */
+var FRAC={"½":.5,"¼":.25,"¾":.75,"⅓":.33,"⅔":.67},
+  AR_N={"واحد":1,"واحده":1,"اتنين":2,"اثنين":2,"اثنان":2,"تلاته":3,"تلات":3,"ثلاثه":3,"ثلاث":3,"اربعه":4,"اربع":4,"خمسه":5,"خمس":5,"سته":6,"ست":6,"سبعه":7,"سبع":7,"تمانيه":8,"تمن":8,"تمان":8,"ثمانيه":8,"تسعه":9,"تسع":9,"عشره":10,"عشر":10,"نص":.5,"نصف":.5,"ربع":.25},
+  AR_U={"كيلو":"kg","كيلوجرام":"kg","جرام":"g","جم":"g","جرامات":"g","ملي":"ml","مل":"ml","لتر":"l","طبق":"plate","صحن":"plate","اطباق":"plate","رغيف":"loaf","ارغفه":"loaf","كوبايه":"cup","كبايه":"cup","كوب":"cup","كاس":"cup","كوبايات":"cup","اكواب":"cup",
+    "معلقه":"tbsp","ملعقه":"tbsp","معالق":"tbsp","ملاعق":"tbsp","قطعه":"piece","قطع":"piece","حته":"piece","حتت":"piece","حبه":"piece","حبات":"piece","حبايه":"piece","شريحه":"slice","شرايح":"slice","شرائح":"slice","علبه":"can","علب":"can"},
+  AR_2={"كيلوين":"كيلو","طبقين":"طبق","صحنين":"صحن","رغيفين":"رغيف","كوبين":"كوب","كاسين":"كاس","سندوتشين":"ساندوتش","ساندوتشين":"ساندوتش","بيضين":"بيض"},
+  EN_U=/^(plate|bowl|cup|glass|mug|slice|piece|can|tin|bottle|loaf|handful|scoop|portion|serving|spoon|tablespoon|tbsp|teaspoon|tsp|kilo|kg|litre|liter|pot|bar|pack|packet) (?:of )?(.+)$/;
+function western(x){
+  return String(x).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/٫/g,".")
+    .replace(/(\d+)?\s*([½¼¾⅓⅔])/g,function(m,a,b){return " "+(+(a||0)+FRAC[b]);})
+    .replace(/(^|[^\d.\/])(?:(\d+)\s+)?([1-9])\/([2-9])(?![\d\/])/g,function(m,p,a,b,c){return p+Math.round((+(a||0)+b/c)*100)/100;});}
 function parseFoodInput(text){
   if(!text)return [];
+  text=western(text);
+  /* A dish that is called so, "with" and all ("فول بالزيت", "ful with oil"): itself, not its parts. */
+  if(/[^\d\s]/.test(text)&&!/,|،|\+|\n/.test(text)&&String(text).length<60){var one=searchFoods(text,1)[0];if(one&&one.score===100)return [{raw:String(text).trim(),query:normFood(text),qty:null,unit:null}];}
   var chunks=String(text)
-    .replace(/\band\b|\bwith\b|\bplus\b|\bon\b|\+|،/gi,",")
+    .replace(/\band\b|\bwith\b|\bplus\b|\bon\b|\+|،|\n/gi,",")
     /* Arabic "and" is a waw, written either on its own ("بيض و عيش") or stuck to the
-       next word ("فول وطعمية"); "مع" is "with". Without these the whole phrase reads
+       next word ("فول وطعمية") or number; "مع" is "with". Without these the whole phrase reads
        as one food and everything after the first item is lost. */
     .replace(/\s+و\s+/g,",")
-    .replace(/\s+و(?=[ء-ي])/g,",")
+    .replace(/\s+و(?=[ء-ي\d])/g,",")
     .replace(/\s+مع\s+/g,",")
     .split(",").map(function(x){return x.trim();}).filter(Boolean);
   return chunks.map(parseChunk).filter(Boolean);
 }
 
+/* The Arabic amount in front, put as a number and a measure the rest reads. */
+function arAmount(q){
+  var said=q;
+  q=q.replace(/(^| )(?:سندوتش|سندويتش|ساندويتش|سندوتشات|ساندوتشات)(?= |$)/g,"$1ساندوتش");
+  var w=q.split(" "),n=null,i=0;
+  /* "150 g فراخ": the measure is in Latin letters, and read below. */
+  if(/^\d/.test(w[0])&&/^[a-z]+$/.test(w[1]||""))return q!==said?{q:q,qty:null,unit:null}:null;
+  if(/^\d+(\.\d+)?$/.test(w[0])){n=+w[0];i=1;}
+  else if(AR_N[w[0]]!=null&&w.length>1){n=AR_N[w[0]];i=1;}
+  else if(AR_2[w[0]]){n=2;w[0]=AR_2[w[0]];}
+  else if(/^\S{3,}تين$/.test(w[0])){var b=w[0].slice(0,-3)+"ه",h=AR_U[b]||w.length===1&&searchFoods(b,1).some(function(x){return x.score>=78;});if(h){n=2;w[0]=b;}}
+  if(n!=null&&w[i]&&AR_N[w[i]]===.5&&w[i+1]===undefined)i++;
+  var u=AR_U[w[i]],more=w.slice(i+1).join(" ");
+  /* A quarter or half a chicken is a piece of a roast one. */
+  if((n===.5||n===.25)&&/^(ال)?(فرخه|فراخ|دجاجه)$/.test(w[i]))return {q:more?"فرخه "+more:"فرخه مشويه",qty:1,unit:n===.5?"half":"quarter"};
+  /* "طبق كشري" may be a name of its own. */
+  if(u&&n==null&&more&&(searchFoods(q,1)[0]||{}).score===100)return null;
+  if(u&&more)return {q:more,qty:n==null?1:n,unit:u};
+  if(n==null||i>=w.length)return q!==said?{q:q,qty:null,unit:null}:null;
+  /* "تلات بيضات": one of them is what the list knows. */
+  if(/^\S{3,}ات$/.test(w[i])&&!((searchFoods(w[i],1)[0]||{}).score>=90)){var one=w[i].slice(0,-2);w[i]=(searchFoods(one+"ه",1)[0]||{}).score>=90?one+"ه":one;}
+  return {q:w.slice(i).join(" "),qty:n,unit:null};}
 function parseChunk(chunk){
-  var q=normFood(chunk);
+  var q=normFood(western(chunk));
   if(!q)return null;
-  var qty=null,unit=null;
+  var qty=null,unit=null,ar=/[\u0600-\u06FF]/.test(q)?arAmount(q):null;
+  if(ar)return {raw:chunk.trim(),query:ar.q,qty:ar.qty,unit:ar.unit};
+  q=q.replace(/^(?:a |one )?(half|quarter)(?: of)?(?: an?| one)? (?=\S)/,function(m,h){return (h==="half"?"0.5 ":"0.25 ");});
+  var hc=/^0\.(5|25) (?:(?:roast|roasted|grilled) )?chicken$/.exec(q);
+  if(hc)return {raw:chunk.trim(),query:/grilled/.test(q)?"grilled chicken":"roasted chicken",qty:1,unit:hc[1]==="5"?"half":"quarter"};
 
   /* "200g chicken" / "250 ml milk" / "1.5 kg rice" / "8 oz steak" / "330 مل عصير" */
-  var m=q.match(/^(\d+(?:\.\d+)?)\s*(kg|kilos?|kilograms?|mg|mgs|milligrams?|mcg|µg|ug|micrograms?|iu|g|gm|gms|gr|grams?|oz|ounces?|lbs?|pounds?|fl oz|ml|mls|millilit(?:re|er)s?|l|litres?|liters?|tbsp|tablespoons?|tsp|teaspoons?|cups?|scoops?|slices?|pieces?|cans?|capsules?|softgels?|tablets?|جرام|جم|كيلو|ملي|مل|لتر|كوب)(?=\s|$)\s*(.*)$/);
-  if(m){qty=parseFloat(m[1]);unit=m[2];q=m[3];}
+  var m=q.match(/^(\d+(?:\.\d+)?)\s*(kg|kilos?|kilograms?|mg|mgs|milligrams?|mcg|µg|ug|micrograms?|iu|g|gm|gms|gr|grams?|oz|ounces?|lbs?|pounds?|fl oz|ml|mls|millilit(?:re|er)s?|l|litres?|liters?|tbsp|tablespoons?|tsp|teaspoons?|cups?|glass(?:es)?|plates?|bowls?|loaf|loaves|scoops?|slices?|pieces?|cans?|capsules?|softgels?|tablets?)(?=\s|$)\s*(.*)$/);
+  if(m){qty=parseFloat(m[1]);unit=UNIT1[m[2]]||m[2];q=m[3];}
   else{
     /* "3 eggs" / "two bananas" */
     var m2=q.match(/^(\d+(?:\.\d+)?)\s+(.*)$/);
     if(m2){qty=parseFloat(m2[1]);q=m2[2];}
     else{
-      var m3=q.match(/^(a|an|one|two|three|four|five|six|seven|eight|nine|ten|half)\s+(.*)$/);
+      var m3=q.match(/^(a|an|one|two|three|four|five|six|seven|eight|nine|ten)\s+(.*)$/);
       if(m3){qty=COUNT_WORDS[m3[1]];q=m3[2];}
     }
+    /* "a slice of cheese", "can of tuna", "two cups of rice" */
+    var m5=EN_U.exec(q.replace(/^(\w+?)e?s (?=of )/,function(w0,w1){return EN_U.test(w1+" x")?w1+" ":w0;}));
+    if(m5&&(searchFoods(q,1)[0]||{}).score!==100){unit=UNIT1[m5[1]]||m5[1];q=m5[2];if(qty==null)qty=1;}
     /* trailing unit: "chicken 200g" */
     var m4=q.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*(kg|g|gm|oz|lbs?|fl oz|ml|l|cups?|tbsp|tsp|جرام|جم|كيلو|ملي|مل|لتر|كوب)$/);
     if(m4){q=m4[1];qty=parseFloat(m4[2]);unit=m4[3];}
@@ -179,8 +223,12 @@ function parseChunk(chunk){
   if(!q)return null;
   return {raw:chunk.trim(),query:q,qty:qty,unit:unit};
 }
+/* Said one way, listed another. */
+var UNIT1={glass:"cup",glasses:"cup",mug:"cup",kilo:"kg",kilos:"kg",plates:"plate",bowls:"bowl",loaves:"loaf",tablespoon:"tbsp",tablespoons:"tbsp",spoon:"tbsp",teaspoon:"tsp",teaspoons:"tsp",tin:"can",litre:"l",liter:"l"};
 
 /* ---- matching -------------------------------------------------------- */
+function whole(a,b){return (" "+a+" ").indexOf(" "+b+" ")>-1||(" "+a+" ").indexOf(" "+b+"s ")>-1;}
+function starts(a,b){return (a+" ").indexOf(b+" ")===0;}
 function scoreMatch(q,food){
   var names=[food.n].concat(food.a||[]).map(normFood);
   var best=0;
@@ -189,8 +237,10 @@ function scoreMatch(q,food){
     if(n===q)return 100;
     /* longer, more specific names beat short generic aliases */
     var ratio=Math.min(1,n.length/Math.max(q.length,1));
-    if(n.indexOf(q)===0||q.indexOf(n)===0)best=Math.max(best,72+22*ratio);
-    else if(n.indexOf(q)>-1||q.indexOf(n)>-1)best=Math.max(best,60+30*ratio);
+    /* Three letters or fewer are a word of the name or nothing: "كيل" (kale) is not in "كيلو", nor "ful" in "full". */
+    var short=Math.min(n.length,q.length)<=3,wd=!short||whole(n,q)||whole(q,n);
+    if(wd&&(n.indexOf(q)===0||q.indexOf(n)===0))best=Math.max(best,72+22*ratio-(starts(n,q)||starts(q,n)||n===q+"s"||q===n+"s"?0:20));
+    else if(wd&&(n.indexOf(q)>-1||q.indexOf(n)>-1))best=Math.max(best,60+30*ratio);
     var qt=q.split(" "),nt=n.split(" "),hit=0;
     for(var j=0;j<qt.length;j++)if(nt.indexOf(qt[j])>-1)hit++;
     if(hit)best=Math.max(best,45+35*(hit/Math.max(qt.length,nt.length)));
@@ -218,6 +268,8 @@ function searchFoods(q,limit){
   var pool=(S.myFoods||[]).concat(FOODDB||[]),alt=synQuery(q);
   var out=[];
   for(var i=0;i<pool.length;i++){
+    /* The same food twice (corn flakes): kept for what is logged as it, never found. */
+    if(pool[i].hid)continue;
     var sc=scoreMatch(q,pool[i]);
     if(alt)sc=Math.max(sc,scoreMatch(alt,pool[i]));
     if(sc>=45)out.push({f:pool[i],score:sc});
@@ -239,7 +291,7 @@ function warmFoods(){
 function findFoods(q,limit){
   if(!FINDER||!FOODDB)return searchFoods(q,limit||60);
   var my=S.myFoods||[],fr=S.freq||{};
-  return FINDER(q,my.concat(FOODDB),ixKey(my),{limit:limit,arOf:arOf,eaten:function(f){var n=fr[f.id];return +((n&&n.n)||n)||0;}});}
+  return FINDER(q,my.concat(FOODDB),ixKey(my),{limit:limit,arOf:arOf,eaten:function(f){var n=fr[f.id];return +((n&&n.n)||n)||0;}}).filter(function(x){return !(x.f||x).hid;});}
 
 /* ---- serving resolution --------------------------------------------- */
 function gramsFor(food,qty,unit){
@@ -268,7 +320,15 @@ function gramsFor(food,qty,unit){
     if(u&&u>0)return {g:qty*u,label:qty+" "+unit};
   }
   var s=(food.s&&food.s[0])||["100 g",100];
-  return {g:qty*s[1],label:qty+" \u00d7 "+s[0]};
+  /* "10 almonds" are ten of them, not ten times 20 g (31 Dec: 1,158 kcal). */
+  /* "5 olives", of a food listed by ten: five of them. */
+  var by=qty>=2&&/^(\d+) [a-z]+s$/i.exec(s[0]);if(by&&+by[1]>1)return {g:Math.round(qty*s[1]/by[1]*10)/10,label:qty+" "+s[0].replace(/^\d+ /,"")};
+  if(qty>=3&&/^\d+ ?g$|^(cup|bowl|handful)$/.test(s[0])){
+    var pc=(food.s||[]).filter(function(x){return x[0]==="piece";})[0],ps=!pc&&(food.s||[]).map(function(x){return /^(\d+) (pieces|slices)$/.exec(x[0])&&["piece",x[1]/parseInt(x[0],10)];}).filter(Boolean)[0];
+    if(pc||ps)s=pc||ps;
+    /* Counted, and the weight of one is not known: one serving, not ten of them. */
+    else if(qty>=5&&s[1]<=50)return {g:s[1],label:"1 \u00d7 "+s[0]};}
+  return {g:Math.round(qty*s[1]*10)/10,label:qty+" \u00d7 "+s[0]};
 }
 
 function fmtIU(q){return String(Math.round(q)).replace(/\B(?=(\d{3})+(?!\d))/g,",");}
@@ -294,7 +354,7 @@ function toLogItem(it){
   return Object.assign({fid:it.food.id,n:it.name,label:it.label,grams:it.grams,src:it.src,
           kcal:it.n.kcal,p:it.n.p,c:it.n.c,f:it.n.f,fib:it.n.fib},it.food.pk?{pk:it.food.pk}:null);}
 function resolveItem(parsed){
-  var hits=searchFoods(parsed.query,5);
+  var hits=searchFoods(parsed.query,30);
   if(!hits.length){
     /* Zero-hit only. A guess is offered, never taken: logging the wrong food quietly
        corrupts the day's numbers, and one tap does not. */
@@ -303,7 +363,8 @@ function resolveItem(parsed){
       alts:guess.map(function(x){return x.f;})};
     return {status:"unknown",parsed:parsed};
   }
-  var top=hits[0];
+  /* "2 slices cheese": of what matches as well, one that comes in slices. */
+  var u0=parsed.unit&&unitKey(parsed.unit),top=u0&&!isMeasure(u0)&&hits.filter(function(h){return h.score>=hits[0].score-6&&(h.f.s||[]).some(function(x){return normFood(x[0]).indexOf(u0)>-1;});})[0]||hits[0];
   var ambiguous=hits.length>1&&hits[1].score>=top.score-8&&top.score<95;
   var g=gramsFor(top.f,parsed.qty,parsed.unit);
   var n=nutritionFor(top.f,g.g);
@@ -520,4 +581,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {figuresOn, refigure, findFoods, leftName, density, foodById, foodName, homeName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {figuresOn, refigure, findFoods, leftName, density, foodById, foodName, homeName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, western, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};

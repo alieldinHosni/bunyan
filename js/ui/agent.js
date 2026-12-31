@@ -22,7 +22,7 @@ import {exRec, difficultyOf, exSteps, EXDB, isCompound as isCompoundName, isFav,
 import {planOn} from "../engine/dayplan.js";
 import {avoids, doseFor, standIn, usable, limitsOf} from "../engine/plan.js";
 import {goalOf, whyNoCut} from "../data/goals.js";
-import {FOODDB, foodName, fuzzyFoods, findFoods, gramsFor, nutritionFor, parseFoodInput, searchFoods} from "../engine/nutrition.js";
+import {FOODDB, foodName, fuzzyFoods, findFoods, gramsFor, nutritionFor, parseFoodInput, searchFoods, western} from "../engine/nutrition.js";
 import {mealName} from "../engine/meals.js";
 import {matchExercise} from "../engine/exmatch.js";
 import {findEx} from "./exfind.js";
@@ -386,12 +386,16 @@ function foodOpt(f){return {v:f.id,l:foodShown(f),sub:fill(t("{n} kcal"),{n:fmtN
 function planLog(text,p,it){
   p=p||{};
   /* A comma between foods is a separator, and fold() would drop it. */
-  var fq=" "+fold(String(text||"").replace(/[,،]/g," and "))+" ",meal=p.meal!=null?p.meal:mealIn(fq);
+  /* A point between two figures is kept: fold() would make "0.5 cup" five cups (31 Dec). */
+  var pt=function(x){return x.replace(/(\d)p(\d)/g,"$1.$2");};
+  var fq=" "+fold(western(text||"").replace(/(\d)\.(\d)/g,"$1p$2").replace(/[,،]/g," and "))+" ",meal=p.meal!=null?p.meal:mealIn(fq);
   var s=fq;MEALS.forEach(function(m){s=s.replace(m[1]," ");});
   /* The foods are told apart before the filler words go ("and", "with" are filler to
      rest(), and separators to parseFoodInput): each piece is cleaned on its own. */
-  var parts=s.replace(/(^| )(and|with|plus|on)(?= |$)|\+|،/g,",").replace(/\s+و\s+/g,",").replace(/\s+و(?=[ء-ي])/g,",").replace(/\s+مع\s+/g,",").split(",");
+  var parts=s.replace(/(^| )(and|with|plus|on)(?= |$)|\+|،/g,",").replace(/\s+و\s+/g,",").replace(/\s+و(?=[ء-ي\d])/g,",").replace(/\s+مع\s+/g,",").split(","),dish=[" with "," and "," مع "," و"].map(function(j){return parts.map(function(x){return rest(x).trim();}).filter(Boolean).join(j);}).filter(function(d){return parts.length>1&&FOODDB&&(searchFoods(d,1)[0]||{}).score===100;})[0];
   var q=parts.map(function(x){return rest(x.replace(/(^| )(\d+(?:\.\d+)?) ?(g|gm|gr|grams?|جرام|جم)(?= |$)/g,"$1$2g"));}).filter(Boolean).join(", ");
+  /* "Ful with oil" is on the list as itself. */
+  if(dish)q=dish;q=pt(q);
   if(!p.fid){
     if(!FOODDB)return say(t("The food list is still loading. Ask again in a moment."));
     var parsed=parseFoodInput(q),c=parsed[0];
