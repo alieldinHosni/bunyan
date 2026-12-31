@@ -144,6 +144,8 @@ function whyThisSplit(days,level,goal,id){
   return [byId[id]?t(byId[id]):"",t("{d} days a week.").replace("{d}",d),goalNote?t(goalNote):""].filter(Boolean).join(" ");
 }
 var TIMED=/Hold|Plank|Wall Sit|Balance|Isometric|Stretch|Dead Hang|L-Sit|Carry|Farmer|Bridge/i;
+/* Named like a hold and done for reps. */
+var TIMED_NOT=/Bridge|Carry|Farmer|Balance|Tap|Up-Down|Push[- ]?Up|Rotation|Jack/i;
 var JUMPY=/\b(jumps?|hops?|bounds?|plyo|climbers?)\b/i;
 function round30(v){return Math.max(30,Math.round(v/30)*30);}
 
@@ -153,7 +155,7 @@ function round30(v){return Math.max(30,Math.round(v/30)*30);}
    that hurts should be seen by a physio, and the swap can always be undone. */
 var AVOID={
   /* Lunges and split squats too (4.98): the front knee takes most of it, and the squat and the press stay. */
-  knee:/Jump|Hop|Bound|Pistol|Sissy|Lunge(?!.*Stretch)|Split Squat|Step-up|Plyo|Lunge Sprint|Skater|Mountain Climber/i,
+  knee:/Jump|Hop|Bound|Pistol|Sissy|Lunge(?!.*Stretch)|Split Squat|Step[- ]?ups?\b|Plyo|Lunge Sprint|Skater|Mountain Climber/i,
   /* Every heavy pull off the floor, by any name: the plain deadlift's own stand-in was the one done from a step, which bends
      the back further (26 Dec). */
   back:/Barbell Deadlift|^Deadlift|(Deficit|Sumo|Axle|Car|Band|Chains?) Deadlift|Deadlift with (Bands|Chains)|Rack Pull|\bCleans?\b|Snatch|Good Morning|Bent Over|Stiff[- ]Leg|^Barbell (Full |Back )?Squat|Hyperextension/i,
@@ -170,7 +172,7 @@ var AVOID={
    with the palms facing, floor presses (the floor stops the elbow), the close grip, machine
    and cable chest presses, the plain and the incline push-up. Cautious defaults, like the
    rest of the table, and no promise that these do not hurt. */
-var SH_ON=/Behind|Upright (Barbell |Cable |Dumbbell )?Row|\bDips?\b(?! Squat)|Military|Snatch|Handstand|Jerk|Overhead|(Over|Above) Head|Thruster|Turkish|Cuban|Clean and Press|Bent Press|Muscle Up|Halo|Bradford|Around The Worlds|Iron Cross|Crucifix|Pullover|Neck Press|Guillotine|Board Press|Pin Press/i,
+var SH_ON=/High Pull|Behind|Upright (Barbell |Cable |Dumbbell )?Row|\bDips?\b(?! Squat)|Military|Snatch|Handstand|Jerk|Overhead|(Over|Above) Head|Thruster|Turkish|Cuban|Clean and Press|Bent Press|Muscle Up|Halo|Bradford|Around The Worlds|Iron Cross|Crucifix|Pullover|Neck Press|Guillotine|Board Press|Pin Press/i,
     SH_FLY=/Fl(y|ye|yes|ies)\b|Butterfly|Pec Deck|Cross ?-?Over/i,SH_REAR=/Reverse|Rear|Back Fly/i,
     SH_PUSH=/Push[- ]?Ups?\b/i,SH_HARD=/Wide|Decline|Feet|Single-Arm|One-Arm|Plyo|Depth|Clock|Side Plank|Suspended|Reverse Grip/i,
     SH_BENCH=/Bench Press|Decline (Smith |Dumbbell )?Press|Incline Dumbbell (Press|Bench)|Smith Machine .*Press|Chain Press|Drop Push/i,
@@ -194,12 +196,12 @@ AVOID.floor={test:function(n){return FLOOR_BY.test(n)||FLOOR_ON.test(n)&&(!FLOOR
 /* What pushes on the stomach wall and the pelvic floor in the first months after a birth
    (js/knowledge/conditions.js POSTPARTUM.firstWeeks: sit-ups, planks, straining). A press-up
    against a wall or a bench is not held on the stomach the way one on the floor is. */
-AVOID.strain={test:function(n){return /wood ?chop|\bdips?\b|pull-?ups?\b|chin-?ups?\b|muscle.?up|hanging|hip lift|barbell (hip thrust|glute bridge)|nordic|twist|rotation(?!al)|sit-?up|crunch|plank|bridge.*side|side bridge|leg raise|knee raise|v-?up|jack ?knife|roll-?out|ab (wheel|roll)|hollow|l-sit|russian|bicycle|flutter|scissor|windshield|toe ?touch|heel touch|mountain climber|burpee|copenhagen|snatch|jerk|\bclean\b|good morning|atlas|tire|barbell (full |back |hack )?squat|barbell deadlift/i.test(n)
+AVOID.strain={test:function(n){return /windmill|glute[- ]ham raise|wood ?chop|\bdips?\b|pull-?ups?\b|chin-?ups?\b|muscle.?up|hanging|hip lift|barbell (hip thrust|glute bridge)|nordic|twist|rotation(?!al)|sit-?up|crunch|plank|bridge.*side|side bridge|leg raise|knee raise|v-?up|jack ?knife|roll-?out|ab (wheel|roll)|hollow|l-sit|russian|bicycle|flutter|scissor|windshield|toe ?touch|heel touch|mountain climber|burpee|copenhagen|snatch|jerk|\bclean\b|good morning|atlas|tire|barbell (full |back |hack )?squat|barbell deadlift/i.test(n)
   ||/deadlift/i.test(n)&&!/romanian|dumbbell|kettlebell|cable/i.test(n)
   ||/push[- ]?up/i.test(n)&&!/incline|wall/i.test(n);}};
 /* Thin bones (4.97; js/knowledge/conditions.js osteoporosis: "avoid dynamic spinal flexion", crunches a caution): nothing that
    curls the back, bends it over a load or folds it to the floor. Turning while standing stays: the book has it. */
-AVOID.bones={test:function(n){return /crunch|sit-?up|v-?up|jack ?knife|cocoon|elbow to knee|toe touch|roll-?up|russian|air bike|butt-ups|knees? to chest|heel touch|otis|good morning|side bend|windmill|roll-?out|ab roller|leg tuck|leg pull-in|pull-in|hanging (leg|pike)|l-sit|spider crawl|bent press|judo|hanging|bottoms up|lower back curl|(barbell|plate|full|torso) (twist|rotation)|landmine 180|spell caster|bent over|nordic/i.test(n)
+AVOID.bones={test:function(n){return /glute[- ]ham raise|nordic|crunch|sit-?up|v-?up|jack ?knife|cocoon|elbow to knee|toe touch|roll-?up|russian|air bike|butt-ups|knees? to chest|heel touch|otis|good morning|side bend|windmill|roll-?out|ab roller|leg tuck|leg pull-in|pull-in|hanging (leg|pike)|l-sit|spider crawl|bent press|judo|hanging|bottoms up|lower back curl|(barbell|plate|full|torso) (twist|rotation)|landmine 180|spell caster|bent over|nordic/i.test(n)
   ||/^(barbell|smith machine|trap bar|sumo|deficit).*(squat|deadlift)|^barbell (full |back )?squat|^deadlift|rack pull/i.test(n);}};
 /* Past the first 12 weeks of a pregnancy (js/knowledge/conditions.js after12Weeks): what the strain and
    the floor lists leave, the machines that push the hips apart or together under load. */
@@ -368,6 +370,7 @@ function plyoFor(d,limits,gear){
    went to people with no rope, and to sore ankles): at home it is bodyweight intervals,
    or brisk walking where jumping would load a sore knee or ankle. In a gym, the rower,
    or for a sore back the recumbent bike, for a sore knee or ankle the elliptical. */
+function isActivityEx(e){return isActivity(e.name);}
 function condFor(gear,limits){
   /* With a list of what they have (js/data/gearart.js): their own machine, one that suits the sore spot;
      else their rope, ropes, sled, bag or ball; else as at home. A leg press is not a rower (4.65). */
@@ -516,6 +519,9 @@ function shapePlan(plan,p,gear){
   /* A health question ticked in the assessment, or a condition: no jumps, no intervals
      (engine/conditions.js, which holds the effort and the reps too). */
   var screened=!!(R&&R.noPlyo);
+  /* From 65 (31 Dec), whatever the goal: no jumps, and a brisk walk or a machine to finish, not intervals (js/knowledge:
+     guard against falls, start low). A caution of ours, as the ages above are. */
+  var older=num(p.age)>=65;
   var swaps=[];KEEP=[];MAINS=[];
   /* Nordic curls and pistols are not a stand-in for someone in their first years. */
   SKILLED=p.level==="experienced"||p.level==="advanced";SUBS={};
@@ -533,7 +539,7 @@ function shapePlan(plan,p,gear){
     var taken={};d.ex.forEach(function(e){taken[e.name]=1;});
     d.ex=d.ex.map(function(e){
       /* A template's own jumps go the same way: the squat without the jump. */
-      if(screened&&JUMPY.test(e.name)){
+      if((screened||older)&&JUMPY.test(e.name)){
         var calm=["Bodyweight Squat","Butt Lift (Bridge)"].filter(function(n){return LOWERM[muscleOf(e.name)]&&!taken[n]&&!avoids(n,limits);})[0];
         if(!calm)return null;
         swaps.push([e.name,calm]);taken[calm]=1;var q=JSON.parse(JSON.stringify(e));q.name=calm;q.muscle=muscleOf(calm);delete q.exId;q.lo=10;q.hi=15;return q;}
@@ -567,7 +573,7 @@ function shapePlan(plan,p,gear){
         if(AD.restS&&e.rest<num(AD.restS.min)&&ADAPT[goalOf(gk).train]==="stabilization_endurance")e.rest=num(AD.restS.min);}
       e.rest=shortRest(e.rest,main,comp,p,goalOf(gk).train);
       });
-    var extra=T.add==="plyo"&&!screened?plyoFor(d,limits,gear):T.add==="cond"&&!screened?condFor(gear,limits):T.add==="mob"?mobFor(d,limits):[];
+    var extra=T.add==="plyo"&&!screened&&!older?plyoFor(d,limits,gear):T.add==="cond"&&!screened?older?condFor(gear,limits.concat("knee","ankle")).filter(isActivityEx).map(function(e){e.rpe=5;return e;}):condFor(gear,limits):T.add==="mob"?mobFor(d,limits):[];
     keep=keep.concat(extra);
     d.ex=T.add==="plyo"?extra.concat(d.ex):d.ex.concat(extra);
     KEEP=KEEP.concat(keep);});
@@ -623,7 +629,8 @@ function capWeek(plan,level,k){
     /* A set off the biggest; else a lift off a day that keeps at least one; else stop. */
     var c=cand.filter(function(x){return x.e.sets>2;})[0];
     if(c){c.e.sets--;continue;}
-    c=cand.filter(function(x){return x.d.ex.filter(function(e){return !isActivity(e.name);}).length>1;})[0];
+    var liftsOn=function(x){return x.d.ex.filter(function(e){return !isActivity(e.name);}).length;};
+    c=cand.filter(function(x){return liftsOn(x)>2;})[0]||cand.filter(function(x){return liftsOn(x)>1;})[0];
     if(c){c.d.ex.splice(c.d.ex.indexOf(c.e),1);continue;}
     return;}}
 /* A program the builder did not make (a template, an import, one built by hand) brought
@@ -827,7 +834,8 @@ function builtProgram(p,gear){
      its days need the sets, the other goals' days dose the same skeleton. */
   var w=buildWeek(p,gear,helpersFor(p));
   var plan=makeProgram({id:BUILT,from:BUILT,name:w.name,days:w.days.map(function(d){
-    return dayOfList(d.name,d.ex.map(function(e){return exOfList(e.name,e.sets,8,12);}));})});
+    return dayOfList(d.name,d.ex.map(function(e){var hold=TIMED.test(e.name)&&!TIMED_NOT.test(e.name);
+      var x=exOfList(e.name,e.sets,hold?20:8,hold?40:12);if(hold)x.timed=true;return x;}));})});
   /* On the weekdays it was built for (the ones they gave, or spread through the week):
      the rest days between a muscle's sessions are where the week puts them. */
   plan.schedule="week";plan.days.forEach(function(d,i){d.wd=[w.days[i].wd];});

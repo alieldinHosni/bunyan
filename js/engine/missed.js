@@ -59,15 +59,20 @@ function missedNow(){
   if(!sp||sp.schedule!=="week")return null;
   var wk=weekDates(now),dates=[addDaysISO(wk[0],-1)].concat(wk,[addDaysISO(wk[6],1)]);
   var byId={};sp.days.forEach(function(d){byId[d.id]=d;});
+  /* A workout done on another day of this week is done, not missed (31 Dec): Tuesday's, moved to Wednesday and trained. */
+  var elsewhere={};(S.sessions||[]).forEach(function(s){if(s.dayId&&dates.indexOf(s.date)>=0){var pd=pinnedOn(sp,s.date);if(!pd||pd.id!==s.dayId)elsewhere[s.dayId]=1;}});
   var days=dates.map(function(iso){
     var ss=(S.sessions||[]).filter(function(s){return s.date===iso&&(s.entries||[]).some(function(e){return !isActivity(e.name);});});
     if(ss.length){var ex=[];ss.forEach(function(s){ex=ex.concat(s.entries||[]);});
       return {date:iso,dayId:ss[0].dayId||"done",name:ss[0].dayName||"",ex:ex,done:true,load:withSport(loadOf(ex),iso),mins:0};}
-    var d=null;
-    if(iso<now)d=iso>=programSince()?pinnedOn(sp,iso):null;
+    var d=null,sw=(S.daySwap||{})[iso];
+    /* Taken off by hand: a rest they chose, neither missed nor a free day to fill. */
+    if(sw==="rest")return {date:iso,dayId:null,name:"",ex:[],done:true,load:withSport({},iso),mins:0};
+    if(iso<now&&sw&&byId[sw])d=byId[sw];
+    else if(iso<now)d=iso>=programSince()?pinnedOn(sp,iso):null;
     else{var pl=planOn(sp,iso);d=pl.rest?null:pl.day;}
     /* An easy walk not taken is let go: it leaves nothing to make up (3.74). */
-    if(d&&d.cardio&&iso<now)d=null;
+    if(d&&(d.cardio||elsewhere[d.id])&&iso<now)d=null;
     if(!d||!d.ex.length)return {date:iso,dayId:null,name:"",ex:[],done:false,load:withSport({},iso),mins:0};
     var all=d.ex.concat(iso>=now?addsOn(iso,d.id):[]);
     return {date:iso,dayId:d.id,name:d.name,ex:d.ex,done:false,load:withSport(loadOf(all),iso),mins:dayLift({ex:all})};});

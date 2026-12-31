@@ -6,6 +6,9 @@ import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
 var AR={
+"A little more help today: the machine takes some of your weight.": "مساعدة أكثر قليلًا اليوم: الجهاز يحمل جزءًا من وزنك.",
+"You hit the top of the range last time: a little less help.": "وصلت إلى أعلى المدى المرة الماضية: مساعدة أقل قليلًا.",
+"The same help, aim for more reps.": "المساعدة نفسها، وحاول زيادة التكرارات.",
 "Dismiss": "إخفاء",
 "Dismissed.": "تم الإخفاء.",
 "Trainee in the bottom bar":"المتدربون في الشريط السفلي",

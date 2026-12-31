@@ -236,7 +236,7 @@ function startDay(dayId,past){
   S.active={id:uid(),date:past||today(),started:Date.now(),lastSet:Date.now(),activeMs:0,idx:0,
     past:past?true:undefined,ready:past?0:undefined,warm:past?"done":undefined,
     splitId:split().id,dayId:d.id,dayName:d.name,dayNotes:(d.notes||[]).slice(),
-    block:blk?{n:blk.block,week:blk.week,light:blk.light}:undefined,
+    block:blk?{n:blk.block,week:blk.week,light:blk.light}:undefined,light:inDeload()?true:undefined,
     entries:list.map(function(e){
       /* Resolved from the library as the session is created, so the record this
          workout leaves behind is right even if the plan's cached muscle is not. What

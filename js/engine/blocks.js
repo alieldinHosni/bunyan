@@ -17,9 +17,9 @@ import {liftMins, warmMins} from "../coach/landmarks.js";
 import {featOn} from "./feat.js";
 import {estMinutes} from "./dayplan.js";
 import {isActivity} from "../data/activities.js";
-import {isCompound, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
+import {exRec, isCompound, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {doseKind, phaseDose, phaseOf} from "./phase.js";
-import {fitDose, rulesFor} from "./conditions.js";
+import {fitDose, leastLeft, rulesFor} from "./conditions.js";
 import {S, split} from "../state.js";
 import {today} from "../util.js";
 import {addDays, weekStartOf} from "./schedule.js";
@@ -34,7 +34,9 @@ function blocksOn(){return featOn("blocks")&&!ownWeeks(split());}
    is before the current one began (an unplanned lighter week runs then). */
 function blockNow(date){
   if(!blocksOn()||!S.block||!S.block.start)return null;
-  return blockAt(S.block.start,date||today());}
+  var b=blockAt(S.block.start,date||today()),least=leastLeft(S.profile);
+  if(b&&b.rir<least)b=Object.assign({},b,{rir:least});
+  return b;}
 /* The planned lighter week, as inDeload() asks it. */
 function plannedLight(date){var b=blockNow(date);return !!(b&&b.light);}
 /* Called as a workout starts: begins block 1 if none has been — after an unplanned
@@ -103,11 +105,14 @@ function blockDay(exs,date){
      keeps to phases 1 and 2, whose ranges it overlaps. Then the answers move sets on top. */
   var ph=phaseOf(b.block,S.profile),R=rulesFor(S.profile),raw=exs;
   exs=exs.map(function(e){var c={};Object.keys(e).forEach(function(k){c[k]=e[k];});
-    if(isActivity(c.name)||c.timed||/\b(jumps?|hops?|bounds?|plyo)\b|Hold|Plank|Stretch|SMR/i.test(c.name))return c;
-    phaseDose(c,ph,isCompound(c.name),doseKind(c.name,movementOfEx(c.name)));if(R)fitDose(c,R);return c;});
+    if(isActivity(c.name)||c.timed||/\b(jumps?|hops?|bounds?|plyo)\b|Hold|Plank|Stretch|SMR|Pelvic Floor/i.test(c.name))return c;
+    var lo=c.lo,hi=c.hi,rest=c.rest;
+    phaseDose(c,ph,isCompound(c.name),doseKind(c.name,movementOfEx(c.name)));
+    /* Your own weight is not a load you can set: "1 to 5 push-ups, then three minutes" is no heavy phase. */
+    if(ph&&ph.n>=4&&(exRec(c.name)||{}).e==="Bodyweight"){c.lo=lo;c.hi=hi;c.rest=rest;}if(R)fitDose(c,R);return c;});
   exs=inTime(exs,raw);
   var out=b.light?exs:shiftDay(exs,shiftNow(date).shift,INFO);
-  out.forEach(function(e){if(!isActivity(e.name)&&!e.timed)e.rir=b.light?LIGHT_RIR:b.rir;});
+  out.forEach(function(e){if(!isActivity(e.name)&&!e.timed)e.rir=Math.max(b.light?LIGHT_RIR:b.rir,leastLeft(S.profile));});
   return out;}
 /* How long a day of the program takes this week: the sets and rest its workout will ask
    for (blockDay), not the program's own numbers under them. Every page that says a
