@@ -1,3 +1,9 @@
+# BUNYAN 5.45 — Training's first screen ends above the dock — 31 December 2026
+
+Owner: "This part doesn't disappear under the dock like the similar part in the Food page."
+- What would land behind the dock on Training is unseen until the page moves, then fades in, as on Food. Food's first screen is made to fit, so it knows what is under; Training's holds what it holds, so it is found by where it is (`view.js` underDock), at each drawing and when the screen turns. On a taller phone the four shortcuts fit and show.
+- The coach's missed-day card was a box in a box (page and bell), and began its second sentence "tomorrow is free".
+
 # BUNYAN 5.44 — a sheet keeps its looks while it closes — 30 December 2026
 
 Owner, of Change workout and Cardio & Sports: "When I click X the layout changes while the page is closing … it gives a bad impression as if it's an inconsistent app."

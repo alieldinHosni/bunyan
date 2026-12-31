@@ -1572,6 +1572,22 @@ await test("A sheet keeps its looks while it closes (owner, 30 Dec: 'the layout 
     return {bad,few:Object.keys(n).filter(k=>n[k]<5),left:document.querySelectorAll("#sheetgone").length};});
   eq(r,{bad:[],few:[],left:0});
 });
+await test("Training under the dock (owner, 31 Dec: \"this part doesn't disappear under the dock like the similar part in the Food page\"): nothing is half seen behind the dock before a scroll, all of it shows with one, on any phone, both languages; the coach's card is one box, and starts its sentence with a capital",async page=>{
+  await page.evaluate(async()=>{const st=await import("/js/state.js"),S=st.S,U=await import("/js/util.js"),Sc=await import("/js/engine/schedule.js"),Sp=await import("/js/data/splits.js");
+    const now=U.today(),add=n=>{const d=new Date(now+"T00:00:00");d.setDate(d.getDate()+n);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);};
+    S.prefs.wkstart=Sc.isoWeekday(add(-2));const X={Lower:["Barbell Squat","Romanian Deadlift"],Upper:["Barbell Bench Press - Medium Grip","Pullups"],Arms:["Barbell Curl"]};
+    const plan=[[-1,"Lower"],[0,"Upper"],[3,"Arms"]],days=plan.map(([n,k])=>{const d=Sp.day(k,X[k].map(x=>Sp.ex(x,3,8,12)));d.wd=[Sc.isoWeekday(add(n))];return d;});
+    const p=st.makeProgram({id:"ud",name:"Mine",days});p.schedule="week";days.forEach((d,i)=>{p.days[i].wd=d.wd;});S.programs=[p];S.activeProgram=p.id;S.progSince={id:p.id,date:add(-30)};S.sessions=[];S.profile.mins=90;
+    const V=(await import("/js/ui/view.js")).V;V.tab="train";V.train="days";V.tdate=null;});
+  const look=()=>page.evaluate(()=>{const top=document.getElementById("nav").getBoundingClientRect().top,l=[...document.querySelectorAll("#app>.training-program,#app>.training-program~*")].filter(e=>e.getBoundingClientRect().height);
+    return {half:l.filter(e=>e.getBoundingClientRect().bottom>top+1&&+getComputedStyle(e).opacity>0).length,lost:l.filter(e=>e.getBoundingClientRect().bottom<=top&&+getComputedStyle(e).opacity<1).length,hid:l.filter(e=>+getComputedStyle(e).opacity===0).length};});
+  for(const l of ["en","ar"])for(const [w,h] of [[393,793],[393,852],[360,640],[430,932],[320,568]]){await page.setViewportSize({width:w,height:h});
+    await page.evaluate(async l=>{window.scrollTo(0,0);(await import("/js/state.js")).S.prefs.lang=l;(await import("/js/ui/render.js")).render();},l);await pause(page,350);
+    const a=await look();eq([a.half,a.lost,a.hid>0],[0,0,true],l+" "+w+"x"+h+" at rest "+JSON.stringify(a));
+    await page.evaluate(()=>window.scrollTo(0,9999));await pause(page,350);eq((await look()).hid,0,l+" "+w+"x"+h+" scrolled: all shown");}
+  await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="en";(await import("/js/ui/render.js")).render();});await pause(page,300);
+  eq(await page.$eval('.cpart .reco',e=>[getComputedStyle(e).borderTopWidth,/on \w+\. [A-Z]/.test(e.querySelector("p").textContent)]),["0px",true],"one box, a capital after the full stop");
+});
 await test("Equipment drawn (4.70, owner 27 Dec): every item its own drawing, no two alike, all inside its square, in the theme's colour only",async page=>{
   const r=await page.evaluate(async()=>{const A=await import("/js/data/gearart.js"),by={},bad=[],box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:480px";document.body.append(box);
     A.ITEMS.forEach(x=>{const h=A.itemArt(x[0]);(by[h]=by[h]||[]).push(x[0]);box.innerHTML=h;const g=box.firstChild,b=g.getBBox();
