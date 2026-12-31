@@ -24,7 +24,7 @@ import {buildSome, lookup} from "../../engine/kbsearch.js";
 import {answerPick, createAsk, namesExercise, namesFood, plan as planAction, planCommand, proceed, suggestExercises} from "../agent.js";
 import {commandOf} from "../../coach/commands.js";
 import {mealName, nextMeal} from "../../engine/meals.js";
-import {FOODDB, foodName, gramsFor, nutritionFor, searchFoods, sumNutrition} from "../../engine/nutrition.js";
+import {FOODDB, foodName, gramsFor, nutritionFor, parseFoodInput, searchFoods, sumNutrition} from "../../engine/nutrition.js";
 import {allowed} from "../../engine/mealplan.js";
 import {recapOf} from "../../coach/recap.js";
 import {S, split} from "../../state.js";
@@ -97,6 +97,8 @@ function inUse(m,L){
   return m;}
 function dayTold(q){
   var rc=recapOf(q);if(!rc)return null;
+  /* "I had coffee with milk": one thing on the list, by that name. */
+  if(rc.foods.length===2&&!rc.muscles.length&&FOODDB&&(searchFoods(fold(q).replace(/^(i had|i ate|i drank|had|ate|drank|اكلت|كلت|شربت) (a |an |some )?/,""),1)[0]||{}).score===100)return null;
   /* One side off: a day that speaks of the other alone is not a day to read here. */
   if(!usesTrain())rc.muscles=[];
   if(!usesFood())return null;
@@ -106,11 +108,13 @@ var MUSCLEOF={Legs:["Quads","Hamstrings","Glutes","Calves"],Arms:["Biceps","Tric
 function recapMsg(text,rc,L){
   var items=[],miss=[],guess=false;
   rc.foods.forEach(function(x){
-    var list=[x.q],f=findFood(x.q);
+    /* "Half a loaf of baladi bread", "1/2 cup oats": the amount as the food page reads it. */
+    var sp=x.said?parseFoodInput(x.said):[],s1=sp.length===1?sp[0]:null;
+    var list=[x.q],f=findFood(x.q)||s1&&findFood(s1.query);
     if(!f&&x.parts)list=x.parts;
     (f?[f]:list.map(findFood)).forEach(function(ff,k){
       if(!ff){miss.push(f?x.q:list[k]);return;}
-      var gq=gramsFor(ff,k===0&&x.n?x.n:1,null),n=nutritionFor(ff,gq.g);
+      var gq=s1&&k===0&&(s1.qty!=null||s1.unit)?gramsFor(ff,s1.qty==null?1:s1.qty,s1.unit||null):gramsFor(ff,k===0&&x.n?x.n:1,null),n=nutritionFor(ff,gq.g);
       items.push({f:ff,g:gq.g,label:gq.label,meal:x.meal||nextMeal(today()),n:n});if(x.guess)guess=true;});});
   /* Today, with these added. */
   var now=today(),r=(S.days||{})[now]||{},had=[];

@@ -26,6 +26,9 @@ var LINES=[
   [R("(?:my weight |i )?(?:suddenly )?(?:went up|jumped|gained|jumped up|is up)(?: \\d+(?:\\.\\d+)? ?(?:kgs?|kilos?|lbs?))? (?:overnight|suddenly|in (?:a|one) (?:day|night)|since yesterday)|(?:زدت|وزني زاد|تخنت) (?:\\S+ (?:كيلو|كجم) )?(?:فجاه|مره واحده|في يوم|في ليله|بين يوم وليله)"),{f:"weigh-fluct"}],
   [R("(?:why )?(?:does |is |do )?(?:my )?weight (?:goes?|keeps? going|going)? ?up and down(?: .{1,20})?|ليه وزني بيطلع وينزل(?: .{1,12})?"),{f:"weigh-fluct"}],
   [R("(?:my|his) (?:wife|sister|friend|girlfriend|partner|daughter|cousin) (?:is |just got |got )(?:\\S+ (?:weeks|months) )?pregnant(?: now| again)?"),{f:"pregnanttrain"}],
+  [R("(?:i |ive |i just )?(?:drank|drunk|had|have) (?:a |one )(glass|cup|mug|can|bottle) of (?!water)(.+)"),{s:"log a $1 of $2"}],
+  [R("(?:انا )?شربت (كوبايه|كبايه|كاس|علبه|ازازه) (?!مايه|ميه|مياه)(.+)"),{s:"سجل $1 $2"}],
+  [R("(?:add|log) (?:a|one|another) (?:glass|cup)"),{s:"add a glass of water"}],
   [R("(?:light|day|white|bright) mode"),{s:"switch to light mode"}],[R("(?:ال)?(?:وضع|مود) (?:ال)?فاتح|خلي (?:التطبيق|الشاشه) فاتح\\S*"),{s:"switch to light mode"}],
   [R("(?:im|i am|we are|were) (?:in|at|staying (?:in|at)) (?:a |the |my )?hotel(?: .{1,24})?|(?:انا )?(?:في|قاعد في|نازل في) (?:ال)?فندق(?: .{1,24})?"),{s:"im travelling",a:"انا مسافر"}],
   [R("(?:i have |there is |theres |got )?no gym(?: (?:this|for (?:a|the)) week| today)? ?(?:just|only|i have only|but i have|i have) (?:dumbells|dumbbells|dumbell|dumbbell)s?"),{s:"i only have dumbbells"}],
@@ -46,7 +49,7 @@ function saidAs(q,after){
   if(after)for(var j=0;j<AFTER.length;j++)if(AFTER[j][0].test(after)&&AFTER[j][1].test(f))return {s:ar?AFTER[j][2].a:AFTER[j][2].s};
   for(var i=0;i<LINES.length;i++){var m=LINES[i][0].exec(f);if(!m)continue;var x=LINES[i][1];
     if(x.d){var w=m.slice(1).filter(Boolean)[0];return {d:WD[w]};}
-    return x.f?{f:x.f}:{s:(ar&&x.a||x.s).replace("$1",m[1]||"")};}
+    return x.f?{f:x.f}:{s:(ar&&x.a||x.s).replace("$1",m[1]||"").replace("$2",m[2]||"")};}
   return null;}
 
 export {saidAs};

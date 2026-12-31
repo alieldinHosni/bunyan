@@ -43,7 +43,7 @@ var NOISE=/(^| )(انا|اتا|انه|i|for|for my|النهارده|انهارد
 var AR_VERBS=EAT.split("|").concat(TRAIN.split("|")).filter(function(w){return /[؀-ۿ]/.test(w);}).join("|");
 var VERB_START=new RegExp(" (و ?)?((كمان|برضه|برضو|وبعدين|بعدين) )?(?=("+AR_VERBS+")( |$))","g");
 function clausesOf(f){
-  return f.replace(VERB_AFTER_WA,"$1، ").replace(VERB_START,"، ").split(/[،,.؟?!؛;:\n]+| ثم | بعدين | and then | then /).map(function(x){return x.trim();}).filter(Boolean);}
+  return f.replace(VERB_AFTER_WA,"$1، ").replace(VERB_START,"، ").split(/(?:[،,؟?!؛;:\n]|\.(?!\d))+| ثم | بعدين | and then | then /).map(function(x){return x.trim();}).filter(Boolean);}
 
 function recapOf(text){
   var f=" "+fold(text)+" ";
@@ -65,16 +65,16 @@ function recapOf(text){
     body=body.replace(/(قد ايه|how much|how many)/g," ");
     /* One food per "and": "eggs and sweets", "بيض و سكريات". A food "in a sandwich" stays
        one: the chat tries it as the sandwich first. */
-    body.split(/ و | and | with | مع |\+/).forEach(function(x){
+    body.replace(/ و(?=[\d٠-٩])/g," و ").split(/ و | and | with | مع |\+/).forEach(function(x){
       /* "3 eggs", "2 slices of toast", "بيضتين": how many, when it was said. */
-      var mk=/^ *(?:(\d+(?:\.5)?)|(a couple of|two|three|four|half|نص|اتنين|تلات|تلاته|اربع|اربعه)) (?!g |gram|جرام|جم|ml|kg|k )/.exec(x),many=mk?mk[1]?+mk[1]:{"a couple of":2,two:2,three:3,four:4,half:.5,"نص":.5,"اتنين":2,"تلات":3,"تلاته":3,"اربع":4,"اربعه":4}[mk[2]]:0;
+      var said=x.replace(NOISE," ").replace(NOISE," ").replace(/\s+/g," ").trim(),mk=/^ *(?:(\d+(?:\.5)?)|(a couple of|two|three|four|half|نص|اتنين|تلات|تلاته|اربع|اربعه)) (?!g |gram|جرام|جم|ml|kg|k )/.exec(x),many=mk?mk[1]?+mk[1]:{"a couple of":2,two:2,three:3,four:4,half:.5,"نص":.5,"اتنين":2,"تلات":3,"تلاته":3,"اربع":4,"اربعه":4}[mk[2]]:0;
       if(mk)x=x.slice(mk[0].length).replace(/^ *(slices?|pieces?|cups?|cans?|bowls?|plates?|حبه|حبات|قطع|شرايح|رغيف|علب|علبه|اطباق|كوبايات) (of )?/,"");
       var q=x.replace(NOISE," ").replace(NOISE," ").replace(/^و /," ").replace(/\s+/g," ").trim();
       if(!q||q.length<2||/^\d+$/.test(q))return;
       /* "فول وعيش": the "and" written onto the next word. Kept whole (a food may begin
          with و, ورق عنب), with its pieces for the chat to try when the whole is no food. */
       var parts=q.split(/ و(?=[؀-ۿ]{2})/);
-      foods.push({q:q,parts:parts.length>1?parts:null,meal:meal,n:many||1,guess:guess||!many});});});
+      foods.push({q:q,said:said,parts:parts.length>1?parts:null,meal:meal,n:many||1,guess:guess||!many});});});
   /* A day told: more than one thing, or a request to put it in the day. A single food is
      the plain food log's. */
   var things=foods.length+(muscles.length?1:0);
