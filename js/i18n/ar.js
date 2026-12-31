@@ -13,6 +13,7 @@ var AR={
 "{d} is a rest day.":"{d} يوم راحة.","On {w}: {d}. {n} exercises, about {m} min.":"{w}: {d}. عدد التمارين {n}، حوالي {m} دقيقة.","Your program is a rotation: each day done or missed moves the rest along.":"برنامجك بالتناوب: كل يوم تتمرن فيه أو يفوتك يغيّر موعد ما بعده.",
 "Set my target to {k} kcal":"اجعل هدفي {k} سعرة",
 "Your target is {k} kcal a day now, from your own log.":"هدفك الآن {k} سعرة يوميًا، من سجلك.",
+"Your fat target is {n} g a day.":"هدفك من الدهون {n} جم يوميًا.","Your carbs target is {n} g a day.":"هدفك من النشويات {n} جم يوميًا.",
 "Core and abs":"وسط الجسم والبطن","Hamstrings and glutes":"الفخذ الخلفي والمؤخرة","Read only. Nothing here touches your own log.":"للاطلاع فقط. لا شيء هنا يغيّر سجلك.",
 "Nobody yet. Ask a friend to tap Share my progress and send you the code.":"لا أحد بعد. اطلب من صديقك أن يضغط «شارك تقدّمي» ويرسل لك الرمز.","Paste the code they sent you":"الصق الرمز الذي وصلك",
 "Added weight":"الوزن المضاف","Delete warm-up?":"تحذف مجموعة الإحماء؟","Foods":"أطعمة","Open Coach":"افتح الكوتش","Smaller":"تصغير","Show the whole conversation":"اعرض المحادثة كاملة"," ml":" مل",

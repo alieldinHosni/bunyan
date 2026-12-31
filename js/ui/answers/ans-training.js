@@ -207,6 +207,8 @@ function aFaq(a,q,it){
   var ok=[],add=function(s){ok=ok.concat(guardNums(s));},b0;
   f.a.forEach(function(x){
     if(x.p&&!x.if)add(x.p);if(x.n)add(x.n);if(x.l)x.l.forEach(add);});
+  /* "And carbs?", after the protein: their own number first. */
+  var mg=it.mac&&num((S.goals||{})[it.mac]);if(mg>0){var ms=fill(t(it.mac==="f"?"Your fat target is {n} g a day.":"Your carbs target is {n} g a day."),{n:mg});p(a,ms);add(ms);}
   f.a.forEach(function(x){
     if(x.mine){b0=a.b.length;if(FAQMINE[f.id])FAQMINE[f.id](a,q,it);
       a.b.slice(b0).forEach(function(y){add(y.p||y.n||"");(y.l||[]).forEach(add);});}

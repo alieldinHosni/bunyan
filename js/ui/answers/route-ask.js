@@ -600,7 +600,7 @@ function askOne(q,id,lang){
     /* The workout's own suggestion: a machine taken is a request, not a question. */
     if(id==="busy"){var cb=null;try{cb=planCommand({cmd:"ex.busy"});}catch(e){cb=null;}
       if(cb)return {q:text,id:"app",at:Date.now(),b:[],acts:cb.acts||[],ag:cb,lang:L};}
-    if(SAID&&(SAID.d||faqById(SAID.f))){byR=true;if(SAID.d){iid="tomorrow";it.wd=SAID.d;}else{iid="faq";it.faq=faqById(SAID.f);}}
+    if(SAID&&(SAID.d||faqById(SAID.f))){byR=true;if(SAID.d){iid="tomorrow";it.wd=SAID.d;}else{iid="faq";it.faq=faqById(SAID.f);it.mac=SAID.mac;}}
     else if(!id){
       /* The hard limits first, whatever else the question seems to be. */
       var sit=null,cm=null;
