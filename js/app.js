@@ -101,7 +101,10 @@ document.addEventListener("touchstart",function(ev){
   swipe=el?{el:el,x:ev.touches[0].clientX,y:ev.touches[0].clientY,at:Date.now()}:null;
 },{passive:true});
 /* Training's week follows the finger while it drags, so the swipe is felt before it lands. */
-function dragOff(sw){if(sw&&sw.drag){sw.el.classList.remove("drag");sw.el.style.removeProperty("translate");sw.el.style.removeProperty("opacity");}}
+/* done: the week changes under it, so it does not glide back to where it was dragged from: the new one came in from there. */
+function dragOff(sw,done){if(sw&&sw.drag){
+  if(done){sw.el.style.removeProperty("translate");sw.el.style.removeProperty("opacity");void sw.el.offsetWidth;}
+  sw.el.classList.remove("drag");sw.el.style.removeProperty("translate");sw.el.style.removeProperty("opacity");}}
 document.addEventListener("touchmove",function(ev){
   var sw=swipe;if(!sw||sw.el.getAttribute("data-swipe")!=="week"||ev.touches.length!==1)return;
   var dx=ev.touches[0].clientX-sw.x,dy=ev.touches[0].clientY-sw.y;
@@ -114,10 +117,9 @@ document.addEventListener("touchmove",function(ev){
 document.addEventListener("touchcancel",function(){dragOff(swipe);swipe=null;},{passive:true});
 document.addEventListener("touchend",function(ev){
   var sw=swipe;swipe=null;
-  dragOff(sw);
-  if(!sw||!ev.changedTouches.length)return;
-  var dx=ev.changedTouches[0].clientX-sw.x,dy=ev.changedTouches[0].clientY-sw.y;
-  if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-sw.at>700)return;
+  if(!sw||!ev.changedTouches.length){dragOff(sw);return;}
+  var dx=ev.changedTouches[0].clientX-sw.x,dy=ev.changedTouches[0].clientY-sw.y,far=!(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-sw.at>700);
+  dragOff(sw,far);if(!far)return;
   /* Content follows the finger: dragging left brings the next day in. */
   var step=dx<0?1:-1;
   if(document.documentElement.getAttribute("dir")==="rtl")step=-step;
@@ -365,6 +367,7 @@ initExSwipe({
   follow:function(step,f){var nt=mtabs()[mtabs().indexOf(V.tab)+step];if(nt){dockFollow(nt,f);bgFollow(GROUND[nt],f);}},
   land:function(step,ms){var nt=mtabs()[mtabs().indexOf(V.tab)+step];if(nt){dockLand(nt,ms);bgLand(GROUND[nt],ms);}},
   back:function(ms){dockBack(ms);bgBack(ms);},
+  at:function(k){return k==="tab"?V.tab+(V.sheet||"")+(V.team?"t":"")+(V.pset?"s":""):k==="ex"?V.logIdx:ptabNow(k);},
   go:function(step,k){
     /* The same move as the dock's tap, without its page entrance: the swipe brought the
        page in itself. */

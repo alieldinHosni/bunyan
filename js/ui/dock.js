@@ -331,6 +331,13 @@ function letGo(open){
   traveling=false;
   /* A slow tap that never moved is still a tap: on the open tab it goes back to the top of its page. */
   if(go)requestAnimationFrame(function(){requestAnimationFrame(function(){to.click();});});}
+/* The browser drops the click of a tap made just after a swipe (it takes it for a hand that stops the page). The tab was
+   tapped all the same: no click within a moment, and it is opened here; one that comes late is not a second tap. */
+function sure(b){
+  var t=setTimeout(function(){t=0;b.click();},90),
+      on=function(ev){if(!ev.isTrusted||!b.contains(ev.target))return;if(t){clearTimeout(t);t=0;}else{ev.preventDefault();ev.stopPropagation();}off();},
+      off=function(){document.removeEventListener("click",on,true);};
+  document.addEventListener("click",on,true);setTimeout(off,400);}
 function initDockHold(){
   var nav=document.getElementById("nav");if(!nav)return;
   nav.addEventListener("pointerdown",function(ev){
@@ -344,7 +351,7 @@ function initDockHold(){
       else if(Math.abs(ev.clientY-g.y0)>SLIP*2){letGo(false);return;}}
     if(!g)return;g.x=ev.clientX;if(g.on)light();});
   nav.addEventListener("pointerup",function(ev){if(!g||ev.pointerId!==g.id)return;
-    var r=g.dock.getBoundingClientRect();letGo(ev.clientY>r.top-OFF);});
+    var r=g.dock.getBoundingClientRect(),b=!g.on&&!g.moved&&ev.target.closest&&ev.target.closest(".dock-b");letGo(ev.clientY>r.top-OFF);if(b)sure(b);});
   nav.addEventListener("pointercancel",function(ev){if(g&&ev.pointerId===g.id)letGo(false);});
   nav.addEventListener("contextmenu",function(ev){if(ev.target.closest(".dock"))ev.preventDefault();});}
 

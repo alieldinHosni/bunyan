@@ -79,6 +79,8 @@ function underDock(a){
   var y=window.scrollY,hid=false,l=[];for(var e=p;e;e=e.nextElementSibling)l.push([e,e.getBoundingClientRect()]);
   l.forEach(function(x){hid=hid||x[1].height>0&&x[1].bottom+y>top;x[0].classList.toggle("under",hid);});}
 function syncStuck(e){
+  /* Held still under a sheet: what the finger does to the sheet is no scroll of the page. */
+  if(e&&document.body.style.position==="fixed")return;
   syncMore(!!(e&&e.type==="scroll"));
   var st=document.querySelector("#app .pgstick"),hd=document.querySelector("#app .pghead");if(!st||!hd)return;
   var top=parseFloat(getComputedStyle(hd).top)||0;

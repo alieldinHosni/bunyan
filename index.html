@@ -1737,9 +1737,8 @@ body.kbleave .srch .srch-hide,body.kbleave .srch .srch-title{display:none}
 /* Inside the bar's card: no card of its own, only a hairline under the bar. */
 .dnav-card .dbcal{margin:0 var(--s2);padding:var(--s3) var(--s1) var(--s3);border:0;border-top:1px solid var(--hair);border-radius:0;background:none}
 .dbcal-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.dbgrid{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px;
-
-  gap:max(0px,min(5px,calc((100% - 7 * 44px) / 6)))}/* As wide as 5px where there is room, and never so wide that a day falls under the
+.dbgrid{display:grid;grid-template-columns:repeat(7,1fr);margin-top:10px;row-gap:4px;
+  column-gap:max(0px,min(5px,calc((100% - 7 * 44px) / 6)))}/* As wide as 5px where there is room, and never so wide that a day falls under the
      44px hit-area minimum. */
 .dbwk{text-align:center;font-size:calc(11px*var(--ar)*var(--tx));font-weight:700;color:var(--dim);padding-bottom:4px}
 .dbday{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -2333,6 +2332,7 @@ path.line[data-anim]{animation:drawOn var(--m-reveal) var(--e-decel) forwards}
 .bsch-wk li,.bsch-cy li{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .bsch-wk li>span,.bsch-cy li>span{font-size:calc(11px*var(--ar)*var(--tx));font-weight:700;letter-spacing:.02em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .bsch-wk li.on>span{color:var(--text)}
+[data-text] .bsch-wk li>span{--tx:1;letter-spacing:0}
 .bsch-wk b,.bsch-cy b{display:flex;align-items:center;justify-content:center;gap:2px;width:34px;height:34px;border-radius:50%;
   border:1.5px dashed var(--border);color:var(--dim)}
 .bsch-wk li.on b,.bsch-cy li.on b{border:0;background:linear-gradient(180deg,var(--accent),var(--accent-deep));color:var(--onAccent);
@@ -3415,6 +3415,8 @@ textarea.afnl.warn{border-color:var(--warning)}
 .affield{min-height:48px;border-radius:var(--r2);padding:0 16px;font-size:calc(16px*var(--tx))}
 .aftiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .aftiles.ng3{grid-template-columns:repeat(3,1fr);margin-top:14px}
+/* Three beside each other: the number is never cut, the unit goes under it when there is no room (31 Dec: 84.5 read as 4.5). */
+.aftiles.ng3 .aftile{padding-inline:var(--s3)}.aftiles.ng3 .aftile-v{flex-wrap:wrap;column-gap:4px;row-gap:0}.aftiles.ng3 .aftile-v input{flex-shrink:0;font-size:min(24px,6vw)}.aftiles.yt .aftile-v i{flex-basis:100%}
 .aftile{display:flex;flex-direction:column;gap:6px;min-width:0;background:var(--surface);
   border:1px solid transparent;border-radius:var(--r2);padding:14px 16px}
 .aftile:focus-within{border-color:var(--accent)}
@@ -3697,7 +3699,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
 /* On a phone too narrow for both, the halves wrap under the spans rather than cut them. */
 .pgfilt{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:10px}
 .pgfilt>.pgrange{flex:1 1 226px;min-width:0;margin-top:0}
-.pgfilt>.pghalf{flex:1 0 100px;max-width:120px;margin-top:0}
+.pgfilt>.pghalf{flex:1 1 100%;margin-top:0}
 .pgfilt>.pgrange .seg-b{padding:0 1px;font-size:calc(12.5px*var(--ar)*var(--tx));text-overflow:clip}
 .pgfilt+.pgcard,.pgfilt+.empty{margin-top:var(--s4)}
 .pghalf .seg-i{width:22px;height:22px}
@@ -4285,7 +4287,7 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 .exl-row.did .exl-n{background:var(--ok);color:var(--onOk)}
 .exl-n svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .exl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.exl-t b{font-size:calc(15px*var(--tx));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exl-t b{font-size:calc(15px*var(--tx));font-weight:700}
 .exl-t small{font-size:calc(12.5px*var(--ar)*var(--tx));color:var(--dim)}
 .exl-cur{flex:none;font-size:calc(11px*var(--ar)*var(--tx));font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accentHi)}
 
@@ -4922,7 +4924,7 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
 .bcov-l{flex:1;min-width:0;list-style:none;margin:0;padding:0;display:grid;gap:var(--s2)}
 .bcov-l li{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) 28px;align-items:center;gap:var(--s2);font-size:calc(12px*var(--ar)*var(--tx));color:var(--sub)}
 [data-text] .bcov-l li>span{white-space:normal}
-.bcov-l li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcov-l li>span{overflow-wrap:anywhere}
 .bcov-l li.low>span,.bcov-l li.low em{color:var(--text);font-weight:700}
 .bcov-l em{font-style:normal;text-align:end}
 .bcov-t{position:relative;display:block;height:5px;border-radius:var(--rpill);background:var(--bar-track)}
@@ -5233,7 +5235,9 @@ body.noanim .run-map .now-r,body.noanim .run-gps::before{animation:none}
 .libtrow,.pkrow{content-visibility:auto;contain-intrinsic-size:auto 76px}
 .exgrid>.excard{content-visibility:auto;contain-intrinsic-size:auto 221px}
 .libmore{display:block;margin:14px auto 0}
-.libtrow .trow-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* A name is read whole: two lines when it needs them (31 Dec), as the largest letters already had it. */
+:is(.libtrow .trow-n,.exl-t b,.drow-n){white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-wrap:pretty}
+[data-text] :is(.libtrow .trow-n,.exl-t b,.drow-n){-webkit-line-clamp:3}
 .exd-form2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
 .exd-form2 figure{position:relative;margin:0;border-radius:var(--r4);overflow:hidden;border:1px solid var(--border);background:var(--raised);aspect-ratio:4/3}
 .exd-form2 img{width:100%;height:100%;object-fit:cover;display:block}
@@ -6686,7 +6690,6 @@ details.zcard[open]>summary{margin-bottom:var(--s2)}
    at the end; a view at least a screen tall, so changing tab never shortens the page
    under the finger. */
 .psec .pgfilt{justify-content:flex-end;margin:0 0 var(--s3)}
-.psec .pgfilt>.pghalf{flex:0 0 132px;max-width:132px}
 #app .psec[data-pswipe="ptab"]{min-height:calc(100dvh - 200px)}
 /* A choice in a sheet (settings.js choose, 3.36): its picture at the start, its name, a
    ring at the end that fills when it is the one, as in the assessment. */
@@ -7265,7 +7268,7 @@ button.fw-s::after{content:"";position:absolute;inset:-12px -20px}
 .fs-ws{margin:0 0 var(--s4)}.fs-ws b{display:inline}
 /* The one main button */
 #app .fs-go,:is(#sheet,#sheetgone) .fs-go{display:flex;align-items:center;justify-content:space-between;flex:none;width:100%;height:68px;margin:var(--s4) 0 0;padding:0;padding-inline:var(--s5) 10px;border-radius:var(--rpill);font-size:21px;font-weight:700;letter-spacing:-.01em;text-align:start;text-transform:none}
-.fs-go>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-go>span:first-child{min-width:0;line-height:1.15;text-wrap:balance}
 .fs-go-c{flex:none;display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;border:2.25px solid currentColor;border-radius:50%}
 #app .fs-go-c .fs-ic,:is(#sheet,#sheetgone) .fs-go-c .fs-ic{width:26px;height:26px;stroke-width:2.6}
 .tm [data-tmdrop]{color:var(--danger)}
@@ -7802,6 +7805,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 #app :is(.pgrange,.pghalf,.tplanseg){height:var(--hit);grid-template-rows:minmax(0,1fr);padding:3px;border:0;border-radius:var(--rpill);background:var(--fs-well);box-shadow:none}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-ind{top:3px;bottom:3px;inset-inline-start:3px;width:calc((100% - 6px) / var(--n));border-radius:var(--rpill);box-shadow:none}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-b{min-height:0;height:auto;align-self:stretch;border-radius:var(--rpill);font-size:calc(15px*var(--tx));font-weight:600}
+@media (max-width:340px){#app :is(.pghalf,.tplanseg) .seg-b{font-size:calc(13px*var(--tx));padding:0}#app .pghalf .seg-b svg{display:none}#app .wkdots i{width:min(38px,10vw);height:min(38px,10vw)}}
 #app :is(.pgrange,.pghalf,.tplanseg) .seg-b:not(.on){color:color-mix(in srgb,var(--sub) 78%,var(--text))}
 
 #app .pgfilt{margin:var(--s3) 0 0}

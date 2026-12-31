@@ -271,7 +271,7 @@ function busyHere(e){
   return busyAlts(e.name,{gear:S.gear,limits:limitsOf(S.profile),skip:S.skip||[],taken:tk,done:dn,fav:isFav});}
 function busySays(x){
   var l=null;if(x.done)(S.sessions||[]).some(function(s){return (s.entries||[]).some(function(e){if(e.name===x.name&&(e.sets||[]).length){l=e.sets[e.sets.length-1];return true;}});});
-  return esc(t(x.e||"Other"))+' · '+(l&&num(l.w)>0?esc(t("last time"))+' <span class="num">'+esc(fmtW(num(l.w)))+' × '+num(l.r)+'</span>':esc(t(x.same?"the same movement":"the same muscle")));}
+  return esc(t(x.e||"Other"))+' · '+(l&&num(l.w)>0?esc(t("last time"))+' '+numsS(fmtW(num(l.w)))+' × <span class="num">'+num(l.r)+'</span>':esc(t(x.same?"the same movement":"the same muscle")));}
 
 function vSheet(){
   if(!V.sheet)return "";
@@ -781,7 +781,7 @@ function vSheet(){
   else if(V.sheet==="text"){
     b='<h2>'+esc(V.sd.title)+'</h2><p class="tiny" style="margin:2px 0 12px">'+esc(V.sd.note||"")+'</p>'
      +'<input id="txt" value="'+esc(V.sd.value||"")+'" placeholder="'+esc(V.sd.ph||"")+'">'
-     +'<button class="btn" data-savetext="1">Save</button>';
+     +'<button class="btn" data-savetext="1">'+t("Save")+'</button>';
   }
   /* The food group's sheets live in views/addfood.js — three modes and the manual
      entry are more than belongs inline among twenty others. */
@@ -1015,7 +1015,8 @@ function vSheet(){
         :V.sd.ret?'<button class="exd-back" data-exback="1"><span class="ico ico-chev" aria-hidden="true"></span>'+esc(t(V.sd.ret.s==="exercise"?"Back to the list":"Cool down"))+'</button>':'');
     if(exVariant(nD))b+='<p class="exd-var">'+esc(t(exVariant(nD)))+'</p>';
     /* Why the coach picked it, where a rule of its own did (engine/build.js whyFor). */
-    var whD=whyIn(nD);
+    /* As it was when the page opened: a tap on the heart changed the reason, and with it moved everything below. */
+    if(V.sd.why===undefined)V.sd.why=whyIn(nD);var whD=V.sd.why;
     if(whD)b+='<p class="exd-why">'+esc(t(whD[0]).replace("{m}",whD[1].m?tm(whD[1].m):""))+'</p>';
     /* During the workout: how many to leave in reserve and the tempo, a tap from their
        meaning. They are here, behind the drawing, not on the page being worked from. */
@@ -1160,9 +1161,8 @@ function vSheet(){
   else if(V.sheet==="coach"){
     var F=friends(),names=Object.keys(F);
     b='<h2>'+t("Friends I follow")+'</h2><p class="tiny" style="margin:2px 0 14px">'
-     +'Read only. Nothing here touches your own log.</p>';
-    if(!names.length)b+='<p class="tiny">Nobody yet. Ask a friend to tap Share my progress '
-      +'and send you the code.</p>';
+     +t("Read only. Nothing here touches your own log.")+'</p>';
+    if(!names.length)b+='<p class="tiny">'+t("Nobody yet. Ask a friend to tap Share my progress and send you the code.")+'</p>';
     names.forEach(function(n){
       var st=snapStats(F[n]);
       b+='<div class="card"><div class="row"><h3>'+esc(n)+'</h3>'
@@ -1172,16 +1172,16 @@ function vSheet(){
        +'<div><div class="tiny">'+t("Volume")+'</div><div class="big" style="font-size:19px">'+Math.round(st.vol/1000)+'k</div></div>'
        +'<div><div class="tiny">'+t("Weight")+'</div><div class="big" style="font-size:19px">'+(st.avg7||st.weight||"—")+'</div></div>'
        +'</div>';
-      if(st.last)b+='<p class="tiny mt">Last trained '+shortd(st.last)+'</p>';
+      if(st.last)b+='<p class="tiny mt">'+t("Last trained")+' '+shortd(st.last)+'</p>';
       if(st.body.length>1)b+=sparkline(st.body.map(function(x){return x[1];}),
         st.body.map(function(x){return shortd(x[0]);}),"var(--accent)");
       var pk=Object.keys(st.prs).slice(0,6);
       if(pk.length){b+='<div class="tiny mt">'+t("Best lifts")+'</div>';
         pk.forEach(function(k){b+='<div class="row" style="font-size:13px;margin-top:3px">'
-          +'<span class="dim">'+esc(k)+'</span><span class="num">'+st.prs[k][0]+' × '+st.prs[k][1]+'</span></div>';});}
-      b+='<button class="btn d sm mt" data-unfollow="'+esc(n)+'">Remove '+esc(n)+'</button></div>';});
+          +'<span class="dim">'+esc(exName(k))+'</span><span class="num">'+st.prs[k][0]+' × '+st.prs[k][1]+'</span></div>';});}
+      b+='<button class="btn d sm mt" data-unfollow="'+esc(n)+'">'+esc(t("Remove {x}").replace("{x}",n))+'</button></div>';});
     b+='<div class="sec">'+t("Add or update a friend")+'</div>'
-     +'<textarea id="fp" placeholder="Paste the code they sent you" style="width:100%;height:120px;'
+     +'<textarea id="fp" placeholder="'+t("Paste the code they sent you")+'" style="width:100%;height:120px;'
      +'background:var(--raised);color:var(--text);border:1px solid var(--border);border-radius:11px;'
      +'padding:12px;font-size:12px"></textarea>'
      +'<button class="btn" data-addfriend="1">'+t("Add them")+'</button>';

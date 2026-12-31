@@ -808,7 +808,7 @@ function register(){
     d[f]=Math.max(lo,Math.round((d[f]+(+a[1])*STEP[f])/STEP[f])*STEP[f]);
     var v=document.getElementById("tm_v_"+f),w=document.getElementById("tm_w_"+f);if(v)v.textContent=fmtN(d[f]);if(w)w.innerHTML=was(f,base,d[f]);if(v)v.classList.toggle("ch",d[f]!==base);saveDB();syncBar(x);return;});
   key("tmcopy",function(D){var x=byId(people(),D.tmcopy);if(!x||!x.up.prog)return;keepForm();var p=takeProgram(x.up.prog);p.name=(planName(x.up.prog.program.name)+" · "+(x.name||"")).slice(0,60);addProgram(p,false);V.team.d.program=p.id;saveDB();render();
-    toast(fill(t("{x} is in My program, All programs. Edit it there, then come back and send it."),{x:p.name}));return;});
+    toast(fill(t("{x} is in Training > Programs. Edit it there, then come back and send it."),{x:p.name}));return;});
   has("tmtick",function(D){var a=D.tmtick.split("|"),o=offOf(a[0]);o[a[1]]=!o[a[1]];render();return;});
   key("tmtake",function(D){take(D.tmtake);return;});
   key("tmno",function(D){var h=byId(helpers(),D.tmno);if(!h||!h.wait)return;answered(h,weigh(h.wait.ch,{}).list.filter(function(r){return r.j.same;}).map(function(r){return r.c.f;}));saveDB();render();return;});}

@@ -250,7 +250,7 @@ function vFoodToday(dsel){
   var unit=glassUnit(g.water);
   h+='<div class="fwater fs-water"><button class="fs-wb" data-sheet="fwater" aria-label="'+esc(t("Water")+" "+r1(num(r.water)/1000)+" "+ofL(g.water))+'">'
    +waterGlass(g.water?num(r.water)/g.water:0)+'<span><b class="num">'+r1(num(r.water)/1000)+'</b><small>'+esc(ofL(g.water))+'</small></span></button>'
-   +hb('<button class="fwater-add" data-water="'+unit+'" aria-label="'+esc(t("Add")+" "+unit+" ml "+t("Water"))+'">'+fi("plus")+'<span>'+esc(t("Glass"))+'</span></button>')+'</div>'
+   +hb('<button class="fwater-add" data-water="'+unit+'" aria-label="'+esc(t("Add")+" "+unit+tu(" ml")+" "+t("Water"))+'">'+fi("plus")+'<span>'+esc(t("Glass"))+'</span></button>')+'</div>'
    +goBtn('data-addfood="'+esc(nextMeal(dsel))+'"',esc(t("Add food")),"plus","fadd")+'</div>';
   /* What is only sometimes there comes after the day itself: what is behind for the hour,
      and for a person using Food alone, weight, steps and the day's reminder. */
@@ -412,7 +412,7 @@ function vMyFoods(){
     mf.slice().reverse().forEach(function(f){
       var sv=(f.s&&f.s[0]&&f.s[0][0])||"100 g";
       h+='<div class="drow" data-k="mf:'+esc(f.id)+'">'+drm("data-rmmyfood",f.id,f.n)
-       +'<button class="dmain" data-myfood="'+esc(f.id)+'">'+foodPic(f)+'<span class="dtext"><span class="drow-n">'+esc(f.n)+'</span>'
+       +'<button class="dmain" data-myfood="'+esc(f.id)+'">'+foodPic(f)+'<span class="dtext"><span class="drow-n" dir="auto">'+esc(f.n)+'</span>'
        +'<span class="drow-s">'+esc(sv)+'<i class="ddot"></i>'+fmtN(f.kcal)+tu(" kcal")+'<i class="ddot"></i>'
        +esc(t("P:"))+' '+r1(f.p)+tu("g")+'</span></span><span class="ico ico-chev" aria-hidden="true"></span></button></div>';});
     h+='</div>';}
@@ -534,7 +534,7 @@ function goalCard(){
      +'<div class="aftiles ng3">'+afTile("g_p",t("Protein"),t("g"),g.p,"0","numeric")+afTile("g_c",t("Carbs"),t("g"),g.c,"0","numeric")+afTile("g_f",t("Fat"),t("g"),g.f,"0","numeric")+'</div>'
      +'<p class="afnote">'+esc(t("Your macros add up to {m} kcal.")).replace("{m}",fig(fmtN(mk)))+'</p>'
      +(Math.abs(gap)>40?'<button class="btn g sm afit" data-fitmacros="1">'+esc(t("Fix it for me"))+'</button>':'')
-     +'<div class="aftiles">'+afTile("g_water",t("Water"),"ml",g.water,"0","numeric")+afTile("g_steps",t("Steps"),"",g.steps,"0","numeric")+'</div>'
+     +'<div class="aftiles">'+afTile("g_water",t("Water"),t("ml"),g.water,"0","numeric")+afTile("g_steps",t("Steps"),"",g.steps,"0","numeric")+'</div>'
      +'<div class="tgacts">'+hb('<button class="btn" data-savegoals="1">'+esc(t("Save"))+'</button>')
      +'<button class="btn g" data-tgedit="0">'+esc(t("Cancel"))+'</button></div></section>';}
   return h;}

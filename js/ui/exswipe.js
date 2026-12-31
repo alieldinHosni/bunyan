@@ -31,7 +31,7 @@ import {tap} from "./view.js";
 import {peekArts} from "./art.js";
 import {onImg} from "../data/exercises.js";
 
-var H=null,st=null,lockUntil=0,swallowUntil=0;
+var NEXT=null,H=null,st=null,lockUntil=0,swallowUntil=0;
 var EDGE=20,SLOP=10,RATIO=1.3;
 /* A whole page (a main tab, a plan page's tab) asks for a plainer sideways drag than an
    exercise does: further (PSLOP), more level (PRATIO), and never while the page is
@@ -68,6 +68,8 @@ function holdsTouch(el,p){
   return !!f&&!(kindOf(p)==="ex"&&f.matches("input")&&f!==document.activeElement);}
 
 function onStart(ev){
+  /* A new finger is a new tap: only the swipe's own click is swallowed (31 Dec: the first tap after any swipe did nothing for 0.4 s). */
+  swallowUntil=0;
   /* A second finger, or an end never heard: what was being dragged goes back, and its neighbour with it. */
   cancel();
   if(!H||ev.touches.length!==1||Date.now()<lockUntil)return;
@@ -282,7 +284,9 @@ function springBack(p,s){
       a.onfinish=function(){nb.remove();};setTimeout(function(){if(nb.parentNode)nb.remove();},600);}}
   if(isReduced()){p.style.transition="";p.style.transform="";p.style.opacity="";return;}
   p.style.transition="transform 320ms cubic-bezier(0.2,0,0,1),opacity 320ms ease";
-  p.style.transform="";p.style.opacity="";}
+  p.style.transform="";p.style.opacity="";
+  /* Left on, the page's next move (the back swipe) eased after the finger. */
+  setTimeout(function(){if(/^transform 320ms/.test(p.style.transition))p.style.transition="";},360);}
 
 function cancel(){var s=st;st=null;if(s&&s.mode==="h")springBack(s.p,s);}
 
@@ -343,12 +347,13 @@ function slidePlan(s,step){
   if(s.k==="tab"&&H.land)H.land(step,ms);
   /* The words change colour as the highlight arrives under them, not after it has. */
   if(s.g)s.g.querySelectorAll(".seg-b").forEach(function(b,i){b.classList.toggle("on",i===Math.round((s.i0||0)+step));});
-  var nb=s.nb,p=s.p,out=dx<0?-w:w;s.nb=null;
+  var nb=s.nb,p=s.p,out=dx<0?-w:w,was=H.at?H.at(s.k):null;s.nb=null;
   document.documentElement.classList.add("pgmoving");
   var fin=false,end=function(){if(fin)return;fin=true;
     /* The real tab is drawn now that nothing moves: exactly where the one that came in
        stands, so swapping one for the other cannot be seen. */
-    H.go(step,s.k);
+    /* Somewhere else already, by a tap while it moved: that is where they are. */
+    if(!H.at||H.at(s.k)===was)H.go(step,s.k);
     /* A main tab lands as the whole page: Progress has a pane of its own views inside it,
        and lining that up with the top of the page that came in scrolled the page down by
        its height (owner, 10 Nov: "opens then shifts the whole page upwards"). */
@@ -377,7 +382,9 @@ function slidePlan(s,step){
        frosted, and over the real one it blurred the real one's rows into its own, which
        read as the program rows flashing (owner, 5 Nov). */
     var drop=function(){if(np)np.style.visibility="";if(nb)nb.remove();
-      if(!document.querySelector(".stillcopy"))document.documentElement.classList.remove("pgmoving");};
+      if(!document.querySelector(".stillcopy"))document.documentElement.classList.remove("pgmoving");
+      /* A tab tapped while this one was still arriving: on to it. */
+      if(NEXT){var n=NEXT;NEXT=null;var bt=document.querySelector(LIVE+' [data-'+n[0]+'="'+n[1]+'"]');if(bt)bt.click();}};
     if(!nb||!ims.length){drop();return;}
     if(np)np.style.visibility="hidden";
     /* Half a second at most (a fifth was too short on a phone: the picture came in after
@@ -397,7 +404,7 @@ function slidePlan(s,step){
 function slideTab(k,to){
   var p=pane();if(!p||!H||!H.peek||isReduced()||st)return false;
   if(kindOf(p)!==k)return false;
-  if(document.documentElement.classList.contains("pgmoving"))return true;
+  if(document.documentElement.classList.contains("pgmoving")){NEXT=[k,to];return true;}
   var g=tabsOf();if(!g)return false;
   var bs=[].slice.call(g.querySelectorAll(".seg-b")),
       from=bs.findIndex(function(b){return b.classList.contains("on");}),

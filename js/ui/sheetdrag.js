@@ -77,7 +77,8 @@ document.addEventListener("touchmove",function(ev){
    and only then close. */
 function end(){
   if(!on||!box)return;
-  var b=box, moved=dy, v=vel;
+  /* Held still before it was let go: a change of mind, not a flick. */
+  var b=box, moved=dy, v=Date.now()-lastT>120?0:vel;
   on=false; box=null;
   b.classList.remove("dragging");
   b.classList.add("settling");

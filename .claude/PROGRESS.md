@@ -1,3 +1,15 @@
+# BUNYAN 5.49 — swipes that listen, words read whole — 31 December 2026
+
+From the check-up. Motion:
+- **The tap after a swipe** did nothing for up to 0.4 s: the swipe's own click is swallowed, the next finger's never. On the dock the browser itself drops the click of a tap made while a page lands: opened from the finger then (`dock.js` sure). A second tab tapped while the first arrives is gone to.
+- A finger held still and let go is not a flick (chat, sheets, back from the edge). The chat closes and grows from where the finger left it. The week comes in from the side it was pulled from. A page pulled back no longer trails the finger the next time.
+- Back from an exercise or a food returns to the same place in the list. ♥ on a suggestion no longer moves the page. The card behind a sheet stays solid.
+
+Words and layout (393, 360, 320 px, tablet, Arabic, largest letters):
+- **Age, height and weight in Settings showed a wrong number** (84.5 read as 4.5): never cut now, the unit under it.
+- Upper / Lower in Arabic, My program at 320 px, the names in Add exercise, muscle coverage and the main button: read whole, on two lines when needed. A record reads "122.5 كجم × 9" in order. A month's last week no longer spills out of its card on a tablet.
+- English left in Arabic (Bodyweight page, km, bpm, ml, three coach buttons, Added weight, Friends I follow …) has its words; names in the help match the buttons they send to; "your trainer sent".
+
 # BUNYAN 5.48 — nothing logged is lost — 31 December 2026
 
 From the same check-up; each was reproduced first, and is held by two browser tests and `engine/test/takeback.test.js`.
