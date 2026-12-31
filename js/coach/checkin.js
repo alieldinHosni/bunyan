@@ -1,43 +1,5 @@
 /* Bunyan — coach: the weekly check-in
-   Owner, 2 Nov, after the coach was asked to be "more like a coach": once a week, read
-   the week that ended and say what to change, specifically, for the person to approve.
-
-   It reads last week (the seven days before this week began) and the week before it:
-   - workouts done against those planned, both weeks;
-   - how hard the working sets were (the RPE logged) against the effort the goal plans;
-   - the soreness logged on the recovery sheet;
-   - the food logged: on how many days, and the energy eaten against the target;
-   - body weight: the slope of a line through three weeks of weigh-ins (not the first
-     against the last, so one heavy morning does not swing it), against the pace the
-     goal's own energy gap gives (7,700 kcal per kg, as js/coach/energy.js).
-   And proposes, each only where the log has the data for it:
-   - days:    the week planned is not the week trained, two weeks running: a week built
-              for the days actually trained (never under two);
-   - kcal:    weight moving at under half or over one and a half times the goal's pace,
-              on a week eaten close to the target (so the target, not the eating, is
-              what is off): STEP kcal a day the right way, never under the floor given;
-   - deload:  soreness of SORE+ on three or more days, or working sets averaging
-              RPE_OVER above the effort planned over a dozen sets or more: a lighter week;
-   - balance: the program's weekly sets for a muscle under the range, or well over it;
-   - eat:     weight off the goal's pace on a week eaten well off the target: the target
-              is not what is wrong, so it stays, and the coach says what is (owner, 9 Nov:
-              "suggested changes to be effective"; changing a target nobody eats to
-              changes nothing);
-   - protein: protein under PROTEIN_SHARE of the target on the days food was logged
-              (the protein that keeps and builds muscle is the goal's, js/data/goals.js);
-   - steps:   a step goal missed by far on the days steps were logged: a stepping stone
-              STEPS_ABOVE above what was walked, a goal that is met, then raised again.
-   And reads, for what it says only, the program's main lifts over the last weeks
-   (lifts: how many are rising, flat or falling, js/coach/strength.js), so a good week is
-   said as well as a bad one.
-   STEP is a modelling choice (a small step, then another week to see), not a figure
-   from a source, and the weight rate is said as an estimate.
-
-   checkin(o) → {from, to, done, donePrev, planned, rpe, sore, food, weight, steps, lifts, changes[]}
-   o: {today, weekStart, sessions, days, body, planned, kcal, protein, steps, gap, floor,
-       rpeTarget, range:[lo,hi]|null, plannedSets:{muscle:sets}, judged[], deloadOn,
-       mains[], info, paceAt: the day the calorie target was last moved}
-   Pure: plain data in, a plain answer out. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {dayNo, infoOf, num, workSets} from "./util.js";
 import {e1rmTrend} from "./strength.js";
 

@@ -1,38 +1,5 @@
 /* Bunyan — coach: the month, reviewed
-   Owner, 9 Nov: "weekly and monthly checks … very accurate, suggested changes to be
-   effective, and changing the surrounding factors if needed". The weekly check-in
-   (js/coach/checkin.js) steers the week: a calorie step, a lighter week, a step goal.
-   The month is long enough to see what a week cannot, and its changes are the larger
-   ones:
-
-   It reads the calendar month that ended:
-   - workouts done against those the program planned (weeks in the month × a week's);
-   - weigh-ins: how many, and the change between the first week's average and the last
-     week's (an average each end, so one heavy morning does not decide it), against
-     what the goal's energy gap would give over the month (7,700 kcal a kg);
-   - the days food was logged;
-   - the program's main lifts over the month (js/coach/strength.js), the best one named.
-   And proposes, each only where the month has the data:
-   - days:     fewer than ADHERE of the planned workouts done: a week of the days that
-               were actually trained (never under two), so the plan fits the life;
-   - emphasis: no main lift rising across a month of steady training: the stimulus
-               changes, the textbook's undulating plan ("vary … to improve all three
-               adaptations together", js/knowledge/phases.js): a goal added for days of
-               its own, strength where it is not trained for, else size;
-   - weigh:    under MIN_WEIGH weigh-ins: twice a week is what the weekly reading of the
-               trend needs (js/coach/checkin.js wants four in three weeks);
-   - food:     a goal about the calories logged on under MIN_FOOD days: the calorie
-               advice reads the log, so without it the coach cannot steer the target;
-   - reassess: REASSESS_DAYS since the assessment: the textbook re-evaluates between
-               phases (a macrocycle "with evaluations"); the body, the week and the goal
-               have moved, so the plan is built again from today's answers.
-   ADHERE, MIN_WEIGH, MIN_FOOD and REASSESS_DAYS are modelling choices, not figures from
-   a source.
-
-   monthly(o) → null | {month, done, planned, weighIns, weight, foodDays, lifts, best, changes[]}
-   o: {month "YYYY-MM", sessions, days, body, perWeek, gap, goals[], mains[], assessedAt,
-       today, info}
-   Pure: plain data in, a plain answer out. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {e1rmTrend} from "./strength.js";
 import {dayNo, infoOf, num, r1} from "./util.js";
 

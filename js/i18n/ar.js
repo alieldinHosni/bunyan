@@ -6,6 +6,8 @@ import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
 var AR={
+"Dismiss": "إخفاء",
+"Dismissed.": "تم الإخفاء.",
 "Trainee in the bottom bar":"المتدربون في الشريط السفلي",
 "Trainer in the bottom bar":"المدرب في الشريط السفلي",
 "It is always in Profile too":"وتجده دائمًا في حسابي أيضًا",

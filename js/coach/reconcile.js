@@ -1,57 +1,5 @@
 /* Bunyan — coach: a bad day, reconciled against the week
-   When a day goes badly — a blown day of eating, a missed session — the answer to
-   "how do I make up for it" is worked out against the week, never by making tomorrow
-   harder. What is left of the week's budget is spread over the days that remain, and
-   every day stays inside hard limits. If the gap does not fit inside them, nothing is
-   forced: the honest answer is "the week is still fine" and the gap is let go.
-   The limits win over the reconciliation, on both sides.
-
-   Nutrition — reconcileNutrition({days, bmr, from})
-     days  the week's days: [{date, target:{kcal,p,c,f}, eaten:{kcal,…}|null}]. The
-           target is the day's normal one from the engine; cardio calories are never
-           added to it (the activity multiplier already counts training).
-     bmr   the profile's Mifflin-St Jeor resting energy, kcal — handed in, never
-           assumed; without it nothing is computed.
-     from  the first day that can still change; days before it are closed.
-   The gap is the closed days' targets minus what was eaten on them. A closed day with
-   nothing logged is no history: it adds nothing to the gap, and is listed in
-   `unlogged`, never read as zero eaten. Each remaining day may move at most 15% from
-   its normal target, either way, and never below BMR (a day whose target already sits
-   at or under BMR cannot move down). The gap is spread as evenly as the limits allow,
-   in steps of 10 kcal, rather than loaded onto one day. Protein holds; carbs and fat
-   take the change, in proportion to their share of the day's non-protein energy.
-
-   Training — reconcileTraining({missed, sessions, from})
-     missed    the session that did not happen: {date, sets:{muscle:n}}
-     sessions  the week's other sessions: [{date, sets:{muscle:n}}] — those before
-               `from` as done, those on or after it as planned
-   Sets per muscle are counted the app's way (full for the main muscle, half for each
-   one an exercise also works); a session loads a muscle when it gives it a whole set
-   or more. Whole missed sets are moved, at most one per muscle per remaining session
-   (block.js's limit), only into sessions that already train that muscle, never into
-   one with another session loading the same muscle the day before or after (at least
-   one rest day between sessions for the same muscles: js/knowledge/acute-variables.js
-   VARIABLES.frequency, source 20.3), and never past the muscle's weekly maximum
-   recoverable volume (js/coach/landmarks.js — practitioner heuristics, not measured
-   constants; see BASIS there). Catching up past what can be recovered from is the
-   opposite of what a missed session calls for.
-
-   What fits is moved and the rest is let go, and both numbers are said: "1 of 6 sets
-   moved to Saturday, the other 5 are gone" — a partial move is not a fix, and the
-   result must not read as one. Per muscle:
-     {muscle, missed, moved, gone, ceiling, why}
-     ceiling  "mrv", or "none" where landmarks.js has no MRV for the muscle (Forearms,
-              Adductors, Neck): then the one-set-per-session limit governs alone, and
-              the result says there is no recovery-ceiling data for it
-     why      what stopped the rest ("" when everything moved):
-       mrv          the week would pass the muscle's MRV
-       no_session   no remaining session trains the muscle
-       rest_days    the sessions that do sit next to another one for the same muscle
-       per_session  more sets missed than sessions to take one each
-   kind: "adjust" (all moved), "partial" (some), "week_fine" (none: the week is still
-   fine, this one's gone).
-
-   Both return a defined result for any input — never NaN, never undefined. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {BASIS, LANDMARKS} from "./landmarks.js";
 import {dayNo, num} from "./util.js";
 

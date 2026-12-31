@@ -263,24 +263,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
     var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute("content","#040406");}}catch(e){}
 </script>
 <style>
-/* ---- type: the two faces the Bunyan design is set in ---------------------------
-   Outfit for titles and display numbers, Manrope for everything else — the pairing
-   every frame in the Figma file uses. Both are SIL Open Font License (licences in
-   fonts/), self-hosted rather than loaded from Google so the app still has its
-   typography offline, which is the whole point of a PWA. Latin subset only: neither
-   face has Arabic glyphs.
-
-   Arabic has its own pair, chosen to match: Alexandria (geometric and bold, as Outfit
-   is) for titles and figures, and Readex Pro (open and even, as Manrope is) for the
-   rest. Both OFL, both variable, Arabic subset only (31 KB and 23 KB). They are
-   declared under the Latin faces' own names with an Arabic unicode-range, so each
-   family is one font to the stylesheet: an Arabic letter in a title is drawn in
-   Alexandria, a Latin one in Outfit, and no rule has to know which language it holds.
-
-   Manrope is a variable font, so one file carries every weight the design uses
-   (400-700). Outfit is the variable file too, declared for 700-800: 700 for titles and
-   figures, 800 for the splash wordmark, which is the only ExtraBold in the design.
-   Nothing may ask Outfit for more than 800, or the browser fakes the weight. */
+/* Type: docs/STYLE-NOTES.md */
 @font-face{font-family:"Manrope";src:url(fonts/manrope-latin.woff2) format("woff2");
   font-weight:400 700;font-style:normal;font-display:swap}
 @font-face{font-family:"Outfit";src:url(fonts/outfit-latin.woff2) format("woff2");
@@ -357,26 +340,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
      and accept one unstyled frame. Do not let them drift again. *//* Unhurried, so one move flows into the next (owner, 27 Oct: slower, more blended);
      a press stays quick, since it answers a finger. *//* A change of tab and the coach panel: a touch slower than a screen, with a little
      spring at the end so they land rather than stop. --m-kb follows the iPhone keyboard. */
-/* ---- themes ---------------------------------------------------------------------
-   Two BUNYAN themes — Blue (the default) and Black (stored as "mono", once Monochrome,
-   then Sage) — each in dark and light,
-   chosen in App settings (Theme, and Mode). A theme is a block of the same tokens below;
-   nothing else in this stylesheet names a colour, so every surface, control, chart,
-   drawing and photo follows the one that is on. html carries data-palette (blue,
-   mono) and data-theme (dark, light); any element can carry them too, which is how the
-   theme picker draws each theme's preview inside whichever theme is on.
-
-   Roles, for anyone adding a screen: bg the page · raised a card (elevated surface) ·
-   surface a chip or well inside one · border, hair the edges and dividers · text, sub,
-   dim the three levels of type · accent the primary (fills, rings, the active tab) and
-   accent-deep its pressed/lower stop · onAccent type on it · accentHi accent as text ·
-   secondary and figure the theme's highlight · ok done · warning a caution · danger
-   destructive and error · gold earned · scrim the overlay · glow-rgb coloured light ·
-   img-tone how photos are recoloured · mac-p/c/f the macro series, validated as a set.
-
-   Blue is built from the night-blue reference the owner chose to replace
-   Pink with: its navy ground, its steel blue and its signal green. Both are glass on a blended ground (the cards, the dock
-   and the controls frost what lies behind them), saturated in their own colours. */
+/* Themes and roles: docs/STYLE-NOTES.md */
 :root{
   --machine-red:#FF2E3A; --glacier-blue:#DBF6FF;
   --zero-black:#050505; --ghost-green:#D7FFE0;
@@ -387,27 +351,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
    accent colour with navy labels on it (8.9:1), and Signal Green is the small live
    mark: done, on, something new. Destructive actions stay red: danger is a meaning,
    not a theme colour. Photos turn from red to blue through --img-tone. */
-/* The owner's colour system (20 Dec, "the HEX codes are the source of truth"): three brand
-   themes, each dark and light, the same roles in all six. 60 % --bg, 30 % --raised (cards,
-   sheets, the dock), 10 % --accent (the primary action, the active tab, selection). Depth
-   is tonal: --tertiary inside a card, --selected and --hover for states, borders not
-   shadows, no gradients. Semantic colours are one set in every theme (success #16A34A,
-   warning #D97706, error #DC2626, information #2563EB; Blue's success is its brand green
-   #83E85C in dark, Red's information its brand blue #496A9F). Contrast adjustments, kept
-   to derived mixes of the given colours, no new shades:
-   - Success and warning as type on a light ground are mixed 20 % toward black (the spec
-     colours give 3.3:1 and 3.2:1 on white; mixed, 4.6:1 and more). Error and information
-     as type on a dark ground are mixed 25 % toward white (3.9:1 and 3.6:1 on #121212).
-   - Red dark's accent is Red light's accent #D9102D: white on #ED1735 is 4.4:1 (labels sit
-     on the accent everywhere: buttons, the active tab, chips), on #D9102D 5.2:1. Its strong
-     accent #FF6579 is the red as type.
-   - Secondary type in light mode is the given colour mixed 12 % toward the primary text
-     (#68758A on #F5F8FD is 4.38:1 and #737373 on #F7F7F7 4.43:1; mixed, about 4.9:1).
-   - Hints ("tap to add …") are secondary type, not disabled type (3:1 is for disabled only).
-   - Blue dark's action label is its background #080F20 (6.2:1 on #6595D7; white is 3.1:1).
-   - Where the spec gives no tertiary surface, disabled type or input (Blue, Red), they are
-     mixes of its own: tertiary = raised 55 % with border, disabled = secondary text 55 %
-     with the background, input = the raised surface. */
+/* Colours: docs/STYLE-NOTES.md */
 :root,[data-palette="blue"],[data-theme="dark"]:not([data-palette]),[data-palette="blue"] [data-theme="dark"]:not([data-palette]){
   --bg:#080F20; --raised:#111D35; --tertiary:color-mix(in srgb,var(--raised) 55%,var(--border)); --surface:var(--tertiary); --border:#263653;
   --text:#F2F6FF; --sub:#A5B5CF; --dim:#A5B5CF; --disabled:color-mix(in srgb,var(--sub) 55%,var(--bg)); --faint:var(--sub);
@@ -533,19 +477,7 @@ try{var l=(localStorage.getItem("bunyan:look")||"").split("|"),d=document.docume
   --wk-act-top:var(--color-action-fill); --wk-act-bot:var(--color-action-fill); --wk-act-glow:transparent;
   --wk-tick:var(--ok); --wk-onTick:var(--onOk); --wk-now:var(--accent-tint); --wk-sub:var(--sub); --wk-dim:var(--dim);
   --wk-hair:var(--hair); --wk-head:rgba(var(--bg-rgb),.72)}
-/* ---- the live figure's stage, per theme (js/ui/mannequin.js) -------------------------
-   The 3D figure is drawn by the graphics card, so its colours are read from these
-   tokens rather than painted by CSS; the same six selectors as above, in the same order.
-   - top, mid, edge: the stage, top to bottom, and lighter behind the figure (mid)
-   - pool, pool-k: the light on the floor under the figure, added (k > 0) or taken away
-     (k < 0, on a light stage, where a pool of light would vanish)
-   - skin, metal, pad, steel, mark: the figure, the machine's frame, its pads, its bright
-     steel, and the line on its weight stack
-   - rim, bounce: the edge light from behind and the light from the floor
-   - deep, hot: the muscles an exercise works, where they turn away and where they face
-     the viewer
-   - shade: how dark the shadow on the floor is
-   - arrow, arrow-glow: the way the movement goes */
+/* The live figure's stage: docs/STYLE-NOTES.md */
 :root,[data-palette="blue"],[data-theme="dark"]:not([data-palette]),[data-palette="blue"] [data-theme="dark"]:not([data-palette]){
   --mq-top:var(--bg); --mq-mid:var(--raised); --mq-edge:#04070F; --mq-pool:#2B5FB5; --mq-pool-k:1;
   --mq-skin:#656A73; --mq-metal:#353D4D; --mq-pad:#313848; --mq-steel:#949CAC; --mq-mark:#8AB0EC;
@@ -717,7 +649,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    glow or gradient stays on top of it. Sheets, toasts and bars that float over the page
    keep their solid fills. */
 :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.sg-list,.pid,
-  .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready){background-color:var(--card);border-color:var(--card-edge)}
+  .chat-a,.chat-topics,.coachhero,.ready){background-color:var(--card);border-color:var(--card-edge)}
 :is(.sheetbox,:is(#sheet,#sheetgone),.sheet) :is(.card,.list,.sg-list,.drow){background-color:var(--raised);border-color:var(--border)}
 /* Reserve the dock's height plus breathing room, so the last card never sits under it.
    --navh already includes the safe area (through --dock-lift), so adding it again here
@@ -1136,7 +1068,7 @@ html,body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){
   #app,.sheetbox,.sheet,.restwrap,.wsr.fresh .wtick,.sess .log.ok,.rb,.sess [data-k][data-anim]{animation:none}}
 body.noanim #app,body.noanim .sheetbox,body.noanim .sheet,
-body.noanim .restwrap,body.noanim .wsr.fresh .wtick,body.noanim .sess .log.ok,body.noanim .rb,body.noanim .sess [data-k][data-anim]{animation:none}
+body.noanim .wsr.fresh .wtick,body.noanim .sess .log.ok,body.noanim .rb,body.noanim .sess [data-k][data-anim]{animation:none}
 /* cursor:pointer is not decoration here. iOS Safari only delivers click events from
    a plain div when it looks interactive, which is why tapping the dimmed area above
    a sheet did nothing on a phone while working on a desktop. */
@@ -1939,24 +1871,7 @@ body.noanim .skel{animation:none}
    better than adding weight to outrank it. */
 .setrow[data-anim]:not(.rowout),
 .list .item[data-anim]:not(.rowout){animation:rowIn var(--m-comp) var(--e-decel)}
-/* The row fades out while the space it occupied closes underneath it.
-
-   The 45% stop is opacity only, and it matters: it makes the row fully invisible while
-   the gap is still closing, so what you see is space closing rather than a ghost being
-   squashed. Height is a different story - a property listed only in the 100% block
-   interpolates across the WHOLE animation from its implicit start value, so the 45%
-   stop does not hold it and the collapse runs the entire duration. Measured, not
-   assumed; the first version of this was written believing the opposite.
-
-   Easing is --e-standard, not the --e-accel you would expect for something leaving.
-   Accelerate is correct for the fade but wrong for the collapse: measured, it left the
-   row's empty space sitting open and then slammed it shut over the last third (8px of
-   65 moved by 45%, 43px in the final 30%). Standard front-loads the travel and settles
-   into place - 55px by 45%, easing to 65.
-
-   leave() freezes the starting height in px first, because auto does not animate. Every
-   box property that adds vertical size has to reach zero or the row floors at its own
-   padding and border. */
+/* A row leaving: docs/STYLE-NOTES.md */
 @keyframes rowOut{
   45%{opacity:0;transform:translateY(-4px)}
   100%{opacity:0;transform:translateY(-4px);height:0;
@@ -3000,9 +2915,7 @@ body.focus:has(.wu-foot){padding-bottom:0}
 .bmeta{margin:6px 2px 12px;font-size:calc(13px*var(--tx));color:var(--dim)}
 .bnotes{margin-top:var(--s4)}
 .plist-note{display:block;margin-top:2px;font-size:calc(12px*var(--ar)*var(--tx));color:var(--dim)}
-.picard{margin:0 0 10px;padding:12px 14px 6px;border-radius:var(--r3);background:var(--raised);border:1px solid var(--border)}
 
-.picard .piadd{min-height:44px;margin:6px 0 8px}
 .pitg-v{display:flex;align-items:baseline;gap:6px}
 .pitg-v input{width:90px;min-height:38px;padding:4px 10px;border-radius:var(--r1);border:1px solid var(--border);
   background:var(--surface);color:var(--text);font:inherit;font-size:calc(15px*var(--tx));font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
@@ -3574,7 +3487,7 @@ input.kpsel{background:rgba(var(--accent-rgb),.18);border-radius:var(--r1,6px)}
    so it reads on the bright part of a picture and still reads as the accent. */
 .tsec .tlink,.pglbl .pglink{color:color-mix(in srgb,var(--accentHi) 72%,var(--text))}
 .pglbl h2,.pglbl .pgaside,.pglbl .pglink,.pgphotos~.pgnote,.as-l,.as-sub,.as-note,
-.thead h1,.thead-s,.hgreet-t,.hdate,.tsec-h,.tsec>.libn,.tlink,.sg-h,.pglbl,.pglbl *,.dsub,.dhint,.bname-t,.bname-s,.bphead-s{text-shadow:var(--ground-halo)}
+.thead h1,.hgreet-t,.hdate,.tsec-h,.tsec>.libn,.tlink,.sg-h,.pglbl,.pglbl *,.dsub,.dhint,.bname-t,.bname-s{text-shadow:var(--ground-halo)}
 .pglink{background:none;border:none;color:var(--accentHi);font-weight:700;font-size:calc(14px*var(--tx));
   min-height:44px;margin:-10px -2px;padding:0 2px}
 .pgaside{font-size:calc(12px*var(--ar)*var(--tx));color:var(--sub)}
@@ -4089,7 +4002,7 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 /* The header fades into the page below it, rather than ending on a ruled edge. */
 .sess .ss-top::after{content:"";position:absolute;left:0;right:0;top:100%;height:var(--s4);pointer-events:none;
   background:linear-gradient(to bottom,var(--wk-head),transparent)}
-.sess .ss-back,.sess .ss-more,.sess .ib{background:var(--wk-well);border:1px solid var(--wk-well-rim);color:var(--text)}
+.sess .ss-more,.sess .ib{background:var(--wk-well);border:1px solid var(--wk-well-rim);color:var(--text)}
 .sess .wglass{background:var(--wk-card);border:1px solid var(--wk-rim);border-top-color:var(--wk-rim-hi);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 34px -20px var(--wk-glow),0 0 0 1px rgba(0,0,0,.12)}
 .sess .wsc .wstp :is(button,label:where(.hap)),.sess .rb-ctl :is(button,label:where(.hap)),.sess .tools :is(button,label:where(.hap)),.sess .ready-c :is(button,label:where(.hap)),.sess .sc-rpe-c :is(button,label:where(.hap)){
@@ -4735,8 +4648,6 @@ label.hap:has(.hapt-in:focus-visible){outline:2px solid var(--accentHi);outline-
 /* The "new" cards (a program from scratch, an import, a meal plan): the picture stays a
    faint mark behind the arrow, never under the words (owner, 3 Nov: overlapping). */
 
-[dir="rtl"] .btn-art{transform:scaleX(-1)}
-[dir="rtl"] .ttile.wide .btn-art,[dir="rtl"] .bnew .btn-art{transform:translateY(-50%) scaleX(-1)}
 @media (prefers-reduced-motion:reduce){.art.go path,.art.go .e,.art.go :is(.a.c,.h1,.h2,.h3,.dsk){animation:none}}
 body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1,.h2,.h3,.dsk){animation:none}
 /* Food. Today's loaf and frond sit at the header's far edge, clear of the title. */
@@ -5144,6 +5055,8 @@ body.noanim .art.go path,body.noanim .art.go .e,body.noanim .art.go :is(.a.c,.h1
   border:1px solid var(--card-edge);background:var(--card)}
 .fnoticed-i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;
   border:1px solid var(--accent-edge);color:var(--accentHi)}
+.fnoticed .ffuel-x{margin-block:calc(-1 * var(--s2));margin-inline-end:calc(-1 * var(--s2))}
+.srow-note{cursor:default}.srow-note .ffuel-x{margin-inline-end:calc(-1 * var(--s3))}
 .fnoticed-i .gl{width:22px;height:22px}
 .fnoticed b{display:block;font-size:calc(15px*var(--tx))}
 .fnoticed p{margin:3px 0 0;font-size:calc(13.5px*var(--tx));line-height:1.5;color:var(--sub)}
@@ -5460,9 +5373,6 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 /* Is it working: the goal's verdict first, its rate large, the trend under it. */
 .pghero{background:var(--raised);border:1px solid var(--border);border-radius:var(--r4);padding:var(--s4) var(--s4) var(--s3);margin:var(--s2) 0 var(--s3)}
 
-.pgchip{font-size:calc(12px*var(--ar)*var(--tx));font-weight:700;padding:var(--s1) var(--s3);border-radius:var(--rpill);background:rgba(var(--warning-rgb),.14);color:var(--warning)}
-.pgchip.ok{background:var(--okSoft);color:var(--ok)}
-.pgchip.wrong{background:rgba(var(--danger-rgb),.14);color:var(--danger)}
 
 .pghero .pgbig{font-size:34px;white-space:nowrap}
 .pghero .pgbig span,.pgtrend .pgbig span{font-size:calc(14px*var(--tx));margin-inline-start:var(--s1);color:var(--dim);font-weight:600}
@@ -5619,7 +5529,6 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
 [dir="rtl"] .coachhero-art{transform:scaleX(-1)}
 .coachplan{margin:0 0 var(--s4);padding:16px 14px 14px;border-radius:var(--r5);border:1px solid var(--border);box-shadow:var(--shadow-card);
   background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 40%),var(--raised)}
-.coachplan h2{margin:4px 0 2px;font-family:var(--display);font-size:22px}
 
 /* The assessment's meals: each with its foods under it. */
 .as-meals div{flex-wrap:wrap}
@@ -5636,8 +5545,8 @@ body.noanim .bmap path.pt,body.noanim .bmap svg.pt>path{animation:none}
   background:var(--surface);color:var(--secondary);box-shadow:inset 0 0 0 1px var(--hair)}
 /* An eyebrow: small, spaced capitals in the quiet ink. Arabic has no capitals, and
    spacing pulls its joined letters apart, so it is set plain. */
-.eyebrow,.chat-grp-h,.chat-next-h,.chat-ak{font-size:calc(11.5px*var(--ar)*var(--tx));font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-[dir="rtl"] .eyebrow,[dir="rtl"] .chat-grp-h,[dir="rtl"] .chat-next-h,[dir="rtl"] .chat-ak{letter-spacing:0;font-size:calc(12.5px*var(--tx))}
+.chat-grp-h,.chat-next-h,.chat-ak{font-size:calc(11.5px*var(--ar)*var(--tx));font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+[dir="rtl"] .chat-grp-h,[dir="rtl"] .chat-next-h,[dir="rtl"] .chat-ak{letter-spacing:0;font-size:calc(12.5px*var(--tx))}
 
 /* ---- Coach AI → Ask the coach (js/ui/views/chat.js) ------------------------------
    A guided coach, not a chatbot: the header says where answers come from; the opening
@@ -5906,7 +5815,7 @@ body.noanim .tour-hole,body.noanim .tour-hole::after,body.noanim .tour-card.in{t
    figure of the design; in Sage they lose their colour. They
    do not take the palette's tint, which would turn their navy to olive. */
 .thumbwrap.fig,img.thumb.fig{background:var(--raised)}
-.formvis.fig img,.exd-form2.fig img{object-fit:cover}
+.exd-form2.fig img{object-fit:cover}
 :where(img.thumb.fig,.formvis.fig img,.exd-form2.fig img,.fig3d img){filter:var(--fig-tone,contrast(1))}
 [data-theme="light"] :where(img.thumb.fig,.formvis.fig img,.exd-form2.fig img,.fig3d img){filter:invert(1) hue-rotate(180deg) var(--fig-tone,contrast(1))}
 /* The live figure (js/ui/mannequin.js): one stage, the exercise moving on it. Until the
@@ -5962,7 +5871,6 @@ body.noanim .tour-hole,body.noanim .tour-hole::after,body.noanim .tour-card.in{t
 
 /* The road to the goal weight (js/ui/road.js). */
 
-.pgchip.fast{background:var(--okSoft);color:var(--ok)}
 
 /* 3.62: the week day by day: the workout (filled done, ring to come, red-edged missed,
    a dash rest) over the protein (a dot reached, a hollow dot short). */
@@ -6056,10 +5964,7 @@ button.pgc{padding:var(--s3) var(--s4)}
 .stressline{margin:var(--s3) 2px 0;font-size:calc(13.5px*var(--tx));line-height:1.5;color:var(--sub)}
 
 /* ---- Coach AI: the plan it built, as tiles ---------------------------------------- */
-.cplan{margin:var(--s4) 0 0}
-.cplan .tsec{margin-top:0}
 
-.btn.cplan-gen{margin:var(--s3) 0 0}
 
 /* ---- The floating Coach (js/ui/coachfab.js) ----------------------------------------------
    A round launcher above the dock at the bottom right, and the panel it opens into: the
@@ -6282,18 +6187,17 @@ body.noanim #cpanel,body.noanim #cpanel .cp,:root.reduced #cpanel,:root.reduced 
 :root{--card-fill:color-mix(in srgb,var(--card),var(--raised) 45%)}
 #app *,.stillcopy *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :where(#app,.stillcopy) :is(.card,.twk,.thero2,.ttile,.htile,.drow,.list,.dlcard,.pgcard,.fneed,.ffuel,.pmeal,.plsum,.plstart,.pcquiet,.tgcard,.ptile,.tgoffer,.tgfold,.bsched,.pgc,.sg-list,.pid,
-  .chat-a,.chatcard,.chat-topics,.coachplan,.coachhero,.ready,.exhero){background-color:var(--card-fill)}
+  .chat-a,.chat-topics,.coachhero,.ready){background-color:var(--card-fill)}
 :where(#app,.stillcopy) :is(.btn.g,.seg,.hbtn:not(.havatar),.iconbtn){background-color:color-mix(in srgb,var(--glass-btn),var(--raised) 40%)}
 /* In the light looks a secondary button on a card is white on white, its white rim lost:
    it read as plain text (seen 17 Nov, Progress's Apply). The accent's own edge shows it. */
 [data-theme="light"] :where(#app,.stillcopy) .btn.g{border-color:var(--accent-edge)}
 /* The primary action and a selected segment: flat, the theme's action colour (owner, 20 Dec:
    no gradients; the colour system). A button given its own fill (a delete's red) keeps it. */
-.pill.a,.seg-ind,.btn.fadd,.btn.ss-next{background-image:none;background-color:var(--accent)}
+.pill.a,.seg-ind,.btn.fadd{background-image:none;background-color:var(--accent)}
 .btn:where(:not(.g):not(.o):not(.ok):not(.danger):not(.d)){background-image:none;background-color:var(--color-action-fill);box-shadow:none}
 /* ---- Food's plan pages, round 3 (views/food.js) -------------------------------------- */
 /* What the day's plan comes to: two bars and a verdict. */
-.plsum{text-align:start;padding:var(--s4);border-radius:var(--r4);border:1px solid var(--card-edge);background:var(--card)}
 /* The label, then what the plan comes to on a line of its own: side by side, a sentence
    such as "The plan is 2,200 kcal under your goal" squeezed the label onto two lines. */
 /* A meal plan with nothing in it: how to start, first (views/food.js vPlan). */
@@ -7820,6 +7724,7 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .sheetbox .fs-fn{margin:var(--s3) 0 0;font-size:28px;line-height:34px;letter-spacing:-.025em;text-align:center;text-transform:none;text-wrap:balance}
 .fs-fk{margin:var(--s1) 0 0;text-align:center;font-size:calc(16px*var(--tx));color:var(--sub)}
 .fs-fk b{font-weight:500}
+.fs-fk bdi{font-size:calc(18px*var(--tx));font-weight:600;color:var(--text)}
 .fs-big{display:flex;justify-content:center;height:88px;margin-top:var(--s2)}
 .fs-big :is(b,input){font-family:var(--display);font-size:72px;line-height:88px;font-weight:700;letter-spacing:-.03em;color:var(--text)}
 .fs-big .afamt{display:flex;justify-content:center;width:100%}
@@ -7919,7 +7824,6 @@ body:is(.kb,.kbleave) .srch .fs-find .srch-title{display:block}
 .calm .pghero .pgbig{margin:0;font-size:58px;line-height:62px;letter-spacing:-.025em;white-space:nowrap;color:var(--text)}
 .calm .pghero .pgbig b{font-weight:700}
 .calm .pghero .pgbig span{font-size:calc(17px*var(--tx));line-height:1;font-weight:500;letter-spacing:0;color:var(--sub)}
-.calm .pgchip{display:inline-block;margin-bottom:var(--s2);font-size:calc(14px*var(--tx));font-weight:600}
 .calm .pgsub{margin:var(--s1) 0 0;font-size:calc(15px*var(--tx));line-height:calc(20px*var(--tx));font-weight:500;color:var(--sub)}
 #app .calm .pghero :is(.pgtrend-g){display:block;text-align:center;padding:0;font-size:calc(15px*var(--tx))}
 #app .calm .pghero .pgtrend-g b{display:inline;font-size:inherit}
@@ -8206,7 +8110,6 @@ html .sheet .sheetbox.sheetbox.exdb{background:var(--bg)}
 #app .calm .pnl>.pgfilt{margin:0 0 var(--s4)}
 #app .calm .pnl>.pgfilt .pghalf{margin:0}
 .calm .pgms-s circle{fill:var(--pbg,var(--bg))}
-.calm .pglbl .pgchip{margin:0}
 .calm .pnl :is(.pglbl,.pglbl *){text-shadow:none}
 
 .calm .pnl .pgex{gap:var(--s3)}

@@ -1,33 +1,5 @@
 /* Bunyan — the back swipe, drawn by the app (on the iPhone's Home Screen)
-   Owner, 9 Nov: "When swiping back it shows a black page for a moment then gets to the
-   previous page correctly. Need it smoother." On the Home Screen, Safari's own swipe had
-   no picture of the page before to show under the finger, so it showed the bare ground
-   until the swipe ended and the app drew the page. There the app makes no history
-   entries (js/ui/nav.js OWN), so Safari's swipe never starts, and this draws it instead:
-
-   - a finger that starts on the left edge's strip (the right edge's in Arabic) (.ebedge, the gutter's width) (the strip js/ui/exswipe.js leaves
-     alone, so the two never both start) and moves right, on a page with a
-     back arrow (nav.js canBack), takes the page;
-   - the page you are on is frozen as a copy (motion.js stillCopy) and follows the finger;
-     the real page before is drawn under it at once (nav.js peekBack), a third of the way
-     in and shaded, and comes to rest as the finger goes, as iOS draws its own;
-   - let go past COMMIT of the width, or flicked faster than FLICK, it lands on the page
-     before; otherwise it springs back and the page you were on is drawn again
-     (cancelPeek): the page itself, set aside whole while the finger was down and put back as
-     it was, never built again, so no picture on it goes and comes (owner, 27 Dec: "If I swiped
-     the page … then change my mind, the photos flashes"). A live workout has no back arrow, so it is never taken.
-
-   In Arabic all of it is mirrored (owner, 30 Nov: "it still gets back from the left
-   side, while it should work from the right side"): pages open in from the left there
-   (js/ui/render.js pageMove) and the back arrow is on the right, so the strip is on the
-   right edge and the finger moves left. side() is the one sign that turns it.
-
-   Only in that mode: in a browser tab the browser's own swipe and back button stay.
-
-   The touches are caught by that strip, whose
-   touch-action keeps the browser from scrolling a touch that starts there, rather than
-   by a page-wide listener that can stop a scroll: every other scroll never waits on
-   script. A tap that lands on the strip is passed to what is under it. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {cancelPeek, commitPeek, ownBack, peekBack} from "./nav.js";
 import {stillCopy} from "./motion.js";
 import {entranceGo, entranceHold, gestureMs, PAGE} from "./transit.js";

@@ -1,31 +1,5 @@
 /* Bunyan — coach: the road to the goal weight (3.81)
-   Owner, 22 Dec: the coach has to be "on top of everything … making sure the user can reach
-   their goals as planned", and flexible when anything changes. The goal weight had a bar and a
-   straight line; this says when, on the plan and at the pace the scale shows, how far apart
-   the two are, and what each change open to the person would do to the date.
-
-   Energy in less energy out, over 7,700 kcal a kilogram (js/coach/energy.js), with one thing
-   a straight line leaves out: a lighter body uses less. Resting energy falls by 10 kcal a
-   kilogram (Mifflin–St Jeor's own weight term), times the activity factor, so:
-   - on the plan, the target moves with the weight (the app works it out again as the weight
-     changes), so the gap stays what it is now, until the target would go under resting
-     energy, the app's floor, where it stops;
-   - at the pace now, what is eaten stays what it is, so the gap closes as the weight comes
-     down, and the loss slows: it may level off before the goal, and then the road says where.
-   The pace is the trend's (four weeks of weigh-ins), and its scatter gives the date a span:
-   the pace one standard error slower and faster. Dates are estimates, said by the month.
-
-   road(o) → {kind, …}
-     o: {today, w (kg now), goalW, gap (kcal a day, the target less maintenance), perKg (kcal a
-         day maintenance changes by per kg), maint, floor, slope, se (kg a week, or null),
-         eta0 (the date the plan first gave), eaten {avg, n}, target, minW}
-     kind: nogoal {w12}  no goal weight: where the plan's gap leads in twelve weeks
-           low           a goal weight under the healthy range for the height: no date
-           reached
-           against       the goal weight is one way, the food target the other
-           road          {plan:{days, level}, now:{days, early, late, level, away}|null, slip, behind,
-                          levers:[{id, by, days}], why}
-   Pure: plain data in, a plain answer out. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {KCAL_PER_KG} from "./energy.js";
 import {dayNo, num} from "./util.js";
 

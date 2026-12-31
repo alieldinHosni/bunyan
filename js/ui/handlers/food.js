@@ -180,6 +180,8 @@ function openBarcodePrompt(){
 function register(){
   /* The timed food note, hidden for today on Training and Food (owner, 24 Nov), with
      Undo; it is back tomorrow (js/engine/head.js fuelOn). */
+  key("noteoff",function(D){var id=D.noteoff,w=/^w:/.test(id),f=w?"weekHide":"fuelHide",was=S[f];S[f]=w?{k:id.slice(2),d:today()}:today();saveDB();render();
+    toast(t("Dismissed."),function(){if(was)S[f]=was;else delete S[f];saveDB();render();});return;});
   key("fuelhide",function(){var was=S.fuelHide||null;S.fuelHide=today();saveDB();render();
     toast(t("Hidden for today. It's back tomorrow."),function(){if(was)S.fuelHide=was;else delete S.fuelHide;saveDB();render();});return;});
   LENT.logFood=logFood;

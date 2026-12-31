@@ -1588,6 +1588,18 @@ await test("Training under the dock (owner, 31 Dec: \"this part doesn't disappea
   await page.evaluate(async()=>{(await import("/js/state.js")).S.prefs.lang="en";(await import("/js/ui/render.js")).render();});await pause(page,300);
   eq(await page.$eval('.cpart .reco',e=>[getComputedStyle(e).borderTopWidth,/on \w+\. [A-Z]/.test(e.querySelector("p").textContent)]),["0px",true],"one box, a capital after the full stop");
 });
+await test("A heads-up can be put away (owner, 31 Dec: \"if this is just a notification that needs no action, why can't I dismiss it\"): its × on Food or behind the bell takes it from both, with Undo; back after a week, or sooner if the week turns",async page=>{
+  await page.evaluate(async()=>{const S=(await import("/js/state.js")).S,V=(await import("/js/ui/view.js")).V;S.fuelHide=(await import("/js/util.js")).today();V.tab="food";(await import("/js/ui/render.js")).render();});await pause(page,400);
+  const food=()=>page.evaluate(()=>document.querySelectorAll("#app .fnoticed").length),bell=async()=>{await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="coach";(await import("/js/ui/render.js")).render();});await pause(page,300);return page.$$eval('#app [data-k^="cd:w:"]',a=>a.length);},
+    toFood=async()=>{await page.evaluate(async()=>{const V=(await import("/js/ui/view.js")).V;V.tab="food";(await import("/js/ui/render.js")).render();});await pause(page,300);return food();};
+  eq([await food(),await bell()],[1,1],"on Food and behind the bell");
+  eq(await page.$eval('#app [data-k^="cd:w:"]',e=>[e.tagName,e.querySelectorAll(".ico-chev").length,e.querySelectorAll("[data-noteoff]").length]),["DIV",0,1],"it leads nowhere, so it has no arrow");
+  await page.tap('#app [data-k^="cd:w:"] [data-noteoff]');await pause(page,500);eq([await page.$$eval('#app [data-k^="cd:w:"]',a=>a.length),await toFood()],[0,0],"gone from both");
+  await page.evaluate(()=>document.querySelector("#toast button,.toast button").click());await pause(page,500);eq(await food(),1,"Undo");
+  await page.$eval("#app .fnoticed",e=>e.scrollIntoView({block:"center"}));await page.tap("#app .fnoticed [data-noteoff]");await pause(page,500);eq([await food(),await bell()],[0,0],"from Food too");
+  const put=async h=>{await page.evaluate(async h=>{(await import("/js/state.js")).S.weekHide=h;},h);return toFood();},ago=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10),k=await page.evaluate(async()=>(await import("/js/state.js")).S.weekHide.k);
+  eq([await put({k,d:ago(5)}),await put({k,d:ago(9)}),await put({k:"kept",d:ago(1)})],[0,1,1],"a week, or another pattern");
+},{db:lowProtein()});
 await test("Equipment drawn (4.70, owner 27 Dec): every item its own drawing, no two alike, all inside its square, in the theme's colour only",async page=>{
   const r=await page.evaluate(async()=>{const A=await import("/js/data/gearart.js"),by={},bad=[],box=document.createElement("div");box.style.cssText="position:fixed;left:0;top:0;width:480px";document.body.append(box);
     A.ITEMS.forEach(x=>{const h=A.itemArt(x[0]);(by[h]=by[h]||[]).push(x[0]);box.innerHTML=h;const g=box.firstChild,b=g.getBBox();
@@ -4259,7 +4271,7 @@ await test("New foods (owner, 26 Dec: Egypt, Arab countries, other kitchens): fo
       whole:nw.filter(f=>!f.s.length||f.s.some(s=>!(s[1]>0))||!f.a.some(a=>/[\u0600-\u06FF]/.test(a))||f.p+f.c+f.f>101).map(f=>f.id),
       q:[find("كنافة"),find("tiramisu"),find("tzatziki"),find("كرشة")],
       holds:Object.keys(want).filter(id=>JSON.stringify(al.filter(k=>!M.allowed(D.find(f=>f.id===id),{avoid:[k]})))!==JSON.stringify(al.filter(k=>want[id].includes(k))))};},{"pad_thai": ["eggs", "gluten", "peanuts", "shellfish", "soy"], "clams_gandofli": ["shellfish"], "tiramisu": ["dairy", "eggs", "gluten", "nuts"], "mixed_nuts": ["nuts", "peanuts"], "tzatziki": ["dairy"], "white_chocolate": ["dairy", "nuts", "soy"], "paneer": ["dairy"], "lentils_dry": [], "sharkaseya": ["dairy","gluten","nuts"], "asal_tahina": ["sesame"], "agashe": ["peanuts"], "makhlama": ["eggs"], "roz_ahmar": [], "bulk_oats": ["dairy","gluten","peanuts","soy"], "oreo_shake": ["dairy","eggs","gluten","soy"], "bulk_dates": ["dairy","gluten","nuts","soy"], "pshake_vegan": ["soy"], "rice_milk": [], "mandi_lamb": ["dairy","nuts"], "gers_ogaily": ["dairy","eggs","gluten","sesame"]});
-  eq(r,{n:1099,bare:[],once:true,est:269,off:[],whole:[],q:["konafa","tiramisu","tzatziki","tripe_kersha"],holds:[]});
+  eq(r,{n:1136,bare:[],once:true,est:306,off:[],whole:[],q:["konafa","tiramisu","tzatziki","tripe_kersha"],holds:[]});
 });
 await test("Drinks (owner, 28 Dec: \"shakes, protein shakes, bulking, cutting shakes, juices\"): nothing made with protein powder for whoever has said no powder, no honey for a vegan, and a shake's calories are what it is called; a cutting shake is offered only to who is losing weight and may, a bulking one to who is gaining, a sugared one not with diabetes, powder not with kidney disease or before they say they use it",async page=>{
   const r=await page.evaluate(async()=>{const N=await import("/js/engine/nutrition.js"),M=await import("/js/engine/mealplan.js");await new Promise(r=>N.loadFoods(r));

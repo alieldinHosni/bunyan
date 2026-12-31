@@ -1,47 +1,5 @@
 /* Bunyan — coach: is each muscle ready, and is the next day the right one
-   Owner, 2 Nov: "I have push today, but I decided to train pull, and tomorrow was
-   planned to be pull: the app should understand that the muscles trained today need
-   time to recover … and suggest or change the next day to the appropriate training
-   day based on my split … based on the overall load on the majority of the muscles
-   that day compared to the rest taken."
-
-   The textbook's rule (js/knowledge/acute-variables.js, variables · frequency): at least
-   one day of rest between sessions that stress the same muscles. So a muscle trained
-   hard on a day is ready two days later, and not the day after: that day is the rest
-   the rule asks for (owner, 2 Nov: Full A the day after Full A was let through when the
-   day after counted as half-way there). How tired it is depends on how much it did, and it comes back over the days (3.70;
-   owner, 23 Dec: "dynamic and actually change based on the load"). Before, four sets
-   counted the same as fourteen, and a muscle sat at one number for two days and then
-   jumped to ready.
-
-   What each part rests on:
-   - the dose: a hard set counts one for its main muscle and half for those it helps, as
-     everywhere in the app; an easy set (RPE 6 or less) half, a set to failure (RPE 10)
-     one and a half: training to failure slowed recovery by 24–48 h against the same work
-     short of it (Morán-Navarro et al. 2017, Eur J Appl Physiol, 10 trained men);
-   - the length: the book's day of rest (ready on the second day) up to about five sets,
-     rising to a third day at eight: eight sets of ten still held strength down at 72 h
-     (Bartolomei et al. 2017, Eur J Appl Physiol, 12 trained men);
-   - the shape between those points (how deep a dose goes, and that most of the coming
-     back is late, so the day after is still a rest day) is the app's modelling choice.
-   Cardio and sport (3.74): a hard one tires the muscles that did it, and it used to count
-   for nothing. Its load is minutes × effort out of 10, the session-RPE method (Foster et
-   al. 2001; validated across sports, Haddad et al. 2017, Front Neurosci), set against
-   lifting by one known point: a football match, 90 minutes at 8, leaves the legs about
-   three days short (Silva et al. 2018, Sports Med, a meta-analysis), which is what eight
-   hard sets do here. So 90 units count as one hard set; that rate is the app's modelling
-   choice. An effort of 4 or less counts nothing: easy cardio is what the book puts between
-   hard sessions.
-   So the figure is an estimate and is shown as one, in tens. Sessions add up.
-   Soreness the person logged on the recovery sheet (7 or more out of 10, in the last
-   two days) holds back every muscle they trained in that time.
-
-   readiness(sessions, today, info, sore) → {muscle: 0..1}
-   dayReady(dayEx, ready, info)           → 0..1, weighted by the day's planned sets
-   suggest(days, plannedIdx, ready, info)  → {from, to, ready, toReady, tired[]} or null
-
-   Pure, like the rest of js/coach/: sessions, dates and the library's answers come in
-   as arguments. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {dayNo, infoOf, num, workSets} from "./util.js";
 
 var REST_DAYS=2,SORE=7,SORE_HOLD=0.5;

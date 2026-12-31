@@ -17,7 +17,7 @@ import {foodPic, foodPhoto} from "../../data/foodicons.js";
 import {camBtn, foodName1} from "../newex.js";
 import {frequentFoods} from "../../engine/formulas.js";
 import {density, findFoods, foodById, FOODDB, isMeasure, nutritionFor, searchFoods, sumNutrition, unitGrams, unitKey,
-        unitLabel, UNIT_STEP, unitsFor, foodName} from "../../engine/nutrition.js";
+        unitLabel, UNIT_STEP, unitsFor, foodName, homeName} from "../../engine/nutrition.js";
 import {scanSupported} from "../../scan.js";
 import {S} from "../../state.js";
 import {esc, fmtN, r1} from "../../util.js";
@@ -86,6 +86,8 @@ function errCard(title,body,retry){
 
 /* A dish worked out from a usual recipe (tools/dishes.py) says about how much, to the ten. */
 function about(f,k){return f.src==="est"&&k>=20?"~"+fmtN(Math.round(k/10)*10):fmtN(k);}
+/* The dish's famous name; with it a row has no room for "Estimated" too: its "~" says it, and the dish's own page in words. */
+function home(f,after){var x=homeName(f);return x?'<bdi lang="ar">'+esc(x)+'</bdi>'+after:"";}
 /* One food: its name, its usual amount and calories. The row opens the amount; the + logs
    that amount at once and turns into a tick, which takes it back. */
 function card(f,pick,add){
@@ -94,7 +96,7 @@ function card(f,pick,add){
   var s=mt?[mt.label,mt.grams]:servs(f)[0],n=nutritionFor(f,s[1]),on=add&&((V.food||{}).added||{})[f.id];
   return '<div class="afres fs-add" data-k="af:'+esc(f.id||f.n)+'">'
    +'<button class="afres-b" '+pick+'>'+foodPic(f)+'<span class="fs-rt"><b class="afres-n">'+esc(foodName(f))+'</b>'
-   +'<small>'+numsOf(tl(s[0])+" · "+about(f,n.kcal)+tu(" kcal")+(f.src==="est"?" · "+t("Estimated"):""))+'</small></span></button>'
+   +'<small>'+home(f," · ")+numsOf(tl(s[0])+" · "+about(f,n.kcal)+tu(" kcal")+(f.src==="est"&&!homeName(f)?" · "+t("Estimated"):""))+'</small></span></button>'
    +(add?hb('<button class="afadd'+(on?' on':'')+'" '+(on?'data-unadd="'+esc(f.id)+'"':add)+' aria-label="'+esc(t(on?"Take back":"Add")+" "+foodName(f))+'">'+fi(on?"check":"plus")+'</button>'):'')
    +'</div>';}
 function numsOf(x){return esc(x).replace(/&#?\w+;|[0-9][0-9.,]*/g,function(m){return m.charAt(0)==="&"?m:'<span class="num">'+m+'</span>';});}
@@ -249,7 +251,7 @@ function vDetail(){
   h+='<div class="fs-plate" data-k="plate">'+(foodPhoto(f)?dish(n,{ring:1}):dish(n,{hole:1}))+'<span class="fs-fp">'+foodPic(f,"",true)+'</span>'
      /* Their own food: its photo is theirs to add or change. The app's foods have no such button. */
      +((S.myFoods||[]).some(function(x){return x.id===f.id;})?'<span class="fs-cam">'+camBtn("fd_ph","",f.id)+'</span>':'')+'</div>'
-   +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2>'+(f.src==="est"?'<p class="fs-fk">'+esc(t("Estimated from a usual recipe"))+'</p>':'');
+   +'<h2 class="fs-fn">'+esc(foodName(f))+'</h2>'+(homeName(f)?'<p class="fs-fk">'+home(f,"")+'</p>':"")+(f.src==="est"?'<p class="fs-fk">'+esc(t("Estimated from a usual recipe"))+'</p>':'');
   /* The amount, large; under it what it is counted in, one chooser for the food's own
      servings, weights, and volumes where the food has a density. */
   var dens=density(f),unitPick='<label class="afsel fs-unit"><b class="afsel-v">'

@@ -11,7 +11,7 @@ app's own 4/4/9, so they agree with the macros beside them. Written into foods.j
 with no photo yet, tools/foods-waiting.json) as "src":"est" and shown as Estimated. --write also makes docs/DISH-RECIPES.md."""
 import json,os,re,sys
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ING={"flour":169761,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":169756,"ricesh":168931,"bulgur":170688,"pasta":168927,"couscous":169699,
+ING={"flour":169761,"rabbit":172521,"cowpea":175208,"beefliver":169451,"jute":168419,"taroraw":169308,"sausagec":174618,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":169756,"ricesh":168931,"bulgur":170688,"pasta":168927,"couscous":169699,
 "phyllo":172791,"pita":172816,"wheat":169719,"cornstarch":169698,"cornmeal":169697,"sorghum":168943,"chicken":171077,"thigh":173627,"wholechk":171447,
 "beeflean":168646,"mince85_":171796,"mince80_":174036,"lamb":172496,"lambgr":174370,"oxtailc":2705843,"mullet":175123,"bass":175142,"cod":171955,"carp":171952,
 "shrimp":175179,"squid":174223,"tunaoil":173708,"tbacon":174592,"egg":171287,"yolk":172184,"milk":172217,"milkp":173454,"yog":171284,"butter":173430,"ghee":173412,
@@ -25,7 +25,7 @@ ING={"flour":169761,"wwflour":168893,"semolina":168933,"rice":169760,"basmati":1
 "whey":173180,"soyp":173181,"skim":171269,"yogg":170894,"oatsd":169705,"pb":172470,"cocoa":169593,"coffee":171893,"chia":170554,"avocado":171705,"straw":167762,"blueb":171711,"pineapple":169124,"kiwi":168153,"guava":173044,"apple":171688,"orangej":169098,"carrotj":170491,"watermelon":167765,"cantaloupe":169092,"figs":173021,"prickly":167750,"icecream":167575,"cookie":172718,"condensed":171275,"coconutm":170173,"soymilk":175215,"almondm":174832,"ginger":169231,"mint":173475,"grenadine":168088,"hazelspread":168000,"beetr":169146}
 HOLDS={"dairy":"milk milkp yog butter ghee cream mozz feta parm whey skim yogg icecream condensed hazelspread","eggs":"egg yolk icecream","gluten":"flour wwflour semolina bulgur pasta couscous phyllo pita wheat soy barleyf crumbs cookie oatsd",
 "nuts":"almond walnut pine pist cashew almondm hazelspread halva","peanuts":"peanut pb hazelspread","sesame":"sesame tahini halva","soy":"soy soyp soymilk cookie hazelspread whey","shellfish":"shrimp squid","fish":"mullet bass cod carp tunaoil tilapia grouper",
-"honey":"honey","redmeat":"beeflean mince85_ mince80_ lamb lambgr oxtailc shank","poultry":"chicken thigh wholechk roastchk tbacon chliver","legumes":"kidney lentil splitlentil chickpea chickpeac mungo broadb favad navy"}
+"honey":"honey","redmeat":"beefliver rabbit sausagec beeflean mince85_ mince80_ lamb lambgr oxtailc shank","poultry":"chicken thigh wholechk roastchk tbacon chliver","legumes":"cowpea kidney lentil splitlentil chickpea chickpeac mungo broadb favad navy"}
 FRIED="chebakia fish_and_chips brik gulab_jamun batata_harra znoud_elsit khanfaroosh mbattan kafteji briouat makroudh"
 # Kinds of food the coach can be told to leave out (mealplan.js FAMILY), by ingredient.
 KIND={"banana":"banana","mango":"mango","apple":"apple","orange":"orangej","dates":"dates","strawberry":"straw","yogurt":"yog yogg","oats":"oatsd"}

@@ -1,3 +1,14 @@
+# BUNYAN 5.46 — famous names, and a heads-up that can be put away — 31 December 2026
+
+Owner, of Potato Stew in Tomato: "ديه اللي هي صينية بطاطس؟ … make sure the food has their famous names so we can easily find them."
+- **In English, a dish of Egypt or its neighbours shows its famous Arabic name** beside its English one: in the search's rows and on its own page (`nutrition.js` homeName: the first Arabic alias). 721 foods gone through: the best-known name first, about 2,000 more words that find them, 21 English names that misled put right ("Oven Potatoes with Meat" is Potato Tray with Meat), words that belonged to another food taken off. In Arabic the same names, in standard Arabic. A test: every famous name brings its own dish first.
+- **37 home dishes that were missing** (potato tray without meat, black-eyed peas, courgette, peas, beans, spinach and taro with meat, molokhia with rabbit …) are worked out in `tools/dishes.txt` and wait for their photos. Rabbit, liver and sausage are marked as meat.
+
+Owner, of "Coach noticed": "If this is just a notification that needs no action, why can't I dismiss it?"
+- **×** on it, on Food and behind the bell: it goes from both, with Undo, and stays away a week unless the week turns out another way (`S.weekHide`). A heads-up behind the bell no longer has an arrow: it led to Food, which said the same. What there is something to do about keeps its arrow.
+
+- The first launch was 1 KB over its limit: the long notes that opened eleven files and the stylesheet are in `docs/ENGINE-NOTES.md` and `docs/STYLE-NOTES.md`, and seven styles nothing used are gone. 24 KB less to fetch.
+
 # BUNYAN 5.45 — Training's first screen ends above the dock — 31 December 2026
 
 Owner: "This part doesn't disappear under the dock like the similar part in the Food page."

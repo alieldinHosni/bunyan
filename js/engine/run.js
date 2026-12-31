@@ -1,40 +1,5 @@
 /* Bunyan — a run, a walk, a ride or a hike, measured
-   The arithmetic of live tracking (js/ui/run.js): the clock, the distance the phone's
-   positions add up to, the pace or the speed, the calories, and the route as a drawing.
-   Pure: a session is a plain object passed in and handed back, so
-   js/engine/test/run.test.js runs it in Node with made-up positions.
-
-   A session: {started, act, ms, since, pts:[[lat, lon, t]], dist}
-     act    the activity (Running, Walking, Cycling, Hiking, Trail Running/Walking);
-            one saved before there was a choice is a run
-     ms     time banked before the current stretch (pauses are not counted)
-     since  when the current stretch began, or null while paused
-     idle   of that, the ms spent standing still, banked; idle0 when the stand being had
-            began, or null (moving time is what is left: movingMs)
-     pts    the positions kept, oldest first; dist the metres between them
-
-   A phone's position wanders even standing still, and now and then leaps (owner, 28 Oct:
-   sitting on a chair, a shaken phone drew a run). Each fix goes through, in turn:
-   - its accuracy: worse than 25 m is not trusted ("rough"), and the route starts only
-     at a fix of 20 m or better;
-   - a leap: further from where we are than the activity's top speed could have gone
-     (js/data/activities.js: 9 m/s for a run, 20 for a ride) plus the fix's own
-     uncertainty is a jump of the GPS, not a stride ("leap");
-   - smoothing: a Kalman filter on the position, each fix weighed by its accuracy, the
-     route allowed to move about as fast as the activity goes (run.kf);
-   - stillness: when the phone's own speed says it is not moving, a step smaller than
-     twice the fix's uncertainty is the wander ("still"); so is not having got further
-     in the last 15 seconds than the fixes' uncertainty, whatever the phone says;
-     otherwise a step has to clear the uncertainty (at least 10 m, up to twice the
-     accuracy) before it counts ("same").
-   A point kept carries the moving time at that moment, for the splits and the pace now:
-   [lat, lon, t, moving ms], and a fifth, 1, where the route starts again after a pause:
-   what was walked while paused is not part of it (owner, 26 Dec: "accurate").
-
-   Standing still stops the moving time (26 Dec: it counted on beside "Not moving", so a
-   red light slowed the average). It takes a few seconds to be sure of a stop and about as
-   long to be sure of the start after it, so the two even out and the clock never jumps
-   back. With no position coming in, nothing says it is a stop: the time counts. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 
 var R=6371008.8;   /* the Earth's mean radius, m */
 

@@ -8,7 +8,7 @@
 import {ledBy} from "../../engine/role.js";
 import {coachAsks} from "../../engine/head.js";
 import {backArrow} from "../nav.js";
-import {dayNotes} from "../bodyneeds.js";
+import {dayNotes, putAway} from "../bodyneeds.js";
 import {stressCard, stressKept, askCard, teamCard, teamWaits} from "./pcheck.js";
 import {turnedDown} from "../../engine/plancheck.js";
 import {usesTrain} from "../../engine/feat.js";
@@ -41,8 +41,11 @@ function head(){return '<div class="phead mid" data-k="phead-coach">'+(backArrow
 /* ---- today: what the coach says about the day that asks for no decision; a tap goes to where it is about ---- */
 function daily(){
   var l=dayNotes();if(!l.length)return "";
+  /* Something to do on Food opens Food; a heads-up opens nothing, and goes with its × (owner, 31 Dec). */
+  var tile=function(n){return '<span class="gtile">'+glyph(n.g)+'</span><span class="srow-t"><span class="srow-n">'+esc(n.h)+'</span>'+(n.s?'<span class="srow-s">'+esc(n.s)+'</span>':'')+'</span>';};
   return '<div class="tsec"><h2 class="tsec-h">'+esc(t("Today"))+'</h2></div><section class="sg cmore ctoday"><div class="sg-list">'+l.map(function(n){
-    return '<button class="srow" data-k="cd:'+esc(n.id)+'" data-tab="food"><span class="gtile">'+glyph(n.g)+'</span><span class="srow-t"><span class="srow-n">'+esc(n.h)+'</span>'+(n.s?'<span class="srow-s">'+esc(n.s)+'</span>':'')+'</span><span class="ico ico-chev" aria-hidden="true"></span></button>';}).join("")+'</div></section>';}
+    return /^b:/.test(n.id)?'<button class="srow" data-k="cd:'+esc(n.id)+'" data-tab="food">'+tile(n)+'<span class="ico ico-chev" aria-hidden="true"></span></button>'
+      :'<div class="srow srow-note" data-k="cd:'+esc(n.id)+'">'+tile(n)+putAway(n.id)+'</div>';}).join("")+'</div></section>';}
 /* ---- earlier: the last few changes, each with what the log says since; the whole list a tap away ---- */
 function earlier(){
   var l=coachLog().reverse();if(!l.length)return "";
