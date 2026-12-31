@@ -450,13 +450,14 @@ var AR_NAME={pre_workout:"بري ورك أوت",tilapia:"سمك بلطي",tilapi
 var FOOD_MSA=[["فراخ","دجاج"],["فرخة","دجاجة"],["ورك","فخذ"],["عيش","خبز"],["لبن","حليب"],["رز","أرز"],["لحمة","لحم"],
   ["مكرونة","معكرونة"],["بتنجان","باذنجان"],["كرنب","ملفوف"],["بسلة","بازلاء"],["حمرا","حمراء"],["سودا","سوداء"],
   ["خضرا","خضراء"],["بيضا","بيضاء"],["نص","نصف"],["ناشف","مجفف"],["ناشفة","مجففة"],["تقيلة","ثقيلة"],["فطار","فطور"],
-  ["سندوتش","ساندويتش"],["ساندوتش","ساندويتش"],["جنزبيل","زنجبيل"],["مياه","ماء"],["تركي","تركية"],["يوناني","يونانية"]];
+  ["سندوتش","ساندويتش"],["ساندوتش","ساندويتش"],["جنزبيل","زنجبيل"],["مياه","ماء"],["قهوة تركي","قهوة تركية"],["يوناني","يونانية"]];
 /* "لبن رايب" and "لبن زبادي" are fermented milk, which the standard word would misname. */
 var FOOD_MSA_KEEP=/لبن (رايب|زبادي)/;
 function msaFood(a){
   if(FOOD_MSA_KEEP.test(a))return a;
   var o=FOOD_MSA.reduce(function(s,r){
     return s.replace(new RegExp("(^|[\\s(])(و|ب|بال|ال)?"+r[0]+"(?=$|[\\s)])","g"),function(m,pre,art){return pre+(art||"")+r[1];});},a);
+  o=o.replace(/(^|\s)(بال|ال)?لحم المفرومة/g,"$1$2لحم المفروم");
   /* "فراخ مشوية" is feminine; "دجاج" takes the masculine: "دجاج مشوي". */
   return o.replace(/(دجاج|لحم|أرز|خبز|زبادي) (مشوي|مقلي|مفروم|مسلوق|مطبوخ|محمر|بلدي|يوناني)ة(?=$|\s)/g,"$1 $2");}
 var EN_LOCAL={tilapia:"Bolti",tilapia_ck:"Bolti",mullet:"Bouri",seabass:"Karous",shrimp:"Gambari",shrimp_ck:"Gambari",crab:"Kaboria",
@@ -495,6 +496,13 @@ function foodName(x){
   var loc=EN_LOCAL[f.id];
   return loc&&f.n.toLowerCase().indexOf(loc.toLowerCase())<0?f.n.replace(/^([^,]+)/,"$1 ("+loc+")"):f.n;}
 
+/* The name a dish is famous by, beside its English one (owner, 31 Dec, of Potato Stew in Tomato: "is this صينية بطاطس? make sure
+   the food has their famous names so we can easily find them"): its first Arabic alias, as it is said at home, not in standard
+   Arabic. Only for the dishes of here: an apple needs no second name. "" in Arabic, where the name itself is that. */
+function homeName(f){
+  if(!f||(S.prefs&&S.prefs.lang==="ar")||!/^(Egyptian|Middle Eastern)$/.test(f.cat||""))return "";
+  return (f.a||[]).filter(function(z){return /[\u0600-\u06ff]/.test(z);})[0]||"";}
+
 /* What the person eats, from the log (js/engine/habits.js), and their own foods: what
    the meal plan is written from first. */
 function ownFood(){
@@ -512,4 +520,4 @@ function savedPlates(){
     it.forEach(function(x){if(!g[x.fid]){g[x.fid]=0;ids.push(x.fid);}g[x.fid]+=x.grams;});
     return {name:m.name,id:m.id,fids:ids,grams:g};}).filter(Boolean);}
 
-export {figuresOn, refigure, findFoods, leftName, density, foodById, foodName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};
+export {figuresOn, refigure, findFoods, leftName, density, foodById, foodName, homeName, namesMissed, ownFood, FOODDB, findByBarcode, fuzzyFoods, gramsFor, isDrink, isMeasure, loadFoods, lookupBarcode, normBarcode, normFood, nutritionFor, offBarcode, offSearch, parseFoodInput, recalcItem, rememberBarcode, resolveItem, roundUnit, searchFoods, sumNutrition, toLogItem, unitGrams, unitKey, unitLabel, UNIT_STEP, unitsFor};

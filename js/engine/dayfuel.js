@@ -1,34 +1,5 @@
 /* Bunyan — the day's fuel: food and training as one plan (docs/NEXT-PHASE.md WP-5)
-
-   The rule first: the day's calories and macros do not change between a training day
-   and a rest day. The activity multiplier (Mifflin-St Jeor × activity) already counts
-   the training (CLAUDE.md), and the knowledge base gives no day-by-day cycling method.
-   What changes is timing and emphasis inside the same targets, and only where the
-   knowledge base says so:
-
-     before   from 2 h before the person's usual start until the start, on a day with a
-              session planned and not done: the textbook's guidance on carbs and fluid
-              before training, in the words of js/data/faq.js "pre-workout" (its text
-              keys; the 400-600 ml is said there and only there)
-     after    from finishing until 2 h later: the protein still to go today. The
-              knowledge base's guidance on protein after training has no figure for a
-              person training for muscle (its anabolic window is "24 hours or more";
-              the 0.3 g/kg an hour is for sport and multi-session days, and it says
-              that for muscle gain the day's total matters more), so the note says only
-              what is left of today's target (its figure is the plan's: app-targets).
-              On Food it gives way to behind when protein is behind (one sentence)
-     rest     a rest day: says so, with the plain targets
-     behind   any time: what Food's body needs (js/engine/needs.js) says today, unchanged
-
-   When the person trains is learned, never asked: usualStart(weekday) is the median
-   start of the last six finished sessions on that weekday (all weekdays when there are
-   fewer than three on it; none at all is null, "no history"), and no before note rests
-   on fewer than three timed sessions. Stored nowhere.
-
-   Pure: the sessions, the targets, the day's log and the clock come in; a small plan
-   goes out. No state, no words: a note carries its dictionary key and figures, and the
-   head (js/engine/head.js fuelLine) says it. tests/architecture.mjs holds it to that;
-   js/engine/test/dayfuel.test.js runs it in Node. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {bodyNeedsOf} from "./needs.js";
 import {PRE_WORKOUT} from "../data/faq-fuel.js";
 

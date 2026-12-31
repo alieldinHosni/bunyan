@@ -91,7 +91,9 @@ function bodyNeeds(eaten){
 function noticed(w){
   if(!w)return "";
   return '<section class="fnoticed" data-k="needs-week"><span class="fnoticed-i" aria-hidden="true">'+glyph("spark")+'</span>'
-   +'<div><b>'+esc(t(ledBy()?"Good to know":"Coach noticed"))+'</b><p>'+esc(weekSays(w))+'</p></div></section>';}
+   +'<div><b>'+esc(t(ledBy()?"Good to know":"Coach noticed"))+'</b><p>'+esc(weekSays(w))+'</p></div>'+putAway("w:"+w.kind)+'</section>';}
+/* The × of a note that asks for nothing, on Food and behind the bell: gone from both. */
+function putAway(id){return '<button class="ffuel-x" data-noteoff="'+esc(id)+'" aria-label="'+esc(t("Dismiss"))+'"><span aria-hidden="true">\u00d7</span></button>';}
 function weekSays(w){
   return w.kind==="train"?t(w.shortTrain===w.trainDays?"On each of your last {m} training days, protein stayed under target. Those are the days it matters most."
       :"On {n} of your last {m} training days, protein stayed under target. Those are the days it matters most.").replace("{n}",w.shortTrain).replace("{m}",w.trainDays)
@@ -109,4 +111,4 @@ function dayNotes(){
   if(week)out.push({id:"w:"+week.kind,g:"spark",h:t(ledBy()?"Good to know":"Coach noticed"),s:weekSays(week)});
   return out;}
 
-export {bodyNeeds, dayNotes};
+export {bodyNeeds, dayNotes, putAway};

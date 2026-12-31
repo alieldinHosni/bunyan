@@ -1,39 +1,5 @@
 /* Bunyan — coach: a missed day, rebalanced
-   Owner, 2 Nov (from the coach's suggestions): "if you skip a day, the coach moves its
-   key work into the rest of the week instead of dropping it."
-
-   Only a program on weekdays loses a day by missing it; one that rotates simply carries
-   on from what was trained, so nothing is lost there and nothing is offered.
-
-   For the latest planned day this week that went by without a session:
-   1. move:  a free day still ahead this week, with no session on its main muscles the
-             day before or the day after (the textbook's rest day between sessions on the
-             same muscles, acute-variables · frequency): the whole day goes there.
-   2. fold:  else its key work joins the days left: for each muscle it trained most that
-             the rest of the week will not train (as its exercises' main muscle) at half
-             what the missed day gave it, the
-             day's first multi-joint lift for that muscle, KEY_SETS sets, on the first day
-             left whose neighbours do not train that muscle and that has the time.
-   3. covered: the days left already train those muscles at half or more: nothing to
-             carry, and it says so.
-   4. none:  else nothing fits without breaking a rest day: let it go, and the plan
-             carries on (said plainly, not forced).
-   When nothing fits (4), or some muscles are left over (2), adjust holds what it would
-   take anyway, for the lifter to choose (owner, 9 Nov: "adjust the whole week or a
-   training day to fix the issue and the volume"), each with what it costs said plainly:
-     adjust.move: the free day ahead whose neighbours train those muscles least, and
-                  the neighbouring days it leaves without a rest day between;
-     adjust.fold: every key lift onto a day left, a day without a clash first, else the
-                  one with fewest sets on that muscle, the time limit set aside; with the
-                  minutes each day gains.
-   KEY_SETS is a modelling choice (enough to keep the lift moving, small enough to fit
-   another session), not a figure from a source.
-
-   rebalanceWeek(o) → null | {missed:{date,dayId,name}, kind:"move"|"fold"|"covered"|"none", to?, adds[], left[], adjust?}
-   o: {today, days:[{date, dayId, name, ex[], done, load:{muscle:sets}, mins}] — the week,
-       with a day either side for the neighbours; handled:{date:1}; budget (minutes);
-       addMin(name, sets) → minutes; info (muscle, secondary, activity, compound)}
-   Pure: plain data in, a plain answer out. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {infoOf, num} from "./util.js";
 
 var KEY_SETS=2,MAIN_SHARE=0.25,CLASH=2;

@@ -1,34 +1,5 @@
 /* Bunyan — the coach reasons
-   Owner, 26 Dec: "there might be option to combine multiple data or info together to conclude a new
-   fact, this is art of thinking … the case could be not crystal clear by the book … give it as much
-   probability as possible, and train it how to take the right and accurate decision."
-
-   Every other reading in the app is one measure against one line in the book. This one asks why. A
-   lift that has stopped, or a scale that will not move, has many possible causes, and each leaves
-   traces in different places: a short night, a set that felt harder, a day not logged. So:
-
-     1. Facts are gathered from the log, each from its own place, each true or not said at all.
-        A thing that was never logged is not a fact either way.
-     2. Each fact makes some causes likelier and others less (the weights below), and they add up,
-        as odds do (Bayes' rule, the weights being the log of how much likelier). "Something else"
-        is always one of the causes, so a thin case stays a thin case.
-     3. A conclusion needs a cause well ahead of the rest AND either two facts that point to it from
-        different places, or one strong fact with at least three of the other causes ruled out by facts
-        of their own (what is left when the rest is checked). One fact alone is never a conclusion.
-     4. Short of that, the one question that would settle most is asked (the answer that leaves the
-        least doubt on average), or nothing is said.
-     5. What it concludes is shown with every fact it came from, how sure it is, and what would
-        change its mind; and it is called the coach's own reasoning, not the book's.
-     6. Safety is not weighed. Pain, a birth, a pregnancy, a health answer: those rules speak first
-        (engine/watch.js, conditions.js), and nothing here ever tells such a person to do more or
-        eat less.
-
-   THE WEIGHTS ARE OURS. The directions are the book's and plain arithmetic (short sleep slows
-   recovery; energy in and out must balance); how much each counts is judgement, tried on made-up
-   people whose cause is known (engine/test/reason.test.js) and on whole lives (tests/coach-sim.mjs).
-
-   The person's own answers are kept a month (S.reason), and "That's not it" counts against that
-   cause for six weeks. Reads the state; no DOM. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {t} from "../i18n/dict.js";
 import {S, split} from "../state.js";
 import {fmtN, num, today} from "../util.js";

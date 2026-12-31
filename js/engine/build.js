@@ -1,47 +1,5 @@
 /* Bunyan — a program built for the person, from nothing (owner, 2 Nov: "the food and
-   workout plan are not customised based on each person … you have ready templates,
-   which shouldn't be the case: everything should be tailored to the user's input and
-   assessment")
-
-   The templates gave every lifter one of a dozen weeks, adjusted. This builds the week:
-
-   1. How much each muscle gets. Hard sets a week from the range for the person's
-      experience (js/coach/landmarks.js RANGE): the middle of it, the top for the muscles
-      they asked to bring up, the bottom when sleep is short or stress high (recovery is
-      slower; js/knowledge/adherence.js on sleep). A goal not trained for size keeps
-      every muscle trained at the bottom of the range; the textbook's adaptation table
-      sets its sets and reps per exercise afterwards.
-   2. How often. Each big muscle twice a week where the days allow, more when its sets
-      would not fit in two sessions (SESSION sets a session, a working limit, not a
-      sourced figure); small ones as often as their sets need.
-   3. On which days. The training days sit where the person trains them (the weekdays
-      they gave, or spread evenly), and a muscle's sessions are placed at least two days
-      apart: the textbook's rule, a rest day between sessions on the same muscles
-      (acute-variables · frequency). Among the placements that keep it, the one that
-      puts it with the muscles it works with (a press trains chest, shoulders and
-      triceps; a row back and biceps) and on the lighter days wins. With few days this
-      comes out as the whole body each time; with more, halves and then parts of the
-      body, because that is what the rest rule and the grouping leave, not because a
-      template said so.
-   4. Which exercises. For each muscle on each day, the movement it has not had yet this
-      week first (a vertical pull, then a row; a squat, then a lunge), compound before
-      isolation; only what the person owns, nothing that loads a sore spot, nothing they
-      hid, the ones they starred first, then the familiar ones.
-      Among those, the ones that suit the person best (suit, below).
-   5. In order: the muscles they asked for first, compounds before isolation (the
-      textbook's order: the priority first, multi-joint before single-joint).
-
-   What comes out is the week's skeleton: days, their exercises, a set count per
-   exercise. js/engine/plan.js then doses it (sets, reps, rest and effort from the goal,
-   experience and the textbook's adaptation table), fits each day to the session length
-   and balances the weekly volume, as it does for any program.
-
-   buildWeek(p, gear, h) → {name, days:[{name, wd, ex:[{name, muscle, sets}]}], why[]}
-     p: the profile (days, mins, level, goal, sleep, stress, focus, wd);
-     h: the plan engine's helpers, passed in so this file imports nothing above it:
-        usable(name, gear), avoids(name, limits), familiar() → {name:1} they have logged,
-        pool {name:1} the app's programs use, dose(name) → {sets, rest}, train(goal),
-        favs[], skip[], skilled, weekdays(n) → ISO weekdays. */
+   Why it works as it does: docs/ENGINE-NOTES.md */
 import {needsOf, onOwn} from "../data/gearart.js";
 import {exRec, EXDB, isCompound, LIB, movementOfEx, muscleOf, secondaryOf} from "../data/exercises.js";
 import {isActivity} from "../data/activities.js";

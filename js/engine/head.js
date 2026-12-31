@@ -189,6 +189,9 @@ function fromMissed(){
   return [sig({id:"missed",domain:"training",pri:50,effect:{},page:"train",source:"missed",src:r})];}
 /* Food's "your body needs" (js/engine/needs.js bodyNeedsOf): today, read from the log
    without creating the day's record. */
+/* "Coach noticed" asks for nothing, so it can be put away (owner, 31 Dec: "if this is just a heads up, why can't I dismiss it"):
+   gone from Food and from the bell for a week, unless the week turns out another way. */
+function weekHidden(w){var h=S.weekHide;return !!h&&h.k===w.kind&&dayNo(today())-dayNo(h.d)<7;}
 function fromNeeds(){
   var now=today(),r=(S.days||{})[now]||{},items=[];
   Object.keys(r.meals||{}).forEach(function(k){items=items.concat((r.meals[k]&&r.meals[k].items)||[]);});
@@ -196,7 +199,7 @@ function fromNeeds(){
   if(!b)return [];
   var out=[];
   if(b.focus)out.push(sig({id:"needs-today",domain:"nutrition",kind:"info",pri:44,effect:{},page:"food",source:"needs",src:b,expires:now}));
-  if(b.week)out.push(sig({id:"needs-week",domain:"nutrition",kind:"info",pri:b.week.kind==="kept"?20:42,effect:{},page:"food",source:"needs",src:b.week}));
+  if(b.week&&!weekHidden(b.week))out.push(sig({id:"needs-week",domain:"nutrition",kind:"info",pri:b.week.kind==="kept"?20:42,effect:{},page:"food",source:"needs",src:b.week}));
   return out;}
 /* The Nutrition plan page's own prompts: the coach's suggested targets when they differ,
    and macros that do not add up to the calories (drawn by js/ui/views/food.js goalCard
