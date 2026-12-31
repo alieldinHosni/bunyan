@@ -82,7 +82,7 @@ const focusTap=async(page,id)=>{const m=id.split(".")[0];
   await page.tap('.asreg [data-asm="focus|'+id+'"]');};
 /* 3.45: one question a screen. The screen the assessment is on, and Next until it is on one. */
 const asAt=page=>page.evaluate(async()=>{const A=await import("/js/ui/views/assess.js"),V=(await import("/js/ui/view.js")).V;return A.STEPS[V.asd.step];});
-async function asTo(page,st){for(let i=0;i<40;i++){if(await asAt(page)===st)return;await page.tap('[data-asnext]');await pause(page,200);}throw new Error("assessment never reached "+st+", on "+await asAt(page));}
+async function asTo(page,st){for(let i=0;i<40;i++){if(await asAt(page)===st)return;await page.tap('[data-asnext]');await pause(page,300);}throw new Error("assessment never reached "+st+", on "+await asAt(page));}
 const ev=(page,expr)=>page.evaluate(async e=>{const S=(await import("/js/state.js")).S;const V=(await import("/js/ui/view.js")).V;return eval(e);},expr);
 const pause=(page,ms=300)=>page.waitForTimeout(ms);
 /* The dock as a thumb taps it. page.tap first scrolls its target into view, and for a

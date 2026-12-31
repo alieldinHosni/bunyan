@@ -70,10 +70,10 @@ document.addEventListener("pointerdown",function(){
    the element tapped, the haptic, and whether the name prompt was being typed in. */
 /* The second tap of a double tap lands on whatever has just come up under the finger (the check-up, 31 Dec: a face tapped
    twice logged a set nobody did). In the same place, within a third of a second, on another control: not meant for it.
-   The same control again (+, a key, a tick) counts as always, and so does anything tapped elsewhere. */
+   The same control again (+, a key, a tick), or one of its kind (the next row of a list), counts as always, and so does anything tapped elsewhere. */
 var lastTap=null;
 function strayTap(el,ev){
-  var k=JSON.stringify(el.dataset),n=ev.timeStamp,x=ev.clientX,y=ev.clientY,l=lastTap;
+  var k=Object.keys(el.dataset).filter(function(x){return x!=="k";}).sort().join(),n=ev.timeStamp,x=ev.clientX,y=ev.clientY,l=lastTap;
   var stray=!!l&&ev.detail>0&&(x||y)&&n-l.t<350&&Math.abs(x-l.x)<24&&Math.abs(y-l.y)<24&&l.k!==k&&l.el!==el;
   if(!stray)lastTap={k:k,el:el,t:n,x:x,y:y};
   return stray;}
@@ -97,6 +97,8 @@ document.addEventListener("click",function(ev){
   dispatchTap(el.dataset,el,ev,{typingAsk:typingAsk});
   if(sw)sw.checked=sw.defaultChecked;
 });
+/* Something typed since: the next Next is meant (handlers/coach.js asnext). */
+document.addEventListener("input",function(){V.asAt=0;});
 document.addEventListener("input",onInput);
 document.addEventListener("keydown",onKeydown);
 document.addEventListener("change",onChange);
