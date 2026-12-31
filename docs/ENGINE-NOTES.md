@@ -445,3 +445,88 @@ The touches are caught by that strip, whose
 touch-action keeps the browser from scrolling a touch that starts there, rather than
 by a page-wide listener that can stop a scroll: every other scroll never waits on
 script. A tap that lands on the strip is passed to what is under it.
+
+## js/ui/exswipe.js
+
+Bunyan — moving between a workout's exercises by swipe
+The exercise follows the finger left and right with the next one beside it, edge to
+edge; let go past a quarter of the screen, or with a quick flick, and the two travel on
+together. Short of that they go back, so a nudge never changes the exercise. (Until 5.14
+the old one left on its own, the screen stood empty, and only then did the next one
+come; owner, 29 Dec: "the transition between these pages is very slow".)
+
+The rules that keep it from firing by mistake:
+- Direction is decided once per touch, after 10px of movement: more across than down is
+  a swipe, plainly down (1.3 ×) a scroll for the rest of that touch, and between the two
+  it waits for the finger to say (a thumb sets out in an arc).
+- A touch that starts within 20px of either screen edge (the system's own back gesture),
+  or in a field being typed into, is never a swipe. A number not being typed into is part
+  of the page: the weight and the reps are a third of the screen, and a swipe across them
+  did nothing (owner, 26 Dec). A tap on one still opens it.
+- At the first and last exercise the pane resists and always springs back.
+- After a change there is a short pause before another swipe is read, so one fling
+  cannot carry it two exercises.
+- The tap that ends a swipe never reaches the button under the finger.
+
+Direction follows the content: dragging it left brings in what is to the right —
+the next exercise in English, the previous one in Arabic.
+
+The plan pages' tabs move the same way (owner, 3 Nov: "navigate through these pages by
+swiping left and right as I am doing in the workout page"): a pane marked data-pswipe
+("tplan" Training, "fplan" Food) is one tab; swiped, the next tab comes in. A touch that starts in something that scrolls sideways
+(templates, pills) or on a grip is that thing's, not a swipe.
+
+## js/ui/view.js
+
+The segmented control: the dock's sliding indicator, for any row of equal choices
+that picks one view of the same thing — Progress's sections and ranges, the
+add-food tabs, a filter. One element slides between the cells by transform, so
+the choice moves rather than blinking from one place to another, and the row never
+changes size.
+
+o.items   [[value, label, accessible name?, icon?], …] (an icon is inner SVG markup on
+          the 24 grid, the caller's constant; with one, every cell has the icon's room)
+o.value   the selected value
+o.attr    the data attribute each button carries (the click handler's key)
+o.label   the group's accessible name
+o.tabs    true for a tablist (it switches what is shown below), else a button group
+o.soft    a secondary control: tinted indicator rather than the solid accent
+o.key     a stable data-k, so the patcher keeps the element and the slide can run
+o.row     icons beside their words rather than over them (a low control)
+o.bare    icons alone, the word only in each cell's accessible name (items[i][2])
+
+## js/ui/view.js
+
+The rest alarm. Eight seconds of a two-tone pattern rather than one beep, because it
+has to be noticed from across a gym floor by someone who is not looking at the phone.
+A single chirp is what the timer had, and it is inaudible at three metres over music.
+
+Every oscillator is scheduled up front against the audio clock, so the rhythm does not
+depend on setTimeout drift or on the page getting frames — the tab can be throttled
+and the pattern still plays correctly. They are kept so the whole thing can be cut
+short the moment the user acts, which is the common case: nobody waits out eight
+seconds once they have seen it.
+
+What this deliberately does NOT do, because it cannot: play through the iPhone's
+ring/silent switch, or play while the app is backgrounded or the phone is locked.
+iOS applies the hardware switch to all web audio and suspends the page. There is no
+workaround, so there is no setting pretending otherwise — the screen carries the
+alert on its own instead.
+
+## js/ui/views/train.js
+
+---- the week rail ---------------------------------------------------------------------
+Owner, 2 Nov: Training's calendar should answer the week, not one date ("words under each
+day, Saturday weeks; smart, not taking too much space, modern and premium, with an option
+to expand"). One card: "This week · 2 of 4 done" with its bar, then the seven days, each
+its initial, its date, a mark and the one word of what it holds:
+  green dot   trained            ring          planned
+  faint ring  a rotation's day ahead, which moves with what is trained
+  red ✕       a weekday's workout that went by without a session
+  ⇄           a day the coach or the person moved
+The selected day sits on an accent pill that glides between days (one shape, its place a
+CSS variable, so the move is the compositor's). A tap shows the day below, and a second
+tap unfolds what it holds in the card (railPeek); a swipe goes a week either side, the
+row following the finger (owner, 2 Nov: "remove the arrows … gesture-first"); "Today"
+brings it back; the calendar icon opens the month inside the same card (Food's month,
+js/ui/datebar.js, the same marks) and folds it back.

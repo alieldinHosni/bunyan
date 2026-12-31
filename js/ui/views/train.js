@@ -434,21 +434,7 @@ function dayState(sp,iso){
    body"): the arrows, the day, what it holds, and the month unfolding inside the bar,
    with a filled dot for a day trained and a ring for one planned. Train looks ahead, so
    the days after today are open. */
-/* ---- the week rail ---------------------------------------------------------------------
-   Owner, 2 Nov: Training's calendar should answer the week, not one date ("words under each
-   day, Saturday weeks; smart, not taking too much space, modern and premium, with an option
-   to expand"). One card: "This week · 2 of 4 done" with its bar, then the seven days, each
-   its initial, its date, a mark and the one word of what it holds:
-     green dot   trained            ring          planned
-     faint ring  a rotation's day ahead, which moves with what is trained
-     red ✕       a weekday's workout that went by without a session
-     ⇄           a day the coach or the person moved
-   The selected day sits on an accent pill that glides between days (one shape, its place a
-   CSS variable, so the move is the compositor's). A tap shows the day below, and a second
-   tap unfolds what it holds in the card (railPeek); a swipe goes a week either side, the
-   row following the finger (owner, 2 Nov: "remove the arrows … gesture-first"); "Today"
-   brings it back; the calendar icon opens the month inside the same card (Food's month,
-   js/ui/datebar.js, the same marks) and folds it back. */
+/* the week rail — docs/ENGINE-NOTES.md, "js/ui/views/train.js". */
 function shortWord(name){
   var w=String(name||"").replace(/\s+/g," ").trim().split(" ");
   /* "Full Body A" → "Full A", "Upper B" stays: the letter tells the sessions apart. */

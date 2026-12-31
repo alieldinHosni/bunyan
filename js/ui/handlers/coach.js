@@ -515,7 +515,8 @@ function register(){
   /* Every lift the search found, left out at once, or put back. */
   on(function(D){return D.asnlall&&V.asd;},function(){var a=V.asd,f=liftFind(a.nq),no=a.nolift||[],all=f.every(function(n){return no.indexOf(n)>=0;});
     a.nolift=no.filter(function(n){return f.indexOf(n)<0;}).concat(all?[]:f);a.split=null;render();return;});
-  on(function(D){return D.asnext&&V.asd;},function(){clearTimeout(autoT);asNext();return;});
+  on(function(D){return D.asnext&&V.asd;},function(){/* Twice, quickly: the question that came up was never seen. */
+    if(V.asAt&&Date.now()-V.asAt<400)return;V.asAt=Date.now();clearTimeout(autoT);asNext();return;});
   function asNext(){
     var a=V.asd;
     /* Leaving the first run's welcome for the questions: a reopened app starts on them. */

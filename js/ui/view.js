@@ -129,21 +129,7 @@ function tone(freq,at,dur,vol,type){
     return o;
   }catch(err){return null;}}
 
-/* The rest alarm. Eight seconds of a two-tone pattern rather than one beep, because it
-   has to be noticed from across a gym floor by someone who is not looking at the phone.
-   A single chirp is what the timer had, and it is inaudible at three metres over music.
-
-   Every oscillator is scheduled up front against the audio clock, so the rhythm does not
-   depend on setTimeout drift or on the page getting frames — the tab can be throttled
-   and the pattern still plays correctly. They are kept so the whole thing can be cut
-   short the moment the user acts, which is the common case: nobody waits out eight
-   seconds once they have seen it.
-
-   What this deliberately does NOT do, because it cannot: play through the iPhone's
-   ring/silent switch, or play while the app is backgrounded or the phone is locked.
-   iOS applies the hardware switch to all web audio and suspends the page. There is no
-   workaround, so there is no setting pretending otherwise — the screen carries the
-   alert on its own instead. */
+/* The rest alarm. Eight seconds of a two-tone pattern rather than one beep, because it — docs/ENGINE-NOTES.md, "js/ui/view.js". */
 var ALARM_MS=8000;
 var alarmNodes=[],alarmTimer=0;
 function alarmStop(){
@@ -466,22 +452,7 @@ function stepperInput(id,val,step,unit,whole){
    +'value="'+val+'" aria-label="'+esc(unit)+'"><div class="stu">'+unit+'</div></div>'
    +'<button class="stp" data-stp="'+id+'" data-d="'+step+'"'
    +' aria-label="'+t("More")+' '+esc(unit)+'">+</button></div>';}
-/* The segmented control: the dock's sliding indicator, for any row of equal choices
-   that picks one view of the same thing — Progress's sections and ranges, the
-   add-food tabs, a filter. One element slides between the cells by transform, so
-   the choice moves rather than blinking from one place to another, and the row never
-   changes size.
-
-   o.items   [[value, label, accessible name?, icon?], …] (an icon is inner SVG markup on
-             the 24 grid, the caller's constant; with one, every cell has the icon's room)
-   o.value   the selected value
-   o.attr    the data attribute each button carries (the click handler's key)
-   o.label   the group's accessible name
-   o.tabs    true for a tablist (it switches what is shown below), else a button group
-   o.soft    a secondary control: tinted indicator rather than the solid accent
-   o.key     a stable data-k, so the patcher keeps the element and the slide can run
-   o.row     icons beside their words rather than over them (a low control)
-   o.bare    icons alone, the word only in each cell's accessible name (items[i][2]) */
+/* The segmented control: the dock's sliding indicator, for any row of equal choices — docs/ENGINE-NOTES.md, "js/ui/view.js". */
 /* What a note is kept with: the workout open, or the one just finished. */
 function noteOf(){return S.active||V.fin&&V.fin.id&&S.sessions.filter(function(x){return x.id===V.fin.id;})[0]||null;}
 function seg(o){

@@ -274,7 +274,7 @@ function register(){
     var g=S.goals||{},l=[null].concat(["p","c","f"].filter(function(k){return V.meal||V.pslot||num(g[k])>0;})),i=Math.max(0,l.indexOf(V.fpick||null)),d=D.mpick==="prev"?-1:1;
     V.fpick=D.mpick==="next"||D.mpick==="prev"?l[(i+d+l.length)%l.length]:V.fpick===D.mpick?null:D.mpick;
     render();slideMid(document.querySelector("#app .dp-p"),document.documentElement.getAttribute("dir")==="rtl"?-d:d,isReduced());tap("light");return;});
-  key("meal",function(D){pushNav();V.pitem=null;V.meal=D.meal;render();return;});
+  key("meal",function(D){if(V.meal===D.meal)return;pushNav();V.pitem=null;V.meal=D.meal;render();return;});
   key("water",function(D){
     /* Home writes to today explicitly; Food writes to the date it is browsing. */
     var r2=dayRec(D.wdate||curDate());r2.water=Math.max(0,r2.water+ +D.water);saveDB();render();return;});
@@ -755,6 +755,6 @@ function register(){
     S.goals.c=num(val("g_c"),S.goals.c);S.goals.f=num(val("g_f"),S.goals.f);
     S.goals.water=num(val("g_water"),S.goals.water);S.goals.steps=num(val("g_steps"),S.goals.steps);
     saveDB();render();toast(t("Saved."));return;});
-  key("jumpfood",function(D){V.fdate=(D.jumpfood===today())?null:D.jumpfood;closeSheet();V.tab="food";render();return;});}
+  key("jumpfood",function(D){closeSheet();pushNav();V.fdate=(D.jumpfood===today())?null:D.jumpfood;V.tab="food";V.meal=null;V.phist=false;render();window.scrollTo(0,0);return;});}
 
 export {register};

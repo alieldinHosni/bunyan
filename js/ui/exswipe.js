@@ -1,30 +1,4 @@
-/* Bunyan — moving between a workout's exercises by swipe
-   The exercise follows the finger left and right with the next one beside it, edge to
-   edge; let go past a quarter of the screen, or with a quick flick, and the two travel on
-   together. Short of that they go back, so a nudge never changes the exercise. (Until 5.14
-   the old one left on its own, the screen stood empty, and only then did the next one
-   come; owner, 29 Dec: "the transition between these pages is very slow".)
-
-   The rules that keep it from firing by mistake:
-   - Direction is decided once per touch, after 10px of movement: more across than down is
-     a swipe, plainly down (1.3 ×) a scroll for the rest of that touch, and between the two
-     it waits for the finger to say (a thumb sets out in an arc).
-   - A touch that starts within 20px of either screen edge (the system's own back gesture),
-     or in a field being typed into, is never a swipe. A number not being typed into is part
-     of the page: the weight and the reps are a third of the screen, and a swipe across them
-     did nothing (owner, 26 Dec). A tap on one still opens it.
-   - At the first and last exercise the pane resists and always springs back.
-   - After a change there is a short pause before another swipe is read, so one fling
-     cannot carry it two exercises.
-   - The tap that ends a swipe never reaches the button under the finger.
-
-   Direction follows the content: dragging it left brings in what is to the right —
-   the next exercise in English, the previous one in Arabic.
-
-   The plan pages' tabs move the same way (owner, 3 Nov: "navigate through these pages by
-   swiping left and right as I am doing in the workout page"): a pane marked data-pswipe
-   ("tplan" Training, "fplan" Food) is one tab; swiped, the next tab comes in. A touch that starts in something that scrolls sideways
-   (templates, pills) or on a grip is that thing's, not a swipe. */
+/* Bunyan — moving between a workout's exercises by swipe — docs/ENGINE-NOTES.md, "js/ui/exswipe.js". */
 import {isReduced} from "./motion.js";
 import {gestureMs, PAGE, settle} from "./transit.js";
 import {tap} from "./view.js";

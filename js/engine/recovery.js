@@ -12,6 +12,7 @@ import {actGentle, actWorks, isActivity} from "../data/activities.js";
 import {dataRev, S} from "../state.js";
 import {addDaysISO, planOn} from "./dayplan.js";
 import {today} from "../util.js";
+import {weekStartOf} from "./schedule.js";
 
 var JUMPY=/\b(jumps?|hops?|bounds?|plyo|depth jump|box jump)\b/i;
 var INFO={muscle:muscleOf,secondary:secondaryOf,activity:isActivity,works:actWorks,gentle:actGentle,plyo:function(n){return JUMPY.test(n);},compound:isCompound};
@@ -48,7 +49,8 @@ function swapAdvice(sp,iso,p){
   if(S.daySwap&&S.daySwap[iso])return null;
   var idx=-1;sp.days.forEach(function(d,i){if(d.id===p.day.id)idx=i;});
   if(idx<0)return null;
-  var s=suggest(sp.days,idx,readyOn(iso,sp,true),INFO);
+  var from=weekStartOf(iso),done={};(S.sessions||[]).forEach(function(x){if(x.dayId&&x.date>=from&&x.date<iso)done[x.dayId]=1;});
+  var s=suggest(sp.days,idx,readyOn(iso,sp,true),INFO,done);
   if(!s)return null;
   s.fromDay=sp.days[idx];s.toDay=sp.days.filter(function(d){return d.id===s.to;})[0];
   return s;}

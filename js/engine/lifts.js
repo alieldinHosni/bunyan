@@ -149,6 +149,10 @@ function plateauIn(log,name){
     var b=0,d=ss[i].date;e.sets.forEach(function(x){if(x.wu)return;var v=e1RM(loadIn(log,name,x.w,d),num(x.r),x.rpe);if(v>b)b=v;});
     if(b)best.push(b);}
   if(best.length<4)return false;
+  /* Reps going up at the same weight are a gain, past twelve too, where no estimate is made (31 Dec: 15, 16, 17 was "no gain"). */
+  var tops=[];for(var j=0;j<ss.length&&tops.length<4;j++){var y=ss[j].entries.filter(function(x){return x.name===name&&x.sets&&x.sets.length;})[0],tp=null;if(!y)continue;
+    y.sets.forEach(function(x){if(x.wu||!num(x.r))return;var w=num(loadIn(log,name,x.w,ss[j].date)),r=num(x.r);if(!tp||w>tp.w||w===tp.w&&r>tp.r)tp={w:w,r:r};});if(tp)tops.push(tp);}
+  if(tops.length===4&&tops[0].r>12&&tops.slice(0,3).some(function(x){return x.w>=tops[3].w&&x.r>tops[3].r;}))return false;
   return Math.max(best[0],best[1],best[2])<=best[3];}
 function isoDays(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);}
 /* Suggested, never imposed. Due when there has been a solid block of training (five

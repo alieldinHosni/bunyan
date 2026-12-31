@@ -204,7 +204,6 @@ torly_lahma|Torly with Meat|Egyptian|طورلي باللحمة|torly bel lahma,�
 bamia_sada|Okra Stew, No Meat|Egyptian|بامية سادة|bamia sada,بامية بالصلصة,بامية قرديحي|bowl 250|950|okra600 tomato400 onion100 garlic15 oil40 lemonj20
 waraet_lahma|Meat in Parchment|Egyptian|ورقة لحمة|waraet lahma,لحمة في ورقة|plate 300|1000|beeflean600 potato300 tomato200 onion150 pepper80 oil20
 tagen_lesan|Orzo Tagine with Meat|Egyptian|طاجن لسان عصفور باللحمة|lesan asfour bel lahma,tagen lesan asfour|plate 350|1500|pasta250 beeflean400 tomato300 onion100 ghee30 paste20
-macarona_salsa|Pasta with Tomato Sauce, No Meat|Egyptian|مكرونة بالصلصة|makarona bel salsa,macarona salsa,مكرونة حمرا|plate 300|1400|pasta400 tomato500 paste50 onion100 oil40 garlic10
 macarona_sogok|Pasta with Sausage|Egyptian|مكرونة بالسجق|makarona bel sogok,macarona sogo'|plate 350|1500|pasta400 sausagec300 tomato400 paste30 onion100 pepper80 oil20
 macarona_gambari|Pasta with Shrimp|Egyptian|مكرونة بالجمبري|makarona bel gambari,shrimp pasta|plate 350|1450|pasta400 shrimp350 tomato400 garlic15 olive40 paste30
 ful_tahina|Ful with Tahina|Egyptian|فول بالطحينة|ful bel tahina,foul tahina|bowl 250|900|favad280 tahini50 lemonj30 oil20

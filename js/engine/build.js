@@ -389,6 +389,14 @@ function buildWeek(p,gear,h){
   if(weakHip(p)&&!ex.some(function(l){return l.some(function(e){return e.mv==="hip";});})){
     var hp=(CANDS.Glutes||[]).filter(function(c){return c.mv==="hip"&&!used[c.n];})[0],hd=pos.map(function(_,i){return i;}).filter(function(i){return onDay[i].Quads||onDay[i].Hamstrings;}).sort(function(a,b){return mins[a]-mins[b];})[0];
     if(hp&&hd!=null){var hs=h.dose(hp.n);used[hp.n]=1;ex[hd].push({name:hp.n,muscle:"Glutes",sets:Math.min(3,hs.sets),c:false,mv:"hip",f:false});}}
+  /* Quads in the week and nothing at all for the back of the leg (31 Dec: some three-day plans): a second quad exercise gives
+     its place, or it is added on the shortest leg day. */
+  if(ex.some(function(l){return l.some(function(e){return e.muscle==="Quads";});})&&!ex.some(function(l){return l.some(function(e){return e.muscle==="Hamstrings"||e.mv==="hinge"||movementOfEx(e.name)==="hinge";});})){
+    var hc=(CANDS.Hamstrings||[]).filter(function(c){return !used[c.n];})[0];
+    if(hc){var qd=[];ex.forEach(function(l,d){l.forEach(function(e,i){if(e.muscle==="Quads"&&!e.f)qd.push([d,i,l.filter(function(y){return y.muscle==="Quads";}).length]);});});
+      qd.sort(function(a,b){return b[2]-a[2]||b[1]-a[1];});var hd2=h.dose(hc.n),hx={name:hc.n,muscle:"Hamstrings",sets:Math.min(3,hd2.sets),c:hc.c,mv:hc.mv,f:false};
+      if(qd.length>1){ex[qd[0][0]][qd[0][1]]=hx;used[hc.n]=1;}
+      else if(qd.length){ex[qd[0][0]].push(hx);used[hc.n]=1;}}}
   /* With nothing to pull on, five days leave some with a lunge and little else: at least three
      exercises each, from what that day trains already, the least trained first. */
   if(floor)ex.forEach(function(l,d){for(var k=0;l.length<3&&k<3;k++){
