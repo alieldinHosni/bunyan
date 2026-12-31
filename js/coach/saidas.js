@@ -40,13 +40,13 @@ var LINES=[
 
 /* What hangs on the answer above it: [the answers, the words, what is meant]. */
 var AFTER=[
-  [/^(protein|calories|eat|goal)$/,R("(?:what about |how about |و|وال)?(?:my )?(?:carbs?|carbohydrates|fats?|نشويات|كارب|دهون|الدهون|النشويات)(?: then)?"),{s:"whats my carbs target",a:"كام سعره هدفي"}],
+  [/^(protein|calories|eat|goal)$/,R("(?:what about |how about |و|وال)?(?:my )?(?:carbs?|carbohydrates|fats?|نشويات|كارب|دهون|الدهون|النشويات)(?: then)?"),{f:"carbs",mac:1}],
   [/^(weight|plateau|scale)$/,R("(?:but )?why (?:not|isnt it|is it not) (?:faster|quicker)|why so slow|ليه (?:مش اسرع|بطيء|ببطء)"),{s:"how fast should i lose weight",a:"انزل وزن بسرعه قد ايه"}]];
 /* {f}, {s}, {d: 1–7, Monday first} or null. after: the id of the answer above. */
 function saidAs(q,after){
   var raw=String(q||""),ar=/[\u0600-\u06FF]/.test(raw),f=fold(raw).replace(/[’'?؟.,!،]/g,"").replace(/\s+/g," ").trim();
   if(!f||f.length>90)return null;
-  if(after)for(var j=0;j<AFTER.length;j++)if(AFTER[j][0].test(after)&&AFTER[j][1].test(f))return {s:ar?AFTER[j][2].a:AFTER[j][2].s};
+  if(after)for(var j=0;j<AFTER.length;j++)if(AFTER[j][0].test(after)&&AFTER[j][1].test(f)){var y=AFTER[j][2];return y.mac?/fat|دهون/.test(f)?{f:"fats",mac:"f"}:{f:"carbs",mac:"c"}:{s:ar?y.a:y.s};}
   for(var i=0;i<LINES.length;i++){var m=LINES[i][0].exec(f);if(!m)continue;var x=LINES[i][1];
     if(x.d){var w=m.slice(1).filter(Boolean)[0];return {d:WD[w]};}
     return x.f?{f:x.f}:{s:(ar&&x.a||x.s).replace("$1",m[1]||"").replace("$2",m[2]||"")};}
