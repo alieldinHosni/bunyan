@@ -17,7 +17,7 @@ import {VERB, lastExchange} from "./route-read.js";
    with the day (or the exercise) changed, and run as if typed so (rewrite). Two requests
    in one message ("add squats to Monday and remove leg press") are two messages, each
    with its own buttons (pair). "Undo that": the newest change that can still be undone. */
-var CORR=/^(no+|nope|not that|wrong|sorry|oops)?[ ,.!]*(i meant|i mean|meant|make it|change it to|actually|لا|لأ|قصدي|اقصد)( |$)/;
+var CORR=/^(no+|nope|not that|wrong|sorry|oops)?[ ,.!]*(i meant|i mean|meant|make it|make them|change it to|change them to|actually|لا|لأ|قصدي|اقصد|خليهم|خليها|خليه|خليهم بس)( |$)/;
 var SAME=/^(do |)(the same|same|that|it)( again| too|)( for| on| to| in| with)( .+)$|^(and|also|plus|و|وكمان) (.+?)( too| as well| كمان|)$/;
 var PREP={exadd:"to",exremove:"from",exswap:"in"};
 /* "it", "that one", "ده": the exercise the last exchange was about (owner, 27 Oct),

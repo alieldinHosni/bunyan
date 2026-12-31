@@ -1,5 +1,6 @@
 /* Bunyan — the coach's answers: why a lift is stuck, the program, tomorrow and the last workout (js/ui/answers/answers.js gathers them;
    road map step 4, 25 Nov: split by topic as they were, no answer's words or figures changed). */
+import {isoWeekday, wdName} from "../../engine/schedule.js";
 import {todayLine} from "./ans-simple.js";
 import {askable} from "../ask.js";
 import {usesFood, usesTrain} from "../../engine/feat.js";
@@ -29,7 +30,7 @@ import {trait} from "../../engine/learn.js";
 import {causeDo, causeName, causeTest, ruledOut, sureSay, whyLifts, whyScale} from "../../engine/reason.js";
 import {coachNow, standingNow} from "../../engine/coachinfo.js";
 import {learnedNow, maintenanceInUse} from "../../engine/energy.js";
-import {bestE1RM, bmr, bwShare, dbTotal, deloadDue, plateauOf, e1RM, eatenToday, energyMissing, inDeload, kcalFloor, lastWeight, leastKcal, loadText, macroTargets, prFor, sessionVolume, targetKcal, tdee, tdeeFormula, who} from "../../engine/formulas.js";
+import {learnedGoal, bestE1RM, bmr, bwShare, dbTotal, deloadDue, plateauOf, e1RM, eatenToday, energyMissing, inDeload, kcalFloor, lastWeight, leastKcal, loadText, macroTargets, prFor, sessionVolume, targetKcal, tdee, tdeeFormula, who} from "../../engine/formulas.js";
 import {mealSlots} from "../../engine/meals.js";
 import {nutrition, topLifts, weighIns, weightChange} from "../../engine/stats.js";
 import {goalTrend} from "../../engine/forecast.js";
@@ -325,7 +326,7 @@ function aWeight(a){
   if(ld){
     p(a,fill(t("Your logging matches your target, so the target is what to move. Your own log says your body uses about {k} kcal a day, not the {f} your targets are built on; building them on that fixes it at the root."),
       {k:fmtN(ld.learned.kcal),f:fmtN(ld.use.kcal)}));
-    return act(a,fill(t("Build my targets on {k} kcal"),{k:fmtN(ld.learned.kcal)}),{"data-pcfix":"maint-learned"});}
+    return act(a,fill(t("Set my target to {k} kcal"),{k:fmtN(learnedGoal(ld.learned.kcal))}),{"data-pcfix":"maint-learned"});}
   if(hw&&(tr.kind==="lose"||tr.status==="up"||tr.status==="fast"))return aHold(a);
   var want=tr.kind==="lose"?(tr.status==="slow"||tr.status==="wrong"?-1:1):tr.kind==="gain"?(tr.status==="fast"?-1:1):(tr.status==="up"?-1:1);
   var step=tr.status==="wrong"?200:150;
@@ -418,7 +419,7 @@ function aCalories(a){
   if(ld){
     p(a,fill(t("Your own log says your body uses about {k} kcal a day ({lo}–{hi}), from {d} fully logged days and your weight's trend over four weeks."),
       {k:fmtN(ld.learned.kcal),lo:fmtN(ld.learned.low),hi:fmtN(ld.learned.high),d:ld.learned.foodDays}));
-    act(a,fill(t("Build my targets on {k} kcal"),{k:fmtN(ld.learned.kcal)}),{"data-pcfix":"maint-learned"});}
+    act(a,fill(t("Set my target to {k} kcal"),{k:fmtN(learnedGoal(ld.learned.kcal))}),{"data-pcfix":"maint-learned"});}
   else if(L.kind==="ok")n(a,fill(t("Your own log agrees: about {k} kcal a day ({lo}–{hi})."),{k:fmtN(L.kcal),lo:fmtN(L.low),hi:fmtN(L.high)}));
   else if(L.why==="implausible")n(a,t("Some of your logged days look incomplete, so I can't measure your maintenance from them yet. Log whole days, including drinks and snacks."));
   else n(a,t("A formula is an estimate. Log your food on most days and weigh in a few mornings a week, and after two weeks I can measure what your body actually uses."));
@@ -594,19 +595,23 @@ function aUnknown(a,q,it){
   return a;}
 
 /* ---- tomorrow, the last workout -------------------------------------------------- */
-function aTomorrow(a){
-  var sp=split(),pl=planOn(sp,addDaysISO(today(),1));
+/* it.wd: a day of the week asked by name, the next one there is. */
+function aTomorrow(a,q,it){
+  var sp=split(),wd=it&&it.wd,on=addDaysISO(today(),1);
+  if(wd){on=today();while(isoWeekday(on)!==wd)on=addDaysISO(on,1);}
+  var pl=planOn(sp,on),dn=wd?wdName(wd,true):"";
   if(pl.kind==="none"){p(a,t("Nothing is planned: your program has no training days on its schedule yet."));
     return act(a,t("Plan my training"),{"data-csec":"train","data-ctsub":"program"});}
   if(pl.rest||!pl.day){
-    p(a,t("Tomorrow is a rest day.")+(pl.next?" "+fill(t("Next up after it: {d}."),{d:planName(pl.next.name)}):""));
+    p(a,(wd?fill(t("{d} is a rest day."),{d:dn}):t("Tomorrow is a rest day."))+(pl.next?" "+fill(t("Next up after it: {d}."),{d:planName(pl.next.name)}):""));
     return act(a,t("Open Training"),{"data-tab":"train"});}
   var d=pl.day;
-  p(a,fill(t("Tomorrow is {d}: {n} exercises, about {m} min."),{d:planName(d.name),n:d.ex.length,m:dayMins(d)}));
+  p(a,fill(t(wd?"On {w}: {d}. {n} exercises, about {m} min.":"Tomorrow is {d}: {n} exercises, about {m} min."),{w:dn,d:planName(d.name),n:d.ex.length,m:dayMins(d)}));
   l(a,d.ex.slice(0,6).map(function(e){return exName(e.name)+(isActivity(e.name)?"":" · "+doseText(e));})
     .concat(d.ex.length>6?[fill(t("and {n} more"),{n:d.ex.length-6})]:[]));
   /* A rotation moves on with what is trained; fixed weekdays do not. */
-  if(sp.schedule!=="week")n(a,t("Your program is a rotation: train today, and tomorrow moves on to the next day in it."));
+  if(wd&&sp.schedule!=="week")n(a,t("Your program is a rotation: each day done or missed moves the rest along."));
+  else if(sp.schedule!=="week")n(a,t("Your program is a rotation: train today, and tomorrow moves on to the next day in it."));
   return act(a,t("Open Training"),{"data-tab":"train"});}
 
 function aLast(a){

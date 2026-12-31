@@ -301,7 +301,7 @@ function pcFix(id,opt){
     msg=t("Carbs raised; fat moved to keep your calories.");}
   /* What the log measured becomes the maintenance the targets are built on. */
   else if(act==="learned"){S.energy={kcal:f.fix.kcal,at:today()};var m4=macroTargets();g.kcal=m4.kcal;g.p=m4.p;g.c=m4.c;g.f=m4.f;
-    msg=t("Targets rebuilt on what your log measured.");}
+    msg=t("Your target is {k} kcal a day now, from your own log.").replace("{k}",fmtN(m4.kcal));}
   else if(act==="phasegoal"){S.profile.goal=f.fix.goal;var m2=macroTargets();g.kcal=m2.kcal;g.p=m2.p;g.c=m2.c;g.f=m2.f;
     msg=t(id==="goal-reached"?"Holding here: your targets are set to maintenance.":id==="goal-way"?"Your goal and your targets point the same way now.":"Goal and targets now match your program.");if(id!=="phase"){delete S.profile.paceAt;roadStart();}}
   else if(act==="balance"){var r=prog?rebalance(prog,S.profile,S.gear):{sets:0,added:0};

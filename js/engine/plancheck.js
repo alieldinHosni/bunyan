@@ -25,7 +25,7 @@ import {focusParts, partLabel, works} from "../data/parts.js";
 import {hasPlan, mealSlots, plansOf} from "./meals.js";
 import {allowed} from "./mealplan.js";
 import {foodById, foodName} from "./nutrition.js";
-import {lastWeight, macroTargets, tdee, who} from "./formulas.js";
+import {learnedGoal, lastWeight, macroTargets, tdee, who} from "./formulas.js";
 import {learnedDiffers} from "./energy.js";
 import {fmtW} from "../units.js";
 import {perWeek, RANGE, volumeCheck} from "./volume.js";
@@ -96,7 +96,7 @@ function checkPlansAll(){
           ?"Over the last four weeks you logged about {i} kcal on {d} full days, and your weight moved {r} a week. That means your body now uses about {k} kcal a day ({lo}–{hi}), not the {f} your targets are built on."
           :"Over the last four weeks you logged about {i} kcal on {d} full days, and your weight moved {r} a week. That means your body uses about {k} kcal a day ({lo}–{hi}), not the {f} the formula estimated."),
         {i:fmtN(L.intake),d:L.foodDays,r:rate,k:fmtN(L.kcal),lo:fmtN(L.low),hi:fmtN(L.high),f:fmtN(ld.use.kcal)}),
-      fix:{label:fill(t("Build my targets on {k} kcal"),{k:fmtN(L.kcal)}),act:"learned",kcal:L.kcal},sig:[r50(L.kcal),r50(ld.use.kcal)]});}
+      fix:{label:fill(t("Set my target to {k} kcal"),{k:fmtN(learnedGoal(L.kcal))}),act:"learned",kcal:L.kcal},sig:[r50(L.kcal),r50(ld.use.kcal)]});}
 
   /* ---- weight gone without trying, from sixty: a doctor's question, not a success (4.77). Said by
      them, it holds their food; seen on the scale alone it is asked, since it may be what they wanted:

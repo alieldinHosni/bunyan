@@ -83,7 +83,7 @@ function aZones(a){
 /* What the person's health conditions change in the plan (engine/conditions.js). */
 function aHealth(a){
   var R=rulesFor(S.profile);
-  if(!R){p(a,t("You haven't told me about a health condition. If a doctor has, add it in the assessment's health step: the plan then follows the guidelines for it."));
+  if(!R){p(a,t("Your plan has no health condition in it yet. If a doctor has told you about one, add it in the assessment's health step: the plan then follows the guidelines for it."));
     act(a,t("Open the health step"),{"data-setupstep":"health"});return a;}
   if(!R.ids.length)p(a,t("You ticked a health question. Your doctor's advice comes first; stop and get checked if anything feels wrong."));
   else p(a,fill(t("Your plan is adjusted for: {c}."),{c:R.ids.map(function(i){return t(COND_LABEL[i]).toLowerCase();}).join(S.prefs.lang==="ar"?"، ":", ")}));

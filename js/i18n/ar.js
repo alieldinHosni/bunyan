@@ -6,6 +6,13 @@ import {AR as CUE_AR} from "../knowledge/cues.js";
 import {FAQ_AR} from "../data/faq.js";
 
 var AR={
+"Your plan has no health condition in it yet. If a doctor has told you about one, add it in the assessment's health step: the plan then follows the guidelines for it.":"لا توجد حالة صحية في خطتك بعد. إن أخبرك طبيب بحالة، فأضفها في خطوة الصحة من التقييم لتتبع الخطة إرشاداتها.",
+"{w}: 1 day logged in {s}, but only part of what was eaten: under 60% of your calories. Counted, it would look like you eat far less than you do.":"{w}: سُجّل يوم واحد في {s}، لكنه جزء مما أكلته فقط: أقل من 60% من سعراتك. لو حسبته لظهر أنك تأكل أقل بكثير من الواقع.",
+"{w}: {n} days logged in {s}, but each only in part: one meal, or under 60% of your calories. Counted, they would look like you eat far less than you do.":"{w}: سُجّلت {n} أيام في {s}، لكن كلًا منها ناقص: وجبة واحدة، أو أقل من 60% من سعراتك. لو حسبتها لظهر أنك تأكل أقل بكثير من الواقع.",
+"Log a day whole, every meal, and I count it. Ask me about one day and I tell you what is on it.":"سجّل يومًا كاملًا بكل وجباته لأحسبه. واسألني عن يوم بعينه أخبرك بما فيه.",
+"{d} is a rest day.":"{d} يوم راحة.","On {w}: {d}. {n} exercises, about {m} min.":"{w}: {d}. عدد التمارين {n}، حوالي {m} دقيقة.","Your program is a rotation: each day done or missed moves the rest along.":"برنامجك بالتناوب: كل يوم تتمرن فيه أو يفوتك يغيّر موعد ما بعده.",
+"Set my target to {k} kcal":"اجعل هدفي {k} سعرة",
+"Your target is {k} kcal a day now, from your own log.":"هدفك الآن {k} سعرة يوميًا، من سجلك.",
 "Core and abs":"وسط الجسم والبطن","Hamstrings and glutes":"الفخذ الخلفي والمؤخرة","Read only. Nothing here touches your own log.":"للاطلاع فقط. لا شيء هنا يغيّر سجلك.",
 "Nobody yet. Ask a friend to tap Share my progress and send you the code.":"لا أحد بعد. اطلب من صديقك أن يضغط «شارك تقدّمي» ويرسل لك الرمز.","Paste the code they sent you":"الصق الرمز الذي وصلك",
 "Added weight":"الوزن المضاف","Delete warm-up?":"تحذف مجموعة الإحماء؟","Foods":"أطعمة","Open Coach":"افتح الكوتش","Smaller":"تصغير","Show the whole conversation":"اعرض المحادثة كاملة"," ml":" مل",

@@ -1,7 +1,7 @@
 # Dishes with no official figures, worked out from a usual home recipe (tools/dishes.py).
 # id | name | category | Arabic | other names | servings | cooked weight, g | ingredients, g raw as bought | fat left in the pan, g
 negresco|Negresco Pasta|Egyptian|نجرسكو|مكرونة نجرسكو,negresco,مكرونة نجريسكو,نيجرسكو,negresko,makarona negresco|plate 350|1650|pasta250 chicken300 milk500 butter40 flour40 cream100 mozz150 mushroom150 onion100 oil15
-koshari_yellow|Yellow Koshari|Egyptian|كشري أصفر|koshari asfar,koshari eskandarani,كشري إسكندراني,كشري بالعدس الأصفر,koshary asfar,koshary eskandarany|plate 350|1280|rice300 splitlentil150 onion150 oil40
+koshari_yellow|Yellow Koshari|Egyptian|كشري أصفر|طبق كشري أصفر,koshari asfar,koshari eskandarani,كشري إسكندراني,كشري بالعدس الأصفر,koshary asfar,koshary eskandarany|plate 350|1280|rice300 splitlentil150 onion150 oil40
 oxtail_stew|Oxtail Stew, Akawi|Egyptian|عكاوي بالصلصة|akawi,oxtail,عكاوي,طاجن عكاوي,3akkawi,akkawi,3akawi|plate 300|850|oxtailc500 onion150 tomato300 paste30 oil20
 mahshi_basal|Stuffed Onions|Egyptian|محشي بصل|mahshi basal,بصل محشي,mahshy basal|plate 250|1850|onion1000 rice300 tomato250 paste50 oil50 parsley40 coriander20
 weka|Weka, Mashed Okra|Egyptian|ويكة|weika,weka,بامية ويكة,ويكا,wika|bowl 250|650|okra500 tomato200 garlic15 ghee30 onion80

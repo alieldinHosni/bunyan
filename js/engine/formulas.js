@@ -44,6 +44,9 @@ function who(){return Object.assign({},S.profile,{asked:usesTrain()?"both":"food
 function targetKcal(){return targetKcalOf(who(),S.body,S.energy);}
 function proteinTarget(w){return proteinFor(who(),w);}
 function macroTargets(){return macroTargetsOf(who(),S.body,S.energy);}
+/* The target that follows when the body uses k a day by its own log: what a button that sets it says (31 Dec: it said 1,520,
+   the amount used, and set 1,800, the least that is safe). */
+function learnedGoal(k){var was=S.energy;S.energy={kcal:k,at:today()};try{return macroTargets().kcal;}finally{if(was===undefined)delete S.energy;else S.energy=was;}}
 function leastKcal(){return leastKcalOf(who(),S.body,S.energy);}
 /* Clearing Safari's data wipes everything and there is no server copy, so losing a
    history is the most likely real harm this app can do. Once there is enough logged to
@@ -154,4 +157,4 @@ function addItems(meal,items,d){
 
 
 
-export {bmr, who, leastKcal, energyMissing, kcalFloor, bodyAt, barKg, bwShare, loadOf, loadText, recordText, dbTotal, deloadDue, deloadSets, inDeload, recordOf, recordsIn, snapDown, proteinTarget, incrementFor, plateauOf, addItems, avg7, avgRPE, BACKUP_SNOOZE, backupAgeDays, backupDue, bestE1RM, consistency, e1RM, daysSince, eatenToday, frequentFoods, lastWeight, macroKcal, nextTime, prevPerf, recordsOfSession, prFor, progressionHint, recommend, sessionKcal, sessionVolume, targetKcal, tdee, tdeeFormula, volume, weeklySets, macroTargets, weighInDue};
+export {bmr, who, learnedGoal, leastKcal, energyMissing, kcalFloor, bodyAt, barKg, bwShare, loadOf, loadText, recordText, dbTotal, deloadDue, deloadSets, inDeload, recordOf, recordsIn, snapDown, proteinTarget, incrementFor, plateauOf, addItems, avg7, avgRPE, BACKUP_SNOOZE, backupAgeDays, backupDue, bestE1RM, consistency, e1RM, daysSince, eatenToday, frequentFoods, lastWeight, macroKcal, nextTime, prevPerf, recordsOfSession, prFor, progressionHint, recommend, sessionKcal, sessionVolume, targetKcal, tdee, tdeeFormula, volume, weeklySets, macroTargets, weighInDue};

@@ -1,3 +1,14 @@
+# BUNYAN 5.50 — the chat hears what it was told — 31 December 2026
+
+From the check-up: 461 messages typed by models as two people, English and Egyptian Arabic; 125 answered wrong. This release has the unsafe ones and the ones that sent people the wrong way.
+- **Sore without the word pain** ("bad knees", "my vision goes black", "كتفي بيشد", "شديت عضلة") was answered with lifting numbers. `coach/bodysaid.js` says it in the words the pain answers know.
+- **What was said stays said**: "can I still squat?" after "I'm pregnant", a birth, high blood pressure or a sore joint is answered for that person, for 12 hours; it said "nothing you told me rules it out". "My wife is pregnant" is no longer an emergency.
+- **The app's own words** (delete my account, add a trainee, edit a meal, screen turning off, light mode …) were looked for among foods and exercises. `coach/saidas.js` lists them with the answer each has; three new written answers. A day by its name has its workout. "Do it" is the button above it.
+- Food on record but no whole day of it said "nothing logged yet": it says what is there. A day asked about is told.
+- "Build my targets on 1,520" set 1,800, the least that is safe: the button and the message say the number that is set.
+- "خليهم ٣" after two eggs was vinegar; "can't eat eggs" offered to leave out cantaloupe; "طبق كشري" was the small box since 5.46.
+- `tests/regression.mjs` "The chat keeps what it was told". Left for later: chat after a thread of three or more, longer sentences with two wishes in them.
+
 # BUNYAN 5.49 — swipes that listen, words read whole — 31 December 2026
 
 From the check-up. Motion:
